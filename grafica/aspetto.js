@@ -158,6 +158,14 @@ const ASPETTO = {
     colpoTruccato: { luce: 'rossa', forte: true },
     saccoSabbia:   { modo: 'schegge', luce: 'calda', forte: true, segno: 'sacco', suono: 'posa' },
     scenaMadre:    { modo: 'boato', luce: 'rossa', forte: true },
+    accusa:        { modo: 'schegge', luce: 'rossa', segno: 'dito', suono: 'soffio' },
+    accusaTutti:   { modo: 'schegge', luce: 'rossa', segno: 'dito', suono: 'soffio' },
+    richiamo:      { modo: 'mischia', luce: 'calda' },
+    mannaia:       { modo: 'mischia', luce: 'rossa', forte: true },
+    arringa:       { modo: 'schegge', luce: 'fredda', segno: 'sigillo', suono: 'soffio' },
+    obiezione:     { modo: 'schegge', luce: 'rossa', forte: true, segno: 'dito', suono: 'soffio' },
+    sentenza:      { modo: 'schegge', luce: 'calda', forte: true, segno: 'sigillo', suono: 'posa' },
+    condannaFinale: { modo: 'boato', luce: 'rossa', forte: true },
     contro:        { luce: 'rossa', forte: true },             // chi era in posa risponde
   },
 
@@ -463,8 +471,10 @@ const ASPETTO = {
       carico: { icona: 'carico', colore: 0xf0603c }, barra: { icona: 'barre', colore: 0x5a9a58 }, fase2: { icona: 'fase', colore: 0xc0473a }, rinasce: { icona: 'rinasce', colore: 0x4a9a70 },
       dirige: { icona: 'dirige', colore: 0x7a55b0 }, difesa: { icona: 'corazza', colore: 0x5a80a8 }, resisteFuoco: { icona: 'ignifugo', colore: 0x4a86d8 }, temeFuoco: { icona: 'infiammabile', colore: 0xf0603c }, tenace: { icona: 'tenace', colore: 0x8a90a8 }, scorta: { icona: 'scudo', colore: 0x5a80a8 },
     },
-    eroi: Object.fromEntries(Object.entries({ cerone: 'cerone', sconforto: 'sconforto', rialzato: 'rialzato', guardia: 'scudo', copertura: 'tiro', benedetto: 'benedizione', provoca: 'provoca', granito: 'granito', protetto: 'parata', filo: 'filo', schiena: 'schiena', ancora: 'turno', certo: 'stella', fuoriTurno: 'lame', agguato: 'agguato', raffica: 'raffica', sfidato: 'sfida' }).map(([id, icona]) => [id, { icona }])),
+    eroi: Object.fromEntries(Object.entries({ cerone: 'cerone', reati: 'reato', assolto: 'assolto', sconforto: 'sconforto', rialzato: 'rialzato', guardia: 'scudo', copertura: 'tiro', benedetto: 'benedizione', provoca: 'provoca', granito: 'granito', protetto: 'parata', filo: 'filo', schiena: 'schiena', ancora: 'turno', certo: 'stella', fuoriTurno: 'lame', agguato: 'agguato', raffica: 'raffica', sfidato: 'sfida' }).map(([id, icona]) => [id, { icona }])),
   },
+  // L'icona di ogni legge del Tribunale, sulla targa in alto
+  leggi: { silenzio: 'leggeSilenzio', puntualita: 'leggePuntualita', parita: 'leggeParita', omerta: 'leggeOmerta', ozio: 'leggeOzio', austerita: 'leggeAusterita' },
   strisciaStati: 50,   // quanto è larga al massimo una striscia di stati sopra a un personaggio: i posti più vicini distano 52
   // La legenda degli stati. tasto: lato del pulsante; riga: altezza di una riga; icona: spazio per l'icona. Dove sta, e quanto può essere grande, è in "formati"
   legenda: { tasto: 22, riga: 13, bordo: 5, icona: 18, voce: righe => righe * 13 + 4 },
@@ -515,6 +525,7 @@ const ASPETTO = {
     criticoSbilancia: 'mischia', criticoMarchia: 'marchio', benedettoCritico: 'benedizione', granitoRompe: 'vetro', ultiCritica: 'carica',
     affondoPieno: 'mischia', marchioPieno: 'marchio', benedizionePiena: 'benedizione', granitoSubito: 'granito', insiemeForte: 'lame', fiammataForte: 'calore', rimandaPiu: 'parata', ultiForte: 'stella',
     spallaTonda: 'posa', tiroFurtivo: 'tiro', curaPulita: 'cerone', granitoScena: 'granito', cambioCostume: 'raffica', braceCova: 'braci', bordiLarghi: 'parata', ultimoAtto: 'carica',
+    colpevole: 'reato', cavillo: 'legge', necessita: 'cura', spalleLarghe: 'granito', difesaUfficio: 'raffica', attiBruciati: 'braci', alibi: 'agguato', assoluzionePiena: 'assolto',
     apreTempesta: 'mischia', apreSchiena: 'schiena', apreAdesso: 'turno',
   } },
 

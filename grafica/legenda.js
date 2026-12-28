@@ -57,7 +57,7 @@ class Legenda extends Mattoni {
     this.pagine = this.impagina(presenti.map(s => this.voce(s, dentro)), alto - A.bordo * 2);
     this.pagina = Math.min(this.pagina, this.pagine.length - 1);
     // Accanto al pulsante c'è il favore del pubblico: lì il nome non ci sta, resta l'icona. Con più pagine il pulsante dice a quale si è
-    const tante = this.pagine.length > 1 ? `${this.pagina + 1}/${this.pagine.length}` : '', nome = R.conPubblico(p.stato) ? '' : [p.t('grafica.legenda.nome'), tante].filter(Boolean).join(' '), l = nome ? this.larga(nome) + 27 : A.tasto;
+    const tante = this.pagine.length > 1 ? `${this.pagina + 1}/${this.pagine.length}` : '', nome = R.conPubblico(p.stato) || p.leggi ? '' : [p.t('grafica.legenda.nome'), tante].filter(Boolean).join(' '), l = nome ? this.larga(nome) + 27 : A.tasto;
     this.scheda(x, y, l, A.tasto, C.scheda, aperta ? C.oro : C.bordo);
     this.icona(x + 5, y + Math.floor((A.tasto - 13) / 2), 'legenda');
     this.testo(x + 22, y + 6, nome, aperta ? C.oro : C.testo);

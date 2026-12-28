@@ -44,18 +44,25 @@ const Glossario = {
     const { rimanda, blocco, lui, protetto, solo } = R.valoriParata(), { massimo } = R.valoriPassiva(R.runDiProva(p.progressi, 'assassino'), 'assassino', 'sangueFreddo');
     return { percentoRimanda: rimanda, percentoBlocco: blocco, percentoLui: lui, percentoProtetto: protetto, percentoSolo: solo, massimoFilo: massimo };
   },
+  // Le leggi del Tribunale: quanto costa infrangerle e quando si è assolti, con i buff e i nodi che ci sono
+  delTribunale(p) {
+    const { percento, energia, reati, serie, percentoAssolto } = R.valoriLeggi(R.inCorso(p.stato) ? p.stato : R.nuovaRun(0, p.progressi));
+    return { percentoCondanna: percento, energiaCondanna: energia, massimoReati: reati, serieAssolta: serie, percentoAssolto };
+  },
   // Tutti i numeri che una spiegazione può nominare
   valori(p) {
     const T = TESTI[p.lingua], G = D.generali, percento = x => Math.round(x * 100), { ulti } = R.inCorso(p.stato) ? p.stato : p.progressi;
     return { ...G, fuocoDanno: R.fuocoDanno(R.inCorso(p.stato) ? p.stato : R.nuovaRun(0, p.progressi)), fuoco: T.ulti.fuocoIncrociato.nome, ulti: T.ulti[ulti].nome, costoUlti: D.ulti[ulti].energia, guadagno: D.skill.fendente.guadagno,
         percentoBenedetto: percento(D.skill.benedizione.benedice), moltMarchiato: D.skill.affondo.moltMarchiato, usiAgguato: D.skill.agguato.apposta, percentoIntesa: percento(G.intesaDanno), percentoUlti: percento(G.intesaUlti), percentoCritico: percento(G.critProbabilita), percentoCalore: percento(G.caloreDanno), raffredda: D.skill.frecciaGelida.raffredda,
+        ...this.delTribunale(p),
         percentoTenacia: percento(1 - G.tenacia.resta), percentoMorale: percento(G.morale.danno), massimoCerone: G.cerone.massimo, percentoCerone: percento(G.cerone.parte), curaCerone: G.cerone.cura, percentoContro: percento(G.contrattacco.blocco), ...this.braci(p), ...this.parata(p), massimoFavore: G.favore.massimo, percentoFavore: percento(G.favore.danno), percentoFavoreNemici: percento(G.favore.nemici), puntiOvazione: G.favore.ovazione.punti, energiaOvazione: G.favore.ovazione.energia, turniSfida: D.azioniNemici.sfida.turni, percentoVetro: percento(G.corazza.subiti), percentoSchegge: percento(G.corazza.rimbalzo), moltEsposto: G.corazza.esposto, percentoSotto: percento(G.rinascita.sotto), percentoFino: percento(G.rinascita.a), percentoMaledetto: R.valoriTratto('pattoSangue').difesa, percentoSchiena: percento(1 - D.ulti.schiena.parte), turniMaledetto: D.tratti.pattoSangue.turni };
   },
   // { nome, testo } di una parola
   spiega(id, p) {
     const [gruppo, mossa] = id.split('.'), T = TESTI[p.lingua];
     if (!mossa) {
-      return { nome: T.grafica.glossario[id].nome, testo: p.t(`grafica.glossario.${id}.testo`, this.valori(p)) };
+      const adesso = id === 'leggi' && p.leggi ? [['leggeAdesso', p.leggi.attive], ['leggeDopo', p.leggi.prossime]].map(([k, l]) => `${p.t('ui.' + k)}: ${l.map(x => `${p.t(`leggi.${x}.nome`)}. ${p.t(`leggi.${x}.testo`)}`).join(' ') || p.t('ui.nessunaLegge')}\n`).join('') : '';   // davanti alla targa, prima quelle in vigore
+      return { nome: T.grafica.glossario[id].nome, testo: adesso + p.t(`grafica.glossario.${id}.testo`, this.valori(p)) };
     }
     const chi = D.ulti[mossa]?.di ?? Object.keys(D.personaggi).find(e => D.personaggi[e].skill.includes(mossa) || D.personaggi[e].passiva === mossa);
     const nome = T[gruppo][mossa].nome, corrente = R.inCorso(p.stato) ? p.stato : null;

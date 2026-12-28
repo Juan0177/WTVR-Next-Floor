@@ -1012,22 +1012,22 @@ const DATI = {
   // tratti: lo stesso con i tratti nascosti, quando tutti quelli della squadra sono svegli
   // premio: parte di "essenzaCapi" che dà la prima volta che la si batte, e poi ogni altra volta
   cimitero: {
-    dopo: 'fucina', premio: { prima: 0.5, poi: 0.2 }, quanta: 2400, quinto: 0.3,   // quinto: danno in più contro chi entra in cinque, dove i colpi si dividono su più persone
+    dopo: 'fucina', premio: { prima: 0.5, poi: 0.2 }, quanta: 3000, quinto: 0.3,   // quinto: danno in più contro chi entra in cinque, dove i colpi si dividono su più persone
     ombre: {
-      guardiano:   { vita: 15.1, danno: 0.642, nodi: { vita: 0.4, danno: 0.95 }, tratti: { vita: 0.2, danno: 0.45 } },
-      re:          { vita: 20.2, danno: 0.446, nodi: { vita: 0.65, danno: 2.25 }, tratti: { vita: 0.15, danno: 0.5 } },
-      capomastro:  { vita: 15.4, danno: 0.536, nodi: { vita: 0.5, danno: 1.2 }, tratti: { vita: 0.2, danno: 0.45 } },
-      colosso:     { vita: 19.1, danno: 0.615, nodi: { vita: 0.65, danno: 1.45 }, tratti: { vita: 0.3, danno: 0.45 } },
-      beniamino:   { vita: 14, danno: 0.607, nodi: { vita: 1.1, danno: 1.75 }, tratti: { vita: 0.45, danno: 0.9 } },
-      campionessa: { vita: 24.8, danno: 0.364, nodi: { vita: 2.55, danno: 3 }, tratti: { vita: 0.25, danno: 0.75 } },
-      mastro:      { vita: 17.8, danno: 0.893, nodi: { vita: 0.7, danno: 1 }, tratti: { vita: 0.3, danno: 0.45 } },
-      regina:      { vita: 20.7, danno: 0.665, nodi: { vita: 0.85, danno: 1.4 }, tratti: { vita: 0.3, danno: 0.45 } },
-      orologiaio:  { vita: 7.13, danno: 0.512, nodi: { vita: 1.15, danno: 1.75 }, tratti: { vita: 0.2, danno: 0.3 } },
-      astronoma:   { vita: 1.52, danno: 0.174, nodi: { vita: 1.25, danno: 2.05 }, tratti: { vita: 0.45, danno: 0.6 } },
-      suggeritore: { vita: 8.49, danno: 0.59, nodi: { vita: 0.5, danno: 1 }, tratti: { vita: 0.15, danno: 0.35 } },
-      impresario:  { vita: 6.06, danno: 0.377, nodi: { vita: 0.5, danno: 1 }, tratti: { vita: 0.4, danno: 0.55 } },
-      avvocato:    { vita: 8.49, danno: 0.55, nodi: { vita: 0.50, danno: 1.00 }, tratti: { vita: 0.15, danno: 0.35 } },
-      giudice:     { vita: 6.06, danno: 0.55, nodi: { vita: 0.50, danno: 1.00 }, tratti: { vita: 0.4, danno: 0.55 } },
+      guardiano:   { vita: 15.1, danno: 0.642, nodi: { vita: 0.5, danno: 1.188 }, tratti: { vita: 0.2, danno: 0.45 } },
+      re:          { vita: 20.2, danno: 0.446, nodi: { vita: 0.813, danno: 2.813 }, tratti: { vita: 0.15, danno: 0.5 } },
+      capomastro:  { vita: 15.4, danno: 0.536, nodi: { vita: 0.625, danno: 1.5 }, tratti: { vita: 0.2, danno: 0.45 } },
+      colosso:     { vita: 19.1, danno: 0.615, nodi: { vita: 0.813, danno: 1.813 }, tratti: { vita: 0.3, danno: 0.45 } },
+      beniamino:   { vita: 14, danno: 0.607, nodi: { vita: 1.375, danno: 2.188 }, tratti: { vita: 0.45, danno: 0.9 } },
+      campionessa: { vita: 24.8, danno: 0.364, nodi: { vita: 3.188, danno: 3.75 }, tratti: { vita: 0.25, danno: 0.75 } },
+      mastro:      { vita: 17.8, danno: 0.893, nodi: { vita: 0.875, danno: 1.25 }, tratti: { vita: 0.3, danno: 0.45 } },
+      regina:      { vita: 20.7, danno: 0.665, nodi: { vita: 1.063, danno: 1.75 }, tratti: { vita: 0.3, danno: 0.45 } },
+      orologiaio:  { vita: 7.13, danno: 0.512, nodi: { vita: 1.438, danno: 2.188 }, tratti: { vita: 0.2, danno: 0.3 } },
+      astronoma:   { vita: 1.52, danno: 0.174, nodi: { vita: 1.563, danno: 2.563 }, tratti: { vita: 0.45, danno: 0.6 } },
+      suggeritore: { vita: 8.49, danno: 0.59, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.15, danno: 0.35 } },
+      impresario:  { vita: 6.06, danno: 0.377, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.55 } },
+      avvocato:    { vita: 8.49, danno: 0.55, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.15, danno: 0.35 } },
+      giudice:     { vita: 6.06, danno: 0.55, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.55 } },
     },
   },
 
@@ -1619,7 +1619,7 @@ const TESTI = {
       teatro:   { nome: 'The Theater', breve: 'Theater', capo: 'The Impresario', vittoria: 'The curtain falls on the Theater',
                   testo: 'Greasepaint sticks to the party in layers and takes health every turn: Heal and Cleansing crits wash it off. Whoever strikes a pose counterattacks the first move that hurts them: stop the bar on the green to defend. Many enemies have more than one health bar, and extra damage on a bar is lost. The Impresario can\'t be delayed, and any turn you move forward goes to him instead.' },
       tribunale: { nome: 'The Courthouse', breve: 'Court', capo: 'The Judge', vittoria: 'The Courthouse adjourns',
-                  testo: 'Every round a law forbids one kind of move, and you can already see the next one. Whoever breaks it loses a lot of health and energy and gets an offense, which makes some enemy blows worse. Three clean rounds in a row and you are acquitted: the next attack of each of you deals double damage. If a character has no allowed move, their basic attack always is. The Advocate forbids what you use the most, and the Judge brings one more law with each health bar.' },
+                  testo: 'Every round a law forbids one kind of move, and you can already see the next one. Whoever breaks it loses a lot of health and energy and gets an offense, which makes some enemy blows worse. Three clean rounds in a row and you are acquitted: the next attack of each of you deals double damage. If a character has no allowed move, their basic attack always is. The Advocate forbids what you use the most, and the Judge brings one more law each time a health bar runs out.' },
     },
     slot: { arma: 'Weapon', armatura: 'Armor' },
     effettiCritici: {
@@ -1909,7 +1909,7 @@ const TESTI = {
       sblocca: 'Unlock for {costo} essence', mancaEssenza: '{costo} essence, you need {manca} more', sbloccato: 'Unlocked', richiede: 'Requires {nodo}', richiedeRegione: 'Opens when you finish {regione}',
       rimborsato: 'The skill tree is new: you got back all {essenza} essence you had spent.', nodoZona: '{regione} ring', nodoSempre: 'Open from the start',
       rimborsa: 'Refund everything (+{essenza} essence)', rimborsaTesto: 'Refunds are full and free, whenever you want.',
-      clausoleTitolo: 'Clauses', clausoleTesto: 'Harder runs, more gold. They count only in the tower, in regions you have already finished.', clausoleOro: '+{oro}% gold', clausoleAperte: 'Clauses are open: before a run you can accept harder terms for more gold.', clausoleAccettate: 'Clauses: {elenco} (+{oro}% gold).', clausoleNessuna: 'No clauses accepted.',
+      clausoleTitolo: 'Clauses', clausoleTesto: 'Harder runs, more gold. They count only in the tower, in regions you have already finished.', clausoleOro: '+{oro}% gold', clausoleAperte: 'Clauses are open: before a run you can accept harder terms for more gold.', clausoleAccettate: 'Clauses: {elenco} (+{oro}% gold).', clausoleNessuna: 'No clauses accepted.', clausolaAccetta: 'Accept', clausolaTogli: 'Remove',
       guadagni: 'You bring back', oroNemici: 'Gold from enemies', oroPiani: 'Gold from cleared floors', essenzaCapi: 'Essence from guardian and boss', essenzaBuff: 'Essence from selling buffs', essenzaOmbre: 'Essence from the shade', oroUnici: 'Gold from the boss', oroClausole: 'Gold from the clauses',
       totale: 'Total', pezzo: 'New unique piece: {pezzo}', niente: 'Nothing this time.', finora: 'This run so far: {oro} gold, {essenza} essence.',
       salvatiBuff: 'The buffs you had after the guardian are safe: you can start again from floor {piano}.',
@@ -2251,7 +2251,7 @@ const TESTI = {
       teatro:   { nome: 'Il Teatro', breve: 'Teatro', capo: 'L\'Impresario', vittoria: 'Sul Teatro cala il sipario',
                   testo: 'Il cerone si attacca al party a strati e toglie vita a ogni turno: lo lavano via la Cura e i critici Struccanti. Chi si mette in posa contrattacca la prima mossa che gli fa danno: ferma la barra sul verde per difenderti. Molti nemici hanno più barre di vita, e il danno in più su una barra va perso. L\'Impresario non si può ritardare, e i turni che fai anticipare se li prende lui.' },
       tribunale: { nome: 'Il Tribunale', breve: 'Tribunale', capo: 'Il Giudice', vittoria: 'Il Tribunale si aggiorna',
-                  testo: 'A ogni round una legge vieta un tipo di mossa, e si vede già la prossima. Chi la infrange perde molta vita ed energia e prende un reato, che rende più forti certi colpi nemici. Dopo tre round puliti di fila siete assolti: il prossimo attacco di ognuno fa danni doppi. Chi non ha neanche una mossa permessa può sempre usare il suo attacco base. L\'Avvocato vieta quello che usate di più, e il Giudice porta una legge in più a ogni barra di vita.' },
+                  testo: 'A ogni round una legge vieta un tipo di mossa, e si vede già la prossima. Chi la infrange perde molta vita ed energia e prende un reato, che rende più forti certi colpi nemici. Dopo tre round puliti di fila siete assolti: il prossimo attacco di ognuno fa danni doppi. Chi non ha neanche una mossa permessa può sempre usare il suo attacco base. L\'Avvocato vieta quello che usate di più, e il Giudice porta una legge in più per ogni barra che gli togliete.' },
     },
     slot: { arma: 'Arma', armatura: 'Armatura' },
     effettiCritici: {
@@ -2540,7 +2540,7 @@ const TESTI = {
       sblocca: 'Sblocca per {costo} essenza', mancaEssenza: '{costo} essenza, te ne mancano {manca}', sbloccato: 'Sbloccato', richiede: 'Richiede {nodo}', richiedeRegione: 'Si apre finendo {regione}',
       rimborsato: 'Lo skill tree è nuovo: ti sono tornate tutte le {essenza} essenze che avevi speso.', nodoZona: 'Anello: {regione}', nodoSempre: 'Aperto da subito',
       rimborsa: 'Rimborsa tutto (+{essenza} essenza)', rimborsaTesto: 'Il rimborso è completo e gratuito, quando vuoi.',
-      clausoleTitolo: 'Clausole', clausoleTesto: 'Run più difficili, più oro. Valgono solo nella torre, nelle regioni che avete già finito.', clausoleOro: '+{oro}% oro', clausoleAperte: 'Si aprono le clausole: prima di una run potete accettare condizioni più dure in cambio di più oro.', clausoleAccettate: 'Clausole: {elenco} (+{oro}% oro).', clausoleNessuna: 'Nessuna clausola accettata.',
+      clausoleTitolo: 'Clausole', clausoleTesto: 'Run più difficili, più oro. Valgono solo nella torre, nelle regioni che avete già finito.', clausoleOro: '+{oro}% oro', clausoleAperte: 'Si aprono le clausole: prima di una run potete accettare condizioni più dure in cambio di più oro.', clausoleAccettate: 'Clausole: {elenco} (+{oro}% oro).', clausoleNessuna: 'Nessuna clausola accettata.', clausolaAccetta: 'Accetta', clausolaTogli: 'Togli',
       guadagni: 'Riportate a casa', oroNemici: 'Oro dai nemici', oroPiani: 'Oro dai piani superati', essenzaCapi: 'Essenza da guardiano e boss', essenzaBuff: 'Essenza dalla vendita dei buff', essenzaOmbre: 'Essenza dall\'ombra', oroUnici: 'Oro dal boss', oroClausole: 'Oro dalle clausole',
       totale: 'Totale', pezzo: 'Nuovo pezzo unico: {pezzo}', niente: 'Niente, questa volta.', finora: 'Finora in questa run: {oro} oro, {essenza} essenza.',
       salvatiBuff: 'I buff che avevate dopo il guardiano sono al sicuro: potete ripartire dal piano {piano}.',
@@ -2731,7 +2731,8 @@ function creaRegole(DATI) {
     const qui = { ...g, vita: g.vita * vita * (piu ? piu.vita : 1), danno: g.danno * danno * (piu ? piu.danno : 1) };
     return s.ondata ? conMiniboss(s, qui, tipo) : qui;
   }
-  const conClausole = s => s.clausole.map(id => D.clausole.lista[id]).reduce((t, c) => ({ vita: t.vita * (c.vita || 1), danno: t.danno * (c.danno || 1) }), D.regioni[s.regione].forza || { vita: 1, danno: 1 });
+  // I salvataggi vecchi passano di qui prima di avere le clausole
+  const conClausole = s => (s.clausole || []).map(id => D.clausole.lista[id]).reduce((t, c) => ({ vita: t.vita * (c.vita || 1), danno: t.danno * (c.danno || 1) }), D.regioni[s.regione].forza || { vita: 1, danno: 1 });
   // Il guardiano di un'altra regione è portato alla forza dei nemici dell'ondata, e così chi evoca
   function conMiniboss(s, g, tipo) {
     const capo = minibossOndata(s.ondata), M = D.ondate.miniboss;
@@ -5327,7 +5328,7 @@ function creaRegole(DATI) {
   const scriviSalvataggio = (p, altro = {}, run = null) => JSON.stringify({ versione: D.versioneSalvataggio, ...altro, progressi: p, run: inCorso(run) ? run : null });
   // Una run è riprendibile se ha la stessa forma di una nuova e conosce solo id esistenti; altrimenti null.
   // Resta con il party con cui era partita, anche se nel frattempo si è unita una recluta
-  const leggiValide = (s, lotta) => lotta && conLeggi(s) && [s.leggi.attive, s.leggi.prossime].every(l => Array.isArray(l) && l.every(id => Object.hasOwn(L.elenco, id))) && Array.isArray(s.leggi.ultimi) &&
+  const leggiValide = (s, lotta) => lotta && [s.leggi.attive, s.leggi.prossime].every(l => Array.isArray(l) && l.every(id => Object.hasOwn(L.elenco, id))) && Array.isArray(s.leggi.ultimi) &&
     Object.keys(s.leggi.conta).every(id => Object.hasOwn(L.elenco, id)) && ['serie', 'appelli'].every(k => Number.isInteger(s.leggi[k])) && ['infranta', 'pulito'].every(k => typeof s.leggi[k] === 'boolean');
   const FASI_IN_CORSO = ['avanza', 'azione', 'parata', 'buff', 'percorso', 'riposo', 'bivio'];
   const inCorso = s => !!s && FASI_IN_CORSO.includes(s.fase);

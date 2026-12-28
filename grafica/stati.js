@@ -15,6 +15,6 @@ const Stati = {
   },
   // [stato, quante volte]. Per primi quelli che contano di più: il cerone fa male, il morale basso toglie danni, e chi è già stato rialzato non si rialza più
   eroe(u, sfidato) {
-    return [...['cerone', 'sconforto', 'rialzato', 'guardia', 'copertura', 'benedetto', 'provoca', 'granito', 'protetto', 'filo', 'schiena', 'ancora', 'certo', 'fuoriTurno', 'agguato', 'raffica'].map(id => [id, u[id]]), ['sfidato', sfidato ? 1 : 0]].filter(([, n]) => n);
+    return [...['cerone', 'reati', 'sconforto', 'rialzato', 'guardia', 'copertura', 'assolto', 'benedetto', 'provoca', 'granito', 'protetto', 'filo', 'schiena', 'ancora', 'certo', 'fuoriTurno', 'agguato', 'raffica'].map(id => [id, u[id]]), ['sfidato', sfidato ? 1 : 0]].filter(([, n]) => n);
   },
 };

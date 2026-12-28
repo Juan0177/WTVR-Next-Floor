@@ -58,6 +58,7 @@ class Pannello extends Mattoni {
       this.velo.input.enabled = true;
     });
     this.zonaFavore = this.zona(0, 0, 10, 10, () => { this.nota.apri('favore', p); this.velo.input.enabled = true; });
+    this.zonaLeggi = this.zona(0, 0, 10, 10, () => { this.nota.apri('leggi', p); this.velo.input.enabled = true; });
     this.zonaTurni = this.zona(0, 0, 10, 10, () => { if (!p.turni.length) return; this.nota.apri('turni', p); this.velo.input.enabled = true; });
     this.velo = this.zona(0, 0, 10, 10, () => this.chiudiNota()).setDepth(PIANI.pannello + 20);   // con una spiegazione aperta, un tocco ovunque la chiude
     this.velo.input.enabled = false;
@@ -120,6 +121,7 @@ class Pannello extends Mattoni {
     this.disegnaPiano();
     this.disegnaPausa();
     this.disegnaFavore();
+    this.disegnaLeggi();
     for (const t of this.TASTI) {
       const acceso = t.acceso?.();
       this.scheda(t.x, F.tasti, 40, 28, acceso ? C.oro : C.scheda, acceso ? C.testo : C.bordo);
@@ -267,6 +269,31 @@ class Pannello extends Mattoni {
     if (effetto) this.testo(fine + 1, y + 5, effetto, tinta);
     this.zonaFavore.setPosition(x, y - 3).setSize(l, 28);
   }
+  // La targa del Tribunale: le leggi di questo round, quelle del prossimo e i round puliti di fila. Se non ci sta tutto si tolgono prima i titoli e poi i nomi: le icone restano sempre
+  disegnaLeggi() {
+    const p = this.partita, C = ASPETTO.colori, F = this.scena.formato, L = p.leggi, [x, su] = F.favore, y = su + (R.conPubblico(p.stato) ? 25 : 0);
+    this.zonaLeggi.input.enabled = !!L;
+    if (!L) return;
+    const mossa = p.mioTurno && p.mostrata, rotte = mossa ? R.vietata(p.stato, mossa) : [], serve = R.serieAssolta(p.stato), spazio = (F.cima ? F.largo - 4 : Math.floor(F.largo / 2) - 14) - x;
+    const nome = l => p.t(`leggi.${l}.nome`), gruppo = (titolo, leggi, nomi, tinta) => [...(titolo ? [{ testo: titolo, tinta: C.tenue }] : []), ...(leggi.length ? leggi.map(l => ({ icona: ASPETTO.leggi[l], testo: nomi ? nome(l) : '', tinta: rotte.includes(l) && tinta === C.oro ? C.male : tinta })) : [{ testo: titolo && nomi ? p.t('ui.nessunaLegge') : '−', tinta }])];
+    const versioni = [[1, 1, 1, 1], [1, 1, 1, 0], [0, 1, 0, 1], [0, 1, 0, 0], [0, 0, 0, 0]].map(([t, n, t2, n2]) => [gruppo(t && p.t('ui.leggeAdesso'), L.attive, n, C.oro), gruppo(t2 && p.t('ui.leggeDopo'), L.prossime, n2, C.tenue)]);
+    const larga = pezzi => pezzi.reduce((t, q) => t + (q.icona ? 15 : 0) + (q.testo ? this.larga(q.testo) + 5 : 0), 0), tutta = v => 6 + larga(v[0]) + 11 + larga(v[1]) + 5 + serve * 8 + 3;
+    const v = versioni.find(v => tutta(v) <= spazio) || versioni.at(-1), l = tutta(v);
+    this.scheda(x, y, l, 22, C.fondo, rotte.length ? C.male : C.bordo, this.fondo, rotte.length ? 2 : 1);
+    let X = x + 6;
+    v.forEach((pezzi, i) => {
+      if (i) { this.fondo.fillStyle(C.bordo); this.fondo.fillRect(X + 2, y + 1, 1, 20); X += 11; }
+      for (const { icona, testo, tinta } of pezzi) {
+        if (icona) { const o = this.icona(X, y + 4, icona); if (i) o.setAlpha(0.6); X += 15; }
+        if (testo) { this.testo(X, y + 5, testo, tinta); X += this.larga(testo) + 5; }
+      }
+    });
+    for (let i = 0; i < serve; i++) {         // una tacca per ogni round pulito che serve
+      this.fondo.fillStyle(C.bordo); this.fondo.fillRect(X + 5 + i * 8, y + 6, 6, 10);
+      this.fondo.fillStyle(i < L.serie ? C.bene : C.spento); this.fondo.fillRect(X + 6 + i * 8, y + 7, 4, 8);
+    }
+    this.zonaLeggi.setPosition(x, y - 3).setSize(l, 28);
+  }
   sfidato(id) { return [...this.partita.vista.values()].some(n => n.sfida && n.pv > 0 && n.mira === id); }
 
   disegnaMessaggio() {
@@ -337,11 +364,12 @@ class Pannello extends Mattoni {
     const p = this.partita, C = ASPETTO.colori;
     const { posti, largo, alto } = this.comandi().skill;
     this.mosse().slice(0, posti.length).forEach((id, i) => {
-      const r = { x: posti[i][0], y: posti[i][1], l: largo, a: alto }, k = D.skill[id], libera = p.mioTurno && !R.blocco(p.stato, id), scelta = p.mioTurno && p.scelta === id;
-      this.scheda(r.x, r.y, r.l, r.a, scelta ? 0x5a4020 : libera ? C.scheda : C.spento, scelta ? C.bordoVivo : libera ? 0x8a93bd : C.bordo, this.fondo, scelta ? 2 : 1);
+      const r = { x: posti[i][0], y: posti[i][1], l: largo, a: alto }, k = D.skill[id], libera = p.mioTurno && !R.blocco(p.stato, id), scelta = p.mioTurno && p.scelta === id, vietata = libera && R.vietata(p.stato, id).length > 0;
+      this.scheda(r.x, r.y, r.l, r.a, scelta ? 0x5a4020 : libera ? C.scheda : C.spento, vietata ? C.male : scelta ? C.bordoVivo : libera ? 0x8a93bd : C.bordo, this.fondo, scelta ? 2 : 1);
       const tinta = libera ? C.testo : C.tenue;
       this.testo(r.x + Math.min(8, Math.floor((r.l - this.larga(p.nomeMossa(id))) / 2)), r.y + 8, p.nomeMossa(id), scelta ? C.oro : tinta);
-      if (p.mioTurno && R.annoia(p.stato, id)) this.testo(r.x + 8, r.y + 21, p.t('grafica.annoia', { favore: segno(D.generali.favore.ripete) }), C.male);
+      if (vietata) this.testo(r.x + 8, r.y + 21, p.t('grafica.vietata'), C.male);
+      else if (p.mioTurno && R.annoia(p.stato, id)) this.testo(r.x + 8, r.y + 21, p.t('grafica.annoia', { favore: segno(D.generali.favore.ripete) }), C.male);
       const costo = k.guadagno ? `+${k.guadagno}` : `−${R.costoDi(p.stato, id)}`, poco = !k.guadagno && R.costoDi(p.stato, id) > p.punti;
       this.testo(r.x + 8, r.y + 35, costo, poco ? C.male : k.guadagno ? C.bene : tinta);
       this.icona(r.x + 9 + this.larga(costo), r.y + 33, poco ? 'puntoVuoto' : 'punto');
@@ -352,10 +380,15 @@ class Pannello extends Mattoni {
     });
   }
 
+  // Rosso quando una legge la vieta: lampeggia lo stesso, perché si può usare
+  bordoUlti(id, scelta, pronta) {
+    const C = ASPETTO.colori, vietata = pronta && R.vietata(this.partita.stato, id).length > 0;
+    return vietata ? (scelta || this.pulsa ? C.male : C.pericolo) : scelta || (pronta && this.pulsa) ? C.bordoVivo : C.bordo;
+  }
   disegnaUlti() {
     const p = this.partita, C = ASPETTO.colori, id = p.ulti, serve = D.ulti[id].energia, piena = this.ultiPronta(), pronta = !R.bloccoUlti(p.stato, id);
     const scelta = p.scelta === id || p.ultiChiesta === id, { grande: [x, y, l, a], piccoli } = this.postiUlti(), basso = a < 60;
-    this.scheda(x, y, l, a, C.spento, scelta || (pronta && this.pulsa) ? C.bordoVivo : C.bordo, this.fondo, scelta || pronta ? 2 : 1);
+    this.scheda(x, y, l, a, C.spento, this.bordoUlti(id, scelta, pronta), this.fondo, scelta || pronta ? 2 : 1);
     // Il tasto alto si riempie dal basso, quello largo da sinistra
     const danno = String(R.valoriUlti(p.stato, id).danno || ''), carica = piena ? p.t('ui.ultiPronta') : `${p.energia}/${serve}`;   // Ora o mai più non colpisce nessuno
     const intero = p.nomeMossa(id), corto = TESTI[p.lingua].ulti[id].breve || intero, stretto = l < 240, bordo = stretto ? 6 : 10, accanto = l - 2 * bordo - 26 - this.larga(danno) - this.larga(carica);
@@ -378,7 +411,7 @@ class Pannello extends Mattoni {
   disegnaPropria(chi, x, y, l, a) {
     const p = this.partita, C = ASPETTO.colori, id = R.ultiDi(chi), u = p.vista.get(chi), { parte, danno, minimo } = R.caricaPropria(u, p.stato.nodi), piena = parte >= (minimo || 1), pronta = !R.bloccoUlti(p.stato, id);
     const scelta = p.scelta === id || p.ultiChiesta === id, su = y + Math.floor((a - 20) / 2);
-    this.scheda(x, y, l, a, C.spento, scelta || (pronta && this.pulsa) ? C.bordoVivo : C.bordo, this.fondo, scelta || pronta ? 2 : 1);
+    this.scheda(x, y, l, a, C.spento, this.bordoUlti(id, scelta, pronta), this.fondo, scelta || pronta ? 2 : 1);
     this.fondo.fillStyle(piena ? C.energiaPiena : C.energia); this.fondo.fillRect(x + 2, y + 2, Math.round((l - 4) * parte), a - 4);
     if (minimo) { this.fondo.fillStyle(C.bordoVivo); this.fondo.fillRect(x + 2 + Math.round((l - 4) * minimo), y + 2, 1, a - 4); }   // da qui si può lanciare
     this.fondo.fillStyle(this.colore(u)); this.fondo.fillRect(x + 4, su, 20, 20);
@@ -497,9 +530,10 @@ class Pannello extends Mattoni {
     for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) su(xp + dx, suBarra + 2 + dy, pv, 0x14111c);
     su(xp, suBarra + 2, pv, C.testo);
     const vita = mirato && !mossaDi(p.mostrata).molt && !mossaDi(p.mostrata).conto ? p.t('stati.braci', { braci: R.braciDopo(p.stato, p.mostrata, n) }) : passa && esito === 'regge' ? p.t('ui.scudoPassa', { passa }) : esito ? p.t(`ui.${ESITI[esito]}${stretti && TESTI[p.lingua].ui[ESITI[esito] + 'Breve'] ? 'Breve' : ''}`, { danno: previsto, scudo: n.scudo }) : mirato ? p.t(R.rimbalzo(p.stato, p.mostrata, [n]).length ? 'grafica.subiraSchegge' : 'ui.subira', { danno: previsto }) : p.maledira === n.id ? p.t('ui.saraMaledetto') : p.nome(n.id), mosso = p.spostamenti().get(n.id), lt = this.larga(vita) + 8, lv = lt + (mosso ? this.largaFreccia(mosso) + 3 : 0), [da, fino] = this.bordi();
+    const infrange = mirato && p.infrange(p.mostrata, n.id).length > 0;   // colpire proprio lui è vietato
     const xv = Math.max(da, Math.min(fino - lv, attore.casa.x - Math.ceil(lv / 2))) - attore.casa.x;   // il nome non esce mai dallo schermo
     y -= 16;
-    g.fillStyle(C.fondo); g.fillRect(xv, y, lv, 14);
+    g.fillStyle(infrange ? C.pericolo : C.fondo); g.fillRect(xv, y, lv, 14);
     su(xv + 4, y + 2, vita, ['regge', 'rinasce'].includes(esito) ? C.male : mirato || p.maledira === n.id ? C.oro : C.testo);
     if (mosso) this.freccia(g, su, xv + lt, y + 2, mosso);
     if (mirato) this.angoli(g, alta, attore.a.fianco);
@@ -545,9 +579,12 @@ class Pannello extends Mattoni {
     else if (i.tipo === 'cura') righe.push([`+${i.cura}`, C.bene]);
     else if (i.tipo === 'acclama') righe.push([p.t('ui.favoreMeno', { favore: segno(i.favore) }), C.calore]);
     else if (i.tipo === 'sfida') righe.push([a(i.bersaglio), C.male]);
+    else if (i.tipo === 'riscrive' && !stretti) righe.push([p.t('ui.riscrive'), C.oro]);
     else if (i.tipo === 'posa' && !stretti) righe.push([p.t('ui.simettePosa'), C.oro]);
     if (i.trucca && !stretti) righe.push([p.t('ui.trucca', { strati: i.trucca }), C.trucco]);
     if (i.perStrato) righe.push([p.t('ui.perStrato'), C.trucco]);
+    if (i.accusa) righe.push([p.t('ui.accusa', { reati: i.accusa }), C.male]);
+    if (i.perReato && !stretti) righe.push([p.t('ui.perReato'), C.male]);
     if (i.ritarda) {                          // con più bersagli, il più spostato
       const posti = (i.colpi || []).map(c => c.posti).filter(x => x !== undefined);
       righe.push([p.t('ui.ritarda'), C.scudo, posti.length && { verso: 1, posti: Math.max(...posti) }]);
@@ -561,7 +598,7 @@ class Pannello extends Mattoni {
     if (i.alPostoDi && !stretti) righe.push([p.t('ui.protegge', { chi: p.nome(i.alPostoDi) }), C.tenue]);
     const l = Math.max(...righe.map(r => this.larga(r[0]) + (r[2] ? this.largaFreccia(r[2]) + 5 : 0))) + 28, h = righe.length * 13 + 5;
 
-    const [sinistra, destra] = this.bordi(), { x: cx, y: cy } = attore.casa, cima = F.inquadra[1] + F.cima + (F.cima ? (R.conPubblico(p.stato) ? 30 : 4) : 38);
+    const [sinistra, destra] = this.bordi(), { x: cx, y: cy } = attore.casa, cima = F.inquadra[1] + F.cima + (F.cima ? 4 + (R.conPubblico(p.stato) ? 26 : 0) + (p.stato.leggi ? 26 : 0) : 38);
     const libero = (r, m) => presi.every(q => r[0] + r[2] + m <= q[0] || q[0] + q[2] + m <= r[0] || r[1] + r[3] + m <= q[1] || q[1] + q[3] + m <= r[1]);
     const base = cy - alta - 27 - BARRA_NEMICO - h - 3;
     let posto = null;
@@ -577,7 +614,7 @@ class Pannello extends Mattoni {
     const x = posto[0] - cx, y = posto[1] - cy, sotto = -alta - 27 - BARRA_NEMICO;
     if (sotto - (y + h) > 4) { g.fillStyle(C.bordo); g.fillRect(Math.max(x + 4, Math.min(x + l - 6, 0)), y + h, 2, sotto - y - h); }   // filo che lo lega al nemico
     this.scheda(x, y, l, h, C.scheda, i.cade ? C.male : C.bordo, g, i.cade ? 2 : 1);
-    const icona = i.tipo === 'scalda' || i.sfoga ? 'calore' : i.tipo === 'colpo' ? aspettoDi(n.tipo).icona || aspettoDi(n.tipo).modo : i.tipo === 'cura' ? 'cura' : i.tipo === 'carica' ? 'carica' : i.tipo === 'acclama' ? 'pubblico' : i.tipo === 'sfida' ? 'sfida' : i.tipo === 'posa' ? 'posa' : i.tipo === 'salda' ? (i.cupola ? 'cupola' : 'vetro') : 'altro';
+    const icona = i.tipo === 'scalda' || i.sfoga ? 'calore' : i.tipo === 'colpo' ? aspettoDi(n.tipo).icona || aspettoDi(n.tipo).modo : i.tipo === 'cura' ? 'cura' : i.tipo === 'carica' ? 'carica' : i.tipo === 'acclama' ? 'pubblico' : i.tipo === 'sfida' ? 'sfida' : i.tipo === 'posa' ? 'posa' : i.tipo === 'riscrive' ? 'legge' : i.tipo === 'salda' ? (i.cupola ? 'cupola' : 'vetro') : 'altro';
     pezzi.add(this.scena.add.image(x + 5, y + Math.floor(h / 2) - 6, ASPETTO.icone.foglio, ASPETTO.icone.nomi.indexOf(icona)).setOrigin(0));
     righe.forEach(([testo, colore, mosso], k) => {
       su(x + 22, y + 4 + k * 13, testo, colore);

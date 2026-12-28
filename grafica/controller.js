@@ -369,7 +369,7 @@ const Controller = {
   scontro(azione) {
     const { partita: p } = this, { pannello: q } = p, { nota } = q, mira = this.mirabili();
     if (azione === 'spiega') {
-      const ids = [...q.parole.map(w => w.id), ...(q.zonaFavore.input.enabled ? ['favore'] : []), ...(p.turni.length ? ['turni'] : [])];
+      const ids = [...q.parole.map(w => w.id), ...(q.zonaFavore.input.enabled ? ['favore'] : []), ...(q.zonaLeggi.input.enabled ? ['leggi'] : []), ...(p.turni.length ? ['turni'] : [])];
       return this.parole(nota, [...new Set(ids)], id => { nota.apri(id, p); q.velo.input.enabled = true; }, () => q.chiudiNota());
     }
     if (nota.aperta) { if (!LATI[azione]) q.chiudiNota(); return; }
