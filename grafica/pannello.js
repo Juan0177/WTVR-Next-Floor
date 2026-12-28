@@ -259,7 +259,9 @@ class Pannello extends Mattoni {
     this.ritratto(x + dentro + (lato - 20) / 2, y + dentro + (piccola ? 0 : 5), u);
 
     const X = x + (piccola ? 26 : 38), destra = x + l - 5, colore = parte > 0.3 ? C.testo : C.male;
-    let pv = aiuto?.testo || (u.pv <= 0 ? p.t('stati.aTerra') : `${u.pv}/${u.pvMax}` + (u.scudo ? ` +${u.scudo}` : ''));
+    // La vita dalla scritta più completa alla più corta: si usa la prima che ci sta. Il massimo lo dice già la barra
+    const scudo = u.scudo ? ` +${u.scudo}` : '', pv = aiuto?.testo ? [aiuto.testo, aiuto.breve || aiuto.testo] : u.pv <= 0 ? [p.t('stati.aTerra')] : [`${u.pv}/${u.pvMax}${scudo}`, `${u.pv}${scudo}`];
+    const cheSta = largo => pv.find(t => this.larga(t) <= largo) ?? pv.at(-1);
     const icone = [];
     if (u.pv > 0) {
       if (u.guardia) icone.push(['scudo', u.guardia]);
@@ -276,23 +278,26 @@ class Pannello extends Mattoni {
       if (u.raffica) icone.push(['raffica', u.raffica]);
       if (this.sfidato(u.id)) icone.push(['sfida', 1]);
     }
-    const spazio = icone.reduce((t, [, n]) => t + 14 + (n > 1 ? 7 : 0), 0);
+    const largaIcone = () => icone.reduce((t, [, n]) => t + 14 + (n > 1 ? 7 : 0), 0);
+    // Accanto agli stati deve restare posto per la vita, o per la sua barra. Se sono troppi, prima vanno via i numeri e poi gli ultimi
+    const posto = destra - X - (stretta ? -2 : bassa ? this.larga(pv.at(-1)) + 4 : 30);
+    if (largaIcone() > posto) for (const i of icone) i[1] = 1;
+    while (largaIcone() > posto) icone.pop();
+    const spazio = largaIcone();
     const metti = (xx, yy) => { for (const [nome, n] of icone) { this.icona(xx, yy, nome); xx += 14; if (n > 1) { this.testo(xx, yy + 2, String(n), C.testo); xx += 7; } } };
-    const nome = largo => { let n = p.nome(u.id); while (this.larga(n) > largo && n.length > 1) n = n.slice(0, -2) + '.'; return n; };
+    const nome = largo => { let n = p.nome(u.id); while (this.larga(n) > largo && n.length > 2) n = n.slice(0, -2) + '.'; return this.larga(n) > largo ? '' : n; };   // senza posto nemmeno per l'iniziale resta il ritratto
     const vita = (bx, by, bl, ba) => {
       this.barra(this.fondo, bx, by, bl, ba, parte, parte > 0.3 ? C.vita : C.vitaBassa);
       if (u.scudo) { this.fondo.fillStyle(C.scudo); this.fondo.fillRect(bx, by, Math.min(bl, Math.round(bl * u.scudo / u.pvMax)), Math.ceil(ba / 2)); }
     };
     if (stretta) {
-      this.testo(X, y + 4, nome(l - 27 - spazio), attivo ? C.oro : C.testo);
+      this.testo(X, y + 4, nome(destra - X - (spazio || -2)), attivo ? C.oro : C.testo);
       metti(destra - spazio + 2, y + 3);
-      this.testo(X, y + 17, pv, aiuto?.testo ? (aiuto.male ? C.male : C.bene) : colore);
+      this.testo(X, y + 17, cheSta(destra + 2 - X), aiuto?.testo ? (aiuto.male ? C.male : C.bene) : colore);
       vita(x + 4, y + a - 6, l - 8, 3);
     } else {
-      // Se nome, stati e vita non ci stanno tutti, si rinuncia al massimo della vita: lo dice già la barra
-      if (u.scudo && !aiuto?.testo && X + this.larga(p.nome(u.id)) + (bassa ? spazio : 0) + this.larga(pv) + 6 > destra) pv = `${u.pv} +${u.scudo}`;
-      const lpv = this.larga(pv);
-      this.testo(destra - lpv, y + (bassa ? 3 : 5), pv, aiuto?.testo ? (aiuto.male ? C.male : C.bene) : colore);
+      const scritta = cheSta(destra - 6 - X - this.larga(p.nome(u.id)) - (bassa ? spazio : 0)), lpv = this.larga(scritta);   // nome, stati e vita stanno sulla stessa riga
+      this.testo(destra - lpv, y + (bassa ? 3 : 5), scritta, aiuto?.testo ? (aiuto.male ? C.male : C.bene) : colore);
       this.testo(X, y + (bassa ? 3 : 5), nome(destra - lpv - 6 - X - (bassa ? spazio : 0)), attivo ? C.oro : C.testo);
       if (bassa) { metti(destra - lpv - 4 - spazio, y + 2); vita(X, y + 18, destra - X, 3); }
       else { vita(X, y + 23, destra - X - spazio - 2, 7); metti(destra - spazio + 1, y + 20); }
@@ -322,7 +327,7 @@ class Pannello extends Mattoni {
       const r = { x: posti[i][0], y: posti[i][1], l: largo, a: alto }, k = D.skill[id], libera = p.mioTurno && !R.blocco(p.stato, id), scelta = p.mioTurno && p.scelta === id;
       this.scheda(r.x, r.y, r.l, r.a, scelta ? 0x5a4020 : libera ? C.scheda : C.spento, scelta ? C.bordoVivo : libera ? 0x8a93bd : C.bordo, this.fondo, scelta ? 2 : 1);
       const tinta = libera ? C.testo : C.tenue;
-      this.testo(r.x + 8, r.y + 8, p.nomeMossa(id), scelta ? C.oro : tinta);
+      this.testo(r.x + Math.min(8, Math.floor((r.l - this.larga(p.nomeMossa(id))) / 2)), r.y + 8, p.nomeMossa(id), scelta ? C.oro : tinta);
       if (p.mioTurno && R.annoia(p.stato, id)) this.testo(r.x + 8, r.y + 21, p.t('grafica.annoia', { favore: segno(D.generali.favore.ripete) }), C.male);
       const costo = k.guadagno ? `+${k.guadagno}` : `−${R.costoDi(p.stato, id)}`, poco = !k.guadagno && R.costoDi(p.stato, id) > p.punti;
       this.testo(r.x + 8, r.y + 35, costo, poco ? C.male : k.guadagno ? C.bene : tinta);
