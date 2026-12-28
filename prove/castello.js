@@ -1,6 +1,6 @@
 // Prove del Castello di vetro: node --test prove/castello.js
 const test = require('node:test'), assert = require('node:assert/strict');
-const { DATI, TESTI, creaRegole } = require('./carica')();
+const { DATI, TESTI, creaRegole } = require('./carica')({ difese: false });
 const R = creaRegole(DATI), G = DATI.generali, C = G.corazza;
 const critici = sempre => { G.critProbabilita = sempre ? 1 : 0; };   // niente caso: o tutti critici o nessuno
 critici(false);

@@ -252,6 +252,7 @@ test('salvataggio della versione 11: squadra e run restano quelle, lui arriva su
   delete v.progressi.dot; delete v.progressi.equip.fuochista; delete v.progressi.tempra.fuochista;
   for (const id of ['pala', 'grembiule', 'palaCristallo']) delete v.progressi.gear[id];
   for (const n of v.run.nemici) delete n.braci;
+  require('./carica').primaDelleDifese(v.run, DATI);
   const letto = R.leggiSalvataggio(JSON.stringify(v));
   assert.ok(letto.convertito);
   assert.deepEqual([letto.progressi, letto.run], [p, s]);

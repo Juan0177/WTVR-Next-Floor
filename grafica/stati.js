@@ -3,12 +3,13 @@
 const Stati = {
   // [stato, numero accanto all'icona]. vista: tutti quelli in scena, per sapere se il boss ha ancora chi lo protegge
   nemico(u, vista) {
-    const { barre, rinasce, rubaTurni, scudo, riduzioneConEvocati } = D.nemici[u.tipo], piu = n => (n > 1 ? String(n) : ''), rovente = u.calore && R.rovente(u);
+    const { barre, rinasce, rubaTurni, riduzioneConEvocati } = D.nemici[u.tipo], percento = x => Math.round(Math.abs(x) * 100) + '%', difesa = R.difesa(u), fuoco = R.resisteFuoco(u), ritardo = R.resisteRitardo(u), piu = n => (n > 1 ? String(n) : ''), rovente = u.calore && R.rovente(u);
     return [
+      ['difesa', difesa > 0, percento(difesa)], ['resisteFuoco', fuoco > 0, percento(fuoco)], ['temeFuoco', fuoco < 0, percento(fuoco)], ['tenace', ritardo > 0, percento(ritardo)],
       ['marchiato', u.marchiato, piu(u.marchiato)], ['sbilanciato', u.sbilanciato, piu(u.sbilanciato)], ['fuoco', u.fuoco, u.fuoco], ['braci', u.braci, u.braci],
       ['incandescente', rovente, ''], ['calore', u.calore && !rovente, u.calore], ['vetro', u.lastre, u.lastre], ['cupola', u.scudo, u.scudo], ['esposto', u.esposto, ''], ['posa', u.posa, ''],
       ['ferita', u.ferita, u.ferita], ['maledetto', u.maledetto, u.maledetto], ['carico', u.inCarica, ''], ['barra', barre, `${u.barra}/${barre}`], ['fase2', u.faseDue && !barre, ''],
-      ['rinasce', rinasce, Math.round(D.generali.rinascita.sotto * 100) + '%'], ['dirige', rubaTurni, ''], ['riparato', scudo && !u.sbilanciato, 'x' + scudo],
+      ['rinasce', rinasce, Math.round(D.generali.rinascita.sotto * 100) + '%'], ['dirige', rubaTurni, ''],
       ['scorta', riduzioneConEvocati && [...vista.values()].some(v => v.evocato && v.pv > 0), 'x' + riduzioneConEvocati],
     ].filter(([, c]) => c).map(([id, , numero]) => [id, String(numero)]);
   },

@@ -1972,6 +1972,10 @@ const ICONE = [
   /* legenda: un elenco */ ['.............', '.rr..........', '.rr.wwwwwwww.', '.............', '.............', '.yy..........', '.yy.wwwwwwww.', '.............', '.............', '.bb..........', '.bb.wwwwwwww.', '.............', '.............'],
   /* lacrima: di qualcun altro */ ['.............', '......t......', '......t......', '.....ttt.....', '.....ttt.....', '....twtta....', '...twttta....', '...twtttta...', '...ttttttta..', '...ttttttaa..', '....ttttaa...', '.....aaaa....', '.............'],
   /* rialzato: un sole già sorto, barrato: Alba non lo rialza più */ ['.............', '......g....rr', '.g....g...rr.', '..g......rr..', '.....www.rr..', '...wwwwwrr...', '..wwwwwrrgg..', '..wwwwrrggg..', 'g.wwwrrgggg.g', '..wwrrggggg..', '...rr........', 'dddrddddddddd', '..rr.........'],
+  /* corazza: una difesa */ ['.............', '.bb.......bb.', '.bwb.....bwb.', '.bwwbbbbbwwb.', '.bwwwwbwwwwb.', '..bwwwbwwwb..', '..bwwwbwwwb..', '..bbbbbbbbb..', '...bwwbwwb...', '...bwwbwwb...', '...bwwbwwb...', '....bbbbb....', '.............'],
+  /* ignifugo: una fiamma spenta e barrata */ ['......d....bb', '.....dd...bb.', '.....ddd.bb..', '...d.dddbbd..', '..dd.dgbbdd..', '..dddgbbddd..', '.dddgbbggdd..', '.ddgbbwgggdd.', '.ddbbwwwggdd.', '.dbbgwwwggdd.', '.bbdgwwwgdd..', 'bb.ddgggdd...', 'b............'],
+  /* infiammabile: una fiamma accesa */ ['......o......', '.....oo......', '.....ooo..o..', '...o.oooo.o..', '..oo.oyoooo..', '..oooyyyooo..', '.oooyyyyyoo..', '.ooyyywyyyoo.', '.ooyywwwyyoo.', '.ooyywwwyyoo.', '..ooywwwyoo..', '...ooyyyoo...', '.............'],
+  /* tenace: un'ancora, chi non si sposta */ ['.....www.....', '.....w.w.....', '.....www.....', '...wwwwwww...', '......w......', '......w......', '......w......', '.w....w....w.', 'www...w...www', '.w....w....w.', '.ww...w...ww.', '..wwwwwwwww..', '....wwwww....'],
 ];
 // Scintille: due lame che si toccano, quando una parata è perfetta. Saldo: tre tagli rossi e la barra finale, quando arriva il conto
 striscia('scintille', 64, 64, [6, 14, 22, 27, 30].map((r, i) => t => {

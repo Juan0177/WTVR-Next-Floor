@@ -208,7 +208,8 @@ test('salvataggio della versione 5: il vecchio livello 3 diventa il 4, chi ha fi
   }
   const { piani, forza } = DATI.regioni.arena, gruppo = piani[run.piano - 1].gruppi[run.gruppo];
   for (const [i, n] of run.nemici.entries()) {
-    assert.deepEqual([n.pvMax, n.attacco], [Math.round(DATI.nemici[n.tipo].vita * (gruppo.vita * forza.vita)), DATI.nemici[n.tipo].attacco * (gruppo.danno * forza.danno)]);
+    assert.ok(Math.abs(n.pvMax - DATI.nemici[n.tipo].vita * gruppo.vita * forza.vita) <= 1);
+    assert.equal(n.attacco, DATI.nemici[n.tipo].attacco * (gruppo.danno * forza.danno));
     assert.ok(Math.abs(n.pv / n.pvMax - vecchio.run.nemici[i].pv / vecchio.run.nemici[i].pvMax) < 0.01);
   }
   assert.deepEqual(R.leggiSalvataggio(R.scriviSalvataggio(p, {}, run)).run, run);

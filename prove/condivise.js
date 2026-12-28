@@ -212,6 +212,7 @@ test('salvataggio della versione 8: tutti avevano Fuoco incrociato', () => {
   const p = R.nuoviProgressi(), s = R.iniziaRun(p, 3), vecchio = JSON.parse(R.scriviSalvataggio(p, {}, s));
   vecchio.versione = 8;
   delete vecchio.progressi.ulti; delete vecchio.run.ulti;
+  require('./carica').primaDelleDifese(vecchio.run, DATI);
   for (const e of vecchio.run.eroi) { delete e.schiena; delete e.ancora; }
   const letto = R.leggiSalvataggio(JSON.stringify(vecchio));
   assert.ok(letto.convertito);

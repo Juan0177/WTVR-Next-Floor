@@ -81,6 +81,9 @@ const DATI = {
     // Una volta per mossa, con il più forte tra quelli colpiti, e senza mai uccidere
     // Chi ha "rinasce": se una mossa lo lascia vivo sotto questa parte di vita, si cura fino ad "a"
     rinascita: { sotto: 0.2, a: 0.4 },
+    // Ogni ritardo che un nemico subisce gli dà un livello di tenacia, fino a "massimo": per ognuno il prossimo lo sposta di "crescita" in meno. Un suo turno senza essere stato ritardato la azzera
+    tenacia: { crescita: 0.25, massimo: 3 },
+    difesaAlta: 0.3,           // da qui in su Auto usa Spazzata anche contro un nemico solo, per togliergli la difesa
     // Braci: danni nel tempo. A inizio turno il nemico subisce "molt" x attacco del Fuochista per ognuna, poi una si spegne. Non fanno critico e non rompono il vetro:
     // la probabilità di critico del Fuochista le rafforza, quanto farebbero in media i suoi critici. Per ognuna chi le ha addosso fa meno danno: fiacca nei colpi normali, fiaccaTutti
     // in quelli contro tutto il party, fiaccaForti in quelli singoli da "colpoForte" x attacco in su. Con un tank in piedi i colpi forti restano interi
@@ -207,7 +210,8 @@ const DATI = {
   // schema: azioni ripetute in ordine, una per turno.
   // scalda: calore guadagnato dopo ogni azione.
   // mira: 'caso', l'id di un personaggio, 'healer' (a caso se nel party non c'è) oppure 'ferito' (chi ha meno vita in proporzione).
-  // scudo: danni che subisce finché non è sbilanciato
+  // difesa: parte di ogni danno che non passa, tranne da quello puro. Chi è sbilanciato non ne ha, chi è maledetto ne ha meno (pattoSangue) e può finire sotto zero, cioè subire di più
+  // resiste: quanto toglie a un effetto, da 0 a 1; sotto zero lo subisce di più. fuoco: fiamme e braci. ritardo: di quanto le mosse allontanano il suo turno, vedi "tenacia" in generali
   // lastre: il vetro che ha addosso. Finché ne resta subisce meno danni, e solo un critico ne rompe una
   // cupola: lo scudo che ha addosso, da rompere con una mossa sola. riverbero: parte della vita massima che la luce toglie a tutto il party se una mossa forte non lo rompe. rinasce: si cura se resta con poca vita
   // barre: quante barre di vita ha; il danno che avanza da una non passa alla prossima. trono: finita una barra si siede e lascia combattere "chi", con quella parte della sua vita. Dalla seconda barra vale fase2, se non ha una soglia
@@ -216,98 +220,98 @@ const DATI = {
                  schema: ['attacco'] },
     arciere:   { vita: 42, attacco: 12, velocita: 110, mira: 'lei', colore: '#4f7a5b',
                  schema: ['tiro'] },
-    bruto:     { vita: 110, attacco: 18, velocita: 75, mira: 'caso', colore: '#7a4a70',
+    bruto:     { vita: 99, attacco: 18, velocita: 75, difesa: 0.1, mira: 'caso', colore: '#7a4a70',
                  schema: ['carica', 'colpoCaricato'] },
     spettro:   { vita: 48, attacco: 10, velocita: 105, mira: 'caso', colore: '#2f7f86',
                  schema: ['furto'] },
-    negromante: { vita: 55, attacco: 10, velocita: 80, mira: 'caso', colore: '#6b4fa3',
+    negromante: { vita: 55, attacco: 10, velocita: 80, resiste: { fuoco: -0.25 }, mira: 'caso', colore: '#6b4fa3',
                  schema: ['cura', 'attacco'] },
-    guardiano: { vita: 480, attacco: 34, velocita: 85, mira: 'caso', colore: '#3f629c',
+    guardiano: { vita: 384, attacco: 34, velocita: 85, difesa: 0.2, mira: 'caso', colore: '#3f629c',
                  schema: ['mazzata', 'mazzata', 'evoca'], capo: true, riduzioneConEvocati: 0.5 },
     // fase2: sotto la soglia di vita cambia schema e velocità
-    re:        { vita: 900, attacco: 34, velocita: 90, mira: 'caso', colore: '#8c2f4b',
+    re:        { vita: 720, attacco: 34, velocita: 90, difesa: 0.2, mira: 'caso', colore: '#8c2f4b',
                  schema: ['mazzata', 'evoca', 'mazzata'], capo: true, riduzioneConEvocati: 0.5,
                  fase2: { soglia: 0.5, velocita: 100, schema: ['evocaNegromante', 'carica', 'colpoCaricato', 'mazzata'] } },
 
-    automa:    { vita: 99, attacco: 20, velocita: 90, mira: 'caso', colore: '#6f6257', scalda: 1,
+    automa:    { vita: 79, attacco: 20, velocita: 90, difesa: 0.2, resiste: { fuoco: 0.25 }, mira: 'caso', colore: '#6f6257', scalda: 1,
                  schema: ['attacco'] },
-    scintilla: { vita: 63, attacco: 14, velocita: 120, mira: 'healer', colore: '#a8480f', scalda: 1,
+    scintilla: { vita: 63, attacco: 14, velocita: 120, resiste: { fuoco: 0.5 }, mira: 'healer', colore: '#a8480f', scalda: 1,
                  schema: ['attacco'] },
-    mantice:   { vita: 87, attacco: 18, velocita: 85, mira: 'caso', colore: '#7d5a3a', scalda: 0,
+    mantice:   { vita: 78, attacco: 18, velocita: 85, difesa: 0.1, resiste: { fuoco: 0.25 }, mira: 'caso', colore: '#7d5a3a', scalda: 0,
                  schema: ['soffio', 'attacco'] },
-    martello:  { vita: 158, attacco: 27, velocita: 75, mira: 'caso', colore: '#5a5f78', scalda: 1,
+    martello:  { vita: 111, attacco: 27, velocita: 75, difesa: 0.3, resiste: { fuoco: 0.25 }, mira: 'caso', colore: '#5a5f78', scalda: 1,
                  schema: ['carica', 'colpoCaricato'] },
-    fornace:   { vita: 143, attacco: 23, velocita: 80, mira: 'caso', colore: '#8c3a26', scalda: 1,
+    fornace:   { vita: 100, attacco: 23, velocita: 80, difesa: 0.3, resiste: { fuoco: 0.5 }, mira: 'caso', colore: '#8c3a26', scalda: 1,
                  schema: ['attacco', 'attizza', 'vampata'] },
-    capomastro: { vita: 2150, attacco: 81, velocita: 90, mira: 'caso', colore: '#80560f', scalda: 1,
+    capomastro: { vita: 1720, attacco: 81, velocita: 90, difesa: 0.2, resiste: { fuoco: 0.25 }, mira: 'caso', colore: '#80560f', scalda: 1,
                  schema: ['mazzata', 'attizza', 'vampata'], capo: true },
-    colosso:   { vita: 5100, attacco: 99, velocita: 90, mira: 'caso', colore: '#7a3030', scalda: 1,
+    colosso:   { vita: 3570, attacco: 99, velocita: 90, difesa: 0.3, resiste: { fuoco: 0.5 }, mira: 'caso', colore: '#7a3030', scalda: 1,
                  schema: ['mazzata', 'attizza', 'evocaAutoma', 'vampata'], capo: true,
                  fase2: { soglia: 0.5, velocita: 100, schema: ['attizza', 'carica', 'eruzione', 'mazzata'] } },
 
-    gladiatore: { vita: 360, attacco: 52, velocita: 90, mira: 'caso', colore: '#8a6a3a',
+    gladiatore: { vita: 324, attacco: 52, velocita: 90, difesa: 0.1, mira: 'caso', colore: '#8a6a3a',
                  schema: ['attacco', 'attacco', 'acclama'] },
-    reziario:  { vita: 297, attacco: 41, velocita: 105, mira: 'caso', colore: '#3f7f8f',
+    reziario:  { vita: 297, attacco: 41, velocita: 105, resiste: { fuoco: -0.25 }, mira: 'caso', colore: '#3f7f8f',
                  schema: ['rete', 'attacco'] },
-    leonessa:  { vita: 279, attacco: 44, velocita: 125, mira: 'ferito', colore: '#b07a2a',
+    leonessa:  { vita: 279, attacco: 44, velocita: 125, resiste: { fuoco: -0.25 }, mira: 'ferito', colore: '#b07a2a',
                  schema: ['balzo'] },
     araldo:    { vita: 189, attacco: 30, velocita: 100, mira: 'caso', colore: '#a03f6a',
                  schema: ['aizza', 'attacco'] },
-    mirmillone: { vita: 405, attacco: 58, velocita: 80, mira: 'caso', colore: '#5a6a8a', scudo: 0.5,
+    mirmillone: { vita: 405, attacco: 58, velocita: 80, difesa: 0.5, mira: 'caso', colore: '#5a6a8a',
                  schema: ['attacco'] },
-    beniamino: { vita: 7400, attacco: 493, velocita: 95, mira: 'healer', colore: '#b8862a',
+    beniamino: { vita: 5920, attacco: 493, velocita: 95, difesa: 0.2, mira: 'healer', colore: '#b8862a',
                  schema: ['mazzata', 'acclama', 'mazzata', 'bordata'], capo: true },
-    campionessa: { vita: 25700, attacco: 352, velocita: 100, mira: 'caso', colore: '#a8323a',
+    campionessa: { vita: 20600, attacco: 352, velocita: 100, difesa: 0.2, mira: 'caso', colore: '#a8323a',
                  schema: ['sfida', 'duello', 'duello', 'bordata'], capo: true,
                  fase2: { soglia: 0.5, velocita: 110, schema: ['sfida', 'duello', 'annuncio', 'verdetto'] } },
 
     paggio:    { vita: 330, attacco: 50, velocita: 105, mira: 'caso', colore: '#4f7f9f', lastre: 1,
                  schema: ['attacco'] },
-    lanciere:  { vita: 420, attacco: 60, velocita: 90, mira: 'caso', colore: '#48689a', lastre: 2,
+    lanciere:  { vita: 378, attacco: 60, velocita: 90, difesa: 0.1, mira: 'caso', colore: '#48689a', lastre: 2,
                  schema: ['attacco', 'affondoVetro'] },
     specchiera: { vita: 300, attacco: 42, velocita: 115, mira: 'healer', colore: '#7a6aa8', lastre: 1,
                  schema: ['attacco', 'lancioSchegge'] },
-    vetraia:   { vita: 280, attacco: 38, velocita: 95, mira: 'caso', colore: '#a8602a', lastre: 1,
+    vetraia:   { vita: 280, attacco: 38, velocita: 95, resiste: { fuoco: 0.5 }, mira: 'caso', colore: '#a8602a', lastre: 1,
                  schema: ['salda', 'attacco'] },
-    armatura:  { vita: 380, attacco: 74, velocita: 75, mira: 'caso', colore: '#4a5f78', lastre: 3,
+    armatura:  { vita: 266, attacco: 74, velocita: 75, difesa: 0.3, mira: 'caso', colore: '#4a5f78', lastre: 3,
                  schema: ['carica', 'colpoCaricato'] },
-    mastro:    { vita: 31500, attacco: 560, velocita: 95, mira: 'caso', colore: '#a05a24', lastre: 4,
+    mastro:    { vita: 25200, attacco: 560, velocita: 95, difesa: 0.2, resiste: { fuoco: 0.25 }, mira: 'caso', colore: '#a05a24', lastre: 4,
                  schema: ['mazzata', 'lancioSchegge', 'mazzata', 'rifonde'], capo: true },
     // fase2.lastre: torna intera, con più vetro di prima
-    regina:    { vita: 46400, attacco: 428, velocita: 100, mira: 'caso', colore: '#3f7fae', lastre: 5,
+    regina:    { vita: 37100, attacco: 428, velocita: 100, difesa: 0.2, mira: 'caso', colore: '#3f7fae', lastre: 5,
                  schema: ['mazzata', 'pioggiaVetro', 'rifonde', 'mazzata'], capo: true,
                  fase2: { soglia: 0.5, velocita: 110, lastre: 6, schema: ['pioggiaVetro', 'carica', 'colpoRegina', 'rifonde'] } },
 
     apprendista: { vita: 1000, attacco: 118, velocita: 105, mira: 'caso', colore: '#a8862a', cupola: 700, riverbero: 0.15,
                  schema: ['attacco'] },
-    cometa:    { vita: 1350, attacco: 105, velocita: 125, mira: 'ferito', colore: '#c0602a',
+    cometa:    { vita: 1350, attacco: 105, velocita: 125, resiste: { fuoco: 0.5 }, mira: 'ferito', colore: '#c0602a',
                  schema: ['balzo'] },
-    guardastelle: { vita: 1200, attacco: 105, velocita: 100, mira: 'healer', colore: '#5a5fa0', cupola: 1300, riverbero: 0.15,
+    guardastelle: { vita: 1080, attacco: 105, velocita: 100, difesa: 0.1, mira: 'healer', colore: '#5a5fa0', cupola: 1170, riverbero: 0.15,
                  schema: ['attacco', 'raggio'] },
     lustralenti: { vita: 1100, attacco: 90, velocita: 90, mira: 'caso', colore: '#3f8f8a', cupola: 700, riverbero: 0.15,
                  schema: ['rialza', 'attacco'] },
-    astrolabio: { vita: 1900, attacco: 150, velocita: 75, mira: 'caso', colore: '#7a6a3a', cupola: 2300, riverbero: 0.15,
+    astrolabio: { vita: 1330, attacco: 150, velocita: 75, difesa: 0.3, mira: 'caso', colore: '#7a6a3a', cupola: 1610, riverbero: 0.15,
                  schema: ['carica', 'colpoCaricato'] },
-    orologiaio: { vita: 42000, attacco: 800, velocita: 95, mira: 'caso', colore: '#8a6a2a', rinasce: true,
+    orologiaio: { vita: 29400, attacco: 800, velocita: 95, difesa: 0.3, mira: 'caso', colore: '#8a6a2a', rinasce: true,
                  schema: ['mazzata', 'rintocco', 'mazzata'], capo: true },
-    astronoma: { vita: 16000, attacco: 215, velocita: 118, mira: 'caso', colore: '#4a4f9a', cupola: 8600, riverbero: 0.6,
+    astronoma: { vita: 12800, attacco: 215, velocita: 118, difesa: 0.2, mira: 'caso', colore: '#4a4f9a', cupola: 6880, riverbero: 0.6,
                  schema: ['rialzaSe'], capo: true, barre: 2, trono: { chi: 'orologiaio', vita: 0.7 },
                  fase2: { velocita: 125, cupola: 9200, schema: ['rialzaSe', 'rialzaSe', 'pioggiaStelle'] } },
 
     // atti: uno schema per ogni barra di vita, al posto di "schema". contro: quanto colpisce il suo contrattacco
-    comparsa:  { vita: 11700, attacco: 552, velocita: 105, mira: 'caso', colore: '#a0622a',
+    comparsa:  { vita: 11700, attacco: 552, velocita: 105, resiste: { fuoco: -0.25 }, mira: 'caso', colore: '#a0622a',
                  schema: ['attacco'] },
-    maschera:  { vita: 10800, attacco: 600, velocita: 100, mira: 'ferito', colore: '#8a3f5a', barre: 2,
+    maschera:  { vita: 9720, attacco: 600, velocita: 100, difesa: 0.1, mira: 'ferito', colore: '#8a3f5a', barre: 2,
                  schema: ['attacco'], atti: [['attacco'], ['attacco', 'colpoTruccato']] },
-    truccatrice: { vita: 13500, attacco: 480, velocita: 110, mira: 'healer', colore: '#b0506a',
+    truccatrice: { vita: 13500, attacco: 480, velocita: 110, resiste: { fuoco: -0.25 }, mira: 'healer', colore: '#b0506a',
                  schema: ['cipria', 'attacco'] },
-    macchinista: { vita: 12600, attacco: 624, velocita: 80, mira: 'caso', colore: '#5a6a4a', barre: 2,
+    macchinista: { vita: 10100, attacco: 624, velocita: 80, difesa: 0.2, mira: 'caso', colore: '#5a6a4a', barre: 2,
                  schema: ['riflettore', 'saccoSabbia'] },
-    schermidore: { vita: 11700, attacco: 576, velocita: 115, mira: 'caso', colore: '#3f6f8a', barre: 2, contro: 1.5,
+    schermidore: { vita: 9360, attacco: 576, velocita: 115, difesa: 0.2, mira: 'caso', colore: '#3f6f8a', barre: 2, contro: 1.5,
                  schema: ['inPosa', 'attacco'] },
-    suggeritore: { vita: 195000, attacco: 770, velocita: 118, mira: 'caso', colore: '#6a5a3a', barre: 2,
+    suggeritore: { vita: 156000, attacco: 770, velocita: 118, difesa: 0.2, mira: 'caso', colore: '#6a5a3a', barre: 2,
                  schema: ['mazzata', 'riflettore', 'saccoSabbia'], atti: [['mazzata', 'riflettore', 'saccoSabbia'], ['inPosa', 'mazzata', 'riflettore', 'saccoSabbia']], capo: true },
-    impresario: { vita: 113000, attacco: 820, velocita: 117, mira: 'caso', colore: '#a8332f', barre: 3, saldo: true, rubaTurni: true,
+    impresario: { vita: 90400, attacco: 820, velocita: 117, difesa: 0.2, resiste: { ritardo: 1 }, mira: 'caso', colore: '#a8332f', barre: 3, rubaTurni: true,
                  schema: ['posaTrucco', 'ritocco', 'colpoTruccato'], capo: true,
                  atti: [['posaTrucco', 'ritocco', 'colpoTruccato'], ['posaTrucco', 'riflettore', 'saccoSabbia', 'colpoTruccato'], ['posaTrucco', 'ritocco', 'scenaMadre']] },
   },
@@ -1073,7 +1077,7 @@ const DATI = {
     { regione: 9, vita: 0.42, danno: 0.56, nodi: { quanta: 1300, vita: 0.4, danno: 0.25 } },
   ] } },
   // per: di chi è. nodo: vale solo con quel nodo dello skill tree. "vita" e "cura" sono parti della vita massima
-  // difesa: danni in più che subisce chi è maledetto, per "turni" suoi turni
+  // difesa: quanta ne perde chi è maledetto, per "turni" suoi turni
   tratti: {
     pattoSangue:  { per: 'chierica', nodo: 'primaTu', vita: 0.2, difesa: 0.3, turni: 3 },   // quando usa la Benedizione da 2 punti: colpisce il marchiato con più vita, o se non ce n'è quello con più vita
     malocchio:    { per: 'chierica', danno: 0.25 },                      // danno in meno di chi è maledetto
@@ -1123,7 +1127,7 @@ const DATI = {
   },
 
   // Da alzare quando cambia la forma del salvataggio, aggiungendo il passaggio in "conversioni" (nelle REGOLE)
-  versioneSalvataggio: 27,
+  versioneSalvataggio: 28,
 
   // Tempi delle animazioni in millisecondi (con x2 si dimezzano)
   tempi: { turno: 260, azione: 420, danno: 380, stato: 200, spostamento: 520, morte: 320, autoPausa: 350, moltiplicatoreVeloce: 2 },
@@ -1184,7 +1188,7 @@ const TESTI = {
       benedizione:   { nome: 'Blessing', testo: 'An ally\'s next move or ultimate deals +{percento}% damage.',
                        testoNodo: 'An ally\'s next {colpi} moves or ultimates deal +{percento}% damage.',
                        testoAnticipo: 'An ally acts right after her, with +{percento}% damage on the next {colpi} moves or ultimates.',
-                       testoPatto: 'An ally acts at once: +{percento}% for {colpi} moves. She pays {paga}, an enemy takes +{difesa}% for {turni} turns.' },
+                       testoPatto: 'An ally acts at once: +{percento}% for {colpi} moves. She pays {paga}, an enemy gets −{difesa}% defense for {turni} turns.' },
       pugno:         { nome: 'Fist', testo: '{danno} damage.', testoNodo: '{danno} damage. Delays its turn a little.' },
       provocazione:  { nome: 'Taunt', testo: 'Until his next turn, single-target hits go to him and he takes {percentoRiduce}% less damage.',
                        testoNodo: 'Until his next turn, single-target hits go to him and he takes {percentoRiduce}% less damage. Granite +{colpi}.' },
@@ -1370,7 +1374,7 @@ const TESTI = {
     regioni: {                                // maiuscola e articolo: il nome apre sempre una frase o un titolo
       cripta:   { nome: 'The Crypt', breve: 'Crypt', capo: 'The Crypt King', testo: 'Bones, blades and a King who does not stay down.', vittoria: 'The Crypt is cleared' },
       fucina:   { nome: 'The Forge', breve: 'Forge', capo: 'The Iron Colossus', vittoria: 'The Forge is cleared',
-                  testo: 'Machines heat up every turn and hit harder and harder. Take them down fast, or cool them with {lei}\'s Frost Arrow. At full heat they also take more damage.' },
+                  testo: 'Machines heat up every turn and hit harder and harder. Take them down fast, or cool them with {lei}\'s Frost Arrow. At full heat they also take more damage. Fire hurts them less.' },
       arena:    { nome: 'The Arena', breve: 'Arena', capo: 'The Champion', vittoria: 'The Arena is yours',
                   testo: 'The crowd sides with whoever puts on a show. Combos, kills and ultimates win its favor, using the same move twice in a row bores it. The Champion will single one of you out: let {pietra} step in.' },
       castello: { nome: 'The Glass Castle', breve: 'Castle', capo: 'The Glass Queen', vittoria: 'The Glass Castle is open',
@@ -1551,7 +1555,7 @@ const TESTI = {
     },
     // I tratti nascosti: i numeri arrivano da valoriTratto
     tratti: {
-      pattoSangue: { nome: 'Blood Pact', testo: 'With After You, each Blessing also costs {chierica} {vita}% of her maximum health and curses an enemy for {turni} turns: they take +{difesa}% damage. It picks a marked enemy first, then whoever has the most health.' },
+      pattoSangue: { nome: 'Blood Pact', testo: 'With After You, each Blessing also costs {chierica} {vita}% of her maximum health and curses an enemy for {turni} turns: -{difesa}% defense, and with none left they take that much more damage. It picks a marked enemy first, then whoever has the most health.' },
       malocchio: { nome: 'Evil Eye', testo: 'Cursed enemies deal -{danno}% damage.' },
       albaNera: { nome: 'Black Dawn', testo: 'Daybreak also curses every enemy.' },
       seteBattaglia: { nome: 'Thirst for Battle', testo: 'When Lunge hits a marked enemy, {lui} recovers {cura}% of his maximum health.' },
@@ -1677,14 +1681,14 @@ const TESTI = {
     motivi: { turno: 'Not their turn', punti: 'Not enough points', adesso: 'Not available right now', aTerra: '{chi} is down',
               conto: 'The team hasn\'t lost enough health yet', energia: 'Not charged yet', marchio: 'No marked enemy', alleato: 'Everyone is blessed', attivo: 'Already active' },
     stati: { protetto: 'Protected', certo: 'Sure crit', cerone: 'Greasepaint {cerone}', posa: 'Posing', dirige: 'Runs the show', ferita: 'Bleeding {ferita}', filo: 'Edge {filo}', cupola: 'Shield {scudo}', rinasce: 'Heals under {percento}%', barra: 'Health bar {barra}/{barre}', aTerra: 'Down', nonSiRialza: 'Cannot revive', nonSiRialzaBreve: 'Out', rialzato: 'Revive used', guardia: 'Guard', copertura: 'Cover', benedetto: 'Blessed', provoca: 'Taunting', vetro: 'Glass {lastre}', esposto: 'Exposed', maledetto: 'Cursed {turni}', granito: 'Granite', agguato: 'Ambush', raffica: 'My Turn', fuoriTurno: 'Out of Turn', schiena: 'Back to Back', ancora: 'Acts again', rischio: 'May fall!', marchiato: 'Marked', sbilanciato: 'Staggered', fuoco: 'Burning {turni}', braci: 'Embers {braci}', calore: 'Heat {livello}', incandescente: 'White-hot', carico: 'Charged', fase2: 'Phase 2', tu: 'You', sfidato: 'Challenged',
-             riduzione: 'Damage taken x{molt}' },
+             riduzione: 'Damage taken x{molt}', difesa: 'Defense {percento}%', resisteFuoco: 'Fire -{percento}%', temeFuoco: 'Fire +{percento}%', tenace: 'Delays -{percento}%' },
     ui: {
       titolo: 'Combat prototype', gioco: 'Next Floor',
       chiSei: 'Who are you?', chiSeiTesto: 'The other one is your childhood friend. You fight together and choose everyone\'s moves.',
       nome: 'Name', attaccoBase: 'Attack', abilita: 'Skill', insieme: 'Ultimate, together', sinergia: 'With {altro}', propria: 'Ultimate', lingua: 'Language', piano: 'Floor {piano}/{totale}', round: 'Round {round}', buff: 'Buffs {numero}',
       nessunBuff: 'No buffs', velocita: 'Double speed', auto: 'Auto',
       turni: 'Who acts now and the next {numero} actions', punti: 'Skill points {punti}/{massimo}', intesa: 'Sync {livello}/{massimo}', combo: 'Combo! Sync {livello}: +{percento}% damage for {lui} and {lei}.',
-      colpisceTutti: 'Hits everyone', passiva: 'Passive', subira: 'takes {danno}', schegge: '-{danno}', maledice: '{chi} is cursed: +{difesa}% damage taken for {turni} turns.', saraMaledetto: 'cursed', tornano: 'The glass bites back: shards hit {chi}.', soloCura: '+{cura}', curaScudo: '+{cura}, shield +{scudo}', soloScudo: 'shield +{scudo}', benedice: '+{percento}% damage', scudo: '(shield {assorbito})', scudoPerso: 'Shield −{assorbito}', scudoPreso: 'Shield +{scudo}', aChi: 'to {chi}', aTutti: 'to everyone', calorePiu: '+{livelli} heat', sfoga: 'vents its heat', ritarda: 'delays the turn', favoreMeno: 'favor {favore}', pubblicoDecide: 'the crowd decides', saldaSe: '+{lastre} glass', saldaTutti: '+{lastre} glass to all', rotteDecidono: 'stronger with less glass', siRompe: '{chi}: glass breaks.', siEspone: '{chi}: no glass left. Now is the time!', infranto: '{chi} is shattered: hit now!', bigBang: 'Big Bang!', siSalda: '{chi}: the glass is back.',
+      colpisceTutti: 'Hits everyone', passiva: 'Passive', subira: 'takes {danno}', schegge: '-{danno}', maledice: '{chi} is cursed: −{difesa}% defense for {turni} turns.', saraMaledetto: 'cursed', tornano: 'The glass bites back: shards hit {chi}.', soloCura: '+{cura}', curaScudo: '+{cura}, shield +{scudo}', soloScudo: 'shield +{scudo}', benedice: '+{percento}% damage', scudo: '(shield {assorbito})', scudoPerso: 'Shield −{assorbito}', scudoPreso: 'Shield +{scudo}', aChi: 'to {chi}', aTutti: 'to everyone', calorePiu: '+{livelli} heat', sfoga: 'vents its heat', ritarda: 'delays the turn', favoreMeno: 'favor {favore}', pubblicoDecide: 'the crowd decides', saldaSe: '+{lastre} glass', saldaTutti: '+{lastre} glass to all', rotteDecidono: 'stronger with less glass', siRompe: '{chi}: glass breaks.', siEspone: '{chi}: no glass left. Now is the time!', infranto: '{chi} is shattered: hit now!', bigBang: 'Big Bang!', siSalda: '{chi}: the glass is back.',
       alzaSe: 'shield back up', alzaTutti: 'shields back up', scudoRompe: '{danno}: shield breaks!', scudoCritico: '{danno}/{scudo}: crit needed', scudoRegge: '{danno}/{scudo}: not enough', scudoRompeBreve: '{danno}: breaks!', scudoCriticoBreve: '{danno}/{scudo} crit', scudoReggeBreve: '{danno}/{scudo}', cadeColpo: '{danno}: falls!', siCurera: '{danno}: he will heal', reggeScudo: '{chi}: the shield holds.', rompeScudo: '{chi}: the shield breaks. Now is the time!', rialzaScudo: '{chi}: the shield is back up.', tornaLuce: 'The shield throws the light back: it burns {chi}.', rinasce: '{chi}: "It isn\'t time yet." Finish him with a single blow.', siSiede: '{chi} takes a seat: "You deal with them."', siRialza: '{chi} gets up: "Must I do everything myself?"', nuovaBarra: '{chi} starts a new health bar.',
       favore: 'Crowd {favore}', favoreParty: 'you deal +{percento}%', favoreNemici: 'enemies deal +{percento}%', annoia: 'Repeated: the crowd gets bored', ovazione: 'Ovation! Points +{punti}, energy +{energia}.', favoreSu: 'The crowd cheers: favor {favore}.', favoreGiu: 'The crowd boos: favor {favore}.', siSfida: '{chi} challenges {bersaglio}.', poi: 'then', protegge: '(protects {chi})',
       ultiPronta: 'Ready', ultiChiesta: 'Pick the target in a moment', ultiPrenotata: '{mossa}: in a moment.', ultiAuto: 'With Auto on, ultimates fire by themselves.',
@@ -1727,7 +1731,7 @@ const TESTI = {
       benedizione:   { nome: 'Benedizione', testo: 'Un alleato: +{percento}% danni alla prossima mossa o ulti.',
                        testoNodo: 'Un alleato: +{percento}% danni alle prossime {colpi} mosse o ulti.',
                        testoAnticipo: 'Un alleato agisce subito dopo di lei, con +{percento}% danni alle prossime {colpi} mosse o ulti.',
-                       testoPatto: 'Un alleato agisce subito: +{percento}% per {colpi} mosse. Lei paga {paga}, un nemico subisce +{difesa}% per {turni} turni.' },
+                       testoPatto: 'Un alleato agisce subito: +{percento}% per {colpi} mosse. Lei paga {paga}, un nemico ha −{difesa}% difesa per {turni} turni.' },
       pugno:         { nome: 'Pugno', testo: '{danno} danni.', testoNodo: '{danno} danni. Ritarda un po\' il suo turno.' },
       provocazione:  { nome: 'Provocazione', testo: 'Fino al suo prossimo turno i colpi a bersaglio singolo vanno su di lui e subisce il {percentoRiduce}% di danni in meno.',
                        testoNodo: 'Fino al suo prossimo turno i colpi singoli vanno su di lui e subisce il {percentoRiduce}% di danni in meno. Granito +{colpi}.' },
@@ -1912,7 +1916,7 @@ const TESTI = {
     regioni: {
       cripta:   { nome: 'La Cripta', breve: 'Cripta', capo: 'Il Re della Cripta', testo: 'Ossa, lame e un Re che non resta a terra.', vittoria: 'La Cripta è superata' },
       fucina:   { nome: 'La Fucina', breve: 'Fucina', capo: 'Il Colosso di ferro', vittoria: 'La Fucina è superata',
-                  testo: 'Le macchine si scaldano a ogni turno e colpiscono sempre più forte. Abbattile in fretta o raffreddale con la Freccia gelida di {lei}. Al massimo del calore subiscono anche più danni.' },
+                  testo: 'Le macchine si scaldano a ogni turno e colpiscono sempre più forte. Abbattile in fretta o raffreddale con la Freccia gelida di {lei}. Al massimo del calore subiscono anche più danni. Il fuoco gli fa meno.' },
       arena:    { nome: 'L\'Arena', breve: 'Arena', capo: 'La Campionessa', vittoria: 'L\'Arena è vostra',
                   testo: 'Il pubblico sta con chi dà spettacolo. Combo, uccisioni e ulti alzano il favore, ripetere due volte di fila la stessa mossa lo annoia. La Campionessa sfiderà uno di voi: lasciate che si metta in mezzo {pietra}.' },
       castello: { nome: 'Il Castello di vetro', breve: 'Castello', capo: 'La Regina di vetro', vittoria: 'Il Castello di vetro è aperto',
@@ -2093,7 +2097,7 @@ const TESTI = {
     },
     // I tratti nascosti: i numeri arrivano da valoriTratto
     tratti: {
-      pattoSangue: { nome: 'Patto di sangue', testo: 'Con Prima tu, ogni Benedizione toglie a {chierica} anche il {vita}% della vita massima e maledice un nemico per {turni} turni: subisce +{difesa}% danni. Sceglie prima un marchiato, poi chi ha più vita.' },
+      pattoSangue: { nome: 'Patto di sangue', testo: 'Con Prima tu, ogni Benedizione toglie a {chierica} anche il {vita}% della vita massima e maledice un nemico per {turni} turni: −{difesa}% difesa, e chi non ne ha più subisce altrettanti danni in più. Sceglie prima un marchiato, poi chi ha più vita.' },
       malocchio: { nome: 'Malocchio', testo: 'I nemici maledetti fanno −{danno}% danni.' },
       albaNera: { nome: 'Alba nera', testo: 'Alba maledice anche tutti i nemici.' },
       seteBattaglia: { nome: 'Sete di battaglia', testo: 'Quando Affondo colpisce un marchiato, {lui} recupera il {cura}% della vita massima.' },
@@ -2218,14 +2222,14 @@ const TESTI = {
     motivi: { turno: 'Non è il suo turno', punti: 'Punti insufficienti', adesso: 'Non si può usare adesso', aTerra: '{chi} è a terra',
               conto: 'La squadra ha perso ancora poca vita', energia: 'Energia non ancora carica', marchio: 'Nessun nemico marchiato', alleato: 'Già tutti benedetti', attivo: 'Già attivo' },
     stati: { protetto: 'Protetto', certo: 'Critico sicuro', cerone: 'Cerone {cerone}', posa: 'In posa', dirige: 'Dirige lui', ferita: 'Sanguina {ferita}', filo: 'Filo {filo}', cupola: 'Scudo {scudo}', rinasce: 'Si cura sotto il {percento}%', barra: 'Barra di vita {barra}/{barre}', aTerra: 'A terra', nonSiRialza: 'Non si rialza', nonSiRialzaBreve: 'Fuori', rialzato: 'Rialzo usato', guardia: 'Guardia', copertura: 'Copertura', benedetto: 'Benedizione', provoca: 'Provoca', vetro: 'Vetro {lastre}', esposto: 'Esposto', maledetto: 'Maledetto {turni}', granito: 'Granito', agguato: 'Agguato', raffica: 'Tocca a me', fuoriTurno: 'Fuori turno', schiena: 'Schiena', ancora: 'Agisce ancora', rischio: 'Può cadere!', marchiato: 'Marchiato', sbilanciato: 'Sbilanciato', fuoco: 'In fiamme {turni}', braci: 'Braci {braci}', calore: 'Calore {livello}', incandescente: 'Incandescente', carico: 'Carico', fase2: 'Fase 2', tu: 'Tu', sfidato: 'In sfida',
-             riduzione: 'Danni subiti x{molt}' },
+             riduzione: 'Danni subiti x{molt}', difesa: 'Difesa {percento}%', resisteFuoco: 'Fuoco -{percento}%', temeFuoco: 'Fuoco +{percento}%', tenace: 'Ritardi -{percento}%' },
     ui: {
       titolo: 'Prototipo di combattimento', gioco: 'Next Floor',
       chiSei: 'Chi vuoi essere?', chiSeiTesto: 'L\'altra persona è cresciuta con te. Combattete insieme e scegli tu le mosse di tutti.',
       nome: 'Nome', attaccoBase: 'Attacco', abilita: 'Abilità', insieme: 'Ulti, insieme', sinergia: 'Con {altro}', propria: 'Ulti', lingua: 'Lingua', piano: 'Piano {piano}/{totale}', round: 'Round {round}', buff: 'Buff {numero}',
       nessunBuff: 'Nessun buff', velocita: 'Velocità doppia', auto: 'Auto',
       turni: 'Chi agisce ora e le prossime {numero} azioni', punti: 'Punti abilità {punti}/{massimo}', intesa: 'Intesa {livello}/{massimo}', combo: 'Combo! Intesa {livello}: +{percento}% danni per {lui} e {lei}.',
-      colpisceTutti: 'Colpisce tutti', passiva: 'Passiva', subira: 'subirà {danno}', schegge: '-{danno}', maledice: '{chi} è sotto maledizione: +{difesa}% danni subiti per {turni} turni.', saraMaledetto: 'maledetto', tornano: 'Il vetro si ribella: le schegge colpiscono {chi}.', soloCura: '+{cura}', curaScudo: '+{cura}, scudo +{scudo}', soloScudo: 'scudo +{scudo}', benedice: '+{percento}% danni', scudo: '(scudo {assorbito})', scudoPerso: 'Scudo −{assorbito}', scudoPreso: 'Scudo +{scudo}', aChi: 'a {chi}', aTutti: 'a tutti', calorePiu: '+{livelli} calore', sfoga: 'sfoga il calore', ritarda: 'ritarda il turno', favoreMeno: 'favore {favore}', pubblicoDecide: 'decide il pubblico', saldaSe: '+{lastre} vetro', saldaTutti: '+{lastre} vetro a tutti', rotteDecidono: 'più forte con meno vetro', siRompe: '{chi}: si rompe un vetro.', siEspone: '{chi}: vetro finito. È il momento!', infranto: '{chi} è in pezzi: colpisci adesso!', bigBang: 'Big Bang!', siSalda: '{chi}: il vetro torna intero.',
+      colpisceTutti: 'Colpisce tutti', passiva: 'Passiva', subira: 'subirà {danno}', schegge: '-{danno}', maledice: '{chi} è sotto maledizione: −{difesa}% difesa per {turni} turni.', saraMaledetto: 'maledetto', tornano: 'Il vetro si ribella: le schegge colpiscono {chi}.', soloCura: '+{cura}', curaScudo: '+{cura}, scudo +{scudo}', soloScudo: 'scudo +{scudo}', benedice: '+{percento}% danni', scudo: '(scudo {assorbito})', scudoPerso: 'Scudo −{assorbito}', scudoPreso: 'Scudo +{scudo}', aChi: 'a {chi}', aTutti: 'a tutti', calorePiu: '+{livelli} calore', sfoga: 'sfoga il calore', ritarda: 'ritarda il turno', favoreMeno: 'favore {favore}', pubblicoDecide: 'decide il pubblico', saldaSe: '+{lastre} vetro', saldaTutti: '+{lastre} vetro a tutti', rotteDecidono: 'più forte con meno vetro', siRompe: '{chi}: si rompe un vetro.', siEspone: '{chi}: vetro finito. È il momento!', infranto: '{chi} è in pezzi: colpisci adesso!', bigBang: 'Big Bang!', siSalda: '{chi}: il vetro torna intero.',
       alzaSe: 'rialza lo scudo', alzaTutti: 'rialza gli scudi', scudoRompe: '{danno}: lo scudo cede!', scudoCritico: '{danno}/{scudo}: serve un critico', scudoRegge: '{danno}/{scudo}: non basta', scudoRompeBreve: '{danno}: cede!', scudoCriticoBreve: '{danno}/{scudo} crit.', scudoReggeBreve: '{danno}/{scudo}', cadeColpo: '{danno}: cade!', siCurera: '{danno}: si curerà', reggeScudo: '{chi}: lo scudo regge.', rompeScudo: '{chi}: lo scudo cede. È il momento!', rialzaScudo: '{chi}: lo scudo torna su.', tornaLuce: 'Lo scudo rimanda la luce: brucia {chi}.', rinasce: '{chi}: "Non è ancora ora." Va finito con un colpo solo.', siSiede: '{chi} si siede: "Pensaci tu."', siRialza: '{chi} si alza: "Devo fare tutto io?"', nuovaBarra: '{chi} comincia un\'altra barra di vita.',
       favore: 'Pubblico {favore}', favoreParty: 'voi fate +{percento}%', favoreNemici: 'i nemici fanno +{percento}%', annoia: 'Ripetuta: il pubblico si annoia', ovazione: 'Ovazione! Punti +{punti}, energia +{energia}.', favoreSu: 'Il pubblico esulta: favore {favore}.', favoreGiu: 'Il pubblico fischia: favore {favore}.', siSfida: '{chi} sfida {bersaglio}.', poi: 'poi', protegge: '(protegge {chi})',
       ultiPronta: 'Carica', ultiChiesta: 'Tra un attimo scegli il bersaglio', ultiPrenotata: '{mossa}: tra un attimo.', ultiAuto: 'Con Auto attivo le ulti partono da sole.',
@@ -2319,7 +2323,11 @@ function creaRegole(D) {
     return quante * e.attacco * G.braci.molt * piuSkill(s, 'spargiBraci') * critici * (1 + (ha(s, 'carboneBuono') ? valore(s, 'carboneBuono').bonus : 0));
   }
   const brucia = n => n.fuoco > 0 || n.braci > 0;
-  const dannoBruciando = (s, n) => (n.fuoco > 0 ? fuocoDanno(s) : 0) + dannoBraci(s, n.braci);
+  // Difesa e resistenze di un nemico in questo momento
+  const difesa = n => (n.sbilanciato ? 0 : D.nemici[n.tipo].difesa || 0) - (n.maledetto ? D.tratti.pattoSangue.difesa : 0);
+  const resisteFuoco = n => D.nemici[n.tipo].resiste?.fuoco || 0;
+  const resisteRitardo = n => Math.min(1, (D.nemici[n.tipo].resiste?.ritardo || 0) + G.tenacia.crescita * n.tenacia);
+  const dannoBruciando = (s, n) => ((n.fuoco > 0 ? fuocoDanno(s) : 0) + dannoBraci(s, n.braci)) * (1 - resisteFuoco(n));
   const soffre = n => brucia(n) || n.ferita > 0;   // perde vita all'inizio del suo turno
   function valoriDi(s, id, conPotenziamento) {
     const v = { ...D.buff[id], ...(conPotenziamento && D.buff[id].potenziato) };
@@ -2369,7 +2377,7 @@ function creaRegole(D) {
     const nemici = g.nemici.slice(0, M.compagni);
     nemici.splice(Math.ceil(nemici.length / 2), 0, capo);
     if (!tipo || g.nemici.includes(tipo)) return { ...g, nemici };
-    const pv = t => (D.nemici[t].vita + (D.nemici[t].cupola || 0)) * (D.nemici[t].barre || 1), media = f => g.nemici.reduce((t, x) => t + f(x), 0) / g.nemici.length;
+    const pv = t => (D.nemici[t].vita + (D.nemici[t].cupola || 0)) * (D.nemici[t].barre || 1) / (1 - (D.nemici[t].difesa || 0)), media = f => g.nemici.reduce((t, x) => t + f(x), 0) / g.nemici.length;
     const [vita, danno] = tipo === capo ? [M.vita, M.danno] : [M.evocati, M.evocati];
     return { ...g, nemici, vita: g.vita * vita * media(pv) / pv(tipo), danno: g.danno * danno * media(t => D.nemici[t].attacco) / D.nemici[tipo].attacco };
   }
@@ -2687,7 +2695,7 @@ function creaRegole(D) {
     const colpi = s.eroi.reduce((t, e) => t + e.attacco * piuMosse(s, e) * (1 + Math.min(1, probCritico(s, e)) * (moltCritico(s, e) - 1)), 0), vita = s.eroi.reduce((t, e) => t + e.pvMax, 0) / s.eroi.length;
     const o = { ...comuni, ...ombra }, d = D.nemici[tipo], suoi = s.eroi.flatMap(e => trattiDi(e.id)), tanti = s.eroi.length > G.partyMassimo ? 1 + o.quinto : 1, svegli = suoi.filter(id => s.tratti.includes(id)).length / suoi.length;
     const piu = k => o[k] * (1 + o.tratti[k] * svegli) * (1 + o.nodi[k] * parteNodi(s, o.quanta));
-    return { vita: piu('vita') * colpi / d.vita, danno: piu('danno') * tanti * vita / d.attacco };
+    return { vita: piu('vita') * colpi / d.vita * (1 - (d.difesa || 0)), danno: piu('danno') * tanti * vita / d.attacco };
   }
   function misuraProva(s) {
     const { capi, livelli, ...misure } = D.strega.prova, { vita, danno, nodi } = livelli[s.prove], parte = parteNodi(s, nodi.quanta);
@@ -2719,7 +2727,7 @@ function creaRegole(D) {
       id: 'n' + (++s.contatore), tipo, lato: 'nemici', evocato,
       lettera: ripetuto ? String.fromCharCode(65 + numeroUguali % 26) : null,   // distingue i nemici uguali
       pv, pvMax: pv, attacco: d.attacco * p.danno, velocita: d.velocita,
-      marchiato: 0, sbilanciato: 0, fuoco: 0, braci: 0, calore: 0, inCarica: false, faseDue: false, turni: 0, mira: null, maledetto: 0, lastre: d.lastre || 0, scudo: Math.round((d.cupola || 0) * p.vita), barra: 1, posa: 0, ferita: 0, esposto: 0, sfida: 0,   // sfida: turni in cui attacca ancora solo la sua mira
+      marchiato: 0, sbilanciato: 0, fuoco: 0, braci: 0, calore: 0, inCarica: false, faseDue: false, turni: 0, mira: null, maledetto: 0, tenacia: 0, ritardato: false, lastre: d.lastre || 0, scudo: Math.round((d.cupola || 0) * p.vita), barra: 1, posa: 0, ferita: 0, esposto: 0, sfida: 0,   // sfida: turni in cui attacca ancora solo la sua mira
     };
     n.attesa = intervallo(n);
     scegliMira(s, n);
@@ -3020,8 +3028,8 @@ function creaRegole(D) {
   const vetro = (s, n, critico) => (n.lastre && !critico ? (ha(s, 'crepa') ? valore(s, 'crepa').subiti : G.corazza.subiti) : 1) * (n.esposto ? G.corazza.esposto : 1);
   function riduzione(s, bersaglio, critico = false) {
     if (bersaglio.lato !== 'nemici') return 1;
-    const { riduzioneConEvocati: r, scudo } = D.nemici[bersaglio.tipo], caldo = ha(s, 'fusione') ? valore(s, 'fusione').subiti : G.incandescente;
-    return (r && evocatiVivi(s) > 0 ? r : 1) * (rovente(bersaglio) ? caldo : 1) * (scudo && !bersaglio.sbilanciato ? scudo : 1) * vetro(s, bersaglio, critico) * (bersaglio.maledetto ? 1 + D.tratti.pattoSangue.difesa : 1) * (bersaglio.scudo > 0 && ha(s, 'lente') ? 1 + valore(s, 'lente').bonus : 1);
+    const { riduzioneConEvocati: r } = D.nemici[bersaglio.tipo], caldo = ha(s, 'fusione') ? valore(s, 'fusione').subiti : G.incandescente;
+    return (r && evocatiVivi(s) > 0 ? r : 1) * (rovente(bersaglio) ? caldo : 1) * (1 - difesa(bersaglio)) * vetro(s, bersaglio, critico) * (bersaglio.scudo > 0 && ha(s, 'lente') ? 1 + valore(s, 'lente').bonus : 1);
   }
 
   // --- Scudi dei nemici ---
@@ -3169,7 +3177,7 @@ function creaRegole(D) {
     const k = mossa(idSkill);
     if (!k.molt) return 0;
     const benedetti = (k.combinata ? coppia(s) : [eroe]).filter(e => e.benedetto).length;
-    const braci = k.soffia && bersaglio ? dannoBraci(s, Math.min(braciMassime(s), bersaglio.braci + braciDi(s, idSkill, bersaglio))) * k.soffia * (idSkill === 'fiammata' ? tratto(s, 'mantice', 'molt', 1) : 1) : 0;
+    const braci = k.soffia && bersaglio ? dannoBraci(s, Math.min(braciMassime(s), bersaglio.braci + braciDi(s, idSkill, bersaglio))) * k.soffia * (idSkill === 'fiammata' ? tratto(s, 'mantice', 'molt', 1) : 1) * (1 - resisteFuoco(bersaglio)) : 0;
     let danno = ((k.combinata ? coppia(s).reduce((t, e) => t + e.attacco, 0) : eroe.attacco) * k.molt + braci) * piuSkill(s, idSkill) *
       (1 + benedetti * (benedice(s) + (bersaglio?.scudo > 0 && ha(s, 'lunaPiena') ? valore(s, 'lunaPiena').bonus : 0))) *
       (k.combinata ? (1 + s.intesa * G.intesaUlti) * moltVetro(s) *
@@ -3219,9 +3227,10 @@ function creaRegole(D) {
     return pieno >= b.pv ? 'cade' : b.pv - pieno < b.pvMax * G.rinascita.sotto ? 'rinasce' : null;
   }
 
-  // saldo: nessuna mossa allontana il suo turno. rubaTurni: quando una mossa o una ulti anticipa il turno di qualcuno, avanza lui al suo posto
+  // rubaTurni: quando una mossa o una ulti anticipa il turno di qualcuno, avanza lui al suo posto
   const ladro = s => vivi(s.nemici).find(n => D.nemici[n.tipo].rubaTurni);
-  const ritardabile = u => !D.nemici[u.tipo]?.saldo;
+  const ritardabile = u => u.lato !== 'nemici' || resisteRitardo(u) < 1;
+  const ritardoSu = (s, idSkill, n) => ritardoDi(s, idSkill) * (1 - resisteRitardo(n));
   const ritardoDi = (s, idSkill) => (mossa(idSkill).ritardo || 0) + (idSkill === 'pugno' ? nodo(s, 'pugnoPesante', 'ritardo', 0) : idSkill === 'frecciaGelida' ? nodo(s, 'geloProfondo', 'ritardo', 0) : 0);
   const anticipata = (attesa, giro) => Math.max(0, attesa - giro * D.nodi.primaTu.anticipa);
   // Di quanti posti una mossa sposterebbe ognuno sulla barra dei turni: [{ id, verso, posti }]. verso: 1 indietro, −1 avanti
@@ -3231,7 +3240,7 @@ function creaRegole(D) {
     if (ruba) return [{ id: ruba.id, verso: -1, posti: Math.abs(postiPersi(inFila(s), ruba.id, u => (u.id !== ruba.id ? u.attesa : k.subito ? 0 : anticipata(u.attesa, u.intervallo)))) }];
     const cadono = new Set(ritardo ? bersagliValidi(s, idSkill).filter(b => dannoPrevisto(s, idSkill, b) >= b.pv).map(b => b.id) : []);
     const bersagli = bersagliValidi(s, idSkill).filter(b => !cadono.has(b.id) && (!ritardo || ritardabile(b))), insieme = k.subito || colpisceTutti(s, idSkill);
-    const fila = inFila(s).filter(u => !insieme || !cadono.has(u.id)), nuova = u => (ritardo ? u.attesa + ritardo : k.subito ? 0 : anticipata(u.attesa, u.intervallo));
+    const fila = inFila(s).filter(u => !insieme || !cadono.has(u.id)), nuova = u => (ritardo ? u.attesa + ritardoSu(s, idSkill, unita(s, u.id)) : k.subito ? 0 : anticipata(u.attesa, u.intervallo));
     return bersagli.map(b => ({ id: b.id, verso: ritardo ? 1 : -1,
       posti: Math.abs(postiPersi(fila, b.id, u => (u.id === b.id || (insieme && bersagli.some(x => x.id === u.id)) ? nuova(u) : u.attesa))) }));
   }
@@ -3512,8 +3521,12 @@ function creaRegole(D) {
         cambia(ev, b, { calore: b.calore - tolto });
         if (ha(s, 'vapore') && ferito) curaConGrazia(s, ev, ferito, tolto * valore(s, 'vapore').cura);
       }
-      const ritardo = ritardoDi(s, idSkill);
-      if (ritardo && ritardabile(b)) { b.attesa += ritardo; spostato(s, ev, 'ritardo', b); }
+      const ritardo = ritardoSu(s, idSkill, b);
+      if (ritardo > 0) {
+        b.attesa += ritardo;
+        spostato(s, ev, 'ritardo', b);
+        cambia(ev, b, { tenacia: Math.min(G.tenacia.massimo, b.tenacia + 1), ritardato: true });
+      }
     }
     if (k.insieme && compagno(s).pv > 0) {       // se il bersaglio è già caduto, il compagno colpisce il più debole
       const c = compagno(s), b = bersagli[0].pv > 0 ? bersagli[0] : vivi(s.nemici).sort((x, y) => x.pv - y.pv)[0];
@@ -3939,6 +3952,7 @@ function creaRegole(D) {
     if (n.esposto) cambia(ev, n, { esposto: n.esposto - 1 });
     faiAzione(s, n, a, ev, esito);
     if (n.maledetto && n.pv > 0) cambia(ev, n, { maledetto: n.maledetto - 1 });
+    if (n.tenacia && n.pv > 0) cambia(ev, n, { tenacia: n.ritardato ? n.tenacia : 0, ritardato: false });
     if (n.pv > 0) cambiaCalore(s, ev, n, calore);
   }
   // Il cerone di un colpo: prima lo consuma chi ne approfitta, poi se ne prende altro
@@ -4168,7 +4182,7 @@ function creaRegole(D) {
       const scoperto = marchiati.find(n => !taglia('affondo', n));
       if (puo('affondo') && scoperto) return usa('affondo', scoperto);
       if (puo('affondo') && conclude('affondo')) return usa('affondo', conclude('affondo'));
-      if (puo('spazzata') && (nemici.length >= 2 || D.nemici[nemici[0].tipo].scudo) && !nemici.some(n => n.sbilanciato) && !taglia('spazzata', ...nemici)) return usa('spazzata');
+      if (puo('spazzata') && (nemici.length >= 2 || difesa(nemici[0]) >= G.difesaAlta) && !nemici.some(n => n.sbilanciato) && !taglia('spazzata', ...nemici)) return usa('spazzata');
       return usa(base, piuDebole);
     }
 
@@ -4696,7 +4710,10 @@ function creaRegole(D) {
     24: v => ({ ...v, esperienza: {} }),
     25: v => v,
     26: v => ({ ...v, sovratempra: [] }),     // la 27 aggiunge la Sovratempra del fabbro
+    27: v => v,
   };
+  // Dalla 28 i nemici hanno una difesa, e vita e scudi sono scesi di altrettanto. Il Mirmillone l'aveva già
+  const vitaRimasta = tipo => (tipo === 'mirmillone' ? 1 : 1 - (D.nemici[tipo].difesa || 0));
   const conversioniRun = {
     1: s => ({ ...s, eroi: s.eroi.map(e => ({ scudo: 0, benedetto: 0, curaLuce: 0, scudoMassimo: 0, ...e })) }),
     2: s => ({ ...s, regione: 'cripta', completate: { ...nuoviProgressi().completate, cripta: s.uniciPresi.length ? 1 : 0 },
@@ -4713,7 +4730,7 @@ function creaRegole(D) {
           return { ...e, ...resto, basi, pvMax: vita, pv: parte(e, vita) };
         }),
         nemici: s.nemici.map(n => {
-          const d = D.nemici[n.tipo], pvMax = Math.round(d.vita * g.vita);
+          const d = D.nemici[n.tipo], pvMax = Math.round(d.vita * g.vita / vitaRimasta(n.tipo));
           return { ...n, pvMax, pv: parte(n, pvMax), attacco: d.attacco * g.danno };
         }) };
     },
@@ -4744,6 +4761,13 @@ function creaRegole(D) {
     24: s => ({ saliti: [], ...s, guadagni: { esperienza: 0, ...s.guadagni }, incassato: { esperienza: 0, ...s.incassato }, eroi: s.eroi.map(e => ({ esperienza: 0, ...e })) }),
     25: s => ({ ...s, eroi: s.eroi.map(e => ({ rialzato: 0, ...e, energiaMassima: energiaPropriaMassima(s.nodi, e.id) })) }),   // Alba chiede più energia
     26: s => ({ ...s, eroi: s.eroi.map(e => ({ eccesso: 0, ...e, basi: { eccesso: 0, ...e.basi } })) }),
+    27: s => {                                // chi è già in campo tiene la stessa parte di vita
+      const nuovo = n => {
+        const quanto = x => (x > 0 ? Math.max(1, Math.round(x * vitaRimasta(n.tipo))) : 0);
+        return { tenacia: 0, ritardato: false, ...n, pvMax: quanto(n.pvMax), pv: quanto(n.pv), scudo: quanto(n.scudo) };
+      };
+      return { ...s, nemici: s.nemici.map(nuovo), trono: s.trono && nuovo(s.trono) };
+    },
   };
   // Restituisce { progressi, altro, run }, oppure null se il testo è rovinato o di una versione sconosciuta.
   // run è la run in corso, o null se non c'è o non si può riprendere: i progressi restano validi.
@@ -4820,7 +4844,7 @@ function creaRegole(D) {
 
   return { versoLivello, MATERIALI, numeroProva, provaAperta, livelloEroe, livelloSkill, massimoEroi, massimoSkill, prossimoLivelloEroe, prossimoLivelloSkill, alzaEroe, alzaSkill, materialiPiano, piuSkill, piuMosse,
            bloccoSovratempra, sovratempra, valoriSovratempra,
-           ritardabile, ladro, effettiAperti, effettoDi, scegliEffetto, camerinoAperto, cambiaEffetto, valoriEffetto, dannoCerone, toglieCura, dannoContro, controPrevisto, sinergieDi, valoriSinergia, nuoviProgressi, squadra, squadraPiena, postiCompagni, postoLibero, compagniRipartenza, disponibile, reclutaInArrivo, accogli, scegliRecluta, lasciaRecluta, runDiProva, compagno, coppia, previsioni, inPericolo, costoDi, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, portaGear, lastreMassime, scudoMassimo, barreDi, esitoColpo, dannoIntero, livelloMassimo, livelloInVendita, prossimoLivello, forgiaAperta, criticoDi, prossimaTempra, tempra, compra, equipaggia, rami, ramo, nodiVisibili, nodoPrecedente, nodoAperto, sbloccabile, sblocca, valoreNodi, rimborsa, haTratto, stregaAperta, trattiDi, prezzoTratto, prossimoTratto, bloccoTratto, svegliaTratto, valoreTratti, rimborsaTratti, fonte, lacrimePer, lacrimeOmbra, donoStrega, valoriTratto, daMaledire, costoVita,
+           difesa, resisteFuoco, resisteRitardo, ritardabile, ladro, effettiAperti, effettoDi, scegliEffetto, camerinoAperto, cambiaEffetto, valoriEffetto, dannoCerone, toglieCura, dannoContro, controPrevisto, sinergieDi, valoriSinergia, nuoviProgressi, squadra, squadraPiena, postiCompagni, postoLibero, compagniRipartenza, disponibile, reclutaInArrivo, accogli, scegliRecluta, lasciaRecluta, runDiProva, compagno, coppia, previsioni, inPericolo, costoDi, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, portaGear, lastreMassime, scudoMassimo, barreDi, esitoColpo, dannoIntero, livelloMassimo, livelloInVendita, prossimoLivello, forgiaAperta, criticoDi, prossimaTempra, tempra, compra, equipaggia, rami, ramo, nodiVisibili, nodoPrecedente, nodoAperto, sbloccabile, sblocca, valoreNodi, rimborsa, haTratto, stregaAperta, trattiDi, prezzoTratto, prossimoTratto, bloccoTratto, svegliaTratto, valoreTratti, rimborsaTratti, fonte, lacrimePer, lacrimeOmbra, donoStrega, valoriTratto, daMaledire, costoVita,
            PROVA, sfidabile, tombe, postoCapo, cimiteroAperto, tombaAperta, premioOmbra, iniziaOmbra,
            regioneOndate, iniziaOndate, bottino, aumentoOndata, minibossOndata, inFondo, raddoppia, esciOndate, iniziaRun, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, qualeTesto, valoriNodo, unici, uniciDi, uniciPresi,
            pianiDi, pianoAttuale, regioneAperta, regioniAperte,
@@ -5400,7 +5424,10 @@ const Interfaccia = (() => {
       if (dati(u).rinasce) stati.push(['', t('stati.rinasce', { percento: Math.round(DATI.generali.rinascita.sotto * 100) })]);
       if (u.inCarica) stati.push(['carica', t('stati.carico')]);
       if (u.faseDue) stati.push(['', t('stati.fase2')]);
-      if (dati(u).scudo && !u.sbilanciato) stati.push(['', t('stati.riduzione', { molt: dati(u).scudo })]);
+      const inPercento = x => ({ percento: Math.round(Math.abs(x) * 100) }), difesa = Regole.difesa(u), fuoco = Regole.resisteFuoco(u), ritardo = Regole.resisteRitardo(u);
+      if (difesa > 0) stati.push(['', t('stati.difesa', inPercento(difesa))]);
+      if (fuoco) stati.push(['', t(fuoco > 0 ? 'stati.resisteFuoco' : 'stati.temeFuoco', inPercento(fuoco))]);
+      if (ritardo) stati.push(['', t('stati.tenace', inPercento(ritardo))]);
       if (dati(u).riduzioneConEvocati && [...vista.values()].some(n => n.evocato && n.pv > 0))
         stati.push(['', t('stati.riduzione', { molt: dati(u).riduzioneConEvocati })]);
     }
