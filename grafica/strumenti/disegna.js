@@ -1976,6 +1976,7 @@ const ICONE = [
   /* ignifugo: una fiamma spenta e barrata */ ['......d....bb', '.....dd...bb.', '.....ddd.bb..', '...d.dddbbd..', '..dd.dgbbdd..', '..dddgbbddd..', '.dddgbbggdd..', '.ddgbbwgggdd.', '.ddbbwwwggdd.', '.dbbgwwwggdd.', '.bbdgwwwgdd..', 'bb.ddgggdd...', 'b............'],
   /* infiammabile: una fiamma accesa */ ['......o......', '.....oo......', '.....ooo..o..', '...o.oooo.o..', '..oo.oyoooo..', '..oooyyyooo..', '.oooyyyyyoo..', '.ooyyywyyyoo.', '.ooyywwwyyoo.', '.ooyywwwyyoo.', '..ooywwwyoo..', '...ooyyyoo...', '.............'],
   /* tenace: un'ancora, chi non si sposta */ ['.....www.....', '.....w.w.....', '.....www.....', '...wwwwwww...', '......w......', '......w......', '......w......', '.w....w....w.', 'www...w...www', '.w....w....w.', '.ww...w...ww.', '..wwwwwwwww..', '....wwwww....'],
+  /* sconforto: una faccia triste */ ['.............', '...yyyyyyy...', '..yyyyyyyyo..', '.yyyyyyyyyyo.', '.yykkyyykkyo.', '.yykkyyykkyo.', '.yybyyyyyyyo.', '.ybbbykkkyyo.', '.ybwbkyyykyo.', '.yybykyyykyo.', '..yyyyyyyoo..', '...ooooooo...', '.............'],
 ];
 // Scintille: due lame che si toccano, quando una parata è perfetta. Saldo: tre tagli rossi e la barra finale, quando arriva il conto
 striscia('scintille', 64, 64, [6, 14, 22, 27, 30].map((r, i) => t => {
