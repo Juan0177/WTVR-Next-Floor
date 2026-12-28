@@ -796,7 +796,7 @@ const DATI = {
     codaCometa:     { regione: 'osservatorio', per: 'fuochista' },
     controluce:     { regione: 'osservatorio', per: 'assassino' },
     cremaFredda:    { regione: 'teatro', molt: 0.5, potenziato: { molt: 0.25 } },
-    occhioAllenato: { regione: 'teatro', largo: 0.05, potenziato: { largo: 0.09 } },
+    occhioAllenato: { regione: 'teatro', largo: 0.015, potenziato: { largo: 0.03 } },
     applausoPunto:  { regione: 'teatro', punti: 1, potenziato: { punti: 2 } },
     cambioScena:    { regione: 'teatro', energia: 15, potenziato: { energia: 25 } },
     copioneNuovo:   { regione: 'teatro', molt: 1.5, potenziato: { molt: 2 } },
@@ -3589,8 +3589,8 @@ function creaRegole(D) {
   }
   function nuovaBarra(s) {
     const tra = (da, a) => da + casuale(s) * (a - da), centro = PA.centro + nodo(s, 'manoFerma', 'largo', 0) + (ha(s, 'occhioAllenato') ? valore(s, 'occhioAllenato').largo : 0), bordo = PA.bordo + nodo(s, 'bordiLarghi', 'largo', 0), lato = centro / 2 + bordo + PA.margine;
-    const barra = { inizio: casuale(s), verso: casuale(s) < 0.5 ? -1 : 1, mezzo: 0, centro, bordo, velocita: tra(...PA.velocita), onda: PA.onda, ritmo: tra(...PA.ritmo), fase: tra(0, 2 * Math.PI) };
-    do barra.mezzo = tra(lato, 1 - lato); while (Math.abs(barra.mezzo - barra.inizio) < PA.lontano);
+    const barra = { inizio: 0, verso: casuale(s) < 0.5 ? -1 : 1, mezzo: tra(lato, 1 - lato), centro, bordo, velocita: tra(...PA.velocita), onda: PA.onda, ritmo: tra(...PA.ritmo), fase: tra(0, 2 * Math.PI) };
+    do barra.inizio = casuale(s); while (Math.abs(barra.mezzo - barra.inizio) < PA.lontano);   // si ripete la partenza e non il verde: per lei c'è sempre posto, anche con il giallo più largo
     return barra;
   }
   // Dov'è il segno dopo tanti millisecondi, da 0 a 1; null se è già andato e tornato
