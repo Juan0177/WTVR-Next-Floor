@@ -39,7 +39,7 @@ class Qte extends Mattoni {
   // --- Disegno: la targa si disegna una volta e scorre; l'anello cambia a scatti ---
   chi() { const { di } = D.ulti[this.mossa]; return di ? [di] : ['lui', 'lei']; }
   misure() {
-    const A = ASPETTO.qte, { qte: [x, , massimo] } = this.stanza.formato, y = this.y ?? this.stanza.formato.qte[1], p = this.stanza.partita;
+    const A = ASPETTO.qte, { qte: [x, y, massimo] } = this.stanza.formato, p = this.stanza.partita;
     const centri = this.chi().map((_, i) => x + A.raggio + A.gioco + i * A.passo), testo = centri.at(-1) + A.raggio + 8, largo = nome => testo + this.larga(nome) + 10 - x;
     // Se il nome non ci sta si usa quello breve, e senza nemmeno quello bastano i ritratti: il nome è anche nel messaggio
     const nome = [p.nomeMossa(this.mossa), TESTI[p.lingua].ulti[this.mossa].breve].find(n => n && largo(n) <= massimo) || '';
@@ -61,8 +61,6 @@ class Qte extends Mattoni {
   }
   scrivi() {
     this.pulisci();
-    const { qte: [, su], scena } = this.stanza.formato, { alta } = ASPETTO.qte, legenda = this.stanza.partita.pannello?.legenda.sotto;
-    this.y = legenda ? Math.max(su, Math.min(scena - alta - 10, legenda + 10)) : su;   // sotto alla legenda, se è aperta
     const p = this.stanza.partita, A = ASPETTO.qte, C = ASPETTO.colori, g = this.fondo, { x, y, nome, centri, testo, largo, mezzo } = this.misure(), chi = this.chi();
     this.lingua = p.lingua;
     // La punta a destra: ogni riga un po' più corta, più ci si allontana dal centro
