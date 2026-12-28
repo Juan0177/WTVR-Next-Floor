@@ -221,14 +221,14 @@ const TESTI = {
     skill: {
       fendente:      { nome: 'Slash', testo: '{danno} damage.' },
       affondo:       { nome: 'Lunge', testo: '{danno} damage, x{moltMarchiato} if marked. Uses up the mark.' },
-      spazzata:      { nome: 'Sweep', testo: '{danno} damage to all enemies and staggers them: Jane\'s next hit on each deals x{moltSbilanciato}.' },
+      spazzata:      { nome: 'Sweep', testo: '{danno} damage to all enemies and staggers them: {lei}\'s next hit on each deals x{moltSbilanciato}.' },
       freccia:       { nome: 'Arrow', testo: '{danno} damage.' },
       marchio:       { nome: 'Mark', testo: '{danno} damage and marks the target.' },
       frecciaGelida: { nome: 'Frost Arrow', testo: '{danno} damage and delays its turn.' },
     },
     passive: {
-      guardia:   { nome: 'Guard', testo: 'Takes the first hit aimed at Jane. Recharges on his turn.' },
-      copertura: { nome: 'Cover', testo: 'The first time John is hit, Jane answers for {danno} damage. Recharges on her turn.' },
+      guardia:   { nome: 'Guard', testo: 'Takes the first hit aimed at {lei}. Recharges on his turn.' },
+      copertura: { nome: 'Cover', testo: 'Once per turn, answers a hit on {lui} for {danno} damage.' },
     },
     ulti: { fuocoIncrociato: { nome: 'Crossfire', testo: '{danno} damage to a marked enemy, at any time. Uses up the mark and all Sync.' } },
     nemici: {                                 // breve: nome nella barra dei turni sugli schermi stretti
@@ -250,11 +250,11 @@ const TESTI = {
       puntoMarchiato: { nome: 'Easy Prey', testo: 'Killing a marked enemy gives back skill points: {punti}.' },
       baseTotale:     { nome: 'Empty Hands', testo: 'If you end a turn with 0 points, the next basic attack hits everyone.' },
       geloCarica:     { nome: 'Shattering Frost', testo: 'Frost Arrow deals x{molt} damage to charging enemies.' },
-      contrattacco:   { nome: 'Shield and Blade', testo: 'When John protects Jane, he strikes back for x{molt} attack.' },
+      contrattacco:   { nome: 'Shield and Blade', testo: 'When {lui} protects {lei}, he strikes back for x{molt} attack.' },
       curaCombinata:  { nome: 'Healing Fire', testo: 'Crossfire heals both for {cura}.' },
       piuCritico:     { nome: 'Keen Eye', testo: '+{percento}% critical hit chance.' },
       piuPunti:       { nome: 'Reserve', testo: 'Maximum skill points go up to {massimo}.' },
-      baluardo:       { nome: 'Bulwark', testo: 'When John protects Jane, he takes x{molt} damage.' },
+      baluardo:       { nome: 'Bulwark', testo: 'When {lui} protects {lei}, he takes x{molt} damage.' },
       frecceFuoco:    { nome: 'Fire Arrows', testo: 'Cover arrows ignite the target: {fuocoDanno} damage at the start of its turn, for {fuocoDurata} turns.' },
       spazzataForte:  { nome: 'Harvest', testo: 'Sweep deals x{molt} damage to marked enemies, without using up the mark.' },
       criticoEnergia: { nome: 'Adrenaline', testo: 'Critical hits give {energia} energy.' },
@@ -263,29 +263,31 @@ const TESTI = {
       intesaIniziale: { nome: 'In Step', testo: 'Every fight starts with {livelli} Sync.' },
       comboCura:      { nome: 'Side by Side', testo: 'Each combo heals both for {cura}.' },
       ultiTotale:     { nome: 'Rain of Fire', testo: 'Crossfire also hits all the other enemies for x{molt} damage.' },
-      vetro:          { nome: 'Glass Soul', testo: 'John and Jane deal x{inflitti} damage and take x{subiti}.' },
+      vetro:          { nome: 'Glass Soul', testo: '{lui} and {lei} deal x{inflitti} damage and take x{subiti}.' },
       intesaAlta:     { nome: 'Perfect Sync', testo: 'Maximum Sync goes up to {massimo}.' },
       intesaResta:    { nome: 'Unbroken', testo: 'After Crossfire you keep up to {livelli} Sync.' },
       secondaVita:    { nome: 'Not Today', testo: 'Once per floor, whoever would fall stays up with {percentoVita}% health.' },
     },
     motivi: { turno: 'Not their turn', punti: 'Not enough points', adesso: 'Not available right now', aTerra: '{chi} is down',
               energia: 'Not charged yet', marchio: 'No marked enemy' },
-    stati: { aTerra: 'Down', guardia: 'Guard', copertura: 'Cover', marchiato: 'Marked', sbilanciato: 'Staggered', fuoco: 'Burning {turni}', carico: 'Charged', fase2: 'Phase 2',
+    stati: { aTerra: 'Down', guardia: 'Guard', copertura: 'Cover', marchiato: 'Marked', sbilanciato: 'Staggered', fuoco: 'Burning {turni}', carico: 'Charged', fase2: 'Phase 2', tu: 'You',
              riduzione: 'Damage taken x{molt}' },
     ui: {
-      titolo: 'Combat prototype', lingua: 'Language', piano: 'Floor {piano}/{totale}', round: 'Round {round}', buff: 'Buffs {numero}',
+      titolo: 'Combat prototype', gioco: 'Next Floor',
+      chiSei: 'Who are you?', chiSeiTesto: 'The other one is your childhood friend. You fight together and choose the moves for both.',
+      nome: 'Name', statistiche: 'Health {vita}, attack {attacco}, speed {velocita}', attaccoBase: 'Attack', abilita: 'Skill', insieme: 'Ultimate, together', inizia: 'Start as {chi}', lingua: 'Language', piano: 'Floor {piano}/{totale}', round: 'Round {round}', buff: 'Buffs {numero}',
       nessunBuff: 'No buffs', velocita: 'Double speed', auto: 'Auto', autoNo: 'Not available against guardians and bosses',
       turni: 'Who acts now and the next {numero} actions', punti: 'Skill points {punti}/{massimo}', intesa: 'Sync {livello}/{massimo}', combo: 'Combo! Sync {livello}: +{percento}% damage for both.',
       colpisceTutti: 'Hits everyone', passiva: 'Passive', subira: 'takes {danno}', aChi: 'to {chi}', poi: 'then', protegge: '(protects {chi})',
       ultiPronta: 'Ready', ultiChiesta: 'Pick the target in a moment', ultiAuto: 'With Auto on, the ultimate fires by itself.',
       scegliMossa: '{chi}: choose a move.', primaMossa: 'First choose a move below, then tap the enemy.',
       scegliBersaglio: '{mossa}: tap the enemy to hit.', nonMarchiato: '{mossa}: this enemy is not marked.', bloccata: '{mossa}: {motivo}.',
-      azione: '{chi}: {mossa}.', azioneSu: '{chi}: {mossa} on {bersagli}.', ulti: 'John and Jane: {mossa} on {bersagli}!',
+      azione: '{chi}: {mossa}.', azioneSu: '{chi}: {mossa} on {bersagli}.', ulti: '{lui} and {lei}: {mossa} on {bersagli}!',
       siMetteDavanti: '{chi} protects {altro}.', risponde: '{chi}: {mossa} on {bersagli}.', ritardato: "{chi}'s turn is delayed.",
       esplode: '{chi} explodes!', cade: '{chi}: down.',
       pianoSuperato: 'Floor {piano} cleared: choose a buff', recupero: 'Health recovered: {elenco}.',
       guardianoVinto: 'Guardian defeated: choose a rare buff', fase2: '{chi} rises again: phase 2!',
-      riposo: 'Floor {piano}: rest', riposoTesto: 'John {lui}, Jane {lei}. The boss is next: choose one.',
+      riposo: 'Floor {piano}: rest', riposoTesto: '{lui} {pvLui}, {lei} {pvLei}. The boss is next: choose one.',
       cura: 'Rest', curaTesto: 'Both recover {percento}% of their health.', potenzia: 'Train', potenziaTesto: 'Upgrade one of your buffs.',
       potenziaNo: 'None of your buffs can be upgraded.', potenziaTitolo: 'Choose the buff to upgrade', prima: 'Now: {testo}', dopo: 'After: {testo}', indietro: 'Back',
       vittoria: 'The Crypt is cleared', riepilogo: 'Total rounds: {round}. Buffs taken:', nuovaRun: 'New run',
@@ -300,14 +302,14 @@ const TESTI = {
     skill: {
       fendente:      { nome: 'Fendente', testo: '{danno} danni.' },
       affondo:       { nome: 'Affondo', testo: '{danno} danni, x{moltMarchiato} se è marchiato. Consuma il marchio.' },
-      spazzata:      { nome: 'Spazzata', testo: '{danno} danni a tutti e li sbilancia: il prossimo colpo di Jane su ognuno fa x{moltSbilanciato}.' },
+      spazzata:      { nome: 'Spazzata', testo: '{danno} danni a tutti e li sbilancia: il prossimo colpo di {lei} su ognuno fa x{moltSbilanciato}.' },
       freccia:       { nome: 'Freccia', testo: '{danno} danni.' },
       marchio:       { nome: 'Marchio', testo: '{danno} danni e marchia il bersaglio.' },
       frecciaGelida: { nome: 'Freccia gelida', testo: '{danno} danni e ritarda il suo turno.' },
     },
     passive: {
-      guardia:   { nome: 'Guardia', testo: 'Subisce lui il primo colpo diretto a Jane. Si ricarica al suo turno.' },
-      copertura: { nome: 'Copertura', testo: 'La prima volta che John viene colpito, Jane risponde con {danno} danni. Si ricarica al suo turno.' },
+      guardia:   { nome: 'Guardia', testo: 'Subisce lui il primo colpo diretto a {lei}. Si ricarica al suo turno.' },
+      copertura: { nome: 'Copertura', testo: 'Una volta per turno risponde a un colpo su {lui} con {danno} danni.' },
     },
     ulti: { fuocoIncrociato: { nome: 'Fuoco incrociato', testo: '{danno} danni a un marchiato, in qualsiasi momento. Consuma il marchio e tutta l\'Intesa.' } },
     nemici: {
@@ -329,11 +331,11 @@ const TESTI = {
       puntoMarchiato: { nome: 'Preda facile', testo: 'Uccidere un marchiato restituisce punti abilità: {punti}.' },
       baseTotale:     { nome: 'A mani vuote', testo: 'Se finisci il turno con 0 punti, il prossimo attacco base colpisce tutti.' },
       geloCarica:     { nome: 'Gelo spezzante', testo: 'Freccia gelida infligge danno x{molt} a chi sta caricando.' },
-      contrattacco:   { nome: 'Scudo e lama', testo: 'Quando John protegge Jane, contrattacca con x{molt} attacco.' },
+      contrattacco:   { nome: 'Scudo e lama', testo: 'Quando {lui} protegge {lei}, contrattacca con x{molt} attacco.' },
       curaCombinata:  { nome: 'Fuoco che cura', testo: 'Fuoco incrociato cura entrambi di {cura}.' },
       piuCritico:     { nome: 'Occhio fino', testo: '+{percento}% di probabilità di critico.' },
       piuPunti:       { nome: 'Riserva', testo: 'Il massimo di punti abilità sale a {massimo}.' },
-      baluardo:       { nome: 'Baluardo', testo: 'Quando John protegge Jane, subisce danni x{molt}.' },
+      baluardo:       { nome: 'Baluardo', testo: 'Quando {lui} protegge {lei}, subisce danni x{molt}.' },
       frecceFuoco:    { nome: 'Frecce di fuoco', testo: 'Le frecce di Copertura incendiano il bersaglio: {fuocoDanno} danni a inizio turno, per {fuocoDurata} turni.' },
       spazzataForte:  { nome: 'Mietitura', testo: 'Spazzata infligge danno x{molt} ai marchiati, senza consumare il marchio.' },
       criticoEnergia: { nome: 'Adrenalina', testo: 'I critici danno {energia} energia.' },
@@ -342,29 +344,31 @@ const TESTI = {
       intesaIniziale: { nome: 'A tempo', testo: 'Ogni scontro inizia con {livelli} livelli di Intesa.' },
       comboCura:      { nome: 'Fianco a fianco', testo: 'Ogni combo cura entrambi di {cura}.' },
       ultiTotale:     { nome: 'Pioggia di fuoco', testo: 'Fuoco incrociato colpisce anche tutti gli altri nemici con danno x{molt}.' },
-      vetro:          { nome: 'Anima di vetro', testo: 'John e Jane infliggono danni x{inflitti} e li subiscono x{subiti}.' },
+      vetro:          { nome: 'Anima di vetro', testo: '{lui} e {lei} infliggono danni x{inflitti} e li subiscono x{subiti}.' },
       intesaAlta:     { nome: 'Intesa perfetta', testo: 'Il massimo di Intesa sale a {massimo}.' },
       intesaResta:    { nome: 'Legati', testo: 'Dopo Fuoco incrociato conservate fino a {livelli} livelli di Intesa.' },
       secondaVita:    { nome: 'Non oggi', testo: 'Una volta per piano, chi sta per cadere resta in piedi con il {percentoVita}% della vita.' },
     },
     motivi: { turno: 'Non è il suo turno', punti: 'Punti insufficienti', adesso: 'Non si può usare adesso', aTerra: '{chi} è a terra',
               energia: 'Energia non ancora carica', marchio: 'Nessun nemico marchiato' },
-    stati: { aTerra: 'A terra', guardia: 'Guardia', copertura: 'Copertura', marchiato: 'Marchiato', sbilanciato: 'Sbilanciato', fuoco: 'In fiamme {turni}', carico: 'Carico', fase2: 'Fase 2',
+    stati: { aTerra: 'A terra', guardia: 'Guardia', copertura: 'Copertura', marchiato: 'Marchiato', sbilanciato: 'Sbilanciato', fuoco: 'In fiamme {turni}', carico: 'Carico', fase2: 'Fase 2', tu: 'Tu',
              riduzione: 'Danni subiti x{molt}' },
     ui: {
-      titolo: 'Prototipo di combattimento', lingua: 'Lingua', piano: 'Piano {piano}/{totale}', round: 'Round {round}', buff: 'Buff {numero}',
+      titolo: 'Prototipo di combattimento', gioco: 'Next Floor',
+      chiSei: 'Chi vuoi essere?', chiSeiTesto: 'L\'altra persona è cresciuta con te. Combattete insieme e scegli tu le mosse di entrambi.',
+      nome: 'Nome', statistiche: 'Vita {vita}, attacco {attacco}, velocità {velocita}', attaccoBase: 'Attacco', abilita: 'Abilità', insieme: 'Ulti, insieme', inizia: 'Inizia come {chi}', lingua: 'Lingua', piano: 'Piano {piano}/{totale}', round: 'Round {round}', buff: 'Buff {numero}',
       nessunBuff: 'Nessun buff', velocita: 'Velocità doppia', auto: 'Auto', autoNo: 'Non disponibile contro guardiani e boss',
       turni: 'Chi agisce ora e le prossime {numero} azioni', punti: 'Punti abilità {punti}/{massimo}', intesa: 'Intesa {livello}/{massimo}', combo: 'Combo! Intesa {livello}: +{percento}% danni per entrambi.',
       colpisceTutti: 'Colpisce tutti', passiva: 'Passiva', subira: 'subirà {danno}', aChi: 'a {chi}', poi: 'poi', protegge: '(protegge {chi})',
       ultiPronta: 'Carica', ultiChiesta: 'Tra un attimo scegli il bersaglio', ultiAuto: 'Con Auto attivo la ulti parte da sola.',
       scegliMossa: 'Tocca a {chi}: scegli una mossa.', primaMossa: 'Prima scegli una mossa qui sotto, poi tocca il nemico.',
       scegliBersaglio: '{mossa}: tocca il nemico da colpire.', nonMarchiato: '{mossa}: questo nemico non è marchiato.', bloccata: '{mossa}: {motivo}.',
-      azione: '{chi}: {mossa}.', azioneSu: '{chi}: {mossa} su {bersagli}.', ulti: 'John e Jane: {mossa} su {bersagli}!',
+      azione: '{chi}: {mossa}.', azioneSu: '{chi}: {mossa} su {bersagli}.', ulti: '{lui} e {lei}: {mossa} su {bersagli}!',
       siMetteDavanti: '{chi} protegge {altro}.', risponde: '{chi}: {mossa} su {bersagli}.', ritardato: 'Il turno di {chi} è ritardato.',
       esplode: '{chi} esplode!', cade: '{chi} è a terra.',
       pianoSuperato: 'Piano {piano} superato: scegli un buff', recupero: 'Vita recuperata: {elenco}.',
       guardianoVinto: 'Guardiano sconfitto: scegli un buff raro', fase2: '{chi} si rialza: fase 2!',
-      riposo: 'Piano {piano}: riposo', riposoTesto: 'John {lui}, Jane {lei}. Dopo c\'è il boss: scegli una cosa sola.',
+      riposo: 'Piano {piano}: riposo', riposoTesto: '{lui} {pvLui}, {lei} {pvLei}. Dopo c\'è il boss: scegli una cosa sola.',
       cura: 'Riposa', curaTesto: 'Entrambi recuperano il {percento}% della vita.', potenzia: 'Allenati', potenziaTesto: 'Potenzia uno dei tuoi buff.',
       potenziaNo: 'Nessuno dei tuoi buff si può potenziare.', potenziaTitolo: 'Scegli il buff da potenziare', prima: 'Ora: {testo}', dopo: 'Dopo: {testo}', indietro: 'Indietro',
       vittoria: 'La Cripta è superata', riepilogo: 'Round totali: {round}. Buff presi:', nuovaRun: 'Nuova run',
@@ -375,7 +379,10 @@ const TESTI = {
 };
 
 // traduci('it', 'skill.affondo.testo', { danno: 34, moltMarchiato: 2 })
-function traduci(lingua, chiave, valori = {}) {
+// {lui} e {lei} sono i nomi dei protagonisti: quelli predefiniti, se chi chiama non ne passa altri
+function traduci(lingua, chiave, valori) {
+  const { lui, lei } = TESTI[lingua].personaggi;
+  valori = { lui: lui.nome, lei: lei.nome, ...valori };
   const testo = chiave.split('.').reduce((o, k) => o[k], TESTI[lingua]);
   return testo.replace(/\{(\w+)\}/g, (_, k) =>
     typeof valori[k] === 'number' ? String(valori[k]).replace('.', TESTI[lingua].decimale) : valori[k]);
@@ -1051,6 +1058,18 @@ const Regole = creaRegole(DATI);
   .carta span + span { margin-top: 8px; color: var(--cura); }
   .carta b { display: block; margin-bottom: 8px; font-size: 1.15rem; }
   .schermata .elenco { margin: 20px 0 0; padding: 0; list-style: none; }
+  .inizio > :not(.testata, .velo) { visibility: hidden; }
+  .inizio .testata > :not(.dove, #lingua) { display: none; }
+  .scelte { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+  .eroe { width: 100%; min-height: 64px; border: 0; border-radius: 4px; background: var(--c); color: #fff; font-weight: 700; font-size: 1.1rem; opacity: .55; }
+  .eroe[aria-pressed="true"] { opacity: 1; outline: 3px solid var(--testo); outline-offset: -3px; }
+  .scelte label { display: block; margin-top: 8px; color: var(--tenue); font-size: .84rem; }
+  .scelte input { display: block; width: 100%; margin-top: 4px; min-height: 44px; padding: 0 10px; border: 1px solid var(--bordo); border-radius: 4px; background: var(--rilievo); color: var(--testo); font: inherit; font-size: 16px; }
+  .kit { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; margin: 16px 0 0; padding: 0; list-style: none; }
+  .kit .numeri { grid-column: 1 / -1; font-weight: 700; }
+  .kit b { display: flex; justify-content: space-between; gap: 8px; }
+  .kit span { color: var(--tenue); font-size: .9rem; font-weight: 400; }
+  .stati .tu { background: var(--testo); color: #14181f; font-weight: 700; }
   .avanti { margin-top: 26px; min-height: 52px; padding: 0 26px; border: 0; border-radius: 4px; background: var(--punto); color: #1c1503; font-weight: 700; }
 
   @media (max-width: 760px) {
@@ -1079,6 +1098,10 @@ const Regole = creaRegole(DATI);
     .skill { padding: 7px 9px; gap: 1px; }
     .skill .testo, .skill .motivo { font-size: .76rem; line-height: 1.22; }
     .carte { grid-template-columns: 1fr; gap: 10px; }
+    .kit { grid-template-columns: 1fr; gap: 6px; }
+    .kit span { font-size: .84rem; line-height: 1.25; }
+    .inizio .velo { padding: 64px 20px 0; }
+    .inizio .avanti { position: sticky; bottom: 0; width: 100%; margin: 12px 0; }
     .carta { min-height: 0; padding: 14px 16px; }
   }
   /* Telefono piccolo, o con le barre del browser aperte */
@@ -1185,9 +1208,15 @@ const Interfaccia = (() => {
   }
   const dati = u => DATI.personaggi[u.tipo] || DATI.nemici[u.tipo];
   let lingua = LINGUA_INIZIALE;
-  const t = (chiave, valori) => traduci(lingua, chiave, valori);
+  // Scelte fatte prima della partita; un nome vuoto vale quello predefinito
+  const squadra = { protagonista: 'lui', nomi: { lui: '', lei: '' } };
+  const nomeEroe = id => squadra.nomi[id].trim() || TESTI[lingua].personaggi[id].nome;
+  const t = (chiave, valori) => traduci(lingua, chiave, { lui: nomeEroe('lui'), lei: nomeEroe('lei'), ...valori });
   function nomeDi(u, breve) {
-    if (u.lato === 'eroi') return t(`personaggi.${u.tipo}.nome`);
+    if (u.lato === 'eroi') {
+      const n = nomeEroe(u.tipo);
+      return breve && n.length > 7 ? n.slice(0, 6) + '.' : n;
+    }
     return t(`nemici.${u.tipo}.${breve ? 'breve' : 'nome'}`) + (u.lettera ? ' ' + u.lettera : '');
   }
   const nome = id => nomeDi(vista.get(id));
@@ -1239,6 +1268,7 @@ const Interfaccia = (() => {
     const stati = [];
     if (u.lato === 'eroi') {
       e.classList.toggle('caduta', u.pv <= 0);
+      if (u.tipo === squadra.protagonista) stati.push(['tu', t('stati.tu')]);
       if (u.pv <= 0) stati.push(['', t('stati.aTerra')]);
       if (u.guardia) stati.push(['', t('stati.guardia')]);
       if (u.copertura) stati.push(['', t('stati.copertura')]);
@@ -1611,7 +1641,7 @@ const Interfaccia = (() => {
     const elenco = crea('ul', 'elenco');
     elenco.append(...vociBuff());
     const ancora = crea('button', 'avanti', vinto ? t('ui.nuovaRun') : t('ui.riparti', { piano: Regole.pianoRipartenza(stato) }));
-    ancora.addEventListener('click', vinto ? nuovaRun : riparti);
+    ancora.addEventListener('click', vinto ? schermataInizio : riparti);
     if (vinto) apri(t('ui.vittoria'), crea('p', '', t('ui.riepilogo', { round: Regole.roundTotali(stato) })), elenco, ancora);
     else apri(t('ui.sconfitta', { piano: stato.piano }), crea('p', '', stato.ripartenza ? t('ui.ripartenzaGuardiano', { piano: stato.ripartenza.piano }) : t('ui.ripartenza')), ancora);
   }
@@ -1645,8 +1675,8 @@ const Interfaccia = (() => {
     allena.id = 'allena';
     allena.disabled = !scelte.length;
     carte.append(riposa, allena);
-    const [lui, lei] = stato.eroi.map(e => `${e.pv}/${e.pvMax}`);
-    apri(t('ui.riposo', { piano: stato.piano }), crea('p', '', t('ui.riposoTesto', { lui, lei })), carte);
+    const [pvLui, pvLei] = stato.eroi.map(e => `${e.pv}/${e.pvMax}`);
+    apri(t('ui.riposo', { piano: stato.piano }), crea('p', '', t('ui.riposoTesto', { pvLui, pvLei })), carte);
   }
 
   function riparti() {
@@ -1665,7 +1695,50 @@ const Interfaccia = (() => {
     $('nemici').replaceChildren();
     ciclo();
   }
+  // --- Prima della partita: scelta del protagonista ---------------------
+  function schermataInizio() {
+    document.body.classList.add('inizio');
+    $('dove').textContent = t('ui.gioco');
+    const prova = Regole.nuovaRun(0);         // stato di partenza, serve solo a calcolare i numeri dei kit
+    const scelte = crea('div', 'scelte'), kit = crea('ul', 'kit'), via = crea('button', 'avanti');
+    via.id = 'inizia';
+    via.addEventListener('click', nuovaRun);
+    const voce = (tipo, nome, testo) => {
+      const li = crea('li'), titolo = crea('b', '', nome);
+      titolo.append(crea('span', '', tipo));
+      li.append(titolo, crea('span', '', testo));
+      return li;
+    };
+    function aggiorna() {
+      const id = squadra.protagonista, d = DATI.personaggi[id];
+      for (const b of scelte.querySelectorAll('button')) {
+        b.textContent = nomeEroe(b.dataset.eroe);
+        b.setAttribute('aria-pressed', b.dataset.eroe === id);
+      }
+      kit.replaceChildren(crea('li', 'numeri', t('ui.statistiche', d)),
+        ...d.skill.map(k => voce(t(DATI.skill[k].guadagno ? 'ui.attaccoBase' : 'ui.abilita'), t(`skill.${k}.nome`), t(`skill.${k}.testo`, Regole.valoriSkill(prova, id, k)))),
+        voce(t('ui.passiva'), t(`passive.${d.passiva}.nome`), t(`passive.${d.passiva}.testo`, Regole.valoriPassiva(prova, id, d.passiva))),
+        voce(t('ui.insieme'), t(`ulti.${ULTI}.nome`), t(`ulti.${ULTI}.testo`, Regole.valoriUlti(prova, ULTI))));
+      via.textContent = t('ui.inizia', { chi: nomeEroe(id) });
+    }
+    for (const [id, d] of Object.entries(DATI.personaggi)) {
+      const colonna = crea('div'), b = crea('button', 'eroe'), etichetta = crea('label', '', t('ui.nome')), campo = crea('input');
+      b.dataset.eroe = id;
+      b.style.setProperty('--c', d.colore);
+      b.addEventListener('click', () => { squadra.protagonista = id; aggiorna(); });
+      Object.assign(campo, { value: squadra.nomi[id], placeholder: TESTI[lingua].personaggi[id].nome, maxLength: 10, autocomplete: 'off' });
+      campo.dataset.nome = id;
+      campo.addEventListener('input', () => { squadra.nomi[id] = campo.value; aggiorna(); });
+      etichetta.append(campo);
+      colonna.append(b, etichetta);
+      scelte.append(colonna);
+    }
+    aggiorna();
+    apri(t('ui.chiSei'), crea('p', '', t('ui.chiSeiTesto')), scelte, kit, via);
+  }
+
   function nuovaRun() {
+    document.body.classList.remove('inizio');
     stato = Regole.nuovaRun(Math.floor(Math.random() * 2 ** 31));
     nuovoPiano();
   }
@@ -1694,6 +1767,7 @@ const Interfaccia = (() => {
     $('auto').textContent = t('ui.auto');
     $('veloce').setAttribute('aria-label', t('ui.velocita'));
     $('turni').setAttribute('aria-label', t('ui.turni', { numero: DATI.generali.azioniInBarra }));
+    if (document.body.classList.contains('inizio')) return schermataInizio();
     if (!stato) return;
     $('messaggio').textContent = messaggio();
     if (!$('velo').hidden) disegnaSchermata();
@@ -1704,7 +1778,7 @@ const Interfaccia = (() => {
   $('lingua').addEventListener('change', () => cambiaLingua($('lingua').value));
   cambiaLingua(lingua);
 
-  nuovaRun();
+  schermataInizio();
   return { get stato() { return stato; }, get occupato() { return occupato; } };
 })();
 </script>

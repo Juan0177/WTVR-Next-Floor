@@ -6,7 +6,7 @@ Per ora c'è solo il prototipo del combattimento: una regione di 10 piani, con g
 
 ## Come avviarlo
 
-Scarica il repo e apri `prototipo/index.html` con un browser. Non serve installare nulla. Il gioco parte in inglese; dal selettore in alto si passa all'italiano.
+Scarica il repo e apri `prototipo/index.html` con un browser. Non serve installare nulla. Prima della partita si sceglie il protagonista, leggendo i kit, e si possono cambiare i nomi (John e Jane se restano vuoti). Il gioco parte in inglese; dal selettore in alto si passa all'italiano.
 
 ## Dove sono i numeri da ritoccare
 
