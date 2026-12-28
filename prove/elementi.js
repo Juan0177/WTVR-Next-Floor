@@ -99,7 +99,8 @@ test('i progressi della prima squadra restano com\'erano, e il salvataggio si ri
 });
 
 test('chi gioca non vede ancora niente: le run di John e Jane e i progressi hanno la forma di prima', () => {
-  const testo = JSON.stringify([R.nuoviProgressi(), R.iniziaRun(R.nuoviProgressi(), 1)]);
+  const testo = JSON.stringify([{ ...R.nuoviProgressi(), gilda: undefined }, R.iniziaRun(R.nuoviProgressi(), 1)]);
+  assert.equal(R.nuoviProgressi().gilda, null);
   assert.doesNotMatch(testo, /vera|marina|gilda|traccia|rogo|corroso|risonanza/i);
   for (const id of Object.keys(G.personaggi)) assert.ok(!(id in DATI.personaggi));
 });

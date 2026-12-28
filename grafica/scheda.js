@@ -30,15 +30,20 @@ Object.assign(Schermate.prototype, {
   },
 
   // --- Chi è ------------------------------------------------------------
-  schedaChi(f, id) {
-    const { partita: p } = this, { squadra } = p, C = ASPETTO.colori, { palco, terra, piedi } = ASPETTO.scheda, { x, y, largo } = f, affianco = f === this.corpo;
+  // Il disegno, e accanto o sotto lo spazio per ciò che si scrive di quel personaggio. chiudi: si torna a tutta la larghezza
+  sulPalco(f, id, ombra = false) {           // ombra: solo la sagoma
+    const C = ASPETTO.colori, { palco, terra, piedi } = ASPETTO.scheda, { x, y, largo } = f, affianco = f === this.corpo;
     const l = affianco ? Math.floor(largo * 0.4) : largo;
     f.scheda(x, y, l, palco, C.scheda, C.bordo, f.fondo);
     f.fondo.fillStyle(C.spento); f.fondo.fillRect(x + 1, y + palco - terra, l - 2, terra - 1);
-    f.fondo.fillStyle(f.colore({ tipo: id })); f.fondo.fillRect(x + 1, y + palco - terra - 2, l - 2, 2);
-    this.intero(f, id, x + Math.floor(l / 2), y + piedi, 2);
-    if (squadra.scelta && id === squadra.protagonista) f.testo(x + 6, y + 6, p.t('stati.tu'), C.oro);
+    f.fondo.fillStyle(ombra ? C.bordo : f.colore({ tipo: id })); f.fondo.fillRect(x + 1, y + palco - terra - 2, l - 2, 2);
+    this.intero(f, id, x + Math.floor(l / 2), y + piedi, 2, ombra);
     Object.assign(f, affianco ? { x: x + l + 8, largo: largo - l - 8 } : { y: y + palco + 6 });
+    return { x, y, affianco, chiudi: () => Object.assign(f, { x, largo, y: Math.max(f.y, y + palco + 10) }) };
+  },
+  schedaChi(f, id) {
+    const { partita: p } = this, { squadra } = p, C = ASPETTO.colori, { x, y, affianco, chiudi } = this.sulPalco(f, id);
+    if (squadra.scelta && id === squadra.protagonista) f.testo(x + 6, y + 6, p.t('stati.tu'), C.oro);
 
     const campo = { x: f.x, y: f.y, l: f.largo, a: 28, fermo: !affianco }, { classe } = TESTI[p.lingua].personaggi[id];
     f.bottone(campo.x, campo.y, campo.l, campo.a, p.nomeEroe(id), () => this.scrivi(campo, squadra.nomi[id], TESTI[p.lingua].personaggi[id].nome, nome => { squadra.nomi[id] = nome; p.salva(); this.rifai(); }), { icona: 'matita' });
@@ -54,7 +59,7 @@ Object.assign(Schermate.prototype, {
       }, { vivo: true });
       f.y += 38;
     }
-    Object.assign(f, { x, largo, y: Math.max(f.y, y + palco + 10) });
+    chiudi();
   },
   // Il livello, da quando si può salire, e il pulsante per alzarlo. Se manca qualcosa il pulsante è spento e dice che cosa
   schedaLivello(f, id) {
@@ -82,8 +87,8 @@ Object.assign(Schermate.prototype, {
 
   // --- Statistiche --------------------------------------------------------
   // Quelle di adesso e, in verde, quanto viene da gear, skill tree e tempra
-  valoriScheda(id) {
-    const pr = this.partita.progressi, scrive = n => n.toLocaleString(this.partita.lingua, { maximumFractionDigits: 2, useGrouping: false }), nudo = { ...pr, equip: { ...pr.equip, [id]: {} }, nodi: [], tempra: {}, sovratempra: [] };
+  valoriScheda(id, pr = this.partita.progressi) {
+    const scrive = n => n.toLocaleString(this.partita.lingua, { maximumFractionDigits: 2, useGrouping: false }), nudo = { ...pr, equip: { ...pr.equip, [id]: {} }, nodi: [], tempra: {}, sovratempra: [] };
     const [ora, senza] = [pr, nudo].map(x => { const { percento, molt } = R.criticoDi(x, id); return { ...R.statistiche(x, id), critico: percento, dannoCritico: molt }; });
     return ['vita', 'attacco', 'velocita', 'critico', 'dannoCritico'].map(nome => {
       const [prima, dopo] = [nome === 'dannoCritico' ? 'x' : '', nome === 'critico' ? '%' : ''], piu = Math.round((ora[nome] - senza[nome]) * 100) / 100;
@@ -103,8 +108,8 @@ Object.assign(Schermate.prototype, {
   },
   // Ciò che il gear dà oltre ai numeri in cima alla scheda: energia, scudo, cure...
   altriEffetti(statistiche) { return Object.keys(statistiche).filter(k => !['vita', 'attacco', 'velocita', 'critico', 'critDanno', 'dannoCritico'].includes(k)); },
-  schedaStatistiche(f, id) {
-    const { partita: p } = this, C = ASPETTO.colori, { icone, riga } = ASPETTO.scheda, voci = this.valoriScheda(id), effetto = R.effettoDi(p.progressi, id);
+  schedaStatistiche(f, id, pr = this.partita.progressi) {
+    const { partita: p } = this, C = ASPETTO.colori, { icone, riga } = ASPETTO.scheda, voci = this.valoriScheda(id, pr), effetto = R.effettoDi(pr, id);
     this.sezione(f, this.s('statistiche'), voci.some(v => v.piu) ? this.s('daDove') : '');
     const mette = (icona, nome, valore, piu, colore = C.testo) => () => {
       const { x, y, largo } = f, fine = x + largo - 5, verde = piu ? f.larga(piu) + 5 : 0;
@@ -118,7 +123,7 @@ Object.assign(Schermate.prototype, {
     const righe = voci.map(({ nome, valore, piu }) => mette(icone[nome], this.s(nome), valore, piu));
     if (effetto) righe.push(mette(effetto, this.s('effetto'), p.t(`effettiCritici.${effetto}.nome`), '', C.oro));
     f.colonne(righe, 168);
-    const tutte = R.statistiche(p.progressi, id);
+    const tutte = R.statistiche(pr, id);
     const testi = this.altriEffetti(tutte).filter(k => tutte[k] !== (k.startsWith('molt') ? 1 : 0)).map(k => p.t(`effettiGear.${k}`, { valore: tutte[k] }));
     if (testi.length) { f.y += 2; f.paragrafo(testi.join(', ') + '.', C.bene); }
     f.y += 4;
@@ -149,21 +154,22 @@ Object.assign(Schermate.prototype, {
   },
 
   // --- Abilità --------------------------------------------------------------
-  schedaAbilita(f, id) {
-    const { partita: p } = this, pr = p.progressi, C = ASPETTO.colori, d = D.personaggi[id], prova = R.runDiProva(pr, id);   // stato di partenza: serve solo a calcolare i numeri dei kit
+  // sale: se da qui si alzano i livelli
+  schedaAbilita(f, id, pr = this.partita.progressi, sale = this.siSale()) {
+    const { partita: p } = this, C = ASPETTO.colori, d = D.personaggi[id], prova = R.runDiProva(pr, id);   // stato di partenza: serve solo a calcolare i numeri dei kit
     const ulti = R.ultiDi(id) ?? prova.ulti, voci = d.skill.map(k => ({ gruppo: 'skill', id: k, icona: iconaSkill(id, k), tipo: this.s(D.skill[k].guadagno ? 'base' : 'skill', { guadagno: D.skill[k].guadagno, costo: R.costoDi(prova, k) }), valori: R.valoriSkill(prova, id, k) }));
     voci.push({ gruppo: 'passive', id: d.passiva, icona: 'buff', tipo: p.t('ui.passiva'), valori: R.valoriPassiva(prova, id, d.passiva) });
     voci.push({ gruppo: 'ulti', id: ulti, icona: ASPETTO.mosse[ulti].icona, tipo: !D.ulti[ulti].energia ? p.t('ui.propria') : this.s(R.ultiDi(id) ? 'ulti' : 'insieme', D.ulti[ulti]), valori: R.valoriUlti(prova, ulti) });
     this.sezione(f, this.s('abilita'));
-    if (this.siSale()) { f.paragrafo(this.m('tutti', pr.materiali), C.oro); f.y -= 4; f.paragrafo(this.m('testo')); }
-    f.colonne([...voci.map(v => () => this.cartaAbilita(f, id, { ...v, nome: p.t(`${v.gruppo}.${v.id}.nome`), testo: p.descrivi(prova, v.gruppo, v.id, v.valori) })),
+    if (sale) { f.paragrafo(this.m('tutti', pr.materiali), C.oro); f.y -= 4; f.paragrafo(this.m('testo')); }
+    f.colonne([...voci.map(v => () => this.cartaAbilita(f, id, { ...v, ferma: !sale, nome: p.t(`${v.gruppo}.${v.id}.nome`), testo: p.descrivi(prova, v.gruppo, v.id, v.valori) })),
       ...R.trattiDi(id).filter(t => pr.tratti.includes(t)).map(t => () => this.cartaAbilita(f, id, { gruppo: 'tratti', id: t, icona: 'stella', tipo: this.s('tratto'), nome: p.t(`tratti.${t}.nome`), testo: p.t(`tratti.${t}.testo`, R.valoriTratto(t)) })),
       ...R.sinergieDi(this.presenti()).filter(k => D.sinergie[k].tra.includes(id)).map(k => () => this.cartaAbilita(f, id, { gruppo: 'sinergie', id: k, icona: 'buff', nome: p.t(`sinergie.${k}.nome`), testo: p.t(`sinergie.${k}.testo`, R.valoriSinergia(k)),
         tipo: p.t('ui.sinergia', { altro: p.nomeEroe(D.sinergie[k].tra.find(e => e !== id)) }) }))], 190);
   },
   // Una mossa, una passiva, un tratto o una sinergia. gruppo e id dicono quale. Le skill hanno un livello: toccando la carta si alza
-  cartaAbilita(f, eroe, { gruppo, id, icona, tipo, nome, testo }) {
-    const pr = this.partita.progressi, sale = gruppo === 'skill' && this.siSale(), prossimo = sale && R.prossimoLivelloSkill(pr, eroe, id), pronto = prossimo && !prossimo.blocco;
+  cartaAbilita(f, eroe, { gruppo, id, icona, tipo, nome, testo, ferma }) {
+    const pr = this.partita.progressi, sale = gruppo === 'skill' && !ferma && this.siSale(), prossimo = sale && R.prossimoLivelloSkill(pr, eroe, id), pronto = prossimo && !prossimo.blocco;
     f.carta({ titolo: nome, icona, righe: [{ testo: tipo, colore: ASPETTO.colori.oro }, ...(sale ? [{ testo: this.m('livello', { livello: R.livelloSkill(pr, eroe, id) }), colore: ASPETTO.colori.testo }] : []), testo],
       ...(sale && { stato: this.scriveLivello(eroe, prossimo) }), ...(pronto && { azione: () => this.alza(() => R.alzaSkill(pr, eroe, id)) }) });
   },

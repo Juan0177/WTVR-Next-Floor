@@ -21,13 +21,20 @@ class Pannello extends Mattoni {
   // Chi ha una ulti sua, e dove stanno i pulsanti: quelli piccoli tolgono spazio a quello di John e Jane, di lato se è largo e sotto se è alto
   compagni() { return this.partita.stato?.eroi.filter(e => R.ultiDi(e.id)) || []; }
   postiUlti() {
-    const [x, y, l, a] = this.comandi().ulti, n = this.compagni().length, largo = 62, alto = 28;
+    const [x, y, l, a] = this.comandi().ulti, n = this.compagni().length, largo = n > 3 ? 52 : 62, alto = 28;
+    if (!this.insieme()) {                   // la seconda squadra non ha una ulti insieme: i riquadri prendono tutto il posto
+      const colonne = l > a * 3 ? n : Math.min(n, 3), righe = Math.ceil(n / (colonne || 1)), uno = Math.floor((l - (colonne - 1) * 4) / colonne), alta = Math.floor((a - (righe - 1) * 4) / righe);
+      return { grande: null, piccoli: Array.from({ length: n }, (_, i) => [x + (i % colonne) * (uno + 4), y + Math.floor(i / colonne) * (alta + 4), uno, alta]) };
+    }
     if (!n) return { grande: [x, y, l, a], piccoli: [] };
     if (l > a * 3) return { grande: [x, y, l - n * (largo + 4), a], piccoli: Array.from({ length: n }, (_, i) => [x + l - (n - i) * (largo + 4) + 4, y, largo, a]) };
     const mezzo = Math.floor((l - (n - 1) * 4) / n);
     return { grande: [x, y, l, a - alto - 4], piccoli: Array.from({ length: n }, (_, i) => [x + i * (mezzo + 4), y + a - alto, mezzo, alto]) };
   }
-  ultiPronta() { return this.partita.energia >= D.ulti[this.partita.ulti].energia; }
+  insieme() { return !this.partita.stato || R.coppia(this.partita.stato).length > 0; }   // ci sono John e Jane
+  // Le ulti che si possono toccare, nell'ordine dei tasti
+  listaUlti() { return [...(this.insieme() ? [{ id: this.partita.ulti, zona: this.zonaUlti }] : []), ...this.compagni().map((e, i) => ({ id: R.ultiDi(e.id), zona: this.zoneProprie[i] }))]; }
+  ultiPronta() { return this.insieme() && this.partita.energia >= D.ulti[this.partita.ulti].energia; }
 
   zona(x, y, l, a, tocca, sopra) {
     const z = this.scena.add.zone(x, y, l, a).setOrigin(0).setScrollFactor(0).setDepth(PIANI.pannello + 5).setInteractive({ useHandCursor: true });
@@ -47,10 +54,10 @@ class Pannello extends Mattoni {
       return this.zona(0, 0, 10, 10, () => id() && p.toccaSkill(id()), dentro => p.mioTurno && p.guardaSkill(dentro ? id() : null));
     });
     this.zonaUlti = this.zona(0, 0, 10, 10, () => p.toccaUlti());
-    this.zoneProprie = [0, 1, 2].map(i => this.zona(0, 0, 10, 10, () => { const e = this.compagni()[i]; if (e) p.toccaPropria(R.ultiDi(e.id)); }));
+    this.zoneProprie = [0, 1, 2, 3, 4, 5].map(i => this.zona(0, 0, 10, 10, () => { const e = this.compagni()[i]; if (e) p.toccaPropria(R.ultiDi(e.id)); }));
     this.zonaBuff = this.zona(0, 0, 10, 10, () => {}).on('pointerup', () => p.apriBuff());
     this.zonaPausa = this.zona(0, 0, 10, 10, () => {}).on('pointerup', () => p.apriPausa());
-    this.zoneEroi = [0, 1, 2, 3, 4].map(i => this.zona(0, 0, 10, 10, () => p.stato?.eroi[i] && p.toccaEroe(p.stato.eroi[i].id)));
+    this.zoneEroi = [0, 1, 2, 3, 4, 5].map(i => this.zona(0, 0, 10, 10, () => p.stato?.eroi[i] && p.toccaEroe(p.stato.eroi[i].id)));
     this.zonaMessaggio = this.zona(0, 0, 10, 10, t => {
       const w = this.parole.find(w => t.x >= w.x && t.x < w.x + w.l && t.y >= w.y && t.y < w.y + w.a);
       if (!w) return;
@@ -78,14 +85,15 @@ class Pannello extends Mattoni {
   }
   // Mette le zone dove le vuole il formato attuale
   disponi() {
-    const F = this.scena.formato, { skill: { posti, largo, alto } } = this.comandi(), { grande: [x, y, l, a], piccoli } = this.postiUlti(), M = F.messaggio;
+    const F = this.scena.formato, { skill: { posti, largo, alto } } = this.comandi(), { grande, piccoli } = this.postiUlti(), M = F.messaggio;
     this.chiudiNota();
     this.interrompiTurni();
     this.velo.setSize(F.largo, F.alto);
     this.zonaTurni.setPosition(...F.turni).setSize(this.postoTurno(D.generali.azioniInBarra + 1) - 3, ALTO_TURNO);
     this.zonaMessaggio.setPosition(M.x, M.y - 3).setSize(M.largo, M.righe * 14 + 6);
     this.zoneSkill.forEach((z, i) => z.setPosition(...posti[i]).setSize(largo, alto));
-    this.zonaUlti.setPosition(x, y).setSize(l, a);
+    this.zonaUlti.input.enabled = !!grande;
+    if (grande) this.zonaUlti.setPosition(grande[0], grande[1]).setSize(grande[2], grande[3]);
     this.zoneProprie.forEach((z, i) => { z.input.enabled = !!piccoli[i]; if (piccoli[i]) z.setPosition(piccoli[i][0], piccoli[i][1]).setSize(piccoli[i][2], piccoli[i][3]); });
     this.TASTI.forEach((t, i) => { t.x = F.largo - (this.TASTI.length - i) * 44; t.zona.setPosition(t.x - 2, F.tasti - 4); });
     this.zonaBuff.setPosition(F.buff[0], F.buff[1]).setSize(F.buff[2], F.buff[3]);
@@ -106,7 +114,7 @@ class Pannello extends Mattoni {
   mosse() {
     const { stato } = this.partita;
     const id = stato.fase === 'azione' ? stato.attore : this.ultimoEroe;
-    return D.personaggi[stato.eroi.some(e => e.id === id) ? id : 'lei'].skill;   // l'ultimo che ha agito può essere rimasto al villaggio
+    return D.personaggi[stato.eroi.some(e => e.id === id) ? id : stato.eroi.some(e => e.id === 'lei') ? 'lei' : stato.eroi[0].id].skill;   // l'ultimo che ha agito può essere rimasto al villaggio
   }
 
   // --- Disegno ---------------------------------------------------------
@@ -225,12 +233,12 @@ class Pannello extends Mattoni {
   }
   disegnaPiano() {
     const p = this.partita, C = ASPETTO.colori, F = this.scena.formato, [x, y] = F.round, { piano, buff } = p.stato;
-    const { regione, ondata, tomba } = p.stato, testi = [[tomba ? p.tOmbra(tomba, 'breve') : ondata ? p.t('ondate.ondata', { ondata }) : `${p.t(`regioni.${regione}.breve`)} ${piano}/${R.pianiDi(regione).length}`, C.testo]];
+    const { regione, ondata, tomba } = p.stato, piani = R.pianiRun(p.stato).length, testi = [[tomba ? p.tOmbra(tomba, 'breve') : ondata ? p.t('ondate.ondata', { ondata }) : `${p.stato.sfida ? p.t('grafica.quest.breve') : p.t(`regioni.${regione}.breve`)} ${piano}/${piani}`, C.testo]];
     if (p.turni.length) testi.push(p.furia > 1 ? [`${p.round}: ${p.t('ui.furiaBreve', { molt: p.furia })}`, C.male] : [p.t('ui.round', { round: p.round }), C.tenue]);
     // Non deve finire sotto ai pulsanti: se su una riga non ci sta va su due, dove c'è posto, e se non basta si toglie il nome della zona
     const accanto = F.pausa[1] < y + 20, dopo = accanto ? F.pausa[0] : this.TASTI[0].x, fila = () => testi.reduce((t, [s]) => t + this.larga(s) + 8, 4), colonna = () => Math.max(...testi.map(([s]) => this.larga(s))) + 12;
     const ciSta = l => x + l <= dopo - 2, due = () => !ciSta(fila()) && accanto && testi.length > 1;
-    if (!ondata && !tomba && !ciSta(due() ? colonna() : fila())) testi[0][0] = `${piano}/${R.pianiDi(regione).length}`;
+    if (!ondata && !tomba && !ciSta(due() ? colonna() : fila())) testi[0][0] = `${piano}/${piani}`;
     if (due()) {
       this.scheda(x, F.turni[1], colonna(), ALTO_TURNO, C.fondo, C.bordo);
       testi.forEach(([s, c], i) => this.testo(x + 6, F.turni[1] + 5 + i * 15, s, c));
@@ -354,6 +362,7 @@ class Pannello extends Mattoni {
     const misura = tacca => { const fine = F.intesa - maxIntesa * tacca; return { tacca, fine, passo: Math.min(14, Math.floor((fine - this.larga(intesa) - 9 - x) / max)) }; };
     const { tacca, fine, passo } = [9, 7, 5].map(misura).find(m => m.passo >= 9) || misura(5);
     for (let i = 0; i < max; i++) this.icona(x + i * passo, y - 2, i < p.punti ? 'punto' : 'puntoVuoto');
+    if (!this.insieme()) return;              // l'Intesa è di John e Jane
     x = fine;
     for (let i = 0; i < maxIntesa; i++) {
       this.fondo.fillStyle(C.bordo); this.fondo.fillRect(x + i * tacca, y - 1, tacca - (tacca > 5 ? 2 : 1), 12);
@@ -369,14 +378,15 @@ class Pannello extends Mattoni {
       const r = { x: posti[i][0], y: posti[i][1], l: largo, a: alto }, k = D.skill[id], libera = p.mioTurno && !R.blocco(p.stato, id), scelta = p.mioTurno && p.scelta === id, vietata = libera && R.vietata(p.stato, id).length > 0;
       this.scheda(r.x, r.y, r.l, r.a, scelta ? 0x5a4020 : libera ? C.scheda : C.spento, vietata ? C.male : scelta ? C.bordoVivo : libera ? 0x8a93bd : C.bordo, this.fondo, scelta ? 2 : 1);
       const tinta = libera ? C.testo : C.tenue;
-      this.testo(r.x + Math.min(8, Math.floor((r.l - this.larga(p.nomeMossa(id))) / 2)), r.y + 8, p.nomeMossa(id), scelta ? C.oro : tinta);
-      if (vietata) this.testo(r.x + 8, r.y + 21, p.t('grafica.vietata'), C.male);
-      else if (p.mioTurno && R.annoia(p.stato, id)) this.testo(r.x + 8, r.y + 21, p.t('grafica.annoia', { favore: segno(D.generali.favore.ripete) }), C.male);
+      const nome = p.nomeMossa(id), righe = this.larga(nome) <= r.l - 6 ? [nome] : this.aCapo(nome, r.l - 6), avviso = r.y + (righe.length > 1 ? 24 : 21);   // un nome lungo va su due righe
+      righe.forEach((t, i) => this.testo(r.x + Math.min(8, Math.floor((r.l - this.larga(t)) / 2)), r.y + (righe.length > 1 ? 3 + i * 11 : 8), t, scelta ? C.oro : tinta));
+      if (vietata) this.testo(r.x + 8, avviso, p.t('grafica.vietata'), C.male);
+      else if (p.mioTurno && R.annoia(p.stato, id)) this.testo(r.x + 8, avviso, p.t('grafica.annoia', { favore: segno(D.generali.favore.ripete) }), C.male);
       const costo = k.guadagno ? `+${k.guadagno}` : `−${R.costoDi(p.stato, id)}`, poco = !k.guadagno && R.costoDi(p.stato, id) > p.punti;
       this.testo(r.x + 8, r.y + 35, costo, poco ? C.male : k.guadagno ? C.bene : tinta);
       this.icona(r.x + 9 + this.larga(costo), r.y + 33, poco ? 'puntoVuoto' : 'punto');
       const eroe = p.stato.eroi.find(e => D.personaggi[e.id].skill.includes(id)).id, v = R.valoriSkill(p.stato, eroe, id);
-      const danno = k.benedice ? `+${v.percento}%` : k.molt ? String(v.danno) : k.para || k.apposta ? `x${v.colpi}` : k.provoca || k.copre ? '' : k.braci ? `x${v.accende}` : `+${v.cura}`;
+      const danno = k.benedice ? `+${v.percento}%` : k.molt ? String(v.danno) : k.para || k.apposta ? `x${v.colpi}` : k.provoca || k.copre ? '' : k.braci ? `x${v.accende}` : v.cura ? `+${v.cura}` : v.scudo ? `+${v.scudo}` : '';
       this.testo(r.x + r.l - 8 - this.larga(danno), r.y + 35, danno, tinta);
       this.icona(r.x + r.l - 24 - this.larga(danno), r.y + 33, iconaSkill(eroe, id));
     });
@@ -388,8 +398,13 @@ class Pannello extends Mattoni {
     return vietata ? (scelta || this.pulsa ? C.male : C.pericolo) : scelta || (pronta && this.pulsa) ? C.bordoVivo : C.bordo;
   }
   disegnaUlti() {
+    if (this.insieme()) this.disegnaInsieme();
+    const { piccoli } = this.postiUlti();
+    this.compagni().forEach((e, i) => this.disegnaPropria(e.id, ...piccoli[i]));
+  }
+  disegnaInsieme() {
     const p = this.partita, C = ASPETTO.colori, id = p.ulti, serve = D.ulti[id].energia, piena = this.ultiPronta(), pronta = !R.bloccoUlti(p.stato, id);
-    const scelta = p.scelta === id || p.ultiChiesta === id, { grande: [x, y, l, a], piccoli } = this.postiUlti(), basso = a < 60;
+    const scelta = p.scelta === id || p.ultiChiesta === id, { grande: [x, y, l, a] } = this.postiUlti(), basso = a < 60;
     this.scheda(x, y, l, a, C.spento, this.bordoUlti(id, scelta, pronta), this.fondo, scelta || pronta ? 2 : 1);
     // Il tasto alto si riempie dal basso, quello largo da sinistra
     const danno = String(R.valoriUlti(p.stato, id).danno || ''), carica = piena ? p.t('ui.ultiPronta') : `${p.energia}/${serve}`;   // Ora o mai più non colpisce nessuno
@@ -407,21 +422,22 @@ class Pannello extends Mattoni {
     if (piena) mira.setTint(C.testo).setTintMode(Phaser.TintModes.FILL);
     this.testo(mx + 18, my + 2, danno);
     if (basso && !disteso) this.testo(x + l - 8 - this.larga(carica), my + 2, carica);
-    this.compagni().forEach((e, i) => this.disegnaPropria(e.id, ...piccoli[i]));
   }
   // Il volto dice di chi è; il riquadro si riempie con la sua energia
   disegnaPropria(chi, x, y, l, a) {
     const p = this.partita, C = ASPETTO.colori, id = R.ultiDi(chi), u = p.vista.get(chi), { parte, danno, minimo } = R.caricaPropria(u, p.stato.nodi), piena = parte >= (minimo || 1), pronta = !R.bloccoUlti(p.stato, id);
-    const scelta = p.scelta === id || p.ultiChiesta === id, su = y + Math.floor((a - 20) / 2);
+    const scelta = p.scelta === id || p.ultiChiesta === id, su = y + Math.floor((a - 20) / 2), solo = l < 40, vx = solo ? x + Math.floor((l - 20) / 2) : x + 4;   // solo: c'è posto soltanto per il volto
     this.scheda(x, y, l, a, C.spento, this.bordoUlti(id, scelta, pronta), this.fondo, scelta || pronta ? 2 : 1);
     this.fondo.fillStyle(piena ? C.energiaPiena : C.energia); this.fondo.fillRect(x + 2, y + 2, Math.round((l - 4) * parte), a - 4);
-    if (minimo) { this.fondo.fillStyle(C.bordoVivo); this.fondo.fillRect(x + 2 + Math.round((l - 4) * minimo), y + 2, 1, a - 4); }   // da qui si può lanciare
-    this.fondo.fillStyle(this.colore(u)); this.fondo.fillRect(x + 4, su, 20, 20);
-    this.ritratto(x + 4, su, u);
+    if (minimo) { this.fondo.fillStyle(C.bordoVivo); this.fondo.fillRect(x + 2 + Math.round((l - 4) * minimo), y + 1, 2, 5); }   // da qui si può lanciare: una tacca in cima, lontana dal numero
+    const sotto = solo && a >= 44 && (!piena || minimo), alza = sotto ? -7 : 0;      // alto e stretto: il numero va sotto al volto
+    this.fondo.fillStyle(this.colore(u)); this.fondo.fillRect(vx, su + alza, 20, 20);
+    this.ritratto(vx, su + alza, u);
+    if (piena && !minimo && solo) return;
     if (piena && !minimo) return this.icona(x + 24 + Math.floor((l - 36) / 2), y + Math.floor(a / 2) - 6, ASPETTO.mosse[id].icona);
     const numero = String(minimo ? danno : u.energia), tinta = minimo && piena ? C.oro : C.testo, largo = this.larga(numero);   // con un minimo, i danni che farebbe adesso
     if (largo <= l - 26) return this.testo(x + 24 + Math.floor((l - 26 - largo) / 2), y + Math.floor(a / 2) - 5, numero, tinta);
-    const nx = x + Math.floor((l - largo) / 2), ny = y + a - 13;      // accanto al volto non ci sta: gli passa sopra, con un bordo scuro
+    const nx = x + Math.floor((l - largo) / 2), ny = sotto ? su + 16 : y + a - 13;      // accanto al volto non ci sta: gli passa sopra, con un bordo scuro
     for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) this.testo(nx + dx, ny + dy, numero, 0x14111c);
     this.testo(nx, ny, numero, tinta);
   }

@@ -19,7 +19,7 @@ class Titolo extends Phaser.Scene {
     this.costruisci();
   }
   nascondi() { this.attivo = false; this.scene.setVisible(false); }
-  gruppo() { return Object.keys(D.personaggi).filter(id => R.disponibile(this.scene.get('stanza').partita.progressi, id)); }
+  gruppo() { return Object.keys(D.personaggi).filter(id => !R.dellaGilda(id) && R.disponibile(this.scene.get('stanza').partita.progressi, id)); }
 
   metti(o, profondita) { this.pezzi.push(o.setDepth(profondita)); return o; }
   immagine(nome, x, y, profondita, ox = 0, oy = 0) { return this.metti(this.add.image(x, y, ASPETTO.titolo.fogli[nome]).setOrigin(ox, oy), profondita); }

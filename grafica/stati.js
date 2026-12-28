@@ -11,12 +11,13 @@ const Stati = {
       ['ferita', u.ferita, u.ferita], ['maledetto', u.maledetto, u.maledetto], ['carico', u.inCarica, ''], ['barra', barre, `${u.barra}/${barre}`], ['fase2', u.faseDue && !barre, ''],
       ['rinasce', rinasce, Math.round(D.generali.rinascita.sotto * 100) + '%'], ['dirige', rubaTurni, ''],
       ['scorta', riduzioneConEvocati && [...vista.values()].some(v => v.evocato && v.pv > 0), 'x' + riduzioneConEvocati],
-      ...['fuoco', 'acqua', 'fulmine', 'natura'].map(e => ['traccia' + e[0].toUpperCase() + e.slice(1), u.traccia === e, '']),   // solo con la squadra della gilda, come i tre qui sotto
+      ...['fuoco', 'acqua', 'fulmine', 'natura'].map(e => ['traccia' + e[0].toUpperCase() + e.slice(1), u.traccia === e, '']),   // solo con la squadra della gilda, come quelli qui sotto
       ['rogo', u.rogo, u.rogoTurni], ['spore', u.spore, u.spore], ['corroso', u.corroso, u.corroso],
+      ['radunato', u.radunato, ''], ['spaccato', u.spaccato, u.spaccato],
     ].filter(([, c]) => c).map(([id, , numero]) => [id, String(numero)]);
   },
   // [stato, quante volte]. Per primi quelli che contano di più: il cerone fa male, il morale basso toglie danni, e chi è già stato rialzato non si rialza più
   eroe(u, sfidato) {
-    return [...['cerone', 'reati', 'sconforto', 'rialzato', 'guardia', 'copertura', 'assolto', 'benedetto', 'provoca', 'granito', 'protetto', 'filo', 'schiena', 'ancora', 'certo', 'fuoriTurno', 'agguato', 'raffica', 'germogli', 'tuono', 'sovraccarico'].map(id => [id, u[id]]), ['sfidato', sfidato ? 1 : 0]].filter(([, n]) => n);
+    return [...['cerone', 'reati', 'sconforto', 'rialzato', 'guardia', 'copertura', 'assolto', 'benedetto', 'provoca', 'granito', 'protetto', 'filo', 'schiena', 'ancora', 'certo', 'fuoriTurno', 'agguato', 'raffica', 'germogli', 'tuono', 'sovraccarico', 'impeto'].map(id => [id, u[id]]), ['sfidato', sfidato ? 1 : 0]].filter(([, n]) => n);
   },
 };

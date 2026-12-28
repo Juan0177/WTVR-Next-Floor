@@ -36,7 +36,7 @@ TESTI.en.grafica = {
   menu: 'Menu', pausa: 'Pause', pausaSalvata: 'The fight waits here. If you leave, it is saved and you can resume it later.', salta: 'Skip', schermoIntero: 'Full screen', personaggiTesto: 'Stats, gear and abilities of everyone.', nonOra: 'Not now',
   aiutoTocco: 'Walk with the pad, or tap where you want to go. A talks to people and uses things. The tower is up north. You can\'t miss it.',
   aiutoTasti: 'Walk with the arrow keys, or click where you want to go. Space talks to people and uses things, Esc opens the menu. The tower is up north. You can\'t miss it.',
-  luoghi: { borgo: 'The village', negozio: 'Shop', casa: 'Home', casetta: 'Little house', emporio: 'Emporium', cimitero: 'The graveyard', casaStrega: 'The witch\'s house' },
+  luoghi: { borgo: 'The village', negozio: 'Shop', casa: 'Home', casetta: 'Little house', emporio: 'Emporium', cimitero: 'The graveyard', casaStrega: 'The witch\'s house', gilda: 'The Guild' },
   aiutoController: 'Walk with the left stick or the d-pad. {conferma} talks to people and uses things, {menu} opens the menu. The tower is up north. You can\'t miss it.',
   controller: {
     titolo: 'Controller', pronto: 'Controller connected.', nessuno: 'No controller found. Connect it and press any of its buttons.',
@@ -89,6 +89,8 @@ TESTI.en.grafica = {
       rogo: ['Blaze', 'loses health on its turn. Number: turns.'],
       spore: ['Spores', 'health lost on its turn, then one falls.'],
       corroso: ['Corroded', 'less defense. Number: turns.'],
+      radunato: ['Rounded up', 'a hit on one hits all of them.'],
+      spaccato: ['Shattered', 'broken defenses, back over that many actions.'],
     },
     eroi: {
       cerone: ['Greasepaint', '−{percentoCerone}% health a turn per layer.'],
@@ -112,6 +114,7 @@ TESTI.en.grafica = {
       germogli: ['Sprouts', 'heals on their turn. Number: turns.'],
       tuono: ['Thunder', 'strikes after an ally\'s reaction.'],
       sovraccarico: ['Overload', 'the next Thunders hit harder.'],
+      impeto: ['Momentum', 'more damage, less with every action.'],
       sfidato: ['Challenged', 'the boss only strikes this one.'],
     },
   },
@@ -167,7 +170,7 @@ TESTI.en.grafica = {
     strada: 'The road', pozioni: 'Shelf', libri: 'Books', armi: 'Weapon rack', letto: 'Bed', camino: 'Fireplace', piatti: 'Table', lettoRosa: 'Bed', lettoVuoto: 'Bed', armadio: 'Wardrobe', giochi: 'Toys',
     borgoVisitato: 'Sign', locanda: 'Sign', completo: 'The inn', bancarella: 'Souvenir stall', panchina: 'Bench', cappelli: 'Hats', manichino: 'Dummy',
     bimbo: 'A kid in the front row', lapide: 'A gravestone', ordine: 'A sheet pinned to the wall', targa: 'A brass plate', suonatori: 'An empty stool', suonatoreSolo: 'An empty stool', fontana: 'The fountain', reclami: 'Complaints box', manifesto: 'A poster', alberoSecco: 'A withered tree', cimitero: 'Sign', lapidi: 'Two small stones',
-    calderone: 'Cauldron', sfera: 'Crystal ball', gatto: 'A black cat', barattoli: 'Jars', libriStrega: 'Books', specchioStrega: 'A mirror',
+    calderone: 'Cauldron', sfera: 'Crystal ball', gatto: 'A black cat', barattoli: 'Jars', libriStrega: 'Books', specchioStrega: 'A mirror', bacheca: 'Notice board', libriGilda: 'Books', armiGilda: 'Weapon rack',
   },
   cartelli: {
     torre: 'THE TOWER. One wish at the top. Please wipe your feet on the way out.',
@@ -188,6 +191,9 @@ TESTI.en.grafica = {
     alberoSecco: ['A withered tree. Brown leaves, whatever the season. It seems to be waiting for something.', 'A withered tree. Brown leaves, whatever the season. It seems to be waiting for something.', 'A withered tree. Brown leaves, whatever the season. It seems to be waiting for something.', 'A withered tree. The gravedigger next to it looks at the tree, then at you, then at the tree again.'],
     cimitero: 'GRAVEYARD. Closed graves: guest not here yet. Open graves: guest just stepped out.',
     lapidi: 'Two small stones, with no names. Somebody still brings flowers.',
+    bacheca: '"WANTED: someone who does not mind stairs." Six people signed. Six people crossed out "does not".',
+    libriGilda: 'Registers. Every name is still there, and every line is filled in. It almost feels strange.',
+    armiGilda: 'A torch, a whip, a sickle, a hammer. Somebody labelled the hammer "DO NOT TOUCH, STILL WARM".',
     calderone: 'Something green is boiling. It smells of soup. It is soup.',
     sfera: 'A crystal ball. It shows a staircase, seen from very far below.',
     gatto: 'A black cat. It looks at an empty spot next to you, and purrs.',
@@ -208,6 +214,16 @@ TESTI.en.grafica = {
     lettoVuoto: ['The brother\'s bed. There is a wooden sword on the blanket.', 'A spare bed, made up perfectly.', 'A spare bed, covered in boxes. The extra room is handy.', 'The guest\'s bed. Two coins a night. There are sword marks on the frame, all quite low down.', 'Bunk beds for the guests. One plank has sword marks on it, sanded almost smooth.'],
     armadio: 'Children\'s clothes, mended many times.',
     giochi: 'A crate of toys. On top, a wooden sword.',
+  },
+  quest: {
+    dove: ['The captain? First the Champion, then the Colossus. With nobody healing.', 'The Champion is done. Now the Colossus, still with nobody healing.', 'There\'s a stranger by the tower, asking about you two.'],
+    proposta: 'So? Three floors, only {lui} and {lei}. If you lose, you lose nothing and you can try again.', ancora: 'The bet still stands. Three floors, only {lui} and {lei}. Losing costs nothing.', accetta: 'We\'re in',
+    arrivo: 'Juan. Captain, when I feel like it. I watched you two. You don\'t know how to lose.', viene: 'So you\'re coming with us?', prezzo: 'For {prezzo} gold. I\'m a centaur, I eat for two.',
+    testaCroce: 'That much? Let\'s flip a coin. If we win, you come down.', persa1: 'Lost. {uno}. If you lose, I go up. It seemed obvious.', rilancio: 'Again.', persa2: 'Lost. {due}. What a lovely day.', basta: '{lei}. Please put the coin down.',
+    tuttoNiente: 'All or nothing? Lose, and you pay double. Win, and I\'ll charge you what this lance cost me.', vinta: '...Won. The lance was {finale}. I kept the receipt.', scontrino: 'He really kept the receipt.', addio: 'You\'ll find me at the guild. Bring the gold.',
+    nota: 'Juan has joined the guild. You can hire him for {finale} gold instead of {prezzo}.', testa: 'Heads', croce: 'Tails', vince: 'You win', perde: 'You lose',
+    titolo: 'The stranger\'s bet', testo: 'Three floors, only {lui} and {lei}. If you lose you lose nothing, and you can try again.', vintaTitolo: 'Bet won', persaTitolo: 'Bet lost', vintaTesto: 'All three floors, just the two of you. The stranger is waiting outside the tower.', persaTesto: 'You got to floor {piano} of {piani}. You\'ve lost nothing: the stranger is still outside the tower.', torna: 'Back to the stranger', breve: 'Bet',
+    chiE: '{lei}: "And who is this?"', capitano: 'Guild master: "My captain. He\'s been out for a while."',
   },
   gente: {
     mercante: { nome: ['Merchant', 'Merchant', 'Merchant'], frasi: [
@@ -258,6 +274,9 @@ TESTI.en.grafica = {
       ['The closed graves are for the ones you haven\'t beaten yet. I dig them early. I like to get ahead.', 'The shades are about as strong as you are. So train harder. Or don\'t, it comes to the same thing.', 'If you lose down there, you don\'t stay down there. I have enough work as it is.']] },
     strega: { nome: ['Witch'], frasi: [
       ['Come closer. Not that close. There. Who shall we wake up today?', 'I don\'t put anything in there. I only say it out loud, and then you can\'t un-know it.', 'You can put them back to sleep whenever you like. I keep the tears cool.', 'The cat doesn\'t bite. It only counts people. It always gets it wrong.']] },
+    passante: { nome: ['Stranger'], frasi: [['Heads or tails? No, forget it. Not yet.']] },
+    capogilda: { nome: ['Guild master'], frasi: [
+      ['Six names on the board, and every one of them can count to one. That\'s the trick: never the same thing twice.', 'Water on fire, lightning on water. Mix things. I\'m not a cook, but it works like that.', 'You two have your tower. My people take the other door.']] },
     liutaia: { nome: ['Lute player'], frasi: [
       ['We\'ve always been a duo. The third stool? It came with the other two.', 'We take requests! Not that one. That one needs a drum.']] },
     flautista: { nome: ['Flute player'], frasi: [
@@ -268,6 +287,12 @@ TESTI.en.grafica = {
       ['I already own this hat. I\'m buying it a friend.', 'I asked for a helmet that looks like a hat. He said that\'s a hat.']] },
   },
   compagni: {
+    vera: { frasi: [['Give me something to set on fire. Slowly. No, quickly. I changed my mind.', 'Fire leaves a mark. After that, almost anything makes it interesting.']] },
+    marina: { frasi: [['I left the sea for a tower with no windows. Ask me why. Actually, don\'t.', 'Hit them wet, hit them again. It\'s not a complicated religion.']] },
+    selva: { frasi: [['There is moss on the third floor. I said hello. It said hello back.', 'Plants take their time. Then they take everything else.']] },
+    tullio: { frasi: [['Stand a little further from me. A bit more. There. It\'s not personal.', 'I\'ve been struck four times. The fifth one is mine to throw.']] },
+    nerina: { frasi: [['Everything I carry is a medicine. The dose is what changes.', 'Don\'t breathe in when I say so. That\'s the whole training.']] },
+    juan: { frasi: [['Four hooves, one lance. The rest is running.', 'Defenses? I had not noticed.', 'They call me captain. I only go first.']] },
     lui: { frasi: [
       ['Ready when you are. Actually, I was ready before. I\'m very ready.', 'My wish? A door that closes properly. Why, what did you think?'],
       ['That Guardian hit like a wall. I should know, I hit a few walls on the way down.', 'You shoot, I stand in front. No, we are not swapping. Don\'t ask.'],
@@ -324,6 +349,13 @@ TESTI.en.grafica = {
     impresario: ['When the curtain came down he sat on the edge of the stage. He asked if anybody was still there.', 'We were. I clapped.', 'His wish was a show that never ends, so nobody would ever get up and leave.', 'And everybody stayed.', 'I keep hearing it. The applause. It was a bit too loud, wasn\'t it?', '{lui}. If I had to go, one day, before the end. Would you make me stay?', 'I\'d carry your bag to the door. ...Why, are you going somewhere?', 'To bed. Take your bow and come in, it\'s cold.'],
     giudice: ['He put the hammer down. He said "case closed", and then he looked at his hands for a while.', 'And the jury just went home. All of them at once. They were running.', 'Somebody wished that nobody would ever do them wrong again. So they wrote a law for everything.', 'Even for sneezing. I read that one.', 'You had an answer for everything in there. You never have an answer for anything.', 'I know. He asked me what I was hiding, and I said "nothing", and he wrote something down.', 'What did he write?', 'I couldn\'t read it. ...Is there any soup left?'],
     forgia: ['You hear hammering by the pond. The blacksmith is back, and can temper the party to land far more critical hits.'],
+    sesto: ['One more place at the door: from now on six of you can enter the tower, in every zone.'],
+    cantiere: ['By the big tree somebody has left planks, a crane and a plan. It says GUILD. All it needs is gold.'],
+    sede: ['The guild is open! Walk in to meet its fighters, and to try each of them before you hire.', 'Here they are, my best. Vera, Marina, Selva, Tullio, Nerina. Take a good look.',
+           'And the one at the back? In the dark?', 'It\'s got four legs, {lui}. Who is that?', 'My captain. He went out one evening to settle a bet. He\'s still settling it.', 'So who is he? Has he got a name?', 'He does. He tells it to whoever finds him. Hire the others first, or they\'ll sulk.'],
+    indizio: ['Five out of six. You\'ve got everyone but the captain.', 'And where do we find him?', 'You don\'t. He finds you. There\'s a stranger who takes bets for him, and he only stops people who\'ve done one thing.', 'Which is?', 'Beat the Champion, and then the Colossus. In that order. Without a healer in the team.'],
+    passante: ['First the Champion, then the Colossus. And nobody to patch you up. Lucky or brave?', 'Lucky, usually.', 'Then let\'s bet. Three floors, just the two of you. Nobody else.', 'And if we win?', 'You meet somebody the guild master has been missing for a while. Four hooves, one lance.', 'Four hooves?', 'Did I say that? Forget it.'],
+    sfidaVinta: ['Three floors, two people. I\'d have lost my boots, if I\'d bet against you.', 'So where is he?', 'Behind you. He was watching the whole time. He always does.'],
     strega: ['A light has come on in the graveyard, at the end of the first path. It wasn\'t there yesterday. Somebody is stirring soup.'],
     incontro: ['Mind the step.', 'What step?', 'There isn\'t one. But everybody lifts their foot. It tells me a lot.', 'This house wasn\'t here yesterday.', 'It was. You two never had a reason to look. I wake up the things people hide. Everyone has three they\'ve never told anybody.', 'Like what?', 'Your Priestess, so kind, would bleed to see a monster suffer. And you two are hiding the same one. At the top of the stairs. I don\'t touch that one.', 'She means the boots.', 'I don\'t want gold. I want tears. The shades out there cry them when they fall. Each one cries for whoever it brought you.', 'And who cries for us?', 'The Glass Queen, last night. Here: a couple each, for one thing each. After these, you make her cry yourselves.', 'So, shall we wake someone up?', 'Not yet. First I want to see what you\'re hiding when it hurts. Two old friends are waiting in the back. Together.', 'Together. Of course.'],
     promossi: ['Good. The cat counted right, for once.', 'Counted what?', 'Never mind. Come, let\'s wake somebody up.'],
@@ -366,7 +398,7 @@ TESTI.it.grafica = {
   menu: 'Menu', pausa: 'Pausa', pausaSalvata: 'Lo scontro resta fermo. Se esci è salvato, e puoi riprenderlo quando vuoi.', salta: 'Salta', schermoIntero: 'Schermo intero', personaggiTesto: 'Statistiche, gear e abilità di ognuno.', nonOra: 'Non ora',
   aiutoTocco: 'Cammina con la croce, oppure tocca il punto in cui vuoi andare. A serve a parlare e a usare le cose. La torre è a nord. Difficile non vederla.',
   aiutoTasti: 'Cammina con le frecce, oppure clicca il punto in cui vuoi andare. Spazio serve a parlare e a usare le cose, Esc apre il menu. La torre è a nord. Difficile non vederla.',
-  luoghi: { borgo: 'Il villaggio', negozio: 'Negozio', casa: 'Casa', casetta: 'Casetta', emporio: 'Emporio', cimitero: 'Il cimitero', casaStrega: 'La casa della strega' },
+  luoghi: { borgo: 'Il villaggio', negozio: 'Negozio', casa: 'Casa', casetta: 'Casetta', emporio: 'Emporio', cimitero: 'Il cimitero', casaStrega: 'La casa della strega', gilda: 'La Gilda' },
   aiutoController: 'Cammina con la levetta sinistra o con le frecce. {conferma} serve a parlare e a usare le cose, {menu} apre il menu. La torre è a nord. Difficile non vederla.',
   controller: {
     titolo: 'Controller', pronto: 'Controller collegato.', nessuno: 'Nessun controller trovato. Collegalo e premi un suo tasto qualsiasi.',
@@ -418,6 +450,8 @@ TESTI.it.grafica = {
       rogo: ['Rogo', 'perde vita al suo turno. Numero: turni.'],
       spore: ['Spore', 'perde vita al suo turno, poi ne cade una.'],
       corroso: ['Corroso', 'meno difesa. Numero: turni.'],
+      radunato: ['Radunato', 'un colpo su uno prende tutti.'],
+      spaccato: ['Sfondato', 'difese rotte, tornano in tante azioni.'],
     },
     eroi: {
       cerone: ['Cerone', '−{percentoCerone}% vita a turno per strato.'],
@@ -441,6 +475,7 @@ TESTI.it.grafica = {
       germogli: ['Germogli', 'si cura al suo turno. Numero: turni.'],
       tuono: ['Tuono', 'colpisce dopo la reazione di un alleato.'],
       sovraccarico: ['Sovraccarico', 'i prossimi Tuoni fanno più danni.'],
+      impeto: ['Impeto', 'più danni, meno a ogni azione.'],
       sfidato: ['In sfida', 'il boss attacca solo lui o lei.'],
     },
   },
@@ -495,7 +530,7 @@ TESTI.it.grafica = {
     strada: 'La strada', pozioni: 'Scaffale', libri: 'Libri', armi: 'Rastrelliera', letto: 'Letto', camino: 'Camino', piatti: 'Tavola', lettoRosa: 'Letto', lettoVuoto: 'Letto', armadio: 'Armadio', giochi: 'Giocattoli',
     borgoVisitato: 'Cartello', locanda: 'Cartello', completo: 'La locanda', bancarella: 'Bancarella', panchina: 'Panchina', cappelli: 'Cappelli', manichino: 'Manichino',
     bimbo: 'Un bambino in prima fila', lapide: 'Una lapide', ordine: 'Un foglio appeso al muro', targa: 'Una targa d\'ottone', suonatori: 'Uno sgabello vuoto', suonatoreSolo: 'Uno sgabello vuoto', fontana: 'La fontana', reclami: 'Cassetta dei reclami', manifesto: 'Un manifesto', alberoSecco: 'Un albero spento', cimitero: 'Cartello', lapidi: 'Due pietre piccole',
-    calderone: 'Calderone', sfera: 'Sfera di cristallo', gatto: 'Un gatto nero', barattoli: 'Barattoli', libriStrega: 'Libri', specchioStrega: 'Uno specchio',
+    calderone: 'Calderone', sfera: 'Sfera di cristallo', gatto: 'Un gatto nero', barattoli: 'Barattoli', libriStrega: 'Libri', specchioStrega: 'Uno specchio', bacheca: 'Bacheca', libriGilda: 'Libri', armiGilda: 'Rastrelliera',
   },
   cartelli: {
     torre: 'LA TORRE. In cima, un desiderio. Si prega di pulirsi i piedi all\'uscita.',
@@ -516,6 +551,9 @@ TESTI.it.grafica = {
     alberoSecco: ['Un albero spento. Foglie marroni in ogni stagione. Ha l\'aria di aspettare qualcosa.', 'Un albero spento. Foglie marroni in ogni stagione. Ha l\'aria di aspettare qualcosa.', 'Un albero spento. Foglie marroni in ogni stagione. Ha l\'aria di aspettare qualcosa.', 'Un albero spento. Il becchino lì accanto guarda l\'albero, poi guarda voi, poi di nuovo l\'albero.'],
     cimitero: 'CIMITERO. Tombe chiuse: ospite non ancora arrivato. Tombe aperte: ospite uscito un attimo.',
     lapidi: 'Due pietre piccole, senza nome. Qualcuno porta ancora i fiori.',
+    bacheca: '"CERCASI: gente a cui non pesano le scale." Hanno firmato in sei. In sei hanno cancellato il "non".',
+    libriGilda: 'Registri. I nomi ci sono tutti, e nessuna riga è vuota. Fa quasi strano.',
+    armiGilda: 'Una torcia, una frusta, un falcetto, un maglio. Sul maglio c\'è scritto "NON TOCCARE, ANCORA CALDO".',
     calderone: 'Bolle qualcosa di verde. Sa di zuppa. È zuppa.',
     sfera: 'Una sfera di cristallo. Si vede una scala, da molto in basso.',
     gatto: 'Un gatto nero. Guarda un punto vuoto accanto a voi, e fa le fusa.',
@@ -536,6 +574,16 @@ TESTI.it.grafica = {
     lettoVuoto: ['Il letto del fratello. Sulla coperta c\'è una spada di legno.', 'Un letto in più, rifatto alla perfezione.', 'Un letto in più, pieno di scatole. Lo spazio fa sempre comodo.', 'Il letto dell\'ospite. Due monete a notte. Sul legno ci sono segni di spada, tutti piuttosto in basso.', 'Letti a castello per gli ospiti. Su un\'asse ci sono segni di spada, carteggiati quasi del tutto.'],
     armadio: 'Vestiti da bambini, rammendati molte volte.',
     giochi: 'Una cassa di giocattoli. In cima c\'è una spada di legno.',
+  },
+  quest: {
+    dove: ['Il capitano? Prima la Campionessa, poi il Colosso. Senza nessuno che cura.', 'La Campionessa è fatta. Adesso il Colosso, sempre senza nessuno che cura.', 'Davanti alla torre c\'è uno sconosciuto che chiede di voi due.'],
+    proposta: 'Allora? Tre piani, solo {lui} e {lei}. Se perdete non perdete niente, e potete riprovare.', ancora: 'La scommessa vale ancora. Tre piani, solo {lui} e {lei}. A perdere non si perde niente.', accetta: 'Ci stiamo',
+    arrivo: 'Juan. Capitano, quando mi va. Vi ho guardati. Voi due non sapete perdere.', viene: 'Quindi vieni con noi?', prezzo: 'Per {prezzo} oro. Sono un centauro, mangio per due.',
+    testaCroce: 'Così tanto? Facciamo testa o croce. Se vinciamo noi, scendi.', persa1: 'Persa. {uno}. Se perdete, salgo. Mi pareva ovvio.', rilancio: 'Ancora.', persa2: 'Persa. {due}. Che bella giornata.', basta: '{lei}. Per favore, posa la moneta.',
+    tuttoNiente: 'Tutto o niente? Se perdete, pagate il doppio. Se vincete, vi chiedo quello che ho pagato la lancia.', vinta: '...Vinta. La lancia mi è costata {finale}. Ho tenuto lo scontrino.', scontrino: 'Ha tenuto davvero lo scontrino.', addio: 'Mi trovate alla gilda. Portate l\'oro.',
+    nota: 'Juan è alla gilda. Si può assumere per {finale} oro invece di {prezzo}.', testa: 'Testa', croce: 'Croce', vince: 'Vinta', perde: 'Persa',
+    titolo: 'La scommessa del passante', testo: 'Tre piani, solo {lui} e {lei}. Se perdete non perdete niente, e potete riprovare.', vintaTitolo: 'Scommessa vinta', persaTitolo: 'Scommessa persa', vintaTesto: 'Tutti e tre i piani, in due. Il passante vi aspetta davanti alla torre.', persaTesto: 'Siete arrivati al piano {piano} di {piani}. Non avete perso niente: il passante è ancora davanti alla torre.', torna: 'Torna dal passante', breve: 'Scommessa',
+    chiE: '{lei}: "E questo chi è?"', capitano: 'Il capogilda: "Il mio capitano. È fuori da un po\'."',
   },
   gente: {
     mercante: { nome: ['Mercante', 'Mercante', 'Mercante'], frasi: [
@@ -586,6 +634,9 @@ TESTI.it.grafica = {
       ['Le tombe chiuse sono per chi non avete ancora battuto. Le scavo prima, così mi porto avanti.', 'Le ombre sono forti più o meno quanto voi. Quindi allenatevi. O non allenatevi, che è lo stesso.', 'Chi perde laggiù non resta laggiù. Ho già abbastanza lavoro così.']] },
     strega: { nome: ['Strega'], frasi: [
       ['Avvicinatevi. Non così tanto. Ecco. Chi svegliamo oggi?', 'Io non ci metto niente. Lo dico soltanto ad alta voce, e dopo non si può più non saperlo.', 'Potete farli riaddormentare quando volete. Le lacrime ve le tengo in fresco.', 'Il gatto non morde. Conta le persone, e basta. Sbaglia sempre.']] },
+    passante: { nome: ['Passante'], frasi: [['Testa o croce? No, lasciate stare. Non ancora.']] },
+    capogilda: { nome: ['Capogilda'], frasi: [
+      ['Sei nomi sulla bacheca, e tutti sanno contare fino a uno. Il trucco è quello: mai due volte la stessa cosa.', 'Acqua sul fuoco, fulmine sull\'acqua. Mescolate. Non cucino, ma funziona così.', 'Voi due avete la vostra torre. I miei passano dall\'altra porta.']] },
     liutaia: { nome: ['Suonatrice di liuto'], frasi: [
       ['Siamo sempre stati in due. Il terzo sgabello? Era insieme agli altri.', 'Suoniamo a richiesta! Quella no. Per quella ci vuole un tamburo.']] },
     flautista: { nome: ['Suonatore di flauto'], frasi: [
@@ -596,6 +647,12 @@ TESTI.it.grafica = {
       ['Questo cappello ce l\'ho già. Gli compro un amico.', 'Ho chiesto un elmo che sembri un cappello. Ha detto che quello è un cappello.']] },
   },
   compagni: {
+    vera: { frasi: [['Dammi qualcosa da bruciare. Con calma. Anzi no, subito. Ho cambiato idea.', 'Il fuoco lascia il segno. Dopo, quasi qualsiasi cosa diventa interessante.']] },
+    marina: { frasi: [['Ho lasciato il mare per una torre senza finestre. Chiedimi perché. Anzi, lascia stare.', 'Colpisci quando sono bagnati, poi colpisci ancora. Come religione è semplice.']] },
+    selva: { frasi: [['Al terzo piano c\'è del muschio. L\'ho salutato. Mi ha risposto.', 'Le piante si prendono il loro tempo. Poi si prendono tutto il resto.']] },
+    tullio: { frasi: [['Stammi un po\' più lontano. Ancora un po\'. Ecco. Non è per te.', 'Mi ha colpito quattro volte, il fulmine. Il quinto lo tiro io.']] },
+    nerina: { frasi: [['Quello che porto è tutto medicina. Cambia la dose.', 'Quando lo dico io, non respirare. L\'addestramento è tutto qui.']] },
+    juan: { frasi: [['Quattro zoccoli, una lancia. Il resto è rincorsa.', 'Difese? Non me n\'ero accorto.', 'Mi chiamano capitano. Io vado solo per primo.']] },
     lui: { frasi: [
       ['Quando vuoi, io ci sono. Anzi, c\'ero già da prima.', 'Il mio desiderio? Una porta che si chiuda bene. Perché, cosa pensavi?'],
       ['Quel guardiano picchiava come un muro. E io di muri, cadendo, ne ho presi.', 'Tu tiri, io sto davanti. No, non facciamo cambio. Non chiederlo.'],
@@ -651,6 +708,13 @@ TESTI.it.grafica = {
     impresario: ['Calato il sipario, si è seduto sul bordo del palco. Ha chiesto se c\'era ancora qualcuno.', 'C\'eravamo noi. Io ho applaudito.', 'Il suo desiderio era uno spettacolo senza fine, così nessuno si sarebbe mai alzato per andarsene.', 'E sono rimasti tutti.', 'Lo sento ancora, l\'applauso. Era un po\' troppo forte, no?', '{lui}. Se un giorno dovessi andare via io, prima della fine. Mi faresti restare?', 'Ti porterei la borsa alla porta. ...Perché, vai da qualche parte?', 'A letto. Fai l\'inchino e vieni dentro, che fa freddo.'],
     giudice: ['Ha posato il martello. Ha detto "caso chiuso", e poi si è guardato le mani per un po\'.', 'E i giurati sono andati a casa. Tutti insieme. Di corsa.', 'Qualcuno ha chiesto che nessuno gli facesse mai più un torto. E allora ha scritto una legge per ogni cosa.', 'Anche per gli starnuti. Quella l\'ho letta.', 'Là dentro avevi una risposta per tutto. Tu non hai mai una risposta per niente.', 'Lo so. Mi ha chiesto che cosa nascondevo, ho detto "niente", e si è segnato qualcosa.', 'Che cosa ha scritto?', 'Non sono riuscito a leggerlo. ...È avanzata un po\' di zuppa?'],
     forgia: ['Dallo stagno arrivano colpi di martello. Il fabbro ha riaperto, e può temprare il party per fare molti più critici.'],
+    sesto: ['Un posto in più davanti alla porta: da adesso nella torre si entra in sei, in ogni zona.'],
+    cantiere: ['Vicino al grande albero qualcuno ha lasciato assi, una gru e un progetto. C\'è scritto GILDA. Manca solo l\'oro.'],
+    sede: ['La gilda è aperta! Entra per conoscere chi ne fa parte, e per provarli prima di assumerli.', 'Eccoli, i miei migliori. Vera, Marina, Selva, Tullio, Nerina. Guardateli bene.',
+           'E quello in fondo? Quello al buio?', 'Ha quattro gambe, {lui}. Chi è?', 'Il mio capitano. Una sera è uscito per una scommessa. La sta ancora giocando.', 'Sì, ma chi è? Ce l\'ha un nome?', 'Ce l\'ha. Lo dice a chi lo trova. Intanto assumete gli altri, che se no si offendono.'],
+    indizio: ['Cinque su sei. Vi manca solo il capitano.', 'E dove lo troviamo?', 'Non lo trovate. Vi trova lui. C\'è uno sconosciuto che scommette per suo conto, e ferma solo chi ha fatto una cosa.', 'Cioè?', 'Battere la Campionessa, e dopo il Colosso. In quest\'ordine. Senza nessuno che cura in squadra.'],
+    passante: ['Prima la Campionessa, poi il Colosso. E nessuno che vi curasse. Fortuna o coraggio?', 'Di solito fortuna.', 'Allora scommettiamo. Tre piani, voi due e basta. Nessun altro.', 'E se vinciamo?', 'Conoscete uno che manca al capogilda da un pezzo. Quattro zoccoli, una lancia.', 'Quattro zoccoli?', 'L\'ho detto? Dimenticatevelo.'],
+    sfidaVinta: ['Tre piani, in due. A scommettervi contro ci avrei perso gli stivali.', 'E lui dov\'è?', 'Dietro di voi. Ha guardato tutto il tempo. Fa sempre così.'],
     strega: ['Nel cimitero si è accesa una luce, in fondo al primo vialetto. Ieri non c\'era. Qualcuno sta mescolando una zuppa.'],
     incontro: ['Attenti al gradino.', 'Quale gradino?', 'Non c\'è. Però il piede lo alzano tutti. Dice molto.', 'Questa casa ieri non c\'era.', 'C\'era. Voi due non avevate motivo di guardare. Io sveglio quello che la gente nasconde. Ognuno ha tre cose che non ha mai detto a nessuno.', 'Tipo?', 'La vostra Sacerdotessa, così gentile, si farebbe sanguinare pur di veder soffrire un mostro. E voi due nascondete la stessa cosa. In cima alle scale. Quella io non la tocco.', 'Parla degli stivali.', 'Oro non ne voglio. Voglio lacrime. Le ombre qui fuori le piangono quando cadono. Ognuna piange per chi vi ha portato.', 'E per noi chi piange?', 'La Regina di vetro, stanotte. Tenete: un paio a testa, per una cosa a testa. Dopo queste, la fate piangere voi.', 'Allora, svegliamo qualcuno?', 'Non ancora. Prima voglio vedere che cosa nascondete quando fa male. Nel retro vi aspettano due vecchi amici. Insieme.', 'Insieme. Ovvio.'],
     promossi: ['Bene. Il gatto ha contato giusto, per una volta.', 'Contato che cosa?', 'Lasciate stare. Venite, svegliamo qualcuno.'],

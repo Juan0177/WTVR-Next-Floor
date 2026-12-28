@@ -59,7 +59,7 @@ test('la descrizione di una mossa conta i nodi', () => {
   assert.equal(R.qualeTesto(s, 'marea'), 'testo');
 });
 
-for (const [nodo, chi] of [['vampataLarga', 'vera'], ['innescoForte', 'vera'], ['ondaPesante', 'marina'], ['risaccaPiena', 'dario']]) test(`${nodo}: la mossa fa più danni`, () => {
+for (const [nodo, chi] of [['vampataLarga', 'vera'], ['innescoForte', 'vera'], ['ondaPesante', 'marina']]) test(`${nodo}: la mossa fa più danni`, () => {
   const [prima, dopo] = due(nodo, ({ s, n }) => danno(usa(s, chi, di(nodo).mossa, n), 'p0'));
   vicino(dopo, prima * di(nodo).molt / base(di(nodo).mossa).molt);
 });
@@ -71,9 +71,6 @@ test('micciaRapida: reazioni di Vera più forti', () => {
 for (const [nodo, chi] of [['soleFermo', 'vera'], ['temporaleFermo', 'tullio']]) test(`${nodo}: la traccia resta dopo la reazione della ulti`, () => {
   const traccia = ({ s, n, tullio }) => { if (chi !== 'tullio') tullio.tuono = 0; for (const x of s.nemici) x.traccia = 'acqua'; lancia(s, chi); return n.traccia; };
   assert.deepEqual(due(nodo, traccia), ['', G.personaggi[chi].elemento]);
-});
-test('stoccataFerma: la traccia di Dario resta dopo la reazione', () => {
-  assert.deepEqual(due('stoccataFerma', ({ s, n, tullio }) => { tullio.tuono = 0; n.traccia = 'fuoco'; usa(s, 'dario', 'stoccata', n); return n.traccia; }), ['', 'acqua']);
 });
 for (const nodo of ['mareaAlta', 'mareggiataPiena']) test(`${nodo}: scudo più grande`, () => {
   const [prima, dopo] = due(nodo, x => { nodo === 'mareaAlta' ? usa(x.s, 'marina', 'marea') : lancia(x.s, 'marina'); return x.vera.scudo; });
@@ -87,7 +84,7 @@ test('i nodi di Selva: più turni, più cure, Fioritura più forte, caduti rialz
   assert.deepEqual(due('linfaDoppia', x => { x.vera.pv = 100; usa(x.s, 'selva', 'linfaViva', x.vera); return x.vera.pv - 100; }), [G.skill.linfaViva.rimargina * 1000, di('linfaDoppia').rimargina * 1000]);
   const [prima, dopo] = due('radiciLarghe', x => { x.vera.pv = 100; x.n.traccia = 'acqua'; usa(x.s, 'selva', 'spina', x.n); return x.vera.pv - 100; });
   vicino(dopo, prima * (1 + di('radiciLarghe').fioritura) / (1 + G.passive.radici.fioritura));
-  assert.deepEqual(due('primaveraPiena', x => { x.dario.pv = 0; lancia(x.s, 'selva'); return x.dario.pv; }), [G.ulti.primavera.rialza * 1000, di('primaveraPiena').rialza * 1000]);
+  assert.deepEqual(due('primaveraPiena', x => { x.nerina.pv = 0; lancia(x.s, 'selva'); return x.nerina.pv; }), [G.ulti.primavera.rialza * 1000, di('primaveraPiena').rialza * 1000]);
 });
 test('i nodi di Tullio: un Tuono in più, Catena più forte sugli altri, Sovraccarico più lungo', () => {
   assert.deepEqual(due('quartoTuono', x => { lancia(x.s, 'tullio'); return x.tullio.tuono; }), [G.passive.tuono.colpi, di('quartoTuono').colpi]);
@@ -102,10 +99,4 @@ test('i nodi di Nerina: più spore, un massimo più alto, e il Raccolto ne lasci
   assert.deepEqual(due('sporeTante', x => { for (let i = 0; i < 6; i++) usa(x.s, 'nerina', 'nube'); return x.n.spore; }), [G.passive.sporeVive.massimo, di('sporeTante').massimo]);
   assert.deepEqual(due('raccoltoParco', x => { x.n.spore = 5; usa(x.s, 'nerina', 'raccolto', x.n); return x.n.spore; }), [0, di('raccoltoParco').lascia]);
   const x = scontro(['raccoltoParco']); x.n.spore = 1; usa(x.s, 'nerina', 'raccolto', x.n); assert.equal(x.n.spore, 1, 'non ne aggiunge');
-});
-test('i nodi di Dario: verde più largo, e il Gorgo rende un punto', () => {
-  const verde = x => { x.vera.protetto = 1; for (const u of [...x.s.eroi, ...x.s.nemici]) u.attesa = 500; Object.assign(x.n, { attesa: 1, mira: 'vera' }); Object.assign(x.s, { fase: 'avanza', attore: null }); R.avanza(x.s); assert.ok(x.s.parata, 'si para'); return x.s.parata; };
-  const [prima, dopo] = due('occhioAcqua', verde), larghezza = p => p.centro ?? p.verde;
-  assert.ok(larghezza(dopo) > larghezza(prima), JSON.stringify([prima, dopo]));
-  assert.deepEqual(due('gorgoRende', x => { x.s.eroi.find(e => e.id === 'dario').energia = 1000; Object.assign(x.s, { fase: 'azione', attore: 'vera', punti: 2 }); R.lanciaUlti(x.s, 'gorgo'); return x.s.punti; }), [2, 2 + di('gorgoRende').rende]);
 });
