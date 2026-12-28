@@ -273,6 +273,7 @@ class Pannello extends Mattoni {
   disegnaLeggi() {
     const p = this.partita, C = ASPETTO.colori, F = this.scena.formato, L = p.leggi, [x, su] = F.favore, y = su + (R.conPubblico(p.stato) ? 25 : 0);
     this.zonaLeggi.input.enabled = !!L;
+    this.occupa = null;
     if (!L) return;
     const mossa = p.mioTurno && p.mostrata, rotte = mossa ? R.vietata(p.stato, mossa) : [], serve = R.serieAssolta(p.stato), spazio = (F.cima ? F.largo - 4 : Math.floor(F.largo / 2) - 14) - x;
     const nome = l => p.t(`leggi.${l}.nome`), gruppo = (titolo, leggi, nomi, tinta) => [...(titolo ? [{ testo: titolo, tinta: C.tenue }] : []), ...(leggi.length ? leggi.map(l => ({ icona: ASPETTO.leggi[l], testo: nomi ? nome(l) : '', tinta: rotte.includes(l) && tinta === C.oro ? C.male : tinta })) : [{ testo: titolo && nomi ? p.t('ui.nessunaLegge') : '−', tinta }])];
@@ -292,6 +293,7 @@ class Pannello extends Mattoni {
       this.fondo.fillStyle(C.bordo); this.fondo.fillRect(X + 5 + i * 8, y + 6, 6, 10);
       this.fondo.fillStyle(i < L.serie ? C.bene : C.spento); this.fondo.fillRect(X + 6 + i * 8, y + 7, 4, 8);
     }
+    this.occupa = F.cima ? null : [x, y, l, 22];   // in orizzontale un'intenzione potrebbe finirci sopra
     this.zonaLeggi.setPosition(x, y - 3).setSize(l, 28);
   }
   sfidato(id) { return [...this.partita.vista.values()].some(n => n.sfida && n.pv > 0 && n.mira === id); }
@@ -463,6 +465,7 @@ class Pannello extends Mattoni {
     }
     // Prima vita e stati di tutti, poi le intenzioni: ognuna cerca un posto libero sopra al suo nemico, i boss per primi perché le loro sono le più grandi, cominciando da quello contro il bordo
     const presi = posti.map(q => this.targaNemico(q, mirando));
+    if (this.occupa) { const [x, y, l, a] = this.occupa, [ix, iy] = this.scena.formato.inquadra, { nemici } = ASPETTO.inquadratura; presi.push([x + ix + nemici, y + iy, l, a]); }
     if (!p.occupato) for (const q of posti.sort((a, b) => !!D.nemici[b.u.tipo].capo - !!D.nemici[a.u.tipo].capo || (D.nemici[a.u.tipo].capo ? b.attore.casa.x - a.attore.casa.x : b.attore.casa.y - a.attore.casa.y))) if (q.n.pv > 0) this.intento(q, presi);
     for (const [id, t] of this.targhe) if (!R.unita(p.stato, id)) { t.c.setVisible(false); t.z.setActive(false).setVisible(false); if (t.z.input) t.z.input.enabled = false; }   // chi si è seduto a guardare
     for (const id of [...this.targhe.keys()]) if (!p.vista.has(id)) {
@@ -598,7 +601,7 @@ class Pannello extends Mattoni {
     if (i.alPostoDi && !stretti) righe.push([p.t('ui.protegge', { chi: p.nome(i.alPostoDi) }), C.tenue]);
     const l = Math.max(...righe.map(r => this.larga(r[0]) + (r[2] ? this.largaFreccia(r[2]) + 5 : 0))) + 28, h = righe.length * 13 + 5;
 
-    const [sinistra, destra] = this.bordi(), { x: cx, y: cy } = attore.casa, cima = F.inquadra[1] + F.cima + (F.cima ? 4 + (R.conPubblico(p.stato) ? 26 : 0) + (p.stato.leggi ? 26 : 0) : 38);
+    const [sinistra, destra] = this.bordi(), { x: cx, y: cy } = attore.casa, cima = F.inquadra[1] + F.cima + (F.cima ? 4 + (R.conPubblico(p.stato) ? 26 : 0) + (p.stato.leggi ? 26 : 0) : 34);
     const libero = (r, m) => presi.every(q => r[0] + r[2] + m <= q[0] || q[0] + q[2] + m <= r[0] || r[1] + r[3] + m <= q[1] || q[1] + q[3] + m <= r[1]);
     const base = cy - alta - 27 - BARRA_NEMICO - h - 3;
     let posto = null;

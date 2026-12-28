@@ -57,11 +57,12 @@ const Glossario = {
         ...this.delTribunale(p),
         percentoTenacia: percento(1 - G.tenacia.resta), percentoMorale: percento(G.morale.danno), massimoCerone: G.cerone.massimo, percentoCerone: percento(G.cerone.parte), curaCerone: G.cerone.cura, percentoContro: percento(G.contrattacco.blocco), ...this.braci(p), ...this.parata(p), massimoFavore: G.favore.massimo, percentoFavore: percento(G.favore.danno), percentoFavoreNemici: percento(G.favore.nemici), puntiOvazione: G.favore.ovazione.punti, energiaOvazione: G.favore.ovazione.energia, turniSfida: D.azioniNemici.sfida.turni, percentoVetro: percento(G.corazza.subiti), percentoSchegge: percento(G.corazza.rimbalzo), moltEsposto: G.corazza.esposto, percentoSotto: percento(G.rinascita.sotto), percentoFino: percento(G.rinascita.a), percentoMaledetto: R.valoriTratto('pattoSangue').difesa, percentoSchiena: percento(1 - D.ulti.schiena.parte), turniMaledetto: D.tratti.pattoSangue.turni };
   },
+  minuscola(frase) { return frase[0].toLowerCase() + frase.slice(1).replace(/\.$/, ''); },
   // { nome, testo } di una parola
   spiega(id, p) {
     const [gruppo, mossa] = id.split('.'), T = TESTI[p.lingua];
     if (!mossa) {
-      const adesso = id === 'leggi' && p.leggi ? [['leggeAdesso', p.leggi.attive], ['leggeDopo', p.leggi.prossime]].map(([k, l]) => `${p.t('ui.' + k)}: ${l.map(x => `${p.t(`leggi.${x}.nome`)}. ${p.t(`leggi.${x}.testo`)}`).join(' ') || p.t('ui.nessunaLegge')}\n`).join('') : '';   // davanti alla targa, prima quelle in vigore
+      const adesso = id === 'leggi' && p.leggi ? [['leggeAdesso', p.leggi.attive], ['leggeDopo', p.leggi.prossime]].map(([k, l]) => `${p.t('ui.' + k)}: ${l.map(x => `${p.t(`leggi.${x}.nome`)} (${this.minuscola(p.t(`leggi.${x}.testo`))})`).join(', ') || p.t('ui.nessunaLegge')}\n`).join('') : '';   // davanti alla targa, prima quelle in vigore
       return { nome: T.grafica.glossario[id].nome, testo: adesso + p.t(`grafica.glossario.${id}.testo`, this.valori(p)) };
     }
     const chi = D.ulti[mossa]?.di ?? Object.keys(D.personaggi).find(e => D.personaggi[e].skill.includes(mossa) || D.personaggi[e].passiva === mossa);
@@ -77,7 +78,7 @@ class Nota extends Mattoni {
   apri(id, partita) {
     this.chiudi();
     this.aperta = id;
-    const F = partita.stanza.formato, C = ASPETTO.colori, { nome, testo } = Glossario.spiega(id, partita), l = Math.min(F.largo - 32, 330);
+    const F = partita.stanza.formato, C = ASPETTO.colori, { nome, testo } = Glossario.spiega(id, partita), l = Math.min(F.largo - 32, testo.length > 420 && F.largo > F.alto ? 430 : 330);   // le più lunghe si allargano: in orizzontale lo spazio in altezza è poco
     const righe = this.aCapo(testo, l - 28), a = righe.length * 15 + 56, x = Math.floor((F.largo - l) / 2), y = Math.floor((F.scena - a) / 2);
     this.scheda(x, y, l, a, C.scheda, C.intesa, this.fondo, 2);
     this.testo(x + 14, y + 11, nome, C.intesa);

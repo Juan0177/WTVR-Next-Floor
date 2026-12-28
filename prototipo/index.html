@@ -1027,11 +1027,12 @@ const DATI = {
   // con la forza presa dalla squadra che la sfida. Dà solo essenza. dopo: la regione da finire perché ci si possa entrare.
   // vita: quante volte l'attacco di tutta la squadra, con i suoi critici. danno: quanto toglie un suo colpo normale (molt 1), in parti della vita media della squadra.
   // nodi: anche lo skill tree conta. Con tanta essenza spesa nei rami della squadra ("quanta") l'ombra ha "vita" e "danno" in più, con meno in proporzione.
+  // pesi: quanto conta un nodo di quella regione. Quelli del Teatro e del Tribunale un quarto, perché molti servono solo contro il cerone, le pose e le leggi.
   // quanta deve restare più di quello che costano tutti i nodi di una squadra: oltre, le ombre smettono di seguirla
   // tratti: lo stesso con i tratti nascosti, quando tutti quelli della squadra sono svegli
   // premio: parte di "essenzaCapi" che dà la prima volta che la si batte, e poi ogni altra volta
   cimitero: {
-    dopo: 'fucina', premio: { prima: 0.5, poi: 0.2 }, quanta: 3000, quinto: 0.3,   // quinto: danno in più contro chi entra in cinque, dove i colpi si dividono su più persone
+    dopo: 'fucina', premio: { prima: 0.5, poi: 0.2 }, quanta: 3000, pesi: { teatro: 0.25, tribunale: 0.25 }, quinto: 0.3,   // quinto: danno in più contro chi entra in cinque, dove i colpi si dividono su più persone
     ombre: {
       guardiano:   { vita: 15.1, danno: 0.642, nodi: { vita: 0.5, danno: 1.188 }, tratti: { vita: 0.2, danno: 0.45 } },
       re:          { vita: 20.2, danno: 0.446, nodi: { vita: 0.813, danno: 2.813 }, tratti: { vita: 0.15, danno: 0.5 } },
@@ -1045,8 +1046,8 @@ const DATI = {
       astronoma:   { vita: 1.52, danno: 0.174, nodi: { vita: 1.563, danno: 2.563 }, tratti: { vita: 0.45, danno: 0.6 } },
       suggeritore: { vita: 8.49, danno: 0.59, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.15, danno: 0.35 } },
       impresario:  { vita: 6.06, danno: 0.377, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.55 } },
-      avvocato:    { vita: 8.49, danno: 0.55, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.15, danno: 0.35 } },
-      giudice:     { vita: 6.06, danno: 0.55, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.55 } },
+      avvocato:    { vita: 7.2, danno: 0.37, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.15, danno: 0.35 } },
+      giudice:     { vita: 4.8, danno: 0.32, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.55 } },
     },
   },
 
@@ -1266,12 +1267,12 @@ const DATI = {
   // arrivare quel personaggio (il suo "arrivo"), nel cimitero e da quando la strega ha aperto. coppia: quale boss vale per John e Jane, che c'erano già.
   // lacrime: quante per vittoria. La prima volta la strega regala quelle per il primo tratto di John e di Jane
   // prova: i boss da battere insieme prima di poter svegliare qualcosa. Ha un livello per ogni prezzo: vinto il primo si svegliano solo i primi tratti, e così via. Si gioca in ordine.
-  // regione: si apre finita la regione con quel numero, contando dalla prima; finché non esiste resta chiuso. La 7 e la 9 vanno tarate quando ci saranno: circa 60% per chi le ha appena finite.
+  // regione: si apre finita la regione con quel numero, contando dalla prima; finché non esiste resta chiuso. La 9 va tarata quando ci sarà: circa 60% per chi l'ha appena finita.
   // Sono scalati sulla squadra come le loro ombre; vita e danno: quanta parte di quella forza hanno, visto che sono in due. nodi: vita e danno in più quando nello skill tree della squadra è stata spesa "quanta" essenza, con meno in proporzione
   // prova: i due capi insieme, misurati come nel cimitero ma con numeri loro, così ritoccare un'ombra non cambia la prova
   strega: { dopo: 'castello', coppia: 'regina', lacrime: 1, prezzi: [2, 4, 6], prova: { capi: ['re', 'colosso'], ombre: { re: { vita: 18, danno: 0.51 }, colosso: { vita: 20, danno: 0.55 } }, quanta: 600, nodi: { vita: 0, danno: 0.6 }, tratti: { vita: 0.35, danno: 0.45 }, quinto: 0.3, livelli: [
     { regione: 4, vita: 0.42, danno: 0.59, nodi: { quanta: 1300, vita: 0.4, danno: 0.25 } },
-    { regione: 7, vita: 0.46, danno: 0.6, nodi: { quanta: 1300, vita: 0.4, danno: 0.25 } },
+    { regione: 7, vita: 0.45, danno: 0.58, nodi: { quanta: 1300, vita: 0.4, danno: 0.25 } },
     { regione: 9, vita: 0.42, danno: 0.56, nodi: { quanta: 1300, vita: 0.4, danno: 0.25 } },
   ] } },
   // per: di chi è. nodo: vale solo con quel nodo dello skill tree. "vita" e "cura" sono parti della vita massima
@@ -3085,7 +3086,7 @@ function creaRegole(DATI) {
   }
   // Di quanto moltiplicare i numeri del boss perché sia alla pari con questa squadra: quanto colpisce, contando i critici, e quanta vita ha in media
   // Quanta essenza è stata spesa nei rami della squadra, da 0 a 1: 1 è "quanta". I nodi piccoli non contano: si vedono già nell'attacco e nella vita
-  const parteNodi = (s, quanta = D.cimitero.quanta) => Math.min(1, s.nodi.filter(id => !D.nodi[id].piccolo && (D.nodi[id].ramo === 'coppia' || s.eroi.some(e => e.id === D.nodi[id].ramo))).reduce((t, id) => t + D.nodi[id].costo, 0) / quanta);
+  const parteNodi = (s, quanta = D.cimitero.quanta) => Math.min(1, s.nodi.filter(id => !D.nodi[id].piccolo && (D.nodi[id].ramo === 'coppia' || s.eroi.some(e => e.id === D.nodi[id].ramo))).reduce((t, id) => t + D.nodi[id].costo * (D.cimitero.pesi[D.nodi[id].regione] ?? 1), 0) / quanta);
   function misuraOmbra(s, tipo, { ombre: { [tipo]: ombra }, ...comuni } = D.cimitero) {
     const colpi = s.eroi.reduce((t, e) => t + e.attacco * piuMosse(s, e) * (1 + Math.min(1, probCritico(s, e)) * (moltCritico(s, e) - 1)), 0), vita = s.eroi.reduce((t, e) => t + e.pvMax, 0) / s.eroi.length;
     const o = { ...comuni, ...ombra }, d = D.nemici[tipo], suoi = s.eroi.flatMap(e => trattiDi(e.id)), tanti = s.eroi.length > G.partyMassimo ? 1 + o.quinto : 1, svegli = suoi.filter(id => s.tratti.includes(id)).length / suoi.length;
