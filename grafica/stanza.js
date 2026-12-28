@@ -121,6 +121,7 @@ class Stanza extends Phaser.Scene {
     this.creaPolvere();
     this.pannello = new Pannello(this);
     this.partita = new Partita(this, this.pannello);
+    this.introduzione = new Introduzione(this);
     this.inquadra();
   }
 
@@ -132,6 +133,7 @@ class Stanza extends Phaser.Scene {
     this.inquadra();
     for (const a of this.attori.values()) a.spostaCasa(this.puntoDi(a));
     this.pannello.disponi();
+    this.introduzione.disponi();
   }
   // Gli strati restano allineati al centro della stanza, qualunque sia l'inquadratura
   inquadra() {
