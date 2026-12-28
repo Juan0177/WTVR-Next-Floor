@@ -59,6 +59,15 @@ Il numero sotto a ogni ritratto dice quanto manca a quel turno: 100 è un round 
 
 Quando una mossa ritarda o anticipa qualcuno, il suo ritratto scorre fino al posto nuovo, con il bordo rosso se va indietro e verde se viene avanti, e il numero cambia mentre si muove. Se non scavalca nessuno dà solo una spinta e torna. Gli eventi `ritardo` e `anticipo` portano con sé la barra di quel momento (`turni`, da `barraTurni` nelle regole); la durata è `spostamento` in `tempi`, dentro `DATI`.
 
+## La scelta della zona
+
+Alla porta della torre, quando c'è qualcosa da scegliere. A sinistra c'è la torre, con un piano per ogni zona aperta, dal basso; sopra continua, buia. A destra si legge che cosa c'è in quella zona e si scelgono compagni e ulti. Si entra solo con il pulsante in basso.
+
+- Un piano si sceglie con un tocco, con il mouse o con le frecce su e giù; Invio entra.
+- All'inizio è scelta la zona del guardiano da cui si può ripartire, altrimenti la più alta. Ripartendo dal guardiano, compagni e ulti sono quelli di quella run.
+- Finestre accese e stendardo segnano i boss battuti. Davanti alla porta c'è la squadra che sta per entrare.
+- I pezzi sono quelli della schermata del titolo. Una zona nuova compare da sola: le servono `breve` nei testi della regione, il suo piano in `pianiRegione` e lo stendardo in `torreCapi`. Le misure sono in `torre`, dentro `aspetto.js`.
+
 ## Salvataggi
 
 - Il testo salvato è lo stesso del prototipo, quindi un file creato con "Salva su file" passa da una versione all'altra.
@@ -73,6 +82,7 @@ Quando una mossa ritarda o anticipa qualcuno, il suo ritratto scorre fino al pos
 | `mappe.js` | Borgo, negozio, emporio e case: terreno, oggetti, abitanti, porte e luci |
 | `borgo.js` | Camminare, parlare, entrare nelle case |
 | `titolo.js` | Il disegno animato della schermata del titolo |
+| `torre.js` | La torre accanto alla scelta della zona |
 | `glossario.js` | Parole sottolineate e loro spiegazione; quali sono lo dice `glossario` in `testi.js` |
 | `vita.js` | Ciò che si muove da solo nel borgo: acqua, fumo, lucciole, foglie |
 | `introduzione.js` | La scena del primo ingresso in una zona |

@@ -90,8 +90,13 @@ class Schermate extends Phaser.Scene {
     this.taglio = this.cameras.add(0, 0, 10, 10);
     this.taglio.ignore([this.spiegazione.fondo, this.spiegazione.pezzi, this.cornice.fondo, this.cornice.pezzi]);
     this.cameras.main.ignore([this.corpo.fondo, this.corpo.pezzi, this.spiegazione.fondo, this.spiegazione.pezzi]);
-    this.sopra = this.cameras.add(0, 0, 10, 10);   // la spiegazione copre anche il contenuto che scorre
+    // La torre accanto alla scelta della zona: è un disegno più grande del suo posto, quindi ha un'inquadratura anche lei
+    this.torreVista = this.cameras.add(0, 0, 10, 10);
+    this.quadro = new QuadroTorre(this, 5);
+    this.sopra = this.cameras.add(0, 0, 10, 10);   // la spiegazione copre tutto il resto
     this.sopra.ignore([this.cornice.fondo, this.cornice.pezzi, this.corpo.fondo, this.corpo.pezzi]);
+    this.torreVista.ignore([this.cornice.fondo, this.cornice.pezzi, this.corpo.fondo, this.corpo.pezzi, this.spiegazione.fondo, this.spiegazione.pezzi]);
+    for (const c of [this.cameras.main, this.taglio, this.sopra]) c.ignore([this.quadro.fondo, this.quadro.pezzi]);
     this.creaTocchi();
     this.partita.avvia(this);
   }
@@ -122,7 +127,7 @@ class Schermate extends Phaser.Scene {
     });
     this.input.on('wheel', (p, sopra, dx, dy) => { if (this.luogo) this.vaiA(this.scorre + Math.sign(dy) * 42); });
     this.input.keyboard?.on('keydown-ESC', e => { if (!this.indietro && !this.spiegazione.aperta || this.tasto === e) return; this.tasto = e; this.spiegazione.aperta ? this.spiegazione.chiudi() : this.indietro(); });
-    this.input.keyboard?.on('keydown', e => this.tastoTitolo(e));
+    this.input.keyboard?.on('keydown', e => { this.tastoTitolo(e); this.tastoTorre(e); });
   }
   // Sul titolo si sceglie anche con le frecce e Invio
   indica(i) { if (i !== undefined && i !== this.voce) { this.voce = i; this.rifai(); } }
@@ -133,6 +138,15 @@ class Schermate extends Phaser.Scene {
     if (!['Enter', ' '].includes(e.key)) return;
     this.tasto = e;                           // il borgo non deve leggere lo stesso tasto
     this.voci[this.voce].azione();
+  }
+  // Davanti alla torre le frecce salgono e scendono di un piano, Invio entra
+  tastoTorre(e) {
+    if (this.luogo !== 'torre' || this.spiegazione.aperta || this.tasto === e || e.repeat) return;
+    const aperte = R.regioniAperte(this.partita.progressi), passo = { ArrowUp: 1, w: 1, W: 1, ArrowDown: -1, s: -1, S: -1 }[e.key], id = aperte[aperte.indexOf(this.regioneScelta) + passo];
+    if (id) return this.scegliZona(id);
+    if (e.key !== 'Enter') return;
+    this.tasto = e;                           // chi si apre dopo non deve leggere lo stesso tasto
+    this.entraNellaTorre();
   }
   vaiA(y) {
     this.scorre = Math.max(0, Math.min(this.massimo, Math.round(y)));
@@ -147,6 +161,7 @@ class Schermate extends Phaser.Scene {
     this.cursore = this.add.rectangle(x + width - 3, y + Math.round((height - l) * this.scorre / this.massimo), 3, l, ASPETTO.colori.bordoVivo).setOrigin(0).setDepth(30);
     this.taglio.ignore(this.cursore);
     this.sopra.ignore(this.cursore);
+    this.torreVista.ignore(this.cursore);
   }
   update(tempo, passo) {
     if (Math.abs(this.velocita) < 20 || this.input.activePointer.isDown) return;
@@ -170,7 +185,8 @@ class Schermate extends Phaser.Scene {
     const nelBorgo = this.luogo === 'villaggio', aperta = !!this.luogo && !nelBorgo, F = this.partita.stanza.formato;   // al villaggio si cammina: ci pensa la scena del borgo
     this.indietro = null;
     this.spiegazione.chiudi();
-    if (nelBorgo) this.base = 'villaggio';
+    if (nelBorgo) { this.base = 'villaggio'; this.regioneScelta = null; }   // davanti alla torre si riparte dalla zona più utile
+    this.torreVista.setVisible(this.luogo === 'torre');
     this.scene.get('titolo')[this.luogo === 'titolo' ? 'mostra' : 'nascondi'](F);
     this.partita.borgo[nelBorgo ? 'mostra' : 'nascondi']();
     this.scene.setVisible(aperta);
@@ -545,26 +561,47 @@ class Schermate extends Phaser.Scene {
 
   // --- Da dove si parte, e conferme ------------------------------------
   elencoBuff(lista) { return lista.map(id => this.partita.t(`buff.${id}.nome`)).join(', ') || this.v('nessuno'); }
+  // A sinistra la torre, un piano per zona: se ne tocca uno e a destra si legge che cosa c'è. Si entra con il pulsante in basso
   torre(f, p) {
-    const da = p.progressi.ripartenza, ulti = R.ultiAperte(p.progressi), prova = R.nuovaRun(0, p.progressi);
+    const { progressi } = p, { ripartenza: da, reclute } = progressi, aperte = R.regioniAperte(progressi), F = p.stanza.formato, M = ASPETTO.torre, C = ASPETTO.colori, c = this.cornice;
+    if (!aperte.includes(this.regioneScelta)) { this.regioneScelta = da?.regione ?? aperte.at(-1); this.dalGuardiano = !!da; }
+    const zona = this.regioneScelta, riparte = this.riparte(), ulti = R.ultiAperte(progressi), prova = R.nuovaRun(0, progressi);
+    const largo = F.alto > F.largo ? M.largo.verticale : Math.max(M.largo.minimo, Math.min(M.largo.massimo, Math.floor(F.largo * M.largo.orizzontale))), alto = F.alto - 37, lato = F.largo - largo;
     this.pagina(this.v('daDove'), () => {
-     if (ulti.length > 1) {                    // con una sola non c'è niente da scegliere
-      f.paragrafo(this.v('scegliUlti'));
-      f.fila(ulti.map(id => ({ testo: p.nomeMossa(id), icona: ASPETTO.mosse[id].icona, vivo: id === p.progressi.ulti, azione: () => { R.scegliUlti(p.progressi, id); p.salva(); this.rifai(); } })), 32);
-      f.paragrafo(p.descrivi(prova, 'ulti', prova.ulti, R.valoriUlti(prova, prova.ulti)), ASPETTO.colori.testo);
-     }
-     const { reclute } = p.progressi, scelgo = reclute.length > R.postiCompagni;   // finché ci stanno tutti vengono tutti
-     if (scelgo) {
-      f.paragrafo(this.v('scegliCompagni', { posti: R.postiCompagni }));
-      f.colonne(reclute.map(id => () => this.compagno(f, p, id)), 100);
-      f.y += 6;
-     }
-     f.colonne([
-      ...(da ? [() => f.carta({ titolo: this.v('daGuardiano', { regione: p.nomeRegione(da.regione), piano: da.piano }), azione: () => p.entra(true), minimo: 70,
-        righe: [this.v('daGuardianoTesto', { elenco: this.elencoBuff(da.buff) }), ...(ulti.length > 1 ? [this.v('daGuardianoUlti', { ulti: p.nomeMossa(da.ulti) })] : []), ...(scelgo ? [this.v('daGuardianoCompagni', { elenco: da.compagni.map(id => p.nomeEroe(id)).join(', ') || this.v('nessuno') })] : []), ...(da.offerta ? [this.v('daGuardianoOfferta')] : [])] })] : []),
-      ...R.regioniAperte(p.progressi).reverse().map(id => () => f.carta({ titolo: this.v('daUno', { regione: p.nomeRegione(id) }), righe: [p.t(`regioni.${id}.testo`), this.v('daUnoTesto')], mosse: true, minimo: 70,
-        azione: () => { this.regioneScelta = id; da ? this.vai('daUno') : p.entra(false, id); } }))], 240);
-    });
+      f.largo = lato - 16;
+      f.carta({ titolo: p.nomeRegione(zona), mosse: true, righe: [p.t(`regioni.${zona}.testo`), ...(da?.regione === zona ? [] : [this.v('daUnoTesto')])] });
+      if (da?.regione === zona) f.colonne([true, false].map(capo => () => f.carta({
+        titolo: this.v(capo ? 'daGuardiano' : 'daUno', { regione: p.nomeRegione(zona), piano: da.piano }), scelta: riparte === capo, azione: () => { this.dalGuardiano = capo; this.rifai(); },
+        righe: !capo ? [this.v('daUnoTesto')] : [this.v('daGuardianoTesto', { elenco: this.elencoBuff(da.buff) }), ...(ulti.length > 1 ? [this.v('daGuardianoUlti', { ulti: p.nomeMossa(da.ulti) })] : []),
+          ...(reclute.length > R.postiCompagni ? [this.v('daGuardianoCompagni', { elenco: da.compagni.map(id => p.nomeEroe(id)).join(', ') || this.v('nessuno') })] : []), ...(da.offerta ? [this.v('daGuardianoOfferta')] : [])] })), 150);
+      f.y += 4;
+      if (riparte) return;                       // squadra e ulti sono quelle di quella run
+      if (reclute.length > R.postiCompagni) {    // finché ci stanno tutti vengono tutti
+        f.paragrafo(this.v('scegliCompagni', { posti: R.postiCompagni }));
+        f.colonne(reclute.map(id => () => this.compagno(f, p, id)), 90);
+        f.y += 6;
+      }
+      if (ulti.length > 1) {                     // con una sola non c'è niente da scegliere
+        f.paragrafo(this.v('scegliUlti'));
+        f.fila(ulti.map(id => ({ testo: p.nomeMossa(id), icona: ASPETTO.mosse[id].icona, vivo: id === progressi.ulti, azione: () => { R.scegliUlti(progressi, id); p.salva(); this.rifai(); } })), 32);
+        f.paragrafo(p.descrivi(prova, 'ulti', prova.ulti, R.valoriUlti(prova, prova.ulti)), C.testo);
+      }
+    }, 'villaggio', { x: largo, y: 37, l: lato, a: alto - M.piede });
+
+    this.torreVista.setViewport(0, 37, largo, alto);
+    const { titolo: T } = ASPETTO, capo = id => T.torreCapi.find(t => t.regione === id && t.stendardo && progressi.vinti[t.capo] > 0);
+    const zone = this.quadro.mostra(this.torreVista, largo, alto, aperte.map(id => ({ id, nome: p.t(`regioni.${id}.breve`), foglio: p.scoperte.includes(id) && T.pianiRegione[id], stendardo: capo(id)?.stendardo, scelto: id === zona })),
+      [...this.presenti().filter(id => D.personaggi[id].ruolo === 'protagonista'), ...(riparte ? da.compagni : R.squadra(progressi).filter(id => D.personaggi[id].ruolo !== 'protagonista'))], R.livelloVillaggio(progressi));
+    for (const { id, x, y, l, a } of zone) c.tocchi.push({ x, y: y + 37, l, a, azione: () => this.scegliZona(id) });
+    c.fondo.fillStyle(C.bordo); c.fondo.fillRect(largo, 37, 1, alto); c.fondo.fillRect(largo, F.alto - M.piede, lato, 1);
+    const l = Math.min(360, lato - 16);
+    c.bottone(largo + Math.floor((lato - l) / 2), F.alto - M.piede + 6, l, M.piede - 12, p.t('grafica.entraTorre', { piano: riparte ? da.piano : 1 }), () => this.entraNellaTorre(), { vivo: true });
+  }
+  riparte() { return this.dalGuardiano && this.partita.progressi.ripartenza?.regione === this.regioneScelta; }
+  scegliZona(id) { if (id === this.regioneScelta) return; this.regioneScelta = id; this.dalGuardiano = true; this.scorre = 0; this.rifai(); }
+  entraNellaTorre() {
+    const { partita: p } = this;
+    if (this.riparte()) p.entra(true); else p.progressi.ripartenza ? this.vai('daUno') : p.entra(false, this.regioneScelta);
   }
   // Chi viene ha il bordo acceso. Se la squadra è piena, chi resta fuori aspetta che si liberi un posto
   compagno(f, p, id) {
