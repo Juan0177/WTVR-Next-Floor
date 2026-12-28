@@ -157,8 +157,8 @@ class Partita {
     for (const u of [...stato.eroi, ...stato.nemici]) this.vista.set(u.id, { ...u });
     for (const u of stato.eroi) stanza.entra(u, 'eroi');
     if (stato.trono) { this.vista.set(stato.trono.id, { ...stato.trono, pv: 0 }); stanza.siedi(stato.trono); }
-    const quanti = stato.nemici.filter(n => !n.evocato).length;
-    for (const n of stato.nemici) if (n.pv > 0) stanza.entra(n, this.gruppoDi(n, quanti));
+    const primi = stato.nemici.filter(n => !n.evocato);
+    for (const n of stato.nemici) if (n.pv > 0) stanza.entra(n, this.gruppoDi(n, primi));
     this.detto = () => '';
     this.allinea(true);
     this.pannello.disponi();
@@ -176,7 +176,11 @@ class Partita {
     this.occupato = false;
     this.ciclo();
   }
-  gruppoDi(n, quanti) { return D.nemici[n.tipo].capo ? (quanti > 1 ? 'coppia' : 'capo') : n.evocato ? 'evocati' : quanti; }
+  // primi: chi c'è dall'inizio. Accanto a un miniboss gli altri nemici stanno dove di solito stanno gli evocati
+  gruppoDi(n, primi = []) {
+    const capi = primi.filter(x => D.nemici[x.tipo].capo).length;
+    return D.nemici[n.tipo].capo ? (capi > 1 ? 'coppia' : 'capo') : n.evocato || capi ? 'evocati' : primi.length;
+  }
 
   // --- Testi -----------------------------------------------------------
   nomeEroe(id) { return this.squadra.nomi[id].trim() || TESTI[this.lingua].personaggi[id].nome; }

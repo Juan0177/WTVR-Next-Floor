@@ -12,7 +12,7 @@ function scende(R, p, nome, regione) {
     if (s.fase === 'sconfitta') return { vinte, morto: R.roundTotali(s) };
     if (s.fase === 'bivio') {
       vinte.push(R.roundTotali(s));
-      if (vinte.length === ULTIMA) return { vinte, morto: null };
+      if (vinte.length === ULTIMA || R.inFondo(s)) return { vinte, morto: null };
       R.raddoppia(s);
     } else if (s.fase === 'parata') R.risolviParata(s, para(R, s, nome));
     else {
@@ -29,10 +29,11 @@ function scende(R, p, nome, regione) {
 function caso(regione, nomeCaso, squadra, nome, n) {
   const R = creaRegole(DATI), p = conCompagni(CASI(R, regione)[nomeCaso], squadra);
   for (const id of REGIONI) p.completate[id] = REGIONI.indexOf(id) < REGIONI.indexOf(regione) ? 1 : 0;
+  for (const id of REGIONI.slice(0, REGIONI.indexOf(regione) + (nomeCaso === 'tutto' ? 1 : 0))) p.vinti[DATI.regioni[id].piani.find(x => x.raro).gruppi[0].nemici[0]] = 1;   // con tutto comprato il guardiano di qui è già caduto
   p.vinti.guardiano = 1;
   const discese = Array.from({ length: n }, () => scende(R, p, nome, regione));
   const arrivati = k => discese.filter(d => d.vinte.length >= k).length;
-  const ondate = Array.from({ length: ULTIMA }, (_, i) => (i ? arrivati(i) : n) >= 20 ? arrivati(i + 1) / (i ? arrivati(i) : n) : NaN);
+  const ondate = Array.from({ length: ULTIMA }, (_, i) => (i ? arrivati(i) : n) >= 20 && !(i % DATI.ondate.miniboss.ogni === DATI.ondate.miniboss.ogni - 1 && !p.vinti[R.minibossOndata(i + 1)]) ? arrivati(i + 1) / (i ? arrivati(i) : n) : NaN);
   const { oroOndata, materiali = { medaglie: 0, pergamene: 0 } } = DATI.regioni[regione], { raddoppia: volte } = DATI.ondate;
   const rese = ondate.map((_, i) => {
     const k = i + 1, round = discese.reduce((t, d) => t + (d.vinte[i] ?? d.morto), 0) / n, parte = arrivati(k) / n * volte ** i;
