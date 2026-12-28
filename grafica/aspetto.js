@@ -42,13 +42,13 @@ const ASPETTO = {
 
   // Le chiavi sono gli id di DATI.personaggi e DATI.nemici. modo: come attacca di solito. icona: quella dei suoi attacchi, se non è quella del modo
   unita: {
-    lui:       { ...SEGNAPOSTO, foglio: 'segnaposto/john.png',      modo: 'mischia' },
-    lei:       { ...SEGNAPOSTO, foglio: 'segnaposto/jane.png',      modo: 'tiro', bocca: [42, 21] },
-    chierica:  { ...SEGNAPOSTO, foglio: 'segnaposto/chierica.png',  modo: 'tiro', bocca: [44, 14], proiettile: 'globo', icona: 'benedizione', tinta: 0xffe9a0 },
-    pietra:    { ...SEGNAPOSTO, foglio: 'segnaposto/pietra.png',    modo: 'mischia', largo: 70, alto: 70, piedi: [32, 54], testa: [23, 4, 20, 20], fianco: 21 },
-    gladiatrice: { ...SEGNAPOSTO, foglio: 'segnaposto/gladiatrice.png', modo: 'mischia', icona: 'lame', largo: 64, alto: 64, piedi: [30, 45], testa: [21, 2, 20, 20] },
-    fuochista: { ...SEGNAPOSTO, foglio: 'segnaposto/fuochista.png', modo: 'mischia', icona: 'pala', largo: 64, alto: 64, piedi: [30, 45], testa: [21, 2, 20, 20] },
-    assassino: { ...SEGNAPOSTO, foglio: 'segnaposto/assassino.png', modo: 'mischia', icona: 'filo', largo: 64, alto: 64, piedi: [30, 45], testa: [21, 2, 20, 20] },
+    lui:       { ...SEGNAPOSTO, foglio: 'segnaposto/john.png',      modo: 'mischia', scia: 'acciaio' },
+    lei:       { ...SEGNAPOSTO, foglio: 'segnaposto/jane.png',      modo: 'tiro', scia: 'blu', bocca: [42, 21] },
+    chierica:  { ...SEGNAPOSTO, foglio: 'segnaposto/chierica.png',  modo: 'tiro', scia: 'oro', bocca: [44, 14], proiettile: 'globo', icona: 'benedizione', tinta: 0xffe9a0 },
+    pietra:    { ...SEGNAPOSTO, foglio: 'segnaposto/pietra.png',    modo: 'mischia', scia: 'roccia', largo: 70, alto: 70, piedi: [32, 54], testa: [23, 4, 20, 20], fianco: 21 },
+    gladiatrice: { ...SEGNAPOSTO, foglio: 'segnaposto/gladiatrice.png', modo: 'mischia', scia: 'viola', icona: 'lame', largo: 64, alto: 64, piedi: [30, 45], testa: [21, 2, 20, 20] },
+    fuochista: { ...SEGNAPOSTO, foglio: 'segnaposto/fuochista.png', modo: 'mischia', scia: 'fuoco', icona: 'pala', largo: 64, alto: 64, piedi: [30, 45], testa: [21, 2, 20, 20] },
+    assassino: { ...SEGNAPOSTO, foglio: 'segnaposto/assassino.png', modo: 'mischia', scia: 'ghiaccio', icona: 'filo', largo: 64, alto: 64, piedi: [30, 45], testa: [21, 2, 20, 20] },
     // La gilda
     vera: { ...SEGNAPOSTO, foglio: 'segnaposto/vera.png', modo: 'tiro', bocca: [52, 14], proiettile: 'globo', icona: 'torcia', tinta: 0xff9a4a, largo: 64, alto: 64, piedi: [30, 45], testa: [21, 2, 20, 20] },
     marina: { ...SEGNAPOSTO, foglio: 'segnaposto/marina.png', modo: 'mischia', icona: 'onda', fianco: 21, largo: 76, alto: 76, piedi: [34, 54], testa: [25, 4, 20, 20] },
@@ -434,8 +434,12 @@ const ASPETTO = {
     negativo: 70, chiude: 260, dopo: 620, sipario: 0x14111c,
     colori: {
       rosso: [0xd8432c, 0xff9a3c, 0xffffff], blu: [0x3a6fd0, 0x7fc4ff, 0xffffff], oro: [0xe8902c, 0xffd45a, 0xffffff], acciaio: [0x6f8fc0, 0xc4dcf4, 0xffffff], verde: [0x3f9a5c, 0x8fe08a, 0xffffff],
-      viola: [0x5a3fb0, 0xb09aff, 0xffffff], fuoco: [0xc93a22, 0xff8a2c, 0xffe08a], roccia: [0x4a4f66, 0x7c839c, 0xb4bbcb], ghiaccio: [0x3f88c8, 0x9fd8ff, 0xffffff], sangue: [0x8a1a2a, 0xe03a3c, 0xffffff], polvere: [0x8a7a68, 0xc4b49a], neutro: [0xc8ccda, 0xffffff],
+      viola: [0x5a3fb0, 0xb09aff, 0xffffff], fuoco: [0xc93a22, 0xff8a2c, 0xffe08a], roccia: [0x4a4f66, 0x7c839c, 0xb4bbcb], ghiaccio: [0x3f88c8, 0x9fd8ff, 0xffffff], sangue: [0x8a1a2a, 0xe03a3c, 0xffffff], polvere: [0x8a7a68, 0xc4b49a], neutro: [0x8f96ac, 0xd4d8e4, 0xffffff],
     },
+    // Ogni colpo che arriva. colori: quelli delle scintille per ogni luce. scarto: di quanti pixel fa indietreggiare, un colpo normale e uno forte. fermo: millisecondi, solo per i critici, e quanto dopo il colpo (prima)
+    impatto: { colori: { calda: 'neutro', fredda: 'ghiaccio', rossa: 'rosso', ulti: 'oro' }, scarto: [5, 9], prima: 60, fermo: 55 },
+    // Chi viene sconfitto. terra: dopo quanto tocca il pavimento; fermo: solo per i boss
+    caduta: { colori: [0x3a3a52, 0x7c839c, 0xc4dcf4, 0xffffff], terra: 380, fermo: 150 },
     venti: { calda: [0x4a2a14, 0x8a5426, 0x643a1a, 0x2a170a, 0xffc46a], fredda: [0x16284c, 0x2f5290, 0x20396a, 0x0e1a34, 0x7fc4ff], rossa: [0x451424, 0x8a2a38, 0x641c2c, 0x260a14, 0xff7a5c], verde: [0x123a2c, 0x2a7050, 0x1c543c, 0x0a241a, 0x8fe08a], incanto: [0x2a1c52, 0x5a3f9a, 0x3c2a72, 0x180f32, 0xb09aff] },
     presenta: { scala: 8, righe: 26, entra: 170, resta: 460, esce: 150, tinte: {
       lui: [0xb9482f, 0x8e3020, 0xf08a5c], lei: [0x2f5fae, 0x224785, 0x7fb4f0], chierica: [0x3d7a72, 0x2a5a54, 0xa0e0c8], pietra: [0x5a6276, 0x434a5c, 0xb4bbcb], gladiatrice: [0x7a4f9a, 0x5a3876, 0xd0a4f0], fuochista: [0xb5651d, 0x8a4812, 0xffc06a], assassino: [0x2a3f68, 0x1a2946, 0x8ab0f0],

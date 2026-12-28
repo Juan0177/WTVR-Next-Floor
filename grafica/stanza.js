@@ -359,94 +359,10 @@ class Stanza extends Phaser.Scene {
     return new Promise(r => e.play(nome).once('animationcomplete', () => { e.destroy(); r(); }));
   }
 
-  // Arriva accanto al bersaglio e colpisce
-  async mischia(chi, b) {
-    await chi.vai(b.x - chi.verso * (chi.a.fianco + b.a.fianco), b.y + 1, 200);
-    await chi.attacca();
-    Effetti.fai('fendente');
-  }
-
-  async tiro(chi, b, m) {
-    await chi.attacca();
-    Effetti.fai('freccia');
-    const { largo, piedi, bocca } = chi.a, [bx, by] = bocca || [largo * 0.8, piedi[1] / 2];
-    const da = { x: chi.x + (bx - piedi[0]) * chi.verso, y: chi.y - piedi[1] + by }, a = b.petto;
-    const nome = chi.a.proiettile || 'freccia', tinta = m.tinta || chi.a.tinta;
-    const f = this.add.sprite(da.x, da.y, ASPETTO.effetti[nome].foglio).setDepth(PIANI.sopraLuci).setFlipX(chi.verso < 0).play(nome);
-    if (tinta) f.setTint(tinta);
-    f.setRotation(Math.atan2((a.y - da.y) * chi.verso, Math.abs(a.x - da.x)));
-    const luce = this.luci.accendi(f, ASPETTO.luci.freccia, m.luce);
-    await this.muovi(f, { x: a.x - chi.verso * 6, y: a.y }, Math.abs(a.x - da.x) * 0.75, 'Linear');
-    this.luci.spegni(luce);
-    f.destroy();
-  }
-
-  async spazzata(chi, bersagli) {
-    const cx = bersagli.reduce((t, b) => t + b.x, 0) / bersagli.length, cy = bersagli.reduce((t, b) => t + b.y, 0) / bersagli.length;
-    const vicino = chi.eroe ? Math.min(...bersagli.map(b => b.x - b.a.fianco)) - 27 : Math.max(...bersagli.map(b => b.x + b.a.fianco)) + 27;
-    await chi.vai(vicino, cy, 220);
-    await chi.attacca();
-    Effetti.fai('giro');
-    this.luci.lampo(cx, cy - 20, ASPETTO.luci.colpoForte, 'calda', 420);
-    this.effetto('spazzata', cx, cy - 12);
-    this.scossa(3);
-  }
-
-  // La Sacerdotessa e il negromante alzano il bastone e la luce scende su chi aiutano
-  async aiuto(chi, b, { luce, segno }) {
-    await chi.attacca();
-    Effetti.fai('luce');
-    this.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpoForte, luce, 520);
-    if (segno) this.effetto(segno, b.x, b.y - 26);
-    else if (luce === 'calda') this.effetto('impatto', b.x, b.petto.y - 14);
-  }
-  // Il Guardiano di pietra pianta i pugni a terra: non va da nessuna parte e non attacca
-  async posa(chi, { luce, segno, scossa }) {
-    Effetti.fai('posa');
-    this.scossa(scossa);
-    this.luci.lampo(chi.x, chi.petto.y, ASPETTO.luci.colpoForte, luce, 520);
-    await this.effetto(segno, chi.x, chi.y - 26);
-  }
-  // Il fuoco sale sotto a ogni bersaglio, uno dopo l'altro
-  async vampata(chi, bersagli, { luce, forte }) {
-    await chi.attacca();
-    Effetti.fai('fiamma');
-    this.scossa(forte ? 7 : 4);
-    this.luci.lampo(chi.x, chi.petto.y, ASPETTO.luci.colpoForte, luce, 500);
-    for (const b of bersagli) {
-      this.luci.lampo(b.x, b.petto.y, ASPETTO.luci[forte ? 'colpoForte' : 'colpo'], 'calda', 500);
-      this.effetto('vampata', b.x, b.y - 26);
-      await this.pausa(90);
-    }
-    await this.pausa(120);
-  }
-  // Il vetro, i tizzoni del Fuochista o un sacco di sabbia cadono su ogni bersaglio, uno dopo l'altro
-  async schegge(chi, bersagli, { luce, forte, segno = 'schegge', suono = 'schegge' }) {
-    await chi.attacca();
-    Effetti.fai(suono);
-    for (const b of bersagli) {
-      this.luci.lampo(b.x, b.petto.y, ASPETTO.luci[forte ? 'colpoForte' : 'colpo'], luce, 450);
-      this.effetto(segno, b.x, b.y - 30);
-      await this.pausa(forte ? 110 : 80);
-    }
-    this.scossa(forte ? 6 : 2);
-    await this.pausa(170);
-  }
-  async rete(chi, b, { luce }) {
-    await chi.attacca();
-    Effetti.fai('rete');
-    this.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpo, luce, 300);
-    this.effetto('rete', b.x, b.y - 22);
-    await this.pausa(230);
-  }
-  // Il verdetto: chi lo chiede alza l'arma, e la risposta degli spalti cade su tutti
-  async boato(chi, bersagli, { luce }) {
-    await chi.attacca();
-    Effetti.fai('folla');
-    this.scossa(8);
-    this.petali();
-    for (const b of bersagli) { this.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpoForte, luce, 500); this.effetto('onda', b.x, b.y); }
-    await this.pausa(160);
+  // Una mossa: la sua scena, o quella del modo di chi la usa
+  mossa(id, chi, bersagli, m) {
+    const modo = m.modo || chi.a.modo;
+    return (MOSSE[id] || MODI[modo === 'mischia' && bersagli.length > 1 ? 'spazzata' : modo] || MODI.mischia)({ G: this.regia, S: this, chi, b: bersagli[0], bersagli, m, tinte: tinteDi(chi, m) });
   }
   // Chi si fa acclamare resta al suo posto: gli spalti gli lanciano i petali
   async acclama(chi) {
@@ -459,7 +375,9 @@ class Stanza extends Phaser.Scene {
     await chi.attacca();
     Effetti.fai('carica');
     this.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpoForte, 'rossa', 600);
-    this.effetto('onda', b.x, b.y);
+    this.regia.taglio(chi.x, chi.petto.y, b.x, b.petto.y, 9, C.sangue, { dura: 420 });
+    this.regia.onda(b.x, b.y, 70, [0xffffff, 0xe03a3c], { dura: 420 });
+    this.regia.mirino(b, [0xe03a3c, 0xffffff], { dura: 620, a: b.a.fianco + 6 });
     this.scossa(4);
   }
   // Una manciata di petali: addosso a qualcuno, oppure su tutta la pista
@@ -479,13 +397,32 @@ class Stanza extends Phaser.Scene {
     await chi.attacca();
   }
 
-  // Il colpo che arriva, uguale per tutti: scossa, lampo di luce, scintilla
-  impatto(b, { luce = 'calda', forte = false } = {}) {
-    const p = b.petto;
+  /* Il colpo che arriva, uguale per tutti: scossa, lampo di luce, scintille che volano dalla parte opposta a chi colpisce e un passo indietro.
+     spinge: no per i danni che non vengono da un colpo, come il fuoco o le ferite. critico: tutto si ferma per un attimo */
+  impatto(b, { luce = 'calda', forte = false, critico = false, spinge = true } = {}) {
+    const p = b.petto, G = this.regia, R = ASPETTO.regia.impatto, via = -b.verso, colori = C[R.colori[luce] || 'neutro'];
     if (b.vivo) b.colpito();
     this.luci.lampo(p.x, p.y, ASPETTO.luci[forte ? 'colpoForte' : 'colpo'], luce, forte ? 420 : 300);
     this.effetto('impatto', p.x, p.y);
     this.scossa(forte ? 4 : 2);
+    if (!spinge) return;
+    if (b.vivo && !this.fermi.matches) b.scarto = via * R.scarto[forte ? 1 : 0];
+    G.sprizza(p.x, p.y, { quanti: forte ? 14 : 7, colori, forza: forte ? 260 : 170, verso: via > 0 ? -25 : -155, apertura: 100, dura: forte ? 520 : 380, misura: forte ? 4 : 3, suolo: b.y });
+    if (!critico) return;
+    G.onda(p.x, p.y, 52, [0xffd45a], { schiaccia: 1, dura: 300, spesso: 5 });
+    G.pausa(R.prima).then(() => G.fermo(R.fermo));   // non subito: prima si deve vedere la lama
+  }
+  // Chi cade: i nemici si sfaldano, un boss si porta dietro tutta la stanza
+  cade(a) {
+    const G = this.regia, R = ASPETTO.regia.caduta, p = a.petto, capo = !a.eroe && ['capo', 'coppia'].includes(a.posto.gruppo), colori = a.eroe ? C.neutro : R.colori;
+    a.muori();
+    G.sprizza(p.x, p.y, { quanti: capo ? 60 : a.eroe ? 8 : 22, colori, forza: capo ? 260 : 130, peso: -40, dura: capo ? 1200 : 800, misura: capo ? 5 : 3, sparsi: a.a.fianco });
+    G.pausa(ASPETTO.regia.caduta.terra).then(() => G.polvere(a.x, a.y + 2, a.a.fianco * 1.8, C.polvere, { misura: capo ? 1.2 : 0.7, dura: 440, quanti: 8 }));
+    if (!capo) return;
+    this.scossa(12);
+    G.bagliore(p.x, p.y, 110, C.oro, { dura: 520, punte: 8 });
+    for (let i = 0; i < 3; i++) G.onda(a.x, a.y, 190, [0xffffff, 0xffd45a], { dura: 620, spesso: 12 - i * 3, dopo: i * 130 });
+    G.pausa(110).then(() => G.fermo(R.fermo));
   }
 
   /* Una ulti: chi la lancia si presenta a tutto schermo, la stanza lascia il posto a un fondale e la scena è quella di coreografie.js.
@@ -508,6 +445,9 @@ class Stanza extends Phaser.Scene {
     Effetti.fai('schianto'); Effetti.fai('esplode');
     this.scossa(B.scossa);
     this.luci.lampo(x, y, ASPETTO.luci.ulti, 'ulti', 1000);
+    this.regia.bagliore(x, y, 130, C.oro, { dura: 460, punte: 8 });
+    this.regia.sprizza(x, y, { quanti: 40, colori: B.colori, forza: 360, dura: 900, misura: 5 });
+    this.regia.pausa(110).then(() => this.regia.fermo(90));
     const anelli = this.add.graphics().setDepth(PIANI.sopraLuci), stato = { r: 0 };
     const disegna = () => {
       anelli.clear();
