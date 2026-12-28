@@ -1,0 +1,123 @@
+// Il cimitero: node --test prove/cimitero.js
+const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
+const { DATI, TESTI, creaRegole } = require('./carica')(), R = creaRegole(DATI), C = DATI.cimitero, regioni = Object.keys(DATI.regioni);
+const { MAPPE, TOMBE, mappaDi, caselleChiuse } = require('../grafica/mappe.js'), ASPETTO = require('../grafica/aspetto.js');
+new Function('TESTI', fs.readFileSync(path.join(__dirname, '../grafica/testi.js'), 'utf8'))(TESTI);
+const copia = x => JSON.parse(JSON.stringify(x));
+
+const progressi = (fino = regioni.length, cambia = () => {}) => {
+  const p = R.nuoviProgressi();
+  regioni.slice(0, fino).forEach(id => { p.completate[id] = 1; });
+  for (const id of R.tombe) if (p.completate[R.postoCapo(id).regione]) p.vinti[id] = 1;
+  cambia(p);
+  return p;
+};
+function finisci(s, vince) {
+  for (const e of s.eroi) if (!vince) { e.pv = 1; e.scudo = 0; }
+  for (let i = 0; i < 800 && !['uscita', 'sconfitta'].includes(s.fase); i++) {
+    if (vince) { for (const e of s.eroi) e.pv = e.pvMax; for (const n of s.nemici) { n.pv = Math.min(n.pv, 1); n.lastre = n.scudo = 0; } }
+    else for (const n of s.nemici) n.pv = n.pvMax = 1e9;
+    if (s.fase === 'avanza') R.avanza(s);
+    else R.esegui(s, DATI.personaggi[s.attore].skill[0], R.vivi(s.nemici)[0].id);
+  }
+  assert.equal(s.fase, vince ? 'uscita' : 'sconfitta');
+}
+
+test('c\'è una tomba per ogni guardiano e ogni boss, e nient\'altro', () => {
+  assert.deepEqual([...R.tombe].sort(), Object.keys(DATI.guadagni.essenzaCapi).sort());
+  assert.deepEqual(TOMBE.map(t => t.capo).sort(), [...R.tombe].sort());
+  for (const id of R.tombe) assert.ok(R.postoCapo(id), id);
+});
+
+test('si apre dopo la Fucina, e le tombe di chi non è stato battuto restano chiuse', () => {
+  assert.equal(C.dopo, 'fucina');
+  const prima = progressi(1), dopo = progressi(2);
+  assert.ok(!R.cimiteroAperto(prima) && !R.tombaAperta(prima, 're') && R.iniziaOmbra(prima, 1, 're') === null);
+  assert.deepEqual(R.tombe.filter(id => R.tombaAperta(dopo, id)), ['guardiano', 're', 'capomastro', 'colosso']);
+  assert.equal(R.iniziaOmbra(dopo, 1, 'campionessa'), null);
+  assert.equal(R.iniziaOmbra(dopo, 1, 'scheletro'), null);
+});
+
+for (const tipo of ['guardiano', 're', 'colosso', 'regina', 'astronoma']) test(`${tipo}: si affronta da solo, con la forza presa dalla squadra`, () => {
+  const debole = progressi(), forte = progressi(5, p => { for (const id of Object.keys(p.gear)) p.gear[id] = DATI.gear[id].livelli.length; for (const id of Object.keys(p.gear)) R.equipaggia(p, id); });
+  const [a, b] = [debole, forte].map(p => R.iniziaOmbra(p, 3, tipo)), posto = R.postoCapo(tipo);
+  assert.deepEqual([a.regione, a.piano, a.buff.length, a.tomba], [posto.regione, posto.piano, 0, tipo]);
+  assert.ok(a.nemici.some(n => n.tipo === tipo));
+  const capo = s => s.nemici.find(n => n.tipo === tipo);
+  assert.ok(capo(b).pvMax > capo(a).pvMax * 1.5 && capo(b).attacco > capo(a).attacco * 1.2, 'chi è più forte trova un\'ombra più forte');
+});
+
+test('vinta: metà dell\'essenza la prima volta, un quinto poi, e niente altro cambia', () => {
+  const p = progressi(3, p => { p.ripartenza = null; }), prima = copia(p), capo = DATI.guadagni.essenzaCapi.colosso;
+  for (const parte of [C.premio.prima, C.premio.poi, C.premio.poi]) {
+    const e = p.essenza, s = R.iniziaOmbra(p, 5, 'colosso'), atteso = Math.round(capo * parte);
+    assert.equal(R.premioOmbra(p, 'colosso'), atteso);
+    finisci(s, true);
+    R.incassa(p, s); R.incassa(p, s);         // si può chiamare più volte
+    assert.equal(p.essenza - e, atteso);
+  }
+  assert.equal(p.ombre.colosso, 3);
+  assert.deepEqual({ ...p, essenza: 0, ombre: 0 }, { ...prima, essenza: 0, ombre: 0 });
+});
+
+test('persa: non si perde e non si guadagna nulla', () => {
+  const p = progressi(3), prima = copia(p), s = R.iniziaOmbra(p, 5, 're');
+  finisci(s, false);
+  R.incassa(p, s);
+  assert.deepEqual(p, prima);
+});
+
+test('i buff salvati al guardiano restano dove sono', () => {
+  const p = progressi(3), run = R.iniziaRun(p, 1, false, 'cripta');
+  p.ripartenza = { regione: 'cripta', piano: 6, buff: ['x'], compagni: [] };
+  const s = R.iniziaOmbra(p, 5, 're');
+  finisci(s, true);
+  R.incassa(p, s);
+  assert.deepEqual(p.ripartenza, { regione: 'cripta', piano: 6, buff: ['x'], compagni: [] });
+  assert.ok(run);
+});
+
+test('lo scontro si salva e si riprende; una tomba chiusa o una misura rovinata no', () => {
+  const p = progressi(4), s = R.iniziaOmbra(p, 5, 'mastro');
+  for (let i = 0; i < 3 && s.fase === 'avanza'; i++) R.avanza(s);
+  const testo = R.scriviSalvataggio(p, {}, s), letto = R.leggiSalvataggio(testo);
+  assert.deepEqual(letto.run, copia(s));
+  const rovina = cambia => { const v = JSON.parse(testo), run = v.run; cambia(run); return R.leggiSalvataggio(JSON.stringify(v)); };
+  assert.equal(JSON.parse(testo).run.tomba, 'mastro');
+  for (const cambia of [r => { r.tomba = 'orologiaio'; }, r => { r.misura = null; }, r => { r.misura.vita = -1; }, r => { r.tomba = null; }, r => { r.piano = 1; }]) assert.equal(rovina(cambia)?.run ?? null, null);
+});
+
+test('un salvataggio della versione 15 si legge ancora, run compresa', () => {
+  const p = progressi(3), v = JSON.parse(R.scriviSalvataggio(p, {}, R.iniziaRun(p, 4, false, 'cripta')));
+  const chiave = Object.keys(v).find(k => v[k] === DATI.versioneSalvataggio);
+  v[chiave] = 15;
+  for (const dove of Object.values(v)) if (dove && typeof dove === 'object') delete dove.ombre;
+  delete v.ombre; delete v.run.tomba; delete v.run.misura; delete v.run.guadagni.essenzaOmbre;
+  const letto = R.leggiSalvataggio(JSON.stringify(v));
+  assert.ok(letto?.run && letto.run.tomba === null);
+  assert.deepEqual(letto.progressi.ombre, R.nuoviProgressi().ombre);
+});
+
+test('sulla mappa si arriva davanti a ogni tomba, e si torna al villaggio', () => {
+  for (const [nome, livello, da, mete] of [['cimitero', 1, 'porta', [...TOMBE.map(t => MAPPE.cimitero.arrivi[t.capo]), [13, 4], [13, 30]]], ...[1, 2, 3, 4].map(l => ['borgo', l, 'inizio', [MAPPE.borgo.arrivi.cimitero, [26, 12]]])]) {
+    const m = mappaDi(nome, livello), chiuse = caselleChiuse(m), visti = new Set(), coda = [m.arrivi[da]];
+    for (const g of m.gente) chiuse.add(g.x + ',' + g.y);
+    for (const [x, y] of coda) for (const [X, Y] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+      const k = X + ',' + Y;
+      if (visti.has(k) || chiuse.has(k) || !m.terreno[Y]?.[X]) continue;
+      visti.add(k); coda.push([X, Y]);
+    }
+    for (const [x, y] of mete) assert.ok(visti.has(x + ',' + y), `${nome} ${livello}: ${x},${y}`);
+  }
+  const albero = MAPPE.borgo.azioni.find(a => a.verso === 'cimitero');
+  assert.ok(MAPPE.cimitero.arrivi[albero.arrivo] && ASPETTO.borgo.scene[albero.se]);
+});
+
+test('ogni tomba ha il suo disegno, e chi parla ha le sue frasi nelle due lingue', () => {
+  for (const id of [...R.tombe, 'alberoSecco']) for (const f of ASPETTO.borgo.cose[id]) assert.ok(fs.existsSync(path.join(__dirname, '../grafica', f)), f);
+  for (const [lingua, { grafica, cimitero }] of Object.entries(TESTI)) {
+    assert.equal(grafica.scene.cimitero.length, ASPETTO.borgo.scene.cimitero.length, lingua);
+    assert.ok(grafica.gente.becchino && grafica.luoghi.cimitero && ['alberoSecco', 'cimitero', 'lapidi'].every(k => grafica.cose[k] && grafica.cartelli[k]));
+    assert.deepEqual(Object.keys(cimitero), Object.keys(TESTI.en.cimitero));
+  }
+});

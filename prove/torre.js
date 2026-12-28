@@ -12,7 +12,7 @@ for (const [i, id] of regioni.entries()) test(`torre: il piano di ${id}`, () => 
 });
 test('torre: davanti alla porta c\'è posto per tutta la squadra', () => {
   for (const id of Object.keys(DATI.personaggi)) assert.ok(ASPETTO.borgo.passi[id], id);
-  assert.ok((DATI.generali.partyMassimo - 1) * torre.fila + 16 <= torre.largo.verticale);
+  assert.ok((DATI.generali.squadraGrande.massimo - 1) * torre.fila + 16 <= torre.largo.verticale);
   for (const t of Object.values(TESTI)) assert.match(t.grafica.entraTorre, /\{piano\}/);
 });
 

@@ -106,6 +106,12 @@ class Partita {
     this.salva();
     this.piano();
   }
+  // Al cimitero: l'ombra di un boss già battuto
+  sfida(tipo) {
+    this.stato = R.iniziaOmbra(this.progressi, parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31), tipo);
+    this.salva();
+    this.piano();
+  }
   testoBottino(b = R.bottino(this.stato)) { return this.t(b.esperienza ? 'ondate.oroEsperienza' : 'ondate.oro', b); }
   // La prima volta in una zona: la stanza senza nemici e una breve scena, poi il piano comincia
   async introduce(regione) {
@@ -127,7 +133,8 @@ class Partita {
   }
   esci() {                                    // la run resta salvata: si riprende dalla porta della torre
     this.ferma();
-    if (this.stato?.fase === 'sconfitta') this.borgo.arriva('casa', 'letto'); else this.borgo.arriva('borgo', 'torre');
+    if (this.stato?.tomba) this.borgo.arriva('cimitero', this.stato.tomba);
+    else if (this.stato?.fase === 'sconfitta') this.borgo.arriva('casa', 'letto'); else this.borgo.arriva('borgo', 'torre');
     this.schermate.vai('villaggio');
   }
   ferma() {
@@ -144,7 +151,7 @@ class Partita {
     const { stato, stanza } = this;
     this.vista.clear();
     stanza.svuota();
-    stanza.ambiente(stato.regione, stato.piano);
+    stanza.ambiente(stato.regione, stato.piano, !!stato.tomba);
     for (const u of [...stato.eroi, ...stato.nemici]) this.vista.set(u.id, { ...u });
     for (const u of stato.eroi) stanza.entra(u, 'eroi');
     if (stato.trono) { this.vista.set(stato.trono.id, { ...stato.trono, pv: 0 }); stanza.siedi(stato.trono); }
@@ -153,7 +160,7 @@ class Partita {
     this.detto = () => '';
     this.allinea(true);
     this.pannello.disponi();
-    if (stato.regione === 'arena' && !this.scene.includes('bimbo')) this.saluta(); else this.ciclo();
+    if (stato.regione === 'arena' && !stato.tomba && !this.scene.includes('bimbo')) this.saluta(); else this.ciclo();
   }
   // La prima volta nell'Arena un bambino li chiama dalla prima fila
   async saluta() {
@@ -178,6 +185,7 @@ class Partita {
     const u = this.vista.get(id);
     return u.lato === 'eroi' ? this.nomeEroe(u.tipo) : this.t(`nemici.${u.tipo}.nome`) + (u.lettera ? ' ' + u.lettera : '');
   }
+  nomeCapo(id) { return this.t(`nemici.${id}.nome`); }
   nomeRegione(id = this.stato.regione) { return this.t(`regioni.${id}.nome`); }
   nomeMossa(id) { return this.t(`${D.ulti[id] ? 'ulti' : 'skill'}.${id}.nome`); }
   nomeAzione(azione, chi, curato) {
