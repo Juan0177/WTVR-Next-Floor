@@ -665,7 +665,7 @@ const DATI = {
   versioneSalvataggio: 11,
 
   // Tempi delle animazioni in millisecondi (con x2 si dimezzano)
-  tempi: { turno: 260, azione: 420, danno: 380, stato: 200, morte: 320, autoPausa: 350, moltiplicatoreVeloce: 2 },
+  tempi: { turno: 260, azione: 420, danno: 380, stato: 200, spostamento: 520, morte: 320, autoPausa: 350, moltiplicatoreVeloce: 2 },
 };
 
 /* =====================================================================
@@ -1580,7 +1580,8 @@ function creaRegole(D) {
   }
 
   const prossimaAttesa = u => (u.ancora ? 0 : intervallo(u));   // dopo il suo turno
-  function prossimeAzioni(s, quante = G.azioniInBarra) {
+  // tra: quanto manca al turno, contando da adesso. 100 = un round intero
+  function prossimiTurni(s, quante) {
     const copia = [...vivi(s.eroi), ...vivi(s.nemici)].map(u => ({
       id: u.id, intervallo: intervallo(u),
       attesa: u.id === s.attore ? prossimaAttesa(u) : u.attesa,
@@ -1588,11 +1589,16 @@ function creaRegole(D) {
     const ordine = [];
     while (copia.length && ordine.length < quante) {
       const u = primo(copia);
-      ordine.push(u.id);
+      ordine.push({ id: u.id, tra: u.attesa });
       u.attesa += u.intervallo;
     }
     return ordine;
   }
+  const prossimeAzioni = (s, quante = G.azioniInBarra) => prossimiTurni(s, quante).map(t => t.id);
+  // La barra dei turni: chi agisce ora, se c'è, e chi viene dopo
+  const barraTurni = s => (s.attore ? [{ id: s.attore, tra: 0 }, ...prossimiTurni(s, G.azioniInBarra)] : prossimiTurni(s, G.azioniInBarra + 1));
+  // Il turno di u si è spostato: con l'evento parte la barra com'è subito dopo
+  const spostato = (s, ev, tipo, u) => ev.push({ tipo, id: u.id, turni: barraTurni(s) });
 
   // Fa agire la prossima unità; si ferma quando tocca a uno del party
   function avanza(s) {
@@ -1967,7 +1973,7 @@ function creaRegole(D) {
       if (k.benedice) cambia(ev, b, { benedetto: usiBenedizione(s) });
       if (k.benedice && haNodo(s, 'primaTu')) {
         b.attesa = Math.max(0, b.attesa - intervallo(b) * D.nodi.primaTu.anticipa);
-        ev.push({ tipo: 'anticipo', id: b.id });
+        spostato(s, ev, 'anticipo', b);
       }
       if (k.para) cambia(ev, b, { granito: usiGranito(s) });
       if (k.apposta) cambia(ev, b, { agguato: usiAgguato });
@@ -2002,7 +2008,7 @@ function creaRegole(D) {
         if (ha(s, 'vapore') && ferito) curaConGrazia(s, ev, ferito, tolto * valore(s, 'vapore').cura);
       }
       const ritardo = (k.ritardo || 0) + (idSkill === 'pugno' ? nodo(s, 'pugnoPesante', 'ritardo', 0) : idSkill === 'frecciaGelida' ? nodo(s, 'geloProfondo', 'ritardo', 0) : 0);
-      if (ritardo) { b.attesa += ritardo; ev.push({ tipo: 'ritardo', id: b.id }); }
+      if (ritardo) { b.attesa += ritardo; spostato(s, ev, 'ritardo', b); }
     }
     if (k.insieme && compagno(s).pv > 0) {       // se il bersaglio è già caduto, il compagno colpisce il più debole
       const c = compagno(s), b = bersagli[0].pv > 0 ? bersagli[0] : vivi(s.nemici).sort((x, y) => x.pv - y.pv)[0];
@@ -2063,8 +2069,10 @@ function creaRegole(D) {
     }
     if (k.colpiCoppia) for (const e of bersagli) cambia(ev, e, { schiena: k.colpiCoppia });
     if (k.subito) for (const e of bersagli) {
+      if (e.id === s.attore ? e.ancora : e.attesa <= EPS) continue;
       if (e.id === s.attore) cambia(ev, e, { ancora: 1 });   // sta già agendo: il turno in più viene dopo questo
       else e.attesa = 0;
+      spostato(s, ev, 'anticipo', e);
     }
     if (ha(s, 'curaCombinata')) for (const e of vivi(coppia(s))) cura(ev, e, valore(s, 'curaCombinata').cura);
     if (k.combinata && ha(s, 'granFinale') && s.favore > 0) {   // il favore è stato speso: niente applausi per la ulti
@@ -2316,7 +2324,7 @@ function creaRegole(D) {
       if (b.pv > 0) { riflesso += colpo.riflesso; rompe ||= !!colpo.rompe; }
       cambiaEnergiaPropria(ev, b, G.energiaPropria.colpo);
       if (protagonista(b)) cambiaEnergia(s, ev, G.energiaColpoSubito);
-      if (a.ritarda && b.pv > 0) { b.attesa += a.ritarda; ev.push({ tipo: 'ritardo', id: b.id }); }
+      if (a.ritarda && b.pv > 0) { b.attesa += a.ritarda; spostato(s, ev, 'ritardo', b); }
     }
     if (a.rubaPunti) cambiaPunti(s, ev, -a.rubaPunti);
     if (attirato && ha(s, 'calamita')) cambiaEnergia(s, ev, valore(s, 'calamita').energia);
@@ -2829,7 +2837,7 @@ function creaRegole(D) {
   return { nuoviProgressi, squadra, squadraPiena, postiCompagni, disponibile, reclutaInArrivo, accogli, scegliRecluta, lasciaRecluta, runDiProva, compagno, coppia, previsioni, inPericolo, costoDi, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, portaGear, lastreMassime, livelloMassimo, livelloInVendita, prossimoLivello, livelloParty, mancaLivello, forgiaAperta, criticoDi, prossimaTempra, tempra, compra, equipaggia, rami, ramo, nodiVisibili, nodoPrecedente, nodoAperto, sbloccabile, sblocca, valoreNodi, rimborsa,
            iniziaRun, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, qualeTesto, valoriNodo, unici, uniciDi, uniciPresi,
            pianiDi, pianoAttuale, regioneAperta, regioniAperte,
-           nuovaRun, riposa, potenziabili, intesaMassima, avanza, esegui, lanciaUlti, bloccoUlti, ultiDi, ultiAperte, scegliUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, intenzione, blocco,
+           nuovaRun, riposa, potenziabili, intesaMassima, avanza, esegui, lanciaUlti, bloccoUlti, ultiDi, ultiAperte, scegliUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, barraTurni, intenzione, blocco,
            bersagliValidi, colpisceTutti, dannoPrevisto, rimbalzo, rovente, puntiMassimi, conPubblico, annoia, round, furia, roundTotali,
            valoriSkill, valoriPassiva, valoriUlti, valoriBuff, fuocoDanno, unita, vivi };
 }

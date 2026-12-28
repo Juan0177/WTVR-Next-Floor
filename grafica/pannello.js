@@ -1,10 +1,13 @@
 /* PANNELLO: tutto ciò che si legge e si tocca. Si ridisegna per intero a ogni cambio: sono poche decine di pezzi. */
 const BARRA_NEMICO = 13;                      // altezza della barra dei nemici: ci sta dentro il numero
+const ALTO_TURNO = 36;                        // un ritratto della barra dei turni, con il numero sotto
 class Pannello extends Mattoni {
   constructor(scena) {
     super(scena, PIANI.pannello);
     this.fondo.setScrollFactor(0);
     this.pezzi.setScrollFactor(0);
+    this.gettoni = scena.add.container(0, 0).setDepth(PIANI.pannello + 2).setScrollFactor(0);   // la barra dei turni: a parte, perché scorre
+    this.scorre = null;                       // lo spostamento in corso sulla barra
     this.nota = new Nota(scena, PIANI.pannello + 10);
     this.nota.fondo.setScrollFactor(0);
     this.nota.pezzi.setScrollFactor(0);
@@ -53,6 +56,7 @@ class Pannello extends Mattoni {
       this.velo.input.enabled = true;
     });
     this.zonaFavore = this.zona(0, 0, 10, 10, () => { this.nota.apri('favore', p); this.velo.input.enabled = true; });
+    this.zonaTurni = this.zona(0, 0, 10, 10, () => { if (!p.turni.length) return; this.nota.apri('turni', p); this.velo.input.enabled = true; });
     this.velo = this.zona(0, 0, 10, 10, () => this.chiudiNota()).setDepth(PIANI.pannello + 20);   // con una spiegazione aperta, un tocco ovunque la chiude
     this.velo.input.enabled = false;
     this.TASTI = [
@@ -72,7 +76,9 @@ class Pannello extends Mattoni {
   disponi() {
     const F = this.scena.formato, { skill: { posti, largo, alto } } = this.comandi(), { grande: [x, y, l, a], piccoli } = this.postiUlti(), M = F.messaggio;
     this.chiudiNota();
+    this.interrompiTurni();
     this.velo.setSize(F.largo, F.alto);
+    this.zonaTurni.setPosition(...F.turni).setSize(this.postoTurno(D.generali.azioniInBarra + 1) - 3, ALTO_TURNO);
     this.zonaMessaggio.setPosition(M.x, M.y - 3).setSize(M.largo, M.righe * 14 + 6);
     this.zoneSkill.forEach((z, i) => z.setPosition(...posti[i]).setSize(largo, alto));
     this.zonaUlti.setPosition(x, y).setSize(l, a);
@@ -85,7 +91,7 @@ class Pannello extends Mattoni {
   }
   // Durante l'introduzione di una zona c'è solo la stanza
   nascondi(si) {
-    for (const o of [this.fondo, this.pezzi]) o.setVisible(!si);
+    for (const o of [this.fondo, this.pezzi, this.gettoni]) o.setVisible(!si);
     if (si) for (const { c, z } of this.targhe.values()) { c.setVisible(false); z.input.enabled = false; }
   }
   chiudiNota() { this.nota.chiudi(); this.velo.input.enabled = false; }
@@ -125,22 +131,77 @@ class Pannello extends Mattoni {
     this.disegnaTarghe();
   }
 
+  // --- Barra dei turni: un gettone per ogni azione, con quanto manca ------
+  postoTurno(i) { return i ? 8 + i * 29 : 0; }
+  gettone({ id, tra }, i, bordo) {
+    const C = ASPETTO.colori, u = this.partita.vista.get(id), l = i ? 26 : 32, g = this.scena.add.graphics(), c = this.scena.add.container(0, 0, [g]);
+    this.scheda(0, 0, l, ALTO_TURNO, this.colore(u), bordo ?? (i ? 0x14111c : C.bordoVivo), g, bordo || !i ? 2 : 1);
+    g.fillStyle(0x14111c); g.fillRect(2, 21, l - 4, 11);
+    g.fillStyle(u.lato === 'eroi' ? C.intesa : C.vitaBassa); g.fillRect(2, ALTO_TURNO - 4, l - 4, 2);
+    const testa = this.ritratto((l - 20) / 2, 2, u), numero = this.scritta(0, 21, '', C.testo);
+    this.pezzi.remove(testa);
+    c.add([testa, numero]);
+    if (!i) { const o = this.icona(l - 2, 10, 'turno'); this.pezzi.remove(o); c.add(o); }
+    c.segna = v => { const s = String(Math.round(v)); if (numero.text !== s) numero.setText(s).setX(Math.floor((l - this.larga(s)) / 2) + 1); };
+    c.segna(tra);
+    this.gettoni.add(c);
+    return c;
+  }
   disegnaTurni() {
-    const p = this.partita, C = ASPETTO.colori, { ordine } = p, F = this.scena.formato, [tx, ty] = F.turni;
-    if (!ordine.length) return;
-    ordine.forEach((id, i) => {
-      const u = p.vista.get(id), x = tx + (i ? 8 + i * 29 : 0), l = i ? 26 : 32;
-      this.scheda(x, ty, l, l, this.colore(u), i ? 0x14111c : C.bordoVivo, this.fondo, i ? 1 : 2);
-      this.ritratto(x + (l - 20) / 2, ty + (l - 20) / 2, u);
-      this.fondo.fillStyle(u.lato === 'eroi' ? C.intesa : C.vitaBassa);
-      this.fondo.fillRect(x + 2, ty + l - 3, l - 4, 2);
-      if (!i) this.icona(x + l - 2, ty + 10, 'turno');
+    const [tx, ty] = this.scena.formato.turni;
+    if (this.scorre) return;                  // i gettoni si stanno muovendo: li ridisegna chi li muove
+    this.gettoni.removeAll(true);
+    this.partita.turni.forEach((t, i) => this.gettone(t, i).setPosition(tx + this.postoTurno(i), ty));
+    if (this.gettoni.length) this.gettoni.bringToTop(this.gettoni.getAt(0));   // la sua freccia sta sopra al ritratto dopo
+  }
+  /* Da una barra all'altra. La seconda azione di qualcuno resta la sua seconda azione: ogni gettone va dal posto vecchio al nuovo.
+     Chi ha cambiato turno passa sopra agli altri. Gli altri che escono o entrano in fondo restano fermi sotto, finché li copre o li scopre chi scorre. */
+  preparaTurni(prima, { id, tipo, turni }) {
+    const conta = barra => { const n = {}; return barra.map(t => ({ ...t, chiave: `${t.id} ${n[t.id] = (n[t.id] || 0) + 1}` })); };
+    const vecchi = conta(prima), nuovi = conta(turni), fuori = turni.length, bordo = ASPETTO.colori[tipo === 'ritardo' ? 'male' : 'bene'];
+    const chi = nuovi.filter(t => t.id === id).map(t => t.tra - vecchi.find(v => v.chiave === t.chiave)?.tra), salto = chi.find(d => d) || 0;   // di quanto si è spostato, per chi entra o esce dalla barra
+    const passi = [...new Set([...vecchi, ...nuovi].map(t => t.chiave))].map(chiave => {
+      const a = vecchi.findIndex(t => t.chiave === chiave), b = nuovi.findIndex(t => t.chiave === chiave), v = vecchi[a], n = nuovi[b], suo = (v || n).id === id;
+      const da = v ? a : suo ? fuori : b, verso = n ? b : suo ? fuori : a;
+      return { t: v || n, da, verso, suo: suo && (da !== verso || v?.tra !== n?.tra), resta: !!(v && n), tra: [v ? v.tra : n.tra - (suo ? salto : 0), n ? n.tra : v.tra + (suo ? salto : 0)] };
     });
+    this.interrompiTurni();
+    this.gettoni.removeAll(true);
+    passi.sort((x, y) => x.suo - y.suo || !x.verso - !y.verso || x.resta - y.resta);
+    for (const p of passi) p.c = this.gettone(p.t, p.verso, p.suo ? bordo : undefined);
+    this.scorre = { passi, urto: tipo === 'ritardo' ? 8 : -8 };
+    this.muoviTurni(0);
+  }
+  muoviTurni(k) {
+    const [tx, ty] = this.scena.formato.turni, onda = Math.sin(Math.PI * k);
+    for (const { c, da, verso, suo, tra } of this.scorre.passi) {
+      const [x, X] = [da, verso].map(i => this.postoTurno(i)), urto = suo && da === verso ? this.scorre.urto * onda : 0;   // non scavalca nessuno: una spinta e torna
+      c.setPosition(tx + Math.round(x + (X - x) * k + urto), ty + (suo ? Math.round(6 * onda) : 0));
+      c.segna(tra[0] + (tra[1] - tra[0]) * k);
+    }
+  }
+  async scorriTurni() {
+    const mio = this.scorre;
+    if (!mio) return;
+    await new Promise(fine => {
+      mio.fine = fine;
+      mio.moto = this.scena.tweens.addCounter({ from: 0, to: 1, duration: D.tempi.spostamento / this.scena.rapidita, ease: 'Sine.easeInOut', onUpdate: m => this.scorre === mio && this.muoviTurni(m.getValue()), onComplete: fine });
+    });
+    if (this.scorre !== mio) return;
+    this.scorre = null;
+    this.disegnaTurni();
+  }
+  // Se cambia la schermata a metà, la barra salta subito al suo stato finale
+  interrompiTurni() {
+    const { moto, fine } = this.scorre || {};
+    this.scorre = null;
+    moto?.remove();
+    fine?.();
   }
   disegnaPiano() {
     const p = this.partita, C = ASPETTO.colori, F = this.scena.formato, [x, y] = F.round, { piano, buff } = p.stato;
     const { regione } = p.stato, testi = [[`${p.t(`regioni.${regione}.breve`)} ${piano}/${R.pianiDi(regione).length}`, C.testo]];
-    if (p.ordine.length) testi.push(p.furia > 1 ? [`${p.round}: ${p.t('ui.furiaBreve', { molt: p.furia })}`, C.male] : [p.t('ui.round', { round: p.round }), C.tenue]);
+    if (p.turni.length) testi.push(p.furia > 1 ? [`${p.round}: ${p.t('ui.furiaBreve', { molt: p.furia })}`, C.male] : [p.t('ui.round', { round: p.round }), C.tenue]);
     this.scheda(x, y, testi.reduce((t, [s]) => t + this.larga(s) + 8, 4), 20, C.fondo, C.bordo);
     testi.reduce((xx, [s, c]) => { this.testo(xx, y + 4, s, c); return xx + this.larga(s) + 8; }, x + 6);
     const [bx, by, bl, ba] = F.buff, nome = p.t('ui.buff', { numero: buff.length }), l = this.larga(nome) + 18;

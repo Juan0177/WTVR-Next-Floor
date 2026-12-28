@@ -135,6 +135,8 @@ test('Prima tu: chi riceve la Benedizione agisce subito dopo Clara, una volta so
     for (const e of s.eroi) e.attesa = 60;
     const ev = R.esegui(s, 'benedizione', 'lei');
     assert.equal(ev.some(e => e.tipo === 'anticipo'), nodi.includes('primaTu'));
+    const spostato = ev.find(e => e.tipo === 'anticipo');   // la barra che viaggia con l'evento è quella di quel momento
+    if (spostato) assert.deepEqual(spostato.turni.slice(0, 2), [{ id: 'chierica', tra: 0 }, { id: 'lei', tra: 0 }]);
     return { s, lei, pietra };
   };
   assert.equal(prova(['benedizioneDoppia']).lei.attesa, 60);

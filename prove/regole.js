@@ -327,3 +327,13 @@ test('testi: le due lingue hanno le stesse chiavi e gli stessi segnaposto', () =
   const chiavi = (o, su = '') => Object.entries(o).flatMap(([k, v]) => typeof v === 'object' ? chiavi(v, su + k + '.') : [`${su + k} ${[...new Set(v.match(/\{\w+\}/g))].filter(x => !['{lui}', '{lei}', '{chierica}'].includes(x)).sort()}`]);
   assert.deepEqual(chiavi(TESTI.en).sort(), chiavi(TESTI.it).sort());
 });
+
+test('Freccia gelida: il numero del nemico sulla barra dei turni sale di quanto dice il ritardo', () => {
+  const s = scontro(con(), 'lei'), n = unNemico(s), prima = R.barraTurni(s);
+  assert.deepEqual(prima[0], { id: 'lei', tra: 0 });
+  assert.deepEqual(prima.slice(1).map(t => t.id), R.prossimeAzioni(s));
+  const { turni } = R.esegui(s, 'frecciaGelida', n.id).find(e => e.tipo === 'ritardo');
+  const quando = barra => barra.find(t => t.id === n.id).tra;
+  assert.equal(Math.round(quando(turni) - quando(prima)), DATI.skill.frecciaGelida.ritardo);
+  assert.equal(turni.length, prima.length);
+});

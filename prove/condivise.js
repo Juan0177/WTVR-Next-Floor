@@ -103,7 +103,9 @@ test('Schiena contro schiena: previsioni esatte anche con due nemici sullo stess
 test('Ora o mai più: tocca subito a tutti e due, anche a chi sta già agendo, e l\'Intesa resta', () => {
   const { s, lui, lei, n } = scontro('adesso');
   s.intesa = 3; lei.attesa = 90; n.attesa = 5;
-  R.lanciaUlti(s, 'adesso');
+  const anticipi = R.lanciaUlti(s, 'adesso').filter(e => e.tipo === 'anticipo');
+  assert.deepEqual(anticipi.map(e => e.id), ['lui', 'lei']);
+  assert.deepEqual(anticipi[1].turni.slice(0, 3), ['lui', 'lui', 'lei'].map(id => ({ id, tra: 0 })));
   assert.deepEqual([s.attore, lui.ancora, lei.attesa, s.intesa, s.punti], ['lui', 1, 0, 3, 3]);
   assert.equal(R.bloccoUlti(Object.assign(s, { energia: 100 }), 'adesso'), 'attivo');
   const previsto = R.prossimeAzioni(s, 3), visto = [];
