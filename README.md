@@ -12,7 +12,7 @@ Finita la Fucina apre il cimitero: una tomba per ogni guardiano e boss, chiusa f
 
 Finito il Castello di vetro, nel cimitero si accende la casa della strega. Ogni personaggio ha tre tratti nascosti, da svegliare in ordine: valgono finché lui è in piedi, e il primo di Clara la fa diventare anche una che indebolisce i nemici. Prima bisogna superare la sua prova: Re della Cripta e Colosso insieme, misurati sulla squadra. Ha tre difficoltà, da vincere una volta sola e in ordine, e ognuna permette di svegliare solo i tratti del suo livello: la prima si apre finito il Castello, la seconda finita la regione 7, la terza finita la 9. Finché quelle regioni non ci sono si arriva a un tratto a testa. Si pagano in lacrime, che lascia solo l'ombra del boss che ha portato quel personaggio (per John e Jane la Regina di vetro). Al primo incontro la strega ne regala abbastanza per un tratto di John e uno di Jane; si possono riaddormentare gratis.
 
-John e Jane condividono la ulti: all'inizio è Fuoco incrociato, poi nello skill tree se ne aprono altre tre, una per zona, e prima di ogni run se ne sceglie una sola. Ogni compagno ha invece la sua, che carica con la propria energia: Alba per la Sacerdotessa, Frana per il Guardiano di pietra, Tocca a me per la Gladiatrice, Divampa per il Fuochista.
+John e Jane condividono la ulti: all'inizio è Fuoco incrociato, poi nello skill tree se ne aprono altre tre, una per zona, e prima di ogni run se ne sceglie una sola. Ogni compagno ha invece la sua, che carica con la propria energia: Alba per la Sacerdotessa (rialza anche chi è caduto, una volta sola a testa per scontro), Frana per il Guardiano di pietra, Tocca a me per la Gladiatrice, Divampa per il Fuochista.
 
 ## Come avviarlo
 

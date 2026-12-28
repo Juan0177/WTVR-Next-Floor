@@ -180,7 +180,7 @@ test('sovratempra: il testo dice quanto danno critico dà ogni 1% in più', () =
   assert.equal(TESTI.it.villaggio.sovratempraTesto.replace('{percento}', R.valoriSovratempra().percento).slice(0, 60), `Ogni 1% di critico oltre il 100% diventa +${sovratempra.cambio}% di danno critico`.slice(0, 60));
 });
 
-test('sovratempra: entra nella run, resta nel salvataggio, e i salvataggi della versione 25 si leggono', () => {
+test('sovratempra: entra nella run, resta nel salvataggio, e i salvataggi della versione 26 si leggono', () => {
   const p = Object.assign(temprato(livelli.length), { sovratempra: ['lui'] }), run = R.iniziaRun(p, 9, false, 'arena');
   assert.deepEqual(run.eroi.map(e => e.eccesso), run.eroi.map(e => (e.id === 'lui' ? sovratempra.cambio : 0)));
   const testo = R.scriviSalvataggio(p, {}, run), letto = R.leggiSalvataggio(testo);
@@ -188,7 +188,7 @@ test('sovratempra: entra nella run, resta nel salvataggio, e i salvataggi della 
   assert.equal(letto.run.eroi[0].eccesso, run.eroi[0].eccesso);
   const rotto = JSON.parse(testo); rotto.progressi.sovratempra = ['nessuno'];
   assert.equal(R.leggiSalvataggio(JSON.stringify(rotto)), null);
-  const vecchio = JSON.parse(testo); vecchio.versione = 25; delete vecchio.progressi.sovratempra;
+  const vecchio = JSON.parse(testo); vecchio.versione = 26; delete vecchio.progressi.sovratempra;
   for (const e of vecchio.run.eroi) { delete e.eccesso; delete e.basi.eccesso; }
   const nuovo = R.leggiSalvataggio(JSON.stringify(vecchio));
   assert.ok(nuovo.convertito && nuovo.run);

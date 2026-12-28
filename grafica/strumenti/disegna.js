@@ -1971,6 +1971,7 @@ const ICONE = [
   /* dirige: la bacchetta del direttore */ ['..........ww.', '.........www.', '........ww...', '.......ww....', '..y...ww..y..', '.y...ww....y.', 'y...ww......y', 'y..ww.......y', '.yrr.......y.', '.rrrr.....y..', '.rrrr........', '..rr.........', '.............'],
   /* legenda: un elenco */ ['.............', '.rr..........', '.rr.wwwwwwww.', '.............', '.............', '.yy..........', '.yy.wwwwwwww.', '.............', '.............', '.bb..........', '.bb.wwwwwwww.', '.............', '.............'],
   /* lacrima: di qualcun altro */ ['.............', '......t......', '......t......', '.....ttt.....', '.....ttt.....', '....twtta....', '...twttta....', '...twtttta...', '...ttttttta..', '...ttttttaa..', '....ttttaa...', '.....aaaa....', '.............'],
+  /* rialzato: un sole già sorto, barrato: Alba non lo rialza più */ ['.............', '......g....rr', '.g....g...rr.', '..g......rr..', '.....www.rr..', '...wwwwwrr...', '..wwwwwrrgg..', '..wwwwrrggg..', 'g.wwwrrgggg.g', '..wwrrggggg..', '...rr........', 'dddrddddddddd', '..rr.........'],
 ];
 // Scintille: due lame che si toccano, quando una parata è perfetta. Saldo: tre tagli rossi e la barra finale, quando arriva il conto
 striscia('scintille', 64, 64, [6, 14, 22, 27, 30].map((r, i) => t => {
