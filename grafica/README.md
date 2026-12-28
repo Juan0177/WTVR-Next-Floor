@@ -121,13 +121,16 @@ Si collega, si preme un tasto qualsiasi e si gioca tutto da lì. I tasti si camb
 
 ## La scelta della zona
 
-Alla porta della torre, quando c'è qualcosa da scegliere. A sinistra c'è la torre, con un piano per ogni zona aperta, dal basso; sopra continua, buia. A destra si legge che cosa c'è in quella zona e si scelgono compagni e ulti. Si entra solo con il pulsante in basso.
+Alla porta della torre, quando c'è qualcosa da scegliere. A sinistra c'è la torre, con un piano per ogni zona aperta, dal basso; sopra continua, buia. A destra c'è solo ciò che serve per scegliere, e il resto si apre toccando. Si entra solo con il pulsante in basso.
 
+- In vista, dall'alto: una riga su che cosa rende diversa la zona, da che piano si parte se c'è una run salvata, i drop del boss già trovati, la squadra con la ulti. Tutto chiuso, sta in una schermata anche a 640x360: lo controlla `prove/zona.js`.
+- A richiesta: "Come funziona" apre lì le regole intere (`regoleZona`); la squadra apre una pagina sua (`squadraTorre`), dove si cambiano compagni e ulti o, ripartendo dal guardiano, si rileggono i buff salvati.
+- Dei drop si leggono il numero e i nomi di quelli trovati (`dropZona`). Di quelli che mancano solo quanti sono: possono essere di un compagno che non si è ancora unito. Nei Sotterranei, al loro posto, c'è quanto rende la prima ondata.
 - Un piano si sceglie con un tocco, con il mouse, con i due pulsanti a freccia che salgono e scendono di un piano, o con le frecce della tastiera; Invio entra. I pulsanti stanno accanto alla torre, o sopra all'ultimo piano aperto se di lato non c'è posto.
 - All'inizio è scelta la zona del guardiano da cui si può ripartire, altrimenti la più alta. Ripartendo dal guardiano, compagni e ulti sono quelli di quella run.
-- Sotto la torre, battuto il primo guardiano, ci sono i Sotterranei (`sotterranei` in `schermate.js`, disegno `cantina` in `torre.js`): si scelgono come un piano, restano in fondo al disegno anche quando la torre è più alta dello schermo, e con le frecce stanno sotto al primo. Durante le ondate, al posto dei buff c'è il bottino in palio; vinta un'ondata si apre `bivio`, all'uscita `fineOndate`.
+- Sotto la torre, battuto il primo guardiano, ci sono i Sotterranei (`bottinoZona` in `schermate.js`, disegno `cantina` in `torre.js`): si scelgono come un piano, restano in fondo al disegno anche quando la torre è più alta dello schermo, e con le frecce stanno sotto al primo. Durante le ondate, al posto dei buff c'è il bottino in palio; vinta un'ondata si apre `bivio`, all'uscita `fineOndate`.
 - Finestre accese e stendardo segnano i boss battuti. Davanti alla porta c'è la squadra che sta per entrare.
-- I pezzi sono quelli della schermata del titolo. Una zona nuova compare da sola: le servono `breve` nei testi della regione, il suo piano in `pianiRegione` e lo stendardo in `torreCapi`. Le misure sono in `torre`, dentro `aspetto.js`.
+- I pezzi sono quelli della schermata del titolo. Una zona nuova compare da sola: le servono `breve` nei testi della regione, una riga in `zona.regole` di `testi.js`, il suo piano in `pianiRegione` e lo stendardo in `torreCapi`. Le misure sono in `torre`, dentro `aspetto.js`.
 
 ## La scelta della strada
 
