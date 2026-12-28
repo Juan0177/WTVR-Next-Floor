@@ -77,6 +77,12 @@ Con il Guardiano di pietra in piedi, una parata riuscita contro un colpo che pre
 
 Dov'è il segno e com'è andata lo dicono le regole (`posizioneParata`, `esitoParata`, numeri in `parata` dentro `generali`); qui si giudica l'ultimo fotogramma disegnato, e se il gioco si inceppa il segno rallenta invece di saltare. Misure e colori in `parata`, dentro `aspetto.js`.
 
+## Il richiamo delle ulti
+
+Quando si tocca una ulti, da sinistra entra una targa con il ritratto di chi la lancia e un anello che gli si chiude attorno, come in un QTE. Resta finché la ulti non è stata usata davvero: mentre è prenotata, mentre si sceglie il bersaglio e durante una parata. Quando parte l'anello scoppia; se si annulla, o se lo scontro finisce prima, la targa se ne va. È solo un segnale: non c'è un tempo da rispettare. Con Auto non compare.
+
+Misure, tempi e scatti sono in `qte`, dentro `aspetto.js`; il posto è in `formati`. Dove è stretto si usa il nome breve della ulti, o solo i ritratti.
+
 ## La scelta della zona
 
 Alla porta della torre, quando c'è qualcosa da scegliere. A sinistra c'è la torre, con un piano per ogni zona aperta, dal basso; sopra continua, buia. A destra si legge che cosa c'è in quella zona e si scelgono compagni e ulti. Si entra solo con il pulsante in basso.
@@ -118,6 +124,7 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `vita.js` | Ciò che si muove da solo nel borgo: acqua, fumo, lucciole, foglie |
 | `introduzione.js` | La scena del primo ingresso in una zona |
 | `parata.js` | La barra con cui l'Assassino para i colpi |
+| `qte.js` | Il richiamo di lato dopo aver toccato una ulti |
 | `vestiti.js` | Mette addosso ai personaggi il gear che portano |
 | `luci.js` | La mappa delle luci a gradini |
 | `stanza.js` | Sfondo, personaggi, animazioni, effetti |

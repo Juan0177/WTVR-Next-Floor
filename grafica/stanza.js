@@ -142,6 +142,7 @@ class Stanza extends Phaser.Scene {
     this.partita = new Partita(this, this.pannello);
     this.introduzione = new Introduzione(this);
     this.parata = new Parata(this);
+    this.qte = new Qte(this);
     this.inquadra();
   }
 
@@ -156,6 +157,7 @@ class Stanza extends Phaser.Scene {
     this.pannello.disponi();
     this.introduzione.disponi();
     this.parata.disegna();
+    if (this.qte.mossa) this.qte.scrivi();
   }
   // Gli strati restano allineati al centro della stanza, qualunque sia l'inquadratura
   inquadra() {
@@ -213,6 +215,7 @@ class Stanza extends Phaser.Scene {
 
   update(tempo, passo) {
     this.parata.scorri(passo);
+    this.qte.scorri(passo);
     const s = Math.min(passo, 50) / 1000;
     const { inquadra: [vx, vy], largo, cima, scena } = this.formato;
     if (!this.fermi.matches) {

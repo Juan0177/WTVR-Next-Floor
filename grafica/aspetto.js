@@ -147,6 +147,7 @@ const ASPETTO = {
      posti: dove poggiano i piedi, in punti della stanza e non dello schermo. nemici: le posizioni quando sono 1, 2 o 3.
        Un compagno che non è in "eroi" sta al posto di uno che non è venuto: dell'ultimo dell'elenco, se può
      eroi: "in" 2, 3 o 4 personaggi. comandi: ciò che si sposta per fare posto alle loro schede.
+     qte: l'angolo in alto a sinistra del richiamo delle ulti e quanto può essere largo, per non finire sotto alle intenzioni di un boss.
      titolo: terra è dove comincia il prato, torre il centro della porta; eroi: quanto distano da lì; borgo: le case, l'albero e i festoni, sempre contati dalla porta;
              logo: centro e cima; menu: i pulsanti
      borgo: vista è la parte di schermo con la mappa; croce e a: centro e misura dei comandi; pannello: dove non c'è mappa */
@@ -173,6 +174,7 @@ const ASPETTO = {
           skill: mosse(k, skill),
           ulti: [u, 282 + piu, s + l - 4 - u, 75],
           fascia: { y: 104 + Math.floor(piu / 2), scala: 3, ritratto: 78 },
+          qte: [0, 74 + Math.floor(piu / 2), 300],
           finestra: 600,
           titolo: { terra: alto - 74, torre: Math.floor(largo * 0.72), luna: [Math.floor(largo * 0.53), 62], eroi: { lui: [-112, 36], lei: [-160, 46], chierica: [118, 40], pietra: [158, 50], gladiatrice: [-206, 38], fuochista: [-72, 54], assassino: [-246, 50] },
                     borgo: { blu: -166, rosso: 76, verde: 140, albero: -118, lampioni: [-94, 204], festoni: [[-68, -166], [66, 204]], locanda: 108, turisti: [90, 104, -76, 206] },
@@ -202,6 +204,7 @@ const ASPETTO = {
           skill: { posti: file3(533), largo: tre, alto: 57 },
           ulti: [s + 4, 594 + piu, l - 8, 42],
           fascia: { y: 214 + Math.floor(piu / 2), scala: 2, ritratto: 38 },
+          qte: [0, 112 + Math.floor(piu / 2), Math.floor(largo / 2) + 20],
           finestra: Math.min(600, largo - 12),
           titolo: { terra: alto - 236, torre: Math.floor(largo / 2) + 104, luna: [Math.floor(largo / 2) - 116, 214 + Math.floor(piu / 6)], eroi: { lui: [-100, 34], lei: [-146, 42], chierica: [-194, 36], pietra: [50, 44], gladiatrice: [-240, 46], fuochista: [-54, 48], assassino: [4, 54] },
                     borgo: { verde: -282, blu: -214, rosso: -146, albero: -178, lampioni: [-82, -222], festoni: [[-68, -284]], locanda: -248, turisti: [-250, -236, -272, -68] },
@@ -379,6 +382,10 @@ const ASPETTO = {
 
   // La barra della parata: larga al massimo così, alta la fascia che la contiene, sporge: quanto le barrette escono dalla fiala. fermo: millisecondi in cui si vede dove si è preso
   parata: { largo: 440, alta: 104, fiala: 20, sporge: 9, fermo: 420, vuoto: 0x3d5a34, centro: 0x9be86c, riflesso: 0x7fae5e },
+
+  // Il richiamo di lato quando si tocca una ulti. alta: la targa; raggio: il cerchio con il ritratto; gioco: dal bordo dello schermo al cerchio; passo: tra i due di John e Jane
+  // L'anello si stringe di "stringe" pixel per ogni scatto, poi resta acceso per "acceso" scatti. tempi in millisecondi
+  qte: { alta: 44, raggio: 23, gioco: 10, passo: 52, scala: 2, scatti: 9, stringe: 3, acceso: 4, tempi: { entra: 200, esce: 160, parte: 340, scatto: 55 } },
 
   icone: { foglio: 'segnaposto/icone.png', largo: 13, alto: 13,
            nomi: ['mischia', 'tiro', 'carica', 'altro', 'scudo', 'marchio', 'punto', 'puntoVuoto', 'turno', 'schermo', 'oro', 'essenza', 'cura', 'benedizione', 'buff', 'calore', 'matita', 'provoca', 'granito', 'pubblico', 'sfida', 'schiena', 'vetro', 'lame', 'agguato', 'raffica', 'braci', 'pala', 'cupola', 'stella', 'parata', 'filo', 'conto', 'musica', 'muto'] },

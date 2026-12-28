@@ -134,6 +134,7 @@ class Partita {
     this.giro++;                              // chi aspettava nello scontro di prima si ferma
     this.pannello.interrompiTurni();
     this.stanza.parata.chiudi();
+    this.stanza.qte.togli();
     this.scelta = this.anteprima = this.diTurno = null;
     this.ultiChiesta = null; this.occupato = false;
   }
@@ -485,6 +486,7 @@ class Partita {
     return this.assalto(ev.id, ev.bersagli, ev.risposta);
   }
   ev_ulti(ev) {
+    this.stanza.qte.lancia(ev.ulti);
     if (!this.conMira(ev.ulti)) {             // di un compagno solo, o di John e Jane senza scegliere un bersaglio
       const chi = ev.id ? [ev.id] : ['lui', 'lei'];
       this.dico(() => ev.id ? this.t('ui.azione', { chi: this.nome(ev.id), mossa: this.nomeMossa(ev.ulti) }) : this.t('ui.ultiInsieme', { mossa: this.nomeMossa(ev.ulti) }));
