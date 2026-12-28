@@ -431,7 +431,7 @@ const ASPETTO = {
   qte: { alta: 44, raggio: 23, gioco: 10, passo: 52, scala: 2, scatti: 9, stringe: 3, acceso: 4, tempi: { entra: 200, esce: 160, parte: 340, scatto: 55 } },
 
   icone: { foglio: 'segnaposto/icone.png', largo: 13, alto: 13,
-           nomi: ['mischia', 'tiro', 'carica', 'altro', 'scudo', 'marchio', 'punto', 'puntoVuoto', 'turno', 'schermo', 'oro', 'essenza', 'cura', 'benedizione', 'buff', 'calore', 'matita', 'provoca', 'granito', 'pubblico', 'sfida', 'schiena', 'vetro', 'lame', 'agguato', 'raffica', 'braci', 'pala', 'cupola', 'stella', 'parata', 'filo', 'conto', 'musica', 'muto', 'cerone', 'posa', 'ferita', 'eco', 'struccante'] },
+           nomi: ['mischia', 'tiro', 'carica', 'altro', 'scudo', 'marchio', 'punto', 'puntoVuoto', 'turno', 'schermo', 'oro', 'essenza', 'cura', 'benedizione', 'buff', 'calore', 'matita', 'provoca', 'granito', 'pubblico', 'sfida', 'schiena', 'vetro', 'lame', 'agguato', 'raffica', 'braci', 'pala', 'cupola', 'stella', 'parata', 'filo', 'conto', 'musica', 'muto', 'cerone', 'posa', 'ferita', 'eco', 'struccante', 'lacrima'] },
 
   // Il controller. predefiniti: azione -> numero del pulsante, contati come nella disposizione standard dei browser (0 in basso, 1 a destra, 2 a sinistra, 3 in alto).
   // diversi: su Nintendo A sta a destra. marche: come si riconoscono dal nome. levetta: quanto va spinta; ripete: millisecondi prima di ripetere una direzione, e tra una volta e l'altra;
