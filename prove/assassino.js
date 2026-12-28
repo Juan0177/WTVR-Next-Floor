@@ -33,7 +33,7 @@ function agisci(s, n, chi = 'lei', attacco = 40, tipo = 'scheletro') {
 }
 const danni = (ev, id) => ev.filter(e => e.tipo === 'danno' && e.id === id).map(e => e.danno);
 const perso = (s, fai) => { const prima = Object.fromEntries([...s.eroi, ...s.nemici].map(u => [u.id, u.pv])); fai(); return id => prima[id] - R.unita(s, id).pv; };
-const BARRA = { inizio: 0.2, verso: 1, mezzo: 0.6, centro: 0.14, bordo: 0.04, velocita: 1, onda: 0.4, ritmo: 1, fase: 0 };
+const BARRA = { inizio: 0.2, verso: 1, mezzo: 0.6, centro: 0.04, bordo: 0.13, velocita: 1, onda: 0.4, ritmo: 1, fase: 0 };
 
 test('arrivo: è il premio della quinta regione e finché quella non c\'è nessuno lo incontra; ogni testo c\'è in tutte e due le lingue', () => {
   const p = progressi();
@@ -75,14 +75,14 @@ test('barra: parte da un punto a caso, va e viene una sola volta, a velocità va
   assert.ok(inizi.size >= 10);
 });
 
-test('barra: al centro è perfetta, sulle due barrette blocca, fuori e senza toccare è fallita', () => {
+test('barra: al centro è perfetta, sul giallo blocca, sul rosso e senza toccare è fallita', () => {
   const quando = x => { let ms = 0; while (R.posizioneParata(BARRA, ms) < x) ms++; return ms; };
   assert.equal(R.esitoParata(BARRA, quando(0.6)), 'perfetta');
-  assert.equal(R.esitoParata(BARRA, quando(0.55)), 'perfetta');
-  assert.equal(R.esitoParata(BARRA, quando(0.51)), 'blocco');
-  assert.equal(R.esitoParata(BARRA, quando(0.69)), 'blocco');
-  assert.equal(R.esitoParata(BARRA, quando(0.48)), 'fallita');
-  assert.equal(R.esitoParata(BARRA, quando(0.75)), 'fallita');
+  assert.equal(R.esitoParata(BARRA, quando(0.585)), 'perfetta');
+  assert.equal(R.esitoParata(BARRA, quando(0.46)), 'blocco');
+  assert.equal(R.esitoParata(BARRA, quando(0.74)), 'blocco');
+  assert.equal(R.esitoParata(BARRA, quando(0.43)), 'fallita');
+  assert.equal(R.esitoParata(BARRA, quando(0.77)), 'fallita');
   assert.equal(R.esitoParata(BARRA, null), 'fallita');
 });
 

@@ -45,7 +45,7 @@ Sono tutti nell'oggetto `DATI`, all'inizio di `prototipo/index.html`:
 | Danni, costi ed effetti delle skill | `skill` e `passive` |
 | Danno, effetti e costo in energia delle ulti: Fuoco incrociato, Tempesta d'acciaio, Schiena contro schiena e Ora o mai più di John e Jane, Alba della Sacerdotessa, Frana del Guardiano di pietra, Tocca a me della Gladiatrice, Divampa del Fuochista | `ulti`, e `energiaPropria` in `generali` per quanto si caricano le ultime quattro |
 | Il conto, la ulti dell'Assassino: danni per ogni 1% di vita persa dalla squadra, minimo per usarla, tetto | `ilConto` in `ulti`; chi alza il cambio o toglie il tetto è in `nodi` |
-| Parata: velocità della barra, larghezza dell'intervallo e delle barrette, come si divide il colpo, quanto è bravo Auto | `parata` in `generali` |
+| Parata: velocità della barra, larghezza del verde e del giallo, come si divide il colpo, quanto è bravo Auto | `parata` in `generali` |
 | Braci del Fuochista: quante ne porta un nemico, quanto bruciano, quanto indeboliscono i colpi normali, contro tutti e forti di chi le ha addosso | `braci` in `generali`; quante ne accende ogni mossa è in `skill`, `passive` e `ulti` |
 | Sinergie tra due compagni, che valgono solo se sono in squadra insieme: Pietra rovente (Guardiano di pietra e Fuochista) e Dietro la roccia (Guardiano di pietra e Assassino) | `sinergie` |
 | Vita, attacco, velocità, mosse e seconda fase dei nemici | `nemici` e `azioniNemici` |

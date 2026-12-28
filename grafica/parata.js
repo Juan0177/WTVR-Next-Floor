@@ -1,4 +1,4 @@
-/* PARATA: la barra con cui l'Assassino para un colpo, una livella a bolla con un segno che ci scorre sopra. Un tocco ovunque, Spazio o Invio
+/* PARATA: la barra con cui l'Assassino para un colpo, con un segno che ci scorre sopra. Un tocco ovunque, Spazio o Invio
    lo ferma. Dov'è il segno e com'è andata lo dicono le REGOLE: qui si disegna, e si guarda dov'era nell'ultimo fotogramma visto. */
 class Parata extends Mattoni {
   constructor(stanza) {
@@ -20,7 +20,7 @@ class Parata extends Mattoni {
     return new Promise(fine => { this.fine = fine; });
   }
   tocca() { if (this.fine && !this.auto && !this.esito && this.passati >= 0) this.ferma(this.passati); }
-  // passo: millisecondi dal fotogramma prima. Se il gioco si inceppa il segno rallenta, non salta oltre l'intervallo. x2 vale solo quando para Auto
+  // passo: millisecondi dal fotogramma prima. Se il gioco si inceppa il segno rallenta, non salta oltre il verde. x2 vale solo quando para Auto
   scorri(passo) {
     if (!this.fine || this.esito) return;
     this.passati += Math.min(50, passo) * (this.auto && this.partita.veloce ? 2 : 1);
@@ -58,22 +58,25 @@ class Parata extends Mattoni {
     const titolo = p.t(esito ? { perfetta: 'grafica.parata.perfetta', blocco: 'grafica.parata.blocco', fallita: 'grafica.parata.fallita' }[esito] : 'ui.parata').toUpperCase();
     this.testo(Math.floor((F.largo - this.larga(titolo) * 2) / 2), y + 10, titolo, esito ? tinta : C.testo, 2);
 
-    // La fiala della livella: capi tondi a scalini, un riflesso pieno in alto
-    const h = A.fiala, su = y + 44, fiala = (m, colore) => {
-      g.fillStyle(colore);
-      g.fillRect(x - 6 - m, su - m, largo + 12 + m * 2, h + m * 2); g.fillRect(x - 9 - m, su + 3 - m, largo + 18 + m * 2, h - 6 + m * 2); g.fillRect(x - 11 - m, su + 6 - m, largo + 22 + m * 2, h - 12 + m * 2);
+    // La barra, a tinte piene: rosso ai lati, giallo verso il centro, verde stretto in mezzo. La cornice finisce a punta
+    const h = A.barra, su = y + 46;
+    const cornice = (m, colore) => {
+      g.fillStyle(colore); g.fillRect(x - m, su - m, largo + m * 2, h + m * 2);
+      for (let k = 0; k < h / 2 + m; k++) for (const X of [x - m - k - 1, x + largo + m + k]) g.fillRect(X, su - m + k, 1, h + (m - k) * 2);
     };
-    fiala(2, 0x14111c); fiala(0, A.vuoto);
-    const da = posto(b.mezzo - b.centro / 2), a = posto(b.mezzo + b.centro / 2), bordo = Math.max(3, Math.round(b.bordo * largo));
-    g.fillStyle(A.centro); g.fillRect(da, su, a - da, h);
-    g.fillStyle(A.riflesso); g.fillRect(x - 4, su + 3, largo + 8, 2);
-    for (const X of [da - bordo, a]) {        // le due barrette, un po' più lunghe della fiala
-      g.fillStyle(0x14111c); g.fillRect(X - 1, su - A.sporge - 1, bordo + 2, h + A.sporge * 2 + 2);
-      g.fillStyle(C.oro); g.fillRect(X, su - A.sporge, bordo, h + A.sporge * 2);
-    }
-    const s = posto(this.vista);              // il segno che scorre: il suo centro è il punto che conta
-    g.fillStyle(0x14111c); g.fillRect(s - 4, su - 6, 9, h + 12);
-    g.fillStyle(esito ? tinta : C.testo); g.fillRect(s - 2, su - 4, 5, h + 8);
+    cornice(5, A.scuro); cornice(3, A.cornice); cornice(0, A.scuro);
+    const da = posto(b.mezzo - b.centro / 2), a = posto(b.mezzo + b.centro / 2), da2 = posto(b.mezzo - b.centro / 2 - b.bordo), a2 = posto(b.mezzo + b.centro / 2 + b.bordo);
+    g.fillStyle(A.rosso); g.fillRect(x, su, largo, h);
+    g.fillStyle(A.tacche); for (let k = 1; k < 12; k++) g.fillRect(posto(k / 12), su, 1, h);
+    g.fillStyle(A.scuro); g.fillRect(da2 - 1, su, a2 - da2 + 2, h);
+    g.fillStyle(A.giallo); g.fillRect(da2, su, da - da2 - 1, h); g.fillRect(a + 1, su, a2 - a - 1, h);
+    g.fillStyle(A.verde); g.fillRect(da, su, a - da, h);
+
+    // Il segno che scorre: una freccia sopra e una riga sottile, che è il punto che conta
+    const s = posto(this.vista), freccia = (m, colore) => { g.fillStyle(colore); for (let k = 0; k < 7 + m; k++) g.fillRect(s - 6 - m + k, su - 13 - m + k, 13 + (m - k) * 2, 1); };
+    g.fillStyle(A.scuro); g.fillRect(s - 1, su - 6, 3, h + 9);
+    freccia(2, A.scuro); freccia(0, esito ? tinta : C.testo);
+    g.fillStyle(C.testo); g.fillRect(s, su - 6, 1, h + 8);
 
     const sotto = p.t(this.auto ? 'ui.parataAuto' : 'ui.parataTesto');
     this.testo(Math.floor((F.largo - this.larga(sotto)) / 2), y + A.alta - 21, sotto, C.tenue);

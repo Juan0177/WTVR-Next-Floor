@@ -65,12 +65,12 @@ const DATI = {
     braci: { massimo: 6, molt: 0.25, fiacca: 0.06, fiaccaTutti: 0.1, fiaccaForti: 0.14, colpoForte: 1.5 },
     // Parata: il colpo che l'Assassino prende al posto di un altro si gioca su una barra lunga 1. Il segno parte da un punto a caso, va fino in fondo,
     // torna indietro una volta sola e poi è troppo tardi. velocita: barre al secondo, da un minimo a un massimo; onda: di quanto accelera e rallenta
-    // mentre va, ritmo: quante volte al secondo. centro: larghezza dell'intervallo; bordo: di ognuna delle due barrette ai suoi lati;
-    // lontano: distanza minima tra la partenza e l'intervallo; margine: spazio tra le barrette e i capi della barra; attesa: millisecondi prima che parta
+    // mentre va, ritmo: quante volte al secondo. centro: larghezza del verde, stretto apposta; bordo: di ognuna delle due zone gialle ai suoi lati, il resto è rosso;
+    // lontano: distanza minima tra la partenza e il centro del verde; margine: spazio tra il giallo e i capi della barra; attesa: millisecondi prima che parta
     // rimanda: parte del colpo che torna a chi attacca, come danno puro; lastre: vetro che gli rompe; blocco: quella che prende lui. fallita: quella che prende lui, chi
     // proteggeva, e lui se proteggeva solo sé stesso. auto: con quale probabilità ci riesce Auto
-    parata: { velocita: [0.7, 1.1], onda: 0.45, ritmo: [0.6, 1.1], centro: 0.13, bordo: 0.045, lontano: 0.3, margine: 0.02, attesa: 550,
-              rimanda: 0.75, lastre: 1, blocco: 0.25, fallita: { lui: 0.5, protetto: 0.25, solo: 0.75 }, auto: { perfetta: 0.3, blocco: 0.45 } },
+    parata: { velocita: [0.7, 1.1], onda: 0.45, ritmo: [0.6, 1.1], centro: 0.035, bordo: 0.13, lontano: 0.3, margine: 0.02, attesa: 550,
+              rimanda: 0.75, lastre: 1, blocco: 0.25, fallita: { lui: 0.5, protetto: 0.25, solo: 0.75 }, auto: { perfetta: 0.15, blocco: 0.6 } },
     // ovazione: al massimo il party riceve punti ed energia, poi il favore torna a "resta"
     favore: { massimo: 3, danno: 0.06, nemici: 0.08, combo: 1, uccisione: 1, ulti: 2, ultiPropria: 1, ripete: -1, acclama: -1, caduta: -2,
               ovazione: { punti: 1, energia: 20, resta: 1 } },
@@ -822,7 +822,7 @@ const DATI = {
     palataMarchio:      { ramo: 'fuochista', costo: 14, cambia: 'palata', piu: 1 },            // braci in più su chi è marchiato
     lettoBraci:         { ramo: 'fuochista', costo: 20, massimo: 2 },
     spargiTante:        { ramo: 'fuochista', costo: 28, cambia: 'spargiBraci', piu: 1 },
-    manoFerma:          { ramo: 'assassino', costo: 14, largo: 0.03 },                         // intervallo più largo sulla barra della parata
+    manoFerma:          { ramo: 'assassino', costo: 14, largo: 0.015 },                         // verde più largo sulla barra della parata
     filoLungo:          { ramo: 'assassino', costo: 20, massimo: 1 },
     interessi:          { ramo: 'assassino', costo: 28, conto: 0.2 },                          // danni in più per la stessa vita persa
     intesaEnergia:   { ramo: 'coppia', costo: 18, energia: 10 },
