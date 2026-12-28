@@ -396,6 +396,20 @@ const ASPETTO = {
   // L'esplosione di Big Bang: anelli a tinta unita, uno dentro l'altro. Tempi in millisecondi, misure in pixel
   bigBang: { colori: [0xffffff, 0xffd24a, 0xe0562b, 0x7a2f8a], distanza: 26, spesso: 14, raggio: 340, dura: 750, attesa: 320, scossa: 12 },
 
+  // Le scene delle mosse (regia.js e coreografie.js). Ogni gruppo di colori va dal bordo al centro. negativo e chiude: millisecondi del lampo in due colori e del fondale che se ne va; dopo: quanto resta ancora dopo il colpo
+  // venti: fondale di una ulti senza una scena sua, uno per luce: base, righe chiare, righe scure, pavimento, bordo. presenta: la schermata con chi la lancia; tinte: fondo, righe, bordo
+  regia: {
+    negativo: 70, chiude: 260, dopo: 620, sipario: 0x14111c,
+    colori: {
+      rosso: [0xd8432c, 0xff9a3c, 0xffffff], blu: [0x3a6fd0, 0x7fc4ff, 0xffffff], oro: [0xe8902c, 0xffd45a, 0xffffff], acciaio: [0x6f8fc0, 0xc4dcf4, 0xffffff], verde: [0x3f9a5c, 0x8fe08a, 0xffffff],
+      viola: [0x5a3fb0, 0xb09aff, 0xffffff], fuoco: [0xc93a22, 0xff8a2c, 0xffe08a], roccia: [0x4a4f66, 0x7c839c, 0xb4bbcb], ghiaccio: [0x3f88c8, 0x9fd8ff, 0xffffff], sangue: [0x8a1a2a, 0xe03a3c, 0xffffff], polvere: [0x8a7a68, 0xc4b49a], neutro: [0xc8ccda, 0xffffff],
+    },
+    venti: { calda: [0x4a2a14, 0x8a5426, 0x643a1a, 0x2a170a, 0xffc46a], fredda: [0x16284c, 0x2f5290, 0x20396a, 0x0e1a34, 0x7fc4ff], rossa: [0x451424, 0x8a2a38, 0x641c2c, 0x260a14, 0xff7a5c], verde: [0x123a2c, 0x2a7050, 0x1c543c, 0x0a241a, 0x8fe08a], incanto: [0x2a1c52, 0x5a3f9a, 0x3c2a72, 0x180f32, 0xb09aff] },
+    presenta: { scala: 8, righe: 26, entra: 170, resta: 460, esce: 150, tinte: {
+      lui: [0xb9482f, 0x8e3020, 0xf08a5c], lei: [0x2f5fae, 0x224785, 0x7fb4f0], chierica: [0x3d7a72, 0x2a5a54, 0xa0e0c8], pietra: [0x5a6276, 0x434a5c, 0xb4bbcb], gladiatrice: [0x7a4f9a, 0x5a3876, 0xd0a4f0], fuochista: [0xb5651d, 0x8a4812, 0xffc06a], assassino: [0x2a3f68, 0x1a2946, 0x8ab0f0],
+    } },
+  },
+
   effetti: {
     fiamma:   { foglio: 'segnaposto/fiamma.png',   largo: 16,  alto: 24,  fps: 9, ripeti: true },
     freccia:  { foglio: 'segnaposto/freccia.png',  largo: 18,  alto: 5,   fps: 1 },

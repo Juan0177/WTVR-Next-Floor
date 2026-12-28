@@ -100,6 +100,16 @@ Quando si tocca una ulti, da sinistra entra una targa con il ritratto di chi la 
 
 Misure, tempi e scatti sono in `qte`, dentro `aspetto.js`; il posto è in `formati`. Dove è stretto si usa il nome breve della ulti, o solo i ritratti.
 
+## Le scene delle ulti e delle mosse
+
+Ogni ulti si apre con la presentazione a tutto schermo di chi la lancia, poi il resto della stanza sparisce dietro un fondale e la scena si svolge lì; i danni compaiono alla fine, e il fondale si chiude quando sono arrivati tutti.
+
+- Una scena nuova è una voce in `ULTI` di `coreografie.js`, con lo stesso nome che la ulti ha in `DATI`: `fondale` dice che cosa si vede dietro, `scena` che cosa succede. Una ulti senza la sua voce usa `comune`, che prende luce, segno e scossa da `ASPETTO.mosse`: funziona da sola, e la scena si può fare dopo.
+- Dentro una scena si usano solo gli attrezzi di `regia.js` (`G`): così chi esce a metà non lascia niente in giro, x2 vale anche lì e chi ha chiesto meno movimento non vede lampi.
+- Le forme sono piene, senza trasparenze: per sparire si assottigliano. Una prova lo controlla.
+- Durate e colori stanno in `ASPETTO.regia`. Una scena dura al massimo 2,2 secondi, presentazione esclusa.
+- La scena non decide niente: riceve chi attacca e i bersagli, e le regole hanno già fatto i conti.
+
 ## Gli stati e la legenda
 
 Sotto ai nemici ogni stato è un'icona con il suo numero: turni che restano, quanti ce ne sono, danni. Quelli dei personaggi stanno sopra di loro, in strisce larghe al massimo `strisciaStati`. Le stesse icone sono nella legenda, in alto a sinistra, che spiega solo quelle in scena in quel momento. Si apre e si chiude dal suo pulsante, con L o con il tasto View del controller, e la scelta resta nel browser. Se le voci sono troppe ci sono più pagine: un tocco passa alla prossima.
@@ -203,6 +213,8 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `parata.js` | La barra con cui l'Assassino para i colpi, e con cui chiunque si difende da un contrattacco |
 | `qte.js` | Il richiamo di lato dopo aver toccato una ulti |
 | `vestiti.js` | Mette addosso ai personaggi il gear che portano |
+| `regia.js` | Gli attrezzi per le scene d'attacco: forme piene, tagli, fendenti, onde, fondali, presentazioni, fermi immagine |
+| `coreografie.js` | Le scene: una per ogni ulti in `ULTI`, una per ogni mossa in `MOSSE` |
 | `luci.js` | La mappa delle luci a gradini |
 | `stanza.js` | Sfondo, personaggi, animazioni, effetti |
 | `mattoni.js` | Scritte, riquadri, icone e barre, usati da pannello e schermate |
