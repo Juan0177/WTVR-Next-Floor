@@ -196,7 +196,7 @@ const DATI = {
   // scalda: calore guadagnato dopo ogni azione.
   // mira: 'caso', l'id di un personaggio, 'healer' (a caso se nel party non c'è) oppure 'ferito' (chi ha meno vita in proporzione).
   // difesa: parte di ogni danno che non passa, tranne da quello puro. Chi è sbilanciato non ne ha, chi è maledetto ne ha meno (pattoSangue) e può finire sotto zero, cioè subire di più
-  // resiste: quanto toglie a un effetto, da 0 a 1; sotto zero lo subisce di più. fuoco: fiamme e braci. ritardo: di quanto le mosse allontanano il suo turno, vedi "tenacia" in generali
+  // resiste: quanto toglie a un effetto, da 0 a 1; sotto zero lo subisce di più. fuoco: fiamme, braci e i colpi di Fuoco della gilda; acqua, fulmine e natura: i colpi di quell'elemento. ritardo: di quanto le mosse allontanano il suo turno, vedi "tenacia" in generali
   // lastre: il vetro che ha addosso. Finché ne resta subisce meno danni, e solo un critico ne rompe una
   // cupola: lo scudo che ha addosso, da rompere con una mossa sola. riverbero: parte della vita massima che la luce toglie a tutto il party se una mossa forte non lo rompe. rinasce: si cura se resta con poca vita
   // barre: quante barre di vita ha; il danno che avanza da una non passa alla prossima. trono: finita una barra si siede e lascia combattere "chi", con quella parte della sua vita. Dalla seconda barra vale fase2, se non ha una soglia
@@ -717,6 +717,64 @@ const DATI = {
     },
   },
 
+  // Elementi: solo la squadra della gilda. Un colpo lascia sul nemico la traccia del suo elemento; un colpo di un elemento diverso la consuma e fa la reazione dei due, in qualunque ordine.
+  // molt: danno, sull'attacco di chi la innesca. "su" dice chi colpisce: 'bersaglio', 'tutti' o 'tracce' (chi è stato colpito e ogni nemico con una traccia).
+  // turni con molt: danni all'inizio di tanti turni del nemico. cura: parte della vita massima di ognuno in piedi. difesa: quanta ne perde il nemico, anche sotto lo zero, per tanti suoi turni.
+  // Risonanza: sale di 1 con una reazione diversa da quella prima, ripetendola si azzera. Al massimo la reazione dopo vale "molt" volte, poi si riparte da zero
+  elementi: {
+    reazioni: {
+      vapore:      { tra: ['fuoco', 'acqua'],     su: 'bersaglio', molt: 1.8 },
+      detonazione: { tra: ['fuoco', 'fulmine'],   su: 'tutti',     molt: 1.1 },
+      rogo:        { tra: ['fuoco', 'natura'],    su: 'bersaglio', molt: 1.0, turni: 3 },
+      conduzione:  { tra: ['acqua', 'fulmine'],   su: 'tracce',    molt: 1.3 },
+      fioritura:   { tra: ['acqua', 'natura'],    cura: 0.12 },
+      corrosione:  { tra: ['fulmine', 'natura'],  su: 'bersaglio', difesa: 0.3, turni: 2 },
+    },
+    risonanza: { massimo: 4, molt: 2 },
+  },
+
+  // La gilda: la seconda squadra, senza John e Jane. Sta a parte perché villaggio, negozio e salvataggi non la conoscono ancora.
+  // Le tabelle hanno la forma di quelle con lo stesso nome qui sopra; i personaggi delle due squadre non si scambiano. ruolo 'assalto': fa danni e innesca le reazioni.
+  // riaccende: la traccia resta anche dopo una reazione. scuda: scudo a tutti, in parti della vita massima di chi lo dà; non si somma a quello che c'è
+  gilda: {
+    massimo: 6,
+    personaggi: {
+      vera:   { ruolo: 'assalto', elemento: 'fuoco', vita: 85, attacco: 19, velocita: 108, colore: '#c4422b',
+                skill: ['dardo', 'innesco', 'vampata'], passiva: 'miccia' },
+      marina: { ruolo: 'tank', elemento: 'acqua', vita: 125, attacco: 10, velocita: 90, colore: '#2f6f9f',
+                skill: ['onda', 'marea', 'richiamo'], passiva: 'spruzzi' },
+    },
+    skill: {
+      dardo:    { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 1.0 },
+      innesco:  { costo: 1, bersaglio: 'nemico', molt: 1.5, riaccende: true },
+      vampata:  { costo: 1, bersaglio: 'tutti', molt: 0.8 },
+
+      onda:     { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.8 },
+      marea:    { costo: 1, bersaglio: 'party', scuda: 0.08 },
+      richiamo: { costo: 1, bersaglio: 'alleato', soloSe: true, provoca: true, riduce: 0.45 },
+    },
+    passive: {
+      miccia:  { danno: 0.3 },       // danno in più delle reazioni che innesca lei
+      spruzzi: { traccia: true },    // chi la colpisce si prende la sua traccia, se non ne ha già una
+    },
+    ulti: {
+      mezzogiorno: { di: 'vera', energia: 100, bersaglio: 'tutti', molt: 2.2 },
+      mareggiata:  { di: 'marina', energia: 100, bersaglio: 'tutti', molt: 1.5, scuda: 0.2 },
+    },
+    // I buff della torre che servono anche senza John e Jane, e quelli che ha solo questa squadra
+    buffTorre: ['incendio', 'esplosione', 'baseTotale', 'piuCritico', 'piuPunti', 'secondaVita', 'fusione', 'tempra', 'scorie', 'beniamini', 'colpoDiScena', 'facciaTosta', 'bis', 'crepa', 'pioggiaSchegge', 'puntoDebole',
+                'lente', 'eclissi', 'stellaCadente', 'occhialiScuri', 'cremaFredda', 'occhioAllenato', 'applausoPunto', 'copioneNuovo', 'chiamata'],
+    buff: {
+      catalizzatore: { bonus: 0.3, potenziato: { bonus: 0.5 } },
+      ariaCarica:    {},
+      accordo:       { livelli: 2, potenziato: { livelli: 3 } },
+      crescendo:     { punti: 1, potenziato: { punti: 2 } },
+      linfa:         { cura: 6, potenziato: { cura: 11 } },
+      conduttore:    { energia: 10, potenziato: { energia: 18 } },
+      cassaArmonica: { raro: true, molt: 3, potenziato: { molt: 4 } },
+    },
+  },
+
   // potenziato: valori dopo il potenziamento al piano di riposo (chi non lo ha non si può potenziare).
   // raro: esce solo dopo il guardiano.
   // richiede: il buff esce solo se si ha già almeno uno di quelli indicati, o se nel party c'è il personaggio indicato.
@@ -1155,6 +1213,45 @@ const TESTI = {
   en: {
     sigla: 'EN', decimale: '.',
     personaggi: { lui: { nome: 'John' }, lei: { nome: 'Jane' }, chierica: { nome: 'Clara', classe: 'Priestess' }, pietra: { nome: 'Rocco', classe: 'Stone Guardian' }, gladiatrice: { nome: 'Livia', classe: 'Gladiatrix' }, fuochista: { nome: 'Brando', classe: 'Stoker' }, assassino: { nome: 'Elio', classe: 'Assassin' } },
+    gilda: {
+      personaggi: { vera: { nome: 'Vera', classe: 'Pyromancer' }, marina: { nome: 'Marina', classe: 'Paladin' } },
+      elementi: { fuoco: 'Fire', acqua: 'Water', fulmine: 'Lightning', natura: 'Nature' },
+      skill: {
+        dardo:    { nome: 'Firebolt', testo: '{danno} damage.' },
+        innesco:  { nome: 'Kindle', testo: '{danno} damage. The Fire trace stays even after a reaction.' },
+        vampata:  { nome: 'Flame Wave', testo: '{danno} damage to all enemies.' },
+        onda:     { nome: 'Wave Strike', testo: '{danno} damage.' },
+        marea:    { nome: 'Guarding Tide', testo: 'Everyone gets a shield of {scudo}. It does not add to the one they have.' },
+        richiamo: { nome: 'Call of the Tide', testo: 'Until her next turn, single-target hits go to her and she takes {percentoRiduce}% less damage.' },
+      },
+      passive: {
+        miccia:  { nome: 'Short Fuse', testo: 'Reactions she triggers deal +{percento}% damage.' },
+        spruzzi: { nome: 'Sea Spray', testo: 'Whoever hits her gets a Water trace, unless they already have a trace.' },
+      },
+      ulti: {
+        mezzogiorno: { nome: 'High Noon', testo: '{danno} damage to all enemies.' },
+        mareggiata:  { nome: 'Storm Surge', testo: '{danno} damage to all enemies. Everyone gets a shield of {scudo}.' },
+      },
+      traccia: { nome: 'Trace', testo: 'A hit leaves its element on the enemy. A hit of another element uses it up and triggers a reaction.' },
+      risonanza: { nome: 'Resonance', testo: '+1 for each reaction different from the one before. Repeating one resets it. At {massimo}, the next reaction is worth x{molt}.' },
+      reazioni: {
+        vapore:      { nome: 'Steam Burst', testo: '{percento}% of attack as damage to one enemy.' },
+        detonazione: { nome: 'Detonation', testo: '{percento}% of attack as damage to all enemies.' },
+        rogo:        { nome: 'Blaze', testo: '{percento}% of attack as damage at the start of the enemy\'s next {turni} turns.' },
+        conduzione:  { nome: 'Conduction', testo: '{percento}% of attack as damage to the enemy hit and to every enemy with a trace.' },
+        fioritura:   { nome: 'Bloom', testo: 'Heals everyone for {percento}% of their health.' },
+        corrosione:  { nome: 'Corrosion', testo: 'Takes {percento}% off the enemy\'s defense for {turni} turns, even below zero.' },
+      },
+      buff: {
+        catalizzatore: { nome: 'Catalyst', testo: 'Reactions deal +{percentoBonus}% damage.' },
+        ariaCarica:    { nome: 'Charged Air', testo: 'Every enemy starts the fight with a random trace.' },
+        accordo:       { nome: 'Opening Chord', testo: 'You start each fight with {livelli} Resonance.' },
+        crescendo:     { nome: 'Crescendo', testo: 'When Resonance is full: points +{punti}.' },
+        linfa:         { nome: 'Sap', testo: 'Each reaction heals the most wounded ally for {cura}.' },
+        conduttore:    { nome: 'Live Wire', testo: 'Whoever triggers a reaction gains {energia} energy.' },
+        cassaArmonica: { nome: 'Sounding Board', testo: 'At full Resonance, the next reaction is worth x{molt}.' },
+      },
+    },
     skill: {
       fendente:      { nome: 'Slash', testo: '{danno} damage.' },
       affondo:       { nome: 'Lunge', testo: '{danno} damage, x{moltMarchiato} if marked. Uses 1 mark.',
@@ -1698,6 +1795,45 @@ const TESTI = {
   it: {
     sigla: 'IT', decimale: ',',
     personaggi: { lui: { nome: 'John' }, lei: { nome: 'Jane' }, chierica: { nome: 'Clara', classe: 'Sacerdotessa' }, pietra: { nome: 'Rocco', classe: 'Guardiano di pietra' }, gladiatrice: { nome: 'Livia', classe: 'Gladiatrice' }, fuochista: { nome: 'Brando', classe: 'Fuochista' }, assassino: { nome: 'Elio', classe: 'Assassino' } },
+    gilda: {
+      personaggi: { vera: { nome: 'Vera', classe: 'Piromante' }, marina: { nome: 'Marina', classe: 'Paladina' } },
+      elementi: { fuoco: 'Fuoco', acqua: 'Acqua', fulmine: 'Fulmine', natura: 'Natura' },
+      skill: {
+        dardo:    { nome: 'Dardo di fuoco', testo: '{danno} danni.' },
+        innesco:  { nome: 'Innesco', testo: '{danno} danni. La traccia di Fuoco resta anche dopo una reazione.' },
+        vampata:  { nome: 'Vampata', testo: '{danno} danni a tutti i nemici.' },
+        onda:     { nome: 'Colpo d\'onda', testo: '{danno} danni.' },
+        marea:    { nome: 'Marea protettiva', testo: 'Tutti ricevono uno scudo di {scudo}. Non si somma a quello che hanno.' },
+        richiamo: { nome: 'Richiamo della marea', testo: 'Fino al suo prossimo turno i colpi a bersaglio singolo vanno su di lei e subisce il {percentoRiduce}% di danni in meno.' },
+      },
+      passive: {
+        miccia:  { nome: 'Miccia corta', testo: 'Le reazioni innescate da lei fanno +{percento}% danni.' },
+        spruzzi: { nome: 'Spruzzi', testo: 'Chi la colpisce si prende una traccia di Acqua, se non ne ha già una.' },
+      },
+      ulti: {
+        mezzogiorno: { nome: 'Mezzogiorno di fuoco', testo: '{danno} danni a tutti i nemici.' },
+        mareggiata:  { nome: 'Mareggiata', testo: '{danno} danni a tutti i nemici. Tutti ricevono uno scudo di {scudo}.' },
+      },
+      traccia: { nome: 'Traccia', testo: 'Un colpo lascia il suo elemento sul nemico. Un colpo di un altro elemento la consuma e fa scattare una reazione.' },
+      risonanza: { nome: 'Risonanza', testo: '+1 per ogni reazione diversa da quella prima. Ripetendola si azzera. A {massimo}, la prossima reazione vale x{molt}.' },
+      reazioni: {
+        vapore:      { nome: 'Vapore', testo: '{percento}% dell\'attacco in danni a un nemico.' },
+        detonazione: { nome: 'Detonazione', testo: '{percento}% dell\'attacco in danni a tutti i nemici.' },
+        rogo:        { nome: 'Rogo', testo: '{percento}% dell\'attacco in danni all\'inizio dei prossimi {turni} turni del nemico.' },
+        conduzione:  { nome: 'Conduzione', testo: '{percento}% dell\'attacco in danni al nemico colpito e a tutti quelli con una traccia.' },
+        fioritura:   { nome: 'Fioritura', testo: 'Cura tutti del {percento}% della loro vita.' },
+        corrosione:  { nome: 'Corrosione', testo: 'Toglie al nemico il {percento}% di difesa per {turni} turni, anche sotto zero.' },
+      },
+      buff: {
+        catalizzatore: { nome: 'Catalizzatore', testo: 'Le reazioni fanno +{percentoBonus}% danni.' },
+        ariaCarica:    { nome: 'Aria carica', testo: 'Ogni nemico inizia lo scontro con una traccia a caso.' },
+        accordo:       { nome: 'Accordo iniziale', testo: 'Ogni scontro inizia con {livelli} Risonanza.' },
+        crescendo:     { nome: 'Crescendo', testo: 'Quando la Risonanza è piena: punti +{punti}.' },
+        linfa:         { nome: 'Linfa', testo: 'Ogni reazione cura di {cura} l\'alleato più ferito.' },
+        conduttore:    { nome: 'Filo scoperto', testo: 'Chi innesca una reazione guadagna {energia} energia.' },
+        cassaArmonica: { nome: 'Cassa armonica', testo: 'A Risonanza piena, la prossima reazione vale x{molt}.' },
+      },
+    },
     skill: {
       fendente:      { nome: 'Fendente', testo: '{danno} danni.' },
       affondo:       { nome: 'Affondo', testo: '{danno} danni, x{moltMarchiato} se è marchiato. Consuma 1 marchio.',
@@ -2246,7 +2382,7 @@ for (const testi of Object.values(TESTI)) for (const [id, { piccolo, ramo, stat 
 // traduci('it', 'skill.affondo.testo', { danno: 34, moltMarchiato: 2 })
 // {lui}, {lei}, {chierica}, {pietra}, {gladiatrice} e {fuochista} sono i nomi dei personaggi: quelli predefiniti, se chi chiama non ne passa altri
 function traduci(lingua, chiave, valori) {
-  const nomi = Object.entries(TESTI[lingua].personaggi).map(([id, p]) => [id, p.nome]);
+  const nomi = Object.entries({ ...TESTI[lingua].personaggi, ...TESTI[lingua].gilda.personaggi }).map(([id, p]) => [id, p.nome]);
   valori = { ...Object.fromEntries(nomi), ...valori };
   const testo = chiave.split('.').reduce((o, k) => o[k], TESTI[lingua]);
   return testo.replace(/\{(\w+)\}/g, (_, k) =>
@@ -2271,7 +2407,9 @@ function traduci(lingua, chiave, valori) {
    semplice. iniziaRun() li legge per creare la run, incassa() vi riporta i
    guadagni: si può chiamare dopo ogni mossa, aggiunge solo ciò che manca.
    ===================================================================== */
-function creaRegole(D) {
+function creaRegole(DATI) {
+  // Le mosse e i personaggi della gilda si leggono come gli altri. idStoria: chi c'è già nel villaggio, i soli che finiscono nei progressi
+  const D = { ...DATI, ...Object.fromEntries(['personaggi', 'skill', 'passive', 'ulti', 'buff'].map(k => [k, { ...DATI[k], ...DATI.gilda[k] }])) }, idStoria = Object.keys(DATI.personaggi);
   const G = D.generali;
   const EPS = 1e-6;
 
@@ -2296,21 +2434,23 @@ function creaRegole(D) {
   // La media delle skill di un personaggio: serve a misurare quanto è forte
   const piuMosse = (s, e) => { const { skill } = D.personaggi[e.id]; return skill.reduce((t, id) => t + piuSkill(s, id), 0) / skill.length; };
   const fuocoDanno = s => fisso(s, G.fuocoDanno);
+  const mediaCritici = (s, e) => 1 + Math.max(0, Math.min(1, probCritico(s, e))) * (moltCritico(s, e) - 1);   // per i danni che non fanno critico: quanto rende in media
   // Le braci bruciano con l'attacco di chi le accende, anche se nel frattempo è caduto
   const braciMassime = s => G.braci.massimo + nodo(s, 'lettoBraci', 'massimo', 0);
   function dannoBraci(s, quante) {
     if (!quante) return 0;
-    const e = diRuolo(s, 'dot'), critici = 1 + Math.min(1, probCritico(s, e)) * (moltCritico(s, e) - 1);
-    return quante * e.attacco * G.braci.molt * piuSkill(s, 'spargiBraci') * critici * (1 + (ha(s, 'carboneBuono') ? valore(s, 'carboneBuono').bonus : 0));
+    const e = diRuolo(s, 'dot');
+    return quante * e.attacco * G.braci.molt * piuSkill(s, 'spargiBraci') * mediaCritici(s, e) * (1 + (ha(s, 'carboneBuono') ? valore(s, 'carboneBuono').bonus : 0));
   }
   const brucia = n => n.fuoco > 0 || n.braci > 0;
   // Difesa e resistenze di un nemico in questo momento
   const passaInMedia = tipo => 1 - (D.nemici[tipo].difesa || 0) * (1 - G.difesaAperta);   // quanto danno passa in media, contando i colpi a difesa aperta
-  const difesa = n => (n.sbilanciato ? 0 : D.nemici[n.tipo].difesa || 0) - (n.maledetto ? D.tratti.pattoSangue.difesa : 0);
-  const resisteFuoco = n => D.nemici[n.tipo].resiste?.fuoco || 0;
+  const difesa = n => (n.sbilanciato ? 0 : D.nemici[n.tipo].difesa || 0) - (n.maledetto ? D.tratti.pattoSangue.difesa : 0) - (n.corroso ? REAZIONI.corrosione.difesa : 0);
+  const resiste = (n, elemento) => D.nemici[n.tipo].resiste?.[elemento] || 0;   // a un elemento o a un effetto, da 1 (non lo sente) in giù: sotto lo zero ne è debole
+  const resisteFuoco = n => resiste(n, 'fuoco');
   const resisteRitardo = n => 1 - (1 - (D.nemici[n.tipo].resiste?.ritardo || 0)) * G.tenacia.resta ** n.tenacia;
   const dannoBruciando = (s, n) => ((n.fuoco > 0 ? fuocoDanno(s) : 0) + dannoBraci(s, n.braci)) * (1 - resisteFuoco(n));
-  const soffre = n => brucia(n) || n.ferita > 0;   // perde vita all'inizio del suo turno
+  const soffre = n => brucia(n) || n.ferita > 0 || n.rogo > 0;   // perde vita all'inizio del suo turno
   function valoriDi(s, id, conPotenziamento) {
     const v = { ...D.buff[id], ...(conPotenziamento && D.buff[id].potenziato) };
     for (const k of ['danno', 'cura']) if (v[k]) v[k] = fisso(s, v[k]);
@@ -2330,7 +2470,7 @@ function creaRegole(D) {
   const sinergieDi = ids => Object.keys(D.sinergie).filter(id => D.sinergie[id].tra.every(chi => ids.includes(chi)));
   const valoriSinergia = id => ({ ...D.sinergie[id], percento: Math.round((D.sinergie[id].fiaccaTutti || 0) * 100), percentoPrima: Math.round(G.braci.fiaccaTutti * 100), percentoBlocco: Math.round((D.sinergie[id].blocco || 0) * 100) });
   // Chi la spalla tiene d'occhio: il tank, o John se il tank non c'è o è a terra
-  const compagno = s => { const t = diRuolo(s, 'tank'); return t?.pv > 0 ? t : unita(s, 'lui'); };
+  const compagno = s => { const t = diRuolo(s, 'tank'); return t?.pv > 0 ? t : unita(s, 'lui') || vivi(s.eroi)[0] || s.eroi[0]; };
   const intervallo = u => G.durataRound * 100 / u.velocita;
   const puntiMassimi = s => G.puntiBase + s.eroi.length * G.puntiPerPersonaggio + (ha(s, 'piuPunti') ? valore(s, 'piuPunti').punti : 0);
   // Statistiche in più dai nodi: nodi è l'elenco di quelli sbloccati
@@ -2380,6 +2520,9 @@ function creaRegole(D) {
   const usiAgguato = D.skill.agguato.apposta;
   const usiPassiva = (s, id) => ({ fuoriTurno: nodo(s, 'terzaRisposta', 'colpi', D.passive.fuoriTurno.colpi), guardia: nodo(s, 'guardiaDoppia', 'colpi', 1), copertura: nodo(s, 'coperturaDoppia', 'colpi', 1) }[id] || 0);   // 0: non si ricarica
   const senzaEffetti = { guardia: 0, copertura: 0, scudo: 0, benedetto: 0, provoca: 0, granito: 0, ultima: '', schiena: 0, ancora: 0, fuoriTurno: 0, agguato: 0, raffica: 0, protetto: 0, filo: 0, cerone: 0, certo: 0, sconforto: 0 };   // quello che un eroe può avere addosso in uno scontro
+  const { reazioni: REAZIONI, risonanza: RISONANZA } = D.elementi, ELEMENTI = [...new Set(Object.values(REAZIONI).flatMap(k => k.tra))];
+  // Quello che le reazioni lasciano su un nemico. C'è solo quando gioca la squadra della gilda, così le run di John e Jane hanno la forma di sempre
+  const senzaTracce = { traccia: '', rogo: 0, rogoTurni: 0, corroso: 0 };
   // Vita curata in parti di quella massima
   const curaTratto = (s, ev, u, id) => { if (u?.pv > 0 && haTratto(s, id)) cura(ev, u, Math.round(u.pvMax * D.tratti[id].cura)); };
   const intesaMassima = s => ha(s, 'intesaAlta') ? valore(s, 'intesaAlta').massimo : G.intesaMassima;
@@ -2497,14 +2640,15 @@ function creaRegole(D) {
 
   // --- Run e piani -----------------------------------------------------
   // p: i progressi. daGuardiano: riparte dalla regione, dal piano e dai buff salvati, se ci sono
-  function nuovaRun(seme, p = nuoviProgressi(), daGuardiano = false, regione = idRegioni[0], ondata = 0, tomba = null) {   // ondata: 0 nella torre. tomba: di chi è l'ombra da affrontare, o PROVA
+  function nuovaRun(seme, p = nuoviProgressi(), daGuardiano = false, regione = idRegioni[0], ondata = 0, tomba = null, gilda = null) {   // ondata: 0 nella torre. tomba: di chi è l'ombra da affrontare, o PROVA. gilda: chi c'è nella seconda squadra, se è lei a giocare
     const s = { seme: seme | 0, regione, ondata, tomba, misura: null, piano: 0, gruppo: 0, buff: [], potenziati: [], offerta: [], strade: [], premio: null, ripartenza: null, roundPrecedenti: 0, contatore: 0,
                 nemici: [], punti: 0, energia: 0, intesa: 0, basePotenziata: false, tempo: 0, attore: null, fase: 'avanza', parata: null, contro: null,
                 favore: 0, reazione: 0, noia: 0, bis: false, trono: null, allineati: false, prove: p.prove, ulti: p.ulti,
-                nodi: [...p.nodi], tratti: [...p.tratti], livelliSkill: Object.fromEntries(Object.entries(D.personaggi).flatMap(([id, d]) => d.skill.map(k => [k, livelloSkill(p, id, k)]))), scalati: { ...p.scalati }, trovati: null, saliti: [], vinti: { ...p.vinti }, completate: { ...p.completate }, ombre: { ...p.ombre }, uniciPresi: uniciPresi(p),
+                nodi: p.nodi.filter(id => !gilda || gilda.includes(D.nodi[id].ramo)), tratti: p.tratti.filter(id => !gilda || gilda.includes(D.tratti[id].per)), livelliSkill: Object.fromEntries((gilda || idStoria).flatMap(id => D.personaggi[id].skill.map(k => [k, livelloSkill(p, id, k)]))), scalati: { ...p.scalati }, trovati: null, saliti: [], vinti: { ...p.vinti }, completate: { ...p.completate }, ombre: { ...p.ombre }, uniciPresi: uniciPresi(p),
                 guadagni: { oroNemici: 0, oroPiani: 0, oroUnici: 0, oroOndate: 0, essenzaCapi: 0, essenzaBuff: 0, essenzaOmbre: 0, lacrime: 0, medaglie: 0, pergamene: 0, esperienza: 0, pezzo: null }, incassato: { esperienza: 0, oro: 0, essenza: 0, lacrime: 0, medaglie: 0, pergamene: 0 } };
+    if (gilda) Object.assign(s, { gilda: true, risonanza: 0, ultimaReazione: '', ripartenza: p.ripartenza && copia(p.ripartenza) });   // la ripartenza è di John e Jane: torna com'era
     const riparte = daGuardiano && p.ripartenza;
-    s.eroi = (riparte ? [...idProtagonisti, ...compagniRipartenza(p)] : squadra(p)).map(id => {
+    s.eroi = (gilda || (riparte ? [...idProtagonisti, ...compagniRipartenza(p)] : squadra(p))).map(id => {
       const basi = statisticheBase(p, id), livello = livelloEroe(p, id), { vita, ...resto } = alLivello(basi, livello);
       return { id, tipo: id, lato: 'eroi', livello, esperienza: p.esperienza[id], effetto: effettoDi(p, id), energia: 0, energiaMassima: energiaPropriaMassima(p.nodi, id), pv: vita, pvMax: vita, basi, rialzato: 0, ...senzaEffetti, ...resto };   // rialzato: Alba lo ha già rimesso in piedi in questo scontro, e resta anche se ricade
     });
@@ -2592,6 +2736,9 @@ function creaRegole(D) {
       if (healer(s) && haNodo(s, 'scudoIniziale')) e.scudo = Math.round(massimoScudo(s) * D.nodi.scudoIniziale.parte);
     }
     for (const tipo of gruppo(s).nemici) creaNemico(s, tipo);
+    if (!s.gilda) return;
+    Object.assign(s, { risonanza: ha(s, 'accordo') ? valore(s, 'accordo').livelli : 0, ultimaReazione: '' });
+    if (ha(s, 'ariaCarica')) for (const n of s.nemici) n.traccia = ELEMENTI[Math.floor(casuale(s) * ELEMENTI.length)];
   }
 
   // --- Strade: da dove passare per il prossimo piano -------------------
@@ -2711,6 +2858,7 @@ function creaRegole(D) {
       pv, pvMax: pv, attacco: d.attacco * p.danno, velocita: d.velocita,
       marchiato: 0, sbilanciato: 0, fuoco: 0, braci: 0, calore: 0, inCarica: false, faseDue: false, turni: 0, mira: null, maledetto: 0, tenacia: 0, lastre: d.lastre || 0, scudo: Math.round((d.cupola || 0) * p.vita), barra: 1, posa: 0, ferita: 0, esposto: 0, sfida: 0,   // sfida: turni in cui attacca ancora solo la sua mira
     };
+    if (s.gilda) Object.assign(n, senzaTracce);
     n.attesa = intervallo(n);
     scegliMira(s, n);
     s.nemici.push(n);
@@ -2790,7 +2938,13 @@ function creaRegole(D) {
     }
 
     ev.push({ tipo: 'turno', id: u.id });
-    if (u.ferita) {
+    if (u.rogo) {
+      const { rogo, rogoTurni } = u;
+      cambia(ev, u, { rogoTurni: rogoTurni - 1, rogo: rogoTurni > 1 ? rogo : 0 });
+      infliggi(s, u, rogo, ev, { reazione: 'rogo' });
+      chiudiMossa(s, ev);
+    }
+    if (u.pv > 0 && u.ferita) {
       const { ferita } = u;
       cambia(ev, u, { ferita: 0 });
       infliggi(s, u, ferita, ev, { ferita: true, passa: true });
@@ -2948,6 +3102,7 @@ function creaRegole(D) {
   }
   // offerta: presente finché il buff raro non è stato scelto
   function salvaRipartenza(s, offerta) {
+    if (s.gilda) return;
     s.ripartenza = { regione: s.regione, piano: s.piano + 1, ulti: s.ulti, compagni: s.eroi.filter(e => !protagonista(e)).map(e => e.id), buff: [...s.buff], energia: s.energia, energie: Object.fromEntries(s.eroi.filter(e => ultiDi(e.id)).map(e => [e.id, e.energia])),
                      roundPrecedenti: s.roundPrecedenti, ...(offerta && { offerta }) };
   }
@@ -2955,7 +3110,7 @@ function creaRegole(D) {
   // Battuto il boss: i buff si vendono, la ripartenza si azzera e arriva un pezzo unico, o oro se sono finiti
   function premioFinale(s) {
     for (const id of s.buff) s.guadagni.essenzaBuff += D.guadagni.essenzaBuff[D.buff[id].raro ? 'raro' : 'normale'];
-    s.ripartenza = null;
+    if (!s.gilda) s.ripartenza = null;
     s.completate[s.regione]++;
     const restano = uniciDi(s.regione).filter(id => !s.uniciPresi.includes(id));
     if (restano.length) s.guadagni.pezzo = restano[Math.floor(casuale(s) * restano.length)];
@@ -2980,7 +3135,7 @@ function creaRegole(D) {
   function mazzoBuff(s, raro, categoria) {
     return Object.keys(D.buff).filter(id => {
       const b = D.buff[id];
-      return !ha(s, id) && !!b.raro === raro && (!categoria || categoriaDi(id) === categoria) && (!b.per || s.eroi.some(e => e.id === b.per)) &&
+      return !ha(s, id) && (id in DATI.gilda.buff ? !!s.gilda : !s.gilda || DATI.gilda.buffTorre.includes(id)) && !!b.raro === raro && (!categoria || categoriaDi(id) === categoria) && (!b.per || s.eroi.some(e => e.id === b.per)) &&
         (!b.regione || b.regione === s.regione) && (!b.ulti || b.ulti.includes(s.ulti)) && (!b.richiede || b.richiede.some(x => ha(s, x) || s.eroi.some(e => e.id === x)));
     });
   }
@@ -3059,7 +3214,7 @@ function creaRegole(D) {
   // Finita una barra di vita, comincia la prossima, piena: il danno in più si perde. Quello che aveva addosso sparisce
   function barraDopo(s, ev, n, tipo) {
     const f = D.nemici[n.tipo].fase2;
-    cambia(ev, n, { pv: n.pvMax, barra: n.barra + 1, turni: 0, inCarica: false, marchiato: 0, sbilanciato: 0, fuoco: 0, braci: ha(s, 'luciRibalta') ? n.braci : Math.min(n.braci, nodo(s, 'braceCova', 'braci', 0)), esposto: 0, posa: 0, ferita: 0, maledetto: 0, ...(f && !f.soglia && { faseDue: true, velocita: f.velocita }) }, tipo);
+    cambia(ev, n, { pv: n.pvMax, barra: n.barra + 1, turni: 0, inCarica: false, marchiato: 0, sbilanciato: 0, fuoco: 0, braci: ha(s, 'luciRibalta') ? n.braci : Math.min(n.braci, nodo(s, 'braceCova', 'braci', 0)), esposto: 0, posa: 0, ferita: 0, maledetto: 0, ...(s.gilda && senzaTracce), ...(f && !f.soglia && { faseDue: true, velocita: f.velocita }) }, tipo);
     if (scudoMassimo(s, n)) cambia(ev, n, { scudo: scudoMassimo(s, n) }, 'scudoRialzato');
     if (ha(s, 'cambioScena')) cambiaEnergia(s, ev, valore(s, 'cambioScena').energia);
     const spalla = diRuolo(s, 'spalla');
@@ -3187,6 +3342,7 @@ function creaRegole(D) {
     if (k.affila) danno *= 1 + k.affila * eroe.filo;
     if (eroe && eroe.scudo > 0 && ha(s, 'scudoForza')) danno *= 1 + valore(s, 'scudoForza').bonus;
     if (bersaglio) {
+      if (eroe && elementoDi(eroe)) danno *= 1 - resiste(bersaglio, elementoDi(eroe));
       if (k.raffredda && ha(s, 'chocTermico')) danno *= 1 + Math.min(bersaglio.calore, raffredda(s, k)) * valore(s, 'chocTermico').bonus;
       if (bersaglio.sbilanciato && eroe && eroe.id === 'lei') danno *= G.moltSbilanciato;
       if (bersaglio.marchiato && k.moltMarchiato) danno *= k.moltMarchiato;
@@ -3200,19 +3356,80 @@ function creaRegole(D) {
   const dannoPrevisto = (s, idSkill, b) => mossa(idSkill).conto ? dannoConto(s) :
     Math.round(dannoSkill(s, unita(s, D.ulti[idSkill]?.di ?? s.attore), idSkill, b) * riduzione(s, b));
 
+  // --- Elementi e reazioni ----------------------------------------------
+  const elementoDi = e => D.personaggi[e.id].elemento;
+  // Le reazioni che una mossa farebbe adesso su quei nemici, senza cambiare niente. Ognuna una volta sola per mossa, anche con più nemici.
+  // colpi: danno prima di quello che il nemico toglie o aggiunge. risonanza: quella che resta dopo
+  function reazioniDi(s, eroe, idSkill, bersagli) {
+    const mio = eroe && elementoDi(eroe), colpiti = vivi(bersagli), per = {};
+    if (!s.gilda || !mio || !mossa(idSkill).molt) return [];
+    for (const n of colpiti) if (n.traccia && n.traccia !== mio) (per[Object.keys(REAZIONI).find(id => REAZIONI[id].tra.includes(mio) && REAZIONI[id].tra.includes(n.traccia))] ??= []).push(n);
+    const miccia = D.passive[D.personaggi[eroe.id].passiva].danno || 0, catalizza = ha(s, 'catalizzatore') ? valore(s, 'catalizzatore').bonus : 0;
+    const forza = eroe.attacco * piuSkill(s, idSkill) * mediaCritici(s, eroe) * (1 + miccia + catalizza) * tifo(s) * grinta(eroe);
+    let { risonanza, ultimaReazione } = s;
+    return Object.entries(per).map(([id, su]) => {
+      const k = REAZIONI[id], doppia = risonanza >= RISONANZA.massimo, volte = !doppia ? 1 : ha(s, 'cassaArmonica') ? valore(s, 'cassaArmonica').molt : RISONANZA.molt;
+      risonanza = doppia || id === ultimaReazione ? 0 : risonanza + 1;
+      ultimaReazione = id;
+      const presi = k.su === 'tutti' ? vivi(s.nemici) : k.su === 'tracce' ? vivi(s.nemici).filter(n => n.traccia || colpiti.includes(n)) : k.su ? su : [];
+      const colpi = presi.map(n => ({ n, danno: k.molt ? forza * k.molt * volte * (1 - k.tra.reduce((t, e) => t + resiste(n, e), 0) / 2) : 0 }));
+      return { id, su, doppia, risonanza, colpi, turni: k.molt ? k.turni || 0 : (k.turni || 0) * volte, cura: (k.cura || 0) * volte };
+    });
+  }
+  // Per l'interfaccia: { reazione, doppia, colpi: [{ id, danno }], rogo, corrode, cura: [{ id, cura }] }. rogo: danno a ogni turno del nemico colpito. corrode: per quanti turni subisce di più
+  const reazioniPreviste = (s, idSkill, bersagli) => reazioniDi(s, unita(s, mossa(idSkill).di ?? s.attore), idSkill, bersagli).map(r => {
+    const { molt } = REAZIONI[r.id], danni = r.colpi.map(({ n, danno }) => ({ id: n.id, danno: Math.max(1, Math.round(danno * riduzione(s, n))) }));
+    return { reazione: r.id, doppia: r.doppia, risonanza: r.risonanza, colpi: molt && !r.turni ? danni : [], rogo: molt && r.turni ? danni[0].danno : 0, corrode: molt ? 0 : r.turni,
+             cura: r.cura ? vivi(s.eroi).map(e => ({ id: e.id, cura: Math.min(e.pvMax - e.pv, Math.round(e.pvMax * r.cura)) })) : [] };
+  });
+  // Su chi arriva una mossa, se si sceglie quel nemico
+  const colpitiCon = (s, idSkill, b) => (mossa(idSkill).bersaglio === 'tutti' || (D.skill[idSkill] && colpisceTutti(s, idSkill)) ? vivi(s.nemici) : [b]);
+  // Il danno delle reazioni che arriva subito a un nemico: per uno scudo conta insieme alla mossa
+  const dannoReazioni = (s, idSkill, b) => (!s.gilda ? 0 : reazioniDi(s, unita(s, mossa(idSkill).di ?? s.attore), idSkill, colpitiCon(s, idSkill, b)).filter(r => !r.turni).flatMap(r => r.colpi).filter(c => c.n === b).reduce((t, c) => t + c.danno, 0));
+  // Un nemico colpito perde la traccia che ha reagito, o prende quella di chi lo colpisce. barra: quella che aveva prima del colpo, perché con una nuova sparisce tutto
+  function segna(ev, eroe, k, n, reazioni, barra) {
+    if (n.pv <= 0 || n.barra !== barra) return;
+    const traccia = reazioni.some(r => r.su.includes(n)) && !k.riaccende ? '' : elementoDi(eroe);
+    if (traccia !== n.traccia) cambia(ev, n, { traccia });
+  }
+  // Dopo i colpi della mossa
+  function reagiscono(s, ev, eroe, reazioni) {
+    for (const { id, doppia, risonanza, colpi, turni, cura: parte } of reazioni) {
+      Object.assign(s, { risonanza, ultimaReazione: id });
+      ev.push({ tipo: 'reazione', reazione: id, id: eroe.id, bersagli: colpi.map(c => c.n.id), doppia, risonanza });
+      for (const { n, danno } of colpi) {
+        if (n.pv <= 0) continue;
+        if (!turni) infliggi(s, n, danno, ev, { reazione: id });
+        else if (danno) cambia(ev, n, { rogo: Math.max(n.rogo, Math.round(danno)), rogoTurni: turni });
+        else cambia(ev, n, { corroso: Math.max(n.corroso, turni) });
+      }
+      if (parte) for (const e of vivi(s.eroi)) cura(ev, e, Math.round(e.pvMax * parte));
+      if (ha(s, 'linfa') && vivi(s.eroi).length) cura(ev, piuFeriti(s)[0], valore(s, 'linfa').cura);
+      if (ha(s, 'conduttore')) cambiaEnergiaPropria(ev, eroe, valore(s, 'conduttore').energia);
+      if (ha(s, 'crescendo') && risonanza === RISONANZA.massimo) cambiaPunti(s, ev, valore(s, 'crescendo').punti);
+    }
+  }
+  const valoriReazione = id => { const k = REAZIONI[id]; return { ...k, percento: Math.round((k.molt || k.cura || k.difesa) * 100) }; };
+  // Lo scudo che una mossa dà a tutti
+  const quantoScuda = (s, eroe, id) => Math.round(eroe.pvMax * mossa(id).scuda * piuSkill(s, id));
+  function scudaTutti(s, ev, eroe, id) {
+    const scudo = quantoScuda(s, eroe, id);
+    for (const e of vivi(s.eroi)) if (scudo > e.scudo) cambia(ev, e, { scudo }, 'scudo', { valore: scudo - e.scudo });
+  }
+
   // Come dannoPrevisto, più chi colpisce insieme: per uno scudo conta tutta la mossa
   function dannoIntero(s, idSkill, b) {
     const spalla = diRuolo(s, 'spalla'), insieme = mossa(idSkill).insieme && compagno(s).pv > 0 ? dannoInsiemeA(s) : 0;
     const raffica = D.skill[idSkill]?.molt && spalla && spalla.id !== s.attore && spalla.pv > 0 && spalla.raffica ? dannoFuoriTurno(s, spalla, D.ulti[ultiDi(spalla.id)].moltRaffica) : 0;
-    return dannoPrevisto(s, idSkill, b) + Math.round((insieme + raffica + scoppio(s, idSkill)) * riduzione(s, b));
+    return dannoPrevisto(s, idSkill, b) + Math.round((insieme + raffica + scoppio(s, idSkill, b)) * riduzione(s, b));
   }
-  // L'esplosione di Big Bang che segue quella ulti: non fa mai critico
-  const scoppio = (s, idSkill) => (mossa(idSkill).combinata ? dannoBigBang(s) : 0);
+  // L'esplosione di Big Bang che segue quella ulti, o le reazioni: non fanno mai critico
+  const scoppio = (s, idSkill, b) => (mossa(idSkill).combinata ? dannoBigBang(s) : 0) + dannoReazioni(s, idSkill, b);
   // Cosa succede a uno scudo, o a chi rinasce, con quella mossa: 'rompe', 'critico' (solo se fa critico) o 'regge'; 'cade' o 'rinasce'. null se non c'è niente da dire
   function esitoColpo(s, idSkill, b) {
     const k = mossa(idSkill);
     if ((!k.molt && !k.conto) || b.lato !== 'nemici' || b.pv <= 0) return null;
-    const sicuro = k.combinata ? haNodo(s, 'ultiCritica') : unita(s, k.di ?? s.attore)?.certo > 0, pieno = dannoIntero(s, idSkill, b), fisso = scoppio(s, idSkill) * riduzione(s, b), critico = (pieno - fisso) * moltCritico(s, k.combinata ? null : unita(s, k.di ?? s.attore), b) + fisso;
+    const sicuro = k.combinata ? haNodo(s, 'ultiCritica') : unita(s, k.di ?? s.attore)?.certo > 0, pieno = dannoIntero(s, idSkill, b), fisso = scoppio(s, idSkill, b) * riduzione(s, b), critico = (pieno - fisso) * moltCritico(s, k.combinata ? null : unita(s, k.di ?? s.attore), b) + fisso;
     if (b.scudo > 0 && !k.conto) return pieno >= b.scudo || (critico >= b.scudo && sicuro) ? 'rompe' : critico >= b.scudo ? 'critico' : 'regge';
     if (!D.nemici[b.tipo].rinasce) return null;
     return pieno >= b.pv ? 'cade' : b.pv - pieno < b.pvMax * G.rinascita.sotto ? 'rinasce' : null;
@@ -3400,7 +3617,7 @@ function creaRegole(D) {
       const eroe = unita(s, k.di);
       return !eroe || eroe.pv <= 0 ? 'aTerra' : k.minimo ? (dannoConto(s) < minimoConto(s) ? 'conto' : null) : k.energia > eroe.energia ? 'energia' : null;
     }
-    if (id !== s.ulti) return 'adesso';
+    if (id !== s.ulti || !coppia(s).length) return 'adesso';
     if (coppia(s).some(e => e.pv <= 0)) return 'aTerra';
     if (k.energia > s.energia) return 'energia';
     if (k.difesa && inDifesa(s)) return 'attivo';
@@ -3410,7 +3627,7 @@ function creaRegole(D) {
   }
 
   const colpisceTutti = (s, idSkill) =>
-    D.skill[idSkill].bersaglio === 'tutti' || (!!D.skill[idSkill].guadagno && s.basePotenziata);
+    ['tutti', 'party'].includes(D.skill[idSkill].bersaglio) || (!!D.skill[idSkill].guadagno && s.basePotenziata);
 
   function bersagliValidi(s, idSkill) {
     const k = mossa(idSkill);
@@ -3476,14 +3693,20 @@ function creaRegole(D) {
       bersagli = [];
     }
 
+    if (k.scuda) {
+      scudaTutti(s, ev, eroe, idSkill);
+      bersagli = [];
+    }
+
     let puntoFreccia = false;
     const folla = vivi(s.nemici).length;     // si conta prima che qualcuno cada
-    const tornano = rimbalzo(s, idSkill, bersagli), certo = k.molt && eroe.certo;
+    const tornano = rimbalzo(s, idSkill, bersagli), certo = k.molt && eroe.certo, reazioni = reazioniDi(s, eroe, idSkill, bersagli);
     for (const b of bersagli) {
       if (b.pv <= 0) continue;                // può essere già morto per un'esplosione
-      const sfruttaMarchio = b.marchiato && k.consumaMarchio, sfruttaSbilanciato = b.sbilanciato && eroe.id === 'lei', eraIntero = b.pv >= b.pvMax;
+      const sfruttaMarchio = b.marchiato && k.consumaMarchio, sfruttaSbilanciato = b.sbilanciato && eroe.id === 'lei', eraIntero = b.pv >= b.pvMax, { barra } = b;
       if (k.molt) colpoEroe(s, eroe, b, dannoSkill(s, eroe, idSkill, b, folla), ev, false, !!certo || (!!k.affila && ha(s, 'taglioDiamante') && eroe.filo >= filoMassimo(s)));
       if (certo) infrangi(s, ev, b);
+      if (s.gilda && k.molt) segna(ev, eroe, k, b, reazioni, barra);
       if (k.braci) accendi(s, ev, b, braciDi(s, idSkill, b));
       if (sfruttaMarchio || sfruttaSbilanciato) {
         combo(s, ev);
@@ -3519,6 +3742,7 @@ function creaRegole(D) {
         cambia(ev, b, { tenacia: Math.min(G.tenacia.massimo, b.tenacia + 1) });
       }
     }
+    reagiscono(s, ev, eroe, reazioni);
     if (k.insieme && compagno(s).pv > 0) {       // se il bersaglio è già caduto, il compagno colpisce il più debole
       const c = compagno(s), b = bersagli[0].pv > 0 ? bersagli[0] : vivi(s.nemici).sort((x, y) => x.pv - y.pv)[0];
       if (b) {
@@ -3635,16 +3859,20 @@ function creaRegole(D) {
     if (k.curaParte && haTratto(s, 'albaNera')) for (const n of vivi(s.nemici)) maledici(ev, n);
     if (k.benediceCoppia) for (const e of vivi(coppia(s))) if (e.benedetto < usiBenedizione(s)) cambia(ev, e, { benedetto: usiBenedizione(s) });
     if (k.molt) {
-      const tornano = rimbalzo(s, id, bersagli);
+      const tornano = rimbalzo(s, id, bersagli), reazioni = reazioniDi(s, eroe, id, bersagli);
       for (const b of bersagli) {
         if (b.pv <= 0) continue;              // può essere già morto per un'esplosione
+        const { barra } = b;
         colpoEroe(s, eroe, b, dannoSkill(s, eroe, id, b), ev);
+        if (s.gilda) segna(ev, eroe, k, b, reazioni, barra);
         if (k.braci) accendi(s, ev, b, k.braci);
         if (b.pv > 0 && k.sbilancia) cambia(ev, b, { sbilanciato: usiSbilanciato(s) });
       }
+      reagiscono(s, ev, eroe, reazioni);
       rimbalza(s, ev, tornano);
       consumaBenedizione(s, [eroe], ev);
     }
+    if (k.scuda) scudaTutti(s, ev, eroe, id);
     if (k.provoca) cambia(ev, eroe, { provoca: 1 });
     if (k.raffica) cambia(ev, eroe, { raffica: k.raffica });
     if (k.conto) {
@@ -3675,7 +3903,7 @@ function creaRegole(D) {
   // --- Azioni dei nemici -----------------------------------------------
   const mirato = s => [...s.eroi].sort((a, b) => (b.pv > 0) - (a.pv > 0) || a.pv / a.pvMax - b.pv / b.pvMax)[0];   // il più ferito in piedi
   function scegliMira(s, n) {
-    const voluta = D.nemici[n.tipo].mira, mira = voluta === 'healer' ? healer(s)?.id ?? 'caso' : voluta === 'ferito' ? mirato(s).id : voluta;
+    const { mira: voluta } = D.nemici[n.tipo], mira = voluta === 'healer' ? healer(s)?.id ?? 'caso' : voluta === 'ferito' ? mirato(s).id : s.eroi.some(e => e.id === voluta) ? voluta : 'caso';
     n.mira = mira === 'caso' ? s.eroi[Math.floor(casuale(s) * s.eroi.length)].id : mira;
   }
   // Chi provoca attira i colpi a bersaglio singolo; se il bersaglio è caduto, si passa al primo in piedi
@@ -3715,9 +3943,10 @@ function creaRegole(D) {
       (ha(s, 'vetro') && protagonista(b) ? valore(s, 'vetro').subiti : 1));
 
   // Un colpo contro chi ha Granito si divide: una parte la subisce, il resto torna a chi attacca. Senza Granito riflette solo Spigoli
-  const paraGranito = s => difende(s, 'granito', D.skill.granito.para), riduceProvocando = s => difende(s, 'provocazione', D.skill.provocazione.riduce);
+  const paraGranito = s => difende(s, 'granito', D.skill.granito.para), riduceProvocando = (s, id = 'provocazione') => difende(s, id, D.skill[id].riduce);
   function impatto(s, b, pieno) {
-    if (D.personaggi[b.id].passiva !== 'spigoli') return { danno: pieno, riflesso: 0 };
+    const { passiva, skill } = D.personaggi[b.id], attira = b.provoca && skill.find(id => D.skill[id].riduce);
+    if (passiva !== 'spigoli') return { danno: attira ? Math.round(pieno * (1 - riduceProvocando(s, attira))) : pieno, riflesso: 0 };
     const danno = b.granito ? Math.round(pieno * (1 - paraGranito(s))) : pieno, subito = b.provoca ? Math.round(danno * (1 - riduceProvocando(s))) : danno;
     if (!b.granito) return { danno: subito, riflesso: Math.round(pieno * percentoSpigoli(b) / 100 * tratto(s, 'eco', 'molt', 1)) };
     return { danno: subito, rompe: haNodo(s, 'granitoRompe'), riflesso: Math.round((pieno - danno) * (1 + nodo(s, 'granitoRompe', 'danno', 0)) * tratto(s, 'eco', 'molt', 1)) };
@@ -3731,7 +3960,7 @@ function creaRegole(D) {
   const coperto = (s, b) => b.protetto > 0 && !!parante(s);
   // Chi prende un colpo nemico. difeso: quello il cui colpo passa a chi para, prima che ci pensi la Guardia di John
   function colpitiDa(s, a, mira) {
-    const lui = unita(s, 'lui'), protegge = !a.tutti && mira.id === 'lei' && lui.pv > 0 && lui.guardia > 0 && !coperto(s, mira);
+    const lui = unita(s, 'lui'), protegge = !a.tutti && mira.id === 'lei' && lui?.pv > 0 && lui.guardia > 0 && !coperto(s, mira);
     const colpiti = a.tutti ? vivi(s.eroi) : [protegge ? lui : mira];
     return { protegge, colpiti, difeso: colpiti.find(b => coperto(s, b)) };
   }
@@ -3821,6 +4050,11 @@ function creaRegole(D) {
 
   // Com'è un nemico dopo quello che subisce a inizio turno
   function dopoBruciato(s, n) {
+    if (n.rogo) {
+      const r = colpito(s, n, n.rogo);
+      if (r.pv <= 0) return r;
+      n = { ...n, pv: r.pv, scudo: n.scudo - r.assorbito };
+    }
     const x = n.ferita ? colpito(s, n, n.ferita, true) : { pv: n.pv, assorbito: 0 };
     return x.pv > 0 && brucia(n) ? colpito(s, { ...n, pv: x.pv, scudo: n.scudo - x.assorbito }, dannoBruciando(s, n), ha(s, 'vetroRovente'), ha(s, 'codaCometa')) : x;
   }
@@ -3944,6 +4178,7 @@ function creaRegole(D) {
     if (n.esposto) cambia(ev, n, { esposto: n.esposto - 1 });
     faiAzione(s, n, a, ev, esito);
     if (n.maledetto && n.pv > 0) cambia(ev, n, { maledetto: n.maledetto - 1 });
+    if (n.corroso && n.pv > 0) cambia(ev, n, { corroso: n.corroso - 1 });
     if (n.tenacia && n.pv > 0) cambia(ev, n, { tenacia: n.tenacia - 1 });
     if (n.pv > 0) cambiaCalore(s, ev, n, calore);
   }
@@ -4013,6 +4248,7 @@ function creaRegole(D) {
       const colpo = impatto(s, b, interi.get(b));
       if (b.granito) cambia(ev, b, { granito: b.granito - 1 });
       infliggi(s, b, colpo.danno, ev);
+      if (D.passive[D.personaggi[b.id].passiva].traccia && n.pv > 0 && !n.traccia) cambia(ev, n, { traccia: elementoDi(b) });
       sporca(s, ev, b, a);
       if (b.pv > 0) { riflesso += colpo.riflesso; rompe ||= !!colpo.rompe; }
       cambiaEnergiaPropria(ev, b, G.energiaPropria.colpo);
@@ -4060,8 +4296,33 @@ function creaRegole(D) {
   // --- Auto ------------------------------------------------------------
   // Gioca in modo sensato ma non perfetto: prepara con Jane, conclude con John
   function sceltaAutomatica(s) {
+    if (s.gilda) return sceltaGilda(s);
     const m = sceltaMigliore(s);
     return annoia(s, m.skill) ? variante(s, m) || m : m;
+  }
+  // La squadra della gilda: ogni mossa ha un voto, in multipli dell'attacco di chi la fa. Contano i danni, le reazioni, gli scudi e chi rischia
+  function sceltaGilda(s) {
+    const eroe = unita(s, s.attore), nemici = vivi(s.nemici), eroi = vivi(s.eroi), rischia = inPericolo(previsioni(s));
+    const vale = (n, danno) => (Math.min(danno, n.pv + n.scudo) / eroe.attacco) * (danno >= n.pv + n.scudo ? 1.3 : 1);
+    function voto(id, bersagli) {
+      const k = D.skill[id];
+      let v = (k.guadagno ? (s.punti < puntiMassimi(s) ? 0.35 : 0) : -0.35 * costoDi(s, id)) - (annoia(s, id) ? 0.4 : 0);
+      if (k.molt) {
+        const reazioni = reazioniPreviste(s, id, bersagli), totale = new Map(bersagli.map(n => [n.id, dannoPrevisto(s, id, n)]));
+        for (const r of reazioni) {
+          for (const c of r.colpi) totale.set(c.id, (totale.get(c.id) || 0) + c.danno);
+          v += 0.15 * (r.risonanza - s.risonanza) + (r.rogo * REAZIONI.rogo.turni) / eroe.attacco * 0.7 + r.corrode * 0.4 + r.cura.reduce((t, c) => t + c.cura / unita(s, c.id).pvMax, 0) * 3;
+        }
+        for (const [chi, danno] of totale) v += vale(unita(s, chi), danno);
+        v += 0.1 * bersagli.filter(n => !n.traccia).length;
+      }
+      if (k.scuda) v += eroi.reduce((t, e) => t + Math.max(0, quantoScuda(s, eroe, id) - e.scudo) / e.pvMax * (rischia.includes(e.id) ? 8 : 3), 0);
+      if (k.provoca) v += eroe.pv < eroe.pvMax * 0.35 ? 0 : rischia.some(x => x !== eroe.id) ? 2.5 : eroi.length > 1 ? 0.6 : 0;
+      return v;
+    }
+    const mosse = D.personaggi[eroe.id].skill.filter(id => !blocco(s, id)).flatMap(id => (colpisceTutti(s, id) ? [{ skill: id, bersaglio: null, su: nemici }] : bersagliValidi(s, id).map(b => ({ skill: id, bersaglio: b.id, su: [b] }))));
+    const { skill, bersaglio } = mosse.map(m => ({ ...m, voto: voto(m.skill, m.su) })).reduce((a, b) => (b.voto > a.voto + EPS ? b : a));
+    return { skill, bersaglio };
   }
   // Davanti al pubblico non ci si ripete, a meno che il colpo uccida o la cura sia urgente. null se non c'è di meglio
   function variante(s, m) {
@@ -4190,6 +4451,7 @@ function creaRegole(D) {
   // se attira i colpi, per salvare chi rischia o per sbilanciare quando nessuno rischia e il suo turno è lontano
   function convienePropria(s, id) {
     const k = D.ulti[id], eroi = vivi(s.eroi), nemici = vivi(s.nemici), eroe = unita(s, k.di), rischia = inPericolo(previsioni(s));
+    if (s.gilda) return nemici.length > 1 || rischia.length > 0 || !!D.nemici[nemici[0].tipo].capo;
     if (k.curaParte) {
       const utile = eroi.reduce((t, e) => t + Math.min(1 - e.pv / e.pvMax, k.curaParte), 0) / eroi.length;
       return s.eroi.some(e => e.pv <= 0 && !e.rialzato) || utile > k.curaParte * 0.6 || rischia.some(x => unita(s, x).pv < unita(s, x).pvMax) || (!!D.ulti[s.ulti].combinata && !bloccoUlti(s, s.ulti));
@@ -4232,13 +4494,14 @@ function creaRegole(D) {
   }
 
   // --- Numeri da mostrare nelle descrizioni ----------------------------
-  const percentoRiduce = s => Math.round(riduceProvocando(s) * 100);
+  const percentoRiduce = (s, id) => Math.round(riduceProvocando(s, id) * 100);
   function valoriSkill(s, idEroe, idSkill) {
     const k = D.skill[idSkill], eroe = unita(s, idEroe);
     return { ...G, ...k, ...Object.assign({}, ...s.nodi.filter(n => D.nodi[n].cambia === idSkill).map(valoriNodo)), danno: Math.round(dannoSkill(s, eroe, idSkill)),
              percento: Math.round((k.benedice ? benedice(s) : 0) * 100), percentoSoglia: Math.round((k.soglia || 0) * 100), ...(idSkill === 'luce' && { cura: curaLuce(s) }), ...(k.benedice && { paga: costoVita(s, idSkill), difesa: valoriTratto('pattoSangue').difesa, turni: D.tratti.pattoSangue.turni }), ...(idSkill === 'cura' && { cura: curaNormale(s), curaGrave: curaForte(s) }),
              ...(k.para && { colpi: usiGranito(s), percento: Math.round(paraGranito(s) * 100) }), ...(k.apposta && { colpi: usiAgguato, percento: Math.round(smorza(s) * 100), compagno: compagno(s).id }),
-             ...(k.provoca && { percentoRiduce: percentoRiduce(s) }), ...((k.braci || k.soffia) && { ...valoriBraci(s, k), accende: braciDi(s, idSkill) }),
+             ...(k.scuda && { scudo: quantoScuda(s, eroe, idSkill) }),
+             ...(k.provoca && { percentoRiduce: percentoRiduce(s, idSkill) }), ...((k.braci || k.soffia) && { ...valoriBraci(s, k), accende: braciDi(s, idSkill) }),
              ...(k.copre && { percento: Math.round(rimandaParata(s) * 100) }), ...(k.affila && valoriFilo(s)),
              ...(k.insieme && { compagno: compagno(s).id, dannoInsieme: Math.round(dannoInsiemeA(s)) }) };
   }
@@ -4251,13 +4514,14 @@ function creaRegole(D) {
   const qualeTesto = (s, id) => (id === 'benedizione' && haTratto(s, 'pattoSangue') ? 'testoPatto' : nodoDi(s, id) ? D.nodi[nodoDi(s, id)].testo || 'testoNodo' : 'testo');
   const valoriNodo = id => (id ? { ...D.nodi[id], percento: Math.round((D.nodi[id].danno || D.nodi[id].parte || Object.values(D.nodi[id].stat || {})[0] || 0) * 100), massimo: D.nodi[id].massimo ?? Math.round((D.nodi[id].danno || 0) * (D.nodi[id].volte || 0) * 100), percentoProbabilita: Math.round((D.nodi[id].probabilita || 0) * 100), percentoMolt: Math.round((D.nodi[id].molt || 0) * 100), percentoSmorza: Math.round((D.nodi[id].smorza || 0) * 100), percentoAgguato: Math.round(D.skill.agguato.smorza * 100), percentoSoglia: Math.round(D.skill.cura.soglia * 100) } : {});
   const valoriPassiva = (s, idEroe, id) => ({ ...valoriNodo(nodoDi(s, id)), danno: Math.round(unita(s, idEroe).attacco * (D.passive[id].molt || 0) * moltDanno(s) * tifo(s) * grinta(unita(s, idEroe))), ...(id === 'soffiaFuoco' && { braci: D.passive[id].braci }), ...(id === 'sangueFreddo' && { ...valoriFilo(s), ...D.passive[id] , massimo: filoMassimo(s) }), ...(id === 'grazia' && { massimo: massimoScudo(s) }), ...(id === 'spigoli' && { percento: percentoSpigoli(unita(s, idEroe)) }),
+    ...(id === 'miccia' && { percento: Math.round(D.passive[id].danno * 100) }),
     ...(id === 'fuoriTurno' && { danno: Math.round(dannoFuoriTurno(s, unita(s, idEroe), D.passive[id].molt)), colpi: usiPassiva(s, id), compagno: compagno(s).id }) });
   function valoriUlti(s, id) {
     const k = D.ulti[id];
     if (k.difesa) return { colpi: k.difesa, percento: Math.round((1 - k.parte) * 100), danno: coppia(s).reduce((t, e) => t + Math.round(dannoInsieme(s, e)), 0) };
     if (k.conto) return { danno: dannoConto(s), minimo: minimoConto(s), tetto: k.tetto * unita(s, k.di).moltConto, perPunto: Math.round(perPunto(s.nodi) * unita(s, k.di).moltConto * 10) / 10 };
     if (k.raffica) return { colpi: k.raffica, danno: Math.round(dannoFuoriTurno(s, unita(s, k.di), k.moltRaffica)) };
-    return { ...(k.soffia && valoriBraci(s, k)), ...(k.provoca && { percentoRiduce: percentoRiduce(s) }), percento: Math.round((k.curaParte || 0) * 100), percentoRialza: Math.round((k.rialza || 0) * 100), ...valoriNodo(nodoDi(s, id)), danno: Math.round(dannoSkill(s, k.di ? unita(s, k.di) : null, id)) };
+    return { ...(k.scuda && { scudo: quantoScuda(s, unita(s, k.di), id) }), ...(k.soffia && valoriBraci(s, k)), ...(k.provoca && { percentoRiduce: percentoRiduce(s) }), percento: Math.round((k.curaParte || 0) * 100), percentoRialza: Math.round((k.rialza || 0) * 100), ...valoriNodo(nodoDi(s, id)), danno: Math.round(dannoSkill(s, k.di ? unita(s, k.di) : null, id)) };
   }
   function valoriBuff(s, id, conPotenziamento = potenziato(s, id)) {
     const v = { ...G, fuocoDanno: fuocoDanno(s), ...valoriDi(s, id, conPotenziamento) };
@@ -4279,22 +4543,22 @@ function creaRegole(D) {
       ombre: Object.fromEntries(tombe.map(id => [id, 0])),             // quante volte si è battuta ogni ombra del cimitero
       completate: Object.fromEntries(idRegioni.map(id => [id, 0])),     // quante volte si è finita ogni regione
       gear: Object.fromEntries(Object.keys(D.gear).map(id => [id, 0])),
-      tempra: Object.fromEntries(Object.keys(D.personaggi).map(e => [e, 0])),
+      tempra: Object.fromEntries(idStoria.map(e => [e, 0])),
       sovratempra: [],   // chi l'ha comprata dal fabbro
-      livelli: Object.fromEntries(Object.keys(D.personaggi).map(e => [e, 1])),
-      esperienza: Object.fromEntries(Object.keys(D.personaggi).map(e => [e, 0])),   // verso il prossimo livello
+      livelli: Object.fromEntries(idStoria.map(e => [e, 1])),
+      esperienza: Object.fromEntries(idStoria.map(e => [e, 0])),   // verso il prossimo livello
       livelliSkill: {},   // skill -> livello: chi manca è al primo
       scalati: Object.fromEntries(idRegioni.map(id => [id, 0])),       // il piano più alto superato in ogni regione: fin lì medaglie e pergamene sono già state prese
       effetti: {},   // effetti dei critici scelti, per personaggio: chi manca ha quello di base
-      equip: Object.fromEntries(Object.keys(D.personaggi).map(e => [e, { arma: gearIniziale(e, 'arma'), armatura: gearIniziale(e, 'armatura') }])),
+      equip: Object.fromEntries(idStoria.map(e => [e, { arma: gearIniziale(e, 'arma'), armatura: gearIniziale(e, 'armatura') }])),
     };
   }
   const regioneAperta = (p, id) => !D.regioni[id].dopo || p.completate[D.regioni[id].dopo] > 0;
   const regioniAperte = p => idRegioni.filter(id => regioneAperta(p, id));
   // --- Reclute: chi va nella torre e chi si unisce ---
-  const idProtagonisti = Object.keys(D.personaggi).filter(id => D.personaggi[id].ruolo === 'protagonista');
+  const idProtagonisti = idStoria.filter(id => D.personaggi[id].ruolo === 'protagonista');
   const RUOLI = ['healer', 'tank', 'spalla', 'dot', 'parata'];   // nell'ordine in cui stanno nel party, dopo i protagonisti
-  const idReclute = Object.keys(D.personaggi).filter(id => RUOLI.includes(D.personaggi[id].ruolo));
+  const idReclute = idStoria.filter(id => RUOLI.includes(D.personaggi[id].ruolo));
   const compagni = p => RUOLI.map(ruolo => p[ruolo]).filter(Boolean);
   const partyMassimo = p => (p.completate[G.squadraGrande.dopo] > 0 ? G.squadraGrande.massimo : G.partyMassimo);
   const postiCompagni = p => partyMassimo(p) - idProtagonisti.length;
@@ -4347,7 +4611,7 @@ function creaRegole(D) {
   // --- Livelli ---
   const MATERIALI = ['medaglie', 'pergamene'];
   // Chi non si è ancora unito arriverà al livello più basso tra John e Jane
-  const livelloEroe = (p, eroe) => (disponibile(p, eroe) ? p.livelli[eroe] : Math.max(p.livelli[eroe], Math.min(...idProtagonisti.map(id => p.livelli[id]))));
+  const livelloEroe = (p, eroe) => (eroe in DATI.gilda.personaggi ? p.livelli[eroe] ?? Math.min(...idProtagonisti.map(id => p.livelli[id])) : disponibile(p, eroe) ? p.livelli[eroe] : Math.max(p.livelli[eroe], Math.min(...idProtagonisti.map(id => p.livelli[id]))));
   // Dove porta l'esperienza presa in quella regione: ogni livello si prende la sua soglia. Al livello massimo della regione non se ne accumula
   function conEsperienza({ livello, esperienza }, regione) {
     const { soglie } = G.livelli, massimo = D.regioni[regione].livelloMassimo || 1;
@@ -4358,7 +4622,8 @@ function creaRegole(D) {
   const versoLivello = (p, eroe) => (disponibile(p, eroe) && livelloEroe(p, eroe) < massimoEroi(p) ? { adesso: p.esperienza[eroe], soglia: G.livelli.soglie[livelloEroe(p, eroe) - 1] } : null);
   const massimoEroi = p => Math.max(1, ...regioniAperte(p).map(id => D.regioni[id].livelloMassimo || 1));
   const massimoSkill = livello => Math.max(1, Math.floor(livello / G.livelliSkill.ogni));   // con il personaggio a quel livello
-  const livelloSkill = (p, eroe, id) => (D.personaggi[eroe].skill.includes(id) && p.livelliSkill[id]) || 1;
+  // Chi arriva dalla gilda ha le skill al passo di John e Jane
+  const livelloSkill = (p, eroe, id) => (eroe in DATI.gilda.personaggi ? p.livelliSkill[id] ?? Math.min(...idProtagonisti.flatMap(e => D.personaggi[e].skill).map(k => p.livelliSkill[k] || 1)) : D.personaggi[eroe].skill.includes(id) && p.livelliSkill[id]) || 1;
   // Il prossimo livello, o null se è l'ultimo che c'è: { livello, costo, blocco }. blocco: null se si può salire, altrimenti 'materiali', 'livello' (va alzato prima il personaggio)
   // o la regione da finire
   const conBlocco = (p, livello, costo, altro) => ({ livello, costo, blocco: altro ?? (Object.entries(costo).some(([k, n]) => p.materiali[k] < n) ? 'materiali' : null) });
@@ -4395,7 +4660,7 @@ function creaRegole(D) {
   // Vita, attacco e bonus di un personaggio con quello che indossa, al livello 1
   function statisticheBase(p, eroe) {
     const base = D.personaggi[eroe], tot = { attacco: 0, vita: 0, moltAttacco: 1, moltVita: 1, critico: 0, critDanno: 0, energiaBase: 0, intesaIniziale: 0, curaLuce: 0, curaPiu: 0, scudoMassimo: 0, riflesso: 0, colpiForti: 0, moltConto: 1 };
-    for (const id of Object.values(p.equip[eroe]))
+    for (const id of Object.values(p.equip[eroe] || {}))
       for (const [k, v] of Object.entries(effettiGear(id, p.gear[id]))) tot[k] = k.startsWith('molt') ? tot[k] * v : tot[k] + v;
     const piu = stat => 1 + dalNodi(p.nodi, eroe, stat), tempra = { critico: 0, critDanno: 0, ...effettiTempra(p.tempra?.[eroe]) };   // i progressi di prima della forgia non hanno tempra
     return { vita: Math.round((base.vita + tot.vita) * tot.moltVita * piu('vita')), attacco: Math.round((base.attacco + tot.attacco) * tot.moltAttacco * piu('attacco')),
@@ -4520,13 +4785,13 @@ function creaRegole(D) {
   const prossimoTratto = (p, idEroe) => trattiDi(idEroe).find(id => !p.tratti.includes(id)) ?? null;
   // Le lacrime: da quale ombra arrivano quelle di un personaggio, per chi valgono quelle di un'ombra, quante ne lascia a chi la batte
   const fonte = idEroe => D.personaggi[idEroe].arrivo ?? D.strega.coppia;
-  const fonti = [...new Set(Object.keys(D.personaggi).map(fonte))];
-  const lacrimePer = (p, tipo) => Object.keys(D.personaggi).filter(id => fonte(id) === tipo && disponibile(p, id));
+  const fonti = [...new Set(idStoria.map(fonte))];
+  const lacrimePer = (p, tipo) => idStoria.filter(id => fonte(id) === tipo && disponibile(p, id));
   const lacrimeOmbra = (p, tipo) => (stregaAperta(p) && fonti.includes(tipo) ? D.strega.lacrime : 0);
   // La prima volta che ci si parla: abbastanza per il primo tratto di John e di Jane. Restituisce quante ne dà, 0 se le ha già date
   function donoStrega(p) {
     if (!stregaAperta(p) || p.dono) return 0;
-    const quante = D.strega.prezzi[0] * Object.keys(D.personaggi).filter(id => !D.personaggi[id].arrivo).length;
+    const quante = D.strega.prezzi[0] * idStoria.filter(id => !D.personaggi[id].arrivo).length;
     p.lacrime[D.strega.coppia] += quante;
     p.dono = true;
     return quante;
@@ -4583,6 +4848,12 @@ function creaRegole(D) {
     if (!regioneOndate(p, [regione])) return null;
     return Object.assign(nuovaRun(seme, p, false, regione, 1), { ripartenza: copia(p.ripartenza) });
   }
+  // La seconda squadra da sola, anche incompleta: solo nelle regioni già finite. null se non può partire
+  function iniziaGilda(p, seme, regione, ids) {
+    const { personaggi, massimo } = DATI.gilda;
+    if (!(p.completate[regione] > 0) || !ids.length || ids.length > massimo || new Set(ids).size !== ids.length || !ids.every(id => Object.hasOwn(personaggi, id))) return null;
+    return nuovaRun(seme, p, false, regione, 0, null, ids);
+  }
   // Come sopra: la run salvata al guardiano non si tocca
   const sfidabile = (p, tipo) => (tipo === PROVA ? provaAperta(p) : tombaAperta(p, tipo));
   function iniziaOmbra(p, seme, tipo) {
@@ -4598,7 +4869,7 @@ function creaRegole(D) {
     if (tot.lacrime) p.lacrime[s.tomba] += tot.lacrime - s.incassato.lacrime;
     // Si somma a quello che c'è: intanto al villaggio si può essere saliti con le medaglie
     const imparato = tot.esperienza - s.incassato.esperienza;
-    if (imparato) for (const { id } of s.eroi) ({ livello: p.livelli[id], esperienza: p.esperienza[id] } = conEsperienza({ livello: p.livelli[id], esperienza: p.esperienza[id] + imparato }, s.regione));
+    if (imparato) for (const { id } of s.eroi) if (id in p.livelli) ({ livello: p.livelli[id], esperienza: p.esperienza[id] } = conEsperienza({ livello: p.livelli[id], esperienza: p.esperienza[id] + imparato }, s.regione));
     s.incassato = tot;
     if (s.guadagni.pezzo) p.gear[s.guadagni.pezzo] = 1;
     p.scalati = { ...s.scalati };
@@ -4690,7 +4961,7 @@ function creaRegole(D) {
         return [id, v.completate[id] > 0 ? piani.length : piani[raro].gruppi.some(g => g.nemici.some(n => v.vinti[n] > 0)) ? raro + 1 : 0];
       }));
       const pergamene = idRegioni.reduce((t, id) => t + pianiDi(id).slice(0, scalati[id]).reduce((n, _, i) => n + materialiPiano(id, i + 1).pergamene, 0), 0);
-      return { ...v, livelli: Object.fromEntries(Object.keys(D.personaggi).map(e => [e, livelloDi(esperienza)])), livelliSkill: {}, materiali: { medaglie: 0, pergamene }, scalati };
+      return { ...v, livelli: Object.fromEntries(idStoria.map(e => [e, livelloDi(esperienza)])), livelliSkill: {}, materiali: { medaglie: 0, pergamene }, scalati };
     },
     // la 24 è il nuovo skill tree: si riparte da zero, con tutta l'essenza spesa. rimborso: quanta, da dire una volta
     23: v => {
@@ -4789,15 +5060,16 @@ function creaRegole(D) {
       p.rimborso = intero(v.rimborso);
       for (const k of MATERIALI) p.materiali[k] = intero(v.materiali[k] ?? 0);
       for (const id of idRegioni) p.scalati[id] = intero(v.scalati[id] ?? 0, pianiDi(id).length);
-      for (const [e, { skill }] of Object.entries(D.personaggi)) {
+      for (const e of idStoria) {
+        const { skill } = D.personaggi[e];
         p.livelli[e] = Math.max(1, intero(v.livelli[e] ?? 1, G.livelli.costi.length + 1));
         p.esperienza[e] = intero(v.esperienza[e] ?? 0);
         for (const id of skill) if (id in v.livelliSkill) p.livelliSkill[id] = Math.max(1, intero(v.livelliSkill[id], massimoSkill(p.livelli[e])));
       }
       for (const id of Object.keys(p.gear)) p.gear[id] = intero(v.gear[id] ?? 0, D.gear[id].livelli.length);
       for (const e of Object.keys(p.tempra)) p.tempra[e] = intero(v.tempra[e] ?? 0, D.forgia.livelli.length);
-      p.sovratempra = noti(v.sovratempra, D.personaggi);
-      for (const [e, id] of Object.entries(v.effetti)) if (Object.hasOwn(D.personaggi, e) && Object.hasOwn(EC.lista, id)) p.effetti[e] = id;
+      p.sovratempra = noti(v.sovratempra, DATI.personaggi);
+      for (const [e, id] of Object.entries(v.effetti)) if (idStoria.includes(e) && Object.hasOwn(EC.lista, id)) p.effetti[e] = id;
       p.nodi = noti(v.nodi, D.nodi);
       if (p.nodi.some(id => nodoPrecedente(id) && !p.nodi.includes(nodoPrecedente(id)))) throw new Error('nodo senza il precedente');
       p.tratti = noti(v.tratti, D.tratti);
@@ -4840,6 +5112,7 @@ function creaRegole(D) {
            bloccoSovratempra, sovratempra, valoriSovratempra,
            difesa, resisteFuoco, resisteRitardo, ritardabile, ladro, effettiAperti, effettoDi, scegliEffetto, camerinoAperto, cambiaEffetto, valoriEffetto, dannoCerone, toglieCura, dannoContro, controPrevisto, sinergieDi, valoriSinergia, nuoviProgressi, squadra, squadraPiena, postiCompagni, postoLibero, compagniRipartenza, disponibile, reclutaInArrivo, accogli, scegliRecluta, lasciaRecluta, runDiProva, compagno, coppia, previsioni, inPericolo, costoDi, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, portaGear, lastreMassime, scudoMassimo, barreDi, esitoColpo, dannoIntero, livelloMassimo, livelloInVendita, prossimoLivello, forgiaAperta, criticoDi, prossimaTempra, tempra, compra, equipaggia, rami, ramo, nodiVisibili, nodoPrecedente, nodoAperto, sbloccabile, sblocca, valoreNodi, rimborsa, haTratto, stregaAperta, trattiDi, prezzoTratto, prossimoTratto, bloccoTratto, svegliaTratto, valoreTratti, rimborsaTratti, fonte, lacrimePer, lacrimeOmbra, donoStrega, valoriTratto, daMaledire, costoVita,
            PROVA, sfidabile, tombe, postoCapo, cimiteroAperto, tombaAperta, premioOmbra, iniziaOmbra,
+           iniziaGilda, reazioniPreviste, valoriReazione,
            regioneOndate, iniziaOndate, bottino, aumentoOndata, minibossOndata, inFondo, raddoppia, esciOndate, iniziaRun, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, qualeTesto, valoriNodo, unici, uniciDi, uniciPresi,
            pianiDi, pianoAttuale, regioneAperta, regioniAperte,
            nuovaRun, stradeAperte, scegliStrada, oroTrovato, categoriaDi, riposa, potenziabili, intesaMassima, avanza, risolviParata, caricaPropria, posizioneParata, esitoParata, parataAutomatica, valoriParata, parante, esegui, lanciaUlti, bloccoUlti, ultiDi, ultiAperte, scegliUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, barraTurni, intenzione, blocco,
