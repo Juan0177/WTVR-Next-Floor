@@ -224,6 +224,8 @@ const CASI = (R, regione = 'cripta') => ({
     const armi = p => { for (const id of NORMALE) if (DATI.gear[id].slot === 'arma') p.gear[id] = 5; };
     return {
       'arrivo': progressi(R, 4, nodi, tutti(conArmi(4, soglie[8]), ...vecchio)),
+      // il giocatore su cui sono tarati guardiano (al massimo 80%) e boss (circa 60%): ha appena finito il Castello e ha comprato tutto quello che si è aperto, compreso il primo tratto
+      'riferimento': progressi(R, 5, aperti('osservatorio'), tutti(conArmi(5, soglie[8]), temprati(3), conTratti(R, 1))),
       'metà': progressi(R, 4, nodi, tutti(conArmi(5, soglie[12]), armi, ...vecchio)),
       'tutto': progressi(R, 5, aperti('osservatorio'), tutti(conArmi(5, soglie[13]), temprati(3))),
       // i tratti nascosti della strega: il primo di ognuno, oppure tutti e tre
