@@ -11,10 +11,10 @@
    porte:    caselle che portano altrove appena ci si sale
    livelli:  quante volte cambia la mappa mentre il villaggio cresce. Con "da" una cosa c'è solo da quella tappa in poi,
              con "fino" solo fino a quella: vale per oggetti, gente, azioni, porte e luci.
-             1 all'inizio, 2 dopo la Fucina, 3 dopo l'Arena, quando riapre il fabbro */
+             1 all'inizio, 2 dopo la Fucina, 3 dopo l'Arena, quando riapre il fabbro, 4 dopo il Castello di vetro: una città ricca */
 const MAPPE = {
   borgo: {
-    livelli: 3,
+    livelli: 4,
     terreno: [
       '############################',
       '############################',
@@ -52,7 +52,7 @@ const MAPPE = {
       { tipo: 'rovina', x: 20, y: 6, l: 4, a: 2, fino: 1 }, { tipo: 'locanda', x: 20, y: 6, l: 4, a: 2, da: 2 },
       { tipo: 'bancarella', x: 15, y: 12, l: 3, a: 1, da: 2 }, { tipo: 'panchina', x: 16, y: 18, l: 2, a: 1, da: 2 },
       { tipo: 'vaso', x: 4, y: 13, l: 1, a: 1, da: 2 }, { tipo: 'vaso', x: 6, y: 13, l: 1, a: 1, da: 2 }, { tipo: 'vaso', x: 20, y: 13, l: 1, a: 1, da: 2 }, { tipo: 'vaso', x: 22, y: 13, l: 1, a: 1, da: 2 },
-      { tipo: 'pozzo', x: 9, y: 16, l: 2, a: 1 },
+      { tipo: 'pozzo', x: 9, y: 16, l: 2, a: 1, fino: 3 }, { tipo: 'fontana', x: 9, y: 16, l: 2, a: 1, da: 4 },
       { tipo: 'grandeAlbero', x: 4, y: 20, l: 2, a: 1 },
       { tipo: 'cartello', x: 9, y: 9, l: 1, a: 1 },
       { tipo: 'cartello', x: 11, y: 23, l: 1, a: 1 },
@@ -63,6 +63,10 @@ const MAPPE = {
       { tipo: 'ceppo', x: 24, y: 12, l: 1, a: 1 },
       { tipo: 'sasso', x: 24, y: 9, l: 1, a: 1 }, { tipo: 'sasso', x: 25, y: 22, l: 1, a: 1, fino: 2 },
       { tipo: 'forgia', x: 23, y: 22, l: 3, a: 2, da: 3 },
+      { tipo: 'cassettaReclami', x: 8, y: 9, l: 1, a: 1, da: 4 }, { tipo: 'sgabello', x: 24, y: 15, l: 1, a: 1, da: 4 },
+      ...[[10, 10], [16, 10], [22, 14], [26, 14], [16, 21]].map(([x, y]) => ({ tipo: 'lampione', x, y, l: 1, a: 1, da: 4 })),
+      ...[[4, 8], [6, 8], [23, 7], [8, 17], [10, 17]].map(([x, y]) => ({ tipo: 'vaso', x, y, l: 1, a: 1, da: 4 })),
+      ...[[10, 10, 7], [22, 14, 5]].map(([x, y, l]) => ({ tipo: 'festone', x, y, l, a: 1, aperto: true, da: 4 })),
     ],
     gente: [
       { id: 'anziano', x: 11, y: 16, verso: 'sinistra' },
@@ -70,13 +74,16 @@ const MAPPE = {
       { id: 'bambina', x: 15, y: 17, verso: 'giu', vaga: 2 },
       { id: 'contadino', x: 21, y: 19, verso: 'destra' },
       { id: 'turista', x: 17, y: 14, verso: 'sinistra', vaga: 1, da: 2 },
-      { id: 'viaggiatrice', x: 16, y: 9, verso: 'su', da: 2 },
+      { id: 'viaggiatrice', x: 16, y: 9, verso: 'su', da: 2, fino: 3 }, { id: 'viaggiatrice', x: 17, y: 9, verso: 'su', da: 4 },
       { id: 'guida', x: 23, y: 8, verso: 'giu', da: 2 },
       { id: 'fabbro', x: 25, y: 23, verso: 'giu', da: 3 },
+      { id: 'liutaia', x: 23, y: 15, verso: 'giu', da: 4 }, { id: 'flautista', x: 25, y: 15, verso: 'giu', da: 4 },
+      { id: 'signora', x: 7, y: 15, verso: 'destra', vaga: 1, da: 4 },
     ],
     azioni: [
       { x: 4, y: 20, apri: 'albero' }, { x: 5, y: 20, apri: 'albero' },
-      { x: 9, y: 16, dico: 'pozzo' }, { x: 10, y: 16, dico: 'pozzo' },
+      ...[9, 10].flatMap(x => [{ x, y: 16, dico: 'pozzo', fino: 3 }, { x, y: 16, dico: 'fontana', da: 4 }]),
+      { x: 8, y: 9, dico: 'reclami', da: 4 }, { x: 24, y: 15, dico: 'suonatori', da: 4 },
       { x: 9, y: 9, dico: 'torre' }, { x: 11, y: 23, dico: 'borgo', fino: 1 }, { x: 11, y: 23, dico: 'borgoVisitato', da: 2 },
       { x: 19, y: 7, dico: 'rovina', fino: 1 }, { x: 19, y: 7, dico: 'locanda', da: 2 },
       ...[21, 22].flatMap(x => [{ x, y: 6, dico: 'sbarrata', fino: 1 }, { x, y: 6, dico: 'completo', da: 2 }]),
@@ -100,6 +107,7 @@ const MAPPE = {
       { x: 5, y: 11.6, raggi: [52, 34, 0] }, { x: 21, y: 11.6, raggi: [52, 34, 0] }, { x: 5, y: 6.6, raggi: [52, 34, 0] },
       { x: 21.5, y: 5.6, raggi: [52, 34, 0], da: 2 }, { x: 16, y: 11, raggi: [44, 28, 0], da: 2 },
       { x: 24, y: 21.4, raggi: [58, 38, 0], trema: true, da: 3 },
+      ...[[10, 8.7], [16, 8.7], [22, 12.7], [26, 12.7], [16, 19.7]].map(([x, y]) => ({ x, y, raggi: [48, 28, 0], da: 4 })),
       { x: 4.5, y: 17.6, raggi: [58, 40, 0], tinta: 'incanto' },
     ],
     buio: '#c3c3e4', lucciole: 14,
@@ -225,7 +233,7 @@ const MAPPE = {
 const FRUTTI = [[-32, -46], [-14, -52], [5, -58], [22, -46], [-6, -74], [18, -70], [33, -56], [-24, -62], [2, -84]];
 const CASELLA = 16;
 // Di quante caselle il disegno esce dalla sua base, di lato e in alto: serve a capire che cosa si è toccato
-const SPORGE = { torre: [0, 0], casa: [0, 1], rovina: [0, 1], locanda: [0, 1], forgia: [0, 1], bancarella: [0, 1], manichino: [0, 1], grandeAlbero: [1, 4], pozzo: [0, 1], scaffale: [0, 1], rastrelliera: [0, 1], camino: [0, 1], armadio: [0, 1], specchio: [0, 1] };
+const SPORGE = { torre: [0, 0], casa: [0, 1], rovina: [0, 1], locanda: [0, 1], forgia: [0, 1], bancarella: [0, 1], manichino: [0, 1], grandeAlbero: [1, 4], pozzo: [0, 1], fontana: [0, 2], scaffale: [0, 1], rastrelliera: [0, 1], camino: [0, 1], armadio: [0, 1], specchio: [0, 1] };
 // La mappa com'è quando il villaggio è a quel livello
 function mappaDi(nome, livello) {
   const m = MAPPE[nome], n = Math.min(livello, m.livelli || 1), ora = v => v.filter(o => (o.da || 1) <= n && n <= (o.fino || Infinity));

@@ -52,7 +52,9 @@ class Titolo extends Phaser.Scene {
 
     // La torre: il piano terra, e sopra tanti piani quanti ne servono per uscire dallo schermo
     const base = terra + 14, quanti = Math.ceil((base - 84) / 56);
-    const capi = T.torreCapi.map(c => ({ ...c, vinto: this.progressi.vinti[c.capo] > 0 }));
+    // Quando i piani scoperti sono più di quelli che stanno nello schermo, si vedono gli ultimi
+    const scoperti = T.torreCapi.filter(c => this.scoperte.includes(c.regione)).length, salta = 2 * Math.ceil(Math.max(0, scoperti - quanti) / 2);
+    const tutti = T.torreCapi.map(c => ({ ...c, vinto: this.progressi.vinti[c.capo] > 0 })), capi = tutti.slice(salta);
     for (let i = 0; i < quanti; i++) {
       const c = capi[i], y = base - 84 - i * 56;
       this.immagine(c && this.scoperte.includes(c.regione) && T.pianiRegione[c.regione] || 'piano', torre, y, 7, 0.5, 1);
@@ -66,7 +68,7 @@ class Titolo extends Phaser.Scene {
     });
     this.nubi = T.nubi.map(([x, y, scatti], i) => ({ scatti, o: this.immagine('nube', Math.floor(largo * x), Math.floor(terra * y), i ? 6 : 10) }));   // la prima passa davanti alla torre
 
-    this.villaggio(borgo, torre, terra, capi.filter(c => c.vinto).length, livello);
+    this.villaggio(borgo, torre, terra, tutti.filter(c => c.vinto).length, livello);
     this.striscia('prato', terra + 60, 6);
     const p = this.metti(this.add.graphics(), 6);
     p.fillStyle(T.prato).fillRect(0, terra + 60, largo, alto - terra - 60);
@@ -97,6 +99,7 @@ class Titolo extends Phaser.Scene {
     if (c('locanda')) { this.immagine('locanda', torre + dove.locanda, terra + 6, 9.4, 0, 1); this.camini.push([torre + dove.locanda + 45, terra - 76]); }
     if (c('turisti')) dove.turisti.forEach((dx, i) => this.immagine(`turista-${i % 3}`, torre + dx, terra + 24 + i % 2 * 3, 10.8).setOrigin(0.5, 1).setFlipX(dx > 0));
     this.flash = c('turisti') && this.metti(this.add.rectangle(torre + dove.turisti[0] + (dove.turisti[0] > 0 ? -7 : 6), terra + 13, 3, 3, 0xffffff), 10.9);
+    this.fuochi = c('fuochi') ? [] : null;
     if (!c('festoni')) return;
     const g = this.metti(this.add.graphics(), 10.6);
     for (const [da, a] of dove.festoni) {     // un filo che pende, con una lampadina ogni pochi pixel
@@ -125,6 +128,22 @@ class Titolo extends Phaser.Scene {
     this.prossimo = ora + ASPETTO.titolo.ogni;
     this.scatto();
   }
+  // I fuochi d'artificio della città ricca: un anello di puntini che si apre e si spegne, sempre lontano dalla torre
+  scoppia(n) {
+    if (!this.fuochi) return;
+    const { largo, titolo: { terra, torre } } = this.formato, { luci } = ASPETTO.titolo.festoni;
+    if (n % 14 === 0) {
+      const k = n / 14, lato = k % 2 ? 1 : -1, x = torre + lato * (92 + k * 37 % Math.max(20, Math.min(160, (lato > 0 ? largo - torre : torre) - 110))), y = Math.floor(terra * (0.3 + k * 23 % 30 / 100));
+      this.fuochi.push({ x, y, eta: 0, punti: Array.from({ length: 12 }, (_, i) => this.metti(this.add.rectangle(x, y, 2, 2, luci[(k + i % 2) % luci.length]), 3.5)) });
+    }
+    this.fuochi = this.fuochi.filter(f => {
+      f.eta++;
+      f.punti.forEach((p, i) => { const g = i * Math.PI / 6, r = [0, 8, 14, 18, 21, 23, 24][f.eta]; p.setPosition(Math.round(f.x + Math.cos(g) * r), Math.round(f.y + Math.sin(g) * r + f.eta * f.eta / 6)); });
+      if (f.eta < 6) return true;
+      for (const p of f.punti) { this.pezzi.splice(this.pezzi.indexOf(p), 1); p.destroy(); }
+      return false;
+    });
+  }
   scatto() {
     const T = ASPETTO.titolo, n = this.battito++, quanti = this.finestre.length / 2, a = Math.floor(n / T.piano) % (quanti + 3);
     // Dove si è già vinto la luce resta; più su qualcuno sale, arriva in cima, si aspetta un poco e si ricomincia
@@ -138,6 +157,7 @@ class Titolo extends Phaser.Scene {
       f.o.destroy();
       return false;
     });
+    this.scoppia(n);
     this.stelle.forEach((s, i) => s.setFillStyle((n + i * 13) % 47 < 5 ? this.cielo.spenta : this.cielo.stella));
     for (const { o, scatti } of this.nubi) if (n % scatti === 0) o.x = o.x > this.formato.largo ? -o.width : o.x + 1;
   }

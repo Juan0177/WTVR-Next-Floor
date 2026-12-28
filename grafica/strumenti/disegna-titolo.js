@@ -119,7 +119,8 @@ salva('piano-fucina', fucina);
 for (const [nome, stoffa, scura, segno] of [
   ['cripta', '#4f78c0', '#3a5a98', ['h.h.h', 'hhhhh', 'hhhhh', '.....', 'hhhhh']],
   ['fucina', '#c8503a', '#983a30', ['hhhhh', 'hhhhh', '..h..', '..h..', '..h..']],
-  ['arena', '#c8862e', '#94601f', ['..h..', '.hhh.', 'hhhhh', '.hhh.', '.h.h.']]]) {
+  ['arena', '#c8862e', '#94601f', ['..h..', '.hhh.', 'hhhhh', '.hhh.', '.h.h.']],
+  ['castello', '#4f9ab4', '#38748c', ['..h..', '.h.h.', 'h.h.h', '.h.h.', '..h..']]]) {
   const s = new Tela(18, 32);
   s.pezzo(NERO, q => { q.poligono([[3, 4], [14, 4], [14, 29], [9, 24], [8, 24], [3, 29]], stoffa); q.rett(3, 4, 2, 23, scura); });
   s.pezzo(NERO, q => q.rett(1, 2, 16, 2, '#d8b484'));
@@ -201,4 +202,23 @@ for (const [n, [capelli, veste, calzoni, cappello]] of [['#6e4630', '#4f8fa8', '
   if (n === 0) t.pezzo(NERO, q => { q.rett(9, 10, 4, 3, '#4a4e68'); q.punto(12, 11, '#c4e6f4'); });   // la macchina fotografica
   if (n === 1) t.pezzo(NERO, q => q.rett(1, 10, 3, 6, '#9c774f'));                                    // lo zaino
   salva(`turista-${n}`, t);
+}
+
+// I piani del Castello: lastre di vetro in una rete di piombo, e per finestra una vetrata a punta
+{
+  const t = new Tela(112, 56), LASTRE = ['#7fc0d4', '#92cede', '#a4dae6', '#74b2ca'], PIOMBO = '#3f6a84';
+  t.rett(6, 0, 100, 56, PIOMBO);
+  for (let r = 0; r < 4; r++) for (let k = 0; k < 8; k++) {
+    const x = 6 + k * 13, l = Math.min(12, 106 - x), y = r * 14;
+    if (l > 0) { t.rett(x, y, l, 13, LASTRE[caso(4)]); if (caso(3) === 0) t.linea(x + 2, y + 8, x + 6, y + 3, '#dff6fa'); }
+  }
+  t.rett(6, 0, 7, 56, '#4f8aa4'); t.rett(101, 0, 5, 56, '#d8f4f8'); t.rett(5, 0, 1, 56, NERO); t.rett(106, 0, 1, 56, NERO);
+  t.pezzo(NERO, q => { q.rett(1, 46, 110, 9, '#a8c4d4'); q.rett(1, 46, 110, 2, '#eafafc'); q.rett(1, 53, 110, 2, '#6a94ac'); });
+  for (const x of [32, 68]) {
+    t.pezzo(NERO, q => { q.poligono([[x - 3, 12], [x + 5.5, 2], [x + 14, 12], [x + 14, 36], [x - 3, 36]], '#eafafc'); });
+    for (const [dx, c] of [[1, '#d86a7c'], [6, '#f0c45a']]) t.poligono([[x + dx, 12], [x + 5.5, 5], [x + dx + 4, 12]], c);
+    t.pezzo(NERO, q => q.rett(x, 14, 12, 20, '#2c4a66'));
+    t.rett(x + 5, 14, 2, 20, NERO); t.rett(x, 23, 12, 1, NERO);
+  }
+  salva('piano-castello', t);
 }
