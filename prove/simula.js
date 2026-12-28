@@ -180,6 +180,7 @@ const conArmi = (arma, livello = 1, skill = 1) => p => {
   for (const id of Object.keys(DATI.skill)) p.livelliSkill[id] = skill;
 };
 const temprati = livello => p => { for (const e of Object.keys(p.tempra)) p.tempra[e] = livello; };
+const sovra = p => { p.sovratempra = Object.keys(DATI.personaggi); };   // la Sovratempra a tutti
 const conTratti = (R, quanti) => p => { p.tratti = Object.keys(DATI.personaggi).flatMap(id => R.trattiDi(id).slice(0, quanti)); };
 // I casi della regione: con che gear, nodi e livello del party ci si arriva
 const CASI = (R, regione = 'cripta') => ({
@@ -226,6 +227,7 @@ const CASI = (R, regione = 'cripta') => ({
       'metà': progressi(R, 4, nodi, tutti(...gear, coppia)),
       'tutto senza forgia': progressi(R, 4, aperti('castello'), tutti(...gear)),
       'tutto': progressi(R, 4, aperti('castello'), tutti(...gear, temprati(3))),
+      'tutto + sovratempra': progressi(R, 4, aperti('castello'), tutti(...gear, temprati(3), sovra)),
     };
   },
   // arrivo: chi ha appena battuto la Regina, con il gear di prima. metà: tutte le armi nuove, metà nodi e il livello 14. tutto: tutto il gear nuovo, i nodi aperti e il livello 15
@@ -240,6 +242,7 @@ const CASI = (R, regione = 'cripta') => ({
       // i tratti nascosti della strega: il primo di ognuno, oppure tutti e tre
       'metà + 1 tratto': progressi(R, 4, nodi, tutti(conArmi(5, 13, 6), armi, ...vecchio, conTratti(R, 1))),
       'tutto + 1 tratto': progressi(R, 5, aperti('osservatorio'), tutti(conArmi(5, 15, 7), temprati(3), conTratti(R, 1))),
+      'tutto + sovratempra': progressi(R, 5, aperti('osservatorio'), tutti(conArmi(5, 15, 7), temprati(3), conTratti(R, 1), sovra)),
       'tutto + tratti': progressi(R, 5, aperti('osservatorio'), tutti(conArmi(5, 15, 7), temprati(3), conTratti(R, 3))),
     };
   },
@@ -253,6 +256,7 @@ const CASI = (R, regione = 'cripta') => ({
       'tutto': progressi(R, 6, aperti('teatro'), tutti(conArmi(6, 20, 10), temprati(3))),
       'metà + 1 tratto': progressi(R, 5, nodi, tutti(conArmi(6, 18, 8), armi, temprati(3), conTratti(R, 1))),
       'tutto + 1 tratto': progressi(R, 6, aperti('teatro'), tutti(conArmi(6, 20, 10), temprati(3), conTratti(R, 1))),
+      'tutto + sovratempra': progressi(R, 6, aperti('teatro'), tutti(conArmi(6, 20, 10), temprati(3), conTratti(R, 1), sovra)),
       'tutto + tratti': progressi(R, 6, aperti('teatro'), tutti(conArmi(6, 20, 10), temprati(3), conTratti(R, 3))),
     };
   },

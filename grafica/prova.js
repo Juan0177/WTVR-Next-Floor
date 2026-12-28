@@ -8,6 +8,7 @@ const Prova = {
     for (const id of Object.keys(p.vinti)) p.vinti[id] = 1;
     for (const id of Object.keys(D.gear)) p.gear[id] = D.gear[id].iniziale ? D.gear[id].livelli.length : 0;
     for (const id of Object.keys(p.tempra)) p.tempra[id] = D.forgia.livelli.length;
+    p.sovratempra = Object.keys(D.personaggi);
     p.nodi = Object.keys(D.nodi).filter(id => id !== 'contoAperto');   // il tetto della ulti c'è ancora: si può togliere dallo skill tree
     Object.assign(p, { oro: 2000, essenza: 1500, materiali: { medaglie: 200, pergamene: 200 }, reclute: Object.keys(D.personaggi).filter(id => D.personaggi[id].ruolo !== 'protagonista') });
     for (const id of Object.keys(p.lacrime)) p.lacrime[id] = 20;

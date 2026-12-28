@@ -128,6 +128,74 @@ test('salvataggio della versione 7: nessuna tempra, e la run in corso riprende',
   assert.ok(letto.run.eroi.every(e => e.critico === 0 && e.basi.critDanno === 0));
 });
 
+// --- Sovratempra: il critico oltre il 100% diventa danno critico ---
+const { sovratempra } = DATI.forgia, vicino = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} invece di ${b}`);
+
+test('sovratempra: solo con la tempra al massimo, una volta a testa, pagando', () => {
+  const p = temprato(livelli.length - 1, ['lui']);
+  p.oro = sovratempra.prezzo * 2 - 1;
+  assert.equal(R.bloccoSovratempra(p, 'lui'), 'tempra');
+  assert.equal(R.sovratempra(p, 'lui'), false);
+  p.tempra.lui = p.tempra.lei = p.tempra.gladiatrice = livelli.length;
+  assert.equal(R.bloccoSovratempra(p, 'gladiatrice'), 'chiusa');   // non è ancora nella squadra del villaggio
+  assert.ok(R.sovratempra(p, 'lui'));
+  assert.deepEqual([p.sovratempra, p.oro], [['lui'], sovratempra.prezzo - 1]);
+  assert.equal(R.bloccoSovratempra(p, 'lui'), 'presa');
+  assert.equal(R.bloccoSovratempra(p, 'lei'), 'oro');
+  assert.equal(R.sovratempra(p, 'lui') || R.sovratempra(p, 'lei'), false);
+  assert.equal(p.oro, sovratempra.prezzo - 1);
+  p.completate[dopo] = 0; p.oro = 9999;
+  assert.equal(R.bloccoSovratempra(p, 'lei'), 'chiusa');
+});
+
+// Quanto vale in media un critico rispetto a un colpo normale: i nemici non sono marchiati
+const moltiplicatore = (p, chi, skill, buff) => {
+  const media = l => l.reduce((t, d) => t + d.valore, 0) / l.length, conta = q => media(colpi(q, chi, skill, 40, buff).filter(d => d.critico));
+  const senza = { ...p, sovratempra: [] };
+  return conta(p) / conta(senza);
+};
+
+test('sovratempra: oltre il 100% il critico fa più danno, sotto non cambia niente, e vale solo per chi ce l\'ha', () => {
+  const p = temprato(livelli.length), piu = DATI.buff.piuCritico.potenziato.probabilita, prob = G.critProbabilita + livelli.at(-1).critico + piu, molt = G.critMoltiplicatore + livelli.at(-1).danno;
+  p.livelli.lui = p.livelli.lei = 10;   // numeri grandi: gli arrotondamenti non contano
+  p.sovratempra = ['lui'];
+  assert.ok(prob > 1);
+  const atteso = (molt + (prob - 1) * sovratempra.cambio) / molt;
+  assert.ok(Math.abs(moltiplicatore(p, 'lui', 'fendente', ['piuCritico']) - atteso) < 0.01);
+  assert.equal(moltiplicatore(p, 'lei', 'freccia', ['piuCritico']), 1);
+  assert.equal(moltiplicatore(p, 'lui', 'fendente', []), 1);
+});
+
+test('sovratempra: la scheda e il fabbro contano il critico fisso oltre il 100%', () => {
+  const p = temprato(livelli.length);
+  assert.equal(R.criticoDi({ ...p, sovratempra: ['lui'] }, 'lui').molt, R.criticoDi(p, 'lui').molt);   // al 70% non avanza niente
+  const troppo = creaRegole({ ...DATI, generali: { ...G, critProbabilita: 0.6 } });
+  vicino(troppo.criticoDi({ ...p, sovratempra: ['lui'] }, 'lui').molt - troppo.criticoDi(p, 'lui').molt, 0.2 * sovratempra.cambio);
+  assert.equal(troppo.criticoDi({ ...p, sovratempra: ['lui'] }, 'lui').percento, 100);
+  const nodi = Object.keys(DATI.nodi);
+  for (const e of Object.keys(DATI.personaggi)) assert.ok(String(R.criticoDi({ ...p, nodi }, e).molt).length <= 4);   // niente x2.4000000000000004
+});
+
+test('sovratempra: il testo dice quanto danno critico dà ogni 1% in più', () => {
+  assert.equal(TESTI.it.villaggio.sovratempraTesto.replace('{percento}', R.valoriSovratempra().percento).slice(0, 60), `Ogni 1% di critico oltre il 100% diventa +${sovratempra.cambio}% di danno critico`.slice(0, 60));
+});
+
+test('sovratempra: entra nella run, resta nel salvataggio, e i salvataggi della versione 26 si leggono', () => {
+  const p = Object.assign(temprato(livelli.length), { sovratempra: ['lui'] }), run = R.iniziaRun(p, 9, false, 'arena');
+  assert.deepEqual(run.eroi.map(e => e.eccesso), run.eroi.map(e => (e.id === 'lui' ? sovratempra.cambio : 0)));
+  const testo = R.scriviSalvataggio(p, {}, run), letto = R.leggiSalvataggio(testo);
+  assert.deepEqual(letto.progressi.sovratempra, ['lui']);
+  assert.equal(letto.run.eroi[0].eccesso, run.eroi[0].eccesso);
+  const rotto = JSON.parse(testo); rotto.progressi.sovratempra = ['nessuno'];
+  assert.equal(R.leggiSalvataggio(JSON.stringify(rotto)), null);
+  const vecchio = JSON.parse(testo); vecchio.versione = 26; delete vecchio.progressi.sovratempra;
+  for (const e of vecchio.run.eroi) { delete e.eccesso; delete e.basi.eccesso; }
+  const nuovo = R.leggiSalvataggio(JSON.stringify(vecchio));
+  assert.ok(nuovo.convertito && nuovo.run);
+  assert.deepEqual(nuovo.progressi.sovratempra, []);
+  assert.ok(nuovo.run.eroi.every(e => e.eccesso === 0 && e.basi.eccesso === 0));
+});
+
 test('i testi del fabbro ci sono in tutte e due le lingue', () => {
-  for (const lingua of ['en', 'it']) for (const k of ['fabbro', 'fabbroTesto', 'tempra', 'critico', 'fabbroNota', 'fabbroAperto']) assert.ok(TESTI[lingua].villaggio[k], lingua + ' ' + k);
+  for (const lingua of ['en', 'it']) for (const k of ['fabbro', 'fabbroTesto', 'tempra', 'critico', 'fabbroNota', 'fabbroAperto', 'sovratempra', 'sovratempraTesto', 'sovratempraPrima']) assert.ok(TESTI[lingua].villaggio[k], lingua + ' ' + k);
 });
