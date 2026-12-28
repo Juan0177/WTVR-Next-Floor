@@ -487,6 +487,8 @@ class Schermate extends Phaser.Scene {
       const voci = d.skill.map(k => [p.t(D.skill[k].guadagno ? 'ui.attaccoBase' : 'ui.abilita'), p.t(`skill.${k}.nome`), p.descrivi(prova, 'skill', k, R.valoriSkill(prova, id, k))]);
       if (prova.eroi.some(e => e.id === id)) voci.push([p.t('ui.passiva'), p.t(`passive.${d.passiva}.nome`), p.descrivi(prova, 'passive', d.passiva, R.valoriPassiva(prova, id, d.passiva))]);
       if (d.ruolo === 'protagonista') voci.push([p.t('ui.insieme'), p.t(`ulti.${ULTI}.nome`), p.descrivi(prova, 'ulti', ULTI, R.valoriUlti(prova, ULTI))]);
+      const sua = R.ultiDi(id);
+      if (sua) voci.push([p.t('ui.propria'), p.t(`ulti.${sua}.nome`), p.descrivi(prova, 'ulti', sua, R.valoriUlti(prova, sua))]);
       f.colonne(voci.map(([tipo, nome, testo]) => () => f.carta({ titolo: nome, righe: [{ testo: tipo, colore: C.oro }, testo] })), 190);
       f.fila([{ testo: prima ? this.v('chiSeiFatto', { chi: p.nomeEroe(p.squadra.protagonista) }) : this.v('chiSeiSalva'), vivo: true, azione: () => {
         p.squadra.scelta = true;

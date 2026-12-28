@@ -79,6 +79,24 @@ test('con la tempra al massimo e il buff del critico potenziato ogni colpo è un
   assert.equal(quota(colpi(temprato(livelli.length), 'lui', 'fendente', 500, ['piuCritico'])), 1);
 });
 
+test('le ulti: quella di John e Jane usa la media dei due, quella di Rocco la sua tempra', () => {
+  const p = temprato(livelli.length, ['lui', 'pietra']);
+  const lancia = (id, n) => {
+    let critici = 0, tutti = 0;
+    for (let i = 0; i < n; i++) {
+      const s = R.iniziaRun(p, i, false, 'arena');
+      for (const x of s.nemici) Object.assign(x, { pv: 1e6, pvMax: 1e6, marchiato: 1 });
+      s.energia = 100;
+      for (const e of s.eroi) e.energia = 100;
+      const danni = R.lanciaUlti(s, id, s.nemici[0].id).filter(e => e.tipo === 'danno' && e.id !== 'pietra');
+      critici += danni.filter(d => d.critico).length; tutti += danni.length;
+    }
+    return critici / tutti;
+  };
+  assert.ok(Math.abs(lancia('fuocoIncrociato', 1500) - 0.4) < 0.05);
+  assert.ok(Math.abs(lancia('frana', 1000) - 0.7) < 0.05);
+});
+
 test('la tempra entra nella run, anche salendo di livello, e resta cambiando arma', () => {
   const p = temprato(2);
   p.gear.cannone = 1;
@@ -98,9 +116,9 @@ test('salvataggio: la tempra resta, un livello impossibile si rifiuta', () => {
   assert.equal(R.leggiSalvataggio(JSON.stringify(rotto)), null);
 });
 
-test('salvataggio della versione 6: nessuna tempra, e la run in corso riprende', () => {
+test('salvataggio della versione 7: nessuna tempra, e la run in corso riprende', () => {
   const p = aperta(77), vecchio = JSON.parse(R.scriviSalvataggio(p, {}, R.iniziaRun(p, 9, false, 'arena')));
-  vecchio.versione = 6;
+  vecchio.versione = 7;
   delete vecchio.progressi.tempra;
   for (const e of vecchio.run.eroi) { delete e.critico; delete e.critDanno; delete e.basi.critico; delete e.basi.critDanno; }
   const letto = R.leggiSalvataggio(JSON.stringify(vecchio));
