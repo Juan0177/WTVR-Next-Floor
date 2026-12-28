@@ -53,6 +53,15 @@ La prima volta che si entra in una zona dal piano 1 c'è una breve scena: la sta
 
 Chi parla e quando compare la sagoma è in `introduzioni` dentro `aspetto.js`, le frasi in `introduzioni` dentro `testi.js`, nello stesso ordine. Se un compagno non è venuto la sua battuta la dice Jane, con le parole di `introduzioniSenza` se ci sono. Una zona senza questa voce comincia subito con lo scontro.
 
+## La scelta della zona
+
+Alla porta della torre, quando c'è qualcosa da scegliere. A sinistra c'è la torre, con un piano per ogni zona aperta, dal basso; sopra continua, buia. A destra si legge che cosa c'è in quella zona e si scelgono compagni e ulti. Si entra solo con il pulsante in basso.
+
+- Un piano si sceglie con un tocco, con il mouse o con le frecce su e giù; Invio entra.
+- All'inizio è scelta la zona del guardiano da cui si può ripartire, altrimenti la più alta. Ripartendo dal guardiano, compagni e ulti sono quelli di quella run.
+- Finestre accese e stendardo segnano i boss battuti. Davanti alla porta c'è la squadra che sta per entrare.
+- I pezzi sono quelli della schermata del titolo. Una zona nuova compare da sola: le servono `breve` nei testi della regione, il suo piano in `pianiRegione` e lo stendardo in `torreCapi`. Le misure sono in `torre`, dentro `aspetto.js`.
+
 ## Salvataggi
 
 - Il testo salvato è lo stesso del prototipo, quindi un file creato con "Salva su file" passa da una versione all'altra.
@@ -67,6 +76,7 @@ Chi parla e quando compare la sagoma è in `introduzioni` dentro `aspetto.js`, l
 | `mappe.js` | Borgo, negozio, emporio e case: terreno, oggetti, abitanti, porte e luci |
 | `borgo.js` | Camminare, parlare, entrare nelle case |
 | `titolo.js` | Il disegno animato della schermata del titolo |
+| `torre.js` | La torre accanto alla scelta della zona |
 | `glossario.js` | Parole sottolineate e loro spiegazione; quali sono lo dice `glossario` in `testi.js` |
 | `vita.js` | Ciò che si muove da solo nel borgo: acqua, fumo, lucciole, foglie |
 | `introduzione.js` | La scena del primo ingresso in una zona |
