@@ -653,7 +653,7 @@ const DATI = {
     },
     // camerino: i piani prima dei quali si possono cambiare gli effetti dei critici
     teatro: {
-      dopo: 'osservatorio', capo: 'impresario', livelloMassimo: 20, fissi: 25, colore: '#c0953a', oroOndata: 60, oroPiani: [32, 34, 36, 40, 80, 44, 46, 50, 0, 140],
+      dopo: 'osservatorio', capo: 'impresario', livelloMassimo: 20, fissi: 25, colore: '#c0953a', oroOndata: 40, oroPiani: [32, 34, 36, 40, 80, 44, 46, 50, 0, 140],
       camerino: [4, 7, 10],
       piani: [
         { gruppi: [
@@ -842,7 +842,7 @@ const DATI = {
       regina:      { vita: 21, danno: 0.47 },
       orologiaio:  { vita: 10, danno: 0.48 },
       astronoma:   { vita: 2.2, danno: 0.13 },
-      suggeritore: { vita: 9, danno: 0.45 },
+      suggeritore: { vita: 11, danno: 0.56 },
       impresario:  { vita: 7, danno: 0.3 },
     },
   },
@@ -1504,7 +1504,7 @@ const TESTI = {
       scegliMossa: '{chi}: choose a move.', primaMossa: 'First choose a move below, then tap the enemy.',
       scegliBersaglio: '{mossa}: tap the enemy to hit.', scegliAlleato: '{mossa}: tap an ally.', nonAlleato: '{mossa}: not on this ally.', nonNemico: '{mossa}: this one is for allies.', nonMarchiato: '{mossa}: this enemy is not marked.', bloccata: '{mossa}: {motivo}.',
       azione: '{chi}: {mossa}.', azioneSu: '{chi}: {mossa} on {bersagli}.', ulti: '{lui} and {lei}: {mossa} on {bersagli}!', ultiInsieme: '{lui} and {lei}: {mossa}!',
-      contro: '{chi} counterattacks {altro}!', controTesto: 'Defend yourself: tap on the green', controPerfetta: 'Perfect defense! No damage.', controBlocco: 'You hold: only part of the blow gets through.', controFallita: 'The counterattack lands in full.', contrattacca: 'counters: {danno}', simettePosa: 'counters the next hit', trucca: 'greasepaint +{strati}', perStrato: 'worse with greasepaint',
+      contro: '{chi} counterattacks {altro}!', controTesto: 'Defend yourself: tap on the green', controPerfetta: 'Perfect defense! No damage.', controBlocco: 'You hold: only part of the blow gets through.', controFallita: 'The counterattack lands in full.', contrattacca: 'counters: {danno}', simettePosa: 'counters the next hit', trucca: 'greasepaint +{strati}', controPrevisto: 'counter: −{danno}', perStrato: 'worse with greasepaint',
       camerino: 'Dressing room', camerinoTesto: 'The blacksmith is here: change critical effects for free, only for this run.', effettiTitolo: 'Critical effects', effettiTesto: 'What a critical hit does, one for each character. You can change it whenever you want, for free.', effettoAdesso: 'In use', effettoScegli: 'Use this', effettiAperti: 'The blacksmith has something new: critical hits can now do more.',
       parata: 'Parry!', parataTesto: 'Tap when the mark is on the green', parataAuto: 'Auto parries by itself', para: '{chi} will try to parry it', siPara: '{chi} goes for {altro}: {assassino} steps in!', perfetta: 'Perfect parry! Nobody gets hurt.', bloccoParata: '{chi} blocks most of it.', perfettaTutti: 'Perfect parry! The whole party is safe behind {pietra}.', bloccoTutti: '{chi} blocks most of it. Behind {pietra}, the others take less.', fallita: 'Parry missed.', rabbia: '{chi} is furious and acts sooner!',
       siMetteDavanti: '{chi} protects {altro}.', risponde: '{chi}: {mossa} on {bersagli}.', ritardato: "{chi}'s turn is delayed.", anticipato: '{chi} acts next.', turnoRubato: '{chi} steals the turn!',
@@ -1973,7 +1973,7 @@ const TESTI = {
       scegliMossa: 'Tocca a {chi}: scegli una mossa.', primaMossa: 'Prima scegli una mossa qui sotto, poi tocca il nemico.',
       scegliBersaglio: '{mossa}: tocca il nemico da colpire.', scegliAlleato: '{mossa}: tocca un alleato.', nonAlleato: '{mossa}: non su questo alleato.', nonNemico: '{mossa}: questa mossa è per gli alleati.', nonMarchiato: '{mossa}: questo nemico non è marchiato.', bloccata: '{mossa}: {motivo}.',
       azione: '{chi}: {mossa}.', azioneSu: '{chi}: {mossa} su {bersagli}.', ulti: '{lui} e {lei}: {mossa} su {bersagli}!', ultiInsieme: '{lui} e {lei}: {mossa}!',
-      contro: '{chi} contrattacca {altro}!', controTesto: 'Difenditi: tocca sul verde', controPerfetta: 'Difesa perfetta! Nessun danno.', controBlocco: 'Resisti: passa solo una parte del colpo.', controFallita: 'Il contrattacco arriva intero.', contrattacca: 'risponde: {danno}', simettePosa: 'risponderà a chi lo colpisce', trucca: 'cerone +{strati}', perStrato: 'peggio con il cerone',
+      contro: '{chi} contrattacca {altro}!', controTesto: 'Difenditi: tocca sul verde', controPerfetta: 'Difesa perfetta! Nessun danno.', controBlocco: 'Resisti: passa solo una parte del colpo.', controFallita: 'Il contrattacco arriva intero.', contrattacca: 'risponde: {danno}', simettePosa: 'risponderà a chi lo colpisce', trucca: 'cerone +{strati}', controPrevisto: 'risposta: −{danno}', perStrato: 'peggio con il cerone',
       camerino: 'Camerino', camerinoTesto: 'C\'è il fabbro: cambia gratis gli effetti dei critici, solo per questa run.', effettiTitolo: 'Effetti dei critici', effettiTesto: 'Cosa fa un critico, uno per personaggio. Si cambia quando si vuole, gratis.', effettoAdesso: 'In uso', effettoScegli: 'Usa questo', effettiAperti: 'Il fabbro ha una novità: ora i critici possono fare di più.',
       parata: 'Para!', parataTesto: 'Tocca quando il segno è sul verde', parataAuto: 'In Auto para da solo', para: '{chi} proverà a pararlo', siPara: '{chi} punta {altro}: {assassino} si mette in mezzo!', perfetta: 'Parata perfetta! Nessuno si fa male.', bloccoParata: '{chi} blocca quasi tutto.', perfettaTutti: 'Parata perfetta! Dietro {pietra} siete tutti al riparo.', bloccoTutti: '{chi} blocca quasi tutto. Dietro {pietra} gli altri ne prendono meno.', fallita: 'Parata mancata.', rabbia: '{chi} è su tutte le furie e agisce prima!',
       siMetteDavanti: '{chi} protegge {altro}.', risponde: '{chi}: {mossa} su {bersagli}.', ritardato: 'Il turno di {chi} è ritardato.', anticipato: 'Adesso tocca a {chi}.', turnoRubato: '{chi} ruba il turno!',
@@ -2484,6 +2484,13 @@ function creaRegole(D) {
     if (coperto(s, e)) return dopoParata(s, e, pieno, esito);
     return esito === 'perfetta' ? [] : [{ b: e, danno: impatto(s, e, Math.round(pieno * (esito === 'blocco' ? G.contrattacco.blocco : 1))).danno }];
   }
+  // Chi subirebbe un contrattacco con quella mossa, e quanto se sbagliasse la barra: [{ id, danno }]
+  function controPrevisto(s, idSkill, bersagli) {
+    const k = mossa(idSkill);
+    if ((!k.molt && !k.conto) || nodo(s, 'tiroFurtivo', 'mossa', null) === idSkill) return [];
+    const pronti = bersagli.filter(n => n.posa && n.pv > dannoPrevisto(s, idSkill, n)), chi = k.combinata ? coppia(s) : [unita(s, k.di ?? s.attore)];
+    return !pronti.length ? [] : vivi(chi).map(e => ({ id: e.id, danno: pronti.reduce((t, n) => t + impatto(s, e, dannoContro(s, n, e)).danno, 0) }));
+  }
   function finisciContro(s, esito) {
     const { da, chi, dopo } = s.contro, ev = [], attore = unita(s, s.attore), difesi = chi.map(id => unita(s, id)), salvi = esito !== 'fallita';
     s.contro = s.parata = null;
@@ -2498,7 +2505,8 @@ function creaRegole(D) {
       }
       if (e.granito && !para && colpi.length && !haNodo(s, 'granitoScena')) cambia(ev, e, { granito: e.granito - 1 });
       for (const { b, danno } of colpi) {
-        infliggi(s, b, salvi ? Math.min(danno, b.pv + b.scudo - 1) : danno, ev);   // chi passa la barra resta in piedi
+        const arriva = salvi ? Math.min(danno, b.pv + b.scudo - 1) : danno;   // chi passa la barra resta in piedi
+        if (arriva > 0) infliggi(s, b, arriva, ev);
         cambiaEnergiaPropria(ev, b, G.energiaPropria.colpo);
         if (protagonista(b)) cambiaEnergia(s, ev, G.energiaColpoSubito);
       }
@@ -4182,7 +4190,7 @@ function creaRegole(D) {
     }
   }
 
-  return { ritardabile, ladro, effettiAperti, effettoDi, scegliEffetto, camerinoAperto, cambiaEffetto, valoriEffetto, dannoCerone, toglieCura, dannoContro, sinergieDi, valoriSinergia, nuoviProgressi, squadra, squadraPiena, postiCompagni, postoLibero, compagniRipartenza, disponibile, reclutaInArrivo, accogli, scegliRecluta, lasciaRecluta, runDiProva, compagno, coppia, previsioni, inPericolo, costoDi, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, portaGear, lastreMassime, scudoMassimo, barreDi, esitoColpo, dannoIntero, livelloMassimo, livelloInVendita, prossimoLivello, livelloParty, mancaLivello, forgiaAperta, criticoDi, prossimaTempra, tempra, compra, equipaggia, rami, ramo, nodiVisibili, nodoPrecedente, nodoAperto, sbloccabile, sblocca, valoreNodi, rimborsa,
+  return { ritardabile, ladro, effettiAperti, effettoDi, scegliEffetto, camerinoAperto, cambiaEffetto, valoriEffetto, dannoCerone, toglieCura, dannoContro, controPrevisto, sinergieDi, valoriSinergia, nuoviProgressi, squadra, squadraPiena, postiCompagni, postoLibero, compagniRipartenza, disponibile, reclutaInArrivo, accogli, scegliRecluta, lasciaRecluta, runDiProva, compagno, coppia, previsioni, inPericolo, costoDi, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, portaGear, lastreMassime, scudoMassimo, barreDi, esitoColpo, dannoIntero, livelloMassimo, livelloInVendita, prossimoLivello, livelloParty, mancaLivello, forgiaAperta, criticoDi, prossimaTempra, tempra, compra, equipaggia, rami, ramo, nodiVisibili, nodoPrecedente, nodoAperto, sbloccabile, sblocca, valoreNodi, rimborsa,
            tombe, postoCapo, cimiteroAperto, tombaAperta, premioOmbra, iniziaOmbra,
            regioneOndate, iniziaOndate, bottino, aumentoOndata, raddoppia, esciOndate, iniziaRun, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, qualeTesto, valoriNodo, unici, uniciDi, uniciPresi,
            pianiDi, pianoAttuale, regioneAperta, regioniAperte,
@@ -4269,8 +4277,8 @@ const Regole = creaRegole(DATI);
   .tipo-lui { --h: 170px; } .tipo-lei { --h: 150px; } .tipo-chierica { --h: 145px; } .tipo-pietra { --h: 185px; } .tipo-gladiatrice { --h: 155px; } .tipo-fuochista { --h: 160px; } .tipo-assassino { --h: 150px; }
   .tipo-arciere { --h: 120px; } .tipo-spettro { --h: 125px; } .tipo-negromante { --h: 145px; } .tipo-bruto { --h: 190px; }
   .tipo-automa { --h: 140px; } .tipo-scintilla { --h: 95px; } .tipo-mantice { --h: 125px; } .tipo-martello { --h: 185px; } .tipo-fornace { --h: 165px; }
-  .tipo-gladiatore { --h: 160px; } .tipo-reziario, .tipo-paggio, .tipo-apprendista, .tipo-guardastelle, .tipo-lustralenti, .tipo-lanciere, .tipo-cometa { --h: 145px; } .tipo-leonessa { --h: 110px; } .tipo-araldo, .tipo-specchiera, .tipo-vetraia { --h: 125px; } .tipo-mirmillone, .tipo-armatura, .tipo-astrolabio { --h: 175px; }
-  .tipo-guardiano, .tipo-re, .tipo-capomastro, .tipo-colosso, .tipo-beniamino, .tipo-campionessa, .tipo-mastro, .tipo-regina, .tipo-orologiaio, .tipo-astronoma { --h: 215px; width: 200px; }
+  .tipo-gladiatore { --h: 160px; } .tipo-reziario, .tipo-paggio, .tipo-apprendista, .tipo-guardastelle, .tipo-lustralenti, .tipo-lanciere, .tipo-cometa, .tipo-comparsa, .tipo-maschera, .tipo-truccatrice, .tipo-macchinista, .tipo-schermidore { --h: 145px; } .tipo-leonessa { --h: 110px; } .tipo-araldo, .tipo-specchiera, .tipo-vetraia { --h: 125px; } .tipo-mirmillone, .tipo-armatura, .tipo-astrolabio { --h: 175px; }
+  .tipo-guardiano, .tipo-re, .tipo-capomastro, .tipo-colosso, .tipo-beniamino, .tipo-campionessa, .tipo-mastro, .tipo-regina, .tipo-orologiaio, .tipo-astronoma, .tipo-suggeritore, .tipo-impresario { --h: 215px; width: 200px; }
   .intento { min-height: 44px; margin-bottom: 10px; font-size: .86rem; line-height: 1.25; display: flex; flex-direction: column; justify-content: flex-end; }
   .intento b { color: var(--danno); font-size: 1rem; }
   .intento .calore { color: #ffb05c; }
@@ -4286,6 +4294,9 @@ const Regole = creaRegole(DATI);
   .stati span { padding: 1px 6px; border-radius: 3px; background: var(--rilievo); font-size: .76rem; }
   .stati .marchiato { background: var(--marchio); color: #26040c; font-weight: 700; }
   .stati .sbilanciato { background: #7fc7e8; color: #06202c; font-weight: 700; }
+  .stati .cerone { background: #ecdcc8; color: #3a2418; font-weight: 700; }
+  .effetto { display: block; margin: 8px 0; }
+  .stati .posa { background: #e0455a; color: #fff; font-weight: 700; }
   .stati .fuoco { background: #e2711d; color: #1f0d00; font-weight: 700; }
   .stati .calore { background: #7a3a12; color: #fff; } .stati .rovente { background: #ffb05c; color: #2b1200; font-weight: 700; }
   .stati .carica { background: var(--punto); color: #1c1503; font-weight: 700; }
@@ -4432,8 +4443,8 @@ const Regole = creaRegole(DATI);
     .schiera { gap: 8px; justify-content: center; width: 100%; }
     .unita { width: 106px; min-width: 0; }
     .tipo-lui, .tipo-lei, .tipo-chierica, .tipo-pietra, .tipo-gladiatrice, .tipo-fuochista, .tipo-assassino { --h: 56px; } .tipo-scheletro { --h: 76px; } .tipo-arciere, .tipo-spettro { --h: 66px; } .tipo-negromante { --h: 74px; } .tipo-bruto { --h: 92px; }
-    .tipo-gladiatore, .tipo-reziario, .tipo-paggio, .tipo-apprendista, .tipo-guardastelle, .tipo-lustralenti, .tipo-lanciere, .tipo-cometa { --h: 76px; } .tipo-leonessa, .tipo-araldo, .tipo-specchiera, .tipo-vetraia { --h: 62px; } .tipo-mirmillone, .tipo-armatura, .tipo-astrolabio { --h: 84px; }
-    .tipo-guardiano, .tipo-re, .tipo-beniamino, .tipo-campionessa, .tipo-mastro, .tipo-regina, .tipo-orologiaio, .tipo-astronoma { --h: 104px; width: 142px; }
+    .tipo-gladiatore, .tipo-reziario, .tipo-paggio, .tipo-apprendista, .tipo-guardastelle, .tipo-lustralenti, .tipo-lanciere, .tipo-cometa, .tipo-comparsa, .tipo-maschera, .tipo-truccatrice, .tipo-macchinista, .tipo-schermidore { --h: 76px; } .tipo-leonessa, .tipo-araldo, .tipo-specchiera, .tipo-vetraia { --h: 62px; } .tipo-mirmillone, .tipo-armatura, .tipo-astrolabio { --h: 84px; }
+    .tipo-guardiano, .tipo-re, .tipo-beniamino, .tipo-campionessa, .tipo-mastro, .tipo-regina, .tipo-orologiaio, .tipo-astronoma, .tipo-suggeritore, .tipo-impresario { --h: 104px; width: 142px; }
     .favore { gap: 8px; padding: 0 10px 4px; font-size: .78rem; } .favore i { width: 16px; height: 10px; } .favore i.zero { width: 10px; }
     .figura { font-size: .9rem; }
     .intento { font-size: .78rem; margin-bottom: 8px; }
@@ -4507,7 +4518,7 @@ const Regole = creaRegole(DATI);
     body:has(> .favore:not([hidden])) { grid-template-rows: auto auto auto 1fr auto; }
     body:has(> .favore:not([hidden])) .azioni { grid-row: 4 / 6; }
     .favore { grid-column: 1 / -1; padding: 0 12px 3px; font-size: .74rem; }
-    .unita, .tipo-guardiano, .tipo-re, .tipo-beniamino, .tipo-campionessa, .tipo-mastro, .tipo-regina, .tipo-orologiaio, .tipo-astronoma { width: auto; flex: 0 1 96px; min-width: 0; }
+    .unita, .tipo-guardiano, .tipo-re, .tipo-beniamino, .tipo-campionessa, .tipo-mastro, .tipo-regina, .tipo-orologiaio, .tipo-astronoma, .tipo-suggeritore, .tipo-impresario { width: auto; flex: 0 1 96px; min-width: 0; }
     .tipo-lui, .tipo-lei, .tipo-chierica, .tipo-pietra, .tipo-gladiatrice, .tipo-fuochista, .tipo-assassino, .tipo-scheletro, .tipo-arciere, .tipo-spettro, .tipo-negromante { --h: 62px; } .tipo-bruto, .tipo-mirmillone, .tipo-armatura, .tipo-astrolabio { --h: 78px; } .tipo-gladiatore, .tipo-reziario, .tipo-paggio, .tipo-apprendista, .tipo-guardastelle, .tipo-lustralenti, .tipo-lanciere, .tipo-cometa, .tipo-leonessa, .tipo-araldo, .tipo-specchiera, .tipo-vetraia { --h: 62px; } .tipo-guardiano, .tipo-re, .tipo-beniamino, .tipo-campionessa, .tipo-mastro, .tipo-regina, .tipo-orologiaio, .tipo-astronoma { --h: 90px; flex-basis: 112px; }
     .figura { font-size: .8rem; padding: 3px; }
     .previsto { font-size: .76rem; bottom: 3px; }
@@ -4732,6 +4743,7 @@ const Interfaccia = (() => {
       if (u.protetto) stati.push(['', t('stati.protetto')]);
       if (u.filo) stati.push(['', t('stati.filo', { filo: u.filo })]);
       if (u.granito) stati.push(['', t('stati.granito') + volte(u.granito)]);
+      if (u.cerone) stati.push(['cerone', t('stati.cerone', { cerone: u.cerone })]);
       if (u.schiena) stati.push(['', t('stati.schiena') + volte(u.schiena)]);
       if (u.fuoriTurno) stati.push(['', t('stati.fuoriTurno') + volte(u.fuoriTurno)]);
       if (u.agguato) stati.push(['', t('stati.agguato') + volte(u.agguato)]);
@@ -4748,6 +4760,9 @@ const Interfaccia = (() => {
       if (u.scudo) stati.push(['cupola', t('stati.cupola', { scudo: u.scudo })]);
       if (u.esposto) stati.push(['esposto', t('stati.esposto')]);
       if (dati(u).barre) stati.push(['', t('stati.barra', { barra: u.barra, barre: dati(u).barre })]);
+      if (u.posa) stati.push(['posa', t('stati.posa')]);
+      if (u.ferita) stati.push(['fuoco', t('stati.ferita', { ferita: u.ferita })]);
+      if (dati(u).rubaTurni) stati.push(['', t('stati.dirige')]);
       if (dati(u).rinasce) stati.push(['', t('stati.rinasce', { percento: Math.round(DATI.generali.rinascita.sotto * 100) })]);
       if (u.inCarica) stati.push(['carica', t('stati.carico')]);
       if (u.faseDue) stati.push(['', t('stati.fase2')]);
@@ -4773,6 +4788,8 @@ const Interfaccia = (() => {
       if (i.scaldaSe) righe.push(crea('div', 'calore', t('ui.calorePiu', { livelli: i.scaldaSe })));
       if (i.sfoga) righe.push(crea('div', 'calore', t('ui.sfoga')));
       if (i.ritarda) righe.push(crea('div', '', t('ui.ritarda')));
+      if (i.trucca) righe.push(crea('div', '', t('ui.trucca', { strati: i.trucca })));
+      if (i.perStrato) righe.push(crea('div', '', t('ui.perStrato')));
       if (i.pubblico) righe.push(crea('div', 'pubblico', t('ui.pubblicoDecide')));
       if (i.rotte) righe.push(crea('div', 'vetro', t('ui.rotteDecidono')));
       if (i.alPostoDi) righe.push(crea('div', '', t('ui.protegge', { chi: nome(i.alPostoDi) })));
@@ -4783,6 +4800,7 @@ const Interfaccia = (() => {
       righe.push(r);
       if (i.pubblico) righe.push(crea('div', 'pubblico', t('ui.pubblicoDecide')));
     } else if (i.tipo === 'acclama') righe.push(crea('div', 'pubblico', t('ui.favoreMeno', { favore: segno(i.favore) })));
+    else if (i.tipo === 'posa') righe.push(crea('div', '', t('ui.simettePosa')));
     else if (i.tipo === 'sfida') righe.push(crea('div', '', chi));
     else if (i.tipo === 'salda') righe.push(crea('div', 'vetro', i.cupola ? t(i.tutti ? 'ui.alzaTutti' : 'ui.alzaSe') : t(i.tutti ? 'ui.saldaTutti' : 'ui.saldaSe', { lastre: i.lastre })));
     else if (i.tipo === 'scalda') righe.push(crea('div', 'calore', t('ui.calorePiu', { livelli: i.scalda })));
@@ -4962,13 +4980,14 @@ const Interfaccia = (() => {
     const suAlleati = !!mostrata && mossa(mostrata).bersaglio === 'alleato';
     const effetti = new Map((attivo && mostrata ? Regole.previstoAlleati(stato, mostrata) : []).map(x => [x.id, x]));
     const tornano = new Map((attivo && mostrata ? [...Regole.rimbalzo(stato, mostrata, validi), ...Regole.riverberoPrevisto(stato, mostrata, validi)] : []).map(x => [x.id, x]));
+    const contro = new Map((attivo && mostrata ? Regole.controPrevisto(stato, mostrata, validi) : []).map(x => [x.id, x]));
     for (const u of stato.eroi) {
       const e = elemento(u.id), x = effetti.get(u.id), scheggia = tornano.get(u.id);
       if (!e) continue;
       e.classList.toggle('mirabile', attivo && suAlleati && !!x);
       e.classList.toggle('esclusa', attivo && suAlleati && !x);
       e.querySelector('.previsto').classList.toggle('male', !!scheggia);
-      e.querySelector('.previsto').textContent = scheggia ? t('ui.schegge', scheggia) : !x ? '' : x.percento ? t('ui.benedice', x) : x.cura || x.scudo ? t(!x.scudo ? 'ui.soloCura' : x.cura ? 'ui.curaScudo' : 'ui.soloScudo', x) : '';
+      e.querySelector('.previsto').textContent = scheggia ? t('ui.schegge', scheggia) : contro.has(id) ? t('ui.controPrevisto', contro.get(id)) : !x ? '' : x.percento ? t('ui.benedice', x) : x.cura || x.scudo ? t(!x.scudo ? 'ui.soloCura' : x.cura ? 'ui.curaScudo' : 'ui.soloScudo', x) : '';
     }
   }
 
@@ -5097,7 +5116,7 @@ const Interfaccia = (() => {
     const da = barra.mezzo - barra.centro / 2, metti = (x, sinistra, largo) => Object.assign(x.style, { left: sinistra * 100 + '%', width: largo * 100 + '%' });
     metti(prima, da - barra.bordo, barra.bordo); metti(centro, da, barra.centro); metti(dopo, da + barra.centro, barra.bordo);
     titolo.textContent = t('ui.parata');
-    sotto.textContent = t(auto ? 'ui.parataAuto' : 'ui.parataTesto');
+    sotto.textContent = t(auto ? 'ui.parataAuto' : stato.contro ? 'ui.controTesto' : 'ui.parataTesto');
     e.hidden = false;
     const ms = await new Promise(fine => {
       let passati = -attesa, ultimo = performance.now();
@@ -5220,6 +5239,8 @@ const Interfaccia = (() => {
     esplosione(ev) { dico('esplode', () => ({ chi: nome(ev.id) })); return pausa(T.stato); },
     fase2(ev) { dico('fase2', () => ({ chi: nome(ev.id) })); return pausa(T.azione * 2); },
     parata(ev) { dico('siPara', () => ({ chi: nome(ev.contro), altro: nome(ev.chi), assassino: nome(ev.id) })); return pausa(T.azione); },
+    contro(ev) { dico('contro', () => ({ chi: elencoNomi(ev.da), altro: elencoNomi(ev.chi) })); return pausa(T.azione); },
+    esitoContro(ev) { dico({ perfetta: 'controPerfetta', blocco: 'controBlocco', fallita: 'controFallita' }[ev.esito], () => ({})); return pausa(T.azione); },
     esitoParata(ev) { dico(ev.riparo ? ev.esito + 'Tutti' : { perfetta: 'perfetta', blocco: 'bloccoParata', fallita: 'fallita' }[ev.esito], () => ({ chi: nome(ev.id) })); return pausa(T.azione); },
     rabbia(ev) { dico('rabbia', () => ({ chi: nome(ev.id) })); return pausa(T.stato); },
     evocato(ev) { aggiungi(ev.unita); for (const id of vista.keys()) disegnaUnita(id); return pausa(T.azione); },
@@ -5261,7 +5282,7 @@ const Interfaccia = (() => {
         c.addEventListener('click', () => { if (Regole.scegliBuff(stato, id)) { incassa(); nuovoPiano(); } });
         carte.append(c);
       }
-      apri(Regole.pianoAttuale(stato).raro ? t('ui.guardianoVinto') : t('ui.pianoSuperato', { piano: stato.piano }), ...rigaSaliti(), crea('p', '', t('ui.recupero', { elenco: recupero })), crea('p', '', t('villaggio.finora', Regole.totaleGuadagni(stato))), carte);
+      apri(Regole.pianoAttuale(stato).raro ? t('ui.guardianoVinto') : t('ui.pianoSuperato', { piano: stato.piano }), ...rigaSaliti(), crea('p', '', t('ui.recupero', { elenco: recupero })), crea('p', '', t('villaggio.finora', Regole.totaleGuadagni(stato))), carte, ...camerino());
       return;
     }
     if (stato.fase === 'riposo') return schermataRiposo();
@@ -5287,6 +5308,21 @@ const Interfaccia = (() => {
     apri(t('ondate.superata', { ondata }), crea('p', '', t('ondate.adesso', { bottino: adesso })), crea('p', '', t('ui.recupero', { elenco: stato.eroi.map(e => `${nomeDi(e)} ${e.pvPrima} → ${e.pv}`).join(', ') })), carte);
   }
 
+  // Quale effetto hanno i critici di un personaggio: dal fabbro vale per sempre, nel camerino per questa run
+  function sceltaEffetto(eroe, adesso, cambia) {
+    const riga = crea('label', 'effetto'), menu = crea('select'), testo = crea('span');
+    const spiega = () => { testo.textContent = t(`effettiCritici.${menu.value}.testo`, Regole.valoriEffetto(menu.value)); };
+    menu.append(...Object.keys(DATI.effettiCritici.lista).map(id => { const o = crea('option', '', t(`effettiCritici.${id}.nome`)); o.value = id; return o; }));
+    menu.value = adesso;
+    menu.dataset.effetto = eroe;
+    menu.addEventListener('change', () => { cambia(menu.value); spiega(); });
+    spiega();
+    riga.append(nomeEroe(eroe) + ' ', menu, ' ', testo);
+    return riga;
+  }
+  const camerino = () => (Regole.camerinoAperto(stato) ? [crea('h3', '', t('ui.camerino')), crea('p', '', t('ui.camerinoTesto')),
+    ...stato.eroi.map(e => sceltaEffetto(e.id, e.effetto, id => { if (Regole.cambiaEffetto(stato, e.id, id)) salva(); }))] : []);
+
   let scegliePotenziamento = false;
   function schermataRiposo() {
     const carte = crea('div', 'carte'), scelte = Regole.potenziabili(stato);
@@ -5310,7 +5346,7 @@ const Interfaccia = (() => {
     allena.disabled = !scelte.length;
     carte.append(riposa, allena);
     const elenco = stato.eroi.map(e => `${nomeDi(e)} ${e.pv}/${e.pvMax}`).join(', ');
-    apri(t('ui.riposo', { piano: stato.piano }), crea('p', '', t('ui.riposoTesto', { elenco })), carte);
+    apri(t('ui.riposo', { piano: stato.piano }), crea('p', '', t('ui.riposoTesto', { elenco })), carte, ...camerino());
   }
 
   function nuovoPiano() {
@@ -5634,6 +5670,7 @@ const Interfaccia = (() => {
           [v('livello', { livello, massimo }), v('ora', { effetti: dice(livello) }), ...(prossima ? [v('prossimo', { effetti: dice(livello + 1) })] : [])],
           !prossima ? v('preso') : manca > 0 ? v('manca', { prezzo: prossima.prezzo, manca }) : v('compra', prossima),
           () => { if (Regole.tempra(progressi, eroe)) { salva(); aggiornaLuogo('tempra-' + eroe); } }, { spenta: manca > 0, fatta: !prossima }));
+        if (Regole.effettiAperti(progressi)) colonna.append(crea('h4', '', t('ui.effettiTitolo')), sceltaEffetto(eroe, Regole.effettoDi(progressi, eroe), id => { if (Regole.scegliEffetto(progressi, eroe, id)) salva(); }));
         colonne.append(colonna);
       }
       apriLuogo(v('fabbro'), valute(), colonne, crea('p', '', v('fabbroNota')), tornaIndietro());
