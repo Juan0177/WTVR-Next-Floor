@@ -244,7 +244,7 @@ test('Auto: non si ripete davanti al pubblico quando ha un\'alternativa', () => 
 // Prima di ogni azione nemica, l'intenzione mostrata deve essere quello che succede a ogni bersaglio
 test('intenzioni esatte in run intere nell\'Arena', () => {
   const visti = {}, R = creaRegole(require('./carica')().DATI);   // con le difese vere, come nel gioco
-  for (let seme = 0; seme < 320; seme++) {
+  for (let seme = 0; seme < 480; seme++) {
     const s = R.nuovaRun(seme, pronto({ nodi: seme % 2 ? Object.keys(DATI.nodi) : [] }), false, 'arena');
     if (seme % 4 === 0) s.buff.push('facciaTosta', 'incendio', 'fioriInCampo');
     if (seme % 5 === 0) s.buff.push('secondaVita', 'bis');
