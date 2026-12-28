@@ -858,7 +858,7 @@ class Schermate extends Phaser.Scene {
   }
   // Nei Sotterranei non ci sono drop: conta quanto rende la prima ondata. Le altre si leggono con le regole
   bottinoZona(f, p, regione) {
-    f.carta({ titolo: p.t('grafica.zona.primaOndata'), righe: [{ testo: p.testoBottino(R.bottino({ regione }, 1)), colore: ASPETTO.colori.oro, piana: true }, { testo: p.t('grafica.zona.raddoppia'), piana: true }] });
+    f.carta({ titolo: p.t('grafica.zona.primaOndata'), righe: [{ testo: p.testoBottino(R.bottino({ regione }, 1)), colore: ASPETTO.colori.oro, piana: true }, { testo: p.t('grafica.zona.rilancia'), piana: true }] });
   }
   // Le clausole: ognuna si accetta o si toglie toccandola
   clausole(f, p) {
@@ -1095,9 +1095,9 @@ class Schermate extends Phaser.Scene {
       f.colonne([
         () => f.carta({ titolo: p.t('ondate.esci'), icona: 'oro', righe: [{ testo: p.t('ondate.esciTesto', { bottino }), colore: C.testo }], minimo: inFondo ? 58 : 118,
           azione: () => { if (p.incassa(R.esciOndate(stato))) { Effetti.fai('compra'); this.vai('riepilogo'); } } }),
-        ...(inFondo ? [] : [() => f.carta({ titolo: p.t('ondate.raddoppia'), icona: 'altro', righe: [{ testo: p.t('ondate.raddoppiaTesto', { ondata: prossima, bottino: p.testoBottino(R.bottino(stato, prossima)) }), colore: C.testo },
+        ...(inFondo ? [] : [() => f.carta({ titolo: p.t('ondate.rilancia'), icona: 'altro', righe: [{ testo: p.t('ondate.rilanciaTesto', { ondata: prossima, bottino: p.testoBottino(R.bottino(stato, prossima)) }), colore: C.testo },
           p.t('ondate.piuForti', R.aumentoOndata()), ...(capo ? [{ testo: p.t('ondate.miniboss', { capo: p.nomeCapo(capo) }), colore: C.oro }] : []), { testo: p.t('ondate.rischio'), colore: C.male }], minimo: 118,
-          azione: () => { if (R.raddoppia(stato)) { Effetti.fai('carica'); p.incassa([]); p.piano(); } } })])]);
+          azione: () => { if (R.rilancia(stato)) { Effetti.fai('carica'); p.incassa([]); p.piano(); } } })])]);
       f.paragrafo(p.t('ui.recupero', { elenco: stato.eroi.map(e => `${p.nome(e.id)} ${e.pvPrima} → ${e.pv}`).join(', ') }), undefined, true);
     });
   }
