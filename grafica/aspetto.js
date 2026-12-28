@@ -68,7 +68,7 @@ const ASPETTO = {
     benedizione:   { modo: 'aiuto', luce: 'calda' },
     fuocoIncrociato: { icona: 'marchio' },                     // icona: sul pulsante della ulti
     tempesta:      { icona: 'mischia', luce: 'fredda', forte: true, scossa: 8, segno: 'incrocio' },
-    schiena:       { icona: 'schermo', luce: 'fredda', segno: 'scudo', vicini: true },
+    schiena:       { icona: 'schiena', luce: 'fredda', segno: 'scudo', vicini: true },
     adesso:        { icona: 'turno', luce: 'calda', scossa: 3 },
     alba:          { luce: 'calda', icona: 'cura' },
     frana:         { icona: 'granito', luce: 'fredda', forte: true, scossa: 9 },
@@ -285,7 +285,7 @@ const ASPETTO = {
   },
 
   icone: { foglio: 'segnaposto/icone.png', largo: 13, alto: 13,
-           nomi: ['mischia', 'tiro', 'carica', 'altro', 'scudo', 'marchio', 'punto', 'puntoVuoto', 'turno', 'schermo', 'oro', 'essenza', 'cura', 'benedizione', 'buff', 'calore', 'matita', 'provoca', 'granito', 'pubblico', 'sfida'] },
+           nomi: ['mischia', 'tiro', 'carica', 'altro', 'scudo', 'marchio', 'punto', 'puntoVuoto', 'turno', 'schermo', 'oro', 'essenza', 'cura', 'benedizione', 'buff', 'calore', 'matita', 'provoca', 'granito', 'pubblico', 'sfida', 'schiena'] },
 
   // Lo skill tree. tab: altezza delle tab; sotto e lato: spazio per la spiegazione del nodo, in verticale e in orizzontale;
   // largo e passo: misura di un nodo e distanza tra due; icone: una per nodo
@@ -294,7 +294,7 @@ const ASPETTO = {
     marchioDoppio: 'marchio', frecciaPunto: 'tiro', coperturaDoppia: 'tiro',
     curaPunto: 'cura', luceDoppia: 'benedizione', benedizioneDoppia: 'buff',
     pugnoPesante: 'granito', granitoTriplo: 'scudo', provocazioneSolida: 'provoca',
-    intesaEnergia: 'buff', ultiIntesa: 'carica', apreTempesta: 'mischia', apreSchiena: 'schermo', apreAdesso: 'turno',
+    intesaEnergia: 'buff', ultiIntesa: 'carica', apreTempesta: 'mischia', apreSchiena: 'schiena', apreAdesso: 'turno',
   } },
 
   // corpo: con questa misura ogni quadretto del disegno originale diventa un pixel esatto (1400 unità / 75)

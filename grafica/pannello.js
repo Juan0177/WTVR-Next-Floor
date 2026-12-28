@@ -269,12 +269,13 @@ class Pannello extends Mattoni {
     const scelta = p.scelta === id || p.ultiChiesta === id, { grande: [x, y, l, a], piccoli } = this.postiUlti(), basso = a < 60;
     this.scheda(x, y, l, a, C.spento, scelta || (pronta && this.pulsa) ? C.bordoVivo : C.bordo, this.fondo, scelta || pronta ? 2 : 1);
     // Il tasto alto si riempie dal basso, quello largo da sinistra
-    const parte = Math.min(1, p.energia / serve), disteso = l > a * 3, stretto = l < 240, bordo = stretto ? 6 : 10, alta = Math.round((a - 4) * parte);
+    const parte = Math.min(1, p.energia / serve), disteso = l > a * 3 && l > 180, stretto = l < 240, bordo = stretto ? 6 : 10, alta = Math.round((a - 4) * parte);
     this.fondo.fillStyle(piena ? C.energiaPiena : C.energia);
     if (disteso) this.fondo.fillRect(x + 2, y + 2, Math.round((l - 4) * parte), a - 4);
     else this.fondo.fillRect(x + 2, y + a - 2 - alta, l - 4, alta);
     const danno = String(R.valoriUlti(p.stato, id).danno || '');   // Ora o mai più non colpisce nessuno
-    const nome = p.nomeMossa(id), carica = piena ? p.t('ui.ultiPronta') : `${p.energia}/${serve}`;
+    const carica = piena ? p.t('ui.ultiPronta') : `${p.energia}/${serve}`, resta = l - 2 * bordo - (disteso ? 26 + this.larga(danno) + this.larga(carica) : 0);
+    const intero = p.nomeMossa(id), nome = this.larga(intero) <= resta ? intero : TESTI[p.lingua].ulti[id].breve || intero;
     const centro = (t, yy) => this.testo(x + Math.floor((l - this.larga(t)) / 2), yy, t);
     if (disteso) { this.testo(x + bordo, y + 15, nome); this.testo(x + l - bordo - this.larga(carica), y + 15, carica); }
     else { centro(nome, y + (basso ? 6 : 9)); if (!basso) centro(carica, y + 53); }

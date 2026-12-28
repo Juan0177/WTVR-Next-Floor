@@ -1092,6 +1092,7 @@ const ICONE = [
   /* granito: un masso */ ['.............', '.............', '....wwwww....', '...wgggggd...', '..wggggdggd..', '.wgggggdgggd.', '.wggggdggggd.', '.gggggdggggd.', '.ggdggggggdd.', '.gggdgggggdd.', '..ddddddddd..', '.............', '.............'],
   /* pubblico: il pollice in su */ ['......yy.....', '.....yyyo....', '.....yyyo....', '....yyyyo....', '...yyyyyyyyy.', 'bb.yyyyyyyyyo', 'bb.yywyyyyyo.', 'bb.yywyyyyyyo', 'bb.yywyyyyyo.', 'bb.yyyyyyyyo.', 'bb..yyyyyyo..', '.....ooooo...', '.............'],
   /* sfida: due lame incrociate */ ['ww.........ww', 'wgw.......wgw', '.wgw.....wgw.', '..wgw...wgw..', '...wgw.wgw...', '....wgwgw....', '.....wgw.....', '....wgwgw....', '.r.wgw.wgw.r.', '.rrgw...wgrr.', '..rr.....rr..', '.mmrr...rrmm.', 'mm.........mm'],
+  /* schiena: due frecce che si voltano le spalle, con i colori di John e Jane */ ['.............', '.....r.y.....', '....rr.yy....', '...rrr.yyy...', '..rrrr.yyyy..', '.rrrrr.yyyyy.', 'rrrrrr.yyyyyy', '.rrrrr.yyyyy.', '..rrrr.yyyy..', '...rrr.yyy...', '....rr.yy....', '.....r.y.....', '.............'],
 ];
 Object.assign(COLORI, { p: '#7a5fe0', l: '#c4b4ff' });
 striscia('icone', 13, 13, ICONE.map(r => t => t.scritta(0, 0, r, COLORI)));
