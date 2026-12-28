@@ -2,7 +2,7 @@
 
 Tower roguelite a turni, single player, per browser: due amici d'infanzia scalano una torre piano dopo piano, combinando le loro skill e i buff scelti lungo la salita.
 
-Per ora c'è solo il prototipo del combattimento: 4 scontri, un guardiano e 10 buff. Serve a capire se combattere e scegliere i buff è già divertente. La visione completa è nel [documento di design](<Tower roguelite documento di design (1).md>).
+Per ora c'è solo il prototipo del combattimento: una regione di 10 piani, con guardiano al 5, riposo al 9 e boss in due fasi al 10. Dopo il guardiano una sconfitta fa ripartire dal piano 6. Serve a capire se combattere e scegliere i buff è già divertente. La visione completa è nel [documento di design](<Tower roguelite documento di design (1).md>).
 
 ## Come avviarlo
 
@@ -18,9 +18,9 @@ Sono tutti nell'oggetto `DATI`, all'inizio di `prototipo/index.html`:
 | Vita, attacco e velocità di Lui e Lei | `personaggi` |
 | Danni, costi ed effetti delle skill | `skill` e `passive` |
 | Danno e costo in energia di Fuoco incrociato | `ulti` |
-| Vita, attacco, velocità e mosse dei nemici | `nemici` e `azioniNemici` |
+| Vita, attacco, velocità, mosse e seconda fase dei nemici | `nemici` e `azioniNemici` |
 | Gruppi di nemici che possono uscire a ogni piano e loro forza | `piani` |
-| Valori dei buff | `buff` |
+| Valori dei buff, dei buff rari e dei potenziamenti | `buff` |
 | Durata delle animazioni | `tempi` |
 
 Il danno di un colpo è `attacco x molt`. I nomi e le descrizioni sono nell'oggetto `TESTI`, subito sotto. Salva il file e ricarica la pagina per provare le modifiche.
