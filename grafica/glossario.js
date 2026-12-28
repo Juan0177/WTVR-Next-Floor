@@ -75,7 +75,7 @@ class Nota extends Mattoni {
     this.scheda(x, y, l, a, C.scheda, C.intesa, this.fondo, 2);
     this.testo(x + 14, y + 11, nome, C.intesa);
     righe.forEach((r, i) => this.testo(x + 14, y + 29 + i * 15, r, C.testo));
-    const chiudi = Controller.attivo ? partita.t('grafica.controller.chiudi', { tasto: Controller.nome('annulla') }) : partita.t('grafica.toccaPerChiudere');
+    const chiudi = Controller.modo ? partita.t('grafica.controller.chiudi', { tasto: Controller.nome('annulla') }) : partita.t('grafica.toccaPerChiudere');
     this.testo(x + l - 14 - this.larga(chiudi), y + a - 19, chiudi, C.tenue);
   }
   chiudi() { this.aperta = null; this.pulisci(); }

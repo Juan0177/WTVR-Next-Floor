@@ -4,7 +4,7 @@ const { TESTI, traduci } = require('./carica')(), leggi = f => fs.readFileSync(p
 new Function('TESTI', leggi('testi.js'))(TESTI);
 const ASPETTO = require('../grafica/aspetto.js'), memoria = new Map();
 const localStorage = { getItem: k => memoria.get(k) ?? null, setItem: (k, v) => memoria.set(k, v), removeItem: k => memoria.delete(k) };
-const nuovo = () => new Function('ASPETTO', 'TESTI', 'Phaser', 'localStorage', leggi('controller.js') + '; return { Tasti, Controller };')(ASPETTO, TESTI, { Scene: class {} }, localStorage);
+const nuovo = () => new Function('ASPETTO', 'TESTI', 'Phaser', 'localStorage', leggi('controller.js') + leggi('suggerimenti.js') + '; return { Tasti, Controller, Suggerimenti };')(ASPETTO, TESTI, { Scene: class {} }, localStorage);
 const interi = t => { const usati = Object.values(t); assert.deepEqual(Object.keys(t).sort(), Object.keys(ASPETTO.controller.predefiniti).sort()); assert.equal(new Set(usati).size, usati.length, 'due azioni sullo stesso tasto'); };
 
 test('i tasti di partenza sono tutti diversi, per ogni marca', () => { const { Tasti } = nuovo(); for (const m of ['xbox', 'playstation', 'nintendo']) interi(Tasti.predefiniti(m)); });
@@ -58,4 +58,30 @@ test('il cursore va al vicino allineato, poi a quello di sbieco, e non torna ind
   assert.equal(va('d', 'giu'), 'largo'); assert.equal(va('c', 'giu'), 'largo'); assert.equal(va('d', 'sinistra'), 'c');
   assert.ok(['c', 'd'].includes(va('largo', 'su')));
   assert.equal(Tasti.vicino(q('x', 300, 200), [q('y', 0, 0)], 'su', true), null);
+});
+test('accanto ai pulsanti c\'è il tasto di ciò che si sta usando, anche se è stato cambiato', () => {
+  memoria.clear();
+  for (const lingua of Object.keys(TESTI)) {
+    const { Tasti, Controller, Suggerimenti } = nuovo();
+    Controller.partita = { lingua, t: (k, v) => traduci(lingua, k, v) };
+    Controller.modo = 'tasti';
+    for (const [pad, tasto] of Object.values(Suggerimenti.PULSANTI)) { assert.ok(!pad || Tasti.AZIONI.includes(pad), pad); if (tasto) assert.ok(Suggerimenti.quale(pad, tasto).nome.length <= 6); }
+    assert.equal(Suggerimenti.quale('conferma', 'conferma').nome, TESTI[lingua].grafica.controller.tastiera.conferma);
+    Controller.modo = 'pad';
+    assert.deepEqual(Suggerimenti.quale('annulla', 'Esc'), { nome: 'B' });
+    assert.equal(Suggerimenti.quale(null, '1'), null);
+    Tasti.assegna('annulla', 4);
+    assert.deepEqual(Suggerimenti.quale('annulla', 'Esc'), { nome: 'LB' });
+    Tasti.marca = 'playstation';
+    assert.equal(Suggerimenti.quale('conferma').segno.length, 9);
+    for (const segno of Object.values(ASPETTO.controller.segni.playstation)) assert.ok(segno.length === 9 && segno.every(r => r.length === 9));
+    Tasti.marca = 'nintendo';
+    assert.deepEqual(Suggerimenti.quale('conferma'), { nome: 'A' });
+    memoria.clear();
+  }
+});
+test('nello scontro ogni lettera della tastiera fa una cosa sola, e M resta alla musica', () => {
+  const { mosse, ulti, azioni } = ASPETTO.controller.tastiera, usati = [...mosse, ...ulti, ...Object.keys(azioni), 'm'];
+  assert.equal(new Set(usati).size, usati.length);
+  for (const a of Object.values(azioni)) assert.ok(a in ASPETTO.controller.predefiniti, a);
 });
