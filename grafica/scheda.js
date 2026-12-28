@@ -46,7 +46,7 @@ Object.assign(Schermate.prototype, {
     if (classe) { f.paragrafo(classe, C.testo, true); f.y -= 4; }
     this.schedaLivello(f, id);
     if (!squadra.scelta || (D.personaggi[id].ruolo === 'protagonista' && id !== squadra.protagonista)) {
-      f.bottone(f.x, f.y, f.largo, 32, p.t('grafica.squadra.gioca', { chi: p.nomeEroe(id) }), () => {
+      f.bottone(f.x, f.y, f.largo, 32, p.t(`grafica.squadra.${squadra.scelta ? 'gioca' : 'entra'}`, { chi: p.nomeEroe(id) }), () => {
         const prima = !squadra.scelta;
         Object.assign(squadra, { protagonista: id, scelta: true });
         p.salva();
@@ -78,9 +78,13 @@ Object.assign(Schermate.prototype, {
     const pr = this.partita.progressi, dopo = structuredClone(pr);
     R.equipaggia(dopo, g);
     const [a, b] = [pr, dopo].map(x => { const { percento, molt } = R.criticoDi(x, id); return { ...R.statistiche(x, id), critico: percento, dannoCritico: molt }; });
-    const cambia = ['vita', 'attacco', 'critico', 'dannoCritico'].map(k => [k, Math.round((b[k] - a[k]) * 100) / 100]);
-    return [[1, 'bene'], [-1, 'male']].map(([verso, colore]) => ({ testo: cambia.filter(([, n]) => n * verso > 0).map(([k, n]) => `${this.s(k)} ${this.conSegno(n)}${k === 'critico' ? '%' : ''}`).join(', '), colore: ASPETTO.colori[colore] })).filter(q => q.testo);
+    const voci = [], cambia = k => Math.round((b[k] - a[k]) * 100) / 100;
+    for (const k of ['vita', 'attacco', 'critico', 'dannoCritico']) voci.push([cambia(k), n => `${this.s(k)} ${this.conSegno(n)}${k === 'critico' ? '%' : ''}`]);
+    for (const k of this.altriEffetti(a)) voci.push([cambia(k), n => this.partita.t(`effettiGear.${k}`, { valore: Math.abs(n) }).replace(/^\+/, n < 0 ? '−' : '+')]);
+    return [[1, 'bene'], [-1, 'male']].map(([verso, colore]) => ({ testo: voci.filter(([n]) => n * verso > 0).map(([n, scrive]) => scrive(n)).join(', '), colore: ASPETTO.colori[colore] })).filter(q => q.testo);
   },
+  // Ciò che il gear dà oltre ai numeri in cima alla scheda: energia, scudo, cure...
+  altriEffetti(statistiche) { return Object.keys(statistiche).filter(k => !['vita', 'attacco', 'velocita', 'critico', 'critDanno', 'dannoCritico'].includes(k)); },
   schedaStatistiche(f, id) {
     const { partita: p } = this, C = ASPETTO.colori, { icone, riga } = ASPETTO.scheda, voci = this.valoriScheda(id), effetto = R.effettoDi(p.progressi, id);
     this.sezione(f, this.s('statistiche'), voci.some(v => v.piu) ? this.s('daDove') : '');
@@ -96,9 +100,8 @@ Object.assign(Schermate.prototype, {
     const righe = voci.map(({ nome, valore, piu }) => mette(icone[nome], this.s(nome), valore, piu));
     if (effetto) righe.push(mette(effetto, this.s('effetto'), p.t(`effettiCritici.${effetto}.nome`), '', C.oro));
     f.colonne(righe, 168);
-    // Ciò che il gear aggiunge oltre ai numeri qui sopra
-    const altri = R.statistiche(p.progressi, id), visti = ['vita', 'attacco', 'velocita', 'critico', 'critDanno'];
-    const testi = Object.entries(altri).filter(([k, v]) => !visti.includes(k) && v !== (k.startsWith('molt') ? 1 : 0)).map(([k, valore]) => p.t(`effettiGear.${k}`, { valore }));
+    const tutte = R.statistiche(p.progressi, id);
+    const testi = this.altriEffetti(tutte).filter(k => tutte[k] !== (k.startsWith('molt') ? 1 : 0)).map(k => p.t(`effettiGear.${k}`, { valore: tutte[k] }));
     if (testi.length) { f.y += 2; f.paragrafo(testi.join(', ') + '.', C.bene); }
     f.y += 4;
   },

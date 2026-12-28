@@ -76,7 +76,7 @@ test('la prima volta la tab sceglie chi si è, e il pulsante entra', () => {
   p.entra = () => entrato++;
   S.cambiaTab(1);
   assert.deepEqual([p.squadra.protagonista, p.squadra.scelta], ['lei', false]);
-  tocca(c, 'Gioca con Jane');
+  tocca(c, 'Entra come Jane');
   assert.deepEqual([p.squadra.protagonista, p.squadra.scelta, entrato], ['lei', true, 1]);
 });
 
@@ -88,4 +88,20 @@ test('dopo, sfogliare le tab non cambia chi si è: lo fa solo il pulsante', () =
   assert.equal(p.squadra.protagonista, 'lei');
   S.cambiaTab(1);
   assert.ok(!c.scritte.some(q => q.t.startsWith('Gioca con')));
+});
+
+test('gear: ogni differenza tra due pezzi si legge prima di cambiare, in verde o in rosso', () => {
+  const S = scheda('it', 640, 360), pr = S.partita.progressi, { bene, male } = ASPETTO.colori;
+  for (const id of eroi) for (const slot of ['arma', 'armatura']) {
+    const suoi = Object.keys(DATI.gear).filter(g => DATI.gear[g].per === id && DATI.gear[g].slot === slot);
+    for (const da of suoi) for (const a of suoi) {
+      metti(S, da);
+      const prima = R.statistiche(pr, id), righe = S.confrontoGear(id, a);
+      assert.equal(pr.equip[id][slot], da);
+      metti(S, a);
+      const dopo = R.statistiche(pr, id), diverse = Object.keys(dopo).filter(k => Math.abs(dopo[k] - prima[k]) > 0.001);
+      for (const [colore, quante] of [[bene, diverse.filter(k => dopo[k] > prima[k])], [male, diverse.filter(k => dopo[k] < prima[k])]])
+        assert.equal((righe.find(r => r.colore === colore)?.testo ?? '').split(', ').filter(Boolean).length, quante.length, `${da} -> ${a}: ${JSON.stringify(righe)}, ${quante}`);
+    }
+  }
 });

@@ -133,7 +133,7 @@ class Schermate extends Phaser.Scene {
       const t = this.cornice.tocca(p.x, p.y) || (dentro && this.corpo.tocca(p.x - x, p.y - y + this.scorre));
       if (t) Effetti.tocco(t.azione);
     });
-    this.input.on('wheel', (p, sopra, dx, dy) => { if (this.luogo) this.vaiA(this.scorre + Math.sign(dy) * 42); });
+    this.input.on('wheel', (p, sopra, dx, dy) => { if (this.luogo && !this.campo) this.vaiA(this.scorre + Math.sign(dy) * 42); });
     this.input.keyboard?.on('keydown-ESC', e => { if (!this.indietro && !this.spiegazione.aperta || this.tasto === e) return; this.tasto = e; this.spiegazione.aperta ? this.spiegazione.chiudi() : this.indietro(); });
     this.input.keyboard?.on('keydown', e => { this.tastoTitolo(e); this.tastoTorre(e); this.tastoTomba(e); this.tastoTab(e); });
   }
@@ -600,6 +600,8 @@ class Schermate extends Phaser.Scene {
     const r = this.game.canvas.getBoundingClientRect(), k = r.width / this.partita.stanza.formato.largo;
     const c = this.campo = document.createElement('input');
     Object.assign(c, { id: 'campo', value: valore, placeholder: predefinito, maxLength: 10, autocomplete: 'off', spellcheck: false });
+    if (!fermo && y < this.scorre + 4) this.vaiA(y - 4);   // tutto sotto alle tab, che non lo coprirebbero
+    this.velocita = 0;
     const [X, Y] = fermo ? [x, y] : [this.taglio.x + x, this.taglio.y + y - this.scorre];
     c.setAttribute('aria-label', this.partita.t('grafica.cambiaNome'));
     Object.assign(c.style, { left: r.x + X * k + 'px', top: r.y + Y * k + 'px', width: l * k + 'px', height: a * k + 'px', fontSize: Math.max(16, ASPETTO.carattere.corpo * k) + 'px' });
