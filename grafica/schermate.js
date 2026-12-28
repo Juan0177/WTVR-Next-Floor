@@ -779,7 +779,7 @@ class Schermate extends Phaser.Scene {
   regoleZona(f, p, zona) {
     const t = k => p.t('grafica.zona.' + k), { regole } = TESTI[p.lingua].grafica.zona, sotterranei = zona === 'ondate', C = ASPETTO.colori;
     const breve = regole[zona] ? t('regole.' + zona) : p.t(`regioni.${zona}.testo`), aperte = regole[zona] && this.regoleAperte;
-    const tutte = () => (sotterranei ? [p.t('ondate.testo'), { testo: p.t('ondate.da', { regione: p.nomeRegione(p.sotterranei) }), colore: C.testo }, p.t('ondate.regola'), p.t('ondate.senzaEssenza'), { testo: p.t('ondate.premi') + ':', colore: C.testo, piana: true },
+    const tutte = () => (sotterranei ? [p.t('ondate.testo'), { testo: p.t('ondate.da', { regione: p.nomeRegione(p.sotterranei) }), colore: C.testo }, p.t('ondate.regola'), p.t('ondate.minibossRegola', D.ondate.miniboss), p.t('ondate.senzaEssenza'), { testo: p.t('ondate.premi') + ':', colore: C.testo, piana: true },
       ...[1, 2, 3, 4, 5].map(ondata => ({ testo: `${ondata}: ${p.testoBottino(R.bottino({ regione: p.sotterranei }, ondata))}`, colore: C.oro, piana: true }))] : [p.t(`regioni.${zona}.testo`), ...(D.regioni[zona].livelloMassimo ? [{ testo: p.t('materiali.capZona', { livello: D.regioni[zona].livelloMassimo }), colore: C.oro, piana: true }] : [])]);
     const titolo = sotterranei ? p.t('ondate.nome') : p.nomeRegione(zona), tasto = regole[zona] ? t(aperte ? 'chiudi' : 'regoleTitolo') : '', accanto = f.larga(titolo + tasto) + 40 <= f.largo;   // se non ci sta accanto al titolo va in fondo
     f.carta({ titolo, conto: accanto ? tasto : '', stato: accanto ? '' : tasto, mosse: !sotterranei, righe: aperte ? tutte() : [{ testo: breve, piana: true }],
@@ -1011,16 +1011,17 @@ class Schermate extends Phaser.Scene {
   }
   // Nei Sotterranei, vinta un'ondata: uscire con il bottino o rischiarlo
   bivio(f, p) {
-    const { stato } = p, C = ASPETTO.colori, { ondata } = stato, prossima = ondata + 1, bottino = p.testoBottino();
+    const { stato } = p, C = ASPETTO.colori, { ondata } = stato, prossima = ondata + 1, bottino = p.testoBottino(), capo = R.minibossOndata(prossima), inFondo = R.inFondo(stato);
     this.finestra(() => {
-      f.titolo(p.t('ondate.superata', { ondata }));
+      f.titolo(p.t(inFondo ? 'ondate.finita' : 'ondate.superata', { ondata }));
+      if (inFondo) f.paragrafo(p.t('ondate.fine'), undefined, true);
       f.paragrafo(p.t('ondate.adesso', { bottino }), C.testo, true);
       f.colonne([
-        () => f.carta({ titolo: p.t('ondate.esci'), icona: 'oro', righe: [{ testo: p.t('ondate.esciTesto', { bottino }), colore: C.testo }], minimo: 118,
+        () => f.carta({ titolo: p.t('ondate.esci'), icona: 'oro', righe: [{ testo: p.t('ondate.esciTesto', { bottino }), colore: C.testo }], minimo: inFondo ? 58 : 118,
           azione: () => { if (p.incassa(R.esciOndate(stato))) { Effetti.fai('compra'); this.vai('riepilogo'); } } }),
-        () => f.carta({ titolo: p.t('ondate.raddoppia'), icona: 'altro', righe: [{ testo: p.t('ondate.raddoppiaTesto', { ondata: prossima, bottino: p.testoBottino(R.bottino(stato, prossima)) }), colore: C.testo },
-          p.t('ondate.piuForti', R.aumentoOndata()), { testo: p.t('ondate.rischio'), colore: C.male }], minimo: 118,
-          azione: () => { if (R.raddoppia(stato)) { Effetti.fai('carica'); p.incassa([]); p.piano(); } } })]);
+        ...(inFondo ? [] : [() => f.carta({ titolo: p.t('ondate.raddoppia'), icona: 'altro', righe: [{ testo: p.t('ondate.raddoppiaTesto', { ondata: prossima, bottino: p.testoBottino(R.bottino(stato, prossima)) }), colore: C.testo },
+          p.t('ondate.piuForti', R.aumentoOndata()), ...(capo ? [{ testo: p.t('ondate.miniboss', { capo: p.nomeCapo(capo) }), colore: C.oro }] : []), { testo: p.t('ondate.rischio'), colore: C.male }], minimo: 118,
+          azione: () => { if (R.raddoppia(stato)) { Effetti.fai('carica'); p.incassa([]); p.piano(); } } })])]);
       f.paragrafo(p.t('ui.recupero', { elenco: stato.eroi.map(e => `${p.nome(e.id)} ${e.pvPrima} → ${e.pv}`).join(', ') }), undefined, true);
     });
   }
