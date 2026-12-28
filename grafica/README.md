@@ -1,6 +1,6 @@
 # Next Floor in Phaser
 
-Tutto il gioco del prototipo in pixel art: un borgo visto dall'alto in cui si cammina, con negozio, casa, skill tree e abitanti, scelta del protagonista, cinque zone da 10 piani (Cripta, Fucina, Arena, Castello di vetro e Osservatorio) con buff, riposo, guardiano e boss, la Sacerdotessa, il Guardiano di pietra, la Gladiatrice, il Fuochista e l'Assassino. Si apre `index.html` con un doppio clic, senza server.
+Tutto il gioco del prototipo in pixel art: un borgo visto dall'alto in cui si cammina, con negozio, casa, skill tree e abitanti, scelta del protagonista, sei zone da 10 piani (Cripta, Fucina, Arena, Castello di vetro, Osservatorio e Teatro) con buff, riposo, guardiano e boss, la Sacerdotessa, il Guardiano di pietra, la Gladiatrice, il Fuochista e l'Assassino. Si apre `index.html` con un doppio clic, senza server.
 
 Numeri, testi e regole arrivano da `prototipo/index.html`, senza differenze.
 
@@ -102,6 +102,8 @@ Alla porta della torre, quando c'è qualcosa da scegliere. A sinistra c'è la to
 
 Nell'Osservatorio, dopo ogni piano, si sceglie da dove passare per il prossimo (`percorso` in `schermate.js`): sulla carta ci sono il premio e i nemici che aspettano. Prima di guardiano e riposo la strada è una sola, e la schermata compare solo se il piano appena vinto dava oro. Le icone dei premi sono in `strade`, dentro `aspetto.js`; il resto lo decidono le regole (`strade` in `DATI`), quindi un'altra zona può averle senza toccare la grafica.
 
+Nel Teatro chi è in posa sta sotto a un riflettore (`inPosa` in `stanza.js`), e prima di toccarlo si legge il danno del contrattacco sopra a chi colpirebbe. Il camerino è una finestra (`camerino` in `schermate.js`) che si apre dai buff e dal riposo prima dei piani 4, 7 e 10; la stessa scelta degli effetti dei critici è dal fabbro. Finito il Teatro il villaggio sale ancora di un livello (`mappa-borgo-5.png`).
+
 ## Musica ed effetti
 
 Nessun file audio: brani ed effetti sono scritti a numeri e note, e il gioco li suona da solo in stile chiptune.
@@ -132,7 +134,7 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `glossario.js` | Parole sottolineate e loro spiegazione; quali sono lo dice `glossario` in `testi.js` |
 | `vita.js` | Ciò che si muove da solo nel borgo: acqua, fumo, lucciole, foglie |
 | `introduzione.js` | La scena del primo ingresso in una zona |
-| `parata.js` | La barra con cui l'Assassino para i colpi |
+| `parata.js` | La barra con cui l'Assassino para i colpi, e con cui chiunque si difende da un contrattacco |
 | `qte.js` | Il richiamo di lato dopo aver toccato una ulti |
 | `vestiti.js` | Mette addosso ai personaggi il gear che portano |
 | `luci.js` | La mappa delle luci a gradini |

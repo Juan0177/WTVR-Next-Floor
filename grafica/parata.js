@@ -1,4 +1,4 @@
-/* PARATA: la barra con cui l'Assassino para un colpo, con un segno che ci scorre sopra. Un tocco ovunque, Spazio o Invio
+/* PARATA: la barra con cui l'Assassino para un colpo, o chiunque si difende da un contrattacco, con un segno che ci scorre sopra. Un tocco ovunque, Spazio o Invio
    lo ferma. Dov'è il segno e com'è andata lo dicono le REGOLE: qui si disegna, e si guarda dov'era nell'ultimo fotogramma visto. */
 class Parata extends Mattoni {
   constructor(stanza) {
@@ -49,13 +49,13 @@ class Parata extends Mattoni {
   disegna() {
     this.pulisci();
     if (!this.velo.input.enabled) return;
-    const { formato: F } = this.stanza, { colori: C, parata: A } = ASPETTO, { barra: b, partita: p, esito, fondo: g } = this;
+    const { formato: F } = this.stanza, { colori: C, parata: A } = ASPETTO, { barra: b, partita: p, esito, fondo: g } = this, { contro } = p.stato;
     const largo = Math.min(A.largo, F.largo - 48), x = Math.floor((F.largo - largo) / 2), y = F.fascia.y, posto = v => x + Math.round(v * largo);
     this.velo.setSize(F.largo, F.alto);
-    const tinta = { perfetta: C.bene, blocco: C.oro, fallita: C.male }[esito] || this.colore({ tipo: R.parante(p.stato)?.id || 'assassino' });
+    const tinta = { perfetta: C.bene, blocco: C.oro, fallita: C.male }[esito] || this.colore({ tipo: contro ? contro.chi[0] : R.parante(p.stato).id });
     g.fillStyle(C.fondo); g.fillRect(0, y, F.largo, A.alta);
     g.fillStyle(tinta); g.fillRect(0, y, F.largo, 3); g.fillRect(0, y + A.alta - 3, F.largo, 3);
-    const titolo = p.t(esito ? { perfetta: 'grafica.parata.perfetta', blocco: 'grafica.parata.blocco', fallita: 'grafica.parata.fallita' }[esito] : 'ui.parata').toUpperCase();
+    const titolo = p.t(esito ? { perfetta: 'grafica.parata.perfetta', blocco: 'grafica.parata.blocco', fallita: 'grafica.parata.fallita' }[esito] : contro ? 'grafica.parata.difenditi' : 'ui.parata').toUpperCase();
     this.testo(Math.floor((F.largo - this.larga(titolo) * 2) / 2), y + 10, titolo, esito ? tinta : C.testo, 2);
 
     // La barra, a tinte piene: rosso ai lati, giallo verso il centro, verde stretto in mezzo. La cornice finisce a punta
@@ -78,7 +78,7 @@ class Parata extends Mattoni {
     freccia(2, A.scuro); freccia(0, esito ? tinta : C.testo);
     g.fillStyle(C.testo); g.fillRect(s, su - 6, 1, h + 8);
 
-    const sotto = p.t(this.auto ? 'ui.parataAuto' : 'ui.parataTesto');
+    const sotto = p.t(this.auto ? 'ui.parataAuto' : contro ? 'ui.controTesto' : 'ui.parataTesto');
     this.testo(Math.floor((F.largo - this.larga(sotto)) / 2), y + A.alta - 21, sotto, C.tenue);
   }
 }

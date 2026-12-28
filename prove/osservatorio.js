@@ -41,7 +41,7 @@ test('l\'Osservatorio si apre finendo il Castello, dà pezzi unici suoi e porta 
   assert.ok(R.iniziaRun(p, 1, false, 'osservatorio'));
   assert.deepEqual(R.uniciDi('osservatorio').map(id => DATI.gear[id].per).sort(), ['assassino', 'chierica', 'fuochista', 'gladiatrice', 'lei', 'lui', 'pietra']);
   assert.equal(R.portaGear('castello'), true);
-  for (const [id, g] of Object.entries(DATI.gear)) assert.equal(g.livelli.at(-1).dopo ?? 'castello', 'castello', id);
+  for (const [id, g] of Object.entries(DATI.gear)) if (g.iniziale) assert.equal(g.livelli[4].dopo, 'castello', id);
 });
 
 test('scudo: una mossa troppo debole non lascia traccia, una abbastanza forte lo rompe ed espone', () => {

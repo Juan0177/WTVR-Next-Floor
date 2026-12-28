@@ -99,7 +99,7 @@ test('un salvataggio della versione 15 si legge ancora, run compresa', () => {
 });
 
 test('sulla mappa si arriva davanti a ogni tomba, e si torna al villaggio', () => {
-  for (const [nome, livello, da, mete] of [['cimitero', 1, 'porta', [...TOMBE.map(t => MAPPE.cimitero.arrivi[t.capo]), [13, 4], [13, 30]]], ...[1, 2, 3, 4].map(l => ['borgo', l, 'inizio', [MAPPE.borgo.arrivi.cimitero, [26, 12]]])]) {
+  for (const [nome, livello, da, mete] of [['cimitero', 1, 'porta', [...TOMBE.map(t => MAPPE.cimitero.arrivi[t.capo]), [13, 4], [13, 35]]], ...[1, 2, 3, 4].map(l => ['borgo', l, 'inizio', [MAPPE.borgo.arrivi.cimitero, [26, 12]]])]) {
     const m = mappaDi(nome, livello), chiuse = caselleChiuse(m), visti = new Set(), coda = [m.arrivi[da]];
     for (const g of m.gente) chiuse.add(g.x + ',' + g.y);
     for (const [x, y] of coda) for (const [X, Y] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {

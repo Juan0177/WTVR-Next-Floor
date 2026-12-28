@@ -14,10 +14,11 @@
    lastricato: il sentiero è di pietra invece che di terra
    livelli:  quante volte cambia la mappa mentre il villaggio cresce. Con "da" una cosa c'è solo da quella tappa in poi,
              con "fino" solo fino a quella: vale per oggetti, gente, azioni, porte e luci.
-             1 all'inizio, 2 dopo la Fucina, 3 dopo l'Arena, quando riapre il fabbro, 4 dopo il Castello di vetro: una città ricca */
+             1 all'inizio, 2 dopo la Fucina, 3 dopo l'Arena, quando riapre il fabbro, 4 dopo il Castello di vetro: una città ricca,
+             5 dopo il Teatro: è uguale, ma manca qualcuno */
 const MAPPE = {
   borgo: {
-    livelli: 4,
+    livelli: 5,
     terreno: [
       '############################',
       '############################',
@@ -82,14 +83,14 @@ const MAPPE = {
       { id: 'guida', x: 23, y: 8, verso: 'giu', da: 2 },
       { id: 'becchino', x: 26, y: 11, verso: 'giu', da: 2 },
       { id: 'fabbro', x: 25, y: 23, verso: 'giu', da: 3 },
-      { id: 'liutaia', x: 23, y: 15, verso: 'giu', da: 4 }, { id: 'flautista', x: 25, y: 15, verso: 'giu', da: 4 },
+      { id: 'liutaia', x: 23, y: 15, verso: 'giu', da: 4, fino: 4 }, { id: 'flautista', x: 25, y: 15, verso: 'giu', da: 4 },
       { id: 'signora', x: 7, y: 15, verso: 'destra', vaga: 1, da: 4 },
     ],
     azioni: [
       { x: 4, y: 20, apri: 'albero' }, { x: 5, y: 20, apri: 'albero' },
       { x: 25, y: 11, verso: 'cimitero', arrivo: 'porta', se: 'cimitero', dico: 'alberoSecco' },
       ...[9, 10].flatMap(x => [{ x, y: 16, dico: 'pozzo', fino: 3 }, { x, y: 16, dico: 'fontana', da: 4 }]),
-      { x: 8, y: 9, dico: 'reclami', da: 4 }, { x: 24, y: 15, dico: 'suonatori', da: 4 },
+      { x: 8, y: 9, dico: 'reclami', da: 4 }, { x: 24, y: 15, dico: 'suonatori', da: 4, fino: 4 }, { x: 24, y: 15, dico: 'suonatoreSolo', da: 5 },
       { x: 9, y: 9, dico: 'torre' }, { x: 11, y: 23, dico: 'borgo', fino: 1 }, { x: 11, y: 23, dico: 'borgoVisitato', da: 2 },
       { x: 19, y: 7, dico: 'rovina', fino: 1 }, { x: 19, y: 7, dico: 'locanda', da: 2 },
       ...[21, 22].flatMap(x => [{ x, y: 6, dico: 'sbarrata', fino: 1 }, { x, y: 6, dico: 'completo', da: 2 }]),
@@ -238,7 +239,7 @@ const MAPPE = {
 
 // Il cimitero: un viale che sale come la torre, una fila per zona dal basso. A sinistra il guardiano, a destra il boss, che ha la tomba più grande.
 // Una zona nuova: la sua fila in FILE_TOMBE, cinque righe più in alto, i disegni in strumenti/disegna-borgo.js e i numeri in DATI.cimitero
-const FILE_TOMBE = [['guardiano', 're', 26], ['capomastro', 'colosso', 21], ['beniamino', 'campionessa', 16], ['mastro', 'regina', 11], ['orologiaio', 'astronoma', 6]];
+const FILE_TOMBE = [['guardiano', 're', 31], ['capomastro', 'colosso', 26], ['beniamino', 'campionessa', 21], ['mastro', 'regina', 16], ['orologiaio', 'astronoma', 11], ['suggeritore', 'impresario', 6]];
 const TOMBE = FILE_TOMBE.flatMap(([guardiano, boss, y]) => [{ tipo: 'tomba', capo: guardiano, x: 8, y, l: 2, a: 2, cambia: true }, { tipo: 'tomba', capo: boss, x: 17, y, l: 3, a: 2, cambia: true }]);
 MAPPE.cimitero = {
   lastricato: true, tappe: [1, 4],            // finito il Castello c'è la casa della strega, in fondo al primo vialetto
@@ -250,6 +251,11 @@ MAPPE.cimitero = {
     '####....................####',
     '###..,...................###',
     '###.......................##',
+    '##.....::::::::::::::.....##',
+    '###.........:::....,......##',
+    '###.........:::..........###',
+    '##..........:::..........###',
+    '##.....,....:::...........##',
     '##.....::::::::::::::.....##',
     '##..........:::...........##',
     '###..f......:::...........##',
@@ -278,24 +284,24 @@ MAPPE.cimitero = {
   ],
   oggetti: [
     ...TOMBE,
-    { tipo: 'alberoSecco', x: 5, y: 28, l: 1, a: 1, cambia: true },
-    { tipo: 'cartello', x: 16, y: 28, l: 1, a: 1 },
+    { tipo: 'alberoSecco', x: 5, y: 33, l: 1, a: 1, cambia: true },
+    { tipo: 'cartello', x: 16, y: 33, l: 1, a: 1 },
     { tipo: 'lapidi', x: 13, y: 3, l: 1, a: 1 },
-    { tipo: 'casaStrega', x: 21, y: 26, l: 4, a: 3, da: 4 },
-    ...[[11, 26], [15, 21], [11, 16], [15, 11], [11, 6], [15, 28]].map(([x, y]) => ({ tipo: 'lanterna', x, y, l: 1, a: 1 })),
-    ...[[4, 21], [23, 17], [4, 11], [22, 4]].map(([x, y]) => ({ tipo: 'sasso', x, y, l: 1, a: 1 })),
+    { tipo: 'casaStrega', x: 21, y: 31, l: 4, a: 3, da: 4 },
+    ...[[11, 31], [15, 26], [11, 21], [15, 16], [11, 11], [15, 6], [15, 33]].map(([x, y]) => ({ tipo: 'lanterna', x, y, l: 1, a: 1 })),
+    ...[[4, 26], [23, 22], [4, 16], [22, 4]].map(([x, y]) => ({ tipo: 'sasso', x, y, l: 1, a: 1 })),
   ],
   gente: [],
   azioni: [
     ...TOMBE.flatMap(t => Array.from({ length: t.l * t.a }, (_, i) => ({ x: t.x + i % t.l, y: t.y - Math.floor(i / t.l), tomba: t.capo }))),
-    { x: 5, y: 28, verso: 'borgo', arrivo: 'cimitero' }, { x: 16, y: 28, dico: 'cimitero' }, { x: 13, y: 3, dico: 'lapidi' },
+    { x: 5, y: 33, verso: 'borgo', arrivo: 'cimitero' }, { x: 16, y: 33, dico: 'cimitero' }, { x: 13, y: 3, dico: 'lapidi' },
   ],
-  porte: [...[12, 13, 14].map(x => ({ x, y: 31, verso: 'borgo', arrivo: 'cimitero' })), { x: 23, y: 26, verso: 'casaStrega', arrivo: 'porta', da: 4 }],
-  arrivi: { porta: [6, 28, 'destra'], strega: [23, 27, 'giu'], ...Object.fromEntries(TOMBE.map(t => [t.capo, [t.x + (t.l > 2 ? 1 : 0), t.y + 1, 'su']])) },
+  porte: [...[12, 13, 14].map(x => ({ x, y: 36, verso: 'borgo', arrivo: 'cimitero' })), { x: 23, y: 31, verso: 'casaStrega', arrivo: 'porta', da: 4 }],
+  arrivi: { porta: [6, 33, 'destra'], strega: [23, 32, 'giu'], ...Object.fromEntries(TOMBE.map(t => [t.capo, [t.x + (t.l > 2 ? 1 : 0), t.y + 1, 'su']])) },
   luci: [
-    ...[[11, 24.6], [15, 19.6], [11, 14.6], [15, 9.6], [11, 4.6], [15, 26.6]].map(([x, y]) => ({ x, y, raggi: [60, 40, 20], tinta: 'ombre' })),
-    { x: 5, y: 25.5, raggi: [64, 44, 0], tinta: 'ombre' },
-    { x: 22.5, y: 25.6, raggi: [84, 58, 30], tinta: 'strega', da: 4 },
+    ...[[11, 29.6], [15, 24.6], [11, 19.6], [15, 14.6], [11, 9.6], [15, 4.6], [15, 31.6]].map(([x, y]) => ({ x, y, raggi: [60, 40, 20], tinta: 'ombre' })),
+    { x: 5, y: 30.5, raggi: [64, 44, 0], tinta: 'ombre' },
+    { x: 22.5, y: 30.6, raggi: [84, 58, 30], tinta: 'strega', da: 4 },
   ],
   buio: '#6f78b4', lucciole: 26,
 };
