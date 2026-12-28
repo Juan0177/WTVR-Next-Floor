@@ -1,7 +1,8 @@
-// Bilanciamento: node prove/simula.js [run per caso, predefinito 2000] [regione, predefinita cripta] [ulti di John e Jane, predefinita Fuoco incrociato] [solo questi giocatori, separati da virgole]
+// Bilanciamento: node prove/simula.js [run per caso, predefinito 2000] [regione, predefinita cripta] [ulti di John e Jane, predefinita Fuoco incrociato] [solo questi giocatori, separati da virgole] [solo questi casi]
 // La Cripta si gioca in due, in tre con la Sacerdotessa e in quattro con il Guardiano di pietra; la Fucina in tre e in quattro;
-// Arena e Castello in quattro, con ogni coppia di compagni che si può avere: C Sacerdotessa, R Guardiano di pietra, L Gladiatrice, B Fuochista. Ogni percentuale è: scontri vinti / scontri iniziati a quel piano.
+// Arena, Castello e Osservatorio in quattro, con ogni coppia di compagni che si può avere: C Sacerdotessa, R Guardiano di pietra, L Gladiatrice, B Fuochista. Ogni percentuale è: scontri vinti / scontri iniziati a quel piano.
 // round: durata media degli scontri contro guardiano e boss, durata massima di uno scontro, quanti superano i 20.
+// persa: parte della vita del party persa in media in ogni piano normale vinto.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
 const { DATI, creaRegole } = require('./carica')();
 const r = Math.random, scegli = l => l[Math.floor(r() * l.length)];
@@ -51,16 +52,27 @@ const soloBase = ruolo => ({ ulti: ultiSenza(x => x === ruolo), mossa(R, s) {
 let distratto;
 const senzaSchegge = () => (distratto ??= creaRegole({ ...DATI, generali: { ...DATI.generali, corazza: { ...DATI.generali.corazza, rimbalzo: 0 } } }));
 const cieco = { mossa: (R, s) => senzaSchegge().sceltaAutomatica(s), ulti: (R, s) => senzaSchegge().ultiAutomatica(s) };
-const GIOCATORI = { caso, auto, gelo, medio, muro, cieco, noHealer: soloBase('healer'), noTank: soloBase('tank'), noSpalla: soloBase('spalla'), noDot: soloBase('dot'), noUlti: { ...auto, ulti: ultiSenza(() => true) } };   // noUlti: solo Fuoco incrociato
+// Gioca bene tutto il resto ma non guarda gli scudi né chi rinasce: sceglie come l'auto di un gioco in cui non ci sono
+let ingenuo;
+const senzaScudi = f => (R, s) => {
+  ingenuo ??= creaRegole({ ...DATI, nemici: Object.fromEntries(Object.entries(DATI.nemici).map(([id, n]) => [id, { ...n, rinasce: false }])) });
+  return ingenuo[f]({ ...s, nemici: s.nemici.map(n => ({ ...n, scudo: 0 })) });
+};
+const ignora = { mossa: senzaScudi('sceltaAutomatica'), ulti: senzaScudi('ultiAutomatica') };
+// Una persona attenta: sbaglia una mossa su quattro
+const attento = { mossa: (R, s) => (r() < 0.25 ? caso : auto).mossa(R, s), ulti: (R, s) => (r() < 0.25 ? caso : auto).ulti(R, s) };
+const medioIgnora = { mossa: (R, s) => (r() < 0.5 ? caso : ignora).mossa(R, s), ulti: (R, s) => (r() < 0.5 ? caso : ignora).ulti(R, s) };
+const GIOCATORI = { caso, auto, gelo, medio, attento, muro, cieco, ignora, medioIgnora, noHealer: soloBase('healer'), noTank: soloBase('tank'), noSpalla: soloBase('spalla'), noDot: soloBase('dot'), noUlti: { ...auto, ulti: ultiSenza(() => true) } };   // noUlti: solo Fuoco incrociato
 
 // Gioca fino a sconfitta o vittoria. Buff a caso per tutti; al riposo ci si cura sotto il 60% di vita
 function gioca(R, s, nome, conta = () => {}, durata = () => {}) {
   const g = GIOCATORI[nome];
-  let iniziato = 0, inScontro = false, precedenti = 0;
+  let iniziato = 0, inScontro = false, precedenti = 0, vita = 0;
+  const parte = (s, pv) => s.eroi.reduce((t, e) => t + Math.max(0, e[pv]) / e.pvMax, 0) / s.eroi.length;
   for (let i = 0; i < 20000; i++) {
     const lotta = s.fase === 'avanza' || s.fase === 'azione';
-    if (lotta && !inScontro) precedenti = s.roundPrecedenti;
-    if (!lotta && inScontro) durata(iniziato, s.fase === 'sconfitta' ? R.round(s) : s.roundPrecedenti - precedenti);
+    if (lotta && !inScontro) { precedenti = s.roundPrecedenti; vita = parte(s, 'pv'); }
+    if (!lotta && inScontro) durata(iniziato, s.fase === 'sconfitta' ? R.round(s) : s.roundPrecedenti - precedenti, s.fase === 'buff' ? vita - parte(s, 'pvPrima') : null);
     inScontro = lotta;
     if (s.fase === 'sconfitta') return s;
     if (s.fase === 'vittoria') { conta(s.piano, true); return s; }
@@ -91,8 +103,9 @@ function misura(R, p, nome, n, regione = 'cripta') {
   for (const id of Object.keys(p.completate)) p.completate[id] = 1;
   const piani = DATI.regioni[regione].piani.map(() => ({ iniziati: 0, vinti: 0 })), seme = () => Math.floor(r() * 2 ** 31);
   const conta = (piano, vinto) => piani[piano - 1][vinto ? 'vinti' : 'iniziati']++;
-  const round = { massimo: 0, oltre: 0, scontri: 0, guardiano: [0, 0], re: [0, 0] };
-  const durata = (piano, quanti) => {
+  const round = { massimo: 0, oltre: 0, scontri: 0, persa: [0, 0], guardiano: [0, 0], re: [0, 0] };
+  const durata = (piano, quanti, persa) => {
+    if (persa !== null && piano !== 5) { round.persa[0] += persa; round.persa[1]++; }
     round.scontri++;
     round.massimo = Math.max(round.massimo, quanti);
     if (quanti > 20) round.oltre++;
@@ -177,6 +190,16 @@ const CASI = (R, regione = 'cripta') => ({
       'tutto': progressi(R, 4, aperti('castello'), tutti(...gear, temprati(3))),
     };
   },
+  // arrivo: chi ha appena battuto la Regina, con il gear di prima. metà: tutte le armi nuove, metà nodi e il livello 14. tutto: tutto il gear nuovo, i nodi aperti e il livello 15
+  osservatorio: () => {
+    const vecchio = [indossa(R, 'piastra', 2), indossa(R, 'veloRe', 3), indossa(R, 'vesteBrace', 2), temprati(3)], nodi = metàNodi('osservatorio', 'granitoTriplo');
+    const armi = p => { for (const id of NORMALE) if (DATI.gear[id].slot === 'arma') p.gear[id] = 5; };
+    return {
+      'arrivo': progressi(R, 4, nodi, tutti(conArmi(4, soglie[8]), ...vecchio)),
+      'metà': progressi(R, 4, nodi, tutti(conArmi(5, soglie[12]), armi, ...vecchio)),
+      'tutto': progressi(R, 5, aperti('osservatorio'), tutti(conArmi(5, soglie[13]), temprati(3))),
+    };
+  },
 })[regione]();
 
 // Una carriera intera: compra appena può la cosa meno cara, riparte sempre dal 6 quando si può
@@ -207,7 +230,7 @@ function riga({ caso, squadra, nome, n, regione, ulti }) {
   const R = creaRegole(DATI), p = Object.assign(CASI(R, regione)[caso], { ulti }), { piani, round } = misura(R, conCompagni(p, squadra), nome, n, regione);
   const media = ([somma, quanti]) => (quanti ? (somma / quanti).toFixed(1) : '-').padStart(6);
   return caso.padEnd(19) + squadra.padEnd(6) + nome.padEnd(10) + piani.map(pc).join('') +
-    media(round.guardiano) + media(round.re) + String(round.massimo).padStart(5) + String(round.oltre).padStart(6);
+    media(round.guardiano) + media(round.re) + String(round.massimo).padStart(5) + String(round.oltre).padStart(6) + pc(round.persa[0] / round.persa[1]).padStart(7);
 }
 function righeCarriera({ nome }) {
   const R = creaRegole(DATI), c = Array.from({ length: 500 }, () => carriera(R, nome));
@@ -220,12 +243,12 @@ if (!isMainThread && workerData?.simula) {
   parentPort.on('message', l => parentPort.postMessage(l.caso ? riga(l) : righeCarriera(l)));
 } else if (require.main === module) {
   const n = Number(process.argv[2]) || 2000, regione = process.argv[3] || 'cripta', ulti = process.argv[4] || 'fuocoIncrociato', cripta = regione === 'cripta', lavori = [];
-  const squadre = cripta ? ['due', 'tre', 'C+R'] : regione === 'castello' ? ['C+R', 'C+L', 'R+L', 'C+B', 'R+B', 'L+B'] : regione === 'arena' ? ['tre', 'C+R', 'C+B', 'R+B'] : ['tre', 'C+R', 'C+B'];
+  const squadre = cripta ? ['due', 'tre', 'C+R'] : ['castello', 'osservatorio'].includes(regione) ? ['C+R', 'C+L', 'R+L', 'C+B', 'R+B', 'L+B'] : regione === 'arena' ? ['tre', 'C+R', 'C+B', 'R+B'] : ['tre', 'C+R', 'C+B'];
   const serve = { noHealer: 'chierica', noTank: 'pietra', noSpalla: 'gladiatrice', noDot: 'fuochista' };   // chi deve esserci perché quel giocatore dica qualcosa
-  for (const caso of Object.keys(CASI(creaRegole(DATI), regione))) for (const nome of process.argv[5]?.split(',') || Object.keys(GIOCATORI)) for (const squadra of squadre)
+  for (const caso of process.argv[6]?.split(',') || Object.keys(CASI(creaRegole(DATI), regione))) for (const nome of process.argv[5]?.split(',') || Object.keys(GIOCATORI)) for (const squadra of squadre)
     if ((!serve[nome] || SQUADRE[squadra].includes(serve[nome])) && (nome !== 'noUlti' || SQUADRE[squadra].length)) lavori.push({ caso, nome, squadra, n, regione, ulti });
   if (cripta) for (const nome of ['medio', 'auto']) lavori.push({ nome });
-  console.log('caso'.padEnd(19) + 'in    ' + 'giocatore ' + DATI.regioni[regione].piani.map((_, i) => String(i + 1).padStart(5)).join('') + ' guard. boss  max   >20');
+  console.log('caso'.padEnd(19) + 'in    ' + 'giocatore ' + DATI.regioni[regione].piani.map((_, i) => String(i + 1).padStart(5)).join('') + ' guard. boss  max   >20  persa');
   // Un lavoro alla volta per processore; le righe escono comunque in ordine
   const esiti = [];
   let prossimo = 0, stampate = 0;

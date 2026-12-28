@@ -56,7 +56,7 @@ test('il Castello si apre finendo l\'Arena e dà ogni volta un pezzo unico suo, 
   }
   assert.deepEqual(R.uniciDi('castello').map(id => DATI.gear[id].per).sort(), ['chierica', 'fuochista', 'gladiatrice', 'lei', 'lui', 'pietra']);
   assert.ok(p.vinti.mastro && p.vinti.regina && p.completate.castello === 7);
-  assert.equal(R.portaGear('castello'), false, 'niente armi nuove in negozio: qui cresce la forgia');
+  assert.equal(R.portaGear('arena'), false, 'niente armi nuove in negozio: lì cresce la forgia');
   assert.equal(R.portaGear('fucina'), true);
 });
 

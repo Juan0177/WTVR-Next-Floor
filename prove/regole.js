@@ -172,12 +172,12 @@ test('villaggio: cresce ogni due regioni finite', () => {
 
 test('gear: ogni livello è migliore del precedente, anche nel prezzo', () => {
   for (const [id, g] of Object.entries(DATI.gear)) if (g.iniziale) g.livelli.slice(1).forEach((l, i) => {
-    for (const [k, v] of Object.entries(g.livelli[i])) assert.ok(l[k] > v, id + ' ' + k);
+    for (const [k, v] of Object.entries(g.livelli[i])) if (k !== 'dopo') assert.ok(l[k] > v, id + ' ' + k);
   });
 });
 
 test('skill tree: ordine nel ramo e rimborso completo', () => {
-  const p = con([], p => { p.essenza = 2000; });
+  const p = con([], p => { p.essenza = 4000; });
   assert.equal(R.sblocca(p, 'guardiaDoppia'), false);
   assert.equal(R.sblocca(p, 'curaPunto'), false, 'il ramo della Sacerdotessa si apre con lei');
   p.vinti.re = p.gear.zannaRe = 1;
@@ -194,7 +194,7 @@ test('skill tree: ordine nel ramo e rimborso completo', () => {
   for (const id of Object.keys(DATI.nodi)) assert.ok(R.sblocca(p, id));
   assert.equal(R.sblocca(p, 'affondoLetale'), false);
   R.rimborsa(p);
-  assert.equal(p.essenza, 2000);
+  assert.equal(p.essenza, 4000);
   assert.deepEqual(p.nodi, []);
 });
 

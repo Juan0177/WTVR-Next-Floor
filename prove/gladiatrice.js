@@ -200,7 +200,7 @@ test('buff: lame larghe, ti copro io, tempismo e taglio netto', () => {
 });
 
 test('i buff della Gladiatrice escono solo se è nel party', () => {
-  const suoi = Object.keys(DATI.buff).filter(id => DATI.buff[id].per === 'gladiatrice'), visti = compagni => {
+  const suoi = Object.keys(DATI.buff).filter(id => DATI.buff[id].per === 'gladiatrice' && [undefined, 'castello'].includes(DATI.buff[id].regione)), visti = compagni => {
     const fuori = new Set();
     for (let i = 0; i < 300; i++) {
       const s = R.nuovaRun(i, progressi(compagni), false, 'castello');
