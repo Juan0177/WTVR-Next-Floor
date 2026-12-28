@@ -8,6 +8,10 @@ Per ora c'è solo il prototipo del combattimento: una regione di 10 piani, con g
 
 Scarica il repo e apri `prototipo/index.html` con un browser. Non serve installare nulla. Prima della partita si sceglie il protagonista, leggendo i kit, e si possono cambiare i nomi (John e Jane se restano vuoti). Il gioco parte in inglese; dal selettore in alto si passa all'italiano.
 
+## Stanza di prova grafica
+
+In `grafica/index.html` c'è uno scontro della Cripta in pixel art, fatto con Phaser e con le stesse regole del prototipo. Come funziona e come si cambiano gli sprite: [grafica/README.md](grafica/README.md).
+
 ## Dove sono i numeri da ritoccare
 
 Sono tutti nell'oggetto `DATI`, all'inizio di `prototipo/index.html`:

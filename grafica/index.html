@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Next Floor</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0e16; }
+  #gioco { position: fixed; inset: 0; }
+  canvas { position: absolute; image-rendering: pixelated; touch-action: none; }
+  #gira { display: none; position: fixed; inset: 0; place-items: center; text-align: center; padding: 24px;
+          background: #171926; color: #f4f1e6; font: 30px/1.2 'Pixel', monospace; }
+  @media (orientation: portrait) and (max-width: 600px) { #gira { display: grid; } }
+</style>
+</head>
+<body>
+<div id="gioco"></div>
+<div id="gira"></div>
+<script src="lib/phaser.min.js"></script>
+<script src="generati/regole.js"></script>
+<script src="generati/immagini.js"></script>
+<script src="testi.js"></script>
+<script src="aspetto.js"></script>
+<script src="luci.js"></script>
+<script src="stanza.js"></script>
+<script src="pannello.js"></script>
+<script src="partita.js"></script>
+</body>
+</html>
