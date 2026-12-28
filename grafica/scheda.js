@@ -60,7 +60,9 @@ Object.assign(Schermate.prototype, {
   schedaLivello(f, id) {
     const pr = this.partita.progressi, livello = R.livelloEroe(pr, id), prossimo = R.prossimoLivelloEroe(pr, id), C = ASPETTO.colori;
     if (!this.siSale()) return;
+    const verso = R.versoLivello(pr, id);
     f.paragrafo(this.m('livello', { livello }), C.oro, true);
+    if (verso) { f.y -= 6; f.paragrafo(this.m('esperienza', verso), C.testo, true); }
     f.y -= 4;
     if (!prossimo || !['materiali', null].includes(prossimo.blocco)) return f.paragrafo(this.scriveLivello(id, prossimo), C.tenue, true);
     f.bottone(f.x, f.y, f.largo, 30, this.scriveLivello(id, prossimo), () => this.alza(() => R.alzaEroe(pr, id)), { spento: !!prossimo.blocco });

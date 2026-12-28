@@ -217,3 +217,55 @@ test('salvataggio della versione 5: il vecchio livello 3 diventa il 4, chi ha fi
   vecchio.progressi.completate.fucina = 0; vecchio.run = null;
   assert.equal(R.leggiSalvataggio(JSON.stringify(vecchio)).progressi.livelli.lui, 1);
 });
+
+// Esperienza: i nemici della torre alzano chi è in squadra, fino al livello massimo della regione
+const primoPiano = (p, regione) => { const s = R.iniziaRun(p, 3, false, regione); vinci(s); return s; };
+
+test('esperienza: ogni nemico sconfitto nella torre la dà a tutta la squadra, e chi arriva alla soglia sale', () => {
+  const p = progressi(1, q => { q.reclute = ['chierica']; }), s = primoPiano(p, 'fucina');   // la Sacerdotessa resta al villaggio
+  const quanta = DATI.regioni.fucina.piani[0].gruppi[s.gruppo].nemici.length * L.esperienza.nemico;
+  assert.equal(s.guadagni.esperienza, quanta);
+  R.incassa(p, s); R.incassa(p, s);
+  assert.deepEqual([p.esperienza.lui, p.esperienza.lei, p.esperienza.chierica], [quanta, quanta, 0], 'si incassa una volta sola');
+  assert.deepEqual(R.versoLivello(p, 'lui'), { adesso: quanta, soglia: L.soglie[0] });
+  p.esperienza.lui = L.soglie[0] - quanta;
+  const prima = R.statistiche(p, 'lui').attacco, t = primoPiano(p, 'fucina');
+  R.incassa(p, t);
+  assert.deepEqual([t.saliti, p.livelli.lui, p.livelli.lei, p.esperienza.lui], [[{ id: 'lui', livello: 2 }], 2, 1, 0]);
+  assert.equal(t.eroi[0].attacco, cresciuto(prima, 2), 'sale subito, durante la run');
+});
+
+test('esperienza: ogni regione ha il suo livello massimo, e lì non se ne accumula', () => {
+  for (const [regione, livello] of [['cripta', 1], ['fucina', 5], ['arena', 10]]) {
+    const p = alLivello(progressi(REGIONI.length), livello), s = primoPiano(p, regione);
+    for (const e of s.eroi) assert.deepEqual([e.livello, e.esperienza], [livello, 0], regione);
+    R.incassa(p, s);
+    assert.deepEqual([p.livelli.lui, p.esperienza.lui], [livello, 0], regione);
+  }
+  const q = progressi(1);
+  q.esperienza.lui = 9999;
+  R.incassa(q, primoPiano(q, 'fucina'));
+  assert.deepEqual([q.livelli.lui, q.esperienza.lui], [5, 0]);
+});
+
+test('esperienza: chi perde tiene quella dei nemici già sconfitti, e chi intanto sale con le medaglie non la perde', () => {
+  const p = progressi(1), s = R.iniziaRun(p, 3, false, 'fucina');
+  s.guadagni.esperienza = 4; for (const e of s.eroi) { e.esperienza = 4; e.pv = 1; }
+  R.incassa(p, s);
+  p.materiali.medaglie = L.costi[0];
+  assert.ok(R.alzaEroe(p, 'lui'));
+  for (let i = 0; i < 500 && s.fase !== 'sconfitta'; i++) { for (const e of s.eroi) { e.pv = Math.min(e.pv, 1); e.scudo = 0; } if (s.fase === 'avanza') R.avanza(s); else R.esegui(s, DATI.personaggi[s.attore].skill[0], R.vivi(s.nemici)[0].id); }
+  assert.equal(s.fase, 'sconfitta');
+  R.incassa(p, s);
+  assert.deepEqual([p.livelli.lui, p.livelli.lei, p.esperienza.lui], [2, 1, s.guadagni.esperienza]);
+});
+
+test('salvataggio della versione 24: la run in corso resta, senza esperienza', () => {
+  const p = progressi(2), v = JSON.parse(R.scriviSalvataggio(p, {}, R.iniziaRun(p, 1, false, 'arena')));
+  v.versione = 24;
+  delete v.progressi.esperienza; delete v.run.saliti; delete v.run.guadagni.esperienza; delete v.run.incassato.esperienza;
+  for (const e of v.run.eroi) delete e.esperienza;
+  const { progressi: q, run } = R.leggiSalvataggio(JSON.stringify(v));
+  assert.ok(run);
+  assert.deepEqual([q.esperienza.lui, run.eroi[0].esperienza, run.saliti], [0, 0, []]);
+});

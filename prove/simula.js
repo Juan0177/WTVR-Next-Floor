@@ -100,6 +100,7 @@ function gioca(R, s, nome, conta = () => {}, durata = () => {}) {
     if (s.fase === 'buff') {
       R.scegliBuff(s, scegli(s.offerta));
       s.salvata = s.ripartenza;               // resta anche dopo il boss, che azzera la ripartenza
+      if (s.salvata) s.saputo ??= Object.fromEntries(s.eroi.map(({ id, livello, esperienza }) => [id, { livello, esperienza }]));
     } else if (s.fase === 'percorso') {
       R.scegliStrada(s, (g.strada || (nome === 'caso' ? (_, x) => scegli(x.strade.map((_, i) => i)) : aCasoConBuff))(R, s));
     } else if (s.fase === 'riposo') {
@@ -137,7 +138,7 @@ function misura(R, p, nome, n, regione = 'cripta') {
   for (let salite = 0, ripartenze = 0; salite < n || (ripartenze < n && salite < n * 30); salite++) {
     const q = JSON.parse(JSON.stringify(p)), s = R.iniziaRun(q, seme(), false, regione);
     gioca(R, s, nome, conta, durata);
-    if (s.salvata) { q.ripartenza = s.salvata; ripartenze++; gioca(R, R.iniziaRun(q, seme(), true), nome, conta, durata); }
+    if (s.salvata) { q.ripartenza = s.salvata; for (const [id, x] of Object.entries(s.saputo)) { q.livelli[id] = x.livello; q.esperienza[id] = x.esperienza; } ripartenze++; gioca(R, R.iniziaRun(q, seme(), true), nome, conta, durata); }
   }
   return { piani: piani.map(x => (x.iniziati ? x.vinti / x.iniziati : NaN)), round };
 }
