@@ -70,6 +70,7 @@ test('squadra: quattro al massimo, John e Jane sempre dentro, si cambia solo lib
 
 test('i kit si leggono anche per chi resta al villaggio, in tutte e due le lingue', () => {
   const p = progressi(['chierica', 'pietra']);
+  p.reclute.push('assassino');                 // la regione che lo fa arrivare non c'è ancora
   for (const id of Object.keys(DATI.personaggi)) {
     const s = R.runDiProva(p, id), { skill, passiva } = DATI.personaggi[id];
     assert.ok(R.unita(s, id));

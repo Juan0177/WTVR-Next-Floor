@@ -4,7 +4,7 @@ class Autosave {
   // stato: 'spento', 'collego', 'attivo', 'scaduto', 'errore' (riprova da solo), 'bloccato', 'ignoto', 'scegli'
   constructor(partita) {
     Object.assign(this, { partita, stato: 'spento', quando: null, timer: 0, invio: false, trovato: null, ultimo: null, giro: 0 });
-    this.drive = GOOGLE_ID_CLIENT && (location.protocol === 'https:' || location.hostname === 'localhost') ? creaDrive(GOOGLE_ID_CLIENT) : null;
+    this.drive = GOOGLE_ID_CLIENT && !Prova.attiva && (location.protocol === 'https:' || location.hostname === 'localhost') ? creaDrive(GOOGLE_ID_CLIENT) : null;
     if (!this.drive) return;
     this.ultimo = Salvataggio.leggiDrive();   // { md5, testo }: l'ultimo testo uguale qui e su Drive, per capire quale dei due è cambiato
     if (this.ultimo) this.stato = 'scaduto';  // era collegato: basta un tocco per riprendere

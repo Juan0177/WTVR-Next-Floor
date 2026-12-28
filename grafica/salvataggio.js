@@ -6,6 +6,7 @@ const Salvataggio = {
 
   // Restituisce { letto, avviso, nota }: letto è null se si parte da zero, avviso e nota sono chiavi di TESTI
   carica() {
+    if (Prova.attiva) return { letto: null };
     try {
       const mio = localStorage.getItem(this.CHIAVE), testo = mio ?? localStorage.getItem(this.DEL_PROTOTIPO);
       if (testo === null) return { letto: null };
@@ -25,6 +26,7 @@ const Salvataggio = {
     } catch { return { letto: null, avviso: 'villaggio.nonSalva' }; }
   },
   salva(testo) {
+    if (Prova.attiva) return true;           // una prova non si conserva
     try { localStorage.setItem(this.CHIAVE, testo); return true; } catch { return false; }
   },
 

@@ -1,0 +1,16 @@
+/* PROVA: aprendo la pagina con ?prova si entra subito nel Castello con l'Assassino e tutto comprato, anche se la regione che lo fa arrivare non c'è ancora.
+   ?prova=pietra sceglie l'altro compagno. Vive solo in memoria: non legge, non scrive e non copia i salvataggi veri. */
+const Prova = {
+  attiva: new URLSearchParams(location.search).has('prova'),
+  progressi() {
+    const p = R.nuoviProgressi(), altro = new URLSearchParams(location.search).get('prova');
+    for (const id of Object.keys(D.regioni)) p.completate[id] = 1;
+    for (const id of Object.keys(p.vinti)) p.vinti[id] = 1;
+    for (const id of Object.keys(D.gear)) p.gear[id] = D.gear[id].iniziale ? D.gear[id].livelli.length : 0;
+    for (const id of Object.keys(p.tempra)) p.tempra[id] = D.forgia.livelli.length;
+    p.nodi = Object.keys(D.nodi).filter(id => id !== 'contoAperto');   // il tetto della ulti c'è ancora: si può togliere dallo skill tree
+    Object.assign(p, { oro: 2000, essenza: 500, esperienza: D.generali.livelli.soglie[8], reclute: Object.keys(D.personaggi).filter(id => D.personaggi[id].ruolo !== 'protagonista') });
+    for (const id of ['assassino', p.reclute.includes(altro) && altro !== 'assassino' ? altro : 'chierica']) R.scegliRecluta(p, id);
+    return p;
+  },
+};

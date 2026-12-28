@@ -179,6 +179,14 @@ Object.assign(STILI, {
   },
 });
 
+// Chi si unisce dopo la regione che segue il Castello. cappuccio: anche su un viso vero; bavaglio: copre la bocca; lungaLama: 16 se non c'è
+Object.assign(STILI, {
+  assassino: {
+    k: 1, lato: 64, dx: 8, pelle: '#d8a884', pelleOmbra: '#8f6650', capelli: '#1f2438', capelliLuce: '#46527a', veste: '#34507f', vesteOmbra: '#1e3052', vesteLuce: '#5f86bf', gambe: '#262c42', stivali: '#1c2032', bracci: '#8a93ad', cinta: '#c9a04c',
+    snella: true, cappuccio: true, bavaglio: ['#a83a44', '#6e2430'], manto: '#24375c', mantoOmbra: '#16233d', arma: 'gemelle', lama: '#f4f8ff', lamaOmbra: '#7f93b8', gemella: true, lungaLama: 11,
+  },
+});
+
 function braccio(t, da, a, s, davanti) {
   const g = [(da[0] + a[0]) / 2 - (davanti ? 1 : 2), (da[1] + a[1]) / 2 + 2], osso = s.ossa;
   t.pezzo(NERO, p => {
@@ -205,7 +213,7 @@ function gamba(t, anca, piede, s, davanti) {
 }
 
 function spada(t, mano, gradi, s) {
-  const r = gradi * Math.PI / 180, dx = Math.cos(r), dy = -Math.sin(r), [x, y] = mano, lunga = 16;
+  const r = gradi * Math.PI / 180, dx = Math.cos(r), dy = -Math.sin(r), [x, y] = mano, lunga = s.lungaLama || 16;
   t.pezzo(NERO, p => {
     p.linea(x - dx * 3, y - dy * 3, x, y, '#6b4428', 2);
     p.linea(x + dx * 3, y + dy * 3, x + dx * lunga, y + dy * lunga, s.lama, 3);
@@ -466,6 +474,12 @@ function testa(t, x, y, s, chiusi) {
     if (s.alloro) for (let i = 0; i < 6; i++) { p.rett(x - 6 + i * 2, y - 4 - i % 2, 2, 2, i % 2 ? s.alloroLuce : s.alloro); }
     if (chiusi) p.rett(x + 1, y + 1, 5, 1, NERO);
     else { p.rett(x + 1, y, 1, 3, NERO); p.rett(x + 4, y, 1, 3, NERO); }
+  });
+  if (s.bavaglio) t.pezzo(NERO, p => { p.poligono([[x - 4, y + 3], [x + 6, y + 2], [x + 6, y + 6], [x - 4, y + 7]], s.bavaglio[0]); p.linea(x - 3, y + 6, x + 5, y + 5, s.bavaglio[1]); });
+  if (s.cappuccio) t.pezzo(NERO, p => {
+    p.poligono([[x - 8, y + 8], [x - 8, y - 4], [x - 4, y - 9], [x + 3, y - 9], [x + 7, y - 5], [x + 7, y - 3], [x + 2, y - 5], [x - 2, y - 3], [x - 4, y + 2], [x - 4, y + 8]], s.veste);
+    p.linea(x - 7, y + 7, x - 7, y - 3, s.vesteOmbra, 2);
+    p.linea(x - 3, y - 8, x + 4, y - 7, s.vesteLuce);
   });
   if (s.cappello) t.pezzo(NERO, p => {
     p.poligono([[x - 8, y - 4], [x - 8, y - 8], [x - 3, y - 11], [x + 5, y - 9], [x + 8, y - 4]], s.cappello);
@@ -1442,6 +1456,28 @@ const ICONE = [
   /* raffica: tre tagli */ ['.........w...', '........ww...', '.......wb..w.', '......wb..ww.', '..w..wb..wb..', '.ww.wb..wb...', '.wbwb..wb..w.', '..wb..wb..ww.', '.wb..wb..wb..', '.b..wb..wb...', '...wb..wb....', '...b..wb.....', '......b......'],
   /* braci: tre tizzoni e una fiamma */ ['......r......', '......rr.....', '.....rrr.....', '.....roor....', '....rrooor...', '....rooyor...', '....royyor...', '.....ryyr....', '.rrr.....rrr.', 'royor...royor', 'rooorrrrrooor', '.rrrrooyrrrr.', '....rrrrr....'],
   /* pala */ ['.........m...', '........mmm..', '.......mm.mm.', '......mm.....', '.....mm......', '....mm.......', '.ggmm........', 'gwggm........', 'gwggg........', 'gwgggg.......', 'ggggg..r.o...', '.ggg..ryroor.', '......rrrrrr.'],
+  /* parata: la livella con il segno in mezzo alle due barrette */ ['.....www.....', '..y..www..y..', '..y..www..y..', 'ggyggwwwggygg', 'gcyvvwwwvvycg', 'gcyvvwwwvvycg', 'gcyvvwwwvvycg', 'gcyvvwwwvvycg', 'gcyvvwwwvvycg', 'ggyggwwwggygg', '..y..www..y..', '..y..www..y..', '.....www.....'],
+  /* filo: uno stiletto con la punta in su */ ['......w......', '......w......', '.....wwb.....', '.....wwb.....', '.....wwb.....', '.....wwb.....', '.....wwb.....', '.....wwb.....', '..ooowwbooo..', '..o..mm...o..', '.....mm......', '.....mm......', '.....oo......'],
+  /* conto: un foglio strappato, con l'ultima riga in rosso */ ['.wwwwwwwwww..', '.wddddddddw..', '.wwwwwwwwww..', '.wdddddwddw..', '.wwwwwwwwww..', '.wddddwwddw..', '.wwwwwwwwww..', '.wrrrrrrrrw..', '.wrrrrrrrrw..', '.wwwwwwwwww..', '.wwwwwwwwww..', '.w.ww.ww.ww..', '.............'],
 ];
+// Scintille: due lame che si toccano, quando una parata è perfetta. Saldo: tre tagli rossi e la barra finale, quando arriva il conto
+striscia('scintille', 64, 64, [6, 14, 22, 27, 30].map((r, i) => t => {
+  for (let k = 0; k < 10; k++) {
+    const a = k * Math.PI / 5 + 0.2, l = [10, 12, 9, 5, 2][i] * (k % 2 ? 0.7 : 1), [dx, dy] = [Math.cos(a), Math.sin(a)];
+    t.linea(32 + dx * r, 32 + dy * r, 32 + dx * (r + l), 32 + dy * (r + l), k % 2 ? '#7fc4ff' : '#ffe08a', i < 3 ? 3 : 2);
+    if (i < 3) t.linea(32 + dx * r, 32 + dy * r, 32 + dx * (r + l * 0.6), 32 + dy * (r + l * 0.6), '#ffffff', 1);
+  }
+  if (i < 2) t.poligono([[32, 18 + i * 4], [36, 28], [46 - i * 4, 32], [36, 36], [32, 46 - i * 4], [28, 36], [18 + i * 4, 32], [28, 28]], '#ffffff');
+}));
+striscia('saldo', 80, 80, [0, 1, 2, 3, 4, 5].map(i => t => {
+  [[14, 20, 58, 6], [66, 34, -52, 10], [16, 58, 56, -8]].forEach(([x, y, dx, dy], k) => {
+    const quanto = Math.max(0, Math.min(1, i - k * 0.8 + 0.4)), resta = i > 3 ? 1 : 3;
+    if (!quanto) return;
+    t.linea(x, y, x + dx * quanto, y + dy * quanto, '#a82a34', resta + 3);
+    t.linea(x, y, x + dx * quanto, y + dy * quanto, i > 4 ? '#f0603c' : '#ffd0b0', resta);
+  });
+  if (i > 1 && i < 5) { t.linea(40, 6, 40, i === 2 ? 44 : 74, '#a82a34', 8); t.linea(40, 6, 40, i === 2 ? 44 : 74, '#ffffff', i === 4 ? 2 : 4); }
+}));
+
 Object.assign(COLORI, { p: '#7a5fe0', l: '#c4b4ff' });
 striscia('icone', 13, 13, ICONE.map(r => t => t.scritta(0, 0, r, COLORI)));

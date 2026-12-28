@@ -22,6 +22,7 @@ TESTI.en.grafica = {
   luoghi: { borgo: 'The village', negozio: 'Shop', casa: 'Home', casetta: 'Little house', emporio: 'Emporium' },
   toccaPerChiudere: 'Tap to close',
   // Parole sottolineate: come compaiono nei testi, titolo e spiegazione
+  parata: { perfetta: 'Perfect!', blocco: 'Blocked', fallita: 'Missed', punta: '{chi} goes for {altro}. He sees it coming!' },
   glossario: {
     marchio: { nome: 'Marked', parole: ['marked', 'marks', 'mark', 'Marked'], testo: '{lei} marks an enemy. Lunge deals x{moltMarchiato} to them, and {fuoco} can only hit marked enemies. Each use spends 1 mark.' },
     sbilanciato: { nome: 'Staggered', parole: ['staggered', 'staggers'], testo: '{lui} staggers enemies with Sweep. {lei}\'s next hit on them deals x{moltSbilanciato} damage and counts as a combo.' },
@@ -49,6 +50,9 @@ TESTI.en.grafica = {
     vetro: { nome: 'Glass', parole: ['glass'], testo: 'While an enemy wears any, normal hits deal {percentoVetro}% damage. A critical hit goes straight through and breaks one piece. Moves that cost points and ultimates send shards back: whoever strikes loses {percentoSchegge}% of their max health. Fire and thrown-back damage break nothing.' },
     esposto: { nome: 'Exposed', parole: ['exposed'], testo: 'The last piece of glass is gone: the enemy takes x{moltEsposto} damage until its turn. Keep your strongest moves for this.' },
     braci: { nome: 'Embers', parole: ['Embers', 'embers', 'ember'], testo: '{fuochista} lights them, up to {massimoBraci} per enemy. At the start of its turn each one deals {dannoBrace} damage, then one goes out. His critical chance makes them stronger, but they never crit or break glass. Each one also takes {fiacca}% off that enemy\'s hits, {fiaccaTutti}% off the ones that strike everyone and {fiaccaForti}% off the heavy ones, but heavy hits stay whole while {pietra} is standing.' },
+    parata: { nome: 'Parry', parole: ['Parry', 'parry', 'parries', 'parried'], testo: 'Stop the bar on the green: nobody gets hurt and {percentoRimanda}% of the hit goes back as pure damage, breaking 1 glass. On the gold ticks: {assassino} takes {percentoBlocco}% of it. Miss: {percentoLui}% to him and {percentoProtetto}% to whoever he was protecting, who gets furious and acts sooner. If he was protecting himself he takes {percentoSolo}%.' },
+    filo: { nome: 'Edge', parole: ['Edge'], testo: '{assassino} earns it with parries, up to {massimoFilo}, and Execution spends it all. It lasts until the end of the fight.' },
+    puro: { nome: 'Pure damage', parole: ['pure damage'], testo: 'Nothing makes it smaller and nothing makes it bigger: not glass, not armour, not critical hits.' },
     fuoriTurno: { nome: 'Out of turn', parole: ['out of turn'], testo: '{gladiatrice} strikes without waiting for her turn: at any enemy that hits {pietra}, or {lui} if {pietra} isn\'t there or is down, and with My Turn. It recharges on her turn.' },
   },
   cose: {
@@ -169,6 +173,9 @@ TESTI.en.grafica = {
     fuochista: { frasi: [
       ['Eleven years by the fire, and out here I\'m cold. Don\'t tell anyone.', 'The merchant asked me to light his stove. He has a new stove now. And a new wall.', 'I keep the embers in the shovel. In my pocket it was worse.'],
       ['Warm houses, full pots, and nobody shovels anything. Who keeps it all lit?', 'They wanted my shovel for a museum. I said I\'m still using it. They said they\'d wait.']] },
+    assassino: { frasi: [
+      ['Everyone looks at the door when I come in. That\'s not supposed to happen.', 'I practise at the well. Drop of water, stop. Drop of water, stop. I\'m soaked.', 'A child asked me what I do. I said "waiting". They want to do it too.'],
+      ['Lamps everywhere. All night. Do you know how hard it is to find a dark corner here?', 'I paid for a drink and left without the change. In my line of work, that\'s called growth.']] },
   },
   // La prima volta in ogni zona: una frase per ogni voce di ASPETTO.introduzioni. L'indizio sul boss sta nella scritta e nessuno lo spiega
   introduzioni: {
@@ -212,6 +219,7 @@ TESTI.it.grafica = {
   aiutoTasti: 'Cammina con le frecce, oppure clicca il punto in cui vuoi andare. Spazio serve a parlare e a usare le cose, Esc apre il menu. La torre è a nord. Difficile non vederla.',
   luoghi: { borgo: 'Il villaggio', negozio: 'Negozio', casa: 'Casa', casetta: 'Casetta', emporio: 'Emporio' },
   toccaPerChiudere: 'Tocca per chiudere',
+  parata: { perfetta: 'Perfetta!', blocco: 'Bloccato', fallita: 'Mancata', punta: '{chi} punta {altro}. Lui se ne accorge!' },
   glossario: {
     marchio: { nome: 'Marchiato', parole: ['marchiato', 'marchiati', 'marchia', 'marchio'], testo: '{lei} marchia un nemico. Affondo gli fa danno x{moltMarchiato}, e {fuoco} può colpire solo chi è marchiato. Ogni volta si consuma 1 marchio.' },
     sbilanciato: { nome: 'Sbilanciato', parole: ['sbilanciato', 'sbilancia'], testo: '{lui} sbilancia i nemici con Spazzata. Il prossimo colpo di {lei} su di loro fa danno x{moltSbilanciato} e vale come combo.' },
@@ -239,6 +247,9 @@ TESTI.it.grafica = {
     vetro: { nome: 'Vetro', parole: ['il vetro', 'un vetro', 'del vetro', 'vetro rotto', 'Vetro finito', 'vetro finito'], testo: 'Finché un nemico ne ha addosso, i colpi normali fanno il {percentoVetro}% del danno. Un critico passa intero e ne rompe un pezzo. Le mosse che costano punti e le ulti rimandano le schegge: chi colpisce perde il {percentoSchegge}% della sua vita massima. Il fuoco e i danni rimandati indietro non rompono niente.' },
     esposto: { nome: 'Esposto', parole: ['esposto', 'esposti'], testo: 'L\'ultimo pezzo di vetro è andato: il nemico subisce danni x{moltEsposto} fino al suo turno. È il momento delle mosse più forti.' },
     braci: { nome: 'Braci', parole: ['Braci', 'braci', 'brace'], testo: 'Le accende {fuochista}, fino a {massimoBraci} per nemico. All\'inizio del suo turno ognuna gli fa {dannoBrace} danni, poi una si spegne. La probabilità di critico di {fuochista} le rafforza, ma non fanno critico e non rompono il vetro. Ognuna toglie anche il {fiacca}% ai colpi di quel nemico, il {fiaccaTutti}% a quelli contro tutti e il {fiaccaForti}% a quelli forti, che però restano interi finché {pietra} è in piedi.' },
+    parata: { nome: 'Parata', parole: ['Parata', 'parata', 'pararlo', 'para'], testo: 'Ferma la barra sul verde: nessuno si fa male e il {percentoRimanda}% del colpo torna indietro come danno puro, e rompe 1 vetro. Sulle barrette d\'oro: {assassino} ne prende il {percentoBlocco}%. Se sbagli: {percentoLui}% a lui e {percentoProtetto}% a chi proteggeva, che si infuria e agisce prima. Se proteggeva sé stesso, lui prende il {percentoSolo}%.' },
+    filo: { nome: 'Filo', parole: ['Filo'], testo: '{assassino} lo guadagna con le parate, fino a {massimoFilo}, ed Esecuzione lo spende tutto. Resta fino a fine scontro.' },
+    puro: { nome: 'Danno puro', parole: ['danno puro', 'danni puri'], testo: 'Niente lo riduce e niente lo aumenta: né il vetro, né l\'armatura, né i critici.' },
     fuoriTurno: { nome: 'Fuori turno', parole: ['fuori turno'], testo: '{gladiatrice} colpisce senza aspettare il suo turno: chi colpisce {pietra}, o {lui} se {pietra} non c\'è o è a terra, e con Tocca a me. Si ricarica al suo turno.' },
   },
   cose: {
@@ -359,6 +370,9 @@ TESTI.it.grafica = {
     fuochista: { frasi: [
       ['Undici anni accanto al fuoco, e qui fuori ho freddo. Non dirlo a nessuno.', 'Il mercante mi ha chiesto di accendergli la stufa. Adesso ha una stufa nuova. E un muro nuovo.', 'Le braci le tengo sulla pala. In tasca era peggio.'],
       ['Case calde, pentole piene, e nessuno che spali niente. Chi è che tiene acceso tutto?', 'Volevano la mia pala per un museo. Ho detto che la uso ancora. Hanno detto che aspettano.']] },
+    assassino: { frasi: [
+      ['Quando entro guardano tutti la porta. Non dovrebbe succedere.', 'Mi alleno al pozzo. Goccia, fermo. Goccia, fermo. Sono fradicio.', 'Un bambino mi ha chiesto che lavoro faccio. Ho detto "aspetto". Adesso vuole farlo anche lui.'],
+      ['Lampioni ovunque. Tutta la notte. Sai quanto è difficile trovare un angolo buio qui?', 'Ho pagato da bere e ho lasciato il resto. Nel mio mestiere si chiama crescere.']] },
   },
   introduzioni: {
     cripta: ['Buio, freddo e odore di cantina. Sembra casa.', 'A casa non ci sono lapidi. Guarda questa.', '"QUI GIACE IL RE. QUI GIACE IL RE. QUI GIACE IL RE."', 'Tre re?', 'Una tomba sola. Tre date.', '{lei}. Laggiù si è appena alzato qualcuno.', 'Allora tra poco le date saranno quattro.'],

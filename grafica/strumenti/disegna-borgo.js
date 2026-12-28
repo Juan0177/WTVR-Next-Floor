@@ -298,6 +298,7 @@ const GENTE = {
   pietra:    { pelle: '#a7acb8', capelli: '#6f8f4a', luce: '#9dbd62', veste: '#868c9b', ombra: '#575c6c', gambe: '#6f7585', cinta: '#c9a56a', scarpe: '#575c6c', occhi: '#ffd27a', statua: true },
   gladiatrice: { pelle: '#c98a5e', capelli: '#2a2444', luce: '#5a4c86', veste: '#7a4f9a', ombra: '#4f3068', gambe: '#5a3a2e', cinta: '#e8bd62', scarpe: '#8a5a34', lunghi: true, fascia: '#d8463c' },
   fuochista: { pelle: '#d39a72', capelli: '#8c3a22', luce: '#c8623a', veste: '#d07a2a', ombra: '#8a4a14', gambe: '#41394a', cinta: '#3a2c2a', scarpe: '#2f2830', barba: '#d0582e', fascia: '#c8a050', grembiule: '#5a4238' },
+  assassino: { pelle: '#d8a884', capelli: '#1f2438', luce: '#46527a', veste: '#34507f', ombra: '#1e3052', gambe: '#262c42', cinta: '#c9a04c', scarpe: '#1c2032', cappuccio: '#34507f', barba: '#a83a44' },   // barba: il bavaglio
   mercante:  { pelle: '#d99e74', capelli: '#3a2c2a', luce: '#5a4640', veste: '#6a7f4a', ombra: '#475a30', gambe: '#4a3a30', cinta: '#f0e6cc', baffi: '#3a2c2a', grembiule: '#f0e6cc' },
   anziano:   { pelle: '#dba884', capelli: '#d8d8dc', luce: '#ffffff', veste: '#6a5a7a', ombra: '#473b56', gambe: '#3a3444', cinta: '#a4774a', barba: '#e8e8ec', calvo: true },
   custode:   { pelle: '#c98f6a', capelli: '#e8e4d8', luce: '#ffffff', veste: '#6b4fa3', ombra: '#432f6c', gambe: '#3a3050', cinta: '#c4b4ff', gonna: true, cappuccio: '#7a5fc0' },
