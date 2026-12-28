@@ -373,6 +373,7 @@ const Controller = {
     if (nota.aperta) { if (!LATI[azione]) q.chiudiNota(); return; }
     if (azione === 'veloce') return Effetti.tocco(() => p.cambiaVeloce());
     if (azione === 'auto') return Effetti.tocco(() => p.cambiaAuto());
+    if (azione === 'legenda') return Effetti.tocco(() => q.legenda.avanti());
     if (azione === 'menu') return p.apriBuff();
     if (azione === 'annulla') { p.annulla(); return this.guarda(); }
     if (azione === 'ulti') {                  // salta su quella pronta dopo, o su quella dopo se non ce n'è

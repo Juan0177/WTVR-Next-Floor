@@ -2,7 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const { DATI, TESTI, traduci } = require('./carica')(), leggi = f => fs.readFileSync(path.join(__dirname, '../grafica', f), 'utf8');
 const ASPETTO = require('../grafica/aspetto.js'), avanza = new Map(JSON.parse(leggi('lib/carattere.json')));
-const Pannello = new Function('ASPETTO', 'DATI', 'D', leggi('mattoni.js') + leggi('pannello.js') + '; return Pannello;')(ASPETTO, DATI, DATI);
+const Pannello = new Function('ASPETTO', 'DATI', 'D', leggi('mattoni.js') + leggi('stati.js') + leggi('pannello.js') + '; return Pannello;')(ASPETTO, DATI, DATI);
 
 // Un pannello che invece di disegnare segna dove finirebbe ogni pezzo
 function pannello(lingua, aiuto) {

@@ -39,6 +39,8 @@ const Suggerimenti = {
     sopra(this.quale('menu', 'B'), { x: bx, y: 0, l: bl, a: by + ba });
     sopra(this.quale('veloce', 'X'), tasto(1));
     sopra(this.quale('auto', 'A'), tasto(2));
+    const { legenda: g } = q, conNome = g.tasto.width > ASPETTO.legenda.tasto * 2;
+    metti(this.quale('legenda', 'L'), g.tasto.x + g.tasto.width / (conNome ? 1 : 2), g.tasto.y + (conNome ? 0 : 18));   // nell'angolo, per non coprire la barra dei turni né il favore del pubblico
 
     const mira = Controller.attivo && Controller.riquadro(), scelgo = Controller.mirabili().length, fuoco = mira && !scelgo && Controller.comando();
     const dentro = (che, c) => metti(che, c.x + c.l - 13, c.y + 20);   // nelle mosse il posto libero è a destra, tra il nome e i danni
@@ -53,6 +55,7 @@ const Suggerimenti = {
     if (mira && scelgo) sopra(this.quale('conferma', 'conferma'), mira);
 
     // Ciò che non ha un pulsante sullo schermo: in basso nella scena, dalla parte dove non ci sono le targhe dei nemici
+    if (g.foglio.input.enabled && F.legenda.inBasso) return;   // lì c'è la legenda
     const aSinistra = F.largo > F.alto;
     let x = aSinistra ? 9 : F.largo - 8;
     for (const [si, azione, lettera] of [[p.mioTurno || p.staMirando, 'spiega', 'I'], [(p.mioTurno && p.scelta) || p.staMirando || p.ultiChiesta, 'annulla', 'annulla']]) {
