@@ -128,7 +128,7 @@ class Schermate extends Phaser.Scene {
     });
     this.input.on('wheel', (p, sopra, dx, dy) => { if (this.luogo) this.vaiA(this.scorre + Math.sign(dy) * 42); });
     this.input.keyboard?.on('keydown-ESC', e => { if (!this.indietro && !this.spiegazione.aperta || this.tasto === e) return; this.tasto = e; this.spiegazione.aperta ? this.spiegazione.chiudi() : this.indietro(); });
-    this.input.keyboard?.on('keydown', e => { this.tastoTitolo(e); this.tastoTorre(e); this.tastoTomba(e); });
+    this.input.keyboard?.on('keydown', e => { this.tastoTitolo(e); this.tastoTorre(e); this.tastoTomba(e); this.tastoTab(e); });
   }
   // Sul titolo si sceglie anche con le frecce e Invio
   indica(i) { if (i !== undefined && i !== this.voce) { this.voce = i; this.rifai(); } }
@@ -153,6 +153,14 @@ class Schermate extends Phaser.Scene {
     if (this.luogo !== 'tomba' || this.spiegazione.aperta || this.tasto === e || e.repeat || e.key !== 'Enter') return;
     this.tasto = e;
     this.partita.sfida(this.tombaScelta);
+  }
+  // Dove ci sono le tab, Q ed E o le frecce di lato aprono quella prima e quella dopo
+  tastoTab(e) {
+    if (!this.luogo || !this.cambiaTab || this.spiegazione.aperta || this.tasto === e || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    const passo = { q: -1, Q: -1, ArrowLeft: -1, e: 1, E: 1, ArrowRight: 1 }[e.key];
+    if (!passo) return;
+    this.tasto = e;
+    this.cambiaTab(passo);
   }
   vaiA(y) {
     this.scorre = Math.max(0, Math.min(this.massimo, Math.round(y)));
@@ -189,7 +197,7 @@ class Schermate extends Phaser.Scene {
   // Ridisegna la schermata aperta senza perdere la posizione: dopo un acquisto, un cambio di lingua o di formato
   rifai() {
     const nelBorgo = this.luogo === 'villaggio', aperta = !!this.luogo && !nelBorgo, F = this.partita.stanza.formato;   // al villaggio si cammina: ci pensa la scena del borgo
-    this.indietro = null;
+    this.indietro = this.cambiaTab = null;
     this.spiegazione.chiudi();
     if (nelBorgo) { this.base = 'villaggio'; this.regioneScelta = null; }   // davanti alla torre si riparte dalla zona più utile
     this.torreVista.setVisible(this.luogo === 'torre');
@@ -510,29 +518,47 @@ class Schermate extends Phaser.Scene {
       this.spiegaNodo(c, this.nodo);
     }, 'villaggio', area);
   }
-  // Le tab in cima allo skill tree e al negozio, una per ramo. aperta: quale si vede. pronta(ramo): mette il quadretto, del colore di segno. scegli(ramo): al tocco
+  // Le tab in cima a skill tree, negozio e casa della strega, una per ramo. aperta: quale si vede. pronta(ramo): mette il quadretto, del colore di segno. scegli(ramo): al tocco.
+  // Quando non ci stanno tutte se ne vedono alcune, con quella aperta al centro, e due frecce ai lati passano a quella prima e a quella dopo, come Q ed E
   disegnaTab(rami, alto, { aperta: scelta, segno, pronta, scegli }) {
-    const { partita: p, cornice: c } = this, C = ASPETTO.colori, F = p.stanza.formato, impilata = alto > 36, tra = impilata ? 2 : 4, posto = F.largo - 8 - (rami.length - 1) * tra;
-    // Ognuna è larga quanto serve al suo nome, che in verticale sta sotto il ritratto e in orizzontale accanto: si accorciano solo i più lunghi, se non ci stanno
-    const giuste = rami.map(ramo => { const visi = ramo === 'coppia' ? 42 : 20, nome = c.larga(p.t('rami.' + ramo)); return impilata ? Math.max(visi, nome) : visi + 10 + nome; }), somma = () => giuste.reduce((t, l) => t + l, 0);
-    while (somma() > posto - rami.length * 4) giuste[giuste.indexOf(Math.max(...giuste))]--;
-    const avanza = Math.floor((posto - somma()) / rami.length);
-    let sinistra = 4;
-    rami.forEach((ramo, i) => {
-      const x = sinistra, l = giuste[i] + avanza, y = 41, aperta = ramo === scelta, chi = D.personaggi[ramo] ? [ramo] : Object.keys(D.personaggi).filter(id => D.personaggi[id].ruolo === 'protagonista');
+    const { partita: p, cornice: c } = this, C = ASPETTO.colori, F = p.stanza.formato, { minima, freccia } = ASPETTO.albero.tab, impilata = alto > 36, tra = impilata ? 2 : 4, y = 41, qui = rami.indexOf(scelta);
+    const apri = ramo => { scegli(ramo); this.scorre = 0; this.velocita = 0; this.rifai(); };
+    this.cambiaTab = passo => rami[qui + passo] && Effetti.tocco(() => apri(rami[qui + passo]));
+    const quadretto = (x, l) => { c.fondo.fillStyle(segno); c.fondo.fillRect(x + l - 9, y + 4, 5, 5); };   // c'è qualcosa da sbloccare o da comprare
+    // Ognuna è larga quanto serve al suo nome, che in verticale sta sotto il ritratto e in orizzontale accanto
+    const giuste = rami.map(ramo => { const visi = ramo === 'coppia' ? 42 : 20, nome = c.larga(p.t('rami.' + ramo)); return impilata ? Math.max(visi, nome, minima) + 4 : visi + 14 + nome; });
+    const serve = (da, fino) => giuste.slice(da, fino).reduce((t, l) => t + l + tra, -tra);
+    let da = 0, fino = rami.length, sinistra = 4, posto = F.largo - 8;
+    if (serve(da, fino) > posto) {
+      posto -= (freccia + tra) * 2;
+      [da, fino] = [qui, qui + 1];
+      for (let cresce = true; cresce;) {      // una a destra e una a sinistra, finché ci stanno
+        cresce = false;
+        if (fino < rami.length && serve(da, fino + 1) <= posto) { fino++; cresce = true; }
+        if (da > 0 && serve(da - 1, fino) <= posto) { da--; cresce = true; }
+      }
+      for (const [x, passo, lettera, nascoste] of [[4, -1, 'Q', rami.slice(0, da)], [F.largo - 4 - freccia, 1, 'E', rami.slice(fino)]]) {
+        const spento = !rami[qui + passo], tasto = p.borgo.tocca ? '' : lettera;   // la lettera solo dove c'è una tastiera
+        c.bottone(x, y, freccia, alto, tasto, () => apri(rami[qui + passo]), { icona: 'turno', spento });
+        const icona = c.pezzi.getAll().findLast(o => o.type === 'Image');
+        icona.setFlipX(passo < 0).setAlpha(spento ? 0.45 : 1);
+        if (nascoste.some(pronta)) quadretto(x, freccia);
+      }
+      sinistra += freccia + tra;
+    }
+    const visibili = rami.slice(da, fino), avanza = posto - serve(da, fino);
+    visibili.forEach((ramo, i) => {
+      const x = sinistra, l = giuste[da + i] + Math.floor(avanza * (i + 1) / visibili.length) - Math.floor(avanza * i / visibili.length), aperta = ramo === scelta, chi = D.personaggi[ramo] ? [ramo] : Object.keys(D.personaggi).filter(id => D.personaggi[id].ruolo === 'protagonista');
       sinistra += l + tra;
-      const visi = chi.length * 22 - 2, spazio = impilata ? l - 3 : l - visi - 14;
-      let nome = p.t('rami.' + ramo);
-      while (c.larga(nome) > spazio) nome = nome.slice(0, -1);
-      const largo = c.larga(nome), X = x + Math.floor((l - (impilata ? visi : visi + 6 + largo)) / 2);
+      const visi = chi.length * 22 - 2, nome = p.t('rami.' + ramo), X = x + Math.floor((l - (impilata ? visi : visi + 6 + c.larga(nome))) / 2);
       c.scheda(x, y, l, alto, aperta ? C.scelta : C.spento, aperta ? C.bordoVivo : C.bordo, c.fondo, aperta ? 2 : 1);
       chi.forEach((id, k) => {
         c.fondo.fillStyle(c.colore({ tipo: id })); c.fondo.fillRect(X + k * 22, y + 6, 20, 20);
         c.ritratto(X + k * 22, y + 6, { tipo: id, lato: 'eroi' });
       });
       if (impilata) c.centrata(x, y + 31, l, nome, aperta ? C.oro : C.tenue); else c.testo(X + visi + 6, y + 11, nome, aperta ? C.oro : C.tenue);
-      if (pronta(ramo)) { c.fondo.fillStyle(segno); c.fondo.fillRect(x + l - 9, y + 4, 5, 5); }   // c'è qualcosa da sbloccare o da comprare
-      c.tocchi.push({ x, y, l, a: alto, azione: () => { scegli(ramo); this.scorre = 0; this.rifai(); } });
+      if (pronta(ramo)) quadretto(x, l);
+      c.tocchi.push({ x, y, l, a: alto, azione: () => apri(ramo) });
     });
   }
   // Il tronco al centro e i rami delle regioni ai lati, una a sinistra e una a destra. Ogni nodo è unito a quello che richiede.

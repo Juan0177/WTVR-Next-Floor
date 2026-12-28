@@ -36,6 +36,7 @@ Si cammina con la croce sullo schermo, toccando il punto in cui si vuole andare,
 
 - Negozio: la casa rossa, parlando con il mercante. Una tab per ogni personaggio nel party; il quadretto dorato su una tab dice che c'è qualcosa che si può comprare subito.
 - Skill tree: il grande albero. Una tab per ogni personaggio nel party e una per le skill combinate di John e Jane; il quadretto viola su una tab dice che c'è un nodo da sbloccare. Icone e misure in `albero`, dentro `aspetto.js`.
+- Le tab di negozio, skill tree e casa della strega sono le stesse (`disegnaTab` in `schermate.js`). Q ed E, o le frecce di lato della tastiera, passano alla tab prima e a quella dopo. Quando i personaggi sono troppi per starci tutti, ai lati compaiono due frecce da toccare; il quadretto su una freccia dice che da quella parte c'è una tab che ce l'ha.
 - Equipaggiamento, personaggi e salvataggi: armadio, specchio e diario nella casa blu, oppure il pulsante Menu.
 - Torre: basta salire sulla soglia. Quando i compagni sono più di due, qui si sceglie chi viene. Chi viene sconfitto si risveglia nella casa blu.
 
