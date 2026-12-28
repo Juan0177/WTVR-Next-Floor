@@ -2,8 +2,11 @@
 const PIANI = { ombre: 5, unita: 10, vicino: 400, luci: 500, sopraLuci: 600, scritte: 700, pannello: 900 };
 
 const chiaveAnim = (tipo, anim) => `${tipo}-${anim}`;
-// Dove sta un eroe: chi non ha un posto suo prende quello dell'ultimo compagno che non è venuto
-const postoEroe = (posti, tipo, presenti) => posti[tipo] || posti[Object.keys(posti).findLast(id => !presenti.includes(id))];
+// Dove sta un eroe: chi non ha un posto suo prende quello di un compagno che non è venuto, a partire dall'ultimo dell'elenco e ognuno il suo
+function postoEroe(posti, tipo, presenti) {
+  const liberi = Object.keys(posti).reverse().filter(id => !presenti.includes(id) && (id !== 'quinto' || presenti.length > 4));
+  return posti[tipo] || posti[liberi[presenti.filter(id => !posti[id]).indexOf(tipo)]];
+}
 const aspettoDi = tipo => ASPETTO.unita[tipo] || ASPETTO.unita.scheletro;   // chi non ha ancora uno sprite ne prende uno in prestito
 
 // Un personaggio in scena

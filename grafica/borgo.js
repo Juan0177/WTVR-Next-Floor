@@ -382,13 +382,14 @@ class Borgo extends Phaser.Scene {
       await this.cresciuto();
     } finally { this.raccontando = false; }
   }
-  // Il villaggio è cresciuto o ha riaperto il fabbro: lo si dice una volta, perché ci sono cose nuove da comprare
+  // Il villaggio è cresciuto, ha riaperto il fabbro o c'è posto per un compagno in più: lo si dice una volta, perché ci sono cose nuove da fare
   async cresciuto() {
-    const { partita: p } = this, nuova = [['cresciuto', this.livello > 1], ['forgia', R.forgiaAperta(p.progressi)], ['ricco', this.livello > 3]].find(([s, vale]) => vale && !p.scene.includes(s))?.[0];
-    if (!nuova) return;
-    await this.battute(nuova);
-    p.scene.push(nuova);
-    p.salva();
+    const { partita: p } = this, nuove = [['cresciuto', this.livello > 1], ['forgia', R.forgiaAperta(p.progressi)], ['ricco', this.livello > 3], ['squadra', p.progressi.completate[D.generali.squadraGrande.dopo] > 0]].filter(([s, vale]) => vale && !p.scene.includes(s));
+    for (const [nuova] of nuove) {
+      await this.battute(nuova);
+      p.scene.push(nuova);
+      p.salva();
+    }
   }
   // John e Jane si parlano, uno di fronte all'altra
   async duetto(nome) {

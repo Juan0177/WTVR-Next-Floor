@@ -203,6 +203,7 @@ TESTI.en.grafica = {
     forgia: ['You hear hammering by the pond. The blacksmith is back, and can temper the party to land far more critical hits.'],
     cresciuto: ['The village has grown! The shop is bigger, and its new gear is the strongest yet.'],
     ricco: ['The village is a little city now! Paved streets, a band, and a fountain with two faces you know.'],
+    squadra: ['There is room for one more! From now on five of you can enter the tower. Choose who comes at the door.', 'Up there they know it too: past the Glass Castle, enemies come in bigger groups.'],
     autografo: ['It\'s you! The two from the tower! Would you sign my map?', 'Of course! Where?', 'He\'s going to draw a sword. He always draws a sword.', 'It\'s a very clear signature.', 'It\'s beautiful! It covers the whole village!', 'So now we\'re famous. Does it pay?', 'In turnips, I think.'],
   },
 };
@@ -404,6 +405,7 @@ TESTI.it.grafica = {
     forgia: ['Dallo stagno arrivano colpi di martello. Il fabbro ha riaperto, e può temprare il party per fare molti più critici.'],
     cresciuto: ['Il villaggio è cresciuto! Il negozio si è allargato e il gear nuovo è il più forte di sempre.'],
     ricco: ['Il villaggio adesso è una piccola città! Strade lastricate, musica dal vivo e una fontana con due facce che conoscete.'],
+    squadra: ['C\'è posto per uno in più! D\'ora in poi nella torre si entra in cinque. Chi viene si sceglie alla porta.', 'Lassù lo sanno: dopo il Castello di vetro i nemici arrivano in gruppi più grandi.'],
     autografo: ['Siete voi! Quelli della torre! Mi firmate la mappa?', 'Ma certo! Dove?', 'Adesso disegna una spada. Disegna sempre una spada.', 'È una firma molto chiara.', 'Bellissima! Copre tutto il villaggio!', 'Quindi siamo famosi. Si guadagna?', 'In rape, credo.'],
   },
 };

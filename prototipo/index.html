@@ -29,11 +29,12 @@ const DATI = {
 
   generali: {
     puntiIniziali: 2,          // punti abilità all'inizio di ogni scontro
-    puntiBase: 1,              // punti abilità massimi: questi, più puntiPerPersonaggio per ognuno nel party (3 in due, 4 in tre, 5 in quattro)
+    puntiBase: 1,              // punti abilità massimi: questi, più puntiPerPersonaggio per ognuno nel party (3 in due, 4 in tre, 5 in quattro, 6 in cinque)
     scontoSuperati: 0.5,                      // parte di prezzo tolta ai livelli di gear superati: finita un'altra zona ce n'è già uno più forte
     regioniPerVillaggio: 2,                   // ogni quante regioni finite il villaggio cresce di un livello
     puntiPerPersonaggio: 1,
     partyMassimo: 4,           // John e Jane più i compagni scelti prima della run
+    squadraGrande: { dopo: 'castello', massimo: 5 },   // finita quella regione si entra in tanti così, in ogni regione
     energiaMassima: 100,       // l'energia di Fuoco incrociato è di John e Jane insieme e resta tra un piano e l'altro
     energiaBase: 10,           // guadagno per ogni attacco base di John e Jane
     energiaSkill: 15,          // guadagno per ogni skill di John e Jane
@@ -96,7 +97,7 @@ const DATI = {
 
   // Il danno di ogni colpo è: attacco x molt.
   // ruolo 'protagonista': sempre nel party; Intesa, combo e Fuoco incrociato sono solo loro. ruolo 'healer', 'tank', 'spalla', 'dot' e 'parata': uno alla volta per ruolo,
-  // e in tutto quanti ne lascia partyMassimo. La spalla attacca fuori turno accanto al tank, il dot fa danni nel tempo,
+  // e in tutto quanti ne lasciano partyMassimo e squadraGrande. La spalla attacca fuori turno accanto al tank, il dot fa danni nel tempo,
   // chi ha 'parata' prende i colpi degli altri e prova a pararli
   // L'id chierica è la Sacerdotessa: resta com'era perché è scritto nei salvataggi.
   // arrivo: il nemico da battere perché si unisca. scena: chi dice ogni battuta di TESTI.scene
@@ -278,10 +279,10 @@ const DATI = {
                  schema: ['rialza', 'attacco'] },
     astrolabio: { vita: 1900, attacco: 150, velocita: 75, mira: 'caso', colore: '#7a6a3a', cupola: 2300, riverbero: 0.15,
                  schema: ['carica', 'colpoCaricato'] },
-    orologiaio: { vita: 34000, attacco: 450, velocita: 95, mira: 'caso', colore: '#8a6a2a', rinasce: true,
+    orologiaio: { vita: 38000, attacco: 470, velocita: 95, mira: 'caso', colore: '#8a6a2a', rinasce: true,
                  schema: ['mazzata', 'rintocco', 'mazzata'], capo: true },
     astronoma: { vita: 16000, attacco: 225, velocita: 118, mira: 'caso', colore: '#4a4f9a', cupola: 7500, riverbero: 0.6,
-                 schema: ['rialzaSe'], capo: true, barre: 2, trono: { chi: 'orologiaio', vita: 0.85 },
+                 schema: ['rialzaSe'], capo: true, barre: 2, trono: { chi: 'orologiaio', vita: 0.8 },
                  fase2: { velocita: 125, cupola: 8000, schema: ['rialzaSe', 'rialzaSe', 'pioggiaStelle'] } },
   },
 
@@ -331,7 +332,7 @@ const DATI = {
 
   // Una regione è una run di 10 piani. dopo: si apre completando quella regione. capo: il boss dell'ultimo piano.
   // oroPiani: oro a fine piano, dal piano 1 al 10. oroOndata: oro della prima ondata nei Sotterranei.
-  // A ogni piano esce a caso uno dei gruppi (massimo 3 nemici).
+  // A ogni piano esce a caso uno dei gruppi: 3 nemici al massimo, 4 dalla regione in cui si entra in cinque.
   // livelloMassimo: fin dove si sale di livello qui. fissi: quanto valgono in più qui il fuoco, i danni e le cure dei buff, che le armi non rinforzano.
   // vita e danno moltiplicano i valori base di tutti i nemici del gruppo. pubblico: c'è il favore, e un gruppo può dire da quanto parte
   regioni: {
@@ -568,53 +569,53 @@ const DATI = {
       dopo: 'castello', capo: 'astronoma', livelloMassimo: 15, fissi: 10, colore: '#b8862a', oroOndata: 36, oroPiani: [20, 21, 22, 25, 50, 27, 28, 31, 0, 85],
       piani: [
         { gruppi: [
-          { nemici: ['apprendista', 'apprendista'],                     vita: 2.2, danno: 2.4 },
-          { nemici: ['apprendista', 'cometa'],                          vita: 2.2, danno: 2.4 },
-          { nemici: ['guardastelle', 'apprendista'],                    vita: 2.2, danno: 2.4 },
-          { nemici: ['astrolabio'],                                     vita: 2.8, danno: 2.9 },
+          { nemici: ['apprendista', 'apprendista', 'apprendista'],               vita: 1.7, danno: 1.9 },
+          { nemici: ['apprendista', 'cometa', 'apprendista'],                    vita: 1.7, danno: 1.9 },
+          { nemici: ['guardastelle', 'apprendista', 'apprendista'],              vita: 1.7, danno: 1.9 },
+          { nemici: ['astrolabio', 'apprendista'],                               vita: 1.8, danno: 2.0 },
         ] },
         { gruppi: [
-          { nemici: ['apprendista', 'apprendista', 'cometa'],           vita: 1.8, danno: 2.1 },
-          { nemici: ['astrolabio', 'apprendista'],                      vita: 2.0, danno: 2.3 },
-          { nemici: ['guardastelle', 'lustralenti'],                    vita: 2.0, danno: 2.3 },
-          { nemici: ['apprendista', 'guardastelle', 'apprendista'],     vita: 1.8, danno: 2.1 },
+          { nemici: ['apprendista', 'apprendista', 'cometa', 'apprendista'],     vita: 1.7, danno: 1.9 },
+          { nemici: ['astrolabio', 'apprendista', 'apprendista'],                vita: 1.9, danno: 2.1 },
+          { nemici: ['guardastelle', 'lustralenti', 'apprendista'],              vita: 1.9, danno: 2.1 },
+          { nemici: ['apprendista', 'guardastelle', 'apprendista', 'cometa'],    vita: 1.7, danno: 1.9 },
         ] },
         { gruppi: [
-          { nemici: ['guardastelle', 'guardastelle'],                   vita: 2.3, danno: 2.4 },
-          { nemici: ['astrolabio', 'lustralenti'],                      vita: 2.3, danno: 2.4 },
-          { nemici: ['apprendista', 'cometa', 'guardastelle'],          vita: 2.0, danno: 2.2 },
-          { nemici: ['apprendista', 'lustralenti', 'cometa'],           vita: 2.0, danno: 2.2 },
+          { nemici: ['guardastelle', 'apprendista', 'guardastelle'],             vita: 2.1, danno: 2.2 },
+          { nemici: ['astrolabio', 'lustralenti', 'apprendista'],                vita: 2.1, danno: 2.2 },
+          { nemici: ['apprendista', 'cometa', 'guardastelle', 'apprendista'],    vita: 1.8, danno: 2.0 },
+          { nemici: ['apprendista', 'lustralenti', 'cometa', 'apprendista'],     vita: 1.8, danno: 2.0 },
         ] },
         { gruppi: [
-          { nemici: ['astrolabio', 'apprendista', 'apprendista'],       vita: 2.0, danno: 2.3 },
-          { nemici: ['guardastelle', 'lustralenti', 'apprendista'],     vita: 2.0, danno: 2.3 },
-          { nemici: ['guardastelle', 'cometa', 'guardastelle'],         vita: 2.0, danno: 2.3 },
-          { nemici: ['astrolabio', 'guardastelle'],                     vita: 2.3, danno: 2.5 },
+          { nemici: ['astrolabio', 'apprendista', 'cometa', 'apprendista'],      vita: 1.7, danno: 2.0 },
+          { nemici: ['guardastelle', 'lustralenti', 'apprendista', 'apprendista'], vita: 1.7, danno: 2.0 },
+          { nemici: ['guardastelle', 'cometa', 'guardastelle', 'apprendista'],   vita: 1.7, danno: 2.0 },
+          { nemici: ['astrolabio', 'guardastelle', 'apprendista'],               vita: 2.0, danno: 2.2 },
         ] },
         { raro: true, gruppi: [
           { nemici: ['orologiaio'], vita: 1, danno: 1 },
         ] },
         { gruppi: [
-          { nemici: ['astrolabio', 'lustralenti', 'apprendista'],       vita: 2.4, danno: 2.5 },
-          { nemici: ['guardastelle', 'guardastelle', 'cometa'],         vita: 2.4, danno: 2.5 },
-          { nemici: ['apprendista', 'apprendista', 'astrolabio'],       vita: 2.4, danno: 2.5 },
-          { nemici: ['guardastelle', 'lustralenti', 'guardastelle'],    vita: 2.4, danno: 2.5 },
+          { nemici: ['astrolabio', 'lustralenti', 'apprendista', 'apprendista'], vita: 2.2, danno: 2.3 },
+          { nemici: ['guardastelle', 'cometa', 'guardastelle', 'apprendista'],   vita: 2.2, danno: 2.3 },
+          { nemici: ['apprendista', 'cometa', 'astrolabio', 'apprendista'],      vita: 2.2, danno: 2.3 },
+          { nemici: ['guardastelle', 'lustralenti', 'apprendista', 'guardastelle'], vita: 2.2, danno: 2.3 },
         ] },
         { gruppi: [
-          { nemici: ['astrolabio', 'astrolabio'],                       vita: 2.9, danno: 2.9 },
-          { nemici: ['guardastelle', 'lustralenti', 'astrolabio'],      vita: 2.5, danno: 2.6 },
-          { nemici: ['cometa', 'guardastelle', 'cometa'],               vita: 2.5, danno: 2.6 },
-          { nemici: ['apprendista', 'guardastelle', 'guardastelle'],    vita: 2.5, danno: 2.6 },
+          { nemici: ['astrolabio', 'apprendista', 'astrolabio'],                 vita: 2.6, danno: 2.7 },
+          { nemici: ['guardastelle', 'lustralenti', 'astrolabio', 'apprendista'], vita: 2.2, danno: 2.4 },
+          { nemici: ['cometa', 'guardastelle', 'apprendista', 'cometa'],         vita: 2.2, danno: 2.4 },
+          { nemici: ['apprendista', 'guardastelle', 'guardastelle', 'apprendista'], vita: 2.2, danno: 2.4 },
         ] },
         { gruppi: [
-          { nemici: ['astrolabio', 'lustralenti', 'astrolabio'],        vita: 2.7, danno: 2.7 },
-          { nemici: ['guardastelle', 'guardastelle', 'guardastelle'],   vita: 2.7, danno: 2.7 },
-          { nemici: ['cometa', 'astrolabio', 'apprendista'],            vita: 2.7, danno: 2.7 },
-          { nemici: ['guardastelle', 'lustralenti', 'cometa'],          vita: 2.7, danno: 2.7 },
+          { nemici: ['astrolabio', 'lustralenti', 'apprendista', 'astrolabio'],  vita: 2.4, danno: 2.4 },
+          { nemici: ['guardastelle', 'guardastelle', 'guardastelle', 'guardastelle'], vita: 2.4, danno: 2.4 },
+          { nemici: ['cometa', 'astrolabio', 'guardastelle', 'apprendista'],     vita: 2.4, danno: 2.4 },
+          { nemici: ['guardastelle', 'lustralenti', 'cometa', 'guardastelle'],   vita: 2.4, danno: 2.4 },
         ] },
         { riposo: true },
         { gruppi: [
-          { nemici: ['astronoma'],              vita: 1, danno: 1 },
+          { nemici: ['astronoma'], vita: 1, danno: 1 },
         ] },
       ],
     },
@@ -1247,7 +1248,7 @@ const TESTI = {
       torre: 'Enter the tower', torreTesto: 'Start from floor 1.', torreScelta: 'Choose where to start.',
       personaggi: 'Characters', azzera: 'Reset progress', indietro: 'Back to the village', annulla: 'Cancel', conferma: 'Confirm',
       chiSeiFatto: 'Enter the tower as {chi}', chiSeiSalva: 'Save',
-      daDove: 'Where do you start?', daGuardiano: '{regione}, floor {piano}', daGuardianoTesto: 'With the buffs you saved: {elenco}.', daGuardianoOfferta: 'You still have to choose your rare buff.', daGuardianoUlti: '{lui} and {lei}\'s ultimate: {ulti}.', scegliUlti: '{lui} and {lei}\'s ultimate, from floor 1. You bring only one.', scegliCompagni: 'Who comes with you, from floor 1? {posti} at most: tap one to leave them in the village, then tap who takes their place.', daGuardianoCompagni: 'With you: {elenco}.', daUno: '{regione}, floor 1', daUnoTesto: 'Start with no buffs.', nuovaRegione: 'A new area is open: {regione}.', gearNuovo: 'The shop now sells much stronger weapons and armor.',
+      daDove: 'Where do you start?', postoLibero: 'There is still room for one more.', daGuardiano: '{regione}, floor {piano}', daGuardianoTesto: 'With the buffs you saved: {elenco}.', daGuardianoOfferta: 'You still have to choose your rare buff.', daGuardianoUlti: '{lui} and {lei}\'s ultimate: {ulti}.', scegliUlti: '{lui} and {lei}\'s ultimate, from floor 1. You bring only one.', scegliCompagni: 'Who comes with you, from floor 1? {posti} at most: tap one to leave them in the village, then tap who takes their place.', daGuardianoCompagni: 'With you: {elenco}.', daUno: '{regione}, floor 1', daUnoTesto: 'Start with no buffs.', nuovaRegione: 'A new area is open: {regione}.', gearNuovo: 'The shop now sells much stronger weapons and armor.',
       fabbro: 'Blacksmith', fabbroTesto: 'Spend gold to make critical hits the norm.', tempra: 'Temper', critico: '{percento}% critical hit chance, x{molt} damage',
       fabbroNota: 'Temper stays with the character, whatever weapon they hold. When {lui} and {lei} strike together with their ultimate, it uses their average.', fabbroAperto: 'The blacksmith is back: temper the party to land more critical hits.',
       party: 'Party level {livello}', esperienza: 'Party level {livello}: {manca} experience to the next one.',
@@ -1292,7 +1293,7 @@ const TESTI = {
       nessunBuff: 'No buffs', velocita: 'Double speed', auto: 'Auto',
       turni: 'Who acts now and the next {numero} actions', punti: 'Skill points {punti}/{massimo}', intesa: 'Sync {livello}/{massimo}', combo: 'Combo! Sync {livello}: +{percento}% damage for {lui} and {lei}.',
       colpisceTutti: 'Hits everyone', passiva: 'Passive', subira: 'takes {danno}', schegge: '-{danno}', tornano: 'The glass bites back: shards hit {chi}.', soloCura: '+{cura}', curaScudo: '+{cura}, shield +{scudo}', soloScudo: 'shield +{scudo}', benedice: '+{percento}% damage', scudo: '(shield {assorbito})', scudoPerso: 'Shield −{assorbito}', scudoPreso: 'Shield +{scudo}', aChi: 'to {chi}', aTutti: 'to everyone', calorePiu: '+{livelli} heat', sfoga: 'vents its heat', ritarda: 'delays the turn', favoreMeno: 'favor {favore}', pubblicoDecide: 'the crowd decides', saldaSe: '+{lastre} glass', saldaTutti: '+{lastre} glass to all', rotteDecidono: 'stronger with less glass', siRompe: '{chi}: glass breaks.', siEspone: '{chi}: no glass left. Now is the time!', siSalda: '{chi}: the glass is back.',
-      alzaSe: 'shield back up', alzaTutti: 'shields back up', scudoRompe: '{danno}: shield breaks!', scudoCritico: '{danno}/{scudo}: crit needed', scudoRegge: '{danno}/{scudo}: not enough', cadeColpo: '{danno}: falls!', siCurera: '{danno}: he will heal', reggeScudo: '{chi}: the shield holds.', rompeScudo: '{chi}: the shield breaks. Now is the time!', rialzaScudo: '{chi}: the shield is back up.', tornaLuce: 'The shield throws the light back: it burns {chi}.', rinasce: '{chi}: "It isn\'t time yet." Finish him with a single blow.', siSiede: '{chi} takes a seat: "You deal with them."', siRialza: '{chi} gets up: "Must I do everything myself?"', nuovaBarra: '{chi} starts a new health bar.',
+      alzaSe: 'shield back up', alzaTutti: 'shields back up', scudoRompe: '{danno}: shield breaks!', scudoCritico: '{danno}/{scudo}: crit needed', scudoRegge: '{danno}/{scudo}: not enough', scudoRompeBreve: '{danno}: breaks!', scudoCriticoBreve: '{danno}/{scudo} crit', scudoReggeBreve: '{danno}/{scudo}', cadeColpo: '{danno}: falls!', siCurera: '{danno}: he will heal', reggeScudo: '{chi}: the shield holds.', rompeScudo: '{chi}: the shield breaks. Now is the time!', rialzaScudo: '{chi}: the shield is back up.', tornaLuce: 'The shield throws the light back: it burns {chi}.', rinasce: '{chi}: "It isn\'t time yet." Finish him with a single blow.', siSiede: '{chi} takes a seat: "You deal with them."', siRialza: '{chi} gets up: "Must I do everything myself?"', nuovaBarra: '{chi} starts a new health bar.',
       favore: 'Crowd {favore}', favoreParty: 'you deal +{percento}%', favoreNemici: 'enemies deal +{percento}%', annoia: 'Repeated: the crowd gets bored', ovazione: 'Ovation! Points +{punti}, energy +{energia}.', favoreSu: 'The crowd cheers: favor {favore}.', favoreGiu: 'The crowd boos: favor {favore}.', siSfida: '{chi} challenges {bersaglio}.', poi: 'then', protegge: '(protects {chi})',
       ultiPronta: 'Ready', ultiChiesta: 'Pick the target in a moment', ultiPrenotata: '{mossa}: in a moment.', ultiAuto: 'With Auto on, ultimates fire by themselves.',
       scegliMossa: '{chi}: choose a move.', primaMossa: 'First choose a move below, then tap the enemy.',
@@ -1665,7 +1666,7 @@ const TESTI = {
       torre: 'Entra nella torre', torreTesto: 'Parti dal piano 1.', torreScelta: 'Scegli da dove partire.',
       personaggi: 'Personaggi', azzera: 'Azzera i progressi', indietro: 'Torna al villaggio', annulla: 'Annulla', conferma: 'Conferma',
       chiSeiFatto: 'Entra nella torre come {chi}', chiSeiSalva: 'Salva',
-      daDove: 'Da dove parti?', daGuardiano: '{regione}, piano {piano}', daGuardianoTesto: 'Con i buff salvati: {elenco}.', daGuardianoOfferta: 'Devi ancora scegliere il buff raro.', daGuardianoUlti: 'Ulti di {lui} e {lei}: {ulti}.', scegliUlti: 'La ulti di {lui} e {lei}, dal piano 1. Se ne porta una sola.', scegliCompagni: 'Chi viene con voi, dal piano 1? Al massimo {posti}: tocca chi resta al villaggio, poi chi prende il suo posto.', daGuardianoCompagni: 'Con voi: {elenco}.', daUno: '{regione}, piano 1', daUnoTesto: 'Si parte senza buff.', nuovaRegione: 'Si apre una nuova zona: {regione}.', gearNuovo: 'Il negozio ora vende armi e armature molto più forti.',
+      daDove: 'Da dove parti?', postoLibero: 'C\'è ancora posto per un compagno.', daGuardiano: '{regione}, piano {piano}', daGuardianoTesto: 'Con i buff salvati: {elenco}.', daGuardianoOfferta: 'Devi ancora scegliere il buff raro.', daGuardianoUlti: 'Ulti di {lui} e {lei}: {ulti}.', scegliUlti: 'La ulti di {lui} e {lei}, dal piano 1. Se ne porta una sola.', scegliCompagni: 'Chi viene con voi, dal piano 1? Al massimo {posti}: tocca chi resta al villaggio, poi chi prende il suo posto.', daGuardianoCompagni: 'Con voi: {elenco}.', daUno: '{regione}, piano 1', daUnoTesto: 'Si parte senza buff.', nuovaRegione: 'Si apre una nuova zona: {regione}.', gearNuovo: 'Il negozio ora vende armi e armature molto più forti.',
       fabbro: 'Fabbro', fabbroTesto: 'Spendi l\'oro per rendere normali i critici.', tempra: 'Tempra', critico: '{percento}% di critico, danno x{molt}',
       fabbroNota: 'La tempra resta al personaggio, qualunque arma impugni. Quando {lui} e {lei} colpiscono insieme con la ulti, vale la media dei due.', fabbroAperto: 'Il fabbro ha riaperto: tempra il party per fare più critici.',
       party: 'Livello del party {livello}', esperienza: 'Livello del party {livello}: {manca} esperienza al prossimo.',
@@ -1710,7 +1711,7 @@ const TESTI = {
       nessunBuff: 'Nessun buff', velocita: 'Velocità doppia', auto: 'Auto',
       turni: 'Chi agisce ora e le prossime {numero} azioni', punti: 'Punti abilità {punti}/{massimo}', intesa: 'Intesa {livello}/{massimo}', combo: 'Combo! Intesa {livello}: +{percento}% danni per {lui} e {lei}.',
       colpisceTutti: 'Colpisce tutti', passiva: 'Passiva', subira: 'subirà {danno}', schegge: '-{danno}', tornano: 'Il vetro si ribella: le schegge colpiscono {chi}.', soloCura: '+{cura}', curaScudo: '+{cura}, scudo +{scudo}', soloScudo: 'scudo +{scudo}', benedice: '+{percento}% danni', scudo: '(scudo {assorbito})', scudoPerso: 'Scudo −{assorbito}', scudoPreso: 'Scudo +{scudo}', aChi: 'a {chi}', aTutti: 'a tutti', calorePiu: '+{livelli} calore', sfoga: 'sfoga il calore', ritarda: 'ritarda il turno', favoreMeno: 'favore {favore}', pubblicoDecide: 'decide il pubblico', saldaSe: '+{lastre} vetro', saldaTutti: '+{lastre} vetro a tutti', rotteDecidono: 'più forte con meno vetro', siRompe: '{chi}: si rompe un vetro.', siEspone: '{chi}: vetro finito. È il momento!', siSalda: '{chi}: il vetro torna intero.',
-      alzaSe: 'rialza lo scudo', alzaTutti: 'rialza gli scudi', scudoRompe: '{danno}: lo scudo cede!', scudoCritico: '{danno}/{scudo}: serve un critico', scudoRegge: '{danno}/{scudo}: non basta', cadeColpo: '{danno}: cade!', siCurera: '{danno}: si curerà', reggeScudo: '{chi}: lo scudo regge.', rompeScudo: '{chi}: lo scudo cede. È il momento!', rialzaScudo: '{chi}: lo scudo torna su.', tornaLuce: 'Lo scudo rimanda la luce: brucia {chi}.', rinasce: '{chi}: "Non è ancora ora." Va finito con un colpo solo.', siSiede: '{chi} si siede: "Pensaci tu."', siRialza: '{chi} si alza: "Devo fare tutto io?"', nuovaBarra: '{chi} comincia un\'altra barra di vita.',
+      alzaSe: 'rialza lo scudo', alzaTutti: 'rialza gli scudi', scudoRompe: '{danno}: lo scudo cede!', scudoCritico: '{danno}/{scudo}: serve un critico', scudoRegge: '{danno}/{scudo}: non basta', scudoRompeBreve: '{danno}: cede!', scudoCriticoBreve: '{danno}/{scudo} crit.', scudoReggeBreve: '{danno}/{scudo}', cadeColpo: '{danno}: cade!', siCurera: '{danno}: si curerà', reggeScudo: '{chi}: lo scudo regge.', rompeScudo: '{chi}: lo scudo cede. È il momento!', rialzaScudo: '{chi}: lo scudo torna su.', tornaLuce: 'Lo scudo rimanda la luce: brucia {chi}.', rinasce: '{chi}: "Non è ancora ora." Va finito con un colpo solo.', siSiede: '{chi} si siede: "Pensaci tu."', siRialza: '{chi} si alza: "Devo fare tutto io?"', nuovaBarra: '{chi} comincia un\'altra barra di vita.',
       favore: 'Pubblico {favore}', favoreParty: 'voi fate +{percento}%', favoreNemici: 'i nemici fanno +{percento}%', annoia: 'Ripetuta: il pubblico si annoia', ovazione: 'Ovazione! Punti +{punti}, energia +{energia}.', favoreSu: 'Il pubblico esulta: favore {favore}.', favoreGiu: 'Il pubblico fischia: favore {favore}.', siSfida: '{chi} sfida {bersaglio}.', poi: 'poi', protegge: '(protegge {chi})',
       ultiPronta: 'Carica', ultiChiesta: 'Tra un attimo scegli il bersaglio', ultiPrenotata: '{mossa}: tra un attimo.', ultiAuto: 'Con Auto attivo le ulti partono da sole.',
       scegliMossa: 'Tocca a {chi}: scegli una mossa.', primaMossa: 'Prima scegli una mossa qui sotto, poi tocca il nemico.',
@@ -1949,7 +1950,7 @@ function creaRegole(D) {
                 nodi: [...p.nodi], esperienza: p.esperienza, livello: livelloParty(p), saliti: 0, vinti: { ...p.vinti }, completate: { ...p.completate }, uniciPresi: uniciPresi(p),
                 guadagni: { oroNemici: 0, oroPiani: 0, oroUnici: 0, oroOndate: 0, essenzaCapi: 0, essenzaBuff: 0, esperienza: 0, pezzo: null }, incassato: { oro: 0, essenza: 0 } };
     const riparte = daGuardiano && p.ripartenza;
-    s.eroi = (riparte ? [...idProtagonisti, ...p.ripartenza.compagni] : squadra(p)).map(id => {
+    s.eroi = (riparte ? [...idProtagonisti, ...compagniRipartenza(p)] : squadra(p)).map(id => {
       const basi = statisticheBase(p, id), { vita, ...resto } = alLivello(basi, s.livello);
       return { id, tipo: id, lato: 'eroi', energia: 0, energiaMassima: energiaPropriaMassima(p.nodi, id), pv: vita, pvMax: vita, basi, ...senzaEffetti, ...resto };
     });
@@ -3372,9 +3373,18 @@ function creaRegole(D) {
   const RUOLI = ['healer', 'tank', 'spalla', 'dot', 'parata'];   // nell'ordine in cui stanno nel party, dopo i protagonisti
   const idReclute = Object.keys(D.personaggi).filter(id => RUOLI.includes(D.personaggi[id].ruolo));
   const compagni = p => RUOLI.map(ruolo => p[ruolo]).filter(Boolean);
-  const postiCompagni = G.partyMassimo - idProtagonisti.length;
+  const partyMassimo = p => (p.completate[G.squadraGrande.dopo] > 0 ? G.squadraGrande.massimo : G.partyMassimo);
+  const postiCompagni = p => partyMassimo(p) - idProtagonisti.length;
   const squadra = p => [...idProtagonisti, ...compagni(p)];
-  const squadraPiena = p => compagni(p).length >= postiCompagni;
+  const squadraPiena = p => compagni(p).length >= postiCompagni(p);
+  // C'è un posto libero e qualcuno al villaggio che lo può prendere
+  const postoLibero = p => !squadraPiena(p) && p.reclute.some(id => !p[D.personaggi[id].ruolo]);
+  // Chi riparte dal guardiano: i compagni di quella run e, se da allora si è aperto un posto, chi è nella squadra di adesso
+  function compagniRipartenza(p) {
+    const suoi = [...p.ripartenza.compagni];
+    for (const id of compagni(p)) if (suoi.length < postiCompagni(p) && !suoi.some(x => D.personaggi[x].ruolo === D.personaggi[id].ruolo)) suoi.push(id);
+    return suoi.sort((a, b) => RUOLI.indexOf(D.personaggi[a].ruolo) - RUOLI.indexOf(D.personaggi[b].ruolo));
+  }
   // Vale per un personaggio e per un ramo dello skill tree
   const disponibile = (p, id) => !idReclute.includes(id) || p.reclute.includes(id);
   // "vinti" conta un boss appena cade, anche se poi i suoi evocati fanno perdere lo scontro. Il suo pezzo unico
@@ -3386,7 +3396,7 @@ function creaRegole(D) {
     p.reclute.push(id);
     scegliRecluta(p, id, false);
     const { compagni: suoi } = p.ripartenza || {}, { ruolo } = D.personaggi[id];   // e anche nella run salvata al guardiano, se lì c'è posto
-    if (suoi && suoi.length < postiCompagni && !suoi.some(x => D.personaggi[x].ruolo === ruolo)) suoi.push(id);
+    if (suoi && suoi.length < postiCompagni(p) && !suoi.some(x => D.personaggi[x].ruolo === ruolo)) suoi.push(id);
     return true;
   }
   // La mette nel party: prende il posto di chi ha il suo ruolo, se cambia, altrimenti serve un posto libero
@@ -3554,7 +3564,7 @@ function creaRegole(D) {
   function leggiRun(r, p) {
     try {
       const s = copia(r), compagni = Object.fromEntries(RUOLI.map(ruolo => [ruolo, diRuolo(s, ruolo)?.id ?? null]));
-      if (Object.values(compagni).some(id => id && !p.reclute.includes(id)) || s.eroi.length > G.partyMassimo) return null;
+      if (Object.values(compagni).some(id => id && !p.reclute.includes(id)) || s.eroi.length > partyMassimo(p)) return null;
       if (!idRegioni.includes(s.regione) || !regioneAperta(p, s.regione)) return null;
       const modello = nuovaRun(0, { ...p, ...compagni }, false, s.regione), piano = pianiDi(s.regione)[s.piano - 1];
       const tipo = x => (Array.isArray(x) ? 'lista' : x === null ? 'null' : typeof x);
@@ -3673,7 +3683,7 @@ function creaRegole(D) {
         if (v[ruolo] !== null && (!p.reclute.includes(v[ruolo]) || D.personaggi[v[ruolo]].ruolo !== ruolo)) throw new Error('compagno non reclutato');
         p[ruolo] = v[ruolo];
       }
-      const troppi = lista => lista.length > postiCompagni || new Set(lista.map(id => D.personaggi[id].ruolo)).size !== lista.length;
+      const troppi = lista => lista.length > postiCompagni(p) || new Set(lista.map(id => D.personaggi[id].ruolo)).size !== lista.length;
       if (troppi(compagni(p))) throw new Error('squadra troppo grande');
       if (v.ripartenza && idRegioni.includes(v.ripartenza.regione)) {   // di una regione che non c'è più si perde solo la ripartenza
         const suoi = noti(v.ripartenza.compagni, Object.fromEntries(p.reclute.map(id => [id, true])));
@@ -3691,7 +3701,7 @@ function creaRegole(D) {
     }
   }
 
-  return { sinergieDi, valoriSinergia, nuoviProgressi, squadra, squadraPiena, postiCompagni, disponibile, reclutaInArrivo, accogli, scegliRecluta, lasciaRecluta, runDiProva, compagno, coppia, previsioni, inPericolo, costoDi, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, portaGear, lastreMassime, scudoMassimo, barreDi, esitoColpo, dannoIntero, livelloMassimo, livelloInVendita, prossimoLivello, livelloParty, mancaLivello, forgiaAperta, criticoDi, prossimaTempra, tempra, compra, equipaggia, rami, ramo, nodiVisibili, nodoPrecedente, nodoAperto, sbloccabile, sblocca, valoreNodi, rimborsa,
+  return { sinergieDi, valoriSinergia, nuoviProgressi, squadra, squadraPiena, postiCompagni, postoLibero, compagniRipartenza, disponibile, reclutaInArrivo, accogli, scegliRecluta, lasciaRecluta, runDiProva, compagno, coppia, previsioni, inPericolo, costoDi, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, portaGear, lastreMassime, scudoMassimo, barreDi, esitoColpo, dannoIntero, livelloMassimo, livelloInVendita, prossimoLivello, livelloParty, mancaLivello, forgiaAperta, criticoDi, prossimaTempra, tempra, compra, equipaggia, rami, ramo, nodiVisibili, nodoPrecedente, nodoAperto, sbloccabile, sblocca, valoreNodi, rimborsa,
            regioneOndate, iniziaOndate, bottino, aumentoOndata, raddoppia, esciOndate, iniziaRun, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, qualeTesto, valoriNodo, unici, uniciDi, uniciPresi,
            pianiDi, pianoAttuale, regioneAperta, regioniAperte,
            nuovaRun, riposa, potenziabili, intesaMassima, avanza, risolviParata, caricaPropria, posizioneParata, esitoParata, parataAutomatica, valoriParata, parante, esegui, lanciaUlti, bloccoUlti, ultiDi, ultiAperte, scegliUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, barraTurni, intenzione, blocco,
@@ -5201,7 +5211,7 @@ const Interfaccia = (() => {
         }
         scelte.push(crea('p', '', v('scegliUlti')), fila, crea('p', '', descrivi(prova, 'ulti', prova.ulti, Regole.valoriUlti(prova, prova.ulti))));
       }
-      if (progressi.reclute.length > Regole.postiCompagni) {   // finché ci stanno tutti vengono tutti
+      if (progressi.reclute.length > Regole.postiCompagni(progressi)) {   // finché ci stanno tutti vengono tutti
         const fila = crea('div', 'schede');
         for (const id of progressi.reclute) {
           const dentro = Regole.squadra(progressi).includes(id);
@@ -5210,10 +5220,10 @@ const Interfaccia = (() => {
           b.disabled = !dentro && Regole.squadraPiena(progressi) && !progressi[DATI.personaggi[id].ruolo];
           fila.append(b);
         }
-        scelte.push(crea('p', '', v('scegliCompagni', { posti: Regole.postiCompagni })), fila, ...Regole.sinergieDi(Regole.squadra(progressi)).map(id => crea('p', '', `${t(`sinergie.${id}.nome`)}. ${t(`sinergie.${id}.testo`, Regole.valoriSinergia(id))}`)));
+        scelte.push(crea('p', '', v('scegliCompagni', { posti: Regole.postiCompagni(progressi) }) + (Regole.postoLibero(progressi) ? ' ' + v('postoLibero') : '')), fila, ...Regole.sinergieDi(Regole.squadra(progressi)).map(id => crea('p', '', `${t(`sinergie.${id}.nome`)}. ${t(`sinergie.${id}.testo`, Regole.valoriSinergia(id))}`)));
       }
       if (da) carte.append(cartaLuogo('da-guardiano', v('daGuardiano', { regione: nomeRegione(da.regione), piano: da.piano }),
-        [v('daGuardianoTesto', { elenco: elencoBuff(da.buff) }), ...(ulti.length > 1 ? [v('daGuardianoUlti', { ulti: nomeMossa(da.ulti) })] : []), ...(progressi.reclute.length > Regole.postiCompagni ? [v('daGuardianoCompagni', { elenco: da.compagni.map(nomeEroe).join(', ') || v('nessuno') })] : []), ...(da.offerta ? [v('daGuardianoOfferta')] : [])], '', () => entra(true)));
+        [v('daGuardianoTesto', { elenco: elencoBuff(da.buff) }), ...(ulti.length > 1 ? [v('daGuardianoUlti', { ulti: nomeMossa(da.ulti) })] : []), ...(progressi.reclute.length > Regole.postiCompagni(progressi) ? [v('daGuardianoCompagni', { elenco: Regole.compagniRipartenza(progressi).map(nomeEroe).join(', ') || v('nessuno') })] : []), ...(da.offerta ? [v('daGuardianoOfferta')] : [])], '', () => entra(true)));
       for (const id of Regole.regioniAperte(progressi).reverse())
         carte.append(cartaLuogo('da-uno-' + id, v('daUno', { regione: nomeRegione(id) }), [t(`regioni.${id}.testo`), v('daUnoTesto')], '',
           () => { regioneScelta = id; da ? vai('daUno') : entra(false, id); }));

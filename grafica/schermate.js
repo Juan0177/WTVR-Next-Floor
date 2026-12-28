@@ -601,11 +601,12 @@ class Schermate extends Phaser.Scene {
       if (da?.regione === zona) f.colonne([true, false].map(capo => () => f.carta({
         titolo: this.v(capo ? 'daGuardiano' : 'daUno', { regione: p.nomeRegione(zona), piano: da.piano }), scelta: riparte === capo, azione: () => { this.dalGuardiano = capo; this.rifai(); },
         righe: !capo ? [this.v('daUnoTesto')] : [this.v('daGuardianoTesto', { elenco: this.elencoBuff(da.buff) }), ...(ulti.length > 1 ? [this.v('daGuardianoUlti', { ulti: p.nomeMossa(da.ulti) })] : []),
-          ...(reclute.length > R.postiCompagni ? [this.v('daGuardianoCompagni', { elenco: da.compagni.map(id => p.nomeEroe(id)).join(', ') || this.v('nessuno') })] : []), ...(da.offerta ? [this.v('daGuardianoOfferta')] : [])] })), 150);
+          ...(reclute.length > R.postiCompagni(progressi) ? [this.v('daGuardianoCompagni', { elenco: R.compagniRipartenza(progressi).map(id => p.nomeEroe(id)).join(', ') || this.v('nessuno') })] : []), ...(da.offerta ? [this.v('daGuardianoOfferta')] : [])] })), 150);
       f.y += 4;
       if (riparte) return;                       // squadra e ulti sono quelle di quella run
-      if (reclute.length > R.postiCompagni) {    // finché ci stanno tutti vengono tutti
-        f.paragrafo(p.t(`${zona === 'ondate' ? 'ondate' : 'villaggio'}.scegliCompagni`, { posti: R.postiCompagni }));
+      if (reclute.length > R.postiCompagni(progressi)) {    // finché ci stanno tutti vengono tutti
+        f.paragrafo(p.t(`${zona === 'ondate' ? 'ondate' : 'villaggio'}.scegliCompagni`, { posti: R.postiCompagni(progressi) }));
+        if (R.postoLibero(progressi)) f.paragrafo(this.v('postoLibero'), C.oro);
         f.colonne(reclute.map(id => () => this.compagno(f, p, id)), 90);
         for (const id of R.sinergieDi(R.squadra(progressi))) f.carta({ titolo: p.t(`sinergie.${id}.nome`), mosse: true, righe: [{ testo: p.t(`sinergie.${id}.testo`, R.valoriSinergia(id)), colore: C.testo }] });
         f.y += 6;
@@ -621,7 +622,7 @@ class Schermate extends Phaser.Scene {
     const { titolo: T } = ASPETTO, capo = id => T.torreCapi.find(t => t.regione === id && t.stendardo && progressi.vinti[t.capo] > 0);
     const zone = this.quadro.mostra(this.torreVista, largo, alto, aperte.map(id => ({ id, nome: p.t(`regioni.${id}.breve`), foglio: p.scoperte.includes(id) && T.pianiRegione[id], stendardo: capo(id)?.stendardo, scelto: id === zona })),
       sotto && { id: 'ondate', nome: p.t('ondate.breve'), scelto: zona === 'ondate' },
-      [...this.presenti().filter(id => D.personaggi[id].ruolo === 'protagonista'), ...(riparte ? da.compagni : R.squadra(progressi).filter(id => D.personaggi[id].ruolo !== 'protagonista'))], R.livelloVillaggio(progressi));
+      [...this.presenti().filter(id => D.personaggi[id].ruolo === 'protagonista'), ...(riparte ? R.compagniRipartenza(progressi) : R.squadra(progressi).filter(id => D.personaggi[id].ruolo !== 'protagonista'))], R.livelloVillaggio(progressi));
     for (const { id, x, y, l, a } of zone) c.tocchi.push({ x, y: y + 37, l, a, azione: () => this.scegliZona(id) });
     c.fondo.fillStyle(C.bordo); c.fondo.fillRect(largo, 37, 1, alto); c.fondo.fillRect(largo, F.alto - M.piede, lato, 1);
     const l = Math.min(360, lato - 16);
