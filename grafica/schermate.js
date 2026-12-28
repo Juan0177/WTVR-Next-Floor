@@ -534,6 +534,8 @@ class Schermate extends Phaser.Scene {
       if (d.ruolo === 'protagonista') voci.push([p.t('ui.insieme'), p.t(`ulti.${prova.ulti}.nome`), p.descrivi(prova, 'ulti', prova.ulti, R.valoriUlti(prova, prova.ulti))]);
       const sua = R.ultiDi(id);
       if (sua) voci.push([p.t('ui.propria'), p.t(`ulti.${sua}.nome`), p.descrivi(prova, 'ulti', sua, R.valoriUlti(prova, sua))]);
+      for (const k of R.sinergieDi(this.presenti())) if (D.sinergie[k].tra.includes(id))
+        voci.push([p.t('ui.sinergia', { altro: p.nomeEroe(D.sinergie[k].tra.find(e => e !== id)) }), p.t(`sinergie.${k}.nome`), p.t(`sinergie.${k}.testo`, R.valoriSinergia(k))]);
       f.colonne(voci.map(([tipo, nome, testo]) => () => f.carta({ titolo: nome, righe: [{ testo: tipo, colore: C.oro }, testo] })), 190);
       f.fila([{ testo: prima ? this.v('chiSeiFatto', { chi: p.nomeEroe(p.squadra.protagonista) }) : this.v('chiSeiSalva'), vivo: true, azione: () => {
         p.squadra.scelta = true;
@@ -584,6 +586,7 @@ class Schermate extends Phaser.Scene {
       if (reclute.length > R.postiCompagni) {    // finché ci stanno tutti vengono tutti
         f.paragrafo(this.v('scegliCompagni', { posti: R.postiCompagni }));
         f.colonne(reclute.map(id => () => this.compagno(f, p, id)), 90);
+        for (const id of R.sinergieDi(R.squadra(progressi))) f.carta({ titolo: p.t(`sinergie.${id}.nome`), mosse: true, righe: [{ testo: p.t(`sinergie.${id}.testo`, R.valoriSinergia(id)), colore: C.testo }] });
         f.y += 6;
       }
       if (ulti.length > 1) {                     // con una sola non c'è niente da scegliere

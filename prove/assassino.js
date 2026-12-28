@@ -335,6 +335,42 @@ test('Auto para da solo, con esiti che dipendono solo dal seme, e gioca una run 
   assert.ok(conta.perfetta && conta.blocco && conta.fallita, JSON.stringify(conta));
 });
 
+test('Dietro la roccia: con Rocco in piedi una parata riuscita vale per tutti contro i colpi che prendono tutta la squadra', () => {
+  const { schema } = DATI.nemici.scheletro, prima = schema.slice(), azione = 'lancioSchegge', pieno = Math.round(400 * DATI.azioniNemici[azione].molt), { blocco } = DATI.sinergie.dietroRoccia;
+  const prova = (esito, { compagni = ['pietra', 'assassino'], cade } = {}) => {
+    const x = scontro({ compagni, chi: 'assassino' }), { s, n } = x;
+    s.nemici = [n];
+    for (const e of s.eroi) e.pv = e.pvMax = 5000;
+    if (cade) R.unita(s, cade).pv = 0;
+    schema.splice(0, schema.length, azione);
+    agisci(s, n, 'lui', 400);
+    assert.equal(s.fase, 'parata');
+    let ev;
+    const via = perso(s, () => { ev = R.risolviParata(s, esito); });
+    assert.equal(ev.find(e => e.tipo === 'esitoParata').riparo, esito !== 'fallita' && compagni.includes('pietra') && !cade);
+    return via;
+  };
+  try {
+    let via = prova('perfetta');
+    assert.deepEqual(['lui', 'lei', 'pietra', 'assassino'].map(via), [0, 0, 0, 0]);
+    via = prova('blocco');
+    assert.deepEqual(['lui', 'lei', 'pietra', 'assassino'].map(via), [pieno * blocco, pieno * blocco, pieno * blocco, Math.round(pieno * PA.blocco)]);
+    via = prova('fallita');
+    assert.deepEqual([via('lui'), via('lei')], [pieno, pieno], 'sbagliando non ripara nessuno');
+    for (const altro of [{ cade: 'pietra' }, { compagni: ['chierica', 'assassino'] }]) assert.equal(prova('perfetta', altro)('lui'), pieno);
+  } finally { schema.splice(0, schema.length, ...prima); }
+});
+
+test('sinergie: si leggono in tutte e due le lingue, e si trovano solo con tutti e due nella squadra', () => {
+  assert.deepEqual(R.sinergieDi(['lui', 'lei', 'pietra', 'assassino']), ['dietroRoccia']);
+  assert.deepEqual(R.sinergieDi(['lui', 'lei', 'pietra', 'fuochista']), ['pietraRovente']);
+  assert.deepEqual(R.sinergieDi(['lui', 'lei', 'chierica', 'pietra']), []);
+  for (const l of Object.keys(TESTI)) for (const id of Object.keys(DATI.sinergie)) {
+    assert.ok(TESTI[l].sinergie[id].nome);
+    assert.doesNotMatch(traduci(l, `sinergie.${id}.testo`, R.valoriSinergia(id)), /undefined|NaN|\{/);
+  }
+});
+
 test('i testi di kit, ulti, nodi e buff si leggono in tutte e due le lingue', () => {
   const p = progressi(), s = R.runDiProva(p, 'assassino'), { skill, passiva } = DATI.personaggi.assassino;
   for (const l of Object.keys(TESTI)) {
