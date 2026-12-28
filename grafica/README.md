@@ -1,6 +1,6 @@
 # Next Floor in Phaser
 
-Tutto il gioco del prototipo in pixel art: un borgo visto dall'alto in cui si cammina, con negozio, casa, skill tree e abitanti, scelta del protagonista, tre zone da 10 piani (Cripta, Fucina e Arena) con buff, riposo, guardiano e boss, la Sacerdotessa e il Guardiano di pietra. Si apre `index.html` con un doppio clic, senza server.
+Tutto il gioco del prototipo in pixel art: un borgo visto dall'alto in cui si cammina, con negozio, casa, skill tree e abitanti, scelta del protagonista, quattro zone da 10 piani (Cripta, Fucina, Arena e Castello di vetro) con buff, riposo, guardiano e boss, la Sacerdotessa e il Guardiano di pietra. Si apre `index.html` con un doppio clic, senza server.
 
 Numeri, testi e regole arrivano da `prototipo/index.html`, senza differenze.
 
@@ -44,6 +44,8 @@ Le mappe sono lettere in `mappe.js`, una per casella. Le frasi degli abitanti so
 Il villaggio cresce ogni due regioni finite (`generali.regioniPerVillaggio` in `DATI`). Dopo la Fucina arrivano i turisti, i tetti sono riparati, la casa sbarrata diventa una locanda e il negozio diventa un emporio che vende il gear di livello 3. In `mappe.js` una cosa con `da: 2` c'è solo da quella tappa in poi, una con `fino: 1` solo fino a quella; ogni tappa ha il suo disegno, `mappa-borgo.png`, `mappa-borgo-2.png` e `mappa-borgo-3.png`.
 
 Dopo l'Arena (`forgia.dopo` in `DATI`) riapre il fabbro, vicino allo stagno: è la tappa 3 della mappa, anche se il villaggio resta al livello 2. Vende la tempra, che alza il critico di ogni personaggio fino al 70%.
+
+Dopo il Castello di vetro (quarta regione finita) il villaggio sale al livello 3: è la tappa 4 della mappa, con strade lastricate, fontana e musicisti, e gli abitanti hanno frasi nuove.
 
 ## L'ingresso in una zona
 

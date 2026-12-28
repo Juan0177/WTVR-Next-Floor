@@ -376,6 +376,7 @@ class Partita {
     this.colpo = m;
     if (modo === 'vampata') return this.stanza.vampata(chi, obiettivi, m);
     if (modo === 'spazzata' || (obiettivi.length > 1 && modo === 'mischia')) return this.stanza.spazzata(chi, obiettivi);
+    if (modo === 'schegge') return this.stanza.schegge(chi, obiettivi, m);
     if (modo === 'rete') return this.stanza.rete(chi, obiettivi[0], m);
     if (modo === 'boato') return this.stanza.boato(chi, obiettivi, m);
     if (modo === 'posa') return this.stanza.posa(chi, m);
@@ -417,6 +418,10 @@ class Partita {
       await this.attore(ev.id).attacca();
       for (const a of altri) { this.stanza.luci.lampo(a.x, a.petto.y, ASPETTO.luci.colpo, 'rossa', 450); this.stanza.effetto('vampata', a.x, a.y - 26); }
       return this.stanza.pausa(D.tempi.azione);
+    }
+    if (D.azioniNemici[ev.azione].tipo === 'salda') {    // il vetro torna: dove, lo dicono gli eventi che seguono
+      await this.attore(ev.id).attacca();
+      return this.stanza.pausa(D.tempi.stato);
     }
     if (!ev.bersagli.length) {                // si carica: un lampo rosso e la stanza trema
       const chi = this.attore(ev.id);
@@ -464,6 +469,23 @@ class Partita {
     this.pannello.numero(b, this.t('ui.scudoPreso', { scudo: ev.valore }), ASPETTO.colori.scudo);
     this.pannello.disegna();
     return this.stanza.pausa(D.tempi.stato * 2);
+  }
+  ev_vetroRotto(ev) {
+    const b = this.attore(ev.id);
+    this.dico(() => this.t(ev.cambi.lastre ? 'ui.siRompe' : 'ui.siEspone', { chi: this.nome(ev.id) }));
+    this.stanza.luci.lampo(b.x, b.petto.y, ASPETTO.luci[ev.cambi.lastre ? 'colpo' : 'colpoForte'], 'fredda', 420);
+    this.stanza.effetto('frantumi', b.x, b.petto.y);
+    if (!ev.cambi.lastre) this.stanza.scossa(4);
+    this.pannello.disegna();
+    return this.stanza.pausa(D.tempi.stato);
+  }
+  ev_vetroSaldato(ev) {
+    const b = this.attore(ev.id);
+    this.dico(() => this.t('ui.siSalda', { chi: this.nome(ev.id) }));
+    this.stanza.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpo, 'calda', 450);
+    this.stanza.segni('scudo', b);
+    this.pannello.disegna();
+    return this.stanza.pausa(D.tempi.stato);
   }
   ev_furia(ev) { this.furia = ev.molt; this.round = R.round(this.stato); this.stanza.scossa(5); this.dico(() => this.t('ui.furia', { ...ev, regione: this.nomeRegione() })); return this.stanza.pausa(D.tempi.azione * 4); }
   ev_livello(ev) { this.dico(() => this.t('ui.livelloSu', ev)); this.pannello.disegna(); return this.stanza.pausa(D.tempi.azione * 3); }

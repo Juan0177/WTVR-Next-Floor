@@ -58,9 +58,9 @@ class Borgo extends Phaser.Scene {
   nelMondo(o) { this.schermo.ignore(o); this.mondo.push(o); return o; }
   togliDalMondo(o) { this.mondo.splice(this.mondo.indexOf(o), 1); o.destroy(); }
   t(chiave, valori) { return this.partita.t('grafica.' + chiave, valori); }
-  get progresso() { const { vinti } = this.partita.progressi; return this.livello > 1 ? 3 : vinti.re ? 2 : vinti.guardiano ? 1 : 0; }
+  get progresso() { const { vinti } = this.partita.progressi; return this.livello > 3 ? 4 : this.livello > 1 ? 3 : vinti.re ? 2 : vinti.guardiano ? 1 : 0; }
   // La tappa del borgo, come in mappe.js: il fabbro riapre prima che il villaggio cresca ancora
-  get livello() { const { progressi } = this.partita; return Math.max(R.livelloVillaggio(progressi), R.forgiaAperta(progressi) ? 3 : 1); }
+  get livello() { const { progressi } = this.partita; const v = R.livelloVillaggio(progressi); return v > 2 ? 4 : Math.max(v, R.forgiaAperta(progressi) ? 3 : 1); }
 
   // --- Entrare e uscire dalla scena --------------------------------------
   mostra() {
@@ -357,14 +357,14 @@ class Borgo extends Phaser.Scene {
       if (R.reclutaInArrivo(progressi)) { await this.accoglie(); this.rientrati = false; return this.cresciuto(); }
       if (!this.rientrati) return;
       this.rientrati = false;
-      const nuova = progressi.completate.arena > 0 ? 'campionessa' : this.livello > 1 ? 'colosso' : progressi.vinti.re ? 're' : progressi.vinti.guardiano ? 'guardiano' : null;
+      const nuova = progressi.completate.castello > 0 ? 'regina' : progressi.completate.arena > 0 ? 'campionessa' : this.livello > 1 ? 'colosso' : progressi.vinti.re ? 're' : progressi.vinti.guardiano ? 'guardiano' : null;
       if (nuova && !scene.includes(nuova)) await this.duetto(nuova);
       await this.cresciuto();
     } finally { this.raccontando = false; }
   }
   // Il villaggio è cresciuto o ha riaperto il fabbro: lo si dice una volta, perché ci sono cose nuove da comprare
   async cresciuto() {
-    const { partita: p } = this, nuova = [['cresciuto', this.livello > 1], ['forgia', R.forgiaAperta(p.progressi)]].find(([s, vale]) => vale && !p.scene.includes(s))?.[0];
+    const { partita: p } = this, nuova = [['cresciuto', this.livello > 1], ['forgia', R.forgiaAperta(p.progressi)], ['ricco', this.livello > 3]].find(([s, vale]) => vale && !p.scene.includes(s))?.[0];
     if (!nuova) return;
     await this.battute(nuova);
     p.scene.push(nuova);
@@ -382,7 +382,7 @@ class Borgo extends Phaser.Scene {
     await this.pausa(400);
     await this.battute(nome);
     p.scene.push(nome);
-    const passate = ['guardiano', 're', 'colosso', 'campionessa'];   // chi è già più avanti non torna indietro
+    const passate = ['guardiano', 're', 'colosso', 'campionessa', 'regina'];   // chi è già più avanti non torna indietro
     p.scene.push(...passate.slice(0, Math.max(0, passate.indexOf(nome))).filter(s => !p.scene.includes(s)));
     p.salva();
   }

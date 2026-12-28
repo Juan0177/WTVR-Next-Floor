@@ -53,10 +53,19 @@ const ASPETTO = {
     mirmillone: { ...SEGNAPOSTO, foglio: 'segnaposto/mirmillone.png', modo: 'mischia', largo: 76, alto: 76, piedi: [35, 59], testa: [27, 4, 24, 24], fianco: 24 },
     beniamino: { ...SEGNAPOSTO, foglio: 'segnaposto/beniamino.png', modo: 'mischia', largo: 98, alto: 98, piedi: [46, 79], testa: [36, 8, 24, 24], fianco: 32 },
     campionessa: { ...SEGNAPOSTO, foglio: 'segnaposto/campionessa.png', modo: 'mischia', largo: 104, alto: 104, piedi: [49, 84], testa: [38, 8, 24, 24], fianco: 33 },
+
+    paggio:    { ...SEGNAPOSTO, foglio: 'segnaposto/paggio.png',    modo: 'mischia' },
+    lanciere:  { ...SEGNAPOSTO, foglio: 'segnaposto/lanciere.png',  modo: 'mischia' },
+    specchiera: { ...SEGNAPOSTO, foglio: 'segnaposto/specchiera.png', modo: 'tiro', bocca: [44, 14], proiettile: 'globo', tinta: 0xd4f0f8 },
+    vetraia:   { ...SEGNAPOSTO, foglio: 'segnaposto/vetraia.png',   modo: 'tiro', bocca: [46, 12], proiettile: 'globo', tinta: 0xff9a4a },
+    armatura:  { ...SEGNAPOSTO, foglio: 'segnaposto/armatura.png',  modo: 'mischia', largo: 76, alto: 76, piedi: [35, 59], testa: [27, 4, 24, 24], fianco: 24 },
+    mastro:    { ...SEGNAPOSTO, foglio: 'segnaposto/mastro.png',    modo: 'mischia', largo: 98, alto: 98, piedi: [46, 79], testa: [36, 14, 24, 24], fianco: 32 },
+    regina:    { ...SEGNAPOSTO, foglio: 'segnaposto/regina.png',    modo: 'mischia', largo: 104, alto: 104, piedi: [49, 84], testa: [38, 16, 24, 24], fianco: 33 },
   },
 
   // Solo le mosse che si distinguono dal modo di chi le usa. luce: una delle tinte qui sotto.
   // modo 'vampata': il fuoco sale sotto a ogni bersaglio.
+  // modo 'schegge': il vetro cade dall'alto sui bersagli.
   // modo 'rete': cade addosso al bersaglio. modo 'boato': la voce del pubblico arriva su tutti insieme.
   // modo 'aiuto': chi la usa alza il bastone e la luce scende sull'alleato. modo 'posa': vale per chi la usa, che resta al suo posto. segno: l'effetto che compare
   mosse: {
@@ -82,6 +91,10 @@ const ASPETTO = {
     bordata:       { modo: 'spazzata', luce: 'calda', forte: true },
     duello:        { luce: 'rossa', forte: true },
     verdetto:      { modo: 'boato', luce: 'rossa', forte: true },
+    affondoVetro:  { luce: 'fredda' },
+    lancioSchegge: { modo: 'schegge', luce: 'fredda' },
+    pioggiaVetro:  { modo: 'schegge', luce: 'fredda', forte: true },
+    colpoRegina:   { luce: 'fredda', forte: true },
   },
 
   /* Due formati, scelti dalla forma della finestra. Tutte le misure sono in pixel del gioco.
@@ -158,11 +171,12 @@ const ASPETTO = {
   // La schermata del titolo. ogni: millisecondi tra uno scatto e l'altro; piano: scatti per accendere la finestra dopo
   // logo: misura delle lettere, spessore in basso e contorno. I fogli li disegna strumenti/disegna-titolo.js
   titolo: {
-    fogli: Object.fromEntries(['piano', 'finestra', 'base', 'luna', 'monti', 'bosco-lontano', 'bosco-vicino', 'nube', 'prato', 'piano-fucina', 'piano-arena', 'stendardo-cripta', 'stendardo-fucina', 'stendardo-arena', 'albero', 'albero-fiorito', 'lampione', 'locanda', 'turista-0', 'turista-1', 'turista-2',
+    fogli: Object.fromEntries(['piano', 'finestra', 'base', 'luna', 'monti', 'bosco-lontano', 'bosco-vicino', 'nube', 'prato', 'piano-fucina', 'piano-arena', 'piano-castello', 'stendardo-cripta', 'stendardo-fucina', 'stendardo-arena', 'stendardo-castello', 'albero', 'albero-fiorito', 'lampione', 'locanda', 'turista-0', 'turista-1', 'turista-2',
                                ...['verde', 'blu', 'rosso'].flatMap(c => ['casa-' + c, `casa-${c}-accesa`])].map(n => [n, `segnaposto/titolo-${n}.png`])),
-    // Un cielo per ogni livello del villaggio: notte fredda finché è un borgo povero, tramonto da quando è un paese vivo. Poi resta l'ultimo
+    // Un cielo per ogni livello del villaggio: notte fredda finché è un borgo povero, tramonto da quando è un paese vivo, cielo d'oro quando è una città ricca
     cieli: [{ fondo: 0x1b1d3a, alone: 0x23264a, stella: 0xc9cdec, spenta: 0x4a4f7e, ogni: 1900 },
-            { fondo: 0x5b3a5c, alone: 0x6d4766, stella: 0xf0d6c4, spenta: 0x8a6078, ogni: 6000 }],   // ogni: una stella ogni tanti pixel
+            { fondo: 0x5b3a5c, alone: 0x6d4766, stella: 0xf0d6c4, spenta: 0x8a6078, ogni: 6000 },
+            { fondo: 0x9a5a58, alone: 0xb06e60, stella: 0xfff0c8, spenta: 0xc48a70, ogni: 9000 }],   // ogni: una stella ogni tanti pixel
     prato: 0x2f5650, sentiero: 0x6f6660, luce: 0xa07e58,
     ogni: 110, piano: 7, nubi: [[0.1, 0.2, 5], [0.62, 0.36, 3], [0.85, 0.12, 4]],   // nubi: x e y in parti di schermo, scatti per pixel
     // I progressi si vedono qui. torre: dal basso, un piano per ogni capo; quando cade restano accese tutte e due le finestre, e se è un boss
@@ -171,10 +185,11 @@ const ASPETTO = {
     // come nel borgo in cui si cammina: resta povero per due regioni, poi arrivano i turisti
     torreCapi: [{ capo: 'guardiano', regione: 'cripta' }, { capo: 're', regione: 'cripta', stendardo: 'stendardo-cripta' },
                 { capo: 'capomastro', regione: 'fucina' }, { capo: 'colosso', regione: 'fucina', stendardo: 'stendardo-fucina' },
-                { capo: 'beniamino', regione: 'arena' }, { capo: 'campionessa', regione: 'arena', stendardo: 'stendardo-arena' }],
-    pianiRegione: { fucina: 'piano-fucina', arena: 'piano-arena' },
+                { capo: 'beniamino', regione: 'arena' }, { capo: 'campionessa', regione: 'arena', stendardo: 'stendardo-arena' },
+                { capo: 'mastro', regione: 'castello' }, { capo: 'regina', regione: 'castello', stendardo: 'stendardo-castello' }],
+    pianiRegione: { fucina: 'piano-fucina', arena: 'piano-arena', castello: 'piano-castello' },
     borgo: { blu: 0, verde: 1, rosso: 1, albero: 2, lampioni: 0 },
-    paese: { locanda: 2, turisti: 2, festoni: 2 },
+    paese: { locanda: 2, turisti: 2, festoni: 2, fuochi: 3 },
     festoni: { filo: 0x14111c, luci: [0xffd27a, 0xff8468, 0x8fe08a, 0xc4b4ff], fumo: 0x4b5287 },
     logo: { scala: 5, spesso: 5, contorno: 3, colore: 0xffe08a, lato: 0xb8662f },
   },
@@ -185,13 +200,14 @@ const ASPETTO = {
   borgo: {
     zoom: 2, riempi: 'borgo',                 // l'ingrandimento cresce quando la finestra è più grande di questa mappa
     passo: 200, corsa: 125, giro: 90, lettera: 16, vuoto: 0x0d0e16,
-    mappe: Object.fromEntries(['mappa-borgo', 'mappa-borgo-2', 'mappa-borgo-3', 'mappa-negozio', 'mappa-emporio', 'mappa-casa', 'mappa-casetta'].map(m => [m, [`segnaposto/${m}.png`, `segnaposto/${m}-sopra.png`]])),
+    mappe: Object.fromEntries(['mappa-borgo', 'mappa-borgo-2', 'mappa-borgo-3', 'mappa-borgo-4', 'mappa-negozio', 'mappa-emporio', 'mappa-casa', 'mappa-casetta'].map(m => [m, [`segnaposto/${m}.png`, `segnaposto/${m}-sopra.png`]])),
     passi: { lui: 'segnaposto/passo-john.png', lei: 'segnaposto/passo-jane.png', chierica: 'segnaposto/passo-chierica.png', pietra: 'segnaposto/passo-pietra.png', mercante: 'segnaposto/passo-mercante.png',
              anziano: 'segnaposto/passo-anziano.png', custode: 'segnaposto/passo-custode.png', bambina: 'segnaposto/passo-bambina.png', contadino: 'segnaposto/passo-contadino.png', madre: 'segnaposto/passo-madre.png',
-             turista: 'segnaposto/passo-turista.png', viaggiatrice: 'segnaposto/passo-viaggiatrice.png', guida: 'segnaposto/passo-guida.png', cliente: 'segnaposto/passo-cliente.png', fabbro: 'segnaposto/passo-fabbro.png' },
+             turista: 'segnaposto/passo-turista.png', viaggiatrice: 'segnaposto/passo-viaggiatrice.png', guida: 'segnaposto/passo-guida.png', cliente: 'segnaposto/passo-cliente.png', fabbro: 'segnaposto/passo-fabbro.png',
+             liutaia: 'segnaposto/passo-liutaia.png', flautista: 'segnaposto/passo-flautista.png', signora: 'segnaposto/passo-signora.png' },
     volti: { bambina: [0, 4] },               // da dove si ritaglia il volto, 16x16; per gli altri [0, 0]
     scene: { strada: ['lui', 'lei'], inizio: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], guardiano: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], re: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei'],
-             colosso: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], campionessa: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], bimbo: ['bimbo'], cresciuto: ['avviso'], forgia: ['avviso'], autografo: ['turista', 'lui', 'lei', 'lui', 'turista', 'lei', 'lui'] },   // chi parla, una voce per battuta
+             colosso: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], campionessa: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], regina: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], bimbo: ['bimbo'], cresciuto: ['avviso'], ricco: ['avviso'], forgia: ['avviso'], autografo: ['turista', 'lui', 'lei', 'lui', 'turista', 'lei', 'lui'] },   // chi parla, una voce per battuta
     vita: { ogni: 110, acqua: 0xc4e6f4, frutto: 0xffffff, lucciola: 0xffef9a, fumo: 0xc4c6da, foglie: [0x9cc46a, 0x4a7550], polvere: 0xd8c09a },
   },
 
@@ -201,14 +217,15 @@ const ASPETTO = {
     cripta: { voci: ['lui', 'lei', 'lapide', 'lui', 'lei', 'lui', 'lei'], sagoma: { prima: 5, mossa: 'morte', contrario: true, luce: 'spettrale', scossa: 3 } },
     fucina: { voci: ['lui', 'lei', 'ordine', 'lui', 'chierica', 'lui', 'lei'], sagoma: { prima: 5, mossa: 'fermo', luce: 'rossa', scossa: 9 } },
     arena:  { voci: ['lui', 'pietra', 'manifesto', 'lei', 'lui', 'lei', 'lui'], sagoma: { prima: 5, mossa: 'attacco', luce: 'calda', scossa: 4, petali: true } },
+    castello: { voci: ['lei', 'lui', 'targa', 'pietra', 'lui', 'chierica', 'lei'], sagoma: { prima: 5, mossa: 'fermo', luce: 'fredda', scossa: 2 } },
   },
 
   // Tre strati, con x contato dal bordo della stanza: più "segue" è alto, più lo strato si sposta quando l'inquadratura si muove
   // fogli: uno per regione, tutti con le stesse misure
   sfondo: [
-    { fogli: { cripta: 'segnaposto/sfondo-lontano.png', fucina: 'segnaposto/sfondo-lontano-fucina.png', arena: 'segnaposto/sfondo-lontano-arena.png' }, x: -420, y: -408, segue: 0.4, sopra: false },
-    { fogli: { cripta: 'segnaposto/sfondo-medio.png',   fucina: 'segnaposto/sfondo-medio-fucina.png',   arena: 'segnaposto/sfondo-medio-arena.png' },   x: -420, y: -408, segue: 1,   sopra: false },
-    { fogli: { cripta: 'segnaposto/sfondo-vicino.png',  fucina: 'segnaposto/sfondo-vicino-fucina.png',  arena: 'segnaposto/sfondo-vicino-arena.png' },  x: -30, y: -408, segue: 1.8, sopra: true },
+    { fogli: { cripta: 'segnaposto/sfondo-lontano.png', fucina: 'segnaposto/sfondo-lontano-fucina.png', arena: 'segnaposto/sfondo-lontano-arena.png', castello: 'segnaposto/sfondo-lontano-castello.png' }, x: -420, y: -408, segue: 0.4, sopra: false },
+    { fogli: { cripta: 'segnaposto/sfondo-medio.png',   fucina: 'segnaposto/sfondo-medio-fucina.png',   arena: 'segnaposto/sfondo-medio-arena.png', castello: 'segnaposto/sfondo-medio-castello.png' },   x: -420, y: -408, segue: 1,   sopra: false },
+    { fogli: { cripta: 'segnaposto/sfondo-vicino.png',  fucina: 'segnaposto/sfondo-vicino-fucina.png',  arena: 'segnaposto/sfondo-vicino-arena.png', castello: 'segnaposto/sfondo-vicino-castello.png' },  x: -30, y: -408, segue: 1.8, sopra: true },
   ],
   inquadratura: { eroi: -6, nemici: 6 },
 
@@ -265,6 +282,11 @@ const ASPETTO = {
       9:  { buio: '#cbbcb4' },
       10: { buio: '#ffe6bc' },
     } },
+    castello: { buio: '#eef4f0', giorno: true, torcia: 'calda', evoca: 'fredda', grani: [0xffffff, 0xbfeaf6, 0xf4a6b8], piani: {
+      5:  { buio: '#ffe8d0' },
+      9:  { buio: '#c4ccdc' },
+      10: { buio: '#dce6ff' },
+    } },
   },
 
   polvere: { quanta: 46, colori: [0xb9bfe0, 0xd9cfae], braci: 7 },
@@ -282,10 +304,12 @@ const ASPETTO = {
     vampata:  { foglio: 'segnaposto/vampata.png',  largo: 48,  alto: 64,  fps: 11 },
     onda:     { foglio: 'segnaposto/onda.png',     largo: 160, alto: 60,  fps: 11 },
     rete:     { foglio: 'segnaposto/rete.png',     largo: 56,  alto: 48,  fps: 12 },
+    schegge:  { foglio: 'segnaposto/schegge.png',  largo: 48,  alto: 64,  fps: 13 },
+    frantumi: { foglio: 'segnaposto/frantumi.png', largo: 64,  alto: 64,  fps: 13 },
   },
 
   icone: { foglio: 'segnaposto/icone.png', largo: 13, alto: 13,
-           nomi: ['mischia', 'tiro', 'carica', 'altro', 'scudo', 'marchio', 'punto', 'puntoVuoto', 'turno', 'schermo', 'oro', 'essenza', 'cura', 'benedizione', 'buff', 'calore', 'matita', 'provoca', 'granito', 'pubblico', 'sfida', 'schiena'] },
+           nomi: ['mischia', 'tiro', 'carica', 'altro', 'scudo', 'marchio', 'punto', 'puntoVuoto', 'turno', 'schermo', 'oro', 'essenza', 'cura', 'benedizione', 'buff', 'calore', 'matita', 'provoca', 'granito', 'pubblico', 'sfida', 'schiena', 'vetro'] },
 
   // Lo skill tree. tab: altezza delle tab; sotto e lato: spazio per la spiegazione del nodo, in verticale e in orizzontale;
   // largo, passo e fianco: misura di un nodo, distanza da quello sotto e da quello accanto; icone: una per nodo, tranne quelli di sole statistiche
