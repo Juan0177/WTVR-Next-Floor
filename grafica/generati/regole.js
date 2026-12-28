@@ -702,7 +702,7 @@ const DATI = {
   // e dopo l'ultimo ripetono quello. Ogni ondata vinta raddoppia il bottino: o si esce con quello, o si rischia tutto con la prossima. Niente essenza.
   // dopo: chi si deve aver battuto perché aprano. vita e danno: di quanto crescono i nemici a ogni ondata, in più rispetto al loro piano.
   // esperienza: bottino della prima ondata, solo nelle regioni con "livelloMassimo" e fino a quel livello; l'oro della prima è "oroOndata" in "regioni"
-  ondate: { dopo: 'guardiano', vita: 1.25, danno: 1.25, raddoppia: 2, esperienza: 1 },
+  ondate: { dopo: 'guardiano', vita: 1.15, danno: 1.15, raddoppia: 2, esperienza: 1 },
 
   // per: chi lo può usare. iniziale: si possiede già al livello 0, senza bonus.
   // unico: il primo livello non è in vendita, lo dà il boss di quella regione. livelli: ogni voce sostituisce la precedente, non si somma.
@@ -1215,7 +1215,7 @@ const TESTI = {
       nome: 'The Undercroft', breve: 'Undercroft', testo: 'Wave after wave under the tower, with no buffs. The first is like floor 1, then the enemies get stronger every time.', da: '{regione}: the enemies come from the last area you explored.',
       regola: 'Win a wave and choose: leave with the loot, or double it with the next wave. If you fall, you lose all of it.', senzaEssenza: 'No essence down here.', premi: 'Loot, wave by wave', scegliCompagni: 'Who comes with you? {posti} at most: tap one to leave them in the village, then tap who takes their place.', scegliUlti: '{lui} and {lei}\'s ultimate. You bring only one.',
       oro: '{oro} gold', oroEsperienza: '{oro} gold and {esperienza} experience', entra: 'Go down, wave 1', ondata: 'Wave {ondata}', superata: 'Wave {ondata} cleared: double or leave?', adesso: 'Your loot: {bottino}.',
-      esci: 'Leave', esciTesto: 'You take home {bottino}.', raddoppia: 'Double', raddoppiaTesto: 'Win wave {ondata} and the loot becomes {bottino}.', rischio: 'If you fall, you lose everything.', piuForti: 'Enemies there: +{vita}% health and +{danno}% attack compared to the tower.',
+      esci: 'Leave', esciTesto: 'You take home {bottino}.', raddoppia: 'Double', raddoppiaTesto: 'Win wave {ondata} and the loot becomes {bottino}.', rischio: 'If you fall, you lose everything.', piuForti: 'Compared to this wave, enemies get +{vita}% health and +{danno}% attack.',
       inPalio: 'At stake: {bottino}.', nienteInPalio: 'No loot yet: win the first wave.', bottino: 'Loot', uscita: 'You leave with the loot', sconfitta: 'You fell on wave {ondata}', perso: 'You lost the loot: {bottino}.',
       oroOndate: 'Gold from the waves', esperienza: 'Experience', riprendiTesto: 'You are in the Undercroft, wave {ondata}. What you buy now counts from the next run.',
       abbandonaTesto: 'You leave the Undercroft on wave {ondata} and lose the loot. Everything else stays, buffs saved after the guardian included.', inCorso: 'In the Undercroft, wave {ondata}.',
@@ -1633,7 +1633,7 @@ const TESTI = {
       nome: 'I Sotterranei', breve: 'Sotterranei', testo: 'Un\'ondata dopo l\'altra sotto la torre, senza buff. La prima è come il piano 1, poi i nemici sono ogni volta più forti.', da: '{regione}: i nemici vengono dall\'ultima zona esplorata.',
       regola: 'Vinta un\'ondata si sceglie: uscire con il bottino, o raddoppiarlo con la prossima. Se cadete lo perdete tutto.', senzaEssenza: 'Quaggiù non c\'è essenza.', premi: 'Bottino, ondata per ondata', scegliCompagni: 'Chi viene con voi? Al massimo {posti}: tocca chi resta al villaggio, poi chi prende il suo posto.', scegliUlti: 'La ulti di {lui} e {lei}. Se ne porta una sola.',
       oro: '{oro} oro', oroEsperienza: '{oro} oro e {esperienza} esperienza', entra: 'Scendi, ondata 1', ondata: 'Ondata {ondata}', superata: 'Ondata {ondata} superata: raddoppi o esci?', adesso: 'Il vostro bottino: {bottino}.',
-      esci: 'Esci', esciTesto: 'Portate a casa {bottino}.', raddoppia: 'Raddoppia', raddoppiaTesto: 'Vinta l\'ondata {ondata}, il bottino diventa {bottino}.', rischio: 'Se cadete perdete tutto.', piuForti: 'Lì i nemici hanno +{vita}% di vita e +{danno}% di attacco rispetto alla torre.',
+      esci: 'Esci', esciTesto: 'Portate a casa {bottino}.', raddoppia: 'Raddoppia', raddoppiaTesto: 'Vinta l\'ondata {ondata}, il bottino diventa {bottino}.', rischio: 'Se cadete perdete tutto.', piuForti: 'Rispetto a questa ondata, i nemici ricevono +{vita}% di vita e +{danno}% di attacco.',
       inPalio: 'In palio: {bottino}.', nienteInPalio: 'Ancora nessun bottino: vincete la prima ondata.', bottino: 'Bottino', uscita: 'Uscite con il bottino', sconfitta: 'Siete caduti all\'ondata {ondata}', perso: 'Avete perso il bottino: {bottino}.',
       oroOndate: 'Oro dalle ondate', esperienza: 'Esperienza', riprendiTesto: 'Siete nei Sotterranei, ondata {ondata}. Quello che compri adesso vale dalla prossima run.',
       abbandonaTesto: 'Lasciate i Sotterranei all\'ondata {ondata} e perdete il bottino. Tutto il resto rimane, anche i buff salvati dopo il guardiano.', inCorso: 'Nei Sotterranei, ondata {ondata}.',
@@ -1998,7 +1998,7 @@ function creaRegole(D) {
     const volte = vinte > 0 ? D.ondate.raddoppia ** (vinte - 1) : 0;
     return { oro: Math.round(D.regioni[s.regione].oroOndata * volte), esperienza: Math.min(Math.round(D.ondate.esperienza * volte), mancaEsperienza(s)) };
   }
-  const forzaOndata = ondata => ({ vita: Math.round((D.ondate.vita ** (ondata - 1) - 1) * 100), danno: Math.round((D.ondate.danno ** (ondata - 1) - 1) * 100) });   // percentuali in più
+  const aumentoOndata = () => ({ vita: Math.round((D.ondate.vita - 1) * 100), danno: Math.round((D.ondate.danno - 1) * 100) });   // percentuali in più da un'ondata alla successiva
   function raddoppia(s) {
     if (s.fase !== 'bivio') return false;
     s.ondata++;
@@ -3669,7 +3669,7 @@ function creaRegole(D) {
   }
 
   return { sinergieDi, valoriSinergia, nuoviProgressi, squadra, squadraPiena, postiCompagni, disponibile, reclutaInArrivo, accogli, scegliRecluta, lasciaRecluta, runDiProva, compagno, coppia, previsioni, inPericolo, costoDi, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, portaGear, lastreMassime, scudoMassimo, barreDi, esitoColpo, dannoIntero, livelloMassimo, livelloInVendita, prossimoLivello, livelloParty, mancaLivello, forgiaAperta, criticoDi, prossimaTempra, tempra, compra, equipaggia, rami, ramo, nodiVisibili, nodoPrecedente, nodoAperto, sbloccabile, sblocca, valoreNodi, rimborsa,
-           regioneOndate, iniziaOndate, bottino, forzaOndata, raddoppia, esciOndate, iniziaRun, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, qualeTesto, valoriNodo, unici, uniciDi, uniciPresi,
+           regioneOndate, iniziaOndate, bottino, aumentoOndata, raddoppia, esciOndate, iniziaRun, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, qualeTesto, valoriNodo, unici, uniciDi, uniciPresi,
            pianiDi, pianoAttuale, regioneAperta, regioniAperte,
            nuovaRun, riposa, potenziabili, intesaMassima, avanza, risolviParata, caricaPropria, posizioneParata, esitoParata, parataAutomatica, valoriParata, parante, esegui, lanciaUlti, bloccoUlti, ultiDi, ultiAperte, scegliUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, barraTurni, intenzione, blocco,
            bersagliValidi, colpisceTutti, dannoPrevisto, spostamentiPrevisti, rimbalzo, riverberoPrevisto, rovente, puntiMassimi, conPubblico, annoia, round, furia, roundTotali,

@@ -758,7 +758,7 @@ class Schermate extends Phaser.Scene {
         () => f.carta({ titolo: p.t('ondate.esci'), icona: 'oro', righe: [{ testo: p.t('ondate.esciTesto', { bottino }), colore: C.testo }], minimo: 118,
           azione: () => { if (p.incassa(R.esciOndate(stato))) { Effetti.fai('compra'); this.vai('riepilogo'); } } }),
         () => f.carta({ titolo: p.t('ondate.raddoppia'), icona: 'altro', righe: [{ testo: p.t('ondate.raddoppiaTesto', { ondata: prossima, bottino: p.testoBottino(R.bottino(stato, prossima)) }), colore: C.testo },
-          p.t('ondate.piuForti', R.forzaOndata(prossima)), { testo: p.t('ondate.rischio'), colore: C.male }], minimo: 118,
+          p.t('ondate.piuForti', R.aumentoOndata()), { testo: p.t('ondate.rischio'), colore: C.male }], minimo: 118,
           azione: () => { if (R.raddoppia(stato)) { Effetti.fai('carica'); p.incassa([]); p.piano(); } } })]);
       f.paragrafo(p.t('ui.recupero', { elenco: stato.eroi.map(e => `${p.nome(e.id)} ${e.pvPrima} → ${e.pv}`).join(', ') }), undefined, true);
     });
