@@ -262,17 +262,17 @@ const ASPETTO = {
   borgo: {
     zoom: 2, riempi: 'borgo',                 // l'ingrandimento cresce quando la finestra è più grande di questa mappa
     passo: 200, corsa: 125, giro: 90, lettera: 16, vuoto: 0x0d0e16,
-    mappe: Object.fromEntries(['mappa-borgo', 'mappa-borgo-2', 'mappa-borgo-3', 'mappa-borgo-4', 'mappa-negozio', 'mappa-emporio', 'mappa-casa', 'mappa-casetta', 'mappa-cimitero'].map(m => [m, [`segnaposto/${m}.png`, `segnaposto/${m}-sopra.png`]])),
+    mappe: Object.fromEntries(['mappa-borgo', 'mappa-borgo-2', 'mappa-borgo-3', 'mappa-borgo-4', 'mappa-negozio', 'mappa-emporio', 'mappa-casa', 'mappa-casetta', 'mappa-cimitero', 'mappa-cimitero-4', 'mappa-casaStrega'].map(m => [m, [`segnaposto/${m}.png`, `segnaposto/${m}-sopra.png`]])),
     passi: { lui: 'segnaposto/passo-john.png', lei: 'segnaposto/passo-jane.png', chierica: 'segnaposto/passo-chierica.png', pietra: 'segnaposto/passo-pietra.png', gladiatrice: 'segnaposto/passo-gladiatrice.png', fuochista: 'segnaposto/passo-fuochista.png', assassino: 'segnaposto/passo-assassino.png', mercante: 'segnaposto/passo-mercante.png',
              anziano: 'segnaposto/passo-anziano.png', custode: 'segnaposto/passo-custode.png', bambina: 'segnaposto/passo-bambina.png', contadino: 'segnaposto/passo-contadino.png', madre: 'segnaposto/passo-madre.png',
              turista: 'segnaposto/passo-turista.png', viaggiatrice: 'segnaposto/passo-viaggiatrice.png', guida: 'segnaposto/passo-guida.png', cliente: 'segnaposto/passo-cliente.png', fabbro: 'segnaposto/passo-fabbro.png',
-             liutaia: 'segnaposto/passo-liutaia.png', flautista: 'segnaposto/passo-flautista.png', signora: 'segnaposto/passo-signora.png', becchino: 'segnaposto/passo-becchino.png' },
+             liutaia: 'segnaposto/passo-liutaia.png', flautista: 'segnaposto/passo-flautista.png', signora: 'segnaposto/passo-signora.png', becchino: 'segnaposto/passo-becchino.png', strega: 'segnaposto/passo-strega.png' },
     // Ciò che cambia durante la partita: prima e dopo. Le tombe si aprono quando si batte chi c'è sepolto, l'albero quando si parla con il becchino
     cose: { alberoSecco: ['segnaposto/albero-secco.png', 'segnaposto/albero-ombre.png'],
             ...Object.fromEntries([['guardiano', 're'], ['capomastro', 'colosso'], ['beniamino', 'campionessa'], ['mastro', 'regina'], ['orologiaio', 'astronoma']].flatMap(([g, b]) => [[g, ['segnaposto/tomba-chiusa.png', `segnaposto/tomba-${g}.png`]], [b, ['segnaposto/tomba-chiusa-boss.png', `segnaposto/tomba-${b}.png`]]])) },
-    volti: { bambina: [0, 4] },               // da dove si ritaglia il volto, 16x16; per gli altri [0, 0]
+    volti: { bambina: [0, 4], strega: [0, 1] },               // da dove si ritaglia il volto, 16x16; per gli altri [0, 0]
     scene: { strada: ['lui', 'lei'], inizio: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], guardiano: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], re: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei'],
-             colosso: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], campionessa: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], regina: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], astronoma: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], bimbo: ['bimbo'], cimitero: ['becchino', 'lui', 'becchino', 'lei', 'becchino', 'lui', 'becchino'], cresciuto: ['avviso'], ricco: ['avviso'], squadra: ['avviso', 'avviso'], forgia: ['avviso'], autografo: ['turista', 'lui', 'lei', 'lui', 'turista', 'lei', 'lui'] },   // chi parla, una voce per battuta
+             colosso: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], campionessa: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], regina: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], astronoma: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], bimbo: ['bimbo'], cimitero: ['becchino', 'lui', 'becchino', 'lei', 'becchino', 'lui', 'becchino'], cresciuto: ['avviso'], ricco: ['avviso'], squadra: ['avviso', 'avviso'], forgia: ['avviso'], strega: ['avviso'], incontro: ['strega', 'lui', 'strega', 'lei', 'strega', 'lui', 'strega', 'lei', 'strega', 'lui', 'strega'], autografo: ['turista', 'lui', 'lei', 'lui', 'turista', 'lei', 'lui'] },   // chi parla, una voce per battuta
     vita: { ogni: 110, acqua: 0xc4e6f4, frutto: 0xffffff, lucciola: 0xffef9a, fumo: 0xc4c6da, foglie: [0x9cc46a, 0x4a7550], ombra: [0x86a8f4, 0xd4e4ff], polvere: 0xd8c09a },
   },
 
@@ -306,6 +306,7 @@ const ASPETTO = {
       verde:  ['#cdf2c4', '#e6fbdf', '#ffffff'],
       ulti:   ['#ffe2a4', '#fff2cc', '#ffffff'],
       spettrale: ['#f4ead8', '#f8f1e4', '#ffffff'],
+      incanto: ['#dccffa', '#ebe2ff', '#ffffff'],
     },
     tinte: {
       calda:  ['#9a8596', '#dcaa80', '#ffe6b4'],
@@ -316,6 +317,8 @@ const ASPETTO = {
       sera:   ['#d6c6c8', '#f6e0bc', '#fff4d8'],   // nel borgo la luce è più morbida che nella Cripta
       incanto: ['#bcaee6', '#d8ccff', '#f0eaff'],
       spettrale: ['#7383b5', '#97a9d2', '#c8d6f0'],
+      strega: ['#7f8abc', '#9cb6b0', '#d6ecc0'],   // dalle finestre della strega
+      zuppa:  ['#c0b8d2', '#d4e0c6', '#f2fbe0'],   // dal suo calderone
       ombre:  ['#8691cc', '#a2b0e6', '#ccd8fa'],   // nel cimitero
     },
     torcia:  { x: 320, y: 94, raggi: [178, 122, 66], tremolio: 5, ogni: 110 },   // tremolio in pixel, ogni in millisecondi
@@ -377,6 +380,7 @@ const ASPETTO = {
     globo:    { foglio: 'segnaposto/globo.png',    largo: 14,  alto: 14,  fps: 10, ripeti: true },
     cura:     { foglio: 'segnaposto/cura.png',     largo: 48,  alto: 56,  fps: 9 },
     scudo:    { foglio: 'segnaposto/scudo.png',    largo: 48,  alto: 56,  fps: 9 },
+    maledizione: { foglio: 'segnaposto/maledizione.png', largo: 48, alto: 56, fps: 9 },
     agguato:  { foglio: 'segnaposto/agguato.png',  largo: 48,  alto: 56,  fps: 12 },
     impatto:  { foglio: 'segnaposto/impatto.png',  largo: 40,  alto: 40,  fps: 16 },
     spazzata: { foglio: 'segnaposto/spazzata.png', largo: 160, alto: 56,  fps: 14 },
@@ -431,7 +435,7 @@ const ASPETTO = {
   colori: {
     fondo: 0x171926, scheda: 0x262a40, bordo: 0x4b5273, bordoVivo: 0xffe08a, spento: 0x1d2032,
     testo: 0xf4f1e6, tenue: 0xa9afca, male: 0xff8468, bene: 0x8fe08a, oro: 0xffd27a, marchio: 0xff7a5c, calore: 0xffb05c,
-    vita: 0x6cc36a, vitaBassa: 0xf0603c, vitaVuota: 0x3a2433, energia: 0x8a5a26, energiaPiena: 0xb8741f, intesa: 0x7fc4ff, scudo: 0x9fd8ff, essenza: 0xc4b4ff, pericolo: 0x7a2f35, scelta: 0x5a4020, fatta: 0x24402f, prato: 0x2c4a40,
+    vita: 0x6cc36a, vitaBassa: 0xf0603c, vitaVuota: 0x3a2433, energia: 0x8a5a26, energiaPiena: 0xb8741f, intesa: 0x7fc4ff, scudo: 0x9fd8ff, essenza: 0xc4b4ff, lacrima: 0x7fe0d0, pericolo: 0x7a2f35, scelta: 0x5a4020, fatta: 0x24402f, prato: 0x2c4a40,
   },
 };
 

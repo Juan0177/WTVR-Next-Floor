@@ -1,0 +1,205 @@
+// La strega e i tratti nascosti: node --test prove/strega.js
+const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
+const { DATI, TESTI, traduci, creaRegole } = require('./carica')(), R = creaRegole(DATI), T = DATI.tratti, G = DATI.generali;
+const { MAPPE, mappaDi, disegnoDi, tappeDi, caselleChiuse } = require('../grafica/mappe.js'), ASPETTO = require('../grafica/aspetto.js');
+new Function('TESTI', fs.readFileSync(path.join(__dirname, '../grafica/testi.js'), 'utf8'))(TESTI);
+const TUTTI = Object.keys(DATI.personaggi), RECLUTE = TUTTI.filter(id => DATI.personaggi[id].ruolo !== 'protagonista'), copia = x => JSON.parse(JSON.stringify(x));
+
+// Chi ha finito il Castello, con tutti i compagni. tratti: quali sono svegli
+const conPrecedenti = id => (id ? [...conPrecedenti(R.nodoPrecedente(id)), id] : []);
+function progressi(tratti = [], nodi = conPrecedenti('primaTu')) {
+  const p = R.nuoviProgressi();
+  for (const id of ['cripta', 'fucina', 'arena', 'castello']) p.completate[id] = 1;
+  for (const id of Object.keys(p.vinti)) p.vinti[id] = 1;
+  return Object.assign(p, { reclute: [...RECLUTE], lacrime: Object.fromEntries(Object.keys(p.lacrime).map(id => [id, 50])), tratti: [...tratti], nodi: [...nodi] });
+}
+// Uno scontro in cui tocca a "chi", con quei compagni e un solo nemico che regge ogni colpo (di più con "quanti")
+function scontro(chi, compagni, tratti, { nodi, quanti = 1, seme = 1 } = {}) {
+  const p = progressi(tratti, nodi);
+  for (const id of compagni) R.scegliRecluta(p, id);
+  const s = R.iniziaRun(p, seme, false, 'castello');
+  s.nemici = s.nemici.slice(0, 1).flatMap(n => Array.from({ length: quanti }, (_, i) => ({ ...copia(n), id: 'n' + (i + 1), lastre: 0, scudo: 0, pv: 1e6 - i, pvMax: 1e6, attesa: 5000 + i })));
+  for (const e of s.eroi) Object.assign(e, { critico: 0, scudo: 0, attesa: e.id === chi ? 0 : 3000 });
+  Object.assign(s, { attore: chi, fase: 'azione', punti: 3 });
+  return s;
+}
+const eroe = (s, id) => s.eroi.find(e => e.id === id), fai = (s, che) => { const stato = copia(s), eventi = che(stato); assert.ok(eventi); return { stato, eventi }; };
+const usa = (s, skill, id) => fai(s, q => R.esegui(q, skill, id));
+
+test('ognuno ha tre tratti, e la strega apre solo dopo il Castello', () => {
+  for (const id of TUTTI) assert.equal(R.trattiDi(id).length, DATI.strega.prezzi.length, id);
+  const prima = progressi();
+  prima.completate.castello = 0;
+  assert.ok(!R.stregaAperta(prima) && R.stregaAperta(progressi()));
+  assert.equal(R.bloccoTratto(prima, 'seteBattaglia'), 'chiusa');
+  assert.equal(R.svegliaTratto(prima, 'seteBattaglia'), false);
+});
+test('si svegliano in ordine, si pagano in lacrime e si riaddormentano gratis', () => {
+  const p = progressi(), [uno, due, tre] = R.trattiDi('lui'), prezzi = DATI.strega.prezzi;
+  assert.equal(R.svegliaTratto(p, due), false);
+  assert.equal(R.prossimoTratto(p, 'lui'), uno);
+  assert.ok(R.svegliaTratto(p, uno) && !R.svegliaTratto(p, uno) && R.svegliaTratto(p, due) && R.svegliaTratto(p, tre));
+  assert.equal(R.prossimoTratto(p, 'lui'), null);
+  assert.equal(p.lacrime.regina, 50 - prezzi[0] - prezzi[1] - prezzi[2]);
+  assert.ok(R.svegliaTratto(p, 'pattoSangue') && p.lacrime.re === 50 - prezzi[0], 'ognuno paga con le lacrime della sua ombra');
+  R.rimborsaTratti(p);
+  assert.deepEqual([p.lacrime.regina, p.lacrime.re, p.tratti], [50, 50, []]);
+  p.lacrime.regina = prezzi[0] - 1;
+  assert.equal(R.bloccoTratto(p, uno), 'lacrime');
+  assert.equal(R.bloccoTratto(p, 'pattoSangue'), null);
+});
+test('le lacrime vengono dall\'ombra del boss che ha portato quel personaggio, e solo da quando la strega ha aperto', () => {
+  for (const id of RECLUTE) assert.equal(R.fonte(id), DATI.personaggi[id].arrivo, id);
+  assert.deepEqual(['lui', 'lei'].map(R.fonte), ['regina', 'regina']);
+  const vinci = (p, tomba) => {
+    const s = R.iniziaOmbra(p, 3, tomba);
+    for (let i = 0; s.fase !== 'uscita' && i < 2000; i++) {
+      for (const e of s.eroi) e.pv = e.pvMax;
+      for (const n of s.nemici) if (n.pv > 0) Object.assign(n, { pv: 1, scudo: 0, barra: 9 });
+      if (s.fase === 'azione') R.esegui(s, DATI.personaggi[s.attore].skill[0], R.vivi(s.nemici)[0].id); else R.avanza(s);
+    }
+    assert.equal(s.fase, 'uscita', tomba);
+    R.incassa(p, s); R.incassa(p, s);            // la seconda volta non dà altro
+    return s.guadagni.lacrime;
+  };
+  for (const tomba of R.tombe) {
+    const p = progressi(), prima = { ...p.lacrime }, n = prima[tomba] === undefined ? 0 : DATI.strega.lacrime;
+    assert.equal(vinci(p, tomba), n, tomba);
+    assert.deepEqual(p.lacrime, n ? { ...prima, [tomba]: prima[tomba] + n } : prima, tomba);
+  }
+  const presto = progressi();
+  presto.completate.castello = 0;
+  assert.equal(vinci(presto, 're'), 0);
+});
+test('la prima volta la strega regala un tratto a John e uno a Jane, una volta sola', () => {
+  const p = progressi(), chiusa = progressi();
+  for (const id of Object.keys(p.lacrime)) p.lacrime[id] = 0;
+  chiusa.completate.castello = 0;
+  assert.equal(R.donoStrega(chiusa), 0);
+  assert.equal(R.donoStrega(p), 2 * DATI.strega.prezzi[0]);
+  assert.equal(R.donoStrega(p), 0);
+  assert.ok(R.svegliaTratto(p, R.trattiDi('lui')[0]) && R.svegliaTratto(p, R.trattiDi('lei')[0]));
+  assert.equal(R.bloccoTratto(p, 'pattoSangue'), 'lacrime');
+  const letti = R.leggiSalvataggio(R.scriviSalvataggio(p)).progressi;
+  assert.deepEqual([letti.lacrime, letti.dono], [p.lacrime, true]);
+});
+test('un compagno che non è arrivato non ha tratti da svegliare, e Patto di sangue vuole il suo nodo', () => {
+  const p = progressi([], []);
+  assert.equal(R.bloccoTratto(p, 'pattoSangue'), 'nodo');
+  p.nodi.push('primaTu');
+  assert.equal(R.bloccoTratto(p, 'pattoSangue'), null);
+  p.reclute = p.reclute.filter(id => id !== 'assassino');
+  assert.equal(R.bloccoTratto(p, R.trattiDi('assassino')[0]), 'chiusa');
+});
+
+test('Patto di sangue: Clara paga un quinto della vita e il nemico subisce il 30% in più per tre turni', () => {
+  const s = scontro('chierica', ['chierica', 'pietra'], ['pattoSangue'], { quanti: 2 }), clara = eroe(s, 'chierica'), n = s.nemici[1];
+  n.marchiato = 1;                             // il marchiato viene prima di chi ha più vita
+  assert.equal(R.costoVita(s, 'benedizione'), Math.round(clara.pvMax * T.pattoSangue.vita));
+  assert.equal(R.daMaledire(s).id, n.id);
+  const { stato } = usa(s, 'benedizione', 'lui'), dopo = stato.nemici[1];
+  assert.equal(eroe(stato, 'chierica').pv, clara.pv - Math.round(clara.pvMax * T.pattoSangue.vita));
+  assert.deepEqual([dopo.maledetto, stato.nemici[0].maledetto], [3, 0]);
+  const prima = { ...scontro('lui', ['chierica'], ['pattoSangue']) }, sano = R.dannoPrevisto(prima, 'fendente', prima.nemici[0]);
+  prima.nemici[0].maledetto = 1;
+  assert.ok(Math.abs(R.dannoPrevisto(prima, 'fendente', prima.nemici[0]) - sano * 1.3) <= 1);
+});
+test('Patto di sangue: non la fa cadere, lo scudo non paga per lei, e senza il nodo o a terra non vale', () => {
+  const s = scontro('chierica', ['chierica'], ['pattoSangue']), clara = eroe(s, 'chierica');
+  Object.assign(clara, { pv: 5, scudo: 50 });
+  const dopo = eroe(usa(s, 'benedizione', 'lui').stato, 'chierica');
+  assert.deepEqual([dopo.pv, dopo.scudo], [1, 50]);
+  assert.equal(R.costoVita(scontro('chierica', ['chierica'], ['pattoSangue'], { nodi: [] }), 'benedizione'), 0);
+  assert.equal(R.haTratto(Object.assign(s, { eroi: s.eroi.map(e => (e.id === 'chierica' ? { ...e, pv: 0 } : e)) }), 'pattoSangue'), false);
+});
+test('la maledizione dura tre turni del nemico, e con Malocchio lui fa meno danni', () => {
+  let s = scontro('lui', ['chierica'], ['pattoSangue', 'malocchio']);
+  const forza = m => { const q = copia(s); q.nemici[0].maledetto = m; return Object.values(R.previsioni(q))[0].colpi[0].danno; };
+  assert.ok(Math.abs(forza(1) - forza(0) * (1 - T.malocchio.danno)) <= 1);
+  s.nemici[0].maledetto = 3;
+  for (const u of [...s.eroi, ...s.nemici]) Object.assign(u, { pv: 1e6, pvMax: 1e6, attesa: 100 });
+  const visti = [3];
+  for (let i = 0; i < 200 && visti.at(-1); i++) {
+    if (s.fase === 'azione') s = usa(s, DATI.personaggi[s.attore].skill[0], 'n1').stato; else R.avanza(s);
+    if (s.nemici[0].maledetto !== visti.at(-1)) visti.push(s.nemici[0].maledetto);
+  }
+  assert.deepEqual(visti, [3, 2, 1, 0]);
+});
+test('Alba nera: Alba maledice tutti', () => {
+  const s = scontro('chierica', ['chierica'], ['pattoSangue', 'malocchio', 'albaNera'], { quanti: 3 });
+  eroe(s, 'chierica').energia = 999;
+  assert.deepEqual(fai(s, q => R.lanciaUlti(q, 'alba')).stato.nemici.map(n => n.maledetto), [3, 3, 3]);
+});
+test('John: Affondo su un marchiato lo cura e restituisce un punto, e con poca vita colpisce più forte', () => {
+  const con = tratti => { const s = scontro('lui', ['chierica'], tratti); s.nemici[0].marchiato = 1; eroe(s, 'lui').pv = 20; return s; };
+  const senza = usa(con([]), 'affondo', 'n1').stato, tutti = usa(con(R.trattiDi('lui')), 'affondo', 'n1').stato, lui = eroe(tutti, 'lui');
+  assert.equal(lui.pv - eroe(senza, 'lui').pv, Math.round(lui.pvMax * T.seteBattaglia.cura));
+  assert.equal(tutti.punti - senza.punti, T.puntoVivo.punti);
+  const a = con([]), b = con(R.trattiDi('lui'));
+  assert.ok(Math.abs(R.dannoPrevisto(b, 'fendente', b.nemici[0]) - R.dannoPrevisto(a, 'fendente', a.nemici[0]) * (1 + T.spalleMuro.danno)) <= 1);
+  eroe(b, 'lui').pv = eroe(b, 'lui').pvMax;
+  assert.equal(R.dannoPrevisto(b, 'fendente', b.nemici[0]), R.dannoPrevisto(a, 'fendente', a.nemici[0]));
+});
+test('Jane: Freccia gelida raddoppia sui marchiati', () => {
+  const a = scontro('lei', ['chierica'], []), b = scontro('lei', ['chierica'], R.trattiDi('lei'));
+  const gelo = s => R.dannoPrevisto(s, 'frecciaGelida', s.nemici[0]);
+  assert.equal(gelo(b), gelo(a));
+  a.nemici[0].marchiato = b.nemici[0].marchiato = 1;
+  assert.ok(Math.abs(gelo(b) - gelo(a) * T.geloVivo.molt) <= 1);
+});
+test('Rocco: comincia provocando con un Granito, e Provocazione cura tutti', () => {
+  const p = progressi(R.trattiDi('pietra'));
+  for (const id of ['chierica', 'pietra']) R.scegliRecluta(p, id);
+  const inizio = eroe(R.iniziaRun(p, 1, false, 'castello'), 'pietra');
+  assert.ok(inizio.provoca && inizio.granito === T.primoPasso.granito);
+  const s = scontro('pietra', ['pietra'], R.trattiDi('pietra'));
+  for (const e of s.eroi) e.pv = 10;
+  for (const e of usa(s, 'provocazione', 'pietra').stato.eroi) assert.equal(e.pv, 10 + Math.round(e.pvMax * T.cuoreTenero.cura), e.id);
+});
+test('Elio: dopo Esecuzione gli resta del Filo', () => {
+  const s = scontro('assassino', ['assassino'], ['manoTesa', 'filoTeso']);
+  eroe(s, 'assassino').filo = 3;
+  assert.equal(eroe(usa(s, 'colpoDiGrazia', 'n1').stato, 'assassino').filo, T.filoTeso.filo);
+});
+
+test('salvataggi: i tratti restano, quelli vecchi si aprono, quelli rotti no', () => {
+  const p = progressi(['pattoSangue', 'seteBattaglia']), testo = R.scriviSalvataggio(p);
+  assert.deepEqual(R.leggiSalvataggio(testo).progressi.tratti, ['pattoSangue', 'seteBattaglia']);
+  const v = JSON.parse(testo), vecchio = { ...copia(v), versione: 17 };
+  for (const campo of ['tratti', 'lacrime', 'dono']) delete vecchio.progressi[campo];
+  const letto = R.leggiSalvataggio(JSON.stringify(vecchio));
+  assert.deepEqual([letto.progressi.tratti, letto.progressi.lacrime, letto.progressi.dono], [[], R.nuoviProgressi().lacrime, false]);
+  assert.equal(R.leggiSalvataggio(R.scriviSalvataggio(progressi(['malocchio']))), null, 'un tratto senza quello prima');
+});
+
+test('testi: nome e descrizione di ogni tratto, con tutti i numeri, nelle due lingue', () => {
+  const nomi = { ...Object.fromEntries(TUTTI.map(id => [id, id])) };
+  for (const [lingua, testi] of Object.entries(TESTI)) {
+    assert.deepEqual(Object.keys(testi.tratti), Object.keys(T), lingua);
+    assert.deepEqual(Object.keys(testi.strega), Object.keys(TESTI.en.strega), lingua);
+    for (const id of Object.keys(T)) assert.doesNotMatch(traduci(lingua, `tratti.${id}.testo`, { ...nomi, ...R.valoriTratto(id) }), /undefined|NaN|\{\w+\}/, `${lingua}: ${id}`);
+    const { grafica: g } = testi;
+    for (const s of ['strega', 'incontro']) assert.equal(g.scene[s].length, ASPETTO.borgo.scene[s].length, `${lingua}: ${s}`);
+    for (const { dico } of MAPPE.casaStrega.azioni) assert.ok(g.cose[dico] && g.cartelli[dico], `${lingua}: ${dico}`);
+    assert.ok(g.luoghi.casaStrega && g.gente.strega && testi.stati.maledetto && testi.ui.maledice && testi.ui.saraMaledetto);
+  }
+});
+test('la casa c\'è solo dopo il Castello, ci si arriva e se ne esce', () => {
+  assert.ok(R.livelloVillaggio(progressi()) > 2, 'è la stessa tappa in cui il villaggio diventa città');
+  const vai = (nome, livello, da) => {
+    const m = mappaDi(nome, livello), chiuse = caselleChiuse(m), visti = new Set([m.arrivi[da].slice(0, 2).join()]), coda = [m.arrivi[da]];
+    for (const g of m.gente) chiuse.add(g.x + ',' + g.y);
+    for (const [x, y] of coda) for (const [X, Y] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) if (!visti.has(X + ',' + Y) && !chiuse.has(X + ',' + Y) && m.terreno[Y]?.[X]) { visti.add(X + ',' + Y); coda.push([X, Y]); }
+    return visti;
+  };
+  for (const livello of [1, 2, 3]) assert.ok(!mappaDi('cimitero', livello).oggetti.some(o => o.tipo === 'casaStrega') && !mappaDi('cimitero', livello).porte.some(q => q.verso === 'casaStrega'));
+  const porta = mappaDi('cimitero', 4).porte.find(q => q.verso === 'casaStrega'), dopo = vai('cimitero', 4, 'porta');
+  assert.ok(dopo.has(porta.x + ',' + porta.y));
+  for (const t of MAPPE.cimitero.oggetti.filter(o => o.capo)) assert.ok(dopo.has(MAPPE.cimitero.arrivi[t.capo].slice(0, 2).join()), t.capo);
+  const dentro = vai('casaStrega', 4, 'porta'), uscita = MAPPE.casaStrega.porte[0], g = MAPPE.casaStrega.gente[0];
+  assert.ok(dentro.has(uscita.x + ',' + uscita.y) && dentro.has(g.x + ',' + (g.y + 1)) && MAPPE.cimitero.arrivi[uscita.arrivo]);
+  for (const nome of Object.keys(MAPPE)) for (const l of tappeDi(nome)) for (const f of ASPETTO.borgo.mappe[disegnoDi(nome, l)]) assert.ok(fs.existsSync(path.join(__dirname, '../grafica', f)), f);
+});
+test('la luce della maledizione c\'è sia al buio sia di giorno', () => {
+  assert.ok(ASPETTO.luci.tinte.incanto && ASPETTO.luci.sole.incanto && fs.existsSync(path.join(__dirname, '../grafica', ASPETTO.effetti.maledizione.foglio)));
+});

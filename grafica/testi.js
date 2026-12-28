@@ -20,7 +20,7 @@ TESTI.en.grafica = {
   menu: 'Menu', salta: 'Skip', schermoIntero: 'Full screen', personaggiTesto: 'Names, kits, and who you are.', nonOra: 'Not now',
   aiutoTocco: 'Walk with the pad, or tap where you want to go. A talks to people and uses things. The tower is up north. You can\'t miss it.',
   aiutoTasti: 'Walk with the arrow keys, or click where you want to go. Space talks to people and uses things, Esc opens the menu. The tower is up north. You can\'t miss it.',
-  luoghi: { borgo: 'The village', negozio: 'Shop', casa: 'Home', casetta: 'Little house', emporio: 'Emporium', cimitero: 'The graveyard' },
+  luoghi: { borgo: 'The village', negozio: 'Shop', casa: 'Home', casetta: 'Little house', emporio: 'Emporium', cimitero: 'The graveyard', casaStrega: 'The witch\'s house' },
   toccaPerChiudere: 'Tap to close',
   // Parole sottolineate: come compaiono nei testi, titolo e spiegazione
   parata: { perfetta: 'Perfect!', blocco: 'Blocked', fallita: 'Missed', punta: '{chi} goes for {altro}. He sees it coming!' },
@@ -43,6 +43,7 @@ TESTI.en.grafica = {
     ritardo: { nome: 'Delay', parole: ['delays'], testo: 'The enemy moves back in the turn order, so it acts later.' },
     protegge: { nome: 'Protect', parole: ['protects'], testo: 'With Guard, {lui} takes a hit meant for {lei}. It triggers by itself and recharges on his turn.' },
     essenza: { nome: 'Essence', parole: ['essence'], testo: 'It comes from guardians and bosses, most of it the first time you beat them, and from selling your buffs when you beat a boss. After the Forge, the shades in the graveyard give some too. You spend it at the big tree.' },
+    lacrime: { nome: 'Tears', parole: ['tears', 'tear', 'Tears'], testo: 'What the witch wants for waking a trait. In the graveyard, the shade of the boss who brought you a companion leaves tears for that companion. The ones for {lui} and {lei} come from the shade of the Glass Queen.' },
     gear: { nome: 'Gear', parole: ['Gear', 'gear'], testo: 'Weapons and armour. Buy them from the merchant, then wear them at the wardrobe at home.' },
     buff: { nome: 'Buff', parole: ['buffs'], testo: 'Powers you pick after each floor. They last until the end of the run.' },
     run: { nome: 'Run', parole: ['run'], testo: 'One climb of the tower, until you win or fall. Gold, essence, gear and skills stay with you anyway.' },
@@ -56,6 +57,7 @@ TESTI.en.grafica = {
     parata: { nome: 'Parry', parole: ['Parry', 'parry', 'parries', 'parried'], testo: 'Stop the bar on the green: nobody gets hurt and {percentoRimanda}% of the hit goes back as pure damage, breaking 1 glass. On the gold ticks: {assassino} takes {percentoBlocco}% of it. Miss: {percentoLui}% to him and {percentoProtetto}% to whoever he was protecting, who gets furious and acts sooner. If he was protecting himself he takes {percentoSolo}%.' },
     filo: { nome: 'Edge', parole: ['Edge'], testo: '{assassino} earns it with parries, up to {massimoFilo}, and Execution spends it all. It lasts until the end of the fight.' },
     puro: { nome: 'Pure damage', parole: ['pure damage'], testo: 'Nothing makes it smaller and nothing makes it bigger: not glass, not shields, not armour, not critical hits.' },
+    maledetto: { nome: 'Cursed', parole: ['curses', 'cursed', 'Cursed'], testo: 'A curse from {chierica}: the enemy takes +{percentoMaledetto}% damage until the end of their next {turniMaledetto} turns. Another curse starts the count again, it doesn\'t add up.' },
     fuoriTurno: { nome: 'Out of turn', parole: ['out of turn'], testo: '{gladiatrice} strikes without waiting for her turn: at any enemy that hits {pietra}, or {lui} if {pietra} isn\'t there or is down, and with My Turn. It recharges on her turn. With Ambush, the next {usiAgguato} are sure crits.' },
   },
   cose: {
@@ -63,6 +65,7 @@ TESTI.en.grafica = {
     strada: 'The road', pozioni: 'Shelf', libri: 'Books', armi: 'Weapon rack', letto: 'Bed', camino: 'Fireplace', piatti: 'Table', lettoRosa: 'Bed', lettoVuoto: 'Bed', armadio: 'Wardrobe', giochi: 'Toys',
     borgoVisitato: 'Sign', locanda: 'Sign', completo: 'The inn', bancarella: 'Souvenir stall', panchina: 'Bench', cappelli: 'Hats', manichino: 'Dummy',
     bimbo: 'A kid in the front row', lapide: 'A gravestone', ordine: 'A sheet pinned to the wall', targa: 'A brass plate', suonatori: 'An empty stool', fontana: 'The fountain', reclami: 'Complaints box', manifesto: 'A poster', alberoSecco: 'A withered tree', cimitero: 'Sign', lapidi: 'Two small stones',
+    calderone: 'Cauldron', sfera: 'Crystal ball', gatto: 'A black cat', barattoli: 'Jars', libriStrega: 'Books', specchioStrega: 'A mirror',
   },
   cartelli: {
     torre: 'THE TOWER. One wish at the top. Please wipe your feet on the way out.',
@@ -82,6 +85,12 @@ TESTI.en.grafica = {
     alberoSecco: ['A withered tree. Brown leaves, whatever the season. It seems to be waiting for something.', 'A withered tree. Brown leaves, whatever the season. It seems to be waiting for something.', 'A withered tree. Brown leaves, whatever the season. It seems to be waiting for something.', 'A withered tree. The gravedigger next to it looks at the tree, then at you, then at the tree again.'],
     cimitero: 'GRAVEYARD. Closed graves: guest not here yet. Open graves: guest just stepped out.',
     lapidi: 'Two small stones, with no names. Somebody still brings flowers.',
+    calderone: 'Something green is boiling. It smells of soup. It is soup.',
+    sfera: 'A crystal ball. It shows a staircase, seen from very far below.',
+    gatto: 'A black cat. It looks at an empty spot next to you, and purrs.',
+    barattoli: 'Jars, with names on the labels. Some labels are blank. Those are the ones without any dust.',
+    libriStrega: 'Diaries, one for each person in the village. A few have every page torn out but the last.',
+    specchioStrega: 'A mirror. {lui} is standing up very straight in it. So is {lei}.',
     pozzo: 'You look down the well. The bucket has a hole. The village only has the one bucket.',
     botte: 'A barrel. It smells of pickles. It might be the fanciest thing in the village.',
     cassa: 'A crate. Empty, but well built.',
@@ -144,6 +153,8 @@ TESTI.en.grafica = {
       ['I closed for years. People only wanted horseshoes. Nobody here has a horse.', 'Everything breaks if you hit the right spot. I teach the right spot. It costs gold.', 'I missed the noise. My neighbours, the turnips, did not.']] },
     becchino: { nome: ['Gravedigger'], frasi: [
       ['The closed graves are for the ones you haven\'t beaten yet. I dig them early. I like to get ahead.', 'The shades are about as strong as you are. So train harder. Or don\'t, it comes to the same thing.', 'If you lose down there, you don\'t stay down there. I have enough work as it is.']] },
+    strega: { nome: ['Witch'], frasi: [
+      ['Come closer. Not that close. There. Who shall we wake up today?', 'I don\'t put anything in there. I only say it out loud, and then you can\'t un-know it.', 'You can put them back to sleep whenever you like. I keep the tears cool.', 'The cat doesn\'t bite. It only counts people. It always gets it wrong.']] },
     liutaia: { nome: ['Lute player'], frasi: [
       ['We\'ve always been a duo. The third stool? It came with the other two.', 'We take requests! Not that one. That one needs a drum.']] },
     flautista: { nome: ['Flute player'], frasi: [
@@ -206,6 +217,8 @@ TESTI.en.grafica = {
     regina: ['When the last piece broke, she asked for a hug. A queen.', 'I gave her one. She holds on tight. I think I\'ve got another broken rib.', 'Her wish was to never get hurt again. It worked. Nobody could get near her.', 'It sounds like a good wish. If you ask it for somebody else, I mean.', 'For who?', 'Nobody. In general. ...For you I\'d ask for a helmet.', 'I\'d rather have the hug. Mind the rib.'],
     astronoma: ['It\'s dark outside. Properly dark. Look how many there are.', 'She told us "finally". I think it was a thank you.', 'Somebody wished for the best day of their life to never end. And it didn\'t.', 'That doesn\'t sound so bad.', 'It was always the same evening. Nobody ever got to say "see you tomorrow".', 'I like tomorrow. You\'re usually in it.', 'Usually? ...Go to sleep, {lui}. See you tomorrow.'],
     forgia: ['You hear hammering by the pond. The blacksmith is back, and can temper the party to land far more critical hits.'],
+    strega: ['A light has come on in the graveyard, at the end of the first path. It wasn\'t there yesterday. Somebody is stirring soup.'],
+    incontro: ['Mind the step.', 'What step?', 'There isn\'t one. But everybody lifts their foot. It tells me a lot.', 'This house wasn\'t here yesterday.', 'It was. You two never had a reason to look. I wake up the things people hide. Everyone has three they\'ve never told anybody.', 'Like what?', 'Your Priestess, so kind, would bleed to see a monster suffer. And you two are hiding the same one. At the top of the stairs. I don\'t touch that one.', 'She means the boots.', 'I don\'t want gold. I want tears. The shades out there cry them when they fall. Each one cries for whoever it brought you.', 'And who cries for us?', 'The Glass Queen, last night. Here: a couple each, for one thing each. After these, you make her cry yourselves.'],
     cimitero: ['There you are. The two who keep me working overtime.', 'Us?', 'Nobody ever dies in this village. Quiet job. Then guardians started coming down from the tower. Kings. A colossus! Have you ever dug a hole for a colossus?', 'Where did you even put them all?', 'In the graveyard, past the withered tree. One grave each, very tidy. But at night their shades get up, and they ask for you two.', 'To say hello?', 'To hit you. Look, the tree has woken up. Touch the trunk and it will let you through.'],
     cresciuto: ['The village has grown! The shop is bigger, and its new gear is the strongest yet.'],
     ricco: ['The village is a little city now! Paved streets, a band, and a fountain with two faces you know.'],
@@ -230,7 +243,7 @@ TESTI.it.grafica = {
   menu: 'Menu', salta: 'Salta', schermoIntero: 'Schermo intero', personaggiTesto: 'Nomi, kit e chi sei tu.', nonOra: 'Non ora',
   aiutoTocco: 'Cammina con la croce, oppure tocca il punto in cui vuoi andare. A serve a parlare e a usare le cose. La torre è a nord. Difficile non vederla.',
   aiutoTasti: 'Cammina con le frecce, oppure clicca il punto in cui vuoi andare. Spazio serve a parlare e a usare le cose, Esc apre il menu. La torre è a nord. Difficile non vederla.',
-  luoghi: { borgo: 'Il villaggio', negozio: 'Negozio', casa: 'Casa', casetta: 'Casetta', emporio: 'Emporio', cimitero: 'Il cimitero' },
+  luoghi: { borgo: 'Il villaggio', negozio: 'Negozio', casa: 'Casa', casetta: 'Casetta', emporio: 'Emporio', cimitero: 'Il cimitero', casaStrega: 'La casa della strega' },
   toccaPerChiudere: 'Tocca per chiudere',
   parata: { perfetta: 'Perfetta!', blocco: 'Bloccato', fallita: 'Mancata', punta: '{chi} punta {altro}. Lui se ne accorge!' },
   glossario: {
@@ -252,6 +265,7 @@ TESTI.it.grafica = {
     ritardo: { nome: 'Ritardo', parole: ['ritarda'], testo: 'Il nemico scende nella fila dei turni, quindi agisce più tardi.' },
     protegge: { nome: 'Protegge', parole: ['protegge'], testo: 'Con Guardia, {lui} prende un colpo diretto a {lei}. Scatta da sola e si ricarica al suo turno.' },
     essenza: { nome: 'Essenza', parole: ['essenza'], testo: 'Arriva da guardiani e boss, soprattutto la prima volta che li battete, e dai buff che si vendono quando battete un boss. Dopo la Fucina ne danno anche le ombre del cimitero. Si spende al grande albero.' },
+    lacrime: { nome: 'Lacrime', parole: ['lacrime', 'lacrima', 'Lacrime'], testo: 'Quello che vuole la strega per svegliare un tratto. Nel cimitero, l\'ombra del boss che vi ha portato un compagno lascia lacrime per quel compagno. Quelle per {lui} e {lei} le lascia l\'ombra della Regina di vetro.' },
     gear: { nome: 'Gear', parole: ['Gear', 'gear'], testo: 'Armi e armature. Si comprano dal mercante e si indossano all\'armadio di casa.' },
     buff: { nome: 'Buff', parole: ['buff'], testo: 'Poteri che scegliete dopo ogni piano. Durano fino alla fine della run.' },
     run: { nome: 'Run', parole: ['run'], testo: 'Una salita della torre, finché non vincete o cadete. Oro, essenza, gear e skill vi restano comunque.' },
@@ -265,6 +279,7 @@ TESTI.it.grafica = {
     parata: { nome: 'Parata', parole: ['Parata', 'parata', 'pararlo', 'para'], testo: 'Ferma la barra sul verde: nessuno si fa male e il {percentoRimanda}% del colpo torna indietro come danno puro, e rompe 1 vetro. Sulle barrette d\'oro: {assassino} ne prende il {percentoBlocco}%. Se sbagli: {percentoLui}% a lui e {percentoProtetto}% a chi proteggeva, che si infuria e agisce prima. Se proteggeva sé stesso, lui prende il {percentoSolo}%.' },
     filo: { nome: 'Filo', parole: ['Filo'], testo: '{assassino} lo guadagna con le parate, fino a {massimoFilo}, ed Esecuzione lo spende tutto. Resta fino a fine scontro.' },
     puro: { nome: 'Danno puro', parole: ['danno puro', 'danni puri'], testo: 'Niente lo riduce e niente lo aumenta: né il vetro, né gli scudi, né l\'armatura, né i critici.' },
+    maledetto: { nome: 'Maledetto', parole: ['maledice', 'maledetto', 'maledetti'], testo: 'Una maledizione di {chierica}: il nemico subisce +{percentoMaledetto}% danni fino alla fine dei suoi prossimi {turniMaledetto} turni. Un\'altra maledizione fa ripartire il conto, non si somma.' },
     fuoriTurno: { nome: 'Fuori turno', parole: ['fuori turno'], testo: '{gladiatrice} colpisce senza aspettare il suo turno: chi colpisce {pietra}, o {lui} se {pietra} non c\'è o è a terra, e con Tocca a me. Si ricarica al suo turno. Con Agguato i prossimi {usiAgguato} sono critici sicuri.' },
   },
   cose: {
@@ -272,6 +287,7 @@ TESTI.it.grafica = {
     strada: 'La strada', pozioni: 'Scaffale', libri: 'Libri', armi: 'Rastrelliera', letto: 'Letto', camino: 'Camino', piatti: 'Tavola', lettoRosa: 'Letto', lettoVuoto: 'Letto', armadio: 'Armadio', giochi: 'Giocattoli',
     borgoVisitato: 'Cartello', locanda: 'Cartello', completo: 'La locanda', bancarella: 'Bancarella', panchina: 'Panchina', cappelli: 'Cappelli', manichino: 'Manichino',
     bimbo: 'Un bambino in prima fila', lapide: 'Una lapide', ordine: 'Un foglio appeso al muro', targa: 'Una targa d\'ottone', suonatori: 'Uno sgabello vuoto', fontana: 'La fontana', reclami: 'Cassetta dei reclami', manifesto: 'Un manifesto', alberoSecco: 'Un albero spento', cimitero: 'Cartello', lapidi: 'Due pietre piccole',
+    calderone: 'Calderone', sfera: 'Sfera di cristallo', gatto: 'Un gatto nero', barattoli: 'Barattoli', libriStrega: 'Libri', specchioStrega: 'Uno specchio',
   },
   cartelli: {
     torre: 'LA TORRE. In cima, un desiderio. Si prega di pulirsi i piedi all\'uscita.',
@@ -291,6 +307,12 @@ TESTI.it.grafica = {
     alberoSecco: ['Un albero spento. Foglie marroni in ogni stagione. Ha l\'aria di aspettare qualcosa.', 'Un albero spento. Foglie marroni in ogni stagione. Ha l\'aria di aspettare qualcosa.', 'Un albero spento. Foglie marroni in ogni stagione. Ha l\'aria di aspettare qualcosa.', 'Un albero spento. Il becchino lì accanto guarda l\'albero, poi guarda voi, poi di nuovo l\'albero.'],
     cimitero: 'CIMITERO. Tombe chiuse: ospite non ancora arrivato. Tombe aperte: ospite uscito un attimo.',
     lapidi: 'Due pietre piccole, senza nome. Qualcuno porta ancora i fiori.',
+    calderone: 'Bolle qualcosa di verde. Sa di zuppa. È zuppa.',
+    sfera: 'Una sfera di cristallo. Si vede una scala, da molto in basso.',
+    gatto: 'Un gatto nero. Guarda un punto vuoto accanto a voi, e fa le fusa.',
+    barattoli: 'Barattoli, con un nome su ogni etichetta. Alcune sono bianche. Sono gli unici senza polvere.',
+    libriStrega: 'Diari, uno per ogni persona del villaggio. Di qualcuno resta solo l\'ultima pagina.',
+    specchioStrega: 'Uno specchio. {lui} ci sta dentro molto dritto. Anche {lei}.',
     pozzo: 'Guardi nel pozzo. Il secchio è bucato. Il villaggio ha solo quel secchio.',
     botte: 'Una botte. Sa di sottaceti. Forse è la cosa più elegante del villaggio.',
     cassa: 'Una cassa. Vuota, ma fatta bene.',
@@ -353,6 +375,8 @@ TESTI.it.grafica = {
       ['Ho chiuso per anni. Volevano solo ferri di cavallo. Qui nessuno ha un cavallo.', 'Si rompe tutto, se colpisci il punto giusto. Io insegno il punto giusto. Si paga in oro.', 'Mi mancava il rumore. Alle mie vicine, le rape, no.']] },
     becchino: { nome: ['Becchino'], frasi: [
       ['Le tombe chiuse sono per chi non avete ancora battuto. Le scavo prima, così mi porto avanti.', 'Le ombre sono forti più o meno quanto voi. Quindi allenatevi. O non allenatevi, che è lo stesso.', 'Chi perde laggiù non resta laggiù. Ho già abbastanza lavoro così.']] },
+    strega: { nome: ['Strega'], frasi: [
+      ['Avvicinatevi. Non così tanto. Ecco. Chi svegliamo oggi?', 'Io non ci metto niente. Lo dico soltanto ad alta voce, e dopo non si può più non saperlo.', 'Potete farli riaddormentare quando volete. Le lacrime ve le tengo in fresco.', 'Il gatto non morde. Conta le persone, e basta. Sbaglia sempre.']] },
     liutaia: { nome: ['Suonatrice di liuto'], frasi: [
       ['Siamo sempre stati in due. Il terzo sgabello? Era insieme agli altri.', 'Suoniamo a richiesta! Quella no. Per quella ci vuole un tamburo.']] },
     flautista: { nome: ['Suonatore di flauto'], frasi: [
@@ -414,6 +438,8 @@ TESTI.it.grafica = {
     regina: ['Quando si è rotto l\'ultimo pezzo, ha chiesto un abbraccio. Una regina.', 'Gliel\'ho dato. Stringe forte. Mi sa che ho un\'altra costola rotta.', 'Il suo desiderio era non farsi più male. Ha funzionato. Nessuno le si poteva avvicinare.', 'Sembra un bel desiderio. Se lo chiedi per qualcun altro, dico.', 'Per chi?', 'Per nessuno. In generale. ...Per te chiederei un elmo.', 'Preferisco l\'abbraccio. Attento alla costola.'],
     astronoma: ['Fuori è buio. Buio sul serio. Guarda quante sono.', 'Ci ha detto "finalmente". Mi sa che era un grazie.', 'Qualcuno ha chiesto che il giorno più bello della sua vita non finisse mai. E non è finito.', 'Detta così non sembra male.', 'Era sempre la stessa sera. Nessuno poteva più dire "a domani".', 'A me domani piace. Di solito ci sei tu.', 'Di solito? ...Vai a dormire, {lui}. A domani.'],
     forgia: ['Dallo stagno arrivano colpi di martello. Il fabbro ha riaperto, e può temprare il party per fare molti più critici.'],
+    strega: ['Nel cimitero si è accesa una luce, in fondo al primo vialetto. Ieri non c\'era. Qualcuno sta mescolando una zuppa.'],
+    incontro: ['Attenti al gradino.', 'Quale gradino?', 'Non c\'è. Però il piede lo alzano tutti. Dice molto.', 'Questa casa ieri non c\'era.', 'C\'era. Voi due non avevate motivo di guardare. Io sveglio quello che la gente nasconde. Ognuno ha tre cose che non ha mai detto a nessuno.', 'Tipo?', 'La vostra Sacerdotessa, così gentile, si farebbe sanguinare pur di veder soffrire un mostro. E voi due nascondete la stessa cosa. In cima alle scale. Quella io non la tocco.', 'Parla degli stivali.', 'Oro non ne voglio. Voglio lacrime. Le ombre qui fuori le piangono quando cadono. Ognuna piange per chi vi ha portato.', 'E per noi chi piange?', 'La Regina di vetro, stanotte. Tenete: un paio a testa, per una cosa a testa. Dopo queste, la fate piangere voi.'],
     cimitero: ['Ah, eccovi. I due che mi fanno fare gli straordinari.', 'Noi?', 'Nel villaggio non muore mai nessuno. Un lavoro tranquillo. Poi dalla torre sono cominciati ad arrivare guardiani. Re. Un colosso! Avete mai scavato una buca per un colosso?', 'Ma dove li ha messi tutti?', 'Al cimitero, oltre l\'albero spento. Una tomba per uno, tutto in ordine. Solo che di notte le loro ombre si alzano, e chiedono di voi due.', 'Per salutarci?', 'Per picchiarvi. Guardate, l\'albero si è svegliato. Toccate il tronco e vi fa passare.'],
     cresciuto: ['Il villaggio è cresciuto! Il negozio si è allargato e il gear nuovo è il più forte di sempre.'],
     ricco: ['Il villaggio adesso è una piccola città! Strade lastricate, musica dal vivo e una fontana con due facce che conoscete.'],

@@ -8,7 +8,8 @@ const REGIONI = Object.keys(DATI.regioni), seme = () => Math.floor(Math.random()
 // Regione in cui si è, potenziamenti, squadra
 const TAPPE = [['arena', 'arrivo', 'C+R'], ['arena', 'metà', 'C+B'], ['arena', 'tutto', 'R+B'], ['castello', 'metà', 'C+L'], ['castello', 'tutto', 'C+R'], ['osservatorio', 'arrivo', 'C+R'],
                ['osservatorio', 'metà', 'C+B'], ['osservatorio', 'tutto', 'C+R'], ['osservatorio', 'tutto', 'C+L'], ['osservatorio', 'tutto', 'C+E'], ['osservatorio', 'tutto', 'R+E'],
-               ['osservatorio', 'arrivo', 'C+R+L'], ['osservatorio', 'metà', 'C+R+B'], ['osservatorio', 'tutto', 'C+L+B'], ['osservatorio', 'tutto', 'R+L+B'], ['osservatorio', 'tutto', 'C+R+E']];
+               ['osservatorio', 'arrivo', 'C+R+L'], ['osservatorio', 'metà', 'C+R+B'], ['osservatorio', 'tutto', 'C+L+B'], ['osservatorio', 'tutto', 'R+L+B'], ['osservatorio', 'tutto', 'C+R+E'],
+               ['osservatorio', 'tutto + 1 tratto', 'C+R+L'], ['osservatorio', 'tutto + tratti', 'C+R+L'], ['osservatorio', 'tutto + tratti', 'R+L+B'], ['osservatorio', 'tutto + tratti', 'C+R+E']];
 
 function party(R, [regione, caso, squadra], finita = false) {
   const p = conCompagni(CASI(R, regione)[caso], squadra), fino = REGIONI.indexOf(regione) + finita;
@@ -30,9 +31,9 @@ function sfida(R, p, tipo, nome) {
   throw new Error('sfida infinita');
 }
 // Una squadra incontra solo le ombre delle regioni finite; quelle dell'ultima regione le vede solo chi ha tutto
-const incontra = (R, tipo, [regione, caso]) => REGIONI.indexOf(R.postoCapo(tipo).regione) < REGIONI.indexOf(regione) + (regione === 'osservatorio' && caso === 'tutto');
+const incontra = (R, tipo, [regione, caso]) => REGIONI.indexOf(R.postoCapo(tipo).regione) < REGIONI.indexOf(regione) + (regione === 'osservatorio' && caso.startsWith('tutto'));
 function misura({ tipo, nome, tappa, n }) {
-  const R = creaRegole(DATI), p = party(R, tappa, tappa[1] === 'tutto'), esiti = Array.from({ length: n }, () => sfida(R, p, tipo, nome));
+  const R = creaRegole(DATI), p = party(R, tappa, tappa[1].startsWith('tutto')), esiti = Array.from({ length: n }, () => sfida(R, p, tipo, nome));
   const vinte = esiti.filter(e => e.vinta).length / n, round = esiti.reduce((t, e) => t + e.round, 0) / n;
   return { vinte, round, essenza: vinte * R.premioOmbra(p, tipo) / round * 100 };
 }
