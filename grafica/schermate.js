@@ -4,7 +4,7 @@
 class Foglio extends Mattoni {
   constructor(scena, profondita) { super(scena, profondita); this.tocchi = []; }
   ripulisci(x, y, largo) { this.pulisci(); this.tocchi = []; this.visti = new Set(); Object.assign(this, { x, y, largo }); }
-  tocca(px, py) { return this.tocchi.find(t => px >= t.x && px < t.x + t.l && py >= t.y && py < t.y + t.a); }
+  tocca(px, py) { return this.tocchi.find(t => !t.ferma && px >= t.x && px < t.x + t.l && py >= t.y && py < t.y + t.a); }
 
   centrata(x, y, l, testo, colore, scala = 1) { return this.testo(x + Math.floor((l - this.larga(testo) * scala) / 2), y, testo, colore, scala); }
   titolo(testo, colore = ASPETTO.colori.oro) {
@@ -33,11 +33,11 @@ class Foglio extends Mattoni {
     if (icona) this.icona(x + 7, y + 6, icona);
     elenco.forEach(([t, c, parole = []], i) => {
       this.testo(x + 8 + (icona && i < n ? 18 : 0), y + 8 + i * 14, t, c);
-      this.sottolinea(x + 8, y + 8 + i * 14, parole, (zona, id) => this.tocchi.push({ ...zona, azione: () => this.scena.spiegazione.apri(id, partita) }));
+      this.sottolinea(x + 8, y + 8 + i * 14, parole, (zona, id) => this.tocchi.push({ ...zona, parola: id, azione: () => this.scena.spiegazione.apri(id, partita) }));
     });
     coda.forEach((t, i) => this.testo(x + 8, y + a - 6 - (coda.length - i) * 14, t, colore ?? (fatta ? C.bene : spenta ? C.male : C.oro)));
     teste.forEach((tipo, i) => this.ritratto(x + 8 + i * 24, y + a - 28, { tipo, lato: 'nemici' }));
-    if (azione && !spenta && !fatta) this.tocchi.push({ x, y, l, a, azione });
+    if (azione) this.tocchi.push({ x, y, l, a, azione, ferma: !!(spenta || fatta) });   // ferma: ci passa solo il cursore del controller, per leggerla
     this.y += a + 6;
   }
   bottone(x, y, l, a, testo, azione, { pericolo, vivo, icona, spento } = {}) {
@@ -46,7 +46,7 @@ class Foglio extends Mattoni {
     this.scheda(x, y, l, a, pericolo ? C.pericolo : spento ? C.spento : C.scheda, vivo ? C.bordoVivo : pericolo ? C.male : 0x8a93bd, this.fondo, vivo ? 2 : 1);
     if (icona) this.icona(X, y + Math.floor(a / 2) - 6, icona);
     if (testo) this.testo(X + (icona ? 18 : 0), y + Math.floor(a / 2) - 5, testo, spento ? C.tenue : C.testo);
-    if (!spento) this.tocchi.push({ x, y, l, a, azione });
+    this.tocchi.push({ x, y, l, a, azione, bottone: true, vivo, ferma: !!spento });
   }
   // Pulsanti in fila, a capo quando non ci stanno, centrati
   fila(voci, a = 34) {
@@ -325,6 +325,7 @@ class Schermate extends Phaser.Scene {
       f.y += 4;
       f.paragrafo(this.v('fileTesto'), undefined, true);
       f.fila([{ testo: this.v('esporta'), azione: () => this.esporta() }, { testo: this.v('importa'), azione: async () => {
+        if (Controller.negato()) return;
         this.daCaricare = await Salvataggio.importa();
         if (this.luogo !== 'menu') return;
         if (this.daCaricare) this.vai('sostituisci'); else this.esito('villaggio.fileSbagliato', {}, true);
@@ -332,8 +333,20 @@ class Schermate extends Phaser.Scene {
       this.rigaDrive(f, p);
       f.fila([{ testo: TESTI[p.lingua].sigla, azione: () => p.cambiaLingua() },
         document.fullscreenEnabled && { testo: p.t('grafica.schermoIntero'), icona: 'schermo', azione: schermoIntero },
+        !!navigator.getGamepads && { testo: p.t('grafica.controller.titolo'), azione: () => this.vai('controlli') },
         !dalTitolo && { testo: p.t('grafica.iniziale.torna'), azione: () => this.vai('titolo') }]);
     }, this.base);
+  }
+  // Che cosa fa ogni tasto del controller. Si sceglie un'azione e si preme il tasto nuovo
+  controlli(f, p) {
+    const t = (k, x) => p.t('grafica.controller.' + k, x), attesa = Controller.ascolta?.azione;
+    this.pagina(t('titolo'), () => {
+      f.paragrafo(t(Controller.collegato ? 'pronto' : 'nessuno'), Controller.collegato ? ASPETTO.colori.bene : ASPETTO.colori.oro);
+      f.paragrafo(t('testo'));
+      f.colonne(Tasti.AZIONI.map(azione => () => f.carta({ titolo: t('azioni.' + azione), scelta: azione === attesa, stato: azione === attesa ? t('premi') : Controller.nome(azione),
+        azione: () => { Controller.ascolta = azione === attesa ? null : { azione, finoA: performance.now() + ASPETTO.controller.attesa }; this.rifai(); } })), 190);
+      f.fila([{ testo: t('ripristina'), spento: !Tasti.cambiati, azione: () => { Tasti.ripristina(); this.rifai(); } }]);
+    }, 'menu');
   }
   rigaDrive(f, { autosave: a, lingua }) {
     if (!a.drive) return;
@@ -583,7 +596,8 @@ class Schermate extends Phaser.Scene {
         f.icona(x + l - 21 - f.larga(String(costo)), y + 5, 'essenza');
       }
       nomi[i].forEach((r, k) => f.centrata(x, y + 37 + k * 14, l, r, spento ? C.tenue : C.testo));
-      f.tocchi.push({ x, y, l, a, azione: () => { this.nodo = id; this.rifai(); } });
+      const apri = () => { this.nodo = id; this.rifai(); };
+      f.tocchi.push({ x, y, l, a, azione: apri, primo: scelto, sopra: apri, conferma: R.sbloccabile(pr, id) && (() => this.sbloccaNodo(id)) });   // con il controller basta passarci sopra per leggerlo
     });
     f.y = cima + (Math.max(...nodi.map(id => posti[id][1])) + 1) * (a + passo) - passo;
   }
@@ -592,8 +606,9 @@ class Schermate extends Phaser.Scene {
     const { partita: p } = this, pr = p.progressi, { costo, regione, stat } = D.nodi[id], prima = R.nodoPrecedente(id), fatta = pr.nodi.includes(id), chiuso = prima && !pr.nodi.includes(prima), manca = costo - pr.essenza, pronto = R.sbloccabile(pr, id);
     f.carta({ titolo: p.t(`nodi.${id}.nome`), mosse: true, righe: [{ testo: p.t(`nodi.${id}.testo`, R.valoriNodo(id)), colore: ASPETTO.colori.testo }], icona: stat ? null : ASPETTO.albero.icone[id] || 'altro', fatta, spenta: !fatta && !pronto,
       stato: fatta ? this.v('sbloccato') : !R.nodoAperto(pr, id) ? this.v('richiedeRegione', { regione: p.nomeRegione(regione) }) : chiuso ? this.v('richiede', { nodo: p.t(`nodi.${prima}.nome`) }) : manca > 0 ? this.v('mancaEssenza', { costo, manca }) : '' });
-    if (pronto) f.bottone(f.x, f.y, f.largo, 40, this.v('sblocca', { costo }), () => { if (R.sblocca(pr, id)) { Effetti.fai('sblocca'); p.salva(); this.rifai(); } }, { vivo: true, icona: 'essenza' });
+    if (pronto) f.bottone(f.x, f.y, f.largo, 40, this.v('sblocca', { costo }), () => this.sbloccaNodo(id), { vivo: true, icona: 'essenza' });
   }
+  sbloccaNodo(id) { if (R.sblocca(this.partita.progressi, id)) { Effetti.fai('sblocca'); this.partita.salva(); this.rifai(); } }
 
   // Un campo vero del browser, messo sopra al disegno: così sul telefono si apre la tastiera. fermo: sta nella parte che non scorre
   scrivi({ x, y, l, a, fermo }, valore, predefinito, fatto) {
