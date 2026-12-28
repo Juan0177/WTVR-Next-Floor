@@ -70,7 +70,8 @@ test('squadra: quattro al massimo, John e Jane sempre dentro, si cambia solo lib
 
 test('i kit si leggono anche per chi resta al villaggio, in tutte e due le lingue', () => {
   const p = progressi(['chierica', 'pietra']);
-  p.reclute.push('assassino');                 // la regione che lo fa arrivare non c'è ancora
+  p.vinti.astronoma = p.gear.lamaMeridiana = 1;
+  assert.ok(R.accogli(p, 'assassino'));
   for (const id of Object.keys(DATI.personaggi)) {
     const s = R.runDiProva(p, id), { skill, passiva } = DATI.personaggi[id];
     assert.ok(R.unita(s, id));
@@ -201,7 +202,7 @@ test('buff: lame larghe, ti copro io, tempismo e taglio netto', () => {
 });
 
 test('i buff della Gladiatrice escono solo se è nel party', () => {
-  const suoi = Object.keys(DATI.buff).filter(id => DATI.buff[id].per === 'gladiatrice'), visti = compagni => {
+  const suoi = Object.keys(DATI.buff).filter(id => DATI.buff[id].per === 'gladiatrice' && [undefined, 'castello'].includes(DATI.buff[id].regione)), visti = compagni => {
     const fuori = new Set();
     for (let i = 0; i < 300; i++) {
       const s = R.nuovaRun(i, progressi(compagni), false, 'castello');

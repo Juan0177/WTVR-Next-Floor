@@ -194,7 +194,7 @@ test('buff: passaparola, carbone buono, buon tiraggio; esplosione e cenere valgo
 });
 
 test('i suoi buff escono solo se è nel party, e con lui bastano le braci per esplosione e cenere', () => {
-  const suoi = [...Object.keys(DATI.buff).filter(id => DATI.buff[id].per === 'fuochista'), 'esplosione', 'cenere'].sort(), visti = compagni => {
+  const suoi = [...Object.keys(DATI.buff).filter(id => DATI.buff[id].per === 'fuochista' && [undefined, 'castello'].includes(DATI.buff[id].regione)), 'esplosione', 'cenere'].sort(), visti = compagni => {
     const fuori = new Set();
     for (let i = 0; i < 400; i++) {
       const s = R.nuovaRun(i, progressi(compagni), false, 'castello');
