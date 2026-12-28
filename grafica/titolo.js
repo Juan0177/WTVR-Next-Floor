@@ -13,7 +13,7 @@ class Titolo extends Phaser.Scene {
     this.attivo = true;
     this.scene.setVisible(true);
     this.scene.get('stanza').scene.setVisible(false);   // coperta del tutto: inutile disegnarla
-    const { progressi } = this.scene.get('stanza').partita, come = JSON.stringify([this.gruppo(), progressi.vinti, R.regioniAperte(progressi)]);
+    const { progressi } = this.scene.get('stanza').partita, come = JSON.stringify([this.gruppo(), progressi.vinti, R.regioniAperte(progressi), R.livelloVillaggio(progressi)]);
     if (this.formato === formato && this.come === come) return;   // è cambiata solo la lingua o la voce scelta
     Object.assign(this, { formato, come, progressi });
     this.costruisci();
@@ -33,17 +33,18 @@ class Titolo extends Phaser.Scene {
     this.pezzi = [];
     this.battito = this.prossimo = 0;
     const T = ASPETTO.titolo, { largo, alto, titolo: { terra, torre, luna, eroi, logo, borgo } } = this.formato, g = this.disegno.fondo.clear();
+    const livello = R.livelloVillaggio(this.progressi), cielo = this.cielo = T.cieli[Math.min(livello, T.cieli.length) - 1];
     this.disegno.pulisci();
-    this.cameras.main.setSize(largo, alto).setBackgroundColor(T.cielo);
+    this.cameras.main.setSize(largo, alto).setBackgroundColor(cielo.fondo);
 
     const [lx, ly] = luna;
-    g.fillStyle(T.alone);
+    g.fillStyle(cielo.alone);
     for (let y = -38; y <= 38; y++) { const m = Math.floor(Math.sqrt(38 * 38 - y * y)); g.fillRect(lx - m, ly + y, m * 2, 1); }
     this.immagine('luna', lx, ly, 2, 0.5, 0.5);
     // Sempre le stesse stelle, sparse in modo regolare ma non in fila
-    this.stelle = Array.from({ length: Math.floor(largo * terra / T.stelle) }, (_, i) => {
+    this.stelle = Array.from({ length: Math.floor(largo * terra / cielo.ogni) }, (_, i) => {
       const x = Math.floor(((i + 1) * 0.61803 % 1) * largo), y = Math.floor(((i + 1) * 0.75488 % 1) * (terra - 60)), lato = i % 7 ? 1 : 2;
-      return this.metti(this.add.rectangle(x, y, lato, lato, T.stella).setOrigin(0).setVisible(Math.hypot(x - lx, y - ly) > 40), 1);
+      return this.metti(this.add.rectangle(x, y, lato, lato, cielo.stella).setOrigin(0).setVisible(Math.hypot(x - lx, y - ly) > 40), 1);
     });
     this.striscia('monti', terra - 24, 3);
     this.striscia('bosco-lontano', terra - 6, 4);
@@ -65,7 +66,7 @@ class Titolo extends Phaser.Scene {
     });
     this.nubi = T.nubi.map(([x, y, scatti], i) => ({ scatti, o: this.immagine('nube', Math.floor(largo * x), Math.floor(terra * y), i ? 6 : 10) }));   // la prima passa davanti alla torre
 
-    this.villaggio(borgo, torre, terra, capi.filter(c => c.vinto).length);
+    this.villaggio(borgo, torre, terra, capi.filter(c => c.vinto).length, livello);
     this.striscia('prato', terra + 60, 6);
     const p = this.metti(this.add.graphics(), 6);
     p.fillStyle(T.prato).fillRect(0, terra + 60, largo, alto - terra - 60);
@@ -82,9 +83,9 @@ class Titolo extends Phaser.Scene {
     this.logo(...logo);
     this.scatto();
   }
-  // Sono le stesse case del borgo in cui si cammina. Si accendono e si riempiono di luci man mano che cadono i capi
-  villaggio(dove, torre, terra, caduti) {
-    const quando = ASPETTO.titolo.borgo, C = ASPETTO.titolo.festoni, c = nome => caduti >= quando[nome];
+  // Sono le stesse case del borgo in cui si cammina. Si accendono man mano che cadono i capi; il paese cresce insieme a quello vero
+  villaggio(dove, torre, terra, caduti, livello) {
+    const { borgo, paese, festoni: C } = ASPETTO.titolo, c = nome => (nome in paese ? livello >= paese[nome] : caduti >= borgo[nome]);
     this.camini = [];
     this.fumo = [];
     this.immagine(c('albero') ? 'albero-fiorito' : 'albero', torre + dove.albero, terra + 4, 6.5, 0.5, 1);
@@ -93,6 +94,9 @@ class Titolo extends Phaser.Scene {
       if (c(id)) this.camini.push([torre + dove[id] + 45, terra - 40]);
     }
     if (c('lampioni')) for (const dx of dove.lampioni) this.immagine('lampione', torre + dx, terra + 18, 10.5, 0.5, 1);
+    if (c('locanda')) { this.immagine('locanda', torre + dove.locanda, terra + 6, 9.4, 0, 1); this.camini.push([torre + dove.locanda + 45, terra - 76]); }
+    if (c('turisti')) dove.turisti.forEach((dx, i) => this.immagine(`turista-${i % 3}`, torre + dx, terra + 24 + i % 2 * 3, 10.8).setOrigin(0.5, 1).setFlipX(dx > 0));
+    this.flash = c('turisti') && this.metti(this.add.rectangle(torre + dove.turisti[0] + (dove.turisti[0] > 0 ? -7 : 6), terra + 13, 3, 3, 0xffffff), 10.9);
     if (!c('festoni')) return;
     const g = this.metti(this.add.graphics(), 10.6);
     for (const [da, a] of dove.festoni) {     // un filo che pende, con una lampadina ogni pochi pixel
@@ -125,6 +129,7 @@ class Titolo extends Phaser.Scene {
     const T = ASPETTO.titolo, n = this.battito++, quanti = this.finestre.length / 2, a = Math.floor(n / T.piano) % (quanti + 3);
     // Dove si è già vinto la luce resta; più su qualcuno sale, arriva in cima, si aspetta un poco e si ricomincia
     for (const f of this.finestre) f.o.setVisible(f.vinto || (f.sale && f.piano <= a));
+    if (this.flash) this.flash.setVisible(n % 34 === 0 || n % 34 === 3);   // qualcuno fotografa la torre
     if (n % 6 === 0) for (const [x, y] of this.camini) this.fumo.push({ o: this.metti(this.add.rectangle(x, y, 3, 3, T.festoni.fumo).setOrigin(0), 9.5), scatti: 14 });
     this.fumo = this.fumo.filter(f => {
       f.o.setPosition(f.o.x + f.scatti % 2, f.o.y - 2);
@@ -133,7 +138,7 @@ class Titolo extends Phaser.Scene {
       f.o.destroy();
       return false;
     });
-    this.stelle.forEach((s, i) => s.setFillStyle((n + i * 13) % 47 < 5 ? T.stellaSpenta : T.stella));
+    this.stelle.forEach((s, i) => s.setFillStyle((n + i * 13) % 47 < 5 ? this.cielo.spenta : this.cielo.stella));
     for (const { o, scatti } of this.nubi) if (n % scatti === 0) o.x = o.x > this.formato.largo ? -o.width : o.x + 1;
   }
 }
