@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Combat prototype</title>
+
+<!--
+  Il file è diviso in quattro parti:
+    1. DATI        tutti i numeri di personaggi, nemici, skill e buff
+    2. TESTI       tutto ciò che si legge, in inglese e in italiano
+    3. REGOLE      il gioco vero e proprio: non sa nulla di pagina, colori, animazioni o lingua
+    4. INTERFACCIA stile, disegno a schermo e comandi
+  Per la versione in Phaser si riusano le parti 1, 2 e 3 così come sono.
+-->
+
+<script>
+/* =====================================================================
+   1. DATI: i numeri da ritoccare sono tutti qui
+   ===================================================================== */
+const DATI = {
+
+  generali: {
+    puntiIniziali: 2,          // punti abilità all'inizio di ogni scontro
+    puntiMassimi: 3,
+    energiaMassima: 100,       // l'energia serve per la ulti, è condivisa e resta tra un piano e l'altro
+    energiaBase: 10,           // guadagno per ogni attacco base
+    energiaSkill: 15,          // guadagno per ogni skill
+    energiaColpoSubito: 5,     // guadagno per ogni colpo subito da John o da Jane
+    // Intesa: +1 ogni volta che uno sfrutta ciò che ha preparato l'altro (combo). Riparte da 0 a ogni scontro
+    intesaMassima: 5,
+    intesaDanno: 0.06,         // danno in più di John e Jane per ogni livello
+    intesaUlti: 0.15,          // danno in più della ulti per ogni livello, al posto di intesaDanno. La ulti la azzera
+    energiaCombo: 5,           // energia in più a ogni combo
+    moltSbilanciato: 1.5,      // colpo di Jane su un nemico sbilanciato da John
+    fuocoDanno: 10,            // danno a inizio turno di chi è in fiamme
+    fuocoDurata: 2,            // in turni del nemico
+    critProbabilita: 0.10,     // solo John e Jane fanno critici: il danno previsto dei nemici è esatto
+    critMoltiplicatore: 1.5,
+    recuperoTraPiani: 0.25,    // parte della vita massima recuperata dopo ogni scontro
+    ritornoCaduti: 0.25,       // vita con cui torna chi era caduto
+    buffOfferti: 3,
+    curaRiposo: 0.6,           // parte della vita massima recuperata scegliendo la cura al piano di riposo
+    azioniInBarra: 6,
+    durataRound: 100,          // chi ha velocità 100 agisce una volta per round
+  },
+
+  // Il danno di ogni colpo è: attacco x molt
+  personaggi: {
+    lui: { vita: 120, attacco: 20, velocita: 100, colore: '#b9482f',
+           skill: ['fendente', 'affondo', 'spazzata'], passiva: 'guardia' },
+    lei: { vita: 80,  attacco: 16, velocita: 120, colore: '#99640c',
+           skill: ['freccia', 'marchio', 'frecciaGelida'], passiva: 'copertura' },
+  },
+
+  // skill: la prima è l'attacco base. bersaglio: 'nemico' (se ne sceglie uno) oppure 'tutti'
+  skill: {
+    fendente:  { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 1.0 },
+    affondo:   { costo: 1, bersaglio: 'nemico', molt: 1.7, moltMarchiato: 2, consumaMarchio: true },
+    spazzata:  { costo: 1, bersaglio: 'tutti', molt: 1.0, sbilancia: true },
+
+    freccia:       { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 1.0 },
+    marchio:       { costo: 1, bersaglio: 'nemico', molt: 0.5, marchia: true },
+    frecciaGelida: { costo: 1, bersaglio: 'nemico', molt: 1.25, ritardo: 40 },   // ritardo: 100 = un round intero
+  },
+
+  // Scattano da sole una volta, poi si ricaricano all'inizio del turno di chi le possiede
+  passive: {
+    guardia:   {},
+    copertura: { molt: 0.6 },
+  },
+
+  // Si lanciano in qualsiasi momento, anche tra i turni nemici, e non consumano il turno.
+  // Il danno usa la somma degli attacchi di John e Jane
+  ulti: {
+    fuocoIncrociato: { energia: 100, bersaglio: 'nemico', combinata: true, molt: 3.2,
+                       soloMarchiati: true, consumaMarchio: true },
+  },
+
+  // schema: azioni ripetute in ordine, una per turno. mira: 'caso' oppure l'id di un personaggio
+  nemici: {
+    scheletro: { vita: 60, attacco: 13, velocita: 90, mira: 'caso', colore: '#77786c',
+                 schema: ['attacco'] },
+    arciere:   { vita: 42, attacco: 12, velocita: 110, mira: 'lei', colore: '#4f7a5b',
+                 schema: ['tiro'] },
+    bruto:     { vita: 110, attacco: 18, velocita: 75, mira: 'caso', colore: '#7a4a70',
+                 schema: ['carica', 'colpoCaricato'] },
+    spettro:   { vita: 48, attacco: 10, velocita: 105, mira: 'caso', colore: '#2f7f86',
+                 schema: ['furto'] },
+    negromante: { vita: 55, attacco: 10, velocita: 80, mira: 'caso', colore: '#6b4fa3',
+                 schema: ['cura', 'attacco'] },
+    guardiano: { vita: 480, attacco: 34, velocita: 85, mira: 'caso', colore: '#3f629c',
+                 schema: ['mazzata', 'mazzata', 'evoca'], capo: true, riduzioneConEvocati: 0.5 },
+    // fase2: sotto la soglia di vita cambia schema e velocità
+    re:        { vita: 900, attacco: 34, velocita: 90, mira: 'caso', colore: '#8c2f4b',
+                 schema: ['mazzata', 'evoca', 'mazzata'], capo: true, riduzioneConEvocati: 0.5,
+                 fase2: { soglia: 0.5, velocita: 100, schema: ['evocaNegromante', 'carica', 'colpoCaricato', 'mazzata'] } },
+  },
+
+  azioniNemici: {
+    attacco:       { tipo: 'colpo', molt: 1.0 },
+    tiro:          { tipo: 'colpo', molt: 1.0 },
+    carica:        { tipo: 'carica' },
+    colpoCaricato: { tipo: 'colpo', molt: 2.4 },
+    mazzata:       { tipo: 'colpo', molt: 1.0 },
+    furto:         { tipo: 'colpo', molt: 1.0, rubaPunti: 1 },
+    // riserva: azione usata quando quella prevista non serve (nessun ferito da curare, troppi evocati in campo)
+    cura:          { tipo: 'cura', cura: 25, riserva: 'attacco' },
+    evoca:         { tipo: 'evoca', chi: 'scheletro', massimo: 2, riserva: 'mazzata' },
+    evocaNegromante: { tipo: 'evoca', chi: 'negromante', massimo: 2, riserva: 'mazzata' },
+  },
+
+  // A ogni piano esce a caso uno dei gruppi (massimo 3 nemici).
+  // vita e danno moltiplicano i valori base di tutti i nemici del gruppo
+  piani: [
+    { gruppi: [
+      { nemici: ['scheletro', 'scheletro'],            vita: 1.3, danno: 1.0 },
+      { nemici: ['scheletro', 'arciere'],              vita: 1.4, danno: 1.0 },
+      { nemici: ['arciere', 'arciere'],                vita: 1.6, danno: 0.8 },
+      { nemici: ['bruto'],                             vita: 2.2, danno: 0.8 },
+      { nemici: ['spettro', 'scheletro'],              vita: 1.4, danno: 1.0 },
+    ] },
+    { gruppi: [
+      { nemici: ['scheletro', 'scheletro', 'arciere'], vita: 1.2, danno: 1.0 },
+      { nemici: ['scheletro', 'scheletro', 'scheletro'], vita: 1.2, danno: 1.0 },
+      { nemici: ['bruto', 'scheletro'],                vita: 1.6, danno: 1.0 },
+      { nemici: ['arciere', 'scheletro', 'arciere'],   vita: 1.2, danno: 0.8 },
+      { nemici: ['scheletro', 'scheletro', 'negromante'], vita: 1.1, danno: 1.0 },
+      { nemici: ['spettro', 'arciere', 'spettro'],     vita: 1.2, danno: 0.7 },
+    ] },
+    { gruppi: [
+      { nemici: ['bruto', 'arciere'],                  vita: 1.7, danno: 1.3 },
+      { nemici: ['bruto', 'bruto'],                    vita: 1.6, danno: 1.0 },
+      { nemici: ['scheletro', 'scheletro', 'scheletro'], vita: 1.4, danno: 1.1 },
+      { nemici: ['arciere', 'bruto', 'arciere'],       vita: 1.3, danno: 1.0 },
+      { nemici: ['bruto', 'negromante'],               vita: 2.0, danno: 1.3 },
+      { nemici: ['spettro', 'spettro', 'spettro'],     vita: 1.2, danno: 0.9 },
+    ] },
+    { gruppi: [
+      { nemici: ['scheletro', 'bruto', 'arciere'],     vita: 1.2, danno: 1.0 },
+      { nemici: ['bruto', 'scheletro', 'bruto'],       vita: 1.0, danno: 1.0 },
+      { nemici: ['scheletro', 'bruto', 'scheletro'],   vita: 1.2, danno: 1.0 },
+      { nemici: ['bruto', 'bruto', 'arciere'],         vita: 1.0, danno: 1.0 },
+      { nemici: ['bruto', 'spettro', 'negromante'],    vita: 1.2, danno: 1.1 },
+      { nemici: ['scheletro', 'arciere', 'negromante'], vita: 1.4, danno: 1.1 },
+    ] },
+    // raro: la ricompensa è un buff raro e da qui in poi si riparte dal piano 6.
+    // recupero: parte della vita ripresa a fine piano, anche da chi è caduto (al posto dei valori in "generali")
+    { raro: true, recupero: 1, gruppi: [
+      { nemici: ['guardiano'],                         vita: 1.0, danno: 1.0 },
+    ] },
+    { gruppi: [
+      { nemici: ['scheletro', 'negromante', 'scheletro'], vita: 1.9, danno: 1.3 },
+      { nemici: ['bruto', 'scheletro', 'arciere'],     vita: 1.6, danno: 1.2 },
+      { nemici: ['spettro', 'bruto', 'spettro'],       vita: 1.6, danno: 1.2 },
+      { nemici: ['arciere', 'arciere', 'negromante'],  vita: 2.0, danno: 1.3 },
+    ] },
+    { gruppi: [
+      { nemici: ['bruto', 'bruto', 'spettro'],         vita: 1.6, danno: 1.2 },
+      { nemici: ['bruto', 'negromante', 'arciere'],    vita: 1.9, danno: 1.3 },
+      { nemici: ['scheletro', 'scheletro', 'scheletro'], vita: 2.1, danno: 1.4 },
+      { nemici: ['spettro', 'negromante', 'spettro'],  vita: 2.1, danno: 1.3 },
+    ] },
+    { gruppi: [
+      { nemici: ['bruto', 'negromante', 'bruto'],      vita: 1.7, danno: 1.3 },
+      { nemici: ['bruto', 'bruto', 'bruto'],           vita: 1.5, danno: 1.1 },
+      { nemici: ['spettro', 'bruto', 'arciere'],       vita: 2.0, danno: 1.4 },
+      { nemici: ['scheletro', 'negromante', 'spettro'], vita: 2.3, danno: 1.5 },
+    ] },
+    { riposo: true },
+    { gruppi: [
+      { nemici: ['re'],                                vita: 1.0, danno: 1.0 },
+    ] },
+  ],
+
+  // potenziato: valori dopo il potenziamento al piano di riposo (chi non lo ha non si può potenziare).
+  // raro: esce solo dopo il guardiano.
+  // richiede: il buff esce solo se si ha già almeno uno di quelli indicati
+  buff: {
+    incendio:       {},
+    esplosione:     { danno: 25, potenziato: { danno: 45 }, richiede: ['incendio', 'frecceFuoco'] },
+    doppioMarchio:  {},
+    puntoMarchiato: { punti: 1, potenziato: { punti: 2 } },
+    baseTotale:     {},
+    geloCarica:     { molt: 2, potenziato: { molt: 3.5 } },
+    contrattacco:   { molt: 1.0, potenziato: { molt: 2 } },
+    curaCombinata:  { cura: 25, potenziato: { cura: 45 } },
+    piuCritico:     { probabilita: 0.20, potenziato: { probabilita: 0.35 } },
+    piuPunti:       { massimo: 4, potenziato: { massimo: 5 } },
+    baluardo:       { molt: 0.5, potenziato: { molt: 0.25 } },
+    frecceFuoco:    {},
+    spazzataForte:  { molt: 1.75, potenziato: { molt: 2.5 } },
+    criticoEnergia: { energia: 8, potenziato: { energia: 15 } },
+    ultiEco:        { energia: 40, potenziato: { energia: 70 } },
+    cenere:         { cura: 8, potenziato: { cura: 16 }, richiede: ['incendio', 'frecceFuoco'] },
+    intesaIniziale: { livelli: 2, potenziato: { livelli: 4 } },
+    comboCura:      { cura: 6, potenziato: { cura: 11 } },
+
+    ultiTotale:     { raro: true, molt: 0.5, potenziato: { molt: 1 } },
+    vetro:          { raro: true, inflitti: 1.5, subiti: 1.5, potenziato: { inflitti: 1.8 } },
+    intesaAlta:     { raro: true, massimo: 8, potenziato: { massimo: 10 } },
+    intesaResta:    { raro: true, livelli: 3, potenziato: { livelli: 5 } },
+    secondaVita:    { raro: true, vita: 0.4, potenziato: { vita: 0.8 } },
+  },
+
+  // Tempi delle animazioni in millisecondi (con x2 si dimezzano)
+  tempi: { turno: 260, azione: 420, danno: 380, stato: 200, morte: 320, autoPausa: 350, moltiplicatoreVeloce: 2 },
+};
+</script>
+
+<script>
+/* =====================================================================
+   2. TESTI: tutto ciò che si legge nel gioco, in ogni lingua
+   ---------------------------------------------------------------------
+   Le parole tra graffe vengono sostituite con i numeri dei DATI. Per
+   aggiungere una lingua basta copiare un blocco e tradurlo.
+   ===================================================================== */
+const LINGUA_INIZIALE = 'en';
+const TESTI = {
+  en: {
+    sigla: 'EN', decimale: '.',
+    personaggi: { lui: { nome: 'John' }, lei: { nome: 'Jane' } },
+    skill: {
+      fendente:      { nome: 'Slash', testo: '{danno} damage.' },
+      affondo:       { nome: 'Lunge', testo: '{danno} damage, x{moltMarchiato} if marked. Uses up the mark.' },
+      spazzata:      { nome: 'Sweep', testo: '{danno} damage to all enemies and staggers them: {lei}\'s next hit on each deals x{moltSbilanciato}.' },
+      freccia:       { nome: 'Arrow', testo: '{danno} damage.' },
+      marchio:       { nome: 'Mark', testo: '{danno} damage and marks the target.' },
+      frecciaGelida: { nome: 'Frost Arrow', testo: '{danno} damage and delays its turn.' },
+    },
+    passive: {
+      guardia:   { nome: 'Guard', testo: 'Takes the first hit aimed at {lei}. Recharges on his turn.' },
+      copertura: { nome: 'Cover', testo: 'Once per turn, answers a hit on {lui} for {danno} damage.' },
+    },
+    ulti: { fuocoIncrociato: { nome: 'Crossfire', testo: '{danno} damage to a marked enemy, at any time. Uses up the mark and all Sync.' } },
+    nemici: {                                 // breve: nome nella barra dei turni sugli schermi stretti
+      scheletro: { nome: 'Skeleton', breve: 'Skel.' },
+      arciere:   { nome: 'Archer', breve: 'Archer' },
+      bruto:     { nome: 'Brute', breve: 'Brute' },
+      spettro:   { nome: 'Wraith', breve: 'Wraith' },
+      negromante: { nome: 'Necromancer', breve: 'Necro.' },
+      guardiano: { nome: 'Crypt Guardian', breve: 'Guard.' },
+      re:        { nome: 'Crypt King', breve: 'King' },
+    },
+    azioniNemici: { attacco: 'Attack', tiro: 'Shot', carica: 'Charges up', colpoCaricato: 'Crushing blow',
+                    mazzata: 'Smash', evoca: 'Summons {chi}', evocaNegromante: 'Summons {chi}', furto: 'Steals 1 point', cura: 'Heals {chi}' },
+    risposte: { contrattacco: 'Counterattack', copertura: 'Cover' },
+    buff: {
+      incendio:       { nome: 'Spark', testo: 'Critical hits ignite the target: {fuocoDanno} damage at the start of its turn, for {fuocoDurata} turns.' },
+      esplosione:     { nome: 'Pyre', testo: 'Burning enemies explode when they die: {danno} damage to all the others.' },
+      doppioMarchio:  { nome: 'Double Mark', testo: 'Mark also hits a second enemy.' },
+      puntoMarchiato: { nome: 'Easy Prey', testo: 'Killing a marked enemy gives back skill points: {punti}.' },
+      baseTotale:     { nome: 'Empty Hands', testo: 'If you end a turn with 0 points, the next basic attack hits everyone.' },
+      geloCarica:     { nome: 'Shattering Frost', testo: 'Frost Arrow deals x{molt} damage to charging enemies.' },
+      contrattacco:   { nome: 'Shield and Blade', testo: 'When {lui} protects {lei}, he strikes back for x{molt} attack.' },
+      curaCombinata:  { nome: 'Healing Fire', testo: 'Crossfire heals both for {cura}.' },
+      piuCritico:     { nome: 'Keen Eye', testo: '+{percento}% critical hit chance.' },
+      piuPunti:       { nome: 'Reserve', testo: 'Maximum skill points go up to {massimo}.' },
+      baluardo:       { nome: 'Bulwark', testo: 'When {lui} protects {lei}, he takes x{molt} damage.' },
+      frecceFuoco:    { nome: 'Fire Arrows', testo: 'Cover arrows ignite the target: {fuocoDanno} damage at the start of its turn, for {fuocoDurata} turns.' },
+      spazzataForte:  { nome: 'Harvest', testo: 'Sweep deals x{molt} damage to marked enemies, without using up the mark.' },
+      criticoEnergia: { nome: 'Adrenaline', testo: 'Critical hits give {energia} energy.' },
+      ultiEco:        { nome: 'Echo', testo: 'If Crossfire kills, you get {energia} energy back.' },
+      cenere:         { nome: 'Warm Ashes', testo: 'When a burning enemy dies, both heal for {cura}.' },
+      intesaIniziale: { nome: 'In Step', testo: 'Every fight starts with {livelli} Sync.' },
+      comboCura:      { nome: 'Side by Side', testo: 'Each combo heals both for {cura}.' },
+      ultiTotale:     { nome: 'Rain of Fire', testo: 'Crossfire also hits all the other enemies for x{molt} damage.' },
+      vetro:          { nome: 'Glass Soul', testo: '{lui} and {lei} deal x{inflitti} damage and take x{subiti}.' },
+      intesaAlta:     { nome: 'Perfect Sync', testo: 'Maximum Sync goes up to {massimo}.' },
+      intesaResta:    { nome: 'Unbroken', testo: 'After Crossfire you keep up to {livelli} Sync.' },
+      secondaVita:    { nome: 'Not Today', testo: 'Once per floor, whoever would fall stays up with {percentoVita}% health.' },
+    },
+    motivi: { turno: 'Not their turn', punti: 'Not enough points', adesso: 'Not available right now', aTerra: '{chi} is down',
+              energia: 'Not charged yet', marchio: 'No marked enemy' },
+    stati: { aTerra: 'Down', guardia: 'Guard', copertura: 'Cover', marchiato: 'Marked', sbilanciato: 'Staggered', fuoco: 'Burning {turni}', carico: 'Charged', fase2: 'Phase 2', tu: 'You',
+             riduzione: 'Damage taken x{molt}' },
+    ui: {
+      titolo: 'Combat prototype', gioco: 'Next Floor',
+      chiSei: 'Who are you?', chiSeiTesto: 'The other one is your childhood friend. You fight together and choose the moves for both.',
+      nome: 'Name', statistiche: 'Health {vita}, attack {attacco}, speed {velocita}', attaccoBase: 'Attack', abilita: 'Skill', insieme: 'Ultimate, together', inizia: 'Start as {chi}', lingua: 'Language', piano: 'Floor {piano}/{totale}', round: 'Round {round}', buff: 'Buffs {numero}',
+      nessunBuff: 'No buffs', velocita: 'Double speed', auto: 'Auto', autoNo: 'Not available against guardians and bosses',
+      turni: 'Who acts now and the next {numero} actions', punti: 'Skill points {punti}/{massimo}', intesa: 'Sync {livello}/{massimo}', combo: 'Combo! Sync {livello}: +{percento}% damage for both.',
+      colpisceTutti: 'Hits everyone', passiva: 'Passive', subira: 'takes {danno}', aChi: 'to {chi}', poi: 'then', protegge: '(protects {chi})',
+      ultiPronta: 'Ready', ultiChiesta: 'Pick the target in a moment', ultiAuto: 'With Auto on, the ultimate fires by itself.',
+      scegliMossa: '{chi}: choose a move.', primaMossa: 'First choose a move below, then tap the enemy.',
+      scegliBersaglio: '{mossa}: tap the enemy to hit.', nonMarchiato: '{mossa}: this enemy is not marked.', bloccata: '{mossa}: {motivo}.',
+      azione: '{chi}: {mossa}.', azioneSu: '{chi}: {mossa} on {bersagli}.', ulti: '{lui} and {lei}: {mossa} on {bersagli}!',
+      siMetteDavanti: '{chi} protects {altro}.', risponde: '{chi}: {mossa} on {bersagli}.', ritardato: "{chi}'s turn is delayed.",
+      esplode: '{chi} explodes!', cade: '{chi}: down.',
+      pianoSuperato: 'Floor {piano} cleared: choose a buff', recupero: 'Health recovered: {elenco}.',
+      guardianoVinto: 'Guardian defeated: choose a rare buff', fase2: '{chi} rises again: phase 2!',
+      riposo: 'Floor {piano}: rest', riposoTesto: '{lui} {pvLui}, {lei} {pvLei}. The boss is next: choose one.',
+      cura: 'Rest', curaTesto: 'Both recover {percento}% of their health.', potenzia: 'Train', potenziaTesto: 'Upgrade one of your buffs.',
+      potenziaNo: 'None of your buffs can be upgraded.', potenziaTitolo: 'Choose the buff to upgrade', prima: 'Now: {testo}', dopo: 'After: {testo}', indietro: 'Back',
+      vittoria: 'The Crypt is cleared', riepilogo: 'Total rounds: {round}. Buffs taken:', nuovaRun: 'New run',
+      sconfitta: 'You fell on floor {piano}', ripartenza: 'You start again from floor 1, with no buffs.', riparti: 'Restart from floor {piano}',
+      ripartenzaGuardiano: 'You start again from floor {piano}, with the buffs you had after the guardian.',
+    },
+  },
+
+  it: {
+    sigla: 'IT', decimale: ',',
+    personaggi: { lui: { nome: 'John' }, lei: { nome: 'Jane' } },
+    skill: {
+      fendente:      { nome: 'Fendente', testo: '{danno} danni.' },
+      affondo:       { nome: 'Affondo', testo: '{danno} danni, x{moltMarchiato} se è marchiato. Consuma il marchio.' },
+      spazzata:      { nome: 'Spazzata', testo: '{danno} danni a tutti e li sbilancia: il prossimo colpo di {lei} su ognuno fa x{moltSbilanciato}.' },
+      freccia:       { nome: 'Freccia', testo: '{danno} danni.' },
+      marchio:       { nome: 'Marchio', testo: '{danno} danni e marchia il bersaglio.' },
+      frecciaGelida: { nome: 'Freccia gelida', testo: '{danno} danni e ritarda il suo turno.' },
+    },
+    passive: {
+      guardia:   { nome: 'Guardia', testo: 'Subisce lui il primo colpo diretto a {lei}. Si ricarica al suo turno.' },
+      copertura: { nome: 'Copertura', testo: 'Una volta per turno risponde a un colpo su {lui} con {danno} danni.' },
+    },
+    ulti: { fuocoIncrociato: { nome: 'Fuoco incrociato', testo: '{danno} danni a un marchiato, in qualsiasi momento. Consuma il marchio e tutta l\'Intesa.' } },
+    nemici: {
+      scheletro: { nome: 'Scheletro', breve: 'Schel.' },
+      arciere:   { nome: 'Arciere', breve: 'Arciere' },
+      bruto:     { nome: 'Bruto', breve: 'Bruto' },
+      spettro:   { nome: 'Spettro', breve: 'Spettro' },
+      negromante: { nome: 'Negromante', breve: 'Negr.' },
+      guardiano: { nome: 'Guardiano della Cripta', breve: 'Guard.' },
+      re:        { nome: 'Re della Cripta', breve: 'Re' },
+    },
+    azioniNemici: { attacco: 'Attacco', tiro: 'Tiro', carica: 'Si carica', colpoCaricato: 'Colpo devastante',
+                    mazzata: 'Mazzata', evoca: 'Evoca {chi}', evocaNegromante: 'Evoca {chi}', furto: 'Ruba 1 punto', cura: 'Cura {chi}' },
+    risposte: { contrattacco: 'Contrattacco', copertura: 'Copertura' },
+    buff: {
+      incendio:       { nome: 'Scintilla', testo: 'I critici incendiano il bersaglio: {fuocoDanno} danni a inizio turno, per {fuocoDurata} turni.' },
+      esplosione:     { nome: 'Pira', testo: 'I nemici in fiamme esplodono quando muoiono: {danno} danni a tutti gli altri.' },
+      doppioMarchio:  { nome: 'Doppio marchio', testo: 'Marchio colpisce anche un secondo nemico.' },
+      puntoMarchiato: { nome: 'Preda facile', testo: 'Uccidere un marchiato restituisce punti abilità: {punti}.' },
+      baseTotale:     { nome: 'A mani vuote', testo: 'Se finisci il turno con 0 punti, il prossimo attacco base colpisce tutti.' },
+      geloCarica:     { nome: 'Gelo spezzante', testo: 'Freccia gelida infligge danno x{molt} a chi sta caricando.' },
+      contrattacco:   { nome: 'Scudo e lama', testo: 'Quando {lui} protegge {lei}, contrattacca con x{molt} attacco.' },
+      curaCombinata:  { nome: 'Fuoco che cura', testo: 'Fuoco incrociato cura entrambi di {cura}.' },
+      piuCritico:     { nome: 'Occhio fino', testo: '+{percento}% di probabilità di critico.' },
+      piuPunti:       { nome: 'Riserva', testo: 'Il massimo di punti abilità sale a {massimo}.' },
+      baluardo:       { nome: 'Baluardo', testo: 'Quando {lui} protegge {lei}, subisce danni x{molt}.' },
+      frecceFuoco:    { nome: 'Frecce di fuoco', testo: 'Le frecce di Copertura incendiano il bersaglio: {fuocoDanno} danni a inizio turno, per {fuocoDurata} turni.' },
+      spazzataForte:  { nome: 'Mietitura', testo: 'Spazzata infligge danno x{molt} ai marchiati, senza consumare il marchio.' },
+      criticoEnergia: { nome: 'Adrenalina', testo: 'I critici danno {energia} energia.' },
+      ultiEco:        { nome: 'Eco', testo: 'Se Fuoco incrociato uccide, recuperi {energia} energia.' },
+      cenere:         { nome: 'Cenere calda', testo: 'Quando muore un nemico in fiamme, entrambi recuperano {cura} di vita.' },
+      intesaIniziale: { nome: 'A tempo', testo: 'Ogni scontro inizia con {livelli} livelli di Intesa.' },
+      comboCura:      { nome: 'Fianco a fianco', testo: 'Ogni combo cura entrambi di {cura}.' },
+      ultiTotale:     { nome: 'Pioggia di fuoco', testo: 'Fuoco incrociato colpisce anche tutti gli altri nemici con danno x{molt}.' },
+      vetro:          { nome: 'Anima di vetro', testo: '{lui} e {lei} infliggono danni x{inflitti} e li subiscono x{subiti}.' },
+      intesaAlta:     { nome: 'Intesa perfetta', testo: 'Il massimo di Intesa sale a {massimo}.' },
+      intesaResta:    { nome: 'Legati', testo: 'Dopo Fuoco incrociato conservate fino a {livelli} livelli di Intesa.' },
+      secondaVita:    { nome: 'Non oggi', testo: 'Una volta per piano, chi sta per cadere resta in piedi con il {percentoVita}% della vita.' },
+    },
+    motivi: { turno: 'Non è il suo turno', punti: 'Punti insufficienti', adesso: 'Non si può usare adesso', aTerra: '{chi} è a terra',
+              energia: 'Energia non ancora carica', marchio: 'Nessun nemico marchiato' },
+    stati: { aTerra: 'A terra', guardia: 'Guardia', copertura: 'Copertura', marchiato: 'Marchiato', sbilanciato: 'Sbilanciato', fuoco: 'In fiamme {turni}', carico: 'Carico', fase2: 'Fase 2', tu: 'Tu',
+             riduzione: 'Danni subiti x{molt}' },
+    ui: {
+      titolo: 'Prototipo di combattimento', gioco: 'Next Floor',
+      chiSei: 'Chi vuoi essere?', chiSeiTesto: 'L\'altra persona è cresciuta con te. Combattete insieme e scegli tu le mosse di entrambi.',
+      nome: 'Nome', statistiche: 'Vita {vita}, attacco {attacco}, velocità {velocita}', attaccoBase: 'Attacco', abilita: 'Abilità', insieme: 'Ulti, insieme', inizia: 'Inizia come {chi}', lingua: 'Lingua', piano: 'Piano {piano}/{totale}', round: 'Round {round}', buff: 'Buff {numero}',
+      nessunBuff: 'Nessun buff', velocita: 'Velocità doppia', auto: 'Auto', autoNo: 'Non disponibile contro guardiani e boss',
+      turni: 'Chi agisce ora e le prossime {numero} azioni', punti: 'Punti abilità {punti}/{massimo}', intesa: 'Intesa {livello}/{massimo}', combo: 'Combo! Intesa {livello}: +{percento}% danni per entrambi.',
+      colpisceTutti: 'Colpisce tutti', passiva: 'Passiva', subira: 'subirà {danno}', aChi: 'a {chi}', poi: 'poi', protegge: '(protegge {chi})',
+      ultiPronta: 'Carica', ultiChiesta: 'Tra un attimo scegli il bersaglio', ultiAuto: 'Con Auto attivo la ulti parte da sola.',
+      scegliMossa: 'Tocca a {chi}: scegli una mossa.', primaMossa: 'Prima scegli una mossa qui sotto, poi tocca il nemico.',
+      scegliBersaglio: '{mossa}: tocca il nemico da colpire.', nonMarchiato: '{mossa}: questo nemico non è marchiato.', bloccata: '{mossa}: {motivo}.',
+      azione: '{chi}: {mossa}.', azioneSu: '{chi}: {mossa} su {bersagli}.', ulti: '{lui} e {lei}: {mossa} su {bersagli}!',
+      siMetteDavanti: '{chi} protegge {altro}.', risponde: '{chi}: {mossa} su {bersagli}.', ritardato: 'Il turno di {chi} è ritardato.',
+      esplode: '{chi} esplode!', cade: '{chi} è a terra.',
+      pianoSuperato: 'Piano {piano} superato: scegli un buff', recupero: 'Vita recuperata: {elenco}.',
+      guardianoVinto: 'Guardiano sconfitto: scegli un buff raro', fase2: '{chi} si rialza: fase 2!',
+      riposo: 'Piano {piano}: riposo', riposoTesto: '{lui} {pvLui}, {lei} {pvLei}. Dopo c\'è il boss: scegli una cosa sola.',
+      cura: 'Riposa', curaTesto: 'Entrambi recuperano il {percento}% della vita.', potenzia: 'Allenati', potenziaTesto: 'Potenzia uno dei tuoi buff.',
+      potenziaNo: 'Nessuno dei tuoi buff si può potenziare.', potenziaTitolo: 'Scegli il buff da potenziare', prima: 'Ora: {testo}', dopo: 'Dopo: {testo}', indietro: 'Indietro',
+      vittoria: 'La Cripta è superata', riepilogo: 'Round totali: {round}. Buff presi:', nuovaRun: 'Nuova run',
+      sconfitta: 'Siete caduti al piano {piano}', ripartenza: 'Si riparte dal piano 1, senza buff.', riparti: 'Riparti dal piano {piano}',
+      ripartenzaGuardiano: 'Si riparte dal piano {piano}, con i buff che avevate dopo il guardiano.',
+    },
+  },
+};
+
+// traduci('it', 'skill.affondo.testo', { danno: 34, moltMarchiato: 2 })
+// {lui} e {lei} sono i nomi dei protagonisti: quelli predefiniti, se chi chiama non ne passa altri
+function traduci(lingua, chiave, valori) {
+  const { lui, lei } = TESTI[lingua].personaggi;
+  valori = { lui: lui.nome, lei: lei.nome, ...valori };
+  const testo = chiave.split('.').reduce((o, k) => o[k], TESTI[lingua]);
+  return testo.replace(/\{(\w+)\}/g, (_, k) =>
+    typeof valori[k] === 'number' ? String(valori[k]).replace('.', TESTI[lingua].decimale) : valori[k]);
+}
+</script>
+
+<script>
+/* =====================================================================
+   3. REGOLE: nessun riferimento alla pagina né alla lingua
+   ---------------------------------------------------------------------
+   Lo stato è un oggetto semplice, copiabile con JSON. Le funzioni lo
+   aggiornano e restituiscono un elenco di eventi da mostrare; un evento
+   con "cambi" elenca le proprietà cambiate dell'unità "id".
+   Fasi: 'avanza' -> chiamare avanza(); 'azione' -> chiamare esegui();
+         in entrambe si può anche chiamare lanciaUlti();
+         'buff' -> chiamare scegliBuff(); 'riposo' -> chiamare riposa();
+         'sconfitta' -> chiamare riparti(); 'vittoria'.
+   ===================================================================== */
+function creaRegole(D) {
+  const G = D.generali;
+  const EPS = 1e-6;
+
+  // --- Utilità ---------------------------------------------------------
+  function casuale(s) {                       // generatore con seme: stesso seme, stessa partita
+    s.seme = (s.seme + 0x6D2B79F5) | 0;
+    let t = s.seme;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  const ha = (s, buff) => s.buff.includes(buff);
+  const potenziato = (s, id) => s.potenziati.includes(id);
+  const valore = (s, id) => (potenziato(s, id) ? { ...D.buff[id], ...D.buff[id].potenziato } : D.buff[id]);
+  const vivi = lista => lista.filter(u => u.pv > 0);
+  const unita = (s, id) => s.eroi.find(u => u.id === id) || s.nemici.find(u => u.id === id);
+  const mossa = id => D.skill[id] || D.ulti[id];
+  const altroEroe = (s, id) => s.eroi.find(u => u.id !== id);
+  const intervallo = u => G.durataRound * 100 / u.velocita;
+  const puntiMassimi = s => ha(s, 'piuPunti') ? valore(s, 'piuPunti').massimo : G.puntiMassimi;
+  const probCritico = s => G.critProbabilita + (ha(s, 'piuCritico') ? valore(s, 'piuCritico').probabilita : 0);
+  const gruppo = s => D.piani[s.piano - 1].gruppi[s.gruppo];
+  const intesaMassima = s => ha(s, 'intesaAlta') ? valore(s, 'intesaAlta').massimo : G.intesaMassima;
+  const round = s => Math.max(1, Math.ceil(s.tempo / G.durataRound - EPS));
+  const eCapo = s => !D.piani[s.piano - 1].riposo && gruppo(s).nemici.some(t => D.nemici[t].capo);
+
+  function cambia(ev, u, cambi, tipo = 'stato', extra = {}) {
+    Object.assign(u, cambi);
+    ev.push({ tipo, id: u.id, cambi, ...extra });
+  }
+  function cura(ev, u, quanto) {
+    const pv = Math.min(u.pvMax, u.pv + quanto);
+    if (pv > u.pv) cambia(ev, u, { pv }, 'cura', { valore: pv - u.pv });
+  }
+  function cambiaPunti(s, ev, quanti) {
+    const prima = s.punti;
+    s.punti = Math.max(0, Math.min(puntiMassimi(s), s.punti + quanti));
+    if (s.punti !== prima) ev.push({ tipo: 'punti', punti: s.punti });
+  }
+  function cambiaEnergia(s, ev, quanta) {
+    const prima = s.energia;
+    s.energia = Math.max(0, Math.min(G.energiaMassima, s.energia + quanta));
+    if (s.energia !== prima) ev.push({ tipo: 'energia', energia: s.energia });
+  }
+
+  function combo(s, ev) {
+    s.intesa = Math.min(intesaMassima(s), s.intesa + 1);
+    ev.push({ tipo: 'combo', intesa: s.intesa });
+    cambiaEnergia(s, ev, G.energiaCombo);
+    if (ha(s, 'comboCura')) for (const e of vivi(s.eroi)) cura(ev, e, valore(s, 'comboCura').cura);
+  }
+  const moltVetro = s => (ha(s, 'vetro') ? valore(s, 'vetro').inflitti : 1);
+  const moltDanno = s => (1 + s.intesa * G.intesaDanno) * moltVetro(s);
+
+  // --- Run e piani -----------------------------------------------------
+  function nuovaRun(seme) {
+    const s = { seme: seme | 0, piano: 0, gruppo: 0, buff: [], potenziati: [], offerta: [], ripartenza: null, roundPrecedenti: 0, contatore: 0,
+                nemici: [], punti: 0, energia: 0, intesa: 0, basePotenziata: false, tempo: 0, attore: null, fase: 'avanza' };
+    s.eroi = Object.entries(D.personaggi).map(([id, p]) => ({
+      id, tipo: id, lato: 'eroi', pv: p.vita, pvMax: p.vita, attacco: p.attacco, velocita: p.velocita,
+    }));
+    iniziaPiano(s, 1);
+    return s;
+  }
+
+  function iniziaPiano(s, numero) {
+    s.piano = numero;
+    s.nemici = [];
+    s.tempo = 0;
+    s.attore = null;
+    s.punti = G.puntiIniziali;
+    s.basePotenziata = false;
+    s.secondaVitaUsata = false;
+    s.intesa = ha(s, 'intesaIniziale') ? valore(s, 'intesaIniziale').livelli : 0;
+    s.offerta = [];
+    if (D.piani[numero - 1].riposo) {
+      s.fase = 'riposo';
+      return;
+    }
+    s.gruppo = Math.floor(casuale(s) * D.piani[numero - 1].gruppi.length);
+    s.fase = 'avanza';
+    for (const e of s.eroi) Object.assign(e, { attesa: intervallo(e), guardia: false, copertura: false, [D.personaggi[e.id].passiva]: true });
+    for (const tipo of gruppo(s).nemici) creaNemico(s, tipo);
+  }
+
+  // Dopo una sconfitta: dal piano dopo il guardiano se è stato battuto, altrimenti dal piano 1
+  function riparti(s, seme) {
+    if (!s.ripartenza) return nuovaRun(seme);
+    const nuovo = nuovaRun(seme), { piano, ...salvati } = JSON.parse(JSON.stringify(s.ripartenza));
+    Object.assign(nuovo, salvati, { ripartenza: s.ripartenza });
+    iniziaPiano(nuovo, piano);
+    return nuovo;
+  }
+  const pianoRipartenza = s => (s.ripartenza ? s.ripartenza.piano : 1);
+
+  // Piano di riposo: 'cura' oppure 'potenzia' con l'id di un buff
+  const potenziabili = s => s.buff.filter(id => D.buff[id].potenziato && !potenziato(s, id));
+  function riposa(s, scelta, id) {
+    if (s.fase !== 'riposo') return false;
+    if (scelta === 'cura') for (const e of s.eroi) e.pv = Math.min(e.pvMax, e.pv + Math.round(e.pvMax * G.curaRiposo));
+    else if (potenziabili(s).includes(id)) s.potenziati.push(id);
+    else return false;
+    iniziaPiano(s, s.piano + 1);
+    return true;
+  }
+
+  function creaNemico(s, tipo, evocato = false) {
+    const d = D.nemici[tipo], p = gruppo(s);
+    const numeroUguali = s.nemici.filter(n => n.tipo === tipo).length;
+    const ripetuto = evocato || p.nemici.filter(t => t === tipo).length > 1;
+    const pv = Math.round(d.vita * p.vita);
+    const n = {
+      id: 'n' + (++s.contatore), tipo, lato: 'nemici', evocato,
+      lettera: ripetuto ? String.fromCharCode(65 + numeroUguali % 26) : null,   // distingue i nemici uguali
+      pv, pvMax: pv, attacco: d.attacco * p.danno, velocita: d.velocita,
+      marchiato: false, sbilanciato: false, fuoco: 0, inCarica: false, faseDue: false, turni: 0, mira: null,
+    };
+    n.attesa = intervallo(n);
+    scegliMira(s, n);
+    s.nemici.push(n);
+    return n;
+  }
+
+  // --- Ordine dei turni ------------------------------------------------
+  function primo(lista) {                     // a parità agiscono prima gli eroi, poi l'ordine in campo
+    return lista.reduce((a, b) => (b.attesa < a.attesa - EPS ? b : a));
+  }
+
+  function prossimeAzioni(s, quante = G.azioniInBarra) {
+    const copia = [...vivi(s.eroi), ...vivi(s.nemici)].map(u => ({
+      id: u.id, intervallo: intervallo(u),
+      attesa: u.id === s.attore ? intervallo(u) : u.attesa,
+    }));
+    const ordine = [];
+    while (copia.length && ordine.length < quante) {
+      const u = primo(copia);
+      ordine.push(u.id);
+      u.attesa += u.intervallo;
+    }
+    return ordine;
+  }
+
+  // Fa agire la prossima unità; si ferma quando tocca a John o a Jane
+  function avanza(s) {
+    const ev = [];
+    if (s.fase !== 'avanza') return ev;
+    const inCampo = [...vivi(s.eroi), ...vivi(s.nemici)];
+    const u = primo(inCampo);
+    const dt = u.attesa;
+    for (const x of inCampo) x.attesa -= dt;
+    s.tempo += dt;
+    s.attore = u.id;
+
+    if (u.lato === 'eroi') {
+      const passiva = D.personaggi[u.id].passiva;
+      if (!u[passiva]) cambia(ev, u, { [passiva]: true });
+      ev.push({ tipo: 'turno', id: u.id });
+      s.fase = 'azione';
+      return ev;
+    }
+
+    ev.push({ tipo: 'turno', id: u.id });
+    if (u.fuoco > 0) {
+      const resta = u.fuoco - 1;
+      infliggi(s, u, G.fuocoDanno, ev, { fuoco: true });
+      if (u.pv > 0) cambia(ev, u, { fuoco: resta });
+    }
+    if (u.pv > 0) azioneNemico(s, u, ev);
+    fineTurno(s, u, ev);
+    return ev;
+  }
+
+  function fineTurno(s, u, ev) {
+    u.attesa = intervallo(u);
+    s.attore = null;
+    if (!vivi(s.nemici).length) return fineScontro(s, ev);
+    if (!vivi(s.eroi).length) {
+      s.fase = 'sconfitta';
+      ev.push({ tipo: 'sconfitta' });
+      return;
+    }
+    s.fase = 'avanza';
+  }
+
+  function fineScontro(s, ev) {
+    ev.push({ tipo: 'scontroVinto' });
+    s.roundPrecedenti += round(s);
+    s.tempo = 0;
+    if (s.piano >= D.piani.length) {
+      s.fase = 'vittoria';
+      return;
+    }
+    const { recupero } = D.piani[s.piano - 1];
+    for (const e of s.eroi) {
+      const parte = recupero ?? (e.pv > 0 ? G.recuperoTraPiani : G.ritornoCaduti);
+      e.pvPrima = e.pv;
+      e.pv = Math.min(e.pvMax, e.pv + Math.round(e.pvMax * parte));
+      Object.assign(e, { guardia: false, copertura: false });
+    }
+    s.offerta = estraiBuff(s);
+    s.fase = 'buff';
+  }
+
+  const roundTotali = s =>
+    s.roundPrecedenti + (s.fase === 'avanza' || s.fase === 'azione' || s.fase === 'sconfitta' ? round(s) : 0);
+
+  // --- Buff ------------------------------------------------------------
+  function estraiBuff(s) {
+    const mazzo = Object.keys(D.buff).filter(id =>
+      !ha(s, id) && !!D.buff[id].raro === !!D.piani[s.piano - 1].raro && (!D.buff[id].richiede || D.buff[id].richiede.some(b => ha(s, b))));
+    const scelti = [];
+    while (scelti.length < G.buffOfferti && mazzo.length)
+      scelti.push(mazzo.splice(Math.floor(casuale(s) * mazzo.length), 1)[0]);
+    return scelti;
+  }
+
+  function scegliBuff(s, id) {
+    if (s.fase !== 'buff' || !s.offerta.includes(id)) return false;
+    s.buff.push(id);
+    if (D.piani[s.piano - 1].raro)
+      s.ripartenza = { piano: s.piano + 1, buff: [...s.buff], energia: s.energia, roundPrecedenti: s.roundPrecedenti };
+    iniziaPiano(s, s.piano + 1);
+    return true;
+  }
+
+  // --- Danni -----------------------------------------------------------
+  const evocatiVivi = s => vivi(s.nemici).filter(n => n.evocato).length;
+  function riduzione(s, bersaglio) {
+    const r = bersaglio.lato === 'nemici' && D.nemici[bersaglio.tipo].riduzioneConEvocati;
+    return r && evocatiVivi(s) > 0 ? r : 1;
+  }
+
+  function controllaFase(n, ev) {
+    const f = n.lato === 'nemici' && D.nemici[n.tipo].fase2;
+    if (!f || n.faseDue || n.pv > n.pvMax * f.soglia) return;
+    cambia(ev, n, { faseDue: true, inCarica: false, velocita: f.velocita, turni: 0 }, 'fase2');
+  }
+
+  function infliggi(s, b, danno, ev, extra = {}) {
+    if (b.pv <= 0) return;
+    const perso = Math.max(1, Math.round(danno * riduzione(s, b)));
+    cambia(ev, b, { pv: Math.max(0, b.pv - perso) }, 'danno', { valore: perso, ...extra });
+    if (b.pv > 0) return controllaFase(b, ev);
+    if (b.lato === 'eroi') {
+      if (ha(s, 'secondaVita') && !s.secondaVitaUsata) {
+        s.secondaVitaUsata = true;
+        cura(ev, b, Math.round(b.pvMax * valore(s, 'secondaVita').vita));
+        return;
+      }
+      cambia(ev, b, { guardia: false, copertura: false }, 'morte');
+      return;
+    }
+    ev.push({ tipo: 'morte', id: b.id });
+    if (b.marchiato && ha(s, 'puntoMarchiato')) cambiaPunti(s, ev, valore(s, 'puntoMarchiato').punti);
+    if (b.fuoco > 0 && ha(s, 'cenere')) for (const e of vivi(s.eroi)) cura(ev, e, valore(s, 'cenere').cura);
+    if (b.fuoco > 0 && ha(s, 'esplosione')) {
+      ev.push({ tipo: 'esplosione', id: b.id });
+      for (const n of vivi(s.nemici)) infliggi(s, n, valore(s, 'esplosione').danno, ev, { esplosione: true });
+    }
+  }
+
+  // Danno di una skill su un bersaglio, senza critico e senza riduzioni
+  function dannoSkill(s, eroe, idSkill, bersaglio) {
+    const k = mossa(idSkill);
+    if (!k.molt) return 0;
+    let danno = (k.combinata ? s.eroi.reduce((t, e) => t + e.attacco, 0) : eroe.attacco) * k.molt *
+      (k.combinata ? (1 + s.intesa * G.intesaUlti) * moltVetro(s) : moltDanno(s));
+    if (bersaglio) {
+      if (bersaglio.sbilanciato && eroe && eroe.id === 'lei') danno *= G.moltSbilanciato;
+      if (bersaglio.marchiato && k.moltMarchiato) danno *= k.moltMarchiato;
+      if (bersaglio.marchiato && idSkill === 'spazzata' && ha(s, 'spazzataForte')) danno *= valore(s, 'spazzataForte').molt;
+      if (bersaglio.inCarica && idSkill === 'frecciaGelida' && ha(s, 'geloCarica')) danno *= valore(s, 'geloCarica').molt;
+    }
+    return danno;
+  }
+  const dannoPrevisto = (s, idSkill, b) =>
+    Math.round(dannoSkill(s, unita(s, s.attore), idSkill, b) * riduzione(s, b));
+
+  function colpoEroe(s, b, danno, ev, incendia = false) {
+    const critico = casuale(s) < probCritico(s);
+    if (incendia || (critico && ha(s, 'incendio'))) cambia(ev, b, { fuoco: G.fuocoDurata });
+    if (critico && ha(s, 'criticoEnergia')) cambiaEnergia(s, ev, valore(s, 'criticoEnergia').energia);
+    infliggi(s, b, danno * (critico ? G.critMoltiplicatore : 1), ev, { critico });
+  }
+
+  // --- Azioni di John e Jane ---------------------------------------------
+  // Restituisce il motivo per cui la skill non si può usare (una chiave di TESTI.motivi), oppure null
+  function blocco(s, idSkill) {
+    const k = D.skill[idSkill], eroe = unita(s, s.attore);
+    if (s.fase !== 'azione' || !D.personaggi[eroe.id].skill.includes(idSkill)) return 'turno';
+    if (k.costo > s.punti) return 'punti';
+    return null;
+  }
+  function bloccoUlti(s, id) {
+    const k = D.ulti[id];
+    if (s.fase !== 'azione' && s.fase !== 'avanza') return 'adesso';
+    if (vivi(s.eroi).length < s.eroi.length) return 'aTerra';
+    if (k.energia > s.energia) return 'energia';
+    if (!bersagliValidi(s, id).length) return 'marchio';
+    return null;
+  }
+
+  const colpisceTutti = (s, idSkill) =>
+    D.skill[idSkill].bersaglio === 'tutti' || (!!D.skill[idSkill].guadagno && s.basePotenziata);
+
+  function bersagliValidi(s, idSkill) {
+    const k = mossa(idSkill);
+    return vivi(s.nemici).filter(n => !k.soloMarchiati || n.marchiato);
+  }
+
+  function esegui(s, idSkill, idBersaglio) {
+    if (blocco(s, idSkill)) return null;
+    const k = D.skill[idSkill], eroe = unita(s, s.attore);
+    const validi = bersagliValidi(s, idSkill);
+    let bersagli = validi;
+    if (k.bersaglio === 'nemico' && !colpisceTutti(s, idSkill)) {
+      bersagli = validi.filter(n => n.id === idBersaglio);
+      if (!bersagli.length) return null;
+    }
+    const ev = [];
+    ev.push({ tipo: 'azione', id: eroe.id, skill: idSkill, bersagli: bersagli.map(b => b.id) });
+    cambiaPunti(s, ev, -k.costo);
+    cambiaEnergia(s, ev, k.guadagno ? G.energiaBase : G.energiaSkill);
+    if (k.guadagno) { cambiaPunti(s, ev, k.guadagno); s.basePotenziata = false; }
+
+    if (idSkill === 'marchio' && ha(s, 'doppioMarchio')) {
+      const secondo = secondoMarchio(s, bersagli[0]);
+      if (secondo) bersagli = [...bersagli, secondo];
+    }
+
+    for (const b of bersagli) {
+      if (b.pv <= 0) continue;                // può essere già morto per un'esplosione
+      const sfruttaMarchio = b.marchiato && k.consumaMarchio, sfruttaSbilanciato = b.sbilanciato && eroe.id === 'lei';
+      colpoEroe(s, b, dannoSkill(s, eroe, idSkill, b), ev);
+      if (sfruttaMarchio || sfruttaSbilanciato) combo(s, ev);
+      if (b.pv <= 0) continue;
+      if (sfruttaSbilanciato) cambia(ev, b, { sbilanciato: false });
+      if (k.sbilancia) cambia(ev, b, { sbilanciato: true });
+      if (k.consumaMarchio && b.marchiato) cambia(ev, b, { marchiato: false });
+      if (k.marchia) cambia(ev, b, { marchiato: true });
+      if (k.ritardo) { b.attesa += k.ritardo; ev.push({ tipo: 'ritardo', id: b.id }); }
+    }
+    if (s.punti === 0 && ha(s, 'baseTotale')) s.basePotenziata = true;
+    fineTurno(s, eroe, ev);
+    return ev;
+  }
+
+  // Fuori turno: chi stava agendo resta di turno e l'ordine non cambia
+  function lanciaUlti(s, id, idBersaglio) {
+    if (bloccoUlti(s, id)) return null;
+    const k = D.ulti[id], b = bersagliValidi(s, id).find(n => n.id === idBersaglio);
+    if (!b) return null;
+    const ev = [{ tipo: 'ulti', ulti: id, bersagli: [b.id] }];
+    cambiaEnergia(s, ev, -k.energia);
+    colpoEroe(s, b, dannoSkill(s, null, id, b), ev);
+    if (ha(s, 'ultiTotale'))
+      for (const n of vivi(s.nemici)) if (n !== b) colpoEroe(s, n, dannoSkill(s, null, id) * valore(s, 'ultiTotale').molt, ev);
+    s.intesa = ha(s, 'intesaResta') ? Math.min(s.intesa, valore(s, 'intesaResta').livelli) : 0;
+    ev.push({ tipo: 'intesa', intesa: s.intesa });
+    if (b.pv > 0 && k.consumaMarchio) cambia(ev, b, { marchiato: false });
+    if (b.pv <= 0 && ha(s, 'ultiEco')) cambiaEnergia(s, ev, valore(s, 'ultiEco').energia);
+    if (ha(s, 'curaCombinata')) for (const e of vivi(s.eroi)) cura(ev, e, valore(s, 'curaCombinata').cura);
+    if (!vivi(s.nemici).length) {
+      s.attore = null;
+      fineScontro(s, ev);
+    }
+    return ev;
+  }
+
+  // Il secondo nemico è il successivo in fila, con precedenza a chi non è marchiato
+  function secondoMarchio(s, b) {
+    const i = s.nemici.indexOf(b);
+    const altri = vivi([...s.nemici.slice(i + 1), ...s.nemici.slice(0, i)]);
+    return altri.find(n => !n.marchiato) || altri[0];
+  }
+
+  // --- Azioni dei nemici -----------------------------------------------
+  function scegliMira(s, n) {
+    const mira = D.nemici[n.tipo].mira;
+    n.mira = mira === 'caso' ? s.eroi[Math.floor(casuale(s) * s.eroi.length)].id : mira;
+  }
+  function miraAttuale(s, n) {                // se il bersaglio è caduto, passa all'altro
+    const b = unita(s, n.mira);
+    return b.pv > 0 ? b : altroEroe(s, b.id);
+  }
+  function piuFerito(s) {
+    return vivi(s.nemici).filter(n => n.pv < n.pvMax).sort((a, b) => a.pv / a.pvMax - b.pv / b.pvMax)[0];
+  }
+  function azioneDi(s, n, turno = n.turni) {
+    const d = D.nemici[n.tipo], schema = n.faseDue ? d.fase2.schema : d.schema;
+    const id = schema[turno % schema.length], a = D.azioniNemici[id];
+    const inutile = (a.tipo === 'evoca' && evocatiVivi(s) >= a.massimo) || (a.tipo === 'cura' && !piuFerito(s));
+    const scelta = inutile ? a.riserva : id;
+    return { id: scelta, ...D.azioniNemici[scelta] };
+  }
+  const dannoNemico = (s, n, a, protegge) =>
+    Math.round(n.attacco * a.molt * (protegge && ha(s, 'baluardo') ? valore(s, 'baluardo').molt : 1) *
+      (ha(s, 'vetro') ? valore(s, 'vetro').subiti : 1));
+
+  // La Guardia ferma solo il primo colpo diretto a Jane, prima e dopo il turno di John
+  function saraProtetta(s, n) {
+    const lui = unita(s, 'lui');
+    if (lui.pv <= 0 || miraAttuale(s, n).id !== 'lei') return false;
+    const prima = u => u.attesa < lui.attesa - EPS;
+    const giaUsata = vivi(s.nemici).some(o => o !== n && prima(o) === prima(n) && primo([n, o]) === o &&
+      azioneDi(s, o).tipo === 'colpo' && miraAttuale(s, o).id === 'lei');
+    return (lui.guardia || !prima(n)) && !giaUsata;
+  }
+
+  // Cosa farà il nemico al suo prossimo turno
+  function intenzione(s, n) {
+    const a = azioneDi(s, n);
+    const mira = miraAttuale(s, n);
+    if (a.tipo === 'evoca') return { tipo: 'evoca', azione: a.id, chi: a.chi, danno: 0 };
+    if (a.tipo === 'cura') return { tipo: 'cura', azione: a.id, bersaglio: piuFerito(s).id, cura: a.cura, danno: 0 };
+    if (a.tipo === 'carica') {
+      const dopo = azioneDi(s, n, n.turni + 1);
+      return { tipo: 'carica', azione: a.id, danno: 0, bersaglio: mira.id,
+               dannoDopo: dannoNemico(s, n, dopo, false) };
+    }
+    const protegge = saraProtetta(s, n);
+    return { tipo: 'colpo', azione: a.id, danno: dannoNemico(s, n, a, protegge),
+             bersaglio: protegge ? 'lui' : mira.id, alPostoDi: protegge ? mira.id : null };
+  }
+
+  function azioneNemico(s, n, ev) {
+    const a = azioneDi(s, n);
+    n.turni++;
+    if (a.tipo === 'carica') {
+      ev.push({ tipo: 'azioneNemico', id: n.id, azione: a.id, chi: a.chi, bersagli: [] });
+      cambia(ev, n, { inCarica: true });
+      return;                                 // la mira resta quella già mostrata
+    }
+    if (a.tipo === 'evoca') {
+      ev.push({ tipo: 'azioneNemico', id: n.id, azione: a.id, chi: a.chi, bersagli: [] });
+      const nuovo = creaNemico(s, a.chi, true);
+      ev.push({ tipo: 'evocato', id: nuovo.id, unita: { ...nuovo } });
+      return;
+    }
+
+    if (a.tipo === 'cura') {
+      const ferito = piuFerito(s);
+      ev.push({ tipo: 'azioneNemico', id: n.id, azione: a.id, curato: ferito.id, bersagli: [] });
+      cura(ev, ferito, a.cura);
+      return;
+    }
+
+    const mira = miraAttuale(s, n);
+    const lui = unita(s, 'lui'), lei = unita(s, 'lei');
+    const protegge = mira === lei && lui.pv > 0 && lui.guardia;
+    const b = protegge ? lui : mira;
+    ev.push({ tipo: 'azioneNemico', id: n.id, azione: a.id, bersagli: [b.id], alPostoDi: protegge ? mira.id : null });
+    if (n.inCarica) cambia(ev, n, { inCarica: false });
+    if (protegge) cambia(ev, lui, { guardia: false });
+    infliggi(s, b, dannoNemico(s, n, a, protegge), ev);
+    if (a.rubaPunti) cambiaPunti(s, ev, -a.rubaPunti);
+    cambiaEnergia(s, ev, G.energiaColpoSubito);
+
+    if (protegge && lui.pv > 0 && ha(s, 'contrattacco')) {
+      ev.push({ tipo: 'risposta', id: 'lui', risposta: 'contrattacco', bersagli: [n.id] });
+      colpoEroe(s, n, lui.attacco * valore(s, 'contrattacco').molt * moltDanno(s), ev);
+    }
+    if (b === lui && lei.pv > 0 && lei.copertura && n.pv > 0) {
+      ev.push({ tipo: 'risposta', id: 'lei', risposta: 'copertura', bersagli: [n.id] });
+      cambia(ev, lei, { copertura: false });
+      colpoEroe(s, n, lei.attacco * D.passive.copertura.molt * moltDanno(s), ev, ha(s, 'frecceFuoco'));
+    }
+    scegliMira(s, n);
+  }
+
+  // --- Auto ------------------------------------------------------------
+  // Gioca in modo sensato ma non perfetto: prepara con Jane, conclude con John
+  function sceltaAutomatica(s) {
+    const eroe = unita(s, s.attore), nemici = vivi(s.nemici);
+    const puo = id => !blocco(s, id);
+    const base = D.personaggi[eroe.id].skill[0];
+    const piuDebole = [...nemici].sort((a, b) =>
+      a.pv / riduzione(s, a) - b.pv / riduzione(s, b))[0];
+    const piuForte = [...nemici].sort((a, b) =>
+      b.pv * riduzione(s, b) - a.pv * riduzione(s, a))[0];
+    const usa = (skill, b) => ({ skill, bersaglio: b ? b.id : null });
+    const conclude = id => bersagliValidi(s, id).filter(n => dannoPrevisto(s, id, n) >= n.pv)
+      .sort((a, b) => b.pv - a.pv)[0];
+    const marchiati = nemici.filter(n => n.marchiato).sort((a, b) => b.pv - a.pv);
+
+    if (conclude(base)) return usa(base, conclude(base));
+
+    if (eroe.id === 'lui') {
+      if (puo('affondo') && marchiati.length) return usa('affondo', marchiati[0]);
+      if (puo('affondo') && conclude('affondo')) return usa('affondo', conclude('affondo'));
+      if (puo('spazzata') && nemici.length >= 2 && !nemici.some(n => n.sbilanciato)) return usa('spazzata');
+      return usa(base, piuDebole);
+    }
+
+    const carico = nemici.find(n => n.inCarica && n.attesa < intervallo(eroe));
+    if (carico && puo('frecciaGelida')) return usa('frecciaGelida', carico);
+    if (!marchiati.length && puo('marchio') && piuForte.pv > eroe.attacco * 2) return usa('marchio', piuForte);
+    return usa(base, nemici.find(n => n.sbilanciato) || piuDebole);
+  }
+
+  // L'auto lancia la ulti sul marchiato più resistente, se un Affondo non basterebbe. Restituisce null se conviene aspettare
+  function ultiAutomatica(s) {
+    for (const id of Object.keys(D.ulti)) {
+      if (bloccoUlti(s, id)) continue;
+      const b = bersagliValidi(s, id).sort((x, y) => dannoPrevisto(s, id, y) - dannoPrevisto(s, id, x) || y.pv - x.pv)[0];
+      if (b.pv > dannoSkill(s, unita(s, 'lui'), 'affondo', b) * riduzione(s, b)) return { ulti: id, bersaglio: b.id };
+    }
+    return null;
+  }
+
+  // --- Numeri da mostrare nelle descrizioni ----------------------------
+  function valoriSkill(s, idEroe, idSkill) {
+    const k = D.skill[idSkill], eroe = unita(s, idEroe);
+    return { ...G, ...k, danno: Math.round(dannoSkill(s, eroe, idSkill)) };
+  }
+  const valoriPassiva = (s, idEroe, id) => ({ danno: Math.round(unita(s, idEroe).attacco * (D.passive[id].molt || 0) * moltDanno(s)) });
+  const valoriUlti = (s, id) => ({ danno: Math.round(dannoSkill(s, null, id)) });
+  function valoriBuff(s, id, conPotenziamento = potenziato(s, id)) {
+    const v = { ...G, ...D.buff[id], ...(conPotenziamento ? D.buff[id].potenziato : {}) };
+    return { ...v, percento: Math.round((v.probabilita || 0) * 100), percentoVita: Math.round((v.vita || 0) * 100) };
+  }
+
+  return { nuovaRun, riparti, pianoRipartenza, riposa, potenziabili, intesaMassima, avanza, esegui, lanciaUlti, bloccoUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, intenzione, blocco,
+           bersagliValidi, colpisceTutti, dannoPrevisto, puntiMassimi, round, roundTotali, eCapo,
+           valoriSkill, valoriPassiva, valoriUlti, valoriBuff, unita, vivi };
+}
+const Regole = creaRegole(DATI);
+</script>
+
+<!-- =====================================================================
+     4. INTERFACCIA: grafica provvisoria, da sostituire con Phaser
+     ===================================================================== -->
+<style>
+  :root {
+    color-scheme: dark;
+    --fondo: #14181f; --piano: #1d232d; --rilievo: #2a323f; --bordo: #465265;
+    --testo: #eef0ea; --tenue: #a9b3c1; --punto: #f0b429; --danno: #ff8d75; --cura: #83d69a; --marchio: #ff6b8b;
+    --veloce: 1;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { background: var(--fondo); }
+  body {
+    margin: 0; min-height: 100vh; min-height: 100dvh; color: var(--testo);
+    font: 16px/1.35 "Trebuchet MS", "Segoe UI", "Helvetica Neue", sans-serif;
+    display: flex; flex-direction: column; -webkit-text-size-adjust: 100%;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  button:focus-visible, summary:focus-visible { outline: 3px solid var(--testo); outline-offset: 2px; }
+  h2 { margin: 0; font-size: 1.6rem; line-height: 1.15; }
+  h2:focus { outline: none; }
+  p { margin: 0; }
+
+  /* Barra superiore */
+  .testata { position: relative; z-index: 11; display: flex; align-items: center; gap: 8px 16px; padding: 8px 16px; background: var(--piano); }
+  .testata .dove { font-weight: 700; margin-right: auto; }
+  .testata .dove span { color: var(--tenue); font-weight: 400; margin-left: 10px; }
+  .comando { min-height: 44px; min-width: 44px; padding: 0 14px; background: var(--rilievo); border: 1px solid var(--bordo); border-radius: 4px; }
+  .comando[aria-pressed="true"] { background: var(--punto); border-color: var(--punto); color: #1c1503; font-weight: 700; }
+  .comando:disabled { opacity: .5; cursor: not-allowed; }
+  .presi { position: relative; }
+  .presi summary { display: flex; align-items: center; list-style: none; cursor: pointer; }
+  .presi summary::-webkit-details-marker { display: none; }
+  .presi ul { position: absolute; z-index: 5; right: 0; top: calc(100% + 6px); width: min(330px, 88vw); margin: 0; padding: 12px 16px;
+    list-style: none; background: var(--rilievo); border: 1px solid var(--bordo); border-radius: 4px; }
+  .elenco li + li { margin-top: 10px; }
+  .elenco b { display: block; }
+  .elenco span { color: var(--tenue); font-size: .9rem; }
+
+  /* Barra dei turni */
+  .turni { display: flex; gap: 6px; margin: 0; padding: 10px 16px; list-style: none; }
+  .turni li { flex: 0 1 112px; min-width: 0; padding: 5px 8px; border-radius: 3px; background: var(--c); color: #fff; font-size: .82rem;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .turni li.ora { flex-basis: 140px; font-weight: 700; box-shadow: inset 0 0 0 2px var(--testo); margin-right: 8px; }
+
+  /* Campo */
+  .campo { flex: 1; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px;
+    width: 100%; max-width: 1200px; margin: 0 auto; padding: 12px 32px 8px; }
+  .schiera { display: flex; align-items: flex-end; gap: 20px; }
+  .unita { position: relative; width: 148px; padding: 0; border: 0; background: none; text-align: center; color: var(--testo);
+    transition: opacity .25s; }
+  button.unita { cursor: default; }
+  .figura { position: relative; display: flex; align-items: center; justify-content: center; height: var(--h, 140px); padding: 6px;
+    background: var(--c); border-radius: 4px; font-weight: 700; line-height: 1.1; color: #fff; }
+  .unita.attiva .figura { box-shadow: 0 0 0 3px var(--testo); }
+  .unita.mirabile { cursor: pointer; }
+  .unita.mirabile .figura { outline: 3px dashed var(--punto); outline-offset: 4px; }
+  .unita.mirabile:hover .figura { filter: brightness(1.2); }
+  .unita.esclusa { opacity: .4; }
+  .unita.caduta .figura { height: 34px; opacity: .45; }
+  .unita.morta { opacity: 0; }
+  .tipo-lui { --h: 170px; } .tipo-lei { --h: 150px; }
+  .tipo-arciere { --h: 120px; } .tipo-spettro { --h: 125px; } .tipo-negromante { --h: 145px; } .tipo-bruto { --h: 190px; }
+  .tipo-guardiano, .tipo-re { --h: 215px; width: 200px; }
+  .intento { min-height: 44px; margin-bottom: 10px; font-size: .86rem; line-height: 1.25; display: flex; flex-direction: column; justify-content: flex-end; }
+  .intento b { color: var(--danno); font-size: 1rem; }
+  .intento .cura { color: var(--cura); }
+  .previsto { position: absolute; left: 0; right: 0; bottom: 6px; font-size: .9rem; color: #fff; }
+  .vita { position: relative; height: 20px; margin-top: 6px; background: #000; border-radius: 3px; overflow: hidden; }
+  .vita i { position: absolute; inset: 0; transform-origin: left; background: #2f7d4d; transition: transform .25s; }
+  .vita.bassa i { background: #a83a2a; }
+  .vita span { position: relative; font-size: .8rem; line-height: 20px; font-weight: 700; color: #fff; }
+  .stati { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 3px; min-height: 46px; padding-top: 5px; }
+  .stati span { padding: 1px 6px; border-radius: 3px; background: var(--rilievo); font-size: .76rem; }
+  .stati .marchiato { background: var(--marchio); color: #26040c; font-weight: 700; }
+  .stati .sbilanciato { background: #7fc7e8; color: #06202c; font-weight: 700; }
+  .stati .fuoco { background: #e2711d; color: #1f0d00; font-weight: 700; }
+  .stati .carica { background: var(--punto); color: #1c1503; font-weight: 700; }
+  .numero { position: absolute; z-index: 3; left: 0; right: 0; top: 30%; pointer-events: none; font-size: 1.7rem; font-weight: 700;
+    color: #fff; text-shadow: 0 2px 0 #000, 2px 0 0 #000, -2px 0 0 #000, 0 -2px 0 #000; animation: sale calc(.9s / var(--veloce)) ease-out forwards; }
+  .numero.critico { font-size: 2.4rem; color: var(--punto); }
+  .numero.fuoco { color: #ffa05c; }
+  .numero.cura { color: var(--cura); }
+  @keyframes sale { 0% { transform: translateY(12px) scale(.7); opacity: 0; } 20% { transform: none; opacity: 1; } 70% { opacity: 1; } 100% { transform: translateY(-46px); opacity: 0; } }
+
+  /* Messaggio e azioni */
+  .messaggio { min-height: 46px; padding: 10px 16px; text-align: center; background: var(--piano); }
+  .messaggio.mira { background: var(--punto); color: #1c1503; font-weight: 700; }
+  .azioni { width: 100%; max-width: 1200px; margin: 0 auto; padding: 12px 16px 16px; }
+  .azioni header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+  .punti { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+  .punti i { width: 16px; height: 16px; border: 2px solid var(--punto); transform: rotate(45deg); }
+  .punti i.pieno { background: var(--punto); }
+  .comandi { display: grid; grid-template-columns: 4fr 1fr; gap: 10px; }
+  .intesa { gap: 5px; }
+  .intesa span { margin-right: 4px; }
+  .intesa i { width: 14px; border-color: #7fc7e8; transform: none; }
+  .intesa i.pieno { background: #7fc7e8; }
+  .pulsanti { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; min-height: 118px; }
+  .skill { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; text-align: left; background: var(--rilievo);
+    border: 2px solid var(--bordo); border-radius: 4px; }
+  .skill b { display: flex; justify-content: space-between; gap: 6px; }
+  .skill .costo { color: var(--punto); font-weight: 700; white-space: nowrap; }
+  .skill .testo { font-size: .84rem; color: var(--tenue); line-height: 1.3; }
+  .skill .motivo { font-size: .84rem; color: var(--danno); }
+  .passiva { background: none; border-style: dashed; }
+  .passiva .costo { color: var(--tenue); font-weight: 400; }
+  .skill.scelta { border-color: var(--punto); background: #4a3d1c; box-shadow: 0 0 0 2px var(--punto); }
+  .skill[aria-disabled="true"] { background: none; cursor: not-allowed; }
+  .skill[aria-disabled="true"] b, .skill[aria-disabled="true"] .testo { opacity: .6; }
+  .ulti { position: relative; padding-bottom: 14px; border-color: var(--marchio); }
+  .ulti .costo { color: var(--marchio); }
+  .energia { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: #000; }
+  .energia i { display: block; height: 100%; background: var(--marchio); transform-origin: left; transform: scaleX(0); transition: transform .25s; }
+  .ulti.pronta:not(.scelta) { background: #57283a; box-shadow: 0 0 0 2px var(--marchio); }
+  @media (hover: hover) { .skill:not([aria-disabled="true"], .scelta, .passiva):hover, .carta:hover { background: #37414f; } }
+
+  /* Schermate tra gli scontri */
+  .velo { position: fixed; inset: 0; z-index: 10; display: flex; overflow: auto; padding: 76px 20px 20px; background: #0d1015ee; }
+  .schermata { width: 100%; max-width: 860px; margin: auto; }
+  .schermata > p { margin-top: 8px; color: var(--tenue); }
+  .carte { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 22px; }
+  .carta { display: flex; flex-direction: column; padding: 20px 18px; min-height: 150px; text-align: left; background: var(--rilievo); border: 2px solid var(--punto); border-radius: 4px; }
+  .carta:disabled { opacity: .5; cursor: not-allowed; }
+  .carta span + span { margin-top: 8px; color: var(--cura); }
+  .carta b { display: block; margin-bottom: 8px; font-size: 1.15rem; }
+  .schermata .elenco { margin: 20px 0 0; padding: 0; list-style: none; }
+  .inizio > :not(.testata, .velo) { visibility: hidden; }
+  .inizio .testata > :not(.dove, #lingua) { display: none; }
+  .scelte { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+  .eroe { width: 100%; min-height: 64px; border: 0; border-radius: 4px; background: var(--c); color: #fff; font-weight: 700; font-size: 1.1rem; opacity: .55; }
+  .eroe[aria-pressed="true"] { opacity: 1; outline: 3px solid var(--testo); outline-offset: -3px; }
+  .scelte label { display: block; margin-top: 8px; color: var(--tenue); font-size: .84rem; }
+  .scelte input { display: block; width: 100%; margin-top: 4px; min-height: 44px; padding: 0 10px; border: 1px solid var(--bordo); border-radius: 4px; background: var(--rilievo); color: var(--testo); font: inherit; font-size: 16px; }
+  .kit { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; margin: 16px 0 0; padding: 0; list-style: none; }
+  .kit .numeri { grid-column: 1 / -1; font-weight: 700; }
+  .kit b { display: flex; justify-content: space-between; gap: 8px; }
+  .kit span { color: var(--tenue); font-size: .9rem; font-weight: 400; }
+  .stati .tu { background: var(--testo); color: #14181f; font-weight: 700; }
+  .avanti { margin-top: 26px; min-height: 52px; padding: 0 26px; border: 0; border-radius: 4px; background: var(--punto); color: #1c1503; font-weight: 700; }
+
+  @media (max-width: 760px) {
+    .testata { padding: 6px 10px; gap: 6px; }
+    .testata .dove { font-size: .92rem; line-height: 1.2; }
+    .testata .dove span { display: block; margin-left: 0; font-size: .82rem; }
+    .comando { padding: 0 9px; font-size: .88rem; }
+    .turni { padding: 8px 10px; gap: 4px; }
+    .turni li, .turni li.ora { flex: 1 1 0; padding: 5px 1px; font-size: .7rem; text-overflow: clip; text-align: center; margin-right: 0; }
+    .campo { flex-direction: column-reverse; align-items: center; justify-content: space-evenly; gap: 6px; padding: 6px 10px 0; }
+    .schiera { gap: 8px; justify-content: center; width: 100%; }
+    .unita { width: 106px; min-width: 0; }
+    .tipo-lui, .tipo-lei { --h: 56px; } .tipo-scheletro { --h: 76px; } .tipo-arciere, .tipo-spettro { --h: 66px; } .tipo-negromante { --h: 74px; } .tipo-bruto { --h: 92px; }
+    .tipo-guardiano, .tipo-re { --h: 104px; width: 142px; }
+    .figura { font-size: .9rem; }
+    .intento { font-size: .78rem; margin-bottom: 8px; }
+    .stati { min-height: 42px; }
+    #eroi .stati { min-height: 24px; }
+    .stati span { font-size: .7rem; padding: 1px 4px; }
+    .messaggio { padding: 8px 10px; min-height: 58px; font-size: .92rem; }
+    .azioni { padding: 8px 10px 12px; }
+    .comandi { grid-template: auto 88px / 1fr; gap: 6px; }
+    .azioni header { margin-bottom: 6px; gap: 8px; font-size: .86rem; }
+    .punti { gap: 8px; } .intesa { gap: 4px; } .punti i { width: 13px; height: 13px; }
+    .pulsanti { grid-template: 70px 86px / 1fr 1fr; gap: 6px; min-height: 0; }
+    .skill { padding: 7px 9px; gap: 1px; }
+    .skill .testo, .skill .motivo { font-size: .76rem; line-height: 1.22; }
+    .carte { grid-template-columns: 1fr; gap: 10px; }
+    .kit { grid-template-columns: 1fr; gap: 6px; }
+    .kit span { font-size: .84rem; line-height: 1.25; }
+    .inizio .velo { padding: 64px 20px 0; }
+    .inizio .avanti { position: sticky; bottom: 0; width: 100%; margin: 12px 0; }
+    .carta { min-height: 0; padding: 14px 16px; }
+  }
+  /* Telefono piccolo, o con le barre del browser aperte */
+  @media (max-width: 760px) and (max-height: 760px) {
+    .testata { padding: 2px 10px; }
+    .turni { padding: 5px 10px; }
+    .campo { padding-top: 2px; gap: 2px; }
+    .tipo-lui, .tipo-lei { --h: 38px; } .tipo-scheletro, .tipo-arciere, .tipo-spettro, .tipo-negromante { --h: 54px; } .tipo-bruto { --h: 62px; } .tipo-guardiano, .tipo-re { --h: 68px; }
+    .figura { font-size: .8rem; }
+    .previsto { bottom: 3px; font-size: .78rem; }
+    .intento { min-height: 34px; margin-bottom: 6px; font-size: .74rem; line-height: 1.15; }
+    .vita { height: 17px; margin-top: 5px; } .vita span { line-height: 17px; }
+    .stati { min-height: 38px; padding-top: 3px; } #eroi .stati { min-height: 20px; }
+    .messaggio { min-height: 42px; padding: 4px 10px; font-size: .82rem; line-height: 17px; }
+    .azioni { padding: 5px 10px 6px; }
+    .azioni header { margin-bottom: 3px; font-size: .8rem; gap: 6px; }
+    .punti { gap: 7px; } .intesa { gap: 3px; }
+    .punti i { width: 11px; height: 11px; }
+    .comandi { grid-template-rows: auto 70px; gap: 5px; }
+    .pulsanti { grid-template-rows: 54px 68px; gap: 5px; }
+    .ulti { padding-bottom: 8px; } .energia { height: 5px; }
+    .skill { padding: 4px 8px; gap: 0; font-size: .86rem; }
+    .skill .testo, .skill .motivo { font-size: .7rem; line-height: 1.15; }
+  }
+  /* Telefono in orizzontale: campo a sinistra, azioni a destra */
+  @media (max-height: 520px) and (orientation: landscape) {
+    body { display: grid; grid-template: auto auto 1fr auto / 1fr minmax(270px, 38%); }
+    .testata, .turni { grid-column: 1 / -1; }
+    .testata { padding: 3px 12px; }
+    .turni { padding: 5px 12px; }
+    .turni li, .turni li.ora { padding: 2px 6px; font-size: .74rem; }
+    .campo { grid-column: 1; flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 14px; padding: 0 12px; }
+    .schiera, #eroi { gap: 8px; width: auto; }
+    #eroi { flex: 2; } #nemici { flex: 3.4; justify-content: flex-end; }
+    .unita, .tipo-guardiano, .tipo-re { width: auto; flex: 0 1 96px; min-width: 0; }
+    .tipo-lui, .tipo-lei, .tipo-scheletro, .tipo-arciere, .tipo-spettro, .tipo-negromante { --h: 62px; } .tipo-bruto { --h: 78px; } .tipo-guardiano, .tipo-re { --h: 90px; flex-basis: 112px; }
+    .figura { font-size: .8rem; padding: 3px; }
+    .previsto { font-size: .76rem; bottom: 3px; }
+    .intento { min-height: 34px; margin-bottom: 6px; font-size: .72rem; }
+    .intento b { font-size: .86rem; }
+    .stati, #eroi .stati { min-height: 40px; padding-top: 3px; }
+    .stati span { font-size: .66rem; padding: 0 3px; }
+    .messaggio { grid-column: 1; min-height: 0; height: 44px; padding: 4px 10px; font-size: .82rem; line-height: 18px; }
+    .azioni { grid-column: 2; grid-row: 3 / 5; padding: 4px 10px 6px; }
+    .azioni header { margin-bottom: 4px; font-size: .84rem; gap: 6px; }
+    .punti { gap: 7px; } .intesa { gap: 3px; } .punti i { width: 11px; height: 11px; } .azioni header { font-size: .76rem; }
+    .pulsanti { grid-template: 54px 82px / 1fr 1fr; gap: 5px; min-height: 0; }
+    .comandi { grid-template: auto 74px / 1fr; gap: 5px; }
+    .skill { padding: 4px 7px; gap: 0; font-size: .82rem; }
+    .skill .testo, .skill .motivo { font-size: .7rem; line-height: 1.18; }
+    .carte { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .numero { animation-name: appare; }
+    @keyframes appare { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+  }
+</style>
+</head>
+<body>
+<header class="testata">
+  <div class="dove" id="dove"></div>
+  <select class="comando" id="lingua"></select>
+  <details class="presi" id="presi"><summary class="comando" id="contaBuff"></summary><ul class="elenco" id="elencoBuff"></ul></details>
+  <button class="comando" id="veloce" aria-pressed="false">x2</button>
+  <button class="comando" id="auto" aria-pressed="false">Auto</button>
+</header>
+<ol class="turni" id="turni"></ol>
+<main class="campo">
+  <div class="schiera" id="eroi"></div>
+  <div class="schiera" id="nemici"></div>
+</main>
+<p class="messaggio" id="messaggio" aria-live="polite"></p>
+<section class="azioni">
+  <header><div class="punti intesa" id="intesa"></div><div class="punti" id="punti"></div></header>
+  <div class="comandi">
+    <div class="pulsanti" id="pulsanti"></div>
+    <button class="skill ulti" id="ulti">
+      <b><span id="nomeUlti"></span><span class="costo" id="costoUlti"></span></b>
+      <span class="testo" id="testoUlti"></span><span class="motivo" id="motivoUlti"></span>
+      <span class="energia"><i id="energia"></i></span>
+    </button>
+  </div>
+</section>
+<div class="velo" id="velo" hidden><div class="schermata" id="schermata" role="dialog" aria-labelledby="titoloSchermata"></div></div>
+
+<script>
+/* Legge lo stato dalle regole, mostra gli eventi uno alla volta e raccoglie i comandi. Non decide nulla del gioco. */
+const Interfaccia = (() => {
+  const $ = id => document.getElementById(id);
+  const T = DATI.tempi;
+  const menoMovimento = matchMedia('(prefers-reduced-motion: reduce)');
+  let stato, vista = new Map();               // vista: copia delle unità così come appaiono in questo momento
+  const ULTI = 'fuocoIncrociato';             // per ora ce n'è una sola
+  const mossa = id => DATI.skill[id] || DATI.ulti[id];
+  let ultiChiesta = false;                    // toccata durante un'animazione: si mira appena finisce
+  let scelta = null, anteprima = null, occupato = false, veloce = false, auto = false;
+
+  const pausa = ms => new Promise(r => setTimeout(r, ms / (veloce ? T.moltiplicatoreVeloce : 1)));
+  function crea(tag, classe, testo) {
+    const e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (testo !== undefined) e.textContent = testo;
+    return e;
+  }
+  const dati = u => DATI.personaggi[u.tipo] || DATI.nemici[u.tipo];
+  let lingua = LINGUA_INIZIALE;
+  // Scelte fatte prima della partita; un nome vuoto vale quello predefinito
+  const squadra = { protagonista: 'lui', nomi: { lui: '', lei: '' } };
+  const nomeEroe = id => squadra.nomi[id].trim() || TESTI[lingua].personaggi[id].nome;
+  const t = (chiave, valori) => traduci(lingua, chiave, { lui: nomeEroe('lui'), lei: nomeEroe('lei'), ...valori });
+  function nomeDi(u, breve) {
+    if (u.lato === 'eroi') {
+      const n = nomeEroe(u.tipo);
+      return breve && n.length > 7 ? n.slice(0, 6) + '.' : n;
+    }
+    return t(`nemici.${u.tipo}.${breve ? 'breve' : 'nome'}`) + (u.lettera ? ' ' + u.lettera : '');
+  }
+  const nome = id => nomeDi(vista.get(id));
+  const nomeMossa = id => t(`${DATI.ulti[id] ? 'ulti' : 'skill'}.${id}.nome`);
+  const nomeAzione = (azione, chi, curato) =>
+    t(`azioniNemici.${azione}`, { chi: curato ? nome(curato) : chi && t(`nemici.${chi}.nome`) });
+  function testoMotivo(motivo) {
+    const caduto = stato.eroi.find(e => e.pv <= 0);
+    return t(`motivi.${motivo}`, { chi: caduto && nomeDi(caduto) });
+  }
+  const elemento = id => document.querySelector(`[data-id="${id}"]`);
+  let messaggio = () => '';                   // si conserva come funzione, così si può ridire in un'altra lingua
+  const dico = (chiave, valori = () => ({})) => {
+    messaggio = () => (chiave ? t('ui.' + chiave, valori()) : '');
+    $('messaggio').textContent = messaggio();
+  };
+  const mioTurno = () => stato.fase === 'azione' && !occupato && !auto;
+  const staMirando = () => !occupato && !auto && scelta === ULTI;
+
+  // --- Unità -----------------------------------------------------------
+  function aggiungi(u) {
+    vista.set(u.id, { ...u });
+    const nemico = u.lato === 'nemici';
+    const e = crea(nemico ? 'button' : 'div', `unita tipo-${u.tipo}`);
+    e.dataset.id = u.id;
+    e.style.setProperty('--c', dati(u).colore);
+    if (nemico) {
+      e.append(crea('div', 'intento'));
+      e.addEventListener('click', () => toccaNemico(u.id));
+    }
+    const figura = crea('div', 'figura');
+    figura.append(crea('span', 'nome'));
+    if (nemico) figura.append(crea('div', 'previsto'));
+    const vita = crea('div', 'vita');
+    vita.append(crea('i'), crea('span'));
+    e.append(figura, vita, crea('div', 'stati'));
+    $(nemico ? 'nemici' : 'eroi').append(e);
+    disegnaUnita(u.id);
+  }
+
+  function disegnaUnita(id) {
+    const u = vista.get(id), e = elemento(id);
+    if (!e) return;
+    e.querySelector('.nome').textContent = nomeDi(u);
+    const parte = u.pv / u.pvMax;
+    e.querySelector('.vita i').style.transform = `scaleX(${parte})`;
+    e.querySelector('.vita').classList.toggle('bassa', parte <= 0.3);
+    e.querySelector('.vita span').textContent = `${u.pv}/${u.pvMax}`;
+    const stati = [];
+    if (u.lato === 'eroi') {
+      e.classList.toggle('caduta', u.pv <= 0);
+      if (u.tipo === squadra.protagonista) stati.push(['tu', t('stati.tu')]);
+      if (u.pv <= 0) stati.push(['', t('stati.aTerra')]);
+      if (u.guardia) stati.push(['', t('stati.guardia')]);
+      if (u.copertura) stati.push(['', t('stati.copertura')]);
+    } else {
+      if (u.marchiato) stati.push(['marchiato', t('stati.marchiato')]);
+      if (u.sbilanciato) stati.push(['sbilanciato', t('stati.sbilanciato')]);
+      if (u.fuoco) stati.push(['fuoco', t('stati.fuoco', { turni: u.fuoco })]);
+      if (u.inCarica) stati.push(['carica', t('stati.carico')]);
+      if (u.faseDue) stati.push(['', t('stati.fase2')]);
+      if (dati(u).riduzioneConEvocati && [...vista.values()].some(n => n.evocato && n.pv > 0))
+        stati.push(['', t('stati.riduzione', { molt: dati(u).riduzioneConEvocati })]);
+    }
+    e.querySelector('.stati').replaceChildren(...stati.map(([c, t]) => crea('span', c, t)));
+  }
+
+  function disegnaIntento(n) {
+    const i = Regole.intenzione(stato, n), box = elemento(n.id).querySelector('.intento');
+    const righe = [crea('div', '', nomeAzione(i.azione, i.chi, i.tipo === 'cura' && i.bersaglio))];
+    if (i.tipo === 'colpo') {
+      const r = crea('div');
+      r.append(crea('b', '', `−${i.danno}`), ' ' + t('ui.aChi', { chi: nome(i.bersaglio) }));
+      righe.push(r);
+      if (i.alPostoDi) righe.push(crea('div', '', t('ui.protegge', { chi: nome(i.alPostoDi) })));
+    } else if (i.tipo === 'carica') {
+      const r = crea('div', '', t('ui.poi') + ' ');
+      r.append(crea('b', '', `−${i.dannoDopo}`), ' ' + t('ui.aChi', { chi: nome(i.bersaglio) }));
+      righe.push(r);
+    } else if (i.tipo === 'cura') righe.push(crea('b', 'cura', `+${i.cura}`));
+    box.replaceChildren(...righe);
+  }
+
+  // --- Disegno completo dallo stato ------------------------------------
+  function disegna() {
+    for (const u of [...stato.eroi, ...stato.nemici]) {
+      if (u.lato === 'nemici' && u.pv <= 0) { elemento(u.id)?.remove(); vista.set(u.id, { ...u }); continue; }
+      if (!elemento(u.id)) aggiungi(u);
+      vista.set(u.id, { ...u });
+    }
+    for (const id of vista.keys()) disegnaUnita(id);
+    const inGioco = stato.fase === 'avanza' || stato.fase === 'azione';
+    if (inGioco) for (const n of Regole.vivi(stato.nemici)) disegnaIntento(n);
+
+    $('dove').replaceChildren(t('ui.piano', { piano: stato.piano, totale: DATI.piani.length }),
+      crea('span', '', t('ui.round', { round: Regole.round(stato) })));
+    $('contaBuff').textContent = t('ui.buff', { numero: stato.buff.length });
+    $('elencoBuff').replaceChildren(...vociBuff());
+    const guardiano = Regole.eCapo(stato);
+    $('auto').disabled = guardiano;
+    $('auto').title = guardiano ? t('ui.autoNo') : '';
+    $('auto').setAttribute('aria-pressed', auto);
+    $('veloce').setAttribute('aria-pressed', veloce);
+    document.documentElement.style.setProperty('--veloce', veloce ? T.moltiplicatoreVeloce : 1);
+
+    if (inGioco) disegnaTurni();
+    disegnaPunti(stato.punti);
+    disegnaIntesa(stato.intesa);
+    disegnaUlti();
+    disegnaAzioni();
+  }
+
+  function disegnaTurni() {
+    const n = DATI.generali.azioniInBarra;
+    const ordine = stato.fase === 'azione' ? [stato.attore, ...Regole.prossimeAzioni(stato, n)]
+                                           : Regole.prossimeAzioni(stato, n + 1);
+    $('turni').replaceChildren(...ordine.map((id, i) => {
+      const u = vista.get(id), d = dati(u);
+      const li = crea('li', i ? '' : 'ora', nomeDi(u, innerWidth <= 760));
+      li.style.setProperty('--c', d.colore);
+      li.title = nomeDi(u);
+      return li;
+    }));
+  }
+
+  function disegnaPunti(punti) {
+    const max = Regole.puntiMassimi(stato);
+    const pallini = Array.from({ length: max }, (_, i) => crea('i', i < punti ? 'pieno' : ''));
+    $('punti').replaceChildren(crea('span', '', t('ui.punti', { punti, massimo: max })), ...pallini);
+  }
+
+  function disegnaIntesa(livello) {
+    const max = Regole.intesaMassima(stato);
+    const tacche = Array.from({ length: max }, (_, i) => crea('i', i < livello ? 'pieno' : ''));
+    $('intesa').replaceChildren(crea('span', '', t('ui.intesa', { livello, massimo: max })), ...tacche);
+  }
+
+  function disegnaEnergia(energia) {
+    const serve = DATI.ulti[ULTI].energia;
+    $('energia').style.transform = `scaleX(${Math.min(1, energia / serve)})`;
+    $('costoUlti').textContent = energia >= serve ? t('ui.ultiPronta') : `${energia}/${serve}`;
+  }
+
+  function disegnaUlti() {
+    const motivo = Regole.bloccoUlti(stato, ULTI);
+    $('nomeUlti').textContent = nomeMossa(ULTI);
+    $('testoUlti').textContent = t(`ulti.${ULTI}.testo`, Regole.valoriUlti(stato, ULTI));
+    $('motivoUlti').textContent = motivo ? testoMotivo(motivo) : ultiChiesta ? t('ui.ultiChiesta') : '';
+    $('ulti').setAttribute('aria-disabled', !!motivo);
+    $('ulti').classList.toggle('pronta', !motivo);
+    $('ulti').classList.toggle('scelta', ultiChiesta || staMirando());
+    disegnaEnergia(stato.energia);
+  }
+
+  function vociBuff() {
+    if (!stato.buff.length) return [crea('li', '', t('ui.nessunBuff'))];
+    return stato.buff.map(id => {
+      const li = crea('li');
+      li.append(crea('b', '', t(`buff.${id}.nome`) + (stato.potenziati.includes(id) ? ' +' : '')), crea('span', '', t(`buff.${id}.testo`, Regole.valoriBuff(stato, id))));
+      return li;
+    });
+  }
+
+  // --- Azioni ----------------------------------------------------------
+  function disegnaAzioni() {
+    const attivo = stato.fase === 'azione' ? stato.attore : null;
+    for (const e of document.querySelectorAll('.unita')) e.classList.toggle('attiva', e.dataset.id === attivo);
+    if (!attivo) { $('pulsanti').replaceChildren(); segnaBersagli(); return; }
+    $('pulsanti').replaceChildren(...DATI.personaggi[attivo].skill.map(id => {
+      const k = DATI.skill[id], motivo = Regole.blocco(stato, id);
+      const b = crea('button', 'skill');
+      b.dataset.skill = id;
+      b.setAttribute('aria-disabled', !!motivo || !mioTurno());
+      const titolo = crea('b', '', nomeMossa(id));
+      titolo.append(crea('span', 'costo', k.guadagno ? `+${k.guadagno}` : `−${k.costo}`));
+      b.append(titolo, crea('span', 'testo', t(`skill.${id}.testo`, Regole.valoriSkill(stato, attivo, id))));
+      if (k.guadagno && stato.basePotenziata) b.append(crea('span', 'costo', t('ui.colpisceTutti')));
+      if (motivo) b.append(crea('span', 'motivo', testoMotivo(motivo)));
+      b.addEventListener('click', () => toccaSkill(id));
+      b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { anteprima = id; segnaBersagli(); } });
+      b.addEventListener('pointerleave', () => { anteprima = null; segnaBersagli(); });
+      return b;
+    }), schedaPassiva(attivo));
+    segnaBersagli();
+  }
+
+  function schedaPassiva(idEroe) {
+    const id = DATI.personaggi[idEroe].passiva;
+    const e = crea('div', 'skill passiva'), titolo = crea('b', '', t(`passive.${id}.nome`));
+    titolo.append(crea('span', 'costo', t('ui.passiva')));
+    e.append(titolo, crea('span', 'testo', t(`passive.${id}.testo`, Regole.valoriPassiva(stato, idEroe, id))));
+    return e;
+  }
+
+  // Evidenzia chi si può colpire e quanto danno farebbe la skill scelta
+  function segnaBersagli() {
+    const attivo = mioTurno() || staMirando();
+    const mostrata = anteprima && !Regole.blocco(stato, anteprima) ? anteprima : scelta;
+    for (const b of $('pulsanti').children) b.classList.toggle('scelta', attivo && b.dataset.skill === scelta);
+    $('ulti').classList.toggle('scelta', ultiChiesta || staMirando());
+    $('messaggio').classList.toggle('mira', attivo && !!scelta);
+    const validi = attivo && mostrata ? Regole.bersagliValidi(stato, mostrata) : [];
+    for (const n of stato.nemici) {
+      const e = elemento(n.id);
+      if (!e) continue;
+      const si = validi.includes(n);
+      e.classList.toggle('mirabile', si);
+      e.classList.toggle('esclusa', attivo && !!mostrata && !si);
+      e.querySelector('.previsto').textContent = si ? t('ui.subira', { danno: Regole.dannoPrevisto(stato, mostrata, n) }) : '';
+    }
+  }
+
+  const invita = () => {
+    const id = stato.attore;
+    dico('scegliMossa', () => ({ chi: nome(id) }));
+  };
+
+  function toccaSkill(id) {
+    if (!mioTurno()) return;
+    const k = DATI.skill[id], motivo = Regole.blocco(stato, id);
+    if (motivo) return dico('bloccata', () => ({ mossa: nomeMossa(id), motivo: testoMotivo(motivo) }));
+    if (Regole.colpisceTutti(stato, id)) return agisci(id, null);
+    scelta = scelta === id ? null : id;       // un secondo tocco annulla
+    segnaBersagli();
+    if (scelta) dico('scegliBersaglio', () => ({ mossa: nomeMossa(id) }));
+    else invita();
+  }
+
+  function toccaNemico(id) {
+    if (!mioTurno() && !staMirando()) return;
+    if (!scelta) return dico('primaMossa');
+    const provata = scelta;
+    if (Regole.bersagliValidi(stato, scelta).some(n => n.id === id)) scelta === ULTI ? lancia(id) : agisci(scelta, id);
+    else dico('nonMarchiato', () => ({ mossa: nomeMossa(provata) }));
+  }
+
+  // La ulti si può toccare sempre: se c'è un'animazione in corso, si mira appena finisce
+  function toccaUlti() {
+    if (auto) return dico('ultiAuto');
+    if (staMirando() || ultiChiesta) {        // un secondo tocco annulla
+      ultiChiesta = false;
+      if (!staMirando()) return disegnaUlti();
+      scelta = null;
+      return ciclo();
+    }
+    const motivo = Regole.bloccoUlti(stato, ULTI);
+    if (motivo) return dico('bloccata', () => ({ mossa: nomeMossa(ULTI), motivo: testoMotivo(motivo) }));
+    if (occupato) { ultiChiesta = true; return disegnaUlti(); }
+    mira();
+  }
+  function mira() {
+    scelta = ULTI;
+    segnaBersagli();
+    dico('scegliBersaglio', () => ({ mossa: nomeMossa(ULTI) }));
+  }
+
+  const agisci = (skill, bersaglio) => riproduci(Regole.esegui(stato, skill, bersaglio));
+  const lancia = bersaglio => riproduci(Regole.lanciaUlti(stato, ULTI, bersaglio));
+
+  async function riproduci(eventi) {
+    if (!eventi) return;
+    occupato = true;
+    scelta = anteprima = null;
+    segnaBersagli();
+    for (const b of $('pulsanti').querySelectorAll('button')) b.setAttribute('aria-disabled', true);
+    await mostra(eventi);
+    occupato = false;
+    ciclo();
+  }
+
+  // --- Ciclo di gioco --------------------------------------------------
+  async function ciclo() {
+    if (occupato) return;
+    occupato = true;
+    disegna();
+    scelta = null;
+    while (stato.fase === 'avanza' || stato.fase === 'azione') {
+      if (ultiChiesta) {
+        ultiChiesta = false;
+        if (!auto && !Regole.bloccoUlti(stato, ULTI)) {
+          occupato = false;
+          disegna();
+          return mira();
+        }
+      }
+      const u = auto && Regole.ultiAutomatica(stato);
+      if (auto && (u || stato.fase === 'azione')) {
+        await pausa(T.autoPausa);
+        if (!auto) continue;                  // può essere stato spento durante la pausa
+        const c = u || Regole.sceltaAutomatica(stato);
+        occupato = false;
+        return u ? lancia(c.bersaglio) : agisci(c.skill, c.bersaglio);
+      }
+      if (stato.fase === 'azione') break;
+      await mostra(Regole.avanza(stato));
+      disegna();
+    }
+    if (stato.fase !== 'azione') await schermataFine();
+    occupato = false;
+    if (stato.fase === 'azione') {
+      disegnaAzioni();
+      invita();
+    }
+  }
+
+  // --- Eventi ----------------------------------------------------------
+  async function mostra(eventi) {
+    for (const ev of eventi) {
+      if (ev.cambi) {
+        Object.assign(vista.get(ev.id), ev.cambi);
+        disegnaUnita(ev.id);
+      }
+      await (scene[ev.tipo] || (() => {}))(ev);
+    }
+  }
+
+  const elencoNomi = ids => ids.map(nome).join(', ');
+  function scatto(id) {
+    if (menoMovimento.matches) return;
+    const eroe = vista.get(id).lato === 'eroi', stretto = innerWidth <= 760;
+    const verso = stretto ? `translateY(${eroe ? -16 : 16}px)` : `translateX(${eroe ? 30 : -30}px)`;
+    elemento(id)?.querySelector('.figura').animate([{ transform: 'none' }, { transform: verso, offset: .4 }, { transform: 'none' }],
+      { duration: T.azione / (veloce ? T.moltiplicatoreVeloce : 1), easing: 'ease-out' });
+  }
+  function numero(id, testo, classe) {
+    const n = crea('div', 'numero ' + classe, testo);
+    n.addEventListener('animationend', () => n.remove());
+    elemento(id)?.append(n);
+  }
+
+  const scene = {
+    turno(ev) {
+      for (const e of document.querySelectorAll('.unita')) e.classList.toggle('attiva', e.dataset.id === ev.id);
+      return pausa(T.turno);
+    },
+    azione(ev) {
+      dico(ev.bersagli.length ? 'azioneSu' : 'azione',
+        () => ({ chi: nome(ev.id), mossa: nomeMossa(ev.skill), bersagli: elencoNomi(ev.bersagli) }));
+      scatto(ev.id);
+      return pausa(T.azione);
+    },
+    ulti(ev) {
+      dico('ulti', () => ({ mossa: nomeMossa(ev.ulti), bersagli: elencoNomi(ev.bersagli) }));
+      for (const e of stato.eroi) scatto(e.id);
+      return pausa(T.azione);
+    },
+    azioneNemico(ev) {
+      if (ev.alPostoDi) dico('siMetteDavanti', () => ({ chi: nome(ev.bersagli[0]), altro: nome(ev.alPostoDi) }));
+      else dico(ev.bersagli.length ? 'azioneSu' : 'azione',
+        () => ({ chi: nome(ev.id), mossa: nomeAzione(ev.azione, ev.chi, ev.curato), bersagli: elencoNomi(ev.bersagli) }));
+      scatto(ev.id);
+      return pausa(T.azione * 1.5);
+    },
+    risposta(ev) {
+      dico('risponde', () => ({ chi: nome(ev.id), mossa: t(`risposte.${ev.risposta}`), bersagli: elencoNomi(ev.bersagli) }));
+      scatto(ev.id);
+      return pausa(T.azione);
+    },
+    danno(ev) {
+      numero(ev.id, `−${ev.valore}${ev.critico ? '!' : ''}`, ev.critico ? 'critico' : ev.fuoco || ev.esplosione ? 'fuoco' : '');
+      if (!menoMovimento.matches) elemento(ev.id)?.querySelector('.figura').animate(
+        [{ filter: 'brightness(2.4)', transform: 'translateX(5px)' }, { transform: 'translateX(-5px)' }, { filter: 'none', transform: 'none' }], 180);
+      return pausa(T.danno);
+    },
+    cura(ev) { numero(ev.id, `+${ev.valore}`, 'cura'); return pausa(T.stato); },
+    punti(ev) { disegnaPunti(ev.punti); },
+    intesa(ev) { disegnaIntesa(ev.intesa); },
+    combo(ev) {
+      disegnaIntesa(ev.intesa);
+      const percento = Math.round(ev.intesa * DATI.generali.intesaDanno * 100);
+      dico('combo', () => ({ livello: ev.intesa, percento }));
+      return pausa(T.azione);
+    },
+    energia(ev) { disegnaEnergia(ev.energia); },
+    stato() { return pausa(T.stato); },
+    ritardo(ev) { dico('ritardato', () => ({ chi: nome(ev.id) })); return pausa(T.stato); },
+    esplosione(ev) { dico('esplode', () => ({ chi: nome(ev.id) })); return pausa(T.stato); },
+    fase2(ev) { dico('fase2', () => ({ chi: nome(ev.id) })); return pausa(T.azione * 2); },
+    evocato(ev) { aggiungi(ev.unita); for (const id of vista.keys()) disegnaUnita(id); return pausa(T.azione); },
+    morte(ev) {
+      const u = vista.get(ev.id);
+      if (u.lato === 'nemici') elemento(ev.id)?.classList.add('morta');
+      else dico('cade', () => ({ chi: nome(ev.id) }));
+      for (const id of vista.keys()) disegnaUnita(id);
+      return pausa(T.morte);
+    },
+  };
+
+  // --- Schermate -------------------------------------------------------
+  function apri(titolo, ...contenuto) {
+    const h = crea('h2', '', titolo);
+    h.id = 'titoloSchermata';
+    h.tabIndex = -1;
+    $('schermata').replaceChildren(h, ...contenuto);
+    $('presi').open = false;
+    $('velo').hidden = false;
+    $('velo').scrollTop = 0;
+    h.focus();
+  }
+
+  async function schermataFine() {
+    await pausa(T.azione);
+    disegnaSchermata();
+  }
+
+  function disegnaSchermata() {
+    if (stato.fase === 'buff') {
+      const recupero = stato.eroi.map(e => `${nomeDi(e)} ${e.pvPrima} → ${e.pv}`).join(', ');
+      const carte = crea('div', 'carte');
+      for (const id of stato.offerta) {
+        const c = crea('button', 'carta');
+        c.dataset.buff = id;
+        c.append(crea('b', '', t(`buff.${id}.nome`)), crea('span', '', t(`buff.${id}.testo`, Regole.valoriBuff(stato, id))));
+        c.addEventListener('click', () => { if (Regole.scegliBuff(stato, id)) nuovoPiano(); });
+        carte.append(c);
+      }
+      apri(DATI.piani[stato.piano - 1].raro ? t('ui.guardianoVinto') : t('ui.pianoSuperato', { piano: stato.piano }), crea('p', '', t('ui.recupero', { elenco: recupero })), carte);
+      return;
+    }
+    if (stato.fase === 'riposo') return schermataRiposo();
+    const vinto = stato.fase === 'vittoria';
+    const elenco = crea('ul', 'elenco');
+    elenco.append(...vociBuff());
+    const ancora = crea('button', 'avanti', vinto ? t('ui.nuovaRun') : t('ui.riparti', { piano: Regole.pianoRipartenza(stato) }));
+    ancora.addEventListener('click', vinto ? schermataInizio : riparti);
+    if (vinto) apri(t('ui.vittoria'), crea('p', '', t('ui.riepilogo', { round: Regole.roundTotali(stato) })), elenco, ancora);
+    else apri(t('ui.sconfitta', { piano: stato.piano }), crea('p', '', stato.ripartenza ? t('ui.ripartenzaGuardiano', { piano: stato.ripartenza.piano }) : t('ui.ripartenza')), ancora);
+  }
+
+  function carta(titolo, testi, azione) {
+    const c = crea('button', 'carta');
+    c.append(crea('b', '', titolo), ...testi.map(x => crea('span', '', x)));
+    c.addEventListener('click', azione);
+    return c;
+  }
+
+  let scegliePotenziamento = false;
+  function schermataRiposo() {
+    const carte = crea('div', 'carte'), scelte = Regole.potenziabili(stato);
+    const fatto = (...scelta) => { if (Regole.riposa(stato, ...scelta)) nuovoPiano(); };
+    if (scegliePotenziamento) {
+      for (const id of scelte) {
+        const c = carta(t(`buff.${id}.nome`), [false, true].map(p =>
+          t(p ? 'ui.dopo' : 'ui.prima', { testo: t(`buff.${id}.testo`, Regole.valoriBuff(stato, id, p)) })), () => fatto('potenzia', id));
+        c.dataset.potenzia = id;
+        carte.append(c);
+      }
+      const indietro = crea('button', 'avanti', t('ui.indietro'));
+      indietro.addEventListener('click', () => { scegliePotenziamento = false; disegnaSchermata(); });
+      return apri(t('ui.potenziaTitolo'), carte, indietro);
+    }
+    const riposa = carta(t('ui.cura'), [t('ui.curaTesto', { percento: Math.round(DATI.generali.curaRiposo * 100) })], () => fatto('cura'));
+    const allena = carta(t('ui.potenzia'), [t(scelte.length ? 'ui.potenziaTesto' : 'ui.potenziaNo')],
+      () => { scegliePotenziamento = true; disegnaSchermata(); });
+    riposa.id = 'riposa';
+    allena.id = 'allena';
+    allena.disabled = !scelte.length;
+    carte.append(riposa, allena);
+    const [pvLui, pvLei] = stato.eroi.map(e => `${e.pv}/${e.pvMax}`);
+    apri(t('ui.riposo', { piano: stato.piano }), crea('p', '', t('ui.riposoTesto', { pvLui, pvLei })), carte);
+  }
+
+  function riparti() {
+    stato = Regole.riparti(stato, Math.floor(Math.random() * 2 ** 31));
+    nuovoPiano();
+  }
+
+  function nuovoPiano() {
+    $('velo').hidden = true;
+    ultiChiesta = false;
+    scegliePotenziamento = false;
+    dico('');
+    if (Regole.eCapo(stato)) auto = false;
+    vista = new Map();
+    $('eroi').replaceChildren();
+    $('nemici').replaceChildren();
+    ciclo();
+  }
+  // --- Prima della partita: scelta del protagonista ---------------------
+  function schermataInizio() {
+    document.body.classList.add('inizio');
+    $('dove').textContent = t('ui.gioco');
+    const prova = Regole.nuovaRun(0);         // stato di partenza, serve solo a calcolare i numeri dei kit
+    const scelte = crea('div', 'scelte'), kit = crea('ul', 'kit'), via = crea('button', 'avanti');
+    via.id = 'inizia';
+    via.addEventListener('click', nuovaRun);
+    const voce = (tipo, nome, testo) => {
+      const li = crea('li'), titolo = crea('b', '', nome);
+      titolo.append(crea('span', '', tipo));
+      li.append(titolo, crea('span', '', testo));
+      return li;
+    };
+    function aggiorna() {
+      const id = squadra.protagonista, d = DATI.personaggi[id];
+      for (const b of scelte.querySelectorAll('button')) {
+        b.textContent = nomeEroe(b.dataset.eroe);
+        b.setAttribute('aria-pressed', b.dataset.eroe === id);
+      }
+      kit.replaceChildren(crea('li', 'numeri', t('ui.statistiche', d)),
+        ...d.skill.map(k => voce(t(DATI.skill[k].guadagno ? 'ui.attaccoBase' : 'ui.abilita'), t(`skill.${k}.nome`), t(`skill.${k}.testo`, Regole.valoriSkill(prova, id, k)))),
+        voce(t('ui.passiva'), t(`passive.${d.passiva}.nome`), t(`passive.${d.passiva}.testo`, Regole.valoriPassiva(prova, id, d.passiva))),
+        voce(t('ui.insieme'), t(`ulti.${ULTI}.nome`), t(`ulti.${ULTI}.testo`, Regole.valoriUlti(prova, ULTI))));
+      via.textContent = t('ui.inizia', { chi: nomeEroe(id) });
+    }
+    for (const [id, d] of Object.entries(DATI.personaggi)) {
+      const colonna = crea('div'), b = crea('button', 'eroe'), etichetta = crea('label', '', t('ui.nome')), campo = crea('input');
+      b.dataset.eroe = id;
+      b.style.setProperty('--c', d.colore);
+      b.addEventListener('click', () => { squadra.protagonista = id; aggiorna(); });
+      Object.assign(campo, { value: squadra.nomi[id], placeholder: TESTI[lingua].personaggi[id].nome, maxLength: 10, autocomplete: 'off' });
+      campo.dataset.nome = id;
+      campo.addEventListener('input', () => { squadra.nomi[id] = campo.value; aggiorna(); });
+      etichetta.append(campo);
+      colonna.append(b, etichetta);
+      scelte.append(colonna);
+    }
+    aggiorna();
+    apri(t('ui.chiSei'), crea('p', '', t('ui.chiSeiTesto')), scelte, kit, via);
+  }
+
+  function nuovaRun() {
+    document.body.classList.remove('inizio');
+    stato = Regole.nuovaRun(Math.floor(Math.random() * 2 ** 31));
+    nuovoPiano();
+  }
+
+  $('veloce').addEventListener('click', () => {
+    veloce = !veloce;
+    $('veloce').setAttribute('aria-pressed', veloce);
+    document.documentElement.style.setProperty('--veloce', veloce ? T.moltiplicatoreVeloce : 1);
+  });
+  $('auto').addEventListener('click', () => {
+    auto = !auto;
+    $('auto').setAttribute('aria-pressed', auto);
+    if (!occupato && (stato.fase === 'azione' || stato.fase === 'avanza')) ciclo();
+  });
+  document.addEventListener('click', e => { if (!$('presi').contains(e.target)) $('presi').open = false; });
+
+  $('ulti').addEventListener('click', toccaUlti);
+
+  // --- Lingua ----------------------------------------------------------
+  function cambiaLingua(nuova) {
+    lingua = nuova;
+    document.documentElement.lang = lingua;
+    document.title = t('ui.titolo');
+    $('lingua').value = lingua;
+    $('lingua').setAttribute('aria-label', t('ui.lingua'));
+    $('auto').textContent = t('ui.auto');
+    $('veloce').setAttribute('aria-label', t('ui.velocita'));
+    $('turni').setAttribute('aria-label', t('ui.turni', { numero: DATI.generali.azioniInBarra }));
+    if (document.body.classList.contains('inizio')) return schermataInizio();
+    if (!stato) return;
+    $('messaggio').textContent = messaggio();
+    if (!$('velo').hidden) disegnaSchermata();
+    if (occupato) for (const id of vista.keys()) disegnaUnita(id);   // il resto si aggiorna a fine animazione
+    else disegna();
+  }
+  for (const [id, testi] of Object.entries(TESTI)) $('lingua').add(new Option(testi.sigla, id));
+  $('lingua').addEventListener('change', () => cambiaLingua($('lingua').value));
+  cambiaLingua(lingua);
+
+  schermataInizio();
+  return { get stato() { return stato; }, get occupato() { return occupato; } };
+})();
+</script>
+</body>
+</html>
