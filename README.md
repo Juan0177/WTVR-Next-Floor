@@ -1,0 +1,25 @@
+# WTVR: Next Floor
+
+Tower roguelite a turni, single player, per browser: due amici d'infanzia scalano una torre piano dopo piano, combinando le loro skill e i buff scelti lungo la salita.
+
+Per ora c'è solo il prototipo del combattimento: 4 scontri, un guardiano e 10 buff. Serve a capire se combattere e scegliere i buff è già divertente. La visione completa è nel [documento di design](<Tower roguelite documento di design (1).md>).
+
+## Come avviarlo
+
+Scarica il repo e apri `prototipo/index.html` con un browser. Non serve installare nulla.
+
+## Dove sono i numeri da ritoccare
+
+Sono tutti nell'oggetto `DATI`, all'inizio di `prototipo/index.html`:
+
+| Cosa | Dove |
+| --- | --- |
+| Punti abilità, critico, recupero tra i piani | `generali` |
+| Vita, attacco e velocità di Lui e Lei | `personaggi` |
+| Danni, costi ed effetti delle skill | `skill` |
+| Vita, attacco, velocità e mosse dei nemici | `nemici` e `azioniNemici` |
+| Nemici di ogni piano e loro forza | `piani` |
+| Valori dei buff | `buff` |
+| Durata delle animazioni | `tempi` |
+
+Il danno di un colpo è `attacco x molt`. Salva il file e ricarica la pagina per provare le modifiche.
