@@ -233,7 +233,7 @@ function carriera(R, nome) {
   return tappe;
 }
 
-module.exports = { DATI, creaRegole, misura, progressi, conCompagni, SQUADRE, carriera, CASI, GIOCATORI, NORMALE, META };
+module.exports = { DATI, creaRegole, gioca, para, misura, progressi, conCompagni, SQUADRE, carriera, CASI, GIOCATORI, NORMALE, META };
 
 const pc = x => (Number.isNaN(x) ? '-' : Math.round(x * 100) + '%').padStart(5);
 function riga({ caso, squadra, nome, n, regione, ulti }) {

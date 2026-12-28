@@ -227,7 +227,9 @@ const ASPETTO = {
   // suolo: quanto terreno si vede sotto; terra e piano: altezza del piano terra e degli altri; margine: quanto può uscire l'ultimo dall'alto
   // finestre: dal centro, dove si accendono; targa: larghezza dei nomi; fila: distanza tra chi aspetta davanti alla porta; luna e nubi: come nel titolo
   torre: { largo: { verticale: 132, orizzontale: 0.34, minimo: 224, massimo: 400 }, suolo: 14, terra: 84, piano: 56, margine: 6, finestre: [-24, 12], targa: 92, fila: 20,
-           luna: [34, 46], nubi: [[0.62, 0.07], [-0.2, 0.34], [0.7, 0.5]], piede: 50 },   // piede: spazio per il pulsante con cui si entra
+           luna: [34, 46], nubi: [[0.62, 0.07], [-0.2, 0.34], [0.7, 0.5]], piede: 50,   // piede: spazio per il pulsante con cui si entra
+           // sotto: i Sotterranei, scavati nella terra. targa: dove sta il loro nome
+           sotto: { alto: 46, targa: 27, terra: 0x2b2130, sasso: 0x43364a, muro: 0x4b4a6b, buio: 0x171420, torcia: 0x7a5236, fiamma: [0xff9a3c, 0xffe08a], occhi: 0xff5a4a } },
 
   /* Il borgo visto dall'alto. mappe: il terreno e ciò che copre chi passa dietro. passi: tre righe (giù, su, di lato) per
      tre passi, 16x24. passo, corsa, giro e lettera: millisecondi per una casella

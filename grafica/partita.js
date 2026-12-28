@@ -95,6 +95,14 @@ class Partita {
     const zona = this.stato.regione;
     if (!daGuardiano && zona in ASPETTO.introduzioni && !this.scene.includes(zona)) this.introduce(zona); else this.piano();
   }
+  // Nei Sotterranei: i nemici vengono dall'ultima zona in cui si è entrati
+  get sotterranei() { return R.regioneOndate(this.progressi, this.scoperte); }
+  scendi() {
+    this.stato = R.iniziaOndate(this.progressi, parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31), this.sotterranei);
+    this.salva();
+    this.piano();
+  }
+  testoBottino(b = R.bottino(this.stato)) { return this.t(b.esperienza ? 'ondate.oroEsperienza' : 'ondate.oro', b); }
   // La prima volta in una zona: la stanza senza nemici e una breve scena, poi il piano comincia
   async introduce(regione) {
     this.ferma();
@@ -348,7 +356,7 @@ class Partita {
     await stanza.pausa(stato.fase === 'riposo' ? 300 : 700);
     if (giro !== this.giro) return;
     this.dico(() => '');
-    this.schermate.vai(stato.fase === 'buff' || stato.fase === 'riposo' ? stato.fase : 'riepilogo');
+    this.schermate.vai(['buff', 'riposo', 'bivio'].includes(stato.fase) ? stato.fase : 'riepilogo');
   }
 
   // Il nemico è fermo a metà del colpo finché non si sa com'è andata la parata. Restituisce true se nel frattempo è cominciata un'altra partita

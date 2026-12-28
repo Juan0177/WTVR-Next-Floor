@@ -1,0 +1,114 @@
+// I Sotterranei: node --test prove/ondate.js
+const test = require('node:test'), assert = require('node:assert/strict');
+const { DATI, TESTI, traduci, creaRegole } = require('./carica')(), R = creaRegole(DATI), O = DATI.ondate, ids = Object.keys(DATI.regioni);
+
+const progressi = (regione = 'fucina', cambia = () => {}) => {
+  const p = R.nuoviProgressi();
+  p.vinti[O.dopo] = 1;
+  for (const id of ids.slice(0, ids.indexOf(regione))) p.completate[id] = 1;
+  cambia(p);
+  return p;
+};
+// Vince l'ondata in corso: un colpo per nemico
+function vinci(s) {
+  for (let i = 0; i < 500 && !['bivio', 'sconfitta'].includes(s.fase); i++) {
+    for (const e of s.eroi) e.pv = e.pvMax;
+    for (const n of s.nemici) { n.pv = Math.min(n.pv, 1); n.lastre = n.scudo = 0; }
+    if (s.fase === 'avanza') R.avanza(s);
+    else R.esegui(s, DATI.personaggi[s.attore].skill[0], R.vivi(s.nemici)[0].id);
+  }
+  assert.equal(s.fase, 'bivio');
+}
+function perdi(s) {
+  for (const e of s.eroi) { e.pv = 1; e.scudo = 0; }
+  for (let i = 0; i < 500 && s.fase !== 'sconfitta'; i++) {
+    for (const n of s.nemici) n.pv = n.pvMax = 1e6;
+    if (s.fase === 'avanza') R.avanza(s); else R.esegui(s, DATI.personaggi[s.attore].skill[0], R.vivi(s.nemici)[0].id);
+  }
+  assert.equal(s.fase, 'sconfitta');
+}
+
+test('aprono dopo il guardiano, con i nemici dell\'ultima regione esplorata', () => {
+  assert.equal(R.regioneOndate(R.nuoviProgressi()), null);
+  assert.equal(R.iniziaOndate(R.nuoviProgressi(), 1), null);
+  assert.equal(R.regioneOndate(progressi('arena')), 'arena');
+  assert.equal(R.regioneOndate(progressi('arena'), ['cripta', 'fucina']), 'fucina');   // l'Arena è aperta ma non ci si è ancora entrati
+  assert.equal(R.iniziaOndate(progressi('fucina'), 1, 'arena'), null);
+});
+
+for (const id of ids) test(`${id}: la prima ondata è il piano 1, poi i nemici crescono sempre`, () => {
+  const s = R.iniziaOndate(progressi(id), 7, id), gruppi = DATI.regioni[id].piani[0].gruppi, g = gruppi[s.gruppo];
+  assert.equal(s.piano, 1);
+  assert.deepEqual(s.nemici.map(n => n.tipo), g.nemici);
+  s.nemici.forEach(n => assert.equal(n.pvMax, Math.round(DATI.nemici[n.tipo].vita * g.vita)));
+  for (let ondata = 2; ondata <= 12; ondata++) {
+    vinci(s);
+    assert.ok(R.raddoppia(s));
+    const piano = R.pianoAttuale(s), qui = piano.gruppi[s.gruppo], n = s.nemici[0];
+    assert.equal(s.ondata, ondata);
+    assert.ok(!piano.raro && !piano.riposo && s.piano < DATI.regioni[id].piani.length, 'niente guardiani, boss o riposi');
+    assert.equal(n.pvMax, Math.round(DATI.nemici[n.tipo].vita * qui.vita * O.vita ** (ondata - 1)));
+    assert.ok(Math.abs(n.attacco - DATI.nemici[n.tipo].attacco * qui.danno * O.danno ** (ondata - 1)) < 1e-6);
+    assert.deepEqual([s.buff, s.offerta], [[], []]);
+  }
+});
+
+test('uscendo si incassa il bottino, raddoppiato a ogni ondata, e niente essenza', () => {
+  const p = progressi('fucina'), s = R.iniziaOndate(p, 3), { oroOndata } = DATI.regioni.fucina;
+  assert.equal(R.esciOndate(s), null);
+  for (const volte of [1, 2, 4]) {
+    if (volte > 1) R.raddoppia(s);
+    vinci(s);
+    R.incassa(p, s);
+    assert.deepEqual([p.oro, p.essenza, p.esperienza], [0, 0, 0], 'finché non si esce è solo in palio');
+    assert.deepEqual(R.bottino(s), { oro: oroOndata * volte, esperienza: O.esperienza * volte });
+  }
+  assert.ok(R.esciOndate(s));
+  R.incassa(p, s); R.incassa(p, s);
+  assert.deepEqual([s.fase, p.oro, p.essenza, p.esperienza], ['uscita', oroOndata * 4, 0, O.esperienza * 4]);
+  assert.equal(R.livelloParty(p), 2);
+  assert.equal(R.inCorso(s), false);
+  assert.equal(R.raddoppia(s), false);
+});
+
+test('chi cade perde tutto il bottino, e nient\'altro', () => {
+  const ripartenza = { regione: 'cripta', piano: 6, ulti: 'fuocoIncrociato', compagni: [], buff: ['marchioDoppio'].filter(b => DATI.buff[b]), energia: 0, energie: {}, roundPrecedenti: 0 };
+  const p = progressi('fucina', q => { q.oro = 50; q.esperienza = 3; q.ripartenza = ripartenza; }), prima = JSON.parse(JSON.stringify(p)), s = R.iniziaOndate(p, 3);
+  vinci(s);
+  R.raddoppia(s);
+  perdi(s);
+  R.incassa(p, s);
+  assert.deepEqual(p, prima);                 // anche la ripartenza dal guardiano resta
+  assert.equal(R.bottino(s).oro, DATI.regioni.fucina.oroOndata);   // quello perso, da mostrare
+});
+
+test('l\'esperienza si ferma al livello massimo della regione, e nella Cripta non c\'è', () => {
+  const massima = DATI.generali.livelli.soglie[DATI.regioni.fucina.livelloMassimo - 2];
+  assert.equal(R.bottino({ regione: 'fucina', esperienza: massima - 3 }, 5).esperienza, 3);
+  assert.equal(R.bottino({ regione: 'fucina', esperienza: massima + 9 }, 5).esperienza, 0);
+  assert.equal(R.bottino({ regione: 'cripta', esperienza: 0 }, 5).esperienza, 0);
+});
+
+test('la run si salva e si riprende, anche al bivio; una ritoccata no', () => {
+  const p = progressi('fucina'), s = R.iniziaOndate(p, 3), rilegge = x => R.leggiSalvataggio(R.scriviSalvataggio(p, {}, x)).run;
+  assert.deepEqual(rilegge(s), JSON.parse(JSON.stringify(s)));
+  vinci(s);
+  assert.deepEqual(rilegge(s), JSON.parse(JSON.stringify(s)));
+  for (const cambio of [{ ondata: 0 }, { ondata: 1.5 }, { ondata: 6 }, { ondata: -1 }, { fase: 'buff' }, { fase: 'uscita' }]) assert.equal(rilegge({ ...s, ...cambio }), null, JSON.stringify(cambio));
+  const torre = R.nuovaRun(1, p, false, 'fucina');
+  assert.equal(rilegge({ ...torre, fase: 'bivio' }), null);
+});
+
+test('una run della versione 14 si riprende nella torre', () => {
+  const p = progressi('fucina'), s = JSON.parse(JSON.stringify(R.nuovaRun(4, p, false, 'fucina')));
+  delete s.ondata; delete s.guadagni.oroOndate; delete s.guadagni.esperienza;
+  const { run, convertito } = R.leggiSalvataggio(JSON.stringify({ versione: 14, progressi: p, run: s }));
+  assert.ok(convertito);
+  assert.deepEqual([run.ondata, run.guadagni.oroOndate, run.guadagni.esperienza], [0, 0, 0]);
+});
+
+test('testi: le stesse voci nelle due lingue, e nessun valore mancante', () => {
+  const forme = l => Object.fromEntries(Object.entries(TESTI[l].ondate).map(([k, t]) => [k, [...t.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort()]));
+  assert.deepEqual(forme('it'), forme('en'));
+  for (const l of Object.keys(TESTI)) assert.doesNotMatch(traduci(l, 'ondate.piuForti', R.forzaOndata(3)), /undefined|NaN|[{}]/);
+});
