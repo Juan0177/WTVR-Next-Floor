@@ -449,9 +449,13 @@ const ASPETTO = {
   // La scheda di un personaggio. lato: spazio per chi è, in orizzontale; palco, terra e piedi: altezza del suo riquadro, del pavimento, e dove poggia; riga: altezza di una statistica
   scheda: { lato: 184, palco: 122, terra: 22, piedi: 110, riga: 24, icone: { vita: 'cura', attacco: 'mischia', velocita: 'turno', critico: 'marchio', dannoCritico: 'carica' } },
 
-  // Lo skill tree. tab: altezza delle tab, anche nel negozio e dalla strega, larghezza minima di una in verticale e delle frecce ai lati; sotto e lato: spazio per la spiegazione del nodo, in verticale e in orizzontale;
-  // largo, passo e fianco: misura di un nodo, distanza da quello sotto e da quello accanto; icone: una per nodo, tranne quelli di sole statistiche
-  albero: { tab: { verticale: 50, orizzontale: 32, minima: 36, freccia: 34 }, sotto: 146, lato: 256, largo: 108, passo: 18, fianco: 10, icone: {
+  // Lo skill tree è un ventaglio di archi, uno per anello: il primo in basso, al centro. tab: altezza delle tab, anche nel negozio e dalla strega, larghezza minima di una in verticale e delle frecce ai lati;
+  // sotto e lato: spazio per la spiegazione del nodo, in verticale e in orizzontale; raggi: del cerchio di un nodo grande e di uno piccolo, dal più comodo al più stretto; vicini: spazio che resta tra due cerchi;
+  // margine: dai bordi; anelli: quanti se ne contano almeno, così all'inizio i nodi non sono lontanissimi; angoli: metà apertura del ventaglio, in gradi, la più larga e la più stretta; stira: quanto si può allungare in altezza;
+  // primo: a che punto del raggio sta il primo anello; tocco: quanto lontano dal centro di un nodo vale ancora un tocco; linea: il colore degli archi appena accennati; statistiche e icone: l'icona dei nodi di sole statistiche e quella di ogni altro nodo
+  albero: { tab: { verticale: 50, orizzontale: 32, minima: 36, freccia: 34 }, sotto: 146, lato: 256,
+    raggi: [[18, 12], [16, 11], [14, 10], [12, 9]], vicini: 5, margine: 6, anelli: 4, angoli: [78, 38], stira: [0.75, 2.4], primo: [0.3, 0.36, 0.42, 0.24], tocco: 24, linea: 0x363c5a,
+    statistiche: { attacco: 'mischia', vita: 'cura', critico: 'stella', dannoCritico: 'carica', cure: 'benedizione' }, icone: {
     affondoLetale: 'mischia', guardiaDoppia: 'scudo', spazzataDoppia: 'mischia',
     marchioDoppio: 'marchio', frecciaPunto: 'tiro', coperturaDoppia: 'tiro',
     curaPunto: 'cura', luceDoppia: 'benedizione', benedizioneDoppia: 'buff', primaTu: 'turno',
@@ -478,6 +482,32 @@ const ASPETTO = {
     testo: 0xf4f1e6, tenue: 0xa9afca, male: 0xff8468, bene: 0x8fe08a, oro: 0xffd27a, marchio: 0xff7a5c, calore: 0xffb05c, trucco: 0xffb4c4,
     vita: 0x6cc36a, vitaBassa: 0xf0603c, vitaVuota: 0x3a2433, energia: 0x8a5a26, energiaPiena: 0xb8741f, intesa: 0x7fc4ff, scudo: 0x9fd8ff, essenza: 0xc4b4ff, lacrima: 0x7fe0d0, pericolo: 0x7a2f35, scelta: 0x5a4020, fatta: 0x24402f, prato: 0x2c4a40,
   },
+};
+
+// Dove sta ogni nodo del ventaglio. nodi: [{ anello, casella, piccolo }], con la casella da -3 a 3.
+// Tra le forme in cui due nodi non si toccano mai sceglie i cerchi più grandi, poi il ventaglio più aperto. Se in quell'altezza non ce n'è nessuna si allunga, e si scorre.
+// Restituisce { alto, grande, piccolo, punto(anello, casella) }: le ultime caselle possono avere la virgola, per disegnare gli archi
+ASPETTO.albero.ventaglio = (largo, alto, nodi) => {
+  const { raggi, vicini, margine, anelli, angoli: [aperto, chiuso], stira, primo } = ASPETTO.albero;
+  const ultimo = Math.max(anelli, ...nodi.map(n => n.anello + 1)) - 1, cima = Math.max(...nodi.map(n => n.anello));
+  const prova = (alto, [grande, piccolo], gradi, quota) => {
+    const a = gradi * Math.PI / 180, raggio = n => n.piccolo ? piccolo : grande;
+    const max = Math.min(...nodi.filter(n => n.casella).map(n => (largo / 2 - margine - raggio(n)) / Math.abs(Math.sin(a * n.casella / 3)) / (quota + (1 - quota) * n.anello / ultimo)));
+    const R = anello => max * (quota + (1 - quota) * anello / ultimo), su = n => R(n.anello) * Math.cos(a * n.casella / 3);
+    // Allungato quanto basta a riempire l'altezza, senza esagerare
+    const estremi = nodi.map(su), giu = Math.min(...estremi), libera = alto - 2 * (margine + grande);
+    const ky = Math.max(stira[0], Math.min(stira[1], libera / (Math.max(...estremi, R(ultimo) * (cima < ultimo ? 0.9 : 0)) - giu)));
+    if ((Math.max(...estremi) - giu) * ky > libera + 1) return null;
+    const base = alto - margine - grande + giu * ky;
+    const punto = (anello, casella) => ({ x: Math.round(largo / 2 + R(anello) * Math.sin(a * casella / 3)), y: Math.round(base - R(anello) * Math.cos(a * casella / 3) * ky) });
+    const posti = nodi.map(n => ({ ...punto(n.anello, n.casella), r: raggio(n) }));
+    if (posti.some((p, i) => posti.some((q, j) => j < i && Math.hypot(p.x - q.x, p.y - q.y) < p.r + q.r + vicini))) return null;
+    return { alto, grande, piccolo, gradi, ky, punto };
+  };
+  for (let a = alto; ; a += 24) for (const r of raggi) for (let gradi = aperto; gradi >= chiuso; gradi -= 4) for (const quota of primo) {
+    const forma = prova(a, r, gradi, quota);
+    if (forma) return forma;
+  }
 };
 
 if (typeof module !== 'undefined') module.exports = ASPETTO;

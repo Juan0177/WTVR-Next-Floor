@@ -176,8 +176,10 @@ test('gear: ogni livello è migliore del precedente, anche nel prezzo', () => {
   });
 });
 
+// Compra un nodo e prima quelli che chiede
+const sale = (p, id) => { if (!id || p.nodi.includes(id)) return; sale(p, R.nodoPrecedente(id)); assert.ok(R.sblocca(p, id), id); };
 test('skill tree: ordine nel ramo e rimborso completo', () => {
-  const p = con([], p => { p.essenza = 4000; });
+  const p = con([], p => { p.essenza = 6000; });
   assert.equal(R.sblocca(p, 'guardiaDoppia'), false);
   assert.equal(R.sblocca(p, 'curaPunto'), false, 'il ramo della Sacerdotessa si apre con lei');
   p.vinti.re = p.gear.zannaRe = 1;
@@ -194,10 +196,11 @@ test('skill tree: ordine nel ramo e rimborso completo', () => {
   assert.ok(R.accogli(p, 'assassino'));
   for (const id of Object.keys(DATI.nodi)) if (DATI.nodi[id].regione) assert.equal(R.sblocca(p, id), false, 'i nodi di una regione si aprono finendola');
   for (const r of Object.keys(p.completate)) p.completate[r] = 1;
-  for (const id of Object.keys(DATI.nodi)) assert.ok(R.sblocca(p, id));
+  for (const r of R.rami(p)) for (const id of R.ramo(r)) sale(p, id);
+  assert.equal(p.nodi.length, Object.keys(DATI.nodi).length);
   assert.equal(R.sblocca(p, 'affondoLetale'), false);
   R.rimborsa(p);
-  assert.equal(p.essenza, 4000);
+  assert.equal(p.essenza, 6000);
   assert.deepEqual(p.nodi, []);
 });
 

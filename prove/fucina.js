@@ -174,7 +174,7 @@ test('offerte: i buff della Fucina escono solo lì e più spesso degli altri', (
 // Prima di ogni azione nemica, l'intenzione mostrata deve essere quello che succede a ogni bersaglio
 test('intenzioni esatte in run intere nella Fucina', () => {
   let colpi = 0, aTutti = 0, cadute = 0, caldi = 0, scudi = 0;
-  for (let seme = 0; seme < 260; seme++) {
+  for (let seme = 0; seme < 300; seme++) {
     const p = progressi({ nodi: seme % 2 ? Object.keys(DATI.nodi) : [], gear: { spada: 3, corazza: 3, arco: 3, mantello: 3, bastone: 3, veste: 3 } });
     for (const id of Object.keys(p.livelli)) p.livelli[id] = 3;
     const s = R.nuovaRun(seme, p, false, 'fucina');
@@ -207,7 +207,7 @@ test('salvataggio della versione 2: progressi, ripartenza e run in corso diventa
   const vecchio = JSON.parse(V2), letto = R.leggiSalvataggio(V2);
   assert.equal(vecchio.versione, 2);
   assert.ok(letto.convertito && letto.run);
-  assert.deepEqual([letto.progressi.oro, letto.progressi.essenza, letto.progressi.healer], [vecchio.progressi.oro, vecchio.progressi.essenza, 'chierica']);
+  assert.deepEqual([letto.progressi.oro, letto.progressi.essenza, letto.progressi.healer], [vecchio.progressi.oro, vecchio.progressi.essenza + R.valoreNodi(vecchio.progressi), 'chierica']);
   assert.deepEqual(letto.progressi.completate, { ...R.nuoviProgressi().completate, cripta: 1 });
   assert.equal(letto.progressi.ripartenza.regione, 'cripta');
   assert.deepEqual([letto.run.regione, letto.run.piano, letto.run.buff], ['cripta', 6, vecchio.run.buff]);

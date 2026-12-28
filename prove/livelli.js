@@ -198,7 +198,7 @@ test('salvataggio della versione 5: il vecchio livello 3 diventa il 4, chi ha fi
   const vecchio = JSON.parse(V5), letto = R.leggiSalvataggio(V5), { progressi: p, run } = letto;
   assert.equal(vecchio.versione, 5);
   assert.ok(letto.convertito && run);
-  assert.deepEqual([p.oro, p.nodi, p.equip.lui], [vecchio.progressi.oro, vecchio.progressi.nodi, vecchio.progressi.equip.lui]);
+  assert.deepEqual([p.oro, p.nodi, p.equip.lui], [vecchio.progressi.oro, [], vecchio.progressi.equip.lui]);
   assert.deepEqual([p.gear.spada, p.gear.corazza, p.gear.arco, p.gear.mantello, p.gear.zannaRe], [4, 2, 4, 1, 1]);
   assert.deepEqual([p.livelli.lui, run.eroi[0].livello], [5, 5]);
   for (const [i, e] of vecchio.run.eroi.entries()) {
@@ -206,9 +206,9 @@ test('salvataggio della versione 5: il vecchio livello 3 diventa il 4, chi ha fi
     assert.equal(run.eroi[i].attacco, R.statistiche(p, e.id).attacco);
     assert.ok(Math.abs(run.eroi[i].pv / run.eroi[i].pvMax - e.pv / e.pvMax) < 0.01);
   }
-  const gruppo = DATI.regioni.arena.piani[run.piano - 1].gruppi[run.gruppo];
+  const { piani, forza } = DATI.regioni.arena, gruppo = piani[run.piano - 1].gruppi[run.gruppo];
   for (const [i, n] of run.nemici.entries()) {
-    assert.deepEqual([n.pvMax, n.attacco], [Math.round(DATI.nemici[n.tipo].vita * gruppo.vita), DATI.nemici[n.tipo].attacco * gruppo.danno]);
+    assert.deepEqual([n.pvMax, n.attacco], [Math.round(DATI.nemici[n.tipo].vita * (gruppo.vita * forza.vita)), DATI.nemici[n.tipo].attacco * (gruppo.danno * forza.danno)]);
     assert.ok(Math.abs(n.pv / n.pvMax - vecchio.run.nemici[i].pv / vecchio.run.nemici[i].pvMax) < 0.01);
   }
   assert.deepEqual(R.leggiSalvataggio(R.scriviSalvataggio(p, {}, run)).run, run);
