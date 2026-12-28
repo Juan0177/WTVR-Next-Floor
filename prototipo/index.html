@@ -1,16 +1,17 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prototipo di combattimento</title>
+<title>Combat prototype</title>
 
 <!--
-  Il file è diviso in tre parti:
-    1. DATI        tutti i numeri e i testi di personaggi, nemici, skill e buff
-    2. REGOLE      il gioco vero e proprio: non sa nulla di pagina, colori o animazioni
-    3. INTERFACCIA stile, disegno a schermo e comandi
-  Per la versione in Phaser si riusano le parti 1 e 2 così come sono.
+  Il file è diviso in quattro parti:
+    1. DATI        tutti i numeri di personaggi, nemici, skill e buff
+    2. TESTI       tutto ciò che si legge, in inglese e in italiano
+    3. REGOLE      il gioco vero e proprio: non sa nulla di pagina, colori, animazioni o lingua
+    4. INTERFACCIA stile, disegno a schermo e comandi
+  Per la versione in Phaser si riusano le parti 1, 2 e 3 così come sono.
 -->
 
 <script>
@@ -37,62 +38,52 @@ const DATI = {
 
   // Il danno di ogni colpo è: attacco x molt
   personaggi: {
-    lui: { nome: 'Lui', vita: 120, attacco: 20, velocita: 100, colore: '#b9482f',
+    lui: { vita: 120, attacco: 20, velocita: 100, colore: '#b9482f',
            skill: ['fendente', 'affondo', 'spazzata', 'guardia'] },
-    lei: { nome: 'Lei', vita: 80,  attacco: 16, velocita: 120, colore: '#99640c',
+    lei: { vita: 80,  attacco: 16, velocita: 120, colore: '#99640c',
            skill: ['freccia', 'marchio', 'frecciaGelida', 'copertura'] },
   },
 
   // bersaglio: 'nemico' (se ne sceglie uno), 'tutti', 'nessuno'
   skill: {
-    fendente:  { nome: 'Fendente', costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 1.0,
-                 testo: '{danno} danni.' },
-    affondo:   { nome: 'Affondo', costo: 1, bersaglio: 'nemico', molt: 1.7, moltMarchiato: 2, consumaMarchio: true,
-                 testo: '{danno} danni, x{moltMarchiato} se è marchiato. Consuma il marchio.' },
-    spazzata:  { nome: 'Spazzata', costo: 1, bersaglio: 'tutti', molt: 1.0,
-                 testo: '{danno} danni a tutti i nemici.' },
-    guardia:   { nome: 'Guardia', costo: 1, bersaglio: 'nessuno', postura: 'guardia',
-                 testo: 'Subisce lui i colpi diretti a Lei, fino al suo prossimo turno.' },
+    fendente:  { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 1.0 },
+    affondo:   { costo: 1, bersaglio: 'nemico', molt: 1.7, moltMarchiato: 2, consumaMarchio: true },
+    spazzata:  { costo: 1, bersaglio: 'tutti', molt: 1.0 },
+    guardia:   { costo: 1, bersaglio: 'nessuno', postura: 'guardia' },
 
-    freccia:       { nome: 'Freccia', costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 1.0,
-                     testo: '{danno} danni.' },
-    marchio:       { nome: 'Marchio', costo: 1, bersaglio: 'nemico', molt: 0.5, marchia: true,
-                     testo: '{danno} danni e marchia il bersaglio.' },
-    frecciaGelida: { nome: 'Freccia gelida', costo: 1, bersaglio: 'nemico', molt: 1.25, ritardo: 40,
-                     testo: '{danno} danni e ritarda il suo turno.' },   // ritardo: 100 = un round intero
-    copertura:     { nome: 'Copertura', costo: 1, bersaglio: 'nessuno', postura: 'copertura', moltRisposta: 1.0,
-                     testo: 'Se Lui viene colpito, risponde con {dannoRisposta} danni. Fino al suo prossimo turno.' },
+    freccia:       { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 1.0 },
+    marchio:       { costo: 1, bersaglio: 'nemico', molt: 0.5, marchia: true },
+    frecciaGelida: { costo: 1, bersaglio: 'nemico', molt: 1.25, ritardo: 40 },   // ritardo: 100 = un round intero
+    copertura:     { costo: 1, bersaglio: 'nessuno', postura: 'copertura', moltRisposta: 1.0 },
   },
 
   // Si lanciano in qualsiasi momento, anche tra i turni nemici, e non consumano il turno.
   // Il danno usa la somma degli attacchi di Lui e Lei
   ulti: {
-    fuocoIncrociato: { nome: 'Fuoco incrociato', energia: 100, bersaglio: 'nemico', combinata: true, molt: 3.2,
-                       soloMarchiati: true, consumaMarchio: true,
-                       testo: '{danno} danni a un marchiato, in qualsiasi momento. Consuma il marchio.' },
+    fuocoIncrociato: { energia: 100, bersaglio: 'nemico', combinata: true, molt: 3.2,
+                       soloMarchiati: true, consumaMarchio: true },
   },
 
-  // breve: nome nella barra dei turni sugli schermi stretti
   // schema: azioni ripetute in ordine, una per turno. mira: 'caso' oppure l'id di un personaggio
   nemici: {
-    scheletro: { nome: 'Scheletro', breve: 'Schel.', vita: 60, attacco: 13, velocita: 90, mira: 'caso', colore: '#77786c',
+    scheletro: { vita: 60, attacco: 13, velocita: 90, mira: 'caso', colore: '#77786c',
                  schema: ['attacco'] },
-    arciere:   { nome: 'Arciere', breve: 'Arciere', vita: 42, attacco: 12, velocita: 110, mira: 'lei', colore: '#4f7a5b',
+    arciere:   { vita: 42, attacco: 12, velocita: 110, mira: 'lei', colore: '#4f7a5b',
                  schema: ['tiro'] },
-    bruto:     { nome: 'Bruto', breve: 'Bruto', vita: 110, attacco: 18, velocita: 75, mira: 'caso', colore: '#7a4a70',
+    bruto:     { vita: 110, attacco: 18, velocita: 75, mira: 'caso', colore: '#7a4a70',
                  schema: ['carica', 'colpoCaricato'] },
-    guardiano: { nome: 'Guardiano della Cripta', breve: 'Guard.', vita: 480, attacco: 34, velocita: 85, mira: 'caso', colore: '#3f629c',
+    guardiano: { vita: 480, attacco: 34, velocita: 85, mira: 'caso', colore: '#3f629c',
                  schema: ['mazzata', 'mazzata', 'evoca'], guardiano: true, riduzioneConEvocati: 0.5 },
   },
 
   azioniNemici: {
-    attacco:       { nome: 'Attacco', tipo: 'colpo', molt: 1.0 },
-    tiro:          { nome: 'Tiro', tipo: 'colpo', molt: 1.0 },
-    carica:        { nome: 'Si carica', tipo: 'carica' },
-    colpoCaricato: { nome: 'Colpo devastante', tipo: 'colpo', molt: 2.4 },
-    mazzata:       { nome: 'Mazzata', tipo: 'colpo', molt: 1.0 },
+    attacco:       { tipo: 'colpo', molt: 1.0 },
+    tiro:          { tipo: 'colpo', molt: 1.0 },
+    carica:        { tipo: 'carica' },
+    colpoCaricato: { tipo: 'colpo', molt: 2.4 },
+    mazzata:       { tipo: 'colpo', molt: 1.0 },
     // Con il massimo di evocati già in campo, al posto dell'evocazione usa l'azione di riserva
-    evoca:         { nome: 'Evoca', tipo: 'evoca', chi: 'scheletro', massimo: 2, riserva: 'mazzata' },
+    evoca:         { tipo: 'evoca', chi: 'scheletro', massimo: 2, riserva: 'mazzata' },
   },
 
   // vita e danno moltiplicano i valori base di tutti i nemici del piano
@@ -106,26 +97,16 @@ const DATI = {
 
   // richiede: il buff esce solo se si ha già quello indicato
   buff: {
-    incendio:       { nome: 'Scintilla', durata: 2, danno: 10,
-                      testo: 'I critici incendiano il bersaglio: {danno} danni a inizio turno, per {durata} turni.' },
-    esplosione:     { nome: 'Pira', danno: 25, richiede: 'incendio',
-                      testo: 'I nemici in fiamme esplodono quando muoiono: {danno} danni a tutti gli altri.' },
-    doppioMarchio:  { nome: 'Doppio marchio',
-                      testo: 'Marchio colpisce anche un secondo nemico.' },
-    puntoMarchiato: { nome: 'Preda facile', punti: 1,
-                      testo: 'Uccidere un marchiato restituisce {punti} punto abilità.' },
-    baseTotale:     { nome: 'A mani vuote',
-                      testo: 'Se finisci il turno con 0 punti, il prossimo attacco base colpisce tutti.' },
-    geloCarica:     { nome: 'Gelo spezzante', molt: 2,
-                      testo: 'Freccia gelida infligge danno x{molt} a chi sta caricando.' },
-    contrattacco:   { nome: 'Scudo e lama', molt: 1.0,
-                      testo: 'Quando Lui protegge Lei, contrattacca con un Fendente.' },
-    curaCombinata:  { nome: 'Fuoco che cura', cura: 25,
-                      testo: 'Fuoco incrociato cura entrambi di {cura}.' },
-    piuCritico:     { nome: 'Occhio fino', probabilita: 0.20,
-                      testo: '+20% di probabilità di critico.' },
-    piuPunti:       { nome: 'Riserva', massimo: 4,
-                      testo: 'Il massimo di punti abilità sale a {massimo}.' },
+    incendio:       { durata: 2, danno: 10 },
+    esplosione:     { danno: 25, richiede: 'incendio' },
+    doppioMarchio:  {},
+    puntoMarchiato: { punti: 1 },
+    baseTotale:     {},
+    geloCarica:     { molt: 2 },
+    contrattacco:   { molt: 1.0 },
+    curaCombinata:  { cura: 25 },
+    piuCritico:     { probabilita: 0.20 },
+    piuPunti:       { massimo: 4 },
   },
 
   // Tempi delle animazioni in millisecondi (con x2 si dimezzano)
@@ -135,7 +116,137 @@ const DATI = {
 
 <script>
 /* =====================================================================
-   2. REGOLE: nessun riferimento alla pagina
+   2. TESTI: tutto ciò che si legge nel gioco, in ogni lingua
+   ---------------------------------------------------------------------
+   Le parole tra graffe vengono sostituite con i numeri dei DATI. Per
+   aggiungere una lingua basta copiare un blocco e tradurlo.
+   ===================================================================== */
+const LINGUA_INIZIALE = 'en';
+const TESTI = {
+  en: {
+    sigla: 'EN', decimale: '.',
+    personaggi: { lui: { nome: 'Him' }, lei: { nome: 'Her' } },
+    skill: {
+      fendente:      { nome: 'Slash', testo: '{danno} damage.' },
+      affondo:       { nome: 'Lunge', testo: '{danno} damage, x{moltMarchiato} if marked. Uses up the mark.' },
+      spazzata:      { nome: 'Sweep', testo: '{danno} damage to all enemies.' },
+      guardia:       { nome: 'Guard', testo: 'Takes the hits aimed at Her until his next turn.' },
+      freccia:       { nome: 'Arrow', testo: '{danno} damage.' },
+      marchio:       { nome: 'Mark', testo: '{danno} damage and marks the target.' },
+      frecciaGelida: { nome: 'Frost Arrow', testo: '{danno} damage and delays its turn.' },
+      copertura:     { nome: 'Cover', testo: 'If He is hit, she answers for {dannoRisposta} damage. Until her next turn.' },
+    },
+    ulti: { fuocoIncrociato: { nome: 'Crossfire', testo: '{danno} damage to a marked enemy, at any time. Uses up the mark.' } },
+    nemici: {                                 // breve: nome nella barra dei turni sugli schermi stretti
+      scheletro: { nome: 'Skeleton', breve: 'Skel.' },
+      arciere:   { nome: 'Archer', breve: 'Archer' },
+      bruto:     { nome: 'Brute', breve: 'Brute' },
+      guardiano: { nome: 'Crypt Guardian', breve: 'Guard.' },
+    },
+    azioniNemici: { attacco: 'Attack', tiro: 'Shot', carica: 'Charges up', colpoCaricato: 'Crushing blow',
+                    mazzata: 'Smash', evoca: 'Summons {chi}' },
+    risposte: { contrattacco: 'Counterattack', copertura: 'Cover' },
+    buff: {
+      incendio:       { nome: 'Spark', testo: 'Critical hits ignite the target: {danno} damage at the start of its turn, for {durata} turns.' },
+      esplosione:     { nome: 'Pyre', testo: 'Burning enemies explode when they die: {danno} damage to all the others.' },
+      doppioMarchio:  { nome: 'Double Mark', testo: 'Mark also hits a second enemy.' },
+      puntoMarchiato: { nome: 'Easy Prey', testo: 'Killing a marked enemy gives back {punti} skill point.' },
+      baseTotale:     { nome: 'Empty Hands', testo: 'If you end a turn with 0 points, the next basic attack hits everyone.' },
+      geloCarica:     { nome: 'Shattering Frost', testo: 'Frost Arrow deals x{molt} damage to charging enemies.' },
+      contrattacco:   { nome: 'Shield and Blade', testo: 'When He protects Her, he strikes back with a Slash.' },
+      curaCombinata:  { nome: 'Healing Fire', testo: 'Crossfire heals both for {cura}.' },
+      piuCritico:     { nome: 'Keen Eye', testo: '+{percento}% critical hit chance.' },
+      piuPunti:       { nome: 'Reserve', testo: 'Maximum skill points go up to {massimo}.' },
+    },
+    motivi: { turno: 'Not their turn', punti: 'Not enough points', adesso: 'Not available right now', aTerra: '{chi} is down',
+              energia: 'Not charged yet', marchio: 'No marked enemy' },
+    stati: { aTerra: 'Down', guardia: 'Guard', copertura: 'Cover', marchiato: 'Marked', fuoco: 'Burning {turni}', carico: 'Charged',
+             riduzione: 'Damage taken x{molt}' },
+    ui: {
+      titolo: 'Combat prototype', lingua: 'Language', piano: 'Floor {piano}/{totale}', round: 'Round {round}', buff: 'Buffs {numero}',
+      nessunBuff: 'No buffs', velocita: 'Double speed', auto: 'Auto', autoNo: 'Not available against the guardian',
+      turni: 'Who acts now and the next {numero} actions', punti: 'Skill points {punti}/{massimo}', turnoDi: 'Turn: {chi}',
+      colpisceTutti: 'Hits everyone', subira: 'takes {danno}', aChi: 'to {chi}', poi: 'then', protegge: '(protects {chi})',
+      ultiPronta: 'Ready', ultiChiesta: 'Pick the target in a moment', ultiAuto: 'With Auto on, the ultimate fires by itself.',
+      scegliMossa: '{chi}: choose a move.', primaMossa: 'First choose a move below, then tap the enemy.',
+      scegliBersaglio: '{mossa}: tap the enemy to hit.', nonMarchiato: '{mossa}: this enemy is not marked.', bloccata: '{mossa}: {motivo}.',
+      azione: '{chi}: {mossa}.', azioneSu: '{chi}: {mossa} on {bersagli}.', ulti: 'Him and Her: {mossa} on {bersagli}!',
+      siMetteDavanti: '{chi} protects {altro}.', risponde: '{chi}: {mossa} on {bersagli}.', ritardato: "{chi}'s turn is delayed.",
+      esplode: '{chi} explodes!', cade: '{chi}: down.',
+      pianoSuperato: 'Floor {piano} cleared: choose a buff', recupero: 'Health recovered: {elenco}.',
+      vittoria: 'Guardian defeated', riepilogo: 'Total rounds: {round}. Buffs taken:', nuovaRun: 'New run',
+      sconfitta: 'You fell on floor {piano}', ripartenza: 'You start again from floor 1, with no buffs.', riparti: 'Restart from floor 1',
+    },
+  },
+
+  it: {
+    sigla: 'IT', decimale: ',',
+    personaggi: { lui: { nome: 'Lui' }, lei: { nome: 'Lei' } },
+    skill: {
+      fendente:      { nome: 'Fendente', testo: '{danno} danni.' },
+      affondo:       { nome: 'Affondo', testo: '{danno} danni, x{moltMarchiato} se è marchiato. Consuma il marchio.' },
+      spazzata:      { nome: 'Spazzata', testo: '{danno} danni a tutti i nemici.' },
+      guardia:       { nome: 'Guardia', testo: 'Subisce lui i colpi diretti a Lei, fino al suo prossimo turno.' },
+      freccia:       { nome: 'Freccia', testo: '{danno} danni.' },
+      marchio:       { nome: 'Marchio', testo: '{danno} danni e marchia il bersaglio.' },
+      frecciaGelida: { nome: 'Freccia gelida', testo: '{danno} danni e ritarda il suo turno.' },
+      copertura:     { nome: 'Copertura', testo: 'Se Lui viene colpito, risponde con {dannoRisposta} danni. Fino al suo prossimo turno.' },
+    },
+    ulti: { fuocoIncrociato: { nome: 'Fuoco incrociato', testo: '{danno} danni a un marchiato, in qualsiasi momento. Consuma il marchio.' } },
+    nemici: {
+      scheletro: { nome: 'Scheletro', breve: 'Schel.' },
+      arciere:   { nome: 'Arciere', breve: 'Arciere' },
+      bruto:     { nome: 'Bruto', breve: 'Bruto' },
+      guardiano: { nome: 'Guardiano della Cripta', breve: 'Guard.' },
+    },
+    azioniNemici: { attacco: 'Attacco', tiro: 'Tiro', carica: 'Si carica', colpoCaricato: 'Colpo devastante',
+                    mazzata: 'Mazzata', evoca: 'Evoca {chi}' },
+    risposte: { contrattacco: 'Contrattacco', copertura: 'Copertura' },
+    buff: {
+      incendio:       { nome: 'Scintilla', testo: 'I critici incendiano il bersaglio: {danno} danni a inizio turno, per {durata} turni.' },
+      esplosione:     { nome: 'Pira', testo: 'I nemici in fiamme esplodono quando muoiono: {danno} danni a tutti gli altri.' },
+      doppioMarchio:  { nome: 'Doppio marchio', testo: 'Marchio colpisce anche un secondo nemico.' },
+      puntoMarchiato: { nome: 'Preda facile', testo: 'Uccidere un marchiato restituisce {punti} punto abilità.' },
+      baseTotale:     { nome: 'A mani vuote', testo: 'Se finisci il turno con 0 punti, il prossimo attacco base colpisce tutti.' },
+      geloCarica:     { nome: 'Gelo spezzante', testo: 'Freccia gelida infligge danno x{molt} a chi sta caricando.' },
+      contrattacco:   { nome: 'Scudo e lama', testo: 'Quando Lui protegge Lei, contrattacca con un Fendente.' },
+      curaCombinata:  { nome: 'Fuoco che cura', testo: 'Fuoco incrociato cura entrambi di {cura}.' },
+      piuCritico:     { nome: 'Occhio fino', testo: '+{percento}% di probabilità di critico.' },
+      piuPunti:       { nome: 'Riserva', testo: 'Il massimo di punti abilità sale a {massimo}.' },
+    },
+    motivi: { turno: 'Non è il suo turno', punti: 'Punti insufficienti', adesso: 'Non si può usare adesso', aTerra: '{chi} è a terra',
+              energia: 'Energia non ancora carica', marchio: 'Nessun nemico marchiato' },
+    stati: { aTerra: 'A terra', guardia: 'Guardia', copertura: 'Copertura', marchiato: 'Marchiato', fuoco: 'In fiamme {turni}', carico: 'Carico',
+             riduzione: 'Danni subiti x{molt}' },
+    ui: {
+      titolo: 'Prototipo di combattimento', lingua: 'Lingua', piano: 'Piano {piano}/{totale}', round: 'Round {round}', buff: 'Buff {numero}',
+      nessunBuff: 'Nessun buff', velocita: 'Velocità doppia', auto: 'Auto', autoNo: 'Non disponibile contro il guardiano',
+      turni: 'Chi agisce ora e le prossime {numero} azioni', punti: 'Punti abilità {punti}/{massimo}', turnoDi: 'Turno di {chi}',
+      colpisceTutti: 'Colpisce tutti', subira: 'subirà {danno}', aChi: 'a {chi}', poi: 'poi', protegge: '(protegge {chi})',
+      ultiPronta: 'Carica', ultiChiesta: 'Tra un attimo scegli il bersaglio', ultiAuto: 'Con Auto attivo la ulti parte da sola.',
+      scegliMossa: 'Tocca a {chi}: scegli una mossa.', primaMossa: 'Prima scegli una mossa qui sotto, poi tocca il nemico.',
+      scegliBersaglio: '{mossa}: tocca il nemico da colpire.', nonMarchiato: '{mossa}: questo nemico non è marchiato.', bloccata: '{mossa}: {motivo}.',
+      azione: '{chi}: {mossa}.', azioneSu: '{chi}: {mossa} su {bersagli}.', ulti: 'Lui e Lei: {mossa} su {bersagli}!',
+      siMetteDavanti: '{chi} protegge {altro}.', risponde: '{chi}: {mossa} su {bersagli}.', ritardato: 'Il turno di {chi} è ritardato.',
+      esplode: '{chi} esplode!', cade: '{chi} è a terra.',
+      pianoSuperato: 'Piano {piano} superato: scegli un buff', recupero: 'Vita recuperata: {elenco}.',
+      vittoria: 'Guardiano sconfitto', riepilogo: 'Round totali: {round}. Buff presi:', nuovaRun: 'Nuova run',
+      sconfitta: 'Siete caduti al piano {piano}', ripartenza: 'Si riparte dal piano 1, senza buff.', riparti: 'Riparti dal piano 1',
+    },
+  },
+};
+
+// traduci('it', 'skill.affondo.testo', { danno: 34, moltMarchiato: 2 })
+function traduci(lingua, chiave, valori = {}) {
+  const testo = chiave.split('.').reduce((o, k) => o[k], TESTI[lingua]);
+  return testo.replace(/\{(\w+)\}/g, (_, k) =>
+    typeof valori[k] === 'number' ? String(valori[k]).replace('.', TESTI[lingua].decimale) : valori[k]);
+}
+</script>
+
+<script>
+/* =====================================================================
+   3. REGOLE: nessun riferimento alla pagina né alla lingua
    ---------------------------------------------------------------------
    Lo stato è un oggetto semplice, copiabile con JSON. Le funzioni lo
    aggiornano e restituiscono un elenco di eventi da mostrare; un evento
@@ -187,7 +298,7 @@ function creaRegole(D) {
     const s = { seme: seme | 0, piano: 0, buff: [], offerta: [], roundPrecedenti: 0, contatore: 0,
                 nemici: [], punti: 0, energia: 0, basePotenziata: false, tempo: 0, attore: null, fase: 'avanza' };
     s.eroi = Object.entries(D.personaggi).map(([id, p]) => ({
-      id, tipo: id, lato: 'eroi', nome: p.nome, pv: p.vita, pvMax: p.vita, attacco: p.attacco, velocita: p.velocita,
+      id, tipo: id, lato: 'eroi', pv: p.vita, pvMax: p.vita, attacco: p.attacco, velocita: p.velocita,
     }));
     iniziaPiano(s, 1);
     return s;
@@ -213,7 +324,7 @@ function creaRegole(D) {
     const pv = Math.round(d.vita * p.vita);
     const n = {
       id: 'n' + (++s.contatore), tipo, lato: 'nemici', evocato,
-      nome: d.nome + (ripetuto ? ' ' + String.fromCharCode(65 + numeroUguali % 26) : ''),
+      lettera: ripetuto ? String.fromCharCode(65 + numeroUguali % 26) : null,   // distingue i nemici uguali
       pv, pvMax: pv, attacco: d.attacco * p.danno, velocita: d.velocita,
       marchiato: false, fuoco: 0, inCarica: false, turni: 0, mira: null,
     };
@@ -367,19 +478,19 @@ function creaRegole(D) {
   }
 
   // --- Azioni di Lui e Lei ---------------------------------------------
-  // Restituisce il motivo per cui la skill non si può usare, oppure null
+  // Restituisce il motivo per cui la skill non si può usare (una chiave di TESTI.motivi), oppure null
   function blocco(s, idSkill) {
     const k = D.skill[idSkill], eroe = unita(s, s.attore);
-    if (s.fase !== 'azione' || !D.personaggi[eroe.id].skill.includes(idSkill)) return 'Non è il suo turno';
-    if (k.costo > s.punti) return k.costo === 1 ? 'Serve 1 punto' : `Servono ${k.costo} punti`;
+    if (s.fase !== 'azione' || !D.personaggi[eroe.id].skill.includes(idSkill)) return 'turno';
+    if (k.costo > s.punti) return 'punti';
     return null;
   }
   function bloccoUlti(s, id) {
-    const k = D.ulti[id], caduto = s.eroi.find(e => e.pv <= 0);
-    if (s.fase !== 'azione' && s.fase !== 'avanza') return 'Non si può usare adesso';
-    if (caduto) return caduto.nome + ' è a terra';
-    if (k.energia > s.energia) return 'Energia non ancora carica';
-    if (!bersagliValidi(s, id).length) return 'Nessun nemico marchiato';
+    const k = D.ulti[id];
+    if (s.fase !== 'azione' && s.fase !== 'avanza') return 'adesso';
+    if (vivi(s.eroi).length < s.eroi.length) return 'aTerra';
+    if (k.energia > s.energia) return 'energia';
+    if (!bersagliValidi(s, id).length) return 'marchio';
     return null;
   }
 
@@ -465,8 +576,9 @@ function creaRegole(D) {
   }
   function azioneDi(s, n, turno = n.turni) {
     const schema = D.nemici[n.tipo].schema;
-    const a = D.azioniNemici[schema[turno % schema.length]];
-    return a.tipo === 'evoca' && evocatiVivi(s) >= a.massimo ? D.azioniNemici[a.riserva] : a;
+    const id = schema[turno % schema.length], a = D.azioniNemici[id];
+    const scelta = a.tipo === 'evoca' && evocatiVivi(s) >= a.massimo ? a.riserva : id;
+    return { id: scelta, ...D.azioniNemici[scelta] };
   }
   const protetta = (s, b) => b.id === 'lei' && unita(s, 'lui').pv > 0 && unita(s, 'lui').guardia;
 
@@ -474,15 +586,15 @@ function creaRegole(D) {
   function intenzione(s, n) {
     const a = azioneDi(s, n);
     const mira = miraAttuale(s, n);
-    if (a.tipo === 'evoca') return { tipo: 'evoca', nome: a.nome + ' ' + D.nemici[a.chi].nome, danno: 0 };
+    if (a.tipo === 'evoca') return { tipo: 'evoca', azione: a.id, chi: a.chi, danno: 0 };
     if (a.tipo === 'carica') {
       const dopo = azioneDi(s, n, n.turni + 1);
-      return { tipo: 'carica', nome: a.nome, danno: 0, bersaglio: mira.id,
+      return { tipo: 'carica', azione: a.id, danno: 0, bersaglio: mira.id,
                dannoDopo: Math.round(n.attacco * dopo.molt) };
     }
     const lui = unita(s, 'lui');
     const coperta = protetta(s, mira) && n.attesa < lui.attesa - EPS;
-    return { tipo: 'colpo', nome: a.nome, danno: Math.round(n.attacco * a.molt),
+    return { tipo: 'colpo', azione: a.id, danno: Math.round(n.attacco * a.molt),
              bersaglio: coperta ? 'lui' : mira.id, alPostoDi: coperta ? mira.id : null };
   }
 
@@ -490,12 +602,12 @@ function creaRegole(D) {
     const a = azioneDi(s, n);
     n.turni++;
     if (a.tipo === 'carica') {
-      ev.push({ tipo: 'azioneNemico', id: n.id, nome: a.nome, bersagli: [] });
+      ev.push({ tipo: 'azioneNemico', id: n.id, azione: a.id, chi: a.chi, bersagli: [] });
       cambia(ev, n, { inCarica: true });
       return;                                 // la mira resta quella già mostrata
     }
     if (a.tipo === 'evoca') {
-      ev.push({ tipo: 'azioneNemico', id: n.id, nome: a.nome, bersagli: [] });
+      ev.push({ tipo: 'azioneNemico', id: n.id, azione: a.id, chi: a.chi, bersagli: [] });
       const nuovo = creaNemico(s, a.chi, true);
       ev.push({ tipo: 'evocato', id: nuovo.id, unita: { ...nuovo } });
       return;
@@ -505,17 +617,17 @@ function creaRegole(D) {
     const protegge = protetta(s, mira);
     const lui = unita(s, 'lui'), lei = unita(s, 'lei');
     const b = protegge ? lui : mira;
-    ev.push({ tipo: 'azioneNemico', id: n.id, nome: a.nome, bersagli: [b.id], alPostoDi: protegge ? mira.id : null });
+    ev.push({ tipo: 'azioneNemico', id: n.id, azione: a.id, bersagli: [b.id], alPostoDi: protegge ? mira.id : null });
     if (n.inCarica) cambia(ev, n, { inCarica: false });
     infliggi(s, b, n.attacco * a.molt, ev);
     cambiaEnergia(s, ev, G.energiaColpoSubito);
 
     if (protegge && lui.pv > 0 && ha(s, 'contrattacco')) {
-      ev.push({ tipo: 'risposta', id: 'lui', nome: 'Contrattacco', bersagli: [n.id] });
+      ev.push({ tipo: 'risposta', id: 'lui', risposta: 'contrattacco', bersagli: [n.id] });
       colpoEroe(s, n, lui.attacco * D.buff.contrattacco.molt, ev);
     }
     if (b === lui && lei.pv > 0 && lei.copertura && n.pv > 0) {
-      ev.push({ tipo: 'risposta', id: 'lei', nome: 'Copertura', bersagli: [n.id] });
+      ev.push({ tipo: 'risposta', id: 'lei', risposta: 'copertura', bersagli: [n.id] });
       colpoEroe(s, n, lei.attacco * D.skill.copertura.moltRisposta, ev);
     }
     scegliMira(s, n);
@@ -565,27 +677,24 @@ function creaRegole(D) {
     return null;
   }
 
-  // --- Testi con i numeri presi dai dati -------------------------------
-  function riempi(testo, valori) {
-    return testo.replace(/\{(\w+)\}/g, (_, chiave) => String(valori[chiave]).replace('.', ','));
-  }
-  function testoSkill(s, idEroe, idSkill) {
+  // --- Numeri da mostrare nelle descrizioni ----------------------------
+  function valoriSkill(s, idEroe, idSkill) {
     const k = D.skill[idSkill], eroe = unita(s, idEroe);
-    return riempi(k.testo, { ...k, danno: Math.round(dannoSkill(s, eroe, idSkill)),
-      dannoRisposta: Math.round(eroe.attacco * (k.moltRisposta || 0)) });
+    return { ...k, danno: Math.round(dannoSkill(s, eroe, idSkill)),
+             dannoRisposta: Math.round(eroe.attacco * (k.moltRisposta || 0)) };
   }
-  const testoUlti = (s, id) => riempi(D.ulti[id].testo, { danno: Math.round(dannoSkill(s, null, id)) });
-  const testoBuff = id => riempi(D.buff[id].testo, D.buff[id]);
+  const valoriUlti = (s, id) => ({ danno: Math.round(dannoSkill(s, null, id)) });
+  const valoriBuff = id => ({ ...D.buff[id], percento: Math.round((D.buff[id].probabilita || 0) * 100) });
 
-  return { nuovaRun, avanza, esegui, lanciaUlti, bloccoUlti, ultiAutomatica, testoUlti, scegliBuff, sceltaAutomatica, prossimeAzioni, intenzione, blocco,
+  return { nuovaRun, avanza, esegui, lanciaUlti, bloccoUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, intenzione, blocco,
            bersagliValidi, colpisceTutti, dannoPrevisto, puntiMassimi, round, roundTotali, eGuardiano,
-           testoSkill, testoBuff, unita, vivi };
+           valoriSkill, valoriUlti, valoriBuff, unita, vivi };
 }
 const Regole = creaRegole(DATI);
 </script>
 
 <!-- =====================================================================
-     3. INTERFACCIA: grafica provvisoria, da sostituire con Phaser
+     4. INTERFACCIA: grafica provvisoria, da sostituire con Phaser
      ===================================================================== -->
 <style>
   :root {
@@ -609,7 +718,7 @@ const Regole = creaRegole(DATI);
   p { margin: 0; }
 
   /* Barra superiore */
-  .testata { display: flex; align-items: center; gap: 8px 16px; padding: 8px 16px; background: var(--piano); }
+  .testata { position: relative; z-index: 11; display: flex; align-items: center; gap: 8px 16px; padding: 8px 16px; background: var(--piano); }
   .testata .dove { font-weight: 700; margin-right: auto; }
   .testata .dove span { color: var(--tenue); font-weight: 400; margin-left: 10px; }
   .comando { min-height: 44px; min-width: 44px; padding: 0 14px; background: var(--rilievo); border: 1px solid var(--bordo); border-radius: 4px; }
@@ -697,7 +806,7 @@ const Regole = creaRegole(DATI);
   @media (hover: hover) { .skill:not([aria-disabled="true"], .scelta):hover, .carta:hover { background: #37414f; } }
 
   /* Schermate tra gli scontri */
-  .velo { position: fixed; inset: 0; z-index: 10; display: flex; overflow: auto; padding: 20px; background: #0d1015ee; }
+  .velo { position: fixed; inset: 0; z-index: 10; display: flex; overflow: auto; padding: 76px 20px 20px; background: #0d1015ee; }
   .schermata { width: 100%; max-width: 860px; margin: auto; }
   .schermata > p { margin-top: 8px; color: var(--tenue); }
   .carte { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 22px; }
@@ -708,8 +817,9 @@ const Regole = creaRegole(DATI);
 
   @media (max-width: 760px) {
     .testata { padding: 6px 10px; gap: 6px; }
-    .testata .dove span { margin-left: 6px; }
-    .comando { padding: 0 10px; font-size: .9rem; }
+    .testata .dove { font-size: .92rem; line-height: 1.2; }
+    .testata .dove span { display: block; margin-left: 0; font-size: .82rem; }
+    .comando { padding: 0 9px; font-size: .88rem; }
     .turni { padding: 8px 10px; gap: 4px; }
     .turni li, .turni li.ora { flex: 1 1 0; padding: 5px 1px; font-size: .7rem; text-overflow: clip; text-align: center; margin-right: 0; }
     .campo { flex-direction: column-reverse; align-items: center; justify-content: space-evenly; gap: 6px; padding: 6px 10px 0;
@@ -792,11 +902,12 @@ const Regole = creaRegole(DATI);
 <body>
 <header class="testata">
   <div class="dove" id="dove"></div>
+  <select class="comando" id="lingua"></select>
   <details class="presi" id="presi"><summary class="comando" id="contaBuff"></summary><ul class="elenco" id="elencoBuff"></ul></details>
-  <button class="comando" id="veloce" aria-pressed="false" aria-label="Velocità doppia">x2</button>
+  <button class="comando" id="veloce" aria-pressed="false">x2</button>
   <button class="comando" id="auto" aria-pressed="false">Auto</button>
 </header>
-<ol class="turni" id="turni" aria-label="Chi agisce ora e le prossime 6 azioni"></ol>
+<ol class="turni" id="turni"></ol>
 <main class="campo">
   <div class="schiera" id="eroi"></div>
   <div class="schiera" id="nemici"></div>
@@ -813,7 +924,7 @@ const Regole = creaRegole(DATI);
     </button>
   </div>
 </section>
-<div class="velo" id="velo" hidden><div class="schermata" id="schermata" role="dialog" aria-modal="true" aria-labelledby="titoloSchermata"></div></div>
+<div class="velo" id="velo" hidden><div class="schermata" id="schermata" role="dialog" aria-labelledby="titoloSchermata"></div></div>
 
 <script>
 /* Legge lo stato dalle regole, mostra gli eventi uno alla volta e raccoglie i comandi. Non decide nulla del gioco. */
@@ -835,9 +946,25 @@ const Interfaccia = (() => {
     return e;
   }
   const dati = u => DATI.personaggi[u.tipo] || DATI.nemici[u.tipo];
-  const nome = id => vista.get(id).nome;
+  let lingua = LINGUA_INIZIALE;
+  const t = (chiave, valori) => traduci(lingua, chiave, valori);
+  function nomeDi(u, breve) {
+    if (u.lato === 'eroi') return t(`personaggi.${u.tipo}.nome`);
+    return t(`nemici.${u.tipo}.${breve ? 'breve' : 'nome'}`) + (u.lettera ? ' ' + u.lettera : '');
+  }
+  const nome = id => nomeDi(vista.get(id));
+  const nomeMossa = id => t(`${DATI.ulti[id] ? 'ulti' : 'skill'}.${id}.nome`);
+  const nomeAzione = (azione, chi) => t(`azioniNemici.${azione}`, { chi: chi && t(`nemici.${chi}.nome`) });
+  function testoMotivo(motivo) {
+    const caduto = stato.eroi.find(e => e.pv <= 0);
+    return t(`motivi.${motivo}`, { chi: caduto && nomeDi(caduto) });
+  }
   const elemento = id => document.querySelector(`[data-id="${id}"]`);
-  const dico = testo => { $('messaggio').textContent = testo; };
+  let messaggio = () => '';                   // si conserva come funzione, così si può ridire in un'altra lingua
+  const dico = (chiave, valori = () => ({})) => {
+    messaggio = () => (chiave ? t('ui.' + chiave, valori()) : '');
+    $('messaggio').textContent = messaggio();
+  };
   const mioTurno = () => stato.fase === 'azione' && !occupato && !auto;
   const staMirando = () => !occupato && !auto && scelta === ULTI;
 
@@ -852,7 +979,8 @@ const Interfaccia = (() => {
       e.append(crea('div', 'intento'));
       e.addEventListener('click', () => toccaNemico(u.id));
     }
-    const figura = crea('div', 'figura', u.nome);
+    const figura = crea('div', 'figura');
+    figura.append(crea('span', 'nome'));
     if (nemico) figura.append(crea('div', 'previsto'));
     const vita = crea('div', 'vita');
     vita.append(crea('i'), crea('span'));
@@ -864,6 +992,7 @@ const Interfaccia = (() => {
   function disegnaUnita(id) {
     const u = vista.get(id), e = elemento(id);
     if (!e) return;
+    e.querySelector('.nome').textContent = nomeDi(u);
     const parte = u.pv / u.pvMax;
     e.querySelector('.vita i').style.transform = `scaleX(${parte})`;
     e.querySelector('.vita').classList.toggle('bassa', parte <= 0.3);
@@ -871,30 +1000,30 @@ const Interfaccia = (() => {
     const stati = [];
     if (u.lato === 'eroi') {
       e.classList.toggle('caduta', u.pv <= 0);
-      if (u.pv <= 0) stati.push(['', 'A terra']);
-      if (u.guardia) stati.push(['', 'Guardia']);
-      if (u.copertura) stati.push(['', 'Copertura']);
+      if (u.pv <= 0) stati.push(['', t('stati.aTerra')]);
+      if (u.guardia) stati.push(['', t('stati.guardia')]);
+      if (u.copertura) stati.push(['', t('stati.copertura')]);
     } else {
-      if (u.marchiato) stati.push(['marchiato', 'Marchiato']);
-      if (u.fuoco) stati.push(['fuoco', `In fiamme ${u.fuoco}`]);
-      if (u.inCarica) stati.push(['carica', 'Carico']);
+      if (u.marchiato) stati.push(['marchiato', t('stati.marchiato')]);
+      if (u.fuoco) stati.push(['fuoco', t('stati.fuoco', { turni: u.fuoco })]);
+      if (u.inCarica) stati.push(['carica', t('stati.carico')]);
       if (dati(u).riduzioneConEvocati && [...vista.values()].some(n => n.evocato && n.pv > 0))
-        stati.push(['', `Danni subiti x${String(dati(u).riduzioneConEvocati).replace('.', ',')}`]);
+        stati.push(['', t('stati.riduzione', { molt: dati(u).riduzioneConEvocati })]);
     }
     e.querySelector('.stati').replaceChildren(...stati.map(([c, t]) => crea('span', c, t)));
   }
 
   function disegnaIntento(n) {
     const i = Regole.intenzione(stato, n), box = elemento(n.id).querySelector('.intento');
-    const righe = [crea('div', '', i.nome)];
+    const righe = [crea('div', '', nomeAzione(i.azione, i.chi))];
     if (i.tipo === 'colpo') {
       const r = crea('div');
-      r.append(crea('b', '', `−${i.danno}`), ` a ${nome(i.bersaglio)}`);
+      r.append(crea('b', '', `−${i.danno}`), ' ' + t('ui.aChi', { chi: nome(i.bersaglio) }));
       righe.push(r);
-      if (i.alPostoDi) righe.push(crea('div', '', `(protegge ${nome(i.alPostoDi)})`));
+      if (i.alPostoDi) righe.push(crea('div', '', t('ui.protegge', { chi: nome(i.alPostoDi) })));
     } else if (i.tipo === 'carica') {
-      const r = crea('div', '', 'poi ');
-      r.append(crea('b', '', `−${i.dannoDopo}`), ` a ${nome(i.bersaglio)}`);
+      const r = crea('div', '', t('ui.poi') + ' ');
+      r.append(crea('b', '', `−${i.dannoDopo}`), ' ' + t('ui.aChi', { chi: nome(i.bersaglio) }));
       righe.push(r);
     }
     box.replaceChildren(...righe);
@@ -911,12 +1040,13 @@ const Interfaccia = (() => {
     const inGioco = stato.fase === 'avanza' || stato.fase === 'azione';
     if (inGioco) for (const n of Regole.vivi(stato.nemici)) disegnaIntento(n);
 
-    $('dove').replaceChildren(`Piano ${stato.piano}/${DATI.piani.length}`, crea('span', '', `Round ${Regole.round(stato)}`));
-    $('contaBuff').textContent = `Buff ${stato.buff.length}`;
+    $('dove').replaceChildren(t('ui.piano', { piano: stato.piano, totale: DATI.piani.length }),
+      crea('span', '', t('ui.round', { round: Regole.round(stato) })));
+    $('contaBuff').textContent = t('ui.buff', { numero: stato.buff.length });
     $('elencoBuff').replaceChildren(...vociBuff());
     const guardiano = Regole.eGuardiano(stato);
     $('auto').disabled = guardiano;
-    $('auto').title = guardiano ? 'Non disponibile contro il guardiano' : '';
+    $('auto').title = guardiano ? t('ui.autoNo') : '';
     $('auto').setAttribute('aria-pressed', auto);
     $('veloce').setAttribute('aria-pressed', veloce);
     document.documentElement.style.setProperty('--veloce', veloce ? T.moltiplicatoreVeloce : 1);
@@ -933,10 +1063,9 @@ const Interfaccia = (() => {
                                            : Regole.prossimeAzioni(stato, n + 1);
     $('turni').replaceChildren(...ordine.map((id, i) => {
       const u = vista.get(id), d = dati(u);
-      const testo = innerWidth <= 760 && d.breve ? u.nome.replace(d.nome, d.breve) : u.nome;
-      const li = crea('li', i ? '' : 'ora', testo);
+      const li = crea('li', i ? '' : 'ora', nomeDi(u, innerWidth <= 760));
       li.style.setProperty('--c', d.colore);
-      li.title = u.nome;
+      li.title = nomeDi(u);
       return li;
     }));
   }
@@ -944,20 +1073,20 @@ const Interfaccia = (() => {
   function disegnaPunti(punti) {
     const max = Regole.puntiMassimi(stato);
     const pallini = Array.from({ length: max }, (_, i) => crea('i', i < punti ? 'pieno' : ''));
-    $('punti').replaceChildren(crea('span', '', `Punti abilità ${punti}/${max}`), ...pallini);
+    $('punti').replaceChildren(crea('span', '', t('ui.punti', { punti, massimo: max })), ...pallini);
   }
 
   function disegnaEnergia(energia) {
     const serve = DATI.ulti[ULTI].energia;
     $('energia').style.transform = `scaleX(${Math.min(1, energia / serve)})`;
-    $('costoUlti').textContent = energia >= serve ? 'Carica' : `${energia}/${serve}`;
+    $('costoUlti').textContent = energia >= serve ? t('ui.ultiPronta') : `${energia}/${serve}`;
   }
 
   function disegnaUlti() {
     const motivo = Regole.bloccoUlti(stato, ULTI);
-    $('nomeUlti').textContent = DATI.ulti[ULTI].nome;
-    $('testoUlti').textContent = Regole.testoUlti(stato, ULTI);
-    $('motivoUlti').textContent = motivo || (ultiChiesta ? 'Tra un attimo scegli il bersaglio' : '');
+    $('nomeUlti').textContent = nomeMossa(ULTI);
+    $('testoUlti').textContent = t(`ulti.${ULTI}.testo`, Regole.valoriUlti(stato, ULTI));
+    $('motivoUlti').textContent = motivo ? testoMotivo(motivo) : ultiChiesta ? t('ui.ultiChiesta') : '';
     $('ulti').setAttribute('aria-disabled', !!motivo);
     $('ulti').classList.toggle('pronta', !motivo);
     $('ulti').classList.toggle('scelta', ultiChiesta || staMirando());
@@ -965,10 +1094,10 @@ const Interfaccia = (() => {
   }
 
   function vociBuff() {
-    if (!stato.buff.length) return [crea('li', '', 'Nessun buff')];
+    if (!stato.buff.length) return [crea('li', '', t('ui.nessunBuff'))];
     return stato.buff.map(id => {
       const li = crea('li');
-      li.append(crea('b', '', DATI.buff[id].nome), crea('span', '', Regole.testoBuff(id)));
+      li.append(crea('b', '', t(`buff.${id}.nome`)), crea('span', '', t(`buff.${id}.testo`, Regole.valoriBuff(id))));
       return li;
     });
   }
@@ -977,18 +1106,18 @@ const Interfaccia = (() => {
   function disegnaAzioni() {
     const attivo = stato.fase === 'azione' ? stato.attore : null;
     for (const e of document.querySelectorAll('.unita')) e.classList.toggle('attiva', e.dataset.id === attivo);
-    $('diChi').textContent = attivo ? `Turno di ${nome(attivo)}` : '';
+    $('diChi').textContent = attivo ? t('ui.turnoDi', { chi: nome(attivo) }) : '';
     if (!attivo) { $('pulsanti').replaceChildren(); segnaBersagli(); return; }
     $('pulsanti').replaceChildren(...DATI.personaggi[attivo].skill.map(id => {
       const k = DATI.skill[id], motivo = Regole.blocco(stato, id);
       const b = crea('button', 'skill');
       b.dataset.skill = id;
       b.setAttribute('aria-disabled', !!motivo || !mioTurno());
-      const titolo = crea('b', '', k.nome);
+      const titolo = crea('b', '', nomeMossa(id));
       titolo.append(crea('span', 'costo', k.guadagno ? `+${k.guadagno}` : `−${k.costo}`));
-      b.append(titolo, crea('span', 'testo', Regole.testoSkill(stato, attivo, id)));
-      if (k.guadagno && stato.basePotenziata) b.append(crea('span', 'costo', 'Colpisce tutti'));
-      if (motivo) b.append(crea('span', 'motivo', motivo));
+      b.append(titolo, crea('span', 'testo', t(`skill.${id}.testo`, Regole.valoriSkill(stato, attivo, id))));
+      if (k.guadagno && stato.basePotenziata) b.append(crea('span', 'costo', t('ui.colpisceTutti')));
+      if (motivo) b.append(crea('span', 'motivo', testoMotivo(motivo)));
       b.addEventListener('click', () => toccaSkill(id));
       b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { anteprima = id; segnaBersagli(); } });
       b.addEventListener('pointerleave', () => { anteprima = null; segnaBersagli(); });
@@ -1011,34 +1140,37 @@ const Interfaccia = (() => {
       const si = validi.includes(n);
       e.classList.toggle('mirabile', si);
       e.classList.toggle('esclusa', attivo && !!mostrata && !si && mossa(mostrata).bersaglio !== 'nessuno');
-      e.querySelector('.previsto').textContent = si ? `subirà ${Regole.dannoPrevisto(stato, mostrata, n)}` : '';
+      e.querySelector('.previsto').textContent = si ? t('ui.subira', { danno: Regole.dannoPrevisto(stato, mostrata, n) }) : '';
     }
   }
 
-  const invita = () => dico(`Tocca a ${nome(stato.attore)}: scegli una mossa.`);
+  const invita = () => {
+    const id = stato.attore;
+    dico('scegliMossa', () => ({ chi: nome(id) }));
+  };
 
   function toccaSkill(id) {
     if (!mioTurno()) return;
     const k = DATI.skill[id], motivo = Regole.blocco(stato, id);
-    if (motivo) return dico(`${k.nome}: ${motivo.toLowerCase()}.`);
+    if (motivo) return dico('bloccata', () => ({ mossa: nomeMossa(id), motivo: testoMotivo(motivo) }));
     if (k.bersaglio === 'nessuno' || Regole.colpisceTutti(stato, id)) return agisci(id, null);
     scelta = scelta === id ? null : id;       // un secondo tocco annulla
     segnaBersagli();
-    if (scelta) dico(`${k.nome}: tocca il nemico da colpire.`);
+    if (scelta) dico('scegliBersaglio', () => ({ mossa: nomeMossa(id) }));
     else invita();
   }
 
   function toccaNemico(id) {
     if (!mioTurno() && !staMirando()) return;
-    if (!scelta) return dico('Prima scegli una mossa qui sotto, poi tocca il nemico.');
+    if (!scelta) return dico('primaMossa');
+    const provata = scelta;
     if (Regole.bersagliValidi(stato, scelta).some(n => n.id === id)) scelta === ULTI ? lancia(id) : agisci(scelta, id);
-    else dico(`${mossa(scelta).nome}: questo nemico non è marchiato.`);
+    else dico('nonMarchiato', () => ({ mossa: nomeMossa(provata) }));
   }
 
   // La ulti si può toccare sempre: se c'è un'animazione in corso, si mira appena finisce
   function toccaUlti() {
-    const k = DATI.ulti[ULTI];
-    if (auto) return dico('Con Auto attivo la ulti parte da sola.');
+    if (auto) return dico('ultiAuto');
     if (staMirando() || ultiChiesta) {        // un secondo tocco annulla
       ultiChiesta = false;
       if (!staMirando()) return disegnaUlti();
@@ -1046,14 +1178,14 @@ const Interfaccia = (() => {
       return ciclo();
     }
     const motivo = Regole.bloccoUlti(stato, ULTI);
-    if (motivo) return dico(`${k.nome}: ${motivo}.`);
+    if (motivo) return dico('bloccata', () => ({ mossa: nomeMossa(ULTI), motivo: testoMotivo(motivo) }));
     if (occupato) { ultiChiesta = true; return disegnaUlti(); }
     mira();
   }
   function mira() {
     scelta = ULTI;
     segnaBersagli();
-    dico(`${DATI.ulti[ULTI].nome}: tocca il nemico da colpire.`);
+    dico('scegliBersaglio', () => ({ mossa: nomeMossa(ULTI) }));
   }
 
   const agisci = (skill, bersaglio) => riproduci(Regole.esegui(stato, skill, bersaglio));
@@ -1136,24 +1268,25 @@ const Interfaccia = (() => {
       return pausa(T.turno);
     },
     azione(ev) {
-      const k = DATI.skill[ev.skill];
-      dico(`${nome(ev.id)}: ${k.nome}${ev.bersagli.length ? ' su ' + elencoNomi(ev.bersagli) : ''}.`);
+      dico(ev.bersagli.length ? 'azioneSu' : 'azione',
+        () => ({ chi: nome(ev.id), mossa: nomeMossa(ev.skill), bersagli: elencoNomi(ev.bersagli) }));
       scatto(ev.id);
       return pausa(T.azione);
     },
     ulti(ev) {
-      dico(`Lui e Lei: ${DATI.ulti[ev.ulti].nome} su ${elencoNomi(ev.bersagli)}!`);
+      dico('ulti', () => ({ mossa: nomeMossa(ev.ulti), bersagli: elencoNomi(ev.bersagli) }));
       for (const e of stato.eroi) scatto(e.id);
       return pausa(T.azione);
     },
     azioneNemico(ev) {
-      dico(`${nome(ev.id)}: ${ev.nome}${ev.bersagli.length ? ' su ' + elencoNomi(ev.bersagli) : ''}.` +
-        (ev.alPostoDi ? ` ${nome(ev.bersagli[0])} protegge ${nome(ev.alPostoDi)}.` : ''));
+      if (ev.alPostoDi) dico('siMetteDavanti', () => ({ chi: nome(ev.bersagli[0]), altro: nome(ev.alPostoDi) }));
+      else dico(ev.bersagli.length ? 'azioneSu' : 'azione',
+        () => ({ chi: nome(ev.id), mossa: nomeAzione(ev.azione, ev.chi), bersagli: elencoNomi(ev.bersagli) }));
       scatto(ev.id);
       return pausa(T.azione * 1.5);
     },
     risposta(ev) {
-      dico(`${nome(ev.id)} risponde a ${elencoNomi(ev.bersagli)} (${ev.nome}).`);
+      dico('risponde', () => ({ chi: nome(ev.id), mossa: t(`risposte.${ev.risposta}`), bersagli: elencoNomi(ev.bersagli) }));
       scatto(ev.id);
       return pausa(T.azione);
     },
@@ -1167,13 +1300,13 @@ const Interfaccia = (() => {
     punti(ev) { disegnaPunti(ev.punti); },
     energia(ev) { disegnaEnergia(ev.energia); },
     stato() { return pausa(T.stato); },
-    ritardo(ev) { dico(`Il turno di ${nome(ev.id)} è ritardato.`); return pausa(T.stato); },
-    esplosione(ev) { dico(`${nome(ev.id)} esplode!`); return pausa(T.stato); },
+    ritardo(ev) { dico('ritardato', () => ({ chi: nome(ev.id) })); return pausa(T.stato); },
+    esplosione(ev) { dico('esplode', () => ({ chi: nome(ev.id) })); return pausa(T.stato); },
     evocato(ev) { aggiungi(ev.unita); for (const id of vista.keys()) disegnaUnita(id); return pausa(T.azione); },
     morte(ev) {
       const u = vista.get(ev.id);
       if (u.lato === 'nemici') elemento(ev.id)?.classList.add('morta');
-      else dico(`${u.nome} è a terra.`);
+      else dico('cade', () => ({ chi: nome(ev.id) }));
       for (const id of vista.keys()) disegnaUnita(id);
       return pausa(T.morte);
     },
@@ -1193,31 +1326,36 @@ const Interfaccia = (() => {
 
   async function schermataFine() {
     await pausa(T.azione);
+    disegnaSchermata();
+  }
+
+  function disegnaSchermata() {
     if (stato.fase === 'buff') {
-      const recupero = stato.eroi.map(e => `${e.nome} ${e.pvPrima} → ${e.pv}`).join(', ');
+      const recupero = stato.eroi.map(e => `${nomeDi(e)} ${e.pvPrima} → ${e.pv}`).join(', ');
       const carte = crea('div', 'carte');
       for (const id of stato.offerta) {
         const c = crea('button', 'carta');
         c.dataset.buff = id;
-        c.append(crea('b', '', DATI.buff[id].nome), crea('span', '', Regole.testoBuff(id)));
+        c.append(crea('b', '', t(`buff.${id}.nome`)), crea('span', '', t(`buff.${id}.testo`, Regole.valoriBuff(id))));
         c.addEventListener('click', () => { if (Regole.scegliBuff(stato, id)) nuovoPiano(); });
         carte.append(c);
       }
-      apri(`Piano ${stato.piano} superato: scegli un buff`, crea('p', '', `Vita recuperata: ${recupero}.`), carte);
+      apri(t('ui.pianoSuperato', { piano: stato.piano }), crea('p', '', t('ui.recupero', { elenco: recupero })), carte);
       return;
     }
     const vinto = stato.fase === 'vittoria';
     const elenco = crea('ul', 'elenco');
     elenco.append(...vociBuff());
-    const ancora = crea('button', 'avanti', vinto ? 'Nuova run' : 'Riparti dal piano 1');
+    const ancora = crea('button', 'avanti', t(vinto ? 'ui.nuovaRun' : 'ui.riparti'));
     ancora.addEventListener('click', nuovaRun);
-    if (vinto) apri('Guardiano sconfitto', crea('p', '', `Round totali: ${Regole.roundTotali(stato)}. Buff presi:`), elenco, ancora);
-    else apri(`Siete caduti al piano ${stato.piano}`, crea('p', '', 'Si riparte dal piano 1, senza buff.'), ancora);
+    if (vinto) apri(t('ui.vittoria'), crea('p', '', t('ui.riepilogo', { round: Regole.roundTotali(stato) })), elenco, ancora);
+    else apri(t('ui.sconfitta', { piano: stato.piano }), crea('p', '', t('ui.ripartenza')), ancora);
   }
 
   function nuovoPiano() {
     $('velo').hidden = true;
     ultiChiesta = false;
+    dico('');
     if (Regole.eGuardiano(stato)) auto = false;
     vista = new Map();
     $('eroi').replaceChildren();
@@ -1242,6 +1380,26 @@ const Interfaccia = (() => {
   document.addEventListener('click', e => { if (!$('presi').contains(e.target)) $('presi').open = false; });
 
   $('ulti').addEventListener('click', toccaUlti);
+
+  // --- Lingua ----------------------------------------------------------
+  function cambiaLingua(nuova) {
+    lingua = nuova;
+    document.documentElement.lang = lingua;
+    document.title = t('ui.titolo');
+    $('lingua').value = lingua;
+    $('lingua').setAttribute('aria-label', t('ui.lingua'));
+    $('auto').textContent = t('ui.auto');
+    $('veloce').setAttribute('aria-label', t('ui.velocita'));
+    $('turni').setAttribute('aria-label', t('ui.turni', { numero: DATI.generali.azioniInBarra }));
+    if (!stato) return;
+    $('messaggio').textContent = messaggio();
+    if (!$('velo').hidden) disegnaSchermata();
+    if (occupato) for (const id of vista.keys()) disegnaUnita(id);   // il resto si aggiorna a fine animazione
+    else disegna();
+  }
+  for (const [id, testi] of Object.entries(TESTI)) $('lingua').add(new Option(testi.sigla, id));
+  $('lingua').addEventListener('change', () => cambiaLingua($('lingua').value));
+  cambiaLingua(lingua);
 
   nuovaRun();
   return { get stato() { return stato; }, get occupato() { return occupato; } };

@@ -1,7 +1,7 @@
 # Regole fisse del progetto
 
-- **Lingua:** tutti i testi del gioco e i documenti sono in italiano.
+- **Lingua:** il gioco è in inglese e in italiano, con l'inglese all'avvio. Ogni testo nuovo va scritto in entrambe le lingue nell'oggetto `TESTI`, mai nelle regole o nell'interfaccia. I documenti sono in italiano.
 - **Regole separate dalla grafica:** le regole di gioco non toccano mai la pagina, i colori o le animazioni. In `prototipo/index.html` lo script `REGOLE` riceve i `DATI`, aggiorna lo stato e restituisce eventi; solo l'`INTERFACCIA` disegna.
 - **Numeri nei dati:** personaggi, nemici, skill e buff stanno nell'oggetto `DATI` in cima al file, mai sparsi nel codice.
 - **Riferimento:** il documento di design è `Tower roguelite documento di design (1).md`. Va letto prima di aggiungere funzioni e non va modificato senza una richiesta esplicita.
-- **Versione finale in Phaser:** `DATI` e `REGOLE` devono poter essere riusati così come sono. L'interfaccia attuale è provvisoria.
+- **Versione finale in Phaser:** `DATI`, `TESTI` e `REGOLE` devono poter essere riusati così come sono. L'interfaccia attuale è provvisoria.

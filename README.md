@@ -6,7 +6,7 @@ Per ora c'è solo il prototipo del combattimento: 4 scontri, un guardiano e 10 b
 
 ## Come avviarlo
 
-Scarica il repo e apri `prototipo/index.html` con un browser. Non serve installare nulla.
+Scarica il repo e apri `prototipo/index.html` con un browser. Non serve installare nulla. Il gioco parte in inglese; dal selettore in alto si passa all'italiano.
 
 ## Dove sono i numeri da ritoccare
 
@@ -23,4 +23,4 @@ Sono tutti nell'oggetto `DATI`, all'inizio di `prototipo/index.html`:
 | Valori dei buff | `buff` |
 | Durata delle animazioni | `tempi` |
 
-Il danno di un colpo è `attacco x molt`. Salva il file e ricarica la pagina per provare le modifiche.
+Il danno di un colpo è `attacco x molt`. I nomi e le descrizioni sono nell'oggetto `TESTI`, subito sotto. Salva il file e ricarica la pagina per provare le modifiche.
