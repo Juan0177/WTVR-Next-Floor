@@ -63,14 +63,18 @@ const ignora = { mossa: senzaScudi('sceltaAutomatica'), ulti: senzaScudi('ultiAu
 // Una persona attenta: sbaglia una mossa su quattro
 const attento = { mossa: (R, s) => (r() < 0.25 ? caso : auto).mossa(R, s), ulti: (R, s) => (r() < 0.25 ? caso : auto).ulti(R, s) };
 const medioIgnora = { mossa: (R, s) => (r() < 0.5 ? caso : ignora).mossa(R, s), ulti: (R, s) => (r() < 0.5 ? caso : ignora).ulti(R, s) };
+// Dove si sceglie la strada: di solito una a caso tra quelle con dei buff. Questi due vanno sempre dove c'è l'oro, oppure dove ci sono i buff contro gli scudi
+const conPremio = (...ordine) => (R, s) => { const p = ordine.find(x => s.strade.some(y => y.premio === x)); return p ? s.strade.findIndex(y => y.premio === p) : aCasoConBuff(R, s); };
+const aCasoConBuff = (R, s) => { const buone = s.strade.flatMap((x, i) => (x.premio === 'oro' ? [] : [i])); return buone.length ? scegli(buone) : 0; };
+const medioOro = { ...medio, strada: conPremio('oro') }, medioStelle = { ...medio, strada: conPremio('stelle', 'forza') };
 // Parate: con che probabilità ognuno fa una parata perfetta o un blocco. Chi non è qui para come l'Auto
-const PARATE = { caso: [0.15, 0.2], medio: [0.3, 0.35], medioIgnora: [0.3, 0.35], attento: [0.45, 0.35], bravo: [0.7, 0.2], noParate: [0, 0], medioFallisce: [0, 0] };
+const PARATE = { caso: [0.15, 0.2], medio: [0.3, 0.35], medioIgnora: [0.3, 0.35], medioOro: [0.3, 0.35], medioStelle: [0.3, 0.35], attento: [0.45, 0.35], bravo: [0.7, 0.2], noParate: [0, 0], medioFallisce: [0, 0] };
 function para(R, s, nome) {
   if (!PARATE[nome]) return R.parataAutomatica(s).esito;
   const x = r(), [perfetta, blocco] = PARATE[nome];
   return x < perfetta ? 'perfetta' : x < perfetta + blocco ? 'blocco' : 'fallita';
 }
-const GIOCATORI = { bravo: auto, noParate: auto, medioFallisce: medio, noAssassino: soloBase('parata'), caso, auto, gelo, medio, attento, muro, cieco, ignora, medioIgnora, noHealer: soloBase('healer'), noTank: soloBase('tank'), noSpalla: soloBase('spalla'), noDot: soloBase('dot'), noUlti: { ...auto, ulti: ultiSenza(() => true) } };   // noUlti: solo Fuoco incrociato
+const GIOCATORI = { bravo: auto, noParate: auto, medioFallisce: medio, noAssassino: soloBase('parata'), caso, auto, gelo, medio, attento, muro, cieco, ignora, medioIgnora, medioOro, medioStelle, noHealer: soloBase('healer'), noTank: soloBase('tank'), noSpalla: soloBase('spalla'), noDot: soloBase('dot'), noUlti: { ...auto, ulti: ultiSenza(() => true) } };   // noUlti: solo Fuoco incrociato
 
 // Gli effetti dei critici, dove ci sono: Eco e Ferita contro i gruppi, Struccante e Ferita contro il boss che trucca. Si cambiano nel camerino
 function truccatore(R, s) {
@@ -87,19 +91,21 @@ function gioca(R, s, nome, conta = () => {}, durata = () => {}) {
   for (let i = 0; i < 20000; i++) {
     const lotta = ['avanza', 'azione', 'parata'].includes(s.fase);
     if (lotta && !inScontro) { precedenti = s.roundPrecedenti; vita = parte(s, 'pv'); }
-    if (!lotta && inScontro) durata(iniziato, s.fase === 'sconfitta' ? R.round(s) : s.roundPrecedenti - precedenti, s.fase === 'buff' ? vita - parte(s, 'pvPrima') : null);
+    if (!lotta && inScontro) durata(iniziato, s.fase === 'sconfitta' ? R.round(s) : s.roundPrecedenti - precedenti, ['buff', 'percorso'].includes(s.fase) ? vita - parte(s, 'pvPrima') : null);
+    if (!lotta && inScontro && s.fase !== 'sconfitta') conta(iniziato, true);
     inScontro = lotta;
     if (s.fase === 'sconfitta') return s;
-    if (s.fase === 'vittoria') { conta(s.piano, true); return s; }
+    if (s.fase === 'vittoria') return s;
     if (s.fase === 'buff' || s.fase === 'riposo') truccatore(R, s);
     if (s.fase === 'buff') {
-      if (iniziato === s.piano) conta(s.piano, true);
       R.scegliBuff(s, scegli(s.offerta));
       s.salvata = s.ripartenza;               // resta anche dopo il boss, che azzera la ripartenza
       if (s.salvata) s.esperienzaSalvata ??= s.esperienza;
+    } else if (s.fase === 'percorso') {
+      R.scegliStrada(s, (g.strada || (nome === 'caso' ? (_, x) => scegli(x.strade.map((_, i) => i)) : aCasoConBuff))(R, s));
     } else if (s.fase === 'riposo') {
       const vita = s.eroi.reduce((t, e) => t + e.pv / e.pvMax, 0) / s.eroi.length, scelte = R.potenziabili(s);
-      const aCaso = nome === 'caso' || (nome === 'medio' && r() < 0.5);
+      const aCaso = nome === 'caso' || (['medio', 'medioOro', 'medioStelle'].includes(nome) && r() < 0.5);
       if (!scelte.length || (aCaso ? r() < 0.5 : vita < 0.6)) R.riposa(s, 'cura');
       else R.riposa(s, 'potenzia', scegli(scelte));
     } else {

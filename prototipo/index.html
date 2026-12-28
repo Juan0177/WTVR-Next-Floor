@@ -598,7 +598,7 @@ const DATI = {
     },
     // Meccanica: gli scudi, che cedono solo a una mossa sola, e un guardiano da finire con un colpo enorme
     osservatorio: {
-      dopo: 'castello', capo: 'astronoma', livelloMassimo: 15, fissi: 10, colore: '#b8862a', oroOndata: 36, oroPiani: [20, 21, 22, 25, 50, 27, 28, 31, 0, 85],
+      dopo: 'castello', capo: 'astronoma', strade: true, livelloMassimo: 15, fissi: 10, colore: '#b8862a', oroOndata: 36, oroPiani: [20, 21, 22, 25, 50, 27, 28, 31, 0, 85],
       piani: [
         { gruppi: [
           { nemici: ['apprendista', 'apprendista', 'apprendista'],               vita: 1.7, danno: 1.9 },
@@ -706,6 +706,21 @@ const DATI = {
           { nemici: ['impresario'], vita: 1, danno: 1 },
         ] },
       ],
+    },
+  },
+
+  // Strade: nelle regioni con "strade", dopo ogni piano si sceglie da dove passare per il prossimo, tranne che per guardiano, riposo e boss.
+  // Ogni strada ha un gruppo di nemici suo e un premio: 1 buff su 3 di una sola categoria, oppure solo oro. Il piano 1 resta con i buff misti.
+  // quante: strade con dei buff, in più c'è sempre quella dell'oro. oro: quante volte l'oro di quel piano ("oroPiani"), in aggiunta a quello.
+  // minimo: una categoria con meno buff di così ancora da prendere non esce. categorie: ogni buff non raro, tranne quelli di una regione, che stanno in "stelle"
+  strade: {
+    quante: 3, oro: 3, minimo: 2,
+    categorie: {
+      forza:   ['doppioMarchio', 'baseTotale', 'geloCarica', 'piuCritico', 'spazzataForte', 'intesaIniziale', 'scudoForza', 'schegge', 'lameLarghe', 'rimpallo'],
+      fuoco:   ['incendio', 'esplosione', 'frecceFuoco', 'cenere', 'propagazione', 'carboneBuono', 'tiraggio'],
+      difesa:  ['contrattacco', 'curaCombinata', 'baluardo', 'comboCura', 'scudoSpine', 'giaPronto', 'tiCopro'],
+      energia: ['puntoMarchiato', 'piuPunti', 'criticoEnergia', 'ultiEco', 'benedizioneEnergia', 'calamita', 'tempismo', 'puntoParata', 'fiducia'],
+      stelle:  [],
     },
   },
 
@@ -1067,7 +1082,7 @@ const DATI = {
   },
 
   // Da alzare quando cambia la forma del salvataggio, aggiungendo il passaggio in "conversioni" (nelle REGOLE)
-  versioneSalvataggio: 20,
+  versioneSalvataggio: 21,
 
   // Tempi delle animazioni in millisecondi (con x2 si dimezzano)
   tempi: { turno: 260, azione: 420, danno: 380, stato: 200, spostamento: 520, morte: 320, autoPausa: 350, moltiplicatoreVeloce: 2 },
@@ -1521,6 +1536,14 @@ const TESTI = {
       riprendiTesto: 'You are in the graveyard, fighting a shade: {capo}. What you buy now counts from the next fight.', abbandonaTesto: 'You leave the fight with this shade: {capo}. You lose nothing, and you can try again whenever you want.', inCorso: 'In the graveyard, against a shade: {capo}.',
     },
     // I Sotterranei: ondate, raddoppia o esci
+    strade: {
+      forza:   { nome: 'Might', testo: 'A buff to hit harder.' },
+      fuoco:   { nome: 'Fire', testo: 'A buff to burn enemies.' },
+      difesa:  { nome: 'Defense', testo: 'A buff to stay standing.' },
+      energia: { nome: 'Energy', testo: 'A buff for skill points, energy or Sync.' },
+      stelle:  { nome: 'Stars', testo: 'A buff you can only find here, mostly against shields.' },
+      oro:     { nome: 'Gold', testo: '{oro} extra gold and nothing else: no buff.' },
+    },
     ondate: {
       nome: 'The Undercroft', breve: 'Undercroft', testo: 'Wave after wave under the tower, with no buffs. The first is like floor 1, then the enemies get stronger every time.', da: '{regione}: the enemies come from the last area you explored.',
       regola: 'Win a wave and choose: leave with the loot, or double it with the next wave. If you fall, you lose all of it.', senzaEssenza: 'No essence down here.', premi: 'Loot, wave by wave', scegliCompagni: 'Who comes with you? {posti} at most: tap one to leave them in the village, then tap who takes their place.', scegliUlti: '{lui} and {lei}\'s ultimate. You bring only one.',
@@ -1595,6 +1618,8 @@ const TESTI = {
       esplode: '{chi} explodes!', cade: '{chi}: down.', furia: '{regione} rages: enemy damage x{molt}. After round {fine} everyone falls.', furiaBreve: 'fury x{molt}', crollo: 'Round {fine} is over. {regione} closes in on you.',
       pianoSuperato: 'Floor {piano} cleared: choose a buff', recupero: 'Health recovered: {elenco}.',
       guardianoVinto: 'Guardian defeated: choose a rare buff', fase2: '{chi} rises again: phase 2!',
+      percorso: 'Floor {piano}: which way?', percorsoUnico: 'Floor {piano}: only one way', percorsoTesto: 'Each path has its own enemies and its own reward.', percorsoNemici: 'Enemies: {elenco}.',
+      percorsoOro: 'You found {oro} extra gold.', percorsoCapo: 'The guardian: {capo}. If you win, you choose a rare buff.', percorsoRiposo: 'No enemies: you rest before the boss.', percorsoVai: 'Go on',
       riposo: 'Floor {piano}: rest', riposoTesto: '{elenco}. The boss is next: choose one.',
       cura: 'Rest', curaTesto: 'Everyone recovers {percento}% of their health.', potenzia: 'Train', potenziaTesto: 'Upgrade one of your buffs.',
       potenziaNo: 'None of your buffs can be upgraded.', potenziaTitolo: 'Choose the buff to upgrade', prima: 'Now: {testo}', dopo: 'After: {testo}', indietro: 'Back',
@@ -2039,6 +2064,14 @@ const TESTI = {
       riprendiTesto: 'Siete al cimitero, contro un\'ombra: {capo}. Quello che compri adesso vale dal prossimo scontro.', abbandonaTesto: 'Lasciate lo scontro con quest\'ombra: {capo}. Non perdete nulla, e potete riprovare quando volete.', inCorso: 'Al cimitero, contro un\'ombra: {capo}.',
     },
     // I Sotterranei: ondate, raddoppia o esci
+    strade: {
+      forza:   { nome: 'Forza', testo: 'Un buff per colpire più forte.' },
+      fuoco:   { nome: 'Fuoco', testo: 'Un buff per bruciare i nemici.' },
+      difesa:  { nome: 'Difesa', testo: 'Un buff per restare in piedi.' },
+      energia: { nome: 'Energia', testo: 'Un buff per punti abilità, energia o Intesa.' },
+      stelle:  { nome: 'Stelle', testo: 'Un buff che c\'è solo qui, quasi sempre contro gli scudi.' },
+      oro:     { nome: 'Oro', testo: '{oro} oro in più e basta: niente buff.' },
+    },
     ondate: {
       nome: 'I Sotterranei', breve: 'Sotterranei', testo: 'Un\'ondata dopo l\'altra sotto la torre, senza buff. La prima è come il piano 1, poi i nemici sono ogni volta più forti.', da: '{regione}: i nemici vengono dall\'ultima zona esplorata.',
       regola: 'Vinta un\'ondata si sceglie: uscire con il bottino, o raddoppiarlo con la prossima. Se cadete lo perdete tutto.', senzaEssenza: 'Quaggiù non c\'è essenza.', premi: 'Bottino, ondata per ondata', scegliCompagni: 'Chi viene con voi? Al massimo {posti}: tocca chi resta al villaggio, poi chi prende il suo posto.', scegliUlti: 'La ulti di {lui} e {lei}. Se ne porta una sola.',
@@ -2113,6 +2146,8 @@ const TESTI = {
       esplode: '{chi} esplode!', cade: '{chi} è a terra.', furia: '{regione} si infuria: danno dei nemici x{molt}. Dopo il round {fine} cadono tutti.', furiaBreve: 'furia x{molt}', crollo: 'Il round {fine} è finito. {regione} si chiude su di voi.',
       pianoSuperato: 'Piano {piano} superato: scegli un buff', recupero: 'Vita recuperata: {elenco}.',
       guardianoVinto: 'Guardiano sconfitto: scegli un buff raro', fase2: '{chi} si rialza: fase 2!',
+      percorso: 'Piano {piano}: da che parte?', percorsoUnico: 'Piano {piano}: una strada sola', percorsoTesto: 'Ogni strada ha i suoi nemici e il suo premio.', percorsoNemici: 'Nemici: {elenco}.',
+      percorsoOro: 'Avete trovato {oro} oro in più.', percorsoCapo: 'Il guardiano: {capo}. Se vincete scegliete un buff raro.', percorsoRiposo: 'Niente nemici: vi riposate prima del boss.', percorsoVai: 'Avanti',
       riposo: 'Piano {piano}: riposo', riposoTesto: '{elenco}. Dopo c\'è il boss: scegli una cosa sola.',
       cura: 'Riposa', curaTesto: 'Tutti recuperano il {percento}% della vita.', potenzia: 'Allenati', potenziaTesto: 'Potenzia uno dei tuoi buff.',
       potenziaNo: 'Nessuno dei tuoi buff si può potenziare.', potenziaTitolo: 'Scegli il buff da potenziare', prima: 'Ora: {testo}', dopo: 'Dopo: {testo}', indietro: 'Indietro',
@@ -2145,6 +2180,7 @@ function traduci(lingua, chiave, valori) {
          'parata' -> un nemico sta per colpire chi è protetto: chiamare risolviParata() con l'esito della barra che sta in s.parata.
                      Se c'è s.contro è invece un contrattacco, e si difende chi ha appena colpito: vale la stessa chiamata;
          'buff' -> chiamare scegliBuff(); 'riposo' -> chiamare riposa();
+         'percorso' -> solo nelle regioni con le strade, prima del prossimo piano: chiamare scegliStrada() con il posto in s.strade;
          'bivio' -> solo nei Sotterranei, a ondata vinta: chiamare raddoppia() o esciOndate();
          'sconfitta', 'vittoria' e 'uscita' (dai Sotterranei con il bottino, o dal cimitero dopo aver battuto un'ombra): la run è finita.
    I progressi (oro, essenza, gear, nodi, ripartenza) sono un altro oggetto
@@ -2353,7 +2389,7 @@ function creaRegole(D) {
   // --- Run e piani -----------------------------------------------------
   // p: i progressi. daGuardiano: riparte dalla regione, dal piano e dai buff salvati, se ci sono
   function nuovaRun(seme, p = nuoviProgressi(), daGuardiano = false, regione = idRegioni[0], ondata = 0, tomba = null) {   // ondata: 0 nella torre. tomba: di chi è l'ombra da affrontare, o PROVA
-    const s = { seme: seme | 0, regione, ondata, tomba, misura: null, piano: 0, gruppo: 0, buff: [], potenziati: [], offerta: [], ripartenza: null, roundPrecedenti: 0, contatore: 0,
+    const s = { seme: seme | 0, regione, ondata, tomba, misura: null, piano: 0, gruppo: 0, buff: [], potenziati: [], offerta: [], strade: [], premio: null, ripartenza: null, roundPrecedenti: 0, contatore: 0,
                 nemici: [], punti: 0, energia: 0, intesa: 0, basePotenziata: false, tempo: 0, attore: null, fase: 'avanza', parata: null, contro: null,
                 favore: 0, reazione: 0, noia: 0, bis: false, trono: null, allineati: false, provaVinta: p.provaVinta, ulti: p.ulti,
                 nodi: [...p.nodi], tratti: [...p.tratti], esperienza: p.esperienza, livello: livelloParty(p), saliti: 0, vinti: { ...p.vinti }, completate: { ...p.completate }, ombre: { ...p.ombre }, uniciPresi: uniciPresi(p),
@@ -2374,7 +2410,10 @@ function creaRegole(D) {
     if (offerta) {                            // il gioco era stato chiuso prima di scegliere il buff raro
       Object.assign(s, { piano: piano - 1, offerta, fase: 'buff' });
       for (const e of s.eroi) e.pvPrima = e.pv;
-    } else iniziaPiano(s, piano);
+    } else {
+      s.piano = piano - 1;
+      prossimoPiano(s);
+    }
     return s;
   }
 
@@ -2394,8 +2433,10 @@ function creaRegole(D) {
     ev.push({ tipo: 'livello', livello: nuovo });
   }
 
-  function iniziaPiano(s, numero) {
+  // strada: quella scelta per arrivarci, se in quella regione ci sono
+  function iniziaPiano(s, numero, strada = null) {
     s.piano = numero;
+    s.premio = strada?.premio ?? null;
     s.nemici = [];
     s.tempo = 0;
     s.attore = s.parata = s.contro = null;
@@ -2410,7 +2451,7 @@ function creaRegole(D) {
       s.fase = 'riposo';
       return;
     }
-    s.gruppo = Math.floor(casuale(s) * pianoAttuale(s).gruppi.length);
+    s.gruppo = strada?.gruppo ?? Math.floor(casuale(s) * pianoAttuale(s).gruppi.length);
     s.fase = 'avanza';
     if (conPubblico(s)) s.favore = limitaFavore((gruppo(s).favore || 0) + (ha(s, 'beniamini') ? valore(s, 'beniamini').livelli : 0));
     for (const e of s.eroi) {
@@ -2424,6 +2465,41 @@ function creaRegole(D) {
     }
     for (const tipo of gruppo(s).nemici) creaNemico(s, tipo);
   }
+
+  // --- Strade: da dove passare per il prossimo piano -------------------
+  // strade: [{ premio, gruppo }]. premio: una categoria di buff, 'oro', o null se la strada è una sola. gruppo: i nemici che ci aspettano, null se non ce ne sono
+  const premi = [...Object.keys(D.strade.categorie), 'oro'];
+  const categoriaDi = id => (D.buff[id].regione ? 'stelle' : Object.keys(D.strade.categorie).find(c => D.strade.categorie[c].includes(id)));
+  function mescola(s, lista) {
+    const resto = [...lista];
+    return lista.map(() => resto.splice(Math.floor(casuale(s) * resto.length), 1)[0]);
+  }
+  function estraiStrade(s) {
+    const { gruppi, raro } = pianiDi(s.regione)[s.piano];   // il prossimo piano
+    if (!D.regioni[s.regione].strade) return [];
+    if (!gruppi || raro) return s.premio === 'oro' ? [{ premio: null, gruppo: gruppi ? 0 : null }] : [];   // una strada sola: ci si ferma solo per dire quanto oro si è trovato
+    const buoni = mescola(s, premi.filter(c => c !== 'oro' && mazzoBuff(s, false, c).length >= D.strade.minimo)).slice(0, D.strade.quante);
+    const nemici = mescola(s, gruppi.map((_, i) => i));
+    return premi.filter(c => c === 'oro' || buoni.includes(c)).map((premio, i) => ({ premio, gruppo: nemici[i % nemici.length] }));
+  }
+  function prossimoPiano(s) {
+    s.strade = estraiStrade(s);
+    if (s.strade.length) s.fase = 'percorso'; else iniziaPiano(s, s.piano + 1);
+  }
+  function scegliStrada(s, quale) {
+    const strada = s.fase === 'percorso' && s.strade[quale];
+    if (!strada) return false;
+    s.strade = [];
+    iniziaPiano(s, s.piano + 1, strada);
+    return true;
+  }
+  const oroStrada = (s, piano) => D.regioni[s.regione].oroPiani[piano - 1] * D.strade.oro;
+  // Per l'interfaccia: { premio, oro, nemici: [{ tipo, quanti }] } di ogni strada
+  const stradeAperte = s => s.strade.map(({ premio, gruppo: g }) => {
+    const nemici = g === null ? [] : pianiDi(s.regione)[s.piano].gruppi[g].nemici;
+    return { premio, oro: premio === 'oro' ? oroStrada(s, s.piano + 1) : 0, nemici: [...new Set(nemici)].map(tipo => ({ tipo, quanti: nemici.filter(x => x === tipo).length })) };
+  });
+  const oroTrovato = s => (s.fase === 'percorso' && s.premio === 'oro' ? oroStrada(s, s.piano) : 0);   // dal piano appena vinto
 
   // --- Sotterranei: ondate, raddoppia o esci ---------------------------
   const pianiOndate = regione => pianiDi(regione).flatMap((p, i, tutti) => (p.gruppi && !p.raro && i < tutti.length - 1 ? [i + 1] : []));
@@ -2725,6 +2801,10 @@ function creaRegole(D) {
       Object.assign(e, senzaEffetti);
     }
     if (s.ondata) { s.fase = 'bivio'; return; }
+    if (s.premio === 'oro') {
+      s.guadagni.oroPiani += oroStrada(s, s.piano);
+      return prossimoPiano(s);
+    }
     s.offerta = estraiBuff(s);
     s.fase = 'buff';
     if (pianoAttuale(s).raro) salvaRipartenza(s, [...s.offerta]);
@@ -2757,12 +2837,16 @@ function creaRegole(D) {
     s.roundPrecedenti + (s.fase === 'avanza' || s.fase === 'azione' || s.fase === 'parata' || s.fase === 'sconfitta' ? round(s) : 0);
 
   // --- Buff ------------------------------------------------------------
-  function estraiBuff(s) {
-    const mazzo = Object.keys(D.buff).filter(id => {
+  // Quelli che possono uscire adesso. categoria: solo di quella, se c'è
+  function mazzoBuff(s, raro, categoria) {
+    return Object.keys(D.buff).filter(id => {
       const b = D.buff[id];
-      return !ha(s, id) && !!b.raro === !!pianoAttuale(s).raro && (!b.per || s.eroi.some(e => e.id === b.per)) &&
+      return !ha(s, id) && !!b.raro === raro && (!categoria || categoriaDi(id) === categoria) && (!b.per || s.eroi.some(e => e.id === b.per)) &&
         (!b.regione || b.regione === s.regione) && (!b.ulti || b.ulti.includes(s.ulti)) && (!b.richiede || b.richiede.some(x => ha(s, x) || s.eroi.some(e => e.id === x)));
     });
+  }
+  function estraiBuff(s) {
+    const mazzo = mazzoBuff(s, !!pianoAttuale(s).raro, s.premio);
     const peso = id => (D.buff[id].regione ? G.pesoRegione : 1), scelti = [];
     while (scelti.length < G.buffOfferti && mazzo.length) {
       let punto = casuale(s) * mazzo.reduce((tot, id) => tot + peso(id), 0);
@@ -2776,7 +2860,7 @@ function creaRegole(D) {
     if (s.fase !== 'buff' || !s.offerta.includes(id)) return false;
     s.buff.push(id);
     if (pianoAttuale(s).raro) salvaRipartenza(s);
-    iniziaPiano(s, s.piano + 1);
+    prossimoPiano(s);
     return true;
   }
 
@@ -4299,7 +4383,7 @@ function creaRegole(D) {
   const scriviSalvataggio = (p, altro = {}, run = null) => JSON.stringify({ versione: D.versioneSalvataggio, ...altro, progressi: p, run: inCorso(run) ? run : null });
   // Una run è riprendibile se ha la stessa forma di una nuova e conosce solo id esistenti; altrimenti null.
   // Resta con il party con cui era partita, anche se nel frattempo si è unita una recluta
-  const FASI_IN_CORSO = ['avanza', 'azione', 'parata', 'buff', 'riposo', 'bivio'];
+  const FASI_IN_CORSO = ['avanza', 'azione', 'parata', 'buff', 'percorso', 'riposo', 'bivio'];
   const inCorso = s => !!s && FASI_IN_CORSO.includes(s.fase);
   function leggiRun(r, p) {
     try {
@@ -4314,11 +4398,12 @@ function creaRegole(D) {
       const ondate = Number.isInteger(s.ondata) && (s.ondata ? s.ondata > 0 && regioneOndate(p) && s.piano === pianoOndata(s.regione, s.ondata) && (lotta || s.fase === 'bivio') && !s.buff.length : s.fase !== 'bivio');
       const posto = s.tomba && sfidabile(p, s.tomba) && postoCapo(s.tomba), numero = m => [m?.vita, m?.danno].every(n => Number.isFinite(n) && n > 0);
       const cimitero = s.tomba === null ? s.misura === null : !!posto && posto.regione === s.regione && posto.piano === s.piano && lotta && !s.ondata && !s.buff.length && (s.tomba === PROVA ? D.strega.prova.capi.every(c => numero(s.misura?.[c])) : numero(s.misura));
-      const valida = inCorso(s) && !!piano && ondate && cimitero && simile(s, modello, ['attore', 'ripartenza', 'trono', 'parata', 'contro', 'tomba', 'misura']) && simile(s.ombre, modello.ombre, []) &&
+      const valida = inCorso(s) && !!piano && ondate && cimitero && simile(s, modello, ['attore', 'ripartenza', 'trono', 'parata', 'contro', 'tomba', 'misura', 'premio']) && simile(s.ombre, modello.ombre, []) &&
         ultiCondivise.includes(s.ulti) && noti(s.buff, D.buff) && noti(s.potenziati, D.buff) && noti(s.offerta, D.buff) && noti(s.nodi, D.nodi) && noti(s.tratti, D.tratti) &&
         simile(s.guadagni, modello.guadagni, ['pezzo']) && s.guadagni.pezzo === null && simile(s.incassato, modello.incassato, []) && simile(s.vinti, modello.vinti, []) && simile(s.completate, modello.completate, []) &&
         s.eroi.length === modello.eroi.length && s.eroi.every((e, i) => e.id === modello.eroi[i].id && simile(e, modello.eroi[i], [])) &&
         [...s.nemici, ...(s.trono ? [s.trono] : [])].every(n => Object.hasOwn(D.nemici, n.tipo) && simile(n, modello.nemici[0], ['lettera']) && modello.eroi.some(e => e.id === n.mira)) &&
+        (s.fase === 'percorso') === s.strade.length > 0 && s.strade.every(x => (x.premio === null || premi.includes(x.premio)) && (x.gruppo === null || !!pianiDi(s.regione)[s.piano]?.gruppi?.[x.gruppo])) && (s.premio === null || premi.includes(s.premio)) &&
         (s.fase === 'riposo') === !!piano.riposo && (s.fase !== 'buff' || s.offerta.length > 0) &&
         (!lotta || (!!piano.gruppi?.[s.gruppo] && vivi(s.eroi).length > 0 && vivi(s.nemici).length > 0)) &&
         (s.fase === 'azione' ? vivi(s.eroi).some(e => e.id === s.attore) : true) &&
@@ -4359,7 +4444,8 @@ function creaRegole(D) {
     16: v => v,                               // la 17 cambia solo la run: il critico sicuro di Punto di rottura
     17: v => ({ ...v, tratti: [], lacrime: {}, dono: false }),   // la 18 aggiunge i tratti nascosti della strega
     18: v => ({ ...v, provaVinta: false }),   // la 19 aggiunge la prova della strega: chi ha già svegliato qualcosa se lo tiene
-    19: v => ({ ...v, effetti: {} }),         // la 20 aggiunge gli effetti dei critici
+    19: v => v,                               // la 20 cambia solo la run: le strade tra un piano e l'altro
+    20: v => ({ ...v, effetti: {} }),         // la 21 aggiunge gli effetti dei critici
   };
   const conversioniRun = {
     1: s => ({ ...s, eroi: s.eroi.map(e => ({ scudo: 0, benedetto: 0, curaLuce: 0, scudoMassimo: 0, ...e })) }),
@@ -4395,7 +4481,8 @@ function creaRegole(D) {
     16: s => ({ ...s, eroi: s.eroi.map(e => ({ certo: 0, ...e })) }),
     17: s => ({ tratti: [], ...s, guadagni: { lacrime: 0, ...s.guadagni }, incassato: { lacrime: 0, ...s.incassato }, nemici: s.nemici.map(n => ({ maledetto: 0, ...n })), ...(s.trono && { trono: { maledetto: 0, ...s.trono } }) }),
     18: s => ({ provaVinta: false, ...s }),
-    19: (s, p) => ({ contro: null, ...s, vinti: { ...nuoviProgressi().vinti, ...s.vinti }, completate: { ...nuoviProgressi().completate, ...s.completate }, ombre: { ...nuoviProgressi().ombre, ...s.ombre },
+    19: s => ({ strade: [], premio: null, ...s }),
+    20: (s, p) => ({ contro: null, ...s, vinti: { ...nuoviProgressi().vinti, ...s.vinti }, completate: { ...nuoviProgressi().completate, ...s.completate }, ombre: { ...nuoviProgressi().ombre, ...s.ombre },
                      eroi: s.eroi.map(e => ({ cerone: 0, moltConto: 1, effetto: effettoDi(p, e.id), ...e, basi: { moltConto: 1, ...e.basi } })), nemici: s.nemici.map(n => ({ posa: 0, ferita: 0, ...n })),
                      trono: s.trono && { posa: 0, ferita: 0, ...s.trono } }),
   };
@@ -4468,7 +4555,7 @@ function creaRegole(D) {
            PROVA, sfidabile, tombe, postoCapo, cimiteroAperto, tombaAperta, premioOmbra, iniziaOmbra,
            regioneOndate, iniziaOndate, bottino, aumentoOndata, raddoppia, esciOndate, iniziaRun, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, qualeTesto, valoriNodo, unici, uniciDi, uniciPresi,
            pianiDi, pianoAttuale, regioneAperta, regioniAperte,
-           nuovaRun, riposa, potenziabili, intesaMassima, avanza, risolviParata, caricaPropria, posizioneParata, esitoParata, parataAutomatica, valoriParata, parante, esegui, lanciaUlti, bloccoUlti, ultiDi, ultiAperte, scegliUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, barraTurni, intenzione, blocco,
+           nuovaRun, stradeAperte, scegliStrada, oroTrovato, categoriaDi, riposa, potenziabili, intesaMassima, avanza, risolviParata, caricaPropria, posizioneParata, esitoParata, parataAutomatica, valoriParata, parante, esegui, lanciaUlti, bloccoUlti, ultiDi, ultiAperte, scegliUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, barraTurni, intenzione, blocco,
            bersagliValidi, colpisceTutti, dannoPrevisto, spostamentiPrevisti, rimbalzo, riverberoPrevisto, rovente, puntiMassimi, conPubblico, annoia, round, furia, roundTotali,
            valoriSkill, valoriPassiva, valoriUlti, valoriBuff, fuocoDanno, valoriBraci, braciDopo, dannoBraci, dannoBruciando, unita, vivi };
 }
@@ -5567,6 +5654,7 @@ const Interfaccia = (() => {
       apri(Regole.pianoAttuale(stato).raro ? t('ui.guardianoVinto') : t('ui.pianoSuperato', { piano: stato.piano }), ...rigaSaliti(), crea('p', '', t('ui.recupero', { elenco: recupero })), crea('p', '', t('villaggio.finora', Regole.totaleGuadagni(stato))), carte, ...camerino());
       return;
     }
+    if (stato.fase === 'percorso') return schermataPercorso();
     if (stato.fase === 'riposo') return schermataRiposo();
     if (stato.fase === 'bivio') return schermataBivio();
     schermataRiepilogo();
@@ -5604,6 +5692,18 @@ const Interfaccia = (() => {
   }
   const camerino = () => (Regole.camerinoAperto(stato) ? [crea('h3', '', t('ui.camerino')), crea('p', '', t('ui.camerinoTesto')),
     ...stato.eroi.map(e => sceltaEffetto(e.id, e.effetto, id => { if (Regole.cambiaEffetto(stato, e.id, id)) salva(); }))] : []);
+  function schermataPercorso() {
+    const carte = crea('div', 'carte'), strade = Regole.stradeAperte(stato), piano = stato.piano + 1, oro = Regole.oroTrovato(stato), unica = !strade[0].premio;
+    strade.forEach(({ premio, oro: quanto, nemici }, i) => {
+      const elenco = t('ui.percorsoNemici', { elenco: nemici.map(({ tipo, quanti }) => t(`nemici.${tipo}.nome`) + (quanti > 1 ? ` x${quanti}` : '')).join(', ') });
+      const testi = premio ? [t(`strade.${premio}.testo`, { oro: quanto }), elenco] : [nemici.length ? t('ui.percorsoCapo', { capo: t(`nemici.${nemici[0].tipo}.nome`) }) : t('ui.percorsoRiposo')];
+      const c = carta(premio ? t(`strade.${premio}.nome`) : t('ui.percorsoVai'), testi, () => { if (Regole.scegliStrada(stato, i)) { incassa(); nuovoPiano(); } });
+      c.dataset.strada = premio ?? 'unica';
+      carte.append(c);
+    });
+    const trovato = oro ? [...rigaSaliti(), crea('p', '', t('ui.percorsoOro', { oro })), crea('p', '', t('ui.recupero', { elenco: stato.eroi.map(e => `${nomeDi(e)} ${e.pvPrima} → ${e.pv}`).join(', ') }))] : [];
+    apri(t(unica ? 'ui.percorsoUnico' : 'ui.percorso', { piano }), ...trovato, ...(unica ? [] : [crea('p', '', t('ui.percorsoTesto'))]), carte);
+  }
 
   let scegliePotenziamento = false;
   function schermataRiposo() {

@@ -18,7 +18,8 @@ class Foglio extends Mattoni {
 
   // Un riquadro da toccare. righe: testi o { testo, colore }. stato: la riga in fondo, di solito il prezzo
   // mosse: nelle righe si possono toccare anche i nomi delle mosse, per rileggere che cosa fanno
-  carta({ titolo, righe = [], stato, colore, icona, azione, spenta, fatta, scelta, minimo = 0, mosse = false }) {
+  // teste: i nemici da mostrare in fila sul fondo
+  carta({ titolo, righe = [], teste = [], stato, colore, icona, azione, spenta, fatta, scelta, minimo = 0, mosse = false }) {
     const C = ASPETTO.colori, { x, y, largo: l } = this, dentro = l - 16;
     const { partita } = this.scena;
     const elenco = this.aCapo(titolo, dentro - (icona ? 18 : 0)).map(t => [t, spenta ? C.tenue : C.testo]);
@@ -27,7 +28,7 @@ class Foglio extends Mattoni {
       const { testo, ids } = Glossario.segna(r.testo ?? r, partita.lingua, { mosse, tranne: titolo, visti: this.visti });
       for (const t of this.aCapo(testo, dentro)) { const { pulita, parole } = Glossario.leggi(t, ids); elenco.push([pulita, r.colore ?? C.tenue, parole]); }
     }
-    const coda = stato ? this.aCapo(stato, dentro) : [], a = Math.max(minimo, (elenco.length + coda.length) * 14 + 14 + (coda.length ? 4 : 0));
+    const coda = stato ? this.aCapo(stato, dentro) : [], a = Math.max(minimo, (elenco.length + coda.length) * 14 + 14 + (coda.length ? 4 : 0) + (teste.length ? 24 : 0));
     this.scheda(x, y, l, a, scelta ? C.scelta : fatta ? C.fatta : spenta ? C.spento : C.scheda, scelta ? C.bordoVivo : fatta ? C.bene : spenta ? C.bordo : 0x8a93bd, this.fondo, scelta ? 2 : 1);
     if (icona) this.icona(x + 7, y + 6, icona);
     elenco.forEach(([t, c, parole = []], i) => {
@@ -35,6 +36,7 @@ class Foglio extends Mattoni {
       this.sottolinea(x + 8, y + 8 + i * 14, parole, (zona, id) => this.tocchi.push({ ...zona, azione: () => this.scena.spiegazione.apri(id, partita) }));
     });
     coda.forEach((t, i) => this.testo(x + 8, y + a - 6 - (coda.length - i) * 14, t, colore ?? (fatta ? C.bene : spenta ? C.male : C.oro)));
+    teste.forEach((tipo, i) => this.ritratto(x + 8 + i * 24, y + a - 28, { tipo, lato: 'nemici' }));
     if (azione && !spenta && !fatta) this.tocchi.push({ x, y, l, a, azione });
     this.y += a + 6;
   }
@@ -827,9 +829,32 @@ class Schermate extends Phaser.Scene {
       f.titolo(R.pianoAttuale(stato).raro ? p.t('ui.guardianoVinto') : p.t('ui.pianoSuperato', { piano: stato.piano }));
       if (stato.saliti) f.paragrafo(p.t('ui.livelloSu', { livello: stato.livello }), ASPETTO.colori.oro, true);
       f.colonne(stato.offerta.map(id => () => f.carta({ mosse: true, titolo: p.t(`buff.${id}.nome`), icona: 'buff', righe: [{ testo: p.t(`buff.${id}.testo`, R.valoriBuff(stato, id)), colore: ASPETTO.colori.testo }], minimo: p.stanza.formato.largo > 400 ? 104 : 62,
-        azione: () => { if (R.scegliBuff(stato, id)) { Effetti.fai('buff'); p.incassa([]); p.piano(); } } })), 160 + (p.stanza.formato.largo < 400) * 100);
+        azione: () => { if (R.scegliBuff(stato, id)) { Effetti.fai('buff'); p.incassa([]); stato.fase === 'percorso' ? this.vai('percorso') : p.piano(); } } })), 160 + (p.stanza.formato.largo < 400) * 100);
       this.portaCamerino(f, p, 'buff');
       f.paragrafo(p.t('ui.recupero', { elenco: stato.eroi.map(e => `${p.nome(e.id)} ${e.pvPrima} → ${e.pv}`).join(', ') }), undefined, true);
+      f.paragrafo(this.v('finora', R.totaleGuadagni(stato)), undefined, true);
+    });
+  }
+  // Da che parte si va al prossimo piano. Quando la strada è una sola si dice soltanto quanto oro si è trovato
+  percorso(f, p) {
+    const { stato } = p, C = ASPETTO.colori, strade = R.stradeAperte(stato), piano = stato.piano + 1, oro = R.oroTrovato(stato), alto = p.stanza.formato.largo > 400;
+    const vai = i => { if (R.scegliStrada(stato, i)) { Effetti.fai('porta'); p.incassa([]); p.piano(); } }, facce = nemici => nemici.flatMap(n => Array(n.quanti).fill(n.tipo));
+    this.finestra(() => {
+      f.titolo(p.t(strade.length > 1 ? 'ui.percorso' : 'ui.percorsoUnico', { piano }));
+      if (oro) {
+        f.paragrafo(p.t('ui.percorsoOro', { oro }), C.oro, true);
+        if (stato.saliti) f.paragrafo(p.t('ui.livelloSu', { livello: stato.livello }), C.oro, true);
+      }
+      if (strade.length > 1) {
+        f.paragrafo(p.t('ui.percorsoTesto'), undefined, true);
+        f.colonne(strade.map(({ premio, oro: quanto, nemici }, i) => () => f.carta({ titolo: p.t(`strade.${premio}.nome`), icona: ASPETTO.strade[premio], minimo: alto ? 160 : 132, teste: facce(nemici), azione: () => vai(i),
+          righe: [{ testo: p.t(`strade.${premio}.testo`, { oro: quanto }), colore: premio === 'oro' ? C.oro : C.testo }, nemici.map(n => p.nomeCapo(n.tipo) + (n.quanti > 1 ? ` x${n.quanti}` : '')).join(', ')] })), 130);
+      } else {
+        const [{ nemici }] = strade;
+        f.paragrafo(nemici.length ? p.t('ui.percorsoCapo', { capo: p.nomeCapo(nemici[0].tipo) }) : p.t('ui.percorsoRiposo'), C.testo, true);
+        f.fila([{ testo: p.t('ui.percorsoVai'), vivo: true, azione: () => vai(0) }], 40);
+      }
+      if (oro) f.paragrafo(p.t('ui.recupero', { elenco: stato.eroi.map(e => `${p.nome(e.id)} ${e.pvPrima} → ${e.pv}`).join(', ') }), undefined, true);
       f.paragrafo(this.v('finora', R.totaleGuadagni(stato)), undefined, true);
     });
   }

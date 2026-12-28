@@ -74,6 +74,7 @@ test('con ogni squadra da cinque: l\'Auto non sbaglia mosse e ogni colpo nemico 
     const s = R.nuovaRun(seme, progressi(compagni), false, 'osservatorio');
     for (let i = 0; i < 1500 && !['sconfitta', 'vittoria'].includes(s.fase); i++) {
       if (s.fase === 'buff') { assert.ok(R.scegliBuff(s, s.offerta[0])); for (const e of s.eroi) e.pv = e.pvMax; continue; }
+      if (s.fase === 'percorso') { assert.ok(R.scegliStrada(s, seme % s.strade.length)); continue; }
       if (s.fase === 'riposo') { R.riposa(s, 'cura'); continue; }
       if (s.fase === 'parata') { R.risolviParata(s, R.parataAutomatica(s).esito); continue; }
       const u = R.ultiAutomatica(s);

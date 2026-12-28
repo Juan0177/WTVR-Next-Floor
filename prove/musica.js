@@ -38,6 +38,7 @@ test('la musica giusta al posto giusto', () => {
   const stato = { regione: 'fucina', piano: 1, fase: 'azione' };
   assert.equal(dove(null, { stato }), 'fucina');
   assert.equal(dove('buff'), 'fucina attutita');
+  assert.equal(dove('percorso'), 'fucina attutita');
   assert.equal(dove('riposo'), 'riposo');
   partita.stanza.introduzione.regione = 'fucina';
   assert.equal(dove(null), 'introduzione');

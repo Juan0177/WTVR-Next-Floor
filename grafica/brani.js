@@ -327,7 +327,7 @@ const SCALETTA = {
     teatro: { scontro: 'teatro', boss: 'bossTeatro' },
   },
   ondate: 'ondate',                          // i Sotterranei, da qualunque zona arrivino i nemici
-  attutite: ['buff', 'camerino', 'buffPresi', 'bivio'],            // si sente ancora lo scontro, come da dietro una porta
+  attutite: ['buff', 'percorso', 'camerino', 'buffPresi', 'bivio'],          // si sente ancora lo scontro, come da dietro una porta
 };
 
 if (typeof module !== 'undefined') module.exports = { SUONI, BRANI, SCALETTA };
