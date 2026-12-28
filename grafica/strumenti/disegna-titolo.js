@@ -176,3 +176,29 @@ for (const x of [32, 68]) {
   arena.rett(x + 5, 14, 2, 20, NERO); arena.rett(x, 23, 12, 1, NERO);
 }
 salva('piano-arena', arena);
+
+/* --- Il paese vivo, dopo due regioni finite ------------------------------ */
+// La locanda ha un piano in più delle altre case e sta dietro: spunta sopra ai tetti
+{
+  const t = new Tela(60, 84), y = 83;
+  t.pezzo(NERO, q => { q.rett(43, 4, 7, 16, '#6a6e89'); q.rett(43, 4, 7, 2, '#9a9fbd'); });
+  t.pezzo(NERO, q => { q.rett(6, y - 54, 48, 54, '#a08c82'); for (const x of [6, 28, 51]) q.rett(x, y - 54, 3, 54, '#5a4440'); q.rett(6, y - 28, 48, 3, '#5a4440'); });
+  t.pezzo(NERO, q => {
+    q.poligono([[11, y - 74], [48, y - 74], [57, y - 50], [2, y - 50]], '#77508a');
+    for (let k = 5; k < 24; k += 5) { const s = Math.round(9 * k / 24); q.rett(11 - s, y - 74 + k, 38 + s * 2, 1, '#5b3c6c'); for (let x = k % 2 ? 4 : 0; x < 38; x += 8) q.rett(11 + x, y - 78 + k, 1, 4, '#5b3c6c'); }
+    q.rett(11, y - 74, 38, 2, '#9a6fae');
+  });
+  for (const Y of [y - 44, y - 18]) for (const x of [13, 37]) { t.pezzo(NERO, q => q.rett(x, Y, 11, 11, '#ffc766')); t.rett(x, Y, 11, 2, '#fff0a8'); t.rett(x + 5, Y, 1, 11, NERO); t.rett(x, Y + 5, 11, 1, NERO); }
+  salva('locanda', t);
+}
+// I turisti guardano la torre: piccoli, perché stanno più lontano dei protagonisti
+for (const [n, [capelli, veste, calzoni, cappello]] of [['#6e4630', '#4f8fa8', '#4a4e68', '#e0c890'], ['#d8a850', '#c8605a', '#5a4440', null], ['#3a2a30', '#8a9a4c', '#4a4058', '#b8553a']].entries()) {
+  const t = new Tela(14, 22);
+  t.pezzo(NERO, q => { q.rett(4, 17, 2, 4, calzoni); q.rett(8, 17, 2, 4, calzoni); q.rett(3, 10, 8, 7, veste); });
+  t.pezzo(NERO, q => { q.rett(3, 3, 8, 7, '#e0a880'); q.rett(3, 3, 8, 2, capelli); q.rett(3, 3, 3, 5, capelli); });
+  t.rett(8, 6, 1, 2, NERO);
+  if (cappello) t.pezzo(NERO, q => { q.rett(4, 1, 6, 2, cappello); q.rett(2, 3, 10, 1, cappello); });
+  if (n === 0) t.pezzo(NERO, q => { q.rett(9, 10, 4, 3, '#4a4e68'); q.punto(12, 11, '#c4e6f4'); });   // la macchina fotografica
+  if (n === 1) t.pezzo(NERO, q => q.rett(1, 10, 3, 6, '#9c774f'));                                    // lo zaino
+  salva(`turista-${n}`, t);
+}

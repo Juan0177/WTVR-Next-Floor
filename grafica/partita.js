@@ -17,6 +17,7 @@ class Partita {
     this.lingua = LINGUA_INIZIALE;
     this.progressi = R.nuoviProgressi();
     this.squadra = this.squadraNuova();
+    this.scoperte = [];                       // le regioni in cui si è entrati almeno una volta
     this.scene = [];                          // quelle già viste al villaggio, chiavi di ASPETTO.borgo.scene
     pannello.collega(this);
   }
@@ -44,7 +45,7 @@ class Partita {
   continua() { if (R.inCorso(this.stato)) this.piano(); else this.schermate.vai('villaggio'); }
   nuova() {
     this.autosave.scollega();                 // prima di salvare: quello su Drive non si copre
-    Object.assign(this, { progressi: R.nuoviProgressi(), stato: null, squadra: this.squadraNuova(), scene: [] });
+    Object.assign(this, { progressi: R.nuoviProgressi(), stato: null, squadra: this.squadraNuova(), scene: [], scoperte: [] });
     this.schermate.avviso = null;
     this.salva();
     this.borgo.ricomincia();
@@ -52,7 +53,7 @@ class Partita {
   }
 
   // --- Progressi e salvataggio -----------------------------------------
-  testoSalvataggio() { return R.scriviSalvataggio(this.progressi, { lingua: this.lingua, squadra: this.squadra, scene: this.scene }, this.stato); }
+  testoSalvataggio() { return R.scriviSalvataggio(this.progressi, { lingua: this.lingua, squadra: this.squadra, scene: this.scene, scoperte: this.scoperte }, this.stato); }
   salva() {
     const riuscito = Salvataggio.salva(this.testoSalvataggio());
     if (!riuscito) this.schermate.avviso = 'villaggio.nonSalva';
@@ -66,6 +67,9 @@ class Partita {
     this.stato = letto.run;
     if (Object.hasOwn(TESTI, letto.altro.lingua)) this.lingua = letto.altro.lingua;
     if (D.personaggi[q?.protagonista]?.ruolo === 'protagonista') this.squadra.protagonista = q.protagonista;
+    // I salvataggi di prima non dicono dove si è entrati: lo si capisce da chi è già caduto e dalla run in corso
+    const { scoperte } = letto.altro, vinta = id => ASPETTO.titolo.torreCapi.some(c => c.regione === id && this.progressi.vinti[c.capo] > 0);
+    this.scoperte = Object.keys(D.regioni).filter(id => (Array.isArray(scoperte) && scoperte.includes(id)) || this.stato?.regione === id || vinta(id));
     this.scene = Array.isArray(letto.altro.scene) ? letto.altro.scene.filter(s => s in ASPETTO.borgo.scene) : [];
     this.squadra.scelta = !!q?.scelta;
     for (const id of Object.keys(this.squadra.nomi)) this.squadra.nomi[id] = String(q?.nomi?.[id] ?? '').slice(0, 10);
@@ -82,6 +86,7 @@ class Partita {
   entra(daGuardiano, regione) {
     const seme = parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31);
     this.stato = R.iniziaRun(this.progressi, seme, daGuardiano, regione);
+    if (!this.scoperte.includes(this.stato.regione)) this.scoperte.push(this.stato.regione);
     this.salva();
     this.piano();
   }
