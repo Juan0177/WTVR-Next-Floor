@@ -15,3 +15,14 @@ test('torre: davanti alla porta c\'è posto per tutta la squadra', () => {
   assert.ok((DATI.generali.partyMassimo - 1) * torre.fila + 16 <= torre.largo.verticale);
   for (const t of Object.values(TESTI)) assert.match(t.grafica.entraTorre, /\{piano\}/);
 });
+
+// La torre cresce a ogni zona: i Sotterranei devono restare in vista anche quando non ci sta tutta
+const QuadroTorre = new Function('ASPETTO', 'Mattoni', fs.readFileSync(path.join(grafica, 'torre.js'), 'utf8') + '; return QuadroTorre;')(ASPETTO, class {});
+test('torre: i Sotterranei e il piano scelto si vedono sempre, con ogni schermo e ogni numero di zone', () => {
+  for (const alto of [323, 344, 387, 436, 599, 603, 709]) for (let n = 1; n <= 7; n++) for (let scelto = -1; scelto < n; scelto++) {
+    const piani = Array.from({ length: n }, (_, i) => ({ id: 'zona' + i, scelto: i === scelto })), caso = `alto ${alto}, ${n} zone, scelta ${scelto}`;
+    const { su, posti } = QuadroTorre.misura(alto, piani, { id: 'ondate', scelto: scelto < 0 }), cantina = posti.at(-1);
+    assert.equal(cantina.da - su, alto - torre.sotto.alto, caso);
+    if (scelto >= 0) { const p = posti[scelto]; assert.ok(p.da - su >= -torre.margine && p.da + p.a <= cantina.da, caso); }
+  }
+});
