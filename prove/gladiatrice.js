@@ -226,7 +226,8 @@ test('nodi: sbilancia, terza risposta, muro e lame, improvvisata, alla ribalta',
   assert.equal(g.fuoriTurno, 3);
   g.energia = 0;
   const vita = pietra.pv, { prevista } = colpisci(s, n, 'pietra', 40);
-  assert.equal(prevista.danno, Math.round(40 * (1 - DATI.nodi.spallaDura.smorza)));
+  assert.equal(prevista.danno, Math.round(40 * (1 - agguato.smorza) * (1 - DATI.nodi.spallaDura.smorza)));
+  assert.ok(prevista.danno < Math.round(40 * (1 - agguato.smorza)), 'il nodo migliora sempre Agguato');
   assert.equal(vita - pietra.pv, prevista.danno);
   assert.equal(g.energia, DATI.nodi.ribalta.energia);
   const c = scontro({ compagni: ['chierica', 'gladiatrice'], nodi });
