@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipo di combattimento</title>
+
+<!--
+  Il file è diviso in tre parti:
+    1. DATI        tutti i numeri e i testi di personaggi, nemici, skill e buff
+    2. REGOLE      il gioco vero e proprio: non sa nulla di pagina, colori o animazioni
+    3. INTERFACCIA stile, disegno a schermo e comandi
+  Per la versione in Phaser si riusano le parti 1 e 2 così come sono.
+-->
+
+<script>
+/* =====================================================================
+   1. DATI: i numeri da ritoccare sono tutti qui
+   ===================================================================== */
+const DATI = {
+
+  generali: {
+    puntiIniziali: 2,          // punti abilità all'inizio di ogni scontro
+    puntiMassimi: 3,
+    critProbabilita: 0.10,     // solo Lui e Lei fanno critici: il danno previsto dei nemici è esatto
+    critMoltiplicatore: 1.5,
+    recuperoTraPiani: 0.25,    // parte della vita massima recuperata dopo ogni scontro
+    ritornoCaduti: 0.25,       // vita con cui torna chi era caduto
+    buffOfferti: 3,
+    azioniInBarra: 6,
+    durataRound: 100,          // chi ha velocità 100 agisce una volta per round
+  },
+
+  // Il danno di ogni colpo è: attacco x molt
+  personaggi: {
+    lui: { nome: 'Lui', vita: 120, attacco: 20, velocita: 100, colore: '#b9482f',
+           skill: ['fendente', 'affondo', 'spazzata', 'guardia', 'fuocoIncrociato'] },
+    lei: { nome: 'Lei', vita: 80,  attacco: 16, velocita: 120, colore: '#c98a1b',
+           skill: ['freccia', 'marchio', 'frecciaGelida', 'copertura', 'fuocoIncrociato'] },
+  },
+
+  // bersaglio: 'nemico' (se ne sceglie uno), 'tutti', 'nessuno'
+  skill: {
+    fendente:  { nome: 'Fendente', costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 1.0,
+                 testo: '{danno} danni.' },
+    affondo:   { nome: 'Affondo', costo: 1, bersaglio: 'nemico', molt: 1.7, moltMarchiato: 2, consumaMarchio: true,
+                 testo: '{danno} danni, x{moltMarchiato} se è marchiato. Consuma il marchio.' },
+    spazzata:  { nome: 'Spazzata', costo: 1, bersaglio: 'tutti', molt: 1.0,
+                 testo: '{danno} danni a tutti i nemici.' },
+    guardia:   { nome: 'Guardia', costo: 1, bersaglio: 'nessuno', postura: 'guardia',
+                 testo: 'Subisce lui i colpi diretti a Lei, fino al suo prossimo turno.' },
+
+    freccia:       { nome: 'Freccia', costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 1.0,
+                     testo: '{danno} danni.' },
+    marchio:       { nome: 'Marchio', costo: 1, bersaglio: 'nemico', molt: 0.5, marchia: true,
+                     testo: '{danno} danni e marchia il bersaglio.' },
+    frecciaGelida: { nome: 'Freccia gelida', costo: 1, bersaglio: 'nemico', molt: 1.25, ritardo: 40,
+                     testo: '{danno} danni e ritarda il suo turno.' },   // ritardo: 100 = un round intero
+    copertura:     { nome: 'Copertura', costo: 1, bersaglio: 'nessuno', postura: 'copertura', moltRisposta: 1.0,
+                     testo: 'Se Lui viene colpito, risponde con {dannoRisposta} danni. Fino al suo prossimo turno.' },
+
+    // Il danno della combinata usa la somma degli attacchi di Lui e Lei
+    fuocoIncrociato: { nome: 'Fuoco incrociato', costo: 2, bersaglio: 'nemico', combinata: true, molt: 3.2,
+                       soloMarchiati: true, consumaMarchio: true,
+                       testo: '{danno} danni a un marchiato. Consuma il marchio e il prossimo turno {altro}.' },
+  },
+
+  // schema: azioni ripetute in ordine, una per turno. mira: 'caso' oppure l'id di un personaggio
+  nemici: {
+    scheletro: { nome: 'Scheletro', vita: 60, attacco: 13, velocita: 90, mira: 'caso', colore: '#77786c',
+                 schema: ['attacco'] },
+    arciere:   { nome: 'Arciere', vita: 42, attacco: 12, velocita: 110, mira: 'lei', colore: '#4f7a5b',
+                 schema: ['tiro'] },
+    bruto:     { nome: 'Bruto', vita: 110, attacco: 18, velocita: 75, mira: 'caso', colore: '#7a4a70',
+                 schema: ['carica', 'colpoCaricato'] },
+    guardiano: { nome: 'Guardiano della Cripta', vita: 380, attacco: 26, velocita: 85, mira: 'caso', colore: '#3f629c',
+                 schema: ['mazzata', 'mazzata', 'evoca'], guardiano: true, riduzioneConEvocati: 0.5 },
+  },
+
+  azioniNemici: {
+    attacco:       { nome: 'Attacco', tipo: 'colpo', molt: 1.0 },
+    tiro:          { nome: 'Tiro', tipo: 'colpo', molt: 1.0 },
+    carica:        { nome: 'Si carica', tipo: 'carica' },
+    colpoCaricato: { nome: 'Colpo devastante', tipo: 'colpo', molt: 2.4 },
+    mazzata:       { nome: 'Mazzata', tipo: 'colpo', molt: 1.0 },
+    // Con il massimo di evocati già in campo, al posto dell'evocazione usa l'azione di riserva
+    evoca:         { nome: 'Evoca', tipo: 'evoca', chi: 'scheletro', massimo: 2, riserva: 'mazzata' },
+  },
+
+  // vita e danno moltiplicano i valori base di tutti i nemici del piano
+  piani: [
+    { nemici: ['scheletro', 'scheletro'],            vita: 1.0, danno: 1.0 },
+    { nemici: ['scheletro', 'scheletro', 'arciere'], vita: 1.0, danno: 1.0 },
+    { nemici: ['bruto', 'arciere'],                  vita: 1.1, danno: 1.1 },
+    { nemici: ['scheletro', 'bruto', 'arciere'],     vita: 1.0, danno: 1.0 },
+    { nemici: ['guardiano'],                         vita: 1.0, danno: 1.0 },
+  ],
+
+  // richiede: il buff esce solo se si ha già quello indicato
+  buff: {
+    incendio:       { nome: 'Scintilla', durata: 2, danno: 10,
+                      testo: 'I critici incendiano il bersaglio: {danno} danni a inizio turno, per {durata} turni.' },
+    esplosione:     { nome: 'Pira', danno: 25, richiede: 'incendio',
+                      testo: 'I nemici in fiamme esplodono quando muoiono: {danno} danni a tutti gli altri.' },
+    doppioMarchio:  { nome: 'Doppio marchio',
+                      testo: 'Marchio colpisce anche un secondo nemico.' },
+    puntoMarchiato: { nome: 'Preda facile', punti: 1,
+                      testo: 'Uccidere un marchiato restituisce {punti} punto abilità.' },
+    baseTotale:     { nome: 'A mani vuote',
+                      testo: 'Se finisci il turno con 0 punti, il prossimo attacco base colpisce tutti.' },
+    geloCarica:     { nome: 'Gelo spezzante', molt: 2,
+                      testo: 'Freccia gelida infligge danno x{molt} a chi sta caricando.' },
+    contrattacco:   { nome: 'Scudo e lama', molt: 1.0,
+                      testo: 'Quando Lui protegge Lei, contrattacca con un Fendente.' },
+    curaCombinata:  { nome: 'Fuoco che cura', cura: 25,
+                      testo: 'Fuoco incrociato cura entrambi di {cura}.' },
+    piuCritico:     { nome: 'Occhio fino', probabilita: 0.20,
+                      testo: '+20% di probabilità di critico.' },
+    piuPunti:       { nome: 'Riserva', massimo: 4,
+                      testo: 'Il massimo di punti abilità sale a {massimo}.' },
+  },
+
+  // Tempi delle animazioni in millisecondi (con x2 si dimezzano)
+  tempi: { turno: 260, azione: 420, danno: 380, stato: 200, morte: 320, autoPausa: 350, moltiplicatoreVeloce: 2 },
+};
+</script>
+
+<script>
+/* =====================================================================
+   2. REGOLE: nessun riferimento alla pagina
+   ---------------------------------------------------------------------
+   Lo stato è un oggetto semplice, copiabile con JSON. Le funzioni lo
+   aggiornano e restituiscono un elenco di eventi da mostrare; un evento
+   con "cambi" elenca le proprietà cambiate dell'unità "id".
+   Fasi: 'avanza' -> chiamare avanza(); 'azione' -> chiamare esegui();
+         'buff' -> chiamare scegliBuff(); 'vittoria' e 'sconfitta'.
+   ===================================================================== */
+function creaRegole(D) {
+  const G = D.generali;
+  const EPS = 1e-6;
+
+  // --- Utilità ---------------------------------------------------------
+  function casuale(s) {                       // generatore con seme: stesso seme, stessa partita
+    s.seme = (s.seme + 0x6D2B79F5) | 0;
+    let t = s.seme;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  const ha = (s, buff) => s.buff.includes(buff);
+  const vivi = lista => lista.filter(u => u.pv > 0);
+  const unita = (s, id) => s.eroi.find(u => u.id === id) || s.nemici.find(u => u.id === id);
+  const altroEroe = (s, id) => s.eroi.find(u => u.id !== id);
+  const intervallo = u => G.durataRound * 100 / u.velocita;
+  const puntiMassimi = s => ha(s, 'piuPunti') ? D.buff.piuPunti.massimo : G.puntiMassimi;
+  const probCritico = s => G.critProbabilita + (ha(s, 'piuCritico') ? D.buff.piuCritico.probabilita : 0);
+  const round = s => Math.max(1, Math.ceil(s.tempo / G.durataRound - EPS));
+  const eGuardiano = s => D.piani[s.piano - 1].nemici.some(t => D.nemici[t].guardiano);
+
+  function cambia(ev, u, cambi, tipo = 'stato', extra = {}) {
+    Object.assign(u, cambi);
+    ev.push({ tipo, id: u.id, cambi, ...extra });
+  }
+  function cambiaPunti(s, ev, quanti) {
+    const prima = s.punti;
+    s.punti = Math.max(0, Math.min(puntiMassimi(s), s.punti + quanti));
+    if (s.punti !== prima) ev.push({ tipo: 'punti', punti: s.punti });
+  }
+
+  // --- Run e piani -----------------------------------------------------
+  function nuovaRun(seme) {
+    const s = { seme: seme | 0, piano: 0, buff: [], offerta: [], roundPrecedenti: 0, contatore: 0,
+                nemici: [], punti: 0, basePotenziata: false, tempo: 0, attore: null, fase: 'avanza' };
+    s.eroi = Object.entries(D.personaggi).map(([id, p]) => ({
+      id, tipo: id, lato: 'eroi', nome: p.nome, pv: p.vita, pvMax: p.vita, attacco: p.attacco, velocita: p.velocita,
+    }));
+    iniziaPiano(s, 1);
+    return s;
+  }
+
+  function iniziaPiano(s, numero) {
+    s.piano = numero;
+    s.nemici = [];
+    s.tempo = 0;
+    s.attore = null;
+    s.punti = G.puntiIniziali;
+    s.basePotenziata = false;
+    s.offerta = [];
+    s.fase = 'avanza';
+    for (const e of s.eroi) Object.assign(e, { attesa: intervallo(e), guardia: false, copertura: false, salta: false });
+    for (const tipo of D.piani[numero - 1].nemici) creaNemico(s, tipo);
+  }
+
+  function creaNemico(s, tipo, evocato = false) {
+    const d = D.nemici[tipo], p = D.piani[s.piano - 1];
+    const numeroUguali = s.nemici.filter(n => n.tipo === tipo).length;
+    const ripetuto = evocato || p.nemici.filter(t => t === tipo).length > 1;
+    const pv = Math.round(d.vita * p.vita);
+    const n = {
+      id: 'n' + (++s.contatore), tipo, lato: 'nemici', evocato,
+      nome: d.nome + (ripetuto ? ' ' + String.fromCharCode(65 + numeroUguali % 26) : ''),
+      pv, pvMax: pv, attacco: d.attacco * p.danno, velocita: d.velocita,
+      marchiato: false, fuoco: 0, inCarica: false, turni: 0, mira: null,
+    };
+    n.attesa = intervallo(n);
+    scegliMira(s, n);
+    s.nemici.push(n);
+    return n;
+  }
+
+  // --- Ordine dei turni ------------------------------------------------
+  function primo(lista) {                     // a parità agiscono prima gli eroi, poi l'ordine in campo
+    return lista.reduce((a, b) => (b.attesa < a.attesa - EPS ? b : a));
+  }
+
+  function prossimeAzioni(s, quante = G.azioniInBarra) {
+    const copia = [...vivi(s.eroi), ...vivi(s.nemici)].map(u => ({
+      id: u.id, intervallo: intervallo(u), salta: u.salta,
+      attesa: u.id === s.attore ? intervallo(u) : u.attesa,
+    }));
+    const ordine = [];
+    while (copia.length && ordine.length < quante) {
+      const u = primo(copia);
+      if (u.salta) u.salta = false; else ordine.push(u.id);
+      u.attesa += u.intervallo;
+    }
+    return ordine;
+  }
+
+  // Fa agire la prossima unità; si ferma quando tocca a Lui o a Lei
+  function avanza(s) {
+    const ev = [];
+    if (s.fase !== 'avanza') return ev;
+    const inCampo = [...vivi(s.eroi), ...vivi(s.nemici)];
+    const u = primo(inCampo);
+    const dt = u.attesa;
+    for (const x of inCampo) x.attesa -= dt;
+    s.tempo += dt;
+    s.attore = u.id;
+
+    if (u.lato === 'eroi') {
+      if (u.guardia) cambia(ev, u, { guardia: false });
+      if (u.copertura) cambia(ev, u, { copertura: false });
+      if (u.salta) {
+        cambia(ev, u, { salta: false }, 'salta');
+        fineTurno(s, u, ev);
+      } else {
+        ev.push({ tipo: 'turno', id: u.id });
+        s.fase = 'azione';
+      }
+      return ev;
+    }
+
+    ev.push({ tipo: 'turno', id: u.id });
+    if (u.fuoco > 0) {
+      const resta = u.fuoco - 1;
+      infliggi(s, u, D.buff.incendio.danno, ev, { fuoco: true });
+      if (u.pv > 0) cambia(ev, u, { fuoco: resta });
+    }
+    if (u.pv > 0) azioneNemico(s, u, ev);
+    fineTurno(s, u, ev);
+    return ev;
+  }
+
+  function fineTurno(s, u, ev) {
+    u.attesa = intervallo(u);
+    s.attore = null;
+    if (!vivi(s.nemici).length) return fineScontro(s, ev);
+    if (!vivi(s.eroi).length) {
+      s.fase = 'sconfitta';
+      ev.push({ tipo: 'sconfitta' });
+      return;
+    }
+    s.fase = 'avanza';
+  }
+
+  function fineScontro(s, ev) {
+    ev.push({ tipo: 'scontroVinto' });
+    s.roundPrecedenti += round(s);
+    s.tempo = 0;
+    if (s.piano >= D.piani.length) {
+      s.fase = 'vittoria';
+      return;
+    }
+    for (const e of s.eroi) {
+      e.pvPrima = e.pv;
+      e.pv = e.pv > 0 ? Math.min(e.pvMax, e.pv + Math.round(e.pvMax * G.recuperoTraPiani))
+                      : Math.round(e.pvMax * G.ritornoCaduti);
+      Object.assign(e, { guardia: false, copertura: false, salta: false });
+    }
+    s.offerta = estraiBuff(s);
+    s.fase = 'buff';
+  }
+
+  const roundTotali = s =>
+    s.roundPrecedenti + (s.fase === 'avanza' || s.fase === 'azione' || s.fase === 'sconfitta' ? round(s) : 0);
+
+  // --- Buff ------------------------------------------------------------
+  function estraiBuff(s) {
+    const mazzo = Object.keys(D.buff).filter(id =>
+      !ha(s, id) && (!D.buff[id].richiede || ha(s, D.buff[id].richiede)));
+    const scelti = [];
+    while (scelti.length < G.buffOfferti && mazzo.length)
+      scelti.push(mazzo.splice(Math.floor(casuale(s) * mazzo.length), 1)[0]);
+    return scelti;
+  }
+
+  function scegliBuff(s, id) {
+    if (s.fase !== 'buff' || !s.offerta.includes(id)) return false;
+    s.buff.push(id);
+    iniziaPiano(s, s.piano + 1);
+    return true;
+  }
+
+  // --- Danni -----------------------------------------------------------
+  const evocatiVivi = s => vivi(s.nemici).filter(n => n.evocato).length;
+  function riduzione(s, bersaglio) {
+    const r = bersaglio.lato === 'nemici' && D.nemici[bersaglio.tipo].riduzioneConEvocati;
+    return r && evocatiVivi(s) > 0 ? r : 1;
+  }
+
+  function infliggi(s, b, danno, ev, extra = {}) {
+    if (b.pv <= 0) return;
+    const valore = Math.max(1, Math.round(danno * riduzione(s, b)));
+    cambia(ev, b, { pv: Math.max(0, b.pv - valore) }, 'danno', { valore, ...extra });
+    if (b.pv > 0) return;
+    if (b.lato === 'eroi') {
+      cambia(ev, b, { guardia: false, copertura: false, salta: false }, 'morte');
+      return;
+    }
+    ev.push({ tipo: 'morte', id: b.id });
+    if (b.marchiato && ha(s, 'puntoMarchiato')) cambiaPunti(s, ev, D.buff.puntoMarchiato.punti);
+    if (b.fuoco > 0 && ha(s, 'esplosione')) {
+      ev.push({ tipo: 'esplosione', id: b.id });
+      for (const n of vivi(s.nemici)) infliggi(s, n, D.buff.esplosione.danno, ev, { esplosione: true });
+    }
+  }
+
+  // Danno di una skill su un bersaglio, senza critico e senza riduzioni
+  function dannoSkill(s, eroe, idSkill, bersaglio) {
+    const k = D.skill[idSkill];
+    if (!k.molt) return 0;
+    let danno = (k.combinata ? s.eroi.reduce((t, e) => t + e.attacco, 0) : eroe.attacco) * k.molt;
+    if (bersaglio) {
+      if (bersaglio.marchiato && k.moltMarchiato) danno *= k.moltMarchiato;
+      if (bersaglio.inCarica && idSkill === 'frecciaGelida' && ha(s, 'geloCarica')) danno *= D.buff.geloCarica.molt;
+    }
+    return danno;
+  }
+  const dannoPrevisto = (s, idSkill, b) =>
+    Math.round(dannoSkill(s, unita(s, s.attore), idSkill, b) * riduzione(s, b));
+
+  function colpoEroe(s, b, danno, ev) {
+    const critico = casuale(s) < probCritico(s);
+    if (critico && ha(s, 'incendio')) cambia(ev, b, { fuoco: D.buff.incendio.durata });
+    infliggi(s, b, danno * (critico ? G.critMoltiplicatore : 1), ev, { critico });
+  }
+
+  // --- Azioni di Lui e Lei ---------------------------------------------
+  // Restituisce il motivo per cui la skill non si può usare, oppure null
+  function blocco(s, idSkill) {
+    const k = D.skill[idSkill], eroe = unita(s, s.attore);
+    if (s.fase !== 'azione' || !D.personaggi[eroe.id].skill.includes(idSkill)) return 'Non è il suo turno';
+    if (k.combinata) {
+      const altro = altroEroe(s, eroe.id);
+      if (altro.pv <= 0) return altro.nome + ' è a terra';
+      if (altro.salta) return altro.nome + ' è già impegnato/a';
+    }
+    if (k.costo > s.punti) return k.costo === 1 ? 'Serve 1 punto' : `Servono ${k.costo} punti`;
+    if (k.soloMarchiati && !vivi(s.nemici).some(n => n.marchiato)) return 'Nessun nemico marchiato';
+    return null;
+  }
+
+  const colpisceTutti = (s, idSkill) =>
+    D.skill[idSkill].bersaglio === 'tutti' || (!!D.skill[idSkill].guadagno && s.basePotenziata);
+
+  function bersagliValidi(s, idSkill) {
+    const k = D.skill[idSkill];
+    if (k.bersaglio === 'nessuno') return [];
+    return vivi(s.nemici).filter(n => !k.soloMarchiati || n.marchiato);
+  }
+
+  function esegui(s, idSkill, idBersaglio) {
+    if (blocco(s, idSkill)) return null;
+    const k = D.skill[idSkill], eroe = unita(s, s.attore);
+    const validi = bersagliValidi(s, idSkill);
+    let bersagli = validi;
+    if (k.bersaglio === 'nemico' && !colpisceTutti(s, idSkill)) {
+      bersagli = validi.filter(n => n.id === idBersaglio);
+      if (!bersagli.length) return null;
+    }
+    const ev = [];
+    ev.push({ tipo: 'azione', id: eroe.id, skill: idSkill, bersagli: bersagli.map(b => b.id) });
+    cambiaPunti(s, ev, -k.costo);
+    if (k.guadagno) { cambiaPunti(s, ev, k.guadagno); s.basePotenziata = false; }
+
+    if (k.combinata) cambia(ev, altroEroe(s, eroe.id), { salta: true });
+    if (k.postura) cambia(ev, eroe, { [k.postura]: true });
+    if (idSkill === 'marchio' && ha(s, 'doppioMarchio')) {
+      const secondo = secondoMarchio(s, bersagli[0]);
+      if (secondo) bersagli = [...bersagli, secondo];
+    }
+
+    for (const b of bersagli) {
+      if (b.pv <= 0) continue;                // può essere già morto per un'esplosione
+      colpoEroe(s, b, dannoSkill(s, eroe, idSkill, b), ev);
+      if (b.pv <= 0) continue;
+      if (k.consumaMarchio && b.marchiato) cambia(ev, b, { marchiato: false });
+      if (k.marchia) cambia(ev, b, { marchiato: true });
+      if (k.ritardo) { b.attesa += k.ritardo; ev.push({ tipo: 'ritardo', id: b.id }); }
+    }
+    if (k.combinata && ha(s, 'curaCombinata'))
+      for (const e of vivi(s.eroi)) {
+        const pv = Math.min(e.pvMax, e.pv + D.buff.curaCombinata.cura);
+        cambia(ev, e, { pv }, 'cura', { valore: pv - e.pv });
+      }
+
+    if (s.punti === 0 && ha(s, 'baseTotale')) s.basePotenziata = true;
+    fineTurno(s, eroe, ev);
+    return ev;
+  }
+
+  // Il secondo nemico è il successivo in fila, con precedenza a chi non è marchiato
+  function secondoMarchio(s, b) {
+    const i = s.nemici.indexOf(b);
+    const altri = vivi([...s.nemici.slice(i + 1), ...s.nemici.slice(0, i)]);
+    return altri.find(n => !n.marchiato) || altri[0];
+  }
+
+  // --- Azioni dei nemici -----------------------------------------------
+  function scegliMira(s, n) {
+    const mira = D.nemici[n.tipo].mira;
+    n.mira = mira === 'caso' ? s.eroi[Math.floor(casuale(s) * s.eroi.length)].id : mira;
+  }
+  function miraAttuale(s, n) {                // se il bersaglio è caduto, passa all'altro
+    const b = unita(s, n.mira);
+    return b.pv > 0 ? b : altroEroe(s, b.id);
+  }
+  function azioneDi(s, n, turno = n.turni) {
+    const schema = D.nemici[n.tipo].schema;
+    const a = D.azioniNemici[schema[turno % schema.length]];
+    return a.tipo === 'evoca' && evocatiVivi(s) >= a.massimo ? D.azioniNemici[a.riserva] : a;
+  }
+  const protetta = (s, b) => b.id === 'lei' && unita(s, 'lui').pv > 0 && unita(s, 'lui').guardia;
+
+  // Cosa farà il nemico al suo prossimo turno, tenendo conto di quanto dura la Guardia
+  function intenzione(s, n) {
+    const a = azioneDi(s, n);
+    const mira = miraAttuale(s, n);
+    if (a.tipo === 'evoca') return { tipo: 'evoca', nome: a.nome + ' ' + D.nemici[a.chi].nome, danno: 0 };
+    if (a.tipo === 'carica') {
+      const dopo = azioneDi(s, n, n.turni + 1);
+      return { tipo: 'carica', nome: a.nome, danno: 0, bersaglio: mira.id,
+               dannoDopo: Math.round(n.attacco * dopo.molt) };
+    }
+    const lui = unita(s, 'lui');
+    const coperta = protetta(s, mira) && n.attesa < lui.attesa - EPS;
+    return { tipo: 'colpo', nome: a.nome, danno: Math.round(n.attacco * a.molt),
+             bersaglio: coperta ? 'lui' : mira.id, alPostoDi: coperta ? mira.id : null };
+  }
+
+  function azioneNemico(s, n, ev) {
+    const a = azioneDi(s, n);
+    n.turni++;
+    if (a.tipo === 'carica') {
+      ev.push({ tipo: 'azioneNemico', id: n.id, nome: a.nome, bersagli: [] });
+      cambia(ev, n, { inCarica: true });
+      return;                                 // la mira resta quella già mostrata
+    }
+    if (a.tipo === 'evoca') {
+      ev.push({ tipo: 'azioneNemico', id: n.id, nome: a.nome, bersagli: [] });
+      const nuovo = creaNemico(s, a.chi, true);
+      ev.push({ tipo: 'evocato', id: nuovo.id, unita: { ...nuovo } });
+      return;
+    }
+
+    const mira = miraAttuale(s, n);
+    const protegge = protetta(s, mira);
+    const lui = unita(s, 'lui'), lei = unita(s, 'lei');
+    const b = protegge ? lui : mira;
+    ev.push({ tipo: 'azioneNemico', id: n.id, nome: a.nome, bersagli: [b.id], alPostoDi: protegge ? mira.id : null });
+    if (n.inCarica) cambia(ev, n, { inCarica: false });
+    infliggi(s, b, n.attacco * a.molt, ev);
+
+    if (protegge && lui.pv > 0 && ha(s, 'contrattacco')) {
+      ev.push({ tipo: 'risposta', id: 'lui', nome: 'Contrattacco', bersagli: [n.id] });
+      colpoEroe(s, n, lui.attacco * D.buff.contrattacco.molt, ev);
+    }
+    if (b === lui && lei.pv > 0 && lei.copertura && n.pv > 0) {
+      ev.push({ tipo: 'risposta', id: 'lei', nome: 'Copertura', bersagli: [n.id] });
+      colpoEroe(s, n, lei.attacco * D.skill.copertura.moltRisposta, ev);
+    }
+    scegliMira(s, n);
+  }
+
+  // --- Auto ------------------------------------------------------------
+  // Gioca in modo sensato ma non perfetto: prepara con Lei, conclude con Lui
+  function sceltaAutomatica(s) {
+    const eroe = unita(s, s.attore), nemici = vivi(s.nemici);
+    const puo = id => !blocco(s, id);
+    const base = D.personaggi[eroe.id].skill[0];
+    const piuDebole = [...nemici].sort((a, b) =>
+      a.pv / riduzione(s, a) - b.pv / riduzione(s, b))[0];
+    const piuForte = [...nemici].sort((a, b) =>
+      b.pv * riduzione(s, b) - a.pv * riduzione(s, a))[0];
+    const usa = (skill, b) => ({ skill, bersaglio: b ? b.id : null });
+    const conclude = id => bersagliValidi(s, id).filter(n => dannoPrevisto(s, id, n) >= n.pv)
+      .sort((a, b) => b.pv - a.pv)[0];
+    const marchiati = nemici.filter(n => n.marchiato).sort((a, b) => b.pv - a.pv);
+
+    if (conclude(base)) return usa(base, conclude(base));
+
+    if (eroe.id === 'lui') {
+      const lei = unita(s, 'lei');
+      const inArrivo = nemici.filter(n => n.attesa < intervallo(eroe)).map(n => intenzione(s, n))
+        .filter(i => i.tipo === 'colpo' && i.bersaglio === 'lei').reduce((t, i) => t + i.danno, 0);
+      if (puo('guardia') && lei.pv > 0 && inArrivo >= lei.pv && inArrivo < eroe.pv) return usa('guardia');
+      if (puo('fuocoIncrociato') && marchiati[0].pv > dannoPrevisto(s, 'affondo', marchiati[0]) + eroe.attacco)
+        return usa('fuocoIncrociato', marchiati[0]);
+      if (puo('affondo') && marchiati.length) return usa('affondo', marchiati[0]);
+      if (puo('affondo') && conclude('affondo')) return usa('affondo', conclude('affondo'));
+      if (puo('spazzata') && nemici.length >= 3) return usa('spazzata');
+      return usa(base, piuDebole);
+    }
+
+    const carico = nemici.find(n => n.inCarica && n.attesa < intervallo(eroe));
+    if (carico && puo('frecciaGelida')) return usa('frecciaGelida', carico);
+    if (!marchiati.length && puo('marchio') && piuForte.pv > eroe.attacco * 2) return usa('marchio', piuForte);
+    return usa(base, piuDebole);
+  }
+
+  // --- Testi con i numeri presi dai dati -------------------------------
+  function riempi(testo, valori) {
+    return testo.replace(/\{(\w+)\}/g, (_, chiave) => String(valori[chiave]).replace('.', ','));
+  }
+  function testoSkill(s, idEroe, idSkill) {
+    const k = D.skill[idSkill], eroe = unita(s, idEroe);
+    return riempi(k.testo, { ...k, danno: Math.round(dannoSkill(s, eroe, idSkill)),
+      dannoRisposta: Math.round(eroe.attacco * (k.moltRisposta || 0)),
+      altro: 'di ' + altroEroe(s, idEroe).nome });
+  }
+  const testoBuff = id => riempi(D.buff[id].testo, D.buff[id]);
+
+  return { nuovaRun, avanza, esegui, scegliBuff, sceltaAutomatica, prossimeAzioni, intenzione, blocco,
+           bersagliValidi, colpisceTutti, dannoPrevisto, puntiMassimi, round, roundTotali, eGuardiano,
+           testoSkill, testoBuff, unita, vivi };
+}
+const Regole = creaRegole(DATI);
+</script>
+</head>
+<body>
+</body>
+</html>
