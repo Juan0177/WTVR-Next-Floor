@@ -98,8 +98,8 @@ Si collega, si preme un tasto qualsiasi e si gioca tutto da lì. I tasti si camb
 | A, B | Conferma, parla e para; indietro o annulla |
 | X | Nello scontro va alla prossima ulti pronta |
 | Y | Spiega le parole sottolineate, una per volta |
-| LB, RB | Tab prima e dopo; alla torre, zona sotto e sopra |
-| LT, RT | x2 e Auto |
+| LB, RB | Tab prima e dopo |
+| LT, RT | x2 e Auto; alla torre, zona sotto e sopra |
 | Menu | Menu; nello scontro i buff presi; salta la scena di una zona |
 | Levetta destra | Scorre le pagine |
 

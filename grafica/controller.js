@@ -281,8 +281,8 @@ const Controller = {
     }
     if (azione === 'menu' && s.luogo === 'titolo') return s.vai('menu');
     if (azione === 'annulla' || (azione === 'menu' && ['menu', 'buffPresi', 'controlli'].includes(s.luogo))) return s.indietro?.();
-    const passo = { prima: -1, dopo: 1 }[azione];
-    if (passo && s.luogo === 'torre') return s.tastoTorre({ key: passo > 0 ? 'ArrowUp' : 'ArrowDown' });
+    const passo = { prima: -1, dopo: 1 }[azione], zona = { veloce: 'ArrowDown', auto: 'ArrowUp' }[azione];
+    if (zona) return s.tastoTorre({ key: zona });   // vale solo davanti alla torre
     if (passo && s.cambiaTab) { this.fuoco = null; s.cambiaTab(passo); }
   },
 

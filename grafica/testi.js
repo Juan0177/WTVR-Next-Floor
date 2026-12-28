@@ -29,7 +29,7 @@ TESTI.en.grafica = {
     premi: 'Press a button...', ripristina: 'Reset buttons', numero: 'Button {numero}',
     collegato: 'Controller connected. To change its buttons: open the menu ({menu}), then Controller.', scollegato: 'Controller disconnected.',
     serveTocco: 'Your browser only allows this with a click, a tap or a key.', ferma: '{tasto}: stop the marker', chiudi: '{tasto} to close',
-    azioni: { conferma: 'Confirm, talk, parry', annulla: 'Back, cancel', ulti: 'Fight: next ultimate', spiega: 'Explain underlined words', prima: 'Previous tab', dopo: 'Next tab', veloce: 'Fight: double speed', auto: 'Fight: auto', menu: 'Menu, skip scene', su: 'Up', giu: 'Down', sinistra: 'Left', destra: 'Right' },
+    azioni: { conferma: 'Confirm, talk, parry', annulla: 'Back, cancel', ulti: 'Fight: next ultimate', spiega: 'Explain underlined words', prima: 'Previous tab', dopo: 'Next tab', veloce: 'Double speed, zone below', auto: 'Auto, zone above', menu: 'Menu, skip scene', su: 'Up', giu: 'Down', sinistra: 'Left', destra: 'Right' },
     tasti: {
       croce: ['D-pad up', 'D-pad down', 'D-pad left', 'D-pad right'],
       xbox: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'Left stick click', 'Right stick click'],
@@ -276,7 +276,7 @@ TESTI.it.grafica = {
     premi: 'Premi un tasto...', ripristina: 'Tasti di partenza', numero: 'Tasto {numero}',
     collegato: 'Controller collegato. Per cambiare i tasti: apri il menu ({menu}), poi Controller.', scollegato: 'Controller scollegato.',
     serveTocco: 'Il browser lo permette solo con un clic, un tocco o un tasto della tastiera.', ferma: '{tasto}: ferma il segno', chiudi: '{tasto} per chiudere',
-    azioni: { conferma: 'Conferma, parla, para', annulla: 'Indietro, annulla', ulti: 'Scontro: prossima ulti', spiega: 'Spiega le parole sottolineate', prima: 'Tab prima', dopo: 'Tab dopo', veloce: 'Scontro: velocità doppia', auto: 'Scontro: auto', menu: 'Menu, salta scena', su: 'Su', giu: 'Giù', sinistra: 'Sinistra', destra: 'Destra' },
+    azioni: { conferma: 'Conferma, parla, para', annulla: 'Indietro, annulla', ulti: 'Scontro: prossima ulti', spiega: 'Spiega le parole sottolineate', prima: 'Tab prima', dopo: 'Tab dopo', veloce: 'Velocità doppia, zona sotto', auto: 'Auto, zona sopra', menu: 'Menu, salta scena', su: 'Su', giu: 'Giù', sinistra: 'Sinistra', destra: 'Destra' },
     tasti: {
       croce: ['Freccia su', 'Freccia giù', 'Freccia sinistra', 'Freccia destra'],
       xbox: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'Visualizza', 'Menu', 'Clic levetta sinistra', 'Clic levetta destra'],
