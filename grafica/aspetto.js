@@ -331,7 +331,7 @@ const ASPETTO = {
   icone: { foglio: 'segnaposto/icone.png', largo: 13, alto: 13,
            nomi: ['mischia', 'tiro', 'carica', 'altro', 'scudo', 'marchio', 'punto', 'puntoVuoto', 'turno', 'schermo', 'oro', 'essenza', 'cura', 'benedizione', 'buff', 'calore', 'matita', 'provoca', 'granito', 'pubblico', 'sfida', 'schiena', 'vetro', 'lame', 'agguato', 'raffica', 'braci', 'pala'] },
 
-  // Lo skill tree. tab: altezza delle tab; sotto e lato: spazio per la spiegazione del nodo, in verticale e in orizzontale;
+  // Lo skill tree. tab: altezza delle tab, anche nel negozio; sotto e lato: spazio per la spiegazione del nodo, in verticale e in orizzontale;
   // largo, passo e fianco: misura di un nodo, distanza da quello sotto e da quello accanto; icone: una per nodo, tranne quelli di sole statistiche
   albero: { tab: { verticale: 50, orizzontale: 32 }, sotto: 146, lato: 256, largo: 108, passo: 18, fianco: 10, icone: {
     affondoLetale: 'mischia', guardiaDoppia: 'scudo', spazzataDoppia: 'mischia',
