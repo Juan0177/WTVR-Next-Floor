@@ -1713,3 +1713,67 @@ function creaRegole(D) {
            valoriSkill, valoriPassiva, valoriUlti, valoriBuff, unita, vivi };
 }
 const Regole = creaRegole(DATI);
+
+/* Google Drive: un solo file nella cartella riservata al gioco (drive.appdata), invisibile tra i file del giocatore.
+   Non sa nulla del gioco: accede, legge e scrive un testo. Gli errori hanno "tipo": 'bloccato', 'scaduto' o 'rete'. */
+function creaDrive(idClient) {
+  const API = 'https://www.googleapis.com/', AMBITO = 'https://www.googleapis.com/auth/drive.appdata', NOME = 'next-floor.txt';
+  let gettone = null, scadenza = 0, idFile = null;
+  const errore = tipo => Object.assign(new Error(tipo), { tipo });
+
+  // Si carica subito: la finestra di accesso deve aprirsi appena si tocca il pulsante, o il browser la blocca
+  let libreria;
+  const prepara = () => (libreria ??= new Promise((ok, no) => {
+    const x = document.createElement('script');
+    Object.assign(x, { src: 'https://accounts.google.com/gsi/client', async: true, onload: ok, onerror() { libreria = undefined; no(errore('rete')); } });
+    document.head.append(x);
+  }));
+  const attivo = () => !!gettone && Date.now() < scadenza;
+
+  async function accedi() {
+    if (attivo()) return;
+    await prepara();
+    await new Promise((ok, no) => {
+      google.accounts.oauth2.initTokenClient({
+        client_id: idClient, scope: AMBITO, prompt: '',      // il consenso si chiede solo la prima volta
+        callback(risposta) {
+          if (risposta.error || !google.accounts.oauth2.hasGrantedAllScopes(risposta, AMBITO)) return no(errore('bloccato'));
+          gettone = risposta.access_token;
+          scadenza = Date.now() + (risposta.expires_in - 60) * 1000;
+          ok();
+        },
+        error_callback: () => no(errore('bloccato')),
+      }).requestAccessToken();
+    });
+  }
+
+  async function chiama(indirizzo, opzioni = {}) {
+    if (!attivo()) throw errore('scaduto');
+    let risposta;
+    try {
+      risposta = await fetch(API + indirizzo, { ...opzioni, headers: { Authorization: 'Bearer ' + gettone, ...opzioni.headers } });
+    } catch { throw errore('rete'); }
+    if (risposta.status === 401) { gettone = null; throw errore('scaduto'); }
+    if (risposta.status === 404 && idFile) { idFile = null; throw errore('rete'); }      // cancellato: al prossimo tentativo si cerca di nuovo
+    if (!risposta.ok) throw errore('rete');
+    return risposta;
+  }
+
+  // L'impronta del file cambia solo se cambia il contenuto. null se il file non c'è
+  async function impronta() {
+    if (idFile) return (await (await chiama(`drive/v3/files/${idFile}?fields=md5Checksum`)).json()).md5Checksum ?? null;
+    const { files } = await (await chiama('drive/v3/files?spaces=appDataFolder&orderBy=createdTime&fields=files(id,md5Checksum)&q=' + encodeURIComponent(`name='${NOME}'`))).json();
+    idFile = files[0]?.id ?? null;
+    return files[0]?.md5Checksum ?? null;
+  }
+  async function leggi() {
+    const md5 = await impronta();
+    return idFile && { md5, testo: await (await chiama(`drive/v3/files/${idFile}?alt=media`)).text() };
+  }
+  async function scrivi(testo) {
+    if (!idFile) idFile = (await (await chiama('drive/v3/files?fields=id', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: NOME, parents: ['appDataFolder'], mimeType: 'text/plain' }) })).json()).id;
+    return (await (await chiama(`upload/drive/v3/files/${idFile}?uploadType=media&fields=md5Checksum`, { method: 'PATCH', headers: { 'Content-Type': 'text/plain' }, body: testo })).json()).md5Checksum;
+  }
+  return { prepara, attivo, accedi, impronta, leggi, scrivi };
+}

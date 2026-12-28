@@ -21,7 +21,8 @@ Le mappe sono lettere in `mappe.js`, una per casella. Le frasi degli abitanti so
 
 - Il testo salvato è lo stesso del prototipo, quindi un file creato con "Salva su file" passa da una versione all'altra.
 - Nel browser questa versione usa una chiave sua, `wtvr-next-floor-grafica`. La prima volta copia i progressi del prototipo, se li trova, e quelli originali non li modifica mai.
-- Da quel momento i due salvataggi sono separati. Il collegamento a Google Drive qui non c'è ancora.
+- Da quel momento i due salvataggi nel browser sono separati.
+- L'autosave su Google Drive è nel Menu, solo quando il gioco è aperto dal sito. Usa lo stesso file del prototipo; se qui e su Drive ci sono salvataggi diversi si sceglie quale tenere.
 
 | File | Cosa contiene |
 | --- | --- |
@@ -37,6 +38,7 @@ Le mappe sono lettere in `mappe.js`, una per casella. Le frasi degli abitanti so
 | `pannello.js` | Interfaccia dello scontro: vita, turni, intenzioni, punti, energia |
 | `schermate.js` | Menu, negozio, skill tree, buff e le altre pagine |
 | `salvataggio.js` | Progressi nel browser e su file |
+| `drive.js` | Autosave su Google Drive: quando salvare e quale salvataggio tenere |
 | `partita.js` | Passa i comandi alle regole e ne mostra gli eventi |
 | `avvio.js` | Carica le immagini, avvia Phaser, adatta il gioco alla finestra |
 | `generati/` | Copia automatica di regole e immagini: non si modifica a mano |

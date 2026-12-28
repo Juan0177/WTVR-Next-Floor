@@ -12,16 +12,24 @@ const Salvataggio = {
       const letto = R.leggiSalvataggio(testo);
       if (letto) {
         if (mio !== null && letto.convertito) localStorage.setItem(this.CHIAVE + '-precedente', mio);
+        if (mio === null) {                   // con i progressi arriva anche il collegamento a Drive: il file là è lo stesso
+          const drive = localStorage.getItem(this.DEL_PROTOTIPO + '-drive');
+          if (drive) localStorage.setItem(this.CHIAVE + '-drive', drive);
+        }
         return { letto, nota: mio === null ? 'grafica.copiati' : null };
       }
       if (mio === null) return { letto: null };           // quello del prototipo resta dov'è
       localStorage.setItem(this.CHIAVE + '-illeggibile', mio);
+      localStorage.removeItem(this.CHIAVE + '-drive');    // si riparte da zero: non deve coprire quello di Drive
       return { letto: null, avviso: 'villaggio.illeggibile' };
     } catch { return { letto: null, avviso: 'villaggio.nonSalva' }; }
   },
   salva(testo) {
     try { localStorage.setItem(this.CHIAVE, testo); return true; } catch { return false; }
   },
+
+  leggiDrive() { try { return JSON.parse(localStorage.getItem(this.CHIAVE + '-drive')); } catch { return null; } },
+  segnaDrive(x) { try { localStorage.setItem(this.CHIAVE + '-drive', JSON.stringify(x)); } catch { /* si confronterà di nuovo */ } },
 
   // .txt e non .json, perché i browser non permettono di condividere i .json con altre app
   nomeFile() {

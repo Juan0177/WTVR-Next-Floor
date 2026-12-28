@@ -6,11 +6,11 @@ const fs = require('fs'), path = require('path');
 const grafica = path.join(__dirname, '..'), leggi = f => fs.readFileSync(path.join(grafica, f));
 const AVVISO = da => `// File generato da ${da}: non modificarlo a mano. Si rifà con: node grafica/strumenti/genera.js\n`;
 
-// DATI, TESTI e REGOLE così come sono nel prototipo: si prendono gli script interi, riconosciuti da ciò che dichiarano
+// DATI, TESTI, REGOLE e l'accesso a Google Drive così come sono nel prototipo: si prendono gli script interi, riconosciuti da ciò che dichiarano
 function regole() {
   const pagina = leggi('../prototipo/index.html').toString();
   const script = [...pagina.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
-  return AVVISO('prototipo/index.html') + [/^const DATI\b/m, /^const TESTI\b/m, /^function creaRegole\b/m].map(segno => {
+  return AVVISO('prototipo/index.html') + [/^const DATI\b/m, /^const TESTI\b/m, /^function creaRegole\b/m, /^function creaDrive\b/m].map(segno => {
     const trovati = script.filter(s => segno.test(s));
     if (trovati.length !== 1) throw new Error(`In prototipo/index.html mi aspetto un solo script con ${segno}, ne trovo ${trovati.length}`);
     return trovati[0].trim() + '\n';

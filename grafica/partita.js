@@ -23,6 +23,7 @@ class Partita {
     this.borgo = schermate.scene.get('borgo');
     const { letto, avviso, nota } = Salvataggio.carica();
     if (letto) this.applica(letto);
+    this.autosave = new Autosave(this);
     if (TESTI[parametri.get('lingua')]) this.lingua = parametri.get('lingua');
     schermate.avviso = avviso || null;
     schermate.nota = nota ? { chiave: nota } : null;
@@ -36,6 +37,7 @@ class Partita {
     const riuscito = Salvataggio.salva(this.testoSalvataggio());
     if (!riuscito) this.schermate.avviso = 'villaggio.nonSalva';
     else if (this.schermate.avviso === 'villaggio.nonSalva') this.schermate.avviso = null;
+    this.autosave.programma();
   }
   // Usa un salvataggio già letto e controllato, dal browser o da un file
   applica(letto) {

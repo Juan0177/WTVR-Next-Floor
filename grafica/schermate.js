@@ -230,9 +230,18 @@ class Schermate extends Phaser.Scene {
         if (this.luogo !== 'menu') return;
         if (this.daCaricare) this.vai('sostituisci'); else this.esito('villaggio.fileSbagliato', {}, true);
       } }, { testo: this.v('azzera'), azione: () => this.vai('azzera') }]);
+      this.rigaDrive(f, p);
       f.fila([{ testo: TESTI[p.lingua].sigla, azione: () => p.cambiaLingua() },
         document.fullscreenEnabled && { testo: p.t('grafica.schermoIntero'), icona: 'schermo', azione: () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}) }]);
     });
+  }
+  rigaDrive(f, { autosave: a, lingua }) {
+    if (!a.drive) return;
+    const C = ASPETTO.colori, s = a.stato, chiave = 'drive' + s[0].toUpperCase() + s.slice(1);
+    const colore = s === 'attivo' ? C.bene : ['errore', 'bloccato', 'ignoto', 'scegli'].includes(s) ? C.male : undefined;
+    f.y += 4;
+    if (s !== 'collego') f.paragrafo(this.v(chiave, { ora: a.quando?.toLocaleTimeString(lingua, { hour: '2-digit', minute: '2-digit' }) }), colore, true);
+    if (s !== 'attivo') f.fila([{ testo: this.v(s === 'collego' ? 'driveCollego' : s === 'spento' ? 'drive' : 'driveAncora'), spento: s === 'collego', vivo: s !== 'collego', azione: () => a.collega() }]);
   }
   esito(chiave, valori, male = false) {
     if (this.luogo !== 'menu') return;        // nel frattempo si è andati altrove
@@ -404,20 +413,34 @@ class Schermate extends Phaser.Scene {
       p.salva();
       p.borgo.arriva();
       this.vai('villaggio');
-    });
+    }, () => { if (p.autosave.stato === 'attivo') f.paragrafo(this.v('azzeraDrive'), ASPETTO.colori.testo); });
   }
   sostituisci(f, p) {
-    const letto = this.daCaricare;
-    this.conferma(f, 'sostituisci', {}, 'menu', () => {
-      p.applica(letto);
-      this.avviso = null;
-      p.salva();
-      p.borgo.arriva();
-      this.vai('menu');
-      this.esito('villaggio.fileCaricato');
-    }, () => f.colonne([['nelFile', letto.progressi, letto.run], ['adesso', p.progressi, p.stato]].map(([nome, q, run]) => () => f.carta({ titolo: this.v(nome), righe: [
+    this.conferma(f, 'sostituisci', {}, 'menu', () => this.sostituisciCon(this.daCaricare, 'villaggio.fileCaricato'), () => this.confronto(f, 'nelFile', this.daCaricare));
+  }
+  // Su Drive c'è un salvataggio diverso: si sceglie quale tenere
+  scegliDrive(f, p) {
+    const { autosave } = p;
+    this.pagina(this.v('driveQuale'), () => {
+      f.paragrafo(this.v('driveQualeTesto'), ASPETTO.colori.testo);
+      this.confronto(f, 'suDrive', autosave.trovato.letto);
+      f.fila([{ testo: this.v('annulla'), azione: () => this.vai('menu') }, { testo: this.v('tieniDrive'), azione: () => autosave.tieniDrive() }, { testo: this.v('tieniQui'), azione: () => autosave.tieniQui() }], 40);
+    }, 'menu');
+  }
+  sostituisciCon(letto, chiave) {
+    const { partita: p } = this;
+    p.applica(letto);
+    this.avviso = null;
+    p.salva();
+    p.borgo.arriva();
+    this.vai('menu');
+    this.esito(chiave);
+  }
+  confronto(f, nome, letto) {
+    const p = this.partita;
+    f.colonne([[nome, letto.progressi, letto.run], ['adesso', p.progressi, p.stato]].map(([chi, q, run]) => () => f.carta({ titolo: this.v(chi), righe: [
       this.v('contenuto', { valute: this.v('valute', q), nodi: q.nodi.length, nodiTotali: Object.keys(D.nodi).length, unici: R.uniciPresi(q).length, uniciTotali: R.unici.length, buff: this.elencoBuff(q.ripartenza?.buff || []) }),
-      ...(R.inCorso(run) ? [this.v('contenutoRun', { piano: run.piano })] : [])] })), 240));
+      ...(R.inCorso(run) ? [this.v('contenutoRun', { piano: run.piano })] : [])] })), 240);
   }
 
   // --- Durante la run --------------------------------------------------
