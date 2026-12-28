@@ -39,6 +39,7 @@ const DATI = {
 
   // Il danno di ogni colpo è: attacco x molt.
   // ruolo 'protagonista': sempre nel party; Intesa, combo e ulti sono solo loro. ruolo 'healer': uno alla volta.
+  // L'id chierica è la Sacerdotessa: resta com'era perché è scritto nei salvataggi.
   // arrivo: il nemico da battere perché si unisca. scena: chi dice ogni battuta di TESTI.scene
   personaggi: {
     lui: { ruolo: 'protagonista', vita: 120, attacco: 20, velocita: 100, colore: '#b9482f',
@@ -66,7 +67,7 @@ const DATI = {
   },
 
   // Guardia e Copertura scattano da sole una volta, poi si ricaricano all'inizio del turno di chi le possiede.
-  // Grazia vale sempre: le cure della Chierica oltre la vita massima diventano scudo, che dura fino a fine scontro
+  // Grazia vale sempre: le cure della Sacerdotessa oltre la vita massima diventano scudo, che dura fino a fine scontro
   passive: {
     guardia:   {},
     copertura: { molt: 0.6 },
@@ -270,7 +271,7 @@ const LINGUA_INIZIALE = 'en';
 const TESTI = {
   en: {
     sigla: 'EN', decimale: '.',
-    personaggi: { lui: { nome: 'John' }, lei: { nome: 'Jane' }, chierica: { nome: 'Clara' } },
+    personaggi: { lui: { nome: 'John' }, lei: { nome: 'Jane' }, chierica: { nome: 'Clara', classe: 'Priestess' } },
     skill: {
       fendente:      { nome: 'Slash', testo: '{danno} damage.' },
       affondo:       { nome: 'Lunge', testo: '{danno} damage, x{moltMarchiato} if marked. Uses 1 mark.',
@@ -356,7 +357,7 @@ const TESTI = {
       ultiIntesa:      { nome: 'As One', testo: 'Crossfire cast at full Sync deals +{percento}% damage.' },
     },
     scene: {
-      titolo: 'Someone is waiting at the gate', avanti: 'Continue', nota: '{chierica} joins the party. Her gear, her skills and her name are in the village.',
+      titolo: 'Someone is waiting at the gate', avanti: 'Continue', nota: '{chierica} the Priestess joins the party. Gear and skills are in the village.',
       chierica: [
         'You came out of the Crypt. Nobody comes out of the Crypt.',
         'We took the stairs. Very underrated.',
@@ -434,7 +435,7 @@ const TESTI = {
 
   it: {
     sigla: 'IT', decimale: ',',
-    personaggi: { lui: { nome: 'John' }, lei: { nome: 'Jane' }, chierica: { nome: 'Clara' } },
+    personaggi: { lui: { nome: 'John' }, lei: { nome: 'Jane' }, chierica: { nome: 'Clara', classe: 'Sacerdotessa' } },
     skill: {
       fendente:      { nome: 'Fendente', testo: '{danno} danni.' },
       affondo:       { nome: 'Affondo', testo: '{danno} danni, x{moltMarchiato} se è marchiato. Consuma 1 marchio.',
@@ -520,7 +521,7 @@ const TESTI = {
       ultiIntesa:      { nome: 'Una cosa sola', testo: 'Fuoco incrociato lanciato con Intesa al massimo fa +{percento}% danni.' },
     },
     scene: {
-      titolo: 'Qualcuno aspetta al cancello', avanti: 'Continua', nota: '{chierica} si unisce al party. Il suo gear, le sue skill e il suo nome sono al villaggio.',
+      titolo: 'Qualcuno aspetta al cancello', avanti: 'Continua', nota: '{chierica}, la Sacerdotessa, si unisce al party. Gear e skill sono al villaggio.',
       chierica: [
         'Siete usciti dalla Cripta. Nessuno esce dalla Cripta.',
         'Abbiamo preso le scale. Molto sottovalutate.',
@@ -667,7 +668,7 @@ function creaRegole(D) {
     const pv = Math.min(u.pvMax, u.pv + quanto);
     if (pv > u.pv) cambia(ev, u, { pv }, 'cura', { valore: pv - u.pv });
   }
-  // Cure della Chierica: quello che supera la vita massima diventa scudo (Grazia)
+  // Cure della Sacerdotessa: quello che supera la vita massima diventa scudo (Grazia)
   const curaLuce = s => D.skill.luce.cura + healer(s).curaLuce;
   const massimoScudo = s => D.passive.grazia.massimo + healer(s).scudoMassimo;
   const grave = u => u.pv < u.pvMax * D.skill.cura.soglia;
@@ -1309,7 +1310,9 @@ function creaRegole(D) {
   const squadra = p => [...idProtagonisti, ...(p.healer ? [p.healer] : [])];
   // Vale per un personaggio e per un ramo dello skill tree
   const disponibile = (p, id) => !idReclute.includes(id) || p.reclute.includes(id);
-  const reclutaInArrivo = p => idReclute.find(id => !p.reclute.includes(id) && p.vinti[D.personaggi[id].arrivo] > 0) || null;
+  // "vinti" conta il Re appena cade, anche se poi i suoi evocati fanno perdere lo scontro. Il pezzo unico
+  // arriva invece solo a torre finita, dalla prima volta: serve quello perché la recluta si unisca
+  const reclutaInArrivo = p => (uniciPresi(p).length && idReclute.find(id => !p.reclute.includes(id) && p.vinti[D.personaggi[id].arrivo] > 0)) || null;
   function accogli(p, id) {                   // la prima recluta entra subito nel party
     if (reclutaInArrivo(p) !== id) return false;
     p.reclute.push(id);
