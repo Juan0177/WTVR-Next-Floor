@@ -168,3 +168,62 @@ test('Prima tu: la Benedizione passa da 1 a 2 punti abilità', () => {
     assert.equal(s.punti, 3 - costo);
   }
 });
+
+test('Castello: i critici sbilanciano con John e marchiano con Jane, senza togliere quello che c\'è già', () => {
+  DATI.generali.critProbabilita = 1;
+  try {
+    for (const con of [false, true]) {
+      const { s, n } = scontro(con ? ['criticoSbilancia', 'criticoMarchia'] : []);
+      fai(s, 'lui', 'fendente', n.id);
+      assert.equal(n.sbilanciato, con ? 1 : 0);
+      n.sbilanciato = 0;
+      fai(s, 'lei', 'freccia', n.id);
+      assert.equal(n.marchiato, con ? 1 : 0);
+      n.marchiato = 2;
+      fai(s, 'lei', 'freccia', n.id);
+      assert.equal(n.marchiato, 2);
+    }
+  } finally { DATI.generali.critProbabilita = 0; }
+});
+
+test('Castello: chi è benedetto fa più critici', () => {
+  const { s, lui, n } = scontro(['benedettoCritico']), critici = () => {
+    let c = 0;
+    for (let i = 0; i < 300; i++) { n.pv = 5000; const b = lui.benedetto, ev = fai(s, 'lui', 'fendente', n.id); lui.benedetto = b; c += ev.some(e => e.critico) ? 1 : 0; }
+    return c;
+  };
+  assert.equal(critici(), 0);
+  lui.benedetto = 1;
+  const c = critici();
+  assert.ok(c > 30 && c < 90, `${c} su 300`);
+});
+
+test('Castello: la ulti di John e Jane è sempre critica', () => {
+  for (const con of [false, true]) {
+    const { s, n } = scontro(con ? ['ultiCritica'] : []);
+    Object.assign(s, { energia: 100, fase: 'avanza' });
+    n.marchiato = 1; n.lastre = 2;
+    const ev = R.lanciaUlti(s, 'fuocoIncrociato', n.id);
+    assert.equal(ev.some(e => e.critico), con);
+    assert.equal(n.lastre, con ? 1 : 2);
+  }
+});
+
+test('Castello: Granito rimanda un colpo critico, come dice la previsione', () => {
+  const colpo = nodi => {
+    const { s, pietra, n } = scontro(nodi);
+    s.nemici = [n];
+    Object.assign(s, { fase: 'avanza', attore: null });
+    Object.assign(pietra, { granito: 1, provoca: 1, pv: 5000, pvMax: 5000 });
+    for (const e of s.eroi) e.attesa = 900;
+    Object.assign(n, { attesa: 1, lastre: 1 });
+    while (R.previsioni(s)[n.id].tipo === 'carica') R.avanza(s);
+    const previsto = R.previsioni(s)[n.id].riflesso, prima = n.pv;
+    R.avanza(s);
+    assert.equal(prima - n.pv, previsto);
+    return { danno: previsto, lastre: n.lastre };
+  };
+  const senza = colpo([]), con = colpo(['granitoCritico']);
+  assert.ok(con.danno > senza.danno * 2);
+  assert.deepEqual([senza.lastre, con.lastre], [1, 0]);
+});

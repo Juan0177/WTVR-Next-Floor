@@ -177,7 +177,7 @@ test('gear: ogni livello è migliore del precedente, anche nel prezzo', () => {
 });
 
 test('skill tree: ordine nel ramo e rimborso completo', () => {
-  const p = con([], p => { p.essenza = 1000; });
+  const p = con([], p => { p.essenza = 2000; });
   assert.equal(R.sblocca(p, 'guardiaDoppia'), false);
   assert.equal(R.sblocca(p, 'curaPunto'), false, 'il ramo della Sacerdotessa si apre con lei');
   p.vinti.re = p.gear.zannaRe = 1;
@@ -190,12 +190,12 @@ test('skill tree: ordine nel ramo e rimborso completo', () => {
   for (const id of Object.keys(DATI.nodi)) assert.ok(R.sblocca(p, id));
   assert.equal(R.sblocca(p, 'affondoLetale'), false);
   R.rimborsa(p);
-  assert.equal(p.essenza, 1000);
+  assert.equal(p.essenza, 2000);
   assert.deepEqual(p.nodi, []);
 });
 
 test('skill tree: una tab per chi è nel party e una per le combinate; sbloccabile dice prima ciò che sblocca farà', () => {
-  const p = con([], p => { p.essenza = 1000; });
+  const p = con([], p => { p.essenza = 2000; });
   assert.deepEqual(R.rami(p), ['lui', 'lei', 'coppia']);
   p.reclute.push('chierica');
   assert.deepEqual(R.rami(p), ['lui', 'lei', 'chierica', 'coppia']);
