@@ -288,13 +288,17 @@ const ASPETTO = {
            nomi: ['mischia', 'tiro', 'carica', 'altro', 'scudo', 'marchio', 'punto', 'puntoVuoto', 'turno', 'schermo', 'oro', 'essenza', 'cura', 'benedizione', 'buff', 'calore', 'matita', 'provoca', 'granito', 'pubblico', 'sfida', 'schiena'] },
 
   // Lo skill tree. tab: altezza delle tab; sotto e lato: spazio per la spiegazione del nodo, in verticale e in orizzontale;
-  // largo e passo: misura di un nodo e distanza tra due; icone: una per nodo
-  albero: { tab: { verticale: 50, orizzontale: 32 }, sotto: 146, lato: 256, largo: 116, passo: 16, icone: {
+  // largo, passo e fianco: misura di un nodo, distanza da quello sotto e da quello accanto; icone: una per nodo, tranne quelli di sole statistiche
+  albero: { tab: { verticale: 50, orizzontale: 32 }, sotto: 146, lato: 256, largo: 108, passo: 18, fianco: 10, icone: {
     affondoLetale: 'mischia', guardiaDoppia: 'scudo', spazzataDoppia: 'mischia',
     marchioDoppio: 'marchio', frecciaPunto: 'tiro', coperturaDoppia: 'tiro',
     curaPunto: 'cura', luceDoppia: 'benedizione', benedizioneDoppia: 'buff',
     pugnoPesante: 'granito', granitoTriplo: 'scudo', provocazioneSolida: 'provoca',
-    intesaEnergia: 'buff', ultiIntesa: 'carica', apreTempesta: 'mischia', apreSchiena: 'schiena', apreAdesso: 'turno',
+    intesaEnergia: 'buff', ultiIntesa: 'carica',
+    spazzataFolla: 'mischia', marchioEredita: 'marchio', uccisioneIntesa: 'buff',
+    sangueCaldo: 'calore', geloProfondo: 'tiro', scudoIniziale: 'scudo', ultiFuoco: 'carica',
+    varietaLui: 'buff', varietaLei: 'buff', varietaChierica: 'cura', varietaPietra: 'granito', intesaBis: 'buff',
+    apreTempesta: 'mischia', apreSchiena: 'schiena', apreAdesso: 'turno',
   } },
 
   // corpo: con questa misura ogni quadretto del disegno originale diventa un pixel esatto (1400 unità / 75)
