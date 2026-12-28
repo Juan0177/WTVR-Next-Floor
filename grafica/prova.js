@@ -11,7 +11,7 @@ const Prova = {
     p.nodi = Object.keys(D.nodi).filter(id => id !== 'contoAperto');   // il tetto della ulti c'è ancora: si può togliere dallo skill tree
     Object.assign(p, { oro: 2000, essenza: 1500, esperienza: D.generali.livelli.soglie[8], reclute: Object.keys(D.personaggi).filter(id => D.personaggi[id].ruolo !== 'protagonista') });
     for (const id of Object.keys(p.lacrime)) p.lacrime[id] = 20;
-    p.provaVinta = true;
+    p.prove = 1;
     for (const id of ['assassino', ...(p.reclute.includes(altro) ? [altro] : []), 'chierica', 'pietra']) R.scegliRecluta(p, id);   // i primi tre che ci stanno
     return p;
   },

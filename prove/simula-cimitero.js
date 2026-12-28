@@ -1,5 +1,5 @@
 // Bilanciamento del cimitero: node prove/simula-cimitero.js [sfide per caso, predefinito 300] [solo queste ombre, separate da virgole] [solo questi giocatori]
-// "strega" è la sua prova, i due boss insieme: la incontra solo chi è nell'Osservatorio, e deve cadere circa 3 volte su 4 con il giocatore medio.
+// "strega" è la sua prova, i due boss insieme: la incontra solo chi è nell'Osservatorio, e la prima difficoltà deve cadere circa 6 volte su 10 con il giocatore medio.
 // Per ogni ombra: quante sfide si vincono e quanti round durano, con squadre e potenziamenti diversi, dall'arrivo nell'Arena a tutto comprato.
 // Le ombre si adeguano alla squadra: le percentuali di una riga devono restare vicine. Ultime colonne: essenza ogni 100 round, contando le sconfitte,
 // dalla seconda vittoria in poi; sotto, quella di una run nella torre.
