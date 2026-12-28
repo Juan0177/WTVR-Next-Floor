@@ -77,7 +77,7 @@ test('Provocazione: attira i colpi singoli, non quelli su tutti, e finisce al su
     const { prevista, eventi } = colpisci(s, n, chi, 10);
     assert.deepEqual([prevista.bersaglio, prevista.alPostoDi], ['pietra', null]);
     assert.deepEqual(eventi.find(e => e.tipo === 'azioneNemico').bersagli, ['pietra']);
-    assert.equal(pietra.pvMax - pietra.pv, 10);
+    assert.equal(pietra.pvMax - pietra.pv, Math.round(10 * (1 - DATI.skill.provocazione.riduce)));
   }
   assert.deepEqual([lui.guardia, lei.copertura], [1, 1], 'Guardia e Copertura non servono');
   assert.equal(colpisci(s, n, 'lei', 10, 'fornace', 2).prevista.colpi.length, 4);
@@ -87,6 +87,21 @@ test('Provocazione: attira i colpi singoli, non quelli su tutti, e finisce al su
   assert.equal(R.intenzione(s, n).bersaglio, 'lui', 'il colpo arriva dopo il suo turno');
   R.avanza(s);
   assert.deepEqual([s.attore, pietra.provoca], ['pietra', 0]);
+});
+
+test('Provocazione: subisce meno anche con Granito e dai colpi su tutti, ma riflette come prima', () => {
+  for (const granito of [0, 2]) for (const [tipo, turni] of [['scheletro', 0], ['fornace', 2]]) {
+    const [senza, con] = [0, 1].map(provoca => {
+      const { s, pietra, n } = scontro();
+      s.nemici = [n];
+      Object.assign(pietra, { provoca, granito, pv: 5000, pvMax: 5000 });
+      const { prevista } = colpisci(s, n, 'pietra', 100, tipo, turni);
+      assert.equal(prevista.colpi.find(c => c.id === 'pietra').danno, 5000 - pietra.pv);
+      return { subito: 5000 - pietra.pv, riflesso: prevista.riflesso };
+    });
+    assert.equal(con.subito, Math.round(senza.subito * (1 - DATI.skill.provocazione.riduce)));
+    assert.equal(con.riflesso, senza.riflesso);
+  }
 });
 
 test('Provocazione: chi carica mostra il bersaglio che avrà quando colpirà davvero', () => {
