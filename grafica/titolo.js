@@ -59,7 +59,7 @@ class Titolo extends Phaser.Scene {
     }
     this.immagine('base', torre, base, 8, 0.5, 1);
     this.finestre = Array.from({ length: quanti * 2 }, (_, i) => {
-      const piano = i >> 1, lato = (piano + i) % 2, o = 
+      const piano = i >> 1, lato = (piano + i) % 2, o =
         this.immagine('finestra', torre - 56 + (lato ? 68 : 32), base - 84 - piano * 56 - 42, 9);   // una volta a sinistra e una a destra, come salendo una scala
       return { o, piano, sale: i % 2 === 0, vinto: !!capi[piano]?.vinto };
     });
