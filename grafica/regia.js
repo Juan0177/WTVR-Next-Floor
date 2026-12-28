@@ -1,5 +1,5 @@
 /* REGIA: i mattoni con cui si montano le scene delle mosse. Tagli, scie, scintille, raggi, crepe e fondali, disegnati a tinte piene un fotogramma alla volta.
-   Non sa quali mosse esistono: le scene, una per mossa, sono in coreografie.js. I colori e le durate comuni sono in ASPETTO.regia.
+   Non sa quali mosse esistono: le scene sono in coreografie.js (le ulti) e mosse.js (tutte le altre). I colori e le durate comuni sono in ASPETTO.regia.
    Un "pezzo" è una funzione che disegna: riceve la penna, a che punto è (da 0 a 1) e i millisecondi passati. Quando finisce sparisce da solo. */
 const giro = Math.PI * 2;
 const caso = (a, b) => a + Math.random() * (b - a);
@@ -38,7 +38,7 @@ const Forme = {
     colori.forEach((c, i) => {
       const s = spesso * (1 - i / colori.length), p = dentro => k => {
         const t = tra(da, a, k), m = dentro ? s * Math.sin(k * Math.PI) : 0;
-        return [Math.round(x + Math.cos(t) * (rx - m)), Math.round(y + Math.sin(t) * (ry - m * ry / rx))];
+        return [Math.round(x + Math.cos(t) * (rx - m)), Math.round(y + Math.sin(t) * (ry - m * Math.max(ry / rx, 0.7)))];
       };
       Forme.nastro(g, c, 18, p(false), p(true));
     });
@@ -297,10 +297,10 @@ class Regia {
       }
     }, dopo);
   }
-  polvere(x, y, largo, colori, { dura = 520, quanti = 9 } = {}) {
-    const n = Array.from({ length: quanti }, (_, i) => ({ u: (i / (quanti - 1) * 2 - 1), r: caso(5, 11), su: caso(4, 18) }));
+  polvere(x, y, largo, colori, { dura = 520, quanti = 9, misura = 1 } = {}) {
+    const n = Array.from({ length: quanti }, (_, i) => ({ u: (i / (quanti - 1) * 2 - 1), r: caso(5, 11) * misura, su: caso(4, 18) }));
     return this.metti('davanti', dura, (g, k) => {
-      for (const c of [0, 1]) for (const p of n) Forme.disco(g, x + p.u * largo * (0.35 + 0.65 * frena(k)), y - p.su * k - c * 2, (p.r - c * 3) * (k < 0.3 ? 0.6 + k * 1.4 : 1 - (k - 0.3) / 0.7), colori[c], 0.8);
+      for (const c of [0, 1]) for (const p of n) Forme.disco(g, x + p.u * largo * (0.35 + 0.65 * frena(k)), y - p.su * k - c * 2, (p.r - c * 3 * misura) * (k < 0.3 ? 0.6 + k * 1.4 : 1 - (k - 0.3) / 0.7), colori[c], 0.8);
     });
   }
   // Scaglie che salgono o scendono piano attorno a qualcuno: cure, benedizioni, braci

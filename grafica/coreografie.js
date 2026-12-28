@@ -1,6 +1,6 @@
-/* COREOGRAFIE: la scena di ogni ulti e di ogni mossa, montata con i pezzi di regia.js.
-   FONDALI: che cosa si vede al posto della stanza durante una ulti. ULTI e MOSSE: una funzione per id di DATI. Chi non ce l'ha usa la scena comune:
-   quella di stanza.js per le mosse, "comune" per le ulti, con luce e segno presi da ASPETTO.mosse. Una mossa nuova quindi funziona anche senza una voce qui.
+/* COREOGRAFIE: la scena di ogni ulti, montata con i pezzi di regia.js. Quelle delle altre mosse sono in mosse.js.
+   FONDALI: che cosa si vede al posto della stanza. ULTI: una voce per id di DATI. Chi non ce l'ha usa "comune", con luce e segno presi da ASPETTO.mosse:
+   una ulti nuova quindi funziona anche senza una voce qui.
    Ogni funzione riceve { G: la regia, S: la stanza, chi, tutti: chi la lancia, uno o due, b: il primo bersaglio, bersagli, m: la voce di ASPETTO.mosse }
    e finisce nell'istante in cui il colpo arriva: i numeri dei danni partono da lì. */
 const C = ASPETTO.regia.colori;
@@ -435,5 +435,3 @@ const ULTI = {
     },
   },
 };
-
-const MOSSE = {};
