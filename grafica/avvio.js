@@ -9,9 +9,24 @@
     return [nome, i];
   }));
 
-  const { orizzontale, verticale } = ASPETTO.formati;
-  const giusto = () => (innerHeight > innerWidth ? verticale : orizzontale);
-  const iniziale = giusto();
+  /* Lo spazio si conta in pixel veri dello schermo. Moltiplicare innerWidth per devicePixelRatio non basta: sui telefoni con
+     rapporto 2,625 dà 1079 invece di 1080, e per un pixel il gioco restava a 2x. Dove si può, la misura la dà il browser. */
+  const posto = document.getElementById('gioco');
+  let veri = null;
+  const spazio = () => {
+    const conto = [posto.clientWidth, posto.clientHeight].map(v => Math.round(v * (devicePixelRatio || 1)));
+    return veri?.every((v, i) => Math.abs(v - conto[i]) <= 3) ? veri : conto;   // se è lontana dal conto è vecchia o sbagliata
+  };
+  // Ingrandimento solo intero: il più grande con cui ci sta tutto. Lo spazio che avanza lo prende la schermata, che si allarga
+  let formato = null, n = 1;
+  function scegli() {
+    const [l, a] = spazio(), { minimo, massimo, disponi } = ASPETTO.formati[a > l ? 'verticale' : 'orizzontale'];
+    n = Math.max(1, Math.floor(Math.min((l + 2) / minimo[0], (a + 2) / minimo[1])));   // due pixel di tolleranza per le misure arrotondate
+    const [largo, alto] = [l, a].map((v, i) => Math.max(minimo[i], Math.min(massimo[i], Math.ceil(v / n))));
+    if (formato?.largo !== largo || formato.alto !== alto) formato = disponi(largo, alto);
+    return formato;
+  }
+  const iniziale = scegli();
   const gioco = new Phaser.Game({
     type: Phaser.AUTO, parent: 'gioco', width: iniziale.largo, height: iniziale.alto, pixelArt: true, roundPixels: true, backgroundColor: '#171926',
     banner: false, audio: { noAudio: true }, scale: { mode: Phaser.Scale.NONE },
@@ -36,21 +51,24 @@
   gioco.scene.add('borgo', Borgo, true);
   gioco.scene.add('schermate', Schermate, true);          // sopra a tutto
 
-  // Ingrandimento solo intero, contato in pixel veri dello schermo: un pixel del gioco ne occupa sempre 1, 2, 3...
   function adatta() {
-    const formato = giusto(), { largo, alto } = formato, stanza = gioco.scene.getScene('stanza'), schermate = gioco.scene.getScene('schermate');
+    const stanza = gioco.scene.getScene('stanza'), schermate = gioco.scene.getScene('schermate');
     if (schermate?.campo) return;             // la tastiera del telefono non deve cambiare formato mentre si scrive
-    if (gioco.canvas.width !== largo) gioco.scale.resize(largo, alto);
-    if (stanza?.partita) { stanza.cambiaFormato(formato); schermate.rifai(); }
-    const punti = devicePixelRatio || 1, l = innerWidth * punti, a = innerHeight * punti;
-    const n = Math.max(1, Math.floor(Math.min(l / largo, a / alto) + 0.001));
-    const s = gioco.canvas.style;
+    const { largo, alto } = scegli(), [l, a] = spazio(), punti = devicePixelRatio || 1, s = gioco.canvas.style;
+    if (gioco.canvas.width !== largo || gioco.canvas.height !== alto) gioco.scale.resize(largo, alto);
+    if (stanza?.partita && stanza.formato !== formato) { stanza.cambiaFormato(formato); schermate.rifai(); }
     s.width = largo * n / punti + 'px';
     s.height = alto * n / punti + 'px';
     s.left = Math.max(0, Math.floor((l - largo * n) / 2)) / punti + 'px';
     s.top = Math.max(0, Math.floor((a - alto * n) / 2)) / punti + 'px';
     gioco.scale.refresh();
   }
+  const misura = new ResizeObserver(([e]) => {
+    const d = e.devicePixelContentBoxSize?.[0];
+    veri = d ? [d.inlineSize, d.blockSize] : null;
+    if (gioco.isBooted) adatta();
+  });
+  try { misura.observe(posto, { box: 'device-pixel-content-box' }); } catch { misura.observe(posto); }   // Safari non conosce la prima
   gioco.events.once('ready', () => { adatta(); addEventListener('resize', adatta); });
   addEventListener('campochiuso', adatta);
   window.gioco = gioco;                       // comodo per le prove dalla console

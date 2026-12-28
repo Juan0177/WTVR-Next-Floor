@@ -553,9 +553,14 @@ class Borgo extends Phaser.Scene {
     return this.tocca || !B.pannello ? B : { ...B, pannello: null, vista: [0, 0, largo, alto], dialogo: { ...B.dialogo, y: B.dialogo.y + B.pannello[3] } };
   }
 
+  // La mappa del borgo deve coprire tutta la vista: su una finestra larga si ingrandisce di più, sempre a numeri interi
+  get zoom() {
+    const { zoom, riempi } = ASPETTO.borgo, t = MAPPE[riempi].terreno, [, , l, a] = this.misure.vista;
+    return Math.max(zoom, Math.ceil(l / (t[0].length * CASELLA)), Math.ceil(a / (t.length * CASELLA)));
+  }
   disponi() {
     const F = this.formato = this.partita.stanza.formato, [x, y, l, a] = this.misure.vista;
-    this.cameras.main.setViewport(x, y, l, a).setZoom(ASPETTO.borgo.zoom);
+    this.cameras.main.setViewport(x, y, l, a).setZoom(this.zoom);
     this.schermo.setViewport(0, 0, F.largo, F.alto);
     this.zona.setSize(F.largo, F.alto);
     document.documentElement.lang = this.partita.lingua;
@@ -584,6 +589,7 @@ class Borgo extends Phaser.Scene {
     const menu = this.t('menu'), l = c.larga(menu) + 24;
     c.bottone(F.largo - l - 4, 4, l, 30, menu, () => { if (!this.bloccato) S.vai('menu'); });
     c.bottone(F.largo - l - 44, 4, 36, 30, TESTI[p.lingua].sigla, () => p.cambiaLingua());
+    if (document.fullscreenEnabled) c.bottone(F.largo - l - 84, 4, 36, 30, '', schermoIntero, { icona: 'schermo' });
     if (this.cartello) {
       const nome = this.t('luoghi.' + this.nome), w = c.larga(nome) + 28, x = Math.floor((F.largo - w) / 2);
       c.scheda(x, 42, w, 26, C.scheda, C.bordoVivo, g, 2);

@@ -531,7 +531,14 @@ for (const [nome, s] of Object.entries(STILI)) {
    Sfondo della Cripta: tre strati, più larghi dello schermo per potersi spostare
    --------------------------------------------------------------------- */
 const LARGO = 680, ALTO = 262, PAVIMENTO = 186;
-const FONDO = 400;            // il pavimento scende più in basso: in verticale se ne vede di più
+const FONDO = 450;            // il pavimento scende più in basso: in verticale se ne vede di più
+/* La stanza continua oltre le misure base, perché sugli schermi più lunghi se ne vede un pezzo in più:
+   SOPRA pixel di parete in alto e LATO per parte. Le coordinate dei disegni restano quelle della stanza. */
+const SOPRA = 408, LATO_STANZA = 400, SINISTRA = -LATO_STANZA, TUTTA = LARGO + LATO_STANZA * 2;
+class Parete extends Tela {
+  constructor(l, a, lato = LATO_STANZA) { super(l + lato * 2, a + SOPRA); this.lato = lato; }
+  punto(x, y, c) { super.punto(Math.round(x) + this.lato, Math.round(y) + SOPRA, c); }
+}
 let seme = 7;
 const caso = n => { seme = (seme * 1103515245 + 12345) & 0x7fffffff; return (seme >> 8) % n; };
 
@@ -553,9 +560,9 @@ function arcoVuoto(t, cx, base, r, alto, c) {
 }
 
 { // 1. Lontano: la parete di fondo, con le navate che si perdono nel buio
-  const t = new Tela(LARGO, ALTO);
-  muro(t, 0, 0, LARGO, ALTO, [['#666a80', '#777c93'], ['#5f6378', '#70758b'], ['#6d7188', '#7e839b']], '#434659');
-  for (const cx of [90, 590]) {
+  const t = new Parete(LARGO, ALTO);
+  muro(t, SINISTRA, -SOPRA, TUTTA, ALTO + SOPRA, [['#666a80', '#777c93'], ['#5f6378', '#70758b'], ['#6d7188', '#7e839b']], '#434659');
+  for (const cx of [-148, 90, 590, 828]) {
     arcoVuoto(t, cx, PAVIMENTO, 56, 78, '#868ba6');
     arcoVuoto(t, cx, PAVIMENTO, 50, 78, '#20233a');
     arcoVuoto(t, cx, PAVIMENTO, 34, 58, '#2c3050');
@@ -567,29 +574,38 @@ function arcoVuoto(t, cx, base, r, alto, c) {
       t.rett(cx + dx + 3, PAVIMENTO - 80, 2, 28, '#171929');
     }
   }
+  for (const y of [-34, -214, -394]) {        // più in alto: una cornice di pietra e una fila di finestre sbarrate, a ogni piano
+    t.rett(SINISTRA, y, TUTTA, 12, '#868ba6'); t.rett(SINISTRA, y, TUTTA, 2, '#a5a9c0'); t.rett(SINISTRA, y + 10, TUTTA, 2, '#434659');
+    for (const cx of [-148, -20, 90, 218, 340, 462, 590, 718, 828]) {
+      arcoVuoto(t, cx, y - 34, 19, 58, '#868ba6'); arcoVuoto(t, cx, y - 34, 14, 58, '#20233a'); arcoVuoto(t, cx, y - 38, 9, 50, '#7f93c4');
+      t.rett(cx - 23, y - 34, 46, 5, '#868ba6');
+      for (const dx of [-5, 3]) t.rett(cx + dx, y - 100, 2, 62, '#20233a');
+      t.rett(cx - 9, y - 66, 18, 2, '#20233a');
+    }
+  }
   salva('sfondo-lontano', t);
 }
 
 { // 2. Medio: pilastri, sarcofagi e pavimento, dove stanno i personaggi
-  const t = new Tela(LARGO, FONDO);
+  const t = new Parete(LARGO, FONDO);
   const PIETRA = [['#8a8da4', '#a3a7bd'], ['#82859c', '#9b9fb5'], ['#9194ab', '#aaaec4']];
-  for (const x of [196, 440]) {
-    muro(t, x + 4, 0, 36, PAVIMENTO, PIETRA, '#565970', 16, 24);
-    t.rett(x + 4, 0, 6, PAVIMENTO, '#666980');
-    t.rett(x + 37, 0, 3, PAVIMENTO, '#b9bdd2');
-    for (const [y, m] of [[PAVIMENTO - 10, 4], [PAVIMENTO - 16, 1], [30, 4], [24, 1]]) {
+  for (const x of [-48, 196, 440, 684]) {
+    muro(t, x + 4, -416, 36, PAVIMENTO + 416, PIETRA, '#565970', 16, 24);
+    t.rett(x + 4, -SOPRA, 6, PAVIMENTO + SOPRA, '#666980');
+    t.rett(x + 37, -SOPRA, 3, PAVIMENTO + SOPRA, '#b9bdd2');
+    for (const [y, m] of [[PAVIMENTO - 10, 4], [PAVIMENTO - 16, 1], [30, 4], [24, 1], [-150, 4], [-156, 1], [-330, 4], [-336, 1]]) {
       t.rett(x + 4 - m, y, 36 + m * 2, 10, '#9699b0');
       t.rett(x + 4 - m, y, 36 + m * 2, 2, '#c0c4d8');
       t.rett(x + 4 - m, y + 8, 36 + m * 2, 2, '#5f6279');
     }
   }
   // Pavimento: file di lastre sempre più alte, con le fughe verso il centro
-  t.rett(0, PAVIMENTO, LARGO, FONDO - PAVIMENTO, '#474a5e');
-  t.rett(0, PAVIMENTO, LARGO, 2, '#a5a9be');
+  t.rett(SINISTRA, PAVIMENTO, TUTTA, FONDO - PAVIMENTO, '#474a5e');
+  t.rett(SINISTRA, PAVIMENTO, TUTTA, 2, '#a5a9be');
   let y = PAVIMENTO + 3;
-  [9, 12, 15, 18, 22, 26, 30, 34, 38].forEach((h, r) => {
+  [9, 12, 15, 18, 22, 26, 30, 34, 38, 42, 46].forEach((h, r) => {
     const verso = yy => 1 + (yy - PAVIMENTO) / 90;
-    for (let i = -14; i < 15; i++) {
+    for (let i = -18; i < 19; i++) {
       const passo = 48, sf = r % 2 ? passo / 2 : 0, c = [['#7b7d92', '#8f92a8'], ['#737589', '#878a9f'], ['#828499', '#969ab0']][caso(3)];
       const a = i * passo + sf, b = a + passo - 2;
       t.poligono([[340 + a * verso(y), y], [340 + b * verso(y), y], [340 + b * verso(y + h - 1), y + h - 1], [340 + a * verso(y + h - 1), y + h - 1]], c[0]);
@@ -623,15 +639,15 @@ function arcoVuoto(t, cx, base, r, alto, c) {
 }
 
 { // 3. Vicino: sagome scure in primo piano, davanti a tutti
-  const t = new Tela(LARGO + 20, ALTO), S = '#1b1d2e', L = '#2d3049';
+  const t = new Parete(LARGO + 20, ALTO, 0), S = '#1b1d2e', L = '#2d3049';
   for (const [x, l] of [[0, 34], [LARGO - 14, 34]]) {
-    t.rett(x, 0, l, ALTO, S);
-    t.rett(x === 0 ? l - 3 : x, 0, 3, ALTO, L);
+    t.rett(x, -SOPRA, l, ALTO + SOPRA, S);
+    t.rett(x === 0 ? l - 3 : x, -SOPRA, 3, ALTO + SOPRA, L);
     t.rett(x === 0 ? 0 : x - 6, 214, l + 6, 48, S);
     t.rett(x === 0 ? 0 : x - 6, 214, l + 6, 2, L);
   }
   for (const [x, a] of [[78, 74], [140, 40], [566, 58], [628, 84]])
-    for (let y = 0; y < a; y += 8) { t.rett(x, y, 5, 7, S); t.rett(x + 2, y + 2, 1, 3, L); t.rett(x + 2, y + 6, 1, 3, S); }
+    for (let y = -SOPRA; y < a; y += 8) { t.rett(x, y, 5, 7, S); t.rett(x + 2, y + 2, 1, 3, L); t.rett(x + 2, y + 6, 1, 3, S); }
   t.poligono([[34, 262], [40, 246], [54, 240], [66, 250], [78, 252], [88, 262]], S);
   t.poligono([[606, 262], [616, 250], [634, 246], [642, 236], [666, 240], [672, 262]], S);
   t.linea(41, 246, 54, 240, L); t.linea(643, 237, 665, 241, L);
@@ -643,9 +659,9 @@ function arcoVuoto(t, cx, base, r, alto, c) {
    --------------------------------------------------------------------- */
 const LAVA = ['#d9542b', '#f79a3a', '#ffe08a'];
 { // 1. Lontano: mattoni scuri, tubi e due colate di metallo fuso
-  const t = new Tela(LARGO, ALTO);
-  muro(t, 0, 0, LARGO, ALTO, [['#6f5f62', '#807074'], ['#665659', '#776669'], ['#77676a', '#89787c']], '#463a40');
-  for (const cx of [90, 590]) {
+  const t = new Parete(LARGO, ALTO);
+  muro(t, SINISTRA, -SOPRA, TUTTA, ALTO + SOPRA, [['#6f5f62', '#807074'], ['#665659', '#776669'], ['#77676a', '#89787c']], '#463a40');
+  for (const cx of [-148, 90, 590, 828]) {
     t.rett(cx - 48, 40, 96, PAVIMENTO - 40, '#8a7a80');
     t.rett(cx - 43, 45, 86, PAVIMENTO - 45, '#241a22');
     t.rett(cx - 14, 45, 28, 14, '#7d7580'); t.rett(cx - 18, 56, 36, 6, '#a59aa4');
@@ -653,23 +669,30 @@ const LAVA = ['#d9542b', '#f79a3a', '#ffe08a'];
     t.rett(cx - 34, PAVIMENTO - 14, 68, 14, LAVA[0]); t.rett(cx - 28, PAVIMENTO - 14, 56, 4, LAVA[1]);
     for (const dx of [-36, 28]) t.rett(cx + dx, 45, 8, PAVIMENTO - 59, '#3a2c36');
   }
-  for (const [y, a] of [[14, 12], [30, 7]]) {
-    t.rett(0, y, LARGO, a, '#8a6f5c'); t.rett(0, y, LARGO, 2, '#b99b80'); t.rett(0, y + a - 2, LARGO, 2, '#57443c');
-    for (let x = 30 + y; x < LARGO; x += 88) { t.rett(x, y - 2, 6, a + 4, '#a58a74'); t.rett(x + 5, y - 2, 1, a + 4, '#57443c'); }
+  for (const [y, a] of [[14, 12], [30, 7], [-170, 12], [-350, 12]]) {
+    t.rett(SINISTRA, y, TUTTA, a, '#8a6f5c'); t.rett(SINISTRA, y, TUTTA, 2, '#b99b80'); t.rett(SINISTRA, y + a - 2, TUTTA, 2, '#57443c');
+    for (let x = 30 + y - 440; x < LARGO + LATO_STANZA; x += 88) { t.rett(x, y - 2, 6, a + 4, '#a58a74'); t.rett(x + 5, y - 2, 1, a + 4, '#57443c'); }
   }
+  for (const y of [-60, -240])                // più in alto: grate da cui si vede il fuoco dei piani di sopra
+    for (const cx of [-148, 90, 218, 462, 590, 828]) {
+      t.rett(cx - 30, y - 46, 60, 46, '#8a7a80'); t.rett(cx - 26, y - 42, 52, 38, '#241a22');
+      t.rett(cx - 26, y - 14, 52, 10, LAVA[0]); t.rett(cx - 26, y - 8, 52, 4, LAVA[1]);
+      for (let x = cx - 22; x < cx + 24; x += 10) t.rett(x, y - 42, 4, 38, '#5a4f5c');
+    }
   salva('sfondo-lontano-fucina', t);
 }
 { // 2. Medio: colonne di ferro, il grande forno al centro, incudini, pavimento di piastre
-  const t = new Tela(LARGO, FONDO);
-  for (const x of [196, 440]) {
-    t.rett(x + 4, 0, 36, PAVIMENTO, '#77707e'); t.rett(x + 4, 0, 7, PAVIMENTO, '#544e5c'); t.rett(x + 36, 0, 4, PAVIMENTO, '#a59eae');
-    for (let y = 12; y < PAVIMENTO; y += 34) { t.rett(x, y, 44, 7, '#8f8796'); t.rett(x, y, 44, 1, '#b6aebe'); for (const d of [5, 20, 35]) t.rett(x + d, y + 3, 2, 2, '#4a4452'); }
+  const t = new Parete(LARGO, FONDO);
+  for (const x of [-48, 196, 440, 684]) {
+    t.rett(x + 4, -SOPRA, 36, PAVIMENTO + SOPRA, '#77707e'); t.rett(x + 4, -SOPRA, 7, PAVIMENTO + SOPRA, '#544e5c'); t.rett(x + 36, -SOPRA, 4, PAVIMENTO + SOPRA, '#a59eae');
+    for (let y = 12 - 34 * 12; y < PAVIMENTO; y += 34) { t.rett(x, y, 44, 7, '#8f8796'); t.rett(x, y, 44, 1, '#b6aebe'); for (const d of [5, 20, 35]) t.rett(x + d, y + 3, 2, 2, '#4a4452'); }
     t.rett(x - 4, PAVIMENTO - 10, 52, 10, '#8f8796'); t.rett(x - 4, PAVIMENTO - 10, 52, 2, '#b6aebe');
   }
   // il forno: la fiamma animata sta dentro alla bocca
   t.poligono([[286, PAVIMENTO], [286, 66], [308, 40], [372, 40], [394, 66], [394, PAVIMENTO]], '#6a4a48');
   t.rett(286, 66, 8, PAVIMENTO - 66, '#4a3236'); t.rett(388, 66, 6, PAVIMENTO - 66, '#97706a');
-  t.rett(322, 0, 36, 40, '#5a4f5c'); t.rett(322, 0, 6, 40, '#443b48'); t.rett(354, 0, 4, 40, '#8a7c88');
+  t.rett(322, -SOPRA, 36, 40 + SOPRA, '#5a4f5c'); t.rett(322, -SOPRA, 6, 40 + SOPRA, '#443b48'); t.rett(354, -SOPRA, 4, 40 + SOPRA, '#8a7c88');
+  for (const y of [-40, -180, -320]) { t.rett(318, y, 44, 7, '#8f8796'); t.rett(318, y, 44, 1, '#b6aebe'); }
   arcoVuoto(t, 340, 126, 27, 22, '#a58a74'); arcoVuoto(t, 340, 126, 23, 22, '#2a1418');
   t.poligono([[319, 126], [323, 116], [329, 120], [334, 112], [341, 118], [348, 111], [353, 119], [358, 115], [361, 126]], LAVA[0]);
   t.poligono([[325, 126], [331, 120], [340, 122], [349, 118], [355, 126]], LAVA[1]);
@@ -677,17 +700,17 @@ const LAVA = ['#d9542b', '#f79a3a', '#ffe08a'];
   t.rett(306, 144, 68, 20, '#2a1418'); for (let x = 310; x < 372; x += 8) { t.rett(x, 146, 5, 16, LAVA[0]); t.rett(x, 154, 5, 8, LAVA[1]); }
 
   const LASTRA = ['#75707c', '#6d6874', '#7e7885'];
-  t.rett(0, PAVIMENTO, LARGO, FONDO - PAVIMENTO, '#3f3a46');
+  t.rett(SINISTRA, PAVIMENTO, TUTTA, FONDO - PAVIMENTO, '#3f3a46');
   let y = PAVIMENTO + 2, r = 0;
   while (y < FONDO) {                         // piastre di ferro in prospettiva, con i bulloni; alcune fughe sono di metallo fuso
     const h = 8 + r * 4, l = 62 + r * 14, k = r % 2 ? 0.5 : 0;
-    for (let i = -7; i <= 7; i++) {
+    for (let i = -13; i <= 13; i++) {
       const g = v => 340 + (v + k) * l, s = v => 340 + (v + k) * (l + 14);
       t.poligono([[g(i) + 1, y], [g(i + 1) - 1, y], [s(i + 1) - 1, y + h - 2], [s(i) + 1, y + h - 2]], LASTRA[caso(3)]);
       t.linea(g(i) + 1, y, g(i + 1) - 1, y, '#938c9a');
       if (r > 1) for (const d of [6, l - 8]) t.rett(g(i) + d, y + 3, 2, 2, '#4a4452');
     }
-    if (r === 0 || r === 5) { t.rett(0, y + h - 2, LARGO, 2, LAVA[0]); for (let x = caso(30); x < LARGO; x += 24 + caso(40)) t.rett(x, y + h - 2, 10 + caso(12), 1, LAVA[2]); }
+    if (r === 0 || r === 5) { t.rett(SINISTRA, y + h - 2, TUTTA, 2, LAVA[0]); for (let x = SINISTRA + caso(30); x < LARGO + LATO_STANZA; x += 24 + caso(40)) t.rett(x, y + h - 2, 10 + caso(12), 1, LAVA[2]); }
     y += h; r++;
   }
   for (const x of [40, 566]) {                // incudini su un ceppo
@@ -697,20 +720,20 @@ const LAVA = ['#d9542b', '#f79a3a', '#ffe08a'];
     t.rett(x + 26, PAVIMENTO - 35, 18, 3, LAVA[1]);
   }
   for (const x of [262, 404]) {               // catene con il gancio
-    for (let q = 0; q < 70; q += 7) { t.rett(x, q, 4, 6, '#8a7c88'); t.rett(x + 1, q + 2, 2, 2, '#3a2c36'); }
+    for (let q = -406; q < 70; q += 7) { t.rett(x, q, 4, 6, '#8a7c88'); t.rett(x + 1, q + 2, 2, 2, '#3a2c36'); }
     t.poligono([[x - 3, 70], [x + 6, 70], [x + 8, 80], [x + 3, 85], [x - 4, 81], [x, 80], [x + 3, 80], [x + 3, 75], [x - 3, 74]], '#a59eae');
   }
   salva('sfondo-medio-fucina', t);
 }
 { // 3. Vicino: sagome di tubi, ingranaggi e catene
-  const t = new Tela(LARGO + 20, ALTO), S = '#241a24', L = '#4a3036';
+  const t = new Parete(LARGO + 20, ALTO, 0), S = '#241a24', L = '#4a3036';
   const ruota = (cx, cy, r) => {
     for (let g = 0; g < 360; g += 30) { const c = Math.cos(g * Math.PI / 180), d = Math.sin(g * Math.PI / 180); t.linea(cx + c * r, cy + d * r, cx + c * (r + 6), cy + d * (r + 6), S, 8); }
     t.ellisse(cx, cy, r, r, S); t.ellisse(cx, cy, r - 7, r - 7, L); t.ellisse(cx, cy, r - 9, r - 9, S); t.ellisse(cx, cy, 5, 5, L);
   };
-  for (const [x, l] of [[0, 30], [LARGO - 10, 30]]) { t.rett(x, 0, l, ALTO, S); t.rett(x ? x : l - 3, 0, 3, ALTO, L); for (const y of [40, 120, 200]) t.rett(x ? x - 4 : 0, y, l + 4, 10, S); }
+  for (const [x, l] of [[0, 30], [LARGO - 10, 30]]) { t.rett(x, -SOPRA, l, ALTO + SOPRA, S); t.rett(x ? x : l - 3, -SOPRA, 3, ALTO + SOPRA, L); for (let y = 200; y > -SOPRA; y -= 80) t.rett(x ? x - 4 : 0, y, l + 4, 10, S); }
   ruota(26, 246, 30); ruota(676, 240, 34); ruota(70, 262, 18); ruota(628, 262, 16);
-  for (const [x, a] of [[92, 66], [150, 36], [560, 48], [612, 78]]) for (let y = 0; y < a; y += 8) { t.rett(x, y, 5, 7, S); t.rett(x + 2, y + 2, 1, 3, L); }
+  for (const [x, a] of [[92, 66], [150, 36], [560, 48], [612, 78]]) for (let y = -SOPRA; y < a; y += 8) { t.rett(x, y, 5, 7, S); t.rett(x + 2, y + 2, 1, 3, L); }
   salva('sfondo-vicino-fucina', t);
 }
 

@@ -4,7 +4,7 @@ Tutto il gioco del prototipo in pixel art: un borgo visto dall'alto in cui si ca
 
 Numeri, testi e regole arrivano da `prototipo/index.html`, senza differenze.
 
-Funziona in orizzontale (640x360) e in verticale (360x640): il formato si sceglie dalla forma della finestra e cambia girando il telefono, anche a scontro in corso. Le due disposizioni sono in `formati`, dentro `aspetto.js`.
+Riempie lo schermo, in orizzontale e in verticale: il formato si sceglie dalla forma della finestra e cambia girando il telefono, anche a scontro in corso. L'ingrandimento è il numero intero più grande con cui ci stanno le misure minime (640x360 o 360x640); lo spazio che avanza lo prende la schermata, che mostra più stanza e più borgo. Le due disposizioni sono in `formati`, dentro `aspetto.js`: ricevono lo spazio vero e dicono dove sta ogni cosa. Per questo gli sfondi sono più grandi della stanza di base (408 pixel in più in alto, 400 per lato).
 
 ## Il borgo
 

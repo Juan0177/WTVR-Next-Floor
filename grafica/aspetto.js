@@ -63,50 +63,68 @@ const ASPETTO = {
   },
 
   /* Due formati, scelti dalla forma della finestra. Tutte le misure sono in pixel del gioco.
+     "minimo" è lo spazio che serve per farci stare tutto, "massimo" quello oltre il quale restano i bordi. In mezzo la schermata
+     si allarga: "disponi" riceve lo spazio vero e dice dove sta ogni cosa.
      inquadra: quale punto della stanza finisce nell'angolo in alto a sinistra.
      posti: dove poggiano i piedi, in punti della stanza e non dello schermo. nemici: le posizioni quando sono 1, 2 o 3.
      eroi: "in" 2 o 3 personaggi.
      borgo: vista è la parte di schermo con la mappa; croce e a: centro e misura dei comandi; pannello: dove non c'è mappa */
   formati: {
     orizzontale: {
-      largo: 640, alto: 360, inquadra: [0, 0],
-      posti: { eroi: { lui: [236, 226], lei: [156, 210], chierica: [84, 224] },
-               nemici: [[[470, 222]], [[420, 226], [552, 212]], [[384, 228], [488, 206], [586, 226]]],
-               capo: [486, 210], evocati: [[380, 228], [586, 228]] },
-      cima: 0, scena: 249,                    // la stanza si vede tra queste due altezze
-      turni: [4, 4], round: [221, 8], buff: [374, 4, 82, 28], tasti: 4,
-      messaggio: { x: 7, y: 253, largo: 626, righe: 2 },
-      eroi: { in2: { posti: [[4, 282], [4, 320]], largo: 166, alto: 36 }, in3: { posti: [[4, 282], [4, 307], [4, 332]], largo: 166, alto: 24 } },
-      punti: [178, 285], intesa: 508,         // intesa: il suo bordo destro
-      skill: { posti: [[176, 300], [288, 300], [400, 300]], largo: 108, alto: 57 },
-      ulti: [514, 282, 122, 75],
-      fascia: { y: 104, scala: 3, ritratto: 78 },
-      finestra: 600,
-      borgo: { vista: [0, 0, 640, 360], croce: [74, 286, 32], a: [578, 292, 27], dialogo: { x: 80, y: 270, largo: 480, righe: 3 } },
+      minimo: [640, 360], massimo: [1440, 760],
+      disponi(largo, alto) {
+        const piu = alto - 360, l = Math.min(largo, 840), s = Math.floor((largo - l) / 2), e = l - 640;   // s: margine ai lati dei comandi; e: quanto si allargano
+        const eroe = 166 + Math.floor(e / 4), skill = 108 + Math.floor(e / 5), k = s + eroe + 10, u = k + skill * 3 + 14;
+        return {
+          largo, alto, inquadra: [-Math.floor((largo - 640) / 2), -piu],
+          posti: { eroi: { lui: [236, 226], lei: [156, 210], chierica: [84, 224] },
+                   nemici: [[[470, 222]], [[420, 226], [552, 212]], [[384, 228], [488, 206], [586, 226]]],
+                   capo: [486, 210], evocati: [[380, 228], [586, 228]] },
+          cima: 0, scena: 249 + piu,          // la stanza si vede tra queste due altezze
+          turni: [4, 4], round: [221, 8], buff: [largo - 266, 4, 82, 28], tasti: 4,
+          messaggio: { x: s + 7, y: 253 + piu, largo: l - 14, righe: 2 },
+          eroi: { in2: { posti: [282, 320].map(y => [s + 4, y + piu]), largo: eroe, alto: 36 }, in3: { posti: [282, 307, 332].map(y => [s + 4, y + piu]), largo: eroe, alto: 24 } },
+          punti: [k + 2, 285 + piu], intesa: u - 6,   // intesa: il suo bordo destro
+          skill: { posti: [0, 1, 2].map(i => [k + i * (skill + 4), 300 + piu]), largo: skill, alto: 57 },
+          ulti: [u, 282 + piu, s + l - 4 - u, 75],
+          fascia: { y: 104 + Math.floor(piu / 2), scala: 3, ritratto: 78 },
+          finestra: 600,
+          borgo: { vista: [0, 0, largo, alto], croce: [74, 286 + piu, 32], a: [largo - 62, 292 + piu, 27], dialogo: { x: Math.floor((largo - 480) / 2), y: 270 + piu, largo: 480, righe: 3 } },
+        };
+      },
     },
     verticale: {
-      largo: 360, alto: 640, inquadra: [140, -40],
-      posti: { eroi: { lui: [312, 362], lei: [240, 344], chierica: [182, 366] },
-               nemici: [[[370, 262]], [[284, 262], [426, 240]], [[238, 252], [340, 276], [446, 248]]],
-               capo: [372, 246], evocati: [[214, 264], [454, 304]] },
-      cima: 76, scena: 424,
-      turni: [4, 40], round: [4, 8], buff: [262, 42, 94, 28], tasti: 4,
-      messaggio: { x: 7, y: 429, largo: 346, righe: 3 },
-      eroi: { in2: { posti: [[4, 474], [182, 474]], largo: 174, alto: 36 }, in3: { posti: [[4, 474], [122, 474], [240, 474]], largo: 116, alto: 36 } },
-      punti: [6, 517], intesa: 356,
-      skill: { posti: [[4, 533], [122, 533], [240, 533]], largo: 116, alto: 57 },
-      ulti: [4, 594, 352, 42],
-      fascia: { y: 214, scala: 2, ritratto: 38 },
-      finestra: 348,
-      borgo: { vista: [0, 0, 360, 430], croce: [98, 536, 38], a: [280, 536, 36], dialogo: { x: 6, y: 326, largo: 348, righe: 4 }, pannello: [0, 430, 360, 210] },
+      minimo: [360, 640], massimo: [1080, 1080],
+      disponi(largo, alto) {
+        const piu = alto - 640, giu = Math.min(48, Math.floor(piu / 3)), l = Math.min(largo, 560), s = Math.floor((largo - l) / 2);   // giu: quanto pavimento in più si vede
+        const due = Math.floor((l - 12) / 2), tre = Math.floor((l - 12) / 3), file3 = y => [0, 1, 2].map(i => [s + 4 + i * (tre + 2), y + piu]);
+        const croce = s + 98 + Math.floor((l - 360) / 6);
+        return {
+          largo, alto, inquadra: [140 - Math.floor((largo - 360) / 2), giu - piu - 40],
+          posti: { eroi: { lui: [312, 362], lei: [240, 344], chierica: [182, 366] },
+                   nemici: [[[370, 262]], [[284, 262], [426, 240]], [[238, 252], [340, 276], [446, 248]]],
+                   capo: [372, 246], evocati: [[214, 264], [454, 304]] },
+          cima: 76, scena: 424 + piu,
+          turni: [4, 40], round: [4, 8], buff: [largo - 98, 42, 94, 28], tasti: 4,
+          messaggio: { x: s + 7, y: 429 + piu, largo: l - 14, righe: 3 },
+          eroi: { in2: { posti: [[s + 4, 474 + piu], [s + 8 + due, 474 + piu]], largo: due, alto: 36 }, in3: { posti: file3(474), largo: tre, alto: 36 } },
+          punti: [s + 6, 517 + piu], intesa: s + l - 4,
+          skill: { posti: file3(533), largo: tre, alto: 57 },
+          ulti: [s + 4, 594 + piu, l - 8, 42],
+          fascia: { y: 214 + Math.floor(piu / 2), scala: 2, ritratto: 38 },
+          finestra: Math.min(600, largo - 12),
+          borgo: { vista: [0, 0, largo, 430 + piu], croce: [croce, 536 + piu, 38], a: [largo - croce + 18, 536 + piu, 36],
+                   dialogo: { x: s + 6, y: 326 + piu, largo: l - 12, righe: 4 }, pannello: [0, 430 + piu, largo, 210] },
+        };
+      },
     },
   },
-
   /* Il borgo visto dall'alto. mappe: il terreno e ciò che copre chi passa dietro. passi: tre righe (giù, su, di lato) per
      tre passi, 16x24. passo, corsa, giro e lettera: millisecondi per una casella
      camminando o di corsa, per girarsi e per una lettera di dialogo. vita: colori di ciò che si muove da solo; ogni: millisecondi tra uno scatto e l'altro */
   borgo: {
-    zoom: 2, passo: 200, corsa: 125, giro: 90, lettera: 16, vuoto: 0x0d0e16,
+    zoom: 2, riempi: 'borgo',                 // l'ingrandimento cresce quando la finestra è più grande di questa mappa
+    passo: 200, corsa: 125, giro: 90, lettera: 16, vuoto: 0x0d0e16,
     mappe: Object.fromEntries(['borgo', 'negozio', 'casa', 'casetta'].map(m => [m, [`segnaposto/mappa-${m}.png`, `segnaposto/mappa-${m}-sopra.png`]])),
     passi: { lui: 'segnaposto/passo-john.png', lei: 'segnaposto/passo-jane.png', chierica: 'segnaposto/passo-chierica.png', mercante: 'segnaposto/passo-mercante.png',
              anziano: 'segnaposto/passo-anziano.png', custode: 'segnaposto/passo-custode.png', bambina: 'segnaposto/passo-bambina.png', contadino: 'segnaposto/passo-contadino.png', madre: 'segnaposto/passo-madre.png' },
@@ -118,9 +136,9 @@ const ASPETTO = {
   // Tre strati, con x contato dal bordo della stanza: più "segue" è alto, più lo strato si sposta quando l'inquadratura si muove
   // fogli: uno per regione, tutti con le stesse misure
   sfondo: [
-    { fogli: { cripta: 'segnaposto/sfondo-lontano.png', fucina: 'segnaposto/sfondo-lontano-fucina.png' }, x: -20, segue: 0.4, sopra: false },
-    { fogli: { cripta: 'segnaposto/sfondo-medio.png',   fucina: 'segnaposto/sfondo-medio-fucina.png' },   x: -20, segue: 1,   sopra: false },
-    { fogli: { cripta: 'segnaposto/sfondo-vicino.png',  fucina: 'segnaposto/sfondo-vicino-fucina.png' },  x: -30, segue: 1.8, sopra: true },
+    { fogli: { cripta: 'segnaposto/sfondo-lontano.png', fucina: 'segnaposto/sfondo-lontano-fucina.png' }, x: -420, y: -408, segue: 0.4, sopra: false },
+    { fogli: { cripta: 'segnaposto/sfondo-medio.png',   fucina: 'segnaposto/sfondo-medio-fucina.png' },   x: -420, y: -408, segue: 1,   sopra: false },
+    { fogli: { cripta: 'segnaposto/sfondo-vicino.png',  fucina: 'segnaposto/sfondo-vicino-fucina.png' },  x: -30, y: -408, segue: 1.8, sopra: true },
   ],
   inquadratura: { eroi: -6, nemici: 6 },
 
@@ -157,7 +175,7 @@ const ASPETTO = {
       9:  { buio: '#75709c' },
       10: { buio: '#5c4577', torcia: 'rossa' },
     } },
-    fucina: { buio: '#75506e', torcia: 'calda', evoca: 'rossa', luci: [[70, 150, [92, 62, 34]], [570, 150, [92, 62, 34]]], piani: {
+    fucina: { buio: '#75506e', torcia: 'calda', evoca: 'rossa', luci: [-168, 70, 570, 808].map(x => [x, 150, [92, 62, 34]]), piani: {
       5:  { buio: '#6a4668' },
       9:  { buio: '#8a6a7c' },
       10: { buio: '#6e3a4e', torcia: 'rossa' },
