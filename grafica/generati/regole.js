@@ -367,7 +367,7 @@ const DATI = {
           { nemici: ['scheletro', 'scheletro', 'scheletro'], vita: 2.1, danno: 1.4 },
           { nemici: ['spettro', 'negromante', 'spettro'],  vita: 2.1, danno: 1.3 },
         ] },
-        { gruppi: [
+        { torre: { vita: 1.05, danno: 1.05 }, gruppi: [
           { nemici: ['bruto', 'negromante', 'bruto'],      vita: 1.7, danno: 1.3 },
           { nemici: ['bruto', 'bruto', 'bruto'],           vita: 1.5, danno: 1.1 },
           { nemici: ['spettro', 'bruto', 'arciere'],       vita: 2.0, danno: 1.4 },
@@ -465,19 +465,19 @@ const DATI = {
         { raro: true, recupero: 1, gruppi: [
           { nemici: ['beniamino'],                                      vita: 1.0, danno: 1.0, favore: -1 },
         ] },
-        { torre: { vita: 1.3, danno: 1.3 }, gruppi: [
+        { torre: { vita: 1.4, danno: 1.4 }, gruppi: [
           { nemici: ['mirmillone', 'leonessa', 'araldo'],               vita: 2.6, danno: 2.0 },
           { nemici: ['gladiatore', 'reziario', 'gladiatore'],           vita: 2.5, danno: 1.9 },
           { nemici: ['leonessa', 'leonessa', 'reziario'],               vita: 2.6, danno: 1.8 },
           { nemici: ['mirmillone', 'gladiatore', 'reziario'],           vita: 2.4, danno: 1.9 },
         ] },
-        { torre: { vita: 1.35, danno: 1.3 }, gruppi: [
+        { torre: { vita: 1.5, danno: 1.45 }, gruppi: [
           { nemici: ['mirmillone', 'araldo', 'mirmillone'],             vita: 2.6, danno: 2.0 },
           { nemici: ['leonessa', 'gladiatore', 'leonessa'],             vita: 2.7, danno: 1.9 },
           { nemici: ['reziario', 'mirmillone', 'leonessa'],             vita: 2.6, danno: 2.0 },
           { nemici: ['gladiatore', 'gladiatore', 'araldo'],             vita: 2.8, danno: 2.1 },
         ] },
-        { torre: { vita: 1.4, danno: 1.3 }, gruppi: [
+        { torre: { vita: 1.6, danno: 1.55 }, gruppi: [
           { nemici: ['mirmillone', 'mirmillone', 'araldo'],             vita: 2.8, danno: 2.1 },
           { nemici: ['gladiatore', 'leonessa', 'reziario'],             vita: 2.9, danno: 2.1 },
           { nemici: ['leonessa', 'mirmillone', 'leonessa'],             vita: 2.8, danno: 2.0 },
@@ -520,19 +520,19 @@ const DATI = {
         { raro: true, gruppi: [
           { nemici: ['mastro'],                                    vita: 1, danno: 1 },
         ] },
-        { torre: { vita: 1.6, danno: 1.55 }, gruppi: [
+        { torre: { vita: 1.8, danno: 1.8 }, gruppi: [
           { nemici: ['armatura', 'vetraia', 'paggio'],             vita: 2.6, danno: 2.6 },
           { nemici: ['lanciere', 'lanciere', 'specchiera'],        vita: 2.5, danno: 2.5 },
           { nemici: ['paggio', 'paggio', 'armatura'],              vita: 2.6, danno: 2.5 },
           { nemici: ['lanciere', 'vetraia', 'lanciere'],           vita: 2.5, danno: 2.5 },
         ] },
-        { torre: { vita: 1.65, danno: 1.55 }, gruppi: [
+        { torre: { vita: 2, danno: 1.9 }, gruppi: [
           { nemici: ['armatura', 'armatura'],                      vita: 2.8, danno: 2.7 },
           { nemici: ['lanciere', 'vetraia', 'armatura'],           vita: 2.6, danno: 2.6 },
           { nemici: ['specchiera', 'lanciere', 'specchiera'],      vita: 2.7, danno: 2.5 },
           { nemici: ['paggio', 'lanciere', 'lanciere'],            vita: 2.7, danno: 2.6 },
         ] },
-        { torre: { vita: 1.7, danno: 1.45 }, gruppi: [
+        { torre: { vita: 2.25, danno: 2.25 }, gruppi: [
           { nemici: ['armatura', 'vetraia', 'armatura'],           vita: 2.7, danno: 2.7 },
           { nemici: ['lanciere', 'lanciere', 'lanciere'],          vita: 2.7, danno: 2.6 },
           { nemici: ['specchiera', 'armatura', 'paggio'],          vita: 2.8, danno: 2.7 },

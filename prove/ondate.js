@@ -134,7 +134,7 @@ test('i piani dopo il guardiano sono rinforzati nella torre, non nei Sotterranei
     const s = R.nuovaRun(4, p, true, regione), g = gruppi[s.gruppo];
     assert.equal(s.piano, i + 1);
     for (const n of s.nemici) {
-      assert.equal(n.pvMax, Math.round(DATI.nemici[n.tipo].vita * g.vita * torre.vita));
+      assert.equal(n.pvMax, Math.round(DATI.nemici[n.tipo].vita * (g.vita * torre.vita)));
       assert.ok(Math.abs(n.attacco - DATI.nemici[n.tipo].attacco * g.danno * torre.danno) < 1e-6);
     }
   }
