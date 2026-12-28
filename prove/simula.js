@@ -99,13 +99,24 @@ const conPremio = (...ordine) => (R, s) => { const p = ordine.find(x => s.strade
 const aCasoConBuff = (R, s) => { const buone = s.strade.flatMap((x, i) => (x.premio === 'oro' ? [] : [i])); return buone.length ? scegli(buone) : 0; };
 const medioOro = { ...medio, strada: conPremio('oro') }, medioStelle = { ...medio, strada: conPremio('stelle', 'forza') };
 // Parate: con che probabilità ognuno fa una parata perfetta o un blocco. Chi non è qui para come l'Auto
-const PARATE = { caso: [0.05, 0.25], medio: [0.1, 0.55], medioIgnora: [0.1, 0.55], medioOro: [0.1, 0.55], medioStelle: [0.1, 0.55], ...Object.fromEntries(['attento', 'ritardiAnticipi', 'ritardiAnticipiAttento', 'soloRitardi', 'soloAnticipi', 'ritardoGiusto'].map(x => [x, [0.16, 0.66]])), bravo: [0.28, 0.69], noParate: [0, 0], medioFallisce: [0, 0] };
+const PARATE = { caso: [0.05, 0.25], medio: [0.1, 0.55], medioLecito: [0.1, 0.55], medioIgnoraLeggi: [0.1, 0.55], medioIgnora: [0.1, 0.55], medioOro: [0.1, 0.55], medioStelle: [0.1, 0.55], ...Object.fromEntries(['attento', 'ritardiAnticipi', 'ritardiAnticipiAttento', 'soloRitardi', 'soloAnticipi', 'ritardoGiusto'].map(x => [x, [0.16, 0.66]])), bravo: [0.28, 0.69], noParate: [0, 0], medioFallisce: [0, 0] };
 function para(R, s, nome) {
   if (!PARATE[nome]) return R.parataAutomatica(s).esito;
   const x = r(), [perfetta, blocco] = PARATE[nome];
   return x < perfetta ? 'perfetta' : x < perfetta + blocco ? 'blocco' : 'fallita';
 }
-const GIOCATORI = { ritardiAnticipi, ritardiAnticipiAttento: conErrori(ritardiAnticipi, 0.25), soloRitardi, soloAnticipi, ritardoGiusto, bravo: auto, noParate: auto, medioFallisce: medio, noAssassino: soloBase('parata'), caso, auto, gelo, medio, attento, muro, cieco, ignora, medioIgnora, medioOro, medioStelle, noHealer: soloBase('healer'), noTank: soloBase('tank'), noSpalla: soloBase('spalla'), noDot: soloBase('dot'), noUlti: { ...auto, ulti: ultiSenza(() => true) } };   // noUlti: solo Fuoco incrociato
+// Leggi del Tribunale. ignoraLeggi: come l'auto di un gioco senza leggi. medioLecito: medio che non fa mai apposta una mossa vietata
+const senzaLeggi = f => (R, s) => R[f]({ ...s, leggi: null }), ignoraLeggi = { mossa: senzaLeggi('sceltaAutomatica'), ulti: senzaLeggi('ultiAutomatica') };
+const lecito = {
+  mossa(R, s) {
+    const buone = DATI.personaggi[s.attore].skill.filter(id => !R.blocco(s, id)).flatMap(skill => R.bersagliValidi(s, skill).filter(b => !R.infrante(s, skill, b).length).map(b => ({ skill, bersaglio: b.id })));
+    return buone.length ? scegli(buone) : caso.mossa(R, s);
+  },
+  ulti(R, s) { const u = caso.ulti(R, s); return u && R.infrante(s, u.ulti, s.nemici.find(n => n.id === u.bersaglio)).length ? null : u; },
+};
+const aMetà = (a, b) => ({ mossa: (R, s) => (r() < 0.5 ? a : b).mossa(R, s), ulti: (R, s) => (r() < 0.5 ? a : b).ulti(R, s) });
+const medioLecito = aMetà(lecito, auto), medioIgnoraLeggi = aMetà(caso, ignoraLeggi);
+const GIOCATORI = { ignoraLeggi, medioLecito, medioIgnoraLeggi, ritardiAnticipi, ritardiAnticipiAttento: conErrori(ritardiAnticipi, 0.25), soloRitardi, soloAnticipi, ritardoGiusto, bravo: auto, noParate: auto, medioFallisce: medio, noAssassino: soloBase('parata'), caso, auto, gelo, medio, attento, muro, cieco, ignora, medioIgnora, medioOro, medioStelle, noHealer: soloBase('healer'), noTank: soloBase('tank'), noSpalla: soloBase('spalla'), noDot: soloBase('dot'), noUlti: { ...auto, ulti: ultiSenza(() => true) } };   // noUlti: solo Fuoco incrociato
 
 // Gli effetti dei critici, dove ci sono: Eco e Ferita contro i gruppi, Struccante e Ferita contro il boss che trucca. Si cambiano nel camerino
 function truccatore(R, s) {
@@ -291,6 +302,18 @@ const CASI = (R, regione = 'cripta') => ({
       'tutto + tratti': progressi(R, 6, aperti('teatro'), tutti(conArmi(6, 20, 10), temprati(3), conTratti(R, 3))),
     };
   },
+  // In cinque, con un tratto a testa. arrivo: chi ha appena battuto l'Impresario, con tutto il gear di prima. metà: le armi nuove, metà nodi e il livello 23.
+  // senza Sotterranei: tutto quello che c'è da comprare, al livello con cui si esce dal Teatro: è il giocatore di riferimento di Juan. tutto: anche il livello 25
+  tribunale: () => {
+    const nodi = metàNodi('tribunale', 'granitoTriplo'), armi = p => { for (const id of NORMALE) if (DATI.gear[id].slot === 'arma') p.gear[id] = 7; }, comuni = [temprati(3), sovra, conTratti(R, 1)];
+    return {
+      'arrivo': progressi(R, 6, nodi, tutti(conArmi(6, 20, 10), temprati(3), conTratti(R, 1))),
+      'metà': progressi(R, 6, nodi, tutti(conArmi(7, 23, 11), armi, temprati(3), conTratti(R, 1))),
+      'senza Sotterranei': progressi(R, 7, aperti('tribunale'), tutti(conArmi(7, 20, 10), ...comuni)),
+      'tutto': progressi(R, 7, aperti('tribunale'), tutti(conArmi(7, 25, 12), ...comuni)),
+      'tutto + tratti': progressi(R, 7, aperti('tribunale'), tutti(conArmi(7, 25, 12), temprati(3), sovra, conTratti(R, 3))),
+    };
+  },
 })[regione]();
 
 // Una carriera intera: compra appena può la cosa meno cara, riparte sempre dal 6 quando si può
@@ -335,8 +358,8 @@ if (!isMainThread && workerData?.simula) {
 } else if (require.main === module) {
   const n = Number(process.argv[2]) || 2000, regione = process.argv[3] || 'cripta', ulti = process.argv[4] || 'fuocoIncrociato', cripta = regione === 'cripta', lavori = [];
   const terzetti = Object.keys(SQUADRE).filter(q => SQUADRE[q].length === 3);
-  const squadre = regione === 'teatro' ? terzetti : cripta ? ['due', 'tre', 'C+R'] : ['castello', 'osservatorio'].includes(regione) ? ['C+R', 'C+L', 'R+L', 'C+B', 'R+B', 'L+B', 'C+E', 'R+E', 'L+E', 'B+E'] : regione === 'arena' ? ['tre', 'C+R', 'C+B', 'R+B'] : ['tre', 'C+R', 'C+B'];
-  const serve = { noHealer: 'chierica', noTank: 'pietra', noSpalla: 'gladiatrice', noDot: 'fuochista', ...(regione !== 'teatro' && { bravo: 'assassino', noParate: 'assassino' }), noAssassino: 'assassino' };   // chi deve esserci perché quel giocatore dica qualcosa
+  const squadre = ['teatro', 'tribunale'].includes(regione) ? terzetti : cripta ? ['due', 'tre', 'C+R'] : ['castello', 'osservatorio'].includes(regione) ? ['C+R', 'C+L', 'R+L', 'C+B', 'R+B', 'L+B', 'C+E', 'R+E', 'L+E', 'B+E'] : regione === 'arena' ? ['tre', 'C+R', 'C+B', 'R+B'] : ['tre', 'C+R', 'C+B'];
+  const serve = { noHealer: 'chierica', noTank: 'pietra', noSpalla: 'gladiatrice', noDot: 'fuochista', ...(!['teatro', 'tribunale'].includes(regione) && { bravo: 'assassino', noParate: 'assassino' }), noAssassino: 'assassino' };   // chi deve esserci perché quel giocatore dica qualcosa
   for (const caso of process.argv[6]?.split(',') || Object.keys(CASI(creaRegole(DATI), regione))) for (const nome of process.argv[5]?.split(',') || Object.keys(GIOCATORI)) for (const squadra of squadre)
     if ((!serve[nome] || SQUADRE[squadra].includes(serve[nome])) && (nome !== 'noUlti' || SQUADRE[squadra].length)) lavori.push({ caso, nome, squadra, n, regione, ulti });
   if (cripta) for (const nome of ['medio', 'auto']) lavori.push({ nome });
