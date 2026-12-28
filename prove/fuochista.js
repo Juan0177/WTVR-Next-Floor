@@ -171,6 +171,20 @@ test('il vetro dimezza le braci, che non ne rompono; con Vetro rovente passano i
   }
 });
 
+test('Vetro rovente: con Fiammata e Divampa il vetro ferma solo il colpo, non le braci; le schegge tornano lo stesso', () => {
+  for (const id of ['fiammata', 'divampa']) for (const buff of [[], ['vetroRovente']]) {
+    const { s, n, fuochista: f } = scontro({ regione: 'castello', buff }), k = DATI.skill[id] || DATI.ulti[id];
+    Object.assign(n, { tipo: 'scheletro', braci: 3, lastre: 2 });
+    f.energia = 100;
+    const previsto = R.dannoPrevisto(s, id, n), { pv } = n, braci = (3 + (k.braci || 0)) * BRACE * k.soffia, meta = G.corazza.subiti;
+    const ev = DATI.ulti[id] ? R.lanciaUlti(s, id) : R.esegui(s, id, n.id);
+    assert.equal(pv - n.pv, Math.round(f.attacco * (buff.length ? k.molt * meta + braci : (k.molt + braci) * meta)), `${id} ${buff}`);
+    assert.equal(pv - n.pv, previsto, 'come nell\'anteprima');
+    assert.equal(n.lastre, 2);
+    assert.ok(ev.some(e => e.tipo === 'danno' && e.schegge));
+  }
+});
+
 test('Soffia sul fuoco: una combo di John e Jane aggiunge una brace, se lui è in piedi', () => {
   const { s, n, fuochista: f } = scontro();
   n.marchiato = 1; tocca(s, 'lui'); R.esegui(s, 'affondo', n.id);

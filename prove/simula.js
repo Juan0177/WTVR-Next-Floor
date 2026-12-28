@@ -303,7 +303,7 @@ const CASI = (R, regione = 'cripta') => ({
     };
   },
   // In cinque, con un tratto a testa. arrivo: chi ha appena battuto l'Impresario, con tutto il gear di prima. metà: le armi nuove, metà nodi e il livello 23.
-  // senza Sotterranei: tutto quello che c'è da comprare, al livello con cui si esce dal Teatro: è il giocatore di riferimento di Juan. tutto: anche il livello 25
+  // senza Sotterranei: tutto quello che c'è da comprare, al livello con cui si esce dal Teatro. tutto: anche il livello 25. È il giocatore di riferimento, come nel Teatro: guardiano 80%, boss 60%
   tribunale: () => {
     const nodi = metàNodi('tribunale', 'granitoTriplo'), armi = p => { for (const id of NORMALE) if (DATI.gear[id].slot === 'arma') p.gear[id] = 7; }, comuni = [temprati(3), sovra, conTratti(R, 1)];
     return {

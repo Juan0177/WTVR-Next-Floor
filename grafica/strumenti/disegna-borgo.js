@@ -412,6 +412,13 @@ const GENTE = {
   gladiatrice: { pelle: '#c98a5e', capelli: '#2a2444', luce: '#5a4c86', veste: '#7a4f9a', ombra: '#4f3068', gambe: '#5a3a2e', cinta: '#e8bd62', scarpe: '#8a5a34', lunghi: true, fascia: '#d8463c' },
   fuochista: { pelle: '#d39a72', capelli: '#8c3a22', luce: '#c8623a', veste: '#d07a2a', ombra: '#8a4a14', gambe: '#41394a', cinta: '#3a2c2a', scarpe: '#2f2830', barba: '#d0582e', fascia: '#c8a050', grembiule: '#5a4238' },
   assassino: { pelle: '#d8a884', capelli: '#1f2438', luce: '#46527a', veste: '#34507f', ombra: '#1e3052', gambe: '#262c42', cinta: '#c9a04c', scarpe: '#1c2032', cappuccio: '#34507f', barba: '#a83a44' },   // barba: il bavaglio
+  // La gilda
+  vera:   { pelle: '#d89a70', capelli: '#e0562b', luce: '#ffb35c', veste: '#8e2c26', ombra: '#5c1a1e', gambe: '#33242e', cinta: '#ffb347', scarpe: '#5a3230', lunghi: true, fascia: '#d19a48' },
+  marina: { pelle: '#b87a56', capelli: '#173a5c', luce: '#4a8ab8', veste: '#2f6f9f', ombra: '#1c466c', gambe: '#24405c', cinta: '#f0d8a8', scarpe: '#8ca4bc', lunghi: true, fascia: '#f0d8a8', spalla: ['#f0d8c4', '#b88a80', '#ffffff'] },
+  selva:  { pelle: '#8a5a3e', capelli: '#2f2420', luce: '#6a4a38', veste: '#4f8a3a', ombra: '#305a28', gambe: '#305a28', cinta: '#c9a56a', lunghi: true, gonna: true, fascia: '#8fbf4a', balza: ['#7a5a3a'] },
+  tullio: { pelle: '#ecc09a', capelli: '#ece4f4', luce: '#ffffff', veste: '#d8b02c', ombra: '#94721c', gambe: '#3a3a58', cinta: '#3a3a58', scarpe: '#2a2a40', barba: '#ece4f4', cappello: '#d8b02c' },
+  nerina: { pelle: '#d8c4b4', capelli: '#5a3a6c', luce: '#9a6cb0', veste: '#7a5a8a', ombra: '#4e365c', gambe: '#4e365c', cinta: '#8fae4a', gonna: true, cappuccio: '#7a5a8a', barba: '#8fae4a' },   // barba: il fazzoletto sulla bocca
+  dario:  { pelle: '#e4b48e', capelli: '#1c2c3c', luce: '#4a6c84', veste: '#3a8f8a', ombra: '#205854', gambe: '#e8e4d8', cinta: '#f0c45a', scarpe: '#2a3448', mantello: ['#24506c', '#163448', '#f0c45a', 0.6] },
   mercante:  { pelle: '#d99e74', capelli: '#3a2c2a', luce: '#5a4640', veste: '#6a7f4a', ombra: '#475a30', gambe: '#4a3a30', cinta: '#f0e6cc', baffi: '#3a2c2a', grembiule: '#f0e6cc' },
   anziano:   { pelle: '#dba884', capelli: '#d8d8dc', luce: '#ffffff', veste: '#6a5a7a', ombra: '#473b56', gambe: '#3a3444', cinta: '#a4774a', barba: '#e8e8ec', calvo: true },
   custode:   { pelle: '#c98f6a', capelli: '#e8e4d8', luce: '#ffffff', veste: '#6b4fa3', ombra: '#432f6c', gambe: '#3a3050', cinta: '#c4b4ff', gonna: true, cappuccio: '#7a5fc0' },

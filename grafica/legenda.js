@@ -16,8 +16,8 @@ class Legenda extends Mattoni {
   static leggi() { try { return { si: true, no: false }[localStorage.getItem(this.CHIAVE)]; } catch { return undefined; } }
   // Finché non si sceglie è aperta, tranne dove coprirebbe le schede dei personaggi
   get aperta() { return this.voluta ?? !this.scena.formato.legenda.inBasso; }
-  // Lo stesso posto serve al richiamo delle ulti: finché c'è, il foglio si toglie e poi torna
-  get occupata() { return !this.scena.formato.legenda.inBasso && !!(Qte.attesa(this.pannello.partita) || this.scena.qte?.mossa); }
+  // Lo stesso posto serve al richiamo delle ulti e alla loro scena: finché ci sono, il foglio si toglie e poi torna
+  get occupata() { return !this.scena.formato.legenda.inBasso && !!(Qte.attesa(this.pannello.partita) || this.scena.qte?.mossa || this.scena.regia?.cinema); }
   cambia() {
     this.voluta = !this.aperta;
     this.pagina = 0;

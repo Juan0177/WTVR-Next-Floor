@@ -628,7 +628,7 @@ class Pannello extends Mattoni {
     for (const [id, t] of this.targhe) {
       const a = this.scena.attori.get(id);
       if (!a) continue;
-      t.c.setPosition(Math.round(a.x), Math.round(a.y));
+      t.c.setPosition(Math.round(a.x), Math.round(a.y + a.quota)).setAlpha(this.scena.regia.muto ? 0 : 1);   // durante la scena di una ulti nomi e barre si tolgono
       t.z.setPosition(a.x, a.y + 8);
     }
   }

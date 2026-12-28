@@ -19,11 +19,13 @@ class Attore {
     this.posto = posto;                       // { gruppo, indice }: quale posizione occupa in "posti"
     posto = stanza.puntoDi(this);
     this.casa = { x: posto[0], y: posto[1] };
-    const { largo, alto, piedi, guarda } = this.a;
+    this.quota = 0;                           // quanto è staccato da terra, in un salto
+    this.scarto = 0;                          // quanto lo ha spinto indietro un colpo: si vede soltanto, il suo posto non cambia
+    const { guarda } = this.a;
     this.gira = (guarda === 'destra') !== this.eroe;
     this.ombra = stanza.add.ellipse(posto[0], posto[1], this.a.fianco * 1.8, this.a.fianco * 0.4, 0x1c1e30).setDepth(PIANI.ombre);
     this.sprite = stanza.add.sprite(posto[0], posto[1]).setFlipX(this.gira);
-    this.sprite.setOrigin((this.gira ? largo - piedi[0] : piedi[0]) / largo, piedi[1] / alto);
+    this.poggia();
     this.luce = this.eroe ? stanza.luci.accendi(this.sprite, ASPETTO.luci.eroe, 'calda', -20)
                           : stanza.luci.accendi(this.sprite, ASPETTO.luci.nemico.map(r => Math.round(r * this.a.fianco / 17)), 'spettrale', -20);
     this.luce.soloAlBuio = true;
@@ -38,6 +40,10 @@ class Attore {
   get y() { return this.sprite.y; }
   get verso() { return this.eroe ? 1 : -1; }
   get petto() { return { x: this.x, y: this.y - Math.round(this.a.piedi[1] * 0.45) }; }
+
+  poggia() { const { largo, alto, piedi } = this.a; this.sprite.setOrigin((this.sprite.flipX ? largo - piedi[0] : piedi[0]) / largo, piedi[1] / alto); }
+  // Si gira dall'altra parte per un momento
+  volta(si) { if (this.sprite.active) { this.sprite.setFlipX(this.gira !== si); this.poggia(); } }
 
   anima(nome) {
     if (!this.sprite.active) return;          // si è usciti dallo scontro a metà animazione
@@ -106,13 +112,20 @@ class Attore {
   }
   seguiFaro() { this.faro.setPosition(Math.round(this.x), Math.round(this.y)).setDepth(PIANI.ombre - 1); }
   segui() {                                   // l'ombra e la profondità stanno dietro allo sprite
-    this.ombra.setPosition(Math.round(this.x), this.y);
-    this.sprite.setDepth(PIANI.unita + this.y);
+    const terra = this.y + this.quota;
+    this.ombra.setPosition(Math.round(this.x), terra);
+    this.sprite.setDepth(PIANI.unita + terra);
+    if (this.scarto) {                        // il colpo lo sposta di qualche pixel e subito torna
+      this.scarto = Math.abs(this.scarto) < 1 ? 0 : this.scarto * 0.8;
+      this.poggia();
+      this.sprite.displayOriginX -= Math.round(this.scarto);
+    }
     if (this.cupola?.visible) this.seguiCupola();
     if (this.faro?.visible) this.seguiFaro();
   }
   async rientra() {
     if (this.vivo && (this.x !== this.casa.x || this.y !== this.casa.y)) await this.vai(this.casa.x, this.casa.y, 170);
+    if (this.stanza.regia.voltati.has(this)) this.stanza.regia.volta(this, false);
   }
   colpito() {
     this.anima('colpito');
@@ -166,6 +179,7 @@ class Stanza extends Phaser.Scene {
     this.creaPolvere();
     this.pannello = new Pannello(this);
     this.partita = new Partita(this, this.pannello);
+    this.regia = new Regia(this);
     this.introduzione = new Introduzione(this);
     this.parata = new Parata(this);
     this.qte = new Qte(this);
@@ -242,6 +256,7 @@ class Stanza extends Phaser.Scene {
   update(tempo, passo) {
     this.parata.scorri(passo);
     this.qte.scorri(passo);
+    this.regia.scorri(passo);
     const s = Math.min(passo, 50) / 1000;
     const { inquadra: [vx, vy], largo, cima, scena } = this.formato;
     if (!this.fermi.matches) {
@@ -275,6 +290,7 @@ class Stanza extends Phaser.Scene {
 
   // --- Personaggi ------------------------------------------------------
   svuota() {
+    this.regia.togli();
     for (const a of this.attori.values()) a.distruggi();
     this.attori.clear();
     this.trono?.destroy();
@@ -343,94 +359,10 @@ class Stanza extends Phaser.Scene {
     return new Promise(r => e.play(nome).once('animationcomplete', () => { e.destroy(); r(); }));
   }
 
-  // Arriva accanto al bersaglio e colpisce
-  async mischia(chi, b) {
-    await chi.vai(b.x - chi.verso * (chi.a.fianco + b.a.fianco), b.y + 1, 200);
-    await chi.attacca();
-    Effetti.fai('fendente');
-  }
-
-  async tiro(chi, b, m) {
-    await chi.attacca();
-    Effetti.fai('freccia');
-    const { largo, piedi, bocca } = chi.a, [bx, by] = bocca || [largo * 0.8, piedi[1] / 2];
-    const da = { x: chi.x + (bx - piedi[0]) * chi.verso, y: chi.y - piedi[1] + by }, a = b.petto;
-    const nome = chi.a.proiettile || 'freccia', tinta = m.tinta || chi.a.tinta;
-    const f = this.add.sprite(da.x, da.y, ASPETTO.effetti[nome].foglio).setDepth(PIANI.sopraLuci).setFlipX(chi.verso < 0).play(nome);
-    if (tinta) f.setTint(tinta);
-    f.setRotation(Math.atan2((a.y - da.y) * chi.verso, Math.abs(a.x - da.x)));
-    const luce = this.luci.accendi(f, ASPETTO.luci.freccia, m.luce);
-    await this.muovi(f, { x: a.x - chi.verso * 6, y: a.y }, Math.abs(a.x - da.x) * 0.75, 'Linear');
-    this.luci.spegni(luce);
-    f.destroy();
-  }
-
-  async spazzata(chi, bersagli) {
-    const cx = bersagli.reduce((t, b) => t + b.x, 0) / bersagli.length, cy = bersagli.reduce((t, b) => t + b.y, 0) / bersagli.length;
-    const vicino = chi.eroe ? Math.min(...bersagli.map(b => b.x - b.a.fianco)) - 27 : Math.max(...bersagli.map(b => b.x + b.a.fianco)) + 27;
-    await chi.vai(vicino, cy, 220);
-    await chi.attacca();
-    Effetti.fai('giro');
-    this.luci.lampo(cx, cy - 20, ASPETTO.luci.colpoForte, 'calda', 420);
-    this.effetto('spazzata', cx, cy - 12);
-    this.scossa(3);
-  }
-
-  // La Sacerdotessa e il negromante alzano il bastone e la luce scende su chi aiutano
-  async aiuto(chi, b, { luce, segno }) {
-    await chi.attacca();
-    Effetti.fai('luce');
-    this.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpoForte, luce, 520);
-    if (segno) this.effetto(segno, b.x, b.y - 26);
-    else if (luce === 'calda') this.effetto('impatto', b.x, b.petto.y - 14);
-  }
-  // Il Guardiano di pietra pianta i pugni a terra: non va da nessuna parte e non attacca
-  async posa(chi, { luce, segno, scossa }) {
-    Effetti.fai('posa');
-    this.scossa(scossa);
-    this.luci.lampo(chi.x, chi.petto.y, ASPETTO.luci.colpoForte, luce, 520);
-    await this.effetto(segno, chi.x, chi.y - 26);
-  }
-  // Il fuoco sale sotto a ogni bersaglio, uno dopo l'altro
-  async vampata(chi, bersagli, { luce, forte }) {
-    await chi.attacca();
-    Effetti.fai('fiamma');
-    this.scossa(forte ? 7 : 4);
-    this.luci.lampo(chi.x, chi.petto.y, ASPETTO.luci.colpoForte, luce, 500);
-    for (const b of bersagli) {
-      this.luci.lampo(b.x, b.petto.y, ASPETTO.luci[forte ? 'colpoForte' : 'colpo'], 'calda', 500);
-      this.effetto('vampata', b.x, b.y - 26);
-      await this.pausa(90);
-    }
-    await this.pausa(120);
-  }
-  // Il vetro, i tizzoni del Fuochista o un sacco di sabbia cadono su ogni bersaglio, uno dopo l'altro
-  async schegge(chi, bersagli, { luce, forte, segno = 'schegge', suono = 'schegge' }) {
-    await chi.attacca();
-    Effetti.fai(suono);
-    for (const b of bersagli) {
-      this.luci.lampo(b.x, b.petto.y, ASPETTO.luci[forte ? 'colpoForte' : 'colpo'], luce, 450);
-      this.effetto(segno, b.x, b.y - 30);
-      await this.pausa(forte ? 110 : 80);
-    }
-    this.scossa(forte ? 6 : 2);
-    await this.pausa(170);
-  }
-  async rete(chi, b, { luce }) {
-    await chi.attacca();
-    Effetti.fai('rete');
-    this.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpo, luce, 300);
-    this.effetto('rete', b.x, b.y - 22);
-    await this.pausa(230);
-  }
-  // Il verdetto: chi lo chiede alza l'arma, e la risposta degli spalti cade su tutti
-  async boato(chi, bersagli, { luce }) {
-    await chi.attacca();
-    Effetti.fai('folla');
-    this.scossa(8);
-    this.petali();
-    for (const b of bersagli) { this.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpoForte, luce, 500); this.effetto('onda', b.x, b.y); }
-    await this.pausa(160);
+  // Una mossa: la sua scena, o quella del modo di chi la usa
+  mossa(id, chi, bersagli, m) {
+    const modo = m.modo || chi.a.modo;
+    return (MOSSE[id] || MODI[modo === 'mischia' && bersagli.length > 1 ? 'spazzata' : modo] || MODI.mischia)({ G: this.regia, S: this, chi, b: bersagli[0], bersagli, m, tinte: tinteDi(chi, m) });
   }
   // Chi si fa acclamare resta al suo posto: gli spalti gli lanciano i petali
   async acclama(chi) {
@@ -443,7 +375,9 @@ class Stanza extends Phaser.Scene {
     await chi.attacca();
     Effetti.fai('carica');
     this.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpoForte, 'rossa', 600);
-    this.effetto('onda', b.x, b.y);
+    this.regia.taglio(chi.x, chi.petto.y, b.x, b.petto.y, 9, C.sangue, { dura: 420 });
+    this.regia.onda(b.x, b.y, 70, [0xffffff, 0xe03a3c], { dura: 420 });
+    this.regia.mirino(b, [0xe03a3c, 0xffffff], { dura: 620, a: b.a.fianco + 6 });
     this.scossa(4);
   }
   // Una manciata di petali: addosso a qualcuno, oppure su tutta la pista
@@ -463,37 +397,44 @@ class Stanza extends Phaser.Scene {
     await chi.attacca();
   }
 
-  // Il colpo che arriva, uguale per tutti: scossa, lampo di luce, scintilla
-  impatto(b, { luce = 'calda', forte = false } = {}) {
-    const p = b.petto;
+  /* Il colpo che arriva, uguale per tutti: scossa, lampo di luce, scintille che volano dalla parte opposta a chi colpisce e un passo indietro.
+     spinge: no per i danni che non vengono da un colpo, come il fuoco o le ferite. critico: tutto si ferma per un attimo */
+  impatto(b, { luce = 'calda', forte = false, critico = false, spinge = true } = {}) {
+    const p = b.petto, G = this.regia, R = ASPETTO.regia.impatto, via = -b.verso, colori = C[R.colori[luce] || 'neutro'];
     if (b.vivo) b.colpito();
     this.luci.lampo(p.x, p.y, ASPETTO.luci[forte ? 'colpoForte' : 'colpo'], luce, forte ? 420 : 300);
     this.effetto('impatto', p.x, p.y);
     this.scossa(forte ? 4 : 2);
+    if (!spinge) return;
+    if (b.vivo && !this.fermi.matches) b.scarto = via * R.scarto[forte ? 1 : 0];
+    G.sprizza(p.x, p.y, { quanti: forte ? 14 : 7, colori, forza: forte ? 260 : 170, verso: via > 0 ? -25 : -155, apertura: 100, dura: forte ? 520 : 380, misura: forte ? 4 : 3, suolo: b.y });
+    if (!critico) return;
+    G.onda(p.x, p.y, 52, [0xffd45a], { schiaccia: 1, dura: 300, spesso: 5 });
+    G.pausa(R.prima).then(() => G.fermo(R.fermo));   // non subito: prima si deve vedere la lama
+  }
+  // Chi cade: i nemici si sfaldano, un boss si porta dietro tutta la stanza
+  cade(a) {
+    const G = this.regia, R = ASPETTO.regia.caduta, p = a.petto, capo = !a.eroe && ['capo', 'coppia'].includes(a.posto.gruppo), colori = a.eroe ? C.neutro : R.colori;
+    a.muori();
+    G.sprizza(p.x, p.y, { quanti: capo ? 60 : a.eroe ? 8 : 22, colori, forza: capo ? 260 : 130, peso: -40, dura: capo ? 1200 : 800, misura: capo ? 5 : 3, sparsi: a.a.fianco });
+    G.pausa(ASPETTO.regia.caduta.terra).then(() => G.polvere(a.x, a.y + 2, a.a.fianco * 1.8, C.polvere, { misura: capo ? 1.2 : 0.7, dura: 440, quanti: 8 }));
+    if (!capo) return;
+    this.scossa(12);
+    G.bagliore(p.x, p.y, 110, C.oro, { dura: 520, punte: 8 });
+    for (let i = 0; i < 3; i++) G.onda(a.x, a.y, 190, [0xffffff, 0xffd45a], { dura: 620, spesso: 12 - i * 3, dopo: i * 130 });
+    G.pausa(110).then(() => G.fermo(R.fermo));
   }
 
-  /* Fuoco incrociato: la stanza si spegne, passa la fascia con il nome, John scatta mentre Jane tira,
-     e i due colpi si incontrano sul bersaglio. Finisce nell'istante dell'impatto. */
-  // Le ulti senza un bersaglio da scegliere: la stanza si spegne, poi la luce arriva su tutti insieme.
-  // segno: l'effetto su ognuno. vicini: chi la lancia si mette schiena contro schiena
-  async ultiCorale(chi, ids, bersagli, nome, { luce, scossa, segno = 'onda', vicini }) {
-    const torcia = this.torcia.forza;
-    this.luci.buio = ASPETTO.luci.buioUlti;
-    this.luci.giorno = false;
-    this.torcia.forza = 0.45;
+  /* Una ulti: chi la lancia si presenta a tutto schermo, la stanza lascia il posto a un fondale e la scena è quella di coreografie.js.
+     Finisce nell'istante del colpo; il fondale resta ancora un momento, così i danni si vedono lì sopra */
+  async ulti(id, tutti, ids, bersagli, nome, m) {
+    const G = this.regia, { fondale, scena } = ULTI[id] || ULTI.comune, tavola = { G, S: this, chi: tutti[0], tutti, b: bersagli[0], bersagli, m };
     this.guarda('centro');
-    await this.fascia(nome, ids);
-    if (vicini) {
-      const x = Math.round(chi.reduce((t, a) => t + a.x, 0) / chi.length), y = Math.max(...chi.map(a => a.y));
-      await Promise.all(chi.map((a, i) => a.vai(x + (i ? -14 : 14), y, 200)));
-    }
-    await Promise.all(chi.map(a => a.attacca()));
-    for (const a of chi) this.luci.lampo(a.x, a.petto.y, ASPETTO.luci.ulti, 'ulti', 900);
-    if (scossa) this.scossa(scossa);
-    Effetti.fai(scossa ? 'schianto' : 'luce');
-    for (const b of bersagli) { this.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpoForte, luce, 700); this.effetto(segno, b.x, segno === 'onda' ? b.y : b.petto.y); }
-    this.time.delayedCall(700 / this.rapidita, () => { this.luci.buio = this.buio; this.luci.giorno = this.giorno; this.torcia.forza = torcia; });
-    await this.pausa(200);
+    G.muto = true;
+    await G.presenta(nome, ids, () => fondale(G, tavola));
+    await scena(tavola);
+    G.muto = false;
+    G.resta(ASPETTO.regia.dopo);
   }
   // Big Bang: un punto di luce in mezzo ai nemici, un attimo di silenzio, poi tre anelli pieni che si allargano su tutti
   async bigBang(bersagli) {
@@ -504,6 +445,9 @@ class Stanza extends Phaser.Scene {
     Effetti.fai('schianto'); Effetti.fai('esplode');
     this.scossa(B.scossa);
     this.luci.lampo(x, y, ASPETTO.luci.ulti, 'ulti', 1000);
+    this.regia.bagliore(x, y, 130, C.oro, { dura: 460, punte: 8 });
+    this.regia.sprizza(x, y, { quanti: 40, colori: B.colori, forza: 360, dura: 900, misura: 5 });
+    this.regia.pausa(110).then(() => this.regia.fermo(90));
     const anelli = this.add.graphics().setDepth(PIANI.sopraLuci), stato = { r: 0 };
     const disegna = () => {
       anelli.clear();
@@ -515,50 +459,5 @@ class Stanza extends Phaser.Scene {
     this.muovi(stato, { r: B.raggio, onUpdate: disegna }, B.dura, 'Cubic.easeOut').then(() => anelli.destroy());
     for (const b of bersagli) { this.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpoForte, 'calda', 700); this.effetto('vampata', b.x, b.y - 26); this.effetto('onda', b.x, b.y); }
     await this.pausa(260);
-  }
-  async fuocoIncrociato(lui, lei, b, nome) {
-    const torcia = this.torcia.forza;
-    this.luci.buio = ASPETTO.luci.buioUlti;
-    this.luci.giorno = false;
-    this.torcia.forza = 0.45;
-    this.guarda('centro');
-    await this.fascia(nome);
-    const tira = this.tiro(lei, b, { luce: 'fredda', tinta: 0x9fd8ff });
-    await lui.vai(b.x - b.a.fianco - 53, b.y + 1, 170);
-    await Promise.all([lui.attacca(), tira]);
-    lui.vai(b.x + 40, b.y + 1, 110);          // attraversa il bersaglio
-    const p = b.petto;
-    this.luci.lampo(p.x, p.y, ASPETTO.luci.ulti, 'ulti', 900);
-    Effetti.fai('schianto');
-    this.effetto('incrocio', p.x, p.y);
-    this.effetto('onda', b.x, b.y);
-    this.scossa(8);
-    this.time.delayedCall(700 / this.rapidita, () => { this.luci.buio = this.buio; this.luci.giorno = this.giorno; this.torcia.forza = torcia; });
-    await this.pausa(160);
-  }
-
-  // Due fasce piene che entrano dai lati, con i ritratti e il nome della mossa
-  // chi: uno per metà della fascia; con un personaggio solo la fascia è tutta sua
-  async fascia(nome, chi = ['lui', 'lei']) {
-    Effetti.fai('ulti', { storto: 0 });
-    const { largo, fascia: { y, scala, ritratto } } = this.formato, c = this.add.container(0, 0).setScrollFactor(0).setDepth(PIANI.scritte);
-    const meta = (colore, id, da, yy) => {
-      const g = this.add.container(da, yy);
-      g.add(this.add.rectangle(0, 0, largo, 36, colore).setOrigin(0));
-      g.add(this.add.rectangle(0, da < 0 ? 0 : 34, largo, 2, 0xffffff).setOrigin(0));
-      if (id) g.add(this.add.image(da < 0 ? ritratto : largo - ritratto, 36, ASPETTO.unita[id].foglio, 'testa').setOrigin(0.5, 1).setScale(da < 0 ? 2 : -2, 2).setCrop(0, 0, 20, 18));
-      c.add(g);
-      return g;
-    };
-    const solo = chi.length < 2 && Phaser.Display.Color.HexStringToColor(D.personaggi[chi[0]].colore).color;
-    const su = meta(solo || 0xb9482f, chi[0], -largo, y), giu = meta(solo || 0x2f5fae, chi[1], largo, y + 36);
-    await Promise.all([this.muovi(su, { x: 0 }, 180), this.muovi(giu, { x: 0 }, 180)]);
-    const t = this.pannello.scritta(largo / 2, y + 36, nome, 0xffffff, scala).setOrigin(0.5);
-    const ombra = this.pannello.scritta(largo / 2 + scala, y + 36 + scala, nome, 0x14111c, scala).setOrigin(0.5);
-    c.add([ombra, t]);
-    await this.pausa(520);
-    t.destroy(); ombra.destroy();
-    await Promise.all([this.muovi(su, { x: largo }, 130), this.muovi(giu, { x: -largo }, 130)]);
-    c.destroy();
   }
 }

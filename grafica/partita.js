@@ -143,6 +143,7 @@ class Partita {
     this.pannello.interrompiTurni();
     this.stanza.parata.chiudi();
     this.stanza.qte.togli();
+    this.stanza.regia.togli();
     this.scelta = this.anteprima = this.diTurno = null;
     this.ultiChiesta = null; this.occupato = false;
   }
@@ -461,7 +462,9 @@ class Partita {
   async mostra(eventi) {
     const giro = this.giro;
     this.colpo = {};
+    this.mancano = 0;                         // quanti bersagli di una ulti devono ancora vedere il loro danno: fino ad allora si corre, e il fondale resta
     for (const ev of eventi) {
+      if (this.mancano > 0) this.stanza.regia.resta(ASPETTO.regia.dopo);
       if (ev.cambi) Object.assign(this.vista.get(ev.id), ev.cambi);
       Effetti.evento(ev, { colpo: this.colpo, lato: this.vista.get(ev.id)?.lato });
       const scena = this['ev_' + ev.tipo];    // un evento sconosciuto non ferma il gioco: lo stato si riallinea dopo
@@ -475,19 +478,9 @@ class Partita {
   elenco(ids) { return ids.map(id => this.nome(id)).join(', '); }
 
   // Chi attacca, come e con che luce: lo decide ASPETTO
-  async assalto(id, bersagli, mossa) {
-    const chi = this.attore(id), obiettivi = bersagli.map(b => this.attore(b)), m = { luce: 'calda', ...ASPETTO.mosse[mossa] };
-    const modo = m.modo || chi.a.modo;
-    this.colpo = m;
-    if (modo === 'vampata') return this.stanza.vampata(chi, obiettivi, m);
-    if (modo === 'spazzata' || (obiettivi.length > 1 && modo === 'mischia')) return this.stanza.spazzata(chi, obiettivi);
-    if (modo === 'schegge') return this.stanza.schegge(chi, obiettivi, m);
-    if (modo === 'rete') return this.stanza.rete(chi, obiettivi[0], m);
-    if (modo === 'boato') return this.stanza.boato(chi, obiettivi, m);
-    if (modo === 'posa') return this.stanza.posa(chi, m);
-    if (modo === 'aiuto') return this.stanza.aiuto(chi, obiettivi[0], m);
-    if (modo === 'tiro') return this.stanza.tiro(chi, obiettivi[0], m);
-    return this.stanza.mischia(chi, obiettivi[0]);
+  assalto(id, bersagli, mossa) {
+    this.colpo = { luce: 'calda', ...ASPETTO.mosse[mossa] };
+    return this.stanza.mossa(mossa, this.attore(id), bersagli.map(b => this.attore(b)), this.colpo);
   }
 
   ev_turno(ev) {
@@ -555,15 +548,12 @@ class Partita {
   }
   ev_ulti(ev) {
     this.stanza.qte.lancia(ev.ulti);
-    if (!this.conMira(ev.ulti)) {             // di un compagno solo, o di John e Jane senza scegliere un bersaglio
-      const chi = ev.id ? [ev.id] : ['lui', 'lei'];
-      this.dico(() => ev.id ? this.t('ui.azione', { chi: this.nome(ev.id), mossa: this.nomeMossa(ev.ulti) }) : this.t('ui.ultiInsieme', { mossa: this.nomeMossa(ev.ulti) }));
-      this.colpo = { ...ASPETTO.mosse[ev.ulti] };
-      return this.stanza.ultiCorale(chi.map(id => this.attore(id)), chi, ev.bersagli.map(b => this.attore(b)), this.nomeMossa(ev.ulti).toUpperCase(), this.colpo);
-    }
-    this.dico(() => this.t('ui.ulti', { mossa: this.nomeMossa(ev.ulti), bersagli: this.elenco(ev.bersagli) }));
-    this.colpo = { luce: 'ulti', forte: true };
-    return this.stanza.fuocoIncrociato(this.attore('lui'), this.attore('lei'), this.attore(ev.bersagli[0]), this.nomeMossa(ev.ulti).toUpperCase());
+    const chi = ev.id ? [ev.id] : ['lui', 'lei'], mossa = this.nomeMossa(ev.ulti);   // di un compagno solo, o di John e Jane
+    this.dico(() => this.conMira(ev.ulti) ? this.t('ui.ulti', { mossa: this.nomeMossa(ev.ulti), bersagli: this.elenco(ev.bersagli) })
+      : ev.id ? this.t('ui.azione', { chi: this.nome(ev.id), mossa: this.nomeMossa(ev.ulti) }) : this.t('ui.ultiInsieme', { mossa: this.nomeMossa(ev.ulti) }));
+    this.colpo = { ...(this.conMira(ev.ulti) && { luce: 'ulti', forte: true }), ...ASPETTO.mosse[ev.ulti] };
+    if (D.ulti[ev.ulti].bersaglio !== 'coppia') this.mancano = ev.bersagli.length;
+    return this.stanza.ulti(ev.ulti, chi.map(id => this.attore(id)), chi, ev.bersagli.map(b => this.attore(b)), mossa.toUpperCase(), this.colpo);
   }
   ev_danno(ev) {
     const b = this.attore(ev.id), c = ASPETTO.colori;
@@ -572,18 +562,22 @@ class Partita {
     if (ev.condanna) this.colpo = { luce: 'rossa', forte: true };
     if (ev.ferita || ev.eco) this.colpo = { luce: ev.eco ? 'fredda' : 'rossa' };
     if (ev.fuoco) { this.colpo = { luce: 'rossa' }; this.stanza.effetto('fiammella', b.x, b.y - 18); }
-    this.stanza.impatto(b, { ...this.colpo, forte: this.colpo.forte || ev.critico });
+    this.stanza.impatto(b, { ...this.colpo, forte: this.colpo.forte || ev.critico, critico: ev.critico && !this.mancano,
+      spinge: !(ev.fuoco || ev.ferita || ev.eco || ev.cerone) });
     if (ev.assorbito && !ev.valore) this.pannello.numero(b, this.t('ui.scudoPerso', ev), c.scudo);
     else this.pannello.numero(b, `−${ev.valore}${ev.critico ? '!' : ''}`, ev.critico ? c.oro : ev.vero ? c.intesa : ev.riflesso || ev.eco ? c.scudo : ev.fuoco || ev.esplosione || ev.ferita || ev.cerone || ev.condanna ? c.marchio : c.testo, ev.critico || this.colpo.forte);
     this.pannello.disegna();
-    return this.stanza.pausa(D.tempi.danno);
+    if (this.mancano > 0) this.mancano--;
+    return this.stanza.pausa(D.tempi.danno * this.fretta);
   }
+  get fretta() { return this.mancano > 0 ? 0.35 : 1; }   // una ulti contro tutti arriva quasi nello stesso momento
   ev_cura(ev) {
     const b = this.attore(ev.id);
     if (!b.vivo) b.rialza();
     this.stanza.segni('cura', b);
     this.pannello.numero(b, `+${ev.valore}`, ASPETTO.colori.bene);
     this.pannello.disegna();
+    if (this.mancano > 0) this.mancano--;
     return this.stanza.pausa(D.tempi.stato);
   }
   ev_scudo(ev) {
@@ -600,7 +594,7 @@ class Partita {
     this.stanza.effetto('frantumi', b.x, b.petto.y);
     if (!ev.cambi.lastre) this.stanza.scossa(4);
     this.pannello.disegna();
-    return this.stanza.pausa(D.tempi.stato);
+    return this.stanza.pausa(D.tempi.stato * this.fretta);
   }
   // Gli scudi di luce: reggono, si rompono, tornano su. Se reggono a un colpo forte, la luce brucia tutto il party
   ev_scudoRegge(ev) {
@@ -761,6 +755,7 @@ class Partita {
     this.colpo = { ...ASPETTO.mosse.contro, forte: ev.esito === 'fallita' };
     await Promise.all(ev.da.map(id => this.attore(id).attacca()));
     Effetti.fai('fendente');
+    for (const id of ev.da) fendi(this.stanza.regia, this.attore(id), C.rosso, { r: 40, spesso: 16 });
     for (const id of ev.esito === 'fallita' ? [] : ev.chi) {
       const e = this.attore(id), perfetta = ev.esito === 'perfetta';
       this.stanza.luci.lampo(e.x + 12, e.petto.y, ASPETTO.luci[perfetta ? 'colpoForte' : 'colpo'], 'fredda', 420);
@@ -774,6 +769,8 @@ class Partita {
     this.dico(() => this.t('ui.rabbia', { chi: this.nome(ev.id) }));
     this.stanza.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpoForte, 'rossa', 600);
     this.stanza.effetto('vampata', b.x, b.y - 26);
+    this.stanza.regia.onda(b.x, b.y, 130, C.rosso.slice(1), { dura: 520, spesso: 10 });
+    this.stanza.regia.bagliore(b.x, b.petto.y, 70, C.rosso, { dura: 420, punte: 8 });
     this.stanza.scossa(4);
     return this.stanza.pausa(D.tempi.azione);
   }
@@ -781,17 +778,19 @@ class Partita {
     this.vista.set(ev.id, { ...ev.unita });
     const a = this.stanza.entra(ev.unita, this.gruppoDi(ev.unita));
     a.sorgi();
+    this.stanza.regia.crepe(a.x, a.y + 2, 46, { quante: 6, dura: 700, colori: [0x14111c, 0x7c839c] });
+    this.stanza.regia.pulviscolo(a.x, a.y, { colori: C.viola, quanti: 12, alto: 56, dura: 760 });
     this.stanza.luci.lampo(a.x, a.petto.y, ASPETTO.luci.colpo, this.stanza.tintaEvoca, 500);
     this.pannello.disegna();
     return this.stanza.pausa(D.tempi.azione * 1.4);
   }
   ev_morte(ev) {
-    this.attore(ev.id).muori();
+    this.stanza.cade(this.attore(ev.id));
     if (this.vista.get(ev.id).lato === 'eroi') this.dico(() => this.t('ui.cade', { chi: this.nome(ev.id) }));
     this.pannello.disegna();
     return this.stanza.pausa(D.tempi.morte * 1.6);
   }
-  ev_stato() { this.scaldano(); this.pannello.disegna(); return this.stanza.pausa(D.tempi.stato); }
+  ev_stato() { this.scaldano(); this.pannello.disegna(); return this.stanza.pausa(D.tempi.stato * this.fretta); }
   // Il morale cambia per tutti insieme: si dice una volta sola. Quando cala di un turno si aggiorna solo l'icona
   ev_sconforto(ev) {
     if (!ev.ultimo) return;
