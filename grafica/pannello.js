@@ -208,7 +208,7 @@ class Pannello extends Mattoni {
     if (!ondata && !tomba && x + l0() > dopo - 2) testi[0][0] = `${piano}/${R.pianiDi(regione).length}`;   // un nome lungo non deve finire sotto ai pulsanti
     this.scheda(x, y, l0(), 20, C.fondo, C.bordo);
     testi.reduce((xx, [s, c]) => { this.testo(xx, y + 4, s, c); return xx + this.larga(s) + 8; }, x + 6);
-    const [bx, by, bl, ba] = F.buff, nome = tomba === R.PROVA ? p.tOmbra(tomba, 'inPalio') : tomba ? `+${p.stato.guadagni.essenzaOmbre || R.premioOmbra(p.progressi, tomba)}` : ondata ? p.t('ondate.oro', R.bottino(p.stato)) : p.t('ui.buff', { numero: buff.length }), l = this.larga(nome) + 18;
+    const [bx, by, bl, ba] = F.buff, nome = tomba === R.PROVA ? p.tOmbra(tomba, 'inPalio') : tomba ? `+${p.stato.guadagni.essenzaOmbre || R.premioOmbra(p.progressi, tomba)}` : ondata ? p.breve(R.bottino(p.stato).oro) : p.t('ui.buff', { numero: buff.length }), l = this.larga(nome) + 18;
     this.scheda(bx, by, bl, ba, C.scheda, C.bordo);
     this.icona(bx + Math.floor((bl - l) / 2), by + 7, tomba === R.PROVA ? 'stella' : tomba ? 'essenza' : ondata ? 'oro' : 'buff');
     this.testo(bx + Math.floor((bl - l) / 2) + 18, by + 8, nome);

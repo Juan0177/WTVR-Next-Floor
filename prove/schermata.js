@@ -24,7 +24,7 @@ function schermata(lingua, largo, alto, disegna, nomi = {}, tocca = true) {
     stanza: { formato: ASPETTO.formati[alto > largo ? 'verticale' : 'orizzontale'].disponi(largo, alto) } });
   p.squadra = p.squadraNuova();
   Object.assign(p.squadra.nomi, nomi);
-  const S = Object.assign(Object.create(Schermate.prototype), { partita: p, add, cache, luogo: 'torre', scorre: 0, velocita: 0, massimo: 0, spiegazione: { aperta: null }, taglio: Object.assign(finto(), { x: 0, y: 0, width: largo, height: alto }), sopra: finto(), torreVista: finto() });
+  const S = Object.assign(Object.create(Schermate.prototype), { partita: p, add, cache, luogo: 'torre', scorre: 0, scorreX: 0, velocita: 0, velocitaX: 0, massimo: 0, massimoX: 0, zoom: 1, spiegazione: { aperta: null }, taglio: Object.assign(finto(), { x: 0, y: 0, width: largo, height: alto }), sopra: finto(), torreVista: finto() });
   S.cornice = new Segnato(S); S.corpo = new Segnato(S);
   S.rifai = () => { S.cornice.ripulisci(0, 0, largo); S.corpo.ripulisci(8, 45, S.corpo.spazio ?? largo - 16); disegna(S); };
   return S;

@@ -452,9 +452,9 @@ const ASPETTO = {
   // Lo skill tree è un ventaglio di archi, uno per anello: il primo in basso, al centro. tab: altezza delle tab, anche nel negozio e dalla strega, larghezza minima di una in verticale e delle frecce ai lati;
   // sotto e lato: spazio per la spiegazione del nodo, in verticale e in orizzontale; raggi: del cerchio di un nodo grande e di uno piccolo, dal più comodo al più stretto; vicini: spazio che resta tra due cerchi;
   // margine: dai bordi; anelli: quanti se ne contano almeno, così all'inizio i nodi non sono lontanissimi; angoli: metà apertura del ventaglio, in gradi, la più larga e la più stretta; stira: quanto si può allungare in altezza;
-  // primo: a che punto del raggio sta il primo anello; tocco: quanto lontano dal centro di un nodo vale ancora un tocco; linea: il colore degli archi appena accennati; statistiche e icone: l'icona dei nodi di sole statistiche e quella di ogni altro nodo
+  // primo: a che punto del raggio sta il primo anello; tocco: quanto lontano dal centro di un nodo vale ancora un tocco; linea: il colore degli archi appena accennati; zoom: fin dove si ingrandisce, e quanto a ogni tocco di pulsante; statistiche e icone: l'icona dei nodi di sole statistiche e quella di ogni altro nodo
   albero: { tab: { verticale: 50, orizzontale: 32, minima: 36, freccia: 34 }, sotto: 146, lato: 256,
-    raggi: [[18, 12], [16, 11], [14, 10], [12, 9]], vicini: 5, margine: 6, anelli: 4, angoli: [78, 38], stira: [0.75, 2.4], primo: [0.3, 0.36, 0.42, 0.24], tocco: 24, linea: 0x363c5a,
+    raggi: [[18, 12], [16, 11], [14, 10], [12, 9]], vicini: 5, margine: 6, anelli: 4, angoli: [78, 38], stira: [0.75, 2.4], primo: [0.3, 0.36, 0.42, 0.24], tocco: 24, linea: 0x363c5a, zoom: { massimo: 3, passo: 1.5 },
     statistiche: { attacco: 'mischia', vita: 'cura', critico: 'stella', dannoCritico: 'carica', cure: 'benedizione' }, icone: {
     affondoLetale: 'mischia', guardiaDoppia: 'scudo', spazzataDoppia: 'mischia',
     marchioDoppio: 'marchio', frecciaPunto: 'tiro', coperturaDoppia: 'tiro',
@@ -486,7 +486,7 @@ const ASPETTO = {
 
 // Dove sta ogni nodo del ventaglio. nodi: [{ anello, casella, piccolo }], con la casella da -3 a 3.
 // Tra le forme in cui due nodi non si toccano mai sceglie i cerchi più grandi, poi il ventaglio più aperto. Se in quell'altezza non ce n'è nessuna si allunga, e si scorre.
-// Restituisce { alto, grande, piccolo, punto(anello, casella) }: le ultime caselle possono avere la virgola, per disegnare gli archi
+// Restituisce { alto, grande, piccolo, punto(anello, casella, zoom) }: le caselle possono avere la virgola, per disegnare gli archi
 ASPETTO.albero.ventaglio = (largo, alto, nodi) => {
   const { raggi, vicini, margine, anelli, angoli: [aperto, chiuso], stira, primo } = ASPETTO.albero;
   const ultimo = Math.max(anelli, ...nodi.map(n => n.anello + 1)) - 1, cima = Math.max(...nodi.map(n => n.anello));
@@ -499,7 +499,7 @@ ASPETTO.albero.ventaglio = (largo, alto, nodi) => {
     const ky = Math.max(stira[0], Math.min(stira[1], libera / (Math.max(...estremi, R(ultimo) * (cima < ultimo ? 0.9 : 0)) - giu)));
     if ((Math.max(...estremi) - giu) * ky > libera + 1) return null;
     const base = alto - margine - grande + giu * ky;
-    const punto = (anello, casella) => ({ x: Math.round(largo / 2 + R(anello) * Math.sin(a * casella / 3)), y: Math.round(base - R(anello) * Math.cos(a * casella / 3) * ky) });
+    const punto = (anello, casella, zoom = 1) => ({ x: Math.round((largo / 2 + R(anello) * Math.sin(a * casella / 3)) * zoom), y: Math.round((base - R(anello) * Math.cos(a * casella / 3) * ky) * zoom) });
     const posti = nodi.map(n => ({ ...punto(n.anello, n.casella), r: raggio(n) }));
     if (posti.some((p, i) => posti.some((q, j) => j < i && Math.hypot(p.x - q.x, p.y - q.y) < p.r + q.r + vicini))) return null;
     return { alto, grande, piccolo, gradi, ky, punto };

@@ -14,15 +14,22 @@ class Foglio extends Mattoni {
   // Un cerchio pieno, a righe di pixel interi: r è il raggio, il centro è un pixel
   tondo(x, y, r, colore) {
     this.fondo.fillStyle(colore);
-    for (let d = -r; d <= r; d++) { const l = Math.floor(Math.sqrt(r * r + r * 0.8 - d * d)); this.fondo.fillRect(x - l, y + d, l * 2 + 1, 1); }
+    const largo = d => Math.floor(Math.sqrt(r * r + r * 0.8 - d * d));
+    for (let d = -r, da = d; d <= r; d++) if (d === r || largo(d + 1) !== largo(d)) { this.fondo.fillRect(x - largo(d), y + da, largo(d) * 2 + 1, d - da + 1); da = d + 1; }
   }
   // Una linea che passa per i punti, spessa quanto si vuole, senza bordi sfumati
   tratto(punti, colore, spesso = 1) {
     const meta = Math.floor(spesso / 2);
     this.fondo.fillStyle(colore);
     punti.slice(1).forEach((b, i) => {
-      const a = punti[i], passi = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y), 1);
-      for (let k = 0; k <= passi; k++) this.fondo.fillRect(Math.round(a.x + (b.x - a.x) * k / passi) - meta, Math.round(a.y + (b.y - a.y) * k / passi) - meta, spesso, spesso);
+      const a = punti[i], passi = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y), 1), sta = k => ({ x: Math.round(a.x + (b.x - a.x) * k / passi), y: Math.round(a.y + (b.y - a.y) * k / passi) });
+      // I passi sulla stessa riga o sulla stessa colonna sono un rettangolo solo
+      for (let k = 0, da = sta(0); k <= passi; k++) {
+        const qui = sta(k), poi = k < passi && sta(k + 1);
+        if (poi && (poi.x === da.x || poi.y === da.y)) continue;
+        this.fondo.fillRect(Math.min(da.x, qui.x) - meta, Math.min(da.y, qui.y) - meta, Math.abs(qui.x - da.x) + spesso, Math.abs(qui.y - da.y) + spesso);
+        da = poi;
+      }
     });
   }
   titolo(testo, colore = ASPETTO.colori.oro) {
@@ -118,9 +125,8 @@ class Schermate extends Phaser.Scene {
     this.avviso = null;                       // chiave di TESTI, se il salvataggio ha un problema
     this.nota = null;                         // { chiave, valori, male }: esito dell'ultimo file, si vede una volta nel menu
     this.base = 'titolo';                     // da dove si è aperto il menu: 'titolo' o 'villaggio'
-    this.scorre = 0;
-    this.massimo = 0;
-    this.velocita = 0;
+    Object.assign(this, { scorre: 0, scorreX: 0, massimo: 0, massimoX: 0, velocita: 0, velocitaX: 0 });   // di lato si scorre solo lo skill tree ingrandito
+    this.zoom = 1;                            // quanto è ingrandito lo skill tree: a 1 si vede tutto
     this.cornice = new Foglio(this, 10);
     this.corpo = new Foglio(this, 10);
     this.spiegazione = new Nota(this, 40);
@@ -143,34 +149,51 @@ class Schermate extends Phaser.Scene {
   // --- Tocco e scorrimento ---------------------------------------------
   creaTocchi() {
     this.zona = this.add.zone(0, 0, 10, 10).setOrigin(0).setInteractive();
-    let giu = null;
+    let giu = null, pizzico = null;
+    // Due dita sullo skill tree: il punto dell'albero che sta in mezzo a loro resta lì in mezzo
+    const dita = () => [this.input.pointer1, this.input.pointer2].filter(p => p?.isDown), tra = ([a, b]) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, lontane: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)) });
     this.zona.on('pointerdown', p => {
       if (this.campo) { if (p.event.target === this.campo) return; this.campo.blur(); }   // un tocco fuori dal campo del nome lo chiude; quelli dentro sono suoi
-      giu = { y: p.y, ultimo: p.y, tempo: p.time, mosso: false };
-      this.velocita = 0;
+      giu = { x: p.x, y: p.y, ultimo: { x: p.x, y: p.y }, tempo: p.time, mosso: false };
+      this.velocita = this.velocitaX = 0;
+      pizzico = this.luogo === 'albero' && dita().length === 2 ? { ...tra(dita()), zoom: this.zoom, punto: this.puntoAlbero(tra(dita())) } : null;
     });
     this.zona.on('pointermove', p => {
       if (!giu || !p.isDown) { if (this.luogo === 'titolo') this.indica(this.cornice.tocca(p.x, p.y)?.voce); return; }
-      if (Math.abs(p.y - giu.y) > 5) giu.mosso = true;
+      if (pizzico && dita().length === 2) { const ora = tra(dita()); return this.zoomaA(pizzico.zoom * ora.lontane / pizzico.lontane, ora, pizzico.punto); }
+      if (Math.abs(p.y - giu.y) > 5 || (this.massimoX && Math.abs(p.x - giu.x) > 5)) giu.mosso = true;
       if (!giu.mosso) return;
-      this.velocita = (giu.ultimo - p.y) / Math.max(8, p.time - giu.tempo) * 1000;
-      this.vaiA(this.scorre + giu.ultimo - p.y);
-      giu.ultimo = p.y; giu.tempo = p.time;
+      const passo = Math.max(8, p.time - giu.tempo) / 1000, dx = giu.ultimo.x - p.x, dy = giu.ultimo.y - p.y;
+      this.velocita = dy / passo; this.velocitaX = dx / passo;
+      this.vaiA(this.scorre + dy, this.scorreX + dx);
+      giu.ultimo = { x: p.x, y: p.y }; giu.tempo = p.time;
     });
     // Si agisce al rilascio, e nello stesso istante: solo così il browser apre file, condivisione e schermo intero
     this.zona.on('pointerup', p => {
+      if (pizzico) {                          // il dito che resta continua a spostare l'albero, ma non tocca niente
+        const [resta] = dita();
+        pizzico = null;
+        giu = resta ? { x: resta.x, y: resta.y, ultimo: { x: resta.x, y: resta.y }, tempo: p.time, mosso: true } : null;
+        return;
+      }
       const g = giu;
       giu = null;
-      if (!g || g.mosso) { if (g && p.time - g.tempo > 80) this.velocita = 0; return; }
+      if (!g || g.mosso) { if (g && p.time - g.tempo > 80) this.velocita = this.velocitaX = 0; return; }
       if (this.spiegazione.aperta) return this.spiegazione.chiudi();
       const { x, y, width, height } = this.taglio;
       const dentro = p.x >= x && p.x < x + width && p.y >= y && p.y < y + height;
-      const t = this.cornice.tocca(p.x, p.y) || (dentro && this.corpo.tocca(p.x - x, p.y - y + this.scorre));
+      const t = this.cornice.tocca(p.x, p.y) || (dentro && this.corpo.tocca(p.x - x + this.scorreX, p.y - y + this.scorre));
       if (t) Effetti.tocco(t.azione);
     });
-    this.input.on('wheel', (p, sopra, dx, dy) => { if (this.luogo && !this.campo) this.vaiA(this.scorre + Math.sign(dy) * 42); });
+    this.input.on('wheel', (p, sopra, dx, dy) => {
+      if (!this.luogo || this.campo) return;
+      if (this.luogo !== 'albero') return this.vaiA(this.scorre + Math.sign(dy) * 42);
+      // Con ctrlKey arrivano due dita su un touchpad, a passi piccoli; Firefox conta a righe
+      const quanto = dy * (p.event?.deltaMode === 1 ? 33 : p.event?.ctrlKey ? 6 : 1);
+      this.zooma(Math.exp(-Math.max(-150, Math.min(150, quanto)) * 0.0015), p);
+    });
     this.input.keyboard?.on('keydown-ESC', e => { if (!this.indietro && !this.spiegazione.aperta || this.tasto === e) return; this.tasto = e; this.spiegazione.aperta ? this.spiegazione.chiudi() : this.indietro(); });
-    this.input.keyboard?.on('keydown', e => { this.tastoTitolo(e); this.tastoTorre(e); this.tastoTomba(e); this.tastoTab(e); });
+    this.input.keyboard?.on('keydown', e => { this.tastoTitolo(e); this.tastoTorre(e); this.tastoTomba(e); this.tastoTab(e); this.tastoZoom(e); });
   }
   // Sul titolo si sceglie anche con le frecce e Invio
   indica(i) { if (i !== undefined && i !== this.voce) { this.voce = i; this.rifai(); } }
@@ -204,9 +227,30 @@ class Schermate extends Phaser.Scene {
     this.tasto = e;
     this.cambiaTab(passo);
   }
-  vaiA(y) {
+  tastoZoom(e) {
+    const { passo } = ASPETTO.albero.zoom, quanto = { '+': passo, '=': passo, '-': 1 / passo }[e.key];
+    if (quanto && this.luogo === 'albero' && !this.spiegazione.aperta && !e.ctrlKey && !e.metaKey) this.zooma(quanto);
+  }
+  // Lo skill tree ingrandito o rimpicciolito. verso: il punto dello schermo che resta fermo; senza, il nodo scelto se si vede, oppure il centro
+  zooma(quanto, verso) {
+    const { x, y, width, height } = this.taglio, dentro = p => p.x >= x && p.x < x + width && p.y >= y && p.y < y + height, nodo = this.corpo.tocchi.find(t => t.primo);
+    const suo = nodo && { x: x + nodo.x + nodo.l / 2 - this.scorreX, y: y + nodo.y + nodo.a / 2 - this.scorre }, qui = [verso, suo].find(p => p && dentro(p)) || { x: x + width / 2, y: y + height / 2 };
+    this.zoomaA(this.zoom * quanto, qui, this.puntoAlbero(qui));
+  }
+  // Quale punto dell'albero, misurato senza zoom, sta in quel punto dello schermo
+  puntoAlbero(p) { return { x: (p.x - this.taglio.x + this.scorreX) / this.zoom, y: (p.y - this.taglio.y + this.scorre) / this.zoom }; }
+  // Arriva a quello zoom con il punto dell'albero sotto a quello dello schermo. Si ridisegna una volta sola, al fotogramma dopo
+  zoomaA(zoom, qui, punto) {
+    this.zoom = Math.max(1, Math.min(ASPETTO.albero.zoom.massimo, zoom));
+    this.scorreX = punto.x * this.zoom - qui.x + this.taglio.x;
+    this.scorre = punto.y * this.zoom - qui.y + this.taglio.y;
+    this.velocita = this.velocitaX = 0;
+    this.daRifare = true;
+  }
+  vaiA(y, x = this.scorreX) {
     this.scorre = Math.max(0, Math.min(this.massimo, Math.round(y)));
-    this.taglio.setScroll(0, this.scorre);
+    this.scorreX = Math.max(0, Math.min(this.massimoX, Math.round(x)));
+    this.taglio.setScroll(this.scorreX, this.scorre);
     this.disegnaCursore();
   }
   disegnaCursore() {                          // la tacca a destra dice che c'è altro da leggere
@@ -220,9 +264,10 @@ class Schermate extends Phaser.Scene {
     this.torreVista.ignore(this.cursore);
   }
   update(tempo, passo) {
-    if (Math.abs(this.velocita) < 20 || this.input.activePointer.isDown) return;
-    this.vaiA(this.scorre + this.velocita * passo / 1000);
-    this.velocita *= 0.92;
+    if (this.daRifare) return this.rifai();
+    if (Math.hypot(this.velocita, this.velocitaX) < 20 || this.input.activePointer.isDown) return;
+    this.vaiA(this.scorre + this.velocita * passo / 1000, this.scorreX + this.velocitaX * passo / 1000);
+    this.velocita *= 0.92; this.velocitaX *= 0.92;
   }
 
   // --- Apertura --------------------------------------------------------
@@ -230,7 +275,8 @@ class Schermate extends Phaser.Scene {
     this.nota = nota;
     this.voce = 0;
     this.luogo = luogo;
-    this.velocita = 0;
+    this.velocita = this.velocitaX = this.scorreX = 0;
+    this.zoom = 1;
     this.vista = null;
     this.slotAperto = null;                   // nella scheda di un personaggio: di quale pezzo si vede cos'altro può mettersi
     this.scorre = 0;
@@ -242,6 +288,7 @@ class Schermate extends Phaser.Scene {
   rifai() {
     const nelBorgo = this.luogo === 'villaggio', aperta = !!this.luogo && !nelBorgo, F = this.partita.stanza.formato;   // al villaggio si cammina: ci pensa la scena del borgo
     this.indietro = this.cambiaTab = null;
+    this.daRifare = false;
     this.spiegazione.chiudi();
     if (nelBorgo) { this.base = 'villaggio'; this.regioneScelta = null; }   // davanti alla torre si riparte dalla zona più utile
     this.torreVista.setVisible(this.luogo === 'torre');
@@ -257,7 +304,7 @@ class Schermate extends Phaser.Scene {
     document.title = this.partita.t('grafica.titolo');
     this[this.luogo](this.corpo, this.partita);
   }
-  // Schermata intera: titolo e valute restano in cima, il resto scorre. area: dove scorre, se non è tutto lo spazio sotto al titolo
+  // Schermata intera: titolo e valute restano in cima, il resto scorre. area: dove scorre, se non è tutto lo spazio sotto al titolo; tutto: quanto è largo il contenuto, se di più
   pagina(titolo, riempi, indietro = 'villaggio', area = null) {
     const F = this.partita.stanza.formato, c = this.cornice, C = ASPETTO.colori, { progressi } = this.partita;
     c.fondo.fillStyle(C.fondo); c.fondo.fillRect(0, 0, F.largo, F.alto);
@@ -272,14 +319,14 @@ class Schermate extends Phaser.Scene {
     c.fondo.fillStyle(C.bordo); c.fondo.fillRect(0, 36, F.largo, 1);
     riempi();
     const q = area || { x: 0, y: 37, l: F.largo, a: F.alto - 37 };
-    this.taglia(q.x, q.y, q.l, q.a, this.corpo.y + 4);
+    this.taglia(q.x, q.y, q.l, q.a, this.corpo.y + 4, q.tutto);
   }
-  largoValute(p) { return this.cornice.larga(String(p.oro)) + this.cornice.larga(String(p.essenza)) + 48; }
+  largoValute(p) { return this.cornice.larga(this.partita.breve(p.oro)) + this.cornice.larga(this.partita.breve(p.essenza)) + 48; }
   valute(x, y) {
-    const c = this.cornice, C = ASPETTO.colori, { oro, essenza } = this.partita.progressi;
-    c.icona(x, y - 1, 'oro'); c.testo(x + 16, y + 1, String(oro), C.oro);
-    x += 26 + c.larga(String(oro));
-    c.icona(x, y - 1, 'essenza'); c.testo(x + 15, y + 1, String(essenza), C.essenza);
+    const c = this.cornice, C = ASPETTO.colori, { progressi } = this.partita, [oro, essenza] = [progressi.oro, progressi.essenza].map(n => this.partita.breve(n));
+    c.icona(x, y - 1, 'oro'); c.testo(x + 16, y + 1, oro, C.oro);
+    x += 26 + c.larga(oro);
+    c.icona(x, y - 1, 'essenza'); c.testo(x + 15, y + 1, essenza, C.essenza);
   }
   // Riquadro al centro dello schermo: dietro si continua a vedere la stanza. L'altezza segue il contenuto
   finestra(riempi) {
@@ -290,11 +337,12 @@ class Schermate extends Phaser.Scene {
     this.cornice.scheda(x, y, l, a, C.fondo, C.bordoVivo, this.cornice.fondo, 2);
     this.taglia(x + 2, y + 2, l - 4, a - 4, serve - 4);
   }
-  taglia(x, y, l, a, contenuto) {
+  taglia(x, y, l, a, contenuto, tutto = l) {
     this.taglio.setViewport(x, y, l, a);
     const F = this.partita.stanza.formato;
     this.sopra.setViewport(0, 0, F.largo, F.alto);
     this.massimo = Math.max(0, contenuto - a);
+    this.massimoX = Math.max(0, tutto - l);
     this.vaiA(this.scorre);
   }
 
@@ -538,6 +586,7 @@ class Schermate extends Phaser.Scene {
         scegli: ramo => { this.ramo = ramo; this.nodo = null; } });
       avviso.forEach((r, i) => c.centrata(0, tab + 6 + i * 14, largo, r, C.essenza));
       this.disegnaAlbero(f, nodi, area);
+      this.pulsantiZoom(c, F.largo - this.largoValute(pr) - 72);
       Object.assign(c, verticale ? { x: 8, y: F.alto - sotto + 6, largo: F.largo - 16 } : { x: F.largo - lato + 4, y: tab + 8, largo: lato - 12 });
       const { x, largo: l } = c, y = verticale ? F.alto - sotto - riga + 4 : F.alto - riga - 6;
       this.spiegaNodo(c, this.nodo);
@@ -591,13 +640,23 @@ class Schermate extends Phaser.Scene {
     });
     if (f) f.y += alto + 6;
   }
+  // Più e meno accanto alle valute: ci arrivano anche il dito e il controller
+  pulsantiZoom(c, x) {
+    const { passo, massimo } = ASPETTO.albero.zoom, C = ASPETTO.colori;
+    [[1 / passo, this.zoom <= 1], [passo, this.zoom >= massimo]].forEach(([quanto, spento], i) => {
+      const X = x + i * 32, meno = quanto < 1;
+      c.bottone(X, 4, 30, 28, '', () => this.zooma(quanto), { spento });
+      c.fondo.fillStyle(spento ? C.tenue : C.testo); c.fondo.fillRect(X + 10, 17, 10, 2);
+      if (!meno) c.fondo.fillRect(X + 14, 13, 2, 10);
+    });
+  }
   // Un ventaglio di archi, uno per anello, con tre raggi: ogni nodo è unito a quello che richiede, lungo l'arco se sta sullo stesso anello.
-  // I nodi piccoli sono quelli di sole statistiche. Dove sta ognuno lo decide ASPETTO.albero.ventaglio
+  // I nodi piccoli sono quelli di sole statistiche. Dove sta ognuno lo decide ASPETTO.albero.ventaglio; con lo zoom crescono distanze, cerchi e icone, sempre a pixel interi
   disegnaAlbero(f, nodi, area) {
-    const { partita: p } = this, pr = p.progressi, C = ASPETTO.colori, { tocco, linea } = ASPETTO.albero, anello = id => D.nodi[id].posto[0];
+    const { partita: p } = this, pr = p.progressi, C = ASPETTO.colori, { tocco, linea } = ASPETTO.albero, { zoom } = this, anello = id => D.nodi[id].posto[0];
     const forma = ASPETTO.albero.ventaglio(area.l, area.a, nodi.map(id => ({ anello: anello(id), casella: D.nodi[id].posto[1], piccolo: !!D.nodi[id].piccolo })));
-    const dove = Object.fromEntries(nodi.map(id => [id, { ...forma.punto(...D.nodi[id].posto), r: D.nodi[id].piccolo ? forma.piccolo : forma.grande }]));
-    const arco = (n, da, a) => Array.from({ length: 25 }, (_, i) => forma.punto(n, da + (a - da) * i / 24)), cima = Math.max(...nodi.map(anello));
+    const dove = Object.fromEntries(nodi.map(id => [id, { ...forma.punto(...D.nodi[id].posto, zoom), r: Math.round((D.nodi[id].piccolo ? forma.piccolo : forma.grande) * zoom) }]));
+    const arco = (n, da, a) => Array.from({ length: 25 }, (_, i) => forma.punto(n, da + (a - da) * i / 24, zoom)), alto = Math.round(forma.alto * zoom), cima = Math.max(...nodi.map(anello));
     const chiuso = id => !R.nodoAperto(pr, id) || !!R.nodoPrecedente(id) && !pr.nodi.includes(R.nodoPrecedente(id));
     // Gli anelli, appena accennati: anche quello che deve ancora arrivare
     for (let n = 0; n <= Math.min(cima + 1, Object.keys(D.regioni).length + 1); n++) f.tratto(n ? arco(n, -3, 3) : arco(n, -2, 2), linea, 1);
@@ -605,48 +664,53 @@ class Schermate extends Phaser.Scene {
     for (const id of nodi.filter(id => R.nodoPrecedente(id)).sort((a, b) => accese(a) - accese(b))) {   // quelle accese per ultime, così restano sopra
       const prima = R.nodoPrecedente(id), da = dove[prima], a = dove[id], colore = [C.bordo, C.oro, C.bene][accese(id)];
       const strada = anello(prima) === anello(id) ? arco(anello(id), D.nodi[prima].posto[1], D.nodi[id].posto[1]) : [da, a];
-      f.tratto(strada, colore, 3);
+      f.tratto(strada, colore, 1 + 2 * Math.round(zoom));
       for (let i = 1; i < strada.length; i++) for (let k = 0; k <= 8; k++) legami.push({ x: strada[i - 1].x + (strada[i].x - strada[i - 1].x) * k / 8, y: strada[i - 1].y + (strada[i].y - strada[i - 1].y) * k / 8 });
       // Lo snodo sta a metà di ciò che si vede tra i due cerchi
       const lungo = Math.hypot(a.x - da.x, a.y - da.y), libero = lungo - a.r - da.r;
       if (libero < 14) continue;
       const q = (da.r + libero / 2) / lungo, m = strada.length > 2 ? strada[Math.round(q * (strada.length - 1))] : { x: Math.round(da.x + (a.x - da.x) * q), y: Math.round(da.y + (a.y - da.y) * q) };
-      for (let d = -4; d <= 4; d++) f.fondo.fillRect(m.x - 4 + Math.abs(d), m.y + d, 9 - Math.abs(d) * 2, 1);
+      const s = Math.round(4 * zoom);
+      for (let d = -s; d <= s; d++) f.fondo.fillRect(m.x - s + Math.abs(d), m.y + d, (s - Math.abs(d)) * 2 + 1, 1);
     }
-    this.nomiAnelli(f, nodi, forma, area, Object.values(dove), legami);
+    this.nomiAnelli(f, nodi, forma, { l: Math.round(area.l * zoom), a: alto }, Object.values(dove), legami);
     for (const id of nodi) {
       const { x, y, r } = dove[id], { piccolo } = D.nodi[id], fatta = pr.nodi.includes(id), spento = !fatta && chiuso(id), pronto = R.sbloccabile(pr, id);
       f.tondo(x, y, r + 1, C.fondo);          // le linee si fermano un attimo prima del cerchio
       if (id === this.nodo) { f.tondo(x, y, r + 4, C.bordoVivo); f.tondo(x, y, r + 2, C.fondo); }
       f.tondo(x, y, r, fatta ? C.bene : spento ? C.bordo : pronto ? C.oro : 0x8a93bd);
       f.tondo(x, y, r - (piccolo ? 1 : 2), fatta ? C.fatta : spento ? C.spento : C.scheda);
-      const scala = r >= 18 ? 2 : 1, m = Math.floor(13 * scala / 2);
+      const scala = Math.max(1, Math.floor(r * 1.45 / 13)), m = Math.floor(13 * scala / 2);
       f.icona(x - m, y - m, this.iconaNodo(id), scala).setAlpha(spento ? 0.45 : 1);
       const apri = () => { this.nodo = id; this.rifai(); };
-      f.tocchi.push({ x: x - r, y: y - r, l: r * 2, a: r * 2, raggio: tocco, azione: apri, primo: id === this.nodo, sopra: apri, conferma: pronto && (() => this.sbloccaNodo(id)) });   // con il controller basta passarci sopra per leggerlo
+      f.tocchi.push({ x: x - r, y: y - r, l: r * 2, a: r * 2, raggio: Math.max(tocco, r), azione: apri, primo: id === this.nodo, sopra: apri, conferma: pronto && (() => this.sbloccaNodo(id)) });   // con il controller basta passarci sopra per leggerlo
     }
-    f.y = forma.alto - 4;
+    f.y = alto - 4;
+    area.tutto = Math.round(area.l * zoom);
     // Appena si apre si parte dal basso, o da dove si vede il nodo scelto
     const vista = [this.ramo, area.l, area.a].join();
-    if (this.vista !== vista) { this.vista = vista; this.scorre = anello(this.nodo) < 2 ? forma.alto : dove[this.nodo].y - Math.floor(area.a / 2); }
+    if (this.vista !== vista) {
+      const { x, y } = dove[this.nodo];
+      Object.assign(this, { vista, scorre: zoom === 1 && anello(this.nodo) < 2 ? alto : y - Math.floor(area.a / 2), scorreX: x - Math.floor(area.l / 2) });
+    }
   }
   // Il nome della zona sul suo arco, dove non copre né nodi né linee. Se non c'è posto lo dice solo la spiegazione del nodo
-  nomiAnelli(f, nodi, forma, area, cerchi, legami) {
-    const { partita: p } = this, C = ASPETTO.colori, occupati = [];
+  nomiAnelli(f, nodi, forma, tutto, cerchi, legami) {
+    const { partita: p, zoom } = this, C = ASPETTO.colori, occupati = [], scala = zoom >= 2 ? 2 : 1;
     for (const regione of new Set(nodi.map(id => D.nodi[id].regione).filter(Boolean))) {
       const uno = nodi.find(id => D.nodi[id].regione === regione), n = D.nodi[uno].posto[0];
-      const libero = ({ x, y, l, a }) => x >= 4 && x + l <= area.l - 4 && y >= 2 && y + a <= forma.alto - 2 && !legami.some(q => q.x > x - 3 && q.x < x + l + 3 && q.y > y - 3 && q.y < y + a + 3)
+      const libero = ({ x, y, l, a }) => x >= 4 && x + l <= tutto.l - 4 && y >= 2 && y + a <= tutto.a - 2 && !legami.some(q => q.x > x - 3 && q.x < x + l + 3 && q.y > y - 3 && q.y < y + a + 3)
         && !occupati.some(q => q.x < x + l + 4 && x < q.x + q.l + 4 && q.y < y + a + 2 && y < q.y + q.a + 2)
         && !cerchi.some(q => Math.hypot(q.x - Math.max(x, Math.min(x + l, q.x)), q.y - Math.max(y, Math.min(y + a, q.y))) < q.r + 4);
       const prove = [p.nomeRegione(regione), p.t(`regioni.${regione}.breve`)].flatMap(nome => [1, -1, 0.8, -0.8, 1.2, -1.2, 2.5, -2.5, 3.4, -3.4].map(casella => {
-        const { x, y } = forma.punto(n, casella), l = f.larga(nome) + 6;
-        return { nome, x: x - Math.floor(l / 2), y: y - 6, l, a: 12 };
+        const { x, y } = forma.punto(n, casella, zoom), l = (f.larga(nome) + 6) * scala;
+        return { nome, x: x - Math.floor(l / 2), y: y - 6 * scala, l, a: 12 * scala };
       }));
       const posto = prove.find(libero);
       if (!posto) continue;
       occupati.push(posto);
       f.fondo.fillStyle(C.fondo); f.fondo.fillRect(posto.x, posto.y, posto.l, posto.a);
-      f.testo(posto.x + 3, posto.y, posto.nome, R.nodoAperto(p.progressi, uno) ? C.oro : C.tenue);
+      f.testo(posto.x + 3 * scala, posto.y, posto.nome, R.nodoAperto(p.progressi, uno) ? C.oro : C.tenue, scala);
     }
   }
   iconaNodo(id) { const { stat } = D.nodi[id], { statistiche, icone } = ASPETTO.albero; return icone[id] || statistiche[Object.keys(stat || {})[0]] || 'altro'; }

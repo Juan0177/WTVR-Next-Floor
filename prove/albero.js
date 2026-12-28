@@ -1,6 +1,6 @@
 // Il ventaglio dello skill tree: in ogni formato i nodi stanno nel loro spazio e non si toccano mai. node --test prove/albero.js
 const test = require('node:test'), assert = require('node:assert/strict');
-const { DATI } = require('./carica')(), ASPETTO = require('../grafica/aspetto.js'), { ventaglio, vicini, sotto, lato, tab, statistiche, icone } = ASPETTO.albero;
+const { ASPETTO, DATI, schermata } = require('./schermata'), { ventaglio, vicini, sotto, lato, tab, statistiche, icone } = ASPETTO.albero;
 const rami = [...new Set(Object.values(DATI.nodi).map(n => n.ramo))], anelli = Math.max(...Object.values(DATI.nodi).map(n => n.posto[0])) + 1;
 const nodi = (ramo, quanti) => Object.values(DATI.nodi).filter(n => n.ramo === ramo && n.posto[0] < quanti).map(n => ({ anello: n.posto[0], casella: n.posto[1], piccolo: !!n.piccolo }));
 // Lo spazio dell'albero negli schermi più comuni, come lo calcola la schermata. avviso: con le due righe del rimborso
@@ -23,4 +23,47 @@ test('i nodi non si toccano, non escono dai lati e in basso c\'è sempre il prim
 test('ogni nodo ha la sua icona', () => {
   for (const [id, n] of Object.entries(DATI.nodi)) assert.ok(ASPETTO.icone.nomi.includes(icone[id] || statistiche[Object.keys(n.stat || {})[0]]), id);
   for (const id of Object.keys(icone)) assert.ok(DATI.nodi[id], `${id} non c'è più`);
+});
+
+// La pagina intera, con la scheda che scorre grande quanto dice lei
+function pagina(largo, alto, ramo = 'lui') {
+  const S = schermata('it', largo, alto, S => S.albero(S.corpo, S.partita)), p = S.partita.progressi;
+  S.taglio.setViewport = (x, y, width, height) => Object.assign(S.taglio, { x, y, width, height });
+  Object.assign(p, { essenza: 99, reclute: Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].ruolo !== 'protagonista') });
+  for (const id of Object.keys(DATI.regioni)) p.completate[id] = 1;
+  Object.assign(S, { luogo: 'albero', ramo });
+  S.rifai();
+  return S;
+}
+const zooma = (S, ...altro) => { S.zooma(...altro); S.rifai(); };
+
+test('zoom: da rimpicciolito si vede tutto, ingrandito si arriva a ogni nodo e i cerchi restano staccati', () => {
+  for (const [l, a] of [[360, 640], [640, 360], [720, 450]]) for (const ramo of rami) {
+    const S = pagina(l, a, ramo), uno = S.corpo.tocchi.map(t => t.l);
+    assert.deepEqual([S.zoom, S.massimoX], [1, 0]);
+    zooma(S, 0.5);
+    assert.equal(S.zoom, 1, 'sotto a uno non si va');
+    for (const quanto of [1.1, 1.5, 2, 9]) {
+      zooma(S, quanto);
+      const { width, height } = S.taglio, nodi = S.corpo.tocchi;
+      nodi.forEach((t, i) => {
+        assert.ok(t.l >= uno[i] && t.x >= 0 && t.y >= 0 && t.x + t.l <= width + S.massimoX && t.y + t.a <= height + S.massimo, `${l}x${a} ${ramo} x${S.zoom}: un nodo resta fuori`);
+        nodi.slice(i + 1).forEach(q => assert.ok(Math.hypot(t.x - q.x + (t.l - q.l) / 2, t.y - q.y + (t.a - q.a) / 2) > (t.l + q.l) / 2, 'due nodi si toccano'));
+      });
+    }
+    assert.equal(S.zoom, ASPETTO.albero.zoom.massimo);
+    assert.ok(S.massimoX > 0 && S.massimo > 0);
+  }
+});
+
+test('zoom: il punto sotto al dito resta sotto al dito, e quel nodo si tocca lì', () => {
+  const S = pagina(360, 640), nodo = S.corpo.tocchi[8], qui = { x: S.taglio.x + nodo.x + nodo.l / 2 - S.scorreX, y: S.taglio.y + nodo.y + nodo.a / 2 - S.scorre };
+  for (const quanto of [1.3, 1.7, 0.8, 1.4]) {
+    zooma(S, quanto, qui);
+    assert.equal(S.corpo.tocca(qui.x - S.taglio.x + S.scorreX, qui.y - S.taglio.y + S.scorre), S.corpo.tocchi[8], `x${S.zoom}`);
+  }
+  S.vaiA(-50, 1e6);
+  assert.deepEqual([S.scorre, S.scorreX], [0, S.massimoX], 'non si esce dai bordi');
+  zooma(S, 0.01);
+  assert.deepEqual([S.scorreX, S.massimoX], [0, 0]);
 });
