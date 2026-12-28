@@ -216,3 +216,25 @@ test('la squadra da sei finisce run intere in automatico in ogni zona', () => {
     assert.ok(['vittoria', 'sconfitta'].includes(s.fase), `${regione} ${seme}: ${s.fase}`);
   }
 });
+
+test('ognuno ha il suo aspetto nello scontro e nel borgo, e ogni mossa la sua icona', () => {
+  const ASPETTO = require('../grafica/aspetto.js'), fs = require('fs'), path = require('path'), c = f => fs.existsSync(path.join(__dirname, '../grafica', f)), volti = new Set();
+  for (const id of TUTTI) {
+    const u = ASPETTO.unita[id];
+    assert.ok(u && c(u.foglio) && c(ASPETTO.borgo.passi[id]), id);
+    volti.add(u.foglio);
+    assert.ok(!u.icona || ASPETTO.icone.nomi.includes(u.icona), id);
+  }
+  assert.equal(volti.size, TUTTI.length);
+  for (const id of [...Object.keys(G.skill), ...Object.keys(G.ulti)]) assert.ok(ASPETTO.icone.nomi.includes(ASPETTO.mosse[id]?.icona), id);
+});
+
+test('tracce, spore e gli altri stati della gilda si vedono sotto alle icone', () => {
+  const leggi = f => require('fs').readFileSync(require('path').join(__dirname, '../grafica', f), 'utf8');
+  const Stati = new Function('D', 'R', leggi('stati.js') + '; return Stati;')(DATI, R), nomi = (u, chi) => Stati[chi](u, chi === 'nemico' && new Map()).map(([id, n]) => `${id} ${n}`);
+  const base = { tipo: 'scheletro' }, con = u => nomi({ ...base, ...u }, 'nemico').filter(n => !nomi(base, 'nemico').includes(n));
+  for (const [e, id] of Object.entries({ fuoco: 'tracciaFuoco', acqua: 'tracciaAcqua', fulmine: 'tracciaFulmine', natura: 'tracciaNatura' })) assert.deepEqual(con({ traccia: e }), [id + ' ']);
+  assert.deepEqual(con({ rogo: 40, rogoTurni: 2, spore: 3 }), ['rogo 2', 'spore 3']);
+  assert.ok(con({ corroso: 2 }).includes('corroso 2'));
+  assert.deepEqual(nomi({ germogli: 2, tuono: 3, sovraccarico: 1 }, 'eroe'), ['germogli 2', 'tuono 3', 'sovraccarico 1']);
+});
