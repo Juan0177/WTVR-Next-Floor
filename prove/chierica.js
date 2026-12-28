@@ -218,7 +218,7 @@ test('gear della Sacerdotessa: ogni livello cambia i numeri e una mossa', () => 
     lui.pv = 50; R.esegui(s, 'luce', n.id);
     assert.equal(lui.pv, 50 + luce.cura + (l.curaLuce || 0));
     lui.pv = lui.pvMax;
-    for (let k = 0; k < 3; k++) { tocca(s, 'chierica'); s.punti = 3; R.esegui(s, 'cura', 'lui'); }
+    for (let k = 0; k < 6; k++) { tocca(s, 'chierica'); s.punti = 3; R.esegui(s, 'cura', 'lui'); }
     assert.equal(lui.scudo, GRAZIA + (l.scudoMassimo || 0));
   });
 });

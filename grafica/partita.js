@@ -391,6 +391,7 @@ class Partita {
     return this.stanza.pausa(D.tempi.stato * 2);
   }
   ev_furia(ev) { this.furia = ev.molt; this.round = R.round(this.stato); this.stanza.scossa(5); this.dico(() => this.t('ui.furia', { ...ev, regione: this.nomeRegione() })); return this.stanza.pausa(D.tempi.azione * 4); }
+  ev_livello(ev) { this.dico(() => this.t('ui.livelloSu', ev)); this.pannello.disegna(); return this.stanza.pausa(D.tempi.azione * 3); }
   ev_crollo() { this.stanza.scossa(9); this.dico(() => this.t('ui.crollo', { ...D.generali.furia, regione: this.nomeRegione() })); return this.stanza.pausa(D.tempi.azione * 4); }
   ev_esplosione(ev) {
     const b = this.attore(ev.id);
