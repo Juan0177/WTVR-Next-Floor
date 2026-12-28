@@ -915,6 +915,8 @@ const DATI = {
   forgia: {
     dopo: 'arena',
     livelli: [{ prezzo: 60, critico: 0.2, danno: 0.5 }, { prezzo: 90, critico: 0.4, danno: 0.5 }, { prezzo: 120, critico: 0.6, danno: 0.5 }],
+    // Sovratempra: una volta sola per personaggio, con la tempra al massimo. cambio: quanto danno critico dà ogni punto di probabilità oltre il 100%, contando anche buff, tratti e nodi della run
+    sovratempra: { prezzo: 300, cambio: 1 },
   },
 
   // Effetti dei critici, uno per personaggio: si scelgono gratis dal fabbro, e nel camerino durante la run. Valgono per i colpi di chi lo porta, non per la ulti di John e Jane.
@@ -1102,7 +1104,7 @@ const DATI = {
   },
 
   // Da alzare quando cambia la forma del salvataggio, aggiungendo il passaggio in "conversioni" (nelle REGOLE)
-  versioneSalvataggio: 26,
+  versioneSalvataggio: 27,
 
   // Tempi delle animazioni in millisecondi (con x2 si dimezzano)
   tempi: { turno: 260, azione: 420, danno: 380, stato: 200, spostamento: 520, morte: 320, autoPausa: 350, moltiplicatoreVeloce: 2 },
@@ -1365,7 +1367,7 @@ const TESTI = {
     },
     rami: { lui: '{lui}', lei: '{lei}', chierica: '{chierica}', pietra: '{pietra}', gladiatrice: '{gladiatrice}', fuochista: '{fuochista}', assassino: '{assassino}', coppia: 'Combined' },
     effettiGear: { attacco: '+{valore} attack', vita: '+{valore} health', moltAttacco: 'attack x{valore}', moltVita: 'health x{valore}',
-                   curaLuce: '+{valore} healing with Light', curaPiu: '+{valore} healing with Heal', scudoMassimo: '+{valore} maximum shield', riflesso: '+{valore}% reflected by Sharp Edges', critico: '+{valore}% critical chance', moltConto: 'The Bill x{valore}', critDanno: '+{valore}% critical damage', colpiForti: '+{valore}% damage with ultimates and moves that cost points',
+                   curaLuce: '+{valore} healing with Light', curaPiu: '+{valore} healing with Heal', scudoMassimo: '+{valore} maximum shield', riflesso: '+{valore}% reflected by Sharp Edges', critico: '+{valore}% critical chance', moltConto: 'The Bill x{valore}', critDanno: '+{valore}% critical damage', eccesso: 'critical chance over 100% becomes critical damage', colpiForti: '+{valore}% damage with ultimates and moves that cost points',
                    energiaBase: '+{valore} energy on every basic attack', intesaIniziale: '+{valore} Sync at the start of every fight', nessuno: 'no bonus' },
     gear: { lamaSipario: 'Curtain Blade', arcoRibalta: 'Limelight Bow', abitoScena: 'Stage Gown', mascheraGesso: 'Plaster Mask', doppioFioretto: 'Prop Foils', lanternaMagica: 'Magic Lantern', ultimaBattuta: 'Last Line', stiletti: 'Stilettos', mantoNotte: 'Night Cloak', spada: 'Sword', corazza: 'Breastplate', arco: 'Bow', mantello: 'Cloak', bastone: 'Staff', veste: 'Vestment', pugni: 'Iron Fists', lastra: 'Slab', cannone: 'Glass Cannon', zannaRe: 'King\'s Fang', veloRe: 'King\'s Veil', arcoOttone: 'Brass Bow', piastra: 'Colossus Plate', vesteBrace: 'Ember Vestment', lamaCampionessa: 'Champion\'s Blade', mantoApplausi: 'Cloak of Applause', scettroTrionfo: 'Scepter of Triumph', cuoreMarmo: 'Marble Heart', lamaVetro: 'Glass Blade', arcoCristallo: 'Crystal Bow', vesteRosone: 'Rose Window Vestment', pugniSpecchio: 'Mirror Fists', gemelle: 'Twin Swords', cuoio: 'Arena Leathers', gemelleSchegge: 'Twin Shards', pala: 'Coal Shovel', grembiule: 'Leather Apron', palaCristallo: 'Crystal Shovel', lamaMeridiana: 'Sundial Blade', arcoMeteora: 'Meteor Bow', mantoStellato: 'Starry Mantle', quadrante: 'Clock Face', lancette: 'Clock Hands', palaCometa: 'Comet Shovel', mezzanotte: 'Midnight' },
     // Quelli piccoli dello skill tree: chi è il personaggio del ramo
@@ -1619,6 +1621,7 @@ const TESTI = {
       daDove: 'Where do you start?', postoLibero: 'There is still room for one more.', daGuardiano: '{regione}, floor {piano}', daGuardianoTesto: 'With the buffs you saved: {elenco}.', daGuardianoOfferta: 'You still have to choose your rare buff.', daGuardianoUlti: '{lui} and {lei}\'s ultimate: {ulti}.', scegliUlti: '{lui} and {lei}\'s ultimate, from floor 1. You bring only one.', scegliCompagni: 'Who comes with you, from floor 1? {posti} at most: choose who stays in the village, then who takes their place.', daGuardianoCompagni: 'With you: {elenco}.', daUno: '{regione}, floor 1', daUnoTesto: 'Start with no buffs.', nuovaRegione: 'A new area is open: {regione}.', gearNuovo: 'The shop now sells much stronger weapons and armor.',
       fabbro: 'Blacksmith', fabbroTesto: 'Spend gold to make critical hits the norm.', tempra: 'Temper', critico: '{percento}% critical hit chance, x{molt} damage',
       fabbroNota: 'Temper stays with the character, whatever weapon they hold. When {lui} and {lei} strike together with their ultimate, it uses their average.', fabbroAperto: 'The blacksmith is back: temper the party to land more critical hits.',
+      sovratempra: 'Overtemper', sovratempraTesto: 'Every 1% of critical chance over 100% becomes +{percento}% critical damage. Buffs and bonuses you get in the tower count too.', sovratempraPrima: 'Max out Temper first',
       perdiBuff: 'Start from floor 1?', perdiBuffTesto: 'You lose these saved buffs for good: {elenco}. Gold, essence, gear and skills stay.', perdiBuffSi: 'Start from floor 1',
       azzeraTitolo: 'Reset all progress?', azzeraTesto: 'You lose gold, essence, gear, skill tree and saved buffs for good. Names and language stay.', azzeraSi: 'Erase everything',
       nessuno: 'none',
@@ -1906,7 +1909,7 @@ const TESTI = {
     },
     rami: { lui: '{lui}', lei: '{lei}', chierica: '{chierica}', pietra: '{pietra}', gladiatrice: '{gladiatrice}', fuochista: '{fuochista}', assassino: '{assassino}', coppia: 'Combinate' },
     effettiGear: { moltConto: 'Il conto x{valore}', attacco: '+{valore} attacco', vita: '+{valore} vita', moltAttacco: 'attacco x{valore}', moltVita: 'vita x{valore}',
-                   curaLuce: '+{valore} cura con Luce', curaPiu: '+{valore} cura con Cura', scudoMassimo: '+{valore} scudo massimo', riflesso: '+{valore}% riflesso da Spigoli', critico: '+{valore}% di critico', critDanno: '+{valore}% danno dei critici', colpiForti: '+{valore}% danni con le ulti e le mosse che costano punti',
+                   curaLuce: '+{valore} cura con Luce', curaPiu: '+{valore} cura con Cura', scudoMassimo: '+{valore} scudo massimo', riflesso: '+{valore}% riflesso da Spigoli', critico: '+{valore}% di critico', critDanno: '+{valore}% danno dei critici', eccesso: 'il critico oltre il 100% diventa danno critico', colpiForti: '+{valore}% danni con le ulti e le mosse che costano punti',
                    energiaBase: '+{valore} energia a ogni attacco base', intesaIniziale: '+{valore} Intesa a inizio scontro', nessuno: 'nessun bonus' },
     gear: { lamaSipario: 'Lama del Sipario', arcoRibalta: 'Arco della Ribalta', abitoScena: 'Abito di Scena', mascheraGesso: 'Maschera di Gesso', doppioFioretto: 'Fioretti di Scena', lanternaMagica: 'Lanterna Magica', ultimaBattuta: 'Ultima Battuta', stiletti: 'Stiletti', mantoNotte: 'Manto di notte', spada: 'Spada', corazza: 'Corazza', arco: 'Arco', mantello: 'Mantello', bastone: 'Bastone', veste: 'Veste', pugni: 'Pugni di ferro', lastra: 'Lastra', cannone: 'Cannone di vetro', zannaRe: 'Zanna del Re', veloRe: 'Velo del Re', arcoOttone: 'Arco d\'ottone', piastra: 'Piastra del Colosso', vesteBrace: 'Veste di brace', lamaCampionessa: 'Lama della Campionessa', mantoApplausi: 'Mantello degli applausi', scettroTrionfo: 'Scettro del trionfo', cuoreMarmo: 'Cuore di marmo', lamaVetro: 'Lama di vetro', arcoCristallo: 'Arco di cristallo', vesteRosone: 'Veste del rosone', pugniSpecchio: 'Pugni a specchio', gemelle: 'Spade gemelle', cuoio: 'Cuoio da arena', gemelleSchegge: 'Schegge gemelle', pala: 'Pala da carbone', grembiule: 'Grembiule di cuoio', palaCristallo: 'Pala di cristallo', lamaMeridiana: 'Lama meridiana', arcoMeteora: 'Arco meteora', mantoStellato: 'Manto stellato', quadrante: 'Quadrante', lancette: 'Lancette', palaCometa: 'Pala cometa', mezzanotte: 'Mezzanotte' },
     // Quelli piccoli dello skill tree: chi è il personaggio del ramo
@@ -2159,6 +2162,7 @@ const TESTI = {
       daDove: 'Da dove parti?', postoLibero: 'C\'è ancora posto per un compagno.', daGuardiano: '{regione}, piano {piano}', daGuardianoTesto: 'Con i buff salvati: {elenco}.', daGuardianoOfferta: 'Devi ancora scegliere il buff raro.', daGuardianoUlti: 'Ulti di {lui} e {lei}: {ulti}.', scegliUlti: 'La ulti di {lui} e {lei}, dal piano 1. Se ne porta una sola.', scegliCompagni: 'Chi viene con voi, dal piano 1? Al massimo {posti}: scegli chi resta al villaggio, poi chi prende il suo posto.', daGuardianoCompagni: 'Con voi: {elenco}.', daUno: '{regione}, piano 1', daUnoTesto: 'Si parte senza buff.', nuovaRegione: 'Si apre una nuova zona: {regione}.', gearNuovo: 'Il negozio ora vende armi e armature molto più forti.',
       fabbro: 'Fabbro', fabbroTesto: 'Spendi l\'oro per rendere normali i critici.', tempra: 'Tempra', critico: '{percento}% di critico, danno x{molt}',
       fabbroNota: 'La tempra resta al personaggio, qualunque arma impugni. Quando {lui} e {lei} colpiscono insieme con la ulti, vale la media dei due.', fabbroAperto: 'Il fabbro ha riaperto: tempra il party per fare più critici.',
+      sovratempra: 'Sovratempra', sovratempraTesto: 'Ogni 1% di critico oltre il 100% diventa +{percento}% di danno critico. Contano anche i buff e i bonus presi nella torre.', sovratempraPrima: 'Prima porta la Tempra al massimo',
       perdiBuff: 'Partire dal piano 1?', perdiBuffTesto: 'Perdi per sempre questi buff salvati: {elenco}. Oro, essenza, gear e skill restano.', perdiBuffSi: 'Parti dal piano 1',
       azzeraTitolo: 'Azzerare tutti i progressi?', azzeraTesto: 'Perdi per sempre oro, essenza, gear, skill tree e buff salvati. Nomi e lingua restano.', azzeraSi: 'Cancella tutto',
       nessuno: 'nessuno',
@@ -2322,7 +2326,8 @@ function creaRegole(D) {
   const delCritico = (s, eroe, k) => (eroe ? eroe[k] : coppia(s).reduce((t, e) => t + e[k], 0) / coppia(s).length);
   const probCritico = (s, eroe, b) => (G.critProbabilita + (b?.marchiato ? tratto(s, 'occhioFalco', 'probabilita', 0) : 0) + delCritico(s, eroe, 'critico') + (ha(s, 'piuCritico') ? valore(s, 'piuCritico').probabilita : 0) +
     ((eroe ? [eroe] : coppia(s)).some(e => e.benedetto) ? nodo(s, 'benedettoCritico', 'probabilita', 0) : 0));
-  const moltCritico = (s, eroe) => G.critMoltiplicatore + delCritico(s, eroe, 'critDanno');
+  // Con la Sovratempra la probabilità oltre il 100% diventa danno. b: chi viene colpito, perché contro i marchiati la probabilità può salire
+  const moltCritico = (s, eroe, b) => G.critMoltiplicatore + delCritico(s, eroe, 'critDanno') + Math.max(0, probCritico(s, eroe, b) - 1) * delCritico(s, eroe, 'eccesso');
   const idRegioni = Object.keys(D.regioni);
   const pianiDi = regione => D.regioni[regione].piani;
   const pianoAttuale = s => pianiDi(s.regione)[s.piano - 1];
@@ -3185,7 +3190,7 @@ function creaRegole(D) {
   function esitoColpo(s, idSkill, b) {
     const k = mossa(idSkill);
     if ((!k.molt && !k.conto) || b.lato !== 'nemici' || b.pv <= 0) return null;
-    const sicuro = k.combinata ? haNodo(s, 'ultiCritica') : unita(s, k.di ?? s.attore)?.certo > 0, pieno = dannoIntero(s, idSkill, b), fisso = scoppio(s, idSkill) * riduzione(s, b), critico = (pieno - fisso) * moltCritico(s, k.combinata ? null : unita(s, k.di ?? s.attore)) + fisso;
+    const sicuro = k.combinata ? haNodo(s, 'ultiCritica') : unita(s, k.di ?? s.attore)?.certo > 0, pieno = dannoIntero(s, idSkill, b), fisso = scoppio(s, idSkill) * riduzione(s, b), critico = (pieno - fisso) * moltCritico(s, k.combinata ? null : unita(s, k.di ?? s.attore), b) + fisso;
     if (b.scudo > 0 && !k.conto) return pieno >= b.scudo || (critico >= b.scudo && sicuro) ? 'rompe' : critico >= b.scudo ? 'critico' : 'regge';
     if (!D.nemici[b.tipo].rinasce) return null;
     return pieno >= b.pv ? 'cade' : b.pv - pieno < b.pvMax * G.rinascita.sotto ? 'rinasce' : null;
@@ -3287,15 +3292,15 @@ function creaRegole(D) {
     }
   }
   function colpoEroe(s, eroe, b, danno, ev, incendia = false, sicuro = false) {   // sicuro: è un critico di certo. Dice se lo è stato
-    const critico = casuale(s) < probCritico(s, eroe, b) || sicuro;
+    const critico = casuale(s) < probCritico(s, eroe, b) || sicuro, molt = moltCritico(s, eroe, b);   // prima del colpo, che può marchiare
     if (incendia || (critico && ha(s, 'incendio'))) cambia(ev, b, { fuoco: G.fuocoDurata });
     if (critico && ha(s, 'criticoEnergia')) cambiaEnergia(s, ev, valore(s, 'criticoEnergia').energia);
     const { pv, faseDue, barra } = b;
-    infliggi(s, b, danno * (critico ? moltCritico(s, eroe) : 1), ev, { critico });
+    infliggi(s, b, danno * (critico ? molt : 1), ev, { critico });
     if (critico && b.faseDue === faseDue) rompi(s, ev, b, 1);   // cambiando fase il vetro è appena tornato intero
     if (critico && eroe) {
       primoCritico(s, ev, eroe, b);
-      effettoCritico(s, ev, eroe, b, danno * moltCritico(s, eroe), b.faseDue === faseDue && b.barra === barra);
+      effettoCritico(s, ev, eroe, b, danno * molt, b.faseDue === faseDue && b.barra === barra);
     }
     if (ha(s, 'colpoDiScena') && pv - b.pv >= b.pvMax * valore(s, 'colpoDiScena').parte - EPS) applaudi(s, valore(s, 'colpoDiScena').favore);
     return critico;
@@ -4053,7 +4058,7 @@ function creaRegole(D) {
   // Scudi e chi rinasce: il danno che una mossa fa di solito, contando il critico se è probabile, e se così sarebbe sprecata
   function dannoAtteso(s, id, n) {
     const k = mossa(id), eroe = k.combinata ? null : unita(s, k.di ?? s.attore);
-    return dannoIntero(s, id, n) * ((k.combinata && haNodo(s, 'ultiCritica')) || eroe?.certo || probCritico(s, eroe, n) >= 0.5 ? moltCritico(s, eroe) : 1);
+    return dannoIntero(s, id, n) * ((k.combinata && haNodo(s, 'ultiCritica')) || eroe?.certo || probCritico(s, eroe, n) >= 0.5 ? moltCritico(s, eroe, n) : 1);
   }
   const delicato = n => n.scudo > 0 || !!D.nemici[n.tipo].rinasce;
   const abbatte = (s, id, n) => (delicato(n) ? dannoAtteso(s, id, n) >= n.pv + n.scudo : dannoPrevisto(s, id, n) >= n.pv);
@@ -4246,6 +4251,7 @@ function creaRegole(D) {
       completate: Object.fromEntries(idRegioni.map(id => [id, 0])),     // quante volte si è finita ogni regione
       gear: Object.fromEntries(Object.keys(D.gear).map(id => [id, 0])),
       tempra: Object.fromEntries(Object.keys(D.personaggi).map(e => [e, 0])),
+      sovratempra: [],   // chi l'ha comprata dal fabbro
       livelli: Object.fromEntries(Object.keys(D.personaggi).map(e => [e, 1])),
       esperienza: Object.fromEntries(Object.keys(D.personaggi).map(e => [e, 0])),   // verso il prossimo livello
       livelliSkill: {},   // skill -> livello: chi manca è al primo
@@ -4365,7 +4371,8 @@ function creaRegole(D) {
     const piu = stat => 1 + dalNodi(p.nodi, eroe, stat), tempra = { critico: 0, critDanno: 0, ...effettiTempra(p.tempra?.[eroe]) };   // i progressi di prima della forgia non hanno tempra
     return { vita: Math.round((base.vita + tot.vita) * tot.moltVita * piu('vita')), attacco: Math.round((base.attacco + tot.attacco) * tot.moltAttacco * piu('attacco')),
              velocita: base.velocita, energiaBase: tot.energiaBase, intesaIniziale: tot.intesaIniziale, curaLuce: tot.curaLuce, curaPiu: tot.curaPiu, scudoMassimo: tot.scudoMassimo, riflesso: tot.riflesso, colpiForti: tot.colpiForti, moltConto: tot.moltConto,
-             critico: tempra.critico + tot.critico / 100 + dalNodi(p.nodi, eroe, 'critico'), critDanno: tempra.critDanno + tot.critDanno / 100 + dalNodi(p.nodi, eroe, 'dannoCritico') };
+             critico: tempra.critico + tot.critico / 100 + dalNodi(p.nodi, eroe, 'critico'), critDanno: tempra.critDanno + tot.critDanno / 100 + dalNodi(p.nodi, eroe, 'dannoCritico'),
+             eccesso: p.sovratempra?.includes(eroe) ? D.forgia.sovratempra.cambio : 0 };
   }
 
   // --- Forgia ---
@@ -4373,8 +4380,8 @@ function creaRegole(D) {
   const effettiTempra = livello => { const l = D.forgia.livelli[livello - 1]; return l ? { critico: l.critico, critDanno: l.danno } : {}; };
   // Quanto fa critico un personaggio con la sua tempra, o con un'altra: { percento, molt }
   function criticoDi(p, eroe, livello = p.tempra[eroe]) {
-    const { critico, critDanno } = statisticheBase({ ...p, tempra: { ...p.tempra, [eroe]: livello } }, eroe);
-    return { percento: Math.round(Math.min(1, G.critProbabilita + critico) * 100), molt: G.critMoltiplicatore + critDanno };
+    const { critico, critDanno, eccesso } = statisticheBase({ ...p, tempra: { ...p.tempra, [eroe]: livello } }, eroe), prob = G.critProbabilita + critico;
+    return { percento: Math.round(Math.min(1, prob) * 100), molt: Math.round((G.critMoltiplicatore + critDanno + Math.max(0, prob - 1) * eccesso) * 100) / 100 };
   }
   const prossimaTempra = (p, eroe) => (forgiaAperta(p) && disponibile(p, eroe) && D.forgia.livelli[p.tempra[eroe]]) || null;
   function tempra(p, eroe) {
@@ -4384,6 +4391,20 @@ function creaRegole(D) {
     p.oro -= l.prezzo;
     return true;
   }
+  // Perché non si può prendere la Sovratempra: 'presa', 'chiusa', 'tempra' (non è ancora al massimo), 'oro', o null se si può
+  function bloccoSovratempra(p, eroe) {
+    if (p.sovratempra.includes(eroe)) return 'presa';
+    if (!forgiaAperta(p) || !disponibile(p, eroe)) return 'chiusa';
+    if (p.tempra[eroe] < D.forgia.livelli.length) return 'tempra';
+    return p.oro < D.forgia.sovratempra.prezzo ? 'oro' : null;
+  }
+  function sovratempra(p, eroe) {
+    if (bloccoSovratempra(p, eroe)) return false;
+    p.sovratempra.push(eroe);
+    p.oro -= D.forgia.sovratempra.prezzo;
+    return true;
+  }
+  const valoriSovratempra = () => ({ prezzo: D.forgia.sovratempra.prezzo, percento: D.forgia.sovratempra.cambio });
 
   // --- Effetti dei critici ---
   const EC = D.effettiCritici, effettiAperti = p => p.completate[EC.dopo] > 0;
@@ -4651,6 +4672,7 @@ function creaRegole(D) {
     // la 25 rimette l'esperienza, una per personaggio
     24: v => ({ ...v, esperienza: {} }),
     25: v => v,
+    26: v => ({ ...v, sovratempra: [] }),     // la 27 aggiunge la Sovratempra del fabbro
   };
   const conversioniRun = {
     1: s => ({ ...s, eroi: s.eroi.map(e => ({ scudo: 0, benedetto: 0, curaLuce: 0, scudoMassimo: 0, ...e })) }),
@@ -4698,6 +4720,7 @@ function creaRegole(D) {
     23: s => s,
     24: s => ({ saliti: [], ...s, guadagni: { esperienza: 0, ...s.guadagni }, incassato: { esperienza: 0, ...s.incassato }, eroi: s.eroi.map(e => ({ esperienza: 0, ...e })) }),
     25: s => ({ ...s, eroi: s.eroi.map(e => ({ rialzato: 0, ...e, energiaMassima: energiaPropriaMassima(s.nodi, e.id) })) }),   // Alba chiede più energia
+    26: s => ({ ...s, eroi: s.eroi.map(e => ({ eccesso: 0, ...e, basi: { eccesso: 0, ...e.basi } })) }),
   };
   // Restituisce { progressi, altro, run }, oppure null se il testo è rovinato o di una versione sconosciuta.
   // run è la run in corso, o null se non c'è o non si può riprendere: i progressi restano validi.
@@ -4732,6 +4755,7 @@ function creaRegole(D) {
       }
       for (const id of Object.keys(p.gear)) p.gear[id] = intero(v.gear[id] ?? 0, D.gear[id].livelli.length);
       for (const e of Object.keys(p.tempra)) p.tempra[e] = intero(v.tempra[e] ?? 0, D.forgia.livelli.length);
+      p.sovratempra = noti(v.sovratempra, D.personaggi);
       for (const [e, id] of Object.entries(v.effetti)) if (Object.hasOwn(D.personaggi, e) && Object.hasOwn(EC.lista, id)) p.effetti[e] = id;
       p.nodi = noti(v.nodi, D.nodi);
       if (p.nodi.some(id => nodoPrecedente(id) && !p.nodi.includes(nodoPrecedente(id)))) throw new Error('nodo senza il precedente');
@@ -4772,6 +4796,7 @@ function creaRegole(D) {
   }
 
   return { versoLivello, MATERIALI, numeroProva, provaAperta, livelloEroe, livelloSkill, massimoEroi, massimoSkill, prossimoLivelloEroe, prossimoLivelloSkill, alzaEroe, alzaSkill, materialiPiano, piuSkill, piuMosse,
+           bloccoSovratempra, sovratempra, valoriSovratempra,
            ritardabile, ladro, effettiAperti, effettoDi, scegliEffetto, camerinoAperto, cambiaEffetto, valoriEffetto, dannoCerone, toglieCura, dannoContro, controPrevisto, sinergieDi, valoriSinergia, nuoviProgressi, squadra, squadraPiena, postiCompagni, postoLibero, compagniRipartenza, disponibile, reclutaInArrivo, accogli, scegliRecluta, lasciaRecluta, runDiProva, compagno, coppia, previsioni, inPericolo, costoDi, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, portaGear, lastreMassime, scudoMassimo, barreDi, esitoColpo, dannoIntero, livelloMassimo, livelloInVendita, prossimoLivello, forgiaAperta, criticoDi, prossimaTempra, tempra, compra, equipaggia, rami, ramo, nodiVisibili, nodoPrecedente, nodoAperto, sbloccabile, sblocca, valoreNodi, rimborsa, haTratto, stregaAperta, trattiDi, prezzoTratto, prossimoTratto, bloccoTratto, svegliaTratto, valoreTratti, rimborsaTratti, fonte, lacrimePer, lacrimeOmbra, donoStrega, valoriTratto, daMaledire, costoVita,
            PROVA, sfidabile, tombe, postoCapo, cimiteroAperto, tombaAperta, premioOmbra, iniziaOmbra,
            regioneOndate, iniziaOndate, bottino, aumentoOndata, minibossOndata, inFondo, raddoppia, esciOndate, iniziaRun, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, qualeTesto, valoriNodo, unici, uniciDi, uniciPresi,

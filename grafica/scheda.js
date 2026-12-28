@@ -83,7 +83,7 @@ Object.assign(Schermate.prototype, {
   // --- Statistiche --------------------------------------------------------
   // Quelle di adesso e, in verde, quanto viene da gear, skill tree e tempra
   valoriScheda(id) {
-    const pr = this.partita.progressi, scrive = n => n.toLocaleString(this.partita.lingua, { maximumFractionDigits: 2, useGrouping: false }), nudo = { ...pr, equip: { ...pr.equip, [id]: {} }, nodi: [], tempra: {} };
+    const pr = this.partita.progressi, scrive = n => n.toLocaleString(this.partita.lingua, { maximumFractionDigits: 2, useGrouping: false }), nudo = { ...pr, equip: { ...pr.equip, [id]: {} }, nodi: [], tempra: {}, sovratempra: [] };
     const [ora, senza] = [pr, nudo].map(x => { const { percento, molt } = R.criticoDi(x, id); return { ...R.statistiche(x, id), critico: percento, dannoCritico: molt }; });
     return ['vita', 'attacco', 'velocita', 'critico', 'dannoCritico'].map(nome => {
       const [prima, dopo] = [nome === 'dannoCritico' ? 'x' : '', nome === 'critico' ? '%' : ''], piu = Math.round((ora[nome] - senza[nome]) * 100) / 100;
