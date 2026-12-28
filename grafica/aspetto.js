@@ -306,6 +306,7 @@ const ASPETTO = {
       verde:  ['#cdf2c4', '#e6fbdf', '#ffffff'],
       ulti:   ['#ffe2a4', '#fff2cc', '#ffffff'],
       spettrale: ['#f4ead8', '#f8f1e4', '#ffffff'],
+      incanto: ['#dccffa', '#ebe2ff', '#ffffff'],
     },
     tinte: {
       calda:  ['#9a8596', '#dcaa80', '#ffe6b4'],
@@ -316,7 +317,8 @@ const ASPETTO = {
       sera:   ['#d6c6c8', '#f6e0bc', '#fff4d8'],   // nel borgo la luce è più morbida che nella Cripta
       incanto: ['#bcaee6', '#d8ccff', '#f0eaff'],
       spettrale: ['#7383b5', '#97a9d2', '#c8d6f0'],
-      strega: ['#8f86c4', '#a8c48e', '#dcf4b0'],   // dalle finestre della strega
+      strega: ['#7f8abc', '#9cb6b0', '#d6ecc0'],   // dalle finestre della strega
+      zuppa:  ['#c0b8d2', '#d4e0c6', '#f2fbe0'],   // dal suo calderone
       ombre:  ['#8691cc', '#a2b0e6', '#ccd8fa'],   // nel cimitero
     },
     torcia:  { x: 320, y: 94, raggi: [178, 122, 66], tremolio: 5, ogni: 110 },   // tremolio in pixel, ogni in millisecondi

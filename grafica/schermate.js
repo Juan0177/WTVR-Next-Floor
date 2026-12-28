@@ -406,11 +406,11 @@ class Schermate extends Phaser.Scene {
     this.pagina(t('nome'), () => {
       this.disegnaTab(eroi, alto, { aperta: this.svelato, segno: C.essenza, pronta: eroe => R.trattiDi(eroe).some(id => !pr.tratti.includes(id) && !R.bloccoTratto(pr, id)), scegli: eroe => { this.svelato = eroe; } });
       f.paragrafo(t('testo', { numero: D.strega.prezzi.length }));
-      const prossimo = R.prossimoTratto(pr, this.svelato);
+      const prossimo = R.prossimoTratto(pr, this.svelato), minimo = F.alto > F.largo ? 64 : 118;   // affiancate, tutte alte uguali
       f.colonne(R.trattiDi(this.svelato).map(id => () => {
         const fatta = pr.tratti.includes(id), costo = R.prezzoTratto(id), blocco = R.bloccoTratto(pr, id);
-        if (!fatta && id !== prossimo) return f.carta({ titolo: t('nascosto'), righe: [t('nascostoTesto')], spenta: true, minimo: 100 });
-        f.carta({ titolo: p.t(`tratti.${id}.nome`), icona: 'stella', mosse: true, minimo: 100, fatta, spenta: !fatta && !!blocco, righe: [{ testo: p.t(`tratti.${id}.testo`, R.valoriTratto(id)), colore: C.testo }],
+        if (!fatta && id !== prossimo) return f.carta({ titolo: t('nascosto'), righe: [t('nascostoTesto')], spenta: true, minimo });
+        f.carta({ titolo: p.t(`tratti.${id}.nome`), icona: 'stella', mosse: true, minimo, fatta, spenta: !fatta && !!blocco, righe: [{ testo: p.t(`tratti.${id}.testo`, R.valoriTratto(id)), colore: C.testo }],
           stato: fatta ? t('sveglio') : blocco === 'nodo' ? t('nodo', { nodo: p.t(`nodi.${D.tratti[id].nodo}.nome`) }) : blocco ? this.v('mancaEssenza', { costo, manca: costo - pr.essenza }) : t('sveglia', { costo }),
           azione: () => { if (R.svegliaTratto(pr, id)) { Effetti.fai('sblocca'); p.salva(); this.rifai(); } } });
       }), 180);

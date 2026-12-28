@@ -322,8 +322,8 @@ MAPPE.casaStrega = {
   ],
   porte: [{ x: 5, y: 6, verso: 'cimitero', arrivo: 'strega' }],
   arrivi: { porta: [5, 5, 'su'] },
-  luci: [{ x: 3.5, y: 2.6, raggi: [104, 70, 34], tinta: 'strega', trema: true }, { x: 9.5, y: 4.4, raggi: [48, 30, 0], tinta: 'incanto' }],
-  buio: '#a594c8',
+  luci: [{ x: 3.5, y: 2.6, raggi: [104, 70, 34], tinta: 'zuppa', trema: true }, { x: 9.5, y: 4.4, raggi: [48, 30, 0], tinta: 'incanto' }],
+  buio: '#a99cc8',
 };
 
 // Le luci del grande albero, contate dal centro della sua base

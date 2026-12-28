@@ -407,7 +407,7 @@ class Pannello extends Mattoni {
       const su = (x, y, testo, colore) => { const o = this.scritta(x, y, testo, colore); t.pezzi.add(o); return o; };
       const alta = attore.a.piedi[1];
       t.z.setSize(attore.a.fianco * 2 + 40, alta + (attore.eroe ? 20 : 54 + BARRA_NEMICO));
-      if (attore.eroe) this.targaEroe(u, t, su, alta);
+      if (attore.eroe) this.targaEroe(u, t, su, alta, attore.casa.x);
       else posti.push({ n, u, t, su, attore, alta });
     }
     // Prima vita e stati di tutti, poi le intenzioni: ognuna cerca un posto libero sopra al suo nemico
@@ -436,12 +436,12 @@ class Pannello extends Mattoni {
     for (const [dx, dy, l, a] of [[0, 3, 5, 3], [5, 0, 1, 9], [6, 1, 1, 7], [7, 2, 1, 5], [8, 3, 1, 3], [9, 4, 1, 1]]) g.fillRect(verso > 0 ? x + dx : x + 10 - dx - l, y + dy, l, a);
     su(x + 12, y, String(posti), colore);
   }
-  targaEroe(u, { g }, su, alta) {
+  targaEroe(u, { g }, su, alta, X) {          // X: dove sta, perché la targa non esca dallo schermo
     const p = this.partita, C = ASPETTO.colori, aiuto = p.aiuti().get(u.id), mosso = p.spostamenti().get(u.id);
     if (aiuto?.mirabile) this.angoli(g, alta, 17);
-    const testo = aiuto?.testo || (mosso ? '' : p.inPericolo.has(u.id) && !p.occupato ? p.t('stati.rischio') : this.sfidato(u.id) ? p.t('stati.sfidato') : '');
+    const testo = (p.stato.eroi.length > 4 && aiuto?.breve) || aiuto?.testo || (mosso ? '' : p.inPericolo.has(u.id) && !p.occupato ? p.t('stati.rischio') : this.sfidato(u.id) ? p.t('stati.sfidato') : '');
     if (!testo && !mosso) return;
-    const lt = testo ? this.larga(testo) : 0, stacco = testo && mosso ? 5 : 0, l = lt + stacco + (mosso ? this.largaFreccia(mosso) : 0) + 10, x = -Math.ceil(l / 2), buono = mosso || (aiuto && !aiuto.male);
+    const lt = testo ? this.larga(testo) : 0, stacco = testo && mosso ? 5 : 0, l = lt + stacco + (mosso ? this.largaFreccia(mosso) : 0) + 10, [da, fino] = this.bordi(), x = Math.max(da, Math.min(fino - l, X - Math.ceil(l / 2))) - X, buono = mosso || (aiuto && !aiuto.male);
     this.scheda(x, -alta - 22, l, 16, buono ? C.fatta : C.pericolo, buono ? C.bene : C.male, g);
     if (testo) su(x + 5, -alta - 19, testo, buono ? C.bene : C.testo);
     if (mosso) this.freccia(g, su, x + 5 + lt + stacco, -alta - 19, mosso);
@@ -469,7 +469,7 @@ class Pannello extends Mattoni {
     su(xv + 4, y + 2, vita, ['regge', 'rinasce'].includes(esito) ? C.male : mirato || p.maledira === n.id ? C.oro : C.testo);
     if (mosso) this.freccia(g, su, xv + lt, y + 2, mosso);
     if (mirato) this.angoli(g, alta, attore.a.fianco);
-    c.setAlpha(mirando && !mirato ? 0.45 : 1);
+    c.setAlpha(mirando && !mirato && p.maledira !== n.id ? 0.45 : 1);
 
     // Stati, sotto ai piedi, su più righe se sono tanti
     const stati = [], volte = k => (k > 1 ? ` x${k}` : '');
