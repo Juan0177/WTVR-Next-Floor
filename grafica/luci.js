@@ -6,6 +6,7 @@ class Luci {
     const { largo, alto } = misure;
     Object.assign(this, { scena, misure, ferme });
     this.buio = '#ffffff';                    // lo decide il luogo
+    this.giorno = false;                      // con il sole le luci dei personaggi non si vedono e i lampi usano altre tinte
     this.accese = new Set();
     this.mappa = scena.textures.createCanvas(nome, largo, alto);
     this.velo = scena.add.image(0, 0, nome).setOrigin(0).setScrollFactor(ferme ? 1 : 0).setDepth(profondita).setBlendMode(Phaser.BlendModes.MULTIPLY);
@@ -39,11 +40,13 @@ class Luci {
     const c = this.mappa.context, { largo, alto } = this.misure, scorre = this.ferme ? { scrollX: 0, scrollY: 0 } : this.scena.cameras.main;
     c.fillStyle = this.buio;
     c.fillRect(0, 0, largo, alto);
+    const tinte = this.giorno ? ASPETTO.luci.sole : ASPETTO.luci.tinte;
     for (let fascia = 0; fascia < 3; fascia++)
       for (const l of this.accese) {
+        if (this.giorno && l.soloAlBuio) continue;
         const r = Math.round(l.raggi[fascia] * l.forza + l.giu);
         if (r <= 0) continue;
-        c.fillStyle = ASPETTO.luci.tinte[l.tinta][fascia];
+        c.fillStyle = tinte[l.tinta][fascia];
         this.disco(c, Math.round(l.dove.x - scorre.scrollX), Math.round(l.dove.y + l.dy - scorre.scrollY), r, alto);
       }
     this.mappa.refresh();
