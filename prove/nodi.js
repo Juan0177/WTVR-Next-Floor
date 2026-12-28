@@ -238,6 +238,17 @@ test('Big Bang: qualunque ulti di John e Jane finisce con un colpo su tutti i ne
   }
 });
 
+test('Big Bang: lo scudo di chi non era il bersaglio torna intero senza bruciare la squadra', () => {
+  const s = R.nuovaRun(1, { ...progressi(), nodi: ['ultiForte'] }, false, 'osservatorio'), [n, altro] = s.nemici;
+  assert.ok(altro.scudo > 0);
+  for (const x of s.nemici) { x.pv = x.pvMax = 1e6; }
+  n.scudo = 0;
+  const pieno = altro.scudo, ev = lancia(s, 'fuocoIncrociato', n);
+  assert.ok(ev.some(e => e.tipo === 'scudoRegge' && e.id === altro.id && !e.forte));
+  assert.equal(altro.scudo, pieno);
+  assert.equal(ev.some(e => e.tipo === 'riverbero'), false);
+});
+
 test('Castello: i colpi rimandati con Granito fanno più danni e rompono un vetro, come dice la previsione', () => {
   const colpo = nodi => {
     const { s, pietra, n } = scontro(nodi);

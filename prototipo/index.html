@@ -879,7 +879,7 @@ const DATI = {
     crepaCalda:       { ramo: 'fuochista', regione: 'castello', dopo: 'vitaFuochista', costo: 40, piu: 1 },   // braci quando si rompe l'ultimo vetro
     vitaAssassino:    { ramo: 'assassino', regione: 'castello', dopo: 'filoLungo', costo: 22, stat: { vita: 0.03 } },
     contoAperto:      { ramo: 'assassino', regione: 'castello', dopo: 'vitaAssassino', costo: 60, cambia: 'ilConto', senzaTetto: true },
-    ultiCritica:      { ramo: 'coppia', regione: 'castello', dopo: 'ultiIntesa', costo: 42, espone: 1 },   // critici sicuri; espone: per quanti dei suoi turni,
+    ultiCritica:      { ramo: 'coppia', regione: 'castello', dopo: 'ultiIntesa', costo: 42, espone: 1 },   // critici sicuri; espone: per quanti dei suoi turni
     // Osservatorio: un colpo solo, enorme
     forzaLui:         { ramo: 'lui', regione: 'osservatorio', dopo: 'criticoSbilancia', costo: 26, stat: { attacco: 0.03 } },
     affondoPieno:     { ramo: 'lui', regione: 'osservatorio', dopo: 'forzaLui', costo: 46, danno: 0.1 },               // contro chi ha ancora tutta la vita
@@ -2339,14 +2339,15 @@ function creaRegole(D) {
   const scudoMassimo = (s, n) => Math.round(((n.faseDue && D.nemici[n.tipo].fase2?.cupola) || D.nemici[n.tipo].cupola || 0) * gruppo(s).vita);
   const barreDi = n => D.nemici[n.tipo].barre || 1;
   // Tutto quello che arriva prima di qui conta come un colpo solo. Poi lo scudo che ha retto torna intero, e chi rinasce si cura.
-  // colpoForte: era una mossa che costa punti, o una ulti
-  function chiudiMossa(s, ev, colpoForte = false) {
+  // colpoForte: era una mossa che costa punti, o una ulti. mirati: se ci sono, la luce torna solo dagli scudi di questi (l'esplosione di Big Bang prende anche gli altri)
+  function chiudiMossa(s, ev, colpoForte = false, mirati = null) {
     let torna = 0;
     for (const n of vivi(s.nemici)) {
       const pieno = scudoMassimo(s, n), { sotto, a } = G.rinascita;
       if (n.scudo > 0 && n.scudo < pieno) {
-        cambia(ev, n, { scudo: pieno }, 'scudoRegge', { forte: colpoForte });
-        if (colpoForte) torna = Math.max(torna, D.nemici[n.tipo].riverbero || 0);
+        const forte = colpoForte && (!mirati || mirati.includes(n));
+        cambia(ev, n, { scudo: pieno }, 'scudoRegge', { forte });
+        if (forte) torna = Math.max(torna, D.nemici[n.tipo].riverbero || 0);
       }
       if (D.nemici[n.tipo].rinasce && n.pv < n.pvMax * sotto) {
         const pv = Math.round(n.pvMax * a);
@@ -2499,13 +2500,15 @@ function creaRegole(D) {
   function dannoIntero(s, idSkill, b) {
     const spalla = diRuolo(s, 'spalla'), insieme = mossa(idSkill).insieme && compagno(s).pv > 0 ? dannoInsiemeA(s) : 0;
     const raffica = D.skill[idSkill]?.molt && spalla && spalla.id !== s.attore && spalla.pv > 0 && spalla.raffica ? dannoFuoriTurno(s, spalla, D.ulti[ultiDi(spalla.id)].moltRaffica) : 0;
-    return dannoPrevisto(s, idSkill, b) + Math.round((insieme + raffica) * riduzione(s, b));
+    return dannoPrevisto(s, idSkill, b) + Math.round((insieme + raffica + scoppio(s, idSkill)) * riduzione(s, b));
   }
+  // L'esplosione di Big Bang che segue quella ulti: non fa mai critico
+  const scoppio = (s, idSkill) => (mossa(idSkill).combinata ? dannoBigBang(s) : 0);
   // Cosa succede a uno scudo, o a chi rinasce, con quella mossa: 'rompe', 'critico' (solo se fa critico) o 'regge'; 'cade' o 'rinasce'. null se non c'è niente da dire
   function esitoColpo(s, idSkill, b) {
     const k = mossa(idSkill);
     if ((!k.molt && !k.conto) || b.lato !== 'nemici' || b.pv <= 0) return null;
-    const sicuro = k.combinata ? haNodo(s, 'ultiCritica') : unita(s, k.di ?? s.attore)?.certo > 0, pieno = dannoIntero(s, idSkill, b), critico = pieno * moltCritico(s, k.combinata ? null : unita(s, k.di ?? s.attore));
+    const sicuro = k.combinata ? haNodo(s, 'ultiCritica') : unita(s, k.di ?? s.attore)?.certo > 0, pieno = dannoIntero(s, idSkill, b), fisso = scoppio(s, idSkill) * riduzione(s, b), critico = (pieno - fisso) * moltCritico(s, k.combinata ? null : unita(s, k.di ?? s.attore)) + fisso;
     if (b.scudo > 0 && !k.conto) return pieno >= b.scudo || (critico >= b.scudo && sicuro) ? 'rompe' : critico >= b.scudo ? 'critico' : 'regge';
     if (!D.nemici[b.tipo].rinasce) return null;
     return pieno >= b.pv ? 'cade' : b.pv - pieno < b.pvMax * G.rinascita.sotto ? 'rinasce' : null;
@@ -2837,10 +2840,10 @@ function creaRegole(D) {
       ev.push({ tipo: 'favore', favore: 0, su: false });
     } else applaudi(s, F.ulti);
     if (k.combinata) s.allineati = false;
-    return dopoUlti(s, ev, forte(k));
+    return dopoUlti(s, ev, forte(k), ha(s, 'ultiTotale') ? null : bersagli);
   }
-  function dopoUlti(s, ev, colpoForte) {
-    chiudiMossa(s, ev, colpoForte);
+  function dopoUlti(s, ev, colpoForte, mirati) {
+    chiudiMossa(s, ev, colpoForte, mirati);
     reagisce(s, ev);
     if (!vivi(s.nemici).length) {
       s.attore = null;
