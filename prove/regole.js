@@ -185,6 +185,7 @@ test('skill tree: ordine nel ramo e rimborso completo', () => {
   assert.equal(R.sblocca(p, 'pugnoPesante'), false, 'e quello del Guardiano di pietra con lui');
   p.vinti.colosso = p.gear.piastra = 1;
   assert.ok(R.accogli(p, 'pietra'));
+  assert.ok(R.accogli(p, 'fuochista'));
   assert.equal(R.sblocca(p, 'unoDueSbilancia'), false, 'e quello della Gladiatrice con lei');
   p.vinti.campionessa = p.gear.lamaCampionessa = 1;
   assert.ok(R.accogli(p, 'gladiatrice'));

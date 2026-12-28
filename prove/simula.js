@@ -1,6 +1,6 @@
-// Bilanciamento: node prove/simula.js [run per caso, predefinito 2000] [regione, predefinita cripta] [ulti di John e Jane, predefinita Fuoco incrociato]
-// La Cripta si gioca in due, in tre con la Sacerdotessa e in quattro con il Guardiano di pietra; Fucina e Arena in tre e in quattro;
-// il Castello in quattro, con ognuna delle tre coppie di compagni: C Sacerdotessa, R Guardiano di pietra, L Gladiatrice. Ogni percentuale è: scontri vinti / scontri iniziati a quel piano.
+// Bilanciamento: node prove/simula.js [run per caso, predefinito 2000] [regione, predefinita cripta] [ulti di John e Jane, predefinita Fuoco incrociato] [solo questi giocatori, separati da virgole]
+// La Cripta si gioca in due, in tre con la Sacerdotessa e in quattro con il Guardiano di pietra; la Fucina in tre e in quattro;
+// Arena e Castello in quattro, con ogni coppia di compagni che si può avere: C Sacerdotessa, R Guardiano di pietra, L Gladiatrice, B Fuochista. Ogni percentuale è: scontri vinti / scontri iniziati a quel piano.
 // round: durata media degli scontri contro guardiano e boss, durata massima di uno scontro, quanti superano i 20.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
 const { DATI, creaRegole } = require('./carica')();
@@ -51,7 +51,7 @@ const soloBase = ruolo => ({ ulti: ultiSenza(x => x === ruolo), mossa(R, s) {
 let distratto;
 const senzaSchegge = () => (distratto ??= creaRegole({ ...DATI, generali: { ...DATI.generali, corazza: { ...DATI.generali.corazza, rimbalzo: 0 } } }));
 const cieco = { mossa: (R, s) => senzaSchegge().sceltaAutomatica(s), ulti: (R, s) => senzaSchegge().ultiAutomatica(s) };
-const GIOCATORI = { caso, auto, gelo, medio, muro, cieco, noHealer: soloBase('healer'), noTank: soloBase('tank'), noSpalla: soloBase('spalla'), noUlti: { ...auto, ulti: ultiSenza(() => true) } };   // noUlti: solo Fuoco incrociato
+const GIOCATORI = { caso, auto, gelo, medio, muro, cieco, noHealer: soloBase('healer'), noTank: soloBase('tank'), noSpalla: soloBase('spalla'), noDot: soloBase('dot'), noUlti: { ...auto, ulti: ultiSenza(() => true) } };   // noUlti: solo Fuoco incrociato
 
 // Gioca fino a sconfitta o vittoria. Buff a caso per tutti; al riposo ci si cura sotto il 60% di vita
 function gioca(R, s, nome, conta = () => {}, durata = () => {}) {
@@ -113,7 +113,7 @@ const NORMALE = Object.keys(DATI.gear).filter(id => DATI.gear[id].iniziale);
 const TUTTI = Object.keys(DATI.nodi), REGIONI = Object.keys(DATI.regioni);
 const aperti = regione => Object.keys(DATI.nodi).filter(id => REGIONI.indexOf(DATI.nodi[id].regione) < REGIONI.indexOf(regione));
 const metàNodi = (regione, ...altri) => [...META, ...altri, ...aperti(regione).filter(id => DATI.nodi[id].stat)];
-const META = ['affondoLetale', 'guardiaDoppia', 'marchioDoppio', 'intesaEnergia', 'curaPunto', 'pugnoPesante', 'unoDueSbilancia'];
+const META = ['affondoLetale', 'guardiaDoppia', 'marchioDoppio', 'intesaEnergia', 'curaPunto', 'pugnoPesante', 'unoDueSbilancia', 'palataMarchio'];
 function progressi(R, livello, nodi, altro = () => {}) {
   const p = R.nuoviProgressi();
   for (const id of NORMALE) p.gear[id] = livello;
@@ -122,7 +122,8 @@ function progressi(R, livello, nodi, altro = () => {}) {
   return p;
 }
 // I compagni di ogni squadra, con il gear e i nodi del caso (senza di loro restano senza effetto)
-const SQUADRE = { due: [], tre: ['chierica'], 'C+R': ['chierica', 'pietra'], 'C+L': ['chierica', 'gladiatrice'], 'R+L': ['pietra', 'gladiatrice'] };
+const SQUADRE = { due: [], tre: ['chierica'], 'C+R': ['chierica', 'pietra'], 'C+L': ['chierica', 'gladiatrice'], 'R+L': ['pietra', 'gladiatrice'],
+                  'C+B': ['chierica', 'fuochista'], 'R+B': ['pietra', 'fuochista'], 'L+B': ['gladiatrice', 'fuochista'] };
 function conCompagni(p, squadra) {
   const q = JSON.parse(JSON.stringify(p));
   q.reclute = [...SQUADRE[squadra]];
@@ -168,7 +169,7 @@ const CASI = (R, regione = 'cripta') => ({
   // fino in fondo, gli altri una volta. tutto: tutti i nodi aperti e la tempra intera; senza forgia, lo stesso ma mai temprato
   castello: () => {
     const gear = [conArmi(4, soglie[8]), indossa(R, 'piastra', 2), indossa(R, 'veloRe', 3), indossa(R, 'vesteBrace', 2)], nodi = metàNodi('castello', 'granitoTriplo');
-    const coppia = p => { p.tempra = { lui: 3, lei: 3, chierica: 1, pietra: 1, gladiatrice: 1 }; };
+    const coppia = p => { p.tempra = { lui: 3, lei: 3, chierica: 1, pietra: 1, gladiatrice: 1, fuochista: 1 }; };
     return {
       'arrivo': progressi(R, 4, nodi, tutti(...gear)),
       'metà': progressi(R, 4, nodi, tutti(...gear, coppia)),
@@ -219,9 +220,9 @@ if (!isMainThread && workerData?.simula) {
   parentPort.on('message', l => parentPort.postMessage(l.caso ? riga(l) : righeCarriera(l)));
 } else if (require.main === module) {
   const n = Number(process.argv[2]) || 2000, regione = process.argv[3] || 'cripta', ulti = process.argv[4] || 'fuocoIncrociato', cripta = regione === 'cripta', lavori = [];
-  const squadre = cripta ? ['due', 'tre', 'C+R'] : regione === 'castello' ? ['C+R', 'C+L', 'R+L'] : ['tre', 'C+R'];
-  const serve = { noHealer: 'chierica', noTank: 'pietra', noSpalla: 'gladiatrice' };   // chi deve esserci perché quel giocatore dica qualcosa
-  for (const caso of Object.keys(CASI(creaRegole(DATI), regione))) for (const nome of Object.keys(GIOCATORI)) for (const squadra of squadre)
+  const squadre = cripta ? ['due', 'tre', 'C+R'] : regione === 'castello' ? ['C+R', 'C+L', 'R+L', 'C+B', 'R+B', 'L+B'] : regione === 'arena' ? ['tre', 'C+R', 'C+B', 'R+B'] : ['tre', 'C+R', 'C+B'];
+  const serve = { noHealer: 'chierica', noTank: 'pietra', noSpalla: 'gladiatrice', noDot: 'fuochista' };   // chi deve esserci perché quel giocatore dica qualcosa
+  for (const caso of Object.keys(CASI(creaRegole(DATI), regione))) for (const nome of process.argv[5]?.split(',') || Object.keys(GIOCATORI)) for (const squadra of squadre)
     if ((!serve[nome] || SQUADRE[squadra].includes(serve[nome])) && (nome !== 'noUlti' || SQUADRE[squadra].length)) lavori.push({ caso, nome, squadra, n, regione, ulti });
   if (cripta) for (const nome of ['medio', 'auto']) lavori.push({ nome });
   console.log('caso'.padEnd(19) + 'in    ' + 'giocatore ' + DATI.regioni[regione].piani.map((_, i) => String(i + 1).padStart(5)).join('') + ' guard. boss  max   >20');

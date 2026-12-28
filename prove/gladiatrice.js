@@ -8,7 +8,7 @@ const { unoDue, agguato, pugno, fendente } = DATI.skill, { fuoriTurno } = DATI.p
 function progressi(compagni = ['pietra', 'gladiatrice'], nodi = []) {
   const p = R.nuoviProgressi();
   for (const id of Object.keys(p.completate)) p.completate[id] = 1;
-  for (const [boss, pezzo, chi] of [['re', 'zannaRe', 'chierica'], ['colosso', 'piastra', 'pietra'], ['campionessa', 'lamaCampionessa', 'gladiatrice']]) {
+  for (const [boss, pezzo, chi] of [['re', 'zannaRe', 'chierica'], ['colosso', 'piastra', 'pietra'], ['colosso', 'piastra', 'fuochista'], ['campionessa', 'lamaCampionessa', 'gladiatrice']]) {
     p.vinti[boss] = p.gear[pezzo] = 1;
     assert.ok(R.accogli(p, chi));
   }
@@ -37,7 +37,7 @@ const risposte = (ev, quale) => ev.filter(e => e.tipo === 'risposta' && e.rispos
 
 test('arrivo: solo dopo aver vinto contro la Campionessa; con due compagni nel party resta al villaggio', () => {
   const p = progressi(['chierica', 'pietra']);
-  p.reclute = ['chierica', 'pietra']; p.vinti.campionessa = 1; p.gear.lamaCampionessa = 0;
+  p.reclute = ['chierica', 'pietra', 'fuochista']; p.vinti.campionessa = 1; p.gear.lamaCampionessa = 0;
   assert.equal(R.reclutaInArrivo(p), null, 'la Campionessa è caduta, ma lo scontro non è stato vinto');
   p.gear.lamaCampionessa = 1;
   assert.equal(R.reclutaInArrivo(p), 'gladiatrice');
@@ -234,7 +234,7 @@ test('nodi: sbilancia, terza risposta, muro e lame, improvvisata, alla ribalta',
 
 test('salvataggio della versione 10: squadra e run restano quelle, lei arriva subito a chi ha già vinto', () => {
   const p = progressi(['chierica', 'pietra']);
-  p.reclute = ['chierica', 'pietra'];
+  p.reclute = ['chierica', 'pietra', 'fuochista'];
   const s = R.iniziaRun(p, 3, false, 'castello'), v = JSON.parse(R.scriviSalvataggio(p, { lingua: 'it' }, s));
   v.versione = 10;
   v.progressi.ripartenza = { regione: 'castello', piano: 6, ulti: 'fuocoIncrociato', buff: ['incendio'], energia: 40, energie: { chierica: 10, pietra: 20 }, roundPrecedenti: 9 };
