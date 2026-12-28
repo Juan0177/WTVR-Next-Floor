@@ -379,9 +379,9 @@ test('salvataggio della versione 1: convertito senza perdere nulla', () => {
   assert.equal(letto.convertito, true);
   assert.deepEqual(letto.altro, { lingua: vecchio.lingua, squadra: vecchio.squadra });
   for (const k of ['oro', 'essenza', 'nodi']) assert.deepEqual(letto.progressi[k], vecchio.progressi[k]);
-  assert.deepEqual(letto.progressi.vinti, { ...vecchio.progressi.vinti, giardiniere: 0, regina: 0 });
+  assert.deepEqual(letto.progressi.vinti, { ...vecchio.progressi.vinti, capomastro: 0, colosso: 0 });
   assert.deepEqual(letto.progressi.ripartenza, { regione: 'cripta', ...vecchio.progressi.ripartenza });
-  assert.deepEqual(letto.progressi.completate, { cripta: 1, giardino: 0 });
+  assert.deepEqual(letto.progressi.completate, { cripta: 1, fucina: 0 });
   for (const [id, l] of Object.entries(vecchio.progressi.gear)) assert.equal(letto.progressi.gear[id], l);
   for (const e of ['lui', 'lei']) assert.deepEqual(letto.progressi.equip[e], vecchio.progressi.equip[e]);
   assert.equal(R.reclutaInArrivo(letto.progressi), 'chierica', 'ha già battuto il Re: la riceve subito');
@@ -407,9 +407,10 @@ test('run in corso: quella della versione 1 riprende in due, anche dopo l\'arriv
   vecchio.versione = 1;
   delete vecchio.progressi.reclute; delete vecchio.progressi.healer; delete vecchio.progressi.equip.chierica;
   for (const id of ['bastone', 'veste']) delete vecchio.progressi.gear[id];
-  for (const x of [vecchio.progressi, vecchio.run]) { delete x.completate; for (const id of ['giardiniere', 'regina']) delete x.vinti[id]; }
+  for (const x of [vecchio.progressi, vecchio.run]) { delete x.completate; for (const id of ['capomastro', 'colosso']) delete x.vinti[id]; }
   delete vecchio.run.regione;
-  for (const e of vecchio.run.eroi) for (const k of ['veleno', 'scudo', 'benedetto', 'curaLuce', 'scudoMassimo']) delete e[k];
+  for (const n of vecchio.run.nemici) delete n.calore;
+  for (const e of vecchio.run.eroi) for (const k of ['scudo', 'benedetto', 'curaLuce', 'scudoMassimo']) delete e[k];
   const letto = R.leggiSalvataggio(JSON.stringify(vecchio));
   assert.deepEqual(letto.run, s);
   assert.ok(R.accogli(letto.progressi, 'chierica'));
