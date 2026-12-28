@@ -11,6 +11,7 @@ const DATI = {
   generali: {
     puntiIniziali: 2,          // punti abilità all'inizio di ogni scontro
     puntiBase: 1,              // punti abilità massimi: questi, più puntiPerPersonaggio per ognuno nel party (3 in due, 4 in tre, 5 in quattro)
+    scontoSuperati: 0.5,                      // parte di prezzo tolta ai livelli di gear superati: finita un'altra zona ce n'è già uno più forte
     regioniPerVillaggio: 2,                   // ogni quante regioni finite il villaggio cresce di un livello
     puntiPerPersonaggio: 1,
     partyMassimo: 4,           // John e Jane più i compagni scelti prima della run
@@ -898,8 +899,8 @@ const TESTI = {
       doppiaLama:    { nome: 'Twin Blades', testo: '{danno} damage.' },
       unoDue:        { nome: 'One-Two', testo: '{danno} damage, then {compagno} strikes too, right away: {dannoInsieme} damage.',
                        testoNodo: '{danno} damage, then {compagno} strikes too, right away: {dannoInsieme} damage and staggers it.' },
-      agguato:       { nome: 'Ambush', testo: 'Her next {colpi} strikes out of turn are sure crits, and the hits they answer deal −{percento}% damage.',
-                       testoNodo: 'Next {colpi} strikes out of turn: sure crits. Hits they answer: −{percento}% damage, −{percentoTank}% on {pietra}.' },
+      agguato:       { nome: 'Ambush', testo: 'Next {colpi} hits on {compagno}: −{percento}% damage, and she answers out of turn with a sure crit.',
+                       testoNodo: 'Next {colpi} hits on {compagno}: −{percento}% damage, and she answers out of turn with a sure crit.' },
       palata:        { nome: 'Shovelful', testo: '{danno} damage and {braci} ember: {dannoBrace} damage each turn, then it goes out.',
                        testoNodo: '{danno} damage and {braci} ember ({dannoBrace} damage each turn), +{piu} if marked.' },
       spargiBraci:   { nome: 'Scatter', testo: '{braci} embers on every enemy. No shards from glass.',
@@ -1086,7 +1087,7 @@ const TESTI = {
       provocazioneSolida: { nome: 'Unmoved', testo: 'Taunt also adds Granite for {colpi} hit.' },
       unoDueSbilancia:    { nome: 'Open Guard', testo: 'The second hit of One-Two also staggers the enemy.' },
       terzaRisposta:      { nome: 'Never Off Duty', testo: 'Out of Turn answers {colpi} times before it needs to recharge.' },
-      spallaDura:         { nome: 'Wall and Blades', testo: 'With Ambush, the hits on {pietra} that {gladiatrice} answers deal {percentoSmorza}% less.' },
+      spallaDura:         { nome: 'Wall and Blades', testo: 'With Ambush, hits on {pietra} deal −{percentoSmorza}% damage instead of −{percentoAgguato}%.' },
       palataMarchio:      { nome: 'Right on the Mark', testo: 'Shovelful lights more embers on marked enemies: +{piu}.' },
       lettoBraci:         { nome: 'Bed of Coals', testo: 'Each enemy can carry more embers: +{massimo}.' },
       spargiTante:        { nome: 'Heavy Load', testo: 'Scatter lights more embers: +{piu}.' },
@@ -1233,7 +1234,7 @@ const TESTI = {
       azzeraTitolo: 'Reset all progress?', azzeraTesto: 'You lose gold, essence, gear, skill tree and saved buffs for good. Names and language stay.', azzeraSi: 'Erase everything',
       nessuno: 'none',
       livello: 'Level {livello}/{massimo}', ora: 'Now: {effetti}', prossimo: 'Next: {effetti}', risultato: '{chi}: {prima} → {dopo}',
-      compra: 'Buy for {prezzo} gold', manca: '{prezzo} gold, you need {manca} more', preso: 'Complete', posseduto: 'Owned', daMettere: 'Replaces the {base}. Put it on under Equipment.',
+      compra: 'Buy for {prezzo} gold', scontato: 'Older level: {percento}% off', manca: '{prezzo} gold, you need {manca} more', preso: 'Complete', posseduto: 'Owned', daMettere: 'Replaces the {base}. Put it on under Equipment.',
       unici: '{capo} drops {numero} unique pieces that are not for sale. Found: {trovati}/{numero}.',
       breve: 'health {vita}, attack {attacco}', attributi: 'Health {vita}, attack {attacco}, speed {velocita}', indossato: 'Equipped', lvBreve: 'lv. {livello}',
       sblocca: 'Unlock for {costo} essence', mancaEssenza: '{costo} essence, you need {manca} more', sbloccato: 'Unlocked', richiede: 'Requires {nodo}', richiedeRegione: 'Opens when you finish {regione}',
@@ -1317,8 +1318,8 @@ const TESTI = {
       doppiaLama:    { nome: 'Doppia lama', testo: '{danno} danni.' },
       unoDue:        { nome: 'Uno-due', testo: '{danno} danni, poi colpisce subito anche {compagno}: {dannoInsieme} danni.',
                        testoNodo: '{danno} danni, poi colpisce subito anche {compagno}: {dannoInsieme} danni e lo sbilancia.' },
-      agguato:       { nome: 'Agguato', testo: 'I suoi prossimi {colpi} colpi fuori turno sono critici sicuri, e quelli a cui risponde fanno −{percento}% danni.',
-                       testoNodo: 'Prossimi {colpi} colpi fuori turno: critici sicuri. Quelli a cui risponde: −{percento}% danni, −{percentoTank}% su {pietra}.' },
+      agguato:       { nome: 'Agguato', testo: 'Prossimi {colpi} colpi su {compagno}: −{percento}% danni, e lei risponde fuori turno con un critico sicuro.',
+                       testoNodo: 'Prossimi {colpi} colpi su {compagno}: −{percento}% danni, e lei risponde fuori turno con un critico sicuro.' },
       palata:        { nome: 'Palata', testo: '{danno} danni e {braci} brace: {dannoBrace} danni a ogni turno, poi si spegne.',
                        testoNodo: '{danno} danni e {braci} brace ({dannoBrace} danni a ogni turno), +{piu} se marchiato.' },
       spargiBraci:   { nome: 'Spargi braci', testo: '{braci} braci su ogni nemico. Niente schegge dal vetro.',
@@ -1504,7 +1505,7 @@ const TESTI = {
       provocazioneSolida: { nome: 'Irremovibile', testo: 'Provocazione aggiunge anche Granito per {colpi} colpo.' },
       unoDueSbilancia:    { nome: 'Guardia aperta', testo: 'Il secondo colpo di Uno-due sbilancia anche il nemico.' },
       terzaRisposta:      { nome: 'Sempre pronta', testo: 'Fuori turno risponde {colpi} volte prima di doversi ricaricare.' },
-      spallaDura:         { nome: 'Muro e lame', testo: 'Con Agguato, i colpi su {pietra} a cui {gladiatrice} risponde fanno {percentoSmorza}% danni in meno.' },
+      spallaDura:         { nome: 'Muro e lame', testo: 'Con Agguato, i colpi su {pietra} fanno −{percentoSmorza}% danni invece di −{percentoAgguato}%.' },
       palataMarchio:      { nome: 'Mira al marchio', testo: 'Palata accende più braci su chi è marchiato: +{piu}.' },
       lettoBraci:         { nome: 'Letto di braci', testo: 'Ogni nemico può avere più braci addosso: +{massimo}.' },
       spargiTante:        { nome: 'A pala piena', testo: 'Spargi braci ne accende di più: +{piu}.' },
@@ -1651,7 +1652,7 @@ const TESTI = {
       azzeraTitolo: 'Azzerare tutti i progressi?', azzeraTesto: 'Perdi per sempre oro, essenza, gear, skill tree e buff salvati. Nomi e lingua restano.', azzeraSi: 'Cancella tutto',
       nessuno: 'nessuno',
       livello: 'Livello {livello}/{massimo}', ora: 'Ora: {effetti}', prossimo: 'Prossimo: {effetti}', risultato: '{chi}: {prima} → {dopo}',
-      compra: 'Compra per {prezzo} oro', manca: '{prezzo} oro, te ne mancano {manca}', preso: 'Completo', posseduto: 'Posseduto', daMettere: 'Prende il posto di: {base}. Si mette in Equipaggiamento.',
+      compra: 'Compra per {prezzo} oro', scontato: 'Livello superato: -{percento}%', manca: '{prezzo} oro, te ne mancano {manca}', preso: 'Completo', posseduto: 'Posseduto', daMettere: 'Prende il posto di: {base}. Si mette in Equipaggiamento.',
       unici: '{capo} lascia {numero} pezzi unici che non sono in vendita. Trovati: {trovati}/{numero}.',
       breve: 'vita {vita}, attacco {attacco}', attributi: 'Vita {vita}, attacco {attacco}, velocità {velocita}', indossato: 'Indossato', lvBreve: 'liv. {livello}',
       sblocca: 'Sblocca per {costo} essenza', mancaEssenza: '{costo} essenza, te ne mancano {manca}', sbloccato: 'Sbloccato', richiede: 'Richiede {nodo}', richiedeRegione: 'Si apre finendo {regione}',
@@ -3296,7 +3297,7 @@ function creaRegole(D) {
     const k = D.skill[idSkill], eroe = unita(s, idEroe);
     return { ...G, ...k, ...Object.assign({}, ...s.nodi.filter(n => D.nodi[n].cambia === idSkill).map(valoriNodo)), danno: Math.round(dannoSkill(s, eroe, idSkill)),
              percento: Math.round((k.benedice ? benedice(s) : 0) * 100), percentoSoglia: Math.round((k.soglia || 0) * 100), ...(idSkill === 'luce' && { cura: curaLuce(s) }), ...(idSkill === 'cura' && { cura: curaNormale(s), curaGrave: curaForte(s) }),
-             ...(k.para && { colpi: usiGranito(s), percento: Math.round(k.para * 100) }), ...(k.apposta && { colpi: usiAgguato, percento: Math.round(k.smorza * 100), percentoTank: Math.round(D.nodi.spallaDura.smorza * 100) }),
+             ...(k.para && { colpi: usiGranito(s), percento: Math.round(k.para * 100) }), ...(k.apposta && { colpi: usiAgguato, percento: Math.round(smorza(s) * 100), compagno: compagno(s).id }),
              ...(k.provoca && { percentoRiduce }), ...((k.braci || k.soffia) && { ...valoriBraci(s, k), accende: braciDi(s, idSkill) }),
              ...(k.copre && { percento: Math.round(PA.rimanda * 100) }), ...(k.affila && valoriFilo(s)),
              ...(k.insieme && { compagno: compagno(s).id, dannoInsieme: Math.round(dannoInsiemeA(s)) }) };
@@ -3308,7 +3309,7 @@ function creaRegole(D) {
   // L'ultimo nodo sbloccato che cambia una mossa o una passiva, se c'è, e la sua descrizione tra quelle di TESTI
   const nodoDi = (s, id) => s.nodi.findLast(n => D.nodi[n].cambia === id);
   const qualeTesto = (s, id) => (nodoDi(s, id) ? D.nodi[nodoDi(s, id)].testo || 'testoNodo' : 'testo');
-  const valoriNodo = id => (id ? { ...D.nodi[id], percento: Math.round((D.nodi[id].danno || D.nodi[id].parte || Object.values(D.nodi[id].stat || {})[0] || 0) * 100), massimo: D.nodi[id].massimo ?? Math.round((D.nodi[id].danno || 0) * (D.nodi[id].volte || 0) * 100), percentoProbabilita: Math.round((D.nodi[id].probabilita || 0) * 100), percentoSmorza: Math.round((D.nodi[id].smorza || 0) * 100), percentoSoglia: Math.round(D.skill.cura.soglia * 100) } : {});
+  const valoriNodo = id => (id ? { ...D.nodi[id], percento: Math.round((D.nodi[id].danno || D.nodi[id].parte || Object.values(D.nodi[id].stat || {})[0] || 0) * 100), massimo: D.nodi[id].massimo ?? Math.round((D.nodi[id].danno || 0) * (D.nodi[id].volte || 0) * 100), percentoProbabilita: Math.round((D.nodi[id].probabilita || 0) * 100), percentoSmorza: Math.round((D.nodi[id].smorza || 0) * 100), percentoAgguato: Math.round(D.skill.agguato.smorza * 100), percentoSoglia: Math.round(D.skill.cura.soglia * 100) } : {});
   const valoriPassiva = (s, idEroe, id) => ({ ...valoriNodo(nodoDi(s, id)), danno: Math.round(unita(s, idEroe).attacco * (D.passive[id].molt || 0) * moltDanno(s) * tifo(s)), ...(id === 'soffiaFuoco' && { braci: D.passive[id].braci }), ...(id === 'sangueFreddo' && { ...valoriFilo(s), ...D.passive[id] , massimo: filoMassimo(s) }), ...(id === 'grazia' && { massimo: massimoScudo(s) }), ...(id === 'spigoli' && { percento: percentoSpigoli(unita(s, idEroe)) }),
     ...(id === 'fuoriTurno' && { danno: Math.round(dannoFuoriTurno(s, unita(s, idEroe), D.passive[id].molt)), colpi: usiPassiva(s, id), compagno: compagno(s).id }) });
   function valoriUlti(s, id) {
@@ -3438,7 +3439,13 @@ function creaRegole(D) {
     if (adesso >= livelloMassimo(p, id) || (D.gear[id].unico && !adesso)) return 0;
     return adesso + 1;
   }
-  const prossimoLivello = (p, id) => D.gear[id].livelli[livelloInVendita(p, id) - 1] || null;
+  // Con il prezzo da pagare adesso. sconto: la parte tolta, 0 se il livello non è superato da quelli arrivati finendo una regione
+  function prossimoLivello(p, id) {
+    const n = livelloInVendita(p, id), { livelli } = D.gear[id], massimo = livelloMassimo(p, id);
+    if (!n) return null;
+    const sconto = n < massimo && livelli[massimo - 1].dopo ? G.scontoSuperati : 0;
+    return { ...livelli[n - 1], prezzo: Math.round(livelli[n - 1].prezzo * (1 - sconto)), sconto };
+  }
   function compra(p, id) {
     const l = prossimoLivello(p, id);
     if (!l || p.oro < l.prezzo || !disponibile(p, D.gear[id].per)) return false;

@@ -316,10 +316,12 @@ class Stanza extends Phaser.Scene {
   async mischia(chi, b) {
     await chi.vai(b.x - chi.verso * (chi.a.fianco + b.a.fianco), b.y + 1, 200);
     await chi.attacca();
+    Effetti.fai('fendente');
   }
 
   async tiro(chi, b, m) {
     await chi.attacca();
+    Effetti.fai('freccia');
     const { largo, piedi, bocca } = chi.a, [bx, by] = bocca || [largo * 0.8, piedi[1] / 2];
     const da = { x: chi.x + (bx - piedi[0]) * chi.verso, y: chi.y - piedi[1] + by }, a = b.petto;
     const nome = chi.a.proiettile || 'freccia', tinta = m.tinta || chi.a.tinta;
@@ -337,6 +339,7 @@ class Stanza extends Phaser.Scene {
     const vicino = chi.eroe ? Math.min(...bersagli.map(b => b.x - b.a.fianco)) - 27 : Math.max(...bersagli.map(b => b.x + b.a.fianco)) + 27;
     await chi.vai(vicino, cy, 220);
     await chi.attacca();
+    Effetti.fai('giro');
     this.luci.lampo(cx, cy - 20, ASPETTO.luci.colpoForte, 'calda', 420);
     this.effetto('spazzata', cx, cy - 12);
     this.scossa(3);
@@ -345,12 +348,14 @@ class Stanza extends Phaser.Scene {
   // La Sacerdotessa e il negromante alzano il bastone e la luce scende su chi aiutano
   async aiuto(chi, b, { luce, segno }) {
     await chi.attacca();
+    Effetti.fai('luce');
     this.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpoForte, luce, 520);
     if (segno) this.effetto(segno, b.x, b.y - 26);
     else if (luce === 'calda') this.effetto('impatto', b.x, b.petto.y - 14);
   }
   // Il Guardiano di pietra pianta i pugni a terra: non va da nessuna parte e non attacca
   async posa(chi, { luce, segno, scossa }) {
+    Effetti.fai('posa');
     this.scossa(scossa);
     this.luci.lampo(chi.x, chi.petto.y, ASPETTO.luci.colpoForte, luce, 520);
     await this.effetto(segno, chi.x, chi.y - 26);
@@ -358,6 +363,7 @@ class Stanza extends Phaser.Scene {
   // Il fuoco sale sotto a ogni bersaglio, uno dopo l'altro
   async vampata(chi, bersagli, { luce, forte }) {
     await chi.attacca();
+    Effetti.fai('fiamma');
     this.scossa(forte ? 7 : 4);
     this.luci.lampo(chi.x, chi.petto.y, ASPETTO.luci.colpoForte, luce, 500);
     for (const b of bersagli) {
@@ -370,6 +376,7 @@ class Stanza extends Phaser.Scene {
   // Il vetro, o i tizzoni del Fuochista, cadono su ogni bersaglio, uno dopo l'altro
   async schegge(chi, bersagli, { luce, forte, segno = 'schegge' }) {
     await chi.attacca();
+    Effetti.fai(segno === 'tizzoni' ? 'fiamma' : 'schegge');
     for (const b of bersagli) {
       this.luci.lampo(b.x, b.petto.y, ASPETTO.luci[forte ? 'colpoForte' : 'colpo'], luce, 450);
       this.effetto(segno, b.x, b.y - 30);
@@ -380,6 +387,7 @@ class Stanza extends Phaser.Scene {
   }
   async rete(chi, b, { luce }) {
     await chi.attacca();
+    Effetti.fai('rete');
     this.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpo, luce, 300);
     this.effetto('rete', b.x, b.y - 22);
     await this.pausa(230);
@@ -387,6 +395,7 @@ class Stanza extends Phaser.Scene {
   // Il verdetto: chi lo chiede alza l'arma, e la risposta degli spalti cade su tutti
   async boato(chi, bersagli, { luce }) {
     await chi.attacca();
+    Effetti.fai('folla');
     this.scossa(8);
     this.petali();
     for (const b of bersagli) { this.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpoForte, luce, 500); this.effetto('onda', b.x, b.y); }
@@ -395,11 +404,13 @@ class Stanza extends Phaser.Scene {
   // Chi si fa acclamare resta al suo posto: gli spalti gli lanciano i petali
   async acclama(chi) {
     await chi.attacca();
+    Effetti.fai('folla');
     this.luci.lampo(chi.x, chi.petto.y, ASPETTO.luci.colpoForte, 'calda', 500);
     this.petali(chi);
   }
   async sfida(chi, b) {
     await chi.attacca();
+    Effetti.fai('carica');
     this.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpoForte, 'rossa', 600);
     this.effetto('onda', b.x, b.y);
     this.scossa(4);
@@ -416,6 +427,7 @@ class Stanza extends Phaser.Scene {
   }
   segni(nome, b) { this.effetto(nome, b.x, b.y - 26); }
   async evoca(chi) {
+    Effetti.fai('evoca');
     this.luci.lampo(chi.x, chi.petto.y, ASPETTO.luci.colpoForte, this.tintaEvoca, 520);
     await chi.attacca();
   }
@@ -447,6 +459,7 @@ class Stanza extends Phaser.Scene {
     await Promise.all(chi.map(a => a.attacca()));
     for (const a of chi) this.luci.lampo(a.x, a.petto.y, ASPETTO.luci.ulti, 'ulti', 900);
     if (scossa) this.scossa(scossa);
+    Effetti.fai(scossa ? 'schianto' : 'luce');
     for (const b of bersagli) { this.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpoForte, luce, 700); this.effetto(segno, b.x, segno === 'onda' ? b.y : b.petto.y); }
     this.time.delayedCall(700 / this.rapidita, () => { this.luci.buio = this.buio; this.luci.giorno = this.giorno; this.torcia.forza = torcia; });
     await this.pausa(200);
@@ -464,6 +477,7 @@ class Stanza extends Phaser.Scene {
     lui.vai(b.x + 40, b.y + 1, 110);          // attraversa il bersaglio
     const p = b.petto;
     this.luci.lampo(p.x, p.y, ASPETTO.luci.ulti, 'ulti', 900);
+    Effetti.fai('schianto');
     this.effetto('incrocio', p.x, p.y);
     this.effetto('onda', b.x, b.y);
     this.scossa(8);
@@ -474,6 +488,7 @@ class Stanza extends Phaser.Scene {
   // Due fasce piene che entrano dai lati, con i ritratti e il nome della mossa
   // chi: uno per metà della fascia; con un personaggio solo la fascia è tutta sua
   async fascia(nome, chi = ['lui', 'lei']) {
+    Effetti.fai('ulti', { storto: 0 });
     const { largo, fascia: { y, scala, ritratto } } = this.formato, c = this.add.container(0, 0).setScrollFactor(0).setDepth(PIANI.scritte);
     const meta = (colore, id, da, yy) => {
       const g = this.add.container(da, yy);

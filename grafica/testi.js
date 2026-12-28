@@ -16,6 +16,7 @@ TESTI.en.grafica = {
   buffPresi: 'Your buffs', continua: 'Back to the fight',
   copiati: 'Your progress from the previous version of the game is here too.',
   cambiaNome: 'Rename',
+  suono: { musica: 'Music', effetti: 'Sound effects', tasto: 'The M key turns all sound on and off.', livelli: ['Off', 'Low', 'Medium', 'High'] },
   menu: 'Menu', salta: 'Skip', schermoIntero: 'Full screen', personaggiTesto: 'Names, kits, and who you are.', nonOra: 'Not now',
   aiutoTocco: 'Walk with the pad, or tap where you want to go. A talks to people and uses things. The tower is up north. You can\'t miss it.',
   aiutoTasti: 'Walk with the arrow keys, or click where you want to go. Space talks to people and uses things, Esc opens the menu. The tower is up north. You can\'t miss it.',
@@ -55,7 +56,7 @@ TESTI.en.grafica = {
     parata: { nome: 'Parry', parole: ['Parry', 'parry', 'parries', 'parried'], testo: 'Stop the bar on the green: nobody gets hurt and {percentoRimanda}% of the hit goes back as pure damage, breaking 1 glass. On the gold ticks: {assassino} takes {percentoBlocco}% of it. Miss: {percentoLui}% to him and {percentoProtetto}% to whoever he was protecting, who gets furious and acts sooner. If he was protecting himself he takes {percentoSolo}%.' },
     filo: { nome: 'Edge', parole: ['Edge'], testo: '{assassino} earns it with parries, up to {massimoFilo}, and Execution spends it all. It lasts until the end of the fight.' },
     puro: { nome: 'Pure damage', parole: ['pure damage'], testo: 'Nothing makes it smaller and nothing makes it bigger: not glass, not shields, not armour, not critical hits.' },
-    fuoriTurno: { nome: 'Out of turn', parole: ['out of turn'], testo: '{gladiatrice} strikes without waiting for her turn: at any enemy that hits {pietra}, or {lui} if {pietra} isn\'t there or is down, and with My Turn. It recharges on her turn.' },
+    fuoriTurno: { nome: 'Out of turn', parole: ['out of turn'], testo: '{gladiatrice} strikes without waiting for her turn: at any enemy that hits {pietra}, or {lui} if {pietra} isn\'t there or is down, and with My Turn. It recharges on her turn. With Ambush, the next {usiAgguato} are sure crits.' },
   },
   cose: {
     aiuto: 'How to play', avviso: 'Note', porta: 'The tower', torre: 'Sign', borgo: 'Sign', rovina: 'Sign', sbarrata: 'Boarded-up house', pozzo: 'Well', botte: 'Barrel', cassa: 'Crate',
@@ -218,6 +219,7 @@ TESTI.it.grafica = {
   buffPresi: 'I tuoi buff', continua: 'Torna allo scontro',
   copiati: 'Qui ci sono anche i progressi della versione precedente del gioco.',
   cambiaNome: 'Cambia nome',
+  suono: { musica: 'Musica', effetti: 'Effetti sonori', tasto: 'Il tasto M spegne e riaccende tutto.', livelli: ['No', 'Basso', 'Medio', 'Alto'] },
   menu: 'Menu', salta: 'Salta', schermoIntero: 'Schermo intero', personaggiTesto: 'Nomi, kit e chi sei tu.', nonOra: 'Non ora',
   aiutoTocco: 'Cammina con la croce, oppure tocca il punto in cui vuoi andare. A serve a parlare e a usare le cose. La torre è a nord. Difficile non vederla.',
   aiutoTasti: 'Cammina con le frecce, oppure clicca il punto in cui vuoi andare. Spazio serve a parlare e a usare le cose, Esc apre il menu. La torre è a nord. Difficile non vederla.',
@@ -256,7 +258,7 @@ TESTI.it.grafica = {
     parata: { nome: 'Parata', parole: ['Parata', 'parata', 'pararlo', 'para'], testo: 'Ferma la barra sul verde: nessuno si fa male e il {percentoRimanda}% del colpo torna indietro come danno puro, e rompe 1 vetro. Sulle barrette d\'oro: {assassino} ne prende il {percentoBlocco}%. Se sbagli: {percentoLui}% a lui e {percentoProtetto}% a chi proteggeva, che si infuria e agisce prima. Se proteggeva sé stesso, lui prende il {percentoSolo}%.' },
     filo: { nome: 'Filo', parole: ['Filo'], testo: '{assassino} lo guadagna con le parate, fino a {massimoFilo}, ed Esecuzione lo spende tutto. Resta fino a fine scontro.' },
     puro: { nome: 'Danno puro', parole: ['danno puro', 'danni puri'], testo: 'Niente lo riduce e niente lo aumenta: né il vetro, né gli scudi, né l\'armatura, né i critici.' },
-    fuoriTurno: { nome: 'Fuori turno', parole: ['fuori turno'], testo: '{gladiatrice} colpisce senza aspettare il suo turno: chi colpisce {pietra}, o {lui} se {pietra} non c\'è o è a terra, e con Tocca a me. Si ricarica al suo turno.' },
+    fuoriTurno: { nome: 'Fuori turno', parole: ['fuori turno'], testo: '{gladiatrice} colpisce senza aspettare il suo turno: chi colpisce {pietra}, o {lui} se {pietra} non c\'è o è a terra, e con Tocca a me. Si ricarica al suo turno. Con Agguato i prossimi {usiAgguato} sono critici sicuri.' },
   },
   cose: {
     aiuto: 'Come si gioca', avviso: 'Nota', porta: 'La torre', torre: 'Cartello', borgo: 'Cartello', rovina: 'Cartello', sbarrata: 'Casa sbarrata', pozzo: 'Pozzo', botte: 'Botte', cassa: 'Cassa',

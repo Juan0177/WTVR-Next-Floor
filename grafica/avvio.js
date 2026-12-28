@@ -29,7 +29,7 @@
   const iniziale = scegli();
   const gioco = new Phaser.Game({
     type: Phaser.AUTO, parent: 'gioco', width: iniziale.largo, height: iniziale.alto, pixelArt: true, roundPixels: true, backgroundColor: '#171926',
-    banner: false, audio: { noAudio: true }, scale: { mode: Phaser.Scale.NONE },
+    banner: false, audio: { noAudio: true } /* la musica la suona musica.js */, scale: { mode: Phaser.Scale.NONE },
     callbacks: {
       preBoot: g => g.textures.once('ready', () => {
         const fogli = {};
@@ -51,6 +51,9 @@
   gioco.scene.add('borgo', Borgo, true);
   gioco.scene.add('titolo', Titolo, true);
   gioco.scene.add('schermate', Schermate, true);          // sopra a tutto
+  // La musica segue ciò che si vede: nessuna schermata deve ricordarsi di cambiarla
+  Suono.avvia();
+  gioco.events.on('poststep', ora => { const { partita } = gioco.scene.getScene('schermate'); if (partita) Musica.segui(Musica.dove(partita), ora); });
 
   function adatta() {
     const stanza = gioco.scene.getScene('stanza'), schermate = gioco.scene.getScene('schermate');

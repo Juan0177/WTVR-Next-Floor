@@ -104,6 +104,7 @@ class Introduzione extends Foglio {
     const b = this.battuta;
     if (!b || b.finita) return;
     let n = b.lettere += quante;
+    if (quante === 1 && n % 3 === 0) Effetti.parla(b.chi.eroe || undefined);   // una lettera su tre
     b.righe.forEach((r, i) => { b.scritte[i].setText(r.slice(0, Math.max(0, n))); n -= r.length; });
     b.finita = n >= 0;
     if (!b.finita) return;

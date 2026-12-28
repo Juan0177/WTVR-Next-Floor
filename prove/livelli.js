@@ -92,8 +92,9 @@ test('negozio: il gear di ogni zona arriva finendo quella prima e si compra un l
     for (const [finite, massimo] of [[0, 2], [1, 3], [2, 4]]) {
       const p = progressi(finite);
       for (let n = 1; n <= massimo; n++) {
-        const prima = p.oro, { prezzo } = DATI.gear[id].livelli[n - 1];
+        const prima = p.oro, superato = finite > 0 && n < massimo, prezzo = DATI.gear[id].livelli[n - 1].prezzo * (superato ? 1 - G.scontoSuperati : 1);
         assert.equal(R.livelloInVendita(p, id), n, 'non si salta nessun livello');
+        assert.deepEqual([R.prossimoLivello(p, id).prezzo, R.prossimoLivello(p, id).sconto > 0], [prezzo, superato]);
         assert.ok(R.compra(p, id));
         assert.deepEqual([p.gear[id], prima - p.oro], [n, prezzo]);
       }
@@ -126,7 +127,7 @@ test('crescita: con le armi nuove e i livelli il danno triplica a ogni zona', ()
 test('testi dei livelli e dei nuovi effetti in tutte e due le lingue', () => {
   for (const lingua of Object.values(TESTI)) {
     assert.ok(lingua.ui.livelloSu.includes('{livello}'));
-    for (const k of ['party', 'esperienza', 'gearNuovo']) assert.ok(lingua.villaggio[k]);
+    for (const k of ['party', 'esperienza', 'gearNuovo', 'scontato']) assert.ok(lingua.villaggio[k]);
     for (const id of Object.keys(DATI.gear)) for (let l = 1; l <= DATI.gear[id].livelli.length; l++) for (const k of Object.keys(R.effettiGear(id, l))) assert.ok(lingua.effettiGear[k], k);
   }
 });

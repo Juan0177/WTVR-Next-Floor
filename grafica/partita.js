@@ -225,6 +225,7 @@ class Partita {
   toccaSkill(id) {
     if (!this.mioTurno) return;
     const motivo = R.blocco(this.stato, id);
+    Effetti.fai(motivo ? 'no' : 'tocco', { storto: 0 });
     if (motivo) return this.dico(() => this.t('ui.bloccata', { mossa: this.nomeMossa(id), motivo: this.motivo(motivo) }));
     this.anteprima = null;
     const soloSe = mossaDi(id).soloSe;
@@ -259,6 +260,7 @@ class Partita {
     const id = this.ulti;
     if (!this.conMira(id)) return this.toccaPropria(id);
     if (this.stato.fase !== 'azione' && this.stato.fase !== 'avanza') return;
+    Effetti.fai(this.auto || R.bloccoUlti(this.stato, id) ? 'no' : 'tocco', { storto: 0 });
     if (this.auto) return this.dico(() => this.t('ui.ultiAuto'));
     if (this.staMirando || this.ultiChiesta === id) {
       const mirava = this.staMirando;
@@ -275,6 +277,7 @@ class Partita {
   // Le ulti dei compagni, e quelle di John e Jane diverse da Fuoco incrociato, non hanno un bersaglio: il primo tocco dice cosa fa, il secondo la lancia. Durante un'animazione resta prenotata
   toccaPropria(id) {
     if (this.stato.fase !== 'azione' && this.stato.fase !== 'avanza') return;
+    Effetti.fai(this.auto || R.bloccoUlti(this.stato, id) ? 'no' : 'tocco', { storto: 0 });
     if (this.auto) return this.dico(() => this.t('ui.ultiAuto'));
     if (this.ultiChiesta === id) { this.ultiChiesta = null; this.dico(() => ''); return; }
     const motivo = R.bloccoUlti(this.stato, id);
@@ -310,7 +313,7 @@ class Partita {
     if (!this.occupato && (this.stato.fase === 'azione' || this.stato.fase === 'avanza')) this.ciclo();
   }
 
-  apriBuff() { if (R.inCorso(this.stato)) this.schermate.vai('buffPresi'); }
+  apriBuff() { if (R.inCorso(this.stato)) { Effetti.fai('tocco'); this.schermate.vai('buffPresi'); } }
 
   // --- Ciclo di gioco --------------------------------------------------
   async riproduci(eventi) {
@@ -395,6 +398,7 @@ class Partita {
     this.colpo = {};
     for (const ev of eventi) {
       if (ev.cambi) Object.assign(this.vista.get(ev.id), ev.cambi);
+      Effetti.evento(ev, { colpo: this.colpo, lato: this.vista.get(ev.id)?.lato });
       const scena = this['ev_' + ev.tipo];    // un evento sconosciuto non ferma il gioco: lo stato si riallinea dopo
       if (scena) await scena.call(this, ev);
       if (giro !== this.giro) return true;
@@ -464,6 +468,7 @@ class Partita {
       return this.stanza.pausa(D.tempi.stato);
     }
     if (!ev.bersagli.length) {                // si carica: un lampo rosso e la stanza trema
+      Effetti.fai('carica');
       const chi = this.attore(ev.id);
       this.stanza.luci.lampo(chi.x, chi.petto.y, ASPETTO.luci.colpoForte, 'rossa', 600);
       this.stanza.scossa(2);
