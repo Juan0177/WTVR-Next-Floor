@@ -210,6 +210,7 @@ const GENTE = {
   john:      { pelle: '#e2aa7c', capelli: '#5b3423', luce: '#85502f', veste: '#b9482f', ombra: '#7e2c27', gambe: '#3b3a50', cinta: '#e0b050' },
   jane:      { pelle: '#edbb92', capelli: '#8e3b2c', luce: '#c05c39', veste: '#d19a35', ombra: '#8a5a18', gambe: '#4a3c55', cinta: '#f0dcae', lunghi: true },
   chierica:  { pelle: '#f0c49c', capelli: '#d9a94e', luce: '#f3d486', veste: '#3f8a80', ombra: '#27574f', gambe: '#33474a', cinta: '#f4ecd2', lunghi: true, gonna: true, fascia: '#f4ecd2' },
+  pietra:    { pelle: '#a7acb8', capelli: '#6f8f4a', luce: '#9dbd62', veste: '#868c9b', ombra: '#575c6c', gambe: '#6f7585', cinta: '#c9a56a', scarpe: '#575c6c', occhi: '#ffd27a', statua: true },
   mercante:  { pelle: '#d99e74', capelli: '#3a2c2a', luce: '#5a4640', veste: '#6a7f4a', ombra: '#475a30', gambe: '#4a3a30', cinta: '#f0e6cc', baffi: '#3a2c2a', grembiule: '#f0e6cc' },
   anziano:   { pelle: '#dba884', capelli: '#d8d8dc', luce: '#ffffff', veste: '#6a5a7a', ombra: '#473b56', gambe: '#3a3444', cinta: '#a4774a', barba: '#e8e8ec', calvo: true },
   custode:   { pelle: '#c98f6a', capelli: '#e8e4d8', luce: '#ffffff', veste: '#6b4fa3', ombra: '#432f6c', gambe: '#3a3050', cinta: '#c4b4ff', gonna: true, cappuccio: '#7a5fc0' },
@@ -221,7 +222,7 @@ function passante(s, lato, passo) {
   const t = new Tela(16, 24), giu = (passo ? 1 : 0) + (s.piccola ? 4 : 0), alto = s.piccola ? 5 : 7, y0 = 2 + giu, b = y0 + 11, fine = 23;
   const fianco = lato === 2, dietro = lato === 1;
   t.pezzo(NERO, q => {                        // gambe
-    const scarpe = '#3a2a24';
+    const scarpe = s.scarpe || '#3a2a24';
     if (s.gonna) { q.poligono(fianco ? [[5, b + 4], [10, b + 4], [11 + (passo ? 1 : 0), fine], [4, fine]] : [[4, b + 4], [11, b + 4], [12, fine], [3, fine]], s.veste); q.rett(passo === 1 ? 5 : passo === 2 ? 9 : 5, fine - 1, 2, 1, scarpe); return; }
     if (fianco) for (const x of passo ? [4, 9] : [6]) { q.rett(x, b + alto - 2, passo ? 3 : 4, 4, s.gambe); q.rett(x, fine - 2, passo ? 3 : 5, 2, scarpe); }
     else for (const [x, su] of [[4, passo === 1], [9, passo === 2]]) { q.rett(x, b + alto - 2, 3, fine - (b + alto - 2) - (su ? 2 : 0), s.gambe); q.rett(x, fine - 2 - (su ? 2 : 0), 3, 2, scarpe); }
@@ -240,15 +241,16 @@ function passante(s, lato, passo) {
   t.pezzo(NERO, q => {                        // testa
     q.rett(3, h + 1, 10, 10, s.pelle); q.rett(4, h, 8, 12, s.pelle);
     const C = s.capelli;
-    if (dietro) { q.rett(3, h + 1, 10, s.calvo ? 10 : 9, C); q.rett(4, h, 8, 10, C); q.rett(5, h + 1, 5, 1, s.luce); if (s.calvo) q.rett(4, h, 8, 5, s.pelle); if (s.lunghi) { q.rett(3, h + 8, 10, 6, C); q.rett(5, h + 9, 1, 4, s.luce); } }
+    if (dietro) { q.rett(3, h + 1, 10, s.calvo ? 10 : s.statua ? 4 : 9, C); q.rett(4, h, 8, s.statua ? 7 : 10, C); q.rett(5, h + 1, 5, 1, s.luce); if (s.calvo) q.rett(4, h, 8, 5, s.pelle); if (s.lunghi) { q.rett(3, h + 8, 10, 6, C); q.rett(5, h + 9, 1, 4, s.luce); } }
     else if (fianco) {
       if (!s.calvo) { q.rett(4, h, 8, 4, C); q.rett(3, h + 1, 5, 8, C); q.rett(5, h + 1, 5, 1, s.luce); } else q.rett(3, h + 5, 3, 4, C);
       if (s.lunghi) q.rett(2, h + 5, 4, 9, C);
-      q.rett(10, h + 5, 1, 3, NERO); q.rett(7, h + 6, 1, 2, s.calvo ? s.pelle : C);
+      q.rett(10, h + 5, 1, 3, s.occhi || NERO); q.rett(7, h + 6, 1, 2, s.calvo ? s.pelle : C);
     } else {
       if (!s.calvo) { q.rett(4, h, 8, 4, C); q.rett(3, h + 1, 10, 3, C); q.rett(3, h + 3, 2, 4, C); q.rett(11, h + 3, 2, 4, C); q.rett(5, h + 1, 5, 1, s.luce); } else { q.rett(3, h + 5, 1, 4, C); q.rett(12, h + 5, 1, 4, C); }
-      q.rett(5, h + 5, 1, 3, NERO); q.rett(10, h + 5, 1, 3, NERO);
-      q.punto(4, h + 8, '#e08a70'); q.punto(11, h + 8, '#e08a70');
+      for (const x of s.statua ? [5, 9] : [5, 10]) q.rett(x, h + 5, s.statua ? 2 : 1, 3, s.occhi || NERO);
+      if (s.statua) { q.rett(4, h + 4, 8, 1, s.ombra); q.rett(6, h + 10, 4, 1, s.ombra); }
+      else { q.punto(4, h + 8, '#e08a70'); q.punto(11, h + 8, '#e08a70'); }
     }
     if (s.fascia) q.rett(3, h + 3, 10, 1, s.fascia);
     if (!dietro && s.barba) fianco ? q.rett(6, h + 8, 6, 5, s.barba) : (q.rett(4, h + 8, 8, 4, s.barba), q.rett(5, h + 12, 6, 2, s.barba));

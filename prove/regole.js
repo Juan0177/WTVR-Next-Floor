@@ -134,7 +134,7 @@ test('nodi di coppia: energia extra e ulti più forte, solo con Intesa al massim
 
 test('gear: ogni pezzo e ogni livello cambia i numeri, e le descrizioni li mostrano', () => {
   for (const [id, g] of Object.entries(DATI.gear)) {
-    if (g.per === 'chierica') continue;       // in prove/chierica.js
+    if (DATI.personaggi[g.per].ruolo !== 'protagonista') continue;   // in prove/chierica.js e prove/pietra.js
     const base = DATI.personaggi[g.per];
     g.livelli.forEach((l, i) => {
       const p = con([], p => { p.gear[id] = i + 1; assert.ok(R.equipaggia(p, id)); });
@@ -168,6 +168,9 @@ test('skill tree: ordine nel ramo e rimborso completo', () => {
   assert.equal(R.sblocca(p, 'curaPunto'), false, 'il ramo della Sacerdotessa si apre con lei');
   p.vinti.re = p.gear.zannaRe = 1;
   assert.ok(R.accogli(p, 'chierica'));
+  assert.equal(R.sblocca(p, 'pugnoPesante'), false, 'e quello del Guardiano di pietra con lui');
+  p.vinti.colosso = p.gear.piastra = 1;
+  assert.ok(R.accogli(p, 'pietra'));
   for (const id of Object.keys(DATI.nodi)) assert.ok(R.sblocca(p, id));
   assert.equal(R.sblocca(p, 'affondoLetale'), false);
   R.rimborsa(p);

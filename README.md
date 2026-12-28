@@ -4,7 +4,7 @@ Tower roguelite a turni, single player, per browser: due amici d'infanzia scalan
 
 Si gioca in pixel art dal sito: https://juan0177.github.io/WTVR-Next-Floor/prototipo/index.html, che porta a `grafica/`. Il prototipo a schermate, da cui arrivano numeri, testi e regole, resta all'indirizzo con `?prototipo` in fondo.
 
-Per ora ci sono un villaggio con negozio, equipaggiamento e skill tree, e due regioni di 10 piani, con guardiano al 5, riposo al 9 e boss in due fasi al 10. Morendo si torna al villaggio con l'oro e l'essenza raccolti; battuto il guardiano si può ripartire dal piano 6 con i buff di quel momento. Dopo la prima vittoria contro il Re si unisce la Sacerdotessa, il primo compagno, e si apre la seconda regione: la Fucina, dove i nemici si scaldano a ogni turno e colpiscono sempre più forte. La visione completa è nel [documento di design](<Tower roguelite documento di design (1).md>).
+Per ora ci sono un villaggio con negozio, equipaggiamento e skill tree, e due regioni di 10 piani, con guardiano al 5, riposo al 9 e boss in due fasi al 10. Morendo si torna al villaggio con l'oro e l'essenza raccolti; battuto il guardiano si può ripartire dal piano 6 con i buff di quel momento. Dopo la prima vittoria contro il Re si unisce la Sacerdotessa, il primo compagno, e si apre la seconda regione: la Fucina, dove i nemici si scaldano a ogni turno e colpiscono sempre più forte. Dopo la prima vittoria contro il Colosso si unisce il Guardiano di pietra, che attira i colpi su di sé e ne restituisce una parte: in quattro si affronterà la terza regione, l'Arena. La visione completa è nel [documento di design](<Tower roguelite documento di design (1).md>).
 
 ## Come avviarlo
 
@@ -31,7 +31,7 @@ Sono tutti nell'oggetto `DATI`, all'inizio di `prototipo/index.html`:
 | Cosa | Dove |
 | --- | --- |
 | Punti abilità, energia, Intesa, critico, recupero tra i piani, Furia | `generali` |
-| Vita, attacco e velocità di John, Jane e della Sacerdotessa | `personaggi` |
+| Vita, attacco e velocità di John, Jane, della Sacerdotessa e del Guardiano di pietra | `personaggi` |
 | Danni, costi ed effetti delle skill | `skill` e `passive` |
 | Danno e costo in energia di Fuoco incrociato | `ulti` |
 | Vita, attacco, velocità, mosse e seconda fase dei nemici | `nemici` e `azioniNemici` |
@@ -51,5 +51,5 @@ Se cambia la forma dei progressi salvati, va alzato `versioneSalvataggio` e aggi
 
 Servono solo a chi modifica il gioco e richiedono Node.js:
 
-- `node --test prove/regole.js prove/chierica.js prove/fucina.js` controlla mosse, nodi, gear, buff, calore, negozio, ciclo delle run, intenzioni e salvataggio.
-- `node prove/simula.js` gioca migliaia di run e stampa, in due e in tre, le percentuali di vittoria piano per piano, la durata degli scontri e in quante run si compra tutto. `node prove/simula.js 2000 fucina` fa lo stesso per la Fucina, solo in tre.
+- `node --test prove/regole.js prove/chierica.js prove/fucina.js prove/pietra.js` controlla mosse, nodi, gear, buff, calore, negozio, ciclo delle run, intenzioni e salvataggio.
+- `node prove/simula.js` gioca migliaia di run e stampa, in due, in tre e in quattro, le percentuali di vittoria piano per piano, la durata degli scontri e in quante run si compra tutto. `node prove/simula.js 2000 fucina` fa lo stesso per la Fucina, in tre e in quattro.

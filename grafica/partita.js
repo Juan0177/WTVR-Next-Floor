@@ -163,10 +163,13 @@ class Partita {
     const motivo = R.blocco(this.stato, id);
     if (motivo) return this.dico(() => this.t('ui.bloccata', { mossa: this.nomeMossa(id), motivo: this.motivo(motivo) }));
     this.anteprima = null;
+    const soloSe = mossaDi(id).soloSe;
+    if (soloSe && this.scelta === id) return this.usa(id, this.stato.attore);   // vale solo per chi la usa: il secondo tocco conferma
     this.scelta = this.scelta === id ? null : id;       // un secondo tocco annulla
     if (!this.scelta) return this.invita();
-    const invito = R.colpisceTutti(this.stato, id) ? 'grafica.colpisciTutti' : mossaDi(id).bersaglio === 'alleato' ? 'ui.scegliAlleato' : 'ui.scegliBersaglio';
-    this.dico(() => this.t(invito, { mossa: this.nomeMossa(id) }) + '\n' + this.testoMossa(id));
+    const invito = soloSe ? 'grafica.soloSe' : R.colpisceTutti(this.stato, id) ? 'grafica.colpisciTutti' : mossaDi(id).bersaglio === 'alleato' ? 'ui.scegliAlleato' : 'ui.scegliBersaglio';
+    const chi = this.stato.attore;
+    this.dico(() => this.t(invito, { mossa: this.nomeMossa(id), chi: this.nome(chi) }) + '\n' + this.testoMossa(id));
   }
   guardaSkill(id) {
     if (this.anteprima === id) return;
@@ -313,6 +316,7 @@ class Partita {
     this.colpo = m;
     if (modo === 'vampata') return this.stanza.vampata(chi, obiettivi, m);
     if (modo === 'spazzata' || (obiettivi.length > 1 && modo === 'mischia')) return this.stanza.spazzata(chi, obiettivi);
+    if (modo === 'posa') return this.stanza.posa(chi, m);
     if (modo === 'aiuto') return this.stanza.aiuto(chi, obiettivi[0], m);
     if (modo === 'tiro') return this.stanza.tiro(chi, obiettivi[0], m);
     return this.stanza.mischia(chi, obiettivi[0]);
@@ -325,7 +329,7 @@ class Partita {
     return this.stanza.pausa(D.tempi.turno);
   }
   ev_azione(ev) {
-    this.dico(() => this.t('ui.azioneSu', { chi: this.nome(ev.id), mossa: this.nomeMossa(ev.skill), bersagli: this.elenco(ev.bersagli) }));
+    this.dico(() => this.t(D.skill[ev.skill].soloSe ? 'ui.azione' : 'ui.azioneSu', { chi: this.nome(ev.id), mossa: this.nomeMossa(ev.skill), bersagli: this.elenco(ev.bersagli) }));
     return this.assalto(ev.id, ev.bersagli, ev.skill);
   }
   async ev_azioneNemico(ev) {
@@ -362,9 +366,10 @@ class Partita {
   }
   ev_danno(ev) {
     const b = this.attore(ev.id), c = ASPETTO.colori;
+    if (ev.riflesso) this.colpo = { luce: 'fredda' };
     this.stanza.impatto(b, { ...this.colpo, forte: this.colpo.forte || ev.critico });
     if (ev.assorbito && !ev.valore) this.pannello.numero(b, this.t('ui.scudoPerso', ev), c.scudo);
-    else this.pannello.numero(b, `−${ev.valore}${ev.critico ? '!' : ''}`, ev.critico ? c.oro : ev.fuoco || ev.esplosione ? c.marchio : c.testo, ev.critico || this.colpo.forte);
+    else this.pannello.numero(b, `−${ev.valore}${ev.critico ? '!' : ''}`, ev.critico ? c.oro : ev.riflesso ? c.scudo : ev.fuoco || ev.esplosione ? c.marchio : c.testo, ev.critico || this.colpo.forte);
     this.pannello.disegna();
     return this.stanza.pausa(D.tempi.danno);
   }

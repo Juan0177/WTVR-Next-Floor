@@ -294,6 +294,12 @@ class Stanza extends Phaser.Scene {
     this.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpoForte, luce, 520);
     if (luce === 'calda') this.effetto('impatto', b.x, b.petto.y - 14);
   }
+  // Il Guardiano di pietra pianta i pugni a terra: non va da nessuna parte e non attacca
+  async posa(chi, { luce, segno, scossa }) {
+    this.scossa(scossa);
+    this.luci.lampo(chi.x, chi.petto.y, ASPETTO.luci.colpoForte, luce, 520);
+    await this.effetto(segno, chi.x, chi.y - 26);
+  }
   // Il fuoco sale sotto a ogni bersaglio, uno dopo l'altro
   async vampata(chi, bersagli, { luce, forte }) {
     await chi.attacca();

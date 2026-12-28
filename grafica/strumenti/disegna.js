@@ -50,6 +50,11 @@ const STILI = {
     gambe: '#33474a', stivali: '#5d4836', bracci: '#e9e4d2', cinta: '#f4ecd2', arma: 'bastone', legno: '#b98a4e', globo: '#fff2b0', globoLuce: '#ffffff',
     lunghi: true, snella: true, tunica: true, fascia: '#f4ecd2',
   },
+  // Una statua che si è alzata: testa squadrata con il muschio sopra, crepe e pugni larghi. Una corda le fa da cintura
+  pietra: {
+    k: 1.2, lato: 70, dx: 6, largo: 7, braccia: 7, pelle: '#a7acb8', pelleOmbra: '#6b7080', veste: '#868c9b', vesteOmbra: '#575c6c', vesteLuce: '#b9beca',
+    gambe: '#6f7585', stivali: '#8a90a0', bracci: '#969cab', cinta: '#c9a56a', occhi: '#ffd27a', muschio: '#6f8f4a', muschioLuce: '#9dbd62', faccia: 'pietra', arma: 'pugni',
+  },
   bruto: {
     k: 1.3, lato: 76, dx: 6, largo: 7, braccia: 6, pelle: '#9aa57e', pelleOmbra: '#68734f', veste: '#7a4a70', vesteOmbra: '#4f2e4c', vesteLuce: '#a06a94',
     gambe: '#4b3a45', stivali: '#3a2c30', bracci: '#8a9570', cinta: '#c79a5a', occhi: '#ffb347', faccia: 'bruta', arma: 'mazza', legno: '#7a5236', ferro: '#8a8d9e', ferroLuce: '#c3c7d6',
@@ -98,7 +103,8 @@ function braccio(t, da, a, s, davanti) {
   t.pezzo(NERO, p => {
     p.linea(...da, ...g, osso ? s.pelle : davanti ? s.veste : s.vesteOmbra, osso ? 2 : s.braccia || 4);
     p.linea(...g, ...a, osso ? s.pelleOmbra : s.bracci, osso ? 2 : (s.braccia || 4) - 1);
-    p.rett(a[0] - 1, a[1] - 1, 3, 3, s.pelle);
+    if (s.arma === 'pugni') { p.rett(a[0] - 3, a[1] - 3, 8, 7, s.pelle); p.rett(a[0] - 3, a[1] + 2, 8, 2, s.pelleOmbra); p.rett(a[0] - 2, a[1] - 3, 6, 1, s.vesteLuce); p.rett(a[0] + 2, a[1], 1, 2, s.pelleOmbra); }
+    else p.rett(a[0] - 1, a[1] - 1, 3, 3, s.pelle);
   });
 }
 
@@ -171,6 +177,20 @@ function testa(t, x, y, s, chiusi) {
       p.ellisse(x + 2, y, 5, 6, '#171527');
       if (!chiusi) { p.rett(x + 1, y - 1, 2, 3, s.occhi); p.rett(x + 5, y - 1, 2, 3, s.occhi); }
       else { p.rett(x + 1, y + 1, 2, 1, s.occhi); p.rett(x + 5, y + 1, 2, 1, s.occhi); }
+    });
+    return;
+  }
+  if (s.faccia === 'pietra') {
+    t.pezzo(NERO, p => {
+      p.poligono([[x - 7, y + 6], [x - 8, y - 4], [x - 5, y - 8], [x + 5, y - 8], [x + 7, y - 4], [x + 7, y + 6]], s.pelle);
+      p.rett(x - 7, y - 3, 3, 9, s.pelleOmbra);
+      p.rett(x - 2, y - 3, 9, 2, s.pelleOmbra);         // la fronte sporge sugli occhi
+      if (chiusi) p.rett(x, y, 6, 1, NERO);
+      else { p.rett(x, y - 1, 2, 3, s.occhi); p.rett(x + 4, y - 1, 2, 3, s.occhi); }
+      p.rett(x + 1, y + 4, 5, 1, s.pelleOmbra);
+      p.linea(x - 4, y - 5, x - 2, y + 1, s.vesteOmbra);  // una crepa
+      p.poligono([[x - 8, y - 4], [x - 6, y - 9], [x + 3, y - 10], [x + 5, y - 7], [x + 1, y - 6], [x - 3, y - 7], [x - 5, y - 2]], s.muschio);
+      p.rett(x - 5, y - 9, 6, 1, s.muschioLuce);
     });
     return;
   }
@@ -330,6 +350,10 @@ function figura(nome, posa) {
       for (let i = 0; i < 3; i++) q.rett(sx - 2 + i * 2, sy + 1, 1, 5, s.brace);
     }
     if (s.faccia === 'saldatore') { q.rett(sx - 2, sy + 2, 7, 11, '#5a4030'); q.rett(sx - 2, sy + 2, 7, 1, '#8a6a4a'); }   // grembiule di cuoio
+    if (s.muschio) {                          // crepe sul petto e muschio su una spalla
+      q.linea(sx + 1, sy, sx + 3, sy + 4, s.vesteOmbra); q.linea(sx + 3, sy + 4, sx, sy + 8, s.vesteOmbra);
+      q.rett(sx - m - 1, sy - 2, 6, 3, s.muschio); q.rett(sx - m, sy - 2, 3, 1, s.muschioLuce);
+    }
     if (s.corona || s.faccia === 'elmo') { q.rett(sx - 2, sy, 5, 5, s.vesteLuce); q.rett(sx - 1, sy + 1, 3, 3, s.cinta); }
   });
   testa(t, sx + 1 + p.testa[0], sy - 9 + p.testa[1], s, p.chiusi);
@@ -337,6 +361,7 @@ function figura(nome, posa) {
   if (s.arma === 'spada') { spada(t, p.mano, p.arma, s); braccio(t, spallaD, p.mano, s, true); }
   else if (s.arma === 'mazza') { asta(t, p.mano, p.arma, s); braccio(t, spallaD, p.mano, s, true); }
   else if (s.arma === 'bastone') { asta(t, p.mano, p.arma === RIPOSO.arma ? 88 : p.arma, s, p.acceso); braccio(t, spallaD, p.mano, s, true); }
+  else if (s.arma === 'pugni') braccio(t, spallaD, p.mano, s, true);
   else if (s.arma === 'artigli') {
     braccio(t, spallaD, p.mano, s, true);
     for (const [a, b] of [p.dietro, p.mano]) for (const j of [-2, 0, 2]) t.linea(a + 1, b + j, a + 5, b + j + 1, j ? s.pelle : '#ffffff');
@@ -430,6 +455,17 @@ const conBastone = nome => ({
     figura(nome, { x: 1, giu: 1, busto: 2, mano: [33, 27], dietro: [12, 29], piedi: [16, 29], arma: 44, acceso: true }),
     figura(nome, { mano: [32, 30], dietro: [14, 31], arma: 75 })],
 });
+// Il pugno parte da dietro e arriva dritto davanti
+const conPugni = nome => ({
+  fermo: [0, 1, 1, 0].map((g, i) => figura(nome, { giu: g, testa: [0, i === 2 ? 1 : 0], mano: [32, 33 + g], dietro: [12, 33 + g] })),
+  attacco: [
+    figura(nome, { x: -1, busto: -2, mano: [17, 27], dietro: [28, 27], piedi: [15, 26] }),
+    figura(nome, { x: -2, giu: 1, busto: -3, mano: [12, 25], dietro: [28, 25], piedi: [14, 27] }),
+    figura(nome, { x: 2, giu: 1, busto: 3, mano: [33, 24], dietro: [14, 29], piedi: [15, 30] }),
+    figura(nome, { x: 3, giu: 2, busto: 4, testa: [1, 1], mano: [41, 25], dietro: [13, 30], piedi: [14, 32] }),
+    figura(nome, { x: 3, giu: 2, busto: 4, testa: [1, 1], mano: [40, 26], dietro: [13, 31], piedi: [14, 32] }),
+    figura(nome, { x: 1, giu: 1, busto: 1, mano: [34, 30], dietro: [13, 32], piedi: [16, 28] })],
+});
 // Lo spettro ondeggia sospeso e graffia con tutte e due le mani
 const conArtigli = nome => ({
   fermo: [0, -1, -2, -1].map((g, i) => figura(nome, { giu: g - 2, mano: [32, 27 + g], dietro: [26, 30 + g], piedi: [[18, 17, 16, 17][i], 26] })),
@@ -515,7 +551,7 @@ const sbuffa = nome => {
   };
 };
 
-const MODI = { spada: conSpada, mazza: conSpada, arco: conArco, bastone: conBastone, artigli: conArtigli };
+const MODI = { spada: conSpada, mazza: conSpada, arco: conArco, bastone: conBastone, artigli: conArtigli, pugni: conPugni };
 
 function salvaFoglio(nome, lato, anim) {
   const foglio = new Tela(lato * 6, lato * 4);
@@ -823,6 +859,8 @@ const ICONE = [
   /* stella dei buff */ ['.............', '......y......', '.....yyy.....', '.....yyy.....', '.yyyyyyyyyyy.', '..yyywwyyyo..', '...yywyyyo...', '...yyyyyyo...', '..yyyyoyyyo..', '..yyoo.oyyo..', '..oo.....oo..', '.............', '.............'],
   /* calore */ ['.....www.....', '....w...w....', '....w...w.dd.', '....w.r.w....', '....w.r.w.dd.', '....w.r.w....', '....w.r.w.dd.', '...ww.r.ww...', '..w..rrr..w..', '..w.rrorr.w..', '..w..rrr..w..', '...ww...ww...', '.....www.....'],
   /* matita */ ['.............', '.........rr..', '........oorr.', '.......yyoor.', '......yywyo..', '.....yywyo...', '....yywyo....', '...yywyo.....', '..myyyo......', '..mmyo.......', '..kmm........', '.............', '.............'],
+  /* provoca: guardate me */ ['.............', '.r...rrr...r.', '..r..rrr..r..', '.....rrr.....', '.....rrr.....', '.rr..rrr..rr.', '.....rrr.....', '......r......', '..r.......r..', '.r...rrr...r.', '.....rrr.....', '.....rrr.....', '.............'],
+  /* granito: un masso */ ['.............', '.............', '....wwwww....', '...wgggggd...', '..wggggdggd..', '.wgggggdgggd.', '.wggggdggggd.', '.gggggdggggd.', '.ggdggggggdd.', '.gggdgggggdd.', '..ddddddddd..', '.............', '.............'],
 ];
 Object.assign(COLORI, { p: '#7a5fe0', l: '#c4b4ff' });
 striscia('icone', 13, 13, ICONE.map(r => t => t.scritta(0, 0, r, COLORI)));

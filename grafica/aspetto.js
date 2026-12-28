@@ -29,6 +29,7 @@ const ASPETTO = {
     lui:       { ...SEGNAPOSTO, foglio: 'segnaposto/john.png',      modo: 'mischia' },
     lei:       { ...SEGNAPOSTO, foglio: 'segnaposto/jane.png',      modo: 'tiro', bocca: [42, 21] },
     chierica:  { ...SEGNAPOSTO, foglio: 'segnaposto/chierica.png',  modo: 'tiro', bocca: [44, 14], proiettile: 'globo', icona: 'benedizione', tinta: 0xffe9a0 },
+    pietra:    { ...SEGNAPOSTO, foglio: 'segnaposto/pietra.png',    modo: 'mischia', largo: 70, alto: 70, piedi: [32, 54], testa: [23, 4, 20, 20], fianco: 21 },
     scheletro: { ...SEGNAPOSTO, foglio: 'segnaposto/scheletro.png', modo: 'mischia' },
     arciere:   { ...SEGNAPOSTO, foglio: 'segnaposto/arciere.png',   modo: 'tiro', bocca: [42, 21] },
     bruto:     { ...SEGNAPOSTO, foglio: 'segnaposto/bruto.png',     modo: 'mischia', largo: 76, alto: 76, piedi: [35, 59], testa: [27, 8, 24, 24], fianco: 24 },
@@ -48,7 +49,7 @@ const ASPETTO = {
 
   // Solo le mosse che si distinguono dal modo di chi le usa. luce: una delle tinte qui sotto.
   // modo 'vampata': il fuoco sale sotto a ogni bersaglio.
-  // modo 'aiuto': chi la usa alza il bastone e la luce scende sull'alleato
+  // modo 'aiuto': chi la usa alza il bastone e la luce scende sull'alleato. modo 'posa': vale per chi la usa, che resta al suo posto. segno: l'effetto che compare
   mosse: {
     affondo:       { luce: 'calda', forte: true },
     spazzata:      { modo: 'spazzata', luce: 'calda' },
@@ -56,6 +57,8 @@ const ASPETTO = {
     frecciaGelida: { luce: 'fredda', tinta: 0x9fd8ff },
     cura:          { modo: 'aiuto', luce: 'verde' },
     benedizione:   { modo: 'aiuto', luce: 'calda' },
+    provocazione:  { modo: 'posa', luce: 'rossa', segno: 'impatto', scossa: 4 },
+    granito:       { modo: 'posa', luce: 'fredda', segno: 'scudo', scossa: 2 },
     colpoCaricato: { luce: 'rossa', forte: true },
     attizza:       { luce: 'rossa' },
     vampata:       { modo: 'vampata', luce: 'rossa' },
@@ -67,7 +70,7 @@ const ASPETTO = {
      si allarga: "disponi" riceve lo spazio vero e dice dove sta ogni cosa.
      inquadra: quale punto della stanza finisce nell'angolo in alto a sinistra.
      posti: dove poggiano i piedi, in punti della stanza e non dello schermo. nemici: le posizioni quando sono 1, 2 o 3.
-     eroi: "in" 2 o 3 personaggi.
+     eroi: "in" 2, 3 o 4 personaggi. comandi: ciò che si sposta per fare posto alle loro schede.
      titolo: terra è dove comincia il prato, torre il centro della porta; eroi: quanto distano da lì; borgo: le case, l'albero e i festoni, sempre contati dalla porta;
              logo: centro e cima; menu: i pulsanti
      borgo: vista è la parte di schermo con la mappa; croce e a: centro e misura dei comandi; pannello: dove non c'è mappa */
@@ -77,21 +80,25 @@ const ASPETTO = {
       disponi(largo, alto) {
         const piu = alto - 360, l = Math.min(largo, 840), s = Math.floor((largo - l) / 2), e = l - 640;   // s: margine ai lati dei comandi; e: quanto si allargano
         const eroe = 166 + Math.floor(e / 4), skill = 108 + Math.floor(e / 5), k = s + eroe + 10, u = k + skill * 3 + 14;
+        const mezza = 101 + Math.floor(e / 6), corta = 97 + Math.floor(e / 5), k4 = s + mezza * 2 + 14, u4 = k4 + corta * 3 + 14;   // in quattro: schede due a due, mosse più strette
+        const mosse = (x, l) => ({ posti: [0, 1, 2].map(i => [x + i * (l + 4), 300 + piu]), largo: l, alto: 57 });
         return {
           largo, alto, inquadra: [-Math.floor((largo - 640) / 2), -piu],
-          posti: { eroi: { lui: [236, 226], lei: [156, 210], chierica: [84, 224] },
+          posti: { eroi: { lui: [236, 226], lei: [156, 210], chierica: [84, 224], pietra: [304, 214] },
                    nemici: [[[470, 222]], [[420, 226], [552, 212]], [[384, 228], [488, 206], [586, 226]]],
                    capo: [486, 210], evocati: [[380, 228], [586, 228]] },
           cima: 0, scena: 249 + piu,          // la stanza si vede tra queste due altezze
           turni: [4, 4], round: [221, 8], buff: [largo - 266, 4, 82, 28], tasti: 4,
           messaggio: { x: s + 7, y: 253 + piu, largo: l - 14, righe: 2 },
-          eroi: { in2: { posti: [282, 320].map(y => [s + 4, y + piu]), largo: eroe, alto: 36 }, in3: { posti: [282, 307, 332].map(y => [s + 4, y + piu]), largo: eroe, alto: 24 } },
+          eroi: { in2: { posti: [282, 320].map(y => [s + 4, y + piu]), largo: eroe, alto: 36 }, in3: { posti: [282, 307, 332].map(y => [s + 4, y + piu]), largo: eroe, alto: 24 },
+                  in4: { posti: [0, 1, 2, 3].map(i => [s + 4 + (i % 2) * (mezza + 2), (i < 2 ? 282 : 320) + piu]), largo: mezza, alto: 36,
+                         comandi: { punti: [k4 + 2, 285 + piu], intesa: u4 - 6, skill: mosse(k4, corta), ulti: [u4, 282 + piu, s + l - 4 - u4, 75] } } },
           punti: [k + 2, 285 + piu], intesa: u - 6,   // intesa: il suo bordo destro
-          skill: { posti: [0, 1, 2].map(i => [k + i * (skill + 4), 300 + piu]), largo: skill, alto: 57 },
+          skill: mosse(k, skill),
           ulti: [u, 282 + piu, s + l - 4 - u, 75],
           fascia: { y: 104 + Math.floor(piu / 2), scala: 3, ritratto: 78 },
           finestra: 600,
-          titolo: { terra: alto - 74, torre: Math.floor(largo * 0.72), luna: [Math.floor(largo * 0.53), 62], eroi: { lui: [-112, 36], lei: [-160, 46], chierica: [118, 40] },
+          titolo: { terra: alto - 74, torre: Math.floor(largo * 0.72), luna: [Math.floor(largo * 0.53), 62], eroi: { lui: [-112, 36], lei: [-160, 46], chierica: [118, 40], pietra: [158, 50] },
                     borgo: { blu: -166, rosso: 76, verde: 140, albero: -118, lampioni: [-94, 204], festoni: [[-68, -166], [66, 204]] },
                     logo: [Math.floor(largo * 0.29), Math.floor(alto * 0.09)], menu: { x: Math.floor(largo * 0.29) - 110, y: Math.floor(alto * 0.09) + 134, largo: 220 } },
           borgo: { vista: [0, 0, largo, alto], croce: [74, 286 + piu, 32], a: [largo - 62, 292 + piu, 27], dialogo: { x: Math.floor((largo - 480) / 2), y: 270 + piu, largo: 480, righe: 3 } },
@@ -106,19 +113,21 @@ const ASPETTO = {
         const croce = s + 98 + Math.floor((l - 360) / 6);
         return {
           largo, alto, inquadra: [140 - Math.floor((largo - 360) / 2), giu - piu - 40],
-          posti: { eroi: { lui: [312, 362], lei: [240, 344], chierica: [182, 366] },
+          posti: { eroi: { lui: [312, 362], lei: [240, 344], chierica: [182, 366], pietra: [386, 352] },
                    nemici: [[[370, 262]], [[284, 262], [426, 240]], [[238, 252], [340, 276], [446, 248]]],
                    capo: [372, 246], evocati: [[214, 264], [454, 304]] },
           cima: 76, scena: 424 + piu,
           turni: [4, 40], round: [4, 8], buff: [largo - 98, 42, 94, 28], tasti: 4,
           messaggio: { x: s + 7, y: 429 + piu, largo: l - 14, righe: 3 },
-          eroi: { in2: { posti: [[s + 4, 474 + piu], [s + 8 + due, 474 + piu]], largo: due, alto: 36 }, in3: { posti: file3(474), largo: tre, alto: 36 } },
+          eroi: { in2: { posti: [[s + 4, 474 + piu], [s + 8 + due, 474 + piu]], largo: due, alto: 36 }, in3: { posti: file3(474), largo: tre, alto: 36 },
+                  in4: { posti: [0, 1, 2, 3].map(i => [s + 4 + (i % 2) * (due + 4), (i < 2 ? 474 : 499) + piu]), largo: due, alto: 24,
+                         comandi: { punti: [s + 6, 528 + piu], skill: { posti: file3(543), largo: tre, alto: 53 }, ulti: [s + 4, 598 + piu, l - 8, 39] } } },
           punti: [s + 6, 517 + piu], intesa: s + l - 4,
           skill: { posti: file3(533), largo: tre, alto: 57 },
           ulti: [s + 4, 594 + piu, l - 8, 42],
           fascia: { y: 214 + Math.floor(piu / 2), scala: 2, ritratto: 38 },
           finestra: Math.min(600, largo - 12),
-          titolo: { terra: alto - 236, torre: Math.floor(largo / 2) + 104, luna: [Math.floor(largo / 2) - 116, 214 + Math.floor(piu / 6)], eroi: { lui: [-100, 34], lei: [-146, 42], chierica: [-194, 36] },
+          titolo: { terra: alto - 236, torre: Math.floor(largo / 2) + 104, luna: [Math.floor(largo / 2) - 116, 214 + Math.floor(piu / 6)], eroi: { lui: [-100, 34], lei: [-146, 42], chierica: [-194, 36], pietra: [50, 44] },
                     borgo: { verde: -282, blu: -214, rosso: -146, albero: -178, lampioni: [-82, -222], festoni: [[-68, -222]] },
                     logo: [Math.floor(largo / 2) - 72, 38 + Math.floor(piu / 6)], menu: { x: Math.floor(largo / 2) - 130, y: alto - 184, largo: 260 } },
           borgo: { vista: [0, 0, largo, 430 + piu], croce: [croce, 536 + piu, 38], a: [largo - croce + 18, 536 + piu, 36],
@@ -152,7 +161,7 @@ const ASPETTO = {
     zoom: 2, riempi: 'borgo',                 // l'ingrandimento cresce quando la finestra è più grande di questa mappa
     passo: 200, corsa: 125, giro: 90, lettera: 16, vuoto: 0x0d0e16,
     mappe: Object.fromEntries(['borgo', 'negozio', 'casa', 'casetta'].map(m => [m, [`segnaposto/mappa-${m}.png`, `segnaposto/mappa-${m}-sopra.png`]])),
-    passi: { lui: 'segnaposto/passo-john.png', lei: 'segnaposto/passo-jane.png', chierica: 'segnaposto/passo-chierica.png', mercante: 'segnaposto/passo-mercante.png',
+    passi: { lui: 'segnaposto/passo-john.png', lei: 'segnaposto/passo-jane.png', chierica: 'segnaposto/passo-chierica.png', pietra: 'segnaposto/passo-pietra.png', mercante: 'segnaposto/passo-mercante.png',
              anziano: 'segnaposto/passo-anziano.png', custode: 'segnaposto/passo-custode.png', bambina: 'segnaposto/passo-bambina.png', contadino: 'segnaposto/passo-contadino.png', madre: 'segnaposto/passo-madre.png' },
     volti: { bambina: [0, 4] },               // da dove si ritaglia il volto, 16x16; per gli altri [0, 0]
     scene: { strada: ['lui', 'lei'], inizio: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], guardiano: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], re: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei'] },   // chi parla, una voce per battuta
@@ -224,7 +233,7 @@ const ASPETTO = {
   },
 
   icone: { foglio: 'segnaposto/icone.png', largo: 13, alto: 13,
-           nomi: ['mischia', 'tiro', 'carica', 'altro', 'scudo', 'marchio', 'punto', 'puntoVuoto', 'turno', 'schermo', 'oro', 'essenza', 'cura', 'benedizione', 'buff', 'calore', 'matita'] },
+           nomi: ['mischia', 'tiro', 'carica', 'altro', 'scudo', 'marchio', 'punto', 'puntoVuoto', 'turno', 'schermo', 'oro', 'essenza', 'cura', 'benedizione', 'buff', 'calore', 'matita', 'provoca', 'granito'] },
 
   // corpo: con questa misura ogni quadretto del disegno originale diventa un pixel esatto (1400 unità / 75)
   // foglio e passi: le lettere già disegnate e quanto avanza ognuna, fatti da strumenti/carattere.js. "file" resta per la casella in cui si scrive il nome
