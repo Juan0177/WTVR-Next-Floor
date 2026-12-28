@@ -127,3 +127,44 @@ test('Arena: le cure valgono anche per la ulti di Clara, e Frana parte con ogni 
   assert.ok(R.lanciaUlti(s, 'frana'));
   assert.ok(n.pv < prima);
 });
+
+test('Prima tu: chi riceve la Benedizione agisce subito dopo Clara, una volta sola', () => {
+  const prova = nodi => {
+    const { s, lei, pietra } = scontro(nodi);
+    Object.assign(s, { fase: 'azione', attore: 'chierica' });
+    for (const e of s.eroi) e.attesa = 60;
+    const ev = R.esegui(s, 'benedizione', 'lei');
+    assert.equal(ev.some(e => e.tipo === 'anticipo'), nodi.includes('primaTu'));
+    return { s, lei, pietra };
+  };
+  assert.equal(prova(['benedizioneDoppia']).lei.attesa, 60);
+  const { s, lei, pietra } = prova(['benedizioneDoppia', 'primaTu']);
+  assert.deepEqual([lei.attesa, pietra.attesa], [0, 60]);
+  R.avanza(s);
+  assert.equal(s.attore, 'lei');
+  assert.ok(R.esegui(s, 'freccia', 'n1'));
+  assert.ok(lei.attesa > 60, 'dopo riparte da un turno intero');
+  // Clara non può scegliere sé stessa, ma sì chi è già benedetto: solo con il nodo
+  Object.assign(s, { fase: 'azione', attore: 'chierica' });
+  lei.benedetto = 2;
+  assert.deepEqual(R.bersagliValidi(s, 'benedizione').map(e => e.id), ['lui', 'lei', 'pietra']);
+  s.nodi = ['benedizioneDoppia'];
+  assert.deepEqual(R.bersagliValidi(s, 'benedizione').map(e => e.id), ['lui', 'pietra']);
+});
+
+test('la descrizione segue l\'ultimo nodo della mossa', () => {
+  const { s } = scontro([]), testi = [[], ['benedizioneDoppia'], ['benedizioneDoppia', 'primaTu']].map(nodi => { s.nodi = nodi; return R.qualeTesto(s, 'benedizione'); });
+  assert.deepEqual(testi, ['testo', 'testoNodo', 'testoAnticipo']);
+  for (const l of ['en', 'it']) assert.doesNotMatch(traduci(l, 'skill.benedizione.testoAnticipo', R.valoriSkill(s, 'chierica', 'benedizione')), /[{}]|undefined/);
+});
+
+test('Prima tu: la Benedizione passa da 1 a 2 punti abilità', () => {
+  for (const [nodi, costo] of [[[], 1], [['benedizioneDoppia'], 1], [['benedizioneDoppia', 'primaTu'], 2]]) {
+    const { s } = scontro(nodi);
+    Object.assign(s, { fase: 'azione', attore: 'chierica', punti: costo - 1 });
+    assert.equal(R.blocco(s, 'benedizione'), 'punti');
+    s.punti = 3;
+    assert.ok(R.esegui(s, 'benedizione', 'lui'));
+    assert.equal(s.punti, 3 - costo);
+  }
+});

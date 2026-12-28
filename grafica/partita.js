@@ -165,7 +165,7 @@ class Partita {
     return this.t(`azioniNemici.${azione}`, { chi: curato ? this.nome(curato) : chi && this.t(`nemici.${chi}.nome`) });
   }
   // La descrizione cambia se è sbloccato un nodo dello skill tree che la modifica
-  descrivi(stato, gruppo, id, valori) { return this.t(`${gruppo}.${id}.${R.nodoDi(stato, id) ? 'testoNodo' : 'testo'}`, valori); }
+  descrivi(stato, gruppo, id, valori) { return this.t(`${gruppo}.${id}.${R.qualeTesto(stato, id)}`, valori); }
   testoMossa(id) {
     return D.ulti[id] ? this.descrivi(this.stato, 'ulti', id, R.valoriUlti(this.stato, id))
                       : this.descrivi(this.stato, 'skill', id, R.valoriSkill(this.stato, this.stato.attore, id));
@@ -497,6 +497,7 @@ class Partita {
   }
   ev_stato() { this.scaldano(); this.pannello.disegna(); return this.stanza.pausa(D.tempi.stato); }
   ev_ritardo(ev) { this.dico(() => this.t('ui.ritardato', { chi: this.nome(ev.id) })); return this.stanza.pausa(D.tempi.stato); }
+  ev_anticipo(ev) { this.dico(() => this.t('ui.anticipato', { chi: this.nome(ev.id) })); return this.stanza.pausa(D.tempi.stato); }
   ev_punti(ev) { this.punti = ev.punti; this.pannello.disegna(); }
   ev_energia(ev) { this.energia = ev.energia; this.pannello.disegna(); }
   ev_energiaPropria() { this.pannello.disegna(); }
