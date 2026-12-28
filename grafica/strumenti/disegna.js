@@ -247,14 +247,66 @@ Object.assign(STILI, {
   },
 });
 
+// Il Tribunale: toghe nere, avorio, ceralacca e ottone. parrucca: a riccioli [colore, ombra, luce], lunga se arriva al petto; anonimo: niente occhi né bocca; buioViso: il viso è solo ombra [colore, occhi];
+// benda: sugli occhi, con le code al vento; lucerna: il cappello a due punte dell'Usciere; cappa: il cappuccio chiuso del Boia; lisci: capelli all'indietro; ghigno: un sorriso troppo largo; naso: a punta; pizzetto;
+// tavole: le due strisce bianche al collo; tracolla: la fascia di traverso; gorgiera: il colletto a pieghe; numero: quello del giurato; pergamena: esce dalla mano dietro e striscia per terra; fascicolo: fogli a ventaglio nella mano dietro
+Object.assign(STILI, {
+  giurato: {
+    pelle: '#d8d0cc', pelleOmbra: '#a29aa2', capelli: '#e8e2d8', capelliLuce: '#ffffff', veste: '#7e8296', vesteOmbra: '#54586e', vesteLuce: '#a8acc0', bracci: '#7e8296', cinta: '#54586e', tunica: true,
+    parrucca: ['#f0eae0', '#b4aca8', '#ffffff'], anonimo: true, tavole: ['#fbf4e4', '#c8bca8'], numero: ['#fbf4e4', '#a8323a'], arma: 'paletta', legno: '#8a5e3c', ferro: '#a8323a', ferroLuce: '#fbf4e4', scia: '#e8c8bc',
+  },
+  usciere: {
+    largo: 6, braccia: 5, pelle: '#d8a078', pelleOmbra: '#9c6a4c', capelli: '#4a3228', capelliLuce: '#74503c', veste: '#2f4a6c', vesteOmbra: '#1d2f4a', vesteLuce: '#5a7ca4', gambe: '#e4dcc8', stivali: '#241f2c', bracci: '#2f4a6c', cinta: '#d8a848',
+    lucerna: ['#241f30', '#14111c', '#d8a848', '#b8363c'], baffoni: '#4a3228', tracolla: ['#b8363c', '#e8746a'], alamari: '#d8a848', arma: 'alabarda', legno: '#6e4630', ferro: '#c4c8d4', ferroLuce: '#ffffff', inclina: 74,
+  },
+  testimone: {
+    pelle: '#edc09a', pelleOmbra: '#b88462', capelli: '#a8562c', capelliLuce: '#d8864a', veste: '#5c8a5c', vesteOmbra: '#3a5e40', vesteLuce: '#8cb884', bracci: '#5c8a5c', cinta: '#e8d8b0', tunica: true, lunghi: true, snella: true,
+    benda: ['#fbf4e4', '#c0b4a8'], balza: ['#d8a848', '#f4d088'], arma: 'dito',
+  },
+  scrivano: {
+    largo: 4, braccia: 3, pelle: '#e4d4b8', pelleOmbra: '#a89478', capelli: '#6a6470', capelliLuce: '#948e9a', veste: '#3a3448', vesteOmbra: '#24202e', vesteLuce: '#645c78', gambe: '#24202e', stivali: '#14111c', bracci: '#fbf4e4', cinta: '#a8323a', snella: true,
+    calvo: true, naso: true, gorgiera: ['#fbf4e4', '#b8aca0'], pergamena: ['#f0dcae', '#bc9c68', '#6e5440', '#a8323a'], arma: 'penna', legno: '#fbf4e4', ferro: '#2f2a4a', ferroLuce: '#8c84c4', scia: '#3c3560',
+  },
+  boia: {
+    k: 1.3, lato: 76, dx: 6, largo: 8, braccia: 6, pelle: '#c88e6c', pelleOmbra: '#8c5a44', veste: '#c88e6c', vesteOmbra: '#8c5a44', vesteLuce: '#e4b490', gambe: '#3c3444', stivali: '#241f2c', bracci: '#c88e6c', cinta: '#6a2028',
+    cappa: ['#2c2838', '#181520', '#4c465c'], occhi: '#ffffff', grembiule: ['#7c2430', '#a83c44'], borchie: '#d8a848', arma: 'mannaia', legno: '#5c3c2c', ferro: '#a8aebe', ferroLuce: '#ffffff', scia: '#f0a098',
+  },
+  avvocato: {
+    k: 1.75, lato: 98, dx: 7, largo: 6, braccia: 5, pelle: '#e8c0a0', pelleOmbra: '#a87c64', capelli: '#2a2434', capelliLuce: '#6c647c', veste: '#2e2a3a', vesteOmbra: '#1a1722', vesteLuce: '#5a5470', bracci: '#fbf4e4', cinta: '#d8a848', tunica: true,
+    lisci: true, ghigno: '#7a2430', pizzetto: '#2a2434', tavole: ['#ffffff', '#c4bcc8'], manto: '#1a1722', mantoOmbra: '#0e0c14', bordoManto: '#a8323a', orloManto: '#a8323a', fascicolo: ['#fbf4e4', '#c8bca4', '#8a7c74'],
+    arma: 'rotolo', legno: '#f0dcae', ferro: '#a8323a', ferroLuce: '#fffaf0', scia: '#fbf4e4',
+  },
+  giudice: {
+    k: 2, lato: 132, dx: 10, largo: 7, braccia: 6, pelle: '#fbf4e4', pelleOmbra: '#b0a6ac', capelli: '#e8e2d8', capelliLuce: '#ffffff', veste: '#a82a34', vesteOmbra: '#681824', vesteLuce: '#dc5a54', bracci: '#a82a34', cinta: '#e8b84c', tunica: true,
+    parrucca: ['#f4eee4', '#b0a6ac', '#ffffff'], lunga: true, buioViso: ['#1c1526', '#ffd45a'], tavole: ['#ffffff', '#c4bcc8'], balza: ['#fbf4e4', '#e8b84c'], bavero: ['#fbf4e4', '#e8b84c'], collana: ['#e8b84c', '#fff0b0'], polsini: '#e8b84c',
+    manto: '#681824', mantoOmbra: '#420e18', bordoManto: '#fbf4e4', orloManto: '#e8b84c', arma: 'martelletto', legno: '#7a4a2c', ferro: '#9c6238', ferroLuce: '#d89a5c', anello: '#e8b84c', scia: '#ffc890',
+  },
+});
+
 function braccio(t, da, a, s, davanti) {
   const g = [(da[0] + a[0]) / 2 - (davanti ? 1 : 2), (da[1] + a[1]) / 2 + 2], osso = s.ossa;
   t.pezzo(NERO, p => {
     p.linea(...da, ...g, osso ? s.pelle : davanti ? s.veste : s.vesteOmbra, osso ? 2 : s.braccia || 4);
     p.linea(...g, ...a, osso ? s.pelleOmbra : s.bracci, osso ? 2 : (s.braccia || 4) - 1);
+    if (s.polsini) p.linea(a[0] + (g[0] - a[0]) * 0.35, a[1] + (g[1] - a[1]) * 0.35, a[0] + (g[0] - a[0]) * 0.5, a[1] + (g[1] - a[1]) * 0.5, s.polsini, s.braccia);
     if (s.arma === 'pugni') { p.rett(a[0] - 3, a[1] - 3, 8, 7, s.pelle); p.rett(a[0] - 3, a[1] + 2, 8, 2, s.pelleOmbra); p.rett(a[0] - 2, a[1] - 3, 6, 1, s.vesteLuce); p.rett(a[0] + 2, a[1], 1, 2, s.pelleOmbra); }
     else p.rett(a[0] - 1, a[1] - 1, 3, 3, s.pelle);
   });
+}
+
+// Le facce del Tribunale, sopra alla testa di sempre
+function visoTribunale(t, x, y, s, chiusi) {
+  t.pezzo(s.buioViso ? null : NERO, p => {
+    if (!s.buioViso) { p.ellisse(x, y, 6, 6, s.pelle); p.rett(x - 3, y + 4, 7, 2, s.pelleOmbra); p.rett(x - 6, y - 2, 2, 5, s.pelleOmbra); }
+    if (s.anonimo) { p.rett(x + 1, y - 2, 5, 1, s.pelleOmbra); p.rett(x + 3, y - 1, 1, 4, s.pelleOmbra); return; }   // la forma di un viso, e nient'altro
+    if (s.buioViso) { p.ellisse(x + 1, y + 1, 6, 7, s.buioViso[0]); if (chiusi) p.rett(x + 1, y + 1, 5, 1, '#5c4a68'); else for (const d of [0, 4]) p.rett(x + d, y, 2, 1, s.buioViso[1]); return; }
+    if (s.lisci) { p.poligono([[x - 7, y + 4], [x - 7, y - 4], [x - 3, y - 8], [x + 4, y - 7], [x + 6, y - 3], [x + 1, y - 4], [x - 3, y - 1], [x - 4, y + 5]], s.capelli); p.linea(x - 5, y - 4, x + 2, y - 7, s.capelliLuce); p.linea(x - 6, y - 1, x - 3, y - 4, s.capelliLuce); }
+    if (s.calvo) { p.rett(x - 1, y - 5, 4, 1, '#ffffff'); p.poligono([[x - 6, y - 2], [x - 10, y - 3], [x - 9, y + 4], [x - 4, y + 3]], s.capelli); p.linea(x - 8, y - 1, x - 6, y + 2, s.capelliLuce); }
+    if (chiusi) p.rett(x + 1, y + 1, 5, 1, NERO); else { p.rett(x + 1, y, 1, 3, NERO); p.rett(x + 4, y, 1, 3, NERO); }
+    if (s.naso) { p.poligono([[x + 5, y], [x + 9, y + 3], [x + 5, y + 3]], s.pelle); p.rett(x + 5, y + 3, 4, 1, s.pelleOmbra); p.rett(x + 2, y + 5, 3, 1, '#7a5c4c'); }
+    if (s.ghigno) { p.linea(x + 3, y - 2, x + 6, y - 3, NERO); p.poligono([[x - 1, y + 3], [x + 7, y + 2], [x + 5, y + 5], [x + 1, y + 6]], '#ffffff'); p.linea(x - 1, y + 3, x + 7, y + 2, s.ghigno); p.linea(x + 1, y + 6, x + 5, y + 5, s.ghigno); for (const a of [2, 4]) p.rett(x + a, y + 4, 1, 1, '#c4bcc8'); }
+  });
+  if (s.pizzetto) t.pezzo(NERO, p => p.poligono([[x + 1, y + 7], [x + 5, y + 7], [x + 4, y + 11]], s.pizzetto));
 }
 
 function gamba(t, anca, piede, s, davanti) {
@@ -289,11 +341,21 @@ function spada(t, mano, gradi, s) {
 
 // Un'asta tenuta a metà, con in cima una testa di ferro oppure un globo che si accende quando lancia
 function asta(t, mano, gradi, s, acceso) {
-  const r = gradi * Math.PI / 180, dx = Math.cos(r), dy = -Math.sin(r), [x, y] = mano, mazza = s.arma === 'mazza', cima = mazza ? 13 : s.arma === 'canna' || s.arma === 'soffio' ? 10 : 15;
+  const r = gradi * Math.PI / 180, dx = Math.cos(r), dy = -Math.sin(r), [x, y] = mano, mazza = ['mazza', 'mannaia', 'martelletto'].includes(s.arma), cima = mazza ? 13 : s.arma === 'canna' || s.arma === 'soffio' ? 10 : 15;
   const P = (d, f = 0) => [x + dx * d - dy * f, y + dy * d + dx * f];
   t.pezzo(NERO, p => {
     p.linea(...P(mazza ? -4 : -13), ...P(cima), s.legno, mazza ? 3 : 2);
-    if (mazza) {
+    if (s.arma === 'mannaia') {                // la lama larga quasi quanto chi la porta, con il foro per appenderla
+      p.poligono([P(6, -1), P(8, 10), P(14, 12), P(20, 11), P(21, -1)], s.ferro);
+      p.linea(...P(8, 9), ...P(14, 11), s.ferroLuce, 2); p.linea(...P(14, 11), ...P(20, 10), s.ferroLuce, 2); p.linea(...P(7, 0), ...P(20, 0), '#6c7084', 2);
+      p.rett(P(17, 5)[0] - 1, P(17, 5)[1] - 1, 2, 2, NERO); p.linea(...P(4, -2), ...P(4, 2), '#d8a848', 2);
+    } else if (s.arma === 'martelletto') {     // un martelletto da giudice grande come una botte
+      p.poligono([P(11, -9), P(23, -9), P(23, 9), P(11, 9)], s.ferro);
+      p.linea(...P(21, -8), ...P(21, 8), s.ferroLuce, 2); p.linea(...P(12, -8), ...P(12, 8), '#5c3420', 2);
+      for (const f of [-8, 8]) p.linea(...P(10, f), ...P(24, f), s.anello, 3);
+      for (const f of [-3, 3]) p.linea(...P(11, f), ...P(23, f), s.anello, 1);
+      p.linea(...P(-6, -1), ...P(-6, 1), s.anello, 3); p.linea(...P(8, -2), ...P(8, 2), s.anello, 2);
+    } else if (mazza) {
       p.poligono([P(8, -4), P(16, -5), P(18, 0), P(16, 5), P(8, 4)], s.ferro);
       p.linea(...P(9, -3), ...P(15, -4), s.ferroLuce, 1);
       p.linea(...P(12, -5), ...P(12, 5), s.ferroLuce, 1);
@@ -331,6 +393,19 @@ function asta(t, mano, gradi, s, acceso) {
       p.linea(...P(0), ...P(23), '#b8b0a4', 1);
       for (const d of [7, 12, 17]) p.linea(...P(d), ...P(d + 3, -4), '#d4ccc0', 1);
       p.poligono([P(-13, -2), P(-13, 2), P(-19, 0)], s.ferro); p.linea(...P(-14), ...P(-18), s.ferroLuce, 1);
+    } else if (s.arma === 'alabarda') {        // punta, scure da una parte e becco dall'altra
+      p.poligono([P(18, -1.5), P(26, 0), P(18, 1.5)], s.ferro); p.linea(...P(18), ...P(24), s.ferroLuce, 1);
+      p.poligono([P(12, 0), P(9, 6), P(13, 8), P(18, 7), P(20, 4), P(17, 0)], s.ferro); p.linea(...P(10, 6), ...P(18, 7), s.ferroLuce, 1);
+      p.poligono([P(13, 0), P(12, -5), P(16, 0)], s.ferro); p.linea(...P(9, -1), ...P(9, 1), '#d8a848', 2);
+      p.linea(...P(7, -1), ...P(4, -3), '#b8363c', 2);
+    } else if (s.arma === 'paletta') {         // si alza per votare: il voto è sempre lo stesso
+      p.ellisse(...P(12), 6, 6, s.ferro);
+      const [a, b] = P(12); p.linea(a - 2, b - 2, a + 2, b + 2, s.ferroLuce, 2); p.linea(a - 2, b + 2, a + 2, b - 2, s.ferroLuce, 2);
+    } else if (s.arma === 'rotolo') {          // gli atti del processo arrotolati, legati con il nastro rosso, e un foglio che scappa
+      p.linea(...P(-7), ...P(20), s.legno, 6);
+      p.linea(...P(-6, -2), ...P(19, -2), s.ferroLuce, 1); p.linea(...P(-6, 2), ...P(19, 2), '#bc9c68', 1);
+      for (const d of [4, 14]) p.linea(...P(d, -3), ...P(d, 3), s.ferro, 2);
+      p.ellisse(...P(20), 2, 2, '#bc9c68'); p.linea(...P(5, 3), ...P(3, 8), s.ferro, 2); p.linea(...P(5, 3), ...P(7, 7), s.ferro, 1);
     } else if (s.arma === 'piumino') {         // il piumino della cipria
       const g = acceso ? 7 : 5;
       p.ellisse(...P(cima + 1), g, g, s.globo); p.ellisse(...P(cima + 2, -1), g - 3, g - 3, s.globoLuce);
@@ -561,6 +636,7 @@ function testa(t, x, y, s, chiusi) {
   t.pezzo(NERO, p => {
     p.ellisse(x, y, 6, 6, s.pelle);
     p.rett(x - 3, y + 4, 7, 2, s.pelleOmbra);
+    if (s.calvo || s.lisci) return;            // i capelli, se ci sono, li mette visoTribunale
     p.rett(x - 6, y - 6, 12, 5, s.capelli);
     p.rett(x - 4, y - 7, 9, 2, s.capelli);
     p.rett(x - 6, y - 2, 4, 5, s.capelli);
@@ -578,6 +654,7 @@ function testa(t, x, y, s, chiusi) {
     if (chiusi) p.rett(x + 1, y + 1, 5, 1, NERO);
     else { p.rett(x + 1, y, 1, 3, NERO); p.rett(x + 4, y, 1, 3, NERO); }
   });
+  if (s.lisci || s.calvo || s.anonimo || s.buioViso || s.ghigno) visoTribunale(t, x, y, s, chiusi);
   if (s.guancia) p2(t, x + 3, y + 3, s.guancia);
   if (s.viso) t.pezzo(NERO, p => {            // bianca, con le fessure degli occhi e la bocca disegnata
     const [c, ombra, bocca, allegra] = s.viso;
@@ -619,6 +696,33 @@ function testa(t, x, y, s, chiusi) {
     p.ellisse(x, y - 11, 5, 4, null);
     p.rett(x - 6, y - 6, 12, 2, s.falceOmbra);
     p.rett(x, y - 11, 1, 3, s.stelle); p.rett(x - 1, y - 10, 3, 1, s.stelle);
+  });
+  if (s.parrucca) t.pezzo(NERO, p => {        // riccioli a rotoli, uno sotto all'altro
+    const [c, ombra, luce] = s.parrucca, rotolo = (X, Y, l) => { p.rett(X, Y, l, 3, c); p.rett(X, Y + 2, l, 1, ombra); p.rett(X, Y, 1, 2, ombra); p.rett(X + 1, Y, l - 2, 1, luce); };
+    p.poligono([[x - 7, y - 2], [x - 8, y - 6], [x - 4, y - 10], [x + 3, y - 10], [x + 7, y - 6], [x + 7, y - 3], [x + 3, y - 4], [x - 3, y - 3]], c);
+    p.linea(x - 3, y - 9, x + 3, y - 9, luce); p.linea(x - 5, y - 5, x + 5, y - 6, ombra); p.linea(x, y - 9, x, y - 5, ombra);
+    for (let i = 0; i < (s.lunga ? 6 : 3); i++) rotolo(x - 9 - (s.lunga && i > 1 ? 1 : 0), y - 3 + i * 3, s.lunga ? 7 : 5);
+    if (s.lunga) for (let i = 0; i < 6; i++) rotolo(x + 6, y - 4 + i * 3, 5);
+    else p.rett(x - 10, y + 7, 3, 4, ombra);
+  });
+  if (s.benda) t.pezzo(NERO, p => {
+    p.poligono([[x - 6, y], [x - 12, y - 3], [x - 15, y], [x - 11, y + 1], [x - 14, y + 5], [x - 10, y + 5], [x - 6, y + 2]], s.benda[1]); p.linea(x - 7, y, x - 12, y - 2, s.benda[0]);
+    p.rett(x - 6, y - 1, 13, 3, s.benda[0]); p.rett(x - 6, y + 1, 13, 1, s.benda[1]);
+  });
+  if (s.benda) { t.pezzo(NERO, p => { p.poligono([[x - 6, y - 5], [x - 2, y - 8], [x + 5, y - 7], [x + 6, y - 3], [x + 2, y - 4], [x - 2, y - 2], [x - 3, y + 7], [x - 7, y + 9]], s.capelli); p.linea(x - 5, y - 4, x - 5, y + 6, s.capelliLuce); p.linea(x - 2, y - 7, x + 3, y - 6, s.capelliLuce); }); p2(t, x + 3, y + 4, '#8c3a34'); }
+  if (s.baffoni) t.pezzo(null, p => { p.rett(x, y + 3, 7, 2, s.baffoni); p.punto(x - 1, y + 5, s.baffoni); p.punto(x + 7, y + 2, s.baffoni); });
+  if (s.lucerna) t.pezzo(NERO, p => {         // il cappello a due punte, con la coccarda e il pennacchio
+    const [c, ombra, orlo, piuma] = s.lucerna;
+    p.poligono([[x - 4, y - 8], [x - 8, y - 12], [x - 14, y - 11], [x - 13, y - 6], [x - 8, y - 5]], piuma); p.linea(x - 6, y - 9, x - 12, y - 9, '#e8746a');
+    p.poligono([[x - 11, y - 2], [x - 8, y - 8], [x, y - 12], [x + 7, y - 9], [x + 11, y - 2], [x + 5, y - 4], [x - 5, y - 4]], c); p.poligono([[x - 11, y - 2], [x - 8, y - 8], [x - 5, y - 8], [x - 5, y - 4]], ombra);
+    p.linea(x - 10, y - 3, x - 5, y - 5, orlo); p.linea(x - 5, y - 5, x + 5, y - 5, orlo); p.linea(x + 5, y - 5, x + 10, y - 3, orlo); p.ellisse(x + 3, y - 8, 2, 2, orlo); p.rett(x + 3, y - 8, 1, 1, piuma);
+  });
+  if (s.cappa) t.pezzo(NERO, p => {           // chiuso fino alle spalle: restano due buchi
+    const [c, ombra, luce] = s.cappa;
+    p.poligono([[x - 9, y + 11], [x - 8, y - 3], [x - 5, y - 8], [x, y - 10], [x + 5, y - 7], [x + 8, y - 1], [x + 8, y + 7], [x + 5, y + 12], [x - 2, y + 9]], c);
+    p.linea(x - 7, y + 9, x - 7, y - 2, ombra, 3); p.linea(x - 2, y - 8, x + 4, y - 7, luce); p.linea(x + 7, y, x + 7, y + 6, luce);
+    if (chiusi) p.rett(x, y + 1, 7, 1, ombra); else for (const d of [0, 5]) { p.rett(x + d, y - 1, 3, 3, NERO); p.rett(x + d + 1, y, 1, 1, s.occhi); }
+    p.linea(x + 3, y + 5, x + 3, y + 9, ombra);
   });
   if (s.bavaglio) t.pezzo(NERO, p => { p.poligono([[x - 4, y + 3], [x + 6, y + 2], [x + 6, y + 6], [x - 4, y + 7]], s.bavaglio[0]); p.linea(x - 3, y + 6, x + 5, y + 5, s.bavaglio[1]); });
   if (s.cappuccio) t.pezzo(NERO, p => {
@@ -666,6 +770,11 @@ function figura(nome, posa) {
       q.rett(sx - m - 2, sy - 3, m * 2 + 3, 3, s.bordoManto || '#f0ead8');
       if (s.stelle) for (const [a, b] of [[-3, 8], [-6, 14], [-4, 19]]) q.punto(sx - m + a + 2, sy + b, s.stelle);
     });
+    if (s.pergamena) t.pezzo(NERO, q => {       // scende dalla mano dietro e continua per terra, più lunga di lui
+      const [c, ombra, righe, sigillo] = s.pergamena, [a, b] = p.dietro, z = p.piedi[0] - 18;
+      q.poligono([[a - 3, b - 1], [a + 3, b - 1], [a + 1, TERRA - 3], [a - 6, TERRA - 3]], c); for (let y = b + 3; y < TERRA - 5; y += 3) q.linea(a - 3 - (y - b) / 6, y, a + 1, y, righe);
+      q.poligono([[a - 7, TERRA - 3], [a + 1, TERRA - 3], [a + 2, TERRA], [1 + z, TERRA], [2 + z, TERRA - 4], [6 + z, TERRA - 2]], c); q.linea(3 + z, TERRA, a + 1, TERRA, ombra); q.ellisse(2.5 + z, TERRA - 3, 2, 2, ombra); q.rett(a - 7, TERRA - 2, 3, 2, sigillo);
+    });
     if (s.arma === 'pugni') braccio(t, spallaS, p.dietro, s, false);
   });
   su(1, () => {
@@ -675,6 +784,10 @@ function figura(nome, posa) {
   su(2, () => {
     if (s.arma !== 'pugni') braccio(t, spallaS, p.dietro, s, false);
     if (s.spalla) spallaccio(t, spallaS, s.spalla);
+    if (s.fascicolo) t.pezzo(NERO, q => {       // un ventaglio di fogli: la stessa accusa in cinque copie
+      const [c, ombra, righe] = s.fascicolo, [a, b] = p.dietro;
+      for (const g of [150, 122, 94, 66]) { const X = Math.cos(g * Math.PI / 180), Y = -Math.sin(g * Math.PI / 180), z = (d, f) => [a + X * d - Y * f, b + Y * d + X * f]; q.poligono([z(1, -2), z(13, -4), z(13, 4), z(1, 2)], g % 4 ? ombra : c); q.linea(...z(13, -4), ...z(13, 4), c); for (const d of [6, 9]) q.linea(...z(d, -2), ...z(d, 2), righe); }
+    });
     if (s.scudoAlto) t.pezzo(NERO, q => {
       const [a, b] = p.dietro;
       if (s.targa) {                            // lo scudo del Mirmillone: un muro curvo, alto quasi quanto lui
@@ -759,6 +872,7 @@ function figura(nome, posa) {
         if (s.grata) { q.rett(sx - 1, sy + 2, m + 1, 4, '#241318'); for (let i = 0; i < m; i += 2) q.rett(sx - 1 + i, sy + 2, 1, 4, s.grata); }
       }
       if (s.bavero) { q.poligono([[sx - m - 1, sy - 2], [sx + m, sy - 2], [sx + m, sy], [sx + 1, sy + 3], [sx - m - 1, sy + 3]], s.bavero[0]); q.linea(sx - m - 1, sy + 3, sx + 1, sy + 3, s.bavero[1]); q.linea(sx + 1, sy + 3, sx + m, sy, s.bavero[1]); }
+      if (s.scanalature) { for (let d = -m + 2; d < m; d += 3) q.linea(sx + d, sy + 1, bx + d, by - 2, s.scanalature[0]); q.rett(sx - m, sy - 2, m * 2, 2, s.scanalature[1]); q.rett(bx - m, by + 2, m * 2 + 1, 3, s.scanalature[1]); }
       if (s.venature) { q.linea(sx - 3, sy + 1, sx, sy + 5, s.venature); q.linea(sx, sy + 5, sx - 2, sy + 9, s.venature); q.linea(sx + 4, sy + 3, sx + 2, sy + 9, s.venature); }
       if (s.grembiule) { q.rett(sx - 2, sy + 2, m + 3, 13, s.grembiule[0]); q.rett(sx - 2, sy + 2, m + 3, 1, s.grembiule[1]); q.rett(sx, sy + 8, m, 1, s.grembiule[1]); if (s.borchie) for (const [a, h] of [[-1, 4], [m - 1, 4], [-1, 13], [m - 1, 13]]) q.rett(sx + a, sy + h, 1, 1, s.borchie); }
       if (s.vetro && !s.tunica) {               // tasselli colorati tra due righe di piombo, e un riflesso
@@ -767,6 +881,8 @@ function figura(nome, posa) {
       }
       if (s.bretelle) for (const d of [-3, 3]) q.linea(sx + d, sy - 1, bx + d - (d > 0 ? 1 : 0), by - 1, s.bretelle);
       if (s.alamari) for (const d of [1, 4, 7]) { q.rett(sx, sy + d, m, 1, s.alamari); q.rett(sx + m - 1, sy + d - 1, 1, 1, s.alamari); }
+      if (s.tracolla) { q.linea(sx - m + 1, sy, bx + m - 1, by - 3, s.tracolla[0], 3); q.linea(sx - m + 2, sy - 1, bx + m - 1, by - 5, s.tracolla[1]); }
+      if (s.numero) { q.rett(sx - 3, sy + 4, 6, 6, s.numero[0]); q.rett(sx - 2, sy + 5, 4, 1, s.numero[1]); q.linea(sx + 1, sy + 6, sx - 1, sy + 8, s.numero[1]); }
       if (s.cartello) { q.linea(sx - 2, sy - 1, sx - 2, sy + 3, s.cartello[1]); q.linea(sx + 4, sy - 1, sx + 4, sy + 3, s.cartello[1]); q.rett(sx - 3, sy + 3, 9, 6, s.cartello[0]); q.rett(sx - 2, sy + 4, 6, 1, s.cartello[1]); q.rett(sx - 2, sy + 6, 4, 1, s.cartello[1]); }
       if (s.orologio) {                         // segna sempre la stessa ora
         const [bordo, quadrante, lancette] = s.orologio;
@@ -776,10 +892,18 @@ function figura(nome, posa) {
       if (s.stella) { q.rett(sx - 1, sy + 1, 3, 3, s.stella); q.punto(sx, sy, s.stella); q.punto(sx, sy + 4, s.stella); q.punto(sx - 2, sy + 2, s.stella); q.punto(sx + 2, sy + 2, s.stella); q.linea(sx - m, sy + 6, sx + m - 1, sy + 6, s.vesteOmbra); }
       if (s.corona || s.faccia === 'elmo') { q.rett(sx - 2, sy, 5, 5, s.vesteLuce); q.rett(sx - 1, sy + 1, 3, 3, s.cinta); }
     });
+    if (s.tavole) t.pezzo(NERO, q => {          // il colletto e le due tavole che ne scendono
+      const [c, ombra] = s.tavole; q.rett(sx - 2, sy - 3, m + 2, 3, c);
+      q.poligono([[sx, sy - 1], [sx + 2, sy - 1], [sx + 1, sy + 7], [sx - 3, sy + 7]], c); q.poligono([[sx + 2, sy - 1], [sx + 4, sy - 1], [sx + 6, sy + 7], [sx + 3, sy + 7]], c); q.linea(sx - 2, sy + 7, sx, sy + 7, ombra); q.linea(sx + 4, sy + 7, sx + 6, sy + 7, ombra);
+    });
+    if (s.collana) t.pezzo(NERO, q => {         // la catena della carica, con il medaglione
+      const [c, luce] = s.collana; q.linea(sx - m + 2, sy + 1, sx + 1, sy + 10, c, 2); q.linea(sx + m - 1, sy + 1, sx + 1, sy + 10, c, 2); q.ellisse(sx + 1, sy + 11, 3, 3, c); q.rett(sx, sy + 10, 2, 2, luce);
+    });
+    if (s.gorgiera) t.pezzo(NERO, q => { const a = sx + 1 + p.testa[0]; q.ellisse(a, sy - 2, 8, 3, s.gorgiera[0]); for (let i = -6; i < 8; i += 3) q.rett(a + i, sy - 2, 1, 3, s.gorgiera[1]); });
     testa(t, sx + 1 + p.testa[0], sy - 9 + p.testa[1], s, p.chiusi);
   });
 
-  const lama = s.arma === 'spada' || s.gemella, lunga = ['mazza', 'tridente', 'tromba', 'lancia', 'soffio', 'canna', 'pala', 'pendolo', 'cannocchiale', 'sacco', 'penna'].includes(s.arma), bastone = ['bastone', 'specchio', 'piumino'].includes(s.arma);
+  const lama = s.arma === 'spada' || s.gemella, lunga = ['mazza', 'tridente', 'tromba', 'lancia', 'soffio', 'canna', 'pala', 'pendolo', 'cannocchiale', 'sacco', 'penna', 'paletta', 'alabarda', 'mannaia', 'rotolo', 'martelletto'].includes(s.arma), bastone = ['bastone', 'specchio', 'piumino'].includes(s.arma);
   su(3, () => {
     if (lama) spada(t, p.mano, p.arma, s);
     else if (lunga) asta(t, p.mano, p.arma, s, p.acceso);
@@ -788,6 +912,10 @@ function figura(nome, posa) {
   });
   su(4, () => {
     braccio(t, spallaD, p.mano, s, true);
+    if (s.arma === 'dito') t.pezzo(NERO, q => { // la mano chiusa e l'indice, più lungo del dovuto
+      const [a, b] = p.mano, g = p.arma * Math.PI / 180, dx = Math.cos(g), dy = -Math.sin(g);
+      q.rett(a - 2, b - 2, 5, 5, s.pelle); q.rett(a - 2, b + 1, 5, 2, s.pelleOmbra); q.linea(a + dx * 2, b + dy * 2 - 1, a + dx * (p.acceso ? 9 : 7), b + dy * (p.acceso ? 9 : 7) - 1, s.pelle, 2);
+    });
     if (s.arma === 'artigli') for (const [a, b] of [p.dietro, p.mano]) for (const j of [-2, 0, 2]) t.linea(a + 1, b + j, a + 5, b + j + 1, j ? s.pelle : '#ffffff');
     if (s.arma === 'arco' && p.corda > 2) braccio(t, [sx - 1, sy + 1], [p.mano[0] - 3 - p.corda, p.mano[1]], s, true);
     if (s.spalla) spallaccio(t, spallaD, s.spalla);
@@ -951,6 +1079,33 @@ const conArtigli = nome => ({
     figura(nome, { x: 4, giu: -1, busto: 4, mano: [36, 32], dietro: [33, 29], piedi: [12, 26], scia: [-40, 70, 23] }),
     figura(nome, { x: 3, giu: -1, busto: 3, mano: [35, 33], dietro: [31, 31], piedi: [13, 26] }),
     figura(nome, { x: 1, giu: -2, busto: 1, mano: [33, 29], dietro: [27, 30], piedi: [16, 26] })],
+});
+// Con un'arma alta o pesante cambia solo come la si tiene da fermi, perché non copra il viso
+const inGuardia = (mano, arma, altro = {}) => nome => {
+  const c = conSpada(nome);
+  return { ...c, fermo: [0, 1, 1, 0].map((g, i) => figura(nome, { giu: g, testa: [0, i === 2 ? 1 : 0], mano: [mano[0], mano[1] + g], dietro: [15, 31 + g], arma: arma + g * 2, ...altro })) };
+};
+// Il martelletto del Giudice si carica sopra alla spalla e scende fino a terra
+const conMartelletto = nome => ({
+  ...inGuardia([37, 32], 76)(nome),
+  attacco: [
+    figura(nome, { x: -1, busto: -2, mano: [18, 29], dietro: [28, 29], piedi: [15, 26], arma: 128 }),
+    figura(nome, { x: -2, giu: 1, busto: -3, mano: [16, 28], dietro: [28, 28], piedi: [14, 27], arma: 142 }),
+    figura(nome, { x: 2, giu: 1, busto: 3, mano: [31, 27], dietro: [14, 29], piedi: [15, 30], arma: 70, scia: [40, 130, 24] }),
+    figura(nome, { x: 3, giu: 3, busto: 4, testa: [1, 1], mano: [34, 32], dietro: [12, 30], piedi: [14, 32], arma: -14, scia: [-40, 75, 24] }),
+    figura(nome, { x: 3, giu: 3, busto: 4, testa: [1, 1], mano: [34, 33], dietro: [12, 31], piedi: [14, 32], arma: -20 }),
+    figura(nome, { x: 1, giu: 1, busto: 1, mano: [34, 32], piedi: [16, 28], arma: 30 })],
+});
+// Il testimone non porta armi: alza il braccio e punta il dito
+const conDito = nome => ({
+  fermo: [0, 1, 1, 0].map((g, i) => figura(nome, { giu: g, busto: 1, testa: [0, i === 2 ? 1 : 0], mano: [34, 26 + g], dietro: [14, 32 + g], arma: 8 })),
+  attacco: [
+    figura(nome, { x: -1, busto: -2, mano: [27, 18], dietro: [13, 30], arma: 80 }),
+    figura(nome, { x: -2, giu: 1, busto: -3, testa: [-1, 0], mano: [24, 13], dietro: [12, 29], piedi: [15, 27], arma: 100 }),
+    figura(nome, { x: 1, giu: 1, busto: 2, mano: [34, 17], dietro: [12, 29], piedi: [15, 29], arma: 40 }),
+    figura(nome, { x: 2, giu: 2, busto: 4, testa: [1, 1], mano: [38, 23], dietro: [10, 28], piedi: [14, 31], arma: 0, acceso: true }),
+    figura(nome, { x: 2, giu: 2, busto: 4, testa: [1, 1], mano: [38, 24], dietro: [10, 29], piedi: [14, 31], arma: -3, acceso: true }),
+    figura(nome, { busto: 1, mano: [35, 25], dietro: [13, 31], arma: 5 })],
 });
 /* Le macchine senza braccia: disegnate a parte, con una posa più semplice.
    apre: da 0 a 2, quanto si apre la bocca di fuoco. chiusi: spenta */
@@ -1117,7 +1272,7 @@ const conTrono = () => {
   return { fermo: f, attacco: [f[0], f[2], f[2], f[0], f[0], f[0]], colpito: [f[2], f[0]], morte: [f[2], vuoto, vuoto, vuoto, vuoto, vuoto] };
 };
 
-const MODI = { sacco: conSpada, penna: conSpada, piumino: conBastone, pendolo: conSpada, cannocchiale: conSpada, lancia: conSpada, canna: conSpada, soffio: conTromba, specchio: conBastone, tridente: conSpada, tromba: conTromba, spada: conSpada, mazza: conSpada, arco: conArco, bastone: conBastone, artigli: conArtigli, pugni: conPugni, gemelle: conGemelle, pala: conPala };
+const MODI = { paletta: conSpada, alabarda: inGuardia([35, 33], 76), mannaia: inGuardia([34, 33], 58), rotolo: inGuardia([33, 32], 46), martelletto: conMartelletto, dito: conDito, sacco: conSpada, penna: conSpada, piumino: conBastone, pendolo: conSpada, cannocchiale: conSpada, lancia: conSpada, canna: conSpada, soffio: conTromba, specchio: conBastone, tridente: conSpada, tromba: conTromba, spada: conSpada, mazza: conSpada, arco: conArco, bastone: conBastone, artigli: conArtigli, pugni: conPugni, gemelle: conGemelle, pala: conPala };
 
 function unisci(lato, anim) {
   const foglio = new Tela(lato * 6, lato * 4);
@@ -1878,6 +2033,143 @@ class Scena extends Parete {
   salva('sfondo-vicino-teatro', t);
 }
 
+/* ---------------------------------------------------------------------
+   Sfondo del Tribunale: un'aula di pietra e legno scuro, con la giuria sempre al completo. La luce entra dalle finestre,
+   ma ogni ombra va verso di loro invece che dalla parte opposta. Qui non si usa "caso": i disegni che seguono non cambiano
+   --------------------------------------------------------------------- */
+// Ridipinge ciò che c'è già dentro a un poligono: ogni colore con il suo, scritto nella tabella. Così ombre e luce restano piatte e la pietra sotto si legge
+function ridipingi(t, tabella, disegna) {
+  const q = Object.assign(Object.create(t), { px: new Array(t.px.length).fill(null) });
+  disegna(q);
+  q.px.forEach((c, i) => { if (c && tabella[t.px[i]]) t.px[i] = tabella[t.px[i]]; });
+}
+const sorte = (a, b) => ((a * 73 + b * 151 + 9973) % 97 + 97) % 97;    // un numero fisso per ogni pietra
+{ // 1. Lontano: le finestre alte e, sotto, tre file di giurati che non si muovono
+  const t = new Scena(LARGO, ALTO), P = '#8290ac', PL = '#96a4be', PS = '#6a7694', G = '#e6f0fc', GL = '#ffffff', F = '#c4d0e2', FS = '#94a2bc', L = '#7c5040', LL = '#a87454', LS = '#4c3030', O = '#d8a848', OL = '#ffe8a8', R = '#9c2c38', RS = '#6c1a2a';
+  t.rett(SINISTRA, -SOPRA, TUTTA, ALTO + SOPRA, P);
+  for (let r = 0; r < 34; r++) for (let k = -1; k < 48; k++) {
+    const x = SINISTRA + k * 32 + (r % 2) * 16, y = -SOPRA + r * 16, n = sorte(r, k);
+    t.rett(x, y, 1, 16, PS); t.rett(x, y + 15, 32, 1, PS); if (n < 22) t.rett(x + 1, y, 31, 15, PL);
+  }
+  // il soffitto a cassettoni
+  t.rett(SINISTRA, -SOPRA, TUTTA, 62, LS);
+  for (let x = SINISTRA; x < LARGO + LATO_STANZA; x += 36) for (let r = 0; r < 2; r++) { t.rett(x + 3, -SOPRA + r * 28 + 2, 30, 23, L); t.rett(x + 6, -SOPRA + r * 28 + 5, 24, 17, LS); t.rett(x + 16, -SOPRA + r * 28 + 12, 4, 4, O); }
+  t.rett(SINISTRA, -SOPRA + 58, TUTTA, 6, LL); t.rett(SINISTRA, -SOPRA + 64, TUTTA, 2, O);
+  // chi siede: una sagoma con la parrucca, tutta d'un colore
+  const giurato = (q, x, y, m, c, parrucca) => {
+    q.poligono([[x - m, y + m * 2.2], [x - m * 0.9, y + m * 0.9], [x - m * 0.3, y + m * 0.5], [x + m * 0.3, y + m * 0.5], [x + m * 0.9, y + m * 0.9], [x + m, y + m * 2.2]], c);
+    if (parrucca) { q.ellisse(x, y - m * 0.22, m * 0.62, m * 0.55, parrucca); for (const d of [-1, 1]) q.rett(x + d * m * 0.5 - m * 0.16, y - m * 0.1, m * 0.34, m * 0.62, parrucca); }
+    q.ellisse(x, y + m * 0.08, m * 0.4, m * 0.5, c);
+  };
+  // una tribuna in alto, piena anche quella
+  const banco = (y, h, c, luce, scuro) => { t.rett(SINISTRA, y, TUTTA, h, c); t.rett(SINISTRA, y, TUTTA, 2, luce); t.rett(SINISTRA, y + h - 2, TUTTA, 2, scuro); };
+  for (let x = SINISTRA + 8; x < LARGO + LATO_STANZA; x += 19) giurato(t, x, -304, 9, '#4c5470', '#8c98b4');
+  banco(-292, 26, L, LL, LS); for (let x = SINISTRA + 4; x < LARGO + LATO_STANZA; x += 24) { t.rett(x, -287, 19, 15, LS); t.rett(x + 2, -285, 15, 11, '#6a4236'); } t.rett(SINISTRA, -266, TUTTA, 5, F); t.rett(SINISTRA, -261, TUTTA, 2, FS);
+  // le finestre
+  const passo = 108, finestre = Array.from({ length: 15 }, (_, k) => 340 + (k - 7) * passo);
+  for (const cx of finestre) {
+    arcoVuoto(t, cx, 70, 36, 262, FS); arcoVuoto(t, cx, 70, 34, 262, F); arcoVuoto(t, cx, 66, 28, 256, PS); arcoVuoto(t, cx, 66, 26, 256, G);
+    for (let r = 0; r < 12; r++) for (const d of [-26, -8, 10]) if (sorte(r + cx, d) < 40) t.rett(cx + d, 66 - (r + 1) * 21, 16, 19, GL);
+    for (const d of [-9, 8]) t.rett(cx + d, -214, 2, 280, PS); for (let y = 45; y > -200; y -= 21) t.rett(cx - 26, y, 52, 2, PS); t.rett(cx - 26, -96, 52, 4, PS);
+    t.rett(cx - 40, 66, 80, 6, F); t.rett(cx - 40, 66, 80, 1, GL); t.rett(cx - 40, 72, 80, 2, PS);
+    // tra una finestra e l'altra, un drappo con la bilancia
+    const x = cx + passo / 2;
+    t.rett(x - 12, -262, 24, 340, F); t.rett(x - 12, -262, 3, 340, GL); t.rett(x + 8, -262, 4, 340, FS); t.rett(x - 16, -262, 32, 8, O); t.rett(x - 16, -262, 32, 2, OL);
+    t.rett(x - 14, -70, 28, 4, O); t.poligono([[x - 12, -66], [x + 12, -66], [x + 12, 40], [x, 52], [x - 12, 40]], R); t.rett(x - 12, -66, 3, 106, RS); t.linea(x - 12, 39, x, 51, O, 2); t.linea(x, 51, x + 11, 39, O, 2);
+    for (const y of [-34, 14]) { t.rett(x, y - 9, 1, 18, O); t.rett(x - 7, y - 7, 15, 1, O); for (const d of [-7, 7]) { t.linea(x + d, y - 6, x + d - 2, y, O); t.linea(x + d, y - 6, x + d + 2, y, O); t.rett(x + d - 3, y, 7, 2, OL); } t.rett(x - 3, y + 8, 7, 2, O); }
+  }
+  // le ombre della prima fila: dalle teste salgono sul muro e poi sul vetro, tutte verso la finestra più vicina
+  const SCURI = { [P]: '#56617e', [PL]: '#5f6b8a', [PS]: '#4a546e', [F]: '#7e8ca8', [FS]: '#6a7894', [G]: '#a6b6d2', [GL]: '#b4c4de', [R]: '#74202e', [RS]: '#521422', [O]: '#a07830', [OL]: '#c09a54' };
+  ridipingi(t, SCURI, q => {
+    for (let x = SINISTRA + 6; x < LARGO + LATO_STANZA; x += 18) {
+      const cx = finestre.reduce((a, b) => (Math.abs(b - x) < Math.abs(a - x) ? b : a)), X = cx + (x - cx) * 0.42, y = 26 + Math.abs(x - cx) * 0.5;
+      if (Math.abs(x - cx) > 40) continue;
+      q.poligono([[x - 5, 96], [X - 3, y + 8], [X + 3, y + 8], [x + 5, 96]], NERO); q.ellisse(X, y + 2, 4, 6, NERO);
+    }
+  });
+  // tre file di banchi, sempre più vicine
+  for (const [y, m, passoFila, h, c, parrucca] of [[86, 9, 18, 9, '#4a516c', '#a0acc4'], [103, 11, 23, 10, '#3a405a', '#8e9ab4'], [122, 14, 30, 40, '#2a2e46', '#7e8aa6']]) {
+    for (let x = SINISTRA + 6 + (m === 11 ? 9 : 0); x < LARGO + LATO_STANZA + 20; x += passoFila) giurato(t, x, y, m, c, parrucca);
+    banco(y + m, h, L, LL, LS); for (let x = SINISTRA; x < LARGO + LATO_STANZA; x += passoFila) t.rett(x + 2, y + m + 4, 1, h - 6, LS);
+  }
+  t.rett(SINISTRA, 180, TUTTA, 90, LS);
+  salva('sfondo-lontano-tribunale', t);
+}
+{ // 2. Medio: le colonne, gli stalli con le targhette, lo scranno vuoto del Giudice e il pavimento con la luce delle finestre
+  const t = new Scena(LARGO, FONDO), P = '#a4b0c6', PL = '#ccd6e6', PS = '#74809c', M = '#5c667e', L = '#8a5842', LL = '#b87e58', LS = '#5a3632', LN = '#3c2428', O = '#d8a848', OL = '#ffe8a8', OS = '#946824', R = '#a83040', RL = '#d4585c', RS = '#701c2c';
+  // le travi in alto, con i lampadari a ruota spenti
+  for (const y of [-352, -206]) { t.rett(SINISTRA, y, TUTTA, 18, L); t.rett(SINISTRA, y, TUTTA, 3, LL); t.rett(SINISTRA, y + 14, TUTTA, 4, LN); for (let x = SINISTRA + 10; x < LARGO + LATO_STANZA; x += 26) { t.rett(x, y + 6, 14, 5, LS); t.rett(x + 6, y + 7, 2, 2, O); } }
+  for (const [x, y] of [[-245, -96], [-73, -120], [170, -110], [510, -110], [753, -120], [925, -96]]) {
+    for (let j = -188; j < y; j += 6) { t.rett(x - 1, j, 3, 4, OS); t.rett(x, j + 1, 1, 2, O); }
+    t.linea(x, y - 2, x - 38, y + 14, OS, 2); t.linea(x, y - 2, x + 38, y + 14, OS, 2);
+    t.pezzo(NERO, q => { q.ellisse(x, y + 18, 42, 8, OS); q.ellisse(x, y + 16, 42, 6, O); q.ellisse(x, y + 15, 34, 3, LN); for (let k = -3; k < 4; k++) { q.rett(x + k * 12 - 2, y + 6 - (3 - Math.abs(k)), 5, 11, '#f0ead8'); q.rett(x + k * 12 + 1, y + 6 - (3 - Math.abs(k)), 2, 11, '#c4bcac'); } });
+  }
+  // gli stalli lungo la parete: su ogni schienale c'è il nome di chi ci siede. Su uno la targhetta è vuota
+  t.rett(SINISTRA, 150, TUTTA, 36, LS);
+  const stallo = (x, vuoto) => t.pezzo(NERO, q => {
+    q.rett(x, 145, 33, 41, L); q.ellisse(x + 16, 145, 16, 8, L); q.linea(x + 5, 140, x + 27, 140, LL); q.rett(x, 145, 2, 41, LL); q.rett(x + 30, 145, 3, 41, LS);
+    q.rett(x + 5, 158, 23, 15, LN); q.rett(x + 6, 159, 21, 13, vuoto ? '#7a4a3c' : '#6c4036'); q.rett(x + 6, 159, 21, 2, vuoto ? '#94604a' : '#80503f');
+    q.rett(x + 7, 146, 19, 9, OS); q.rett(x + 7, 146, 19, 8, vuoto ? OL : O); if (vuoto) q.rett(x + 8, 147, 17, 1, '#ffffff'); else { const n = sorte(x, 5) % 4; q.rett(x + 9, 148, 8 + n, 1, LN); q.rett(x + 9, 151, 13 - n, 1, LN); q.rett(x + 23, 148, 1, 1, LN); }
+    q.rett(x - 1, 172, 35, 5, LL); q.rett(x - 1, 176, 35, 2, LS); q.rett(x + 4, 178, 25, 8, LS);
+  });
+  for (let k = -21; k < 21; k++) stallo(340 + k * 35 + (k < 0 ? -41 : 43), k === -3);
+  // lo scranno: più alto di tutti, e non c'è nessuno
+  t.pezzo(NERO, q => { q.poligono([[318, 128], [318, 56], [326, 46], [340, 40], [354, 46], [362, 56], [362, 128]], L); q.rett(318, 56, 3, 72, LL); q.rett(358, 56, 4, 72, LS); q.poligono([[324, 124], [324, 60], [340, 52], [356, 60], [356, 124]], RS); q.poligono([[327, 124], [327, 62], [340, 55], [353, 62], [353, 124]], R); q.linea(330, 64, 330, 120, RL, 2); for (const [a, b] of [[335, 72], [345, 72], [340, 82], [335, 92], [345, 92]]) q.rett(a, b, 2, 2, O); q.ellisse(340, 40, 5, 5, O); q.rett(338, 38, 2, 2, OL); });
+  t.pezzo(NERO, q => { q.rett(290, 108, 100, 78, L); q.rett(284, 104, 112, 8, LL); q.rett(284, 104, 112, 2, '#dca474'); q.rett(284, 110, 112, 2, LN); q.rett(290, 112, 4, 74, LL); q.rett(385, 112, 5, 74, LS); q.rett(300, 120, 80, 58, LS); q.rett(302, 122, 76, 54, '#7a4a3c'); });
+  { const x = 340, y = 146; t.pezzo(LN, q => { q.rett(x - 1, y - 20, 3, 42, O); q.linea(x - 24, y - 14, x + 24, y - 14, O, 2); q.ellisse(x, y - 20, 3, 3, OL); q.poligono([[x - 10, y + 24], [x + 11, y + 24], [x + 5, y + 18], [x - 4, y + 18]], O); for (const d of [-23, 23]) { q.linea(x + d, y - 13, x + d - 8, y + 2, OS); q.linea(x + d, y - 13, x + d + 8, y + 2, OS); q.poligono([[x + d - 10, y + 2], [x + d + 11, y + 2], [x + d + 6, y + 8], [x + d - 5, y + 8]], O); q.rett(x + d - 10, y + 2, 21, 1, OL); } }); }
+  for (const x of [296, 378]) t.pezzo(NERO, q => { q.rett(x, 94, 6, 10, '#f0ead8'); q.rett(x + 4, 94, 2, 10, '#c4bcac'); q.rett(x - 2, 101, 10, 3, O); });
+  t.pezzo(NERO, q => { q.rett(328, 98, 22, 6, '#fbf4e4'); q.rett(328, 98, 11, 6, '#e0d4bc'); q.rett(352, 99, 8, 5, R); });
+  t.rett(SINISTRA, PAVIMENTO - 3, TUTTA, 3, LN);
+  // il pavimento: lastre chiare e scure in fila
+  const A = '#b8c2d4', AL = '#cad4e2', B = '#8c98b0', BL = '#9aa6bc', J = '#6c7890', v = yy => 1 + (yy - PAVIMENTO) / 90, righe = [0, 9, 21, 37, 58, 85, 120, 165, 222, 290].map(y => y + PAVIMENTO);
+  t.rett(SINISTRA, PAVIMENTO, TUTTA, FONDO - PAVIMENTO, J);
+  for (let r = 0; r + 1 < righe.length; r++) for (let i = -24; i < 24; i++) {
+    const y0 = righe[r], y1 = Math.min(FONDO, righe[r + 1]), a = i * 40, X = (d, y) => 340 + (a + d) * v(y), scura = (i + r) & 1;
+    if (y0 >= FONDO) continue;
+    t.poligono([[X(1, y0), y0 + 1], [X(39, y0), y0 + 1], [X(39, y1), y1 - 1], [X(1, y1), y1 - 1]], scura ? B : A);
+    t.linea(X(1, y0) + 1, y0 + 1, X(39, y0) - 1, y0 + 1, scura ? BL : AL);
+    if (sorte(i, r) < 14) { const m = (y0 + y1) / 2; t.linea(X(10, m), m - 2, X(20, m), m + 2, J); t.linea(X(20, m), m + 2, X(24, m), m - 1, J); }
+  }
+  // il medaglione: una bilancia, e uno dei due piatti pesa di più
+  const cy = 262, disco = (rx, c) => t.ellisse(340, cy, rx, rx * 0.24, c);
+  disco(214, M); disco(211, O); disco(204, RS); disco(200, R); disco(150, O); disco(146, A);
+  for (let k = 0; k < 28; k++) { const a = k * Math.PI / 14, c = Math.cos(a), d = Math.sin(a) * 0.24; t.ellisse(340 + c * 175, cy + d * 175, k % 2 ? 3 : 6, k % 2 ? 1.5 : 2.5, k % 2 ? RL : OL); }
+  t.poligono([[336, 238], [345, 238], [347, 280], [334, 280]], OS); t.poligono([[318, 288], [363, 288], [350, 279], [331, 279]], OS); t.poligono([[236, 244], [340, 239], [446, 250], [446, 253], [340, 243], [236, 247]], OS);
+  for (const [x, y, l] of [[238, 247, 14], [444, 253, 22]]) { t.linea(x, y, x - 26, y + l, OS); t.linea(x, y, x + 26, y + l, OS); t.poligono([[x - 32, y + l], [x + 32, y + l], [x + 18, y + l + 7], [x - 18, y + l + 7]], OS); t.linea(x - 30, y + l, x + 30, y + l, O, 2); }
+  // la luce entra dalle finestre e si allunga sul pavimento
+  const CHIARI = { [A]: '#dce6f4', [AL]: '#f0f6ff', [B]: '#b0bcd2', [BL]: '#c0cce0', [J]: '#8c98b0', [R]: '#cc4c54', [RS]: '#94303c', [RL]: '#f08a84', [O]: '#f4cc70', [OL]: '#fff8d8', [OS]: '#b88c3c', [M]: '#7c88a2' };
+  ridipingi(t, CHIARI, q => { for (let k = -7; k < 8; k++) for (const [da, a] of [[-27, -9], [-6, 6], [9, 27]]) { const x = 340 + k * 108, X = (d, y) => 340 + (x + d - 340) * v(y); q.poligono([[X(da, PAVIMENTO), PAVIMENTO], [X(a, PAVIMENTO), PAVIMENTO], [X(a, FONDO), FONDO], [X(da, FONDO), FONDO]], NERO); } });
+  // le colonne, i paletti con il cordone e le loro ombre: partono dai piedi e risalgono verso le finestre
+  const OMBRE = { [A]: '#76829c', [AL]: '#7e8aa4', [B]: '#5e6a84', [BL]: '#66728c', [J]: '#4c5670', '#dce6f4': '#76829c', '#f0f6ff': '#7e8aa4', '#b0bcd2': '#5e6a84', '#c0cce0': '#66728c', '#8c98b0': '#4c5670', [L]: '#5e3a32', [LL]: '#80543f', [LS]: '#402628', '#7a4a3c': '#50302c', '#94604a': '#5e3a32', '#6c4036': '#482a2a', '#80503f': '#54342e', '#dca474': '#946450', [O]: '#94702f', [OL]: '#b89a5c', '#ffffff': '#c0a874', [OS]: '#684a1c' };
+  const colonne = [-330, -150, 8, 672, 830, 1010], paletti = [72, 118, 164, 210, 256, 424, 470, 516, 562, 608, ...[-306, -260, -214, -110, -64, 736, 782, 890, 936, 982]];
+  ridipingi(t, OMBRE, q => {
+    for (const x of colonne) { const verso = x < 340 ? 26 : -26; q.poligono([[x - 24, 206], [x + 24, 206], [x + 15 + verso, PAVIMENTO], [x - 15 + verso, PAVIMENTO]], NERO); q.poligono([[x - 15 + verso, PAVIMENTO], [x + 15 + verso, PAVIMENTO], [x + 11 + verso * 1.5, 132], [x - 11 + verso * 1.5, 132]], NERO); }
+    for (const x of paletti) { const cx = 340 + Math.round((x - 340) / 108) * 108, d = Math.max(-16, Math.min(16, cx - x)); q.poligono([[x - 3, 199], [x + 3, 199], [x + 3 + d * 0.5, PAVIMENTO], [x - 2 + d * 0.5, PAVIMENTO]], NERO); q.poligono([[x - 2 + d * 0.5, PAVIMENTO], [x + 3 + d * 0.5, PAVIMENTO], [x + 2 + d, 148], [x - 2 + d, 148]], NERO); q.ellisse(x + d, 146, 4, 5, NERO); }
+  });
+  for (const x of colonne) t.pezzo(NERO, q => {
+    q.rett(x - 20, -SOPRA, 40, 600, P); q.rett(x - 20, -SOPRA, 5, 600, PL); q.rett(x + 12, -SOPRA, 8, 600, PS); for (const d of [-9, -1, 7]) q.rett(x + d, -SOPRA, 2, 600, PS);
+    q.rett(x - 25, 180, 50, 12, P); q.rett(x - 25, 180, 50, 2, PL); q.rett(x - 28, 192, 56, 14, P); q.rett(x - 28, 192, 56, 2, PL); q.rett(x - 28, 203, 56, 3, PS); q.rett(x + 18, 182, 7, 10, PS);
+    q.rett(x - 27, -188, 54, 12, O); q.rett(x - 27, -188, 54, 3, OL); q.rett(x - 27, -179, 54, 3, OS); q.rett(x - 23, -176, 46, 6, P);
+    q.rett(x - 22, 40, 44, 5, O); q.rett(x - 22, 40, 44, 1, OL); q.rett(x - 22, 44, 44, 1, OS);
+  });
+  for (let k = 0; k < paletti.length; k++) { const x = paletti[k], dopo = paletti[k + 1]; if (dopo - x === 46) t.pezzo(NERO, q => { for (let d = 0; d <= 46; d++) q.rett(x + d, 180 + Math.round(Math.sin(d / 46 * Math.PI) * 7), 1, 3, d % 6 < 3 ? R : RL); }); }
+  for (const x of paletti) t.pezzo(NERO, q => { q.rett(x - 1, 178, 3, 20, O); q.rett(x - 1, 178, 1, 20, OL); q.ellisse(x, 176, 3, 3, O); q.rett(x - 1, 174, 1, 1, OL); q.rett(x - 5, 197, 11, 3, OS); q.rett(x - 5, 197, 11, 1, O); });
+  salva('sfondo-medio-tribunale', t);
+}
+{ // 3. Vicino: due pilastri di legno scuro con il drappo rosso, e i piatti di una bilancia che pende da una parte
+  const t = new Scena(LARGO + 20, ALTO, 0), S = '#2c1c24', L = '#442c30', C = '#5e3e3c', O = '#a87c34', R = '#701c2c', RL = '#943040';
+  for (const [x, verso] of [[0, 1], [LARGO + 19, -1]]) {
+    const r = (da, y, l, a, c) => t.rett(verso > 0 ? x + da : x - da - l + 1, y, l, a, c);
+    r(0, -SOPRA, 22, ALTO + SOPRA, L); r(19, -SOPRA, 3, ALTO + SOPRA, C); r(6, -SOPRA, 2, ALTO + SOPRA, S); r(13, -SOPRA, 2, ALTO + SOPRA, S);
+    r(0, 210, 27, 60, S); r(0, 210, 27, 3, C); r(0, -30, 26, 5, O);
+    for (let d = 0; d < 34; d++) r(d, -SOPRA, 1, 330 + Math.round((34 - d) * 3.2), d % 9 < 4 ? R : RL);
+    for (let d = 0; d < 34; d++) r(d, -SOPRA + 330 + Math.round((34 - d) * 3.2), 1, 4, O);
+  }
+  t.rett(148, -SOPRA, 2, SOPRA - 12, S); t.rett(550, -SOPRA, 2, SOPRA + 4, S);
+  for (const [x, y] of [[149, -12], [551, 4]]) { t.linea(x, y, x - 17, y + 20, O); t.linea(x, y, x + 17, y + 20, O); t.poligono([[x - 21, y + 20], [x + 21, y + 20], [x + 12, y + 28], [x - 12, y + 28]], S); t.rett(x - 21, y + 20, 43, 2, O); }
+  salva('sfondo-vicino-tribunale', t);
+}
+
 // Uno scudo di luce che va in pezzi, e uno che si richiude. Stelle: cadono sui bersagli
 const ORO = ['#ffffff', '#fff0b0', '#ffd45a', '#f0a83c'];
 striscia('scudoRotto', 96, 96, [16, 28, 38, 44, 47].map((r, i) => t => {
@@ -1976,7 +2268,17 @@ const ICONE = [
   /* ignifugo: una fiamma spenta e barrata */ ['......d....bb', '.....dd...bb.', '.....ddd.bb..', '...d.dddbbd..', '..dd.dgbbdd..', '..dddgbbddd..', '.dddgbbggdd..', '.ddgbbwgggdd.', '.ddbbwwwggdd.', '.dbbgwwwggdd.', '.bbdgwwwgdd..', 'bb.ddgggdd...', 'b............'],
   /* infiammabile: una fiamma accesa */ ['......o......', '.....oo......', '.....ooo..o..', '...o.oooo.o..', '..oo.oyoooo..', '..oooyyyooo..', '.oooyyyyyoo..', '.ooyyywyyyoo.', '.ooyywwwyyoo.', '.ooyywwwyyoo.', '..ooywwwyoo..', '...ooyyyoo...', '.............'],
   /* tenace: un'ancora, chi non si sposta */ ['.....www.....', '.....w.w.....', '.....www.....', '...wwwwwww...', '......w......', '......w......', '......w......', '.w....w....w.', 'www...w...www', '.w....w....w.', '.ww...w...ww.', '..wwwwwwwww..', '....wwwww....'],
-  /* sconforto: una faccia triste */ ['.............', '...yyyyyyy...', '..yyyyyyyyo..', '.yyyyyyyyyyo.', '.yykkyyykkyo.', '.yykkyyykkyo.', '.yybyyyyyyyo.', '.ybbbykkkyyo.', '.ybwbkyyykyo.', '.yybykyyykyo.', '..yyyyyyyoo..', '...ooooooo...', '.............'],
+  /* sconforto: una faccia triste */ ['.............', '...yyyyyyy...', '..yyyyyyyyo..', '.yyyyyyyyyyo.', '.yykkyyykkyo.', '.yykkyyykkyo.', '.yybyyyyyyyo.', '.ybbbykkkyyo.', '.ybwbkyyykyo.', '.yybykyyykyo.', '..yyyyyyyoo..', '...ooooooo...', '.............'],,
+  /* reato: un cartellino rosso con il punto esclamativo */ ['.....rrrr....', '....rrrrrr...', '...rrrkkrrr..', '..rrrrkkrrrr.', '..rrrrrrrrrr.', '..rrrrwwrrrr.', '..rrrrwwrrrr.', '..rrrrwwrrrr.', '..rrrrwwrrrr.', '..rrrrrrrrrr.', '..rrrrwwrrrr.', '..rrrrwwrrrr.', '..rrrrrrrrrr.'],
+  /* assolto: la bilancia in pari, verde */ ['......v......', '.....vvv.....', '.vvvvvvvvvvv.', '..v...v...v..', '.v.v..v..v.v.', '.v.v..v..v.v.', 'v...v.v.v...v', 'wwwww.v.wwwww', '.www..v..www.', '......v......', '.....vvv.....', '...vvvvvvv...', '.............'],
+  /* legge: il martelletto del Giudice, sul suo ceppo */ ['.....oo......', '....oyyo.....', '...omyyyo....', '..ommmyyyo...', '..ommmmyyo...', '...ommmmoom..', '....ommo..mm.', '.....oo....mm', '............m', '.............', '.yyyyyyyyy...', '.mmmmmmmmm...', '.............'],
+  /* legge del silenzio: un fumetto barrato */ ['...........rr', '.wwwwwwwwwrr.', 'wwwwwwwwwrrw.', 'wwwwwwwwrrww.', 'wwkwwkwrrwww.', 'wwkwwkrrkwww.', 'wwwwwrrwwwww.', 'wwwwrrwwwwww.', '.wwrrwwwwww..', '..rrww.......', '.rr.w........', 'rr..w........', '.............'],
+  /* legge della puntualità: un orologio barrato */ ['....bbbbb..rr', '..bbwwwwbbrr.', '.bwwwkwwwrrb.', '.bwwwkwwrrwb.', 'bwwwwkwrrwwwb', 'bwwwwkrrwwwwb', 'bwwwwrrkkwwwb', 'bwwwrrwwwwwwb', 'bwwrrwwwwwwwb', '.brrwwwwwwwb.', '.rrwwwwwwwwb.', 'rrbbwwwwwbb..', 'r...bbbbb....'],
+  /* legge della parità: due bersagli uguali */ ['.............', '..rrr...rrr..', '.rwwwr.rwwwr.', 'rwrrrwrwrrrwr', 'rwrwrwrwrwrwr', 'rwrrrwrwrrrwr', '.rwwwr.rwwwr.', '..rrr...rrr..', '.............', '...yyyyyyy...', '.............', '...yyyyyyy...', '.............'],
+  /* legge dell'omertà: una bocca cucita */ ['...yyyyyyy...', '..yyyyyyyyy..', '.yyyyyyyyyyy.', 'yyykkyyykkyyy', 'yyykkyyykkyyy', 'yyyyyyyyyyyyo', 'yyyyyyyyyyyyo', 'yykyykykyykyo', 'yrrrrrrrrrrro', '.ykyykykyyko.', '..yyyyyyyoo..', '...ooooooo...', '.............'],
+  /* legge dell'ozio: una spada barrata */ ['r..........ww', 'rr........wwg', '.rr......wwg.', '..rr....wwg..', '...rr..wwg...', '....rrwwg....', '.o...rrg.....', '.oo.wwrr.....', '..oowg.rr....', '...oo...rr...', '..mooo...rr..', '.mm..oo...rr.', 'mm.........rr'],
+  /* legge dell'austerità: un punto barrato */ ['......y....rr', '.....yyy.krrk', '....ywwykrrk.', '...ywwykrrk..', '..ywwykrrkyo.', '.yyyykrrkyyo.', 'yyyykrrkyyyoo', '.yyykrrkyyyo.', '..ykrrkyyyo..', '..krrkyyyo...', '.krrkyyoo....', 'krrk.ooo.....', 'rrk...o......'],
+  /* clausola: una pergamena con il sigillo */ ['.mmmmmmmmm...', 'myyyyyyyyym..', 'mmyyyyyyyym..', '..yddddddy...', '..yyyyyyyy...', '..yddddddy...', '..yyyyyyyy...', '..ydddyyrrr..', '..yyyyyrrorr.', '.myyyyyrorrr.', 'myyyyyyrrrrr.', 'mmmmmmmmrrr..', '.......rr.rr.'],
 ];
 // Scintille: due lame che si toccano, quando una parata è perfetta. Saldo: tre tagli rossi e la barra finale, quando arriva il conto
 striscia('scintille', 64, 64, [6, 14, 22, 27, 30].map((r, i) => t => {
@@ -2012,6 +2314,22 @@ striscia('sacco', 48, 64, [0, 1, 2, 3, 4].map(i => t => {
 }));
 striscia('fischio', 64, 64, [8, 15, 22, 26].map((r, i) => t => {
   for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + 0.3, x = 32 + Math.cos(a) * r, y = 32 + Math.sin(a) * r, m = [5, 6, 5, 2][i]; t.poligono([[x, y - m], [x + m * 0.35, y - m * 0.35], [x + m, y], [x + m * 0.35, y + m * 0.35], [x, y + m], [x - m * 0.35, y + m * 0.35], [x - m, y], [x - m * 0.35, y - m * 0.35]], k % 2 ? '#ffffff' : '#ffe08a'); }
+}));
+
+// Tribunale. Dito: scende dall'alto e indica chi è stato; sigillo: la ceralacca cade, si schiaccia e resta il segno della bilancia
+striscia('dito', 48, 64, [0, 1, 2, 3, 4].map(i => t => {
+  const y = [-14, 4, 16, 12, 12][i], C = '#edc09a', S = '#b88462', L = '#ffe0c0';
+  if (i > 1) for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + 0.4, d = [0, 0, 6, 12, 17][i], l = [0, 0, 7, 6, 2][i]; t.linea(24 + Math.cos(a) * d, 52 + Math.sin(a) * d * 0.5, 24 + Math.cos(a) * (d + l), 52 + Math.sin(a) * (d + l) * 0.5, k % 2 ? '#ffffff' : '#f0603c', 2); }
+  if (i < 4) t.pezzo(NERO, q => { q.rett(16, y - 8, 17, 12, '#3a3448'); q.rett(15, y + 2, 19, 4, '#fbf4e4'); q.rett(17, y + 6, 15, 12, C); q.rett(17, y + 6, 3, 12, L); q.rett(28, y + 6, 4, 12, S); for (const d of [21, 25]) q.rett(d + 2, y + 12, 1, 6, S); q.rett(20, y + 16, 6, 17, C); q.rett(20, y + 16, 2, 17, L); q.rett(25, y + 16, 1, 17, S); q.rett(21, y + 29, 4, 3, '#fff0e0'); });
+}));
+striscia('sigillo', 48, 64, [0, 1, 2, 3, 4].map(i => t => {
+  const R = '#a8323a', L = '#f0807a', S = '#701c2c', y = [6, 26, 50, 50, 52][i];
+  if (i < 2) { for (const [d, h] of [[-5, 9], [0, 14], [5, 8]]) t.rett(23 + d, y - 8 - h, 2, h, S); t.pezzo(NERO, q => { q.ellisse(24, y, 9, 9, R); q.ellisse(24, y + 2, 6, 6, S); }); t.rett(18, y - 5, 4, 2, L); return; }
+  const rx = [19, 17, 15][i - 2], ry = [9, 8, 7][i - 2];
+  if (i < 4) for (let k = 0; k < 9; k++) { const a = Math.PI * (k + 0.5) / 9, d = i === 2 ? 17 : 22; t.rett(24 + Math.cos(a) * d, y - Math.sin(a) * d * 0.9, i === 2 ? 4 : 2, i === 2 ? 4 : 2, k % 2 ? L : R); }
+  t.pezzo(NERO, q => { q.ellisse(24, y, rx, ry, R); q.ellisse(13, y + 4, 4, 3, R); q.ellisse(35, y + 3, 4, 3, R); });
+  t.ellisse(24, y, rx - 5, ry - 3, S); t.rett(16, y - ry + 2, 8, 1, L);
+  t.rett(24, y - 4, 1, 8, L); t.rett(18, y - 3, 13, 1, L); for (const d of [18, 30]) { t.rett(d - 2, y + 1, 5, 1, L); t.rett(d, y - 2, 1, 3, L); } t.rett(22, y + 4, 5, 1, L);
 }));
 
 Object.assign(COLORI, { p: '#7a5fe0', l: '#c4b4ff', t: '#7fe0d0', a: '#3f9c9c' });
