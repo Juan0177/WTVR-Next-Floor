@@ -46,6 +46,7 @@ Sono tutti nell'oggetto `DATI`, all'inizio di `prototipo/index.html`:
 | Oro ed essenza guadagnati | `guadagni` |
 | Prezzi e statistiche del gear, compresi il cannone di vetro e i pezzi unici dei boss, e dopo quale regione arriva ogni livello | `gear` |
 | Livelli del party: quanto fanno crescere, esperienza per piano e per salire | `livelli` in `generali`; `livelloMassimo` e `fissi` (quanto valgono in più fuoco e buff) in `regioni` |
+| Tempra del fabbro: dopo quale regione riapre, prezzi, critico e danno dei critici | `forgia` |
 | Costi ed effetti dello skill tree | `nodi` |
 | Durata delle animazioni | `tempi` |
 
@@ -57,5 +58,5 @@ Se cambia la forma dei progressi salvati, va alzato `versioneSalvataggio` e aggi
 
 Servono solo a chi modifica il gioco e richiedono Node.js:
 
-- `node --test prove/regole.js prove/chierica.js prove/fucina.js prove/pietra.js prove/arena.js prove/livelli.js prove/ulti.js prove/introduzioni.js` controlla mosse, ulti, nodi, gear, livelli, buff, calore, favore del pubblico, negozio, ciclo delle run, intenzioni, salvataggio e scene d'ingresso nelle zone.
+- `node --test prove/regole.js prove/chierica.js prove/fucina.js prove/pietra.js prove/arena.js prove/livelli.js prove/ulti.js prove/forgia.js prove/introduzioni.js` controlla mosse, ulti, nodi, gear, livelli, tempra del fabbro, buff, calore, favore del pubblico, negozio, ciclo delle run, intenzioni, salvataggio e scene d'ingresso nelle zone.
 - `node prove/simula.js` gioca migliaia di run e stampa, in due, in tre e in quattro, le percentuali di vittoria piano per piano, la durata degli scontri e in quante run si compra tutto. `node prove/simula.js 2000 fucina` fa lo stesso per la Fucina, in tre e in quattro, e `node prove/simula.js 2000 arena` per l'Arena.

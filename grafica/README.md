@@ -41,7 +41,9 @@ Si cammina con la croce sullo schermo, toccando il punto in cui si vuole andare,
 
 Le mappe sono lettere in `mappe.js`, una per casella. Le frasi degli abitanti sono in `testi.js` e cambiano dopo il guardiano, dopo il Re e quando il villaggio cresce.
 
-Il villaggio cresce ogni due regioni finite (`generali.regioniPerVillaggio` in `DATI`). Dopo la Fucina arrivano i turisti, i tetti sono riparati, la casa sbarrata diventa una locanda e il negozio diventa un emporio che vende il gear di livello 3. In `mappe.js` una cosa con `da: 2` c'è solo da quel livello del villaggio in poi, una con `fino: 1` solo fino a quello; ogni livello ha il suo disegno, `mappa-borgo.png` e `mappa-borgo-2.png`.
+Il villaggio cresce ogni due regioni finite (`generali.regioniPerVillaggio` in `DATI`). Dopo la Fucina arrivano i turisti, i tetti sono riparati, la casa sbarrata diventa una locanda e il negozio diventa un emporio che vende il gear di livello 3. In `mappe.js` una cosa con `da: 2` c'è solo da quella tappa in poi, una con `fino: 1` solo fino a quella; ogni tappa ha il suo disegno, `mappa-borgo.png`, `mappa-borgo-2.png` e `mappa-borgo-3.png`.
+
+Dopo l'Arena (`forgia.dopo` in `DATI`) riapre il fabbro, vicino allo stagno: è la tappa 3 della mappa, anche se il villaggio resta al livello 2. Vende la tempra, che alza il critico di ogni personaggio fino al 70%.
 
 ## L'ingresso in una zona
 

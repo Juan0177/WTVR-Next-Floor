@@ -118,6 +118,7 @@ const conCompagni = (p, quanti) => Object.assign(JSON.parse(JSON.stringify(p)), 
 const indossa = (R, id, livello = 1) => p => { p.gear[id] = livello; R.equipaggia(p, id); };
 const tutti = (...cambi) => p => { for (const f of cambi) f(p); };
 const conArmi = (livello, esperienza = 0) => p => { p.gear.spada = p.gear.arco = livello; p.esperienza = esperienza; };
+const temprati = livello => p => { for (const e of Object.keys(p.tempra)) p.tempra[e] = livello; };
 const { soglie } = DATI.generali.livelli;
 // I casi della regione: con che gear, nodi e livello del party ci si arriva
 const CASI = (R, regione = 'cripta') => ({
@@ -138,13 +139,15 @@ const CASI = (R, regione = 'cripta') => ({
     'tutto': progressi(R, 3, TUTTI, tutti(conArmi(3, soglie[3]), indossa(R, 'zannaRe', 2), indossa(R, 'veloRe', 2))),
   }),
   // arrivo: chi ha appena battuto il Colosso, con il gear della Fucina e i pezzi unici trovati. metà: anche le due armi nuove, al livello 8 contro il guardiano
-  // e al 9 contro il boss. tutto: tutto il gear nuovo, tutti i nodi e il livello 10
+  // e al 9 contro il boss. tutto: tutto il gear nuovo, tutti i nodi e il livello 10. forgia: chi rifà l'Arena con il party temprato
   arena: () => {
     const unici = piu => [indossa(R, 'veloRe', 2 + piu), indossa(R, 'vesteBrace', 1 + piu)], nodi = [...META, 'granitoTriplo'];
     return {
       'arrivo': progressi(R, 3, nodi, tutti(conArmi(3, soglie[3]), indossa(R, 'piastra'), ...unici(0))),
       'metà': progressi(R, 3, nodi, tutti(conArmi(4, 20), indossa(R, 'piastra'), ...unici(0))),
       'tutto': progressi(R, 4, TUTTI, tutti(conArmi(4, soglie[8]), indossa(R, 'piastra', 2), ...unici(1))),
+      'tutto + 1 tempra': progressi(R, 4, TUTTI, tutti(conArmi(4, soglie[8]), indossa(R, 'piastra', 2), ...unici(1), temprati(1))),
+      'tutto + forgia': progressi(R, 4, TUTTI, tutti(conArmi(4, soglie[8]), indossa(R, 'piastra', 2), ...unici(1), temprati(3))),
     };
   },
 })[regione]();
@@ -176,7 +179,7 @@ const pc = x => (Number.isNaN(x) ? '-' : Math.round(x * 100) + '%').padStart(5);
 function riga({ caso, quanti, nome, n, regione }) {
   const R = creaRegole(DATI), p = CASI(R, regione)[caso], { piani, round } = misura(R, conCompagni(p, quanti), nome, n, regione);
   const media = ([somma, quanti]) => (quanti ? (somma / quanti).toFixed(1) : '-').padStart(6);
-  return caso.padEnd(16) + { 2: 'due', 3: 'tre', 4: 'quattro' }[quanti].padEnd(9) + nome.padEnd(10) + piani.map(pc).join('') +
+  return caso.padEnd(18) + { 2: 'due', 3: 'tre', 4: 'quattro' }[quanti].padEnd(9) + nome.padEnd(10) + piani.map(pc).join('') +
     media(round.guardiano) + media(round.re) + String(round.massimo).padStart(5) + String(round.oltre).padStart(6);
 }
 function righeCarriera({ nome }) {
@@ -193,7 +196,7 @@ if (!isMainThread && workerData?.simula) {
   for (const caso of Object.keys(CASI(creaRegole(DATI), regione))) for (const nome of Object.keys(GIOCATORI)) for (const quanti of cripta ? [2, 3, 4] : [3, 4])
     if ((nome !== 'noHealer' || quanti > 2) && (nome !== 'noTank' || quanti > 3) && (nome !== 'noUlti' || quanti > 2)) lavori.push({ caso, nome, quanti, n, regione });
   if (cripta) for (const nome of ['medio', 'auto']) lavori.push({ nome });
-  console.log('caso'.padEnd(16) + 'in       ' + 'giocatore ' + DATI.regioni[regione].piani.map((_, i) => String(i + 1).padStart(5)).join('') + ' guard. boss  max   >20');
+  console.log('caso'.padEnd(18) + 'in       ' + 'giocatore ' + DATI.regioni[regione].piani.map((_, i) => String(i + 1).padStart(5)).join('') + ' guard. boss  max   >20');
   // Un lavoro alla volta per processore; le righe escono comunque in ordine
   const esiti = [];
   let prossimo = 0, stampate = 0;
