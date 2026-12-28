@@ -50,7 +50,7 @@ class Pannello extends Mattoni {
     this.zoneProprie = [0, 1, 2].map(i => this.zona(0, 0, 10, 10, () => { const e = this.compagni()[i]; if (e) p.toccaPropria(R.ultiDi(e.id)); }));
     this.zonaBuff = this.zona(0, 0, 10, 10, () => {}).on('pointerup', () => p.apriBuff());
     this.zonaPausa = this.zona(0, 0, 10, 10, () => {}).on('pointerup', () => p.apriPausa());
-    this.zoneEroi = [0, 1, 2, 3, 4].map(i => this.zona(0, 0, 10, 10, () => p.stato?.eroi[i] && p.toccaEroe(p.stato.eroi[i].id)));
+    this.zoneEroi = [0, 1, 2, 3, 4, 5].map(i => this.zona(0, 0, 10, 10, () => p.stato?.eroi[i] && p.toccaEroe(p.stato.eroi[i].id)));
     this.zonaMessaggio = this.zona(0, 0, 10, 10, t => {
       const w = this.parole.find(w => t.x >= w.x && t.x < w.x + w.l && t.y >= w.y && t.y < w.y + w.a);
       if (!w) return;
@@ -105,7 +105,7 @@ class Pannello extends Mattoni {
   mosse() {
     const { stato } = this.partita;
     const id = stato.fase === 'azione' ? stato.attore : this.ultimoEroe;
-    return D.personaggi[stato.eroi.some(e => e.id === id) ? id : 'lei'].skill;   // l'ultimo che ha agito può essere rimasto al villaggio
+    return D.personaggi[stato.eroi.some(e => e.id === id) ? id : stato.eroi.some(e => e.id === 'lei') ? 'lei' : stato.eroi[0].id].skill;   // l'ultimo che ha agito può essere rimasto al villaggio
   }
 
   // --- Disegno ---------------------------------------------------------

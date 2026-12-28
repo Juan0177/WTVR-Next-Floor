@@ -328,7 +328,7 @@ class Stanza extends Phaser.Scene {
   }
   puntoDi({ tipo, posto: { gruppo, indice } }) {
     const p = this.formato.posti;
-    if (gruppo === 'eroi') return postoEroe(p.eroi, tipo, this.partita.stato.eroi.map(e => e.id));
+    if (gruppo === 'eroi') { const chi = this.partita.stato.eroi.map(e => e.id); return postoEroe(chi.length > 5 ? p.sei : p.eroi, tipo, chi); }
     if (gruppo === 'capo' || gruppo === 'trono') return p[gruppo];
     const lista = p[gruppo] || p.nemici[gruppo - 1];   // coppia, evocati, traCapi
     return lista[indice % lista.length];

@@ -1259,7 +1259,7 @@ const DATI = {
   },
 
   // Da alzare quando cambia la forma del salvataggio, aggiungendo il passaggio in "conversioni" (nelle REGOLE)
-  versioneSalvataggio: 30,
+  versioneSalvataggio: 31,
 
   // Tempi delle animazioni in millisecondi (con x2 si dimezzano)
   tempi: { turno: 260, azione: 420, danno: 380, stato: 200, spostamento: 520, morte: 320, autoPausa: 350, moltiplicatoreVeloce: 2 },
@@ -1309,6 +1309,7 @@ const TESTI = {
       assumi: 'Hire for {prezzo} gold', assunto: 'Hired', arrivo: 'Joins at level {livello}, with the gear and temper of the last zone you finished.', elemento: 'Element: {elemento}',
       prova: 'Try one fight', provaTesto: 'One fight with {chi}, {primo} and {secondo}. You win nothing and lose nothing.', vinta: 'Fight won', persa: 'Fight lost', torna: 'Back to the guild',
       dove: 'The guild team plays in the zones you have finished, even before there are six of them.', squadra: 'Guild team', storia: 'Story team',
+      sospesa: 'Finish or abandon the run in progress first.', reazioni: 'Reactions', 
     },
     gilda: {
       personaggi: { vera: { nome: 'Vera', classe: 'Pyromancer' }, marina: { nome: 'Marina', classe: 'Paladin' }, selva: { nome: 'Selva', classe: 'Druid' }, tullio: { nome: 'Tullio', classe: 'Storm Caller' }, nerina: { nome: 'Nerina', classe: 'Apothecary' }, dario: { nome: 'Dario', classe: 'Fencer' } },
@@ -1349,7 +1350,7 @@ const TESTI = {
         epidemia:    { nome: 'Outbreak', testo: '{danno} damage and {spore} spores to all enemies.' },
         gorgo:       { nome: 'Whirlpool', testo: '{danno} damage to all enemies. Then he covers the most wounded ally: you try to parry the next hit on them.' },
       },
-      gear: { torcia: { nome: 'Torch' }, pastrano: { nome: 'Singed Coat' }, falcetto: { nome: 'Sickle' }, corteccia: { nome: 'Bark Robe' }, maglio: { nome: 'Tide Maul' }, usbergo: { nome: 'Shell Hauberk' }, forcone: { nome: 'Tuning Fork' }, impermeabile: { nome: 'Oilcloth Coat' }, alambicco: { nome: 'Alembic' }, tunica: { nome: 'Stained Tunic' }, fioretto: { nome: 'Rapier' }, giubba: { nome: 'Quilted Doublet' } },
+      gear: { torcia: 'Torch', pastrano: 'Singed Coat', falcetto: 'Sickle', corteccia: 'Bark Robe', maglio: 'Tide Maul', usbergo: 'Shell Hauberk', forcone: 'Tuning Fork', impermeabile: 'Oilcloth Coat', alambicco: 'Alembic', tunica: 'Stained Tunic', fioretto: 'Rapier', giubba: 'Quilted Doublet' },
       nodi: {
         micciaRapida: { nome: 'Quick Fuse', testo: 'Reactions she triggers deal +{dopo}% damage instead of +{prima}%.' },
         vampataLarga: { nome: 'Wall of Fire', testo: 'Flame Wave deals {dopo}% of her attack instead of {prima}%.' },
@@ -1946,6 +1947,7 @@ const TESTI = {
       assumi: 'Assumi per {prezzo} oro', assunto: 'Nella gilda', arrivo: 'Arriva al livello {livello}, con il gear e la tempra dell\'ultima zona finita.', elemento: 'Elemento: {elemento}',
       prova: 'Prova uno scontro', provaTesto: 'Uno scontro con {chi}, {primo} e {secondo}. Non si vince e non si perde niente.', vinta: 'Scontro vinto', persa: 'Scontro perso', torna: 'Torna alla gilda',
       dove: 'La squadra della gilda gioca nelle zone già finite, anche prima di essere in sei.', squadra: 'Squadra della gilda', storia: 'Squadra della storia',
+      sospesa: 'Prima finisci o abbandona la run in corso.', reazioni: 'Reazioni', 
     },
     gilda: {
       personaggi: { vera: { nome: 'Vera', classe: 'Piromante' }, marina: { nome: 'Marina', classe: 'Paladina' }, selva: { nome: 'Selva', classe: 'Druida' }, tullio: { nome: 'Tullio', classe: 'Parafulmine' }, nerina: { nome: 'Nerina', classe: 'Speziale' }, dario: { nome: 'Dario', classe: 'Schermidore' } },
@@ -1986,7 +1988,7 @@ const TESTI = {
         epidemia:    { nome: 'Epidemia', testo: '{danno} danni e {spore} spore a tutti i nemici.' },
         gorgo:       { nome: 'Gorgo', testo: '{danno} danni a tutti i nemici. Poi copre il più ferito: provi a parare il prossimo colpo su di lui.' },
       },
-      gear: { torcia: { nome: 'Torcia' }, pastrano: { nome: 'Pastrano bruciacchiato' }, falcetto: { nome: 'Falcetto' }, corteccia: { nome: 'Veste di corteccia' }, maglio: { nome: 'Maglio di marea' }, usbergo: { nome: 'Usbergo di conchiglie' }, forcone: { nome: 'Diapason' }, impermeabile: { nome: 'Impermeabile cerato' }, alambicco: { nome: 'Alambicco' }, tunica: { nome: 'Tunica macchiata' }, fioretto: { nome: 'Fioretto' }, giubba: { nome: 'Giubba imbottita' } },
+      gear: { torcia: 'Torcia', pastrano: 'Pastrano bruciacchiato', falcetto: 'Falcetto', corteccia: 'Veste di corteccia', maglio: 'Maglio di marea', usbergo: 'Usbergo di conchiglie', forcone: 'Diapason', impermeabile: 'Impermeabile cerato', alambicco: 'Alambicco', tunica: 'Tunica macchiata', fioretto: 'Fioretto', giubba: 'Giubba imbottita' },
       nodi: {
         micciaRapida: { nome: 'Miccia rapida', testo: 'Le reazioni innescate da lei fanno +{dopo}% danni invece di +{prima}%.' },
         vampataLarga: { nome: 'Muro di fuoco', testo: 'Vampata fa il {dopo}% del suo attacco invece del {prima}%.' },
@@ -4918,6 +4920,13 @@ function creaRegole(DATI) {
     p.equip[id] = { arma: gearIniziale(id, 'arma'), armatura: gearIniziale(id, 'armatura') };
     p.gilda.push(id);
   }
+  // Come sarebbero i progressi con tutti già comprati: serve a far vedere e provare chi non c'è ancora
+  function tuttaLaGilda(p) {
+    const q = copia(p);
+    q.gilda ??= [];
+    for (const id of Object.keys(DATI.gilda.personaggi)) if (!q.gilda.includes(id)) accogliInGilda(q, id);
+    return q;
+  }
   function arruola(p, id) {
     if (!p.gilda || !dellaGilda(id) || p.gilda.includes(id) || p.oro < DATI.gilda.prezzo) return false;
     p.oro -= DATI.gilda.prezzo;
@@ -5179,9 +5188,7 @@ function creaRegole(DATI) {
   // Uno scontro solo, per conoscere un personaggio prima di comprarlo: il primo piano dell'ultima regione finita, con due che fanno reazione con lui. Non dà niente
   function iniziaSaggio(p, seme, id) {
     if (!p.gilda || !dellaGilda(id)) return null;
-    const q = copia(p), ids = [id, ...DATI.gilda.prova[id]];
-    for (const x of ids) if (!q.gilda.includes(x)) accogliInGilda(q, x);
-    return Object.assign(iniziaGilda(q, seme, idRegioni.findLast(r => q.completate[r] > 0), ids), { saggio: id });
+    return Object.assign(iniziaGilda(tuttaLaGilda(p), seme, idRegioni.findLast(r => p.completate[r] > 0), [id, ...DATI.gilda.prova[id]]), { saggio: id });
   }
   // Come sopra: la run salvata al guardiano non si tocca
   const sfidabile = (p, tipo) => (tipo === PROVA ? provaAperta(p) : tombaAperta(p, tipo));
@@ -5307,7 +5314,8 @@ function creaRegole(DATI) {
     26: v => ({ ...v, sovratempra: [] }),     // la 27 aggiunge la Sovratempra del fabbro
     27: v => v,
     28: v => v,
-    29: v => ({ ...v, gilda: null }),         // la 30 aggiunge la gilda e chi ci si compra
+    29: v => v,                               // la 30 è della zona 7
+    30: v => ({ ...v, gilda: null }),         // la 31 aggiunge la gilda e chi ci si compra
   };
   // Dalla 28 i nemici hanno una difesa, e vita e scudi sono scesi di altrettanto. Il Mirmillone l'aveva già
   const vitaRimasta = tipo => (1 - (D.nemici[tipo].difesa || 0)) / (tipo === 'mirmillone' ? 0.5 : 1);
@@ -5367,6 +5375,7 @@ function creaRegole(DATI) {
     },
     28: s => ({ ...s, eroi: s.eroi.map(e => ({ sconforto: 0, ...e })) }),
     29: s => s,
+    30: s => s,
   };
   // Restituisce { progressi, altro, run }, oppure null se il testo è rovinato o di una versione sconosciuta.
   // run è la run in corso, o null se non c'è o non si può riprendere: i progressi restano validi.
@@ -5451,7 +5460,7 @@ function creaRegole(DATI) {
            bloccoSovratempra, sovratempra, valoriSovratempra,
            difesa, resisteFuoco, resisteRitardo, ritardabile, ladro, effettiAperti, effettoDi, scegliEffetto, camerinoAperto, cambiaEffetto, valoriEffetto, dannoCerone, toglieCura, dannoContro, controPrevisto, sinergieDi, valoriSinergia, nuoviProgressi, squadra, squadraPiena, postiCompagni, postoLibero, compagniRipartenza, disponibile, reclutaInArrivo, accogli, scegliRecluta, lasciaRecluta, runDiProva, compagno, coppia, previsioni, inPericolo, costoDi, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, portaGear, lastreMassime, scudoMassimo, barreDi, esitoColpo, dannoIntero, passaSotto, livelloMassimo, livelloInVendita, prossimoLivello, forgiaAperta, criticoDi, prossimaTempra, tempra, compra, equipaggia, rami, ramo, nodiVisibili, nodoPrecedente, nodoAperto, sbloccabile, sblocca, valoreNodi, rimborsa, haTratto, stregaAperta, trattiDi, prezzoTratto, prossimoTratto, bloccoTratto, svegliaTratto, valoreTratti, rimborsaTratti, fonte, lacrimePer, lacrimeOmbra, donoStrega, valoriTratto, daMaledire, costoVita,
            PROVA, sfidabile, tombe, postoCapo, cimiteroAperto, tombaAperta, premioOmbra, iniziaOmbra,
-           iniziaGilda, dellaGilda, gildaAperta, costruisciGilda, arruola, iniziaSeconda, iniziaSaggio, colpitiCon, reazioniPreviste, valoriReazione,
+           iniziaGilda, dellaGilda, gildaAperta, costruisciGilda, arruola, iniziaSeconda, iniziaSaggio, tuttaLaGilda, dati: D, colpitiCon, reazioniPreviste, valoriReazione,
            regioneOndate, iniziaOndate, bottino, aumentoOndata, minibossOndata, inFondo, raddoppia, esciOndate, iniziaRun, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, qualeTesto, valoriNodo, unici, uniciDi, uniciPresi,
            pianiDi, pianoAttuale, regioneAperta, regioniAperte,
            nuovaRun, stradeAperte, scegliStrada, oroTrovato, categoriaDi, riposa, potenziabili, intesaMassima, avanza, risolviParata, caricaPropria, posizioneParata, esitoParata, parataAutomatica, valoriParata, parante, esegui, lanciaUlti, bloccoUlti, ultiDi, ultiAperte, scegliUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, barraTurni, intenzione, blocco,

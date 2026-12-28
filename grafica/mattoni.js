@@ -6,8 +6,8 @@ const schermoIntero = () => !Controller.negato() && (document.fullscreenElement 
 
 // L'icona di una skill dice che cosa fa: colpisce come colpisce chi la usa, cura, protegge...
 const iconaSkill = (eroe, id) => {
-  const k = DATI.skill[id], a = aspettoDi(eroe);
-  return k.benedice ? 'benedizione' : k.molt ? a.icona || a.modo : k.para ? 'granito' : k.apposta ? 'agguato' : k.provoca ? 'provoca' : k.copre ? 'parata' : k.braci ? 'braci' : 'cura';
+  const k = D.skill[id], a = aspettoDi(eroe);
+  return D.personaggi[eroe]?.elemento ? ASPETTO.mosse[id].icona : k.benedice ? 'benedizione' : k.molt ? a.icona || a.modo : k.para ? 'granito' : k.apposta ? 'agguato' : k.provoca ? 'provoca' : k.copre ? 'parata' : k.braci ? 'braci' : 'cura';
 };
 
 class Mattoni {
@@ -76,5 +76,5 @@ class Mattoni {
     this.pezzi.add(o);
     return o;
   }
-  colore(u) { return Phaser.Display.Color.HexStringToColor((DATI.personaggi[u.tipo] || DATI.nemici[u.tipo]).colore).color; }
+  colore(u) { return Phaser.Display.Color.HexStringToColor((D.personaggi[u.tipo] || D.nemici[u.tipo]).colore).color; }
 }

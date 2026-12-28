@@ -15,7 +15,8 @@
    livelli:  quante volte cambia la mappa mentre il villaggio cresce. Con "da" una cosa c'è solo da quella tappa in poi,
              con "fino" solo fino a quella: vale per oggetti, gente, azioni, porte e luci.
              1 all'inizio, 2 dopo la Fucina, 3 dopo l'Arena, quando riapre il fabbro, 4 dopo il Castello di vetro: una città ricca,
-             5 dopo il Teatro: è uguale, ma manca qualcuno */
+             5 dopo il Teatro: è uguale, ma manca qualcuno
+   sede:     la gilda non dipende dalla tappa: 0 non c'è ancora, 1 il cantiere, 2 costruita. Una cosa con "sede" c'è solo in quei momenti, e non può essere disegnata nella mappa */
 const MAPPE = {
   borgo: {
     livelli: 5,
@@ -68,6 +69,7 @@ const MAPPE = {
       { tipo: 'ceppo', x: 26, y: 13, l: 1, a: 1 },
       { tipo: 'sasso', x: 24, y: 9, l: 1, a: 1 }, { tipo: 'sasso', x: 25, y: 22, l: 1, a: 1, fino: 2 },
       { tipo: 'forgia', x: 23, y: 22, l: 3, a: 2, da: 3 },
+      { tipo: 'sedeGilda', x: 6, y: 23, l: 5, a: 2, cambia: true, sede: [1, 2] },
       { tipo: 'cassettaReclami', x: 8, y: 9, l: 1, a: 1, da: 4 }, { tipo: 'sgabello', x: 24, y: 15, l: 1, a: 1, da: 4 },
       ...[[10, 10], [16, 10], [22, 14], [26, 14], [16, 21]].map(([x, y]) => ({ tipo: 'lampione', x, y, l: 1, a: 1, da: 4 })),
       ...[[4, 8], [6, 8], [23, 7], [8, 17], [10, 17]].map(([x, y]) => ({ tipo: 'vaso', x, y, l: 1, a: 1, da: 4 })),
@@ -75,7 +77,7 @@ const MAPPE = {
     ],
     gente: [
       { id: 'anziano', x: 11, y: 16, verso: 'sinistra' },
-      { id: 'custode', x: 7, y: 21, verso: 'giu' },
+      { id: 'custode', x: 7, y: 21, verso: 'giu', sede: [0] }, { id: 'custode', x: 3, y: 21, verso: 'giu', sede: [1, 2] },
       { id: 'bambina', x: 15, y: 17, verso: 'giu', vaga: 2 },
       { id: 'contadino', x: 21, y: 19, verso: 'destra' },
       { id: 'turista', x: 17, y: 14, verso: 'sinistra', vaga: 1, da: 2 },
@@ -97,15 +99,17 @@ const MAPPE = {
       ...[15, 16, 17].map(x => ({ x, y: 12, dico: 'bancarella', da: 2 })), ...[16, 17].map(x => ({ x, y: 18, dico: 'panchina', da: 2 })),
       { x: 8, y: 12, dico: 'botte' }, { x: 2, y: 12, dico: 'cassa' },
       ...[23, 24].map(x => ({ x, y: 22, parla: 'fabbro', da: 3 })),
+      ...[6, 7, 8, 9, 10].map(x => ({ x, y: 23, apri: 'gilda', sede: [1] })),
     ],
     porte: [
       { x: 13, y: 6, torre: true },
       { x: 5, y: 12, verso: 'negozio', arrivo: 'porta', fino: 1 }, { x: 5, y: 12, verso: 'emporio', arrivo: 'porta', da: 2 },
       { x: 21, y: 12, verso: 'casa', arrivo: 'porta' },
       { x: 5, y: 7, verso: 'casetta', arrivo: 'porta' },
+      { x: 8, y: 23, verso: 'gilda', arrivo: 'porta', sede: [2] },
       { x: 12, y: 26, dico: 'strada' }, { x: 13, y: 26, dico: 'strada' }, { x: 14, y: 26, dico: 'strada' },
     ],
-    arrivi: { inizio: [13, 14, 'giu'], torre: [13, 8, 'giu'], negozio: [5, 13, 'giu'], emporio: [5, 13, 'giu'], casa: [21, 13, 'giu'], casetta: [5, 8, 'giu'], cimitero: [25, 12, 'giu'] },
+    arrivi: { inizio: [13, 14, 'giu'], torre: [13, 8, 'giu'], negozio: [5, 13, 'giu'], emporio: [5, 13, 'giu'], casa: [21, 13, 'giu'], casetta: [5, 8, 'giu'], cimitero: [25, 12, 'giu'], gilda: [8, 24, 'giu'] },
     recluta: [13, 11],                        // dove aspetta chi si unisce al gruppo
     riserve: [[11, 9, 'destra'], [15, 10, 'sinistra'], [11, 11, 'destra'], [12, 12, 'destra'], [14, 12, 'sinistra']],   // dove stanno i compagni che per questa run restano al villaggio
     luci: [
@@ -115,6 +119,7 @@ const MAPPE = {
       { x: 5, y: 11.6, raggi: [52, 34, 0] }, { x: 21, y: 11.6, raggi: [52, 34, 0] }, { x: 5, y: 6.6, raggi: [52, 34, 0] },
       { x: 21.5, y: 5.6, raggi: [52, 34, 0], da: 2 }, { x: 16, y: 11, raggi: [44, 28, 0], da: 2 },
       { x: 24, y: 21.4, raggi: [58, 38, 0], trema: true, da: 3 },
+      { x: 8, y: 22.4, raggi: [62, 42, 0], sede: [2] },
       ...[[10, 8.7], [16, 8.7], [22, 12.7], [26, 12.7], [16, 19.7]].map(([x, y]) => ({ x, y, raggi: [48, 28, 0], da: 4 })),
       { x: 4.5, y: 17.6, raggi: [58, 40, 0], tinta: 'incanto' },
     ],
@@ -332,14 +337,44 @@ MAPPE.casaStrega = {
   buio: '#a99cc8',
 };
 
+// La sede della gilda. posti: dove stanno quelli che si sono assunti, in ordine
+MAPPE.gilda = {
+  terreno: [
+    'MMMMMMMMMMMMM',
+    'MMMMMMMMMMMMM',
+    '_____________',
+    '_____________',
+    '_____________',
+    '____TTTTT____',
+    '____TTTTT____',
+    '____TTTTT____',
+    '_____TTT_____',
+  ],
+  oggetti: [
+    { tipo: 'bacheca', x: 1, y: 2, l: 2, a: 1 }, { tipo: 'scaffale', x: 3, y: 2, l: 2, a: 1, merce: 'libri' }, { tipo: 'rastrelliera', x: 8, y: 2, l: 3, a: 1 },
+    { tipo: 'bancone', x: 5, y: 4, l: 3, a: 1 },
+    { tipo: 'botte', x: 12, y: 2, l: 1, a: 1 }, { tipo: 'cassa', x: 0, y: 8, l: 1, a: 1 }, { tipo: 'vaso', x: 12, y: 8, l: 1, a: 1 },
+  ],
+  chiuse: [[5, 3], [7, 3]],
+  gente: [{ id: 'capogilda', x: 6, y: 3, verso: 'giu' }],
+  posti: [[2, 5, 'destra'], [10, 5, 'sinistra'], [2, 7, 'destra'], [10, 7, 'sinistra'], [1, 4, 'giu'], [11, 4, 'giu']],
+  azioni: [
+    ...[5, 6, 7].map(x => ({ x, y: 4, parla: 'capogilda' })), ...[1, 2].map(x => ({ x, y: 2, dico: 'bacheca' })), ...[3, 4].map(x => ({ x, y: 2, dico: 'libriGilda' })), ...[8, 9, 10].map(x => ({ x, y: 2, dico: 'armiGilda' })),
+  ],
+  porte: [{ x: 6, y: 8, verso: 'borgo', arrivo: 'gilda' }],
+  arrivi: { porta: [6, 7, 'su'] },
+  luci: [{ x: 6, y: 1.6, raggi: [96, 66, 30] }, { x: 1.5, y: 4.5, raggi: [60, 40, 0] }, { x: 10.5, y: 4.5, raggi: [60, 40, 0] }],
+  buio: '#cfc4d8',
+};
+
 // Le luci del grande albero, contate dal centro della sua base
 const FRUTTI = [[-32, -46], [-14, -52], [5, -58], [22, -46], [-6, -74], [18, -70], [33, -56], [-24, -62], [2, -84]];
 const CASELLA = 16;
 // Di quante caselle il disegno esce dalla sua base, di lato e in alto: serve a capire che cosa si è toccato
-const SPORGE = { torre: [0, 0], casa: [0, 1], rovina: [0, 1], locanda: [0, 1], forgia: [0, 1], bancarella: [0, 1], manichino: [0, 1], grandeAlbero: [1, 4], pozzo: [0, 1], fontana: [0, 2], scaffale: [0, 1], rastrelliera: [0, 1], camino: [0, 1], armadio: [0, 1], specchio: [0, 1], alberoSecco: [1, 3], tomba: [0, 1], lapidi: [0, 0], casaStrega: [0, 2], calderone: [0, 1], sfera: [0, 1], gatto: [0, 0] };
+const SPORGE = { torre: [0, 0], casa: [0, 1], rovina: [0, 1], locanda: [0, 1], forgia: [0, 1], sedeGilda: [0, 1], bancarella: [0, 1], manichino: [0, 1], grandeAlbero: [1, 4], pozzo: [0, 1], fontana: [0, 2], scaffale: [0, 1], rastrelliera: [0, 1], camino: [0, 1], armadio: [0, 1], specchio: [0, 1], alberoSecco: [1, 3], tomba: [0, 1], lapidi: [0, 0], casaStrega: [0, 2], calderone: [0, 1], sfera: [0, 1], gatto: [0, 0] };
 // La mappa com'è quando il villaggio è a quel livello. livelli: cambia a ognuno, fino a quello. tappe: cambia solo a quelli elencati
-function mappaDi(nome, livello) {
-  const m = MAPPE[nome], n = m.tappe ? Math.max(...m.tappe.filter(t => t <= livello)) : Math.min(livello, m.livelli || 1), ora = v => v.filter(o => (o.da || 1) <= n && n <= (o.fino || Infinity));
+function mappaDi(nome, livello, sede = 0) {
+  const m = MAPPE[nome], n = m.tappe ? Math.max(...m.tappe.filter(t => t <= livello)) : Math.min(livello, m.livelli || 1), ora = v => v.filter(o => (o.da || 1) <= n && n <= (o.fino || Infinity) && (!o.sede || o.sede.includes(sede)));
   return { ...m, livello: n, oggetti: ora(m.oggetti), gente: ora(m.gente), azioni: ora(m.azioni), porte: ora(m.porte), luci: ora(m.luci) };
 }
 // Il nome dei disegni: mappa-borgo, poi mappa-borgo-2...

@@ -28,6 +28,9 @@ const SEGNAPOSTO = {
 const vestito = (cartella, pezzi) => Object.fromEntries(Object.entries(pezzi).map(([id, n]) => [id, Array.from({ length: n }, (_, i) => `segnaposto/${cartella}/${id}-${i}.png`)]));
 const gearDi = (arma, armatura) => ({ arma: vestito('gear', arma), armatura: vestito('gear', armatura), passi: vestito('gear-passi', armatura) });
 
+// In cinque e in sei le schede sono messe allo stesso modo
+const inPiu = f => ({ in5: f(5), in6: f(6) });
+
 const ASPETTO = {
   // Chi non è qui, o indossa un pezzo che qui non c'è, resta com'è in "unita" e in "passi". I disegni li fa strumenti/vestiti.js
   gear: {
@@ -208,6 +211,7 @@ const ASPETTO = {
         return {
           largo, alto, inquadra: [-Math.floor((largo - 640) / 2), -piu],
           posti: { eroi: { lui: [236, 226], lei: [156, 210], chierica: [84, 224], quinto: [32, 208], pietra: [304, 214] },
+                   sei: { lui: [249, 228], lei: [194, 208], chierica: [140, 226], quinto: [86, 208], sesto: [32, 226], pietra: [304, 214] },   // in sei si stringono
                    nemici: [[[470, 222]], [[420, 226], [552, 212]], [[384, 228], [488, 206], [586, 226]], [[366, 230], [442, 204], [518, 230], [594, 204]]],
                    capo: [486, 210], coppia: [[442, 208], [594, 204]], trono: [592, 197], evocati: [[380, 228], [586, 228]], traCapi: [[518, 230], [366, 230]] },
           cima: 0, scena: 249 + piu,          // la stanza si vede tra queste due altezze
@@ -216,8 +220,8 @@ const ASPETTO = {
           eroi: { in2: { posti: [282, 320].map(y => [s + 4, y + piu]), largo: eroe, alto: 36 }, in3: { posti: [282, 307, 332].map(y => [s + 4, y + piu]), largo: eroe, alto: 24 },
                   in4: { posti: [0, 1, 2, 3].map(i => [s + 4 + (i % 2) * (mezza + 2), (i < 2 ? 282 : 320) + piu]), largo: mezza, alto: 36,
                          comandi: { punti: [k4 + 2, 285 + piu], intesa: u4 - 6, skill: mosse(k4, corta), ulti: [u4, 282 + piu, s + l - 4 - u4, 75] } },
-                  in5: { posti: [0, 1, 2, 3, 4].map(i => [s + 4 + (i % 2) * (terza + 2), 282 + Math.floor(i / 2) * 25 + piu]), largo: terza, alto: 24,
-                         comandi: { punti: [k5 + 2, 285 + piu], intesa: u5 - 5, skill: mosse(k5, breve), ulti: [u5, 282 + piu, s + l - 4 - u5, 75] } } },
+                  ...inPiu(n => ({ posti: Array.from({ length: n }, (_, i) => [s + 4 + (i % 2) * (terza + 2), 282 + Math.floor(i / 2) * 25 + piu]), largo: terza, alto: 24,
+                         comandi: { punti: [k5 + 2, 285 + piu], intesa: u5 - 5, skill: mosse(k5, breve), ulti: [u5, 282 + piu, s + l - 4 - u5, 75] } })) },
           punti: [k + 2, 285 + piu], intesa: u - 6,   // intesa: il suo bordo destro
           skill: mosse(k, skill),
           ulti: [u, 282 + piu, s + l - 4 - u, 75],
@@ -240,6 +244,7 @@ const ASPETTO = {
         return {
           largo, alto, inquadra: [140 - Math.floor((largo - 360) / 2), giu - piu - 40],
           posti: { eroi: { lui: [312, 362], lei: [240, 352], chierica: [182, 366], quinto: [452, 368], pietra: [386, 370] },
+                   sei: { lui: [344, 354], lei: [290, 370], chierica: [236, 354], quinto: [452, 356], sesto: [182, 370], pietra: [398, 370] },
                    nemici: [[[370, 262]], [[284, 262], [426, 240]], [[238, 252], [340, 270], [446, 248]], [[190, 270], [278, 238], [366, 270], [454, 238]]],
                    capo: [372, 246], coppia: [[278, 246], [454, 242]], trono: [452, 226], evocati: [[214, 264], [454, 278]], traCapi: [[366, 270], [190, 270]] },
           cima: 76, scena: 424 + piu,
@@ -248,8 +253,8 @@ const ASPETTO = {
           eroi: { in2: { posti: [[s + 4, 474 + piu], [s + 8 + due, 474 + piu]], largo: due, alto: 36 }, in3: { posti: file3(474), largo: tre, alto: 36 },
                   in4: { posti: [0, 1, 2, 3].map(i => [s + 4 + (i % 2) * (due + 4), (i < 2 ? 474 : 499) + piu]), largo: due, alto: 24,
                          comandi: { punti: [s + 6, 528 + piu], skill: { posti: file3(543), largo: tre, alto: 53 }, ulti: [s + 4, 598 + piu, l - 8, 39] } },
-                  in5: { posti: [0, 1, 2, 3, 4].map(i => [s + 4 + (i % 3) * (tre + 2), (i < 3 ? 474 : 499) + piu]), largo: tre, alto: 24,
-                         comandi: { punti: [s + 6, 528 + piu], skill: { posti: file3(543), largo: tre, alto: 53 }, ulti: [s + 4, 598 + piu, l - 8, 39] } } },
+                  ...inPiu(n => ({ posti: Array.from({ length: n }, (_, i) => [s + 4 + (i % 3) * (tre + 2), (i < 3 ? 474 : 499) + piu]), largo: tre, alto: 24,
+                         comandi: { punti: [s + 6, 528 + piu], skill: { posti: file3(543), largo: tre, alto: 53 }, ulti: [s + 4, 598 + piu, l - 8, 39] } })) },
           punti: [s + 6, 517 + piu], intesa: s + l - 4,
           skill: { posti: file3(533), largo: tre, alto: 57 },
           ulti: [s + 4, 594 + piu, l - 8, 42],
@@ -308,18 +313,18 @@ const ASPETTO = {
   borgo: {
     zoom: 2, riempi: 'borgo',                 // l'ingrandimento cresce quando la finestra è più grande di questa mappa
     passo: 200, corsa: 125, giro: 90, lettera: 16, vuoto: 0x0d0e16,
-    mappe: Object.fromEntries(['mappa-borgo', 'mappa-borgo-2', 'mappa-borgo-3', 'mappa-borgo-4', 'mappa-borgo-5', 'mappa-negozio', 'mappa-emporio', 'mappa-casa', 'mappa-casetta', 'mappa-cimitero', 'mappa-cimitero-4', 'mappa-casaStrega'].map(m => [m, [`segnaposto/${m}.png`, `segnaposto/${m}-sopra.png`]])),
+    mappe: Object.fromEntries(['mappa-borgo', 'mappa-borgo-2', 'mappa-borgo-3', 'mappa-borgo-4', 'mappa-borgo-5', 'mappa-negozio', 'mappa-emporio', 'mappa-casa', 'mappa-casetta', 'mappa-cimitero', 'mappa-cimitero-4', 'mappa-casaStrega', 'mappa-gilda'].map(m => [m, [`segnaposto/${m}.png`, `segnaposto/${m}-sopra.png`]])),
     passi: { lui: 'segnaposto/passo-john.png', lei: 'segnaposto/passo-jane.png', chierica: 'segnaposto/passo-chierica.png', pietra: 'segnaposto/passo-pietra.png', gladiatrice: 'segnaposto/passo-gladiatrice.png', fuochista: 'segnaposto/passo-fuochista.png', assassino: 'segnaposto/passo-assassino.png', mercante: 'segnaposto/passo-mercante.png',
              vera: 'segnaposto/passo-vera.png', marina: 'segnaposto/passo-marina.png', selva: 'segnaposto/passo-selva.png', tullio: 'segnaposto/passo-tullio.png', nerina: 'segnaposto/passo-nerina.png', dario: 'segnaposto/passo-dario.png',
              anziano: 'segnaposto/passo-anziano.png', custode: 'segnaposto/passo-custode.png', bambina: 'segnaposto/passo-bambina.png', contadino: 'segnaposto/passo-contadino.png', madre: 'segnaposto/passo-madre.png',
              turista: 'segnaposto/passo-turista.png', viaggiatrice: 'segnaposto/passo-viaggiatrice.png', guida: 'segnaposto/passo-guida.png', cliente: 'segnaposto/passo-cliente.png', fabbro: 'segnaposto/passo-fabbro.png',
-             liutaia: 'segnaposto/passo-liutaia.png', flautista: 'segnaposto/passo-flautista.png', signora: 'segnaposto/passo-signora.png', becchino: 'segnaposto/passo-becchino.png', strega: 'segnaposto/passo-strega.png' },
+             liutaia: 'segnaposto/passo-liutaia.png', flautista: 'segnaposto/passo-flautista.png', signora: 'segnaposto/passo-signora.png', becchino: 'segnaposto/passo-becchino.png', strega: 'segnaposto/passo-strega.png', capogilda: 'segnaposto/passo-capogilda.png' },
     // Ciò che cambia durante la partita: prima e dopo. Le tombe si aprono quando si batte chi c'è sepolto, l'albero quando si parla con il becchino
-    cose: { alberoSecco: ['segnaposto/albero-secco.png', 'segnaposto/albero-ombre.png'],
+    cose: { sedeGilda: ['segnaposto/cantiere-gilda.png', 'segnaposto/sede-gilda.png'], alberoSecco: ['segnaposto/albero-secco.png', 'segnaposto/albero-ombre.png'],
             ...Object.fromEntries([['guardiano', 're'], ['capomastro', 'colosso'], ['beniamino', 'campionessa'], ['mastro', 'regina'], ['orologiaio', 'astronoma'], ['suggeritore', 'impresario']].flatMap(([g, b]) => [[g, ['segnaposto/tomba-chiusa.png', `segnaposto/tomba-${g}.png`]], [b, ['segnaposto/tomba-chiusa-boss.png', `segnaposto/tomba-${b}.png`]]])) },
     volti: { bambina: [0, 4], strega: [0, 1] },               // da dove si ritaglia il volto, 16x16; per gli altri [0, 0]
     scene: { strada: ['lui', 'lei'], inizio: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], guardiano: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], re: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei'],
-             colosso: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], campionessa: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], regina: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], astronoma: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], impresario: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], bimbo: ['bimbo'], cimitero: ['becchino', 'lui', 'becchino', 'lei', 'becchino', 'lui', 'becchino'], cresciuto: ['avviso'], ricco: ['avviso'], squadra: ['avviso', 'avviso'], forgia: ['avviso'], strega: ['avviso'], incontro: ['strega', 'lui', 'strega', 'lei', 'strega', 'lui', 'strega', 'lei', 'strega', 'lui', 'strega', 'lei', 'strega', 'lui'], promossi: ['strega', 'lei', 'strega'], autografo: ['turista', 'lui', 'lei', 'lui', 'turista', 'lei', 'lui'] },   // chi parla, una voce per battuta
+             colosso: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], campionessa: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], regina: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], astronoma: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], impresario: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], bimbo: ['bimbo'], cimitero: ['becchino', 'lui', 'becchino', 'lei', 'becchino', 'lui', 'becchino'], cresciuto: ['avviso'], ricco: ['avviso'], squadra: ['avviso', 'avviso'], sesto: ['avviso'], cantiere: ['avviso'], sede: ['avviso'], forgia: ['avviso'], strega: ['avviso'], incontro: ['strega', 'lui', 'strega', 'lei', 'strega', 'lui', 'strega', 'lei', 'strega', 'lui', 'strega', 'lei', 'strega', 'lui'], promossi: ['strega', 'lei', 'strega'], autografo: ['turista', 'lui', 'lei', 'lui', 'turista', 'lei', 'lui'] },   // chi parla, una voce per battuta
     vita: { ogni: 110, acqua: 0xc4e6f4, frutto: 0xffffff, lucciola: 0xffef9a, fumo: 0xc4c6da, foglie: [0x9cc46a, 0x4a7550], ombra: [0x86a8f4, 0xd4e4ff], polvere: 0xd8c09a },
   },
 

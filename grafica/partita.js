@@ -1,9 +1,13 @@
 /* PARTITA: collega le REGOLE del prototipo alla stanza, al pannello e alle schermate. Passa i comandi alle
    regole e mostra gli eventi uno alla volta; non decide nulla del gioco. */
-const D = DATI;
 // Una regione che nel prototipo c'è già ma qui non ha ancora i disegni resta chiusa: i progressi fatti lì non si perdono
-for (const id of Object.keys(D.regioni)) if (!ASPETTO.sfondo.every(x => x.fogli[id])) D.regioni[id].dopo = 'daDisegnare';
-const R = creaRegole(D);
+for (const id of Object.keys(DATI.regioni)) if (!ASPETTO.sfondo.every(x => x.fogli[id])) DATI.regioni[id].dopo = 'daDisegnare';
+const R = creaRegole(DATI), D = R.dati;       // D: con anche ciò che è della gilda, che in DATI sta per conto suo
+// Lo stesso per i testi, così un personaggio della gilda si legge come tutti gli altri
+for (const t of Object.values(TESTI)) {
+  for (const [k, voci] of Object.entries(t.gilda)) if (t[k]) Object.assign(t[k], voci);
+  for (const [id, { nome }] of Object.entries(t.gilda.personaggi)) t.rami[id] = nome;
+}
 const mossaDi = id => D.skill[id] || D.ulti[id];
 const parametri = new URLSearchParams(location.search);   // ?seme=5 ripete la stessa run, ?lingua=it parte in italiano
 
@@ -91,9 +95,10 @@ class Partita {
   }
 
   // --- Dentro e fuori dalla torre --------------------------------------
-  entra(daGuardiano, regione) {
+  // seconda: va la squadra della gilda, che non tocca la run salvata al guardiano
+  entra(daGuardiano, regione, seconda = false) {
     const seme = parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31);
-    this.stato = R.iniziaRun(this.progressi, seme, daGuardiano, regione);
+    this.stato = seconda ? R.iniziaSeconda(this.progressi, seme, regione) : R.iniziaRun(this.progressi, seme, daGuardiano, regione);
     if (!this.scoperte.includes(this.stato.regione)) this.scoperte.push(this.stato.regione);
     this.salva();
     const zona = this.stato.regione;
@@ -110,6 +115,11 @@ class Partita {
   sfida(tipo) {
     this.stato = R.iniziaOmbra(this.progressi, parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31), tipo);
     this.salva();
+    this.piano();
+  }
+  // Alla gilda: uno scontro con chi non si è ancora assunto. Non si salva, e chi se ne va lo lascia lì
+  saggia(id) {
+    this.stato = R.iniziaSaggio(this.progressi, parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31), id);
     this.piano();
   }
   testoSaliti(saliti) { return this.t('materiali.saliti', { elenco: saliti.map(({ id, livello }) => this.t('materiali.salito', { chi: this.nomeEroe(id), livello })).join(', ') }); }
@@ -134,6 +144,12 @@ class Partita {
   }
   esci() {                                    // la run resta salvata: si riprende dalla porta della torre
     this.ferma();
+    if (this.stato?.saggio) {
+      this.schermate.ramo = this.stato.saggio;
+      this.stato = null;
+      this.borgo.arriva('gilda', 'porta');
+      return this.schermate.vai('gilda');
+    }
     if (this.stato?.tomba) this.stato.tomba === R.PROVA ? this.borgo.arriva('casaStrega', 'porta') : this.borgo.arriva('cimitero', this.stato.tomba);
     else if (this.stato?.fase === 'sconfitta') this.borgo.arriva('casa', 'letto'); else this.borgo.arriva('borgo', 'torre');
     this.schermate.vai('villaggio');
