@@ -152,9 +152,9 @@ test('salvataggio: tiene scelta, run e ripartenza, e rifiuta una ulti non sblocc
   assert.equal(R.leggiSalvataggio(R.scriviSalvataggio(p)), null);
 });
 
-test('salvataggio della versione 7: tutti avevano Fuoco incrociato', () => {
+test('salvataggio della versione 8: tutti avevano Fuoco incrociato', () => {
   const p = R.nuoviProgressi(), s = R.iniziaRun(p, 3), vecchio = JSON.parse(R.scriviSalvataggio(p, {}, s));
-  vecchio.versione = 7;
+  vecchio.versione = 8;
   delete vecchio.progressi.ulti; delete vecchio.run.ulti;
   for (const e of vecchio.run.eroi) { delete e.schiena; delete e.ancora; }
   const letto = R.leggiSalvataggio(JSON.stringify(vecchio));

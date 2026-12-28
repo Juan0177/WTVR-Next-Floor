@@ -66,7 +66,11 @@ const ASPETTO = {
     frecciaGelida: { luce: 'fredda', tinta: 0x9fd8ff },
     cura:          { modo: 'aiuto', luce: 'verde' },
     benedizione:   { modo: 'aiuto', luce: 'calda' },
-    alba:          { luce: 'calda', icona: 'cura' },           // icona: sul pulsante, quando è carica
+    fuocoIncrociato: { icona: 'marchio' },                     // icona: sul pulsante della ulti
+    tempesta:      { icona: 'mischia', luce: 'fredda', forte: true, scossa: 8, segno: 'incrocio' },
+    schiena:       { icona: 'schermo', luce: 'fredda', segno: 'scudo', vicini: true },
+    adesso:        { icona: 'turno', luce: 'calda', scossa: 3 },
+    alba:          { luce: 'calda', icona: 'cura' },
     frana:         { icona: 'granito', luce: 'fredda', forte: true, scossa: 9 },
     provocazione:  { modo: 'posa', luce: 'rossa', segno: 'impatto', scossa: 4 },
     granito:       { modo: 'posa', luce: 'fredda', segno: 'scudo', scossa: 2 },
@@ -181,13 +185,13 @@ const ASPETTO = {
   borgo: {
     zoom: 2, riempi: 'borgo',                 // l'ingrandimento cresce quando la finestra è più grande di questa mappa
     passo: 200, corsa: 125, giro: 90, lettera: 16, vuoto: 0x0d0e16,
-    mappe: Object.fromEntries(['mappa-borgo', 'mappa-borgo-2', 'mappa-negozio', 'mappa-emporio', 'mappa-casa', 'mappa-casetta'].map(m => [m, [`segnaposto/${m}.png`, `segnaposto/${m}-sopra.png`]])),
+    mappe: Object.fromEntries(['mappa-borgo', 'mappa-borgo-2', 'mappa-borgo-3', 'mappa-negozio', 'mappa-emporio', 'mappa-casa', 'mappa-casetta'].map(m => [m, [`segnaposto/${m}.png`, `segnaposto/${m}-sopra.png`]])),
     passi: { lui: 'segnaposto/passo-john.png', lei: 'segnaposto/passo-jane.png', chierica: 'segnaposto/passo-chierica.png', pietra: 'segnaposto/passo-pietra.png', mercante: 'segnaposto/passo-mercante.png',
              anziano: 'segnaposto/passo-anziano.png', custode: 'segnaposto/passo-custode.png', bambina: 'segnaposto/passo-bambina.png', contadino: 'segnaposto/passo-contadino.png', madre: 'segnaposto/passo-madre.png',
-             turista: 'segnaposto/passo-turista.png', viaggiatrice: 'segnaposto/passo-viaggiatrice.png', guida: 'segnaposto/passo-guida.png', cliente: 'segnaposto/passo-cliente.png' },
+             turista: 'segnaposto/passo-turista.png', viaggiatrice: 'segnaposto/passo-viaggiatrice.png', guida: 'segnaposto/passo-guida.png', cliente: 'segnaposto/passo-cliente.png', fabbro: 'segnaposto/passo-fabbro.png' },
     volti: { bambina: [0, 4] },               // da dove si ritaglia il volto, 16x16; per gli altri [0, 0]
     scene: { strada: ['lui', 'lei'], inizio: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], guardiano: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], re: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei'],
-             colosso: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], campionessa: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], bimbo: ['bimbo'], cresciuto: ['avviso'], autografo: ['turista', 'lui', 'lei', 'lui', 'turista', 'lei', 'lui'] },   // chi parla, una voce per battuta
+             colosso: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], campionessa: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], bimbo: ['bimbo'], cresciuto: ['avviso'], forgia: ['avviso'], autografo: ['turista', 'lui', 'lei', 'lui', 'turista', 'lei', 'lui'] },   // chi parla, una voce per battuta
     vita: { ogni: 110, acqua: 0xc4e6f4, frutto: 0xffffff, lucciola: 0xffef9a, fumo: 0xc4c6da, foglie: [0x9cc46a, 0x4a7550], polvere: 0xd8c09a },
   },
 
@@ -282,7 +286,7 @@ const ASPETTO = {
     marchioDoppio: 'marchio', frecciaPunto: 'tiro', coperturaDoppia: 'tiro',
     curaPunto: 'cura', luceDoppia: 'benedizione', benedizioneDoppia: 'buff',
     pugnoPesante: 'granito', granitoTriplo: 'scudo', provocazioneSolida: 'provoca',
-    intesaEnergia: 'buff', ultiIntesa: 'carica',
+    intesaEnergia: 'buff', ultiIntesa: 'carica', apreTempesta: 'mischia', apreSchiena: 'schermo', apreAdesso: 'turno',
   } },
 
   // corpo: con questa misura ogni quadretto del disegno originale diventa un pixel esatto (1400 unità / 75)

@@ -1,0 +1,133 @@
+// Prove della forgia: node --test prove/forgia.js
+const test = require('node:test'), assert = require('node:assert');
+const { DATI, TESTI, creaRegole } = require('./carica')();
+const R = creaRegole(DATI), { livelli, dopo } = DATI.forgia, G = DATI.generali;
+
+const aperta = (oro = 0) => { const p = R.nuoviProgressi(); for (const id of Object.keys(p.completate)) p.completate[id] = 1; return Object.assign(p, { oro, reclute: ['chierica', 'pietra'], healer: 'chierica', tank: 'pietra' }); };
+const temprato = (livello, chi = Object.keys(DATI.personaggi)) => { const p = aperta(); for (const e of chi) p.tempra[e] = livello; return p; };
+// n volte lo stesso colpo su un nemico pieno di vita: gli eventi del danno. buff: presi e già potenziati
+function colpi(p, chi, skill, n = 3000, buff = []) {
+  const s = R.nuovaRun(7, p, false, 'cripta');
+  s.buff.push(...buff);
+  s.potenziati.push(...buff);
+  const danni = [];
+  while (danni.length < n) {
+    for (const e of s.eroi) e.pv = e.pvMax;
+    for (const x of s.nemici) Object.assign(x, { pv: 1e6, pvMax: 1e6, marchiato: 0, sbilanciato: 0 });
+    Object.assign(s, { fase: 'azione', attore: chi, punti: 3 });
+    const ev = R.esegui(s, skill, s.nemici[0].id), d = ev.find(e => e.tipo === 'danno' && e.id === s.nemici[0].id);
+    danni.push(d);
+  }
+  return danni;
+}
+const quota = danni => danni.filter(d => d.critico).length / danni.length;
+
+test('il fabbro riapre solo dopo la regione scelta nei DATI, e prima non vende niente', () => {
+  const p = aperta(999);
+  p.completate[dopo] = 0;
+  assert.equal(R.forgiaAperta(p), false);
+  assert.equal(R.tempra(p, 'lui'), false);
+  assert.equal(p.oro, 999);
+  p.completate[dopo] = 1;
+  assert.equal(R.forgiaAperta(p), true);
+  assert.equal(R.tempra(p, 'lui'), true);
+});
+
+test('la tempra si compra un livello alla volta, per un personaggio alla volta, e finisce', () => {
+  const totale = livelli.reduce((t, l) => t + l.prezzo, 0), p = aperta(totale + 1);
+  livelli.forEach((l, i) => {
+    assert.equal(R.prossimaTempra(p, 'lei').prezzo, l.prezzo);
+    assert.ok(R.tempra(p, 'lei'));
+    assert.equal(p.tempra.lei, i + 1);
+  });
+  assert.equal(p.oro, 1);
+  assert.equal(R.prossimaTempra(p, 'lei'), null);
+  assert.equal(R.tempra(p, 'lei'), false);
+  assert.equal(p.tempra.lui, 0);
+});
+
+test('senza oro o senza il personaggio non si tempra', () => {
+  const p = aperta(livelli[0].prezzo - 1);
+  assert.equal(R.tempra(p, 'lui'), false);
+  p.oro = 999;
+  p.reclute = []; p.healer = p.tank = null;
+  assert.equal(R.tempra(p, 'chierica'), false);
+  assert.equal(p.oro, 999);
+});
+
+test('con la tempra al massimo il critico arriva al 70% senza nodi né buff', () => {
+  assert.deepEqual(R.criticoDi(aperta(), 'lui'), { percento: 10, molt: 1.5 });
+  for (const e of Object.keys(DATI.personaggi)) assert.deepEqual(R.criticoDi(temprato(livelli.length), e), { percento: 70, molt: 2 });
+});
+
+test('in combattimento i critici escono quanto dice il fabbro, e solo per chi è temprato', () => {
+  const p = temprato(livelli.length, ['lui']);
+  const lui = quota(colpi(p, 'lui', 'fendente')), lei = quota(colpi(p, 'lei', 'freccia'));
+  assert.ok(Math.abs(lui - 0.7) < 0.04, 'John: ' + lui);
+  assert.ok(Math.abs(lei - 0.1) < 0.03, 'Jane: ' + lei);
+});
+
+test('un critico temprato fa il doppio del danno, non una volta e mezza', () => {
+  for (const [livello, molt] of [[0, G.critMoltiplicatore], [1, G.critMoltiplicatore + livelli[0].danno]]) {
+    const danni = colpi(temprato(livello), 'lui', 'fendente', 400), medio = l => l.reduce((t, d) => t + d.valore, 0) / l.length;
+    const rapporto = medio(danni.filter(d => d.critico)) / medio(danni.filter(d => !d.critico));
+    assert.ok(Math.abs(rapporto - molt) < 0.12, `livello ${livello}: x${rapporto}`);
+  }
+});
+
+test('con la tempra al massimo e il buff del critico potenziato ogni colpo è un critico', () => {
+  assert.equal(quota(colpi(temprato(livelli.length), 'lui', 'fendente', 500, ['piuCritico'])), 1);
+});
+
+test('le ulti: quella di John e Jane usa la media dei due, quella di Rocco la sua tempra', () => {
+  const p = temprato(livelli.length, ['lui', 'pietra']);
+  const lancia = (id, n) => {
+    let critici = 0, tutti = 0;
+    for (let i = 0; i < n; i++) {
+      const s = R.iniziaRun(p, i, false, 'arena');
+      for (const x of s.nemici) Object.assign(x, { pv: 1e6, pvMax: 1e6, marchiato: 1 });
+      s.energia = 100;
+      for (const e of s.eroi) e.energia = 100;
+      const danni = R.lanciaUlti(s, id, s.nemici[0].id).filter(e => e.tipo === 'danno' && e.id !== 'pietra');
+      critici += danni.filter(d => d.critico).length; tutti += danni.length;
+    }
+    return critici / tutti;
+  };
+  assert.ok(Math.abs(lancia('fuocoIncrociato', 1500) - 0.4) < 0.05);
+  assert.ok(Math.abs(lancia('frana', 1000) - 0.7) < 0.05);
+});
+
+test('la tempra entra nella run, anche salendo di livello, e resta cambiando arma', () => {
+  const p = temprato(2);
+  p.gear.cannone = 1;
+  R.equipaggia(p, 'cannone');
+  p.esperienza = G.livelli.soglie[3];
+  const s = R.iniziaRun(p, 5, false, 'arena'), lui = s.eroi.find(e => e.id === 'lui');
+  assert.equal(lui.critico, livelli[1].critico);
+  assert.equal(lui.critDanno, livelli[1].danno);
+});
+
+test('salvataggio: la tempra resta, un livello impossibile si rifiuta', () => {
+  const p = temprato(3, ['lui']), testo = R.scriviSalvataggio(p, {}, R.iniziaRun(p, 9, false, 'arena')), letto = R.leggiSalvataggio(testo);
+  assert.deepEqual(letto.progressi.tempra, p.tempra);
+  assert.equal(letto.run.eroi.find(e => e.id === 'lui').critico, livelli[2].critico);
+  const rotto = JSON.parse(testo);
+  rotto.progressi.tempra.lui = livelli.length + 1;
+  assert.equal(R.leggiSalvataggio(JSON.stringify(rotto)), null);
+});
+
+test('salvataggio della versione 7: nessuna tempra, e la run in corso riprende', () => {
+  const p = aperta(77), vecchio = JSON.parse(R.scriviSalvataggio(p, {}, R.iniziaRun(p, 9, false, 'arena')));
+  vecchio.versione = 7;
+  delete vecchio.progressi.tempra;
+  for (const e of vecchio.run.eroi) { delete e.critico; delete e.critDanno; delete e.basi.critico; delete e.basi.critDanno; }
+  const letto = R.leggiSalvataggio(JSON.stringify(vecchio));
+  assert.ok(letto.convertito && letto.run);
+  assert.equal(letto.progressi.oro, 77);
+  assert.deepEqual(letto.progressi.tempra, R.nuoviProgressi().tempra);
+  assert.ok(letto.run.eroi.every(e => e.critico === 0 && e.basi.critDanno === 0));
+});
+
+test('i testi del fabbro ci sono in tutte e due le lingue', () => {
+  for (const lingua of ['en', 'it']) for (const k of ['fabbro', 'fabbroTesto', 'tempra', 'critico', 'fabbroNota', 'fabbroAperto']) assert.ok(TESTI[lingua].villaggio[k], lingua + ' ' + k);
+});

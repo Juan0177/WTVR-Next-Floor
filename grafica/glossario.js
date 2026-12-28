@@ -38,8 +38,8 @@ const Glossario = {
   spiega(id, p) {
     const [gruppo, mossa] = id.split('.'), T = TESTI[p.lingua];
     if (!mossa) {
-      const G = D.generali, percento = x => Math.round(x * 100);
-      return { nome: T.grafica.glossario[id].nome, testo: p.t(`grafica.glossario.${id}.testo`, { ...G, fuocoDanno: R.fuocoDanno(R.inCorso(p.stato) ? p.stato : R.nuovaRun(0, p.progressi)), ulti: T.ulti[ULTI].nome, costoUlti: D.ulti[ULTI].energia, guadagno: D.skill.fendente.guadagno,
+      const G = D.generali, percento = x => Math.round(x * 100), { ulti } = R.inCorso(p.stato) ? p.stato : p.progressi;
+      return { nome: T.grafica.glossario[id].nome, testo: p.t(`grafica.glossario.${id}.testo`, { ...G, fuocoDanno: R.fuocoDanno(R.inCorso(p.stato) ? p.stato : R.nuovaRun(0, p.progressi)), fuoco: T.ulti.fuocoIncrociato.nome, ulti: T.ulti[ulti].nome, costoUlti: D.ulti[ulti].energia, guadagno: D.skill.fendente.guadagno,
         percentoBenedetto: percento(D.skill.benedizione.benedice), moltMarchiato: D.skill.affondo.moltMarchiato, percentoIntesa: percento(G.intesaDanno), percentoUlti: percento(G.intesaUlti), percentoCritico: percento(G.critProbabilita), percentoCalore: percento(G.caloreDanno), raffredda: D.skill.frecciaGelida.raffredda,
         massimoFavore: G.favore.massimo, percentoFavore: percento(G.favore.danno), percentoFavoreNemici: percento(G.favore.nemici), puntiOvazione: G.favore.ovazione.punti, energiaOvazione: G.favore.ovazione.energia, turniSfida: D.azioniNemici.sfida.turni }) };
     }

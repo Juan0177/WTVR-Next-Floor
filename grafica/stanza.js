@@ -372,18 +372,23 @@ class Stanza extends Phaser.Scene {
 
   /* Fuoco incrociato: la stanza si spegne, passa la fascia con il nome, John scatta mentre Jane tira,
      e i due colpi si incontrano sul bersaglio. Finisce nell'istante dell'impatto. */
-  // La ulti di un compagno: la stanza si spegne, poi la sua luce arriva su tutti i bersagli insieme
-  async ultiPropria(chi, id, bersagli, nome, { luce, scossa }) {
+  // Le ulti senza un bersaglio da scegliere: la stanza si spegne, poi la luce arriva su tutti insieme.
+  // segno: l'effetto su ognuno. vicini: chi la lancia si mette schiena contro schiena
+  async ultiCorale(chi, ids, bersagli, nome, { luce, scossa, segno = 'onda', vicini }) {
     const torcia = this.torcia.forza;
     this.luci.buio = ASPETTO.luci.buioUlti;
     this.luci.giorno = false;
     this.torcia.forza = 0.45;
     this.guarda('centro');
-    await this.fascia(nome, [id]);
-    await chi.attacca();
-    this.luci.lampo(chi.x, chi.petto.y, ASPETTO.luci.ulti, 'ulti', 900);
+    await this.fascia(nome, ids);
+    if (vicini) {
+      const x = Math.round(chi.reduce((t, a) => t + a.x, 0) / chi.length), y = Math.max(...chi.map(a => a.y));
+      await Promise.all(chi.map((a, i) => a.vai(x + (i ? -14 : 14), y, 200)));
+    }
+    await Promise.all(chi.map(a => a.attacca()));
+    for (const a of chi) this.luci.lampo(a.x, a.petto.y, ASPETTO.luci.ulti, 'ulti', 900);
     if (scossa) this.scossa(scossa);
-    for (const b of bersagli) { this.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpoForte, luce, 700); this.effetto('onda', b.x, b.y); }
+    for (const b of bersagli) { this.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpoForte, luce, 700); this.effetto(segno, b.x, segno === 'onda' ? b.y : b.petto.y); }
     this.time.delayedCall(700 / this.rapidita, () => { this.luci.buio = this.buio; this.luci.giorno = this.giorno; this.torcia.forza = torcia; });
     await this.pausa(200);
   }

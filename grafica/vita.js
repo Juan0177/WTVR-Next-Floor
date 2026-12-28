@@ -17,6 +17,7 @@ class Vita {
       const X = o.x * CASELLA, Y = (o.y + 1) * CASELLA;
       if (o.tipo === 'grandeAlbero') FRUTTI.forEach(([dx, dy], i) => this.fissi.push({ o: this.quadretto(X + 14 + dx, Y + dy - 1, 3, 3, C.frutto, 6001), ogni: 9, fase: i * 4, breve: true }));
       if (o.tipo === 'locanda') this.camini.push([X + o.l * CASELLA - 16, Y - 58]);
+      if (o.tipo === 'forgia') this.camini.push([X + 13, Y - 56]);
       if (o.tipo === 'casa') this.camini.push([X + o.l * CASELLA - 20, Y - o.a * CASELLA - 24]);
     }
     for (let i = 0; i < mappa.lucciole; i++) {

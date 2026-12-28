@@ -59,7 +59,8 @@ class Borgo extends Phaser.Scene {
   togliDalMondo(o) { this.mondo.splice(this.mondo.indexOf(o), 1); o.destroy(); }
   t(chiave, valori) { return this.partita.t('grafica.' + chiave, valori); }
   get progresso() { const { vinti } = this.partita.progressi; return this.livello > 1 ? 3 : vinti.re ? 2 : vinti.guardiano ? 1 : 0; }
-  get livello() { return R.livelloVillaggio(this.partita.progressi); }
+  // La tappa del borgo, come in mappe.js: il fabbro riapre prima che il villaggio cresca ancora
+  get livello() { const { progressi } = this.partita; return Math.max(R.livelloVillaggio(progressi), R.forgiaAperta(progressi) ? 3 : 1); }
 
   // --- Entrare e uscire dalla scena --------------------------------------
   mostra() {
@@ -344,6 +345,7 @@ class Borgo extends Phaser.Scene {
       p.salva();
     } else await this.dice(this.persona(g.id), this.frase('gente', g.id));
     if (g.id === 'mercante') return this.partita.schermate.vai('negozio');
+    if (g.id === 'fabbro') { g.metti(g.x, g.y, prima); return this.partita.schermate.vai('fabbro'); }
     if (!g.casa.vaga) { g.verso = prima; g.disegna(); }
   }
   // Ciò che succede da solo quando si torna al borgo: una cosa per volta, per non far leggere troppo
@@ -360,12 +362,12 @@ class Borgo extends Phaser.Scene {
       await this.cresciuto();
     } finally { this.raccontando = false; }
   }
-  // Il villaggio è cresciuto: lo si dice una volta, perché c'è anche del gear nuovo da comprare
+  // Il villaggio è cresciuto o ha riaperto il fabbro: lo si dice una volta, perché ci sono cose nuove da comprare
   async cresciuto() {
-    const { partita: p } = this;
-    if (this.livello < 2 || p.scene.includes('cresciuto')) return;
-    await this.battute('cresciuto');
-    p.scene.push('cresciuto');
+    const { partita: p } = this, nuova = [['cresciuto', this.livello > 1], ['forgia', R.forgiaAperta(p.progressi)]].find(([s, vale]) => vale && !p.scene.includes(s))?.[0];
+    if (!nuova) return;
+    await this.battute(nuova);
+    p.scene.push(nuova);
     p.salva();
   }
   // John e Jane si parlano, uno di fronte all'altra

@@ -4,7 +4,6 @@ const D = DATI;
 // Una regione che nel prototipo c'è già ma qui non ha ancora i disegni resta chiusa: i progressi fatti lì non si perdono
 for (const id of Object.keys(D.regioni)) if (!ASPETTO.sfondo.every(x => x.fogli[id])) D.regioni[id].dopo = 'daDisegnare';
 const R = creaRegole(D);
-const ULTI = 'fuocoIncrociato';               // quella di John e Jane; i compagni hanno la loro (R.ultiDi)
 const mossaDi = id => D.skill[id] || D.ulti[id];
 const parametri = new URLSearchParams(location.search);   // ?seme=5 ripete la stessa run, ?lingua=it parte in italiano
 
@@ -160,7 +159,9 @@ class Partita {
 
   // --- Comandi ---------------------------------------------------------
   get mioTurno() { return this.stato.fase === 'azione' && !this.occupato && !this.auto; }
-  get staMirando() { return !this.occupato && !this.auto && this.scelta === ULTI; }
+  get ulti() { return this.stato.ulti; }      // quella di John e Jane in questa run; i compagni hanno la loro (R.ultiDi)
+  conMira(id) { return D.ulti[id]?.bersaglio === 'nemico'; }   // solo Fuoco incrociato chiede un bersaglio
+  get staMirando() { return !this.occupato && !this.auto && this.conMira(this.scelta); }
   get mostrata() { return this.anteprima && !R.blocco(this.stato, this.anteprima) ? this.anteprima : this.scelta; }
   bersagli() {
     return (this.mioTurno || this.staMirando) && this.mostrata ? R.bersagliValidi(this.stato, this.mostrata).map(n => n.id) : [];
@@ -205,7 +206,7 @@ class Partita {
   toccaNemico(id) {
     if (!this.mioTurno && !this.staMirando) return;
     if (!this.scelta) return this.dico(() => this.t('ui.primaMossa'));
-    this.usa(this.scelta, id, ['alleato', 'party'].includes(mossaDi(this.scelta).bersaglio) ? 'ui.nonNemico' : 'ui.nonMarchiato');
+    this.usa(this.scelta, id, ['alleato', 'party', 'coppia'].includes(mossaDi(this.scelta).bersaglio) ? 'ui.nonNemico' : 'ui.nonMarchiato');
   }
   usa(mossa, id, rifiuto) {
     if (!R.bersagliValidi(this.stato, mossa).some(n => n.id === id)) return this.dico(() => this.t(rifiuto, { mossa: this.nomeMossa(mossa) }));
@@ -213,21 +214,23 @@ class Partita {
   }
   // La ulti si può toccare sempre: durante un'animazione resta prenotata
   toccaUlti() {
+    const id = this.ulti;
+    if (!this.conMira(id)) return this.toccaPropria(id);
     if (this.stato.fase !== 'azione' && this.stato.fase !== 'avanza') return;
     if (this.auto) return this.dico(() => this.t('ui.ultiAuto'));
-    if (this.staMirando || this.ultiChiesta === ULTI) {
+    if (this.staMirando || this.ultiChiesta === id) {
       const mirava = this.staMirando;
       this.ultiChiesta = null;
       if (!mirava) return this.pannello.disegna();
       this.scelta = null;
       return this.ciclo();
     }
-    const motivo = R.bloccoUlti(this.stato, ULTI);
-    if (motivo) return this.dico(() => `${this.t('ui.bloccata', { mossa: this.nomeMossa(ULTI), motivo: this.motivo(motivo) })}\n${this.testoMossa(ULTI)}`);
-    if (this.occupato) { this.ultiChiesta = ULTI; return this.pannello.disegna(); }
+    const motivo = R.bloccoUlti(this.stato, id);
+    if (motivo) return this.dico(() => `${this.t('ui.bloccata', { mossa: this.nomeMossa(id), motivo: this.motivo(motivo) })}\n${this.testoMossa(id)}`);
+    if (this.occupato) { this.ultiChiesta = id; return this.pannello.disegna(); }
     this.miraUlti();
   }
-  // La ulti di un compagno non ha un bersaglio: il primo tocco dice cosa fa, il secondo la lancia. Durante un'animazione resta prenotata
+  // Le ulti dei compagni, e quelle di John e Jane diverse da Fuoco incrociato, non hanno un bersaglio: il primo tocco dice cosa fa, il secondo la lancia. Durante un'animazione resta prenotata
   toccaPropria(id) {
     if (this.stato.fase !== 'azione' && this.stato.fase !== 'avanza') return;
     if (this.auto) return this.dico(() => this.t('ui.ultiAuto'));
@@ -244,8 +247,8 @@ class Partita {
   }
   lanciaPropria(id) { this.riproduci(this.incassa(R.lanciaUlti(this.stato, id))); }
   miraUlti() {
-    this.scelta = ULTI;
-    this.dico(() => this.t('ui.scegliBersaglio', { mossa: this.nomeMossa(ULTI) }) + '\n' + this.testoMossa(ULTI));
+    const id = this.scelta = this.ulti;
+    this.dico(() => this.t('ui.scegliBersaglio', { mossa: this.nomeMossa(id) }) + '\n' + this.testoMossa(id));
   }
   cambiaLingua() {
     const lingue = Object.keys(TESTI);
@@ -287,7 +290,7 @@ class Partita {
       if (this.ultiChiesta) {
         const chiesta = this.ultiChiesta;
         this.ultiChiesta = null;
-        if (!this.auto && !R.bloccoUlti(stato, chiesta)) { this.occupato = false; return chiesta === ULTI ? this.miraUlti() : this.lanciaPropria(chiesta); }
+        if (!this.auto && !R.bloccoUlti(stato, chiesta)) { this.occupato = false; return this.conMira(chiesta) ? this.miraUlti() : this.lanciaPropria(chiesta); }
       }
       const u = this.auto && R.ultiAutomatica(stato);
       if (this.auto && (u || stato.fase === 'azione')) {
@@ -409,10 +412,11 @@ class Partita {
     return this.assalto(ev.id, ev.bersagli, ev.risposta);
   }
   ev_ulti(ev) {
-    if (ev.id) {                              // di un compagno solo
-      this.dico(() => this.t('ui.azione', { chi: this.nome(ev.id), mossa: this.nomeMossa(ev.ulti) }));
+    if (!this.conMira(ev.ulti)) {             // di un compagno solo, o di John e Jane senza scegliere un bersaglio
+      const chi = ev.id ? [ev.id] : ['lui', 'lei'];
+      this.dico(() => ev.id ? this.t('ui.azione', { chi: this.nome(ev.id), mossa: this.nomeMossa(ev.ulti) }) : this.t('ui.ultiInsieme', { mossa: this.nomeMossa(ev.ulti) }));
       this.colpo = { ...ASPETTO.mosse[ev.ulti] };
-      return this.stanza.ultiPropria(this.attore(ev.id), ev.id, ev.bersagli.map(b => this.attore(b)), this.nomeMossa(ev.ulti).toUpperCase(), this.colpo);
+      return this.stanza.ultiCorale(chi.map(id => this.attore(id)), chi, ev.bersagli.map(b => this.attore(b)), this.nomeMossa(ev.ulti).toUpperCase(), this.colpo);
     }
     this.dico(() => this.t('ui.ulti', { mossa: this.nomeMossa(ev.ulti), bersagli: this.elenco(ev.bersagli) }));
     this.colpo = { luce: 'ulti', forte: true };
