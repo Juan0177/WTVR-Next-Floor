@@ -6,13 +6,15 @@ Numeri, testi e regole arrivano da `prototipo/index.html`, senza differenze.
 
 Riempie lo schermo, in orizzontale e in verticale: il formato si sceglie dalla forma della finestra e cambia girando il telefono, anche a scontro in corso. L'ingrandimento è il numero intero più grande con cui ci stanno le misure minime (640x360 o 360x640); lo spazio che avanza lo prende la schermata, che mostra più stanza e più borgo. Le due disposizioni sono in `formati`, dentro `aspetto.js`: ricevono lo spazio vero e dicono dove sta ogni cosa. Per questo gli sfondi sono più grandi della stanza di base (408 pixel in più in alto, 400 per lato).
 
+Nelle Impostazioni e nel Menu si può fissare una scala più piccola (`scala.js`): Auto è la più grande che ci sta, le altre vanno solo per numeri interi e solo finché lo schermo resta pieno. Dove ne va bene una sola non c'è scelta. Nel borgo cambiano solo comandi e scritte, perché il mondo si ingrandisce di conseguenza; negli scontri rimpiccioliscono anche i personaggi e si vede più stanza. La scelta resta nel browser, fuori dal salvataggio. Le misure le controlla `prove/scala.js`.
+
 ## La schermata del titolo
 
 È la prima cosa che si vede. I pulsanti si scelgono con un tocco, con il mouse o con le frecce e Invio.
 
 - Continua: c'è solo se si è già giocato. Riporta allo scontro lasciato a metà, altrimenti al villaggio.
 - Nuova partita: riparte da zero, tranne la lingua. Se ci sono progressi chiede conferma e propone di salvarli su file. Scollega Google Drive, così il salvataggio che sta lì non viene coperto.
-- Impostazioni: file di salvataggio, Google Drive, lingua, schermo intero.
+- Impostazioni: volumi, scala dell'interfaccia, file di salvataggio, Google Drive, lingua, schermo intero.
 
 Dal Menu del villaggio si torna al titolo.
 

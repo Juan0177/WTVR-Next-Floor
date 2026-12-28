@@ -17,11 +17,12 @@
     const conto = [posto.clientWidth, posto.clientHeight].map(v => Math.round(v * (devicePixelRatio || 1)));
     return veri?.every((v, i) => Math.abs(v - conto[i]) <= 3) ? veri : conto;   // se è lontana dal conto è vecchia o sbagliata
   };
-  // Ingrandimento solo intero: il più grande con cui ci sta tutto. Lo spazio che avanza lo prende la schermata, che si allarga
+  // Ingrandimento solo intero: il più grande con cui ci sta tutto, o quello scelto nelle impostazioni. Lo spazio che avanza lo prende la schermata, che si allarga
+  Scala.avvia();
   let formato = null, n = 1;
   function scegli() {
-    const [l, a] = spazio(), { minimo, massimo, disponi } = ASPETTO.formati[a > l ? 'verticale' : 'orizzontale'];
-    n = Math.max(1, Math.floor(Math.min((l + 2) / minimo[0], (a + 2) / minimo[1])));   // due pixel di tolleranza per le misure arrotondate
+    const [l, a] = spazio(), forma = ASPETTO.formati[a > l ? 'verticale' : 'orizzontale'], { minimo, massimo, disponi } = forma;
+    n = Scala.misura(l, a, forma);
     const [largo, alto] = [l, a].map((v, i) => Math.max(minimo[i], Math.min(massimo[i], Math.ceil(v / n))));
     if (formato?.largo !== largo || formato.alto !== alto) formato = disponi(largo, alto);
     return formato;
@@ -78,5 +79,6 @@
   try { misura.observe(posto, { box: 'device-pixel-content-box' }); } catch { misura.observe(posto); }   // Safari non conosce la prima
   gioco.events.once('ready', () => { adatta(); addEventListener('resize', adatta); });
   addEventListener('campochiuso', adatta);
+  Scala.cambiata = adatta;
   window.gioco = gioco;                       // comodo per le prove dalla console
 })();

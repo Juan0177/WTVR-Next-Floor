@@ -669,10 +669,11 @@ class Borgo extends Phaser.Scene {
     return this.tocca || !B.pannello ? B : { ...B, pannello: null, vista: [0, 0, largo, alto], dialogo: { ...B.dialogo, y: B.dialogo.y + B.pannello[3] } };
   }
 
-  // La mappa del borgo deve coprire tutta la vista: su una finestra larga si ingrandisce di più, sempre a numeri interi
+  // La mappa del borgo deve coprire tutta la vista: su una finestra larga si ingrandisce di più, sempre a numeri interi.
+  // Con un'interfaccia più piccola della misura piena, il mondo si ingrandisce per restare grande uguale
   get zoom() {
     const { zoom, riempi } = ASPETTO.borgo, t = MAPPE[riempi].terreno, [, , l, a] = this.misure.vista;
-    return Math.max(zoom, Math.ceil(l / (t[0].length * CASELLA)), Math.ceil(a / (t.length * CASELLA)));
+    return Math.max(Math.round(zoom * Scala.piena / Scala.attuale), Math.ceil(l / (t[0].length * CASELLA)), Math.ceil(a / (t.length * CASELLA)));
   }
   disponi() {
     const F = this.formato = this.partita.stanza.formato, [x, y, l, a] = this.misure.vista;
