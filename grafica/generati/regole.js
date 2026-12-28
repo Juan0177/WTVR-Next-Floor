@@ -1486,9 +1486,9 @@ const TESTI = {
     scene: {
       titolo: 'Someone is waiting at the gate', avanti: 'Continue', 
       nota: { chierica: '{chierica} the Priestess joins the party. Gear and skills are in the village.', pietra: '{pietra} the Stone Guardian joins the party. Gear and skills are in the village.',
-              gladiatrice: '{gladiatrice} the Gladiatrix joins you. Only two companions can enter the tower with you: pick them before the run. She looks out for {pietra}, or for {lui} if {pietra} stays home.',
-              fuochista: '{fuochista} the Stoker joins you. Only two companions can enter the tower with you: pick them before the run. His embers hurt enemies every turn, and the ones who carry them hit less hard.',
-              assassino: '{assassino} the Assassin joins you. Only two companions can enter the tower with you: pick them before the run. He takes hits meant for others and parries them: stop the bar on the mark.' },
+              gladiatrice: '{gladiatrice} the Gladiatrix joins you. Up to {posti} companions can enter the tower with you: pick them before the run. She looks out for {pietra}, or for {lui} if {pietra} stays home.',
+              fuochista: '{fuochista} the Stoker joins you. Up to {posti} companions can enter the tower with you: pick them before the run. His embers hurt enemies every turn, and the ones who carry them hit less hard.',
+              assassino: '{assassino} the Assassin joins you. Up to {posti} companions can enter the tower with you: pick them before the run. He takes hits meant for others and parries them: stop the bar on the green.' },
       chierica: [
         'You came out of the Crypt. Nobody comes out of the Crypt.',
         'We took the stairs. Very underrated.',
@@ -2028,9 +2028,9 @@ const TESTI = {
     scene: {
       titolo: 'Qualcuno aspetta al cancello', avanti: 'Continua', 
       nota: { chierica: '{chierica}, la Sacerdotessa, si unisce al party. Gear e skill sono al villaggio.', pietra: '{pietra}, il Guardiano di pietra, si unisce al party. Gear e skill sono al villaggio.',
-              gladiatrice: '{gladiatrice}, la Gladiatrice, si unisce a voi. Nella torre vi seguono solo due compagni: si scelgono prima della run. Lei tiene d\'occhio {pietra}, o {lui} se {pietra} resta a casa.',
-              fuochista: '{fuochista}, il Fuochista, si unisce a voi. Nella torre vi seguono solo due compagni: si scelgono prima della run. Le sue braci fanno danni a ogni turno, e chi le ha addosso colpisce più piano.',
-              assassino: '{assassino}, l\'Assassino, si unisce a voi. Nella torre vi seguono solo due compagni: si scelgono prima della run. Prende i colpi destinati agli altri e li para: ferma la barra sul segno.' },
+              gladiatrice: '{gladiatrice}, la Gladiatrice, si unisce a voi. Nella torre vi seguono al massimo {posti} compagni: si scelgono prima della run. Lei tiene d\'occhio {pietra}, o {lui} se {pietra} resta a casa.',
+              fuochista: '{fuochista}, il Fuochista, si unisce a voi. Nella torre vi seguono al massimo {posti} compagni: si scelgono prima della run. Le sue braci fanno danni a ogni turno, e chi le ha addosso colpisce più piano.',
+              assassino: '{assassino}, l\'Assassino, si unisce a voi. Nella torre vi seguono al massimo {posti} compagni: si scelgono prima della run. Prende i colpi destinati agli altri e li para: ferma la barra sul verde.' },
       chierica: [
         'Siete usciti dalla Cripta. Nessuno esce dalla Cripta.',
         'Abbiamo preso le scale. Molto sottovalutate.',
