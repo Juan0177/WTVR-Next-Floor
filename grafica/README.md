@@ -80,7 +80,7 @@ Chi parla e quando compare la sagoma è in `introduzioni` dentro `aspetto.js`, l
 
 ## La barra dei turni
 
-Il numero sotto a ogni ritratto dice quanto manca a quel turno: 100 è un round intero. Toccando la barra si legge la spiegazione (`turni` nel `glossario` di `testi.js`).
+Il numero sotto a ogni ritratto dice quanto manca a quel turno: 100 è un round intero. Dove finisce un round c'è una bandierina dorata con il numero di quello che comincia: lo dice `round` in ogni voce di `barraTurni`. Gli effetti che durano "N turni" contano invece i turni di chi li ha addosso. Toccando la barra si legge la spiegazione (`turni` nel `glossario` di `testi.js`).
 
 Quando una mossa ritarda o anticipa qualcuno, il suo ritratto scorre fino al posto nuovo, con il bordo rosso se va indietro e verde se viene avanti, e il numero cambia mentre si muove. Se non scavalca nessuno dà solo una spinta e torna. Gli eventi `ritardo` e `anticipo` portano con sé la barra di quel momento (`turni`, da `barraTurni` nelle regole); la durata è `spostamento` in `tempi`, dentro `DATI`.
 

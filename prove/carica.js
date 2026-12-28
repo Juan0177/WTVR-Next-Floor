@@ -11,7 +11,7 @@ module.exports = ({ difese = true } = {}) => {
 // Riporta i nemici di una run salvata a com'erano prima della versione 28, senza difesa e con più vita
 module.exports.primaDelleDifese = (run, DATI) => {
   for (const n of run.nemici) {
-    const resta = n.tipo === 'mirmillone' ? 1 : 1 - (DATI.nemici[n.tipo].difesa || 0);
+    const resta = (1 - (DATI.nemici[n.tipo].difesa || 0)) / (n.tipo === 'mirmillone' ? 0.5 : 1);
     for (const k of ['pv', 'pvMax', 'scudo']) n[k] = Math.round(n[k] / resta);
     delete n.tenacia;
   }

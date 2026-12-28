@@ -83,6 +83,7 @@ const DATI = {
     rinascita: { sotto: 0.2, a: 0.4 },
     // Ogni ritardo che un nemico subisce gli dà un livello di tenacia, fino a "massimo", e a ogni suo turno ne perde uno: per ogni livello del prossimo ritardo vale solo la parte "resta"
     tenacia: { resta: 0.5, massimo: 3 },
+    difesaAperta: 0.2,         // parte dei danni che arriva quando la difesa è già aperta (sbilanciati, maledetti): ombre e miniboss hanno altrettanta vita in più
     difesaAlta: 0.3,           // da qui in su Auto usa Spazzata anche contro un nemico solo, per togliergli la difesa
     // Braci: danni nel tempo. A inizio turno il nemico subisce "molt" x attacco del Fuochista per ognuna, poi una si spegne. Non fanno critico e non rompono il vetro:
     // la probabilità di critico del Fuochista le rafforza, quanto farebbero in media i suoi critici. Per ognuna chi le ha addosso fa meno danno: fiacca nei colpi normali, fiaccaTutti
@@ -223,98 +224,98 @@ const DATI = {
                  schema: ['attacco'] },
     arciere:   { vita: 42, attacco: 12, velocita: 110, mira: 'lei', colore: '#4f7a5b',
                  schema: ['tiro'] },
-    bruto:     { vita: 99, attacco: 18, velocita: 75, difesa: 0.1, mira: 'caso', colore: '#7a4a70',
+    bruto:     { vita: 82, attacco: 18, velocita: 75, difesa: 0.25, mira: 'caso', colore: '#7a4a70',
                  schema: ['carica', 'colpoCaricato'] },
     spettro:   { vita: 48, attacco: 10, velocita: 105, mira: 'caso', colore: '#2f7f86',
                  schema: ['furto'] },
-    negromante: { vita: 55, attacco: 10, velocita: 80, resiste: { fuoco: -0.25 }, mira: 'caso', colore: '#6b4fa3',
+    negromante: { vita: 55, attacco: 10, velocita: 80, resiste: { fuoco: -0.5 }, mira: 'caso', colore: '#6b4fa3',
                  schema: ['cura', 'attacco'] },
-    guardiano: { vita: 384, attacco: 34, velocita: 85, difesa: 0.2, mira: 'caso', colore: '#3f629c',
+    guardiano: { vita: 312, attacco: 34, velocita: 85, difesa: 0.35, mira: 'caso', colore: '#3f629c',
                  schema: ['mazzata', 'mazzata', 'evoca'], capo: true, riduzioneConEvocati: 0.5 },
     // fase2: sotto la soglia di vita cambia schema e velocità
-    re:        { vita: 720, attacco: 34, velocita: 90, difesa: 0.2, mira: 'caso', colore: '#8c2f4b',
+    re:        { vita: 540, attacco: 34, velocita: 90, difesa: 0.4, mira: 'caso', colore: '#8c2f4b',
                  schema: ['mazzata', 'evoca', 'mazzata'], capo: true, riduzioneConEvocati: 0.5,
                  fase2: { soglia: 0.5, velocita: 100, schema: ['evocaNegromante', 'carica', 'colpoCaricato', 'mazzata'] } },
 
-    automa:    { vita: 79, attacco: 20, velocita: 90, difesa: 0.2, resiste: { fuoco: 0.25 }, mira: 'caso', colore: '#6f6257', scalda: 1,
+    automa:    { vita: 59, attacco: 20, velocita: 90, difesa: 0.4, resiste: { fuoco: 0.5 }, mira: 'caso', colore: '#6f6257', scalda: 1,
                  schema: ['attacco'] },
-    scintilla: { vita: 63, attacco: 14, velocita: 120, resiste: { fuoco: 0.5 }, mira: 'healer', colore: '#a8480f', scalda: 1,
+    scintilla: { vita: 63, attacco: 14, velocita: 120, resiste: { fuoco: 0.75 }, mira: 'healer', colore: '#a8480f', scalda: 1,
                  schema: ['attacco'] },
-    mantice:   { vita: 78, attacco: 18, velocita: 85, difesa: 0.1, resiste: { fuoco: 0.25 }, mira: 'caso', colore: '#7d5a3a', scalda: 0,
+    mantice:   { vita: 65, attacco: 18, velocita: 85, difesa: 0.25, resiste: { fuoco: 0.5 }, mira: 'caso', colore: '#7d5a3a', scalda: 0,
                  schema: ['soffio', 'attacco'] },
-    martello:  { vita: 111, attacco: 27, velocita: 75, difesa: 0.3, resiste: { fuoco: 0.25 }, mira: 'caso', colore: '#5a5f78', scalda: 1,
+    martello:  { vita: 79, attacco: 27, velocita: 75, difesa: 0.5, resiste: { fuoco: 0.5 }, mira: 'caso', colore: '#5a5f78', scalda: 1,
                  schema: ['carica', 'colpoCaricato'] },
-    fornace:   { vita: 100, attacco: 23, velocita: 80, difesa: 0.3, resiste: { fuoco: 0.5 }, mira: 'caso', colore: '#8c3a26', scalda: 1,
+    fornace:   { vita: 71, attacco: 23, velocita: 80, difesa: 0.5, resiste: { fuoco: 0.75 }, mira: 'caso', colore: '#8c3a26', scalda: 1,
                  schema: ['attacco', 'attizza', 'vampata'] },
-    capomastro: { vita: 1720, attacco: 81, velocita: 90, difesa: 0.2, resiste: { fuoco: 0.25 }, mira: 'caso', colore: '#80560f', scalda: 1,
+    capomastro: { vita: 1500, attacco: 81, velocita: 90, difesa: 0.35, resiste: { fuoco: 0.4 }, mira: 'caso', colore: '#80560f', scalda: 1,
                  schema: ['mazzata', 'attizza', 'vampata'], capo: true },
-    colosso:   { vita: 3570, attacco: 99, velocita: 90, difesa: 0.3, resiste: { fuoco: 0.5 }, mira: 'caso', colore: '#7a3030', scalda: 1,
+    colosso:   { vita: 2800, attacco: 99, velocita: 90, difesa: 0.5, resiste: { fuoco: 0.6 }, mira: 'caso', colore: '#7a3030', scalda: 1,
                  schema: ['mazzata', 'attizza', 'evocaAutoma', 'vampata'], capo: true,
                  fase2: { soglia: 0.5, velocita: 100, schema: ['attizza', 'carica', 'eruzione', 'mazzata'] } },
 
-    gladiatore: { vita: 324, attacco: 52, velocita: 90, difesa: 0.1, mira: 'caso', colore: '#8a6a3a',
+    gladiatore: { vita: 270, attacco: 52, velocita: 90, difesa: 0.25, mira: 'caso', colore: '#8a6a3a',
                  schema: ['attacco', 'attacco', 'acclama'] },
-    reziario:  { vita: 297, attacco: 41, velocita: 105, resiste: { fuoco: -0.25 }, mira: 'caso', colore: '#3f7f8f',
+    reziario:  { vita: 297, attacco: 41, velocita: 105, resiste: { fuoco: -0.5 }, mira: 'caso', colore: '#3f7f8f',
                  schema: ['rete', 'attacco'] },
-    leonessa:  { vita: 279, attacco: 44, velocita: 125, resiste: { fuoco: -0.25 }, mira: 'ferito', colore: '#b07a2a',
+    leonessa:  { vita: 279, attacco: 44, velocita: 125, resiste: { fuoco: -0.5 }, mira: 'ferito', colore: '#b07a2a',
                  schema: ['balzo'] },
     araldo:    { vita: 189, attacco: 30, velocita: 100, mira: 'caso', colore: '#a03f6a',
                  schema: ['aizza', 'attacco'] },
-    mirmillone: { vita: 405, attacco: 58, velocita: 80, difesa: 0.5, mira: 'caso', colore: '#5a6a8a',
+    mirmillone: { vita: 324, attacco: 58, velocita: 80, difesa: 0.6, mira: 'caso', colore: '#5a6a8a',
                  schema: ['attacco'] },
-    beniamino: { vita: 5920, attacco: 493, velocita: 95, difesa: 0.2, mira: 'healer', colore: '#b8862a',
+    beniamino: { vita: 5100, attacco: 493, velocita: 95, difesa: 0.35, mira: 'healer', colore: '#b8862a',
                  schema: ['mazzata', 'acclama', 'mazzata', 'bordata'], capo: true },
-    campionessa: { vita: 20600, attacco: 352, velocita: 100, difesa: 0.2, mira: 'caso', colore: '#a8323a',
+    campionessa: { vita: 16400, attacco: 352, velocita: 100, difesa: 0.4, mira: 'caso', colore: '#a8323a',
                  schema: ['sfida', 'duello', 'duello', 'bordata'], capo: true,
                  fase2: { soglia: 0.5, velocita: 110, schema: ['sfida', 'duello', 'annuncio', 'verdetto'] } },
 
     paggio:    { vita: 330, attacco: 50, velocita: 105, mira: 'caso', colore: '#4f7f9f', lastre: 1,
                  schema: ['attacco'] },
-    lanciere:  { vita: 378, attacco: 60, velocita: 90, difesa: 0.1, mira: 'caso', colore: '#48689a', lastre: 2,
+    lanciere:  { vita: 315, attacco: 60, velocita: 90, difesa: 0.25, mira: 'caso', colore: '#48689a', lastre: 2,
                  schema: ['attacco', 'affondoVetro'] },
     specchiera: { vita: 300, attacco: 42, velocita: 115, mira: 'healer', colore: '#7a6aa8', lastre: 1,
                  schema: ['attacco', 'lancioSchegge'] },
-    vetraia:   { vita: 280, attacco: 38, velocita: 95, resiste: { fuoco: 0.5 }, mira: 'caso', colore: '#a8602a', lastre: 1,
+    vetraia:   { vita: 280, attacco: 38, velocita: 95, resiste: { fuoco: 0.75 }, mira: 'caso', colore: '#a8602a', lastre: 1,
                  schema: ['salda', 'attacco'] },
-    armatura:  { vita: 266, attacco: 74, velocita: 75, difesa: 0.3, mira: 'caso', colore: '#4a5f78', lastre: 3,
+    armatura:  { vita: 190, attacco: 74, velocita: 75, difesa: 0.5, mira: 'caso', colore: '#4a5f78', lastre: 3,
                  schema: ['carica', 'colpoCaricato'] },
-    mastro:    { vita: 25200, attacco: 560, velocita: 95, difesa: 0.2, resiste: { fuoco: 0.25 }, mira: 'caso', colore: '#a05a24', lastre: 4,
+    mastro:    { vita: 20600, attacco: 560, velocita: 95, difesa: 0.4, resiste: { fuoco: 0.4 }, mira: 'caso', colore: '#a05a24', lastre: 4,
                  schema: ['mazzata', 'lancioSchegge', 'mazzata', 'rifonde'], capo: true },
     // fase2.lastre: torna intera, con più vetro di prima
-    regina:    { vita: 37100, attacco: 428, velocita: 100, difesa: 0.2, mira: 'caso', colore: '#3f7fae', lastre: 5,
+    regina:    { vita: 29700, attacco: 428, velocita: 100, difesa: 0.4, mira: 'caso', colore: '#3f7fae', lastre: 5,
                  schema: ['mazzata', 'pioggiaVetro', 'rifonde', 'mazzata'], capo: true,
                  fase2: { soglia: 0.5, velocita: 110, lastre: 6, schema: ['pioggiaVetro', 'carica', 'colpoRegina', 'rifonde'] } },
 
     apprendista: { vita: 1000, attacco: 118, velocita: 105, mira: 'caso', colore: '#a8862a', cupola: 700, riverbero: 0.15,
                  schema: ['attacco'] },
-    cometa:    { vita: 1350, attacco: 105, velocita: 125, resiste: { fuoco: 0.5 }, mira: 'ferito', colore: '#c0602a',
+    cometa:    { vita: 1350, attacco: 105, velocita: 125, resiste: { fuoco: 0.75 }, mira: 'ferito', colore: '#c0602a',
                  schema: ['balzo'] },
-    guardastelle: { vita: 1080, attacco: 105, velocita: 100, difesa: 0.1, mira: 'healer', colore: '#5a5fa0', cupola: 1170, riverbero: 0.15,
+    guardastelle: { vita: 900, attacco: 105, velocita: 100, difesa: 0.25, mira: 'healer', colore: '#5a5fa0', cupola: 975, riverbero: 0.15,
                  schema: ['attacco', 'raggio'] },
     lustralenti: { vita: 1100, attacco: 90, velocita: 90, mira: 'caso', colore: '#3f8f8a', cupola: 700, riverbero: 0.15,
                  schema: ['rialza', 'attacco'] },
-    astrolabio: { vita: 1330, attacco: 150, velocita: 75, difesa: 0.3, mira: 'caso', colore: '#7a6a3a', cupola: 1610, riverbero: 0.15,
+    astrolabio: { vita: 950, attacco: 150, velocita: 75, difesa: 0.5, mira: 'caso', colore: '#7a6a3a', cupola: 1150, riverbero: 0.15,
                  schema: ['carica', 'colpoCaricato'] },
-    orologiaio: { vita: 33000, attacco: 800, velocita: 95, difesa: 0.3, mira: 'caso', colore: '#8a6a2a', rinasce: true,
+    orologiaio: { vita: 28500, attacco: 800, velocita: 95, difesa: 0.5, mira: 'caso', colore: '#8a6a2a', rinasce: true,
                  schema: ['mazzata', 'rintocco', 'mazzata'], capo: true },
-    astronoma: { vita: 12800, attacco: 215, velocita: 118, difesa: 0.2, mira: 'caso', colore: '#4a4f9a', cupola: 6880, riverbero: 0.6,
+    astronoma: { vita: 11600, attacco: 215, velocita: 118, difesa: 0.4, mira: 'caso', colore: '#4a4f9a', cupola: 6100, riverbero: 0.6,
                  schema: ['rialzaSe'], capo: true, barre: 2, trono: { chi: 'orologiaio', vita: 0.7 },
-                 fase2: { velocita: 125, cupola: 7360, schema: ['rialzaSe', 'rialzaSe', 'pioggiaStelle'] } },
+                 fase2: { velocita: 125, cupola: 6500, schema: ['rialzaSe', 'rialzaSe', 'pioggiaStelle'] } },
 
     // atti: uno schema per ogni barra di vita, al posto di "schema". contro: quanto colpisce il suo contrattacco
-    comparsa:  { vita: 11700, attacco: 552, velocita: 105, resiste: { fuoco: -0.25 }, mira: 'caso', colore: '#a0622a',
+    comparsa:  { vita: 11700, attacco: 552, velocita: 105, resiste: { fuoco: -0.5 }, mira: 'caso', colore: '#a0622a',
                  schema: ['attacco'] },
-    maschera:  { vita: 9720, attacco: 600, velocita: 100, difesa: 0.1, mira: 'ferito', colore: '#8a3f5a', barre: 2,
+    maschera:  { vita: 8100, attacco: 600, velocita: 100, difesa: 0.25, mira: 'ferito', colore: '#8a3f5a', barre: 2,
                  schema: ['attacco'], atti: [['attacco'], ['attacco', 'colpoTruccato']] },
-    truccatrice: { vita: 13500, attacco: 480, velocita: 110, resiste: { fuoco: -0.25 }, mira: 'healer', colore: '#b0506a',
+    truccatrice: { vita: 13500, attacco: 480, velocita: 110, resiste: { fuoco: -0.5 }, mira: 'healer', colore: '#b0506a',
                  schema: ['cipria', 'attacco'] },
-    macchinista: { vita: 10100, attacco: 624, velocita: 80, difesa: 0.2, mira: 'caso', colore: '#5a6a4a', barre: 2,
+    macchinista: { vita: 7570, attacco: 624, velocita: 80, difesa: 0.4, mira: 'caso', colore: '#5a6a4a', barre: 2,
                  schema: ['riflettore', 'saccoSabbia'] },
-    schermidore: { vita: 9360, attacco: 576, velocita: 115, difesa: 0.2, mira: 'caso', colore: '#3f6f8a', barre: 2, contro: 1.5,
+    schermidore: { vita: 7020, attacco: 576, velocita: 115, difesa: 0.4, mira: 'caso', colore: '#3f6f8a', barre: 2, contro: 1.5,
                  schema: ['inPosa', 'attacco'] },
-    suggeritore: { vita: 156000, attacco: 770, velocita: 118, difesa: 0.2, mira: 'caso', colore: '#6a5a3a', barre: 2,
+    suggeritore: { vita: 128000, attacco: 770, velocita: 118, difesa: 0.4, mira: 'caso', colore: '#6a5a3a', barre: 2,
                  schema: ['mazzata', 'riflettore', 'saccoSabbia'], atti: [['mazzata', 'riflettore', 'saccoSabbia'], ['inPosa', 'mazzata', 'riflettore', 'saccoSabbia']], capo: true },
-    impresario: { vita: 90400, attacco: 820, velocita: 117, difesa: 0.2, resiste: { ritardo: 1 }, mira: 'caso', colore: '#a8332f', barre: 3, rubaTurni: true,
+    impresario: { vita: 77000, attacco: 820, velocita: 117, difesa: 0.4, resiste: { ritardo: 1 }, mira: 'caso', colore: '#a8332f', barre: 3, rubaTurni: true,
                  schema: ['posaTrucco', 'ritocco', 'colpoTruccato'], capo: true,
                  atti: [['posaTrucco', 'ritocco', 'colpoTruccato'], ['posaTrucco', 'riflettore', 'saccoSabbia', 'colpoTruccato'], ['posaTrucco', 'ritocco', 'scenaMadre']] },
   },
@@ -2327,6 +2328,7 @@ function creaRegole(D) {
   }
   const brucia = n => n.fuoco > 0 || n.braci > 0;
   // Difesa e resistenze di un nemico in questo momento
+  const passaInMedia = tipo => 1 - (D.nemici[tipo].difesa || 0) * (1 - G.difesaAperta);   // quanto danno passa in media, contando i colpi a difesa aperta
   const difesa = n => (n.sbilanciato ? 0 : D.nemici[n.tipo].difesa || 0) - (n.maledetto ? D.tratti.pattoSangue.difesa : 0);
   const resisteFuoco = n => D.nemici[n.tipo].resiste?.fuoco || 0;
   const resisteRitardo = n => 1 - (1 - (D.nemici[n.tipo].resiste?.ritardo || 0)) * G.tenacia.resta ** n.tenacia;
@@ -2380,7 +2382,7 @@ function creaRegole(D) {
     const nemici = g.nemici.slice(0, M.compagni);
     nemici.splice(Math.ceil(nemici.length / 2), 0, capo);
     if (!tipo || g.nemici.includes(tipo)) return { ...g, nemici };
-    const pv = t => (D.nemici[t].vita + (D.nemici[t].cupola || 0)) * (D.nemici[t].barre || 1) / (1 - (D.nemici[t].difesa || 0)), media = f => g.nemici.reduce((t, x) => t + f(x), 0) / g.nemici.length;
+    const pv = t => (D.nemici[t].vita + (D.nemici[t].cupola || 0)) * (D.nemici[t].barre || 1) / passaInMedia(t), media = f => g.nemici.reduce((t, x) => t + f(x), 0) / g.nemici.length;
     const [vita, danno] = tipo === capo ? [M.vita, M.danno] : [M.evocati, M.evocati];
     return { ...g, nemici, vita: g.vita * vita * media(pv) / pv(tipo), danno: g.danno * danno * media(t => D.nemici[t].attacco) / D.nemici[tipo].attacco };
   }
@@ -2698,7 +2700,7 @@ function creaRegole(D) {
     const colpi = s.eroi.reduce((t, e) => t + e.attacco * piuMosse(s, e) * (1 + Math.min(1, probCritico(s, e)) * (moltCritico(s, e) - 1)), 0), vita = s.eroi.reduce((t, e) => t + e.pvMax, 0) / s.eroi.length;
     const o = { ...comuni, ...ombra }, d = D.nemici[tipo], suoi = s.eroi.flatMap(e => trattiDi(e.id)), tanti = s.eroi.length > G.partyMassimo ? 1 + o.quinto : 1, svegli = suoi.filter(id => s.tratti.includes(id)).length / suoi.length;
     const piu = k => o[k] * (1 + o.tratti[k] * svegli) * (1 + o.nodi[k] * parteNodi(s, o.quanta));
-    return { vita: piu('vita') * colpi / d.vita * (1 - (d.difesa || 0)), danno: piu('danno') * tanti * vita / d.attacco };
+    return { vita: piu('vita') * colpi / d.vita * passaInMedia(tipo), danno: piu('danno') * tanti * vita / d.attacco };
   }
   function misuraProva(s) {
     const { capi, livelli, ...misure } = D.strega.prova, { vita, danno, nodi } = livelli[s.prove], parte = parteNodi(s, nodi.quanta);
@@ -2759,8 +2761,9 @@ function creaRegole(D) {
     return ordine;
   }
   const prossimeAzioni = (s, quante = G.azioniInBarra) => prossimiTurni(s, quante).map(t => t.id);
-  // La barra dei turni: chi agisce ora, se c'è, e chi viene dopo
-  const barraTurni = s => (s.attore ? [{ id: s.attore, tra: 0 }, ...prossimiTurni(s, G.azioniInBarra)] : prossimiTurni(s, G.azioniInBarra + 1));
+  // La barra dei turni: chi agisce ora, se c'è, e chi viene dopo. round: in quale round cade quel turno
+  const barraTurni = s => (s.attore ? [{ id: s.attore, tra: 0 }, ...prossimiTurni(s, G.azioniInBarra)] : prossimiTurni(s, G.azioniInBarra + 1))
+    .map(t => ({ ...t, round: round(s, s.tempo + t.tra) }));
   // Quanti turni vengono prima del prossimo di id
   function posto(fila, id) {
     const copia = fila.map(u => ({ ...u }));
@@ -4726,7 +4729,7 @@ function creaRegole(D) {
     28: v => v,
   };
   // Dalla 28 i nemici hanno una difesa, e vita e scudi sono scesi di altrettanto. Il Mirmillone l'aveva già
-  const vitaRimasta = tipo => (tipo === 'mirmillone' ? 1 : 1 - (D.nemici[tipo].difesa || 0));
+  const vitaRimasta = tipo => (1 - (D.nemici[tipo].difesa || 0)) / (tipo === 'mirmillone' ? 0.5 : 1);
   const conversioniRun = {
     1: s => ({ ...s, eroi: s.eroi.map(e => ({ scudo: 0, benedetto: 0, curaLuce: 0, scudoMassimo: 0, ...e })) }),
     2: s => ({ ...s, regione: 'cripta', completate: { ...nuoviProgressi().completate, cripta: s.uniciPresi.length ? 1 : 0 },
