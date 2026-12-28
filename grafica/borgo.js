@@ -410,10 +410,10 @@ class Borgo extends Phaser.Scene {
     if (!squadra.scelta) await this.dice(this.cosa('aiuto'), () => this.t(this.tocca ? 'aiutoTocco' : 'aiutoTasti'));
   }
   async allaTorre() {
-    const { partita: p } = this, { schermate } = p, scelta = p.progressi.ripartenza || R.regioniAperte(p.progressi).length > 1, v = (k, x) => p.t('villaggio.' + k, x);
+    const { partita: p } = this, { schermate } = p, scelta = p.progressi.ripartenza || R.regioniAperte(p.progressi).length > 1 || p.sotterranei, v = (k, x) => p.t('villaggio.' + k, x);
     const indietro = () => this.formaGruppo(this.mappa.arrivi.torre);
     if (R.inCorso(p.stato)) {
-      const { piano, buff } = p.stato, n = await this.dice(this.cosa('porta'), () => v('riprendiTesto', { piano, buff: buff.length }), [() => v('riprendi'), () => v('abbandona'), () => this.t('nonOra')]);
+      const { piano, buff } = p.stato, n = await this.dice(this.cosa('porta'), () => (p.stato.ondata ? p.t('ondate.riprendiTesto', p.stato) : v('riprendiTesto', { piano, buff: buff.length })), [() => v('riprendi'), () => v('abbandona'), () => this.t('nonOra')]);
       if (n) { indietro(); if (n === 1) schermate.vai('abbandona'); return; }
       return this.passa(() => p.piano());
     }
