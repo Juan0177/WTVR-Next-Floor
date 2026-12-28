@@ -1,37 +1,7 @@
 // Le tab dei personaggi: stanno nel loro spazio con il nome intero e, quante che siano, si raggiungono tutte. E sotto, chi viene nella torre: node --test prove/tab.js
-const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
-const { DATI, TESTI, traduci, creaRegole } = require('./carica')(), leggi = f => fs.readFileSync(path.join(__dirname, '../grafica', f), 'utf8');
-const ASPETTO = require('../grafica/aspetto.js'), avanza = JSON.parse(leggi('lib/carattere.json'));
-new Function('TESTI', leggi('testi.js'))(TESTI);
-const Phaser = { Scene: class {}, Display: { Color: { HexStringToColor: () => ({ color: 0 }) } } };
-const { Schermate, Foglio, Partita, R } = new Function('ASPETTO', 'DATI', 'TESTI', 'traduci', 'creaRegole', 'Phaser', 'Effetti', 'location', 'aspettoDi',
-  ['mattoni.js', 'glossario.js', 'partita.js', 'schermate.js'].map(leggi).join('\n') + '; return { Schermate, Foglio, Partita, R };')(ASPETTO, DATI, TESTI, traduci, creaRegole, Phaser, { tocco: f => f(), fai() {} }, { search: '' }, id => ASPETTO.unita[id]);
-
-// Phaser che non disegna, e un foglio che segna dove finisce ogni pezzo
-const finto = type => new Proxy({ type }, { get: (o, k, io) => o[k] ?? (() => io) });
-const add = { graphics: () => finto('Graphics'), image: () => finto('Image'), bitmapText: () => finto('BitmapText'), rectangle: () => finto('Rectangle'),
-  container: () => ({ lista: [], setDepth() { return this; }, add(o) { this.lista.push(o); }, getAll() { return this.lista; }, removeAll() { this.lista = []; } }) };
-const chars = Object.fromEntries(avanza.map(([c, xAdvance]) => [c, { xAdvance }])), cache = { bitmapFont: { has: () => true, get: () => ({ data: { chars } }) } };
-class Segnato extends Foglio {
-  ripulisci(...dove) { super.ripulisci(...dove); Object.assign(this, { schede: [], scritte: [], pulsanti: [] }); }
-  scheda(x, y, l, a, ...altro) { this.schede.push({ x, y, l, a }); super.scheda(x, y, l, a, ...altro); }
-  testo(x, y, t, ...altro) { this.scritte.push({ x, y, l: this.larga(t), a: 11, t }); return super.testo(x, y, t, ...altro); }
-  bottone(x, y, l, a, t, azione, come = {}) { this.pulsanti.push({ x, y, l, a, t, spento: !!come.spento }); super.bottone(x, y, l, a, t, azione, come); }
-}
-// disegna(S): che cosa si rifà a ogni tocco. nomi: quelli scelti da chi gioca
-function schermata(lingua, largo, alto, disegna, nomi = {}, tocca = true) {
-  const p = Object.assign(Object.create(Partita.prototype), { lingua, progressi: R.nuoviProgressi(), salvati: 0, salva() { this.salvati++; }, borgo: { tocca },
-    stanza: { formato: ASPETTO.formati[alto > largo ? 'verticale' : 'orizzontale'].disponi(largo, alto) } });
-  p.squadra = p.squadraNuova();
-  Object.assign(p.squadra.nomi, nomi);
-  const S = Object.assign(Object.create(Schermate.prototype), { partita: p, add, cache, luogo: 'torre', scorre: 0, velocita: 0, massimo: 0, spiegazione: { aperta: null }, taglio: Object.assign(finto(), { x: 0, y: 0, width: largo, height: alto }), sopra: finto(), torreVista: finto() });
-  S.cornice = new Segnato(S); S.corpo = new Segnato(S);
-  S.rifai = () => { S.cornice.ripulisci(0, 0, largo); S.corpo.ripulisci(8, 45, S.corpo.spazio ?? largo - 16); disegna(S); };
-  return S;
-}
+const test = require('node:test'), assert = require('node:assert/strict'), { ASPETTO, DATI, TESTI, R, schermata, dentro } = require('./schermata');
 const eroi = Object.keys(DATI.personaggi), tutti = [...eroi, 'coppia'], reclute = eroi.filter(id => DATI.personaggi[id].ruolo !== 'protagonista'), lingue = Object.keys(TESTI);
 const larghi = Object.fromEntries(eroi.map((id, i) => [id, '@'.repeat(i) + '%'.repeat(10 - i)]));   // dieci lettere, le più larghe che ci sono sulla tastiera
-const dentro = (q, r) => q.x >= r.x && q.x + q.l <= r.x + r.l && q.y >= r.y && q.y + q.a <= r.y + r.a;
 
 // Tab e frecce di un foglio, tra "da" e "fino" e mai una sull'altra, con dentro nomi interi. Restituisce le frecce
 function controlla(S, c, da, fino, y) {
