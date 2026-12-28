@@ -21,6 +21,7 @@ class Attore {
     this.sprite.setOrigin((this.gira ? largo - piedi[0] : piedi[0]) / largo, piedi[1] / alto);
     this.luce = this.eroe ? stanza.luci.accendi(this.sprite, ASPETTO.luci.eroe, 'calda', -20)
                           : stanza.luci.accendi(this.sprite, ASPETTO.luci.nemico.map(r => Math.round(r * this.a.fianco / 17)), 'spettrale', -20);
+    this.luce.soloAlBuio = true;
     this.vivo = true;
     this.sprite.on('animationcomplete', a => { if (this.vivo && !a.key.endsWith('-fermo')) this.anima('fermo'); });
     this.anima('fermo');
@@ -42,7 +43,7 @@ class Attore {
     this.sprite.anims.timeScale = this.stanza.rapidita;
     this.sprite.playReverse(chiaveAnim(this.tipo in ASPETTO.unita ? this.tipo : 'scheletro', 'morte'));
   }
-  infuriato() { this.furioso = true; this.luce.tinta = 'rossa'; this.luce.raggi = ASPETTO.luci.infuriato; }
+  infuriato() { this.furioso = true; this.luce.soloAlBuio = false; this.luce.tinta = 'rossa'; this.luce.raggi = ASPETTO.luci.infuriato; }
   // Chi accumula calore fa luce: più forte quando è al massimo
   scalda(calore, rovente) {
     if (this.furioso || this.eroe || calore === undefined) return;
@@ -245,6 +246,11 @@ class Stanza extends Phaser.Scene {
     this.luci.buio = this.buio = a.buio;
     this.torcia.tinta = a.torcia;
     this.tintaEvoca = a.evoca;
+    this.luci.giorno = this.giorno = !!a.giorno;
+    this.luci.accese[this.giorno ? 'delete' : 'add'](this.torcia);
+    for (const o of [this.fiamma, ...this.braci.map(b => b.o)]) o.setVisible(!this.giorno);
+    const grani = a.grani || ASPETTO.polvere.colori;
+    this.grani.forEach((g, i) => g.o.setFillStyle(grani[i % grani.length]));
     ASPETTO.sfondo.forEach((s, i) => this.strati[i].setTexture(s.fogli[regione]));
     this.altroLato.setTexture(this.vicino.texture.key);
     this.fisse?.forEach(l => this.luci.spegni(l));
@@ -281,7 +287,8 @@ class Stanza extends Phaser.Scene {
 
   async spazzata(chi, bersagli) {
     const cx = bersagli.reduce((t, b) => t + b.x, 0) / bersagli.length, cy = bersagli.reduce((t, b) => t + b.y, 0) / bersagli.length;
-    await chi.vai(Math.min(...bersagli.map(b => b.x - b.a.fianco)) - 27, cy, 220);
+    const vicino = chi.eroe ? Math.min(...bersagli.map(b => b.x - b.a.fianco)) - 27 : Math.max(...bersagli.map(b => b.x + b.a.fianco)) + 27;
+    await chi.vai(vicino, cy, 220);
     await chi.attacca();
     this.luci.lampo(cx, cy - 20, ASPETTO.luci.colpoForte, 'calda', 420);
     this.effetto('spazzata', cx, cy - 12);
@@ -312,6 +319,42 @@ class Stanza extends Phaser.Scene {
     }
     await this.pausa(120);
   }
+  async rete(chi, b, { luce }) {
+    await chi.attacca();
+    this.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpo, luce, 300);
+    this.effetto('rete', b.x, b.y - 22);
+    await this.pausa(230);
+  }
+  // Il verdetto: chi lo chiede alza l'arma, e la risposta degli spalti cade su tutti
+  async boato(chi, bersagli, { luce }) {
+    await chi.attacca();
+    this.scossa(8);
+    this.petali();
+    for (const b of bersagli) { this.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpoForte, luce, 500); this.effetto('onda', b.x, b.y); }
+    await this.pausa(160);
+  }
+  // Chi si fa acclamare resta al suo posto: gli spalti gli lanciano i petali
+  async acclama(chi) {
+    await chi.attacca();
+    this.luci.lampo(chi.x, chi.petto.y, ASPETTO.luci.colpoForte, 'calda', 500);
+    this.petali(chi);
+  }
+  async sfida(chi, b) {
+    await chi.attacca();
+    this.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpoForte, 'rossa', 600);
+    this.effetto('onda', b.x, b.y);
+    this.scossa(4);
+  }
+  // Una manciata di petali: addosso a qualcuno, oppure su tutta la pista
+  petali(chi) {
+    if (this.fermi.matches) return;
+    const { quanti, colori } = ASPETTO.petali, { inquadra: [vx, vy], largo, cima, scena } = this.formato;
+    for (let i = 0; i < (chi ? quanti / 4 : quanti); i++) {
+      const x = chi ? chi.x + Phaser.Math.Between(-46, 46) : vx + Phaser.Math.Between(0, largo), giu = chi ? chi.y + Phaser.Math.Between(-6, 8) : vy + scena - Phaser.Math.Between(4, 60);
+      const p = this.add.rectangle(x, Math.max(vy + cima, giu - 170 - Phaser.Math.Between(0, 60)), 2 + i % 2, 2, colori[i % colori.length]).setDepth(PIANI.sopraLuci);
+      this.muovi(p, { y: giu, x: x + Phaser.Math.Between(-18, 18) }, Phaser.Math.Between(700, 1500), 'Linear').then(() => this.pausa(250)).then(() => p.destroy());
+    }
+  }
   segni(nome, b) { this.effetto(nome, b.x, b.y - 26); }
   async evoca(chi) {
     this.luci.lampo(chi.x, chi.petto.y, ASPETTO.luci.colpoForte, this.tintaEvoca, 520);
@@ -332,6 +375,7 @@ class Stanza extends Phaser.Scene {
   async fuocoIncrociato(lui, lei, b, nome) {
     const torcia = this.torcia.forza;
     this.luci.buio = ASPETTO.luci.buioUlti;
+    this.luci.giorno = false;
     this.torcia.forza = 0.45;
     this.guarda('centro');
     await this.fascia(nome);
@@ -344,7 +388,7 @@ class Stanza extends Phaser.Scene {
     this.effetto('incrocio', p.x, p.y);
     this.effetto('onda', b.x, b.y);
     this.scossa(8);
-    this.time.delayedCall(700 / this.rapidita, () => { this.luci.buio = this.buio; this.torcia.forza = torcia; });
+    this.time.delayedCall(700 / this.rapidita, () => { this.luci.buio = this.buio; this.luci.giorno = this.giorno; this.torcia.forza = torcia; });
     await this.pausa(160);
   }
 

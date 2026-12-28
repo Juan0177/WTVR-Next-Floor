@@ -45,10 +45,19 @@ const ASPETTO = {
     fornace:   { ...SEGNAPOSTO, foglio: 'segnaposto/fornace.png',   modo: 'tiro', largo: 76, alto: 76, piedi: [35, 59], testa: [27, 15, 24, 24], fianco: 25, bocca: [50, 37], proiettile: 'globo', tinta: 0xffb35c },
     capomastro: { ...SEGNAPOSTO, foglio: 'segnaposto/capomastro.png', modo: 'mischia', largo: 98, alto: 98, piedi: [46, 79], testa: [36, 12, 24, 24], fianco: 32 },
     colosso:   { ...SEGNAPOSTO, foglio: 'segnaposto/colosso.png',   modo: 'mischia', largo: 104, alto: 104, piedi: [49, 84], testa: [38, 9, 24, 24], fianco: 33 },
+
+    gladiatore: { ...SEGNAPOSTO, foglio: 'segnaposto/gladiatore.png', modo: 'mischia' },
+    reziario:  { ...SEGNAPOSTO, foglio: 'segnaposto/reziario.png',  modo: 'mischia' },
+    leonessa:  { ...SEGNAPOSTO, foglio: 'segnaposto/leonessa.png',  modo: 'mischia', testa: [23, 12, 20, 20], fianco: 21 },
+    araldo:    { ...SEGNAPOSTO, foglio: 'segnaposto/araldo.png',    modo: 'tiro', bocca: [46, 12], proiettile: 'globo', tinta: 0xffd27a },
+    mirmillone: { ...SEGNAPOSTO, foglio: 'segnaposto/mirmillone.png', modo: 'mischia', largo: 76, alto: 76, piedi: [35, 59], testa: [27, 4, 24, 24], fianco: 24 },
+    beniamino: { ...SEGNAPOSTO, foglio: 'segnaposto/beniamino.png', modo: 'mischia', largo: 98, alto: 98, piedi: [46, 79], testa: [36, 8, 24, 24], fianco: 32 },
+    campionessa: { ...SEGNAPOSTO, foglio: 'segnaposto/campionessa.png', modo: 'mischia', largo: 104, alto: 104, piedi: [49, 84], testa: [38, 8, 24, 24], fianco: 33 },
   },
 
   // Solo le mosse che si distinguono dal modo di chi le usa. luce: una delle tinte qui sotto.
   // modo 'vampata': il fuoco sale sotto a ogni bersaglio.
+  // modo 'rete': cade addosso al bersaglio. modo 'boato': la voce del pubblico arriva su tutti insieme.
   // modo 'aiuto': chi la usa alza il bastone e la luce scende sull'alleato. modo 'posa': vale per chi la usa, che resta al suo posto. segno: l'effetto che compare
   mosse: {
     affondo:       { luce: 'calda', forte: true },
@@ -63,6 +72,10 @@ const ASPETTO = {
     attizza:       { luce: 'rossa' },
     vampata:       { modo: 'vampata', luce: 'rossa' },
     eruzione:      { modo: 'vampata', luce: 'rossa', forte: true },
+    rete:          { modo: 'rete' },
+    bordata:       { modo: 'spazzata', luce: 'calda', forte: true },
+    duello:        { luce: 'rossa', forte: true },
+    verdetto:      { modo: 'boato', luce: 'rossa', forte: true },
   },
 
   /* Due formati, scelti dalla forma della finestra. Tutte le misure sono in pixel del gioco.
@@ -88,7 +101,7 @@ const ASPETTO = {
                    nemici: [[[470, 222]], [[420, 226], [552, 212]], [[384, 228], [488, 206], [586, 226]]],
                    capo: [486, 210], evocati: [[380, 228], [586, 228]] },
           cima: 0, scena: 249 + piu,          // la stanza si vede tra queste due altezze
-          turni: [4, 4], round: [221, 8], buff: [largo - 266, 4, 82, 28], tasti: 4,
+          turni: [4, 4], favore: [4, 40], round: [221, 8], buff: [largo - 266, 4, 82, 28], tasti: 4,
           messaggio: { x: s + 7, y: 253 + piu, largo: l - 14, righe: 2 },
           eroi: { in2: { posti: [282, 320].map(y => [s + 4, y + piu]), largo: eroe, alto: 36 }, in3: { posti: [282, 307, 332].map(y => [s + 4, y + piu]), largo: eroe, alto: 24 },
                   in4: { posti: [0, 1, 2, 3].map(i => [s + 4 + (i % 2) * (mezza + 2), (i < 2 ? 282 : 320) + piu]), largo: mezza, alto: 36,
@@ -117,7 +130,7 @@ const ASPETTO = {
                    nemici: [[[370, 262]], [[284, 262], [426, 240]], [[238, 252], [340, 276], [446, 248]]],
                    capo: [372, 246], evocati: [[214, 264], [454, 304]] },
           cima: 76, scena: 424 + piu,
-          turni: [4, 40], round: [4, 8], buff: [largo - 98, 42, 94, 28], tasti: 4,
+          turni: [4, 40], favore: [4, 81], round: [4, 8], buff: [largo - 98, 42, 94, 28], tasti: 4,
           messaggio: { x: s + 7, y: 429 + piu, largo: l - 14, righe: 3 },
           eroi: { in2: { posti: [[s + 4, 474 + piu], [s + 8 + due, 474 + piu]], largo: due, alto: 36 }, in3: { posti: file3(474), largo: tre, alto: 36 },
                   in4: { posti: [0, 1, 2, 3].map(i => [s + 4 + (i % 2) * (due + 4), (i < 2 ? 474 : 499) + piu]), largo: due, alto: 24,
@@ -139,7 +152,7 @@ const ASPETTO = {
   // La schermata del titolo. ogni: millisecondi tra uno scatto e l'altro; piano: scatti per accendere la finestra dopo; stelle: una ogni tanti pixel
   // logo: misura delle lettere, spessore in basso e contorno. I fogli li disegna strumenti/disegna-titolo.js
   titolo: {
-    fogli: Object.fromEntries(['piano', 'finestra', 'base', 'luna', 'monti', 'bosco-lontano', 'bosco-vicino', 'nube', 'prato', 'piano-fucina', 'stendardo-cripta', 'stendardo-fucina', 'albero', 'albero-fiorito', 'lampione',
+    fogli: Object.fromEntries(['piano', 'finestra', 'base', 'luna', 'monti', 'bosco-lontano', 'bosco-vicino', 'nube', 'prato', 'piano-fucina', 'piano-arena', 'stendardo-cripta', 'stendardo-fucina', 'stendardo-arena', 'albero', 'albero-fiorito', 'lampione',
                                ...['verde', 'blu', 'rosso'].flatMap(c => ['casa-' + c, `casa-${c}-accesa`])].map(n => [n, `segnaposto/titolo-${n}.png`])),
     cielo: 0x1b1d3a, alone: 0x23264a, stella: 0xc9cdec, stellaSpenta: 0x4a4f7e, prato: 0x2f5650, sentiero: 0x6f6660, luce: 0xa07e58,
     ogni: 110, piano: 7, stelle: 1900, nubi: [[0.1, 0.2, 5], [0.62, 0.36, 3], [0.85, 0.12, 4]],   // nubi: x e y in parti di schermo, scatti per pixel
@@ -147,8 +160,9 @@ const ASPETTO = {
     // si appende il suo stendardo. I piani di una regione si riconoscono da quando è aperta.
     // borgo: quanti di quei capi devono essere caduti perché ogni cosa si accenda o compaia
     torreCapi: [{ capo: 'guardiano', regione: 'cripta' }, { capo: 're', regione: 'cripta', stendardo: 'stendardo-cripta' },
-                { capo: 'capomastro', regione: 'fucina' }, { capo: 'colosso', regione: 'fucina', stendardo: 'stendardo-fucina' }],
-    pianiRegione: { fucina: 'piano-fucina' },
+                { capo: 'capomastro', regione: 'fucina' }, { capo: 'colosso', regione: 'fucina', stendardo: 'stendardo-fucina' },
+                { capo: 'beniamino', regione: 'arena' }, { capo: 'campionessa', regione: 'arena', stendardo: 'stendardo-arena' }],
+    pianiRegione: { fucina: 'piano-fucina', arena: 'piano-arena' },
     borgo: { blu: 0, verde: 1, rosso: 1, albero: 2, lampioni: 3, festoni: 4 },
     festoni: { filo: 0x14111c, luci: [0xffd27a, 0xff8468, 0x8fe08a, 0xc4b4ff], fumo: 0x4b5287 },
     logo: { scala: 5, spesso: 5, contorno: 3, colore: 0xffe08a, lato: 0xb8662f },
@@ -166,22 +180,31 @@ const ASPETTO = {
              turista: 'segnaposto/passo-turista.png', viaggiatrice: 'segnaposto/passo-viaggiatrice.png', guida: 'segnaposto/passo-guida.png', cliente: 'segnaposto/passo-cliente.png' },
     volti: { bambina: [0, 4] },               // da dove si ritaglia il volto, 16x16; per gli altri [0, 0]
     scene: { strada: ['lui', 'lei'], inizio: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], guardiano: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], re: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei'],
-             colosso: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], cresciuto: ['avviso'], autografo: ['turista', 'lui', 'lei', 'lui', 'turista', 'lei', 'lui'] },   // chi parla, una voce per battuta
+             colosso: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], campionessa: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], bimbo: ['bimbo'], cresciuto: ['avviso'], autografo: ['turista', 'lui', 'lei', 'lui', 'turista', 'lei', 'lui'] },   // chi parla, una voce per battuta
     vita: { ogni: 110, acqua: 0xc4e6f4, frutto: 0xffffff, lucciola: 0xffef9a, fumo: 0xc4c6da, foglie: [0x9cc46a, 0x4a7550], polvere: 0xd8c09a },
   },
 
   // Tre strati, con x contato dal bordo della stanza: più "segue" è alto, più lo strato si sposta quando l'inquadratura si muove
   // fogli: uno per regione, tutti con le stesse misure
   sfondo: [
-    { fogli: { cripta: 'segnaposto/sfondo-lontano.png', fucina: 'segnaposto/sfondo-lontano-fucina.png' }, x: -420, y: -408, segue: 0.4, sopra: false },
-    { fogli: { cripta: 'segnaposto/sfondo-medio.png',   fucina: 'segnaposto/sfondo-medio-fucina.png' },   x: -420, y: -408, segue: 1,   sopra: false },
-    { fogli: { cripta: 'segnaposto/sfondo-vicino.png',  fucina: 'segnaposto/sfondo-vicino-fucina.png' },  x: -30, y: -408, segue: 1.8, sopra: true },
+    { fogli: { cripta: 'segnaposto/sfondo-lontano.png', fucina: 'segnaposto/sfondo-lontano-fucina.png', arena: 'segnaposto/sfondo-lontano-arena.png' }, x: -420, y: -408, segue: 0.4, sopra: false },
+    { fogli: { cripta: 'segnaposto/sfondo-medio.png',   fucina: 'segnaposto/sfondo-medio-fucina.png',   arena: 'segnaposto/sfondo-medio-arena.png' },   x: -420, y: -408, segue: 1,   sopra: false },
+    { fogli: { cripta: 'segnaposto/sfondo-vicino.png',  fucina: 'segnaposto/sfondo-vicino-fucina.png',  arena: 'segnaposto/sfondo-vicino-arena.png' },  x: -30, y: -408, segue: 1.8, sopra: true },
   ],
   inquadratura: { eroi: -6, nemici: 6 },
 
   // Ogni luce ha tre raggi, dal più largo al più stretto: con il buio fanno 4 fasce nette
   luci: {
     buioUlti: '#23264f',
+    // All'aperto, di giorno, i lampi schiariscono invece di spegnere: ogni tinta è più chiara dell'ombra
+    sole: {
+      calda:  ['#fff0c0', '#fff8dc', '#ffffff'],
+      fredda: ['#cfe8ff', '#e6f5ff', '#ffffff'],
+      rossa:  ['#ffc4b0', '#ffdfd2', '#ffffff'],
+      verde:  ['#cdf2c4', '#e6fbdf', '#ffffff'],
+      ulti:   ['#ffe2a4', '#fff2cc', '#ffffff'],
+      spettrale: ['#f4ead8', '#f8f1e4', '#ffffff'],
+    },
     tinte: {
       calda:  ['#9a8596', '#dcaa80', '#ffe6b4'],
       fredda: ['#5f7fb4', '#8fc4e6', '#e4fbff'],
@@ -217,9 +240,16 @@ const ASPETTO = {
       9:  { buio: '#8a6a7c' },
       10: { buio: '#6e3a4e', torcia: 'rossa' },
     } },
+    // giorno: niente torcia e niente aloni attorno ai personaggi. grani: petali e sabbia al posto della polvere
+    arena: { buio: '#f0e6d6', giorno: true, torcia: 'calda', evoca: 'calda', grani: [0xd8574a, 0xfff6e0, 0xc89c62], piani: {
+      5:  { buio: '#f6ecd8' },
+      9:  { buio: '#cbbcb4' },
+      10: { buio: '#ffe6bc' },
+    } },
   },
 
   polvere: { quanta: 46, colori: [0xb9bfe0, 0xd9cfae], braci: 7 },
+  petali: { quanti: 70, colori: [0xd8574a, 0xffe08a, 0xffffff, 0x4a86b8] },   // lanciati dagli spalti quando il pubblico applaude
 
   effetti: {
     fiamma:   { foglio: 'segnaposto/fiamma.png',   largo: 16,  alto: 24,  fps: 9, ripeti: true },
@@ -232,10 +262,21 @@ const ASPETTO = {
     incrocio: { foglio: 'segnaposto/incrocio.png', largo: 160, alto: 120, fps: 11 },
     vampata:  { foglio: 'segnaposto/vampata.png',  largo: 48,  alto: 64,  fps: 11 },
     onda:     { foglio: 'segnaposto/onda.png',     largo: 160, alto: 60,  fps: 11 },
+    rete:     { foglio: 'segnaposto/rete.png',     largo: 56,  alto: 48,  fps: 12 },
   },
 
   icone: { foglio: 'segnaposto/icone.png', largo: 13, alto: 13,
-           nomi: ['mischia', 'tiro', 'carica', 'altro', 'scudo', 'marchio', 'punto', 'puntoVuoto', 'turno', 'schermo', 'oro', 'essenza', 'cura', 'benedizione', 'buff', 'calore', 'matita', 'provoca', 'granito'] },
+           nomi: ['mischia', 'tiro', 'carica', 'altro', 'scudo', 'marchio', 'punto', 'puntoVuoto', 'turno', 'schermo', 'oro', 'essenza', 'cura', 'benedizione', 'buff', 'calore', 'matita', 'provoca', 'granito', 'pubblico', 'sfida'] },
+
+  // Lo skill tree. tab: altezza delle tab; sotto e lato: spazio per la spiegazione del nodo, in verticale e in orizzontale;
+  // largo e passo: misura di un nodo e distanza tra due; icone: una per nodo
+  albero: { tab: { verticale: 50, orizzontale: 32 }, sotto: 146, lato: 256, largo: 116, passo: 16, icone: {
+    affondoLetale: 'mischia', guardiaDoppia: 'scudo', spazzataDoppia: 'mischia',
+    marchioDoppio: 'marchio', frecciaPunto: 'tiro', coperturaDoppia: 'tiro',
+    curaPunto: 'cura', luceDoppia: 'benedizione', benedizioneDoppia: 'buff',
+    pugnoPesante: 'granito', granitoTriplo: 'scudo', provocazioneSolida: 'provoca',
+    intesaEnergia: 'buff', ultiIntesa: 'carica',
+  } },
 
   // corpo: con questa misura ogni quadretto del disegno originale diventa un pixel esatto (1400 unità / 75)
   // foglio e passi: le lettere già disegnate e quanto avanza ognuna, fatti da strumenti/carattere.js. "file" resta per la casella in cui si scrive il nome

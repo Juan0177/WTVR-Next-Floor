@@ -161,7 +161,7 @@ const DATI = {
                  schema: ['attacco', 'attizza', 'vampata'] },
     capomastro: { vita: 1900, attacco: 70, velocita: 90, mira: 'caso', colore: '#80560f', scalda: 1,
                  schema: ['mazzata', 'attizza', 'vampata'], capo: true },
-    colosso:   { vita: 4200, attacco: 85, velocita: 90, mira: 'caso', colore: '#7a3030', scalda: 1,
+    colosso:   { vita: 4300, attacco: 88, velocita: 90, mira: 'caso', colore: '#7a3030', scalda: 1,
                  schema: ['mazzata', 'attizza', 'evocaAutoma', 'vampata'], capo: true,
                  fase2: { soglia: 0.5, velocita: 100, schema: ['attizza', 'carica', 'eruzione', 'mazzata'] } },
 
@@ -175,9 +175,9 @@ const DATI = {
                  schema: ['aizza', 'attacco'] },
     mirmillone: { vita: 405, attacco: 58, velocita: 80, mira: 'caso', colore: '#5a6a8a', scudo: 0.5,
                  schema: ['attacco'] },
-    beniamino: { vita: 5000, attacco: 330, velocita: 95, mira: 'healer', colore: '#b8862a',
+    beniamino: { vita: 5000, attacco: 325, velocita: 95, mira: 'healer', colore: '#b8862a',
                  schema: ['mazzata', 'acclama', 'mazzata', 'bordata'], capo: true },
-    campionessa: { vita: 12500, attacco: 220, velocita: 100, mira: 'caso', colore: '#a8323a',
+    campionessa: { vita: 13500, attacco: 242, velocita: 100, mira: 'caso', colore: '#a8323a',
                  schema: ['sfida', 'duello', 'duello', 'bordata'], capo: true,
                  fase2: { soglia: 0.5, velocita: 110, schema: ['sfida', 'duello', 'annuncio', 'verdetto'] } },
   },
@@ -466,22 +466,22 @@ const DATI = {
   // curaPiu a quella di Cura (una volta e mezza sotto la soglia), scudoMassimo al massimo di Grazia, riflesso alla percentuale di Spigoli
   gear: {
     spada:      { slot: 'arma',     per: 'lui', iniziale: true, livelli: [{ prezzo: 60, attacco: 2 }, { prezzo: 130, attacco: 4 }, { prezzo: 160, attacco: 27, dopo: 'cripta' }, { prezzo: 240, attacco: 76, dopo: 'fucina' }] },
-    corazza:    { slot: 'armatura', per: 'lui', iniziale: true, livelli: [{ prezzo: 50, vita: 12 }, { prezzo: 110, vita: 30 }, { prezzo: 130, vita: 52, dopo: 'cripta' }, { prezzo: 200, vita: 130, dopo: 'fucina' }] },
+    corazza:    { slot: 'armatura', per: 'lui', iniziale: true, livelli: [{ prezzo: 50, vita: 12 }, { prezzo: 110, vita: 30 }, { prezzo: 130, vita: 42, dopo: 'cripta' }, { prezzo: 200, vita: 130, dopo: 'fucina' }] },
     arco:       { slot: 'arma',     per: 'lei', iniziale: true, livelli: [{ prezzo: 60, attacco: 2 }, { prezzo: 130, attacco: 3 }, { prezzo: 160, attacco: 20, dopo: 'cripta' }, { prezzo: 240, attacco: 57, dopo: 'fucina' }] },
-    mantello:   { slot: 'armatura', per: 'lei', iniziale: true, livelli: [{ prezzo: 50, vita: 8 }, { prezzo: 110, vita: 20 }, { prezzo: 130, vita: 35, dopo: 'cripta' }, { prezzo: 200, vita: 87, dopo: 'fucina' }] },
+    mantello:   { slot: 'armatura', per: 'lei', iniziale: true, livelli: [{ prezzo: 50, vita: 8 }, { prezzo: 110, vita: 20 }, { prezzo: 130, vita: 28, dopo: 'cripta' }, { prezzo: 200, vita: 87, dopo: 'fucina' }] },
     bastone:    { slot: 'arma',     per: 'chierica', iniziale: true, livelli: [{ prezzo: 60, attacco: 2, curaLuce: 1 }, { prezzo: 130, attacco: 3, curaLuce: 3 },
-                  { prezzo: 160, attacco: 14, curaLuce: 4, curaPiu: 7, dopo: 'cripta' }, { prezzo: 240, attacco: 40, curaLuce: 8, curaPiu: 16, dopo: 'fucina' }] },
+                  { prezzo: 160, attacco: 14, curaLuce: 4, curaPiu: 5, dopo: 'cripta' }, { prezzo: 240, attacco: 40, curaLuce: 8, curaPiu: 16, dopo: 'fucina' }] },
     veste:      { slot: 'armatura', per: 'chierica', iniziale: true, livelli: [{ prezzo: 50, vita: 8, scudoMassimo: 4 }, { prezzo: 110, vita: 20, scudoMassimo: 8 },
-                  { prezzo: 130, vita: 33, scudoMassimo: 10, dopo: 'cripta' }, { prezzo: 200, vita: 83, scudoMassimo: 20, dopo: 'fucina' }] },
+                  { prezzo: 130, vita: 26, scudoMassimo: 9, dopo: 'cripta' }, { prezzo: 200, vita: 83, scudoMassimo: 20, dopo: 'fucina' }] },
     pugni:      { slot: 'arma',     per: 'pietra', iniziale: true, livelli: [{ prezzo: 60, attacco: 2, riflesso: 5 }, { prezzo: 130, attacco: 4, riflesso: 10 },
                   { prezzo: 160, attacco: 14, riflesso: 15, dopo: 'cripta' }, { prezzo: 240, attacco: 42, riflesso: 20, dopo: 'fucina' }] },
-    lastra:     { slot: 'armatura', per: 'pietra', iniziale: true, livelli: [{ prezzo: 50, vita: 15 }, { prezzo: 110, vita: 35 }, { prezzo: 130, vita: 58, dopo: 'cripta' }, { prezzo: 200, vita: 145, dopo: 'fucina' }] },
+    lastra:     { slot: 'armatura', per: 'pietra', iniziale: true, livelli: [{ prezzo: 50, vita: 15 }, { prezzo: 110, vita: 35 }, { prezzo: 130, vita: 46, dopo: 'cripta' }, { prezzo: 200, vita: 145, dopo: 'fucina' }] },
     cannone:    { slot: 'arma',     per: 'lui', livelli: [{ prezzo: 140, moltAttacco: 2, moltVita: 0.6 }, { prezzo: 160, attacco: 27, moltAttacco: 2, moltVita: 0.6, dopo: 'cripta' }, { prezzo: 240, attacco: 76, moltAttacco: 2, moltVita: 0.6, dopo: 'fucina' }] },
     zannaRe:    { slot: 'arma',     per: 'lui', unico: 'cripta', livelli: [{ attacco: 4, energiaBase: 6 }, { prezzo: 160, attacco: 24, energiaBase: 6, dopo: 'cripta' }, { prezzo: 240, attacco: 70, energiaBase: 6, dopo: 'fucina' }] },
-    veloRe:     { slot: 'armatura', per: 'lei', unico: 'cripta', livelli: [{ vita: 20, intesaIniziale: 1 }, { prezzo: 130, vita: 31, intesaIniziale: 1, dopo: 'cripta' }, { prezzo: 200, vita: 78, intesaIniziale: 1, dopo: 'fucina' }] },
+    veloRe:     { slot: 'armatura', per: 'lei', unico: 'cripta', livelli: [{ vita: 20, intesaIniziale: 1 }, { prezzo: 130, vita: 25, intesaIniziale: 1, dopo: 'cripta' }, { prezzo: 200, vita: 78, intesaIniziale: 1, dopo: 'fucina' }] },
     arcoOttone: { slot: 'arma',     per: 'lei', unico: 'fucina', livelli: [{ attacco: 18, energiaBase: 6 }, { prezzo: 240, attacco: 53, energiaBase: 6, dopo: 'fucina' }] },
-    piastra:    { slot: 'armatura', per: 'lui', unico: 'fucina', livelli: [{ vita: 48, intesaIniziale: 1 }, { prezzo: 200, vita: 120, intesaIniziale: 1, dopo: 'fucina' }] },
-    vesteBrace: { slot: 'armatura', per: 'chierica', unico: 'fucina', livelli: [{ vita: 30, scudoMassimo: 15 }, { prezzo: 200, vita: 75, scudoMassimo: 30, dopo: 'fucina' }] },
+    piastra:    { slot: 'armatura', per: 'lui', unico: 'fucina', livelli: [{ vita: 38, intesaIniziale: 1 }, { prezzo: 200, vita: 120, intesaIniziale: 1, dopo: 'fucina' }] },
+    vesteBrace: { slot: 'armatura', per: 'chierica', unico: 'fucina', livelli: [{ vita: 24, scudoMassimo: 14 }, { prezzo: 200, vita: 75, scudoMassimo: 30, dopo: 'fucina' }] },
     lamaCampionessa: { slot: 'arma',     per: 'lui', unico: 'arena', livelli: [{ attacco: 76, energiaBase: 6 }] },
     mantoApplausi:   { slot: 'armatura', per: 'lei', unico: 'arena', livelli: [{ vita: 87, intesaIniziale: 2 }] },
     scettroTrionfo:  { slot: 'arma',     per: 'chierica', unico: 'arena', livelli: [{ attacco: 40, curaLuce: 8, curaPiu: 16, scudoMassimo: 7 }] },
@@ -638,7 +638,7 @@ const TESTI = {
                   testo: 'The crowd sides with whoever puts on a show. Combos, kills and Crossfire win its favor, using the same move twice in a row bores it. The Champion will single one of you out: let {pietra} step in.' },
     },
     slot: { arma: 'Weapon', armatura: 'Armor' },
-    rami: { lui: '{lui}', lei: '{lei}', chierica: '{chierica}', pietra: '{pietra}', coppia: 'Together' },
+    rami: { lui: '{lui}', lei: '{lei}', chierica: '{chierica}', pietra: '{pietra}', coppia: 'Combined' },
     effettiGear: { attacco: '+{valore} attack', vita: '+{valore} health', moltAttacco: 'attack x{valore}', moltVita: 'health x{valore}',
                    curaLuce: '+{valore} healing with Light', curaPiu: '+{valore} healing with Heal', scudoMassimo: '+{valore} maximum shield', riflesso: '+{valore}% reflected by Sharp Edges',
                    energiaBase: '+{valore} energy on every basic attack', intesaIniziale: '+{valore} Sync at the start of every fight', nessuno: 'no bonus' },
@@ -864,7 +864,7 @@ const TESTI = {
                   testo: 'Il pubblico sta con chi dà spettacolo. Combo, uccisioni e Fuoco incrociato alzano il favore, ripetere due volte di fila la stessa mossa lo annoia. La Campionessa sfiderà uno di voi: lasciate che si metta in mezzo {pietra}.' },
     },
     slot: { arma: 'Arma', armatura: 'Armatura' },
-    rami: { lui: '{lui}', lei: '{lei}', chierica: '{chierica}', pietra: '{pietra}', coppia: 'Insieme' },
+    rami: { lui: '{lui}', lei: '{lei}', chierica: '{chierica}', pietra: '{pietra}', coppia: 'Combinate' },
     effettiGear: { attacco: '+{valore} attacco', vita: '+{valore} vita', moltAttacco: 'attacco x{valore}', moltVita: 'vita x{valore}',
                    curaLuce: '+{valore} cura con Luce', curaPiu: '+{valore} cura con Cura', scudoMassimo: '+{valore} scudo massimo', riflesso: '+{valore}% riflesso da Spigoli',
                    energiaBase: '+{valore} energia a ogni attacco base', intesaIniziale: '+{valore} Intesa a inizio scontro', nessuno: 'nessun bonus' },
@@ -2069,9 +2069,14 @@ function creaRegole(D) {
     const r = ramo(D.nodi[id].ramo);
     return r[r.indexOf(id) - 1] || null;
   }
-  function sblocca(p, id) {
+  // I rami da mostrare: chi è nel party e quello delle skill combinate
+  const rami = p => [...new Set(Object.values(D.nodi).map(n => n.ramo))].filter(nome => disponibile(p, nome));
+  function sbloccabile(p, id) {
     const prima = nodoPrecedente(id);
-    if (!disponibile(p, D.nodi[id].ramo) || p.nodi.includes(id) || p.essenza < D.nodi[id].costo || (prima && !p.nodi.includes(prima))) return false;
+    return disponibile(p, D.nodi[id].ramo) && !p.nodi.includes(id) && p.essenza >= D.nodi[id].costo && (!prima || p.nodi.includes(prima));
+  }
+  function sblocca(p, id) {
+    if (!sbloccabile(p, id)) return false;
     p.essenza -= D.nodi[id].costo;
     p.nodi.push(id);
     return true;
@@ -2220,7 +2225,7 @@ function creaRegole(D) {
     }
   }
 
-  return { nuoviProgressi, squadra, disponibile, reclutaInArrivo, accogli, scegliRecluta, coppia, previsioni, inPericolo, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, livelloMassimo, livelloInVendita, prossimoLivello, livelloParty, mancaLivello, compra, equipaggia, ramo, nodoPrecedente, sblocca, valoreNodi, rimborsa,
+  return { nuoviProgressi, squadra, disponibile, reclutaInArrivo, accogli, scegliRecluta, coppia, previsioni, inPericolo, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, livelloMassimo, livelloInVendita, prossimoLivello, livelloParty, mancaLivello, compra, equipaggia, rami, ramo, nodoPrecedente, sbloccabile, sblocca, valoreNodi, rimborsa,
            iniziaRun, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, valoriNodo, unici, uniciDi, uniciPresi,
            pianiDi, pianoAttuale, regioneAperta, regioniAperte,
            nuovaRun, riposa, potenziabili, intesaMassima, avanza, esegui, lanciaUlti, bloccoUlti, ultiDi, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, intenzione, blocco,
@@ -2428,6 +2433,16 @@ const Regole = creaRegole(DATI);
   .colonne h4 { margin: 16px 0 0; font-size: .95rem; color: var(--tenue); font-weight: 400; }
   .colonne .carta[aria-pressed="true"] { background: #4a3d1c; }
   .colonne .carta[aria-pressed="false"] { border-color: var(--bordo); }
+  /* Skill tree: una tab per ramo, i nodi uno sotto l'altro uniti da una linea. Il quadretto dice che c'è qualcosa da sbloccare */
+  .schede { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+  .schede .comando { flex: 1 1 auto; min-height: 48px; }
+  .schede .comando[aria-pressed="true"] { background: #4a3d1c; border-color: var(--punto); color: var(--testo); }
+  .schede .pronta::after { content: ''; display: inline-block; width: 8px; height: 8px; margin-left: 8px; background: var(--punto); }
+  .colonne.tronco { grid-template-columns: minmax(0, 420px); justify-content: center; gap: 0; }
+  .tronco .carta { margin-top: 0; }
+  .tronco .carta + .carta { position: relative; margin-top: 22px; }
+  .tronco .carta + .carta::before { content: ''; position: absolute; left: 50%; top: -24px; width: 4px; height: 22px; margin-left: -2px; background: var(--bordo); }
+  .tronco .carta.fatta + .carta::before { background: var(--cura); }
   .conti { width: 100%; margin-top: 18px; border-collapse: collapse; }
   .conti td { padding: 8px 0; border-bottom: 1px solid var(--bordo); }
   .conti td + td { text-align: right; font-weight: 700; white-space: nowrap; }
@@ -2471,6 +2486,7 @@ const Regole = creaRegole(DATI);
     .carte { grid-template-columns: 1fr; gap: 10px; }
     .villaggio { grid-template-columns: 1fr 1fr; }
     .colonne, .colonne.due, .colonne.quattro { grid-template-columns: 1fr; gap: 22px; }
+    .colonne.tronco { gap: 0; }
     .kit { grid-template-columns: 1fr; gap: 6px; }
     .kit span { font-size: .84rem; line-height: 1.25; }
     .inizio .velo { padding: 64px 20px 0; }
@@ -3465,6 +3481,7 @@ const Interfaccia = (() => {
   // Chi ha una colonna nel negozio e nell'equipaggiamento
   const presenti = () => Object.keys(DATI.personaggi).filter(id => Regole.disponibile(progressi, id));
   const colonnePer = quante => crea('div', 'colonne' + ({ 2: ' due', 4: ' quattro' }[quante] || ''));
+  let ramoAperto;                             // la tab aperta nello skill tree
   let regioneScelta;                          // dove si riparte dal piano 1, in attesa di conferma
   let battuta = 0;                            // a che punto è la scena
 
@@ -3562,23 +3579,25 @@ const Interfaccia = (() => {
     },
 
     albero() {
-      const rami = Object.keys(TESTI[lingua].rami).filter(ramo => Regole.disponibile(progressi, ramo)), colonne = colonnePer(rami.length);
+      const rami = Regole.rami(progressi), schede = crea('div', 'schede'), tronco = crea('div', 'colonne tronco');
+      if (!rami.includes(ramoAperto)) ramoAperto = rami[0];
       for (const ramo of rami) {
-        const colonna = crea('section');
-        colonna.append(crea('h3', '', t('rami.' + ramo)));
-        for (const id of Regole.ramo(ramo)) {
-          const { costo } = DATI.nodi[id], prima = Regole.nodoPrecedente(id), fatta = progressi.nodi.includes(id);
-          const chiuso = prima && !progressi.nodi.includes(prima), manca = costo - progressi.essenza;
-          colonna.append(cartaLuogo('nodo-' + id, t(`nodi.${id}.nome`), [t(`nodi.${id}.testo`, Regole.valoriNodo(id))],
-            fatta ? v('sbloccato') : chiuso ? v('richiede', { nodo: t(`nodi.${prima}.nome`) }) : manca > 0 ? v('mancaEssenza', { costo, manca }) : v('sblocca', { costo }),
-            () => { if (Regole.sblocca(progressi, id)) { salva(); aggiornaLuogo('nodo-' + id); } }, { spenta: chiuso || manca > 0, fatta }));
-        }
-        colonne.append(colonna);
+        const scheda = pulsante('ramo-' + ramo, t('rami.' + ramo), () => { ramoAperto = ramo; aggiornaLuogo('ramo-' + ramo); });
+        scheda.setAttribute('aria-pressed', ramo === ramoAperto);
+        scheda.classList.toggle('pronta', Regole.ramo(ramo).some(id => Regole.sbloccabile(progressi, id)));
+        schede.append(scheda);
+      }
+      for (const id of Regole.ramo(ramoAperto)) {
+        const { costo } = DATI.nodi[id], prima = Regole.nodoPrecedente(id), fatta = progressi.nodi.includes(id);
+        const chiuso = prima && !progressi.nodi.includes(prima), manca = costo - progressi.essenza;
+        tronco.append(cartaLuogo('nodo-' + id, t(`nodi.${id}.nome`), [t(`nodi.${id}.testo`, Regole.valoriNodo(id))],
+          fatta ? v('sbloccato') : chiuso ? v('richiede', { nodo: t(`nodi.${prima}.nome`) }) : manca > 0 ? v('mancaEssenza', { costo, manca }) : v('sblocca', { costo }),
+          () => { if (Regole.sblocca(progressi, id)) { salva(); aggiornaLuogo('nodo-' + id); } }, { spenta: !Regole.sbloccabile(progressi, id) && !fatta, fatta }));
       }
       const fila = crea('div', 'fila');
       if (progressi.nodi.length) fila.append(pulsante('rimborsa', v('rimborsa', { essenza: Regole.valoreNodi(progressi) }),
         () => { Regole.rimborsa(progressi); salva(); aggiornaLuogo('indietro'); }));
-      apriLuogo(v('albero'), valute(), crea('p', '', v('rimborsaTesto')), colonne, fila, tornaIndietro());
+      apriLuogo(v('albero'), valute(), schede, tronco, crea('p', '', v('rimborsaTesto')), fila, tornaIndietro());
     },
 
     eroi: () => schermataEroi(),

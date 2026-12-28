@@ -192,6 +192,19 @@ test('skill tree: ordine nel ramo e rimborso completo', () => {
   assert.deepEqual(p.nodi, []);
 });
 
+test('skill tree: una tab per chi è nel party e una per le combinate; sbloccabile dice prima ciò che sblocca farà', () => {
+  const p = con([], p => { p.essenza = 1000; });
+  assert.deepEqual(R.rami(p), ['lui', 'lei', 'coppia']);
+  p.reclute.push('chierica');
+  assert.deepEqual(R.rami(p), ['lui', 'lei', 'chierica', 'coppia']);
+  for (const essenza of [0, 14, 1000]) for (const id of Object.keys(DATI.nodi)) {
+    p.essenza = essenza;
+    const q = JSON.parse(JSON.stringify(p));
+    assert.equal(R.sbloccabile(p, id), R.sblocca(q, id), id + ' con ' + essenza);
+  }
+  for (const l of Object.values(TESTI)) for (const n of Object.values(DATI.nodi)) assert.ok(l.rami[n.ramo]);
+});
+
 // Porta la run al piano dato e lascia ai nemici 1 punto vita, poi vince
 function vinci(s) {
   while (s.fase === 'avanza' || s.fase === 'azione') {
