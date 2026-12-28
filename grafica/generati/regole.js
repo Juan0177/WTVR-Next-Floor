@@ -576,7 +576,7 @@ const DATI = {
     livelli: [{ prezzo: 60, critico: 0.2, danno: 0.5 }, { prezzo: 90, critico: 0.4, danno: 0.5 }, { prezzo: 120, critico: 0.6, danno: 0.5 }],
   },
 
-  // Ogni nodo richiede il precedente del suo ramo. cambia: la mossa o la passiva di cui modifica la descrizione.
+  // Ogni nodo richiede il precedente del suo ramo. cambia: la mossa o la passiva di cui modifica la descrizione, in testoNodo o nel testo indicato da testo.
   // regione: si apre finendo quella regione. dopo: il nodo da cui si dirama, al posto del precedente.
   // stat: statistiche in più, in parti di quelle con il gear addosso; critico e dannoCritico si sommano a quelli di "generali"
   nodi: {
@@ -589,6 +589,7 @@ const DATI = {
     curaPunto:         { ramo: 'chierica', costo: 14, cambia: 'cura', punti: 1 },
     luceDoppia:        { ramo: 'chierica', costo: 20, cambia: 'luce', alleati: 2 },
     benedizioneDoppia: { ramo: 'chierica', costo: 28, cambia: 'benedizione', colpi: 2 },
+    primaTu:           { ramo: 'chierica', costo: 32, cambia: 'benedizione', testo: 'testoAnticipo', anticipa: 1, costoPunti: 2 },   // anticipa: parte del suo turno intero di cui l'alleato va avanti. costoPunti: quanto costa la mossa con il nodo
     pugnoPesante:       { ramo: 'pietra', costo: 14, cambia: 'pugno', ritardo: 20 },
     granitoTriplo:      { ramo: 'pietra', costo: 20, cambia: 'granito', colpi: 4 },
     provocazioneSolida: { ramo: 'pietra', costo: 28, cambia: 'provocazione', colpi: 1 },
@@ -656,7 +657,8 @@ const TESTI = {
       cura:          { nome: 'Heal', testo: 'Heals an ally for {cura}, or {curaGrave} below {percentoSoglia}% health.',
                        testoNodo: 'Heals an ally for {cura}. Below {percentoSoglia}%: {curaGrave} and points +{punti}.' },
       benedizione:   { nome: 'Blessing', testo: 'An ally\'s next move or ultimate deals +{percento}% damage.',
-                       testoNodo: 'An ally\'s next {colpi} moves or ultimates deal +{percento}% damage.' },
+                       testoNodo: 'An ally\'s next {colpi} moves or ultimates deal +{percento}% damage.',
+                       testoAnticipo: 'An ally acts right after her, with +{percento}% damage on the next {colpi} moves or ultimates.' },
       pugno:         { nome: 'Fist', testo: '{danno} damage.', testoNodo: '{danno} damage. Delays its turn a little.' },
       provocazione:  { nome: 'Taunt', testo: 'Until his next turn, single-target hits go to him.',
                        testoNodo: 'Until his next turn, single-target hits go to him. Granite +{colpi}.' },
@@ -789,6 +791,7 @@ const TESTI = {
       curaPunto:         { nome: 'First Aid', testo: 'Heal on an ally below {percentoSoglia}% health gives back skill points: {punti}.' },
       luceDoppia:        { nome: 'Wide Light', testo: 'Light heals the {alleati} most wounded allies.' },
       benedizioneDoppia: { nome: 'Lasting Blessing', testo: 'Blessing lasts for {colpi} moves.' },
+      primaTu:           { nome: 'After You', testo: 'Whoever {chierica} blesses acts right after her, even if already blessed. Blessing now costs {costoPunti} skill points.' },
       pugnoPesante:       { nome: 'Heavy Fist', testo: 'Fist also delays the enemy\'s turn a little.' },
       granitoTriplo:      { nome: 'Bedrock', testo: 'Granite lasts for {colpi} hits.' },
       provocazioneSolida: { nome: 'Unmoved', testo: 'Taunt also adds Granite for {colpi} hit.' },
@@ -898,7 +901,7 @@ const TESTI = {
       scegliMossa: '{chi}: choose a move.', primaMossa: 'First choose a move below, then tap the enemy.',
       scegliBersaglio: '{mossa}: tap the enemy to hit.', scegliAlleato: '{mossa}: tap an ally.', nonAlleato: '{mossa}: not on this ally.', nonNemico: '{mossa}: this one is for allies.', nonMarchiato: '{mossa}: this enemy is not marked.', bloccata: '{mossa}: {motivo}.',
       azione: '{chi}: {mossa}.', azioneSu: '{chi}: {mossa} on {bersagli}.', ulti: '{lui} and {lei}: {mossa} on {bersagli}!', ultiInsieme: '{lui} and {lei}: {mossa}!',
-      siMetteDavanti: '{chi} protects {altro}.', risponde: '{chi}: {mossa} on {bersagli}.', ritardato: "{chi}'s turn is delayed.",
+      siMetteDavanti: '{chi} protects {altro}.', risponde: '{chi}: {mossa} on {bersagli}.', ritardato: "{chi}'s turn is delayed.", anticipato: '{chi} acts next.',
       livelloSu: 'Level {livello}! The whole party is stronger.',
       esplode: '{chi} explodes!', cade: '{chi}: down.', furia: '{regione} rages: enemy damage x{molt}. After round {fine} everyone falls.', furiaBreve: 'fury x{molt}', crollo: 'Round {fine} is over. {regione} closes in on you.',
       pianoSuperato: 'Floor {piano} cleared: choose a buff', recupero: 'Health recovered: {elenco}.',
@@ -928,7 +931,8 @@ const TESTI = {
       cura:          { nome: 'Cura', testo: 'Cura un alleato di {cura}, o {curaGrave} sotto il {percentoSoglia}% di vita.',
                        testoNodo: 'Cura un alleato di {cura}. Sotto il {percentoSoglia}%: {curaGrave} e punti +{punti}.' },
       benedizione:   { nome: 'Benedizione', testo: 'Un alleato: +{percento}% danni alla prossima mossa o ulti.',
-                       testoNodo: 'Un alleato: +{percento}% danni alle prossime {colpi} mosse o ulti.' },
+                       testoNodo: 'Un alleato: +{percento}% danni alle prossime {colpi} mosse o ulti.',
+                       testoAnticipo: 'Un alleato agisce subito dopo di lei, con +{percento}% danni alle prossime {colpi} mosse o ulti.' },
       pugno:         { nome: 'Pugno', testo: '{danno} danni.', testoNodo: '{danno} danni. Ritarda un po\' il suo turno.' },
       provocazione:  { nome: 'Provocazione', testo: 'Fino al suo prossimo turno i colpi a bersaglio singolo vanno su di lui.',
                        testoNodo: 'Fino al suo prossimo turno i colpi singoli vanno su di lui. Granito +{colpi}.' },
@@ -1060,6 +1064,7 @@ const TESTI = {
       curaPunto:         { nome: 'Pronto soccorso', testo: 'Cura su chi è sotto il {percentoSoglia}% di vita restituisce punti abilità: {punti}.' },
       luceDoppia:        { nome: 'Luce diffusa', testo: 'Luce cura i {alleati} alleati più feriti.' },
       benedizioneDoppia: { nome: 'Fede salda', testo: 'Benedizione dura {colpi} mosse.' },
+      primaTu:           { nome: 'Prima tu', testo: 'Chi riceve la Benedizione di {chierica} agisce subito dopo di lei, anche se è già benedetto. La mossa costa {costoPunti} punti abilità.' },
       pugnoPesante:       { nome: 'Mano pesante', testo: 'Pugno ritarda anche un po\' il turno del nemico.' },
       granitoTriplo:      { nome: 'Roccia viva', testo: 'Granito dura {colpi} colpi.' },
       provocazioneSolida: { nome: 'Irremovibile', testo: 'Provocazione aggiunge anche Granito per {colpi} colpo.' },
@@ -1169,7 +1174,7 @@ const TESTI = {
       scegliMossa: 'Tocca a {chi}: scegli una mossa.', primaMossa: 'Prima scegli una mossa qui sotto, poi tocca il nemico.',
       scegliBersaglio: '{mossa}: tocca il nemico da colpire.', scegliAlleato: '{mossa}: tocca un alleato.', nonAlleato: '{mossa}: non su questo alleato.', nonNemico: '{mossa}: questa mossa è per gli alleati.', nonMarchiato: '{mossa}: questo nemico non è marchiato.', bloccata: '{mossa}: {motivo}.',
       azione: '{chi}: {mossa}.', azioneSu: '{chi}: {mossa} su {bersagli}.', ulti: '{lui} e {lei}: {mossa} su {bersagli}!', ultiInsieme: '{lui} e {lei}: {mossa}!',
-      siMetteDavanti: '{chi} protegge {altro}.', risponde: '{chi}: {mossa} su {bersagli}.', ritardato: 'Il turno di {chi} è ritardato.',
+      siMetteDavanti: '{chi} protegge {altro}.', risponde: '{chi}: {mossa} su {bersagli}.', ritardato: 'Il turno di {chi} è ritardato.', anticipato: 'Adesso tocca a {chi}.',
       livelloSu: 'Livello {livello}! Tutto il party è più forte.',
       esplode: '{chi} esplode!', cade: '{chi} è a terra.', furia: '{regione} si infuria: danno dei nemici x{molt}. Dopo il round {fine} cadono tutti.', furiaBreve: 'furia x{molt}', crollo: 'Il round {fine} è finito. {regione} si chiude su di voi.',
       pianoSuperato: 'Piano {piano} superato: scegli un buff', recupero: 'Vita recuperata: {elenco}.',
@@ -1730,10 +1735,12 @@ function creaRegole(D) {
 
   // --- Azioni del party --------------------------------------------------
   // Restituisce il motivo per cui la skill non si può usare (una chiave di TESTI.motivi), oppure null
+  // I punti abilità che servono per una mossa, con i nodi sbloccati
+  const costoDi = (s, idSkill) => D.nodi[nodoDi(s, idSkill)]?.costoPunti ?? D.skill[idSkill].costo;
   function blocco(s, idSkill) {
     const k = D.skill[idSkill], eroe = unita(s, s.attore);
     if (s.fase !== 'azione' || !D.personaggi[eroe.id].skill.includes(idSkill)) return 'turno';
-    if (k.costo > s.punti) return 'punti';
+    if (costoDi(s, idSkill) > s.punti) return 'punti';
     if (k.bersaglio === 'alleato' && !bersagliValidi(s, idSkill).length) return k.soloSe ? 'attivo' : 'alleato';
     return null;
   }
@@ -1762,7 +1769,7 @@ function creaRegole(D) {
     if (k.bersaglio === 'coppia') return coppia(s);
     if (k.soloSe) return s.eroi.filter(e => e.id === s.attore && (!k.para || e.granito < usiGranito(s)));
     if (k.bersaglio === 'alleato')
-      return vivi(s.eroi).filter(e => (!k.altrui || e.id !== s.attore) && (!k.benedice || e.benedetto < usiBenedizione(s)));
+      return vivi(s.eroi).filter(e => (!k.altrui || e.id !== s.attore) && (!k.benedice || e.benedetto < usiBenedizione(s) || haNodo(s, 'primaTu')));
     return vivi(s.nemici).filter(n => !k.soloMarchiati || n.marchiato);
   }
 
@@ -1779,7 +1786,7 @@ function creaRegole(D) {
     ev.push({ tipo: 'azione', id: eroe.id, skill: idSkill, bersagli: bersagli.map(b => b.id) });
     if (annoia(s, idSkill)) { s.noia = round(s); applaudi(s, F.ripete); }
     const nuova = varia(eroe, idSkill);
-    cambiaPunti(s, ev, -k.costo);
+    cambiaPunti(s, ev, -costoDi(s, idSkill));
     if (nuova && eroe.id === 'lei') cambiaEnergia(s, ev, nodo(s, 'varietaLei', 'energia', 0));
     cambiaEnergiaPropria(ev, eroe, k.guadagno ? G.energiaPropria.base : G.energiaPropria.skill);
     if (protagonista(eroe)) cambiaEnergia(s, ev, k.guadagno ? G.energiaBase + eroe.energiaBase : G.energiaSkill);
@@ -1795,6 +1802,10 @@ function creaRegole(D) {
       if (k.cura) curaConGrazia(s, ev, b, quantoCura(s, b));
       if (k.cura && eraGrave) cambiaPunti(s, ev, nodo(s, 'curaPunto', 'punti', 0));
       if (k.benedice) cambia(ev, b, { benedetto: usiBenedizione(s) });
+      if (k.benedice && haNodo(s, 'primaTu')) {
+        b.attesa = Math.max(0, b.attesa - intervallo(b) * D.nodi.primaTu.anticipa);
+        ev.push({ tipo: 'anticipo', id: b.id });
+      }
       if (k.para) cambia(ev, b, { granito: usiGranito(s) });
       if (k.provoca) cambia(ev, b, { provoca: 1, granito: Math.min(usiGranito(s), b.granito + nodo(s, 'provocazioneSolida', 'colpi', 0)) });
       bersagli = [];
@@ -2186,7 +2197,7 @@ function creaRegole(D) {
       if (conclude(base)) return usa(base, conclude(base));
       if (s.punti >= 2 && puo('cura') && feriti[0].pv < feriti[0].pvMax * 0.6) return usa('cura', feriti[0]);
       const pronto = puo('benedizione') && bersagliValidi(s, 'benedizione').find(e => e.id === 'lui');
-      if (s.punti >= 2 && marchiati.length && pronto) return usa('benedizione', pronto);
+      if (s.punti > costoDi(s, 'benedizione') && marchiati.length && pronto) return usa('benedizione', pronto);
       return usa(base, piuDebole);
     }
 
@@ -2263,12 +2274,13 @@ function creaRegole(D) {
   // --- Numeri da mostrare nelle descrizioni ----------------------------
   function valoriSkill(s, idEroe, idSkill) {
     const k = D.skill[idSkill], eroe = unita(s, idEroe);
-    return { ...G, ...k, ...valoriNodo(nodoDi(s, idSkill)), danno: Math.round(dannoSkill(s, eroe, idSkill)),
+    return { ...G, ...k, ...Object.assign({}, ...s.nodi.filter(n => D.nodi[n].cambia === idSkill).map(valoriNodo)), danno: Math.round(dannoSkill(s, eroe, idSkill)),
              percento: Math.round((k.benedice || 0) * 100), percentoSoglia: Math.round((k.soglia || 0) * 100), ...(idSkill === 'luce' && { cura: curaLuce(s) }), ...(idSkill === 'cura' && { cura: curaNormale(s), curaGrave: curaForte(s) }),
              ...(k.para && { colpi: usiGranito(s), percento: Math.round(k.para * 100) }) };
   }
-  // Il nodo sbloccato che cambia una mossa o una passiva, se c'è
-  const nodoDi = (s, id) => s.nodi.find(n => D.nodi[n].cambia === id);
+  // L'ultimo nodo sbloccato che cambia una mossa o una passiva, se c'è, e la sua descrizione tra quelle di TESTI
+  const nodoDi = (s, id) => s.nodi.findLast(n => D.nodi[n].cambia === id);
+  const qualeTesto = (s, id) => (nodoDi(s, id) ? D.nodi[nodoDi(s, id)].testo || 'testoNodo' : 'testo');
   const valoriNodo = id => (id ? { ...D.nodi[id], percento: Math.round((D.nodi[id].danno || D.nodi[id].parte || Object.values(D.nodi[id].stat || {})[0] || 0) * 100), massimo: Math.round((D.nodi[id].danno || 0) * (D.nodi[id].volte || 0) * 100), percentoSoglia: Math.round(D.skill.cura.soglia * 100) } : {});
   const valoriPassiva = (s, idEroe, id) => ({ ...valoriNodo(nodoDi(s, id)), danno: Math.round(unita(s, idEroe).attacco * (D.passive[id].molt || 0) * moltDanno(s) * tifo(s)), ...(id === 'grazia' && { massimo: massimoScudo(s) }), ...(id === 'spigoli' && { percento: percentoSpigoli(unita(s, idEroe)) }) });
   function valoriUlti(s, id) {
@@ -2577,8 +2589,8 @@ function creaRegole(D) {
     }
   }
 
-  return { nuoviProgressi, squadra, disponibile, reclutaInArrivo, accogli, scegliRecluta, coppia, previsioni, inPericolo, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, portaGear, lastreMassime, livelloMassimo, livelloInVendita, prossimoLivello, livelloParty, mancaLivello, forgiaAperta, criticoDi, prossimaTempra, tempra, compra, equipaggia, rami, ramo, nodiVisibili, nodoPrecedente, nodoAperto, sbloccabile, sblocca, valoreNodi, rimborsa,
-           iniziaRun, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, valoriNodo, unici, uniciDi, uniciPresi,
+  return { nuoviProgressi, squadra, disponibile, reclutaInArrivo, accogli, scegliRecluta, coppia, previsioni, inPericolo, costoDi, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, portaGear, lastreMassime, livelloMassimo, livelloInVendita, prossimoLivello, livelloParty, mancaLivello, forgiaAperta, criticoDi, prossimaTempra, tempra, compra, equipaggia, rami, ramo, nodiVisibili, nodoPrecedente, nodoAperto, sbloccabile, sblocca, valoreNodi, rimborsa,
+           iniziaRun, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, qualeTesto, valoriNodo, unici, uniciDi, uniciPresi,
            pianiDi, pianoAttuale, regioneAperta, regioniAperte,
            nuovaRun, riposa, potenziabili, intesaMassima, avanza, esegui, lanciaUlti, bloccoUlti, ultiDi, ultiAperte, scegliUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, intenzione, blocco,
            bersagliValidi, colpisceTutti, dannoPrevisto, rovente, puntiMassimi, conPubblico, annoia, round, furia, roundTotali,

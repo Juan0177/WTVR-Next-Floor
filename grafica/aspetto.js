@@ -292,7 +292,7 @@ const ASPETTO = {
   albero: { tab: { verticale: 50, orizzontale: 32 }, sotto: 146, lato: 256, largo: 108, passo: 18, fianco: 10, icone: {
     affondoLetale: 'mischia', guardiaDoppia: 'scudo', spazzataDoppia: 'mischia',
     marchioDoppio: 'marchio', frecciaPunto: 'tiro', coperturaDoppia: 'tiro',
-    curaPunto: 'cura', luceDoppia: 'benedizione', benedizioneDoppia: 'buff',
+    curaPunto: 'cura', luceDoppia: 'benedizione', benedizioneDoppia: 'buff', primaTu: 'turno',
     pugnoPesante: 'granito', granitoTriplo: 'scudo', provocazioneSolida: 'provoca',
     intesaEnergia: 'buff', ultiIntesa: 'carica',
     spazzataFolla: 'mischia', marchioEredita: 'marchio', uccisioneIntesa: 'buff',
