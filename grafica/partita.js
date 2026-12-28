@@ -14,6 +14,7 @@ class Partita {
     this.progressi = R.nuoviProgressi();
     // Scelte fatte prima della partita; un nome vuoto vale quello predefinito. scelta: ha già detto chi vuole essere
     this.squadra = { protagonista: 'lui', scelta: false, nomi: Object.fromEntries(Object.keys(D.personaggi).map(id => [id, ''])) };
+    this.scene = [];                          // quelle già viste al villaggio, chiavi di ASPETTO.borgo.scene
     pannello.collega(this);
   }
 
@@ -30,7 +31,7 @@ class Partita {
   }
 
   // --- Progressi e salvataggio -----------------------------------------
-  testoSalvataggio() { return R.scriviSalvataggio(this.progressi, { lingua: this.lingua, squadra: this.squadra }, this.stato); }
+  testoSalvataggio() { return R.scriviSalvataggio(this.progressi, { lingua: this.lingua, squadra: this.squadra, scene: this.scene }, this.stato); }
   salva() {
     const riuscito = Salvataggio.salva(this.testoSalvataggio());
     if (!riuscito) this.schermate.avviso = 'villaggio.nonSalva';
@@ -43,6 +44,7 @@ class Partita {
     this.stato = letto.run;
     if (Object.hasOwn(TESTI, letto.altro.lingua)) this.lingua = letto.altro.lingua;
     if (D.personaggi[q?.protagonista]?.ruolo === 'protagonista') this.squadra.protagonista = q.protagonista;
+    this.scene = Array.isArray(letto.altro.scene) ? letto.altro.scene.filter(s => s in ASPETTO.borgo.scene) : [];
     this.squadra.scelta = !!q?.scelta;
     for (const id of Object.keys(this.squadra.nomi)) this.squadra.nomi[id] = String(q?.nomi?.[id] ?? '').slice(0, 10);
   }

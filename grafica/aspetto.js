@@ -91,12 +91,15 @@ const ASPETTO = {
   },
 
   /* Il borgo visto dall'alto. mappe: il terreno e ciò che copre chi passa dietro. passi: tre righe (giù, su, di lato) per
-     tre passi, 16x24. passo, giro e lettera: millisecondi per una casella, per girarsi e per una lettera di dialogo */
+     tre passi, 16x24. passo, corsa, giro e lettera: millisecondi per una casella
+     camminando o di corsa, per girarsi e per una lettera di dialogo. vita: colori di ciò che si muove da solo; ogni: millisecondi tra uno scatto e l'altro */
   borgo: {
-    zoom: 2, passo: 200, giro: 90, lettera: 16, vuoto: 0x0d0e16,
-    mappe: Object.fromEntries(['borgo', 'negozio', 'casa'].map(m => [m, [`segnaposto/mappa-${m}.png`, `segnaposto/mappa-${m}-sopra.png`]])),
+    zoom: 2, passo: 200, corsa: 125, giro: 90, lettera: 16, vuoto: 0x0d0e16,
+    mappe: Object.fromEntries(['borgo', 'negozio', 'casa', 'casetta'].map(m => [m, [`segnaposto/mappa-${m}.png`, `segnaposto/mappa-${m}-sopra.png`]])),
     passi: { lui: 'segnaposto/passo-john.png', lei: 'segnaposto/passo-jane.png', chierica: 'segnaposto/passo-chierica.png', mercante: 'segnaposto/passo-mercante.png',
-             anziano: 'segnaposto/passo-anziano.png', custode: 'segnaposto/passo-custode.png', bambina: 'segnaposto/passo-bambina.png', contadino: 'segnaposto/passo-contadino.png' },
+             anziano: 'segnaposto/passo-anziano.png', custode: 'segnaposto/passo-custode.png', bambina: 'segnaposto/passo-bambina.png', contadino: 'segnaposto/passo-contadino.png', madre: 'segnaposto/passo-madre.png' },
+    scene: { inizio: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], guardiano: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], re: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei'] },   // chi parla, una voce per battuta
+    vita: { ogni: 110, acqua: 0xc4e6f4, frutto: 0xffffff, lucciola: 0xffef9a, fumo: 0xc4c6da, foglie: [0x9cc46a, 0x4a7550], polvere: 0xd8c09a },
   },
 
   // Tre strati, con x contato dal bordo della stanza: più "segue" è alto, più lo strato si sposta quando l'inquadratura si muove

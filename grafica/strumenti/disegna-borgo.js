@@ -1,6 +1,6 @@
 // Disegna in grafica/segnaposto/ le mappe di mappe.js e chi ci cammina. Uso: node grafica/strumenti/disegna-borgo.js
 // Ogni mappa diventa due immagini: il terreno e ciò che sta sopra a chi passa dietro (tetti, chiome).
-const fs = require('fs'), path = require('path'), Tela = require('./tela.js'), { MAPPE, CASELLA: Q } = require('../mappe.js');
+const fs = require('fs'), path = require('path'), Tela = require('./tela.js'), { MAPPE, FRUTTI, CASELLA: Q } = require('../mappe.js');
 const salva = (nome, tela) => fs.writeFileSync(path.join(__dirname, '../segnaposto', nome + '.png'), tela.png());
 const NERO = '#14111c';
 let seme = 5;
@@ -74,7 +74,7 @@ const muroSassi = (t, x, y, l, a, colori, fuga) => {
     if (fine > da) { t.rett(x + da, y + r * 8 + 1, fine - da, Math.min(7, a - r * 8 - 1), c); t.rett(x + da, y + r * 8 + 1, fine - da, 1, '#a9aec6'); }
   }
 };
-const TETTI = { rosso: ['#a8483e', '#7c312f', '#cf6e58'], blu: ['#49609c', '#324474', '#7089c4'] };
+const TETTI = { rosso: ['#a8483e', '#7c312f', '#cf6e58'], blu: ['#49609c', '#324474', '#7089c4'], verde: ['#5a7a4a', '#3f5a36', '#86a868'] };
 const OGGETTI = {
   torre(t, x, y, l, a) {
     const L = l * Q;
@@ -143,7 +143,7 @@ const OGGETTI = {
     });
     t.pezzo(NERO, q => { for (const [dx, dy, r] of [[-26, -50, 16], [25, -52, 17], [0, -66, 24], [-15, -62, 19], [16, -68, 19]]) q.ellisse(c + dx, y + dy, r, r * 0.8, '#3a7a68'); });
     for (const [dx, dy, r] of [[-28, -56, 9], [22, -60, 10], [-6, -76, 13], [14, -78, 8]]) t.ellisse(c + dx, y + dy, r, r * 0.55, '#5fa688');
-    for (const [dx, dy] of [[-32, -46], [-14, -52], [5, -58], [22, -46], [-6, -74], [18, -70], [33, -56], [-24, -62], [2, -84]]) { t.ellisse(c + dx, y + dy, 3, 3, '#7a5fe0'); t.ellisse(c + dx, y + dy, 2, 2, '#c4b4ff'); t.punto(c + dx, y + dy - 1, '#ffffff'); }
+    for (const [dx, dy] of FRUTTI) { t.ellisse(c + dx, y + dy, 3, 3, '#7a5fe0'); t.ellisse(c + dx, y + dy, 2, 2, '#c4b4ff'); t.punto(c + dx, y + dy - 1, '#ffffff'); }
   },
   cartello(t, x, y) { t.pezzo(NERO, q => { q.rett(x + 7, y - 7, 3, 7, '#7a5638'); q.rett(x + 1, y - 15, 14, 9, '#b48c5e'); q.rett(x + 1, y - 15, 14, 1, '#d8b484'); }); t.rett(x + 3, y - 12, 10, 1, '#5a3f2e'); t.rett(x + 3, y - 9, 7, 1, '#5a3f2e'); },
   braciere(t, x, y) { t.pezzo(NERO, q => { q.rett(x + 6, y - 9, 4, 8, '#5d617c'); q.rett(x + 4, y - 2, 8, 2, '#5d617c'); q.poligono([[x + 1, y - 14], [x + 14, y - 14], [x + 11, y - 8], [x + 4, y - 8]], '#8e93ae'); }); t.rett(x + 3, y - 14, 10, 2, '#ffb347'); },
@@ -177,7 +177,7 @@ const OGGETTI = {
   camino(t, x, y, l) { const L = l * Q; t.pezzo(NERO, q => muroSassi(q, x, y - 44, L, 43, ['#8e93ae', '#80859f'], '#5d617c')); t.pezzo(NERO, q => { q.rett(x - 1, y - 30, L + 2, 4, '#8a6040'); q.rett(x + 6, y - 20, L - 12, 19, '#1c1420'); }); t.poligono([[x + 9, y - 2], [x + 11, y - 12], [x + 14, y - 8], [x + 16, y - 16], [x + 20, y - 8], [x + 22, y - 2]], '#f07a3a'); t.poligono([[x + 12, y - 2], [x + 15, y - 9], [x + 19, y - 2]], '#ffe08a'); },
   armadio(t, x, y, l) { const L = l * Q; t.pezzo(NERO, q => { q.rett(x + 2, y - 36, L - 4, 35, '#8a5a3c'); q.rett(x + 1, y - 38, L - 2, 4, '#b07a50'); q.rett(x + L / 2, y - 34, 1, 33, NERO); }); for (const dx of [5, L / 2 + 3]) t.rett(x + dx, y - 31, L / 2 - 8, 25, '#9c6a48'); t.rett(x + L / 2 - 3, y - 18, 2, 3, '#ffd27a'); t.rett(x + L / 2 + 2, y - 18, 2, 3, '#ffd27a'); },
   specchio(t, x, y) { t.pezzo(NERO, q => { q.ellisse(x + 7.5, y - 20, 6, 11, '#d9a45c'); q.rett(x + 6, y - 9, 4, 8, '#7a5638'); q.rett(x + 3, y - 2, 10, 2, '#7a5638'); }); t.ellisse(x + 7.5, y - 20, 4, 9, '#9cc8e0'); t.linea(x + 6, y - 22, x + 9, y - 26, '#ffffff', 1); },
-  tavolo(t, x, y, l) { const L = l * Q; t.pezzo(NERO, q => { for (const dx of [3, L - 6]) q.rett(x + dx, y - 8, 3, 8, '#64402a'); q.rett(x + 1, y - 17, L - 2, 11, '#a4704a'); q.rett(x + 1, y - 17, L - 2, 1, '#d8a878'); }); t.pezzo(NERO, q => { q.rett(x + 8, y - 16, 13, 8, '#f0e6cc'); q.rett(x + 14, y - 16, 1, 8, '#b59a74'); }); for (const dx of [10, 16]) t.rett(x + dx, y - 14, 3, 1, '#8a8d9e'); t.rett(x + 24, y - 19, 1, 6, '#ffffff'); t.rett(x + 23, y - 14, 3, 3, '#3a3d59'); },
+  tavolo(t, x, y, l, a, { piatti }) { const L = l * Q; t.pezzo(NERO, q => { for (const dx of [3, L - 6]) q.rett(x + dx, y - 8, 3, 8, '#64402a'); q.rett(x + 1, y - 17, L - 2, 11, '#a4704a'); q.rett(x + 1, y - 17, L - 2, 1, '#d8a878'); }); if (piatti) { for (const dx of [8, 23]) { t.pezzo(NERO, q => q.ellisse(x + dx, y - 12, 4, 2, '#f4f1e6')); t.rett(x + dx - 1, y - 12, 3, 1, '#c8742e'); } return; } t.pezzo(NERO, q => { q.rett(x + 8, y - 16, 13, 8, '#f0e6cc'); q.rett(x + 14, y - 16, 1, 8, '#b59a74'); }); for (const dx of [10, 16]) t.rett(x + dx, y - 14, 3, 1, '#8a8d9e'); t.rett(x + 24, y - 19, 1, 6, '#ffffff'); t.rett(x + 23, y - 14, 3, 3, '#3a3d59'); },
 };
 
 for (const [nome, m] of Object.entries(MAPPE)) {
@@ -214,6 +214,7 @@ const GENTE = {
   anziano:   { pelle: '#dba884', capelli: '#d8d8dc', luce: '#ffffff', veste: '#6a5a7a', ombra: '#473b56', gambe: '#3a3444', cinta: '#a4774a', barba: '#e8e8ec', calvo: true },
   custode:   { pelle: '#c98f6a', capelli: '#e8e4d8', luce: '#ffffff', veste: '#6b4fa3', ombra: '#432f6c', gambe: '#3a3050', cinta: '#c4b4ff', gonna: true, cappuccio: '#7a5fc0' },
   bambina:   { pelle: '#f0c49c', capelli: '#c8742e', luce: '#e89a50', veste: '#e88a9a', ombra: '#b05a70', gambe: '#6a432b', cinta: '#ffffff', piccola: true, codini: true },
+  madre:     { pelle: '#edbb92', capelli: '#a85c28', luce: '#cf8444', veste: '#5f7f8c', ombra: '#41596a', gambe: '#41596a', cinta: '#f0e6cc', lunghi: true, gonna: true, grembiule: '#f0e6cc' },
   contadino: { pelle: '#c98a5e', capelli: '#6a4a2e', luce: '#8a6540', veste: '#7a8fb4', ombra: '#52658a', gambe: '#5a4636', cinta: '#5a4636', cappello: '#e0c070' },
 };
 function passante(s, lato, passo) {

@@ -8,7 +8,7 @@ Funziona in orizzontale (640x360) e in verticale (360x640): il formato si scegli
 
 ## Il borgo
 
-Si cammina con la croce sullo schermo, toccando il punto in cui si vuole andare, o con le frecce della tastiera (WASD va bene lo stesso). A, Spazio o Invio parlano e usano le cose; Esc apre il menu. I compagni seguono il protagonista scelto.
+Si cammina con la croce sullo schermo, toccando il punto in cui si vuole andare, o con le frecce della tastiera (WASD va bene lo stesso). A, Spazio o Invio parlano e usano le cose; Esc apre il menu. Dopo qualche passo di fila si corre. I compagni seguono il protagonista scelto.
 
 - Negozio: la casa rossa, parlando con il mercante.
 - Skill tree: il grande albero.
@@ -29,6 +29,7 @@ Le mappe sono lettere in `mappe.js`, una per casella. Le frasi degli abitanti so
 | `testi.js` | I pochi testi nuovi, aggiunti a `TESTI` in inglese e italiano |
 | `mappe.js` | Borgo, negozio e casa: terreno, oggetti, abitanti, porte e luci |
 | `borgo.js` | Camminare, parlare, entrare nelle case |
+| `vita.js` | Ciò che si muove da solo nel borgo: acqua, fumo, lucciole, foglie |
 | `luci.js` | La mappa delle luci a gradini |
 | `stanza.js` | Sfondo, personaggi, animazioni, effetti |
 | `mattoni.js` | Scritte, riquadri, icone e barre, usati da pannello e schermate |
