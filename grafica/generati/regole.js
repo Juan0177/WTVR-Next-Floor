@@ -11,6 +11,7 @@ const DATI = {
   generali: {
     puntiIniziali: 2,          // punti abilità all'inizio di ogni scontro
     puntiBase: 1,              // punti abilità massimi: questi, più puntiPerPersonaggio per ognuno nel party (3 in due, 4 in tre, 5 in quattro)
+    scontoSuperati: 0.5,                      // parte di prezzo tolta ai livelli di gear superati: finita un'altra zona ce n'è già uno più forte
     regioniPerVillaggio: 2,                   // ogni quante regioni finite il villaggio cresce di un livello
     puntiPerPersonaggio: 1,
     partyMassimo: 4,           // John e Jane più i compagni scelti prima della run
@@ -1233,7 +1234,7 @@ const TESTI = {
       azzeraTitolo: 'Reset all progress?', azzeraTesto: 'You lose gold, essence, gear, skill tree and saved buffs for good. Names and language stay.', azzeraSi: 'Erase everything',
       nessuno: 'none',
       livello: 'Level {livello}/{massimo}', ora: 'Now: {effetti}', prossimo: 'Next: {effetti}', risultato: '{chi}: {prima} → {dopo}',
-      compra: 'Buy for {prezzo} gold', manca: '{prezzo} gold, you need {manca} more', preso: 'Complete', posseduto: 'Owned', daMettere: 'Replaces the {base}. Put it on under Equipment.',
+      compra: 'Buy for {prezzo} gold', scontato: 'Older level: {percento}% off', manca: '{prezzo} gold, you need {manca} more', preso: 'Complete', posseduto: 'Owned', daMettere: 'Replaces the {base}. Put it on under Equipment.',
       unici: '{capo} drops {numero} unique pieces that are not for sale. Found: {trovati}/{numero}.',
       breve: 'health {vita}, attack {attacco}', attributi: 'Health {vita}, attack {attacco}, speed {velocita}', indossato: 'Equipped', lvBreve: 'lv. {livello}',
       sblocca: 'Unlock for {costo} essence', mancaEssenza: '{costo} essence, you need {manca} more', sbloccato: 'Unlocked', richiede: 'Requires {nodo}', richiedeRegione: 'Opens when you finish {regione}',
@@ -1651,7 +1652,7 @@ const TESTI = {
       azzeraTitolo: 'Azzerare tutti i progressi?', azzeraTesto: 'Perdi per sempre oro, essenza, gear, skill tree e buff salvati. Nomi e lingua restano.', azzeraSi: 'Cancella tutto',
       nessuno: 'nessuno',
       livello: 'Livello {livello}/{massimo}', ora: 'Ora: {effetti}', prossimo: 'Prossimo: {effetti}', risultato: '{chi}: {prima} → {dopo}',
-      compra: 'Compra per {prezzo} oro', manca: '{prezzo} oro, te ne mancano {manca}', preso: 'Completo', posseduto: 'Posseduto', daMettere: 'Prende il posto di: {base}. Si mette in Equipaggiamento.',
+      compra: 'Compra per {prezzo} oro', scontato: 'Livello superato: -{percento}%', manca: '{prezzo} oro, te ne mancano {manca}', preso: 'Completo', posseduto: 'Posseduto', daMettere: 'Prende il posto di: {base}. Si mette in Equipaggiamento.',
       unici: '{capo} lascia {numero} pezzi unici che non sono in vendita. Trovati: {trovati}/{numero}.',
       breve: 'vita {vita}, attacco {attacco}', attributi: 'Vita {vita}, attacco {attacco}, velocità {velocita}', indossato: 'Indossato', lvBreve: 'liv. {livello}',
       sblocca: 'Sblocca per {costo} essenza', mancaEssenza: '{costo} essenza, te ne mancano {manca}', sbloccato: 'Sbloccato', richiede: 'Richiede {nodo}', richiedeRegione: 'Si apre finendo {regione}',
@@ -3438,7 +3439,13 @@ function creaRegole(D) {
     if (adesso >= livelloMassimo(p, id) || (D.gear[id].unico && !adesso)) return 0;
     return adesso + 1;
   }
-  const prossimoLivello = (p, id) => D.gear[id].livelli[livelloInVendita(p, id) - 1] || null;
+  // Con il prezzo da pagare adesso. sconto: la parte tolta, 0 se il livello non è superato da quelli arrivati finendo una regione
+  function prossimoLivello(p, id) {
+    const n = livelloInVendita(p, id), { livelli } = D.gear[id], massimo = livelloMassimo(p, id);
+    if (!n) return null;
+    const sconto = n < massimo && livelli[massimo - 1].dopo ? G.scontoSuperati : 0;
+    return { ...livelli[n - 1], prezzo: Math.round(livelli[n - 1].prezzo * (1 - sconto)), sconto };
+  }
   function compra(p, id) {
     const l = prossimoLivello(p, id);
     if (!l || p.oro < l.prezzo || !disponibile(p, D.gear[id].per)) return false;
