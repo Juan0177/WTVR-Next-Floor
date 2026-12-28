@@ -1,0 +1,279 @@
+/* BRANI: la musica di ogni sezione del gioco, scritta come note. Nessun file audio: la suona musica.js.
+
+   tempo:    quarti al minuto. misura: ottavi in ogni battuta (8 = quattro quarti, 6 = tre quarti). swing: quanto ritarda un ottavo su due
+   forma:    l'ordine delle parti. Finita l'ultima si ricomincia dalla prima
+   daCapo:   ricomincia sempre dall'inizio. Gli altri brani riprendono dal punto in cui si erano lasciati
+   parti:    accordi, uno per battuta (due se separati da una virgola), poi una riga per ogni strumento. Le battute sono divise da |
+             Una riga più corta della parte si ripete fino in fondo
+             e5/2 è un Mi della quinta ottava lungo due ottavi, senza numero ne dura uno; il punto è una pausa
+             I numeri sono i gradi dell'accordo di quel momento: 1 3 5, 7 la settima (o l'ottava), 8 l'ottava, 0 la terza sopra. 135/8 li suona insieme
+   colpi:    le percussioni, in sedicesimi: x forte, o piano. Anche queste si ripetono
+   strumenti: quale suono usa ogni riga. da: la nota più bassa da cui si costruiscono i gradi. volume: 1 è quello del suono
+   varianti: lo stesso brano con qualche cambio. senza: strumenti che tacciono. trasponi: semitoni */
+const SUONI = {
+  flauto:    { onda: 'triangolo', attacco: 0.03, cala: 0.12, tiene: 0.8, lascia: 0.12, volume: 0.34, vibrato: 5, eco: 0.35 },
+  violino:   { onda: 'sega', attacco: 0.09, cala: 0.2, tiene: 0.8, lascia: 0.22, volume: 0.1, filtro: 1900, vibrato: 7, eco: 0.35, lato: -0.35 },
+  liuto:     { onda: 'impulso', attacco: 0.004, cala: 0.32, tiene: 0, lascia: 0.1, volume: 0.13, filtro: 2400, eco: 0.2, lato: 0.3 },
+  carillon:  { onda: 'campana', attacco: 0.002, cala: 0.9, tiene: 0, lascia: 0.4, volume: 0.2, eco: 0.45, lato: 0.15 },
+  gocce:     { onda: 'campana', attacco: 0.002, cala: 0.35, tiene: 0, lascia: 0.2, volume: 0.12, eco: 0.5, lato: -0.3 },
+  tappeto:   { onda: 'sega', attacco: 0.35, cala: 0.3, tiene: 0.8, lascia: 0.5, volume: 0.045, filtro: 900, doppia: 9, eco: 0.3 },
+  organo:    { onda: 'organo', attacco: 0.02, cala: 0.1, tiene: 0.9, lascia: 0.12, volume: 0.1, eco: 0.3 },
+  tromba:    { onda: 'sega', attacco: 0.025, cala: 0.12, tiene: 0.75, lascia: 0.09, volume: 0.24, filtro: 2300, vibrato: 4, doppia: 5, eco: 0.25 },
+  corno:     { onda: 'sega', attacco: 0.05, cala: 0.2, tiene: 0.75, lascia: 0.14, volume: 0.23, filtro: 1000, doppia: 6, eco: 0.25 },
+  lama:      { onda: 'impulso', attacco: 0.006, cala: 0.18, tiene: 0.6, lascia: 0.08, volume: 0.13, filtro: 4200, vibrato: 5, eco: 0.3 },
+  quadra:    { onda: 'quadra', attacco: 0.005, cala: 0.12, tiene: 0.55, lascia: 0.06, volume: 0.11, filtro: 3200, vibrato: 4, eco: 0.22 },
+  pizzico:   { onda: 'impulso', attacco: 0.003, cala: 0.14, tiene: 0, lascia: 0.05, volume: 0.1, filtro: 3000, eco: 0.2, lato: 0.35 },
+  chitarra:  { onda: 'triangolo', attacco: 0.004, cala: 0.7, tiene: 0, lascia: 0.25, volume: 0.24, eco: 0.2, lato: 0.15 },
+  basso:     { onda: 'triangolo', attacco: 0.008, cala: 0.25, tiene: 0.7, lascia: 0.07, volume: 0.25, eco: 0 },
+  bassoDuro: { onda: 'sega', attacco: 0.005, cala: 0.16, tiene: 0.5, lascia: 0.05, volume: 0.2, filtro: 900, eco: 0 },
+};
+
+const BRANI = {
+  // --- Fuori dalla torre ---------------------------------------------------
+  // Le quattro note che salgono all'inizio sono il tema della torre: tornano alla sua porta e contro i boss
+  titolo: { tempo: 84, misura: 8, forma: 'I A B', daCapo: true,
+    strumenti: { voce: { suono: 'flauto' }, arpa: { suono: 'gocce', da: 'a3' }, archi: { suono: 'tappeto', da: 'a3' }, basso: { suono: 'basso', da: 'e2', volume: 0.8 } },
+    parti: {
+      I: { accordi: 'Dm | Bb | Gm | A', arpa: '1 5 8 0 8 5 8 5', archi: '135/8', basso: '1/8' },
+      A: { accordi: 'Dm | Bb | F | C | Dm | Bb | Gm | A', arpa: '1 5 8 0 8 5 8 5', archi: '135/8', basso: '1/6 5/2',
+        voce: 'a4/2 d5/2 e5/2 f5/2 | f5/3 e5 d5/4 | c5/2 f5/2 g5/2 a5/2 | g5/3 f5 e5/4 | a4/2 d5/2 e5/2 f5/2 | bb5/3 a5 f5/4 | g5/2 f5/2 e5/2 d5/2 | c#5/4 e5/4' },
+      B: { accordi: 'F | C | Gm | Dm | Bb | C | A | A', arpa: '1 5 8 0 8 5 8 5', archi: '135/8', basso: '1/4 5/2 8/2',
+        voce: 'a5/3 g5 f5/2 c5/2 | e5/3 f5 g5/4 | bb5/3 a5 g5/2 d5/2 | f5/3 e5 d5/4 | d5/2 f5/2 bb5/2 a5/2 | g5/3 a5 g5/2 e5/2 | a5/6 g5 f5 | e5/4 c#5/4' },
+    } },
+
+  // Come dice il documento di design, perde uno strumento ogni due regioni: prima il violino, poi il tamburo.
+  // La parte C si apre con il tamburo da solo: quando manca, lì resta un vuoto
+  borgo: { tempo: 98, misura: 8, forma: 'A B C',
+    strumenti: { flauto: { suono: 'flauto' }, violino: { suono: 'violino' }, liuto: { suono: 'liuto', da: 'g3' }, basso: { suono: 'basso', da: 'e2', volume: 0.75 } },
+    parti: {
+      A: { accordi: 'G | D | Em | C | G | Am | D | G', liuto: '1 5 8 5 0 5 8 5', basso: '1/3 5 1/2 5/2', colpi: { tamburo: 'x.....o.x...o...' },
+        flauto: 'd5/2 b4 d5 g5/3 f#5 | f#5/2 e5 d5 a4/4 | b4/2 e5 f#5 g5/2 b4/2 | c5/2 e5/2 d5 c5 b4 a4 | b4/2 d5 g5 b5/3 a5 | a5/2 g5 e5 c5/4 | d5 e5 f#5/2 a5/2 f#5/2 | g5/6 ./2',
+        violino: 'g4/8 | f#4/4 a4/4 | g4/8 | e4/4 g4/4 | g4/4 d5/4 | c5/4 a4/4 | a4/4 c5/4 | b4/8' },
+      B: { accordi: 'Em | Bm | C | G | Am | Em | C | D', liuto: '1 5 8 5 0 5 8 5', basso: '1/3 5 1/2 5/2', colpi: { tamburo: 'x.....o.x..oo...' },
+        flauto: 'g5/3 f#5 e5/2 b4/2 | d5/3 e5 f#5/4 | e5/2 c5 d5 e5/2 g5/2 | d5/6 b4/2 | c5/2 a4 b4 c5/2 e5/2 | b4/3 g4 e5/4 | e5/2 f#5/2 g5/2 a5/2 | a5/4 f#5/2 d5/2',
+        violino: 'b4/8 | f#4/8 | g4/8 | g4/4 b4/4 | e4/8 | g4/8 | g4/4 c5/4 | f#4/4 a4/4' },
+      C: { accordi: 'G | C | G | D', liuto: './8 | 1 5 8 5 0 5 8 5 | 1 5 8 5 0 5 8 5 | 1 5 8 5 0 8 5 3', basso: './8 | 1/4 5/4 | 1/4 5/4 | 1/8', colpi: { tamburo: 'x..ox.x.x.xxx.x.x.....o.x...o...x.....o.x...o...x.....o.x.x.x.x.' },
+        violino: './8 | e4/4 g4/4 | d4/4 g4/4 | f#4/8' },
+    },
+    varianti: { 2: { tempo: 106, senza: ['violino'] }, 3: { tempo: 112, senza: ['violino', 'tamburo'] } } },
+
+  casa: { tempo: 78, misura: 6, forma: 'A B',
+    strumenti: { voce: { suono: 'carillon' }, chitarra: { suono: 'chitarra', da: 'g2', volume: 0.7 }, archi: { suono: 'tappeto', da: 'g3', volume: 0.7 } },
+    parti: {
+      A: { accordi: 'C | G | Am | F | C | F | G | C', chitarra: '1/2 5 8 0 8', archi: '135/6',
+        voce: 'e5/2 g5/2 c6/2 | b5/3 a5 g5/2 | a5/2 e5/2 c5/2 | f5/3 g5 a5/2 | g5/2 e5/2 c5/2 | a4/2 c5/2 f5/2 | e5/2 d5/2 b4/2 | c5/6' },
+      B: { accordi: 'Am | Em | F | C | Dm | Am | F | G', chitarra: '1/2 5 8 0 8', archi: '135/6',
+        voce: 'c6/3 b5 a5/2 | g5/2 e5/2 b4/2 | a4/2 c5/2 f5/2 | e5/4 g5/2 | f5/3 e5 d5/2 | c5/2 e5/2 a5/2 | a5/2 g5/2 f5/2 | d5/4 g5/2' },
+    } },
+
+  // La casa della bambina: una filastrocca
+  casetta: { tempo: 112, misura: 8, forma: 'A B',
+    strumenti: { voce: { suono: 'gocce', volume: 1.7 }, sotto: { suono: 'pizzico', da: 'c3' } },
+    parti: {
+      A: { accordi: 'F | C | Dm | Bb | F | C | Bb,C | F', sotto: '1/2 35/2 5/2 35/2',
+        voce: 'c5 f5 a5 f5 c6/2 a5/2 | g5 e5 c5 e5 g5/4 | f5 d5 a4 d5 f5/2 a5/2 | g5 f5 d5 f5 bb5/4 | a5 f5 c5 f5 a5/2 c6/2 | bb5 a5 g5 e5 c5/4 | d5 f5 bb5 f5 e5 g5 bb5 g5 | f5/2 a5/2 f5/4' },
+      B: { accordi: 'Dm | Am | Bb | F | Gm | Dm | Bb | C', sotto: '1/2 35/2 5/2 35/2',
+        voce: 'f5/2 e5 d5 a5/4 | c5/2 e5/2 a5/4 | bb5 a5 g5 f5 d5/4 | c5/2 f5/2 a5/4 | g5 a5 bb5 g5 d5/4 | f5/2 a5/2 d5/4 | d5 f5 bb5/2 a5/2 g5/2 | g5/2 e5/2 c5/4' },
+    } },
+
+  negozio: { tempo: 126, misura: 8, swing: 0.3, forma: 'A B A',
+    strumenti: { voce: { suono: 'quadra' }, accordi2: { suono: 'pizzico', da: 'g3', volume: 0.75 }, basso: { suono: 'basso', da: 'g2', volume: 0.8 } },
+    parti: {
+      A: { accordi: 'C | A7 | Dm7 | G7 | C | A7 | Dm7,G7 | C', accordi2: './2 357/1 ./3 357/1 .', basso: '1/2 3/2 5/2 3/2', colpi: { piatto: 'x...o...x...o...', rullante: '....o.......o...' },
+        voce: 'e5 . g5 e5 . c5 d5 e5 | c#5 . e5 g5 . a5/2 g5 | f5 . a5 f5 . d5 e5 f5 | b4 . d5 f5 . g5/2 f5 | e5 . g5 c6 . b5 a5 g5 | a5 . g5 e5 . c#5/2 . | d5 f5 a5 c6 b5 a5 g5 f5 | e5 . c5 . c5/2 ./2' },
+      B: { accordi: 'F | Fm | C | A7 | Dm7 | G7 | C,A7 | Dm7,G7', accordi2: './2 135/1 ./3 135/1 .', basso: '1/2 3/2 5/2 3/2', colpi: { piatto: 'x...o...x...o...', rullante: '....o.......o.o.' },
+        voce: 'a5/2 . a5 c6/2 a5/2 | ab5/2 . ab5 c6/2 ab5/2 | g5/2 e5 g5 . c6 g5/2 | e5 g5 a5 g5 c#5/4 | d5 f5 . a5 . f5 d5/2 | b4 d5 . f5 . d5 b4/2 | c5 e5 g5 e5 c#5 e5 a5 g5 | f5 d5 a4 d5 b4 d5 g5/2' },
+    } },
+
+  fabbro: { tempo: 96, misura: 8, forma: 'A B',
+    strumenti: { voce: { suono: 'corno' }, basso: { suono: 'bassoDuro', da: 'c2' }, liuto: { suono: 'liuto', da: 'd3', volume: 0.8 } },
+    parti: {
+      A: { accordi: 'Dm | Dm | C | Dm | F | C | G | Dm', basso: '1/2 1 5 1/2 5/2', liuto: './2 135/2 ./2 135/2', colpi: { incudine: 'x.....o.x.......', cassa: 'x.......x.......' },
+        voce: 'd4/3 e4 f4/2 a4/2 | g4/2 f4 e4 d4/4 | e4/3 f4 g4/2 c5/2 | a4/6 ./2 | c5/3 b4 a4/2 f4/2 | g4/3 a4 g4/2 e4/2 | b4/2 a4/2 g4/2 b4/2 | a4/4 . a4 g4 e4' },
+      B: { accordi: 'Am | G | F | C | Dm | G | Am | Am', basso: '1/2 1 5 1/2 5/2', liuto: './2 135/2 ./2 135/2', colpi: { incudine: 'x.....o.x...o...', cassa: 'x.......x.......' },
+        voce: 'c5/2 . c5 b4 a4 e4/2 | b4/2 . b4 a4 g4 d4/2 | a4/2 . a4 g4 f4 c4/2 | g4/4 e4/2 c4/2 | f4/2 a4/2 d5/4 | b4/2 d5/2 g4/4 | a4/2 c5/2 e5/2 c5/2 | a4/4 g4/2 e4/2' },
+    } },
+
+  // Il grande albero, dove si aprono le skill
+  albero: { tempo: 88, misura: 6, forma: 'A B',
+    strumenti: { voce: { suono: 'carillon' }, arpa: { suono: 'gocce', da: 'e4', volume: 0.7 }, archi: { suono: 'tappeto', da: 'e3' }, basso: { suono: 'basso', da: 'e2', volume: 0.5 } },
+    parti: {
+      A: { accordi: 'Emaj7 | F# | Emaj7 | C#m | Amaj7 | B | C#m | B', arpa: '1 5 7 0 7 5', archi: '1357/6', basso: '1/6',
+        voce: 'b5/4 g#5/2 | a#5/6 | b5/2 a#5/2 g#5/2 | e5/6 | c#6/4 a5/2 | b5/4 f#5/2 | g#5/2 e5/2 c#5/2 | d#5/6' },
+      B: { accordi: 'Amaj7 | B | G#m | C#m | Amaj7 | F#m | B | B', arpa: '1 5 7 0 7 5', archi: '1357/6', basso: '1/6',
+        voce: 'c#6/2 b5/2 a5/2 | f#5/6 | d#6/2 b5/2 g#5/2 | e5/6 | a5/2 g#5/2 c#5/2 | f#5/4 a5/2 | b5/6 | ./6' },
+    } },
+
+  // Alla porta della torre, mentre si sceglie la zona
+  porta: { tempo: 76, misura: 8, forma: 'A C',
+    strumenti: { voce: { suono: 'corno', volume: 0.8 }, alto: { suono: 'gocce', da: 'd4' }, archi: { suono: 'tappeto', da: 'a3', volume: 1.2 }, basso: { suono: 'basso', da: 'd2' } },
+    parti: {
+      A: { accordi: 'Dm | Dm | Bb | Gm | Dm | C | Bb | A', archi: '135/8', basso: '1 . 1 . 1 . 1 1', colpi: { cassa: 'x...............' },
+        voce: 'a3/2 d4/2 e4/2 f4/2 | d4/6 ./2 | d4/2 f4/2 g4/2 bb4/2 | a4/2 g4/2 d4/4 | a3/2 d4/2 f4/2 a4/2 | g4/4 e4/4 | f4/2 e4/2 d4/2 bb3/2 | c#4/4 e4/4' },
+      C: { accordi: 'Dm | Dm | Bb | Gm | Dm | C | Bb | A', archi: '135/8', basso: '1 . 1 . 1 . 1 1', alto: '1 3 5 8 5 3 5 3', colpi: { cassa: 'x.......x.....o.', rullante: '............o.oo' },
+        voce: 'a4/2 d5/2 e5/2 f5/2 | d5/6 ./2 | d5/2 f5/2 g5/2 bb5/2 | a5/2 g5/2 d5/4 | a4/2 d5/2 f5/2 a5/2 | g5/4 e5/4 | f5/2 e5/2 d5/2 bb4/2 | c#5/4 e5/4' },
+    } },
+
+  // --- Dentro la torre -------------------------------------------------------
+  // Il primo ingresso in una zona
+  introduzione: { tempo: 66, misura: 8, forma: 'A', daCapo: true,
+    strumenti: { voce: { suono: 'carillon' }, archi: { suono: 'tappeto', da: 'a2', volume: 1.5 }, basso: { suono: 'basso', da: 'd2', volume: 0.7 } },
+    parti: { A: { accordi: 'Dm | Ebmaj7 | Dm | Gm | Bb | Ebmaj7 | Dm | A', archi: '135/8', basso: '1/8', colpi: { cassa: 'x..o............' },
+      voce: './4 d5/4 | ./2 g5/2 f5/4 | ./4 a4/4 | bb4/2 d5/2 g4/4 | f5/4 d5/4 | eb5/2 d5/2 bb4/4 | a4/8 | c#5/6 ./2' } } },
+
+  cripta: { tempo: 132, misura: 8, forma: 'A A B',
+    strumenti: { voce: { suono: 'lama' }, clave: { suono: 'pizzico', da: 'e3' }, archi: { suono: 'tappeto', da: 'g3' }, basso: { suono: 'basso', da: 'e2' } },
+    parti: {
+      A: { accordi: 'Em | Em | C | B7 | Em | G | Am | B7', clave: '1 5 8 5 0 5 8 5', archi: '135/8', basso: '1 . 1 1 5 . 1 .', colpi: { cassa: 'x.......x.x.....', rullante: '....x.......x...', piatto: 'o.o.o.o.o.o.o.o.' },
+        voce: 'e5/2 g5 f#5 e5 b4 e5/2 | g5 a5 b5/2 a5 g5 f#5 e5 | c6/2 b5 a5 g5/2 e5/2 | f#5/2 d#5/2 b4/4 | e5/2 g5 f#5 e5 b4 e5/2 | b5/2 d6 b5 g5/2 d5/2 | c6 b5 a5 g5 e5/2 a5/2 | b5/3 a5 f#5/2 d#5/2' },
+      B: { accordi: 'C | D | Em | Em | C | D | B7 | B7', clave: '1 3 5 8 5 3 5 3', archi: '135/8', basso: '1/2 1 1 5/2 1/2', colpi: { cassa: 'x.....x.x.......', rullante: '....x.......x..o', piatto: 'o.o.o.o.o.o.o.o.' },
+        voce: 'g5/4 e5/2 c5/2 | a5/4 f#5/2 d5/2 | b5/3 a5 g5 f#5 e5/2 | b4/2 e5/2 g5/2 b5/2 | c6/4 g5/2 e5/2 | d6/4 a5/2 f#5/2 | b5/2 a5/2 f#5/2 d#5/2 | b4 d#5 f#5 a5 b5/4' },
+    } },
+
+  fucina: { tempo: 140, misura: 8, forma: 'A A B',
+    strumenti: { voce: { suono: 'quadra', volume: 1.1 }, ottoni: { suono: 'corno', da: 'e3', volume: 0.45 }, basso: { suono: 'bassoDuro', da: 'e2', volume: 1.1 } },
+    parti: {
+      A: { accordi: 'Am | Am | Bb | Am | Am | Dm | E7 | E7', ottoni: '15/3 ./1 15/2 ./2', basso: '1 1 8 1 1 8 1 1', colpi: { cassa: 'x...x...x...x...', rullante: '....x.......x...', incudine: 'x.....x.....x...' },
+        voce: 'a4 a4 c5 a4 e5/2 d5 c5 | b4 c5 a4/2 . a4 c5 e5 | f5/2 d5 f5 bb5/2 a5 f5 | e5/3 d5 c5/2 a4/2 | a4 a4 c5 a4 e5/2 g5 e5 | f5/2 a5/2 d5 e5 f5 a5 | g#5/2 e5 g#5 b5/2 g#5 e5 | e5/2 d5 c5 b4/2 g#4/2' },
+      B: { accordi: 'F | G | Am | Am | F | G | E7 | E7', ottoni: '135/6 ./2', basso: '1 1 8 1 5 1 8 1', colpi: { cassa: 'x...x...x...x...', rullante: '....x.......x.oo', incudine: 'x.......x.o.....', piatto: '..o...o...o...o.' },
+        voce: 'c6/3 a5 f5/2 a5/2 | b5/3 g5 d5/2 g5/2 | c6/2 b5 a5 e5/4 | a5 g5 e5 c5 e5/4 | a5/2 c6 a5 f5/2 c5/2 | b5/2 d6 b5 g5/2 d5/2 | e5 g#5 b5 g#5 d6/2 b5/2 | g#5/4 e5/4' },
+    } },
+
+  arena: { tempo: 138, misura: 8, forma: 'A A B',
+    strumenti: { voce: { suono: 'tromba' }, chitarra: { suono: 'liuto', da: 'a3', volume: 0.55 }, basso: { suono: 'basso', da: 'e2' } },
+    parti: {
+      A: { accordi: 'D | C | G | D | D | C | G,A | D', chitarra: '135/2 135 135 . 135 135/2', basso: '1/2 5/2 1/2 5/2', colpi: { cassa: 'x.....x.x.......', rullante: 'o.o.x.oxo.o.x.oo', mani: '....x.......x...' },
+        voce: 'd5/2 a4 d5 f#5/2 a5/2 | g5 g5 e5 c5 g5/4 | b5/2 a5 g5 d5/2 g5/2 | f#5 e5 d5/2 a4/4 | d5/2 a4 d5 f#5/2 a5/2 | c6/2 b5 a5 g5/2 e5/2 | b5 a5 g5 b5 a5 g5 e5 c#5 | d5/2 f#5 a5 d6/4' },
+      B: { accordi: 'Bm | G | A | F#m | Bm | G | Em | A', chitarra: '135/2 135 135 . 135 135/2', basso: '1/2 5/2 1/2 5 5', colpi: { cassa: 'x.......x.x.....', rullante: 'o.o.x.o.o.o.x.xx', mani: '....x..x....x...' },
+        voce: 'b5/2 f#5 b5 d6/2 b5/2 | g5/3 a5 b5/4 | a5/2 e5 a5 c#6/2 a5/2 | f#5/3 g#5 a5/4 | b5 a5 f#5 d5 f#5/2 b5/2 | d6/3 b5 g5/4 | e5/2 g5/2 b5/2 g5/2 | a5/2 c#6/2 e6/4' },
+    } },
+
+  castello: { tempo: 152, misura: 6, forma: 'A B A2 B2',
+    strumenti: { voce: { suono: 'carillon', volume: 1.15 }, vetri: { suono: 'gocce', da: 'c#5', volume: 0.7 }, archi: { suono: 'violino', da: 'c#4', volume: 0.5 }, contro: { suono: 'violino' }, basso: { suono: 'basso', da: 'e2' } },
+    parti: {
+      A: { accordi: 'F#m | D | A | E | F#m | D | Bm | C#7', archi: './2 35 . 35 .', basso: '1/2 ./4', colpi: { cassa: 'x...........', piatto: '....o...o...' },
+        voce: 'c#6/3 b5 a5/2 | f#5/4 a5/2 | c#6/3 d6 e6/2 | b5/6 | a5/3 g#5 f#5/2 | d5/4 f#5/2 | b5/2 d6/2 b5/2 | g#5/4 f5/2' },
+      B: { accordi: 'D | E | C#m | F#m | D | E | C#7 | C#7', archi: './2 35 . 35 .', basso: '1/2 ./2 5/2', colpi: { cassa: 'x...........', piatto: '....o...o...' },
+        voce: 'a5/2 d6/2 f#6/2 | e6/4 b5/2 | g#5/2 c#6/2 e6/2 | c#6/4 a5/2 | f#5/2 a5/2 d6/2 | b5/4 g#5/2 | c#6/2 b5/2 g#5/2 | f5/4 g#5/2' },
+      A2: { accordi: 'F#m | D | A | E | F#m | D | Bm | C#7', vetri: '1 3 5 8 5 3', archi: './2 35 . 35 .', basso: '1/2 5/2 5/2', colpi: { cassa: 'x.......o...', rullante: '....o...o.o.', piatto: 'o.o.o.o.o.o.' },
+        contro: 'f#4/6 | a4/6 | e4/4 a4/2 | g#4/6 | c#5/6 | a4/6 | f#4/4 b4/2 | g#4/6',
+        voce: 'c#6/3 b5 a5/2 | f#5/4 a5/2 | c#6/3 d6 e6/2 | b5/6 | a5/3 g#5 f#5/2 | d5/4 f#5/2 | b5/2 d6/2 b5/2 | g#5/4 f5/2' },
+      B2: { accordi: 'D | E | C#m | F#m | D | E | C#7 | C#7', vetri: '1 3 5 8 5 3', archi: './2 35 . 35 .', basso: '1/2 5/2 5/2', colpi: { cassa: 'x.......o...', rullante: '....o...o.oo', piatto: 'o.o.o.o.o.o.' },
+        contro: 'f#4/6 | g#4/6 | g#4/4 c#5/2 | a4/6 | d5/6 | b4/6 | g#4/6 | f4/4 b4/2',
+        voce: 'a5/2 d6/2 f#6/2 | e6/4 b5/2 | g#5/2 c#6/2 e6/2 | c#6/4 a5/2 | f#5/2 a5/2 d6/2 | b5/4 g#5/2 | c#6/2 b5/2 g#5/2 | f5/4 g#5/2' },
+    } },
+
+  osservatorio: { tempo: 126, misura: 8, forma: 'A A B',
+    strumenti: { voce: { suono: 'lama', volume: 0.9 }, ruote: { suono: 'gocce', da: 'g4', volume: 0.8 }, archi: { suono: 'tappeto', da: 'g3', volume: 1.2 }, basso: { suono: 'basso', da: 'eb2' } },
+    parti: {
+      A: { accordi: 'Gm | Eb | Bb | F | Gm | Eb | Cm | D7', ruote: '1 5 3 5 8 5 3 5', archi: '135/8', basso: '1 . . 1 5 . 1 .', colpi: { cassa: 'x.....x...x.....', rullante: '....o.......x...', ticchettio: 'x.o.x.o.x.o.x.o.' },
+        voce: 'd5 g5 a5 bb5 . a5 g5/2 | bb5 g5 eb5 g5 . f5 eb5/2 | d5 f5 bb5 d6 . c6 bb5/2 | a5/2 c6 a5 f5/4 | d5 g5 a5 bb5 . d6 bb5/2 | g5 bb5 eb6 d6 . bb5 g5/2 | eb6/2 d6 c6 g5/2 eb5/2 | f#5/2 a5/2 d5/4' },
+      B: { accordi: 'Eb | F | Dm | Gm | Eb | F | D7 | D7', ruote: '1 5 3 5 8 5 3 5', archi: '135/8', basso: '1/2 1 1 5/2 1/2', colpi: { cassa: 'x.......x.......', rullante: '....x.......x.o.', ticchettio: 'x.o.x.o.x.o.x.oo' },
+        voce: 'g5/4 bb5/2 eb6/2 | c6/4 a5/2 f5/2 | d6/3 a5 f5/2 a5/2 | bb5/6 g5/2 | eb6/2 d6 bb5 g5/2 bb5/2 | c6/2 a5 c6 f5/4 | f#5 a5 c6 a5 d6/2 c6/2 | a5/4 f#5/4' },
+    } },
+
+  // Il tema dei guardiani è uno solo: ogni zona lo suona a modo suo
+  guardiano: { tempo: 150, misura: 8, forma: 'A A B', daCapo: true,
+    strumenti: { voce: { suono: 'lama', volume: 1.1 }, sotto: { suono: 'corno', da: 'g3', volume: 0.5 }, basso: { suono: 'bassoDuro', da: 'e2', volume: 1.1 } },
+    parti: {
+      A: { accordi: 'Cm | Cm | Ab | G | Cm | Eb | Fm | G', sotto: '15/1 ./2 15/1 ./2 15/2', basso: '1 1 1 5 1 1 8 5', colpi: { cassa: 'x.....x.x.....x.', rullante: '....x.......x...', piatto: 'x.o.o.o.o.o.o.o.' },
+        voce: 'c5 c5 eb5 c5 g5/2 f5 eb5 | d5 eb5 c5/2 . c5 d5 eb5 | c5 eb5 ab5/2 g5 f5 eb5/2 | d5/2 b4/2 g4/4 | c5 c5 eb5 c5 g5/2 c6 bb5 | bb5/2 g5 eb5 g5/2 bb5/2 | ab5 g5 f5 eb5 f5/2 ab5/2 | g5/3 f5 d5/2 b4/2' },
+      B: { accordi: 'Ab | Bb | Gm | Cm | Fm | Cm | D7 | G7', sotto: '135/6 ./2', basso: '1 1 8 1 5 1 8 1', colpi: { cassa: 'x...x...x...x...', rullante: '....x.......x.xx', piatto: 'x.o.o.o.o.o.o.o.' },
+        voce: 'c6/3 ab5 eb5/4 | d6/3 bb5 f5/4 | bb5/2 g5/2 d5/2 g5/2 | eb5/2 g5/2 c6/4 | ab5 g5 f5 c5 f5/4 | g5 f5 eb5 c5 eb5/4 | f#5/2 a5/2 c6/2 a5/2 | b5/4 g5/2 f5/2' },
+    },
+    varianti: {
+      fucina: { trasponi: -3, tempo: 144, strumenti: { voce: { suono: 'corno', volume: 1.2 } }, colpi: { incudine: 'x...o.x...x.o...' } },
+      arena: { trasponi: 2, tempo: 156, strumenti: { voce: { suono: 'tromba' } }, colpi: { mani: '....x..x....x...' } },
+      castello: { trasponi: 1, strumenti: { voce: { suono: 'carillon', volume: 1.4 }, sotto: { suono: 'violino', da: 'g4', volume: 0.7 } } },
+      osservatorio: { trasponi: -2, strumenti: { voce: { suono: 'quadra', volume: 1.1 }, sotto: { suono: 'gocce', da: 'g4', volume: 1 } }, colpi: { ticchettio: 'x.o.x.o.x.o.x.o.' } },
+    } },
+
+  bossCripta: { tempo: 156, misura: 8, forma: 'A A B', daCapo: true,
+    strumenti: { voce: { suono: 'organo', volume: 1.5 }, archi: { suono: 'organo', da: 'a3', volume: 0.42 }, clave: { suono: 'pizzico', da: 'd4', volume: 0.8 }, basso: { suono: 'bassoDuro', da: 'd2', volume: 1.1 } },
+    parti: {
+      A: { accordi: 'Dm | Bb | Gm | A | Dm | F | Gm | A', archi: '135/8', clave: '1 5 3 5 8 5 3 5', basso: '1 1 8 1 1 8 1 5', colpi: { cassa: 'x...x...x...x...', rullante: '....x.......x..o', piatto: 'x.o.o.o.o.o.o.o.' },
+        voce: 'a4 d5 e5 f5 a5/2 f5/2 | g5 f5 d5 bb4 d5/4 | bb4 d5 g5 a5 bb5/2 g5/2 | a5 g5 e5 c#5 e5/4 | a4 d5 e5 f5 a5/2 d6/2 | c6/2 a5 c6 f5/4 | bb5 a5 g5 f5 g5/2 bb5/2 | a5/4 c#6/2 e5/2' },
+      B: { accordi: 'Bb | C | Am | Dm | Gm | Dm | E7 | A7', archi: '135/8', clave: '8 5 3 5 8 5 3 5', basso: '1/2 1 1 5/2 8/2', colpi: { cassa: 'x.....x.x.....x.', rullante: '....x.......x.xx', piatto: 'x...o...o...o...' },
+        voce: 'd6/4 bb5/2 f5/2 | e6/3 c6 g5/4 | c6/2 a5 c6 e5/4 | f5/2 a5/2 d6/4 | bb5 a5 g5 d5 g5/4 | a5 g5 f5 d5 f5/4 | g#5/2 b5/2 e5/2 g#5/2 | a5/2 c#6/2 e6/2 c#6/2' },
+    } },
+
+  bossFucina: { tempo: 116, misura: 8, forma: 'A A B', daCapo: true,
+    strumenti: { voce: { suono: 'corno', volume: 1.25 }, sega: { suono: 'quadra', da: 'e3', volume: 0.55 }, basso: { suono: 'bassoDuro', da: 'e2', volume: 1.25 } },
+    parti: {
+      A: { accordi: 'Em | Em | F | Em | Em | G | F#dim | B7', sega: '1 1 5 1 1 5 1 1', basso: '1/2 1/1 1/1 1/2 5/2', colpi: { cassa: 'x..x..x.x..x..x.', rullante: '........x.......', incudine: 'x...x...x...x.o.', piatto: 'o.ooo.ooo.ooo.oo' },
+        voce: 'e4 . e4 . g4/2 f4/2 | e4/3 b3 e4/4 | f4 . f4 . a4/2 c5/2 | b4/3 a4 g4/4 | b3 e4 f#4 g4 b4/2 e5/2 | d5/3 b4 g4/4 | c5/2 a4/2 f#4/2 a4/2 | b4/2 d#5/2 f#5/4' },
+      B: { accordi: 'Am | Em | C | B7 | Am | Em | F | B7', sega: '1 5 8 5 1 5 8 5', basso: '1 1 1 1 5 5 1 1', colpi: { cassa: 'x...x...x...x...', rullante: '....x.......x.oo', incudine: 'x.......x.......', piatto: 'o.ooo.ooo.ooo.oo' },
+        voce: 'c5/2 e5 c5 a4/4 | b4/2 e5 b4 g4/4 | e5/2 g5 e5 c5/4 | d#5/2 f#5/2 b4/4 | a5/2 g5 e5 c5/2 e5/2 | g5/2 f#5 e5 b4/4 | a4 c5 f5 a5 c6/2 a5/2 | b5/4 a5/2 f#5/2' },
+    } },
+
+  bossArena: { tempo: 160, misura: 8, forma: 'A A B', daCapo: true,
+    strumenti: { voce: { suono: 'tromba', volume: 1.1 }, chitarra: { suono: 'liuto', da: 'e3', volume: 0.55 }, basso: { suono: 'basso', da: 'e2' } },
+    parti: {
+      A: { accordi: 'E | F | G | F | E | Am | F | E', chitarra: '135 135 . 135 135 . 135 135', basso: '1/3 1/3 5/2', colpi: { cassa: 'x.....x.....x...', rullante: 'o.o.o.x.o.o.x.oo', mani: 'x.....x.....x.x.' },
+        voce: 'e5 f5 g#5 a5 b5/2 g#5/2 | a5 g5 f5 e5 c5/4 | b5/2 d6 b5 g5/2 b5/2 | c6 b5 a5 g5 f5/4 | e5 f5 g#5 b5 e6/2 b5/2 | c6/2 e6 c6 a5/4 | a5 g5 f5 a5 c6/2 a5/2 | g#5/3 f5 e5/4' },
+      B: { accordi: 'Am | G | F | E | Am | G | F | E', chitarra: '135/2 135 135 135/2 135 135', basso: '1 1 5 1 1 5 1 5', colpi: { cassa: 'x...x...x...x...', rullante: '....x..x....x.xx', mani: '..x...x...x...x.' },
+        voce: 'e5 a5 b5 c6 e6/4 | d6 b5 a5 b5 g5/4 | c6 a5 g5 a5 f5/4 | b5 g#5 f5 g#5 e5/4 | e5 a5 b5 c6 e6/2 c6/2 | b5/2 d6/2 g5/4 | a5/2 c6/2 f5/2 a5/2 | g#5/2 b5/2 e6/4' },
+    } },
+
+  bossCastello: { tempo: 176, misura: 6, forma: 'A B A2 B2', daCapo: true,
+    strumenti: { voce: { suono: 'carillon', volume: 1.2 }, doppio: { suono: 'violino', volume: 1.3 }, vetri: { suono: 'gocce', da: 'g#4', volume: 0.8 }, archi: { suono: 'violino', da: 'g#3', volume: 0.6 }, basso: { suono: 'bassoDuro', da: 'e2' } },
+    parti: {
+      A: { accordi: 'C#m | A | F#m | G#7 | C#m | E | F#m | G#7', archi: './2 135 . 135 .', basso: '1/2 5 . 5 .', vetri: '1 5 3 5 8 5', colpi: { cassa: 'x...........', rullante: '....o...o...' },
+        voce: 'g#5/2 c#6 d#6 e6/2 | c#6/2 a5/2 e5/2 | c#6/2 f#5 g#5 a5/2 | g#5/2 d#5/2 c5/2 | g#5/2 c#6 d#6 e6/2 | b5/2 e6/2 g#5/2 | a5/2 c#6/2 f#6/2 | d#6/4 c6/2' },
+      B: { accordi: 'A | B | G#m | C#m | F#m | D#dim | G#7 | G#7', archi: './2 135 . 135 .', basso: '1/2 5 . 5 .', vetri: '8 5 3 5 8 5', colpi: { cassa: 'x.....x.....', rullante: '....o...o.o.' },
+        voce: 'c#6/3 b5 a5/2 | d#6/3 c#6 b5/2 | b5/2 d#6/2 g#5/2 | c#6/2 e6/2 g#5/2 | a5/2 g#5 f#5 c#5/2 | f#5/2 a5/2 d#6/2 | c6/2 d#6/2 g#5/2 | f#5/2 d#5/2 c5/2' },
+      A2: { accordi: 'C#m | A | F#m | G#7 | C#m | E | F#m | G#7', archi: './2 135 . 135 .', basso: '1 1 5 1 5 1', vetri: '1 5 3 5 8 5', colpi: { cassa: 'x.....x.....', rullante: '....x...x...', piatto: 'x.o.o.o.o.o.' },
+        doppio: 'g#4/2 c#5 d#5 e5/2 | c#5/2 a4/2 e4/2 | c#5/2 f#4 g#4 a4/2 | g#4/2 d#4/2 c4/2 | g#4/2 c#5 d#5 e5/2 | b4/2 e5/2 g#4/2 | a4/2 c#5/2 f#5/2 | d#5/4 c5/2',
+        voce: 'g#5/2 c#6 d#6 e6/2 | c#6/2 a5/2 e5/2 | c#6/2 f#5 g#5 a5/2 | g#5/2 d#5/2 c5/2 | g#5/2 c#6 d#6 e6/2 | b5/2 e6/2 g#5/2 | a5/2 c#6/2 f#6/2 | d#6/4 c6/2' },
+      B2: { accordi: 'A | B | G#m | C#m | F#m | D#dim | G#7 | G#7', archi: './2 135 . 135 .', basso: '1 1 5 1 5 1', vetri: '8 5 3 5 8 5', colpi: { cassa: 'x.....x.....', rullante: '....x...x.xx', piatto: 'x.o.o.o.o.o.' },
+        doppio: 'c#5/3 b4 a4/2 | d#5/3 c#5 b4/2 | b4/2 d#5/2 g#4/2 | c#5/2 e5/2 g#4/2 | a4/2 g#4 f#4 c#4/2 | f#4/2 a4/2 d#5/2 | c5/2 d#5/2 g#4/2 | f#4/2 d#4/2 c4/2',
+        voce: 'c#6/3 b5 a5/2 | d#6/3 c#6 b5/2 | b5/2 d#6/2 g#5/2 | c#6/2 e6/2 g#5/2 | a5/2 g#5 f#5 c#5/2 | f#5/2 a5/2 d#6/2 | c6/2 d#6/2 g#5/2 | f#5/2 d#5/2 c5/2' },
+    } },
+
+  bossOsservatorio: { tempo: 148, misura: 8, forma: 'A A B', daCapo: true,
+    strumenti: { voce: { suono: 'lama', volume: 1.15 }, stelle: { suono: 'gocce', da: 'f4' }, archi: { suono: 'tappeto', da: 'f3', volume: 1.6 }, basso: { suono: 'bassoDuro', da: 'eb2', volume: 1.1 } },
+    parti: {
+      A: { accordi: 'Fm | Db | Ab | Eb | Fm | Db | Bbm | C7', stelle: '8 5 3 5 8 5 3 5', archi: '135/8', basso: '1 1 8 1 1 8 1 1', colpi: { cassa: 'x.....x.x.....x.', rullante: '....x.......x...', ticchettio: 'x.o.x.o.x.o.x.o.' },
+        voce: 'c5 f5 g5 ab5 c6/4 | db6/2 c6 ab5 f5/4 | eb5 ab5 bb5 c6 eb6/4 | db6/2 bb5 g5 eb5/4 | c5 f5 g5 ab5 c6/2 f6/2 | f6/2 db6 ab5 f5/4 | db6 c6 bb5 f5 bb5/2 db6/2 | c6/4 g5/2 e5/2' },
+      B: { accordi: 'Db | Eb | Cm | Fm | Db | Eb | C7 | C7', stelle: '1 3 5 8 5 3 5 8', archi: '135/8', basso: '1/2 1 1 5/2 8/2', colpi: { cassa: 'x...x...x...x...', rullante: '....x.......x.xx', piatto: 'x.......o.......', ticchettio: 'x.o.x.o.x.o.x.o.' },
+        voce: 'f5/2 ab5/2 db6/4 | g5/2 bb5/2 eb6/4 | eb6/2 c6 g5 eb5/4 | c6/2 ab5 f5 c5/4 | ab5 db6 f6 db6 ab5/4 | bb5 eb6 db6 bb5 g5/4 | e5 g5 bb5 g5 c6/2 bb5/2 | g5/2 e5/2 c5/4' },
+    } },
+
+  // Il piano senza nemici: un falò
+  riposo: { tempo: 74, misura: 8, forma: 'A B',
+    strumenti: { voce: { suono: 'flauto', volume: 0.9 }, chitarra: { suono: 'chitarra', da: 'e2' }, archi: { suono: 'tappeto', da: 'f3', volume: 0.7 } },
+    parti: {
+      A: { accordi: 'F | C | Dm | Bb | F | C | Bb | C', chitarra: '1 5 8 0 8 5 8 5', archi: '135/8',
+        voce: './2 c5/2 f5/2 g5/2 | e5/6 c5/2 | ./2 d5/2 f5/2 a5/2 | g5/2 f5/2 d5/4 | ./2 c5/2 f5/2 a5/2 | g5/6 e5/2 | f5/2 d5/2 bb4/2 d5/2 | c5/8' },
+      B: { accordi: 'Dm | Am | Bb | F | Gm | Dm | Bb | C', chitarra: '1 5 8 0 8 5 8 5', archi: '135/8',
+        voce: 'a5/4 f5/2 d5/2 | c5/4 e5/4 | d5/2 f5/2 bb5/4 | a5/6 f5/2 | g5/2 bb5/2 d5/4 | f5/4 a5/4 | bb5/2 a5/2 g5/2 f5/2 | g5/8' },
+    } },
+
+  vittoria: { tempo: 116, misura: 8, forma: 'A B', daCapo: true,
+    strumenti: { voce: { suono: 'tromba' }, dolce: { suono: 'flauto', volume: 0.7 }, liuto: { suono: 'liuto', da: 'a3', volume: 0.7 }, archi: { suono: 'tappeto', da: 'a3' }, basso: { suono: 'basso', da: 'e2', volume: 0.7 } },
+    parti: {
+      A: { accordi: 'D | G | A | D | Bm | G | A | D', archi: '135/8', liuto: '1 5 8 5 0 5 8 5', basso: '1/3 1 5/2 1/2', colpi: { cassa: 'x.......x.......', rullante: '....o.oox...o.oo' },
+        voce: 'a4 a4 d5/2 f#5/2 a5/2 | b5/3 a5 g5/4 | a5 b5 c#6/2 a5/2 e5/2 | f#5/4 d5/4 | d6/3 c#6 b5/2 f#5/2 | g5/2 b5/2 d6/4 | c#6/2 b5/2 a5/2 e5/2 | d5/8' },
+      B: { accordi: 'G | D | Em | Bm | G | D | Em | A', archi: '135/8', liuto: '1 5 8 5 0 5 8 5', basso: '1/4 5/4',
+        dolce: 'b5/3 a5 g5/2 d5/2 | f#5/3 g5 a5/4 | g5/3 f#5 e5/2 b4/2 | d5/4 f#5/4 | g5/2 a5/2 b5/2 d6/2 | a5/4 f#5/4 | g5/2 e5/2 b5/2 g5/2 | a5/4 e5/4' },
+    } },
+
+  sconfitta: { tempo: 66, misura: 8, forma: 'A', daCapo: true,
+    strumenti: { voce: { suono: 'violino', volume: 1.5 }, arpa: { suono: 'gocce', da: 'd4', volume: 0.8 }, archi: { suono: 'tappeto', da: 'g3' }, basso: { suono: 'basso', da: 'd2', volume: 0.6 } },
+    parti: { A: { accordi: 'Dm | Bb | Gm | A | Dm | F | Gm,A | Dm', archi: '135/4 135/4', basso: '1/4 1/4', arpa: '8 . 5 . 3 . 5 .',
+      voce: 'f5/2 e5/2 d5/2 a4/2 | bb4/4 d5/4 | g4/2 bb4/2 a4/2 g4/2 | a4/8 | f5/2 e5/2 d5/2 a4/2 | c5/4 f5/4 | d5/2 bb4/2 c#5/2 e5/2 | d5/8' } } },
+};
+
+/* Che brano va in ogni sezione. luoghi: le mappe del borgo; pagine: le schermate che hanno una musica loro (le altre tengono quella di dove si è).
+   zone: scontri, e boss dell'ultimo piano. Una zona nuova vuole qui la sua voce; il guardiano la suona come dice "varianti", se c'è */
+const SCALETTA = {
+  luoghi: { borgo: 'borgo', negozio: 'negozio', emporio: 'negozio', casa: 'casa', casetta: 'casetta' },
+  pagine: { titolo: 'titolo', nuova: 'titolo', negozio: 'negozio', fabbro: 'fabbro', albero: 'albero', torre: 'porta', daUno: 'porta', riposo: 'riposo', potenzia: 'riposo' },
+  zone: {
+    cripta: { scontro: 'cripta', boss: 'bossCripta' }, fucina: { scontro: 'fucina', boss: 'bossFucina' }, arena: { scontro: 'arena', boss: 'bossArena' },
+    castello: { scontro: 'castello', boss: 'bossCastello' }, osservatorio: { scontro: 'osservatorio', boss: 'bossOsservatorio' },
+  },
+  attutite: ['buff', 'buffPresi'],            // si sente ancora lo scontro, come da dietro una porta
+};
+
+if (typeof module !== 'undefined') module.exports = { SUONI, BRANI, SCALETTA };

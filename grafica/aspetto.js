@@ -362,7 +362,7 @@ const ASPETTO = {
   parata: { largo: 440, alta: 104, fiala: 20, sporge: 9, fermo: 420, vuoto: 0x3d5a34, centro: 0x9be86c, riflesso: 0x7fae5e },
 
   icone: { foglio: 'segnaposto/icone.png', largo: 13, alto: 13,
-           nomi: ['mischia', 'tiro', 'carica', 'altro', 'scudo', 'marchio', 'punto', 'puntoVuoto', 'turno', 'schermo', 'oro', 'essenza', 'cura', 'benedizione', 'buff', 'calore', 'matita', 'provoca', 'granito', 'pubblico', 'sfida', 'schiena', 'vetro', 'lame', 'agguato', 'raffica', 'braci', 'pala', 'cupola', 'stella', 'parata', 'filo', 'conto'] },
+           nomi: ['mischia', 'tiro', 'carica', 'altro', 'scudo', 'marchio', 'punto', 'puntoVuoto', 'turno', 'schermo', 'oro', 'essenza', 'cura', 'benedizione', 'buff', 'calore', 'matita', 'provoca', 'granito', 'pubblico', 'sfida', 'schiena', 'vetro', 'lame', 'agguato', 'raffica', 'braci', 'pala', 'cupola', 'stella', 'parata', 'filo', 'conto', 'musica', 'muto'] },
 
   // Lo skill tree. tab: altezza delle tab, anche nel negozio; sotto e lato: spazio per la spiegazione del nodo, in verticale e in orizzontale;
   // largo, passo e fianco: misura di un nodo, distanza da quello sotto e da quello accanto; icone: una per nodo, tranne quelli di sole statistiche

@@ -78,6 +78,18 @@ Alla porta della torre, quando c'è qualcosa da scegliere. A sinistra c'è la to
 - Finestre accese e stendardo segnano i boss battuti. Davanti alla porta c'è la squadra che sta per entrare.
 - I pezzi sono quelli della schermata del titolo. Una zona nuova compare da sola: le servono `breve` nei testi della regione, il suo piano in `pianiRegione` e lo stendardo in `torreCapi`. Le misure sono in `torre`, dentro `aspetto.js`.
 
+## Musica ed effetti
+
+Nessun file audio: brani ed effetti sono scritti a numeri e note, e il gioco li suona da solo in stile chiptune.
+
+- Ogni sezione ha il suo brano: titolo, borgo, casa blu, casetta, negozio, fabbro, skill tree, porta della torre, prima scena di una zona, scontri e boss di ogni zona, riposo, vittoria e sconfitta. Il tema dei guardiani è uno, suonato in modo diverso in ogni zona. Quale va dove lo dice `SCALETTA`, in fondo a `brani.js`.
+- Mentre si sceglie un buff lo scontro si sente ancora, attutito.
+- La musica del borgo perde uno strumento ogni due regioni finite, come dice il documento di design: `varianti` di `borgo`.
+- Il volume di musica ed effetti è nelle Impostazioni e nel Menu. La nota sul titolo e nella pagina dei buff presi spegne tutto, come il tasto M. La scelta resta nel browser, fuori dal salvataggio.
+- Il browser fa partire il suono solo dopo il primo tocco o tasto.
+
+Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un effetto dentro `strati` in `sintesi.js`. Una zona nuova vuole la sua voce in `SCALETTA` con il brano degli scontri e quello del boss; un evento nuovo dello scontro vuole il suo effetto in `EVENTI`, dentro `effetti.js`.
+
 ## Salvataggi
 
 - Il testo salvato è lo stesso del prototipo, quindi un file creato con "Salva su file" passa da una versione all'altra.
@@ -102,6 +114,10 @@ Alla porta della torre, quando c'è qualcosa da scegliere. A sinistra c'è la to
 | `mattoni.js` | Scritte, riquadri, icone e barre, usati da pannello e schermate |
 | `pannello.js` | Interfaccia dello scontro: vita, turni, intenzioni, punti, energia |
 | `schermate.js` | Pulsanti del titolo, menu, negozio, skill tree, buff e le altre pagine |
+| `brani.js` | Le note di ogni brano, gli strumenti e dove va ogni brano |
+| `effetti.js` | Percussioni ed effetti sonori, e quale suona a ogni evento |
+| `sintesi.js` | Dalle note al suono, senza toccare la pagina |
+| `musica.js` | Volumi, cambio di brano, effetti |
 | `salvataggio.js` | Progressi nel browser e su file |
 | `prova.js` | `?prova`: entrare subito nel Castello con l'Assassino, senza toccare i salvataggi |
 | `drive.js` | Autosave su Google Drive: quando salvare e quale salvataggio tenere |

@@ -98,6 +98,7 @@ class Schermate extends Phaser.Scene {
     this.torreVista.ignore([this.cornice.fondo, this.cornice.pezzi, this.corpo.fondo, this.corpo.pezzi, this.spiegazione.fondo, this.spiegazione.pezzi]);
     for (const c of [this.cameras.main, this.taglio, this.sopra]) c.ignore([this.quadro.fondo, this.quadro.pezzi]);
     this.creaTocchi();
+    Suono.cambiato = () => { if (['titolo', 'menu', 'buffPresi'].includes(this.luogo)) this.rifai(); };   // accesa o spenta con il tasto M
     this.partita.avvia(this);
   }
 
@@ -123,7 +124,7 @@ class Schermate extends Phaser.Scene {
       const { x, y, width, height } = this.taglio;
       const dentro = p.x >= x && p.x < x + width && p.y >= y && p.y < y + height;
       const t = this.cornice.tocca(p.x, p.y) || (dentro && this.corpo.tocca(p.x - x, p.y - y + this.scorre));
-      if (t) t.azione();
+      if (t) Effetti.tocco(t.azione);
     });
     this.input.on('wheel', (p, sopra, dx, dy) => { if (this.luogo) this.vaiA(this.scorre + Math.sign(dy) * 42); });
     this.input.keyboard?.on('keydown-ESC', e => { if (!this.indietro && !this.spiegazione.aperta || this.tasto === e) return; this.tasto = e; this.spiegazione.aperta ? this.spiegazione.chiudi() : this.indietro(); });
@@ -137,7 +138,7 @@ class Schermate extends Phaser.Scene {
     if (passo) return this.indica((this.voce + passo + quante) % quante);
     if (!['Enter', ' '].includes(e.key)) return;
     this.tasto = e;                           // il borgo non deve leggere lo stesso tasto
-    this.voci[this.voce].azione();
+    Effetti.tocco(this.voci[this.voce].azione);
   }
   // Davanti alla torre le frecce salgono e scendono di un piano, Invio entra
   tastoTorre(e) {
@@ -266,7 +267,8 @@ class Schermate extends Phaser.Scene {
       righe.forEach((r, i) => c.centrata(x, Y + 7 + i * 14, largo, r, detto.male ? C.male : C.bene));
     }
     c.bottone(F.largo - 40, 4, 36, 30, TESTI[p.lingua].sigla, () => p.cambiaLingua());
-    if (document.fullscreenEnabled) c.bottone(F.largo - 80, 4, 36, 30, '', schermoIntero, { icona: 'schermo' });
+    c.bottone(F.largo - 80, 4, 36, 30, '', () => this.commutaSuono(), { icona: Suono.zitto ? 'muto' : 'musica' });
+    if (document.fullscreenEnabled) c.bottone(F.largo - 120, 4, 36, 30, '', schermoIntero, { icona: 'schermo' });
     this.taglia(0, 0, 1, 1, 0);
   }
   nuova(f, p) {
@@ -279,6 +281,8 @@ class Schermate extends Phaser.Scene {
       f.fila([{ testo: this.v('annulla'), azione: () => this.vai('titolo') }, { testo: this.v('esporta'), azione: () => this.esporta() }, { testo: t('nuovaSi'), pericolo: true, azione: () => p.nuova() }], 40);
     }, 'titolo');
   }
+
+  commutaSuono() { Suono.commuta(); this.rifai(); }
 
   // --- Menu -------------------------------------------------------------
   v(chiave, valori) { return this.partita.t('villaggio.' + chiave, valori); }
@@ -293,6 +297,12 @@ class Schermate extends Phaser.Scene {
         () => f.carta({ titolo: this.v('personaggi'), righe: [p.t('grafica.personaggiTesto')], minimo: 58, azione: () => this.vai('eroi') }),
         () => f.carta({ titolo: this.v('equip'), righe: [this.v('equipTesto')], minimo: 58, azione: () => this.vai('equip') }),
         ...(inCorso ? [() => f.carta({ titolo: this.v('abbandona'), righe: [this.v('contenutoRun', { piano: p.stato.piano })], minimo: 58, azione: () => this.vai('abbandona') })] : [])], 200);
+      f.y += 4;
+      for (const chi of ['musica', 'effetti']) {
+        f.paragrafo(p.t('grafica.suono.' + chi), undefined, true);
+        f.fila(Suono.LIVELLI.map((_, i) => ({ testo: p.t(`grafica.suono.livelli.${i}`), vivo: i === Suono.livello(chi), azione: () => { Suono.volume(chi, i); this.rifai(); } })));
+      }
+      if (!p.borgo.tocca) f.paragrafo(p.t('grafica.suono.tasto'), undefined, true);
       f.y += 4;
       f.paragrafo(this.v('fileTesto'), undefined, true);
       f.fila([{ testo: this.v('esporta'), azione: () => this.esporta() }, { testo: this.v('importa'), azione: async () => {
@@ -354,7 +364,7 @@ class Schermate extends Phaser.Scene {
         if (!g.iniziale) righe.push(this.v('daMettere', { base: p.t('gear.' + R.gearIniziale(eroe, g.slot)) }));
         f.carta({ titolo: `${p.t('gear.' + id)} (${p.t('slot.' + g.slot)})`, righe, spenta: manca > 0, fatta: !prossimo,
           stato: !prossimo ? this.v(massimo > 1 ? 'preso' : 'posseduto') : manca > 0 ? this.v('manca', { prezzo: prossimo.prezzo, manca }) : this.v('compra', prossimo),
-          azione: () => { if (R.compra(pr, id)) { p.salva(); this.rifai(); } } });
+          azione: () => { if (R.compra(pr, id)) { Effetti.fai('compra'); p.salva(); this.rifai(); } } });
       }), 190);
       const presi = R.uniciPresi(pr);
       for (const id of R.regioniAperte(pr)) {
@@ -372,7 +382,7 @@ class Schermate extends Phaser.Scene {
         this.intestazione(f, eroe);
         f.carta({ titolo: this.v('tempra'), righe: [this.v('livello', { livello, massimo }), this.v('ora', { effetti: dice(livello) }), ...(prossima ? [this.v('prossimo', { effetti: dice(livello + 1) })] : [])],
           spenta: manca > 0, fatta: !prossima, stato: !prossima ? this.v('preso') : manca > 0 ? this.v('manca', { prezzo: prossima.prezzo, manca }) : this.v('compra', prossima),
-          azione: () => { if (R.tempra(pr, eroe)) { p.salva(); this.rifai(); } } });
+          azione: () => { if (R.tempra(pr, eroe)) { Effetti.fai('compra'); p.salva(); this.rifai(); } } });
       }));
       f.paragrafo(this.v('fabbroNota'));
     });
@@ -506,7 +516,7 @@ class Schermate extends Phaser.Scene {
     const { partita: p } = this, pr = p.progressi, { costo, regione, stat } = D.nodi[id], prima = R.nodoPrecedente(id), fatta = pr.nodi.includes(id), chiuso = prima && !pr.nodi.includes(prima), manca = costo - pr.essenza, pronto = R.sbloccabile(pr, id);
     f.carta({ titolo: p.t(`nodi.${id}.nome`), mosse: true, righe: [{ testo: p.t(`nodi.${id}.testo`, R.valoriNodo(id)), colore: ASPETTO.colori.testo }], icona: stat ? null : ASPETTO.albero.icone[id] || 'altro', fatta, spenta: !fatta && !pronto,
       stato: fatta ? this.v('sbloccato') : !R.nodoAperto(pr, id) ? this.v('richiedeRegione', { regione: p.nomeRegione(regione) }) : chiuso ? this.v('richiede', { nodo: p.t(`nodi.${prima}.nome`) }) : manca > 0 ? this.v('mancaEssenza', { costo, manca }) : '' });
-    if (pronto) f.bottone(f.x, f.y, f.largo, 40, this.v('sblocca', { costo }), () => { if (R.sblocca(pr, id)) { p.salva(); this.rifai(); } }, { vivo: true, icona: 'essenza' });
+    if (pronto) f.bottone(f.x, f.y, f.largo, 40, this.v('sblocca', { costo }), () => { if (R.sblocca(pr, id)) { Effetti.fai('sblocca'); p.salva(); this.rifai(); } }, { vivo: true, icona: 'essenza' });
   }
 
   // Scelta del protagonista: prima della prima run, poi quando si vuole
@@ -680,14 +690,14 @@ class Schermate extends Phaser.Scene {
       f.titolo(R.pianoAttuale(stato).raro ? p.t('ui.guardianoVinto') : p.t('ui.pianoSuperato', { piano: stato.piano }));
       if (stato.saliti) f.paragrafo(p.t('ui.livelloSu', { livello: stato.livello }), ASPETTO.colori.oro, true);
       f.colonne(stato.offerta.map(id => () => f.carta({ mosse: true, titolo: p.t(`buff.${id}.nome`), icona: 'buff', righe: [{ testo: p.t(`buff.${id}.testo`, R.valoriBuff(stato, id)), colore: ASPETTO.colori.testo }], minimo: p.stanza.formato.largo > 400 ? 104 : 62,
-        azione: () => { if (R.scegliBuff(stato, id)) { p.incassa([]); p.piano(); } } })), 160 + (p.stanza.formato.largo < 400) * 100);
+        azione: () => { if (R.scegliBuff(stato, id)) { Effetti.fai('buff'); p.incassa([]); p.piano(); } } })), 160 + (p.stanza.formato.largo < 400) * 100);
       f.paragrafo(p.t('ui.recupero', { elenco: stato.eroi.map(e => `${p.nome(e.id)} ${e.pvPrima} → ${e.pv}`).join(', ') }), undefined, true);
       f.paragrafo(this.v('finora', R.totaleGuadagni(stato)), undefined, true);
     });
   }
   riposo(f, p) {
     const { stato } = p, scelte = R.potenziabili(stato), percento = Math.round(D.generali.curaRiposo * 100);
-    const fatto = (...scelta) => { if (R.riposa(stato, ...scelta)) { p.incassa([]); p.piano(); } };
+    const fatto = (...scelta) => { if (R.riposa(stato, ...scelta)) { Effetti.fai('cura'); p.incassa([]); p.piano(); } };
     this.finestra(() => {
       f.titolo(p.t('ui.riposo', { piano: stato.piano }));
       f.paragrafo(p.t('ui.riposoTesto', { elenco: stato.eroi.map(e => `${p.nome(e.id)} ${e.pv}/${e.pvMax}`).join(', ') }), undefined, true);
@@ -702,7 +712,7 @@ class Schermate extends Phaser.Scene {
       f.titolo(p.t('ui.potenziaTitolo'));
       f.colonne(R.potenziabili(stato).map(id => () => f.carta({ mosse: true, titolo: p.t(`buff.${id}.nome`), icona: 'buff',
         righe: [false, true].map(dopo => ({ testo: p.t(dopo ? 'ui.dopo' : 'ui.prima', { testo: p.t(`buff.${id}.testo`, R.valoriBuff(stato, id, dopo)) }), colore: dopo ? ASPETTO.colori.bene : ASPETTO.colori.tenue })),
-        azione: () => { if (R.riposa(stato, 'potenzia', id)) { p.incassa([]); p.piano(); } } })), 180);
+        azione: () => { if (R.riposa(stato, 'potenzia', id)) { Effetti.fai('buff'); p.incassa([]); p.piano(); } } })), 180);
       f.fila([{ testo: p.t('ui.indietro'), azione: () => this.vai('riposo') }]);
     });
     this.indietro = () => this.vai('riposo');
@@ -713,7 +723,7 @@ class Schermate extends Phaser.Scene {
       f.titolo(p.t('grafica.buffPresi'));
       if (!stato.buff.length) f.paragrafo(p.t('ui.nessunBuff'), undefined, true);
       f.colonne(stato.buff.map(id => () => f.carta({ mosse: true, titolo: p.t(`buff.${id}.nome`) + (stato.potenziati.includes(id) ? ' +' : ''), icona: 'buff', righe: [p.t(`buff.${id}.testo`, R.valoriBuff(stato, id))] })), 180);
-      f.fila([{ testo: this.v('indietro'), azione: () => p.esci() }, { testo: p.t('grafica.continua'), vivo: true, azione: () => this.chiudi() }]);
+      f.fila([{ testo: this.v('indietro'), azione: () => p.esci() }, { testo: '', icona: Suono.zitto ? 'muto' : 'musica', azione: () => this.commutaSuono() }, { testo: p.t('grafica.continua'), vivo: true, azione: () => this.chiudi() }]);
     });
     this.indietro = () => this.chiudi();
   }
