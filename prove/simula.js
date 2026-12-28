@@ -153,6 +153,18 @@ const CASI = (R, regione = 'cripta') => ({
       'tutto + forgia': progressi(R, 4, TUTTI, tutti(conArmi(4, soglie[8]), indossa(R, 'piastra', 2), ...unici(1), temprati(3))),
     };
   },
+  // Al livello 10, con tutto il gear comprato durante l'Arena: qui di nuovo c'è solo la forgia. arrivo: chi ha appena battuto la Campionessa. metà: John e Jane temprati
+  // fino in fondo, gli altri una volta. tutto: tutti i nodi aperti e la tempra intera; senza forgia, lo stesso ma mai temprato
+  castello: () => {
+    const gear = [conArmi(4, soglie[8]), indossa(R, 'piastra', 2), indossa(R, 'veloRe', 3), indossa(R, 'vesteBrace', 2)], nodi = metàNodi('castello', 'granitoTriplo');
+    const coppia = p => { p.tempra = { lui: 3, lei: 3, chierica: 1, pietra: 1 }; };
+    return {
+      'arrivo': progressi(R, 4, nodi, tutti(...gear)),
+      'metà': progressi(R, 4, nodi, tutti(...gear, coppia)),
+      'tutto senza forgia': progressi(R, 4, aperti('castello'), tutti(...gear)),
+      'tutto': progressi(R, 4, aperti('castello'), tutti(...gear, temprati(3))),
+    };
+  },
 })[regione]();
 
 // Una carriera intera: compra appena può la cosa meno cara, riparte sempre dal 6 quando si può
