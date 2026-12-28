@@ -676,7 +676,7 @@ class Schermate extends Phaser.Scene {
     this.pagina(this.v('daDove'), () => {
       f.largo = lato - 16;
       if (zona === 'ondate') this.sotterranei(f, p, sotto);
-      else f.carta({ titolo: p.nomeRegione(zona), mosse: true, righe: [p.t(`regioni.${zona}.testo`), ...(da?.regione === zona ? [] : [this.v('daUnoTesto')])] });
+      else f.carta({ titolo: p.nomeRegione(zona), mosse: true, righe: [p.t(`regioni.${zona}.testo`), ...(D.regioni[zona].livelloMassimo ? [{ testo: p.t('materiali.capZona', { livello: D.regioni[zona].livelloMassimo }), colore: C.oro }] : []), ...(da?.regione === zona ? [] : [this.v('daUnoTesto')])] });
       if (da?.regione === zona) f.colonne([true, false].map(capo => () => f.carta({
         titolo: this.v(capo ? 'daGuardiano' : 'daUno', { regione: p.nomeRegione(zona), piano: da.piano }), scelta: riparte === capo, azione: () => { this.dalGuardiano = capo; this.rifai(); },
         righe: !capo ? [this.v('daUnoTesto')] : [this.v('daGuardianoTesto', { elenco: this.elencoBuff(da.buff) }), ...(ulti.length > 1 ? [this.v('daGuardianoUlti', { ulti: p.nomeMossa(da.ulti) })] : []),
@@ -829,6 +829,7 @@ class Schermate extends Phaser.Scene {
     this.finestra(() => {
       f.titolo(R.pianoAttuale(stato).raro ? p.t('ui.guardianoVinto') : p.t('ui.pianoSuperato', { piano: stato.piano }));
       if (stato.trovati) f.paragrafo(p.t('materiali.primaVolta', stato.trovati), ASPETTO.colori.oro, true);
+      if (stato.saliti.length) f.paragrafo(p.testoSaliti(stato.saliti), ASPETTO.colori.oro, true);
       f.colonne(stato.offerta.map(id => () => f.carta({ mosse: true, titolo: p.t(`buff.${id}.nome`), icona: 'buff', righe: [{ testo: p.t(`buff.${id}.testo`, R.valoriBuff(stato, id)), colore: ASPETTO.colori.testo }], minimo: p.stanza.formato.largo > 400 ? 104 : 62,
         azione: () => { if (R.scegliBuff(stato, id)) { Effetti.fai('buff'); p.incassa([]); stato.fase === 'percorso' ? this.vai('percorso') : p.piano(); } } })), 160 + (p.stanza.formato.largo < 400) * 100);
       this.portaCamerino(f, p, 'buff');
@@ -845,6 +846,7 @@ class Schermate extends Phaser.Scene {
       if (oro) {
         f.paragrafo(p.t('ui.percorsoOro', { oro }), C.oro, true);
         if (stato.trovati) f.paragrafo(p.t('materiali.primaVolta', stato.trovati), C.oro, true);
+        if (stato.saliti.length) f.paragrafo(p.testoSaliti(stato.saliti), C.oro, true);
       }
       if (strade.length > 1) {
         f.paragrafo(p.t('ui.percorsoTesto'), undefined, true);
@@ -941,6 +943,7 @@ class Schermate extends Phaser.Scene {
       f.titolo(vinto ? p.t(`regioni.${stato.regione}.vittoria`) : p.t('ui.sconfitta', { piano: stato.piano }), vinto ? C.oro : C.male);
       if (vinto) f.paragrafo(p.t('ui.riepilogo', { round: R.roundTotali(stato) }), undefined, true);
       if (vinto && stato.trovati) f.paragrafo(p.t('materiali.primaVolta', stato.trovati), C.oro, true);
+      if (stato.saliti.length) f.paragrafo(p.testoSaliti(stato.saliti), C.oro, true);
       if (nuova) f.paragrafo(this.v('nuovaRegione', { regione: p.nomeRegione(nuova) }) + (R.portaGear(stato.regione) ? ' ' + this.v('gearNuovo') : ''), C.bene, true);
       if (stato.ripartenza) f.paragrafo(this.v('salvatiBuff', { piano: stato.ripartenza.piano }), C.testo, true);
       if (g.pezzo) f.paragrafo(this.v('pezzo', { pezzo: `${p.t('gear.' + g.pezzo)} (${this.effetti(g.pezzo, 1)})` }), C.bene, true);
