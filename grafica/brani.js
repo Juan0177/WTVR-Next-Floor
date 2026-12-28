@@ -202,6 +202,20 @@ const BRANI = {
         voce: 'd6/3 bb5 f5/2 bb5/2 | c6/3 a5 f5/4 | g5 a5 bb5 c6 e6/2 c6/2 | d6/2 a5/2 f5/4 | d6 d6 f6 d6 bb5/2 d6/2 | c6 c6 f6 c6 a5/4 | b5/2 d6/2 g5/2 b5/2 | c6/2 bb5/2 g5/2 e5/2' },
     } },
 
+  // Il corteo che entra in aula: passo lento, ottoni e tamburo. Al secondo giro i corni si uniscono alla tromba
+  tribunale: { tempo: 96, misura: 8, forma: 'A A2 B',
+    strumenti: { voce: { suono: 'tromba', volume: 0.95 }, contro: { suono: 'corno', volume: 0.75 }, ottoni: { suono: 'corno', da: 'e3', volume: 0.4 }, basso: { suono: 'bassoDuro', da: 'c2', volume: 1.1 } },
+    parti: {
+      A: { accordi: 'Cm | Fm | Cm | G | Ab | Fm | Ddim | G7', ottoni: '135/2 . 135 135/2 135/2', basso: '1/3 1 5/2 1/2', colpi: { cassa: 'x.......x.......', tamburo: 'x.....o.x...o...', rullante: '....x.oo....xooo' },
+        voce: 'g4/3 c5 eb5/3 d5 | c5/2 ab4/2 f5/4 | eb5/3 d5 c5/2 g4/2 | b4/2 d5/2 g4/4 | c5/3 eb5 ab5/3 g5 | f5/2 c5/2 ab5/4 | f5/3 ab5 d5/2 f5/2 | g5/3 f5 d5/2 b4/2' },
+      A2: { accordi: 'Cm | Fm | Cm | G | Ab | Fm | Ddim | G7', ottoni: '135/2 . 135 135/2 135/2', basso: '1/3 1 5/2 1/2', colpi: { cassa: 'x.......x.......', tamburo: 'x.....o.x...o...', rullante: 'o.oox.oo....xooo' },
+        contro: 'eb4/4 g4/4 | f4/4 ab4/4 | g4/4 eb4/4 | d4/4 b3/4 | ab4/4 c5/4 | ab4/4 c5/4 | f4/4 ab4/4 | g4/4 f4/4',
+        voce: 'g4/3 c5 eb5/3 d5 | c5/2 ab4/2 f5/4 | eb5/3 d5 c5/2 g4/2 | b4/2 d5/2 g4/4 | c5/3 eb5 ab5/3 g5 | f5/2 c5/2 ab5/4 | f5/3 ab5 d5/2 f5/2 | g5/3 f5 d5/2 b4/2' },
+      B: { accordi: 'Ab | Bb | Eb | Cm | Fm | Cm | Db | G7', ottoni: '135/3 135 135/4', basso: '1/2 1 1 5/2 1/2', colpi: { cassa: 'x.......x.....x.', tamburo: 'x...o...x...o...', rullante: '....x.oo....xoxo', piatto: 'x.......o.......' },
+        contro: 'c5/4 eb5/4 | d5/4 bb4/4 | bb4/4 bb4/4 | c5/4 g4/4 | ab4/4 c5/4 | g4/4 g4/4 | ab4/4 f5/4 | d5/4 b4/4',
+        voce: 'eb5/3 ab5 c6/3 bb5 | bb5/2 f5/2 d5/4 | g5/3 bb5 eb5/2 g5/2 | g5/3 f5 eb5/2 c5/2 | c5/3 f5 ab5/2 c6/2 | c6/2 g5/2 eb5/4 | f5/3 ab5 db6/3 c6 | b5/4 g5/2 d5/2' },
+    } },
+
   // Il tema dei guardiani è uno solo: ogni zona lo suona a modo suo
   guardiano: { tempo: 150, misura: 8, forma: 'A A B', daCapo: true,
     strumenti: { voce: { suono: 'lama', volume: 1.1 }, sotto: { suono: 'corno', da: 'g3', volume: 0.5 }, basso: { suono: 'bassoDuro', da: 'e2', volume: 1.1 } },
@@ -217,6 +231,7 @@ const BRANI = {
       castello: { trasponi: 1, strumenti: { voce: { suono: 'carillon', volume: 1.4 }, sotto: { suono: 'violino', da: 'g4', volume: 0.7 } } },
       osservatorio: { trasponi: -2, strumenti: { voce: { suono: 'quadra', volume: 1.1 }, sotto: { suono: 'gocce', da: 'g4', volume: 1 } }, colpi: { ticchettio: 'x.o.x.o.x.o.x.o.' } },
       teatro: { trasponi: 3, tempo: 158, strumenti: { voce: { suono: 'corno', volume: 1.1 }, sotto: { suono: 'pizzico', da: 'g3', volume: 1 } }, colpi: { mani: '....x.......x...' } },
+      tribunale: { trasponi: -5, tempo: 136, strumenti: { voce: { suono: 'tromba', volume: 1 }, sotto: { suono: 'organo', da: 'g3', volume: 0.9 } }, colpi: { martelletto: 'x...........x...' } },
     } },
 
   bossCripta: { tempo: 156, misura: 8, forma: 'A A B', daCapo: true,
@@ -280,6 +295,23 @@ const BRANI = {
         voce: 'a5/2 c6/2 f6/4 | d6/3 b5 g5/4 | g5 b5 e6 b5 g5/4 | c6/2 b5 a5 e5/4 | f5 a5 d6 a5 f5/2 d6/2 | e6/2 c6/2 a5/4 | f#5 a5 b5 d#6 f#6/2 d#6/2 | e6/4 d6/2 b5/2' },
     } },
 
+  // La sentenza: il martelletto batte dalla prima all'ultima battuta, e a ogni parte si aggiunge qualcuno.
+  // Il motivo del Giudice sale di una quinta e ricade storto (eb bb a gb): lo dice il corno da solo, poi la tromba, poi tutti
+  bossTribunale: { tempo: 120, misura: 8, forma: 'A B A2 C', daCapo: true,
+    strumenti: { cupa: { suono: 'corno', volume: 1.05 }, voce: { suono: 'tromba' }, canne: { suono: 'organo', da: 'eb3', volume: 0.45 }, ottoni: { suono: 'corno', da: 'eb3', volume: 0.45 }, basso: { suono: 'bassoDuro', da: 'eb2', volume: 1.1 } },
+    parti: {
+      A: { accordi: 'Ebm | Ebm | Cb | Bb7 | Ebm | Abm | F7 | Bb7', canne: '135/8', basso: '1/3 1 1/2 5/2', colpi: { martelletto: 'x.......x.......', cassa: 'x.......x.......' },
+        cupa: 'eb4/3 bb4 a4/2 gb4/2 | f4/3 gb4 eb4/4 | eb4/3 b4 bb4/2 gb4/2 | f4/3 ab4 d4/4 | eb4/3 bb4 a4/2 gb4/2 | ab4/3 b4 eb5/4 | eb5/3 c5 a4/2 f4/2 | bb4/4 d5/2 f5/2' },
+      B: { accordi: 'Abm | Db7 | Gb | Cb | Abm | Ebm | F7 | Bb7', canne: '135/8', ottoni: '135/4 135/4', basso: '1/2 1 1 5/2 1/2', colpi: { martelletto: 'x.......x.......', cassa: 'x.....x.x.......', rullante: '....o.......x.oo' },
+        voce: 'eb5/3 ab5 b5/2 ab5/2 | ab5/2 f5/2 db5/4 | db5/3 gb5 bb5/2 gb5/2 | gb5/2 eb5/2 b4/4 | ab4/2 b4/2 eb5/2 ab5/2 | gb5/3 f5 eb5/2 bb4/2 | a4/2 c5/2 eb5/2 a5/2 | ab5/3 f5 d5/2 bb4/2' },
+      A2: { accordi: 'Ebm | Ebm | Cb | Bb7 | Ebm | Abm | F7 | Bb7', canne: '135/8', ottoni: '135/2 . 135 135/2 135/2', basso: '1 1 1 1 5 1 1 5', colpi: { martelletto: 'x.......x.......', cassa: 'x...x...x...x...', rullante: '....x.oo....x.oo', piatto: 'x...o...o...o...' },
+        cupa: 'gb4/4 eb4/4 | bb4/4 gb4/4 | gb4/4 eb4/4 | d4/4 ab4/4 | gb4/4 eb4/4 | ab4/4 b4/4 | a4/4 c5/4 | bb4/4 ab4/4',
+        voce: 'eb5/3 bb5 a5/2 gb5/2 | f5/3 gb5 eb5/4 | eb5/3 b5 bb5/2 gb5/2 | f5/3 ab5 d5/4 | eb5/3 bb5 a5/2 bb5/2 | b5/3 ab5 eb6/4 | eb6/3 c6 a5/2 f5/2 | bb5/4 d6/2 f6/2' },
+      C: { accordi: 'Cb | Db | Ebm | Ebm | Abm | E | Bb7 | Bb7', canne: '135/8', ottoni: '135 135 . 135 135/2 135/2', basso: '1 1 8 1 1 8 5 1', colpi: { martelletto: 'x.......x...x...', cassa: 'x...x...x...x...', rullante: 'o.oox.ooo.oox.xx', piatto: 'x.o.o.o.x.o.o.o.' },
+        cupa: 'eb4/4 gb4/4 | f4/4 ab4/4 | gb4/4 bb4/4 | gb4/4 eb4/4 | eb4/4 ab4/4 | e4/4 ab4/4 | f4/4 ab4/4 | ab4/4 ab4/4',
+        voce: 'gb5/3 b5 eb6/2 b5/2 | f5/3 ab5 db6/2 f6/2 | eb6/3 bb5 a5/2 gb5/2 | eb5/3 bb5 a5/2 gb5/2 | ab5/3 b5 eb6/2 b5/2 | ab5/3 b5 e6/4 | d6/3 bb5 ab5/2 f5/2 | bb5/3 ab5 f5/2 d5/2' },
+    } },
+
   // I Sotterranei: a ogni ondata un po' più veloce e più in alto, come la posta
   ondate: { tempo: 134, misura: 8, forma: 'A A B',
     strumenti: { voce: { suono: 'quadra', volume: 1.1 }, eco2: { suono: 'gocce', da: 'b3', volume: 0.7 }, basso: { suono: 'bassoDuro', da: 'e2' } },
@@ -324,7 +356,7 @@ const SCALETTA = {
   zone: {
     cripta: { scontro: 'cripta', boss: 'bossCripta' }, fucina: { scontro: 'fucina', boss: 'bossFucina' }, arena: { scontro: 'arena', boss: 'bossArena' },
     castello: { scontro: 'castello', boss: 'bossCastello' }, osservatorio: { scontro: 'osservatorio', boss: 'bossOsservatorio' },
-    teatro: { scontro: 'teatro', boss: 'bossTeatro' },
+    teatro: { scontro: 'teatro', boss: 'bossTeatro' }, tribunale: { scontro: 'tribunale', boss: 'bossTribunale' },
   },
   ondate: 'ondate',                          // i Sotterranei, da qualunque zona arrivino i nemici
   attutite: ['buff', 'percorso', 'camerino', 'buffPresi', 'pausa', 'bivio'],          // si sente ancora lo scontro, come da dietro una porta
