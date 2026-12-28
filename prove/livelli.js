@@ -122,9 +122,9 @@ test('salvataggio: livelli e materiali restano, quelli impossibili si rifiutano'
   }
 });
 
-test('salvataggio della versione 21: nessuno perde livelli, e le pergamene dei piani già superati arrivano', () => {
+test('salvataggio della versione 22: nessuno perde livelli, e le pergamene dei piani già superati arrivano', () => {
   const p = progressi(2, q => { q.vinti.beniamino = 1; q.reclute = ['chierica']; q.healer = 'chierica'; }), v = JSON.parse(R.scriviSalvataggio(p, {}, R.iniziaRun(p, 1, false, 'arena')));
-  v.versione = 21;
+  v.versione = 22;
   for (const x of [v.progressi, v.run]) { x.esperienza = 23; for (const k of ['livelli', 'livelliSkill', 'materiali', 'scalati', 'trovati']) delete x[k]; }
   Object.assign(v.run, { livello: 8, saliti: 0 });
   for (const e of v.run.eroi) delete e.livello;

@@ -235,11 +235,12 @@ const CASI = (R, regione = 'cripta') => ({
       'tutto + tratti': progressi(R, 5, aperti('osservatorio'), tutti(conArmi(5, 15, 7), temprati(3), conTratti(R, 3))),
     };
   },
-  // In cinque. arrivo: chi ha appena battuto l'Astronoma, con tutto il gear di prima. metà: tutte le armi nuove, metà nodi e il livello 19. tutto: tutto il gear nuovo, i nodi aperti e il livello 20
+  // In cinque. arrivo: chi ha appena battuto l'Astronoma, con tutto il gear di prima. riferimento: lo stesso con tutto al massimo e un tratto a testa, il giocatore su cui si tara la zona (deciso da Juan). metà: tutte le armi nuove, metà nodi e il livello 19. tutto: tutto il gear nuovo, i nodi aperti e il livello 20
   teatro: () => {
     const nodi = metàNodi('teatro', 'granitoTriplo'), armi = p => { for (const id of NORMALE) if (DATI.gear[id].slot === 'arma') p.gear[id] = 6; };
     return {
       'arrivo': progressi(R, 5, nodi, tutti(conArmi(5, 15, 7), temprati(3))),
+      'riferimento': CASI(R, 'osservatorio')['tutto + 1 tratto'],
       'metà': progressi(R, 5, nodi, tutti(conArmi(6, 18, 8), armi, temprati(3))),
       'tutto': progressi(R, 6, aperti('teatro'), tutti(conArmi(6, 20, 10), temprati(3))),
       'metà + 1 tratto': progressi(R, 5, nodi, tutti(conArmi(6, 18, 8), armi, temprati(3), conTratti(R, 1))),
