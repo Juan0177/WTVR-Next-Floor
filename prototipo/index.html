@@ -144,7 +144,9 @@ const DATI = {
       { nemici: ['bruto', 'spettro', 'negromante'],    vita: 1.2, danno: 1.1 },
       { nemici: ['scheletro', 'arciere', 'negromante'], vita: 1.4, danno: 1.1 },
     ] },
-    { raro: true, gruppi: [                    // raro: la ricompensa è un buff raro. Da qui in poi si riparte dal piano 6
+    // raro: la ricompensa è un buff raro e da qui in poi si riparte dal piano 6.
+    // recupero: parte della vita ripresa a fine piano, anche da chi è caduto (al posto dei valori in "generali")
+    { raro: true, recupero: 1, gruppi: [
       { nemici: ['guardiano'],                         vita: 1.0, danno: 1.0 },
     ] },
     { gruppi: [
@@ -594,10 +596,11 @@ function creaRegole(D) {
       s.fase = 'vittoria';
       return;
     }
+    const { recupero } = D.piani[s.piano - 1];
     for (const e of s.eroi) {
+      const parte = recupero ?? (e.pv > 0 ? G.recuperoTraPiani : G.ritornoCaduti);
       e.pvPrima = e.pv;
-      e.pv = e.pv > 0 ? Math.min(e.pvMax, e.pv + Math.round(e.pvMax * G.recuperoTraPiani))
-                      : Math.round(e.pvMax * G.ritornoCaduti);
+      e.pv = Math.min(e.pvMax, e.pv + Math.round(e.pvMax * parte));
       Object.assign(e, { guardia: false, copertura: false });
     }
     s.offerta = estraiBuff(s);
