@@ -36,6 +36,10 @@ const DATI = {
     caloreMassimo: 5,
     incandescente: 1.25,       // danni subiti da un nemico con il calore al massimo
     pesoRegione: 2,            // i buff della regione in cui si è escono con questo peso, gli altri con peso 1
+    // Livelli del party, uno per tutti: ogni livello dopo il primo aggiunge "crescita" ad attacco, vita, cure, scudi e danni fissi.
+    // Ogni piano superato vale "piano" di esperienza, quello del guardiano "guardiano". soglie: esperienza per i livelli 2, 3, 4...
+    // Si guadagna solo nelle regioni con "livelloMassimo", e fino a quel livello
+    livelli: { crescita: 0.15, piano: 1, guardiano: 3, soglie: [2, 5, 9, 14, 16, 19, 23, 28, 34] },
     durataRound: 100,          // chi ha velocità 100 agisce una volta per round
     // Furia: solo con un healer nel party, perché le cure non rendano immortali. Da "round" il danno dei nemici
     // cresce a ogni round (x2, x3...); passato il round "fine" cadono tutti
@@ -122,35 +126,35 @@ const DATI = {
                  schema: ['mazzata', 'evoca', 'mazzata'], capo: true, riduzioneConEvocati: 0.5,
                  fase2: { soglia: 0.5, velocita: 100, schema: ['evocaNegromante', 'carica', 'colpoCaricato', 'mazzata'] } },
 
-    automa:    { vita: 66, attacco: 11, velocita: 90, mira: 'caso', colore: '#6f6257', scalda: 1,
+    automa:    { vita: 99, attacco: 20, velocita: 90, mira: 'caso', colore: '#6f6257', scalda: 1,
                  schema: ['attacco'] },
-    scintilla: { vita: 42, attacco: 8, velocita: 120, mira: 'healer', colore: '#a8480f', scalda: 1,
+    scintilla: { vita: 63, attacco: 14, velocita: 120, mira: 'healer', colore: '#a8480f', scalda: 1,
                  schema: ['attacco'] },
-    mantice:   { vita: 58, attacco: 10, velocita: 85, mira: 'caso', colore: '#7d5a3a', scalda: 0,
+    mantice:   { vita: 87, attacco: 18, velocita: 85, mira: 'caso', colore: '#7d5a3a', scalda: 0,
                  schema: ['soffio', 'attacco'] },
-    martello:  { vita: 105, attacco: 15, velocita: 75, mira: 'caso', colore: '#5a5f78', scalda: 1,
+    martello:  { vita: 158, attacco: 27, velocita: 75, mira: 'caso', colore: '#5a5f78', scalda: 1,
                  schema: ['carica', 'colpoCaricato'] },
-    fornace:   { vita: 95, attacco: 13, velocita: 80, mira: 'caso', colore: '#8c3a26', scalda: 1,
+    fornace:   { vita: 143, attacco: 23, velocita: 80, mira: 'caso', colore: '#8c3a26', scalda: 1,
                  schema: ['attacco', 'attizza', 'vampata'] },
-    capomastro: { vita: 950, attacco: 44, velocita: 90, mira: 'caso', colore: '#80560f', scalda: 1,
+    capomastro: { vita: 1900, attacco: 70, velocita: 90, mira: 'caso', colore: '#80560f', scalda: 1,
                  schema: ['mazzata', 'attizza', 'vampata'], capo: true },
-    colosso:   { vita: 1650, attacco: 40, velocita: 90, mira: 'caso', colore: '#7a3030', scalda: 1,
+    colosso:   { vita: 4200, attacco: 85, velocita: 90, mira: 'caso', colore: '#7a3030', scalda: 1,
                  schema: ['mazzata', 'attizza', 'evocaAutoma', 'vampata'], capo: true,
                  fase2: { soglia: 0.5, velocita: 100, schema: ['attizza', 'carica', 'eruzione', 'mazzata'] } },
 
-    gladiatore: { vita: 80, attacco: 15, velocita: 90, mira: 'caso', colore: '#8a6a3a',
+    gladiatore: { vita: 360, attacco: 52, velocita: 90, mira: 'caso', colore: '#8a6a3a',
                  schema: ['attacco', 'attacco', 'acclama'] },
-    reziario:  { vita: 66, attacco: 12, velocita: 105, mira: 'caso', colore: '#3f7f8f',
+    reziario:  { vita: 297, attacco: 41, velocita: 105, mira: 'caso', colore: '#3f7f8f',
                  schema: ['rete', 'attacco'] },
-    leonessa:  { vita: 62, attacco: 13, velocita: 125, mira: 'ferito', colore: '#b07a2a',
+    leonessa:  { vita: 279, attacco: 44, velocita: 125, mira: 'ferito', colore: '#b07a2a',
                  schema: ['balzo'] },
-    araldo:    { vita: 42, attacco: 9, velocita: 100, mira: 'caso', colore: '#a03f6a',
+    araldo:    { vita: 189, attacco: 30, velocita: 100, mira: 'caso', colore: '#a03f6a',
                  schema: ['aizza', 'attacco'] },
-    mirmillone: { vita: 90, attacco: 17, velocita: 80, mira: 'caso', colore: '#5a6a8a', scudo: 0.5,
+    mirmillone: { vita: 405, attacco: 58, velocita: 80, mira: 'caso', colore: '#5a6a8a', scudo: 0.5,
                  schema: ['attacco'] },
-    beniamino: { vita: 1250, attacco: 100, velocita: 95, mira: 'healer', colore: '#b8862a',
+    beniamino: { vita: 5000, attacco: 330, velocita: 95, mira: 'healer', colore: '#b8862a',
                  schema: ['mazzata', 'acclama', 'mazzata', 'bordata'], capo: true },
-    campionessa: { vita: 2100, attacco: 70, velocita: 100, mira: 'caso', colore: '#a8323a',
+    campionessa: { vita: 12500, attacco: 220, velocita: 100, mira: 'caso', colore: '#a8323a',
                  schema: ['sfida', 'duello', 'duello', 'bordata'], capo: true,
                  fase2: { soglia: 0.5, velocita: 110, schema: ['sfida', 'duello', 'annuncio', 'verdetto'] } },
   },
@@ -189,6 +193,7 @@ const DATI = {
   // Una regione è una run di 10 piani. dopo: si apre completando quella regione. capo: il boss dell'ultimo piano.
   // oroPiani: oro a fine piano, dal piano 1 al 10.
   // A ogni piano esce a caso uno dei gruppi (massimo 3 nemici).
+  // livelloMassimo: fin dove si sale di livello qui. fissi: quanto valgono in più qui il fuoco, i danni e le cure dei buff, che le armi non rinforzano.
   // vita e danno moltiplicano i valori base di tutti i nemici del gruppo. pubblico: c'è il favore, e un gruppo può dire da quanto parte
   regioni: {
     cripta: {
@@ -256,7 +261,7 @@ const DATI = {
     },
     // Si affronta con la Sacerdotessa. Meccanica: il calore, che cresce da solo e che Freccia gelida abbassa
     fucina: {
-      dopo: 'cripta', capo: 'colosso', colore: '#8c3a26', oroPiani: [8, 9, 10, 11, 20, 12, 13, 14, 0, 40],
+      dopo: 'cripta', capo: 'colosso', livelloMassimo: 5, fissi: 2, colore: '#8c3a26', oroPiani: [8, 9, 10, 11, 20, 12, 13, 14, 0, 40],
       piani: [
         { gruppi: [
           { nemici: ['automa', 'scintilla'],               vita: 1.6, danno: 1.2 },
@@ -311,7 +316,7 @@ const DATI = {
     },
     // Si affronta con il Guardiano di pietra. Meccanica: il favore del pubblico, che premia le combo e punisce chi si ripete
     arena: {
-      dopo: 'fucina', capo: 'campionessa', colore: '#a8752a', pubblico: true, oroPiani: [12, 13, 14, 16, 30, 17, 18, 20, 0, 55],
+      dopo: 'fucina', capo: 'campionessa', livelloMassimo: 10, fissi: 4, colore: '#a8752a', pubblico: true, oroPiani: [12, 13, 14, 16, 30, 17, 18, 20, 0, 55],
       piani: [
         { gruppi: [
           { nemici: ['gladiatore', 'araldo'],                           vita: 2.4, danno: 1.7 },
@@ -431,30 +436,33 @@ const DATI = {
   },
 
   // per: chi lo può usare. iniziale: si possiede già al livello 0, senza bonus.
-  // unico: non è in vendita, lo dà il boss di quella regione. livelli: ogni voce sostituisce la precedente, non si somma.
-  // villaggio: il livello arriva in negozio quando il villaggio è cresciuto fin lì (generali.regioniPerVillaggio)
+  // unico: il primo livello non è in vendita, lo dà il boss di quella regione. livelli: ogni voce sostituisce la precedente, non si somma.
+  // dopo: il livello arriva in negozio quando si è finita quella regione, e si compra subito, anche saltando quelli prima
   // Effetti: attacco e vita si sommano ai valori di base, moltAttacco e moltVita li moltiplicano,
-  // energiaBase è energia in più a ogni attacco base, intesaIniziale è l'Intesa a inizio scontro,
-  // curaLuce si somma alla cura di Luce, scudoMassimo al massimo di Grazia, riflesso alla percentuale di Spigoli
+  // energiaBase è energia in più a ogni attacco base, intesaIniziale è l'Intesa a inizio scontro, curaLuce si somma alla cura di Luce,
+  // curaPiu a quella di Cura (una volta e mezza sotto la soglia), scudoMassimo al massimo di Grazia, riflesso alla percentuale di Spigoli
   gear: {
-    spada:      { slot: 'arma',     per: 'lui', iniziale: true, livelli: [{ prezzo: 60, attacco: 2 }, { prezzo: 130, attacco: 4 }, { prezzo: 240, attacco: 6, villaggio: 2 }] },
-    corazza:    { slot: 'armatura', per: 'lui', iniziale: true, livelli: [{ prezzo: 50, vita: 12 }, { prezzo: 110, vita: 30 }, { prezzo: 200, vita: 50, villaggio: 2 }] },
-    arco:       { slot: 'arma',     per: 'lei', iniziale: true, livelli: [{ prezzo: 60, attacco: 2 }, { prezzo: 130, attacco: 3 }, { prezzo: 240, attacco: 5, villaggio: 2 }] },
-    mantello:   { slot: 'armatura', per: 'lei', iniziale: true, livelli: [{ prezzo: 50, vita: 8 }, { prezzo: 110, vita: 20 }, { prezzo: 200, vita: 34, villaggio: 2 }] },
-    bastone:    { slot: 'arma',     per: 'chierica', iniziale: true, livelli: [{ prezzo: 60, attacco: 2, curaLuce: 1 }, { prezzo: 130, attacco: 3, curaLuce: 3 }, { prezzo: 240, attacco: 5, curaLuce: 5, villaggio: 2 }] },
-    veste:      { slot: 'armatura', per: 'chierica', iniziale: true, livelli: [{ prezzo: 50, vita: 8, scudoMassimo: 4 }, { prezzo: 110, vita: 20, scudoMassimo: 8 }, { prezzo: 200, vita: 34, scudoMassimo: 11, villaggio: 2 }] },
-    pugni:      { slot: 'arma',     per: 'pietra', iniziale: true, livelli: [{ prezzo: 60, attacco: 2, riflesso: 5 }, { prezzo: 130, attacco: 4, riflesso: 10 }, { prezzo: 240, attacco: 6, riflesso: 15, villaggio: 2 }] },
-    lastra:     { slot: 'armatura', per: 'pietra', iniziale: true, livelli: [{ prezzo: 50, vita: 15 }, { prezzo: 110, vita: 35 }, { prezzo: 200, vita: 60, villaggio: 2 }] },
-    cannone:    { slot: 'arma',     per: 'lui', livelli: [{ prezzo: 140, moltAttacco: 2, moltVita: 0.6 }] },
-    zannaRe:    { slot: 'arma',     per: 'lui', unico: 'cripta', livelli: [{ attacco: 4, energiaBase: 6 }] },
-    veloRe:     { slot: 'armatura', per: 'lei', unico: 'cripta', livelli: [{ vita: 20, intesaIniziale: 1 }] },
-    arcoOttone: { slot: 'arma',     per: 'lei', unico: 'fucina', livelli: [{ attacco: 3, energiaBase: 6 }] },
-    piastra:    { slot: 'armatura', per: 'lui', unico: 'fucina', livelli: [{ vita: 30, intesaIniziale: 1 }] },
-    vesteBrace: { slot: 'armatura', per: 'chierica', unico: 'fucina', livelli: [{ vita: 20, scudoMassimo: 14 }] },
-    lamaCampionessa: { slot: 'arma',     per: 'lui', unico: 'arena', livelli: [{ attacco: 6, energiaBase: 6 }] },
-    mantoApplausi:   { slot: 'armatura', per: 'lei', unico: 'arena', livelli: [{ vita: 34, intesaIniziale: 2 }] },
-    scettroTrionfo:  { slot: 'arma',     per: 'chierica', unico: 'arena', livelli: [{ attacco: 5, curaLuce: 5, scudoMassimo: 6 }] },
-    cuoreMarmo:      { slot: 'armatura', per: 'pietra', unico: 'arena', livelli: [{ vita: 55, riflesso: 10 }] },
+    spada:      { slot: 'arma',     per: 'lui', iniziale: true, livelli: [{ prezzo: 60, attacco: 2 }, { prezzo: 130, attacco: 4 }, { prezzo: 160, attacco: 27, dopo: 'cripta' }, { prezzo: 240, attacco: 76, dopo: 'fucina' }] },
+    corazza:    { slot: 'armatura', per: 'lui', iniziale: true, livelli: [{ prezzo: 50, vita: 12 }, { prezzo: 110, vita: 30 }, { prezzo: 130, vita: 52, dopo: 'cripta' }, { prezzo: 200, vita: 130, dopo: 'fucina' }] },
+    arco:       { slot: 'arma',     per: 'lei', iniziale: true, livelli: [{ prezzo: 60, attacco: 2 }, { prezzo: 130, attacco: 3 }, { prezzo: 160, attacco: 20, dopo: 'cripta' }, { prezzo: 240, attacco: 57, dopo: 'fucina' }] },
+    mantello:   { slot: 'armatura', per: 'lei', iniziale: true, livelli: [{ prezzo: 50, vita: 8 }, { prezzo: 110, vita: 20 }, { prezzo: 130, vita: 35, dopo: 'cripta' }, { prezzo: 200, vita: 87, dopo: 'fucina' }] },
+    bastone:    { slot: 'arma',     per: 'chierica', iniziale: true, livelli: [{ prezzo: 60, attacco: 2, curaLuce: 1 }, { prezzo: 130, attacco: 3, curaLuce: 3 },
+                  { prezzo: 160, attacco: 14, curaLuce: 4, curaPiu: 7, dopo: 'cripta' }, { prezzo: 240, attacco: 40, curaLuce: 8, curaPiu: 16, dopo: 'fucina' }] },
+    veste:      { slot: 'armatura', per: 'chierica', iniziale: true, livelli: [{ prezzo: 50, vita: 8, scudoMassimo: 4 }, { prezzo: 110, vita: 20, scudoMassimo: 8 },
+                  { prezzo: 130, vita: 33, scudoMassimo: 10, dopo: 'cripta' }, { prezzo: 200, vita: 83, scudoMassimo: 20, dopo: 'fucina' }] },
+    pugni:      { slot: 'arma',     per: 'pietra', iniziale: true, livelli: [{ prezzo: 60, attacco: 2, riflesso: 5 }, { prezzo: 130, attacco: 4, riflesso: 10 },
+                  { prezzo: 160, attacco: 14, riflesso: 15, dopo: 'cripta' }, { prezzo: 240, attacco: 42, riflesso: 20, dopo: 'fucina' }] },
+    lastra:     { slot: 'armatura', per: 'pietra', iniziale: true, livelli: [{ prezzo: 50, vita: 15 }, { prezzo: 110, vita: 35 }, { prezzo: 130, vita: 58, dopo: 'cripta' }, { prezzo: 200, vita: 145, dopo: 'fucina' }] },
+    cannone:    { slot: 'arma',     per: 'lui', livelli: [{ prezzo: 140, moltAttacco: 2, moltVita: 0.6 }, { prezzo: 160, attacco: 27, moltAttacco: 2, moltVita: 0.6, dopo: 'cripta' }, { prezzo: 240, attacco: 76, moltAttacco: 2, moltVita: 0.6, dopo: 'fucina' }] },
+    zannaRe:    { slot: 'arma',     per: 'lui', unico: 'cripta', livelli: [{ attacco: 4, energiaBase: 6 }, { prezzo: 160, attacco: 24, energiaBase: 6, dopo: 'cripta' }, { prezzo: 240, attacco: 70, energiaBase: 6, dopo: 'fucina' }] },
+    veloRe:     { slot: 'armatura', per: 'lei', unico: 'cripta', livelli: [{ vita: 20, intesaIniziale: 1 }, { prezzo: 130, vita: 31, intesaIniziale: 1, dopo: 'cripta' }, { prezzo: 200, vita: 78, intesaIniziale: 1, dopo: 'fucina' }] },
+    arcoOttone: { slot: 'arma',     per: 'lei', unico: 'fucina', livelli: [{ attacco: 18, energiaBase: 6 }, { prezzo: 240, attacco: 53, energiaBase: 6, dopo: 'fucina' }] },
+    piastra:    { slot: 'armatura', per: 'lui', unico: 'fucina', livelli: [{ vita: 48, intesaIniziale: 1 }, { prezzo: 200, vita: 120, intesaIniziale: 1, dopo: 'fucina' }] },
+    vesteBrace: { slot: 'armatura', per: 'chierica', unico: 'fucina', livelli: [{ vita: 30, scudoMassimo: 15 }, { prezzo: 200, vita: 75, scudoMassimo: 30, dopo: 'fucina' }] },
+    lamaCampionessa: { slot: 'arma',     per: 'lui', unico: 'arena', livelli: [{ attacco: 76, energiaBase: 6 }] },
+    mantoApplausi:   { slot: 'armatura', per: 'lei', unico: 'arena', livelli: [{ vita: 87, intesaIniziale: 2 }] },
+    scettroTrionfo:  { slot: 'arma',     per: 'chierica', unico: 'arena', livelli: [{ attacco: 40, curaLuce: 8, curaPiu: 16, scudoMassimo: 7 }] },
+    cuoreMarmo:      { slot: 'armatura', per: 'pietra', unico: 'arena', livelli: [{ vita: 135, riflesso: 10 }] },
   },
 
   // Ogni nodo richiede il precedente del suo ramo. cambia: la mossa o la passiva di cui modifica la descrizione
@@ -476,7 +484,7 @@ const DATI = {
   },
 
   // Da alzare quando cambia la forma del salvataggio, aggiungendo il passaggio in "conversioni" (nelle REGOLE)
-  versioneSalvataggio: 5,
+  versioneSalvataggio: 6,
 
   // Tempi delle animazioni in millisecondi (con x2 si dimezzano)
   tempi: { turno: 260, azione: 420, danno: 380, stato: 200, morte: 320, autoPausa: 350, moltiplicatoreVeloce: 2 },
@@ -605,7 +613,7 @@ const TESTI = {
     slot: { arma: 'Weapon', armatura: 'Armor' },
     rami: { lui: '{lui}', lei: '{lei}', chierica: '{chierica}', pietra: '{pietra}', coppia: 'Combined' },
     effettiGear: { attacco: '+{valore} attack', vita: '+{valore} health', moltAttacco: 'attack x{valore}', moltVita: 'health x{valore}',
-                   curaLuce: '+{valore} healing with Light', scudoMassimo: '+{valore} maximum shield', riflesso: '+{valore}% reflected by Sharp Edges',
+                   curaLuce: '+{valore} healing with Light', curaPiu: '+{valore} healing with Heal', scudoMassimo: '+{valore} maximum shield', riflesso: '+{valore}% reflected by Sharp Edges',
                    energiaBase: '+{valore} energy on every basic attack', intesaIniziale: '+{valore} Sync at the start of every fight', nessuno: 'no bonus' },
     gear: { spada: 'Sword', corazza: 'Breastplate', arco: 'Bow', mantello: 'Cloak', bastone: 'Staff', veste: 'Vestment', pugni: 'Iron Fists', lastra: 'Slab', cannone: 'Glass Cannon', zannaRe: 'King\'s Fang', veloRe: 'King\'s Veil', arcoOttone: 'Brass Bow', piastra: 'Colossus Plate', vesteBrace: 'Ember Vestment', lamaCampionessa: 'Champion\'s Blade', mantoApplausi: 'Cloak of Applause', scettroTrionfo: 'Scepter of Triumph', cuoreMarmo: 'Marble Heart' },
     nodi: {
@@ -653,7 +661,8 @@ const TESTI = {
       torre: 'Enter the tower', torreTesto: 'Start from floor 1.', torreScelta: 'Choose where to start.',
       personaggi: 'Characters', azzera: 'Reset progress', indietro: 'Back to the village', annulla: 'Cancel', conferma: 'Confirm',
       chiSeiFatto: 'Enter the tower as {chi}', chiSeiSalva: 'Save',
-      daDove: 'Where do you start?', daGuardiano: '{regione}, floor {piano}', daGuardianoTesto: 'With the buffs you saved: {elenco}.', daGuardianoOfferta: 'You still have to choose your rare buff.', daUno: '{regione}, floor 1', daUnoTesto: 'Start with no buffs.', nuovaRegione: 'A new area is open: {regione}.',
+      daDove: 'Where do you start?', daGuardiano: '{regione}, floor {piano}', daGuardianoTesto: 'With the buffs you saved: {elenco}.', daGuardianoOfferta: 'You still have to choose your rare buff.', daUno: '{regione}, floor 1', daUnoTesto: 'Start with no buffs.', nuovaRegione: 'A new area is open: {regione}.', gearNuovo: 'The shop now sells much stronger weapons and armor.',
+      party: 'Party level {livello}', esperienza: 'Party level {livello}: {manca} experience to the next one.',
       perdiBuff: 'Start from floor 1?', perdiBuffTesto: 'You lose these saved buffs for good: {elenco}. Gold, essence, gear and skills stay.', perdiBuffSi: 'Start from floor 1',
       azzeraTitolo: 'Reset all progress?', azzeraTesto: 'You lose gold, essence, gear, skill tree and saved buffs for good. Names and language stay.', azzeraSi: 'Erase everything',
       nessuno: 'none',
@@ -701,6 +710,7 @@ const TESTI = {
       scegliBersaglio: '{mossa}: tap the enemy to hit.', scegliAlleato: '{mossa}: tap an ally.', nonAlleato: '{mossa}: not on this ally.', nonNemico: '{mossa}: this one is for allies.', nonMarchiato: '{mossa}: this enemy is not marked.', bloccata: '{mossa}: {motivo}.',
       azione: '{chi}: {mossa}.', azioneSu: '{chi}: {mossa} on {bersagli}.', ulti: '{lui} and {lei}: {mossa} on {bersagli}!',
       siMetteDavanti: '{chi} protects {altro}.', risponde: '{chi}: {mossa} on {bersagli}.', ritardato: "{chi}'s turn is delayed.",
+      livelloSu: 'Level {livello}! The whole party is stronger.',
       esplode: '{chi} explodes!', cade: '{chi}: down.', furia: '{regione} rages: enemy damage x{molt}. After round {fine} everyone falls.', furiaBreve: 'fury x{molt}', crollo: 'Round {fine} is over. {regione} closes in on you.',
       pianoSuperato: 'Floor {piano} cleared: choose a buff', recupero: 'Health recovered: {elenco}.',
       guardianoVinto: 'Guardian defeated: choose a rare buff', fase2: '{chi} rises again: phase 2!',
@@ -827,7 +837,7 @@ const TESTI = {
     slot: { arma: 'Arma', armatura: 'Armatura' },
     rami: { lui: '{lui}', lei: '{lei}', chierica: '{chierica}', pietra: '{pietra}', coppia: 'Combinate' },
     effettiGear: { attacco: '+{valore} attacco', vita: '+{valore} vita', moltAttacco: 'attacco x{valore}', moltVita: 'vita x{valore}',
-                   curaLuce: '+{valore} cura con Luce', scudoMassimo: '+{valore} scudo massimo', riflesso: '+{valore}% riflesso da Spigoli',
+                   curaLuce: '+{valore} cura con Luce', curaPiu: '+{valore} cura con Cura', scudoMassimo: '+{valore} scudo massimo', riflesso: '+{valore}% riflesso da Spigoli',
                    energiaBase: '+{valore} energia a ogni attacco base', intesaIniziale: '+{valore} Intesa a inizio scontro', nessuno: 'nessun bonus' },
     gear: { spada: 'Spada', corazza: 'Corazza', arco: 'Arco', mantello: 'Mantello', bastone: 'Bastone', veste: 'Veste', pugni: 'Pugni di ferro', lastra: 'Lastra', cannone: 'Cannone di vetro', zannaRe: 'Zanna del Re', veloRe: 'Velo del Re', arcoOttone: 'Arco d\'ottone', piastra: 'Piastra del Colosso', vesteBrace: 'Veste di brace', lamaCampionessa: 'Lama della Campionessa', mantoApplausi: 'Mantello degli applausi', scettroTrionfo: 'Scettro del trionfo', cuoreMarmo: 'Cuore di marmo' },
     nodi: {
@@ -875,7 +885,8 @@ const TESTI = {
       torre: 'Entra nella torre', torreTesto: 'Parti dal piano 1.', torreScelta: 'Scegli da dove partire.',
       personaggi: 'Personaggi', azzera: 'Azzera i progressi', indietro: 'Torna al villaggio', annulla: 'Annulla', conferma: 'Conferma',
       chiSeiFatto: 'Entra nella torre come {chi}', chiSeiSalva: 'Salva',
-      daDove: 'Da dove parti?', daGuardiano: '{regione}, piano {piano}', daGuardianoTesto: 'Con i buff salvati: {elenco}.', daGuardianoOfferta: 'Devi ancora scegliere il buff raro.', daUno: '{regione}, piano 1', daUnoTesto: 'Si parte senza buff.', nuovaRegione: 'Si apre una nuova zona: {regione}.',
+      daDove: 'Da dove parti?', daGuardiano: '{regione}, piano {piano}', daGuardianoTesto: 'Con i buff salvati: {elenco}.', daGuardianoOfferta: 'Devi ancora scegliere il buff raro.', daUno: '{regione}, piano 1', daUnoTesto: 'Si parte senza buff.', nuovaRegione: 'Si apre una nuova zona: {regione}.', gearNuovo: 'Il negozio ora vende armi e armature molto più forti.',
+      party: 'Livello del party {livello}', esperienza: 'Livello del party {livello}: {manca} esperienza al prossimo.',
       perdiBuff: 'Partire dal piano 1?', perdiBuffTesto: 'Perdi per sempre questi buff salvati: {elenco}. Oro, essenza, gear e skill restano.', perdiBuffSi: 'Parti dal piano 1',
       azzeraTitolo: 'Azzerare tutti i progressi?', azzeraTesto: 'Perdi per sempre oro, essenza, gear, skill tree e buff salvati. Nomi e lingua restano.', azzeraSi: 'Cancella tutto',
       nessuno: 'nessuno',
@@ -923,6 +934,7 @@ const TESTI = {
       scegliBersaglio: '{mossa}: tocca il nemico da colpire.', scegliAlleato: '{mossa}: tocca un alleato.', nonAlleato: '{mossa}: non su questo alleato.', nonNemico: '{mossa}: questa mossa è per gli alleati.', nonMarchiato: '{mossa}: questo nemico non è marchiato.', bloccata: '{mossa}: {motivo}.',
       azione: '{chi}: {mossa}.', azioneSu: '{chi}: {mossa} su {bersagli}.', ulti: '{lui} e {lei}: {mossa} su {bersagli}!',
       siMetteDavanti: '{chi} protegge {altro}.', risponde: '{chi}: {mossa} su {bersagli}.', ritardato: 'Il turno di {chi} è ritardato.',
+      livelloSu: 'Livello {livello}! Tutto il party è più forte.',
       esplode: '{chi} esplode!', cade: '{chi} è a terra.', furia: '{regione} si infuria: danno dei nemici x{molt}. Dopo il round {fine} cadono tutti.', furiaBreve: 'furia x{molt}', crollo: 'Il round {fine} è finito. {regione} si chiude su di voi.',
       pianoSuperato: 'Piano {piano} superato: scegli un buff', recupero: 'Vita recuperata: {elenco}.',
       guardianoVinto: 'Guardiano sconfitto: scegli un buff raro', fase2: '{chi} si rialza: fase 2!',
@@ -973,7 +985,16 @@ function creaRegole(D) {
   }
   const ha = (s, buff) => s.buff.includes(buff);
   const potenziato = (s, id) => s.potenziati.includes(id);
-  const valore = (s, id) => (potenziato(s, id) ? { ...D.buff[id], ...D.buff[id].potenziato } : D.buff[id]);
+  // Danni e cure fissi crescono con il livello e con la regione, altrimenti le armi nuove li renderebbero inutili
+  const forza = livello => 1 + G.livelli.crescita * (livello - 1);
+  const fisso = (s, n) => Math.round(n * forza(s.livello) * (D.regioni[s.regione].fissi || 1));
+  const fuocoDanno = s => fisso(s, G.fuocoDanno);
+  function valoriDi(s, id, conPotenziamento) {
+    const v = { ...D.buff[id], ...(conPotenziamento && D.buff[id].potenziato) };
+    for (const k of ['danno', 'cura']) if (v[k]) v[k] = fisso(s, v[k]);
+    return v;
+  }
+  const valore = (s, id) => valoriDi(s, id, potenziato(s, id));
   const vivi = lista => lista.filter(u => u.pv > 0);
   const unita = (s, id) => s.eroi.find(u => u.id === id) || s.nemici.find(u => u.id === id);
   const mossa = id => D.skill[id] || D.ulti[id];
@@ -1011,10 +1032,14 @@ function creaRegole(D) {
     if (pv > u.pv) cambia(ev, u, { pv }, 'cura', { valore: pv - u.pv });
   }
   // Cure della Sacerdotessa: quello che supera la vita massima diventa scudo (Grazia)
-  const curaLuce = s => D.skill.luce.cura + healer(s).curaLuce;
-  const massimoScudo = s => D.passive.grazia.massimo + healer(s).scudoMassimo;
+  // curaLuce e scudoMassimo di chi cura crescono già con il livello: qui cresce solo la parte di base
+  const conLivello = (s, n) => Math.round(n * forza(s.livello));
+  const curaLuce = s => conLivello(s, D.skill.luce.cura) + healer(s).curaLuce;
+  const massimoScudo = s => conLivello(s, D.passive.grazia.massimo) + healer(s).scudoMassimo;
+  const curaNormale = s => conLivello(s, D.skill.cura.cura) + healer(s).curaPiu;
+  const curaForte = s => conLivello(s, D.skill.cura.curaGrave) + Math.round(healer(s).curaPiu * 1.5);
   const grave = u => u.pv < u.pvMax * D.skill.cura.soglia;
-  const quantoCura = u => (grave(u) ? D.skill.cura.curaGrave : D.skill.cura.cura);
+  const quantoCura = (s, u) => (grave(u) ? curaForte(s) : curaNormale(s));
   function esitoCura(s, u, quanto) {
     const curato = Math.min(quanto, u.pvMax - u.pv);
     return { cura: curato, scudo: Math.max(0, Math.min(massimoScudo(s) - u.scudo, quanto - curato)) };
@@ -1077,11 +1102,11 @@ function creaRegole(D) {
     const s = { seme: seme | 0, regione, piano: 0, gruppo: 0, buff: [], potenziati: [], offerta: [], ripartenza: null, roundPrecedenti: 0, contatore: 0,
                 nemici: [], punti: 0, energia: 0, intesa: 0, basePotenziata: false, tempo: 0, attore: null, fase: 'avanza',
                 favore: 0, reazione: 0, noia: 0, bis: false,
-                nodi: [...p.nodi], vinti: { ...p.vinti }, completate: { ...p.completate }, uniciPresi: uniciPresi(p),
+                nodi: [...p.nodi], esperienza: p.esperienza, livello: livelloParty(p), saliti: 0, vinti: { ...p.vinti }, completate: { ...p.completate }, uniciPresi: uniciPresi(p),
                 guadagni: { oroNemici: 0, oroPiani: 0, oroUnici: 0, essenzaCapi: 0, essenzaBuff: 0, pezzo: null }, incassato: { oro: 0, essenza: 0 } };
     s.eroi = squadra(p).map(id => {
-      const { vita, ...resto } = statistiche(p, id);
-      return { id, tipo: id, lato: 'eroi', pv: vita, pvMax: vita, ...senzaEffetti, ...resto };
+      const basi = statisticheBase(p, id), { vita, ...resto } = alLivello(basi, s.livello);
+      return { id, tipo: id, lato: 'eroi', pv: vita, pvMax: vita, basi, ...senzaEffetti, ...resto };
     });
     if (!daGuardiano || !p.ripartenza) {
       iniziaPiano(s, 1);
@@ -1094,6 +1119,23 @@ function creaRegole(D) {
       for (const e of s.eroi) e.pvPrima = e.pv;
     } else iniziaPiano(s, piano);
     return s;
+  }
+
+  // Esperienza a fine piano: chi è in piedi guadagna subito la vita in più. saliti: livelli presi in questo piano
+  function guadagnaEsperienza(s, ev) {
+    const { livelloMassimo } = D.regioni[s.regione], { piano, guardiano, soglie } = G.livelli;
+    s.saliti = 0;
+    if (!livelloMassimo) return;
+    s.esperienza = Math.max(s.esperienza, Math.min(soglie[livelloMassimo - 2], s.esperienza + (pianoAttuale(s).raro ? guardiano : piano)));
+    const nuovo = livelloDi(s.esperienza);
+    if (nuovo === s.livello) return;
+    s.saliti = nuovo - s.livello;
+    s.livello = nuovo;
+    for (const e of s.eroi) {
+      const { vita, ...resto } = alLivello(e.basi, nuovo);
+      Object.assign(e, resto, { pvMax: vita, pv: e.pv > 0 ? e.pv + vita - e.pvMax : 0 });
+    }
+    ev.push({ tipo: 'livello', livello: nuovo });
   }
 
   function iniziaPiano(s, numero) {
@@ -1204,7 +1246,7 @@ function creaRegole(D) {
     ev.push({ tipo: 'turno', id: u.id });
     if (u.fuoco > 0) {
       const resta = u.fuoco - 1;
-      infliggi(s, u, G.fuocoDanno, ev, { fuoco: true });
+      infliggi(s, u, fuocoDanno(s), ev, { fuoco: true });
       if (u.pv > 0) cambia(ev, u, { fuoco: resta });
     }
     if (u.pv > 0) azioneNemico(s, u, ev);
@@ -1230,6 +1272,7 @@ function creaRegole(D) {
     s.roundPrecedenti += round(s);
     s.tempo = 0;
     s.guadagni.oroPiani += D.regioni[s.regione].oroPiani[s.piano - 1];
+    guadagnaEsperienza(s, ev);
     if (s.piano >= pianiDi(s.regione).length) {
       premioFinale(s);
       s.fase = 'vittoria';
@@ -1377,7 +1420,7 @@ function creaRegole(D) {
     if (k.soloSe) return bersagliValidi(s, idSkill).map(e => ({ id: e.id, cura: 0, scudo: 0 }));
     if (k.benedice) return bersagliValidi(s, idSkill).map(e => ({ id: e.id, percento: Math.round(k.benedice * 100) }));
     if (!k.cura) return [];
-    return k.bersaglio === 'alleato' ? bersagliValidi(s, idSkill).map(e => ({ id: e.id, ...esitoCura(s, e, quantoCura(e)) }))
+    return k.bersaglio === 'alleato' ? bersagliValidi(s, idSkill).map(e => ({ id: e.id, ...esitoCura(s, e, quantoCura(s, e)) }))
       : piuFeriti(s).map(e => ({ id: e.id, ...esitoCura(s, e, curaLuce(s)) }));
   }
 
@@ -1451,7 +1494,7 @@ function creaRegole(D) {
 
     if (k.bersaglio === 'alleato') {
       const [b] = bersagli, eraGrave = grave(b);
-      if (k.cura) curaConGrazia(s, ev, b, quantoCura(b));
+      if (k.cura) curaConGrazia(s, ev, b, quantoCura(s, b));
       if (k.cura && eraGrave) cambiaPunti(s, ev, nodo(s, 'curaPunto', 'punti', 0));
       if (k.benedice) cambia(ev, b, { benedetto: usiBenedizione(s) });
       if (k.para) cambia(ev, b, { granito: usiGranito(s) });
@@ -1574,7 +1617,7 @@ function creaRegole(D) {
 
   // Il fuoco agisce prima della mossa: può far passare un boss alla fase 2, che cambia quello che farà
   function dopoFuoco(s, n) {
-    const f = D.nemici[n.tipo].fase2, pv = n.fuoco > 0 ? colpito(s, n, G.fuocoDanno).pv : n.pv;
+    const f = D.nemici[n.tipo].fase2, pv = n.fuoco > 0 ? colpito(s, n, fuocoDanno(s)).pv : n.pv;
     return f && !n.faseDue && pv > 0 && pv <= n.pvMax * f.soglia ? { ...n, faseDue: true, velocita: f.velocita, turni: 0 } : n;
   }
 
@@ -1622,7 +1665,7 @@ function creaRegole(D) {
         esiti[n.id] = { ...resto, danno: 0, dannoDopo };
       } else {
         const protegge = !a.tutti && mira.id === 'lei' && lui.pv > 0 && lui.guardia > 0;
-        const bruciato = n.fuoco > 0 && n.pv <= colpito(s, n, G.fuocoDanno).perso;   // muore prima di colpire
+        const bruciato = n.fuoco > 0 && n.pv <= colpito(s, n, fuocoDanno(s)).perso;   // muore prima di colpire
         const colpi = (a.tutti ? tutti : [protegge ? lui : mira]).map(b => {
           const { danno, riflesso } = impatto(b, dannoNemico(finto, n, a, b, protegge, s.tempo + n.attesa));
           const { assorbito, perso, pv } = colpito(s, b, danno);
@@ -1828,7 +1871,7 @@ function creaRegole(D) {
   function valoriSkill(s, idEroe, idSkill) {
     const k = D.skill[idSkill], eroe = unita(s, idEroe);
     return { ...G, ...k, ...valoriNodo(nodoDi(s, idSkill)), danno: Math.round(dannoSkill(s, eroe, idSkill)),
-             percento: Math.round((k.benedice || 0) * 100), percentoSoglia: Math.round((k.soglia || 0) * 100), ...(idSkill === 'luce' && { cura: curaLuce(s) }),
+             percento: Math.round((k.benedice || 0) * 100), percentoSoglia: Math.round((k.soglia || 0) * 100), ...(idSkill === 'luce' && { cura: curaLuce(s) }), ...(idSkill === 'cura' && { cura: curaNormale(s), curaGrave: curaForte(s) }),
              ...(k.para && { colpi: usiGranito(s), percento: Math.round(k.para * 100) }) };
   }
   // Il nodo sbloccato che cambia una mossa o una passiva, se c'è
@@ -1837,7 +1880,7 @@ function creaRegole(D) {
   const valoriPassiva = (s, idEroe, id) => ({ ...valoriNodo(nodoDi(s, id)), danno: Math.round(unita(s, idEroe).attacco * (D.passive[id].molt || 0) * moltDanno(s) * tifo(s)), ...(id === 'grazia' && { massimo: massimoScudo(s) }), ...(id === 'spigoli' && { percento: percentoSpigoli(unita(s, idEroe)) }) });
   const valoriUlti = (s, id) => ({ ...valoriNodo(nodoDi(s, id)), danno: Math.round(dannoSkill(s, null, id)) });
   function valoriBuff(s, id, conPotenziamento = potenziato(s, id)) {
-    const v = { ...G, ...D.buff[id], ...(conPotenziamento ? D.buff[id].potenziato : {}) };
+    const v = { ...G, fuocoDanno: fuocoDanno(s), ...valoriDi(s, id, conPotenziamento) };
     return { ...v, percento: Math.round((v.probabilita || 0) * 100), percentoBonus: Math.round((v.bonus || 0) * 100), percentoVita: Math.round((v.vita || 0) * 100), percentoParte: Math.round((v.parte || 0) * 100) };
   }
 
@@ -1851,7 +1894,7 @@ function creaRegole(D) {
   // reclute: chi si è unito. healer e tank: quale recluta è nel party per quel ruolo, null finché non ce n'è una
   function nuoviProgressi() {
     return {
-      oro: 0, essenza: 0, nodi: [], ripartenza: null, reclute: [], healer: null, tank: null,
+      oro: 0, essenza: 0, esperienza: 0, nodi: [], ripartenza: null, reclute: [], healer: null, tank: null,
       vinti: Object.fromEntries(Object.keys(D.guadagni.essenzaCapi).map(id => [id, 0])),
       completate: Object.fromEntries(idRegioni.map(id => [id, 0])),     // quante volte si è finita ogni regione
       gear: Object.fromEntries(Object.keys(D.gear).map(id => [id, 0])),
@@ -1884,28 +1927,44 @@ function creaRegole(D) {
   }
 
   const possiede = (p, id) => D.gear[id].iniziale || p.gear[id] > 0;
-  const effettiGear = (id, livello) => { const { prezzo, villaggio, ...effetti } = D.gear[id].livelli[livello - 1] || {}; return effetti; };
+  const effettiGear = (id, livello) => { const { prezzo, dopo, ...effetti } = D.gear[id].livelli[livello - 1] || {}; return effetti; };
 
-  // Vita, attacco e bonus di un personaggio con quello che indossa
-  function statistiche(p, eroe) {
-    const base = D.personaggi[eroe], tot = { attacco: 0, vita: 0, moltAttacco: 1, moltVita: 1, energiaBase: 0, intesaIniziale: 0, curaLuce: 0, scudoMassimo: 0, riflesso: 0 };
+  // --- Livelli ---
+  const livelloDi = esperienza => 1 + G.livelli.soglie.filter(n => esperienza >= n).length;
+  const livelloParty = p => livelloDi(p.esperienza);
+  // esperienza che manca al prossimo livello, 0 se è l'ultimo che si può raggiungere nelle regioni aperte
+  function mancaLivello(p) {
+    const massimo = Math.max(1, ...regioniAperte(p).map(id => D.regioni[id].livelloMassimo || 1)), livello = livelloParty(p);
+    return livello < massimo ? G.livelli.soglie[livello - 1] - p.esperienza : 0;
+  }
+  const CRESCONO = ['vita', 'attacco', 'curaLuce', 'curaPiu', 'scudoMassimo'];
+  const alLivello = (basi, livello) => ({ ...basi, ...Object.fromEntries(CRESCONO.map(k => [k, Math.round(basi[k] * forza(livello))])) });
+  const statistiche = (p, eroe) => alLivello(statisticheBase(p, eroe), livelloParty(p));
+  // Vita, attacco e bonus di un personaggio con quello che indossa, al livello 1
+  function statisticheBase(p, eroe) {
+    const base = D.personaggi[eroe], tot = { attacco: 0, vita: 0, moltAttacco: 1, moltVita: 1, energiaBase: 0, intesaIniziale: 0, curaLuce: 0, curaPiu: 0, scudoMassimo: 0, riflesso: 0 };
     for (const id of Object.values(p.equip[eroe]))
       for (const [k, v] of Object.entries(effettiGear(id, p.gear[id]))) tot[k] = k.startsWith('molt') ? tot[k] * v : tot[k] + v;
     return { vita: Math.round((base.vita + tot.vita) * tot.moltVita), attacco: Math.round((base.attacco + tot.attacco) * tot.moltAttacco),
-             velocita: base.velocita, energiaBase: tot.energiaBase, intesaIniziale: tot.intesaIniziale, curaLuce: tot.curaLuce, scudoMassimo: tot.scudoMassimo, riflesso: tot.riflesso };
+             velocita: base.velocita, energiaBase: tot.energiaBase, intesaIniziale: tot.intesaIniziale, curaLuce: tot.curaLuce, curaPiu: tot.curaPiu, scudoMassimo: tot.scudoMassimo, riflesso: tot.riflesso };
   }
 
   // Il villaggio parte dal livello 1 e cresce ogni tante regioni finite
   const livelloVillaggio = p => 1 + Math.floor(idRegioni.filter(id => p.completate[id] > 0).length / G.regioniPerVillaggio);
   // Fino a che livello si può comprare adesso
-  const livelloMassimo = (p, id) => Math.max(p.gear[id], D.gear[id].livelli.filter(l => (l.villaggio || 1) <= livelloVillaggio(p)).length);
-  // Il prossimo livello acquistabile, oppure null
-  const prossimoLivello = (p, id) => (D.gear[id].unico || p.gear[id] >= livelloMassimo(p, id) ? null : D.gear[id].livelli[p.gear[id]]);
+  const livelloMassimo = (p, id) => Math.max(p.gear[id], D.gear[id].livelli.filter(l => !l.dopo || p.completate[l.dopo] > 0).length);
+  // Il livello che si compra adesso, o 0. Quelli arrivati finendo una regione si prendono subito; gli altri uno alla volta. Un pezzo unico va prima trovato
+  function livelloInVendita(p, id) {
+    const adesso = p.gear[id], massimo = livelloMassimo(p, id);
+    if (adesso >= massimo || (D.gear[id].unico && !adesso)) return 0;
+    return D.gear[id].livelli[massimo - 1].dopo ? massimo : adesso + 1;
+  }
+  const prossimoLivello = (p, id) => D.gear[id].livelli[livelloInVendita(p, id) - 1] || null;
   function compra(p, id) {
     const l = prossimoLivello(p, id);
     if (!l || p.oro < l.prezzo || !disponibile(p, D.gear[id].per)) return false;
+    p.gear[id] = livelloInVendita(p, id);
     p.oro -= l.prezzo;
-    p.gear[id]++;
     return true;
   }
   function equipaggia(p, id) {
@@ -1952,6 +2011,7 @@ function creaRegole(D) {
     p.essenza += tot.essenza - s.incassato.essenza;
     s.incassato = tot;
     if (s.guadagni.pezzo) p.gear[s.guadagni.pezzo] = 1;
+    p.esperienza = s.esperienza;
     p.vinti = { ...s.vinti };
     p.completate = { ...s.completate };
     p.ripartenza = s.ripartenza && copia(s.ripartenza);
@@ -1997,6 +2057,9 @@ function creaRegole(D) {
     2: v => ({ ...v, completate: { cripta: uniciPresi(v).length ? 1 : 0 }, ripartenza: v.ripartenza && { regione: 'cripta', ...v.ripartenza } }),
     3: v => ({ ...v, tank: null, equip: { ...v.equip, pietra: nuoviProgressi().equip.pietra } }),   // la 4 aggiunge il tank
     4: v => v,                                // la 5 cambia solo la run: il favore del pubblico
+    // la 6 aggiunge i livelli e un livello di gear per zona: il vecchio terzo arrivava dopo la Fucina, quindi è il nuovo quarto
+    5: v => ({ ...v, esperienza: v.completate.fucina > 0 ? G.livelli.soglie[D.regioni.fucina.livelloMassimo - 2] : 0,
+               gear: Object.fromEntries(Object.entries(v.gear).map(([id, n]) => [id, D.gear[id]?.iniziale && n === 3 ? 4 : n])) }),
   };
   const conversioniRun = {
     1: s => ({ ...s, eroi: s.eroi.map(e => ({ scudo: 0, benedetto: 0, curaLuce: 0, scudoMassimo: 0, ...e })) }),
@@ -2005,6 +2068,19 @@ function creaRegole(D) {
     3: s => ({ ...s, eroi: s.eroi.map(e => ({ provoca: 0, granito: 0, riflesso: 0, ...e })) }),
     4: s => ({ favore: 0, reazione: 0, noia: 0, bis: false, ...s, vinti: { ...nuoviProgressi().vinti, ...s.vinti }, completate: { ...nuoviProgressi().completate, ...s.completate },
                eroi: s.eroi.map(e => ({ ultima: '', ...e })), nemici: s.nemici.map(n => ({ sfida: 0, ...n })) }),
+    5: (s, p) => {                            // eroi e nemici passano ai numeri nuovi, con la stessa parte di vita che avevano
+      const g = pianiDi(s.regione)[s.piano - 1].gruppi?.[s.gruppo], livello = livelloDi(p.esperienza);
+      const parte = (u, pvMax) => (u.pv > 0 ? Math.max(1, Math.round(pvMax * u.pv / u.pvMax)) : 0);
+      return { ...s, esperienza: p.esperienza, livello, saliti: 0,
+        eroi: s.eroi.map(e => {
+          const basi = statisticheBase(p, e.id), { vita, ...resto } = alLivello(basi, livello);
+          return { ...e, ...resto, basi, pvMax: vita, pv: parte(e, vita) };
+        }),
+        nemici: s.nemici.map(n => {
+          const d = D.nemici[n.tipo], pvMax = Math.round(d.vita * g.vita);
+          return { ...n, pvMax, pv: parte(n, pvMax), attacco: d.attacco * g.danno };
+        }) };
+    },
   };
   // Restituisce { progressi, altro, run }, oppure null se il testo è rovinato o di una versione sconosciuta.
   // run è la run in corso, o null se non c'è o non si può riprendere: i progressi restano validi.
@@ -2015,7 +2091,7 @@ function creaRegole(D) {
       const convertito = versione < D.versioneSalvataggio;
       for (; versione < D.versioneSalvataggio; versione++) {
         v = conversioni[versione](v);
-        try { run = run && conversioniRun[versione](run); } catch { run = null; }
+        try { run = run && conversioniRun[versione](run, v); } catch { run = null; }
       }
       if (versione !== D.versioneSalvataggio) return null;
       const intero = (n, max = Number.MAX_SAFE_INTEGER) => {
@@ -2029,6 +2105,7 @@ function creaRegole(D) {
       const p = nuoviProgressi();
       p.oro = intero(v.oro);
       p.essenza = intero(v.essenza);
+      p.esperienza = intero(v.esperienza);
       for (const id of Object.keys(p.gear)) p.gear[id] = intero(v.gear[id] ?? 0, D.gear[id].livelli.length);
       p.nodi = noti(v.nodi, D.nodi);
       if (p.nodi.some(id => nodoPrecedente(id) && !p.nodi.includes(nodoPrecedente(id)))) throw new Error('nodo senza il precedente');
@@ -2055,12 +2132,12 @@ function creaRegole(D) {
     }
   }
 
-  return { nuoviProgressi, squadra, disponibile, reclutaInArrivo, accogli, scegliRecluta, coppia, previsioni, inPericolo, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, livelloMassimo, prossimoLivello, compra, equipaggia, rami, ramo, nodoPrecedente, sbloccabile, sblocca, valoreNodi, rimborsa,
+  return { nuoviProgressi, squadra, disponibile, reclutaInArrivo, accogli, scegliRecluta, coppia, previsioni, inPericolo, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, livelloMassimo, livelloInVendita, prossimoLivello, livelloParty, mancaLivello, compra, equipaggia, rami, ramo, nodoPrecedente, sbloccabile, sblocca, valoreNodi, rimborsa,
            iniziaRun, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, valoriNodo, unici, uniciDi, uniciPresi,
            pianiDi, pianoAttuale, regioneAperta, regioniAperte,
            nuovaRun, riposa, potenziabili, intesaMassima, avanza, esegui, lanciaUlti, bloccoUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, intenzione, blocco,
            bersagliValidi, colpisceTutti, dannoPrevisto, rovente, puntiMassimi, conPubblico, annoia, round, furia, roundTotali,
-           valoriSkill, valoriPassiva, valoriUlti, valoriBuff, unita, vivi };
+           valoriSkill, valoriPassiva, valoriUlti, valoriBuff, fuocoDanno, unita, vivi };
 }
 const Regole = creaRegole(DATI);
 

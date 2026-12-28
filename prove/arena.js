@@ -15,6 +15,9 @@ function progressi({ nodi = [], gear = {}, senza = false } = {}) {
   Object.assign(p.gear, gear);
   return p;
 }
+// Gear e livello di chi arriva al boss: contro i nemici dell'Arena le run durano abbastanza
+const PRONTO = Object.fromEntries(Object.keys(DATI.gear).filter(id => DATI.gear[id].iniziale).map(id => [id, DATI.gear[id].slot === 'arma' ? 4 : 3]));
+const pronto = opzioni => Object.assign(progressi({ ...opzioni, gear: PRONTO }), { esperienza: G.livelli.soglie[3] });
 const tocca = (s, chi) => { s.fase = 'azione'; s.attore = chi; };
 // Nell'Arena, con un solo nemico robusto di questo tipo che agisce per primo
 function scontro(tipo = 'gladiatore', { buff = [], potenziati = [], nodi = [], regione = 'arena' } = {}) {
@@ -211,7 +214,7 @@ test('buff dell\'Arena: ognuno fa quello che dice, anche potenziato', () => {
     assert.equal(x.s.bis, false);
     x = con('fioriInCampo'); x.chierica.pv = 10; x.n.marchiato = 1;
     agisci(x.s, 'lui', 'affondo');
-    assert.equal(x.chierica.pv, 10 + v('fioriInCampo').cura);
+    assert.equal(x.chierica.pv, 10 + R.valoriBuff(x.s, 'fioriInCampo').cura);
     x = con('granFinale'); Object.assign(x.s, { favore: 2, energia: G.energiaMassima }); x.n.marchiato = 1;
     const ulti = R.dannoPrevisto(x.s, 'fuocoIncrociato', x.n), senza = scontro(); Object.assign(senza.s, { favore: 2, energia: G.energiaMassima }); senza.n.marchiato = 1;
     assert.ok(Math.abs(ulti / R.dannoPrevisto(senza.s, 'fuocoIncrociato', senza.n) - (1 + 2 * v('granFinale').bonus)) < 0.02);
@@ -235,7 +238,7 @@ test('offerte: i buff dell\'Arena escono solo lì', () => {
 test('Auto: non si ripete davanti al pubblico quando ha un\'alternativa', () => {
   let ripetute = 0, mosse = 0;
   for (let seme = 0; seme < 60; seme++) {
-    const s = R.nuovaRun(seme, progressi(), false, 'arena');
+    const s = R.nuovaRun(seme, pronto(), false, 'arena');
     while (s.fase === 'avanza' || s.fase === 'azione') {
       if (s.fase !== 'azione') { R.avanza(s); continue; }
       const m = R.sceltaAutomatica(s);
@@ -250,7 +253,7 @@ test('Auto: non si ripete davanti al pubblico quando ha un\'alternativa', () => 
 test('intenzioni esatte in run intere nell\'Arena', () => {
   const visti = {};
   for (let seme = 0; seme < 200; seme++) {
-    const s = R.nuovaRun(seme, progressi({ nodi: seme % 2 ? Object.keys(DATI.nodi) : [] }), false, 'arena');
+    const s = R.nuovaRun(seme, pronto({ nodi: seme % 2 ? Object.keys(DATI.nodi) : [] }), false, 'arena');
     if (seme % 4 === 0) s.buff.push('facciaTosta', 'incendio', 'fioriInCampo');
     if (seme % 5 === 0) s.buff.push('secondaVita', 'bis');
     for (let i = 0; s.fase !== 'sconfitta' && s.fase !== 'vittoria'; i++) {

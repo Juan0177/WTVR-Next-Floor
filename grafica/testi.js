@@ -140,7 +140,7 @@ TESTI.en.grafica = {
     guardiano: ['The Guardian is down and you\'re smiling. What are you hiding?', 'A broken rib. Maybe two.', '{lui}.', 'I\'m fine. Let\'s just get to the top, all right? It matters.', 'I was about to say that.', 'Really? Why?', 'Boots.'],
     re: ['We beat a king, and there\'s no wish. There\'s another door.', 'It\'s a tower. Did you think it stopped at the basement?', 'When we get up there, you go first. With the wish.', 'No, you go first.', 'We\'ll talk about it up there.', 'We will. Now eat, you look like a skeleton. And we know skeletons.'],
     colosso: ['Strangers. A queue. That man is selling little towers.', 'Three coins each. I got you one.', 'You bought me a tower? We have a tower.', 'You always say you want a door that closes properly. That one is painted shut.', '{lei}. When we get up there and you make your wish...', 'When you make yours.', 'It really does stay shut, this door.'],
-    cresciuto: ['The village has grown! The shop is bigger, and it now sells level 3 gear.'],
+    cresciuto: ['The village has grown! The shop is bigger, and its new gear is the strongest yet.'],
     autografo: ['It\'s you! The two from the tower! Would you sign my map?', 'Of course! Where?', 'He\'s going to draw a sword. He always draws a sword.', 'It\'s a very clear signature.', 'It\'s beautiful! It covers the whole village!', 'So now we\'re famous. Does it pay?', 'In turnips, I think.'],
   },
 };
@@ -280,7 +280,7 @@ TESTI.it.grafica = {
     guardiano: ['Il guardiano è caduto e tu sorridi. Cosa nascondi?', 'Una costola rotta. Forse due.', '{lui}.', 'Sto bene. Arriviamo in cima e basta, va bene? È importante.', 'Stavo per dirlo io.', 'Davvero? Perché?', 'Stivali.'],
     re: ['Abbiamo battuto un re e il desiderio non c\'è. C\'è un\'altra porta.', 'È una torre. Pensavi che finisse in cantina?', 'Quando arriviamo lassù, vai prima tu. Con il desiderio.', 'No, prima tu.', 'Ne parliamo in cima.', 'Ne parliamo in cima. Adesso mangia, sembri uno scheletro. E noi gli scheletri li conosciamo.'],
     colosso: ['Sconosciuti. Una fila. Quel tizio vende piccole torri.', 'Tre monete l\'una. Te ne ho presa una.', 'Mi hai comprato una torre? Ce l\'abbiamo già, una torre.', 'Dici sempre che vuoi una porta che si chiuda bene. Quella è dipinta chiusa.', '{lei}. Quando arriviamo lassù e chiedi il tuo desiderio...', 'Quando chiedi il tuo.', 'Resta chiusa davvero, questa porta.'],
-    cresciuto: ['Il villaggio è cresciuto! Il negozio si è allargato e adesso vende gear di livello 3.'],
+    cresciuto: ['Il villaggio è cresciuto! Il negozio si è allargato e il gear nuovo è il più forte di sempre.'],
     autografo: ['Siete voi! Quelli della torre! Mi firmate la mappa?', 'Ma certo! Dove?', 'Adesso disegna una spada. Disegna sempre una spada.', 'È una firma molto chiara.', 'Bellissima! Copre tutto il villaggio!', 'Quindi siamo famosi. Si guadagna?', 'In rape, credo.'],
   },
 };

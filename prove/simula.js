@@ -58,6 +58,7 @@ function gioca(R, s, nome, conta = () => {}, durata = () => {}) {
       if (iniziato === s.piano) conta(s.piano, true);
       R.scegliBuff(s, scegli(s.offerta));
       s.salvata = s.ripartenza;               // resta anche dopo il boss, che azzera la ripartenza
+      if (s.salvata) s.esperienzaSalvata ??= s.esperienza;
     } else if (s.fase === 'riposo') {
       const vita = s.eroi.reduce((t, e) => t + e.pv / e.pvMax, 0) / s.eroi.length, scelte = R.potenziabili(s);
       const aCaso = nome === 'caso' || (nome === 'medio' && r() < 0.5);
@@ -91,7 +92,7 @@ function misura(R, p, nome, n, regione = 'cripta') {
   for (let salite = 0, ripartenze = 0; salite < n || (ripartenze < n && salite < n * 30); salite++) {
     const q = JSON.parse(JSON.stringify(p)), s = R.iniziaRun(q, seme(), false, regione);
     gioca(R, s, nome, conta, durata);
-    if (s.salvata) { q.ripartenza = s.salvata; ripartenze++; gioca(R, R.iniziaRun(q, seme(), true), nome, conta, durata); }
+    if (s.salvata) { q.ripartenza = s.salvata; q.esperienza = Math.max(q.esperienza, s.esperienzaSalvata); ripartenze++; gioca(R, R.iniziaRun(q, seme(), true), nome, conta, durata); }
   }
   return { piani: piani.map(x => (x.iniziati ? x.vinti / x.iniziati : NaN)), round };
 }
@@ -109,20 +110,39 @@ function progressi(R, livello, nodi, altro = () => {}) {
 }
 // In tre c'è la Sacerdotessa, in quattro anche il Guardiano di pietra, con il gear e i nodi del caso (senza di loro restano senza effetto)
 const conCompagni = (p, quanti) => Object.assign(JSON.parse(JSON.stringify(p)), { reclute: ['chierica', 'pietra'].slice(0, quanti - 2), healer: quanti > 2 ? 'chierica' : null, tank: quanti > 3 ? 'pietra' : null });
-const indossa = (R, id) => p => { p.gear[id] = 1; R.equipaggia(p, id); };
-// arrivo: chi ha appena battuto il Colosso, con il gear di livello 2 e i pezzi unici trovati. nuovo: anche il gear di livello 3 e tutti i nodi
-const UNICI = ['zannaRe', 'piastra', 'arcoOttone', 'veloRe', 'vesteBrace'];
-const CASI = R => ({
-  'arrivo': progressi(R, 2, [...META, 'granitoTriplo'], p => { for (const id of UNICI) indossa(R, id)(p); }),
-  'nuovo': progressi(R, 3, TUTTI, p => { for (const id of ['arcoOttone', 'veloRe', 'vesteBrace']) indossa(R, id)(p); }),
-  'niente': progressi(R, 0, []),
-  'metà': progressi(R, 1, META),
-  'tutto': progressi(R, 2, TUTTI),
-  'tutto + unici': progressi(R, 2, TUTTI, p => { indossa(R, 'zannaRe')(p); indossa(R, 'veloRe')(p); }),
-  'metà + unici': progressi(R, 1, META, p => { indossa(R, 'zannaRe')(p); indossa(R, 'veloRe')(p); }),
-  'solo cannone': progressi(R, 0, [], indossa(R, 'cannone')),
-  'metà + cannone': progressi(R, 1, META, indossa(R, 'cannone')),
-});
+const indossa = (R, id, livello = 1) => p => { p.gear[id] = livello; R.equipaggia(p, id); };
+const tutti = (...cambi) => p => { for (const f of cambi) f(p); };
+const conArmi = (livello, esperienza = 0) => p => { p.gear.spada = p.gear.arco = livello; p.esperienza = esperienza; };
+const { soglie } = DATI.generali.livelli;
+// I casi della regione: con che gear, nodi e livello del party ci si arriva
+const CASI = (R, regione = 'cripta') => ({
+  cripta: () => ({
+    'niente': progressi(R, 0, []),
+    'metà': progressi(R, 1, META),
+    'tutto': progressi(R, 2, TUTTI),
+    'tutto + unici': progressi(R, 2, TUTTI, tutti(indossa(R, 'zannaRe'), indossa(R, 'veloRe'))),
+    'metà + unici': progressi(R, 1, META, tutti(indossa(R, 'zannaRe'), indossa(R, 'veloRe'))),
+    'solo cannone': progressi(R, 0, [], indossa(R, 'cannone')),
+    'metà + cannone': progressi(R, 1, META, indossa(R, 'cannone')),
+  }),
+  // arrivo: chi ha appena battuto il Re. metà: metà nodi e le due armi nuove, al livello 3 contro il guardiano e al 5 contro il boss. tutto: tutto quello che c'è
+  fucina: () => ({
+    'arrivo': progressi(R, 1, META, tutti(indossa(R, 'zannaRe'), indossa(R, 'veloRe'))),
+    'metà': progressi(R, 1, META, conArmi(3, 4)),
+    'metà + cannone': progressi(R, 1, META, tutti(conArmi(3, 4), indossa(R, 'cannone', 2))),
+    'tutto': progressi(R, 3, TUTTI, tutti(conArmi(3, soglie[3]), indossa(R, 'zannaRe', 2), indossa(R, 'veloRe', 2))),
+  }),
+  // arrivo: chi ha appena battuto il Colosso, con il gear della Fucina e i pezzi unici trovati. metà: anche le due armi nuove, al livello 8 contro il guardiano
+  // e al 9 contro il boss. tutto: tutto il gear nuovo, tutti i nodi e il livello 10
+  arena: () => {
+    const unici = piu => [indossa(R, 'veloRe', 2 + piu), indossa(R, 'vesteBrace', 1 + piu)], nodi = [...META, 'granitoTriplo'];
+    return {
+      'arrivo': progressi(R, 3, nodi, tutti(conArmi(3, soglie[3]), indossa(R, 'piastra'), ...unici(0))),
+      'metà': progressi(R, 3, nodi, tutti(conArmi(4, 20), indossa(R, 'piastra'), ...unici(0))),
+      'tutto': progressi(R, 4, TUTTI, tutti(conArmi(4, soglie[8]), indossa(R, 'piastra', 2), ...unici(1))),
+    };
+  },
+})[regione]();
 
 // Una carriera intera: compra appena può la cosa meno cara, riparte sempre dal 6 quando si può
 function carriera(R, nome) {
@@ -149,7 +169,7 @@ module.exports = { DATI, creaRegole, misura, progressi, conCompagni, carriera, C
 
 const pc = x => (Number.isNaN(x) ? '-' : Math.round(x * 100) + '%').padStart(5);
 function riga({ caso, quanti, nome, n, regione }) {
-  const R = creaRegole(DATI), p = CASI(R)[caso], { piani, round } = misura(R, conCompagni(p, quanti), nome, n, regione);
+  const R = creaRegole(DATI), p = CASI(R, regione)[caso], { piani, round } = misura(R, conCompagni(p, quanti), nome, n, regione);
   const media = ([somma, quanti]) => (quanti ? (somma / quanti).toFixed(1) : '-').padStart(6);
   return caso.padEnd(16) + { 2: 'due', 3: 'tre', 4: 'quattro' }[quanti].padEnd(9) + nome.padEnd(10) + piani.map(pc).join('') +
     media(round.guardiano) + media(round.re) + String(round.massimo).padStart(5) + String(round.oltre).padStart(6);
@@ -165,7 +185,7 @@ if (!isMainThread && workerData?.simula) {
   parentPort.on('message', l => parentPort.postMessage(l.caso ? riga(l) : righeCarriera(l)));
 } else if (require.main === module) {
   const n = Number(process.argv[2]) || 2000, regione = process.argv[3] || 'cripta', cripta = regione === 'cripta', lavori = [];
-  for (const caso of Object.keys(CASI(creaRegole(DATI)))) for (const nome of Object.keys(GIOCATORI)) for (const quanti of cripta ? [2, 3, 4] : [3, 4])
+  for (const caso of Object.keys(CASI(creaRegole(DATI), regione))) for (const nome of Object.keys(GIOCATORI)) for (const quanti of cripta ? [2, 3, 4] : [3, 4])
     if ((nome !== 'noHealer' || quanti > 2) && (nome !== 'noTank' || quanti > 3)) lavori.push({ caso, nome, quanti, n, regione });
   if (cripta) for (const nome of ['medio', 'auto']) lavori.push({ nome });
   console.log('caso'.padEnd(16) + 'in       ' + 'giocatore ' + DATI.regioni[regione].piani.map((_, i) => String(i + 1).padStart(5)).join('') + ' guard. boss  max   >20');

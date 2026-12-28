@@ -328,11 +328,11 @@ class Schermate extends Phaser.Scene {
       f.colonne(this.presenti().map(eroe => () => {
         this.intestazione(f, eroe);
         for (const [id, g] of Object.entries(D.gear)) {
-          if (g.unico || g.per !== eroe) continue;
-          const livello = pr.gear[id], massimo = R.livelloMassimo(pr, id), prossimo = R.prossimoLivello(pr, id), manca = prossimo ? prossimo.prezzo - pr.oro : 0, righe = [];
+          if (g.per !== eroe || (g.unico && (!pr.gear[id] || g.livelli.length < 2))) continue;   // i pezzi unici trovati si rinforzano
+          const livello = pr.gear[id], massimo = R.livelloMassimo(pr, id), prossimo = R.prossimoLivello(pr, id), nuovo = R.livelloInVendita(pr, id), manca = prossimo ? prossimo.prezzo - pr.oro : 0, righe = [];
           if (massimo > 1) righe.push(this.v('livello', { livello, massimo }));
           if (livello || g.iniziale) righe.push(this.v('ora', { effetti: this.effetti(id, livello) }));
-          if (prossimo) righe.push(g.iniziale ? this.v('prossimo', { effetti: this.effetti(id, livello + 1) }) : this.effetti(id, 1), { testo: this.anteprimaGear(id, livello + 1), colore: C.testo });
+          if (prossimo) righe.push(g.iniziale || livello ? this.v('prossimo', { effetti: this.effetti(id, nuovo) }) : this.effetti(id, nuovo), { testo: this.anteprimaGear(id, nuovo), colore: C.testo });
           if (!g.iniziale) righe.push(this.v('daMettere', { base: p.t('gear.' + R.gearIniziale(eroe, g.slot)) }));
           f.carta({ titolo: `${p.t('gear.' + id)} (${p.t('slot.' + g.slot)})`, righe, spenta: manca > 0, fatta: !prossimo,
             stato: !prossimo ? this.v(massimo > 1 ? 'preso' : 'posseduto') : manca > 0 ? this.v('manca', { prezzo: prossimo.prezzo, manca }) : this.v('compra', prossimo),
@@ -346,6 +346,11 @@ class Schermate extends Phaser.Scene {
       }
     });
   }
+  // Il livello del party, dalla prima regione in cui si sale
+  rigaLivello(f) {
+    const pr = this.partita.progressi, livello = R.livelloParty(pr), manca = R.mancaLivello(pr);
+    if (livello > 1 || manca) f.paragrafo(this.v(manca ? 'esperienza' : 'party', { livello, manca }), ASPETTO.colori.oro);
+  }
   // Il risultato vero su chi lo indossa, con tutto il resto addosso
   anteprimaGear(id, livello) {
     const pr = this.partita.progressi, eroe = D.gear[id].per, dopo = JSON.parse(JSON.stringify(pr));
@@ -357,7 +362,7 @@ class Schermate extends Phaser.Scene {
 
   equip(f, p) {
     const pr = p.progressi;
-    this.pagina(this.v('equip'), () => f.colonne(this.presenti().map(eroe => () => {
+    this.pagina(this.v('equip'), () => (this.rigaLivello(f), f.colonne(this.presenti().map(eroe => () => {
       this.intestazione(f, eroe);
       f.paragrafo(this.v('attributi', R.statistiche(pr, eroe)), ASPETTO.colori.testo);
       for (const slot of Object.keys(pr.equip[eroe])) {
@@ -369,7 +374,7 @@ class Schermate extends Phaser.Scene {
             stato: su ? this.v('indossato') : '', scelta: su, azione: () => { if (R.equipaggia(pr, id)) { p.salva(); this.rifai(); } } });
         }
       }
-    })));
+    }))));
   }
 
   // Una tab per personaggio più quella delle skill combinate. Le tab e la spiegazione del nodo scelto restano ferme, l'albero scorre.
@@ -564,6 +569,7 @@ class Schermate extends Phaser.Scene {
     const { stato } = p;
     this.finestra(() => {
       f.titolo(R.pianoAttuale(stato).raro ? p.t('ui.guardianoVinto') : p.t('ui.pianoSuperato', { piano: stato.piano }));
+      if (stato.saliti) f.paragrafo(p.t('ui.livelloSu', { livello: stato.livello }), ASPETTO.colori.oro, true);
       f.colonne(stato.offerta.map(id => () => f.carta({ mosse: true, titolo: p.t(`buff.${id}.nome`), icona: 'buff', righe: [{ testo: p.t(`buff.${id}.testo`, R.valoriBuff(stato, id)), colore: ASPETTO.colori.testo }], minimo: p.stanza.formato.largo > 400 ? 104 : 62,
         azione: () => { if (R.scegliBuff(stato, id)) { p.incassa([]); p.piano(); } } })), 160 + (p.stanza.formato.largo < 400) * 100);
       f.paragrafo(p.t('ui.recupero', { elenco: stato.eroi.map(e => `${p.nome(e.id)} ${e.pvPrima} → ${e.pv}`).join(', ') }), undefined, true);
@@ -609,7 +615,8 @@ class Schermate extends Phaser.Scene {
     this.finestra(() => {
       f.titolo(vinto ? p.t(`regioni.${stato.regione}.vittoria`) : p.t('ui.sconfitta', { piano: stato.piano }), vinto ? C.oro : C.male);
       if (vinto) f.paragrafo(p.t('ui.riepilogo', { round: R.roundTotali(stato) }), undefined, true);
-      if (nuova) f.paragrafo(this.v('nuovaRegione', { regione: p.nomeRegione(nuova) }), C.bene, true);
+      if (vinto && stato.saliti) f.paragrafo(p.t('ui.livelloSu', { livello: stato.livello }), C.oro, true);
+      if (nuova) f.paragrafo(this.v('nuovaRegione', { regione: p.nomeRegione(nuova) }) + ' ' + this.v('gearNuovo'), C.bene, true);
       if (stato.ripartenza) f.paragrafo(this.v('salvatiBuff', { piano: stato.ripartenza.piano }), C.testo, true);
       if (g.pezzo) f.paragrafo(this.v('pezzo', { pezzo: `${p.t('gear.' + g.pezzo)} (${this.effetti(g.pezzo, 1)})` }), C.bene, true);
       f.paragrafo(this.v(tot.oro || tot.essenza ? 'guadagni' : 'niente'), undefined, true);
