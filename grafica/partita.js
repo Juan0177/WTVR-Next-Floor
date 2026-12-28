@@ -58,7 +58,10 @@ class Partita {
 
   // --- Progressi e salvataggio -----------------------------------------
   testoSalvataggio() { return R.scriviSalvataggio(this.progressi, { lingua: this.lingua, squadra: this.squadra, scene: this.scene, scoperte: this.scoperte }, this.stato); }
+  // Il gear addosso si vede sui personaggi, ovunque siano
+  vesti() { Vestiti.aggiorna(this.stanza.textures, this.progressi); }
   salva() {
+    this.vesti();
     const riuscito = Salvataggio.salva(this.testoSalvataggio());
     if (!riuscito) this.schermate.avviso = 'villaggio.nonSalva';
     else if (this.schermate.avviso === 'villaggio.nonSalva') this.schermate.avviso = null;
@@ -77,6 +80,7 @@ class Partita {
     this.scene = Array.isArray(letto.altro.scene) ? letto.altro.scene.filter(s => s in ASPETTO.borgo.scene || s in ASPETTO.introduzioni) : [];
     this.squadra.scelta = !!q?.scelta;
     for (const id of Object.keys(this.squadra.nomi)) this.squadra.nomi[id] = String(q?.nomi?.[id] ?? '').slice(0, 10);
+    this.vesti();
   }
   // I guadagni si salvano prima delle animazioni: chiudere la pagina a metà non li perde
   incassa(eventi) {

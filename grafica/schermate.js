@@ -348,6 +348,12 @@ class Schermate extends Phaser.Scene {
     f.y += 30;
   }
 
+  // Tutto intero, con il gear addosso. x: il centro; y: dove poggia i piedi
+  intero(f, id, x, y) {
+    const a = aspettoDi(id);
+    f.pezzi.add(this.add.image(x, y, a.foglio, 0).setOrigin(a.piedi[0] / a.largo, a.piedi[1] / a.alto));
+  }
+
   // Una tab per personaggio: restano ferme in cima, il suo gear scorre sotto
   negozio(f, p) {
     const pr = p.progressi, C = ASPETTO.colori, F = p.stanza.formato, eroi = this.presenti(), { tab } = ASPETTO.albero, alto = F.alto > F.largo ? tab.verticale : tab.orizzontale;
@@ -405,7 +411,10 @@ class Schermate extends Phaser.Scene {
   equip(f, p) {
     const pr = p.progressi;
     this.pagina(this.v('equip'), () => (this.rigaLivello(f), f.colonne(this.presenti().map(eroe => () => {
-      this.intestazione(f, eroe);
+      f.scheda(f.x, f.y, f.largo, 56, ASPETTO.colori.scheda, ASPETTO.colori.bordo, f.fondo);
+      f.testo(f.x + 8, f.y + 7, p.nomeEroe(eroe), ASPETTO.colori.oro);
+      this.intero(f, eroe, f.x + f.largo - 32, f.y + 52);
+      f.y += 62;
       f.paragrafo(this.v('attributi', R.statistiche(pr, eroe)), ASPETTO.colori.testo);
       for (const slot of Object.keys(pr.equip[eroe])) {
         f.paragrafo(p.t('slot.' + slot));
@@ -527,10 +536,9 @@ class Schermate extends Phaser.Scene {
     this.pagina(p.t('ui.chiSei'), () => {
       f.paragrafo(p.t('ui.chiSeiTesto'));
       f.colonne(this.presenti().map(e => () => {
-        const { x, y, largo: l } = f, scelto = e === id, a = aspettoDi(e);
+        const { x, y, largo: l } = f, scelto = e === id;
         f.scheda(x, y, l, 56, scelto ? C.scelta : C.scheda, scelto ? C.bordoVivo : 0x8a93bd, f.fondo, scelto ? 2 : 1);
-        const sprite = this.add.image(x + Math.floor(l / 2), y + 52, a.foglio, 0).setOrigin(a.piedi[0] / a.largo, a.piedi[1] / a.alto);
-        f.pezzi.add(sprite);
+        this.intero(f, e, x + Math.floor(l / 2), y + 52);
         f.tocchi.push({ x, y, l, a: 56, azione: () => { this.mostraKit = e; if (D.personaggi[e].ruolo === 'protagonista') { p.squadra.protagonista = e; p.salva(); } this.rifai(); } });
         if (e === p.squadra.protagonista) f.testo(x + 6, y + 6, p.t('stati.tu'), C.oro);
         f.y += 60;

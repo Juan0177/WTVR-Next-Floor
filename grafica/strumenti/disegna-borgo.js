@@ -1,6 +1,6 @@
 // Disegna in grafica/segnaposto/ le mappe di mappe.js e chi ci cammina. Uso: node grafica/strumenti/disegna-borgo.js
 // Ogni mappa diventa due immagini: il terreno e ciò che sta sopra a chi passa dietro (tetti, chiome).
-const fs = require('fs'), path = require('path'), Tela = require('./tela.js'), { MAPPE, mappaDi, disegnoDi, FRUTTI, CASELLA: Q } = require('../mappe.js');
+const fs = require('fs'), path = require('path'), Tela = require('./tela.js'), { MAPPE, mappaDi, disegnoDi, FRUTTI, CASELLA: Q } = require('../mappe.js'), ASPETTO = require('../aspetto.js'), VESTITI = require('./vestiti.js');
 const salva = (nome, tela) => fs.writeFileSync(path.join(__dirname, '../segnaposto', nome + '.png'), tela.png());
 const NERO = '#14111c';
 let seme = 5;
@@ -335,6 +335,17 @@ function passante(s, lato, passo) {
     if (fianco) { const x = passo === 1 ? 9 : passo === 2 ? 5 : 7; q.rett(x, b + 1, 2, alto - 3, s.ombra); q.rett(x, b + alto - 2, 2, 1, s.pelle); }
     else for (const [x, su] of [[2, passo === 2], [12, passo === 1]]) { q.rett(x, b + 1 - (su ? 1 : 0), 2, alto - 3, s.ombra); q.rett(x, b + alto - 2 - (su ? 1 : 0), 2, 1, s.pelle); }
   });
+  if (s.petto && !dietro) { t.rett(fianco ? 7 : 5, b, fianco ? 3 : 6, 4, s.petto[0]); t.rett(fianco ? 7 : 5, b + 3, fianco ? 3 : 6, 1, s.petto[1]); }
+  if (s.stola && !dietro) t.rett(fianco ? 8 : 7, b + 1, 2, 9, s.stola[0]);
+  if (s.gemma && !dietro) t.rett(fianco ? 8 : 7, b + 1, 2, 2, s.gemma);
+  if (s.balza) t.rett(4, fine - 2, 8, 2, s.balza[0]);
+  if (s.mantello) {                           // da davanti se ne vedono i lembi, da dietro copre la schiena
+    const [c, ombra, bordo, lungo] = s.mantello, a = Math.round(11 * lungo);
+    if (dietro) t.pezzo(NERO, q => { q.rett(3, b, 10, a, c); q.rett(3, b, 2, a, ombra); q.rett(3, b + a - 1, 10, 1, bordo); });
+    else if (fianco) t.pezzo(NERO, q => { q.poligono([[4, b], [6, b], [5, b + a], [2, b + a]], c); q.rett(2, b + a - 1, 3, 1, bordo); });
+    t.rett(fianco ? 5 : 4, b, fianco ? 6 : 8, 1, bordo);
+  }
+  if (s.spalla) for (const x of fianco ? [7] : [2, 12]) { t.rett(x, b, 2, 2, s.spalla[0]); t.rett(x, b, 2, 1, s.spalla[2]); }
   const h = y0;
   if (s.lunghi && !fianco) t.pezzo(NERO, q => { if (!dietro) { q.rett(2, h + 4, 2, 9, s.capelli); q.rett(12, h + 4, 2, 9, s.capelli); } });
   t.pezzo(NERO, q => {                        // testa
@@ -363,8 +374,17 @@ function passante(s, lato, passo) {
   if (s.berretto) t.pezzo(NERO, q => { q.rett(4, h - 1, 8, 4, s.berretto); q.rett(5, h - 1, 5, 1, '#ff9a80'); if (!dietro) q.rett(fianco ? 9 : 3, h + 3, fianco ? 6 : 10, 1, '#ffffff'); });
   return t;
 }
-for (const [nome, s] of Object.entries(GENTE)) {
+function foglioPassi(s) {
   const foglio = new Tela(48, 72);
   for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) foglio.incolla(passante(s, r, c), c * 16, r * 24);
-  salva(`passo-${nome}`, foglio);
+  return foglio;
 }
+for (const [nome, s] of Object.entries(GENTE)) salva(`passo-${nome}`, foglioPassi(s));
+
+// Gli stessi con l'armatura addosso: di vestiti.js si vede solo ciò che sta in pochi pixel
+for (const [id, { passi }] of Object.entries(ASPETTO.gear)) for (const [pezzo, fogli] of Object.entries(passi)) fogli.forEach((foglio, livello) => {
+  const nome = path.basename(ASPETTO.borgo.passi[id], '.png').slice(6), base = GENTE[nome], v = VESTITI[nome][pezzo][livello], cotta = v.veste && { veste: v.veste, ombra: v.vesteOmbra };
+  salva(foglio.replace(/^segnaposto\/|\.png$/g, ''), foglioPassi({ ...base, ...cotta, spalla: v.spalla, petto: v.petto, gemma: v.gemma || v.grata || v.orologio?.[0], balza: v.balza, stola: v.stola,
+    ...(v.grembiule && { grembiule: v.grembiule[0] }), ...(v.cinta && { cinta: v.cinta }), ...(v.gonna && { gambe: v.gonna }), ...(v.pelle && { pelle: v.pelle }),
+    mantello: v.manto && [v.manto, v.mantoOmbra, v.bordoManto, v.mantoLungo || 1], ...(!v.manto && v.bordoManto && { mantello: [base.ombra, base.gambe, v.bordoManto, 1] }) }));
+});
