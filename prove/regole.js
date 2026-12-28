@@ -1,4 +1,4 @@
-// Prove delle regole: node prove/regole.js
+// Prove delle regole con John e Jane: node --test prove/regole.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, creaRegole } = require('./carica')();
 DATI.generali.critProbabilita = 0;            // niente critici: i danni sono esatti
@@ -134,6 +134,7 @@ test('nodi di coppia: energia extra e ulti più forte, solo con Intesa al massim
 
 test('gear: ogni pezzo e ogni livello cambia i numeri, e le descrizioni li mostrano', () => {
   for (const [id, g] of Object.entries(DATI.gear)) {
+    if (g.per === 'chierica') continue;       // in prove/chierica.js
     const base = DATI.personaggi[g.per];
     g.livelli.forEach((l, i) => {
       const p = con([], p => { p.gear[id] = i + 1; assert.ok(R.equipaggia(p, id)); });
@@ -164,6 +165,8 @@ test('negozio: prezzi, livelli in ordine, unici non in vendita', () => {
 test('skill tree: ordine nel ramo e rimborso completo', () => {
   const p = con([], p => { p.essenza = 1000; });
   assert.equal(R.sblocca(p, 'guardiaDoppia'), false);
+  assert.equal(R.sblocca(p, 'curaPunto'), false, 'il ramo della Chierica si apre con lei');
+  R.accogli(Object.assign(p, { vinti: { guardiano: 1, re: 1 } }), 'chierica');
   for (const id of Object.keys(DATI.nodi)) assert.ok(R.sblocca(p, id));
   assert.equal(R.sblocca(p, 'affondoLetale'), false);
   R.rimborsa(p);
@@ -251,6 +254,6 @@ test('salvataggio: andata e ritorno, testi rovinati respinti', () => {
 });
 
 test('testi: le due lingue hanno le stesse chiavi e gli stessi segnaposto', () => {
-  const chiavi = (o, su = '') => Object.entries(o).flatMap(([k, v]) => typeof v === 'object' ? chiavi(v, su + k + '.') : [`${su + k} ${[...new Set(v.match(/\{\w+\}/g))].filter(x => !['{lui}', '{lei}'].includes(x)).sort()}`]);
+  const chiavi = (o, su = '') => Object.entries(o).flatMap(([k, v]) => typeof v === 'object' ? chiavi(v, su + k + '.') : [`${su + k} ${[...new Set(v.match(/\{\w+\}/g))].filter(x => !['{lui}', '{lei}', '{chierica}'].includes(x)).sort()}`]);
   assert.deepEqual(chiavi(TESTI.en).sort(), chiavi(TESTI.it).sort());
 });
