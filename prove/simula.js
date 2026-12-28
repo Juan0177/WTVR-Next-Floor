@@ -68,7 +68,7 @@ const conPremio = (...ordine) => (R, s) => { const p = ordine.find(x => s.strade
 const aCasoConBuff = (R, s) => { const buone = s.strade.flatMap((x, i) => (x.premio === 'oro' ? [] : [i])); return buone.length ? scegli(buone) : 0; };
 const medioOro = { ...medio, strada: conPremio('oro') }, medioStelle = { ...medio, strada: conPremio('stelle', 'forza') };
 // Parate: con che probabilità ognuno fa una parata perfetta o un blocco. Chi non è qui para come l'Auto
-const PARATE = { caso: [0.15, 0.2], medio: [0.3, 0.35], medioIgnora: [0.3, 0.35], medioOro: [0.3, 0.35], medioStelle: [0.3, 0.35], attento: [0.45, 0.35], bravo: [0.7, 0.2], noParate: [0, 0], medioFallisce: [0, 0] };
+const PARATE = { caso: [0.05, 0.25], medio: [0.1, 0.55], medioIgnora: [0.1, 0.55], medioOro: [0.1, 0.55], medioStelle: [0.1, 0.55], attento: [0.16, 0.66], bravo: [0.28, 0.69], noParate: [0, 0], medioFallisce: [0, 0] };
 function para(R, s, nome) {
   if (!PARATE[nome]) return R.parataAutomatica(s).esito;
   const x = r(), [perfetta, blocco] = PARATE[nome];
