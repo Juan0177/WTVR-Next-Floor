@@ -371,6 +371,9 @@ const ASPETTO = {
   polvere: { quanta: 46, colori: [0xb9bfe0, 0xd9cfae], braci: 7 },
   petali: { quanti: 70, colori: [0xd8574a, 0xffe08a, 0xffffff, 0x4a86b8] },   // lanciati dagli spalti quando il pubblico applaude
 
+  // L'esplosione di Big Bang: anelli a tinta unita, uno dentro l'altro. Tempi in millisecondi, misure in pixel
+  bigBang: { colori: [0xffffff, 0xffd24a, 0xe0562b, 0x7a2f8a], distanza: 26, spesso: 14, raggio: 340, dura: 750, attesa: 320, scossa: 12 },
+
   effetti: {
     fiamma:   { foglio: 'segnaposto/fiamma.png',   largo: 16,  alto: 24,  fps: 9, ripeti: true },
     freccia:  { foglio: 'segnaposto/freccia.png',  largo: 18,  alto: 5,   fps: 1 },
@@ -409,9 +412,9 @@ const ASPETTO = {
   // L'icona del premio di ogni strada, quando si sceglie da dove passare per il prossimo piano
   strade: { forza: 'mischia', fuoco: 'braci', difesa: 'scudo', energia: 'punto', stelle: 'stella', oro: 'oro' },
 
-  // Lo skill tree. tab: altezza delle tab, anche nel negozio; sotto e lato: spazio per la spiegazione del nodo, in verticale e in orizzontale;
+  // Lo skill tree. tab: altezza delle tab, anche nel negozio e dalla strega, larghezza minima di una in verticale e delle frecce ai lati; sotto e lato: spazio per la spiegazione del nodo, in verticale e in orizzontale;
   // largo, passo e fianco: misura di un nodo, distanza da quello sotto e da quello accanto; icone: una per nodo, tranne quelli di sole statistiche
-  albero: { tab: { verticale: 50, orizzontale: 32 }, sotto: 146, lato: 256, largo: 108, passo: 18, fianco: 10, icone: {
+  albero: { tab: { verticale: 50, orizzontale: 32, minima: 36, freccia: 34 }, sotto: 146, lato: 256, largo: 108, passo: 18, fianco: 10, icone: {
     affondoLetale: 'mischia', guardiaDoppia: 'scudo', spazzataDoppia: 'mischia',
     marchioDoppio: 'marchio', frecciaPunto: 'tiro', coperturaDoppia: 'tiro',
     curaPunto: 'cura', luceDoppia: 'benedizione', benedizioneDoppia: 'buff', primaTu: 'turno',

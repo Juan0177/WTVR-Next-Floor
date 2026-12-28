@@ -477,6 +477,27 @@ class Stanza extends Phaser.Scene {
     this.time.delayedCall(700 / this.rapidita, () => { this.luci.buio = this.buio; this.luci.giorno = this.giorno; this.torcia.forza = torcia; });
     await this.pausa(200);
   }
+  // Big Bang: un punto di luce in mezzo ai nemici, un attimo di silenzio, poi tre anelli pieni che si allargano su tutti
+  async bigBang(bersagli) {
+    const { bigBang: B } = ASPETTO, x = Math.round(bersagli.reduce((t, b) => t + b.x, 0) / bersagli.length), y = Math.round(bersagli.reduce((t, b) => t + b.petto.y, 0) / bersagli.length);
+    const seme = this.add.rectangle(x, y, 6, 6, B.colori[0]).setDepth(PIANI.sopraLuci);
+    await this.muovi(seme, { scale: 2 }, B.attesa);
+    seme.destroy();
+    Effetti.fai('schianto'); Effetti.fai('esplode');
+    this.scossa(B.scossa);
+    this.luci.lampo(x, y, ASPETTO.luci.ulti, 'ulti', 1000);
+    const anelli = this.add.graphics().setDepth(PIANI.sopraLuci), stato = { r: 0 };
+    const disegna = () => {
+      anelli.clear();
+      B.colori.forEach((c, i) => {
+        const r = Math.round((stato.r - i * B.distanza) / 2) * 2;
+        if (r > 0) anelli.lineStyle(B.spesso - i * 2, c, 1).strokeEllipse(x, y, r * 2, r * 1.3, 20);
+      });
+    };
+    this.muovi(stato, { r: B.raggio, onUpdate: disegna }, B.dura, 'Cubic.easeOut').then(() => anelli.destroy());
+    for (const b of bersagli) { this.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpoForte, 'calda', 700); this.effetto('vampata', b.x, b.y - 26); this.effetto('onda', b.x, b.y); }
+    await this.pausa(260);
+  }
   async fuocoIncrociato(lui, lei, b, nome) {
     const torcia = this.torcia.forza;
     this.luci.buio = ASPETTO.luci.buioUlti;
