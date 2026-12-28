@@ -1,8 +1,9 @@
-// Bilanciamento della seconda squadra: node prove/simula-gilda.js [run per caso, predefinito 200] [regioni separate da virgole, predefinite tutte dalla Fucina] [squadra, predefinita tutta la gilda]
+// Bilanciamento della seconda squadra: node prove/simula-gilda.js [run per caso, predefinito 100] [regioni separate da virgole, predefinite tutte dalla Fucina] [squadra, predefinita tutta la gilda]
 // La confronta con la squadra della storia nello stesso momento: livelli e gear di chi ha appena finito quella regione, senza skill tree, tempra e tratti per nessuno.
+// "alberi" è la gilda con tutto il suo skill tree, "grandi" con i soli nodi che cambiano le mosse.
 // Per ogni riga: guardiano e boss battuti (vinti / iniziati), run finite, round contro il boss, reazioni a scontro e che parte del danno fanno, chi è in piedi alla fine.
 const { DATI, creaRegole } = require('./carica')();
-const R = creaRegole(DATI), [quante = 200, regioni = 'fucina,arena,castello,osservatorio,teatro', squadra] = process.argv.slice(2), idRegioni = Object.keys(DATI.regioni);
+const R = creaRegole(DATI), [quante = 100, regioni = 'fucina,arena,castello,osservatorio,teatro', squadra] = process.argv.slice(2), idRegioni = Object.keys(DATI.regioni);
 const r = Math.random, scegli = l => l[Math.floor(r() * l.length)];
 
 // Chi ha appena finito quella regione: tutto il gear che si compra e i livelli più alti. Nella storia i compagni che ci stanno, nell'ordine in cui si uniscono
@@ -22,8 +23,8 @@ function mossaACaso(s) {
   const { skill } = DATI.gilda.personaggi[s.attore] || DATI.personaggi[s.attore], id = scegli(skill.filter(k => !R.blocco(s, k)));
   return { skill: id, bersaglio: scegli(R.bersagliValidi(s, id)).id };
 }
-function gioca(regione, ids, caso) {
-  const p = progressi(regione, ids), seme = Math.floor(r() * 1e9), s = ids.length ? R.iniziaGilda(p, seme, regione, ids) : R.iniziaRun(p, seme, false, regione);
+function gioca(regione, ids, caso, nodi) {
+  const p = Object.assign(progressi(regione, ids), { nodi }), seme = Math.floor(r() * 1e9), s = ids.length ? R.iniziaGilda(p, seme, regione, ids) : R.iniziaRun(p, seme, false, regione);
   const piani = DATI.regioni[regione].piani, tot = { guardiano: [0, 0], boss: [0, 0], scontri: 0, reazioni: 0, danno: 0, daReazioni: 0, round: 0, inPiedi: 0 }, conta = ev => {
     for (const e of ev || []) {
       if (e.tipo === 'reazione') tot.reazioni++;
@@ -52,10 +53,10 @@ function gioca(regione, ids, caso) {
   tot.inPiedi = R.vivi(s.eroi).length / s.eroi.length * tot.boss[0];
   return tot;
 }
-const parte = (a, b) => (b ? Math.round(a / b * 100) + '%' : '-').padStart(5);
+const grandi = Object.keys(DATI.gilda.nodi).filter(id => !DATI.gilda.nodi[id].piccolo), parte = (a, b) => (b ? Math.round(a / b * 100) + '%' : '-').padStart(5);
 const ids = squadra ? squadra.split(',') : Object.keys(DATI.gilda.personaggi);
-for (const regione of regioni.split(',')) for (const [chi, eroi] of [['storia', []], ['gilda', ids]]) for (const [giocatore, caso] of [['medio', 0.5], ['auto', 0]]) {
+for (const regione of regioni.split(',')) for (const [chi, eroi, nodi] of [['storia', [], []], ['gilda', ids, []], ['grandi', ids, grandi], ['alberi', ids, Object.keys(DATI.gilda.nodi)]]) for (const [giocatore, caso] of [['medio', 0.5], ['auto', 0]]) {
   const t = { guardiano: [0, 0], boss: [0, 0], scontri: 0, reazioni: 0, danno: 0, daReazioni: 0, round: 0, inPiedi: 0 };
-  for (let i = 0; i < Number(quante); i++) for (const [k, v] of Object.entries(gioca(regione, eroi, caso))) if (Array.isArray(v)) v.forEach((x, j) => { t[k][j] += x; }); else t[k] += v;
+  for (let i = 0; i < Number(quante); i++) for (const [k, v] of Object.entries(gioca(regione, eroi, caso, nodi))) if (Array.isArray(v)) v.forEach((x, j) => { t[k][j] += x; }); else t[k] += v;
   console.log(`${regione.padEnd(13)}${chi.padEnd(8)}${giocatore.padEnd(7)}guardiano ${parte(...t.guardiano)}  boss ${parte(...t.boss)}  run ${parte(t.boss[0], quante)}  round ${t.boss[0] ? (t.round / t.boss[0]).toFixed(1) : '-'}  in piedi ${parte(t.inPiedi, t.boss[0])}` + (eroi.length ? `  reazioni a scontro ${(t.reazioni / t.scontri).toFixed(1)}  del danno ${parte(t.daReazioni, t.danno)}` : ''));
 }
