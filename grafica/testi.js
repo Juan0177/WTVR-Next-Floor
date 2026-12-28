@@ -58,7 +58,7 @@ TESTI.en.grafica = {
   },
   // Le icone degli stati: nome e spiegazione corta, solo quello che serve durante uno scontro
   legenda: {
-    nome: 'Legend', pagina: 'More: {pagina}/{pagine}',
+    nome: 'Legend',
     nemici: {
       marchiato: ['Marked', 'Lunge deals x{moltMarchiato}. {fuoco} needs it.'],
       sbilanciato: ['Staggered', '{lei}\'s next hit deals x{moltSbilanciato}.'],
@@ -364,7 +364,7 @@ TESTI.it.grafica = {
   },
   // Le icone degli stati: nome e spiegazione corta, solo quello che serve durante uno scontro
   legenda: {
-    nome: 'Legenda', pagina: 'Altre: {pagina}/{pagine}',
+    nome: 'Legenda',
     nemici: {
       marchiato: ['Marchiato', 'Affondo fa x{moltMarchiato}. {fuoco} colpisce solo chi ce l\'ha.'],
       sbilanciato: ['Sbilanciato', '{lei} gli fa danni x{moltSbilanciato}.'],

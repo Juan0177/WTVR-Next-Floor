@@ -102,11 +102,11 @@ Misure, tempi e scatti sono in `qte`, dentro `aspetto.js`; il posto è in `forma
 
 ## Gli stati e la legenda
 
-Sotto ai nemici ogni stato è un'icona con il suo numero: turni che restano, quanti ce ne sono, danni. Le stesse icone stanno nelle schede dei personaggi e nella legenda, in alto a sinistra, che spiega solo quelle in scena in quel momento. Si apre e si chiude dal suo pulsante, con L o con il tasto View del controller, e la scelta resta nel browser. Se le voci sono troppe ci sono più pagine: un tocco passa alla prossima.
+Sotto ai nemici ogni stato è un'icona con il suo numero: turni che restano, quanti ce ne sono, danni. Quelli dei personaggi stanno sopra di loro, in strisce larghe al massimo `strisciaStati`. Le stesse icone sono nella legenda, in alto a sinistra, che spiega solo quelle in scena in quel momento. Si apre e si chiude dal suo pulsante, con L o con il tasto View del controller, e la scelta resta nel browser. Se le voci sono troppe ci sono più pagine: un tocco passa alla prossima.
 
 - Chi ha addosso che cosa lo dice `stati.js`; icone e colori sono in `stati`, dentro `aspetto.js`, nomi e spiegazioni in `legenda`, dentro `testi.js`. Uno stato nuovo vuole una voce in tutti e tre.
 - Le spiegazioni devono stare quasi tutte su una riga: `node --test prove/legenda.js` dice quali no, e se manca qualcosa.
-- Il foglio della legenda e il suo pulsante sono in `formati`. In verticale, dove sopra ai nemici non c'è posto, copre il party: lì parte chiusa. Altrove sta dove compare il richiamo delle ulti: finché c'è quello, il foglio si toglie.
+- Il foglio della legenda e il suo pulsante sono in `formati`. In orizzontale finisce prima delle icone dei personaggi. In verticale, dove sopra ai nemici non c'è posto, copre il messaggio e le schede dei personaggi: lì parte chiusa. Altrove sta dove compare il richiamo delle ulti: finché c'è quello, il foglio si toglie.
 
 ## Il controller
 
