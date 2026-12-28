@@ -266,10 +266,10 @@ const DATI = {
                  schema: ['rialza', 'attacco'] },
     astrolabio: { vita: 1900, attacco: 150, velocita: 75, mira: 'caso', colore: '#7a6a3a', cupola: 2300, riverbero: 0.15,
                  schema: ['carica', 'colpoCaricato'] },
-    orologiaio: { vita: 38000, attacco: 470, velocita: 95, mira: 'caso', colore: '#8a6a2a', rinasce: true,
+    orologiaio: { vita: 42000, attacco: 800, velocita: 95, mira: 'caso', colore: '#8a6a2a', rinasce: true,
                  schema: ['mazzata', 'rintocco', 'mazzata'], capo: true },
-    astronoma: { vita: 16000, attacco: 225, velocita: 118, mira: 'caso', colore: '#4a4f9a', cupola: 8600, riverbero: 0.6,
-                 schema: ['rialzaSe'], capo: true, barre: 2, trono: { chi: 'orologiaio', vita: 0.8 },
+    astronoma: { vita: 16000, attacco: 215, velocita: 118, mira: 'caso', colore: '#4a4f9a', cupola: 8600, riverbero: 0.6,
+                 schema: ['rialzaSe'], capo: true, barre: 2, trono: { chi: 'orologiaio', vita: 0.7 },
                  fase2: { velocita: 125, cupola: 9200, schema: ['rialzaSe', 'rialzaSe', 'pioggiaStelle'] } },
 
     // atti: uno schema per ogni barra di vita, al posto di "schema". contro: quanto colpisce il suo contrattacco
@@ -1041,7 +1041,7 @@ const DATI = {
   // Sono scalati sulla squadra come le loro ombre; vita e danno: quanta parte di quella forza hanno, visto che sono in due. nodi: vita e danno in più quando nello skill tree della squadra è stata spesa "quanta" essenza, con meno in proporzione
   // prova: i due capi insieme, misurati come nel cimitero ma con numeri loro, così ritoccare un'ombra non cambia la prova
   strega: { dopo: 'castello', coppia: 'regina', lacrime: 1, prezzi: [2, 4, 6], prova: { capi: ['re', 'colosso'], ombre: { re: { vita: 18, danno: 0.51 }, colosso: { vita: 20, danno: 0.55 } }, quanta: 600, nodi: { vita: 0, danno: 0.6 }, tratti: { vita: 0.35, danno: 0.45 }, quinto: 0.3, livelli: [
-    { regione: 4, vita: 0.42, danno: 0.57, nodi: { quanta: 1300, vita: 0.4, danno: 0.25 } },
+    { regione: 4, vita: 0.42, danno: 0.59, nodi: { quanta: 1300, vita: 0.4, danno: 0.25 } },
     { regione: 7, vita: 0.46, danno: 0.6, nodi: { quanta: 1300, vita: 0.4, danno: 0.25 } },
     { regione: 9, vita: 0.42, danno: 0.56, nodi: { quanta: 1300, vita: 0.4, danno: 0.25 } },
   ] } },
