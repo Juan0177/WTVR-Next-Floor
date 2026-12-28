@@ -314,7 +314,7 @@ const DATI = {
   // oroPiani: oro a fine piano, dal piano 1 al 10. oroOndata: oro della prima ondata nei Sotterranei.
   // A ogni piano esce a caso uno dei gruppi (massimo 3 nemici).
   // livelloMassimo: fin dove si sale di livello qui. fissi: quanto valgono in più qui il fuoco, i danni e le cure dei buff, che le armi non rinforzano.
-  // vita e danno moltiplicano i valori base di tutti i nemici del gruppo. pubblico: c'è il favore, e un gruppo può dire da quanto parte
+  // vita e danno moltiplicano i valori base di tutti i nemici del gruppo. torre: quanto in più valgono in quel piano salendo la torre, non nei Sotterranei. pubblico: c'è il favore, e un gruppo può dire da quanto parte
   regioni: {
     cripta: {
       capo: 're', colore: '#3f629c', oroOndata: 12, oroPiani: [4, 5, 6, 7, 12, 8, 9, 10, 0, 25],
@@ -355,19 +355,19 @@ const DATI = {
         { raro: true, recupero: 1, gruppi: [
           { nemici: ['guardiano'],                         vita: 0.95, danno: 1.0 },
         ] },
-        { gruppi: [
+        { torre: { vita: 1.2, danno: 1.15 }, gruppi: [
           { nemici: ['scheletro', 'negromante', 'scheletro'], vita: 1.9, danno: 1.3 },
           { nemici: ['bruto', 'scheletro', 'arciere'],     vita: 1.6, danno: 1.2 },
           { nemici: ['spettro', 'bruto', 'spettro'],       vita: 1.6, danno: 1.2 },
           { nemici: ['arciere', 'arciere', 'negromante'],  vita: 2.0, danno: 1.3 },
         ] },
-        { gruppi: [
+        { torre: { vita: 1.05, danno: 1.05 }, gruppi: [
           { nemici: ['bruto', 'bruto', 'spettro'],         vita: 1.6, danno: 1.2 },
           { nemici: ['bruto', 'negromante', 'arciere'],    vita: 1.9, danno: 1.3 },
           { nemici: ['scheletro', 'scheletro', 'scheletro'], vita: 2.1, danno: 1.4 },
           { nemici: ['spettro', 'negromante', 'spettro'],  vita: 2.1, danno: 1.3 },
         ] },
-        { gruppi: [
+        { torre: { vita: 1.05, danno: 1.05 }, gruppi: [
           { nemici: ['bruto', 'negromante', 'bruto'],      vita: 1.7, danno: 1.3 },
           { nemici: ['bruto', 'bruto', 'bruto'],           vita: 1.5, danno: 1.1 },
           { nemici: ['spettro', 'bruto', 'arciere'],       vita: 2.0, danno: 1.4 },
@@ -410,13 +410,13 @@ const DATI = {
         { raro: true, recupero: 1, gruppi: [
           { nemici: ['capomastro'],                        vita: 1.0, danno: 1.0 },
         ] },
-        { gruppi: [
+        { torre: { vita: 1.1, danno: 1.1 }, gruppi: [
           { nemici: ['fornace', 'mantice', 'scintilla'],   vita: 2.97, danno: 2.17 },
           { nemici: ['martello', 'automa', 'martello'],    vita: 2.56, danno: 2.17 },
           { nemici: ['automa', 'scintilla', 'automa'],     vita: 3.24, danno: 2.17 },
           { nemici: ['fornace', 'martello', 'scintilla'],  vita: 2.7, danno: 2.03 },
         ] },
-        { gruppi: [
+        { torre: { vita: 1.05, danno: 1.05 }, gruppi: [
           { nemici: ['martello', 'mantice', 'fornace'],    vita: 3.08, danno: 2.17 },
           { nemici: ['scintilla', 'scintilla', 'scintilla'],vita: 3.78, danno: 2.17 },
           { nemici: ['fornace', 'automa', 'fornace'],      vita: 2.94, danno: 2.17 },
@@ -465,19 +465,19 @@ const DATI = {
         { raro: true, recupero: 1, gruppi: [
           { nemici: ['beniamino'],                                      vita: 1.0, danno: 1.0, favore: -1 },
         ] },
-        { gruppi: [
+        { torre: { vita: 1.4, danno: 1.4 }, gruppi: [
           { nemici: ['mirmillone', 'leonessa', 'araldo'],               vita: 2.6, danno: 2.0 },
           { nemici: ['gladiatore', 'reziario', 'gladiatore'],           vita: 2.5, danno: 1.9 },
           { nemici: ['leonessa', 'leonessa', 'reziario'],               vita: 2.6, danno: 1.8 },
           { nemici: ['mirmillone', 'gladiatore', 'reziario'],           vita: 2.4, danno: 1.9 },
         ] },
-        { gruppi: [
+        { torre: { vita: 1.5, danno: 1.45 }, gruppi: [
           { nemici: ['mirmillone', 'araldo', 'mirmillone'],             vita: 2.6, danno: 2.0 },
           { nemici: ['leonessa', 'gladiatore', 'leonessa'],             vita: 2.7, danno: 1.9 },
           { nemici: ['reziario', 'mirmillone', 'leonessa'],             vita: 2.6, danno: 2.0 },
           { nemici: ['gladiatore', 'gladiatore', 'araldo'],             vita: 2.8, danno: 2.1 },
         ] },
-        { gruppi: [
+        { torre: { vita: 1.6, danno: 1.55 }, gruppi: [
           { nemici: ['mirmillone', 'mirmillone', 'araldo'],             vita: 2.8, danno: 2.1 },
           { nemici: ['gladiatore', 'leonessa', 'reziario'],             vita: 2.9, danno: 2.1 },
           { nemici: ['leonessa', 'mirmillone', 'leonessa'],             vita: 2.8, danno: 2.0 },
@@ -520,19 +520,19 @@ const DATI = {
         { raro: true, gruppi: [
           { nemici: ['mastro'],                                    vita: 1, danno: 1 },
         ] },
-        { gruppi: [
+        { torre: { vita: 1.8, danno: 1.8 }, gruppi: [
           { nemici: ['armatura', 'vetraia', 'paggio'],             vita: 2.6, danno: 2.6 },
           { nemici: ['lanciere', 'lanciere', 'specchiera'],        vita: 2.5, danno: 2.5 },
           { nemici: ['paggio', 'paggio', 'armatura'],              vita: 2.6, danno: 2.5 },
           { nemici: ['lanciere', 'vetraia', 'lanciere'],           vita: 2.5, danno: 2.5 },
         ] },
-        { gruppi: [
+        { torre: { vita: 2, danno: 1.9 }, gruppi: [
           { nemici: ['armatura', 'armatura'],                      vita: 2.8, danno: 2.7 },
           { nemici: ['lanciere', 'vetraia', 'armatura'],           vita: 2.6, danno: 2.6 },
           { nemici: ['specchiera', 'lanciere', 'specchiera'],      vita: 2.7, danno: 2.5 },
           { nemici: ['paggio', 'lanciere', 'lanciere'],            vita: 2.7, danno: 2.6 },
         ] },
-        { gruppi: [
+        { torre: { vita: 2.25, danno: 2.25 }, gruppi: [
           { nemici: ['armatura', 'vetraia', 'armatura'],           vita: 2.7, danno: 2.7 },
           { nemici: ['lanciere', 'lanciere', 'lanciere'],          vita: 2.7, danno: 2.6 },
           { nemici: ['specchiera', 'armatura', 'paggio'],          vita: 2.8, danno: 2.7 },
@@ -1834,9 +1834,10 @@ function creaRegole(D) {
   const idRegioni = Object.keys(D.regioni);
   const pianiDi = regione => D.regioni[regione].piani;
   const pianoAttuale = s => pianiDi(s.regione)[s.piano - 1];
-  function gruppo(s) {                        // nei Sotterranei lo stesso gruppo è più forte a ogni ondata, nel cimitero segue la squadra
-    const g = pianoAttuale(s).gruppi[s.gruppo], giri = s.ondata - 1;
+  function gruppo(s) {                        // nella torre vale il rinforzo del piano, nei Sotterranei lo stesso gruppo è più forte a ogni ondata, nel cimitero segue la squadra
+    const { gruppi, torre } = pianoAttuale(s), g = gruppi[s.gruppo], giri = s.ondata - 1;
     if (s.tomba) return { ...g, ...s.misura };
+    if (!s.ondata && torre) return { ...g, vita: g.vita * torre.vita, danno: g.danno * torre.danno };
     return giri > 0 ? { ...g, vita: g.vita * D.ondate.vita ** giri, danno: g.danno * D.ondate.danno ** giri } : g;
   }
   const haNodo = (s, id) => s.nodi.includes(id);
@@ -3675,7 +3676,7 @@ function creaRegole(D) {
     4: s => ({ favore: 0, reazione: 0, noia: 0, bis: false, ...s, vinti: { ...nuoviProgressi().vinti, ...s.vinti }, completate: { ...nuoviProgressi().completate, ...s.completate },
                eroi: s.eroi.map(e => ({ ultima: '', ...e })), nemici: s.nemici.map(n => ({ sfida: 0, ...n })) }),
     5: (s, p) => {                            // eroi e nemici passano ai numeri nuovi, con la stessa parte di vita che avevano
-      const g = pianiDi(s.regione)[s.piano - 1].gruppi?.[s.gruppo], livello = livelloDi(p.esperienza);
+      const g = pianoAttuale(s).gruppi && gruppo(s), livello = livelloDi(p.esperienza);
       const parte = (u, pvMax) => (u.pv > 0 ? Math.max(1, Math.round(pvMax * u.pv / u.pvMax)) : 0);
       return { ...s, esperienza: p.esperienza, livello, saliti: 0,
         eroi: s.eroi.map(e => {
