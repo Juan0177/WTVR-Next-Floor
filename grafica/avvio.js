@@ -23,6 +23,7 @@
           for (const an of Object.values(a.animazioni)) if (an.foglio) fogli[an.foglio] = { largo: a.largo, alto: a.alto };
         }
         for (const e of [...Object.values(ASPETTO.effetti), ASPETTO.icone]) fogli[e.foglio] = e;
+        for (const f of Object.values(ASPETTO.borgo.passi)) fogli[f] = { largo: 16, alto: 24 };
         for (const [nome, i] of pronte) {
           const f = fogli[nome];
           if (f) g.textures.addSpriteSheet(nome, i, { frameWidth: f.largo, frameHeight: f.alto });
@@ -32,7 +33,8 @@
     },
   });
   gioco.scene.add('stanza', Stanza, true, { formato: iniziale });
-  gioco.scene.add('schermate', Schermate, true);          // sopra alla stanza
+  gioco.scene.add('borgo', Borgo, true);
+  gioco.scene.add('schermate', Schermate, true);          // sopra a tutto
 
   // Ingrandimento solo intero, contato in pixel veri dello schermo: un pixel del gioco ne occupa sempre 1, 2, 3...
   function adatta() {

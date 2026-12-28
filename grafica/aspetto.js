@@ -53,7 +53,8 @@ const ASPETTO = {
   /* Due formati, scelti dalla forma della finestra. Tutte le misure sono in pixel del gioco.
      inquadra: quale punto della stanza finisce nell'angolo in alto a sinistra.
      posti: dove poggiano i piedi, in punti della stanza e non dello schermo. nemici: le posizioni quando sono 1, 2 o 3.
-     eroi: "in" 2 o 3 personaggi. luoghi: dove si toccano nel disegno del villaggio, con il centro dell'etichetta */
+     eroi: "in" 2 o 3 personaggi.
+     borgo: vista è la parte di schermo con la mappa; croce e a: centro e misura dei comandi; pannello: dove non c'è mappa */
   formati: {
     orizzontale: {
       largo: 640, alto: 360, inquadra: [0, 0],
@@ -68,9 +69,8 @@ const ASPETTO = {
       skill: { posti: [[176, 300], [288, 300], [400, 300]], largo: 108, alto: 57 },
       ulti: [514, 282, 122, 75],
       fascia: { y: 104, scala: 3, ritratto: 78 },
-      villaggio: 'segnaposto/villaggio-orizzontale.png',
-      luoghi: { negozio: [84, 150, 262], albero: [236, 130, 262], equip: [388, 150, 262], torre: [548, 30, 262] },
-      pulsanti: 316, finestra: 600,
+      finestra: 600,
+      borgo: { vista: [0, 0, 640, 360], croce: [74, 286, 32], a: [578, 292, 27], dialogo: { x: 90, y: 286, largo: 460, righe: 3 } },
     },
     verticale: {
       largo: 360, alto: 640, inquadra: [140, -40],
@@ -85,10 +85,18 @@ const ASPETTO = {
       skill: { posti: [[4, 533], [122, 533], [240, 533]], largo: 116, alto: 57 },
       ulti: [4, 594, 352, 42],
       fascia: { y: 214, scala: 2, ritratto: 38 },
-      villaggio: 'segnaposto/villaggio-verticale.png',
-      luoghi: { torre: [180, 60, 316], negozio: [62, 366, 480], albero: [180, 350, 480], equip: [297, 366, 480] },
-      pulsanti: 534, finestra: 348,
+      finestra: 348,
+      borgo: { vista: [0, 0, 360, 430], croce: [98, 536, 38], a: [280, 536, 36], dialogo: { x: 6, y: 342, largo: 348, righe: 4 }, pannello: [0, 430, 360, 210] },
     },
+  },
+
+  /* Il borgo visto dall'alto. mappe: il terreno e ciò che copre chi passa dietro. passi: tre righe (giù, su, di lato) per
+     tre passi, 16x24. passo, giro e lettera: millisecondi per una casella, per girarsi e per una lettera di dialogo */
+  borgo: {
+    zoom: 2, passo: 200, giro: 90, lettera: 16, vuoto: 0x0d0e16,
+    mappe: Object.fromEntries(['borgo', 'negozio', 'casa'].map(m => [m, [`segnaposto/mappa-${m}.png`, `segnaposto/mappa-${m}-sopra.png`]])),
+    passi: { lui: 'segnaposto/passo-john.png', lei: 'segnaposto/passo-jane.png', chierica: 'segnaposto/passo-chierica.png', mercante: 'segnaposto/passo-mercante.png',
+             anziano: 'segnaposto/passo-anziano.png', custode: 'segnaposto/passo-custode.png', bambina: 'segnaposto/passo-bambina.png', contadino: 'segnaposto/passo-contadino.png' },
   },
 
   // Tre strati, con x contato dal bordo della stanza: più "segue" è alto, più lo strato si sposta quando l'inquadratura si muove
@@ -109,6 +117,8 @@ const ASPETTO = {
       rossa:  ['#8d5b80', '#dc8478', '#ffe0cc'],
       verde:  ['#5f9a7c', '#93d69a', '#ecffe0'],
       ulti:   ['#c08f7a', '#ffd28a', '#fff8e0'],
+      sera:   ['#d6c6c8', '#f6e0bc', '#fff4d8'],   // nel borgo la luce è più morbida che nella Cripta
+      incanto: ['#bcaee6', '#d8ccff', '#f0eaff'],
       spettrale: ['#7383b5', '#97a9d2', '#c8d6f0'],
     },
     torcia:  { x: 320, y: 94, raggi: [178, 122, 66], tremolio: 5, ogni: 110 },   // tremolio in pixel, ogni in millisecondi

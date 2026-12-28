@@ -64,7 +64,7 @@ class Pannello extends Mattoni {
   // --- Disegno ---------------------------------------------------------
   disegna() {
     const p = this.partita, C = ASPETTO.colori, g = this.fondo, F = this.scena.formato;
-    if (!p.stato) return;
+    if (!p.stato?.eroi.every(e => p.vista.has(e.id))) return;   // una run caricata ma non ancora in scena
     if (p.stato.fase === 'azione') this.ultimoEroe = p.stato.attore;
     document.documentElement.lang = p.lingua;
     this.pulisci();

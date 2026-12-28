@@ -1,16 +1,20 @@
 /* LUCI a gradini: una mappa grande quanto lo schermo, moltiplicata sulla stanza.
    Ogni luce disegna tre dischi pieni; dove due luci si toccano vince la fascia più chiara, senza sfumare. */
 class Luci {
-  constructor(scena, profondita) {
-    const { largo, alto } = scena.formato;
-    this.scena = scena;
+  // ferme: la mappa copre tutto il luogo e resta attaccata al terreno, invece di seguire lo schermo
+  constructor(scena, profondita, { nome = 'luci', misure = scena.formato, ferme = false } = {}) {
+    const { largo, alto } = misure;
+    Object.assign(this, { scena, misure, ferme });
     this.buio = ASPETTO.luci.buio;
     this.accese = new Set();
-    this.mappa = scena.textures.createCanvas('luci', largo, alto);
-    this.velo = scena.add.image(0, 0, 'luci').setOrigin(0).setScrollFactor(0).setDepth(profondita).setBlendMode(Phaser.BlendModes.MULTIPLY);
+    this.mappa = scena.textures.createCanvas(nome, largo, alto);
+    this.velo = scena.add.image(0, 0, nome).setOrigin(0).setScrollFactor(ferme ? 1 : 0).setDepth(profondita).setBlendMode(Phaser.BlendModes.MULTIPLY);
   }
 
-  misura({ largo, alto }) {
+  togli() { this.velo.destroy(); this.mappa.destroy(); }
+
+  misura(misure) {
+    const { largo, alto } = this.misure = misure;
     this.mappa.setSize(largo, alto);
     this.velo.setFrame(this.mappa.get()).setSizeToFrame();
   }
@@ -32,7 +36,7 @@ class Luci {
   }
 
   disegna() {
-    const c = this.mappa.context, { largo, alto } = this.scena.formato, scorre = this.scena.cameras.main;
+    const c = this.mappa.context, { largo, alto } = this.misure, scorre = this.ferme ? { scrollX: 0, scrollY: 0 } : this.scena.cameras.main;
     c.fillStyle = this.buio;
     c.fillRect(0, 0, largo, alto);
     for (let fascia = 0; fascia < 3; fascia++)

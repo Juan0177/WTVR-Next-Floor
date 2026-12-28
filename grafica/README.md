@@ -1,10 +1,21 @@
 # Next Floor in Phaser
 
-Tutto il gioco del prototipo in pixel art: villaggio, negozio, equipaggiamento, skill tree, scelta del protagonista, i 10 piani della Cripta con buff, riposo, guardiano e Re, e la Sacerdotessa. Si apre `index.html` con un doppio clic, senza server.
+Tutto il gioco del prototipo in pixel art: un borgo visto dall'alto in cui si cammina, con negozio, casa, skill tree e abitanti, scelta del protagonista, i 10 piani della Cripta con buff, riposo, guardiano e Re, e la Sacerdotessa. Si apre `index.html` con un doppio clic, senza server.
 
 Numeri, testi e regole arrivano da `prototipo/index.html`, senza differenze.
 
 Funziona in orizzontale (640x360) e in verticale (360x640): il formato si sceglie dalla forma della finestra e cambia girando il telefono, anche a scontro in corso. Le due disposizioni sono in `formati`, dentro `aspetto.js`.
+
+## Il borgo
+
+Si cammina con la croce sullo schermo, toccando il punto in cui si vuole andare, o con le frecce della tastiera (WASD va bene lo stesso). A, Spazio o Invio parlano e usano le cose; Esc apre il menu. I compagni seguono il protagonista scelto.
+
+- Negozio: la casa rossa, parlando con il mercante.
+- Skill tree: il grande albero.
+- Equipaggiamento, personaggi e salvataggi: armadio, specchio e diario nella casa blu, oppure il pulsante Menu.
+- Torre: basta salire sulla soglia. Chi viene sconfitto si risveglia nella casa blu.
+
+Le mappe sono lettere in `mappe.js`, una per casella. Le frasi degli abitanti sono in `testi.js` e cambiano dopo il guardiano e dopo il Re.
 
 ## Salvataggi
 
@@ -16,11 +27,13 @@ Funziona in orizzontale (640x360) e in verticale (360x640): il formato si scegli
 | --- | --- |
 | `aspetto.js` | Sprite, posizioni, luci, colori: quasi tutto ciò che si ritocca |
 | `testi.js` | I pochi testi nuovi, aggiunti a `TESTI` in inglese e italiano |
+| `mappe.js` | Borgo, negozio e casa: terreno, oggetti, abitanti, porte e luci |
+| `borgo.js` | Camminare, parlare, entrare nelle case |
 | `luci.js` | La mappa delle luci a gradini |
 | `stanza.js` | Sfondo, personaggi, animazioni, effetti |
 | `mattoni.js` | Scritte, riquadri, icone e barre, usati da pannello e schermate |
 | `pannello.js` | Interfaccia dello scontro: vita, turni, intenzioni, punti, energia |
-| `schermate.js` | Villaggio, negozio, skill tree, buff e tutto ciò che non è lo scontro |
+| `schermate.js` | Menu, negozio, skill tree, buff e le altre pagine |
 | `salvataggio.js` | Progressi nel browser e su file |
 | `partita.js` | Passa i comandi alle regole e ne mostra gli eventi |
 | `avvio.js` | Carica le immagini, avvia Phaser, adatta il gioco alla finestra |
@@ -36,7 +49,7 @@ node grafica/strumenti/genera.js --controlla         # dice solo se manca un agg
 node grafica/strumenti/genera.js --unico gioco.html  # tutto in un file, comodo da mandare al telefono
 ```
 
-I personaggi e gli sfondi li disegna `node grafica/strumenti/disegna.js`. Per usare altri sprite: [asset/LEGGIMI.md](asset/LEGGIMI.md).
+I personaggi e gli sfondi li disegna `node grafica/strumenti/disegna.js`; il borgo e chi ci cammina `node grafica/strumenti/disegna-borgo.js`, da rifare quando cambia `mappe.js`. Per usare altri sprite: [asset/LEGGIMI.md](asset/LEGGIMI.md).
 
 ## Per le prove
 

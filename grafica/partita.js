@@ -19,6 +19,7 @@ class Partita {
 
   avvia(schermate) {
     this.schermate = schermate;
+    this.borgo = schermate.scene.get('borgo');
     const { letto, avviso, nota } = Salvataggio.carica();
     if (letto) this.applica(letto);
     if (TESTI[parametri.get('lingua')]) this.lingua = parametri.get('lingua');
@@ -60,8 +61,9 @@ class Partita {
     this.salva();
     this.piano();
   }
-  esci() {                                    // la run resta salvata: si riprende dal villaggio
+  esci() {                                    // la run resta salvata: si riprende dalla porta della torre
     this.ferma();
+    if (this.stato?.fase === 'sconfitta') this.borgo.arriva('casa', 'letto'); else this.borgo.arriva('borgo', 'torre');
     this.schermate.vai('villaggio');
   }
   ferma() {
