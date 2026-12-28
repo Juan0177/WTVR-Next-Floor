@@ -122,7 +122,7 @@ class Attore {
   muori(subito) {
     this.vivo = false;
     this.anima('morte');
-    if (subito) this.sprite.anims.complete();
+    if (subito) { this.sprite.anims.setProgress(1); this.sprite.anims.stop(); }   // già a terra: solo l'ultimo fotogramma
     this.ombra.setVisible(false);
     this.proteggi(false);
     this.inPosa(false);
