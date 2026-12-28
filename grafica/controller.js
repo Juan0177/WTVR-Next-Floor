@@ -205,6 +205,7 @@ const Controller = {
     if (!s || s.tasto === e || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.tagName === 'INPUT') return;
     const { partita: p } = this, { mosse, ulti, azioni } = ASPETTO.controller.tastiera, k = e.key.length === 1 ? e.key.toLowerCase() : e.key, [dove] = this.dove().split(' '), m = k ? mosse.indexOf(k) : -1, u = k ? ulti.indexOf(k) : -1;
     if (dove === 'pagina') {
+      if (s.luogo === 'pausa' && azioni[k] === 'menu') { s.tasto = e; return s.indietro(); }   // lo stesso tasto apre e chiude
       if (!DURANTE_LA_RUN.includes(s.luogo) || s.spiegazione.aperta || performance.now() < this.quieta) return;
       const v = k === 'Enter' ? this.voci().find(v => v.t.bottone && v.t.vivo) : this.numerate()[parseInt(k, 10) - 1];
       if (!v) return;
@@ -224,6 +225,7 @@ const Controller = {
       return this.usa(this.comando());
     }
     if (!azioni[k]) return;
+    if (azioni[k] === 'annulla' && !q.nota.aperta && !p.daAnnullare) return p.apriPausa();   // Esc senza niente da annullare
     this.premi(azioni[k], true);
     if (!LATI[azioni[k]] && azioni[k] !== 'conferma') this.attivo = prima;   // il cursore compare solo a chi sceglie con le frecce
   },
@@ -327,7 +329,7 @@ const Controller = {
       return Effetti.tocco(v.t.conferma || v.t.azione);
     }
     if (azione === 'menu' && s.luogo === 'titolo') return s.vai('menu');
-    if (azione === 'annulla' || (azione === 'menu' && ['menu', 'buffPresi', 'controlli'].includes(s.luogo))) return s.indietro?.();
+    if (azione === 'annulla' || (azione === 'menu' && ['menu', 'pausa', 'controlli'].includes(s.luogo)) || (azione === 'buff' && s.luogo === 'buffPresi')) return s.indietro?.();
     const passo = { prima: -1, dopo: 1 }[azione], zona = { veloce: 'ArrowDown', auto: 'ArrowUp' }[azione];
     if (zona && s.luogo === 'albero') { this.fuoco = null; return s.zooma(azione === 'auto' ? ASPETTO.albero.zoom.passo : 1 / ASPETTO.albero.zoom.passo); }
     if (zona) return s.tastoTorre({ key: zona });   // vale solo davanti alla torre
@@ -374,7 +376,8 @@ const Controller = {
     if (azione === 'veloce') return Effetti.tocco(() => p.cambiaVeloce());
     if (azione === 'auto') return Effetti.tocco(() => p.cambiaAuto());
     if (azione === 'legenda') return Effetti.tocco(() => q.legenda.avanti());
-    if (azione === 'menu') return p.apriBuff();
+    if (azione === 'menu') return p.apriPausa();
+    if (azione === 'buff') return p.apriBuff();
     if (azione === 'annulla') { p.annulla(); return this.guarda(); }
     if (azione === 'ulti') {                  // salta su quella pronta dopo, o su quella dopo se non ce n'è
       if (mira.length) p.annulla();

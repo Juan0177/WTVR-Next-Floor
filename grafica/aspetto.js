@@ -180,7 +180,7 @@ const ASPETTO = {
                    nemici: [[[470, 222]], [[420, 226], [552, 212]], [[384, 228], [488, 206], [586, 226]], [[366, 230], [442, 204], [518, 230], [594, 204]]],
                    capo: [486, 210], coppia: [[442, 208], [594, 204]], trono: [592, 197], evocati: [[380, 228], [586, 228]], traCapi: [[518, 230], [366, 230]] },
           cima: 0, scena: 249 + piu,          // la stanza si vede tra queste due altezze
-          turni: [4, 4], favore: [30, 44], legenda: { tasto: [4, 44], foglio: [4, 70, 264 + Math.floor((largo - 640) / 2), 72 + piu] }, round: [221, 8], buff: [largo - 266, 4, 82, 28], tasti: 4,
+          turni: [4, 4], favore: [30, 44], legenda: { tasto: [4, 44], foglio: [4, 70, 264 + Math.floor((largo - 640) / 2), 72 + piu] }, round: [221, 8], buff: [largo - 266, 4, 82, 28], pausa: [largo - 310, 4, 40, 28], tasti: 4,
           messaggio: { x: s + 7, y: 253 + piu, largo: l - 14, righe: 2 },
           eroi: { in2: { posti: [282, 320].map(y => [s + 4, y + piu]), largo: eroe, alto: 36 }, in3: { posti: [282, 307, 332].map(y => [s + 4, y + piu]), largo: eroe, alto: 24 },
                   in4: { posti: [0, 1, 2, 3].map(i => [s + 4 + (i % 2) * (mezza + 2), (i < 2 ? 282 : 320) + piu]), largo: mezza, alto: 36,
@@ -212,7 +212,7 @@ const ASPETTO = {
                    nemici: [[[370, 262]], [[284, 262], [426, 240]], [[238, 252], [340, 270], [446, 248]], [[190, 270], [278, 238], [366, 270], [454, 238]]],
                    capo: [372, 246], coppia: [[278, 246], [454, 242]], trono: [452, 226], evocati: [[214, 264], [454, 278]], traCapi: [[366, 270], [190, 270]] },
           cima: 76, scena: 424 + piu,
-          turni: [4, 38], favore: [30, 81], legenda: { tasto: [4, 81], ...(piu - giu < 70 ? { foglio: [4, 427 + piu, Math.min(largo, 400) - 8, 108], inBasso: true } : { foglio: [4, 107, Math.min(largo, 400) - 8, 108] }) }, round: [4, 8], buff: [largo - 98, 42, 94, 28], tasti: 4,
+          turni: [4, 38], favore: [30, 81], legenda: { tasto: [4, 81], ...(piu - giu < 70 ? { foglio: [4, 427 + piu, Math.min(largo, 400) - 8, 108], inBasso: true } : { foglio: [4, 107, Math.min(largo, 400) - 8, 108] }) }, round: [4, 8], buff: [largo - 98, 42, 94, 28], pausa: [largo - 142, 42, 40, 28], tasti: 4,
           messaggio: { x: s + 7, y: 429 + piu, largo: l - 14, righe: 3 },
           eroi: { in2: { posti: [[s + 4, 474 + piu], [s + 8 + due, 474 + piu]], largo: due, alto: 36 }, in3: { posti: file3(474), largo: tre, alto: 36 },
                   in4: { posti: [0, 1, 2, 3].map(i => [s + 4 + (i % 2) * (due + 4), (i < 2 ? 474 : 499) + piu]), largo: due, alto: 24,
@@ -454,12 +454,12 @@ const ASPETTO = {
   // diversi: su Nintendo A sta a destra. marche: come si riconoscono dal nome. levetta: quanto va spinta; ripete: millisecondi prima di ripetere una direzione, e tra una volta e l'altra;
   // scorre: pixel per fotogramma con la levetta destra; attesa: quanto si aspetta un pulsante nuovo; avviso: quanto resta un messaggio; quiete: appena si apre una pagina la conferma non vale per un momento
   controller: {
-    predefiniti: { conferma: 0, annulla: 1, ulti: 2, spiega: 3, prima: 4, dopo: 5, veloce: 6, auto: 7, legenda: 8, menu: 9, su: 12, giu: 13, sinistra: 14, destra: 15 },
+    predefiniti: { conferma: 0, annulla: 1, ulti: 2, spiega: 3, prima: 4, dopo: 5, veloce: 6, auto: 7, legenda: 8, menu: 9, buff: 10, su: 12, giu: 13, sinistra: 14, destra: 15 },
     diversi: { nintendo: { conferma: 1, annulla: 0 } },
     marche: { playstation: /054c|dualshock|dualsense|playstation/i, nintendo: /057e|nintendo|switch|joy-con|pro controller/i },
     levetta: 0.5, ripete: [380, 130], scorre: 6, attesa: 8000, avviso: 6000, quiete: 400,
     // Lo scontro da tastiera: le mosse da sinistra a destra, le ulti a partire da quella di John e Jane, e un tasto per ogni altra azione
-    tastiera: { mosse: '123', ulti: 'qwer', azioni: { ArrowUp: 'su', ArrowDown: 'giu', ArrowLeft: 'sinistra', ArrowRight: 'destra', Enter: 'conferma', ' ': 'conferma', Escape: 'annulla', x: 'veloce', a: 'auto', b: 'menu', i: 'spiega', l: 'legenda' } },
+    tastiera: { mosse: '123', ulti: 'qwer', azioni: { ArrowUp: 'su', ArrowDown: 'giu', ArrowLeft: 'sinistra', ArrowRight: 'destra', Enter: 'conferma', ' ': 'conferma', Escape: 'annulla', x: 'veloce', a: 'auto', b: 'buff', p: 'menu', i: 'spiega', l: 'legenda' } },
     // I tasti che su un controller sono un disegno e non una lettera
     segni: { playstation: {
       0: ['#.......#', '##.....##', '.##...##.', '..##.##..', '...###...', '..##.##..', '.##...##.', '##.....##', '#.......#'],
