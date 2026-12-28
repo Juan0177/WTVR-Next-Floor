@@ -1,6 +1,6 @@
 // Prove del Guardiano di pietra e del party a quattro: node --test prove/pietra.js
 const test = require('node:test'), assert = require('node:assert/strict');
-const { DATI, TESTI, creaRegole } = require('./carica')();
+const { DATI, TESTI, creaRegole } = require('./carica')({ difese: false });
 DATI.generali.critProbabilita = 0;            // niente critici: i danni sono esatti
 const R = creaRegole(DATI);
 const { granito } = DATI.skill, SPIGOLI = DATI.passive.spigoli.percento / 100, ATTACCO = DATI.personaggi.pietra.attacco;

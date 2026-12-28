@@ -1,6 +1,6 @@
 // Prove dei nodi legati alle regioni e di quelli di sole statistiche: node --test prove/nodi.js
 const test = require('node:test'), assert = require('node:assert/strict');
-const { DATI, TESTI, traduci, creaRegole } = require('./carica')();
+const { DATI, TESTI, traduci, creaRegole } = require('./carica')({ difese: false });
 DATI.generali.critProbabilita = 0;            // niente critici, se non dai nodi
 const R = creaRegole(DATI), N = DATI.nodi;
 

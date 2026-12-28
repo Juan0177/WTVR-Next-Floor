@@ -1,6 +1,6 @@
 // Prove dell'Osservatorio: node --test prove/osservatorio.js
 const test = require('node:test'), assert = require('node:assert/strict');
-const { DATI, TESTI, creaRegole } = require('./carica')();
+const { DATI, TESTI, creaRegole } = require('./carica')({ difese: false });
 const R = creaRegole(DATI), G = DATI.generali;
 G.critProbabilita = 0;                        // niente caso
 

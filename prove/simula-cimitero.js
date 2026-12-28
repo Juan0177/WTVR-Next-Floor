@@ -22,12 +22,13 @@ function party(R, [regione, caso, squadra], finita = false) {
 function sfida(R, p, tipo, nome) {
   for (const id of Object.keys(p.ombre)) { p.vinti[id] = 1; p.ombre[id] = 1; }
   const s = R.iniziaOmbra(p, seme(), tipo), g = GIOCATORI[nome];
+  let turni = 0;                       // quanti turni hanno avuto i nemici
   for (let i = 0; i < 20000; i++) {
-    if (s.fase === 'uscita' || s.fase === 'sconfitta') return { vinta: s.fase === 'uscita', round: R.roundTotali(s) };
+    if (s.fase === 'uscita' || s.fase === 'sconfitta') return { vinta: s.fase === 'uscita', round: R.roundTotali(s), turni };
     if (s.fase === 'parata') { R.risolviParata(s, para(R, s, nome)); continue; }
     const u = g.ulti(R, s);
     if (u && R.lanciaUlti(s, u.ulti, u.bersaglio)) continue;
-    if (s.fase === 'avanza') { R.avanza(s); continue; }
+    if (s.fase === 'avanza') { turni += R.avanza(s).filter(e => e.tipo === 'turno' && !s.eroi.some(x => x.id === e.id)).length; continue; }
     const m = g.mossa(R, s);
     if (!R.esegui(s, m.skill, m.bersaglio)) throw new Error('mossa rifiutata: ' + m.skill);
   }
@@ -37,8 +38,8 @@ function sfida(R, p, tipo, nome) {
 const incontra = (R, tipo, [regione, caso]) => (tipo === R.PROVA ? regione === 'osservatorio' : REGIONI.indexOf(R.postoCapo(tipo).regione) < REGIONI.indexOf(regione) + (['osservatorio', 'teatro'].includes(regione) && caso.startsWith('tutto')));
 function misura({ tipo, nome, tappa, n }) {
   const R = creaRegole(DATI), p = party(R, tappa, tappa[1].startsWith('tutto')), esiti = Array.from({ length: n }, () => sfida(R, p, tipo, nome));
-  const vinte = esiti.filter(e => e.vinta).length / n, round = esiti.reduce((t, e) => t + e.round, 0) / n;
-  return { vinte, round, essenza: vinte * R.premioOmbra(p, tipo) / round * 100 };
+  const vinte = esiti.filter(e => e.vinta).length / n, round = esiti.reduce((t, e) => t + e.round, 0) / n, turni = esiti.reduce((t, e) => t + e.turni, 0) / n;
+  return { vinte, round, turni, essenza: vinte * R.premioOmbra(p, tipo) / round * 100 };
 }
 function torre({ nome, tappa, n }) {
   const R = creaRegole(DATI), p = party(R, tappa);
@@ -63,7 +64,7 @@ else if (require.main === module) {
     for (const nome of giocatori) for (const tipo of [...ombre, undefined]) {
       const riga = TAPPE.map((_, i) => lavori.find(l => l.nome === nome && l.tipo === tipo && l.i === i)?.esito);
       const media = f => { const x = riga.filter(Boolean).map(f); return x.reduce((a, b) => a + b, 0) / x.length; };
-      console.log((tipo || 'torre').padEnd(13) + nome.padEnd(9) + riga.map(e => (tipo ? pc(e) : String(Math.round(e.essenza)).padStart(6)) + '  ').join('') + (tipo ? ` media ${Math.round(media(e => e.vinte) * 100)}%  round ${media(e => e.round).toFixed(1)}` : '') + `  essenza ogni 100 round ${media(e => e.essenza).toFixed(0)}`);
+      console.log((tipo || 'torre').padEnd(13) + nome.padEnd(9) + riga.map(e => (tipo ? pc(e) : String(Math.round(e.essenza)).padStart(6)) + '  ').join('') + (tipo ? ` media ${Math.round(media(e => e.vinte) * 100)}%  round ${media(e => e.round).toFixed(1)}` : '') + (tipo ? `  turni nemici ogni 10 round ${(media(e => e.turni) / media(e => e.round) * 10).toFixed(1)}` : '') + `  essenza ogni 100 round ${media(e => e.essenza).toFixed(0)}`);
     }
   };
   for (let i = 0; i < Math.min(require('node:os').availableParallelism(), lavori.length); i++) {

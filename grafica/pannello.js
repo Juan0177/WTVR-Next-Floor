@@ -506,9 +506,9 @@ class Pannello extends Mattoni {
     c.setAlpha(mirando && !mirato && p.maledira !== n.id ? 0.45 : 1);
 
     // Stati, sotto ai piedi: un'icona e il suo numero, su più righe se sono tanti. Che cosa vogliono dire si legge nella legenda
-    const stati = Stati.nemico(u, p.vista).map(([id, numero]) => ({ ...ASPETTO.stati.nemici[id], numero: numero.replace('.', TESTI[p.lingua].decimale), l: 17 + (numero ? this.larga(numero) + 4 : 0) }));
-    const vivi = R.vivi(p.stato.nemici), capi = vivi.filter(x => D.nemici[x.tipo].capo).length, inAlto = this.scena.formato.cima;
-    const massimo = vivi.length > 3 || (vivi.length > 2 && capi > 1) ? (inAlto ? 100 : 78) : vivi.length > 2 ? (inAlto && !capi ? 126 : 104) : D.nemici[u.tipo].capo && !inAlto ? 250 : 116;   // in tanti, solo lo spazio fino al vicino: di più in verticale, dove sono sfalsati e una fila in meno lascia posto agli stati dei personaggi
+    const vivi = R.vivi(p.stato.nemici), capi = vivi.filter(x => D.nemici[x.tipo].capo).length, inAlto = this.scena.formato.cima, scritto = x => (inAlto ? x.replace('%', '') : x).replace('.', TESTI[p.lingua].decimale);   // in verticale senza il segno di percento: una fila in più finirebbe sugli stati dei personaggi
+    const stati = Stati.nemico(u, p.vista).map(([id, x]) => [id, scritto(x)]).map(([id, numero]) => ({ ...ASPETTO.stati.nemici[id], numero, l: 17 + (numero ? this.larga(numero) + 4 : 0) }));
+    const massimo = vivi.length > 3 || (vivi.length > 2 && capi > 1) ? (inAlto ? 100 : 78) : vivi.length > 2 ? (inAlto && !capi ? 132 : 104) : inAlto ? 132 : D.nemici[u.tipo].capo ? 250 : 116;   // in tanti, solo lo spazio fino al vicino: di più in verticale, dove sono sfalsati e una fila in meno lascia posto agli stati dei personaggi
     const righe = [[]], somma = r => r.reduce((k, s) => k + s.l + 2, -2);
     for (const s of stati) { if (righe.at(-1).length && somma([...righe.at(-1), s]) > massimo) righe.push([]); righe.at(-1).push(s); }
     const { inquadra: [, iy], scena } = this.scena.formato, giu = Math.min(8, iy + scena - 1 - attore.casa.y - (stati.length ? righe.length * 18 : 0));   // gli stati non finiscono sotto al messaggio

@@ -1,6 +1,6 @@
 // Prove delle regole con John e Jane: node --test prove/regole.js
 const test = require('node:test'), assert = require('node:assert/strict');
-const { DATI, TESTI, creaRegole } = require('./carica')();
+const { DATI, TESTI, creaRegole } = require('./carica')({ difese: false });
 DATI.generali.critProbabilita = 0;            // niente critici: i danni sono esatti
 const R = creaRegole(DATI);
 
