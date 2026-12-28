@@ -26,3 +26,16 @@ test('torre: i Sotterranei e il piano scelto si vedono sempre, con ogni schermo 
     if (scelto >= 0) { const p = posti[scelto]; assert.ok(p.da - su >= -torre.margine && p.da + p.a <= cantina.da, caso); }
   }
 });
+
+// Le frecce per salire e scendere: tutte dentro al disegno, mai sopra ai piani che si toccano
+test('torre: le frecce non escono dal disegno e non coprono i piani', () => {
+  for (const [largo, alto] of [[132, 603], [132, 709], [224, 323], [288, 436], [400, 599]]) for (let n = 1; n <= 7; n++) for (const sotto of [null, { id: 'ondate' }]) for (let scelto = 0; scelto < n; scelto++) {
+    const misure = QuadroTorre.misura(alto, Array.from({ length: n }, (_, i) => ({ id: 'zona' + i, scelto: i === scelto })), sotto), centro = Math.floor(largo / 2), caso = `${largo}x${alto}, ${n} zone, scelta ${scelto}`;
+    const [su, giu] = QuadroTorre.frecce(largo, misure, n);
+    assert.ok(su.passo === 1 && giu.passo === -1 && (giu.y >= su.y + su.a || giu.x >= su.x + su.l), caso);
+    for (const f of [su, giu]) {
+      assert.ok(f.x >= 0 && f.y >= 0 && f.x + f.l <= largo && f.y + f.a <= misure.fondo, caso);
+      for (const p of misure.posti) assert.ok(f.x >= centro + 57 || f.y + f.a <= p.da - misure.su, caso);
+    }
+  }
+});
