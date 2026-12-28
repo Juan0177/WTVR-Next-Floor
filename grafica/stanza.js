@@ -42,7 +42,14 @@ class Attore {
     this.sprite.anims.timeScale = this.stanza.rapidita;
     this.sprite.playReverse(chiaveAnim(this.tipo in ASPETTO.unita ? this.tipo : 'scheletro', 'morte'));
   }
-  infuriato() { this.luce.tinta = 'rossa'; this.luce.raggi = ASPETTO.luci.infuriato; }
+  infuriato() { this.furioso = true; this.luce.tinta = 'rossa'; this.luce.raggi = ASPETTO.luci.infuriato; }
+  // Chi accumula calore fa luce: più forte quando è al massimo
+  scalda(calore, rovente) {
+    if (this.furioso || this.eroe || calore === undefined) return;
+    const { nemico, caldo, rovente: massimo } = ASPETTO.luci;
+    this.luce.tinta = rovente ? 'rossa' : calore ? 'calda' : 'spettrale';
+    this.luce.raggi = (rovente ? massimo : calore ? caldo : nemico).map(r => Math.round(r * this.a.fianco / 17));
+  }
   // Fa partire l'attacco e aspetta il fotogramma in cui il colpo arriva
   async attacca() {
     const { fps, colpo } = this.a.animazioni.attacco;
@@ -104,7 +111,7 @@ class Stanza extends Phaser.Scene {
     this.sguardo = { x: 0 };
     this.creaTrame();
 
-    this.strati = ASPETTO.sfondo.map(s => this.add.image(0, 0, s.foglio).setOrigin(0).setScrollFactor(s.segue, 1).setDepth(s.sopra ? PIANI.vicino : 0));
+    this.strati = ASPETTO.sfondo.map(s => this.add.image(0, 0, Object.values(s.fogli)[0]).setOrigin(0).setScrollFactor(s.segue, 1).setDepth(s.sopra ? PIANI.vicino : 0));
     this.luci = new Luci(this, PIANI.luci);
     this.creaTorcia();
     this.creaPolvere();
@@ -224,10 +231,14 @@ class Stanza extends Phaser.Scene {
     const lista = gruppo === 'evocati' ? p.evocati : p.nemici[gruppo - 1];
     return lista[indice % lista.length];
   }
-  ambiente(piano) {
-    const a = ASPETTO.ambienti[piano] || {};
-    this.luci.buio = this.buio = a.buio || ASPETTO.luci.buio;
-    this.torcia.tinta = a.torcia || 'calda';
+  ambiente(regione, piano) {
+    const { piani, ...r } = ASPETTO.ambienti[regione], a = { ...r, ...piani[piano] };
+    this.luci.buio = this.buio = a.buio;
+    this.torcia.tinta = a.torcia;
+    this.tintaEvoca = a.evoca;
+    ASPETTO.sfondo.forEach((s, i) => this.strati[i].setTexture(s.fogli[regione]));
+    this.fisse?.forEach(l => this.luci.spegni(l));
+    this.fisse = (a.luci || []).map(([x, y, raggi]) => this.luci.accendi({ x, y }, raggi, 'calda'));
   }
   rientrano() { return Promise.all([...this.attori.values()].map(a => a.rientra())); }
 
@@ -273,9 +284,21 @@ class Stanza extends Phaser.Scene {
     this.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpoForte, luce, 520);
     if (luce === 'calda') this.effetto('impatto', b.x, b.petto.y - 14);
   }
+  // Il fuoco sale sotto a ogni bersaglio, uno dopo l'altro
+  async vampata(chi, bersagli, { luce, forte }) {
+    await chi.attacca();
+    this.scossa(forte ? 7 : 4);
+    this.luci.lampo(chi.x, chi.petto.y, ASPETTO.luci.colpoForte, luce, 500);
+    for (const b of bersagli) {
+      this.luci.lampo(b.x, b.petto.y, ASPETTO.luci[forte ? 'colpoForte' : 'colpo'], 'calda', 500);
+      this.effetto('vampata', b.x, b.y - 26);
+      await this.pausa(90);
+    }
+    await this.pausa(120);
+  }
   segni(nome, b) { this.effetto(nome, b.x, b.y - 26); }
   async evoca(chi) {
-    this.luci.lampo(chi.x, chi.petto.y, ASPETTO.luci.colpoForte, 'verde', 520);
+    this.luci.lampo(chi.x, chi.petto.y, ASPETTO.luci.colpoForte, this.tintaEvoca, 520);
     await chi.attacca();
   }
 

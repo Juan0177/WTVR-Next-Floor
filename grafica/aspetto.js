@@ -36,9 +36,18 @@ const ASPETTO = {
     negromante: { ...SEGNAPOSTO, foglio: 'segnaposto/negromante.png', modo: 'tiro', bocca: [44, 14], proiettile: 'globo', icona: 'benedizione', tinta: 0x9cf58a },
     guardiano: { ...SEGNAPOSTO, foglio: 'segnaposto/guardiano.png', modo: 'mischia', largo: 98, alto: 98, piedi: [46, 79], testa: [36, 14, 24, 24], fianco: 32 },
     re:        { ...SEGNAPOSTO, foglio: 'segnaposto/re.png',        modo: 'mischia', largo: 104, alto: 104, piedi: [49, 84], testa: [38, 8, 24, 24], fianco: 33 },
+
+    automa:    { ...SEGNAPOSTO, foglio: 'segnaposto/automa.png',    modo: 'mischia' },
+    scintilla: { ...SEGNAPOSTO, foglio: 'segnaposto/scintilla.png', modo: 'tiro', testa: [14, 16, 20, 20], fianco: 15, bocca: [38, 30], proiettile: 'globo', tinta: 0xffb35c },
+    mantice:   { ...SEGNAPOSTO, foglio: 'segnaposto/mantice.png',   modo: 'tiro', piedi: [20, 45], testa: [11, 11, 20, 20], fianco: 19, bocca: [42, 35], proiettile: 'globo', tinta: 0xffb35c },
+    martello:  { ...SEGNAPOSTO, foglio: 'segnaposto/martello.png',  modo: 'mischia', largo: 76, alto: 76, piedi: [35, 59], testa: [24, 5, 24, 24], fianco: 24 },
+    fornace:   { ...SEGNAPOSTO, foglio: 'segnaposto/fornace.png',   modo: 'tiro', largo: 76, alto: 76, piedi: [35, 59], testa: [27, 15, 24, 24], fianco: 25, bocca: [50, 37], proiettile: 'globo', tinta: 0xffb35c },
+    capomastro: { ...SEGNAPOSTO, foglio: 'segnaposto/capomastro.png', modo: 'mischia', largo: 98, alto: 98, piedi: [46, 79], testa: [36, 12, 24, 24], fianco: 32 },
+    colosso:   { ...SEGNAPOSTO, foglio: 'segnaposto/colosso.png',   modo: 'mischia', largo: 104, alto: 104, piedi: [49, 84], testa: [38, 9, 24, 24], fianco: 33 },
   },
 
   // Solo le mosse che si distinguono dal modo di chi le usa. luce: una delle tinte qui sotto.
+  // modo 'vampata': il fuoco sale sotto a ogni bersaglio.
   // modo 'aiuto': chi la usa alza il bastone e la luce scende sull'alleato
   mosse: {
     affondo:       { luce: 'calda', forte: true },
@@ -48,6 +57,9 @@ const ASPETTO = {
     cura:          { modo: 'aiuto', luce: 'verde' },
     benedizione:   { modo: 'aiuto', luce: 'calda' },
     colpoCaricato: { luce: 'rossa', forte: true },
+    attizza:       { luce: 'rossa' },
+    vampata:       { modo: 'vampata', luce: 'rossa' },
+    eruzione:      { modo: 'vampata', luce: 'rossa', forte: true },
   },
 
   /* Due formati, scelti dalla forma della finestra. Tutte le misure sono in pixel del gioco.
@@ -104,16 +116,16 @@ const ASPETTO = {
   },
 
   // Tre strati, con x contato dal bordo della stanza: più "segue" è alto, più lo strato si sposta quando l'inquadratura si muove
+  // fogli: uno per regione, tutti con le stesse misure
   sfondo: [
-    { foglio: 'segnaposto/sfondo-lontano.png', x: -20, segue: 0.4, sopra: false },
-    { foglio: 'segnaposto/sfondo-medio.png',   x: -20, segue: 1,   sopra: false },
-    { foglio: 'segnaposto/sfondo-vicino.png',  x: -30, segue: 1.8, sopra: true },
+    { fogli: { cripta: 'segnaposto/sfondo-lontano.png', fucina: 'segnaposto/sfondo-lontano-fucina.png' }, x: -20, segue: 0.4, sopra: false },
+    { fogli: { cripta: 'segnaposto/sfondo-medio.png',   fucina: 'segnaposto/sfondo-medio-fucina.png' },   x: -20, segue: 1,   sopra: false },
+    { fogli: { cripta: 'segnaposto/sfondo-vicino.png',  fucina: 'segnaposto/sfondo-vicino-fucina.png' },  x: -30, segue: 1.8, sopra: true },
   ],
   inquadratura: { eroi: -6, nemici: 6 },
 
   // Ogni luce ha tre raggi, dal più largo al più stretto: con il buio fanno 4 fasce nette
   luci: {
-    buio: '#545d98',
     buioUlti: '#23264f',
     tinte: {
       calda:  ['#9a8596', '#dcaa80', '#ffe6b4'],
@@ -128,6 +140,8 @@ const ASPETTO = {
     torcia:  { x: 320, y: 94, raggi: [178, 122, 66], tremolio: 5, ogni: 110 },   // tremolio in pixel, ogni in millisecondi
     eroe:    [56, 42, 27],
     nemico:  [36, 24, 0],     // un filo di luce fredda, perché si leggano anche al buio
+    caldo:   [44, 30, 14],    // un nemico con del calore addosso; al massimo ne prende di più
+    rovente: [58, 44, 26],
     infuriato: [84, 62, 38],  // il Re nella seconda fase
     freccia: [44, 28, 14],
     colpo:   [84, 56, 30],
@@ -135,11 +149,19 @@ const ASPETTO = {
     ulti:    [330, 230, 130],
   },
 
-  // Piani con una luce diversa dagli altri: il buio e la tinta della torcia
+  // La luce di ogni regione: il buio, la tinta della torcia e quella di chi viene evocato. luci: altre luci fisse, [x, y, raggi].
+  // piani: quelli con una luce diversa dagli altri
   ambienti: {
-    5:  { buio: '#46549a', torcia: 'calda' },
-    9:  { buio: '#75709c', torcia: 'calda' },
-    10: { buio: '#5c4577', torcia: 'rossa' },
+    cripta: { buio: '#545d98', torcia: 'calda', evoca: 'verde', piani: {
+      5:  { buio: '#46549a' },
+      9:  { buio: '#75709c' },
+      10: { buio: '#5c4577', torcia: 'rossa' },
+    } },
+    fucina: { buio: '#75506e', torcia: 'calda', evoca: 'rossa', luci: [[70, 150, [92, 62, 34]], [570, 150, [92, 62, 34]]], piani: {
+      5:  { buio: '#6a4668' },
+      9:  { buio: '#8a6a7c' },
+      10: { buio: '#6e3a4e', torcia: 'rossa' },
+    } },
   },
 
   polvere: { quanta: 46, colori: [0xb9bfe0, 0xd9cfae], braci: 7 },
@@ -153,18 +175,19 @@ const ASPETTO = {
     impatto:  { foglio: 'segnaposto/impatto.png',  largo: 40,  alto: 40,  fps: 16 },
     spazzata: { foglio: 'segnaposto/spazzata.png', largo: 160, alto: 56,  fps: 14 },
     incrocio: { foglio: 'segnaposto/incrocio.png', largo: 160, alto: 120, fps: 11 },
+    vampata:  { foglio: 'segnaposto/vampata.png',  largo: 48,  alto: 64,  fps: 11 },
     onda:     { foglio: 'segnaposto/onda.png',     largo: 160, alto: 60,  fps: 11 },
   },
 
   icone: { foglio: 'segnaposto/icone.png', largo: 13, alto: 13,
-           nomi: ['mischia', 'tiro', 'carica', 'altro', 'scudo', 'marchio', 'punto', 'puntoVuoto', 'turno', 'schermo', 'oro', 'essenza', 'cura', 'benedizione', 'buff', 'matita'] },
+           nomi: ['mischia', 'tiro', 'carica', 'altro', 'scudo', 'marchio', 'punto', 'puntoVuoto', 'turno', 'schermo', 'oro', 'essenza', 'cura', 'benedizione', 'buff', 'calore', 'matita'] },
 
   // corpo: con questa misura ogni quadretto del disegno originale diventa un pixel esatto (1400 unità / 75)
   carattere: { file: 'lib/jersey-10-latin-400-normal.woff2', corpo: 1400 / 75, riga: 14 },
 
   colori: {
     fondo: 0x171926, scheda: 0x262a40, bordo: 0x4b5273, bordoVivo: 0xffe08a, spento: 0x1d2032,
-    testo: 0xf4f1e6, tenue: 0xa9afca, male: 0xff8468, bene: 0x8fe08a, oro: 0xffd27a, marchio: 0xff7a5c,
+    testo: 0xf4f1e6, tenue: 0xa9afca, male: 0xff8468, bene: 0x8fe08a, oro: 0xffd27a, marchio: 0xff7a5c, calore: 0xffb05c,
     vita: 0x6cc36a, vitaBassa: 0xf0603c, vitaVuota: 0x3a2433, energia: 0x8a5a26, energiaPiena: 0xb8741f, intesa: 0x7fc4ff, scudo: 0x9fd8ff, essenza: 0xc4b4ff, pericolo: 0x7a2f35, scelta: 0x5a4020, fatta: 0x24402f, prato: 0x2c4a40,
   },
 };

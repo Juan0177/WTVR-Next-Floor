@@ -271,7 +271,11 @@ class Schermate extends Phaser.Scene {
             azione: () => { if (R.compra(pr, id)) { p.salva(); this.rifai(); } } });
         }
       }));
-      f.paragrafo(this.v('unici', { numero: R.unici.length, trovati: R.uniciPresi(pr).length }));
+      const presi = R.uniciPresi(pr);
+      for (const id of R.regioniAperte(pr)) {
+        const suoi = R.uniciDi(id);
+        f.paragrafo(this.v('unici', { capo: p.t(`regioni.${id}.capo`), numero: suoi.length, trovati: suoi.filter(x => presi.includes(x)).length }));
+      }
     });
   }
   // Il risultato vero su chi lo indossa, con tutto il resto addosso
@@ -375,10 +379,12 @@ class Schermate extends Phaser.Scene {
   // --- Da dove si parte, e conferme ------------------------------------
   elencoBuff(lista) { return lista.map(id => this.partita.t(`buff.${id}.nome`)).join(', ') || this.v('nessuno'); }
   torre(f, p) {
-    const { piano, buff, offerta } = p.progressi.ripartenza;
+    const da = p.progressi.ripartenza;
     this.pagina(this.v('daDove'), () => f.colonne([
-      () => f.carta({ titolo: this.v('daGuardiano', { piano }), righe: [this.v('daGuardianoTesto', { elenco: this.elencoBuff(buff) }), ...(offerta ? [this.v('daGuardianoOfferta')] : [])], azione: () => p.entra(true), minimo: 70 }),
-      () => f.carta({ titolo: this.v('daUno'), righe: [this.v('daUnoTesto')], azione: () => this.vai('daUno'), minimo: 70 })], 240));
+      ...(da ? [() => f.carta({ titolo: this.v('daGuardiano', { regione: p.nomeRegione(da.regione), piano: da.piano }), azione: () => p.entra(true), minimo: 70,
+        righe: [this.v('daGuardianoTesto', { elenco: this.elencoBuff(da.buff) }), ...(da.offerta ? [this.v('daGuardianoOfferta')] : [])] })] : []),
+      ...R.regioniAperte(p.progressi).reverse().map(id => () => f.carta({ titolo: this.v('daUno', { regione: p.nomeRegione(id) }), righe: [p.t(`regioni.${id}.testo`), this.v('daUnoTesto')], mosse: true, minimo: 70,
+        azione: () => { this.regioneScelta = id; da ? this.vai('daUno') : p.entra(false, id); } }))], 240));
   }
   conferma(f, chiave, valori, ritorno, azione, riempi = () => {}) {
     this.pagina(this.v(chiave === 'azzera' || chiave === 'abbandona' ? chiave + 'Titolo' : chiave), () => {
@@ -387,7 +393,7 @@ class Schermate extends Phaser.Scene {
       f.fila([{ testo: this.v('annulla'), azione: () => this.vai(ritorno) }, { testo: this.v(chiave + 'Si'), pericolo: true, azione }], 40);
     }, ritorno);
   }
-  daUno(f, p) { this.conferma(f, 'perdiBuff', { elenco: this.elencoBuff(p.progressi.ripartenza.buff) }, 'torre', () => p.entra(false)); }
+  daUno(f, p) { this.conferma(f, 'perdiBuff', { elenco: this.elencoBuff(p.progressi.ripartenza.buff) }, 'torre', () => p.entra(false, this.regioneScelta)); }
   abbandona(f, p) { this.conferma(f, 'abbandona', { piano: p.stato.piano }, 'villaggio', () => { p.stato = null; p.salva(); this.vai('villaggio'); }); }
   azzera(f, p) {
     this.conferma(f, 'azzera', {}, 'menu', () => {
@@ -418,7 +424,7 @@ class Schermate extends Phaser.Scene {
   buff(f, p) {
     const { stato } = p;
     this.finestra(() => {
-      f.titolo(D.piani[stato.piano - 1].raro ? p.t('ui.guardianoVinto') : p.t('ui.pianoSuperato', { piano: stato.piano }));
+      f.titolo(R.pianoAttuale(stato).raro ? p.t('ui.guardianoVinto') : p.t('ui.pianoSuperato', { piano: stato.piano }));
       f.colonne(stato.offerta.map(id => () => f.carta({ mosse: true, titolo: p.t(`buff.${id}.nome`), icona: 'buff', righe: [{ testo: p.t(`buff.${id}.testo`, R.valoriBuff(stato, id)), colore: ASPETTO.colori.testo }], minimo: p.stanza.formato.largo > 400 ? 104 : 62,
         azione: () => { if (R.scegliBuff(stato, id)) { p.incassa([]); p.piano(); } } })), 160 + (p.stanza.formato.largo < 400) * 100);
       f.paragrafo(p.t('ui.recupero', { elenco: stato.eroi.map(e => `${p.nome(e.id)} ${e.pvPrima} → ${e.pv}`).join(', ') }), undefined, true);
@@ -459,9 +465,12 @@ class Schermate extends Phaser.Scene {
   }
   riepilogo(f, p) {
     const { stato } = p, C = ASPETTO.colori, vinto = stato.fase === 'vittoria', g = stato.guadagni, tot = R.totaleGuadagni(stato);
+    // la prima volta che si finisce una regione si apre quella dopo
+    const nuova = vinto && stato.completate[stato.regione] === 1 && Object.keys(D.regioni).find(id => D.regioni[id].dopo === stato.regione);
     this.finestra(() => {
-      f.titolo(vinto ? p.t('ui.vittoria') : p.t('ui.sconfitta', { piano: stato.piano }), vinto ? C.oro : C.male);
+      f.titolo(vinto ? p.t(`regioni.${stato.regione}.vittoria`) : p.t('ui.sconfitta', { piano: stato.piano }), vinto ? C.oro : C.male);
       if (vinto) f.paragrafo(p.t('ui.riepilogo', { round: R.roundTotali(stato) }), undefined, true);
+      if (nuova) f.paragrafo(this.v('nuovaRegione', { regione: p.nomeRegione(nuova) }), C.bene, true);
       if (stato.ripartenza) f.paragrafo(this.v('salvatiBuff', { piano: stato.ripartenza.piano }), C.testo, true);
       if (g.pezzo) f.paragrafo(this.v('pezzo', { pezzo: `${p.t('gear.' + g.pezzo)} (${this.effetti(g.pezzo, 1)})` }), C.bene, true);
       f.paragrafo(this.v(tot.oro || tot.essenza ? 'guadagni' : 'niente'), undefined, true);

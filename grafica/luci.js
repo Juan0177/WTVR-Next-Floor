@@ -5,7 +5,7 @@ class Luci {
   constructor(scena, profondita, { nome = 'luci', misure = scena.formato, ferme = false } = {}) {
     const { largo, alto } = misure;
     Object.assign(this, { scena, misure, ferme });
-    this.buio = ASPETTO.luci.buio;
+    this.buio = '#ffffff';                    // lo decide il luogo
     this.accese = new Set();
     this.mappa = scena.textures.createCanvas(nome, largo, alto);
     this.velo = scena.add.image(0, 0, nome).setOrigin(0).setScrollFactor(ferme ? 1 : 0).setDepth(profondita).setBlendMode(Phaser.BlendModes.MULTIPLY);

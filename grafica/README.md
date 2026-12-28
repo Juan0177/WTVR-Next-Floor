@@ -1,6 +1,6 @@
 # Next Floor in Phaser
 
-Tutto il gioco del prototipo in pixel art: un borgo visto dall'alto in cui si cammina, con negozio, casa, skill tree e abitanti, scelta del protagonista, i 10 piani della Cripta con buff, riposo, guardiano e Re, e la Sacerdotessa. Si apre `index.html` con un doppio clic, senza server.
+Tutto il gioco del prototipo in pixel art: un borgo visto dall'alto in cui si cammina, con negozio, casa, skill tree e abitanti, scelta del protagonista, due zone da 10 piani (Cripta e Fucina) con buff, riposo, guardiano e boss, e la Sacerdotessa. Si apre `index.html` con un doppio clic, senza server.
 
 Numeri, testi e regole arrivano da `prototipo/index.html`, senza differenze.
 
@@ -8,7 +8,7 @@ Funziona in orizzontale (640x360) e in verticale (360x640): il formato si scegli
 
 ## Il borgo
 
-Si cammina con la croce sullo schermo, toccando il punto in cui si vuole andare, o con le frecce della tastiera (WASD va bene lo stesso). A, Spazio o Invio parlano e usano le cose; Esc apre il menu. Dopo qualche passo di fila si corre. I compagni seguono il protagonista scelto.
+Si cammina con la croce sullo schermo, toccando il punto in cui si vuole andare, o con le frecce della tastiera (WASD va bene lo stesso). A, Spazio o Invio parlano e usano le cose; Esc apre il menu. La croce e il pulsante A ci sono solo dove si gioca con le dita: da PC non si vedono. Dopo qualche passo di fila si corre. I compagni seguono il protagonista scelto.
 
 - Negozio: la casa rossa, parlando con il mercante.
 - Skill tree: il grande albero.
@@ -50,6 +50,8 @@ node grafica/strumenti/genera.js
 node grafica/strumenti/genera.js --controlla         # dice solo se manca un aggiornamento
 node grafica/strumenti/genera.js --unico gioco.html  # tutto in un file, comodo da mandare al telefono
 ```
+
+Una regione nuova vuole i suoi fogli in `sfondo`, la sua luce in `ambienti` e gli sprite dei nemici in `unita`, tutti in `aspetto.js`.
 
 I personaggi e gli sfondi li disegna `node grafica/strumenti/disegna.js`; il borgo e chi ci cammina `node grafica/strumenti/disegna-borgo.js`, da rifare quando cambia `mappe.js`. Per usare altri sprite: [asset/LEGGIMI.md](asset/LEGGIMI.md).
 

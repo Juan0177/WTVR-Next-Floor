@@ -57,9 +57,9 @@ class Partita {
   }
 
   // --- Dentro e fuori dalla torre --------------------------------------
-  entra(daGuardiano) {
+  entra(daGuardiano, regione) {
     const seme = parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31);
-    this.stato = R.iniziaRun(this.progressi, seme, daGuardiano);
+    this.stato = R.iniziaRun(this.progressi, seme, daGuardiano, regione);
     this.salva();
     this.piano();
   }
@@ -80,7 +80,7 @@ class Partita {
     const { stato, stanza } = this;
     this.vista.clear();
     stanza.svuota();
-    stanza.ambiente(stato.piano);
+    stanza.ambiente(stato.regione, stato.piano);
     for (const u of [...stato.eroi, ...stato.nemici]) this.vista.set(u.id, { ...u });
     for (const u of stato.eroi) stanza.entra(u, 'eroi');
     const quanti = stato.nemici.filter(n => !n.evocato).length;
@@ -101,6 +101,7 @@ class Partita {
     const u = this.vista.get(id);
     return u.lato === 'eroi' ? this.nomeEroe(u.tipo) : this.t(`nemici.${u.tipo}.nome`) + (u.lettera ? ' ' + u.lettera : '');
   }
+  nomeRegione(id = this.stato.regione) { return this.t(`regioni.${id}.nome`); }
   nomeMossa(id) { return this.t(`${D.ulti[id] ? 'ulti' : 'skill'}.${id}.nome`); }
   nomeAzione(azione, chi, curato) {
     return this.t(`azioniNemici.${azione}`, { chi: curato ? this.nome(curato) : chi && this.t(`nemici.${chi}.nome`) });
@@ -260,8 +261,14 @@ class Partita {
     this.round = R.round(this.stato);
     this.furia = R.furia(this.stato);
     this.previsioni = fase === 'azione' || fase === 'avanza' ? R.previsioni(this.stato) : {};
-    this.inPericolo = new Set(Object.values(this.previsioni).filter(i => i.cade).map(i => i.bersaglio));
+    this.inPericolo = new Set(R.inPericolo(this.previsioni));
+    this.scaldano();
     if (!muto) this.pannello.disegna();
+  }
+
+  // La luce attorno ai nemici segue il loro calore
+  scaldano() {
+    for (const u of this.vista.values()) if (u.lato === 'nemici') this.attore(u.id)?.scalda(u.calore, R.rovente(u));
   }
 
   // --- Eventi ----------------------------------------------------------
@@ -286,6 +293,7 @@ class Partita {
     const chi = this.attore(id), obiettivi = bersagli.map(b => this.attore(b)), m = { luce: 'calda', ...ASPETTO.mosse[mossa] };
     const modo = m.modo || chi.a.modo;
     this.colpo = m;
+    if (modo === 'vampata') return this.stanza.vampata(chi, obiettivi, m);
     if (modo === 'spazzata' || (obiettivi.length > 1 && modo === 'mischia')) return this.stanza.spazzata(chi, obiettivi);
     if (modo === 'aiuto') return this.stanza.aiuto(chi, obiettivi[0], m);
     if (modo === 'tiro') return this.stanza.tiro(chi, obiettivi[0], m);
@@ -311,6 +319,12 @@ class Partita {
       { chi: this.nome(ev.id), mossa: this.nomeAzione(ev.azione, ev.chi, ev.curato), bersagli: this.elenco(ev.bersagli) }));
     if (ev.curato) return this.assalto(ev.id, [ev.curato], 'cura');
     if (D.azioniNemici[ev.azione].tipo === 'evoca') return this.stanza.evoca(this.attore(ev.id));
+    if (D.azioniNemici[ev.azione].tipo === 'scalda') {   // il mantice soffia sugli altri nemici
+      const altri = R.vivi(this.stato.nemici).filter(n => n.id !== ev.id).map(n => this.attore(n.id)).filter(a => a?.vivo);
+      await this.attore(ev.id).attacca();
+      for (const a of altri) { this.stanza.luci.lampo(a.x, a.petto.y, ASPETTO.luci.colpo, 'rossa', 450); this.stanza.effetto('vampata', a.x, a.y - 26); }
+      return this.stanza.pausa(D.tempi.azione);
+    }
     if (!ev.bersagli.length) {                // si carica: un lampo rosso e la stanza trema
       const chi = this.attore(ev.id);
       this.stanza.luci.lampo(chi.x, chi.petto.y, ASPETTO.luci.colpoForte, 'rossa', 600);
@@ -351,8 +365,8 @@ class Partita {
     this.pannello.disegna();
     return this.stanza.pausa(D.tempi.stato * 2);
   }
-  ev_furia(ev) { this.furia = ev.molt; this.round = R.round(this.stato); this.stanza.scossa(5); this.dico(() => this.t('ui.furia', ev)); return this.stanza.pausa(D.tempi.azione * 4); }
-  ev_crollo() { this.stanza.scossa(9); this.dico(() => this.t('ui.crollo', D.generali.furia)); return this.stanza.pausa(D.tempi.azione * 4); }
+  ev_furia(ev) { this.furia = ev.molt; this.round = R.round(this.stato); this.stanza.scossa(5); this.dico(() => this.t('ui.furia', { ...ev, regione: this.nomeRegione() })); return this.stanza.pausa(D.tempi.azione * 4); }
+  ev_crollo() { this.stanza.scossa(9); this.dico(() => this.t('ui.crollo', { ...D.generali.furia, regione: this.nomeRegione() })); return this.stanza.pausa(D.tempi.azione * 4); }
   ev_esplosione(ev) {
     const b = this.attore(ev.id);
     this.dico(() => this.t('ui.esplode', { chi: this.nome(ev.id) }));
@@ -374,7 +388,7 @@ class Partita {
     this.vista.set(ev.id, { ...ev.unita });
     const a = this.stanza.entra(ev.unita, 'evocati');
     a.sorgi();
-    this.stanza.luci.lampo(a.x, a.petto.y, ASPETTO.luci.colpo, 'verde', 500);
+    this.stanza.luci.lampo(a.x, a.petto.y, ASPETTO.luci.colpo, this.stanza.tintaEvoca, 500);
     this.pannello.disegna();
     return this.stanza.pausa(D.tempi.azione * 1.4);
   }
@@ -384,7 +398,7 @@ class Partita {
     this.pannello.disegna();
     return this.stanza.pausa(D.tempi.morte * 1.6);
   }
-  ev_stato() { this.pannello.disegna(); return this.stanza.pausa(D.tempi.stato); }
+  ev_stato() { this.scaldano(); this.pannello.disegna(); return this.stanza.pausa(D.tempi.stato); }
   ev_ritardo(ev) { this.dico(() => this.t('ui.ritardato', { chi: this.nome(ev.id) })); return this.stanza.pausa(D.tempi.stato); }
   ev_punti(ev) { this.punti = ev.punti; this.pannello.disegna(); }
   ev_energia(ev) { this.energia = ev.energia; this.pannello.disegna(); }

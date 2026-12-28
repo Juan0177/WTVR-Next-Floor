@@ -42,7 +42,8 @@ class Borgo extends Phaser.Scene {
     this.gente = [];
     this.dialogo = null;
     this.bloccato = 0;                        // quante scene in corso tengono fermo il giocatore
-    this.tocca = !!this.game.device.input.touch;
+    this.dito = matchMedia('(pointer: coarse)');   // il dito è il puntatore principale: telefoni e tablet, non i PC con lo schermo che si tocca
+    this.dito.addEventListener('change', () => this.partita?.borgo && this.disponi());
     this.schermo = this.cameras.add(0, 0, 10, 10);     // comandi e testi, senza ingrandimento
     this.comandi = new Foglio(this, 10);
     this.riquadro = new Foglio(this, 20);
@@ -371,14 +372,14 @@ class Borgo extends Phaser.Scene {
     if (!squadra.scelta) await this.dice(this.cosa('aiuto'), () => this.t(this.tocca ? 'aiutoTocco' : 'aiutoTasti'));
   }
   async allaTorre() {
-    const { partita: p } = this, { schermate } = p, da = p.progressi.ripartenza, v = (k, x) => p.t('villaggio.' + k, x);
+    const { partita: p } = this, { schermate } = p, scelta = p.progressi.ripartenza || R.regioniAperte(p.progressi).length > 1, v = (k, x) => p.t('villaggio.' + k, x);
     const indietro = () => this.formaGruppo(this.mappa.arrivi.torre);
     if (R.inCorso(p.stato)) {
       const { piano, buff } = p.stato, n = await this.dice(this.cosa('porta'), () => v('riprendiTesto', { piano, buff: buff.length }), [() => v('riprendi'), () => v('abbandona'), () => this.t('nonOra')]);
       if (n) { indietro(); if (n === 1) schermate.vai('abbandona'); return; }
       return this.passa(() => p.piano());
     }
-    if (!p.squadra.scelta || da) { indietro(); return schermate.vai(da && p.squadra.scelta ? 'torre' : 'eroi'); }
+    if (!p.squadra.scelta || scelta) { indietro(); return schermate.vai(scelta && p.squadra.scelta ? 'torre' : 'eroi'); }
     if (await this.dice(this.cosa('porta'), () => v('torreTesto'), [() => v('torre'), () => this.t('nonOra')])) return indietro();
     return this.passa(() => p.entra(false));
   }
@@ -410,7 +411,7 @@ class Borgo extends Phaser.Scene {
     return new Promise(fine => { this.dialogo = { chi, testo, scelte, fine, pagina: 0, lettere: 0, cursore: 0 }; this.disegnaDialogo(); this.disegnaComandi(); });
   }
   disegnaDialogo() {
-    const d = this.dialogo, q = this.riquadro, C = ASPETTO.colori, { x, y, largo, righe } = this.formato.borgo.dialogo;
+    const d = this.dialogo, q = this.riquadro, C = ASPETTO.colori, { x, y, largo, righe } = this.misure.dialogo;
     q.ripulisci(0, 0, largo);
     if (!d) return;
     const lato = d.chi.volto ? 68 : 0, segnato = Glossario.segna(d.testo(), this.partita.lingua);   // a sinistra il volto di chi parla
@@ -431,7 +432,7 @@ class Borgo extends Phaser.Scene {
     this.mostraLettere();
   }
   mostraLettere() {
-    const d = this.dialogo, q = this.riquadro, C = ASPETTO.colori, { x, y, largo, righe } = this.formato.borgo.dialogo;
+    const d = this.dialogo, q = this.riquadro, C = ASPETTO.colori, { x, y, largo, righe } = this.misure.dialogo;
     let n = Math.floor(d.lettere);
     d.righe.forEach(({ pulita }, i) => { d.scritte[i].setText(pulita.slice(0, Math.max(0, n))); n -= pulita.length; });
     d.finita = n >= 0;
@@ -491,7 +492,7 @@ class Borgo extends Phaser.Scene {
   }
   muoviTenda(da, a) {
     return new Promise(fine => this.tweens.addCounter({ from: da, to: a, duration: 200, onComplete: fine, onUpdate: tw => {
-      const [x, y, l, h] = this.formato.borgo.vista, m = Math.ceil(h / 2 * tw.getValue());
+      const [x, y, l, h] = this.misure.vista, m = Math.ceil(h / 2 * tw.getValue());
       this.tenda.clear().fillStyle(ASPETTO.borgo.vuoto).fillRect(x, y, l, m).fillRect(x, y + h - m, l, m);
     } }));
   }
@@ -502,14 +503,14 @@ class Borgo extends Phaser.Scene {
     this.cameras.main.ignore(this.zona);
     this.input.addPointer(1);                 // un dito cammina, l'altro parla
     const sulla = p => {                      // la parte della croce sotto al dito
-      const [cx, cy, b] = this.formato.borgo.croce, dx = p.x - cx, dy = p.y - cy;
+      const [cx, cy, b] = this.misure.croce, dx = p.x - cx, dy = p.y - cy;
       return Math.max(Math.abs(dx), Math.abs(dy)) < b * 2 && Math.hypot(dx, dy) > 6 ? versoDa(dx, dy) : null;
     };
     this.input.on('pointerdown', p => {
       this.premuto = { id: p.id, dialogo: this.dialogo, x: p.x, y: p.y };
       if (this.dialogo || this.comandi.tocca(p.x, p.y)) return;
       if (this.croceVisibile && sulla(p)) { this.croce = { id: p.id, verso: sulla(p) }; this.premuto = null; return this.disegnaComandi(); }
-      const [ax, ay, r] = this.formato.borgo.a;
+      const [ax, ay, r] = this.misure.a;
       if (this.croceVisibile && Math.hypot(p.x - ax, p.y - ay) < r + 8) { this.premuto = null; this.strada = null; this.premiA(); }
     });
     this.input.on('pointermove', p => {
@@ -526,7 +527,7 @@ class Borgo extends Phaser.Scene {
       const pulsante = !this.nota.aperta && this.comandi.tocca(p.x, p.y);
       if (pulsante) return pulsante.azione();
       if (this.dialogo) { if (g.dialogo !== this.dialogo) return; const s = this.riquadro.tocca(p.x, p.y); if (this.nota.aperta) return this.nota.chiudi(); const { scelte, finita, pagina, pagine } = this.dialogo; return s ? s.azione() : scelte && finita && pagina === pagine - 1 ? undefined : this.avanti(); }
-      const [x, y, l, a] = this.formato.borgo.vista;
+      const [x, y, l, a] = this.misure.vista;
       if (this.bloccato || p.x < x || p.y < y || p.x >= x + l || p.y >= y + a) return;
       const w = this.cameras.main.getWorldPoint(p.x, p.y);
       this.vaiVerso(Math.floor(w.x / CASELLA), Math.floor(w.y / CASELLA));
@@ -544,10 +545,16 @@ class Borgo extends Phaser.Scene {
       if (e.key === 'Escape' && !this.bloccato) schermate.vai('menu');
     });
   }
-  get croceVisibile() { return this.tocca || this.formato.borgo.pannello; }
+  get tocca() { return this.dito.matches; }
+  get croceVisibile() { return this.tocca; }
+  // Da PC non ci sono comandi sullo schermo: in verticale la mappa prende anche il loro posto
+  get misure() {
+    const { borgo: B, largo, alto } = this.formato;
+    return this.tocca || !B.pannello ? B : { ...B, pannello: null, vista: [0, 0, largo, alto], dialogo: { ...B.dialogo, y: B.dialogo.y + B.pannello[3] } };
+  }
 
   disponi() {
-    const F = this.formato = this.partita.stanza.formato, [x, y, l, a] = F.borgo.vista;
+    const F = this.formato = this.partita.stanza.formato, [x, y, l, a] = this.misure.vista;
     this.cameras.main.setViewport(x, y, l, a).setZoom(ASPETTO.borgo.zoom);
     this.schermo.setViewport(0, 0, F.largo, F.alto);
     this.zona.setSize(F.largo, F.alto);
@@ -567,7 +574,7 @@ class Borgo extends Phaser.Scene {
     cam.setScroll(lato(this.capo.px, m[0].length * CASELLA, cam.width), lato(this.capo.py - 8, m.length * CASELLA, cam.height));
   }
   disegnaComandi() {
-    const F = this.formato, B = F.borgo, c = this.comandi, C = ASPETTO.colori, p = this.partita, S = p.schermate, g = c.fondo;
+    const F = this.formato, B = this.misure, c = this.comandi, C = ASPETTO.colori, p = this.partita, S = p.schermate, g = c.fondo;
     c.ripulisci(0, 0, F.largo);
     if (B.pannello) { const [x, y, l, a] = B.pannello; g.fillStyle(C.spento); g.fillRect(x, y, l, a); g.fillStyle(C.bordo); g.fillRect(x, y, l, 2); }
     const { oro, essenza } = p.progressi, lo = c.larga(String(oro)), le = c.larga(String(essenza));
