@@ -1253,6 +1253,14 @@ const TESTI = {
       fine: { chierica: 'Welcome {chierica}', pietra: 'Welcome {pietra}', gladiatrice: 'Welcome {gladiatrice}', fuochista: 'Welcome {fuochista}', assassino: 'Welcome {assassino}' },
     },
     // I Sotterranei: ondate, raddoppia o esci
+    cimitero: {
+      nome: 'The Graveyard', breve: 'Graveyard', forza: 'Strength', testo: 'One grave for every guardian and boss. Beat them in the tower and theirs opens: their shade is waiting inside.',
+      ombra: 'Shade: {capo}', regola: 'Same moves as in the tower, but its strength is measured on your party: gear, levels and skill tree included. A fair fight, almost.', senzaBuff: 'No buffs and no gold: only essence. If you fall, you lose nothing.',
+      premioPrima: 'First win: {essenza} essence. After that, {poi} each time.', premio: 'Each win: {essenza} essence.', vinte: 'Times you beat this shade: {volte}.', sfida: 'Fight the shade',
+      chiusa: 'Closed grave', chiusaTesto: 'Nobody in here yet. It opens when you beat its guest in the tower.', aperte: 'Open graves: {aperte} of {totale}.',
+      uscita: 'The shade goes back to sleep', uscitaTesto: 'You bring back {essenza} essence.', sconfitta: 'The shade was stronger', sconfittaTesto: 'You lose nothing. It will be here whenever you want to try again.', ritorna: 'Back to the graveyard', inPalio: '{essenza} essence',
+      riprendiTesto: 'You are in the graveyard, fighting a shade: {capo}. What you buy now counts from the next fight.', abbandonaTesto: 'You leave the fight with this shade: {capo}. You lose nothing, and you can try again whenever you want.', inCorso: 'In the graveyard, against a shade: {capo}.',
+    },
     ondate: {
       nome: 'The Undercroft', breve: 'Undercroft', testo: 'Wave after wave under the tower, with no buffs. The first is like floor 1, then the enemies get stronger every time.', da: '{regione}: the enemies come from the last area you explored.',
       regola: 'Win a wave and choose: leave with the loot, or double it with the next wave. If you fall, you lose all of it.', senzaEssenza: 'No essence down here.', premi: 'Loot, wave by wave', scegliCompagni: 'Who comes with you? {posti} at most: tap one to leave them in the village, then tap who takes their place.', scegliUlti: '{lui} and {lei}\'s ultimate. You bring only one.',
@@ -1281,7 +1289,7 @@ const TESTI = {
       breve: 'health {vita}, attack {attacco}', attributi: 'Health {vita}, attack {attacco}, speed {velocita}', indossato: 'Equipped', lvBreve: 'lv. {livello}',
       sblocca: 'Unlock for {costo} essence', mancaEssenza: '{costo} essence, you need {manca} more', sbloccato: 'Unlocked', richiede: 'Requires {nodo}', richiedeRegione: 'Opens when you finish {regione}',
       rimborsa: 'Refund everything (+{essenza} essence)', rimborsaTesto: 'Refunds are full and free, whenever you want.',
-      guadagni: 'You bring back', oroNemici: 'Gold from enemies', oroPiani: 'Gold from cleared floors', essenzaCapi: 'Essence from guardian and boss', essenzaBuff: 'Essence from selling buffs', oroUnici: 'Gold from the boss',
+      guadagni: 'You bring back', oroNemici: 'Gold from enemies', oroPiani: 'Gold from cleared floors', essenzaCapi: 'Essence from guardian and boss', essenzaBuff: 'Essence from selling buffs', essenzaOmbre: 'Essence from the shade', oroUnici: 'Gold from the boss',
       totale: 'Total', pezzo: 'New unique piece: {pezzo}', niente: 'Nothing this time.', finora: 'This run so far: {oro} gold, {essenza} essence.',
       salvatiBuff: 'The buffs you had after the guardian are safe: you can start again from floor {piano}.',
       nonSalva: 'This browser is not letting the game save. Your progress will be lost when you close the page.',
@@ -1671,6 +1679,14 @@ const TESTI = {
       fine: { chierica: 'Benvenuta {chierica}', pietra: 'Benvenuto {pietra}', gladiatrice: 'Benvenuta {gladiatrice}', fuochista: 'Benvenuto {fuochista}', assassino: 'Benvenuto {assassino}' },
     },
     // I Sotterranei: ondate, raddoppia o esci
+    cimitero: {
+      nome: 'Il cimitero', breve: 'Cimitero', forza: 'Forza', testo: 'Una tomba per ogni guardiano e boss. Batteteli nella torre e la loro si apre: dentro vi aspetta la loro ombra.',
+      ombra: 'Ombra: {capo}', regola: 'Stesse mosse che nella torre, ma la sua forza è misurata sul vostro party: contano gear, livelli e skill tree. Uno scontro alla pari, o quasi.', senzaBuff: 'Niente buff e niente oro: solo essenza. Se cadete non perdete nulla.',
+      premioPrima: 'Prima vittoria: {essenza} essenza. Poi {poi} ogni volta.', premio: 'Ogni vittoria: {essenza} essenza.', vinte: 'Volte che avete battuto quest\'ombra: {volte}.', sfida: 'Affronta l\'ombra',
+      chiusa: 'Tomba chiusa', chiusaTesto: 'Qui non c\'è ancora nessuno. Si apre quando battete il suo ospite nella torre.', aperte: 'Tombe aperte: {aperte} su {totale}.',
+      uscita: 'L\'ombra torna a dormire', uscitaTesto: 'Riportate a casa {essenza} essenza.', sconfitta: 'L\'ombra era più forte', sconfittaTesto: 'Non perdete nulla. Quando volete riprovare è sempre qui.', ritorna: 'Torna al cimitero', inPalio: '{essenza} essenza',
+      riprendiTesto: 'Siete al cimitero, contro un\'ombra: {capo}. Quello che compri adesso vale dal prossimo scontro.', abbandonaTesto: 'Lasciate lo scontro con quest\'ombra: {capo}. Non perdete nulla, e potete riprovare quando volete.', inCorso: 'Al cimitero, contro un\'ombra: {capo}.',
+    },
     ondate: {
       nome: 'I Sotterranei', breve: 'Sotterranei', testo: 'Un\'ondata dopo l\'altra sotto la torre, senza buff. La prima è come il piano 1, poi i nemici sono ogni volta più forti.', da: '{regione}: i nemici vengono dall\'ultima zona esplorata.',
       regola: 'Vinta un\'ondata si sceglie: uscire con il bottino, o raddoppiarlo con la prossima. Se cadete lo perdete tutto.', senzaEssenza: 'Quaggiù non c\'è essenza.', premi: 'Bottino, ondata per ondata', scegliCompagni: 'Chi viene con voi? Al massimo {posti}: tocca chi resta al villaggio, poi chi prende il suo posto.', scegliUlti: 'La ulti di {lui} e {lei}. Se ne porta una sola.',
@@ -1699,7 +1715,7 @@ const TESTI = {
       breve: 'vita {vita}, attacco {attacco}', attributi: 'Vita {vita}, attacco {attacco}, velocità {velocita}', indossato: 'Indossato', lvBreve: 'liv. {livello}',
       sblocca: 'Sblocca per {costo} essenza', mancaEssenza: '{costo} essenza, te ne mancano {manca}', sbloccato: 'Sbloccato', richiede: 'Richiede {nodo}', richiedeRegione: 'Si apre finendo {regione}',
       rimborsa: 'Rimborsa tutto (+{essenza} essenza)', rimborsaTesto: 'Il rimborso è completo e gratuito, quando vuoi.',
-      guadagni: 'Riportate a casa', oroNemici: 'Oro dai nemici', oroPiani: 'Oro dai piani superati', essenzaCapi: 'Essenza da guardiano e boss', essenzaBuff: 'Essenza dalla vendita dei buff', oroUnici: 'Oro dal boss',
+      guadagni: 'Riportate a casa', oroNemici: 'Oro dai nemici', oroPiani: 'Oro dai piani superati', essenzaCapi: 'Essenza da guardiano e boss', essenzaBuff: 'Essenza dalla vendita dei buff', essenzaOmbre: 'Essenza dall\'ombra', oroUnici: 'Oro dal boss',
       totale: 'Totale', pezzo: 'Nuovo pezzo unico: {pezzo}', niente: 'Niente, questa volta.', finora: 'Finora in questa run: {oro} oro, {essenza} essenza.',
       salvatiBuff: 'I buff che avevate dopo il guardiano sono al sicuro: potete ripartire dal piano {piano}.',
       nonSalva: 'Questo browser non permette di salvare. Chiudendo la pagina perderai i progressi.',
@@ -2081,7 +2097,7 @@ function creaRegole(D) {
   const cimiteroAperto = p => p.completate[D.cimitero.dopo] > 0;
   const tombe = Object.keys(D.cimitero.ombre);
   const tombaAperta = (p, tipo) => cimiteroAperto(p) && tombe.includes(tipo) && p.vinti[tipo] > 0;
-  const premioOmbra = (p, tipo) => Math.round(D.guadagni.essenzaCapi[tipo] * D.cimitero.premio[p.ombre[tipo] ? 'poi' : 'prima']);
+  const premioOmbra = (p, tipo, volte = p.ombre[tipo]) => Math.round(D.guadagni.essenzaCapi[tipo] * D.cimitero.premio[volte ? 'poi' : 'prima']);
 
   // Piano di riposo: 'cura' oppure 'potenzia' con l'id di un buff
   const potenziabili = s => s.buff.filter(id => D.buff[id].potenziato && !potenziato(s, id));
@@ -4378,8 +4394,8 @@ const Interfaccia = (() => {
     // con la Furia lo spazio serve a lei
     const dovequando = crea('span', '', furia > 1 ? round : `${t(`regioni.${stato.regione}.breve`)}, ${round.toLowerCase()}`);
     if (furia > 1) dovequando.append(' ', crea('b', 'furia', t('ui.furiaBreve', { molt: furia })));
-    $('dove').replaceChildren(stato.ondata ? t('ondate.ondata', stato) : t('ui.piano', { piano: stato.piano, totale: Regole.pianiDi(stato.regione).length }), dovequando);
-    $('contaBuff').textContent = stato.ondata ? t('ondate.bottino') : t('ui.buff', { numero: stato.buff.length });
+    $('dove').replaceChildren(stato.tomba ? t('cimitero.breve') : stato.ondata ? t('ondate.ondata', stato) : t('ui.piano', { piano: stato.piano, totale: Regole.pianiDi(stato.regione).length }), dovequando);
+    $('contaBuff').textContent = stato.tomba ? t('cimitero.inPalio', { essenza: Regole.premioOmbra(progressi, stato.tomba) }) : stato.ondata ? t('ondate.bottino') : t('ui.buff', { numero: stato.buff.length });
     $('elencoBuff').replaceChildren(...vociBuff());
     $('auto').setAttribute('aria-pressed', auto);
     $('veloce').setAttribute('aria-pressed', veloce);
@@ -4470,6 +4486,7 @@ const Interfaccia = (() => {
   const testoBottino = b => t(b.esperienza ? 'ondate.oroEsperienza' : 'ondate.oro', b);
   const inPalio = () => (Regole.bottino(stato).oro ? t('ondate.inPalio', { bottino: testoBottino(Regole.bottino(stato)) }) : t('ondate.nienteInPalio'));
   function vociBuff() {
+    if (stato.tomba) return [crea('li', '', t('cimitero.senzaBuff'))];
     if (stato.ondata) return [crea('li', '', inPalio())];
     if (!stato.buff.length) return [crea('li', '', t('ui.nessunBuff'))];
     return stato.buff.map(id => {
@@ -5065,6 +5082,7 @@ const Interfaccia = (() => {
 
   // --- Villaggio -------------------------------------------------------
   const v = (chiave, valori) => t('villaggio.' + chiave, valori);
+  const nomeCapo = id => t(`nemici.${id}.nome`);
   function vai(dove) {
     if (dove !== 'villaggio') nota = null;
     luogo = dove;
@@ -5123,7 +5141,7 @@ const Interfaccia = (() => {
       const carte = crea('div', 'carte villaggio'), fila = crea('div', 'fila'), scelta = progressi.ripartenza || Regole.regioniAperte(progressi).length > 1 || Regole.regioneOndate(progressi);
       const inCorso = Regole.inCorso(stato);
       const torre = inCorso
-        ? cartaLuogo('torre', v('riprendi'), [stato.ondata ? t('ondate.riprendiTesto', stato) : v('riprendiTesto', { piano: stato.piano, buff: stato.buff.length })], '', gioca)
+        ? cartaLuogo('torre', v('riprendi'), [stato.tomba ? t('cimitero.riprendiTesto', { capo: nomeCapo(stato.tomba) }) : stato.ondata ? t('ondate.riprendiTesto', stato) : v('riprendiTesto', { piano: stato.piano, buff: stato.buff.length })], '', gioca)
         : cartaLuogo('torre', v('torre'), [scelta ? v('torreScelta') : v('torreTesto')], '',
           () => (!squadra.scelta ? vai('eroi') : scelta ? vai('torre') : entra(false)));
       torre.classList.add('torre');
@@ -5131,7 +5149,8 @@ const Interfaccia = (() => {
         cartaLuogo('negozio', v('negozio'), [v('negozioTesto')], '', () => vai('negozio')),
         cartaLuogo('albero', v('albero'), [v('alberoTesto')], '', () => vai('albero')),
         cartaLuogo('equip', v('equip'), [v('equipTesto')], '', () => vai('equip')),
-        ...(Regole.forgiaAperta(progressi) ? [cartaLuogo('fabbro', v('fabbro'), [v('fabbroTesto')], '', () => vai('fabbro'))] : []), torre);
+        ...(Regole.forgiaAperta(progressi) ? [cartaLuogo('fabbro', v('fabbro'), [v('fabbroTesto')], '', () => vai('fabbro'))] : []),
+        ...(Regole.cimiteroAperto(progressi) && !inCorso ? [cartaLuogo('cimitero', t('cimitero.nome'), [t('cimitero.testo')], '', () => vai('cimitero'))] : []), torre);
       if (inCorso) fila.append(pulsante('abbandona', v('abbandona'), () => vai('abbandona')));
       fila.append(pulsante('personaggi', v('personaggi'), () => vai('eroi')), pulsante('azzera', v('azzera'), () => vai('azzera')));
       const file = crea('div', 'fila');
@@ -5286,6 +5305,18 @@ const Interfaccia = (() => {
       if (sotto) carte.append(cartaLuogo('ondate', t('ondate.nome'), [t('ondate.testo'), t('ondate.da', { regione: nomeRegione(sotto) }), t('ondate.regola'), t('ondate.senzaEssenza')], '', () => { stato = Regole.iniziaOndate(progressi, Math.floor(Math.random() * 2 ** 31), sotto); salva(); gioca(); }));
       apriLuogo(v('daDove'), ...scelte, carte, tornaIndietro());
     },
+    // Una tomba per ogni capo: si apre solo quella di chi è già stato battuto
+    cimitero() {
+      const carte = crea('div', 'carte'), aperta = id => Regole.tombaAperta(progressi, id);
+      for (const id of Regole.tombe) {
+        const essenza = Regole.premioOmbra(progressi, id), volte = progressi.ombre[id];
+        const carta = aperta(id) ? cartaLuogo('tomba-' + id, nomeCapo(id), [t(volte ? 'cimitero.premio' : 'cimitero.premioPrima', { essenza, poi: Regole.premioOmbra(progressi, id, 1) }), ...(volte ? [t('cimitero.vinte', { volte })] : [])], '',
+          () => { stato = Regole.iniziaOmbra(progressi, Math.floor(Math.random() * 2 ** 31), id); salva(); gioca(); }) : cartaLuogo('tomba-' + id, t('cimitero.chiusa'), [t('cimitero.chiusaTesto')], '', () => {});
+        carta.disabled = !aperta(id);
+        carte.append(carta);
+      }
+      apriLuogo(t('cimitero.nome'), ...['testo', 'regola', 'senzaBuff'].map(k => crea('p', '', t('cimitero.' + k))), crea('p', '', t('cimitero.aperte', { aperte: Regole.tombe.filter(aperta).length, totale: Regole.tombe.length })), carte, tornaIndietro());
+    },
     daUno: () => conferma('perdiBuff', { elenco: elencoBuff(progressi.ripartenza.buff) }, 'torre', () => entra(false, regioneScelta)),
 
     sostituisci() {
@@ -5338,14 +5369,14 @@ const Interfaccia = (() => {
       const li = crea('li');
       li.append(crea('b', '', v(nome)), crea('span', '', v('contenuto', { valute: v('valute', p), nodi: p.nodi.length, nodiTotali: Object.keys(DATI.nodi).length,
         unici: Regole.uniciPresi(p).length, uniciTotali: Regole.unici.length, buff: elencoBuff(p.ripartenza?.buff || []) }) +
-        (Regole.inCorso(run) ? ' ' + (run.ondata ? t('ondate.inCorso', run) : v('contenutoRun', { piano: run.piano })) : '')));
+        (Regole.inCorso(run) ? ' ' + (run.tomba ? t('cimitero.inCorso', { capo: nomeCapo(run.tomba) }) : run.ondata ? t('ondate.inCorso', run) : v('contenutoRun', { piano: run.piano })) : '')));
       elenco.append(li);
     }
     return elenco;
   }
 
   function conferma(chiave, valori, ritorno, azione, ...dettagli) {
-    const testo = chiave === 'abbandona' && stato.ondata ? t('ondate.abbandonaTesto', stato) : v(chiave + 'Testo', valori);
+    const testo = chiave === 'abbandona' && stato.tomba ? t('cimitero.abbandonaTesto', { capo: nomeCapo(stato.tomba) }) : chiave === 'abbandona' && stato.ondata ? t('ondate.abbandonaTesto', stato) : v(chiave + 'Testo', valori);
     const fila = crea('div', 'fila');
     fila.append(pulsante('annulla', v('annulla'), () => vai(ritorno)), pulsante('conferma', v(chiave + 'Si'), azione, 'comando pericolo'));
     apriLuogo(v(chiave === 'azzera' || chiave === 'abbandona' ? chiave + 'Titolo' : chiave), crea('p', '', testo), ...dettagli, fila);
@@ -5358,6 +5389,10 @@ const Interfaccia = (() => {
     const nuova = vinto && stato.completate[stato.regione] === 1 && Object.keys(DATI.regioni).find(id => DATI.regioni[id].dopo === stato.regione);
     const conti = crea('table', 'conti');
     const riga = (testo, valore) => { const r = crea('tr'); r.append(crea('td', '', testo), crea('td', '', valore)); conti.append(r); };
+    if (stato.tomba) {
+      const uscita = stato.fase === 'uscita';
+      return apri(t(uscita ? 'cimitero.uscita' : 'cimitero.sconfitta'), crea('p', '', uscita ? t('cimitero.uscitaTesto', { essenza: g.essenzaOmbre }) : t('cimitero.sconfittaTesto')), tornaIndietro());
+    }
     if (stato.ondata) {
       const uscita = stato.fase === 'uscita', perso = Regole.bottino(stato);
       for (const voce of ['oroOndate', 'esperienza']) if (g[voce]) riga(t(`ondate.${voce}`), `+${g[voce]}`);

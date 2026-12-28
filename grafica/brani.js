@@ -67,6 +67,16 @@ const BRANI = {
     } },
 
   // La casa della bambina: una filastrocca
+  // Il cimitero: un valzer lento, un po' storto, come di qualcuno che balla da solo
+  cimitero: { tempo: 92, misura: 6, forma: 'A A B',
+    strumenti: { voce: { suono: 'carillon' }, sotto: { suono: 'pizzico', da: 'a3', volume: 0.7 }, archi: { suono: 'tappeto', da: 'a3' }, basso: { suono: 'basso', da: 'e2', volume: 0.7 } },
+    parti: {
+      A: { accordi: 'Am | Dm | Am | E | Am | F | E | Am', sotto: './2 35/2 35/2', archi: '135/6', basso: '1/6',
+        voce: 'e5/2 c5/2 a4/2 | d5/2 f5/2 a5/2 | c6/2 b5 a5 e5/2 | g#5/4 ./2 | a5/2 e5/2 c5/2 | f5/3 e5 d5/2 | b4/2 e5/2 g#5/2 | a5/4 ./2' },
+      B: { accordi: 'F | C | Dm | Am | F | C | E | E', sotto: './2 35/2 35/2', archi: '135/6', basso: '1/4 5/2',
+        voce: 'a5/2 c6/2 a5/2 | g5/2 e5/2 c5/2 | f5/2 a5/2 d5/2 | e5/4 c5/2 | a5/2 f5/2 c5/2 | e5/3 f5 g5/2 | g#5/2 b5/2 e5/2 | e5/4 ./2' },
+    } },
+
   casetta: { tempo: 112, misura: 8, forma: 'A B',
     strumenti: { voce: { suono: 'gocce', volume: 1.7 }, sotto: { suono: 'pizzico', da: 'c3' } },
     parti: {
@@ -278,7 +288,7 @@ const BRANI = {
 /* Che brano va in ogni sezione. luoghi: le mappe del borgo; pagine: le schermate che hanno una musica loro (le altre tengono quella di dove si è).
    zone: scontri, e boss dell'ultimo piano. Una zona nuova vuole qui la sua voce; il guardiano la suona come dice "varianti", se c'è */
 const SCALETTA = {
-  luoghi: { borgo: 'borgo', negozio: 'negozio', emporio: 'negozio', casa: 'casa', casetta: 'casetta' },
+  luoghi: { borgo: 'borgo', negozio: 'negozio', emporio: 'negozio', casa: 'casa', casetta: 'casetta', cimitero: 'cimitero' },
   pagine: { titolo: 'titolo', nuova: 'titolo', negozio: 'negozio', fabbro: 'fabbro', albero: 'albero', torre: 'porta', daUno: 'porta', riposo: 'riposo', potenzia: 'riposo' },
   zone: {
     cripta: { scontro: 'cripta', boss: 'bossCripta' }, fucina: { scontro: 'fucina', boss: 'bossFucina' }, arena: { scontro: 'arena', boss: 'bossArena' },

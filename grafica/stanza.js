@@ -27,6 +27,7 @@ class Attore {
     this.vivo = true;
     this.sprite.on('animationcomplete', a => { if (this.vivo && !a.key.endsWith('-fermo')) this.anima('fermo'); });
     this.anima('fermo');
+    this.tingi();
     if (u.faseDue) this.infuriato();
     if (u.pv <= 0) this.muori(true);
   }
@@ -58,6 +59,10 @@ class Attore {
     const { fps, colpo } = this.a.animazioni.attacco;
     this.anima('attacco');
     await this.stanza.pausa(colpo / fps * 1000);
+  }
+  tingi() {
+    this.sprite.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
+    if (!this.eroe && this.stanza.tintaNemici) this.sprite.setTint(this.stanza.tintaNemici);
   }
   async vai(x, y, ms) {
     await this.stanza.muovi(this.sprite, { x, y }, ms);
@@ -93,7 +98,7 @@ class Attore {
   colpito() {
     this.anima('colpito');
     this.sprite.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
-    this.stanza.time.delayedCall(70, () => this.sprite.active && this.sprite.clearTint().setTintMode(Phaser.TintModes.MULTIPLY));
+    this.stanza.time.delayedCall(70, () => this.sprite.active && this.tingi());
   }
   muori(subito) {
     this.vivo = false;
@@ -288,8 +293,10 @@ class Stanza extends Phaser.Scene {
     const lista = gruppo === 'evocati' ? p.evocati : p.nemici[gruppo - 1];
     return lista[indice % lista.length];
   }
-  ambiente(regione, piano) {
-    const { piani, ...r } = ASPETTO.ambienti[regione], a = { ...r, ...piani[piano] };
+  // ombre: al cimitero la stanza è quella del boss, ma di notte, e i nemici hanno il colore delle ombre
+  ambiente(regione, piano, ombre = false) {
+    const { piani, ...r } = ASPETTO.ambienti[regione], a = { ...r, ...piani[piano], ...(ombre && ASPETTO.ambienteOmbre) };
+    this.tintaNemici = ombre ? a.nemici : null;
     this.luci.buio = this.buio = a.buio;
     this.torcia.tinta = a.torcia;
     this.tintaEvoca = a.evoca;
@@ -301,7 +308,7 @@ class Stanza extends Phaser.Scene {
     ASPETTO.sfondo.forEach((s, i) => this.strati[i].setTexture(s.fogli[regione]));
     this.altroLato.setTexture(this.vicino.texture.key);
     this.fisse?.forEach(l => this.luci.spegni(l));
-    this.fisse = (a.luci || []).map(([x, y, raggi]) => this.luci.accendi({ x, y }, raggi, 'calda'));
+    this.fisse = (a.luci || []).map(([x, y, raggi]) => this.luci.accendi({ x, y }, raggi, a.torcia));
   }
   rientrano() { return Promise.all([...this.attori.values()].map(a => a.rientra())); }
 

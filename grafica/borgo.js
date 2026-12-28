@@ -39,6 +39,7 @@ class Borgo extends Phaser.Scene {
     this.partita = this.scene.get('stanza').partita;
     this.formato = this.partita.stanza.formato;
     this.mondo = [];                          // ciò che appartiene alla mappa aperta
+    this.cose = new Map();                    // gli oggetti che cambiano durante la partita: tipo o boss sepolto -> disegno
     this.gruppo = [];                         // chi comanda il giocatore, poi chi lo segue
     this.gente = [];
     this.dialogo = null;
@@ -108,6 +109,7 @@ class Borgo extends Phaser.Scene {
     this.luci = new Luci(this, 6000, { nome: 'luci-borgo', misure: { largo, alto }, ferme: true });
     this.schermo.ignore(this.luci.velo);
     this.luci.buio = m.buio;
+    this.formaCose();
     this.tremano = [];
     for (const l of m.luci) {
       const luce = this.luci.accendi({ x: Math.round(l.x * CASELLA + 8), y: Math.round(l.y * CASELLA + 8) }, l.raggi, l.tinta || 'sera');
@@ -130,6 +132,16 @@ class Borgo extends Phaser.Scene {
     this.cartello = { finoA: this.time.now + 1800 };
     this.inquadra();
   }
+  // Tombe e albero delle ombre: com'erano prima, o come sono adesso
+  formaCose() {
+    this.cose.clear();
+    for (const o of this.mappa.oggetti) if (o.cambia) {
+      const id = o.capo || o.tipo, foglio = ASPETTO.borgo.cose[id][+this.cambiata(o)];
+      this.cose.set(id, this.nelMondo(this.add.image(o.x * CASELLA + o.l * CASELLA / 2, (o.y + 1) * CASELLA, foglio).setOrigin(0.5, 1).setDepth((o.y + 1) * CASELLA - 1)));
+    }
+    if (this.nome === 'cimitero') for (const { capo, x, y, l } of TOMBE) if (R.tombaAperta(this.partita.progressi, capo)) this.luci.accendi({ x: x * CASELLA + l * CASELLA / 2, y: y * CASELLA + 6 }, [l * 14 + 8, l * 10 + 4, 0], 'ombre');
+  }
+  cambiata(o) { return o.capo ? R.tombaAperta(this.partita.progressi, o.capo) : this.nome === 'cimitero' || this.partita.scene.includes('cimitero'); }
   // Davanti il protagonista scelto, dietro gli altri. Chi segue parte dalla stessa casella ed esce al primo passo
   formaGruppo(dove) {
     const { progressi, squadra } = this.partita, capo = squadra.protagonista;
@@ -325,6 +337,11 @@ class Borgo extends Phaser.Scene {
     if (compagno) return this.scena(async () => { compagno.guarda(this.capo); await this.dice(this.eroe(compagno.id), this.frase('compagni', compagno.id)); });
     if (!azione) return;
     if (azione.parla) return this.scena(() => this.parlaCon(this.gente.find(g => g.id === azione.parla)));
+    if (azione.tomba) return this.allaTomba(azione.tomba);
+    if (azione.verso && (!azione.se || this.partita.scene.includes(azione.se))) {
+      Effetti.fai('porta');
+      return this.scena(() => this.passa(() => this.arriva(azione.verso, azione.arrivo)));
+    }
     if (azione.dico) return this.scena(() => this.descrive(azione.dico));
     this.partita.schermate.vai(azione.apri === 'diario' ? 'menu' : azione.apri);
   }
@@ -359,10 +376,46 @@ class Borgo extends Phaser.Scene {
       await this.battute('autografo');
       p.scene.push('autografo');
       p.salva();
-    } else await this.dice(this.persona(g.id), this.frase('gente', g.id));
+    } else if (g.id === 'becchino' && !p.scene.includes('cimitero')) await this.fiorisce();
+    else await this.dice(this.persona(g.id), this.frase('gente', g.id));
     if (g.id === 'mercante') return this.partita.schermate.vai('negozio');
     if (g.id === 'fabbro') { g.metti(g.x, g.y, prima); return this.partita.schermate.vai('fabbro'); }
     if (!g.casa.vaga) { g.verso = prima; g.disegna(); }
+  }
+  // La prima volta il becchino racconta del cimitero, e l'albero secco cambia colore davanti a tutti
+  async fiorisce() {
+    const { partita: p } = this, voci = ASPETTO.borgo.scene.cimitero, albero = this.cose.get('alberoSecco');
+    for (let i = 0; i < voci.length; i++) {
+      if (i === voci.length - 1) {            // l'ultima battuta arriva quando l'albero è già cambiato
+        await this.pausa(300);
+        Effetti.fai('sblocca');
+        this.luci.lampo(albero.x, albero.y - 44, [80, 56, 32], 'incanto', 700);
+        for (const ms of [0, 200, 400]) this.time.delayedCall(ms, () => { if (this.attivo) this.luci.disegna(); });
+        this.time.delayedCall(760, () => { if (this.attivo) this.luci.disegna(); });
+        albero.setTexture(ASPETTO.borgo.cose.alberoSecco[1]);
+        for (let k = 0; k < 26; k++) this.vita.lancia(albero.x - 26 + k * 2, albero.y - 62 + (k * 17) % 40, 2, ASPETTO.borgo.vita.ombra[k % 2], { vx: (k % 5 - 2) / 2, vy: 1, scatti: 10 + k % 8, profondita: 6001 });
+        await this.pausa(900);
+      }
+      await this.dice(this.chiunque(voci[i]), () => this.t(`scene.cimitero.${i}`));
+    }
+    p.scene.push('cimitero');
+    p.salva();
+  }
+  // Una tomba chiusa non dice di chi è. Con uno scontro in sospeso si sceglie prima che cosa farne
+  allaTomba(id) {
+    const { partita: p } = this;
+    if (!R.tombaAperta(p.progressi, id)) return this.scena(() => this.dice({ nome: () => p.t('cimitero.chiusa') }, () => p.t('cimitero.chiusaTesto')));
+    if (R.inCorso(p.stato)) return this.scena(() => this.sospesa({ nome: () => p.t('cimitero.ombra', { capo: p.nomeCapo(id) }) }));
+    p.schermate.tombaScelta = id;
+    p.schermate.vai('tomba');
+  }
+  // C'è una run in corso: si riprende, si abbandona o si lascia lì.
+  async sospesa(chi, indietro = () => {}) {
+    const { partita: p } = this, v = (k, x) => p.t('villaggio.' + k, x), { piano, buff, tomba, ondata } = p.stato;
+    const n = await this.dice(chi, () => (tomba ? p.t('cimitero.riprendiTesto', { capo: p.nomeCapo(tomba) }) : ondata ? p.t('ondate.riprendiTesto', p.stato) : v('riprendiTesto', { piano, buff: buff.length })), [() => v('riprendi'), () => v('abbandona'), () => this.t('nonOra')]);
+    if (!n) return this.passa(() => p.piano());
+    indietro();
+    if (n === 1) p.schermate.vai('abbandona');
   }
   // Ciò che succede da solo quando si torna al borgo: una cosa per volta, per non far leggere troppo
   async racconta() {
@@ -414,11 +467,7 @@ class Borgo extends Phaser.Scene {
   async allaTorre() {
     const { partita: p } = this, { schermate } = p, scelta = p.progressi.ripartenza || R.regioniAperte(p.progressi).length > 1 || p.sotterranei, v = (k, x) => p.t('villaggio.' + k, x);
     const indietro = () => this.formaGruppo(this.mappa.arrivi.torre);
-    if (R.inCorso(p.stato)) {
-      const { piano, buff } = p.stato, n = await this.dice(this.cosa('porta'), () => (p.stato.ondata ? p.t('ondate.riprendiTesto', p.stato) : v('riprendiTesto', { piano, buff: buff.length })), [() => v('riprendi'), () => v('abbandona'), () => this.t('nonOra')]);
-      if (n) { indietro(); if (n === 1) schermate.vai('abbandona'); return; }
-      return this.passa(() => p.piano());
-    }
+    if (R.inCorso(p.stato)) return this.sospesa(this.cosa('porta'), indietro);
     if (!p.squadra.scelta || scelta) { indietro(); return schermate.vai(scelta && p.squadra.scelta ? 'torre' : 'eroi'); }
     if (await this.dice(this.cosa('porta'), () => v('torreTesto'), [() => v('torre'), () => this.t('nonOra')])) return indietro();
     return this.passa(() => p.entra(false));
