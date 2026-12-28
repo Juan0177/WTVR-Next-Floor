@@ -157,10 +157,11 @@ const ASPETTO = {
      "minimo" è lo spazio che serve per farci stare tutto, "massimo" quello oltre il quale restano i bordi. In mezzo la schermata
      si allarga: "disponi" riceve lo spazio vero e dice dove sta ogni cosa.
      inquadra: quale punto della stanza finisce nell'angolo in alto a sinistra.
-     posti: dove poggiano i piedi, in punti della stanza e non dello schermo. nemici: le posizioni quando sono 1, 2, 3 o 4.
+     posti: dove poggiano i piedi, in punti della stanza e non dello schermo. nemici: le posizioni quando sono 1, 2, 3 o 4. traCapi: gli evocati quando i boss sono due, il primo in mezzo a loro
        Un compagno che non è in "eroi" sta al posto di uno che non è venuto, cominciando dall'ultimo dell'elenco. "quinto" si usa solo in cinque
      eroi: "in" 2, 3, 4 o 5 personaggi. comandi: ciò che si sposta per fare posto alle loro schede.
      qte: l'angolo in alto a sinistra del richiamo delle ulti e quanto può essere largo, per non finire sotto alle intenzioni di un boss.
+     legenda: il pulsante, e il foglio: x, y, larghezza e altezza massime. inBasso: in verticale, se sopra ai nemici non c'è posto, copre il party e cresce dal basso. Con il pubblico il favore si sposta di lato al pulsante
      titolo: terra è dove comincia il prato, torre il centro della porta; eroi: quanto distano da lì; borgo: le case, l'albero e i festoni, sempre contati dalla porta;
              logo: centro e cima; menu: i pulsanti
      borgo: vista è la parte di schermo con la mappa; croce e a: centro e misura dei comandi; pannello: dove non c'è mappa */
@@ -177,9 +178,9 @@ const ASPETTO = {
           largo, alto, inquadra: [-Math.floor((largo - 640) / 2), -piu],
           posti: { eroi: { lui: [236, 226], lei: [156, 210], chierica: [84, 224], quinto: [32, 208], pietra: [304, 214] },
                    nemici: [[[470, 222]], [[420, 226], [552, 212]], [[384, 228], [488, 206], [586, 226]], [[366, 230], [442, 204], [518, 230], [594, 204]]],
-                   capo: [486, 210], coppia: [[396, 218], [566, 204]], trono: [592, 197], evocati: [[380, 228], [586, 228]] },
+                   capo: [486, 210], coppia: [[442, 208], [594, 204]], trono: [592, 197], evocati: [[380, 228], [586, 228]], traCapi: [[518, 230], [366, 230]] },
           cima: 0, scena: 249 + piu,          // la stanza si vede tra queste due altezze
-          turni: [4, 4], favore: [4, 44], round: [221, 8], buff: [largo - 266, 4, 82, 28], tasti: 4,
+          turni: [4, 4], favore: [30, 44], legenda: { tasto: [4, 44], foglio: [4, 70, Math.floor(largo * 0.48), 108 + Math.floor(piu / 2)] }, round: [221, 8], buff: [largo - 266, 4, 82, 28], tasti: 4,
           messaggio: { x: s + 7, y: 253 + piu, largo: l - 14, righe: 2 },
           eroi: { in2: { posti: [282, 320].map(y => [s + 4, y + piu]), largo: eroe, alto: 36 }, in3: { posti: [282, 307, 332].map(y => [s + 4, y + piu]), largo: eroe, alto: 24 },
                   in4: { posti: [0, 1, 2, 3].map(i => [s + 4 + (i % 2) * (mezza + 2), (i < 2 ? 282 : 320) + piu]), largo: mezza, alto: 36,
@@ -209,9 +210,9 @@ const ASPETTO = {
           largo, alto, inquadra: [140 - Math.floor((largo - 360) / 2), giu - piu - 40],
           posti: { eroi: { lui: [312, 362], lei: [240, 344], chierica: [182, 366], quinto: [452, 368], pietra: [386, 352] },
                    nemici: [[[370, 262]], [[284, 262], [426, 240]], [[238, 252], [340, 276], [446, 248]], [[190, 270], [278, 238], [366, 270], [454, 238]]],
-                   capo: [372, 246], coppia: [[274, 258], [420, 246]], trono: [452, 226], evocati: [[214, 264], [454, 304]] },
+                   capo: [372, 246], coppia: [[278, 246], [454, 242]], trono: [452, 226], evocati: [[214, 264], [454, 304]], traCapi: [[366, 272], [190, 272]] },
           cima: 76, scena: 424 + piu,
-          turni: [4, 38], favore: [4, 81], round: [4, 8], buff: [largo - 98, 42, 94, 28], tasti: 4,
+          turni: [4, 38], favore: [30, 81], legenda: { tasto: [4, 81], ...(piu - giu < 70 ? { foglio: [4, 424 + piu - 112, Math.min(largo, 400) - 8, 108], inBasso: true } : { foglio: [4, 107, Math.min(largo, 400) - 8, 108] }) }, round: [4, 8], buff: [largo - 98, 42, 94, 28], tasti: 4,
           messaggio: { x: s + 7, y: 429 + piu, largo: l - 14, righe: 3 },
           eroi: { in2: { posti: [[s + 4, 474 + piu], [s + 8 + due, 474 + piu]], largo: due, alto: 36 }, in3: { posti: file3(474), largo: tre, alto: 36 },
                   in4: { posti: [0, 1, 2, 3].map(i => [s + 4 + (i % 2) * (due + 4), (i < 2 ? 474 : 499) + piu]), largo: due, alto: 24,
@@ -431,18 +432,33 @@ const ASPETTO = {
   qte: { alta: 44, raggio: 23, gioco: 10, passo: 52, scala: 2, scatti: 9, stringe: 3, acceso: 4, tempi: { entra: 200, esce: 160, parte: 340, scatto: 55 } },
 
   icone: { foglio: 'segnaposto/icone.png', largo: 13, alto: 13,
-           nomi: ['mischia', 'tiro', 'carica', 'altro', 'scudo', 'marchio', 'punto', 'puntoVuoto', 'turno', 'schermo', 'oro', 'essenza', 'cura', 'benedizione', 'buff', 'calore', 'matita', 'provoca', 'granito', 'pubblico', 'sfida', 'schiena', 'vetro', 'lame', 'agguato', 'raffica', 'braci', 'pala', 'cupola', 'stella', 'parata', 'filo', 'conto', 'musica', 'muto', 'cerone', 'posa', 'ferita', 'eco', 'struccante', 'lacrima'] },
+           nomi: ['mischia', 'tiro', 'carica', 'altro', 'scudo', 'marchio', 'punto', 'puntoVuoto', 'turno', 'schermo', 'oro', 'essenza', 'cura', 'benedizione', 'buff', 'calore', 'matita', 'provoca', 'granito', 'pubblico', 'sfida', 'schiena', 'vetro', 'lame', 'agguato', 'raffica', 'braci', 'pala', 'cupola', 'stella', 'parata', 'filo', 'conto', 'musica', 'muto', 'cerone', 'posa', 'ferita', 'eco', 'struccante',
+                  'sbilanciato', 'rovente', 'esposto', 'maledetto', 'carico', 'barre', 'fase', 'rinasce', 'dirige', 'legenda', 'lacrima'] },
+
+  // Le icone degli stati, sotto ai nemici, nelle schede dei personaggi e nella legenda. colore: il bordo della targhetta. Quali ci sono in quel momento lo dice stati.js
+  stati: {
+    nemici: {
+      marchiato: { icona: 'marchio', colore: 0xc0473a }, sbilanciato: { icona: 'sbilanciato', colore: 0x4a86d8 }, fuoco: { icona: 'carica', colore: 0xd9702b }, braci: { icona: 'braci', colore: 0xb85424 },
+      calore: { icona: 'calore', colore: 0x9a5a2a }, incandescente: { icona: 'rovente', colore: 0xf0603c }, vetro: { icona: 'vetro', colore: 0x4f9ab8 }, cupola: { icona: 'cupola', colore: 0xc8963a },
+      esposto: { icona: 'esposto', colore: 0xd05a7a }, posa: { icona: 'posa', colore: 0xd0902a }, ferita: { icona: 'ferita', colore: 0xc0404a }, maledetto: { icona: 'maledetto', colore: 0x8a5fc0 },
+      carico: { icona: 'carico', colore: 0xf0603c }, barra: { icona: 'barre', colore: 0x5a9a58 }, fase2: { icona: 'fase', colore: 0xc0473a }, rinasce: { icona: 'rinasce', colore: 0x4a9a70 },
+      dirige: { icona: 'dirige', colore: 0x7a55b0 }, riparato: { icona: 'scudo', colore: 0x5a80a8 }, scorta: { icona: 'scudo', colore: 0x5a80a8 },
+    },
+    eroi: Object.fromEntries(Object.entries({ cerone: 'cerone', guardia: 'scudo', copertura: 'tiro', benedetto: 'benedizione', provoca: 'provoca', granito: 'granito', protetto: 'parata', filo: 'filo', schiena: 'schiena', ancora: 'turno', certo: 'stella', fuoriTurno: 'lame', agguato: 'agguato', raffica: 'raffica', sfidato: 'sfida' }).map(([id, icona]) => [id, { icona }])),
+  },
+  // La legenda degli stati. tasto: lato del pulsante; riga: altezza di una riga; icona: spazio per l'icona; piede: per il numero di pagina. Dove sta, e quanto può essere grande, è in "formati"
+  legenda: { tasto: 22, riga: 13, bordo: 5, icona: 18, piede: 14, voce: righe => righe * 13 + 4 },
 
   // Il controller. predefiniti: azione -> numero del pulsante, contati come nella disposizione standard dei browser (0 in basso, 1 a destra, 2 a sinistra, 3 in alto).
   // diversi: su Nintendo A sta a destra. marche: come si riconoscono dal nome. levetta: quanto va spinta; ripete: millisecondi prima di ripetere una direzione, e tra una volta e l'altra;
   // scorre: pixel per fotogramma con la levetta destra; attesa: quanto si aspetta un pulsante nuovo; avviso: quanto resta un messaggio; quiete: appena si apre una pagina la conferma non vale per un momento
   controller: {
-    predefiniti: { conferma: 0, annulla: 1, ulti: 2, spiega: 3, prima: 4, dopo: 5, veloce: 6, auto: 7, menu: 9, su: 12, giu: 13, sinistra: 14, destra: 15 },
+    predefiniti: { conferma: 0, annulla: 1, ulti: 2, spiega: 3, prima: 4, dopo: 5, veloce: 6, auto: 7, legenda: 8, menu: 9, su: 12, giu: 13, sinistra: 14, destra: 15 },
     diversi: { nintendo: { conferma: 1, annulla: 0 } },
     marche: { playstation: /054c|dualshock|dualsense|playstation/i, nintendo: /057e|nintendo|switch|joy-con|pro controller/i },
     levetta: 0.5, ripete: [380, 130], scorre: 6, attesa: 8000, avviso: 6000, quiete: 400,
     // Lo scontro da tastiera: le mosse da sinistra a destra, le ulti a partire da quella di John e Jane, e un tasto per ogni altra azione
-    tastiera: { mosse: '123', ulti: 'qwer', azioni: { ArrowUp: 'su', ArrowDown: 'giu', ArrowLeft: 'sinistra', ArrowRight: 'destra', Enter: 'conferma', ' ': 'conferma', Escape: 'annulla', x: 'veloce', a: 'auto', b: 'menu', i: 'spiega' } },
+    tastiera: { mosse: '123', ulti: 'qwer', azioni: { ArrowUp: 'su', ArrowDown: 'giu', ArrowLeft: 'sinistra', ArrowRight: 'destra', Enter: 'conferma', ' ': 'conferma', Escape: 'annulla', x: 'veloce', a: 'auto', b: 'menu', i: 'spiega', l: 'legenda' } },
     // I tasti che su un controller sono un disegno e non una lettera
     segni: { playstation: {
       0: ['#.......#', '##.....##', '.##...##.', '..##.##..', '...###...', '..##.##..', '.##...##.', '##.....##', '#.......#'],

@@ -60,6 +60,7 @@ class Pannello extends Mattoni {
     this.zonaTurni = this.zona(0, 0, 10, 10, () => { if (!p.turni.length) return; this.nota.apri('turni', p); this.velo.input.enabled = true; });
     this.velo = this.zona(0, 0, 10, 10, () => this.chiudiNota()).setDepth(PIANI.pannello + 20);   // con una spiegazione aperta, un tocco ovunque la chiude
     this.velo.input.enabled = false;
+    this.legenda = new Legenda(this);
     this.TASTI = [
       { nome: () => TESTI[p.lingua].sigla, tocca: () => p.cambiaLingua() },
       { nome: () => 'x' + D.tempi.moltiplicatoreVeloce, acceso: () => p.veloce, tocca: () => p.cambiaVeloce() },
@@ -93,6 +94,7 @@ class Pannello extends Mattoni {
   // Durante l'introduzione di una zona c'è solo la stanza
   nascondi(si) {
     for (const o of [this.fondo, this.pezzi, this.gettoni]) o.setVisible(!si);
+    this.legenda.nascondi(si);
     if (si) for (const { c, z } of this.targhe.values()) { c.setVisible(false); z.input.enabled = false; }
   }
   chiudiNota() { this.nota.chiudi(); this.velo.input.enabled = false; }
@@ -130,6 +132,7 @@ class Pannello extends Mattoni {
     this.disegnaPunti();
     this.disegnaSkill();
     this.disegnaUlti();
+    this.legenda.disegna();
     this.disegnaTarghe();
   }
 
@@ -263,24 +266,7 @@ class Pannello extends Mattoni {
     // La vita dalla scritta più completa alla più corta: si usa la prima che ci sta. Il massimo lo dice già la barra
     const scudo = u.scudo ? ` +${u.scudo}` : '', pv = aiuto?.testo ? [aiuto.testo, aiuto.breve || aiuto.testo] : u.pv <= 0 ? [p.t('stati.aTerra')] : [`${u.pv}/${u.pvMax}${scudo}`, `${u.pv}${scudo}`, ...(bassa && l < 140 ? [String(u.pv)] : [])];   // nelle schede più strette lo scudo si legge sulla barra
     const cheSta = largo => pv.find(t => this.larga(t) <= largo) ?? pv.at(-1);
-    const icone = [];
-    if (u.pv > 0) {
-      if (u.cerone) icone.push(['cerone', u.cerone]);   // per primo: è l'unico che fa male
-      if (u.guardia) icone.push(['scudo', u.guardia]);
-      if (u.copertura) icone.push(['tiro', u.copertura]);
-      if (u.benedetto) icone.push(['benedizione', u.benedetto]);
-      if (u.provoca) icone.push(['provoca', u.provoca]);
-      if (u.granito) icone.push(['granito', u.granito]);
-      if (u.protetto) icone.push(['parata', u.protetto]);
-      if (u.filo) icone.push(['filo', u.filo]);
-      if (u.schiena) icone.push([ASPETTO.mosse.schiena.icona, u.schiena]);
-      if (u.ancora) icone.push([ASPETTO.mosse.adesso.icona, u.ancora]);
-      if (u.certo) icone.push(['marchio', u.certo]);
-      if (u.fuoriTurno) icone.push(['lame', u.fuoriTurno]);
-      if (u.agguato) icone.push(['agguato', u.agguato]);
-      if (u.raffica) icone.push(['raffica', u.raffica]);
-      if (this.sfidato(u.id)) icone.push(['sfida', 1]);
-    }
+    const icone = u.pv > 0 ? Stati.eroe(u, this.sfidato(u.id)).map(([id, n]) => [ASPETTO.stati.eroi[id].icona, n]) : [];
     const largaIcone = () => icone.reduce((t, [, n]) => t + 14 + (n > 1 ? 7 : 0), 0);
     // Accanto agli stati deve restare posto per la vita, o per la sua barra. Se sono troppi, prima vanno via i numeri e poi gli ultimi
     const posto = destra - X - (stretta ? -2 : bassa ? this.larga(pv.at(-1)) + 4 : 30);
@@ -422,9 +408,9 @@ class Pannello extends Mattoni {
       if (attore.eroe) this.targaEroe(u, t, su, alta, attore.casa.x);
       else posti.push({ n, u, t, su, attore, alta });
     }
-    // Prima vita e stati di tutti, poi le intenzioni: ognuna cerca un posto libero sopra al suo nemico
+    // Prima vita e stati di tutti, poi le intenzioni: ognuna cerca un posto libero sopra al suo nemico, i boss per primi perché le loro sono le più grandi, cominciando da quello contro il bordo
     const presi = posti.map(q => this.targaNemico(q, mirando));
-    if (!p.occupato) for (const q of posti.sort((a, b) => b.attore.casa.y - a.attore.casa.y)) if (q.n.pv > 0) this.intento(q, presi);
+    if (!p.occupato) for (const q of posti.sort((a, b) => !!D.nemici[b.u.tipo].capo - !!D.nemici[a.u.tipo].capo || (D.nemici[a.u.tipo].capo ? b.attore.casa.x - a.attore.casa.x : b.attore.casa.y - a.attore.casa.y))) if (q.n.pv > 0) this.intento(q, presi);
     for (const [id, t] of this.targhe) if (!R.unita(p.stato, id)) { t.c.setVisible(false); t.z.setActive(false).setVisible(false); if (t.z.input) t.z.input.enabled = false; }   // chi si è seduto a guardare
     for (const id of [...this.targhe.keys()]) if (!p.vista.has(id)) {
       const t = this.targhe.get(id);
@@ -459,7 +445,7 @@ class Pannello extends Mattoni {
     if (mosso) this.freccia(g, su, x + 5 + lt + stacco, -alta - 19, mosso);
   }
   // Restituisce il riquadro occupato da nome e vita, in punti della stanza
-  targaNemico({ n, u, t: { c, g }, su, attore, alta }, mirando) {
+  targaNemico({ n, u, t: { c, g, pezzi }, su, attore, alta }, mirando) {
     const p = this.partita, C = ASPETTO.colori, mirato = p.bersagli().includes(n.id), esito = mirato && R.esitoColpo(p.stato, p.mostrata, n);
     const previsto = !mirato ? 0 : R[esito ? 'dannoIntero' : 'dannoPrevisto'](p.stato, p.mostrata, n), perde = ['regge', 'critico'].includes(esito) ? 0 : previsto - (n.scudo || 0);   // contro uno scudo conta tutta la mossa
     const { barre, rinasce } = D.nemici[u.tipo], stretti = R.vivi(p.stato.nemici).length > 3;   // in quattro le scritte sopra alla vita sono più corte
@@ -483,37 +469,19 @@ class Pannello extends Mattoni {
     if (mirato) this.angoli(g, alta, attore.a.fianco);
     c.setAlpha(mirando && !mirato && p.maledira !== n.id ? 0.45 : 1);
 
-    // Stati, sotto ai piedi, su più righe se sono tanti
-    const stati = [], volte = k => (k > 1 ? ` x${k}` : '');
-    if (u.marchiato) stati.push([p.t('stati.marchiato') + volte(u.marchiato), 0x8e2f2a]);
-    if (u.sbilanciato) stati.push([p.t('stati.sbilanciato') + volte(u.sbilanciato), 0x2f5fae]);
-    if (u.fuoco) stati.push([p.t('stati.fuoco', { turni: u.fuoco }), 0xb0561c]);
-    if (u.braci) stati.push([p.t('stati.braci', { braci: u.braci }), 0x9a3f14]);
-    if (u.calore) stati.push(R.rovente(u) ? [p.t('stati.incandescente'), 0xc0471c] : [p.t('stati.calore', { livello: u.calore }), 0x7a3a12]);
-    if (u.lastre) stati.push([p.t('stati.vetro', { lastre: u.lastre }), 0x2f6f8a]);
-    if (u.scudo) stati.push([p.t('stati.cupola', { scudo: u.scudo }), 0x8a6420]);
-    if (u.esposto) stati.push([p.t('stati.esposto'), 0x9a3f5a]);
-    if (u.posa) stati.push([p.t('stati.posa'), 0xa86a14]);
-    if (u.ferita) stati.push([p.t('stati.ferita', { ferita: u.ferita }), 0x9a2f3a]);
-    if (u.maledetto) stati.push([p.t('stati.maledetto', { turni: u.maledetto }), 0x6a3f9a]);
-    if (u.inCarica) stati.push([p.t('stati.carico'), 0x7a3f86]);
-    if (barre) stati.push([p.t('stati.barra', { barra: u.barra, barre }), 0x8e2f2a]);
-    else if (u.faseDue) stati.push([p.t('stati.fase2'), 0x8e2f2a]);
-    if (rinasce) stati.push([p.t('stati.rinasce', { percento: Math.round(D.generali.rinascita.sotto * 100) }), 0x2f6a48]);
-    if (D.nemici[u.tipo].rubaTurni) stati.push([p.t('stati.dirige'), 0x5a3a84]);
-    const { riduzioneConEvocati, scudo } = D.nemici[u.tipo];
-    if (scudo && !u.sbilanciato) stati.push([p.t('stati.riduzione', { molt: scudo }), 0x3a5a7a]);
-    if (riduzioneConEvocati && [...p.vista.values()].some(v => v.evocato && v.pv > 0)) stati.push([p.t('stati.riduzione', { molt: riduzioneConEvocati }), 0x3a5a7a]);
-    const righe = [[]], somma = r => r.reduce((k, s) => k + this.larga(s[0]) + 10, -2);
-    for (const s of stati) { if (righe.at(-1).length && somma([...righe.at(-1), s]) > (D.nemici[u.tipo].capo && !this.scena.formato.cima ? 250 : 116)) righe.push([]); righe.at(-1).push(s); }
-    const { inquadra: [, iy], scena } = this.scena.formato, giu = Math.min(8, iy + scena - 1 - attore.casa.y - (stati.length ? righe.length * 16 : 0));   // gli stati non finiscono sotto al messaggio
+    // Stati, sotto ai piedi: un'icona e il suo numero, su più righe se sono tanti. Che cosa vogliono dire si legge nella legenda
+    const stati = Stati.nemico(u, p.vista).map(([id, numero]) => ({ ...ASPETTO.stati.nemici[id], numero: numero.replace('.', TESTI[p.lingua].decimale), l: 17 + (numero ? this.larga(numero) + 4 : 0) }));
+    const vivi = R.vivi(p.stato.nemici), massimo = vivi.length > 3 || (vivi.length > 2 && vivi.filter(x => D.nemici[x.tipo].capo).length > 1) ? 78 : vivi.length > 2 ? 104 : D.nemici[u.tipo].capo && !this.scena.formato.cima ? 250 : 116;   // in tanti, solo lo spazio fino al vicino
+    const righe = [[]], somma = r => r.reduce((k, s) => k + s.l + 2, -2);
+    for (const s of stati) { if (righe.at(-1).length && somma([...righe.at(-1), s]) > massimo) righe.push([]); righe.at(-1).push(s); }
+    const { inquadra: [, iy], scena } = this.scena.formato, giu = Math.min(8, iy + scena - 1 - attore.casa.y - (stati.length ? righe.length * 18 : 0));   // gli stati non finiscono sotto al messaggio
     righe.forEach((r, i) => {
       const lr = somma(r);
       let x = Math.max(da, Math.min(fino - lr, attore.casa.x - Math.floor(lr / 2))) - attore.casa.x;   // come il nome, non escono mai dallo schermo
-      for (const [testo, colore] of r) {
-        const l = this.larga(testo) + 8;
-        this.scheda(x, giu + i * 16, l, 15, colore, 0x14111c, g);
-        su(x + 4, giu + 3 + i * 16, testo, C.testo);
+      for (const { icona, colore, numero, l } of r) {
+        this.scheda(x, giu + i * 18, l, 17, C.fondo, colore, g);
+        pezzi.add(this.scena.add.image(x + 2, giu + 2 + i * 18, ASPETTO.icone.foglio, ASPETTO.icone.nomi.indexOf(icona)).setOrigin(0));
+        su(x + 17, giu + 4 + i * 18, numero, C.testo);
         x += l + 2;
       }
     });

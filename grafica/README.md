@@ -100,6 +100,14 @@ Quando si tocca una ulti, da sinistra entra una targa con il ritratto di chi la 
 
 Misure, tempi e scatti sono in `qte`, dentro `aspetto.js`; il posto è in `formati`. Dove è stretto si usa il nome breve della ulti, o solo i ritratti.
 
+## Gli stati e la legenda
+
+Sotto ai nemici ogni stato è un'icona con il suo numero: turni che restano, quanti ce ne sono, danni. Le stesse icone stanno nelle schede dei personaggi e nella legenda, in alto a sinistra, che spiega solo quelle in scena in quel momento. Si apre e si chiude dal suo pulsante, con L o con il tasto View del controller, e la scelta resta nel browser. Se le voci sono troppe ci sono più pagine: un tocco passa alla prossima.
+
+- Chi ha addosso che cosa lo dice `stati.js`; icone e colori sono in `stati`, dentro `aspetto.js`, nomi e spiegazioni in `legenda`, dentro `testi.js`. Uno stato nuovo vuole una voce in tutti e tre.
+- Le spiegazioni devono stare quasi tutte su una riga: `node --test prove/legenda.js` dice quali no, e se manca qualcosa.
+- Il foglio della legenda e il suo pulsante sono in `formati`. In verticale, dove sopra ai nemici non c'è posto, copre il party: lì parte chiusa.
+
 ## Il controller
 
 Si collega, si preme un tasto qualsiasi e si gioca tutto da lì. I tasti si cambiano nel Menu e nelle Impostazioni, alla voce Controller (`controlli` in `schermate.js`): si sceglie un'azione e si preme il tasto nuovo; se era occupato, i due si scambiano. Ogni marca ha i suoi, e la scelta resta nel browser, fuori dal salvataggio.
@@ -201,6 +209,7 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `sintesi.js` | Dalle note al suono, senza toccare la pagina |
 | `musica.js` | Volumi, cambio di brano, effetti |
 | `salvataggio.js` | Progressi nel browser e su file |
+| `stati.js`, `legenda.js` | Che stati ha addosso ognuno, e la legenda delle loro icone |
 | `controller.js` | Giocare con un gamepad: lettura dei tasti, cursore, tasti da cambiare; lo scontro da tastiera |
 | `suggerimenti.js` | Il tasto da premere accanto a ogni pulsante |
 | `prova.js` | `?prova`: entrare subito nel Castello con l'Assassino, senza toccare i salvataggi |
