@@ -97,3 +97,13 @@ test('i testi del quinto posto ci sono in tutte le lingue', () => {
     assert.equal(t.scene.squadra?.length ?? t.grafica.scene.squadra.length, ASPETTO.borgo.scene.squadra.length);
   }
 });
+
+// La barra della vita è larga 72 punti e, come nome e stati, resta dentro lo schermo anche quando l'inquadratura si sposta
+test('la vita dei nemici non esce dallo schermo, in nessun formato', () => {
+  const { eroi, nemici: verso } = ASPETTO.inquadratura;
+  for (const [nome, f] of Object.entries(ASPETTO.formati)) for (const misura of [f.minimo, f.massimo]) {
+    const { posti, inquadra: [x], largo } = f.disponi(...misura);
+    for (const gruppo of posti.nemici) for (const [px] of gruppo)
+      assert.ok(px - 36 >= x + verso && px + 36 <= x + largo + eroi, `${nome} ${misura}: ${gruppo.length} nemici, uno a ${px}`);
+  }
+});
