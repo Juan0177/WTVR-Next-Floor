@@ -215,6 +215,9 @@ class Partita {
     return (this.mioTurno || this.staMirando) && this.mostrata ? R.bersagliValidi(this.stato, this.mostrata).map(n => n.id) : [];
   }
 
+  // Patto di sangue: chi verrebbe maledetto dalla mossa scelta
+  get maledira() { const mossa = this.mioTurno && this.mostrata; return mossa && R.costoVita(this.stato, mossa) ? R.daMaledire(this.stato)?.id : null; }
+
   // Di quanti posti la mossa scelta sposterebbe ognuno sulla barra dei turni: id -> { verso, posti }
   spostamenti() {
     const mossa = (this.mioTurno || this.staMirando) && this.mostrata;
@@ -224,13 +227,13 @@ class Partita {
   aiuti() {
     const mossa = (this.mioTurno || this.staMirando) && this.mostrata;
     if (!mossa) return new Map();
-    const mirabile = mossaDi(mossa).bersaglio === 'alleato', validi = R.bersagliValidi(this.stato, mossa), schegge = [...R.rimbalzo(this.stato, mossa, validi), ...R.riverberoPrevisto(this.stato, mossa, validi)];
+    const mirabile = mossaDi(mossa).bersaglio === 'alleato', validi = R.bersagliValidi(this.stato, mossa), schegge = [...R.rimbalzo(this.stato, mossa, validi), ...R.riverberoPrevisto(this.stato, mossa, validi)], paga = R.costoVita(this.stato, mossa);
     if (schegge.length) return new Map(schegge.map(x => [x.id, { mirabile: false, male: true, testo: this.t('ui.schegge', x) }]));   // il vetro le rimanda a chi colpisce, uno scudo di luce a tutti
     const contro = R.controPrevisto(this.stato, mossa, validi);   // chi è in posa risponde a chi lo colpisce
     if (contro.length) return new Map(contro.map(x => [x.id, { mirabile: false, male: true, testo: this.t('ui.controPrevisto', x), breve: `−${x.danno}` }]));
-    return new Map(R.previstoAlleati(this.stato, mossa).map(x => [x.id, { mirabile,
+    return new Map([...(paga ? [[this.stato.attore, { mirabile: false, male: true, testo: this.t('ui.schegge', { danno: paga }) }]] : []), ...R.previstoAlleati(this.stato, mossa).map(x => [x.id, { mirabile,
       testo: x.percento ? this.t('ui.benedice', x) : x.cura || x.scudo ? this.t(!x.scudo ? 'ui.soloCura' : x.cura ? 'ui.curaScudo' : 'ui.soloScudo', x) : '',
-      breve: x.percento ? `+${x.percento}%` : x.cura && x.scudo ? `+${x.cura} +${x.scudo}` : '' }]));   // per le schede strette: il testo intero è sopra al personaggio
+      breve: x.percento ? `+${x.percento}%` : x.cura && x.scudo ? `+${x.cura} +${x.scudo}` : '' }])]);   // per le schede strette: il testo intero è sopra al personaggio
   }
 
   invita() {
@@ -624,6 +627,14 @@ class Partita {
     this.dico(() => this.t('ui.tornano', { chi: this.elenco(ev.bersagli) }));
     for (const id of ev.bersagli) { const b = this.attore(id); this.stanza.effetto('frantumi', b.x, b.petto.y); }
     return this.stanza.pausa(D.tempi.azione);
+  }
+  ev_maledetto(ev) {
+    const b = this.attore(ev.id);
+    this.dico(() => this.t('ui.maledice', { chi: this.nome(ev.id), difesa: R.valoriTratto('pattoSangue').difesa, turni: ev.maledetto }));
+    this.stanza.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpo, 'incanto', 450);
+    this.stanza.segni('maledizione', b);
+    this.pannello.disegna();
+    return this.stanza.pausa(D.tempi.stato);
   }
   ev_vetroSaldato(ev) {
     const b = this.attore(ev.id);

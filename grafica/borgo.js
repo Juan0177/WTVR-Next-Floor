@@ -179,7 +179,7 @@ class Borgo extends Phaser.Scene {
   }
 
   // Solo le porte viste da fuori hanno un'anta
-  apre(x, y) { if (this.nome === 'borgo') this.anta.setPosition(x * CASELLA + 1, y * CASELLA - 4).setVisible(true); }
+  apre(x, y) { if (['borgo', 'cimitero'].includes(this.nome)) this.anta.setPosition(x * CASELLA + 1, y * CASELLA - 4).setVisible(true); }
   // Un fumetto sopra a chi può parlare, un triangolo sopra a ciò che si può usare
   segnala(ora) {
     const g = this.segno.clear(), { persona, azione } = (this.capo.fermo && !this.bloccato && this.davanti) || {}, su = Math.floor(ora / 400) % 2;
@@ -377,9 +377,16 @@ class Borgo extends Phaser.Scene {
       p.scene.push('autografo');
       p.salva();
     } else if (g.id === 'becchino' && !p.scene.includes('cimitero')) await this.fiorisce();
+    else if (g.id === 'strega' && !p.scene.includes('incontro')) {   // la prima volta si presenta
+      await this.battute('incontro');
+      const numero = R.donoStrega(p.progressi);
+      p.scene.push('incontro');
+      p.salva();
+      if (numero) await this.dice(this.chiunque('avviso'), () => p.t('strega.dono', { numero, chi: p.schermate.perChi(D.strega.coppia) }));
+    }
     else await this.dice(this.persona(g.id), this.frase('gente', g.id));
     if (g.id === 'mercante') return this.partita.schermate.vai('negozio');
-    if (g.id === 'fabbro') { g.metti(g.x, g.y, prima); return this.partita.schermate.vai('fabbro'); }
+    if (['fabbro', 'strega'].includes(g.id)) { g.metti(g.x, g.y, prima); return this.partita.schermate.vai(g.id); }
     if (!g.casa.vaga) { g.verso = prima; g.disegna(); }
   }
   // La prima volta il becchino racconta del cimitero, e l'albero secco cambia colore davanti a tutti
@@ -435,9 +442,9 @@ class Borgo extends Phaser.Scene {
       await this.cresciuto();
     } finally { this.raccontando = false; }
   }
-  // Il villaggio è cresciuto, ha riaperto il fabbro o c'è posto per un compagno in più: lo si dice una volta, perché ci sono cose nuove da fare
+  // Il villaggio è cresciuto, ha riaperto il fabbro, c'è posto per un compagno in più o si è accesa la luce della strega: lo si dice una volta, perché ci sono cose nuove da fare
   async cresciuto() {
-    const { partita: p } = this, nuove = [['cresciuto', this.livello > 1], ['forgia', R.forgiaAperta(p.progressi)], ['ricco', this.livello > 3], ['squadra', p.progressi.completate[D.generali.squadraGrande.dopo] > 0]].filter(([s, vale]) => vale && !p.scene.includes(s));
+    const { partita: p } = this, nuove = [['cresciuto', this.livello > 1], ['forgia', R.forgiaAperta(p.progressi)], ['ricco', this.livello > 3], ['squadra', p.progressi.completate[D.generali.squadraGrande.dopo] > 0], ['strega', R.stregaAperta(p.progressi)]].filter(([s, vale]) => vale && !p.scene.includes(s));
     for (const [nuova] of nuove) {
       await this.battute(nuova);
       p.scene.push(nuova);

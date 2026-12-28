@@ -1,6 +1,6 @@
 // Disegna in grafica/segnaposto/ le mappe di mappe.js e chi ci cammina. Uso: node grafica/strumenti/disegna-borgo.js
 // Ogni mappa diventa due immagini: il terreno e ciò che sta sopra a chi passa dietro (tetti, chiome).
-const fs = require('fs'), path = require('path'), Tela = require('./tela.js'), { MAPPE, FILE_TOMBE, mappaDi, disegnoDi, FRUTTI, CASELLA: Q } = require('../mappe.js'), ASPETTO = require('../aspetto.js'), VESTITI = require('./vestiti.js');
+const fs = require('fs'), path = require('path'), Tela = require('./tela.js'), { MAPPE, FILE_TOMBE, mappaDi, disegnoDi, tappeDi, FRUTTI, CASELLA: Q } = require('../mappe.js'), ASPETTO = require('../aspetto.js'), VESTITI = require('./vestiti.js');
 const salva = (nome, tela) => fs.writeFileSync(path.join(__dirname, '../segnaposto', nome + '.png'), tela.png());
 const NERO = '#14111c';
 let seme = 5;
@@ -239,6 +239,50 @@ const OGGETTI = {
   lapidi(t, x, y) { for (const [dx, h] of [[0, 11], [9, 9]]) { t.pezzo(NERO, q => { q.rett(x + dx, y - h, 7, h - 1, '#8a8fa8'); q.rett(x + dx + 1, y - h - 1, 5, 1, '#8a8fa8'); q.rett(x + dx, y - h, 1, h - 1, '#b9bed2'); }); t.rett(x + dx + 2, y - h + 3, 3, 1, '#737890'); } for (const [a, b, c] of [[1, 2, '#f0dcae'], [4, 1, '#e07a6a'], [10, 2, '#e07a6a'], [13, 1, '#f0dcae']]) t.rett(x + a, y - b, 2, 2, c); },
   sasso(t, x, y) { t.pezzo(NERO, q => { q.poligono([[x + 1, y - 1], [x + 3, y - 9], [x + 9, y - 11], [x + 14, y - 6], [x + 15, y - 1]], '#8a8fa8'); q.linea(x + 5, y - 8, x + 9, y - 10, '#b9bed2', 2); }); },
 
+  // Il tetto è un cappello a punta, piegato in cima
+  casaStrega(t, x, y, l) {
+    const L = l * Q, cy = y - 26, T = '#5d4390', S = '#422e6c', C = '#8566bc';
+    t.pezzo(NERO, q => { q.rett(x + 8, y - 60, 9, 30, '#7d829e'); q.rett(x + 7, y - 61, 11, 3, '#b3b8c8'); });
+    t.pezzo(NERO, q => {
+      q.rett(x + 5, cy, L - 10, 26, '#8a7f98');
+      for (const dx of [5, L - 9, 26, 46]) q.rett(x + dx, cy, 4, 26, '#4a3a58');
+      q.rett(x + 5, y - 4, L - 10, 4, '#6a6e89');
+      for (const [dx, h] of [[13, 3], [21, 5], [54, 4]]) q.rett(x + dx, y - h, 4, h, '#4f7a55');
+    });
+    t.pezzo(NERO, q => {
+      q.poligono([[x - 4, cy + 7], [x + 8, cy - 3], [x + 17, cy - 22], [x + 25, cy - 44], [x + 36, cy - 55], [x + 52, cy - 56], [x + 57, cy - 49], [x + 47, cy - 48], [x + 44, cy - 38], [x + 49, cy - 18], [x + 56, cy - 3], [x + L + 3, cy + 7]], T);
+      q.poligono([[x + 40, cy - 40], [x + 44, cy - 38], [x + 49, cy - 18], [x + 56, cy - 3], [x + L + 3, cy + 7], [x + 48, cy + 7], [x + 44, cy - 16]], S);
+      q.linea(x + 10, cy - 4, x + 18, cy - 22, C, 2); q.linea(x + 18, cy - 23, x + 26, cy - 43, C, 2); q.linea(x + 27, cy - 45, x + 36, cy - 53, C, 2);
+      q.rett(x + 11, cy - 5, 45, 4, '#e0b050'); q.rett(x + 11, cy - 5, 45, 1, '#ffe08a');          // la fascia del cappello
+      q.rett(x + 29, cy - 7, 9, 8, '#b8861f'); q.rett(x + 31, cy - 5, 5, 4, S);
+      for (const [dx, dy] of [[4, 3], [20, 2], [44, 3], [58, 4], [22, -14], [38, -12], [29, -34]]) q.rett(x + dx, cy + dy, 5, 1, S);
+    });
+    t.pezzo(NERO, q => q.ellisse(x + 33, cy - 24, 5, 5, '#b8ec6a')); t.rett(x + 33, cy - 28, 1, 10, NERO); t.rett(x + 29, cy - 24, 10, 1, NERO); t.rett(x + 30, cy - 27, 3, 2, '#eaffb8');
+    const p = x + 2 * Q;
+    t.pezzo(NERO, q => { q.ellisse(p + 7.5, y - 17, 6, 5, '#3f6a58'); q.rett(p + 1, y - 17, 14, 17, '#3f6a58'); q.rett(p + 7, y - 21, 1, 21, '#2a4a3e'); q.rett(p + 11, y - 10, 2, 2, '#ffd27a'); });
+    for (const dx of [11, 51]) { t.pezzo(NERO, q => q.rett(x + dx, y - 19, dx < 20 ? 13 : 7, 10, '#b8ec6a')); t.rett(x + dx + (dx < 20 ? 6 : 3), y - 19, 1, 10, NERO); t.rett(x + dx, y - 19, dx < 20 ? 13 : 7, 2, '#eaffb8'); }
+    for (const [dx, g] of [[-2, 1], [3, 0], [L - 3, 1]]) t.pezzo(NERO, q => { q.rett(x + dx + 2, y - 5, 2, 4, '#f0e6cc'); q.rett(x + dx, y - 8 - g, 6, 4, '#c8506a'); q.rett(x + dx + 1, y - 7 - g, 1, 1, '#ffffff'); q.rett(x + dx + 4, y - 6 - g, 1, 1, '#ffffff'); });   // funghi
+  },
+  calderone(t, x, y) {
+    for (const [dx, h] of [[5, 5], [11, 8], [18, 6], [24, 4]]) t.rett(x + dx, y - h, 3, h, '#e0702a');
+    for (const dx of [8, 15, 21]) t.rett(x + dx, y - 4, 3, 4, '#ffc04a');
+    t.pezzo(NERO, q => { q.ellisse(x + 15.5, y - 13, 13, 9, '#4d516b'); q.ellisse(x + 15.5, y - 20, 14, 4, '#7d829e'); q.rett(x + 5, y - 15, 2, 6, '#7d829e'); });
+    t.ellisse(x + 15.5, y - 20, 11, 3, '#8ed84a'); t.rett(x + 9, y - 21, 5, 1, '#dcf8a0'); t.rett(x + 18, y - 19, 4, 1, '#dcf8a0');
+    for (const [dx, dy, r] of [[10, 25, 2], [20, 28, 3], [15, 33, 1]]) t.pezzo(NERO, q => { q.ellisse(x + dx, y - dy, r, r, '#b8ec6a'); q.punto(x + dx - 1, y - dy - 1, '#ffffff'); });
+    t.pezzo(NERO, q => q.linea(x + 21, y - 20, x + 27, y - 34, '#a4774a', 2));   // il mestolo
+  },
+  sfera(t, x, y, l) {
+    const L = l * Q, c = x + L / 2 - 0.5;
+    t.pezzo(NERO, q => { q.rett(x + 2, y - 15, L - 4, 14, '#6a3f9a'); q.rett(x + 1, y - 15, L - 2, 3, '#8a5fc0'); for (let i = 4; i < L - 4; i += 6) q.rett(x + i, y - 3, 3, 2, '#ffd27a'); });
+    t.pezzo(NERO, q => { q.rett(c - 4, y - 18, 9, 3, '#e0b050'); q.ellisse(c, y - 23, 6, 6, '#a9c8ff'); }); t.ellisse(c + 1, y - 22, 4, 4, '#86a8f4'); t.rett(c - 3, y - 27, 3, 2, '#ffffff');
+    t.rett(x + 4, y - 17, 5, 2, '#f0e6cc'); t.rett(x + L - 9, y - 18, 4, 3, '#c8506a');
+  },
+  gatto(t, x, y) {
+    t.pezzo('#5a5270', q => { q.linea(x + 13, y - 3, x + 14, y - 10, '#1c1826', 2); q.ellisse(x + 8, y - 4, 5, 3, '#1c1826'); q.rett(x + 4, y - 8, 7, 7, '#1c1826'); q.rett(x + 3, y - 14, 9, 7, '#1c1826'); q.rett(x + 3, y - 16, 2, 2, '#1c1826'); q.rett(x + 10, y - 16, 2, 2, '#1c1826'); });
+    for (const dx of [5, 9]) t.rett(x + dx, y - 12, 2, 2, '#c8f06a');
+    t.rett(x + 7, y - 9, 1, 1, '#e88aa8');
+  },
+
   scaffale(t, x, y, l, a, { merce }) {
     const L = l * Q;
     t.pezzo(NERO, q => { q.rett(x + 1, y - 30, L - 2, 29, '#7a5638'); q.rett(x + 1, y - 30, L - 2, 2, '#a4774a'); });
@@ -267,7 +311,7 @@ const OGGETTI = {
   tavolo(t, x, y, l, a, { piatti }) { const L = l * Q; t.pezzo(NERO, q => { for (const dx of [3, L - 6]) q.rett(x + dx, y - 8, 3, 8, '#64402a'); q.rett(x + 1, y - 17, L - 2, 11, '#a4704a'); q.rett(x + 1, y - 17, L - 2, 1, '#d8a878'); }); if (piatti) { for (const dx of [8, 23]) { t.pezzo(NERO, q => q.ellisse(x + dx, y - 12, 4, 2, '#f4f1e6')); t.rett(x + dx - 1, y - 12, 3, 1, '#c8742e'); } return; } t.pezzo(NERO, q => { q.rett(x + 8, y - 16, 13, 8, '#f0e6cc'); q.rett(x + 14, y - 16, 1, 8, '#b59a74'); }); for (const dx of [10, 16]) t.rett(x + dx, y - 14, 3, 1, '#8a8d9e'); t.rett(x + 24, y - 19, 1, 6, '#ffffff'); t.rett(x + 23, y - 14, 3, 3, '#3a3d59'); },
 };
 
-for (const nome of Object.keys(MAPPE)) for (let livello = 1; livello <= (MAPPE[nome].livelli || 1); livello++) {
+for (const nome of Object.keys(MAPPE)) for (const livello of tappeDi(nome)) {
   const m = mappaDi(nome, livello);
   const L = m.terreno[0].length * Q, A = m.terreno.length * Q, sotto = new Tela(L, A), sopra = new Tela(L, A);
   seme = 9;
@@ -384,6 +428,8 @@ const GENTE = {
   flautista:    { pelle: '#f0c49c', capelli: '#b8742e', luce: '#dca050', veste: '#3f8a58', ombra: '#285c3a', gambe: '#3b3a50', cinta: '#ffd27a', cappello: '#3f8a58', strumento: 'flauto' },
   // Ha scavato una tomba per ogni boss
   becchino:     { pelle: '#d8c4b4', capelli: '#8a8d9e', luce: '#b3b8c8', veste: '#4a4660', ombra: '#312e44', gambe: '#2c2a3a', cinta: '#a4774a', baffi: '#8a8d9e', cappello: '#38344a', strumento: 'pala' },
+  // Abita in fondo al cimitero
+  strega:       { pelle: '#cdb89c', capelli: '#c8c4dc', luce: '#f0eeff', veste: '#5d4390', ombra: '#3c2a62', gambe: '#3c2a62', cinta: '#e0b050', lunghi: true, gonna: true, piccola: true, punta: ['#5d4390', '#8566bc', '#e0b050'] },
   signora:      { pelle: '#edbb92', capelli: '#d8d8dc', luce: '#ffffff', veste: '#c84a7a', ombra: '#8c2e54', gambe: '#8c2e54', cinta: '#ffe08a', lunghi: true, gonna: true, cappello: '#ffe08a' },
 };
 function passante(s, lato, passo) {
@@ -437,6 +483,7 @@ function passante(s, lato, passo) {
   });
   if (s.codini) t.pezzo(NERO, q => { if (fianco) q.rett(1, h + 4, 3, 5, s.capelli); else { q.rett(1, h + 3, 2, 5, s.capelli); q.rett(13, h + 3, 2, 5, s.capelli); } });
   if (s.cappello) t.pezzo(NERO, q => { q.rett(4, h - 2, 8, 4, s.cappello); q.rett(1, h + 2, 14, 2, s.cappello); q.rett(4, h + 1, 8, 1, '#b8553a'); });
+  if (s.punta) t.pezzo(NERO, q => { const [c, luce, fascia] = s.punta; q.rett(5, h - 2, 6, 4, c); q.rett(6, h - 4, 4, 2, c); q.rett(fianco ? 5 : 8, h - 5, 3, 2, c); q.rett(5, h - 1, 1, 2, luce); q.rett(0, h + 2, 16, 2, c); q.rett(1, h + 2, 5, 1, luce); q.rett(4, h + 1, 8, 1, fascia); });
   if (s.cappuccio) t.pezzo(NERO, q => { q.rett(4, h - 1, 8, 3, s.cappuccio); q.rett(2, h + 1, fianco ? 5 : 2, 10, s.cappuccio); if (!fianco) q.rett(12, h + 1, 2, 10, s.cappuccio); if (dietro) q.rett(3, h, 10, 11, s.cappuccio); });
   if (s.strumento === 'liuto' && !dietro) t.pezzo(NERO, q => { q.ellisse(7, b + 4, 3, 2, '#c98f4a'); q.rett(10, b + 1, 4, 1, '#7a5638'); });
   if (s.strumento === 'flauto' && !dietro) t.pezzo(NERO, q => q.rett(fianco ? 11 : 8, h + 9, fianco ? 4 : 7, 1, '#e8dcc0'));

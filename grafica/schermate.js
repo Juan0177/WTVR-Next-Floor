@@ -430,6 +430,31 @@ class Schermate extends Phaser.Scene {
     });
     this.indietro = indietro;
   }
+  // Di chi sveglia i tratti le lacrime di quell'ombra
+  perChi(ombra) { return R.lacrimePer(this.partita.progressi, ombra).map(id => this.partita.nomeEroe(id)).join(this.partita.t('strega.e')); }
+  // Una tab per personaggio e i suoi tratti, uno accanto all'altro: quelli svegli, il prossimo, e gli altri ancora nascosti
+  strega(f, p) {
+    const pr = p.progressi, C = ASPETTO.colori, F = p.stanza.formato, eroi = this.presenti(), { tab } = ASPETTO.albero, alto = F.alto > F.largo ? tab.verticale : tab.orizzontale, t = (k, x) => p.t('strega.' + k, x);
+    if (!eroi.includes(this.svelato)) this.svelato = eroi[0];
+    this.pagina(t('nome'), () => {
+      this.disegnaTab(eroi, alto, { aperta: this.svelato, segno: C.lacrima, pronta: eroe => R.trattiDi(eroe).some(id => !pr.tratti.includes(id) && !R.bloccoTratto(pr, id)), scegli: eroe => { this.svelato = eroe; } });
+      const ombra = R.fonte(this.svelato), numero = pr.lacrime[ombra];
+      f.paragrafo(t('testo', { numero: D.strega.prezzi.length }));
+      f.y -= 4;
+      f.paragrafo(t('lacrime', { chi: this.perChi(ombra), numero, capo: p.nomeCapo(ombra) }), C.lacrima);
+      const prossimo = R.prossimoTratto(pr, this.svelato), minimo = F.alto > F.largo ? 64 : 118;   // affiancate, tutte alte uguali
+      f.colonne(R.trattiDi(this.svelato).map(id => () => {
+        const fatta = pr.tratti.includes(id), costo = R.prezzoTratto(id), blocco = R.bloccoTratto(pr, id);
+        if (!fatta && id !== prossimo) return f.carta({ titolo: t('nascosto'), righe: [t('nascostoTesto')], spenta: true, minimo });
+        f.carta({ titolo: p.t(`tratti.${id}.nome`), icona: 'stella', mosse: true, minimo, fatta, spenta: !fatta && !!blocco, righe: [{ testo: p.t(`tratti.${id}.testo`, R.valoriTratto(id)), colore: C.testo }],
+          stato: fatta ? t('sveglio') : blocco === 'nodo' ? t('nodo', { nodo: p.t(`nodi.${D.tratti[id].nodo}.nome`) }) : blocco ? t('manca', { costo, numero }) : t('sveglia', { costo }),
+          azione: () => { if (R.svegliaTratto(pr, id)) { Effetti.fai('sblocca'); p.salva(); this.rifai(); } } });
+      }), 180);
+      f.y += 4;
+      f.paragrafo(t('rimborsaTesto'), undefined, true);
+      if (pr.tratti.length) f.fila([{ testo: t('rimborsa', { lacrime: R.valoreTratti(pr) }), azione: () => { R.rimborsaTratti(pr); p.salva(); this.rifai(); } }]);
+    }, 'villaggio', { x: 0, y: 41 + alto, l: F.largo, a: F.alto - 41 - alto });
+  }
   // Il livello del party, dalla prima regione in cui si sale
   rigaLivello(f) {
     const pr = this.partita.progressi, livello = R.livelloParty(pr), manca = R.mancaLivello(pr);
@@ -681,7 +706,7 @@ class Schermate extends Phaser.Scene {
       f.testo(x + 62, y + 29, p.nomeRegione(regione), C.tenue);
       f.y += 60;
       f.colonne([
-        () => f.carta({ titolo: p.t('villaggio.essenzaOmbre'), icona: 'essenza', righe: [{ testo: volte ? p.t('cimitero.premio', { essenza }) : p.t('cimitero.premioPrima', { essenza, poi: R.premioOmbra(progressi, id, 1) }), colore: C.essenza }, ...(volte ? [p.t('cimitero.vinte', { volte })] : []), p.t('cimitero.senzaBuff')] }),
+        () => f.carta({ titolo: p.t('villaggio.essenzaOmbre'), icona: 'essenza', righe: [{ testo: volte ? p.t('cimitero.premio', { essenza }) : p.t('cimitero.premioPrima', { essenza, poi: R.premioOmbra(progressi, id, 1) }), colore: C.essenza }, ...(R.lacrimeOmbra(progressi, id) ? [{ testo: p.t('strega.ombra', { ...D.strega, chi: this.perChi(id) }), colore: C.lacrima }] : []), ...(volte ? [p.t('cimitero.vinte', { volte })] : []), p.t('cimitero.senzaBuff')] }),
         () => f.carta({ titolo: p.t('cimitero.forza'), icona: 'mischia', righe: [p.t('cimitero.regola')] })], 240);
       f.y += 4;
       this.scegliSquadra(f, p, 'ondate');
@@ -847,6 +872,7 @@ class Schermate extends Phaser.Scene {
       f.titolo(p.t(vinta ? 'cimitero.uscita' : 'cimitero.sconfitta'), vinta ? C.oro : C.male);
       f.paragrafo(p.t('cimitero.ombra', { capo }), undefined, true);
       f.paragrafo(vinta ? p.t('cimitero.uscitaTesto', { essenza: stato.guadagni.essenzaOmbre }) : p.t('cimitero.sconfittaTesto'), vinta ? C.essenza : C.testo, true);
+      if (stato.guadagni.lacrime) f.paragrafo(p.t('strega.uscita', { ...stato.guadagni, chi: this.perChi(stato.tomba) }), C.lacrima, true);
       if (vinta) f.paragrafo(p.t('ui.riepilogo', { round: R.roundTotali(stato) }), undefined, true);
       f.fila([{ testo: this.tornando(stato), vivo: true, azione: () => p.esci() }], 40);
     });

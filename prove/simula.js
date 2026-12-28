@@ -168,6 +168,7 @@ const indossa = (R, id, livello = 1) => p => { p.gear[id] = livello; R.equipaggi
 const tutti = (...cambi) => p => { for (const f of cambi) f(p); };
 const conArmi = (livello, esperienza = 0) => p => { p.gear.spada = p.gear.arco = livello; p.esperienza = esperienza; };
 const temprati = livello => p => { for (const e of Object.keys(p.tempra)) p.tempra[e] = livello; };
+const conTratti = (R, quanti) => p => { p.tratti = Object.keys(DATI.personaggi).flatMap(id => R.trattiDi(id).slice(0, quanti)); };
 const { soglie } = DATI.generali.livelli;
 // I casi della regione: con che gear, nodi e livello del party ci si arriva
 const CASI = (R, regione = 'cripta') => ({
@@ -219,6 +220,10 @@ const CASI = (R, regione = 'cripta') => ({
       'arrivo': progressi(R, 4, nodi, tutti(conArmi(4, soglie[8]), ...vecchio)),
       'metà': progressi(R, 4, nodi, tutti(conArmi(5, soglie[12]), armi, ...vecchio)),
       'tutto': progressi(R, 5, aperti('osservatorio'), tutti(conArmi(5, soglie[13]), temprati(3))),
+      // i tratti nascosti della strega: il primo di ognuno, oppure tutti e tre
+      'metà + 1 tratto': progressi(R, 4, nodi, tutti(conArmi(5, soglie[12]), armi, ...vecchio, conTratti(R, 1))),
+      'tutto + 1 tratto': progressi(R, 5, aperti('osservatorio'), tutti(conArmi(5, soglie[13]), temprati(3), conTratti(R, 1))),
+      'tutto + tratti': progressi(R, 5, aperti('osservatorio'), tutti(conArmi(5, soglie[13]), temprati(3), conTratti(R, 3))),
     };
   },
   // In cinque. arrivo: chi ha appena battuto l'Astronoma, con tutto il gear di prima. metà: tutte le armi nuove, metà nodi e il livello 19. tutto: tutto il gear nuovo, i nodi aperti e il livello 20

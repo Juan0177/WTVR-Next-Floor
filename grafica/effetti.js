@@ -60,6 +60,7 @@ const RUMORI = {
   anticipo:  inScala('quadra', [440, 660], 0.07, 0.12, 0.1),
   combo:     inScala('quadra', [784, 988, 1175], 0.05, 0.16, 0.1),
   rabbia:    [{ onda: 'sega', hz: [75, 46], dura: 0.8, volume: 0.3, attacco: 0.06 }, { onda: 'sega', hz: [79, 49], dura: 0.8, volume: 0.25, attacco: 0.06 }, { rumore: [300, 120], dura: 0.8, volume: 0.45, attacco: 0.06 }],
+  maledici:  [...inScala('triangolo', [466, 440, 311], 0.09, 0.4, 0.2), { onda: 'sega', hz: [98, 62], dura: 0.6, volume: 0.13, attacco: 0.1 }],
   livello:   inScala('quadra', [523, 659, 784, 1047], 0.09, 0.3, 0.11),
   folla:     [{ rumore: [700, 1300], q: 0.6, dura: 1.3, volume: 0.24, attacco: 0.35, tiene: true }],
   fischi:    [{ rumore: [500, 320], q: 0.6, dura: 0.8, volume: 0.24, attacco: 0.15, tiene: true }],
@@ -74,7 +75,7 @@ const RUMORI = {
 const EVENTI = {
   cura: 'cura', scudo: 'scudo', vetroRotto: 'vetro', infranto: 'scudoRotto', scudoRotto: 'scudoRotto', scudoRegge: 'regge', scudoRialzato: 'scudo', riverbero: 'fiamma', rinasce: 'cura', nuovaBarra: 'rabbia', siSiede: 'posa',
   siRialza: 'rabbia', rimbalzo: 'schegge', vetroSaldato: 'scudo', furia: 'rabbia', livello: 'livello', crollo: 'schianto', esplosione: 'esplode', fase2: 'rabbia', parata: 'attento', contro: 'attento', turnoRubato: 'fischi', rabbia: 'rabbia', evocato: 'posa',
-  ritardo: 'ritardo', anticipo: 'anticipo', ovazione: 'folla', combo: 'combo',
+  ritardo: 'ritardo', anticipo: 'anticipo', ovazione: 'folla', combo: 'combo', maledetto: 'maledici',
 };
 
 if (typeof module !== 'undefined') module.exports = { PERCUSSIONI, RUMORI, EVENTI };

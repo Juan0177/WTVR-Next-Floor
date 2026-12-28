@@ -242,7 +242,7 @@ const MAPPE = {
 const FILE_TOMBE = [['guardiano', 're', 31], ['capomastro', 'colosso', 26], ['beniamino', 'campionessa', 21], ['mastro', 'regina', 16], ['orologiaio', 'astronoma', 11], ['suggeritore', 'impresario', 6]];
 const TOMBE = FILE_TOMBE.flatMap(([guardiano, boss, y]) => [{ tipo: 'tomba', capo: guardiano, x: 8, y, l: 2, a: 2, cambia: true }, { tipo: 'tomba', capo: boss, x: 17, y, l: 3, a: 2, cambia: true }]);
 MAPPE.cimitero = {
-  lastricato: true,
+  lastricato: true, tappe: [1, 4],            // finito il Castello c'è la casa della strega, in fondo al primo vialetto
   terreno: [
     '############################',
     '############################',
@@ -276,7 +276,7 @@ MAPPE.cimitero = {
     '###.f.......:::...........##',
     '###.........:::........f.###',
     '###.........:::..........###',
-    '##.....::::::::::::::......#',
+    '##.....:::::::::::::::::...#',
     '###.........:::.....,....###',
     '####........:::.........####',
     '############:::#############',
@@ -287,6 +287,7 @@ MAPPE.cimitero = {
     { tipo: 'alberoSecco', x: 5, y: 33, l: 1, a: 1, cambia: true },
     { tipo: 'cartello', x: 16, y: 33, l: 1, a: 1 },
     { tipo: 'lapidi', x: 13, y: 3, l: 1, a: 1 },
+    { tipo: 'casaStrega', x: 21, y: 31, l: 4, a: 3, da: 4 },
     ...[[11, 31], [15, 26], [11, 21], [15, 16], [11, 11], [15, 6], [15, 33]].map(([x, y]) => ({ tipo: 'lanterna', x, y, l: 1, a: 1 })),
     ...[[4, 26], [23, 22], [4, 16], [22, 4]].map(([x, y]) => ({ tipo: 'sasso', x, y, l: 1, a: 1 })),
   ],
@@ -295,27 +296,55 @@ MAPPE.cimitero = {
     ...TOMBE.flatMap(t => Array.from({ length: t.l * t.a }, (_, i) => ({ x: t.x + i % t.l, y: t.y - Math.floor(i / t.l), tomba: t.capo }))),
     { x: 5, y: 33, verso: 'borgo', arrivo: 'cimitero' }, { x: 16, y: 33, dico: 'cimitero' }, { x: 13, y: 3, dico: 'lapidi' },
   ],
-  porte: [12, 13, 14].map(x => ({ x, y: 36, verso: 'borgo', arrivo: 'cimitero' })),
-  arrivi: { porta: [6, 33, 'destra'], ...Object.fromEntries(TOMBE.map(t => [t.capo, [t.x + (t.l > 2 ? 1 : 0), t.y + 1, 'su']])) },
+  porte: [...[12, 13, 14].map(x => ({ x, y: 36, verso: 'borgo', arrivo: 'cimitero' })), { x: 23, y: 31, verso: 'casaStrega', arrivo: 'porta', da: 4 }],
+  arrivi: { porta: [6, 33, 'destra'], strega: [23, 32, 'giu'], ...Object.fromEntries(TOMBE.map(t => [t.capo, [t.x + (t.l > 2 ? 1 : 0), t.y + 1, 'su']])) },
   luci: [
     ...[[11, 29.6], [15, 24.6], [11, 19.6], [15, 14.6], [11, 9.6], [15, 4.6], [15, 31.6]].map(([x, y]) => ({ x, y, raggi: [60, 40, 20], tinta: 'ombre' })),
     { x: 5, y: 30.5, raggi: [64, 44, 0], tinta: 'ombre' },
+    { x: 22.5, y: 30.6, raggi: [84, 58, 30], tinta: 'strega', da: 4 },
   ],
   buio: '#6f78b4', lucciole: 26,
+};
+
+MAPPE.casaStrega = {
+  terreno: [
+    'MMMMMMMMMMM',
+    'MMMMMMMMMMM',
+    '___________',
+    '___________',
+    '___TTTTT___',
+    '___TTTTT___',
+    '____TTT____',
+  ],
+  oggetti: [
+    { tipo: 'scaffale', x: 0, y: 2, l: 3, a: 1, merce: 'libri' }, { tipo: 'scaffale', x: 8, y: 2, l: 3, a: 1, merce: 'pozioni' },
+    { tipo: 'calderone', x: 3, y: 3, l: 2, a: 1 }, { tipo: 'specchio', x: 7, y: 2, l: 1, a: 1 },
+    { tipo: 'sfera', x: 9, y: 5, l: 2, a: 1 }, { tipo: 'gatto', x: 1, y: 5, l: 1, a: 1 }, { tipo: 'cassa', x: 0, y: 6, l: 1, a: 1 },
+  ],
+  gente: [{ id: 'strega', x: 6, y: 3, verso: 'giu' }],
+  azioni: [
+    ...[0, 1, 2].map(x => ({ x, y: 2, dico: 'libriStrega' })), ...[8, 9, 10].map(x => ({ x, y: 2, dico: 'barattoli' })), ...[3, 4].map(x => ({ x, y: 3, dico: 'calderone' })),
+    { x: 7, y: 2, dico: 'specchioStrega' }, { x: 9, y: 5, dico: 'sfera' }, { x: 10, y: 5, dico: 'sfera' }, { x: 1, y: 5, dico: 'gatto' },
+  ],
+  porte: [{ x: 5, y: 6, verso: 'cimitero', arrivo: 'strega' }],
+  arrivi: { porta: [5, 5, 'su'] },
+  luci: [{ x: 3.5, y: 2.6, raggi: [104, 70, 34], tinta: 'zuppa', trema: true }, { x: 9.5, y: 4.4, raggi: [48, 30, 0], tinta: 'incanto' }],
+  buio: '#a99cc8',
 };
 
 // Le luci del grande albero, contate dal centro della sua base
 const FRUTTI = [[-32, -46], [-14, -52], [5, -58], [22, -46], [-6, -74], [18, -70], [33, -56], [-24, -62], [2, -84]];
 const CASELLA = 16;
 // Di quante caselle il disegno esce dalla sua base, di lato e in alto: serve a capire che cosa si è toccato
-const SPORGE = { torre: [0, 0], casa: [0, 1], rovina: [0, 1], locanda: [0, 1], forgia: [0, 1], bancarella: [0, 1], manichino: [0, 1], grandeAlbero: [1, 4], pozzo: [0, 1], fontana: [0, 2], scaffale: [0, 1], rastrelliera: [0, 1], camino: [0, 1], armadio: [0, 1], specchio: [0, 1], alberoSecco: [1, 3], tomba: [0, 1], lapidi: [0, 0] };
-// La mappa com'è quando il villaggio è a quel livello
+const SPORGE = { torre: [0, 0], casa: [0, 1], rovina: [0, 1], locanda: [0, 1], forgia: [0, 1], bancarella: [0, 1], manichino: [0, 1], grandeAlbero: [1, 4], pozzo: [0, 1], fontana: [0, 2], scaffale: [0, 1], rastrelliera: [0, 1], camino: [0, 1], armadio: [0, 1], specchio: [0, 1], alberoSecco: [1, 3], tomba: [0, 1], lapidi: [0, 0], casaStrega: [0, 2], calderone: [0, 1], sfera: [0, 1], gatto: [0, 0] };
+// La mappa com'è quando il villaggio è a quel livello. livelli: cambia a ognuno, fino a quello. tappe: cambia solo a quelli elencati
 function mappaDi(nome, livello) {
-  const m = MAPPE[nome], n = Math.min(livello, m.livelli || 1), ora = v => v.filter(o => (o.da || 1) <= n && n <= (o.fino || Infinity));
+  const m = MAPPE[nome], n = m.tappe ? Math.max(...m.tappe.filter(t => t <= livello)) : Math.min(livello, m.livelli || 1), ora = v => v.filter(o => (o.da || 1) <= n && n <= (o.fino || Infinity));
   return { ...m, livello: n, oggetti: ora(m.oggetti), gente: ora(m.gente), azioni: ora(m.azioni), porte: ora(m.porte), luci: ora(m.luci) };
 }
 // Il nome dei disegni: mappa-borgo, poi mappa-borgo-2...
 const disegnoDi = (nome, livello) => 'mappa-' + nome + (livello > 1 ? '-' + livello : '');
+const tappeDi = nome => MAPPE[nome].tappe || Array.from({ length: MAPPE[nome].livelli || 1 }, (_, i) => i + 1);
 // Le caselle su cui non si cammina: terreno, base degli oggetti; porte e oggetti aperti restano libere
 function caselleChiuse(mappa) {
   const chiuse = new Set();
@@ -326,4 +355,4 @@ function caselleChiuse(mappa) {
   return chiuse;
 }
 
-if (typeof module !== 'undefined') module.exports = { TOMBE, FILE_TOMBE, MAPPE, mappaDi, disegnoDi, CASELLA, FRUTTI, caselleChiuse };
+if (typeof module !== 'undefined') module.exports = { TOMBE, FILE_TOMBE, MAPPE, mappaDi, disegnoDi, tappeDi, CASELLA, FRUTTI, caselleChiuse };
