@@ -8,6 +8,8 @@ const ULTI = 'fuocoIncrociato';               // per ora ce n'è una sola
 const mossaDi = id => D.skill[id] || D.ulti[id];
 const parametri = new URLSearchParams(location.search);   // ?seme=5 ripete la stessa run, ?lingua=it parte in italiano
 
+const segno = n => (n < 0 ? `−${-n}` : n > 0 ? `+${n}` : '0');
+
 class Partita {
   constructor(stanza, pannello) {
     Object.assign(this, { stanza, pannello, stato: null, vista: new Map(), scelta: null, anteprima: null, ultiChiesta: false,
@@ -108,6 +110,18 @@ class Partita {
     this.detto = () => '';
     this.allinea(true);
     this.pannello.disponi();
+    if (stato.regione === 'arena' && !this.scene.includes('bimbo')) this.saluta(); else this.ciclo();
+  }
+  // La prima volta nell'Arena un bambino li chiama dalla prima fila
+  async saluta() {
+    const { giro } = this;
+    this.occupato = true;
+    this.scene.push('bimbo');
+    this.salva();
+    this.dico(() => `${this.t('grafica.cose.bimbo')}\n${this.t('grafica.scene.bimbo.0')}`);
+    await this.stanza.pausa(3600);
+    if (giro !== this.giro) return;
+    this.occupato = false;
     this.ciclo();
   }
   gruppoDi(n, quanti) { return n.evocato ? 'evocati' : D.nemici[n.tipo].capo ? 'capo' : quanti; }
@@ -277,7 +291,7 @@ class Partita {
   // Ciò che si vede torna uguale allo stato delle regole
   allinea(muto) {
     for (const u of [...this.stato.eroi, ...this.stato.nemici]) this.vista.set(u.id, { ...u });
-    this.punti = this.stato.punti; this.energia = this.stato.energia; this.intesa = this.stato.intesa;
+    this.punti = this.stato.punti; this.energia = this.stato.energia; this.intesa = this.stato.intesa; this.favore = this.stato.favore;
     // Mentre si anima un'azione le regole sono già oltre: la barra dei turni resta quella di prima
     const { fase, attore } = this.stato, n = D.generali.azioniInBarra;
     this.ordine = fase === 'azione' ? [attore, ...R.prossimeAzioni(this.stato, n)] : fase === 'avanza' ? R.prossimeAzioni(this.stato, n + 1) : [];
@@ -318,6 +332,8 @@ class Partita {
     this.colpo = m;
     if (modo === 'vampata') return this.stanza.vampata(chi, obiettivi, m);
     if (modo === 'spazzata' || (obiettivi.length > 1 && modo === 'mischia')) return this.stanza.spazzata(chi, obiettivi);
+    if (modo === 'rete') return this.stanza.rete(chi, obiettivi[0], m);
+    if (modo === 'boato') return this.stanza.boato(chi, obiettivi, m);
     if (modo === 'posa') return this.stanza.posa(chi, m);
     if (modo === 'aiuto') return this.stanza.aiuto(chi, obiettivi[0], m);
     if (modo === 'tiro') return this.stanza.tiro(chi, obiettivi[0], m);
@@ -342,6 +358,15 @@ class Partita {
     } else this.dico(() => this.t(ev.bersagli.length ? 'ui.azioneSu' : 'ui.azione',
       { chi: this.nome(ev.id), mossa: this.nomeAzione(ev.azione, ev.chi, ev.curato), bersagli: this.elenco(ev.bersagli) }));
     if (ev.curato) return this.assalto(ev.id, [ev.curato], 'cura');
+    if (ev.sfidato) {
+      this.dico(() => this.t('ui.siSfida', { chi: this.nome(ev.id), bersaglio: this.nome(ev.sfidato) }));
+      await this.stanza.sfida(this.attore(ev.id), this.attore(ev.sfidato));
+      return this.stanza.pausa(D.tempi.azione * 1.5);
+    }
+    if (D.azioniNemici[ev.azione].tipo === 'acclama') {
+      await this.stanza.acclama(this.attore(ev.id));
+      return this.stanza.pausa(D.tempi.azione);
+    }
     if (D.azioniNemici[ev.azione].tipo === 'evoca') return this.stanza.evoca(this.attore(ev.id));
     if (D.azioniNemici[ev.azione].tipo === 'scalda') {   // il mantice soffia sugli altri nemici
       const altri = R.vivi(this.stato.nemici).filter(n => n.id !== ev.id).map(n => this.attore(n.id)).filter(a => a?.vivo);
@@ -428,6 +453,18 @@ class Partita {
   ev_punti(ev) { this.punti = ev.punti; this.pannello.disegna(); }
   ev_energia(ev) { this.energia = ev.energia; this.pannello.disegna(); }
   ev_intesa(ev) { this.intesa = ev.intesa; this.pannello.disegna(); }
+  ev_favore(ev) {
+    this.favore = ev.favore;
+    this.dico(() => this.t(ev.su ? 'ui.favoreSu' : 'ui.favoreGiu', { favore: segno(ev.favore) }));
+    return this.stanza.pausa(D.tempi.azione);
+  }
+  ev_ovazione(ev) {
+    this.favore = ev.favore;
+    this.dico(() => this.t('ui.ovazione', ev));
+    this.stanza.petali();
+    this.stanza.scossa(3);
+    return this.stanza.pausa(D.tempi.azione * 2);
+  }
   ev_combo(ev) {
     this.intesa = ev.intesa;
     const percento = Math.round(ev.intesa * D.generali.intesaDanno * 100);

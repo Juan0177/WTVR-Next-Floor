@@ -98,6 +98,36 @@ Object.assign(STILI, {
   },
 });
 
+// L'Arena: gente in carne e ossa, vestita per farsi guardare. galea: elmo con la grata sul viso e una cresta sopra
+Object.assign(STILI, {
+  gladiatore: {
+    pelle: '#d39a6a', pelleOmbra: '#9c6643', veste: '#c98d5e', vesteOmbra: '#8f5a3a', vesteLuce: '#e3b07c', gambe: '#a83a34', stivali: '#7a5236', bracci: '#8f939f', cinta: '#e0b050',
+    faccia: 'galea', elmo: '#b9853a', elmoOmbra: '#7c5423', elmoLuce: '#e8bd62', cresta: '#c43a34', crestaLuce: '#ee6a54', occhi: '#fff0a8',
+    arma: 'spada', lama: '#dfe5ee', lamaOmbra: '#8d93a6', scudo: true, tondo: ['#a83a34', '#d8675a', '#e8bd62'], gonna: '#7a4a32',
+  },
+  reziario: {
+    pelle: '#b87a52', pelleOmbra: '#7f4f35', capelli: '#2c2230', capelliLuce: '#54435a', veste: '#b0744e', vesteOmbra: '#774a33', vesteLuce: '#d2976a', gambe: '#3a7a88', stivali: '#7f4f35', bracci: '#c9a24e',
+    cinta: '#e0d2a4', fascia: '#3a9aa8', arma: 'tridente', legno: '#8a6240', ferro: '#c3c9d8', ferroLuce: '#ffffff', rete: '#e6dcc0', reteOmbra: '#a89a78', gonna: '#3a7a88',
+  },
+  araldo: {
+    pelle: '#eec39a', pelleOmbra: '#c08a62', capelli: '#7a4a2a', capelliLuce: '#a86c3e', veste: '#7a4fa8', vesteOmbra: '#523378', vesteLuce: '#a57ad0', gambe: '#4a3c55', stivali: '#5a3a4a', bracci: '#e8bd62',
+    cinta: '#e8bd62', snella: true, tunica: true, cappello: '#c43a5a', cappelloOmbra: '#8a2542', piuma: '#fff0c8', arma: 'tromba', legno: '#e8bd62', ferro: '#e8bd62', ferroLuce: '#fff0b0',
+  },
+  mirmillone: {
+    k: 1.3, lato: 76, dx: 6, largo: 7, braccia: 6, pelle: '#c98d60', pelleOmbra: '#8f5c3e', veste: '#5a7492', vesteOmbra: '#3a4c66', vesteLuce: '#8aa6c4', gambe: '#3a4660', stivali: '#6e7f9c', bracci: '#7d92b2', cinta: '#d6a94c',
+    faccia: 'galea', elmo: '#7d92b2', elmoOmbra: '#4f607e', elmoLuce: '#b8cae2', cresta: '#3a5a8a', crestaLuce: '#6a92c8', occhi: '#8ff0ff',
+    arma: 'spada', lama: '#dfe5ee', lamaOmbra: '#8d93a6', scudoAlto: true, targa: ['#4a6a9c', '#2f4670', '#d6a94c'],
+  },
+  beniamino: {
+    k: 1.75, lato: 98, dx: 7, largo: 8, braccia: 7, pelle: '#e0a878', pelleOmbra: '#a8714a', capelli: '#e0a83c', capelliLuce: '#ffd97a', veste: '#d99e6e', vesteOmbra: '#a06a46', vesteLuce: '#f2c08e', gambe: '#8a4a34', stivali: '#b8862a',
+    bracci: '#e8bd62', cinta: '#ffe08a', lunghi: true, alloro: '#6fae4a', alloroLuce: '#a8dc72', manto: '#c43a4a', mantoOmbra: '#862536', bordoManto: '#ffe08a', gonna: '#b8862a', arma: 'mazza', legno: '#6e4630', ferro: '#e0a83c', ferroLuce: '#fff0b0',
+  },
+  campionessa: {
+    k: 1.85, lato: 104, dx: 8, largo: 6, braccia: 5, pelle: '#c98a62', pelleOmbra: '#8f5a40', capelli: '#2e2030', capelliLuce: '#5c3f58', veste: '#d8a040', vesteOmbra: '#94651f', vesteLuce: '#ffdc84', gambe: '#7a2436', stivali: '#c08a34',
+    bracci: '#e8bd62', cinta: '#a8323a', lunghi: true, alloro: '#ffd45a', alloroLuce: '#fff6c0', manto: '#a8323a', mantoOmbra: '#6a1c2a', bordoManto: '#ffe08a', gonna: '#a8323a', stella: '#fff6c0', arma: 'spada', lama: '#fff4d0', lamaOmbra: '#c79a4e',
+  },
+});
+
 function braccio(t, da, a, s, davanti) {
   const g = [(da[0] + a[0]) / 2 - (davanti ? 1 : 2), (da[1] + a[1]) / 2 + 2], osso = s.ossa;
   t.pezzo(NERO, p => {
@@ -143,6 +173,13 @@ function asta(t, mano, gradi, s, acceso) {
       p.poligono([P(8, -4), P(16, -5), P(18, 0), P(16, 5), P(8, 4)], s.ferro);
       p.linea(...P(9, -3), ...P(15, -4), s.ferroLuce, 1);
       p.linea(...P(12, -5), ...P(12, 5), s.ferroLuce, 1);
+    } else if (s.arma === 'tridente') {
+      p.linea(...P(13, -4), ...P(13, 4), s.ferro, 2);
+      for (const f of [-4, 0, 4]) p.linea(...P(13, f), ...P(f ? 19 : 21, f), f ? s.ferro : s.ferroLuce, 1);
+    } else if (s.arma === 'tromba') {
+      p.poligono([P(12, -1), P(19, -5), P(20, 0), P(19, 5), P(12, 1)], s.ferro);
+      p.linea(...P(19, -4), ...P(19, 4), s.ferroLuce, 1);
+      p.poligono([P(-2, 1), P(9, 1), P(8, 9), P(4, 7), P(0, 9)], '#c43a5a');       // lo stendardo appeso alla tromba
     } else {
       p.linea(...P(12, -3), ...P(12, 3), s.cinta, 1);
       p.ellisse(...P(cima + 2), acceso ? 5 : 3, acceso ? 5 : 3, s.globo);
@@ -191,6 +228,22 @@ function testa(t, x, y, s, chiusi) {
       p.linea(x - 4, y - 5, x - 2, y + 1, s.vesteOmbra);  // una crepa
       p.poligono([[x - 8, y - 4], [x - 6, y - 9], [x + 3, y - 10], [x + 5, y - 7], [x + 1, y - 6], [x - 3, y - 7], [x - 5, y - 2]], s.muschio);
       p.rett(x - 5, y - 9, 6, 1, s.muschioLuce);
+    });
+    return;
+  }
+  if (s.faccia === 'galea') {
+    t.pezzo(NERO, p => {
+      p.poligono([[x - 9, y - 1], [x - 10, y - 8], [x - 4, y - 14], [x + 4, y - 14], [x + 8, y - 9], [x + 3, y - 8], [x - 4, y - 7]], s.cresta);
+      for (let i = -7; i < 6; i += 3) p.linea(x + i, y - 12 + Math.abs(i) / 3, x + i * 0.8, y - 8, s.crestaLuce);
+    });
+    t.pezzo(NERO, p => {
+      p.poligono([[x - 7, y + 6], [x - 8, y - 3], [x - 4, y - 8], [x + 4, y - 8], [x + 7, y - 4], [x + 7, y + 6]], s.elmo);
+      p.rett(x - 7, y - 3, 3, 9, s.elmoOmbra);
+      p.rett(x - 3, y - 8, 7, 1, s.elmoLuce);
+      p.rett(x - 9, y - 3, 19, 2, s.elmoLuce);           // la tesa
+      p.rett(x - 1, y, 8, 5, '#241a22');
+      if (!chiusi) { p.rett(x + 1, y + 1, 1, 2, s.occhi); p.rett(x + 5, y + 1, 1, 2, s.occhi); }
+      p.rett(x + 3, y, 1, 5, s.elmoOmbra); p.rett(x - 1, y + 5, 8, 1, s.elmoOmbra);
     });
     return;
   }
@@ -286,8 +339,14 @@ function testa(t, x, y, s, chiusi) {
     p.rett(x - 2, y - 6, 6, 1, s.capelliLuce);
     if (!s.lunghi) { p.punto(x - 5, y - 8, s.capelli); p.punto(x + 2, y - 8, s.capelli); p.rett(x + 4, y - 7, 2, 2, s.capelli); }
     if (s.fascia) { p.rett(x - 6, y - 4, 12, 2, s.fascia); p.punto(x + 3, y - 4, '#5fd0c0'); }
+    if (s.alloro) for (let i = 0; i < 6; i++) { p.rett(x - 6 + i * 2, y - 4 - i % 2, 2, 2, i % 2 ? s.alloroLuce : s.alloro); }
     if (chiusi) p.rett(x + 1, y + 1, 5, 1, NERO);
     else { p.rett(x + 1, y, 1, 3, NERO); p.rett(x + 4, y, 1, 3, NERO); }
+  });
+  if (s.cappello) t.pezzo(NERO, p => {
+    p.poligono([[x - 8, y - 4], [x - 8, y - 8], [x - 3, y - 11], [x + 5, y - 9], [x + 8, y - 4]], s.cappello);
+    p.rett(x - 8, y - 5, 16, 2, s.cappelloOmbra);
+    p.poligono([[x - 5, y - 9], [x - 13, y - 15], [x - 12, y - 10], [x - 6, y - 6]], s.piuma);
   });
 }
 
@@ -299,19 +358,32 @@ function figura(nome, posa) {
   if (s.manto) t.pezzo(NERO, q => {
     q.poligono([[sx - m - 2, sy - 3], [sx + m, sy - 3], [bx + 2, TERRA - 3], [bx - m - 10, TERRA]], s.manto);
     q.linea(sx - m, sy, bx - m - 6, TERRA - 2, s.mantoOmbra, 2);
-    q.rett(sx - m - 2, sy - 3, m * 2 + 3, 3, '#f0ead8');
+    q.rett(sx - m - 2, sy - 3, m * 2 + 3, 3, s.bordoManto || '#f0ead8');
   });
   braccio(t, spallaS, p.dietro, s, false);
   if (s.scudoAlto) t.pezzo(NERO, q => {
     const [a, b] = p.dietro;
+    if (s.targa) {                            // lo scudo del Mirmillone: un muro curvo, alto quasi quanto lui
+      const [c, ombra, borchia] = s.targa;
+      q.rett(a - 7, b - 13, 14, 25, borchia); q.rett(a - 6, b - 12, 12, 23, c); q.rett(a - 6, b - 12, 4, 23, ombra);
+      q.rett(a - 6, b - 1, 12, 1, borchia); q.ellisse(a + 0.5, b - 1, 3, 3, borchia); q.rett(a, b - 11, 1, 21, borchia);
+      return;
+    }
     q.poligono([[a - 6, b - 11], [a + 6, b - 11], [a + 6, b + 4], [a, b + 11], [a - 6, b + 4]], s.vesteLuce);
     q.poligono([[a - 4, b - 9], [a + 4, b - 9], [a + 4, b + 3], [a, b + 8], [a - 4, b + 3]], s.vesteOmbra);
     q.rett(a - 1, b - 8, 2, 14, s.cinta); q.rett(a - 4, b - 3, 8, 2, s.cinta);
   });
   if (s.scudo) t.pezzo(NERO, q => {
-    q.ellisse(p.dietro[0], p.dietro[1], 6, 6, '#6e5140');
-    q.ellisse(p.dietro[0], p.dietro[1], 4, 4, '#8f6d50');
-    q.rett(p.dietro[0] - 1, p.dietro[1] - 1, 3, 3, '#b3b0a4');
+    const [bordo, dentro, centro] = s.tondo || ['#6e5140', '#8f6d50', '#b3b0a4'];
+    q.ellisse(p.dietro[0], p.dietro[1], 6, 6, bordo);
+    q.ellisse(p.dietro[0], p.dietro[1], 4, 4, dentro);
+    q.rett(p.dietro[0] - 1, p.dietro[1] - 1, 3, 3, centro);
+  });
+  if (s.rete && !p.lancia) t.pezzo(NERO, q => {           // la rete arrotolata nella mano dietro
+    const [a, b] = p.dietro;
+    q.poligono([[a - 3, b - 2], [a + 4, b - 2], [a + 6, b + 10], [a, b + 13], [a - 6, b + 9]], s.reteOmbra);
+    for (let i = -4; i <= 4; i += 2) { q.linea(a + i / 3, b - 1, a + i, b + 10, s.rete); }
+    q.linea(a - 4, b + 5, a + 5, b + 5, s.rete);
   });
   if (s.tunica) t.pezzo(NERO, q => {
     const [d, a] = p.piedi;
@@ -331,6 +403,10 @@ function figura(nome, posa) {
     gamba(t, [bx + 2, by], p.piedi[1], s, true);
   }
 
+  if (s.gonna) t.pezzo(NERO, q => {            // strisce di cuoio sui fianchi
+    q.poligono([[bx - m, by], [bx + m, by], [bx + m + 2, by + 8], [bx - m - 2, by + 8]], s.gonna);
+    for (let i = -m; i <= m; i += 3) q.linea(bx + i, by + 3, bx + i * 1.2, by + 7, s.cinta);
+  });
   t.pezzo(NERO, q => {                        // busto
     if (s.ossa) {
       q.linea(sx, sy - 2, bx, by, s.pelleOmbra, 2);
@@ -354,12 +430,13 @@ function figura(nome, posa) {
       q.linea(sx + 1, sy, sx + 3, sy + 4, s.vesteOmbra); q.linea(sx + 3, sy + 4, sx, sy + 8, s.vesteOmbra);
       q.rett(sx - m - 1, sy - 2, 6, 3, s.muschio); q.rett(sx - m, sy - 2, 3, 1, s.muschioLuce);
     }
+    if (s.stella) { q.rett(sx - 1, sy + 1, 3, 3, s.stella); q.punto(sx, sy, s.stella); q.punto(sx, sy + 4, s.stella); q.punto(sx - 2, sy + 2, s.stella); q.punto(sx + 2, sy + 2, s.stella); q.linea(sx - m, sy + 6, sx + m - 1, sy + 6, s.vesteOmbra); }
     if (s.corona || s.faccia === 'elmo') { q.rett(sx - 2, sy, 5, 5, s.vesteLuce); q.rett(sx - 1, sy + 1, 3, 3, s.cinta); }
   });
   testa(t, sx + 1 + p.testa[0], sy - 9 + p.testa[1], s, p.chiusi);
 
   if (s.arma === 'spada') { spada(t, p.mano, p.arma, s); braccio(t, spallaD, p.mano, s, true); }
-  else if (s.arma === 'mazza') { asta(t, p.mano, p.arma, s); braccio(t, spallaD, p.mano, s, true); }
+  else if (['mazza', 'tridente', 'tromba'].includes(s.arma)) { asta(t, p.mano, p.arma, s); braccio(t, spallaD, p.mano, s, true); }
   else if (s.arma === 'bastone') { asta(t, p.mano, p.arma === RIPOSO.arma ? 88 : p.arma, s, p.acceso); braccio(t, spallaD, p.mano, s, true); }
   else if (s.arma === 'pugni') braccio(t, spallaD, p.mano, s, true);
   else if (s.arma === 'artigli') {
@@ -455,6 +532,17 @@ const conBastone = nome => ({
     figura(nome, { x: 1, giu: 1, busto: 2, mano: [33, 27], dietro: [12, 29], piedi: [16, 29], arma: 44, acceso: true }),
     figura(nome, { mano: [32, 30], dietro: [14, 31], arma: 75 })],
 });
+// L'araldo alza la tromba e soffia
+const conTromba = nome => ({
+  fermo: [0, 1, 1, 0].map((g, i) => figura(nome, { giu: g, testa: [0, i === 2 ? 1 : 0], mano: [31, 33 + g], dietro: [16, 32 + g], arma: 68 })),
+  attacco: [
+    figura(nome, { x: -1, busto: -1, mano: [31, 27], dietro: [27, 28], arma: 50 }),
+    figura(nome, { x: -1, busto: -2, testa: [-1, 0], mano: [32, 20], dietro: [27, 21], arma: 30 }),
+    figura(nome, { x: -1, giu: 1, busto: -3, testa: [-1, 0], mano: [32, 18], dietro: [27, 20], arma: 34, piedi: [16, 28] }),
+    figura(nome, { x: 1, busto: 1, mano: [34, 17], dietro: [28, 19], arma: 18, piedi: [16, 29] }),
+    figura(nome, { x: 1, busto: 1, mano: [34, 17], dietro: [28, 19], arma: 22, piedi: [16, 29] }),
+    figura(nome, { mano: [32, 27], dietro: [20, 29], arma: 50 })],
+});
 // Il pugno parte da dietro e arriva dritto davanti
 const conPugni = nome => ({
   fermo: [0, 1, 1, 0].map((g, i) => figura(nome, { giu: g, testa: [0, i === 2 ? 1 : 0], mano: [32, 33 + g], dietro: [12, 33 + g] })),
@@ -536,6 +624,47 @@ const MACCHINE = {
     });
   } },
 };
+/* La leonessa, a quattro zampe. passo: quanto si aprono le zampe. salto: quanto si alza da terra. bocca: da 0 a 2 */
+function leonessa(t, { x = 0, giu = 0, passo = 0, salto = 0, bocca = 0, coda = 0, chiusi, testa: [tx, ty] = [0, 0] }) {
+  const P = '#d9a05a', O = '#a06c38', L = '#f2c684', C = '#8a5428', a = 20 + x, b = 32 + giu - salto, terra = TERRA - salto;
+  t.pezzo(NERO, p => { p.linea(a - 11, b - 3, a - 16, b - 6 - coda, O, 2); p.linea(a - 16, b - 6 - coda, a - 17, b - 12 - coda, O, 2); p.rett(a - 19, b - 15 - coda, 4, 4, C); });
+  for (const [d, q, c] of [[-8, -passo, O], [8, passo, O]]) t.pezzo(NERO, p => { p.linea(a + d + 3, b + 2, a + d + 3 + q, terra - 2, c, 3); p.rett(a + d + 2 + q, terra - 1, 5, 2, c); });
+  t.pezzo(NERO, p => {
+    p.ellisse(a - 7, b, 7, 7, P); p.ellisse(a + 6, b - 1, 7, 7, P); p.rett(a - 8, b - 6, 15, 11, P);
+    p.rett(a - 9, b + 3, 17, 3, L); p.rett(a - 9, b - 6, 15, 2, L); p.linea(a - 12, b - 1, a - 9, b + 5, O, 2);
+  });
+  for (const [d, q] of [[-10, passo], [6, -passo]]) t.pezzo(NERO, p => { p.linea(a + d, b + 3, a + d + q, terra - 2, P, 4); p.rett(a + d - 1 + q, terra - 1, 6, 2, L); });
+  const X = a + 14 + tx, Y = b - 9 + ty;
+  t.pezzo(NERO, p => { p.linea(a + 7, b - 5, X - 2, Y + 3, P, 7); });
+  t.pezzo(NERO, p => {
+    p.ellisse(X - 4, Y - 5, 2, 2, O); p.ellisse(X + 2, Y - 6, 2, 2, P);
+    p.ellisse(X, Y, 6, 6, P); p.rett(X + 2, Y, 7, 4, L); p.rett(X + 7, Y - 1, 3, 2, '#3a2420');
+    if (bocca) { p.poligono([[X + 2, Y + 4], [X + 9, Y + 4], [X + 7, Y + 4 + bocca * 2], [X + 2, Y + 3 + bocca * 2]], '#a8323a'); p.rett(X + 7, Y + 4, 1, 2, '#ffffff'); p.rett(X + 4, Y + 4, 1, 2, '#ffffff'); }
+    else p.rett(X + 3, Y + 4, 5, 1, O);
+    if (chiusi) p.rett(X + 1, Y - 1, 3, 1, NERO); else { p.rett(X + 1, Y - 2, 3, 2, '#fff0a8'); p.rett(X + 2, Y - 2, 1, 2, NERO); }
+  });
+  if (passo === 0 && bocca === 2) for (let i = 0; i < 3; i++) t.linea(a + 20 + i * 2, b - 2 + i * 3, a + 25, b + 2 + i * 4, '#ffffff');
+  return t;
+}
+// A terra, distesa su un fianco
+function leonessaDistesa() {
+  const t = new Tela(LATO, LATO), P = '#d9a05a', O = '#a06c38', L = '#f2c684', y = TERRA - 6;
+  t.pezzo(NERO, p => { p.linea(9, y + 2, 3, y + 5, O, 2); p.rett(1, y + 4, 4, 3, '#8a5428'); });
+  t.pezzo(NERO, p => { for (const [a, b] of [[12, 16], [17, 22], [29, 32], [33, 38]]) { p.linea(a, y + 2, b, y + 5, P, 3); p.rett(b, y + 5, 4, 2, L); } });
+  t.pezzo(NERO, p => { p.ellisse(14, y, 7, 6, P); p.ellisse(28, y, 7, 6, P); p.rett(13, y - 5, 16, 11, P); p.rett(13, y + 3, 17, 2, L); p.rett(12, y - 5, 16, 1, L); });
+  t.pezzo(NERO, p => { p.ellisse(36, y - 5, 2, 2, O); p.ellisse(39, y + 1, 5, 5, P); p.rett(41, y + 2, 6, 3, L); p.rett(45, y + 1, 2, 2, '#3a2420'); p.rett(39, y, 3, 1, NERO); });
+  return t;
+}
+const conZampe = () => {
+  const f = posa => leonessa(new Tela(LATO, LATO), posa), giu = f({ giu: 5, chiusi: true, testa: [1, 6], coda: -4 });
+  return {
+    fermo: [f({}), f({ giu: 1, coda: 1 }), f({ giu: 1, coda: 3, testa: [0, 1] }), f({ coda: 1 })],
+    attacco: [f({ x: -3, giu: 3, coda: 3, testa: [-1, 2] }), f({ x: -5, giu: 5, coda: 5, testa: [-2, 2], bocca: 1 }), f({ x: 1, salto: 8, passo: 6, bocca: 2, coda: -2 }), f({ x: 5, salto: 3, passo: 5, bocca: 2, coda: -2 }), f({ x: 4, giu: 2, bocca: 1 }), f({ x: 1, giu: 1 })],
+    colpito: [f({ x: -4, giu: 2, chiusi: true, testa: [-3, 2] }), f({ x: -2, giu: 1, chiusi: true, testa: [-1, 1] })],
+    morte: [f({ x: -3, giu: 2, chiusi: true, testa: [-2, 3] }), f({ x: -2, giu: 4, chiusi: true, testa: [0, 5], coda: -3 }), giu, leonessaDistesa(), leonessaDistesa(), leonessaDistesa()],
+  };
+};
+
 const sbuffa = nome => {
   const m = MACCHINE[nome], f = posa => { const t = new Tela(m.lato || LATO, m.lato || LATO); m.disegna(m.k ? new Scala(t, m.k, m.dx) : t, posa); return t; }, vola = nome === 'scintilla';
   const sfascio = [[0, 0], [-20, 3], [-55, 6], [-80, 9]].map(([g, giu], i) => f({ x: -i, chiusi: i > 0, giu: vola ? giu + i * 2 : 0 }).ruotata(g, 22 * (m.k || 1) + (m.dx || 0), 42 * (m.k || 1), i * (vola ? 1 : 3), vola ? 0 : -i));
@@ -551,13 +680,14 @@ const sbuffa = nome => {
   };
 };
 
-const MODI = { spada: conSpada, mazza: conSpada, arco: conArco, bastone: conBastone, artigli: conArtigli, pugni: conPugni };
+const MODI = { tridente: conSpada, tromba: conTromba, spada: conSpada, mazza: conSpada, arco: conArco, bastone: conBastone, artigli: conArtigli, pugni: conPugni };
 
 function salvaFoglio(nome, lato, anim) {
   const foglio = new Tela(lato * 6, lato * 4);
   ['fermo', 'attacco', 'colpito', 'morte'].forEach((a, r) => anim[a].forEach((f, c) => foglio.incolla(f.t || f, c * lato, r * lato)));
   salva(nome, foglio);
 }
+salvaFoglio('leonessa', LATO, conZampe());
 for (const nome in MACCHINE) salvaFoglio(nome, MACCHINE[nome].lato || LATO, sbuffa(nome));
 for (const [nome, s] of Object.entries(STILI)) {
   salvaFoglio(nome, latoDi(nome), { ...MODI[s.arma](nome), colpito: colpito(nome), morte: (s.ossa ? crollo : s.fantasma ? svanisce : caduta)(nome) });
@@ -774,6 +904,98 @@ const LAVA = ['#d9542b', '#f79a3a', '#ffe08a'];
 }
 
 /* ---------------------------------------------------------------------
+   Sfondo dell'Arena: mezzogiorno, il cielo aperto e gli spalti pieni. Il pubblico non ha volto
+   --------------------------------------------------------------------- */
+const CALCE = ['#d9b98e', '#b98f68', '#f0d8ac', '#8a6248'];       // pietra al sole: piena, in ombra, in luce, giunti
+const FOLLA = ['#8f6c74', '#9c7a7e', '#80667a', '#a4827c', '#767086', '#987462'];
+// Una persona sugli spalti, solo la sagoma. alza: 0 seduta, 1 un braccio, 2 tutti e due, 3 sventola un fazzoletto
+function spettatore(t, x, y, c, alza) {
+  t.rett(x - 3, y - 5, 7, 7, c); t.rett(x - 4, y - 3, 9, 5, c);
+  t.ellisse(x, y - 9, 3, 3, c);
+  if (alza) t.linea(x + 4, y - 4, x + 6, y - 12, c, 2);
+  if (alza === 2) t.linea(x - 4, y - 4, x - 6, y - 12, c, 2);
+  if (alza === 3) t.rett(x + 6, y - 15, 5, 4, ['#d8574a', '#f4ead0', '#4a86b8'][caso(3)]);
+}
+{ // 1. Lontano: cielo, nuvole dal bordo netto, l'anello di archi in cima e le gradinate
+  const t = new Parete(LARGO, ALTO), [P, O, L, G] = CALCE;
+  t.rett(SINISTRA, -SOPRA, TUTTA, ALTO + SOPRA, '#7fc0e4');
+  t.rett(SINISTRA, -300, TUTTA, 160, '#9ad2ec');
+  for (const [cx, cy, m] of [[-300, -330, 1], [-90, -262, 0.8], [130, -352, 1.1], [330, -270, 0.9], [560, -336, 1], [800, -276, 1.1], [980, -350, 0.8]]) {
+    for (const [dx, dy, rx, ry] of [[-34, 4, 26, 9], [0, 0, 32, 15], [34, 5, 28, 9]]) t.ellisse(cx + dx * m, cy + dy * m, rx * m, ry * m, '#d2ecf4');
+    for (const [dx, dy, rx, ry] of [[-6, -4, 24, 9], [28, 1, 18, 6]]) t.ellisse(cx + dx * m, cy + dy * m, rx * m, ry * m, '#ffffff');
+  }
+  t.rett(SINISTRA, -196, TUTTA, 76, P); t.rett(SINISTRA, -200, TUTTA, 6, L); t.rett(SINISTRA, -194, TUTTA, 2, O); t.rett(SINISTRA, -128, TUTTA, 8, O);
+  for (let x = SINISTRA + 24; x < LARGO + LATO_STANZA; x += 48) {
+    arcoVuoto(t, x, -134, 15, 34, O); arcoVuoto(t, x, -134, 12, 34, '#6a4a48');
+    t.rett(x + 21, -190, 6, 60, L); t.rett(x + 21, -190, 1, 60, O);
+  }
+  for (let x = SINISTRA + 48, i = 0; x < LARGO + LATO_STANZA; x += 96, i++) {   // bandiere in cima
+    t.rett(x, -238, 2, 40, '#8a5a3a');
+    t.poligono([[x + 2, -238], [x + 30, -231], [x + 2, -222]], ['#c8443c', '#e8b84a', '#3f7aa8'][i % 3]);
+  }
+  for (let r = 0; r < 19; r++) {              // gradini, e su ogni gradino la gente
+    const y = -120 + r * 14;
+    t.rett(SINISTRA, y, TUTTA, 14, r % 2 ? P : '#cfae84'); t.rett(SINISTRA, y, TUTTA, 2, L); t.rett(SINISTRA, y + 12, TUTTA, 2, O);
+  }
+  for (let r = 0; r < 19; r++)
+    for (let x = SINISTRA + (r % 2) * 6; x < LARGO + LATO_STANZA; x += 13) {
+      if (!caso(9)) continue;
+      const k = caso(14);
+      spettatore(t, x + caso(4), -108 + r * 14, FOLLA[caso(FOLLA.length)], k > 3 ? 0 : k);
+    }
+  for (const cx of [-250, 90, 590, 930]) {    // le scale che dividono i settori
+    t.rett(cx - 13, -120, 26, 266, P); t.rett(cx - 13, -120, 3, 266, O); t.rett(cx + 10, -120, 3, 266, L);
+    for (let y = -116; y < 146; y += 7) t.rett(cx - 10, y, 20, 2, O);
+  }
+  salva('sfondo-lontano-arena', t);
+}
+{ // 2. Medio: il muro della pista con la grata, i drappi, le colonne con il tendone, la sabbia
+  const t = new Parete(LARGO, FONDO), [P, O, L, G] = CALCE, MURO = [['#c99a70', '#e0b88a'], ['#c0916a', '#d8ae82'], ['#d0a278', '#e8c294']];
+  // la prima fila, appena sopra al muro
+  for (let x = SINISTRA + 5; x < LARGO + LATO_STANZA; x += 15) if (Math.abs(x - 262) > 13 && Math.abs(x - 340) > 44) { const k = caso(7); spettatore(t, x + caso(4), 110, ['#5a4256', '#66485a', '#54465e'][caso(3)], k > 3 ? 0 : k); }
+  t.ellisse(262, 98, 4, 4, '#8a5a34'); t.ellisse(262, 100, 3, 3, '#eec39a'); t.rett(258, 104, 9, 8, '#5fa04a');   // un bambino, l'unico con una faccia: saluta
+  t.punto(261, 100, NERO); t.punto(264, 100, NERO); t.linea(267, 104, 271, 95, '#eec39a', 2); t.linea(257, 104, 254, 109, '#eec39a', 2);
+  muro(t, SINISTRA, 114, TUTTA, PAVIMENTO - 114, MURO, G, 12, 30);
+  t.rett(SINISTRA, 108, TUTTA, 8, L); t.rett(SINISTRA, 114, TUTTA, 2, O); t.rett(SINISTRA, PAVIMENTO - 8, TUTTA, 8, O); t.rett(SINISTRA, PAVIMENTO - 8, TUTTA, 2, P);
+  // la porta dei gladiatori, sotto al palco d'onore
+  t.rett(290, 84, 100, PAVIMENTO - 84, P); t.rett(290, 84, 6, PAVIMENTO - 84, O); t.rett(385, 84, 5, PAVIMENTO - 84, L);
+  t.rett(284, 78, 112, 8, L); t.rett(284, 84, 112, 2, O);
+  arcoVuoto(t, 340, PAVIMENTO, 33, 44, L); arcoVuoto(t, 340, PAVIMENTO, 28, 44, '#3a2830');
+  for (let x = 316; x < 366; x += 8) t.rett(x, 119, 3, PAVIMENTO - 119, '#7a6a72');
+  for (let y = 130; y < PAVIMENTO; y += 12) t.rett(312, y, 56, 3, '#8d7c82');
+  t.poligono([[298, 52], [382, 52], [392, 66], [288, 66]], '#b8383c'); for (let x = 288, i = 0; x < 392; x += 13, i++) t.poligono([[x, 66], [x + 13, 66], [x + 7, 74]], i % 2 ? '#f0d8ac' : '#b8383c');
+  t.rett(292, 66, 3, 14, '#8a5a3a'); t.rett(385, 66, 3, 14, '#8a5a3a');
+  for (const x of [-48, 196, 440, 684]) {     // colonne: in cima reggono il tendone a strisce
+    t.rett(x + 8, -150, 24, PAVIMENTO + 150, P); t.rett(x + 8, -150, 5, PAVIMENTO + 150, O); t.rett(x + 27, -150, 5, PAVIMENTO + 150, L);
+    for (const dx of [16, 21]) t.rett(x + dx, -140, 1, PAVIMENTO + 120, O);
+    for (const [y, a] of [[PAVIMENTO - 12, 12], [-160, 10]]) { t.rett(x + 2, y, 36, a, P); t.rett(x + 2, y, 36, 2, L); t.rett(x + 2, y + a - 2, 36, 2, O); }
+  }
+  for (const x of [-132, 104, 548, 784]) {    // drappi con la maschera che ride
+    t.rett(x - 3, 118, 34, 3, '#8a5a3a');
+    t.poligono([[x, 121], [x + 27, 121], [x + 27, 168], [x + 14, 176], [x, 168]], '#b8383c'); t.rett(x, 121, 4, 48, '#862a34');
+    t.ellisse(x + 14, 143, 8, 9, '#f0d8ac'); t.rett(x + 10, 140, 2, 3, '#862a34'); t.rett(x + 17, 140, 2, 3, '#862a34'); t.poligono([[x + 9, 146], [x + 19, 146], [x + 14, 151]], '#862a34');
+  }
+  // La sabbia: strisce larghe, segni di passi e qualche sasso
+  const SABBIA = ['#e3bf84', '#dab478', '#ebcb94'];
+  t.rett(SINISTRA, PAVIMENTO, TUTTA, FONDO - PAVIMENTO, SABBIA[0]);
+  t.rett(SINISTRA, PAVIMENTO, TUTTA, 6, '#b98f5c');              // l'ombra corta del muro: il sole è alto
+  for (let i = 0; i < 90; i++) { const x = SINISTRA + caso(TUTTA), y = PAVIMENTO + 10 + caso(FONDO - PAVIMENTO - 14), l = 30 + caso(80); t.rett(x, y, l, 2, SABBIA[1 + caso(2)]); t.rett(x + 6, y + 2, l - 14, 1, SABBIA[1 + caso(2)]); }
+  for (let i = 0; i < 130; i++) { const x = SINISTRA + caso(TUTTA), y = PAVIMENTO + 9 + caso(FONDO - PAVIMENTO - 12); t.rett(x, y, 3, 2, '#c89c62'); t.rett(x, y + 2, 3, 1, '#f4dcae'); }
+  for (let i = 0; i < 34; i++) { const x = SINISTRA + caso(TUTTA), y = PAVIMENTO + 9 + caso(FONDO - PAVIMENTO - 12); t.rett(x, y, 4, 3, '#a07e62'); t.rett(x, y, 3, 1, '#d2b494'); }
+  for (let i = 0; i < 40; i++) t.rett(SINISTRA + caso(TUTTA), PAVIMENTO + 8 + caso(FONDO - PAVIMENTO - 10), 3, 2, ['#d8574a', '#f4ead0', '#d8574a'][caso(3)]);   // petali lanciati dagli spalti
+  salva('sfondo-medio-arena', t);
+}
+{ // 3. Vicino: i pali della porta da cui si entra e le teste di chi guarda da vicino
+  const t = new Parete(LARGO + 20, ALTO, 0), S = '#4a2c30', L = '#7a4a40';
+  for (const [x, l] of [[0, 28], [LARGO - 8, 28]]) { t.rett(x, -SOPRA, l, ALTO + SOPRA, S); t.rett(x ? x : l - 3, -SOPRA, 3, ALTO + SOPRA, L); for (let y = 190; y > -SOPRA; y -= 96) { t.rett(x ? x - 4 : 0, y, l + 4, 9, S); t.rett(x ? x - 4 : 0, y, l + 4, 2, L); } }
+  for (const [x, y, r, k] of [[22, 250, 15, 0], [58, 256, 12, 1], [94, 262, 11, 0], [606, 262, 11, 0], [642, 255, 13, 1], [680, 249, 15, 0]]) {
+    t.ellisse(x, y - r, r * 0.62, r * 0.66, S); t.ellisse(x, y + r * 0.6, r * 1.15, r, S);
+    if (k) { t.linea(x + r, y, x + r + 4, y - r * 2, S, 4); t.rett(x + r + 1, y - r * 2 - 4, 7, 6, S); }
+  }
+  salva('sfondo-vicino-arena', t);
+}
+
+/* ---------------------------------------------------------------------
    Effetti
    --------------------------------------------------------------------- */
 function striscia(nome, l, a, disegni) {
@@ -800,6 +1022,13 @@ striscia('vampata', 48, 64, [18, 38, 56, 50, 30].map((h, i) => t => {
     const a = h * k, s = i % 2 ? 3 : -3, base = i === 4 ? 40 : 62;
     t.poligono([[24 - r, base], [24 - r - 1, base - a * 0.45], [24 - r * 0.5 + s, base - a * 0.6], [24 - r * 0.3, base - a * 0.95], [24 + s * 0.6, base - a * 0.7], [24 + r * 0.45, base - a], [24 + r * 0.6 + s, base - a * 0.5], [24 + r, base - a * 0.55], [24 + r, base]], c);
   }
+}));
+// Rete: si apre a ventaglio e ricade su chi colpisce
+striscia('rete', 56, 48, [0.45, 0.8, 1, 1, 1].map((k, i) => t => {
+  const giu = [0, 2, 5, 9, 10][i], l = 25 * k, a = 14 * k, c = i > 3 ? '#a89a78' : '#e6dcc0', P = (u, v) => [28 + u * l * (0.55 + 0.45 * v), 6 + giu + (v * 2 - Math.abs(u) * v * 0.3) * a];
+  for (let u = -1; u <= 1.01; u += 0.4) t.linea(...P(u * 0.5, 0), ...P(u, 1), c);
+  for (const v of [0, 0.34, 0.67, 1]) for (let u = -1; u < 0.99; u += 0.2) t.linea(...P(u * (0.5 + v / 2), v), ...P((u + 0.2) * (0.5 + v / 2), v), c);
+  for (let u = -1; u <= 1.01; u += 0.4) { const [x, y] = P(u, 1); t.rett(x - 1, y - 1, 3, 3, '#7a6a72'); }
 }));
 striscia('impatto', 40, 40, [6, 14, 18, 19].map((r, i) => t => {
   for (let k = 0; k < 8; k++) {
@@ -861,6 +1090,8 @@ const ICONE = [
   /* matita */ ['.............', '.........rr..', '........oorr.', '.......yyoor.', '......yywyo..', '.....yywyo...', '....yywyo....', '...yywyo.....', '..myyyo......', '..mmyo.......', '..kmm........', '.............', '.............'],
   /* provoca: guardate me */ ['.............', '.r...rrr...r.', '..r..rrr..r..', '.....rrr.....', '.....rrr.....', '.rr..rrr..rr.', '.....rrr.....', '......r......', '..r.......r..', '.r...rrr...r.', '.....rrr.....', '.....rrr.....', '.............'],
   /* granito: un masso */ ['.............', '.............', '....wwwww....', '...wgggggd...', '..wggggdggd..', '.wgggggdgggd.', '.wggggdggggd.', '.gggggdggggd.', '.ggdggggggdd.', '.gggdgggggdd.', '..ddddddddd..', '.............', '.............'],
+  /* pubblico: il pollice in su */ ['......yy.....', '.....yyyo....', '.....yyyo....', '....yyyyo....', '...yyyyyyyyy.', 'bb.yyyyyyyyyo', 'bb.yywyyyyyo.', 'bb.yywyyyyyyo', 'bb.yywyyyyyo.', 'bb.yyyyyyyyo.', 'bb..yyyyyyo..', '.....ooooo...', '.............'],
+  /* sfida: due lame incrociate */ ['ww.........ww', 'wgw.......wgw', '.wgw.....wgw.', '..wgw...wgw..', '...wgw.wgw...', '....wgwgw....', '.....wgw.....', '....wgwgw....', '.r.wgw.wgw.r.', '.rrgw...wgrr.', '..rr.....rr..', '.mmrr...rrmm.', 'mm.........mm'],
 ];
 Object.assign(COLORI, { p: '#7a5fe0', l: '#c4b4ff' });
 striscia('icone', 13, 13, ICONE.map(r => t => t.scritta(0, 0, r, COLORI)));

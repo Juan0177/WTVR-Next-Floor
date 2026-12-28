@@ -118,7 +118,8 @@ salva('piano-fucina', fucina);
 // Si appende al piano del boss battuto
 for (const [nome, stoffa, scura, segno] of [
   ['cripta', '#4f78c0', '#3a5a98', ['h.h.h', 'hhhhh', 'hhhhh', '.....', 'hhhhh']],
-  ['fucina', '#c8503a', '#983a30', ['hhhhh', 'hhhhh', '..h..', '..h..', '..h..']]]) {
+  ['fucina', '#c8503a', '#983a30', ['hhhhh', 'hhhhh', '..h..', '..h..', '..h..']],
+  ['arena', '#c8862e', '#94601f', ['..h..', '.hhh.', 'hhhhh', '.hhh.', '.h.h.']]]) {
   const s = new Tela(18, 32);
   s.pezzo(NERO, q => { q.poligono([[3, 4], [14, 4], [14, 29], [9, 24], [8, 24], [3, 29]], stoffa); q.rett(3, 4, 2, 23, scura); });
   s.pezzo(NERO, q => q.rett(1, 2, 16, 2, '#d8b484'));
@@ -158,3 +159,20 @@ const lampione = new Tela(14, 38);
 lampione.pezzo(NERO, q => { q.rett(6, 13, 2, 23, '#4a4e68'); q.rett(4, 35, 6, 2, '#4a4e68'); q.rett(3, 4, 8, 9, '#ffd27a'); q.rett(2, 2, 10, 2, '#4a4e68'); });
 lampione.rett(5, 6, 4, 5, '#fff6c8');
 salva('lampione', lampione);
+
+// I piani dell'Arena: pietra color sabbia, un arco per finestra e le bandierine
+const arena = new Tela(112, 56), CALCE = ['#c9a57c', '#bf9b74', '#d3b088'];
+arena.rett(6, 0, 100, 56, '#86654c');
+for (let r = 0; r < 7; r++) for (let k = -1; k < 8; k++) {
+  const da = Math.max(6, 6 + k * 15 + (r % 2) * 7), fino = Math.min(106, 6 + k * 15 + (r % 2) * 7 + 14);
+  if (fino > da) arena.rett(da, r * 8, fino - da, 7, CALCE[caso(3)]);
+}
+arena.rett(6, 0, 7, 56, '#977455'); arena.rett(101, 0, 5, 56, '#efd6aa'); arena.rett(5, 0, 1, 56, NERO); arena.rett(106, 0, 1, 56, NERO);
+arena.pezzo(NERO, q => { q.rett(1, 46, 110, 9, '#d8b88c'); q.rett(1, 46, 110, 2, '#f4dfb4'); q.rett(1, 53, 110, 2, '#a07c5a'); });
+for (let x = 4, i = 0; x < 106; x += 9, i++) arena.poligono([[x, 48], [x + 7, 48], [x + 3, 52]], i % 2 ? '#b8383c' : '#3f7aa8');
+for (const x of [32, 68]) {
+  arena.pezzo(NERO, q => { q.ellisse(x + 5.5, 13, 9, 8, '#efd6aa'); q.rett(x - 3, 13, 18, 21, '#efd6aa'); });
+  arena.pezzo(NERO, q => q.rett(x, 14, 12, 20, '#4a3440'));
+  arena.rett(x + 5, 14, 2, 20, NERO); arena.rett(x, 23, 12, 1, NERO);
+}
+salva('piano-arena', arena);
