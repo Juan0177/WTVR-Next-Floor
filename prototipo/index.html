@@ -27,6 +27,12 @@ const DATI = {
     energiaBase: 10,           // guadagno per ogni attacco base
     energiaSkill: 15,          // guadagno per ogni skill
     energiaColpoSubito: 5,     // guadagno per ogni colpo subito da Lui o da Lei
+    // Intesa: +1 ogni volta che uno sfrutta ciò che ha preparato l'altro (combo). Riparte da 0 a ogni scontro
+    intesaMassima: 5,
+    intesaDanno: 0.06,         // danno in più di Lui e Lei per ogni livello
+    intesaUlti: 0.15,          // danno in più della ulti per ogni livello, al posto di intesaDanno. La ulti la azzera
+    energiaCombo: 5,           // energia in più a ogni combo
+    moltSbilanciato: 1.5,      // colpo di Lei su un nemico sbilanciato da Lui
     fuocoDanno: 10,            // danno a inizio turno di chi è in fiamme
     fuocoDurata: 2,            // in turni del nemico
     critProbabilita: 0.10,     // solo Lui e Lei fanno critici: il danno previsto dei nemici è esatto
@@ -41,22 +47,26 @@ const DATI = {
   // Il danno di ogni colpo è: attacco x molt
   personaggi: {
     lui: { vita: 120, attacco: 20, velocita: 100, colore: '#b9482f',
-           skill: ['fendente', 'affondo', 'spazzata', 'guardia'] },
+           skill: ['fendente', 'affondo', 'spazzata'], passiva: 'guardia' },
     lei: { vita: 80,  attacco: 16, velocita: 120, colore: '#99640c',
-           skill: ['freccia', 'marchio', 'frecciaGelida', 'copertura'] },
+           skill: ['freccia', 'marchio', 'frecciaGelida'], passiva: 'copertura' },
   },
 
-  // bersaglio: 'nemico' (se ne sceglie uno), 'tutti', 'nessuno'
+  // skill: la prima è l'attacco base. bersaglio: 'nemico' (se ne sceglie uno) oppure 'tutti'
   skill: {
     fendente:  { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 1.0 },
     affondo:   { costo: 1, bersaglio: 'nemico', molt: 1.7, moltMarchiato: 2, consumaMarchio: true },
-    spazzata:  { costo: 1, bersaglio: 'tutti', molt: 1.0 },
-    guardia:   { costo: 1, bersaglio: 'nessuno', postura: 'guardia' },
+    spazzata:  { costo: 1, bersaglio: 'tutti', molt: 1.0, sbilancia: true },
 
     freccia:       { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 1.0 },
     marchio:       { costo: 1, bersaglio: 'nemico', molt: 0.5, marchia: true },
     frecciaGelida: { costo: 1, bersaglio: 'nemico', molt: 1.25, ritardo: 40 },   // ritardo: 100 = un round intero
-    copertura:     { costo: 1, bersaglio: 'nessuno', postura: 'copertura', moltRisposta: 1.0 },
+  },
+
+  // Scattano da sole una volta, poi si ricaricano all'inizio del turno di chi le possiede
+  passive: {
+    guardia:   {},
+    copertura: { molt: 0.6 },
   },
 
   // Si lanciano in qualsiasi momento, anche tra i turni nemici, e non consumano il turno.
@@ -98,35 +108,35 @@ const DATI = {
   // vita e danno moltiplicano i valori base di tutti i nemici del gruppo
   piani: [
     { gruppi: [
-      { nemici: ['scheletro', 'scheletro'],            vita: 1.0, danno: 1.0 },
-      { nemici: ['scheletro', 'arciere'],              vita: 1.1, danno: 1.0 },
-      { nemici: ['arciere', 'arciere'],                vita: 1.2, danno: 0.8 },
-      { nemici: ['bruto'],                             vita: 1.7, danno: 0.8 },
-      { nemici: ['spettro', 'scheletro'],              vita: 1.1, danno: 1.0 },
+      { nemici: ['scheletro', 'scheletro'],            vita: 1.3, danno: 1.0 },
+      { nemici: ['scheletro', 'arciere'],              vita: 1.4, danno: 1.0 },
+      { nemici: ['arciere', 'arciere'],                vita: 1.6, danno: 0.8 },
+      { nemici: ['bruto'],                             vita: 2.2, danno: 0.8 },
+      { nemici: ['spettro', 'scheletro'],              vita: 1.4, danno: 1.0 },
     ] },
     { gruppi: [
-      { nemici: ['scheletro', 'scheletro', 'arciere'], vita: 1.0, danno: 1.0 },
-      { nemici: ['scheletro', 'scheletro', 'scheletro'], vita: 1.0, danno: 1.0 },
-      { nemici: ['bruto', 'scheletro'],                vita: 1.3, danno: 1.0 },
-      { nemici: ['arciere', 'scheletro', 'arciere'],   vita: 1.0, danno: 0.8 },
-      { nemici: ['scheletro', 'scheletro', 'negromante'], vita: 0.9, danno: 1.0 },
-      { nemici: ['spettro', 'arciere', 'spettro'],     vita: 1.0, danno: 0.7 },
+      { nemici: ['scheletro', 'scheletro', 'arciere'], vita: 1.2, danno: 1.0 },
+      { nemici: ['scheletro', 'scheletro', 'scheletro'], vita: 1.2, danno: 1.0 },
+      { nemici: ['bruto', 'scheletro'],                vita: 1.6, danno: 1.0 },
+      { nemici: ['arciere', 'scheletro', 'arciere'],   vita: 1.2, danno: 0.8 },
+      { nemici: ['scheletro', 'scheletro', 'negromante'], vita: 1.1, danno: 1.0 },
+      { nemici: ['spettro', 'arciere', 'spettro'],     vita: 1.2, danno: 0.7 },
     ] },
     { gruppi: [
-      { nemici: ['bruto', 'arciere'],                  vita: 1.5, danno: 1.3 },
-      { nemici: ['bruto', 'bruto'],                    vita: 1.4, danno: 1.0 },
-      { nemici: ['scheletro', 'scheletro', 'scheletro'], vita: 1.2, danno: 1.1 },
-      { nemici: ['arciere', 'bruto', 'arciere'],       vita: 1.1, danno: 1.0 },
-      { nemici: ['bruto', 'negromante'],               vita: 1.7, danno: 1.3 },
-      { nemici: ['spettro', 'spettro', 'spettro'],     vita: 1.0, danno: 0.9 },
+      { nemici: ['bruto', 'arciere'],                  vita: 1.7, danno: 1.3 },
+      { nemici: ['bruto', 'bruto'],                    vita: 1.6, danno: 1.0 },
+      { nemici: ['scheletro', 'scheletro', 'scheletro'], vita: 1.4, danno: 1.1 },
+      { nemici: ['arciere', 'bruto', 'arciere'],       vita: 1.3, danno: 1.0 },
+      { nemici: ['bruto', 'negromante'],               vita: 2.0, danno: 1.3 },
+      { nemici: ['spettro', 'spettro', 'spettro'],     vita: 1.2, danno: 0.9 },
     ] },
     { gruppi: [
-      { nemici: ['scheletro', 'bruto', 'arciere'],     vita: 1.0, danno: 1.0 },
-      { nemici: ['bruto', 'scheletro', 'bruto'],       vita: 0.9, danno: 1.0 },
-      { nemici: ['scheletro', 'bruto', 'scheletro'],   vita: 1.0, danno: 1.0 },
-      { nemici: ['bruto', 'bruto', 'arciere'],         vita: 0.9, danno: 1.0 },
-      { nemici: ['bruto', 'spettro', 'negromante'],    vita: 1.0, danno: 1.1 },
-      { nemici: ['scheletro', 'arciere', 'negromante'], vita: 1.2, danno: 1.1 },
+      { nemici: ['scheletro', 'bruto', 'arciere'],     vita: 1.2, danno: 1.0 },
+      { nemici: ['bruto', 'scheletro', 'bruto'],       vita: 1.0, danno: 1.0 },
+      { nemici: ['scheletro', 'bruto', 'scheletro'],   vita: 1.2, danno: 1.0 },
+      { nemici: ['bruto', 'bruto', 'arciere'],         vita: 1.0, danno: 1.0 },
+      { nemici: ['bruto', 'spettro', 'negromante'],    vita: 1.2, danno: 1.1 },
+      { nemici: ['scheletro', 'arciere', 'negromante'], vita: 1.4, danno: 1.1 },
     ] },
     { gruppi: [
       { nemici: ['guardiano'],                         vita: 1.0, danno: 1.0 },
@@ -151,6 +161,8 @@ const DATI = {
     criticoEnergia: { energia: 8 },
     ultiEco:        { energia: 40 },
     cenere:         { cura: 8, richiede: ['incendio', 'frecceFuoco'] },
+    intesaIniziale: { livelli: 2 },
+    comboCura:      { cura: 6 },
   },
 
   // Tempi delle animazioni in millisecondi (con x2 si dimezzano)
@@ -173,14 +185,16 @@ const TESTI = {
     skill: {
       fendente:      { nome: 'Slash', testo: '{danno} damage.' },
       affondo:       { nome: 'Lunge', testo: '{danno} damage, x{moltMarchiato} if marked. Uses up the mark.' },
-      spazzata:      { nome: 'Sweep', testo: '{danno} damage to all enemies.' },
-      guardia:       { nome: 'Guard', testo: 'Takes the hits aimed at Her until his next turn.' },
+      spazzata:      { nome: 'Sweep', testo: '{danno} damage to all enemies and staggers them: Her next hit on each deals x{moltSbilanciato}.' },
       freccia:       { nome: 'Arrow', testo: '{danno} damage.' },
       marchio:       { nome: 'Mark', testo: '{danno} damage and marks the target.' },
       frecciaGelida: { nome: 'Frost Arrow', testo: '{danno} damage and delays its turn.' },
-      copertura:     { nome: 'Cover', testo: 'If He is hit, she answers for {dannoRisposta} damage. Until her next turn.' },
     },
-    ulti: { fuocoIncrociato: { nome: 'Crossfire', testo: '{danno} damage to a marked enemy, at any time. Uses up the mark.' } },
+    passive: {
+      guardia:   { nome: 'Guard', testo: 'Takes the first hit aimed at Her. Recharges on his turn.' },
+      copertura: { nome: 'Cover', testo: 'The first time He is hit, she answers for {danno} damage. Recharges on her turn.' },
+    },
+    ulti: { fuocoIncrociato: { nome: 'Crossfire', testo: '{danno} damage to a marked enemy, at any time. Uses up the mark and all Sync.' } },
     nemici: {                                 // breve: nome nella barra dei turni sugli schermi stretti
       scheletro: { nome: 'Skeleton', breve: 'Skel.' },
       arciere:   { nome: 'Archer', breve: 'Archer' },
@@ -203,22 +217,24 @@ const TESTI = {
       curaCombinata:  { nome: 'Healing Fire', testo: 'Crossfire heals both for {cura}.' },
       piuCritico:     { nome: 'Keen Eye', testo: '+{percento}% critical hit chance.' },
       piuPunti:       { nome: 'Reserve', testo: 'Maximum skill points go up to {massimo}.' },
-      baluardo:       { nome: 'Bulwark', testo: 'While on Guard, He takes half damage.' },
+      baluardo:       { nome: 'Bulwark', testo: 'When He protects Her, he takes half damage.' },
       frecceFuoco:    { nome: 'Fire Arrows', testo: 'Cover arrows ignite the target: {fuocoDanno} damage at the start of its turn, for {fuocoDurata} turns.' },
       spazzataForte:  { nome: 'Harvest', testo: 'Sweep deals x{molt} damage to marked enemies, without using up the mark.' },
       criticoEnergia: { nome: 'Adrenaline', testo: 'Critical hits give {energia} energy.' },
       ultiEco:        { nome: 'Echo', testo: 'If Crossfire kills, you get {energia} energy back.' },
       cenere:         { nome: 'Warm Ashes', testo: 'When a burning enemy dies, both heal for {cura}.' },
+      intesaIniziale: { nome: 'In Step', testo: 'Every fight starts with {livelli} Sync.' },
+      comboCura:      { nome: 'Side by Side', testo: 'Each combo heals both for {cura}.' },
     },
     motivi: { turno: 'Not their turn', punti: 'Not enough points', adesso: 'Not available right now', aTerra: '{chi} is down',
               energia: 'Not charged yet', marchio: 'No marked enemy' },
-    stati: { aTerra: 'Down', guardia: 'Guard', copertura: 'Cover', marchiato: 'Marked', fuoco: 'Burning {turni}', carico: 'Charged',
+    stati: { aTerra: 'Down', guardia: 'Guard', copertura: 'Cover', marchiato: 'Marked', sbilanciato: 'Staggered', fuoco: 'Burning {turni}', carico: 'Charged',
              riduzione: 'Damage taken x{molt}' },
     ui: {
       titolo: 'Combat prototype', lingua: 'Language', piano: 'Floor {piano}/{totale}', round: 'Round {round}', buff: 'Buffs {numero}',
       nessunBuff: 'No buffs', velocita: 'Double speed', auto: 'Auto', autoNo: 'Not available against the guardian',
-      turni: 'Who acts now and the next {numero} actions', punti: 'Skill points {punti}/{massimo}', turnoDi: 'Turn: {chi}',
-      colpisceTutti: 'Hits everyone', subira: 'takes {danno}', aChi: 'to {chi}', poi: 'then', protegge: '(protects {chi})',
+      turni: 'Who acts now and the next {numero} actions', punti: 'Skill points {punti}/{massimo}', intesa: 'Sync {livello}/{massimo}', combo: 'Combo! Sync {livello}: +{percento}% damage for both.',
+      colpisceTutti: 'Hits everyone', passiva: 'Passive', subira: 'takes {danno}', aChi: 'to {chi}', poi: 'then', protegge: '(protects {chi})',
       ultiPronta: 'Ready', ultiChiesta: 'Pick the target in a moment', ultiAuto: 'With Auto on, the ultimate fires by itself.',
       scegliMossa: '{chi}: choose a move.', primaMossa: 'First choose a move below, then tap the enemy.',
       scegliBersaglio: '{mossa}: tap the enemy to hit.', nonMarchiato: '{mossa}: this enemy is not marked.', bloccata: '{mossa}: {motivo}.',
@@ -237,14 +253,16 @@ const TESTI = {
     skill: {
       fendente:      { nome: 'Fendente', testo: '{danno} danni.' },
       affondo:       { nome: 'Affondo', testo: '{danno} danni, x{moltMarchiato} se è marchiato. Consuma il marchio.' },
-      spazzata:      { nome: 'Spazzata', testo: '{danno} danni a tutti i nemici.' },
-      guardia:       { nome: 'Guardia', testo: 'Subisce lui i colpi diretti a Lei, fino al suo prossimo turno.' },
+      spazzata:      { nome: 'Spazzata', testo: '{danno} danni a tutti e li sbilancia: il prossimo colpo di Lei su ognuno fa x{moltSbilanciato}.' },
       freccia:       { nome: 'Freccia', testo: '{danno} danni.' },
       marchio:       { nome: 'Marchio', testo: '{danno} danni e marchia il bersaglio.' },
       frecciaGelida: { nome: 'Freccia gelida', testo: '{danno} danni e ritarda il suo turno.' },
-      copertura:     { nome: 'Copertura', testo: 'Se Lui viene colpito, risponde con {dannoRisposta} danni. Fino al suo prossimo turno.' },
     },
-    ulti: { fuocoIncrociato: { nome: 'Fuoco incrociato', testo: '{danno} danni a un marchiato, in qualsiasi momento. Consuma il marchio.' } },
+    passive: {
+      guardia:   { nome: 'Guardia', testo: 'Subisce lui il primo colpo diretto a Lei. Si ricarica al suo turno.' },
+      copertura: { nome: 'Copertura', testo: 'La prima volta che Lui viene colpito, risponde con {danno} danni. Si ricarica al suo turno.' },
+    },
+    ulti: { fuocoIncrociato: { nome: 'Fuoco incrociato', testo: '{danno} danni a un marchiato, in qualsiasi momento. Consuma il marchio e tutta l\'Intesa.' } },
     nemici: {
       scheletro: { nome: 'Scheletro', breve: 'Schel.' },
       arciere:   { nome: 'Arciere', breve: 'Arciere' },
@@ -267,22 +285,24 @@ const TESTI = {
       curaCombinata:  { nome: 'Fuoco che cura', testo: 'Fuoco incrociato cura entrambi di {cura}.' },
       piuCritico:     { nome: 'Occhio fino', testo: '+{percento}% di probabilità di critico.' },
       piuPunti:       { nome: 'Riserva', testo: 'Il massimo di punti abilità sale a {massimo}.' },
-      baluardo:       { nome: 'Baluardo', testo: 'Mentre è in Guardia, Lui subisce metà danni.' },
+      baluardo:       { nome: 'Baluardo', testo: 'Quando Lui protegge Lei, subisce metà danni.' },
       frecceFuoco:    { nome: 'Frecce di fuoco', testo: 'Le frecce di Copertura incendiano il bersaglio: {fuocoDanno} danni a inizio turno, per {fuocoDurata} turni.' },
       spazzataForte:  { nome: 'Mietitura', testo: 'Spazzata infligge danno x{molt} ai marchiati, senza consumare il marchio.' },
       criticoEnergia: { nome: 'Adrenalina', testo: 'I critici danno {energia} energia.' },
       ultiEco:        { nome: 'Eco', testo: 'Se Fuoco incrociato uccide, recuperi {energia} energia.' },
       cenere:         { nome: 'Cenere calda', testo: 'Quando muore un nemico in fiamme, entrambi recuperano {cura} di vita.' },
+      intesaIniziale: { nome: 'A tempo', testo: 'Ogni scontro inizia con {livelli} livelli di Intesa.' },
+      comboCura:      { nome: 'Fianco a fianco', testo: 'Ogni combo cura entrambi di {cura}.' },
     },
     motivi: { turno: 'Non è il suo turno', punti: 'Punti insufficienti', adesso: 'Non si può usare adesso', aTerra: '{chi} è a terra',
               energia: 'Energia non ancora carica', marchio: 'Nessun nemico marchiato' },
-    stati: { aTerra: 'A terra', guardia: 'Guardia', copertura: 'Copertura', marchiato: 'Marchiato', fuoco: 'In fiamme {turni}', carico: 'Carico',
+    stati: { aTerra: 'A terra', guardia: 'Guardia', copertura: 'Copertura', marchiato: 'Marchiato', sbilanciato: 'Sbilanciato', fuoco: 'In fiamme {turni}', carico: 'Carico',
              riduzione: 'Danni subiti x{molt}' },
     ui: {
       titolo: 'Prototipo di combattimento', lingua: 'Lingua', piano: 'Piano {piano}/{totale}', round: 'Round {round}', buff: 'Buff {numero}',
       nessunBuff: 'Nessun buff', velocita: 'Velocità doppia', auto: 'Auto', autoNo: 'Non disponibile contro il guardiano',
-      turni: 'Chi agisce ora e le prossime {numero} azioni', punti: 'Punti abilità {punti}/{massimo}', turnoDi: 'Turno di {chi}',
-      colpisceTutti: 'Colpisce tutti', subira: 'subirà {danno}', aChi: 'a {chi}', poi: 'poi', protegge: '(protegge {chi})',
+      turni: 'Chi agisce ora e le prossime {numero} azioni', punti: 'Punti abilità {punti}/{massimo}', intesa: 'Intesa {livello}/{massimo}', combo: 'Combo! Intesa {livello}: +{percento}% danni per entrambi.',
+      colpisceTutti: 'Colpisce tutti', passiva: 'Passiva', subira: 'subirà {danno}', aChi: 'a {chi}', poi: 'poi', protegge: '(protegge {chi})',
       ultiPronta: 'Carica', ultiChiesta: 'Tra un attimo scegli il bersaglio', ultiAuto: 'Con Auto attivo la ulti parte da sola.',
       scegliMossa: 'Tocca a {chi}: scegli una mossa.', primaMossa: 'Prima scegli una mossa qui sotto, poi tocca il nemico.',
       scegliBersaglio: '{mossa}: tocca il nemico da colpire.', nonMarchiato: '{mossa}: questo nemico non è marchiato.', bloccata: '{mossa}: {motivo}.',
@@ -358,10 +378,18 @@ function creaRegole(D) {
     if (s.energia !== prima) ev.push({ tipo: 'energia', energia: s.energia });
   }
 
+  function combo(s, ev) {
+    s.intesa = Math.min(G.intesaMassima, s.intesa + 1);
+    ev.push({ tipo: 'combo', intesa: s.intesa });
+    cambiaEnergia(s, ev, G.energiaCombo);
+    if (ha(s, 'comboCura')) for (const e of vivi(s.eroi)) cura(ev, e, D.buff.comboCura.cura);
+  }
+  const moltIntesa = s => 1 + s.intesa * G.intesaDanno;
+
   // --- Run e piani -----------------------------------------------------
   function nuovaRun(seme) {
     const s = { seme: seme | 0, piano: 0, gruppo: 0, buff: [], offerta: [], roundPrecedenti: 0, contatore: 0,
-                nemici: [], punti: 0, energia: 0, basePotenziata: false, tempo: 0, attore: null, fase: 'avanza' };
+                nemici: [], punti: 0, energia: 0, intesa: 0, basePotenziata: false, tempo: 0, attore: null, fase: 'avanza' };
     s.eroi = Object.entries(D.personaggi).map(([id, p]) => ({
       id, tipo: id, lato: 'eroi', pv: p.vita, pvMax: p.vita, attacco: p.attacco, velocita: p.velocita,
     }));
@@ -377,9 +405,10 @@ function creaRegole(D) {
     s.attore = null;
     s.punti = G.puntiIniziali;
     s.basePotenziata = false;
+    s.intesa = ha(s, 'intesaIniziale') ? D.buff.intesaIniziale.livelli : 0;
     s.offerta = [];
     s.fase = 'avanza';
-    for (const e of s.eroi) Object.assign(e, { attesa: intervallo(e), guardia: false, copertura: false });
+    for (const e of s.eroi) Object.assign(e, { attesa: intervallo(e), guardia: false, copertura: false, [D.personaggi[e.id].passiva]: true });
     for (const tipo of gruppo(s).nemici) creaNemico(s, tipo);
   }
 
@@ -392,7 +421,7 @@ function creaRegole(D) {
       id: 'n' + (++s.contatore), tipo, lato: 'nemici', evocato,
       lettera: ripetuto ? String.fromCharCode(65 + numeroUguali % 26) : null,   // distingue i nemici uguali
       pv, pvMax: pv, attacco: d.attacco * p.danno, velocita: d.velocita,
-      marchiato: false, fuoco: 0, inCarica: false, turni: 0, mira: null,
+      marchiato: false, sbilanciato: false, fuoco: 0, inCarica: false, turni: 0, mira: null,
     };
     n.attesa = intervallo(n);
     scegliMira(s, n);
@@ -431,8 +460,8 @@ function creaRegole(D) {
     s.attore = u.id;
 
     if (u.lato === 'eroi') {
-      if (u.guardia) cambia(ev, u, { guardia: false });
-      if (u.copertura) cambia(ev, u, { copertura: false });
+      const passiva = D.personaggi[u.id].passiva;
+      if (!u[passiva]) cambia(ev, u, { [passiva]: true });
       ev.push({ tipo: 'turno', id: u.id });
       s.fase = 'azione';
       return ev;
@@ -528,8 +557,10 @@ function creaRegole(D) {
   function dannoSkill(s, eroe, idSkill, bersaglio) {
     const k = mossa(idSkill);
     if (!k.molt) return 0;
-    let danno = (k.combinata ? s.eroi.reduce((t, e) => t + e.attacco, 0) : eroe.attacco) * k.molt;
+    let danno = (k.combinata ? s.eroi.reduce((t, e) => t + e.attacco, 0) : eroe.attacco) * k.molt *
+      (k.combinata ? 1 + s.intesa * G.intesaUlti : moltIntesa(s));
     if (bersaglio) {
+      if (bersaglio.sbilanciato && eroe && eroe.id === 'lei') danno *= G.moltSbilanciato;
       if (bersaglio.marchiato && k.moltMarchiato) danno *= k.moltMarchiato;
       if (bersaglio.marchiato && idSkill === 'spazzata' && ha(s, 'spazzataForte')) danno *= D.buff.spazzataForte.molt;
       if (bersaglio.inCarica && idSkill === 'frecciaGelida' && ha(s, 'geloCarica')) danno *= D.buff.geloCarica.molt;
@@ -568,7 +599,6 @@ function creaRegole(D) {
 
   function bersagliValidi(s, idSkill) {
     const k = mossa(idSkill);
-    if (k.bersaglio === 'nessuno') return [];
     return vivi(s.nemici).filter(n => !k.soloMarchiati || n.marchiato);
   }
 
@@ -587,7 +617,6 @@ function creaRegole(D) {
     cambiaEnergia(s, ev, k.guadagno ? G.energiaBase : G.energiaSkill);
     if (k.guadagno) { cambiaPunti(s, ev, k.guadagno); s.basePotenziata = false; }
 
-    if (k.postura) cambia(ev, eroe, { [k.postura]: true });
     if (idSkill === 'marchio' && ha(s, 'doppioMarchio')) {
       const secondo = secondoMarchio(s, bersagli[0]);
       if (secondo) bersagli = [...bersagli, secondo];
@@ -595,8 +624,12 @@ function creaRegole(D) {
 
     for (const b of bersagli) {
       if (b.pv <= 0) continue;                // può essere già morto per un'esplosione
+      const sfruttaMarchio = b.marchiato && k.consumaMarchio, sfruttaSbilanciato = b.sbilanciato && eroe.id === 'lei';
       colpoEroe(s, b, dannoSkill(s, eroe, idSkill, b), ev);
+      if (sfruttaMarchio || sfruttaSbilanciato) combo(s, ev);
       if (b.pv <= 0) continue;
+      if (sfruttaSbilanciato) cambia(ev, b, { sbilanciato: false });
+      if (k.sbilancia) cambia(ev, b, { sbilanciato: true });
       if (k.consumaMarchio && b.marchiato) cambia(ev, b, { marchiato: false });
       if (k.marchia) cambia(ev, b, { marchiato: true });
       if (k.ritardo) { b.attesa += k.ritardo; ev.push({ tipo: 'ritardo', id: b.id }); }
@@ -614,6 +647,8 @@ function creaRegole(D) {
     const ev = [{ tipo: 'ulti', ulti: id, bersagli: [b.id] }];
     cambiaEnergia(s, ev, -k.energia);
     colpoEroe(s, b, dannoSkill(s, null, id, b), ev);
+    s.intesa = 0;
+    ev.push({ tipo: 'intesa', intesa: 0 });
     if (b.pv > 0 && k.consumaMarchio) cambia(ev, b, { marchiato: false });
     if (b.pv <= 0 && ha(s, 'ultiEco')) cambiaEnergia(s, ev, D.buff.ultiEco.energia);
     if (ha(s, 'curaCombinata')) for (const e of vivi(s.eroi)) cura(ev, e, D.buff.curaCombinata.cura);
@@ -650,12 +685,20 @@ function creaRegole(D) {
     const scelta = inutile ? a.riserva : id;
     return { id: scelta, ...D.azioniNemici[scelta] };
   }
-  const protetta = (s, b) => b.id === 'lei' && unita(s, 'lui').pv > 0 && unita(s, 'lui').guardia;
+  const dannoNemico = (s, n, a, protegge) =>
+    Math.round(n.attacco * a.molt * (protegge && ha(s, 'baluardo') ? D.buff.baluardo.molt : 1));
 
-  const dannoNemico = (s, n, a, b, inGuardia) =>
-    Math.round(n.attacco * a.molt * (b.id === 'lui' && inGuardia && ha(s, 'baluardo') ? D.buff.baluardo.molt : 1));
+  // La Guardia ferma solo il primo colpo diretto a Lei, prima e dopo il turno di Lui
+  function saraProtetta(s, n) {
+    const lui = unita(s, 'lui');
+    if (lui.pv <= 0 || miraAttuale(s, n).id !== 'lei') return false;
+    const prima = u => u.attesa < lui.attesa - EPS;
+    const giaUsata = vivi(s.nemici).some(o => o !== n && prima(o) === prima(n) && primo([n, o]) === o &&
+      azioneDi(s, o).tipo === 'colpo' && miraAttuale(s, o).id === 'lei');
+    return (lui.guardia || !prima(n)) && !giaUsata;
+  }
 
-  // Cosa farà il nemico al suo prossimo turno, tenendo conto di quanto dura la Guardia
+  // Cosa farà il nemico al suo prossimo turno
   function intenzione(s, n) {
     const a = azioneDi(s, n);
     const mira = miraAttuale(s, n);
@@ -666,10 +709,9 @@ function creaRegole(D) {
       return { tipo: 'carica', azione: a.id, danno: 0, bersaglio: mira.id,
                dannoDopo: Math.round(n.attacco * dopo.molt) };
     }
-    const lui = unita(s, 'lui');
-    const inGuardia = lui.guardia && n.attesa < lui.attesa - EPS;
-    const coperta = protetta(s, mira) && inGuardia, b = coperta ? lui : mira;
-    return { tipo: 'colpo', azione: a.id, danno: dannoNemico(s, n, a, b, inGuardia), bersaglio: b.id, alPostoDi: coperta ? mira.id : null };
+    const protegge = saraProtetta(s, n);
+    return { tipo: 'colpo', azione: a.id, danno: dannoNemico(s, n, a, protegge),
+             bersaglio: protegge ? 'lui' : mira.id, alPostoDi: protegge ? mira.id : null };
   }
 
   function azioneNemico(s, n, ev) {
@@ -695,22 +737,24 @@ function creaRegole(D) {
     }
 
     const mira = miraAttuale(s, n);
-    const protegge = protetta(s, mira);
     const lui = unita(s, 'lui'), lei = unita(s, 'lei');
+    const protegge = mira === lei && lui.pv > 0 && lui.guardia;
     const b = protegge ? lui : mira;
     ev.push({ tipo: 'azioneNemico', id: n.id, azione: a.id, bersagli: [b.id], alPostoDi: protegge ? mira.id : null });
     if (n.inCarica) cambia(ev, n, { inCarica: false });
-    infliggi(s, b, dannoNemico(s, n, a, b, lui.guardia), ev);
+    if (protegge) cambia(ev, lui, { guardia: false });
+    infliggi(s, b, dannoNemico(s, n, a, protegge), ev);
     if (a.rubaPunti) cambiaPunti(s, ev, -a.rubaPunti);
     cambiaEnergia(s, ev, G.energiaColpoSubito);
 
     if (protegge && lui.pv > 0 && ha(s, 'contrattacco')) {
       ev.push({ tipo: 'risposta', id: 'lui', risposta: 'contrattacco', bersagli: [n.id] });
-      colpoEroe(s, n, lui.attacco * D.buff.contrattacco.molt, ev);
+      colpoEroe(s, n, lui.attacco * D.buff.contrattacco.molt * moltIntesa(s), ev);
     }
     if (b === lui && lei.pv > 0 && lei.copertura && n.pv > 0) {
       ev.push({ tipo: 'risposta', id: 'lei', risposta: 'copertura', bersagli: [n.id] });
-      colpoEroe(s, n, lei.attacco * D.skill.copertura.moltRisposta, ev, ha(s, 'frecceFuoco'));
+      cambia(ev, lei, { copertura: false });
+      colpoEroe(s, n, lei.attacco * D.passive.copertura.molt * moltIntesa(s), ev, ha(s, 'frecceFuoco'));
     }
     scegliMira(s, n);
   }
@@ -733,20 +777,16 @@ function creaRegole(D) {
     if (conclude(base)) return usa(base, conclude(base));
 
     if (eroe.id === 'lui') {
-      const lei = unita(s, 'lei');
-      const inArrivo = nemici.filter(n => n.attesa < intervallo(eroe)).map(n => intenzione(s, n))
-        .filter(i => i.tipo === 'colpo' && i.bersaglio === 'lei').reduce((t, i) => t + i.danno, 0);
-      if (puo('guardia') && lei.pv > 0 && inArrivo >= lei.pv && inArrivo < eroe.pv) return usa('guardia');
       if (puo('affondo') && marchiati.length) return usa('affondo', marchiati[0]);
       if (puo('affondo') && conclude('affondo')) return usa('affondo', conclude('affondo'));
-      if (puo('spazzata') && nemici.length >= 3) return usa('spazzata');
+      if (puo('spazzata') && nemici.length >= 2 && !nemici.some(n => n.sbilanciato)) return usa('spazzata');
       return usa(base, piuDebole);
     }
 
     const carico = nemici.find(n => n.inCarica && n.attesa < intervallo(eroe));
     if (carico && puo('frecciaGelida')) return usa('frecciaGelida', carico);
     if (!marchiati.length && puo('marchio') && piuForte.pv > eroe.attacco * 2) return usa('marchio', piuForte);
-    return usa(base, piuDebole);
+    return usa(base, nemici.find(n => n.sbilanciato) || piuDebole);
   }
 
   // L'auto lancia la ulti sul marchiato più resistente, se un Affondo non basterebbe. Restituisce null se conviene aspettare
@@ -762,15 +802,15 @@ function creaRegole(D) {
   // --- Numeri da mostrare nelle descrizioni ----------------------------
   function valoriSkill(s, idEroe, idSkill) {
     const k = D.skill[idSkill], eroe = unita(s, idEroe);
-    return { ...k, danno: Math.round(dannoSkill(s, eroe, idSkill)),
-             dannoRisposta: Math.round(eroe.attacco * (k.moltRisposta || 0)) };
+    return { ...G, ...k, danno: Math.round(dannoSkill(s, eroe, idSkill)) };
   }
+  const valoriPassiva = (s, idEroe, id) => ({ danno: Math.round(unita(s, idEroe).attacco * (D.passive[id].molt || 0) * moltIntesa(s)) });
   const valoriUlti = (s, id) => ({ danno: Math.round(dannoSkill(s, null, id)) });
   const valoriBuff = id => ({ ...G, ...D.buff[id], percento: Math.round((D.buff[id].probabilita || 0) * 100) });
 
   return { nuovaRun, avanza, esegui, lanciaUlti, bloccoUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, intenzione, blocco,
            bersagliValidi, colpisceTutti, dannoPrevisto, puntiMassimi, round, roundTotali, eGuardiano,
-           valoriSkill, valoriUlti, valoriBuff, unita, vivi };
+           valoriSkill, valoriPassiva, valoriUlti, valoriBuff, unita, vivi };
 }
 const Regole = creaRegole(DATI);
 </script>
@@ -851,6 +891,7 @@ const Regole = creaRegole(DATI);
   .stati { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 3px; min-height: 46px; padding-top: 5px; }
   .stati span { padding: 1px 6px; border-radius: 3px; background: var(--rilievo); font-size: .76rem; }
   .stati .marchiato { background: var(--marchio); color: #26040c; font-weight: 700; }
+  .stati .sbilanciato { background: #7fc7e8; color: #06202c; font-weight: 700; }
   .stati .fuoco { background: #e2711d; color: #1f0d00; font-weight: 700; }
   .stati .carica { background: var(--punto); color: #1c1503; font-weight: 700; }
   .numero { position: absolute; z-index: 3; left: 0; right: 0; top: 30%; pointer-events: none; font-size: 1.7rem; font-weight: 700;
@@ -865,10 +906,14 @@ const Regole = creaRegole(DATI);
   .messaggio.mira { background: var(--punto); color: #1c1503; font-weight: 700; }
   .azioni { width: 100%; max-width: 1200px; margin: 0 auto; padding: 12px 16px 16px; }
   .azioni header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
-  .punti { display: flex; align-items: center; gap: 10px; }
+  .punti { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
   .punti i { width: 16px; height: 16px; border: 2px solid var(--punto); transform: rotate(45deg); }
   .punti i.pieno { background: var(--punto); }
   .comandi { display: grid; grid-template-columns: 4fr 1fr; gap: 10px; }
+  .intesa { gap: 5px; }
+  .intesa span { margin-right: 4px; }
+  .intesa i { width: 14px; border-color: #7fc7e8; transform: none; }
+  .intesa i.pieno { background: #7fc7e8; }
   .pulsanti { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; min-height: 118px; }
   .skill { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; text-align: left; background: var(--rilievo);
     border: 2px solid var(--bordo); border-radius: 4px; }
@@ -876,6 +921,8 @@ const Regole = creaRegole(DATI);
   .skill .costo { color: var(--punto); font-weight: 700; white-space: nowrap; }
   .skill .testo { font-size: .84rem; color: var(--tenue); line-height: 1.3; }
   .skill .motivo { font-size: .84rem; color: var(--danno); }
+  .passiva { background: none; border-style: dashed; }
+  .passiva .costo { color: var(--tenue); font-weight: 400; }
   .skill.scelta { border-color: var(--punto); background: #4a3d1c; box-shadow: 0 0 0 2px var(--punto); }
   .skill[aria-disabled="true"] { background: none; cursor: not-allowed; }
   .skill[aria-disabled="true"] b, .skill[aria-disabled="true"] .testo { opacity: .6; }
@@ -884,7 +931,7 @@ const Regole = creaRegole(DATI);
   .energia { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: #000; }
   .energia i { display: block; height: 100%; background: var(--marchio); transform-origin: left; transform: scaleX(0); transition: transform .25s; }
   .ulti.pronta:not(.scelta) { background: #57283a; box-shadow: 0 0 0 2px var(--marchio); }
-  @media (hover: hover) { .skill:not([aria-disabled="true"], .scelta):hover, .carta:hover { background: #37414f; } }
+  @media (hover: hover) { .skill:not([aria-disabled="true"], .scelta, .passiva):hover, .carta:hover { background: #37414f; } }
 
   /* Schermate tra gli scontri */
   .velo { position: fixed; inset: 0; z-index: 10; display: flex; overflow: auto; padding: 76px 20px 20px; background: #0d1015ee; }
@@ -916,7 +963,8 @@ const Regole = creaRegole(DATI);
     .messaggio { padding: 8px 10px; min-height: 58px; font-size: .92rem; }
     .azioni { padding: 8px 10px 12px; }
     .comandi { grid-template: auto 88px / 1fr; gap: 6px; }
-    .azioni header { margin-bottom: 6px; }
+    .azioni header { margin-bottom: 6px; gap: 8px; font-size: .86rem; }
+    .punti { gap: 8px; } .intesa { gap: 4px; } .punti i { width: 13px; height: 13px; }
     .pulsanti { grid-template: 70px 86px / 1fr 1fr; gap: 6px; min-height: 0; }
     .skill { padding: 7px 9px; gap: 1px; }
     .skill .testo, .skill .motivo { font-size: .76rem; line-height: 1.22; }
@@ -936,8 +984,9 @@ const Regole = creaRegole(DATI);
     .stati { min-height: 38px; padding-top: 3px; } #eroi .stati { min-height: 20px; }
     .messaggio { min-height: 42px; padding: 4px 10px; font-size: .82rem; line-height: 17px; }
     .azioni { padding: 5px 10px 6px; }
-    .azioni header { margin-bottom: 3px; font-size: .88rem; }
-    .punti i { width: 12px; height: 12px; }
+    .azioni header { margin-bottom: 3px; font-size: .8rem; gap: 6px; }
+    .punti { gap: 7px; } .intesa { gap: 3px; }
+    .punti i { width: 11px; height: 11px; }
     .comandi { grid-template-rows: auto 70px; gap: 5px; }
     .pulsanti { grid-template-rows: 54px 68px; gap: 5px; }
     .ulti { padding-bottom: 8px; } .energia { height: 5px; }
@@ -965,7 +1014,7 @@ const Regole = creaRegole(DATI);
     .messaggio { grid-column: 1; min-height: 0; height: 44px; padding: 4px 10px; font-size: .82rem; line-height: 18px; }
     .azioni { grid-column: 2; grid-row: 3 / 5; padding: 4px 10px 6px; }
     .azioni header { margin-bottom: 4px; font-size: .84rem; gap: 6px; }
-    .punti { gap: 7px; } .punti i { width: 12px; height: 12px; }
+    .punti { gap: 7px; } .intesa { gap: 3px; } .punti i { width: 11px; height: 11px; } .azioni header { font-size: .76rem; }
     .pulsanti { grid-template: 54px 82px / 1fr 1fr; gap: 5px; min-height: 0; }
     .comandi { grid-template: auto 74px / 1fr; gap: 5px; }
     .skill { padding: 4px 7px; gap: 0; font-size: .82rem; }
@@ -993,7 +1042,7 @@ const Regole = creaRegole(DATI);
 </main>
 <p class="messaggio" id="messaggio" aria-live="polite"></p>
 <section class="azioni">
-  <header><b id="diChi"></b><div class="punti" id="punti"></div></header>
+  <header><div class="punti intesa" id="intesa"></div><div class="punti" id="punti"></div></header>
   <div class="comandi">
     <div class="pulsanti" id="pulsanti"></div>
     <button class="skill ulti" id="ulti">
@@ -1085,6 +1134,7 @@ const Interfaccia = (() => {
       if (u.copertura) stati.push(['', t('stati.copertura')]);
     } else {
       if (u.marchiato) stati.push(['marchiato', t('stati.marchiato')]);
+      if (u.sbilanciato) stati.push(['sbilanciato', t('stati.sbilanciato')]);
       if (u.fuoco) stati.push(['fuoco', t('stati.fuoco', { turni: u.fuoco })]);
       if (u.inCarica) stati.push(['carica', t('stati.carico')]);
       if (dati(u).riduzioneConEvocati && [...vista.values()].some(n => n.evocato && n.pv > 0))
@@ -1133,6 +1183,7 @@ const Interfaccia = (() => {
 
     if (inGioco) disegnaTurni();
     disegnaPunti(stato.punti);
+    disegnaIntesa(stato.intesa);
     disegnaUlti();
     disegnaAzioni();
   }
@@ -1154,6 +1205,12 @@ const Interfaccia = (() => {
     const max = Regole.puntiMassimi(stato);
     const pallini = Array.from({ length: max }, (_, i) => crea('i', i < punti ? 'pieno' : ''));
     $('punti').replaceChildren(crea('span', '', t('ui.punti', { punti, massimo: max })), ...pallini);
+  }
+
+  function disegnaIntesa(livello) {
+    const max = DATI.generali.intesaMassima;
+    const tacche = Array.from({ length: max }, (_, i) => crea('i', i < livello ? 'pieno' : ''));
+    $('intesa').replaceChildren(crea('span', '', t('ui.intesa', { livello, massimo: max })), ...tacche);
   }
 
   function disegnaEnergia(energia) {
@@ -1186,7 +1243,6 @@ const Interfaccia = (() => {
   function disegnaAzioni() {
     const attivo = stato.fase === 'azione' ? stato.attore : null;
     for (const e of document.querySelectorAll('.unita')) e.classList.toggle('attiva', e.dataset.id === attivo);
-    $('diChi').textContent = attivo ? t('ui.turnoDi', { chi: nome(attivo) }) : '';
     if (!attivo) { $('pulsanti').replaceChildren(); segnaBersagli(); return; }
     $('pulsanti').replaceChildren(...DATI.personaggi[attivo].skill.map(id => {
       const k = DATI.skill[id], motivo = Regole.blocco(stato, id);
@@ -1202,8 +1258,16 @@ const Interfaccia = (() => {
       b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { anteprima = id; segnaBersagli(); } });
       b.addEventListener('pointerleave', () => { anteprima = null; segnaBersagli(); });
       return b;
-    }));
+    }), schedaPassiva(attivo));
     segnaBersagli();
+  }
+
+  function schedaPassiva(idEroe) {
+    const id = DATI.personaggi[idEroe].passiva;
+    const e = crea('div', 'skill passiva'), titolo = crea('b', '', t(`passive.${id}.nome`));
+    titolo.append(crea('span', 'costo', t('ui.passiva')));
+    e.append(titolo, crea('span', 'testo', t(`passive.${id}.testo`, Regole.valoriPassiva(stato, idEroe, id))));
+    return e;
   }
 
   // Evidenzia chi si può colpire e quanto danno farebbe la skill scelta
@@ -1219,7 +1283,7 @@ const Interfaccia = (() => {
       if (!e) continue;
       const si = validi.includes(n);
       e.classList.toggle('mirabile', si);
-      e.classList.toggle('esclusa', attivo && !!mostrata && !si && mossa(mostrata).bersaglio !== 'nessuno');
+      e.classList.toggle('esclusa', attivo && !!mostrata && !si);
       e.querySelector('.previsto').textContent = si ? t('ui.subira', { danno: Regole.dannoPrevisto(stato, mostrata, n) }) : '';
     }
   }
@@ -1233,7 +1297,7 @@ const Interfaccia = (() => {
     if (!mioTurno()) return;
     const k = DATI.skill[id], motivo = Regole.blocco(stato, id);
     if (motivo) return dico('bloccata', () => ({ mossa: nomeMossa(id), motivo: testoMotivo(motivo) }));
-    if (k.bersaglio === 'nessuno' || Regole.colpisceTutti(stato, id)) return agisci(id, null);
+    if (Regole.colpisceTutti(stato, id)) return agisci(id, null);
     scelta = scelta === id ? null : id;       // un secondo tocco annulla
     segnaBersagli();
     if (scelta) dico('scegliBersaglio', () => ({ mossa: nomeMossa(id) }));
@@ -1276,7 +1340,7 @@ const Interfaccia = (() => {
     occupato = true;
     scelta = anteprima = null;
     segnaBersagli();
-    for (const b of $('pulsanti').children) b.setAttribute('aria-disabled', true);
+    for (const b of $('pulsanti').querySelectorAll('button')) b.setAttribute('aria-disabled', true);
     await mostra(eventi);
     occupato = false;
     ciclo();
@@ -1378,6 +1442,13 @@ const Interfaccia = (() => {
     },
     cura(ev) { numero(ev.id, `+${ev.valore}`, 'cura'); return pausa(T.stato); },
     punti(ev) { disegnaPunti(ev.punti); },
+    intesa(ev) { disegnaIntesa(ev.intesa); },
+    combo(ev) {
+      disegnaIntesa(ev.intesa);
+      const percento = Math.round(ev.intesa * DATI.generali.intesaDanno * 100);
+      dico('combo', () => ({ livello: ev.intesa, percento }));
+      return pausa(T.azione);
+    },
     energia(ev) { disegnaEnergia(ev.energia); },
     stato() { return pausa(T.stato); },
     ritardo(ev) { dico('ritardato', () => ({ chi: nome(ev.id) })); return pausa(T.stato); },
