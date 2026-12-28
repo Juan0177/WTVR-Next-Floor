@@ -746,7 +746,7 @@ const TESTI = {
       spigoli:   { nome: 'Sharp Edges', testo: '{percento}% of every hit he takes goes back to the attacker. Granite replaces it.' },
       fuoriTurno: { nome: 'Out of Turn', testo: 'When an enemy hits {compagno}, she strikes it right away: {danno} damage. Up to {colpi} times, recharges on her turn.',
                     testoNodo: 'When an enemy hits {compagno}, she strikes it right away: {danno} damage. Up to {colpi} times, recharges on her turn.' },
-      soffiaFuoco: { nome: 'Bellows', testo: 'Every combo of {lui} and {lei}: +{braci} ember on the enemy hit.' },
+      soffiaFuoco: { nome: 'Stoke', testo: 'Every combo of {lui} and {lei}: +{braci} ember on the enemy hit.' },
     },
     ulti: {                                   // breve: sul pulsante, dove il nome intero non ci sta
             fuocoIncrociato: { nome: 'Crossfire', testo: '{danno} damage to a marked enemy, at any time. Uses 1 mark and all Sync.',
