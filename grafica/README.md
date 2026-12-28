@@ -43,6 +43,8 @@ Le mappe sono lettere in `mappe.js`, una per casella. Le frasi degli abitanti so
 
 Il villaggio cresce ogni due regioni finite (`generali.regioniPerVillaggio` in `DATI`). Dopo la Fucina arrivano i turisti, i tetti sono riparati, la casa sbarrata diventa una locanda e il negozio diventa un emporio che vende il gear di livello 3. In `mappe.js` una cosa con `da: 2` c'è solo da quella tappa in poi, una con `fino: 1` solo fino a quella; ogni tappa ha il suo disegno, `mappa-borgo.png`, `mappa-borgo-2.png` e `mappa-borgo-3.png`.
 
+Dopo la Fucina, vicino a un albero spento, arriva il becchino. Parlandoci la prima volta (scena `cimitero`) l'albero diventa blu e porta al cimitero: un viale con una fila di tombe per zona, a sinistra il guardiano e a destra il boss. Tombe e alberi stanno in `cose` di `aspetto.js`, prima e dopo, e nella mappa hanno `cambia`. Una zona nuova vuole la sua fila in `FILE_TOMBE` (`mappe.js`), i numeri in `cimitero.ombre` di `DATI`, e in `strumenti/disegna-borgo.js` i colori in `PIETRE` e i due disegni in `STEMMI`. Contro le ombre la stanza è quella del boss con la luce di `ambienteOmbre`.
+
 Dopo l'Arena (`forgia.dopo` in `DATI`) riapre il fabbro, vicino allo stagno: è la tappa 3 della mappa, anche se il villaggio resta al livello 2. Vende la tempra, che alza il critico di ogni personaggio fino al 70%.
 
 Dopo il Castello di vetro (quarta regione finita) il villaggio sale al livello 3: è la tappa 4 della mappa, con strade lastricate, fontana e musicisti, e gli abitanti hanno frasi nuove.
@@ -97,7 +99,7 @@ Alla porta della torre, quando c'è qualcosa da scegliere. A sinistra c'è la to
 
 Nessun file audio: brani ed effetti sono scritti a numeri e note, e il gioco li suona da solo in stile chiptune.
 
-- Ogni sezione ha il suo brano: titolo, borgo, casa blu, casetta, negozio, fabbro, skill tree, porta della torre, prima scena di una zona, scontri e boss di ogni zona, riposo, Sotterranei, vittoria e sconfitta. Il tema dei guardiani è uno, suonato in modo diverso in ogni zona. Quale va dove lo dice `SCALETTA`, in fondo a `brani.js`.
+- Ogni sezione ha il suo brano: titolo, borgo, casa blu, casetta, negozio, fabbro, cimitero, skill tree, porta della torre, prima scena di una zona, scontri e boss di ogni zona, riposo, Sotterranei, vittoria e sconfitta. Il tema dei guardiani è uno, suonato in modo diverso in ogni zona. Quale va dove lo dice `SCALETTA`, in fondo a `brani.js`.
 - Mentre si sceglie un buff lo scontro si sente ancora, attutito.
 - La musica del borgo perde uno strumento ogni due regioni finite, come dice il documento di design: `varianti` di `borgo`.
 - Il volume di musica ed effetti è nelle Impostazioni e nel Menu. La nota sul titolo e nella pagina dei buff presi spegne tutto, come il tasto M. La scelta resta nel browser, fuori dal salvataggio.

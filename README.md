@@ -8,6 +8,8 @@ Per ora ci sono un villaggio con negozio, equipaggiamento e skill tree, e cinque
 
 Battuto il primo guardiano aprono i Sotterranei, sotto la torre: ondate senza buff contro i nemici dell'ultima zona esplorata, a partire da quelli del piano 1. A ogni ondata vinta si sceglie se uscire con il bottino, oro ed esperienza, o raddoppiarlo con la prossima, sempre più dura; chi cade lo perde tutto. Lì non c'è essenza.
 
+Finita la Fucina apre il cimitero: una tomba per ogni guardiano e boss, chiusa finché non lo si batte nella torre. In una tomba aperta si affronta la sua ombra: stesse mosse, da sola e senza buff, con la forza misurata sulla squadra che la sfida (gear, livelli e skill tree). Dà solo essenza, di più la prima volta; perdere non costa nulla.
+
 John e Jane condividono la ulti: all'inizio è Fuoco incrociato, poi nello skill tree se ne aprono altre tre, una per zona, e prima di ogni run se ne sceglie una sola. Ogni compagno ha invece la sua, che carica con la propria energia: Alba per la Sacerdotessa, Frana per il Guardiano di pietra, Tocca a me per la Gladiatrice, Divampa per il Fuochista.
 
 ## Come avviarlo
@@ -52,6 +54,7 @@ Sono tutti nell'oggetto `DATI`, all'inizio di `prototipo/index.html`:
 | Osservatorio: scudi di luce, quanto brucia la luce che torna (`riverbero`), sotto a quanta vita e fino a quanta si cura l'Orologiaio, barre di vita e trono dei boss | `cupola`, `riverbero`, `rinasce`, `barre` e `trono` in `nemici`, `rinascita` in `generali`, `cupola` in `azioniNemici` |
 | Valori dei buff, dei buff rari e dei potenziamenti | `buff` |
 | Sotterranei: da quando aprono, di quanto crescono i nemici a ogni ondata, bottino | `ondate`; l'oro della prima ondata è `oroOndata` in `regioni` |
+| Cimitero: da quando apre, quanto dà ogni ombra, quanto è forte rispetto alla squadra | `cimitero` |
 | Oro ed essenza guadagnati | `guadagni` |
 | Prezzi e statistiche del gear, compresi il cannone di vetro e i pezzi unici dei boss, e dopo quale regione arriva ogni livello | `gear` |
 | Livelli del party: quanto fanno crescere, esperienza per piano e per salire | `livelli` in `generali`; `livelloMassimo` e `fissi` (quanto valgono in più fuoco e buff) in `regioni` |
@@ -67,6 +70,7 @@ Se cambia la forma dei progressi salvati, va alzato `versioneSalvataggio` e aggi
 
 Servono solo a chi modifica il gioco e richiedono Node.js:
 
-- `node --test prove/regole.js prove/chierica.js prove/fucina.js prove/pietra.js prove/arena.js prove/livelli.js prove/ulti.js prove/condivise.js prove/forgia.js prove/castello.js prove/osservatorio.js prove/gladiatrice.js prove/fuochista.js prove/assassino.js prove/nodi.js prove/carica.js prove/introduzioni.js prove/musica.js prove/torre.js prove/glossario.js prove/ondate.js prove/riquadri.js` controlla mosse, ulti, nodi, gear, livelli, tempra del fabbro, buff, calore, favore del pubblico, vetro e scudi dei nemici, barre di vita e trono dei boss, braci, negozio, scelta della squadra, ciclo delle run, intenzioni, salvataggio e scene d'ingresso nelle zone, torre con cui si sceglie la zona, spiegazioni delle parole sottolineate, ondate dei Sotterranei, musica ed effetti sonori, scritte dentro le schede dei personaggi.
+- `node --test prove/regole.js prove/chierica.js prove/fucina.js prove/pietra.js prove/arena.js prove/livelli.js prove/ulti.js prove/condivise.js prove/forgia.js prove/castello.js prove/osservatorio.js prove/gladiatrice.js prove/fuochista.js prove/assassino.js prove/nodi.js prove/carica.js prove/introduzioni.js prove/musica.js prove/torre.js prove/glossario.js prove/ondate.js prove/cimitero.js prove/riquadri.js` controlla mosse, ulti, nodi, gear, livelli, tempra del fabbro, buff, calore, favore del pubblico, vetro e scudi dei nemici, barre di vita e trono dei boss, braci, negozio, scelta della squadra, ciclo delle run, intenzioni, salvataggio e scene d'ingresso nelle zone, torre con cui si sceglie la zona, spiegazioni delle parole sottolineate, ondate dei Sotterranei, musica ed effetti sonori, scritte dentro le schede dei personaggi.
 - `node prove/simula.js` gioca migliaia di run e stampa, in due, in tre e in quattro, le percentuali di vittoria piano per piano, la durata degli scontri e in quante run si compra tutto. `node prove/simula.js 2000 fucina` fa lo stesso per la Fucina, in tre e in quattro, `node prove/simula.js 2000 arena` per l'Arena e `node prove/simula.js 2000 castello` per il Castello di vetro e `node prove/simula.js 2000 osservatorio` per l'Osservatorio, con tutte le squadre possibili. Le squadre si leggono dalle iniziali: C la Sacerdotessa, R il Guardiano di pietra, L la Gladiatrice, B il Fuochista, E l'Assassino. Le parate riescono con le probabilità di `PARATE`, diverse per ogni tipo di giocatore.
 - `node prove/simula-ondate.js` fa lo stesso per i Sotterranei: quanti vincono ogni ondata, a quale conviene fermarsi e quanto rende rispetto a una run nella torre. `node prove/simula-ondate.js 1000 fucina` solo per una zona.
+- `node prove/simula-cimitero.js` prova ogni ombra del cimitero con squadre e potenziamenti diversi: le percentuali di una riga devono restare vicine. `node prove/simula-cimitero.js 300 re,colosso` solo per qualcuna.

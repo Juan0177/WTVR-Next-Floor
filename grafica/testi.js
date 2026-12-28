@@ -20,7 +20,7 @@ TESTI.en.grafica = {
   menu: 'Menu', salta: 'Skip', schermoIntero: 'Full screen', personaggiTesto: 'Names, kits, and who you are.', nonOra: 'Not now',
   aiutoTocco: 'Walk with the pad, or tap where you want to go. A talks to people and uses things. The tower is up north. You can\'t miss it.',
   aiutoTasti: 'Walk with the arrow keys, or click where you want to go. Space talks to people and uses things, Esc opens the menu. The tower is up north. You can\'t miss it.',
-  luoghi: { borgo: 'The village', negozio: 'Shop', casa: 'Home', casetta: 'Little house', emporio: 'Emporium' },
+  luoghi: { borgo: 'The village', negozio: 'Shop', casa: 'Home', casetta: 'Little house', emporio: 'Emporium', cimitero: 'The graveyard' },
   toccaPerChiudere: 'Tap to close',
   // Parole sottolineate: come compaiono nei testi, titolo e spiegazione
   parata: { perfetta: 'Perfect!', blocco: 'Blocked', fallita: 'Missed', punta: '{chi} goes for {altro}. He sees it coming!' },
@@ -42,7 +42,7 @@ TESTI.en.grafica = {
     turni: { nome: 'Turn order', parole: [], testo: 'On the left, whoever is acting now, then everyone else in order. The number is how long until that turn: {durataRound} is a full round. A delay raises it and pushes the portrait back, an advance lowers it and pulls the portrait forward. In the previews, the arrow says by how many places.' },
     ritardo: { nome: 'Delay', parole: ['delays'], testo: 'The enemy moves back in the turn order, so it acts later.' },
     protegge: { nome: 'Protect', parole: ['protects'], testo: 'With Guard, {lui} takes a hit meant for {lei}. It triggers by itself and recharges on his turn.' },
-    essenza: { nome: 'Essence', parole: ['essence'], testo: 'It comes from guardians and bosses, most of it the first time you beat them, and from selling your buffs when you beat a boss. You spend it at the big tree.' },
+    essenza: { nome: 'Essence', parole: ['essence'], testo: 'It comes from guardians and bosses, most of it the first time you beat them, and from selling your buffs when you beat a boss. After the Forge, the shades in the graveyard give some too. You spend it at the big tree.' },
     gear: { nome: 'Gear', parole: ['Gear', 'gear'], testo: 'Weapons and armour. Buy them from the merchant, then wear them at the wardrobe at home.' },
     buff: { nome: 'Buff', parole: ['buffs'], testo: 'Powers you pick after each floor. They last until the end of the run.' },
     run: { nome: 'Run', parole: ['run'], testo: 'One climb of the tower, until you win or fall. Gold, essence, gear and skills stay with you anyway.' },
@@ -62,7 +62,7 @@ TESTI.en.grafica = {
     aiuto: 'How to play', avviso: 'Note', porta: 'The tower', torre: 'Sign', borgo: 'Sign', rovina: 'Sign', sbarrata: 'Boarded-up house', pozzo: 'Well', botte: 'Barrel', cassa: 'Crate',
     strada: 'The road', pozioni: 'Shelf', libri: 'Books', armi: 'Weapon rack', letto: 'Bed', camino: 'Fireplace', piatti: 'Table', lettoRosa: 'Bed', lettoVuoto: 'Bed', armadio: 'Wardrobe', giochi: 'Toys',
     borgoVisitato: 'Sign', locanda: 'Sign', completo: 'The inn', bancarella: 'Souvenir stall', panchina: 'Bench', cappelli: 'Hats', manichino: 'Dummy',
-    bimbo: 'A kid in the front row', lapide: 'A gravestone', ordine: 'A sheet pinned to the wall', targa: 'A brass plate', suonatori: 'An empty stool', fontana: 'The fountain', reclami: 'Complaints box', manifesto: 'A poster',
+    bimbo: 'A kid in the front row', lapide: 'A gravestone', ordine: 'A sheet pinned to the wall', targa: 'A brass plate', suonatori: 'An empty stool', fontana: 'The fountain', reclami: 'Complaints box', manifesto: 'A poster', alberoSecco: 'A withered tree', cimitero: 'Sign', lapidi: 'Two small stones',
   },
   cartelli: {
     torre: 'THE TOWER. One wish at the top. Please wipe your feet on the way out.',
@@ -79,6 +79,9 @@ TESTI.en.grafica = {
     reclami: 'COMPLAINTS. The box is empty. Somebody has painted over the slot, very neatly.',
     suonatori: 'Three stools, two musicians. On the third there is a pair of drumsticks. The tune stops for a moment, now and then, right where a drum would go.',
     sbarrata: 'Boarded up. Inside, everything is tidy, as if someone were due back any minute.',
+    alberoSecco: ['A withered tree. Brown leaves, whatever the season. It seems to be waiting for something.', 'A withered tree. Brown leaves, whatever the season. It seems to be waiting for something.', 'A withered tree. Brown leaves, whatever the season. It seems to be waiting for something.', 'A withered tree. The gravedigger next to it looks at the tree, then at you, then at the tree again.'],
+    cimitero: 'GRAVEYARD. Closed graves: guest not here yet. Open graves: guest just stepped out.',
+    lapidi: 'Two small stones, with no names. Somebody still brings flowers.',
     pozzo: 'You look down the well. The bucket has a hole. The village only has the one bucket.',
     botte: 'A barrel. It smells of pickles. It might be the fanciest thing in the village.',
     cassa: 'A crate. Empty, but well built.',
@@ -111,8 +114,8 @@ TESTI.en.grafica = {
       ['The tree drinks essence and gives back ideas. Touch the trunk when you have some to spare.', 'Changed your mind? The tree gives everything back. The tower isn\'t that polite.'],
       ['When something big falls in the tower, a new light opens up here. I don\'t ask why.', 'Touch the trunk. It doesn\'t bite. It did once, but that was a different tree.'],
       ['It bloomed the night the King fell. All of it, at once. Beautiful. I didn\'t sleep.', 'Its roots go under the tower. Everything here does, if you dig enough.'],
-      ['A visitor asked if the tree is real. It took offence and dropped a branch. A small one. This time.', 'There\'s a new branch, hard as rock. I think it\'s for your large friend.'],
-      ['Visitors leave coins among the roots. The tree doesn\'t want coins. It keeps them anyway.', 'It grew again last night. It always grows after you two come home.']] },
+      ['A visitor asked if the tree is real. It took offence and dropped a branch. A small one. This time.', 'There\'s a new branch, hard as rock. I think it\'s for your large friend.', 'The brown tree, down there by the gravedigger? It\'s not dead. It\'s sulking. Ask him.'],
+      ['Visitors leave coins among the roots. The tree doesn\'t want coins. It keeps them anyway.', 'It grew again last night. It always grows after you two come home.', 'The brown tree, down there by the gravedigger? It\'s not dead. It\'s sulking. Ask him.']] },
     bambina: { nome: ['Little girl', 'Little girl', 'Little girl'], frasi: [
       ['My brother says he\'ll go up too, one day. I asked him for a star.', 'When I grow up I\'ll go to the tower! Mum says "we\'ll see". That means no.'],
       ['Did you fight a skeleton? Was it scary? Did it have a name?', 'I get to pick the bigger bed now. I picked the small one. It\'s mine.'],
@@ -139,6 +142,8 @@ TESTI.en.grafica = {
       ['Stay together, please! Eleven of you! Ten. Ten, as it says on my list.', 'On your left, an inn. On your right, turnips. Thank you for joining the tour.']] },
     fabbro: { nome: ['Blacksmith'], frasi: [
       ['I closed for years. People only wanted horseshoes. Nobody here has a horse.', 'Everything breaks if you hit the right spot. I teach the right spot. It costs gold.', 'I missed the noise. My neighbours, the turnips, did not.']] },
+    becchino: { nome: ['Gravedigger'], frasi: [
+      ['The closed graves are for the ones you haven\'t beaten yet. I dig them early. I like to get ahead.', 'The shades are about as strong as you are. So train harder. Or don\'t, it comes to the same thing.', 'If you lose down there, you don\'t stay down there. I have enough work as it is.']] },
     liutaia: { nome: ['Lute player'], frasi: [
       ['We\'ve always been a duo. The third stool? It came with the other two.', 'We take requests! Not that one. That one needs a drum.']] },
     flautista: { nome: ['Flute player'], frasi: [
@@ -201,6 +206,7 @@ TESTI.en.grafica = {
     regina: ['When the last piece broke, she asked for a hug. A queen.', 'I gave her one. She holds on tight. I think I\'ve got another broken rib.', 'Her wish was to never get hurt again. It worked. Nobody could get near her.', 'It sounds like a good wish. If you ask it for somebody else, I mean.', 'For who?', 'Nobody. In general. ...For you I\'d ask for a helmet.', 'I\'d rather have the hug. Mind the rib.'],
     astronoma: ['It\'s dark outside. Properly dark. Look how many there are.', 'She told us "finally". I think it was a thank you.', 'Somebody wished for the best day of their life to never end. And it didn\'t.', 'That doesn\'t sound so bad.', 'It was always the same evening. Nobody ever got to say "see you tomorrow".', 'I like tomorrow. You\'re usually in it.', 'Usually? ...Go to sleep, {lui}. See you tomorrow.'],
     forgia: ['You hear hammering by the pond. The blacksmith is back, and can temper the party to land far more critical hits.'],
+    cimitero: ['There you are. The two who keep me working overtime.', 'Us?', 'Nobody ever dies in this village. Quiet job. Then guardians started coming down from the tower. Kings. A colossus! Have you ever dug a hole for a colossus?', 'Where did you even put them all?', 'In the graveyard, past the withered tree. One grave each, very tidy. But at night their shades get up, and they ask for you two.', 'To say hello?', 'To hit you. Look, the tree has woken up. Touch the trunk and it will let you through.'],
     cresciuto: ['The village has grown! The shop is bigger, and its new gear is the strongest yet.'],
     ricco: ['The village is a little city now! Paved streets, a band, and a fountain with two faces you know.'],
     autografo: ['It\'s you! The two from the tower! Would you sign my map?', 'Of course! Where?', 'He\'s going to draw a sword. He always draws a sword.', 'It\'s a very clear signature.', 'It\'s beautiful! It covers the whole village!', 'So now we\'re famous. Does it pay?', 'In turnips, I think.'],
@@ -223,7 +229,7 @@ TESTI.it.grafica = {
   menu: 'Menu', salta: 'Salta', schermoIntero: 'Schermo intero', personaggiTesto: 'Nomi, kit e chi sei tu.', nonOra: 'Non ora',
   aiutoTocco: 'Cammina con la croce, oppure tocca il punto in cui vuoi andare. A serve a parlare e a usare le cose. La torre è a nord. Difficile non vederla.',
   aiutoTasti: 'Cammina con le frecce, oppure clicca il punto in cui vuoi andare. Spazio serve a parlare e a usare le cose, Esc apre il menu. La torre è a nord. Difficile non vederla.',
-  luoghi: { borgo: 'Il villaggio', negozio: 'Negozio', casa: 'Casa', casetta: 'Casetta', emporio: 'Emporio' },
+  luoghi: { borgo: 'Il villaggio', negozio: 'Negozio', casa: 'Casa', casetta: 'Casetta', emporio: 'Emporio', cimitero: 'Il cimitero' },
   toccaPerChiudere: 'Tocca per chiudere',
   parata: { perfetta: 'Perfetta!', blocco: 'Bloccato', fallita: 'Mancata', punta: '{chi} punta {altro}. Lui se ne accorge!' },
   glossario: {
@@ -244,7 +250,7 @@ TESTI.it.grafica = {
     turni: { nome: 'Ordine dei turni', parole: [], testo: 'A sinistra chi agisce ora, poi gli altri in ordine. Il numero dice quanto manca a quel turno: {durataRound} è un round intero. Un ritardo lo alza e spinge indietro il ritratto, un anticipo lo abbassa e lo porta avanti. Nelle anteprime la freccia dice di quanti posti.' },
     ritardo: { nome: 'Ritardo', parole: ['ritarda'], testo: 'Il nemico scende nella fila dei turni, quindi agisce più tardi.' },
     protegge: { nome: 'Protegge', parole: ['protegge'], testo: 'Con Guardia, {lui} prende un colpo diretto a {lei}. Scatta da sola e si ricarica al suo turno.' },
-    essenza: { nome: 'Essenza', parole: ['essenza'], testo: 'Arriva da guardiani e boss, soprattutto la prima volta che li battete, e dai buff che si vendono quando battete un boss. Si spende al grande albero.' },
+    essenza: { nome: 'Essenza', parole: ['essenza'], testo: 'Arriva da guardiani e boss, soprattutto la prima volta che li battete, e dai buff che si vendono quando battete un boss. Dopo la Fucina ne danno anche le ombre del cimitero. Si spende al grande albero.' },
     gear: { nome: 'Gear', parole: ['Gear', 'gear'], testo: 'Armi e armature. Si comprano dal mercante e si indossano all\'armadio di casa.' },
     buff: { nome: 'Buff', parole: ['buff'], testo: 'Poteri che scegliete dopo ogni piano. Durano fino alla fine della run.' },
     run: { nome: 'Run', parole: ['run'], testo: 'Una salita della torre, finché non vincete o cadete. Oro, essenza, gear e skill vi restano comunque.' },
@@ -264,7 +270,7 @@ TESTI.it.grafica = {
     aiuto: 'Come si gioca', avviso: 'Nota', porta: 'La torre', torre: 'Cartello', borgo: 'Cartello', rovina: 'Cartello', sbarrata: 'Casa sbarrata', pozzo: 'Pozzo', botte: 'Botte', cassa: 'Cassa',
     strada: 'La strada', pozioni: 'Scaffale', libri: 'Libri', armi: 'Rastrelliera', letto: 'Letto', camino: 'Camino', piatti: 'Tavola', lettoRosa: 'Letto', lettoVuoto: 'Letto', armadio: 'Armadio', giochi: 'Giocattoli',
     borgoVisitato: 'Cartello', locanda: 'Cartello', completo: 'La locanda', bancarella: 'Bancarella', panchina: 'Panchina', cappelli: 'Cappelli', manichino: 'Manichino',
-    bimbo: 'Un bambino in prima fila', lapide: 'Una lapide', ordine: 'Un foglio appeso al muro', targa: 'Una targa d\'ottone', suonatori: 'Uno sgabello vuoto', fontana: 'La fontana', reclami: 'Cassetta dei reclami', manifesto: 'Un manifesto',
+    bimbo: 'Un bambino in prima fila', lapide: 'Una lapide', ordine: 'Un foglio appeso al muro', targa: 'Una targa d\'ottone', suonatori: 'Uno sgabello vuoto', fontana: 'La fontana', reclami: 'Cassetta dei reclami', manifesto: 'Un manifesto', alberoSecco: 'Un albero spento', cimitero: 'Cartello', lapidi: 'Due pietre piccole',
   },
   cartelli: {
     torre: 'LA TORRE. In cima, un desiderio. Si prega di pulirsi i piedi all\'uscita.',
@@ -281,6 +287,9 @@ TESTI.it.grafica = {
     reclami: 'RECLAMI. La cassetta è vuota. Qualcuno ha verniciato sopra alla fessura, con molta cura.',
     suonatori: 'Tre sgabelli, due musicisti. Sul terzo ci sono due bacchette. Ogni tanto la musica si ferma un attimo, proprio dove andrebbe un tamburo.',
     sbarrata: 'Sbarrata. Dentro è tutto in ordine, come se qualcuno dovesse tornare da un momento all\'altro.',
+    alberoSecco: ['Un albero spento. Foglie marroni in ogni stagione. Ha l\'aria di aspettare qualcosa.', 'Un albero spento. Foglie marroni in ogni stagione. Ha l\'aria di aspettare qualcosa.', 'Un albero spento. Foglie marroni in ogni stagione. Ha l\'aria di aspettare qualcosa.', 'Un albero spento. Il becchino lì accanto guarda l\'albero, poi guarda voi, poi di nuovo l\'albero.'],
+    cimitero: 'CIMITERO. Tombe chiuse: ospite non ancora arrivato. Tombe aperte: ospite uscito un attimo.',
+    lapidi: 'Due pietre piccole, senza nome. Qualcuno porta ancora i fiori.',
     pozzo: 'Guardi nel pozzo. Il secchio è bucato. Il villaggio ha solo quel secchio.',
     botte: 'Una botte. Sa di sottaceti. Forse è la cosa più elegante del villaggio.',
     cassa: 'Una cassa. Vuota, ma fatta bene.',
@@ -313,8 +322,8 @@ TESTI.it.grafica = {
       ['L\'albero beve essenza e restituisce idee. Tocca il tronco quando ne hai da parte.', 'Cambiato idea? L\'albero restituisce tutto. La torre non è così educata.'],
       ['Quando nella torre cade qualcosa di grosso, qui si apre una luce nuova. Io non chiedo perché.', 'Tocca il tronco. Non morde. Una volta sì, ma era un altro albero.'],
       ['È fiorito la notte in cui è caduto il Re. Tutto insieme. Bellissimo. Non ho chiuso occhio.', 'Le radici arrivano sotto alla torre. Qui ci arriva tutto, a scavare abbastanza.'],
-      ['Un visitatore ha chiesto se l\'albero è vero. Si è offeso e ha lasciato cadere un ramo. Piccolo. Per stavolta.', 'C\'è un ramo nuovo, duro come la pietra. Credo che sia per il vostro amico grosso.'],
-      ['I visitatori lasciano monete tra le radici. L\'albero non vuole monete. Però se le tiene.', 'Stanotte è cresciuto ancora. Cresce sempre, quando voi due tornate a casa.']] },
+      ['Un visitatore ha chiesto se l\'albero è vero. Si è offeso e ha lasciato cadere un ramo. Piccolo. Per stavolta.', 'C\'è un ramo nuovo, duro come la pietra. Credo che sia per il vostro amico grosso.', 'L\'albero marrone, quello laggiù vicino al becchino? Non è morto. È offeso. Chiedete a lui.'],
+      ['I visitatori lasciano monete tra le radici. L\'albero non vuole monete. Però se le tiene.', 'Stanotte è cresciuto ancora. Cresce sempre, quando voi due tornate a casa.', 'L\'albero marrone, quello laggiù vicino al becchino? Non è morto. È offeso. Chiedete a lui.']] },
     bambina: { nome: ['Bambina', 'Bambina', 'Bambina'], frasi: [
       ['Mio fratello dice che un giorno sale anche lui. Gli ho chiesto una stella.', 'Da grande vado nella torre! Mamma dice "vedremo". Vuol dire no.'],
       ['Avete combattuto uno scheletro? Faceva paura? Aveva un nome?', 'Adesso posso scegliere il letto più grande. Ho scelto quello piccolo. È il mio.'],
@@ -341,6 +350,8 @@ TESTI.it.grafica = {
       ['State vicini, per favore! Siete in undici! Dieci. Dieci, come dice la mia lista.', 'Alla vostra sinistra, una locanda. Alla vostra destra, rape. Grazie per aver scelto questa visita.']] },
     fabbro: { nome: ['Fabbro'], frasi: [
       ['Ho chiuso per anni. Volevano solo ferri di cavallo. Qui nessuno ha un cavallo.', 'Si rompe tutto, se colpisci il punto giusto. Io insegno il punto giusto. Si paga in oro.', 'Mi mancava il rumore. Alle mie vicine, le rape, no.']] },
+    becchino: { nome: ['Becchino'], frasi: [
+      ['Le tombe chiuse sono per chi non avete ancora battuto. Le scavo prima, così mi porto avanti.', 'Le ombre sono forti più o meno quanto voi. Quindi allenatevi. O non allenatevi, che è lo stesso.', 'Chi perde laggiù non resta laggiù. Ho già abbastanza lavoro così.']] },
     liutaia: { nome: ['Suonatrice di liuto'], frasi: [
       ['Siamo sempre stati in due. Il terzo sgabello? Era insieme agli altri.', 'Suoniamo a richiesta! Quella no. Per quella ci vuole un tamburo.']] },
     flautista: { nome: ['Suonatore di flauto'], frasi: [
@@ -402,6 +413,7 @@ TESTI.it.grafica = {
     regina: ['Quando si è rotto l\'ultimo pezzo, ha chiesto un abbraccio. Una regina.', 'Gliel\'ho dato. Stringe forte. Mi sa che ho un\'altra costola rotta.', 'Il suo desiderio era non farsi più male. Ha funzionato. Nessuno le si poteva avvicinare.', 'Sembra un bel desiderio. Se lo chiedi per qualcun altro, dico.', 'Per chi?', 'Per nessuno. In generale. ...Per te chiederei un elmo.', 'Preferisco l\'abbraccio. Attento alla costola.'],
     astronoma: ['Fuori è buio. Buio sul serio. Guarda quante sono.', 'Ci ha detto "finalmente". Mi sa che era un grazie.', 'Qualcuno ha chiesto che il giorno più bello della sua vita non finisse mai. E non è finito.', 'Detta così non sembra male.', 'Era sempre la stessa sera. Nessuno poteva più dire "a domani".', 'A me domani piace. Di solito ci sei tu.', 'Di solito? ...Vai a dormire, {lui}. A domani.'],
     forgia: ['Dallo stagno arrivano colpi di martello. Il fabbro ha riaperto, e può temprare il party per fare molti più critici.'],
+    cimitero: ['Ah, eccovi. I due che mi fanno fare gli straordinari.', 'Noi?', 'Nel villaggio non muore mai nessuno. Un lavoro tranquillo. Poi dalla torre sono cominciati ad arrivare guardiani. Re. Un colosso! Avete mai scavato una buca per un colosso?', 'Ma dove li ha messi tutti?', 'Al cimitero, oltre l\'albero spento. Una tomba per uno, tutto in ordine. Solo che di notte le loro ombre si alzano, e chiedono di voi due.', 'Per salutarci?', 'Per picchiarvi. Guardate, l\'albero si è svegliato. Toccate il tronco e vi fa passare.'],
     cresciuto: ['Il villaggio è cresciuto! Il negozio si è allargato e il gear nuovo è il più forte di sempre.'],
     ricco: ['Il villaggio adesso è una piccola città! Strade lastricate, musica dal vivo e una fontana con due facce che conoscete.'],
     autografo: ['Siete voi! Quelli della torre! Mi firmate la mappa?', 'Ma certo! Dove?', 'Adesso disegna una spada. Disegna sempre una spada.', 'È una firma molto chiara.', 'Bellissima! Copre tutto il villaggio!', 'Quindi siamo famosi. Si guadagna?', 'In rape, credo.'],
