@@ -8,7 +8,7 @@ const { palata, spargiBraci, fiammata } = DATI.skill, { divampa } = DATI.ulti, {
 
 function progressi(compagni = ['chierica', 'fuochista'], nodi = []) {
   const p = R.nuoviProgressi();
-  for (const id of Object.keys(p.completate)) p.completate[id] = 1;
+  for (const id of ['cripta', 'fucina', 'arena']) p.completate[id] = 1;   // in quattro: il quinto posto si apre finito il Castello
   for (const [boss, pezzo, chi] of [['re', 'zannaRe', 'chierica'], ['colosso', 'piastra', 'pietra'], ['colosso', 'piastra', 'fuochista'], ['campionessa', 'lamaCampionessa', 'gladiatrice']]) {
     p.vinti[boss] = p.gear[pezzo] = 1;
     assert.ok(R.accogli(p, chi));

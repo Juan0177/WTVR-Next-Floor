@@ -440,12 +440,12 @@ class Borgo extends Phaser.Scene {
       await this.cresciuto();
     } finally { this.raccontando = false; }
   }
-  // Il villaggio è cresciuto, ha riaperto il fabbro o c'è la strega: lo si dice una volta, perché ci sono cose nuove da comprare
+  // Il villaggio è cresciuto, ha riaperto il fabbro, c'è posto per un compagno in più o si è accesa la luce della strega: lo si dice una volta, perché ci sono cose nuove da fare
   async cresciuto() {
-    const { partita: p } = this, nuova = [['cresciuto', this.livello > 1], ['forgia', R.forgiaAperta(p.progressi)], ['ricco', this.livello > 3]].find(([s, vale]) => vale && !p.scene.includes(s))?.[0];
-    for (const s of [nuova, R.stregaAperta(p.progressi) && !p.scene.includes('strega') && 'strega']) if (s) {   // la luce nel cimitero si accende insieme alla città: si dicono di seguito
-      await this.battute(s);
-      p.scene.push(s);
+    const { partita: p } = this, nuove = [['cresciuto', this.livello > 1], ['forgia', R.forgiaAperta(p.progressi)], ['ricco', this.livello > 3], ['squadra', p.progressi.completate[D.generali.squadraGrande.dopo] > 0], ['strega', R.stregaAperta(p.progressi)]].filter(([s, vale]) => vale && !p.scene.includes(s));
+    for (const [nuova] of nuove) {
+      await this.battute(nuova);
+      p.scene.push(nuova);
       p.salva();
     }
   }

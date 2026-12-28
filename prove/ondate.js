@@ -123,3 +123,20 @@ test('il messaggio dice quanto crescono i nemici rispetto all\'ondata appena vin
     assert.equal(Math.round((forza() / prima - 1) * 100), R.aumentoOndata().danno);
   }
 });
+
+test('i piani dopo il guardiano sono rinforzati nella torre, non nei Sotterranei', () => {
+  for (const regione of ids) for (const [i, { torre, gruppi, raro }] of DATI.regioni[regione].piani.entries()) {
+    if (!torre) continue;
+    assert.ok(DATI.regioni[regione].piani[i - 1].raro || i > 5, `${regione}: solo dopo il guardiano`);
+    assert.ok(!raro && torre.vita >= 1 && torre.danno >= 1);
+    const p = progressi(regione);
+    p.ripartenza = { regione, piano: i + 1, ulti: 'fuocoIncrociato', compagni: [], buff: [], energia: 0, energie: {}, roundPrecedenti: 0 };
+    const s = R.nuovaRun(4, p, true, regione), g = gruppi[s.gruppo];
+    assert.equal(s.piano, i + 1);
+    for (const n of s.nemici) {
+      assert.equal(n.pvMax, Math.round(DATI.nemici[n.tipo].vita * (g.vita * torre.vita)));
+      assert.ok(Math.abs(n.attacco - DATI.nemici[n.tipo].attacco * g.danno * torre.danno) < 1e-6);
+    }
+  }
+  for (const regione of ['cripta', 'fucina', 'arena', 'castello']) assert.ok(DATI.regioni[regione].piani[5].torre, `${regione}: il piano 6 è rinforzato`);
+});

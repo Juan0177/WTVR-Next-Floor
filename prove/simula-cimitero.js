@@ -8,7 +8,8 @@ const REGIONI = Object.keys(DATI.regioni), seme = () => Math.floor(Math.random()
 // Regione in cui si è, potenziamenti, squadra
 const TAPPE = [['arena', 'arrivo', 'C+R'], ['arena', 'metà', 'C+B'], ['arena', 'tutto', 'R+B'], ['castello', 'metà', 'C+L'], ['castello', 'tutto', 'C+R'], ['osservatorio', 'arrivo', 'C+R'],
                ['osservatorio', 'metà', 'C+B'], ['osservatorio', 'tutto', 'C+R'], ['osservatorio', 'tutto', 'C+L'], ['osservatorio', 'tutto', 'C+E'], ['osservatorio', 'tutto', 'R+E'],
-               ['osservatorio', 'tutto + 1 tratto', 'C+R'], ['osservatorio', 'tutto + tratti', 'C+R'], ['osservatorio', 'tutto + tratti', 'C+L'], ['osservatorio', 'tutto + tratti', 'R+E']];
+               ['osservatorio', 'arrivo', 'C+R+L'], ['osservatorio', 'metà', 'C+R+B'], ['osservatorio', 'tutto', 'C+L+B'], ['osservatorio', 'tutto', 'R+L+B'], ['osservatorio', 'tutto', 'C+R+E'],
+               ['osservatorio', 'tutto + 1 tratto', 'C+R+L'], ['osservatorio', 'tutto + tratti', 'C+R+L'], ['osservatorio', 'tutto + tratti', 'R+L+B'], ['osservatorio', 'tutto + tratti', 'C+R+E']];
 
 function party(R, [regione, caso, squadra], finita = false) {
   const p = conCompagni(CASI(R, regione)[caso], squadra), fino = REGIONI.indexOf(regione) + finita;

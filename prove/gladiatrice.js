@@ -7,7 +7,7 @@ const { unoDue, agguato, pugno, fendente } = DATI.skill, { fuoriTurno } = DATI.p
 
 function progressi(compagni = ['pietra', 'gladiatrice'], nodi = []) {
   const p = R.nuoviProgressi();
-  for (const id of Object.keys(p.completate)) p.completate[id] = 1;
+  for (const id of ['cripta', 'fucina', 'arena']) p.completate[id] = 1;   // in quattro: il quinto posto si apre finito il Castello
   for (const [boss, pezzo, chi] of [['re', 'zannaRe', 'chierica'], ['colosso', 'piastra', 'pietra'], ['colosso', 'piastra', 'fuochista'], ['campionessa', 'lamaCampionessa', 'gladiatrice']]) {
     p.vinti[boss] = p.gear[pezzo] = 1;
     assert.ok(R.accogli(p, chi));
@@ -50,9 +50,9 @@ test('arrivo: solo dopo aver vinto contro la Campionessa; con due compagni nel p
   }
 });
 
-test('squadra: quattro al massimo, John e Jane sempre dentro, si cambia solo liberando un posto', () => {
+test('squadra: quattro al massimo fino al Castello, John e Jane sempre dentro, si cambia solo liberando un posto', () => {
   const p = progressi(['chierica', 'pietra']);
-  assert.equal(R.postiCompagni, 2);
+  assert.equal(R.postiCompagni(p), 2);
   assert.ok(R.squadraPiena(p));
   assert.equal(R.scegliRecluta(p, 'gladiatrice'), false, 'non c\'è posto');
   assert.equal(R.lasciaRecluta(p, 'lui'), false);
