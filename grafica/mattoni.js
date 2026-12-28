@@ -13,28 +13,15 @@ class Mattoni {
   }
   pulisci() { this.fondo.clear(); this.pezzi.removeAll(true); }
 
-  // --- Carattere: ogni lettera diventa pixel pieni, senza bordi ammorbiditi ---
+  // --- Carattere: le lettere sono già disegnate nel foglio, uguali su ogni sistema ---
   creaCarattere() {
     if (this.scena.cache.bitmapFont.has('carattere')) return;
-    const { corpo } = ASPETTO.carattere, COLONNE = 16, CELLA = 24;
-    const lettere = [...Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)), ...Array.from({ length: 64 }, (_, i) => String.fromCharCode(192 + i)), ...'−’·…→\u00A0'];
-    const tela = this.scena.textures.createCanvas('carattere', COLONNE * CELLA, Math.ceil(lettere.length / COLONNE) * CELLA);
-    const c = tela.context;
-    c.font = `${corpo}px Pixel`;
-    c.fillStyle = '#fff';
-    c.textBaseline = 'alphabetic';
-    let xml = `<font><info face="Pixel" size="${CORPO}"/><common lineHeight="${ASPETTO.carattere.riga}"/><chars>`;
-    lettere.forEach((l, i) => {
-      const x = (i % COLONNE) * CELLA, y = Math.floor(i / COLONNE) * CELLA;
-      c.fillText(l, x + 2, y + 16);
-      xml += `<char id="${l.charCodeAt(0)}" x="${x}" y="${y}" width="${CELLA}" height="${CELLA}" xoffset="-2" yoffset="-5" xadvance="${Math.round(c.measureText(l).width)}"/>`;
-    });
-    const im = c.getImageData(0, 0, tela.width, tela.height);
-    for (let i = 3; i < im.data.length; i += 4) im.data[i] = im.data[i] > 110 ? 255 : 0;
-    c.putImageData(im, 0, 0);
-    tela.refresh();
-    const dati = Phaser.GameObjects.BitmapText.ParseXMLBitmapFont(new DOMParser().parseFromString(xml + '</chars></font>', 'text/xml'), tela.get());
-    this.scena.cache.bitmapFont.add('carattere', { data: dati, texture: 'carattere', frame: null });
+    const { foglio, riga, colonne, cella } = ASPETTO.carattere;
+    const lettere = PASSI.map(([codice, passo], i) =>
+      `<char id="${codice}" x="${i % colonne * cella}" y="${Math.floor(i / colonne) * cella}" width="${cella}" height="${cella}" xoffset="-2" yoffset="-5" xadvance="${passo}"/>`);
+    const xml = `<font><info face="Pixel" size="${CORPO}"/><common lineHeight="${riga}"/><chars>${lettere.join('')}</chars></font>`;
+    const dati = Phaser.GameObjects.BitmapText.ParseXMLBitmapFont(new DOMParser().parseFromString(xml, 'text/xml'), this.scena.textures.getFrame(foglio));
+    this.scena.cache.bitmapFont.add('carattere', { data: dati, texture: foglio, frame: null });
   }
   scritta(x, y, testo, colore, scala = 1) {
     return this.scena.add.bitmapText(x, y, 'carattere', testo, CORPO * scala).setTint(colore);

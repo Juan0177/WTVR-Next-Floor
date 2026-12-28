@@ -23,7 +23,8 @@ function immagini() {
   JSON.stringify(ASPETTO, (k, v) => { if (typeof v === 'string' && v.endsWith('.png')) nomi.add(v); return v; });
   const voci = [...nomi].sort().map(n => `  '${n}': 'data:image/png;base64,${leggi(n).toString('base64')}',\n`).join('');
   return AVVISO('grafica/aspetto.js') + `const IMMAGINI = {\n${voci}};\n` +
-    `const CARATTERE = 'data:font/woff2;base64,${leggi(ASPETTO.carattere.file).toString('base64')}';\n`;
+    `const CARATTERE = 'data:font/woff2;base64,${leggi(ASPETTO.carattere.file).toString('base64')}';\n` +
+    `const PASSI = ${leggi(ASPETTO.carattere.passi).toString().trim()};\n`;
 }
 
 const FILE = { 'generati/regole.js': regole(), 'generati/immagini.js': immagini() };
