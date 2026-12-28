@@ -601,7 +601,7 @@ class Pannello extends Mattoni {
     if (i.alPostoDi && !stretti) righe.push([p.t('ui.protegge', { chi: p.nome(i.alPostoDi) }), C.tenue]);
     const l = Math.max(...righe.map(r => this.larga(r[0]) + (r[2] ? this.largaFreccia(r[2]) + 5 : 0))) + 28, h = righe.length * 13 + 5;
 
-    const [sinistra, destra] = this.bordi(), { x: cx, y: cy } = attore.casa, cima = F.inquadra[1] + F.cima + (F.cima ? 4 + (R.conPubblico(p.stato) ? 26 : 0) + (p.stato.leggi ? 26 : 0) : 34);
+    const [sinistra, destra] = this.bordi(), { x: cx, y: cy } = attore.casa, cima = F.inquadra[1] + F.cima + (F.cima ? 4 + (R.conPubblico(p.stato) ? 26 : 0) + (p.stato.leggi ? 26 : 0) : 38);
     const libero = (r, m) => presi.every(q => r[0] + r[2] + m <= q[0] || q[0] + q[2] + m <= r[0] || r[1] + r[3] + m <= q[1] || q[1] + q[3] + m <= r[1]);
     const base = cy - alta - 27 - BARRA_NEMICO - h - 3;
     let posto = null;
