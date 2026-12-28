@@ -1,4 +1,4 @@
-// Prove della Chierica e del party a tre: node --test prove/chierica.js
+// Prove della Sacerdotessa e del party a tre: node --test prove/chierica.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, creaRegole } = require('./carica')();
 DATI.generali.critProbabilita = 0;            // niente critici: i danni sono esatti
@@ -47,7 +47,7 @@ test('arrivo: solo dopo la prima vittoria contro il Re, una volta sola; chi ha g
   for (const l of Object.keys(TESTI)) assert.equal(TESTI[l].scene.chierica.length, scena.length);
 });
 
-test('un secondo healer si può aggiungere nei DATI e scegliere al posto della Chierica', () => {
+test('un secondo healer si può aggiungere nei DATI e scegliere al posto della Sacerdotessa', () => {
   const D = JSON.parse(JSON.stringify(DATI));
   D.personaggi.finto = { ...D.personaggi.chierica };
   const R2 = creaRegole(D), p = R2.nuoviProgressi();
@@ -59,7 +59,7 @@ test('un secondo healer si può aggiungere nei DATI e scegliere al posto della C
   assert.equal(R2.scegliHealer(p, 'lui'), false);
 });
 
-test('le regole funzionano anche con DATI senza la Chierica', () => {
+test('le regole funzionano anche con DATI senza la Sacerdotessa', () => {
   const D = JSON.parse(JSON.stringify(DATI));
   delete D.personaggi.chierica;
   const R2 = creaRegole(D), s = R2.nuovaRun(3);
@@ -131,7 +131,7 @@ test('Benedizione sulla ulti: +50% per ogni benedetto, e la descrizione lo mostr
   assert.equal(danno(['lui', 'lei']), Math.round((20 + 16) * DATI.ulti.fuocoIncrociato.molt * 2));
 });
 
-test('ulti: serve John e Jane in piedi, non la Chierica', () => {
+test('ulti: serve John e Jane in piedi, non la Sacerdotessa', () => {
   const { s, lei, chierica, n } = scontro({}, 'lui');
   s.energia = 100; n.marchiato = 1; chierica.pv = 0;
   assert.equal(R.bloccoUlti(s, 'fuocoIncrociato'), null);
@@ -183,7 +183,7 @@ test('punti massimi: 3 in due, 4 in tre; Riserva +1, potenziata +2', () => {
   }
 });
 
-test('gear della Chierica: ogni livello cambia i numeri e una mossa', () => {
+test('gear della Sacerdotessa: ogni livello cambia i numeri e una mossa', () => {
   for (const [id, campo] of [['bastone', 'curaLuce'], ['veste', 'scudoMassimo']]) DATI.gear[id].livelli.forEach((l, i) => {
     const { s, lui, chierica, n } = scontro({ gear: { [id]: i + 1 } }), base = DATI.personaggi.chierica;
     assert.deepEqual([chierica.pvMax, chierica.attacco], [base.vita + (l.vita || 0), base.attacco + (l.attacco || 0)]);
@@ -198,7 +198,7 @@ test('gear della Chierica: ogni livello cambia i numeri e una mossa', () => {
   });
 });
 
-test('nodi della Chierica: Pronto soccorso, Luce diffusa, Fede salda', () => {
+test('nodi della Sacerdotessa: Pronto soccorso, Luce diffusa, Fede salda', () => {
   for (const [nodi, atteso] of [[[], 2], [['curaPunto'], 3]]) {
     const { s, lui } = scontro({ nodi });
     lui.pv = 10; R.esegui(s, 'cura', 'lui');
@@ -220,7 +220,7 @@ test('nodi della Chierica: Pronto soccorso, Luce diffusa, Fede salda', () => {
   }
 });
 
-test('buff della Chierica: escono solo con lei nel party', () => {
+test('buff della Sacerdotessa: escono solo con lei nel party', () => {
   const suoi = Object.keys(DATI.buff).filter(id => DATI.buff[id].per === 'chierica');
   assert.equal(suoi.length, 3);
   for (const sola of [true, false]) {
@@ -260,7 +260,7 @@ test('buff Luce riflessa, Incrollabili e Preghiera esaudita, anche potenziati', 
   assert.equal(s.fase, 'buff', 'il riflesso può vincere lo scontro');
 });
 
-test('buff di coppia: curano John e Jane, non la Chierica; Anima di vetro non la tocca', () => {
+test('buff di coppia: curano John e Jane, non la Sacerdotessa; Anima di vetro non la tocca', () => {
   const { s, lui, lei, chierica, n } = scontro({}, 'lui', ['comboCura', 'curaCombinata', 'vetro']);
   for (const e of s.eroi) e.pv = 30;
   n.marchiato = 2; s.energia = 100;
@@ -346,7 +346,7 @@ test('Auto: cura chi sta per cadere e benedice John prima dell\'Affondo', () => 
   assert.deepEqual(R.sceltaAutomatica(s), { skill: 'benedizione', bersaglio: 'lui' });
 });
 
-// Salvataggio vero della versione 1, scritto dal gioco prima della Chierica
+// Salvataggio vero della versione 1, scritto dal gioco prima della Sacerdotessa
 const V1 = '{"versione":1,"lingua":"it","squadra":{"protagonista":"lei","scelta":true,"nomi":{"lui":"Marco","lei":""}},"progressi":{"oro":137,"essenza":52,"nodi":["affondoLetale","guardiaDoppia","marchioDoppio","intesaEnergia"],"ripartenza":{"piano":6,"buff":["incendio","piuPunti","comboCura","geloCarica","vetro"],"energia":45,"roundPrecedenti":21},"vinti":{"guardiano":3,"re":1},"gear":{"spada":2,"corazza":1,"arco":1,"mantello":0,"cannone":1,"zannaRe":1,"veloRe":0},"equip":{"lui":{"arma":"zannaRe","armatura":"corazza"},"lei":{"arma":"arco","armatura":"mantello"}}}}';
 test('salvataggio della versione 1: convertito senza perdere nulla', () => {
   const vecchio = JSON.parse(V1), letto = R.leggiSalvataggio(V1);
@@ -370,7 +370,7 @@ test('salvataggio della versione 1: convertito senza perdere nulla', () => {
   }
 });
 
-test('run in corso: quella della versione 1 riprende in due, anche dopo l\'arrivo della Chierica; quella in tre resta in tre', () => {
+test('run in corso: quella della versione 1 riprende in due, anche dopo l\'arrivo della Sacerdotessa; quella in tre resta in tre', () => {
   const p = progressi({ sola: true });
   p.vinti.re = 1;
   const s = R.iniziaRun(p, 4);
