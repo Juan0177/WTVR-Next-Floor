@@ -27,6 +27,8 @@ const DATI = {
     energiaBase: 10,           // guadagno per ogni attacco base
     energiaSkill: 15,          // guadagno per ogni skill
     energiaColpoSubito: 5,     // guadagno per ogni colpo subito da Lui o da Lei
+    fuocoDanno: 10,            // danno a inizio turno di chi è in fiamme
+    fuocoDurata: 2,            // in turni del nemico
     critProbabilita: 0.10,     // solo Lui e Lei fanno critici: il danno previsto dei nemici è esatto
     critMoltiplicatore: 1.5,
     recuperoTraPiani: 0.25,    // parte della vita massima recuperata dopo ogni scontro
@@ -72,6 +74,10 @@ const DATI = {
                  schema: ['tiro'] },
     bruto:     { vita: 110, attacco: 18, velocita: 75, mira: 'caso', colore: '#7a4a70',
                  schema: ['carica', 'colpoCaricato'] },
+    spettro:   { vita: 48, attacco: 10, velocita: 105, mira: 'caso', colore: '#2f7f86',
+                 schema: ['furto'] },
+    negromante: { vita: 55, attacco: 10, velocita: 80, mira: 'caso', colore: '#6b4fa3',
+                 schema: ['cura', 'attacco'] },
     guardiano: { vita: 480, attacco: 34, velocita: 85, mira: 'caso', colore: '#3f629c',
                  schema: ['mazzata', 'mazzata', 'evoca'], guardiano: true, riduzioneConEvocati: 0.5 },
   },
@@ -82,7 +88,9 @@ const DATI = {
     carica:        { tipo: 'carica' },
     colpoCaricato: { tipo: 'colpo', molt: 2.4 },
     mazzata:       { tipo: 'colpo', molt: 1.0 },
-    // Con il massimo di evocati già in campo, al posto dell'evocazione usa l'azione di riserva
+    furto:         { tipo: 'colpo', molt: 1.0, rubaPunti: 1 },
+    // riserva: azione usata quando quella prevista non serve (nessun ferito da curare, troppi evocati in campo)
+    cura:          { tipo: 'cura', cura: 25, riserva: 'attacco' },
     evoca:         { tipo: 'evoca', chi: 'scheletro', massimo: 2, riserva: 'mazzata' },
   },
 
@@ -94,34 +102,41 @@ const DATI = {
       { nemici: ['scheletro', 'arciere'],              vita: 1.1, danno: 1.0 },
       { nemici: ['arciere', 'arciere'],                vita: 1.2, danno: 0.8 },
       { nemici: ['bruto'],                             vita: 1.7, danno: 0.8 },
+      { nemici: ['spettro', 'scheletro'],              vita: 1.1, danno: 1.0 },
     ] },
     { gruppi: [
       { nemici: ['scheletro', 'scheletro', 'arciere'], vita: 1.0, danno: 1.0 },
       { nemici: ['scheletro', 'scheletro', 'scheletro'], vita: 1.0, danno: 1.0 },
       { nemici: ['bruto', 'scheletro'],                vita: 1.3, danno: 1.0 },
       { nemici: ['arciere', 'scheletro', 'arciere'],   vita: 1.0, danno: 0.8 },
+      { nemici: ['scheletro', 'scheletro', 'negromante'], vita: 0.9, danno: 1.0 },
+      { nemici: ['spettro', 'arciere', 'spettro'],     vita: 1.0, danno: 0.7 },
     ] },
     { gruppi: [
       { nemici: ['bruto', 'arciere'],                  vita: 1.5, danno: 1.3 },
       { nemici: ['bruto', 'bruto'],                    vita: 1.4, danno: 1.0 },
       { nemici: ['scheletro', 'scheletro', 'scheletro'], vita: 1.2, danno: 1.1 },
       { nemici: ['arciere', 'bruto', 'arciere'],       vita: 1.1, danno: 1.0 },
+      { nemici: ['bruto', 'negromante'],               vita: 1.7, danno: 1.3 },
+      { nemici: ['spettro', 'spettro', 'spettro'],     vita: 1.0, danno: 0.9 },
     ] },
     { gruppi: [
       { nemici: ['scheletro', 'bruto', 'arciere'],     vita: 1.0, danno: 1.0 },
       { nemici: ['bruto', 'scheletro', 'bruto'],       vita: 0.9, danno: 1.0 },
       { nemici: ['scheletro', 'bruto', 'scheletro'],   vita: 1.0, danno: 1.0 },
       { nemici: ['bruto', 'bruto', 'arciere'],         vita: 0.9, danno: 1.0 },
+      { nemici: ['bruto', 'spettro', 'negromante'],    vita: 1.0, danno: 1.1 },
+      { nemici: ['scheletro', 'arciere', 'negromante'], vita: 1.2, danno: 1.1 },
     ] },
     { gruppi: [
       { nemici: ['guardiano'],                         vita: 1.0, danno: 1.0 },
     ] },
   ],
 
-  // richiede: il buff esce solo se si ha già quello indicato
+  // richiede: il buff esce solo se si ha già almeno uno di quelli indicati
   buff: {
-    incendio:       { durata: 2, danno: 10 },
-    esplosione:     { danno: 25, richiede: 'incendio' },
+    incendio:       {},
+    esplosione:     { danno: 25, richiede: ['incendio', 'frecceFuoco'] },
     doppioMarchio:  {},
     puntoMarchiato: { punti: 1 },
     baseTotale:     {},
@@ -130,6 +145,12 @@ const DATI = {
     curaCombinata:  { cura: 25 },
     piuCritico:     { probabilita: 0.20 },
     piuPunti:       { massimo: 4 },
+    baluardo:       { molt: 0.5 },
+    frecceFuoco:    {},
+    spazzataForte:  { molt: 1.75 },
+    criticoEnergia: { energia: 8 },
+    ultiEco:        { energia: 40 },
+    cenere:         { cura: 8, richiede: ['incendio', 'frecceFuoco'] },
   },
 
   // Tempi delle animazioni in millisecondi (con x2 si dimezzano)
@@ -164,13 +185,15 @@ const TESTI = {
       scheletro: { nome: 'Skeleton', breve: 'Skel.' },
       arciere:   { nome: 'Archer', breve: 'Archer' },
       bruto:     { nome: 'Brute', breve: 'Brute' },
+      spettro:   { nome: 'Wraith', breve: 'Wraith' },
+      negromante: { nome: 'Necromancer', breve: 'Necro.' },
       guardiano: { nome: 'Crypt Guardian', breve: 'Guard.' },
     },
     azioniNemici: { attacco: 'Attack', tiro: 'Shot', carica: 'Charges up', colpoCaricato: 'Crushing blow',
-                    mazzata: 'Smash', evoca: 'Summons {chi}' },
+                    mazzata: 'Smash', evoca: 'Summons {chi}', furto: 'Steals 1 point', cura: 'Heals {chi}' },
     risposte: { contrattacco: 'Counterattack', copertura: 'Cover' },
     buff: {
-      incendio:       { nome: 'Spark', testo: 'Critical hits ignite the target: {danno} damage at the start of its turn, for {durata} turns.' },
+      incendio:       { nome: 'Spark', testo: 'Critical hits ignite the target: {fuocoDanno} damage at the start of its turn, for {fuocoDurata} turns.' },
       esplosione:     { nome: 'Pyre', testo: 'Burning enemies explode when they die: {danno} damage to all the others.' },
       doppioMarchio:  { nome: 'Double Mark', testo: 'Mark also hits a second enemy.' },
       puntoMarchiato: { nome: 'Easy Prey', testo: 'Killing a marked enemy gives back {punti} skill point.' },
@@ -180,6 +203,12 @@ const TESTI = {
       curaCombinata:  { nome: 'Healing Fire', testo: 'Crossfire heals both for {cura}.' },
       piuCritico:     { nome: 'Keen Eye', testo: '+{percento}% critical hit chance.' },
       piuPunti:       { nome: 'Reserve', testo: 'Maximum skill points go up to {massimo}.' },
+      baluardo:       { nome: 'Bulwark', testo: 'While on Guard, He takes half damage.' },
+      frecceFuoco:    { nome: 'Fire Arrows', testo: 'Cover arrows ignite the target: {fuocoDanno} damage at the start of its turn, for {fuocoDurata} turns.' },
+      spazzataForte:  { nome: 'Harvest', testo: 'Sweep deals x{molt} damage to marked enemies, without using up the mark.' },
+      criticoEnergia: { nome: 'Adrenaline', testo: 'Critical hits give {energia} energy.' },
+      ultiEco:        { nome: 'Echo', testo: 'If Crossfire kills, you get {energia} energy back.' },
+      cenere:         { nome: 'Warm Ashes', testo: 'When a burning enemy dies, both heal for {cura}.' },
     },
     motivi: { turno: 'Not their turn', punti: 'Not enough points', adesso: 'Not available right now', aTerra: '{chi} is down',
               energia: 'Not charged yet', marchio: 'No marked enemy' },
@@ -220,13 +249,15 @@ const TESTI = {
       scheletro: { nome: 'Scheletro', breve: 'Schel.' },
       arciere:   { nome: 'Arciere', breve: 'Arciere' },
       bruto:     { nome: 'Bruto', breve: 'Bruto' },
+      spettro:   { nome: 'Spettro', breve: 'Spettro' },
+      negromante: { nome: 'Negromante', breve: 'Negr.' },
       guardiano: { nome: 'Guardiano della Cripta', breve: 'Guard.' },
     },
     azioniNemici: { attacco: 'Attacco', tiro: 'Tiro', carica: 'Si carica', colpoCaricato: 'Colpo devastante',
-                    mazzata: 'Mazzata', evoca: 'Evoca {chi}' },
+                    mazzata: 'Mazzata', evoca: 'Evoca {chi}', furto: 'Ruba 1 punto', cura: 'Cura {chi}' },
     risposte: { contrattacco: 'Contrattacco', copertura: 'Copertura' },
     buff: {
-      incendio:       { nome: 'Scintilla', testo: 'I critici incendiano il bersaglio: {danno} danni a inizio turno, per {durata} turni.' },
+      incendio:       { nome: 'Scintilla', testo: 'I critici incendiano il bersaglio: {fuocoDanno} danni a inizio turno, per {fuocoDurata} turni.' },
       esplosione:     { nome: 'Pira', testo: 'I nemici in fiamme esplodono quando muoiono: {danno} danni a tutti gli altri.' },
       doppioMarchio:  { nome: 'Doppio marchio', testo: 'Marchio colpisce anche un secondo nemico.' },
       puntoMarchiato: { nome: 'Preda facile', testo: 'Uccidere un marchiato restituisce {punti} punto abilità.' },
@@ -236,6 +267,12 @@ const TESTI = {
       curaCombinata:  { nome: 'Fuoco che cura', testo: 'Fuoco incrociato cura entrambi di {cura}.' },
       piuCritico:     { nome: 'Occhio fino', testo: '+{percento}% di probabilità di critico.' },
       piuPunti:       { nome: 'Riserva', testo: 'Il massimo di punti abilità sale a {massimo}.' },
+      baluardo:       { nome: 'Baluardo', testo: 'Mentre è in Guardia, Lui subisce metà danni.' },
+      frecceFuoco:    { nome: 'Frecce di fuoco', testo: 'Le frecce di Copertura incendiano il bersaglio: {fuocoDanno} danni a inizio turno, per {fuocoDurata} turni.' },
+      spazzataForte:  { nome: 'Mietitura', testo: 'Spazzata infligge danno x{molt} ai marchiati, senza consumare il marchio.' },
+      criticoEnergia: { nome: 'Adrenalina', testo: 'I critici danno {energia} energia.' },
+      ultiEco:        { nome: 'Eco', testo: 'Se Fuoco incrociato uccide, recuperi {energia} energia.' },
+      cenere:         { nome: 'Cenere calda', testo: 'Quando muore un nemico in fiamme, entrambi recuperano {cura} di vita.' },
     },
     motivi: { turno: 'Non è il suo turno', punti: 'Punti insufficienti', adesso: 'Non si può usare adesso', aTerra: '{chi} è a terra',
               energia: 'Energia non ancora carica', marchio: 'Nessun nemico marchiato' },
@@ -305,6 +342,10 @@ function creaRegole(D) {
   function cambia(ev, u, cambi, tipo = 'stato', extra = {}) {
     Object.assign(u, cambi);
     ev.push({ tipo, id: u.id, cambi, ...extra });
+  }
+  function cura(ev, u, quanto) {
+    const pv = Math.min(u.pvMax, u.pv + quanto);
+    if (pv > u.pv) cambia(ev, u, { pv }, 'cura', { valore: pv - u.pv });
   }
   function cambiaPunti(s, ev, quanti) {
     const prima = s.punti;
@@ -400,7 +441,7 @@ function creaRegole(D) {
     ev.push({ tipo: 'turno', id: u.id });
     if (u.fuoco > 0) {
       const resta = u.fuoco - 1;
-      infliggi(s, u, D.buff.incendio.danno, ev, { fuoco: true });
+      infliggi(s, u, G.fuocoDanno, ev, { fuoco: true });
       if (u.pv > 0) cambia(ev, u, { fuoco: resta });
     }
     if (u.pv > 0) azioneNemico(s, u, ev);
@@ -444,7 +485,7 @@ function creaRegole(D) {
   // --- Buff ------------------------------------------------------------
   function estraiBuff(s) {
     const mazzo = Object.keys(D.buff).filter(id =>
-      !ha(s, id) && (!D.buff[id].richiede || ha(s, D.buff[id].richiede)));
+      !ha(s, id) && (!D.buff[id].richiede || D.buff[id].richiede.some(b => ha(s, b))));
     const scelti = [];
     while (scelti.length < G.buffOfferti && mazzo.length)
       scelti.push(mazzo.splice(Math.floor(casuale(s) * mazzo.length), 1)[0]);
@@ -476,6 +517,7 @@ function creaRegole(D) {
     }
     ev.push({ tipo: 'morte', id: b.id });
     if (b.marchiato && ha(s, 'puntoMarchiato')) cambiaPunti(s, ev, D.buff.puntoMarchiato.punti);
+    if (b.fuoco > 0 && ha(s, 'cenere')) for (const e of vivi(s.eroi)) cura(ev, e, D.buff.cenere.cura);
     if (b.fuoco > 0 && ha(s, 'esplosione')) {
       ev.push({ tipo: 'esplosione', id: b.id });
       for (const n of vivi(s.nemici)) infliggi(s, n, D.buff.esplosione.danno, ev, { esplosione: true });
@@ -489,6 +531,7 @@ function creaRegole(D) {
     let danno = (k.combinata ? s.eroi.reduce((t, e) => t + e.attacco, 0) : eroe.attacco) * k.molt;
     if (bersaglio) {
       if (bersaglio.marchiato && k.moltMarchiato) danno *= k.moltMarchiato;
+      if (bersaglio.marchiato && idSkill === 'spazzata' && ha(s, 'spazzataForte')) danno *= D.buff.spazzataForte.molt;
       if (bersaglio.inCarica && idSkill === 'frecciaGelida' && ha(s, 'geloCarica')) danno *= D.buff.geloCarica.molt;
     }
     return danno;
@@ -496,9 +539,10 @@ function creaRegole(D) {
   const dannoPrevisto = (s, idSkill, b) =>
     Math.round(dannoSkill(s, unita(s, s.attore), idSkill, b) * riduzione(s, b));
 
-  function colpoEroe(s, b, danno, ev) {
+  function colpoEroe(s, b, danno, ev, incendia = false) {
     const critico = casuale(s) < probCritico(s);
-    if (critico && ha(s, 'incendio')) cambia(ev, b, { fuoco: D.buff.incendio.durata });
+    if (incendia || (critico && ha(s, 'incendio'))) cambia(ev, b, { fuoco: G.fuocoDurata });
+    if (critico && ha(s, 'criticoEnergia')) cambiaEnergia(s, ev, D.buff.criticoEnergia.energia);
     infliggi(s, b, danno * (critico ? G.critMoltiplicatore : 1), ev, { critico });
   }
 
@@ -571,11 +615,8 @@ function creaRegole(D) {
     cambiaEnergia(s, ev, -k.energia);
     colpoEroe(s, b, dannoSkill(s, null, id, b), ev);
     if (b.pv > 0 && k.consumaMarchio) cambia(ev, b, { marchiato: false });
-    if (ha(s, 'curaCombinata'))
-      for (const e of vivi(s.eroi)) {
-        const pv = Math.min(e.pvMax, e.pv + D.buff.curaCombinata.cura);
-        cambia(ev, e, { pv }, 'cura', { valore: pv - e.pv });
-      }
+    if (b.pv <= 0 && ha(s, 'ultiEco')) cambiaEnergia(s, ev, D.buff.ultiEco.energia);
+    if (ha(s, 'curaCombinata')) for (const e of vivi(s.eroi)) cura(ev, e, D.buff.curaCombinata.cura);
     if (!vivi(s.nemici).length) {
       s.attore = null;
       fineScontro(s, ev);
@@ -599,28 +640,36 @@ function creaRegole(D) {
     const b = unita(s, n.mira);
     return b.pv > 0 ? b : altroEroe(s, b.id);
   }
+  function piuFerito(s) {
+    return vivi(s.nemici).filter(n => n.pv < n.pvMax).sort((a, b) => a.pv / a.pvMax - b.pv / b.pvMax)[0];
+  }
   function azioneDi(s, n, turno = n.turni) {
     const schema = D.nemici[n.tipo].schema;
     const id = schema[turno % schema.length], a = D.azioniNemici[id];
-    const scelta = a.tipo === 'evoca' && evocatiVivi(s) >= a.massimo ? a.riserva : id;
+    const inutile = (a.tipo === 'evoca' && evocatiVivi(s) >= a.massimo) || (a.tipo === 'cura' && !piuFerito(s));
+    const scelta = inutile ? a.riserva : id;
     return { id: scelta, ...D.azioniNemici[scelta] };
   }
   const protetta = (s, b) => b.id === 'lei' && unita(s, 'lui').pv > 0 && unita(s, 'lui').guardia;
+
+  const dannoNemico = (s, n, a, b, inGuardia) =>
+    Math.round(n.attacco * a.molt * (b.id === 'lui' && inGuardia && ha(s, 'baluardo') ? D.buff.baluardo.molt : 1));
 
   // Cosa farà il nemico al suo prossimo turno, tenendo conto di quanto dura la Guardia
   function intenzione(s, n) {
     const a = azioneDi(s, n);
     const mira = miraAttuale(s, n);
     if (a.tipo === 'evoca') return { tipo: 'evoca', azione: a.id, chi: a.chi, danno: 0 };
+    if (a.tipo === 'cura') return { tipo: 'cura', azione: a.id, bersaglio: piuFerito(s).id, cura: a.cura, danno: 0 };
     if (a.tipo === 'carica') {
       const dopo = azioneDi(s, n, n.turni + 1);
       return { tipo: 'carica', azione: a.id, danno: 0, bersaglio: mira.id,
                dannoDopo: Math.round(n.attacco * dopo.molt) };
     }
     const lui = unita(s, 'lui');
-    const coperta = protetta(s, mira) && n.attesa < lui.attesa - EPS;
-    return { tipo: 'colpo', azione: a.id, danno: Math.round(n.attacco * a.molt),
-             bersaglio: coperta ? 'lui' : mira.id, alPostoDi: coperta ? mira.id : null };
+    const inGuardia = lui.guardia && n.attesa < lui.attesa - EPS;
+    const coperta = protetta(s, mira) && inGuardia, b = coperta ? lui : mira;
+    return { tipo: 'colpo', azione: a.id, danno: dannoNemico(s, n, a, b, inGuardia), bersaglio: b.id, alPostoDi: coperta ? mira.id : null };
   }
 
   function azioneNemico(s, n, ev) {
@@ -638,13 +687,21 @@ function creaRegole(D) {
       return;
     }
 
+    if (a.tipo === 'cura') {
+      const ferito = piuFerito(s);
+      ev.push({ tipo: 'azioneNemico', id: n.id, azione: a.id, curato: ferito.id, bersagli: [] });
+      cura(ev, ferito, a.cura);
+      return;
+    }
+
     const mira = miraAttuale(s, n);
     const protegge = protetta(s, mira);
     const lui = unita(s, 'lui'), lei = unita(s, 'lei');
     const b = protegge ? lui : mira;
     ev.push({ tipo: 'azioneNemico', id: n.id, azione: a.id, bersagli: [b.id], alPostoDi: protegge ? mira.id : null });
     if (n.inCarica) cambia(ev, n, { inCarica: false });
-    infliggi(s, b, n.attacco * a.molt, ev);
+    infliggi(s, b, dannoNemico(s, n, a, b, lui.guardia), ev);
+    if (a.rubaPunti) cambiaPunti(s, ev, -a.rubaPunti);
     cambiaEnergia(s, ev, G.energiaColpoSubito);
 
     if (protegge && lui.pv > 0 && ha(s, 'contrattacco')) {
@@ -653,7 +710,7 @@ function creaRegole(D) {
     }
     if (b === lui && lei.pv > 0 && lei.copertura && n.pv > 0) {
       ev.push({ tipo: 'risposta', id: 'lei', risposta: 'copertura', bersagli: [n.id] });
-      colpoEroe(s, n, lei.attacco * D.skill.copertura.moltRisposta, ev);
+      colpoEroe(s, n, lei.attacco * D.skill.copertura.moltRisposta, ev, ha(s, 'frecceFuoco'));
     }
     scegliMira(s, n);
   }
@@ -709,7 +766,7 @@ function creaRegole(D) {
              dannoRisposta: Math.round(eroe.attacco * (k.moltRisposta || 0)) };
   }
   const valoriUlti = (s, id) => ({ danno: Math.round(dannoSkill(s, null, id)) });
-  const valoriBuff = id => ({ ...D.buff[id], percento: Math.round((D.buff[id].probabilita || 0) * 100) });
+  const valoriBuff = id => ({ ...G, ...D.buff[id], percento: Math.round((D.buff[id].probabilita || 0) * 100) });
 
   return { nuovaRun, avanza, esegui, lanciaUlti, bloccoUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, intenzione, blocco,
            bersagliValidi, colpisceTutti, dannoPrevisto, puntiMassimi, round, roundTotali, eGuardiano,
@@ -753,7 +810,7 @@ const Regole = creaRegole(DATI);
   .presi summary { display: flex; align-items: center; list-style: none; cursor: pointer; }
   .presi summary::-webkit-details-marker { display: none; }
   .presi ul { position: absolute; z-index: 5; right: 0; top: calc(100% + 6px); width: min(330px, 88vw); margin: 0; padding: 12px 16px;
-    list-style: none; background: var(--rilievo); border: 1px solid var(--bordo); border-radius: 4px; box-shadow: 0 10px 30px #0009; }
+    list-style: none; background: var(--rilievo); border: 1px solid var(--bordo); border-radius: 4px; }
   .elenco li + li { margin-top: 10px; }
   .elenco b { display: block; }
   .elenco span { color: var(--tenue); font-size: .9rem; }
@@ -766,8 +823,7 @@ const Regole = creaRegole(DATI);
 
   /* Campo */
   .campo { flex: 1; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px;
-    width: 100%; max-width: 1200px; margin: 0 auto; padding: 12px 32px 8px;
-    background: radial-gradient(ellipse 38% 60% at 22% 78%, #5a341f66, transparent); }
+    width: 100%; max-width: 1200px; margin: 0 auto; padding: 12px 32px 8px; }
   .schiera { display: flex; align-items: flex-end; gap: 20px; }
   .unita { position: relative; width: 148px; padding: 0; border: 0; background: none; text-align: center; color: var(--testo);
     transition: opacity .25s; }
@@ -782,10 +838,11 @@ const Regole = creaRegole(DATI);
   .unita.caduta .figura { height: 34px; opacity: .45; }
   .unita.morta { opacity: 0; }
   .tipo-lui { --h: 170px; } .tipo-lei { --h: 150px; }
-  .tipo-arciere { --h: 120px; } .tipo-bruto { --h: 190px; }
+  .tipo-arciere { --h: 120px; } .tipo-spettro { --h: 125px; } .tipo-negromante { --h: 145px; } .tipo-bruto { --h: 190px; }
   .tipo-guardiano { --h: 215px; width: 200px; }
   .intento { min-height: 44px; margin-bottom: 10px; font-size: .86rem; line-height: 1.25; display: flex; flex-direction: column; justify-content: flex-end; }
   .intento b { color: var(--danno); font-size: 1rem; }
+  .intento .cura { color: var(--cura); }
   .previsto { position: absolute; left: 0; right: 0; bottom: 6px; font-size: .9rem; color: #fff; }
   .vita { position: relative; height: 20px; margin-top: 6px; background: #000; border-radius: 3px; overflow: hidden; }
   .vita i { position: absolute; inset: 0; transform-origin: left; background: #2f7d4d; transition: transform .25s; }
@@ -797,7 +854,7 @@ const Regole = creaRegole(DATI);
   .stati .fuoco { background: #e2711d; color: #1f0d00; font-weight: 700; }
   .stati .carica { background: var(--punto); color: #1c1503; font-weight: 700; }
   .numero { position: absolute; z-index: 3; left: 0; right: 0; top: 30%; pointer-events: none; font-size: 1.7rem; font-weight: 700;
-    color: #fff; text-shadow: 0 2px 0 #000, 0 0 6px #000; animation: sale calc(.9s / var(--veloce)) ease-out forwards; }
+    color: #fff; text-shadow: 0 2px 0 #000, 2px 0 0 #000, -2px 0 0 #000, 0 -2px 0 #000; animation: sale calc(.9s / var(--veloce)) ease-out forwards; }
   .numero.critico { font-size: 2.4rem; color: var(--punto); }
   .numero.fuoco { color: #ffa05c; }
   .numero.cura { color: var(--cura); }
@@ -826,8 +883,7 @@ const Regole = creaRegole(DATI);
   .ulti .costo { color: var(--marchio); }
   .energia { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: #000; }
   .energia i { display: block; height: 100%; background: var(--marchio); transform-origin: left; transform: scaleX(0); transition: transform .25s; }
-  .ulti.pronta:not(.scelta) { background: #57283a; animation: pulsa 1.4s ease-in-out infinite alternate; }
-  @keyframes pulsa { to { box-shadow: 0 0 14px 2px var(--marchio); } }
+  .ulti.pronta:not(.scelta) { background: #57283a; box-shadow: 0 0 0 2px var(--marchio); }
   @media (hover: hover) { .skill:not([aria-disabled="true"], .scelta):hover, .carta:hover { background: #37414f; } }
 
   /* Schermate tra gli scontri */
@@ -847,11 +903,10 @@ const Regole = creaRegole(DATI);
     .comando { padding: 0 9px; font-size: .88rem; }
     .turni { padding: 8px 10px; gap: 4px; }
     .turni li, .turni li.ora { flex: 1 1 0; padding: 5px 1px; font-size: .7rem; text-overflow: clip; text-align: center; margin-right: 0; }
-    .campo { flex-direction: column-reverse; align-items: center; justify-content: space-evenly; gap: 6px; padding: 6px 10px 0;
-      background: radial-gradient(ellipse 80% 35% at 50% 80%, #5a341f66, transparent); }
+    .campo { flex-direction: column-reverse; align-items: center; justify-content: space-evenly; gap: 6px; padding: 6px 10px 0; }
     .schiera { gap: 8px; justify-content: center; width: 100%; }
     .unita { width: 106px; min-width: 0; }
-    .tipo-lui, .tipo-lei { --h: 56px; } .tipo-scheletro { --h: 76px; } .tipo-arciere { --h: 66px; } .tipo-bruto { --h: 92px; }
+    .tipo-lui, .tipo-lei { --h: 56px; } .tipo-scheletro { --h: 76px; } .tipo-arciere, .tipo-spettro { --h: 66px; } .tipo-negromante { --h: 74px; } .tipo-bruto { --h: 92px; }
     .tipo-guardiano { --h: 104px; width: 142px; }
     .figura { font-size: .9rem; }
     .intento { font-size: .78rem; margin-bottom: 8px; }
@@ -873,7 +928,7 @@ const Regole = creaRegole(DATI);
     .testata { padding: 2px 10px; }
     .turni { padding: 5px 10px; }
     .campo { padding-top: 2px; gap: 2px; }
-    .tipo-lui, .tipo-lei { --h: 38px; } .tipo-scheletro, .tipo-arciere { --h: 54px; } .tipo-bruto { --h: 62px; } .tipo-guardiano { --h: 68px; }
+    .tipo-lui, .tipo-lei { --h: 38px; } .tipo-scheletro, .tipo-arciere, .tipo-spettro, .tipo-negromante { --h: 54px; } .tipo-bruto { --h: 62px; } .tipo-guardiano { --h: 68px; }
     .figura { font-size: .8rem; }
     .previsto { bottom: 3px; font-size: .78rem; }
     .intento { min-height: 34px; margin-bottom: 6px; font-size: .74rem; line-height: 1.15; }
@@ -900,7 +955,7 @@ const Regole = creaRegole(DATI);
     .schiera, #eroi { gap: 8px; width: auto; }
     #eroi { flex: 2; } #nemici { flex: 3.4; justify-content: flex-end; }
     .unita, .tipo-guardiano { width: auto; flex: 0 1 96px; min-width: 0; }
-    .tipo-lui, .tipo-lei, .tipo-scheletro, .tipo-arciere { --h: 62px; } .tipo-bruto { --h: 78px; } .tipo-guardiano { --h: 90px; flex-basis: 112px; }
+    .tipo-lui, .tipo-lei, .tipo-scheletro, .tipo-arciere, .tipo-spettro, .tipo-negromante { --h: 62px; } .tipo-bruto { --h: 78px; } .tipo-guardiano { --h: 90px; flex-basis: 112px; }
     .figura { font-size: .8rem; padding: 3px; }
     .previsto { font-size: .76rem; bottom: 3px; }
     .intento { min-height: 34px; margin-bottom: 6px; font-size: .72rem; }
@@ -918,7 +973,6 @@ const Regole = creaRegole(DATI);
     .carte { grid-template-columns: repeat(3, 1fr); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .ulti.pronta { animation: none; }
     .numero { animation-name: appare; }
     @keyframes appare { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
   }
@@ -979,7 +1033,8 @@ const Interfaccia = (() => {
   }
   const nome = id => nomeDi(vista.get(id));
   const nomeMossa = id => t(`${DATI.ulti[id] ? 'ulti' : 'skill'}.${id}.nome`);
-  const nomeAzione = (azione, chi) => t(`azioniNemici.${azione}`, { chi: chi && t(`nemici.${chi}.nome`) });
+  const nomeAzione = (azione, chi, curato) =>
+    t(`azioniNemici.${azione}`, { chi: curato ? nome(curato) : chi && t(`nemici.${chi}.nome`) });
   function testoMotivo(motivo) {
     const caduto = stato.eroi.find(e => e.pv <= 0);
     return t(`motivi.${motivo}`, { chi: caduto && nomeDi(caduto) });
@@ -1040,7 +1095,7 @@ const Interfaccia = (() => {
 
   function disegnaIntento(n) {
     const i = Regole.intenzione(stato, n), box = elemento(n.id).querySelector('.intento');
-    const righe = [crea('div', '', nomeAzione(i.azione, i.chi))];
+    const righe = [crea('div', '', nomeAzione(i.azione, i.chi, i.tipo === 'cura' && i.bersaglio))];
     if (i.tipo === 'colpo') {
       const r = crea('div');
       r.append(crea('b', '', `−${i.danno}`), ' ' + t('ui.aChi', { chi: nome(i.bersaglio) }));
@@ -1050,7 +1105,7 @@ const Interfaccia = (() => {
       const r = crea('div', '', t('ui.poi') + ' ');
       r.append(crea('b', '', `−${i.dannoDopo}`), ' ' + t('ui.aChi', { chi: nome(i.bersaglio) }));
       righe.push(r);
-    }
+    } else if (i.tipo === 'cura') righe.push(crea('b', 'cura', `+${i.cura}`));
     box.replaceChildren(...righe);
   }
 
@@ -1306,7 +1361,7 @@ const Interfaccia = (() => {
     azioneNemico(ev) {
       if (ev.alPostoDi) dico('siMetteDavanti', () => ({ chi: nome(ev.bersagli[0]), altro: nome(ev.alPostoDi) }));
       else dico(ev.bersagli.length ? 'azioneSu' : 'azione',
-        () => ({ chi: nome(ev.id), mossa: nomeAzione(ev.azione, ev.chi), bersagli: elencoNomi(ev.bersagli) }));
+        () => ({ chi: nome(ev.id), mossa: nomeAzione(ev.azione, ev.chi, ev.curato), bersagli: elencoNomi(ev.bersagli) }));
       scatto(ev.id);
       return pausa(T.azione * 1.5);
     },

@@ -5,3 +5,4 @@
 - **Numeri nei dati:** personaggi, nemici, skill e buff stanno nell'oggetto `DATI` in cima al file, mai sparsi nel codice.
 - **Riferimento:** il documento di design è `Tower roguelite documento di design (1).md`. Va letto prima di aggiungere funzioni e non va modificato senza una richiesta esplicita.
 - **Versione finale in Phaser:** `DATI`, `TESTI` e `REGOLE` devono poter essere riusati così come sono. L'interfaccia attuale è provvisoria.
+- **Niente gradienti:** solo colori pieni e bordi netti, nei menu e in ogni altra parte. Niente sfumature nemmeno con ombre o bagliori.
