@@ -13,9 +13,9 @@ class Titolo extends Phaser.Scene {
     this.attivo = true;
     this.scene.setVisible(true);
     this.scene.get('stanza').scene.setVisible(false);   // coperta del tutto: inutile disegnarla
-    const { progressi } = this.scene.get('stanza').partita, come = JSON.stringify([this.gruppo(), progressi.vinti, R.regioniAperte(progressi), R.livelloVillaggio(progressi)]);
+    const { progressi, scoperte } = this.scene.get('stanza').partita, come = JSON.stringify([this.gruppo(), progressi.vinti, scoperte, R.livelloVillaggio(progressi)]);
     if (this.formato === formato && this.come === come) return;   // è cambiata solo la lingua o la voce scelta
-    Object.assign(this, { formato, come, progressi });
+    Object.assign(this, { formato, come, progressi, scoperte });
     this.costruisci();
   }
   nascondi() { this.attivo = false; this.scene.setVisible(false); }
@@ -52,10 +52,10 @@ class Titolo extends Phaser.Scene {
 
     // La torre: il piano terra, e sopra tanti piani quanti ne servono per uscire dallo schermo
     const base = terra + 14, quanti = Math.ceil((base - 84) / 56);
-    const capi = T.torreCapi.map(c => ({ ...c, vinto: this.progressi.vinti[c.capo] > 0 })), aperte = R.regioniAperte(this.progressi);
+    const capi = T.torreCapi.map(c => ({ ...c, vinto: this.progressi.vinti[c.capo] > 0 }));
     for (let i = 0; i < quanti; i++) {
       const c = capi[i], y = base - 84 - i * 56;
-      this.immagine(c && aperte.includes(c.regione) && T.pianiRegione[c.regione] || 'piano', torre, y, 7, 0.5, 1);
+      this.immagine(c && this.scoperte.includes(c.regione) && T.pianiRegione[c.regione] || 'piano', torre, y, 7, 0.5, 1);
       if (c?.vinto && c.stendardo) this.immagine(c.stendardo, torre, y - 46, 9, 0.5, 0);
     }
     this.immagine('base', torre, base, 8, 0.5, 1);
