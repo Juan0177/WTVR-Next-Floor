@@ -311,6 +311,12 @@ class Partita {
     this.scelta = id;
     this.dico(() => this.t('grafica.ultiPropria', { mossa: this.nomeMossa(id) }) + '\n' + this.testoMossa(id));
   }
+  // Lascia perdere la mossa scelta o la ulti prenotata
+  annulla() {
+    if (this.staMirando) return this.toccaUlti();
+    if (this.ultiChiesta) { this.ultiChiesta = null; return this.dico(() => ''); }
+    if (this.mioTurno && this.scelta) { this.scelta = null; this.invita(); }
+  }
   lanciaPropria(id) { this.riproduci(this.incassa(R.lanciaUlti(this.stato, id))); }
   miraUlti() {
     const id = this.scelta = this.ulti;

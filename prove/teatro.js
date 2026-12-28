@@ -297,7 +297,7 @@ test('salvataggio: a metà di un contrattacco si rilegge uguale; quelli di prima
 
 test('partite intere: nessun conto fuori posto, e il contrattacco scatta spesso', () => {
   let contro = 0;
-  for (let i = 0; i < 25; i++) {
+  for (let i = 0; i < 50; i++) {
     const p = progressi({ compagni: COMPAGNI.filter((_, k) => k !== i % 5 && k !== (i + 2) % 5), effetti: { lui: 'eco', lei: 'struccante' }, gear: Object.fromEntries(Object.keys(DATI.gear).filter(id => DATI.gear[id].iniziale).map(id => [id, 6])) });
     p.esperienza = G.livelli.soglie.at(-1);
     const s = R.iniziaRun(p, i + 1, false, 'teatro');

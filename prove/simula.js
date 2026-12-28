@@ -188,11 +188,14 @@ const CASI = (R, regione = 'cripta') => ({
     'solo cannone': progressi(R, 0, [], indossa(R, 'cannone')),
     'metà + cannone': progressi(R, 1, META, indossa(R, 'cannone')),
   }),
+  // al massimo: chi ha appena battuto la regione prima e ha comprato tutto quello che si può avere a quel punto, al livello che quella regione permette.
+  // Su di lui si tarano i capi della torre: con il giocatore medio il guardiano deve cadere al massimo 80 volte su 100, il boss circa 60
   // arrivo: chi ha appena battuto il Re. metà: metà nodi, le statistiche delle regioni finite e le due armi nuove, al livello 3 contro il guardiano e al 5 contro il boss. tutto: tutto quello che c'è
   fucina: () => ({
     'arrivo': progressi(R, 1, META, tutti(indossa(R, 'zannaRe'), indossa(R, 'veloRe'))),
     'metà': progressi(R, 1, metàNodi('fucina'), conArmi(3, 4)),
     'metà + cannone': progressi(R, 1, metàNodi('fucina'), tutti(conArmi(3, 4), indossa(R, 'cannone', 2))),
+    'al massimo': progressi(R, 3, aperti('fucina'), tutti(conArmi(3), indossa(R, 'zannaRe', 2), indossa(R, 'veloRe', 2))),
     'tutto': progressi(R, 3, aperti('fucina'), tutti(conArmi(3, soglie[3]), indossa(R, 'zannaRe', 2), indossa(R, 'veloRe', 2))),
   }),
   // arrivo: chi ha appena battuto il Colosso, con il gear della Fucina e i pezzi unici trovati. metà: anche le due armi nuove, al livello 8 contro il guardiano
@@ -202,13 +205,14 @@ const CASI = (R, regione = 'cripta') => ({
     return {
       'arrivo': progressi(R, 3, nodi, tutti(conArmi(3, soglie[3]), indossa(R, 'piastra'), ...unici(0))),
       'metà': progressi(R, 3, nodi, tutti(conArmi(4, 20), indossa(R, 'piastra'), ...unici(0))),
+      'al massimo': progressi(R, 4, aperti('arena'), tutti(conArmi(4, soglie[3]), indossa(R, 'piastra', 2), ...unici(1))),
       'tutto': progressi(R, 4, aperti('arena'), tutti(conArmi(4, soglie[8]), indossa(R, 'piastra', 2), ...unici(1))),
       'tutto + 1 tempra': progressi(R, 4, TUTTI, tutti(conArmi(4, soglie[8]), indossa(R, 'piastra', 2), ...unici(1), temprati(1))),
       'tutto + forgia': progressi(R, 4, TUTTI, tutti(conArmi(4, soglie[8]), indossa(R, 'piastra', 2), ...unici(1), temprati(3))),
     };
   },
   // Al livello 10, con tutto il gear comprato durante l'Arena: qui di nuovo c'è solo la forgia. arrivo: chi ha appena battuto la Campionessa. metà: John e Jane temprati
-  // fino in fondo, gli altri una volta. tutto: tutti i nodi aperti e la tempra intera; senza forgia, lo stesso ma mai temprato
+  // fino in fondo, gli altri una volta. tutto: tutti i nodi aperti e la tempra intera, cioè anche il "al massimo" delle altre regioni; senza forgia, lo stesso ma mai temprato
   castello: () => {
     const gear = [conArmi(4, soglie[8]), indossa(R, 'piastra', 2), indossa(R, 'veloRe', 3), indossa(R, 'vesteBrace', 2)], nodi = metàNodi('castello', 'granitoTriplo');
     const coppia = p => { p.tempra = { lui: 3, lei: 3, chierica: 1, pietra: 1, gladiatrice: 1, fuochista: 1, assassino: 1 }; };
@@ -233,12 +237,12 @@ const CASI = (R, regione = 'cripta') => ({
       'tutto + tratti': progressi(R, 5, aperti('osservatorio'), tutti(conArmi(5, soglie[13]), temprati(3), conTratti(R, 3))),
     };
   },
-  // In cinque. arrivo: chi ha appena battuto l'Astronoma, con tutto il gear di prima. riferimento: lo stesso con tutto al massimo e un tratto a testa, il giocatore su cui si tara la zona (deciso da Juan). metà: tutte le armi nuove, metà nodi e il livello 19. tutto: tutto il gear nuovo, i nodi aperti e il livello 20
+  // In cinque. arrivo: chi ha appena battuto l'Astronoma, con tutto il gear di prima. riferimento: lo stesso con tutto quello che il negozio ha in quel momento e un tratto a testa, il giocatore su cui si tara la zona (deciso da Juan). metà: tutte le armi nuove, metà nodi e il livello 19. tutto: tutto il gear nuovo, i nodi aperti e il livello 20
   teatro: () => {
     const nodi = metàNodi('teatro', 'granitoTriplo'), armi = p => { for (const id of NORMALE) if (DATI.gear[id].slot === 'arma') p.gear[id] = 6; };
     return {
       'arrivo': progressi(R, 5, nodi, tutti(conArmi(5, soglie[13]), temprati(3))),
-      'riferimento': CASI(R, 'osservatorio')['tutto + 1 tratto'],
+      'riferimento': progressi(R, 6, aperti('teatro'), tutti(conArmi(6, soglie[13]), temprati(3), conTratti(R, 1))),
       'metà': progressi(R, 5, nodi, tutti(conArmi(6, soglie[17]), armi, temprati(3))),
       'tutto': progressi(R, 6, aperti('teatro'), tutti(conArmi(6, soglie[18]), temprati(3))),
       'metà + 1 tratto': progressi(R, 5, nodi, tutti(conArmi(6, soglie[17]), armi, temprati(3), conTratti(R, 1))),

@@ -47,6 +47,26 @@ for (const tipo of ['guardiano', 're', 'colosso', 'regina', 'astronoma']) test(`
   assert.ok(capo(b).pvMax > capo(a).pvMax * 1.5 && capo(b).attacco > capo(a).attacco * 1.2, 'chi è più forte trova un\'ombra più forte');
 });
 
+test('le ombre seguono la squadra fino all\'ultimo nodo e a ogni tratto', () => {
+  const misura = (nodi, tratti = []) => R.iniziaOmbra(progressi(regioni.length, p => { p.nodi = nodi; p.tratti = tratti; }), 1, 're').misura;
+  const senzaStat = Object.keys(DATI.nodi).filter(id => !DATI.nodi[id].stat), eroi = R.iniziaOmbra(progressi(), 1, 're').eroi.map(e => e.id);
+  const suoi = senzaStat.filter(id => ['coppia', ...eroi].includes(DATI.nodi[id].ramo));
+  let prima = misura([]);
+  suoi.forEach((_, i) => { const m = misura(suoi.slice(0, i + 1)); assert.ok(m.vita > prima.vita && m.danno > prima.danno, suoi[i]); prima = m; });
+  const svegli = misura(suoi, eroi.flatMap(id => R.trattiDi(id).slice(0, 1)));
+  assert.ok(svegli.vita > prima.vita && svegli.danno > prima.danno);
+  const costo = ramo => Object.values(DATI.nodi).filter(n => n.ramo === ramo && !n.piccolo).reduce((t, n) => t + n.costo, 0);
+  const compagni = Object.keys(DATI.personaggi).filter(id => !['lui', 'lei'].includes(id)).map(costo).sort((a, b) => b - a).slice(0, 3);
+  assert.ok(['coppia', 'lui', 'lei'].map(costo).concat(compagni).reduce((a, b) => a + b) < C.quanta, 'con più nodi va alzata "quanta" e vanno rimisurate le ombre');
+});
+
+test('la prova della strega ha numeri suoi: ritoccare un\'ombra non la cambia', () => {
+  const D = copia(DATI);
+  for (const o of Object.values(D.cimitero.ombre)) { o.vita *= 2; o.danno *= 2; }
+  const [a, b] = [DATI, D].map(d => { const Q = creaRegole(d), p = progressi(4); return Q.iniziaOmbra(p, 1, Q.PROVA).misura; });
+  assert.deepEqual(a, b);
+});
+
 test('vinta: metà dell\'essenza la prima volta, un quinto poi, e niente altro cambia', () => {
   const p = progressi(3, p => { p.ripartenza = null; }), prima = copia(p), capo = DATI.guadagni.essenzaCapi.colosso;
   for (const parte of [C.premio.prima, C.premio.poi, C.premio.poi]) {
