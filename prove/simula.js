@@ -104,7 +104,10 @@ function misura(R, p, nome, n, regione = 'cripta') {
 
 // --- Potenziamenti ------------------------------------------------------
 const NORMALE = Object.keys(DATI.gear).filter(id => DATI.gear[id].iniziale);
-const TUTTI = Object.keys(DATI.nodi);
+// I nodi aperti prima di finire la regione: quelli di sempre e quelli delle regioni già finite. metàNodi: di quelli delle regioni, solo le statistiche
+const TUTTI = Object.keys(DATI.nodi), REGIONI = Object.keys(DATI.regioni);
+const aperti = regione => Object.keys(DATI.nodi).filter(id => REGIONI.indexOf(DATI.nodi[id].regione) < REGIONI.indexOf(regione));
+const metàNodi = (regione, ...altri) => [...META, ...altri, ...aperti(regione).filter(id => DATI.nodi[id].stat)];
 const META = ['affondoLetale', 'guardiaDoppia', 'marchioDoppio', 'intesaEnergia', 'curaPunto', 'pugnoPesante'];
 function progressi(R, livello, nodi, altro = () => {}) {
   const p = R.nuoviProgressi();
@@ -125,27 +128,27 @@ const CASI = (R, regione = 'cripta') => ({
   cripta: () => ({
     'niente': progressi(R, 0, []),
     'metà': progressi(R, 1, META),
-    'tutto': progressi(R, 2, TUTTI),
-    'tutto + unici': progressi(R, 2, TUTTI, tutti(indossa(R, 'zannaRe'), indossa(R, 'veloRe'))),
+    'tutto': progressi(R, 2, aperti('cripta')),
+    'tutto + unici': progressi(R, 2, aperti('cripta'), tutti(indossa(R, 'zannaRe'), indossa(R, 'veloRe'))),
     'metà + unici': progressi(R, 1, META, tutti(indossa(R, 'zannaRe'), indossa(R, 'veloRe'))),
     'solo cannone': progressi(R, 0, [], indossa(R, 'cannone')),
     'metà + cannone': progressi(R, 1, META, indossa(R, 'cannone')),
   }),
-  // arrivo: chi ha appena battuto il Re. metà: metà nodi e le due armi nuove, al livello 3 contro il guardiano e al 5 contro il boss. tutto: tutto quello che c'è
+  // arrivo: chi ha appena battuto il Re. metà: metà nodi, le statistiche delle regioni finite e le due armi nuove, al livello 3 contro il guardiano e al 5 contro il boss. tutto: tutto quello che c'è
   fucina: () => ({
     'arrivo': progressi(R, 1, META, tutti(indossa(R, 'zannaRe'), indossa(R, 'veloRe'))),
-    'metà': progressi(R, 1, META, conArmi(3, 4)),
-    'metà + cannone': progressi(R, 1, META, tutti(conArmi(3, 4), indossa(R, 'cannone', 2))),
-    'tutto': progressi(R, 3, TUTTI, tutti(conArmi(3, soglie[3]), indossa(R, 'zannaRe', 2), indossa(R, 'veloRe', 2))),
+    'metà': progressi(R, 1, metàNodi('fucina'), conArmi(3, 4)),
+    'metà + cannone': progressi(R, 1, metàNodi('fucina'), tutti(conArmi(3, 4), indossa(R, 'cannone', 2))),
+    'tutto': progressi(R, 3, aperti('fucina'), tutti(conArmi(3, soglie[3]), indossa(R, 'zannaRe', 2), indossa(R, 'veloRe', 2))),
   }),
   // arrivo: chi ha appena battuto il Colosso, con il gear della Fucina e i pezzi unici trovati. metà: anche le due armi nuove, al livello 8 contro il guardiano
-  // e al 9 contro il boss. tutto: tutto il gear nuovo, tutti i nodi e il livello 10. forgia: chi rifà l'Arena con il party temprato
+  // e al 9 contro il boss. tutto: tutto il gear nuovo, tutti i nodi aperti e il livello 10. forgia: chi rifà l'Arena con tutti i nodi e il party temprato
   arena: () => {
-    const unici = piu => [indossa(R, 'veloRe', 2 + piu), indossa(R, 'vesteBrace', 1 + piu)], nodi = [...META, 'granitoTriplo'];
+    const unici = piu => [indossa(R, 'veloRe', 2 + piu), indossa(R, 'vesteBrace', 1 + piu)], nodi = metàNodi('arena', 'granitoTriplo');
     return {
       'arrivo': progressi(R, 3, nodi, tutti(conArmi(3, soglie[3]), indossa(R, 'piastra'), ...unici(0))),
       'metà': progressi(R, 3, nodi, tutti(conArmi(4, 20), indossa(R, 'piastra'), ...unici(0))),
-      'tutto': progressi(R, 4, TUTTI, tutti(conArmi(4, soglie[8]), indossa(R, 'piastra', 2), ...unici(1))),
+      'tutto': progressi(R, 4, aperti('arena'), tutti(conArmi(4, soglie[8]), indossa(R, 'piastra', 2), ...unici(1))),
       'tutto + 1 tempra': progressi(R, 4, TUTTI, tutti(conArmi(4, soglie[8]), indossa(R, 'piastra', 2), ...unici(1), temprati(1))),
       'tutto + forgia': progressi(R, 4, TUTTI, tutti(conArmi(4, soglie[8]), indossa(R, 'piastra', 2), ...unici(1), temprati(3))),
     };
@@ -167,7 +170,7 @@ function carriera(R, nome) {
       if (comprato) tappe.primo ??= run;
     }
     if (NORMALE.every(id => !R.prossimoLivello(p, id))) tappe.gear ??= run;
-    if (p.nodi.length === Object.keys(DATI.nodi).length) tappe.nodi ??= run;
+    if (aperti('fucina').every(id => p.nodi.includes(id))) tappe.nodi ??= run;
     if (tappe.gear && tappe.nodi) { tappe.tutto = run; break; }
   }
   return tappe;
