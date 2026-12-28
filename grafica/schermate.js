@@ -357,7 +357,7 @@ class Schermate extends Phaser.Scene {
           spenta: manca > 0, fatta: !prossima, stato: !prossima ? this.v('preso') : manca > 0 ? this.v('manca', { prezzo: prossima.prezzo, manca }) : this.v('compra', prossima),
           azione: () => { if (R.tempra(pr, eroe)) { p.salva(); this.rifai(); } } });
       }));
-      f.paragrafo(this.v('fabbroNota', { ulti: p.t('ulti.fuocoIncrociato.nome') }));
+      f.paragrafo(this.v('fabbroNota'));
     });
   }
   // Il livello del party, dalla prima regione in cui si sale
@@ -462,7 +462,11 @@ class Schermate extends Phaser.Scene {
     }
     nodi.forEach((id, i) => {
       const { x, y } = dove[id], { costo, regione, stat } = D.nodi[id], fatta = pr.nodi.includes(id), spento = !fatta && chiuso(id), scelto = id === this.nodo;
-      if (regione && nodi.find(n => D.nodi[n].regione === regione) === id) f.centrata(x, y - 13, l, p.nomeRegione(regione), R.nodoAperto(pr, id) ? C.oro : C.tenue);
+      if (regione && nodi.find(n => D.nodi[n].regione === regione) === id) {
+        const nome = p.nomeRegione(regione), largo = f.larga(nome) + 6;
+        f.fondo.fillStyle(C.fondo); f.fondo.fillRect(x + Math.floor((l - largo) / 2), y - 13, largo, 12);   // la linea a gomito passa dietro al nome
+        f.centrata(x, y - 13, l, nome, R.nodoAperto(pr, id) ? C.oro : C.tenue);
+      }
       f.scheda(x, y, l, a, fatta ? C.fatta : spento ? C.spento : C.scheda, scelto ? C.bordoVivo : fatta ? C.bene : spento ? C.bordo : 0x8a93bd, f.fondo, scelto ? 2 : 1);
       // Un nodo di sole statistiche mostra il numero, gli altri un'icona
       if (stat) f.testo(x + (fatta ? Math.floor((l - f.larga(this.numeroNodo(id)) * 2) / 2) : 8), y + 9, this.numeroNodo(id), spento ? C.tenue : C.oro, 2);
@@ -506,7 +510,7 @@ class Schermate extends Phaser.Scene {
       f.paragrafo((classe ? classe + '. ' : '') + this.v('attributi', R.statistiche(p.progressi, id)), C.testo, true);
       const voci = d.skill.map(k => [p.t(D.skill[k].guadagno ? 'ui.attaccoBase' : 'ui.abilita'), p.t(`skill.${k}.nome`), p.descrivi(prova, 'skill', k, R.valoriSkill(prova, id, k))]);
       if (prova.eroi.some(e => e.id === id)) voci.push([p.t('ui.passiva'), p.t(`passive.${d.passiva}.nome`), p.descrivi(prova, 'passive', d.passiva, R.valoriPassiva(prova, id, d.passiva))]);
-      if (d.ruolo === 'protagonista') voci.push([p.t('ui.insieme'), p.t(`ulti.${ULTI}.nome`), p.descrivi(prova, 'ulti', ULTI, R.valoriUlti(prova, ULTI))]);
+      if (d.ruolo === 'protagonista') voci.push([p.t('ui.insieme'), p.t(`ulti.${prova.ulti}.nome`), p.descrivi(prova, 'ulti', prova.ulti, R.valoriUlti(prova, prova.ulti))]);
       const sua = R.ultiDi(id);
       if (sua) voci.push([p.t('ui.propria'), p.t(`ulti.${sua}.nome`), p.descrivi(prova, 'ulti', sua, R.valoriUlti(prova, sua))]);
       f.colonne(voci.map(([tipo, nome, testo]) => () => f.carta({ titolo: nome, righe: [{ testo: tipo, colore: C.oro }, testo] })), 190);
@@ -542,12 +546,19 @@ class Schermate extends Phaser.Scene {
   // --- Da dove si parte, e conferme ------------------------------------
   elencoBuff(lista) { return lista.map(id => this.partita.t(`buff.${id}.nome`)).join(', ') || this.v('nessuno'); }
   torre(f, p) {
-    const da = p.progressi.ripartenza;
-    this.pagina(this.v('daDove'), () => f.colonne([
+    const da = p.progressi.ripartenza, ulti = R.ultiAperte(p.progressi), prova = R.nuovaRun(0, p.progressi);
+    this.pagina(this.v('daDove'), () => {
+     if (ulti.length > 1) {                    // con una sola non c'è niente da scegliere
+      f.paragrafo(this.v('scegliUlti'));
+      f.fila(ulti.map(id => ({ testo: p.nomeMossa(id), icona: ASPETTO.mosse[id].icona, vivo: id === p.progressi.ulti, azione: () => { R.scegliUlti(p.progressi, id); p.salva(); this.rifai(); } })), 32);
+      f.paragrafo(p.descrivi(prova, 'ulti', prova.ulti, R.valoriUlti(prova, prova.ulti)), ASPETTO.colori.testo);
+     }
+     f.colonne([
       ...(da ? [() => f.carta({ titolo: this.v('daGuardiano', { regione: p.nomeRegione(da.regione), piano: da.piano }), azione: () => p.entra(true), minimo: 70,
-        righe: [this.v('daGuardianoTesto', { elenco: this.elencoBuff(da.buff) }), ...(da.offerta ? [this.v('daGuardianoOfferta')] : [])] })] : []),
+        righe: [this.v('daGuardianoTesto', { elenco: this.elencoBuff(da.buff) }), ...(ulti.length > 1 ? [this.v('daGuardianoUlti', { ulti: p.nomeMossa(da.ulti) })] : []), ...(da.offerta ? [this.v('daGuardianoOfferta')] : [])] })] : []),
       ...R.regioniAperte(p.progressi).reverse().map(id => () => f.carta({ titolo: this.v('daUno', { regione: p.nomeRegione(id) }), righe: [p.t(`regioni.${id}.testo`), this.v('daUnoTesto')], mosse: true, minimo: 70,
-        azione: () => { this.regioneScelta = id; da ? this.vai('daUno') : p.entra(false, id); } }))], 240));
+        azione: () => { this.regioneScelta = id; da ? this.vai('daUno') : p.entra(false, id); } }))], 240);
+    });
   }
   conferma(f, chiave, valori, ritorno, azione, riempi = () => {}) {
     this.pagina(this.v(chiave === 'azzera' || chiave === 'abbandona' ? chiave + 'Titolo' : chiave), () => {
