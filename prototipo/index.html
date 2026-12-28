@@ -84,17 +84,17 @@ const DATI = {
     braci: { massimo: 6, molt: 0.25, fiacca: 0.06, fiaccaTutti: 0.1, fiaccaForti: 0.14, colpoForte: 1.5 },
     // Parata: il colpo che l'Assassino prende al posto di un altro si gioca su una barra lunga 1. Il segno parte da un punto a caso, va fino in fondo,
     // torna indietro una volta sola e poi è troppo tardi. velocita: barre al secondo, da un minimo a un massimo; onda: di quanto accelera e rallenta
-    // mentre va, ritmo: quante volte al secondo. centro: larghezza dell'intervallo; bordo: di ognuna delle due barrette ai suoi lati;
-    // lontano: distanza minima tra la partenza e l'intervallo; margine: spazio tra le barrette e i capi della barra; attesa: millisecondi prima che parta
+    // mentre va, ritmo: quante volte al secondo. centro: larghezza del verde, stretto apposta; bordo: di ognuna delle due zone gialle ai suoi lati, il resto è rosso;
+    // lontano: distanza minima tra la partenza e il centro del verde; margine: spazio tra il giallo e i capi della barra; attesa: millisecondi prima che parta
     // rimanda: parte del colpo che torna a chi attacca, come danno puro; lastre: vetro che gli rompe; blocco: quella che prende lui. fallita: quella che prende lui, chi
     // proteggeva, e lui se proteggeva solo sé stesso. auto: con quale probabilità ci riesce Auto
-    parata: { velocita: [0.7, 1.1], onda: 0.45, ritmo: [0.6, 1.1], centro: 0.13, bordo: 0.045, lontano: 0.3, margine: 0.02, attesa: 550,
-              rimanda: 0.75, lastre: 1, blocco: 0.25, fallita: { lui: 0.5, protetto: 0.25, solo: 0.75 }, auto: { perfetta: 0.3, blocco: 0.45 } },
+    parata: { velocita: [0.7, 1.1], onda: 0.45, ritmo: [0.6, 1.1], centro: 0.035, bordo: 0.13, lontano: 0.3, margine: 0.02, attesa: 550,
+              rimanda: 0.75, lastre: 1, blocco: 0.25, fallita: { lui: 0.5, protetto: 0.25, solo: 0.75 }, auto: { perfetta: 0.15, blocco: 0.6 } },
     // Cerone: danni nel tempo sul party. A inizio turno chi lo porta perde "parte" della vita massima per ogni strato, poi uno si stacca. Lo scudo di Grazia lo assorbe.
     // cura: strati tolti da Cura; la ulti di Clara li toglie tutti
     cerone: { massimo: 5, parte: 0.05, cura: 2 },
     // Chi è in posa contrattacca la prima mossa che gli fa danno, con "molt" x attacco (o con "contro" del nemico). Chi l'ha usata si difende con la barra della parata:
-    // al centro niente, ai lati "blocco" del colpo, che non fa mai cadere, fuori tutto. Al nemico non torna niente
+    // sul verde niente, sul giallo "blocco" del colpo, che non fa mai cadere, sul rosso tutto. Al nemico non torna niente
     contrattacco: { molt: 2, blocco: 0.25 },
     // ovazione: al massimo il party riceve punti ed energia, poi il favore torna a "resta"
     favore: { massimo: 3, danno: 0.06, nemici: 0.08, combo: 1, uccisione: 1, ulti: 2, ultiPropria: 1, ripete: -1, acclama: -1, caduta: -2,
@@ -304,7 +304,7 @@ const DATI = {
                  schema: ['inPosa', 'attacco'] },
     suggeritore: { vita: 145000, attacco: 560, velocita: 118, mira: 'caso', colore: '#6a5a3a', barre: 2,
                  schema: ['mazzata', 'riflettore', 'saccoSabbia'], atti: [['mazzata', 'riflettore', 'saccoSabbia'], ['inPosa', 'mazzata', 'riflettore', 'saccoSabbia']], capo: true },
-    impresario: { vita: 120000, attacco: 850, velocita: 117, mira: 'caso', colore: '#a8332f', barre: 3, saldo: true, rubaTurni: true,
+    impresario: { vita: 138000, attacco: 935, velocita: 117, mira: 'caso', colore: '#a8332f', barre: 3, saldo: true, rubaTurni: true,
                  schema: ['posaTrucco', 'ritocco', 'colpoTruccato'], capo: true,
                  atti: [['posaTrucco', 'ritocco', 'colpoTruccato'], ['posaTrucco', 'riflettore', 'saccoSabbia', 'colpoTruccato'], ['posaTrucco', 'ritocco', 'scenaMadre']] },
   },
@@ -796,7 +796,7 @@ const DATI = {
     codaCometa:     { regione: 'osservatorio', per: 'fuochista' },
     controluce:     { regione: 'osservatorio', per: 'assassino' },
     cremaFredda:    { regione: 'teatro', molt: 0.5, potenziato: { molt: 0.25 } },
-    occhioAllenato: { regione: 'teatro', largo: 0.05, potenziato: { largo: 0.09 } },
+    occhioAllenato: { regione: 'teatro', largo: 0.015, potenziato: { largo: 0.03 } },
     applausoPunto:  { regione: 'teatro', punti: 1, potenziato: { punti: 2 } },
     cambioScena:    { regione: 'teatro', energia: 15, potenziato: { energia: 25 } },
     copioneNuovo:   { regione: 'teatro', molt: 1.5, potenziato: { molt: 2 } },
@@ -960,7 +960,7 @@ const DATI = {
     palataMarchio:      { ramo: 'fuochista', costo: 14, cambia: 'palata', piu: 1 },            // braci in più su chi è marchiato
     lettoBraci:         { ramo: 'fuochista', costo: 20, massimo: 2 },
     spargiTante:        { ramo: 'fuochista', costo: 28, cambia: 'spargiBraci', piu: 1 },
-    manoFerma:          { ramo: 'assassino', costo: 14, largo: 0.03 },                         // intervallo più largo sulla barra della parata
+    manoFerma:          { ramo: 'assassino', costo: 14, largo: 0.015 },                         // verde più largo sulla barra della parata
     filoLungo:          { ramo: 'assassino', costo: 20, massimo: 1 },
     interessi:          { ramo: 'assassino', costo: 28, conto: 0.2 },                          // danni in più per la stessa vita persa
     intesaEnergia:   { ramo: 'coppia', costo: 18, energia: 10 },
@@ -3595,8 +3595,8 @@ function creaRegole(D) {
   }
   function nuovaBarra(s) {
     const tra = (da, a) => da + casuale(s) * (a - da), centro = PA.centro + nodo(s, 'manoFerma', 'largo', 0) + (ha(s, 'occhioAllenato') ? valore(s, 'occhioAllenato').largo : 0), bordo = PA.bordo + nodo(s, 'bordiLarghi', 'largo', 0), lato = centro / 2 + bordo + PA.margine;
-    const barra = { inizio: casuale(s), verso: casuale(s) < 0.5 ? -1 : 1, mezzo: 0, centro, bordo, velocita: tra(...PA.velocita), onda: PA.onda, ritmo: tra(...PA.ritmo), fase: tra(0, 2 * Math.PI) };
-    do barra.mezzo = tra(lato, 1 - lato); while (Math.abs(barra.mezzo - barra.inizio) < PA.lontano);
+    const barra = { inizio: 0, verso: casuale(s) < 0.5 ? -1 : 1, mezzo: tra(lato, 1 - lato), centro, bordo, velocita: tra(...PA.velocita), onda: PA.onda, ritmo: tra(...PA.ritmo), fase: tra(0, 2 * Math.PI) };
+    do barra.inizio = casuale(s); while (Math.abs(barra.mezzo - barra.inizio) < PA.lontano);   // si ripete la partenza e non il verde: per lei c'è sempre posto, anche con il giallo più largo
     return barra;
   }
   // Dov'è il segno dopo tanti millisecondi, da 0 a 1; null se è già andato e tornato
@@ -4729,9 +4729,9 @@ const Regole = creaRegole(DATI);
   .energia b { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; }   /* da dove Il conto si può lanciare */
   .parata { position: fixed; inset: 0; z-index: 5; display: grid; place-content: center; gap: 14px; padding: 16px; text-align: center; background: rgba(20, 17, 28, .72); touch-action: manipulation; cursor: pointer; }
   .parata[hidden] { display: none; }
-  .parata .pista { position: relative; width: min(88vw, 560px); height: 34px; border: 3px solid #fff; border-radius: 17px; background: #2b2438; }
+  .parata .pista { position: relative; width: min(88vw, 560px); height: 34px; border: 3px solid #d9a441; background: #b8362f; }
   .parata .pista i { position: absolute; top: 0; bottom: 0; background: #7fc46a; }
-  .parata .pista i.bordo { top: -9px; bottom: -9px; background: #ffd27a; }
+  .parata .pista i.bordo { background: #f2c14e; }
   .parata .pista i.segno { top: -5px; bottom: -5px; width: 6px; margin-left: -3px; background: #fff; }
   .ultime { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   .ultime > .ulti { flex: 1; }

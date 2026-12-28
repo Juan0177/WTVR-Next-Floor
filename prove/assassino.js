@@ -33,7 +33,7 @@ function agisci(s, n, chi = 'lei', attacco = 40, tipo = 'scheletro') {
 }
 const danni = (ev, id) => ev.filter(e => e.tipo === 'danno' && e.id === id).map(e => e.danno);
 const perso = (s, fai) => { const prima = Object.fromEntries([...s.eroi, ...s.nemici].map(u => [u.id, u.pv])); fai(); return id => prima[id] - R.unita(s, id).pv; };
-const BARRA = { inizio: 0.2, verso: 1, mezzo: 0.6, centro: 0.14, bordo: 0.04, velocita: 1, onda: 0.4, ritmo: 1, fase: 0 };
+const BARRA = { inizio: 0.2, verso: 1, mezzo: 0.6, centro: 0.04, bordo: 0.13, velocita: 1, onda: 0.4, ritmo: 1, fase: 0 };
 
 test('arrivo: è il premio della quinta regione e finché quella non c\'è nessuno lo incontra; ogni testo c\'è in tutte e due le lingue', () => {
   const p = progressi();
@@ -66,7 +66,8 @@ test('barra: parte da un punto a caso, va e viene una sola volta, a velocità va
     assert.ok(x.every(v => v >= 0 && v <= 1));
     assert.ok(Math.abs(b.mezzo - b.inizio) >= PA.lontano, 'il segno non parte già sull\'intervallo');
     const passi = x.slice(1).map((v, i) => v - x[i]), svolte = passi.slice(1).filter((v, i) => Math.sign(v) !== Math.sign(passi[i])).length;
-    assert.equal(svolte, 1, 'torna indietro una volta sola');
+    const manca = b.verso > 0 ? 1 - b.inizio : b.inizio;   // se parte attaccato al bordo la svolta è già nel primo passo
+    assert.equal(svolte, manca < 0.02 ? svolte && 1 : 1, 'torna indietro una volta sola');
     const meno = passi.map(Math.abs).sort((a, b) => a - b);
     assert.ok(meno.at(-3) > meno[2] * 1.4, 'la velocità cambia');
     assert.ok(x.length * 10 > 750 && x.length * 10 < 3600, 'dura fra uno scarso e tre secondi e mezzo: ' + x.length * 10);
@@ -75,14 +76,26 @@ test('barra: parte da un punto a caso, va e viene una sola volta, a velocità va
   assert.ok(inizi.size >= 10);
 });
 
-test('barra: al centro è perfetta, sulle due barrette blocca, fuori e senza toccare è fallita', () => {
+test('barra: anche con tutto ciò che la allarga il verde ci sta, resta stretto e il segno trova dove partire', () => {
+  const { s, n } = scontro({ chi: 'lei', nodi: ['manoFerma', 'bordiLarghi'], buff: ['occhioAllenato'], potenziati: ['occhioAllenato'] });
+  agisci(s, n);
+  for (let seme = 1; seme < 2000; seme++) {
+    const t = Object.assign(JSON.parse(JSON.stringify(s)), { seme, fase: 'avanza', parata: null, attore: null });
+    R.avanza(t);
+    const b = t.parata, lato = b.centro / 2 + b.bordo;
+    assert.ok(b.mezzo - lato > 0 && b.mezzo + lato < 1 && Math.abs(b.mezzo - b.inizio) >= PA.lontano);
+    assert.ok(b.centro < b.bordo, 'il verde è sempre più stretto di ognuno dei gialli');
+  }
+});
+
+test('barra: al centro è perfetta, sul giallo blocca, sul rosso e senza toccare è fallita', () => {
   const quando = x => { let ms = 0; while (R.posizioneParata(BARRA, ms) < x) ms++; return ms; };
   assert.equal(R.esitoParata(BARRA, quando(0.6)), 'perfetta');
-  assert.equal(R.esitoParata(BARRA, quando(0.55)), 'perfetta');
-  assert.equal(R.esitoParata(BARRA, quando(0.51)), 'blocco');
-  assert.equal(R.esitoParata(BARRA, quando(0.69)), 'blocco');
-  assert.equal(R.esitoParata(BARRA, quando(0.48)), 'fallita');
-  assert.equal(R.esitoParata(BARRA, quando(0.75)), 'fallita');
+  assert.equal(R.esitoParata(BARRA, quando(0.585)), 'perfetta');
+  assert.equal(R.esitoParata(BARRA, quando(0.46)), 'blocco');
+  assert.equal(R.esitoParata(BARRA, quando(0.74)), 'blocco');
+  assert.equal(R.esitoParata(BARRA, quando(0.43)), 'fallita');
+  assert.equal(R.esitoParata(BARRA, quando(0.77)), 'fallita');
   assert.equal(R.esitoParata(BARRA, null), 'fallita');
 });
 

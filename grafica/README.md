@@ -36,7 +36,7 @@ Si cammina con la croce sullo schermo, toccando il punto in cui si vuole andare,
 
 - Negozio: la casa rossa, parlando con il mercante. Una tab per ogni personaggio nel party; il quadretto dorato su una tab dice che c'è qualcosa che si può comprare subito.
 - Skill tree: il grande albero. Una tab per ogni personaggio nel party e una per le skill combinate di John e Jane; il quadretto viola su una tab dice che c'è un nodo da sbloccare. Icone e misure in `albero`, dentro `aspetto.js`.
-- Le tab di negozio, skill tree e casa della strega sono le stesse (`disegnaTab` in `schermate.js`). Q ed E, o le frecce di lato della tastiera, passano alla tab prima e a quella dopo. Quando i personaggi sono troppi per starci tutti, ai lati compaiono due frecce da toccare; il quadretto su una freccia dice che da quella parte c'è una tab che ce l'ha.
+- Ogni menù che elenca i personaggi ha una tab per ognuno: negozio, skill tree, casa della strega, fabbro, equipaggiamento, personaggi e camerino. Sono sempre le stesse (`paginaTab` e `disegnaTab` in `schermate.js`): un menù nuovo passa da lì. Per la squadra, alla torre e al cimitero, sopra alle tab ci sono i ritratti di tutti quelli che vengono, con i posti vuoti; una tab verde vuol dire che quel compagno viene, e un pulsante lo porta o lo lascia a casa. Q ed E, o le frecce di lato della tastiera, passano alla tab prima e a quella dopo. Quando i personaggi sono troppi per starci tutti, ai lati compaiono due frecce da toccare; il quadretto su una freccia dice che da quella parte c'è una tab che ce l'ha.
 - Equipaggiamento, personaggi e salvataggi: armadio, specchio e diario nella casa blu, oppure il pulsante Menu.
 - Torre: basta salire sulla soglia. Quando i compagni sono più di due, qui si sceglie chi viene. Chi viene sconfitto si risveglia nella casa blu.
 
@@ -76,7 +76,7 @@ Prima di usare la mossa, accanto al danno o all'aiuto previsto una freccia dice 
 
 ## La parata
 
-Quando un nemico colpisce chi è protetto dall'Assassino, lo scontro si ferma e compare la barra: una livella a bolla con un segno che ci scorre sopra. Un tocco ovunque, Spazio o Invio lo ferma. Sul verde la parata è perfetta, sulle due barrette d'oro è un blocco, altrove è fallita, come se non si tocca mai. x2 non accelera la barra, tranne quando para Auto.
+Quando un nemico colpisce chi è protetto dall'Assassino, lo scontro si ferma e compare la barra: rossa ai lati, gialla verso il centro e con una striscia verde stretta in mezzo, con un segno che ci scorre sopra. Un tocco ovunque, Spazio o Invio lo ferma. Sul verde la parata è perfetta, sul giallo è un blocco, sul rosso è fallita, come se non si tocca mai. x2 non accelera la barra, tranne quando para Auto.
 
 Con il Guardiano di pietra in piedi, una parata riuscita contro un colpo che prende tutti ripara tutta la squadra (`dietroRoccia` in `sinergie`, dentro `DATI`). Le sinergie della squadra scelta si leggono alla porta della torre e nei kit dei personaggi.
 
