@@ -415,7 +415,7 @@ const DATI = {
     },
     // Si affronta con la Sacerdotessa. Meccanica: il calore, che cresce da solo e che Freccia gelida abbassa
     fucina: {
-      dopo: 'cripta', capo: 'colosso', livelloMassimo: 5, fissi: 2, colore: '#8c3a26', oroOndata: 14, oroPiani: [8, 9, 10, 11, 20, 12, 13, 14, 0, 40],
+      dopo: 'cripta', forza: { vita: 1.12, danno: 1.12 }, capo: 'colosso', livelloMassimo: 5, fissi: 2, colore: '#8c3a26', oroOndata: 14, oroPiani: [8, 9, 10, 11, 20, 12, 13, 14, 0, 40],
       piani: [
         { gruppi: [
           { nemici: ['automa', 'scintilla'],               vita: 1.84, danno: 1.5 },
@@ -470,7 +470,7 @@ const DATI = {
     },
     // Si affronta con il Guardiano di pietra. Meccanica: il favore del pubblico, che premia le combo e punisce chi si ripete
     arena: {
-      dopo: 'fucina', capo: 'campionessa', livelloMassimo: 10, fissi: 4, colore: '#a8752a', pubblico: true, oroOndata: 20, oroPiani: [12, 13, 14, 16, 30, 17, 18, 20, 0, 55],
+      dopo: 'fucina', forza: { vita: 1.13, danno: 1.13 }, capo: 'campionessa', livelloMassimo: 10, fissi: 4, colore: '#a8752a', pubblico: true, oroOndata: 20, oroPiani: [12, 13, 14, 16, 30, 17, 18, 20, 0, 55],
       piani: [
         { gruppi: [
           { nemici: ['gladiatore', 'araldo'],                           vita: 2.4, danno: 1.7 },
@@ -525,7 +525,7 @@ const DATI = {
     },
     // Si affronta dopo la forgia. Meccanica: il vetro addosso ai nemici, che solo i critici rompono
     castello: {
-      dopo: 'arena', capo: 'regina', livelloMassimo: 10, fissi: 4, colore: '#3f7fae', oroOndata: 22, oroPiani: [16, 17, 18, 20, 40, 22, 23, 25, 0, 70],
+      dopo: 'arena', forza: { vita: 1.18, danno: 1.18 }, capo: 'regina', livelloMassimo: 10, fissi: 4, colore: '#3f7fae', oroOndata: 22, oroPiani: [16, 17, 18, 20, 40, 22, 23, 25, 0, 70],
       piani: [
         { gruppi: [
           { nemici: ['paggio', 'paggio'],                          vita: 2.4, danno: 2.2 },
@@ -580,7 +580,7 @@ const DATI = {
     },
     // Meccanica: gli scudi, che cedono solo a una mossa sola, e un guardiano da finire con un colpo enorme
     osservatorio: {
-      dopo: 'castello', capo: 'astronoma', strade: true, livelloMassimo: 15, fissi: 10, colore: '#b8862a', oroOndata: 36, oroPiani: [20, 21, 22, 25, 50, 27, 28, 31, 0, 85],
+      dopo: 'castello', forza: { vita: 1.15, danno: 1.15 }, capo: 'astronoma', strade: true, livelloMassimo: 15, fissi: 10, colore: '#b8862a', oroOndata: 36, oroPiani: [20, 21, 22, 25, 50, 27, 28, 31, 0, 85],
       piani: [
         { gruppi: [
           { nemici: ['apprendista', 'apprendista', 'apprendista'],               vita: 1.7, danno: 1.9 },
@@ -635,7 +635,7 @@ const DATI = {
     },
     // camerino: i piani prima dei quali si possono cambiare gli effetti dei critici
     teatro: {
-      dopo: 'osservatorio', capo: 'impresario', livelloMassimo: 20, fissi: 25, colore: '#c0953a', oroOndata: 40, oroPiani: [32, 34, 36, 40, 80, 44, 46, 50, 0, 140],
+      dopo: 'osservatorio', forza: { vita: 1.15, danno: 1.15 }, capo: 'impresario', livelloMassimo: 20, fissi: 25, colore: '#c0953a', oroOndata: 40, oroPiani: [32, 34, 36, 40, 80, 44, 46, 50, 0, 140],
       camerino: [4, 7, 10],
       piani: [
         { gruppi: [

@@ -303,3 +303,12 @@ test('salvataggio della versione 22: lo skill tree riparte da zero e l\'essenza 
   assert.ok(R.sblocca(q, 'affondoLetale'));
   assert.equal(q.rimborso, 0, 'si dice una volta');
 });
+
+test('forza di una zona: moltiplica vita e danni di ogni nemico della torre, e la Cripta resta com\'era', () => {
+  assert.equal(DATI.regioni.cripta.forza, undefined);
+  const piana = structuredClone(DATI); delete piana.regioni.arena.forza;
+  const forte = structuredClone(DATI); forte.regioni.arena.forza = { vita: 2, danno: 3 };
+  const p = q => ({ ...progressi(), completate: { ...q.completate, cripta: 1, fucina: 1 } });
+  const [a, b] = [piana, forte].map(D => creaRegole(D)).map(Q => Q.nuovaRun(5, p(Q.nuoviProgressi()), false, 'arena').nemici);
+  a.forEach((n, i) => { assert.ok(Math.abs(b[i].pvMax - 2 * n.pvMax) <= 1); assert.ok(Math.abs(b[i].attacco - 3 * n.attacco) < 1e-6); });
+});
