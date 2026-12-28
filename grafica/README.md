@@ -81,7 +81,7 @@ Dov'è il segno e com'è andata lo dicono le regole (`posizioneParata`, `esitoPa
 
 Alla porta della torre, quando c'è qualcosa da scegliere. A sinistra c'è la torre, con un piano per ogni zona aperta, dal basso; sopra continua, buia. A destra si legge che cosa c'è in quella zona e si scelgono compagni e ulti. Si entra solo con il pulsante in basso.
 
-- Un piano si sceglie con un tocco, con il mouse o con le frecce su e giù; Invio entra.
+- Un piano si sceglie con un tocco, con il mouse, con i due pulsanti a freccia che salgono e scendono di un piano, o con le frecce della tastiera; Invio entra. I pulsanti stanno accanto alla torre, o sopra all'ultimo piano aperto se di lato non c'è posto.
 - All'inizio è scelta la zona del guardiano da cui si può ripartire, altrimenti la più alta. Ripartendo dal guardiano, compagni e ulti sono quelli di quella run.
 - Sotto la torre, battuto il primo guardiano, ci sono i Sotterranei (`sotterranei` in `schermate.js`, disegno `cantina` in `torre.js`): si scelgono come un piano, restano in fondo al disegno anche quando la torre è più alta dello schermo, e con le frecce stanno sotto al primo. Durante le ondate, al posto dei buff c'è il bottino in palio; vinta un'ondata si apre `bivio`, all'uscita `fineOndate`.
 - Finestre accese e stendardo segnano i boss battuti. Davanti alla porta c'è la squadra che sta per entrare.

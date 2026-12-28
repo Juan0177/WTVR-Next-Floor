@@ -10,12 +10,18 @@ class QuadroTorre extends Mattoni {
     const posti = [...piani.map((p, i) => ({ ...p, da: cima(i), a: M.piano, targa: 38 })), ...(sotto ? [{ ...sotto, da: fondo + su, a: M.sotto.alto - 1, targa: M.sotto.targa, cantina: true }] : [])];
     return { fondo, base, primo, cima, su, posti };
   }
+  // Dove stanno le frecce, contate dall'angolo del disegno: una sopra all'altra accanto alla torre, o affiancate sopra all'ultimo piano aperto se di lato non c'è posto
+  static frecce(largo, { fondo, cima, su }, quanti) {
+    const { l, a, stacco } = ASPETTO.torre.frecce, centro = Math.floor(largo / 2), x = centro + 57 + stacco;
+    if (x + l <= largo) return [1, -1].map((passo, i) => ({ passo, x, y: Math.floor(fondo / 2) - a - stacco / 2 + i * (a + stacco), l, a }));
+    return [1, -1].map((passo, i) => ({ passo, x: centro - l - stacco / 2 + i * (l + stacco), y: Math.max(4, cima(quanti - 1) - su - a - stacco), l, a }));
+  }
   // piani: dal basso, { id, nome, foglio, stendardo, scelto }. sotto: i Sotterranei, { id, nome, scelto }, se sono aperti: si scelgono sul piano terra. gruppo: chi aspetta davanti alla porta.
-  // Restituisce i riquadri da toccare, contati dall'angolo del disegno: { id, x, y, l, a }
+  // Restituisce i riquadri da toccare, contati dall'angolo del disegno: { id, x, y, l, a }. Per primi quelli delle frecce, che portano al posto sopra o sotto a quello scelto
   mostra(inquadra, largo, alto, piani, sotto, gruppo, livello) {
     this.pulisci();
     const T = ASPETTO.titolo, M = ASPETTO.torre, C = ASPETTO.colori, cielo = T.cieli[Math.min(livello, T.cieli.length) - 1];
-    const centro = Math.floor(largo / 2), { fondo, base, primo, cima, su, posti } = QuadroTorre.misura(alto, piani, sotto);
+    const centro = Math.floor(largo / 2), misure = QuadroTorre.misura(alto, piani, sotto), { fondo, base, primo, cima, su, posti } = misure;
     inquadra.setBackgroundColor(cielo.fondo).setScroll(0, su);
 
     this.cielo(cielo, largo, alto, su);
@@ -47,8 +53,18 @@ class QuadroTorre extends Mattoni {
       this.scheda(x, y, l, 16, scelto ? C.scelta : C.scheda, scelto ? C.bordoVivo : 0x8a93bd, g);
       this.testo(centro - Math.floor(this.larga(nome) / 2), y + 3, nome, scelto ? C.oro : C.testo);
     });
+    const scale = [...(sotto ? [sotto] : []), ...piani], qui = scale.findIndex(p => p.scelto);   // dal basso, nell'ordine in cui si sale
+    const frecce = scale.length < 2 ? [] : QuadroTorre.frecce(largo, misure, piani.length).map(f => ({ ...f, id: scale[qui + f.passo]?.id }));
+    for (const f of frecce) this.freccia(f.x, su + f.y, f);
     // Di un piano che finisce dietro ai Sotterranei si tocca solo la parte che si vede
-    return posti.map(({ id, da, a, cantina }) => ({ id, x: centro - 56, y: da - su, l: 112, a: cantina ? a : Math.min(a, fondo + su - da) })).filter(z => z.a > 0);
+    return [...frecce.filter(f => f.id), ...posti.map(({ id, da, a, cantina }) => ({ id, x: centro - 56, y: da - su, l: 112, a: cantina ? a : Math.min(a, fondo + su - da) })).filter(z => z.a > 0)];
+  }
+  // Un pulsante con un triangolo a gradini. Spento quando da quella parte non c'è più niente
+  freccia(x, y, { passo, l, a, id }) {
+    const C = ASPETTO.colori, g = this.tela(), righe = 8, cx = x + Math.floor(l / 2), cy = y + Math.floor((a - righe) / 2);
+    this.scheda(x, y, l, a, id ? C.scheda : C.spento, id ? 0x8a93bd : C.bordo, g);
+    g.fillStyle(id ? C.testo : C.tenue);
+    for (let i = 0; i < righe; i++) g.fillRect(cx - 1 - i, cy + (passo > 0 ? i : righe - 1 - i), 2 + i * 2, 1);
   }
   // Sotto il prato la terra, e scavata nella terra una stanza buia: due torce e gli occhi di chi aspetta
   cantina(centro, y, largo) {
