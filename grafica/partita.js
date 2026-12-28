@@ -625,6 +625,22 @@ class Partita {
   ev_furia(ev) { this.furia = ev.molt; this.round = R.round(this.stato); this.stanza.scossa(5); this.dico(() => this.t('ui.furia', { ...ev, regione: this.nomeRegione() })); return this.stanza.pausa(D.tempi.azione * 4); }
   ev_livello(ev) { this.dico(() => this.t('ui.livelloSu', ev)); this.pannello.disegna(); return this.stanza.pausa(D.tempi.azione * 3); }
   ev_crollo() { this.stanza.scossa(9); this.dico(() => this.t('ui.crollo', { ...D.generali.furia, regione: this.nomeRegione() })); return this.stanza.pausa(D.tempi.azione * 4); }
+  // Punto di rottura: il nemico si incrina tutto e resta esposto
+  ev_infranto(ev) {
+    const b = this.attore(ev.id);
+    this.dico(() => this.t('ui.infranto', { chi: this.nome(ev.id) }));
+    this.stanza.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpoForte, 'fredda', 600);
+    this.stanza.effetto('incrocio', b.x, b.petto.y);
+    for (const [dx, dy] of [[0, 0], [-12, -10], [12, 8]]) this.stanza.effetto('frantumi', b.x + dx, b.petto.y + dy);
+    this.stanza.scossa(6);
+    this.pannello.disegna();
+    return this.stanza.pausa(D.tempi.azione);
+  }
+  ev_bigBang(ev) {
+    this.dico(() => this.t('ui.bigBang'));
+    this.colpo = { luce: 'calda', forte: true };
+    return this.stanza.bigBang(ev.bersagli.map(id => this.attore(id)));
+  }
   ev_esplosione(ev) {
     const b = this.attore(ev.id);
     this.dico(() => this.t('ui.esplode', { chi: this.nome(ev.id) }));
