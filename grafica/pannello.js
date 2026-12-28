@@ -89,24 +89,32 @@ class Pannello {
   // --- Zone che si toccano: restano ferme, cambia solo il disegno --------
   collega(partita) {
     const p = this.partita = partita;
-    this.SKILL = [0, 1, 2].map(i => ({ x: 176 + i * 112, y: 300, l: 108, a: 57 }));
-    this.SKILL.forEach((r, i) => {
+    this.zoneSkill = [0, 1, 2].map(i => {
       const id = () => this.mosse()[i];
-      this.zona(r.x, r.y, r.l, r.a, () => id() && p.toccaSkill(id()), dentro => p.mioTurno && p.guardaSkill(dentro ? id() : null));
+      return this.zona(0, 0, 10, 10, () => id() && p.toccaSkill(id()), dentro => p.mioTurno && p.guardaSkill(dentro ? id() : null));
     });
-    this.zona(514, 282, 122, 75, () => p.toccaUlti());
+    this.zonaUlti = this.zona(0, 0, 10, 10, () => p.toccaUlti());
     this.TASTI = [
       { nome: () => TESTI[p.lingua].sigla, tocca: () => p.cambiaLingua() },
       { nome: () => 'x' + D.tempi.moltiplicatoreVeloce, acceso: () => p.veloce, tocca: () => p.cambiaVeloce() },
       { nome: () => p.t('ui.auto'), acceso: () => p.auto, tocca: () => p.cambiaAuto() },
     ];
     if (document.fullscreenEnabled) this.TASTI.push({ icona: 'schermo', tocca: () => {} });
-    this.TASTI.forEach((t, i) => {
-      t.x = 640 - (this.TASTI.length - i) * 44;
-      const z = this.zona(t.x - 2, 0, 44, 36, () => t.tocca());
+    this.TASTI.forEach(t => {
+      const z = t.zona = this.zona(0, 0, 44, 36, () => t.tocca());
       // Il browser concede lo schermo intero solo al rilascio del dito
       if (t.icona) z.on('pointerup', () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}));
     });
+    this.disponi();
+  }
+  // Mette le zone dove le vuole il formato attuale
+  disponi() {
+    const F = this.scena.formato, { posti, largo, alto } = F.skill, [x, y, l, a] = F.ulti;
+    this.zoneSkill.forEach((z, i) => z.setPosition(...posti[i]).setSize(largo, alto));
+    this.zonaUlti.setPosition(x, y).setSize(l, a);
+    this.TASTI.forEach((t, i) => { t.x = F.largo - (this.TASTI.length - i) * 44; t.zona.setPosition(t.x - 2, F.tasti - 4); });
+    if (this.tastoFine) this.tastoFine.setPosition(F.fine[0] + 40, F.fine[1] + 84);
+    this.disegna();
   }
   mosse() {
     const { stato } = this.partita;
@@ -115,25 +123,25 @@ class Pannello {
 
   // --- Disegno ---------------------------------------------------------
   disegna() {
-    const p = this.partita, C = ASPETTO.colori, g = this.fondo;
+    const p = this.partita, C = ASPETTO.colori, g = this.fondo, F = this.scena.formato;
     if (!p.stato) return;
     if (p.stato.fase === 'azione') this.ultimoEroe = p.stato.attore;
     document.documentElement.lang = p.lingua;
-    document.getElementById('gira').textContent = p.t('grafica.gira');
     g.clear();
     this.pezzi.removeAll(true);
+    if (F.cima) { g.fillStyle(C.fondo); g.fillRect(0, 0, F.largo, F.cima); g.fillStyle(C.bordo); g.fillRect(0, F.cima, F.largo, 1); }
     this.disegnaTurni();
     for (const t of this.TASTI) {
       const acceso = t.acceso?.();
-      this.scheda(t.x, 4, 40, 28, acceso ? C.oro : C.scheda, acceso ? C.testo : C.bordo);
-      if (t.icona) this.icona(t.x + 13, 11, t.icona);
-      else this.testo(t.x + 20 - Math.floor(this.larga(t.nome()) / 2), 12, t.nome(), acceso ? 0x14111c : C.testo);
+      this.scheda(t.x, F.tasti, 40, 28, acceso ? C.oro : C.scheda, acceso ? C.testo : C.bordo);
+      if (t.icona) this.icona(t.x + 13, F.tasti + 7, t.icona);
+      else this.testo(t.x + 20 - Math.floor(this.larga(t.nome()) / 2), F.tasti + 8, t.nome(), acceso ? 0x14111c : C.testo);
     }
 
-    g.fillStyle(C.fondo); g.fillRect(0, 250, 640, 110);
-    g.fillStyle(C.bordo); g.fillRect(0, 249, 640, 1);
+    g.fillStyle(C.fondo); g.fillRect(0, F.scena + 1, F.largo, F.alto - F.scena - 1);
+    g.fillStyle(C.bordo); g.fillRect(0, F.scena, F.largo, 1);
     this.disegnaMessaggio();
-    p.stato.eroi.forEach((e, i) => this.disegnaEroe(p.vista.get(e.id), 4, 282 + i * 38));
+    p.stato.eroi.forEach((e, i) => this.disegnaEroe(p.vista.get(e.id), ...F.eroi.posti[i], F.eroi.largo));
     this.disegnaPunti();
     this.disegnaSkill();
     this.disegnaUlti();
@@ -142,61 +150,62 @@ class Pannello {
   }
 
   disegnaTurni() {
-    const p = this.partita, C = ASPETTO.colori, { ordine } = p;
+    const p = this.partita, C = ASPETTO.colori, { ordine } = p, F = this.scena.formato, [tx, ty] = F.turni;
     if (!ordine.length) return;
     ordine.forEach((id, i) => {
-      const u = p.vista.get(id), x = i ? 12 + i * 29 : 4, l = i ? 26 : 32;
-      this.scheda(x, 4, l, l, this.colore(u), i ? 0x14111c : C.bordoVivo, this.fondo, i ? 1 : 2);
-      this.ritratto(x + (l - 20) / 2, 4 + (l - 20) / 2, u);
+      const u = p.vista.get(id), x = tx + (i ? 8 + i * 29 : 0), l = i ? 26 : 32;
+      this.scheda(x, ty, l, l, this.colore(u), i ? 0x14111c : C.bordoVivo, this.fondo, i ? 1 : 2);
+      this.ritratto(x + (l - 20) / 2, ty + (l - 20) / 2, u);
       this.fondo.fillStyle(u.lato === 'eroi' ? C.intesa : C.vitaBassa);
-      this.fondo.fillRect(x + 2, 4 + l - 3, l - 4, 2);
-      if (!i) this.icona(x + l - 2, 14, 'turno');
+      this.fondo.fillRect(x + 2, ty + l - 3, l - 4, 2);
+      if (!i) this.icona(x + l - 2, ty + 10, 'turno');
     });
-    const round = p.t('ui.round', { round: p.round }), x = 12 + ordine.length * 29 + 6;
-    this.scheda(x, 7, this.larga(round) + 12, 20, C.fondo, C.bordo);
-    this.testo(x + 6, 11, round, C.tenue);
+    const round = p.t('ui.round', { round: p.round }), [x, y] = F.round;
+    this.scheda(x, y, this.larga(round) + 12, 20, C.fondo, C.bordo);
+    this.testo(x + 6, y + 4, round, C.tenue);
   }
 
   disegnaMessaggio() {
-    const p = this.partita, C = ASPETTO.colori;
+    const p = this.partita, C = ASPETTO.colori, M = this.scena.formato.messaggio;
     const testo = p.anteprima && p.mioTurno && p.anteprima !== p.scelta ? `${p.nomeMossa(p.anteprima)}\n${p.testoMossa(p.anteprima)}` : p.detto();
-    const righe = this.aCapo(testo, 626).slice(0, 2);
-    righe.forEach((r, i) => this.testo(7, (righe.length > 1 ? 253 : 259) + i * 14, r, i || !p.mostrata ? C.testo : C.oro));
+    const righe = this.aCapo(testo, M.largo).slice(0, M.righe), y = M.y + Math.floor((M.righe - righe.length) * 6);
+    righe.forEach((r, i) => this.testo(M.x, y + i * 14, r, i || !p.mostrata ? C.testo : C.oro));
   }
 
-  disegnaEroe(u, x, y) {
+  disegnaEroe(u, x, y, l) {
     const p = this.partita, C = ASPETTO.colori, attivo = p.diTurno === u.id, parte = u.pv / u.pvMax;
-    this.scheda(x, y, 166, 36, u.pv > 0 ? C.scheda : C.spento, attivo ? C.bordoVivo : C.bordo);
+    this.scheda(x, y, l, 36, u.pv > 0 ? C.scheda : C.spento, attivo ? C.bordoVivo : C.bordo);
     this.fondo.fillStyle(this.colore(u)); this.fondo.fillRect(x + 4, y + 4, 28, 28);
     this.ritratto(x + 8, y + 9, u);
     this.testo(x + 38, y + 5, p.nome(u.id), attivo ? C.oro : C.testo);
     const pv = u.pv > 0 ? `${u.pv}/${u.pvMax}` : p.t('stati.aTerra');
-    this.testo(x + 160 - this.larga(pv), y + 5, pv, parte > 0.3 ? C.testo : C.male);
-    this.barra(this.fondo, x + 38, y + 23, 106, 7, parte, parte > 0.3 ? C.vita : C.vitaBassa);
-    if (u.guardia) this.icona(x + 149, y + 20, 'scudo');
-    if (u.copertura) this.icona(x + 149, y + 20, 'tiro');
+    this.testo(x + l - 6 - this.larga(pv), y + 5, pv, parte > 0.3 ? C.testo : C.male);
+    this.barra(this.fondo, x + 38, y + 23, l - 60, 7, parte, parte > 0.3 ? C.vita : C.vitaBassa);
+    if (u.guardia) this.icona(x + l - 17, y + 20, 'scudo');
+    if (u.copertura) this.icona(x + l - 17, y + 20, 'tiro');
   }
 
   disegnaPunti() {
     const p = this.partita, C = ASPETTO.colori, max = R.puntiMassimi(p.stato), maxIntesa = R.intesaMassima(p.stato);
-    let x = 178;
+    const F = this.scena.formato, y = F.punti[1];
+    let x = F.punti[0];
     const punti = p.t('ui.punti', { punti: p.punti, massimo: max }), intesa = p.t('ui.intesa', { livello: p.intesa, massimo: maxIntesa });
-    this.testo(x, 285, punti);
+    this.testo(x, y, punti);
     x += this.larga(punti) + 5;
-    for (let i = 0; i < max; i++) this.icona(x + i * 14, 283, i < p.punti ? 'punto' : 'puntoVuoto');
-    x = 508 - maxIntesa * 9;
+    for (let i = 0; i < max; i++) this.icona(x + i * 14, y - 2, i < p.punti ? 'punto' : 'puntoVuoto');
+    x = F.intesa - maxIntesa * 9;
     for (let i = 0; i < maxIntesa; i++) {
-      this.fondo.fillStyle(C.bordo); this.fondo.fillRect(x + i * 9, 284, 7, 12);
-      this.fondo.fillStyle(i < p.intesa ? C.intesa : C.spento); this.fondo.fillRect(x + i * 9 + 1, 285, 5, 10);
+      this.fondo.fillStyle(C.bordo); this.fondo.fillRect(x + i * 9, y - 1, 7, 12);
+      this.fondo.fillStyle(i < p.intesa ? C.intesa : C.spento); this.fondo.fillRect(x + i * 9 + 1, y, 5, 10);
     }
-    this.testo(x - this.larga(intesa) - 5, 285, intesa);
+    this.testo(x - this.larga(intesa) - 5, y, intesa);
   }
 
   disegnaSkill() {
     const p = this.partita, C = ASPETTO.colori;
-    this.mosse().forEach((id, i) => {
-      const r = this.SKILL[i], k = D.skill[id], libera = p.mioTurno && !R.blocco(p.stato, id), scelta = p.mioTurno && p.scelta === id;
-      if (!r) return;
+    const { posti, largo, alto } = this.scena.formato.skill;
+    this.mosse().slice(0, posti.length).forEach((id, i) => {
+      const r = { x: posti[i][0], y: posti[i][1], l: largo, a: alto }, k = D.skill[id], libera = p.mioTurno && !R.blocco(p.stato, id), scelta = p.mioTurno && p.scelta === id;
       this.scheda(r.x, r.y, r.l, r.a, scelta ? 0x5a4020 : libera ? C.scheda : C.spento, scelta ? C.bordoVivo : libera ? 0x8a93bd : C.bordo, this.fondo, scelta ? 2 : 1);
       const tinta = libera ? C.testo : C.tenue;
       this.testo(r.x + 8, r.y + 8, p.nomeMossa(id), scelta ? C.oro : tinta);
@@ -211,17 +220,22 @@ class Pannello {
 
   disegnaUlti() {
     const p = this.partita, C = ASPETTO.colori, serve = D.ulti[ULTI].energia, piena = this.ultiPronta(), pronta = !R.bloccoUlti(p.stato, ULTI);
-    const scelta = p.staMirando || p.ultiChiesta, [x, y, l, a] = [514, 282, 122, 75];
+    const scelta = p.staMirando || p.ultiChiesta, [x, y, l, a] = this.scena.formato.ulti;
     this.scheda(x, y, l, a, C.spento, scelta || (pronta && this.pulsa) ? C.bordoVivo : C.bordo, this.fondo, scelta || pronta ? 2 : 1);
-    const alta = Math.round((a - 4) * Math.min(1, p.energia / serve));
-    this.fondo.fillStyle(piena ? C.energiaPiena : C.energia); this.fondo.fillRect(x + 2, y + a - 2 - alta, l - 4, alta);
-    const centro = (t, yy, c) => this.testo(x + Math.floor((l - this.larga(t)) / 2), yy, t, c);
-    centro(p.nomeMossa(ULTI), y + 9, C.testo);
+    // Il tasto alto si riempie dal basso, quello largo da sinistra
+    const parte = Math.min(1, p.energia / serve), disteso = l > a * 3, alta = Math.round((a - 4) * parte);
+    this.fondo.fillStyle(piena ? C.energiaPiena : C.energia);
+    if (disteso) this.fondo.fillRect(x + 2, y + 2, Math.round((l - 4) * parte), a - 4);
+    else this.fondo.fillRect(x + 2, y + a - 2 - alta, l - 4, alta);
     const danno = String(R.valoriUlti(p.stato, ULTI).danno);
-    const mira = this.icona(x + 38, y + 29, 'marchio');
+    const nome = p.nomeMossa(ULTI), carica = piena ? p.t('ui.ultiPronta') : `${p.energia}/${serve}`;
+    const centro = (t, yy) => this.testo(x + Math.floor((l - this.larga(t)) / 2), yy, t);
+    if (disteso) { this.testo(x + 10, y + 15, nome); this.testo(x + l - 10 - this.larga(carica), y + 15, carica); }
+    else { centro(nome, y + 9); centro(carica, y + 53); }
+    const [mx, my] = disteso ? [x + 10 + this.larga(nome) + 16, y + 13] : [x + 38, y + 29];
+    const mira = this.icona(mx, my, 'marchio');
     if (piena) mira.setTint(C.testo).setTintMode(Phaser.TintModes.FILL);
-    this.testo(x + 56, y + 31, danno, C.testo);
-    centro(piena ? p.t('ui.ultiPronta') : `${p.energia}/${serve}`, y + 53, C.testo);
+    this.testo(mx + 18, my + 2, danno);
   }
 
   // --- Nemici: intenzione, vita e stati, attaccati allo sprite ----------
@@ -329,20 +343,21 @@ class Pannello {
   // --- Fine dello scontro ----------------------------------------------
   fine(vinto) {
     this.esito = { vinto };
-    this.tastoFine = this.zona(230, 158, 180, 40, () => {
+    this.tastoFine = this.zona(0, 0, 180, 40, () => {
       this.tastoFine.destroy();
+      this.tastoFine = null;
       this.esito = null;
       this.partita.nuova();
     });
-    this.disegna();
+    this.disponi();
   }
   disegnaFine() {
-    const p = this.partita, C = ASPETTO.colori;
-    this.scheda(190, 74, 260, 136, C.fondo, C.bordoVivo, this.fondo, 2);
-    const centro = (t, y, c, s = 1) => this.testo(320 - Math.floor(this.larga(t) * s / 2), y, t, c, s);
-    centro(p.t(this.esito.vinto ? 'grafica.vinto' : 'grafica.perso'), 90, this.esito.vinto ? C.oro : C.male, 2);
-    centro(p.t('grafica.durata', { round: R.roundTotali(p.stato) }), 126, C.tenue);
-    this.scheda(230, 158, 180, 40, C.scheda, C.bordoVivo);
-    centro(p.t('grafica.ancora'), 172, C.testo);
+    const p = this.partita, C = ASPETTO.colori, [x, y] = this.scena.formato.fine;
+    this.scheda(x, y, 260, 136, C.fondo, C.bordoVivo, this.fondo, 2);
+    const centro = (t, yy, c, s = 1) => this.testo(x + 130 - Math.floor(this.larga(t) * s / 2), y + yy, t, c, s);
+    centro(p.t(this.esito.vinto ? 'grafica.vinto' : 'grafica.perso'), 16, this.esito.vinto ? C.oro : C.male, 2);
+    centro(p.t('grafica.durata', { round: R.roundTotali(p.stato) }), 52, C.tenue);
+    this.scheda(x + 40, y + 84, 180, 40, C.scheda, C.bordoVivo);
+    centro(p.t('grafica.ancora'), 98, C.testo);
   }
 }

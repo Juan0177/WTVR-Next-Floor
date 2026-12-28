@@ -234,6 +234,7 @@ for (const [nome, s] of Object.entries(STILI)) {
    Sfondo della Cripta: tre strati, più larghi dello schermo per potersi spostare
    --------------------------------------------------------------------- */
 const LARGO = 680, ALTO = 262, PAVIMENTO = 186;
+const FONDO = 400;            // il pavimento scende più in basso: in verticale se ne vede di più
 let seme = 7;
 const caso = n => { seme = (seme * 1103515245 + 12345) & 0x7fffffff; return (seme >> 8) % n; };
 
@@ -273,7 +274,7 @@ function arcoVuoto(t, cx, base, r, alto, c) {
 }
 
 { // 2. Medio: pilastri, sarcofagi e pavimento, dove stanno i personaggi
-  const t = new Tela(LARGO, ALTO);
+  const t = new Tela(LARGO, FONDO);
   const PIETRA = [['#8a8da4', '#a3a7bd'], ['#82859c', '#9b9fb5'], ['#9194ab', '#aaaec4']];
   for (const x of [196, 440]) {
     muro(t, x + 4, 0, 36, PAVIMENTO, PIETRA, '#565970', 16, 24);
@@ -286,10 +287,10 @@ function arcoVuoto(t, cx, base, r, alto, c) {
     }
   }
   // Pavimento: file di lastre sempre più alte, con le fughe verso il centro
-  t.rett(0, PAVIMENTO, LARGO, ALTO - PAVIMENTO, '#474a5e');
+  t.rett(0, PAVIMENTO, LARGO, FONDO - PAVIMENTO, '#474a5e');
   t.rett(0, PAVIMENTO, LARGO, 2, '#a5a9be');
   let y = PAVIMENTO + 3;
-  [9, 12, 15, 18, 22].forEach((h, r) => {
+  [9, 12, 15, 18, 22, 26, 30, 34, 38].forEach((h, r) => {
     const verso = yy => 1 + (yy - PAVIMENTO) / 90;
     for (let i = -14; i < 15; i++) {
       const passo = 48, sf = r % 2 ? passo / 2 : 0, c = [['#7b7d92', '#8f92a8'], ['#737589', '#878a9f'], ['#828499', '#969ab0']][caso(3)];

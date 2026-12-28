@@ -284,9 +284,11 @@ class Partita {
     return [nome, i];
   }));
 
-  const { largo, alto } = ASPETTO.schermo;
+  const { orizzontale, verticale } = ASPETTO.formati;
+  const giusto = () => (innerHeight > innerWidth ? verticale : orizzontale);
+  const iniziale = giusto();
   const gioco = new Phaser.Game({
-    type: Phaser.AUTO, parent: 'gioco', width: largo, height: alto, pixelArt: true, roundPixels: true, backgroundColor: '#171926',
+    type: Phaser.AUTO, parent: 'gioco', width: iniziale.largo, height: iniziale.alto, pixelArt: true, roundPixels: true, backgroundColor: '#171926',
     banner: false, audio: { noAudio: true }, scale: { mode: Phaser.Scale.NONE },
     callbacks: {
       preBoot: g => g.textures.once('ready', () => {
@@ -303,11 +305,14 @@ class Partita {
         }
       }),
     },
-    scene: Stanza,
   });
+  gioco.scene.add('stanza', Stanza, true, { formato: iniziale });
 
   // Ingrandimento solo intero, contato in pixel veri dello schermo: un pixel del gioco ne occupa sempre 1, 2, 3...
   function adatta() {
+    const formato = giusto(), { largo, alto } = formato, stanza = gioco.scene.getScene('stanza');
+    if (gioco.canvas.width !== largo) gioco.scale.resize(largo, alto);
+    if (stanza?.partita) stanza.cambiaFormato(formato);
     const punti = devicePixelRatio || 1, l = innerWidth * punti, a = innerHeight * punti;
     const n = Math.max(1, Math.floor(Math.min(l / largo, a / alto) + 0.001));
     const s = gioco.canvas.style;

@@ -4,6 +4,8 @@ Uno scontro della Cripta: John e Jane contro scheletro e arciere. Si apre `index
 
 Vita, danni, testi e regole arrivano da `prototipo/index.html`. Lo scontro usa il gruppo scheletro e arciere già presente nei `DATI`, con una sola differenza: si parte con 70 di energia, così Fuoco incrociato si può lanciare entro lo scontro (`ENERGIA_INIZIALE` in `partita.js`).
 
+Funziona in orizzontale (640x360) e in verticale (360x640): il formato si sceglie dalla forma della finestra e cambia girando il telefono, anche a scontro in corso. Le due disposizioni sono in `formati`, dentro `aspetto.js`.
+
 | File | Cosa contiene |
 | --- | --- |
 | `aspetto.js` | Sprite, posizioni, luci, colori: quasi tutto ciò che si ritocca |

@@ -6,11 +6,13 @@ const aspettoDi = tipo => ASPETTO.unita[tipo] || ASPETTO.unita.scheletro;   // c
 
 // Un personaggio in scena
 class Attore {
-  constructor(stanza, u, posto) {
+  constructor(stanza, u, indice) {
     this.stanza = stanza;
     this.tipo = u.tipo;
     this.a = aspettoDi(u.tipo);
     this.eroe = u.lato === 'eroi';
+    this.indice = indice;
+    const posto = stanza.postoDi(this);
     this.casa = { x: posto[0], y: posto[1] };
     const { largo, alto, piedi, guarda } = this.a;
     this.gira = (guarda === 'destra') !== this.eroe;
@@ -41,6 +43,12 @@ class Attore {
   }
   async vai(x, y, ms) {
     await this.stanza.muovi(this.sprite, { x, y }, ms);
+  }
+  // Chi è fermo al suo posto si sposta subito; chi sta attaccando ci torna alla fine della mossa
+  spostaCasa([x, y]) {
+    const fermo = !this.vivo || (this.x === this.casa.x && this.y === this.casa.y);
+    this.casa = { x, y };
+    if (fermo) this.sprite.setPosition(x, y);
   }
   segui() {                                   // l'ombra e la profondità stanno dietro allo sprite
     this.ombra.setPosition(Math.round(this.x), this.y);
@@ -78,6 +86,8 @@ class Attore {
 class Stanza extends Phaser.Scene {
   constructor() { super('stanza'); }
 
+  init({ formato }) { this.formato = formato; }
+
   create() {
     this.rapidita = 1;
     this.fermi = matchMedia('(prefers-reduced-motion: reduce)');
@@ -86,14 +96,29 @@ class Stanza extends Phaser.Scene {
     this.sguardo = { x: 0 };
     this.creaTrame();
 
-    for (const s of ASPETTO.sfondo)
-      this.add.image(s.x, 0, s.foglio).setOrigin(0).setScrollFactor(s.segue, 1).setDepth(s.sopra ? PIANI.vicino : 0);
+    this.strati = ASPETTO.sfondo.map(s => this.add.image(0, 0, s.foglio).setOrigin(0).setScrollFactor(s.segue, 1).setDepth(s.sopra ? PIANI.vicino : 0));
     this.luci = new Luci(this, PIANI.luci);
     this.creaTorcia();
     this.creaPolvere();
     this.pannello = new Pannello(this);
     this.partita = new Partita(this, this.pannello);
+    this.inquadra();
     this.partita.nuova();
+  }
+
+  // Cambia tra orizzontale e verticale, anche a scontro in corso
+  cambiaFormato(formato) {
+    if (formato === this.formato) return;
+    this.formato = formato;
+    this.luci.misura(formato);
+    this.inquadra();
+    for (const a of this.attori.values()) a.spostaCasa(this.postoDi(a));
+    this.pannello.disponi();
+  }
+  // Gli strati restano allineati al centro della stanza, qualunque sia l'inquadratura
+  inquadra() {
+    const [x] = this.formato.inquadra;
+    ASPETTO.sfondo.forEach((s, i) => { this.strati[i].x = Math.round(s.x + x * (s.segue - 1)); });
   }
 
   creaTrame() {
@@ -129,7 +154,7 @@ class Stanza extends Phaser.Scene {
   creaPolvere() {
     const p = ASPETTO.polvere, { x, y } = ASPETTO.luci.torcia;
     this.grani = Array.from({ length: p.quanta }, (_, i) => ({
-      o: this.add.rectangle(Phaser.Math.Between(0, 660), Phaser.Math.Between(30, 250), i % 6 ? 1 : 2, i % 6 ? 1 : 2, p.colori[i % p.colori.length]).setOrigin(0).setDepth(PIANI.unita + 220),
+      o: this.add.rectangle(Phaser.Math.Between(0, 660), Phaser.Math.Between(30, 380), i % 6 ? 1 : 2, i % 6 ? 1 : 2, p.colori[i % p.colori.length]).setOrigin(0).setDepth(PIANI.unita + 220),
       vx: Phaser.Math.FloatBetween(-5, 3), vy: Phaser.Math.FloatBetween(-3, 4), fase: Math.random() * 7,
     }));
     this.braci = Array.from({ length: p.braci }, () => ({ o: this.add.rectangle(0, 0, 1, 1, 0xffa04a).setOrigin(0).setDepth(PIANI.sopraLuci), eta: Math.random() * 1.6, dx: 0 }));
@@ -145,7 +170,7 @@ class Stanza extends Phaser.Scene {
         g.o.x += (g.vx + Math.sin(tempo / 1700 + g.fase) * 4) * s;
         g.o.y += g.vy * s;
         if (g.o.x < -10) g.o.x = 655; else if (g.o.x > 660) g.o.x = -8;
-        if (g.o.y < 28) g.o.y = 248; else if (g.o.y > 250) g.o.y = 30;
+        if (g.o.y < 28) g.o.y = 378; else if (g.o.y > 380) g.o.y = 30;
       }
       for (const b of this.braci) {
         b.eta += s; b.y -= 22 * s; b.x += (b.dx + Math.sin(b.eta * 6) * 9) * s;
@@ -156,7 +181,8 @@ class Stanza extends Phaser.Scene {
     for (const a of this.attori.values()) a.segui();
     this.scuote = Math.max(0, this.scuote - s * 22);
     const k = Math.round(this.scuote);
-    this.cameras.main.setScroll(Math.round(this.sguardo.x) + (k ? Phaser.Math.Between(-k, k) : 0), k ? Phaser.Math.Between(-k, k) : 0);
+    const [ix, iy] = this.formato.inquadra;
+    this.cameras.main.setScroll(ix + Math.round(this.sguardo.x) + (k ? Phaser.Math.Between(-k, k) : 0), iy + (k ? Phaser.Math.Between(-k, k) : 0));
     this.luci.disegna();
     this.pannello.segui();
   }
@@ -175,8 +201,11 @@ class Stanza extends Phaser.Scene {
     this.attori.clear();
   }
   entra(u, indice) {
-    const p = ASPETTO.posti;
-    this.attori.set(u.id, new Attore(this, u, u.lato === 'eroi' ? p.eroi[u.tipo] : p.nemici[indice % p.nemici.length]));
+    this.attori.set(u.id, new Attore(this, u, indice));
+  }
+  postoDi({ eroe, tipo, indice }) {
+    const p = this.formato.posti;
+    return eroe ? p.eroi[tipo] : p.nemici[indice % p.nemici.length];
   }
   rientrano() { return Promise.all([...this.attori.values()].map(a => a.rientra())); }
 
@@ -247,19 +276,19 @@ class Stanza extends Phaser.Scene {
 
   // Due fasce piene che entrano dai lati, con i ritratti e il nome della mossa
   async fascia(nome) {
-    const { largo } = ASPETTO.schermo, y = 104, c = this.add.container(0, 0).setScrollFactor(0).setDepth(PIANI.scritte);
+    const { largo, fascia: { y, scala, ritratto } } = this.formato, c = this.add.container(0, 0).setScrollFactor(0).setDepth(PIANI.scritte);
     const meta = (colore, id, da, yy) => {
       const g = this.add.container(da, yy);
       g.add(this.add.rectangle(0, 0, largo, 36, colore).setOrigin(0));
       g.add(this.add.rectangle(0, da < 0 ? 0 : 34, largo, 2, 0xffffff).setOrigin(0));
-      g.add(this.add.image(da < 0 ? 78 : largo - 78, 36, ASPETTO.unita[id].foglio, 'testa').setOrigin(0.5, 1).setScale(da < 0 ? 2 : -2, 2).setCrop(0, 0, 20, 18));
+      g.add(this.add.image(da < 0 ? ritratto : largo - ritratto, 36, ASPETTO.unita[id].foglio, 'testa').setOrigin(0.5, 1).setScale(da < 0 ? 2 : -2, 2).setCrop(0, 0, 20, 18));
       c.add(g);
       return g;
     };
     const su = meta(0xb9482f, 'lui', -largo, y), giu = meta(0x2f5fae, 'lei', largo, y + 36);
     await Promise.all([this.muovi(su, { x: 0 }, 180), this.muovi(giu, { x: 0 }, 180)]);
-    const t = this.pannello.scritta(largo / 2, y + 36, nome, 0xffffff, 3).setOrigin(0.5);
-    const ombra = this.pannello.scritta(largo / 2 + 3, y + 39, nome, 0x14111c, 3).setOrigin(0.5);
+    const t = this.pannello.scritta(largo / 2, y + 36, nome, 0xffffff, scala).setOrigin(0.5);
+    const ombra = this.pannello.scritta(largo / 2 + scala, y + 36 + scala, nome, 0x14111c, scala).setOrigin(0.5);
     c.add([ombra, t]);
     await this.pausa(520);
     t.destroy(); ombra.destroy();

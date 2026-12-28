@@ -2,12 +2,17 @@
    Ogni luce disegna tre dischi pieni; dove due luci si toccano vince la fascia più chiara, senza sfumare. */
 class Luci {
   constructor(scena, profondita) {
-    const { largo, alto } = ASPETTO.schermo;
+    const { largo, alto } = scena.formato;
     this.scena = scena;
     this.buio = ASPETTO.luci.buio;
     this.accese = new Set();
     this.mappa = scena.textures.createCanvas('luci', largo, alto);
-    scena.add.image(0, 0, 'luci').setOrigin(0).setScrollFactor(0).setDepth(profondita).setBlendMode(Phaser.BlendModes.MULTIPLY);
+    this.velo = scena.add.image(0, 0, 'luci').setOrigin(0).setScrollFactor(0).setDepth(profondita).setBlendMode(Phaser.BlendModes.MULTIPLY);
+  }
+
+  misura({ largo, alto }) {
+    this.mappa.setSize(largo, alto);
+    this.velo.setFrame(this.mappa.get()).setSizeToFrame();
   }
 
   // dove: punto fisso oppure oggetto da seguire (basta che abbia x e y); dy sposta la luce rispetto a chi segue
@@ -27,7 +32,7 @@ class Luci {
   }
 
   disegna() {
-    const c = this.mappa.context, { largo, alto } = ASPETTO.schermo, scorre = this.scena.cameras.main;
+    const c = this.mappa.context, { largo, alto } = this.scena.formato, scorre = this.scena.cameras.main;
     c.fillStyle = this.buio;
     c.fillRect(0, 0, largo, alto);
     for (let fascia = 0; fascia < 3; fascia++)
