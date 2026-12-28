@@ -631,7 +631,7 @@ class Partita {
   }
   ev_maledetto(ev) {
     const b = this.attore(ev.id);
-    this.dico(() => this.t('ui.maledice', { chi: this.nome(ev.id), difesa: R.valoriTratto('pattoSangue').difesa, turni: ev.maledetto }));
+    this.dico(() => this.t('ui.maledice', { chi: this.nome(ev.id), difesa: R.valoriTratto('pattoSangue').difesa, turni: ev.cambi.maledetto }));
     this.stanza.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpo, 'incanto', 450);
     this.stanza.segni('maledizione', b);
     this.pannello.disegna();

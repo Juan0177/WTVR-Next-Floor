@@ -5589,7 +5589,7 @@ const Interfaccia = (() => {
     ovazione(ev) { disegnaFavore(ev.favore); dico('ovazione', () => ev); return pausa(T.azione * 2); },
     vetroRotto(ev) { dico(ev.cambi.lastre ? 'siRompe' : 'siEspone', () => ({ chi: nome(ev.id) })); return pausa(T.stato); },
     rimbalzo(ev) { dico('tornano', () => ({ chi: elencoNomi(ev.bersagli) })); return pausa(T.azione); },
-    maledetto(ev) { dico('maledice', () => ({ chi: nome(ev.id), difesa: Regole.valoriTratto('pattoSangue').difesa, turni: ev.maledetto })); return pausa(T.stato); },
+    maledetto(ev) { dico('maledice', () => ({ chi: nome(ev.id), difesa: Regole.valoriTratto('pattoSangue').difesa, turni: ev.cambi.maledetto })); return pausa(T.stato); },
     vetroSaldato(ev) { dico('siSalda', () => ({ chi: nome(ev.id) })); return pausa(T.stato); },
     scudoRegge(ev) { dico('reggeScudo', () => ({ chi: nome(ev.id) })); return pausa(T.stato); },
     scudoRotto(ev) { dico('rompeScudo', () => ({ chi: nome(ev.id) })); return pausa(T.azione); },
