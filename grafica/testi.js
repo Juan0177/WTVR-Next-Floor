@@ -16,6 +16,16 @@ TESTI.en.grafica = {
             daMettere: 'Replaces the {base}. Put it on under Characters.' },
   squadra: { chi: 'Who comes with you? {posti} companions at most.', porta: 'Bring {chi}', lascia: 'Leave {chi} home', piena: 'No room left: leave someone else home first.', gioca: 'Play as {chi}', entra: 'Enter as {chi}' },
   entraTorre: 'Go in, floor {piano}',
+  // Davanti alla torre. regole: una riga per zona, il resto si apre toccandola; chi non c'è ha già un testo corto in "regioni"
+  zona: {
+    regole: {
+      fucina: 'Machines heat up and hit harder every turn.', arena: 'The crowd helps whoever puts on a show.', castello: 'Only critical hits break the enemies\' glass.',
+      osservatorio: 'Each shield must fall to a single move.', teatro: 'Greasepaint drains health every turn. Poses strike back.', ondate: 'Stronger and stronger waves, no buffs. If you fall, you lose the loot.',
+    },
+    regoleTitolo: 'How it works', chiudi: 'Close', piano: 'Floor {piano}', buff: 'Buffs: {numero}', senzaBuff: 'No buffs',
+    drop: 'Boss drops', dropNessuno: 'None found yet.', dropManca: '1 still to find.', dropMancano: '{numero} still to find.', dropTutti: 'You have them all: now the boss leaves {oro} gold.',
+    primaOndata: 'First wave', raddoppia: 'It doubles with every wave.', squadra: 'Party', ulti: 'Ultimate: {ulti}', cambia: 'Change', vedi: 'See the saved run', salvata: 'Saved run',
+  },
   colpisciTutti: '{mossa}: tap any enemy to hit them all.',
   soloSe: '{mossa}: tap it again to use it on {chi}.', ultiPropria: '{mossa}: tap it again to use it.', subiraSchegge: 'takes {danno}, shards!', riflette: 'Gets back {danno}', annoia: '{favore} favor',
   buffPresi: 'Your buffs', continua: 'Back to the fight',
@@ -267,6 +277,15 @@ TESTI.it.grafica = {
             daMettere: 'Prende il posto di: {base}. Si mette in Personaggi.' },
   squadra: { chi: 'Chi viene con voi? Al massimo {posti} compagni.', porta: 'Porta {chi}', lascia: 'Lascia a casa {chi}', piena: 'Non c\'è più posto: prima lascia a casa qualcun altro.', gioca: 'Gioca con {chi}', entra: 'Entra come {chi}' },
   entraTorre: 'Entra, piano {piano}',
+  zona: {
+    regole: {
+      fucina: 'Le macchine si scaldano e colpiscono sempre più forte.', arena: 'Il pubblico aiuta chi dà spettacolo.', castello: 'Solo i critici rompono il vetro dei nemici.',
+      osservatorio: 'Ogni scudo va tolto con una mossa sola.', teatro: 'Il cerone toglie vita a ogni turno. Le pose contrattaccano.', ondate: 'Ondate sempre più forti, senza buff. Se cadete, perdete il bottino.',
+    },
+    regoleTitolo: 'Come funziona', chiudi: 'Chiudi', piano: 'Piano {piano}', buff: 'Con {numero} buff', senzaBuff: 'Senza buff',
+    drop: 'Drop del boss', dropNessuno: 'Ancora nessuno.', dropManca: 'Ne manca 1.', dropMancano: 'Ne mancano {numero}.', dropTutti: 'Li hai tutti: ora il boss lascia {oro} oro.',
+    primaOndata: 'Prima ondata', raddoppia: 'Raddoppia a ogni ondata.', squadra: 'Squadra', ulti: 'Ulti: {ulti}', cambia: 'Cambia', vedi: 'Vedi la run salvata', salvata: 'Run salvata',
+  },
   colpisciTutti: '{mossa}: tocca un nemico per colpirli tutti.',
   soloSe: '{mossa}: toccala di nuovo per usarla su {chi}.', ultiPropria: '{mossa}: toccala di nuovo per usarla.', subiraSchegge: 'subirà {danno}, schegge!', riflette: 'Gliene tornano {danno}', annoia: '{favore} favore',
   buffPresi: 'I tuoi buff', continua: 'Torna allo scontro',
