@@ -1,6 +1,6 @@
 # Next Floor in Phaser
 
-Tutto il gioco del prototipo in pixel art: un borgo visto dall'alto in cui si cammina, con negozio, casa, skill tree e abitanti, scelta del protagonista, due zone da 10 piani (Cripta e Fucina) con buff, riposo, guardiano e boss, e la Sacerdotessa. Si apre `index.html` con un doppio clic, senza server.
+Tutto il gioco del prototipo in pixel art: un borgo visto dall'alto in cui si cammina, con negozio, casa, skill tree e abitanti, scelta del protagonista, due zone da 10 piani (Cripta e Fucina) con buff, riposo, guardiano e boss, la Sacerdotessa e il Guardiano di pietra. Si apre `index.html` con un doppio clic, senza server.
 
 Numeri, testi e regole arrivano da `prototipo/index.html`, senza differenze.
 
@@ -24,7 +24,7 @@ Il disegno segue i progressi. Che cosa cambia, e dopo quanti capi, è in `titolo
 | Guardiano | Il primo piano resta illuminato | Tutte le case accese, fumo dai camini |
 | Re | Stendardo della Cripta; compaiono i piani in mattoni della Fucina | L'albero fiorisce; c'è la Sacerdotessa, dopo che si è unita |
 | Capomastro | Terzo piano illuminato | Lampioni |
-| Colosso | Stendardo della Fucina | Festoni di luci |
+| Colosso | Stendardo della Fucina | Festoni di luci; c'è il Guardiano di pietra, dopo che si è unito |
 
 Una regione nuova vuole i suoi due capi in `torreCapi` e il suo piano in `pianiRegione`.
 

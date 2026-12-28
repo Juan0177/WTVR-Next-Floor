@@ -395,7 +395,7 @@ class Borgo extends Phaser.Scene {
     for (let i = 0; i < voci.length; i++) await this.dice(this.eroe(voci[i]), () => p.t(`scene.${id}.${i}`));
     R.accogli(p.progressi, id);
     p.salva();
-    await this.dice(this.cosa('avviso'), () => p.t('scene.nota'));
+    await this.dice(this.cosa('avviso'), () => p.t(`scene.nota.${id}`));
     this.gente.splice(this.gente.indexOf(chi), 1);
     this.formaGruppo();
     this.gruppo.find(g => g.id === id).metti(chi.x, chi.y, 'su');

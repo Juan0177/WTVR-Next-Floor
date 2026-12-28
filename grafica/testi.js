@@ -11,6 +11,7 @@ TESTI.en.grafica = {
     nuovaDrive: 'The save on Google Drive stays where it is. The game stops saving there until you connect it again.', nuovaSi: 'Erase and start',
   },
   colpisciTutti: '{mossa}: tap any enemy to hit them all.',
+  soloSe: '{mossa}: tap it again to use it on {chi}.', riflette: 'Gets back {danno}',
   buffPresi: 'Your buffs', continua: 'Back to the fight',
   copiati: 'Your progress from the previous version of the game is here too.',
   cambiaNome: 'Rename',
@@ -105,6 +106,10 @@ TESTI.en.grafica = {
       ['I packed clean bandages. I packed a lot of clean bandages.'],
       ['I packed clean bandages. I packed a lot of clean bandages.'],
       ['I patched up everyone who went in. You are the first two I got to patch up on the way out.', 'Please try bleeding less. It\'s not a criticism. It\'s a medical opinion.']] },
+    pietra: { frasi: [
+      ['Stairs. I guarded stairs. Now I walk past them. It is a promotion.'],
+      ['Stairs. I guarded stairs. Now I walk past them. It is a promotion.'],
+      ['A bird used to sit on my head. I moved. I think about the bird.', 'The healer checked my pulse. She wrote "none". Then she wrote "healthy".']] },
   },
   scene: {
     strada: ['We could just leave.', 'And miss the stairs?'],
@@ -121,6 +126,7 @@ TESTI.it.grafica = {
     nuovaDrive: 'Il salvataggio su Google Drive resta dov\'è. Il gioco smette di salvare lì finché non lo ricolleghi.', nuovaSi: 'Cancella e comincia',
   },
   colpisciTutti: '{mossa}: tocca un nemico per colpirli tutti.',
+  soloSe: '{mossa}: toccala di nuovo per usarla su {chi}.', riflette: 'Gliene tornano {danno}',
   buffPresi: 'I tuoi buff', continua: 'Torna allo scontro',
   copiati: 'Qui ci sono anche i progressi della versione precedente del gioco.',
   cambiaNome: 'Cambia nome',
@@ -214,6 +220,10 @@ TESTI.it.grafica = {
       ['Ho portato le bende pulite. Ho portato molte bende pulite.'],
       ['Ho portato le bende pulite. Ho portato molte bende pulite.'],
       ['Ho bendato tutti quelli che entravano. Voi siete i primi due che bendo all\'uscita.', 'Provate a sanguinare di meno. Non è una critica. È un parere medico.']] },
+    pietra: { frasi: [
+      ['Scale. Facevo la guardia alle scale. Adesso ci passo davanti. È una promozione.'],
+      ['Scale. Facevo la guardia alle scale. Adesso ci passo davanti. È una promozione.'],
+      ['Un uccellino stava sempre sulla mia testa. Poi mi sono mosso. Ci penso, a quell\'uccellino.', 'La Sacerdotessa mi ha sentito il polso. Ha scritto "assente". Poi ha scritto "sano".']] },
   },
   scene: {
     strada: ['Potremmo andarcene e basta.', 'E perderci le scale?'],

@@ -429,7 +429,8 @@ const TESTI = {
       pugno:         { nome: 'Fist', testo: '{danno} damage.', testoNodo: '{danno} damage. Delays its turn a little.' },
       provocazione:  { nome: 'Taunt', testo: 'Until his next turn, single-target hits go to him.',
                        testoNodo: 'Until his next turn, single-target hits go to him. Granite +{colpi}.' },
-      granito:       { nome: 'Granite', testo: 'Next {colpi} hits on him: {percento}% goes back to the attacker, he takes the rest.' },
+      granito:       { nome: 'Granite', testo: 'Next {colpi} hits on him: {percento}% goes back to the attacker, he takes the rest.',
+                       testoNodo: 'Next {colpi} hits on him: {percento}% goes back to the attacker, he takes the rest.' },
     },
     passive: {
       guardia:   { nome: 'Guard', testo: 'Takes the first hit aimed at {lei}. Recharges on his turn.',
@@ -633,7 +634,8 @@ const TESTI = {
       pugno:         { nome: 'Pugno', testo: '{danno} danni.', testoNodo: '{danno} danni. Ritarda un po\' il suo turno.' },
       provocazione:  { nome: 'Provocazione', testo: 'Fino al suo prossimo turno i colpi a bersaglio singolo vanno su di lui.',
                        testoNodo: 'Fino al suo prossimo turno i colpi singoli vanno su di lui. Granito +{colpi}.' },
-      granito:       { nome: 'Granito', testo: 'Prossimi {colpi} colpi su di lui: il {percento}% torna a chi attacca, lui subisce il resto.' },
+      granito:       { nome: 'Granito', testo: 'Prossimi {colpi} colpi su di lui: il {percento}% torna a chi attacca, lui subisce il resto.',
+                       testoNodo: 'Prossimi {colpi} colpi su di lui: il {percento}% torna a chi attacca, lui subisce il resto.' },
     },
     passive: {
       guardia:   { nome: 'Guardia', testo: 'Subisce lui il primo colpo diretto a {lei}. Si ricarica al suo turno.',
@@ -1446,7 +1448,7 @@ function creaRegole(D) {
         const dopo = azioneDi(s, n, n.turni + 1), quando = s.tempo + n.attesa + intervallo(n);
         const provoca = provocatore(finto), ancora = provoca && n.attesa + intervallo(n) < provoca.attesa - EPS;   // il colpo arriva prima che smetta di provocare
         const colpi = (dopo.tutti ? tutti : [miraAttuale(finto, n, ancora ? provoca : null)]).map(b => {
-          const danno = dannoNemico(s, { ...n, calore: calore[n.id] }, dopo, b, false, quando);
+          const { danno } = impatto(b, dannoNemico(s, { ...n, calore: calore[n.id] }, dopo, b, false, quando));
           return { id: b.id, danno, assorbito: 0, cade: !secondaVita && danno >= b.pv + b.scudo };
         });
         const { danno: dannoDopo, ...resto } = riassumi(colpi, { tipo: 'carica', azione: a.id, tutti: !!dopo.tutti });
@@ -1467,7 +1469,8 @@ function creaRegole(D) {
           return colpo;
         });
         if (protegge && !bruciato) lui.guardia--;
-        esiti[n.id] = riassumi(colpi, { tipo: 'colpo', azione: a.id, tutti: !!a.tutti, alPostoDi: protegge ? mira.id : null, riflesso: colpi.reduce((t, c) => t + c.riflesso, 0),
+        const riflesso = colpi.reduce((t, c) => t + c.riflesso, 0);
+        esiti[n.id] = riassumi(colpi, { tipo: 'colpo', azione: a.id, tutti: !!a.tutti, alPostoDi: protegge ? mira.id : null, riflesso: riflesso && colpito(s, n, riflesso).perso,
                                         scaldaSe: a.scaldaSe || 0, sfoga: !!a.sfoga });
       }
     }
@@ -2634,7 +2637,7 @@ const Interfaccia = (() => {
       return pausa(T.turno);
     },
     azione(ev) {
-      dico(ev.bersagli.length ? 'azioneSu' : 'azione',
+      dico(ev.bersagli.length && !DATI.skill[ev.skill].soloSe ? 'azioneSu' : 'azione',
         () => ({ chi: nome(ev.id), mossa: nomeMossa(ev.skill), bersagli: elencoNomi(ev.bersagli) }));
       scatto(ev.id);
       return pausa(T.azione);

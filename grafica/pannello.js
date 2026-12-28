@@ -34,7 +34,7 @@ class Pannello extends Mattoni {
     });
     this.zonaUlti = this.zona(0, 0, 10, 10, () => p.toccaUlti());
     this.zonaBuff = this.zona(0, 0, 10, 10, () => {}).on('pointerup', () => p.apriBuff());
-    this.zoneEroi = [0, 1, 2].map(i => this.zona(0, 0, 10, 10, () => p.stato?.eroi[i] && p.toccaEroe(p.stato.eroi[i].id)));
+    this.zoneEroi = [0, 1, 2, 3].map(i => this.zona(0, 0, 10, 10, () => p.stato?.eroi[i] && p.toccaEroe(p.stato.eroi[i].id)));
     this.zonaMessaggio = this.zona(0, 0, 10, 10, t => {
       const w = this.parole.find(w => t.x >= w.x && t.x < w.x + w.l && t.y >= w.y && t.y < w.y + w.a);
       if (!w) return;
@@ -58,7 +58,7 @@ class Pannello extends Mattoni {
   }
   // Mette le zone dove le vuole il formato attuale
   disponi() {
-    const F = this.scena.formato, { posti, largo, alto } = F.skill, [x, y, l, a] = F.ulti, M = F.messaggio;
+    const F = this.scena.formato, { skill: { posti, largo, alto }, ulti: [x, y, l, a] } = this.comandi(), M = F.messaggio;
     this.chiudiNota();
     this.velo.setSize(F.largo, F.alto);
     this.zonaMessaggio.setPosition(M.x, M.y - 3).setSize(M.largo, M.righe * 14 + 6);
@@ -71,7 +71,8 @@ class Pannello extends Mattoni {
     this.disegna();
   }
   chiudiNota() { this.nota.chiudi(); this.velo.input.enabled = false; }
-  schedeEroi() { return this.scena.formato.eroi[(this.partita.stato?.eroi.length || 2) > 2 ? 'in3' : 'in2']; }
+  schedeEroi() { return this.scena.formato.eroi['in' + (this.partita.stato?.eroi.length || 2)]; }
+  comandi() { return { ...this.scena.formato, ...this.schedeEroi().comandi }; }   // punti, mosse e ulti: in quattro si spostano
   mosse() {
     const { stato } = this.partita;
     return D.personaggi[stato.fase === 'azione' ? stato.attore : this.ultimoEroe || 'lei'].skill;
@@ -146,7 +147,7 @@ class Pannello extends Mattoni {
   // Tre disposizioni: larga (in due), bassa (in tre, orizzontale) e stretta (in tre, verticale)
   disegnaEroe(u, x, y, l, a) {
     const p = this.partita, C = ASPETTO.colori, attivo = p.diTurno === u.id, parte = u.pv / u.pvMax, rischia = u.pv > 0 && p.inPericolo.has(u.id);
-    const aiuto = p.aiuti().get(u.id), bassa = a < 30, stretta = l < 130, piccola = bassa || stretta;
+    const aiuto = p.aiuti().get(u.id), bassa = a < 30, stretta = l < 140, piccola = bassa || stretta;
     const bordo = aiuto?.mirabile && this.pulsa ? C.bene : rischia && this.pulsa ? C.male : attivo ? C.bordoVivo : C.bordo;
     this.scheda(x, y, l, a, u.pv > 0 ? C.scheda : C.spento, bordo, this.fondo, rischia || aiuto?.mirabile ? 2 : 1);
     const lato = piccola ? 20 : 28, dentro = piccola ? 2 : 4;
@@ -154,12 +155,14 @@ class Pannello extends Mattoni {
     this.ritratto(x + dentro + (lato - 20) / 2, y + dentro + (piccola ? 0 : 5), u);
 
     const X = x + (piccola ? 26 : 38), destra = x + l - 5, colore = parte > 0.3 ? C.testo : C.male;
-    const pv = aiuto?.testo || (u.pv <= 0 ? p.t('stati.aTerra') : `${u.pv}/${u.pvMax}` + (u.scudo ? ` +${u.scudo}` : ''));
+    let pv = aiuto?.testo || (u.pv <= 0 ? p.t('stati.aTerra') : `${u.pv}/${u.pvMax}` + (u.scudo ? ` +${u.scudo}` : ''));
     const icone = [];
     if (u.pv > 0) {
       if (u.guardia) icone.push(['scudo', u.guardia]);
       if (u.copertura) icone.push(['tiro', u.copertura]);
       if (u.benedetto) icone.push(['benedizione', u.benedetto]);
+      if (u.provoca) icone.push(['provoca', u.provoca]);
+      if (u.granito) icone.push(['granito', u.granito]);
     }
     const spazio = icone.reduce((t, [, n]) => t + 14 + (n > 1 ? 7 : 0), 0);
     const metti = (xx, yy) => { for (const [nome, n] of icone) { this.icona(xx, yy, nome); xx += 14; if (n > 1) { this.testo(xx, yy + 2, String(n), C.testo); xx += 7; } } };
@@ -169,11 +172,13 @@ class Pannello extends Mattoni {
       if (u.scudo) { this.fondo.fillStyle(C.scudo); this.fondo.fillRect(bx, by, Math.min(bl, Math.round(bl * u.scudo / u.pvMax)), Math.ceil(ba / 2)); }
     };
     if (stretta) {
-      this.testo(X, y + 4, nome(l - 30 - spazio), attivo ? C.oro : C.testo);
+      this.testo(X, y + 4, nome(l - 27 - spazio), attivo ? C.oro : C.testo);
       metti(destra - spazio + 2, y + 3);
       this.testo(X, y + 17, pv, aiuto?.testo ? C.bene : colore);
       vita(x + 4, y + a - 6, l - 8, 3);
     } else {
+      // Se nome, stati e vita non ci stanno tutti, si rinuncia al massimo della vita: lo dice già la barra
+      if (u.scudo && !aiuto?.testo && X + this.larga(p.nome(u.id)) + (bassa ? spazio : 0) + this.larga(pv) + 6 > destra) pv = `${u.pv} +${u.scudo}`;
       const lpv = this.larga(pv);
       this.testo(destra - lpv, y + (bassa ? 3 : 5), pv, aiuto?.testo ? C.bene : colore);
       this.testo(X, y + (bassa ? 3 : 5), nome(destra - lpv - 6 - X - (bassa ? spazio : 0)), attivo ? C.oro : C.testo);
@@ -184,7 +189,7 @@ class Pannello extends Mattoni {
 
   disegnaPunti() {
     const p = this.partita, C = ASPETTO.colori, max = R.puntiMassimi(p.stato), maxIntesa = R.intesaMassima(p.stato);
-    const F = this.scena.formato, y = F.punti[1];
+    const F = this.comandi(), y = F.punti[1];
     let x = F.punti[0];
     const punti = p.t('ui.punti', { punti: p.punti, massimo: max }), intesa = p.t('ui.intesa', { livello: p.intesa, massimo: maxIntesa });
     this.testo(x, y, punti);
@@ -200,7 +205,7 @@ class Pannello extends Mattoni {
 
   disegnaSkill() {
     const p = this.partita, C = ASPETTO.colori;
-    const { posti, largo, alto } = this.scena.formato.skill;
+    const { posti, largo, alto } = this.comandi().skill;
     this.mosse().slice(0, posti.length).forEach((id, i) => {
       const r = { x: posti[i][0], y: posti[i][1], l: largo, a: alto }, k = D.skill[id], libera = p.mioTurno && !R.blocco(p.stato, id), scelta = p.mioTurno && p.scelta === id;
       this.scheda(r.x, r.y, r.l, r.a, scelta ? 0x5a4020 : libera ? C.scheda : C.spento, scelta ? C.bordoVivo : libera ? 0x8a93bd : C.bordo, this.fondo, scelta ? 2 : 1);
@@ -210,15 +215,15 @@ class Pannello extends Mattoni {
       this.testo(r.x + 8, r.y + 35, costo, poco ? C.male : k.guadagno ? C.bene : tinta);
       this.icona(r.x + 9 + this.larga(costo), r.y + 33, poco ? 'puntoVuoto' : 'punto');
       const eroe = p.stato.eroi.find(e => D.personaggi[e.id].skill.includes(id)).id, v = R.valoriSkill(p.stato, eroe, id);
-      const danno = k.benedice ? `+${v.percento}%` : k.molt ? String(v.danno) : `+${v.cura}`;
+      const danno = k.benedice ? `+${v.percento}%` : k.molt ? String(v.danno) : k.para ? `x${v.colpi}` : k.provoca ? '' : `+${v.cura}`;
       this.testo(r.x + r.l - 8 - this.larga(danno), r.y + 35, danno, tinta);
-      this.icona(r.x + r.l - 24 - this.larga(danno), r.y + 33, k.benedice ? 'benedizione' : k.molt ? aspettoDi(eroe).icona || aspettoDi(eroe).modo : 'cura');
+      this.icona(r.x + r.l - 24 - this.larga(danno), r.y + 33, k.benedice ? 'benedizione' : k.molt ? aspettoDi(eroe).icona || aspettoDi(eroe).modo : k.para ? 'granito' : k.provoca ? 'provoca' : 'cura');
     });
   }
 
   disegnaUlti() {
     const p = this.partita, C = ASPETTO.colori, serve = D.ulti[ULTI].energia, piena = this.ultiPronta(), pronta = !R.bloccoUlti(p.stato, ULTI);
-    const scelta = p.staMirando || p.ultiChiesta, [x, y, l, a] = this.scena.formato.ulti;
+    const scelta = p.staMirando || p.ultiChiesta, [x, y, l, a] = this.comandi().ulti;
     this.scheda(x, y, l, a, C.spento, scelta || (pronta && this.pulsa) ? C.bordoVivo : C.bordo, this.fondo, scelta || pronta ? 2 : 1);
     // Il tasto alto si riempie dal basso, quello largo da sinistra
     const parte = Math.min(1, p.energia / serve), disteso = l > a * 3, alta = Math.round((a - 4) * parte);
@@ -349,6 +354,7 @@ class Pannello extends Mattoni {
     else if (i.tipo === 'cura') righe.push([`+${i.cura}`, C.bene]);
     if (i.scaldaSe) righe.push([p.t('ui.calorePiu', { livelli: i.scaldaSe }), C.calore]);
     if (i.sfoga) righe.push([p.t('ui.sfoga'), C.calore]);
+    if (i.riflesso) righe.push([p.t('grafica.riflette', { danno: i.riflesso }), C.scudo]);
     if (i.alPostoDi) righe.push([p.t('ui.protegge', { chi: p.nome(i.alPostoDi) }), C.tenue]);
     const l = Math.max(...righe.map(r => this.larga(r[0]))) + 28, h = righe.length * 13 + 5;
 

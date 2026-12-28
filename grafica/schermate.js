@@ -397,9 +397,9 @@ class Schermate extends Phaser.Scene {
     this.pagina(p.t('ui.chiSei'), () => {
       f.paragrafo(p.t('ui.chiSeiTesto'));
       f.colonne(this.presenti().map(e => () => {
-        const { x, y, largo: l } = f, scelto = e === id;
+        const { x, y, largo: l } = f, scelto = e === id, a = aspettoDi(e);
         f.scheda(x, y, l, 56, scelto ? C.scelta : C.scheda, scelto ? C.bordoVivo : 0x8a93bd, f.fondo, scelto ? 2 : 1);
-        const sprite = this.add.image(x + Math.floor(l / 2), y + 52, aspettoDi(e).foglio, 0).setOrigin(22 / 48, 45 / 48);
+        const sprite = this.add.image(x + Math.floor(l / 2), y + 52, a.foglio, 0).setOrigin(a.piedi[0] / a.largo, a.piedi[1] / a.alto);
         f.pezzi.add(sprite);
         f.tocchi.push({ x, y, l, a: 56, azione: () => { this.mostraKit = e; if (D.personaggi[e].ruolo === 'protagonista') { p.squadra.protagonista = e; p.salva(); } this.rifai(); } });
         if (e === p.squadra.protagonista) f.testo(x + 6, y + 6, p.t('stati.tu'), C.oro);

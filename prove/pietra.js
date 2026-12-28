@@ -246,7 +246,7 @@ test('intenzioni esatte in run intere, in quattro', () => {
       const p = previste[ev[k].id], dopo = ev.slice(k);
       assert.deepEqual(p.colpi.map(c => c.id), ev[k].bersagli);
       const chi = R.unita(s, ev[k].id), riflesso = dopo.find(e => e.tipo === 'danno' && e.riflesso && e.id === chi.id);
-      assert.equal(p.riflesso > 0, !!riflesso);
+      assert.equal(p.riflesso, riflesso ? riflesso.valore : 0);
       for (const c of p.colpi) {
         const danno = dopo.find(e => e.tipo === 'danno' && e.id === c.id), cade = dopo.some(e => e.tipo === 'morte' && e.id === c.id);
         assert.deepEqual([c.danno, c.assorbito, c.cade], [danno.valore, danno.assorbito, cade]);
@@ -282,4 +282,18 @@ test('salvataggio della versione 3: non si perde nulla, la run riprende in tre e
   assert.equal(R.leggiSalvataggio(JSON.stringify(salvata)).run, null, 'non si può avere una recluta mai arrivata');
   salvata.progressi.tank = 'chierica';
   assert.equal(R.leggiSalvataggio(JSON.stringify(salvata)), null, 'una Sacerdotessa non è un tank');
+});
+
+test('una carica annunciata tiene conto di Granito', () => {
+  const { s, n, pietra } = scontro();
+  Object.assign(pietra, { granito: 3, pv: 80 });
+  const { prevista } = colpisci(s, n, 'pietra', 40, 'bruto', DATI.nemici.bruto.schema.indexOf('carica'));
+  assert.equal(prevista.tipo, 'carica');
+  assert.equal(prevista.cade, false);
+  assert.ok(prevista.dannoDopo < 80);
+});
+
+test('ogni nodo che cambia una mossa ha il suo testo, in tutte le lingue', () => {
+  for (const [id, { cambia }] of Object.entries(DATI.nodi)) if (cambia) for (const T of Object.values(TESTI))
+    assert.ok(['skill', 'passive', 'ulti'].some(g => T[g][cambia]?.testoNodo), `${id}: manca testoNodo di ${cambia}`);
 });
