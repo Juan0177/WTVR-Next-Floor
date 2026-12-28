@@ -33,7 +33,7 @@ Una regione nuova vuole i suoi due capi in `torreCapi` e il suo piano in `pianiR
 Si cammina con la croce sullo schermo, toccando il punto in cui si vuole andare, o con le frecce della tastiera (WASD va bene lo stesso). A, Spazio o Invio parlano e usano le cose; Esc apre il menu. La croce e il pulsante A ci sono solo dove si gioca con le dita: da PC non si vedono. Dopo qualche passo di fila si corre. I compagni seguono il protagonista scelto.
 
 - Negozio: la casa rossa, parlando con il mercante.
-- Skill tree: il grande albero.
+- Skill tree: il grande albero. Una tab per ogni personaggio nel party e una per le skill combinate di John e Jane; il quadretto viola su una tab dice che c'è un nodo da sbloccare. Icone e misure in `albero`, dentro `aspetto.js`.
 - Equipaggiamento, personaggi e salvataggi: armadio, specchio e diario nella casa blu, oppure il pulsante Menu.
 - Torre: basta salire sulla soglia. Chi viene sconfitto si risveglia nella casa blu.
 

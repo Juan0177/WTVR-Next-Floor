@@ -237,6 +237,16 @@ const ASPETTO = {
   icone: { foglio: 'segnaposto/icone.png', largo: 13, alto: 13,
            nomi: ['mischia', 'tiro', 'carica', 'altro', 'scudo', 'marchio', 'punto', 'puntoVuoto', 'turno', 'schermo', 'oro', 'essenza', 'cura', 'benedizione', 'buff', 'calore', 'matita', 'provoca', 'granito'] },
 
+  // Lo skill tree. tab: altezza delle tab; sotto e lato: spazio per la spiegazione del nodo, in verticale e in orizzontale;
+  // largo e passo: misura di un nodo e distanza tra due; icone: una per nodo
+  albero: { tab: { verticale: 50, orizzontale: 32 }, sotto: 146, lato: 256, largo: 116, passo: 16, icone: {
+    affondoLetale: 'mischia', guardiaDoppia: 'scudo', spazzataDoppia: 'mischia',
+    marchioDoppio: 'marchio', frecciaPunto: 'tiro', coperturaDoppia: 'tiro',
+    curaPunto: 'cura', luceDoppia: 'benedizione', benedizioneDoppia: 'buff',
+    pugnoPesante: 'granito', granitoTriplo: 'scudo', provocazioneSolida: 'provoca',
+    intesaEnergia: 'buff', ultiIntesa: 'carica',
+  } },
+
   // corpo: con questa misura ogni quadretto del disegno originale diventa un pixel esatto (1400 unità / 75)
   // foglio e passi: le lettere già disegnate e quanto avanza ognuna, fatti da strumenti/carattere.js. "file" resta per la casella in cui si scrive il nome
   carattere: { file: 'lib/jersey-10-latin-400-normal.woff2', corpo: 1400 / 75, riga: 14, foglio: 'lib/carattere.png', passi: 'lib/carattere.json', colonne: 16, cella: 24 },
