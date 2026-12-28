@@ -4,8 +4,8 @@ const { DATI, TESTI, traduci, creaRegole } = require('./carica')(), leggi = f =>
 new Function('TESTI', leggi('testi.js'))(TESTI);
 const ASPETTO = require('../grafica/aspetto.js'), R = creaRegole(DATI), avanza = new Map(JSON.parse(leggi('lib/carattere.json'))), memoria = new Map();
 const localStorage = { getItem: k => memoria.get(k) ?? null, setItem: (k, v) => memoria.set(k, v) };
-const { Stati, Legenda, Glossario } = new Function('ASPETTO', 'DATI', 'D', 'R', 'TESTI', 'PIANI', 'Effetti', 'localStorage',
-  ['mattoni.js', 'glossario.js', 'stati.js', 'legenda.js'].map(leggi).join('\n') + '; return { Stati, Legenda, Glossario };')(ASPETTO, DATI, DATI, R, TESTI, {}, { tocco: f => f() }, localStorage);
+const { Stati, Legenda, Glossario } = new Function('ASPETTO', 'DATI', 'D', 'R', 'TESTI', 'PIANI', 'Effetti', 'localStorage', 'Qte',
+  ['mattoni.js', 'glossario.js', 'stati.js', 'legenda.js'].map(leggi).join('\n') + '; return { Stati, Legenda, Glossario };')(ASPETTO, DATI, DATI, R, TESTI, {}, { tocco: f => f() }, localStorage, { attesa: p => p.ulti || null });
 const NOMI = { lui: 'Bartolomeo', lei: 'Maddalenaa', chierica: 'Maddalenaa', gladiatrice: 'Maddalenaa', assassino: 'Bartolomeo' }, eroi = Object.keys(DATI.personaggi), nemici = Object.keys(DATI.nemici);
 const progressi = R.nuoviProgressi(), stato = R.iniziaRun(progressi, 1, false);
 const tutti = Object.entries(ASPETTO.stati).flatMap(([gruppo, voci]) => Object.keys(voci).map(id => [gruppo, id]));
@@ -14,7 +14,7 @@ function legenda(lingua, largo, alto, vista = [], nomi = NOMI) {
   const pezzi = [], schede = [], niente = () => {}, zona = () => ({ input: { enabled: true }, x: 0, y: 0, setPosition(x, y) { Object.assign(this, { x, y }); return this; }, setSize(l, a) { Object.assign(this, { l, a }); return this; } });
   const F = ASPETTO.formati[alto > largo ? 'verticale' : 'orizzontale'].disponi(largo, alto);
   const partita = { lingua, progressi, stato, vista: new Map(vista.map((u, i) => [i, u])), t: (k, v) => traduci(lingua, k, { ...nomi, ...v }) };
-  const L = Object.assign(Object.create(Legenda.prototype), { scena: { formato: F }, pagina: 0, sotto: 0, voluta: true, tasto: zona(), foglio: zona(), F, pezziSegnati: pezzi, schede, fondo: { setVisible: niente }, pezzi: { setVisible: niente },
+  const L = Object.assign(Object.create(Legenda.prototype), { scena: { formato: F }, pagina: 0, voluta: true, tasto: zona(), foglio: zona(), F, pezziSegnati: pezzi, schede, fondo: { setVisible: niente }, pezzi: { setVisible: niente },
     pulisci() { pezzi.length = schede.length = 0; }, scheda(x, y, l, a) { schede.push({ x, y, l, a }); }, larga: t => [...t].reduce((k, c) => k + (avanza.get(c.charCodeAt(0)) || 0), 0),
     testo(x, y, t) { if (t) pezzi.push({ x, y, l: this.larga(t), a: 11, t }); }, icona(x, y, t) { pezzi.push({ x, y, l: 13, a: 13, t }); } });
   L.pannello = { partita, sfidato: () => vista.some(u => u.sfida), disegna: () => L.disegna() };
@@ -62,7 +62,7 @@ test('aperta e chiusa si ricordano, e senza stati resta solo il pulsante', () =>
   assert.equal(Legenda.leggi(), undefined);
   const L = legenda('it', 640, 360);
   L.disegna();
-  assert.equal(L.schede.length, 1); assert.equal(L.foglio.input.enabled, false); assert.equal(L.sotto, 0);
+  assert.equal(L.schede.length, 1); assert.equal(L.foglio.input.enabled, false);
   L.cambia(); assert.equal(Legenda.leggi(), false);
   L.cambia(); assert.equal(Legenda.leggi(), true);
   L.voluta = undefined;
@@ -70,10 +70,19 @@ test('aperta e chiusa si ricordano, e senza stati resta solo il pulsante', () =>
   L.scena.formato = ASPETTO.formati.verticale.disponi(360, 640);
   assert.equal(L.aperta, false, 'in verticale stretto parte chiusa: coprirebbe il party');
 });
-test('le spiegazioni sono corte: con i nomi di partenza quasi tutte stanno su una riga', () => {
+test('con il richiamo di una ulti il foglio si toglie, poi torna, e il tasto non la chiude', () => {
+  const L = legenda('en', 640, 360, [{ tipo: 'scheletro', lato: 'nemici', pv: 1, marchiato: 1 }]);
+  L.disegna(); assert.equal(L.foglio.input.enabled, true);
+  L.pannello.partita.ulti = 'fuocoIncrociato';
+  L.avanti(); L.disegna(); assert.equal(L.foglio.input.enabled, false); assert.equal(L.aperta, true);
+  L.pannello.partita.ulti = null;
+  L.disegna(); assert.equal(L.foglio.input.enabled, true);
+});
+test('le spiegazioni sono corte: con i nomi di partenza poche vanno a capo, e mai oltre due righe', () => {
   for (const lingua of Object.keys(TESTI)) {
-    const L = legenda(lingua, 640, 360, [], {}), lunghe = tutti.filter(s => L.voce(s, L.F.legenda.foglio[2] - 28).righe.length > 1).map(([, id]) => id);
-    if (process.env.MOSTRA) for (const s of tutti) console.log(L.voce(s, L.F.legenda.foglio[2] - 28).righe);
-    assert.ok(lunghe.length <= 8, `${lingua}: ${lunghe}`);
+    const stretta = legenda(lingua, 640, 360, [], {}), L = legenda(lingua, 792, 360, [], {}), righe = (L, s) => L.voce(s, L.F.legenda.foglio[2] - 28).righe;   // 792x360: il telefono di Juan, di lato
+    for (const s of tutti) assert.ok(righe(stretta, s).length < 3, `${lingua}: ${s[1]}`);
+    const lunghe = tutti.filter(s => righe(L, s).length > 1).map(([, id]) => id);
+    assert.ok(lunghe.length <= 4, `${lingua}: ${lunghe}`);
   }
 });

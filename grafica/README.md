@@ -106,7 +106,7 @@ Sotto ai nemici ogni stato è un'icona con il suo numero: turni che restano, qua
 
 - Chi ha addosso che cosa lo dice `stati.js`; icone e colori sono in `stati`, dentro `aspetto.js`, nomi e spiegazioni in `legenda`, dentro `testi.js`. Uno stato nuovo vuole una voce in tutti e tre.
 - Le spiegazioni devono stare quasi tutte su una riga: `node --test prove/legenda.js` dice quali no, e se manca qualcosa.
-- Il foglio della legenda e il suo pulsante sono in `formati`. In verticale, dove sopra ai nemici non c'è posto, copre il party: lì parte chiusa.
+- Il foglio della legenda e il suo pulsante sono in `formati`. In verticale, dove sopra ai nemici non c'è posto, copre il party: lì parte chiusa. Altrove sta dove compare il richiamo delle ulti: finché c'è quello, il foglio si toglie.
 
 ## Il controller
 

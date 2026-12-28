@@ -180,7 +180,7 @@ const ASPETTO = {
                    nemici: [[[470, 222]], [[420, 226], [552, 212]], [[384, 228], [488, 206], [586, 226]], [[366, 230], [442, 204], [518, 230], [594, 204]]],
                    capo: [486, 210], coppia: [[442, 208], [594, 204]], trono: [592, 197], evocati: [[380, 228], [586, 228]], traCapi: [[518, 230], [366, 230]] },
           cima: 0, scena: 249 + piu,          // la stanza si vede tra queste due altezze
-          turni: [4, 4], favore: [30, 44], legenda: { tasto: [4, 44], foglio: [4, 70, Math.floor(largo * 0.48), 108 + Math.floor(piu / 2)] }, round: [221, 8], buff: [largo - 266, 4, 82, 28], tasti: 4,
+          turni: [4, 4], favore: [30, 44], legenda: { tasto: [4, 44], foglio: [4, 70, 264 + Math.floor((largo - 640) / 2), 108 + Math.floor(piu / 2)] }, round: [221, 8], buff: [largo - 266, 4, 82, 28], tasti: 4,
           messaggio: { x: s + 7, y: 253 + piu, largo: l - 14, righe: 2 },
           eroi: { in2: { posti: [282, 320].map(y => [s + 4, y + piu]), largo: eroe, alto: 36 }, in3: { posti: [282, 307, 332].map(y => [s + 4, y + piu]), largo: eroe, alto: 24 },
                   in4: { posti: [0, 1, 2, 3].map(i => [s + 4 + (i % 2) * (mezza + 2), (i < 2 ? 282 : 320) + piu]), largo: mezza, alto: 36,
