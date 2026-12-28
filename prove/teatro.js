@@ -41,8 +41,8 @@ test('il Teatro si apre finendo l\'Osservatorio, dà pezzi unici suoi, i livelli
   assert.equal(s.eroi.length, 5);
   assert.deepEqual(R.uniciDi('teatro').map(id => DATI.gear[id].per).sort(), [...COMPAGNI, 'lei', 'lui'].sort());
   assert.equal(R.portaGear('osservatorio'), true);
-  assert.equal(G.livelli.costi.length + 1, DATI.regioni.teatro.livelloMassimo);
-  for (const [id, g] of Object.entries(DATI.gear)) if (g.iniziale) assert.deepEqual([g.livelli.length, g.livelli.at(-1).dopo], [6, 'osservatorio'], id);
+  assert.equal(DATI.regioni.teatro.livelloMassimo, 20);
+  for (const [id, g] of Object.entries(DATI.gear)) if (g.iniziale) assert.equal(g.livelli[5].dopo, 'osservatorio', id);
 });
 
 test('cerone: toglie vita a inizio turno, poi uno strato se ne va; non passa il massimo', () => {

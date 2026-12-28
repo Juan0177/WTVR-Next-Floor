@@ -455,7 +455,7 @@ class Borgo extends Phaser.Scene {
       }
       if (!this.rientrati) return;
       this.rientrati = false;
-      const nuova = progressi.completate.teatro > 0 ? 'impresario' : progressi.completate.osservatorio > 0 ? 'astronoma' : progressi.completate.castello > 0 ? 'regina' : progressi.completate.arena > 0 ? 'campionessa' : this.livello > 1 ? 'colosso' : progressi.vinti.re ? 're' : progressi.vinti.guardiano ? 'guardiano' : null;
+      const nuova = progressi.completate.tribunale > 0 ? 'giudice' : progressi.completate.teatro > 0 ? 'impresario' : progressi.completate.osservatorio > 0 ? 'astronoma' : progressi.completate.castello > 0 ? 'regina' : progressi.completate.arena > 0 ? 'campionessa' : this.livello > 1 ? 'colosso' : progressi.vinti.re ? 're' : progressi.vinti.guardiano ? 'guardiano' : null;
       if (nuova && !scene.includes(nuova)) await this.duetto(nuova);
       await this.cresciuto();
     } finally { this.raccontando = false; }
@@ -481,7 +481,7 @@ class Borgo extends Phaser.Scene {
     await this.pausa(400);
     await this.battute(nome);
     p.scene.push(nome);
-    const passate = ['guardiano', 're', 'colosso', 'campionessa', 'regina', 'astronoma', 'impresario'];   // chi è già più avanti non torna indietro
+    const passate = ['guardiano', 're', 'colosso', 'campionessa', 'regina', 'astronoma', 'impresario', 'giudice'];   // chi è già più avanti non torna indietro
     p.scene.push(...passate.slice(0, Math.max(0, passate.indexOf(nome))).filter(s => !p.scene.includes(s)));
     p.salva();
   }

@@ -122,7 +122,8 @@ for (const [nome, stoffa, scura, segno] of [
   ['arena', '#c8862e', '#94601f', ['..h..', '.hhh.', 'hhhhh', '.hhh.', '.h.h.']],
   ['castello', '#4f9ab4', '#38748c', ['..h..', '.h.h.', 'h.h.h', '.h.h.', '..h..']],
   ['osservatorio', '#4a5cb0', '#33407c', ['.hhh.', 'hh...', 'h...h', 'hh...', '.hhh.']],
-  ['teatro', '#a8283a', '#741a2c', ['hhhhh', 'h.h.h', 'hhhhh', 'h...h', '.hhh.']]]) {
+  ['teatro', '#a8283a', '#741a2c', ['hhhhh', 'h.h.h', 'hhhhh', 'h...h', '.hhh.']],
+  ['tribunale', '#4a4460', '#2e2a3a', ['..h..', 'hhhhh', 'h.h.h', '..h..', '.hhh.']]]) {
   const s = new Tela(18, 32);
   s.pezzo(NERO, q => { q.poligono([[3, 4], [14, 4], [14, 29], [9, 24], [8, 24], [3, 29]], stoffa); q.rett(3, 4, 2, 23, scura); });
   s.pezzo(NERO, q => q.rett(1, 2, 16, 2, '#d8b484'));
@@ -257,4 +258,24 @@ for (const [n, [capelli, veste, calzoni, cappello]] of [['#6e4630', '#4f8fa8', '
     t.linea(x, 11, x - 1, 28, SCURO); t.linea(x + 11, 11, x + 12, 28, SCURO); t.rett(x - 2, 10, 16, 2, SCURO);
   }
   salva('piano-teatro', t);
+}
+// I piani del Tribunale: pietra fredda, lesene bianche, finestre strette e alte e la trave di legno scuro con i fregi d'ottone
+{
+  const t = new Tela(112, 56), PIETRA = ['#98a4bc', '#a4b0c6', '#8e9ab2'], OTTONE = '#d8a848';
+  t.rett(6, 0, 100, 56, '#6a7694');
+  for (let r = 0; r < 7; r++) for (let k = -1; k < 6; k++) {
+    const da = Math.max(6, 6 + k * 20 + (r % 2) * 10), fino = Math.min(106, 6 + k * 20 + (r % 2) * 10 + 19);
+    if (fino > da) t.rett(da, r * 8, fino - da, 7, PIETRA[(k * 5 + r * 7 + 7) % 3]);
+  }
+  t.rett(6, 0, 7, 56, '#74809c'); t.rett(101, 0, 5, 56, '#ccd6e6'); t.rett(5, 0, 1, 56, NERO); t.rett(106, 0, 1, 56, NERO);
+  for (const x of [18, 51, 86]) { t.pezzo(NERO, q => { q.rett(x, 3, 9, 42, '#dce4f0'); q.rett(x, 3, 2, 42, '#ffffff'); q.rett(x + 6, 3, 3, 42, '#b0bcd0'); q.rett(x - 2, 1, 13, 4, OTTONE); }); t.rett(x - 2, 1, 13, 1, '#ffe8a8'); }
+  t.pezzo(NERO, q => { q.rett(1, 46, 110, 9, '#6a4236'); q.rett(1, 46, 110, 2, '#a87454'); q.rett(1, 53, 110, 2, '#3c2428'); });
+  for (let x = 8; x < 106; x += 12) { t.rett(x, 50, 4, 1, OTTONE); t.rett(x + 1, 49, 2, 3, OTTONE); }
+  for (const x of [32, 68]) {
+    t.pezzo(NERO, q => { q.ellisse(x + 5.5, 9, 8, 7, '#dce4f0'); q.rett(x - 2, 9, 16, 28, '#dce4f0'); });
+    t.pezzo(NERO, q => { q.ellisse(x + 5.5, 11, 5, 6, '#3a4666'); q.rett(x, 11, 12, 23, '#3a4666'); });
+    t.rett(x + 5, 6, 2, 28, NERO); for (const y of [14, 23]) t.rett(x, y, 12, 1, NERO);
+    t.rett(x - 3, 36, 18, 2, '#ffffff');
+  }
+  salva('piano-tribunale', t);
 }

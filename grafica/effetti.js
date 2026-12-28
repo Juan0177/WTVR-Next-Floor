@@ -8,7 +8,11 @@ const PERCUSSIONI = {
   piatto:     { lato: 0.25, strati: [{ rumore: [5500], alto: true, dura: 0.06, volume: 0.07 }] },
   ticchettio: { lato: -0.3, strati: [{ metallo: [2350, 3700], dura: 0.035, volume: 0.06 }] },
   incudine:   { lato: 0.25, strati: [{ metallo: [1180, 1870, 3160, 4380], dura: 0.45, volume: 0.045 }, { rumore: [4000], dura: 0.02, volume: 0.08 }] },
+  martelletto: { lato: 0.1, strati: [{ hz: [620, 390], scende: 0.02, dura: 0.09, volume: 0.24 }, { metallo: [1130, 1710], dura: 0.035, volume: 0.06 }, { rumore: [2200, 900], dura: 0.025, volume: 0.2 }] },
 };
+
+// Un colpo di martelletto sul legno, da solo o dentro a un effetto più lungo
+const martelletto = (a, volume) => [{ hz: [560, 340], scende: 0.02, dura: 0.1, volume, a }, { metallo: [1020, 1540], dura: 0.035, volume: volume / 5, a }, { rumore: [1900, 800], dura: 0.03, volume: volume * 0.7, a }];
 
 // Note una dopo l'altra
 const inScala = (onda, note, passo, dura, volume) => note.map((hz, i) => ({ onda, hz: [hz], dura, volume, a: i * passo }));
@@ -61,6 +65,10 @@ const RUMORI = {
   combo:     inScala('quadra', [784, 988, 1175], 0.05, 0.16, 0.1),
   rabbia:    [{ onda: 'sega', hz: [75, 46], dura: 0.8, volume: 0.3, attacco: 0.06 }, { onda: 'sega', hz: [79, 49], dura: 0.8, volume: 0.25, attacco: 0.06 }, { rumore: [300, 120], dura: 0.8, volume: 0.45, attacco: 0.06 }],
   maledici:  [...inScala('triangolo', [466, 440, 311], 0.09, 0.4, 0.2), { onda: 'sega', hz: [98, 62], dura: 0.6, volume: 0.13, attacco: 0.1 }],
+  // Il Tribunale. La legge batte a ogni round, quindi è corta e piano; nell'assoluzione le voci partono dalla stessa nota e si aprono in un accordo
+  legge:     martelletto(0, 0.24),
+  condanna:  [...martelletto(0, 0.34), ...martelletto(0.15, 0.38), { hz: [98, 41], scende: 0.3, dura: 0.6, volume: 0.32, a: 0.16 }, { onda: 'sega', hz: [65, 49], dura: 0.5, volume: 0.1, a: 0.16 }],
+  assoluzione: [[523, 262], [523, 392], [523, 659], [523, 784]].map(hz => ({ onda: 'triangolo', hz, scende: 0.14, dura: 0.65, volume: 0.13, attacco: 0.03 })).concat({ onda: 'triangolo', hz: [1047], dura: 0.5, volume: 0.09, a: 0.16 }),
   livello:   inScala('quadra', [523, 659, 784, 1047], 0.09, 0.3, 0.11),
   folla:     [{ rumore: [700, 1300], q: 0.6, dura: 1.3, volume: 0.24, attacco: 0.35, tiene: true }],
   fischi:    [{ rumore: [500, 320], q: 0.6, dura: 0.8, volume: 0.24, attacco: 0.15, tiene: true }],
@@ -76,6 +84,7 @@ const EVENTI = {
   cura: 'cura', scudo: 'scudo', vetroRotto: 'vetro', infranto: 'scudoRotto', scudoRotto: 'scudoRotto', scudoRegge: 'regge', scudoRialzato: 'scudo', riverbero: 'fiamma', rinasce: 'cura', nuovaBarra: 'rabbia', siSiede: 'posa',
   siRialza: 'rabbia', rimbalzo: 'schegge', vetroSaldato: 'scudo', furia: 'rabbia', crollo: 'schianto', esplosione: 'esplode', fase2: 'rabbia', parata: 'attento', contro: 'attento', turnoRubato: 'fischi', rabbia: 'rabbia', evocato: 'posa',
   ritardo: 'ritardo', anticipo: 'anticipo', ovazione: 'folla', combo: 'combo', maledetto: 'maledici',
+  legge: 'legge', condanna: 'condanna', assoluzione: 'assoluzione',
 };
 
 if (typeof module !== 'undefined') module.exports = { PERCUSSIONI, RUMORI, EVENTI };

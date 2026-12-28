@@ -405,7 +405,7 @@ function sedeGilda() {
 salva('cantiere-gilda', cantiereGilda());
 salva('sede-gilda', sedeGilda());
 // Sulle lapidi c'è chi vi è sepolto; pietra: colore, ombra e luce, uno stile per zona
-const PIETRE = { cripta: ['#8e93b4', '#646988', '#c0c5e0'], fucina: ['#6b5a62', '#47393f', '#a4848a'], arena: ['#c8a874', '#94784c', '#ecd6a4'], castello: ['#8fc4d4', '#5a8ea6', '#d8f4fa'], osservatorio: ['#5a68a8', '#3a4478', '#9aacec'], teatro: ['#a83a4a', '#741f30', '#f08a94'] };
+const PIETRE = { cripta: ['#8e93b4', '#646988', '#c0c5e0'], fucina: ['#6b5a62', '#47393f', '#a4848a'], arena: ['#c8a874', '#94784c', '#ecd6a4'], castello: ['#8fc4d4', '#5a8ea6', '#d8f4fa'], osservatorio: ['#5a68a8', '#3a4478', '#9aacec'], teatro: ['#a83a4a', '#741f30', '#f08a94'], tribunale: ['#4e485e', '#2e2a3a', '#fbf4e4'] };
 const STEMMI = {
   guardiano(q, x, y) { q.rett(x - 4, y - 4, 9, 6, '#eee8d4'); q.rett(x - 3, y - 5, 7, 1, '#eee8d4'); q.rett(x - 2, y + 2, 5, 2, '#eee8d4'); q.rett(x - 3, y - 2, 2, 2, NERO); q.rett(x + 2, y - 2, 2, 2, NERO); q.rett(x, y + 2, 1, 2, NERO); },
   re(q, x, y) { q.rett(x - 6, y + 1, 13, 3, '#ffd27a'); for (const [dx, h] of [[-6, 6], [-1, 8], [4, 6]]) q.rett(x + dx, y + 1 - h, 3, h, '#ffd27a'); q.rett(x, y + 2, 1, 1, '#c0392b'); q.rett(x - 4, y + 2, 1, 1, '#c0392b'); q.rett(x + 4, y + 2, 1, 1, '#c0392b'); },
@@ -419,6 +419,8 @@ const STEMMI = {
   astronoma(q, x, y) { q.poligono([[x, y - 8], [x + 2, y - 2], [x + 8, y], [x + 2, y + 2], [x, y + 8], [x - 2, y + 2], [x - 8, y], [x - 2, y - 2]], '#ffd45a'); q.rett(x - 1, y - 1, 3, 3, '#ffffff'); },
   suggeritore(q, x, y) { q.ellisse(x, y, 6, 5, '#ffe08a'); q.rett(x - 6, y + 1, 13, 5, '#ffe08a'); q.ellisse(x, y + 2, 3, 3, NERO); q.rett(x - 3, y + 2, 7, 4, NERO); },
   impresario(q, x, y) { q.rett(x - 4, y - 7, 9, 9, '#f6ecdc'); q.rett(x - 4, y - 1, 9, 2, '#ffe08a'); q.rett(x - 7, y + 2, 15, 2, '#f6ecdc'); q.rett(x - 3, y + 5, 7, 1, '#ffe08a'); },
+  avvocato(q, x, y) { q.rett(x - 5, y - 5, 10, 2, '#fbf4e4'); q.poligono([[x - 4, y - 3], [x - 1, y - 3], [x - 2, y + 5], [x - 6, y + 5]], '#fbf4e4'); q.poligono([[x + 1, y - 3], [x + 4, y - 3], [x + 6, y + 5], [x + 2, y + 5]], '#fbf4e4'); q.rett(x - 1, y - 4, 2, 2, '#c8323c'); },
+  giudice(q, x, y) { q.linea(x - 1, y - 1, x + 7, y + 7, '#c98f62', 2); q.poligono([[x - 8, y - 1], [x, y - 9], [x + 4, y - 5], [x - 4, y + 3]], '#ffd27a'); q.linea(x - 8, y - 1, x - 4, y + 3, '#fff6d0', 2); q.linea(x, y - 9, x + 4, y - 5, '#fff6d0', 2); q.rett(x - 7, y + 7, 10, 2, '#fbf4e4'); },
 };
 // capo: di chi è; senza, è una tomba chiusa. Quella dei boss è più grande
 function tomba(boss, capo, regione) {

@@ -199,6 +199,7 @@ test('ogni miniboss si combatte in ogni regione, e la run si riprende a metà', 
       for (const e of s.eroi) e.pv = e.pvMax = 1e9;
       for (const n of s.nemici) n.pv = n.pvMax = 1e9;
       for (let turno = 0; turno < 60; turno++) {
+        for (const e of s.eroi) e.pv = e.pvMax;   // chi infrange una legge perde parte della vita massima
         if (s.fase === 'parata') R.risolviParata(s, 'fallita');
         else if (s.fase === 'avanza') R.avanza(s);
         else { R.previsioni?.(s); R.esegui(s, DATI.personaggi[s.attore].skill[0], R.vivi(s.nemici)[0].id); }

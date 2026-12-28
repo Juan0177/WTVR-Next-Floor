@@ -835,8 +835,11 @@ class Schermate extends Phaser.Scene {
       this.seconda(zona) ? progressi.gilda : [...this.presenti().filter(id => D.personaggi[id].ruolo === 'protagonista'), ...(riparte ? R.compagniRipartenza(progressi) : R.squadra(progressi).filter(id => D.personaggi[id].ruolo !== 'protagonista'))], R.livelloVillaggio(progressi));
     for (const { id, x, y, l, a, passo } of zone) c.tocchi.push({ x, y: y + 37, l, a, tasto: passo && (passo < 0 ? 'sotto' : 'sopra'), azione: () => this.scegliZona(id) });
     c.fondo.fillStyle(C.bordo); c.fondo.fillRect(largo, 37, 1, alto); c.fondo.fillRect(largo, F.alto - M.piede, lato, 1);
-    const l = Math.min(360, lato - 16);
-    c.bottone(largo + Math.floor((lato - l) / 2), F.alto - M.piede + 6, l, M.piede - 12, zona === 'ondate' ? p.t('ondate.entra') : p.t('grafica.entraTorre', { piano: riparte ? da.piano : 1 }), () => this.entraNellaTorre(), { vivo: true, tasto: 'entra' });
+    // Accanto al pulsante per entrare, le clausole: se è stretto resta l'icona, con quanto oro danno
+    const l = Math.min(360, lato - 16), x = largo + Math.floor((lato - l) / 2), conClausole = zona !== 'ondate' && R.clausoleAperte(progressi) && progressi.completate[zona] > 0, oro = progressi.clausole.reduce((t, id) => t + R.valoriClausola(id).oro, 0);
+    const patto = !conClausole ? '' : lato > 300 ? this.v('clausoleTitolo') + (oro ? ` +${oro}%` : '') : oro ? `+${oro}%` : '', via = conClausole ? c.larga(patto) + (patto ? 18 : 13) + 14 : 0, stacco = via ? 6 : 0;
+    if (via) c.bottone(x, F.alto - M.piede + 6, via, M.piede - 12, patto, () => this.vai('clausole'), { icona: 'clausola', vivo: oro > 0 });
+    c.bottone(x + via + stacco, F.alto - M.piede + 6, l - via - stacco, M.piede - 12, zona === 'ondate' ? p.t('ondate.entra') : p.t('grafica.entraTorre', { piano: riparte ? da.piano : 1 }), () => this.entraNellaTorre(), { vivo: true, tasto: 'entra' });
   }
   // Una riga su che cosa rende diversa la zona; toccandola, tutto il resto
   regoleZona(f, p, zona) {
@@ -858,6 +861,18 @@ class Schermate extends Phaser.Scene {
   // Nei Sotterranei non ci sono drop: conta quanto rende la prima ondata. Le altre si leggono con le regole
   bottinoZona(f, p, regione) {
     f.carta({ titolo: p.t('grafica.zona.primaOndata'), righe: [{ testo: p.testoBottino(R.bottino({ regione }, 1)), colore: ASPETTO.colori.oro, piana: true }, { testo: p.t('grafica.zona.raddoppia'), piana: true }] });
+  }
+  // Le clausole: ognuna si accetta o si toglie toccandola
+  clausole(f, p) {
+    const { progressi } = p, C = ASPETTO.colori;
+    this.pagina(this.v('clausoleTitolo'), () => {
+      f.paragrafo(this.v('clausoleTesto'));
+      f.colonne(Object.keys(D.clausole.lista).map(id => () => {
+        const scelta = progressi.clausole.includes(id), valori = R.valoriClausola(id);
+        f.carta({ titolo: p.t(`clausole.${id}.nome`), icona: 'clausola', righe: [p.t(`clausole.${id}.testo`, valori), { testo: this.v('clausoleOro', valori), colore: C.oro, piana: true }], scelta,
+          stato: this.v(scelta ? 'clausolaTogli' : 'clausolaAccetta'), azione: () => { R.cambiaClausola(progressi, id); p.salva(); this.rifai(); } });
+      }), 180);
+    }, 'torre');
   }
   // La squadra si vede quando c'è qualcosa da scegliere, o quando è quella di una run salvata
   squadraDaVedere() { const { progressi } = this.partita; return this.riparte() || progressi.reclute.length > R.postiCompagni(progressi) || R.ultiAperte(progressi).length > 1; }
@@ -1124,12 +1139,14 @@ class Schermate extends Phaser.Scene {
       if (vinto && stato.trovati) f.paragrafo(p.t('materiali.primaVolta', stato.trovati), C.oro, true);
       if (stato.saliti.length) f.paragrafo(p.testoSaliti(stato.saliti), C.oro, true);
       if (nuova) f.paragrafo(this.v('nuovaRegione', { regione: p.nomeRegione(nuova) }) + (R.portaGear(stato.regione) ? ' ' + this.v('gearNuovo') : ''), C.bene, true);
+      if (vinto && stato.regione === D.clausole.dopo && stato.completate[stato.regione] === 1) f.paragrafo(this.v('clausoleAperte'), C.bene, true);
       if (stato.ripartenza) f.paragrafo(this.v('salvatiBuff', { piano: stato.ripartenza.piano }), C.testo, true);
       if (g.pezzo) f.paragrafo(this.v('pezzo', { pezzo: `${p.t('gear.' + g.pezzo)} (${this.effetti(g.pezzo, 1)})` }), C.bene, true);
       f.paragrafo(this.v(tot.oro || tot.essenza ? 'guadagni' : 'niente'), undefined, true);
       const largo = Math.min(300, f.largo), x = f.x + Math.floor((f.largo - largo) / 2);
       const riga = (testo, valore, colore) => { f.testo(x, f.y, testo, colore); f.testo(x + largo - f.larga(valore), f.y, valore, colore); f.y += 15; };
       for (const voce of ['oroNemici', 'oroPiani', 'oroUnici', 'essenzaCapi', 'essenzaBuff']) if (g[voce]) riga(this.v(voce), `+${g[voce]}`, C.tenue);
+      if (R.oroClausole(stato)) riga(this.v('oroClausole'), `+${R.oroClausole(stato)}`, C.tenue);
       for (const k of R.MATERIALI) if (g[k]) riga(p.t('materiali.' + k), `+${g[k]}`, C.tenue);
       if (tot.oro || tot.essenza) riga(this.v('totale'), this.v('valute', tot), C.testo);
       f.y += 8;

@@ -258,6 +258,8 @@ class Partita {
   aiuti() {
     const mossa = (this.mioTurno || this.staMirando) && this.mostrata;
     if (!mossa) return new Map();
+    const pena = R.vietata(this.stato, mossa).length ? this.pena(mossa) : [];   // una mossa vietata costa vita a chi la fa: si vede prima di ogni altra cosa
+    if (pena.length) return new Map([...R.previstoAlleati(this.stato, mossa).map(x => [x.id, { mirabile: mossaDi(mossa).bersaglio === 'alleato', testo: '' }]), ...pena.map(x => [x.id, { mirabile: false, male: true, testo: this.t('ui.pena', x), breve: `−${x.danno}` }])]);
     const mirabile = mossaDi(mossa).bersaglio === 'alleato', validi = R.bersagliValidi(this.stato, mossa), schegge = [...R.rimbalzo(this.stato, mossa, validi), ...R.riverberoPrevisto(this.stato, mossa, validi)], paga = R.costoVita(this.stato, mossa);
     if (schegge.length) return new Map(schegge.map(x => [x.id, { mirabile: false, male: true, testo: this.t('ui.schegge', x) }]));   // il vetro le rimanda a chi colpisce, uno scudo di luce a tutti
     const contro = R.controPrevisto(this.stato, mossa, validi);   // chi è in posa risponde a chi lo colpisce
@@ -265,6 +267,25 @@ class Partita {
     return new Map([...(paga ? [[this.stato.attore, { mirabile: false, male: true, testo: this.t('ui.schegge', { danno: paga }) }]] : []), ...R.previstoAlleati(this.stato, mossa).map(x => [x.id, { mirabile,
       testo: x.percento ? this.t('ui.benedice', x) : x.cura || x.scudo ? this.t(!x.scudo ? 'ui.soloCura' : x.cura ? 'ui.curaScudo' : 'ui.soloScudo', x) : '',
       breve: x.percento ? `+${x.percento}%` : x.cura && x.scudo ? `+${x.cura} +${x.scudo}` : '' }])]);   // per le schede strette: il testo intero è sopra al personaggio
+  }
+
+  // Le leggi che la mossa infrange su quel bersaglio, e che cosa toccherebbe a chi la fa
+  infrange(mossa, id) { return R.infrante(this.stato, mossa, id ? R.unita(this.stato, id) : null); }
+  chiFa(mossa) { const { di } = D.ulti[mossa] || {}; return di ? [R.unita(this.stato, di)] : D.ulti[mossa] ? R.coppia(this.stato) : [R.unita(this.stato, this.stato.attore)]; }
+  pena(mossa) { return R.condannaPrevista(this.stato, this.chiFa(mossa)); }
+  nomiLeggi(leggi) { return leggi.map(l => this.t(`leggi.${l}.nome`)).join(', '); }
+  testoVietata(mossa, leggi) {
+    const danno = this.pena(mossa).reduce((t, x) => t + x.danno, 0), { energia } = D.generali.leggi.condanna;
+    return this.t(this.stato.leggi.appelli ? 'ui.vietataAppello' : 'ui.vietataPrima', { mossa: this.nomeMossa(mossa), leggi: this.nomiLeggi(leggi), danno, energia });
+  }
+  // Una mossa vietata si fa solo dopo averne letto le conseguenze: la prima volta avvisa e basta. Dice se si può andare avanti
+  confermata(mossa, id) {
+    const leggi = this.infrange(mossa, id), questa = `${mossa} ${id} ${this.stato.tempo}`;
+    if (!leggi.length || this.avvisata === questa) { this.avvisata = null; return true; }
+    this.avvisata = questa;
+    Effetti.fai('no', { storto: 0 });
+    this.dico(() => this.testoVietata(mossa, leggi));
+    return false;
   }
 
   invita() {
@@ -302,6 +323,7 @@ class Partita {
   }
   usa(mossa, id, rifiuto) {
     if (!R.bersagliValidi(this.stato, mossa).some(n => n.id === id)) return this.dico(() => this.t(rifiuto, { mossa: this.nomeMossa(mossa) }));
+    if (!this.confermata(mossa, id)) return;
     this.riproduci(this.incassa(D.ulti[mossa] ? R.lanciaUlti(this.stato, mossa, id) : R.esegui(this.stato, mossa, id)));
   }
   // La ulti si può toccare sempre: durante un'animazione resta prenotata
@@ -346,7 +368,10 @@ class Partita {
     if (this.ultiChiesta) { this.ultiChiesta = null; return this.dico(() => ''); }
     if (this.mioTurno && this.scelta) { this.scelta = null; this.invita(); }
   }
-  lanciaPropria(id) { this.riproduci(this.incassa(R.lanciaUlti(this.stato, id))); }
+  lanciaPropria(id) {
+    if (!this.confermata(id, null)) { this.scelta = id; return this.pannello.disegna(); }
+    this.riproduci(this.incassa(R.lanciaUlti(this.stato, id)));
+  }
   miraUlti() {
     const id = this.scelta = this.ulti;
     this.dico(() => this.t('ui.scegliBersaglio', { mossa: this.nomeMossa(id) }) + '\n' + this.testoMossa(id));
@@ -431,7 +456,7 @@ class Partita {
   // Ciò che si vede torna uguale allo stato delle regole
   allinea(muto) {
     for (const u of [...this.stato.eroi, ...this.stato.nemici]) this.vista.set(u.id, { ...u });
-    this.punti = this.stato.punti; this.energia = this.stato.energia; this.intesa = this.stato.intesa; this.favore = this.stato.favore;
+    this.punti = this.stato.punti; this.energia = this.stato.energia; this.intesa = this.stato.intesa; this.favore = this.stato.favore; this.leggi = this.stato.leggi && { ...this.stato.leggi, prossime: R.leggiProssime(this.stato) };
     // Mentre si anima un'azione le regole sono già oltre: la barra dei turni resta quella di prima
     const { fase } = this.stato;
     this.turni = fase === 'azione' || fase === 'avanza' || fase === 'parata' ? R.barraTurni(this.stato) : [];
@@ -550,12 +575,13 @@ class Partita {
     const b = this.attore(ev.id), c = ASPETTO.colori;
     if (ev.riflesso || ev.schegge) this.colpo = { luce: 'fredda' };
     if (ev.cerone) { this.colpo = { luce: 'rossa' }; this.stanza.effetto('cipria', b.x, b.y - 30); }
+    if (ev.condanna) this.colpo = { luce: 'rossa', forte: true };
     if (ev.ferita || ev.eco) this.colpo = { luce: ev.eco ? 'fredda' : 'rossa' };
     if (ev.fuoco) { this.colpo = { luce: 'rossa' }; this.stanza.effetto('fiammella', b.x, b.y - 18); }
     this.stanza.impatto(b, { ...this.colpo, forte: this.colpo.forte || ev.critico, critico: ev.critico && !this.mancano,
       spinge: !(ev.fuoco || ev.ferita || ev.eco || ev.cerone) });
     if (ev.assorbito && !ev.valore) this.pannello.numero(b, this.t('ui.scudoPerso', ev), c.scudo);
-    else this.pannello.numero(b, `−${ev.valore}${ev.critico ? '!' : ''}`, ev.critico ? c.oro : ev.vero ? c.intesa : ev.riflesso || ev.eco ? c.scudo : ev.fuoco || ev.esplosione || ev.ferita || ev.cerone ? c.marchio : c.testo, ev.critico || this.colpo.forte);
+    else this.pannello.numero(b, `−${ev.valore}${ev.critico ? '!' : ''}`, ev.critico ? c.oro : ev.vero ? c.intesa : ev.riflesso || ev.eco ? c.scudo : ev.fuoco || ev.esplosione || ev.ferita || ev.cerone || ev.condanna ? c.marchio : c.testo, ev.critico || this.colpo.forte);
     this.pannello.disegna();
     if (this.mancano > 0) this.mancano--;
     return this.stanza.pausa(D.tempi.danno * this.fretta);
@@ -823,6 +849,27 @@ class Partita {
     this.dico(() => this.t('ui.ovazione', ev));
     this.stanza.petali();
     this.stanza.scossa(3);
+    return this.stanza.pausa(D.tempi.azione * 2);
+  }
+  // --- Leggi del Tribunale
+  ev_legge(ev) {
+    this.leggi = { ...this.leggi, attive: ev.attive, prossime: ev.prossime };
+    this.dico(() => this.t('ui.legge', { leggi: this.nomiLeggi(ev.attive) }));
+    return this.stanza.pausa(D.tempi.azione * 1.5);
+  }
+  ev_annuncioLegge(ev) { this.leggi = { ...this.leggi, attive: ev.attive, prossime: ev.prossime }; this.pannello.disegna(); }
+  ev_condanna(ev) {
+    this.leggi = { ...this.leggi, serie: 0 };
+    this.dico(() => this.t('ui.condanna', { chi: this.elenco(ev.chi), leggi: this.nomiLeggi(ev.leggi) }));
+    for (const id of ev.chi) { const a = this.attore(id); this.stanza.effetto('sigillo', a.x, a.petto.y); this.stanza.luci.lampo(a.x, a.petto.y, ASPETTO.luci.colpoForte, 'rossa', 700); }
+    this.stanza.scossa(4);
+    return this.stanza.pausa(D.tempi.azione * 2);
+  }
+  ev_appello() { this.dico(() => this.t('ui.appello')); return this.stanza.pausa(D.tempi.azione * 2); }
+  ev_assoluzione(ev) {
+    this.leggi = { ...this.leggi, serie: 0 };
+    this.dico(() => this.t('ui.assoluzione', { percento: R.valoriLeggi(this.stato).percentoAssolto }));
+    for (const id of ev.chi) { const a = this.attore(id); if (a.vivo) this.stanza.luci.lampo(a.x, a.petto.y, ASPETTO.luci.colpoForte, 'calda', 700); }
     return this.stanza.pausa(D.tempi.azione * 2);
   }
   ev_combo(ev) {
