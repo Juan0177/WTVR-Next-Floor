@@ -194,23 +194,59 @@ test('Castello: solo il primo critico di John sbilancia e solo il primo di Jane 
   } finally { DATI.generali.critProbabilita = 0; }
 });
 
-test('Castello: chi è benedetto e la ulti di John e Jane fanno più critici, di quanto dice il nodo', () => {
-  const { benedettoCritico: b, ultiCritica: u } = N, prima = [b.probabilita, u.probabilita];
-  b.probabilita = u.probabilita = 1;
+test('Castello: chi è benedetto fa più critici, di quanto dice il nodo', () => {
+  const { benedettoCritico: b } = N, prima = b.probabilita;
+  b.probabilita = 1;
   try {
     for (const con of [false, true]) {
       const { s, lui, n } = scontro(con ? ['benedettoCritico'] : []);
       assert.equal(fai(s, 'lui', 'fendente', n.id).some(e => e.critico), false);
       lui.benedetto = 1;
       assert.equal(fai(s, 'lui', 'fendente', n.id).some(e => e.critico), con);
-      const { s: t, n: m } = scontro(con ? ['ultiCritica'] : []);
-      assert.equal(fai(t, 'lui', 'fendente', m.id).some(e => e.critico), false, 'vale solo per la ulti');
-      Object.assign(t, { energia: 100, fase: 'avanza' });
-      m.marchiato = 1; m.lastre = 2;
-      assert.equal(R.lanciaUlti(t, 'fuocoIncrociato', m.id).some(e => e.critico), con);
-      assert.equal(m.lastre, con ? 1 : 2);
     }
-  } finally { [b.probabilita, u.probabilita] = prima; }
+  } finally { b.probabilita = prima; }
+});
+
+const lancia = (s, id, n) => { Object.assign(s, { energia: 100, fase: 'avanza', attore: null, ulti: id }); n.marchiato = 1; return R.lanciaUlti(s, id, n.id); };
+test('Punto di rottura: la ulti di John e Jane fa sempre critico, rompe il vetro e lascia esposto chi non ne ha', () => {
+  for (const con of [false, true]) {
+    const { s, n } = scontro(con ? ['ultiCritica'] : []);
+    assert.equal(fai(s, 'lui', 'fendente', n.id).some(e => e.critico), false, 'vale solo per la ulti');
+    n.lastre = 2;
+    assert.equal(lancia(s, 'fuocoIncrociato', n).some(e => e.critico), con);
+    assert.deepEqual([n.lastre, n.esposto], [con ? 1 : 2, 0], 'con del vetro addosso non è esposto');
+    n.lastre = 0;
+    assert.equal(lancia(s, 'fuocoIncrociato', n).some(e => e.tipo === 'infranto'), con);
+    assert.equal(n.esposto, con ? 1 : 0);
+  }
+});
+
+test('Punto di rottura: dopo Ora o mai più vale per il prossimo attacco di ognuno, una volta', () => {
+  const { s, lui, n } = scontro(['ultiCritica']);
+  lancia(s, 'adesso', n);
+  assert.deepEqual(['lui', 'lei', 'pietra'].map(id => R.unita(s, id)?.certo ?? 0), [1, 1, 0]);
+  assert.ok(fai(s, 'lui', 'fendente', n.id).some(e => e.critico));
+  assert.deepEqual([lui.certo, n.esposto], [0, 1]);
+  assert.equal(fai(s, 'lui', 'fendente', n.id).some(e => e.critico), false);
+});
+
+test('Big Bang: qualunque ulti di John e Jane finisce con un colpo su tutti i nemici', () => {
+  for (const id of ['fuocoIncrociato', 'tempesta', 'schiena', 'adesso']) for (const con of [false, true]) {
+    const { s, n } = scontro(con ? ['ultiForte'] : []), ev = lancia(s, id, n), k = ev.findIndex(e => e.tipo === 'bigBang');
+    assert.equal(k >= 0, con, id);
+    if (con) assert.deepEqual(ev.slice(k + 1).filter(e => e.tipo === 'danno').slice(0, ev[k].bersagli.length).map(e => e.id), ev[k].bersagli, id);
+  }
+});
+
+test('Big Bang: lo scudo di chi non era il bersaglio torna intero senza bruciare la squadra', () => {
+  const s = R.nuovaRun(1, { ...progressi(), nodi: ['ultiForte'] }, false, 'osservatorio'), [n, altro] = s.nemici;
+  assert.ok(altro.scudo > 0);
+  for (const x of s.nemici) { x.pv = x.pvMax = 1e6; }
+  n.scudo = 0;
+  const pieno = altro.scudo, ev = lancia(s, 'fuocoIncrociato', n);
+  assert.ok(ev.some(e => e.tipo === 'scudoRegge' && e.id === altro.id && !e.forte));
+  assert.equal(altro.scudo, pieno);
+  assert.equal(ev.some(e => e.tipo === 'riverbero'), false);
 });
 
 test('Castello: i colpi rimandati con Granito fanno più danni e rompono un vetro, come dice la previsione', () => {
