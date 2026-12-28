@@ -1,0 +1,111 @@
+/* SUGGERIMENTI: il tasto da premere accanto a ogni pulsante. Segue ciò che si sta usando: lettere della tastiera, o i tasti del controller con
+   i nomi della sua marca e come li ha messi il giocatore. Con il dito non si vede niente.
+   Le pagine non ci pensano: un pulsante può avere "tasto", che dice quale azione lo preme. Il resto si ricava da dove sta ogni cosa. */
+const ALTO_TASTO = 13;
+
+const Suggerimenti = {
+  // Azione del controller e tasto della tastiera di ogni "tasto" scritto su un pulsante. Chi manca non si vede: le frecce della torre, il più e il meno sono già disegnati sul pulsante
+  PULSANTI: { annulla: ['annulla', 'Esc'], prima: ['prima', 'Q'], dopo: ['dopo', 'E'], meno: ['veloce'], piu: ['auto'], sotto: ['veloce'], sopra: ['auto'], entra: [null, 'conferma'], menu: ['menu', 'annulla'] },
+
+  // { segno } se è un disegno, { nome } se è una scritta. pad: un'azione; tasto: una lettera, o una voce di "tastiera" nei testi
+  quale(pad, tasto) {
+    const { partita } = Controller, T = TESTI[partita.lingua].grafica.controller;
+    if (Controller.modo === 'tasti') return tasto && { nome: T.tastiera[tasto] || tasto };
+    const n = pad && Tasti.tutti[pad];
+    if (n === undefined || n === null) return null;
+    const segno = ASPETTO.controller.segni[Tasti.marca]?.[n];
+    return segno ? { segno } : { nome: T.corti[Tasti.marca][n] || Controller.nomeTasto(n) };
+  },
+  // Tutti quelli da disegnare adesso: { x, y, l, segno, nome, detto }
+  elenco(m) {
+    const { modo, partita: p } = Controller, F = p.stanza.formato, voci = [];
+    if (!modo || Controller.ascolta) return voci;
+    const metti = (che, x, y, detto) => {     // x: il centro
+      if (!che) return;
+      const l = che.segno ? 13 : Math.max(13, m.larga(che.nome) + 6);
+      voci.push({ ...che, detto, l, x: Math.max(3, Math.min(F.largo - 3 - l, Math.round(x - l / 2))), y: Math.max(2, Math.min(F.alto - ALTO_TASTO - 2, Math.round(y))) });
+    };
+    // A cavallo del bordo di sopra; chi sta in cima allo schermo ce l'ha su quello di sotto
+    const sopra = (che, { x, y, l, a }) => metti(che, x + l / 2, y < 12 ? y + a - 7 : y - 7);
+    const [dove] = Controller.dove().split(' ');
+    this[dove]?.({ p, F, m, metti, sopra });
+    return voci;
+  },
+
+  scontro({ p, F, m, metti, sopra }) {
+    const { pannello: q, stato } = p, pad = Controller.modo === 'pad', { mosse, ulti } = ASPETTO.controller.tastiera, lettera = i => ulti[i].toUpperCase();
+    if (q.nota.aperta || !['azione', 'avanza'].includes(stato.fase)) return;
+    const [bx, by, bl, ba] = F.buff, tasto = i => ({ x: q.TASTI[i].x, y: F.tasti, l: 40, a: 28 });
+    sopra(this.quale('menu', 'B'), { x: bx, y: 0, l: bl, a: by + ba });
+    sopra(this.quale('veloce', 'X'), tasto(1));
+    sopra(this.quale('auto', 'A'), tasto(2));
+    const { legenda: g } = q, conNome = g.tasto.width > ASPETTO.legenda.tasto * 2;
+    metti(this.quale('legenda', 'L'), g.tasto.x + g.tasto.width / (conNome ? 1 : 2), g.tasto.y + (conNome ? 0 : 18));   // nell'angolo, per non coprire la barra dei turni né il favore del pubblico
+
+    const mira = Controller.attivo && Controller.riquadro(), scelgo = Controller.mirabili().length, fuoco = mira && !scelgo && Controller.comando();
+    const dentro = (che, c) => metti(che, c.x + c.l - 13, c.y + 20);   // nelle mosse il posto libero è a destra, tra il nome e i danni
+    const comandi = Controller.comandi();
+    for (const c of comandi) {
+      if (c.gruppo === 'mossa') { if (!pad) dentro(this.quale(null, mosse[c.i]), c); else if (!scelgo && fuoco && fuoco.gruppo === 'mossa' && fuoco.i === c.i) dentro(this.quale('conferma'), c); }
+      else if (p.auto || R.bloccoUlti(stato, c.id)) continue;
+      else if (!pad) sopra(this.quale(null, lettera(c.i)), c);
+      else if (fuoco && fuoco.gruppo === 'ulti' && fuoco.i === c.i) sopra(this.quale('conferma'), c);
+      else if (Controller.prossimaUlti(comandi).i === c.i) sopra(this.quale('ulti'), c);
+    }
+    if (mira && scelgo) sopra(this.quale('conferma', 'conferma'), mira);
+
+    // Ciò che non ha un pulsante sullo schermo: in basso nella scena, dalla parte dove non ci sono le targhe dei nemici
+    if (g.foglio.input.enabled && F.legenda.inBasso) return;   // lì c'è la legenda
+    const aSinistra = F.largo > F.alto;
+    let x = aSinistra ? 9 : F.largo - 8;
+    for (const [si, azione, lettera] of [[p.mioTurno || p.staMirando, 'spiega', 'I'], [(p.mioTurno && p.scelta) || p.staMirando || p.ultiChiesta, 'annulla', 'annulla']]) {
+      const che = si && this.quale(azione, lettera), detto = p.t('grafica.controller.aiuti.' + azione);
+      if (!che) continue;
+      const l = che.segno ? 13 : Math.max(13, m.larga(che.nome) + 6), tutto = l + m.larga(detto) + 10;
+      if (!aSinistra) x -= tutto;
+      metti(che, x + l / 2, F.scena - ALTO_TASTO - 6, detto);
+      x += aSinistra ? tutto + 10 : -10;
+    }
+  },
+  pagina({ p, sopra, metti }) {
+    const s = p.schermate, pad = Controller.modo === 'pad', { y, height } = s.taglio;
+    if (s.spiegazione.aperta || s.campo) return;
+    const scelto = Controller.attivo && Controller.scelta(), numeri = !pad && DURANTE_LA_RUN.includes(s.luogo) ? Controller.numerate() : [];
+    const siVede = v => v.foglio === 'cornice' || (v.visibile && v.y >= y - 2 && v.y < y + height - 12);
+    for (const v of Controller.voci()) {
+      const { t } = v, mio = scelto && scelto.t === t, n = numeri.findIndex(x => x.t === t);
+      if (!siVede(v) || (t.ferma && !mio)) continue;
+      if (mio) { if (!t.ferma) sopra(this.quale('conferma'), v); if (this.parole(v)) metti(this.quale('spiega'), v.x + v.l - 18, Math.min(v.y + v.a, y + height) - 7); }
+      else if (n >= 0) sopra(this.quale(null, String(n + 1)), v);
+      else if (!pad && ((DURANTE_LA_RUN.includes(s.luogo) && t.bottone && t.vivo) || (t.voce !== undefined && t.voce === s.voce))) sopra(this.quale(null, 'conferma'), v);
+      else if (t.tasto) sopra(this.quale(...this.PULSANTI[t.tasto]), v);
+    }
+  },
+  parole(v) { return Controller.voci(true).some(w => w.intera && w.foglio === v.foglio && w.x >= v.x && w.x < v.x + v.l && w.y >= v.y && w.y < v.y + v.a); },
+  borgo({ p, sopra, metti }) {
+    const { borgo: b } = p;
+    for (const t of b.comandi.tocchi) if (t.tasto) sopra(this.quale(...this.PULSANTI[t.tasto]), t);
+    if (!b.indicato || b.bloccato) return;
+    const { worldView: w, zoom, x, y } = b.cameras.main;
+    metti(this.quale('conferma', 'parla'), x + (b.indicato.x - w.x) * zoom, y + (b.indicato.y - w.y) * zoom - ALTO_TASTO - 4);
+  },
+  dialogo({ p, m, metti }) {
+    const { borgo: b } = p, { dialogo: d, riquadro: q } = b, { x, y, largo, righe } = b.misure.dialogo;
+    if (b.nota.aperta || !d.finita) return;
+    const scelte = d.scelte && d.pagina === d.pagine - 1 && q.tocchi.filter(t => !t.parola)[d.cursore], conferma = this.quale('conferma', scelte ? 'conferma' : 'parla');
+    if (scelte) metti(conferma, scelte.x - 4, scelte.y + 7); else metti(conferma, x + largo - 26 - (conferma.segno ? 6 : m.larga(conferma.nome) / 2), y + righe * 15 + 26);
+    if (!q.tocchi.some(t => t.parola)) return;
+    const che = this.quale('spiega', 'I'), detto = p.t('grafica.controller.aiuti.spiega');
+    metti(che, x + largo - 24 - m.larga(detto), y - 7, detto);
+  },
+  introduzione({ p, m, metti, sopra }) {
+    const { introduzione: n } = p.stanza, b = n.battuta, che = this.quale('conferma', 'parla');
+    for (const t of n.tocchi) if (t.tasto) sopra(this.quale(...this.PULSANTI[t.tasto]), t);
+    if (b?.finita) metti(che, b.segno[0] - 10 - (che.segno ? 6 : m.larga(che.nome) / 2), b.segno[1] - 3);
+  },
+  parata({ p, F, m, metti }) {
+    const { parata: n } = p.stanza, che = this.quale('conferma', 'parla');
+    if (n.auto || n.esito) return;
+    metti(che, F.largo / 2 - n.sotto / 2 - 10 - (che.segno ? 6 : m.larga(che.nome) / 2), F.fascia.y + ASPETTO.parata.alta - 22);
+  },
+};

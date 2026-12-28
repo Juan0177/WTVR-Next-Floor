@@ -1,6 +1,7 @@
 /* CONTROLLER: giocare con un gamepad. Legge i tasti a ogni fotogramma e li passa a ciò che è aperto: una pagina, il borgo, una scena, lo scontro, la parata.
    Le pagine non devono sapere che esiste: il cursore si sposta tra i riquadri da toccare che ognuna disegna già (tocchi).
    Tasti: quale pulsante fa che cosa, senza toccare la pagina. Controller: che cosa succede. Cursore: ciò che si vede. */
+const DURANTE_LA_RUN = ['buff', 'percorso', 'riposo', 'potenzia', 'bivio', 'camerino', 'buffPresi', 'riepilogo'];
 const LATI = { su: [0, -1], giu: [0, 1], sinistra: [-1, 0], destra: [1, 0] };
 
 const Tasti = {
@@ -60,7 +61,8 @@ const Tasti = {
 };
 
 const Controller = {
-  attivo: false,                              // l'ultimo comando è arrivato da qui: si vede il cursore
+  attivo: false,                              // si vede il cursore
+  modo: null,                                 // con che cosa si sta giocando: 'pad', 'tasti' (tastiera e mouse) o null (dito). Decide quali tasti si vedono accanto ai pulsanti
   collegato: null,                            // il nome dell'ultimo usato
   verso: null,                                // la direzione tenuta premuta: nel borgo si cammina
   ascolta: null,                              // l'azione che aspetta un pulsante nuovo
@@ -70,13 +72,24 @@ const Controller = {
   avvia(gioco) {
     this.gioco = gioco;
     Tasti.carica();
-    const spegni = e => { if (e.type !== 'pointermove' || e.movementX || e.movementY) this.spegni(); };
+    if (!matchMedia('(pointer: coarse)').matches) this.modo = 'tasti';
+    const spegni = e => {
+      if (e.type === 'pointermove' && !e.movementX && !e.movementY) return;
+      this.cambiaModo(e.type === 'keydown' || e.pointerType === 'mouse' ? 'tasti' : null);
+      if (e.type !== 'keydown' || this.partita?.schermate && this.dove() !== 'scontro') this.spegni();   // nello scontro il cursore serve anche con le frecce
+    };
     for (const e of ['pointerdown', 'pointermove', 'keydown']) addEventListener(e, spegni, { capture: true, passive: true });
+    addEventListener('keydown', e => this.daTastiera(e));
     addEventListener('gamepaddisconnected', () => { if (!this.trovati().length) { this.collegato = null; this.spegni(); this.avvisa('scollegato'); this.rifaiPagina(); } });
     gioco.events.on('prestep', ora => this.passo(ora));
   },
   trovati() { try { return [...(navigator.getGamepads?.() || [])].filter(g => g?.connected); } catch { return []; } },
-  nome(azione) { return this.nomeTasto(Tasti.tutti[azione]); },
+  nome(azione) { return this.modo === 'tasti' ? this.partita.t('grafica.controller.tastiera.' + azione) : this.nomeTasto(Tasti.tutti[azione]); },
+  cambiaModo(modo) {
+    if (modo === this.modo) return;
+    this.modo = modo;
+    if (modo !== 'pad') this.verso = null;
+  },
   nomeTasto(n) { const { partita } = this, nomi = TESTI[partita.lingua].grafica.controller.tasti; return nomi[Tasti.marca][n] || nomi.croce[n - 12] || partita.t('grafica.controller.numero', { numero: n + 1 }); },
   avvisa(chiave, valori) { this.avviso = { chiave, valori, finoA: performance.now() + ASPETTO.controller.avviso }; },
   // Schermo intero e scelta di un file: alcuni browser li concedono solo a un tocco, un clic o un tasto vero
@@ -131,6 +144,7 @@ const Controller = {
       // Chi sta premendo in fretta per finire un dialogo o uno scontro non deve comprare o scegliere la prima cosa che compare
       this.fretta = pagina(dove) && !pagina(this.eraDove);
       this.quieta = pagina(dove) ? ora + ASPETTO.controller.quiete : 0;
+      if (pagina(dove) && this.modo !== 'pad') this.attivo = false;   // il cursore delle pagine è solo del controller
       this.eraDove = dove;
       this.aspetta = true;
     }
@@ -146,7 +160,7 @@ const Controller = {
     if (verso !== this.tenuto) { this.tenuto = verso; this.ancora = ora + ripete[0]; if (verso) this.premi(verso); }
     else if (verso && ora > this.ancora) { this.ancora = ora + ripete[1]; this.premi(verso); }
     this.inVista();
-    if (scorre && dove.startsWith('pagina')) { const s = this.partita.schermate; this.attivo = true; this.avanzo = scorre.map((v, i) => (this.avanzo?.[i] || 0) + v * ASPETTO.controller.scorre); s.vaiA(s.scorre + Math.trunc(this.avanzo[1]), s.scorreX + Math.trunc(this.avanzo[0])); this.avanzo = this.avanzo.map(v => v % 1); }
+    if (scorre && dove.startsWith('pagina')) { const s = this.partita.schermate; this.attivo = true; this.cambiaModo('pad'); this.avanzo = scorre.map((v, i) => (this.avanzo?.[i] || 0) + v * ASPETTO.controller.scorre); s.vaiA(s.scorre + Math.trunc(this.avanzo[1]), s.scorreX + Math.trunc(this.avanzo[0])); this.avanzo = this.avanzo.map(v => v % 1); }
   },
   riconosci(g) {
     const marca = Tasti.marcaDi(g.id), cambia = marca !== Tasti.marca || this.collegato !== g.id;
@@ -155,7 +169,7 @@ const Controller = {
     Tasti.marca = marca;
     Tasti.pulsanti = g.buttons.length;
     this.collegato = g.id;
-    if (primo) this.avvisa('collegato', { menu: this.nome('menu') });
+    if (primo) this.avvisa('collegato', { menu: this.nomeTasto(Tasti.tutti.menu) });
     this.rifaiPagina();
   },
   // Che cosa sta aspettando un comando
@@ -168,8 +182,9 @@ const Controller = {
     if (stanza.parata.fine) return 'parata';
     return stato ? 'scontro' : 'niente';
   },
-  premi(azione) {
+  premi(azione, daTasti = false) {
     this.avviso = null;                       // si è già ricominciato a giocare
+    if (!daTasti) this.cambiaModo('pad');
     const prima = this.attivo, { schermate, borgo, stanza } = this.partita, [dove] = this.dove().split(' ');
     this.attivo = this.agisce = true;
     try {
@@ -184,6 +199,36 @@ const Controller = {
       }
     } finally { this.agisce = false; }
   },
+  // Lo scontro, e le scelte tra un piano e l'altro. Le altre pagine e il borgo hanno già i loro tasti
+  daTastiera(e) {
+    const s = this.partita?.schermate;
+    if (!s || s.tasto === e || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.tagName === 'INPUT') return;
+    const { partita: p } = this, { mosse, ulti, azioni } = ASPETTO.controller.tastiera, k = e.key.length === 1 ? e.key.toLowerCase() : e.key, [dove] = this.dove().split(' '), m = k ? mosse.indexOf(k) : -1, u = k ? ulti.indexOf(k) : -1;
+    if (dove === 'pagina') {
+      if (!DURANTE_LA_RUN.includes(s.luogo) || s.spiegazione.aperta || performance.now() < this.quieta) return;
+      const v = k === 'Enter' ? this.voci().find(v => v.t.bottone && v.t.vivo) : this.numerate()[parseInt(k, 10) - 1];
+      if (!v) return;
+      s.tasto = e;
+      return Effetti.tocco(v.t.azione);
+    }
+    if (dove !== 'scontro') return;
+    s.tasto = e;
+    const { pannello: q } = p, prima = this.attivo;
+    if ((m >= 0 && m < q.mosse().length) || (u >= 0 && u <= q.compagni().length)) {
+      if (q.nota.aperta) q.chiudiNota();
+      if (m >= 0 && !p.mioTurno) return;
+      this.comando();
+      this.fuoco = m >= 0 ? { gruppo: 'mossa', i: m } : { gruppo: 'ulti', i: u };
+      this.attivo = true;
+      if (p.scelta === this.comando().id && this.mirabili().length) return p.toccaUnita(this.bersaglio());   // lo stesso tasto due volte: su chi è già indicato
+      return this.usa(this.comando());
+    }
+    if (!azioni[k]) return;
+    this.premi(azioni[k], true);
+    if (!LATI[azioni[k]] && azioni[k] !== 'conferma') this.attivo = prima;   // il cursore compare solo a chi sceglie con le frecce
+  },
+  // Tra un piano e l'altro si sceglie anche con i numeri, nell'ordine in cui si legge. Il pulsante acceso ha Invio
+  numerate() { return this.voci().filter(v => !v.t.ferma && !(v.t.bottone && v.t.vivo)).slice(0, 9); },
   mostraCursore(dove) { if (dove === 'scontro') this.guarda(); },
 
   // --- Parole sottolineate: una per volta, e dopo l'ultima si chiude -----------
@@ -310,6 +355,10 @@ const Controller = {
     if (!this.fuoco && mioTurno) this.fuoco = { gruppo: 'mossa', i: 0 };
     return voci.find(v => v.gruppo === this.fuoco?.gruppo && v.i === this.fuoco.i) || null;
   },
+  prossimaUlti(comandi = this.comandi()) {
+    const ulti = comandi.filter(v => v.gruppo === 'ulti'), pronte = ulti.filter(v => !R.bloccoUlti(this.partita.stato, v.id)), giro = pronte.length ? pronte : ulti, i = this.fuoco?.gruppo === 'ulti' ? this.fuoco.i : -1;
+    return giro.find(v => v.i > i) || giro[0];
+  },
   // Come passarci sopra con il mouse: si legge che cosa fa e che cosa succederebbe
   guarda() {
     const { partita: p } = this, c = this.comando();
@@ -324,12 +373,12 @@ const Controller = {
     if (nota.aperta) { if (!LATI[azione]) q.chiudiNota(); return; }
     if (azione === 'veloce') return Effetti.tocco(() => p.cambiaVeloce());
     if (azione === 'auto') return Effetti.tocco(() => p.cambiaAuto());
+    if (azione === 'legenda') return Effetti.tocco(() => q.legenda.avanti());
     if (azione === 'menu') return p.apriBuff();
     if (azione === 'annulla') { p.annulla(); return this.guarda(); }
     if (azione === 'ulti') {                  // salta su quella pronta dopo, o su quella dopo se non ce n'è
       if (mira.length) p.annulla();
-      const ulti = this.comandi().filter(v => v.gruppo === 'ulti'), pronte = ulti.filter(v => !R.bloccoUlti(p.stato, v.id)), giro = pronte.length ? pronte : ulti, i = this.fuoco?.gruppo === 'ulti' ? this.fuoco.i : -1;
-      this.fuoco = { gruppo: 'ulti', i: (giro.find(v => v.i > i) || giro[0]).i };
+      this.fuoco = { gruppo: 'ulti', i: this.prossimaUlti().i };
       return this.guarda();
     }
     if (mira.length) {
@@ -344,7 +393,10 @@ const Controller = {
       if (nuovo) this.fuoco = { gruppo: nuovo.gruppo, i: nuovo.i };
       return this.guarda();
     }
-    if (azione !== 'conferma' || !ora) return;
+    if (azione === 'conferma' && ora) this.usa(ora);
+  },
+  usa(ora) {
+    const { partita: p } = this;
     p.guardaSkill(null);
     if (ora.gruppo === 'mossa') p.toccaSkill(ora.id); else if (ora.i) p.toccaPropria(ora.id); else p.toccaUlti();
   },
@@ -368,13 +420,14 @@ const Controller = {
   },
 };
 
-/* Sta sopra a tutto: gli angoli attorno a ciò che è scelto, un avviso quando serve, il tasto da premere durante la parata */
+/* Sta sopra a tutto: gli angoli attorno a ciò che è scelto, i tasti accanto ai pulsanti, un avviso quando serve */
 class Cursore extends Phaser.Scene {
   constructor() { super('cursore'); }
   create() {
     this.input.enabled = false;
     this.mattoni = new Mattoni(this, 10);
     this.segno = this.add.graphics().setDepth(20);
+    this.tasti = new Mattoni(this, 5);
   }
   update(ora) {
     const { partita } = Controller, r = Controller.riquadro(), largo = Math.floor(ora / 380) % 2;
@@ -382,6 +435,7 @@ class Cursore extends Phaser.Scene {
     const chiave = r ? [r.x, r.y, r.l, r.a, largo].join() : '';
     if (chiave !== this.chiave) { this.chiave = chiave; this.segno.clear(); if (r) this.angoli(r, largo); }
     this.scritte(partita);
+    this.suggerisce();
   }
   angoli({ x, y, l, a }, largo) {
     const { width: L, height: A } = this.scale, C = ASPETTO.colori, g = this.segno, fuori = 2 + largo, lungo = Math.min(12, Math.floor(Math.min(l, a) / 2));
@@ -393,16 +447,32 @@ class Cursore extends Phaser.Scene {
     }
   }
   scritte(p) {
-    const a = Controller.avviso, parata = Controller.attivo && p?.schermate && Controller.dove() === 'parata' && !p.auto;
+    const a = Controller.avviso;
     if (a && performance.now() > a.finoA) Controller.avviso = null;
-    const testo = parata ? p.t('grafica.controller.ferma', { tasto: Controller.nome('conferma') }) : Controller.avviso && p ? p.t('grafica.controller.' + a.chiave, a.valori) : '';
+    const testo = Controller.avviso && p ? p.t('grafica.controller.' + a.chiave, a.valori) : '';
     const F = p?.stanza.formato, C = ASPETTO.colori, m = this.mattoni, chiave = testo && [testo, F.largo, F.alto, Controller.dove()].join();
     if (chiave === this.scritto) return;
     this.scritto = chiave;
     m.pulisci();
     if (!testo) return;
-    const righe = m.aCapo(testo, Math.min(F.largo - 40, 420)), l = Math.max(...righe.map(r => m.larga(r))) + 24, alto = righe.length * 14 + 14, x = Math.floor((F.largo - l) / 2), y = parata ? F.fascia.y + ASPETTO.parata.alta + 8 : Controller.dove().startsWith('pagina') ? F.alto - alto - 8 : F.turni[1] + ALTO_TURNO + 8;   // fuori dalle pagine sotto ci sono mosse e dialoghi
+    const righe = m.aCapo(testo, Math.min(F.largo - 40, 420)), l = Math.max(...righe.map(r => m.larga(r))) + 24, alto = righe.length * 14 + 14, x = Math.floor((F.largo - l) / 2), y = Controller.dove().startsWith('pagina') ? F.alto - alto - 8 : F.turni[1] + ALTO_TURNO + 8;   // fuori dalle pagine sotto ci sono mosse e dialoghi
     m.scheda(x, y, l, alto, C.scheda, C.bordoVivo, m.fondo, 2);
     righe.forEach((r, i) => m.testo(x + 12, y + 8 + i * 14, r));
+  }
+  suggerisce() {
+    const { partita: p } = Controller, voci = p?.schermate ? Suggerimenti.elenco(this.tasti) : [], chiave = JSON.stringify(voci), C = ASPETTO.colori;
+    if (chiave === this.suggeriti) return;
+    this.suggeriti = chiave;
+    this.tasti.pulisci();
+    const g = this.tasti.fondo;
+    for (const { x, y, l, segno, nome, detto } of voci) {
+      if (detto) { const largo = this.tasti.larga(detto) + 10; this.tasti.scheda(x - 4, y - 3, l + largo + 4, ALTO_TASTO + 6, C.fondo, C.bordo); this.tasti.testo(x + l + 5, y + 2, detto, C.testo); }
+      g.fillStyle(0x14111c); g.fillRect(x - 1, y, l + 2, ALTO_TASTO); g.fillRect(x, y - 1, l, ALTO_TASTO + 2);
+      g.fillStyle(C.tenue); g.fillRect(x, y, l, ALTO_TASTO);
+      g.fillStyle(C.testo); g.fillRect(x, y, l, ALTO_TASTO - 2);
+      if (!segno) { this.tasti.testo(x + Math.floor((l - this.tasti.larga(nome)) / 2) + 1, y + 1, nome, 0x14111c); continue; }
+      g.fillStyle(0x14111c);
+      segno.forEach((riga, i) => [...riga].forEach((c, k) => { if (c === '#') g.fillRect(x + 2 + k, y + 1 + i, 1, 1); }));
+    }
   }
 }

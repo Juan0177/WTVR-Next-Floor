@@ -183,10 +183,12 @@ class Borgo extends Phaser.Scene {
   // Un fumetto sopra a chi può parlare, un triangolo sopra a ciò che si può usare
   segnala(ora) {
     const g = this.segno.clear(), { persona, azione } = (this.capo.fermo && !this.bloccato && this.davanti) || {}, su = Math.floor(ora / 400) % 2;
+    this.indicato = null;                     // dove va scritto il tasto da premere
     if (!persona && !azione) return;
     const chi = persona || (azione.parla && this.gente.find(p => p.id === azione.parla)), nero = 0x14111c;
     if (chi) {
       const x = chi.px - 7, y = chi.py - 37 - su;
+      this.indicato = { x: chi.px, y: chi.py - 38 };
       g.fillStyle(nero).fillRect(x, y, 14, 11).fillRect(x + 5, y + 11, 4, 2);
       g.fillStyle(ASPETTO.colori.testo).fillRect(x + 1, y + 1, 12, 9).fillRect(x + 6, y + 10, 2, 2);
       g.fillStyle(nero);
@@ -194,6 +196,7 @@ class Borgo extends Phaser.Scene {
       return;
     }
     const x = azione.x * CASELLA + 8, y = azione.y * CASELLA - 12 - su;
+    this.indicato = { x, y: azione.y * CASELLA - 13 };
     g.fillStyle(nero);
     for (let i = 0; i < 6; i++) g.fillRect(x - 6 + i, y + i, 12 - i * 2, 2);
     g.fillStyle(ASPETTO.colori.oro);
@@ -222,7 +225,8 @@ class Borgo extends Phaser.Scene {
     this.inquadra();
     this.segnala(ora);
     const vivo = !!(capo.fermo && this.davanti);
-    if (vivo !== this.vivo) { this.vivo = vivo; this.disegnaComandi(); }
+    const tomba = (vivo && !this.bloccato && this.davanti.azione?.tomba) || null, letta = tomba && R.tombaAperta(this.partita.progressi, tomba) ? tomba : null;
+    if (vivo !== this.vivo || letta !== this.lapide) { Object.assign(this, { vivo, lapide: letta }); this.disegnaComandi(); }
   }
   decidi(ora, resto, camminava) {
     const verso = this.croce?.verso || Controller.verso || this.tasti.find(([, k]) => k.some(t => t.isDown))?.[0];
@@ -481,7 +485,7 @@ class Borgo extends Phaser.Scene {
   async benvenuto() {
     const { squadra } = this.partita;
     if (!squadra.scelta) await this.duetto('inizio');
-    if (!squadra.scelta) await this.dice(this.cosa('aiuto'), () => (Controller.attivo ? this.t('aiutoController', { conferma: Controller.nome('conferma'), menu: Controller.nome('menu') }) : this.t(this.tocca ? 'aiutoTocco' : 'aiutoTasti')));
+    if (!squadra.scelta) await this.dice(this.cosa('aiuto'), () => (Controller.modo === 'pad' ? this.t('aiutoController', { conferma: Controller.nome('conferma'), menu: Controller.nome('menu') }) : this.t(this.tocca ? 'aiutoTocco' : 'aiutoTasti')));
   }
   async allaTorre() {
     const { partita: p } = this, { schermate } = p, scelta = p.progressi.ripartenza || R.regioniAperte(p.progressi).length > 1 || p.sotterranei, v = (k, x) => p.t('villaggio.' + k, x);
@@ -656,6 +660,7 @@ class Borgo extends Phaser.Scene {
       schermate.tasto = e;
       if (e.repeat) return;
       if (['Enter', ' ', 'z', 'Z', 'e', 'E'].includes(e.key)) { this.strada = null; return this.premiA(); }
+      if (this.dialogo && ['i', 'I'].includes(e.key)) return Controller.nelDialogo('spiega', this);
       if (this.nota.aperta) return this.nota.chiudi();
       if (this.dialogo) { if (['ArrowUp', 'w'].includes(e.key)) this.cursore(-1); if (['ArrowDown', 's'].includes(e.key)) this.cursore(1); return; }
       if (e.key === 'Escape' && !this.bloccato) schermate.vai('menu');
@@ -669,10 +674,11 @@ class Borgo extends Phaser.Scene {
     return this.tocca || !B.pannello ? B : { ...B, pannello: null, vista: [0, 0, largo, alto], dialogo: { ...B.dialogo, y: B.dialogo.y + B.pannello[3] } };
   }
 
-  // La mappa del borgo deve coprire tutta la vista: su una finestra larga si ingrandisce di più, sempre a numeri interi
+  // La mappa del borgo deve coprire tutta la vista: su una finestra larga si ingrandisce di più, sempre a numeri interi.
+  // Con un'interfaccia più piccola della misura piena, il mondo si ingrandisce per restare grande uguale
   get zoom() {
     const { zoom, riempi } = ASPETTO.borgo, t = MAPPE[riempi].terreno, [, , l, a] = this.misure.vista;
-    return Math.max(zoom, Math.ceil(l / (t[0].length * CASELLA)), Math.ceil(a / (t.length * CASELLA)));
+    return Math.max(Math.round(zoom * Scala.piena / Scala.attuale), Math.ceil(l / (t[0].length * CASELLA)), Math.ceil(a / (t.length * CASELLA)));
   }
   disponi() {
     const F = this.formato = this.partita.stanza.formato, [x, y, l, a] = this.misure.vista;
@@ -703,13 +709,17 @@ class Borgo extends Phaser.Scene {
     c.icona(11, 11, 'oro'); c.testo(27, 13, oro, C.oro);
     c.icona(37 + lo, 11, 'essenza'); c.testo(52 + lo, 13, essenza, C.essenza);
     const menu = this.t('menu'), l = c.larga(menu) + 24;
-    c.bottone(F.largo - l - 4, 4, l, 30, menu, () => { if (!this.bloccato) S.vai('menu'); });
+    c.bottone(F.largo - l - 4, 4, l, 30, menu, () => { if (!this.bloccato) S.vai('menu'); }, { tasto: 'menu' });
     c.bottone(F.largo - l - 44, 4, 36, 30, TESTI[p.lingua].sigla, () => p.cambiaLingua());
     if (document.fullscreenEnabled) c.bottone(F.largo - l - 84, 4, 36, 30, '', schermoIntero, { icona: 'schermo' });
     if (this.cartello) {
       const nome = this.t('luoghi.' + this.nome), w = c.larga(nome) + 28, x = Math.floor((F.largo - w) / 2);
       c.scheda(x, 42, w, 26, C.scheda, C.bordoVivo, g, 2);
       c.centrata(x, 50, w, nome, C.oro);
+    } else if (this.lapide && !this.dialogo) {   // davanti a una tomba aperta: di chi è, e a chi servono le sue lacrime
+      const righe = [[p.nomeCapo(this.lapide), C.oro], [S.serve(this.lapide), C.lacrima]].filter(([testo]) => testo), w = Math.max(...righe.map(([testo]) => c.larga(testo))) + 28, x = Math.floor((F.largo - w) / 2);
+      c.scheda(x, 42, w, 10 + righe.length * 16, C.scheda, C.bordo, g, 2);
+      righe.forEach(([testo, colore], i) => c.centrata(x, 50 + i * 16, w, testo, colore));
     }
     if (!this.croceVisibile || (this.dialogo && !B.pannello)) return;
     const [cx, cy, b] = B.croce, m = Math.floor(b / 2), verso = this.croce?.verso;

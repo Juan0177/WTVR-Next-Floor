@@ -6,13 +6,15 @@ Numeri, testi e regole arrivano da `prototipo/index.html`, senza differenze.
 
 Riempie lo schermo, in orizzontale e in verticale: il formato si sceglie dalla forma della finestra e cambia girando il telefono, anche a scontro in corso. L'ingrandimento è il numero intero più grande con cui ci stanno le misure minime (640x360 o 360x640); lo spazio che avanza lo prende la schermata, che mostra più stanza e più borgo. Le due disposizioni sono in `formati`, dentro `aspetto.js`: ricevono lo spazio vero e dicono dove sta ogni cosa. Per questo gli sfondi sono più grandi della stanza di base (408 pixel in più in alto, 400 per lato).
 
+Nelle Impostazioni e nel Menu si può fissare una scala più piccola (`scala.js`): Auto è la più grande che ci sta, le altre vanno solo per numeri interi e solo finché lo schermo resta pieno. Dove ne va bene una sola non c'è scelta. Nel borgo cambiano solo comandi e scritte, perché il mondo si ingrandisce di conseguenza; negli scontri rimpiccioliscono anche i personaggi e si vede più stanza. La scelta resta nel browser, fuori dal salvataggio. Le misure le controlla `prove/scala.js`.
+
 ## La schermata del titolo
 
 È la prima cosa che si vede. I pulsanti si scelgono con un tocco, con il mouse o con le frecce e Invio.
 
 - Continua: c'è solo se si è già giocato. Riporta allo scontro lasciato a metà, altrimenti al villaggio.
 - Nuova partita: riparte da zero, tranne la lingua. Se ci sono progressi chiede conferma e propone di salvarli su file. Scollega Google Drive, così il salvataggio che sta lì non viene coperto.
-- Impostazioni: file di salvataggio, Google Drive, lingua, schermo intero.
+- Impostazioni: volumi, scala dell'interfaccia, file di salvataggio, Google Drive, lingua, schermo intero.
 
 Dal Menu del villaggio si torna al titolo.
 
@@ -46,7 +48,7 @@ Il villaggio cresce ogni due regioni finite (`generali.regioniPerVillaggio` in `
 
 Dopo la Fucina, vicino a un albero spento, arriva il becchino. Parlandoci la prima volta (scena `cimitero`) l'albero diventa blu e porta al cimitero: un viale con una fila di tombe per zona, a sinistra il guardiano e a destra il boss. Tombe e alberi stanno in `cose` di `aspetto.js`, prima e dopo, e nella mappa hanno `cambia`. Una zona nuova vuole la sua fila in `FILE_TOMBE` (`mappe.js`), i numeri in `cimitero.ombre` di `DATI`, e in `strumenti/disegna-borgo.js` i colori in `PIETRE` e i due disegni in `STEMMI`. Contro le ombre la stanza è quella del boss con la luce di `ambienteOmbre`.
 
-Dopo il Castello di vetro, in fondo al primo vialetto del cimitero, c'è la casa della strega (`strega` in `DATI`). In `mappe.js` il cimitero ha `tappe: [1, 4]`: un disegno solo per ognuna di quelle, `mappa-cimitero.png` e `mappa-cimitero-4.png`, e le cose della casa hanno `da: 4`. La prima volta la strega si presenta (scena `incontro`) e regala le lacrime per i primi due tratti; poi parlarle apre la pagina della prova (la stessa delle tombe, con `R.PROVA` al posto del boss) finché non si vince la prima difficoltà. Le altre due si raggiungono dal pulsante nella pagina `strega`, quando la loro regione è finita (`strega.prova.livelli` in `DATI`). I due boss stanno nei posti `coppia` di `formati`. Vinta la prima (scena `promossi`), parlarle apre la pagina `strega` di `schermate.js`, una tab per personaggio. Un personaggio nuovo vuole tre voci in `tratti` e i loro testi.
+Dopo il Castello di vetro, in fondo al primo vialetto del cimitero, c'è la casa della strega (`strega` in `DATI`). In `mappe.js` il cimitero ha `tappe: [1, 4]`: un disegno solo per ognuna di quelle, `mappa-cimitero.png` e `mappa-cimitero-4.png`, e le cose della casa hanno `da: 4`. La prima volta la strega si presenta (scena `incontro`) e regala le lacrime per i primi due tratti; poi parlarle apre la pagina della prova (la stessa delle tombe, con `R.PROVA` al posto del boss) finché non si vince la prima difficoltà. Le altre due si raggiungono dal pulsante nella pagina `strega`, quando la loro regione è finita (`strega.prova.livelli` in `DATI`). I due boss stanno nei posti `coppia` di `formati`. Vinta la prima (scena `promossi`), parlarle apre la pagina `strega` di `schermate.js`, una tab per personaggio. In cima c'è il riepilogo delle lacrime (`lacrime`): una casella per ombra, con quante ce ne sono e per chi. Nel cimitero, da quando la strega ha aperto, lo dicono anche la pagina di ogni tomba e la targa che compare standole davanti. Un personaggio nuovo vuole tre voci in `tratti` e i loro testi.
 
 Dopo l'Arena (`forgia.dopo` in `DATI`) riapre il fabbro, vicino allo stagno: è la tappa 3 della mappa, anche se il villaggio resta al livello 2. Vende la tempra, che alza il critico di ogni personaggio fino al 70%, e con la tempra al massimo la Sovratempra (`forgia.sovratempra`), che trasforma in danno critico la probabilità oltre il 100%.
 
@@ -98,6 +100,14 @@ Quando si tocca una ulti, da sinistra entra una targa con il ritratto di chi la 
 
 Misure, tempi e scatti sono in `qte`, dentro `aspetto.js`; il posto è in `formati`. Dove è stretto si usa il nome breve della ulti, o solo i ritratti.
 
+## Gli stati e la legenda
+
+Sotto ai nemici ogni stato è un'icona con il suo numero: turni che restano, quanti ce ne sono, danni. Le stesse icone stanno nelle schede dei personaggi e nella legenda, in alto a sinistra, che spiega solo quelle in scena in quel momento. Si apre e si chiude dal suo pulsante, con L o con il tasto View del controller, e la scelta resta nel browser. Se le voci sono troppe ci sono più pagine: un tocco passa alla prossima.
+
+- Chi ha addosso che cosa lo dice `stati.js`; icone e colori sono in `stati`, dentro `aspetto.js`, nomi e spiegazioni in `legenda`, dentro `testi.js`. Uno stato nuovo vuole una voce in tutti e tre.
+- Le spiegazioni devono stare quasi tutte su una riga: `node --test prove/legenda.js` dice quali no, e se manca qualcosa.
+- Il foglio della legenda e il suo pulsante sono in `formati`. In verticale, dove sopra ai nemici non c'è posto, copre il party: lì parte chiusa. Altrove sta dove compare il richiamo delle ulti: finché c'è quello, il foglio si toglie.
+
 ## Il controller
 
 Si collega, si preme un tasto qualsiasi e si gioca tutto da lì. I tasti si cambiano nel Menu e nelle Impostazioni, alla voce Controller (`controlli` in `schermate.js`): si sceglie un'azione e si preme il tasto nuovo; se era occupato, i due si scambiano. Ogni marca ha i suoi, e la scelta resta nel browser, fuori dal salvataggio.
@@ -115,9 +125,26 @@ Si collega, si preme un tasto qualsiasi e si gioca tutto da lì. I tasti si camb
 
 - Nelle pagine il cursore passa da un riquadro all'altro di quelli in `tocchi`: una pagina nuova fatta con `carta`, `bottone` e `fila` funziona senza aggiungere niente. LB e RB chiamano `cambiaTab`, B chiama `indietro`. Le carte che non si possono scegliere hanno `ferma`: ci passa solo il cursore, per leggerle.
 - Appena si apre una pagina la conferma non vale per un momento (`quiete`), così chi preme in fretta non compra e non sceglie senza leggere.
-- Il cursore si vede solo mentre si usa il controller: mouse, tocco e tastiera lo nascondono.
+- Il cursore si vede solo mentre si usa il controller, e nello scontro anche con le frecce della tastiera: mouse e tocco lo nascondono.
 - Tasti di partenza, marche e tempi sono in `controller`, dentro `aspetto.js`; nomi di azioni e tasti in `controller`, dentro `testi.js`. Un'azione nuova vuole una voce in tutti e due.
 - Schermo intero e scelta di un file possono volere un clic o un tocco vero: lo decide il browser, e in quel caso il gioco lo dice.
+
+## I tasti accanto ai pulsanti
+
+Mentre si gioca, accanto a ogni pulsante c'è il tasto che lo preme (`suggerimenti.js`). `Controller.modo` dice che cosa si sta usando: `tasti` per mouse e tastiera, `pad` per il controller, con i nomi della sua marca e i tasti scelti dal giocatore, niente con il dito. Cambia da solo appena si usa altro.
+
+| Tastiera nello scontro | Che cosa fa |
+| --- | --- |
+| 1, 2, 3 | Le mosse; una seconda volta colpisce chi è già indicato |
+| Q, W, E, R | Le ulti: quella di John e Jane, poi quelle dei compagni |
+| Frecce, Invio o Spazio | Scelgono il bersaglio e confermano |
+| Esc, I | Annulla; spiega le parole |
+| X, A, B | x2, Auto, buff presi |
+
+- Tra un piano e l'altro si sceglie con i numeri, e Invio preme il pulsante acceso (`DURANTE_LA_RUN` in `controller.js`).
+- Un pulsante nuovo mostra il suo tasto se ha `tasto`: una voce di `Suggerimenti.PULSANTI`.
+- I tasti dello scontro sono in `controller.tastiera`, dentro `aspetto.js`. I tasti disegnati, come quelli di PlayStation, sono in `segni`; i nomi corti in `corti`, dentro `testi.js`.
+- I messaggi non dicono "tocca" ma "scegli": valgono per dito, mouse, tastiera e controller.
 
 ## La scelta della zona
 
@@ -182,7 +209,9 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `sintesi.js` | Dalle note al suono, senza toccare la pagina |
 | `musica.js` | Volumi, cambio di brano, effetti |
 | `salvataggio.js` | Progressi nel browser e su file |
-| `controller.js` | Giocare con un gamepad: lettura dei tasti, cursore, tasti da cambiare |
+| `stati.js`, `legenda.js` | Che stati ha addosso ognuno, e la legenda delle loro icone |
+| `controller.js` | Giocare con un gamepad: lettura dei tasti, cursore, tasti da cambiare; lo scontro da tastiera |
+| `suggerimenti.js` | Il tasto da premere accanto a ogni pulsante |
 | `prova.js` | `?prova`: entrare subito nel Castello con l'Assassino, senza toccare i salvataggi |
 | `drive.js` | Autosave su Google Drive: quando salvare e quale salvataggio tenere |
 | `partita.js` | Passa i comandi alle regole e ne mostra gli eventi |
