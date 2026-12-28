@@ -66,6 +66,8 @@ const ASPETTO = {
     frecciaGelida: { luce: 'fredda', tinta: 0x9fd8ff },
     cura:          { modo: 'aiuto', luce: 'verde' },
     benedizione:   { modo: 'aiuto', luce: 'calda' },
+    alba:          { luce: 'calda', icona: 'cura' },           // icona: sul pulsante, quando è carica
+    frana:         { icona: 'granito', luce: 'fredda', forte: true, scossa: 9 },
     provocazione:  { modo: 'posa', luce: 'rossa', segno: 'impatto', scossa: 4 },
     granito:       { modo: 'posa', luce: 'fredda', segno: 'scudo', scossa: 2 },
     colpoCaricato: { luce: 'rossa', forte: true },

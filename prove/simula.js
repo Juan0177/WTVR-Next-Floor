@@ -3,17 +3,20 @@
 // round: durata media degli scontri contro guardiano e boss, durata massima di uno scontro, quanti superano i 20.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
 const { DATI, creaRegole } = require('./carica')();
-const ULTI = 'fuocoIncrociato', r = Math.random, scegli = l => l[Math.floor(r() * l.length)];
+const r = Math.random, scegli = l => l[Math.floor(r() * l.length)];
 
-// --- Giocatori: mossa e ulti (null = non lanciarla adesso) -------------
+// --- Giocatori: mossa e ulti, { ulti, bersaglio } (null = non lanciarne adesso) -------------
 const caso = {
   mossa(R, s) {
     const skill = scegli(DATI.personaggi[s.attore].skill.filter(id => !R.blocco(s, id)));
     return { skill, bersaglio: scegli(R.bersagliValidi(s, skill)).id };
   },
-  ulti: (R, s) => (!R.bloccoUlti(s, ULTI) && r() < 0.5 ? scegli(R.bersagliValidi(s, ULTI)).id : null),
+  ulti(R, s) {
+    const pronte = Object.keys(DATI.ulti).filter(id => !R.bloccoUlti(s, id) && r() < 0.5), ulti = pronte.length && scegli(pronte);
+    return ulti ? { ulti, bersaglio: scegli(R.bersagliValidi(s, ulti)).id } : null;
+  },
 };
-const auto = { mossa: (R, s) => R.sceltaAutomatica(s), ulti: (R, s) => R.ultiAutomatica(s)?.bersaglio };
+const auto = { mossa: (R, s) => R.sceltaAutomatica(s), ulti: (R, s) => R.ultiAutomatica(s) };
 // Sacerdotessa solo Luce, John solo Fendente, Jane solo Freccia gelida (Freccia se mancano i punti), sempre sul nemico con meno vita
 const gelo = {
   mossa(R, s) {
@@ -36,12 +39,14 @@ const muro = {
   },
   ulti: () => null,
 };
-// Come auto, ma chi ha quel ruolo usa solo l'attacco base: la distanza da auto dice quanto la regione chiede di saperlo usare
-const soloBase = ruolo => ({ ...auto, mossa(R, s) {
+// Come l'auto, ma chi è escluso resta senza energia e non lancia mai la sua ulti
+const ultiSenza = escluso => (R, s) => { for (const e of s.eroi) if (escluso(DATI.personaggi[e.id].ruolo)) e.energia = 0; return R.ultiAutomatica(s); };
+// Come auto, ma chi ha quel ruolo usa solo l'attacco base e mai la sua ulti: la distanza da auto dice quanto la regione chiede di saperlo usare
+const soloBase = ruolo => ({ ulti: ultiSenza(x => x === ruolo), mossa(R, s) {
   const m = auto.mossa(R, s), base = DATI.personaggi[s.attore].skill[0];
   return DATI.personaggi[s.attore].ruolo !== ruolo || m.skill === base ? m : { skill: base, bersaglio: R.vivi(s.nemici).sort((a, b) => a.pv - b.pv)[0].id };
 } });
-const GIOCATORI = { caso, auto, gelo, medio, muro, noHealer: soloBase('healer'), noTank: soloBase('tank') };
+const GIOCATORI = { caso, auto, gelo, medio, muro, noHealer: soloBase('healer'), noTank: soloBase('tank'), noUlti: { ...auto, ulti: ultiSenza(() => true) } };   // noUlti: solo Fuoco incrociato
 
 // Gioca fino a sconfitta o vittoria. Buff a caso per tutti; al riposo ci si cura sotto il 60% di vita
 function gioca(R, s, nome, conta = () => {}, durata = () => {}) {
@@ -66,8 +71,8 @@ function gioca(R, s, nome, conta = () => {}, durata = () => {}) {
       else R.riposa(s, 'potenzia', scegli(scelte));
     } else {
       if (iniziato !== s.piano) { iniziato = s.piano; conta(s.piano, false); }
-      const b = g.ulti(R, s);
-      if (b && R.lanciaUlti(s, ULTI, b)) continue;
+      const u = g.ulti(R, s);
+      if (u && R.lanciaUlti(s, u.ulti, u.bersaglio)) continue;
       if (s.fase === 'avanza') { R.avanza(s); continue; }
       const m = g.mossa(R, s);
       if (!R.esegui(s, m.skill, m.bersaglio)) throw new Error('mossa rifiutata: ' + m.skill);
@@ -186,7 +191,7 @@ if (!isMainThread && workerData?.simula) {
 } else if (require.main === module) {
   const n = Number(process.argv[2]) || 2000, regione = process.argv[3] || 'cripta', cripta = regione === 'cripta', lavori = [];
   for (const caso of Object.keys(CASI(creaRegole(DATI), regione))) for (const nome of Object.keys(GIOCATORI)) for (const quanti of cripta ? [2, 3, 4] : [3, 4])
-    if ((nome !== 'noHealer' || quanti > 2) && (nome !== 'noTank' || quanti > 3)) lavori.push({ caso, nome, quanti, n, regione });
+    if ((nome !== 'noHealer' || quanti > 2) && (nome !== 'noTank' || quanti > 3) && (nome !== 'noUlti' || quanti > 2)) lavori.push({ caso, nome, quanti, n, regione });
   if (cripta) for (const nome of ['medio', 'auto']) lavori.push({ nome });
   console.log('caso'.padEnd(16) + 'in       ' + 'giocatore ' + DATI.regioni[regione].piani.map((_, i) => String(i + 1).padStart(5)).join('') + ' guard. boss  max   >20');
   // Un lavoro alla volta per processore; le righe escono comunque in ordine
