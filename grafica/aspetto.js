@@ -160,7 +160,7 @@ const ASPETTO = {
     prato: 0x2f5650, sentiero: 0x6f6660, luce: 0xa07e58,
     ogni: 110, piano: 7, nubi: [[0.1, 0.2, 5], [0.62, 0.36, 3], [0.85, 0.12, 4]],   // nubi: x e y in parti di schermo, scatti per pixel
     // I progressi si vedono qui. torre: dal basso, un piano per ogni capo; quando cade restano accese tutte e due le finestre, e se è un boss
-    // si appende il suo stendardo. I piani di una regione si riconoscono da quando è aperta.
+    // si appende il suo stendardo. I piani di una regione si colorano la prima volta che ci si entra: prima sono pietra come gli altri.
     // borgo: quanti di quei capi devono essere caduti perché ogni cosa si accenda. paese: ciò che c'è da quel livello del villaggio in poi,
     // come nel borgo in cui si cammina: resta povero per due regioni, poi arrivano i turisti
     torreCapi: [{ capo: 'guardiano', regione: 'cripta' }, { capo: 're', regione: 'cripta', stendardo: 'stendardo-cripta' },
