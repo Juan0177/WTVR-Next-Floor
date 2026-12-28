@@ -3867,6 +3867,7 @@ const Regole = creaRegole(DATI);
   button.unita { cursor: default; }
   .figura { position: relative; display: flex; align-items: center; justify-content: center; height: var(--h, 140px); padding: 6px;
     background: var(--c); border-radius: 4px; font-weight: 700; line-height: 1.1; color: #fff; }
+  @media (min-width: 761px) { .schiera { flex: 0 1 auto; min-width: 0; } .unita { flex: 0 1 148px; min-width: 0; } }   /* in cinque contro quattro si stringono */
   .unita.attiva .figura { box-shadow: 0 0 0 3px var(--testo); }
   .unita.mirabile { cursor: pointer; }
   .unita.mirabile .figura { outline: 3px dashed var(--punto); outline-offset: 4px; }
