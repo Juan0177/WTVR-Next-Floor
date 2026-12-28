@@ -361,11 +361,36 @@ test('salvataggio della versione 1: convertito senza perdere nulla', () => {
   const s = R.iniziaRun(letto.progressi, 1, true);
   assert.deepEqual([s.piano, s.eroi.length, s.buff.length, R.puntiMassimi(s)], [6, 3, 5, 5]);
   const ancora = R.leggiSalvataggio(R.scriviSalvataggio(letto.progressi, letto.altro));
-  assert.deepEqual(ancora, { progressi: letto.progressi, altro: letto.altro });
+  assert.deepEqual(ancora, { progressi: letto.progressi, altro: letto.altro, run: null });
   const senzaRe = JSON.parse(V1); senzaRe.progressi.vinti.re = 0;
   assert.equal(R.reclutaInArrivo(R.leggiSalvataggio(JSON.stringify(senzaRe)).progressi), null);
   for (const rovina of [o => { o.versione = 0; }, o => { o.versione = 3; }, o => { delete o.versione; }, o => { delete o.progressi.equip; }, o => { o.progressi.oro = -1; }]) {
     const o = JSON.parse(V1); rovina(o);
     assert.equal(R.leggiSalvataggio(JSON.stringify(o)), null);
   }
+});
+
+test('run in corso: quella della versione 1 riprende in due, anche dopo l\'arrivo della Chierica; quella in tre resta in tre', () => {
+  const p = progressi({ sola: true });
+  p.vinti.re = 1;
+  const s = R.iniziaRun(p, 4);
+  while (s.fase !== 'azione') R.avanza(s);
+  const vecchio = JSON.parse(R.scriviSalvataggio(p, {}, s));
+  vecchio.versione = 1;
+  delete vecchio.progressi.reclute; delete vecchio.progressi.healer; delete vecchio.progressi.equip.chierica;
+  for (const id of ['bastone', 'veste']) delete vecchio.progressi.gear[id];
+  for (const e of vecchio.run.eroi) for (const k of ['scudo', 'benedetto', 'curaLuce', 'scudoMassimo']) delete e[k];
+  const letto = R.leggiSalvataggio(JSON.stringify(vecchio));
+  assert.deepEqual(letto.run, s);
+  assert.ok(R.accogli(letto.progressi, 'chierica'));
+  const dopo = R.leggiSalvataggio(R.scriviSalvataggio(letto.progressi, {}, letto.run));
+  assert.deepEqual(dopo.run, s);
+  assert.equal(R.iniziaRun(dopo.progressi, 1).eroi.length, 3);
+  const rovinato = JSON.parse(JSON.stringify(vecchio)); rovinato.run.eroi = 5;
+  assert.equal(R.leggiSalvataggio(JSON.stringify(rovinato)).run, null, 'una run rovinata non porta via i progressi');
+
+  const q = progressi(), tre = R.iniziaRun(q, 4), testo = JSON.parse(R.scriviSalvataggio(q, {}, tre));
+  assert.deepEqual(R.leggiSalvataggio(JSON.stringify(testo)).run, tre);
+  testo.progressi.reclute = []; testo.progressi.healer = null;
+  assert.equal(R.leggiSalvataggio(JSON.stringify(testo)).run, null, 'non si può avere una recluta mai arrivata');
 });

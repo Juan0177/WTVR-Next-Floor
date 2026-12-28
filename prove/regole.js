@@ -243,7 +243,7 @@ test('salvataggio: andata e ritorno, testi rovinati respinti', () => {
   const p = con(['affondoLetale'], p => { p.oro = 12; p.gear.spada = 2; p.gear.zannaRe = 1; R.equipaggia(p, 'zannaRe'); });
   let s = R.iniziaRun(p, 5); finoA(s, 6); R.incassa(p, s);
   const testo = R.scriviSalvataggio(p, { lingua: 'it' });
-  assert.deepEqual(R.leggiSalvataggio(testo), { progressi: p, altro: { lingua: 'it' } });
+  assert.deepEqual(R.leggiSalvataggio(testo), { progressi: p, altro: { lingua: 'it' }, run: null });
   const rovina = f => { const o = JSON.parse(testo); f(o); return JSON.stringify(o); };
   for (const t of ['', '{', 'null', '[]', rovina(o => { o.versione = 99; }), rovina(o => { o.progressi.oro = -5; }), rovina(o => { o.progressi.oro = 'x'; }),
     rovina(o => { o.progressi.nodi = ['boh']; }), rovina(o => { o.progressi.nodi = ['guardiaDoppia']; }), rovina(o => { o.progressi.gear.spada = 7; }),
@@ -251,6 +251,40 @@ test('salvataggio: andata e ritorno, testi rovinati respinti', () => {
     assert.equal(R.leggiSalvataggio(t), null, t.slice(0, 60));
   const finto = R.leggiSalvataggio(rovina(o => { o.progressi.equip.lei.arma = 'zannaRe'; o.progressi.equip.lui.arma = 'cannone'; })).progressi;
   assert.deepEqual([finto.equip.lui.arma, finto.equip.lei.arma], ['spada', 'arco']);
+});
+
+test('run in corso: si riprende identica in ogni fase, quella rovinata si scarta senza perdere i progressi', () => {
+  const p = con(['affondoLetale']), fasi = new Set();
+  let s = R.iniziaRun(p, 5);
+  const controlla = () => {
+    const testo = R.scriviSalvataggio(p, {}, s), letto = R.leggiSalvataggio(testo);
+    assert.deepEqual(letto.run, JSON.parse(JSON.stringify(s)));
+    assert.deepEqual(letto.progressi, p);
+    fasi.add(s.fase);
+    s = letto.run;                            // da qui si continua con quella riletta
+  };
+  while (s.fase !== 'vittoria') {
+    controlla();
+    for (const e of s.eroi) e.pv = e.pvMax;
+    for (const n of R.vivi(s.nemici)) n.pv = Math.min(n.pv, 20);
+    if (s.fase === 'buff') R.scegliBuff(s, s.offerta[0]);
+    else if (s.fase === 'riposo') R.riposa(s, 'cura');
+    else if (s.fase === 'avanza') R.avanza(s);
+    else { const m = R.sceltaAutomatica(s); R.esegui(s, m.skill, m.bersaglio); }
+    R.incassa(p, s);
+  }
+  assert.deepEqual([...fasi].sort(), ['avanza', 'azione', 'buff', 'riposo']);
+  assert.equal(R.leggiSalvataggio(R.scriviSalvataggio(p, {}, s)).run, null, 'una run finita non si riprende');
+
+  s = R.iniziaRun(p, 5);
+  const testo = R.scriviSalvataggio(p, {}, s);
+  for (const f of [r => { r.fase = 'boh'; }, r => { r.piano = 99; }, r => { r.gruppo = 77; }, r => { r.buff = ['boh']; }, r => { delete r.intesa; }, r => { r.eroi.pop(); },
+    r => { r.eroi[0].pv = null; }, r => { r.nemici[0].tipo = 'boh'; }, r => { r.nemici[0].mira = 'boh'; }, r => { r.nemici = []; }, r => { r.fase = 'azione'; }, r => { r.fase = 'riposo'; }]) {
+    const o = JSON.parse(testo); f(o.run);
+    const letto = R.leggiSalvataggio(JSON.stringify(o));
+    assert.equal(letto.run, null, String(f));
+    assert.deepEqual(letto.progressi, p);
+  }
 });
 
 test('testi: le due lingue hanno le stesse chiavi e gli stessi segnaposto', () => {

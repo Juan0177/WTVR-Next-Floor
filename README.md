@@ -8,7 +8,15 @@ Per ora c'è un prototipo: un villaggio con negozio, equipaggiamento e skill tre
 
 Scarica il repo e apri `prototipo/index.html` con un browser. Non serve installare nulla. Si parte dal villaggio. La prima volta che si entra nella torre si sceglie il protagonista, leggendo i kit, e si possono cambiare i nomi (John e Jane se restano vuoti). Il gioco parte in inglese; dal selettore in alto si passa all'italiano, e la scelta resta.
 
-I progressi si salvano da soli nel browser. Chiudendo la pagina durante una run si perde solo quella run: oro, essenza e buff del guardiano restano.
+I progressi si salvano da soli nel browser. Anche la run in corso: chiudendo la pagina, la si riprende dal villaggio nel punto in cui era.
+
+Dal villaggio si possono anche salvare i progressi in un file e ricaricarli, per tenerli su Google Drive o portarli su un altro dispositivo. Il file contiene lo stesso testo salvato dal browser.
+
+## Autosave su Google Drive
+
+Compare solo se in cima a `prototipo/index.html` è compilato `GOOGLE_ID_CLIENT` e se il gioco è aperto da un indirizzo https. Serve un ID client OAuth di tipo "Applicazione web", con l'indirizzo del sito tra le origini JavaScript autorizzate, l'API di Google Drive attiva e l'ambito `drive.appdata`. L'ID client è pubblico; il client secret non serve e non va mai messo nel codice.
+
+Il gioco salva in una cartella di Drive riservata a sé, che non compare tra i file del giocatore. L'accesso di Google dura circa un'ora: poi l'autosave su Drive si mette in pausa finché non si tocca "Ricollega Google Drive". Quello nel browser continua sempre.
 
 ## Dove sono i numeri da ritoccare
 
@@ -30,7 +38,7 @@ Sono tutti nell'oggetto `DATI`, all'inizio di `prototipo/index.html`:
 
 Il danno di un colpo è `attacco x molt`. I nomi e le descrizioni sono nell'oggetto `TESTI`, subito sotto. Salva il file e ricarica la pagina per provare le modifiche.
 
-Se cambia la forma dei progressi salvati, va alzato `versioneSalvataggio` e aggiunto il passaggio in `conversioni`, nelle `REGOLE`: così i salvataggi vecchi si convertono da soli. Quelli che non si riescono a leggere non si perdono: ne resta una copia nel browser.
+Se cambia la forma dei progressi salvati, va alzato `versioneSalvataggio` e aggiunto il passaggio in `conversioni` (e in `conversioniRun` per la run in corso), nelle `REGOLE`: così i salvataggi vecchi si convertono da soli. Quelli che non si riescono a leggere non si perdono: ne resta una copia nel browser.
 
 ## Prove e bilanciamento
 
