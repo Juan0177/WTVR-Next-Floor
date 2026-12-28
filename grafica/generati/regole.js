@@ -1098,22 +1098,23 @@ const DATI = {
   // quanta deve restare più di quello che costano tutti i nodi di una squadra: oltre, le ombre smettono di seguirla
   // tratti: lo stesso con i tratti nascosti, quando tutti quelli della squadra sono svegli
   // premio: parte di "essenzaCapi" che dà la prima volta che la si batte, e poi ogni altra volta
+  // I guardiani hanno poca vita apposta: si battono quasi sempre e in fretta, per fare essenza. I boss, che lasciano anche le lacrime, sono la sfida
   cimitero: {
     dopo: 'fucina', premio: { prima: 0.5, poi: 0.2 }, quanta: 3000, pesi: { teatro: 0.25, tribunale: 0.25 }, quinto: 0.3,   // quinto: danno in più contro chi entra in cinque, dove i colpi si dividono su più persone
     ombre: {
-      guardiano:   { vita: 15.1, danno: 0.642, nodi: { vita: 0.5, danno: 1.188 }, tratti: { vita: 0.2, danno: 0.45 } },
+      guardiano:   { vita: 6.04, danno: 0.642, nodi: { vita: 0.5, danno: 1.188 }, tratti: { vita: 0.2, danno: 0.45 } },
       re:          { vita: 20.2, danno: 0.446, nodi: { vita: 0.813, danno: 2.813 }, tratti: { vita: 0.15, danno: 0.5 } },
-      capomastro:  { vita: 15.4, danno: 0.536, nodi: { vita: 0.625, danno: 1.5 }, tratti: { vita: 0.2, danno: 0.45 } },
+      capomastro:  { vita: 6.16, danno: 0.536, nodi: { vita: 0.625, danno: 1.5 }, tratti: { vita: 0.2, danno: 0.45 } },
       colosso:     { vita: 19.1, danno: 0.615, nodi: { vita: 0.813, danno: 1.813 }, tratti: { vita: 0.3, danno: 0.45 } },
-      beniamino:   { vita: 14, danno: 0.607, nodi: { vita: 1.375, danno: 2.188 }, tratti: { vita: 0.45, danno: 0.9 } },
+      beniamino:   { vita: 5.6, danno: 0.607, nodi: { vita: 1.375, danno: 2.188 }, tratti: { vita: 0.45, danno: 0.9 } },
       campionessa: { vita: 24.8, danno: 0.364, nodi: { vita: 3.188, danno: 3.75 }, tratti: { vita: 0.25, danno: 0.75 } },
-      mastro:      { vita: 17.8, danno: 0.893, nodi: { vita: 0.875, danno: 1.25 }, tratti: { vita: 0.3, danno: 0.45 } },
+      mastro:      { vita: 7.12, danno: 0.893, nodi: { vita: 0.875, danno: 1.25 }, tratti: { vita: 0.3, danno: 0.45 } },
       regina:      { vita: 20.7, danno: 0.665, nodi: { vita: 1.063, danno: 1.75 }, tratti: { vita: 0.3, danno: 0.45 } },
-      orologiaio:  { vita: 7.13, danno: 0.512, nodi: { vita: 1.438, danno: 2.188 }, tratti: { vita: 0.2, danno: 0.3 } },
+      orologiaio:  { vita: 3.57, danno: 0.512, nodi: { vita: 1.438, danno: 2.188 }, tratti: { vita: 0.2, danno: 0.3 } },
       astronoma:   { vita: 1.52, danno: 0.174, nodi: { vita: 1.563, danno: 2.563 }, tratti: { vita: 0.45, danno: 0.6 } },
-      suggeritore: { vita: 8.49, danno: 0.59, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.15, danno: 0.35 } },
+      suggeritore: { vita: 3.4, danno: 0.59, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.15, danno: 0.35 } },
       impresario:  { vita: 6.06, danno: 0.377, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.55 } },
-      avvocato:    { vita: 7.2, danno: 0.37, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.15, danno: 0.35 } },
+      avvocato:    { vita: 2.88, danno: 0.37, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.15, danno: 0.35 } },
       giudice:     { vita: 4.8, danno: 0.32, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.55 } },
     },
   },
@@ -1991,7 +1992,7 @@ const TESTI = {
     },
     cimitero: {
       nome: 'The Graveyard', breve: 'Graveyard', forza: 'Strength', testo: 'One grave for every guardian and boss. Beat them in the tower and theirs opens: their shade is waiting inside.',
-      ombra: 'Shade: {capo}', regola: 'Same moves as in the tower, but its strength is measured on your party: gear, levels and skill tree included. A fair fight, almost.', senzaBuff: 'No buffs and no gold. If you fall, you lose nothing.',
+      ombra: 'Shade: {capo}', regola: 'Same moves as in the tower, but its strength is measured on your party: gear, levels and skill tree included. Guardians are weaker.', senzaBuff: 'No buffs and no gold. If you fall, you lose nothing.',
       premioPrima: 'First win: {essenza} essence. After that, {poi} each time.', premio: 'Each win: {essenza} essence.', vinte: 'Times you beat this shade: {volte}.', sfida: 'Fight the shade',
       chiusa: 'Closed grave', chiusaTesto: 'Nobody in here yet. It opens when you beat its guest in the tower.', aperte: 'Open graves: {aperte} of {totale}.',
       uscita: 'The shade goes back to sleep', uscitaTesto: 'You bring back {essenza} essence.', sconfitta: 'The shade was stronger', sconfittaTesto: 'You lose nothing. It will be here whenever you want to try again.', ritorna: 'Back to the graveyard', inPalio: '{essenza} essence',
@@ -2669,7 +2670,7 @@ const TESTI = {
     },
     cimitero: {
       nome: 'Il cimitero', breve: 'Cimitero', forza: 'Forza', testo: 'Una tomba per ogni guardiano e boss. Batteteli nella torre e la loro si apre: dentro vi aspetta la loro ombra.',
-      ombra: 'Ombra: {capo}', regola: 'Stesse mosse che nella torre, ma la sua forza è misurata sul vostro party: contano gear, livelli e skill tree. Uno scontro alla pari, o quasi.', senzaBuff: 'Niente buff e niente oro. Se cadete non perdete nulla.',
+      ombra: 'Ombra: {capo}', regola: 'Stesse mosse che nella torre, ma la sua forza è misurata sul vostro party: contano gear, livelli e skill tree. I guardiani sono più deboli.', senzaBuff: 'Niente buff e niente oro. Se cadete non perdete nulla.',
       premioPrima: 'Prima vittoria: {essenza} essenza. Poi {poi} ogni volta.', premio: 'Ogni vittoria: {essenza} essenza.', vinte: 'Volte che avete battuto quest\'ombra: {volte}.', sfida: 'Affronta l\'ombra',
       chiusa: 'Tomba chiusa', chiusaTesto: 'Qui non c\'è ancora nessuno. Si apre quando battete il suo ospite nella torre.', aperte: 'Tombe aperte: {aperte} su {totale}.',
       uscita: 'L\'ombra torna a dormire', uscitaTesto: 'Riportate a casa {essenza} essenza.', sconfitta: 'L\'ombra era più forte', sconfittaTesto: 'Non perdete nulla. Quando volete riprovare è sempre qui.', ritorna: 'Torna al cimitero', inPalio: '{essenza} essenza',
