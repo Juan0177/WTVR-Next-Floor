@@ -118,6 +118,26 @@ test('chi ha braci addosso colpisce più piano, come previsto: una si è già sp
   assert.equal(pv - lui.pv, prevista.danno);
 });
 
+test('le braci indeboliscono di più i colpi contro tutti e quelli forti; con il tank in piedi i forti restano interi', () => {
+  const { braci } = G, { schema } = DATI.nemici.scheletro, prima = schema.slice();
+  const prova = (azione, meno, compagni, cade) => {
+    const { s, n, lui, pietra } = scontro({ compagni });
+    s.nemici = [n]; lui.guardia = 0; lui.pv = lui.pvMax = 5000; n.braci = 3;
+    if (cade) pietra.pv = 0;
+    schema.splice(0, schema.length, azione);
+    const { prevista } = agisci(s, n, 40);
+    assert.equal(prevista.colpi.find(c => c.id === 'lui').danno, Math.round(40 * DATI.azioniNemici[azione].molt * (1 - 2 * meno)));
+    assert.equal(5000 - lui.pv, prevista.colpi.find(c => c.id === 'lui').danno);
+  };
+  const conRocco = ['pietra', 'fuochista'];
+  try {
+    for (const compagni of [undefined, conRocco]) { prova('attacco', braci.fiacca, compagni); prova('lancioSchegge', braci.fiaccaTutti, compagni); }
+    prova('duello', braci.fiaccaForti);
+    prova('duello', 0, conRocco);
+    prova('duello', braci.fiaccaForti, conRocco, true);
+  } finally { schema.splice(0, schema.length, ...prima); }
+});
+
 test('il vetro dimezza le braci, che non ne rompono; con Vetro rovente passano intere', () => {
   for (const buff of [[], ['vetroRovente']]) {
     const { s, n, fuochista: f } = scontro({ regione: 'castello', buff });

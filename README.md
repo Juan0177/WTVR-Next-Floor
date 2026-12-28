@@ -38,7 +38,7 @@ Sono tutti nell'oggetto `DATI`, all'inizio di `prototipo/index.html`:
 | Vita, attacco e velocità di John, Jane, della Sacerdotessa, del Guardiano di pietra, della Gladiatrice e del Fuochista | `personaggi` |
 | Danni, costi ed effetti delle skill | `skill` e `passive` |
 | Danno, effetti e costo in energia delle ulti: Fuoco incrociato, Tempesta d'acciaio, Schiena contro schiena e Ora o mai più di John e Jane, Alba della Sacerdotessa, Frana del Guardiano di pietra, Tocca a me della Gladiatrice, Divampa del Fuochista | `ulti`, e `energiaPropria` in `generali` per quanto si caricano le ultime quattro |
-| Braci del Fuochista: quante ne porta un nemico, quanto bruciano, quanto indeboliscono chi le ha addosso | `braci` in `generali`; quante ne accende ogni mossa è in `skill`, `passive` e `ulti` |
+| Braci del Fuochista: quante ne porta un nemico, quanto bruciano, quanto indeboliscono i colpi normali, contro tutti e forti di chi le ha addosso | `braci` in `generali`; quante ne accende ogni mossa è in `skill`, `passive` e `ulti` |
 | Vita, attacco, velocità, mosse e seconda fase dei nemici | `nemici` e `azioniNemici` |
 | Gruppi di nemici che possono uscire a ogni piano e loro forza, oro dei piani | `regioni` |
 | Calore dei nemici della Fucina | `caloreDanno`, `caloreMassimo` e `incandescente` in `generali`, `scalda` in `nemici` |
