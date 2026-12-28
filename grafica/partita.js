@@ -469,6 +469,7 @@ class Partita {
     this.diTurno = ev.id;
     const passato = this.turni[0]?.tra || 0;  // il tempo arriva al suo turno: tutti gli altri si avvicinano
     this.turni = this.turni.map(t => ({ ...t, tra: t.tra - passato }));
+    this.round = this.turni[0]?.round ?? this.round;   // il numero in alto cambia appena si passa la bandierina
     this.stanza.guarda(this.vista.get(ev.id).lato);
     this.pannello.disegna();
     return this.stanza.pausa(D.tempi.turno);

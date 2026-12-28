@@ -48,3 +48,10 @@ test('il riquadro dei buff non fa più da pausa', () => {
   S.rifai();
   assert.deepEqual(S.corpo.pulsanti.map(b => b.t), [S.partita.t('grafica.continua')]);
 });
+test('barra dei turni: la bandierina sta dove finisce un round, mai prima di chi agisce ora', () => {
+  const P = Object.create(Pannello.Pannello.prototype), fini = (...round) => P.finiRound(round.map(round => ({ round }))).map(f => [f.round, f.i]);
+  assert.deepEqual(fini(3, 3, 3, 4, 4), [[4, 3]]);
+  assert.deepEqual(fini(3, 4, 4, 5), [[4, 1], [5, 3]]);
+  assert.deepEqual(fini(3, 3), []);
+  assert.deepEqual(fini(), []);
+});

@@ -337,12 +337,28 @@ test('testi: le due lingue hanno le stesse chiavi e gli stessi segnaposto', () =
 
 test('Freccia gelida: il numero del nemico sulla barra dei turni sale di quanto dice il ritardo', () => {
   const s = scontro(con(), 'lei'), n = unNemico(s), prima = R.barraTurni(s);
-  assert.deepEqual(prima[0], { id: 'lei', tra: 0 });
+  assert.deepEqual(prima[0], { id: 'lei', tra: 0, round: 1 });
   assert.deepEqual(prima.slice(1).map(t => t.id), R.prossimeAzioni(s));
   const { turni } = R.esegui(s, 'frecciaGelida', n.id).find(e => e.tipo === 'ritardo');
   const quando = barra => barra.find(t => t.id === n.id).tra;
   assert.equal(Math.round(quando(turni) - quando(prima)), DATI.skill.frecciaGelida.ritardo);
   assert.equal(turni.length, prima.length);
+});
+
+test('la barra dei turni dice in quale round cade ogni turno, ed è quello che poi arriva', () => {
+  const G = DATI.generali, visti = new Set();
+  for (let seme = 1; seme <= 30; seme++) {
+    const s = scontro(con(), 'lei', 1, seme);
+    for (let mosse = 0; mosse < 12 && ['azione', 'avanza'].includes(s.fase); mosse++) {
+      const barra = R.barraTurni(s), ora = R.round(s);
+      for (const t of barra) assert.equal(t.round, Math.max(1, Math.ceil((s.tempo + t.tra) / G.durataRound - 1e-6)));
+      assert.ok(barra.every((t, i) => !i || t.round >= barra[i - 1].round), 'i round vanno in ordine');
+      if (s.fase === 'azione') { assert.equal(barra[0].round, ora); R.esegui(s, s.attore === 'lui' ? 'fendente' : 'freccia', unNemico(s).id); continue; }
+      R.avanza(s);
+      if (['azione', 'avanza'].includes(s.fase)) { assert.equal(R.round(s), barra[0].round); visti.add(barra[0].round); }
+    }
+  }
+  assert.ok(visti.has(1) && visti.has(2), [...visti].join());
 });
 
 // Di quanti posti si sposta davvero la prossima azione di id, dalla barra di prima a quella che viaggia con l'evento

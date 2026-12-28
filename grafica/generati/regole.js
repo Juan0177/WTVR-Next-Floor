@@ -2725,8 +2725,9 @@ function creaRegole(D) {
     return ordine;
   }
   const prossimeAzioni = (s, quante = G.azioniInBarra) => prossimiTurni(s, quante).map(t => t.id);
-  // La barra dei turni: chi agisce ora, se c'è, e chi viene dopo
-  const barraTurni = s => (s.attore ? [{ id: s.attore, tra: 0 }, ...prossimiTurni(s, G.azioniInBarra)] : prossimiTurni(s, G.azioniInBarra + 1));
+  // La barra dei turni: chi agisce ora, se c'è, e chi viene dopo. round: in quale round cade quel turno
+  const barraTurni = s => (s.attore ? [{ id: s.attore, tra: 0 }, ...prossimiTurni(s, G.azioniInBarra)] : prossimiTurni(s, G.azioniInBarra + 1))
+    .map(t => ({ ...t, round: round(s, s.tempo + t.tra) }));
   // Quanti turni vengono prima del prossimo di id
   function posto(fila, id) {
     const copia = fila.map(u => ({ ...u }));
