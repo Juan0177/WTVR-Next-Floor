@@ -41,8 +41,9 @@ const DATI = {
     incandescente: 1.25,       // danni subiti da un nemico con il calore al massimo
     pesoRegione: 2,            // i buff della regione in cui si è escono con questo peso, gli altri con peso 1
     // Livelli, uno per personaggio: ogni livello dopo il primo aggiunge "crescita" ad attacco, vita, cure e scudi. Danni e cure fissi seguono la media della squadra.
-    // costi: medaglie per i livelli 2, 3, 4... Si sale fino al "livelloMassimo" più alto tra le regioni aperte
-    livelli: { crescita: 0.15, costi: [4, 6, 8, 10, 14, 18, 22, 26, 30, 40, 50, 60, 70, 80, 100, 120, 140, 160, 180] },
+    // Si sale in due modi. costi: medaglie per i livelli 2, 3, 4..., fino al "livelloMassimo" più alto tra le regioni aperte.
+    // esperienza: quanta ne dà a tutta la squadra ogni nemico sconfitto nella torre, fino al "livelloMassimo" di quella regione; gli evocati non ne danno. soglie: quanta ne serve per i livelli 2, 3, 4...
+    livelli: { crescita: 0.15, esperienza: { nemico: 1, capo: 8 }, soglie: [10, 14, 18, 22, 22, 22, 24, 24, 26, 32, 38, 44, 48, 54, 60, 64, 66, 70, 74], costi: [4, 6, 8, 10, 14, 18, 22, 26, 30, 40, 50, 60, 70, 80, 100, 120, 140, 160, 180] },
     // Livelli delle skill: ogni livello dopo il primo aggiunge "crescita" ai loro danni, alle cure e alla Benedizione. Chi si difende subisce il danno che resta diviso per quella crescita.
     // costi: pergamene per i livelli 2, 3, 4... Una skill sale di un livello ogni "ogni" livelli del suo personaggio
     livelliSkill: { crescita: 0.04, ogni: 2, costi: [4, 10, 14, 18, 45, 60, 90, 110, 130] },
@@ -349,7 +350,7 @@ const DATI = {
   // oroPiani: oro a fine piano, dal piano 1 al 10. oroOndata: oro della prima ondata nei Sotterranei.
   // A ogni piano esce a caso uno dei gruppi: 3 nemici al massimo, 4 dalla regione in cui si entra in cinque.
   // forza: di quanto moltiplicare vita e danni di tutti i nemici di qui, sopra a quelli del loro gruppo.
-  // livelloMassimo: fin dove si sale di livello da quando è aperta. materiali: quanti ne dà ogni piano la prima volta che lo si supera, e la prima ondata dei Sotterranei ogni volta. fissi: quanto valgono in più qui il fuoco, i danni e le cure dei buff, che le armi non rinforzano.
+  // livelloMassimo: fin dove si sale di livello, con le medaglie da quando è aperta e sconfiggendo i nemici di qui. materiali: quanti ne dà ogni piano la prima volta che lo si supera, e la prima ondata dei Sotterranei ogni volta. fissi: quanto valgono in più qui il fuoco, i danni e le cure dei buff, che le armi non rinforzano.
   // vita e danno moltiplicano i valori base di tutti i nemici del gruppo. torre: quanto in più valgono in quel piano salendo la torre, non nei Sotterranei. pubblico: c'è il favore, e un gruppo può dire da quanto parte
   regioni: {
     cripta: {
@@ -1099,7 +1100,7 @@ const DATI = {
   },
 
   // Da alzare quando cambia la forma del salvataggio, aggiungendo il passaggio in "conversioni" (nelle REGOLE)
-  versioneSalvataggio: 24,
+  versioneSalvataggio: 25,
 
   // Tempi delle animazioni in millisecondi (con x2 si dimezzano)
   tempi: { turno: 260, azione: 420, danno: 380, stato: 200, spostamento: 520, morte: 320, autoPausa: 350, moltiplicatoreVeloce: 2 },
@@ -1591,8 +1592,9 @@ const TESTI = {
     },
     materiali: {
       medaglie: 'Medals', pergamene: 'Scrolls', quanti: { medaglie: '{numero} medals', pergamene: '{numero} scrolls' }, tutti: '{medaglie} medals and {pergamene} scrolls',
-      titolo: 'Levels', testo: 'Medals raise a character, scrolls raise one skill. The tower gives them only the first time you clear a floor, the Undercroft every time.',
+      titolo: 'Levels', testo: 'Characters level up by defeating enemies in the tower, up to the highest level of each region, or with medals. Scrolls raise one skill. The tower gives medals and scrolls only the first time you clear a floor, the Undercroft every time.',
       primaVolta: 'First time on this floor: +{medaglie} medals, +{pergamene} scrolls.', trovati: 'Medals and scrolls, first time',
+      esperienza: 'Experience {adesso}/{soglia}', saliti: 'Level up! {elenco}', salito: '{chi} {livello}', capZona: 'Highest level here: {livello}',
       livello: 'Level {livello}', alza: 'Level up: {costo}', manca: '{costo}, you have {numero}', massimo: 'Highest level',
       bloccoRegione: 'Finish {regione} to go higher', bloccoLivello: 'Level up {chi} first',
     },
@@ -2129,8 +2131,9 @@ const TESTI = {
     },
     materiali: {
       medaglie: 'Medaglie', pergamene: 'Pergamene', quanti: { medaglie: '{numero} medaglie', pergamene: '{numero} pergamene' }, tutti: '{medaglie} medaglie e {pergamene} pergamene',
-      titolo: 'Livelli', testo: 'Le medaglie alzano un personaggio, le pergamene una sua skill. La torre le dà solo la prima volta che superi un piano, i Sotterranei ogni volta.',
+      titolo: 'Livelli', testo: 'I personaggi salgono sconfiggendo i nemici della torre, fino al livello massimo di ogni zona, oppure con le medaglie. Le pergamene alzano una skill. La torre dà medaglie e pergamene solo la prima volta che superi un piano, i Sotterranei ogni volta.',
       primaVolta: 'Prima volta su questo piano: +{medaglie} medaglie, +{pergamene} pergamene.', trovati: 'Medaglie e pergamene, prima volta',
+      esperienza: 'Esperienza {adesso}/{soglia}', saliti: 'Salgono di livello: {elenco}', salito: '{chi} {livello}', capZona: 'Livello massimo qui: {livello}',
       livello: 'Livello {livello}', alza: 'Alza: {costo}', manca: '{costo}, ne hai {numero}', massimo: 'Livello più alto',
       bloccoRegione: 'Finisci {regione} per salire ancora', bloccoLivello: 'Prima alza {chi}',
     },
@@ -2462,12 +2465,12 @@ function creaRegole(D) {
     const s = { seme: seme | 0, regione, ondata, tomba, misura: null, piano: 0, gruppo: 0, buff: [], potenziati: [], offerta: [], strade: [], premio: null, ripartenza: null, roundPrecedenti: 0, contatore: 0,
                 nemici: [], punti: 0, energia: 0, intesa: 0, basePotenziata: false, tempo: 0, attore: null, fase: 'avanza', parata: null, contro: null,
                 favore: 0, reazione: 0, noia: 0, bis: false, trono: null, allineati: false, prove: p.prove, ulti: p.ulti,
-                nodi: [...p.nodi], tratti: [...p.tratti], livelliSkill: Object.fromEntries(Object.entries(D.personaggi).flatMap(([id, d]) => d.skill.map(k => [k, livelloSkill(p, id, k)]))), scalati: { ...p.scalati }, trovati: null, vinti: { ...p.vinti }, completate: { ...p.completate }, ombre: { ...p.ombre }, uniciPresi: uniciPresi(p),
-                guadagni: { oroNemici: 0, oroPiani: 0, oroUnici: 0, oroOndate: 0, essenzaCapi: 0, essenzaBuff: 0, essenzaOmbre: 0, lacrime: 0, medaglie: 0, pergamene: 0, pezzo: null }, incassato: { oro: 0, essenza: 0, lacrime: 0, medaglie: 0, pergamene: 0 } };
+                nodi: [...p.nodi], tratti: [...p.tratti], livelliSkill: Object.fromEntries(Object.entries(D.personaggi).flatMap(([id, d]) => d.skill.map(k => [k, livelloSkill(p, id, k)]))), scalati: { ...p.scalati }, trovati: null, saliti: [], vinti: { ...p.vinti }, completate: { ...p.completate }, ombre: { ...p.ombre }, uniciPresi: uniciPresi(p),
+                guadagni: { oroNemici: 0, oroPiani: 0, oroUnici: 0, oroOndate: 0, essenzaCapi: 0, essenzaBuff: 0, essenzaOmbre: 0, lacrime: 0, medaglie: 0, pergamene: 0, esperienza: 0, pezzo: null }, incassato: { esperienza: 0, oro: 0, essenza: 0, lacrime: 0, medaglie: 0, pergamene: 0 } };
     const riparte = daGuardiano && p.ripartenza;
     s.eroi = (riparte ? [...idProtagonisti, ...compagniRipartenza(p)] : squadra(p)).map(id => {
       const basi = statisticheBase(p, id), livello = livelloEroe(p, id), { vita, ...resto } = alLivello(basi, livello);
-      return { id, tipo: id, lato: 'eroi', livello, effetto: effettoDi(p, id), energia: 0, energiaMassima: energiaPropriaMassima(p.nodi, id), pv: vita, pvMax: vita, basi, ...senzaEffetti, ...resto };
+      return { id, tipo: id, lato: 'eroi', livello, esperienza: p.esperienza[id], effetto: effettoDi(p, id), energia: 0, energiaMassima: energiaPropriaMassima(p.nodi, id), pv: vita, pvMax: vita, basi, ...senzaEffetti, ...resto };
     });
     if (tomba) s.misura = tomba === PROVA ? misuraProva(s) : misuraOmbra(s, tomba);
     if (!riparte) {
@@ -2501,6 +2504,25 @@ function creaRegole(D) {
     if (!m.medaglie && !m.pergamene) return;
     s.trovati = m;
     for (const k of MATERIALI) s.guadagni[k] += m[k];
+  }
+
+  // A fine piano, vinto o perso, chi ha abbastanza esperienza sale; chi è in piedi guadagna subito la vita in più. saliti: chi è salito in questo piano, e a che livello
+  function sali(s, ev) {
+    s.saliti = [];
+    for (const e of s.eroi) {
+      const { livello, esperienza } = conEsperienza(e, s.regione), sale = livello > e.livello;
+      Object.assign(e, { livello, esperienza });
+      if (!sale) continue;
+      const { vita, ...resto } = alLivello(e.basi, livello);
+      Object.assign(e, resto, { pvMax: vita, pv: e.pv > 0 ? e.pv + vita - e.pvMax : 0 });
+      s.saliti.push({ id: e.id, livello });
+    }
+    if (s.saliti.length) ev.push({ tipo: 'livello', saliti: copia(s.saliti) });
+  }
+  function perde(s, ev) {
+    s.fase = 'sconfitta';
+    ev.push({ tipo: 'sconfitta' });
+    if (!s.ondata && !s.tomba) sali(s, ev);
   }
 
   // strada: quella scelta per arrivarci, se in quella regione ci sono
@@ -2699,8 +2721,7 @@ function creaRegole(D) {
       s.tempo = G.furia.fine * G.durataRound;
       ev.push({ tipo: 'crollo' });
       for (const e of vivi(s.eroi)) cambia(ev, e, { ...senzaEffetti, pv: 0 }, 'morte');
-      s.fase = 'sconfitta';
-      ev.push({ tipo: 'sconfitta' });
+      perde(s, ev);
       return ev;
     }
     for (const x of inCampo) x.attesa -= dt;
@@ -2815,8 +2836,7 @@ function creaRegole(D) {
       if (e) { e.attesa = 0; spostato(s, ev, 'anticipo', e); }
     }
     if (!vivi(s.eroi).length) {
-      s.fase = 'sconfitta';
-      ev.push({ tipo: 'sconfitta' });
+      perde(s, ev);
     } else if (dopo === 'azione' && attore.pv <= 0) {   // una ulti nel suo turno, e il contrattacco l'ha fatto cadere: il turno è perso
       s.attore = null;
       s.fase = 'avanza';
@@ -2832,8 +2852,7 @@ function creaRegole(D) {
     s.attore = null;
     if (!vivi(s.nemici).length) return fineScontro(s, ev);
     if (!vivi(s.eroi).length) {
-      s.fase = 'sconfitta';
-      ev.push({ tipo: 'sconfitta' });
+      perde(s, ev);
       return;
     }
     s.fase = 'avanza';
@@ -2858,6 +2877,7 @@ function creaRegole(D) {
     if (!s.ondata) {
       s.guadagni.oroPiani += D.regioni[s.regione].oroPiani[s.piano - 1];
       trovaMateriali(s);
+      sali(s, ev);
     }
     if (s.piano >= pianiDi(s.regione).length) {
       premioFinale(s);
@@ -2897,7 +2917,9 @@ function creaRegole(D) {
   }
   function premioNemico(s, n) {
     if (n.evocato || s.ondata || s.tomba) return;   // nei Sotterranei conta solo il bottino, nel cimitero il premio dell'ombra
-    const { oroNemici, essenzaCapi, parteRipetuta } = D.guadagni;
+    const { oroNemici, essenzaCapi, parteRipetuta } = D.guadagni, { nemico, capo } = G.livelli.esperienza, quanta = essenzaCapi[n.tipo] ? capo : nemico;
+    s.guadagni.esperienza += quanta;
+    for (const e of s.eroi) e.esperienza += quanta;
     s.guadagni.oroNemici += oroNemici[n.tipo];
     if (!essenzaCapi[n.tipo]) return;
     s.guadagni.essenzaCapi += Math.round(essenzaCapi[n.tipo] * (s.vinti[n.tipo] ? parteRipetuta : 1));
@@ -4190,6 +4212,7 @@ function creaRegole(D) {
       gear: Object.fromEntries(Object.keys(D.gear).map(id => [id, 0])),
       tempra: Object.fromEntries(Object.keys(D.personaggi).map(e => [e, 0])),
       livelli: Object.fromEntries(Object.keys(D.personaggi).map(e => [e, 1])),
+      esperienza: Object.fromEntries(Object.keys(D.personaggi).map(e => [e, 0])),   // verso il prossimo livello
       livelliSkill: {},   // skill -> livello: chi manca è al primo
       scalati: Object.fromEntries(idRegioni.map(id => [id, 0])),       // il piano più alto superato in ogni regione: fin lì medaglie e pergamene sono già state prese
       effetti: {},   // effetti dei critici scelti, per personaggio: chi manca ha quello di base
@@ -4255,6 +4278,14 @@ function creaRegole(D) {
   const MATERIALI = ['medaglie', 'pergamene'];
   // Chi non si è ancora unito arriverà al livello più basso tra John e Jane
   const livelloEroe = (p, eroe) => (disponibile(p, eroe) ? p.livelli[eroe] : Math.max(p.livelli[eroe], Math.min(...idProtagonisti.map(id => p.livelli[id]))));
+  // Dove porta l'esperienza presa in quella regione: ogni livello si prende la sua soglia. Al livello massimo della regione non se ne accumula
+  function conEsperienza({ livello, esperienza }, regione) {
+    const { soglie } = G.livelli, massimo = D.regioni[regione].livelloMassimo || 1;
+    for (; livello < massimo && esperienza >= soglie[livello - 1]; livello++) esperienza -= soglie[livello - 1];
+    return { livello, esperienza: livello < massimo ? esperienza : 0 };
+  }
+  // Quanta ne ha e quanta ne serve per il prossimo livello, null se nelle regioni aperte non può salire
+  const versoLivello = (p, eroe) => (disponibile(p, eroe) && livelloEroe(p, eroe) < massimoEroi(p) ? { adesso: p.esperienza[eroe], soglia: G.livelli.soglie[livelloEroe(p, eroe) - 1] } : null);
   const massimoEroi = p => Math.max(1, ...regioniAperte(p).map(id => D.regioni[id].livelloMassimo || 1));
   const massimoSkill = livello => Math.max(1, Math.floor(livello / G.livelliSkill.ogni));   // con il personaggio a quel livello
   const livelloSkill = (p, eroe, id) => (D.personaggi[eroe].skill.includes(id) && p.livelliSkill[id]) || 1;
@@ -4473,13 +4504,16 @@ function creaRegole(D) {
     if (!sfidabile(p, tipo)) return null;
     return Object.assign(nuovaRun(seme, p, false, postoCapo(tipo).regione, 0, tipo), { ripartenza: copia(p.ripartenza) });
   }
-  const totaleGuadagni = s => ({ oro: s.guadagni.oroNemici + s.guadagni.oroPiani + s.guadagni.oroUnici + s.guadagni.oroOndate, essenza: s.guadagni.essenzaCapi + s.guadagni.essenzaBuff + s.guadagni.essenzaOmbre, lacrime: s.guadagni.lacrime, medaglie: s.guadagni.medaglie, pergamene: s.guadagni.pergamene });
+  const totaleGuadagni = s => ({ oro: s.guadagni.oroNemici + s.guadagni.oroPiani + s.guadagni.oroUnici + s.guadagni.oroOndate, essenza: s.guadagni.essenzaCapi + s.guadagni.essenzaBuff + s.guadagni.essenzaOmbre, lacrime: s.guadagni.lacrime, medaglie: s.guadagni.medaglie, pergamene: s.guadagni.pergamene, esperienza: s.guadagni.esperienza });
   function incassa(p, s) {
     const tot = totaleGuadagni(s);
     p.oro += tot.oro - s.incassato.oro;
     p.essenza += tot.essenza - s.incassato.essenza;
     for (const k of MATERIALI) p.materiali[k] += tot[k] - s.incassato[k];
     if (tot.lacrime) p.lacrime[s.tomba] += tot.lacrime - s.incassato.lacrime;
+    // Si somma a quello che c'è: intanto al villaggio si può essere saliti con le medaglie
+    const imparato = tot.esperienza - s.incassato.esperienza;
+    if (imparato) for (const { id } of s.eroi) ({ livello: p.livelli[id], esperienza: p.esperienza[id] } = conEsperienza({ livello: p.livelli[id], esperienza: p.esperienza[id] + imparato }, s.regione));
     s.incassato = tot;
     if (s.guadagni.pezzo) p.gear[s.guadagni.pezzo] = 1;
     p.scalati = { ...s.scalati };
@@ -4512,7 +4546,7 @@ function creaRegole(D) {
       const valida = inCorso(s) && !!piano && s.prove === p.prove && ondate && cimitero && simile(s, modello, ['attore', 'ripartenza', 'trono', 'parata', 'contro', 'tomba', 'misura', 'premio', 'trovati']) && simile(s.ombre, modello.ombre, []) &&
         ultiCondivise.includes(s.ulti) && noti(s.buff, D.buff) && noti(s.potenziati, D.buff) && noti(s.offerta, D.buff) && noti(s.nodi, D.nodi) && noti(s.tratti, D.tratti) &&
         simile(s.guadagni, modello.guadagni, ['pezzo']) && s.guadagni.pezzo === null && simile(s.incassato, modello.incassato, []) && simile(s.vinti, modello.vinti, []) && simile(s.completate, modello.completate, []) &&
-        s.eroi.length === modello.eroi.length && simile(s.livelliSkill, modello.livelliSkill, []) && simile(s.scalati, modello.scalati, []) && s.eroi.every((e, i) => e.id === modello.eroi[i].id && e.livello >= 1 && simile(e, modello.eroi[i], [])) &&
+        s.eroi.length === modello.eroi.length && simile(s.livelliSkill, modello.livelliSkill, []) && simile(s.scalati, modello.scalati, []) && s.eroi.every((e, i) => e.id === modello.eroi[i].id && e.livello >= 1 && e.esperienza >= 0 && simile(e, modello.eroi[i], [])) &&
         [...s.nemici, ...(s.trono ? [s.trono] : [])].every(n => Object.hasOwn(D.nemici, n.tipo) && simile(n, modello.nemici[0], ['lettera']) && modello.eroi.some(e => e.id === n.mira)) &&
         (s.fase === 'percorso') === s.strade.length > 0 && s.strade.every(x => (x.premio === null || premi.includes(x.premio)) && (x.gruppo === null || !!pianiDi(s.regione)[s.piano]?.gruppi?.[x.gruppo])) && (s.premio === null || premi.includes(s.premio)) &&
         (s.fase === 'riposo') === !!piano.riposo && (s.fase !== 'buff' || s.offerta.length > 0) &&
@@ -4521,7 +4555,7 @@ function creaRegole(D) {
         (s.contro ? s.fase === 'parata' && ['avanza', 'azione'].includes(s.contro.dopo) && s.contro.da.length > 0 && s.contro.chi.length > 0 && s.contro.da.every(id => vivi(s.nemici).some(n => n.id === id)) && s.contro.chi.every(id => s.eroi.some(e => e.id === id)) &&
           (s.contro.dopo === 'avanza' || vivi(s.eroi).some(e => e.id === s.attore)) : true) && s.eroi.every(e => e.effetto === '' || Object.hasOwn(EC.lista, e.effetto)) &&
         (s.fase === 'parata' ? (!!s.contro || vivi(s.nemici).some(n => n.id === s.attore && daParare(s, n))) && simile(s.parata, nuovaBarra(modello), []) && s.parata.velocita > 0 : s.parata === null);
-      if (!valida) return null;
+      if (!valida || !s.saliti.every(x => s.eroi.some(e => e.id === x.id) && Number.isInteger(x.livello))) return null;
       s.ripartenza = copia(p.ripartenza);     // è la stessa dei progressi, già controllata
       if (lotta) for (const n of vivi(s.nemici)) intenzione(s, n);
       return s;
@@ -4579,6 +4613,8 @@ function creaRegole(D) {
       return { ...v, nodi: [], ulti: ultiCondivise[0], rimborso, essenza: v.essenza + rimborso,
                ripartenza: x && { ...x, energie: Object.fromEntries(Object.entries(x.energie || {}).map(([id, n]) => [id, Math.min(n, energiaPropriaMassima([], id))])) } };
     },
+    // la 25 rimette l'esperienza, una per personaggio
+    24: v => ({ ...v, esperienza: {} }),
   };
   const conversioniRun = {
     1: s => ({ ...s, eroi: s.eroi.map(e => ({ scudo: 0, benedetto: 0, curaLuce: 0, scudoMassimo: 0, ...e })) }),
@@ -4624,6 +4660,7 @@ function creaRegole(D) {
       return { trovati: null, ...s, scalati: { ...p.scalati }, livelliSkill: nuovaRun(0).livelliSkill, guadagni: { ...zero, ...guadagni }, incassato: { ...zero, ...s.incassato }, eroi: s.eroi.map(e => ({ livello, ...e })) };
     },
     23: s => s,
+    24: s => ({ saliti: [], ...s, guadagni: { esperienza: 0, ...s.guadagni }, incassato: { esperienza: 0, ...s.incassato }, eroi: s.eroi.map(e => ({ esperienza: 0, ...e })) }),
   };
   // Restituisce { progressi, altro, run }, oppure null se il testo è rovinato o di una versione sconosciuta.
   // run è la run in corso, o null se non c'è o non si può riprendere: i progressi restano validi.
@@ -4653,6 +4690,7 @@ function creaRegole(D) {
       for (const id of idRegioni) p.scalati[id] = intero(v.scalati[id] ?? 0, pianiDi(id).length);
       for (const [e, { skill }] of Object.entries(D.personaggi)) {
         p.livelli[e] = Math.max(1, intero(v.livelli[e] ?? 1, G.livelli.costi.length + 1));
+        p.esperienza[e] = intero(v.esperienza[e] ?? 0);
         for (const id of skill) if (id in v.livelliSkill) p.livelliSkill[id] = Math.max(1, intero(v.livelliSkill[id], massimoSkill(p.livelli[e])));
       }
       for (const id of Object.keys(p.gear)) p.gear[id] = intero(v.gear[id] ?? 0, D.gear[id].livelli.length);
@@ -4696,7 +4734,7 @@ function creaRegole(D) {
     }
   }
 
-  return { MATERIALI, numeroProva, provaAperta, livelloEroe, livelloSkill, massimoEroi, massimoSkill, prossimoLivelloEroe, prossimoLivelloSkill, alzaEroe, alzaSkill, materialiPiano, piuSkill, piuMosse,
+  return { versoLivello, MATERIALI, numeroProva, provaAperta, livelloEroe, livelloSkill, massimoEroi, massimoSkill, prossimoLivelloEroe, prossimoLivelloSkill, alzaEroe, alzaSkill, materialiPiano, piuSkill, piuMosse,
            ritardabile, ladro, effettiAperti, effettoDi, scegliEffetto, camerinoAperto, cambiaEffetto, valoriEffetto, dannoCerone, toglieCura, dannoContro, controPrevisto, sinergieDi, valoriSinergia, nuoviProgressi, squadra, squadraPiena, postiCompagni, postoLibero, compagniRipartenza, disponibile, reclutaInArrivo, accogli, scegliRecluta, lasciaRecluta, runDiProva, compagno, coppia, previsioni, inPericolo, costoDi, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, portaGear, lastreMassime, scudoMassimo, barreDi, esitoColpo, dannoIntero, livelloMassimo, livelloInVendita, prossimoLivello, forgiaAperta, criticoDi, prossimaTempra, tempra, compra, equipaggia, rami, ramo, nodiVisibili, nodoPrecedente, nodoAperto, sbloccabile, sblocca, valoreNodi, rimborsa, haTratto, stregaAperta, trattiDi, prezzoTratto, prossimoTratto, bloccoTratto, svegliaTratto, valoreTratti, rimborsaTratti, fonte, lacrimePer, lacrimeOmbra, donoStrega, valoriTratto, daMaledire, costoVita,
            PROVA, sfidabile, tombe, postoCapo, cimiteroAperto, tombaAperta, premioOmbra, iniziaOmbra,
            regioneOndate, iniziaOndate, bottino, aumentoOndata, raddoppia, esciOndate, iniziaRun, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, qualeTesto, valoriNodo, unici, uniciDi, uniciPresi,

@@ -112,6 +112,7 @@ class Partita {
     this.salva();
     this.piano();
   }
+  testoSaliti(saliti) { return this.t('materiali.saliti', { elenco: saliti.map(({ id, livello }) => this.t('materiali.salito', { chi: this.nomeEroe(id), livello })).join(', ') }); }
   testoBottino(b = R.bottino(this.stato)) { return this.t(b.medaglie ? 'ondate.oroMateriali' : 'ondate.oro', Object.fromEntries(['oro', ...R.MATERIALI].map(k => [k, this.breve(b[k] || 0)]))); }
   // La prima volta in una zona: la stanza senza nemici e una breve scena, poi il piano comincia
   async introduce(regione) {
@@ -780,6 +781,7 @@ class Partita {
   ev_energia(ev) { this.energia = ev.energia; this.pannello.disegna(); }
   ev_energiaPropria() { this.pannello.disegna(); }
   ev_intesa(ev) { this.intesa = ev.intesa; this.pannello.disegna(); }
+  ev_livello(ev) { Effetti.fai('livello'); this.dico(() => this.testoSaliti(ev.saliti)); this.pannello.disegna(); return this.stanza.pausa(D.tempi.azione * 3); }
   ev_favore(ev) {
     this.favore = ev.favore;
     this.dico(() => this.t(ev.su ? 'ui.favoreSu' : 'ui.favoreGiu', { favore: segno(ev.favore) }));
