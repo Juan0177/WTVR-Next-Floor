@@ -144,9 +144,9 @@ const ASPETTO = {
      "minimo" è lo spazio che serve per farci stare tutto, "massimo" quello oltre il quale restano i bordi. In mezzo la schermata
      si allarga: "disponi" riceve lo spazio vero e dice dove sta ogni cosa.
      inquadra: quale punto della stanza finisce nell'angolo in alto a sinistra.
-     posti: dove poggiano i piedi, in punti della stanza e non dello schermo. nemici: le posizioni quando sono 1, 2 o 3.
-       Un compagno che non è in "eroi" sta al posto di uno che non è venuto: dell'ultimo dell'elenco, se può
-     eroi: "in" 2, 3 o 4 personaggi. comandi: ciò che si sposta per fare posto alle loro schede.
+     posti: dove poggiano i piedi, in punti della stanza e non dello schermo. nemici: le posizioni quando sono 1, 2, 3 o 4.
+       Un compagno che non è in "eroi" sta al posto di uno che non è venuto, cominciando dall'ultimo dell'elenco. "quinto" si usa solo in cinque
+     eroi: "in" 2, 3, 4 o 5 personaggi. comandi: ciò che si sposta per fare posto alle loro schede.
      qte: l'angolo in alto a sinistra del richiamo delle ulti e quanto può essere largo, per non finire sotto alle intenzioni di un boss.
      titolo: terra è dove comincia il prato, torre il centro della porta; eroi: quanto distano da lì; borgo: le case, l'albero e i festoni, sempre contati dalla porta;
              logo: centro e cima; menu: i pulsanti
@@ -158,18 +158,21 @@ const ASPETTO = {
         const piu = alto - 360, l = Math.min(largo, 840), s = Math.floor((largo - l) / 2), e = l - 640;   // s: margine ai lati dei comandi; e: quanto si allargano
         const eroe = 166 + Math.floor(e / 4), skill = 108 + Math.floor(e / 5), k = s + eroe + 10, u = k + skill * 3 + 14;
         const mezza = 101 + Math.floor(e / 6), corta = 97 + Math.floor(e / 5), k4 = s + mezza * 2 + 14, u4 = k4 + corta * 3 + 14;   // in quattro: schede due a due, mosse più strette
+        const terza = 95 + Math.floor(e / 6), breve = 93 + Math.floor(e / 5), k5 = s + terza * 2 + 12, u5 = k5 + breve * 3 + 13;   // in cinque: tre file basse, e più posto per tre ulti personali
         const mosse = (x, l) => ({ posti: [0, 1, 2].map(i => [x + i * (l + 4), 300 + piu]), largo: l, alto: 57 });
         return {
           largo, alto, inquadra: [-Math.floor((largo - 640) / 2), -piu],
-          posti: { eroi: { lui: [236, 226], lei: [156, 210], chierica: [84, 224], pietra: [304, 214] },
-                   nemici: [[[470, 222]], [[420, 226], [552, 212]], [[384, 228], [488, 206], [586, 226]]],
+          posti: { eroi: { lui: [236, 226], lei: [156, 210], chierica: [84, 224], quinto: [32, 208], pietra: [304, 214] },
+                   nemici: [[[470, 222]], [[420, 226], [552, 212]], [[384, 228], [488, 206], [586, 226]], [[374, 230], [450, 204], [526, 230], [600, 204]]],
                    capo: [486, 210], trono: [592, 197], evocati: [[380, 228], [586, 228]] },
           cima: 0, scena: 249 + piu,          // la stanza si vede tra queste due altezze
           turni: [4, 4], favore: [4, 44], round: [221, 8], buff: [largo - 266, 4, 82, 28], tasti: 4,
           messaggio: { x: s + 7, y: 253 + piu, largo: l - 14, righe: 2 },
           eroi: { in2: { posti: [282, 320].map(y => [s + 4, y + piu]), largo: eroe, alto: 36 }, in3: { posti: [282, 307, 332].map(y => [s + 4, y + piu]), largo: eroe, alto: 24 },
                   in4: { posti: [0, 1, 2, 3].map(i => [s + 4 + (i % 2) * (mezza + 2), (i < 2 ? 282 : 320) + piu]), largo: mezza, alto: 36,
-                         comandi: { punti: [k4 + 2, 285 + piu], intesa: u4 - 6, skill: mosse(k4, corta), ulti: [u4, 282 + piu, s + l - 4 - u4, 75] } } },
+                         comandi: { punti: [k4 + 2, 285 + piu], intesa: u4 - 6, skill: mosse(k4, corta), ulti: [u4, 282 + piu, s + l - 4 - u4, 75] } },
+                  in5: { posti: [0, 1, 2, 3, 4].map(i => [s + 4 + (i % 2) * (terza + 2), 282 + Math.floor(i / 2) * 25 + piu]), largo: terza, alto: 24,
+                         comandi: { punti: [k5 + 2, 285 + piu], intesa: u5 - 5, skill: mosse(k5, breve), ulti: [u5, 282 + piu, s + l - 4 - u5, 75] } } },
           punti: [k + 2, 285 + piu], intesa: u - 6,   // intesa: il suo bordo destro
           skill: mosse(k, skill),
           ulti: [u, 282 + piu, s + l - 4 - u, 75],
@@ -191,14 +194,16 @@ const ASPETTO = {
         const croce = s + 98 + Math.floor((l - 360) / 6);
         return {
           largo, alto, inquadra: [140 - Math.floor((largo - 360) / 2), giu - piu - 40],
-          posti: { eroi: { lui: [312, 362], lei: [240, 344], chierica: [182, 366], pietra: [386, 352] },
-                   nemici: [[[370, 262]], [[284, 262], [426, 240]], [[238, 252], [340, 276], [446, 248]]],
+          posti: { eroi: { lui: [312, 362], lei: [240, 344], chierica: [182, 366], quinto: [452, 368], pietra: [386, 352] },
+                   nemici: [[[370, 262]], [[284, 262], [426, 240]], [[238, 252], [340, 276], [446, 248]], [[190, 270], [278, 238], [366, 270], [454, 238]]],
                    capo: [372, 246], trono: [452, 226], evocati: [[214, 264], [454, 304]] },
           cima: 76, scena: 424 + piu,
           turni: [4, 38], favore: [4, 81], round: [4, 8], buff: [largo - 98, 42, 94, 28], tasti: 4,
           messaggio: { x: s + 7, y: 429 + piu, largo: l - 14, righe: 3 },
           eroi: { in2: { posti: [[s + 4, 474 + piu], [s + 8 + due, 474 + piu]], largo: due, alto: 36 }, in3: { posti: file3(474), largo: tre, alto: 36 },
                   in4: { posti: [0, 1, 2, 3].map(i => [s + 4 + (i % 2) * (due + 4), (i < 2 ? 474 : 499) + piu]), largo: due, alto: 24,
+                         comandi: { punti: [s + 6, 528 + piu], skill: { posti: file3(543), largo: tre, alto: 53 }, ulti: [s + 4, 598 + piu, l - 8, 39] } },
+                  in5: { posti: [0, 1, 2, 3, 4].map(i => [s + 4 + (i % 3) * (tre + 2), (i < 3 ? 474 : 499) + piu]), largo: tre, alto: 24,
                          comandi: { punti: [s + 6, 528 + piu], skill: { posti: file3(543), largo: tre, alto: 53 }, ulti: [s + 4, 598 + piu, l - 8, 39] } } },
           punti: [s + 6, 517 + piu], intesa: s + l - 4,
           skill: { posti: file3(533), largo: tre, alto: 57 },
@@ -267,7 +272,7 @@ const ASPETTO = {
             ...Object.fromEntries([['guardiano', 're'], ['capomastro', 'colosso'], ['beniamino', 'campionessa'], ['mastro', 'regina'], ['orologiaio', 'astronoma']].flatMap(([g, b]) => [[g, ['segnaposto/tomba-chiusa.png', `segnaposto/tomba-${g}.png`]], [b, ['segnaposto/tomba-chiusa-boss.png', `segnaposto/tomba-${b}.png`]]])) },
     volti: { bambina: [0, 4] },               // da dove si ritaglia il volto, 16x16; per gli altri [0, 0]
     scene: { strada: ['lui', 'lei'], inizio: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], guardiano: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], re: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei'],
-             colosso: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], campionessa: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], regina: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], astronoma: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], bimbo: ['bimbo'], cimitero: ['becchino', 'lui', 'becchino', 'lei', 'becchino', 'lui', 'becchino'], cresciuto: ['avviso'], ricco: ['avviso'], forgia: ['avviso'], autografo: ['turista', 'lui', 'lei', 'lui', 'turista', 'lei', 'lui'] },   // chi parla, una voce per battuta
+             colosso: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], campionessa: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], regina: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], astronoma: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], bimbo: ['bimbo'], cimitero: ['becchino', 'lui', 'becchino', 'lei', 'becchino', 'lui', 'becchino'], cresciuto: ['avviso'], ricco: ['avviso'], squadra: ['avviso', 'avviso'], forgia: ['avviso'], autografo: ['turista', 'lui', 'lei', 'lui', 'turista', 'lei', 'lui'] },   // chi parla, una voce per battuta
     vita: { ogni: 110, acqua: 0xc4e6f4, frutto: 0xffffff, lucciola: 0xffef9a, fumo: 0xc4c6da, foglie: [0x9cc46a, 0x4a7550], ombra: [0x86a8f4, 0xd4e4ff], polvere: 0xd8c09a },
   },
 

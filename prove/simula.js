@@ -146,7 +146,10 @@ function progressi(R, livello, nodi, altro = () => {}) {
 // I compagni di ogni squadra, con il gear e i nodi del caso (senza di loro restano senza effetto)
 const SQUADRE = { due: [], tre: ['chierica'], 'C+R': ['chierica', 'pietra'], 'C+L': ['chierica', 'gladiatrice'], 'R+L': ['pietra', 'gladiatrice'],
                   'C+B': ['chierica', 'fuochista'], 'R+B': ['pietra', 'fuochista'], 'L+B': ['gladiatrice', 'fuochista'],
-                  'C+E': ['chierica', 'assassino'], 'R+E': ['pietra', 'assassino'], 'L+E': ['gladiatrice', 'assassino'], 'B+E': ['fuochista', 'assassino'] };
+                  'C+E': ['chierica', 'assassino'], 'R+E': ['pietra', 'assassino'], 'L+E': ['gladiatrice', 'assassino'], 'B+E': ['fuochista', 'assassino'],
+                  'C+R+L': ['chierica', 'pietra', 'gladiatrice'], 'C+R+B': ['chierica', 'pietra', 'fuochista'], 'C+L+B': ['chierica', 'gladiatrice', 'fuochista'], 'R+L+B': ['pietra', 'gladiatrice', 'fuochista'],
+                  'C+R+E': ['chierica', 'pietra', 'assassino'], 'C+L+E': ['chierica', 'gladiatrice', 'assassino'], 'C+B+E': ['chierica', 'fuochista', 'assassino'],
+                  'R+L+E': ['pietra', 'gladiatrice', 'assassino'], 'R+B+E': ['pietra', 'fuochista', 'assassino'], 'L+B+E': ['gladiatrice', 'fuochista', 'assassino'] };
 function conCompagni(p, squadra) {
   const q = JSON.parse(JSON.stringify(p));
   q.reclute = [...SQUADRE[squadra]];
