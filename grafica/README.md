@@ -108,6 +108,10 @@ Sotto ai nemici ogni stato è un'icona con il suo numero: turni che restano, qua
 - Le spiegazioni devono stare quasi tutte su una riga: `node --test prove/legenda.js` dice quali no, e se manca qualcosa.
 - Il foglio della legenda e il suo pulsante sono in `formati`. In orizzontale finisce prima delle icone dei personaggi. In verticale, dove sopra ai nemici non c'è posto, copre il messaggio e le schede dei personaggi: lì parte chiusa. Altrove sta dove compare il richiamo delle ulti: finché c'è quello, il foglio si toglie.
 
+## La pausa
+
+Nello scontro il pulsante Menu, accanto a Buff, apre un riquadro suo (`pausa` in `schermate.js`): volumi, lingua, schermo intero, ritorno al villaggio. Finché è aperto la scena `stanza` è ferma, anche con Auto. Il riquadro dei buff e del bottino (`buffPresi`) mostra solo quelli. Il posto del pulsante è `pausa` in `formati`; in orizzontale, dove è stretto, la targa con piano e round va su due righe.
+
 ## Il controller
 
 Si collega, si preme un tasto qualsiasi e si gioca tutto da lì. I tasti si cambiano nel Menu e nelle Impostazioni, alla voce Controller (`controlli` in `schermate.js`): si sceglie un'azione e si preme il tasto nuovo; se era occupato, i due si scambiano. Ogni marca ha i suoi, e la scelta resta nel browser, fuori dal salvataggio.
@@ -120,7 +124,8 @@ Si collega, si preme un tasto qualsiasi e si gioca tutto da lì. I tasti si camb
 | Y | Spiega le parole sottolineate, una per volta |
 | LB, RB | Tab prima e dopo |
 | LT, RT | x2 e Auto; alla torre, zona sotto e sopra |
-| Menu | Menu; nello scontro i buff presi; salta la scena di una zona |
+| Menu | Menu; nello scontro la pausa; salta la scena di una zona |
+| L3 (levetta sinistra premuta) | Nello scontro i buff presi, o il bottino nei Sotterranei |
 | Levetta destra | Scorre le pagine |
 
 - Nelle pagine il cursore passa da un riquadro all'altro di quelli in `tocchi`: una pagina nuova fatta con `carta`, `bottone` e `fila` funziona senza aggiungere niente. LB e RB chiamano `cambiaTab`, B chiama `indietro`. Le carte che non si possono scegliere hanno `ferma`: ci passa solo il cursore, per leggerle.
@@ -138,8 +143,8 @@ Mentre si gioca, accanto a ogni pulsante c'è il tasto che lo preme (`suggerimen
 | 1, 2, 3 | Le mosse; una seconda volta colpisce chi è già indicato |
 | Q, W, E, R | Le ulti: quella di John e Jane, poi quelle dei compagni |
 | Frecce, Invio o Spazio | Scelgono il bersaglio e confermano |
-| Esc, I | Annulla; spiega le parole |
-| X, A, B | x2, Auto, buff presi |
+| Esc, I | Annulla, o apre la pausa se non c'è niente da annullare; spiega le parole |
+| X, A, B, P | x2, Auto, buff presi, pausa |
 
 - Tra un piano e l'altro si sceglie con i numeri, e Invio preme il pulsante acceso (`DURANTE_LA_RUN` in `controller.js`).
 - Un pulsante nuovo mostra il suo tasto se ha `tasto`: una voce di `Suggerimenti.PULSANTI`.

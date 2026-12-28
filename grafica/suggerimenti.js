@@ -35,8 +35,9 @@ const Suggerimenti = {
   scontro({ p, F, m, metti, sopra }) {
     const { pannello: q, stato } = p, pad = Controller.modo === 'pad', { mosse, ulti } = ASPETTO.controller.tastiera, lettera = i => ulti[i].toUpperCase();
     if (q.nota.aperta || !['azione', 'avanza'].includes(stato.fase)) return;
-    const [bx, by, bl, ba] = F.buff, tasto = i => ({ x: q.TASTI[i].x, y: F.tasti, l: 40, a: 28 });
-    sopra(this.quale('menu', 'B'), { x: bx, y: 0, l: bl, a: by + ba });
+    const pulsante = ([x, y, l, a]) => ({ x, y: F.cima ? y : 0, l, a: F.cima ? a : y + a }), tasto = i => ({ x: q.TASTI[i].x, y: F.tasti, l: 40, a: 28 });
+    sopra(this.quale('buff', 'B'), pulsante(F.buff));
+    sopra(this.quale('menu', 'P'), pulsante(F.pausa));
     sopra(this.quale('veloce', 'X'), tasto(1));
     sopra(this.quale('auto', 'A'), tasto(2));
     const { legenda: g } = q, conNome = g.tasto.width > ASPETTO.legenda.tasto * 2;

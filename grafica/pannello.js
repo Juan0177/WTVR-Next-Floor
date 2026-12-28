@@ -49,6 +49,7 @@ class Pannello extends Mattoni {
     this.zonaUlti = this.zona(0, 0, 10, 10, () => p.toccaUlti());
     this.zoneProprie = [0, 1, 2].map(i => this.zona(0, 0, 10, 10, () => { const e = this.compagni()[i]; if (e) p.toccaPropria(R.ultiDi(e.id)); }));
     this.zonaBuff = this.zona(0, 0, 10, 10, () => {}).on('pointerup', () => p.apriBuff());
+    this.zonaPausa = this.zona(0, 0, 10, 10, () => {}).on('pointerup', () => p.apriPausa());
     this.zoneEroi = [0, 1, 2, 3, 4].map(i => this.zona(0, 0, 10, 10, () => p.stato?.eroi[i] && p.toccaEroe(p.stato.eroi[i].id)));
     this.zonaMessaggio = this.zona(0, 0, 10, 10, t => {
       const w = this.parole.find(w => t.x >= w.x && t.x < w.x + w.l && t.y >= w.y && t.y < w.y + w.a);
@@ -87,6 +88,7 @@ class Pannello extends Mattoni {
     this.zoneProprie.forEach((z, i) => { z.input.enabled = !!piccoli[i]; if (piccoli[i]) z.setPosition(piccoli[i][0], piccoli[i][1]).setSize(piccoli[i][2], piccoli[i][3]); });
     this.TASTI.forEach((t, i) => { t.x = F.largo - (this.TASTI.length - i) * 44; t.zona.setPosition(t.x - 2, F.tasti - 4); });
     this.zonaBuff.setPosition(F.buff[0], F.buff[1]).setSize(F.buff[2], F.buff[3]);
+    this.zonaPausa.setPosition(F.pausa[0] - 2, F.pausa[1] - 4).setSize(44, 36);
     const E = this.schedeEroi();
     this.zoneEroi.forEach((z, i) => { z.input.enabled = !!E.posti[i]; if (E.posti[i]) z.setPosition(...E.posti[i]).setSize(E.largo, E.alto); });
     this.disegna();
@@ -116,6 +118,7 @@ class Pannello extends Mattoni {
     if (F.cima) { g.fillStyle(C.fondo); g.fillRect(0, 0, F.largo, F.cima); g.fillStyle(C.bordo); g.fillRect(0, F.cima, F.largo, 1); }
     this.disegnaTurni();
     this.disegnaPiano();
+    this.disegnaPausa();
     this.disegnaFavore();
     for (const t of this.TASTI) {
       const acceso = t.acceso?.();
@@ -207,14 +210,27 @@ class Pannello extends Mattoni {
     const p = this.partita, C = ASPETTO.colori, F = this.scena.formato, [x, y] = F.round, { piano, buff } = p.stato;
     const { regione, ondata, tomba } = p.stato, testi = [[tomba ? p.tOmbra(tomba, 'breve') : ondata ? p.t('ondate.ondata', { ondata }) : `${p.t(`regioni.${regione}.breve`)} ${piano}/${R.pianiDi(regione).length}`, C.testo]];
     if (p.turni.length) testi.push(p.furia > 1 ? [`${p.round}: ${p.t('ui.furiaBreve', { molt: p.furia })}`, C.male] : [p.t('ui.round', { round: p.round }), C.tenue]);
-    const l0 = () => testi.reduce((t, [s]) => t + this.larga(s) + 8, 4), dopo = F.buff[1] < y + 20 && F.buff[0] > x ? F.buff[0] : this.TASTI[0].x;
-    if (!ondata && !tomba && x + l0() > dopo - 2) testi[0][0] = `${piano}/${R.pianiDi(regione).length}`;   // un nome lungo non deve finire sotto ai pulsanti
-    this.scheda(x, y, l0(), 20, C.fondo, C.bordo);
-    testi.reduce((xx, [s, c]) => { this.testo(xx, y + 4, s, c); return xx + this.larga(s) + 8; }, x + 6);
+    // Non deve finire sotto ai pulsanti: se su una riga non ci sta va su due, dove c'è posto, e se non basta si toglie il nome della zona
+    const accanto = F.pausa[1] < y + 20, dopo = accanto ? F.pausa[0] : this.TASTI[0].x, fila = () => testi.reduce((t, [s]) => t + this.larga(s) + 8, 4), colonna = () => Math.max(...testi.map(([s]) => this.larga(s))) + 12;
+    const ciSta = l => x + l <= dopo - 2, due = () => !ciSta(fila()) && accanto && testi.length > 1;
+    if (!ondata && !tomba && !ciSta(due() ? colonna() : fila())) testi[0][0] = `${piano}/${R.pianiDi(regione).length}`;
+    if (due()) {
+      this.scheda(x, F.turni[1], colonna(), ALTO_TURNO, C.fondo, C.bordo);
+      testi.forEach(([s, c], i) => this.testo(x + 6, F.turni[1] + 5 + i * 15, s, c));
+    } else {
+      this.scheda(x, y, fila(), 20, C.fondo, C.bordo);
+      testi.reduce((xx, [s, c]) => { this.testo(xx, y + 4, s, c); return xx + this.larga(s) + 8; }, x + 6);
+    }
     const [bx, by, bl, ba] = F.buff, nome = tomba === R.PROVA ? p.tOmbra(tomba, 'inPalio') : tomba ? `+${p.stato.guadagni.essenzaOmbre || R.premioOmbra(p.progressi, tomba)}` : ondata ? p.breve(R.bottino(p.stato).oro) : p.t('ui.buff', { numero: buff.length }), l = this.larga(nome) + 18;
     this.scheda(bx, by, bl, ba, C.scheda, C.bordo);
     this.icona(bx + Math.floor((bl - l) / 2), by + 7, tomba === R.PROVA ? 'stella' : tomba ? 'essenza' : ondata ? 'oro' : 'buff');
     this.testo(bx + Math.floor((bl - l) / 2) + 18, by + 8, nome);
+  }
+
+  disegnaPausa() {
+    const C = ASPETTO.colori, [x, y, l, a] = this.scena.formato.pausa, nome = this.partita.t('grafica.menu');
+    this.scheda(x, y, l, a, C.scheda, C.bordo);
+    this.testo(x + Math.floor((l - this.larga(nome)) / 2), y + 8, nome);
   }
 
   // Da che parte sta il pubblico: tacche da −3 a +3, che si riempiono dal centro
