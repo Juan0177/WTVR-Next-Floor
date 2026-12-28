@@ -4,6 +4,12 @@ const CORPO = 16;                             // misura nominale del carattere u
 // Il browser lo concede solo al rilascio del dito. Su iPhone non esiste: lì il tasto non compare
 const schermoIntero = () => !Controller.negato() && (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
 
+// L'icona di una skill dice che cosa fa: colpisce come colpisce chi la usa, cura, protegge...
+const iconaSkill = (eroe, id) => {
+  const k = DATI.skill[id], a = aspettoDi(eroe);
+  return k.benedice ? 'benedizione' : k.molt ? a.icona || a.modo : k.para ? 'granito' : k.apposta ? 'agguato' : k.provoca ? 'provoca' : k.copre ? 'parata' : k.braci ? 'braci' : 'cura';
+};
+
 class Mattoni {
   constructor(scena, profondita) {
     this.scena = scena;

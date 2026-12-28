@@ -342,7 +342,7 @@ class Pannello extends Mattoni {
       const eroe = p.stato.eroi.find(e => D.personaggi[e.id].skill.includes(id)).id, v = R.valoriSkill(p.stato, eroe, id);
       const danno = k.benedice ? `+${v.percento}%` : k.molt ? String(v.danno) : k.para || k.apposta ? `x${v.colpi}` : k.provoca || k.copre ? '' : k.braci ? `x${v.accende}` : `+${v.cura}`;
       this.testo(r.x + r.l - 8 - this.larga(danno), r.y + 35, danno, tinta);
-      this.icona(r.x + r.l - 24 - this.larga(danno), r.y + 33, k.benedice ? 'benedizione' : k.molt ? aspettoDi(eroe).icona || aspettoDi(eroe).modo : k.para ? 'granito' : k.apposta ? 'agguato' : k.provoca ? 'provoca' : k.copre ? 'parata' : k.braci ? 'braci' : 'cura');
+      this.icona(r.x + r.l - 24 - this.larga(danno), r.y + 33, iconaSkill(eroe, id));
     });
   }
 

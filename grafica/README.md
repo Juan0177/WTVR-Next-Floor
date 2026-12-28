@@ -36,8 +36,8 @@ Si cammina con la croce sullo schermo, toccando il punto in cui si vuole andare,
 
 - Negozio: la casa rossa, parlando con il mercante. Una tab per ogni personaggio nel party; il quadretto dorato su una tab dice che c'è qualcosa che si può comprare subito.
 - Skill tree: il grande albero. Una tab per ogni personaggio nel party e una per le skill combinate di John e Jane; il quadretto viola su una tab dice che c'è un nodo da sbloccare. Icone e misure in `albero`, dentro `aspetto.js`.
-- Ogni menù che elenca i personaggi ha una tab per ognuno: negozio, skill tree, casa della strega, fabbro, equipaggiamento, personaggi e camerino. Sono sempre le stesse (`paginaTab` e `disegnaTab` in `schermate.js`): un menù nuovo passa da lì. Per la squadra, alla torre e al cimitero, sopra alle tab ci sono i ritratti di tutti quelli che vengono, con i posti vuoti; una tab verde vuol dire che quel compagno viene, e un pulsante lo porta o lo lascia a casa. Q ed E, o le frecce di lato della tastiera, passano alla tab prima e a quella dopo. Quando i personaggi sono troppi per starci tutti, ai lati compaiono due frecce da toccare; il quadretto su una freccia dice che da quella parte c'è una tab che ce l'ha.
-- Equipaggiamento, personaggi e salvataggi: armadio, specchio e diario nella casa blu, oppure il pulsante Menu.
+- Ogni menù che elenca i personaggi ha una tab per ognuno: negozio, skill tree, casa della strega, fabbro, scheda dei personaggi e camerino. Sono sempre le stesse (`paginaTab` e `disegnaTab` in `schermate.js`): un menù nuovo passa da lì. Per la squadra, alla torre e al cimitero, sopra alle tab ci sono i ritratti di tutti quelli che vengono, con i posti vuoti; una tab verde vuol dire che quel compagno viene, e un pulsante lo porta o lo lascia a casa. Q ed E, o le frecce di lato della tastiera, passano alla tab prima e a quella dopo. Quando i personaggi sono troppi per starci tutti, ai lati compaiono due frecce da toccare; il quadretto su una freccia dice che da quella parte c'è una tab che ce l'ha.
+- Scheda dei personaggi e salvataggi: armadio o specchio, e diario, nella casa blu, oppure il pulsante Menu.
 - Torre: basta salire sulla soglia. Quando i compagni sono più di due, qui si sceglie chi viene. Chi viene sconfitto si risveglia nella casa blu.
 
 Le mappe sono lettere in `mappe.js`, una per casella. Le frasi degli abitanti sono in `testi.js` e cambiano dopo il guardiano, dopo il Re e quando il villaggio cresce.
@@ -54,11 +54,21 @@ Dopo il Castello di vetro (quarta regione finita) il villaggio sale al livello 3
 
 ## Il gear addosso
 
-Arma e armatura si vedono su chi le porta: nello scontro, nel borgo, nei ritratti, sul titolo e in Equipaggiamento. Ogni livello aggiunge un particolare, e dal terzo ha i colori della zona che lo porta in negozio (blu Cripta, rame Fucina, oro e vetro Castello); i pezzi unici hanno un aspetto loro. Senza gear comprato i personaggi restano quelli di prima.
+Arma e armatura si vedono su chi le porta: nello scontro, nel borgo, nei ritratti, sul titolo e nella scheda. Ogni livello aggiunge un particolare, e dal terzo ha i colori della zona che lo porta in negozio (blu Cripta, rame Fucina, oro e vetro Castello); i pezzi unici hanno un aspetto loro. Senza gear comprato i personaggi restano quelli di prima.
 
 - Come cambia ogni pezzo è in `strumenti/vestiti.js`; quali immagini ha, in `gear` dentro `aspetto.js`. Un pezzo o un livello nuovo vuole una voce in tutti e due, poi `disegna.js`, `disegna-borgo.js` e `genera.js`. `node --test prove/vestiti.js` dice se ne manca uno.
 - Ogni immagine ha tre strati, che si alternano con quelli dell'altro pezzo: così ogni arma sta con ogni armatura. `vestiti.js` li sovrappone nel foglio del personaggio, che tiene il suo nome.
 - Chi non è in `gear` usa il suo foglio e basta: vale anche per uno sprite preso da fuori.
+
+## La scheda dei personaggi
+
+Una pagina per ognuno (`scheda.js`): statistiche, poi gear, poi abilità. Di lato, o in cima in verticale, ci sono il personaggio, il nome che si può cambiare e il livello.
+
+- Il numero verde accanto a una statistica è quanto viene da gear, skill tree e tempra.
+- Toccando l'arma o l'armatura si apre l'elenco degli altri pezzi posseduti, con ciò che sale e ciò che scende.
+- Tra le abilità ci sono anche i tratti svegliati dalla strega e le sinergie con i compagni che si hanno.
+- La prima volta la stessa pagina serve a scegliere chi essere, e il pulsante entra nella torre.
+- Il livello si disegna solo in `schedaLivello`, ogni mossa solo in `cartaAbilita`. Misure e icone sono in `scheda`, dentro `aspetto.js`.
 
 ## L'ingresso in una zona
 
@@ -163,6 +173,7 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `mattoni.js` | Scritte, riquadri, icone e barre, usati da pannello e schermate |
 | `pannello.js` | Interfaccia dello scontro: vita, turni, intenzioni, punti, energia |
 | `schermate.js` | Pulsanti del titolo, menu, negozio, skill tree, buff e le altre pagine |
+| `scheda.js` | La scheda di un personaggio: statistiche, gear e abilità |
 | `brani.js` | Le note di ogni brano, gli strumenti e dove va ogni brano |
 | `effetti.js` | Percussioni ed effetti sonori, e quale suona a ogni evento |
 | `sintesi.js` | Dalle note al suono, senza toccare la pagina |
