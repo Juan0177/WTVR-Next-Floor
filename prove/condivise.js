@@ -159,7 +159,7 @@ test('Ora o mai più: tocca subito a tutti e due, anche a chi sta già agendo, e
   assert.deepEqual(dopoDi, [['lui', -1], ['lei', -1]]);
   const anticipi = R.lanciaUlti(s, 'adesso').filter(e => e.tipo === 'anticipo');
   assert.deepEqual(anticipi.map(e => e.id), ['lui', 'lei']);
-  assert.deepEqual(anticipi[1].turni.slice(0, 3), ['lui', 'lui', 'lei'].map(id => ({ id, tra: 0 })));
+  assert.deepEqual(anticipi[1].turni.slice(0, 3).map(({ id, tra }) => ({ id, tra })), ['lui', 'lui', 'lei'].map(id => ({ id, tra: 0 })));
   assert.deepEqual([s.attore, lui.ancora, lei.attesa, s.intesa, s.punti], ['lui', 1, 0, 3, 3]);
   assert.equal(R.bloccoUlti(Object.assign(s, { energia: 100 }), 'adesso'), 'attivo');
   const previsto = R.prossimeAzioni(s, 3), visto = [];
