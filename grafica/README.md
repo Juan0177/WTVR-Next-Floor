@@ -225,6 +225,7 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `regia.js` | Gli attrezzi per le scene d'attacco: forme piene, tagli, fendenti, onde, fondali, presentazioni, fermi immagine |
 | `coreografie.js` | Le scene delle ulti, una per ognuna in `ULTI` |
 | `mosse.js` | Le scene delle skill in `MOSSE`, e quelle di ogni modo di attaccare in `MODI` |
+| `coreografie-gilda.js` | Le ulti e le skill dei sei della gilda, aggiunte a `ULTI` e `MOSSE`. Va caricato dopo `mosse.js` |
 | `luci.js` | La mappa delle luci a gradini |
 | `stanza.js` | Sfondo, personaggi, animazioni, effetti |
 | `mattoni.js` | Scritte, riquadri, icone e barre, usati da pannello e schermate |
