@@ -144,11 +144,12 @@ function misura(R, p, nome, n, regione = 'cripta') {
 
 // --- Potenziamenti ------------------------------------------------------
 const NORMALE = Object.keys(DATI.gear).filter(id => DATI.gear[id].iniziale);
-// I nodi aperti prima di finire la regione: quelli di sempre e quelli delle regioni già finite. metàNodi: di quelli delle regioni, solo le statistiche
+// I nodi aperti prima di finire la regione: quelli di sempre e quelli delle regioni già finite. metàNodi: di quelli delle regioni, solo le statistiche, e metà dei nodi piccoli
 const TUTTI = Object.keys(DATI.nodi), REGIONI = Object.keys(DATI.regioni);
 const aperti = regione => Object.keys(DATI.nodi).filter(id => REGIONI.indexOf(DATI.nodi[id].regione) < REGIONI.indexOf(regione));
-const metàNodi = (regione, ...altri) => [...META, ...altri, ...aperti(regione).filter(id => DATI.nodi[id].stat)];
-const META = ['affondoLetale', 'guardiaDoppia', 'marchioDoppio', 'intesaEnergia', 'curaPunto', 'pugnoPesante', 'unoDueSbilancia', 'palataMarchio', 'manoFerma'];
+const metàNodi = (regione, ...altri) => [...META, ...altri, ...aperti(regione).filter(id => DATI.nodi[id].regione && DATI.nodi[id].stat && diMetà(id))];
+const diMetà = id => !DATI.nodi[id].piccolo || !(DATI.nodi[id].posto[1] % 2);   // dei nodi piccoli, quelli sui raggi
+const META = [...Object.keys(DATI.nodi).filter(id => DATI.nodi[id].piccolo && !DATI.nodi[id].regione && diMetà(id)), 'affondoLetale', 'guardiaDoppia', 'marchioDoppio', 'intesaEnergia', 'curaPunto', 'pugnoPesante', 'unoDueSbilancia', 'palataMarchio', 'manoFerma'];
 function progressi(R, livello, nodi, altro = () => {}) {
   const p = R.nuoviProgressi();
   for (const id of NORMALE) p.gear[id] = livello;

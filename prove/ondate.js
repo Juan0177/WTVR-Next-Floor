@@ -37,18 +37,18 @@ test('aprono dopo il guardiano, con i nemici dell\'ultima regione esplorata', ()
 });
 
 for (const id of ids) test(`${id}: la prima ondata è il piano 1, poi i nemici crescono sempre`, () => {
-  const s = R.iniziaOndate(progressi(id), 7, id), gruppi = DATI.regioni[id].piani[0].gruppi, g = gruppi[s.gruppo];
+  const s = R.iniziaOndate(progressi(id), 7, id), gruppi = DATI.regioni[id].piani[0].gruppi, g = gruppi[s.gruppo], forza = DATI.regioni[id].forza?.vita ?? 1;
   assert.equal(s.piano, 1);
   assert.deepEqual(s.nemici.map(n => n.tipo), g.nemici);
-  s.nemici.forEach(n => assert.equal(n.pvMax, Math.round(DATI.nemici[n.tipo].vita * g.vita)));
+  s.nemici.forEach(n => assert.equal(n.pvMax, Math.round(DATI.nemici[n.tipo].vita * (g.vita * forza))));
   for (let ondata = 2; ondata <= 12; ondata++) {
     vinci(s);
     assert.ok(R.raddoppia(s));
     const piano = R.pianoAttuale(s), qui = piano.gruppi[s.gruppo], n = s.nemici[0];
     assert.equal(s.ondata, ondata);
     assert.ok(!piano.raro && !piano.riposo && s.piano < DATI.regioni[id].piani.length, 'niente guardiani, boss o riposi');
-    assert.equal(n.pvMax, Math.round(DATI.nemici[n.tipo].vita * qui.vita * O.vita ** (ondata - 1)));
-    assert.ok(Math.abs(n.attacco - DATI.nemici[n.tipo].attacco * qui.danno * O.danno ** (ondata - 1)) < 1e-6);
+    assert.equal(n.pvMax, Math.round(DATI.nemici[n.tipo].vita * (qui.vita * forza * O.vita ** (ondata - 1))));
+    assert.ok(Math.abs(n.attacco - DATI.nemici[n.tipo].attacco * qui.danno * (DATI.regioni[id].forza?.danno ?? 1) * O.danno ** (ondata - 1)) < 1e-6);
     assert.deepEqual([s.buff, s.offerta], [[], []]);
   }
 });
@@ -134,11 +134,11 @@ test('i piani dopo il guardiano sono rinforzati nella torre, non nei Sotterranei
     assert.ok(!raro && torre.vita >= 1 && torre.danno >= 1);
     const p = progressi(regione);
     p.ripartenza = { regione, piano: i + 1, ulti: 'fuocoIncrociato', compagni: [], buff: [], energia: 0, energie: {}, roundPrecedenti: 0 };
-    const s = R.nuovaRun(4, p, true, regione), g = gruppi[s.gruppo];
+    const s = R.nuovaRun(4, p, true, regione), g = gruppi[s.gruppo], forza = DATI.regioni[regione].forza || { vita: 1, danno: 1 };
     assert.equal(s.piano, i + 1);
     for (const n of s.nemici) {
-      assert.equal(n.pvMax, Math.round(DATI.nemici[n.tipo].vita * (g.vita * torre.vita)));
-      assert.ok(Math.abs(n.attacco - DATI.nemici[n.tipo].attacco * g.danno * torre.danno) < 1e-6);
+      assert.equal(n.pvMax, Math.round(DATI.nemici[n.tipo].vita * (g.vita * forza.vita * torre.vita)));
+      assert.ok(Math.abs(n.attacco - DATI.nemici[n.tipo].attacco * g.danno * forza.danno * torre.danno) < 1e-6);
     }
   }
   for (const regione of ['cripta', 'fucina', 'arena', 'castello']) assert.ok(DATI.regioni[regione].piani[5].torre, `${regione}: il piano 6 è rinforzato`);

@@ -4,9 +4,27 @@
 class Foglio extends Mattoni {
   constructor(scena, profondita) { super(scena, profondita); this.tocchi = []; }
   ripulisci(x, y, largo) { this.pulisci(); this.tocchi = []; this.visti = new Set(); Object.assign(this, { x, y, largo }); }
-  tocca(px, py) { return this.tocchi.find(t => !t.ferma && px >= t.x && px < t.x + t.l && py >= t.y && py < t.y + t.a); }
+  // Chi ha un raggio si prende anche toccando lì vicino: vince il più vicino al dito
+  tocca(px, py) {
+    const lontano = t => Math.hypot(px - t.x - t.l / 2, py - t.y - t.a / 2), vivi = this.tocchi.filter(t => !t.ferma);
+    return vivi.find(t => px >= t.x && px < t.x + t.l && py >= t.y && py < t.y + t.a) || vivi.filter(t => lontano(t) < t.raggio).sort((a, b) => lontano(a) - lontano(b))[0];
+  }
 
   centrata(x, y, l, testo, colore, scala = 1) { return this.testo(x + Math.floor((l - this.larga(testo) * scala) / 2), y, testo, colore, scala); }
+  // Un cerchio pieno, a righe di pixel interi: r è il raggio, il centro è un pixel
+  tondo(x, y, r, colore) {
+    this.fondo.fillStyle(colore);
+    for (let d = -r; d <= r; d++) { const l = Math.floor(Math.sqrt(r * r + r * 0.8 - d * d)); this.fondo.fillRect(x - l, y + d, l * 2 + 1, 1); }
+  }
+  // Una linea che passa per i punti, spessa quanto si vuole, senza bordi sfumati
+  tratto(punti, colore, spesso = 1) {
+    const meta = Math.floor(spesso / 2);
+    this.fondo.fillStyle(colore);
+    punti.slice(1).forEach((b, i) => {
+      const a = punti[i], passi = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y), 1);
+      for (let k = 0; k <= passi; k++) this.fondo.fillRect(Math.round(a.x + (b.x - a.x) * k / passi) - meta, Math.round(a.y + (b.y - a.y) * k / passi) - meta, spesso, spesso);
+    });
+  }
   titolo(testo, colore = ASPETTO.colori.oro) {
     this.aCapo(testo, this.largo).forEach(r => { this.centrata(this.x, this.y, this.largo, r, colore); this.y += 14; });
     this.y += 6;
@@ -213,6 +231,7 @@ class Schermate extends Phaser.Scene {
     this.voce = 0;
     this.luogo = luogo;
     this.velocita = 0;
+    this.vista = null;
     this.slotAperto = null;                   // nella scheda di un personaggio: di quale pezzo si vede cos'altro può mettersi
     this.scorre = 0;
     this.regoleAperte = false;                // davanti alla torre: se si legge tutto quello che c'è da sapere della zona
@@ -504,25 +523,26 @@ class Schermate extends Phaser.Scene {
     return this.v('risultato', { chi: this.partita.nomeEroe(eroe), prima: this.v('breve', a), dopo: this.v('breve', b) });
   }
 
-  // Una tab per personaggio più quella delle skill combinate. Le tab e la spiegazione del nodo scelto restano ferme, l'albero scorre.
+  // Una tab per personaggio più quella delle skill combinate. Le tab, la spiegazione del nodo scelto e il rimborso restano fermi; l'albero scorre solo dove non ci sta.
   // In verticale la spiegazione sta sotto all'albero, in orizzontale a destra
   albero(f, p) {
     const pr = p.progressi, C = ASPETTO.colori, F = p.stanza.formato, c = this.cornice, rami = R.rami(pr), verticale = F.alto > F.largo;
     if (!rami.includes(this.ramo)) this.ramo = rami[0];
     const nodi = R.nodiVisibili(pr, this.ramo);
     if (!nodi.includes(this.nodo)) this.nodo = nodi.find(id => R.sbloccabile(pr, id)) || nodi.find(id => !pr.nodi.includes(id)) || nodi.at(-1);
-    const { sotto, lato } = ASPETTO.albero, cima = 41 + this.altoTab();
-    const area = verticale ? { x: 0, y: cima, l: F.largo, a: F.alto - cima - sotto } : { x: 0, y: cima, l: F.largo - lato, a: F.alto - cima };
+    const { sotto, lato } = ASPETTO.albero, tab = 41 + this.altoTab(), largo = verticale ? F.largo : F.largo - lato, riga = 34;
+    const avviso = pr.rimborso > 0 ? c.aCapo(this.v('rimborsato', { essenza: pr.rimborso }), largo - 16) : [], cima = tab + (avviso.length ? avviso.length * 14 + 8 : 0);
+    const area = { x: 0, y: cima, l: largo, a: F.alto - cima - (verticale ? sotto + riga : 0) };
     this.pagina(this.v('albero'), () => {
-      this.disegnaTab(rami, cima - 41, { aperta: this.ramo, segno: C.essenza, pronta: ramo => R.ramo(ramo).some(id => R.sbloccabile(pr, id)),
+      this.disegnaTab(rami, tab - 41, { aperta: this.ramo, segno: C.essenza, pronta: ramo => R.ramo(ramo).some(id => R.sbloccabile(pr, id)),
         scegli: ramo => { this.ramo = ramo; this.nodo = null; } });
-      f.largo = area.l - 16;
-      this.disegnaAlbero(f, nodi);
-      f.y += 14;
-      f.paragrafo(this.v('rimborsaTesto'), undefined, true);
-      if (pr.nodi.length) f.fila([{ testo: this.v('rimborsa', { essenza: R.valoreNodi(pr) }), azione: () => { R.rimborsa(pr); p.salva(); this.rifai(); } }]);
-      Object.assign(c, verticale ? { x: 8, y: F.alto - sotto + 6, largo: F.largo - 16 } : { x: F.largo - lato + 4, y: cima + 8, largo: lato - 12 });
+      avviso.forEach((r, i) => c.centrata(0, tab + 6 + i * 14, largo, r, C.essenza));
+      this.disegnaAlbero(f, nodi, area);
+      Object.assign(c, verticale ? { x: 8, y: F.alto - sotto + 6, largo: F.largo - 16 } : { x: F.largo - lato + 4, y: tab + 8, largo: lato - 12 });
+      const { x, largo: l } = c, y = verticale ? F.alto - sotto - riga + 4 : F.alto - riga - 6;
       this.spiegaNodo(c, this.nodo);
+      if (pr.nodi.length) c.bottone(x, y, l, riga, this.v('rimborsa', { essenza: R.valoreNodi(pr) }), () => { R.rimborsa(pr); p.salva(); this.rifai(); });
+      else c.aCapo(this.v('rimborsaTesto'), l).forEach((r, i) => c.centrata(x, y + 6 + i * 14, l, r, C.tenue));
     }, 'villaggio', area);
   }
   // Le tab dei personaggi, una per ramo. aperta: quale si vede. pronta(ramo): mette il quadretto, del colore di segno. viene(ramo): è in squadra, e si vede verde. scegli(ramo): al tocco.
@@ -571,60 +591,70 @@ class Schermate extends Phaser.Scene {
     });
     if (f) f.y += alto + 6;
   }
-  // Il tronco al centro e i rami delle regioni ai lati, una a sinistra e una a destra. Ogni nodo è unito a quello che richiede.
-  // Restituisce { id: [colonna, riga] }, con le colonne da -1 a 1
-  postiAlbero(nodi) {
-    const dove = {}, prossima = { '-1': 0, 0: 0, 1: 0 }, regioni = Object.keys(D.regioni);
-    for (const id of nodi) {
-      const { regione, dopo } = D.nodi[id], lato = regione ? (regioni.indexOf(regione) % 2 ? 1 : -1) : 0, prima = dove[dopo];
-      const riga = Math.max(prossima[lato], prima && prima[0] !== lato ? prima[1] : 0);
-      dove[id] = [lato, riga];
-      prossima[lato] = riga + 1;
-    }
-    return dove;
-  }
-  disegnaAlbero(f, nodi) {
-    const { partita: p } = this, pr = p.progressi, C = ASPETTO.colori, { largo: l, passo, fianco } = ASPETTO.albero, nomi = nodi.map(id => f.aCapo(p.t(`nodi.${id}.nome`), l - 10));
-    const a = 42 + Math.max(...nomi.map(n => n.length)) * 14, centro = f.x + Math.floor((f.largo - l) / 2), posti = this.postiAlbero(nodi);
-    const cima = f.y + (nodi.some(id => D.nodi[id].regione && !posti[id][1]) ? 12 : 0);
-    const dove = Object.fromEntries(nodi.map(id => [id, { x: centro + posti[id][0] * (l + fianco), y: cima + posti[id][1] * (a + passo) }]));
+  // Un ventaglio di archi, uno per anello, con tre raggi: ogni nodo è unito a quello che richiede, lungo l'arco se sta sullo stesso anello.
+  // I nodi piccoli sono quelli di sole statistiche. Dove sta ognuno lo decide ASPETTO.albero.ventaglio
+  disegnaAlbero(f, nodi, area) {
+    const { partita: p } = this, pr = p.progressi, C = ASPETTO.colori, { tocco, linea } = ASPETTO.albero, anello = id => D.nodi[id].posto[0];
+    const forma = ASPETTO.albero.ventaglio(area.l, area.a, nodi.map(id => ({ anello: anello(id), casella: D.nodi[id].posto[1], piccolo: !!D.nodi[id].piccolo })));
+    const dove = Object.fromEntries(nodi.map(id => [id, { ...forma.punto(...D.nodi[id].posto), r: D.nodi[id].piccolo ? forma.piccolo : forma.grande }]));
+    const arco = (n, da, a) => Array.from({ length: 25 }, (_, i) => forma.punto(n, da + (a - da) * i / 24)), cima = Math.max(...nodi.map(anello));
     const chiuso = id => !R.nodoAperto(pr, id) || !!R.nodoPrecedente(id) && !pr.nodi.includes(R.nodoPrecedente(id));
-    for (const id of nodi) {
-      const prima = R.nodoPrecedente(id);
-      if (!prima) continue;
-      const da = dove[prima], qui = dove[id], meta = Math.floor(l / 2) - 1, alto = da.y + Math.floor(a / 2) - 1;
-      f.fondo.fillStyle(pr.nodi.includes(id) ? C.bene : chiuso(id) ? C.bordo : C.oro);
-      const piega = da.x !== qui.x && da.y !== qui.y ? qui.y - passo + 1 : alto;   // a gomito passa sotto alla riga prima, per non toccare i nodi accanto
-      if (da.x !== qui.x) f.fondo.fillRect(Math.min(da.x, qui.x) + meta, piega, Math.abs(da.x - qui.x) + 3, 3);
-      if (da.y !== qui.y) { f.fondo.fillRect(da.x + meta, alto, 3, piega - alto); f.fondo.fillRect(qui.x + meta, piega, 3, qui.y - piega); }
+    // Gli anelli, appena accennati: anche quello che deve ancora arrivare
+    for (let n = 0; n <= Math.min(cima + 1, Object.keys(D.regioni).length + 1); n++) f.tratto(n ? arco(n, -3, 3) : arco(n, -2, 2), linea, 1);
+    const legami = [], accese = id => pr.nodi.includes(id) ? 2 : chiuso(id) ? 0 : 1;
+    for (const id of nodi.filter(id => R.nodoPrecedente(id)).sort((a, b) => accese(a) - accese(b))) {   // quelle accese per ultime, così restano sopra
+      const prima = R.nodoPrecedente(id), da = dove[prima], a = dove[id], colore = [C.bordo, C.oro, C.bene][accese(id)];
+      const strada = anello(prima) === anello(id) ? arco(anello(id), D.nodi[prima].posto[1], D.nodi[id].posto[1]) : [da, a];
+      f.tratto(strada, colore, 3);
+      for (let i = 1; i < strada.length; i++) for (let k = 0; k <= 8; k++) legami.push({ x: strada[i - 1].x + (strada[i].x - strada[i - 1].x) * k / 8, y: strada[i - 1].y + (strada[i].y - strada[i - 1].y) * k / 8 });
+      // Lo snodo sta a metà di ciò che si vede tra i due cerchi
+      const lungo = Math.hypot(a.x - da.x, a.y - da.y), libero = lungo - a.r - da.r;
+      if (libero < 14) continue;
+      const q = (da.r + libero / 2) / lungo, m = strada.length > 2 ? strada[Math.round(q * (strada.length - 1))] : { x: Math.round(da.x + (a.x - da.x) * q), y: Math.round(da.y + (a.y - da.y) * q) };
+      for (let d = -4; d <= 4; d++) f.fondo.fillRect(m.x - 4 + Math.abs(d), m.y + d, 9 - Math.abs(d) * 2, 1);
     }
-    nodi.forEach((id, i) => {
-      const { x, y } = dove[id], { costo, regione, stat } = D.nodi[id], fatta = pr.nodi.includes(id), spento = !fatta && chiuso(id), scelto = id === this.nodo;
-      if (regione && nodi.find(n => D.nodi[n].regione === regione) === id) {
-        const intero = p.nomeRegione(regione), nome = f.larga(intero) > l ? p.t(`regioni.${regione}.breve`) : intero, largo = f.larga(nome) + 6;
-        f.fondo.fillStyle(C.fondo); f.fondo.fillRect(x + Math.floor((l - largo) / 2), y - 13, largo, 12);   // la linea a gomito passa dietro al nome
-        f.centrata(x, y - 13, l, nome, R.nodoAperto(pr, id) ? C.oro : C.tenue);
-      }
-      f.scheda(x, y, l, a, fatta ? C.fatta : spento ? C.spento : C.scheda, scelto ? C.bordoVivo : fatta ? C.bene : spento ? C.bordo : 0x8a93bd, f.fondo, scelto ? 2 : 1);
-      // Un nodo di sole statistiche mostra il numero, gli altri un'icona
-      if (stat) f.testo(x + (fatta ? Math.floor((l - f.larga(this.numeroNodo(id)) * 2) / 2) : 8), y + 9, this.numeroNodo(id), spento ? C.tenue : C.oro, 2);
-      else f.icona(x + (fatta ? Math.floor(l / 2) - 13 : 24), y + 7, ASPETTO.albero.icone[id] || 'altro', 2).setAlpha(spento ? 0.45 : 1);
-      if (!fatta) {
-        f.testo(x + l - 6 - f.larga(String(costo)), y + 7, String(costo), costo > pr.essenza ? C.male : C.essenza);
-        f.icona(x + l - 21 - f.larga(String(costo)), y + 5, 'essenza');
-      }
-      nomi[i].forEach((r, k) => f.centrata(x, y + 37 + k * 14, l, r, spento ? C.tenue : C.testo));
+    this.nomiAnelli(f, nodi, forma, area, Object.values(dove), legami);
+    for (const id of nodi) {
+      const { x, y, r } = dove[id], { piccolo } = D.nodi[id], fatta = pr.nodi.includes(id), spento = !fatta && chiuso(id), pronto = R.sbloccabile(pr, id);
+      f.tondo(x, y, r + 1, C.fondo);          // le linee si fermano un attimo prima del cerchio
+      if (id === this.nodo) { f.tondo(x, y, r + 4, C.bordoVivo); f.tondo(x, y, r + 2, C.fondo); }
+      f.tondo(x, y, r, fatta ? C.bene : spento ? C.bordo : pronto ? C.oro : 0x8a93bd);
+      f.tondo(x, y, r - (piccolo ? 1 : 2), fatta ? C.fatta : spento ? C.spento : C.scheda);
+      const scala = r >= 18 ? 2 : 1, m = Math.floor(13 * scala / 2);
+      f.icona(x - m, y - m, this.iconaNodo(id), scala).setAlpha(spento ? 0.45 : 1);
       const apri = () => { this.nodo = id; this.rifai(); };
-      f.tocchi.push({ x, y, l, a, azione: apri, primo: scelto, sopra: apri, conferma: R.sbloccabile(pr, id) && (() => this.sbloccaNodo(id)) });   // con il controller basta passarci sopra per leggerlo
-    });
-    f.y = cima + (Math.max(...nodi.map(id => posti[id][1])) + 1) * (a + passo) - passo;
+      f.tocchi.push({ x: x - r, y: y - r, l: r * 2, a: r * 2, raggio: tocco, azione: apri, primo: id === this.nodo, sopra: apri, conferma: pronto && (() => this.sbloccaNodo(id)) });   // con il controller basta passarci sopra per leggerlo
+    }
+    f.y = forma.alto - 4;
+    // Appena si apre si parte dal basso, o da dove si vede il nodo scelto
+    const vista = [this.ramo, area.l, area.a].join();
+    if (this.vista !== vista) { this.vista = vista; this.scorre = anello(this.nodo) < 2 ? forma.alto : dove[this.nodo].y - Math.floor(area.a / 2); }
   }
-  numeroNodo(id) { return `+${R.valoriNodo(id).percento}%`; }
+  // Il nome della zona sul suo arco, dove non copre né nodi né linee. Se non c'è posto lo dice solo la spiegazione del nodo
+  nomiAnelli(f, nodi, forma, area, cerchi, legami) {
+    const { partita: p } = this, C = ASPETTO.colori, occupati = [];
+    for (const regione of new Set(nodi.map(id => D.nodi[id].regione).filter(Boolean))) {
+      const uno = nodi.find(id => D.nodi[id].regione === regione), n = D.nodi[uno].posto[0];
+      const libero = ({ x, y, l, a }) => x >= 4 && x + l <= area.l - 4 && y >= 2 && y + a <= forma.alto - 2 && !legami.some(q => q.x > x - 3 && q.x < x + l + 3 && q.y > y - 3 && q.y < y + a + 3)
+        && !occupati.some(q => q.x < x + l + 4 && x < q.x + q.l + 4 && q.y < y + a + 2 && y < q.y + q.a + 2)
+        && !cerchi.some(q => Math.hypot(q.x - Math.max(x, Math.min(x + l, q.x)), q.y - Math.max(y, Math.min(y + a, q.y))) < q.r + 4);
+      const prove = [p.nomeRegione(regione), p.t(`regioni.${regione}.breve`)].flatMap(nome => [1, -1, 0.8, -0.8, 1.2, -1.2, 2.5, -2.5, 3.4, -3.4].map(casella => {
+        const { x, y } = forma.punto(n, casella), l = f.larga(nome) + 6;
+        return { nome, x: x - Math.floor(l / 2), y: y - 6, l, a: 12 };
+      }));
+      const posto = prove.find(libero);
+      if (!posto) continue;
+      occupati.push(posto);
+      f.fondo.fillStyle(C.fondo); f.fondo.fillRect(posto.x, posto.y, posto.l, posto.a);
+      f.testo(posto.x + 3, posto.y, posto.nome, R.nodoAperto(p.progressi, uno) ? C.oro : C.tenue);
+    }
+  }
+  iconaNodo(id) { const { stat } = D.nodi[id], { statistiche, icone } = ASPETTO.albero; return icone[id] || statistiche[Object.keys(stat || {})[0]] || 'altro'; }
   spiegaNodo(f, id) {
-    const { partita: p } = this, pr = p.progressi, { costo, regione, stat } = D.nodi[id], prima = R.nodoPrecedente(id), fatta = pr.nodi.includes(id), chiuso = prima && !pr.nodi.includes(prima), manca = costo - pr.essenza, pronto = R.sbloccabile(pr, id);
-    f.carta({ titolo: p.t(`nodi.${id}.nome`), mosse: true, righe: [{ testo: p.t(`nodi.${id}.testo`, R.valoriNodo(id)), colore: ASPETTO.colori.testo }], icona: stat ? null : ASPETTO.albero.icone[id] || 'altro', fatta, spenta: !fatta && !pronto,
+    const { partita: p } = this, pr = p.progressi, { costo, regione } = D.nodi[id], prima = R.nodoPrecedente(id), fatta = pr.nodi.includes(id), chiuso = prima && !pr.nodi.includes(prima), manca = costo - pr.essenza, pronto = R.sbloccabile(pr, id);
+    f.carta({ titolo: p.t(`nodi.${id}.nome`), mosse: true, righe: [regione ? this.v('nodoZona', { regione: p.nomeRegione(regione) }) : this.v('nodoSempre'), { testo: p.t(`nodi.${id}.testo`, R.valoriNodo(id)), colore: ASPETTO.colori.testo }], icona: this.iconaNodo(id), fatta, spenta: !fatta && !pronto,
       stato: fatta ? this.v('sbloccato') : !R.nodoAperto(pr, id) ? this.v('richiedeRegione', { regione: p.nomeRegione(regione) }) : chiuso ? this.v('richiede', { nodo: p.t(`nodi.${prima}.nome`) }) : manca > 0 ? this.v('mancaEssenza', { costo, manca }) : '' });
-    if (pronto) f.bottone(f.x, f.y, f.largo, 40, this.v('sblocca', { costo }), () => this.sbloccaNodo(id), { vivo: true, icona: 'essenza' });
+    if (pronto) f.bottone(f.x, f.y, f.largo, 36, this.v('sblocca', { costo }), () => this.sbloccaNodo(id), { vivo: true, icona: 'essenza' });
   }
   sbloccaNodo(id) { if (R.sblocca(this.partita.progressi, id)) { Effetti.fai('sblocca'); this.partita.salva(); this.rifai(); } }
 

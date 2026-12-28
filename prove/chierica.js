@@ -322,7 +322,7 @@ test('avviso: più colpi insieme, scudo e cura contati; chi brucia prima di colp
 test('intenzioni esatte in run intere, in due e in tre', () => {
   let colpi = 0, scudi = 0, cadute = 0, furie = 0;
   for (let seme = 0; seme < 240; seme++) {
-    const nodi = seme % 2 ? Object.keys(DATI.nodi).filter(id => seme % 3 || DATI.nodi[id].ramo !== 'chierica') : [];
+    const nodi = seme % 2 ? Object.keys(DATI.nodi).filter(id => !DATI.nodi[id].piccolo && (seme % 3 || DATI.nodi[id].ramo !== 'chierica')) : [];   // senza i piccoli gli scontri arrivano fino alla Furia
     const s = R.nuovaRun(seme, progressi({ nodi, sola: seme % 3 === 0 }));
     for (let i = 0; s.fase !== 'sconfitta' && s.fase !== 'vittoria'; i++) {
       assert.ok(i < 5000);
@@ -378,7 +378,8 @@ test('salvataggio della versione 1: convertito senza perdere nulla', () => {
   assert.equal(vecchio.versione, 1);
   assert.equal(letto.convertito, true);
   assert.deepEqual(letto.altro, { lingua: vecchio.lingua, squadra: vecchio.squadra });
-  for (const k of ['oro', 'essenza', 'nodi']) assert.deepEqual(letto.progressi[k], vecchio.progressi[k]);
+  assert.equal(letto.progressi.oro, vecchio.progressi.oro);
+  assert.deepEqual([letto.progressi.nodi, letto.progressi.essenza - vecchio.progressi.essenza], [[], R.valoreNodi(vecchio.progressi)], 'l\'essenza spesa torna');
   assert.deepEqual(letto.progressi.vinti, { ...R.nuoviProgressi().vinti, ...vecchio.progressi.vinti });
   assert.deepEqual(letto.progressi.ripartenza, { regione: 'cripta', energie: {}, ulti: 'fuocoIncrociato', compagni: [], ...vecchio.progressi.ripartenza });
   assert.deepEqual(letto.progressi.completate, { ...R.nuoviProgressi().completate, cripta: 1 });

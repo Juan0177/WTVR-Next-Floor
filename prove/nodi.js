@@ -22,7 +22,7 @@ const danno = (s, chi, skill, n) => { const { pv } = n; fai(s, chi, skill, n.id)
 
 test('statistiche: attacco, vita, cure e critico salgono di quanto dicono', () => {
   for (const [id, { ramo, stat }] of Object.entries(N)) if (stat) {
-    const [[quale, parte]] = Object.entries(stat), a = R.statistiche(progressi(), ramo), b = R.statistiche(progressi([id]), ramo);
+    const [[quale, parte]] = Object.entries(stat), chi = ramo === 'coppia' ? 'lei' : ramo, a = R.statistiche(progressi(), chi), b = R.statistiche(progressi([id]), chi);
     for (const k of ['attacco', 'vita']) assert.equal(b[k], Math.round(a[k] * (k === quale ? 1 + parte : 1)), id + ' ' + k);
     for (const l of ['en', 'it']) assert.ok(traduci(l, `nodi.${id}.testo`, R.valoriNodo(id)).startsWith(`+${Math.round(parte * 100)}%`), id);
   }
@@ -103,10 +103,12 @@ test('Arena: Bis lascia Intesa dopo la ulti', () => {
 test('visibili da quando si entra nella regione, aperti quando si finisce', () => {
   const p = R.nuoviProgressi();
   p.essenza = 1000;
-  assert.deepEqual(R.nodiVisibili(p, 'lui').filter(id => N[id].regione), ['attaccoLui', 'spazzataFolla']);
+  assert.deepEqual(R.nodiVisibili(p, 'lui').filter(id => N[id].regione && !N[id].piccolo), ['attaccoLui', 'spazzataFolla']);
   assert.ok(R.sblocca(p, 'affondoLetale'));
   assert.equal(R.sblocca(p, 'attaccoLui'), false);
   p.completate.cripta = 1;
+  assert.equal(R.sblocca(p, 'attaccoLui'), false, 'manca l\'anello di mezzo');
+  assert.ok(R.sblocca(p, R.nodoPrecedente('attaccoLui')));
   assert.ok(R.sblocca(p, 'attaccoLui'));
   assert.ok(R.nodiVisibili(p, 'lui').includes('criticoLui'));
   assert.ok(R.leggiSalvataggio(R.scriviSalvataggio(p, {}, null)));
@@ -266,4 +268,47 @@ test('Castello: i colpi rimandati con Granito fanno più danni e rompono un vetr
   const senza = colpo([]), con = colpo(['granitoRompe']);
   assert.ok(Math.abs(con.danno / senza.danno - 1 - N.granitoRompe.danno) < 0.01);
   assert.deepEqual([senza.lastre, con.lastre], [1, 0]);
+});
+
+test('albero: ogni nodo ha un posto suo, sale di un anello alla volta e gli anelli sono in ordine di zona', () => {
+  const regioni = Object.keys(DATI.regioni);
+  for (const ramo of Object.keys(DATI.albero.rami)) {
+    const ids = Object.keys(N).filter(id => N[id].ramo === ramo);
+    assert.equal(new Set(ids.map(id => N[id].posto.join())).size, ids.length, ramo);
+    for (const id of ids) {
+      const { posto: [a, c], dopo, regione } = N[id];
+      assert.equal(regioni.indexOf(regione) + 2, regione ? a : 1);
+      if (!dopo) { assert.deepEqual([a, c], [0, 0]); continue; }
+      const [b, d] = N[dopo].posto;
+      assert.ok(N[dopo].ramo === ramo && (b === a - 1 && c === d || b === a), id);
+    }
+  }
+});
+
+test('nodi piccoli: danno solo una statistica, e quelli di coppia valgono per John e Jane e per nessun altro', () => {
+  const piccoli = Object.keys(N).filter(id => N[id].piccolo);
+  assert.ok(piccoli.length > 200);
+  for (const id of piccoli) assert.equal(Object.keys(N[id].stat).length, 1, id);
+  const coppia = piccoli.filter(id => N[id].ramo === 'coppia');
+  for (const e of ['lui', 'lei', 'chierica']) assert.equal(R.statistiche(progressi(coppia), e).vita > R.statistiche(progressi(), e).vita, e !== 'chierica', e);
+});
+
+test('salvataggio della versione 23: lo skill tree riparte da zero e l\'essenza spesa torna tutta', () => {
+  const p = progressi(['affondoLetale', 'guardiaDoppia', 'intesaEnergia', 'uccisioneIntesa', 'apreTempesta']);
+  Object.assign(p, { essenza: 7, ulti: 'tempesta' });
+  const o = JSON.parse(R.scriviSalvataggio(p, {}, null)), spesa = p.nodi.reduce((t, id) => t + N[id].costo, 0);
+  o.versione = 23; delete o.progressi.rimborso;
+  const { progressi: q } = R.leggiSalvataggio(JSON.stringify(o));
+  assert.deepEqual([q.nodi, q.essenza, q.rimborso, q.ulti], [[], 7 + spesa, spesa, 'fuocoIncrociato']);
+  assert.ok(R.sblocca(q, 'affondoLetale'));
+  assert.equal(q.rimborso, 0, 'si dice una volta');
+});
+
+test('forza di una zona: moltiplica vita e danni di ogni nemico della torre, e la Cripta resta com\'era', () => {
+  assert.equal(DATI.regioni.cripta.forza, undefined);
+  const piana = structuredClone(DATI); delete piana.regioni.arena.forza;
+  const forte = structuredClone(DATI); forte.regioni.arena.forza = { vita: 2, danno: 3 };
+  const p = q => ({ ...progressi(), completate: { ...q.completate, cripta: 1, fucina: 1 } });
+  const [a, b] = [piana, forte].map(D => creaRegole(D)).map(Q => Q.nuovaRun(5, p(Q.nuoviProgressi()), false, 'arena').nemici);
+  a.forEach((n, i) => { assert.ok(Math.abs(b[i].pvMax - 2 * n.pvMax) <= 1); assert.ok(Math.abs(b[i].attacco - 3 * n.attacco) < 1e-6); });
 });

@@ -279,7 +279,8 @@ test('salvataggio della versione 3: non si perde nulla, la run riprende in tre e
   const vecchio = JSON.parse(V3), letto = R.leggiSalvataggio(V3), { progressi: p, run } = letto;
   assert.equal(vecchio.versione, 3);
   assert.ok(letto.convertito && run);
-  for (const k of ['oro', 'essenza', 'nodi', 'reclute', 'healer']) assert.deepEqual(p[k], vecchio.progressi[k]);
+  assert.deepEqual([p.nodi, p.essenza], [[], vecchio.progressi.essenza + R.valoreNodi(vecchio.progressi)]);
+  for (const k of ['oro', 'reclute', 'healer']) assert.deepEqual(p[k], vecchio.progressi[k]);
   assert.deepEqual(p.ripartenza, { energie: {}, ulti: 'fuocoIncrociato', compagni: ['chierica'], ...vecchio.progressi.ripartenza });
   for (const k of ['vinti', 'completate']) assert.deepEqual(p[k], { ...R.nuoviProgressi()[k], ...vecchio.progressi[k] });
   for (const [id, l] of Object.entries(vecchio.progressi.gear)) assert.equal(p.gear[id], l);
