@@ -541,6 +541,7 @@ class Schermate extends Phaser.Scene {
       p.progressi = R.nuoviProgressi();
       p.stato = null;
       p.scene = [];
+      p.scoperte = [];
       this.avviso = null;
       p.salva();
       p.borgo.arriva();
