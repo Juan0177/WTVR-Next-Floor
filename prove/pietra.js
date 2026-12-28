@@ -183,7 +183,7 @@ test('nodi del Guardiano di pietra: Mano pesante, Roccia viva, Irremovibile', ()
 });
 
 test('buff del Guardiano di pietra: escono solo con lui, e funzionano anche potenziati', () => {
-  const suoi = Object.keys(DATI.buff).filter(id => DATI.buff[id].per === 'pietra');
+  const suoi = Object.keys(DATI.buff).filter(id => DATI.buff[id].per === 'pietra' && !DATI.buff[id].regione);
   assert.equal(suoi.length, 3);
   for (const senza of [true, false]) {
     const usciti = new Set();

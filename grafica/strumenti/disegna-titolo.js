@@ -120,7 +120,8 @@ for (const [nome, stoffa, scura, segno] of [
   ['cripta', '#4f78c0', '#3a5a98', ['h.h.h', 'hhhhh', 'hhhhh', '.....', 'hhhhh']],
   ['fucina', '#c8503a', '#983a30', ['hhhhh', 'hhhhh', '..h..', '..h..', '..h..']],
   ['arena', '#c8862e', '#94601f', ['..h..', '.hhh.', 'hhhhh', '.hhh.', '.h.h.']],
-  ['castello', '#4f9ab4', '#38748c', ['..h..', '.h.h.', 'h.h.h', '.h.h.', '..h..']]]) {
+  ['castello', '#4f9ab4', '#38748c', ['..h..', '.h.h.', 'h.h.h', '.h.h.', '..h..']],
+  ['osservatorio', '#4a5cb0', '#33407c', ['.hhh.', 'hh...', 'h...h', 'hh...', '.hhh.']]]) {
   const s = new Tela(18, 32);
   s.pezzo(NERO, q => { q.poligono([[3, 4], [14, 4], [14, 29], [9, 24], [8, 24], [3, 29]], stoffa); q.rett(3, 4, 2, 23, scura); });
   s.pezzo(NERO, q => q.rett(1, 2, 16, 2, '#d8b484'));
@@ -221,4 +222,22 @@ for (const [n, [capelli, veste, calzoni, cappello]] of [['#6e4630', '#4f8fa8', '
     t.rett(x + 5, 14, 2, 20, NERO); t.rett(x, 23, 12, 1, NERO);
   }
   salva('piano-castello', t);
+}
+// I piani dell'Osservatorio: pietra color miele, il fregio blu con le stelle e finestre tonde come lenti
+{
+  const t = new Tela(112, 56), MIELE = ['#e8c48c', '#dcb47c', '#f2d4a0'];
+  t.rett(6, 0, 100, 56, '#a87c5c');
+  for (let r = 0; r < 7; r++) for (let k = -1; k < 8; k++) {
+    const da = Math.max(6, 6 + k * 15 + (r % 2) * 7), fino = Math.min(106, 6 + k * 15 + (r % 2) * 7 + 14);
+    if (fino > da) t.rett(da, r * 8, fino - da, 7, MIELE[caso(3)]);
+  }
+  t.rett(6, 0, 7, 56, '#b88c64'); t.rett(101, 0, 5, 56, '#fff0c8'); t.rett(5, 0, 1, 56, NERO); t.rett(106, 0, 1, 56, NERO);
+  t.pezzo(NERO, q => { q.rett(1, 46, 110, 9, '#4a5cb0'); q.rett(1, 46, 110, 2, '#f0c45a'); q.rett(1, 53, 110, 2, '#a87430'); });
+  for (let x = 8; x < 106; x += 11) { t.punto(x, 50 + x % 3 - 1, '#fff0b0'); t.punto(x + 4, 51 - x % 2, '#8090dc'); }
+  for (const x of [32, 68]) {
+    t.pezzo(NERO, q => { q.ellisse(x + 5.5, 16, 10, 11, '#f0c45a'); q.rett(x - 4, 16, 20, 20, '#f0c45a'); });
+    t.pezzo(NERO, q => { q.ellisse(x + 5.5, 16, 7, 7, '#33407c'); q.rett(x, 14, 12, 20, '#33407c'); });
+    t.rett(x + 5, 10, 2, 24, NERO); t.rett(x, 23, 12, 1, NERO);
+  }
+  salva('piano-osservatorio', t);
 }
