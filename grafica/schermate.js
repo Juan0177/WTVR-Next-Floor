@@ -426,7 +426,7 @@ class Schermate extends Phaser.Scene {
         const fatta = pr.tratti.includes(id), costo = R.prezzoTratto(id), blocco = R.bloccoTratto(pr, id);
         if (!fatta && id !== prossimo) return f.carta({ titolo: t('nascosto'), righe: [t('nascostoTesto')], spenta: true, minimo });
         f.carta({ titolo: p.t(`tratti.${id}.nome`), icona: 'stella', mosse: true, minimo, fatta, spenta: !fatta && !!blocco, righe: [{ testo: p.t(`tratti.${id}.testo`, R.valoriTratto(id)), colore: C.testo }],
-          stato: fatta ? t('sveglio') : blocco === 'nodo' ? t('nodo', { nodo: p.t(`nodi.${D.tratti[id].nodo}.nome`) }) : blocco ? t('manca', { costo, numero }) : t('sveglia', { costo }),
+          stato: fatta ? t('sveglio') : blocco === 'prova' ? t('prova.prima') : blocco === 'nodo' ? t('nodo', { nodo: p.t(`nodi.${D.tratti[id].nodo}.nome`) }) : blocco ? t('manca', { costo, numero }) : t('sveglia', { costo }),
           azione: () => { if (R.svegliaTratto(pr, id)) { Effetti.fai('sblocca'); p.salva(); this.rifai(); } } });
       }), 180);
       f.y += 4;
@@ -693,24 +693,27 @@ class Schermate extends Phaser.Scene {
   }
   // Davanti a una tomba aperta: chi c'è dentro, che cosa dà e con chi lo si affronta. Il pulsante resta in basso, come alla torre
   tomba(f, p) {
-    const id = this.tombaScelta, { progressi } = p, C = ASPETTO.colori, F = p.stanza.formato, c = this.cornice, { piede } = ASPETTO.torre, essenza = R.premioOmbra(progressi, id), volte = progressi.ombre[id];
-    this.pagina(p.t('cimitero.nome'), () => {
-      const { regione } = R.postoCapo(id), u = { tipo: id, lato: 'nemici' }, { x, y } = f;
-      f.scheda(x, y, 52, 52, C.scheda, C.bordo);
-      f.fondo.fillStyle(f.colore(u)); f.fondo.fillRect(x + 2, y + 2, 48, 48);
-      f.ritratto(x + 4, y + 4, u).setScale(2).setPosition(x + 26, y + 26).setTint(ASPETTO.ambienteOmbre.nemici);
-      f.testo(x + 62, y + 12, p.t('cimitero.ombra', { capo: p.nomeCapo(id) }), C.oro);
-      f.testo(x + 62, y + 29, p.nomeRegione(regione), C.tenue);
+    const id = this.tombaScelta, { progressi } = p, C = ASPETTO.colori, F = p.stanza.formato, c = this.cornice, { piede } = ASPETTO.torre, essenza = R.premioOmbra(progressi, id), volte = progressi.ombre[id], prova = id === R.PROVA, tt = (k, x) => p.tOmbra(id, k, x);
+    this.pagina(tt('nome'), () => {
+      const { regione } = R.postoCapo(id), capi = prova ? D.strega.prova.capi : [id], { x, y } = f, X = x + capi.length * 56 + 6;
+      capi.forEach((tipo, i) => {
+        const u = { tipo, lato: 'nemici' }, da = x + i * 56;
+        f.scheda(da, y, 52, 52, C.scheda, C.bordo);
+        f.fondo.fillStyle(f.colore(u)); f.fondo.fillRect(da + 2, y + 2, 48, 48);
+        f.ritratto(da + 4, y + 4, u).setScale(2).setPosition(da + 26, y + 26).setTint(ASPETTO.ambienteOmbre.nemici);
+      });
+      if (prova) capi.forEach((tipo, i) => f.testo(X, y + 12 + i * 17, p.nomeCapo(tipo), C.oro));
+      else { f.testo(X, y + 12, tt('ombra', { capo: p.nomeCapo(id) }), C.oro); f.testo(X, y + 29, p.nomeRegione(regione), C.tenue); }
       f.y += 60;
       f.colonne([
-        () => f.carta({ titolo: p.t('villaggio.essenzaOmbre'), icona: 'essenza', righe: [{ testo: volte ? p.t('cimitero.premio', { essenza }) : p.t('cimitero.premioPrima', { essenza, poi: R.premioOmbra(progressi, id, 1) }), colore: C.essenza }, ...(R.lacrimeOmbra(progressi, id) ? [{ testo: p.t('strega.ombra', { ...D.strega, chi: this.perChi(id) }), colore: C.lacrima }] : []), ...(volte ? [p.t('cimitero.vinte', { volte })] : []), p.t('cimitero.senzaBuff')] }),
-        () => f.carta({ titolo: p.t('cimitero.forza'), icona: 'mischia', righe: [p.t('cimitero.regola')] })], 240);
+        () => prova ? f.carta({ titolo: tt('inPalio'), icona: 'stella', righe: [{ testo: tt('testo'), colore: C.lacrima }, tt('senzaBuff')] }) : f.carta({ titolo: p.t('villaggio.essenzaOmbre'), icona: 'essenza', righe: [{ testo: volte ? p.t('cimitero.premio', { essenza }) : p.t('cimitero.premioPrima', { essenza, poi: R.premioOmbra(progressi, id, 1) }), colore: C.essenza }, ...(R.lacrimeOmbra(progressi, id) ? [{ testo: p.t('strega.ombra', { ...D.strega, chi: this.perChi(id) }), colore: C.lacrima }] : []), ...(volte ? [p.t('cimitero.vinte', { volte })] : []), p.t('cimitero.senzaBuff')] }),
+        () => f.carta({ titolo: p.t('cimitero.forza'), icona: 'mischia', righe: [tt('regola')] })], 240);
       f.y += 4;
       this.scegliSquadra(f, p, 'ondate');
     }, 'villaggio', { x: 0, y: 37, l: F.largo, a: F.alto - 37 - piede });
     const l = Math.min(360, F.largo - 16);
     c.fondo.fillStyle(C.bordo); c.fondo.fillRect(0, F.alto - piede, F.largo, 1);
-    c.bottone(Math.floor((F.largo - l) / 2), F.alto - piede + 6, l, piede - 12, p.t('cimitero.sfida'), () => p.sfida(id), { vivo: true });
+    c.bottone(Math.floor((F.largo - l) / 2), F.alto - piede + 6, l, piede - 12, tt('sfida'), () => p.sfida(id), { vivo: true });
   }
   // Sotto la torre: da dove vengono i nemici e quanto vale ogni ondata
   sotterranei(f, p, regione) {
@@ -737,7 +740,7 @@ class Schermate extends Phaser.Scene {
   }
   conferma(f, chiave, valori, ritorno, azione, riempi = () => {}) {
     this.pagina(this.v(chiave === 'azzera' || chiave === 'abbandona' ? chiave + 'Titolo' : chiave), () => {
-      f.paragrafo(chiave === 'abbandona' && valori.tomba ? this.partita.t('cimitero.abbandonaTesto', { capo: this.partita.nomeCapo(valori.tomba) }) : chiave === 'abbandona' && valori.ondata ? this.partita.t('ondate.abbandonaTesto', valori) : this.v(chiave + 'Testo', valori), ASPETTO.colori.testo);
+      f.paragrafo(chiave === 'abbandona' && valori.tomba ? this.partita.tOmbra(valori.tomba, 'abbandonaTesto', { capo: this.partita.nomeCapo(valori.tomba) }) : chiave === 'abbandona' && valori.ondata ? this.partita.t('ondate.abbandonaTesto', valori) : this.v(chiave + 'Testo', valori), ASPETTO.colori.testo);
       riempi();
       f.fila([{ testo: this.v('annulla'), azione: () => this.vai(ritorno) }, { testo: this.v(chiave + 'Si'), pericolo: true, azione }], 40);
     }, ritorno);
@@ -781,7 +784,7 @@ class Schermate extends Phaser.Scene {
     const p = this.partita;
     f.colonne([[nome, letto.progressi, letto.run], ['adesso', p.progressi, p.stato]].map(voce => () => f.carta(this.contenuto(...voce))), 240);
   }
-  testoRun(run) { return run.tomba ? this.partita.t('cimitero.inCorso', { capo: this.partita.nomeCapo(run.tomba) }) : run.ondata ? this.partita.t('ondate.inCorso', run) : this.v('contenutoRun', { piano: run.piano }); }
+  testoRun(run) { return run.tomba ? this.partita.tOmbra(run.tomba, 'inCorso', { capo: this.partita.nomeCapo(run.tomba) }) : run.ondata ? this.partita.t('ondate.inCorso', run) : this.v('contenutoRun', { piano: run.piano }); }
   contenuto(chi, q, run) {
     return { titolo: this.v(chi), righe: [
       this.v('contenuto', { valute: this.v('valute', q), nodi: q.nodi.length, nodiTotali: Object.keys(D.nodi).length, unici: R.uniciPresi(q).length, uniciTotali: R.unici.length, buff: this.elencoBuff(q.ripartenza?.buff || []) }),
@@ -848,8 +851,8 @@ class Schermate extends Phaser.Scene {
   buffPresi(f, p) {
     const { stato } = p;
     this.finestra(() => {
-      f.titolo(stato.tomba ? p.t('cimitero.ombra', { capo: p.nomeCapo(stato.tomba) }) : p.t(stato.ondata ? 'ondate.bottino' : 'grafica.buffPresi'));
-      if (stato.tomba) f.paragrafo(p.t('cimitero.senzaBuff'), ASPETTO.colori.testo, true);
+      f.titolo(stato.tomba ? p.tOmbra(stato.tomba, 'ombra', { capo: p.nomeCapo(stato.tomba) }) : p.t(stato.ondata ? 'ondate.bottino' : 'grafica.buffPresi'));
+      if (stato.tomba) f.paragrafo(p.tOmbra(stato.tomba, 'senzaBuff'), ASPETTO.colori.testo, true);
       else if (stato.ondata) f.paragrafo(R.bottino(stato).oro ? p.t('ondate.inPalio', { bottino: p.testoBottino() }) + ' ' + p.t('ondate.rischio') : p.t('ondate.nienteInPalio'), ASPETTO.colori.testo, true);
       else if (!stato.buff.length) f.paragrafo(p.t('ui.nessunBuff'), undefined, true);
       f.colonne(stato.buff.map(id => () => f.carta({ mosse: true, titolo: p.t(`buff.${id}.nome`) + (stato.potenziati.includes(id) ? ' +' : ''), icona: 'buff', righe: [p.t(`buff.${id}.testo`, R.valoriBuff(stato, id))] })), 180);
@@ -882,14 +885,14 @@ class Schermate extends Phaser.Scene {
       f.fila([{ testo: this.v('indietro'), vivo: true, azione: () => p.esci() }], 40);
     });
   }
-  tornando(stato) { return stato.tomba ? this.partita.t('cimitero.ritorna') : this.v('indietro'); }
+  tornando(stato) { return stato.tomba ? this.partita.tOmbra(stato.tomba, 'ritorna') : this.v('indietro'); }
   // Com'è andata con un'ombra
   fineOmbra(f, p) {
     const { stato } = p, C = ASPETTO.colori, vinta = stato.fase === 'uscita', capo = p.nomeCapo(stato.tomba);
     this.finestra(() => {
-      f.titolo(p.t(vinta ? 'cimitero.uscita' : 'cimitero.sconfitta'), vinta ? C.oro : C.male);
-      f.paragrafo(p.t('cimitero.ombra', { capo }), undefined, true);
-      f.paragrafo(vinta ? p.t('cimitero.uscitaTesto', { essenza: stato.guadagni.essenzaOmbre }) : p.t('cimitero.sconfittaTesto'), vinta ? C.essenza : C.testo, true);
+      f.titolo(p.tOmbra(stato.tomba, vinta ? 'uscita' : 'sconfitta'), vinta ? C.oro : C.male);
+      f.paragrafo(p.tOmbra(stato.tomba, 'ombra', { capo }), undefined, true);
+      f.paragrafo(vinta ? p.tOmbra(stato.tomba, 'uscitaTesto', { essenza: stato.guadagni.essenzaOmbre }) : p.tOmbra(stato.tomba, 'sconfittaTesto'), vinta ? C.essenza : C.testo, true);
       if (stato.guadagni.lacrime) f.paragrafo(p.t('strega.uscita', { ...stato.guadagni, chi: this.perChi(stato.tomba) }), C.lacrima, true);
       if (vinta) f.paragrafo(p.t('ui.riepilogo', { round: R.roundTotali(stato) }), undefined, true);
       f.fila([{ testo: this.tornando(stato), vivo: true, azione: () => p.esci() }], 40);

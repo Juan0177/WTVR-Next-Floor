@@ -1,4 +1,5 @@
 // Bilanciamento del cimitero: node prove/simula-cimitero.js [sfide per caso, predefinito 300] [solo queste ombre, separate da virgole] [solo questi giocatori]
+// "strega" è la sua prova, i due boss insieme: la incontra solo chi è nell'Osservatorio, e deve cadere circa 3 volte su 4 con il giocatore medio.
 // Per ogni ombra: quante sfide si vincono e quanti round durano, con squadre e potenziamenti diversi, dall'arrivo nell'Arena a tutto comprato.
 // Le ombre si adeguano alla squadra: le percentuali di una riga devono restare vicine. Ultime colonne: essenza ogni 100 round, contando le sconfitte,
 // dalla seconda vittoria in poi; sotto, quella di una run nella torre.
@@ -31,7 +32,7 @@ function sfida(R, p, tipo, nome) {
   throw new Error('sfida infinita');
 }
 // Una squadra incontra solo le ombre delle regioni finite; quelle dell'ultima regione le vede solo chi ha tutto
-const incontra = (R, tipo, [regione, caso]) => REGIONI.indexOf(R.postoCapo(tipo).regione) < REGIONI.indexOf(regione) + (regione === 'osservatorio' && caso.startsWith('tutto'));
+const incontra = (R, tipo, [regione, caso]) => (tipo === R.PROVA ? regione === 'osservatorio' : REGIONI.indexOf(R.postoCapo(tipo).regione) < REGIONI.indexOf(regione) + (regione === 'osservatorio' && caso.startsWith('tutto')));
 function misura({ tipo, nome, tappa, n }) {
   const R = creaRegole(DATI), p = party(R, tappa, tappa[1].startsWith('tutto')), esiti = Array.from({ length: n }, () => sfida(R, p, tipo, nome));
   const vinte = esiti.filter(e => e.vinta).length / n, round = esiti.reduce((t, e) => t + e.round, 0) / n;
@@ -48,7 +49,7 @@ function torre({ nome, tappa, n }) {
 module.exports = { TAPPE, party, sfida, incontra };
 if (!isMainThread && workerData?.cimitero) parentPort.on('message', l => parentPort.postMessage(l.tipo ? misura(l) : torre(l)));
 else if (require.main === module) {
-  const n = Number(process.argv[2]) || 300, R = creaRegole(DATI), ombre = process.argv[3] && process.argv[3] !== 'tutte' ? process.argv[3].split(',') : R.tombe, giocatori = process.argv[4]?.split(',') || ['medio', 'attento', 'auto'], lavori = [];
+  const n = Number(process.argv[2]) || 300, R = creaRegole(DATI), ombre = process.argv[3] && process.argv[3] !== 'tutte' ? process.argv[3].split(',') : [...R.tombe, R.PROVA], giocatori = process.argv[4]?.split(',') || ['medio', 'attento', 'auto'], lavori = [];
   for (const nome of giocatori) {
     for (const tipo of ombre) TAPPE.forEach((tappa, i) => { if (incontra(R, tipo, tappa)) lavori.push({ tipo, nome, tappa, i, n }); });
     TAPPE.forEach((tappa, i) => lavori.push({ nome, tappa, i, n: Math.ceil(n / 5) }));

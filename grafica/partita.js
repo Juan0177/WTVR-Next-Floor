@@ -133,7 +133,7 @@ class Partita {
   }
   esci() {                                    // la run resta salvata: si riprende dalla porta della torre
     this.ferma();
-    if (this.stato?.tomba) this.borgo.arriva('cimitero', this.stato.tomba);
+    if (this.stato?.tomba) this.stato.tomba === R.PROVA ? this.borgo.arriva('casaStrega', 'porta') : this.borgo.arriva('cimitero', this.stato.tomba);
     else if (this.stato?.fase === 'sconfitta') this.borgo.arriva('casa', 'letto'); else this.borgo.arriva('borgo', 'torre');
     this.schermate.vai('villaggio');
   }
@@ -175,7 +175,7 @@ class Partita {
     this.occupato = false;
     this.ciclo();
   }
-  gruppoDi(n, quanti) { return D.nemici[n.tipo].capo ? 'capo' : n.evocato ? 'evocati' : quanti; }
+  gruppoDi(n, quanti) { return D.nemici[n.tipo].capo ? (quanti > 1 ? 'coppia' : 'capo') : n.evocato ? 'evocati' : quanti; }
 
   // --- Testi -----------------------------------------------------------
   nomeEroe(id) { return this.squadra.nomi[id].trim() || TESTI[this.lingua].personaggi[id].nome; }
@@ -186,7 +186,8 @@ class Partita {
     const u = this.vista.get(id);
     return u.lato === 'eroi' ? this.nomeEroe(u.tipo) : this.t(`nemici.${u.tipo}.nome`) + (u.lettera ? ' ' + u.lettera : '');
   }
-  nomeCapo(id) { return this.t(`nemici.${id}.nome`); }
+  nomeCapo(id) { const [primo, secondo] = D.strega.prova.capi; return id === R.PROVA ? this.t('strega.prova.capi', { primo: this.nomeCapo(primo), secondo: this.nomeCapo(secondo) }) : this.t(`nemici.${id}.nome`); }
+  tOmbra(tomba, k, x) { return this.t((tomba === R.PROVA ? 'strega.prova.' : 'cimitero.') + k, x); }   // le scritte dello scontro: della prova della strega o di una tomba
   nomeRegione(id = this.stato.regione) { return this.t(`regioni.${id}.nome`); }
   nomeMossa(id) { return this.t(`${D.ulti[id] ? 'ulti' : 'skill'}.${id}.nome`); }
   nomeAzione(azione, chi, curato) {
