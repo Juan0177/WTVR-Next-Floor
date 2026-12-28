@@ -8,9 +8,12 @@
    gente:    chi si incontra. vaga: quante caselle si allontana dal suo posto
    chiuse:   altre caselle su cui non si cammina
    azioni:   che cosa succede guardando quella casella e premendo A. dico: una chiave di TESTI.grafica.cartelli
-   porte:    caselle che portano altrove appena ci si sale */
+   porte:    caselle che portano altrove appena ci si sale
+   livelli:  quante volte cambia la mappa mentre il villaggio cresce. Con "da" una cosa c'è solo da quel livello del
+             villaggio in poi, con "fino" solo fino a quello: vale per oggetti, gente, azioni, porte e luci */
 const MAPPE = {
   borgo: {
+    livelli: 2,
     terreno: [
       '############################',
       '############################',
@@ -45,7 +48,9 @@ const MAPPE = {
       { tipo: 'casa', x: 3, y: 12, l: 5, a: 3, tetto: 'rosso', insegna: true },
       { tipo: 'casa', x: 19, y: 12, l: 5, a: 3, tetto: 'blu' },
       { tipo: 'casa', x: 3, y: 7, l: 5, a: 3, tetto: 'verde' },
-      { tipo: 'rovina', x: 20, y: 6, l: 4, a: 2 },
+      { tipo: 'rovina', x: 20, y: 6, l: 4, a: 2, fino: 1 }, { tipo: 'locanda', x: 20, y: 6, l: 4, a: 2, da: 2 },
+      { tipo: 'bancarella', x: 15, y: 12, l: 3, a: 1, da: 2 }, { tipo: 'panchina', x: 16, y: 18, l: 2, a: 1, da: 2 },
+      { tipo: 'vaso', x: 4, y: 13, l: 1, a: 1, da: 2 }, { tipo: 'vaso', x: 6, y: 13, l: 1, a: 1, da: 2 }, { tipo: 'vaso', x: 20, y: 13, l: 1, a: 1, da: 2 }, { tipo: 'vaso', x: 22, y: 13, l: 1, a: 1, da: 2 },
       { tipo: 'pozzo', x: 9, y: 16, l: 2, a: 1 },
       { tipo: 'grandeAlbero', x: 4, y: 20, l: 2, a: 1 },
       { tipo: 'cartello', x: 9, y: 9, l: 1, a: 1 },
@@ -62,28 +67,34 @@ const MAPPE = {
       { id: 'custode', x: 7, y: 21, verso: 'giu' },
       { id: 'bambina', x: 15, y: 17, verso: 'giu', vaga: 2 },
       { id: 'contadino', x: 21, y: 19, verso: 'destra' },
+      { id: 'turista', x: 17, y: 14, verso: 'sinistra', vaga: 1, da: 2 },
+      { id: 'viaggiatrice', x: 16, y: 9, verso: 'su', da: 2 },
+      { id: 'guida', x: 23, y: 8, verso: 'giu', da: 2 },
     ],
     azioni: [
       { x: 4, y: 20, apri: 'albero' }, { x: 5, y: 20, apri: 'albero' },
       { x: 9, y: 16, dico: 'pozzo' }, { x: 10, y: 16, dico: 'pozzo' },
-      { x: 9, y: 9, dico: 'torre' }, { x: 11, y: 23, dico: 'borgo' }, { x: 19, y: 7, dico: 'rovina' },
-      { x: 21, y: 6, dico: 'sbarrata' }, { x: 22, y: 6, dico: 'sbarrata' },
+      { x: 9, y: 9, dico: 'torre' }, { x: 11, y: 23, dico: 'borgo', fino: 1 }, { x: 11, y: 23, dico: 'borgoVisitato', da: 2 },
+      { x: 19, y: 7, dico: 'rovina', fino: 1 }, { x: 19, y: 7, dico: 'locanda', da: 2 },
+      ...[21, 22].flatMap(x => [{ x, y: 6, dico: 'sbarrata', fino: 1 }, { x, y: 6, dico: 'completo', da: 2 }]),
+      ...[15, 16, 17].map(x => ({ x, y: 12, dico: 'bancarella', da: 2 })), ...[16, 17].map(x => ({ x, y: 18, dico: 'panchina', da: 2 })),
       { x: 8, y: 12, dico: 'botte' }, { x: 2, y: 12, dico: 'cassa' },
     ],
     porte: [
       { x: 13, y: 6, torre: true },
-      { x: 5, y: 12, verso: 'negozio', arrivo: 'porta' },
+      { x: 5, y: 12, verso: 'negozio', arrivo: 'porta', fino: 1 }, { x: 5, y: 12, verso: 'emporio', arrivo: 'porta', da: 2 },
       { x: 21, y: 12, verso: 'casa', arrivo: 'porta' },
       { x: 5, y: 7, verso: 'casetta', arrivo: 'porta' },
       { x: 12, y: 26, dico: 'strada' }, { x: 13, y: 26, dico: 'strada' }, { x: 14, y: 26, dico: 'strada' },
     ],
-    arrivi: { inizio: [13, 14, 'giu'], torre: [13, 8, 'giu'], negozio: [5, 13, 'giu'], casa: [21, 13, 'giu'], casetta: [5, 8, 'giu'] },
+    arrivi: { inizio: [13, 14, 'giu'], torre: [13, 8, 'giu'], negozio: [5, 13, 'giu'], emporio: [5, 13, 'giu'], casa: [21, 13, 'giu'], casetta: [5, 8, 'giu'] },
     recluta: [13, 11],                        // dove aspetta chi si unisce al gruppo
     luci: [
       { x: 13, y: 5.2, raggi: [50, 34, 0] },
       { x: 11, y: 6, raggi: [46, 30, 0], trema: true }, { x: 15, y: 6, raggi: [46, 30, 0], trema: true },
       { x: 11, y: 10.7, raggi: [48, 28, 0] }, { x: 18, y: 14.7, raggi: [48, 28, 0] }, { x: 8, y: 19.7, raggi: [48, 28, 0] },
       { x: 5, y: 11.6, raggi: [52, 34, 0] }, { x: 21, y: 11.6, raggi: [52, 34, 0] }, { x: 5, y: 6.6, raggi: [52, 34, 0] },
+      { x: 21.5, y: 5.6, raggi: [52, 34, 0], da: 2 }, { x: 16, y: 11, raggi: [44, 28, 0], da: 2 },
       { x: 4.5, y: 17.6, raggi: [58, 40, 0], tinta: 'incanto' },
     ],
     buio: '#c3c3e4', lucciole: 14,
@@ -114,6 +125,38 @@ const MAPPE = {
     porte: [{ x: 4, y: 6, verso: 'borgo', arrivo: 'negozio' }, { x: 5, y: 6, verso: 'borgo', arrivo: 'negozio' }],
     arrivi: { porta: [4, 5, 'su'] },
     luci: [{ x: 4.5, y: 1.2, raggi: [110, 72, 0], trema: true }],
+    buio: '#c4b6c4',
+  },
+
+  emporio: {                                  // il negozio dopo la seconda regione: ha preso anche la stanza accanto
+    terreno: [
+      'MMMMMMMMMMMMMM',
+      'MMMMMMMMMMMMMM',
+      '______________',
+      '______________',
+      '__TTTTTTTTTT__',
+      '__TTTTTTTTTT__',
+      '______________',
+      '______TT______',
+    ],
+    oggetti: [
+      { tipo: 'scaffale', x: 0, y: 2, l: 2, a: 1, merce: 'pozioni' }, { tipo: 'scaffale', x: 2, y: 2, l: 2, a: 1, merce: 'libri' },
+      { tipo: 'rastrelliera', x: 8, y: 2, l: 3, a: 1 }, { tipo: 'rastrelliera', x: 11, y: 2, l: 3, a: 1 },
+      { tipo: 'bancone', x: 4, y: 4, l: 4, a: 1 },
+      { tipo: 'manichino', x: 13, y: 4, l: 1, a: 1, veste: '#8fa6c8' }, { tipo: 'manichino', x: 13, y: 6, l: 1, a: 1, veste: '#b9482f' },
+      { tipo: 'scaffale', x: 0, y: 5, l: 2, a: 1, merce: 'cappelli' },
+      { tipo: 'cassa', x: 0, y: 7, l: 1, a: 1 }, { tipo: 'cassa', x: 1, y: 7, l: 1, a: 1 }, { tipo: 'botte', x: 13, y: 7, l: 1, a: 1 },
+    ],
+    chiuse: [[4, 3], [5, 3], [7, 3]],
+    gente: [{ id: 'mercante', x: 6, y: 3, verso: 'giu' }, { id: 'cliente', x: 2, y: 5, verso: 'sinistra' }],
+    azioni: [
+      ...[4, 5, 6, 7].map(x => ({ x, y: 4, parla: 'mercante' })),
+      ...[0, 1].flatMap(x => [{ x, y: 2, dico: 'pozioni' }, { x, y: 5, dico: 'cappelli' }]), ...[2, 3].map(x => ({ x, y: 2, dico: 'libri' })),
+      ...[8, 9, 10, 11, 12, 13].map(x => ({ x, y: 2, dico: 'armi' })), ...[4, 6].map(y => ({ x: 13, y, dico: 'manichino' })),
+    ],
+    porte: [{ x: 6, y: 7, verso: 'borgo', arrivo: 'emporio' }, { x: 7, y: 7, verso: 'borgo', arrivo: 'emporio' }],
+    arrivi: { porta: [6, 6, 'su'] },
+    luci: [{ x: 3.5, y: 1.2, raggi: [110, 72, 0], trema: true }, { x: 10.5, y: 1.2, raggi: [110, 72, 0], trema: true }],
     buio: '#c4b6c4',
   },
 
@@ -177,7 +220,14 @@ const MAPPE = {
 const FRUTTI = [[-32, -46], [-14, -52], [5, -58], [22, -46], [-6, -74], [18, -70], [33, -56], [-24, -62], [2, -84]];
 const CASELLA = 16;
 // Di quante caselle il disegno esce dalla sua base, di lato e in alto: serve a capire che cosa si è toccato
-const SPORGE = { torre: [0, 0], casa: [0, 1], rovina: [0, 1], grandeAlbero: [1, 4], pozzo: [0, 1], scaffale: [0, 1], rastrelliera: [0, 1], camino: [0, 1], armadio: [0, 1], specchio: [0, 1] };
+const SPORGE = { torre: [0, 0], casa: [0, 1], rovina: [0, 1], locanda: [0, 1], bancarella: [0, 1], manichino: [0, 1], grandeAlbero: [1, 4], pozzo: [0, 1], scaffale: [0, 1], rastrelliera: [0, 1], camino: [0, 1], armadio: [0, 1], specchio: [0, 1] };
+// La mappa com'è quando il villaggio è a quel livello
+function mappaDi(nome, livello) {
+  const m = MAPPE[nome], n = Math.min(livello, m.livelli || 1), ora = v => v.filter(o => (o.da || 1) <= n && n <= (o.fino || Infinity));
+  return { ...m, livello: n, oggetti: ora(m.oggetti), gente: ora(m.gente), azioni: ora(m.azioni), porte: ora(m.porte), luci: ora(m.luci) };
+}
+// Il nome dei disegni: mappa-borgo, poi mappa-borgo-2...
+const disegnoDi = (nome, livello) => 'mappa-' + nome + (livello > 1 ? '-' + livello : '');
 // Le caselle su cui non si cammina: terreno, base degli oggetti; porte e oggetti aperti restano libere
 function caselleChiuse(mappa) {
   const chiuse = new Set();
@@ -188,4 +238,4 @@ function caselleChiuse(mappa) {
   return chiuse;
 }
 
-if (typeof module !== 'undefined') module.exports = { MAPPE, CASELLA, FRUTTI, caselleChiuse };
+if (typeof module !== 'undefined') module.exports = { MAPPE, mappaDi, disegnoDi, CASELLA, FRUTTI, caselleChiuse };

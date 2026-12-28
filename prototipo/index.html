@@ -30,6 +30,7 @@ const DATI = {
   generali: {
     puntiIniziali: 2,          // punti abilità all'inizio di ogni scontro
     puntiBase: 1,              // punti abilità massimi: questi, più puntiPerPersonaggio per ognuno nel party (3 in due, 4 in tre, 5 in quattro)
+    regioniPerVillaggio: 2,                   // ogni quante regioni finite il villaggio cresce di un livello
     puntiPerPersonaggio: 1,
     energiaMassima: 100,       // l'energia serve per la ulti, è condivisa e resta tra un piano e l'altro
     energiaBase: 10,           // guadagno per ogni attacco base di John e Jane: chi si unisce dopo non carica la ulti
@@ -353,18 +354,19 @@ const DATI = {
 
   // per: chi lo può usare. iniziale: si possiede già al livello 0, senza bonus.
   // unico: non è in vendita, lo dà il boss di quella regione. livelli: ogni voce sostituisce la precedente, non si somma.
+  // villaggio: il livello arriva in negozio quando il villaggio è cresciuto fin lì (generali.regioniPerVillaggio)
   // Effetti: attacco e vita si sommano ai valori di base, moltAttacco e moltVita li moltiplicano,
   // energiaBase è energia in più a ogni attacco base, intesaIniziale è l'Intesa a inizio scontro,
   // curaLuce si somma alla cura di Luce, scudoMassimo al massimo di Grazia, riflesso alla percentuale di Spigoli
   gear: {
-    spada:      { slot: 'arma',     per: 'lui', iniziale: true, livelli: [{ prezzo: 60, attacco: 2 }, { prezzo: 130, attacco: 4 }] },
-    corazza:    { slot: 'armatura', per: 'lui', iniziale: true, livelli: [{ prezzo: 50, vita: 12 }, { prezzo: 110, vita: 30 }] },
-    arco:       { slot: 'arma',     per: 'lei', iniziale: true, livelli: [{ prezzo: 60, attacco: 2 }, { prezzo: 130, attacco: 3 }] },
-    mantello:   { slot: 'armatura', per: 'lei', iniziale: true, livelli: [{ prezzo: 50, vita: 8 }, { prezzo: 110, vita: 20 }] },
-    bastone:    { slot: 'arma',     per: 'chierica', iniziale: true, livelli: [{ prezzo: 60, attacco: 2, curaLuce: 1 }, { prezzo: 130, attacco: 3, curaLuce: 3 }] },
-    veste:      { slot: 'armatura', per: 'chierica', iniziale: true, livelli: [{ prezzo: 50, vita: 8, scudoMassimo: 4 }, { prezzo: 110, vita: 20, scudoMassimo: 8 }] },
-    pugni:      { slot: 'arma',     per: 'pietra', iniziale: true, livelli: [{ prezzo: 60, attacco: 2, riflesso: 5 }, { prezzo: 130, attacco: 4, riflesso: 10 }] },
-    lastra:     { slot: 'armatura', per: 'pietra', iniziale: true, livelli: [{ prezzo: 50, vita: 15 }, { prezzo: 110, vita: 35 }] },
+    spada:      { slot: 'arma',     per: 'lui', iniziale: true, livelli: [{ prezzo: 60, attacco: 2 }, { prezzo: 130, attacco: 4 }, { prezzo: 240, attacco: 6, villaggio: 2 }] },
+    corazza:    { slot: 'armatura', per: 'lui', iniziale: true, livelli: [{ prezzo: 50, vita: 12 }, { prezzo: 110, vita: 30 }, { prezzo: 200, vita: 50, villaggio: 2 }] },
+    arco:       { slot: 'arma',     per: 'lei', iniziale: true, livelli: [{ prezzo: 60, attacco: 2 }, { prezzo: 130, attacco: 3 }, { prezzo: 240, attacco: 5, villaggio: 2 }] },
+    mantello:   { slot: 'armatura', per: 'lei', iniziale: true, livelli: [{ prezzo: 50, vita: 8 }, { prezzo: 110, vita: 20 }, { prezzo: 200, vita: 34, villaggio: 2 }] },
+    bastone:    { slot: 'arma',     per: 'chierica', iniziale: true, livelli: [{ prezzo: 60, attacco: 2, curaLuce: 1 }, { prezzo: 130, attacco: 3, curaLuce: 3 }, { prezzo: 240, attacco: 5, curaLuce: 5, villaggio: 2 }] },
+    veste:      { slot: 'armatura', per: 'chierica', iniziale: true, livelli: [{ prezzo: 50, vita: 8, scudoMassimo: 4 }, { prezzo: 110, vita: 20, scudoMassimo: 8 }, { prezzo: 200, vita: 34, scudoMassimo: 11, villaggio: 2 }] },
+    pugni:      { slot: 'arma',     per: 'pietra', iniziale: true, livelli: [{ prezzo: 60, attacco: 2, riflesso: 5 }, { prezzo: 130, attacco: 4, riflesso: 10 }, { prezzo: 240, attacco: 6, riflesso: 15, villaggio: 2 }] },
+    lastra:     { slot: 'armatura', per: 'pietra', iniziale: true, livelli: [{ prezzo: 50, vita: 15 }, { prezzo: 110, vita: 35 }, { prezzo: 200, vita: 60, villaggio: 2 }] },
     cannone:    { slot: 'arma',     per: 'lui', livelli: [{ prezzo: 140, moltAttacco: 2, moltVita: 0.6 }] },
     zannaRe:    { slot: 'arma',     per: 'lui', unico: 'cripta', livelli: [{ attacco: 4, energiaBase: 6 }] },
     veloRe:     { slot: 'armatura', per: 'lei', unico: 'cripta', livelli: [{ vita: 20, intesaIniziale: 1 }] },
@@ -1681,7 +1683,7 @@ function creaRegole(D) {
   }
 
   const possiede = (p, id) => D.gear[id].iniziale || p.gear[id] > 0;
-  const effettiGear = (id, livello) => { const { prezzo, ...effetti } = D.gear[id].livelli[livello - 1] || {}; return effetti; };
+  const effettiGear = (id, livello) => { const { prezzo, villaggio, ...effetti } = D.gear[id].livelli[livello - 1] || {}; return effetti; };
 
   // Vita, attacco e bonus di un personaggio con quello che indossa
   function statistiche(p, eroe) {
@@ -1692,8 +1694,12 @@ function creaRegole(D) {
              velocita: base.velocita, energiaBase: tot.energiaBase, intesaIniziale: tot.intesaIniziale, curaLuce: tot.curaLuce, scudoMassimo: tot.scudoMassimo, riflesso: tot.riflesso };
   }
 
+  // Il villaggio parte dal livello 1 e cresce ogni tante regioni finite
+  const livelloVillaggio = p => 1 + Math.floor(idRegioni.filter(id => p.completate[id] > 0).length / G.regioniPerVillaggio);
+  // Fino a che livello si può comprare adesso
+  const livelloMassimo = (p, id) => Math.max(p.gear[id], D.gear[id].livelli.filter(l => (l.villaggio || 1) <= livelloVillaggio(p)).length);
   // Il prossimo livello acquistabile, oppure null
-  const prossimoLivello = (p, id) => (D.gear[id].unico ? null : D.gear[id].livelli[p.gear[id]] || null);
+  const prossimoLivello = (p, id) => (D.gear[id].unico || p.gear[id] >= livelloMassimo(p, id) ? null : D.gear[id].livelli[p.gear[id]]);
   function compra(p, id) {
     const l = prossimoLivello(p, id);
     if (!l || p.oro < l.prezzo || !disponibile(p, D.gear[id].per)) return false;
@@ -1840,7 +1846,7 @@ function creaRegole(D) {
     }
   }
 
-  return { nuoviProgressi, squadra, disponibile, reclutaInArrivo, accogli, scegliRecluta, coppia, previsioni, inPericolo, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, prossimoLivello, compra, equipaggia, ramo, nodoPrecedente, sblocca, valoreNodi, rimborsa,
+  return { nuoviProgressi, squadra, disponibile, reclutaInArrivo, accogli, scegliRecluta, coppia, previsioni, inPericolo, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, livelloMassimo, prossimoLivello, compra, equipaggia, ramo, nodoPrecedente, sblocca, valoreNodi, rimborsa,
            iniziaRun, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, valoriNodo, unici, uniciDi, uniciPresi,
            pianiDi, pianoAttuale, regioneAperta, regioniAperte,
            nuovaRun, riposa, potenziabili, intesaMassima, avanza, esegui, lanciaUlti, bloccoUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, intenzione, blocco,
@@ -3041,7 +3047,7 @@ const Interfaccia = (() => {
         colonna.append(crea('h3', '', nomeEroe(eroe)));
         for (const [id, g] of Object.entries(DATI.gear)) {
           if (g.unico || g.per !== eroe) continue;
-          const livello = progressi.gear[id], massimo = g.livelli.length, prossimo = Regole.prossimoLivello(progressi, id);
+          const livello = progressi.gear[id], massimo = Regole.livelloMassimo(progressi, id), prossimo = Regole.prossimoLivello(progressi, id);
           const manca = prossimo ? prossimo.prezzo - progressi.oro : 0, testi = [];
           if (massimo > 1) testi.push(v('livello', { livello, massimo }));
           if (livello || g.iniziale) testi.push(v('ora', { effetti: effetti(id, livello) }));
