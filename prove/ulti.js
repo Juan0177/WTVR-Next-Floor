@@ -59,14 +59,51 @@ test('si lanciano solo con la propria energia, in piedi, anche nel turno di altr
   const [ev] = R.lanciaUlti(s, 'alba');
   assert.deepEqual([ev.tipo, ev.ulti, ev.id], ['ulti', 'alba', 'chierica']);
   assert.deepEqual([s.fase, s.attore, chierica.energia, s.energia], ['azione', 'lei', 0, 100]);
-  assert.deepEqual(s.eroi.map(e => e.attesa), attese);
-  assert.equal(lui.pv, 0, 'Alba non rialza chi è caduto');
-  assert.equal(lui.benedetto, 0);
+  assert.deepEqual(s.eroi.slice(1).map(e => e.attesa), attese.slice(1));
+  assert.ok(lui.pv > 0);
   chierica.energia = alba.energia; chierica.pv = 0;
   assert.equal(R.bloccoUlti(s, 'alba'), 'aTerra');
   s.fase = 'buff';
   assert.equal(R.bloccoUlti(s, 'frana'), 'adesso');
   assert.equal(R.bloccoUlti(scontro({ quattro: false }).s, 'frana'), 'aTerra', 'senza di lui non c\'è');
+});
+
+test('Alba: rialza chi è caduto, che aspetta un turno intero, e la ulti di John e Jane si riapre', () => {
+  const { s, lui, lei, chierica, pietra, n } = scontro();
+  Object.assign(s, { energia: 100, attore: 'chierica' });
+  n.marchiato = 1;
+  for (const e of [lui, pietra]) Object.assign(e, { pv: 0, attesa: 0 });
+  chierica.energia = alba.energia;
+  assert.equal(R.bloccoUlti(s, 'fuocoIncrociato'), 'aTerra');
+  assert.deepEqual(R.previstoAlleati(s, 'alba').map(x => x.id), s.eroi.map(e => e.id));
+  assert.equal(R.previstoAlleati(s, 'alba').find(x => x.id === 'lui').cura, Math.round(lui.pvMax * alba.rialza));
+  const ev = R.lanciaUlti(s, 'alba');
+  for (const e of [lui, pietra]) {
+    assert.deepEqual([e.pv, e.scudo], [Math.round(e.pvMax * alba.rialza), 0]);
+    assert.equal(e.attesa, R.intervallo ? R.intervallo(e) : DATI.generali.durataRound * 100 / e.velocita);
+  }
+  assert.deepEqual(ev.filter(e => e.tipo === 'rialzato').map(e => e.id), ['lui', 'pietra']);
+  assert.ok(ev.findLast(e => e.tipo === 'rialzato').turni.some(x => x.id === 'lui'));
+  assert.deepEqual([lui.benedetto, lei.benedetto], [1, 1]);
+  assert.equal(R.bloccoUlti(s, 'fuocoIncrociato'), null);
+});
+
+test('Auto lancia Alba appena qualcuno è a terra', () => {
+  const { s, lui, chierica } = scontro();
+  chierica.energia = alba.energia; s.energia = 0;
+  assert.equal(R.ultiAutomatica(s), null);
+  lui.pv = 0;
+  assert.equal(R.ultiAutomatica(s).ulti, 'alba');
+});
+
+test('salvataggio della versione 25: chi è a metà run può ancora caricare Alba', () => {
+  const p = progressi({ quattro: false });
+  const s = R.iniziaRun(p, 5, false, 'cripta'), vecchio = JSON.parse(R.scriviSalvataggio(p, {}, s));
+  vecchio.versione = 25;
+  const suo = q => q.eroi.find(e => e.id === 'chierica');
+  Object.assign(suo(vecchio.run), { energia: 70, energiaMassima: 100 });
+  const { run } = R.leggiSalvataggio(JSON.stringify(vecchio));
+  assert.deepEqual([suo(run).energia, suo(run).energiaMassima], [70, alba.energia]);
 });
 
 test('Alba: cura tutti di una parte della vita massima, il resto diventa scudo, e benedice John e Jane', () => {
@@ -142,7 +179,7 @@ test('salvataggio della versione 6: energie a zero, non si perde nulla', () => {
 test('Auto: Rocco salva chi rischia, Clara cura il party ferito, nessuno spreca', () => {
   const { s, lui, lei, chierica, pietra, n } = scontro();
   s.nemici = [n];
-  chierica.energia = pietra.energia = 100;
+  chierica.energia = alba.energia; pietra.energia = frana.energia;
   Object.assign(n, { tipo: 'scheletro', attacco: 5, mira: 'lui', attesa: 1 });
   assert.equal(R.ultiAutomatica(s), null);
   for (const e of s.eroi) e.pv = Math.round(e.pvMax * 0.5);

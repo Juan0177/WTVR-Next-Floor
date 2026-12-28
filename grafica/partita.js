@@ -762,6 +762,7 @@ class Partita {
     return this.stanza.pausa(D.tempi.morte * 1.6);
   }
   ev_stato() { this.scaldano(); this.pannello.disegna(); return this.stanza.pausa(D.tempi.stato); }
+  ev_rialzato(ev) { return this.sposta(ev, 'ui.rialzato'); }
   ev_ritardo(ev) { return this.sposta(ev, 'ui.ritardato'); }
   ev_anticipo(ev) { return this.sposta(ev, 'ui.anticipato'); }
   // Un turno anticipato dal party se lo prende chi dirige lo spettacolo
