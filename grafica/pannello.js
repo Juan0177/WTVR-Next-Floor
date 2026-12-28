@@ -422,9 +422,9 @@ class Pannello extends Mattoni {
       if (attore.eroe) this.targaEroe(u, t, su, alta, attore.casa.x);
       else posti.push({ n, u, t, su, attore, alta });
     }
-    // Prima vita e stati di tutti, poi le intenzioni: ognuna cerca un posto libero sopra al suo nemico, i boss per primi perché le loro sono le più grandi
+    // Prima vita e stati di tutti, poi le intenzioni: ognuna cerca un posto libero sopra al suo nemico, i boss per primi perché le loro sono le più grandi, cominciando da quello contro il bordo
     const presi = posti.map(q => this.targaNemico(q, mirando));
-    if (!p.occupato) for (const q of posti.sort((a, b) => !!D.nemici[b.u.tipo].capo - !!D.nemici[a.u.tipo].capo || b.attore.casa.y - a.attore.casa.y)) if (q.n.pv > 0) this.intento(q, presi);
+    if (!p.occupato) for (const q of posti.sort((a, b) => !!D.nemici[b.u.tipo].capo - !!D.nemici[a.u.tipo].capo || (D.nemici[a.u.tipo].capo ? b.attore.casa.x - a.attore.casa.x : b.attore.casa.y - a.attore.casa.y))) if (q.n.pv > 0) this.intento(q, presi);
     for (const [id, t] of this.targhe) if (!R.unita(p.stato, id)) { t.c.setVisible(false); t.z.setActive(false).setVisible(false); if (t.z.input) t.z.input.enabled = false; }   // chi si è seduto a guardare
     for (const id of [...this.targhe.keys()]) if (!p.vista.has(id)) {
       const t = this.targhe.get(id);
