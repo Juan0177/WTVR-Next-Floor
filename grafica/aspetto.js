@@ -126,7 +126,7 @@ const ASPETTO = {
                    nemici: [[[470, 222]], [[420, 226], [552, 212]], [[384, 228], [488, 206], [586, 226]]],
                    capo: [486, 210], evocati: [[380, 228], [586, 228]] },
           cima: 0, scena: 249 + piu,          // la stanza si vede tra queste due altezze
-          turni: [4, 4], favore: [4, 40], round: [221, 8], buff: [largo - 266, 4, 82, 28], tasti: 4,
+          turni: [4, 4], favore: [4, 44], round: [221, 8], buff: [largo - 266, 4, 82, 28], tasti: 4,
           messaggio: { x: s + 7, y: 253 + piu, largo: l - 14, righe: 2 },
           eroi: { in2: { posti: [282, 320].map(y => [s + 4, y + piu]), largo: eroe, alto: 36 }, in3: { posti: [282, 307, 332].map(y => [s + 4, y + piu]), largo: eroe, alto: 24 },
                   in4: { posti: [0, 1, 2, 3].map(i => [s + 4 + (i % 2) * (mezza + 2), (i < 2 ? 282 : 320) + piu]), largo: mezza, alto: 36,
@@ -155,7 +155,7 @@ const ASPETTO = {
                    nemici: [[[370, 262]], [[284, 262], [426, 240]], [[238, 252], [340, 276], [446, 248]]],
                    capo: [372, 246], evocati: [[214, 264], [454, 304]] },
           cima: 76, scena: 424 + piu,
-          turni: [4, 40], favore: [4, 81], round: [4, 8], buff: [largo - 98, 42, 94, 28], tasti: 4,
+          turni: [4, 38], favore: [4, 81], round: [4, 8], buff: [largo - 98, 42, 94, 28], tasti: 4,
           messaggio: { x: s + 7, y: 429 + piu, largo: l - 14, righe: 3 },
           eroi: { in2: { posti: [[s + 4, 474 + piu], [s + 8 + due, 474 + piu]], largo: due, alto: 36 }, in3: { posti: file3(474), largo: tre, alto: 36 },
                   in4: { posti: [0, 1, 2, 3].map(i => [s + 4 + (i % 2) * (due + 4), (i < 2 ? 474 : 499) + piu]), largo: due, alto: 24,

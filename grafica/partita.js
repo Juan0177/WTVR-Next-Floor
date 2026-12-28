@@ -12,7 +12,7 @@ const segno = n => (n < 0 ? `−${-n}` : n > 0 ? `+${n}` : '0');
 class Partita {
   constructor(stanza, pannello) {
     Object.assign(this, { stanza, pannello, stato: null, vista: new Map(), scelta: null, anteprima: null, ultiChiesta: null,
-                          occupato: false, auto: false, veloce: false, giro: 0, ordine: [], previsioni: {}, inPericolo: new Set(), detto: () => '' });
+                          occupato: false, auto: false, veloce: false, giro: 0, turni: [], previsioni: {}, inPericolo: new Set(), detto: () => '' });
     this.lingua = LINGUA_INIZIALE;
     this.progressi = R.nuoviProgressi();
     this.squadra = this.squadraNuova();
@@ -115,6 +115,7 @@ class Partita {
   }
   ferma() {
     this.giro++;                              // chi aspettava nello scontro di prima si ferma
+    this.pannello.interrompiTurni();
     this.scelta = this.anteprima = this.diTurno = null;
     this.ultiChiesta = null; this.occupato = false;
   }
@@ -337,8 +338,8 @@ class Partita {
     for (const u of [...this.stato.eroi, ...this.stato.nemici]) this.vista.set(u.id, { ...u });
     this.punti = this.stato.punti; this.energia = this.stato.energia; this.intesa = this.stato.intesa; this.favore = this.stato.favore;
     // Mentre si anima un'azione le regole sono già oltre: la barra dei turni resta quella di prima
-    const { fase, attore } = this.stato, n = D.generali.azioniInBarra;
-    this.ordine = fase === 'azione' ? [attore, ...R.prossimeAzioni(this.stato, n)] : fase === 'avanza' ? R.prossimeAzioni(this.stato, n + 1) : [];
+    const { fase } = this.stato;
+    this.turni = fase === 'azione' || fase === 'avanza' ? R.barraTurni(this.stato) : [];
     this.round = R.round(this.stato);
     this.furia = R.furia(this.stato);
     this.previsioni = fase === 'azione' || fase === 'avanza' ? R.previsioni(this.stato) : {};
@@ -387,6 +388,8 @@ class Partita {
 
   ev_turno(ev) {
     this.diTurno = ev.id;
+    const passato = this.turni[0]?.tra || 0;  // il tempo arriva al suo turno: tutti gli altri si avvicinano
+    this.turni = this.turni.map(t => ({ ...t, tra: t.tra - passato }));
     this.stanza.guarda(this.vista.get(ev.id).lato);
     this.pannello.disegna();
     return this.stanza.pausa(D.tempi.turno);
@@ -522,8 +525,17 @@ class Partita {
     return this.stanza.pausa(D.tempi.morte * 1.6);
   }
   ev_stato() { this.scaldano(); this.pannello.disegna(); return this.stanza.pausa(D.tempi.stato); }
-  ev_ritardo(ev) { this.dico(() => this.t('ui.ritardato', { chi: this.nome(ev.id) })); return this.stanza.pausa(D.tempi.stato); }
-  ev_anticipo(ev) { this.dico(() => this.t('ui.anticipato', { chi: this.nome(ev.id) })); return this.stanza.pausa(D.tempi.stato); }
+  ev_ritardo(ev) { return this.sposta(ev, 'ui.ritardato'); }
+  ev_anticipo(ev) { return this.sposta(ev, 'ui.anticipato'); }
+  // Il ritratto scorre lungo la barra fino al posto nuovo
+  async sposta(ev, testo) {
+    const prima = this.turni;
+    this.turni = ev.turni;
+    this.pannello.preparaTurni(prima, ev);
+    this.dico(() => this.t(testo, { chi: this.nome(ev.id) }));
+    await this.pannello.scorriTurni();
+    return this.stanza.pausa(D.tempi.stato);
+  }
   ev_punti(ev) { this.punti = ev.punti; this.pannello.disegna(); }
   ev_energia(ev) { this.energia = ev.energia; this.pannello.disegna(); }
   ev_energiaPropria() { this.pannello.disegna(); }
