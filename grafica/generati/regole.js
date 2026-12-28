@@ -285,7 +285,7 @@ const DATI = {
                  schema: ['inPosa', 'attacco'] },
     suggeritore: { vita: 145000, attacco: 560, velocita: 118, mira: 'caso', colore: '#6a5a3a', barre: 2,
                  schema: ['mazzata', 'riflettore', 'saccoSabbia'], atti: [['mazzata', 'riflettore', 'saccoSabbia'], ['inPosa', 'mazzata', 'riflettore', 'saccoSabbia']], capo: true },
-    impresario: { vita: 120000, attacco: 850, velocita: 117, mira: 'caso', colore: '#a8332f', barre: 3, saldo: true, rubaTurni: true,
+    impresario: { vita: 138000, attacco: 935, velocita: 117, mira: 'caso', colore: '#a8332f', barre: 3, saldo: true, rubaTurni: true,
                  schema: ['posaTrucco', 'ritocco', 'colpoTruccato'], capo: true,
                  atti: [['posaTrucco', 'ritocco', 'colpoTruccato'], ['posaTrucco', 'riflettore', 'saccoSabbia', 'colpoTruccato'], ['posaTrucco', 'ritocco', 'scenaMadre']] },
   },
