@@ -47,7 +47,11 @@ const soloBase = ruolo => ({ ulti: ultiSenza(x => x === ruolo), mossa(R, s) {
   const m = auto.mossa(R, s), base = DATI.personaggi[s.attore].skill[0];
   return DATI.personaggi[s.attore].ruolo !== ruolo || m.skill === base ? m : { skill: base, bersaglio: R.vivi(s.nemici).sort((a, b) => a.pv - b.pv)[0].id };
 } });
-const GIOCATORI = { caso, auto, gelo, medio, muro, noHealer: soloBase('healer'), noTank: soloBase('tank'), noSpalla: soloBase('spalla'), noUlti: { ...auto, ulti: ultiSenza(() => true) } };   // noUlti: solo Fuoco incrociato
+// Gioca bene tutto il resto ma non guarda il vetro: sceglie come l'auto di un gioco in cui le schegge non tornano indietro
+let distratto;
+const senzaSchegge = () => (distratto ??= creaRegole({ ...DATI, generali: { ...DATI.generali, corazza: { ...DATI.generali.corazza, rimbalzo: 0 } } }));
+const cieco = { mossa: (R, s) => senzaSchegge().sceltaAutomatica(s), ulti: (R, s) => senzaSchegge().ultiAutomatica(s) };
+const GIOCATORI = { caso, auto, gelo, medio, muro, cieco, noHealer: soloBase('healer'), noTank: soloBase('tank'), noSpalla: soloBase('spalla'), noUlti: { ...auto, ulti: ultiSenza(() => true) } };   // noUlti: solo Fuoco incrociato
 
 // Gioca fino a sconfitta o vittoria. Buff a caso per tutti; al riposo ci si cura sotto il 60% di vita
 function gioca(R, s, nome, conta = () => {}, durata = () => {}) {
