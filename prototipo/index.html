@@ -1330,7 +1330,9 @@ function creaRegole(D) {
   const squadra = p => [...idProtagonisti, ...(p.healer ? [p.healer] : [])];
   // Vale per un personaggio e per un ramo dello skill tree
   const disponibile = (p, id) => !idReclute.includes(id) || p.reclute.includes(id);
-  const reclutaInArrivo = p => idReclute.find(id => !p.reclute.includes(id) && p.vinti[D.personaggi[id].arrivo] > 0) || null;
+  // "vinti" conta il Re appena cade, anche se poi i suoi evocati fanno perdere lo scontro. Il pezzo unico
+  // arriva invece solo a torre finita, dalla prima volta: serve quello perché la recluta si unisca
+  const reclutaInArrivo = p => (uniciPresi(p).length && idReclute.find(id => !p.reclute.includes(id) && p.vinti[D.personaggi[id].arrivo] > 0)) || null;
   function accogli(p, id) {                   // la prima recluta entra subito nel party
     if (reclutaInArrivo(p) !== id) return false;
     p.reclute.push(id);
