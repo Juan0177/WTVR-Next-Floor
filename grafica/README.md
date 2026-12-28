@@ -16,15 +16,17 @@ Riempie lo schermo, in orizzontale e in verticale: il formato si sceglie dalla f
 
 Dal Menu del villaggio si torna al titolo.
 
-Il disegno segue i progressi. Che cosa cambia, e dopo quanti capi, è in `titolo` dentro `aspetto.js`:
+Il disegno segue i progressi, con lo stesso passo della tabella "Storia e tono" del documento di design: borgo povero per due regioni, poi paese vivo. Che cosa cambia, e quando, è in `titolo` dentro `aspetto.js`:
 
 | Battuto | Torre | Borgo e party |
 | --- | --- | --- |
-| Nessuno | Finestre accese una per piano, a salire | Una sola casa con la luce accesa |
+| Nessuno | Finestre accese una per piano, a salire | Notte fredda, una sola casa con la luce accesa |
 | Guardiano | Il primo piano resta illuminato | Tutte le case accese, fumo dai camini |
-| Re | Stendardo della Cripta; compaiono i piani in mattoni della Fucina | L'albero fiorisce; c'è la Sacerdotessa, dopo che si è unita |
-| Capomastro | Terzo piano illuminato | Lampioni |
-| Colosso | Stendardo della Fucina | Festoni di luci; c'è il Guardiano di pietra, dopo che si è unito |
+| Re | Stendardo della Cripta | L'albero fiorisce; c'è la Sacerdotessa, dopo che si è unita |
+| Capomastro | Terzo piano illuminato | |
+| Colosso | Stendardo della Fucina | Il villaggio cresce, come quello in cui si cammina: cielo al tramonto, locanda, turisti, festoni di luci. C'è il Guardiano di pietra, dopo che si è unito |
+
+I piani di una zona prendono i suoi colori la prima volta che ci si entra: prima sono pietra come gli altri, così non si svela che cosa c'è più su.
 
 Una regione nuova vuole i suoi due capi in `torreCapi` e il suo piano in `pianiRegione`.
 
