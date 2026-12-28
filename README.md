@@ -42,7 +42,7 @@ Sono tutti nell'oggetto `DATI`, all'inizio di `prototipo/index.html`:
 | Gruppi di nemici che possono uscire a ogni piano e loro forza, oro dei piani | `regioni` |
 | Calore dei nemici della Fucina | `caloreDanno`, `caloreMassimo` e `incandescente` in `generali`, `scalda` in `nemici` |
 | Favore del pubblico nell'Arena: quanto sale e scende, bonus, Ovazione | `favore` in `generali`, `pubblico` in `regioni` e `azioniNemici` |
-| Vetro dei nemici del Castello: quanto ferma, quanto subisce chi resta senza | `corazza` in `generali`, `lastre` in `nemici`, `salda` e `rotte` in `azioniNemici` |
+| Vetro dei nemici del Castello: quanto ferma, quanto subisce chi resta senza, quanto fanno male le schegge che tornano (`rimbalzo`) | `corazza` in `generali`, `lastre` in `nemici`, `salda` e `rotte` in `azioniNemici` |
 | Valori dei buff, dei buff rari e dei potenziamenti | `buff` |
 | Oro ed essenza guadagnati | `guadagni` |
 | Prezzi e statistiche del gear, compresi il cannone di vetro e i pezzi unici dei boss, e dopo quale regione arriva ogni livello | `gear` |
