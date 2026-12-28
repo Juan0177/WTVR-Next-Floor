@@ -1,6 +1,6 @@
-// Bilanciamento: node prove/simula.js [run per caso, predefinito 2000]
-// Ogni caso si gioca in due e in tre, con la Sacerdotessa. Ogni percentuale è: scontri vinti / scontri iniziati a quel piano.
-// round: durata media degli scontri contro guardiano e Re, durata massima di uno scontro, quanti superano i 20.
+// Bilanciamento: node prove/simula.js [run per caso, predefinito 2000] [regione, predefinita cripta]
+// La Cripta si gioca in due e in tre, con la Sacerdotessa; le altre regioni solo in tre. Ogni percentuale è: scontri vinti / scontri iniziati a quel piano.
+// round: durata media degli scontri contro guardiano e boss, durata massima di uno scontro, quanti superano i 20.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
 const { DATI, creaRegole } = require('./carica')();
 const ULTI = 'fuocoIncrociato', r = Math.random, scegli = l => l[Math.floor(r() * l.length)];
@@ -52,7 +52,7 @@ function gioca(R, s, nome, conta = () => {}, durata = () => {}) {
     if (s.fase === 'buff') {
       if (iniziato === s.piano) conta(s.piano, true);
       R.scegliBuff(s, scegli(s.offerta));
-      s.salvata = s.ripartenza;               // resta anche dopo il Re, che azzera la ripartenza
+      s.salvata = s.ripartenza;               // resta anche dopo il boss, che azzera la ripartenza
     } else if (s.fase === 'riposo') {
       const vita = s.eroi.reduce((t, e) => t + e.pv / e.pvMax, 0) / s.eroi.length, scelte = R.potenziabili(s);
       const aCaso = nome === 'caso' || (nome === 'medio' && r() < 0.5);
@@ -71,8 +71,9 @@ function gioca(R, s, nome, conta = () => {}, durata = () => {}) {
 }
 
 // Almeno n salite dal piano 1 e n ripartenze dal 6 (se il guardiano è quasi imbattibile, si ferma prima)
-function misura(R, p, nome, n) {
-  const piani = DATI.piani.map(() => ({ iniziati: 0, vinti: 0 })), seme = () => Math.floor(r() * 2 ** 31);
+function misura(R, p, nome, n, regione = 'cripta') {
+  p.completate.cripta = 1;
+  const piani = DATI.regioni[regione].piani.map(() => ({ iniziati: 0, vinti: 0 })), seme = () => Math.floor(r() * 2 ** 31);
   const conta = (piano, vinto) => piani[piano - 1][vinto ? 'vinti' : 'iniziati']++;
   const round = { massimo: 0, oltre: 0, scontri: 0, guardiano: [0, 0], re: [0, 0] };
   const durata = (piano, quanti) => {
@@ -83,7 +84,7 @@ function misura(R, p, nome, n) {
     if (capo) { capo[0] += quanti; capo[1]++; }
   };
   for (let salite = 0, ripartenze = 0; salite < n || (ripartenze < n && salite < n * 30); salite++) {
-    const q = JSON.parse(JSON.stringify(p)), s = R.iniziaRun(q, seme());
+    const q = JSON.parse(JSON.stringify(p)), s = R.iniziaRun(q, seme(), false, regione);
     gioca(R, s, nome, conta, durata);
     if (s.salvata) { q.ripartenza = s.salvata; ripartenze++; gioca(R, R.iniziaRun(q, seme(), true), nome, conta, durata); }
   }
@@ -109,6 +110,7 @@ const CASI = R => ({
   'metà': progressi(R, 1, META),
   'tutto': progressi(R, 2, TUTTI),
   'tutto + unici': progressi(R, 2, TUTTI, p => { indossa(R, 'zannaRe')(p); indossa(R, 'veloRe')(p); }),
+  'metà + unici': progressi(R, 1, META, p => { indossa(R, 'zannaRe')(p); indossa(R, 'veloRe')(p); }),
   'solo cannone': progressi(R, 0, [], indossa(R, 'cannone')),
   'metà + cannone': progressi(R, 1, META, indossa(R, 'cannone')),
 });
@@ -137,8 +139,8 @@ function carriera(R, nome) {
 module.exports = { DATI, creaRegole, misura, progressi, conChierica, carriera, CASI, GIOCATORI, NORMALE, META };
 
 const pc = x => (Number.isNaN(x) ? '-' : Math.round(x * 100) + '%').padStart(5);
-function riga({ caso, tre, nome, n }) {
-  const R = creaRegole(DATI), p = CASI(R)[caso], { piani, round } = misura(R, tre ? conChierica(p) : p, nome, n);
+function riga({ caso, tre, nome, n, regione }) {
+  const R = creaRegole(DATI), p = CASI(R)[caso], { piani, round } = misura(R, tre ? conChierica(p) : p, nome, n, regione);
   const media = ([somma, quanti]) => (quanti ? (somma / quanti).toFixed(1) : '-').padStart(6);
   return caso.padEnd(16) + (tre ? 'tre' : 'due').padEnd(5) + nome.padEnd(10) + piani.map(pc).join('') +
     media(round.guardiano) + media(round.re) + String(round.massimo).padStart(5) + String(round.oltre).padStart(6);
@@ -153,10 +155,10 @@ function righeCarriera({ nome }) {
 if (!isMainThread && workerData?.simula) {
   parentPort.on('message', l => parentPort.postMessage(l.caso ? riga(l) : righeCarriera(l)));
 } else if (require.main === module) {
-  const n = Number(process.argv[2]) || 2000, lavori = [];
-  for (const caso of Object.keys(CASI(creaRegole(DATI)))) for (const nome of Object.keys(GIOCATORI)) for (const tre of [false, true]) lavori.push({ caso, nome, tre, n });
-  for (const nome of ['medio', 'auto']) lavori.push({ nome });
-  console.log('caso'.padEnd(16) + 'in   ' + 'giocatore ' + DATI.piani.map((_, i) => String(i + 1).padStart(5)).join('') + ' guard.   Re  max   >20');
+  const n = Number(process.argv[2]) || 2000, regione = process.argv[3] || 'cripta', cripta = regione === 'cripta', lavori = [];
+  for (const caso of Object.keys(CASI(creaRegole(DATI)))) for (const nome of Object.keys(GIOCATORI)) for (const tre of cripta ? [false, true] : [true]) lavori.push({ caso, nome, tre, n, regione });
+  if (cripta) for (const nome of ['medio', 'auto']) lavori.push({ nome });
+  console.log('caso'.padEnd(16) + 'in   ' + 'giocatore ' + DATI.regioni[regione].piani.map((_, i) => String(i + 1).padStart(5)).join('') + ' guard. boss  max   >20');
   // Un lavoro alla volta per processore; le righe escono comunque in ordine
   const esiti = [];
   let prossimo = 0, stampate = 0;

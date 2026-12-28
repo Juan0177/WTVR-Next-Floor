@@ -2,7 +2,7 @@
 
 Tower roguelite a turni, single player, per browser: due amici d'infanzia scalano una torre piano dopo piano, combinando le loro skill e i buff scelti lungo la salita.
 
-Per ora c'è un prototipo: un villaggio con negozio, equipaggiamento e skill tree, e una regione di 10 piani, con guardiano al 5, riposo al 9 e boss in due fasi al 10. Morendo si torna al villaggio con l'oro e l'essenza raccolti; battuto il guardiano si può ripartire dal piano 6 con i buff di quel momento. Dopo la prima vittoria contro il Re si unisce la Sacerdotessa, il primo compagno. La visione completa è nel [documento di design](<Tower roguelite documento di design (1).md>).
+Per ora c'è un prototipo: un villaggio con negozio, equipaggiamento e skill tree, e due regioni di 10 piani, con guardiano al 5, riposo al 9 e boss in due fasi al 10. Morendo si torna al villaggio con l'oro e l'essenza raccolti; battuto il guardiano si può ripartire dal piano 6 con i buff di quel momento. Dopo la prima vittoria contro il Re si unisce la Sacerdotessa, il primo compagno, e si apre la seconda regione: la Fucina, dove i nemici si scaldano a ogni turno e colpiscono sempre più forte. La visione completa è nel [documento di design](<Tower roguelite documento di design (1).md>).
 
 ## Come avviarlo
 
@@ -33,10 +33,11 @@ Sono tutti nell'oggetto `DATI`, all'inizio di `prototipo/index.html`:
 | Danni, costi ed effetti delle skill | `skill` e `passive` |
 | Danno e costo in energia di Fuoco incrociato | `ulti` |
 | Vita, attacco, velocità, mosse e seconda fase dei nemici | `nemici` e `azioniNemici` |
-| Gruppi di nemici che possono uscire a ogni piano e loro forza | `piani` |
+| Gruppi di nemici che possono uscire a ogni piano e loro forza, oro dei piani | `regioni` |
+| Calore dei nemici della Fucina | `caloreDanno`, `caloreMassimo` e `incandescente` in `generali`, `scalda` in `nemici` |
 | Valori dei buff, dei buff rari e dei potenziamenti | `buff` |
 | Oro ed essenza guadagnati | `guadagni` |
-| Prezzi e statistiche del gear, compresi il cannone di vetro e i pezzi unici del Re | `gear` |
+| Prezzi e statistiche del gear, compresi il cannone di vetro e i pezzi unici dei boss | `gear` |
 | Costi ed effetti dello skill tree | `nodi` |
 | Durata delle animazioni | `tempi` |
 
@@ -48,5 +49,5 @@ Se cambia la forma dei progressi salvati, va alzato `versioneSalvataggio` e aggi
 
 Servono solo a chi modifica il gioco e richiedono Node.js:
 
-- `node --test prove/regole.js prove/chierica.js` controlla mosse, nodi, gear, buff, negozio, ciclo delle run, intenzioni e salvataggio.
-- `node prove/simula.js` gioca migliaia di run e stampa, in due e in tre, le percentuali di vittoria piano per piano, la durata degli scontri e in quante run si compra tutto.
+- `node --test prove/regole.js prove/chierica.js prove/fucina.js` controlla mosse, nodi, gear, buff, calore, negozio, ciclo delle run, intenzioni e salvataggio.
+- `node prove/simula.js` gioca migliaia di run e stampa, in due e in tre, le percentuali di vittoria piano per piano, la durata degli scontri e in quante run si compra tutto. `node prove/simula.js 2000 fucina` fa lo stesso per la Fucina, solo in tre.
