@@ -15,7 +15,7 @@ TESTI.en.grafica = {
   buffPresi: 'Your buffs', continua: 'Back to the fight',
   copiati: 'Your progress from the previous version of the game is here too.',
   cambiaNome: 'Rename',
-  menu: 'Menu', schermoIntero: 'Full screen', personaggiTesto: 'Names, kits, and who you are.', nonOra: 'Not now',
+  menu: 'Menu', salta: 'Skip', schermoIntero: 'Full screen', personaggiTesto: 'Names, kits, and who you are.', nonOra: 'Not now',
   aiutoTocco: 'Walk with the pad, or tap where you want to go. A talks to people and uses things. The tower is up north. You can\'t miss it.',
   aiutoTasti: 'Walk with the arrow keys, or click where you want to go. Space talks to people and uses things, Esc opens the menu. The tower is up north. You can\'t miss it.',
   luoghi: { borgo: 'The village', negozio: 'Shop', casa: 'Home', casetta: 'Little house', emporio: 'Emporium' },
@@ -49,7 +49,7 @@ TESTI.en.grafica = {
     aiuto: 'How to play', avviso: 'Note', porta: 'The tower', torre: 'Sign', borgo: 'Sign', rovina: 'Sign', sbarrata: 'Boarded-up house', pozzo: 'Well', botte: 'Barrel', cassa: 'Crate',
     strada: 'The road', pozioni: 'Shelf', libri: 'Books', armi: 'Weapon rack', letto: 'Bed', camino: 'Fireplace', piatti: 'Table', lettoRosa: 'Bed', lettoVuoto: 'Bed', armadio: 'Wardrobe', giochi: 'Toys',
     borgoVisitato: 'Sign', locanda: 'Sign', completo: 'The inn', bancarella: 'Souvenir stall', panchina: 'Bench', cappelli: 'Hats', manichino: 'Dummy',
-    bimbo: 'A kid in the front row',
+    bimbo: 'A kid in the front row', lapide: 'A gravestone', ordine: 'A sheet pinned to the wall', manifesto: 'A poster',
   },
   cartelli: {
     torre: 'THE TOWER. One wish at the top. Please wipe your feet on the way out.',
@@ -139,6 +139,12 @@ TESTI.en.grafica = {
     pietra: { frasi: [
       ['Stairs. I guarded stairs. Now I walk past them. It is a promotion.', 'A bird used to sit on my head. I moved. I think about the bird.', 'The healer checked my pulse. She wrote "none". Then she wrote "healthy".']] },
   },
+  // La prima volta in ogni zona: una frase per ogni voce di ASPETTO.introduzioni. L'indizio sul boss sta nella scritta e nessuno lo spiega
+  introduzioni: {
+    cripta: ['Dark, cold, and it smells like a cellar. Feels like home.', 'Home doesn\'t have gravestones. Look at this one.', '"HERE LIES THE KING. HERE LIES THE KING. HERE LIES THE KING."', 'Three kings?', 'One grave. Three dates.', '{lei}. Somebody just stood up over there.', 'Then it\'ll be four dates soon.'],
+    fucina: ['Finally, somewhere warm.', 'There\'s nobody here. But the tools haven\'t gone cold yet.', '"ORDER NO. 1. One iron arm, as long as a house: delivered. Another arm, the same: delivered. One head: running late."', 'Who orders a head?', 'Usually someone who already has the rest.', 'Did you feel that? The floor is shaking.', 'The head just arrived.'],
+    arena: ['The sun is out. Inside a tower.', 'They are clapping. I have not done anything yet.', '"YESTERDAY: the Champion vs everyone. TODAY: the Champion vs everyone. TOMORROW: the Champion vs {lui} and {lei}."', 'The paint is still wet. And they spelled our names right.', 'I told you we were famous.', '{lui}. The one over there is pointing her sword at you.', 'Maybe she\'s waving.'],
+  },
   scene: {
     strada: ['We could just leave.', 'And miss the stairs?'],
     inizio: ['There it is. It looked taller when we were kids.', 'We were shorter when we were kids.', 'One wish, at the top. What will you ask for?', 'A roof that doesn\'t leak. You?', 'Same. Two roofs.', 'You\'re a terrible liar, {lui}.', 'So are you. Shall we?'],
@@ -164,7 +170,7 @@ TESTI.it.grafica = {
   buffPresi: 'I tuoi buff', continua: 'Torna allo scontro',
   copiati: 'Qui ci sono anche i progressi della versione precedente del gioco.',
   cambiaNome: 'Cambia nome',
-  menu: 'Menu', schermoIntero: 'Schermo intero', personaggiTesto: 'Nomi, kit e chi sei tu.', nonOra: 'Non ora',
+  menu: 'Menu', salta: 'Salta', schermoIntero: 'Schermo intero', personaggiTesto: 'Nomi, kit e chi sei tu.', nonOra: 'Non ora',
   aiutoTocco: 'Cammina con la croce, oppure tocca il punto in cui vuoi andare. A serve a parlare e a usare le cose. La torre è a nord. Difficile non vederla.',
   aiutoTasti: 'Cammina con le frecce, oppure clicca il punto in cui vuoi andare. Spazio serve a parlare e a usare le cose, Esc apre il menu. La torre è a nord. Difficile non vederla.',
   luoghi: { borgo: 'Il villaggio', negozio: 'Negozio', casa: 'Casa', casetta: 'Casetta', emporio: 'Emporio' },
@@ -197,7 +203,7 @@ TESTI.it.grafica = {
     aiuto: 'Come si gioca', avviso: 'Nota', porta: 'La torre', torre: 'Cartello', borgo: 'Cartello', rovina: 'Cartello', sbarrata: 'Casa sbarrata', pozzo: 'Pozzo', botte: 'Botte', cassa: 'Cassa',
     strada: 'La strada', pozioni: 'Scaffale', libri: 'Libri', armi: 'Rastrelliera', letto: 'Letto', camino: 'Camino', piatti: 'Tavola', lettoRosa: 'Letto', lettoVuoto: 'Letto', armadio: 'Armadio', giochi: 'Giocattoli',
     borgoVisitato: 'Cartello', locanda: 'Cartello', completo: 'La locanda', bancarella: 'Bancarella', panchina: 'Panchina', cappelli: 'Cappelli', manichino: 'Manichino',
-    bimbo: 'Un bambino in prima fila',
+    bimbo: 'Un bambino in prima fila', lapide: 'Una lapide', ordine: 'Un foglio appeso al muro', manifesto: 'Un manifesto',
   },
   cartelli: {
     torre: 'LA TORRE. In cima, un desiderio. Si prega di pulirsi i piedi all\'uscita.',
@@ -286,6 +292,11 @@ TESTI.it.grafica = {
       ['Un visitatore è svenuto sulle scale. Al primo gradino. Finalmente un paziente facile.', 'Mi chiedono se la torre è pericolosa. Io mostro la borsa. Loro tornano alla bancarella.']] },
     pietra: { frasi: [
       ['Scale. Facevo la guardia alle scale. Adesso ci passo davanti. È una promozione.', 'Un uccellino stava sempre sulla mia testa. Poi mi sono mosso. Ci penso, a quell\'uccellino.', 'La Sacerdotessa mi ha sentito il polso. Ha scritto "assente". Poi ha scritto "sano".']] },
+  },
+  introduzioni: {
+    cripta: ['Buio, freddo e odore di cantina. Sembra casa.', 'A casa non ci sono lapidi. Guarda questa.', '"QUI GIACE IL RE. QUI GIACE IL RE. QUI GIACE IL RE."', 'Tre re?', 'Una tomba sola. Tre date.', '{lei}. Laggiù si è appena alzato qualcuno.', 'Allora tra poco le date saranno quattro.'],
+    fucina: ['Finalmente un posto caldo.', 'Non c\'è nessuno. Però gli attrezzi non si sono ancora raffreddati.', '"ORDINE N. 1. Un braccio di ferro, lungo come una casa: consegnato. Un altro braccio, uguale: consegnato. Una testa: in ritardo."', 'E chi è che ordina una testa?', 'Di solito chi ha già tutto il resto.', 'Avete sentito? Trema il pavimento.', 'È arrivata la testa.'],
+    arena: ['C\'è il sole. Dentro una torre.', 'Applaudono. Non ho ancora fatto niente.', '"IERI: la Campionessa contro tutti. OGGI: la Campionessa contro tutti. DOMANI: la Campionessa contro {lui} e {lei}."', 'La vernice è ancora fresca. E i nostri nomi sono scritti giusti.', 'Te l\'avevo detto che siamo famosi.', '{lui}. Quella laggiù ti sta indicando con la spada.', 'Magari saluta.'],
   },
   scene: {
     strada: ['Potremmo andarcene e basta.', 'E perderci le scale?'],

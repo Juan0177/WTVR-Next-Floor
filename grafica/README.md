@@ -45,6 +45,12 @@ Il villaggio cresce ogni due regioni finite (`generali.regioniPerVillaggio` in `
 
 Dopo l'Arena (`forgia.dopo` in `DATI`) riapre il fabbro, vicino allo stagno: è la tappa 3 della mappa, anche se il villaggio resta al livello 2. Vende la tempra, che alza il critico di ogni personaggio fino al 70%.
 
+## L'ingresso in una zona
+
+La prima volta che si entra in una zona dal piano 1 c'è una breve scena: la stanza ancora vuota con il nome della zona, qualche battuta, una scritta che anticipa il boss e la sua sagoma nera. Si va avanti con un tocco, Invio o Spazio; Salta o Esc la chiudono. Poi non torna più, a meno di una nuova partita.
+
+Chi parla e quando compare la sagoma è in `introduzioni` dentro `aspetto.js`, le frasi in `introduzioni` dentro `testi.js`, nello stesso ordine. Una zona senza questa voce comincia subito con lo scontro.
+
 ## Salvataggi
 
 - Il testo salvato è lo stesso del prototipo, quindi un file creato con "Salva su file" passa da una versione all'altra.
@@ -61,6 +67,7 @@ Dopo l'Arena (`forgia.dopo` in `DATI`) riapre il fabbro, vicino allo stagno: è 
 | `titolo.js` | Il disegno animato della schermata del titolo |
 | `glossario.js` | Parole sottolineate e loro spiegazione; quali sono lo dice `glossario` in `testi.js` |
 | `vita.js` | Ciò che si muove da solo nel borgo: acqua, fumo, lucciole, foglie |
+| `introduzione.js` | La scena del primo ingresso in una zona |
 | `luci.js` | La mappa delle luci a gradini |
 | `stanza.js` | Sfondo, personaggi, animazioni, effetti |
 | `mattoni.js` | Scritte, riquadri, icone e barre, usati da pannello e schermate |
