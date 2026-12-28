@@ -41,7 +41,8 @@
         for (const f of Object.values(ASPETTO.borgo.passi)) fogli[f] = { largo: 16, alto: 24 };
         for (const [nome, i] of pronte) {
           const f = fogli[nome];
-          if (f) g.textures.addSpriteSheet(nome, i, { frameWidth: f.largo, frameHeight: f.alto });
+          if (Vestiti.suoi.has(nome)) Vestiti.immagini.set(nome, i);          // non serve da sola: si sovrappone al foglio di chi la porta
+          else if (f) g.textures.addSpriteSheet(nome, Vestiti.fogli.has(nome) ? Vestiti.tela(i) : i, { frameWidth: f.largo, frameHeight: f.alto });
           else g.textures.addImage(nome, i);
         }
       }),

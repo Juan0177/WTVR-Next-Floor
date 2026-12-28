@@ -23,7 +23,23 @@ const SEGNAPOSTO = {
   },
 };
 
+// Il gear addosso: un foglio per livello, da 0; l'ultimo vale anche per quelli dopo. Ogni foglio ha tre strati affiancati, grandi come il foglio di chi lo porta:
+// quelli dell'armatura (con il corpo) e quelli dell'arma si alternano, dal fondo. passi: lo stesso foglio dei passi, con l'armatura
+const vestito = (cartella, pezzi) => Object.fromEntries(Object.entries(pezzi).map(([id, n]) => [id, Array.from({ length: n }, (_, i) => `segnaposto/${cartella}/${id}-${i}.png`)]));
+const gearDi = (arma, armatura) => ({ arma: vestito('gear', arma), armatura: vestito('gear', armatura), passi: vestito('gear-passi', armatura) });
+
 const ASPETTO = {
+  // Chi non è qui, o indossa un pezzo che qui non c'è, resta com'è in "unita" e in "passi". I disegni li fa strumenti/vestiti.js
+  gear: {
+    lui: gearDi({ spada: 6, cannone: 1, zannaRe: 1, lamaCampionessa: 1, lamaVetro: 1, lamaMeridiana: 1 }, { corazza: 6, piastra: 1 }),
+    lei: gearDi({ arco: 6, arcoOttone: 1, arcoCristallo: 1, arcoMeteora: 1 }, { mantello: 6, veloRe: 1, mantoApplausi: 1 }),
+    chierica: gearDi({ bastone: 6, scettroTrionfo: 1 }, { veste: 6, vesteBrace: 1, vesteRosone: 1, mantoStellato: 1 }),
+    pietra: gearDi({ pugni: 6, pugniSpecchio: 1 }, { lastra: 6, cuoreMarmo: 1, quadrante: 1 }),
+    gladiatrice: gearDi({ gemelle: 6, gemelleSchegge: 1, lancette: 1 }, { cuoio: 6 }),
+    fuochista: gearDi({ pala: 6, palaCristallo: 1, palaCometa: 1 }, { grembiule: 6 }),
+    assassino: gearDi({ stiletti: 6, mezzanotte: 1 }, { mantoNotte: 6 }),
+  },
+
   // Le chiavi sono gli id di DATI.personaggi e DATI.nemici. modo: come attacca di solito. icona: quella dei suoi attacchi, se non è quella del modo
   unita: {
     lui:       { ...SEGNAPOSTO, foglio: 'segnaposto/john.png',      modo: 'mischia' },

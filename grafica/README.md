@@ -47,6 +47,14 @@ Dopo l'Arena (`forgia.dopo` in `DATI`) riapre il fabbro, vicino allo stagno: è 
 
 Dopo il Castello di vetro (quarta regione finita) il villaggio sale al livello 3: è la tappa 4 della mappa, con strade lastricate, fontana e musicisti, e gli abitanti hanno frasi nuove.
 
+## Il gear addosso
+
+Arma e armatura si vedono su chi le porta: nello scontro, nel borgo, nei ritratti, sul titolo e in Equipaggiamento. Ogni livello aggiunge un particolare, e dal terzo ha i colori della zona che lo porta in negozio (blu Cripta, rame Fucina, oro e vetro Castello); i pezzi unici hanno un aspetto loro. Senza gear comprato i personaggi restano quelli di prima.
+
+- Come cambia ogni pezzo è in `strumenti/vestiti.js`; quali immagini ha, in `gear` dentro `aspetto.js`. Un pezzo o un livello nuovo vuole una voce in tutti e due, poi `disegna.js`, `disegna-borgo.js` e `genera.js`. `node --test prove/vestiti.js` dice se ne manca uno.
+- Ogni immagine ha tre strati, che si alternano con quelli dell'altro pezzo: così ogni arma sta con ogni armatura. `vestiti.js` li sovrappone nel foglio del personaggio, che tiene il suo nome.
+- Chi non è in `gear` usa il suo foglio e basta: vale anche per uno sprite preso da fuori.
+
 ## L'ingresso in una zona
 
 La prima volta che si entra in una zona dal piano 1 c'è una breve scena: la stanza ancora vuota con il nome della zona, qualche battuta, una scritta che anticipa il boss e la sua sagoma nera. Si va avanti con un tocco, Invio o Spazio; Salta o Esc la chiudono. Poi non torna più, a meno di una nuova partita.
@@ -110,6 +118,7 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `vita.js` | Ciò che si muove da solo nel borgo: acqua, fumo, lucciole, foglie |
 | `introduzione.js` | La scena del primo ingresso in una zona |
 | `parata.js` | La barra con cui l'Assassino para i colpi |
+| `vestiti.js` | Mette addosso ai personaggi il gear che portano |
 | `luci.js` | La mappa delle luci a gradini |
 | `stanza.js` | Sfondo, personaggi, animazioni, effetti |
 | `mattoni.js` | Scritte, riquadri, icone e barre, usati da pannello e schermate |
@@ -136,7 +145,7 @@ node grafica/strumenti/genera.js --controlla         # dice solo se manca un agg
 node grafica/strumenti/genera.js --unico gioco.html  # tutto in un file, comodo da mandare al telefono
 ```
 
-Un compagno nuovo vuole lo sprite in `unita`, quello del borgo in `passi`, il posto nel titolo in `eroi` e le sue frasi in `compagni` dentro `testi.js`. Nella stanza non serve un posto: prende quello di chi non è venuto. Al villaggio gli serve un posto in più in `riserve`, dentro `mappe.js`, per quando resta a casa.
+Un compagno nuovo vuole lo sprite in `unita`, il suo gear in `gear`, quello del borgo in `passi`, il posto nel titolo in `eroi` e le sue frasi in `compagni` dentro `testi.js`. Nella stanza non serve un posto: prende quello di chi non è venuto. Al villaggio gli serve un posto in più in `riserve`, dentro `mappe.js`, per quando resta a casa.
 
 Una regione nuova vuole i suoi fogli in `sfondo`, la sua luce in `ambienti` e gli sprite dei nemici in `unita`, tutti in `aspetto.js`. Finché non ha i fogli in `sfondo` qui resta chiusa, anche se nel prototipo si gioca già. Con `giorno` in `ambienti` la torcia sparisce e i lampi usano le tinte `sole`, come nell'Arena.
 
