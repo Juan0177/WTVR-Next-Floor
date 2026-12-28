@@ -1,5 +1,5 @@
 // Bilanciamento: node prove/simula.js [run per caso, predefinito 2000] [regione, predefinita cripta]
-// La Cripta si gioca in due e in tre, con la Sacerdotessa; le altre regioni solo in tre. Ogni percentuale è: scontri vinti / scontri iniziati a quel piano.
+// La Cripta si gioca in due, in tre con la Sacerdotessa e in quattro con il Guardiano di pietra; le altre regioni in tre e in quattro. Ogni percentuale è: scontri vinti / scontri iniziati a quel piano.
 // round: durata media degli scontri contro guardiano e boss, durata massima di uno scontro, quanti superano i 20.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
 const { DATI, creaRegole } = require('./carica')();
@@ -18,7 +18,7 @@ const auto = { mossa: (R, s) => R.sceltaAutomatica(s), ulti: (R, s) => R.ultiAut
 const gelo = {
   mossa(R, s) {
     const bersaglio = R.vivi(s.nemici).reduce((a, b) => (b.pv < a.pv ? b : a)).id;
-    if (s.attore === 'chierica') return { skill: 'luce', bersaglio };
+    if (DATI.personaggi[s.attore].ruolo !== 'protagonista') return { skill: DATI.personaggi[s.attore].skill[0], bersaglio };
     return { skill: s.attore === 'lui' ? 'fendente' : R.blocco(s, 'frecciaGelida') ? 'freccia' : 'frecciaGelida', bersaglio };
   },
   ulti: () => null,
@@ -36,7 +36,12 @@ const muro = {
   },
   ulti: () => null,
 };
-const GIOCATORI = { caso, auto, gelo, medio, muro };
+// Come auto, ma chi ha quel ruolo usa solo l'attacco base: la distanza da auto dice quanto la regione chiede di saperlo usare
+const soloBase = ruolo => ({ ...auto, mossa(R, s) {
+  const m = auto.mossa(R, s), base = DATI.personaggi[s.attore].skill[0];
+  return DATI.personaggi[s.attore].ruolo !== ruolo || m.skill === base ? m : { skill: base, bersaglio: R.vivi(s.nemici).sort((a, b) => a.pv - b.pv)[0].id };
+} });
+const GIOCATORI = { caso, auto, gelo, medio, muro, noHealer: soloBase('healer'), noTank: soloBase('tank') };
 
 // Gioca fino a sconfitta o vittoria. Buff a caso per tutti; al riposo ci si cura sotto il 60% di vita
 function gioca(R, s, nome, conta = () => {}, durata = () => {}) {
@@ -94,7 +99,7 @@ function misura(R, p, nome, n, regione = 'cripta') {
 // --- Potenziamenti ------------------------------------------------------
 const NORMALE = Object.keys(DATI.gear).filter(id => DATI.gear[id].iniziale);
 const TUTTI = Object.keys(DATI.nodi);
-const META = ['affondoLetale', 'guardiaDoppia', 'marchioDoppio', 'intesaEnergia', 'curaPunto'];
+const META = ['affondoLetale', 'guardiaDoppia', 'marchioDoppio', 'intesaEnergia', 'curaPunto', 'pugnoPesante'];
 function progressi(R, livello, nodi, altro = () => {}) {
   const p = R.nuoviProgressi();
   for (const id of NORMALE) p.gear[id] = livello;
@@ -102,8 +107,8 @@ function progressi(R, livello, nodi, altro = () => {}) {
   altro(p);
   return p;
 }
-// In tre: la Sacerdotessa c'è, con il gear e i nodi del caso (in due restano senza effetto)
-const conChierica = p => { const q = JSON.parse(JSON.stringify(p)); q.reclute = ['chierica']; q.healer = 'chierica'; return q; };
+// In tre c'è la Sacerdotessa, in quattro anche il Guardiano di pietra, con il gear e i nodi del caso (senza di loro restano senza effetto)
+const conCompagni = (p, quanti) => Object.assign(JSON.parse(JSON.stringify(p)), { reclute: ['chierica', 'pietra'].slice(0, quanti - 2), healer: quanti > 2 ? 'chierica' : null, tank: quanti > 3 ? 'pietra' : null });
 const indossa = (R, id) => p => { p.gear[id] = 1; R.equipaggia(p, id); };
 const CASI = R => ({
   'niente': progressi(R, 0, []),
@@ -136,13 +141,13 @@ function carriera(R, nome) {
   return tappe;
 }
 
-module.exports = { DATI, creaRegole, misura, progressi, conChierica, carriera, CASI, GIOCATORI, NORMALE, META };
+module.exports = { DATI, creaRegole, misura, progressi, conCompagni, carriera, CASI, GIOCATORI, NORMALE, META };
 
 const pc = x => (Number.isNaN(x) ? '-' : Math.round(x * 100) + '%').padStart(5);
-function riga({ caso, tre, nome, n, regione }) {
-  const R = creaRegole(DATI), p = CASI(R)[caso], { piani, round } = misura(R, tre ? conChierica(p) : p, nome, n, regione);
+function riga({ caso, quanti, nome, n, regione }) {
+  const R = creaRegole(DATI), p = CASI(R)[caso], { piani, round } = misura(R, conCompagni(p, quanti), nome, n, regione);
   const media = ([somma, quanti]) => (quanti ? (somma / quanti).toFixed(1) : '-').padStart(6);
-  return caso.padEnd(16) + (tre ? 'tre' : 'due').padEnd(5) + nome.padEnd(10) + piani.map(pc).join('') +
+  return caso.padEnd(16) + { 2: 'due', 3: 'tre', 4: 'quattro' }[quanti].padEnd(9) + nome.padEnd(10) + piani.map(pc).join('') +
     media(round.guardiano) + media(round.re) + String(round.massimo).padStart(5) + String(round.oltre).padStart(6);
 }
 function righeCarriera({ nome }) {
@@ -156,9 +161,10 @@ if (!isMainThread && workerData?.simula) {
   parentPort.on('message', l => parentPort.postMessage(l.caso ? riga(l) : righeCarriera(l)));
 } else if (require.main === module) {
   const n = Number(process.argv[2]) || 2000, regione = process.argv[3] || 'cripta', cripta = regione === 'cripta', lavori = [];
-  for (const caso of Object.keys(CASI(creaRegole(DATI)))) for (const nome of Object.keys(GIOCATORI)) for (const tre of cripta ? [false, true] : [true]) lavori.push({ caso, nome, tre, n, regione });
+  for (const caso of Object.keys(CASI(creaRegole(DATI)))) for (const nome of Object.keys(GIOCATORI)) for (const quanti of cripta ? [2, 3, 4] : [3, 4])
+    if ((nome !== 'noHealer' || quanti > 2) && (nome !== 'noTank' || quanti > 3)) lavori.push({ caso, nome, quanti, n, regione });
   if (cripta) for (const nome of ['medio', 'auto']) lavori.push({ nome });
-  console.log('caso'.padEnd(16) + 'in   ' + 'giocatore ' + DATI.regioni[regione].piani.map((_, i) => String(i + 1).padStart(5)).join('') + ' guard. boss  max   >20');
+  console.log('caso'.padEnd(16) + 'in       ' + 'giocatore ' + DATI.regioni[regione].piani.map((_, i) => String(i + 1).padStart(5)).join('') + ' guard. boss  max   >20');
   // Un lavoro alla volta per processore; le righe escono comunque in ordine
   const esiti = [];
   let prossimo = 0, stampate = 0;

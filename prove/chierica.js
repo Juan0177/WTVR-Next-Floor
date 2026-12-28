@@ -79,9 +79,9 @@ test('un secondo healer si può aggiungere nei DATI e scegliere al posto della S
   p.vinti.re = p.gear.zannaRe = 1;
   while (R2.reclutaInArrivo(p)) assert.ok(R2.accogli(p, R2.reclutaInArrivo(p)));
   assert.equal(p.healer, 'chierica');
-  assert.ok(R2.scegliHealer(p, 'finto'));
+  assert.ok(R2.scegliRecluta(p, 'finto'));
   assert.deepEqual(R2.squadra(p), ['lui', 'lei', 'finto']);
-  assert.equal(R2.scegliHealer(p, 'lui'), false);
+  assert.equal(R2.scegliRecluta(p, 'lui'), false);
 });
 
 test('le regole funzionano anche con DATI senza la Sacerdotessa', () => {
