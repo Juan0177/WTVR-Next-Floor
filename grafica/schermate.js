@@ -664,7 +664,7 @@ class Schermate extends Phaser.Scene {
       f.titolo(vinto ? p.t(`regioni.${stato.regione}.vittoria`) : p.t('ui.sconfitta', { piano: stato.piano }), vinto ? C.oro : C.male);
       if (vinto) f.paragrafo(p.t('ui.riepilogo', { round: R.roundTotali(stato) }), undefined, true);
       if (vinto && stato.saliti) f.paragrafo(p.t('ui.livelloSu', { livello: stato.livello }), C.oro, true);
-      if (nuova) f.paragrafo(this.v('nuovaRegione', { regione: p.nomeRegione(nuova) }) + ' ' + this.v('gearNuovo'), C.bene, true);
+      if (nuova) f.paragrafo(this.v('nuovaRegione', { regione: p.nomeRegione(nuova) }) + (R.portaGear(stato.regione) ? ' ' + this.v('gearNuovo') : ''), C.bene, true);
       if (stato.ripartenza) f.paragrafo(this.v('salvatiBuff', { piano: stato.ripartenza.piano }), C.testo, true);
       if (g.pezzo) f.paragrafo(this.v('pezzo', { pezzo: `${p.t('gear.' + g.pezzo)} (${this.effetti(g.pezzo, 1)})` }), C.bene, true);
       f.paragrafo(this.v(tot.oro || tot.essenza ? 'guadagni' : 'niente'), undefined, true);
