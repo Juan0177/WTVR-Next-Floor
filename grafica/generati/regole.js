@@ -623,16 +623,16 @@ const DATI = {
     varietaPietra:   { ramo: 'pietra', regione: 'arena', dopo: 'vitaPietra', costo: 34, colpi: 1 },
     intesaBis:       { ramo: 'coppia', regione: 'arena', dopo: 'ultiIntesa', costo: 36, livelli: 2 },
     apreAdesso:      { ramo: 'coppia', regione: 'arena', dopo: 'intesaBis', costo: 36, ulti: 'adesso' },
-    // Castello di vetro: i critici, che rompono il vetro
-    dannoCriticoLui:  { ramo: 'lui', regione: 'castello', dopo: 'spazzataDoppia', costo: 22, stat: { dannoCritico: 0.15 } },
-    criticoSbilancia: { ramo: 'lui', regione: 'castello', dopo: 'dannoCriticoLui', costo: 40 },
-    vitaLei:          { ramo: 'lei', regione: 'castello', dopo: 'coperturaDoppia', costo: 22, stat: { vita: 0.08 } },
-    criticoMarchia:   { ramo: 'lei', regione: 'castello', dopo: 'vitaLei', costo: 40 },
-    criticoChierica:  { ramo: 'chierica', regione: 'castello', dopo: 'benedizioneDoppia', costo: 22, stat: { critico: 0.08 } },
-    benedettoCritico: { ramo: 'chierica', regione: 'castello', dopo: 'criticoChierica', costo: 40, probabilita: 0.2 },
-    attaccoPietra:    { ramo: 'pietra', regione: 'castello', dopo: 'granitoTriplo', costo: 22, stat: { attacco: 0.06 } },
-    granitoCritico:   { ramo: 'pietra', regione: 'castello', dopo: 'attaccoPietra', costo: 40 },
-    ultiCritica:      { ramo: 'coppia', regione: 'castello', dopo: 'ultiIntesa', costo: 42 },
+    // Castello di vetro: i critici, che rompono il vetro. sbilanciato e marchiato: li dà solo il primo critico su ogni nemico
+    dannoCriticoLui:  { ramo: 'lui', regione: 'castello', dopo: 'spazzataDoppia', costo: 22, stat: { dannoCritico: 0.05 } },
+    criticoSbilancia: { ramo: 'lui', regione: 'castello', dopo: 'dannoCriticoLui', costo: 40, sbilanciato: 1 },
+    vitaLei:          { ramo: 'lei', regione: 'castello', dopo: 'coperturaDoppia', costo: 22, stat: { vita: 0.03 } },
+    criticoMarchia:   { ramo: 'lei', regione: 'castello', dopo: 'vitaLei', costo: 40, marchiato: 1 },
+    criticoChierica:  { ramo: 'chierica', regione: 'castello', dopo: 'benedizioneDoppia', costo: 22, stat: { critico: 0.03 } },
+    benedettoCritico: { ramo: 'chierica', regione: 'castello', dopo: 'criticoChierica', costo: 40, probabilita: 0.05 },
+    attaccoPietra:    { ramo: 'pietra', regione: 'castello', dopo: 'granitoTriplo', costo: 22, stat: { attacco: 0.03 } },
+    granitoRompe:     { ramo: 'pietra', regione: 'castello', dopo: 'attaccoPietra', costo: 40, danno: 0.05 },
+    ultiCritica:      { ramo: 'coppia', regione: 'castello', dopo: 'ultiIntesa', costo: 42, probabilita: 0.05 },
   },
 
   // Da alzare quando cambia la forma del salvataggio, aggiungendo il passaggio in "conversioni" (nelle REGOLE)
@@ -832,14 +832,14 @@ const TESTI = {
       apreSchiena:     { nome: 'Back to Back', testo: 'New ultimate for {lui} and {lei}, to pick before a run: for a few hits they take less and strike back together.' },
       apreAdesso:      { nome: 'Now or Never', testo: 'New ultimate for {lui} and {lei}, to pick before a run: they both act right away.' },
       dannoCriticoLui:  { nome: 'Crit DMG', testo: '+{percento}% critical damage for {lui}.' },
-      criticoSbilancia: { nome: 'Glass Jaw', testo: '{lui}\'s crits stagger the target.' },
+      criticoSbilancia: { nome: 'Glass Jaw', testo: '{lui}\'s first crit on each enemy staggers it.' },
       vitaLei:          { nome: 'HP', testo: '+{percento}% health for {lei}.' },
-      criticoMarchia:   { nome: 'Hairline Crack', testo: '{lei}\'s crits mark the target, if it is not marked yet.' },
+      criticoMarchia:   { nome: 'Hairline Crack', testo: '{lei}\'s first crit on each enemy marks it, if it is not marked yet.' },
       criticoChierica:  { nome: 'Crit Rate', testo: '+{percento}% critical chance for {chierica}.' },
       benedettoCritico: { nome: 'Clear Sight', testo: 'Blessed allies have +{percentoProbabilita}% crit chance.' },
       attaccoPietra:    { nome: 'ATK', testo: '+{percento}% attack for {pietra}.' },
-      granitoCritico:   { nome: 'Return to Sender', testo: 'The damage {pietra} sends back with Granite is always a crit.' },
-      ultiCritica:      { nome: 'Shatterpoint', testo: 'The hits of {lui} and {lei}\'s ultimate are always crits.' },
+      granitoRompe:     { nome: 'Return to Sender', testo: 'The hits {pietra} sends back with Granite deal +{percento}% damage and break 1 glass.' },
+      ultiCritica:      { nome: 'Shatterpoint', testo: 'The hits of {lui} and {lei}\'s ultimate have +{percentoProbabilita}% crit chance.' },
     },
     scene: {
       titolo: 'Someone is waiting at the gate', avanti: 'Continue', 
@@ -1114,14 +1114,14 @@ const TESTI = {
       apreSchiena:     { nome: 'Schiena contro schiena', testo: 'Nuova ulti per {lui} e {lei}, da scegliere prima della run: per qualche colpo subiscono meno e rispondono insieme.' },
       apreAdesso:      { nome: 'Ora o mai più', testo: 'Nuova ulti per {lui} e {lei}, da scegliere prima della run: agiscono subito tutti e due.' },
       dannoCriticoLui:  { nome: 'Danno critico', testo: '+{percento}% danno critico per {lui}.' },
-      criticoSbilancia: { nome: 'Mascella di vetro', testo: 'I critici di {lui} sbilanciano il bersaglio.' },
+      criticoSbilancia: { nome: 'Mascella di vetro', testo: 'Il primo critico di {lui} su ogni nemico lo sbilancia.' },
       vitaLei:          { nome: 'Vita', testo: '+{percento}% vita per {lei}.' },
-      criticoMarchia:   { nome: 'Crepa sottile', testo: 'I critici di {lei} marchiano il bersaglio, se non lo è già.' },
+      criticoMarchia:   { nome: 'Crepa sottile', testo: 'Il primo critico di {lei} su ogni nemico lo marchia, se non lo è già.' },
       criticoChierica:  { nome: 'Critico', testo: '+{percento}% probabilità di critico per {chierica}.' },
       benedettoCritico: { nome: 'Occhio limpido', testo: 'Chi è benedetto ha +{percentoProbabilita}% di critico.' },
       attaccoPietra:    { nome: 'Attacco', testo: '+{percento}% attacco per {pietra}.' },
-      granitoCritico:   { nome: 'Torna al mittente', testo: 'Il danno che {pietra} rimanda con Granito è sempre critico.' },
-      ultiCritica:      { nome: 'Punto di rottura', testo: 'I colpi della ulti di {lui} e {lei} sono sempre critici.' },
+      granitoRompe:     { nome: 'Torna al mittente', testo: 'I colpi che {pietra} rimanda con Granito fanno +{percento}% danni e rompono 1 vetro.' },
+      ultiCritica:      { nome: 'Punto di rottura', testo: 'I colpi della ulti di {lui} e {lei} hanno +{percentoProbabilita}% di critico.' },
     },
     scene: {
       titolo: 'Qualcuno aspetta al cancello', avanti: 'Continua', 
@@ -1277,7 +1277,7 @@ function creaRegole(D) {
   const dalNodi = (nodi, chi, stat) => nodi.reduce((t, id) => t + (D.nodi[id].ramo === chi && D.nodi[id].stat?.[stat] || 0), 0);
   // Il critico è di chi colpisce; un colpo di John e Jane insieme (eroe null) usa la media dei due
   const delCritico = (s, eroe, k) => (eroe ? eroe[k] : coppia(s).reduce((t, e) => t + e[k], 0) / coppia(s).length);
-  const probCritico = (s, eroe) => (!eroe && haNodo(s, 'ultiCritica') ? 1 : G.critProbabilita + delCritico(s, eroe, 'critico') + (ha(s, 'piuCritico') ? valore(s, 'piuCritico').probabilita : 0) +
+  const probCritico = (s, eroe) => (G.critProbabilita + (eroe ? 0 : nodo(s, 'ultiCritica', 'probabilita', 0)) + delCritico(s, eroe, 'critico') + (ha(s, 'piuCritico') ? valore(s, 'piuCritico').probabilita : 0) +
     ((eroe ? [eroe] : coppia(s)).some(e => e.benedetto) ? nodo(s, 'benedettoCritico', 'probabilita', 0) : 0));
   const moltCritico = (s, eroe) => G.critMoltiplicatore + delCritico(s, eroe, 'critDanno');
   const idRegioni = Object.keys(D.regioni);
@@ -1752,6 +1752,12 @@ function creaRegole(D) {
     if (ha(s, 'pioggiaSchegge')) for (const x of vivi(s.nemici)) if (x !== n) infliggi(s, x, rotte * valore(s, 'pioggiaSchegge').danno, ev, { esplosione: true });
   }
 
+  // Il primo critico di John su ogni nemico lo sbilancia, il primo di Jane lo marchia. aperto: chi l'ha già fatto su quel nemico
+  function primoCritico(s, ev, eroe, b) {
+    const [id, stato] = { lui: ['criticoSbilancia', 'sbilanciato'], lei: ['criticoMarchia', 'marchiato'] }[eroe.id] || [], aperto = b.aperto || [];
+    if (!id || !haNodo(s, id) || b.pv <= 0 || aperto.includes(eroe.id)) return;
+    cambia(ev, b, { aperto: [...aperto, eroe.id], [stato]: Math.max(b[stato], D.nodi[id][stato]) });
+  }
   function colpoEroe(s, eroe, b, danno, ev, incendia = false) {
     const critico = casuale(s) < probCritico(s, eroe);
     if (incendia || (critico && ha(s, 'incendio'))) cambia(ev, b, { fuoco: G.fuocoDurata });
@@ -1759,8 +1765,7 @@ function creaRegole(D) {
     const { pv, faseDue } = b;
     infliggi(s, b, danno * (critico ? moltCritico(s, eroe) : 1), ev, { critico });
     if (critico && b.faseDue === faseDue) rompi(s, ev, b, 1);   // cambiando fase il vetro è appena tornato intero
-    if (critico && b.pv > 0 && eroe?.id === 'lui' && haNodo(s, 'criticoSbilancia') && !b.sbilanciato) cambia(ev, b, { sbilanciato: 1 });
-    if (critico && b.pv > 0 && eroe?.id === 'lei' && haNodo(s, 'criticoMarchia') && !b.marchiato) cambia(ev, b, { marchiato: 1 });
+    if (critico && eroe) primoCritico(s, ev, eroe, b);
     if (ha(s, 'colpoDiScena') && pv - b.pv >= b.pvMax * valore(s, 'colpoDiScena').parte - EPS) applaudi(s, valore(s, 'colpoDiScena').favore);
   }
 
@@ -1998,8 +2003,7 @@ function creaRegole(D) {
     if (D.personaggi[b.id].passiva !== 'spigoli') return { danno: pieno, riflesso: 0 };
     const danno = b.granito ? Math.round(pieno * (1 - D.skill.granito.para)) : pieno;
     if (!b.granito) return { danno, riflesso: Math.round(pieno * percentoSpigoli(b) / 100) };
-    const critico = haNodo(s, 'granitoCritico');
-    return { danno, critico, riflesso: Math.round((pieno - danno) * (critico ? moltCritico(s, b) : 1)) };
+    return { danno, rompe: haNodo(s, 'granitoRompe'), riflesso: Math.round((pieno - danno) * (1 + nodo(s, 'granitoRompe', 'danno', 0))) };
   }
   const percentoSpigoli = b => D.passive.spigoli.percento + b.riflesso;
 
@@ -2062,9 +2066,9 @@ function creaRegole(D) {
         const protegge = !a.tutti && mira.id === 'lei' && lui.pv > 0 && lui.guardia > 0;
         const bruciato = n.fuoco > 0 && n.pv <= colpito(s, n, fuocoDanno(s)).perso;   // muore prima di colpire
         const colpi = (a.tutti ? tutti : [protegge ? lui : mira]).map(b => {
-          const { danno, riflesso, critico } = impatto(s, b, dannoNemico(finto, n, a, b, protegge, s.tempo + n.attesa));
+          const { danno, riflesso } = impatto(s, b, dannoNemico(finto, n, a, b, protegge, s.tempo + n.attesa));
           const { assorbito, perso, pv } = colpito(s, b, danno);
-          const colpo = { id: b.id, danno: perso, assorbito, riflesso: pv > 0 || secondaVita ? riflesso : 0, critico, cade: !bruciato && pv <= 0 && !secondaVita };
+          const colpo = { id: b.id, danno: perso, assorbito, riflesso: pv > 0 || secondaVita ? riflesso : 0, cade: !bruciato && pv <= 0 && !secondaVita };
           if (bruciato) return colpo;
           Object.assign(b, { pv, scudo: b.scudo - assorbito, granito: Math.max(0, b.granito - 1), schiena: Math.max(0, b.schiena - 1), attesa: b.attesa + (a.ritarda || 0) });
           if (pv <= 0 && secondaVita) {
@@ -2074,7 +2078,7 @@ function creaRegole(D) {
           return colpo;
         });
         if (protegge && !bruciato) lui.guardia--;
-        const riflesso = colpi.reduce((t, c) => t + c.riflesso, 0), torna = colpito(s, n, riflesso, colpi.some(c => c.critico));
+        const riflesso = colpi.reduce((t, c) => t + c.riflesso, 0), torna = colpito(s, n, riflesso);
         const caduti = colpi.filter(c => c.cade).length, muore = bruciato || (riflesso && torna.pv <= 0);
         if (conPubblico(s)) finto.favore = limitaFavore(finto.favore + caduti * F.caduta + (muore && !n.evocato ? F.uccisione : 0));
         esiti[n.id] = riassumi(colpi, { tipo: 'colpo', azione: a.id, tutti: !!a.tutti, alPostoDi: protegge ? mira.id : null, riflesso: riflesso && torna.perso,
@@ -2142,7 +2146,7 @@ function creaRegole(D) {
     }
 
     const mira = miraAttuale(s, n), attirato = !a.tutti && !!mira.provoca;
-    let riflesso = 0, critico = false, insieme = 0;          // insieme: colpi a cui rispondono tutti e due
+    let riflesso = 0, rompe = false, insieme = 0;          // insieme: colpi a cui rispondono tutti e due
     const lui = unita(s, 'lui'), lei = unita(s, 'lei');
     const protegge = !a.tutti && mira === lei && lui.pv > 0 && lui.guardia > 0;
     const colpiti = a.tutti ? vivi(s.eroi) : [protegge ? lui : mira], scudi = colpiti.filter(b => b.scudo).length;
@@ -2154,7 +2158,7 @@ function creaRegole(D) {
       if (b.granito) cambia(ev, b, { granito: b.granito - 1 });
       if (b.schiena) { insieme++; cambia(ev, b, { schiena: b.schiena - 1 }); }
       infliggi(s, b, colpo.danno, ev);
-      if (b.pv > 0) { riflesso += colpo.riflesso; critico ||= !!colpo.critico; }
+      if (b.pv > 0) { riflesso += colpo.riflesso; rompe ||= !!colpo.rompe; }
       cambiaEnergiaPropria(ev, b, G.energiaPropria.colpo);
       if (protagonista(b)) cambiaEnergia(s, ev, G.energiaColpoSubito);
       if (a.ritarda && b.pv > 0) { b.attesa += a.ritarda; ev.push({ tipo: 'ritardo', id: b.id }); }
@@ -2164,8 +2168,8 @@ function creaRegole(D) {
 
     if (riflesso) {
       const altri = vivi(s.nemici).filter(x => x !== n), { faseDue } = n;
-      infliggi(s, n, riflesso, ev, { riflesso: true, critico });
-      if (critico && n.faseDue === faseDue) rompi(s, ev, n, 1);
+      infliggi(s, n, riflesso, ev, { riflesso: true });
+      if (rompe && n.faseDue === faseDue) rompi(s, ev, n, 1);
       if (ha(s, 'schegge')) for (const x of altri) infliggi(s, x, riflesso * valore(s, 'schegge').molt, ev, { riflesso: true });
     }
     if (ha(s, 'scudoSpine')) for (let i = 0; i < scudi; i++) infliggi(s, n, valore(s, 'scudoSpine').danno, ev);

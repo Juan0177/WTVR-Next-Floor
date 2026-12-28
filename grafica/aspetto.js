@@ -298,7 +298,7 @@ const ASPETTO = {
     spazzataFolla: 'mischia', marchioEredita: 'marchio', uccisioneIntesa: 'buff',
     sangueCaldo: 'calore', geloProfondo: 'tiro', scudoIniziale: 'scudo', ultiFuoco: 'carica',
     varietaLui: 'buff', varietaLei: 'buff', varietaChierica: 'cura', varietaPietra: 'granito', intesaBis: 'buff',
-    criticoSbilancia: 'mischia', criticoMarchia: 'marchio', benedettoCritico: 'benedizione', granitoCritico: 'granito', ultiCritica: 'carica',
+    criticoSbilancia: 'mischia', criticoMarchia: 'marchio', benedettoCritico: 'benedizione', granitoRompe: 'granito', ultiCritica: 'carica',
     apreTempesta: 'mischia', apreSchiena: 'schiena', apreAdesso: 'turno',
   } },
 
