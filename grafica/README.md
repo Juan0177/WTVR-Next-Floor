@@ -110,6 +110,13 @@ Ogni ulti si apre con la presentazione a tutto schermo di chi la lancia, poi il 
 - Durate e colori stanno in `ASPETTO.regia`. Una scena dura al massimo 2,2 secondi, presentazione esclusa.
 - La scena non decide niente: riceve chi attacca e i bersagli, e le regole hanno già fatto i conti.
 
+Le altre mosse stanno in `mosse.js` e restano nella stanza:
+
+- Una mossa con una scena sua è una voce in `MOSSE`. Tutte le altre, comprese quelle dei nemici, usano la scena del loro `modo` in `MODI`: lo dice `ASPETTO.mosse`, oppure `ASPETTO.unita` per chi attacca. Un personaggio o un nemico nuovo quindi attacca bene anche senza scrivere niente qui.
+- `scia`, in `unita` o in `mosse`, è il nome di una terna di `ASPETTO.regia.colori`: il colore dei colpi di quel personaggio.
+- Una scena deve durare meno di un secondo: una prova lo controlla. Si vedono centinaia di volte.
+- Il colpo che arriva è uguale per tutti (`impatto` in `stanza.js`): scintille, un passo indietro, e un attimo di fermo sui critici. Chi viene sconfitto passa da `cade`. Le misure sono in `impatto` e `caduta`, dentro `ASPETTO.regia`.
+
 ## Gli stati e la legenda
 
 Sotto ai nemici ogni stato è un'icona con il suo numero: turni che restano, quanti ce ne sono, danni. Quelli dei personaggi stanno sopra di loro, in strisce larghe al massimo `strisciaStati`. Le stesse icone sono nella legenda, in alto a sinistra, che spiega solo quelle in scena in quel momento. Si apre e si chiude dal suo pulsante, con L o con il tasto View del controller, e la scelta resta nel browser. Se le voci sono troppe ci sono più pagine: un tocco passa alla prossima.
@@ -214,7 +221,9 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `qte.js` | Il richiamo di lato dopo aver toccato una ulti |
 | `vestiti.js` | Mette addosso ai personaggi il gear che portano |
 | `regia.js` | Gli attrezzi per le scene d'attacco: forme piene, tagli, fendenti, onde, fondali, presentazioni, fermi immagine |
-| `coreografie.js` | Le scene: una per ogni ulti in `ULTI`, una per ogni mossa in `MOSSE` |
+| `coreografie.js` | Le scene delle ulti, una per ognuna in `ULTI` |
+| `mosse.js` | Le scene delle skill in `MOSSE`, e quelle di ogni modo di attaccare in `MODI` |
+| `coreografie-gilda.js` | Le ulti e le skill dei sei della gilda, aggiunte a `ULTI` e `MOSSE`. Va caricato dopo `mosse.js` |
 | `luci.js` | La mappa delle luci a gradini |
 | `stanza.js` | Sfondo, personaggi, animazioni, effetti |
 | `mattoni.js` | Scritte, riquadri, icone e barre, usati da pannello e schermate |

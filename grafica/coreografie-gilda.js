@@ -1,4 +1,4 @@
-/* COREOGRAFIE DELLA GILDA: le ulti dei sei che si comprano, montate con i pezzi di regia.js e con le stesse regole di coreografie.js.
+/* COREOGRAFIE DELLA GILDA: le ulti e le skill dei sei che si comprano, montate con i pezzi di regia.js e con le stesse regole di coreografie.js e mosse.js.
    Ogni elemento ha la sua materia: Vera il sole, Marina il mare, Selva il prato, Tullio le saette, Nerina le spore, Dario la corrente. */
 
 // Una saetta: una riga spezzata, ogni volta diversa, che si assottiglia verso la fine
@@ -355,5 +355,139 @@ Object.assign(ULTI, {
       await G.fermo(100);
       await G.pausa(140);
     },
+  },
+});
+
+/* ---------------------------------------------------------------------
+   Le skill. Quelle che non sono qui usano il loro modo, con i colori di chi le lancia
+   --------------------------------------------------------------------- */
+const verdeCheSale = (G, b, dopo = 0) => G.metti('davanti', 460, (g, k) => { const s = frena(Math.min(1, k / 0.35)), via = k > 0.65 ? 1 - (k - 0.65) / 0.35 : 1; for (const lato of [-1, 1]) Forme.falce(g, b.x + lato * 22, b.casa.y - 20 * s, 9 * lato, 20 * s + 1, 1.57, -1.57, 5 * via, C.verde); fiore(g, b.x, b.casa.y - 52 * s, 7 * s * via, FIORI[0], k * 3); }, dopo);
+
+Object.assign(MOSSE, {
+  // Innesco: un globo di fuoco lento e pesante, che lascia un rogo dove cade
+  async innesco(tavola) {
+    const { G, S, chi, b, tinte } = tavola;
+    G.metti('davanti', 220, (g, k) => Forme.anello(g, bocca(chi).x, bocca(chi).y, 34 * (1 - k), 3, tinte[1]));
+    await G.attacca(chi);
+    Effetti.fai('fiamma');
+    await vola(tavola, b, { largo: 12, lungo: 90, grande: 1.7 });
+    Effetti.fai('esplode');
+    S.scossa(5);
+    for (const [dx, h, dopo] of [[-15, 48, 30], [15, 44, 50], [0, 82, 0]]) rogo(G, b.x + dx, b.y + 4, h, 26, { dopo });
+    G.onda(b.x, b.y, 62, tinte.slice(1), { dura: 320 });
+    schizzi(G, chi, b, tinte, true);
+    await G.fermo(50);
+  },
+  // Onda: l'acqua corre sul pavimento e si alza addosso al bersaglio
+  async onda({ G, S, chi, b, tinte }) {
+    await G.attacca(chi);
+    Effetti.fai('soffio');
+    const da = { x: chi.x + chi.verso * 18, y: chi.y }, ms = 210;
+    G.metti('davanti', ms + 60, (g, k, t) => { const q = Math.min(1, t / ms), x = tra(da.x, b.x, q), y = tra(da.y, b.y, q), h = 12 + 34 * q; for (const [i, c] of tinte.entries()) { const m = 1 - i * 0.28; Forme.poli(g, [[x - chi.verso * 46 * m, y + 2], [x - chi.verso * 4, y - h * m], [x + chi.verso * 12 * m, y - h * 0.8 * m], [x + chi.verso * 6 * m, y + 2]], c); } });
+    await G.pausa(ms);
+    Effetti.fai('colpo');
+    G.sprizza(b.x, b.petto.y, { quanti: 14, colori: tinte, forza: 220, verso: -90, apertura: 110, dura: 520, misura: 4, suolo: b.y });
+    G.onda(b.x, b.y, 48, tinte.slice(1), { dura: 280 });
+    S.scossa(2);
+  },
+  // Marea: l'acqua sale piano sotto a tutti e si chiude in una bolla attorno a ognuno
+  async marea({ G, S, chi, bersagli, tinte }) {
+    await G.attacca(chi);
+    Effetti.fai('luce');
+    G.onda(chi.x, chi.y, 190, tinte.slice(1), { dura: 420, spesso: 10, strato: 'terra' });
+    bersagli.forEach((a, i) => G.metti('davanti', 520, (g, k) => { const r = 30 * frena(Math.min(1, k / 0.35)), s = k > 0.7 ? 3 * (1 - (k - 0.7) / 0.3) : 3, { x, y } = a.petto; Forme.anello(g, x, y, r, s, tinte[1]); if (k < 0.8) Forme.falce(g, x, y, r - 6, r - 6, -2.7, -1.7, 5, [0xffffff]); }, i * 40));
+    await G.pausa(bersagli.length * 40 + 60);
+    Effetti.fai('scudo');
+    S.scossa(2);
+  },
+  // Spina: dal terreno, sotto ai piedi del bersaglio
+  async spina({ G, S, chi, b, tinte }) {
+    await G.attacca(chi);
+    Effetti.fai('erba');
+    const da = { x: chi.x + chi.verso * 16, y: chi.y + 2 }, ms = 190;
+    G.metti('terra', ms + 260, (g, k, t) => { const q = Math.min(1, t / ms), via = t > ms ? 1 - (t - ms) / 260 : 1; for (let i = 0; i < 9; i++) if (i / 9 <= q) { const x = tra(da.x, b.x, i / 9), y = tra(da.y, b.y, i / 9); Forme.lama(g, x, y, x + (i % 2 ? 7 : -5), y - 15 * via, 6, tinte); } });
+    await G.pausa(ms);
+    Effetti.fai('fendente');
+    G.punte(b.x, b.y, { quante: 5, largo: 40, alte: 50, dura: 420, colori: [0x2f6a34, 0x5aa860, 0xc4ec8a] });
+    schizzi(G, chi, b, tinte);
+    S.scossa(2);
+  },
+  // Germogli: l'erba spunta sotto a tutta la squadra
+  async germogli({ G, chi, bersagli, tinte }) {
+    await G.attacca(chi);
+    Effetti.fai('erba');
+    G.onda(chi.x, chi.y, 190, tinte.slice(1), { dura: 420, spesso: 9, strato: 'terra' });
+    bersagli.forEach((b, i) => { verdeCheSale(G, b, i * 45); G.pulviscolo(b.x, b.y, { colori: tinte, quanti: 6, dura: 620 }); });
+    await G.pausa(bersagli.length * 45 + 90);
+    Effetti.fai('cura');
+  },
+  // Scarica: una saetta sola, dal diapason al bersaglio
+  async scarica({ G, S, chi, b, tinte }) {
+    await G.attacca(chi);
+    Effetti.fai('parato');
+    const da = bocca(chi), a = b.petto;
+    folgora(G, da.x, da.y, a.x, a.y, { largo: 10, dura: 220 });
+    G.bagliore(da.x, da.y, 18, tinte, { dura: 160 });
+    G.bagliore(a.x, a.y, 26, tinte, { dura: 200 });
+    schizzi(G, chi, b, tinte);
+    S.scossa(2);
+    await G.pausa(50);
+  },
+  // Catena: la saetta arriva al primo e da lì salta su chi ha una traccia, uno alla volta
+  async catena({ G, S, chi, bersagli, tinte }) {
+    G.metti('davanti', 200, (g, k) => Forme.anello(g, bocca(chi).x, bocca(chi).y, 36 * (1 - k), 3, tinte[1]));
+    await G.attacca(chi);
+    let da = bocca(chi);
+    for (const b of bersagli) {
+      const a = b.petto;
+      Effetti.fai('fendente');
+      folgora(G, da.x, da.y, a.x, a.y, { largo: 15, dura: 300, scarto: 16 });
+      G.bagliore(a.x, a.y, 32, tinte, { dura: 220, punte: 6 });
+      schizzi(G, chi, b, tinte, true);
+      S.scossa(4);
+      da = a;
+      await G.pausa(80);
+    }
+    await G.fermo(40);
+  },
+  // Sovraccarico: le saette gli corrono addosso
+  async sovraccarico({ G, S, chi, tinte }) {
+    Effetti.fai('carica');
+    const { x, y } = chi.petto;
+    for (let i = 0; i < 5; i++) { const a = i * giro / 5 + 0.5; folgora(G, x + Math.cos(a) * 54, y + Math.sin(a) * 40, x, y, { largo: 7, dura: 190, dopo: i * 50, scarto: 9 }); }
+    await G.pausa(250);
+    Effetti.fai('anticipo');
+    G.bagliore(x, y, 46, tinte, { dura: 300, punte: 8 });
+    G.onda(chi.x, chi.y, 62, tinte.slice(1), { dura: 340 });
+    S.scossa(3);
+    await G.pausa(110);
+  },
+  // Nube: un'ampolla a testa, e uno sbuffo di spore che resta attorno a ognuno
+  async nube({ G, chi, bersagli, tinte }) {
+    await G.attacca(chi);
+    Effetti.fai('soffio');
+    const da = bocca(chi), ms = 200;
+    G.metti('davanti', ms, (g, k) => { for (const b of bersagli) { const x = tra(da.x, b.petto.x, k), y = tra(da.y, b.petto.y, k) - Math.sin(k * Math.PI) * 44; Forme.disco(g, x, y, 5, tinte[2]); Forme.disco(g, x, y, 3, tinte[0]); } });
+    await G.pausa(ms);
+    for (const b of bersagli) {
+      const sbuffi = Array.from({ length: 8 }, () => [caso(-24, 24), caso(-28, 8), caso(8, 15)]);
+      G.metti('davanti', 520, (g, k) => { const q = frena(Math.min(1, k / 0.3)) * (k > 0.55 ? 1 - (k - 0.55) / 0.45 : 1); for (const [c, meno] of [[tinte[0], 0], [tinte[1], 4]]) for (const [dx, dy, r] of sbuffi) Forme.disco(g, b.petto.x + dx, b.petto.y + dy - k * 10, (r - meno) * q, c, 0.8); });
+      G.pulviscolo(b.x, b.y, { colori: tinte, quanti: 8, dura: 640 });
+    }
+    await G.pausa(140);
+  },
+  // Raccolto: le spore si staccano dal nemico tutte insieme e tornano a lei
+  async raccolto({ G, S, chi, b, tinte }) {
+    await G.attacca(chi);
+    const p = { ...b.petto }, a = bocca(chi), grani = Array.from({ length: 16 }, () => [caso(-24, 24), caso(-26, 18), caso(0, 0.35)]);
+    Effetti.fai('evoca');
+    G.metti('davanti', 180, (g, k) => Forme.anello(g, p.x, p.y, 48 * (1 - k), 4, tinte[1]));
+    await G.pausa(180);
+    Effetti.fai('esplode');
+    S.scossa(5);
+    G.bagliore(p.x, p.y, 46, tinte, { dura: 280, punte: 8 });
+    schizzi(G, chi, b, tinte, true);
+    G.metti('davanti', 480, (g, k) => { for (const [dx, dy, d] of grani) { const q = spinge(Math.max(0, Math.min(1, (k - d) / 0.65))); if (q < 1) Forme.disco(g, tra(p.x + dx, a.x, q), tra(p.y + dy, a.y, q), 3, tinte[1]); } });
+    await G.fermo(50);
   },
 });

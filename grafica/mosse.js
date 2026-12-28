@@ -1,0 +1,445 @@
+/* MOSSE: come attacca chi non sta lanciando una ulti, con i pezzi di regia.js. Si resta nella stanza, e nessuna scena si fa aspettare.
+   MOSSE: una scena per id di DATI, solo per chi ne ha una sua. MODI: le scene di tutti gli altri, una per "modo" di ASPETTO: una mossa nuova funziona anche solo con quello.
+   Ogni funzione riceve { G: la regia, S: la stanza, chi, b: il primo bersaglio, bersagli, m: la voce di ASPETTO.mosse, tinte } e finisce nell'istante in cui il colpo arriva. */
+// I colori di chi colpisce: quelli della mossa, i suoi, o quelli della luce della mossa
+const tinteDi = (chi, m) => C[m.scia || chi.a.scia || { rossa: 'rosso', fredda: 'ghiaccio', verde: 'verde' }[m.luce]] || C.neutro;
+const lampo = (S, b, luce, forte, dura = 420) => S.luci.lampo(b.x, b.petto.y, ASPETTO.luci[forte ? 'colpoForte' : 'colpo'], luce, dura);
+// Dove si ferma chi colpisce da vicino. spazio: quanto lontano in più
+const accanto = (chi, b, spazio = 0) => [b.x - chi.verso * (chi.a.fianco + b.a.fianco + spazio), b.y + 1];
+const avanti = chi => chi.verso > 0 ? 0 : 180;                                       // il verso delle scintille, in gradi
+// Il fendente di un'arma: un arco davanti a chi colpisce, dall'alto in basso oppure al contrario
+const fendi = (G, chi, tinte, { r = 34, spesso = 13, su = false, dura = 210, dopo = 0, x = 12 } = {}) => {
+  const angoli = chi.verso > 0 ? [-2.1, 1] : [-1.04, -4.14], [da, a] = su ? [angoli[1], angoli[0]] : angoli;
+  return G.falce(chi.x + chi.verso * x, chi.petto.y, r * 1.15, r, da, a, spesso, tinte, { dura, dopo });
+};
+const schizzi = (G, chi, b, tinte, forte) => G.sprizza(b.petto.x, b.petto.y, { quanti: forte ? 16 : 8, colori: tinte, forza: forte ? 270 : 180, verso: avanti(chi) - chi.verso * 20, apertura: 80, dura: forte ? 560 : 400, misura: forte ? 4 : 3, suolo: b.y });
+// Si scatta e intanto parte il colpo: arriva quando arriva la lama
+const scatta = async (G, chi, [x, y], ms, tinte, ogni = 24) => { chi.anima('attacco'); await G.corri(chi, x, y, ms, tinte, ogni); };
+
+/* Qualcosa che vola dall'arma al bersaglio lasciando una scia. Il disegno è quello di chi tira */
+const bocca = chi => { const { largo, piedi, bocca: p } = chi.a, [bx, by] = p || [largo * 0.8, piedi[1] / 2]; return { x: chi.x + (bx - piedi[0]) * chi.verso, y: chi.y - piedi[1] + by }; };
+async function vola({ G, S, chi, m, tinte }, b, { largo = 5, lungo = 60, veloce = 1, grande = 1 } = {}) {
+  const da = bocca(chi), a = b.petto, nome = chi.a.proiettile || 'freccia', tinta = m.tinta || chi.a.tinta, x1 = a.x - chi.verso * 6, ms = Math.max(110, Math.hypot(a.x - da.x, a.y - da.y) * 0.62 / veloce);
+  const f = S.add.sprite(da.x, da.y, ASPETTO.effetti[nome].foglio).setDepth(PIANI.sopraLuci).setFlipX(chi.verso < 0).play(nome), luce = S.luci.accendi(f, ASPETTO.luci.freccia, m.luce);
+  if (tinta) f.setTint(tinta);
+  f.setRotation(Math.atan2((a.y - da.y) * chi.verso, Math.abs(a.x - da.x))).setScale(grande);
+  const scia = { via: 0 };
+  G.bagliore(da.x, da.y, 14 * grande, tinte, { dura: 150 });
+  G.metti('davanti', ms + 130, g => {
+    const viva = f.active, x = viva ? f.x : x1, y = viva ? f.y : a.y, d = Math.hypot(x - da.x, y - da.y) || 1, l = Math.min(d, lungo);
+    if (!viva) scia.via = Math.min(1, scia.via + 0.16);
+    Forme.lama(g, x - (x - da.x) / d * l * (1 - scia.via), y - (y - da.y) / d * l * (1 - scia.via), x, y, largo * (1 - scia.via), tinte);
+  });
+  await G.vale(S.muovi(f, { x: x1, y: a.y }, ms, 'Linear').then(() => { S.luci.spegni(luce); f.destroy(); }));
+}
+// Una lingua di fuoco che nasce da terra, sta e si spegne
+const rogo = (G, x, y, alta, larga, { dura = 560, dopo = 0, tinte = C.fuoco } = {}) => { const seme = caso(0, 9); return G.metti('davanti', dura, (g, k, ms) => Forme.fiamma(g, x, y, alta * (k < 0.2 ? frena(k / 0.2) : 1 - (k - 0.2) / 0.8), larga, ms, seme, tinte), dopo); };
+// Qualcosa che cade dall'alto di traverso e scoppia dove tocca
+const cade = (G, x, y, tinte, { dopo = 0, stella = false, largo = 7, ms: scende = 130 } = {}) => {
+  const alto = 150, piega = caso(20, 60);
+  G.metti('davanti', scende, (g, k) => { const X = x - piega * (1 - k), Y = y - alto * (1 - k); Forme.lama(g, X - piega * 0.32, Y - alto * 0.32, X, Y, largo, tinte); if (stella) Forme.stella(g, X, Y, 9, tinte, k * 3, 5); }, dopo);
+  G.sprizza(x, y, { quanti: 5, colori: tinte, forza: 150, dura: 360, suolo: y + 4, dopo: dopo + scende });
+};
+
+const MODI = {
+  // Arriva accanto al bersaglio e colpisce. Chi è grosso fa tremare il pavimento
+  async mischia({ G, S, chi, b, m, tinte }) {
+    const grosso = chi.a.fianco >= 24, forte = m.forte || grosso;
+    if (m.forte) { G.bagliore(chi.x + chi.verso * 14, chi.y - chi.a.piedi[1] * 0.75, 24, tinte, { dura: 240 }); await G.pausa(70); }
+    await G.corri(chi, ...accanto(chi, b), 180, [tinte[1], tinte[0]], forte ? 34 : 60);
+    await G.attacca(chi);
+    Effetti.fai('fendente');
+    fendi(G, chi, tinte, { r: chi.a.fianco * (forte ? 2.1 : 1.8), spesso: forte ? 20 : 12 });
+    schizzi(G, chi, b, tinte, forte);
+    if (!forte) return;
+    G.polvere(b.x, b.y + 2, 34, C.polvere, { misura: 0.7, dura: 420, quanti: 7 });
+    if (grosso) G.crepe(b.x, b.y + 2, 60, { quante: 5, dura: 520, colori: [0x14111c, tinte[1]] });
+    if (m.forte) { G.onda(b.x, b.y, 74, [0xffffff, tinte[1]], { dura: 340 }); S.scossa(5); await G.fermo(50); }
+  },
+  async tiro(tavola) {
+    const { G, chi, b, m, tinte } = tavola;
+    await G.attacca(chi);
+    Effetti.fai('freccia');
+    await vola(tavola, b, m.forte ? { largo: 9, lungo: 110, grande: 1.5 } : {});
+    schizzi(G, chi, b, tinte, m.forte);
+  },
+  // Un giro solo che li prende tutti
+  async spazzata({ G, S, chi, bersagli, m, tinte }) {
+    const c = centro(bersagli), v = chi.verso, da = Math.min(...bersagli.map(b => b.x - b.a.fianco)), a = Math.max(...bersagli.map(b => b.x + b.a.fianco)), forte = m.forte;
+    await G.corri(chi, v > 0 ? da - 27 : a + 27, c.terra, 200, [tinte[1], tinte[0]], 40);
+    await G.attacca(chi);
+    Effetti.fai('giro');
+    lampo(S, { x: c.x, petto: { y: c.terra - 20 } }, m.luce, true);
+    const rx = (a - da) / 2 + 40, archi = v > 0 ? [Math.PI * 1.05, -0.35] : [-0.05, Math.PI + 0.35];
+    G.falce(c.x, c.terra - 20, rx, 36, ...archi, forte ? 34 : 26, tinte, { dura: 340 });
+    G.falce(c.x, c.terra - 20, rx * 0.86, 26, archi[1], archi[1] - v * 2.6, 13, [tinte[1], tinte[2]], { dura: 240, dopo: 70, strato: 'terra' });
+    G.polvere(c.x, c.terra + 6, rx, C.polvere, { misura: 0.7, dura: 400, quanti: 14, misura: 0.6 });
+    for (const b of bersagli) schizzi(G, chi, b, tinte, forte);
+    S.scossa(forte ? 6 : 3);
+    if (forte) await G.fermo(50);
+  },
+  // Alza il bastone e la luce scende su chi aiuta
+  async aiuto({ G, S, chi, b, m, tinte }) {
+    await G.attacca(chi);
+    Effetti.fai('luce');
+    lampo(S, b, m.luce, true, 520);
+    G.colonna(b.x, b.casa.y + 2, 34, tinte, { dura: 420 });
+    G.pulviscolo(b.x, b.y, { colori: tinte, quanti: 10 });
+    if (m.segno) S.effetto(m.segno, b.x, b.y - 26);
+  },
+  // Resta al suo posto e si prepara
+  async posa({ G, S, chi, m, tinte }) {
+    Effetti.fai('posa');
+    S.scossa(m.scossa || 0);
+    lampo(S, chi, m.luce, true, 520);
+    G.onda(chi.x, chi.y, 60, tinte.slice(1), { dura: 340 });
+    await G.vale(S.effetto(m.segno, chi.x, chi.y - 26));
+  },
+  // Il fuoco sale sotto a ogni bersaglio, uno dopo l'altro
+  async vampata({ G, S, chi, bersagli, m }) {
+    const { forte } = m;
+    G.pulviscolo(chi.x, chi.y, { colori: C.fuoco, quanti: 10, largo: 26, alto: 50, dura: 380 });
+    await G.attacca(chi);
+    Effetti.fai('fiamma');
+    S.scossa(forte ? 7 : 4);
+    lampo(S, chi, m.luce, true, 500);
+    G.bagliore(chi.x + chi.verso * 20, chi.petto.y, 30, C.fuoco, { dura: 240, punte: 6 });
+    for (const b of bersagli) {
+      lampo(S, b, 'calda', forte, 500);
+      G.onda(b.x, b.y, 44, C.fuoco.slice(1), { dura: 300 });
+      for (const [dx, h, l, dopo] of [[-14, 46, 22, 40], [14, 40, 20, 70], [0, forte ? 96 : 72, 32, 0]]) rogo(G, b.x + dx, b.y + 4, h, l, { dopo });
+      G.sprizza(b.x, b.y - 10, { quanti: forte ? 14 : 8, colori: C.fuoco, forza: 170, peso: -90, apertura: 90, dura: 640, sparsi: 10 });
+      await G.pausa(90);
+    }
+    await G.pausa(110);
+  },
+  // Il vetro, le stelle, la cipria o un sacco di sabbia cadono su ogni bersaglio, uno dopo l'altro
+  async schegge({ G, S, chi, bersagli, m }) {
+    const { forte, segno = 'schegge', suono = 'schegge' } = m, stella = segno === 'stelle', tinte = stella ? C.oro : segno === 'tizzoni' ? C.fuoco : C.ghiaccio;
+    G.bagliore(bocca(chi).x, bocca(chi).y, 24, tinte, { dura: 340, punte: stella ? 5 : 4 });
+    await G.attacca(chi);
+    Effetti.fai(suono);
+    for (const b of bersagli) {
+      lampo(S, b, m.luce, forte, 450);
+      S.effetto(segno, b.x, b.y - 30);
+      if (segno === 'cipria') G.polvere(b.x, b.petto.y + 10, 24, [0xe88a9c, 0xffd8dc], { quanti: 6 });
+      else if (segno === 'sacco') G.polvere(b.x, b.y + 2, 40, C.polvere, { quanti: 9 });
+      else for (let i = 0; i < (forte ? 5 : 3); i++) cade(G, b.x + caso(-18, 18), b.y - caso(0, 22), tinte, { dopo: i * 34, stella: stella && i % 2 === 0 });
+      await G.pausa(forte ? 110 : 80);
+    }
+    S.scossa(forte ? 6 : 2);
+    await G.pausa(170);
+  },
+  async rete({ G, S, chi, b, m }) {
+    await G.attacca(chi);
+    Effetti.fai('rete');
+    const da = bocca(chi), a = b.petto;
+    // La rete si apre in volo
+    await G.metti('davanti', 150, (g, k) => { const x = tra(da.x, a.x, k), y = tra(da.y, a.y, k) - Math.sin(k * Math.PI) * 26, r = 6 + 16 * k; for (let i = 0; i < 6; i++) { const t = i * giro / 6 + k * 3; Forme.lama(g, x, y, x + Math.cos(t) * r, y + Math.sin(t) * r * 0.7, 3, C.neutro); } Forme.anello(g, x, y, r, 2, C.neutro[0], 0.7); });
+    lampo(S, b, m.luce, false, 300);
+    S.effetto('rete', b.x, b.y - 22);
+    G.onda(b.x, b.y, 40, C.neutro, { dura: 260, spesso: 4 });
+    await G.pausa(150);
+  },
+  // Il verdetto, il rintocco, la scena madre: chi lo chiama alza l'arma, e la risposta cade su tutti
+  async boato({ G, S, chi, bersagli, m }) {
+    const tinte = m.luce === 'rossa' ? C.rosso : C.oro, c = centro(bersagli);
+    G.pulviscolo(chi.x, chi.y, { colori: tinte, quanti: 14, largo: 34, alto: 70, dura: 460 });
+    await G.attacca(chi);
+    Effetti.fai('folla');
+    S.scossa(8);
+    S.petali();
+    G.bagliore(chi.x, chi.y - chi.a.piedi[1] * 0.8, 60, tinte, { dura: 360, punte: 8 });
+    for (let i = 0; i < 3; i++) G.onda(chi.x, chi.petto.y, Math.abs(chi.x - c.x) + 170, [tinte[1]], { dura: 620, spesso: 9 - i * 2, schiaccia: 0.8, dopo: i * 80 });
+    for (const [i, b] of bersagli.entries()) { lampo(S, b, m.luce, true, 500); G.onda(b.x, b.y, 62, [0xffffff, tinte[1]], { dopo: 90 + i * 25 }); G.colonna(b.x, b.casa.y + 2, 26, tinte, { dura: 340, dopo: 60 + i * 25 }); }
+    await G.pausa(190);
+  },
+};
+
+const MOSSE = {
+  // --- John ---
+  // Affondo: si piega indietro, parte, e la lama passa da parte a parte
+  async affondo({ G, S, chi, b, m }) {
+    const v = chi.verso;
+    G.bagliore(chi.x + v * 16, chi.petto.y - 8, 26, C.rosso, { dura: 240 });
+    await G.vai(chi, chi.x - v * 14, chi.y, 110);
+    G.polvere(chi.x - v * 6, chi.y, 20, C.polvere, { misura: 0.7, dura: 300, quanti: 5 });
+    await scatta(G, chi, accanto(chi, b, -6), 150, C.rosso, 16);
+    await G.pausa(50);
+    Effetti.fai('fendente');
+    const y = b.petto.y;
+    G.taglio(chi.x - v * 30, y, b.x + v * 130, y, 24, C.rosso, { dura: 340 });
+    G.bagliore(b.x, y, 46, C.rosso, { dura: 260, punte: 6 });
+    G.metti('davanti', 300, (g, k) => { for (const i of [0, 1, 2]) Forme.anello(g, b.x + v * (14 + i * 26 * frena(k) + 30 * frena(k)), y, (22 - i * 5) * (1 - k * 0.6), 4 * (1 - k) + 1, C.rosso[i % 2 + 1], 1.7); });
+    G.sprizza(b.x, y, { quanti: 20, colori: C.rosso, forza: 340, verso: avanti(chi), apertura: 44, peso: 160, dura: 520, misura: 4, suolo: b.y });
+    lampo(S, b, m.luce, true);
+    S.scossa(6);
+    await G.fermo(70);
+  },
+  spazzata: t => MODI.spazzata({ ...t, tinte: C.rosso }),
+
+  // --- Jane ---
+  // Marchio: il mirino si chiude mentre la freccia è in volo, e resta addosso
+  async marchio(tavola) {
+    const { G, S, b, chi } = tavola;
+    G.mirino(b, [0xe03a3c, 0xffffff], { dura: 760, da: 74, a: b.a.fianco + 4 });
+    await G.attacca(chi);
+    Effetti.fai('freccia');
+    await vola({ ...tavola, tinte: C.sangue }, b, { largo: 7, lungo: 90 });
+    G.bagliore(b.petto.x, b.petto.y, 30, C.sangue, { dura: 240 });
+    G.onda(b.petto.x, b.petto.y, 46, [0xffffff, 0xe03a3c], { schiaccia: 1, dura: 300, spesso: 5 });
+    S.scossa(2);
+  },
+  // Freccia gelida: una scia di brina, e il ghiaccio che cresce sotto a chi viene colpito
+  async frecciaGelida(tavola) {
+    const { G, S, chi, b } = tavola, da = bocca(chi);
+    G.metti('davanti', 250, (g, k) => { for (let i = 0; i < 6; i++) { const a = i * giro / 6 + k * 2, r = 30 * (1 - k); Forme.stella(g, da.x + Math.cos(a) * r, da.y + Math.sin(a) * r, 4 + 3 * k, C.ghiaccio); } });
+    await G.attacca(chi);
+    Effetti.fai('freccia');
+    const p = b.petto;
+    for (let i = 0; i < 7; i++) G.sprizza(tra(da.x, p.x, i / 7), tra(da.y, p.y, i / 7), { quanti: 3, colori: C.ghiaccio, forza: 34, peso: 60, dura: 620, dopo: 20 + i * 24 });
+    await vola(tavola, b, { largo: 9, lungo: 120, grande: 1.3 });
+    Effetti.fai('schegge');
+    lampo(S, b, 'fredda', true);
+    G.bagliore(p.x, p.y, 44, C.ghiaccio, { dura: 300, punte: 6 });
+    G.onda(b.x, b.y, 66, [0xffffff, 0x9fd8ff], { dura: 380 });
+    G.punte(b.x, b.y, { quante: 7, largo: b.a.fianco * 2.8, alte: 44, dura: 720, colori: C.ghiaccio });
+    G.sprizza(b.x, b.y - 18, { quanti: 14, colori: C.ghiaccio, forza: 200, dura: 560, suolo: b.y + 3, sparsi: 14, dopo: 600 });
+    G.pulviscolo(b.x, b.y, { colori: [0xffffff, 0x9fd8ff], quanti: 12, largo: 30, alto: 60, dura: 900, giu: true });
+    S.scossa(3);
+    await G.fermo(40);
+  },
+
+  // --- Clara ---
+  async cura({ G, S, chi, b }) {
+    G.pulviscolo(chi.x, chi.y, { colori: C.verde, quanti: 7, dura: 460 });
+    await G.attacca(chi);
+    Effetti.fai('luce');
+    lampo(S, b, 'verde', true, 620);
+    const y = b.casa.y + 2;
+    G.colonna(b.x, y, 42, C.verde, { dura: 620 });
+    for (let i = 0; i < 3; i++) G.onda(b.x, y, 46, [C.verde[1]], { dura: 420, spesso: 4, dopo: i * 120, strato: 'terra' });
+    G.pulviscolo(b.x, y, { colori: [0xffffff, 0x8fe08a], quanti: 14, alto: 64, dura: 900, segno: 'croce' });
+    await G.pausa(120);
+  },
+  // Benedizione: un'aureola scende sulla testa, con i raggi dietro
+  async benedizione({ G, S, chi, b }) {
+    G.pulviscolo(chi.x, chi.y, { colori: C.oro, quanti: 7, dura: 460 });
+    await G.attacca(chi);
+    Effetti.fai('luce');
+    lampo(S, b, 'calda', true, 620);
+    const x = b.x, y = b.petto.y, testa = b.y - b.a.piedi[1] - 2;
+    G.metti('terra', 640, (g, k) => { const r = 58 * (k < 0.2 ? frena(k / 0.2) : k > 0.7 ? 1 - (k - 0.7) / 0.3 : 1); Forme.raggi(g, x, y, 10, k * 1.2, r, 0xffd45a, 0.45); Forme.disco(g, x, y, r * 0.5, 0xffe9a0); });
+    G.metti('davanti', 640, (g, k) => { const Y = tra(testa - 60, testa, frena(Math.min(1, k / 0.35))), s = k > 0.8 ? (1 - k) / 0.2 : 1; Forme.anello(g, x, Y, 15, 5 * s, 0xe8902c, 0.36); Forme.anello(g, x, Y - 1, 15, 3 * s, 0xffe9a0, 0.36); });
+    G.pulviscolo(x, b.y, { colori: C.oro, quanti: 14, alto: 80, dura: 800, giu: true });
+    await G.pausa(230);
+    G.bagliore(x, testa, 24, C.oro, { dura: 260, punte: 6 });
+    G.onda(x, b.y, 52, [0xffffff, 0xffd45a], { dura: 360, spesso: 5 });
+  },
+
+  // --- Rocco ---
+  async pugno({ G, S, chi, b, tinte }) {
+    await G.corri(chi, ...accanto(chi, b), 190, [tinte[1], tinte[0]], 60);
+    await G.attacca(chi);
+    Effetti.fai('fendente');
+    const x = b.x - chi.verso * b.a.fianco * 0.5, y = b.petto.y;
+    G.bagliore(x, y, 34, [0x7c839c, 0xffd27a, 0xffffff], { dura: 220, punte: 5 });
+    G.onda(x, y, 44, [0xffffff, 0xb4bbcb], { schiaccia: 1, dura: 280, spesso: 6 });
+    schizzi(G, chi, b, C.roccia, true);
+    G.polvere(b.x, b.y + 2, 28, C.polvere, { misura: 0.7, dura: 380, quanti: 6 });
+    S.scossa(3);
+  },
+  // Provocazione: batte i pugni, e l'urlo arriva a tutti i nemici
+  async provocazione({ G, S, chi }) {
+    const v = chi.verso, y = chi.petto.y, nemici = [...S.attori.values()].filter(a => a.vivo && a.eroe !== chi.eroe), c = centro(nemici.length ? nemici : [chi]), sopra = Math.abs(c.y - y) > Math.abs(c.x - chi.x) * 0.7,   // sul telefono in piedi i nemici stanno sopra
+      fino = Math.max(120, ...nemici.map(n => Math.hypot(n.x - chi.x, n.petto.y - y)));
+    await G.attacca(chi);
+    Effetti.fai('posa');
+    S.scossa(5);
+    lampo(S, chi, 'rossa', true, 520);
+    G.bagliore(chi.x + v * 14, y, 40, C.rosso, { dura: 300, punte: 8 });
+    G.onda(chi.x, chi.y, 90, C.rosso.slice(1), { dura: 420 });
+    G.metti('davanti', 460, (g, k) => { for (let i = 0; i < 3; i++) { const q = k * 1.3 - i * 0.16; if (q <= 0 || q >= 1) continue; const r = tra(26, fino, frena(q)), a = sopra ? Math.atan2(c.y - y, c.x - chi.x) : v > 0 ? 0 : Math.PI; Forme.falce(g, chi.x, y, r, sopra ? r : Math.min(r * 0.62, 90), a - 0.62, a + 0.62, 10 * (1 - q) + 2, C.rosso); } });
+    for (const n of nemici) {
+      const x = n.x - v * (n.a.fianco + 8), su = n.petto.y, dopo = 90 + Math.hypot(n.x - chi.x, n.petto.y - y) * 0.5;
+      G.metti('davanti', 560, (g, k) => { const h = Math.round(16 * (k < 0.2 ? frena(k / 0.2) * 1.2 : 1)), Y = Math.round(su - Math.sin(Math.min(1, k * 4) * Math.PI) * 6); if (k > 0.8 && Math.floor(k * 40) % 2) return; for (const [c, o] of [[0x2a0a10, 2], [0xff5a3c, 0]]) { g.fillStyle(c); g.fillRect(x - 3 - o, Y - h - o, 6 + o * 2, h - 5 + o * 2); g.fillRect(x - 3 - o, Y - 3 - o, 6 + o * 2, 5 + o * 2); } }, dopo);
+    }
+    await G.pausa(300);
+  },
+  // Granito: le pietre si staccano da terra, gli girano attorno e gli si chiudono addosso
+  async granito({ G, S, chi }) {
+    const x = chi.x, y = chi.y, sassi = Array.from({ length: 7 }, (_, i) => ({ a: i * giro / 7, r: caso(5, 9), h: caso(-6, 8), f: caso(0, 6) })), dura = 520;
+    Effetti.fai('posa');
+    S.scossa(3);
+    G.crepe(x, y + 2, 54, { quante: 6, dura: 640, colori: [0x14111c, 0x7c839c] });
+    G.polvere(x, y, 34, C.polvere, { misura: 0.7, dura: 420, quanti: 7 });
+    const orbita = davanti => (g, k) => { for (const s of sassi) {
+      const a = s.a + k * 5, su = frena(Math.min(1, k / 0.35)), chiude = k > 0.72 ? spinge((k - 0.72) / 0.28) : 0, r = 40 * su * (1 - chiude * 0.62), X = x + Math.cos(a) * r, Y = y - 24 * su + s.h * su + Math.sin(a) * r * 0.32, t = s.f + k * 4;
+      if ((Math.sin(a) > 0) !== davanti) continue;
+      C.roccia.forEach((c, i) => Forme.poli(g, [0, 1, 2, 3, 4].map(n => [X - i + Math.cos(t + n * giro / 5) * s.r * (1 - i * 0.3), Y - i + Math.sin(t + n * giro / 5) * s.r * (1 - i * 0.3)]), c));
+    } };
+    G.metti('terra', dura, orbita(false));
+    await G.metti('davanti', dura, orbita(true));
+    Effetti.fai('regge');
+    lampo(S, chi, 'fredda', true, 420);
+    G.onda(x, y, 58, [0xffffff, 0xb4bbcb], { dura: 340, spesso: 6 });
+    G.bagliore(x, chi.petto.y, 32, C.roccia, { dura: 240, punte: 6 });
+    G.sprizza(x, chi.petto.y, { quanti: 12, colori: C.roccia, forza: 170, peso: 460, dura: 520, misura: 4, suolo: y + 2 });
+    S.scossa(3);
+  },
+
+  // --- Livia ---
+  async doppiaLama({ G, chi, b }) {
+    await G.corri(chi, ...accanto(chi, b), 180, C.viola, 45);
+    await G.attacca(chi);
+    for (const su of [false, true]) { Effetti.fai('fendente'); fendi(G, chi, C.viola, { r: 30, spesso: 10, su, dura: 180 }); if (!su) { schizzi(G, chi, b, C.viola); await G.pausa(80); } }
+    schizzi(G, chi, b, C.viola);
+  },
+  // Uno-due: una lama scende, l'altra sale, e i due tagli si incrociano sul bersaglio
+  async unoDue({ G, S, chi, b, m }) {
+    await scatta(G, chi, accanto(chi, b, -4), 170, C.viola, 18);
+    await G.pausa(70);
+    const { x, y } = b.petto, v = chi.verso;
+    Effetti.fai('fendente');
+    fendi(G, chi, C.viola, { r: 40, spesso: 16 });
+    G.sfregio(x, y, 40 * v, 150, 14, C.viola, { dura: 380 });
+    schizzi(G, chi, b, C.viola);
+    b.scarto = v * 5;
+    await G.pausa(110);
+    chi.anima('attacco');
+    Effetti.fai('fendente');
+    fendi(G, chi, C.viola, { r: 44, spesso: 18, su: true });
+    G.sfregio(x, y, -40 * v, 190, 18, C.viola, { dura: 380 });
+    G.bagliore(x, y, 40, C.viola, { dura: 260 });
+    schizzi(G, chi, b, C.viola, true);
+    lampo(S, b, m.luce, true);
+    S.scossa(5);
+    await G.fermo(60);
+  },
+  // Agguato: sparisce nel fumo, e dal fumo escono solo le due lame
+  async agguato({ G, S, chi }) {
+    const { x, y } = chi, p = chi.petto;
+    Effetti.fai('soffio');
+    G.polvere(x, y, 38, [0x2a1c52, 0x5a3fb0], { dura: 760, quanti: 13 });
+    G.polvere(x, y - 18, 26, [0x3c2a72, 0x5a3fb0], { dura: 640, quanti: 9 });
+    lampo(S, chi, 'fredda', false, 520);
+    chi.sprite.setTint(0x1e1238).setTintMode(Phaser.TintModes.FILL);
+    await G.pausa(190);
+    for (const s of [-1, 1]) { G.taglio(x - s * 4, p.y + 8, x + s * 30, p.y - 18, 8, C.viola, { dura: 420 }); G.bagliore(x + s * 28, p.y - 16, 12, C.viola, { dura: 260, dopo: 140 }); }
+    Effetti.fai('parato');
+    await G.pausa(260);
+    if (chi.sprite.active) chi.tingi();
+    G.onda(x, y, 46, [0xffffff, 0xb09aff], { dura: 280, spesso: 4 });
+  },
+  // Entra quando non è il suo turno: uno scatto solo, senza rallentare
+  async fuoriTurno({ G, S, chi, b, tinte }) {
+    await scatta(G, chi, accanto(chi, b, -4), 150, tinte, 16);
+    await G.pausa(80);
+    Effetti.fai('fendente');
+    G.sfregio(b.petto.x, b.petto.y, caso(-50, 50), 140, 12, tinte, { dura: 300 });
+    fendi(G, chi, tinte, { r: 34, spesso: 14, su: Math.random() < 0.5 });
+    schizzi(G, chi, b, tinte);
+    S.scossa(2);
+  },
+
+  // --- Brando ---
+  async palata({ G, S, chi, b }) {
+    await G.corri(chi, ...accanto(chi, b), 190, [0xff8a2c, 0xc93a22], 60);
+    await G.attacca(chi);
+    Effetti.fai('fendente');
+    fendi(G, chi, C.fuoco, { r: 36, spesso: 15 });
+    G.sprizza(b.petto.x, b.petto.y, { quanti: 14, colori: C.fuoco, forza: 180, peso: 220, verso: avanti(chi) - chi.verso * 50, apertura: 100, dura: 640, suolo: b.y + 2 });
+    rogo(G, b.x, b.y + 3, 26, 18, { dura: 420 });
+    S.scossa(2);
+  },
+  // Spargi braci: una palata di tizzoni in aria, che ricadono su tutti
+  async spargiBraci({ G, S, chi, bersagli }) {
+    const da = bocca(chi), vola = 300;
+    await G.attacca(chi);
+    Effetti.fai('fiamma');
+    fendi(G, chi, C.fuoco, { r: 36, spesso: 14, su: true });
+    G.sprizza(da.x, da.y, { quanti: 14, colori: C.fuoco, forza: 170, dura: 460 });
+    for (const [n, b] of bersagli.entries()) for (let i = 0; i < 4; i++) {
+      const x = b.x + caso(-20, 20), y = b.y + caso(-3, 5), alto = caso(60, 100), dopo = n * 55 + i * 28, dove = k => [tra(da.x, x, k), tra(da.y, y, k) - Math.sin(k * Math.PI) * alto];
+      G.metti('davanti', vola, (g, k) => { for (let c = 4; c >= 0; c--) { const q = k - c * 0.055; if (q > 0) { const [X, Y] = dove(q); Forme.disco(g, X, Y, 5 - c * 0.8, C.fuoco[c > 2 ? 0 : c ? 1 : 2]); } } }, dopo);
+      rogo(G, x, y, caso(18, 30), 13, { dopo: dopo + vola, dura: 520 });
+      if (i === 1) { G.sprizza(x, y, { quanti: 6, colori: C.fuoco, forza: 130, dura: 380, suolo: y + 3, dopo: dopo + vola }); G.vale(S.pausa(dopo + vola)).then(() => lampo(S, b, 'rossa', false, 450)); }
+    }
+    await G.pausa(vola + bersagli.length * 55 + 40);
+    S.scossa(3);
+  },
+  // Fiammata: una lingua di fuoco corre per terra e scoppia sotto al bersaglio
+  async fiammata({ G, S, chi, b }) {
+    const v = chi.verso, x0 = chi.x + v * 24, y0 = chi.y + 2, d = Math.hypot(b.x - x0, b.y - y0), n = Math.max(3, Math.round(d / 14)), corre = Math.min(260, d * 0.9);
+    G.metti('davanti', 250, (g, k) => Forme.anello(g, chi.x + v * 8, chi.petto.y, 40 * (1 - k), 4, 0xff8a2c));
+    await G.attacca(chi);
+    Effetti.fai('fiamma');
+    lampo(S, chi, 'rossa', true, 400);
+    for (let i = 0; i < n; i++) rogo(G, tra(x0, b.x, i / n), tra(y0, b.y, i / n) + 2, caso(26, 44), 20, { dopo: i / n * corre, dura: 380 });
+    await G.pausa(corre);
+    Effetti.fai('esplode');
+    lampo(S, b, 'calda', true, 520);
+    for (const [dx, h, l] of [[-22, 58, 26], [22, 54, 26], [-9, 92, 30], [9, 100, 32], [0, 128, 36]]) rogo(G, b.x + dx, b.y + 4, h, l, { dopo: Math.abs(dx) * 2, dura: 640 });
+    G.onda(b.x, b.y, 84, C.fuoco.slice(1).reverse(), { dura: 420, spesso: 9 });
+    G.sprizza(b.x, b.y - 20, { quanti: 26, colori: C.fuoco, forza: 230, peso: -60, apertura: 150, dura: 760, misura: 4, sparsi: 14 });
+    S.scossa(7);
+    await G.fermo(60);
+  },
+
+  // --- Elio ---
+  async stiletto({ G, chi, b }) {
+    await scatta(G, chi, accanto(chi, b, -2), 170, [0x9fd8ff, 0x34507f], 26);
+    await G.pausa(80);
+    Effetti.fai('fendente');
+    const y = b.petto.y, v = chi.verso;
+    G.taglio(b.x - v * 40, y + 5, b.x + v * 54, y - 5, 9, C.ghiaccio, { dura: 220 });
+    G.bagliore(b.x, y, 20, C.ghiaccio, { dura: 180 });
+    schizzi(G, chi, b, C.ghiaccio);
+  },
+  // Parata: uno scudo di luce si pianta davanti a chi viene protetto
+  async parata({ G, S, chi, b }) {
+    await G.attacca(chi);
+    Effetti.fai('scudo');
+    lampo(S, b, 'fredda', true, 560);
+    if (b !== chi) G.taglio(chi.x, chi.petto.y, b.x, b.petto.y, 5, C.blu, { dura: 240 });
+    const x = b.x + b.verso * 22, y = b.petto.y;
+    G.metti('davanti', 640, (g, k) => {
+      const s = k < 0.16 ? 1.5 - frena(k / 0.16) * 0.5 : k > 0.8 ? (1 - k) / 0.2 : 1, forma = r => [[-15, -22], [0, -27], [15, -22], [14, 6], [0, 25], [-14, 6]].map(([a, c]) => [x + a * s * r, y + c * r * (k > 0.8 ? 1 : s)]);
+      Forme.poli(g, forma(1.12), 0xffffff); Forme.poli(g, forma(1), 0x3a6fd0); Forme.poli(g, forma(0.74), 0x7fc4ff);
+      if (s >= 1) Forme.poli(g, [[x - 2, y - 17], [x + 2, y - 17], [x + 2, y + 14], [x - 2, y + 14]], 0xffffff);
+      const l = (k - 0.22) / 0.3;                                    // un riflesso ci passa sopra
+      if (l > 0 && l < 1) { const X = x - 12 + 20 * l; Forme.poli(g, [[X, y - 18], [X + 4, y - 18], [X, y + 8], [X - 4, y + 8]], 0xffffff); }
+    });
+    G.onda(x, b.y, 40, [0xffffff, 0x7fc4ff], { dura: 320, spesso: 5, dopo: 90 });
+    G.bagliore(x, y - 24, 16, C.blu, { dura: 260, dopo: 100 });
+    S.scossa(1);
+    await G.pausa(180);
+  },
+  // Colpo di grazia: sparisce, ricompare alle spalle, e il taglio si vede solo dopo
+  async colpoDiGrazia({ G, S, chi, b }) {
+    const v = chi.verso, dietro = G.dentro(b.x + v * (chi.a.fianco + b.a.fianco)), { x, y } = b.petto;
+    G.bagliore(chi.x + v * 12, chi.petto.y, 20, C.ghiaccio, { dura: 180 });
+    await G.pausa(110);
+    G.sagoma(chi, [0x8ab0f0, 0x34507f, 0x1a2946], 260);
+    G.polvere(chi.x, chi.y, 22, [0x1a2946, 0x34507f], { dura: 300, quanti: 6 });
+    Effetti.fai('soffio');
+    chi.sprite.setAlpha(0); chi.ombra.setAlpha(0);
+    await G.pausa(130);
+    chi.sprite.setPosition(dietro, b.y + 1).setAlpha(1); chi.ombra.setAlpha(1);
+    G.volta(chi, true);
+    G.polvere(chi.x, chi.y, 18, [0x1a2946, 0x34507f], { dura: 260, quanti: 5 });
+    chi.anima('attacco');
+    await G.pausa(170);
+    Effetti.fai('fendente');
+    G.taglio(x + v * 16, y - 74, x - v * 16, b.y + 16, 5, C.neutro, { dura: 170 });
+    await G.pausa(110);
+    G.taglio(x + v * 22, y - 100, x - v * 22, b.y + 24, 26, C.sangue, { dura: 380 });
+    G.bagliore(x, y, 48, C.sangue, { dura: 280 });
+    G.sprizza(x, y, { quanti: 22, colori: C.sangue, forza: 280, dura: 620, misura: 4, suolo: b.y + 2 });
+    lampo(S, b, 'rossa', true);
+    S.scossa(7);
+    await G.fermo(90);
+  },
+};
+// Le risposte di Livia sono lo stesso scatto, qualunque cosa le faccia partire
+Object.assign(MOSSE, { raffica: MOSSE.fuoriTurno, insieme: MOSSE.fuoriTurno });
