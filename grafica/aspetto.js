@@ -228,6 +228,7 @@ const ASPETTO = {
   // finestre: dal centro, dove si accendono; targa: larghezza dei nomi; fila: distanza tra chi aspetta davanti alla porta; luna e nubi: come nel titolo
   torre: { largo: { verticale: 132, orizzontale: 0.34, minimo: 224, massimo: 400 }, suolo: 14, terra: 84, piano: 56, margine: 6, finestre: [-24, 12], targa: 92, fila: 20,
            luna: [34, 46], nubi: [[0.62, 0.07], [-0.2, 0.34], [0.7, 0.5]], piede: 50,   // piede: spazio per il pulsante con cui si entra
+           frecce: { l: 40, a: 36, stacco: 8 },   // i pulsanti con cui si sale e si scende di un piano
            // sotto: i Sotterranei, scavati nella terra. targa: dove sta il loro nome
            sotto: { alto: 46, targa: 27, terra: 0x2b2130, sasso: 0x43364a, muro: 0x4b4a6b, buio: 0x171420, torcia: 0x7a5236, fiamma: [0xff9a3c, 0xffe08a], occhi: 0xff5a4a } },
 
