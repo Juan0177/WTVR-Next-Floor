@@ -18,7 +18,7 @@ class Partita {
     this.progressi = R.nuoviProgressi();
     this.squadra = this.squadraNuova();
     this.scoperte = [];                       // le regioni in cui si è entrati almeno una volta
-    this.scene = [];                          // quelle già viste al villaggio, chiavi di ASPETTO.borgo.scene
+    this.scene = [];                          // quelle già viste: chiavi di ASPETTO.borgo.scene, e di ASPETTO.introduzioni per le zone
     pannello.collega(this);
   }
 
@@ -70,7 +70,7 @@ class Partita {
     // I salvataggi di prima non dicono dove si è entrati: lo si capisce da chi è già caduto e dalla run in corso
     const { scoperte } = letto.altro, vinta = id => ASPETTO.titolo.torreCapi.some(c => c.regione === id && this.progressi.vinti[c.capo] > 0);
     this.scoperte = Object.keys(D.regioni).filter(id => (Array.isArray(scoperte) && scoperte.includes(id)) || this.stato?.regione === id || vinta(id));
-    this.scene = Array.isArray(letto.altro.scene) ? letto.altro.scene.filter(s => s in ASPETTO.borgo.scene) : [];
+    this.scene = Array.isArray(letto.altro.scene) ? letto.altro.scene.filter(s => s in ASPETTO.borgo.scene || s in ASPETTO.introduzioni) : [];
     this.squadra.scelta = !!q?.scelta;
     for (const id of Object.keys(this.squadra.nomi)) this.squadra.nomi[id] = String(q?.nomi?.[id] ?? '').slice(0, 10);
   }
@@ -87,6 +87,25 @@ class Partita {
     const seme = parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31);
     this.stato = R.iniziaRun(this.progressi, seme, daGuardiano, regione);
     if (!this.scoperte.includes(this.stato.regione)) this.scoperte.push(this.stato.regione);
+    this.salva();
+    const zona = this.stato.regione;
+    if (!daGuardiano && zona in ASPETTO.introduzioni && !this.scene.includes(zona)) this.introduce(zona); else this.piano();
+  }
+  // La prima volta in una zona: la stanza senza nemici e una breve scena, poi il piano comincia
+  async introduce(regione) {
+    this.ferma();
+    this.occupato = true;
+    const { stato, stanza, pannello, giro } = this;
+    this.schermate.chiudi();
+    this.vista.clear();
+    stanza.svuota();
+    stanza.ambiente(regione, stato.piano);
+    for (const u of stato.eroi) stanza.entra(u, 'eroi');
+    pannello.nascondi(true);
+    await stanza.introduzione.mostra(regione, this);
+    pannello.nascondi(false);
+    if (giro !== this.giro) return;
+    this.scene.push(regione);                 // chi chiude la pagina a metà la rivede la volta dopo
     this.salva();
     this.piano();
   }

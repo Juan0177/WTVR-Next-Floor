@@ -82,6 +82,11 @@ class Pannello extends Mattoni {
     this.zoneEroi.forEach((z, i) => { z.input.enabled = !!E.posti[i]; if (E.posti[i]) z.setPosition(...E.posti[i]).setSize(E.largo, E.alto); });
     this.disegna();
   }
+  // Durante l'introduzione di una zona c'è solo la stanza
+  nascondi(si) {
+    for (const o of [this.fondo, this.pezzi]) o.setVisible(!si);
+    if (si) for (const { c, z } of this.targhe.values()) { c.setVisible(false); z.input.enabled = false; }
+  }
   chiudiNota() { this.nota.chiudi(); this.velo.input.enabled = false; }
   schedeEroi() { return this.scena.formato.eroi['in' + (this.partita.stato?.eroi.length || 2)]; }
   comandi() { return { ...this.scena.formato, ...this.schedeEroi().comandi }; }   // punti, mosse e ulti: in quattro si spostano
