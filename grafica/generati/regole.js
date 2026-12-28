@@ -1292,6 +1292,7 @@ const TESTI = {
     strega: {
       nome: 'The Witch\'s House',
       testo: 'Everyone hides {numero} traits. Waking one costs tears, and it stays with that character.',
+      e: ' and ',
       lacrime: 'Tears for {chi}: {numero}. Only one shade in the graveyard leaves them: {capo}.',
       ombra: 'Each win: {lacrime} tear for the witch, to wake the traits of {chi}.',
       uscita: 'It leaves {lacrime} tear too: the witch can use it for {chi}.',
@@ -1760,6 +1761,7 @@ const TESTI = {
     strega: {
       nome: 'La casa della strega',
       testo: 'Ognuno nasconde {numero} tratti. Svegliarne uno costa lacrime, e resta a quel personaggio.',
+      e: ' e ',
       lacrime: 'Lacrime per {chi}: {numero}. Le lascia una sola ombra del cimitero: {capo}.',
       ombra: 'Ogni vittoria: {lacrime} lacrima per la strega, che sveglia i tratti di {chi}.',
       uscita: 'Lascia anche {lacrime} lacrima: la strega può usarla per {chi}.',

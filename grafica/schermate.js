@@ -400,7 +400,7 @@ class Schermate extends Phaser.Scene {
     });
   }
   // Di chi sveglia i tratti le lacrime di quell'ombra
-  perChi(ombra) { return R.lacrimePer(this.partita.progressi, ombra).map(id => this.partita.nomeEroe(id)).join(', '); }
+  perChi(ombra) { return R.lacrimePer(this.partita.progressi, ombra).map(id => this.partita.nomeEroe(id)).join(this.partita.t('strega.e')); }
   // Una tab per personaggio e i suoi tratti, uno accanto all'altro: quelli svegli, il prossimo, e gli altri ancora nascosti
   strega(f, p) {
     const pr = p.progressi, C = ASPETTO.colori, F = p.stanza.formato, eroi = this.presenti(), { tab } = ASPETTO.albero, alto = F.alto > F.largo ? tab.verticale : tab.orizzontale, t = (k, x) => p.t('strega.' + k, x);
