@@ -1,0 +1,372 @@
+/* CONTROLLER: giocare con un gamepad. Legge i tasti a ogni fotogramma e li passa a ciò che è aperto: una pagina, il borgo, una scena, lo scontro, la parata.
+   Le pagine non devono sapere che esiste: il cursore si sposta tra i riquadri da toccare che ognuna disegna già (tocchi).
+   Tasti: quale pulsante fa che cosa, senza toccare la pagina. Controller: che cosa succede. Cursore: ciò che si vede. */
+const LATI = { su: [0, -1], giu: [0, 1], sinistra: [-1, 0], destra: [1, 0] };
+
+const Tasti = {
+  CHIAVE: 'wtvr-next-floor-grafica-controller',   // come i volumi: resta in questo browser, fuori dal salvataggio
+  HOME: 16,                                   // il tasto della marca se lo tiene il sistema
+  AZIONI: Object.keys(ASPETTO.controller.predefiniti),
+  marca: 'xbox',                              // di che famiglia è l'ultimo usato: decide i nomi dei tasti
+  scelti: null,                               // azione -> pulsante, se il giocatore li ha cambiati
+
+  marcaDi(id) { return Object.entries(ASPETTO.controller.marche).find(([, segno]) => segno.test(id))?.[0] || 'xbox'; },
+  predefiniti(marca = this.marca) { return { ...ASPETTO.controller.predefiniti, ...ASPETTO.controller.diversi[marca] }; },
+  get tutti() { return this.scelti || this.predefiniti(); },
+  azioneDi(pulsante) { const t = this.tutti; return this.AZIONI.find(a => t[a] === pulsante); },
+  // Un tasto fa una cosa sola: se era già di un'altra azione, le due se lo scambiano. Così nessuna resta senza
+  assegna(azione, pulsante) {
+    const t = { ...this.tutti }, altra = this.azioneDi(pulsante);
+    if (altra) t[altra] = t[azione];
+    t[azione] = pulsante;
+    this.scelti = t;
+    this.salva();
+  },
+  ripristina() { this.scelti = null; this.salva(); },
+
+  // Ciò che si legge può essere rovinato, o venire da una versione con meno azioni: quel che va bene resta, il resto prende il primo pulsante libero
+  completa(letti) {
+    if (!letti || typeof letti !== 'object') return null;
+    const base = this.predefiniti(), t = {}, liberi = n => !Object.values(t).includes(n), buono = n => Number.isInteger(n) && n >= 0 && n < 32 && n !== this.HOME;
+    for (const a of this.AZIONI) if (buono(letti[a]) && liberi(letti[a])) t[a] = letti[a];
+    if (!Object.keys(t).length) return null;
+    for (const a of this.AZIONI) if (!(a in t)) t[a] = [base[a], ...Array(16).keys()].find(liberi);
+    return t;
+  },
+  carica() { try { this.scelti = this.completa(JSON.parse(localStorage.getItem(this.CHIAVE))); } catch { this.scelti = null; } },
+  salva() { try { if (this.scelti) localStorage.setItem(this.CHIAVE, JSON.stringify(this.scelti)); else localStorage.removeItem(this.CHIAVE); } catch { /* vale finché la pagina è aperta */ } },
+
+  // Il riquadro più vicino da una parte: prima chi è allineato, poi chi è di sbieco. da e voci hanno x, y, l, a
+  vicino(da, voci, verso, soloAllineati = false) {
+    const [dx] = LATI[verso], asse = dx ? ['x', 'l', 'y', 'a'] : ['y', 'a', 'x', 'l'], avanti = ['giu', 'destra'].includes(verso), [p, m, q, n] = asse;
+    const peso = v => {
+      const lontano = avanti ? v[p] - (da[p] + da[m]) : da[p] - (v[p] + v[m]), sbieco = Math.max(0, v[q] - (da[q] + da[n]), da[q] - (v[q] + v[n]));
+      const oltre = avanti ? v[p] + v[m] / 2 > da[p] + da[m] / 2 : v[p] + v[m] / 2 < da[p] + da[m] / 2;
+      if (!oltre || lontano < -Math.min(v[m], da[m]) / 2 || (soloAllineati && sbieco)) return Infinity;
+      return Math.max(0, lontano) + (sbieco ? 1000 + sbieco * 2 : 0) + Math.abs(v[q] + v[n] / 2 - da[q] - da[n] / 2) * 0.3;
+    };
+    return voci.map(v => [peso(v), v]).filter(([k]) => k < Infinity).sort((a, b) => a[0] - b[0])[0]?.[1] || null;
+  },
+};
+
+const Controller = {
+  attivo: false,                              // l'ultimo comando è arrivato da qui: si vede il cursore
+  collegato: null,                            // il nome dell'ultimo usato
+  verso: null,                                // la direzione tenuta premuta: nel borgo si cammina
+  ascolta: null,                              // l'azione che aspetta un pulsante nuovo
+  prima: new Map(),                           // i pulsanti già premuti al fotogramma prima, per ogni controller
+  fuoco: null,                                // nelle pagine { foglio, x, y }, nello scontro { gruppo, i }
+
+  avvia(gioco) {
+    this.gioco = gioco;
+    Tasti.carica();
+    const spegni = e => { if (e.type !== 'pointermove' || e.movementX || e.movementY) this.spegni(); };
+    for (const e of ['pointerdown', 'pointermove', 'keydown']) addEventListener(e, spegni, { capture: true, passive: true });
+    addEventListener('gamepaddisconnected', () => { if (!this.trovati().length) { this.collegato = null; this.spegni(); this.avvisa('scollegato'); this.rifaiPagina(); } });
+    gioco.events.on('prestep', ora => this.passo(ora));
+  },
+  trovati() { try { return [...(navigator.getGamepads?.() || [])].filter(g => g?.connected); } catch { return []; } },
+  nome(azione) { return this.nomeTasto(Tasti.tutti[azione]); },
+  nomeTasto(n) { const { partita } = this, nomi = TESTI[partita.lingua].grafica.controller.tasti; return nomi[Tasti.marca][n] || nomi.croce[n - 12] || partita.t('grafica.controller.numero', { numero: n + 1 }); },
+  avvisa(chiave, valori) { this.avviso = { chiave, valori, finoA: performance.now() + ASPETTO.controller.avviso }; },
+  // Schermo intero e scelta di un file: alcuni browser li concedono solo a un tocco, un clic o un tasto vero
+  negato() {
+    if (!this.agisce || !navigator.userActivation || navigator.userActivation.isActive) return false;
+    this.avvisa('serveTocco');
+    return true;
+  },
+  spegni() {
+    if (!this.attivo) return;
+    this.attivo = false;
+    if (this.partita?.stato && this.dove() === 'scontro') this.partita.guardaSkill(null);
+  },
+  rifaiPagina() { const { schermate } = this.partita || {}; if (schermate?.luogo === 'controlli') schermate.rifai(); },
+
+  // --- Lettura ---------------------------------------------------------------
+  passo(ora) {
+    this.partita = this.gioco.scene.getScene('stanza')?.partita;
+    if (!this.partita?.schermate) return;
+    const { levetta, ripete } = ASPETTO.controller, premuti = [], qui = document.hasFocus();
+    let verso = null, scorre = 0;
+    const tutti = this.trovati();
+    for (const g of tutti) {
+      const giu = new Set(g.buttons.flatMap((b, i) => (b.pressed || b.value > 0.5 ? [i] : []))), gia = this.prima.get(g.index);
+      this.prima.set(g.index, giu);
+      if (!qui) continue;                     // si sta usando un'altra finestra
+      const [x = 0, y = 0, , sy = 0] = g.axes, forte = Math.max(Math.abs(x), Math.abs(y)) > levetta;
+      const nuovi = gia ? [...giu].filter(i => !gia.has(i) && i !== Tasti.HOME) : [];
+      if (nuovi.length || forte || !gia || Math.abs(sy) > levetta) this.riconosci(g);
+      premuti.push(...nuovi);
+      verso ??= Object.keys(LATI).find(v => giu.has(Tasti.tutti[v])) || (forte ? (Math.abs(x) > Math.abs(y) ? (x < 0 ? 'sinistra' : 'destra') : y < 0 ? 'su' : 'giu') : null);
+      if (Math.abs(sy) > levetta) scorre = sy;
+    }
+    for (const i of this.prima.keys()) if (!tutti.some(g => g.index === i)) this.prima.delete(i);
+    if (this.ascolta && (this.partita.schermate.luogo !== 'controlli' || ora > this.ascolta.finoA)) { this.ascolta = null; this.rifaiPagina(); }
+    if (this.ascolta) {
+      if (!premuti.length) return;
+      Tasti.assegna(this.ascolta.azione, premuti[0]);
+      this.ascolta = null;
+      this.tenuto = verso;
+      Effetti.fai('buff');
+      return this.rifaiPagina();
+    }
+
+    // Cambiata la schermata, una direzione ancora premuta non vale finché non la si lascia
+    const dove = this.dove();
+    if (dove !== this.eraDove) { this.eraDove = dove; this.aspetta = true; this.fuoco = null; }
+    if (!verso) this.aspetta = false;
+    if (this.aspetta) verso = null;
+    this.verso = dove === 'borgo' ? verso : null;
+    if (premuti.length) Suono.sveglia();
+    for (const n of premuti) {
+      const azione = Tasti.azioneDi(n);
+      if (azione && !LATI[azione]) return this.premi(azione);   // uno per volta: può aver cambiato schermata
+    }
+    if (verso !== this.tenuto) { this.tenuto = verso; this.ancora = ora + ripete[0]; if (verso) this.premi(verso); }
+    else if (verso && ora > this.ancora) { this.ancora = ora + ripete[1]; this.premi(verso); }
+    if (scorre && dove.startsWith('pagina')) { const s = this.partita.schermate; this.attivo = true; this.avanzo = (this.avanzo || 0) + scorre * ASPETTO.controller.scorre; s.vaiA(s.scorre + Math.trunc(this.avanzo)); this.avanzo %= 1; }
+  },
+  riconosci(g) {
+    const marca = Tasti.marcaDi(g.id), cambia = marca !== Tasti.marca || this.collegato !== g.id;
+    if (!cambia) return;
+    const primo = !this.collegato;
+    Tasti.marca = marca;
+    this.collegato = g.id;
+    if (primo) this.avvisa('collegato', { menu: this.nome('menu') });
+    this.rifaiPagina();
+  },
+  // Che cosa sta aspettando un comando
+  dove() {
+    const { schermate: s, borgo: b, stanza, stato } = this.partita;
+    if (s.campo) return 'campo';
+    if (s.luogo === 'villaggio') return b.dialogo ? 'dialogo' : 'borgo';
+    if (s.luogo) return 'pagina ' + s.luogo;
+    if (stanza.introduzione.regione) return 'introduzione';
+    if (stanza.parata.fine) return 'parata';
+    return stato ? 'scontro' : 'niente';
+  },
+  premi(azione) {
+    const prima = this.attivo, { schermate, borgo, stanza } = this.partita, [dove] = this.dove().split(' ');
+    this.attivo = this.agisce = true;
+    try {
+      if (dove === 'campo') { if (['conferma', 'annulla', 'menu'].includes(azione)) schermate.campo.blur(); }
+      else if (dove === 'borgo') this.nelBorgo(azione, borgo);
+      else if (dove === 'dialogo') this.nelDialogo(azione, borgo);
+      else if (dove === 'introduzione') { if (azione === 'conferma') stanza.introduzione.avanti(); else if (azione === 'menu') stanza.introduzione.salta(); }
+      else if (dove === 'parata') { if (azione === 'conferma') stanza.parata.tocca(); }
+      else if (dove === 'pagina' || dove === 'scontro') {
+        if (!prima && (LATI[azione] || azione === 'conferma')) return this.mostraCursore(dove);   // il primo comando fa solo vedere dove si è
+        this[dove](azione);
+      }
+    } finally { this.agisce = false; }
+  },
+  mostraCursore(dove) { if (dove === 'scontro') this.guarda(); },
+
+  // --- Parole sottolineate: una per volta, e dopo l'ultima si chiude -----------
+  parole(nota, ids, apri, chiudi) {
+    const i = ids.indexOf(nota.aperta), dopo = ids[i + 1];
+    if (dopo === undefined) { if (nota.aperta) chiudi(); } else apri(dopo);
+  },
+
+  // --- Borgo -------------------------------------------------------------------
+  nelBorgo(azione, b) {
+    if (azione === 'conferma') { b.strada = null; b.premiA(); }
+    else if (azione === 'annulla') b.strada = null;
+    else if (azione === 'menu' && !b.bloccato) b.partita.schermate.vai('menu');
+  },
+  nelDialogo(azione, b) {
+    const d = b.dialogo;
+    if (azione === 'spiega') return this.parole(b.nota, b.riquadro.tocchi.filter(t => t.parola).map(t => t.parola), id => b.nota.apri(id, this.partita), () => b.nota.chiudi());
+    if (b.nota.aperta) { if (!LATI[azione]) b.nota.chiudi(); return; }
+    if (azione === 'conferma') return b.avanti();
+    if (azione === 'annulla') return d.scelte && d.finita && d.pagina === d.pagine - 1 ? b.risponde(d.scelte.length - 1) : b.avanti();   // l'ultima risposta è sempre "non ora"
+    if (azione === 'su') b.cursore(-1);
+    if (azione === 'giu') b.cursore(1);
+  },
+
+  // --- Pagine --------------------------------------------------------------------
+  // Tutto ciò che si può scegliere, con il posto sullo schermo
+  voci(parole = false) {
+    const s = this.partita.schermate, { x, y, width, height } = s.taglio;
+    return [['cornice', 0, 0], ['corpo', x, y - s.scorre]].flatMap(([foglio, dx, dy]) => s[foglio].tocchi.filter(t => !!t.parola === parole).map(t => {
+      const v = { t, foglio, x: t.x + dx, y: t.y + dy, l: t.l, a: t.a };
+      v.visibile = foglio === 'cornice' || (v.y + v.a > y && v.y < y + height && v.x < x + width);
+      v.intera = foglio === 'cornice' || (v.y >= y && v.y + v.a <= y + height);
+      return v;
+    }));
+  },
+  // La pagina si ridisegna dopo ogni scelta: il cursore torna su ciò che sta dove era lui
+  scelta(voci = this.voci()) {
+    if (!voci.length) return null;
+    const { fuoco } = this;
+    if (!fuoco) return this.iniziale(voci);
+    const stessi = voci.filter(v => v.foglio === fuoco.foglio), lontano = v => Math.abs(v.t.x - fuoco.x) + Math.abs(v.t.y - fuoco.y);
+    return (stessi.length ? stessi : voci).reduce((m, v) => (lontano(v) < lontano(m) ? v : m));
+  },
+  iniziale(voci) {
+    const corpo = voci.filter(v => v.foglio === 'corpo' && v.visibile), cornice = voci.filter(v => v.foglio === 'cornice');
+    const soloBottoni = corpo.every(v => v.t.bottone) && corpo.find(v => v.t.vivo);
+    return voci.find(v => v.t.primo) || cornice.find(v => v.t.vivo) || soloBottoni || corpo[0] || cornice.find(v => v.t.voce !== undefined) || cornice[0];
+  },
+  vaiSu(v) {
+    const s = this.partita.schermate, { y, height } = s.taglio, gioco = 8;
+    this.fuoco = { foglio: v.foglio, x: v.t.x, y: v.t.y };
+    if (v.foglio === 'corpo') {
+      if (v.y < y + gioco || v.a > height - gioco * 2) s.vaiA(v.t.y - gioco);
+      else if (v.y + v.a > y + height - gioco) s.vaiA(v.t.y + v.a + gioco - height);
+      s.velocita = 0;
+    }
+    if (v.t.voce !== undefined) s.indica(v.t.voce);
+    v.t.sopra?.();
+  },
+  muovi(verso) {
+    const s = this.partita.schermate, voci = this.voci(), ora = this.scelta(voci), { x, y, width, height } = s.taglio, alto = !LATI[verso][0];
+    if (!ora) return s.vaiA(s.scorre + LATI[verso][1] * 42);
+    // Scorsa via con l'altra levetta: si riparte dal bordo di ciò che si vede
+    const da = ora.visibile ? ora : { foglio: 'corpo', x: ora.x, l: ora.l, a: 1, y: verso === 'su' ? y + height : y - 1 };
+    const stessi = voci.filter(v => v !== ora && v.foglio === da.foglio && (ora.visibile || v.visibile)), altri = voci.filter(v => v.foglio !== da.foglio && v.visibile);
+    const nuova = Tasti.vicino(da, stessi, verso, true) || Tasti.vicino(da, altri, verso, true) || Tasti.vicino(da, stessi, verso) || Tasti.vicino(da, altri, verso);
+    // Se in mezzo c'è altro da leggere, prima si scorre fin lì
+    const passo = Math.floor(height * 0.6), salto = nuova && (verso === 'giu' ? nuova.y - (y + height) : y - (nuova.y + nuova.a)), resta = verso === 'giu' ? s.massimo - s.scorre : s.scorre;
+    if (alto && da.foglio === 'corpo' && resta > 0 && (!nuova || nuova.foglio === 'cornice' || salto > passo)) return s.vaiA(s.scorre + LATI[verso][1] * (nuova?.foglio === 'corpo' ? passo : 42));
+    if (nuova) this.vaiSu(nuova);
+  },
+  pagina(azione) {
+    const s = this.partita.schermate, { spiegazione: nota } = s;
+    if (azione === 'spiega') {
+      const ora = this.scelta(), dentro = v => ora && v.foglio === ora.foglio && v.x >= ora.x && v.x < ora.x + ora.l && v.y >= ora.y && v.y < ora.y + ora.a;
+      const parole = this.voci(true).filter(v => v.intera).sort((a, b) => dentro(b) - dentro(a));   // prima quelle del riquadro scelto
+      return this.parole(nota, [...new Set(parole.map(v => v.t.parola))], id => nota.apri(id, this.partita), () => nota.chiudi());
+    }
+    if (nota.aperta) { if (!LATI[azione]) nota.chiudi(); return; }
+    if (LATI[azione]) return this.muovi(azione);
+    if (azione === 'conferma') {
+      const v = this.scelta();
+      if (!v) return;
+      if (!v.visibile) return this.vaiSu(v);  // non si compra ciò che non si vede
+      this.fuoco = { foglio: v.foglio, x: v.t.x, y: v.t.y };
+      return Effetti.tocco(v.t.conferma || v.t.azione);
+    }
+    if (azione === 'annulla' || (azione === 'menu' && ['menu', 'buffPresi', 'controlli'].includes(s.luogo))) return s.indietro?.();
+    const passo = { prima: -1, dopo: 1 }[azione];
+    if (passo && s.luogo === 'torre') return s.tastoTorre({ key: passo > 0 ? 'ArrowUp' : 'ArrowDown' });
+    if (passo) s.cambiaTab?.(passo);
+  },
+
+  // --- Scontro ---------------------------------------------------------------------
+  // Mosse e ulti, con il loro riquadro. Fuori dal proprio turno si possono solo prenotare le ulti
+  comandi() {
+    const { partita: p } = this, { pannello: q } = p, posto = z => ({ x: z.x, y: z.y, l: z.width, a: z.height });
+    return [...(p.mioTurno ? q.mosse().map((id, i) => ({ gruppo: 'mossa', i, id, ...posto(q.zoneSkill[i]) })) : []),
+      { gruppo: 'ulti', i: 0, id: p.ulti, ...posto(q.zonaUlti) }, ...q.compagni().map((e, i) => ({ gruppo: 'ulti', i: i + 1, id: R.ultiDi(e.id), ...posto(q.zoneProprie[i]) }))];
+  },
+  // Chi si può colpire o aiutare con la mossa scelta, da sinistra a destra. Vuoto se non c'è da scegliere nessuno
+  mirabili() {
+    const { partita: p } = this;
+    if (!p.scelta || !(p.mioTurno || p.staMirando) || mossaDi(p.scelta).soloSe || (D.ulti[p.scelta] && !p.conMira(p.scelta))) return [];
+    const x = id => p.attore(id)?.casa.x ?? 0;
+    return R.bersagliValidi(p.stato, p.scelta).map(n => n.id).sort((a, b) => x(a) - x(b));
+  },
+  bersaglio(ids = this.mirabili()) { return ids.includes(this.ultimo) ? this.ultimo : ids[0]; },
+  comando() {
+    const voci = this.comandi(), { mioTurno, stato } = this.partita, turno = mioTurno && stato.attore + ' ' + stato.tempo;
+    if (turno !== this.eraTurno) { if (!turno || this.fuoco?.gruppo !== 'ulti') this.fuoco = null; this.eraTurno = turno; }   // a ogni turno si riparte dall'attacco normale
+    if (!this.fuoco && mioTurno) this.fuoco = { gruppo: 'mossa', i: 0 };
+    return voci.find(v => v.gruppo === this.fuoco?.gruppo && v.i === this.fuoco.i) || null;
+  },
+  // Come passarci sopra con il mouse: si legge che cosa fa e che cosa succederebbe
+  guarda() {
+    const { partita: p } = this, c = this.comando();
+    if (p.mioTurno && !p.scelta) p.guardaSkill(c?.gruppo === 'mossa' ? c.id : null); else if (p.anteprima) p.guardaSkill(null);
+  },
+  scontro(azione) {
+    const { partita: p } = this, { pannello: q } = p, { nota } = q, mira = this.mirabili();
+    if (azione === 'spiega') {
+      const ids = [...q.parole.map(w => w.id), ...(q.zonaFavore.input.enabled ? ['favore'] : []), ...(p.turni.length ? ['turni'] : [])];
+      return this.parole(nota, [...new Set(ids)], id => { nota.apri(id, p); q.velo.input.enabled = true; }, () => q.chiudiNota());
+    }
+    if (nota.aperta) { if (!LATI[azione]) q.chiudiNota(); return; }
+    if (azione === 'veloce') return Effetti.tocco(() => p.cambiaVeloce());
+    if (azione === 'auto') return Effetti.tocco(() => p.cambiaAuto());
+    if (azione === 'menu') return p.apriBuff();
+    if (azione === 'annulla') { p.annulla(); return this.guarda(); }
+    if (azione === 'ulti') {                  // salta su quella pronta dopo, o su quella dopo se non ce n'è
+      if (mira.length) p.annulla();
+      const ulti = this.comandi().filter(v => v.gruppo === 'ulti'), pronte = ulti.filter(v => !R.bloccoUlti(p.stato, v.id)), giro = pronte.length ? pronte : ulti, i = this.fuoco?.gruppo === 'ulti' ? this.fuoco.i : -1;
+      this.fuoco = { gruppo: 'ulti', i: (giro.find(v => v.i > i) || giro[0]).i };
+      return this.guarda();
+    }
+    if (mira.length) {
+      const qui = mira.indexOf(this.bersaglio(mira)), passo = { sinistra: -1, su: -1, destra: 1, giu: 1 }[azione];
+      this.ultimo = mira[(qui + (passo || 0) + mira.length) % mira.length];
+      if (azione === 'conferma') p.toccaUnita(this.ultimo);
+      return;
+    }
+    const ora = this.comando();
+    if (LATI[azione]) {
+      const nuovo = ora && Tasti.vicino(ora, this.comandi().filter(v => v.gruppo !== ora.gruppo || v.i !== ora.i), azione);
+      if (nuovo) this.fuoco = { gruppo: nuovo.gruppo, i: nuovo.i };
+      return this.guarda();
+    }
+    if (azione !== 'conferma' || !ora) return;
+    p.guardaSkill(null);
+    if (ora.gruppo === 'mossa') p.toccaSkill(ora.id); else if (ora.i) p.toccaPropria(ora.id); else p.toccaUlti();
+  },
+
+  // --- Che cosa si vede ---------------------------------------------------------------
+  // Il riquadro da cerchiare, o null
+  riquadro() {
+    if (!this.attivo || !this.partita?.schermate) return null;
+    const [dove] = this.dove().split(' '), { partita: p } = this;
+    if (dove === 'pagina') {
+      const v = !p.schermate.spiegazione.aperta && this.scelta(), { y, height } = p.schermate.taglio;
+      if (!v || !v.visibile) return null;
+      if (v.foglio === 'cornice') return v;
+      const su = Math.max(v.y, y), giu = Math.min(v.y + v.a, y + height);
+      return { x: v.x, y: su, l: v.l, a: giu - su };
+    }
+    if (dove !== 'scontro' || p.pannello.nota.aperta || !['azione', 'avanza'].includes(p.stato.fase)) return null;
+    const mira = this.mirabili();
+    if (mira.length) { const c = p.attore(this.bersaglio(mira)), lato = c?.a.fianco + 12, alto = c?.a.piedi[1] + 4; return c ? { x: c.casa.x - lato, y: c.casa.y - alto, l: lato * 2, a: alto + 6 } : null; }
+    return this.comando();
+  },
+};
+
+/* Sta sopra a tutto: gli angoli attorno a ciò che è scelto, un avviso quando serve, il tasto da premere durante la parata */
+class Cursore extends Phaser.Scene {
+  constructor() { super('cursore'); }
+  create() {
+    this.input.enabled = false;
+    this.mattoni = new Mattoni(this, 10);
+    this.segno = this.add.graphics().setDepth(20);
+  }
+  update(ora) {
+    const { partita } = Controller, r = Controller.riquadro(), largo = Math.floor(ora / 380) % 2;
+    if (Controller.eraTurno !== this.turno) { this.turno = Controller.eraTurno; if (this.turno && r) Controller.guarda(); }   // comincia un turno: si legge subito la mossa scelta
+    const chiave = r ? [r.x, r.y, r.l, r.a, largo].join() : '';
+    if (chiave !== this.chiave) { this.chiave = chiave; this.segno.clear(); if (r) this.angoli(r, largo); }
+    this.scritte(partita);
+  }
+  angoli({ x, y, l, a }, largo) {
+    const { width: L, height: A } = this.scale, C = ASPETTO.colori, g = this.segno, fuori = 2 + largo, lungo = Math.min(12, Math.floor(Math.min(l, a) / 2));
+    const x0 = Math.max(1, Math.round(x) - fuori), y0 = Math.max(1, Math.round(y) - fuori), x1 = Math.min(L - 1, Math.round(x + l) + fuori), y1 = Math.min(A - 1, Math.round(y + a) + fuori);
+    for (const [m, colore] of [[1, 0x14111c], [0, C.testo]]) {
+      g.fillStyle(colore);
+      for (const X of [x0, x1 - lungo]) for (const Y of [y0, y1 - 3]) g.fillRect(X - m, Y - m, lungo + m * 2, 3 + m * 2);
+      for (const X of [x0, x1 - 3]) for (const Y of [y0, y1 - lungo]) g.fillRect(X - m, Y - m, 3 + m * 2, lungo + m * 2);
+    }
+  }
+  scritte(p) {
+    const a = Controller.avviso, parata = Controller.attivo && p?.schermate && Controller.dove() === 'parata' && !p.auto;
+    if (a && performance.now() > a.finoA) Controller.avviso = null;
+    const testo = parata ? p.t('grafica.controller.ferma', { tasto: Controller.nome('conferma') }) : Controller.avviso && p ? p.t('grafica.controller.' + a.chiave, a.valori) : '';
+    const F = p?.stanza.formato, C = ASPETTO.colori, m = this.mattoni, chiave = testo && [testo, F.largo, F.alto, Controller.dove() === 'scontro'].join();
+    if (chiave === this.scritto) return;
+    this.scritto = chiave;
+    m.pulisci();
+    if (!testo) return;
+    const righe = m.aCapo(testo, Math.min(F.largo - 40, 420)), l = Math.max(...righe.map(r => m.larga(r))) + 24, alto = righe.length * 14 + 14, x = Math.floor((F.largo - l) / 2), y = parata ? F.fascia.y + ASPETTO.parata.alta + 8 : Controller.dove() === 'scontro' ? F.turni[1] + ALTO_TURNO + 8 : F.alto - alto - 8;   // nello scontro sotto ci sono le mosse
+    m.scheda(x, y, l, alto, C.scheda, C.bordoVivo, m.fondo, 2);
+    righe.forEach((r, i) => m.testo(x + 12, y + 8 + i * 14, r));
+  }
+}

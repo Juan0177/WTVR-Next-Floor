@@ -2,7 +2,7 @@
 const CORPO = 16;                             // misura nominale del carattere una volta diventato immagine
 
 // Il browser lo concede solo al rilascio del dito. Su iPhone non esiste: lì il tasto non compare
-const schermoIntero = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
+const schermoIntero = () => !Controller.negato() && (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
 
 class Mattoni {
   constructor(scena, profondita) {
