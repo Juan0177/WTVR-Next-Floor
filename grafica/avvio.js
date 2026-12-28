@@ -49,6 +49,7 @@
   });
   gioco.scene.add('stanza', Stanza, true, { formato: iniziale });
   gioco.scene.add('borgo', Borgo, true);
+  gioco.scene.add('titolo', Titolo, true);
   gioco.scene.add('schermate', Schermate, true);          // sopra a tutto
 
   function adatta() {

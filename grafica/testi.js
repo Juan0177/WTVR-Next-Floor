@@ -5,6 +5,11 @@
 // si scoprono molto più avanti. John e Jane si nascondono il vero desiderio, che non è ancora deciso: qui sviano soltanto.
 TESTI.en.grafica = {
   titolo: 'Next Floor',
+  iniziale: {
+    logo: ['NEXT', 'FLOOR'], continua: 'Continue', nuova: 'New game', impostazioni: 'Settings', alPiano: '{regione}, floor {piano}', alVillaggio: 'At the village', torna: 'Back to title screen',
+    nuovaTitolo: 'Start a new game?', nuovaTesto: 'You start from scratch: gold, essence, gear, skill tree, saved buffs, names and the run in progress are erased for good. To keep them, save them to a file first.',
+    nuovaDrive: 'The save on Google Drive stays where it is. The game stops saving there until you connect it again.', nuovaSi: 'Erase and start',
+  },
   colpisciTutti: '{mossa}: tap any enemy to hit them all.',
   buffPresi: 'Your buffs', continua: 'Back to the fight',
   copiati: 'Your progress from the previous version of the game is here too.',
@@ -110,6 +115,11 @@ TESTI.en.grafica = {
 };
 TESTI.it.grafica = {
   titolo: 'Next Floor',
+  iniziale: {
+    logo: ['NEXT', 'FLOOR'], continua: 'Continua', nuova: 'Nuova partita', impostazioni: 'Impostazioni', alPiano: '{regione}, piano {piano}', alVillaggio: 'Al villaggio', torna: 'Torna al titolo',
+    nuovaTitolo: 'Nuova partita?', nuovaTesto: 'Si riparte da zero: oro, essenza, gear, skill tree, buff salvati, nomi e run in corso si cancellano per sempre. Se vuoi tenerli, prima salvali su file.',
+    nuovaDrive: 'Il salvataggio su Google Drive resta dov\'è. Il gioco smette di salvare lì finché non lo ricolleghi.', nuovaSi: 'Cancella e comincia',
+  },
   colpisciTutti: '{mossa}: tocca un nemico per colpirli tutti.',
   buffPresi: 'I tuoi buff', continua: 'Torna allo scontro',
   copiati: 'Qui ci sono anche i progressi della versione precedente del gioco.',

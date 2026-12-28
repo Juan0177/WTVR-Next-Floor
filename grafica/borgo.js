@@ -82,6 +82,8 @@ class Borgo extends Phaser.Scene {
     if (['inizio', 'torre', 'letto'].includes(dove)) this.rientrati = true;   // si è appena usciti dalla torre, o si comincia
     this.carica(nome, MAPPE[nome].arrivi[dove]);
   }
+  // Una partita nuova: ci si presenta di nuovo e ognuno ricomincia dalla prima frase
+  ricomincia() { this.salutato = false; this.dette = {}; this.arriva(); }
   // Una scena tiene fermo il giocatore finché non è finita, anche se nel frattempo qualcosa va storto
   async scena(f) {
     this.bloccato++;
@@ -364,10 +366,7 @@ class Borgo extends Phaser.Scene {
     p.salva();
   }
   async benvenuto() {
-    const { schermate, squadra } = this.partita, { nota, avviso } = schermate;
-    schermate.nota = null;
-    if (nota) await this.dice(this.cosa('avviso'), () => this.partita.t(nota.chiave, nota.valori));
-    if (avviso) await this.dice(this.cosa('avviso'), () => this.partita.t(avviso));
+    const { squadra } = this.partita;
     if (!squadra.scelta) await this.duetto('inizio');
     if (!squadra.scelta) await this.dice(this.cosa('aiuto'), () => this.t(this.tocca ? 'aiutoTocco' : 'aiutoTasti'));
   }

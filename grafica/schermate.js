@@ -79,6 +79,7 @@ class Schermate extends Phaser.Scene {
     this.luogo = null;                        // quale schermata è aperta: una chiave di "luoghi", o null
     this.avviso = null;                       // chiave di TESTI, se il salvataggio ha un problema
     this.nota = null;                         // { chiave, valori, male }: esito dell'ultimo file, si vede una volta nel menu
+    this.base = 'titolo';                     // da dove si è aperto il menu: 'titolo' o 'villaggio'
     this.scorre = 0;
     this.massimo = 0;
     this.velocita = 0;
@@ -101,7 +102,7 @@ class Schermate extends Phaser.Scene {
     let giu = null;
     this.zona.on('pointerdown', p => { giu = { y: p.y, ultimo: p.y, tempo: p.time, mosso: false }; this.velocita = 0; });
     this.zona.on('pointermove', p => {
-      if (!giu || !p.isDown) return;
+      if (!giu || !p.isDown) { if (this.luogo === 'titolo') this.indica(this.cornice.tocca(p.x, p.y)?.voce); return; }
       if (Math.abs(p.y - giu.y) > 5) giu.mosso = true;
       if (!giu.mosso) return;
       this.velocita = (giu.ultimo - p.y) / Math.max(8, p.time - giu.tempo) * 1000;
@@ -121,6 +122,17 @@ class Schermate extends Phaser.Scene {
     });
     this.input.on('wheel', (p, sopra, dx, dy) => { if (this.luogo) this.vaiA(this.scorre + Math.sign(dy) * 42); });
     this.input.keyboard?.on('keydown-ESC', e => { if (!this.indietro && !this.spiegazione.aperta || this.tasto === e) return; this.tasto = e; this.spiegazione.aperta ? this.spiegazione.chiudi() : this.indietro(); });
+    this.input.keyboard?.on('keydown', e => this.tastoTitolo(e));
+  }
+  // Sul titolo si sceglie anche con le frecce e Invio
+  indica(i) { if (i !== undefined && i !== this.voce) { this.voce = i; this.rifai(); } }
+  tastoTitolo(e) {
+    if (this.luogo !== 'titolo' || this.tasto === e || e.repeat) return;
+    const quante = this.voci.length, passo = { ArrowUp: -1, w: -1, W: -1, ArrowDown: 1, s: 1, S: 1 }[e.key];
+    if (passo) return this.indica((this.voce + passo + quante) % quante);
+    if (!['Enter', ' '].includes(e.key)) return;
+    this.tasto = e;                           // il borgo non deve leggere lo stesso tasto
+    this.voci[this.voce].azione();
   }
   vaiA(y) {
     this.scorre = Math.max(0, Math.min(this.massimo, Math.round(y)));
@@ -143,8 +155,9 @@ class Schermate extends Phaser.Scene {
   }
 
   // --- Apertura --------------------------------------------------------
-  vai(luogo) {
-    if (luogo !== 'menu') this.nota = null;
+  vai(luogo, nota = null) {
+    this.nota = nota;
+    this.voce = 0;
     this.luogo = luogo;
     this.velocita = 0;
     this.mostraKit = null;
@@ -157,6 +170,8 @@ class Schermate extends Phaser.Scene {
     const nelBorgo = this.luogo === 'villaggio', aperta = !!this.luogo && !nelBorgo, F = this.partita.stanza.formato;   // al villaggio si cammina: ci pensa la scena del borgo
     this.indietro = null;
     this.spiegazione.chiudi();
+    if (nelBorgo) this.base = 'villaggio';
+    this.scene.get('titolo')[this.luogo === 'titolo' ? 'mostra' : 'nascondi'](F);
     this.partita.borgo[nelBorgo ? 'mostra' : 'nascondi']();
     this.scene.setVisible(aperta);
     this.input.enabled = aperta;
@@ -208,32 +223,71 @@ class Schermate extends Phaser.Scene {
     this.vaiA(this.scorre);
   }
 
+  // --- Titolo -----------------------------------------------------------
+  // Il disegno dietro è in titolo.js: qui ci sono solo i pulsanti
+  titolo(f, p) {
+    const c = this.cornice, C = ASPETTO.colori, F = p.stanza.formato, { x, y, largo } = F.titolo.menu, t = (k, v) => p.t('grafica.iniziale.' + k, v);
+    this.base = 'titolo';
+    this.voci = [
+      p.cominciata && { testo: t('continua'), sotto: R.inCorso(p.stato) ? t('alPiano', { regione: p.nomeRegione(), piano: p.stato.piano }) : t('alVillaggio'), azione: () => p.continua() },
+      { testo: t('nuova'), azione: () => (p.cominciata ? this.vai('nuova') : p.nuova()) },
+      { testo: t('impostazioni'), azione: () => this.vai('menu') },
+    ].filter(Boolean);
+    let Y = y;
+    this.voci.forEach((v, i) => {
+      const a = v.sotto ? 46 : 34, vivo = i === this.voce;
+      c.scheda(x, Y, largo, a, vivo ? C.scelta : C.scheda, vivo ? C.bordoVivo : C.bordo, c.fondo, 2);
+      c.centrata(x, Y + (v.sotto ? 10 : 12), largo, v.testo, vivo ? C.oro : C.testo);
+      if (v.sotto) c.centrata(x, Y + 26, largo, v.sotto, C.tenue);
+      c.tocchi.push({ x, y: Y, l: largo, a, azione: v.azione, voce: i });
+      Y += a + 6;
+    });
+    const detto = this.avviso ? { chiave: this.avviso, male: true } : this.nota;
+    if (detto) {
+      const righe = c.aCapo(p.t(detto.chiave, detto.valori), largo - 16);
+      c.scheda(x, Y, largo, righe.length * 14 + 12, C.fondo, detto.male ? C.male : C.bene);
+      righe.forEach((r, i) => c.centrata(x, Y + 7 + i * 14, largo, r, detto.male ? C.male : C.bene));
+    }
+    c.bottone(F.largo - 40, 4, 36, 30, TESTI[p.lingua].sigla, () => p.cambiaLingua());
+    if (document.fullscreenEnabled) c.bottone(F.largo - 80, 4, 36, 30, '', schermoIntero, { icona: 'schermo' });
+    this.taglia(0, 0, 1, 1, 0);
+  }
+  nuova(f, p) {
+    const C = ASPETTO.colori, t = k => p.t('grafica.iniziale.' + k);
+    this.pagina(t('nuovaTitolo'), () => {
+      if (this.nota) f.paragrafo(p.t(this.nota.chiave, this.nota.valori), C.bene, true);
+      f.paragrafo(t('nuovaTesto'), C.testo);
+      if (p.autosave.drive && p.autosave.stato !== 'spento') f.paragrafo(t('nuovaDrive'), C.testo);
+      f.carta(this.contenuto('adesso', p.progressi, p.stato));
+      f.fila([{ testo: this.v('annulla'), azione: () => this.vai('titolo') }, { testo: this.v('esporta'), azione: () => this.esporta() }, { testo: t('nuovaSi'), pericolo: true, azione: () => p.nuova() }], 40);
+    }, 'titolo');
+  }
+
   // --- Menu -------------------------------------------------------------
   v(chiave, valori) { return this.partita.t('villaggio.' + chiave, valori); }
+  // Aperto dal titolo fa da impostazioni. Dal villaggio ci sono anche i personaggi e ciò che riguarda la partita
   // Nel menu: personaggi, salvataggi su file e tutto ciò che non sta in un luogo del borgo
   menu(f, p) {
-    const C = ASPETTO.colori, inCorso = R.inCorso(p.stato);
-    this.pagina(p.t('grafica.menu'), () => {
+    const C = ASPETTO.colori, inCorso = R.inCorso(p.stato), dalTitolo = this.base === 'titolo';
+    this.pagina(p.t(dalTitolo ? 'grafica.iniziale.impostazioni' : 'grafica.menu'), () => {
       if (this.avviso) f.paragrafo(p.t(this.avviso), C.male, true);
       if (this.nota) f.paragrafo(p.t(this.nota.chiave, this.nota.valori), this.nota.male ? C.male : C.bene, true);
-      f.colonne([
+      if (!dalTitolo) f.colonne([
         () => f.carta({ titolo: this.v('personaggi'), righe: [p.t('grafica.personaggiTesto')], minimo: 58, azione: () => this.vai('eroi') }),
         () => f.carta({ titolo: this.v('equip'), righe: [this.v('equipTesto')], minimo: 58, azione: () => this.vai('equip') }),
         ...(inCorso ? [() => f.carta({ titolo: this.v('abbandona'), righe: [this.v('contenutoRun', { piano: p.stato.piano })], minimo: 58, azione: () => this.vai('abbandona') })] : [])], 200);
       f.y += 4;
       f.paragrafo(this.v('fileTesto'), undefined, true);
-      f.fila([{ testo: this.v('esporta'), azione: async () => {
-        const e = await Salvataggio.esporta(p.testoSalvataggio());
-        if (e) this.esito(e.chiave, { file: e.file });
-      } }, { testo: this.v('importa'), azione: async () => {
+      f.fila([{ testo: this.v('esporta'), azione: () => this.esporta() }, { testo: this.v('importa'), azione: async () => {
         this.daCaricare = await Salvataggio.importa();
         if (this.luogo !== 'menu') return;
         if (this.daCaricare) this.vai('sostituisci'); else this.esito('villaggio.fileSbagliato', {}, true);
-      } }, { testo: this.v('azzera'), azione: () => this.vai('azzera') }]);
+      } }, !dalTitolo && { testo: this.v('azzera'), azione: () => this.vai('azzera') }]);
       this.rigaDrive(f, p);
       f.fila([{ testo: TESTI[p.lingua].sigla, azione: () => p.cambiaLingua() },
-        document.fullscreenEnabled && { testo: p.t('grafica.schermoIntero'), icona: 'schermo', azione: schermoIntero }]);
-    });
+        document.fullscreenEnabled && { testo: p.t('grafica.schermoIntero'), icona: 'schermo', azione: schermoIntero },
+        !dalTitolo && { testo: p.t('grafica.iniziale.torna'), azione: () => this.vai('titolo') }]);
+    }, this.base);
   }
   rigaDrive(f, { autosave: a, lingua }) {
     if (!a.drive) return;
@@ -243,8 +297,12 @@ class Schermate extends Phaser.Scene {
     if (s !== 'collego') f.paragrafo(this.v(chiave, { ora: a.quando?.toLocaleTimeString(lingua, { hour: '2-digit', minute: '2-digit' }) }), colore, true);
     if (s !== 'attivo') f.fila([{ testo: this.v(s === 'collego' ? 'driveCollego' : s === 'spento' ? 'drive' : 'driveAncora'), spento: s === 'collego', vivo: s !== 'collego', azione: () => a.collega() }]);
   }
-  esito(chiave, valori, male = false) {
-    if (this.luogo !== 'menu') return;        // nel frattempo si è andati altrove
+  async esporta() {
+    const { luogo } = this, e = await Salvataggio.esporta(this.partita.testoSalvataggio());
+    if (e) this.esito(e.chiave, { file: e.file }, false, luogo);
+  }
+  esito(chiave, valori, male = false, luogo = 'menu') {
+    if (this.luogo !== luogo) return;        // nel frattempo si è andati altrove
     this.nota = { chiave, valori, male };
     this.rifai();
   }
@@ -438,9 +496,12 @@ class Schermate extends Phaser.Scene {
   }
   confronto(f, nome, letto) {
     const p = this.partita;
-    f.colonne([[nome, letto.progressi, letto.run], ['adesso', p.progressi, p.stato]].map(([chi, q, run]) => () => f.carta({ titolo: this.v(chi), righe: [
+    f.colonne([[nome, letto.progressi, letto.run], ['adesso', p.progressi, p.stato]].map(voce => () => f.carta(this.contenuto(...voce))), 240);
+  }
+  contenuto(chi, q, run) {
+    return { titolo: this.v(chi), righe: [
       this.v('contenuto', { valute: this.v('valute', q), nodi: q.nodi.length, nodiTotali: Object.keys(D.nodi).length, unici: R.uniciPresi(q).length, uniciTotali: R.unici.length, buff: this.elencoBuff(q.ripartenza?.buff || []) }),
-      ...(R.inCorso(run) ? [this.v('contenutoRun', { piano: run.piano })] : [])] })), 240);
+      ...(R.inCorso(run) ? [this.v('contenutoRun', { piano: run.piano })] : [])] };
   }
 
   // --- Durante la run --------------------------------------------------
