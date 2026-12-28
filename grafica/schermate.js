@@ -324,7 +324,7 @@ class Schermate extends Phaser.Scene {
     this.rifai();
   }
 
-  // Chi ha una colonna nel negozio e nell'equipaggiamento
+  // Chi ha una tab nel negozio e una colonna dal fabbro e nell'equipaggiamento
   presenti() { return Object.keys(D.personaggi).filter(id => R.disponibile(this.partita.progressi, id)); }
   effetti(id, livello) {
     const voci = Object.entries(R.effettiGear(id, livello));
@@ -338,29 +338,30 @@ class Schermate extends Phaser.Scene {
     f.y += 30;
   }
 
+  // Una tab per personaggio: restano ferme in cima, il suo gear scorre sotto
   negozio(f, p) {
-    const pr = p.progressi, C = ASPETTO.colori;
+    const pr = p.progressi, C = ASPETTO.colori, F = p.stanza.formato, eroi = this.presenti(), { tab } = ASPETTO.albero, alto = F.alto > F.largo ? tab.verticale : tab.orizzontale;
+    const inVendita = eroe => Object.keys(D.gear).filter(id => D.gear[id].per === eroe && !(D.gear[id].unico && (!pr.gear[id] || D.gear[id].livelli.length < 2)));   // i pezzi unici trovati si rinforzano
+    if (!eroi.includes(this.cliente)) this.cliente = eroi[0];
     this.pagina(this.v('negozio'), () => {
-      f.colonne(this.presenti().map(eroe => () => {
-        this.intestazione(f, eroe);
-        for (const [id, g] of Object.entries(D.gear)) {
-          if (g.per !== eroe || (g.unico && (!pr.gear[id] || g.livelli.length < 2))) continue;   // i pezzi unici trovati si rinforzano
-          const livello = pr.gear[id], massimo = R.livelloMassimo(pr, id), prossimo = R.prossimoLivello(pr, id), nuovo = R.livelloInVendita(pr, id), manca = prossimo ? prossimo.prezzo - pr.oro : 0, righe = [];
-          if (massimo > 1) righe.push(this.v('livello', { livello, massimo }));
-          if (livello || g.iniziale) righe.push(this.v('ora', { effetti: this.effetti(id, livello) }));
-          if (prossimo) righe.push(g.iniziale || livello ? this.v('prossimo', { effetti: this.effetti(id, nuovo) }) : this.effetti(id, nuovo), { testo: this.anteprimaGear(id, nuovo), colore: C.testo });
-          if (!g.iniziale) righe.push(this.v('daMettere', { base: p.t('gear.' + R.gearIniziale(eroe, g.slot)) }));
-          f.carta({ titolo: `${p.t('gear.' + id)} (${p.t('slot.' + g.slot)})`, righe, spenta: manca > 0, fatta: !prossimo,
-            stato: !prossimo ? this.v(massimo > 1 ? 'preso' : 'posseduto') : manca > 0 ? this.v('manca', { prezzo: prossimo.prezzo, manca }) : this.v('compra', prossimo),
-            azione: () => { if (R.compra(pr, id)) { p.salva(); this.rifai(); } } });
-        }
-      }));
+      this.disegnaTab(eroi, alto, { aperta: this.cliente, segno: C.oro, pronta: eroe => inVendita(eroe).some(id => R.prossimoLivello(pr, id)?.prezzo <= pr.oro),
+        scegli: eroe => { this.cliente = eroe; } });
+      f.colonne(inVendita(this.cliente).map(id => () => {
+        const g = D.gear[id], eroe = g.per, livello = pr.gear[id], massimo = R.livelloMassimo(pr, id), prossimo = R.prossimoLivello(pr, id), nuovo = R.livelloInVendita(pr, id), manca = prossimo ? prossimo.prezzo - pr.oro : 0, righe = [];
+        if (massimo > 1) righe.push(this.v('livello', { livello, massimo }));
+        if (livello || g.iniziale) righe.push(this.v('ora', { effetti: this.effetti(id, livello) }));
+        if (prossimo) righe.push(g.iniziale || livello ? this.v('prossimo', { effetti: this.effetti(id, nuovo) }) : this.effetti(id, nuovo), { testo: this.anteprimaGear(id, nuovo), colore: C.testo });
+        if (!g.iniziale) righe.push(this.v('daMettere', { base: p.t('gear.' + R.gearIniziale(eroe, g.slot)) }));
+        f.carta({ titolo: `${p.t('gear.' + id)} (${p.t('slot.' + g.slot)})`, righe, spenta: manca > 0, fatta: !prossimo,
+          stato: !prossimo ? this.v(massimo > 1 ? 'preso' : 'posseduto') : manca > 0 ? this.v('manca', { prezzo: prossimo.prezzo, manca }) : this.v('compra', prossimo),
+          azione: () => { if (R.compra(pr, id)) { p.salva(); this.rifai(); } } });
+      }), 190);
       const presi = R.uniciPresi(pr);
       for (const id of R.regioniAperte(pr)) {
         const suoi = R.uniciDi(id);
         f.paragrafo(this.v('unici', { capo: p.t(`regioni.${id}.capo`), numero: suoi.length, trovati: suoi.filter(x => presi.includes(x)).length }));
       }
-    });
+    }, 'villaggio', { x: 0, y: 41 + alto, l: F.largo, a: F.alto - 41 - alto });
   }
   fabbro(f, p) {
     const pr = p.progressi, massimo = D.forgia.livelli.length;
@@ -410,14 +411,15 @@ class Schermate extends Phaser.Scene {
   // Una tab per personaggio più quella delle skill combinate. Le tab e la spiegazione del nodo scelto restano ferme, l'albero scorre.
   // In verticale la spiegazione sta sotto all'albero, in orizzontale a destra
   albero(f, p) {
-    const pr = p.progressi, F = p.stanza.formato, c = this.cornice, rami = R.rami(pr), verticale = F.alto > F.largo;
+    const pr = p.progressi, C = ASPETTO.colori, F = p.stanza.formato, c = this.cornice, rami = R.rami(pr), verticale = F.alto > F.largo;
     if (!rami.includes(this.ramo)) this.ramo = rami[0];
     const nodi = R.nodiVisibili(pr, this.ramo);
     if (!nodi.includes(this.nodo)) this.nodo = nodi.find(id => R.sbloccabile(pr, id)) || nodi.find(id => !pr.nodi.includes(id)) || nodi.at(-1);
     const { tab, sotto, lato } = ASPETTO.albero, cima = 41 + (verticale ? tab.verticale : tab.orizzontale);
     const area = verticale ? { x: 0, y: cima, l: F.largo, a: F.alto - cima - sotto } : { x: 0, y: cima, l: F.largo - lato, a: F.alto - cima };
     this.pagina(this.v('albero'), () => {
-      this.tabAlbero(rami, cima - 41);
+      this.disegnaTab(rami, cima - 41, { aperta: this.ramo, segno: C.essenza, pronta: ramo => R.ramo(ramo).some(id => R.sbloccabile(pr, id)),
+        scegli: ramo => { this.ramo = ramo; this.nodo = null; } });
       f.largo = area.l - 16;
       this.disegnaAlbero(f, nodi);
       f.y += 14;
@@ -427,7 +429,8 @@ class Schermate extends Phaser.Scene {
       this.spiegaNodo(c, this.nodo);
     }, 'villaggio', area);
   }
-  tabAlbero(rami, alto) {
+  // Le tab in cima allo skill tree e al negozio, una per ramo. aperta: quale si vede. pronta(ramo): mette il quadretto, del colore di segno. scegli(ramo): al tocco
+  disegnaTab(rami, alto, { aperta: scelta, segno, pronta, scegli }) {
     const { partita: p, cornice: c } = this, C = ASPETTO.colori, F = p.stanza.formato, impilata = alto > 36, tra = impilata ? 2 : 4, posto = F.largo - 8 - (rami.length - 1) * tra;
     // Ognuna è larga quanto serve al suo nome, che in verticale sta sotto il ritratto e in orizzontale accanto: si accorciano solo i più lunghi, se non ci stanno
     const giuste = rami.map(ramo => { const visi = ramo === 'coppia' ? 42 : 20, nome = c.larga(p.t('rami.' + ramo)); return impilata ? Math.max(visi, nome) : visi + 10 + nome; }), somma = () => giuste.reduce((t, l) => t + l, 0);
@@ -435,7 +438,7 @@ class Schermate extends Phaser.Scene {
     const avanza = Math.floor((posto - somma()) / rami.length);
     let sinistra = 4;
     rami.forEach((ramo, i) => {
-      const x = sinistra, l = giuste[i] + avanza, y = 41, aperta = ramo === this.ramo, chi = D.personaggi[ramo] ? [ramo] : Object.keys(D.personaggi).filter(id => D.personaggi[id].ruolo === 'protagonista');
+      const x = sinistra, l = giuste[i] + avanza, y = 41, aperta = ramo === scelta, chi = D.personaggi[ramo] ? [ramo] : Object.keys(D.personaggi).filter(id => D.personaggi[id].ruolo === 'protagonista');
       sinistra += l + tra;
       const visi = chi.length * 22 - 2, spazio = impilata ? l - 3 : l - visi - 14;
       let nome = p.t('rami.' + ramo);
@@ -447,8 +450,8 @@ class Schermate extends Phaser.Scene {
         c.ritratto(X + k * 22, y + 6, { tipo: id, lato: 'eroi' });
       });
       if (impilata) c.centrata(x, y + 31, l, nome, aperta ? C.oro : C.tenue); else c.testo(X + visi + 6, y + 11, nome, aperta ? C.oro : C.tenue);
-      if (R.ramo(ramo).some(id => R.sbloccabile(p.progressi, id))) { c.fondo.fillStyle(C.essenza); c.fondo.fillRect(x + l - 9, y + 4, 5, 5); }   // c'è qualcosa da sbloccare
-      c.tocchi.push({ x, y, l, a: alto, azione: () => { this.ramo = ramo; this.nodo = null; this.scorre = 0; this.rifai(); } });
+      if (pronta(ramo)) { c.fondo.fillStyle(segno); c.fondo.fillRect(x + l - 9, y + 4, 5, 5); }   // c'è qualcosa da sbloccare o da comprare
+      c.tocchi.push({ x, y, l, a: alto, azione: () => { scegli(ramo); this.scorre = 0; this.rifai(); } });
     });
   }
   // Il tronco al centro e i rami delle regioni ai lati, una a sinistra e una a destra. Ogni nodo è unito a quello che richiede.

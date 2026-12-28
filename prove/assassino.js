@@ -35,7 +35,7 @@ const danni = (ev, id) => ev.filter(e => e.tipo === 'danno' && e.id === id).map(
 const perso = (s, fai) => { const prima = Object.fromEntries([...s.eroi, ...s.nemici].map(u => [u.id, u.pv])); fai(); return id => prima[id] - R.unita(s, id).pv; };
 const BARRA = { inizio: 0.2, verso: 1, mezzo: 0.6, centro: 0.14, bordo: 0.04, velocita: 1, onda: 0.4, ritmo: 1, fase: 0 };
 
-test('arrivo: è il premio della quinta regione e finché non c\'è nessuno lo incontra; ogni testo c\'è in tutte e due le lingue', () => {
+test('arrivo: è il premio della quinta regione e finché quella non c\'è nessuno lo incontra; ogni testo c\'è in tutte e due le lingue', () => {
   const p = progressi();
   p.reclute = ['chierica', 'pietra', 'gladiatrice', 'fuochista'];
   for (const id of Object.keys(p.vinti)) p.vinti[id] = 1;
@@ -188,21 +188,20 @@ test('se lui è a terra la protezione cade con lui', () => {
 });
 
 test('intenzioni e previsioni: dicono chi parerà, e il danno mostrato è quello di una parata fallita', () => {
-  const { s, n, lei, assassino } = scontro({ chi: 'lei' });
+  const { s, n } = scontro({ chi: 'lei' });
   Object.assign(n, { tipo: 'scheletro', attacco: 40, mira: 'lei', attesa: 1, turni: 0 });
   s.fase = 'azione'; s.attore = 'lui';
   assert.equal(R.previsioni(s)[n.id].para, 'lei');
   assert.equal(R.previsioni(s)[n.id].bersaglio, 'lei');
-  assert.ok(assassino && lei);
 });
 
 test('Esecuzione spende tutto il Filo e fa di più per ognuno', () => {
   const colpo = filo => {
     const { s, n, assassino } = scontro();
     assassino.filo = filo;
-    const previsto = R.dannoPrevisto ? R.dannoPrevisto(s, 'colpoDiGrazia', n) : null, via = perso(s, () => R.esegui(s, 'colpoDiGrazia', n.id));
+    const previsto = R.dannoPrevisto(s, 'colpoDiGrazia', n), via = perso(s, () => R.esegui(s, 'colpoDiGrazia', n.id));
     assert.equal(assassino.filo, 0);
-    if (previsto !== null) assert.equal(via(n.id), previsto);
+    assert.equal(via(n.id), previsto);
     return via(n.id);
   };
   const base = colpo(0);
@@ -262,7 +261,7 @@ test('Il conto è danno puro: scudi, vetro e marchi non lo cambiano', () => {
 });
 
 test('i nodi alzano il cambio tra vita persa e danni, e Conto aperto toglie il massimo', () => {
-  const con = nodi => { const { s, assassino, n } = scontro({ nodi }); return { s, n, assassino }; };
+  const con = nodi => scontro({ nodi });
   const { interessi, mora } = DATI.nodi;
   for (const [nodi, cambio] of [[['interessi'], 1 + interessi.conto], [['interessi', 'mora'], 1 + interessi.conto + mora.conto]]) {
     const { s, n, assassino } = con(nodi);
@@ -271,10 +270,9 @@ test('i nodi alzano il cambio tra vita persa e danni, e Conto aperto toglie il m
     assassino.energia = 1e4;
     assert.equal(perso(s, () => R.lanciaUlti(s, 'ilConto'))(n.id), 3000);
   }
-  const { s, n, assassino, chierica } = { ...con(['contoAperto']) };
+  const { s, n, assassino, chierica } = con(['contoAperto']);
   assassino.energia = 450;
-  const e = R.unita(s, 'chierica');
-  Object.assign(e, { pvMax: 100, pv: 100, scudo: 0 });
+  Object.assign(chierica, { pvMax: 100, pv: 100, scudo: 0 });
   agisci(s, n, 'chierica', 50);
   assert.equal(assassino.energia, 500, 'oltre il vecchio massimo continua a raccogliere');
   assert.equal(perso(s, () => R.lanciaUlti(s, 'ilConto'))(n.id), 5000);
@@ -296,22 +294,15 @@ test('buff: punti abilità, Intesa per John e Jane, danno rimandato anche agli a
 });
 
 test('si salva a metà di una parata, e un salvataggio della versione 12 si converte', () => {
-  const p = progressi(), { s, n } = scontro({ chi: 'lei' });
-  s.regione = 'cripta';
-  const run = R.nuovaRun(3, p);
+  const p = progressi(), run = R.nuovaRun(3, p, false, 'cripta');
   tocca(run, 'assassino');
   assert.ok(R.esegui(run, 'parata', 'lei'));
-  const m = run.nemici[0];
-  Object.assign(m, { mira: 'lei', attesa: 1, turni: 0 });
-  for (const e of run.eroi) e.attesa = 90;
-  for (const x of run.nemici.slice(1)) x.attesa = 80;
-  Object.assign(run, { fase: 'avanza', attore: null });
-  R.avanza(run);
+  run.nemici = run.nemici.slice(0, 1);
+  agisci(run, run.nemici[0], 'lei', 10);
   assert.equal(run.fase, 'parata');
   const letto = R.leggiSalvataggio(R.scriviSalvataggio(p, {}, run));
   assert.deepEqual(letto.run, run);
   assert.ok(R.risolviParata(letto.run, 'perfetta'));
-  assert.ok(s && n);
 
   const q = R.nuoviProgressi(), vecchio = JSON.parse(R.scriviSalvataggio(q, {}, R.nuovaRun(1, q)));
   vecchio.versione = 12;

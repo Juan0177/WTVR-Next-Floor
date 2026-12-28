@@ -38,7 +38,7 @@ Sono tutti nell'oggetto `DATI`, all'inizio di `prototipo/index.html`:
 | Vita, attacco e velocità di John, Jane, della Sacerdotessa, del Guardiano di pietra, della Gladiatrice e del Fuochista | `personaggi` |
 | Danni, costi ed effetti delle skill | `skill` e `passive` |
 | Danno, effetti e costo in energia delle ulti: Fuoco incrociato, Tempesta d'acciaio, Schiena contro schiena e Ora o mai più di John e Jane, Alba della Sacerdotessa, Frana del Guardiano di pietra, Tocca a me della Gladiatrice, Divampa del Fuochista | `ulti`, e `energiaPropria` in `generali` per quanto si caricano le ultime quattro |
-| Braci del Fuochista: quante ne porta un nemico, quanto bruciano, quanto indeboliscono chi le ha addosso | `braci` in `generali`; quante ne accende ogni mossa è in `skill`, `passive` e `ulti` |
+| Braci del Fuochista: quante ne porta un nemico, quanto bruciano, quanto indeboliscono i colpi normali, contro tutti e forti di chi le ha addosso | `braci` in `generali`; quante ne accende ogni mossa è in `skill`, `passive` e `ulti` |
 | Vita, attacco, velocità, mosse e seconda fase dei nemici | `nemici` e `azioniNemici` |
 | Gruppi di nemici che possono uscire a ogni piano e loro forza, oro dei piani | `regioni` |
 | Calore dei nemici della Fucina | `caloreDanno`, `caloreMassimo` e `incandescente` in `generali`, `scalda` in `nemici` |
@@ -60,5 +60,5 @@ Se cambia la forma dei progressi salvati, va alzato `versioneSalvataggio` e aggi
 
 Servono solo a chi modifica il gioco e richiedono Node.js:
 
-- `node --test prove/regole.js prove/chierica.js prove/fucina.js prove/pietra.js prove/arena.js prove/livelli.js prove/ulti.js prove/condivise.js prove/forgia.js prove/castello.js prove/gladiatrice.js prove/fuochista.js prove/nodi.js prove/carica.js prove/introduzioni.js prove/torre.js` controlla mosse, ulti, nodi, gear, livelli, tempra del fabbro, buff, calore, favore del pubblico, vetro dei nemici, braci, negozio, scelta della squadra, ciclo delle run, intenzioni, salvataggio e scene d'ingresso nelle zone, torre con cui si sceglie la zona.
+- `node --test prove/regole.js prove/chierica.js prove/fucina.js prove/pietra.js prove/arena.js prove/livelli.js prove/ulti.js prove/condivise.js prove/forgia.js prove/castello.js prove/gladiatrice.js prove/fuochista.js prove/assassino.js prove/nodi.js prove/carica.js prove/introduzioni.js prove/torre.js` controlla mosse, ulti, nodi, gear, livelli, tempra del fabbro, buff, calore, favore del pubblico, vetro dei nemici, braci, negozio, scelta della squadra, ciclo delle run, intenzioni, salvataggio e scene d'ingresso nelle zone, torre con cui si sceglie la zona.
 - `node prove/simula.js` gioca migliaia di run e stampa, in due, in tre e in quattro, le percentuali di vittoria piano per piano, la durata degli scontri e in quante run si compra tutto. `node prove/simula.js 2000 fucina` fa lo stesso per la Fucina, in tre e in quattro, `node prove/simula.js 2000 arena` per l'Arena e `node prove/simula.js 2000 castello` per il Castello di vetro, con tutte le squadre possibili. Le squadre si leggono dalle iniziali: C la Sacerdotessa, R il Guardiano di pietra, L la Gladiatrice, B il Fuochista.
