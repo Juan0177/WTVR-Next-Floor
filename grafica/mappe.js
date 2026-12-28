@@ -9,11 +9,12 @@
    chiuse:   altre caselle su cui non si cammina
    azioni:   che cosa succede guardando quella casella e premendo A. dico: una chiave di TESTI.grafica.cartelli
    porte:    caselle che portano altrove appena ci si sale
-   livelli:  quante volte cambia la mappa mentre il villaggio cresce. Con "da" una cosa c'è solo da quel livello del
-             villaggio in poi, con "fino" solo fino a quello: vale per oggetti, gente, azioni, porte e luci */
+   livelli:  quante volte cambia la mappa mentre il villaggio cresce. Con "da" una cosa c'è solo da quella tappa in poi,
+             con "fino" solo fino a quella: vale per oggetti, gente, azioni, porte e luci.
+             1 all'inizio, 2 dopo la Fucina, 3 dopo l'Arena, quando riapre il fabbro */
 const MAPPE = {
   borgo: {
-    livelli: 2,
+    livelli: 3,
     terreno: [
       '############################',
       '############################',
@@ -60,7 +61,8 @@ const MAPPE = {
       { tipo: 'lampione', x: 11, y: 12, l: 1, a: 1 }, { tipo: 'lampione', x: 18, y: 16, l: 1, a: 1 }, { tipo: 'lampione', x: 8, y: 21, l: 1, a: 1 },
       { tipo: 'botte', x: 8, y: 12, l: 1, a: 1 }, { tipo: 'cassa', x: 2, y: 12, l: 1, a: 1 },
       { tipo: 'ceppo', x: 24, y: 12, l: 1, a: 1 },
-      { tipo: 'sasso', x: 24, y: 9, l: 1, a: 1 }, { tipo: 'sasso', x: 25, y: 22, l: 1, a: 1 },
+      { tipo: 'sasso', x: 24, y: 9, l: 1, a: 1 }, { tipo: 'sasso', x: 25, y: 22, l: 1, a: 1, fino: 2 },
+      { tipo: 'forgia', x: 23, y: 22, l: 3, a: 2, da: 3 },
     ],
     gente: [
       { id: 'anziano', x: 11, y: 16, verso: 'sinistra' },
@@ -70,6 +72,7 @@ const MAPPE = {
       { id: 'turista', x: 17, y: 14, verso: 'sinistra', vaga: 1, da: 2 },
       { id: 'viaggiatrice', x: 16, y: 9, verso: 'su', da: 2 },
       { id: 'guida', x: 23, y: 8, verso: 'giu', da: 2 },
+      { id: 'fabbro', x: 25, y: 23, verso: 'giu', da: 3 },
     ],
     azioni: [
       { x: 4, y: 20, apri: 'albero' }, { x: 5, y: 20, apri: 'albero' },
@@ -79,6 +82,7 @@ const MAPPE = {
       ...[21, 22].flatMap(x => [{ x, y: 6, dico: 'sbarrata', fino: 1 }, { x, y: 6, dico: 'completo', da: 2 }]),
       ...[15, 16, 17].map(x => ({ x, y: 12, dico: 'bancarella', da: 2 })), ...[16, 17].map(x => ({ x, y: 18, dico: 'panchina', da: 2 })),
       { x: 8, y: 12, dico: 'botte' }, { x: 2, y: 12, dico: 'cassa' },
+      ...[23, 24].map(x => ({ x, y: 22, parla: 'fabbro', da: 3 })),
     ],
     porte: [
       { x: 13, y: 6, torre: true },
@@ -95,6 +99,7 @@ const MAPPE = {
       { x: 11, y: 10.7, raggi: [48, 28, 0] }, { x: 18, y: 14.7, raggi: [48, 28, 0] }, { x: 8, y: 19.7, raggi: [48, 28, 0] },
       { x: 5, y: 11.6, raggi: [52, 34, 0] }, { x: 21, y: 11.6, raggi: [52, 34, 0] }, { x: 5, y: 6.6, raggi: [52, 34, 0] },
       { x: 21.5, y: 5.6, raggi: [52, 34, 0], da: 2 }, { x: 16, y: 11, raggi: [44, 28, 0], da: 2 },
+      { x: 24, y: 21.4, raggi: [58, 38, 0], trema: true, da: 3 },
       { x: 4.5, y: 17.6, raggi: [58, 40, 0], tinta: 'incanto' },
     ],
     buio: '#c3c3e4', lucciole: 14,
@@ -220,7 +225,7 @@ const MAPPE = {
 const FRUTTI = [[-32, -46], [-14, -52], [5, -58], [22, -46], [-6, -74], [18, -70], [33, -56], [-24, -62], [2, -84]];
 const CASELLA = 16;
 // Di quante caselle il disegno esce dalla sua base, di lato e in alto: serve a capire che cosa si è toccato
-const SPORGE = { torre: [0, 0], casa: [0, 1], rovina: [0, 1], locanda: [0, 1], bancarella: [0, 1], manichino: [0, 1], grandeAlbero: [1, 4], pozzo: [0, 1], scaffale: [0, 1], rastrelliera: [0, 1], camino: [0, 1], armadio: [0, 1], specchio: [0, 1] };
+const SPORGE = { torre: [0, 0], casa: [0, 1], rovina: [0, 1], locanda: [0, 1], forgia: [0, 1], bancarella: [0, 1], manichino: [0, 1], grandeAlbero: [1, 4], pozzo: [0, 1], scaffale: [0, 1], rastrelliera: [0, 1], camino: [0, 1], armadio: [0, 1], specchio: [0, 1] };
 // La mappa com'è quando il villaggio è a quel livello
 function mappaDi(nome, livello) {
   const m = MAPPE[nome], n = Math.min(livello, m.livelli || 1), ora = v => v.filter(o => (o.da || 1) <= n && n <= (o.fino || Infinity));

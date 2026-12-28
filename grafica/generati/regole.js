@@ -26,7 +26,7 @@ const DATI = {
     moltSbilanciato: 1.5,      // colpo di Jane su un nemico sbilanciato da John
     fuocoDanno: 10,            // danno a inizio turno di chi è in fiamme
     fuocoDurata: 2,            // in turni del nemico
-    critProbabilita: 0.10,     // solo John e Jane fanno critici: il danno previsto dei nemici è esatto
+    critProbabilita: 0.10,     // solo il party fa critici: il danno previsto dei nemici è esatto. La forgia lo alza
     critMoltiplicatore: 1.5,
     recuperoTraPiani: 0.25,    // parte della vita massima recuperata dopo ogni scontro
     ritornoCaduti: 0.25,       // vita con cui torna chi era caduto
@@ -469,6 +469,13 @@ const DATI = {
     cuoreMarmo:      { slot: 'armatura', per: 'pietra', unico: 'arena', livelli: [{ vita: 135, riflesso: 10 }] },
   },
 
+  // Tempra: resta al personaggio, qualunque arma impugni, e si compra un livello alla volta. dopo: la regione da finire perché il fabbro riapra
+  // critico e danno si sommano a critProbabilita e critMoltiplicatore. Ogni livello sostituisce il precedente
+  forgia: {
+    dopo: 'arena',
+    livelli: [{ prezzo: 60, critico: 0.2, danno: 0.5 }, { prezzo: 90, critico: 0.4, danno: 0.5 }, { prezzo: 120, critico: 0.6, danno: 0.5 }],
+  },
+
   // Ogni nodo richiede il precedente del suo ramo. cambia: la mossa o la passiva di cui modifica la descrizione.
   // regione: si apre finendo quella regione. dopo: il nodo da cui si dirama, al posto del precedente.
   // stat: statistiche in più, in parti di quelle con il gear addosso; critico e dannoCritico si sommano a quelli di "generali"
@@ -515,7 +522,7 @@ const DATI = {
   },
 
   // Da alzare quando cambia la forma del salvataggio, aggiungendo il passaggio in "conversioni" (nelle REGOLE)
-  versioneSalvataggio: 7,
+  versioneSalvataggio: 8,
 
   // Tempi delle animazioni in millisecondi (con x2 si dimezzano)
   tempi: { turno: 260, azione: 420, danno: 380, stato: 200, morte: 320, autoPausa: 350, moltiplicatoreVeloce: 2 },
@@ -716,6 +723,8 @@ const TESTI = {
       personaggi: 'Characters', azzera: 'Reset progress', indietro: 'Back to the village', annulla: 'Cancel', conferma: 'Confirm',
       chiSeiFatto: 'Enter the tower as {chi}', chiSeiSalva: 'Save',
       daDove: 'Where do you start?', daGuardiano: '{regione}, floor {piano}', daGuardianoTesto: 'With the buffs you saved: {elenco}.', daGuardianoOfferta: 'You still have to choose your rare buff.', daUno: '{regione}, floor 1', daUnoTesto: 'Start with no buffs.', nuovaRegione: 'A new area is open: {regione}.', gearNuovo: 'The shop now sells much stronger weapons and armor.',
+      fabbro: 'Blacksmith', fabbroTesto: 'Spend gold to make critical hits the norm.', tempra: 'Temper', critico: '{percento}% critical hit chance, x{molt} damage',
+      fabbroNota: 'Temper stays with the character, whatever weapon they hold. {ulti} uses the average of {lui} and {lei}.', fabbroAperto: 'The blacksmith is back: temper the party to land more critical hits.',
       party: 'Party level {livello}', esperienza: 'Party level {livello}: {manca} experience to the next one.',
       perdiBuff: 'Start from floor 1?', perdiBuffTesto: 'You lose these saved buffs for good: {elenco}. Gold, essence, gear and skills stay.', perdiBuffSi: 'Start from floor 1',
       azzeraTitolo: 'Reset all progress?', azzeraTesto: 'You lose gold, essence, gear, skill tree and saved buffs for good. Names and language stay.', azzeraSi: 'Erase everything',
@@ -963,6 +972,8 @@ const TESTI = {
       personaggi: 'Personaggi', azzera: 'Azzera i progressi', indietro: 'Torna al villaggio', annulla: 'Annulla', conferma: 'Conferma',
       chiSeiFatto: 'Entra nella torre come {chi}', chiSeiSalva: 'Salva',
       daDove: 'Da dove parti?', daGuardiano: '{regione}, piano {piano}', daGuardianoTesto: 'Con i buff salvati: {elenco}.', daGuardianoOfferta: 'Devi ancora scegliere il buff raro.', daUno: '{regione}, piano 1', daUnoTesto: 'Si parte senza buff.', nuovaRegione: 'Si apre una nuova zona: {regione}.', gearNuovo: 'Il negozio ora vende armi e armature molto più forti.',
+      fabbro: 'Fabbro', fabbroTesto: 'Spendi l\'oro per rendere normali i critici.', tempra: 'Tempra', critico: '{percento}% di critico, danno x{molt}',
+      fabbroNota: 'La tempra resta al personaggio, qualunque arma impugni. {ulti} usa la media di {lui} e {lei}.', fabbroAperto: 'Il fabbro ha riaperto: tempra il party per fare più critici.',
       party: 'Livello del party {livello}', esperienza: 'Livello del party {livello}: {manca} esperienza al prossimo.',
       perdiBuff: 'Partire dal piano 1?', perdiBuffTesto: 'Perdi per sempre questi buff salvati: {elenco}. Oro, essenza, gear e skill restano.', perdiBuffSi: 'Parti dal piano 1',
       azzeraTitolo: 'Azzerare tutti i progressi?', azzeraTesto: 'Perdi per sempre oro, essenza, gear, skill tree e buff salvati. Nomi e lingua restano.', azzeraSi: 'Cancella tutto',
@@ -1083,9 +1094,10 @@ function creaRegole(D) {
   const puntiMassimi = s => G.puntiBase + s.eroi.length * G.puntiPerPersonaggio + (ha(s, 'piuPunti') ? valore(s, 'piuPunti').punti : 0);
   // Statistiche in più dai nodi: nodi è l'elenco di quelli sbloccati
   const dalNodi = (nodi, chi, stat) => nodi.reduce((t, id) => t + (D.nodi[id].ramo === chi && D.nodi[id].stat?.[stat] || 0), 0);
-  // chi: gli id di chi colpisce. In due, con la ulti, vale la media
-  const mediaNodi = (s, chi, stat) => chi.reduce((t, id) => t + dalNodi(s.nodi, id, stat), 0) / chi.length;
-  const probCritico = (s, chi) => G.critProbabilita + mediaNodi(s, chi, 'critico') + (ha(s, 'piuCritico') ? valore(s, 'piuCritico').probabilita : 0);
+  // Il critico è di chi colpisce; un colpo di John e Jane insieme (eroe null) usa la media dei due
+  const delCritico = (s, eroe, k) => (eroe ? eroe[k] : coppia(s).reduce((t, e) => t + e[k], 0) / coppia(s).length);
+  const probCritico = (s, eroe) => G.critProbabilita + delCritico(s, eroe, 'critico') + (ha(s, 'piuCritico') ? valore(s, 'piuCritico').probabilita : 0);
+  const moltCritico = (s, eroe) => G.critMoltiplicatore + delCritico(s, eroe, 'critDanno');
   const idRegioni = Object.keys(D.regioni);
   const pianiDi = regione => D.regioni[regione].piani;
   const pianoAttuale = s => pianiDi(s.regione)[s.piano - 1];
@@ -1538,12 +1550,12 @@ function creaRegole(D) {
     }
   }
 
-  function colpoEroe(s, b, danno, ev, chi, incendia = false) {
-    const critico = casuale(s) < probCritico(s, chi);
+  function colpoEroe(s, eroe, b, danno, ev, incendia = false) {
+    const critico = casuale(s) < probCritico(s, eroe);
     if (incendia || (critico && ha(s, 'incendio'))) cambia(ev, b, { fuoco: G.fuocoDurata });
     if (critico && ha(s, 'criticoEnergia')) cambiaEnergia(s, ev, valore(s, 'criticoEnergia').energia);
     const { pv } = b;
-    infliggi(s, b, danno * (critico ? G.critMoltiplicatore + mediaNodi(s, chi, 'dannoCritico') : 1), ev, { critico });
+    infliggi(s, b, danno * (critico ? moltCritico(s, eroe) : 1), ev, { critico });
     if (ha(s, 'colpoDiScena') && pv - b.pv >= b.pvMax * valore(s, 'colpoDiScena').parte - EPS) applaudi(s, valore(s, 'colpoDiScena').favore);
   }
 
@@ -1620,7 +1632,7 @@ function creaRegole(D) {
     for (const b of bersagli) {
       if (b.pv <= 0) continue;                // può essere già morto per un'esplosione
       const sfruttaMarchio = b.marchiato && k.consumaMarchio, sfruttaSbilanciato = b.sbilanciato && eroe.id === 'lei';
-      colpoEroe(s, b, dannoSkill(s, eroe, idSkill, b, folla), ev, [eroe.id]);
+      colpoEroe(s, eroe, b, dannoSkill(s, eroe, idSkill, b, folla), ev);
       if (sfruttaMarchio || sfruttaSbilanciato) combo(s, ev);
       if (sfruttaSbilanciato && k.guadagno) puntoFreccia = true;
       if (b.pv <= 0) {
@@ -1663,10 +1675,10 @@ function creaRegole(D) {
     if (!b) return null;
     const ev = [{ tipo: 'ulti', ulti: id, bersagli: [b.id] }];
     cambiaEnergia(s, ev, -k.energia);
-    const duo = coppia(s).map(e => e.id), fuoco = haNodo(s, 'ultiFuoco');
-    colpoEroe(s, b, dannoSkill(s, null, id, b), ev, duo, fuoco);
+    const fuoco = haNodo(s, 'ultiFuoco');
+    colpoEroe(s, null, b, dannoSkill(s, null, id, b), ev, fuoco);
     if (ha(s, 'ultiTotale'))
-      for (const n of vivi(s.nemici)) if (n !== b) colpoEroe(s, n, dannoSkill(s, null, id) * valore(s, 'ultiTotale').molt, ev, duo);
+      for (const n of vivi(s.nemici)) if (n !== b) colpoEroe(s, null, n, dannoSkill(s, null, id) * valore(s, 'ultiTotale').molt, ev);
     if (fuoco) for (const n of vivi(s.nemici)) if (n !== b) cambia(ev, n, { fuoco: G.fuocoDurata });
     consumaBenedizione(s, coppia(s), ev);
     s.intesa = Math.min(s.intesa, (ha(s, 'intesaResta') ? valore(s, 'intesaResta').livelli : 0) + nodo(s, 'intesaBis', 'livelli', 0));
@@ -1698,7 +1710,7 @@ function creaRegole(D) {
     if (k.molt) {
       for (const b of bersagli) {
         if (b.pv <= 0) continue;              // può essere già morto per un'esplosione
-        colpoEroe(s, b, dannoSkill(s, eroe, id, b), ev, [eroe.id]);
+        colpoEroe(s, eroe, b, dannoSkill(s, eroe, id, b), ev);
         if (b.pv > 0 && k.sbilancia) cambia(ev, b, { sbilanciato: usiSbilanciato(s) });
       }
       consumaBenedizione(s, [eroe], ev);
@@ -1914,12 +1926,12 @@ function creaRegole(D) {
     if (ha(s, 'scudoSpine')) for (let i = 0; i < scudi; i++) infliggi(s, n, valore(s, 'scudoSpine').danno, ev);
     if (protegge && lui.pv > 0 && n.pv > 0 && ha(s, 'contrattacco')) {
       ev.push({ tipo: 'risposta', id: 'lui', risposta: 'contrattacco', bersagli: [n.id] });
-      colpoEroe(s, n, lui.attacco * valore(s, 'contrattacco').molt * moltDanno(s) * tifo(s), ev, ['lui']);
+      colpoEroe(s, lui, n, lui.attacco * valore(s, 'contrattacco').molt * moltDanno(s) * tifo(s), ev);
     }
     if (colpiti.includes(lui) && lei.pv > 0 && lei.copertura && n.pv > 0) {
       ev.push({ tipo: 'risposta', id: 'lei', risposta: 'copertura', bersagli: [n.id] });
       cambia(ev, lei, { copertura: lei.copertura - 1 });
-      colpoEroe(s, n, lei.attacco * D.passive.copertura.molt * moltDanno(s) * tifo(s), ev, ['lei'], ha(s, 'frecceFuoco'));
+      colpoEroe(s, lei, n, lei.attacco * D.passive.copertura.molt * moltDanno(s) * tifo(s), ev, ha(s, 'frecceFuoco'));
     }
     if (n.sfida) cambia(ev, n, { sfida: unita(s, n.mira).pv > 0 ? n.sfida - 1 : 0 });
     if (!n.sfida) scegliMira(s, n);
@@ -2063,6 +2075,7 @@ function creaRegole(D) {
       vinti: Object.fromEntries(Object.keys(D.guadagni.essenzaCapi).map(id => [id, 0])),
       completate: Object.fromEntries(idRegioni.map(id => [id, 0])),     // quante volte si è finita ogni regione
       gear: Object.fromEntries(Object.keys(D.gear).map(id => [id, 0])),
+      tempra: Object.fromEntries(Object.keys(D.personaggi).map(e => [e, 0])),
       equip: Object.fromEntries(Object.keys(D.personaggi).map(e => [e, { arma: gearIniziale(e, 'arma'), armatura: gearIniziale(e, 'armatura') }])),
     };
   }
@@ -2110,9 +2123,27 @@ function creaRegole(D) {
     const base = D.personaggi[eroe], tot = { attacco: 0, vita: 0, moltAttacco: 1, moltVita: 1, energiaBase: 0, intesaIniziale: 0, curaLuce: 0, curaPiu: 0, scudoMassimo: 0, riflesso: 0 };
     for (const id of Object.values(p.equip[eroe]))
       for (const [k, v] of Object.entries(effettiGear(id, p.gear[id]))) tot[k] = k.startsWith('molt') ? tot[k] * v : tot[k] + v;
-    const piu = stat => 1 + dalNodi(p.nodi, eroe, stat);
+    const piu = stat => 1 + dalNodi(p.nodi, eroe, stat), tempra = { critico: 0, critDanno: 0, ...effettiTempra(p.tempra?.[eroe]) };   // i progressi di prima della forgia non hanno tempra
     return { vita: Math.round((base.vita + tot.vita) * tot.moltVita * piu('vita')), attacco: Math.round((base.attacco + tot.attacco) * tot.moltAttacco * piu('attacco')),
-             velocita: base.velocita, energiaBase: tot.energiaBase, intesaIniziale: tot.intesaIniziale, curaLuce: tot.curaLuce, curaPiu: tot.curaPiu, scudoMassimo: tot.scudoMassimo, riflesso: tot.riflesso };
+             velocita: base.velocita, energiaBase: tot.energiaBase, intesaIniziale: tot.intesaIniziale, curaLuce: tot.curaLuce, curaPiu: tot.curaPiu, scudoMassimo: tot.scudoMassimo, riflesso: tot.riflesso,
+             critico: tempra.critico + dalNodi(p.nodi, eroe, 'critico'), critDanno: tempra.critDanno + dalNodi(p.nodi, eroe, 'dannoCritico') };
+  }
+
+  // --- Forgia ---
+  const forgiaAperta = p => p.completate[D.forgia.dopo] > 0;
+  const effettiTempra = livello => { const l = D.forgia.livelli[livello - 1]; return l ? { critico: l.critico, critDanno: l.danno } : {}; };
+  // Quanto fa critico un personaggio con la sua tempra, o con un'altra: { percento, molt }
+  function criticoDi(p, eroe, livello = p.tempra[eroe]) {
+    const { critico, critDanno } = statisticheBase({ ...p, tempra: { ...p.tempra, [eroe]: livello } }, eroe);
+    return { percento: Math.round(Math.min(1, G.critProbabilita + critico) * 100), molt: G.critMoltiplicatore + critDanno };
+  }
+  const prossimaTempra = (p, eroe) => (forgiaAperta(p) && disponibile(p, eroe) && D.forgia.livelli[p.tempra[eroe]]) || null;
+  function tempra(p, eroe) {
+    const l = prossimaTempra(p, eroe);
+    if (!l || p.oro < l.prezzo) return false;
+    p.tempra[eroe]++;
+    p.oro -= l.prezzo;
+    return true;
   }
 
   // Il villaggio parte dal livello 1 e cresce ogni tante regioni finite
@@ -2230,6 +2261,7 @@ function creaRegole(D) {
     5: v => ({ ...v, esperienza: v.completate.fucina > 0 ? G.livelli.soglie[D.regioni.fucina.livelloMassimo - 2] : 0,
                gear: Object.fromEntries(Object.entries(v.gear).map(([id, n]) => [id, D.gear[id]?.iniziale && n === 3 ? 4 : n])) }),
     6: v => ({ ...v, ripartenza: v.ripartenza && { energie: {}, ...v.ripartenza } }),   // la 7 aggiunge le ulti di un solo personaggio
+    7: v => ({ ...v, tempra: {} }),           // la 8 aggiunge la tempra del fabbro
   };
   const conversioniRun = {
     1: s => ({ ...s, eroi: s.eroi.map(e => ({ scudo: 0, benedetto: 0, curaLuce: 0, scudoMassimo: 0, ...e })) }),
@@ -2252,6 +2284,7 @@ function creaRegole(D) {
         }) };
     },
     6: s => ({ ...s, eroi: s.eroi.map(e => ({ energia: 0, ...e })) }),
+    7: s => ({ ...s, eroi: s.eroi.map(e => ({ critico: 0, critDanno: 0, ...e, basi: { critico: 0, critDanno: 0, ...e.basi } })) }),
   };
   // Restituisce { progressi, altro, run }, oppure null se il testo è rovinato o di una versione sconosciuta.
   // run è la run in corso, o null se non c'è o non si può riprendere: i progressi restano validi.
@@ -2278,6 +2311,7 @@ function creaRegole(D) {
       p.essenza = intero(v.essenza);
       p.esperienza = intero(v.esperienza);
       for (const id of Object.keys(p.gear)) p.gear[id] = intero(v.gear[id] ?? 0, D.gear[id].livelli.length);
+      for (const e of Object.keys(p.tempra)) p.tempra[e] = intero(v.tempra[e] ?? 0, D.forgia.livelli.length);
       p.nodi = noti(v.nodi, D.nodi);
       if (p.nodi.some(id => nodoPrecedente(id) && !p.nodi.includes(nodoPrecedente(id)))) throw new Error('nodo senza il precedente');
       for (const id of Object.keys(p.vinti)) p.vinti[id] = intero(v.vinti[id] ?? 0);
@@ -2304,7 +2338,7 @@ function creaRegole(D) {
     }
   }
 
-  return { nuoviProgressi, squadra, disponibile, reclutaInArrivo, accogli, scegliRecluta, coppia, previsioni, inPericolo, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, livelloMassimo, livelloInVendita, prossimoLivello, livelloParty, mancaLivello, compra, equipaggia, rami, ramo, nodiVisibili, nodoPrecedente, nodoAperto, sbloccabile, sblocca, valoreNodi, rimborsa,
+  return { nuoviProgressi, squadra, disponibile, reclutaInArrivo, accogli, scegliRecluta, coppia, previsioni, inPericolo, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, livelloMassimo, livelloInVendita, prossimoLivello, livelloParty, mancaLivello, forgiaAperta, criticoDi, prossimaTempra, tempra, compra, equipaggia, rami, ramo, nodiVisibili, nodoPrecedente, nodoAperto, sbloccabile, sblocca, valoreNodi, rimborsa,
            iniziaRun, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, valoriNodo, unici, uniciDi, uniciPresi,
            pianiDi, pianoAttuale, regioneAperta, regioniAperte,
            nuovaRun, riposa, potenziabili, intesaMassima, avanza, esegui, lanciaUlti, bloccoUlti, ultiDi, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, intenzione, blocco,
