@@ -792,7 +792,7 @@ const DATI = {
     provocazioneSolida: { ramo: 'pietra', costo: 28, cambia: 'provocazione', colpi: 1 },
     unoDueSbilancia:    { ramo: 'gladiatrice', costo: 14, cambia: 'unoDue', sbilanciato: 1 },
     terzaRisposta:      { ramo: 'gladiatrice', costo: 20, cambia: 'fuoriTurno', colpi: 3 },
-    spallaDura:         { ramo: 'gladiatrice', costo: 28, cambia: 'agguato', smorza: 0.3 },   // tolto a quello che resta dopo Agguato, quando il compagno è il tank
+    spallaDura:         { ramo: 'gladiatrice', costo: 28, cambia: 'agguato', smorza: 0.7 },   // al posto di quello di Agguato, quando il compagno è il tank
     palataMarchio:      { ramo: 'fuochista', costo: 14, cambia: 'palata', piu: 1 },            // braci in più su chi è marchiato
     lettoBraci:         { ramo: 'fuochista', costo: 20, massimo: 2 },
     spargiTante:        { ramo: 'fuochista', costo: 28, cambia: 'spargiBraci', piu: 1 },
@@ -1101,7 +1101,7 @@ const TESTI = {
       provocazioneSolida: { nome: 'Unmoved', testo: 'Taunt also adds Granite for {colpi} hit.' },
       unoDueSbilancia:    { nome: 'Open Guard', testo: 'The second hit of One-Two also staggers the enemy.' },
       terzaRisposta:      { nome: 'Never Off Duty', testo: 'Out of Turn answers {colpi} times before it needs to recharge.' },
-      spallaDura:         { nome: 'Wall and Blades', testo: 'With Ambush, the hits on {pietra} that {gladiatrice} answers deal another {percentoSmorza}% less.' },
+      spallaDura:         { nome: 'Wall and Blades', testo: 'With Ambush, the hits on {pietra} that {gladiatrice} answers deal {percentoSmorza}% less.' },
       palataMarchio:      { nome: 'Right on the Mark', testo: 'Shovelful lights more embers on marked enemies: +{piu}.' },
       lettoBraci:         { nome: 'Bed of Coals', testo: 'Each enemy can carry more embers: +{massimo}.' },
       spargiTante:        { nome: 'Heavy Load', testo: 'Scatter lights more embers: +{piu}.' },
@@ -1509,7 +1509,7 @@ const TESTI = {
       provocazioneSolida: { nome: 'Irremovibile', testo: 'Provocazione aggiunge anche Granito per {colpi} colpo.' },
       unoDueSbilancia:    { nome: 'Guardia aperta', testo: 'Il secondo colpo di Uno-due sbilancia anche il nemico.' },
       terzaRisposta:      { nome: 'Sempre pronta', testo: 'Fuori turno risponde {colpi} volte prima di doversi ricaricare.' },
-      spallaDura:         { nome: 'Muro e lame', testo: 'Con Agguato, i colpi su {pietra} a cui {gladiatrice} risponde fanno un altro {percentoSmorza}% di danni in meno.' },
+      spallaDura:         { nome: 'Muro e lame', testo: 'Con Agguato, i colpi su {pietra} a cui {gladiatrice} risponde fanno {percentoSmorza}% danni in meno.' },
       palataMarchio:      { nome: 'Mira al marchio', testo: 'Palata accende più braci su chi è marchiato: +{piu}.' },
       lettoBraci:         { nome: 'Letto di braci', testo: 'Ogni nemico può avere più braci addosso: +{massimo}.' },
       spargiTante:        { nome: 'A pala piena', testo: 'Spargi braci ne accende di più: +{piu}.' },
@@ -2480,8 +2480,7 @@ function creaRegole(D) {
   }
   // La spalla risponderà a un colpo su questi bersagli? Vale prima che il colpo arrivi
   const risponde = (s, colpiti) => { const e = diRuolo(s, 'spalla'); return !!e && e.pv > 0 && e.fuoriTurno > 0 && colpiti.includes(compagno(s)); };
-  const smorzaTank = 1 - (1 - D.skill.agguato.smorza) * (1 - D.nodi.spallaDura.smorza);   // Agguato e Muro e lame insieme
-  const smorza = s => (D.personaggi[compagno(s).id].ruolo === 'tank' && haNodo(s, 'spallaDura') ? smorzaTank : D.skill.agguato.smorza);
+  const smorza = s => (D.personaggi[compagno(s).id].ruolo === 'tank' ? nodo(s, 'spallaDura', 'smorza', D.skill.agguato.smorza) : D.skill.agguato.smorza);
   const smorzato = (s, colpiti) => (risponde(s, colpiti) && diRuolo(s, 'spalla').agguato ? 1 - smorza(s) : 1);
   // Il colpo del compagno in Uno-due: il suo attacco base, senza benedizioni e senza guadagnare nulla
   function dannoInsiemeA(s) {
@@ -3264,7 +3263,7 @@ function creaRegole(D) {
     const k = D.skill[idSkill], eroe = unita(s, idEroe);
     return { ...G, ...k, ...Object.assign({}, ...s.nodi.filter(n => D.nodi[n].cambia === idSkill).map(valoriNodo)), danno: Math.round(dannoSkill(s, eroe, idSkill)),
              percento: Math.round((k.benedice ? benedice(s) : 0) * 100), percentoSoglia: Math.round((k.soglia || 0) * 100), ...(idSkill === 'luce' && { cura: curaLuce(s) }), ...(idSkill === 'cura' && { cura: curaNormale(s), curaGrave: curaForte(s) }),
-             ...(k.para && { colpi: usiGranito(s), percento: Math.round(k.para * 100) }), ...(k.apposta && { colpi: usiAgguato, percento: Math.round(k.smorza * 100), percentoTank: Math.round(smorzaTank * 100) }),
+             ...(k.para && { colpi: usiGranito(s), percento: Math.round(k.para * 100) }), ...(k.apposta && { colpi: usiAgguato, percento: Math.round(k.smorza * 100), percentoTank: Math.round(D.nodi.spallaDura.smorza * 100) }),
              ...(k.provoca && { percentoRiduce }), ...((k.braci || k.soffia) && { ...valoriBraci(s, k), accende: braciDi(s, idSkill) }),
              ...(k.copre && { percento: Math.round(PA.rimanda * 100) }), ...(k.affila && valoriFilo(s)),
              ...(k.insieme && { compagno: compagno(s).id, dannoInsieme: Math.round(dannoInsiemeA(s)) }) };
