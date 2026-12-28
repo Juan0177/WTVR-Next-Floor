@@ -10,7 +10,9 @@ const REGIONI = Object.keys(DATI.regioni), seme = () => Math.floor(Math.random()
 const TAPPE = [['arena', 'arrivo', 'C+R'], ['arena', 'metà', 'C+B'], ['arena', 'tutto', 'R+B'], ['castello', 'metà', 'C+L'], ['castello', 'tutto', 'C+R'], ['osservatorio', 'arrivo', 'C+R'],
                ['osservatorio', 'metà', 'C+B'], ['osservatorio', 'tutto', 'C+R'], ['osservatorio', 'tutto', 'C+L'], ['osservatorio', 'tutto', 'C+E'], ['osservatorio', 'tutto', 'R+E'],
                ['osservatorio', 'arrivo', 'C+R+L'], ['osservatorio', 'metà', 'C+R+B'], ['osservatorio', 'tutto', 'C+L+B'], ['osservatorio', 'tutto', 'R+L+B'], ['osservatorio', 'tutto', 'C+R+E'],
-               ['osservatorio', 'tutto + 1 tratto', 'C+R+L'], ['osservatorio', 'tutto + tratti', 'C+R+L'], ['osservatorio', 'tutto + tratti', 'R+L+B'], ['osservatorio', 'tutto + tratti', 'C+R+E']];
+               ['osservatorio', 'tutto + 1 tratto', 'C+R+L'], ['osservatorio', 'tutto + tratti', 'C+R+L'], ['osservatorio', 'tutto + tratti', 'R+L+B'], ['osservatorio', 'tutto + tratti', 'C+R+E'],
+               ['teatro', 'metà', 'C+R+L'], ['teatro', 'tutto', 'C+L+B'], ['teatro', 'tutto', 'R+L+E'], ['teatro', 'tutto', 'C+B+E'], ['teatro', 'tutto', 'C+R+L'],
+               ['teatro', 'metà + 1 tratto', 'C+R+E'], ['teatro', 'tutto + tratti', 'C+R+E'], ['teatro', 'tutto + tratti', 'R+L+B'], ['teatro', 'tutto + tratti', 'C+L+B']];
 
 function party(R, [regione, caso, squadra], finita = false) {
   const p = conCompagni(CASI(R, regione)[caso], squadra), fino = REGIONI.indexOf(regione) + finita;
@@ -31,8 +33,8 @@ function sfida(R, p, tipo, nome) {
   }
   throw new Error('sfida infinita');
 }
-// Una squadra incontra solo le ombre delle regioni finite; quelle dell'ultima regione le vede solo chi ha tutto
-const incontra = (R, tipo, [regione, caso]) => (tipo === R.PROVA ? regione === 'osservatorio' : REGIONI.indexOf(R.postoCapo(tipo).regione) < REGIONI.indexOf(regione) + (regione === 'osservatorio' && caso.startsWith('tutto')));
+// Una squadra incontra solo le ombre delle regioni finite; quelle dell'Osservatorio e del Teatro, mentre ci si è, le vede solo chi ha tutto
+const incontra = (R, tipo, [regione, caso]) => (tipo === R.PROVA ? regione === 'osservatorio' : REGIONI.indexOf(R.postoCapo(tipo).regione) < REGIONI.indexOf(regione) + (['osservatorio', 'teatro'].includes(regione) && caso.startsWith('tutto')));
 function misura({ tipo, nome, tappa, n }) {
   const R = creaRegole(DATI), p = party(R, tappa, tappa[1].startsWith('tutto')), esiti = Array.from({ length: n }, () => sfida(R, p, tipo, nome));
   const vinte = esiti.filter(e => e.vinta).length / n, round = esiti.reduce((t, e) => t + e.round, 0) / n;

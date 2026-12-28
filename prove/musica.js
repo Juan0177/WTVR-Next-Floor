@@ -59,7 +59,7 @@ test('la musica giusta al posto giusto', () => {
 });
 test('il borgo perde uno strumento ogni due regioni', () => {
   const quanti = v => { const { note, colpi } = Partitura.leggi('borgo', v); return new Set([...note.map(n => n.suono), ...colpi.map(c => c.tipo)]).size; };
-  assert.deepEqual([1, 2, 3].map(quanti), [5, 4, 3]);
+  assert.deepEqual([1, 2, 3, 4].map(quanti), [5, 4, 3, 2]);
 });
 test('i testi del volume ci sono in ogni lingua', () => {
   for (const { grafica } of Object.values(TESTI)) assert.equal(grafica.suono.livelli.length, Suono.LIVELLI.length);

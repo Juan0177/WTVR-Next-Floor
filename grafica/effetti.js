@@ -33,6 +33,8 @@ const RUMORI = {
   posa:      [{ hz: [110, 48], dura: 0.35, volume: 0.45 }, { rumore: [420, 160], dura: 0.25, volume: 0.35 }],
   fiamma:    [{ rumore: [380, 1500], dura: 0.55, volume: 0.42, attacco: 0.09 }, { hz: [90, 60], dura: 0.4, volume: 0.25 }],
   schegge:   [2900, 3700, 2500, 4300].map((hz, i) => ({ metallo: [hz, hz * 1.47], dura: 0.14, volume: 0.05, a: i * 0.05 })),
+  soffio:    [{ rumore: [2200, 700], dura: 0.35, volume: 0.2, attacco: 0.08 }],
+  inchino:   [...inScala('quadra', [523, 659, 784], 0.08, 0.14, 0.09), { rumore: [1500], dura: 0.05, volume: 0.15, a: 0.24 }],
   rete:      [{ rumore: [1600, 500], dura: 0.22, volume: 0.28, attacco: 0.05 }],
   evoca:     [{ onda: 'sega', hz: [70, 160], dura: 0.6, volume: 0.13, attacco: 0.15 }, { hz: [330, 233], dura: 0.6, volume: 0.13, attacco: 0.1 }],
   carica:    [{ onda: 'sega', hz: [80, 330], dura: 0.55, volume: 0.13, attacco: 0.3, tiene: true }],
@@ -72,7 +74,7 @@ const RUMORI = {
 
 const EVENTI = {
   cura: 'cura', scudo: 'scudo', vetroRotto: 'vetro', infranto: 'scudoRotto', scudoRotto: 'scudoRotto', scudoRegge: 'regge', scudoRialzato: 'scudo', riverbero: 'fiamma', rinasce: 'cura', nuovaBarra: 'rabbia', siSiede: 'posa',
-  siRialza: 'rabbia', rimbalzo: 'schegge', vetroSaldato: 'scudo', furia: 'rabbia', livello: 'livello', crollo: 'schianto', esplosione: 'esplode', fase2: 'rabbia', parata: 'attento', rabbia: 'rabbia', evocato: 'posa',
+  siRialza: 'rabbia', rimbalzo: 'schegge', vetroSaldato: 'scudo', furia: 'rabbia', livello: 'livello', crollo: 'schianto', esplosione: 'esplode', fase2: 'rabbia', parata: 'attento', contro: 'attento', turnoRubato: 'fischi', rabbia: 'rabbia', evocato: 'posa',
   ritardo: 'ritardo', anticipo: 'anticipo', ovazione: 'folla', combo: 'combo', maledetto: 'maledici',
 };
 

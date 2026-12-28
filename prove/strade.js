@@ -159,7 +159,7 @@ test('la scelta si salva e si riprende; una strada che non esiste no; le run di 
   R.scegliStrada(s, i);
   assert.equal(giro(s).premio, 'oro');
   const vecchio = JSON.parse(R.scriviSalvataggio(p, {}, s));
-  vecchio.versione = DATI.versioneSalvataggio - 1;
+  vecchio.versione = 19;
   delete vecchio.run.strade;
   delete vecchio.run.premio;
   const { run } = R.leggiSalvataggio(JSON.stringify(vecchio));

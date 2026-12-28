@@ -90,10 +90,26 @@ class Attore {
     this.seguiCupola();
   }
   seguiCupola() { this.cupola.setPosition(Math.round(this.x), Math.round(this.y - this.a.piedi[1] * 0.5)).setDepth(PIANI.unita + this.y + 0.5); }
+  // Chi è in posa sta sotto a un riflettore: un cerchio d'oro per terra e il fascio che scende, a tinta unita
+  inPosa(si) {
+    if (!si) { this.faro?.setVisible(false); return; }
+    if (!this.faro) {
+      const g = this.faro = this.stanza.add.graphics(), rx = this.a.fianco + 13, ry = Math.round(rx * 0.34), alto = this.a.piedi[1] + 70;
+      g.fillStyle(0xffe08a, 0.2); g.fillPoints([[-9, -alto], [9, -alto], [rx, 0], [-rx, 0]].map(([x, y]) => ({ x, y })), true);
+      for (const [colore, r] of [[0xc8862e, 0], [0xffd45a, 1], [0xfff0b0, 3]]) for (let y = r - ry; y <= ry - r; y++) {
+        const l = Math.round((rx - r) * Math.sqrt(1 - (y / (ry - r + 0.5)) ** 2));
+        g.fillStyle(colore); g.fillRect(-l, y, l * 2, 1);
+      }
+    }
+    this.faro.setVisible(true);
+    this.seguiFaro();
+  }
+  seguiFaro() { this.faro.setPosition(Math.round(this.x), Math.round(this.y)).setDepth(PIANI.ombre - 1); }
   segui() {                                   // l'ombra e la profondità stanno dietro allo sprite
     this.ombra.setPosition(Math.round(this.x), this.y);
     this.sprite.setDepth(PIANI.unita + this.y);
     if (this.cupola?.visible) this.seguiCupola();
+    if (this.faro?.visible) this.seguiFaro();
   }
   async rientra() {
     if (this.vivo && (this.x !== this.casa.x || this.y !== this.casa.y)) await this.vai(this.casa.x, this.casa.y, 170);
@@ -109,6 +125,7 @@ class Attore {
     if (subito) this.sprite.anims.complete();
     this.ombra.setVisible(false);
     this.proteggi(false);
+    this.inPosa(false);
     this.stanza.luci.spegni(this.luce);
   }
   // Chi era a terra e viene curato torna in piedi
@@ -122,6 +139,7 @@ class Attore {
     this.stanza.luci.spegni(this.luce);
     this.ombra.destroy();
     this.cupola?.destroy();
+    this.faro?.destroy();
     this.sprite.destroy();
   }
 }
@@ -386,10 +404,10 @@ class Stanza extends Phaser.Scene {
     }
     await this.pausa(120);
   }
-  // Il vetro, o i tizzoni del Fuochista, cadono su ogni bersaglio, uno dopo l'altro
-  async schegge(chi, bersagli, { luce, forte, segno = 'schegge' }) {
+  // Il vetro, i tizzoni del Fuochista o un sacco di sabbia cadono su ogni bersaglio, uno dopo l'altro
+  async schegge(chi, bersagli, { luce, forte, segno = 'schegge', suono = 'schegge' }) {
     await chi.attacca();
-    Effetti.fai(segno === 'tizzoni' ? 'fiamma' : 'schegge');
+    Effetti.fai(suono);
     for (const b of bersagli) {
       this.luci.lampo(b.x, b.petto.y, ASPETTO.luci[forte ? 'colpoForte' : 'colpo'], luce, 450);
       this.effetto(segno, b.x, b.y - 30);
