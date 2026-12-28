@@ -36,6 +36,7 @@ const RUMORI = {
   rete:      [{ rumore: [1600, 500], dura: 0.22, volume: 0.28, attacco: 0.05 }],
   evoca:     [{ onda: 'sega', hz: [70, 160], dura: 0.6, volume: 0.13, attacco: 0.15 }, { hz: [330, 233], dura: 0.6, volume: 0.13, attacco: 0.1 }],
   carica:    [{ onda: 'sega', hz: [80, 330], dura: 0.55, volume: 0.13, attacco: 0.3, tiene: true }],
+  prenota:   [...inScala('quadra', [587, 880], 0.06, 0.12, 0.09), { rumore: [600, 3200], dura: 0.18, volume: 0.14, attacco: 0.08 }],
   ulti:      [{ onda: 'sega', hz: [110, 440], dura: 0.5, volume: 0.12, attacco: 0.2, tiene: true }, { rumore: [400, 4500], dura: 0.55, volume: 0.22, attacco: 0.35, tiene: true }, ...inScala('quadra', [587, 880, 1175], 0, 0.7, 0.06).map(s => ({ ...s, a: 0.4 }))],
   schianto:  [{ hz: [150, 36], dura: 0.7, volume: 0.6 }, { rumore: [2600, 200], dura: 0.6, volume: 0.45 }],
 
