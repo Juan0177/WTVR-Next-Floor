@@ -28,7 +28,7 @@ TESTI.en.grafica = {
     base: { nome: 'Basic attack', parole: ['basic attack'], testo: 'Each character\'s first move. It costs nothing and gives {guadagno} skill point.' },
     intesa: { nome: 'Sync', parole: ['Sync'], testo: 'Goes up by 1 with every combo. Each level gives {lui} and {lei} +{percentoIntesa}% damage, or +{percentoUlti}% on {ulti}. It starts from zero in every fight, and {ulti} uses it up.' },
     combo: { nome: 'Combo', parole: ['Combos', 'combo'], testo: 'One uses what the other set up: {lui} hits a marked enemy with Lunge, or {lei} hits a staggered one. It gives 1 Sync and {energiaCombo} energy.' },
-    critico: { nome: 'Critical hit', parole: ['Critical hits', 'critical hit'], testo: 'A lucky hit for x{critMoltiplicatore} damage. It happens {percentoCritico}% of the time, and only to {lui} and {lei}.' },
+    critico: { nome: 'Critical hit', parole: ['Critical hits', 'critical hit'], testo: 'A lucky hit for x{critMoltiplicatore} damage. It happens {percentoCritico}% of the time, and only to your party. After the Arena, the blacksmith makes it much more likely.' },
     fuoco: { nome: 'Burning', parole: ['ignite', 'Burning', 'burning'], testo: 'Burning enemies take {fuocoDanno} damage at the start of their turn, for {fuocoDurata} turns.' },
     calore: { nome: 'Heat', parole: ['heat', 'cools'], testo: 'Each level gives an enemy +{percentoCalore}% damage, up to {caloreMassimo}. {lei}\'s Frost Arrow removes {raffredda}. At full heat it takes x{incandescente} damage.' },
     energia: { nome: 'Energy', parole: ['energy'], testo: 'It charges {ulti}, which needs {costoUlti}. It comes from {lui} and {lei}\'s moves, the hits they take and combos. It carries over between floors.' },
@@ -115,6 +115,8 @@ TESTI.en.grafica = {
       ['It looked smaller in the leaflet. Then again, the leaflet was small.', 'I came for a wish. Then I saw the stairs. I\'ll wish for something from the stall.']] },
     guida: { nome: ['Tour guide'], frasi: [
       ['Stay together, please! Eleven of you! Ten. Ten, as it says on my list.', 'On your left, an inn. On your right, turnips. Thank you for joining the tour.']] },
+    fabbro: { nome: ['Blacksmith'], frasi: [
+      ['I closed for years. People only wanted horseshoes. Nobody here has a horse.', 'Everything breaks if you hit the right spot. I teach the right spot. It costs gold.', 'I missed the noise. My neighbours, the turnips, did not.']] },
     cliente: { nome: ['Customer'], frasi: [
       ['I already own this hat. I\'m buying it a friend.', 'I asked for a helmet that looks like a hat. He said that\'s a hat.']] },
   },
@@ -145,6 +147,7 @@ TESTI.en.grafica = {
     colosso: ['Strangers. A queue. That man is selling little towers.', 'Three coins each. I got you one.', 'You bought me a tower? We have a tower.', 'You always say you want a door that closes properly. That one is painted shut.', '{lei}. When we get up there and you make your wish...', 'When you make yours.', 'It really does stay shut, this door.'],
     bimbo: ['"Go, {lui}! Go, {lei}! It\'s me! Tell my sister I\'m sitting right at the front!"'],
     campionessa: ['She could have left whenever she liked. The gate wasn\'t even locked.', 'She got her wish. Everybody loved her.', 'She asked me if it was still loud outside. As if I could make it stop.', '{lei}. If you had someone who clapped for you every single day...', 'I\'d ask them to do the dishes instead.', 'You wouldn\'t stay, then. In there.', 'Me? Never. ...Would you?'],
+    forgia: ['You hear hammering by the pond. The blacksmith is back, and can temper the party to land far more critical hits.'],
     cresciuto: ['The village has grown! The shop is bigger, and its new gear is the strongest yet.'],
     autografo: ['It\'s you! The two from the tower! Would you sign my map?', 'Of course! Where?', 'He\'s going to draw a sword. He always draws a sword.', 'It\'s a very clear signature.', 'It\'s beautiful! It covers the whole village!', 'So now we\'re famous. Does it pay?', 'In turnips, I think.'],
   },
@@ -173,7 +176,7 @@ TESTI.it.grafica = {
     base: { nome: 'Attacco base', parole: ['attacco base'], testo: 'La prima mossa di ogni personaggio. Non costa niente e dà {guadagno} punto abilità.' },
     intesa: { nome: 'Intesa', parole: ['Intesa'], testo: 'Sale di 1 a ogni combo. Ogni livello dà a {lui} e {lei} +{percentoIntesa}% danni, o +{percentoUlti}% con {ulti}. Riparte da zero a ogni scontro, e {ulti} la consuma.' },
     combo: { nome: 'Combo', parole: ['combo'], testo: 'Uno sfrutta ciò che ha preparato l\'altro: {lui} colpisce un marchiato con Affondo, oppure {lei} colpisce uno sbilanciato. Dà 1 Intesa e {energiaCombo} energia.' },
-    critico: { nome: 'Critico', parole: ['critici', 'critico'], testo: 'Un colpo fortunato, con danno x{critMoltiplicatore}. Capita il {percentoCritico}% delle volte, e solo a {lui} e {lei}.' },
+    critico: { nome: 'Critico', parole: ['critici', 'critico'], testo: 'Un colpo fortunato, con danno x{critMoltiplicatore}. Capita il {percentoCritico}% delle volte, e solo al party. Dopo l\'Arena il fabbro lo rende molto più frequente.' },
     fuoco: { nome: 'In fiamme', parole: ['incendiano', 'in fiamme'], testo: 'Chi è in fiamme subisce {fuocoDanno} danni all\'inizio del suo turno, per {fuocoDurata} turni.' },
     calore: { nome: 'Calore', parole: ['calore', 'raffredda'], testo: 'Ogni livello dà a un nemico +{percentoCalore}% danni, fino a {caloreMassimo}. Freccia gelida di {lei} ne toglie {raffredda}. Al massimo subisce danni x{incandescente}.' },
     energia: { nome: 'Energia', parole: ['energia'], testo: 'Carica {ulti}, che ne richiede {costoUlti}. Arriva dalle mosse di {lui} e {lei}, dai colpi che subiscono e dalle combo. Resta da un piano all\'altro.' },
@@ -260,6 +263,8 @@ TESTI.it.grafica = {
       ['Sul volantino sembrava più piccola. Certo, era piccolo anche il volantino.', 'Ero venuta per un desiderio. Poi ho visto le scale. Desidererò qualcosa dalla bancarella.']] },
     guida: { nome: ['Guida turistica'], frasi: [
       ['State vicini, per favore! Siete in undici! Dieci. Dieci, come dice la mia lista.', 'Alla vostra sinistra, una locanda. Alla vostra destra, rape. Grazie per aver scelto questa visita.']] },
+    fabbro: { nome: ['Fabbro'], frasi: [
+      ['Ho chiuso per anni. Volevano solo ferri di cavallo. Qui nessuno ha un cavallo.', 'Si rompe tutto, se colpisci il punto giusto. Io insegno il punto giusto. Si paga in oro.', 'Mi mancava il rumore. Alle mie vicine, le rape, no.']] },
     cliente: { nome: ['Cliente'], frasi: [
       ['Questo cappello ce l\'ho già. Gli compro un amico.', 'Ho chiesto un elmo che sembri un cappello. Ha detto che quello è un cappello.']] },
   },
@@ -290,6 +295,7 @@ TESTI.it.grafica = {
     colosso: ['Sconosciuti. Una fila. Quel tizio vende piccole torri.', 'Tre monete l\'una. Te ne ho presa una.', 'Mi hai comprato una torre? Ce l\'abbiamo già, una torre.', 'Dici sempre che vuoi una porta che si chiuda bene. Quella è dipinta chiusa.', '{lei}. Quando arriviamo lassù e chiedi il tuo desiderio...', 'Quando chiedi il tuo.', 'Resta chiusa davvero, questa porta.'],
     bimbo: ['"Forza {lui}! Forza {lei}! Sono io! Dite a mia sorella che sono proprio in prima fila!"'],
     campionessa: ['Poteva andarsene quando voleva. La grata non era neanche chiusa.', 'Il desiderio l\'ha avuto. Le volevano bene tutti.', 'Mi ha chiesto se fuori c\'è ancora rumore. Come se potessi farlo smettere io.', '{lei}. Se avessi qualcuno che ti applaude tutti i giorni...', 'Gli chiederei di lavare i piatti, piuttosto.', 'Quindi non ci resteresti, là dentro.', 'Io? Mai. ...E tu?'],
+    forgia: ['Dallo stagno arrivano colpi di martello. Il fabbro ha riaperto, e può temprare il party per fare molti più critici.'],
     cresciuto: ['Il villaggio è cresciuto! Il negozio si è allargato e il gear nuovo è il più forte di sempre.'],
     autografo: ['Siete voi! Quelli della torre! Mi firmate la mappa?', 'Ma certo! Dove?', 'Adesso disegna una spada. Disegna sempre una spada.', 'È una firma molto chiara.', 'Bellissima! Copre tutto il villaggio!', 'Quindi siamo famosi. Si guadagna?', 'In rape, credo.'],
   },
