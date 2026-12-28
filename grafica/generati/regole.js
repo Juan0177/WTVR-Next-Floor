@@ -50,7 +50,8 @@ const DATI = {
     // per livello, sotto lo zero lo fanno i nemici ("nemici"). Il pubblico reagisce una volta, alla fine di ogni azione.
     // ripete: chi rifà la mossa del suo turno precedente, al massimo una volta per round.
     // danni di chi ha ancora del vetro addosso, tranne dai critici; esposto: danni dopo che si è rotto l'ultimo, fino al suo turno
-    corazza: { subiti: 0.5, esposto: 1.5 },
+    // rimbalzo: vita massima che perde chi usa una mossa che costa punti, o una ulti, contro chi ha del vetro. Non uccide mai
+    corazza: { subiti: 0.5, esposto: 1.5, rimbalzo: 0.15 },
     // ovazione: al massimo il party riceve punti ed energia, poi il favore torna a "resta"
     favore: { massimo: 3, danno: 0.06, nemici: 0.08, combo: 1, uccisione: 1, ulti: 2, ultiPropria: 1, ripete: -1, acclama: -1, caduta: -2,
               ovazione: { punti: 1, energia: 20, resta: 1 } },
@@ -311,49 +312,49 @@ const DATI = {
       dopo: 'cripta', capo: 'colosso', livelloMassimo: 5, fissi: 2, colore: '#8c3a26', oroPiani: [8, 9, 10, 11, 20, 12, 13, 14, 0, 40],
       piani: [
         { gruppi: [
-          { nemici: ['automa', 'scintilla'],               vita: 1.6, danno: 1.2 },
-          { nemici: ['martello', 'automa'],                vita: 1.4, danno: 1.2 },
-          { nemici: ['scintilla', 'scintilla'],            vita: 1.9, danno: 1.1 },
-          { nemici: ['fornace', 'automa'],                 vita: 1.4, danno: 1.2 },
+          { nemici: ['automa', 'scintilla'],               vita: 1.84, danno: 1.5 },
+          { nemici: ['martello', 'automa'],                vita: 1.61, danno: 1.5 },
+          { nemici: ['scintilla', 'scintilla'],            vita: 2.18, danno: 1.38 },
+          { nemici: ['fornace', 'automa'],                 vita: 1.61, danno: 1.5 },
         ] },
         { gruppi: [
-          { nemici: ['automa', 'martello', 'scintilla'],   vita: 1.4, danno: 1.2 },
-          { nemici: ['fornace', 'scintilla'],              vita: 1.8, danno: 1.3 },
-          { nemici: ['automa', 'mantice', 'automa'],       vita: 1.6, danno: 1.2 },
-          { nemici: ['martello', 'martello'],              vita: 1.7, danno: 1.4 },
+          { nemici: ['automa', 'martello', 'scintilla'],   vita: 1.61, danno: 1.5 },
+          { nemici: ['fornace', 'scintilla'],              vita: 2.07, danno: 1.63 },
+          { nemici: ['automa', 'mantice', 'automa'],       vita: 1.84, danno: 1.5 },
+          { nemici: ['martello', 'martello'],              vita: 1.95, danno: 1.75 },
         ] },
         { gruppi: [
-          { nemici: ['fornace', 'martello'],               vita: 1.9, danno: 1.4 },
-          { nemici: ['scintilla', 'fornace', 'scintilla'], vita: 1.6, danno: 1.2 },
-          { nemici: ['martello', 'mantice', 'automa'],     vita: 1.6, danno: 1.3 },
-          { nemici: ['automa', 'automa', 'automa'],        vita: 1.8, danno: 1.2 },
+          { nemici: ['fornace', 'martello'],               vita: 2.28, danno: 1.89 },
+          { nemici: ['scintilla', 'fornace', 'scintilla'], vita: 1.92, danno: 1.62 },
+          { nemici: ['martello', 'mantice', 'automa'],     vita: 1.92, danno: 1.76 },
+          { nemici: ['automa', 'automa', 'automa'],        vita: 2.16, danno: 1.62 },
         ] },
         { gruppi: [
-          { nemici: ['martello', 'fornace', 'automa'],     vita: 1.6, danno: 1.3 },
-          { nemici: ['scintilla', 'mantice', 'fornace'],   vita: 1.8, danno: 1.3 },
-          { nemici: ['fornace', 'fornace'],                vita: 2.1, danno: 1.4 },
-          { nemici: ['martello', 'scintilla', 'martello'], vita: 1.6, danno: 1.3 },
+          { nemici: ['martello', 'fornace', 'automa'],     vita: 2.08, danno: 1.89 },
+          { nemici: ['scintilla', 'mantice', 'fornace'],   vita: 2.34, danno: 1.89 },
+          { nemici: ['fornace', 'fornace'],                vita: 2.73, danno: 2.03 },
+          { nemici: ['martello', 'scintilla', 'martello'], vita: 2.08, danno: 1.89 },
         ] },
         { raro: true, recupero: 1, gruppi: [
           { nemici: ['capomastro'],                        vita: 1.0, danno: 1.0 },
         ] },
         { gruppi: [
-          { nemici: ['fornace', 'mantice', 'scintilla'],   vita: 2.2, danno: 1.5 },
-          { nemici: ['martello', 'automa', 'martello'],    vita: 1.9, danno: 1.5 },
-          { nemici: ['automa', 'scintilla', 'automa'],     vita: 2.4, danno: 1.5 },
-          { nemici: ['fornace', 'martello', 'scintilla'],  vita: 2.0, danno: 1.4 },
+          { nemici: ['fornace', 'mantice', 'scintilla'],   vita: 2.97, danno: 2.17 },
+          { nemici: ['martello', 'automa', 'martello'],    vita: 2.56, danno: 2.17 },
+          { nemici: ['automa', 'scintilla', 'automa'],     vita: 3.24, danno: 2.17 },
+          { nemici: ['fornace', 'martello', 'scintilla'],  vita: 2.7, danno: 2.03 },
         ] },
         { gruppi: [
-          { nemici: ['martello', 'mantice', 'fornace'],    vita: 2.2, danno: 1.5 },
-          { nemici: ['scintilla', 'scintilla', 'scintilla'],vita: 2.7, danno: 1.5 },
-          { nemici: ['fornace', 'automa', 'fornace'],      vita: 2.1, danno: 1.5 },
-          { nemici: ['automa', 'mantice', 'scintilla'],    vita: 2.7, danno: 1.6 },
+          { nemici: ['martello', 'mantice', 'fornace'],    vita: 3.08, danno: 2.17 },
+          { nemici: ['scintilla', 'scintilla', 'scintilla'],vita: 3.78, danno: 2.17 },
+          { nemici: ['fornace', 'automa', 'fornace'],      vita: 2.94, danno: 2.17 },
+          { nemici: ['automa', 'mantice', 'scintilla'],    vita: 3.78, danno: 2.32 },
         ] },
         { gruppi: [
-          { nemici: ['fornace', 'mantice', 'fornace'],     vita: 2.3, danno: 1.6 },
-          { nemici: ['martello', 'martello', 'mantice'],   vita: 2.3, danno: 1.6 },
-          { nemici: ['scintilla', 'fornace', 'martello'],  vita: 2.4, danno: 1.6 },
-          { nemici: ['automa', 'fornace', 'automa'],       vita: 2.5, danno: 1.6 },
+          { nemici: ['fornace', 'mantice', 'fornace'],     vita: 3.45, danno: 2.48 },
+          { nemici: ['martello', 'martello', 'mantice'],   vita: 3.45, danno: 2.48 },
+          { nemici: ['scintilla', 'fornace', 'martello'],  vita: 3.6, danno: 2.48 },
+          { nemici: ['automa', 'fornace', 'automa'],       vita: 3.75, danno: 2.48 },
         ] },
         { riposo: true },
         { gruppi: [
@@ -820,7 +821,7 @@ const TESTI = {
       arena:    { nome: 'The Arena', breve: 'Arena', capo: 'The Champion', vittoria: 'The Arena is yours',
                   testo: 'The crowd sides with whoever puts on a show. Combos, kills and ultimates win its favor, using the same move twice in a row bores it. The Champion will single one of you out: let {pietra} step in.' },
       castello: { nome: 'The Glass Castle', breve: 'Castle', capo: 'The Glass Queen', vittoria: 'The Glass Castle is open',
-                  testo: 'Enemies wear glass: while any is left, they take half damage. Only a critical hit breaks a piece, and goes straight through. With no glass left they are exposed: that is when to hit hardest.' },
+                  testo: 'Enemies wear glass: while any is left, they take half damage. Only a critical hit breaks a piece, and goes straight through. Moves that cost points and ultimates send shards back at whoever strikes the glass: break it with basic attacks, and save the big hits for when they are exposed.' },
     },
     slot: { arma: 'Weapon', armatura: 'Armor' },
     rami: { lui: '{lui}', lei: '{lei}', chierica: '{chierica}', pietra: '{pietra}', gladiatrice: '{gladiatrice}', coppia: 'Combined' },
@@ -968,7 +969,7 @@ const TESTI = {
       nome: 'Name', attaccoBase: 'Attack', abilita: 'Skill', insieme: 'Ultimate, together', propria: 'Ultimate', lingua: 'Language', piano: 'Floor {piano}/{totale}', round: 'Round {round}', buff: 'Buffs {numero}',
       nessunBuff: 'No buffs', velocita: 'Double speed', auto: 'Auto',
       turni: 'Who acts now and the next {numero} actions', punti: 'Skill points {punti}/{massimo}', intesa: 'Sync {livello}/{massimo}', combo: 'Combo! Sync {livello}: +{percento}% damage for {lui} and {lei}.',
-      colpisceTutti: 'Hits everyone', passiva: 'Passive', subira: 'takes {danno}', soloCura: '+{cura}', curaScudo: '+{cura}, shield +{scudo}', soloScudo: 'shield +{scudo}', benedice: '+{percento}% damage', scudo: '(shield {assorbito})', scudoPerso: 'Shield −{assorbito}', scudoPreso: 'Shield +{scudo}', aChi: 'to {chi}', aTutti: 'to everyone', calorePiu: '+{livelli} heat', sfoga: 'vents its heat', ritarda: 'delays the turn', favoreMeno: 'favor {favore}', pubblicoDecide: 'the crowd decides', saldaSe: '+{lastre} glass', saldaTutti: '+{lastre} glass to all', rotteDecidono: 'stronger with less glass', siRompe: '{chi}: glass breaks.', siEspone: '{chi}: no glass left. Now is the time!', siSalda: '{chi}: the glass is back.',
+      colpisceTutti: 'Hits everyone', passiva: 'Passive', subira: 'takes {danno}', schegge: '-{danno}', tornano: 'The glass bites back: shards hit {chi}.', soloCura: '+{cura}', curaScudo: '+{cura}, shield +{scudo}', soloScudo: 'shield +{scudo}', benedice: '+{percento}% damage', scudo: '(shield {assorbito})', scudoPerso: 'Shield −{assorbito}', scudoPreso: 'Shield +{scudo}', aChi: 'to {chi}', aTutti: 'to everyone', calorePiu: '+{livelli} heat', sfoga: 'vents its heat', ritarda: 'delays the turn', favoreMeno: 'favor {favore}', pubblicoDecide: 'the crowd decides', saldaSe: '+{lastre} glass', saldaTutti: '+{lastre} glass to all', rotteDecidono: 'stronger with less glass', siRompe: '{chi}: glass breaks.', siEspone: '{chi}: no glass left. Now is the time!', siSalda: '{chi}: the glass is back.',
       favore: 'Crowd {favore}', favoreParty: 'you deal +{percento}%', favoreNemici: 'enemies deal +{percento}%', annoia: 'Repeated: the crowd gets bored', ovazione: 'Ovation! Points +{punti}, energy +{energia}.', favoreSu: 'The crowd cheers: favor {favore}.', favoreGiu: 'The crowd boos: favor {favore}.', siSfida: '{chi} challenges {bersaglio}.', poi: 'then', protegge: '(protects {chi})',
       ultiPronta: 'Ready', ultiChiesta: 'Pick the target in a moment', ultiPrenotata: '{mossa}: in a moment.', ultiAuto: 'With Auto on, ultimates fire by themselves.',
       scegliMossa: '{chi}: choose a move.', primaMossa: 'First choose a move below, then tap the enemy.',
@@ -1131,7 +1132,7 @@ const TESTI = {
       arena:    { nome: 'L\'Arena', breve: 'Arena', capo: 'La Campionessa', vittoria: 'L\'Arena è vostra',
                   testo: 'Il pubblico sta con chi dà spettacolo. Combo, uccisioni e ulti alzano il favore, ripetere due volte di fila la stessa mossa lo annoia. La Campionessa sfiderà uno di voi: lasciate che si metta in mezzo {pietra}.' },
       castello: { nome: 'Il Castello di vetro', breve: 'Castello', capo: 'La Regina di vetro', vittoria: 'Il Castello di vetro è aperto',
-                  testo: 'I nemici hanno del vetro addosso: finché ne resta, subiscono metà danno. Solo un critico ne rompe un pezzo, e passa intero. Senza più vetro sono esposti: è il momento dei colpi più forti.' },
+                  testo: 'I nemici hanno del vetro addosso: finché ne resta, subiscono metà danno. Solo un critico ne rompe un pezzo, e passa intero. Le mosse che costano punti e le ulti contro il vetro rimandano schegge a chi colpisce: rompetelo con gli attacchi base, e tenete i colpi forti per quando sono esposti.' },
     },
     slot: { arma: 'Arma', armatura: 'Armatura' },
     rami: { lui: '{lui}', lei: '{lei}', chierica: '{chierica}', pietra: '{pietra}', gladiatrice: '{gladiatrice}', coppia: 'Combinate' },
@@ -1279,7 +1280,7 @@ const TESTI = {
       nome: 'Nome', attaccoBase: 'Attacco', abilita: 'Abilità', insieme: 'Ulti, insieme', propria: 'Ulti', lingua: 'Lingua', piano: 'Piano {piano}/{totale}', round: 'Round {round}', buff: 'Buff {numero}',
       nessunBuff: 'Nessun buff', velocita: 'Velocità doppia', auto: 'Auto',
       turni: 'Chi agisce ora e le prossime {numero} azioni', punti: 'Punti abilità {punti}/{massimo}', intesa: 'Intesa {livello}/{massimo}', combo: 'Combo! Intesa {livello}: +{percento}% danni per {lui} e {lei}.',
-      colpisceTutti: 'Colpisce tutti', passiva: 'Passiva', subira: 'subirà {danno}', soloCura: '+{cura}', curaScudo: '+{cura}, scudo +{scudo}', soloScudo: 'scudo +{scudo}', benedice: '+{percento}% danni', scudo: '(scudo {assorbito})', scudoPerso: 'Scudo −{assorbito}', scudoPreso: 'Scudo +{scudo}', aChi: 'a {chi}', aTutti: 'a tutti', calorePiu: '+{livelli} calore', sfoga: 'sfoga il calore', ritarda: 'ritarda il turno', favoreMeno: 'favore {favore}', pubblicoDecide: 'decide il pubblico', saldaSe: '+{lastre} vetro', saldaTutti: '+{lastre} vetro a tutti', rotteDecidono: 'più forte con meno vetro', siRompe: '{chi}: si rompe un vetro.', siEspone: '{chi}: vetro finito. È il momento!', siSalda: '{chi}: il vetro torna intero.',
+      colpisceTutti: 'Colpisce tutti', passiva: 'Passiva', subira: 'subirà {danno}', schegge: '-{danno}', tornano: 'Il vetro si ribella: le schegge colpiscono {chi}.', soloCura: '+{cura}', curaScudo: '+{cura}, scudo +{scudo}', soloScudo: 'scudo +{scudo}', benedice: '+{percento}% danni', scudo: '(scudo {assorbito})', scudoPerso: 'Scudo −{assorbito}', scudoPreso: 'Scudo +{scudo}', aChi: 'a {chi}', aTutti: 'a tutti', calorePiu: '+{livelli} calore', sfoga: 'sfoga il calore', ritarda: 'ritarda il turno', favoreMeno: 'favore {favore}', pubblicoDecide: 'decide il pubblico', saldaSe: '+{lastre} vetro', saldaTutti: '+{lastre} vetro a tutti', rotteDecidono: 'più forte con meno vetro', siRompe: '{chi}: si rompe un vetro.', siEspone: '{chi}: vetro finito. È il momento!', siSalda: '{chi}: il vetro torna intero.',
       favore: 'Pubblico {favore}', favoreParty: 'voi fate +{percento}%', favoreNemici: 'i nemici fanno +{percento}%', annoia: 'Ripetuta: il pubblico si annoia', ovazione: 'Ovazione! Punti +{punti}, energia +{energia}.', favoreSu: 'Il pubblico esulta: favore {favore}.', favoreGiu: 'Il pubblico fischia: favore {favore}.', siSfida: '{chi} sfida {bersaglio}.', poi: 'poi', protegge: '(protegge {chi})',
       ultiPronta: 'Carica', ultiChiesta: 'Tra un attimo scegli il bersaglio', ultiPrenotata: '{mossa}: tra un attimo.', ultiAuto: 'Con Auto attivo le ulti partono da sole.',
       scegliMossa: 'Tocca a {chi}: scegli una mossa.', primaMossa: 'Prima scegli una mossa qui sotto, poi tocca il nemico.',
@@ -1846,6 +1847,17 @@ function creaRegole(D) {
     if (ha(s, 'pioggiaSchegge')) for (const x of vivi(s.nemici)) if (x !== n) infliggi(s, x, rotte * valore(s, 'pioggiaSchegge').danno, ev, { esplosione: true });
   }
 
+  // Le schegge tornano a chi colpisce il vetro con una mossa che costa punti o con una ulti: quanto fanno male, prima di colpire
+  function rimbalzo(s, idSkill, bersagli) {
+    const k = mossa(idSkill), ulti = !!D.ulti[idSkill];
+    if (!k.molt || !(ulti || costoDi(s, idSkill)) || (ulti && !k.di && ha(s, 'cattedrale')) || !bersagli.some(b => b.lastre && b.pv > 0)) return [];
+    return vivi(k.combinata ? coppia(s) : [unita(s, k.di ?? s.attore)]).map(e => ({ id: e.id, danno: Math.min(Math.round(e.pvMax * G.corazza.rimbalzo), e.pv + e.scudo - 1) })).filter(x => x.danno > 0);
+  }
+  function rimbalza(s, ev, colpi) {
+    if (colpi.length) ev.push({ tipo: 'rimbalzo', bersagli: colpi.map(x => x.id) });
+    for (const { id, danno } of colpi) infliggi(s, unita(s, id), danno, ev, { schegge: true });
+  }
+
   // Il primo critico di John su ogni nemico lo sbilancia, il primo di Jane lo marchia. aperto: chi l'ha già fatto su quel nemico
   function primoCritico(s, ev, eroe, b) {
     const [id, stato] = { lui: ['criticoSbilancia', 'sbilanciato'], lei: ['criticoMarchia', 'marchiato'] }[eroe.id] || [], aperto = b.aperto || [];
@@ -1971,6 +1983,7 @@ function creaRegole(D) {
 
     let puntoFreccia = false;
     const folla = vivi(s.nemici).length;     // si conta prima che qualcuno cada
+    const tornano = rimbalzo(s, idSkill, bersagli);
     for (const b of bersagli) {
       if (b.pv <= 0) continue;                // può essere già morto per un'esplosione
       const sfruttaMarchio = b.marchiato && k.consumaMarchio, sfruttaSbilanciato = b.sbilanciato && eroe.id === 'lei';
@@ -2005,6 +2018,7 @@ function creaRegole(D) {
         if (b.pv > 0 && haNodo(s, 'unoDueSbilancia')) cambia(ev, b, { sbilanciato: Math.max(b.sbilanciato, D.nodi.unoDueSbilancia.sbilanciato) });
       }
     }
+    rimbalza(s, ev, tornano);
     if (puntoFreccia) cambiaPunti(s, ev, nodo(s, 'frecciaPunto', 'punti', 0));   // una volta sola, anche se colpisce tutti
     if (k.molt) consumaBenedizione(s, [eroe], ev);
     if (k.molt && k.cura) for (const e of piuFeriti(s)) curaConGrazia(s, ev, e, curaLuce(s));
@@ -2038,10 +2052,12 @@ function creaRegole(D) {
     if (k.molt) {
       const fuoco = haNodo(s, 'ultiFuoco');
       if (ha(s, 'cattedrale')) for (const b of bersagli) rompi(s, ev, b, b.lastre);
+      const tornano = rimbalzo(s, id, bersagli);
       for (const b of bersagli) if (b.pv > 0) colpoEroe(s, null, b, dannoSkill(s, null, id, b), ev, fuoco);   // può essere già morto per un'esplosione
       if (k.bersaglio === 'nemico' && ha(s, 'ultiTotale'))
         for (const n of vivi(s.nemici)) if (!bersagli.includes(n)) colpoEroe(s, null, n, dannoSkill(s, null, id) * valore(s, 'ultiTotale').molt, ev);
       if (fuoco) for (const n of vivi(s.nemici)) if (!bersagli.includes(n)) cambia(ev, n, { fuoco: G.fuocoDurata });
+      rimbalza(s, ev, tornano);
       consumaBenedizione(s, coppia(s), ev);
       s.intesa = Math.min(s.intesa, (ha(s, 'intesaResta') ? valore(s, 'intesaResta').livelli : 0) + nodo(s, 'intesaBis', 'livelli', 0));
       ev.push({ tipo: 'intesa', intesa: s.intesa });
@@ -2081,11 +2097,13 @@ function creaRegole(D) {
     if (k.curaParte) for (const b of bersagli) curaConGrazia(s, ev, b, piuCure(s, b.pvMax * k.curaParte));
     if (k.benediceCoppia) for (const e of vivi(coppia(s))) if (e.benedetto < usiBenedizione(s)) cambia(ev, e, { benedetto: usiBenedizione(s) });
     if (k.molt) {
+      const tornano = rimbalzo(s, id, bersagli);
       for (const b of bersagli) {
         if (b.pv <= 0) continue;              // può essere già morto per un'esplosione
         colpoEroe(s, eroe, b, dannoSkill(s, eroe, id, b), ev);
         if (b.pv > 0 && k.sbilancia) cambia(ev, b, { sbilanciato: usiSbilanciato(s) });
       }
+      rimbalza(s, ev, tornano);
       consumaBenedizione(s, [eroe], ev);
     }
     if (k.provoca) cambia(ev, eroe, { provoca: 1 });
@@ -2372,6 +2390,7 @@ function creaRegole(D) {
     const piuForte = [...nemici].sort((a, b) =>
       b.pv * riduzione(s, b) - a.pv * riduzione(s, a))[0];
     const usa = (skill, b) => ({ skill, bersaglio: b ? b.id : null });
+    const taglia = (id, ...b) => rimbalzo(s, id, b).length > 0;   // il vetro rimanderebbe le schegge: lì si va di attacco base
     const conclude = id => bersagliValidi(s, id).filter(n => dannoPrevisto(s, id, n) >= n.pv)
       .sort((a, b) => b.pv - a.pv)[0];
     const marchiati = nemici.filter(n => n.marchiato).sort((a, b) => b.pv - a.pv);
@@ -2409,22 +2428,24 @@ function creaRegole(D) {
       const seguito = compagno(s).id, previste = previsioni(s);
       const colpi = nemici.filter(n => previste[n.id].colpi?.some(c => c.id === seguito) && n.attesa < intervallo(eroe) + 40).length;
       if (!eroe.agguato && (colpi || eroe.raffica) && puo('agguato')) return usa('agguato', eroe);
-      if (s.punti >= 2 && puo('unoDue')) return usa('unoDue', marchiati[0] || piuDebole);
+      const scoperto = [...marchiati, piuDebole].find(n => !taglia('unoDue', n));
+      if (s.punti >= 2 && puo('unoDue') && scoperto) return usa('unoDue', scoperto);
       return usa(base, piuDebole);
     }
 
     if (eroe.id === 'lui') {
-      if (puo('affondo') && marchiati.length) return usa('affondo', marchiati[0]);
+      const scoperto = marchiati.find(n => !taglia('affondo', n));
+      if (puo('affondo') && scoperto) return usa('affondo', scoperto);
       if (puo('affondo') && conclude('affondo')) return usa('affondo', conclude('affondo'));
-      if (puo('spazzata') && (nemici.length >= 2 || D.nemici[nemici[0].tipo].scudo) && !nemici.some(n => n.sbilanciato)) return usa('spazzata');
+      if (puo('spazzata') && (nemici.length >= 2 || D.nemici[nemici[0].tipo].scudo) && !nemici.some(n => n.sbilanciato) && !taglia('spazzata', ...nemici)) return usa('spazzata');
       return usa(base, piuDebole);
     }
 
     const carico = nemici.find(n => n.inCarica && n.attesa < intervallo(eroe));
-    if (carico && puo('frecciaGelida')) return usa('frecciaGelida', carico);
+    if (carico && puo('frecciaGelida') && !taglia('frecciaGelida', carico)) return usa('frecciaGelida', carico);
     const caldo = nemici.filter(n => n.calore >= 3).sort((a, b) => b.calore - a.calore)[0];
     if (caldo && s.punti >= 2 && puo('frecciaGelida')) return usa('frecciaGelida', caldo);
-    if (!marchiati.length && puo('marchio') && piuForte.pv > eroe.attacco * 2) return usa('marchio', piuForte);
+    if (!marchiati.length && puo('marchio') && piuForte.pv > eroe.attacco * 2 && !taglia('marchio', piuForte)) return usa('marchio', piuForte);
     return usa(base, nemici.find(n => n.sbilanciato) || piuDebole);
   }
 
@@ -2439,13 +2460,13 @@ function creaRegole(D) {
     if (k.raffica) return !eroe.raffica && (nemici.length > 1 || !!D.nemici[nemici[0].tipo].capo);
     if (eroe.provoca) return false;
     if (rischia.some(x => x !== eroe.id)) return true;
-    return !rischia.length && eroe.attesa > 40 && !nemici.some(n => n.sbilanciato) && (nemici.length > 1 || !!D.nemici[nemici[0].tipo].capo);
+    return !rischia.length && !rimbalzo(s, id, nemici).length && eroe.attesa > 40 && !nemici.some(n => n.sbilanciato) && (nemici.length > 1 || !!D.nemici[nemici[0].tipo].capo);
   }
 
   // Quando conviene una ulti di John e Jane che non chiede un bersaglio
   function convieneInsieme(s, id) {
     const k = D.ulti[id];
-    if (k.molt) return vivi(s.nemici).length > 1 || s.intesa >= 3;
+    if (k.molt) return (vivi(s.nemici).length > 1 || s.intesa >= 3) && !rimbalzo(s, id, vivi(s.nemici)).length;
     if (k.colpiCoppia) return coppia(s).every(e => !e.schiena) && Object.values(previsioni(s)).some(i => i.tipo === 'colpo' && i.colpi.some(c => protagonista(c)));
     return s.fase === 'avanza' && s.punti <= puntiMassimi(s) - 2 && coppia(s).every(e => e.attesa > 25);
   }
@@ -2817,7 +2838,7 @@ function creaRegole(D) {
            iniziaRun, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, qualeTesto, valoriNodo, unici, uniciDi, uniciPresi,
            pianiDi, pianoAttuale, regioneAperta, regioniAperte,
            nuovaRun, riposa, potenziabili, intesaMassima, avanza, esegui, lanciaUlti, bloccoUlti, ultiDi, ultiAperte, scegliUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, barraTurni, intenzione, blocco,
-           bersagliValidi, colpisceTutti, dannoPrevisto, rovente, puntiMassimi, conPubblico, annoia, round, furia, roundTotali,
+           bersagliValidi, colpisceTutti, dannoPrevisto, rimbalzo, rovente, puntiMassimi, conPubblico, annoia, round, furia, roundTotali,
            valoriSkill, valoriPassiva, valoriUlti, valoriBuff, fuocoDanno, unita, vivi };
 }
 const Regole = creaRegole(DATI);

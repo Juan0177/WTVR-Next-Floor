@@ -281,13 +281,13 @@ class Pannello extends Mattoni {
     if (stretta) {
       this.testo(X, y + 4, nome(l - 27 - spazio), attivo ? C.oro : C.testo);
       metti(destra - spazio + 2, y + 3);
-      this.testo(X, y + 17, pv, aiuto?.testo ? C.bene : colore);
+      this.testo(X, y + 17, pv, aiuto?.testo ? (aiuto.male ? C.male : C.bene) : colore);
       vita(x + 4, y + a - 6, l - 8, 3);
     } else {
       // Se nome, stati e vita non ci stanno tutti, si rinuncia al massimo della vita: lo dice già la barra
       if (u.scudo && !aiuto?.testo && X + this.larga(p.nome(u.id)) + (bassa ? spazio : 0) + this.larga(pv) + 6 > destra) pv = `${u.pv} +${u.scudo}`;
       const lpv = this.larga(pv);
-      this.testo(destra - lpv, y + (bassa ? 3 : 5), pv, aiuto?.testo ? C.bene : colore);
+      this.testo(destra - lpv, y + (bassa ? 3 : 5), pv, aiuto?.testo ? (aiuto.male ? C.male : C.bene) : colore);
       this.testo(X, y + (bassa ? 3 : 5), nome(destra - lpv - 6 - X - (bassa ? spazio : 0)), attivo ? C.oro : C.testo);
       if (bassa) { metti(destra - lpv - 4 - spazio, y + 2); vita(X, y + 18, destra - X, 3); }
       else { vita(X, y + 23, destra - X - spazio - 2, 7); metti(destra - spazio + 1, y + 20); }
@@ -413,8 +413,8 @@ class Pannello extends Mattoni {
     const testo = aiuto?.testo || (p.inPericolo.has(u.id) && !p.occupato ? p.t('stati.rischio') : this.sfidato(u.id) ? p.t('stati.sfidato') : '');
     if (!testo) return;
     const l = this.larga(testo) + 10;
-    this.scheda(-Math.ceil(l / 2), -alta - 22, l, 16, aiuto ? C.fatta : C.pericolo, aiuto ? C.bene : C.male, g);
-    su(-Math.ceil(l / 2) + 5, -alta - 19, testo, aiuto ? C.bene : C.testo);
+    this.scheda(-Math.ceil(l / 2), -alta - 22, l, 16, aiuto && !aiuto.male ? C.fatta : C.pericolo, aiuto && !aiuto.male ? C.bene : C.male, g);
+    su(-Math.ceil(l / 2) + 5, -alta - 19, testo, aiuto && !aiuto.male ? C.bene : C.testo);
   }
   // Restituisce il riquadro occupato da nome e vita, in punti della stanza
   targaNemico({ n, u, t: { c, g }, su, attore, alta }, mirando) {
@@ -428,7 +428,7 @@ class Pannello extends Mattoni {
     const pv = String(u.pv), xp = -Math.floor(this.larga(pv) / 2);   // la vita si legge sulla barra, con un bordo scuro che la stacca da ogni colore
     for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) su(xp + dx, y + 2 + dy, pv, 0x14111c);
     su(xp, y + 2, pv, C.testo);
-    const vita = mirato ? p.t('ui.subira', { danno: previsto }) : p.nome(n.id), lv = this.larga(vita) + 8, [da, fino] = this.bordi();
+    const vita = mirato ? p.t(R.rimbalzo(p.stato, p.mostrata, [n]).length ? 'grafica.subiraSchegge' : 'ui.subira', { danno: previsto }) : p.nome(n.id), lv = this.larga(vita) + 8, [da, fino] = this.bordi();
     const xv = Math.max(da, Math.min(fino - lv, attore.casa.x - Math.ceil(lv / 2))) - attore.casa.x;   // il nome non esce mai dallo schermo
     y -= 16;
     g.fillStyle(C.fondo); g.fillRect(xv, y, lv, 14);

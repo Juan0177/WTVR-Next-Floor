@@ -191,7 +191,8 @@ class Partita {
   aiuti() {
     const mossa = (this.mioTurno || this.staMirando) && this.mostrata;
     if (!mossa) return new Map();
-    const mirabile = mossaDi(mossa).bersaglio === 'alleato';
+    const mirabile = mossaDi(mossa).bersaglio === 'alleato', schegge = R.rimbalzo(this.stato, mossa, R.bersagliValidi(this.stato, mossa));
+    if (schegge.length) return new Map(schegge.map(x => [x.id, { mirabile: false, male: true, testo: this.t('ui.schegge', x) }]));   // il vetro le rimanda a chi colpisce
     return new Map(R.previstoAlleati(this.stato, mossa).map(x => [x.id, { mirabile,
       testo: x.percento ? this.t('ui.benedice', x) : x.cura || x.scudo ? this.t(!x.scudo ? 'ui.soloCura' : x.cura ? 'ui.curaScudo' : 'ui.soloScudo', x) : '' }]));
   }
@@ -451,7 +452,7 @@ class Partita {
   }
   ev_danno(ev) {
     const b = this.attore(ev.id), c = ASPETTO.colori;
-    if (ev.riflesso) this.colpo = { luce: 'fredda' };
+    if (ev.riflesso || ev.schegge) this.colpo = { luce: 'fredda' };
     this.stanza.impatto(b, { ...this.colpo, forte: this.colpo.forte || ev.critico });
     if (ev.assorbito && !ev.valore) this.pannello.numero(b, this.t('ui.scudoPerso', ev), c.scudo);
     else this.pannello.numero(b, `−${ev.valore}${ev.critico ? '!' : ''}`, ev.critico ? c.oro : ev.riflesso ? c.scudo : ev.fuoco || ev.esplosione ? c.marchio : c.testo, ev.critico || this.colpo.forte);
@@ -481,6 +482,11 @@ class Partita {
     if (!ev.cambi.lastre) this.stanza.scossa(4);
     this.pannello.disegna();
     return this.stanza.pausa(D.tempi.stato);
+  }
+  ev_rimbalzo(ev) {
+    this.dico(() => this.t('ui.tornano', { chi: this.elenco(ev.bersagli) }));
+    for (const id of ev.bersagli) { const b = this.attore(id); this.stanza.effetto('frantumi', b.x, b.petto.y); }
+    return this.stanza.pausa(D.tempi.azione);
   }
   ev_vetroSaldato(ev) {
     const b = this.attore(ev.id);
