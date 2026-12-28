@@ -351,6 +351,7 @@ class Schermate extends Phaser.Scene {
         if (massimo > 1) righe.push(this.v('livello', { livello, massimo }));
         if (livello || g.iniziale) righe.push(this.v('ora', { effetti: this.effetti(id, livello) }));
         if (prossimo) righe.push(g.iniziale || livello ? this.v('prossimo', { effetti: this.effetti(id, nuovo) }) : this.effetti(id, nuovo), { testo: this.anteprimaGear(id, nuovo), colore: C.testo });
+        if (prossimo?.sconto) righe.push({ testo: this.v('scontato', { percento: Math.round(prossimo.sconto * 100) }), colore: C.bene });
         if (!g.iniziale) righe.push(this.v('daMettere', { base: p.t('gear.' + R.gearIniziale(eroe, g.slot)) }));
         f.carta({ titolo: `${p.t('gear.' + id)} (${p.t('slot.' + g.slot)})`, righe, spenta: manca > 0, fatta: !prossimo,
           stato: !prossimo ? this.v(massimo > 1 ? 'preso' : 'posseduto') : manca > 0 ? this.v('manca', { prezzo: prossimo.prezzo, manca }) : this.v('compra', prossimo),
