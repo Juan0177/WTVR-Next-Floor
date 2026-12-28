@@ -1,10 +1,13 @@
 /* PANNELLO: tutto ciò che si legge e si tocca. Si ridisegna per intero a ogni cambio: sono poche decine di pezzi. */
 const BARRA_NEMICO = 13;                      // altezza della barra dei nemici: ci sta dentro il numero
+const ALTO_TURNO = 36;                        // un ritratto della barra dei turni, con il numero sotto
 class Pannello extends Mattoni {
   constructor(scena) {
     super(scena, PIANI.pannello);
     this.fondo.setScrollFactor(0);
     this.pezzi.setScrollFactor(0);
+    this.gettoni = scena.add.container(0, 0).setDepth(PIANI.pannello + 2).setScrollFactor(0);   // la barra dei turni: a parte, perché scorre
+    this.scorre = null;                       // lo spostamento in corso sulla barra
     this.nota = new Nota(scena, PIANI.pannello + 10);
     this.nota.fondo.setScrollFactor(0);
     this.nota.pezzi.setScrollFactor(0);
@@ -53,6 +56,7 @@ class Pannello extends Mattoni {
       this.velo.input.enabled = true;
     });
     this.zonaFavore = this.zona(0, 0, 10, 10, () => { this.nota.apri('favore', p); this.velo.input.enabled = true; });
+    this.zonaTurni = this.zona(0, 0, 10, 10, () => { if (!p.turni.length) return; this.nota.apri('turni', p); this.velo.input.enabled = true; });
     this.velo = this.zona(0, 0, 10, 10, () => this.chiudiNota()).setDepth(PIANI.pannello + 20);   // con una spiegazione aperta, un tocco ovunque la chiude
     this.velo.input.enabled = false;
     this.TASTI = [
@@ -72,7 +76,9 @@ class Pannello extends Mattoni {
   disponi() {
     const F = this.scena.formato, { skill: { posti, largo, alto } } = this.comandi(), { grande: [x, y, l, a], piccoli } = this.postiUlti(), M = F.messaggio;
     this.chiudiNota();
+    this.interrompiTurni();
     this.velo.setSize(F.largo, F.alto);
+    this.zonaTurni.setPosition(...F.turni).setSize(this.postoTurno(D.generali.azioniInBarra + 1) - 3, ALTO_TURNO);
     this.zonaMessaggio.setPosition(M.x, M.y - 3).setSize(M.largo, M.righe * 14 + 6);
     this.zoneSkill.forEach((z, i) => z.setPosition(...posti[i]).setSize(largo, alto));
     this.zonaUlti.setPosition(x, y).setSize(l, a);
@@ -85,7 +91,7 @@ class Pannello extends Mattoni {
   }
   // Durante l'introduzione di una zona c'è solo la stanza
   nascondi(si) {
-    for (const o of [this.fondo, this.pezzi]) o.setVisible(!si);
+    for (const o of [this.fondo, this.pezzi, this.gettoni]) o.setVisible(!si);
     if (si) for (const { c, z } of this.targhe.values()) { c.setVisible(false); z.input.enabled = false; }
   }
   chiudiNota() { this.nota.chiudi(); this.velo.input.enabled = false; }
@@ -125,22 +131,77 @@ class Pannello extends Mattoni {
     this.disegnaTarghe();
   }
 
+  // --- Barra dei turni: un gettone per ogni azione, con quanto manca ------
+  postoTurno(i) { return i ? 8 + i * 29 : 0; }
+  gettone({ id, tra }, i, bordo) {
+    const C = ASPETTO.colori, u = this.partita.vista.get(id), l = i ? 26 : 32, g = this.scena.add.graphics(), c = this.scena.add.container(0, 0, [g]);
+    this.scheda(0, 0, l, ALTO_TURNO, this.colore(u), bordo ?? (i ? 0x14111c : C.bordoVivo), g, bordo || !i ? 2 : 1);
+    g.fillStyle(0x14111c); g.fillRect(2, 21, l - 4, 11);
+    g.fillStyle(u.lato === 'eroi' ? C.intesa : C.vitaBassa); g.fillRect(2, ALTO_TURNO - 4, l - 4, 2);
+    const testa = this.ritratto((l - 20) / 2, 2, u), numero = this.scritta(0, 21, '', C.testo);
+    this.pezzi.remove(testa);
+    c.add([testa, numero]);
+    if (!i) { const o = this.icona(l - 2, 10, 'turno'); this.pezzi.remove(o); c.add(o); }
+    c.segna = v => { const s = String(Math.round(v)); if (numero.text !== s) numero.setText(s).setX(Math.floor((l - this.larga(s)) / 2) + 1); };
+    c.segna(tra);
+    this.gettoni.add(c);
+    return c;
+  }
   disegnaTurni() {
-    const p = this.partita, C = ASPETTO.colori, { ordine } = p, F = this.scena.formato, [tx, ty] = F.turni;
-    if (!ordine.length) return;
-    ordine.forEach((id, i) => {
-      const u = p.vista.get(id), x = tx + (i ? 8 + i * 29 : 0), l = i ? 26 : 32;
-      this.scheda(x, ty, l, l, this.colore(u), i ? 0x14111c : C.bordoVivo, this.fondo, i ? 1 : 2);
-      this.ritratto(x + (l - 20) / 2, ty + (l - 20) / 2, u);
-      this.fondo.fillStyle(u.lato === 'eroi' ? C.intesa : C.vitaBassa);
-      this.fondo.fillRect(x + 2, ty + l - 3, l - 4, 2);
-      if (!i) this.icona(x + l - 2, ty + 10, 'turno');
+    const [tx, ty] = this.scena.formato.turni;
+    if (this.scorre) return;                  // i gettoni si stanno muovendo: li ridisegna chi li muove
+    this.gettoni.removeAll(true);
+    this.partita.turni.forEach((t, i) => this.gettone(t, i).setPosition(tx + this.postoTurno(i), ty));
+    if (this.gettoni.length) this.gettoni.bringToTop(this.gettoni.getAt(0));   // la sua freccia sta sopra al ritratto dopo
+  }
+  /* Da una barra all'altra. La seconda azione di qualcuno resta la sua seconda azione: ogni gettone va dal posto vecchio al nuovo.
+     Chi ha cambiato turno passa sopra agli altri. Gli altri che escono o entrano in fondo restano fermi sotto, finché li copre o li scopre chi scorre. */
+  preparaTurni(prima, { id, tipo, turni }) {
+    const conta = barra => { const n = {}; return barra.map(t => ({ ...t, chiave: `${t.id} ${n[t.id] = (n[t.id] || 0) + 1}` })); };
+    const vecchi = conta(prima), nuovi = conta(turni), fuori = turni.length, bordo = ASPETTO.colori[tipo === 'ritardo' ? 'male' : 'bene'];
+    const chi = nuovi.filter(t => t.id === id).map(t => t.tra - vecchi.find(v => v.chiave === t.chiave)?.tra), salto = chi.find(d => d) || 0;   // di quanto si è spostato, per chi entra o esce dalla barra
+    const passi = [...new Set([...vecchi, ...nuovi].map(t => t.chiave))].map(chiave => {
+      const a = vecchi.findIndex(t => t.chiave === chiave), b = nuovi.findIndex(t => t.chiave === chiave), v = vecchi[a], n = nuovi[b], suo = (v || n).id === id;
+      const da = v ? a : suo ? fuori : b, verso = n ? b : suo ? fuori : a;
+      return { t: v || n, da, verso, suo: suo && (da !== verso || v?.tra !== n?.tra), resta: !!(v && n), tra: [v ? v.tra : n.tra - (suo ? salto : 0), n ? n.tra : v.tra + (suo ? salto : 0)] };
     });
+    this.interrompiTurni();
+    this.gettoni.removeAll(true);
+    passi.sort((x, y) => x.suo - y.suo || !x.verso - !y.verso || x.resta - y.resta);
+    for (const p of passi) p.c = this.gettone(p.t, p.verso, p.suo ? bordo : undefined);
+    this.scorre = { passi, urto: tipo === 'ritardo' ? 8 : -8 };
+    this.muoviTurni(0);
+  }
+  muoviTurni(k) {
+    const [tx, ty] = this.scena.formato.turni, onda = Math.sin(Math.PI * k);
+    for (const { c, da, verso, suo, tra } of this.scorre.passi) {
+      const [x, X] = [da, verso].map(i => this.postoTurno(i)), urto = suo && da === verso ? this.scorre.urto * onda : 0;   // non scavalca nessuno: una spinta e torna
+      c.setPosition(tx + Math.round(x + (X - x) * k + urto), ty + (suo ? Math.round(6 * onda) : 0));
+      c.segna(tra[0] + (tra[1] - tra[0]) * k);
+    }
+  }
+  async scorriTurni() {
+    const mio = this.scorre;
+    if (!mio) return;
+    await new Promise(fine => {
+      mio.fine = fine;
+      mio.moto = this.scena.tweens.addCounter({ from: 0, to: 1, duration: D.tempi.spostamento / this.scena.rapidita, ease: 'Sine.easeInOut', onUpdate: m => this.scorre === mio && this.muoviTurni(m.getValue()), onComplete: fine });
+    });
+    if (this.scorre !== mio) return;
+    this.scorre = null;
+    this.disegnaTurni();
+  }
+  // Se cambia la schermata a metà, la barra salta subito al suo stato finale
+  interrompiTurni() {
+    const { moto, fine } = this.scorre || {};
+    this.scorre = null;
+    moto?.remove();
+    fine?.();
   }
   disegnaPiano() {
     const p = this.partita, C = ASPETTO.colori, F = this.scena.formato, [x, y] = F.round, { piano, buff } = p.stato;
     const { regione } = p.stato, testi = [[`${p.t(`regioni.${regione}.breve`)} ${piano}/${R.pianiDi(regione).length}`, C.testo]];
-    if (p.ordine.length) testi.push(p.furia > 1 ? [`${p.round}: ${p.t('ui.furiaBreve', { molt: p.furia })}`, C.male] : [p.t('ui.round', { round: p.round }), C.tenue]);
+    if (p.turni.length) testi.push(p.furia > 1 ? [`${p.round}: ${p.t('ui.furiaBreve', { molt: p.furia })}`, C.male] : [p.t('ui.round', { round: p.round }), C.tenue]);
     this.scheda(x, y, testi.reduce((t, [s]) => t + this.larga(s) + 8, 4), 20, C.fondo, C.bordo);
     testi.reduce((xx, [s, c]) => { this.testo(xx, y + 4, s, c); return xx + this.larga(s) + 8; }, x + 6);
     const [bx, by, bl, ba] = F.buff, nome = p.t('ui.buff', { numero: buff.length }), l = this.larga(nome) + 18;
@@ -346,14 +407,23 @@ class Pannello extends Mattoni {
       g.fillRect(sx < 0 ? -m : m - 2, d > 0 ? yy : yy - 6, 2, 8);
     }
   }
+  // Una freccia con il numero di posti: verso destra chi indietreggia sulla barra dei turni, verso sinistra chi avanza
+  largaFreccia({ posti }) { return 12 + this.larga(String(posti)); }
+  freccia(g, su, x, y, { verso, posti }) {
+    const C = ASPETTO.colori, colore = !posti ? C.tenue : verso > 0 ? C.male : C.bene;
+    g.fillStyle(colore);
+    for (const [dx, dy, l, a] of [[0, 3, 5, 3], [5, 0, 1, 9], [6, 1, 1, 7], [7, 2, 1, 5], [8, 3, 1, 3], [9, 4, 1, 1]]) g.fillRect(verso > 0 ? x + dx : x + 10 - dx - l, y + dy, l, a);
+    su(x + 12, y, String(posti), colore);
+  }
   targaEroe(u, { g }, su, alta) {
-    const p = this.partita, C = ASPETTO.colori, aiuto = p.aiuti().get(u.id);
+    const p = this.partita, C = ASPETTO.colori, aiuto = p.aiuti().get(u.id), mosso = p.spostamenti().get(u.id);
     if (aiuto?.mirabile) this.angoli(g, alta, 17);
-    const testo = aiuto?.testo || (p.inPericolo.has(u.id) && !p.occupato ? p.t('stati.rischio') : this.sfidato(u.id) ? p.t('stati.sfidato') : '');
-    if (!testo) return;
-    const l = this.larga(testo) + 10;
-    this.scheda(-Math.ceil(l / 2), -alta - 22, l, 16, aiuto && !aiuto.male ? C.fatta : C.pericolo, aiuto && !aiuto.male ? C.bene : C.male, g);
-    su(-Math.ceil(l / 2) + 5, -alta - 19, testo, aiuto && !aiuto.male ? C.bene : C.testo);
+    const testo = aiuto?.testo || (mosso ? '' : p.inPericolo.has(u.id) && !p.occupato ? p.t('stati.rischio') : this.sfidato(u.id) ? p.t('stati.sfidato') : '');
+    if (!testo && !mosso) return;
+    const lt = testo ? this.larga(testo) : 0, stacco = testo && mosso ? 5 : 0, l = lt + stacco + (mosso ? this.largaFreccia(mosso) : 0) + 10, x = -Math.ceil(l / 2), buono = mosso || (aiuto && !aiuto.male);
+    this.scheda(x, -alta - 22, l, 16, buono ? C.fatta : C.pericolo, buono ? C.bene : C.male, g);
+    if (testo) su(x + 5, -alta - 19, testo, buono ? C.bene : C.testo);
+    if (mosso) this.freccia(g, su, x + 5 + lt + stacco, -alta - 19, mosso);
   }
   // Restituisce il riquadro occupato da nome e vita, in punti della stanza
   targaNemico({ n, u, t: { c, g }, su, attore, alta }, mirando) {
@@ -367,11 +437,12 @@ class Pannello extends Mattoni {
     const pv = String(u.pv), xp = -Math.floor(this.larga(pv) / 2);   // la vita si legge sulla barra, con un bordo scuro che la stacca da ogni colore
     for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) su(xp + dx, y + 2 + dy, pv, 0x14111c);
     su(xp, y + 2, pv, C.testo);
-    const vita = mirato && !mossaDi(p.mostrata).molt ? p.t('stati.braci', { braci: R.braciDopo(p.stato, p.mostrata, n) }) : mirato ? p.t(R.rimbalzo(p.stato, p.mostrata, [n]).length ? 'grafica.subiraSchegge' : 'ui.subira', { danno: previsto }) : p.nome(n.id), lv = this.larga(vita) + 8, [da, fino] = this.bordi();
+    const vita = mirato && !mossaDi(p.mostrata).molt ? p.t('stati.braci', { braci: R.braciDopo(p.stato, p.mostrata, n) }) : mirato ? p.t(R.rimbalzo(p.stato, p.mostrata, [n]).length ? 'grafica.subiraSchegge' : 'ui.subira', { danno: previsto }) : p.nome(n.id), mosso = p.spostamenti().get(n.id), lt = this.larga(vita) + 8, lv = lt + (mosso ? this.largaFreccia(mosso) + 3 : 0), [da, fino] = this.bordi();
     const xv = Math.max(da, Math.min(fino - lv, attore.casa.x - Math.ceil(lv / 2))) - attore.casa.x;   // il nome non esce mai dallo schermo
     y -= 16;
     g.fillStyle(C.fondo); g.fillRect(xv, y, lv, 14);
     su(xv + 4, y + 2, vita, mirato ? C.oro : C.testo);
+    if (mosso) this.freccia(g, su, xv + lt, y + 2, mosso);
     if (mirato) this.angoli(g, alta, attore.a.fianco);
     c.setAlpha(mirando && !mirato ? 0.45 : 1);
 
@@ -423,14 +494,17 @@ class Pannello extends Mattoni {
     else if (i.tipo === 'cura') righe.push([`+${i.cura}`, C.bene]);
     else if (i.tipo === 'acclama') righe.push([p.t('ui.favoreMeno', { favore: segno(i.favore) }), C.calore]);
     else if (i.tipo === 'sfida') righe.push([a(i.bersaglio), C.male]);
-    if (i.ritarda) righe.push([p.t('ui.ritarda'), C.scudo]);
+    if (i.ritarda) {                          // con più bersagli, il più spostato
+      const posti = (i.colpi || []).map(c => c.posti).filter(x => x !== undefined);
+      righe.push([p.t('ui.ritarda'), C.scudo, posti.length && { verso: 1, posti: Math.max(...posti) }]);
+    }
     if (i.pubblico) righe.push([p.t('ui.pubblicoDecide'), C.calore]);
     if (i.rotte) righe.push([p.t('ui.rotteDecidono'), C.scudo]);
     if (i.scaldaSe) righe.push([p.t('ui.calorePiu', { livelli: i.scaldaSe }), C.calore]);
     if (i.sfoga) righe.push([p.t('ui.sfoga'), C.calore]);
     if (i.riflesso) righe.push([p.t('grafica.riflette', { danno: i.riflesso }), C.scudo]);
     if (i.alPostoDi) righe.push([p.t('ui.protegge', { chi: p.nome(i.alPostoDi) }), C.tenue]);
-    const l = Math.max(...righe.map(r => this.larga(r[0]))) + 28, h = righe.length * 13 + 5;
+    const l = Math.max(...righe.map(r => this.larga(r[0]) + (r[2] ? this.largaFreccia(r[2]) + 5 : 0))) + 28, h = righe.length * 13 + 5;
 
     const [sinistra, destra] = this.bordi(), { x: cx, y: cy } = attore.casa, cima = F.inquadra[1] + F.cima + (F.cima ? (R.conPubblico(p.stato) ? 30 : 4) : 38);
     const libero = r => presi.every(q => r[0] + r[2] + 2 <= q[0] || q[0] + q[2] + 2 <= r[0] || r[1] + r[3] + 2 <= q[1] || q[1] + q[3] + 2 <= r[1]);
@@ -448,7 +522,10 @@ class Pannello extends Mattoni {
     this.scheda(x, y, l, h, C.scheda, i.cade ? C.male : C.bordo, g, i.cade ? 2 : 1);
     const icona = i.tipo === 'scalda' || i.sfoga ? 'calore' : i.tipo === 'colpo' ? aspettoDi(n.tipo).icona || aspettoDi(n.tipo).modo : i.tipo === 'cura' ? 'cura' : i.tipo === 'carica' ? 'carica' : i.tipo === 'acclama' ? 'pubblico' : i.tipo === 'sfida' ? 'sfida' : i.tipo === 'salda' ? 'vetro' : 'altro';
     pezzi.add(this.scena.add.image(x + 5, y + Math.floor(h / 2) - 6, ASPETTO.icone.foglio, ASPETTO.icone.nomi.indexOf(icona)).setOrigin(0));
-    righe.forEach(([testo, colore], k) => su(x + 22, y + 4 + k * 13, testo, colore));
+    righe.forEach(([testo, colore, mosso], k) => {
+      su(x + 22, y + 4 + k * 13, testo, colore);
+      if (mosso) this.freccia(g, su, x + 27 + this.larga(testo), y + 4 + k * 13, mosso);
+    });
   }
   segui() {
     for (const [id, t] of this.targhe) {

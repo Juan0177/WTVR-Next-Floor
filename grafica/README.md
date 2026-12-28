@@ -53,6 +53,14 @@ La prima volta che si entra in una zona dal piano 1 c'è una breve scena: la sta
 
 Chi parla e quando compare la sagoma è in `introduzioni` dentro `aspetto.js`, le frasi in `introduzioni` dentro `testi.js`, nello stesso ordine. Se un compagno non è venuto la sua battuta la dice Jane, con le parole di `introduzioniSenza` se ci sono. Una zona senza questa voce comincia subito con lo scontro.
 
+## La barra dei turni
+
+Il numero sotto a ogni ritratto dice quanto manca a quel turno: 100 è un round intero. Toccando la barra si legge la spiegazione (`turni` nel `glossario` di `testi.js`).
+
+Quando una mossa ritarda o anticipa qualcuno, il suo ritratto scorre fino al posto nuovo, con il bordo rosso se va indietro e verde se viene avanti, e il numero cambia mentre si muove. Se non scavalca nessuno dà solo una spinta e torna. Gli eventi `ritardo` e `anticipo` portano con sé la barra di quel momento (`turni`, da `barraTurni` nelle regole); la durata è `spostamento` in `tempi`, dentro `DATI`.
+
+Prima di usare la mossa, accanto al danno o all'aiuto previsto una freccia dice di quanti posti si sposterebbe ognuno (`spostamentiPrevisti`): rossa verso destra se indietreggia, verde verso sinistra se avanza, grigia con 0 se non scavalca nessuno. C'è anche nelle intenzioni dei nemici che ritardano.
+
 ## La scelta della zona
 
 Alla porta della torre, quando c'è qualcosa da scegliere. A sinistra c'è la torre, con un piano per ogni zona aperta, dal basso; sopra continua, buia. A destra si legge che cosa c'è in quella zona e si scelgono compagni e ulti. Si entra solo con il pulsante in basso.

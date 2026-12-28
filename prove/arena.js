@@ -263,7 +263,7 @@ test('intenzioni esatte in run intere nell\'Arena', () => {
       const u = R.ultiAutomatica(s);
       if (u) { R.lanciaUlti(s, u.ulti, u.bersaglio); continue; }
       if (s.fase === 'azione') { const m = seme % 3 ? R.sceltaAutomatica(s) : { skill: DATI.personaggi[s.attore].skill[0], bersaglio: R.vivi(s.nemici)[0].id }; R.esegui(s, m.skill, m.bersaglio); continue; }
-      const previste = R.previsioni(s), prima = s.favore, ev = R.avanza(s), k = ev.findIndex(e => e.tipo === 'azioneNemico');
+      const previste = R.previsioni(s), prima = s.favore, barra = R.barraTurni(s), ev = R.avanza(s), k = ev.findIndex(e => e.tipo === 'azioneNemico');
       assert.ok(Math.abs(s.favore) <= F.massimo);
       if (k < 0) continue;
       const p = previste[ev[k].id], dopo = ev.slice(k);
@@ -276,9 +276,15 @@ test('intenzioni esatte in run intere nell\'Arena', () => {
       for (const c of p.colpi) {
         const danno = dopo.find(e => e.tipo === 'danno' && e.id === c.id), cade = dopo.some(e => e.tipo === 'morte' && e.id === c.id);
         assert.deepEqual([c.danno, c.assorbito, c.cade], [danno.valore, danno.assorbito, cade]);
+        const ritardo = dopo.find(e => e.tipo === 'ritardo' && e.id === c.id);   // la freccia: di quanti posti indietreggia
+        assert.equal(!!ritardo, c.posti !== undefined);
+        if (!ritardo) continue;
+        const [da, verso] = [barra, ritardo.turni].map(b => b.slice(1).findIndex(t => t.id === c.id));
+        if (da >= 0 && verso >= 0) { assert.equal(c.posti, verso - da); visti.spostati = (visti.spostati || 0) + 1; }
       }
     }
   }
+  assert.ok(visti.spostati > 20, `${visti.spostati}`);
   for (const a of ['attacco', 'acclama', 'aizza', 'rete', 'balzo', 'mazzata', 'bordata', 'sfida', 'duello', 'annuncio', 'verdetto']) assert.ok(visti[a] > 20, `${a}: ${visti[a]}`);
 });
 

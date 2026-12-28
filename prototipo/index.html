@@ -710,7 +710,7 @@ const DATI = {
   versioneSalvataggio: 12,
 
   // Tempi delle animazioni in millisecondi (con x2 si dimezzano)
-  tempi: { turno: 260, azione: 420, danno: 380, stato: 200, morte: 320, autoPausa: 350, moltiplicatoreVeloce: 2 },
+  tempi: { turno: 260, azione: 420, danno: 380, stato: 200, spostamento: 520, morte: 320, autoPausa: 350, moltiplicatoreVeloce: 2 },
 };
 </script>
 
@@ -1694,19 +1694,36 @@ function creaRegole(D) {
   }
 
   const prossimaAttesa = u => (u.ancora ? 0 : intervallo(u));   // dopo il suo turno
-  function prossimeAzioni(s, quante = G.azioniInBarra) {
-    const copia = [...vivi(s.eroi), ...vivi(s.nemici)].map(u => ({
-      id: u.id, intervallo: intervallo(u),
-      attesa: u.id === s.attore ? prossimaAttesa(u) : u.attesa,
-    }));
-    const ordine = [];
+  // tra: quanto manca al turno, contando da adesso. 100 = un round intero
+  const inFila = s => [...vivi(s.eroi), ...vivi(s.nemici)].map(u => ({
+    id: u.id, intervallo: intervallo(u),
+    attesa: u.id === s.attore ? prossimaAttesa(u) : u.attesa,
+  }));
+  function prossimiTurni(s, quante) {
+    const copia = inFila(s), ordine = [];
     while (copia.length && ordine.length < quante) {
       const u = primo(copia);
-      ordine.push(u.id);
+      ordine.push({ id: u.id, tra: u.attesa });
       u.attesa += u.intervallo;
     }
     return ordine;
   }
+  const prossimeAzioni = (s, quante = G.azioniInBarra) => prossimiTurni(s, quante).map(t => t.id);
+  // La barra dei turni: chi agisce ora, se c'è, e chi viene dopo
+  const barraTurni = s => (s.attore ? [{ id: s.attore, tra: 0 }, ...prossimiTurni(s, G.azioniInBarra)] : prossimiTurni(s, G.azioniInBarra + 1));
+  // Quanti turni vengono prima del prossimo di id
+  function posto(fila, id) {
+    const copia = fila.map(u => ({ ...u }));
+    for (let i = 0; ; i++) {
+      const u = primo(copia);
+      if (u.id === id) return i;
+      u.attesa += u.intervallo;
+    }
+  }
+  // Di quanti posti si sposta id se le attese cambiano così: positivo se indietreggia
+  const postiPersi = (fila, id, cambiata) => posto(fila.map(u => ({ ...u, attesa: cambiata(u) })), id) - posto(fila, id);
+  // Il turno di u si è spostato: con l'evento parte la barra com'è subito dopo
+  const spostato = (s, ev, tipo, u) => ev.push({ tipo, id: u.id, turni: barraTurni(s) });
 
   // Fa agire la prossima unità; si ferma quando tocca a uno del party
   function avanza(s) {
@@ -1936,6 +1953,19 @@ function creaRegole(D) {
   const dannoPrevisto = (s, idSkill, b) =>
     Math.round(dannoSkill(s, unita(s, D.ulti[idSkill]?.di ?? s.attore), idSkill, b) * riduzione(s, b));
 
+  const ritardoDi = (s, idSkill) => (mossa(idSkill).ritardo || 0) + (idSkill === 'pugno' ? nodo(s, 'pugnoPesante', 'ritardo', 0) : idSkill === 'frecciaGelida' ? nodo(s, 'geloProfondo', 'ritardo', 0) : 0);
+  const anticipata = (attesa, giro) => Math.max(0, attesa - giro * D.nodi.primaTu.anticipa);
+  // Di quanti posti una mossa sposterebbe ognuno sulla barra dei turni: [{ id, verso, posti }]. verso: 1 indietro, −1 avanti
+  function spostamentiPrevisti(s, idSkill) {
+    const k = mossa(idSkill), ritardo = ritardoDi(s, idSkill), anticipa = k.subito || (k.benedice && haNodo(s, 'primaTu'));
+    if (!ritardo && !anticipa) return [];
+    const cadono = new Set(ritardo ? bersagliValidi(s, idSkill).filter(b => dannoPrevisto(s, idSkill, b) >= b.pv).map(b => b.id) : []);
+    const bersagli = bersagliValidi(s, idSkill).filter(b => !cadono.has(b.id)), insieme = k.subito || colpisceTutti(s, idSkill);
+    const fila = inFila(s).filter(u => !insieme || !cadono.has(u.id)), nuova = u => (ritardo ? u.attesa + ritardo : k.subito ? 0 : anticipata(u.attesa, u.intervallo));
+    return bersagli.map(b => ({ id: b.id, verso: ritardo ? 1 : -1,
+      posti: Math.abs(postiPersi(fila, b.id, u => (u.id === b.id || (insieme && bersagli.some(x => x.id === u.id)) ? nuova(u) : u.attesa))) }));
+  }
+
   // Quello che una mossa farebbe agli alleati: [{ id, cura, scudo } oppure { id, percento }]
   function previstoAlleati(s, idSkill) {
     const k = mossa(idSkill);
@@ -2095,8 +2125,8 @@ function creaRegole(D) {
       if (k.cura && eraGrave) cambiaPunti(s, ev, nodo(s, 'curaPunto', 'punti', 0));
       if (k.benedice) cambia(ev, b, { benedetto: usiBenedizione(s) });
       if (k.benedice && haNodo(s, 'primaTu')) {
-        b.attesa = Math.max(0, b.attesa - intervallo(b) * D.nodi.primaTu.anticipa);
-        ev.push({ tipo: 'anticipo', id: b.id });
+        b.attesa = anticipata(b.attesa, intervallo(b));
+        spostato(s, ev, 'anticipo', b);
       }
       if (k.para) cambia(ev, b, { granito: usiGranito(s) });
       if (k.apposta) cambia(ev, b, { agguato: usiAgguato });
@@ -2134,8 +2164,8 @@ function creaRegole(D) {
         cambia(ev, b, { calore: b.calore - tolto });
         if (ha(s, 'vapore') && ferito) curaConGrazia(s, ev, ferito, tolto * valore(s, 'vapore').cura);
       }
-      const ritardo = (k.ritardo || 0) + (idSkill === 'pugno' ? nodo(s, 'pugnoPesante', 'ritardo', 0) : idSkill === 'frecciaGelida' ? nodo(s, 'geloProfondo', 'ritardo', 0) : 0);
-      if (ritardo) { b.attesa += ritardo; ev.push({ tipo: 'ritardo', id: b.id }); }
+      const ritardo = ritardoDi(s, idSkill);
+      if (ritardo) { b.attesa += ritardo; spostato(s, ev, 'ritardo', b); }
     }
     if (k.insieme && compagno(s).pv > 0) {       // se il bersaglio è già caduto, il compagno colpisce il più debole
       const c = compagno(s), b = bersagli[0].pv > 0 ? bersagli[0] : vivi(s.nemici).sort((x, y) => x.pv - y.pv)[0];
@@ -2201,8 +2231,10 @@ function creaRegole(D) {
     }
     if (k.colpiCoppia) for (const e of bersagli) cambia(ev, e, { schiena: k.colpiCoppia });
     if (k.subito) for (const e of bersagli) {
+      if (e.id === s.attore ? e.ancora : e.attesa <= EPS) continue;
       if (e.id === s.attore) cambia(ev, e, { ancora: 1 });   // sta già agendo: il turno in più viene dopo questo
       else e.attesa = 0;
+      spostato(s, ev, 'anticipo', e);
     }
     if (ha(s, 'curaCombinata')) for (const e of vivi(coppia(s))) cura(ev, e, valore(s, 'curaCombinata').cura);
     if (k.combinata && ha(s, 'granFinale') && s.favore > 0) {   // il favore è stato speso: niente applausi per la ulti
@@ -2314,6 +2346,15 @@ function creaRegole(D) {
   // Il danno è quello tolto alla vita, assorbito quello che ferma lo scudo; cade: il bersaglio può cadere.
   // colpi: una voce per ogni bersaglio. Fuori da colpi, bersaglio e danno sono quelli del colpo più grave.
   // La Guardia si ricarica al turno di John
+  // La fila come sarà quando toccherà a id, contando da quel momento
+  function filaAlTurnoDi(s, id) {
+    const fila = inFila(s);
+    for (let u = primo(fila); ; u = primo(fila)) {
+      const adesso = u.attesa;
+      u.attesa += u.intervallo;
+      if (u.id === id) return fila.map(x => ({ ...x, attesa: x.attesa - adesso }));
+    }
+  }
   function previsioni(s) {
     const finto = { ...s, eroi: s.eroi.map(e => ({ ...e })), nemici: s.nemici.map(n => ({ ...n })) }, lui = unita(finto, 'lui'), esiti = {}, iniziati = new Set([s.attore]);
     const calore = Object.fromEntries(s.nemici.map(n => [n.id, n.calore]));
@@ -2358,11 +2399,13 @@ function creaRegole(D) {
         const protegge = !a.tutti && mira.id === 'lei' && lui.pv > 0 && lui.guardia > 0;
         const bruciato = brucia(n) && dopoBruciato(s, n).pv <= 0;   // muore prima di colpire
         const colpiti = a.tutti ? tutti : [protegge ? lui : mira], spalla = !bruciato && risponde(finto, colpiti) && diRuolo(finto, 'spalla'), meno = smorzato(finto, colpiti);
+        const fila = a.ritarda && !bruciato && filaAlTurnoDi(finto, n.id);
         const colpi = colpiti.map(b => {
           const { danno, riflesso } = impatto(s, b, Math.round(dannoNemico(finto, { ...n, braci: resta }, a, b, protegge, s.tempo + n.attesa) * meno));
           const { assorbito, perso, pv } = colpito(s, b, danno);
           const colpo = { id: b.id, danno: perso, assorbito, riflesso: pv > 0 || secondaVita ? riflesso : 0, cade: !bruciato && pv <= 0 && !secondaVita };
           if (bruciato) return colpo;
+          if (fila && pv > 0) colpo.posti = Math.abs(postiPersi(fila, b.id, u => u.attesa + (u.id === b.id ? a.ritarda : 0)));   // di quanti posti indietreggia
           Object.assign(b, { pv, scudo: b.scudo - assorbito, granito: Math.max(0, b.granito - 1), schiena: Math.max(0, b.schiena - 1), attesa: b.attesa + (a.ritarda || 0) });
           if (pv <= 0 && secondaVita) {
             secondaVita = false;
@@ -2456,7 +2499,7 @@ function creaRegole(D) {
       if (b.pv > 0) { riflesso += colpo.riflesso; rompe ||= !!colpo.rompe; }
       cambiaEnergiaPropria(ev, b, G.energiaPropria.colpo);
       if (protagonista(b)) cambiaEnergia(s, ev, G.energiaColpoSubito);
-      if (a.ritarda && b.pv > 0) { b.attesa += a.ritarda; ev.push({ tipo: 'ritardo', id: b.id }); }
+      if (a.ritarda && b.pv > 0) { b.attesa += a.ritarda; spostato(s, ev, 'ritardo', b); }
     }
     if (a.rubaPunti) cambiaPunti(s, ev, -a.rubaPunti);
     if (attirato && ha(s, 'calamita')) cambiaEnergia(s, ev, valore(s, 'calamita').energia);
@@ -2984,8 +3027,8 @@ function creaRegole(D) {
   return { nuoviProgressi, squadra, squadraPiena, postiCompagni, disponibile, reclutaInArrivo, accogli, scegliRecluta, lasciaRecluta, runDiProva, compagno, coppia, previsioni, inPericolo, costoDi, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, portaGear, lastreMassime, livelloMassimo, livelloInVendita, prossimoLivello, livelloParty, mancaLivello, forgiaAperta, criticoDi, prossimaTempra, tempra, compra, equipaggia, rami, ramo, nodiVisibili, nodoPrecedente, nodoAperto, sbloccabile, sblocca, valoreNodi, rimborsa,
            iniziaRun, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, qualeTesto, valoriNodo, unici, uniciDi, uniciPresi,
            pianiDi, pianoAttuale, regioneAperta, regioniAperte,
-           nuovaRun, riposa, potenziabili, intesaMassima, avanza, esegui, lanciaUlti, bloccoUlti, ultiDi, ultiAperte, scegliUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, intenzione, blocco,
-           bersagliValidi, colpisceTutti, dannoPrevisto, rimbalzo, rovente, puntiMassimi, conPubblico, annoia, round, furia, roundTotali,
+           nuovaRun, riposa, potenziabili, intesaMassima, avanza, esegui, lanciaUlti, bloccoUlti, ultiDi, ultiAperte, scegliUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, barraTurni, intenzione, blocco,
+           bersagliValidi, colpisceTutti, dannoPrevisto, spostamentiPrevisti, rimbalzo, rovente, puntiMassimi, conPubblico, annoia, round, furia, roundTotali,
            valoriSkill, valoriPassiva, valoriUlti, valoriBuff, fuocoDanno, valoriBraci, braciDopo, dannoBraci, dannoBruciando, unita, vivi };
 }
 const Regole = creaRegole(DATI);
