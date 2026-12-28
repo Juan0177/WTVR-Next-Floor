@@ -3,7 +3,7 @@
 class Autosave {
   // stato: 'spento', 'collego', 'attivo', 'scaduto', 'errore' (riprova da solo), 'bloccato', 'ignoto', 'scegli'
   constructor(partita) {
-    Object.assign(this, { partita, stato: 'spento', quando: null, timer: 0, invio: false, trovato: null, ultimo: null });
+    Object.assign(this, { partita, stato: 'spento', quando: null, timer: 0, invio: false, trovato: null, ultimo: null, giro: 0 });
     this.drive = GOOGLE_ID_CLIENT && (location.protocol === 'https:' || location.hostname === 'localhost') ? creaDrive(GOOGLE_ID_CLIENT) : null;
     if (!this.drive) return;
     this.ultimo = Salvataggio.leggiDrive();   // { md5, testo }: l'ultimo testo uguale qui e su Drive, per capire quale dei due è cambiato
@@ -16,6 +16,13 @@ class Autosave {
     this.quando = new Date();
     Salvataggio.segnaDrive(x);
   }
+  // Una partita nuova non deve coprire quella su Drive: al prossimo collegamento si sceglie quale tenere
+  scollega() {
+    if (!this.drive) return;
+    clearTimeout(this.timer);
+    Object.assign(this, { giro: this.giro + 1, timer: 0, stato: 'spento', ultimo: null, quando: null, trovato: null });   // giro: chi aspettava Drive si ferma
+    Salvataggio.segnaDrive(null);
+  }
   cambia(stato) {
     this.stato = stato;
     const { schermate } = this.partita;
@@ -25,11 +32,12 @@ class Autosave {
   // Va chiamata subito dopo il tocco, o il browser blocca la finestra di Google
   async collega() {
     if (this.stato === 'collego') return;
-    const { partita: p } = this, { schermate } = p, accesso = this.drive.accedi();
+    const { partita: p, giro } = this, { schermate } = p, accesso = this.drive.accedi();
     this.cambia('collego');
     try {
       await accesso;
       const remoto = await this.drive.leggi(), qui = p.testoSalvataggio();
+      if (giro !== this.giro) return;
       if (!remoto?.testo || remoto.testo === qui || remoto.md5 === this.ultimo?.md5) {
         if (remoto) this.segna(remoto); else this.ultimo = null;
         this.cambia('attivo');
@@ -43,7 +51,7 @@ class Autosave {
       if (vuoto || qui === this.ultimo?.testo) return this.tieniDrive();   // qui non c'è nulla da perdere
       this.stato = 'scegli';
       schermate.vai('scegliDrive');
-    } catch (e) { this.cambia({ bloccato: 'bloccato', scaduto: 'scaduto' }[e.tipo] || 'errore'); }
+    } catch (e) { if (giro === this.giro) this.cambia({ bloccato: 'bloccato', scaduto: 'scaduto' }[e.tipo] || 'errore'); }
   }
   tieniDrive() {
     const { letto, remoto } = this.trovato;
@@ -68,17 +76,20 @@ class Autosave {
     clearTimeout(this.timer);
     this.timer = 0;
     if (this.invio) return this.programma();
-    const testo = this.partita.testoSalvataggio();
+    const { giro } = this, testo = this.partita.testoSalvataggio();
     if (testo === this.ultimo?.testo) return;
     this.invio = true;
     try {
       // se un altro dispositivo ha salvato nel frattempo, non si copre: si chiede quale tenere
-      if ((await this.drive.impronta()) !== (this.ultimo?.md5 ?? null)) this.cambia('scegli');
-      else {
-        this.segna({ md5: await this.drive.scrivi(testo), testo });
-        this.cambia('attivo');
+      const impronta = await this.drive.impronta();
+      if (giro === this.giro) {
+        if (impronta !== (this.ultimo?.md5 ?? null)) this.cambia('scegli');
+        else {
+          const md5 = await this.drive.scrivi(testo);
+          if (giro === this.giro) { this.segna({ md5, testo }); this.cambia('attivo'); }
+        }
       }
-    } catch (e) { this.cambia(e.tipo === 'scaduto' ? 'scaduto' : 'errore'); }
+    } catch (e) { if (giro === this.giro) this.cambia(e.tipo === 'scaduto' ? 'scaduto' : 'errore'); }
     this.invio = false;
     if (testo !== this.partita.testoSalvataggio()) this.programma();
   }

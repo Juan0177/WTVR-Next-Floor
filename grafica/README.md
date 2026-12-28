@@ -6,6 +6,16 @@ Numeri, testi e regole arrivano da `prototipo/index.html`, senza differenze.
 
 Riempie lo schermo, in orizzontale e in verticale: il formato si sceglie dalla forma della finestra e cambia girando il telefono, anche a scontro in corso. L'ingrandimento è il numero intero più grande con cui ci stanno le misure minime (640x360 o 360x640); lo spazio che avanza lo prende la schermata, che mostra più stanza e più borgo. Le due disposizioni sono in `formati`, dentro `aspetto.js`: ricevono lo spazio vero e dicono dove sta ogni cosa. Per questo gli sfondi sono più grandi della stanza di base (408 pixel in più in alto, 400 per lato).
 
+## La schermata del titolo
+
+È la prima cosa che si vede. I pulsanti si scelgono con un tocco, con il mouse o con le frecce e Invio.
+
+- Continua: c'è solo se si è già giocato. Riporta allo scontro lasciato a metà, altrimenti al villaggio.
+- Nuova partita: riparte da zero, tranne la lingua. Se ci sono progressi chiede conferma e propone di salvarli su file. Scollega Google Drive, così il salvataggio che sta lì non viene coperto.
+- Impostazioni: file di salvataggio, Google Drive, lingua, schermo intero.
+
+Dal Menu del villaggio si torna al titolo.
+
 ## Il borgo
 
 Si cammina con la croce sullo schermo, toccando il punto in cui si vuole andare, o con le frecce della tastiera (WASD va bene lo stesso). A, Spazio o Invio parlano e usano le cose; Esc apre il menu. La croce e il pulsante A ci sono solo dove si gioca con le dita: da PC non si vedono. Dopo qualche passo di fila si corre. I compagni seguono il protagonista scelto.
@@ -30,13 +40,14 @@ Le mappe sono lettere in `mappe.js`, una per casella. Le frasi degli abitanti so
 | `testi.js` | I pochi testi nuovi, aggiunti a `TESTI` in inglese e italiano |
 | `mappe.js` | Borgo, negozio e casa: terreno, oggetti, abitanti, porte e luci |
 | `borgo.js` | Camminare, parlare, entrare nelle case |
+| `titolo.js` | Il disegno animato della schermata del titolo |
 | `glossario.js` | Parole sottolineate e loro spiegazione; quali sono lo dice `glossario` in `testi.js` |
 | `vita.js` | Ciò che si muove da solo nel borgo: acqua, fumo, lucciole, foglie |
 | `luci.js` | La mappa delle luci a gradini |
 | `stanza.js` | Sfondo, personaggi, animazioni, effetti |
 | `mattoni.js` | Scritte, riquadri, icone e barre, usati da pannello e schermate |
 | `pannello.js` | Interfaccia dello scontro: vita, turni, intenzioni, punti, energia |
-| `schermate.js` | Menu, negozio, skill tree, buff e le altre pagine |
+| `schermate.js` | Pulsanti del titolo, menu, negozio, skill tree, buff e le altre pagine |
 | `salvataggio.js` | Progressi nel browser e su file |
 | `drive.js` | Autosave su Google Drive: quando salvare e quale salvataggio tenere |
 | `partita.js` | Passa i comandi alle regole e ne mostra gli eventi |
@@ -55,7 +66,7 @@ node grafica/strumenti/genera.js --unico gioco.html  # tutto in un file, comodo 
 
 Una regione nuova vuole i suoi fogli in `sfondo`, la sua luce in `ambienti` e gli sprite dei nemici in `unita`, tutti in `aspetto.js`.
 
-I personaggi e gli sfondi li disegna `node grafica/strumenti/disegna.js`; il borgo e chi ci cammina `node grafica/strumenti/disegna-borgo.js`, da rifare quando cambia `mappe.js`. Per usare altri sprite: [asset/LEGGIMI.md](asset/LEGGIMI.md).
+I personaggi e gli sfondi li disegna `node grafica/strumenti/disegna.js`; il borgo e chi ci cammina `node grafica/strumenti/disegna-borgo.js`, da rifare quando cambia `mappe.js`; la schermata del titolo `node grafica/strumenti/disegna-titolo.js`. Per usare altri sprite: [asset/LEGGIMI.md](asset/LEGGIMI.md).
 
 ## Per le prove
 

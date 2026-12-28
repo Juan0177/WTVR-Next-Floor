@@ -12,11 +12,13 @@ class Partita {
                           occupato: false, auto: false, veloce: false, giro: 0, ordine: [], previsioni: {}, inPericolo: new Set(), detto: () => '' });
     this.lingua = LINGUA_INIZIALE;
     this.progressi = R.nuoviProgressi();
-    // Scelte fatte prima della partita; un nome vuoto vale quello predefinito. scelta: ha già detto chi vuole essere
-    this.squadra = { protagonista: 'lui', scelta: false, nomi: Object.fromEntries(Object.keys(D.personaggi).map(id => [id, ''])) };
+    this.squadra = this.squadraNuova();
     this.scene = [];                          // quelle già viste al villaggio, chiavi di ASPETTO.borgo.scene
     pannello.collega(this);
   }
+
+  // Scelte fatte prima della partita; un nome vuoto vale quello predefinito. scelta: ha già detto chi vuole essere
+  squadraNuova() { return { protagonista: 'lui', scelta: false, nomi: Object.fromEntries(Object.keys(D.personaggi).map(id => [id, ''])) }; }
 
   avvia(schermate) {
     this.schermate = schermate;
@@ -26,9 +28,23 @@ class Partita {
     this.autosave = new Autosave(this);
     if (TESTI[parametri.get('lingua')]) this.lingua = parametri.get('lingua');
     schermate.avviso = avviso || null;
-    schermate.nota = nota ? { chiave: nota } : null;
     if (nota) this.salva();
-    schermate.vai('villaggio');
+    schermate.vai('titolo', nota ? { chiave: nota } : null);
+  }
+
+  // --- Dalla schermata del titolo ----------------------------------------
+  // C'è qualcosa da continuare, e quindi da perdere cominciando da capo
+  get cominciata() {
+    return R.inCorso(this.stato) || this.scene.length > 0 || JSON.stringify([this.progressi, this.squadra]) !== JSON.stringify([R.nuoviProgressi(), this.squadraNuova()]);
+  }
+  continua() { if (R.inCorso(this.stato)) this.piano(); else this.schermate.vai('villaggio'); }
+  nuova() {
+    this.autosave.scollega();                 // prima di salvare: quello su Drive non si copre
+    Object.assign(this, { progressi: R.nuoviProgressi(), stato: null, squadra: this.squadraNuova(), scene: [] });
+    this.schermate.avviso = null;
+    this.salva();
+    this.borgo.ricomincia();
+    this.schermate.vai('villaggio');
   }
 
   // --- Progressi e salvataggio -----------------------------------------
