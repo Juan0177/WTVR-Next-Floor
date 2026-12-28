@@ -67,7 +67,7 @@ class Pannello extends Mattoni {
     ];
     if (document.fullscreenEnabled) this.TASTI.push({ icona: 'schermo', tocca: () => {} });
     this.TASTI.forEach(t => {
-      const z = t.zona = this.zona(0, 0, 44, 36, () => t.tocca());
+      const z = t.zona = this.zona(0, 0, 44, 36, () => Effetti.tocco(t.tocca));
       // Il browser concede lo schermo intero solo al rilascio del dito
       if (t.icona) z.on('pointerup', schermoIntero);
     });

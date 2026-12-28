@@ -1,0 +1,77 @@
+/* EFFETTI: tutti i rumori del gioco, descritti a numeri. Nessun file audio: li calcola sintesi.js, dove è spiegato che cosa vuol dire ogni voce.
+   PERCUSSIONI: quelle dei brani. RUMORI: gli effetti. EVENTI: quale effetto fa ogni evento dello scontro, quando ne basta uno sempre uguale */
+const PERCUSSIONI = {
+  cassa:      { strati: [{ hz: [130, 42], scende: 0.09, dura: 0.26, volume: 0.42 }, { rumore: [1800, 700], dura: 0.02, volume: 0.12 }] },
+  tamburo:    { strati: [{ hz: [190, 105], scende: 0.06, dura: 0.28, volume: 0.32 }, { rumore: [900], dura: 0.06, volume: 0.1 }] },
+  rullante:   { strati: [{ hz: [210, 160], scende: 0.04, dura: 0.1, volume: 0.13 }, { rumore: [2600], dura: 0.17, volume: 0.17 }] },
+  mani:       { strati: [0, 0.012, 0.026].map((a, i) => ({ rumore: [1500], dura: i > 1 ? 0.13 : 0.03, volume: 0.17, a })) },
+  piatto:     { lato: 0.25, strati: [{ rumore: [5500], alto: true, dura: 0.06, volume: 0.07 }] },
+  ticchettio: { lato: -0.3, strati: [{ metallo: [2350, 3700], dura: 0.035, volume: 0.06 }] },
+  incudine:   { lato: 0.25, strati: [{ metallo: [1180, 1870, 3160, 4380], dura: 0.45, volume: 0.045 }, { rumore: [4000], dura: 0.02, volume: 0.08 }] },
+};
+
+// Note una dopo l'altra
+const inScala = (onda, note, passo, dura, volume) => note.map((hz, i) => ({ onda, hz: [hz], dura, volume, a: i * passo }));
+const RUMORI = {
+  // Pulsanti, compere, borgo
+  tocco:     [{ onda: 'quadra', hz: [620, 840], dura: 0.05, volume: 0.11 }],
+  no:        [{ onda: 'quadra', hz: [190, 150], dura: 0.12, volume: 0.13 }],
+  compra:    [{ onda: 'quadra', hz: [988], dura: 0.09, volume: 0.14 }, { onda: 'quadra', hz: [1319], dura: 0.32, volume: 0.14, a: 0.075 }],
+  sblocca:   inScala('triangolo', [523, 659, 784, 1047, 1319], 0.06, 0.4, 0.2),
+  buff:      inScala('triangolo', [659, 988, 1319], 0.07, 0.35, 0.2),
+  porta:     [{ rumore: [500, 260], dura: 0.16, volume: 0.35 }, { hz: [150, 95], dura: 0.12, volume: 0.25, a: 0.05 }],
+  erba:      [{ rumore: [2600, 1700], dura: 0.05, volume: 0.05 }],
+  pietra:    [{ rumore: [900, 600], dura: 0.035, volume: 0.09 }],
+  legno:     [{ hz: [170, 120], dura: 0.05, volume: 0.09 }, { rumore: [700], dura: 0.03, volume: 0.05 }],
+  lettera:   [{ onda: 'quadra', hz: [440], dura: 0.035, volume: 0.045 }],
+
+  // Come si attacca
+  fendente:  [{ rumore: [900, 3600], dura: 0.13, volume: 0.3, attacco: 0.03 }],
+  freccia:   [{ rumore: [4200, 1500], dura: 0.12, volume: 0.22 }, { onda: 'triangolo', hz: [720, 260], dura: 0.09, volume: 0.16 }],
+  giro:      [{ rumore: [500, 3200], dura: 0.26, volume: 0.32, attacco: 0.1 }],
+  luce:      inScala('seno', [784, 1175, 1568], 0.045, 0.35, 0.11),
+  posa:      [{ hz: [110, 48], dura: 0.35, volume: 0.45 }, { rumore: [420, 160], dura: 0.25, volume: 0.35 }],
+  fiamma:    [{ rumore: [380, 1500], dura: 0.55, volume: 0.42, attacco: 0.09 }, { hz: [90, 60], dura: 0.4, volume: 0.25 }],
+  schegge:   [2900, 3700, 2500, 4300].map((hz, i) => ({ metallo: [hz, hz * 1.47], dura: 0.14, volume: 0.05, a: i * 0.05 })),
+  rete:      [{ rumore: [1600, 500], dura: 0.22, volume: 0.28, attacco: 0.05 }],
+  evoca:     [{ onda: 'sega', hz: [70, 160], dura: 0.6, volume: 0.13, attacco: 0.15 }, { hz: [330, 233], dura: 0.6, volume: 0.13, attacco: 0.1 }],
+  carica:    [{ onda: 'sega', hz: [80, 330], dura: 0.55, volume: 0.13, attacco: 0.3, tiene: true }],
+  ulti:      [{ onda: 'sega', hz: [110, 440], dura: 0.5, volume: 0.12, attacco: 0.2, tiene: true }, { rumore: [400, 4500], dura: 0.55, volume: 0.22, attacco: 0.35, tiene: true }, ...inScala('quadra', [587, 880, 1175], 0, 0.7, 0.06).map(s => ({ ...s, a: 0.4 }))],
+  schianto:  [{ hz: [150, 36], dura: 0.7, volume: 0.6 }, { rumore: [2600, 200], dura: 0.6, volume: 0.45 }],
+
+  // Che cosa succede a chi viene colpito
+  colpo:     [{ hz: [210, 65], scende: 0.07, dura: 0.15, volume: 0.42 }, { rumore: [1300, 500], dura: 0.1, volume: 0.32 }],
+  colpoForte: [{ hz: [190, 42], scende: 0.12, dura: 0.3, volume: 0.55 }, { rumore: [2000, 350], dura: 0.2, volume: 0.45 }],
+  critico:   [{ hz: [240, 50], scende: 0.1, dura: 0.28, volume: 0.5 }, { rumore: [2800, 500], dura: 0.18, volume: 0.42 }, { metallo: [1760, 2637, 3520], dura: 0.35, volume: 0.06 }],
+  parato:    [{ metallo: [620, 930, 1480], dura: 0.16, volume: 0.1 }, { hz: [160, 110], dura: 0.1, volume: 0.25 }],
+  brucia:    [{ rumore: [1800, 700], dura: 0.2, volume: 0.28 }, { rumore: [4200], dura: 0.03, volume: 0.2, a: 0.07 }],
+  cura:      inScala('triangolo', [523, 659, 784, 1047], 0.055, 0.32, 0.17),
+  scudo:     [{ hz: [330, 520], dura: 0.35, volume: 0.2 }, { metallo: [1040, 1560], dura: 0.4, volume: 0.05, a: 0.05 }],
+  vetro:     [3100, 4200, 2600, 5200, 3600, 4700].map((hz, i) => ({ metallo: [hz, hz * 1.31], dura: 0.22, volume: 0.055, a: i * 0.028 })).concat({ rumore: [5000, 3500], alto: true, dura: 0.12, volume: 0.25 }),
+  scudoRotto: [2100, 3100, 4200, 2600, 5200].map((hz, i) => ({ metallo: [hz, hz * 1.31], dura: 0.3, volume: 0.055, a: i * 0.035 })).concat({ hz: [200, 45], dura: 0.4, volume: 0.5 }, { rumore: [3000, 600], dura: 0.25, volume: 0.35 }),
+  regge:     [{ metallo: [440, 663, 990], dura: 0.5, volume: 0.11 }, { hz: [120, 90], dura: 0.15, volume: 0.3 }],
+  esplode:   [{ rumore: [1500, 110], dura: 0.6, volume: 0.65 }, { hz: [120, 32], dura: 0.5, volume: 0.55 }],
+  muore:     [{ onda: 'quadra', hz: [330, 48], dura: 0.38, volume: 0.13 }, { rumore: [1500, 250], dura: 0.35, volume: 0.25 }],
+  cade:      [{ onda: 'triangolo', hz: [440, 98], dura: 0.7, volume: 0.32 }, { hz: [110, 45], dura: 0.25, volume: 0.45, a: 0.45 }],
+  ritardo:   inScala('quadra', [440, 330], 0.07, 0.12, 0.1),
+  anticipo:  inScala('quadra', [440, 660], 0.07, 0.12, 0.1),
+  combo:     inScala('quadra', [784, 988, 1175], 0.05, 0.16, 0.1),
+  rabbia:    [{ onda: 'sega', hz: [75, 46], dura: 0.8, volume: 0.3, attacco: 0.06 }, { onda: 'sega', hz: [79, 49], dura: 0.8, volume: 0.25, attacco: 0.06 }, { rumore: [300, 120], dura: 0.8, volume: 0.45, attacco: 0.06 }],
+  livello:   inScala('quadra', [523, 659, 784, 1047], 0.09, 0.3, 0.11),
+  folla:     [{ rumore: [700, 1300], q: 0.6, dura: 1.3, volume: 0.24, attacco: 0.35, tiene: true }],
+  fischi:    [{ rumore: [500, 320], q: 0.6, dura: 0.8, volume: 0.24, attacco: 0.15, tiene: true }],
+
+  // La parata
+  attento:   inScala('quadra', [880, 880], 0.09, 0.07, 0.12),
+  perfetta:  [{ metallo: [1568, 2349, 3136, 4699], dura: 0.7, volume: 0.085 }, { rumore: [5000], alto: true, dura: 0.05, volume: 0.3 }],
+  blocco:    [{ metallo: [523, 784, 1210], dura: 0.25, volume: 0.13 }, { rumore: [1800], dura: 0.05, volume: 0.25 }],
+  fallita:   [{ onda: 'quadra', hz: [220, 110], dura: 0.25, volume: 0.14 }],
+};
+
+const EVENTI = {
+  cura: 'cura', scudo: 'scudo', vetroRotto: 'vetro', scudoRotto: 'scudoRotto', scudoRegge: 'regge', scudoRialzato: 'scudo', riverbero: 'fiamma', rinasce: 'cura', nuovaBarra: 'rabbia', siSiede: 'posa',
+  siRialza: 'rabbia', rimbalzo: 'schegge', vetroSaldato: 'scudo', furia: 'rabbia', livello: 'livello', crollo: 'schianto', esplosione: 'esplode', fase2: 'rabbia', parata: 'attento', rabbia: 'rabbia', evocato: 'posa',
+  ritardo: 'ritardo', anticipo: 'anticipo', ovazione: 'folla', combo: 'combo',
+};
+
+if (typeof module !== 'undefined') module.exports = { PERCUSSIONI, RUMORI, EVENTI };

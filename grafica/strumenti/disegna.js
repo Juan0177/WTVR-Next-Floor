@@ -1687,6 +1687,8 @@ const ICONE = [
   /* parata: la livella con il segno in mezzo alle due barrette */ ['.....www.....', '..y..www..y..', '..y..www..y..', 'ggyggwwwggygg', 'gcyvvwwwvvycg', 'gcyvvwwwvvycg', 'gcyvvwwwvvycg', 'gcyvvwwwvvycg', 'gcyvvwwwvvycg', 'ggyggwwwggygg', '..y..www..y..', '..y..www..y..', '.....www.....'],
   /* filo: uno stiletto con la punta in su */ ['......w......', '......w......', '.....wwb.....', '.....wwb.....', '.....wwb.....', '.....wwb.....', '.....wwb.....', '.....wwb.....', '..ooowwbooo..', '..o..mm...o..', '.....mm......', '.....mm......', '.....oo......'],
   /* conto: un foglio strappato, con l'ultima riga in rosso */ ['.wwwwwwwwww..', '.wddddddddw..', '.wwwwwwwwww..', '.wdddddwddw..', '.wwwwwwwwww..', '.wddddwwddw..', '.wwwwwwwwww..', '.wrrrrrrrrw..', '.wrrrrrrrrw..', '.wwwwwwwwww..', '.wwwwwwwwww..', '.w.ww.ww.ww..', '.............'],
+  /* musica */ ['.............', '....wwwwwwww.', '....wwwwwwww.', '....ww....ww.', '....ww....ww.', '....ww....ww.', '....ww....ww.', '....ww....ww.', '..wwww..wwww.', '.wwwww.wwwww.', '.wwwww.wwwww.', '..www...www..', '.............'],
+  /* muto */ ['r............', '.r..dddddddd.', '..r.dddddddd.', '...rdd....dd.', '....rd....dd.', '....dr....dd.', '....ddr...dd.', '....dd.r..dd.', '..dddd..rddd.', '.ddddd.ddrdd.', '.ddddd.dddrd.', '..ddd...ddrr.', '............r'],
 ];
 // Scintille: due lame che si toccano, quando una parata è perfetta. Saldo: tre tagli rossi e la barra finale, quando arriva il conto
 striscia('scintille', 64, 64, [6, 14, 22, 27, 30].map((r, i) => t => {

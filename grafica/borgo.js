@@ -238,6 +238,7 @@ class Borgo extends Phaser.Scene {
     this.diFila = (this.diFila || 0) + 1;
     if (this.portaA(x, y)?.verso) this.apre(x, y);
     this.vita.passo(capo, this.mappa.terreno[capo.y][capo.x], this.diFila > 3);
+    if (!this.portaA(x, y)) Effetti.passo(this.mappa.terreno[y][x], this.diFila > 3);
     let [px, py] = [capo.x, capo.y];
     capo.passo(x, y, resto);
     for (const g of this.gruppo.slice(1)) {
@@ -258,6 +259,7 @@ class Borgo extends Phaser.Scene {
       if (ASPETTO.borgo.scene[porta.dico]) await this.battute(porta.dico);
       this.capo.passo(this.capo.x, this.capo.y - 1);
     });
+    Effetti.fai('porta');
     if (this.nome === 'borgo') this.capo.sprite.setVisible(false);   // è già dentro
     this.scena(() => this.passa(() => this.arriva(porta.verso, porta.arrivo)));
   }
@@ -499,7 +501,9 @@ class Borgo extends Phaser.Scene {
   scrivi(dt) {
     const d = this.dialogo;
     if (!d || d.finita) return;
+    const prima = d.lettere;
     d.lettere += dt / ASPETTO.borgo.lettera;
+    if (Math.floor(prima / 3) !== Math.floor(d.lettere / 3)) Effetti.parla(d.chi.volto);   // una lettera su tre
     this.mostraLettere();
   }
   avanti() {
@@ -511,6 +515,7 @@ class Borgo extends Phaser.Scene {
     this.risponde();
   }
   risponde(n) {
+    if (n !== undefined) Effetti.fai('tocco');
     const { fine } = this.dialogo;
     this.nota.chiudi();
     this.dialogo = null;
@@ -568,7 +573,7 @@ class Borgo extends Phaser.Scene {
       if (!g || g.id !== p.id) return;
       this.premuto = null;
       const pulsante = !this.nota.aperta && this.comandi.tocca(p.x, p.y);
-      if (pulsante) return pulsante.azione();
+      if (pulsante) return Effetti.tocco(pulsante.azione);
       if (this.dialogo) { if (g.dialogo !== this.dialogo) return; const s = this.riquadro.tocca(p.x, p.y); if (this.nota.aperta) return this.nota.chiudi(); const { scelte, finita, pagina, pagine } = this.dialogo; return s ? s.azione() : scelte && finita && pagina === pagine - 1 ? undefined : this.avanti(); }
       const [x, y, l, a] = this.misure.vista;
       if (this.bloccato || p.x < x || p.y < y || p.x >= x + l || p.y >= y + a) return;
