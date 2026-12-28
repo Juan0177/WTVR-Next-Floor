@@ -75,6 +75,7 @@ Alla porta della torre, quando c'è qualcosa da scegliere. A sinistra c'è la to
 
 - Un piano si sceglie con un tocco, con il mouse o con le frecce su e giù; Invio entra.
 - All'inizio è scelta la zona del guardiano da cui si può ripartire, altrimenti la più alta. Ripartendo dal guardiano, compagni e ulti sono quelli di quella run.
+- Sotto la torre, battuto il primo guardiano, ci sono i Sotterranei (`sotterranei` in `schermate.js`, disegno `cantina` in `torre.js`): si scelgono come un piano, e con le frecce stanno sotto al primo. Durante le ondate, al posto dei buff c'è il bottino in palio; vinta un'ondata si apre `bivio`, all'uscita `fineOndate`.
 - Finestre accese e stendardo segnano i boss battuti. Davanti alla porta c'è la squadra che sta per entrare.
 - I pezzi sono quelli della schermata del titolo. Una zona nuova compare da sola: le servono `breve` nei testi della regione, il suo piano in `pianiRegione` e lo stendardo in `torreCapi`. Le misure sono in `torre`, dentro `aspetto.js`.
 
@@ -82,7 +83,7 @@ Alla porta della torre, quando c'è qualcosa da scegliere. A sinistra c'è la to
 
 Nessun file audio: brani ed effetti sono scritti a numeri e note, e il gioco li suona da solo in stile chiptune.
 
-- Ogni sezione ha il suo brano: titolo, borgo, casa blu, casetta, negozio, fabbro, skill tree, porta della torre, prima scena di una zona, scontri e boss di ogni zona, riposo, vittoria e sconfitta. Il tema dei guardiani è uno, suonato in modo diverso in ogni zona. Quale va dove lo dice `SCALETTA`, in fondo a `brani.js`.
+- Ogni sezione ha il suo brano: titolo, borgo, casa blu, casetta, negozio, fabbro, skill tree, porta della torre, prima scena di una zona, scontri e boss di ogni zona, riposo, Sotterranei, vittoria e sconfitta. Il tema dei guardiani è uno, suonato in modo diverso in ogni zona. Quale va dove lo dice `SCALETTA`, in fondo a `brani.js`.
 - Mentre si sceglie un buff lo scontro si sente ancora, attutito.
 - La musica del borgo perde uno strumento ogni due regioni finite, come dice il documento di design: `varianti` di `borgo`.
 - Il volume di musica ed effetti è nelle Impostazioni e nel Menu. La nota sul titolo e nella pagina dei buff presi spegne tutto, come il tasto M. La scelta resta nel browser, fuori dal salvataggio.

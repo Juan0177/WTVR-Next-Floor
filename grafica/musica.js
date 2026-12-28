@@ -137,7 +137,7 @@ const Musica = {
   dove(partita) {
     const { schermate, borgo, stato } = partita, { luogo } = schermate, { pagine, luoghi, zone, attutite } = SCALETTA;
     if (pagine[luogo]) return { brano: pagine[luogo] };
-    if (luogo === 'riepilogo') return { brano: stato.fase === 'vittoria' ? 'vittoria' : 'sconfitta' };
+    if (luogo === 'riepilogo') return { brano: stato.fase === 'sconfitta' ? 'sconfitta' : 'vittoria' };
     if (luogo && !attutite.includes(luogo)) {               // il borgo, e le pagine che si aprono da lì o dal titolo
       if (luogo !== 'villaggio' && schermate.base === 'titolo') return { brano: 'titolo' };
       return borgo.nome ? { brano: luoghi[borgo.nome] || 'borgo', variante: R.livelloVillaggio(partita.progressi) } : null;
@@ -146,7 +146,8 @@ const Musica = {
     if (!luogo && partita.stanza.introduzione.regione) return { brano: 'introduzione' };
     return { ...this.scontro(stato), attutita: !!luogo };
   },
-  scontro({ regione, piano }) {
+  scontro({ regione, piano, ondata }) {
+    if (ondata) return { brano: SCALETTA.ondate, variante: Math.min(ondata, 5) };
     const { piani } = D.regioni[regione], suoi = SCALETTA.zone[regione];
     if (piano === piani.length) return { brano: suoi?.boss || 'guardiano' };
     return piani[piano - 1].raro ? { brano: 'guardiano', variante: regione } : { brano: suoi?.scontro || 'cripta' };

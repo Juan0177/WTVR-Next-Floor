@@ -239,6 +239,17 @@ const BRANI = {
         voce: 'f5/2 ab5/2 db6/4 | g5/2 bb5/2 eb6/4 | eb6/2 c6 g5 eb5/4 | c6/2 ab5 f5 c5/4 | ab5 db6 f6 db6 ab5/4 | bb5 eb6 db6 bb5 g5/4 | e5 g5 bb5 g5 c6/2 bb5/2 | g5/2 e5/2 c5/4' },
     } },
 
+  // I Sotterranei: a ogni ondata un po' più veloce e più in alto, come la posta
+  ondate: { tempo: 134, misura: 8, forma: 'A A B',
+    strumenti: { voce: { suono: 'quadra', volume: 1.1 }, eco2: { suono: 'gocce', da: 'b3', volume: 0.7 }, basso: { suono: 'bassoDuro', da: 'e2' } },
+    parti: {
+      A: { accordi: 'Bm | Bm | G | A | Bm | D | Em | F#7', eco2: './1 8 . 5 . 8 . 5', basso: '1 8 1 8 1 8 5 8', colpi: { cassa: 'x...x...x...x...', rullante: '....x.......x...', ticchettio: 'x.x.x.x.x.x.x.x.' },
+        voce: 'b4 b4 d5 f#5 e5/2 d5 c#5 | b4 . f#4 b4 d5/2 b4/2 | g4 b4 d5 g5 f#5/2 d5/2 | e5 c#5 a4 c#5 e5/4 | b4 b4 d5 f#5 e5/2 f#5 g5 | a5/2 f#5 d5 a5/4 | g5 f#5 e5 d5 e5/2 g5/2 | f#5/4 a#4/2 c#5/2' },
+      B: { accordi: 'G | A | F#m | Bm | Em | G | F#7 | F#7', eco2: '1 3 5 8 5 3 5 8', basso: '1 1 8 1 1 8 1 5', colpi: { cassa: 'x..x..x.x..x..x.', rullante: '....x.......x.xx', piatto: 'x.o.o.o.o.o.o.o.' },
+        voce: 'b5/3 a5 g5/2 d5/2 | c#6/3 b5 a5/2 e5/2 | a5 f#5 c#5 f#5 a5/4 | b5/2 a5 f#5 d5/4 | e5 g5 b5 g5 e5/4 | d5 g5 b5 d6 b5/4 | a#5/2 c#6/2 f#5/2 a#5/2 | c#6/4 a#5/2 f#5/2' },
+    },
+    varianti: { 2: { tempo: 140, trasponi: 1 }, 3: { tempo: 146, trasponi: 2 }, 4: { tempo: 152, trasponi: 3 }, 5: { tempo: 160, trasponi: 5 } } },
+
   // Il piano senza nemici: un falò
   riposo: { tempo: 74, misura: 8, forma: 'A B',
     strumenti: { voce: { suono: 'flauto', volume: 0.9 }, chitarra: { suono: 'chitarra', da: 'e2' }, archi: { suono: 'tappeto', da: 'f3', volume: 0.7 } },
@@ -273,7 +284,8 @@ const SCALETTA = {
     cripta: { scontro: 'cripta', boss: 'bossCripta' }, fucina: { scontro: 'fucina', boss: 'bossFucina' }, arena: { scontro: 'arena', boss: 'bossArena' },
     castello: { scontro: 'castello', boss: 'bossCastello' }, osservatorio: { scontro: 'osservatorio', boss: 'bossOsservatorio' },
   },
-  attutite: ['buff', 'buffPresi'],            // si sente ancora lo scontro, come da dietro una porta
+  ondate: 'ondate',                          // i Sotterranei, da qualunque zona arrivino i nemici
+  attutite: ['buff', 'buffPresi', 'bivio'],            // si sente ancora lo scontro, come da dietro una porta
 };
 
 if (typeof module !== 'undefined') module.exports = { SUONI, BRANI, SCALETTA };

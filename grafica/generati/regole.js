@@ -310,13 +310,13 @@ const DATI = {
   },
 
   // Una regione è una run di 10 piani. dopo: si apre completando quella regione. capo: il boss dell'ultimo piano.
-  // oroPiani: oro a fine piano, dal piano 1 al 10.
+  // oroPiani: oro a fine piano, dal piano 1 al 10. oroOndata: oro della prima ondata nei Sotterranei.
   // A ogni piano esce a caso uno dei gruppi (massimo 3 nemici).
   // livelloMassimo: fin dove si sale di livello qui. fissi: quanto valgono in più qui il fuoco, i danni e le cure dei buff, che le armi non rinforzano.
   // vita e danno moltiplicano i valori base di tutti i nemici del gruppo. pubblico: c'è il favore, e un gruppo può dire da quanto parte
   regioni: {
     cripta: {
-      capo: 're', colore: '#3f629c', oroPiani: [4, 5, 6, 7, 12, 8, 9, 10, 0, 25],
+      capo: 're', colore: '#3f629c', oroOndata: 12, oroPiani: [4, 5, 6, 7, 12, 8, 9, 10, 0, 25],
       piani: [
         { gruppi: [
           { nemici: ['scheletro', 'scheletro'],            vita: 1.3, danno: 1.0 },
@@ -380,7 +380,7 @@ const DATI = {
     },
     // Si affronta con la Sacerdotessa. Meccanica: il calore, che cresce da solo e che Freccia gelida abbassa
     fucina: {
-      dopo: 'cripta', capo: 'colosso', livelloMassimo: 5, fissi: 2, colore: '#8c3a26', oroPiani: [8, 9, 10, 11, 20, 12, 13, 14, 0, 40],
+      dopo: 'cripta', capo: 'colosso', livelloMassimo: 5, fissi: 2, colore: '#8c3a26', oroOndata: 14, oroPiani: [8, 9, 10, 11, 20, 12, 13, 14, 0, 40],
       piani: [
         { gruppi: [
           { nemici: ['automa', 'scintilla'],               vita: 1.84, danno: 1.5 },
@@ -435,7 +435,7 @@ const DATI = {
     },
     // Si affronta con il Guardiano di pietra. Meccanica: il favore del pubblico, che premia le combo e punisce chi si ripete
     arena: {
-      dopo: 'fucina', capo: 'campionessa', livelloMassimo: 10, fissi: 4, colore: '#a8752a', pubblico: true, oroPiani: [12, 13, 14, 16, 30, 17, 18, 20, 0, 55],
+      dopo: 'fucina', capo: 'campionessa', livelloMassimo: 10, fissi: 4, colore: '#a8752a', pubblico: true, oroOndata: 20, oroPiani: [12, 13, 14, 16, 30, 17, 18, 20, 0, 55],
       piani: [
         { gruppi: [
           { nemici: ['gladiatore', 'araldo'],                           vita: 2.4, danno: 1.7 },
@@ -490,7 +490,7 @@ const DATI = {
     },
     // Si affronta dopo la forgia. Meccanica: il vetro addosso ai nemici, che solo i critici rompono
     castello: {
-      dopo: 'arena', capo: 'regina', livelloMassimo: 10, fissi: 4, colore: '#3f7fae', oroPiani: [16, 17, 18, 20, 40, 22, 23, 25, 0, 70],
+      dopo: 'arena', capo: 'regina', livelloMassimo: 10, fissi: 4, colore: '#3f7fae', oroOndata: 22, oroPiani: [16, 17, 18, 20, 40, 22, 23, 25, 0, 70],
       piani: [
         { gruppi: [
           { nemici: ['paggio', 'paggio'],                          vita: 2.4, danno: 2.2 },
@@ -545,7 +545,7 @@ const DATI = {
     },
     // Meccanica: gli scudi, che cedono solo a una mossa sola, e un guardiano da finire con un colpo enorme
     osservatorio: {
-      dopo: 'castello', capo: 'astronoma', livelloMassimo: 15, fissi: 10, colore: '#b8862a', oroPiani: [20, 21, 22, 25, 50, 27, 28, 31, 0, 85],
+      dopo: 'castello', capo: 'astronoma', livelloMassimo: 15, fissi: 10, colore: '#b8862a', oroOndata: 36, oroPiani: [20, 21, 22, 25, 50, 27, 28, 31, 0, 85],
       piani: [
         { gruppi: [
           { nemici: ['apprendista', 'apprendista'],                     vita: 2.2, danno: 2.4 },
@@ -697,9 +697,15 @@ const DATI = {
     oroSenzaUnici: 60,                               // dal boss, quando i suoi pezzi unici sono finiti
   },
 
+  // Sotterranei: ondate senza fine e senza buff. La prima è il piano 1 dell'ultima regione esplorata, le altre salgono per i suoi piani normali
+  // e dopo l'ultimo ripetono quello. Ogni ondata vinta raddoppia il bottino: o si esce con quello, o si rischia tutto con la prossima. Niente essenza.
+  // dopo: chi si deve aver battuto perché aprano. vita e danno: di quanto crescono i nemici a ogni ondata, in più rispetto al loro piano.
+  // esperienza: bottino della prima ondata, solo nelle regioni con "livelloMassimo" e fino a quel livello; l'oro della prima è "oroOndata" in "regioni"
+  ondate: { dopo: 'guardiano', vita: 1.25, danno: 1.25, raddoppia: 2, esperienza: 1 },
+
   // per: chi lo può usare. iniziale: si possiede già al livello 0, senza bonus.
   // unico: il primo livello non è in vendita, lo dà il boss di quella regione. livelli: ogni voce sostituisce la precedente, non si somma.
-  // dopo: il livello arriva in negozio quando si è finita quella regione, e si compra subito, anche saltando quelli prima
+  // dopo: il livello arriva in negozio quando si è finita quella regione. I livelli si comprano sempre uno alla volta, in ordine
   // Effetti: attacco e vita si sommano ai valori di base, moltAttacco e moltVita li moltiplicano,
   // energiaBase è energia in più a ogni attacco base, intesaIniziale è l'Intesa a inizio scontro, curaLuce si somma alla cura di Luce,
   // critico e critDanno sono percentuali in più, accanto a quelle della forgia, colpiForti è la percentuale di danno in più delle mosse che costano punti e delle ulti,
@@ -851,7 +857,7 @@ const DATI = {
   },
 
   // Da alzare quando cambia la forma del salvataggio, aggiungendo il passaggio in "conversioni" (nelle REGOLE)
-  versioneSalvataggio: 14,
+  versioneSalvataggio: 15,
 
   // Tempi delle animazioni in millisecondi (con x2 si dimezzano)
   tempi: { turno: 260, azione: 420, danno: 380, stato: 200, spostamento: 520, morte: 320, autoPausa: 350, moltiplicatoreVeloce: 2 },
@@ -1202,6 +1208,16 @@ const TESTI = {
         '{assassino}. Like the sun. Don\'t.',
       ],
       fine: { chierica: 'Welcome {chierica}', pietra: 'Welcome {pietra}', gladiatrice: 'Welcome {gladiatrice}', fuochista: 'Welcome {fuochista}', assassino: 'Welcome {assassino}' },
+    },
+    // I Sotterranei: ondate, raddoppia o esci
+    ondate: {
+      nome: 'The Undercroft', breve: 'Undercroft', testo: 'Wave after wave under the tower, with no buffs. The first is like floor 1, then the enemies get stronger every time.', da: '{regione}: the enemies come from the last area you explored.',
+      regola: 'Win a wave and choose: leave with the loot, or double it with the next wave. If you fall, you lose all of it.', senzaEssenza: 'No essence down here.', premi: 'Loot, wave by wave', scegliCompagni: 'Who comes with you? {posti} at most: tap one to leave them in the village, then tap who takes their place.', scegliUlti: '{lui} and {lei}\'s ultimate. You bring only one.',
+      oro: '{oro} gold', oroEsperienza: '{oro} gold and {esperienza} experience', entra: 'Go down, wave 1', ondata: 'Wave {ondata}', superata: 'Wave {ondata} cleared: double or leave?', adesso: 'Your loot: {bottino}.',
+      esci: 'Leave', esciTesto: 'You take home {bottino}.', raddoppia: 'Double', raddoppiaTesto: 'Win wave {ondata} and the loot becomes {bottino}.', rischio: 'If you fall, you lose everything.', piuForti: 'Enemies there: +{vita}% health and +{danno}% attack compared to the tower.',
+      inPalio: 'At stake: {bottino}.', nienteInPalio: 'No loot yet: win the first wave.', bottino: 'Loot', uscita: 'You leave with the loot', sconfitta: 'You fell on wave {ondata}', perso: 'You lost the loot: {bottino}.',
+      oroOndate: 'Gold from the waves', esperienza: 'Experience', riprendiTesto: 'You are in the Undercroft, wave {ondata}. What you buy now counts from the next run.',
+      abbandonaTesto: 'You leave the Undercroft on wave {ondata} and lose the loot. Everything else stays, buffs saved after the guardian included.', inCorso: 'In the Undercroft, wave {ondata}.',
     },
     villaggio: {
       titolo: 'The village', valute: 'Gold {oro}, Essence {essenza}', negozio: 'Shop', negozioTesto: 'Spend gold on weapons and armor.',
@@ -1611,6 +1627,16 @@ const TESTI = {
       ],
       fine: { chierica: 'Benvenuta {chierica}', pietra: 'Benvenuto {pietra}', gladiatrice: 'Benvenuta {gladiatrice}', fuochista: 'Benvenuto {fuochista}', assassino: 'Benvenuto {assassino}' },
     },
+    // I Sotterranei: ondate, raddoppia o esci
+    ondate: {
+      nome: 'I Sotterranei', breve: 'Sotterranei', testo: 'Un\'ondata dopo l\'altra sotto la torre, senza buff. La prima è come il piano 1, poi i nemici sono ogni volta più forti.', da: '{regione}: i nemici vengono dall\'ultima zona esplorata.',
+      regola: 'Vinta un\'ondata si sceglie: uscire con il bottino, o raddoppiarlo con la prossima. Se cadete lo perdete tutto.', senzaEssenza: 'Quaggiù non c\'è essenza.', premi: 'Bottino, ondata per ondata', scegliCompagni: 'Chi viene con voi? Al massimo {posti}: tocca chi resta al villaggio, poi chi prende il suo posto.', scegliUlti: 'La ulti di {lui} e {lei}. Se ne porta una sola.',
+      oro: '{oro} oro', oroEsperienza: '{oro} oro e {esperienza} esperienza', entra: 'Scendi, ondata 1', ondata: 'Ondata {ondata}', superata: 'Ondata {ondata} superata: raddoppi o esci?', adesso: 'Il vostro bottino: {bottino}.',
+      esci: 'Esci', esciTesto: 'Portate a casa {bottino}.', raddoppia: 'Raddoppia', raddoppiaTesto: 'Vinta l\'ondata {ondata}, il bottino diventa {bottino}.', rischio: 'Se cadete perdete tutto.', piuForti: 'Lì i nemici hanno +{vita}% di vita e +{danno}% di attacco rispetto alla torre.',
+      inPalio: 'In palio: {bottino}.', nienteInPalio: 'Ancora nessun bottino: vincete la prima ondata.', bottino: 'Bottino', uscita: 'Uscite con il bottino', sconfitta: 'Siete caduti all\'ondata {ondata}', perso: 'Avete perso il bottino: {bottino}.',
+      oroOndate: 'Oro dalle ondate', esperienza: 'Esperienza', riprendiTesto: 'Siete nei Sotterranei, ondata {ondata}. Quello che compri adesso vale dalla prossima run.',
+      abbandonaTesto: 'Lasciate i Sotterranei all\'ondata {ondata} e perdete il bottino. Tutto il resto rimane, anche i buff salvati dopo il guardiano.', inCorso: 'Nei Sotterranei, ondata {ondata}.',
+    },
     villaggio: {
       titolo: 'Il villaggio', valute: 'Oro {oro}, Essenza {essenza}', negozio: 'Negozio', negozioTesto: 'Spendi l\'oro in armi e armature.',
       albero: 'Skill tree', alberoTesto: 'Spendi l\'essenza per cambiare le mosse.', equip: 'Equipaggiamento', equipTesto: 'Scegli cosa indossa ognuno.',
@@ -1703,7 +1729,8 @@ function traduci(lingua, chiave, valori) {
          in entrambe si può anche chiamare lanciaUlti();
          'parata' -> un nemico sta per colpire chi è protetto: chiamare risolviParata() con l'esito della barra che sta in s.parata;
          'buff' -> chiamare scegliBuff(); 'riposo' -> chiamare riposa();
-         'sconfitta' e 'vittoria': la run è finita.
+         'bivio' -> solo nei Sotterranei, a ondata vinta: chiamare raddoppia() o esciOndate();
+         'sconfitta', 'vittoria' e 'uscita' (dai Sotterranei, con il bottino): la run è finita.
    I progressi (oro, essenza, gear, nodi, ripartenza) sono un altro oggetto
    semplice. iniziaRun() li legge per creare la run, incassa() vi riporta i
    guadagni: si può chiamare dopo ogni mossa, aggiunge solo ciò che manca.
@@ -1767,7 +1794,10 @@ function creaRegole(D) {
   const idRegioni = Object.keys(D.regioni);
   const pianiDi = regione => D.regioni[regione].piani;
   const pianoAttuale = s => pianiDi(s.regione)[s.piano - 1];
-  const gruppo = s => pianoAttuale(s).gruppi[s.gruppo];
+  function gruppo(s) {                        // nei Sotterranei lo stesso gruppo è più forte a ogni ondata
+    const g = pianoAttuale(s).gruppi[s.gruppo], giri = s.ondata - 1;
+    return giri > 0 ? { ...g, vita: g.vita * D.ondate.vita ** giri, danno: g.danno * D.ondate.danno ** giri } : g;
+  }
   const haNodo = (s, id) => s.nodi.includes(id);
   const nodo = (s, id, campo, altrimenti) => (haNodo(s, id) ? D.nodi[id][campo] : altrimenti);
   // Quante volte valgono prima di finire o di ricaricarsi
@@ -1888,12 +1918,12 @@ function creaRegole(D) {
 
   // --- Run e piani -----------------------------------------------------
   // p: i progressi. daGuardiano: riparte dalla regione, dal piano e dai buff salvati, se ci sono
-  function nuovaRun(seme, p = nuoviProgressi(), daGuardiano = false, regione = idRegioni[0]) {
-    const s = { seme: seme | 0, regione, piano: 0, gruppo: 0, buff: [], potenziati: [], offerta: [], ripartenza: null, roundPrecedenti: 0, contatore: 0,
+  function nuovaRun(seme, p = nuoviProgressi(), daGuardiano = false, regione = idRegioni[0], ondata = 0) {   // ondata: 0 nella torre
+    const s = { seme: seme | 0, regione, ondata, piano: 0, gruppo: 0, buff: [], potenziati: [], offerta: [], ripartenza: null, roundPrecedenti: 0, contatore: 0,
                 nemici: [], punti: 0, energia: 0, intesa: 0, basePotenziata: false, tempo: 0, attore: null, fase: 'avanza', parata: null,
                 favore: 0, reazione: 0, noia: 0, bis: false, trono: null, allineati: false, ulti: p.ulti,
                 nodi: [...p.nodi], esperienza: p.esperienza, livello: livelloParty(p), saliti: 0, vinti: { ...p.vinti }, completate: { ...p.completate }, uniciPresi: uniciPresi(p),
-                guadagni: { oroNemici: 0, oroPiani: 0, oroUnici: 0, essenzaCapi: 0, essenzaBuff: 0, pezzo: null }, incassato: { oro: 0, essenza: 0 } };
+                guadagni: { oroNemici: 0, oroPiani: 0, oroUnici: 0, oroOndate: 0, essenzaCapi: 0, essenzaBuff: 0, esperienza: 0, pezzo: null }, incassato: { oro: 0, essenza: 0 } };
     const riparte = daGuardiano && p.ripartenza;
     s.eroi = (riparte ? [...idProtagonisti, ...p.ripartenza.compagni] : squadra(p)).map(id => {
       const basi = statisticheBase(p, id), { vita, ...resto } = alLivello(basi, s.livello);
@@ -1914,11 +1944,10 @@ function creaRegole(D) {
   }
 
   // Esperienza a fine piano: chi è in piedi guadagna subito la vita in più. saliti: livelli presi in questo piano
-  function guadagnaEsperienza(s, ev) {
-    const { livelloMassimo } = D.regioni[s.regione], { piano, guardiano, soglie } = G.livelli;
+  const mancaEsperienza = s => Math.max(0, (G.livelli.soglie[D.regioni[s.regione].livelloMassimo - 2] ?? 0) - s.esperienza);   // al livello massimo della regione
+  function guadagnaEsperienza(s, ev, quanta = G.livelli[pianoAttuale(s).raro ? 'guardiano' : 'piano']) {
     s.saliti = 0;
-    if (!livelloMassimo) return;
-    s.esperienza = Math.max(s.esperienza, Math.min(soglie[livelloMassimo - 2], s.esperienza + (pianoAttuale(s).raro ? guardiano : piano)));
+    s.esperienza += Math.min(quanta, mancaEsperienza(s));
     const nuovo = livelloDi(s.esperienza);
     if (nuovo === s.livello) return;
     s.saliti = nuovo - s.livello;
@@ -1958,6 +1987,30 @@ function creaRegole(D) {
       if (healer(s) && haNodo(s, 'scudoIniziale')) e.scudo = Math.round(massimoScudo(s) * D.nodi.scudoIniziale.parte);
     }
     for (const tipo of gruppo(s).nemici) creaNemico(s, tipo);
+  }
+
+  // --- Sotterranei: ondate, raddoppia o esci ---------------------------
+  const pianiOndate = regione => pianiDi(regione).flatMap((p, i, tutti) => (p.gruppi && !p.raro && i < tutti.length - 1 ? [i + 1] : []));
+  const pianoOndata = (regione, ondata) => { const piani = pianiOndate(regione); return piani[Math.min(ondata, piani.length) - 1]; };
+  // Il bottino dopo aver vinto quell'ondata; senza dirla, quello di adesso. L'esperienza si ferma al livello massimo della regione
+  function bottino(s, vinte = s.fase === 'bivio' ? s.ondata : s.ondata - 1) {
+    const volte = vinte > 0 ? D.ondate.raddoppia ** (vinte - 1) : 0;
+    return { oro: Math.round(D.regioni[s.regione].oroOndata * volte), esperienza: Math.min(Math.round(D.ondate.esperienza * volte), mancaEsperienza(s)) };
+  }
+  const forzaOndata = ondata => ({ vita: Math.round((D.ondate.vita ** (ondata - 1) - 1) * 100), danno: Math.round((D.ondate.danno ** (ondata - 1) - 1) * 100) });   // percentuali in più
+  function raddoppia(s) {
+    if (s.fase !== 'bivio') return false;
+    s.ondata++;
+    iniziaPiano(s, pianoOndata(s.regione, s.ondata));
+    return true;
+  }
+  function esciOndate(s) {
+    if (s.fase !== 'bivio') return null;
+    const ev = [], { oro, esperienza } = bottino(s);
+    Object.assign(s.guadagni, { oroOndate: oro, esperienza });
+    s.fase = 'uscita';
+    guadagnaEsperienza(s, ev, esperienza);
+    return ev;
   }
 
   // Piano di riposo: 'cura' oppure 'potenzia' con l'id di un buff
@@ -2102,8 +2155,10 @@ function creaRegole(D) {
     ev.push({ tipo: 'scontroVinto' });
     s.roundPrecedenti += round(s);
     s.tempo = 0;
-    s.guadagni.oroPiani += D.regioni[s.regione].oroPiani[s.piano - 1];
-    guadagnaEsperienza(s, ev);
+    if (!s.ondata) {
+      s.guadagni.oroPiani += D.regioni[s.regione].oroPiani[s.piano - 1];
+      guadagnaEsperienza(s, ev);
+    }
     if (s.piano >= pianiDi(s.regione).length) {
       premioFinale(s);
       s.fase = 'vittoria';
@@ -2116,6 +2171,7 @@ function creaRegole(D) {
       e.pv = Math.min(e.pvMax, e.pv + Math.round(e.pvMax * parte));
       Object.assign(e, senzaEffetti);
     }
+    if (s.ondata) { s.fase = 'bivio'; return; }
     s.offerta = estraiBuff(s);
     s.fase = 'buff';
     if (pianoAttuale(s).raro) salvaRipartenza(s, [...s.offerta]);
@@ -2136,7 +2192,7 @@ function creaRegole(D) {
     else s.guadagni.oroUnici += D.guadagni.oroSenzaUnici;
   }
   function premioNemico(s, n) {
-    if (n.evocato) return;
+    if (n.evocato || s.ondata) return;        // nei Sotterranei conta solo il bottino
     const { oroNemici, essenzaCapi, parteRipetuta } = D.guadagni;
     s.guadagni.oroNemici += oroNemici[n.tipo];
     if (!essenzaCapi[n.tipo]) return;
@@ -3376,11 +3432,11 @@ function creaRegole(D) {
   const livelloVillaggio = p => 1 + Math.floor(idRegioni.filter(id => p.completate[id] > 0).length / G.regioniPerVillaggio);
   // Fino a che livello si può comprare adesso
   const livelloMassimo = (p, id) => Math.max(p.gear[id], D.gear[id].livelli.filter(l => !l.dopo || p.completate[l.dopo] > 0).length);
-  // Il livello che si compra adesso, o 0. Quelli arrivati finendo una regione si prendono subito; gli altri uno alla volta. Un pezzo unico va prima trovato
+  // Il livello che si compra adesso, o 0: sempre quello dopo, uno alla volta. Un pezzo unico va prima trovato
   function livelloInVendita(p, id) {
-    const adesso = p.gear[id], massimo = livelloMassimo(p, id);
-    if (adesso >= massimo || (D.gear[id].unico && !adesso)) return 0;
-    return D.gear[id].livelli[massimo - 1].dopo ? massimo : adesso + 1;
+    const adesso = p.gear[id];
+    if (adesso >= livelloMassimo(p, id) || (D.gear[id].unico && !adesso)) return 0;
+    return adesso + 1;
   }
   const prossimoLivello = (p, id) => D.gear[id].livelli[livelloInVendita(p, id) - 1] || null;
   function compra(p, id) {
@@ -3439,7 +3495,14 @@ function creaRegole(D) {
     p.ripartenza = null;
     return nuovaRun(seme, p, false, regione);
   }
-  const totaleGuadagni = s => ({ oro: s.guadagni.oroNemici + s.guadagni.oroPiani + s.guadagni.oroUnici, essenza: s.guadagni.essenzaCapi + s.guadagni.essenzaBuff });
+  // La regione delle ondate: l'ultima di quelle esplorate, che le sa chi disegna. null finché i Sotterranei sono chiusi
+  const regioneOndate = (p, esplorate = regioniAperte(p)) => (p.vinti[D.ondate.dopo] > 0 && regioniAperte(p).findLast(id => esplorate.includes(id))) || null;
+  // I buff salvati al guardiano restano dove sono: qui non si usano e non si perdono
+  function iniziaOndate(p, seme, regione = regioneOndate(p)) {
+    if (!regioneOndate(p, [regione])) return null;
+    return Object.assign(nuovaRun(seme, p, false, regione, 1), { ripartenza: copia(p.ripartenza) });
+  }
+  const totaleGuadagni = s => ({ oro: s.guadagni.oroNemici + s.guadagni.oroPiani + s.guadagni.oroUnici + s.guadagni.oroOndate, essenza: s.guadagni.essenzaCapi + s.guadagni.essenzaBuff });
   function incassa(p, s) {
     const tot = totaleGuadagni(s);
     p.oro += tot.oro - s.incassato.oro;
@@ -3456,7 +3519,7 @@ function creaRegole(D) {
   const scriviSalvataggio = (p, altro = {}, run = null) => JSON.stringify({ versione: D.versioneSalvataggio, ...altro, progressi: p, run: inCorso(run) ? run : null });
   // Una run è riprendibile se ha la stessa forma di una nuova e conosce solo id esistenti; altrimenti null.
   // Resta con il party con cui era partita, anche se nel frattempo si è unita una recluta
-  const FASI_IN_CORSO = ['avanza', 'azione', 'parata', 'buff', 'riposo'];
+  const FASI_IN_CORSO = ['avanza', 'azione', 'parata', 'buff', 'riposo', 'bivio'];
   const inCorso = s => !!s && FASI_IN_CORSO.includes(s.fase);
   function leggiRun(r, p) {
     try {
@@ -3468,7 +3531,8 @@ function creaRegole(D) {
       const simile = (x, m, liberi) => Object.keys(m).every(k => liberi.includes(k) || tipo(x[k]) === tipo(m[k]));
       const noti = (lista, dove) => lista.every(id => Object.hasOwn(dove, id));
       const lotta = ['avanza', 'azione', 'parata'].includes(s.fase);
-      const valida = inCorso(s) && !!piano && simile(s, modello, ['attore', 'ripartenza', 'trono', 'parata']) &&
+      const ondate = Number.isInteger(s.ondata) && (s.ondata ? s.ondata > 0 && regioneOndate(p) && s.piano === pianoOndata(s.regione, s.ondata) && (lotta || s.fase === 'bivio') && !s.buff.length : s.fase !== 'bivio');
+      const valida = inCorso(s) && !!piano && ondate && simile(s, modello, ['attore', 'ripartenza', 'trono', 'parata']) &&
         ultiCondivise.includes(s.ulti) && noti(s.buff, D.buff) && noti(s.potenziati, D.buff) && noti(s.offerta, D.buff) && noti(s.nodi, D.nodi) &&
         simile(s.guadagni, modello.guadagni, ['pezzo']) && s.guadagni.pezzo === null && simile(s.incassato, modello.incassato, []) && simile(s.vinti, modello.vinti, []) && simile(s.completate, modello.completate, []) &&
         s.eroi.length === modello.eroi.length && s.eroi.every((e, i) => e.id === modello.eroi[i].id && simile(e, modello.eroi[i], [])) &&
@@ -3506,6 +3570,7 @@ function creaRegole(D) {
     11: v => ({ ...v, dot: null, equip: { ...v.equip, fuochista: nuoviProgressi().equip.fuochista } }),   // la 12 aggiunge il dot
     12: v => ({ ...v, parata: null, equip: { ...v.equip, assassino: nuoviProgressi().equip.assassino } }),   // la 13 aggiunge chi para
     13: v => v,                               // la 14 cambia solo la run: gli scudi dei nemici e il trono
+    14: v => v,                               // la 15 cambia solo la run: le ondate dei Sotterranei
   };
   const conversioniRun = {
     1: s => ({ ...s, eroi: s.eroi.map(e => ({ scudo: 0, benedetto: 0, curaLuce: 0, scudoMassimo: 0, ...e })) }),
@@ -3536,6 +3601,7 @@ function creaRegole(D) {
     12: s => ({ parata: null, ...s, eroi: s.eroi.map(e => ({ protetto: 0, filo: 0, energiaMassima: energiaPropriaMassima(s.nodi, e.id), ...e })) }),
     13: s => ({ trono: null, allineati: false, ...s, vinti: { ...nuoviProgressi().vinti, ...s.vinti }, completate: { ...nuoviProgressi().completate, ...s.completate },
                 eroi: s.eroi.map(e => ({ colpiForti: 0, ...e, basi: { colpiForti: 0, ...e.basi } })), nemici: s.nemici.map(n => ({ scudo: 0, barra: 1, ...n })) }),
+    14: s => ({ ondata: 0, ...s, guadagni: { oroOndate: 0, esperienza: 0, ...s.guadagni } }),
   };
   // Restituisce { progressi, altro, run }, oppure null se il testo è rovinato o di una versione sconosciuta.
   // run è la run in corso, o null se non c'è o non si può riprendere: i progressi restano validi.
@@ -3596,7 +3662,7 @@ function creaRegole(D) {
   }
 
   return { sinergieDi, valoriSinergia, nuoviProgressi, squadra, squadraPiena, postiCompagni, disponibile, reclutaInArrivo, accogli, scegliRecluta, lasciaRecluta, runDiProva, compagno, coppia, previsioni, inPericolo, costoDi, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, portaGear, lastreMassime, scudoMassimo, barreDi, esitoColpo, dannoIntero, livelloMassimo, livelloInVendita, prossimoLivello, livelloParty, mancaLivello, forgiaAperta, criticoDi, prossimaTempra, tempra, compra, equipaggia, rami, ramo, nodiVisibili, nodoPrecedente, nodoAperto, sbloccabile, sblocca, valoreNodi, rimborsa,
-           iniziaRun, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, qualeTesto, valoriNodo, unici, uniciDi, uniciPresi,
+           regioneOndate, iniziaOndate, bottino, forzaOndata, raddoppia, esciOndate, iniziaRun, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, qualeTesto, valoriNodo, unici, uniciDi, uniciPresi,
            pianiDi, pianoAttuale, regioneAperta, regioniAperte,
            nuovaRun, riposa, potenziabili, intesaMassima, avanza, risolviParata, caricaPropria, posizioneParata, esitoParata, parataAutomatica, valoriParata, parante, esegui, lanciaUlti, bloccoUlti, ultiDi, ultiAperte, scegliUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, barraTurni, intenzione, blocco,
            bersagliValidi, colpisceTutti, dannoPrevisto, spostamentiPrevisti, rimbalzo, riverberoPrevisto, rovente, puntiMassimi, conPubblico, annoia, round, furia, roundTotali,
