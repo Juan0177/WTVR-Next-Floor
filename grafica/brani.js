@@ -305,7 +305,7 @@ const SCALETTA = {
     castello: { scontro: 'castello', boss: 'bossCastello' }, osservatorio: { scontro: 'osservatorio', boss: 'bossOsservatorio' },
   },
   ondate: 'ondate',                          // i Sotterranei, da qualunque zona arrivino i nemici
-  attutite: ['buff', 'buffPresi', 'bivio'],            // si sente ancora lo scontro, come da dietro una porta
+  attutite: ['buff', 'percorso', 'buffPresi', 'bivio'],          // si sente ancora lo scontro, come da dietro una porta
 };
 
 if (typeof module !== 'undefined') module.exports = { SUONI, BRANI, SCALETTA };

@@ -376,7 +376,7 @@ class Partita {
     await stanza.pausa(stato.fase === 'riposo' ? 300 : 700);
     if (giro !== this.giro) return;
     this.dico(() => '');
-    this.schermate.vai(['buff', 'riposo', 'bivio'].includes(stato.fase) ? stato.fase : 'riepilogo');
+    this.schermate.vai(['buff', 'percorso', 'riposo', 'bivio'].includes(stato.fase) ? stato.fase : 'riepilogo');
   }
 
   // Il nemico è fermo a metà del colpo finché non si sa com'è andata la parata. Restituisce true se nel frattempo è cominciata un'altra partita
