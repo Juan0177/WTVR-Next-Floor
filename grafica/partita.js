@@ -179,6 +179,7 @@ class Partita {
   // primi: chi c'è dall'inizio. Accanto a un miniboss gli altri nemici stanno dove di solito stanno gli evocati
   gruppoDi(n, primi = []) {
     const capi = primi.filter(x => D.nemici[x.tipo].capo).length;
+    if (n.evocato && this.stato.tomba === R.PROVA) return 'traCapi';
     return D.nemici[n.tipo].capo ? (capi > 1 ? 'coppia' : 'capo') : n.evocato || capi ? 'evocati' : primi.length;
   }
 

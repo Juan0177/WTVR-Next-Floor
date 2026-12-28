@@ -1576,6 +1576,7 @@ const TESTI = {
       testo: 'Everyone hides {numero} traits. Waking one costs tears, and it stays with that character.',
       e: ' and ',
       lacrime: 'Tears for {chi}: {numero}. Only one shade in the graveyard leaves them: {capo}.',
+      per: 'Tears for {chi}', nessuna: 'Leaves no tears', riepilogo: 'Shades in the graveyard leave the tears, each for its own characters:',
       ombra: 'Each win: {lacrime} tear for the witch, to wake the traits of {chi}.',
       uscita: 'It leaves {lacrime} tear too: the witch can use it for {chi}.',
       dono: 'The witch gives you {numero} tears, enough to wake one trait each ({chi}).',
@@ -2116,6 +2117,7 @@ const TESTI = {
       testo: 'Ognuno nasconde {numero} tratti. Svegliarne uno costa lacrime, e resta a quel personaggio.',
       e: ' e ',
       lacrime: 'Lacrime per {chi}: {numero}. Le lascia una sola ombra del cimitero: {capo}.',
+      per: 'Lacrime per {chi}', nessuna: 'Non lascia lacrime', riepilogo: 'Le lacrime le lasciano le ombre del cimitero, ognuna per i suoi personaggi:',
       ombra: 'Ogni vittoria: {lacrime} lacrima per la strega, che sveglia i tratti di {chi}.',
       uscita: 'Lascia anche {lacrime} lacrima: la strega può usarla per {chi}.',
       dono: 'La strega vi dà {numero} lacrime: bastano per svegliare un tratto a testa ({chi}).',
@@ -6421,7 +6423,7 @@ const Interfaccia = (() => {
       const carte = crea('div', 'carte'), aperta = id => Regole.tombaAperta(progressi, id);
       for (const id of Regole.tombe) {
         const essenza = Regole.premioOmbra(progressi, id), volte = progressi.ombre[id];
-        const carta = aperta(id) ? cartaLuogo('tomba-' + id, nomeCapo(id), [t(volte ? 'cimitero.premio' : 'cimitero.premioPrima', { essenza, poi: Regole.premioOmbra(progressi, id, 1) }), ...(Regole.lacrimeOmbra(progressi, id) ? [t('strega.ombra', { ...DATI.strega, chi: perChi(id) })] : []), ...(volte ? [t('cimitero.vinte', { volte })] : [])], '',
+        const carta = aperta(id) ? cartaLuogo('tomba-' + id, nomeCapo(id), [t(volte ? 'cimitero.premio' : 'cimitero.premioPrima', { essenza, poi: Regole.premioOmbra(progressi, id, 1) }), ...(Regole.lacrimeOmbra(progressi, id) ? [t('strega.ombra', { ...DATI.strega, chi: perChi(id) })] : Regole.stregaAperta(progressi) ? [t('strega.nessuna') + '.'] : []), ...(volte ? [t('cimitero.vinte', { volte })] : [])], '',
           () => { stato = Regole.iniziaOmbra(progressi, Math.floor(Math.random() * 2 ** 31), id); salva(); gioca(); }) : cartaLuogo('tomba-' + id, t('cimitero.chiusa'), [t('cimitero.chiusaTesto')], '', () => {});
         carta.disabled = !aperta(id);
         carte.append(carta);

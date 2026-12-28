@@ -317,3 +317,14 @@ test('la prova ha tutti i suoi testi nelle due lingue, e posti per due boss', ()
   }
   for (const { minimo, disponi } of Object.values(ASPETTO.formati)) assert.equal(disponi(...minimo).posti.coppia.length, DATI.strega.prova.capi.length);
 });
+
+test('ogni ombra dice a chi serve, e il riepilogo della strega le conta tutte', () => {
+  const p = progressi();
+  assert.deepEqual(R.tombe.filter(id => R.lacrimePer(p, id).length).sort(), Object.keys(p.lacrime).sort());
+  assert.deepEqual(R.tombe.flatMap(id => R.lacrimePer(p, id)).sort(), [...TUTTI].sort(), 'ognuno sta sotto a una sola ombra');
+  assert.deepEqual(R.lacrimePer(p, 'guardiano'), []);
+  p.reclute = p.reclute.filter(id => id !== 'assassino');
+  assert.deepEqual(R.lacrimePer(p, 'astronoma'), [], 'chi non è ancora arrivato non si svela');
+  for (const [lingua, testi] of Object.entries(TESTI)) for (const k of ['per', 'nessuna', 'riepilogo']) assert.ok(testi.strega[k], `${lingua}: ${k}`);
+  assert.ok(ASPETTO.icone.nomi.includes('lacrima'));
+});

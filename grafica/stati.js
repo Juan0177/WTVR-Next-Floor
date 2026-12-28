@@ -1,0 +1,19 @@
+/* STATI: che cosa ha addosso ognuno durante uno scontro. Lo leggono le targhette sotto ai nemici, le schede dei personaggi e la legenda,
+   così un'icona vuol dire la stessa cosa dappertutto. Icone e colori sono in ASPETTO.stati, le parole in grafica.legenda di TESTI. */
+const Stati = {
+  // [stato, numero accanto all'icona]. vista: tutti quelli in scena, per sapere se il boss ha ancora chi lo protegge
+  nemico(u, vista) {
+    const { barre, rinasce, rubaTurni, scudo, riduzioneConEvocati } = D.nemici[u.tipo], piu = n => (n > 1 ? String(n) : ''), rovente = u.calore && R.rovente(u);
+    return [
+      ['marchiato', u.marchiato, piu(u.marchiato)], ['sbilanciato', u.sbilanciato, piu(u.sbilanciato)], ['fuoco', u.fuoco, u.fuoco], ['braci', u.braci, u.braci],
+      ['incandescente', rovente, ''], ['calore', u.calore && !rovente, u.calore], ['vetro', u.lastre, u.lastre], ['cupola', u.scudo, u.scudo], ['esposto', u.esposto, ''], ['posa', u.posa, ''],
+      ['ferita', u.ferita, u.ferita], ['maledetto', u.maledetto, u.maledetto], ['carico', u.inCarica, ''], ['barra', barre, `${u.barra}/${barre}`], ['fase2', u.faseDue && !barre, ''],
+      ['rinasce', rinasce, Math.round(D.generali.rinascita.sotto * 100) + '%'], ['dirige', rubaTurni, ''], ['riparato', scudo && !u.sbilanciato, 'x' + scudo],
+      ['scorta', riduzioneConEvocati && [...vista.values()].some(v => v.evocato && v.pv > 0), 'x' + riduzioneConEvocati],
+    ].filter(([, c]) => c).map(([id, , numero]) => [id, String(numero)]);
+  },
+  // [stato, quante volte]. Per primi quelli che contano di più: il cerone fa male, e chi è già stato rialzato non si rialza più
+  eroe(u, sfidato) {
+    return [...['cerone', 'rialzato', 'guardia', 'copertura', 'benedetto', 'provoca', 'granito', 'protetto', 'filo', 'schiena', 'ancora', 'certo', 'fuoriTurno', 'agguato', 'raffica'].map(id => [id, u[id]]), ['sfidato', sfidato ? 1 : 0]].filter(([, n]) => n);
+  },
+};
