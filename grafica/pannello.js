@@ -264,7 +264,7 @@ class Pannello extends Mattoni {
 
     const X = x + (piccola ? 26 : 38), destra = x + l - 5, colore = parte > 0.3 ? C.testo : C.male;
     // La vita dalla scritta più completa alla più corta: si usa la prima che ci sta. Il massimo lo dice già la barra
-    const scudo = u.scudo ? ` +${u.scudo}` : '', pv = aiuto?.testo ? [aiuto.testo, aiuto.breve || aiuto.testo] : u.pv <= 0 ? [p.t('stati.aTerra')] : [`${u.pv}/${u.pvMax}${scudo}`, `${u.pv}${scudo}`, ...(bassa && l < 140 ? [String(u.pv)] : [])];   // nelle schede più strette lo scudo si legge sulla barra
+    const scudo = u.scudo ? ` +${u.scudo}` : '', pv = aiuto?.testo ? [aiuto.testo, aiuto.breve || aiuto.testo] : u.pv <= 0 ? (u.rialzato ? [p.t('stati.nonSiRialza'), p.t('stati.nonSiRialzaBreve')] : [p.t('stati.aTerra')]) : [`${u.pv}/${u.pvMax}${scudo}`, `${u.pv}${scudo}`, ...(bassa && l < 140 ? [String(u.pv)] : [])];   // nelle schede più strette lo scudo si legge sulla barra
     const cheSta = largo => pv.find(t => this.larga(t) <= largo) ?? pv.at(-1);
     const nome = largo => { let n = p.nome(u.id); while (this.larga(n) > largo && n.length > 2) n = n.slice(0, -2) + '.'; return this.larga(n) > largo ? '' : n; };   // senza posto nemmeno per l'iniziale resta il ritratto
     const vita = (bx, by, bl, ba) => {

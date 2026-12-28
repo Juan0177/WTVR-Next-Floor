@@ -82,6 +82,7 @@ TESTI.en.grafica = {
     },
     eroi: {
       cerone: ['Greasepaint', '−{percentoCerone}% health a turn per layer.'],
+      rialzato: ['Revive used', 'no second one this fight.'],
       guardia: ['Guard', '{lui} takes the next hit on {lei}.'],
       copertura: ['Cover', '{lei} answers the next hit on {lui}.'],
       benedetto: ['Blessed', 'next move or ultimate +{percentoBenedetto}%.'],
@@ -388,6 +389,7 @@ TESTI.it.grafica = {
     },
     eroi: {
       cerone: ['Cerone', '−{percentoCerone}% vita a turno per strato.'],
+      rialzato: ['Rialzo usato', 'se ricade, resta giù.'],
       guardia: ['Guardia', '{lui} prende i colpi diretti a {lei}.'],
       copertura: ['Copertura', '{lei} risponde ai colpi su {lui}.'],
       benedetto: ['Benedizione', 'prossima mossa o ulti +{percentoBenedetto}%.'],

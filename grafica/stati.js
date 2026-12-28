@@ -12,8 +12,8 @@ const Stati = {
       ['scorta', riduzioneConEvocati && [...vista.values()].some(v => v.evocato && v.pv > 0), 'x' + riduzioneConEvocati],
     ].filter(([, c]) => c).map(([id, , numero]) => [id, String(numero)]);
   },
-  // [stato, quante volte]. Il cerone per primo: è l'unico che fa male
+  // [stato, quante volte]. Per primi quelli che contano di più: il cerone fa male, e chi è già stato rialzato non si rialza più
   eroe(u, sfidato) {
-    return [...['cerone', 'guardia', 'copertura', 'benedetto', 'provoca', 'granito', 'protetto', 'filo', 'schiena', 'ancora', 'certo', 'fuoriTurno', 'agguato', 'raffica'].map(id => [id, u[id]]), ['sfidato', sfidato ? 1 : 0]].filter(([, n]) => n);
+    return [...['cerone', 'rialzato', 'guardia', 'copertura', 'benedetto', 'provoca', 'granito', 'protetto', 'filo', 'schiena', 'ancora', 'certo', 'fuoriTurno', 'agguato', 'raffica'].map(id => [id, u[id]]), ['sfidato', sfidato ? 1 : 0]].filter(([, n]) => n);
   },
 };
