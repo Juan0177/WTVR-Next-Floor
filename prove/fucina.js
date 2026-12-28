@@ -166,7 +166,7 @@ test('offerte: i buff della Fucina escono solo lì e più spesso degli altri', (
     }
     return usciti;
   };
-  const suoi = Object.keys(DATI.buff).filter(id => DATI.buff[id].regione && !DATI.buff[id].raro), fucina = conta('fucina'), cripta = conta('cripta');
+  const suoi = Object.keys(DATI.buff).filter(id => DATI.buff[id].regione === 'fucina' && !DATI.buff[id].raro), fucina = conta('fucina'), cripta = conta('cripta');
   assert.ok(suoi.length === 5 && suoi.every(id => !cripta[id]));
   assert.ok(suoi.every(id => fucina[id] > fucina.piuCritico * 1.3), JSON.stringify(fucina));
 });
@@ -206,7 +206,7 @@ test('salvataggio della versione 2: progressi, ripartenza e run in corso diventa
   assert.equal(vecchio.versione, 2);
   assert.ok(letto.convertito && letto.run);
   assert.deepEqual([letto.progressi.oro, letto.progressi.essenza, letto.progressi.healer], [vecchio.progressi.oro, vecchio.progressi.essenza, 'chierica']);
-  assert.deepEqual(letto.progressi.completate, { cripta: 1, fucina: 0 });
+  assert.deepEqual(letto.progressi.completate, { ...R.nuoviProgressi().completate, cripta: 1 });
   assert.equal(letto.progressi.ripartenza.regione, 'cripta');
   assert.deepEqual([letto.run.regione, letto.run.piano, letto.run.buff], ['cripta', 6, vecchio.run.buff]);
   const s = letto.run, m = R.sceltaAutomatica(s);
