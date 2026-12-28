@@ -66,7 +66,11 @@ const ASPETTO = {
     frecciaGelida: { luce: 'fredda', tinta: 0x9fd8ff },
     cura:          { modo: 'aiuto', luce: 'verde' },
     benedizione:   { modo: 'aiuto', luce: 'calda' },
-    alba:          { luce: 'calda', icona: 'cura' },           // icona: sul pulsante, quando è carica
+    fuocoIncrociato: { icona: 'marchio' },                     // icona: sul pulsante della ulti
+    tempesta:      { icona: 'mischia', luce: 'fredda', forte: true, scossa: 8, segno: 'incrocio' },
+    schiena:       { icona: 'schiena', luce: 'fredda', segno: 'scudo', vicini: true },
+    adesso:        { icona: 'turno', luce: 'calda', scossa: 3 },
+    alba:          { luce: 'calda', icona: 'cura' },
     frana:         { icona: 'granito', luce: 'fredda', forte: true, scossa: 9 },
     provocazione:  { modo: 'posa', luce: 'rossa', segno: 'impatto', scossa: 4 },
     granito:       { modo: 'posa', luce: 'fredda', segno: 'scudo', scossa: 2 },
@@ -281,7 +285,7 @@ const ASPETTO = {
   },
 
   icone: { foglio: 'segnaposto/icone.png', largo: 13, alto: 13,
-           nomi: ['mischia', 'tiro', 'carica', 'altro', 'scudo', 'marchio', 'punto', 'puntoVuoto', 'turno', 'schermo', 'oro', 'essenza', 'cura', 'benedizione', 'buff', 'calore', 'matita', 'provoca', 'granito', 'pubblico', 'sfida'] },
+           nomi: ['mischia', 'tiro', 'carica', 'altro', 'scudo', 'marchio', 'punto', 'puntoVuoto', 'turno', 'schermo', 'oro', 'essenza', 'cura', 'benedizione', 'buff', 'calore', 'matita', 'provoca', 'granito', 'pubblico', 'sfida', 'schiena'] },
 
   // Lo skill tree. tab: altezza delle tab; sotto e lato: spazio per la spiegazione del nodo, in verticale e in orizzontale;
   // largo, passo e fianco: misura di un nodo, distanza da quello sotto e da quello accanto; icone: una per nodo, tranne quelli di sole statistiche
@@ -294,6 +298,7 @@ const ASPETTO = {
     spazzataFolla: 'mischia', marchioEredita: 'marchio', uccisioneIntesa: 'buff',
     sangueCaldo: 'calore', geloProfondo: 'tiro', scudoIniziale: 'scudo', ultiFuoco: 'carica',
     varietaLui: 'buff', varietaLei: 'buff', varietaChierica: 'cura', varietaPietra: 'granito', intesaBis: 'buff',
+    apreTempesta: 'mischia', apreSchiena: 'schiena', apreAdesso: 'turno',
   } },
 
   // corpo: con questa misura ogni quadretto del disegno originale diventa un pixel esatto (1400 unità / 75)

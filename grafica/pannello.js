@@ -23,7 +23,7 @@ class Pannello extends Mattoni {
     const mezzo = Math.floor((l - (n - 1) * 4) / n);
     return { grande: [x, y, l, a - alto - 4], piccoli: Array.from({ length: n }, (_, i) => [x + i * (mezzo + 4), y + a - alto, mezzo, alto]) };
   }
-  ultiPronta() { return this.partita.energia >= D.ulti[ULTI].energia; }
+  ultiPronta() { return this.partita.energia >= D.ulti[this.partita.ulti].energia; }
 
   zona(x, y, l, a, tocca, sopra) {
     const z = this.scena.add.zone(x, y, l, a).setOrigin(0).setScrollFactor(0).setDepth(PIANI.pannello + 5).setInteractive({ useHandCursor: true });
@@ -203,6 +203,8 @@ class Pannello extends Mattoni {
       if (u.benedetto) icone.push(['benedizione', u.benedetto]);
       if (u.provoca) icone.push(['provoca', u.provoca]);
       if (u.granito) icone.push(['granito', u.granito]);
+      if (u.schiena) icone.push([ASPETTO.mosse.schiena.icona, u.schiena]);
+      if (u.ancora) icone.push([ASPETTO.mosse.adesso.icona, u.ancora]);
       if (this.sfidato(u.id)) icone.push(['sfida', 1]);
     }
     const spazio = icone.reduce((t, [, n]) => t + 14 + (n > 1 ? 7 : 0), 0);
@@ -264,21 +266,22 @@ class Pannello extends Mattoni {
   }
 
   disegnaUlti() {
-    const p = this.partita, C = ASPETTO.colori, serve = D.ulti[ULTI].energia, piena = this.ultiPronta(), pronta = !R.bloccoUlti(p.stato, ULTI);
-    const scelta = p.staMirando || p.ultiChiesta === ULTI, { grande: [x, y, l, a], piccoli } = this.postiUlti(), basso = a < 60;
+    const p = this.partita, C = ASPETTO.colori, id = p.ulti, serve = D.ulti[id].energia, piena = this.ultiPronta(), pronta = !R.bloccoUlti(p.stato, id);
+    const scelta = p.scelta === id || p.ultiChiesta === id, { grande: [x, y, l, a], piccoli } = this.postiUlti(), basso = a < 60;
     this.scheda(x, y, l, a, C.spento, scelta || (pronta && this.pulsa) ? C.bordoVivo : C.bordo, this.fondo, scelta || pronta ? 2 : 1);
     // Il tasto alto si riempie dal basso, quello largo da sinistra
-    const parte = Math.min(1, p.energia / serve), disteso = l > a * 3, stretto = l < 240, bordo = stretto ? 6 : 10, alta = Math.round((a - 4) * parte);
+    const parte = Math.min(1, p.energia / serve), disteso = l > a * 3 && l > 180, stretto = l < 240, bordo = stretto ? 6 : 10, alta = Math.round((a - 4) * parte);
     this.fondo.fillStyle(piena ? C.energiaPiena : C.energia);
     if (disteso) this.fondo.fillRect(x + 2, y + 2, Math.round((l - 4) * parte), a - 4);
     else this.fondo.fillRect(x + 2, y + a - 2 - alta, l - 4, alta);
-    const danno = String(R.valoriUlti(p.stato, ULTI).danno);
-    const nome = p.nomeMossa(ULTI), carica = piena ? p.t('ui.ultiPronta') : `${p.energia}/${serve}`;
+    const danno = String(R.valoriUlti(p.stato, id).danno || '');   // Ora o mai più non colpisce nessuno
+    const carica = piena ? p.t('ui.ultiPronta') : `${p.energia}/${serve}`, resta = l - 2 * bordo - (disteso ? 26 + this.larga(danno) + this.larga(carica) : 0);
+    const intero = p.nomeMossa(id), nome = this.larga(intero) <= resta ? intero : TESTI[p.lingua].ulti[id].breve || intero;
     const centro = (t, yy) => this.testo(x + Math.floor((l - this.larga(t)) / 2), yy, t);
     if (disteso) { this.testo(x + bordo, y + 15, nome); this.testo(x + l - bordo - this.larga(carica), y + 15, carica); }
     else { centro(nome, y + (basso ? 6 : 9)); if (!basso) centro(carica, y + 53); }
     const [mx, my] = disteso ? [x + bordo + this.larga(nome) + (stretto ? 4 : 16), y + 13] : [x + (basso ? 10 : 38), y + (basso ? 23 : 29)];
-    const mira = this.icona(mx, my, 'marchio');
+    const mira = this.icona(mx, my, ASPETTO.mosse[id].icona);
     if (piena) mira.setTint(C.testo).setTintMode(Phaser.TintModes.FILL);
     this.testo(mx + 18, my + 2, danno);
     if (basso && !disteso) this.testo(x + l - 8 - this.larga(carica), my + 2, carica);
