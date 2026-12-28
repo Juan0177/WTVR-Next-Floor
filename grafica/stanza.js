@@ -95,7 +95,7 @@ class Attore {
     if (!si) { this.faro?.setVisible(false); return; }
     if (!this.faro) {
       const g = this.faro = this.stanza.add.graphics(), rx = this.a.fianco + 13, ry = Math.round(rx * 0.34), alto = this.a.piedi[1] + 70;
-      g.fillStyle(0xffe08a, 0.2); g.fillPoints([[-9, -alto], [9, -alto], [rx, 0], [-rx, 0]].map(([x, y]) => new Phaser.Geom.Point(x, y)), true);
+      g.fillStyle(0xffe08a, 0.2); g.fillPoints([[-9, -alto], [9, -alto], [rx, 0], [-rx, 0]].map(([x, y]) => ({ x, y })), true);
       for (const [colore, r] of [[0xc8862e, 0], [0xffd45a, 1], [0xfff0b0, 3]]) for (let y = r - ry; y <= ry - r; y++) {
         const l = Math.round((rx - r) * Math.sqrt(1 - (y / (ry - r + 0.5)) ** 2));
         g.fillStyle(colore); g.fillRect(-l, y, l * 2, 1);

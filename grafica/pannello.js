@@ -521,7 +521,7 @@ class Pannello extends Mattoni {
     const p = this.partita, C = ASPETTO.colori, F = this.scena.formato, i = p.previsioni[n.id];
     if (!i) return;
     const danni = (i.colpi || []).map(c => c.danno), minimo = Math.min(...danni), massimo = Math.max(...danni);
-    const stretti = R.vivi(p.stato.nemici).length > 3;   // con quattro nemici solo l'essenziale: altrimenti un'intenzione copre l'altra
+    const vivi = R.vivi(p.stato.nemici).length, stretti = vivi > 3 || (vivi > 2 && F.largo < 380);   // con quattro nemici, o tre su uno schermo stretto, solo l'essenziale: altrimenti un'intenzione copre l'altra
     const a = chi => p.t('ui.aChi', { chi: p.nome(chi) }), righe = [[p.nomeAzione(i.azione, i.chi, i.tipo === 'cura' && i.bersaglio), C.testo]];
     if (i.tipo === 'colpo') righe.push([i.tutti ? `−${minimo === massimo ? massimo : `${minimo}/${massimo}`} ${p.t('ui.aTutti')}`   // dal colpo più leggero al più forte
       : `−${i.danno} ${a(i.bersaglio)}${i.assorbito && !stretti ? ' ' + p.t('ui.scudo', { assorbito: i.assorbito }) : ''}`, C.male]);
@@ -531,7 +531,7 @@ class Pannello extends Mattoni {
     else if (i.tipo === 'cura') righe.push([`+${i.cura}`, C.bene]);
     else if (i.tipo === 'acclama') righe.push([p.t('ui.favoreMeno', { favore: segno(i.favore) }), C.calore]);
     else if (i.tipo === 'sfida') righe.push([a(i.bersaglio), C.male]);
-    else if (i.tipo === 'posa') righe.push([p.t('ui.simettePosa'), C.oro]);
+    else if (i.tipo === 'posa' && !stretti) righe.push([p.t('ui.simettePosa'), C.oro]);
     if (i.trucca && !stretti) righe.push([p.t('ui.trucca', { strati: i.trucca }), C.trucco]);
     if (i.perStrato) righe.push([p.t('ui.perStrato'), C.trucco]);
     if (i.ritarda) {                          // con più bersagli, il più spostato
@@ -542,7 +542,7 @@ class Pannello extends Mattoni {
     if (i.rotte) righe.push([p.t('ui.rotteDecidono'), C.scudo]);
     if (i.scaldaSe) righe.push([p.t('ui.calorePiu', { livelli: i.scaldaSe }), C.calore]);
     if (i.sfoga) righe.push([p.t('ui.sfoga'), C.calore]);
-    if (i.riflesso) righe.push([p.t('grafica.riflette', { danno: i.riflesso }), C.scudo]);
+    if (i.riflesso && !stretti) righe.push([p.t('grafica.riflette', { danno: i.riflesso }), C.scudo]);
     if (i.para) righe.push([p.t('ui.para', { chi: p.nome(R.parante(p.stato).id) }), C.intesa]);
     if (i.alPostoDi && !stretti) righe.push([p.t('ui.protegge', { chi: p.nome(i.alPostoDi) }), C.tenue]);
     const l = Math.max(...righe.map(r => this.larga(r[0]) + (r[2] ? this.largaFreccia(r[2]) + 5 : 0))) + 28, h = righe.length * 13 + 5;
@@ -553,9 +553,9 @@ class Pannello extends Mattoni {
     let posto = null;
     const vicino = [0, -14, 14, -28, 28, -42, 42, -60, 60, -80, 80], lontano = [100, 125, 150, 175, 200, 225, 250].flatMap(d => [-d, d]);
     // Più lontano solo se accanto non c'è proprio posto, e attaccati agli altri solo se non ce n'è nemmeno lì
-    for (const [scarti, passo, margine] of [[vicino, 4, 2], [lontano, 4, 2], [[...vicino, ...lontano], 1, 0]]) for (let su2 = 0; !posto && base - su2 >= cima; su2 += passo)
+    for (const [scarti, passo, margine] of [[vicino, 4, 2], [lontano, 4, 2], [[...vicino, ...lontano], 1, 0]]) for (let su2 = 0; !posto && (!su2 || base - su2 >= cima); su2 += passo)
       for (const dx of scarti) {
-        const r = [Math.max(sinistra, Math.min(destra - l, Math.round(cx - l / 2 + dx))), base - su2, l, h];
+        const r = [Math.max(sinistra, Math.min(destra - l, Math.round(cx - l / 2 + dx))), Math.max(cima, base - su2), l, h];   // se sopra non ci sta, si mette di fianco
         if (libero(r, margine)) { posto = r; break; }
       }
     posto ??= [Math.max(sinistra, Math.min(destra - l, Math.round(cx - l / 2))), Math.max(cima, base), l, h];
