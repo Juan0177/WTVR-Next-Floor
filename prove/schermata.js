@@ -31,4 +31,4 @@ function schermata(lingua, largo, alto, disegna, nomi = {}, tocca = true) {
 }
 const dentro = (q, r) => q.x >= r.x && q.x + q.l <= r.x + r.l && q.y >= r.y && q.y + q.a <= r.y + r.a;
 
-module.exports = { ASPETTO, DATI, TESTI, R, schermata, dentro };
+module.exports = { ASPETTO, DATI, TESTI, R, Partita, schermata, dentro };

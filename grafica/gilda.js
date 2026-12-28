@@ -5,9 +5,10 @@ Object.assign(Schermate.prototype, {
   gilda(f, p) {
     if (!p.progressi.gilda) return this.cantiere(f, p);
     const vero = p.progressi, { gilda } = vero, G = DATI.gilda, C = ASPETTO.colori, F = p.stanza.formato, c = this.cornice, verticale = F.alto > F.largo, { lato } = ASPETTO.scheda, cima = 41 + this.altoTab();
-    const sei = Object.keys(G.personaggi), pr = R.tuttaLaGilda(vero), area = verticale ? undefined : { x: lato, y: cima, l: F.largo - lato, a: F.alto - cima };
-    this.paginaTab(this.sede('nome'), { eroi: sei, segno: C.oro, pronta: id => !gilda.includes(id) && vero.oro >= G.prezzo, viene: id => gilda.includes(id) }, id => {
+    const sei = Object.keys(G.personaggi), pr = R.tuttaLaGilda(vero), segreto = id => !R.nellaGilda(vero, id), area = verticale ? undefined : { x: lato, y: cima, l: F.largo - lato, a: F.alto - cima };
+    this.paginaTab(this.sede('nome'), { eroi: sei, segno: C.oro, segreto, pronta: id => !segreto(id) && !gilda.includes(id) && vero.oro >= R.prezzoGilda(vero, id), viene: id => gilda.includes(id) }, id => {
       if (!verticale) Object.assign(c, { x: 8, y: cima + 8, largo: lato - 12 });
+      if (segreto(id)) return this.schedaSegreto(verticale ? f : c, id);
       this.schedaAssumi(verticale ? f : c, id);
       if (!verticale) f.largo = area.l - 16;
       const [primo, secondo] = G.prova[id].map(x => p.nomeEroe(x));
@@ -21,15 +22,24 @@ Object.assign(Schermate.prototype, {
       this.schedaReazioni(f, G.personaggi[id].elemento);
     }, area);
   },
+  // Il sesto finché non lo si è trovato: solo la sagoma, e chi è se lo chiedono anche John e Jane
+  schedaSegreto(f, id) {
+    const { partita: p } = this, C = ASPETTO.colori, { gilda, quest } = p.progressi, q = k => p.t('grafica.quest.' + k), { chiudi } = this.sulPalco(f, id, true);
+    f.paragrafo('???', C.oro, true);
+    f.paragrafo(q('chiE'), C.testo, true);
+    f.paragrafo(q('capitano'), undefined, true);
+    if (gilda.length >= Object.keys(DATI.gilda.personaggi).length - 1) f.paragrafo(q(`dove.${Math.min(2, quest)}`), C.oro, true);
+    chiudi();
+  },
   // Chi è, e i due pulsanti: assumerlo e provarlo
   schedaAssumi(f, id) {
-    const { partita: p } = this, { progressi: pr } = p, C = ASPETTO.colori, G = DATI.gilda, { elemento } = G.personaggi[id], suo = pr.gilda.includes(id), manca = G.prezzo - pr.oro, { chiudi } = this.sulPalco(f, id);
+    const { partita: p } = this, { progressi: pr } = p, C = ASPETTO.colori, G = DATI.gilda, { elemento } = G.personaggi[id], suo = pr.gilda.includes(id), prezzo = R.prezzoGilda(pr, id), manca = prezzo - pr.oro, { chiudi } = this.sulPalco(f, id);
     f.paragrafo(`${p.nomeEroe(id)}, ${TESTI[p.lingua].personaggi[id].classe}`, C.oro, true);
     f.y -= 4;
     f.paragrafo(this.sede('elemento', { elemento: p.t('gilda.elementi.' + elemento) }), C.testo, true);
     if (suo) f.paragrafo(this.sede('assunto'), C.bene, true);
     else {
-      f.bottone(f.x, f.y, f.largo, 34, this.sede('assumi', { prezzo: p.breve(G.prezzo) }), () => { if (R.arruola(pr, id)) { Effetti.fai('compra'); p.salva(); this.rifai(); } }, { vivo: manca <= 0, spento: manca > 0, icona: 'oro' });
+      f.bottone(f.x, f.y, f.largo, 34, this.sede('assumi', { prezzo: p.cifra(prezzo) }), () => { if (R.arruola(pr, id)) { Effetti.fai('compra'); p.salva(); this.rifai(); } }, { vivo: manca <= 0, spento: manca > 0, icona: 'oro' });
       f.y += 40;
       if (manca > 0) { f.paragrafo(this.sede('manca', { manca: p.breve(manca) }), C.male, true); f.y -= 2; }
       f.bottone(f.x, f.y, f.largo, 34, this.sede('prova'), () => p.saggia(id), { spento: R.inCorso(p.stato), icona: 'mischia' });
@@ -47,10 +57,10 @@ Object.assign(Schermate.prototype, {
   },
   // Prima della sede: che cosa ci sarà e quanto costa
   cantiere(f, p) {
-    const { progressi: pr } = p, C = ASPETTO.colori, { costo, personaggi } = DATI.gilda, manca = costo - pr.oro;
+    const { progressi: pr } = p, C = ASPETTO.colori, { costo, personaggi, quest } = DATI.gilda, manca = costo - pr.oro;
     this.pagina(this.sede('cantiere'), () => {
       f.paragrafo(this.sede('cantiereTesto'), C.testo);
-      f.ritratti(f.x, f.y, Object.keys(personaggi));
+      f.ritratti(f.x, f.y, Object.keys(personaggi), undefined, id => id === quest.chi);
       f.y += 36;
       f.bottone(f.x, f.y, Math.min(300, f.largo), 40, this.sede('costruisci', { costo: p.breve(costo) }), () => {
         if (!R.costruisciGilda(pr)) return;
@@ -73,6 +83,16 @@ Object.assign(Schermate.prototype, {
       f.titolo(this.sede(vinto ? 'vinta' : 'persa'), vinto ? C.oro : C.male);
       f.paragrafo(this.testoSaggio(stato.saggio), undefined, true);
       f.fila([{ testo: this.sede('torna'), vivo: true, azione: () => p.esci() }], 40);
+    });
+  },
+
+  // La sfida del passante, vinta o persa
+  fineSfida(f, p) {
+    const { stato } = p, C = ASPETTO.colori, vinta = stato.fase === 'uscita', q = (k, v) => p.t('grafica.quest.' + k, v);
+    this.finestra(() => {
+      f.titolo(q(vinta ? 'vintaTitolo' : 'persaTitolo'), vinta ? C.oro : C.male);
+      f.paragrafo(vinta ? q('vintaTesto') : q('persaTesto', { piano: stato.piano, piani: R.pianiRun(stato).length }), C.testo, true);
+      f.fila([{ testo: q('torna'), vivo: true, azione: () => p.esci() }], 40);
     });
   },
 

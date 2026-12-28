@@ -119,7 +119,7 @@ class Borgo extends Phaser.Scene {
       if (l.trema) this.tremano.push(luce);
     }
     this.luci.disegna();
-    for (const g of m.gente) {
+    for (const g of [...m.gente, ...this.gentePassante(nome)]) {
       const p = new Passante(this, ASPETTO.borgo.passi[g.id], g.x, g.y, g.verso);
       this.gente.push(Object.assign(p, { id: g.id, casa: g, prossimo: 1500 }));
     }
@@ -364,6 +364,7 @@ class Borgo extends Phaser.Scene {
     return this.dice(this.cosa(id), () => this.t('cartelli.' + id + n));
   }
   async battute(nome) {
+    if (nome === 'sede') return this.annuncioGilda();
     const voci = ASPETTO.borgo.scene[nome];
     for (let i = 0; i < voci.length; i++) await this.dice(this.chiunque(voci[i]), () => this.t(`scene.${nome}.${i}`));
   }
@@ -378,6 +379,8 @@ class Borgo extends Phaser.Scene {
     const prima = g.casa.verso, p = this.partita;
     g.guarda(this.capo);
     if (g.compagno) { await this.dice(this.eroe(g.id), this.frase('compagni', g.id)); g.verso = prima; return g.disegna(); }
+    if (g.id === 'passante') return this.proponeSfida();
+    if (g.id === 'capogilda' && this.daCercare()) { await this.indizio(); g.metti(g.x, g.y, prima); return p.schermate.vai('gilda'); }
     if (g.id === 'mercante') g.metti(g.x, g.y, 'giu');
     if (g.id === 'turista' && !p.scene.includes('autografo')) {      // la prima volta chiede l'autografo
       await this.battute('autografo');
@@ -448,6 +451,7 @@ class Borgo extends Phaser.Scene {
     try {
       const { progressi, scene } = this.partita;
       if (!this.salutato) { this.salutato = true; await this.benvenuto(); }
+      if (R.nellaGilda(progressi, DATI.gilda.quest.chi) && !scene.includes('moneta')) { this.arriva('borgo', 'passante'); this.rientrati = false; return this.moneta(); }
       if (R.reclutaInArrivo(progressi)) {       // dopo la Fucina sono in due, uno dietro l'altro
         while (R.reclutaInArrivo(progressi)) await this.accoglie();
         this.rientrati = false;
@@ -534,6 +538,7 @@ class Borgo extends Phaser.Scene {
     const d = this.dialogo, q = this.riquadro, C = ASPETTO.colori, { x, y, largo, righe } = this.misure.dialogo;
     q.ripulisci(0, 0, largo);
     if (!d) return;
+    if (this.vetrina) this.disegnaVetrina();
     const lato = d.chi.volto ? 68 : 0, segnato = Glossario.segna(d.testo(), this.partita.lingua);   // a sinistra il volto di chi parla
     const tutte = q.aCapo(segnato.testo, largo - 28 - lato).map(r => Glossario.leggi(r, segnato.ids)), a = righe * 15 + 34;
     d.pagine = Math.ceil(tutte.length / righe);

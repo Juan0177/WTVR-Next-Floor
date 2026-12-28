@@ -215,6 +215,16 @@ TESTI.en.grafica = {
     armadio: 'Children\'s clothes, mended many times.',
     giochi: 'A crate of toys. On top, a wooden sword.',
   },
+  quest: {
+    dove: ['The captain? First the Champion, then the Colossus. With nobody healing.', 'The Champion is done. Now the Colossus, still with nobody healing.', 'There\'s a stranger by the tower, asking about you two.'],
+    proposta: 'So? Three floors, only {lui} and {lei}. If you lose, you lose nothing and you can try again.', ancora: 'The bet still stands. Three floors, only {lui} and {lei}. Losing costs nothing.', accetta: 'We\'re in',
+    arrivo: 'Juan. Captain, when I feel like it. I watched you two. You don\'t know how to lose.', viene: 'So you\'re coming with us?', prezzo: 'For {prezzo} gold. I\'m a centaur, I eat for two.',
+    testaCroce: 'That much? Let\'s flip a coin. If we win, you come down.', persa1: 'Lost. {uno}. If you lose, I go up. It seemed obvious.', rilancio: 'Again.', persa2: 'Lost. {due}. What a lovely day.', basta: '{lei}. Please put the coin down.',
+    tuttoNiente: 'All or nothing? Lose, and you pay double. Win, and I\'ll charge you what this lance cost me.', vinta: '...Won. The lance was {finale}. I kept the receipt.', scontrino: 'He really kept the receipt.', addio: 'You\'ll find me at the guild. Bring the gold.',
+    nota: 'Juan has joined the guild. You can hire him for {finale} gold instead of {prezzo}.', testa: 'Heads', croce: 'Tails', vince: 'You win', perde: 'You lose',
+    titolo: 'The stranger\'s bet', testo: 'Three floors, only {lui} and {lei}. If you lose you lose nothing, and you can try again.', vintaTitolo: 'Bet won', persaTitolo: 'Bet lost', vintaTesto: 'All three floors, just the two of you. The stranger is waiting outside the tower.', persaTesto: 'You got to floor {piano} of {piani}. You\'ve lost nothing: the stranger is still outside the tower.', torna: 'Back to the stranger', breve: 'Bet',
+    chiE: '{lei}: "And who is this?"', capitano: 'Guild master: "My captain. He\'s been out for a while."',
+  },
   gente: {
     mercante: { nome: ['Merchant', 'Merchant', 'Merchant'], frasi: [
       ['Welcome! Everything here is almost new. Don\'t ask about the previous owners.', 'You came back down! Customers who come back are my favourite kind. And the rarest.'],
@@ -264,6 +274,7 @@ TESTI.en.grafica = {
       ['The closed graves are for the ones you haven\'t beaten yet. I dig them early. I like to get ahead.', 'The shades are about as strong as you are. So train harder. Or don\'t, it comes to the same thing.', 'If you lose down there, you don\'t stay down there. I have enough work as it is.']] },
     strega: { nome: ['Witch'], frasi: [
       ['Come closer. Not that close. There. Who shall we wake up today?', 'I don\'t put anything in there. I only say it out loud, and then you can\'t un-know it.', 'You can put them back to sleep whenever you like. I keep the tears cool.', 'The cat doesn\'t bite. It only counts people. It always gets it wrong.']] },
+    passante: { nome: ['Stranger'], frasi: [['Heads or tails? No, forget it. Not yet.']] },
     capogilda: { nome: ['Guild master'], frasi: [
       ['Six names on the board, and every one of them can count to one. That\'s the trick: never the same thing twice.', 'Water on fire, lightning on water. Mix things. I\'m not a cook, but it works like that.', 'You two have your tower. My people take the other door.']] },
     liutaia: { nome: ['Lute player'], frasi: [
@@ -340,7 +351,11 @@ TESTI.en.grafica = {
     forgia: ['You hear hammering by the pond. The blacksmith is back, and can temper the party to land far more critical hits.'],
     sesto: ['One more place at the door: from now on six of you can enter the tower, in every zone.'],
     cantiere: ['By the big tree somebody has left planks, a crane and a plan. It says GUILD. All it needs is gold.'],
-    sede: ['The guild is open! Walk in to meet six new characters, and to try each of them before you hire.'],
+    sede: ['The guild is open! Walk in to meet its fighters, and to try each of them before you hire.', 'Here they are, my best. Vera, Marina, Selva, Tullio, Nerina. Take a good look.',
+           'And the one at the back? In the dark?', 'It\'s got four legs, {lui}. Who is that?', 'My captain. He went out one evening to settle a bet. He\'s still settling it.', 'So who is he? Has he got a name?', 'He does. He tells it to whoever finds him. Hire the others first, or they\'ll sulk.'],
+    indizio: ['Five out of six. You\'ve got everyone but the captain.', 'And where do we find him?', 'You don\'t. He finds you. There\'s a stranger who takes bets for him, and he only stops people who\'ve done one thing.', 'Which is?', 'Beat the Champion, and then the Colossus. In that order. Without a healer in the team.'],
+    passante: ['First the Champion, then the Colossus. And nobody to patch you up. Lucky or brave?', 'Lucky, usually.', 'Then let\'s bet. Three floors, just the two of you. Nobody else.', 'And if we win?', 'You meet somebody the guild master has been missing for a while. Four hooves, one lance.', 'Four hooves?', 'Did I say that? Forget it.'],
+    sfidaVinta: ['Three floors, two people. I\'d have lost my boots, if I\'d bet against you.', 'So where is he?', 'Behind you. He was watching the whole time. He always does.'],
     strega: ['A light has come on in the graveyard, at the end of the first path. It wasn\'t there yesterday. Somebody is stirring soup.'],
     incontro: ['Mind the step.', 'What step?', 'There isn\'t one. But everybody lifts their foot. It tells me a lot.', 'This house wasn\'t here yesterday.', 'It was. You two never had a reason to look. I wake up the things people hide. Everyone has three they\'ve never told anybody.', 'Like what?', 'Your Priestess, so kind, would bleed to see a monster suffer. And you two are hiding the same one. At the top of the stairs. I don\'t touch that one.', 'She means the boots.', 'I don\'t want gold. I want tears. The shades out there cry them when they fall. Each one cries for whoever it brought you.', 'And who cries for us?', 'The Glass Queen, last night. Here: a couple each, for one thing each. After these, you make her cry yourselves.', 'So, shall we wake someone up?', 'Not yet. First I want to see what you\'re hiding when it hurts. Two old friends are waiting in the back. Together.', 'Together. Of course.'],
     promossi: ['Good. The cat counted right, for once.', 'Counted what?', 'Never mind. Come, let\'s wake somebody up.'],
@@ -560,6 +575,16 @@ TESTI.it.grafica = {
     armadio: 'Vestiti da bambini, rammendati molte volte.',
     giochi: 'Una cassa di giocattoli. In cima c\'è una spada di legno.',
   },
+  quest: {
+    dove: ['Il capitano? Prima la Campionessa, poi il Colosso. Senza nessuno che cura.', 'La Campionessa è fatta. Adesso il Colosso, sempre senza nessuno che cura.', 'Davanti alla torre c\'è uno sconosciuto che chiede di voi due.'],
+    proposta: 'Allora? Tre piani, solo {lui} e {lei}. Se perdete non perdete niente, e potete riprovare.', ancora: 'La scommessa vale ancora. Tre piani, solo {lui} e {lei}. A perdere non si perde niente.', accetta: 'Ci stiamo',
+    arrivo: 'Juan. Capitano, quando mi va. Vi ho guardati. Voi due non sapete perdere.', viene: 'Quindi vieni con noi?', prezzo: 'Per {prezzo} oro. Sono un centauro, mangio per due.',
+    testaCroce: 'Così tanto? Facciamo testa o croce. Se vinciamo noi, scendi.', persa1: 'Persa. {uno}. Se perdete, salgo. Mi pareva ovvio.', rilancio: 'Ancora.', persa2: 'Persa. {due}. Che bella giornata.', basta: '{lei}. Per favore, posa la moneta.',
+    tuttoNiente: 'Tutto o niente? Se perdete, pagate il doppio. Se vincete, vi chiedo quello che ho pagato la lancia.', vinta: '...Vinta. La lancia mi è costata {finale}. Ho tenuto lo scontrino.', scontrino: 'Ha tenuto davvero lo scontrino.', addio: 'Mi trovate alla gilda. Portate l\'oro.',
+    nota: 'Juan è alla gilda. Si può assumere per {finale} oro invece di {prezzo}.', testa: 'Testa', croce: 'Croce', vince: 'Vinta', perde: 'Persa',
+    titolo: 'La scommessa del passante', testo: 'Tre piani, solo {lui} e {lei}. Se perdete non perdete niente, e potete riprovare.', vintaTitolo: 'Scommessa vinta', persaTitolo: 'Scommessa persa', vintaTesto: 'Tutti e tre i piani, in due. Il passante vi aspetta davanti alla torre.', persaTesto: 'Siete arrivati al piano {piano} di {piani}. Non avete perso niente: il passante è ancora davanti alla torre.', torna: 'Torna dal passante', breve: 'Scommessa',
+    chiE: '{lei}: "E questo chi è?"', capitano: 'Il capogilda: "Il mio capitano. È fuori da un po\'."',
+  },
   gente: {
     mercante: { nome: ['Mercante', 'Mercante', 'Mercante'], frasi: [
       ['Benvenuti! Qui è tutto quasi nuovo. Non chiedete dei proprietari precedenti.', 'Siete tornati giù! I clienti che tornano sono i miei preferiti. E i più rari.'],
@@ -609,6 +634,7 @@ TESTI.it.grafica = {
       ['Le tombe chiuse sono per chi non avete ancora battuto. Le scavo prima, così mi porto avanti.', 'Le ombre sono forti più o meno quanto voi. Quindi allenatevi. O non allenatevi, che è lo stesso.', 'Chi perde laggiù non resta laggiù. Ho già abbastanza lavoro così.']] },
     strega: { nome: ['Strega'], frasi: [
       ['Avvicinatevi. Non così tanto. Ecco. Chi svegliamo oggi?', 'Io non ci metto niente. Lo dico soltanto ad alta voce, e dopo non si può più non saperlo.', 'Potete farli riaddormentare quando volete. Le lacrime ve le tengo in fresco.', 'Il gatto non morde. Conta le persone, e basta. Sbaglia sempre.']] },
+    passante: { nome: ['Passante'], frasi: [['Testa o croce? No, lasciate stare. Non ancora.']] },
     capogilda: { nome: ['Capogilda'], frasi: [
       ['Sei nomi sulla bacheca, e tutti sanno contare fino a uno. Il trucco è quello: mai due volte la stessa cosa.', 'Acqua sul fuoco, fulmine sull\'acqua. Mescolate. Non cucino, ma funziona così.', 'Voi due avete la vostra torre. I miei passano dall\'altra porta.']] },
     liutaia: { nome: ['Suonatrice di liuto'], frasi: [
@@ -684,7 +710,11 @@ TESTI.it.grafica = {
     forgia: ['Dallo stagno arrivano colpi di martello. Il fabbro ha riaperto, e può temprare il party per fare molti più critici.'],
     sesto: ['Un posto in più davanti alla porta: da adesso nella torre si entra in sei, in ogni zona.'],
     cantiere: ['Vicino al grande albero qualcuno ha lasciato assi, una gru e un progetto. C\'è scritto GILDA. Manca solo l\'oro.'],
-    sede: ['La gilda è aperta! Entra per conoscere sei personaggi nuovi, e per provarli prima di assumerli.'],
+    sede: ['La gilda è aperta! Entra per conoscere chi ne fa parte, e per provarli prima di assumerli.', 'Eccoli, i miei migliori. Vera, Marina, Selva, Tullio, Nerina. Guardateli bene.',
+           'E quello in fondo? Quello al buio?', 'Ha quattro gambe, {lui}. Chi è?', 'Il mio capitano. Una sera è uscito per una scommessa. La sta ancora giocando.', 'Sì, ma chi è? Ce l\'ha un nome?', 'Ce l\'ha. Lo dice a chi lo trova. Intanto assumete gli altri, che se no si offendono.'],
+    indizio: ['Cinque su sei. Vi manca solo il capitano.', 'E dove lo troviamo?', 'Non lo trovate. Vi trova lui. C\'è uno sconosciuto che scommette per suo conto, e ferma solo chi ha fatto una cosa.', 'Cioè?', 'Battere la Campionessa, e dopo il Colosso. In quest\'ordine. Senza nessuno che cura in squadra.'],
+    passante: ['Prima la Campionessa, poi il Colosso. E nessuno che vi curasse. Fortuna o coraggio?', 'Di solito fortuna.', 'Allora scommettiamo. Tre piani, voi due e basta. Nessun altro.', 'E se vinciamo?', 'Conoscete uno che manca al capogilda da un pezzo. Quattro zoccoli, una lancia.', 'Quattro zoccoli?', 'L\'ho detto? Dimenticatevelo.'],
+    sfidaVinta: ['Tre piani, in due. A scommettervi contro ci avrei perso gli stivali.', 'E lui dov\'è?', 'Dietro di voi. Ha guardato tutto il tempo. Fa sempre così.'],
     strega: ['Nel cimitero si è accesa una luce, in fondo al primo vialetto. Ieri non c\'era. Qualcuno sta mescolando una zuppa.'],
     incontro: ['Attenti al gradino.', 'Quale gradino?', 'Non c\'è. Però il piede lo alzano tutti. Dice molto.', 'Questa casa ieri non c\'era.', 'C\'era. Voi due non avevate motivo di guardare. Io sveglio quello che la gente nasconde. Ognuno ha tre cose che non ha mai detto a nessuno.', 'Tipo?', 'La vostra Sacerdotessa, così gentile, si farebbe sanguinare pur di veder soffrire un mostro. E voi due nascondete la stessa cosa. In cima alle scale. Quella io non la tocco.', 'Parla degli stivali.', 'Oro non ne voglio. Voglio lacrime. Le ombre qui fuori le piangono quando cadono. Ognuna piange per chi vi ha portato.', 'E per noi chi piange?', 'La Regina di vetro, stanotte. Tenete: un paio a testa, per una cosa a testa. Dopo queste, la fate piangere voi.', 'Allora, svegliamo qualcuno?', 'Non ancora. Prima voglio vedere che cosa nascondete quando fa male. Nel retro vi aspettano due vecchi amici. Insieme.', 'Insieme. Ovvio.'],
     promossi: ['Bene. Il gatto ha contato giusto, per una volta.', 'Contato che cosa?', 'Lasciate stare. Venite, svegliamo qualcuno.'],

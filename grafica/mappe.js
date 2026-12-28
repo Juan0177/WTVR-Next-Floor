@@ -109,7 +109,9 @@ const MAPPE = {
       { x: 8, y: 23, verso: 'gilda', arrivo: 'porta', sede: [2] },
       { x: 12, y: 26, dico: 'strada' }, { x: 13, y: 26, dico: 'strada' }, { x: 14, y: 26, dico: 'strada' },
     ],
-    arrivi: { inizio: [13, 14, 'giu'], torre: [13, 8, 'giu'], negozio: [5, 13, 'giu'], emporio: [5, 13, 'giu'], casa: [21, 13, 'giu'], casetta: [5, 8, 'giu'], cimitero: [25, 12, 'giu'], gilda: [8, 24, 'giu'] },
+    arrivi: { inizio: [13, 14, 'giu'], torre: [13, 8, 'giu'], negozio: [5, 13, 'giu'], emporio: [5, 13, 'giu'], casa: [21, 13, 'giu'], casetta: [5, 8, 'giu'], cimitero: [25, 12, 'giu'], gilda: [8, 24, 'giu'], passante: [9, 8, 'destra'] },
+    passante: [10, 8, 'sinistra'],            // chi propone la sfida per il sesto della gilda, e la strada che fa Juan, alle spalle di chi gioca
+    entraJuan: [[1, 9], [7, 9], [7, 8]],
     recluta: [13, 11],                        // dove aspetta chi si unisce al gruppo
     riserve: [[11, 9, 'destra'], [15, 10, 'sinistra'], [11, 11, 'destra'], [12, 12, 'destra'], [14, 12, 'sinistra']],   // dove stanno i compagni che per questa run restano al villaggio
     luci: [

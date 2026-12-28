@@ -492,6 +492,8 @@ const GENTE = {
   strega:       { pelle: '#cdb89c', capelli: '#c8c4dc', luce: '#f0eeff', veste: '#5d4390', ombra: '#3c2a62', gambe: '#3c2a62', cinta: '#e0b050', lunghi: true, gonna: true, piccola: true, punta: ['#5d4390', '#8566bc', '#e0b050'] },
   // Tiene i registri della gilda
   capogilda:    { pelle: '#8a5a3e', capelli: '#c0c5db', luce: '#f0f2fa', veste: '#2f6a72', ombra: '#1f4a52', gambe: '#33303f', cinta: '#ffd27a', lunghi: true, fascia: '#ffd27a', spalla: ['#ffd27a', '#b8861f', '#fff0a8'] },
+  // Propone la sfida per il sesto della gilda: sotto al cappuccio non si vede niente
+  passante:     { pelle: '#241f30', capelli: '#241f30', luce: '#241f30', veste: '#4a3a5c', ombra: '#33273f', gambe: '#33273f', cinta: '#ffd45a', occhi: '#ffd45a', gonna: true, cappuccio: '#5a4870' },
   signora:      { pelle: '#edbb92', capelli: '#d8d8dc', luce: '#ffffff', veste: '#c84a7a', ombra: '#8c2e54', gambe: '#8c2e54', cinta: '#ffe08a', lunghi: true, gonna: true, cappello: '#ffe08a' },
 };
 function passante(s, lato, passo) {

@@ -401,7 +401,7 @@ const Controller = {
   usa(ora) {
     const { partita: p } = this;
     p.guardaSkill(null);
-    if (ora.gruppo === 'mossa') p.toccaSkill(ora.id); else if (ora.i) p.toccaPropria(ora.id); else p.toccaUlti();
+    if (ora.gruppo === 'mossa') p.toccaSkill(ora.id); else p.toccaPropria(ora.id);
   },
 
   // --- Che cosa si vede ---------------------------------------------------------------

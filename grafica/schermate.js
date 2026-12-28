@@ -72,14 +72,15 @@ class Foglio extends Mattoni {
     this.y += a + 6;
   }
   // Gli eroi uno accanto all'altro, con un posto vuoto per ognuno che manca
-  ritratti(x, y, squadra, posti = squadra.length) {
+  ritratti(x, y, squadra, posti = squadra.length, ombra = () => false) {   // ombra: di chi si vede solo la sagoma
     const C = ASPETTO.colori;
     for (let i = 0; i < Math.max(squadra.length, posti); i++) {
       const X = x + i * 28, tipo = squadra[i];
       this.scheda(X, y, 26, 26, C.spento, tipo ? C.bene : C.bordo);
       if (!tipo) continue;
-      this.fondo.fillStyle(this.colore({ tipo })); this.fondo.fillRect(X + 2, y + 2, 22, 22);
-      this.ritratto(X + 3, y + 3, { tipo, lato: 'eroi' });
+      this.fondo.fillStyle(ombra(tipo) ? C.bordo : this.colore({ tipo })); this.fondo.fillRect(X + 2, y + 2, 22, 22);
+      const o = this.ritratto(X + 3, y + 3, { tipo, lato: 'eroi' });
+      if (ombra(tipo)) o.setTint(ASPETTO.borgo.vetrina.nera).setTintMode(Phaser.TintModes?.FILL);
     }
   }
   bottone(x, y, l, a, testo, azione, { pericolo, vivo, icona, spento, tasto } = {}) {
@@ -443,7 +444,7 @@ class Schermate extends Phaser.Scene {
       f.fila([{ testo: TESTI[p.lingua].sigla, azione: () => p.cambiaLingua() },
         document.fullscreenEnabled && { testo: p.t('grafica.schermoIntero'), icona: 'schermo', azione: schermoIntero },
         { testo: this.tornando(p.stato), azione: () => p.esci() }]);
-      f.paragrafo(p.stato.saggio ? this.testoSaggio(p.stato.saggio) : p.t('grafica.pausaSalvata'), undefined, true);
+      f.paragrafo(p.stato.sfida ? p.t('grafica.quest.testo') : p.stato.saggio ? this.testoSaggio(p.stato.saggio) : p.t('grafica.pausaSalvata'), undefined, true);
     });
     this.indietro = () => this.chiudi();
   }
@@ -492,9 +493,9 @@ class Schermate extends Phaser.Scene {
     return voci.length ? voci.map(([k, valore]) => this.partita.t(`effettiGear.${k}`, { valore })).join(', ') : this.partita.t('effettiGear.nessuno');
   }
   // Tutto intero, con il gear addosso. x: il centro; y: dove poggia i piedi
-  intero(f, id, x, y, scala = 1) {
-    const a = aspettoDi(id);
-    f.pezzi.add(this.add.image(x, y, a.foglio, 0).setOrigin(a.piedi[0] / a.largo, a.piedi[1] / a.alto).setScale(scala));
+  intero(f, id, x, y, scala = 1, ombra = false) {
+    const a = aspettoDi(id), o = this.add.image(x, y, a.foglio, 0).setOrigin(a.piedi[0] / a.largo, a.piedi[1] / a.alto).setScale(scala);
+    f.pezzi.add(ombra ? o.setTint(ASPETTO.borgo.vetrina.nera).setTintMode(Phaser.TintModes?.FILL) : o);
   }
 
   // Ogni menù con i personaggi è fatto così: una tab per ognuno, ferme in cima, e sotto scorre ciò che riguarda quello aperto.
@@ -658,14 +659,14 @@ class Schermate extends Phaser.Scene {
   // Le tab dei personaggi, una per ramo. aperta: quale si vede. pronta(ramo): mette il quadretto, del colore di segno. viene(ramo): è in squadra, e si vede verde. scegli(ramo): al tocco.
   // Stanno in cima allo schermo; se c'è f vanno invece in mezzo al contenuto di quel foglio, e aprirne una non fa tornare in cima.
   // Quando non ci stanno tutte se ne vedono alcune, con quella aperta al centro, e due frecce ai lati passano a quella prima e a quella dopo, come Q ed E
-  disegnaTab(rami, alto, { aperta: scelta, segno, pronta = () => false, viene = () => false, scegli, f }) {
+  disegnaTab(rami, alto, { aperta: scelta, segno, pronta = () => false, viene = () => false, segreto = () => false, scegli, f }) {   // segreto: chi non si conosce ancora è una sagoma
     const { partita: p } = this, c = f || this.cornice, C = ASPETTO.colori, { x: bordo, y, largo } = f || { x: 4, y: 41, largo: p.stanza.formato.largo - 8 };
     const { minima, freccia } = ASPETTO.albero.tab, impilata = alto > 36, tra = impilata ? 2 : 4, qui = rami.indexOf(scelta);
     const apri = ramo => { scegli(ramo); this.velocita = 0; if (!f) this.scorre = 0; this.rifai(); };
     this.cambiaTab = passo => rami[qui + passo] && Effetti.tocco(() => apri(rami[qui + passo]));
     const quadretto = (x, l) => { c.fondo.fillStyle(segno); c.fondo.fillRect(x + l - 9, y + 4, 5, 5); };   // c'è qualcosa da sbloccare o da comprare
     // Ognuna è larga quanto serve al suo nome, che in verticale sta sotto il ritratto e in orizzontale accanto
-    const giuste = rami.map(ramo => { const visi = ramo === 'coppia' ? 42 : 20, nome = c.larga(p.t('rami.' + ramo)); return impilata ? Math.max(visi, nome, minima) + 4 : visi + 14 + nome; });
+    const giuste = rami.map(ramo => { const visi = ramo === 'coppia' ? 42 : 20, nome = c.larga(segreto(ramo) ? '???' : p.t('rami.' + ramo)); return impilata ? Math.max(visi, nome, minima) + 4 : visi + 14 + nome; });
     const serve = (da, fino) => giuste.slice(da, fino).reduce((t, l) => t + l + tra, -tra);
     let da = 0, fino = rami.length, sinistra = bordo, posto = largo;
     if (serve(da, fino) > posto) {
@@ -689,11 +690,12 @@ class Schermate extends Phaser.Scene {
     visibili.forEach((ramo, i) => {
       const x = sinistra, l = giuste[da + i] + Math.floor(avanza * (i + 1) / visibili.length) - Math.floor(avanza * i / visibili.length), aperta = ramo === scelta, chi = D.personaggi[ramo] ? [ramo] : Object.keys(D.personaggi).filter(id => D.personaggi[id].ruolo === 'protagonista');
       sinistra += l + tra;
-      const visi = chi.length * 22 - 2, nome = p.t('rami.' + ramo), X = x + Math.floor((l - (impilata ? visi : visi + 6 + c.larga(nome))) / 2);
+      const visi = chi.length * 22 - 2, nome = segreto(ramo) ? '???' : p.t('rami.' + ramo), X = x + Math.floor((l - (impilata ? visi : visi + 6 + c.larga(nome))) / 2);
       c.scheda(x, y, l, alto, viene(ramo) ? C.fatta : aperta ? C.scelta : C.spento, aperta ? C.bordoVivo : viene(ramo) ? C.bene : C.bordo, c.fondo, aperta ? 2 : 1);
       chi.forEach((id, k) => {
-        c.fondo.fillStyle(c.colore({ tipo: id })); c.fondo.fillRect(X + k * 22, y + 6, 20, 20);
-        c.ritratto(X + k * 22, y + 6, { tipo: id, lato: 'eroi' });
+        c.fondo.fillStyle(segreto(id) ? C.bordo : c.colore({ tipo: id })); c.fondo.fillRect(X + k * 22, y + 6, 20, 20);
+        const o = c.ritratto(X + k * 22, y + 6, { tipo: id, lato: 'eroi' });
+        if (segreto(id)) o.setTint(ASPETTO.borgo.vetrina.nera).setTintMode(Phaser.TintModes?.FILL);
       });
       if (impilata) c.centrata(x, y + 31, l, nome, aperta ? C.oro : C.tenue); else c.testo(X + visi + 6, y + 11, nome, aperta ? C.oro : C.tenue);
       if (pronta(ramo)) quadretto(x, l);
@@ -1113,7 +1115,7 @@ class Schermate extends Phaser.Scene {
       f.fila([{ testo: this.v('indietro'), vivo: true, azione: () => p.esci() }], 40);
     });
   }
-  tornando(stato) { return stato.saggio ? this.partita.t('sede.torna') : stato.tomba ? this.partita.tOmbra(stato.tomba, 'ritorna') : this.v('indietro'); }
+  tornando(stato) { return stato.sfida ? this.partita.t('grafica.quest.torna') : stato.saggio ? this.partita.t('sede.torna') : stato.tomba ? this.partita.tOmbra(stato.tomba, 'ritorna') : this.v('indietro'); }
   // Com'è andata con un'ombra
   fineOmbra(f, p) {
     const { stato } = p, C = ASPETTO.colori, vinta = stato.fase === 'uscita', capo = p.nomeCapo(stato.tomba);
@@ -1128,6 +1130,7 @@ class Schermate extends Phaser.Scene {
   }
   riepilogo(f, p) {
     if (p.stato.saggio) return this.fineSaggio(f, p);
+    if (p.stato.sfida) return this.fineSfida(f, p);
     if (p.stato.tomba) return this.fineOmbra(f, p);
     if (p.stato.ondata) return this.fineOndate(f, p);
     const { stato } = p, C = ASPETTO.colori, vinto = stato.fase === 'vittoria', g = stato.guadagni, tot = R.totaleGuadagni(stato);

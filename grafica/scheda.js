@@ -31,13 +31,13 @@ Object.assign(Schermate.prototype, {
 
   // --- Chi è ------------------------------------------------------------
   // Il disegno, e accanto o sotto lo spazio per ciò che si scrive di quel personaggio. chiudi: si torna a tutta la larghezza
-  sulPalco(f, id) {
+  sulPalco(f, id, ombra = false) {           // ombra: solo la sagoma
     const C = ASPETTO.colori, { palco, terra, piedi } = ASPETTO.scheda, { x, y, largo } = f, affianco = f === this.corpo;
     const l = affianco ? Math.floor(largo * 0.4) : largo;
     f.scheda(x, y, l, palco, C.scheda, C.bordo, f.fondo);
     f.fondo.fillStyle(C.spento); f.fondo.fillRect(x + 1, y + palco - terra, l - 2, terra - 1);
-    f.fondo.fillStyle(f.colore({ tipo: id })); f.fondo.fillRect(x + 1, y + palco - terra - 2, l - 2, 2);
-    this.intero(f, id, x + Math.floor(l / 2), y + piedi, 2);
+    f.fondo.fillStyle(ombra ? C.bordo : f.colore({ tipo: id })); f.fondo.fillRect(x + 1, y + palco - terra - 2, l - 2, 2);
+    this.intero(f, id, x + Math.floor(l / 2), y + piedi, 2, ombra);
     Object.assign(f, affianco ? { x: x + l + 8, largo: largo - l - 8 } : { y: y + palco + 6 });
     return { x, y, affianco, chiudi: () => Object.assign(f, { x, largo, y: Math.max(f.y, y + palco + 10) }) };
   },

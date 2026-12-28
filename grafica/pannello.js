@@ -233,12 +233,12 @@ class Pannello extends Mattoni {
   }
   disegnaPiano() {
     const p = this.partita, C = ASPETTO.colori, F = this.scena.formato, [x, y] = F.round, { piano, buff } = p.stato;
-    const { regione, ondata, tomba } = p.stato, testi = [[tomba ? p.tOmbra(tomba, 'breve') : ondata ? p.t('ondate.ondata', { ondata }) : `${p.t(`regioni.${regione}.breve`)} ${piano}/${R.pianiDi(regione).length}`, C.testo]];
+    const { regione, ondata, tomba } = p.stato, piani = R.pianiRun(p.stato).length, testi = [[tomba ? p.tOmbra(tomba, 'breve') : ondata ? p.t('ondate.ondata', { ondata }) : `${p.stato.sfida ? p.t('grafica.quest.breve') : p.t(`regioni.${regione}.breve`)} ${piano}/${piani}`, C.testo]];
     if (p.turni.length) testi.push(p.furia > 1 ? [`${p.round}: ${p.t('ui.furiaBreve', { molt: p.furia })}`, C.male] : [p.t('ui.round', { round: p.round }), C.tenue]);
     // Non deve finire sotto ai pulsanti: se su una riga non ci sta va su due, dove c'è posto, e se non basta si toglie il nome della zona
     const accanto = F.pausa[1] < y + 20, dopo = accanto ? F.pausa[0] : this.TASTI[0].x, fila = () => testi.reduce((t, [s]) => t + this.larga(s) + 8, 4), colonna = () => Math.max(...testi.map(([s]) => this.larga(s))) + 12;
     const ciSta = l => x + l <= dopo - 2, due = () => !ciSta(fila()) && accanto && testi.length > 1;
-    if (!ondata && !tomba && !ciSta(due() ? colonna() : fila())) testi[0][0] = `${piano}/${R.pianiDi(regione).length}`;
+    if (!ondata && !tomba && !ciSta(due() ? colonna() : fila())) testi[0][0] = `${piano}/${piani}`;
     if (due()) {
       this.scheda(x, F.turni[1], colonna(), ALTO_TURNO, C.fondo, C.bordo);
       testi.forEach(([s, c], i) => this.testo(x + 6, F.turni[1] + 5 + i * 15, s, c));
@@ -362,6 +362,7 @@ class Pannello extends Mattoni {
     const misura = tacca => { const fine = F.intesa - maxIntesa * tacca; return { tacca, fine, passo: Math.min(14, Math.floor((fine - this.larga(intesa) - 9 - x) / max)) }; };
     const { tacca, fine, passo } = [9, 7, 5].map(misura).find(m => m.passo >= 9) || misura(5);
     for (let i = 0; i < max; i++) this.icona(x + i * passo, y - 2, i < p.punti ? 'punto' : 'puntoVuoto');
+    if (!this.insieme()) return;              // l'Intesa è di John e Jane
     x = fine;
     for (let i = 0; i < maxIntesa; i++) {
       this.fondo.fillStyle(C.bordo); this.fondo.fillRect(x + i * tacca, y - 1, tacca - (tacca > 5 ? 2 : 1), 12);
@@ -384,7 +385,7 @@ class Pannello extends Mattoni {
       this.testo(r.x + 8, r.y + 35, costo, poco ? C.male : k.guadagno ? C.bene : tinta);
       this.icona(r.x + 9 + this.larga(costo), r.y + 33, poco ? 'puntoVuoto' : 'punto');
       const eroe = p.stato.eroi.find(e => D.personaggi[e.id].skill.includes(id)).id, v = R.valoriSkill(p.stato, eroe, id);
-      const danno = k.benedice ? `+${v.percento}%` : k.molt ? String(v.danno) : k.para || k.apposta ? `x${v.colpi}` : k.provoca || k.copre ? '' : k.braci ? `x${v.accende}` : `+${v.cura}`;
+      const danno = k.benedice ? `+${v.percento}%` : k.molt ? String(v.danno) : k.para || k.apposta ? `x${v.colpi}` : k.provoca || k.copre ? '' : k.braci ? `x${v.accende}` : v.cura ? `+${v.cura}` : v.scudo ? `+${v.scudo}` : '';
       this.testo(r.x + r.l - 8 - this.larga(danno), r.y + 35, danno, tinta);
       this.icona(r.x + r.l - 24 - this.larga(danno), r.y + 33, iconaSkill(eroe, id));
     });
@@ -428,13 +429,14 @@ class Pannello extends Mattoni {
     this.scheda(x, y, l, a, C.spento, this.bordoUlti(id, scelta, pronta), this.fondo, scelta || pronta ? 2 : 1);
     this.fondo.fillStyle(piena ? C.energiaPiena : C.energia); this.fondo.fillRect(x + 2, y + 2, Math.round((l - 4) * parte), a - 4);
     if (minimo) { this.fondo.fillStyle(C.bordoVivo); this.fondo.fillRect(x + 2 + Math.round((l - 4) * minimo), y + 2, 1, a - 4); }   // da qui si può lanciare
-    this.fondo.fillStyle(this.colore(u)); this.fondo.fillRect(vx, su, 20, 20);
-    this.ritratto(vx, su, u);
+    const sotto = solo && a >= 44 && (!piena || minimo), alza = sotto ? -7 : 0;      // alto e stretto: il numero va sotto al volto
+    this.fondo.fillStyle(this.colore(u)); this.fondo.fillRect(vx, su + alza, 20, 20);
+    this.ritratto(vx, su + alza, u);
     if (piena && !minimo && solo) return;
     if (piena && !minimo) return this.icona(x + 24 + Math.floor((l - 36) / 2), y + Math.floor(a / 2) - 6, ASPETTO.mosse[id].icona);
     const numero = String(minimo ? danno : u.energia), tinta = minimo && piena ? C.oro : C.testo, largo = this.larga(numero);   // con un minimo, i danni che farebbe adesso
     if (largo <= l - 26) return this.testo(x + 24 + Math.floor((l - 26 - largo) / 2), y + Math.floor(a / 2) - 5, numero, tinta);
-    const nx = x + Math.floor((l - largo) / 2), ny = y + a - 13;      // accanto al volto non ci sta: gli passa sopra, con un bordo scuro
+    const nx = x + Math.floor((l - largo) / 2), ny = sotto ? su + 16 : y + a - 13;      // accanto al volto non ci sta: gli passa sopra, con un bordo scuro
     for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) this.testo(nx + dx, ny + dy, numero, 0x14111c);
     this.testo(nx, ny, numero, tinta);
   }
