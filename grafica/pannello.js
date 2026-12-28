@@ -377,10 +377,18 @@ class Pannello extends Mattoni {
     const g = this.scena.add.graphics(), pezzi = this.scena.add.container(0, 0);
     const c = this.scena.add.container(0, 0, [g, pezzi]).setDepth(PIANI.scritte);
     const z = this.scena.add.zone(0, 0, 100, 122).setOrigin(0.5, 1).setDepth(PIANI.scritte).setInteractive({ useHandCursor: true });
-    z.on('pointerdown', () => this.partita.toccaUnita(id));
+    z.on('pointerdown', dito => this.partita.toccaUnita(this.sotto(dito, id)));
     const t = { c, g, pezzi, z };
     this.targhe.set(id, t);
     return t;
+  }
+  // Chi si voleva toccare dove più personaggi si coprono: prima chi può ricevere la mossa scelta, poi il corpo più vicino al dito, poi chi sta davanti. sopra: chi ha preso il tocco
+  sotto({ worldX: x, worldY: y }, sopra) {
+    const { scelta, stato } = this.partita, validi = new Set(scelta ? R.bersagliValidi(stato, scelta).map(u => u.id) : []);
+    const lontano = ({ x: ax, y: ay, a }) => Math.max(0, Math.abs(x - ax) - a.fianco) + Math.max(0, y - ay, ay - a.piedi[1] - y);
+    const presi = [...this.targhe].filter(([id, { z }]) => z.input?.enabled && this.scena.attori.has(id) && z.getBounds().contains(x, y)).map(([id]) => ({ id, attore: this.scena.attori.get(id) }));
+    presi.sort((p, q) => validi.has(q.id) - validi.has(p.id) || lontano(p.attore) - lontano(q.attore) || q.attore.y - p.attore.y);
+    return presi[0]?.id ?? sopra;
   }
   disegnaTarghe() {
     const p = this.partita, inGioco = ['avanza', 'azione', 'parata'].includes(p.stato.fase), posti = [], mirando = !!p.mostrata && (p.mioTurno || p.staMirando);
