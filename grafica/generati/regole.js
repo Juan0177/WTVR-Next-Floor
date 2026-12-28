@@ -62,8 +62,8 @@ const DATI = {
     // Una volta per mossa, con il più forte tra quelli colpiti, e senza mai uccidere
     // Chi ha "rinasce": se una mossa lo lascia vivo sotto questa parte di vita, si cura fino ad "a"
     rinascita: { sotto: 0.2, a: 0.4 },
-    // Ogni ritardo che un nemico subisce gli dà un livello di tenacia, fino a "massimo": per ognuno il prossimo lo sposta di "crescita" in meno. Un suo turno senza essere stato ritardato la azzera
-    tenacia: { crescita: 0.25, massimo: 3 },
+    // Ogni ritardo che un nemico subisce gli dà un livello di tenacia, fino a "massimo", e a ogni suo turno ne perde uno: per ogni livello del prossimo ritardo vale solo la parte "resta"
+    tenacia: { resta: 0.5, massimo: 3 },
     difesaAlta: 0.3,           // da qui in su Auto usa Spazzata anche contro un nemico solo, per togliergli la difesa
     // Braci: danni nel tempo. A inizio turno il nemico subisce "molt" x attacco del Fuochista per ognuna, poi una si spegne. Non fanno critico e non rompono il vetro:
     // la probabilità di critico del Fuochista le rafforza, quanto farebbero in media i suoi critici. Per ognuna chi le ha addosso fa meno danno: fiacca nei colpi normali, fiaccaTutti
@@ -2303,7 +2303,7 @@ function creaRegole(D) {
   // Difesa e resistenze di un nemico in questo momento
   const difesa = n => (n.sbilanciato ? 0 : D.nemici[n.tipo].difesa || 0) - (n.maledetto ? D.tratti.pattoSangue.difesa : 0);
   const resisteFuoco = n => D.nemici[n.tipo].resiste?.fuoco || 0;
-  const resisteRitardo = n => Math.min(1, (D.nemici[n.tipo].resiste?.ritardo || 0) + G.tenacia.crescita * n.tenacia);
+  const resisteRitardo = n => 1 - (1 - (D.nemici[n.tipo].resiste?.ritardo || 0)) * G.tenacia.resta ** n.tenacia;
   const dannoBruciando = (s, n) => ((n.fuoco > 0 ? fuocoDanno(s) : 0) + dannoBraci(s, n.braci)) * (1 - resisteFuoco(n));
   const soffre = n => brucia(n) || n.ferita > 0;   // perde vita all'inizio del suo turno
   function valoriDi(s, id, conPotenziamento) {
@@ -2704,7 +2704,7 @@ function creaRegole(D) {
       id: 'n' + (++s.contatore), tipo, lato: 'nemici', evocato,
       lettera: ripetuto ? String.fromCharCode(65 + numeroUguali % 26) : null,   // distingue i nemici uguali
       pv, pvMax: pv, attacco: d.attacco * p.danno, velocita: d.velocita,
-      marchiato: 0, sbilanciato: 0, fuoco: 0, braci: 0, calore: 0, inCarica: false, faseDue: false, turni: 0, mira: null, maledetto: 0, tenacia: 0, ritardato: false, lastre: d.lastre || 0, scudo: Math.round((d.cupola || 0) * p.vita), barra: 1, posa: 0, ferita: 0, esposto: 0, sfida: 0,   // sfida: turni in cui attacca ancora solo la sua mira
+      marchiato: 0, sbilanciato: 0, fuoco: 0, braci: 0, calore: 0, inCarica: false, faseDue: false, turni: 0, mira: null, maledetto: 0, tenacia: 0, lastre: d.lastre || 0, scudo: Math.round((d.cupola || 0) * p.vita), barra: 1, posa: 0, ferita: 0, esposto: 0, sfida: 0,   // sfida: turni in cui attacca ancora solo la sua mira
     };
     n.attesa = intervallo(n);
     scegliMira(s, n);
@@ -3502,7 +3502,7 @@ function creaRegole(D) {
       if (ritardo > 0) {
         b.attesa += ritardo;
         spostato(s, ev, 'ritardo', b);
-        cambia(ev, b, { tenacia: Math.min(G.tenacia.massimo, b.tenacia + 1), ritardato: true });
+        cambia(ev, b, { tenacia: Math.min(G.tenacia.massimo, b.tenacia + 1) });
       }
     }
     if (k.insieme && compagno(s).pv > 0) {       // se il bersaglio è già caduto, il compagno colpisce il più debole
@@ -3929,7 +3929,7 @@ function creaRegole(D) {
     if (n.esposto) cambia(ev, n, { esposto: n.esposto - 1 });
     faiAzione(s, n, a, ev, esito);
     if (n.maledetto && n.pv > 0) cambia(ev, n, { maledetto: n.maledetto - 1 });
-    if (n.tenacia && n.pv > 0) cambia(ev, n, { tenacia: n.ritardato ? n.tenacia : 0, ritardato: false });
+    if (n.tenacia && n.pv > 0) cambia(ev, n, { tenacia: n.tenacia - 1 });
     if (n.pv > 0) cambiaCalore(s, ev, n, calore);
   }
   // Il cerone di un colpo: prima lo consuma chi ne approfitta, poi se ne prende altro
@@ -4741,7 +4741,7 @@ function creaRegole(D) {
     27: s => {                                // chi è già in campo tiene la stessa parte di vita
       const nuovo = n => {
         const quanto = x => (x > 0 ? Math.max(1, Math.round(x * vitaRimasta(n.tipo))) : 0);
-        return { tenacia: 0, ritardato: false, ...n, pvMax: quanto(n.pvMax), pv: quanto(n.pv), scudo: quanto(n.scudo) };
+        return { tenacia: 0, ...n, pvMax: quanto(n.pvMax), pv: quanto(n.pv), scudo: quanto(n.scudo) };
       };
       return { ...s, nemici: s.nemici.map(nuovo), trono: s.trono && nuovo(s.trono) };
     },

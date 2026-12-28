@@ -13,6 +13,6 @@ module.exports.primaDelleDifese = (run, DATI) => {
   for (const n of run.nemici) {
     const resta = n.tipo === 'mirmillone' ? 1 : 1 - (DATI.nemici[n.tipo].difesa || 0);
     for (const k of ['pv', 'pvMax', 'scudo']) n[k] = Math.round(n[k] / resta);
-    delete n.tenacia; delete n.ritardato;
+    delete n.tenacia;
   }
 };

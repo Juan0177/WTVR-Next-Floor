@@ -63,8 +63,8 @@ const ignora = { mossa: senzaScudi('sceltaAutomatica'), ulti: senzaScudi('ultiAu
 // Una persona attenta: sbaglia una mossa su quattro
 const attento = { mossa: (R, s) => (r() < 0.25 ? caso : auto).mossa(R, s), ulti: (R, s) => (r() < 0.25 ? caso : auto).ulti(R, s) };
 // Ritardi e anticipi. Contro chi non si può ritardare giocano tutti come l'auto.
-// utile: se quel ritardo sposta ancora abbastanza il nemico. Se le regole avranno una resistenza ai ritardi, va letta qui
-const utile = (R, s, n, id) => true;
+// utile: se quel ritardo sposta ancora abbastanza il nemico
+const utile = (R, s, n) => !R.resisteRitardo || R.resisteRitardo(n) <= 0.5;
 const imminente = (R, s) => R.vivi(s.nemici).filter(R.ritardabile).sort((a, b) => a.attesa - b.attesa)[0];
 const eroeDi = (s, id) => s.eroi.find(e => e.id === id);
 const attaccoBase = (R, s, b = R.vivi(s.nemici).sort((x, y) => x.pv - y.pv)[0]) => ({ skill: DATI.personaggi[s.attore].skill[0], bersaglio: b.id });

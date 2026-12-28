@@ -69,15 +69,12 @@ test('fuoco: fiamme, braci e Fiammata contano la resistenza', () => {
   assert.ok(fiammata('leonessa') > fiammata('scheletro') && fiammata('scheletro') > fiammata('scintilla'));
 });
 
-test('i ritardi di fila valgono sempre meno, e un turno senza li riporta interi', () => {
-  const { s, n } = scontro('guardiano', 'lei'), pieno = DATI.skill.frecciaGelida.ritardo, { crescita, massimo } = G.tenacia, visti = [];
-  const ritarda = () => { tocca(s, 'lei'); const prima = n.attesa; R.esegui(s, 'frecciaGelida', n.id); return n.attesa - prima; };
-  for (let i = 0; i < massimo + 2; i++) visti.push(ritarda());
-  assert.deepEqual(visti.map(x => Math.round(x * 100) / 100), visti.map((_, i) => Math.round(pieno * (1 - crescita * Math.min(i, massimo)) * 100) / 100));
+test('i ritardi di fila valgono sempre meno, e ogni turno del nemico ne cancella uno', () => {
+  const { s, n } = scontro('guardiano', 'lei'), pieno = DATI.skill.frecciaGelida.ritardo, { resta, massimo } = G.tenacia;
+  const ritarda = () => { tocca(s, 'lei'); const prima = n.attesa; R.esegui(s, 'frecciaGelida', n.id); return Math.round((n.attesa - prima) * 100) / 100; };
+  for (let i = 0; i < massimo + 2; i++) assert.equal(ritarda(), pieno * resta ** Math.min(i, massimo));
+  for (let i = massimo - 1; i >= 0; i--) { turnoDi(s, n); assert.equal(n.tenacia, i); }
   turnoDi(s, n);
-  assert.equal(n.tenacia, massimo, 'il turno dopo un ritardo la tiene');
-  assert.equal(ritarda(), pieno * (1 - crescita * massimo));
-  turnoDi(s, n); turnoDi(s, n);
   assert.equal(n.tenacia, 0);
   assert.equal(ritarda(), pieno);
 });
