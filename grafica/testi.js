@@ -89,6 +89,8 @@ TESTI.en.grafica = {
       rogo: ['Blaze', 'loses health on its turn. Number: turns.'],
       spore: ['Spores', 'health lost on its turn, then one falls.'],
       corroso: ['Corroded', 'less defense. Number: turns.'],
+      radunato: ['Rounded up', 'a hit on one hits all of them.'],
+      spaccato: ['Shattered', 'broken defenses, back over that many actions.'],
     },
     eroi: {
       cerone: ['Greasepaint', '−{percentoCerone}% health a turn per layer.'],
@@ -112,6 +114,7 @@ TESTI.en.grafica = {
       germogli: ['Sprouts', 'heals on their turn. Number: turns.'],
       tuono: ['Thunder', 'strikes after an ally\'s reaction.'],
       sovraccarico: ['Overload', 'the next Thunders hit harder.'],
+      impeto: ['Momentum', 'more damage, less with every action.'],
       sfidato: ['Challenged', 'the boss only strikes this one.'],
     },
   },
@@ -278,7 +281,7 @@ TESTI.en.grafica = {
     selva: { frasi: [['There is moss on the third floor. I said hello. It said hello back.', 'Plants take their time. Then they take everything else.']] },
     tullio: { frasi: [['Stand a little further from me. A bit more. There. It\'s not personal.', 'I\'ve been struck four times. The fifth one is mine to throw.']] },
     nerina: { frasi: [['Everything I carry is a medicine. The dose is what changes.', 'Don\'t breathe in when I say so. That\'s the whole training.']] },
-    dario: { frasi: [['One step back, two forward. The water does the rest.', 'I duel with my left hand. And with my right. It depends on who is watching.']] },
+    juan: { frasi: [['Four hooves, one lance. The rest is running.', 'Defenses? I had not noticed.', 'They call me captain. I only go first.']] },
     lui: { frasi: [
       ['Ready when you are. Actually, I was ready before. I\'m very ready.', 'My wish? A door that closes properly. Why, what did you think?'],
       ['That Guardian hit like a wall. I should know, I hit a few walls on the way down.', 'You shoot, I stand in front. No, we are not swapping. Don\'t ask.'],
@@ -432,6 +435,8 @@ TESTI.it.grafica = {
       rogo: ['Rogo', 'perde vita al suo turno. Numero: turni.'],
       spore: ['Spore', 'perde vita al suo turno, poi ne cade una.'],
       corroso: ['Corroso', 'meno difesa. Numero: turni.'],
+      radunato: ['Radunato', 'un colpo su uno prende tutti.'],
+      spaccato: ['Sfondato', 'difese rotte, tornano in tante azioni.'],
     },
     eroi: {
       cerone: ['Cerone', '−{percentoCerone}% vita a turno per strato.'],
@@ -455,6 +460,7 @@ TESTI.it.grafica = {
       germogli: ['Germogli', 'si cura al suo turno. Numero: turni.'],
       tuono: ['Tuono', 'colpisce dopo la reazione di un alleato.'],
       sovraccarico: ['Sovraccarico', 'i prossimi Tuoni fanno più danni.'],
+      impeto: ['Impeto', 'più danni, meno a ogni azione.'],
       sfidato: ['In sfida', 'il boss attacca solo lui o lei.'],
     },
   },
@@ -620,7 +626,7 @@ TESTI.it.grafica = {
     selva: { frasi: [['Al terzo piano c\'è del muschio. L\'ho salutato. Mi ha risposto.', 'Le piante si prendono il loro tempo. Poi si prendono tutto il resto.']] },
     tullio: { frasi: [['Stammi un po\' più lontano. Ancora un po\'. Ecco. Non è per te.', 'Mi ha colpito quattro volte, il fulmine. Il quinto lo tiro io.']] },
     nerina: { frasi: [['Quello che porto è tutto medicina. Cambia la dose.', 'Quando lo dico io, non respirare. L\'addestramento è tutto qui.']] },
-    dario: { frasi: [['Un passo indietro, due avanti. Il resto lo fa l\'acqua.', 'Duello con la sinistra. E con la destra. Dipende da chi guarda.']] },
+    juan: { frasi: [['Quattro zoccoli, una lancia. Il resto è rincorsa.', 'Difese? Non me n\'ero accorto.', 'Mi chiamano capitano. Io vado solo per primo.']] },
     lui: { frasi: [
       ['Quando vuoi, io ci sono. Anzi, c\'ero già da prima.', 'Il mio desiderio? Una porta che si chiuda bene. Perché, cosa pensavi?'],
       ['Quel guardiano picchiava come un muro. E io di muri, cadendo, ne ho presi.', 'Tu tiri, io sto davanti. No, non facciamo cambio. Non chiederlo.'],

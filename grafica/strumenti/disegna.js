@@ -8,20 +8,20 @@ const LATO = 48, TERRA = 45, NERO = '#14111c';
 
 // Lo stesso manichino più grande: si ingrandiscono le misure, non i pixel, così contorni e dettagli restano fini
 class Scala {
-  constructor(t, k, dx = 0) { this.t = t; this.k = k; this.dx = dx; }
+  constructor(t, k, dx = 0, dy = 0) { this.t = t; this.k = k; this.dx = dx; this.dy = dy; }
   punto(x, y, c) { this.rett(x, y, 1, 1, c); }
   rett(x, y, l, a, c) {
-    const { k, dx } = this, X = Math.round(x * k) + dx, Y = Math.round(y * k);
-    this.t.rett(X, Y, Math.max(1, Math.round((x + l) * k) + dx - X), Math.max(1, Math.round((y + a) * k) - Y), c);
+    const { k, dx, dy } = this, X = Math.round(x * k) + dx, Y = Math.round(y * k) + dy;
+    this.t.rett(X, Y, Math.max(1, Math.round((x + l) * k) + dx - X), Math.max(1, Math.round((y + a) * k) + dy - Y), c);
   }
-  ellisse(x, y, rx, ry, c) { const { k, dx } = this; this.t.ellisse(x * k + dx, y * k, rx * k, ry * k, c); }
-  linea(x0, y0, x1, y1, c, s = 1) { const { k, dx } = this; this.t.linea(x0 * k + dx, y0 * k, x1 * k + dx, y1 * k, c, Math.max(1, Math.round(s * k))); }
-  poligono(punti, c) { this.t.poligono(punti.map(([x, y]) => [x * this.k + this.dx, y * this.k]), c); }
-  pezzo(contorno, disegna) { this.t.pezzo(contorno, q => disegna(new Scala(q, this.k, this.dx))); }
-  ruotata(gradi, cx, cy, dx, dy) { const { k } = this; return new Scala(this.t.ruotata(gradi, cx * k + this.dx, cy * k, dx * k, dy * k), k, this.dx); }
+  ellisse(x, y, rx, ry, c) { const { k, dx, dy } = this; this.t.ellisse(x * k + dx, y * k + dy, rx * k, ry * k, c); }
+  linea(x0, y0, x1, y1, c, s = 1) { const { k, dx, dy } = this; this.t.linea(x0 * k + dx, y0 * k + dy, x1 * k + dx, y1 * k + dy, c, Math.max(1, Math.round(s * k))); }
+  poligono(punti, c) { this.t.poligono(punti.map(([x, y]) => [x * this.k + this.dx, y * this.k + this.dy]), c); }
+  pezzo(contorno, disegna) { this.t.pezzo(contorno, q => disegna(new Scala(q, this.k, this.dx, this.dy))); }
+  ruotata(gradi, cx, cy, dx, dy) { const { k } = this; return new Scala(this.t.ruotata(gradi, cx * k + this.dx, cy * k + this.dy, dx * k, dy * k), k, this.dx, this.dy); }
 }
 const latoDi = nome => STILI[nome].lato || LATO;
-const foglioVuoto = nome => { const t = new Tela(latoDi(nome), latoDi(nome)), { k, dx } = STILI[nome]; return k ? new Scala(t, k, dx) : t; };
+const foglioVuoto = nome => { const t = new Tela(latoDi(nome), latoDi(nome)), { k, dx, dy } = STILI[nome]; return k ? new Scala(t, k, dx, dy) : t; };
 
 /* ---------------------------------------------------------------------
    Personaggi: un manichino con le stesse articolazioni, vestito in modi diversi.
@@ -284,7 +284,8 @@ Object.assign(STILI, {
 });
 
 // La gilda: la seconda squadra, ognuno con il colore del suo elemento. Arrivano già ben vestiti, quindi hanno un aspetto solo e non cambiano con il gear.
-// conchiglie: cucite sul busto; foglie: un collare di foglie sulle spalle; funghi: spuntano da una spalla; saetta: ricamata sul petto; onde: ricamo ondulato sull'orlo del busto; treccia: un ciuffo lungo raccolto dietro
+// conchiglie: cucite sul busto; foglie: un collare di foglie sulle spalle; funghi: spuntano da una spalla; saetta: ricamata sul petto; onde: ricamo ondulato sull'orlo del busto; treccia: un ciuffo lungo raccolto dietro;
+// cavallo: al posto delle gambe [manto, ombra, luce, crine, balzane]
 Object.assign(STILI, {
   vera: {
     k: 1, lato: 64, dx: 8, pelle: '#d89a70', pelleOmbra: '#9c6444', capelli: '#e0562b', capelliLuce: '#ffb35c', veste: '#4a2c34', vesteOmbra: '#2e1a24', vesteLuce: '#8a4a48', gambe: '#33242e', stivali: '#5a3230', bracci: '#c4422b', cinta: '#ffb347',
@@ -306,9 +307,10 @@ Object.assign(STILI, {
     k: 1, lato: 64, dx: 8, pelle: '#d8c4b4', pelleOmbra: '#a08478', capelli: '#5a3a6c', capelliLuce: '#9a6cb0', veste: '#7a5a8a', vesteOmbra: '#4e365c', vesteLuce: '#b490c4', bracci: '#8fae4a', cinta: '#8fae4a',
     snella: true, tunica: true, cappuccio: true, bavaglio: ['#8fae4a', '#5c7430'], funghi: ['#e07c8c', '#fff0e0'], grembiule: ['#5a5a3c', '#8fae4a'], arma: 'alambicco', basso: 8, inclina: 74, legno: '#c08a3c', globo: '#a8dc52', globoLuce: '#f0ffc0',
   },
-  dario: {
-    k: 1, lato: 64, dx: 8, pelle: '#e4b48e', pelleOmbra: '#a87a58', capelli: '#1c2c3c', capelliLuce: '#4a6c84', veste: '#3a8f8a', vesteOmbra: '#205854', vesteLuce: '#8cd4c8', gambe: '#e8e4d8', stivali: '#2a3448', bracci: '#f0ece4', cinta: '#f0c45a',
-    snella: true, alamari: '#f0ece4', fascia: '#3a8f8a', treccia: true, onde: '#d4f6ff', manto: '#24506c', mantoOmbra: '#163448', bordoManto: '#f0c45a', mantoLungo: 0.55, arma: 'spada', lama: '#ffffff', lamaOmbra: '#7fc4d8', larga: 1, lungaLama: 19, guardia: '#f0c45a', disco: '#d4f6ff', scia: '#9fe6f6',
+  juan: {
+    k: 1.15, lato: 92, dx: 24, dy: 18, largo: 6, braccia: 5, pelle: '#c98a5e', pelleOmbra: '#93593c', capelli: '#2f2024', capelliLuce: '#6a4638', veste: '#ece4d4', vesteOmbra: '#a89c94', vesteLuce: '#ffffff', bracci: '#d8a83c', cinta: '#d8a83c',
+    barba: '#2f2024', barbaLuce: '#6a4638', petto: ['#d8a83c', '#94701c', '#ffe08a'], gemma: '#7ab4ff', spalla: ['#d8a83c', '#94701c', '#fff0a8', 3.5], manto: '#3a4a8c', mantoOmbra: '#26305c', bordoManto: '#d8a83c', orloManto: '#d8a83c', mantoLungo: 0.55,
+    cavallo: ['#a0522d', '#6a3420', '#c97a48', '#2f2024', '#f0e4d0'], arma: 'giostra', legno: '#ece4d4', ferro: '#d8a83c', ferroLuce: '#ffffff', fascia: '#3a4a8c', scia: '#ffe47a',
   },
 });
 
@@ -790,6 +792,40 @@ function testa(t, x, y, s, chiusi) {
 const STRATI = { armatura: [0, 2, 4], arma: [1, 3, 5] };
 let strato = null, veste = null;
 
+// Il corpo di un centauro. alza: di quanto si impenna; steso: per terra con le zampe piegate; passo: quanto si aprono le zampe
+const BUSTO_SU = 9;
+function cavallo(t, { x = 0, giu = 0, alza = 0, passo = 0, coda = 0, steso }, s) {
+  const [P, O, L, C, B] = s.cavallo, a = 22 + x, g = steso ? 39 : 31 + giu / 2, d = g - alza, dietro = a - 21;
+  const zampa = (X, Y, piede, su, c, ombra) => t.pezzo(NERO, p => {
+    const terra = TERRA - su, gin = [(X + piede) / 2 + (su ? 4 : 1), (Y + terra) / 2 - (su ? 1 : 0)];
+    p.linea(X, Y, ...gin, c, 4); p.linea(...gin, piede, terra - 3, c, 3); p.rett(piede - 1, terra - 5, 4, 2, ombra ? '#b4a898' : B); p.rett(piede - 2, terra - 3, 6, 3, C);
+  });
+  t.pezzo(NERO, p => { p.poligono([[dietro - 5, g - 5], [dietro - 9, g - 5 - coda / 2], [dietro - 13, g + 1 - coda], [dietro - 13, g + (steso ? 5 : 11) - coda], [dietro - 9, g + (steso ? 5 : 8) - coda], [dietro - 7, g + 2]], C); p.linea(dietro - 9, g - 3 - coda / 2, dietro - 11, g + 4 - coda, '#6a4638'); });
+  if (steso) t.pezzo(NERO, p => { for (const X of [a - 3, dietro + 1]) { p.linea(X, g + 3, X + 9, g + 5, O, 3); p.rett(X + 8, g + 4, 4, 3, C); } });
+  else { zampa(a - 1, d + 3, a + 1 + passo, alza ? 5 + alza : 0, O, true); zampa(dietro + 1, g + 3, dietro + 3 - passo, 0, O, true); }
+  t.pezzo(NERO, p => {
+    p.poligono([[dietro, g - 6], [a - 8, (g + d) / 2 - 5], [a + 2, d - 7], [a + 5, d], [a + 1, d + 6], [a - 9, (g + d) / 2 + 5], [dietro, g + 6]], P);
+    p.ellisse(dietro, g, 7, 7, P); p.ellisse(a - 1, d, 6, 7, P);
+    p.linea(dietro - 3, g - 5, a - 9, (g + d) / 2 - 4, L, 2); p.linea(dietro + 3, g + 5, a - 6, (g + d) / 2 + 4, O, 2); p.linea(dietro + 5, g - 2, dietro + 6, g + 3, O);
+  });
+  t.pezzo(NERO, p => {                        // la gualdrappa
+    const [m, o, orlo] = [s.manto, s.mantoOmbra, s.orloManto], y = X => g + (d - g) * (X - dietro) / 21;
+    p.poligono([[dietro + 5, y(dietro + 5) - 7], [a - 4, y(a - 4) - 7], [a - 5, y(a - 5) + 5], [dietro + 4, y(dietro + 4) + 5]], m); p.linea(dietro + 6, y(dietro + 6) - 4, dietro + 5, y(dietro + 5) + 3, o, 2); p.linea(dietro + 4, y(dietro + 4) + 4, a - 5, y(a - 5) + 4, orlo, 1);
+    p.linea(a - 9, y(a - 9) - 5, a - 12, y(a - 12) - 1, orlo, 2); p.linea(a - 12, y(a - 12) - 1, a - 8, y(a - 8) - 1, orlo, 1); p.linea(a - 8, y(a - 8) - 1, a - 11, y(a - 11) + 3, orlo, 2);
+  });
+  if (steso) t.pezzo(NERO, p => { for (const X of [a + 1, dietro + 6]) { p.linea(X - 2, g + 5, X + 8, g + 5, P, 3); p.rett(X + 7, g + 4, 5, 3, C); } });
+  else { zampa(a + 2, d + 3, a + 4 + passo * 1.6, alza ? 9 + alza : 0, P); zampa(dietro - 2, g + 3, dietro - 3 - passo * 1.3, 0, P); }
+}
+// La lancia da torneo: un cono a strisce, con il disco che copre la mano
+function giostra(t, mano, gradi, s) {
+  const r = gradi * Math.PI / 180, dx = Math.cos(r), dy = -Math.sin(r), [x, y] = mano, P = (d, f = 0) => [x + dx * d - dy * f, y + dy * d + dx * f];
+  t.pezzo(NERO, p => {
+    p.linea(...P(-11), ...P(2), s.manto, 3);
+    p.poligono([P(3, -3), P(24, -0.6), P(24, 0.6), P(3, 3)], s.legno);
+    for (const d of [7, 13, 19]) { const l = f => 3 - (d + f) * 0.11; p.poligono([P(d, -l(0)), P(d + 2, -l(2)), P(d + 4, l(4)), P(d + 2, l(2))], s.manto); }
+    p.linea(...P(24), ...P(27), s.ferro, 2); p.poligono([P(2, -5), P(5, -4), P(5, 4), P(2, 5)], s.ferro); p.linea(...P(4, -3), ...P(4, 1), s.ferroLuce);
+  });
+}
 // Uno spallaccio tondo sopra al braccio
 function spallaccio(t, [x, y], [colore, ombra, luce, r]) {
   t.pezzo(NERO, p => { p.ellisse(x, y, r, r - 0.5, colore); p.rett(x - r + 1, y + 1, r * 2 - 1, 1, ombra); p.rett(x - 1, y - r + 1, 2, 1, luce); });
@@ -800,7 +836,8 @@ function nocche(t, [x, y], [colore, ombra, luce, tutto]) {
 }
 
 function figura(nome, posa) {
-  const s = { ...STILI[nome], ...veste }, su = (n, disegna) => { if (strato === null || strato === n) disegna(); }, p = { ...RIPOSO, ...posa }, t = foglioVuoto(nome);
+  const s = { ...STILI[nome], ...veste }, su = (n, disegna) => { if (strato === null || strato === n) disegna(); }, p = { ...RIPOSO, ...posa }, foglio = foglioVuoto(nome);
+  const t = s.cavallo ? new Scala(foglio.t, s.k, s.dx, s.dy - Math.round((BUSTO_SU + (p.alza || 0) - (p.steso ? 8 : 0)) * s.k)) : foglio;
   const bx = 22 + p.x, by = 34 + p.giu, sx = bx + p.busto, sy = 22 + p.giu, m = s.largo || (s.snella ? 4 : 5);
   const spallaD = [sx + m - 1, sy + 1], spallaS = [sx - m, sy + 1];
 
@@ -860,7 +897,8 @@ function figura(nome, posa) {
       for (let i = -4; i <= 4; i += 2) { q.linea(a + i / 3, b - 1, a + i, b + 10, s.rete); }
       q.linea(a - 4, b + 5, a + 5, b + 5, s.rete);
     });
-    if (s.tunica) t.pezzo(NERO, q => {
+    if (s.cavallo) cavallo(foglio, p, s);
+    else if (s.tunica) t.pezzo(NERO, q => {
       const [d, a] = p.piedi;
       q.poligono([[bx - m, by], [bx + m, by], [a + 3, TERRA + 1], [d - 5, TERRA + 1]], s.veste);
       q.linea(bx - m + 1, by + 2, d - 3, TERRA, s.vesteOmbra, 3);
@@ -959,7 +997,8 @@ function figura(nome, posa) {
 
   const lama = s.arma === 'spada' || s.gemella, lunga = ['mazza', 'tridente', 'tromba', 'lancia', 'soffio', 'canna', 'pala', 'pendolo', 'cannocchiale', 'sacco', 'penna', 'paletta', 'alabarda', 'mannaia', 'rotolo', 'martelletto'].includes(s.arma), bastone = ['bastone', 'specchio', 'piumino', 'torcia', 'falcetto', 'diapason', 'alambicco'].includes(s.arma);
   su(3, () => {
-    if (lama) spada(t, p.mano, p.arma, s);
+    if (s.arma === 'giostra') giostra(t, p.mano, p.arma, s);
+    else if (lama) spada(t, p.mano, p.arma, s);
     else if (lunga) asta(t, p.mano, p.arma, s, p.acceso);
     else if (bastone) asta(t, p.mano, p.arma === RIPOSO.arma ? s.inclina || (s.arma === 'specchio' ? 66 : 88) : p.arma, s, p.acceso);
     else if (s.arma === 'arco') arco(t, p.mano, p.corda, p.freccia, s);
@@ -1058,6 +1097,22 @@ const conSpada = nome => ({
     figura(nome, { x: 3, giu: 3, busto: 4, testa: [1, 1], mano: [33, 36], dietro: [12, 31], piedi: [14, 32], arma: -32 }),
     figura(nome, { x: 1, giu: 1, busto: 1, mano: [32, 33], piedi: [16, 28], arma: 20 })],
 });
+// Un centauro: si impenna, poi parte con la lancia in resta. Quando cade si piega sulle zampe
+const inCarica = nome => ({
+  fermo: [0, 1, 1, 0].map((g, i) => figura(nome, { giu: g, testa: [0, i === 2 ? 1 : 0], mano: [32, 30 + g], dietro: [15, 31 + g], arma: 76 + g * 2, coda: [0, 1, 3, 1][i] })),
+  attacco: [
+    figura(nome, { x: -2, busto: -1, alza: 4, passo: 1, mano: [27, 25], dietro: [18, 30], arma: 60, coda: 2 }),
+    figura(nome, { x: -3, busto: -2, alza: 9, passo: 2, mano: [25, 23], dietro: [18, 29], arma: 48, coda: 4 }),
+    figura(nome, { x: 3, busto: 3, passo: 5, giu: 2, mano: [29, 31], dietro: [20, 33], arma: 4, coda: 7 }),
+    figura(nome, { x: 5, busto: 5, testa: [1, 1], passo: 6, giu: 3, mano: [36, 32], dietro: [20, 34], arma: 0, coda: 8 }),
+    figura(nome, { x: 5, busto: 4, testa: [1, 1], passo: 4, giu: 2, mano: [34, 32], dietro: [19, 34], arma: -4, coda: 4 }),
+    figura(nome, { x: 1, busto: 1, passo: 1, mano: [32, 31], arma: 40, coda: 1 })],
+});
+const siAccascia = nome => {
+  const giu = extra => figura(nome, { x: -2, steso: true, busto: 5, testa: [4, 7], mano: [32, 37], dietro: [22, 38], arma: -8, chiusi: true, coda: -2, ...extra });
+  return [figura(nome, { x: -3, busto: -4, alza: 5, testa: [-2, 0], mano: [30, 23], dietro: [12, 24], arma: 96, chiusi: true, coda: 4 }), figura(nome, { x: -2, busto: 2, giu: 4, testa: [1, 3], mano: [31, 35], dietro: [18, 36], arma: 30, chiusi: true }),
+    giu({ busto: 3, testa: [2, 4], mano: [32, 35], arma: 10 }), giu(), giu(), giu()];
+};
 // Due colpi in una mossa sola: prima la lama dietro, poi quella davanti
 const conGemelle = nome => ({
   fermo: [0, 1, 1, 0].map((g, i) => figura(nome, { giu: g + 1, busto: 1, testa: [0, i === 2 ? 1 : 0], mano: [32, 30 + g], dietro: [14, 29 + g], piedi: [16, 28], arma: 38 + g * 5, arma2: 112 - g * 5 })),
@@ -1327,7 +1382,7 @@ const conTrono = () => {
   return { fermo: f, attacco: [f[0], f[2], f[2], f[0], f[0], f[0]], colpito: [f[2], f[0]], morte: [f[2], vuoto, vuoto, vuoto, vuoto, vuoto] };
 };
 
-const MODI = { torcia: conBastone, falcetto: conBastone, diapason: conBastone, alambicco: conBastone, paletta: conSpada, alabarda: inGuardia([35, 33], 76), mannaia: inGuardia([34, 33], 58), rotolo: inGuardia([33, 32], 46), martelletto: conMartelletto, dito: conDito, sacco: conSpada, penna: conSpada, piumino: conBastone, pendolo: conSpada, cannocchiale: conSpada, lancia: conSpada, canna: conSpada, soffio: conTromba, specchio: conBastone, tridente: conSpada, tromba: conTromba, spada: conSpada, mazza: conSpada, arco: conArco, bastone: conBastone, artigli: conArtigli, pugni: conPugni, gemelle: conGemelle, pala: conPala };
+const MODI = { giostra: inCarica, torcia: conBastone, falcetto: conBastone, diapason: conBastone, alambicco: conBastone, paletta: conSpada, alabarda: inGuardia([35, 33], 76), mannaia: inGuardia([34, 33], 58), rotolo: inGuardia([33, 32], 46), martelletto: conMartelletto, dito: conDito, sacco: conSpada, penna: conSpada, piumino: conBastone, pendolo: conSpada, cannocchiale: conSpada, lancia: conSpada, canna: conSpada, soffio: conTromba, specchio: conBastone, tridente: conSpada, tromba: conTromba, spada: conSpada, mazza: conSpada, arco: conArco, bastone: conBastone, artigli: conArtigli, pugni: conPugni, gemelle: conGemelle, pala: conPala };
 
 function unisci(lato, anim) {
   const foglio = new Tela(lato * 6, lato * 4);
@@ -1337,7 +1392,7 @@ function unisci(lato, anim) {
 const salvaFoglio = (nome, lato, anim) => salva(nome, unisci(lato, anim));
 function foglioDi(nome) {
   const s = STILI[nome];
-  return unisci(latoDi(nome), { ...(nome === 'guardastelle' ? conTromba : MODI[s.arma])(nome), colpito: colpito(nome), morte: (s.ossa ? crollo : s.fantasma ? svanisce : s.vetro ? frantuma : caduta)(nome) });
+  return unisci(latoDi(nome), { ...(nome === 'guardastelle' ? conTromba : MODI[s.arma])(nome), colpito: colpito(nome), morte: (s.ossa ? crollo : s.fantasma ? svanisce : s.cavallo ? siAccascia : s.vetro ? frantuma : caduta)(nome) });
 }
 for (const chi in PELO) salvaFoglio(chi, LATO, conZampe(chi));
 for (const nome in MACCHINE) salvaFoglio(nome, MACCHINE[nome].lato || LATO, sbuffa(nome));
@@ -2348,6 +2403,11 @@ const ICONE = [
   /* onda che si chiude */ ['.............', '....bbbbb....', '..bbwwwwbbb..', '.bbwbbbbwbbb.', '.bwbbccbbwbb.', 'bbwbc...cbwb.', 'bwbbc....cbb.', 'bwbc......c..', 'bwbcc........', 'bwbbcc....bbb', 'bbwbbbbbbbwwb', 'cbbwwwwwwwbbc', '.ccccccccccc.'],
   /* falcetto */ ['....yyyyy....', '..yywwwwyyy..', '.ywy....oyyy.', '.y........oyy', '...........oy', '...........oy', '..........oyy', '.........oyy.', '.....oooyyy..', '....myyyy....', '...mm........', '..mm.........', '.mm..........'],
   /* alambicco */ ['....mmmm.....', '.....ww......', '.....ww......', '.....ww......', '....wggw.....', '...wggggw....', '..wvvvvvvw...', '.wvvwvvvvvw..', '.wvwvvvlvvw..', '.wvvvvvvvvw..', '.wvvvlvvvvw..', '..wvvvvvvw...', '...wwwwww....'],
+  /* zoccolo */ ['.............', '..gggg.gggg..', '.ggwwg.gwwgg.', '.gwgg...ggwg.', '.gwg.....gwg.', '.gkg.....gkg.', '.gwg.....gwg.', '.gkg.....gkg.', '.ggwg...gwgg.', '..gkwgggwkg..', '..gggwwwggg..', '...ggggggg...', '.............'],
+  /* lancia */ ['...........oo', '..........oyo', '.........wwo.', '........wwc..', '.......wcw...', '......cww....', '..oo.wwc.....', '..oowcw......', '...ooww......', '..c.ooo......', '.cc..oo......', 'cc...........', 'c............'],
+  /* raduno */ ['y...........y', 'yy.........yy', '.yyy.....yyy.', '..yy.....yy..', '..yyy...yyy..', '......r......', '.....rrr.....', '......r......', '..yyy...yyy..', '..yy.....yy..', '.yyy.....yyy.', 'yy.........yy', 'y...........y'],
+  /* breccia */ ['.............', '.gggg.kwwwww.', '.gcccg.wbbbw.', '.gccccg.wbbw.', '.gcccg.wbbbw.', '.gccg.wbbbbw.', '.gcccg.wbbbw.', '..gccc.wbbw..', '..gccg.wbbw..', '...gcc.wbw...', '....gg.ww....', '.....g.w.....', '.............'],
+  /* stendardo */ ['m............', 'mrrrrr.......', 'mrooorrrrrr..', 'mroyyooooorr.', 'mroyyyyoorr..', 'mroyyooooorr.', 'mrooorrrrrr..', 'mrrrrr.......', 'm............', 'm............', 'm............', 'm............', 'm............'],
 ];
 // Scintille: due lame che si toccano, quando una parata è perfetta. Saldo: tre tagli rossi e la barra finale, quando arriva il conto
 striscia('scintille', 64, 64, [6, 14, 22, 27, 30].map((r, i) => t => {

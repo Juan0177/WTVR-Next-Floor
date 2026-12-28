@@ -469,7 +469,7 @@ const GENTE = {
   selva:  { pelle: '#8a5a3e', capelli: '#2f2420', luce: '#6a4a38', veste: '#4f8a3a', ombra: '#305a28', gambe: '#305a28', cinta: '#c9a56a', lunghi: true, gonna: true, fascia: '#8fbf4a', balza: ['#7a5a3a'] },
   tullio: { pelle: '#ecc09a', capelli: '#ece4f4', luce: '#ffffff', veste: '#d8b02c', ombra: '#94721c', gambe: '#3a3a58', cinta: '#3a3a58', scarpe: '#2a2a40', barba: '#ece4f4', cappello: '#d8b02c' },
   nerina: { pelle: '#d8c4b4', capelli: '#5a3a6c', luce: '#9a6cb0', veste: '#7a5a8a', ombra: '#4e365c', gambe: '#4e365c', cinta: '#8fae4a', gonna: true, cappuccio: '#7a5a8a', barba: '#8fae4a' },   // barba: il fazzoletto sulla bocca
-  dario:  { pelle: '#e4b48e', capelli: '#1c2c3c', luce: '#4a6c84', veste: '#3a8f8a', ombra: '#205854', gambe: '#e8e4d8', cinta: '#f0c45a', scarpe: '#2a3448', mantello: ['#24506c', '#163448', '#f0c45a', 0.6] },
+  juan:   { pelle: '#c98a5e', capelli: '#2f2024', luce: '#6a4638', veste: '#ece4d4', ombra: '#a89c94', gambe: '#a0522d', cinta: '#d8a83c', scarpe: '#2f2024', baffi: '#2f2024', petto: ['#d8a83c', '#94701c'], fascia: '#3a4a8c', cavallo: ['#a0522d', '#6a3420', '#c97a48', '#2f2024', '#f0e4d0', '#3a4a8c'] },
   mercante:  { pelle: '#d99e74', capelli: '#3a2c2a', luce: '#5a4640', veste: '#6a7f4a', ombra: '#475a30', gambe: '#4a3a30', cinta: '#f0e6cc', baffi: '#3a2c2a', grembiule: '#f0e6cc' },
   anziano:   { pelle: '#dba884', capelli: '#d8d8dc', luce: '#ffffff', veste: '#6a5a7a', ombra: '#473b56', gambe: '#3a3444', cinta: '#a4774a', barba: '#e8e8ec', calvo: true },
   custode:   { pelle: '#c98f6a', capelli: '#e8e4d8', luce: '#ffffff', veste: '#6b4fa3', ombra: '#432f6c', gambe: '#3a3050', cinta: '#c4b4ff', gonna: true, cappuccio: '#7a5fc0' },
@@ -553,9 +553,34 @@ function passante(s, lato, passo) {
   if (s.berretto) t.pezzo(NERO, q => { q.rett(4, h - 1, 8, 4, s.berretto); q.rett(5, h - 1, 5, 1, '#ff9a80'); if (!dietro) q.rett(fianco ? 9 : 3, h + 3, fianco ? 6 : 10, 1, '#ffffff'); });
   return t;
 }
+/* Chi ha quattro zampe: caselle di 32x28. Sopra è uno come gli altri, tagliato alla vita, e sotto c'è il cavallo */
+function conQuattroZampe(s, lato, passo) {
+  const [P, O, L, C, B, drappo] = s.cavallo, foglio = new Tela(32, 32), t = new Tela(32, 28), fianco = lato === 2, dietro = lato === 1, giu = passo ? 1 : 0, busto = new Tela(32, 32);
+  const zampa = (x, y, su, c) => t.pezzo(NERO, q => { q.rett(x, y, 3, 27 - y - su, c); q.rett(x, 24 - su, 3, 1, B); q.rett(x, 25 - su, 3, 2, C); });
+  const sopra = passante({ ...s, gambe: P, scarpe: P }, lato, 0), alza = 1 - giu, dx = fianco ? 13 : 8;
+  for (let y = 0; y < 17; y++) for (let x = 0; x < 16; x++) { const c = sopra.leggi(x, y); if (c) busto.punto(x + dx, y - alza + 1, c); }
+  if (fianco) {
+    t.pezzo(NERO, q => { q.poligono([[5, 14 + giu], [2, 16 + giu], [2, 22 + giu], [4, 22 + giu], [6, 17 + giu]], C); });
+    zampa(passo === 1 ? 10 : 8, 19, 0, O); zampa(passo === 1 ? 20 : 22, 19, passo === 2 ? 1 : 0, O);
+    t.pezzo(NERO, q => { q.rett(5, 14 + giu, 20, 7, P); q.rett(6, 13 + giu, 18, 9, P); q.rett(6, 14 + giu, 5, 1, L); q.rett(7, 21 + giu, 15, 1, O); q.rett(11, 13 + giu, 6, 8, drappo); q.rett(11, 20 + giu, 6, 1, s.cinta); });
+    zampa(passo === 1 ? 5 : passo === 2 ? 9 : 6, 19, passo === 2 ? 1 : 0, P); zampa(passo === 1 ? 24 : passo === 2 ? 20 : 22, 19, passo === 1 ? 1 : 0, P);
+  } else if (dietro) {
+    for (const [x, su] of [[10, passo === 1], [19, passo === 2]]) zampa(x, 20, su ? 2 : 0, P);
+  } else {
+    for (const [x, su] of [[11, passo === 1], [18, passo === 2]]) zampa(x, 20, su ? 2 : 0, P);
+    t.pezzo(NERO, q => { q.rett(9, 15 + giu, 14, 6, drappo); q.rett(9, 20 + giu, 14, 1, s.cinta); });
+    t.pezzo(NERO, q => { q.rett(11, 14 + giu, 10, 9, P); q.rett(12, 15 + giu, 3, 5, L); q.rett(11, 22 + giu, 10, 1, O); });
+  }
+  foglio.incolla(t, 0, 4); foglio.incolla(busto);
+  if (dietro) {                               // la groppa sta davanti alla schiena
+    foglio.pezzo(NERO, q => { q.rett(9, 19 + giu, 14, 8, P); q.rett(10, 18 + giu, 12, 10, P); q.rett(10, 18 + giu, 12, 2, drappo); q.rett(10, 20 + giu, 12, 1, s.cinta); q.rett(11, 22 + giu, 3, 2, L); });
+    foglio.pezzo(NERO, q => { q.rett(14, 21 + giu, 4, 7, C); q.rett(15, 28 + giu, 2, 1, C); });
+  }
+  return foglio;
+}
 function foglioPassi(s) {
-  const foglio = new Tela(48, 72);
-  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) foglio.incolla(passante(s, r, c), c * 16, r * 24);
+  const [l, a, disegna] = s.cavallo ? [32, 32, conQuattroZampe] : [16, 24, passante], foglio = new Tela(l * 3, a * 3);
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) foglio.incolla(disegna(s, r, c), c * l, r * a);
   return foglio;
 }
 for (const [nome, s] of Object.entries(GENTE)) salva(`passo-${nome}`, foglioPassi(s));

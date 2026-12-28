@@ -39,7 +39,7 @@
           for (const an of Object.values(a.animazioni)) if (an.foglio) fogli[an.foglio] = { largo: a.largo, alto: a.alto };
         }
         for (const e of [...Object.values(ASPETTO.effetti), ASPETTO.icone]) fogli[e.foglio] = e;
-        for (const f of Object.values(ASPETTO.borgo.passi)) fogli[f] = { largo: 16, alto: 24 };
+        for (const f of Object.values(ASPETTO.borgo.passi)) fogli[f] = ASPETTO.borgo.grandi[f] || { largo: 16, alto: 24 };
         for (const [nome, i] of pronte) {
           const f = fogli[nome];
           if (Vestiti.suoi.has(nome)) Vestiti.immagini.set(nome, i);          // non serve da sola: si sovrappone al foglio di chi la porta
