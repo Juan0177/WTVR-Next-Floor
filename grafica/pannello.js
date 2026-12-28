@@ -155,11 +155,23 @@ class Pannello extends Mattoni {
     this.gettoni.add(c);
     return c;
   }
+  // Dove finisce un round: tra l'ultimo ritratto di quel round e il primo del prossimo. { round: quello che comincia, i: il posto del suo primo ritratto }
+  finiRound(barra) { return barra.flatMap((t, i) => (i && t.round > barra[i - 1].round ? [{ round: t.round, i }] : [])); }
+  // Un'asta tra i due ritratti, con il numero del round che comincia su una bandierina
+  bandierina(round) {
+    const C = ASPETTO.colori, g = this.scena.add.graphics(), n = String(round), l = this.larga(n) + 5, numero = this.scritta(5, -1, n, 0x14111c), c = this.scena.add.container(0, 0, [g, numero]);
+    g.fillStyle(0x14111c); g.fillRect(-1, -2, 5, ALTO_TURNO + 4); g.fillRect(3, -2, l + 1, 13);
+    g.fillStyle(C.oro); g.fillRect(0, -1, 3, ALTO_TURNO + 2); g.fillRect(3, -1, l, 11);
+    this.gettoni.add(c);
+    return c;
+  }
+  postoFine(i) { return this.postoTurno(i) - 3; }
   disegnaTurni() {
     const [tx, ty] = this.scena.formato.turni;
     if (this.scorre) return;                  // i gettoni si stanno muovendo: li ridisegna chi li muove
     this.gettoni.removeAll(true);
     this.partita.turni.forEach((t, i) => this.gettone(t, i).setPosition(tx + this.postoTurno(i), ty));
+    for (const f of this.finiRound(this.partita.turni)) this.bandierina(f.round).setPosition(tx + this.postoFine(f.i), ty);
     if (this.gettoni.length) this.gettoni.bringToTop(this.gettoni.getAt(0));   // la sua freccia sta sopra al ritratto dopo
   }
   /* Da una barra all'altra. La seconda azione di qualcuno resta la sua seconda azione: ogni gettone va dal posto vecchio al nuovo.
@@ -177,7 +189,9 @@ class Pannello extends Mattoni {
     this.gettoni.removeAll(true);
     passi.sort((x, y) => x.suo - y.suo || !x.verso - !y.verso || x.resta - y.resta);
     for (const p of passi) p.c = this.gettone(p.t, p.verso, p.suo ? bordo : undefined);
-    this.scorre = { passi, urto: tipo === 'ritardo' ? 8 : -8 };
+    const [finiva, finisce] = [prima, turni].map(b => this.finiRound(b));   // anche la fine del round si sposta, se qualcuno la scavalca
+    const fini = finisce.map(({ round, i }) => ({ c: this.bandierina(round), da: finiva.find(f => f.round === round)?.i ?? i, verso: i }));
+    this.scorre = { passi, fini, urto: tipo === 'ritardo' ? 8 : -8 };
     this.muoviTurni(0);
   }
   muoviTurni(k) {
@@ -187,6 +201,7 @@ class Pannello extends Mattoni {
       c.setPosition(tx + Math.round(x + (X - x) * k + urto), ty + (suo ? Math.round(6 * onda) : 0));
       c.segna(tra[0] + (tra[1] - tra[0]) * k);
     }
+    for (const { c, da, verso } of this.scorre.fini) c.setPosition(tx + Math.round(this.postoFine(da) + (this.postoFine(verso) - this.postoFine(da)) * k), ty);
   }
   async scorriTurni() {
     const mio = this.scorre;
