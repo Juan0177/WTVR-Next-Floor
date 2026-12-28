@@ -255,7 +255,7 @@ class Pannello extends Mattoni {
       const tinta = libera ? C.testo : C.tenue;
       this.testo(r.x + 8, r.y + 8, p.nomeMossa(id), scelta ? C.oro : tinta);
       if (p.mioTurno && R.annoia(p.stato, id)) this.testo(r.x + 8, r.y + 21, p.t('grafica.annoia', { favore: segno(D.generali.favore.ripete) }), C.male);
-      const costo = k.guadagno ? `+${k.guadagno}` : `−${k.costo}`, poco = !k.guadagno && k.costo > p.punti;
+      const costo = k.guadagno ? `+${k.guadagno}` : `−${R.costoDi(p.stato, id)}`, poco = !k.guadagno && R.costoDi(p.stato, id) > p.punti;
       this.testo(r.x + 8, r.y + 35, costo, poco ? C.male : k.guadagno ? C.bene : tinta);
       this.icona(r.x + 9 + this.larga(costo), r.y + 33, poco ? 'puntoVuoto' : 'punto');
       const eroe = p.stato.eroi.find(e => D.personaggi[e.id].skill.includes(id)).id, v = R.valoriSkill(p.stato, eroe, id);
