@@ -436,6 +436,9 @@ const ASPETTO = {
   // L'icona del premio di ogni strada, quando si sceglie da dove passare per il prossimo piano
   strade: { forza: 'mischia', fuoco: 'braci', difesa: 'scudo', energia: 'punto', stelle: 'stella', oro: 'oro' },
 
+  // La scheda di un personaggio. lato: spazio per chi è, in orizzontale; palco, terra e piedi: altezza del suo riquadro, del pavimento, e dove poggia; riga: altezza di una statistica
+  scheda: { lato: 184, palco: 122, terra: 22, piedi: 110, riga: 24, icone: { vita: 'cura', attacco: 'mischia', velocita: 'turno', critico: 'marchio', dannoCritico: 'carica' } },
+
   // Lo skill tree è un ventaglio di archi, uno per anello: il primo in basso, al centro. tab: altezza delle tab, anche nel negozio e dalla strega, larghezza minima di una in verticale e delle frecce ai lati;
   // sotto e lato: spazio per la spiegazione del nodo, in verticale e in orizzontale; raggi: del cerchio di un nodo grande e di uno piccolo, dal più comodo al più stretto; vicini: spazio che resta tra due cerchi;
   // margine: dai bordi; anelli: quanti se ne contano almeno, così all'inizio i nodi non sono lontanissimi; angoli: metà apertura del ventaglio, in gradi, la più larga e la più stretta; stira: quanto si può allungare in altezza;
