@@ -1,6 +1,6 @@
 // Prove della Sacerdotessa e del party a tre: node --test prove/chierica.js
 const test = require('node:test'), assert = require('node:assert/strict');
-const { DATI, TESTI, creaRegole } = require('./carica')();
+const { DATI, TESTI, creaRegole } = require('./carica')({ difese: false });
 DATI.generali.critProbabilita = 0;            // niente critici: i danni sono esatti
 const R = creaRegole(DATI);
 const { luce, cura, benedizione } = DATI.skill, GRAZIA = DATI.passive.grazia.massimo, SPINE = DATI.buff.scudoSpine;

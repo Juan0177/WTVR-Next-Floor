@@ -20,7 +20,7 @@ function legenda(lingua, largo, alto, vista = [], nomi = NOMI) {
   L.pannello = { partita, sfidato: () => vista.some(u => u.sfida), disegna: () => L.disegna() };
   return L;
 }
-const carico = { marchiato: 2, sbilanciato: 1, fuoco: 2, braci: 6, calore: 1, lastre: 2, scudo: 12000, esposto: 1, posa: 1, ferita: 900, maledetto: 2, inCarica: true, faseDue: true, barra: 1, sfida: 1 };
+const carico = { marchiato: 2, sbilanciato: 1, fuoco: 2, braci: 6, calore: 1, lastre: 2, scudo: 12000, esposto: 1, posa: 1, ferita: 900, maledetto: 2, tenacia: 2, inCarica: true, faseDue: true, barra: 1, sfida: 1 };
 const eroePieno = Object.fromEntries(Object.keys(ASPETTO.stati.eroi).map(id => [id, 2]));
 
 test('ogni stato ha un\'icona che esiste e una spiegazione in tutte le lingue, con i suoi numeri', () => {
@@ -87,6 +87,6 @@ test('le spiegazioni sono corte: con i nomi di partenza poche vanno a capo, e ma
   }
 });
 test('lo stesso disegno su un nemico e su un personaggio ha due voci', () => {
-  const L = legenda('it', 640, 360, [{ tipo: Object.keys(DATI.nemici).find(t => DATI.nemici[t].scudo), lato: 'nemici', pv: 1 }, { tipo: 'lui', lato: 'eroi', pv: 1, guardia: 1 }]);
-  assert.deepEqual(L.presenti(), [['nemici', 'riparato'], ['eroi', 'guardia']]);
+  const L = legenda('it', 640, 360, [{ tipo: 'guardiano', lato: 'nemici', pv: 1 }, { tipo: 'scheletro', lato: 'nemici', pv: 1, evocato: true }, { tipo: 'lui', lato: 'eroi', pv: 1, guardia: 1 }]);
+  assert.deepEqual(L.presenti(), [['nemici', 'difesa'], ['nemici', 'scorta'], ['eroi', 'guardia']]);
 });

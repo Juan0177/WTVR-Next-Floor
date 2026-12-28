@@ -62,19 +62,50 @@ const senzaScudi = f => (R, s) => {
 const ignora = { mossa: senzaScudi('sceltaAutomatica'), ulti: senzaScudi('ultiAutomatica') };
 // Una persona attenta: sbaglia una mossa su quattro
 const attento = { mossa: (R, s) => (r() < 0.25 ? caso : auto).mossa(R, s), ulti: (R, s) => (r() < 0.25 ? caso : auto).ulti(R, s) };
+// Ritardi e anticipi. Contro chi non si può ritardare giocano tutti come l'auto.
+// utile: se quel ritardo sposta ancora abbastanza il nemico
+const utile = (R, s, n) => !R.resisteRitardo || R.resisteRitardo(n) <= 0.5;
+const imminente = (R, s) => R.vivi(s.nemici).filter(R.ritardabile).sort((a, b) => a.attesa - b.attesa)[0];
+const eroeDi = (s, id) => s.eroi.find(e => e.id === id);
+const attaccoBase = (R, s, b = R.vivi(s.nemici).sort((x, y) => x.pv - y.pv)[0]) => ({ skill: DATI.personaggi[s.attore].skill[0], bersaglio: b.id });
+const lascia = (R, s, skill, resto) => DATI.skill[skill].guadagno || s.punti - R.costoDi(s, skill) >= resto;   // se dopo la mossa restano abbastanza punti
+// Ripete ritardi e anticipi, con testa: quando un nemico agirebbe prima del prossimo turno di Jane lei usa Freccia gelida, e se serve la Sacerdotessa le ridà il turno
+// o il Guardiano di pietra dà un Pugno. Il resto va in danno, tenendo un punto per Jane
+const ritardiAnticipi = { ...auto, mossa(R, s) {
+  const n = imminente(R, s), m = auto.mossa(R, s), lei = eroeDi(s, 'lei');
+  if (!n || lei.pv <= 0) return m;
+  if (s.attore === 'lei') return n.attesa < 10000 / lei.velocita && !R.blocco(s, 'frecciaGelida') && utile(R, s, n, 'frecciaGelida') ? { skill: 'frecciaGelida', bersaglio: n.id } : m;
+  const prima = n.attesa < lei.attesa;
+  if (s.attore === 'chierica' && m.skill !== 'cura' && prima && s.nodi.includes('primaTu') && s.punti >= 3 && utile(R, s, n, 'frecciaGelida')) return { skill: 'benedizione', bersaglio: 'lei' };
+  if (s.attore === 'pietra' && m.skill !== 'provocazione' && prima && n.attesa + 20 > lei.attesa && utile(R, s, n, 'pugno')) return attaccoBase(R, s, n);
+  return m.skill === 'cura' || lascia(R, s, m.skill, 1) ? m : attaccoBase(R, s);
+} };
+// Lo stesso senza mai anticipare Jane
+const soloRitardi = { ...auto, mossa(R, s) { const m = ritardiAnticipi.mossa(R, s); return m.skill === 'benedizione' ? auto.mossa(R, s) : m; } };
+// Come l'auto, ma la Sacerdotessa fa agire subito John ogni volta che poi restano punti per il suo Affondo
+const soloAnticipi = { ...auto, mossa(R, s) {
+  const m = auto.mossa(R, s);
+  return s.attore === 'chierica' && m.skill !== 'cura' && eroeDi(s, 'lui').pv > 0 && s.nodi.includes('primaTu') && !R.ladro(s) && s.punti >= 3 ? { skill: 'benedizione', bersaglio: 'lui' } : m;
+} };
+// Uso normale: come l'auto, ma quando un nemico sta per agire Jane lo ritarda, mai due turni di fila
+const ritardoGiusto = { ...auto, mossa(R, s) {
+  const n = imminente(R, s);
+  return s.attore === 'lei' && n && n.attesa < 35 && eroeDi(s, 'lei').ultima !== 'frecciaGelida' && !R.blocco(s, 'frecciaGelida') ? { skill: 'frecciaGelida', bersaglio: n.id } : auto.mossa(R, s);
+} };
+const conErrori = (g, quanti) => ({ mossa: (R, s) => (r() < quanti ? caso : g).mossa(R, s), ulti: (R, s) => (r() < quanti ? caso : g).ulti(R, s) });
 const medioIgnora = { mossa: (R, s) => (r() < 0.5 ? caso : ignora).mossa(R, s), ulti: (R, s) => (r() < 0.5 ? caso : ignora).ulti(R, s) };
 // Dove si sceglie la strada: di solito una a caso tra quelle con dei buff. Questi due vanno sempre dove c'è l'oro, oppure dove ci sono i buff contro gli scudi
 const conPremio = (...ordine) => (R, s) => { const p = ordine.find(x => s.strade.some(y => y.premio === x)); return p ? s.strade.findIndex(y => y.premio === p) : aCasoConBuff(R, s); };
 const aCasoConBuff = (R, s) => { const buone = s.strade.flatMap((x, i) => (x.premio === 'oro' ? [] : [i])); return buone.length ? scegli(buone) : 0; };
 const medioOro = { ...medio, strada: conPremio('oro') }, medioStelle = { ...medio, strada: conPremio('stelle', 'forza') };
 // Parate: con che probabilità ognuno fa una parata perfetta o un blocco. Chi non è qui para come l'Auto
-const PARATE = { caso: [0.05, 0.25], medio: [0.1, 0.55], medioIgnora: [0.1, 0.55], medioOro: [0.1, 0.55], medioStelle: [0.1, 0.55], attento: [0.16, 0.66], bravo: [0.28, 0.69], noParate: [0, 0], medioFallisce: [0, 0] };
+const PARATE = { caso: [0.05, 0.25], medio: [0.1, 0.55], medioIgnora: [0.1, 0.55], medioOro: [0.1, 0.55], medioStelle: [0.1, 0.55], ...Object.fromEntries(['attento', 'ritardiAnticipi', 'ritardiAnticipiAttento', 'soloRitardi', 'soloAnticipi', 'ritardoGiusto'].map(x => [x, [0.16, 0.66]])), bravo: [0.28, 0.69], noParate: [0, 0], medioFallisce: [0, 0] };
 function para(R, s, nome) {
   if (!PARATE[nome]) return R.parataAutomatica(s).esito;
   const x = r(), [perfetta, blocco] = PARATE[nome];
   return x < perfetta ? 'perfetta' : x < perfetta + blocco ? 'blocco' : 'fallita';
 }
-const GIOCATORI = { bravo: auto, noParate: auto, medioFallisce: medio, noAssassino: soloBase('parata'), caso, auto, gelo, medio, attento, muro, cieco, ignora, medioIgnora, medioOro, medioStelle, noHealer: soloBase('healer'), noTank: soloBase('tank'), noSpalla: soloBase('spalla'), noDot: soloBase('dot'), noUlti: { ...auto, ulti: ultiSenza(() => true) } };   // noUlti: solo Fuoco incrociato
+const GIOCATORI = { ritardiAnticipi, ritardiAnticipiAttento: conErrori(ritardiAnticipi, 0.25), soloRitardi, soloAnticipi, ritardoGiusto, bravo: auto, noParate: auto, medioFallisce: medio, noAssassino: soloBase('parata'), caso, auto, gelo, medio, attento, muro, cieco, ignora, medioIgnora, medioOro, medioStelle, noHealer: soloBase('healer'), noTank: soloBase('tank'), noSpalla: soloBase('spalla'), noDot: soloBase('dot'), noUlti: { ...auto, ulti: ultiSenza(() => true) } };   // noUlti: solo Fuoco incrociato
 
 // Gli effetti dei critici, dove ci sono: Eco e Ferita contro i gruppi, Struccante e Ferita contro il boss che trucca. Si cambiano nel camerino
 function truccatore(R, s) {
