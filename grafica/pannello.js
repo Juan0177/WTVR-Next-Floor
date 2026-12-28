@@ -273,6 +273,7 @@ class Pannello extends Mattoni {
       if (u.filo) icone.push(['filo', u.filo]);
       if (u.schiena) icone.push([ASPETTO.mosse.schiena.icona, u.schiena]);
       if (u.ancora) icone.push([ASPETTO.mosse.adesso.icona, u.ancora]);
+      if (u.certo) icone.push(['marchio', u.certo]);
       if (u.fuoriTurno) icone.push(['lame', u.fuoriTurno]);
       if (u.agguato) icone.push(['agguato', u.agguato]);
       if (u.raffica) icone.push(['raffica', u.raffica]);

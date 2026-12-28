@@ -371,6 +371,9 @@ const ASPETTO = {
   polvere: { quanta: 46, colori: [0xb9bfe0, 0xd9cfae], braci: 7 },
   petali: { quanti: 70, colori: [0xd8574a, 0xffe08a, 0xffffff, 0x4a86b8] },   // lanciati dagli spalti quando il pubblico applaude
 
+  // L'esplosione di Big Bang: anelli a tinta unita, uno dentro l'altro. Tempi in millisecondi, misure in pixel
+  bigBang: { colori: [0xffffff, 0xffd24a, 0xe0562b, 0x7a2f8a], distanza: 26, spesso: 14, raggio: 340, dura: 750, attesa: 320, scossa: 12 },
+
   effetti: {
     fiamma:   { foglio: 'segnaposto/fiamma.png',   largo: 16,  alto: 24,  fps: 9, ripeti: true },
     freccia:  { foglio: 'segnaposto/freccia.png',  largo: 18,  alto: 5,   fps: 1 },

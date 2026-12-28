@@ -165,7 +165,7 @@ test('Elio: dopo Esecuzione gli resta del Filo', () => {
 test('salvataggi: i tratti restano, quelli vecchi si aprono, quelli rotti no', () => {
   const p = progressi(['pattoSangue', 'seteBattaglia']), testo = R.scriviSalvataggio(p);
   assert.deepEqual(R.leggiSalvataggio(testo).progressi.tratti, ['pattoSangue', 'seteBattaglia']);
-  const v = JSON.parse(testo), vecchio = { ...copia(v), versione: 16 };
+  const v = JSON.parse(testo), vecchio = { ...copia(v), versione: 17 };
   for (const campo of ['tratti', 'lacrime', 'dono']) delete vecchio.progressi[campo];
   const letto = R.leggiSalvataggio(JSON.stringify(vecchio));
   assert.deepEqual([letto.progressi.tratti, letto.progressi.lacrime, letto.progressi.dono], [[], R.nuoviProgressi().lacrime, false]);
