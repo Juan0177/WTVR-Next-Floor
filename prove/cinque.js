@@ -1,6 +1,6 @@
 // Prove delle squadre da cinque e dei gruppi di nemici più grandi: node --test prove/cinque.js
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
-const { DATI, TESTI, creaRegole } = require('./carica')(), ASPETTO = require('../grafica/aspetto.js');
+const { DATI, TESTI, traduci, creaRegole } = require('./carica')(), ASPETTO = require('../grafica/aspetto.js');
 const R = creaRegole(DATI), { partyMassimo, squadraGrande } = DATI.generali;
 const COMPAGNI = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].ruolo !== 'protagonista');
 const gruppi = (lista, n) => (n ? lista.flatMap((x, i) => gruppi(lista.slice(i + 1), n - 1).map(g => [x, ...g])) : [[]]);
@@ -13,6 +13,14 @@ function progressi(compagni, ultima = 'castello') {
   for (const id of compagni) assert.ok(R.scegliRecluta(p, id), id);
   return p;
 }
+
+test('chi arriva dice quanti compagni si portano davvero: due fino al Castello di vetro, poi tre', () => {
+  for (const [ultima, posti] of [['fucina', 2], ['arena', 2], ['osservatorio', 3]]) for (const l of Object.keys(TESTI)) for (const id of ['gladiatrice', 'fuochista', 'assassino']) {
+    const nota = traduci(l, `scene.nota.${id}`, { posti: R.postiCompagni(progressi([], ultima)) });
+    assert.match(nota, new RegExp(l === 'en' ? `Up to ${posti} companions` : `al massimo ${posti} compagni`));
+  }
+  for (const l of Object.keys(TESTI)) for (const [id, nota] of Object.entries(TESTI[l].scene.nota)) assert.doesNotMatch(nota, /\b(two|three|four|due|tre|quattro) (companions|compagni)/i, id);
+});
 
 test('finito il Castello di vetro si entra in cinque, prima in quattro', () => {
   const prima = progressi(['chierica', 'pietra'], 'arena'), dopo = progressi(['chierica', 'pietra']);
