@@ -609,6 +609,7 @@ const Regole = creaRegole(DATI);
   .unita.mirabile { cursor: pointer; }
   .unita.mirabile .figura { outline: 3px dashed var(--punto); outline-offset: 4px; }
   .unita.mirabile:hover .figura { filter: brightness(1.2); }
+  .unita.esclusa { opacity: .4; }
   .unita.caduta .figura { height: 34px; opacity: .45; }
   .unita.morta { opacity: 0; }
   .tipo-lui { --h: 170px; } .tipo-lei { --h: 150px; }
@@ -635,6 +636,7 @@ const Regole = creaRegole(DATI);
 
   /* Messaggio e azioni */
   .messaggio { min-height: 46px; padding: 10px 16px; text-align: center; background: var(--piano); }
+  .messaggio.mira { background: var(--punto); color: #1c1503; font-weight: 700; }
   .azioni { width: 100%; max-width: 1200px; margin: 0 auto; padding: 12px 16px 16px; }
   .azioni header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
   .punti { display: flex; align-items: center; gap: 10px; }
@@ -647,11 +649,11 @@ const Regole = creaRegole(DATI);
   .skill .costo { color: var(--punto); font-weight: 700; white-space: nowrap; }
   .skill .testo { font-size: .84rem; color: var(--tenue); line-height: 1.3; }
   .skill .motivo { font-size: .84rem; color: var(--danno); }
-  .skill.scelta { border-color: var(--punto); }
+  .skill.scelta { border-color: var(--punto); background: #4a3d1c; box-shadow: 0 0 0 2px var(--punto); }
   .skill[aria-disabled="true"] { background: none; cursor: not-allowed; }
   .skill[aria-disabled="true"] b, .skill[aria-disabled="true"] .testo { opacity: .6; }
   .combinata { border-color: var(--marchio); }
-  @media (hover: hover) { .skill:not([aria-disabled="true"]):hover, .carta:hover { background: #37414f; } }
+  @media (hover: hover) { .skill:not([aria-disabled="true"], .scelta):hover, .carta:hover { background: #37414f; } }
 
   /* Schermate tra gli scontri */
   .velo { position: fixed; inset: 0; z-index: 10; display: flex; overflow: auto; padding: 20px; background: #0d1015ee; }
@@ -928,31 +930,36 @@ const Interfaccia = (() => {
     const attivo = mioTurno();
     const mostrata = anteprima && !Regole.blocco(stato, anteprima) ? anteprima : scelta;
     for (const b of document.querySelectorAll('.skill')) b.classList.toggle('scelta', attivo && b.dataset.skill === scelta);
+    $('messaggio').classList.toggle('mira', attivo && !!scelta);
     const validi = attivo && mostrata ? Regole.bersagliValidi(stato, mostrata) : [];
     for (const n of stato.nemici) {
       const e = elemento(n.id);
       if (!e) continue;
       const si = validi.includes(n);
       e.classList.toggle('mirabile', si);
+      e.classList.toggle('esclusa', attivo && !!mostrata && !si && DATI.skill[mostrata].bersaglio !== 'nessuno');
       e.querySelector('.previsto').textContent = si ? `subirà ${Regole.dannoPrevisto(stato, mostrata, n)}` : '';
     }
   }
+
+  const invita = () => dico(`Tocca a ${nome(stato.attore)}: scegli una mossa.`);
 
   function toccaSkill(id) {
     if (!mioTurno()) return;
     const k = DATI.skill[id], motivo = Regole.blocco(stato, id);
     if (motivo) return dico(`${k.nome}: ${motivo.toLowerCase()}.`);
-    const validi = Regole.bersagliValidi(stato, id);
     if (k.bersaglio === 'nessuno' || Regole.colpisceTutti(stato, id)) return agisci(id, null);
-    if (validi.length === 1) return agisci(id, validi[0].id);
-    scelta = id;
+    scelta = scelta === id ? null : id;       // un secondo tocco annulla
     segnaBersagli();
-    dico(`${k.nome}: tocca il bersaglio.`);
+    if (scelta) dico(`${k.nome}: tocca il nemico da colpire.`);
+    else invita();
   }
 
   function toccaNemico(id) {
-    if (!mioTurno() || !scelta) return;
+    if (!mioTurno()) return;
+    if (!scelta) return dico('Prima scegli una mossa qui sotto, poi tocca il nemico.');
     if (Regole.bersagliValidi(stato, scelta).some(n => n.id === id)) agisci(scelta, id);
+    else dico(`${DATI.skill[scelta].nome}: questo nemico non è marchiato.`);
   }
 
   async function agisci(skill, bersaglio) {
@@ -987,9 +994,9 @@ const Interfaccia = (() => {
     if (stato.fase !== 'azione') await schermataFine();
     occupato = false;
     if (stato.fase === 'azione') {
-      scelta = DATI.personaggi[stato.attore].skill[0];
+      scelta = null;
       disegnaAzioni();
-      dico(`Tocca a ${nome(stato.attore)}: scegli un'azione, oppure tocca un nemico per l'attacco base.`);
+      invita();
     }
   }
 
