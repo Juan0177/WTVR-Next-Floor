@@ -112,3 +112,18 @@ test('visibili da quando si entra nella regione, aperti quando si finisce', () =
   assert.ok(R.leggiSalvataggio(R.scriviSalvataggio(p, {}, null)));
   for (const T of Object.values(TESTI)) assert.deepEqual(Object.keys(T.nodi).sort(), Object.keys(N).sort());
 });
+
+test('Arena: le cure valgono anche per la ulti di Clara, e Frana parte con ogni nodo', () => {
+  const alba = nodi => {
+    const { s, lui, chierica } = scontro(nodi);
+    lui.pv = 1; chierica.energia = DATI.ulti.alba.energia;
+    assert.ok(R.lanciaUlti(s, 'alba'));
+    return lui.pv - 1;
+  };
+  const base = alba([]);
+  assert.equal(alba(['cureChierica']), Math.round(base * 1.1));
+  const { s, pietra, n } = scontro(Object.keys(N)), prima = n.pv;
+  pietra.energia = DATI.ulti.frana.energia;
+  assert.ok(R.lanciaUlti(s, 'frana'));
+  assert.ok(n.pv < prima);
+});

@@ -3,17 +3,20 @@
 // round: durata media degli scontri contro guardiano e boss, durata massima di uno scontro, quanti superano i 20.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
 const { DATI, creaRegole } = require('./carica')();
-const ULTI = 'fuocoIncrociato', r = Math.random, scegli = l => l[Math.floor(r() * l.length)];
+const r = Math.random, scegli = l => l[Math.floor(r() * l.length)];
 
-// --- Giocatori: mossa e ulti (null = non lanciarla adesso) -------------
+// --- Giocatori: mossa e ulti, { ulti, bersaglio } (null = non lanciarne adesso) -------------
 const caso = {
   mossa(R, s) {
     const skill = scegli(DATI.personaggi[s.attore].skill.filter(id => !R.blocco(s, id)));
     return { skill, bersaglio: scegli(R.bersagliValidi(s, skill)).id };
   },
-  ulti: (R, s) => (!R.bloccoUlti(s, ULTI) && r() < 0.5 ? scegli(R.bersagliValidi(s, ULTI)).id : null),
+  ulti(R, s) {
+    const pronte = Object.keys(DATI.ulti).filter(id => !R.bloccoUlti(s, id) && r() < 0.5), ulti = pronte.length && scegli(pronte);
+    return ulti ? { ulti, bersaglio: scegli(R.bersagliValidi(s, ulti)).id } : null;
+  },
 };
-const auto = { mossa: (R, s) => R.sceltaAutomatica(s), ulti: (R, s) => R.ultiAutomatica(s)?.bersaglio };
+const auto = { mossa: (R, s) => R.sceltaAutomatica(s), ulti: (R, s) => R.ultiAutomatica(s) };
 // Sacerdotessa solo Luce, John solo Fendente, Jane solo Freccia gelida (Freccia se mancano i punti), sempre sul nemico con meno vita
 const gelo = {
   mossa(R, s) {
@@ -36,12 +39,14 @@ const muro = {
   },
   ulti: () => null,
 };
-// Come auto, ma chi ha quel ruolo usa solo l'attacco base: la distanza da auto dice quanto la regione chiede di saperlo usare
-const soloBase = ruolo => ({ ...auto, mossa(R, s) {
+// Come l'auto, ma chi è escluso resta senza energia e non lancia mai la sua ulti
+const ultiSenza = escluso => (R, s) => { for (const e of s.eroi) if (escluso(DATI.personaggi[e.id].ruolo)) e.energia = 0; return R.ultiAutomatica(s); };
+// Come auto, ma chi ha quel ruolo usa solo l'attacco base e mai la sua ulti: la distanza da auto dice quanto la regione chiede di saperlo usare
+const soloBase = ruolo => ({ ulti: ultiSenza(x => x === ruolo), mossa(R, s) {
   const m = auto.mossa(R, s), base = DATI.personaggi[s.attore].skill[0];
   return DATI.personaggi[s.attore].ruolo !== ruolo || m.skill === base ? m : { skill: base, bersaglio: R.vivi(s.nemici).sort((a, b) => a.pv - b.pv)[0].id };
 } });
-const GIOCATORI = { caso, auto, gelo, medio, muro, noHealer: soloBase('healer'), noTank: soloBase('tank') };
+const GIOCATORI = { caso, auto, gelo, medio, muro, noHealer: soloBase('healer'), noTank: soloBase('tank'), noUlti: { ...auto, ulti: ultiSenza(() => true) } };   // noUlti: solo Fuoco incrociato
 
 // Gioca fino a sconfitta o vittoria. Buff a caso per tutti; al riposo ci si cura sotto il 60% di vita
 function gioca(R, s, nome, conta = () => {}, durata = () => {}) {
@@ -66,8 +71,8 @@ function gioca(R, s, nome, conta = () => {}, durata = () => {}) {
       else R.riposa(s, 'potenzia', scegli(scelte));
     } else {
       if (iniziato !== s.piano) { iniziato = s.piano; conta(s.piano, false); }
-      const b = g.ulti(R, s);
-      if (b && R.lanciaUlti(s, ULTI, b)) continue;
+      const u = g.ulti(R, s);
+      if (u && R.lanciaUlti(s, u.ulti, u.bersaglio)) continue;
       if (s.fase === 'avanza') { R.avanza(s); continue; }
       const m = g.mossa(R, s);
       if (!R.esegui(s, m.skill, m.bersaglio)) throw new Error('mossa rifiutata: ' + m.skill);
@@ -99,7 +104,10 @@ function misura(R, p, nome, n, regione = 'cripta') {
 
 // --- Potenziamenti ------------------------------------------------------
 const NORMALE = Object.keys(DATI.gear).filter(id => DATI.gear[id].iniziale);
-const TUTTI = Object.keys(DATI.nodi);
+// I nodi aperti prima di finire la regione: quelli di sempre e quelli delle regioni già finite. metàNodi: di quelli delle regioni, solo le statistiche
+const REGIONI = Object.keys(DATI.regioni);
+const aperti = regione => Object.keys(DATI.nodi).filter(id => REGIONI.indexOf(DATI.nodi[id].regione) < REGIONI.indexOf(regione));
+const metàNodi = (regione, ...altri) => [...META, ...altri, ...aperti(regione).filter(id => DATI.nodi[id].stat)];
 const META = ['affondoLetale', 'guardiaDoppia', 'marchioDoppio', 'intesaEnergia', 'curaPunto', 'pugnoPesante'];
 function progressi(R, livello, nodi, altro = () => {}) {
   const p = R.nuoviProgressi();
@@ -119,27 +127,27 @@ const CASI = (R, regione = 'cripta') => ({
   cripta: () => ({
     'niente': progressi(R, 0, []),
     'metà': progressi(R, 1, META),
-    'tutto': progressi(R, 2, TUTTI),
-    'tutto + unici': progressi(R, 2, TUTTI, tutti(indossa(R, 'zannaRe'), indossa(R, 'veloRe'))),
+    'tutto': progressi(R, 2, aperti('cripta')),
+    'tutto + unici': progressi(R, 2, aperti('cripta'), tutti(indossa(R, 'zannaRe'), indossa(R, 'veloRe'))),
     'metà + unici': progressi(R, 1, META, tutti(indossa(R, 'zannaRe'), indossa(R, 'veloRe'))),
     'solo cannone': progressi(R, 0, [], indossa(R, 'cannone')),
     'metà + cannone': progressi(R, 1, META, indossa(R, 'cannone')),
   }),
-  // arrivo: chi ha appena battuto il Re. metà: metà nodi e le due armi nuove, al livello 3 contro il guardiano e al 5 contro il boss. tutto: tutto quello che c'è
+  // arrivo: chi ha appena battuto il Re. metà: metà nodi, le statistiche delle regioni finite e le due armi nuove, al livello 3 contro il guardiano e al 5 contro il boss. tutto: tutto quello che c'è
   fucina: () => ({
     'arrivo': progressi(R, 1, META, tutti(indossa(R, 'zannaRe'), indossa(R, 'veloRe'))),
-    'metà': progressi(R, 1, META, conArmi(3, 4)),
-    'metà + cannone': progressi(R, 1, META, tutti(conArmi(3, 4), indossa(R, 'cannone', 2))),
-    'tutto': progressi(R, 3, TUTTI, tutti(conArmi(3, soglie[3]), indossa(R, 'zannaRe', 2), indossa(R, 'veloRe', 2))),
+    'metà': progressi(R, 1, metàNodi('fucina'), conArmi(3, 4)),
+    'metà + cannone': progressi(R, 1, metàNodi('fucina'), tutti(conArmi(3, 4), indossa(R, 'cannone', 2))),
+    'tutto': progressi(R, 3, aperti('fucina'), tutti(conArmi(3, soglie[3]), indossa(R, 'zannaRe', 2), indossa(R, 'veloRe', 2))),
   }),
   // arrivo: chi ha appena battuto il Colosso, con il gear della Fucina e i pezzi unici trovati. metà: anche le due armi nuove, al livello 8 contro il guardiano
-  // e al 9 contro il boss. tutto: tutto il gear nuovo, tutti i nodi e il livello 10
+  // e al 9 contro il boss. tutto: tutto il gear nuovo, tutti i nodi aperti e il livello 10
   arena: () => {
-    const unici = piu => [indossa(R, 'veloRe', 2 + piu), indossa(R, 'vesteBrace', 1 + piu)], nodi = [...META, 'granitoTriplo'];
+    const unici = piu => [indossa(R, 'veloRe', 2 + piu), indossa(R, 'vesteBrace', 1 + piu)], nodi = metàNodi('arena', 'granitoTriplo');
     return {
       'arrivo': progressi(R, 3, nodi, tutti(conArmi(3, soglie[3]), indossa(R, 'piastra'), ...unici(0))),
       'metà': progressi(R, 3, nodi, tutti(conArmi(4, 20), indossa(R, 'piastra'), ...unici(0))),
-      'tutto': progressi(R, 4, TUTTI, tutti(conArmi(4, soglie[8]), indossa(R, 'piastra', 2), ...unici(1))),
+      'tutto': progressi(R, 4, aperti('arena'), tutti(conArmi(4, soglie[8]), indossa(R, 'piastra', 2), ...unici(1))),
     };
   },
 })[regione]();
@@ -159,7 +167,7 @@ function carriera(R, nome) {
       if (comprato) tappe.primo ??= run;
     }
     if (NORMALE.every(id => !R.prossimoLivello(p, id))) tappe.gear ??= run;
-    if (p.nodi.length === Object.keys(DATI.nodi).length) tappe.nodi ??= run;
+    if (aperti('fucina').every(id => p.nodi.includes(id))) tappe.nodi ??= run;
     if (tappe.gear && tappe.nodi) { tappe.tutto = run; break; }
   }
   return tappe;
@@ -186,7 +194,7 @@ if (!isMainThread && workerData?.simula) {
 } else if (require.main === module) {
   const n = Number(process.argv[2]) || 2000, regione = process.argv[3] || 'cripta', cripta = regione === 'cripta', lavori = [];
   for (const caso of Object.keys(CASI(creaRegole(DATI), regione))) for (const nome of Object.keys(GIOCATORI)) for (const quanti of cripta ? [2, 3, 4] : [3, 4])
-    if ((nome !== 'noHealer' || quanti > 2) && (nome !== 'noTank' || quanti > 3)) lavori.push({ caso, nome, quanti, n, regione });
+    if ((nome !== 'noHealer' || quanti > 2) && (nome !== 'noTank' || quanti > 3) && (nome !== 'noUlti' || quanti > 2)) lavori.push({ caso, nome, quanti, n, regione });
   if (cripta) for (const nome of ['medio', 'auto']) lavori.push({ nome });
   console.log('caso'.padEnd(16) + 'in       ' + 'giocatore ' + DATI.regioni[regione].piani.map((_, i) => String(i + 1).padStart(5)).join('') + ' guard. boss  max   >20');
   // Un lavoro alla volta per processore; le righe escono comunque in ordine
