@@ -17,7 +17,7 @@ function progressi({ nodi = [], gear = {}, senza = false } = {}) {
 }
 // Gear e livello di chi arriva al boss: contro i nemici dell'Arena le run durano abbastanza
 const PRONTO = Object.fromEntries(Object.keys(DATI.gear).filter(id => DATI.gear[id].iniziale).map(id => [id, DATI.gear[id].slot === 'arma' ? 4 : 3]));
-const pronto = opzioni => Object.assign(progressi({ ...opzioni, gear: PRONTO }), { esperienza: G.livelli.soglie[3] });
+const pronto = opzioni => { const p = progressi({ ...opzioni, gear: PRONTO }); for (const id of Object.keys(p.livelli)) p.livelli[id] = 5; return p; };
 const tocca = (s, chi) => { s.fase = 'azione'; s.attore = chi; };
 // Nell'Arena, con un solo nemico robusto di questo tipo che agisce per primo
 function scontro(tipo = 'gladiatore', { buff = [], potenziati = [], nodi = [], regione = 'arena' } = {}) {
@@ -252,7 +252,7 @@ test('Auto: non si ripete davanti al pubblico quando ha un\'alternativa', () => 
 // Prima di ogni azione nemica, l'intenzione mostrata deve essere quello che succede a ogni bersaglio
 test('intenzioni esatte in run intere nell\'Arena', () => {
   const visti = {};
-  for (let seme = 0; seme < 200; seme++) {
+  for (let seme = 0; seme < 320; seme++) {
     const s = R.nuovaRun(seme, pronto({ nodi: seme % 2 ? Object.keys(DATI.nodi) : [] }), false, 'arena');
     if (seme % 4 === 0) s.buff.push('facciaTosta', 'incendio', 'fioriInCampo');
     if (seme % 5 === 0) s.buff.push('secondaVita', 'bis');

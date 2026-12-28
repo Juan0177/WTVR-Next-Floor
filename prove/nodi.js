@@ -293,11 +293,11 @@ test('nodi piccoli: danno solo una statistica, e quelli di coppia valgono per Jo
   for (const e of ['lui', 'lei', 'chierica']) assert.equal(R.statistiche(progressi(coppia), e).vita > R.statistiche(progressi(), e).vita, e !== 'chierica', e);
 });
 
-test('salvataggio della versione 22: lo skill tree riparte da zero e l\'essenza spesa torna tutta', () => {
+test('salvataggio della versione 23: lo skill tree riparte da zero e l\'essenza spesa torna tutta', () => {
   const p = progressi(['affondoLetale', 'guardiaDoppia', 'intesaEnergia', 'uccisioneIntesa', 'apreTempesta']);
   Object.assign(p, { essenza: 7, ulti: 'tempesta' });
   const o = JSON.parse(R.scriviSalvataggio(p, {}, null)), spesa = p.nodi.reduce((t, id) => t + N[id].costo, 0);
-  o.versione = 22; delete o.progressi.rimborso;
+  o.versione = 23; delete o.progressi.rimborso;
   const { progressi: q } = R.leggiSalvataggio(JSON.stringify(o));
   assert.deepEqual([q.nodi, q.essenza, q.rimborso, q.ulti], [[], 7 + spesa, spesa, 'fuocoIncrociato']);
   assert.ok(R.sblocca(q, 'affondoLetale'));

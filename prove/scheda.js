@@ -7,7 +7,8 @@ function tutto(p) {                           // ogni pezzo, nodo e tratto che c
   for (const id of Object.keys(p.vinti)) p.vinti[id] = 1;
   for (const id of Object.keys(DATI.gear)) p.gear[id] = DATI.gear[id].livelli.length;
   for (const id of Object.keys(p.tempra)) p.tempra[id] = DATI.forgia.livelli.length;
-  Object.assign(p, { nodi: Object.keys(DATI.nodi), tratti: Object.keys(DATI.tratti), esperienza: DATI.generali.livelli.soglie[8], reclute: eroi.filter(id => DATI.personaggi[id].ruolo !== 'protagonista'), provaVinta: true });
+  Object.assign(p, { nodi: Object.keys(DATI.nodi), tratti: Object.keys(DATI.tratti), materiali: { medaglie: 9999, pergamene: 9999 }, reclute: eroi.filter(id => DATI.personaggi[id].ruolo !== 'protagonista') });
+  for (const id of eroi) p.livelli[id] = 10;
 }
 function scheda(lingua, largo, alto, { pieno = true, scelta = true, nomi } = {}) {
   const S = schermata(lingua, largo, alto, S => S.eroi(S.corpo, S.partita), nomi), p = S.partita;
@@ -104,4 +105,22 @@ test('gear: ogni differenza tra due pezzi si legge prima di cambiare, in verde o
         assert.equal((righe.find(r => r.colore === colore)?.testo ?? '').split(', ').filter(Boolean).length, quante.length, `${da} -> ${a}: ${JSON.stringify(righe)}, ${quante}`);
     }
   }
+});
+
+test('livelli: il pulsante alza il personaggio, la carta la sua skill, e chi non può legge perché', () => {
+  const S = scheda('it', 640, 360), { corpo: f, cornice: c, partita: p } = S, pr = p.progressi, { livelli, livelliSkill } = DATI.generali;
+  S.ramo = 'lui'; S.rifai();
+  tocca(c, `Alza: ${livelli.costi[9]} medaglie`);
+  assert.deepEqual([pr.livelli.lui, pr.livelli.lei, p.salvati], [11, 10, 1]);
+  const primo = `Alza: ${livelliSkill.costi[0]} pergamene`;
+  tocca(f, primo);
+  assert.deepEqual(pr.livelliSkill, { fendente: 2 });
+  pr.materiali = { medaglie: 0, pergamene: 0 }; S.rifai();
+  assert.ok(scritto(c).includes('ne hai 0') && !scritto(f).includes('Alza:'));
+  pr.livelli.lui = 3; S.rifai();
+  assert.ok(scritto(f).includes('Prima alza John'));
+  pr.livelli.lui = 20; S.rifai();
+  assert.ok(scritto(c).includes('Livello più alto'));
+  const zero = scheda('it', 640, 360, { pieno: false });
+  assert.ok(!scritto(zero.cornice).includes('Livello'), 'prima della Fucina non se ne parla');
 });

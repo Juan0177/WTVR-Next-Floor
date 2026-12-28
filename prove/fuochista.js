@@ -246,6 +246,7 @@ test('testi: numeri veri in tutte e due le lingue, con e senza nodi', () => {
 test('salvataggio della versione 11: squadra e run restano quelle, lui arriva subito a chi ha già vinto', () => {
   const p = progressi(['chierica', 'gladiatrice']);
   p.reclute = ['chierica', 'pietra', 'gladiatrice'];
+  for (const id of Object.keys(p.completate)) if (p.completate[id]) { p.scalati[id] = 10; for (let k = 1; k <= 10; k++) p.materiali.pergamene += R.materialiPiano(id, k).pergamene; }   // la 22 li dà a chi li ha già superati
   const s = R.iniziaRun(p, 3, false, 'castello'), v = JSON.parse(R.scriviSalvataggio(p, { lingua: 'it' }, s));
   v.versione = 11;
   delete v.progressi.dot; delete v.progressi.equip.fuochista; delete v.progressi.tempra.fuochista;
