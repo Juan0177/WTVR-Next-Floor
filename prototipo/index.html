@@ -351,6 +351,12 @@ const TESTI = {
       salvatiBuff: 'The buffs you had after the guardian are safe: you can start again from floor {piano}.',
       nonSalva: 'This browser is not letting the game save. Your progress will be lost when you close the page.',
       illeggibile: 'The previous save could not be read, so the game started from scratch. A copy of the old save was kept.',
+      esporta: 'Save to a file', importa: 'Load from a file',
+      fileTesto: 'Your progress is saved in this browser. With a file you can keep it on Google Drive or move it to another device.',
+      fileCreato: 'File created: {file}. To keep it on Google Drive, upload it there from your downloads.', fileCondiviso: 'File shared: {file}.', fileCaricato: 'Progress loaded from the file.',
+      fileSbagliato: 'This file is not a save this version of the game can read. Nothing changed.',
+      sostituisci: 'Load this save?', sostituisciTesto: 'It replaces the progress you have now, for good.', sostituisciSi: 'Load the file',
+      nelFile: 'In the file', adesso: 'Now', contenuto: '{valute}. Skills {nodi}/{nodiTotali}, unique pieces {unici}/{uniciTotali}. Saved buffs: {buff}.',
     },
     motivi: { turno: 'Not their turn', punti: 'Not enough points', adesso: 'Not available right now', aTerra: '{chi} is down',
               energia: 'Not charged yet', marchio: 'No marked enemy' },
@@ -473,6 +479,12 @@ const TESTI = {
       salvatiBuff: 'I buff che avevate dopo il guardiano sono al sicuro: potete ripartire dal piano {piano}.',
       nonSalva: 'Questo browser non permette di salvare. Chiudendo la pagina perderai i progressi.',
       illeggibile: 'Il salvataggio precedente non era leggibile e il gioco è ripartito da zero. Una copia del vecchio salvataggio è stata conservata.',
+      esporta: 'Salva su file', importa: 'Carica da file',
+      fileTesto: 'I progressi sono salvati in questo browser. Con un file puoi tenerli su Google Drive o portarli su un altro dispositivo.',
+      fileCreato: 'File creato: {file}. Per tenerlo su Google Drive, caricalo lì dai download.', fileCondiviso: 'File condiviso: {file}.', fileCaricato: 'Progressi caricati dal file.',
+      fileSbagliato: 'Questo file non è un salvataggio che questa versione del gioco sa leggere. Non è cambiato nulla.',
+      sostituisci: 'Caricare questo salvataggio?', sostituisciTesto: 'Prende il posto dei progressi che hai ora, per sempre.', sostituisciSi: 'Carica il file',
+      nelFile: 'Nel file', adesso: 'Adesso', contenuto: '{valute}. Skill {nodi}/{nodiTotali}, pezzi unici {unici}/{uniciTotali}. Buff salvati: {buff}.',
     },
     motivi: { turno: 'Non è il suo turno', punti: 'Punti insufficienti', adesso: 'Non si può usare adesso', aTerra: '{chi} è a terra',
               energia: 'Energia non ancora carica', marchio: 'Nessun nemico marchiato' },
@@ -1499,6 +1511,7 @@ const Regole = creaRegole(DATI);
     </button>
   </div>
 </section>
+<input type="file" id="file" hidden>
 <div class="velo" id="velo" hidden><div class="schermata" id="schermata" role="dialog" aria-labelledby="titoloSchermata"></div></div>
 
 <script>
@@ -1526,6 +1539,8 @@ const Interfaccia = (() => {
   const squadra = { protagonista: 'lui', scelta: false, nomi: { lui: '', lei: '' } };   // scelta: chiSei già visto
   let progressi = Regole.nuoviProgressi();
   let luogo = 'villaggio';                    // schermata fuori dalla torre: una chiave di "luoghi", null durante una run
+  let nota = null;                            // { chiave, valori, male }: esito dell'ultimo file, si vede una volta al villaggio
+  let daCaricare = null;                      // salvataggio letto da un file, in attesa di conferma
   let avviso = null;                          // chiave di TESTI.villaggio, se il salvataggio ha un problema
   const nomeEroe = id => squadra.nomi[id].trim() || TESTI[lingua].personaggi[id].nome;
   const t = (chiave, valori) => traduci(lingua, chiave, { lui: nomeEroe('lui'), lei: nomeEroe('lei'), ...valori });
@@ -2008,9 +2023,10 @@ const Interfaccia = (() => {
   }
   // --- Salvataggio -----------------------------------------------------
   const CHIAVE = 'wtvr-next-floor';
+  const testoSalvataggio = () => Regole.scriviSalvataggio(progressi, { lingua, squadra });
   function salva() {
     try {
-      localStorage.setItem(CHIAVE, Regole.scriviSalvataggio(progressi, { lingua, squadra }));
+      localStorage.setItem(CHIAVE, testoSalvataggio());
       if (avviso === 'nonSalva') avviso = null;
     } catch { avviso = 'nonSalva'; }
   }
@@ -2024,18 +2040,58 @@ const Interfaccia = (() => {
         avviso = 'illeggibile';
         return;
       }
-      progressi = letto.progressi;
-      const { lingua: l, squadra: q } = letto.altro;
-      if (Object.hasOwn(TESTI, l)) lingua = l;
-      if (q && Object.hasOwn(DATI.personaggi, q.protagonista)) squadra.protagonista = q.protagonista;
-      squadra.scelta = !!q?.scelta;
-      for (const id of Object.keys(squadra.nomi)) squadra.nomi[id] = String(q?.nomi?.[id] ?? '').slice(0, 10);
+      if (Object.hasOwn(TESTI, letto.altro.lingua)) lingua = letto.altro.lingua;
+      applica(letto);
     } catch { avviso = 'nonSalva'; }
+  }
+  // Usa un salvataggio già letto e controllato, dal browser o da un file
+  function applica(letto) {
+    const q = letto.altro.squadra;
+    progressi = letto.progressi;
+    if (Object.hasOwn(DATI.personaggi, q?.protagonista)) squadra.protagonista = q.protagonista;
+    squadra.scelta = !!q?.scelta;
+    for (const id of Object.keys(squadra.nomi)) squadra.nomi[id] = String(q?.nomi?.[id] ?? '').slice(0, 10);
+  }
+
+  // --- Salvataggio su file: contiene lo stesso testo conservato dal browser
+  // .txt e non .json, perché i browser non permettono di condividere i .json con altre app
+  function nomeFile() {
+    const d = new Date(), due = n => String(n).padStart(2, '0');
+    return `next-floor-${d.getFullYear()}-${due(d.getMonth() + 1)}-${due(d.getDate())}-${due(d.getHours())}${due(d.getMinutes())}.txt`;
+  }
+  // Sul telefono apre il menu di condivisione (dove c'è Drive), se il browser lo permette; altrimenti scarica il file
+  async function esporta() {
+    const file = new File([testoSalvataggio()], nomeFile(), { type: 'text/plain' });
+    if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file] });
+        return esito('fileCondiviso', { file: file.name });
+      } catch (e) { if (e.name === 'AbortError') return; }     // menu chiuso senza scegliere
+    }
+    const link = crea('a'), indirizzo = URL.createObjectURL(file);
+    Object.assign(link, { href: indirizzo, download: file.name });
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(indirizzo), 60000);
+    esito('fileCreato', { file: file.name });
+  }
+  function esito(chiave, valori, male = false) {
+    if (luogo !== 'villaggio') return;        // nel frattempo si è andati altrove
+    nota = { chiave, valori, male };
+    vai('villaggio');
+  }
+  async function importa(file) {
+    if (!file) return;
+    const testo = file.size < 1e6 ? await file.text().catch(() => '') : '';
+    if (luogo !== 'villaggio') return;
+    daCaricare = Regole.leggiSalvataggio(testo);
+    if (daCaricare) vai('sostituisci');
+    else esito('fileSbagliato', {}, true);
   }
 
   // --- Villaggio -------------------------------------------------------
   const v = (chiave, valori) => t('villaggio.' + chiave, valori);
   function vai(dove) {
+    if (dove !== 'villaggio') nota = null;
     luogo = dove;
     document.body.classList.add('inizio');
     luoghi[dove]();
@@ -2084,7 +2140,11 @@ const Interfaccia = (() => {
         cartaLuogo('albero', v('albero'), [v('alberoTesto')], '', () => vai('albero')),
         cartaLuogo('equip', v('equip'), [v('equipTesto')], '', () => vai('equip')), torre);
       fila.append(pulsante('personaggi', v('personaggi'), () => vai('eroi')), pulsante('azzera', v('azzera'), () => vai('azzera')));
-      apriLuogo(v('titolo'), valute(), ...(avviso ? [crea('p', 'avviso', v(avviso))] : []), carte, fila);
+      const file = crea('div', 'fila');
+      file.append(pulsante('esporta', v('esporta'), esporta), pulsante('importa', v('importa'), () => $('file').click()));
+      const righe = avviso ? [crea('p', 'avviso', v(avviso))] : [];
+      if (nota) righe.push(crea('p', nota.male ? 'avviso' : 'premio', v(nota.chiave, nota.valori)));
+      apriLuogo(v('titolo'), valute(), ...righe, carte, fila, file, crea('p', '', v('fileTesto')));
     },
 
     negozio() {
@@ -2166,6 +2226,21 @@ const Interfaccia = (() => {
     },
     daUno: () => conferma('perdiBuff', { elenco: elencoBuff(progressi.ripartenza.buff) }, 'torre', () => entra(false)),
 
+    sostituisci() {
+      const riassunto = p => v('contenuto', { valute: v('valute', p), nodi: p.nodi.length, nodiTotali: Object.keys(DATI.nodi).length,
+        unici: Regole.uniciPresi(p).length, uniciTotali: Regole.unici.length, buff: elencoBuff(p.ripartenza?.buff || []) });
+      const riga = (titolo, p) => { const li = crea('li'); li.append(crea('b', '', v(titolo)), crea('span', '', riassunto(p))); return li; };
+      const elenco = crea('ul', 'elenco');
+      elenco.append(riga('nelFile', daCaricare.progressi), riga('adesso', progressi));
+      conferma('sostituisci', {}, 'villaggio', () => {
+        applica(daCaricare);
+        avviso = null;
+        nota = { chiave: 'fileCaricato' };
+        salva();
+        vai('villaggio');
+      }, elenco);
+    },
+
     azzera: () => conferma('azzera', {}, 'villaggio', () => {
       progressi = Regole.nuoviProgressi();
       avviso = null;
@@ -2183,10 +2258,10 @@ const Interfaccia = (() => {
     return v('risultato', { chi: nomeEroe(eroe), prima: v('breve', a), dopo: v('breve', b) });
   }
 
-  function conferma(chiave, valori, ritorno, azione) {
+  function conferma(chiave, valori, ritorno, azione, ...dettagli) {
     const fila = crea('div', 'fila');
     fila.append(pulsante('annulla', v('annulla'), () => vai(ritorno)), pulsante('conferma', v(chiave + 'Si'), azione, 'comando pericolo'));
-    apriLuogo(v(chiave === 'azzera' ? 'azzeraTitolo' : chiave), crea('p', '', v(chiave + 'Testo', valori)), fila);
+    apriLuogo(v(chiave === 'azzera' ? 'azzeraTitolo' : chiave), crea('p', '', v(chiave + 'Testo', valori)), ...dettagli, fila);
   }
 
   function schermataRiepilogo() {
@@ -2287,6 +2362,11 @@ const Interfaccia = (() => {
   }
   for (const [id, testi] of Object.entries(TESTI)) $('lingua').add(new Option(testi.sigla, id));
   $('lingua').addEventListener('change', () => { cambiaLingua($('lingua').value); salva(); });
+
+  $('file').addEventListener('change', async () => {
+    await importa($('file').files[0]);
+    $('file').value = '';                     // così si può riscegliere lo stesso file
+  });
 
   carica();
   document.body.classList.add('inizio');

@@ -10,6 +10,8 @@ Scarica il repo e apri `prototipo/index.html` con un browser. Non serve installa
 
 I progressi si salvano da soli nel browser. Chiudendo la pagina durante una run si perde solo quella run: oro, essenza e buff del guardiano restano.
 
+Dal villaggio si possono anche salvare i progressi in un file e ricaricarli, per tenerli su Google Drive o portarli su un altro dispositivo. Il file contiene lo stesso testo salvato dal browser.
+
 ## Dove sono i numeri da ritoccare
 
 Sono tutti nell'oggetto `DATI`, all'inizio di `prototipo/index.html`:
