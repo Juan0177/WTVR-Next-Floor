@@ -24,7 +24,8 @@ const tocca = (s, chi) => { s.fase = 'azione'; s.attore = chi; };
 
 test('John e Jane dividono la ulti, ogni compagno ha la sua', () => {
   for (const [id, { ruolo }] of Object.entries(DATI.personaggi)) assert.equal(!!R.ultiDi(id), ruolo !== 'protagonista', id);
-  assert.equal(new Set(Object.values(DATI.ulti).map(u => u.di)).size, Object.keys(DATI.ulti).length);
+  const sole = Object.values(DATI.ulti).map(u => u.di).filter(Boolean);
+  assert.equal(new Set(sole).size, sole.length, 'una a testa');
   for (const T of Object.values(TESTI)) for (const id of Object.keys(DATI.ulti)) assert.ok(T.ulti[id].nome && T.ulti[id].testo);
 });
 
