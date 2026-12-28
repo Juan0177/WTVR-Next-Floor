@@ -265,7 +265,7 @@ test('salvataggio della versione 3: non si perde nulla, la run riprende in tre e
   assert.equal(vecchio.versione, 3);
   assert.ok(letto.convertito && run);
   for (const k of ['oro', 'essenza', 'nodi', 'reclute', 'healer']) assert.deepEqual(p[k], vecchio.progressi[k]);
-  assert.deepEqual(p.ripartenza, { energie: {}, ulti: 'fuocoIncrociato', ...vecchio.progressi.ripartenza });
+  assert.deepEqual(p.ripartenza, { energie: {}, ulti: 'fuocoIncrociato', compagni: ['chierica'], ...vecchio.progressi.ripartenza });
   for (const k of ['vinti', 'completate']) assert.deepEqual(p[k], { ...R.nuoviProgressi()[k], ...vecchio.progressi[k] });
   for (const [id, l] of Object.entries(vecchio.progressi.gear)) assert.equal(p.gear[id], l);
   for (const [e, equip] of Object.entries(vecchio.progressi.equip)) assert.deepEqual(p.equip[e], equip);
@@ -281,12 +281,13 @@ test('salvataggio della versione 3: non si perde nulla, la run riprende in tre e
   assert.equal(R.reclutaInArrivo(p), 'pietra');
   assert.ok(R.accogli(p, 'pietra'));
   const dopo = R.leggiSalvataggio(R.scriviSalvataggio(p, {}, run));
-  assert.deepEqual([dopo.progressi, dopo.run], [p, run], 'la run in tre resta in tre');
+  assert.deepEqual([dopo.progressi, dopo.run], [p, { ...run, ripartenza: p.ripartenza }], 'la run in tre resta in tre');
+  assert.deepEqual(p.ripartenza.compagni, ['chierica', 'pietra'], 'ma c\'è posto anche per lui, ripartendo dal guardiano');
   const quattro = R.iniziaRun(p, 5, true);
   assert.deepEqual([quattro.piano, quattro.eroi.length], [6, 4]);
   const salvata = JSON.parse(R.scriviSalvataggio(p, {}, quattro));
   assert.deepEqual(R.leggiSalvataggio(JSON.stringify(salvata)).run, quattro);
-  salvata.progressi.tank = null; salvata.progressi.reclute = ['chierica'];
+  salvata.progressi.tank = null; salvata.progressi.reclute = ['chierica']; salvata.progressi.ripartenza.compagni = ['chierica'];
   assert.equal(R.leggiSalvataggio(JSON.stringify(salvata)).run, null, 'non si può avere una recluta mai arrivata');
   salvata.progressi.tank = 'chierica';
   assert.equal(R.leggiSalvataggio(JSON.stringify(salvata)), null, 'una Sacerdotessa non è un tank');

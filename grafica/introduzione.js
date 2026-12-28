@@ -35,10 +35,10 @@ class Introduzione extends Foglio {
     this.pulisci();
   }
   attesa(ms) { return new Promise(fine => { this.interrompi = fine; this.stanza.time.delayedCall(ms, fine); }); }
-  // Una scritta sul muro non ha un volto. Se una recluta non è nel party, la sua battuta la dice Jane
+  // Una scritta sul muro non ha un volto. Se una recluta non è nel party, la sua battuta la dice Jane: con parole sue, se quelle di prima non vanno bene per tutti
   chiParla(id) {
     const eroe = D.personaggi[id] && (this.partita.stato.eroi.some(e => e.id === id) ? id : 'lei');
-    return { eroe, nome: () => (eroe ? this.partita.nomeEroe(eroe) : this.partita.t('grafica.cose.' + id)) };
+    return { eroe, manca: !!eroe && eroe !== id, nome: () => (eroe ? this.partita.nomeEroe(eroe) : this.partita.t('grafica.cose.' + id)) };
   }
   avanti() {
     const b = this.battuta;
@@ -93,7 +93,8 @@ class Introduzione extends Foglio {
       this.ritratto(x + 10, Y, { tipo: b.chi.eroe, lato: 'eroi' }, 48).setScale(2);
     }
     this.testo(x + 14 + lato, y + 9, b.chi.nome(), lato ? C.oro : C.tenue);
-    b.righe = this.aCapo(p.t(`grafica.introduzioni.${this.regione}.${b.i}`), l - 28 - lato);
+    const altra = b.chi.manca && TESTI[p.lingua].grafica.introduzioniSenza[this.regione]?.[b.i];
+    b.righe = this.aCapo(p.t(`grafica.${altra ? 'introduzioniSenza' : 'introduzioni'}.${this.regione}.${b.i}`), l - 28 - lato);
     b.scritte = b.righe.map((r, i) => this.testo(x + 14 + lato, y + 27 + i * 15, '', C.testo));
     b.segno = [x + l - 18, y + a - 12];
     b.finita = false;

@@ -2,6 +2,8 @@
 const PIANI = { ombre: 5, unita: 10, vicino: 400, luci: 500, sopraLuci: 600, scritte: 700, pannello: 900 };
 
 const chiaveAnim = (tipo, anim) => `${tipo}-${anim}`;
+// Dove sta un eroe: chi non ha un posto suo prende quello dell'ultimo compagno che non è venuto
+const postoEroe = (posti, tipo, presenti) => posti[tipo] || posti[Object.keys(posti).findLast(id => !presenti.includes(id))];
 const aspettoDi = tipo => ASPETTO.unita[tipo] || ASPETTO.unita.scheletro;   // chi non ha ancora uno sprite ne prende uno in prestito
 
 // Un personaggio in scena
@@ -238,7 +240,7 @@ class Stanza extends Phaser.Scene {
   }
   puntoDi({ tipo, posto: { gruppo, indice } }) {
     const p = this.formato.posti;
-    if (gruppo === 'eroi') return p.eroi[tipo];
+    if (gruppo === 'eroi') return postoEroe(p.eroi, tipo, this.partita.stato.eroi.map(e => e.id));
     if (gruppo === 'capo') return p.capo;
     const lista = gruppo === 'evocati' ? p.evocati : p.nemici[gruppo - 1];
     return lista[indice % lista.length];
