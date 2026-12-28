@@ -462,7 +462,11 @@ class Schermate extends Phaser.Scene {
     }
     nodi.forEach((id, i) => {
       const { x, y } = dove[id], { costo, regione, stat } = D.nodi[id], fatta = pr.nodi.includes(id), spento = !fatta && chiuso(id), scelto = id === this.nodo;
-      if (regione && nodi.find(n => D.nodi[n].regione === regione) === id) f.centrata(x, y - 13, l, p.nomeRegione(regione), R.nodoAperto(pr, id) ? C.oro : C.tenue);
+      if (regione && nodi.find(n => D.nodi[n].regione === regione) === id) {
+        const nome = p.nomeRegione(regione), largo = f.larga(nome) + 6;
+        f.fondo.fillStyle(C.fondo); f.fondo.fillRect(x + Math.floor((l - largo) / 2), y - 13, largo, 12);   // la linea a gomito passa dietro al nome
+        f.centrata(x, y - 13, l, nome, R.nodoAperto(pr, id) ? C.oro : C.tenue);
+      }
       f.scheda(x, y, l, a, fatta ? C.fatta : spento ? C.spento : C.scheda, scelto ? C.bordoVivo : fatta ? C.bene : spento ? C.bordo : 0x8a93bd, f.fondo, scelto ? 2 : 1);
       // Un nodo di sole statistiche mostra il numero, gli altri un'icona
       if (stat) f.testo(x + (fatta ? Math.floor((l - f.larga(this.numeroNodo(id)) * 2) / 2) : 8), y + 9, this.numeroNodo(id), spento ? C.tenue : C.oro, 2);
