@@ -4,9 +4,9 @@ Tower roguelite a turni, single player, per browser: due amici d'infanzia scalan
 
 Si gioca in pixel art dal sito: https://juan0177.github.io/WTVR-Next-Floor/prototipo/index.html, che porta a `grafica/`. Il prototipo a schermate, da cui arrivano numeri, testi e regole, resta all'indirizzo con `?prototipo` in fondo.
 
-Per ora ci sono un villaggio con negozio, equipaggiamento e skill tree, e tre regioni di 10 piani, con guardiano al 5, riposo al 9 e boss in due fasi al 10. Morendo si torna al villaggio con l'oro e l'essenza raccolti; battuto il guardiano si può ripartire dal piano 6 con i buff di quel momento. Dopo la prima vittoria contro il Re si unisce la Sacerdotessa, il primo compagno, e si apre la seconda regione: la Fucina, dove i nemici si scaldano a ogni turno e colpiscono sempre più forte. Da qui in poi il party prende esperienza a ogni piano e sale di livello, e ogni regione finita porta in negozio armi e armature nuove. Dopo la prima vittoria contro il Colosso si unisce il Guardiano di pietra, che attira i colpi su di sé e ne restituisce una parte: in quattro si affronta la terza regione, l'Arena, dove il pubblico premia le combo e fischia chi ripete sempre la stessa mossa. La visione completa è nel [documento di design](<Tower roguelite documento di design (1).md>).
+Per ora ci sono un villaggio con negozio, equipaggiamento e skill tree, e quattro regioni di 10 piani, con guardiano al 5, riposo al 9 e boss in due fasi al 10. Morendo si torna al villaggio con l'oro e l'essenza raccolti; battuto il guardiano si può ripartire dal piano 6 con i buff di quel momento. Dopo la prima vittoria contro il Re si unisce la Sacerdotessa, il primo compagno, e si apre la seconda regione: la Fucina, dove i nemici si scaldano a ogni turno e colpiscono sempre più forte. Da qui in poi il party prende esperienza a ogni piano e sale di livello, e ogni regione finita porta in negozio armi e armature nuove. Dopo la prima vittoria contro il Colosso si unisce il Guardiano di pietra, che attira i colpi su di sé e ne restituisce una parte: in quattro si affronta la terza regione, l'Arena, dove il pubblico premia le combo e fischia chi ripete sempre la stessa mossa. Finita l'Arena riapre la fucina del paese, che tempra le armi e porta i critici fino al 70%, e si apre la quarta regione: il Castello di vetro, dove i nemici hanno addosso del vetro che solo i critici rompono. La visione completa è nel [documento di design](<Tower roguelite documento di design (1).md>).
 
-John e Jane condividono la ulti, Fuoco incrociato. Ogni compagno ha invece la sua, che carica con la propria energia: Alba per la Sacerdotessa, Frana per il Guardiano di pietra.
+John e Jane condividono la ulti: all'inizio è Fuoco incrociato, poi nello skill tree se ne aprono altre tre, una per zona, e prima di ogni run se ne sceglie una sola. Ogni compagno ha invece la sua, che carica con la propria energia: Alba per la Sacerdotessa, Frana per il Guardiano di pietra.
 
 ## Come avviarlo
 
@@ -37,11 +37,12 @@ Sono tutti nell'oggetto `DATI`, all'inizio di `prototipo/index.html`:
 | Punti abilità, energia, Intesa, critico, recupero tra i piani, Furia | `generali` |
 | Vita, attacco e velocità di John, Jane, della Sacerdotessa e del Guardiano di pietra | `personaggi` |
 | Danni, costi ed effetti delle skill | `skill` e `passive` |
-| Danno, effetti e costo in energia delle ulti: Fuoco incrociato di John e Jane, Alba della Sacerdotessa, Frana del Guardiano di pietra | `ulti`, e `energiaPropria` in `generali` per quanto si caricano le ultime due |
+| Danno, effetti e costo in energia delle ulti: Fuoco incrociato, Tempesta d'acciaio, Schiena contro schiena e Ora o mai più di John e Jane, Alba della Sacerdotessa, Frana del Guardiano di pietra | `ulti`, e `energiaPropria` in `generali` per quanto si caricano le ultime due |
 | Vita, attacco, velocità, mosse e seconda fase dei nemici | `nemici` e `azioniNemici` |
 | Gruppi di nemici che possono uscire a ogni piano e loro forza, oro dei piani | `regioni` |
 | Calore dei nemici della Fucina | `caloreDanno`, `caloreMassimo` e `incandescente` in `generali`, `scalda` in `nemici` |
 | Favore del pubblico nell'Arena: quanto sale e scende, bonus, Ovazione | `favore` in `generali`, `pubblico` in `regioni` e `azioniNemici` |
+| Vetro dei nemici del Castello: quanto ferma, quanto subisce chi resta senza | `corazza` in `generali`, `lastre` in `nemici`, `salda` e `rotte` in `azioniNemici` |
 | Valori dei buff, dei buff rari e dei potenziamenti | `buff` |
 | Oro ed essenza guadagnati | `guadagni` |
 | Prezzi e statistiche del gear, compresi il cannone di vetro e i pezzi unici dei boss, e dopo quale regione arriva ogni livello | `gear` |
@@ -58,5 +59,5 @@ Se cambia la forma dei progressi salvati, va alzato `versioneSalvataggio` e aggi
 
 Servono solo a chi modifica il gioco e richiedono Node.js:
 
-- `node --test prove/regole.js prove/chierica.js prove/fucina.js prove/pietra.js prove/arena.js prove/livelli.js prove/ulti.js prove/forgia.js prove/introduzioni.js` controlla mosse, ulti, nodi, gear, livelli, tempra del fabbro, buff, calore, favore del pubblico, negozio, ciclo delle run, intenzioni, salvataggio e scene d'ingresso nelle zone.
-- `node prove/simula.js` gioca migliaia di run e stampa, in due, in tre e in quattro, le percentuali di vittoria piano per piano, la durata degli scontri e in quante run si compra tutto. `node prove/simula.js 2000 fucina` fa lo stesso per la Fucina, in tre e in quattro, e `node prove/simula.js 2000 arena` per l'Arena.
+- `node --test prove/regole.js prove/chierica.js prove/fucina.js prove/pietra.js prove/arena.js prove/livelli.js prove/ulti.js prove/condivise.js prove/forgia.js prove/castello.js prove/introduzioni.js` controlla mosse, ulti, nodi, gear, livelli, tempra del fabbro, buff, calore, favore del pubblico, vetro dei nemici, negozio, ciclo delle run, intenzioni, salvataggio e scene d'ingresso nelle zone.
+- `node prove/simula.js` gioca migliaia di run e stampa, in due, in tre e in quattro, le percentuali di vittoria piano per piano, la durata degli scontri e in quante run si compra tutto. `node prove/simula.js 2000 fucina` fa lo stesso per la Fucina, in tre e in quattro, `node prove/simula.js 2000 arena` per l'Arena e `node prove/simula.js 2000 castello` per il Castello di vetro.

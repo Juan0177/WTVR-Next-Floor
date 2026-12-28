@@ -176,9 +176,9 @@ test('pezzi unici: il critico si somma a quello della forgia', () => {
   assert.ok(Math.abs(lei.critico - tempra.critico - DATI.gear.arcoCristallo.livelli[0].critico / 100) < 1e-9);
 });
 
-test('salvataggio della versione 8: la run in corso riprende e i nemici non hanno vetro', () => {
+test('salvataggio della versione 9: la run in corso riprende e i nemici non hanno vetro', () => {
   const p = progressi(), vecchio = JSON.parse(R.scriviSalvataggio(p, {}, R.iniziaRun(p, 9, false, 'arena')));
-  vecchio.versione = 8;
+  vecchio.versione = 9;
   for (const x of [vecchio.progressi, vecchio.run]) { delete x.vinti.mastro; delete x.vinti.regina; delete x.completate.castello; }
   for (const id of R.uniciDi('castello')) delete vecchio.progressi.gear[id];
   for (const n of vecchio.run.nemici) { delete n.lastre; delete n.esposto; }
