@@ -4,6 +4,10 @@ class Pannello extends Mattoni {
     super(scena, PIANI.pannello);
     this.fondo.setScrollFactor(0);
     this.pezzi.setScrollFactor(0);
+    this.nota = new Nota(scena, PIANI.pannello + 10);
+    this.nota.fondo.setScrollFactor(0);
+    this.nota.pezzi.setScrollFactor(0);
+    this.parole = [];                         // le parole sottolineate del messaggio, con il loro riquadro
     this.targhe = new Map();                  // ciò che sta sopra e sotto a ogni personaggio in scena
     this.pulsa = true;
     scena.time.addEvent({ delay: 380, loop: true, callback: () => { this.pulsa = !this.pulsa; if (this.partita?.stato && this.vivo()) this.disegna(); } });
@@ -31,6 +35,14 @@ class Pannello extends Mattoni {
     this.zonaUlti = this.zona(0, 0, 10, 10, () => p.toccaUlti());
     this.zonaBuff = this.zona(0, 0, 10, 10, () => {}).on('pointerup', () => p.apriBuff());
     this.zoneEroi = [0, 1, 2].map(i => this.zona(0, 0, 10, 10, () => p.stato?.eroi[i] && p.toccaEroe(p.stato.eroi[i].id)));
+    this.zonaMessaggio = this.zona(0, 0, 10, 10, t => {
+      const w = this.parole.find(w => t.x >= w.x && t.x < w.x + w.l && t.y >= w.y && t.y < w.y + w.a);
+      if (!w) return;
+      this.nota.apri(w.id, p);
+      this.velo.input.enabled = true;
+    });
+    this.velo = this.zona(0, 0, 10, 10, () => this.chiudiNota()).setDepth(PIANI.pannello + 20);   // con una spiegazione aperta, un tocco ovunque la chiude
+    this.velo.input.enabled = false;
     this.TASTI = [
       { nome: () => TESTI[p.lingua].sigla, tocca: () => p.cambiaLingua() },
       { nome: () => 'x' + D.tempi.moltiplicatoreVeloce, acceso: () => p.veloce, tocca: () => p.cambiaVeloce() },
@@ -46,7 +58,10 @@ class Pannello extends Mattoni {
   }
   // Mette le zone dove le vuole il formato attuale
   disponi() {
-    const F = this.scena.formato, { posti, largo, alto } = F.skill, [x, y, l, a] = F.ulti;
+    const F = this.scena.formato, { posti, largo, alto } = F.skill, [x, y, l, a] = F.ulti, M = F.messaggio;
+    this.chiudiNota();
+    this.velo.setSize(F.largo, F.alto);
+    this.zonaMessaggio.setPosition(M.x, M.y - 3).setSize(M.largo, M.righe * 14 + 6);
     this.zoneSkill.forEach((z, i) => z.setPosition(...posti[i]).setSize(largo, alto));
     this.zonaUlti.setPosition(x, y).setSize(l, a);
     this.TASTI.forEach((t, i) => { t.x = F.largo - (this.TASTI.length - i) * 44; t.zona.setPosition(t.x - 2, F.tasti - 4); });
@@ -55,6 +70,7 @@ class Pannello extends Mattoni {
     this.zoneEroi.forEach((z, i) => { z.input.enabled = !!E.posti[i]; if (E.posti[i]) z.setPosition(...E.posti[i]).setSize(E.largo, E.alto); });
     this.disegna();
   }
+  chiudiNota() { this.nota.chiudi(); this.velo.input.enabled = false; }
   schedeEroi() { return this.scena.formato.eroi[(this.partita.stato?.eroi.length || 2) > 2 ? 'in3' : 'in2']; }
   mosse() {
     const { stato } = this.partita;
@@ -116,8 +132,15 @@ class Pannello extends Mattoni {
   disegnaMessaggio() {
     const p = this.partita, C = ASPETTO.colori, M = this.scena.formato.messaggio;
     const testo = p.anteprima && p.mioTurno && p.anteprima !== p.scelta ? `${p.nomeMossa(p.anteprima)}\n${p.testoMossa(p.anteprima)}` : p.detto();
-    const righe = this.aCapo(testo, M.largo).slice(0, M.righe), y = M.y + Math.floor((M.righe - righe.length) * 6);
-    righe.forEach((r, i) => this.testo(M.x, y + i * 14, r, i || !p.mostrata ? C.testo : C.oro));
+    const mossa = p.mostrata || p.anteprima, tranne = mossa ? p.nomeMossa(mossa) : '';
+    const segnato = Glossario.segna(testo, p.lingua, { tranne });
+    const righe = this.aCapo(segnato.testo, M.largo).slice(0, M.righe), y = M.y + Math.floor((M.righe - righe.length) * 6);
+    this.parole = [];
+    righe.forEach((r, i) => {
+      const { pulita, parole } = Glossario.leggi(r, segnato.ids);
+      this.testo(M.x, y + i * 14, pulita, i || !p.mostrata ? C.testo : C.oro);
+      this.sottolinea(M.x, y + i * 14, parole, (zona, id) => this.parole.push({ ...zona, id }));
+    });
   }
 
   // Tre disposizioni: larga (in due), bassa (in tre, orizzontale) e stretta (in tre, verticale)

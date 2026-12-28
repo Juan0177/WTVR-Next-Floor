@@ -70,7 +70,7 @@ const ASPETTO = {
       ulti: [514, 282, 122, 75],
       fascia: { y: 104, scala: 3, ritratto: 78 },
       finestra: 600,
-      borgo: { vista: [0, 0, 640, 360], croce: [74, 286, 32], a: [578, 292, 27], dialogo: { x: 90, y: 286, largo: 460, righe: 3 } },
+      borgo: { vista: [0, 0, 640, 360], croce: [74, 286, 32], a: [578, 292, 27], dialogo: { x: 80, y: 270, largo: 480, righe: 3 } },
     },
     verticale: {
       largo: 360, alto: 640, inquadra: [140, -40],
@@ -86,7 +86,7 @@ const ASPETTO = {
       ulti: [4, 594, 352, 42],
       fascia: { y: 214, scala: 2, ritratto: 38 },
       finestra: 348,
-      borgo: { vista: [0, 0, 360, 430], croce: [98, 536, 38], a: [280, 536, 36], dialogo: { x: 6, y: 342, largo: 348, righe: 4 }, pannello: [0, 430, 360, 210] },
+      borgo: { vista: [0, 0, 360, 430], croce: [98, 536, 38], a: [280, 536, 36], dialogo: { x: 6, y: 326, largo: 348, righe: 4 }, pannello: [0, 430, 360, 210] },
     },
   },
 
@@ -98,7 +98,8 @@ const ASPETTO = {
     mappe: Object.fromEntries(['borgo', 'negozio', 'casa', 'casetta'].map(m => [m, [`segnaposto/mappa-${m}.png`, `segnaposto/mappa-${m}-sopra.png`]])),
     passi: { lui: 'segnaposto/passo-john.png', lei: 'segnaposto/passo-jane.png', chierica: 'segnaposto/passo-chierica.png', mercante: 'segnaposto/passo-mercante.png',
              anziano: 'segnaposto/passo-anziano.png', custode: 'segnaposto/passo-custode.png', bambina: 'segnaposto/passo-bambina.png', contadino: 'segnaposto/passo-contadino.png', madre: 'segnaposto/passo-madre.png' },
-    scene: { inizio: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], guardiano: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], re: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei'] },   // chi parla, una voce per battuta
+    volti: { bambina: [0, 4] },               // da dove si ritaglia il volto, 16x16; per gli altri [0, 0]
+    scene: { strada: ['lui', 'lei'], inizio: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], guardiano: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], re: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei'] },   // chi parla, una voce per battuta
     vita: { ogni: 110, acqua: 0xc4e6f4, frutto: 0xffffff, lucciola: 0xffef9a, fumo: 0xc4c6da, foglie: [0x9cc46a, 0x4a7550], polvere: 0xd8c09a },
   },
 

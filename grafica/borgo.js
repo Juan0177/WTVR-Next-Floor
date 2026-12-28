@@ -46,8 +46,9 @@ class Borgo extends Phaser.Scene {
     this.schermo = this.cameras.add(0, 0, 10, 10);     // comandi e testi, senza ingrandimento
     this.comandi = new Foglio(this, 10);
     this.riquadro = new Foglio(this, 20);
+    this.nota = new Nota(this, 30);
     this.tenda = this.add.graphics().setDepth(40);
-    this.cameras.main.ignore([this.comandi.fondo, this.comandi.pezzi, this.riquadro.fondo, this.riquadro.pezzi, this.tenda]);
+    this.cameras.main.ignore([this.comandi.fondo, this.comandi.pezzi, this.riquadro.fondo, this.riquadro.pezzi, this.nota.fondo, this.nota.pezzi, this.tenda]);
     this.cameras.main.setBackgroundColor(ASPETTO.borgo.vuoto);
     this.creaComandi();
     this.scene.setVisible(false);
@@ -236,7 +237,8 @@ class Borgo extends Phaser.Scene {
     if (!porta) return;
     if (porta.torre) return this.scena(() => this.allaTorre());
     if (porta.dico) return this.scena(async () => {
-      await this.dice(null, () => this.t('cartelli.' + porta.dico));
+      await this.descrive(porta.dico);
+      if (ASPETTO.borgo.scene[porta.dico]) await this.battute(porta.dico);
       this.capo.passo(this.capo.x, this.capo.y - 1);
     });
     if (this.nome === 'borgo') this.capo.sprite.setVisible(false);   // è già dentro
@@ -301,11 +303,22 @@ class Borgo extends Phaser.Scene {
     if (this.bloccato || !this.capo.fermo) return;
     const { persona, azione, compagno } = this.davanti || {};
     if (persona) return this.scena(() => this.parlaCon(persona));
-    if (compagno) return this.scena(async () => { compagno.guarda(this.capo); await this.dice(() => this.partita.nomeEroe(compagno.id), this.frase('compagni', compagno.id)); });
+    if (compagno) return this.scena(async () => { compagno.guarda(this.capo); await this.dice(this.eroe(compagno.id), this.frase('compagni', compagno.id)); });
     if (!azione) return;
     if (azione.parla) return this.scena(() => this.parlaCon(this.gente.find(g => g.id === azione.parla)));
-    if (azione.dico) return this.scena(() => this.dice(null, () => this.t('cartelli.' + azione.dico + (Array.isArray(TESTI[this.partita.lingua].grafica.cartelli[azione.dico]) ? '.' + this.progresso : ''))));
+    if (azione.dico) return this.scena(() => this.descrive(azione.dico));
     this.partita.schermate.vai(azione.apri === 'diario' ? 'menu' : azione.apri);
+  }
+  // Chi parla: { nome, volto }. Quando non parla nessuno c'è il nome della cosa che si guarda
+  eroe(id) { return { nome: () => this.partita.nomeEroe(id), volto: id }; }
+  cosa(id) { return { nome: () => this.t('cose.' + id) }; }
+  descrive(id) {
+    const diverse = Array.isArray(TESTI[this.partita.lingua].grafica.cartelli[id]);
+    return this.dice(this.cosa(id), () => this.t('cartelli.' + id + (diverse ? '.' + this.progresso : '')));
+  }
+  async battute(nome) {
+    const voci = ASPETTO.borgo.scene[nome];
+    for (let i = 0; i < voci.length; i++) await this.dice(this.eroe(voci[i]), () => this.t(`scene.${nome}.${i}`));
   }
   // Ognuno ha frasi diverse prima del guardiano, dopo il guardiano e dopo il Re; ogni volta dice la successiva
   frase(gruppo, id) {
@@ -317,7 +330,7 @@ class Borgo extends Phaser.Scene {
     const prima = g.casa.verso, p = this.progresso;
     g.guarda(this.capo);
     if (g.id === 'mercante') g.metti(g.x, g.y, 'giu');
-    await this.dice(() => this.t(`gente.${g.id}.nome.${p}`), this.frase('gente', g.id));
+    await this.dice({ nome: () => this.t(`gente.${g.id}.nome.${p}`), volto: g.id }, this.frase('gente', g.id));
     if (g.id === 'mercante') return this.partita.schermate.vai('negozio');
     if (!g.casa.vaga) { g.verso = prima; g.disegna(); }
   }
@@ -336,7 +349,7 @@ class Borgo extends Phaser.Scene {
   }
   // John e Jane si parlano, uno di fronte all'altra
   async duetto(nome) {
-    const { partita: p } = this, voci = ASPETTO.borgo.scene[nome];
+    const { partita: p } = this;
     if (p.scene.includes(nome)) return;
     const [uno, due] = ['lui', 'lei'].map(id => this.gruppo.find(g => g.id === id)), altro = uno === this.capo ? due : uno, { x, y } = this.capo;
     const lato = [1, -1].find(d => this.libera(x + d, y));
@@ -344,7 +357,7 @@ class Borgo extends Phaser.Scene {
     uno.guarda(due); due.guarda(uno);
     this.nascondiSovrapposti();
     await this.pausa(400);
-    for (let i = 0; i < voci.length; i++) await this.dice(() => p.nomeEroe(voci[i]), () => this.t(`scene.${nome}.${i}`));
+    await this.battute(nome);
     p.scene.push(nome);
     if (nome === 're') p.scene.push('guardiano');   // chi è già più avanti non torna indietro
     p.salva();
@@ -352,21 +365,21 @@ class Borgo extends Phaser.Scene {
   async benvenuto() {
     const { schermate, squadra } = this.partita, { nota, avviso } = schermate;
     schermate.nota = null;
-    if (nota) await this.dice(null, () => this.partita.t(nota.chiave, nota.valori));
-    if (avviso) await this.dice(null, () => this.partita.t(avviso));
+    if (nota) await this.dice(this.cosa('avviso'), () => this.partita.t(nota.chiave, nota.valori));
+    if (avviso) await this.dice(this.cosa('avviso'), () => this.partita.t(avviso));
     if (!squadra.scelta) await this.duetto('inizio');
-    if (!squadra.scelta) await this.dice(null, () => this.t(this.tocca ? 'aiutoTocco' : 'aiutoTasti'));
+    if (!squadra.scelta) await this.dice(this.cosa('aiuto'), () => this.t(this.tocca ? 'aiutoTocco' : 'aiutoTasti'));
   }
   async allaTorre() {
     const { partita: p } = this, { schermate } = p, da = p.progressi.ripartenza, v = (k, x) => p.t('villaggio.' + k, x);
     const indietro = () => this.formaGruppo(this.mappa.arrivi.torre);
     if (R.inCorso(p.stato)) {
-      const { piano, buff } = p.stato, n = await this.dice(null, () => v('riprendiTesto', { piano, buff: buff.length }), [() => v('riprendi'), () => v('abbandona'), () => this.t('nonOra')]);
+      const { piano, buff } = p.stato, n = await this.dice(this.cosa('porta'), () => v('riprendiTesto', { piano, buff: buff.length }), [() => v('riprendi'), () => v('abbandona'), () => this.t('nonOra')]);
       if (n) { indietro(); if (n === 1) schermate.vai('abbandona'); return; }
       return this.passa(() => p.piano());
     }
     if (!p.squadra.scelta || da) { indietro(); return schermate.vai(da && p.squadra.scelta ? 'torre' : 'eroi'); }
-    if (await this.dice(null, () => v('torreTesto'), [() => v('torre'), () => this.t('nonOra')])) return indietro();
+    if (await this.dice(this.cosa('porta'), () => v('torreTesto'), [() => v('torre'), () => this.t('nonOra')])) return indietro();
     return this.passa(() => p.entra(false));
   }
   // Chi si unisce al gruppo aspetta fuori dalla torre: si avvicina, parla e poi segue gli altri
@@ -379,10 +392,10 @@ class Borgo extends Phaser.Scene {
     this.disegnaComandi();
     await this.pausa(500);
     while (chi.y > this.capo.y + 1) { chi.passo(chi.x, chi.y - 1); await this.pausa(ASPETTO.borgo.passo + 20); }
-    for (let i = 0; i < voci.length; i++) await this.dice(() => p.nomeEroe(voci[i]), () => p.t(`scene.${id}.${i}`));
+    for (let i = 0; i < voci.length; i++) await this.dice(this.eroe(voci[i]), () => p.t(`scene.${id}.${i}`));
     R.accogli(p.progressi, id);
     p.salva();
-    await this.dice(null, () => p.t('scene.nota'));
+    await this.dice(this.cosa('avviso'), () => p.t('scene.nota'));
     this.gente.splice(this.gente.indexOf(chi), 1);
     this.formaGruppo();
     this.gruppo.find(g => g.id === id).metti(chi.x, chi.y, 'su');
@@ -400,21 +413,30 @@ class Borgo extends Phaser.Scene {
     const d = this.dialogo, q = this.riquadro, C = ASPETTO.colori, { x, y, largo, righe } = this.formato.borgo.dialogo;
     q.ripulisci(0, 0, largo);
     if (!d) return;
-    const tutte = q.aCapo(d.testo(), largo - 28), a = righe * 15 + 18;
+    const lato = d.chi.volto ? 68 : 0, segnato = Glossario.segna(d.testo(), this.partita.lingua);   // a sinistra il volto di chi parla
+    const tutte = q.aCapo(segnato.testo, largo - 28 - lato).map(r => Glossario.leggi(r, segnato.ids)), a = righe * 15 + 34;
     d.pagine = Math.ceil(tutte.length / righe);
     d.pagina = Math.min(d.pagina, d.pagine - 1);
     d.righe = tutte.slice(d.pagina * righe, (d.pagina + 1) * righe);
     q.scheda(x, y, largo, a, C.fondo, C.testo, q.fondo, 2);
-    if (d.chi) { const nome = d.chi(), l = q.larga(nome) + 18; q.scheda(x + 8, y - 15, l, 21, C.fondo, C.oro, q.fondo, 2); q.testo(x + 17, y - 9, nome, C.oro); }
-    d.scritte = d.righe.map((r, i) => q.testo(x + 14, y + 11 + i * 15, '', C.testo));
+    if (lato) {
+      const foglio = ASPETTO.borgo.passi[d.chi.volto], trama = this.textures.get(foglio), Y = y + Math.floor((a - 56) / 2);
+      if (!trama.has('volto')) trama.add('volto', 0, ...(ASPETTO.borgo.volti[d.chi.volto] || [0, 0]), 16, 16);
+      q.scheda(x + 10, Y, 56, 56, C.prato, C.oro, q.fondo, 2);
+      q.pezzi.add(this.add.image(x + 14, Y + 4, foglio, 'volto').setOrigin(0).setScale(3));
+    }
+    d.x = x + 14 + lato;
+    q.testo(d.x, y + 9, d.chi.nome(), d.chi.volto ? C.oro : C.tenue);
+    d.scritte = d.righe.map((r, i) => q.testo(d.x, y + 27 + i * 15, '', C.testo));
     this.mostraLettere();
   }
   mostraLettere() {
     const d = this.dialogo, q = this.riquadro, C = ASPETTO.colori, { x, y, largo, righe } = this.formato.borgo.dialogo;
     let n = Math.floor(d.lettere);
-    d.righe.forEach((r, i) => { d.scritte[i].setText(r.slice(0, Math.max(0, n))); n -= r.length; });
+    d.righe.forEach(({ pulita }, i) => { d.scritte[i].setText(pulita.slice(0, Math.max(0, n))); n -= pulita.length; });
     d.finita = n >= 0;
-    if (!d.finita || d.pronta === d.pagina + '') return;
+    if (!d.finita) return;
+    d.righe.forEach(({ parole }, i) => q.sottolinea(d.x, y + 27 + i * 15, parole, (zona, id) => q.tocchi.push({ ...zona, azione: () => this.nota.apri(id, this.partita) })));
     if (d.scelte && d.pagina === d.pagine - 1) {
       const voci = d.scelte.map(s => s()), l = Math.max(...voci.map(v => q.larga(v))) + 40, a = voci.length * 28 + 8, X = x + largo - l, Y = y - a - 4;
       q.scheda(X, Y, l, a, C.fondo, C.testo, q.fondo, 2);
@@ -425,7 +447,7 @@ class Borgo extends Phaser.Scene {
         q.tocchi.push({ x: X, y: Y + 4 + i * 28, l, a: 28, azione: () => this.risponde(i) });
       });
     } else {                                  // il triangolino: c'è da andare avanti
-      const tx = x + largo - 18, ty = y + righe * 15 + 6;
+      const tx = x + largo - 18, ty = y + righe * 15 + 22;
       q.fondo.fillStyle(C.oro);
       for (let i = 0; i < 4; i++) q.fondo.fillRect(tx + i, ty + i, 8 - i * 2, 1);
     }
@@ -438,6 +460,7 @@ class Borgo extends Phaser.Scene {
   }
   avanti() {
     const d = this.dialogo;
+    if (this.nota.aperta) return this.nota.chiudi();
     if (!d.finita) { d.lettere = 1e4; return this.mostraLettere(); }
     if (d.pagina < d.pagine - 1) { d.pagina++; d.lettere = 0; return this.disegnaDialogo(); }
     if (d.scelte) return this.risponde(d.cursore);
@@ -445,6 +468,7 @@ class Borgo extends Phaser.Scene {
   }
   risponde(n) {
     const { fine } = this.dialogo;
+    this.nota.chiudi();
     this.dialogo = null;
     this.disegnaDialogo();
     this.disegnaComandi();
@@ -499,9 +523,9 @@ class Borgo extends Phaser.Scene {
       const g = this.premuto;
       if (!g || g.id !== p.id) return;
       this.premuto = null;
-      const pulsante = this.comandi.tocca(p.x, p.y);
+      const pulsante = !this.nota.aperta && this.comandi.tocca(p.x, p.y);
       if (pulsante) return pulsante.azione();
-      if (this.dialogo) { if (g.dialogo !== this.dialogo) return; const s = this.riquadro.tocca(p.x, p.y); return s ? s.azione() : this.dialogo.finita && this.riquadro.tocchi.length ? undefined : this.avanti(); }
+      if (this.dialogo) { if (g.dialogo !== this.dialogo) return; const s = this.riquadro.tocca(p.x, p.y); if (this.nota.aperta) return this.nota.chiudi(); const { scelte, finita, pagina, pagine } = this.dialogo; return s ? s.azione() : scelte && finita && pagina === pagine - 1 ? undefined : this.avanti(); }
       const [x, y, l, a] = this.formato.borgo.vista;
       if (this.bloccato || p.x < x || p.y < y || p.x >= x + l || p.y >= y + a) return;
       const w = this.cameras.main.getWorldPoint(p.x, p.y);
@@ -515,6 +539,7 @@ class Borgo extends Phaser.Scene {
       schermate.tasto = e;
       if (e.repeat) return;
       if (['Enter', ' ', 'z', 'Z', 'e', 'E'].includes(e.key)) { this.strada = null; return this.premiA(); }
+      if (this.nota.aperta) return this.nota.chiudi();
       if (this.dialogo) { if (['ArrowUp', 'w'].includes(e.key)) this.cursore(-1); if (['ArrowDown', 's'].includes(e.key)) this.cursore(1); return; }
       if (e.key === 'Escape' && !this.bloccato) schermate.vai('menu');
     });
@@ -528,6 +553,7 @@ class Borgo extends Phaser.Scene {
     this.zona.setSize(F.largo, F.alto);
     document.documentElement.lang = this.partita.lingua;
     document.title = this.t('titolo');
+    this.nota.chiudi();
     this.inquadra();
     this.disegnaComandi();
     this.disegnaDialogo();

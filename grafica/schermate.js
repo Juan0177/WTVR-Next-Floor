@@ -3,7 +3,7 @@
    a disporlo nei due formati, a farlo scorrere e a capire che cosa si è toccato. */
 class Foglio extends Mattoni {
   constructor(scena, profondita) { super(scena, profondita); this.tocchi = []; }
-  ripulisci(x, y, largo) { this.pulisci(); this.tocchi = []; Object.assign(this, { x, y, largo }); }
+  ripulisci(x, y, largo) { this.pulisci(); this.tocchi = []; this.visti = new Set(); Object.assign(this, { x, y, largo }); }
   tocca(px, py) { return this.tocchi.find(t => px >= t.x && px < t.x + t.l && py >= t.y && py < t.y + t.a); }
 
   centrata(x, y, l, testo, colore, scala = 1) { return this.testo(x + Math.floor((l - this.larga(testo) * scala) / 2), y, testo, colore, scala); }
@@ -17,15 +17,23 @@ class Foglio extends Mattoni {
   }
 
   // Un riquadro da toccare. righe: testi o { testo, colore }. stato: la riga in fondo, di solito il prezzo
-  carta({ titolo, righe = [], stato, colore, icona, azione, spenta, fatta, scelta, minimo = 0 }) {
+  // mosse: nelle righe si possono toccare anche i nomi delle mosse, per rileggere che cosa fanno
+  carta({ titolo, righe = [], stato, colore, icona, azione, spenta, fatta, scelta, minimo = 0, mosse = false }) {
     const C = ASPETTO.colori, { x, y, largo: l } = this, dentro = l - 16;
+    const { partita } = this.scena;
     const elenco = this.aCapo(titolo, dentro - (icona ? 18 : 0)).map(t => [t, spenta ? C.tenue : C.testo]);
     const n = elenco.length;
-    for (const r of righe) for (const t of this.aCapo(r.testo ?? r, dentro)) elenco.push([t, r.colore ?? C.tenue]);
+    for (const r of righe) {
+      const { testo, ids } = Glossario.segna(r.testo ?? r, partita.lingua, { mosse, tranne: titolo, visti: this.visti });
+      for (const t of this.aCapo(testo, dentro)) { const { pulita, parole } = Glossario.leggi(t, ids); elenco.push([pulita, r.colore ?? C.tenue, parole]); }
+    }
     const coda = stato ? this.aCapo(stato, dentro) : [], a = Math.max(minimo, (elenco.length + coda.length) * 14 + 14 + (coda.length ? 4 : 0));
     this.scheda(x, y, l, a, scelta ? C.scelta : fatta ? C.fatta : spenta ? C.spento : C.scheda, scelta ? C.bordoVivo : fatta ? C.bene : spenta ? C.bordo : 0x8a93bd, this.fondo, scelta ? 2 : 1);
     if (icona) this.icona(x + 7, y + 6, icona);
-    elenco.forEach(([t, c], i) => this.testo(x + 8 + (icona && i < n ? 18 : 0), y + 8 + i * 14, t, c));
+    elenco.forEach(([t, c, parole = []], i) => {
+      this.testo(x + 8 + (icona && i < n ? 18 : 0), y + 8 + i * 14, t, c);
+      this.sottolinea(x + 8, y + 8 + i * 14, parole, (zona, id) => this.tocchi.push({ ...zona, azione: () => this.scena.spiegazione.apri(id, partita) }));
+    });
     coda.forEach((t, i) => this.testo(x + 8, y + a - 6 - (coda.length - i) * 14, t, colore ?? (fatta ? C.bene : spenta ? C.male : C.oro)));
     if (azione && !spenta && !fatta) this.tocchi.push({ x, y, l, a, azione });
     this.y += a + 6;
@@ -76,10 +84,13 @@ class Schermate extends Phaser.Scene {
     this.velocita = 0;
     this.cornice = new Foglio(this, 10);
     this.corpo = new Foglio(this, 10);
+    this.spiegazione = new Nota(this, 40);
     // Il contenuto che scorre ha un'inquadratura sua: ciò che esce dal riquadro viene tagliato di netto
     this.taglio = this.cameras.add(0, 0, 10, 10);
-    this.taglio.ignore([this.cornice.fondo, this.cornice.pezzi]);
-    this.cameras.main.ignore([this.corpo.fondo, this.corpo.pezzi]);
+    this.taglio.ignore([this.spiegazione.fondo, this.spiegazione.pezzi, this.cornice.fondo, this.cornice.pezzi]);
+    this.cameras.main.ignore([this.corpo.fondo, this.corpo.pezzi, this.spiegazione.fondo, this.spiegazione.pezzi]);
+    this.sopra = this.cameras.add(0, 0, 10, 10);   // la spiegazione copre anche il contenuto che scorre
+    this.sopra.ignore([this.cornice.fondo, this.cornice.pezzi, this.corpo.fondo, this.corpo.pezzi]);
     this.creaTocchi();
     this.partita.avvia(this);
   }
@@ -102,13 +113,14 @@ class Schermate extends Phaser.Scene {
       const g = giu;
       giu = null;
       if (!g || g.mosso) { if (g && p.time - g.tempo > 80) this.velocita = 0; return; }
+      if (this.spiegazione.aperta) return this.spiegazione.chiudi();
       const { x, y, width, height } = this.taglio;
       const dentro = p.x >= x && p.x < x + width && p.y >= y && p.y < y + height;
       const t = this.cornice.tocca(p.x, p.y) || (dentro && this.corpo.tocca(p.x - x, p.y - y + this.scorre));
       if (t) t.azione();
     });
     this.input.on('wheel', (p, sopra, dx, dy) => { if (this.luogo) this.vaiA(this.scorre + Math.sign(dy) * 42); });
-    this.input.keyboard?.on('keydown-ESC', e => { if (this.indietro && this.tasto !== e) { this.tasto = e; this.indietro(); } });
+    this.input.keyboard?.on('keydown-ESC', e => { if (!this.indietro && !this.spiegazione.aperta || this.tasto === e) return; this.tasto = e; this.spiegazione.aperta ? this.spiegazione.chiudi() : this.indietro(); });
   }
   vaiA(y) {
     this.scorre = Math.max(0, Math.min(this.massimo, Math.round(y)));
@@ -122,6 +134,7 @@ class Schermate extends Phaser.Scene {
     const { x, y, width, height } = this.taglio, l = Math.max(20, Math.round(height * height / (height + this.massimo)));
     this.cursore = this.add.rectangle(x + width - 3, y + Math.round((height - l) * this.scorre / this.massimo), 3, l, ASPETTO.colori.bordoVivo).setOrigin(0).setDepth(30);
     this.taglio.ignore(this.cursore);
+    this.sopra.ignore(this.cursore);
   }
   update(tempo, passo) {
     if (Math.abs(this.velocita) < 20 || this.input.activePointer.isDown) return;
@@ -143,6 +156,7 @@ class Schermate extends Phaser.Scene {
   rifai() {
     const nelBorgo = this.luogo === 'villaggio', aperta = !!this.luogo && !nelBorgo, F = this.partita.stanza.formato;   // al villaggio si cammina: ci pensa la scena del borgo
     this.indietro = null;
+    this.spiegazione.chiudi();
     this.partita.borgo[nelBorgo ? 'mostra' : 'nascondi']();
     this.scene.setVisible(aperta);
     this.input.enabled = aperta;
@@ -188,6 +202,8 @@ class Schermate extends Phaser.Scene {
   }
   taglia(x, y, l, a, contenuto) {
     this.taglio.setViewport(x, y, l, a);
+    const F = this.partita.stanza.formato;
+    this.sopra.setViewport(0, 0, F.largo, F.alto);
     this.massimo = Math.max(0, contenuto - a);
     this.vaiA(this.scorre);
   }
@@ -294,7 +310,7 @@ class Schermate extends Phaser.Scene {
         for (const id of R.ramo(ramo)) {
           const { costo } = D.nodi[id], prima = R.nodoPrecedente(id), fatta = pr.nodi.includes(id), chiuso = prima && !pr.nodi.includes(prima), manca = costo - pr.essenza;
           if (prima) { f.fondo.fillStyle(fatta ? ASPETTO.colori.bene : ASPETTO.colori.bordo); f.fondo.fillRect(f.x + Math.floor(f.largo / 2) - 1, f.y - 6, 3, 6); }
-          f.carta({ titolo: p.t(`nodi.${id}.nome`), righe: [p.t(`nodi.${id}.testo`, R.valoriNodo(id))], icona: 'essenza', spenta: chiuso || manca > 0, fatta,
+          f.carta({ titolo: p.t(`nodi.${id}.nome`), mosse: true, righe: [p.t(`nodi.${id}.testo`, R.valoriNodo(id))], icona: 'essenza', spenta: chiuso || manca > 0, fatta,
             stato: fatta ? this.v('sbloccato') : chiuso ? this.v('richiede', { nodo: p.t(`nodi.${prima}.nome`) }) : manca > 0 ? this.v('mancaEssenza', { costo, manca }) : this.v('sblocca', { costo }),
             azione: () => { if (R.sblocca(pr, id)) { p.salva(); this.rifai(); } } });
         }
@@ -403,7 +419,7 @@ class Schermate extends Phaser.Scene {
     const { stato } = p;
     this.finestra(() => {
       f.titolo(D.piani[stato.piano - 1].raro ? p.t('ui.guardianoVinto') : p.t('ui.pianoSuperato', { piano: stato.piano }));
-      f.colonne(stato.offerta.map(id => () => f.carta({ titolo: p.t(`buff.${id}.nome`), icona: 'buff', righe: [{ testo: p.t(`buff.${id}.testo`, R.valoriBuff(stato, id)), colore: ASPETTO.colori.testo }], minimo: p.stanza.formato.largo > 400 ? 104 : 62,
+      f.colonne(stato.offerta.map(id => () => f.carta({ mosse: true, titolo: p.t(`buff.${id}.nome`), icona: 'buff', righe: [{ testo: p.t(`buff.${id}.testo`, R.valoriBuff(stato, id)), colore: ASPETTO.colori.testo }], minimo: p.stanza.formato.largo > 400 ? 104 : 62,
         azione: () => { if (R.scegliBuff(stato, id)) { p.incassa([]); p.piano(); } } })), 160 + (p.stanza.formato.largo < 400) * 100);
       f.paragrafo(p.t('ui.recupero', { elenco: stato.eroi.map(e => `${p.nome(e.id)} ${e.pvPrima} → ${e.pv}`).join(', ') }), undefined, true);
       f.paragrafo(this.v('finora', R.totaleGuadagni(stato)), undefined, true);
@@ -424,7 +440,7 @@ class Schermate extends Phaser.Scene {
     const { stato } = p;
     this.finestra(() => {
       f.titolo(p.t('ui.potenziaTitolo'));
-      f.colonne(R.potenziabili(stato).map(id => () => f.carta({ titolo: p.t(`buff.${id}.nome`), icona: 'buff',
+      f.colonne(R.potenziabili(stato).map(id => () => f.carta({ mosse: true, titolo: p.t(`buff.${id}.nome`), icona: 'buff',
         righe: [false, true].map(dopo => ({ testo: p.t(dopo ? 'ui.dopo' : 'ui.prima', { testo: p.t(`buff.${id}.testo`, R.valoriBuff(stato, id, dopo)) }), colore: dopo ? ASPETTO.colori.bene : ASPETTO.colori.tenue })),
         azione: () => { if (R.riposa(stato, 'potenzia', id)) { p.incassa([]); p.piano(); } } })), 180);
       f.fila([{ testo: p.t('ui.indietro'), azione: () => this.vai('riposo') }]);
@@ -436,7 +452,7 @@ class Schermate extends Phaser.Scene {
     this.finestra(() => {
       f.titolo(p.t('grafica.buffPresi'));
       if (!stato.buff.length) f.paragrafo(p.t('ui.nessunBuff'), undefined, true);
-      f.colonne(stato.buff.map(id => () => f.carta({ titolo: p.t(`buff.${id}.nome`) + (stato.potenziati.includes(id) ? ' +' : ''), icona: 'buff', righe: [p.t(`buff.${id}.testo`, R.valoriBuff(stato, id))] })), 180);
+      f.colonne(stato.buff.map(id => () => f.carta({ mosse: true, titolo: p.t(`buff.${id}.nome`) + (stato.potenziati.includes(id) ? ' +' : ''), icona: 'buff', righe: [p.t(`buff.${id}.testo`, R.valoriBuff(stato, id))] })), 180);
       f.fila([{ testo: this.v('indietro'), azione: () => p.esci() }, { testo: p.t('grafica.continua'), vivo: true, azione: () => this.chiudi() }]);
     });
     this.indietro = () => this.chiudi();

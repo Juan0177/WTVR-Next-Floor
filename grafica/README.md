@@ -29,6 +29,7 @@ Le mappe sono lettere in `mappe.js`, una per casella. Le frasi degli abitanti so
 | `testi.js` | I pochi testi nuovi, aggiunti a `TESTI` in inglese e italiano |
 | `mappe.js` | Borgo, negozio e casa: terreno, oggetti, abitanti, porte e luci |
 | `borgo.js` | Camminare, parlare, entrare nelle case |
+| `glossario.js` | Parole sottolineate e loro spiegazione; quali sono lo dice `glossario` in `testi.js` |
 | `vita.js` | Ciò che si muove da solo nel borgo: acqua, fumo, lucciole, foglie |
 | `luci.js` | La mappa delle luci a gradini |
 | `stanza.js` | Sfondo, personaggi, animazioni, effetti |

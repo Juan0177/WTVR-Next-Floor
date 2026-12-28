@@ -14,7 +14,7 @@ class Mattoni {
   creaCarattere() {
     if (this.scena.cache.bitmapFont.has('carattere')) return;
     const { corpo } = ASPETTO.carattere, COLONNE = 16, CELLA = 24;
-    const lettere = [...Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)), ...Array.from({ length: 64 }, (_, i) => String.fromCharCode(192 + i)), ...'−’·…→'];
+    const lettere = [...Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)), ...Array.from({ length: 64 }, (_, i) => String.fromCharCode(192 + i)), ...'−’·…→\u00A0'];
     const tela = this.scena.textures.createCanvas('carattere', COLONNE * CELLA, Math.ceil(lettere.length / COLONNE) * CELLA);
     const c = tela.context;
     c.font = `${corpo}px Pixel`;
@@ -52,6 +52,15 @@ class Mattoni {
   }
 
   testo(x, y, t, colore = ASPETTO.colori.testo, scala = 1) { const o = this.scritta(x, y, t, colore, scala); this.pezzi.add(o); return o; }
+  // Una riga con le parole da spiegare sottolineate. segna riceve il riquadro da toccare e la parola
+  sottolinea(x, y, parole, segna) {
+    for (const { id, prima, parola } of parole) {
+      const X = x + this.larga(prima), l = this.larga(parola);
+      this.fondo.fillStyle(ASPETTO.colori.intesa);
+      this.fondo.fillRect(X, y + 11, l - 1, 1);
+      segna({ x: X - 4, y: y - 5, l: l + 8, a: 21 }, id);
+    }
+  }
   icona(x, y, nome, scala = 1) {
     const o = this.scena.add.image(x, y, ASPETTO.icone.foglio, ASPETTO.icone.nomi.indexOf(nome)).setOrigin(0).setScale(scala);
     this.pezzi.add(o);
