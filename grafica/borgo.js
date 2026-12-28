@@ -368,7 +368,11 @@ class Borgo extends Phaser.Scene {
     try {
       const { progressi, scene } = this.partita;
       if (!this.salutato) { this.salutato = true; await this.benvenuto(); }
-      if (R.reclutaInArrivo(progressi)) { await this.accoglie(); this.rientrati = false; return this.cresciuto(); }
+      if (R.reclutaInArrivo(progressi)) {       // dopo la Fucina sono in due, uno dietro l'altro
+        while (R.reclutaInArrivo(progressi)) await this.accoglie();
+        this.rientrati = false;
+        return this.cresciuto();
+      }
       if (!this.rientrati) return;
       this.rientrati = false;
       const nuova = progressi.completate.castello > 0 ? 'regina' : progressi.completate.arena > 0 ? 'campionessa' : this.livello > 1 ? 'colosso' : progressi.vinti.re ? 're' : progressi.vinti.guardiano ? 'guardiano' : null;

@@ -47,6 +47,7 @@ TESTI.en.grafica = {
     sfida: { nome: 'Challenge', parole: ['Challenge', 'challenges'], testo: 'For {turniSfida} turns she only strikes the one she challenged. Combos by {lui} or {lei}, if one of them is the one challenged, are worth twice the favor. {pietra} can step in with Taunt.' },
     vetro: { nome: 'Glass', parole: ['glass'], testo: 'While an enemy wears any, normal hits deal {percentoVetro}% damage. A critical hit goes straight through and breaks one piece. Moves that cost points and ultimates send shards back: whoever strikes loses {percentoSchegge}% of their max health. Fire and thrown-back damage break nothing.' },
     esposto: { nome: 'Exposed', parole: ['exposed'], testo: 'The last piece of glass is gone: the enemy takes x{moltEsposto} damage until its turn. Keep your strongest moves for this.' },
+    braci: { nome: 'Embers', parole: ['Embers', 'embers', 'ember'], testo: '{fuochista} lights them, up to {massimoBraci} per enemy. At the start of its turn each one deals {dannoBrace} damage, then one goes out. His critical chance makes them stronger, but they never crit or break glass. Each one also takes {percentoFiacca}% off the damage that enemy deals.' },
     fuoriTurno: { nome: 'Out of turn', parole: ['out of turn'], testo: '{gladiatrice} strikes without waiting for her turn: at any enemy that hits {pietra}, or {lui} if {pietra} isn\'t there or is down, and with My Turn. It recharges on her turn.' },
   },
   cose: {
@@ -164,6 +165,9 @@ TESTI.en.grafica = {
     gladiatrice: { frasi: [
       ['In the Arena they gave me a cue to walk on. I walked on early. They were always furious.', 'Your stone man is an excellent stage. He stands still and everyone looks at him.', 'When somebody hits {lui}, I hit back. It isn\'t affection. It\'s timing.'],
       ['I clapped at the end of the song. They gave me a look: it wasn\'t the end.', 'Nobody argues here. I train against the fountain. The fountain wins.']] },
+    fuochista: { frasi: [
+      ['Eleven years by the fire, and out here I\'m cold. Don\'t tell anyone.', 'The merchant asked me to light his stove. He has a new stove now. And a new wall.', 'I keep the embers in the shovel. In my pocket it was worse.'],
+      ['Warm houses, full pots, and nobody shovels anything. Who keeps it all lit?', 'They wanted my shovel for a museum. I said I\'m still using it. They said they\'d wait.']] },
   },
   // La prima volta in ogni zona: una frase per ogni voce di ASPETTO.introduzioni. L'indizio sul boss sta nella scritta e nessuno lo spiega
   introduzioni: {
@@ -232,6 +236,7 @@ TESTI.it.grafica = {
     sfida: { nome: 'Sfida', parole: ['Sfida', 'sfida'], testo: 'Per {turniSfida} turni attacca solo chi ha sfidato. Se è {lui} o {lei}, le loro combo valgono il doppio del favore. {pietra} può mettersi in mezzo con Provocazione.' },
     vetro: { nome: 'Vetro', parole: ['il vetro', 'un vetro', 'del vetro', 'vetro rotto', 'Vetro finito', 'vetro finito'], testo: 'Finché un nemico ne ha addosso, i colpi normali fanno il {percentoVetro}% del danno. Un critico passa intero e ne rompe un pezzo. Le mosse che costano punti e le ulti rimandano le schegge: chi colpisce perde il {percentoSchegge}% della sua vita massima. Il fuoco e i danni rimandati indietro non rompono niente.' },
     esposto: { nome: 'Esposto', parole: ['esposto', 'esposti'], testo: 'L\'ultimo pezzo di vetro è andato: il nemico subisce danni x{moltEsposto} fino al suo turno. È il momento delle mosse più forti.' },
+    braci: { nome: 'Braci', parole: ['Braci', 'braci', 'brace'], testo: 'Le accende {fuochista}, fino a {massimoBraci} per nemico. All\'inizio del suo turno ognuna gli fa {dannoBrace} danni, poi una si spegne. La probabilità di critico di {fuochista} le rafforza, ma non fanno critico e non rompono il vetro. Ognuna toglie anche il {percentoFiacca}% ai danni che quel nemico fa.' },
     fuoriTurno: { nome: 'Fuori turno', parole: ['fuori turno'], testo: '{gladiatrice} colpisce senza aspettare il suo turno: chi colpisce {pietra}, o {lui} se {pietra} non c\'è o è a terra, e con Tocca a me. Si ricarica al suo turno.' },
   },
   cose: {
@@ -349,6 +354,9 @@ TESTI.it.grafica = {
     gladiatrice: { frasi: [
       ['Nell\'Arena mi davano il segnale per entrare. Io entravo prima. Si arrabbiavano sempre.', 'Il vostro uomo di pietra è un ottimo palco. Sta fermo e tutti guardano lui.', 'Se {lui} prende una botta, io restituisco. Non è affetto. È tempismo.'],
       ['Ho applaudito alla fine della musica. Mi hanno guardata male: non era finita.', 'Qui nessuno litiga. Mi alleno contro la fontana. Vince lei.']] },
+    fuochista: { frasi: [
+      ['Undici anni accanto al fuoco, e qui fuori ho freddo. Non dirlo a nessuno.', 'Il mercante mi ha chiesto di accendergli la stufa. Adesso ha una stufa nuova. E un muro nuovo.', 'Le braci le tengo sulla pala. In tasca era peggio.'],
+      ['Case calde, pentole piene, e nessuno che spali niente. Chi è che tiene acceso tutto?', 'Volevano la mia pala per un museo. Ho detto che la uso ancora. Hanno detto che aspettano.']] },
   },
   introduzioni: {
     cripta: ['Buio, freddo e odore di cantina. Sembra casa.', 'A casa non ci sono lapidi. Guarda questa.', '"QUI GIACE IL RE. QUI GIACE IL RE. QUI GIACE IL RE."', 'Tre re?', 'Una tomba sola. Tre date.', '{lei}. Laggiù si è appena alzato qualcuno.', 'Allora tra poco le date saranno quattro.'],

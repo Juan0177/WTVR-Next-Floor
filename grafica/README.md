@@ -1,6 +1,6 @@
 # Next Floor in Phaser
 
-Tutto il gioco del prototipo in pixel art: un borgo visto dall'alto in cui si cammina, con negozio, casa, skill tree e abitanti, scelta del protagonista, quattro zone da 10 piani (Cripta, Fucina, Arena e Castello di vetro) con buff, riposo, guardiano e boss, la Sacerdotessa, il Guardiano di pietra e la Gladiatrice. Si apre `index.html` con un doppio clic, senza server.
+Tutto il gioco del prototipo in pixel art: un borgo visto dall'alto in cui si cammina, con negozio, casa, skill tree e abitanti, scelta del protagonista, quattro zone da 10 piani (Cripta, Fucina, Arena e Castello di vetro) con buff, riposo, guardiano e boss, la Sacerdotessa, il Guardiano di pietra, la Gladiatrice e il Fuochista. Si apre `index.html` con un doppio clic, senza server.
 
 Numeri, testi e regole arrivano da `prototipo/index.html`, senza differenze.
 
@@ -101,7 +101,7 @@ node grafica/strumenti/genera.js --controlla         # dice solo se manca un agg
 node grafica/strumenti/genera.js --unico gioco.html  # tutto in un file, comodo da mandare al telefono
 ```
 
-Un compagno nuovo vuole lo sprite in `unita`, quello del borgo in `passi`, il posto nel titolo in `eroi` e le sue frasi in `compagni` dentro `testi.js`. Nella stanza non serve un posto: prende quello di chi non è venuto.
+Un compagno nuovo vuole lo sprite in `unita`, quello del borgo in `passi`, il posto nel titolo in `eroi` e le sue frasi in `compagni` dentro `testi.js`. Nella stanza non serve un posto: prende quello di chi non è venuto. Al villaggio gli serve un posto in più in `riserve`, dentro `mappe.js`, per quando resta a casa.
 
 Una regione nuova vuole i suoi fogli in `sfondo`, la sua luce in `ambienti` e gli sprite dei nemici in `unita`, tutti in `aspetto.js`. Finché non ha i fogli in `sfondo` qui resta chiusa, anche se nel prototipo si gioca già. Con `giorno` in `ambienti` la torcia sparisce e i lampi usano le tinte `sole`, come nell'Arena.
 

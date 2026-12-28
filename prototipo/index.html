@@ -754,7 +754,7 @@ const TESTI = {
                        testoNodo: 'Next {colpi} strikes out of turn: sure crits. Hits they answer: −{percento}% damage, −{percentoTank}% on {pietra}.' },
       palata:        { nome: 'Shovelful', testo: '{danno} damage and {braci} ember: {dannoBrace} damage each turn, then it goes out.',
                        testoNodo: '{danno} damage and {braci} ember ({dannoBrace} damage each turn), +{piu} if marked.' },
-      spargiBraci:   { nome: 'Scatter Embers', testo: '{braci} embers on every enemy. Doesn\'t strike, so no shards from glass.',
+      spargiBraci:   { nome: 'Scatter', testo: '{braci} embers on every enemy. Doesn\'t strike, so no shards from glass.',
                        testoNodo: '{braciNodo} embers on every enemy. Doesn\'t strike, so no shards from glass.' },
       fiammata:      { nome: 'Backdraft', testo: '{danno} damage, and its embers burn right now at x{soffia} without going out.' },
     },
@@ -906,7 +906,7 @@ const TESTI = {
       spallaDura:         { nome: 'Wall and Blades', testo: 'With Ambush, the hits on {pietra} that {gladiatrice} answers deal {percentoSmorza}% less.' },
       palataMarchio:      { nome: 'Right on the Mark', testo: 'Shovelful lights more embers on marked enemies: +{piu}.' },
       lettoBraci:         { nome: 'Bed of Coals', testo: 'Each enemy can carry more embers: +{massimo}.' },
-      spargiTante:        { nome: 'Heavy Load', testo: 'Scatter Embers lights more of them: +{piu}.' },
+      spargiTante:        { nome: 'Heavy Load', testo: 'Scatter lights more embers: +{piu}.' },
       intesaEnergia:   { nome: 'On a Roll', testo: 'Combos made at full Sync give {energia} extra energy.' },
       ultiIntesa:      { nome: 'As One', testo: 'At full Sync, {lui} and {lei}\'s ultimate deals +{percento}% damage.' },
       attaccoLui:      { nome: 'ATK', testo: '+{percento}% attack for {lui}.' },
@@ -1905,6 +1905,8 @@ function creaRegole(D) {
   const braciDi = (s, idSkill, b) => (mossa(idSkill).braci || 0) + (idSkill === 'spargiBraci' ? nodo(s, 'spargiTante', 'piu', 0) : idSkill === 'palata' && b?.marchiato ? nodo(s, 'palataMarchio', 'piu', 0) : 0);
   const raffredda = (s, k) => k.raffredda + nodo(s, 'geloProfondo', 'raffredda', 0);
   // Danno di una skill su un bersaglio, senza critico e senza riduzioni
+  // Quante ne avrà dopo quella mossa
+  const braciDopo = (s, idSkill, b) => Math.min(braciMassime(s), b.braci + braciDi(s, idSkill, b));
   function dannoSkill(s, eroe, idSkill, bersaglio, folla = vivi(s.nemici).length) {
     const k = mossa(idSkill);
     if (!k.molt) return 0;
@@ -2637,7 +2639,7 @@ function creaRegole(D) {
     return { ...G, ...k, ...Object.assign({}, ...s.nodi.filter(n => D.nodi[n].cambia === idSkill).map(valoriNodo)), danno: Math.round(dannoSkill(s, eroe, idSkill)),
              percento: Math.round((k.benedice || 0) * 100), percentoSoglia: Math.round((k.soglia || 0) * 100), ...(idSkill === 'luce' && { cura: curaLuce(s) }), ...(idSkill === 'cura' && { cura: curaNormale(s), curaGrave: curaForte(s) }),
              ...(k.para && { colpi: usiGranito(s), percento: Math.round(k.para * 100) }), ...(k.apposta && { colpi: usiAgguato, percento: Math.round(k.smorza * 100), percentoTank: Math.round(D.nodi.spallaDura.smorza * 100) }),
-             ...((k.braci || k.soffia) && valoriBraci(s, k)),
+             ...((k.braci || k.soffia) && { ...valoriBraci(s, k), accende: braciDi(s, idSkill) }),
              ...(k.insieme && { compagno: compagno(s).id, dannoInsieme: Math.round(dannoInsiemeA(s)) }) };
   }
   const valoriBraci = (s, k = {}) => ({ dannoBrace: Math.round(dannoBraci(s, 1)), massimoBraci: braciMassime(s), braci: k.braci || 0, braciNodo: (k.braci || 0) + D.nodi.spargiTante.piu, soffia: k.soffia || 0 });
@@ -2984,7 +2986,7 @@ function creaRegole(D) {
            pianiDi, pianoAttuale, regioneAperta, regioniAperte,
            nuovaRun, riposa, potenziabili, intesaMassima, avanza, esegui, lanciaUlti, bloccoUlti, ultiDi, ultiAperte, scegliUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, intenzione, blocco,
            bersagliValidi, colpisceTutti, dannoPrevisto, rimbalzo, rovente, puntiMassimi, conPubblico, annoia, round, furia, roundTotali,
-           valoriSkill, valoriPassiva, valoriUlti, valoriBuff, fuocoDanno, valoriBraci, dannoBraci, dannoBruciando, unita, vivi };
+           valoriSkill, valoriPassiva, valoriUlti, valoriBuff, fuocoDanno, valoriBraci, braciDopo, dannoBraci, dannoBruciando, unita, vivi };
 }
 const Regole = creaRegole(DATI);
 </script>
@@ -3730,7 +3732,7 @@ const Interfaccia = (() => {
       e.classList.toggle('mirabile', si);
       e.classList.toggle('esclusa', attivo && !!mostrata && !si);
       e.querySelector('.previsto').classList.toggle('male', si && Regole.rimbalzo(stato, mostrata, [n]).length > 0);
-      e.querySelector('.previsto').textContent = si ? t('ui.subira', { danno: Regole.dannoPrevisto(stato, mostrata, n) }) : '';
+      e.querySelector('.previsto').textContent = !si ? '' : mossa(mostrata).molt ? t('ui.subira', { danno: Regole.dannoPrevisto(stato, mostrata, n) }) : t('stati.braci', { braci: Regole.braciDopo(stato, mostrata, n) });
     }
     const suAlleati = !!mostrata && mossa(mostrata).bersaglio === 'alleato';
     const effetti = new Map((attivo && mostrata ? Regole.previstoAlleati(stato, mostrata) : []).map(x => [x.id, x]));
@@ -4511,7 +4513,7 @@ const Interfaccia = (() => {
   // --- Scelta del protagonista: prima della prima run, poi quando si vuole --
   function schermataEroi() {
     let prova;                                 // stato di partenza, serve solo a calcolare i numeri dei kit
-    const scelte = crea('div', ['scelte', '', '', 'scelte tre', 'scelte quattro', 'scelte cinque'][presenti().length] || 'scelte'), kit = crea('ul', 'kit'), via = crea('button', 'avanti');
+    const scelte = crea('div', ['scelte', '', '', 'scelte tre', 'scelte quattro', 'scelte cinque', 'scelte tre'][presenti().length] || 'scelte'), kit = crea('ul', 'kit'), via = crea('button', 'avanti');
     via.id = 'inizia';
     const prima = !squadra.scelta;             // la prima volta si passa di qui entrando nella torre
     via.addEventListener('click', () => {

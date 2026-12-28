@@ -171,6 +171,14 @@ Object.assign(STILI, {
   },
 });
 
+// Chi si unisce dopo la Fucina. barba, occhialoni: sul viso; fuliggine: una macchia sulla guancia
+Object.assign(STILI, {
+  fuochista: {
+    k: 1, lato: 64, dx: 8, largo: 6, braccia: 5, pelle: '#d39a72', pelleOmbra: '#96613f', capelli: '#8c3a22', capelliLuce: '#c8623a', veste: '#b5651d', vesteOmbra: '#74400f', vesteLuce: '#e0944a', gambe: '#41394a', stivali: '#2f2830', bracci: '#d39a72',
+    cinta: '#3a2c2a', barba: '#a8482a', barbaLuce: '#e07c48', occhialoni: ['#3a2c2a', '#c8a050', '#ffd27a'], fuliggine: '#6e4a3c', grembiule: ['#5a4238', '#8a6a54'], arma: 'pala', legno: '#8a5a38', ferro: '#7d8198', ferroLuce: '#c3c7d6',
+  },
+});
+
 function braccio(t, da, a, s, davanti) {
   const g = [(da[0] + a[0]) / 2 - (davanti ? 1 : 2), (da[1] + a[1]) / 2 + 2], osso = s.ossa;
   t.pezzo(NERO, p => {
@@ -216,6 +224,11 @@ function asta(t, mano, gradi, s, acceso) {
       p.poligono([P(8, -4), P(16, -5), P(18, 0), P(16, 5), P(8, 4)], s.ferro);
       p.linea(...P(9, -3), ...P(15, -4), s.ferroLuce, 1);
       p.linea(...P(12, -5), ...P(12, 5), s.ferroLuce, 1);
+    } else if (s.arma === 'pala') {            // il manico a T, la pala di ferro e i tizzoni che ci stanno sopra
+      p.linea(...P(-13, -3), ...P(-13, 3), s.ferro, 2);
+      p.poligono([P(12, -4), P(19, -4), P(22, 0), P(19, 4), P(12, 4)], s.ferro);
+      p.linea(...P(13, -3), ...P(18, -3), s.ferroLuce, 1);
+      if (acceso !== false) for (const [d, f, c] of [[14, 1, '#d9542b'], [17, -1, '#ff9a3c'], [16, 2, '#ffe08a'], [19, 1, '#d9542b']]) { const [a, b] = P(d, f); p.rett(a - 1, b - 1, acceso ? 3 : 2, acceso ? 3 : 2, c); }
     } else if (s.arma === 'tridente') {
       p.linea(...P(13, -4), ...P(13, 4), s.ferro, 2);
       for (const f of [-4, 0, 4]) p.linea(...P(13, f), ...P(f ? 19 : 21, f), f ? s.ferro : s.ferroLuce, 1);
@@ -444,6 +457,12 @@ function testa(t, x, y, s, chiusi) {
     p.rett(x - 2, y - 6, 6, 1, s.capelliLuce);
     if (!s.lunghi) { p.punto(x - 5, y - 8, s.capelli); p.punto(x + 2, y - 8, s.capelli); p.rett(x + 4, y - 7, 2, 2, s.capelli); }
     if (s.fascia) { p.rett(x - 6, y - 4, 12, 2, s.fascia); p.punto(x + 3, y - 4, '#5fd0c0'); }
+    if (s.occhialoni) { const [cinghia, bordo, lente] = s.occhialoni; p.rett(x - 6, y - 4, 12, 2, cinghia); for (const d of [0, 4]) { p.rett(x + d - 1, y - 5, 4, 4, bordo); p.rett(x + d, y - 4, 2, 2, lente); } }
+    if (s.fuliggine) p.rett(x - 1, y + 1, 2, 2, s.fuliggine);
+    if (s.barba) {
+      p.poligono([[x - 5, y + 2], [x - 1, y + 4], [x + 6, y + 3], [x + 6, y + 6], [x + 3, y + 10], [x - 1, y + 10], [x - 5, y + 6]], s.barba);
+      p.rett(x + 1, y + 3, 5, 1, s.barbaLuce); p.linea(x + 1, y + 6, x + 2, y + 8, s.barbaLuce); p.rett(x + 2, y + 5, 3, 1, s.pelleOmbra);
+    }
     if (s.alloro) for (let i = 0; i < 6; i++) { p.rett(x - 6 + i * 2, y - 4 - i % 2, 2, 2, i % 2 ? s.alloroLuce : s.alloro); }
     if (chiusi) p.rett(x + 1, y + 1, 5, 1, NERO);
     else { p.rett(x + 1, y, 1, 3, NERO); p.rett(x + 4, y, 1, 3, NERO); }
@@ -551,7 +570,7 @@ function figura(nome, posa) {
   testa(t, sx + 1 + p.testa[0], sy - 9 + p.testa[1], s, p.chiusi);
 
   if (s.arma === 'spada' || s.gemella) { spada(t, p.mano, p.arma, s); braccio(t, spallaD, p.mano, s, true); }
-  else if (['mazza', 'tridente', 'tromba', 'lancia', 'soffio', 'canna'].includes(s.arma)) { asta(t, p.mano, p.arma, s, p.acceso); braccio(t, spallaD, p.mano, s, true); }
+  else if (['mazza', 'tridente', 'tromba', 'lancia', 'soffio', 'canna', 'pala'].includes(s.arma)) { asta(t, p.mano, p.arma, s, p.acceso); braccio(t, spallaD, p.mano, s, true); }
   else if (s.arma === 'bastone' || s.arma === 'specchio') { asta(t, p.mano, p.arma === RIPOSO.arma ? (s.arma === 'specchio' ? 66 : 88) : p.arma, s, p.acceso); braccio(t, spallaD, p.mano, s, true); }
   else if (s.arma === 'pugni') braccio(t, spallaD, p.mano, s, true);
   else if (s.arma === 'artigli') {
@@ -675,6 +694,17 @@ const conBastone = nome => ({
     figura(nome, { x: 1, giu: 1, busto: 2, mano: [33, 26], dietro: [12, 28], piedi: [16, 29], arma: 48, acceso: true }),
     figura(nome, { x: 1, giu: 1, busto: 2, mano: [33, 27], dietro: [12, 29], piedi: [16, 29], arma: 44, acceso: true }),
     figura(nome, { mano: [32, 30], dietro: [14, 31], arma: 75 })],
+});
+// Riempie la pala in basso, poi la rovescia davanti a sé. acceso false: la pala è vuota
+const conPala = nome => ({
+  fermo: [0, 1, 1, 0].map((g, i) => figura(nome, { giu: g, testa: [0, i === 2 ? 1 : 0], mano: [31, 31 + g], dietro: [16, 32 + g], arma: 64 - g * 3 })),
+  attacco: [
+    figura(nome, { x: -1, giu: 2, busto: 1, testa: [1, 1], mano: [24, 35], dietro: [17, 34], piedi: [15, 27], arma: -24 }),
+    figura(nome, { x: -3, giu: 2, busto: -3, mano: [15, 30], dietro: [24, 32], piedi: [14, 27], arma: 160, acceso: true }),
+    figura(nome, { x: 1, giu: 1, busto: 2, mano: [26, 25], dietro: [19, 29], piedi: [15, 30], arma: 98, acceso: true, scia: [60, 150, 24] }),
+    figura(nome, { x: 3, giu: 2, busto: 4, testa: [1, 1], mano: [34, 29], dietro: [22, 32], piedi: [14, 32], arma: 4, acceso: true, scia: [-10, 85, 25] }),
+    figura(nome, { x: 3, giu: 2, busto: 4, testa: [1, 1], mano: [34, 31], dietro: [22, 33], piedi: [14, 32], arma: -8, acceso: false }),
+    figura(nome, { x: 1, giu: 1, busto: 1, mano: [32, 32], dietro: [17, 32], piedi: [16, 28], arma: 35 })],
 });
 // L'araldo alza la tromba e soffia
 const conTromba = nome => ({
@@ -824,7 +854,7 @@ const sbuffa = nome => {
   };
 };
 
-const MODI = { lancia: conSpada, canna: conSpada, soffio: conTromba, specchio: conBastone, tridente: conSpada, tromba: conTromba, spada: conSpada, mazza: conSpada, arco: conArco, bastone: conBastone, artigli: conArtigli, pugni: conPugni, gemelle: conGemelle };
+const MODI = { lancia: conSpada, canna: conSpada, soffio: conTromba, specchio: conBastone, tridente: conSpada, tromba: conTromba, spada: conSpada, mazza: conSpada, arco: conArco, bastone: conBastone, artigli: conArtigli, pugni: conPugni, gemelle: conGemelle, pala: conPala };
 
 function salvaFoglio(nome, lato, anim) {
   const foglio = new Tela(lato * 6, lato * 4);
@@ -1363,6 +1393,22 @@ striscia('onda', 160, 60, [30, 48, 64, 76].map((r, i) => t => {
     if (((x - 80) / (r - s)) ** 2 + ((y - 30) / (r * 0.36 - s * 0.45)) ** 2 <= 1) t.px[y * 160 + x] = null;
 }));
 
+// Tizzoni: piovono sui bersagli e restano accesi a terra. Fiammella: quando le braci bruciano
+striscia('tizzoni', 48, 64, [0, 1, 2, 3, 4].map(i => t => {
+  [[7, 1, 4], [16, 0, 5], [25, 2, 4], [33, 0, 4], [41, 1, 5], [21, 3, 4]].forEach(([x, dopo, m], k) => {
+    const y = Math.min(59 - k % 3 * 2, 4 + (i * 1.7 - dopo * 0.5) * 20);
+    if (y < 5) return;
+    if (y < 52) t.rett(x + m / 2 - 1, y - 9, 2, 7, '#d9542b');
+    t.rett(x, y - m / 2, m, m, '#d9542b'); t.rett(x, y - m / 2, m - 1, m - 1, '#ff9a3c'); t.rett(x + 1, y - m / 2 + 1, 2, 2, i === 4 ? '#ff9a3c' : '#fff0a8');
+  });
+}));
+striscia('fiammella', 32, 40, [9, 17, 24, 19, 10].map((h, i) => t => {
+  for (const [x, k] of [[8, 0.7], [16, 1], [24, 0.6]]) for (const [c, r, q] of [['#d9542b', 5, 1], ['#ff9a3c', 3, 0.7], ['#fff0a8', 1, 0.4]]) {
+    const a = h * k * q, s = (i + x / 8) % 2 ? 1 : -1, y = 38 - (i > 2 ? (i - 2) * 6 : 0);
+    t.poligono([[x - r, y], [x - r * 0.7, y - a * 0.5], [x + s * 2, y - a], [x + r * 0.7, y - a * 0.45], [x + r, y]], c);
+  }
+}));
+
 /* ---------------------------------------------------------------------
    Icone 13x13 dell'interfaccia, nell'ordine usato in grafica/aspetto.js
    --------------------------------------------------------------------- */
@@ -1394,6 +1440,8 @@ const ICONE = [
   /* lame gemelle, una accanto all'altra */ ['.....ww....ww', '....wwg...wwg', '...wwg...wwg.', '..wwg...wwg..', '.wwg...wwg...', '.wg...wwg....', '......wg.....', 'oo..oo.......', '.oo..oo......', 'mooo.moo.....', 'm.ommm.oo....', '..mm.........', '.............'],
   /* agguato: due occhi sotto a un cappuccio */ ['.............', '.....ppp.....', '...ppplppp...', '..pplllpppp..', '..plkkkkkpp..', '.pplkkkkkkpp.', '.plkykkkykpp.', '.plkyykyykpp.', '.plkkkkkkkpp.', '.pplkkkkkppp.', '..pplkkkppp..', '..ppppppppp..', '.............'],
   /* raffica: tre tagli */ ['.........w...', '........ww...', '.......wb..w.', '......wb..ww.', '..w..wb..wb..', '.ww.wb..wb...', '.wbwb..wb..w.', '..wb..wb..ww.', '.wb..wb..wb..', '.b..wb..wb...', '...wb..wb....', '...b..wb.....', '......b......'],
+  /* braci: tre tizzoni e una fiamma */ ['......r......', '......rr.....', '.....rrr.....', '.....roor....', '....rrooor...', '....rooyor...', '....royyor...', '.....ryyr....', '.rrr.....rrr.', 'royor...royor', 'rooorrrrrooor', '.rrrrooyrrrr.', '....rrrrr....'],
+  /* pala */ ['.........m...', '........mmm..', '.......mm.mm.', '......mm.....', '.....mm......', '....mm.......', '.ggmm........', 'gwggm........', 'gwggg........', 'gwgggg.......', 'ggggg..r.o...', '.ggg..ryroor.', '......rrrrrr.'],
 ];
 Object.assign(COLORI, { p: '#7a5fe0', l: '#c4b4ff' });
 striscia('icone', 13, 13, ICONE.map(r => t => t.scritta(0, 0, r, COLORI)));

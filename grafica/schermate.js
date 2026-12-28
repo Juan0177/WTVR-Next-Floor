@@ -428,14 +428,18 @@ class Schermate extends Phaser.Scene {
     }, 'villaggio', area);
   }
   tabAlbero(rami, alto) {
-    const { partita: p, cornice: c } = this, C = ASPETTO.colori, F = p.stanza.formato, posto = F.largo - 8 - (rami.length - 1) * 4, impilata = alto > 36;
+    const { partita: p, cornice: c } = this, C = ASPETTO.colori, F = p.stanza.formato, impilata = alto > 36, tra = impilata ? 2 : 4, posto = F.largo - 8 - (rami.length - 1) * tra;
     // La tab delle combinate è larga almeno quanto il suo nome, le altre si dividono il resto
-    const ampia = Math.max(Math.floor(posto / rami.length), c.larga(p.t('rami.coppia')) + (impilata ? 10 : 58)), stretta = Math.floor((posto - ampia) / (rami.length - 1));
+    const ampia = Math.max(Math.floor(posto / rami.length), c.larga(p.t('rami.coppia')) + 58), stretta = Math.floor((posto - ampia) / (rami.length - 1));
+    // Una sopra all'altra, in verticale, ognuna è larga quanto serve al suo nome: si accorciano solo i più lunghi, se non ci stanno
+    const giuste = rami.map(ramo => Math.max(ramo === 'coppia' ? 42 : 20, c.larga(p.t('rami.' + ramo)))), somma = () => giuste.reduce((t, l) => t + l, 0);
+    while (somma() > posto - rami.length * 4) giuste[giuste.indexOf(Math.max(...giuste))]--;
+    const avanza = Math.floor((posto - somma()) / rami.length);
     let sinistra = 4;
-    rami.forEach(ramo => {
-      const x = sinistra, l = ramo === 'coppia' ? ampia : stretta, y = 41, aperta = ramo === this.ramo, chi = D.personaggi[ramo] ? [ramo] : Object.keys(D.personaggi).filter(id => D.personaggi[id].ruolo === 'protagonista');
-      sinistra += l + 4;
-      const visi = chi.length * 22 - 2, spazio = impilata ? l - 6 : l - visi - 14;
+    rami.forEach((ramo, i) => {
+      const x = sinistra, l = impilata ? giuste[i] + avanza : ramo === 'coppia' ? ampia : stretta, y = 41, aperta = ramo === this.ramo, chi = D.personaggi[ramo] ? [ramo] : Object.keys(D.personaggi).filter(id => D.personaggi[id].ruolo === 'protagonista');
+      sinistra += l + tra;
+      const visi = chi.length * 22 - 2, spazio = impilata ? l - 3 : l - visi - 14;
       let nome = p.t('rami.' + ramo);
       while (c.larga(nome) > spazio) nome = nome.slice(0, -1);
       const largo = c.larga(nome), X = x + Math.floor((l - (impilata ? visi : visi + 6 + largo)) / 2);
@@ -521,7 +525,7 @@ class Schermate extends Phaser.Scene {
         const campo = { x, y: f.y, l, a: 28 };
         f.bottone(campo.x, campo.y, campo.l, campo.a, p.nomeEroe(e), () => this.scrivi(campo, p.squadra.nomi[e], TESTI[p.lingua].personaggi[e].nome, nome => { p.squadra.nomi[e] = nome; p.salva(); this.rifai(); }), { icona: 'matita' });
         f.y += 34;
-      }), 100);
+      }), 90);
       const { classe } = TESTI[p.lingua].personaggi[id];
       f.paragrafo((classe ? classe + '. ' : '') + this.v('attributi', R.statistiche(p.progressi, id)), C.testo, true);
       const voci = d.skill.map(k => [p.t(D.skill[k].guadagno ? 'ui.attaccoBase' : 'ui.abilita'), p.t(`skill.${k}.nome`), p.descrivi(prova, 'skill', k, R.valoriSkill(prova, id, k))]);

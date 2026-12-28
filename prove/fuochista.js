@@ -238,3 +238,12 @@ test('con ogni coppia: l\'Auto non sbaglia mosse e ogni colpo nemico toglie quan
   }
   assert.ok(colpi > 1000 && ardenti > 300, [colpi, ardenti].join());
 });
+
+test('nel villaggio c\'è un posto libero per ogni compagno che resta a casa', () => {
+  const { MAPPE, mappaDi, caselleChiuse } = require('../grafica/mappe.js'), { riserve } = MAPPE.borgo;
+  assert.equal(riserve.length, Object.values(DATI.personaggi).filter(d => d.ruolo !== 'protagonista').length);
+  for (let livello = 1; livello <= MAPPE.borgo.livelli; livello++) {
+    const chiuse = caselleChiuse(mappaDi('borgo', livello));
+    for (const [x, y] of riserve) assert.ok(!chiuse.has(`${x},${y}`), `${x},${y} al livello ${livello}`);
+  }
+});

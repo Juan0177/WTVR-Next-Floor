@@ -31,6 +31,7 @@ const ASPETTO = {
     chierica:  { ...SEGNAPOSTO, foglio: 'segnaposto/chierica.png',  modo: 'tiro', bocca: [44, 14], proiettile: 'globo', icona: 'benedizione', tinta: 0xffe9a0 },
     pietra:    { ...SEGNAPOSTO, foglio: 'segnaposto/pietra.png',    modo: 'mischia', largo: 70, alto: 70, piedi: [32, 54], testa: [23, 4, 20, 20], fianco: 21 },
     gladiatrice: { ...SEGNAPOSTO, foglio: 'segnaposto/gladiatrice.png', modo: 'mischia', icona: 'lame', largo: 64, alto: 64, piedi: [30, 45], testa: [21, 2, 20, 20] },
+    fuochista: { ...SEGNAPOSTO, foglio: 'segnaposto/fuochista.png', modo: 'mischia', icona: 'pala', largo: 64, alto: 64, piedi: [30, 45], testa: [21, 2, 20, 20] },
     scheletro: { ...SEGNAPOSTO, foglio: 'segnaposto/scheletro.png', modo: 'mischia' },
     arciere:   { ...SEGNAPOSTO, foglio: 'segnaposto/arciere.png',   modo: 'tiro', bocca: [42, 21] },
     bruto:     { ...SEGNAPOSTO, foglio: 'segnaposto/bruto.png',     modo: 'mischia', largo: 76, alto: 76, piedi: [35, 59], testa: [27, 8, 24, 24], fianco: 24 },
@@ -66,7 +67,7 @@ const ASPETTO = {
 
   // Solo le mosse che si distinguono dal modo di chi le usa. luce: una delle tinte qui sotto.
   // modo 'vampata': il fuoco sale sotto a ogni bersaglio.
-  // modo 'schegge': il vetro cade dall'alto sui bersagli.
+  // modo 'schegge': il vetro cade dall'alto sui bersagli, o ciò che dice segno.
   // modo 'rete': cade addosso al bersaglio. modo 'boato': la voce del pubblico arriva su tutti insieme.
   // modo 'aiuto': chi la usa alza il bastone e la luce scende sull'alleato. modo 'posa': vale per chi la usa, che resta al suo posto. segno: l'effetto che compare
   mosse: {
@@ -88,6 +89,10 @@ const ASPETTO = {
     fuoriTurno:    { luce: 'fredda' },
     raffica:       { luce: 'fredda' },
     toccaAMe:      { icona: 'raffica', luce: 'fredda', scossa: 3, segno: 'agguato' },
+    palata:        { luce: 'rossa' },
+    spargiBraci:   { modo: 'schegge', luce: 'rossa', segno: 'tizzoni' },
+    fiammata:      { modo: 'vampata', luce: 'rossa', forte: true },
+    divampa:       { icona: 'braci', luce: 'rossa', forte: true, scossa: 8, segno: 'vampata' },
     colpoCaricato: { luce: 'rossa', forte: true },
     attizza:       { luce: 'rossa' },
     vampata:       { modo: 'vampata', luce: 'rossa' },
@@ -136,7 +141,7 @@ const ASPETTO = {
           ulti: [u, 282 + piu, s + l - 4 - u, 75],
           fascia: { y: 104 + Math.floor(piu / 2), scala: 3, ritratto: 78 },
           finestra: 600,
-          titolo: { terra: alto - 74, torre: Math.floor(largo * 0.72), luna: [Math.floor(largo * 0.53), 62], eroi: { lui: [-112, 36], lei: [-160, 46], chierica: [118, 40], pietra: [158, 50], gladiatrice: [-206, 38] },
+          titolo: { terra: alto - 74, torre: Math.floor(largo * 0.72), luna: [Math.floor(largo * 0.53), 62], eroi: { lui: [-112, 36], lei: [-160, 46], chierica: [118, 40], pietra: [158, 50], gladiatrice: [-206, 38], fuochista: [-72, 54] },
                     borgo: { blu: -166, rosso: 76, verde: 140, albero: -118, lampioni: [-94, 204], festoni: [[-68, -166], [66, 204]], locanda: 108, turisti: [90, 104, -76, 206] },
                     logo: [Math.floor(largo * 0.29), Math.floor(alto * 0.09)], menu: { x: Math.floor(largo * 0.29) - 110, y: Math.floor(alto * 0.09) + 134, largo: 220 } },
           borgo: { vista: [0, 0, largo, alto], croce: [74, 286 + piu, 32], a: [largo - 62, 292 + piu, 27], dialogo: { x: Math.floor((largo - 480) / 2), y: 270 + piu, largo: 480, righe: 3 } },
@@ -165,7 +170,7 @@ const ASPETTO = {
           ulti: [s + 4, 594 + piu, l - 8, 42],
           fascia: { y: 214 + Math.floor(piu / 2), scala: 2, ritratto: 38 },
           finestra: Math.min(600, largo - 12),
-          titolo: { terra: alto - 236, torre: Math.floor(largo / 2) + 104, luna: [Math.floor(largo / 2) - 116, 214 + Math.floor(piu / 6)], eroi: { lui: [-100, 34], lei: [-146, 42], chierica: [-194, 36], pietra: [50, 44], gladiatrice: [-240, 46] },
+          titolo: { terra: alto - 236, torre: Math.floor(largo / 2) + 104, luna: [Math.floor(largo / 2) - 116, 214 + Math.floor(piu / 6)], eroi: { lui: [-100, 34], lei: [-146, 42], chierica: [-194, 36], pietra: [50, 44], gladiatrice: [-240, 46], fuochista: [-54, 48] },
                     borgo: { verde: -282, blu: -214, rosso: -146, albero: -178, lampioni: [-82, -222], festoni: [[-68, -284]], locanda: -248, turisti: [-250, -236, -272, -68] },
                     logo: [Math.floor(largo / 2) - 72, 38 + Math.floor(piu / 6)], menu: { x: Math.floor(largo / 2) - 130, y: alto - 184, largo: 260 } },
           borgo: { vista: [0, 0, largo, 430 + piu], croce: [croce, 536 + piu, 38], a: [largo - croce + 18, 536 + piu, 36],
@@ -213,7 +218,7 @@ const ASPETTO = {
     zoom: 2, riempi: 'borgo',                 // l'ingrandimento cresce quando la finestra è più grande di questa mappa
     passo: 200, corsa: 125, giro: 90, lettera: 16, vuoto: 0x0d0e16,
     mappe: Object.fromEntries(['mappa-borgo', 'mappa-borgo-2', 'mappa-borgo-3', 'mappa-borgo-4', 'mappa-negozio', 'mappa-emporio', 'mappa-casa', 'mappa-casetta'].map(m => [m, [`segnaposto/${m}.png`, `segnaposto/${m}-sopra.png`]])),
-    passi: { lui: 'segnaposto/passo-john.png', lei: 'segnaposto/passo-jane.png', chierica: 'segnaposto/passo-chierica.png', pietra: 'segnaposto/passo-pietra.png', gladiatrice: 'segnaposto/passo-gladiatrice.png', mercante: 'segnaposto/passo-mercante.png',
+    passi: { lui: 'segnaposto/passo-john.png', lei: 'segnaposto/passo-jane.png', chierica: 'segnaposto/passo-chierica.png', pietra: 'segnaposto/passo-pietra.png', gladiatrice: 'segnaposto/passo-gladiatrice.png', fuochista: 'segnaposto/passo-fuochista.png', mercante: 'segnaposto/passo-mercante.png',
              anziano: 'segnaposto/passo-anziano.png', custode: 'segnaposto/passo-custode.png', bambina: 'segnaposto/passo-bambina.png', contadino: 'segnaposto/passo-contadino.png', madre: 'segnaposto/passo-madre.png',
              turista: 'segnaposto/passo-turista.png', viaggiatrice: 'segnaposto/passo-viaggiatrice.png', guida: 'segnaposto/passo-guida.png', cliente: 'segnaposto/passo-cliente.png', fabbro: 'segnaposto/passo-fabbro.png',
              liutaia: 'segnaposto/passo-liutaia.png', flautista: 'segnaposto/passo-flautista.png', signora: 'segnaposto/passo-signora.png' },
@@ -319,10 +324,12 @@ const ASPETTO = {
     rete:     { foglio: 'segnaposto/rete.png',     largo: 56,  alto: 48,  fps: 12 },
     schegge:  { foglio: 'segnaposto/schegge.png',  largo: 48,  alto: 64,  fps: 13 },
     frantumi: { foglio: 'segnaposto/frantumi.png', largo: 64,  alto: 64,  fps: 13 },
+    tizzoni:  { foglio: 'segnaposto/tizzoni.png',  largo: 48,  alto: 64,  fps: 13 },
+    fiammella: { foglio: 'segnaposto/fiammella.png', largo: 32, alto: 40, fps: 12 },
   },
 
   icone: { foglio: 'segnaposto/icone.png', largo: 13, alto: 13,
-           nomi: ['mischia', 'tiro', 'carica', 'altro', 'scudo', 'marchio', 'punto', 'puntoVuoto', 'turno', 'schermo', 'oro', 'essenza', 'cura', 'benedizione', 'buff', 'calore', 'matita', 'provoca', 'granito', 'pubblico', 'sfida', 'schiena', 'vetro', 'lame', 'agguato', 'raffica'] },
+           nomi: ['mischia', 'tiro', 'carica', 'altro', 'scudo', 'marchio', 'punto', 'puntoVuoto', 'turno', 'schermo', 'oro', 'essenza', 'cura', 'benedizione', 'buff', 'calore', 'matita', 'provoca', 'granito', 'pubblico', 'sfida', 'schiena', 'vetro', 'lame', 'agguato', 'raffica', 'braci', 'pala'] },
 
   // Lo skill tree. tab: altezza delle tab; sotto e lato: spazio per la spiegazione del nodo, in verticale e in orizzontale;
   // largo, passo e fianco: misura di un nodo, distanza da quello sotto e da quello accanto; icone: una per nodo, tranne quelli di sole statistiche
@@ -331,6 +338,7 @@ const ASPETTO = {
     marchioDoppio: 'marchio', frecciaPunto: 'tiro', coperturaDoppia: 'tiro',
     curaPunto: 'cura', luceDoppia: 'benedizione', benedizioneDoppia: 'buff', primaTu: 'turno',
     unoDueSbilancia: 'mischia', terzaRisposta: 'lame', spallaDura: 'agguato', varietaGladiatrice: 'agguato', ribalta: 'raffica',
+    palataMarchio: 'marchio', lettoBraci: 'braci', spargiTante: 'pala', varietaFuochista: 'braci', crepaCalda: 'vetro',
     pugnoPesante: 'granito', granitoTriplo: 'scudo', provocazioneSolida: 'provoca',
     intesaEnergia: 'buff', ultiIntesa: 'carica',
     spazzataFolla: 'mischia', marchioEredita: 'marchio', uccisioneIntesa: 'buff',
