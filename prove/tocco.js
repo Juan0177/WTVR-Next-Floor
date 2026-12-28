@@ -4,9 +4,9 @@ const { DATI, creaRegole } = require('./carica')(), leggi = f => fs.readFileSync
 const ASPETTO = require('../grafica/aspetto.js'), R = creaRegole(DATI);
 const Pannello = new Function('ASPETTO', 'DATI', 'D', 'R', leggi('mattoni.js') + leggi('pannello.js') + '; return Pannello;')(ASPETTO, DATI, DATI, R);
 
-// La prova della strega: il Re, il Colosso e uno Scheletro evocato, che sta davanti al Re. Solo i due boss sono marchiati
+// Il Re, il Colosso e uno Scheletro proprio davanti al Re. Solo i due boss sono marchiati
 function scena(scelta, { formato = ASPETTO.formati.orizzontale.disponi(640, 360), marchiati = ['re', 'colosso'] } = {}) {
-  const { coppia, evocati } = formato.posti, chi = { re: coppia[0], colosso: coppia[1], scheletro: evocati[0] };
+  const { coppia: [re, colosso] } = formato.posti, chi = { re, colosso, scheletro: [re[0] - 16, re[1] + 10] };
   const nemici = Object.keys(chi).map(id => ({ id, tipo: id, lato: 'nemici', pv: 100, marchiato: marchiati.includes(id) ? 1 : 0 }));
   const attori = new Map(nemici.map(({ id }) => [id, { x: chi[id][0], y: chi[id][1], a: ASPETTO.unita[id] }]));
   const targhe = new Map([...attori].map(([id, { x, y, a }]) => {
@@ -37,4 +37,16 @@ test('chi è a terra o non si vede non prende il tocco', () => {
   const { P, tocca } = scena('fendente');
   P.targhe.get('scheletro').z.input.enabled = false;
   assert.equal(tocca('scheletro', 20, 0, 're'), 're');
+});
+test('nella prova della strega chi viene evocato non copre i boss, né con il corpo né con la barra della vita', () => {
+  const U = ASPETTO.unita, separati = (p, q) => p[0] + p[2] <= q[0] || q[0] + q[2] <= p[0] || p[1] + p[3] <= q[1] || q[1] + q[3] <= p[1];
+  for (const [verso, l, a] of [['orizzontale', 640, 360], ['verticale', 360, 640]]) {
+    const { posti: { coppia, traCapi }, inquadra: [da] } = ASPETTO.formati[verso].disponi(l, a);
+    const pezzi = ([x, y], tipo) => { const { fianco, piedi: [, alta] } = U[tipo]; return [[x - fianco, y - alta, fianco * 2, alta], [x - 37, y - alta - 40, 74, 40]]; };   // corpo, poi nome e vita
+    for (const evocato of ['scheletro', 'negromante', 'automa']) {
+      const tutti = [pezzi(coppia[0], 're'), pezzi(coppia[1], 'colosso'), ...traCapi.map(p => pezzi(p, evocato))];
+      tutti.forEach((p, i) => tutti.slice(i + 1).forEach((q, k) => { for (const x of p) for (const y of q) assert.ok(separati(x, y), `${verso}, ${evocato}: ${i} e ${i + 1 + k}`); }));
+      for (const [corpo, scritte] of tutti) assert.ok(Math.min(corpo[0], scritte[0]) >= da && Math.max(corpo[0] + corpo[2], scritte[0] + scritte[2]) <= da + l, verso);
+    }
+  }
 });
