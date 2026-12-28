@@ -2,7 +2,7 @@
 
 Tower roguelite a turni, single player, per browser: due amici d'infanzia scalano una torre piano dopo piano, combinando le loro skill e i buff scelti lungo la salita.
 
-Per ora c'è un prototipo: un villaggio con negozio, equipaggiamento e skill tree, e una regione di 10 piani, con guardiano al 5, riposo al 9 e boss in due fasi al 10. Morendo si torna al villaggio con l'oro e l'essenza raccolti; battuto il guardiano si può ripartire dal piano 6 con i buff di quel momento. La visione completa è nel [documento di design](<Tower roguelite documento di design (1).md>).
+Per ora c'è un prototipo: un villaggio con negozio, equipaggiamento e skill tree, e una regione di 10 piani, con guardiano al 5, riposo al 9 e boss in due fasi al 10. Morendo si torna al villaggio con l'oro e l'essenza raccolti; battuto il guardiano si può ripartire dal piano 6 con i buff di quel momento. Dopo la prima vittoria contro il Re si unisce la Chierica, il primo compagno. La visione completa è nel [documento di design](<Tower roguelite documento di design (1).md>).
 
 ## Come avviarlo
 
@@ -24,8 +24,8 @@ Sono tutti nell'oggetto `DATI`, all'inizio di `prototipo/index.html`:
 
 | Cosa | Dove |
 | --- | --- |
-| Punti abilità, energia, Intesa, critico, recupero tra i piani | `generali` |
-| Vita, attacco e velocità di John e Jane | `personaggi` |
+| Punti abilità, energia, Intesa, critico, recupero tra i piani, Furia | `generali` |
+| Vita, attacco e velocità di John, Jane e della Chierica | `personaggi` |
 | Danni, costi ed effetti delle skill | `skill` e `passive` |
 | Danno e costo in energia di Fuoco incrociato | `ulti` |
 | Vita, attacco, velocità, mosse e seconda fase dei nemici | `nemici` e `azioniNemici` |
@@ -38,11 +38,11 @@ Sono tutti nell'oggetto `DATI`, all'inizio di `prototipo/index.html`:
 
 Il danno di un colpo è `attacco x molt`. I nomi e le descrizioni sono nell'oggetto `TESTI`, subito sotto. Salva il file e ricarica la pagina per provare le modifiche.
 
-Se cambia la forma dei progressi salvati, va alzato `versioneSalvataggio`: i salvataggi di un'altra versione non vengono letti e ne resta una copia nel browser.
+Se cambia la forma dei progressi salvati, va alzato `versioneSalvataggio` e aggiunto il passaggio in `conversioni` (e in `conversioniRun` per la run in corso), nelle `REGOLE`: così i salvataggi vecchi si convertono da soli. Quelli che non si riescono a leggere non si perdono: ne resta una copia nel browser.
 
 ## Prove e bilanciamento
 
 Servono solo a chi modifica il gioco e richiedono Node.js:
 
-- `node --test prove/regole.js` controlla nodi, gear, negozio, ciclo delle run e salvataggio.
-- `node prove/simula.js` gioca migliaia di run e stampa le percentuali di vittoria piano per piano e in quante run si compra tutto.
+- `node --test prove/regole.js prove/chierica.js` controlla mosse, nodi, gear, buff, negozio, ciclo delle run, intenzioni e salvataggio.
+- `node prove/simula.js` gioca migliaia di run e stampa, in due e in tre, le percentuali di vittoria piano per piano, la durata degli scontri e in quante run si compra tutto.
