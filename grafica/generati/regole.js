@@ -3267,12 +3267,13 @@ function creaRegole(DATI) {
   const aiutanti = s => vivi(s.nemici).filter(n => n.evocato || !D.nemici[n.tipo].capo).length;   // con un miniboss occupano posto anche i nemici dell'ondata
   const rovente = n => n.calore >= G.caloreMassimo;
   const lastreMassime = n => (n.faseDue && D.nemici[n.tipo].fase2.lastre) || D.nemici[n.tipo].lastre || 0;
-  // Il vetro non ferma i critici
-  const vetro = (s, n, critico) => (n.lastre && !critico ? (ha(s, 'crepa') ? valore(s, 'crepa').subiti : G.corazza.subiti) : 1) * (n.esposto ? G.corazza.esposto : 1);
-  function riduzione(s, bersaglio, critico = false) {
+  // Il vetro non ferma i critici. libero: la parte del danno che non ferma, da 0 a 1 (true è tutta)
+  const fermaVetro = s => 1 - (ha(s, 'crepa') ? valore(s, 'crepa').subiti : G.corazza.subiti);
+  const vetro = (s, n, libero) => (n.lastre ? 1 - fermaVetro(s) * (1 - libero) : 1) * (n.esposto ? G.corazza.esposto : 1);
+  function riduzione(s, bersaglio, libero = false) {
     if (bersaglio.lato !== 'nemici') return 1;
     const { riduzioneConEvocati: r } = D.nemici[bersaglio.tipo], caldo = ha(s, 'fusione') ? valore(s, 'fusione').subiti : G.incandescente;
-    return (r && evocatiVivi(s) > 0 ? r : 1) * (rovente(bersaglio) ? caldo : 1) * (1 - difesa(bersaglio)) * vetro(s, bersaglio, critico) * (bersaglio.scudo > 0 && ha(s, 'lente') ? 1 + valore(s, 'lente').bonus : 1);
+    return (r && evocatiVivi(s) > 0 ? r : 1) * (rovente(bersaglio) ? caldo : 1) * (1 - difesa(bersaglio)) * vetro(s, bersaglio, libero) * (bersaglio.scudo > 0 && ha(s, 'lente') ? 1 + valore(s, 'lente').bonus : 1);
   }
 
   // --- Scudi dei nemici ---
@@ -3359,12 +3360,12 @@ function creaRegole(DATI) {
   const rincuora = (s, ev) => morale(ev, s.eroi.filter(e => e.sconforto), () => 0);
 
   // Lo scudo assorbe il danno prima della vita. sotto: la parte del danno che non ferma, da 0 a 1 (true è tutta)
-  function colpito(s, b, danno, critico = false, sotto = false) {
-    const totale = Math.max(1, Math.round(danno * riduzione(s, b, critico))), assorbito = Math.min(b.scudo || 0, totale - Math.round(totale * sotto));
+  function colpito(s, b, danno, libero = false, sotto = false) {
+    const totale = Math.max(1, Math.round(danno * riduzione(s, b, libero))), assorbito = Math.min(b.scudo || 0, totale - Math.round(totale * sotto));
     return { assorbito, perso: totale - assorbito, pv: Math.max(0, b.pv - totale + assorbito) };
   }
 
-  // passa: il vetro non lo ferma, come se fosse un critico, ma non si rompe. sotto: la parte che lo scudo di un nemico non ferma. vero: è danno puro, niente lo riduce e niente lo aumenta,
+  // passa: la parte che il vetro non ferma, come se fosse un critico, ma senza romperlo. sotto: la parte che lo scudo di un nemico non ferma. vero: è danno puro, niente lo riduce e niente lo aumenta,
   // e passa anche sotto agli scudi. Quello che avanza oltre la fine di una barra di vita va perso
   function infliggi(s, b, danno, ev, { passa = false, sotto = false, ...extra } = {}) {
     if (b.pv <= 0) return;
@@ -3429,6 +3430,8 @@ function creaRegole(DATI) {
     const braci = braciSubito(s, idSkill, b);
     return braci && braci / (eroe.attacco * grinta(eroe) * mossa(idSkill).molt + braci);
   }
+  // Con Vetro rovente quelle braci passano attraverso il vetro
+  const parteRovente = (s, eroe, idSkill, b) => (b.lastre && ha(s, 'vetroRovente') ? parteBraci(s, eroe, idSkill, b) : 0);
   function dannoSkill(s, eroe, idSkill, bersaglio, folla = vivi(s.nemici).length) {
     const k = mossa(idSkill);
     if (!k.molt) return 0;
@@ -3464,8 +3467,11 @@ function creaRegole(DATI) {
     }
     return danno;
   }
-  const dannoPrevisto = (s, idSkill, b) => mossa(idSkill).conto ? dannoConto(s) :
-    Math.round(dannoSkill(s, unita(s, D.ulti[idSkill]?.di ?? s.attore), idSkill, b) * riduzione(s, b));
+  function dannoPrevisto(s, idSkill, b) {
+    if (mossa(idSkill).conto) return dannoConto(s);
+    const eroe = unita(s, D.ulti[idSkill]?.di ?? s.attore);
+    return Math.round(dannoSkill(s, eroe, idSkill, b) * riduzione(s, b, parteRovente(s, eroe, idSkill, b)));
+  }
 
   // --- Elementi e reazioni ----------------------------------------------
   const elementoDi = e => D.personaggi[e.id].elemento;
@@ -3681,8 +3687,9 @@ function creaRegole(DATI) {
     if (incendia || (critico && ha(s, 'incendio'))) cambia(ev, b, { fuoco: G.fuocoDurata });
     if (critico && ha(s, 'criticoEnergia')) cambiaEnergia(s, ev, valore(s, 'criticoEnergia').energia);
     const { pv, faseDue, barra } = b;
-    const pieno = danno * (critico ? molt : 1), sotto = idSkill ? parteSotto(s, eroe, idSkill, b, pieno * riduzione(s, b, critico), dannoIntero(s, idSkill, b) - dannoPrevisto(s, idSkill, b)) : 0;
-    infliggi(s, b, pieno, ev, { critico, sotto });
+    const pieno = danno * (critico ? molt : 1), passa = idSkill && !critico ? parteRovente(s, eroe, idSkill, b) : 0;
+    const sotto = idSkill ? parteSotto(s, eroe, idSkill, b, pieno * riduzione(s, b, critico || passa), dannoIntero(s, idSkill, b) - dannoPrevisto(s, idSkill, b)) : 0;
+    infliggi(s, b, pieno, ev, { critico, passa, sotto });
     if (critico && b.faseDue === faseDue) rompi(s, ev, b, 1);   // cambiando fase il vetro è appena tornato intero
     if (critico && eroe) {
       primoCritico(s, ev, eroe, b);
