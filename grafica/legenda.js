@@ -7,7 +7,6 @@ class Legenda extends Mattoni {
     this.fondo.setScrollFactor(0);
     this.pezzi.setScrollFactor(0);
     this.pagina = 0;
-    this.sotto = 0;                           // fin dove arriva dall'alto: il richiamo delle ulti si mette più giù
     this.voluta = Legenda.leggi();
     this.tasto = pannello.zona(0, 0, 10, 10, () => Effetti.tocco(() => this.cambia()));
     this.foglio = pannello.zona(0, 0, 10, 10, () => Effetti.tocco(() => this.avanti())).setDepth(PIANI.pannello + 7);
@@ -17,6 +16,8 @@ class Legenda extends Mattoni {
   static leggi() { try { return { si: true, no: false }[localStorage.getItem(this.CHIAVE)]; } catch { return undefined; } }
   // Finché non si sceglie è aperta, tranne dove coprirebbe il party
   get aperta() { return this.voluta ?? !this.scena.formato.legenda.inBasso; }
+  // Lo stesso posto serve al richiamo delle ulti: finché c'è, il foglio si toglie e poi torna
+  get occupata() { return !this.scena.formato.legenda.inBasso && !!(Qte.attesa(this.pannello.partita) || this.scena.qte?.mossa); }
   cambia() {
     this.voluta = !this.aperta;
     this.pagina = 0;
@@ -25,6 +26,7 @@ class Legenda extends Mattoni {
   }
   // Un tocco sulla legenda, o il suo tasto: la apre, poi le pagine una alla volta, poi la chiude
   avanti() {
+    if (this.aperta && this.occupata) return;
     if (!this.aperta || this.pagina >= this.pagine.length - 1) return this.cambia();
     this.pagina++;
     this.pannello.disegna();
@@ -49,11 +51,6 @@ class Legenda extends Mattoni {
     return pagine.map(v => ({ voci: v, alto: misura(v) }));
   }
   disegna() {
-    const { sotto } = this, { qte } = this.scena;
-    this.riempi();
-    if (sotto !== this.sotto && qte?.mossa) qte.scrivi();
-  }
-  riempi() {
     this.pulisci();
     const { partita: p } = this.pannello, C = ASPETTO.colori, F = this.scena.formato, A = ASPETTO.legenda, L = F.legenda, [x, y] = L.tasto, { aperta } = this;
     const nome = R.conPubblico(p.stato) ? '' : p.t('grafica.legenda.nome'), l = nome ? this.larga(nome) + 27 : A.tasto;   // accanto c'è il favore del pubblico: resta l'icona
@@ -61,18 +58,16 @@ class Legenda extends Mattoni {
     this.icona(x + 5, y + Math.floor((A.tasto - 13) / 2), 'legenda');
     this.testo(x + 22, y + 6, nome, aperta ? C.oro : C.testo);
     this.tasto.setPosition(x - 3, y - 3).setSize(l + 6, A.tasto + 6);
-    const presenti = aperta ? this.presenti() : [], [px, py, largo, alto] = L.foglio, dentro = largo - A.bordo * 2 - A.icona;
+    const presenti = aperta && !this.occupata ? this.presenti() : [], [px, py, largo, alto] = L.foglio, dentro = largo - A.bordo * 2 - A.icona;
     this.pagine = this.impagina(presenti.map(s => this.voce(s, dentro)), alto - A.bordo * 2);
     if (this.pagine.length > 1) this.pagine = this.impagina(presenti.map(s => this.voce(s, dentro)), alto - A.bordo * 2 - A.piede);
     this.pagina = Math.min(this.pagina, this.pagine.length - 1);
     this.foglio.input.enabled = presenti.length > 0;
-    this.sotto = 0;
     if (!presenti.length) return;
     const { voci, alto: pieno } = this.pagine[this.pagina], tante = this.pagine.length > 1, a = pieno + A.bordo * 2 + (tante ? A.piede : 0), su = L.inBasso ? py + alto - a : py;
     const lf = Math.max(...voci.flatMap(v => v.righe.map(r => this.larga(r))), tante ? 100 : 0) + A.bordo * 2 + A.icona;
     this.scheda(px, su, lf, a, C.fondo, C.bordo);
     this.foglio.setPosition(px, su).setSize(lf, a);
-    if (!L.inBasso) this.sotto = su + a;
     let yy = su + A.bordo;
     for (const { icona, nome: n, righe } of voci) {
       const h = A.voce(righe.length);
