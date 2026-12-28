@@ -679,25 +679,25 @@ const TESTI = {
       provocazioneSolida: { nome: 'Unmoved', testo: 'Taunt also adds Granite for {colpi} hit.' },
       intesaEnergia:   { nome: 'On a Roll', testo: 'Combos made at full Sync give {energia} extra energy.' },
       ultiIntesa:      { nome: 'As One', testo: 'Crossfire cast at full Sync deals +{percento}% damage.' },
-      attaccoLui:      { nome: 'Strong Arm', testo: '+{percento}% attack for {lui}.' },
+      attaccoLui:      { nome: 'ATK', testo: '+{percento}% attack for {lui}.' },
       spazzataFolla:   { nome: 'Crowd Breaker', testo: 'Sweep deals +{percento}% damage for every enemy beyond the first.' },
-      attaccoLei:      { nome: 'Taut String', testo: '+{percento}% attack for {lei}.' },
+      attaccoLei:      { nome: 'ATK', testo: '+{percento}% attack for {lei}.' },
       marchioEredita:  { nome: 'Passed On', testo: 'When a marked enemy falls, the mark moves to the healthiest one left.' },
       uccisioneIntesa: { nome: 'One Less', testo: 'Every enemy {lui} or {lei} takes down gives +{livelli} Sync.' },
-      criticoLui:      { nome: 'Sharp Edge', testo: '+{percento}% critical chance for {lui}.' },
+      criticoLui:      { nome: 'Crit Rate', testo: '+{percento}% critical chance for {lui}.' },
       sangueCaldo:     { nome: 'Hot Blood', testo: '{lui} deals +{percento}% damage every round, up to +{massimo}%.' },
-      criticoLei:      { nome: 'Keen Eye', testo: '+{percento}% critical chance for {lei}.' },
+      criticoLei:      { nome: 'Crit Rate', testo: '+{percento}% critical chance for {lei}.' },
       geloProfondo:    { nome: 'Deep Frost', testo: 'Frost Arrow delays the enemy more and cools it by {raffredda} more.' },
-      vitaChierica:    { nome: 'Thick Cloth', testo: '+{percento}% health for {chierica}.' },
+      vitaChierica:    { nome: 'HP', testo: '+{percento}% health for {chierica}.' },
       scudoIniziale:   { nome: 'Fireproof', testo: 'The whole party starts every fight with a shield worth {percento}% of the Grace maximum.' },
       ultiFuoco:       { nome: 'Wildfire', testo: 'Crossfire sets every enemy on fire.' },
-      vitaLui:         { nome: 'Broad Back', testo: '+{percento}% health for {lui}.' },
+      vitaLui:         { nome: 'HP', testo: '+{percento}% health for {lui}.' },
       varietaLui:      { nome: 'Showman', testo: 'If {lui} doesn\'t repeat his last move, it deals +{percento}% damage.' },
-      dannoCriticoLei: { nome: 'Weak Spot', testo: '+{percento}% critical damage for {lei}.' },
+      dannoCriticoLei: { nome: 'Crit DMG', testo: '+{percento}% critical damage for {lei}.' },
       varietaLei:      { nome: 'Trick Shots', testo: 'If {lei} doesn\'t repeat her last move, it gives +{energia} energy.' },
-      cureChierica:    { nome: 'Gentle Hands', testo: '+{percento}% to {chierica}\'s healing.' },
+      cureChierica:    { nome: 'Healing', testo: '+{percento}% to {chierica}\'s healing.' },
       varietaChierica: { nome: 'Full Repertoire', testo: 'If {chierica} doesn\'t repeat her last move, the most wounded ally is healed as much as Light does.' },
-      vitaPietra:      { nome: 'Solid Block', testo: '+{percento}% health for {pietra}.' },
+      vitaPietra:      { nome: 'HP', testo: '+{percento}% health for {pietra}.' },
       varietaPietra:   { nome: 'Warming Up', testo: 'If {pietra} doesn\'t repeat his last move, he gains Granite for {colpi} hit.' },
       intesaBis:       { nome: 'Encore', testo: 'After Crossfire you keep up to {livelli} Sync.' },
     },
@@ -739,7 +739,7 @@ const TESTI = {
       compra: 'Buy for {prezzo} gold', manca: '{prezzo} gold, you need {manca} more', preso: 'Complete', posseduto: 'Owned', daMettere: 'Replaces the {base}. Put it on under Equipment.',
       unici: '{capo} drops {numero} unique pieces that are not for sale. Found: {trovati}/{numero}.',
       breve: 'health {vita}, attack {attacco}', attributi: 'Health {vita}, attack {attacco}, speed {velocita}', indossato: 'Equipped', lvBreve: 'lv. {livello}',
-      sblocca: 'Unlock for {costo} essence', mancaEssenza: '{costo} essence, you need {manca} more', sbloccato: 'Unlocked', richiede: 'Requires {nodo}',
+      sblocca: 'Unlock for {costo} essence', mancaEssenza: '{costo} essence, you need {manca} more', sbloccato: 'Unlocked', richiede: 'Requires {nodo}', richiedeRegione: 'Opens when you finish {regione}',
       rimborsa: 'Refund everything (+{essenza} essence)', rimborsaTesto: 'Refunds are full and free, whenever you want.',
       guadagni: 'You bring back', oroNemici: 'Gold from enemies', oroPiani: 'Gold from cleared floors', essenzaCapi: 'Essence from guardian and boss', essenzaBuff: 'Essence from selling buffs', oroUnici: 'Gold from the boss',
       totale: 'Total', pezzo: 'New unique piece: {pezzo}', niente: 'Nothing this time.', finora: 'This run so far: {oro} gold, {essenza} essence.',
@@ -924,25 +924,25 @@ const TESTI = {
       provocazioneSolida: { nome: 'Irremovibile', testo: 'Provocazione aggiunge anche Granito per {colpi} colpo.' },
       intesaEnergia:   { nome: 'Sulla cresta', testo: 'Le combo fatte con Intesa al massimo danno {energia} energia in più.' },
       ultiIntesa:      { nome: 'Una cosa sola', testo: 'Fuoco incrociato lanciato con Intesa al massimo fa +{percento}% danni.' },
-      attaccoLui:      { nome: 'Braccio forte', testo: '+{percento}% attacco per {lui}.' },
+      attaccoLui:      { nome: 'Attacco', testo: '+{percento}% attacco per {lui}.' },
       spazzataFolla:   { nome: 'Sfonda la folla', testo: 'Spazzata fa +{percento}% danni per ogni nemico oltre il primo.' },
-      attaccoLei:      { nome: 'Corda tesa', testo: '+{percento}% attacco per {lei}.' },
+      attaccoLei:      { nome: 'Attacco', testo: '+{percento}% attacco per {lei}.' },
       marchioEredita:  { nome: 'Passaparola', testo: 'Quando cade un marchiato, il marchio passa al nemico rimasto con più vita.' },
       uccisioneIntesa: { nome: 'Uno di meno', testo: 'Ogni nemico abbattuto da {lui} o {lei} dà +{livelli} Intesa.' },
-      criticoLui:      { nome: 'Filo tagliente', testo: '+{percento}% probabilità di critico per {lui}.' },
+      criticoLui:      { nome: 'Critico', testo: '+{percento}% probabilità di critico per {lui}.' },
       sangueCaldo:     { nome: 'Sangue caldo', testo: '{lui} fa +{percento}% danni a ogni round, fino a +{massimo}%.' },
-      criticoLei:      { nome: 'Occhio fino', testo: '+{percento}% probabilità di critico per {lei}.' },
+      criticoLei:      { nome: 'Critico', testo: '+{percento}% probabilità di critico per {lei}.' },
       geloProfondo:    { nome: 'Gelo profondo', testo: 'Freccia gelida ritarda di più il nemico e lo raffredda di {raffredda} in più.' },
-      vitaChierica:    { nome: 'Stoffa spessa', testo: '+{percento}% vita per {chierica}.' },
+      vitaChierica:    { nome: 'Vita', testo: '+{percento}% vita per {chierica}.' },
       scudoIniziale:   { nome: 'Ignifughi', testo: 'Tutto il party inizia ogni scontro con uno scudo pari al {percento}% del massimo di Grazia.' },
       ultiFuoco:       { nome: 'Incendio doloso', testo: 'Fuoco incrociato mette in fiamme tutti i nemici.' },
-      vitaLui:         { nome: 'Spalle larghe', testo: '+{percento}% vita per {lui}.' },
+      vitaLui:         { nome: 'Vita', testo: '+{percento}% vita per {lui}.' },
       varietaLui:      { nome: 'Uomo di scena', testo: 'Se {lui} non ripete l\'ultima mossa, quella nuova fa +{percento}% danni.' },
-      dannoCriticoLei: { nome: 'Punto debole', testo: '+{percento}% danno critico per {lei}.' },
+      dannoCriticoLei: { nome: 'Danno critico', testo: '+{percento}% danno critico per {lei}.' },
       varietaLei:      { nome: 'Tiri di fantasia', testo: 'Se {lei} non ripete l\'ultima mossa, dà +{energia} energia.' },
-      cureChierica:    { nome: 'Mani gentili', testo: '+{percento}% alle cure di {chierica}.' },
+      cureChierica:    { nome: 'Cure', testo: '+{percento}% alle cure di {chierica}.' },
       varietaChierica: { nome: 'Repertorio', testo: 'Se {chierica} non ripete l\'ultima mossa, l\'alleato più ferito riceve anche la cura di Luce.' },
-      vitaPietra:      { nome: 'Blocco pieno', testo: '+{percento}% vita per {pietra}.' },
+      vitaPietra:      { nome: 'Vita', testo: '+{percento}% vita per {pietra}.' },
       varietaPietra:   { nome: 'Riscaldamento', testo: 'Se {pietra} non ripete l\'ultima mossa, guadagna Granito per {colpi} colpo.' },
       intesaBis:       { nome: 'Bis', testo: 'Dopo Fuoco incrociato restano fino a {livelli} livelli di Intesa.' },
     },
@@ -984,7 +984,7 @@ const TESTI = {
       compra: 'Compra per {prezzo} oro', manca: '{prezzo} oro, te ne mancano {manca}', preso: 'Completo', posseduto: 'Posseduto', daMettere: 'Prende il posto di: {base}. Si mette in Equipaggiamento.',
       unici: '{capo} lascia {numero} pezzi unici che non sono in vendita. Trovati: {trovati}/{numero}.',
       breve: 'vita {vita}, attacco {attacco}', attributi: 'Vita {vita}, attacco {attacco}, velocità {velocita}', indossato: 'Indossato', lvBreve: 'liv. {livello}',
-      sblocca: 'Sblocca per {costo} essenza', mancaEssenza: '{costo} essenza, te ne mancano {manca}', sbloccato: 'Sbloccato', richiede: 'Richiede {nodo}',
+      sblocca: 'Sblocca per {costo} essenza', mancaEssenza: '{costo} essenza, te ne mancano {manca}', sbloccato: 'Sbloccato', richiede: 'Richiede {nodo}', richiedeRegione: 'Si apre finendo {regione}',
       rimborsa: 'Rimborsa tutto (+{essenza} essenza)', rimborsaTesto: 'Il rimborso è completo e gratuito, quando vuoi.',
       guadagni: 'Riportate a casa', oroNemici: 'Oro dai nemici', oroPiani: 'Oro dai piani superati', essenzaCapi: 'Essenza da guardiano e boss', essenzaBuff: 'Essenza dalla vendita dei buff', oroUnici: 'Oro dal boss',
       totale: 'Totale', pezzo: 'Nuovo pezzo unico: {pezzo}', niente: 'Niente, questa volta.', finora: 'Finora in questa run: {oro} oro, {essenza} essenza.',
@@ -2101,6 +2101,8 @@ function creaRegole(D) {
   }
   // I rami da mostrare: chi è nel party e quello delle skill combinate
   const rami = p => [...new Set(Object.values(D.nodi).map(n => n.ramo))].filter(nome => disponibile(p, nome));
+  // Un ramo fa vedere i nodi di una regione da quando ci si può entrare; si aprono finendola
+  const nodiVisibili = (p, nome) => ramo(nome).filter(id => !D.nodi[id].regione || regioneAperta(p, D.nodi[id].regione));
   const nodoAperto = (p, id) => !D.nodi[id].regione || p.completate[D.nodi[id].regione] > 0;
   function sbloccabile(p, id) {
     const prima = nodoPrecedente(id);
@@ -2253,7 +2255,7 @@ function creaRegole(D) {
     }
   }
 
-  return { nuoviProgressi, squadra, disponibile, reclutaInArrivo, accogli, scegliRecluta, coppia, previsioni, inPericolo, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, livelloMassimo, livelloInVendita, prossimoLivello, livelloParty, mancaLivello, compra, equipaggia, rami, ramo, nodoPrecedente, nodoAperto, sbloccabile, sblocca, valoreNodi, rimborsa,
+  return { nuoviProgressi, squadra, disponibile, reclutaInArrivo, accogli, scegliRecluta, coppia, previsioni, inPericolo, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, livelloMassimo, livelloInVendita, prossimoLivello, livelloParty, mancaLivello, compra, equipaggia, rami, ramo, nodiVisibili, nodoPrecedente, nodoAperto, sbloccabile, sblocca, valoreNodi, rimborsa,
            iniziaRun, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, valoriNodo, unici, uniciDi, uniciPresi,
            pianiDi, pianoAttuale, regioneAperta, regioniAperte,
            nuovaRun, riposa, potenziabili, intesaMassima, avanza, esegui, lanciaUlti, bloccoUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, intenzione, blocco,
@@ -2460,6 +2462,7 @@ const Regole = creaRegole(DATI);
   .schede .pronta::after { content: ''; display: inline-block; width: 8px; height: 8px; margin-left: 8px; background: var(--punto); }
   .colonne.tronco { grid-template-columns: minmax(0, 420px); justify-content: center; gap: 0; }
   .tronco .carta { margin-top: 0; }
+  .tronco h4 { margin: 24px 0 8px; text-align: center; }
   .tronco .carta + .carta { position: relative; margin-top: 22px; }
   .tronco .carta + .carta::before { content: ''; position: absolute; left: 50%; top: -24px; width: 4px; height: 22px; margin-left: -2px; background: var(--bordo); }
   .tronco .carta.fatta + .carta::before { background: var(--cura); }
@@ -3567,11 +3570,13 @@ const Interfaccia = (() => {
         scheda.classList.toggle('pronta', Regole.ramo(ramo).some(id => Regole.sbloccabile(progressi, id)));
         schede.append(scheda);
       }
-      for (const id of Regole.ramo(ramoAperto)) {
-        const { costo } = DATI.nodi[id], prima = Regole.nodoPrecedente(id), fatta = progressi.nodi.includes(id);
+      let zona;
+      for (const id of Regole.nodiVisibili(progressi, ramoAperto)) {
+        const { costo, regione } = DATI.nodi[id], aperto = Regole.nodoAperto(progressi, id), prima = Regole.nodoPrecedente(id), fatta = progressi.nodi.includes(id);
         const chiuso = prima && !progressi.nodi.includes(prima), manca = costo - progressi.essenza;
+        if (regione !== zona) tronco.append(crea('h4', '', nomeRegione(zona = regione)));
         tronco.append(cartaLuogo('nodo-' + id, t(`nodi.${id}.nome`), [t(`nodi.${id}.testo`, Regole.valoriNodo(id))],
-          fatta ? v('sbloccato') : chiuso ? v('richiede', { nodo: t(`nodi.${prima}.nome`) }) : manca > 0 ? v('mancaEssenza', { costo, manca }) : v('sblocca', { costo }),
+          fatta ? v('sbloccato') : !aperto ? v('richiedeRegione', { regione: nomeRegione(regione) }) : chiuso ? v('richiede', { nodo: t(`nodi.${prima}.nome`) }) : manca > 0 ? v('mancaEssenza', { costo, manca }) : v('sblocca', { costo }),
           () => { if (Regole.sblocca(progressi, id)) { salva(); aggiornaLuogo('nodo-' + id); } }, { spenta: !Regole.sbloccabile(progressi, id) && !fatta, fatta }));
       }
       const fila = crea('div', 'fila');

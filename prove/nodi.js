@@ -1,0 +1,114 @@
+// Prove dei nodi legati alle regioni e di quelli di sole statistiche: node --test prove/nodi.js
+const test = require('node:test'), assert = require('node:assert/strict');
+const { DATI, TESTI, traduci, creaRegole } = require('./carica')();
+DATI.generali.critProbabilita = 0;            // niente critici, se non dai nodi
+const R = creaRegole(DATI), N = DATI.nodi;
+
+function progressi(nodi = []) {
+  const p = R.nuoviProgressi();
+  Object.assign(p, { reclute: ['chierica', 'pietra'], healer: 'chierica', tank: 'pietra', nodi });
+  for (const r of Object.keys(p.completate)) p.completate[r] = 1;
+  return p;
+}
+// Scontro in quattro con nemici robusti e fermi
+function scontro(nodi = [], quanti = 1) {
+  const s = R.nuovaRun(1, progressi(nodi)), [n] = s.nemici;
+  s.nemici = Array.from({ length: quanti }, (_, i) => ({ ...n, id: 'n' + (i + 1), pv: 5000 - i, pvMax: 5000, attesa: 9999 }));
+  const [lui, lei, chierica, pietra] = s.eroi;
+  return { s, lui, lei, chierica, pietra, n: s.nemici[0] };
+}
+const fai = (s, chi, skill, bersaglio) => { Object.assign(s, { fase: 'azione', attore: chi, punti: 3 }); const ev = R.esegui(s, skill, bersaglio); assert.ok(ev, skill); return ev; };
+const danno = (s, chi, skill, n) => { const { pv } = n; fai(s, chi, skill, n.id); return pv - n.pv; };
+
+test('statistiche: attacco, vita, cure e critico salgono di quanto dicono', () => {
+  for (const [id, { ramo, stat }] of Object.entries(N)) if (stat) {
+    const [[quale, parte]] = Object.entries(stat), a = R.statistiche(progressi(), ramo), b = R.statistiche(progressi([id]), ramo);
+    for (const k of ['attacco', 'vita']) assert.equal(b[k], Math.round(a[k] * (k === quale ? 1 + parte : 1)), id + ' ' + k);
+    for (const l of ['en', 'it']) assert.ok(traduci(l, `nodi.${id}.testo`, R.valoriNodo(id)).startsWith(`+${Math.round(parte * 100)}%`), id);
+  }
+  const { s } = scontro(), { s: t } = scontro(['cureChierica']), cura = x => R.valoriSkill(x, 'chierica', 'cura').cura;
+  assert.equal(cura(t), Math.round(cura(s) * 1.1));
+});
+
+test('critico: vale solo per chi ha il nodo, e il danno critico si somma', () => {
+  N.criticoLui.stat.critico = 1;
+  const { s, lui, lei, n } = scontro(['criticoLui']);
+  assert.equal(danno(s, 'lui', 'fendente', n), Math.round(lui.attacco * 1.5));
+  assert.equal(danno(s, 'lei', 'freccia', n), lei.attacco);
+  N.criticoLui.stat.critico = 0.08;
+  N.criticoLei.stat.critico = 1;
+  const { s: t, lei: jane, n: m } = scontro(['criticoLei', 'dannoCriticoLei']);
+  assert.equal(danno(t, 'lei', 'freccia', m), Math.round(jane.attacco * 1.65));
+  N.criticoLei.stat.critico = 0.08;
+});
+
+test('Cripta: Sfonda la folla, Passaparola, Uno di meno', () => {
+  const { s, lui, n } = scontro(['spazzataFolla'], 3), prima = s.nemici.map(x => x.pv);
+  fai(s, 'lui', 'spazzata');
+  s.nemici.forEach((x, i) => assert.equal(prima[i] - x.pv, Math.round(lui.attacco * 1.3), 'tre nemici: +30% su tutti'));
+  assert.equal(danno(s, 'lui', 'fendente', n), lui.attacco);
+  const { s: t, n: m } = scontro(['marchioEredita', 'uccisioneIntesa'], 3);
+  Object.assign(m, { pv: 1, marchiato: 1 });
+  const { intesa } = t;
+  fai(t, 'lui', 'fendente', m.id);
+  assert.deepEqual(t.nemici.map(x => x.marchiato), [1, 1, 0], 'passa a chi ha più vita');
+  assert.equal(t.intesa, intesa + 1);
+});
+
+test('Fucina: Sangue caldo, Gelo profondo, Ignifughi, Incendio doloso', () => {
+  const { s, lui, n } = scontro(['sangueCaldo']);
+  for (const [tempo, piu] of [[50, 0], [150, 0.05], [350, 0.15], [900, 0.2]]) { s.tempo = tempo; assert.equal(danno(s, 'lui', 'fendente', n), Math.round(lui.attacco * (1 + piu)), 'al tempo ' + tempo); }
+  const { s: t, n: m } = scontro(['geloProfondo']), { attesa } = m;
+  m.calore = 5;
+  fai(t, 'lei', 'frecciaGelida', m.id);
+  assert.deepEqual([m.attesa - attesa, m.calore], [60, 2]);
+  const { s: u, chierica } = scontro(['scudoIniziale']);
+  assert.ok(chierica.scudo > 0 && u.eroi.every(e => e.scudo === Math.round(DATI.passive.grazia.massimo * N.scudoIniziale.parte)));
+  const { s: v } = scontro(['ultiFuoco'], 3);
+  Object.assign(v, { energia: 100, fase: 'avanza' });
+  v.nemici[0].marchiato = 1;
+  assert.ok(R.lanciaUlti(v, 'fuocoIncrociato', 'n1'));
+  assert.ok(v.nemici.every(x => x.fuoco === DATI.generali.fuocoDurata));
+});
+
+test('Arena: chi non ripete la mossa ha il suo premio, chi la ripete no', () => {
+  const { s, lui, lei, chierica, pietra, n } = scontro(['varietaLui', 'varietaLei', 'varietaChierica', 'varietaPietra']);
+  assert.equal(danno(s, 'lui', 'fendente', n), lui.attacco, 'la prima mossa non conta');
+  assert.equal(danno(s, 'lui', 'fendente', n), lui.attacco);
+  assert.equal(danno(s, 'lui', 'spazzata', n), Math.round(lui.attacco * 1.12));
+  const energia = skill => { s.energia = 0; n.sbilanciato = 0; fai(s, 'lei', skill, n.id); return s.energia; };
+  assert.deepEqual(['freccia', 'freccia', 'marchio', 'marchio'].map(energia), [10, 10, 20, 15]);
+  fai(s, 'chierica', 'benedizione', 'lui');
+  lei.pv = 10;
+  fai(s, 'chierica', 'cura', 'lui');
+  assert.ok(lei.pv > 10, 'cambia mossa: cura anche il più ferito');
+  assert.equal(pietra.granito, 0);
+  fai(s, 'pietra', 'pugno', n.id);
+  assert.equal(pietra.granito, 0);
+  fai(s, 'pietra', 'provocazione', 'pietra');
+  assert.equal(pietra.granito, 1);
+  assert.ok(chierica);
+});
+
+test('Arena: Bis lascia Intesa dopo la ulti', () => {
+  for (const [nodi, resta] of [[[], 0], [['intesaBis'], 2]]) {
+    const { s } = scontro(nodi);
+    Object.assign(s, { energia: 100, intesa: 5, fase: 'avanza' });
+    s.nemici[0].marchiato = 1;
+    R.lanciaUlti(s, 'fuocoIncrociato', 'n1');
+    assert.equal(s.intesa, resta);
+  }
+});
+
+test('visibili da quando si entra nella regione, aperti quando si finisce', () => {
+  const p = R.nuoviProgressi();
+  p.essenza = 1000;
+  assert.deepEqual(R.nodiVisibili(p, 'lui').filter(id => N[id].regione), ['attaccoLui', 'spazzataFolla']);
+  assert.ok(R.sblocca(p, 'affondoLetale'));
+  assert.equal(R.sblocca(p, 'attaccoLui'), false);
+  p.completate.cripta = 1;
+  assert.ok(R.sblocca(p, 'attaccoLui'));
+  assert.ok(R.nodiVisibili(p, 'lui').includes('criticoLui'));
+  assert.ok(R.leggiSalvataggio(R.scriviSalvataggio(p, {}, null)));
+  for (const T of Object.values(TESTI)) assert.deepEqual(Object.keys(T.nodi).sort(), Object.keys(N).sort());
+});
