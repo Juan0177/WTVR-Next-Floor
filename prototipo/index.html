@@ -15,6 +15,10 @@
 -->
 
 <script>
+/* ID client OAuth di Google, per l'autosave su Drive. È pubblico, non è una password.
+   Finché è vuoto il gioco non mostra nulla di Drive e non contatta Google. */
+const GOOGLE_ID_CLIENT = '';
+
 /* =====================================================================
    1. DATI: i numeri da ritoccare sono tutti qui
    ===================================================================== */
@@ -352,11 +356,20 @@ const TESTI = {
       nonSalva: 'This browser is not letting the game save. Your progress will be lost when you close the page.',
       illeggibile: 'The previous save could not be read, so the game started from scratch. A copy of the old save was kept.',
       esporta: 'Save to a file', importa: 'Load from a file',
+      riprendi: 'Resume the run', riprendiTesto: 'You are on floor {piano}, with {buff} buffs. What you buy now counts from the next run.',
+      abbandona: 'Give up the run', abbandonaTitolo: 'Give up this run?', abbandonaTesto: 'You lose the run on floor {piano} and the buffs taken in it. Gold, essence and the buffs saved after the guardian stay.', abbandonaSi: 'Give up',
+      drive: 'Connect Google Drive', driveAncora: 'Reconnect Google Drive', driveCollego: 'Connecting...',
+      driveSpento: 'With Google Drive the game saves there by itself and you can pick it up on another device. It only sees its own save, not your files.',
+      driveAttivo: 'Autosave on Google Drive is on. Last save: {ora}.', driveScaduto: 'Autosave on Google Drive is paused: Google asks you to reconnect after a while.',
+      driveErrore: 'Google Drive is not answering. Your progress is safe in this browser, and the game will try again.', driveBloccato: 'The Google window did not open or was closed. Allow pop-ups and try again.',
+      driveIgnoto: 'The save on Google Drive is from a newer version of the game or is damaged. It was left as it is.', driveScegli: 'There is a different save on Google Drive. Reconnect to choose which one to keep.',
+      driveCaricato: 'Progress loaded from Google Drive.', driveQuale: 'Which save do you keep?', driveQualeTesto: 'The save on Google Drive is different from the one here. The one you do not choose is lost for good.',
+      suDrive: 'On Google Drive', tieniDrive: 'Keep the one on Drive', tieniQui: 'Keep the one here', azzeraDrive: 'The save on Google Drive is erased too.',
       fileTesto: 'Your progress is saved in this browser. With a file you can keep it on Google Drive or move it to another device.',
       fileCreato: 'File created: {file}. To keep it on Google Drive, upload it there from your downloads.', fileCondiviso: 'File shared: {file}.', fileCaricato: 'Progress loaded from the file.',
       fileSbagliato: 'This file is not a save this version of the game can read. Nothing changed.',
       sostituisci: 'Load this save?', sostituisciTesto: 'It replaces the progress you have now, for good.', sostituisciSi: 'Load the file',
-      nelFile: 'In the file', adesso: 'Now', contenuto: '{valute}. Skills {nodi}/{nodiTotali}, unique pieces {unici}/{uniciTotali}. Saved buffs: {buff}.',
+      nelFile: 'In the file', adesso: 'Now', contenuto: '{valute}. Skills {nodi}/{nodiTotali}, unique pieces {unici}/{uniciTotali}. Saved buffs: {buff}.', contenutoRun: 'Run in progress on floor {piano}.',
     },
     motivi: { turno: 'Not their turn', punti: 'Not enough points', adesso: 'Not available right now', aTerra: '{chi} is down',
               energia: 'Not charged yet', marchio: 'No marked enemy' },
@@ -480,11 +493,20 @@ const TESTI = {
       nonSalva: 'Questo browser non permette di salvare. Chiudendo la pagina perderai i progressi.',
       illeggibile: 'Il salvataggio precedente non era leggibile e il gioco è ripartito da zero. Una copia del vecchio salvataggio è stata conservata.',
       esporta: 'Salva su file', importa: 'Carica da file',
+      riprendi: 'Riprendi la run', riprendiTesto: 'Siete al piano {piano}, con {buff} buff. Quello che compri adesso vale dalla prossima run.',
+      abbandona: 'Abbandona la run', abbandonaTitolo: 'Abbandonare questa run?', abbandonaTesto: 'Perdi la run al piano {piano} e i buff presi lì. Oro, essenza e buff salvati dopo il guardiano restano.', abbandonaSi: 'Abbandona',
+      drive: 'Collega Google Drive', driveAncora: 'Ricollega Google Drive', driveCollego: 'Collegamento...',
+      driveSpento: 'Con Google Drive il gioco salva lì da solo e puoi riprendere su un altro dispositivo. Vede solo il suo salvataggio, non i tuoi file.',
+      driveAttivo: 'Autosave su Google Drive attivo. Ultimo salvataggio: {ora}.', driveScaduto: 'Autosave su Google Drive in pausa: ogni tanto Google chiede di ricollegarsi.',
+      driveErrore: 'Google Drive non risponde. I progressi sono al sicuro in questo browser e il gioco riproverà.', driveBloccato: 'La finestra di Google non si è aperta o è stata chiusa. Consenti i pop-up e riprova.',
+      driveIgnoto: 'Il salvataggio su Google Drive è di una versione più nuova del gioco oppure è rovinato. Non è stato toccato.', driveScegli: 'Su Google Drive c\'è un salvataggio diverso. Ricollegati per scegliere quale tenere.',
+      driveCaricato: 'Progressi caricati da Google Drive.', driveQuale: 'Quale salvataggio tieni?', driveQualeTesto: 'Il salvataggio su Google Drive è diverso da quello che hai qui. Quello che non scegli si perde per sempre.',
+      suDrive: 'Su Google Drive', tieniDrive: 'Tieni quello di Drive', tieniQui: 'Tieni quello qui', azzeraDrive: 'Si cancella anche il salvataggio su Google Drive.',
       fileTesto: 'I progressi sono salvati in questo browser. Con un file puoi tenerli su Google Drive o portarli su un altro dispositivo.',
       fileCreato: 'File creato: {file}. Per tenerlo su Google Drive, caricalo lì dai download.', fileCondiviso: 'File condiviso: {file}.', fileCaricato: 'Progressi caricati dal file.',
       fileSbagliato: 'Questo file non è un salvataggio che questa versione del gioco sa leggere. Non è cambiato nulla.',
       sostituisci: 'Caricare questo salvataggio?', sostituisciTesto: 'Prende il posto dei progressi che hai ora, per sempre.', sostituisciSi: 'Carica il file',
-      nelFile: 'Nel file', adesso: 'Adesso', contenuto: '{valute}. Skill {nodi}/{nodiTotali}, pezzi unici {unici}/{uniciTotali}. Buff salvati: {buff}.',
+      nelFile: 'Nel file', adesso: 'Adesso', contenuto: '{valute}. Skill {nodi}/{nodiTotali}, pezzi unici {unici}/{uniciTotali}. Buff salvati: {buff}.', contenutoRun: 'Run in corso al piano {piano}.',
     },
     motivi: { turno: 'Non è il suo turno', punti: 'Punti insufficienti', adesso: 'Non si può usare adesso', aTerra: '{chi} è a terra',
               energia: 'Energia non ancora carica', marchio: 'Nessun nemico marchiato' },
@@ -1184,11 +1206,39 @@ function creaRegole(D) {
   }
 
   // --- Salvataggio: testo <-> progressi, senza sapere dove viene conservato
-  const scriviSalvataggio = (p, altro = {}) => JSON.stringify({ versione: D.versioneSalvataggio, ...altro, progressi: p });
-  // Restituisce { progressi, altro }, oppure null se il testo è rovinato o di un'altra versione
+  const scriviSalvataggio = (p, altro = {}, run = null) => JSON.stringify({ versione: D.versioneSalvataggio, ...altro, progressi: p, run: inCorso(run) ? run : null });
+  // Una run è riprendibile se ha la stessa forma di una nuova e conosce solo id esistenti; altrimenti null
+  const FASI_IN_CORSO = ['avanza', 'azione', 'buff', 'riposo'];
+  const inCorso = s => !!s && FASI_IN_CORSO.includes(s.fase);
+  function leggiRun(r, p) {
+    try {
+      const s = copia(r), modello = nuovaRun(0, p), piano = D.piani[s.piano - 1];
+      const tipo = x => (Array.isArray(x) ? 'lista' : x === null ? 'null' : typeof x);
+      const simile = (x, m, liberi) => Object.keys(m).every(k => liberi.includes(k) || tipo(x[k]) === tipo(m[k]));
+      const noti = (lista, dove) => lista.every(id => Object.hasOwn(dove, id));
+      const lotta = s.fase === 'avanza' || s.fase === 'azione';
+      const valida = inCorso(s) && !!piano && simile(s, modello, ['attore', 'ripartenza']) &&
+        noti(s.buff, D.buff) && noti(s.potenziati, D.buff) && noti(s.offerta, D.buff) && noti(s.nodi, D.nodi) &&
+        simile(s.guadagni, modello.guadagni, ['pezzo']) && s.guadagni.pezzo === null && simile(s.incassato, modello.incassato, []) && simile(s.vinti, modello.vinti, []) &&
+        s.eroi.length === modello.eroi.length && s.eroi.every((e, i) => e.id === modello.eroi[i].id && simile(e, modello.eroi[i], [])) &&
+        s.nemici.every(n => Object.hasOwn(D.nemici, n.tipo) && simile(n, modello.nemici[0], ['lettera']) && modello.eroi.some(e => e.id === n.mira)) &&
+        (s.fase === 'riposo') === !!piano.riposo && (s.fase !== 'buff' || s.offerta.length > 0) &&
+        (!lotta || (!!piano.gruppi?.[s.gruppo] && vivi(s.eroi).length > 0 && vivi(s.nemici).length > 0)) &&
+        (s.fase === 'azione' ? vivi(s.eroi).some(e => e.id === s.attore) : true);
+      if (!valida) return null;
+      s.ripartenza = copia(p.ripartenza);     // è la stessa dei progressi, già controllata
+      if (lotta) for (const n of vivi(s.nemici)) intenzione(s, n);
+      return s;
+    } catch {
+      return null;
+    }
+  }
+
+  // Restituisce { progressi, altro, run }, oppure null se il testo è rovinato o di un'altra versione.
+  // run è la run in corso, o null se non c'è o non si può riprendere: i progressi restano validi
   function leggiSalvataggio(testo) {
     try {
-      const { versione, progressi: v, ...altro } = JSON.parse(testo);
+      const { versione, progressi: v, run, ...altro } = JSON.parse(testo);
       if (versione !== D.versioneSalvataggio) return null;
       const intero = (n, max = Number.MAX_SAFE_INTEGER) => {
         if (!Number.isInteger(n) || n < 0 || n > max) throw new Error('numero non valido');
@@ -1215,14 +1265,14 @@ function creaRegole(D) {
         p.ripartenza = { piano, buff: noti(buff, D.buff), energia: intero(energia, G.energiaMassima), roundPrecedenti: intero(roundPrecedenti),
                          ...(offerta && { offerta: noti(offerta, D.buff) }) };
       }
-      return { progressi: p, altro };
+      return { progressi: p, altro, run: run ? leggiRun(run, p) : null };
     } catch {
       return null;
     }
   }
 
   return { nuoviProgressi, gearIniziale, possiede, statistiche, effettiGear, prossimoLivello, compra, equipaggia, ramo, nodoPrecedente, sblocca, valoreNodi, rimborsa,
-           iniziaRun, incassa, totaleGuadagni, scriviSalvataggio, leggiSalvataggio, nodoDi, valoriNodo, unici, uniciPresi,
+           iniziaRun, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, valoriNodo, unici, uniciPresi,
            nuovaRun, riposa, potenziabili, intesaMassima, avanza, esegui, lanciaUlti, bloccoUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, intenzione, blocco,
            bersagliValidi, colpisceTutti, dannoPrevisto, puntiMassimi, round, roundTotali,
            valoriSkill, valoriPassiva, valoriUlti, valoriBuff, unita, vivi };
@@ -1259,6 +1309,7 @@ const Regole = creaRegole(DATI);
   .testata .dove { font-weight: 700; margin-right: auto; }
   .testata .dove span { color: var(--tenue); font-weight: 400; margin-left: 10px; }
   .comando { min-height: 44px; min-width: 44px; padding: 0 14px; background: var(--rilievo); border: 1px solid var(--bordo); border-radius: 4px; }
+  .comando:disabled { opacity: .5; cursor: not-allowed; }
   .comando[aria-pressed="true"] { background: var(--punto); border-color: var(--punto); color: #1c1503; font-weight: 700; }
   .presi { position: relative; }
   .presi summary { display: flex; align-items: center; list-style: none; cursor: pointer; }
@@ -1515,12 +1566,78 @@ const Regole = creaRegole(DATI);
 <div class="velo" id="velo" hidden><div class="schermata" id="schermata" role="dialog" aria-labelledby="titoloSchermata"></div></div>
 
 <script>
+/* Google Drive: un solo file nella cartella riservata al gioco (drive.appdata), invisibile tra i file del giocatore.
+   Non sa nulla del gioco: accede, legge e scrive un testo. Gli errori hanno "tipo": 'bloccato', 'scaduto' o 'rete'. */
+function creaDrive(idClient) {
+  const API = 'https://www.googleapis.com/', AMBITO = 'https://www.googleapis.com/auth/drive.appdata', NOME = 'next-floor.txt';
+  let gettone = null, scadenza = 0, idFile = null;
+  const errore = tipo => Object.assign(new Error(tipo), { tipo });
+
+  // Si carica subito: la finestra di accesso deve aprirsi appena si tocca il pulsante, o il browser la blocca
+  let libreria;
+  const prepara = () => (libreria ??= new Promise((ok, no) => {
+    const x = document.createElement('script');
+    Object.assign(x, { src: 'https://accounts.google.com/gsi/client', async: true, onload: ok, onerror() { libreria = undefined; no(errore('rete')); } });
+    document.head.append(x);
+  }));
+  const attivo = () => !!gettone && Date.now() < scadenza;
+
+  async function accedi() {
+    if (attivo()) return;
+    await prepara();
+    await new Promise((ok, no) => {
+      google.accounts.oauth2.initTokenClient({
+        client_id: idClient, scope: AMBITO, prompt: '',      // il consenso si chiede solo la prima volta
+        callback(risposta) {
+          if (risposta.error || !google.accounts.oauth2.hasGrantedAllScopes(risposta, AMBITO)) return no(errore('bloccato'));
+          gettone = risposta.access_token;
+          scadenza = Date.now() + (risposta.expires_in - 60) * 1000;
+          ok();
+        },
+        error_callback: () => no(errore('bloccato')),
+      }).requestAccessToken();
+    });
+  }
+
+  async function chiama(indirizzo, opzioni = {}) {
+    if (!attivo()) throw errore('scaduto');
+    let risposta;
+    try {
+      risposta = await fetch(API + indirizzo, { ...opzioni, headers: { Authorization: 'Bearer ' + gettone, ...opzioni.headers } });
+    } catch { throw errore('rete'); }
+    if (risposta.status === 401) { gettone = null; throw errore('scaduto'); }
+    if (risposta.status === 404 && idFile) { idFile = null; throw errore('rete'); }      // cancellato: al prossimo tentativo si cerca di nuovo
+    if (!risposta.ok) throw errore('rete');
+    return risposta;
+  }
+
+  // L'impronta del file cambia solo se cambia il contenuto. null se il file non c'è
+  async function impronta() {
+    if (idFile) return (await (await chiama(`drive/v3/files/${idFile}?fields=md5Checksum`)).json()).md5Checksum ?? null;
+    const { files } = await (await chiama('drive/v3/files?spaces=appDataFolder&orderBy=createdTime&fields=files(id,md5Checksum)&q=' + encodeURIComponent(`name='${NOME}'`))).json();
+    idFile = files[0]?.id ?? null;
+    return files[0]?.md5Checksum ?? null;
+  }
+  async function leggi() {
+    const md5 = await impronta();
+    return idFile && { md5, testo: await (await chiama(`drive/v3/files/${idFile}?alt=media`)).text() };
+  }
+  async function scrivi(testo) {
+    if (!idFile) idFile = (await (await chiama('drive/v3/files?fields=id', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: NOME, parents: ['appDataFolder'], mimeType: 'text/plain' }) })).json()).id;
+    return (await (await chiama(`upload/drive/v3/files/${idFile}?uploadType=media&fields=md5Checksum`, { method: 'PATCH', headers: { 'Content-Type': 'text/plain' }, body: testo })).json()).md5Checksum;
+  }
+  return { prepara, attivo, accedi, impronta, leggi, scrivi };
+}
+</script>
+
+<script>
 /* Legge lo stato dalle regole, mostra gli eventi uno alla volta e raccoglie i comandi. Non decide nulla del gioco. */
 const Interfaccia = (() => {
   const $ = id => document.getElementById(id);
   const T = DATI.tempi;
   const menoMovimento = matchMedia('(prefers-reduced-motion: reduce)');
-  let stato, vista = new Map();               // vista: copia delle unità così come appaiono in questo momento
+  let stato = null, vista = new Map();        // vista: copia delle unità così come appaiono in questo momento
   const ULTI = 'fuocoIncrociato';             // per ora ce n'è una sola
   const mossa = id => DATI.skill[id] || DATI.ulti[id];
   let ultiChiesta = false;                    // toccata durante un'animazione: si mira appena finisce
@@ -1988,7 +2105,7 @@ const Interfaccia = (() => {
   let scegliePotenziamento = false;
   function schermataRiposo() {
     const carte = crea('div', 'carte'), scelte = Regole.potenziabili(stato);
-    const fatto = (...scelta) => { if (Regole.riposa(stato, ...scelta)) nuovoPiano(); };
+    const fatto = (...scelta) => { if (Regole.riposa(stato, ...scelta)) { incassa(); nuovoPiano(); } };
     if (scegliePotenziamento) {
       for (const id of scelte) {
         const c = carta(t(`buff.${id}.nome`), [false, true].map(p =>
@@ -2023,12 +2140,13 @@ const Interfaccia = (() => {
   }
   // --- Salvataggio -----------------------------------------------------
   const CHIAVE = 'wtvr-next-floor';
-  const testoSalvataggio = () => Regole.scriviSalvataggio(progressi, { lingua, squadra });
+  const testoSalvataggio = () => Regole.scriviSalvataggio(progressi, { lingua, squadra }, stato);
   function salva() {
     try {
       localStorage.setItem(CHIAVE, testoSalvataggio());
       if (avviso === 'nonSalva') avviso = null;
     } catch { avviso = 'nonSalva'; }
+    programmaDrive();
   }
   function carica() {
     try {
@@ -2037,6 +2155,7 @@ const Interfaccia = (() => {
       const letto = Regole.leggiSalvataggio(testo);
       if (!letto) {                           // non si butta: resta una copia, poi si riparte da zero
         localStorage.setItem(CHIAVE + '-illeggibile', testo);
+        localStorage.removeItem(CHIAVE + '-drive');   // qui si riparte da zero: non deve coprire quello di Drive
         avviso = 'illeggibile';
         return;
       }
@@ -2048,6 +2167,7 @@ const Interfaccia = (() => {
   function applica(letto) {
     const q = letto.altro.squadra;
     progressi = letto.progressi;
+    stato = letto.run;
     if (Object.hasOwn(DATI.personaggi, q?.protagonista)) squadra.protagonista = q.protagonista;
     squadra.scelta = !!q?.scelta;
     for (const id of Object.keys(squadra.nomi)) squadra.nomi[id] = String(q?.nomi?.[id] ?? '').slice(0, 10);
@@ -2074,6 +2194,102 @@ const Interfaccia = (() => {
     setTimeout(() => URL.revokeObjectURL(indirizzo), 60000);
     esito('fileCreato', { file: file.name });
   }
+  // --- Autosave su Google Drive ------------------------------------------
+  // stato: 'spento', 'collego', 'attivo', 'scaduto', 'errore' (riprova da solo), 'bloccato', 'ignoto', 'scegli'
+  const drive = { stato: 'spento', quando: null, timer: 0, invio: false };
+  let trovato = null;                         // { md5, testo } letto da Drive, in attesa di una scelta
+  const Drive = GOOGLE_ID_CLIENT && (location.protocol === 'https:' || location.hostname === 'localhost') ? creaDrive(GOOGLE_ID_CLIENT) : null;
+  const ATTESA_DRIVE = 5000;
+
+  // Ultimo testo uguale qui e su Drive: serve a capire quale dei due è cambiato da allora
+  let ultimoDrive = null;
+  function segnaDrive(x) {
+    ultimoDrive = x;
+    drive.quando = new Date();
+    try { localStorage.setItem(CHIAVE + '-drive', JSON.stringify(x)); } catch { /* si confronterà di nuovo */ }
+  }
+  function leggiUltimoDrive() {
+    try { ultimoDrive = JSON.parse(localStorage.getItem(CHIAVE + '-drive')); } catch { ultimoDrive = null; }
+    if (ultimoDrive) drive.stato = 'scaduto'; // era collegato: basta un tocco per riprendere
+  }
+  function statoDrive(nuovo) {
+    drive.stato = nuovo;
+    if (luogo === 'villaggio') aggiornaLuogo(document.activeElement?.id);
+  }
+
+  async function collegaDrive() {
+    if (drive.stato === 'collego') return;
+    const accesso = Drive.accedi();           // prima di tutto il resto: la finestra si apre solo subito dopo il tocco
+    statoDrive('collego');
+    try {
+      await accesso;
+      const remoto = await Drive.leggi(), qui = testoSalvataggio();
+      if (!remoto?.testo || remoto.testo === qui || remoto.md5 === ultimoDrive?.md5) {
+        if (remoto) segnaDrive(remoto); else ultimoDrive = null;
+        statoDrive('attivo');
+        return inviaDrive();
+      }
+      const letto = Regole.leggiSalvataggio(remoto.testo);
+      if (!letto) return statoDrive('ignoto');
+      if (luogo !== 'villaggio') return statoDrive('scegli');
+      const vuoto = !stato && JSON.stringify(progressi) === JSON.stringify(Regole.nuoviProgressi());
+      if (vuoto || qui === ultimoDrive?.testo) {     // qui non c'è nulla da perdere
+        usaDrive(letto, remoto);
+        return vai('villaggio');
+      }
+      daCaricare = letto;
+      trovato = remoto;
+      drive.stato = 'scegli';
+      vai('scegliDrive');
+    } catch (e) { statoDrive({ bloccato: 'bloccato', scaduto: 'scaduto' }[e.tipo] || 'errore'); }
+  }
+  function usaDrive(letto, remoto) {
+    applica(letto);
+    segnaDrive(remoto);
+    drive.stato = 'attivo';
+    nota = { chiave: 'driveCaricato' };
+    // anche la lingua, così i due salvataggi restano identici
+    if (Object.hasOwn(TESTI, letto.altro.lingua)) cambiaLingua(letto.altro.lingua);
+    salva();
+  }
+
+  // Dopo ogni salvataggio, ma al massimo un invio ogni pochi secondi
+  function programmaDrive() {
+    if (!Drive || drive.timer || !['attivo', 'errore'].includes(drive.stato)) return;
+    if (!Drive.attivo()) return statoDrive('scaduto');
+    drive.timer = setTimeout(inviaDrive, ATTESA_DRIVE);
+  }
+  async function inviaDrive() {
+    clearTimeout(drive.timer);
+    drive.timer = 0;
+    if (drive.invio) return programmaDrive();
+    const testo = testoSalvataggio();
+    if (testo === ultimoDrive?.testo) return;
+    drive.invio = true;
+    try {
+      // se un altro dispositivo ha salvato nel frattempo, non si copre: si chiede quale tenere
+      if ((await Drive.impronta()) !== (ultimoDrive?.md5 ?? null)) statoDrive('scegli');
+      else {
+        segnaDrive({ md5: await Drive.scrivi(testo), testo });
+        statoDrive('attivo');
+      }
+    } catch (e) { statoDrive(e.tipo === 'scaduto' ? 'scaduto' : 'errore'); }
+    drive.invio = false;
+    if (testo !== testoSalvataggio()) programmaDrive();
+  }
+
+  function rigaDrive() {
+    if (!Drive) return [];
+    const { stato: s } = drive, fila = crea('div', 'fila');
+    const chiave = { spento: 'driveSpento', attivo: 'driveAttivo', scaduto: 'driveScaduto', errore: 'driveErrore', bloccato: 'driveBloccato', ignoto: 'driveIgnoto', scegli: 'driveScegli' }[s];
+    if (s !== 'attivo') {
+      const b = pulsante('drive', v(s === 'collego' ? 'driveCollego' : s === 'spento' ? 'drive' : 'driveAncora'), collegaDrive);
+      b.disabled = s === 'collego';
+      fila.append(b);
+    }
+    return [fila, ...(chiave ? [crea('p', ['errore', 'bloccato', 'ignoto', 'scegli'].includes(s) ? 'avviso' : '', v(chiave, { ora: drive.quando?.toLocaleTimeString(lingua, { hour: '2-digit', minute: '2-digit' }) }))] : [])];
+  }
+
   function esito(chiave, valori, male = false) {
     if (luogo !== 'villaggio') return;        // nel frattempo si è andati altrove
     nota = { chiave, valori, male };
@@ -2132,19 +2348,23 @@ const Interfaccia = (() => {
   const luoghi = {
     villaggio() {
       const carte = crea('div', 'carte villaggio'), fila = crea('div', 'fila'), da = progressi.ripartenza;
-      const torre = cartaLuogo('torre', v('torre'), [da ? v('torreScelta', { piano: da.piano }) : v('torreTesto')], '',
-        () => (!squadra.scelta ? vai('eroi') : da ? vai('torre') : entra(false)));
+      const inCorso = Regole.inCorso(stato);
+      const torre = inCorso
+        ? cartaLuogo('torre', v('riprendi'), [v('riprendiTesto', { piano: stato.piano, buff: stato.buff.length })], '', gioca)
+        : cartaLuogo('torre', v('torre'), [da ? v('torreScelta', { piano: da.piano }) : v('torreTesto')], '',
+          () => (!squadra.scelta ? vai('eroi') : da ? vai('torre') : entra(false)));
       torre.classList.add('torre');
       carte.append(
         cartaLuogo('negozio', v('negozio'), [v('negozioTesto')], '', () => vai('negozio')),
         cartaLuogo('albero', v('albero'), [v('alberoTesto')], '', () => vai('albero')),
         cartaLuogo('equip', v('equip'), [v('equipTesto')], '', () => vai('equip')), torre);
+      if (inCorso) fila.append(pulsante('abbandona', v('abbandona'), () => vai('abbandona')));
       fila.append(pulsante('personaggi', v('personaggi'), () => vai('eroi')), pulsante('azzera', v('azzera'), () => vai('azzera')));
       const file = crea('div', 'fila');
       file.append(pulsante('esporta', v('esporta'), esporta), pulsante('importa', v('importa'), () => $('file').click()));
       const righe = avviso ? [crea('p', 'avviso', v(avviso))] : [];
       if (nota) righe.push(crea('p', nota.male ? 'avviso' : 'premio', v(nota.chiave, nota.valori)));
-      apriLuogo(v('titolo'), valute(), ...righe, carte, fila, file, crea('p', '', v('fileTesto')));
+      apriLuogo(v('titolo'), valute(), ...righe, carte, fila, file, crea('p', '', v('fileTesto')), ...rigaDrive());
     },
 
     negozio() {
@@ -2227,26 +2447,37 @@ const Interfaccia = (() => {
     daUno: () => conferma('perdiBuff', { elenco: elencoBuff(progressi.ripartenza.buff) }, 'torre', () => entra(false)),
 
     sostituisci() {
-      const riassunto = p => v('contenuto', { valute: v('valute', p), nodi: p.nodi.length, nodiTotali: Object.keys(DATI.nodi).length,
-        unici: Regole.uniciPresi(p).length, uniciTotali: Regole.unici.length, buff: elencoBuff(p.ripartenza?.buff || []) });
-      const riga = (titolo, p) => { const li = crea('li'); li.append(crea('b', '', v(titolo)), crea('span', '', riassunto(p))); return li; };
-      const elenco = crea('ul', 'elenco');
-      elenco.append(riga('nelFile', daCaricare.progressi), riga('adesso', progressi));
       conferma('sostituisci', {}, 'villaggio', () => {
         applica(daCaricare);
         avviso = null;
         nota = { chiave: 'fileCaricato' };
         salva();
         vai('villaggio');
-      }, elenco);
+      }, confronto('nelFile', daCaricare));
+    },
+
+    abbandona: () => conferma('abbandona', { piano: stato.piano }, 'villaggio', () => {
+      stato = null;
+      salva();
+      vai('villaggio');
+    }),
+
+    scegliDrive() {
+      const fila = crea('div', 'fila');
+      fila.append(
+        pulsante('tieniDrive', v('tieniDrive'), () => { usaDrive(daCaricare, trovato); vai('villaggio'); }),
+        pulsante('tieniQui', v('tieniQui'), () => { segnaDrive(trovato); drive.stato = 'attivo'; vai('villaggio'); inviaDrive(); }),
+        pulsante('annulla', v('annulla'), () => { drive.stato = 'scegli'; vai('villaggio'); }));
+      apriLuogo(v('driveQuale'), crea('p', '', v('driveQualeTesto')), confronto('suDrive', daCaricare), fila);
     },
 
     azzera: () => conferma('azzera', {}, 'villaggio', () => {
       progressi = Regole.nuoviProgressi();
+      stato = null;
       avviso = null;
       salva();
       vai('villaggio');
-    }),
+    }, ...(drive.stato === 'attivo' ? [crea('p', '', v('azzeraDrive'))] : [])),
   };
 
   function anteprimaGear(id, livello) {
@@ -2258,10 +2489,23 @@ const Interfaccia = (() => {
     return v('risultato', { chi: nomeEroe(eroe), prima: v('breve', a), dopo: v('breve', b) });
   }
 
+  // Mette a confronto un salvataggio letto con quello in uso
+  function confronto(titolo, letto) {
+    const elenco = crea('ul', 'elenco');
+    for (const [nome, p, run] of [[titolo, letto.progressi, letto.run], ['adesso', progressi, stato]]) {
+      const li = crea('li');
+      li.append(crea('b', '', v(nome)), crea('span', '', v('contenuto', { valute: v('valute', p), nodi: p.nodi.length, nodiTotali: Object.keys(DATI.nodi).length,
+        unici: Regole.uniciPresi(p).length, uniciTotali: Regole.unici.length, buff: elencoBuff(p.ripartenza?.buff || []) }) +
+        (Regole.inCorso(run) ? ' ' + v('contenutoRun', { piano: run.piano }) : '')));
+      elenco.append(li);
+    }
+    return elenco;
+  }
+
   function conferma(chiave, valori, ritorno, azione, ...dettagli) {
     const fila = crea('div', 'fila');
     fila.append(pulsante('annulla', v('annulla'), () => vai(ritorno)), pulsante('conferma', v(chiave + 'Si'), azione, 'comando pericolo'));
-    apriLuogo(v(chiave === 'azzera' ? 'azzeraTitolo' : chiave), crea('p', '', v(chiave + 'Testo', valori)), ...dettagli, fila);
+    apriLuogo(v(chiave === 'azzera' || chiave === 'abbandona' ? chiave + 'Titolo' : chiave), crea('p', '', v(chiave + 'Testo', valori)), ...dettagli, fila);
   }
 
   function schermataRiepilogo() {
@@ -2323,10 +2567,13 @@ const Interfaccia = (() => {
   }
 
   function entra(daGuardiano) {
-    luogo = null;
-    document.body.classList.remove('inizio');
     stato = Regole.iniziaRun(progressi, Math.floor(Math.random() * 2 ** 31), daGuardiano);
     salva();
+    gioca();
+  }
+  function gioca() {                          // dall'inizio o dal punto in cui la run era stata salvata
+    luogo = null;
+    document.body.classList.remove('inizio');
     nuovoPiano();
   }
 
@@ -2368,7 +2615,13 @@ const Interfaccia = (() => {
     $('file').value = '';                     // così si può riscegliere lo stesso file
   });
 
+  document.addEventListener('visibilitychange', () => { if (document.hidden && drive.timer) inviaDrive(); });
+
   carica();
+  if (Drive) {
+    leggiUltimoDrive();
+    Drive.prepara().catch(() => {});          // senza rete si riprova toccando il pulsante
+  }
   document.body.classList.add('inizio');
   cambiaLingua(lingua);
   return { get stato() { return stato; }, get occupato() { return occupato; }, get progressi() { return progressi; } };
