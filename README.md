@@ -38,4 +38,3 @@ Servono solo a chi modifica il gioco e richiedono Node.js:
 
 - `node --test prove/regole.js` controlla nodi, gear, negozio, ciclo delle run e salvataggio.
 - `node prove/simula.js` gioca migliaia di run e stampa le percentuali di vittoria piano per piano e in quante run si compra tutto.
-- `PROPOSTE=1 node prove/simula.js` fa lo stesso con le modifiche ai nemici elencate in `prove/proposte.js`, che non sono nel gioco.

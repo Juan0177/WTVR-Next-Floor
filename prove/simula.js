@@ -1,5 +1,4 @@
 // Bilanciamento: node prove/simula.js [run per caso, predefinito 2000]
-//   PROPOSTE=1 node prove/simula.js   applica prima le modifiche in proposte.js, se c'è
 // Ogni percentuale è: scontri vinti / scontri iniziati a quel piano.
 const { DATI, creaRegole } = require('./carica')();
 const ULTI = 'fuocoIncrociato', r = Math.random, scegli = l => l[Math.floor(r() * l.length)];
@@ -108,7 +107,6 @@ function carriera(R, nome) {
 module.exports = { DATI, creaRegole, misura, progressi, carriera, CASI, GIOCATORI, NORMALE, META };
 if (require.main === module) {
   const n = Number(process.argv[2]) || 2000, R = creaRegole(DATI);
-  if (process.env.PROPOSTE) require('./proposte')(DATI);
   const pc = x => (Number.isNaN(x) ? '-' : Math.round(x * 100) + '%').padStart(5);
   console.log('caso'.padEnd(16) + 'giocatore ' + DATI.piani.map((_, i) => String(i + 1).padStart(5)).join(''));
   for (const [caso, p] of Object.entries(CASI(R)))
