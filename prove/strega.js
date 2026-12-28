@@ -11,7 +11,7 @@ function progressi(tratti = [], nodi = conPrecedenti('primaTu')) {
   const p = R.nuoviProgressi();
   for (const id of ['cripta', 'fucina', 'arena', 'castello']) p.completate[id] = 1;
   for (const id of Object.keys(p.vinti)) p.vinti[id] = 1;
-  return Object.assign(p, { reclute: [...RECLUTE], lacrime: Object.fromEntries(Object.keys(p.lacrime).map(id => [id, 50])), tratti: [...tratti], nodi: [...nodi] });
+  return Object.assign(p, { reclute: [...RECLUTE], provaVinta: true, lacrime: Object.fromEntries(Object.keys(p.lacrime).map(id => [id, 50])), tratti: [...tratti], nodi: [...nodi] });
 }
 // Uno scontro in cui tocca a "chi", con quei compagni e un solo nemico che regge ogni colpo (di più con "quanti")
 function scontro(chi, compagni, tratti, { nodi, quanti = 1, seme = 1 } = {}) {
@@ -202,4 +202,75 @@ test('la casa c\'è solo dopo il Castello, ci si arriva e se ne esce', () => {
 });
 test('la luce della maledizione c\'è sia al buio sia di giorno', () => {
   assert.ok(ASPETTO.luci.tinte.incanto && ASPETTO.luci.sole.incanto && fs.existsSync(path.join(__dirname, '../grafica', ASPETTO.effetti.maledizione.foglio)));
+});
+
+// --- La prova: Re e Colosso insieme, prima di poter svegliare qualcosa ---
+const senzaProva = () => Object.assign(progressi(), { provaVinta: false });
+function finisci(s, vinta) {
+  for (let i = 0; !['uscita', 'sconfitta'].includes(s.fase) && i < 3000; i++) {
+    for (const e of s.eroi) if (e.pv > 0) e.pv = vinta ? e.pvMax : 1;
+    if (vinta) for (const n of s.nemici) if (n.pv > 0) n.pv = 1;
+    if (s.fase === 'azione') R.esegui(s, DATI.personaggi[s.attore].skill[0], R.vivi(s.nemici)[0].id); else R.avanza(s);
+  }
+  return s.fase;
+}
+test('prima della prova non si sveglia niente, e il regalo della strega arriva lo stesso', () => {
+  const p = Object.assign(senzaProva(), { lacrime: { ...R.nuoviProgressi().lacrime } });
+  assert.equal(R.donoStrega(p), 2 * DATI.strega.prezzi[0]);
+  assert.equal(R.bloccoTratto(p, 'seteBattaglia'), 'prova');
+  assert.equal(R.svegliaTratto(p, 'seteBattaglia'), false);
+});
+test('la prova mette in campo i due boss, scalati sulla squadra, e chi evocano segue chi l\'ha chiamato', () => {
+  const p = senzaProva(), s = R.iniziaOmbra(p, 1, R.PROVA), forte = Object.assign(senzaProva(), { esperienza: 1000 }), t = R.iniziaOmbra(forte, 1, R.PROVA);
+  assert.deepEqual(s.nemici.map(n => n.tipo), DATI.strega.prova.capi);
+  s.nemici.forEach((n, i) => {
+    assert.equal(n.pvMax, Math.round(DATI.nemici[n.tipo].vita * s.misura[n.tipo].vita));
+    assert.ok(t.nemici[i].pvMax > n.pvMax && t.nemici[i].attacco > n.attacco, n.tipo);
+  });
+  for (let i = 0; !s.nemici.some(n => n.evocato) && i < 400; i++) {
+    for (const u of [...s.eroi, ...s.nemici]) u.pv = u.pvMax;
+    if (s.fase === 'azione') R.esegui(s, DATI.personaggi[s.attore].skill[0], s.nemici[0].id); else R.avanza(s);
+  }
+  const evocato = s.nemici.find(n => n.evocato), di = evocato.tipo === 'automa' ? 'colosso' : 're';
+  assert.equal(evocato.pvMax, Math.round(DATI.nemici[evocato.tipo].vita * s.misura[di].vita));
+});
+test('vinta apre i tratti e non dà altro, persa non toglie nulla, e una volta basta', () => {
+  const p = senzaProva(), prima = copia(p), persa = R.iniziaOmbra(p, 1, R.PROVA);
+  assert.equal(finisci(persa, false), 'sconfitta');
+  R.incassa(p, persa);
+  assert.deepEqual(p, prima);
+  const s = R.iniziaOmbra(p, 1, R.PROVA);
+  assert.equal(finisci(s, true), 'uscita');
+  R.incassa(p, s);
+  assert.deepEqual(p, { ...prima, provaVinta: true });
+  assert.equal(R.bloccoTratto(p, 'seteBattaglia'), null);
+  assert.equal(R.iniziaOmbra(p, 1, R.PROVA), null);
+  const chiusa = senzaProva();
+  chiusa.completate.castello = 0;
+  assert.equal(R.iniziaOmbra(chiusa, 1, R.PROVA), null);
+});
+test('la prova si salva e si riprende a metà; rovinata no, e un salvataggio della versione 18 si apre', () => {
+  const p = senzaProva(), s = R.iniziaOmbra(p, 5, R.PROVA);
+  for (let i = 0; i < 3 && s.fase === 'avanza'; i++) R.avanza(s);
+  const testo = R.scriviSalvataggio(p, {}, s);
+  assert.deepEqual(R.leggiSalvataggio(testo).run, copia(s));
+  for (const rovina of [r => { r.misura = null; }, r => { delete r.misura.re; }, r => { r.misura.colosso.vita = -1; }]) {
+    const v = JSON.parse(testo);
+    rovina(v.run);
+    assert.equal(R.leggiSalvataggio(JSON.stringify(v))?.run ?? null, null);
+  }
+  const vecchio = JSON.parse(R.scriviSalvataggio(progressi(['seteBattaglia']), {}, R.iniziaRun(progressi(), 4, false, 'cripta')));
+  vecchio.versione = 18;
+  delete vecchio.progressi.provaVinta; delete vecchio.run.provaVinta;
+  const letto = R.leggiSalvataggio(JSON.stringify(vecchio));
+  assert.ok(letto.run);
+  assert.deepEqual([letto.progressi.provaVinta, letto.progressi.tratti], [false, ['seteBattaglia']]);
+});
+test('la prova ha tutti i suoi testi nelle due lingue, e posti per due boss', () => {
+  for (const [lingua, testi] of Object.entries(TESTI)) {
+    assert.deepEqual(Object.keys(testi.strega.prova), Object.keys(TESTI.en.strega.prova), lingua);
+    for (const k of ['breve', 'ombra', 'regola', 'senzaBuff', 'uscita', 'uscitaTesto', 'sconfitta', 'sconfittaTesto', 'ritorna', 'riprendiTesto', 'abbandonaTesto', 'inCorso', 'inPalio', 'sfida']) assert.ok(testi.strega.prova[k], `${lingua}: ${k}`);
+    assert.equal(testi.grafica.scene.promossi.length, ASPETTO.borgo.scene.promossi.length);
+  }
+  for (const { minimo, disponi } of Object.values(ASPETTO.formati)) assert.equal(disponi(...minimo).posti.coppia.length, DATI.strega.prova.capi.length);
 });
