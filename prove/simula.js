@@ -1,5 +1,5 @@
 // Bilanciamento: node prove/simula.js [run per caso, predefinito 2000]
-// Ogni caso si gioca in due e in tre, con la Chierica. Ogni percentuale è: scontri vinti / scontri iniziati a quel piano.
+// Ogni caso si gioca in due e in tre, con la Sacerdotessa. Ogni percentuale è: scontri vinti / scontri iniziati a quel piano.
 // round: durata media degli scontri contro guardiano e Re, durata massima di uno scontro, quanti superano i 20.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
 const { DATI, creaRegole } = require('./carica')();
@@ -14,7 +14,7 @@ const caso = {
   ulti: (R, s) => (!R.bloccoUlti(s, ULTI) && r() < 0.5 ? scegli(R.bersagliValidi(s, ULTI)).id : null),
 };
 const auto = { mossa: (R, s) => R.sceltaAutomatica(s), ulti: (R, s) => R.ultiAutomatica(s)?.bersaglio };
-// Chierica solo Luce, John solo Fendente, Jane solo Freccia gelida (Freccia se mancano i punti), sempre sul nemico con meno vita
+// Sacerdotessa solo Luce, John solo Fendente, Jane solo Freccia gelida (Freccia se mancano i punti), sempre sul nemico con meno vita
 const gelo = {
   mossa(R, s) {
     const bersaglio = R.vivi(s.nemici).reduce((a, b) => (b.pv < a.pv ? b : a)).id;
@@ -101,7 +101,7 @@ function progressi(R, livello, nodi, altro = () => {}) {
   altro(p);
   return p;
 }
-// In tre: la Chierica c'è, con il gear e i nodi del caso (in due restano senza effetto)
+// In tre: la Sacerdotessa c'è, con il gear e i nodi del caso (in due restano senza effetto)
 const conChierica = p => { const q = JSON.parse(JSON.stringify(p)); q.reclute = ['chierica']; q.healer = 'chierica'; return q; };
 const indossa = (R, id) => p => { p.gear[id] = 1; R.equipaggia(p, id); };
 const CASI = R => ({
