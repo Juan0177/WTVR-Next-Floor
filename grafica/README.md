@@ -1,6 +1,6 @@
 # Next Floor in Phaser
 
-Tutto il gioco del prototipo in pixel art: un borgo visto dall'alto in cui si cammina, con negozio, casa, skill tree e abitanti, scelta del protagonista, quattro zone da 10 piani (Cripta, Fucina, Arena e Castello di vetro) con buff, riposo, guardiano e boss, la Sacerdotessa, il Guardiano di pietra, la Gladiatrice e il Fuochista. Si apre `index.html` con un doppio clic, senza server.
+Tutto il gioco del prototipo in pixel art: un borgo visto dall'alto in cui si cammina, con negozio, casa, skill tree e abitanti, scelta del protagonista, quattro zone da 10 piani (Cripta, Fucina, Arena e Castello di vetro) con buff, riposo, guardiano e boss, la Sacerdotessa, il Guardiano di pietra, la Gladiatrice, il Fuochista e l'Assassino. Si apre `index.html` con un doppio clic, senza server.
 
 Numeri, testi e regole arrivano da `prototipo/index.html`, senza differenze.
 
@@ -61,6 +61,12 @@ Quando una mossa ritarda o anticipa qualcuno, il suo ritratto scorre fino al pos
 
 Prima di usare la mossa, accanto al danno o all'aiuto previsto una freccia dice di quanti posti si sposterebbe ognuno (`spostamentiPrevisti`): rossa verso destra se indietreggia, verde verso sinistra se avanza, grigia con 0 se non scavalca nessuno. C'è anche nelle intenzioni dei nemici che ritardano.
 
+## La parata
+
+Quando un nemico colpisce chi è protetto dall'Assassino, lo scontro si ferma e compare la barra: una livella a bolla con un segno che ci scorre sopra. Un tocco ovunque, Spazio o Invio lo ferma. Sul verde la parata è perfetta, sulle due barrette d'oro è un blocco, altrove è fallita, come se non si tocca mai. x2 non accelera la barra, tranne quando para Auto.
+
+Dov'è il segno e com'è andata lo dicono le regole (`posizioneParata`, `esitoParata`, numeri in `parata` dentro `generali`); qui si giudica l'ultimo fotogramma disegnato, e se il gioco si inceppa il segno rallenta invece di saltare. Misure e colori in `parata`, dentro `aspetto.js`.
+
 ## La scelta della zona
 
 Alla porta della torre, quando c'è qualcosa da scegliere. A sinistra c'è la torre, con un piano per ogni zona aperta, dal basso; sopra continua, buia. A destra si legge che cosa c'è in quella zona e si scelgono compagni e ulti. Si entra solo con il pulsante in basso.
@@ -88,12 +94,14 @@ Alla porta della torre, quando c'è qualcosa da scegliere. A sinistra c'è la to
 | `glossario.js` | Parole sottolineate e loro spiegazione; quali sono lo dice `glossario` in `testi.js` |
 | `vita.js` | Ciò che si muove da solo nel borgo: acqua, fumo, lucciole, foglie |
 | `introduzione.js` | La scena del primo ingresso in una zona |
+| `parata.js` | La barra con cui l'Assassino para i colpi |
 | `luci.js` | La mappa delle luci a gradini |
 | `stanza.js` | Sfondo, personaggi, animazioni, effetti |
 | `mattoni.js` | Scritte, riquadri, icone e barre, usati da pannello e schermate |
 | `pannello.js` | Interfaccia dello scontro: vita, turni, intenzioni, punti, energia |
 | `schermate.js` | Pulsanti del titolo, menu, negozio, skill tree, buff e le altre pagine |
 | `salvataggio.js` | Progressi nel browser e su file |
+| `prova.js` | `?prova`: entrare subito nel Castello con l'Assassino, senza toccare i salvataggi |
 | `drive.js` | Autosave su Google Drive: quando salvare e quale salvataggio tenere |
 | `partita.js` | Passa i comandi alle regole e ne mostra gli eventi |
 | `avvio.js` | Carica le immagini, avvia Phaser, adatta il gioco alla finestra |
@@ -118,5 +126,7 @@ I personaggi e gli sfondi li disegna `node grafica/strumenti/disegna.js`; il bor
 ## Per le prove
 
 `index.html?seme=5` ripete sempre la stessa run, `index.html?lingua=it` parte in italiano.
+
+`index.html?prova` entra subito nel Castello di vetro con l'Assassino, la Sacerdotessa e tutto comprato; `?prova=pietra` porta il Guardiano di pietra, e così gli altri. Resta solo in memoria: i salvataggi veri non vengono letti né toccati, e ricaricando si ricomincia.
 
 Le lettere sono già disegnate in `lib/carattere.png`, con quanto avanza ognuna in `lib/carattere.json`: così sono uguali su ogni sistema (disegnate all'avvio, su Windows uscivano più spesse e attaccate). Se cambia il carattere o serve una lettera nuova: `node grafica/strumenti/carattere.js`, poi `genera.js`.

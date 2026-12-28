@@ -773,7 +773,7 @@ const TESTI = {
       fiammata:      { nome: 'Backdraft', testo: '{danno} damage, and its embers burn right now at x{soffia} without going out.' },
       stiletto:      { nome: 'Stiletto', testo: '{danno} damage.' },
       parata:        { nome: 'Parry', testo: 'Pick an ally or himself: he takes the next hit on them, and you try to parry it.' },
-      colpoDiGrazia: { nome: 'Finishing Touch', testo: '{danno} damage: +{percento}% for each Edge he has ({filo}/{massimoFilo}). Uses them all.' },
+      colpoDiGrazia: { nome: 'Execution', testo: '{danno} damage: +{percento}% for each Edge he has ({filo}/{massimoFilo}). Uses them all.' },
     },
     passive: {
       guardia:   { nome: 'Guard', testo: 'Takes the first hit aimed at {lei}. Recharges on his turn.',
@@ -886,7 +886,7 @@ const TESTI = {
       vetroSoffiato:  { nome: 'Blown Glass', testo: 'Each broken glass gives the most wounded ally a shield worth {percentoParte}% of the Grace maximum.' },
       taglioNetto:    { nome: 'Clean Cut', testo: '{gladiatrice}\'s critical hits out of turn break more glass: +{lastre}.' },
       vetroRovente:   { nome: 'Red-Hot Glass', testo: 'Glass doesn\'t protect enemies from embers and fire.' },
-      taglioDiamante: { nome: 'Diamond Edge', testo: 'With all the Edge {assassino} can have, Finishing Touch is a sure crit.' },
+      taglioDiamante: { nome: 'Diamond Edge', testo: 'With all the Edge {assassino} can have, Execution is a sure crit.' },
       ultiTotale:     { nome: 'Rain of Fire', testo: 'Crossfire also hits all the other enemies for x{molt} damage.' },
       vetro:          { nome: 'Glass Soul', testo: '{lui} and {lei} deal x{inflitti} damage and take x{subiti}.' },
       intesaAlta:     { nome: 'Perfect Sync', testo: 'Maximum Sync goes up to {massimo}.' },
@@ -1443,7 +1443,7 @@ const TESTI = {
       nelFile: 'Nel file', adesso: 'Adesso', contenuto: '{valute}. Skill {nodi}/{nodiTotali}, pezzi unici {unici}/{uniciTotali}. Buff salvati: {buff}.', contenutoRun: 'Run in corso al piano {piano}.',
     },
     motivi: { turno: 'Non è il suo turno', punti: 'Punti insufficienti', adesso: 'Non si può usare adesso', aTerra: '{chi} è a terra',
-              conto: 'La squadra non ha ancora perso abbastanza vita', energia: 'Energia non ancora carica', marchio: 'Nessun nemico marchiato', alleato: 'Già tutti benedetti', attivo: 'Già attivo' },
+              conto: 'La squadra ha perso ancora poca vita', energia: 'Energia non ancora carica', marchio: 'Nessun nemico marchiato', alleato: 'Già tutti benedetti', attivo: 'Già attivo' },
     stati: { aTerra: 'A terra', guardia: 'Guardia', copertura: 'Copertura', benedetto: 'Benedizione', provoca: 'Provoca', vetro: 'Vetro {lastre}', esposto: 'Esposto', granito: 'Granito', agguato: 'Agguato', raffica: 'Tocca a me', fuoriTurno: 'Fuori turno', schiena: 'Schiena', ancora: 'Agisce ancora', rischio: 'Può cadere!', marchiato: 'Marchiato', sbilanciato: 'Sbilanciato', fuoco: 'In fiamme {turni}', braci: 'Braci {braci}', protetto: 'Protetto', filo: 'Filo {filo}', calore: 'Calore {livello}', incandescente: 'Incandescente', carico: 'Carico', fase2: 'Fase 2', tu: 'Tu', sfidato: 'In sfida',
              riduzione: 'Danni subiti x{molt}' },
     ui: {

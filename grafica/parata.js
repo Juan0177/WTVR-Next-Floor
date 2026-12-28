@@ -20,10 +20,10 @@ class Parata extends Mattoni {
     return new Promise(fine => { this.fine = fine; });
   }
   tocca() { if (this.fine && !this.auto && !this.esito && this.passati >= 0) this.ferma(this.passati); }
-  // passo: millisecondi dal fotogramma prima. Se il gioco si inceppa il segno rallenta, non salta oltre l'intervallo. x2 qui non vale
+  // passo: millisecondi dal fotogramma prima. Se il gioco si inceppa il segno rallenta, non salta oltre l'intervallo. x2 vale solo quando para Auto
   scorri(passo) {
     if (!this.fine || this.esito) return;
-    this.passati += Math.min(50, passo);
+    this.passati += Math.min(50, passo) * (this.auto && this.partita.veloce ? 2 : 1);
     if (this.auto && this.auto.ms !== null && this.passati >= this.auto.ms) this.passati = this.auto.ms;
     const x = R.posizioneParata(this.barra, Math.max(0, this.passati));
     if (x === null) return this.ferma(null);

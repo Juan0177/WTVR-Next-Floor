@@ -4,7 +4,7 @@ const Prova = {
   attiva: new URLSearchParams(location.search).has('prova'),
   progressi() {
     const p = R.nuoviProgressi(), altro = new URLSearchParams(location.search).get('prova');
-    for (const id of R.regioniAperte(p).concat(Object.keys(D.regioni))) p.completate[id] = 1;
+    for (const id of Object.keys(D.regioni)) p.completate[id] = 1;
     for (const id of Object.keys(p.vinti)) p.vinti[id] = 1;
     for (const id of Object.keys(D.gear)) p.gear[id] = D.gear[id].iniziale ? D.gear[id].livelli.length : 0;
     for (const id of Object.keys(p.tempra)) p.tempra[id] = D.forgia.livelli.length;
