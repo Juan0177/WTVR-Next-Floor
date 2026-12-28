@@ -17,6 +17,7 @@ Sono tutti nell'oggetto `DATI`, all'inizio di `prototipo/index.html`:
 | Punti abilità, energia, critico, recupero tra i piani | `generali` |
 | Vita, attacco e velocità di Lui e Lei | `personaggi` |
 | Danni, costi ed effetti delle skill | `skill` |
+| Danno e costo in energia di Fuoco incrociato | `ulti` |
 | Vita, attacco, velocità e mosse dei nemici | `nemici` e `azioniNemici` |
 | Nemici di ogni piano e loro forza | `piani` |
 | Valori dei buff | `buff` |
