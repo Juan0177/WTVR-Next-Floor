@@ -471,8 +471,9 @@ class Pannello extends Mattoni {
 
     // Stati, sotto ai piedi: un'icona e il suo numero, su più righe se sono tanti. Che cosa vogliono dire si legge nella legenda
     const stati = Stati.nemico(u, p.vista).map(([id, numero]) => ({ ...ASPETTO.stati.nemici[id], numero: numero.replace('.', TESTI[p.lingua].decimale), l: 17 + (numero ? this.larga(numero) + 4 : 0) }));
+    const vivi = R.vivi(p.stato.nemici), massimo = vivi.length > 3 || (vivi.length > 2 && vivi.filter(x => D.nemici[x.tipo].capo).length > 1) ? 78 : vivi.length > 2 ? 104 : D.nemici[u.tipo].capo && !this.scena.formato.cima ? 250 : 116;   // in tanti, solo lo spazio fino al vicino
     const righe = [[]], somma = r => r.reduce((k, s) => k + s.l + 2, -2);
-    for (const s of stati) { if (righe.at(-1).length && somma([...righe.at(-1), s]) > (D.nemici[u.tipo].capo && !this.scena.formato.cima ? 250 : 116)) righe.push([]); righe.at(-1).push(s); }
+    for (const s of stati) { if (righe.at(-1).length && somma([...righe.at(-1), s]) > massimo) righe.push([]); righe.at(-1).push(s); }
     const { inquadra: [, iy], scena } = this.scena.formato, giu = Math.min(8, iy + scena - 1 - attore.casa.y - (stati.length ? righe.length * 18 : 0));   // gli stati non finiscono sotto al messaggio
     righe.forEach((r, i) => {
       const lr = somma(r);
