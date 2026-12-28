@@ -62,7 +62,7 @@ class Borgo extends Phaser.Scene {
   t(chiave, valori) { return this.partita.t('grafica.' + chiave, valori); }
   get progresso() { const { vinti } = this.partita.progressi; return this.livello > 3 ? 4 : this.livello > 1 ? 3 : vinti.re ? 2 : vinti.guardiano ? 1 : 0; }
   // La tappa del borgo, come in mappe.js: il fabbro riapre prima che il villaggio cresca ancora
-  get livello() { const { progressi } = this.partita; const v = R.livelloVillaggio(progressi); return v > 2 ? 4 : Math.max(v, R.forgiaAperta(progressi) ? 3 : 1); }
+  get livello() { const { progressi } = this.partita; const v = R.livelloVillaggio(progressi); return v > 2 ? v + 1 : Math.max(v, R.forgiaAperta(progressi) ? 3 : 1); }
 
   // --- Entrare e uscire dalla scena --------------------------------------
   mostra() {
@@ -448,7 +448,7 @@ class Borgo extends Phaser.Scene {
       }
       if (!this.rientrati) return;
       this.rientrati = false;
-      const nuova = progressi.completate.osservatorio > 0 ? 'astronoma' : progressi.completate.castello > 0 ? 'regina' : progressi.completate.arena > 0 ? 'campionessa' : this.livello > 1 ? 'colosso' : progressi.vinti.re ? 're' : progressi.vinti.guardiano ? 'guardiano' : null;
+      const nuova = progressi.completate.teatro > 0 ? 'impresario' : progressi.completate.osservatorio > 0 ? 'astronoma' : progressi.completate.castello > 0 ? 'regina' : progressi.completate.arena > 0 ? 'campionessa' : this.livello > 1 ? 'colosso' : progressi.vinti.re ? 're' : progressi.vinti.guardiano ? 'guardiano' : null;
       if (nuova && !scene.includes(nuova)) await this.duetto(nuova);
       await this.cresciuto();
     } finally { this.raccontando = false; }
@@ -474,7 +474,7 @@ class Borgo extends Phaser.Scene {
     await this.pausa(400);
     await this.battute(nome);
     p.scene.push(nome);
-    const passate = ['guardiano', 're', 'colosso', 'campionessa', 'regina', 'astronoma'];   // chi è già più avanti non torna indietro
+    const passate = ['guardiano', 're', 'colosso', 'campionessa', 'regina', 'astronoma', 'impresario'];   // chi è già più avanti non torna indietro
     p.scene.push(...passate.slice(0, Math.max(0, passate.indexOf(nome))).filter(s => !p.scene.includes(s)));
     p.salva();
   }

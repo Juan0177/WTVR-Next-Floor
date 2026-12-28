@@ -38,6 +38,7 @@ test('la musica giusta al posto giusto', () => {
   const stato = { regione: 'fucina', piano: 1, fase: 'azione' };
   assert.equal(dove(null, { stato }), 'fucina');
   assert.equal(dove('buff'), 'fucina attutita');
+  assert.equal(dove('percorso'), 'fucina attutita');
   assert.equal(dove('riposo'), 'riposo');
   partita.stanza.introduzione.regione = 'fucina';
   assert.equal(dove(null), 'introduzione');
@@ -58,7 +59,7 @@ test('la musica giusta al posto giusto', () => {
 });
 test('il borgo perde uno strumento ogni due regioni', () => {
   const quanti = v => { const { note, colpi } = Partitura.leggi('borgo', v); return new Set([...note.map(n => n.suono), ...colpi.map(c => c.tipo)]).size; };
-  assert.deepEqual([1, 2, 3].map(quanti), [5, 4, 3]);
+  assert.deepEqual([1, 2, 3, 4].map(quanti), [5, 4, 3, 2]);
 });
 test('i testi del volume ci sono in ogni lingua', () => {
   for (const { grafica } of Object.values(TESTI)) assert.equal(grafica.suono.livelli.length, Suono.LIVELLI.length);

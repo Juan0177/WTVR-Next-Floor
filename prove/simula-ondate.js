@@ -46,7 +46,7 @@ function caso(regione, nomeCaso, squadra, nome, n) {
     exp += s.esperienza - p.esperienza;
   }
   const cento = (x, r) => (x / r * 100).toFixed(0).padStart(5);
-  console.log(regione.slice(0, 8).padEnd(9) + nomeCaso.padEnd(8) + squadra.padEnd(5) + nome.padEnd(6) + ondate.map(pc).join('') +
+  console.log(regione.slice(0, 8).padEnd(9) + nomeCaso.padEnd(8) + squadra.padEnd(6) + nome.padEnd(6) + ondate.map(pc).join('') +
     `  | si ferma alla ${String(migliore.k).padStart(2)}: ${migliore.oro.toFixed(0).padStart(4)} oro ${migliore.exp.toFixed(1).padStart(5)} esp in ${migliore.round.toFixed(0).padStart(3)} round | ogni 100: ${cento(migliore.oro, migliore.round)} oro ${cento(migliore.exp, migliore.round)} esp | torre: ${cento(oro, round)} oro ${cento(exp, round)} esp, ${(4 * oro / n).toFixed(0)} oro a run`);
 }
 
@@ -54,4 +54,4 @@ const n = Number(process.argv[2]) || 1000;
 console.log(' '.repeat(28) + Array.from({ length: ULTIMA }, (_, i) => String(i + 1).padStart(5)).join(''));
 for (const regione of process.argv[3] && process.argv[3] !== 'tutte' ? [process.argv[3]] : REGIONI)
   for (const c of CASI_DI[regione] || ['arrivo', 'metà', 'tutto'])
-    for (const nome of process.argv[4]?.split(',') || ['medio', 'auto']) caso(regione, c, { cripta: 'due', fucina: 'tre' }[regione] || 'C+R', nome, n);
+    for (const nome of process.argv[4]?.split(',') || ['medio', 'auto']) caso(regione, c, { cripta: 'due', fucina: 'tre', osservatorio: 'C+R+L', teatro: 'C+R+L' }[regione] || 'C+R', nome, n);
