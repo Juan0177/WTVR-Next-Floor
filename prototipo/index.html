@@ -4394,7 +4394,7 @@ function creaRegole(D) {
   // Quanto fa critico un personaggio con la sua tempra, o con un'altra: { percento, molt }
   function criticoDi(p, eroe, livello = p.tempra[eroe]) {
     const { critico, critDanno, eccesso } = statisticheBase({ ...p, tempra: { ...p.tempra, [eroe]: livello } }, eroe), prob = G.critProbabilita + critico;
-    return { percento: Math.round(Math.min(1, prob) * 100), molt: G.critMoltiplicatore + critDanno + Math.max(0, prob - 1) * eccesso };
+    return { percento: Math.round(Math.min(1, prob) * 100), molt: Math.round((G.critMoltiplicatore + critDanno + Math.max(0, prob - 1) * eccesso) * 100) / 100 };
   }
   const prossimaTempra = (p, eroe) => (forgiaAperta(p) && disponibile(p, eroe) && D.forgia.livelli[p.tempra[eroe]]) || null;
   function tempra(p, eroe) {
@@ -4417,7 +4417,7 @@ function creaRegole(D) {
     p.oro -= D.forgia.sovratempra.prezzo;
     return true;
   }
-  const valoriSovratempra = () => ({ prezzo: D.forgia.sovratempra.prezzo, percento: Math.round(D.forgia.sovratempra.cambio * 100) });
+  const valoriSovratempra = () => ({ prezzo: D.forgia.sovratempra.prezzo, percento: D.forgia.sovratempra.cambio });
 
   // --- Effetti dei critici ---
   const EC = D.effettiCritici, effettiAperti = p => p.completate[EC.dopo] > 0;

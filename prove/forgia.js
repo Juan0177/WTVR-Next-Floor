@@ -172,6 +172,12 @@ test('sovratempra: la scheda e il fabbro contano il critico fisso oltre il 100%'
   const troppo = creaRegole({ ...DATI, generali: { ...G, critProbabilita: 0.6 } });
   vicino(troppo.criticoDi({ ...p, sovratempra: ['lui'] }, 'lui').molt - troppo.criticoDi(p, 'lui').molt, 0.2 * sovratempra.cambio);
   assert.equal(troppo.criticoDi({ ...p, sovratempra: ['lui'] }, 'lui').percento, 100);
+  const nodi = Object.keys(DATI.nodi);
+  for (const e of Object.keys(DATI.personaggi)) assert.ok(String(R.criticoDi({ ...p, nodi }, e).molt).length <= 4);   // niente x2.4000000000000004
+});
+
+test('sovratempra: il testo dice quanto danno critico dà ogni 1% in più', () => {
+  assert.equal(TESTI.it.villaggio.sovratempraTesto.replace('{percento}', R.valoriSovratempra().percento).slice(0, 60), `Ogni 1% di critico oltre il 100% diventa +${sovratempra.cambio}% di danno critico`.slice(0, 60));
 });
 
 test('sovratempra: entra nella run, resta nel salvataggio, e i salvataggi della versione 25 si leggono', () => {
