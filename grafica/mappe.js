@@ -199,7 +199,7 @@ const MAPPE = {
     ],
     gente: [],
     azioni: [
-      { x: 7, y: 2, apri: 'equip' }, { x: 8, y: 2, apri: 'equip' }, { x: 9, y: 2, apri: 'eroi' },
+      { x: 7, y: 2, apri: 'eroi' }, { x: 8, y: 2, apri: 'eroi' }, { x: 9, y: 2, apri: 'eroi' },
       { x: 7, y: 5, apri: 'diario' }, { x: 8, y: 5, apri: 'diario' },
       ...[[0, 2], [0, 3], [2, 2], [2, 3]].map(([x, y]) => ({ x, y, dico: 'letto' })), { x: 4, y: 2, dico: 'camino' }, { x: 5, y: 2, dico: 'camino' },
     ],
