@@ -14,7 +14,7 @@ Sono tutti nell'oggetto `DATI`, all'inizio di `prototipo/index.html`:
 
 | Cosa | Dove |
 | --- | --- |
-| Punti abilità, critico, recupero tra i piani | `generali` |
+| Punti abilità, energia, critico, recupero tra i piani | `generali` |
 | Vita, attacco e velocità di Lui e Lei | `personaggi` |
 | Danni, costi ed effetti delle skill | `skill` |
 | Vita, attacco, velocità e mosse dei nemici | `nemici` e `azioniNemici` |
