@@ -1,6 +1,6 @@
 // Disegna in grafica/segnaposto/ le mappe di mappe.js e chi ci cammina. Uso: node grafica/strumenti/disegna-borgo.js
 // Ogni mappa diventa due immagini: il terreno e ciò che sta sopra a chi passa dietro (tetti, chiome).
-const fs = require('fs'), path = require('path'), Tela = require('./tela.js'), { MAPPE, mappaDi, disegnoDi, FRUTTI, CASELLA: Q } = require('../mappe.js'), ASPETTO = require('../aspetto.js'), VESTITI = require('./vestiti.js');
+const fs = require('fs'), path = require('path'), Tela = require('./tela.js'), { MAPPE, FILE_TOMBE, mappaDi, disegnoDi, FRUTTI, CASELLA: Q } = require('../mappe.js'), ASPETTO = require('../aspetto.js'), VESTITI = require('./vestiti.js');
 const salva = (nome, tela) => fs.writeFileSync(path.join(__dirname, '../segnaposto', nome + '.png'), tela.png());
 const NERO = '#14111c';
 let seme = 5;
@@ -234,6 +234,9 @@ const OGGETTI = {
   botte(t, x, y) { t.pezzo(NERO, q => { q.rett(x + 3, y - 14, 10, 13, '#a4704a'); q.rett(x + 2, y - 11, 12, 7, '#a4704a'); q.rett(x + 2, y - 11, 12, 1, '#6a6e89'); q.rett(x + 2, y - 5, 12, 1, '#6a6e89'); q.ellisse(x + 7.5, y - 14, 4, 1, '#c98f62'); }); },
   cassa(t, x, y) { t.pezzo(NERO, q => { q.rett(x + 2, y - 14, 12, 13, '#b48c5e'); q.rett(x + 2, y - 14, 12, 3, '#d8b484'); q.rett(x + 2, y - 7, 12, 1, '#8a6640'); q.rett(x + 7, y - 11, 2, 10, '#8a6640'); }); },
   ceppo(t, x, y) { t.pezzo(NERO, q => { q.rett(x + 3, y - 8, 10, 7, '#8a6040'); q.ellisse(x + 7.5, y - 8, 5, 3, '#d8b484'); }); t.ellisse(x + 7.5, y - 8, 2, 1, '#a4774a'); t.pezzo(NERO, q => { q.linea(x + 8, y - 9, x + 13, y - 16, '#7a5638', 1); q.rett(x + 6, y - 12, 4, 4, '#b4bbcb'); }); },
+  lanterna(t, x, y) { t.pezzo(NERO, q => { q.rett(x + 7, y - 20, 2, 19, '#3d4058'); q.rett(x + 4, y - 2, 8, 2, '#3d4058'); q.rett(x + 4, y - 28, 8, 9, '#a9c8ff'); q.rett(x + 3, y - 30, 10, 2, '#3d4058'); q.rett(x + 3, y - 19, 10, 1, '#3d4058'); }); t.rett(x + 6, y - 26, 4, 5, '#eef5ff'); },
+  // Due pietre piccole, senza nome
+  lapidi(t, x, y) { for (const [dx, h] of [[0, 11], [9, 9]]) { t.pezzo(NERO, q => { q.rett(x + dx, y - h, 7, h - 1, '#8a8fa8'); q.rett(x + dx + 1, y - h - 1, 5, 1, '#8a8fa8'); q.rett(x + dx, y - h, 1, h - 1, '#b9bed2'); }); t.rett(x + dx + 2, y - h + 3, 3, 1, '#737890'); } for (const [a, b, c] of [[1, 2, '#f0dcae'], [4, 1, '#e07a6a'], [10, 2, '#e07a6a'], [13, 1, '#f0dcae']]) t.rett(x + a, y - b, 2, 2, c); },
   sasso(t, x, y) { t.pezzo(NERO, q => { q.poligono([[x + 1, y - 1], [x + 3, y - 9], [x + 9, y - 11], [x + 14, y - 6], [x + 15, y - 1]], '#8a8fa8'); q.linea(x + 5, y - 8, x + 9, y - 10, '#b9bed2', 2); }); },
 
   scaffale(t, x, y, l, a, { merce }) {
@@ -271,10 +274,10 @@ for (const nome of Object.keys(MAPPE)) for (let livello = 1; livello <= (MAPPE[n
   const lettera = (x, y) => m.terreno[y]?.[x];
   m.terreno.forEach((r, y) => [...r].forEach((c, x) => {
     const base = c === '#' ? '.' : c;
-    TERRENI[base === ':' && livello > 3 ? 'lastrico' : base](sotto, x * Q, y * Q, (dx, dy) => { const v = lettera(x + dx, y + dy); return v === undefined || v === c; });
+    TERRENI[base === ':' && (livello > 3 || m.lastricato) ? 'lastrico' : base](sotto, x * Q, y * Q, (dx, dy) => { const v = lettera(x + dx, y + dy); return v === undefined || v === c; });
   }));
   // Dall'alto in basso, così chi sta più vicino copre chi sta dietro
-  const cose = m.oggetti.map(o => ({ riga: o.y, x: o.x, primo: o.y - o.a + 1, l: o.l, disegna: t => OGGETTI[o.tipo](t, o.x * Q, (o.y + 1) * Q, o.l, o.a, o, livello) }));
+  const cose = m.oggetti.filter(o => !o.cambia).map(o => ({ riga: o.y, x: o.x, primo: o.y - o.a + 1, l: o.l, disegna: t => OGGETTI[o.tipo](t, o.x * Q, (o.y + 1) * Q, o.l, o.a, o, livello) }));
   m.terreno.forEach((r, y) => [...r].forEach((c, x) => { if (c === '#') cose.push({ riga: y, x, primo: y, l: 1, disegna: t => abete(t, x * Q, y * Q) }); }));
   for (const o of cose.sort((a, b) => a.riga - b.riga || a.x - b.x)) {
     const t = new Tela(L, A);
@@ -289,6 +292,68 @@ for (const nome of Object.keys(MAPPE)) for (let livello = 1; livello <= (MAPPE[n
   salva(disegnoDi(nome, livello), sotto);
   salva(disegnoDi(nome, livello) + '-sopra', sopra);
 }
+
+/* --- Ciò che cambia durante la partita: disegni a parte, prima e dopo. La base sta in fondo, al centro ------ */
+// Secco finché non si parla con il becchino, poi del colore delle ombre
+function alberoSecco(fiorito) {
+  const t = new Tela(64, 72), c = 31.5, y = 71, [scuro, medio, chiaro] = fiorito ? ['#4f6fc4', '#86a8f4', '#d4e4ff'] : ['#574c4a', '#6f625c', '#857870'], legno = fiorito ? '#8d95bc' : '#6a5f66', luce = fiorito ? '#c4cdf0' : '#8a7e84';
+  t.pezzo(NERO, q => {
+    q.poligono([[c - 5, y - 1], [c - 3, y - 22], [c - 15, y - 38], [c - 11, y - 40], [c, y - 28], [c + 12, y - 42], [c + 16, y - 39], [c + 4, y - 20], [c + 6, y - 1]], legno);
+    q.poligono([[c - 9, y], [c - 4, y - 5], [c + 5, y - 5], [c + 10, y]], legno);
+    q.linea(c - 2, y - 3, c - 1, y - 24, luce, 2);
+  });
+  for (const [dx, dy, r] of [[-17, -42, 10], [17, -44, 11], [0, -53, 14], [-10, -52, 11], [11, -55, 11]]) t.pezzo(NERO, q => q.ellisse(c + dx, y + dy, r, r * 0.75, scuro));
+  for (const [dx, dy, r] of [[-17, -42, 10], [17, -44, 11], [0, -53, 14], [-10, -52, 11], [11, -55, 11]]) t.ellisse(c + dx, y + dy, r - 1, r * 0.75 - 1, scuro);
+  for (const [dx, dy, r] of [[-18, -45, 6], [16, -48, 7], [-4, -59, 9], [10, -60, 5]]) t.ellisse(c + dx, y + dy, r, r * 0.55, medio);
+  for (const [dx, dy] of [[-22, -46], [-15, -49], [-8, -62], [1, -60], [13, -51], [21, -47], [-2, -47], [9, -44], [-12, -38], [18, -38]]) t.rett(c + dx, y + dy, fiorito ? 3 : 2, 2, chiaro);
+  if (fiorito) for (const [dx, dy] of [[-14, -2], [12, -1], [-20, 0], [18, -3]]) t.rett(c + dx, y + dy, 2, 1, chiaro);
+  return t;
+}
+// Sulle lapidi c'è chi vi è sepolto; pietra: colore, ombra e luce, uno stile per zona
+const PIETRE = { cripta: ['#8e93b4', '#646988', '#c0c5e0'], fucina: ['#6b5a62', '#47393f', '#a4848a'], arena: ['#c8a874', '#94784c', '#ecd6a4'], castello: ['#8fc4d4', '#5a8ea6', '#d8f4fa'], osservatorio: ['#5a68a8', '#3a4478', '#9aacec'] };
+const STEMMI = {
+  guardiano(q, x, y) { q.rett(x - 4, y - 4, 9, 6, '#eee8d4'); q.rett(x - 3, y - 5, 7, 1, '#eee8d4'); q.rett(x - 2, y + 2, 5, 2, '#eee8d4'); q.rett(x - 3, y - 2, 2, 2, NERO); q.rett(x + 2, y - 2, 2, 2, NERO); q.rett(x, y + 2, 1, 2, NERO); },
+  re(q, x, y) { q.rett(x - 6, y + 1, 13, 3, '#ffd27a'); for (const [dx, h] of [[-6, 6], [-1, 8], [4, 6]]) q.rett(x + dx, y + 1 - h, 3, h, '#ffd27a'); q.rett(x, y + 2, 1, 1, '#c0392b'); q.rett(x - 4, y + 2, 1, 1, '#c0392b'); q.rett(x + 4, y + 2, 1, 1, '#c0392b'); },
+  capomastro(q, x, y) { q.rett(x, y - 2, 2, 8, '#c98f62'); q.rett(x - 4, y - 5, 10, 4, '#d4d8e6'); },
+  colosso(q, x, y) { for (const [a, b] of [[-1, -7], [-1, 5], [-7, -1], [5, -1], [-5, -5], [3, -5], [-5, 3], [3, 3]]) q.rett(x + a, y + b, 3, 3, '#f08a3c'); q.ellisse(x, y, 5, 5, '#f08a3c'); q.ellisse(x, y, 2, 2, '#ffe08a'); },
+  beniamino(q, x, y) { q.ellisse(x, y - 1, 4, 3, '#c0392b'); q.rett(x - 3, y - 3, 2, 1, '#f0a090'); q.rett(x, y + 2, 1, 4, '#4f8a58'); q.rett(x + 1, y + 3, 3, 2, '#4f8a58'); },
+  campionessa(q, x, y) { q.rett(x - 4, y - 6, 9, 6, '#ffe08a'); q.rett(x - 6, y - 5, 2, 3, '#ffe08a'); q.rett(x + 5, y - 5, 2, 3, '#ffe08a'); q.rett(x - 2, y, 5, 2, '#ffe08a'); q.rett(x, y + 2, 1, 2, '#ffe08a'); q.rett(x - 3, y + 4, 7, 2, '#ffe08a'); q.rett(x - 2, y - 5, 1, 4, '#ffffff'); },
+  mastro(q, x, y) { q.rett(x - 1, y - 6, 3, 4, '#f4fdff'); q.ellisse(x, y + 1, 4, 4, '#f4fdff'); q.ellisse(x, y + 2, 3, 2, '#e88aa8'); },
+  regina(q, x, y) { q.poligono([[x, y - 8], [x + 4, y - 2], [x, y + 6], [x - 4, y - 2]], '#f4a6c4'); q.poligono([[x - 7, y - 3], [x - 5, y], [x - 7, y + 4], [x - 9, y]], '#ffffff'); q.poligono([[x + 7, y - 3], [x + 9, y], [x + 7, y + 4], [x + 5, y]], '#ffffff'); q.rett(x - 1, y - 5, 1, 6, '#ffffff'); },
+  orologiaio(q, x, y) { q.ellisse(x, y, 5, 5, '#ffe08a'); q.ellisse(x, y, 4, 4, '#fff8e0'); q.rett(x, y - 3, 1, 4, NERO); q.rett(x, y, 3, 1, NERO); },
+  astronoma(q, x, y) { q.poligono([[x, y - 8], [x + 2, y - 2], [x + 8, y], [x + 2, y + 2], [x, y + 8], [x - 2, y + 2], [x - 8, y], [x - 2, y - 2]], '#ffd45a'); q.rett(x - 1, y - 1, 3, 3, '#ffffff'); },
+};
+// capo: di chi è; senza, è una tomba chiusa. Quella dei boss è più grande
+function tomba(boss, capo, regione) {
+  const l = boss ? 48 : 32, t = new Tela(l + 8, boss ? 64 : 52), x = 4, y = t.a - 1, c = t.l / 2, [pietra, ombra, luce] = capo ? PIETRE[regione] : ['#6c7089', '#4d516b', '#8a8fa8'];
+  const m = boss ? 15 : 11, cima = boss ? 60 : 47, base = 25;   // mezza larghezza della lapide, dove finisce e dove poggia
+  t.pezzo(NERO, q => {
+    q.ellisse(c - 0.5, y - cima + m * 0.8, m, m * 0.8, pietra); q.rett(c - m, y - cima + m * 0.8, m * 2, cima - m * 0.8 - base, pietra);
+    q.rett(c - m, y - cima + m * 0.8, 2, cima - m * 0.8 - base, luce); q.rett(c + m - 3, y - cima + m * 0.8, 3, cima - m * 0.8 - base, ombra);
+  });
+  if (boss) for (const s of [-1, 1]) { const X = s < 0 ? x + 1 : x + l - 7; t.pezzo(NERO, q => { q.rett(X, y - 44, 6, 21, pietra); q.rett(X, y - 44, 1, 21, luce); q.rett(X - 1, y - 47, 8, 4, luce); }); }   // due colonne
+  t.pezzo(NERO, q => { q.rett(x, y - 25, l, 24, ombra); q.rett(x, y - 25, l, 2, luce); });   // il bordo della fossa
+  if (capo) {
+    t.rett(x + 4, y - 21, l - 8, 17, '#0e1020');
+    t.rett(x + 4, y - 9, l - 8, 5, '#3f5fae'); t.rett(x + 7, y - 7, l - 14, 3, '#86b0ff');
+    for (const [dx, h] of [[8, 5], [l / 2 - 1, 8], [l - 11, 4]]) { t.rett(x + dx, y - 9 - h, 2, h, '#86b0ff'); t.rett(x + dx, y - 11 - h, 2, 1, '#dce8ff'); }
+    t.pezzo(NERO, q => { q.poligono([[x + l - 9, y - 23], [x + l + 2, y - 20], [x + l + 2, y - 3], [x + l - 9, y - 6]], pietra); q.linea(x + l - 9, y - 23, x + l + 1, y - 20, luce); });   // il coperchio scostato
+    t.pezzo(NERO, q => STEMMI[capo](q, Math.floor(c), y - cima + (boss ? 18 : 12)));
+  } else {
+    t.pezzo(NERO, q => { q.rett(x + 3, y - 22, l - 6, 19, pietra); q.rett(x + 3, y - 22, l - 6, 1, luce); q.rett(x + 3, y - 5, l - 6, 2, ombra); });
+    const catena = (x0, y0, x1, y1) => { const n = Math.round(Math.hypot(x1 - x0, y1 - y0) / 3); for (let i = 0; i <= n; i++) t.rett(x0 + (x1 - x0) * i / n - 1, y0 + (y1 - y0) * i / n - 1, 3, 2, i % 2 ? '#3a3d52' : '#a9aec6'); };
+    catena(x + 4, y - 20, x + l - 5, y - 5); catena(x + l - 5, y - 20, x + 4, y - 5);
+    t.pezzo(NERO, q => { q.rett(c - 3, y - 17, 6, 3, '#a9aec6'); q.rett(c - 4, y - 14, 8, 7, '#b8893c'); }); t.rett(c - 1, y - 12, 2, 3, NERO);
+    t.rett(c - 5, y - cima + 16, 10, 2, ombra); t.rett(c - 4, y - cima + 20, 8, 1, ombra);   // il nome non c'è ancora
+    for (const [dx, h] of [[1, 5], [3, 3], [l - 4, 5], [l - 2, 3]]) t.rett(x + dx, y - h, 1, h, '#4f7a55');
+  }
+  return t;
+}
+salva('albero-secco', alberoSecco(false));
+salva('albero-ombre', alberoSecco(true));
+salva('tomba-chiusa', tomba(false));
+salva('tomba-chiusa-boss', tomba(true));
+FILE_TOMBE.forEach(([guardiano, boss], i) => { const regione = Object.keys(PIETRE)[i]; salva('tomba-' + guardiano, tomba(false, guardiano, regione)); salva('tomba-' + boss, tomba(true, boss, regione)); });
 
 /* --- Chi cammina: 16x24, tre righe (giù, su, di lato verso destra) per tre passi (fermo, un piede, l'altro) --- */
 const GENTE = {
@@ -315,6 +380,8 @@ const GENTE = {
   // Arrivano con la città ricca. liuto e flauto si vedono solo da davanti
   liutaia:      { pelle: '#c98a5e', capelli: '#2c2430', luce: '#54466a', veste: '#7a5fe0', ombra: '#4e3a9a', gambe: '#4e3a9a', cinta: '#ffd27a', lunghi: true, gonna: true, strumento: 'liuto' },
   flautista:    { pelle: '#f0c49c', capelli: '#b8742e', luce: '#dca050', veste: '#3f8a58', ombra: '#285c3a', gambe: '#3b3a50', cinta: '#ffd27a', cappello: '#3f8a58', strumento: 'flauto' },
+  // Ha scavato una tomba per ogni boss
+  becchino:     { pelle: '#d8c4b4', capelli: '#8a8d9e', luce: '#b3b8c8', veste: '#4a4660', ombra: '#312e44', gambe: '#2c2a3a', cinta: '#a4774a', baffi: '#8a8d9e', cappello: '#38344a', strumento: 'pala' },
   signora:      { pelle: '#edbb92', capelli: '#d8d8dc', luce: '#ffffff', veste: '#c84a7a', ombra: '#8c2e54', gambe: '#8c2e54', cinta: '#ffe08a', lunghi: true, gonna: true, cappello: '#ffe08a' },
 };
 function passante(s, lato, passo) {
@@ -371,6 +438,7 @@ function passante(s, lato, passo) {
   if (s.cappuccio) t.pezzo(NERO, q => { q.rett(4, h - 1, 8, 3, s.cappuccio); q.rett(2, h + 1, fianco ? 5 : 2, 10, s.cappuccio); if (!fianco) q.rett(12, h + 1, 2, 10, s.cappuccio); if (dietro) q.rett(3, h, 10, 11, s.cappuccio); });
   if (s.strumento === 'liuto' && !dietro) t.pezzo(NERO, q => { q.ellisse(7, b + 4, 3, 2, '#c98f4a'); q.rett(10, b + 1, 4, 1, '#7a5638'); });
   if (s.strumento === 'flauto' && !dietro) t.pezzo(NERO, q => q.rett(fianco ? 11 : 8, h + 9, fianco ? 4 : 7, 1, '#e8dcc0'));
+  if (s.strumento === 'pala') t.pezzo(NERO, q => { const x = fianco ? 12 : dietro ? 1 : 13; q.rett(x, h + 6, 1, 13, '#a4774a'); q.rett(x - 1, h + 18, 3, 4, '#b4bbcb'); });
   if (s.berretto) t.pezzo(NERO, q => { q.rett(4, h - 1, 8, 4, s.berretto); q.rett(5, h - 1, 5, 1, '#ff9a80'); if (!dietro) q.rett(fianco ? 9 : 3, h + 3, fianco ? 6 : 10, 1, '#ffffff'); });
   return t;
 }
