@@ -232,6 +232,9 @@ test('nodi: sbilancia, terza risposta, muro e lame, improvvisata, alla ribalta',
   const c = scontro({ compagni: ['chierica', 'gladiatrice'], nodi });
   Object.assign(c.gladiatrice, { agguato: 1 });
   assert.equal(colpisci(c.s, c.n, 'lui', 40).prevista.danno, Math.round(40 * (1 - agguato.smorza)), 'senza Rocco resta quello di Agguato');
+  const descritto = s => { const { percento, compagno, colpi } = R.valoriSkill(s, 'gladiatrice', 'agguato'); return [percento, compagno, colpi]; };
+  assert.deepEqual(descritto(s), [DATI.nodi.spallaDura.smorza * 100, 'pietra', agguato.apposta], 'la descrizione dice chi protegge e quanto toglie davvero');
+  assert.deepEqual(descritto(c.s), [agguato.smorza * 100, 'lui', agguato.apposta]);
 });
 
 test('salvataggio della versione 10: squadra e run restano quelle, lei arriva subito a chi ha già vinto', () => {
