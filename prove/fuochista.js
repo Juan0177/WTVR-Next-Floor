@@ -131,10 +131,33 @@ test('le braci indeboliscono di più i colpi contro tutti e quelli forti; con il
   };
   const conRocco = ['pietra', 'fuochista'];
   try {
-    for (const compagni of [undefined, conRocco]) { prova('attacco', braci.fiacca, compagni); prova('lancioSchegge', braci.fiaccaTutti, compagni); }
+    for (const compagni of [undefined, conRocco]) { prova('attacco', braci.fiacca, compagni); prova('lancioSchegge', compagni ? DATI.sinergie.pietraRovente.fiaccaTutti : braci.fiaccaTutti, compagni); }
     prova('duello', braci.fiaccaForti);
     prova('duello', 0, conRocco);
     prova('duello', braci.fiaccaForti, conRocco, true);
+    prova('lancioSchegge', braci.fiaccaTutti, conRocco, true);
+  } finally { schema.splice(0, schema.length, ...prima); }
+});
+
+test('Pietra rovente: chi colpisce Rocco si prende una brace, anche con un colpo contro tutti; serve che siano in piedi tutti e due', () => {
+  const { schema } = DATI.nemici.scheletro, prima = schema.slice(), { braci } = DATI.sinergie.pietraRovente;
+  const prova = (azione, chi, attese, { compagni = ['pietra', 'fuochista'], cade } = {}) => {
+    const { s, n } = scontro({ compagni });
+    s.nemici = [n]; n.braci = 0;
+    for (const e of s.eroi) e.pv = e.pvMax = 5000;
+    if (cade) R.unita(s, cade).pv = 0;
+    schema.splice(0, schema.length, azione);
+    agisci(s, n, 40, chi);
+    assert.equal(n.braci, attese, `${azione} su ${chi}, a terra: ${cade}`);
+  };
+  try {
+    prova('attacco', 'pietra', braci);
+    prova('lancioSchegge', 'lui', braci);
+    prova('attacco', 'lui', 0);
+    prova('attacco', 'pietra', 0, { cade: 'fuochista' });
+    prova('lancioSchegge', 'lui', 0, { cade: 'pietra' });
+    prova('lancioSchegge', 'lui', 0, { compagni: ['chierica', 'fuochista'] });
+    prova('attacco', 'pietra', 0, { compagni: ['pietra', 'gladiatrice'] });
   } finally { schema.splice(0, schema.length, ...prima); }
 });
 

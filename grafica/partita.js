@@ -550,7 +550,7 @@ class Partita {
   }
   ev_esitoParata(ev) {
     const e = this.attore(ev.id), n = this.attore(ev.contro);
-    this.dico(() => this.t({ perfetta: 'ui.perfetta', blocco: 'ui.bloccoParata', fallita: 'ui.fallita' }[ev.esito], { chi: this.nome(ev.id) }));
+    this.dico(() => this.t(ev.riparo ? `ui.${ev.esito}Tutti` : { perfetta: 'ui.perfetta', blocco: 'ui.bloccoParata', fallita: 'ui.fallita' }[ev.esito], { chi: this.nome(ev.id) }));
     if (ev.esito === 'fallita') return this.stanza.pausa(D.tempi.stato);
     this.stanza.luci.lampo(e.x + 12, e.petto.y, ASPETTO.luci[ev.esito === 'perfetta' ? 'colpoForte' : 'colpo'], 'fredda', 420);
     this.stanza.effetto(ev.esito === 'perfetta' ? 'scintille' : 'scudo', ev.esito === 'perfetta' ? e.x + 18 : e.x, ev.esito === 'perfetta' ? e.petto.y : e.y - 26);

@@ -65,6 +65,8 @@ Prima di usare la mossa, accanto al danno o all'aiuto previsto una freccia dice 
 
 Quando un nemico colpisce chi è protetto dall'Assassino, lo scontro si ferma e compare la barra: una livella a bolla con un segno che ci scorre sopra. Un tocco ovunque, Spazio o Invio lo ferma. Sul verde la parata è perfetta, sulle due barrette d'oro è un blocco, altrove è fallita, come se non si tocca mai. x2 non accelera la barra, tranne quando para Auto.
 
+Con il Guardiano di pietra in piedi, una parata riuscita contro un colpo che prende tutti ripara tutta la squadra (`dietroRoccia` in `sinergie`, dentro `DATI`). Le sinergie della squadra scelta si leggono alla porta della torre e nei kit dei personaggi.
+
 Dov'è il segno e com'è andata lo dicono le regole (`posizioneParata`, `esitoParata`, numeri in `parata` dentro `generali`); qui si giudica l'ultimo fotogramma disegnato, e se il gioco si inceppa il segno rallenta invece di saltare. Misure e colori in `parata`, dentro `aspetto.js`.
 
 ## La scelta della zona

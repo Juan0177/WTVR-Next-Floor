@@ -41,6 +41,7 @@ Sono tutti nell'oggetto `DATI`, all'inizio di `prototipo/index.html`:
 | Il conto, la ulti dell'Assassino: danni per ogni 1% di vita persa dalla squadra, minimo per usarla, tetto | `ilConto` in `ulti`; chi alza il cambio o toglie il tetto è in `nodi` |
 | Parata: velocità della barra, larghezza dell'intervallo e delle barrette, come si divide il colpo, quanto è bravo Auto | `parata` in `generali` |
 | Braci del Fuochista: quante ne porta un nemico, quanto bruciano, quanto indeboliscono i colpi normali, contro tutti e forti di chi le ha addosso | `braci` in `generali`; quante ne accende ogni mossa è in `skill`, `passive` e `ulti` |
+| Sinergie tra due compagni, che valgono solo se sono in squadra insieme: Pietra rovente (Guardiano di pietra e Fuochista) e Dietro la roccia (Guardiano di pietra e Assassino) | `sinergie` |
 | Vita, attacco, velocità, mosse e seconda fase dei nemici | `nemici` e `azioniNemici` |
 | Gruppi di nemici che possono uscire a ogni piano e loro forza, oro dei piani | `regioni` |
 | Calore dei nemici della Fucina | `caloreDanno`, `caloreMassimo` e `incandescente` in `generali`, `scalda` in `nemici` |
