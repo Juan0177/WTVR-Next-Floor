@@ -129,6 +129,7 @@ class Partita {
     stanza.ambiente(stato.regione, stato.piano);
     for (const u of [...stato.eroi, ...stato.nemici]) this.vista.set(u.id, { ...u });
     for (const u of stato.eroi) stanza.entra(u, 'eroi');
+    if (stato.trono) { this.vista.set(stato.trono.id, { ...stato.trono, pv: 0 }); stanza.siedi(stato.trono); }
     const quanti = stato.nemici.filter(n => !n.evocato).length;
     for (const n of stato.nemici) if (n.pv > 0) stanza.entra(n, this.gruppoDi(n, quanti));
     this.detto = () => '';
@@ -148,7 +149,7 @@ class Partita {
     this.occupato = false;
     this.ciclo();
   }
-  gruppoDi(n, quanti) { return n.evocato ? 'evocati' : D.nemici[n.tipo].capo ? 'capo' : quanti; }
+  gruppoDi(n, quanti) { return D.nemici[n.tipo].capo ? 'capo' : n.evocato ? 'evocati' : quanti; }
 
   // --- Testi -----------------------------------------------------------
   nomeEroe(id) { return this.squadra.nomi[id].trim() || TESTI[this.lingua].personaggi[id].nome; }
@@ -196,8 +197,8 @@ class Partita {
   aiuti() {
     const mossa = (this.mioTurno || this.staMirando) && this.mostrata;
     if (!mossa) return new Map();
-    const mirabile = mossaDi(mossa).bersaglio === 'alleato', schegge = R.rimbalzo(this.stato, mossa, R.bersagliValidi(this.stato, mossa));
-    if (schegge.length) return new Map(schegge.map(x => [x.id, { mirabile: false, male: true, testo: this.t('ui.schegge', x) }]));   // il vetro le rimanda a chi colpisce
+    const mirabile = mossaDi(mossa).bersaglio === 'alleato', validi = R.bersagliValidi(this.stato, mossa), schegge = [...R.rimbalzo(this.stato, mossa, validi), ...R.riverberoPrevisto(this.stato, mossa, validi)];
+    if (schegge.length) return new Map(schegge.map(x => [x.id, { mirabile: false, male: true, testo: this.t('ui.schegge', x) }]));   // il vetro le rimanda a chi colpisce, uno scudo di luce a tutti
     return new Map(R.previstoAlleati(this.stato, mossa).map(x => [x.id, { mirabile,
       testo: x.percento ? this.t('ui.benedice', x) : x.cura || x.scudo ? this.t(!x.scudo ? 'ui.soloCura' : x.cura ? 'ui.curaScudo' : 'ui.soloScudo', x) : '' }]));
   }
@@ -428,7 +429,7 @@ class Partita {
       for (const a of altri) { this.stanza.luci.lampo(a.x, a.petto.y, ASPETTO.luci.colpo, 'rossa', 450); this.stanza.effetto('vampata', a.x, a.y - 26); }
       return this.stanza.pausa(D.tempi.azione);
     }
-    if (D.azioniNemici[ev.azione].tipo === 'salda') {    // il vetro torna: dove, lo dicono gli eventi che seguono
+    if (D.azioniNemici[ev.azione].tipo === 'salda') {    // il vetro, o lo scudo, torna: dove, lo dicono gli eventi che seguono
       await this.attore(ev.id).attacca();
       return this.stanza.pausa(D.tempi.stato);
     }
@@ -489,6 +490,76 @@ class Partita {
     this.pannello.disegna();
     return this.stanza.pausa(D.tempi.stato);
   }
+  // Gli scudi di luce: reggono, si rompono, tornano su. Se reggono a un colpo forte, la luce brucia tutto il party
+  ev_scudoRegge(ev) {
+    const b = this.attore(ev.id);
+    this.dico(() => this.t('ui.reggeScudo', { chi: this.nome(ev.id) }));
+    this.stanza.effetto('scudoSu', b.x, b.petto.y);
+    this.pannello.disegna();
+    return this.stanza.pausa(D.tempi.stato * 1.5);
+  }
+  ev_scudoRotto(ev) {
+    const b = this.attore(ev.id);
+    this.dico(() => this.t('ui.rompeScudo', { chi: this.nome(ev.id) }));
+    this.stanza.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpoForte, 'calda', 500);
+    this.stanza.effetto('scudoRotto', b.x, b.petto.y);
+    this.stanza.scossa(6);
+    this.pannello.disegna();
+    return this.stanza.pausa(D.tempi.azione);
+  }
+  ev_scudoRialzato(ev) {
+    const b = this.attore(ev.id);
+    this.dico(() => this.t('ui.rialzaScudo', { chi: this.nome(ev.id) }));
+    this.stanza.effetto('scudoSu', b.x, b.petto.y);
+    this.pannello.disegna();
+    return this.stanza.pausa(D.tempi.stato);
+  }
+  ev_riverbero(ev) {
+    this.dico(() => this.t('ui.tornaLuce', { chi: this.elenco(ev.bersagli) }));
+    for (const id of ev.bersagli) { const b = this.attore(id); this.stanza.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpoForte, 'calda', 500); this.stanza.effetto('scudoRotto', b.x, b.petto.y); }
+    this.stanza.scossa(5);
+    return this.stanza.pausa(D.tempi.azione);
+  }
+  ev_rinasce(ev) {
+    const b = this.attore(ev.id);
+    this.dico(() => this.t('ui.rinasce', { chi: this.nome(ev.id) }));
+    this.stanza.luci.lampo(b.x, b.petto.y, ASPETTO.luci.ulti, 'calda', 700);
+    this.stanza.effetto('scudoSu', b.x, b.petto.y);
+    this.stanza.segni('cura', b);
+    this.pannello.numero(b, `+${ev.valore}`, ASPETTO.colori.bene, true);
+    this.pannello.disegna();
+    return this.stanza.pausa(D.tempi.azione * 2.5);
+  }
+  // Un'altra barra di vita: subito, oppure dopo essersi fatti sostituire dal guardiano
+  ev_nuovaBarra(ev) { this.riparte(ev, 'ui.nuovaBarra'); return this.stanza.pausa(D.tempi.azione * 2); }
+  riparte(ev, testo) {
+    const b = this.attore(ev.id);
+    this.dico(() => this.t(testo, { chi: this.nome(ev.id) }));
+    if (this.vista.get(ev.id).faseDue) b.infuriato();
+    this.stanza.luci.lampo(b.x, b.petto.y, ASPETTO.luci.ulti, 'rossa', 900);
+    this.stanza.effetto('onda', b.x, b.y);
+    this.stanza.scossa(8);
+    this.pannello.disegna();
+  }
+  async ev_siSiede(ev) {
+    const u = this.vista.get(ev.id), b = this.attore(ev.id);
+    this.dico(() => this.t('ui.siSiede', { chi: this.nome(ev.id) }));
+    const { x, y } = this.stanza.mettiTrono(u.tipo);
+    this.stanza.luci.lampo(x, y - 40, ASPETTO.luci.ulti, 'calda', 800);
+    this.stanza.effetto('onda', x, y);
+    this.stanza.scossa(4);
+    await this.stanza.pausa(D.tempi.azione);
+    await b.vai(x - 20, y + 1, 420);
+    this.stanza.siedi(u);
+    return this.stanza.pausa(D.tempi.azione * 2);
+  }
+  async ev_siRialza(ev) {
+    this.stanza.alza(this.vista.get(ev.id));
+    await this.stanza.pausa(D.tempi.stato);
+    await this.attore(ev.id).rientra();
+    this.riparte(ev, 'ui.siRialza');
+    return this.stanza.pausa(D.tempi.azione * 2.5);
+  }
   ev_rimbalzo(ev) {
     this.dico(() => this.t('ui.tornano', { chi: this.elenco(ev.bersagli) }));
     for (const id of ev.bersagli) { const b = this.attore(id); this.stanza.effetto('frantumi', b.x, b.petto.y); }
@@ -524,7 +595,7 @@ class Partita {
   }
   ev_evocato(ev) {
     this.vista.set(ev.id, { ...ev.unita });
-    const a = this.stanza.entra(ev.unita, 'evocati');
+    const a = this.stanza.entra(ev.unita, this.gruppoDi(ev.unita));
     a.sorgi();
     this.stanza.luci.lampo(a.x, a.petto.y, ASPETTO.luci.colpo, this.stanza.tintaEvoca, 500);
     this.pannello.disegna();

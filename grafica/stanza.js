@@ -68,9 +68,24 @@ class Attore {
     this.casa = { x, y };
     if (fermo) this.sprite.setPosition(x, y);
   }
+  // Lo scudo di luce dei nemici dell'Osservatorio: un cerchio d'oro attorno a chi ce l'ha
+  proteggi(si) {
+    if (!si) { this.cupola?.setVisible(false); return; }
+    if (!this.cupola) {
+      const g = this.cupola = this.stanza.add.graphics(), rx = this.a.fianco + 12, ry = Math.round(this.a.piedi[1] * 0.62);
+      for (const [colore, r] of [[0x8a5a1c, 2], [0xffd45a, 1], [0xffd45a, 0], [0xfff6d0, -1]]) {
+        g.fillStyle(colore);
+        for (let k = 0; k < 720; k++) { const a = k * Math.PI / 360; if (r >= 0 || (k > 435 && k < 600)) g.fillRect(Math.round(Math.cos(a) * (rx + r)), Math.round(Math.sin(a) * (ry + r)), 1, 1); }
+      }
+    }
+    this.cupola.setVisible(true);
+    this.seguiCupola();
+  }
+  seguiCupola() { this.cupola.setPosition(Math.round(this.x), Math.round(this.y - this.a.piedi[1] * 0.5)).setDepth(PIANI.unita + this.y + 0.5); }
   segui() {                                   // l'ombra e la profondità stanno dietro allo sprite
     this.ombra.setPosition(Math.round(this.x), this.y);
     this.sprite.setDepth(PIANI.unita + this.y);
+    if (this.cupola?.visible) this.seguiCupola();
   }
   async rientra() {
     if (this.vivo && (this.x !== this.casa.x || this.y !== this.casa.y)) await this.vai(this.casa.x, this.casa.y, 170);
@@ -85,6 +100,7 @@ class Attore {
     this.anima('morte');
     if (subito) this.sprite.anims.complete();
     this.ombra.setVisible(false);
+    this.proteggi(false);
     this.stanza.luci.spegni(this.luce);
   }
   // Chi era a terra e viene curato torna in piedi
@@ -97,6 +113,7 @@ class Attore {
   distruggi() {
     this.stanza.luci.spegni(this.luce);
     this.ombra.destroy();
+    this.cupola?.destroy();
     this.sprite.destroy();
   }
 }
@@ -134,6 +151,7 @@ class Stanza extends Phaser.Scene {
     this.luci.misura(formato);
     this.inquadra();
     for (const a of this.attori.values()) a.spostaCasa(this.puntoDi(a));
+    this.trono?.setPosition(...formato.posti.trono);
     this.pannello.disponi();
     this.introduzione.disponi();
   }
@@ -227,6 +245,28 @@ class Stanza extends Phaser.Scene {
   svuota() {
     for (const a of this.attori.values()) a.distruggi();
     this.attori.clear();
+    this.trono?.destroy();
+    this.trono = null;
+  }
+  // Il trono di un boss che si fa sostituire: compare vuoto, poi ci si siede. Resta lì anche quando si rialza
+  mettiTrono(tipo) {
+    const a = aspettoDi(aspettoDi(tipo).trono), [x, y] = this.formato.posti.trono;
+    this.trono ??= this.add.image(x, y, a.foglio, a.animazioni.morte.da + 1).setFlipX(true).setOrigin((a.largo - a.piedi[0]) / a.largo, a.piedi[1] / a.alto).setDepth(PIANI.unita + y - 1);
+    return { x, y };
+  }
+  siedi(u) {
+    this.mettiTrono(u.tipo);
+    this.attori.get(u.id)?.distruggi();
+    this.trono.setVisible(false);
+    this.attori.set(u.id, new Attore(this, { ...u, tipo: aspettoDi(u.tipo).trono, pv: 1, faseDue: false }, { gruppo: 'trono', indice: 0 }));
+  }
+  alza(u) {
+    this.attori.get(u.id)?.distruggi();
+    this.attori.delete(u.id);
+    this.trono?.setVisible(true);
+    const a = this.entra(u, 'capo');
+    if (this.trono) a.sprite.setPosition(this.trono.x - 20, this.trono.y + 1);
+    return a;
   }
   // gruppo: quale elenco di "posti" usare. Chi arriva dopo prende il primo posto libero, anche quello di un caduto
   entra(u, gruppo) {
@@ -241,7 +281,7 @@ class Stanza extends Phaser.Scene {
   puntoDi({ tipo, posto: { gruppo, indice } }) {
     const p = this.formato.posti;
     if (gruppo === 'eroi') return postoEroe(p.eroi, tipo, this.partita.stato.eroi.map(e => e.id));
-    if (gruppo === 'capo') return p.capo;
+    if (gruppo === 'capo' || gruppo === 'trono') return p[gruppo];
     const lista = gruppo === 'evocati' ? p.evocati : p.nemici[gruppo - 1];
     return lista[indice % lista.length];
   }

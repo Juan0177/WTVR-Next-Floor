@@ -1859,7 +1859,7 @@ function creaRegole(D) {
   function creaNemico(s, tipo, evocato = false) {
     const d = D.nemici[tipo], p = gruppo(s);
     const numeroUguali = s.nemici.filter(n => n.tipo === tipo).length;
-    const ripetuto = evocato || p.nemici.filter(t => t === tipo).length > 1;
+    const ripetuto = (evocato && !d.capo) || p.nemici.filter(t => t === tipo).length > 1;
     const pv = Math.round(d.vita * p.vita);
     const n = {
       id: 'n' + (++s.contatore), tipo, lato: 'nemici', evocato,
@@ -2276,6 +2276,11 @@ function creaRegole(D) {
     const k = mossa(idSkill), ulti = !!D.ulti[idSkill];
     if (!k.molt || !(ulti || costoDi(s, idSkill)) || (ulti && !k.di && ha(s, 'cattedrale')) || !bersagli.some(b => b.lastre && b.pv > 0)) return [];
     return vivi(k.combinata ? coppia(s) : [unita(s, k.di ?? s.attore)]).map(e => ({ id: e.id, danno: Math.min(Math.round(e.pvMax * G.corazza.rimbalzo), e.pv + e.scudo - 1) })).filter(x => x.danno > 0);
+  }
+  // Chi si brucerebbe, e quanto, se la mossa non rompe lo scudo di uno di questi nemici
+  function riverberoPrevisto(s, idSkill, bersagli) {
+    if (!forte(mossa(idSkill))) return [];
+    return riverbero(s, Math.max(0, ...bersagli.filter(b => ['regge', 'critico'].includes(esitoColpo(s, idSkill, b))).map(b => D.nemici[b.tipo].riverbero || 0)));
   }
   function rimbalza(s, ev, colpi) {
     if (colpi.length) ev.push({ tipo: 'rimbalzo', bersagli: colpi.map(x => x.id) });
@@ -3322,7 +3327,7 @@ function creaRegole(D) {
            iniziaRun, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, qualeTesto, valoriNodo, unici, uniciDi, uniciPresi,
            pianiDi, pianoAttuale, regioneAperta, regioniAperte,
            nuovaRun, riposa, potenziabili, intesaMassima, avanza, esegui, lanciaUlti, bloccoUlti, ultiDi, ultiAperte, scegliUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, barraTurni, intenzione, blocco,
-           bersagliValidi, colpisceTutti, dannoPrevisto, spostamentiPrevisti, rimbalzo, rovente, puntiMassimi, conPubblico, annoia, round, furia, roundTotali,
+           bersagliValidi, colpisceTutti, dannoPrevisto, spostamentiPrevisti, rimbalzo, riverberoPrevisto, rovente, puntiMassimi, conPubblico, annoia, round, furia, roundTotali,
            valoriSkill, valoriPassiva, valoriUlti, valoriBuff, fuocoDanno, valoriBraci, braciDopo, dannoBraci, dannoBruciando, unita, vivi };
 }
 const Regole = creaRegole(DATI);
@@ -4078,7 +4083,7 @@ const Interfaccia = (() => {
     }
     const suAlleati = !!mostrata && mossa(mostrata).bersaglio === 'alleato';
     const effetti = new Map((attivo && mostrata ? Regole.previstoAlleati(stato, mostrata) : []).map(x => [x.id, x]));
-    const tornano = new Map((attivo && mostrata ? Regole.rimbalzo(stato, mostrata, validi) : []).map(x => [x.id, x]));
+    const tornano = new Map((attivo && mostrata ? [...Regole.rimbalzo(stato, mostrata, validi), ...Regole.riverberoPrevisto(stato, mostrata, validi)] : []).map(x => [x.id, x]));
     for (const u of stato.eroi) {
       const e = elemento(u.id), x = effetti.get(u.id), scheggia = tornano.get(u.id);
       if (!e) continue;
