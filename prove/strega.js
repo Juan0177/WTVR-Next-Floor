@@ -221,7 +221,7 @@ test('prima della prova non si sveglia niente, e il regalo della strega arriva l
   assert.equal(R.svegliaTratto(p, 'seteBattaglia'), false);
 });
 test('la prova mette in campo i due boss, scalati sulla squadra, e chi evocano segue chi l\'ha chiamato', () => {
-  const p = senzaProva(), s = R.iniziaOmbra(p, 1, R.PROVA), forte = Object.assign(senzaProva(), { esperienza: 1000 }), t = R.iniziaOmbra(forte, 1, R.PROVA);
+  const p = senzaProva(), s = R.iniziaOmbra(p, 1, R.PROVA), forte = Object.assign(senzaProva(), { livelli: Object.fromEntries(Object.keys(DATI.personaggi).map(id => [id, 20])) }), t = R.iniziaOmbra(forte, 1, R.PROVA);
   assert.deepEqual(s.nemici.map(n => n.tipo), DATI.strega.prova.capi);
   s.nemici.forEach((n, i) => {
     assert.equal(n.pvMax, Math.round(DATI.nemici[n.tipo].vita * s.misura[n.tipo].vita));

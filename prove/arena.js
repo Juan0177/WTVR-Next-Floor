@@ -17,7 +17,7 @@ function progressi({ nodi = [], gear = {}, senza = false } = {}) {
 }
 // Gear e livello di chi arriva al boss: contro i nemici dell'Arena le run durano abbastanza
 const PRONTO = Object.fromEntries(Object.keys(DATI.gear).filter(id => DATI.gear[id].iniziale).map(id => [id, DATI.gear[id].slot === 'arma' ? 4 : 3]));
-const pronto = opzioni => Object.assign(progressi({ ...opzioni, gear: PRONTO }), { esperienza: G.livelli.soglie[3] });
+const pronto = opzioni => { const p = progressi({ ...opzioni, gear: PRONTO }); for (const id of Object.keys(p.livelli)) p.livelli[id] = 5; return p; };
 const tocca = (s, chi) => { s.fase = 'azione'; s.attore = chi; };
 // Nell'Arena, con un solo nemico robusto di questo tipo che agisce per primo
 function scontro(tipo = 'gladiatore', { buff = [], potenziati = [], nodi = [], regione = 'arena' } = {}) {

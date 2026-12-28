@@ -56,11 +56,27 @@ Object.assign(Schermate.prototype, {
     }
     Object.assign(f, { x, largo, y: Math.max(f.y, y + palco + 10) });
   },
-  // Il livello, dalla prima regione in cui si sale
+  // Il livello, da quando si può salire, e il pulsante per alzarlo. Se manca qualcosa il pulsante è spento e dice che cosa
   schedaLivello(f, id) {
-    const pr = this.partita.progressi, livello = R.livelloParty(pr), manca = R.mancaLivello(pr);
-    if (livello > 1 || manca) f.paragrafo(this.v(manca ? 'esperienza' : 'party', { livello, manca }), ASPETTO.colori.oro, true);
+    const pr = this.partita.progressi, livello = R.livelloEroe(pr, id), prossimo = R.prossimoLivelloEroe(pr, id), C = ASPETTO.colori;
+    if (!this.siSale()) return;
+    f.paragrafo(this.m('livello', { livello }), C.oro, true);
+    f.y -= 4;
+    if (!prossimo || !['materiali', null].includes(prossimo.blocco)) return f.paragrafo(this.scriveLivello(id, prossimo), C.tenue, true);
+    f.bottone(f.x, f.y, f.largo, 30, this.scriveLivello(id, prossimo), () => this.alza(() => R.alzaEroe(pr, id)), { spento: !!prossimo.blocco });
+    f.y += 36;
   },
+  m(chiave, valori) { return this.partita.t('materiali.' + chiave, valori); },
+  siSale() { return R.massimoEroi(this.partita.progressi) > 1; },
+  // Che cosa serve per il prossimo livello: quanto costa, o perché non si può
+  scriveLivello(eroe, prossimo) {
+    if (!prossimo) return this.m('massimo');
+    const { partita: p } = this, { costo, blocco } = prossimo, [[k, numero]] = Object.entries(costo), scritto = this.m('quanti.' + k, { numero });
+    if (blocco === 'livello') return this.m('bloccoLivello', { chi: p.nomeEroe(eroe) });
+    if (blocco && blocco !== 'materiali') return this.m('bloccoRegione', { regione: p.nomeRegione(blocco) });
+    return this.m(blocco ? 'manca' : 'alza', { costo: scritto, numero: p.progressi.materiali[k] });
+  },
+  alza(sale) { if (sale()) { Effetti.fai('livello'); this.partita.salva(); this.rifai(); } },
 
   // --- Statistiche --------------------------------------------------------
   // Quelle di adesso e, in verde, quanto viene da gear, skill tree e tempra
@@ -132,18 +148,21 @@ Object.assign(Schermate.prototype, {
 
   // --- Abilità --------------------------------------------------------------
   schedaAbilita(f, id) {
-    const { partita: p } = this, pr = p.progressi, d = D.personaggi[id], prova = R.runDiProva(pr, id);   // stato di partenza: serve solo a calcolare i numeri dei kit
+    const { partita: p } = this, pr = p.progressi, C = ASPETTO.colori, d = D.personaggi[id], prova = R.runDiProva(pr, id);   // stato di partenza: serve solo a calcolare i numeri dei kit
     const ulti = R.ultiDi(id) ?? prova.ulti, voci = d.skill.map(k => ({ gruppo: 'skill', id: k, icona: iconaSkill(id, k), tipo: this.s(D.skill[k].guadagno ? 'base' : 'skill', { guadagno: D.skill[k].guadagno, costo: R.costoDi(prova, k) }), valori: R.valoriSkill(prova, id, k) }));
     voci.push({ gruppo: 'passive', id: d.passiva, icona: 'buff', tipo: p.t('ui.passiva'), valori: R.valoriPassiva(prova, id, d.passiva) });
     voci.push({ gruppo: 'ulti', id: ulti, icona: ASPETTO.mosse[ulti].icona, tipo: !D.ulti[ulti].energia ? p.t('ui.propria') : this.s(R.ultiDi(id) ? 'ulti' : 'insieme', D.ulti[ulti]), valori: R.valoriUlti(prova, ulti) });
     this.sezione(f, this.s('abilita'));
+    if (this.siSale()) { f.paragrafo(this.m('tutti', pr.materiali), C.oro); f.y -= 4; f.paragrafo(this.m('testo')); }
     f.colonne([...voci.map(v => () => this.cartaAbilita(f, id, { ...v, nome: p.t(`${v.gruppo}.${v.id}.nome`), testo: p.descrivi(prova, v.gruppo, v.id, v.valori) })),
       ...R.trattiDi(id).filter(t => pr.tratti.includes(t)).map(t => () => this.cartaAbilita(f, id, { gruppo: 'tratti', id: t, icona: 'stella', tipo: this.s('tratto'), nome: p.t(`tratti.${t}.nome`), testo: p.t(`tratti.${t}.testo`, R.valoriTratto(t)) })),
       ...R.sinergieDi(this.presenti()).filter(k => D.sinergie[k].tra.includes(id)).map(k => () => this.cartaAbilita(f, id, { gruppo: 'sinergie', id: k, icona: 'buff', nome: p.t(`sinergie.${k}.nome`), testo: p.t(`sinergie.${k}.testo`, R.valoriSinergia(k)),
         tipo: p.t('ui.sinergia', { altro: p.nomeEroe(D.sinergie[k].tra.find(e => e !== id)) }) }))], 190);
   },
-  // Una mossa, una passiva, un tratto o una sinergia. gruppo e id dicono quale
+  // Una mossa, una passiva, un tratto o una sinergia. gruppo e id dicono quale. Le skill hanno un livello: toccando la carta si alza
   cartaAbilita(f, eroe, { gruppo, id, icona, tipo, nome, testo }) {
-    f.carta({ titolo: nome, icona, righe: [{ testo: tipo, colore: ASPETTO.colori.oro }, testo] });
+    const pr = this.partita.progressi, sale = gruppo === 'skill' && this.siSale(), prossimo = sale && R.prossimoLivelloSkill(pr, eroe, id), pronto = prossimo && !prossimo.blocco;
+    f.carta({ titolo: nome, icona, righe: [{ testo: tipo, colore: ASPETTO.colori.oro }, ...(sale ? [{ testo: this.m('livello', { livello: R.livelloSkill(pr, eroe, id) }), colore: ASPETTO.colori.testo }] : []), testo],
+      ...(sale && { stato: this.scriveLivello(eroe, prossimo) }), ...(pronto && { azione: () => this.alza(() => R.alzaSkill(pr, eroe, id)) }) });
   },
 });

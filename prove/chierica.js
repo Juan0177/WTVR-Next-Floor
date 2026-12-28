@@ -401,6 +401,7 @@ test('salvataggio della versione 1: convertito senza perdere nulla', () => {
 test('run in corso: quella della versione 1 riprende in due, anche dopo l\'arrivo della Sacerdotessa; quella in tre resta in tre', () => {
   const p = progressi({ sola: true });
   p.vinti.re = p.gear.zannaRe = p.completate.cripta = 1;
+  p.scalati.cripta = 10;
   const s = R.iniziaRun(p, 4);
   while (s.fase !== 'azione') R.avanza(s);
   const vecchio = JSON.parse(R.scriviSalvataggio(p, {}, s));

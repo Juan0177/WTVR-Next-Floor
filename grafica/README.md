@@ -68,7 +68,7 @@ Una pagina per ognuno (`scheda.js`): statistiche, poi gear, poi abilità. Di lat
 - Toccando l'arma o l'armatura si apre l'elenco degli altri pezzi posseduti, con ciò che sale e ciò che scende.
 - Tra le abilità ci sono anche i tratti svegliati dalla strega e le sinergie con i compagni che si hanno.
 - La prima volta la stessa pagina serve a scegliere chi essere, e il pulsante entra nella torre.
-- Il livello si disegna solo in `schedaLivello`, ogni mossa solo in `cartaAbilita`. Misure e icone sono in `scheda`, dentro `aspetto.js`.
+- Il livello e il pulsante per alzarlo si disegnano solo in `schedaLivello`, ogni mossa solo in `cartaAbilita`: toccando la carta di una skill si alza il suo livello. Misure e icone sono in `scheda`, dentro `aspetto.js`.
 
 ## L'ingresso in una zona
 

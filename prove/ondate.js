@@ -54,26 +54,25 @@ for (const id of ids) test(`${id}: la prima ondata è il piano 1, poi i nemici c
 });
 
 test('uscendo si incassa il bottino, raddoppiato a ogni ondata, e niente essenza', () => {
-  const p = progressi('fucina'), s = R.iniziaOndate(p, 3), { oroOndata } = DATI.regioni.fucina;
+  const p = progressi('fucina'), s = R.iniziaOndate(p, 3), { oroOndata, materiali: M } = DATI.regioni.fucina;
   assert.equal(R.esciOndate(s), null);
   for (const volte of [1, 2, 4]) {
     if (volte > 1) R.raddoppia(s);
     vinci(s);
     R.incassa(p, s);
-    assert.deepEqual([p.oro, p.essenza, p.esperienza], [0, 0, 0], 'finché non si esce è solo in palio');
-    assert.deepEqual(R.bottino(s), { oro: oroOndata * volte, esperienza: O.esperienza * volte });
+    assert.deepEqual([p.oro, p.essenza, p.materiali], [0, 0, { medaglie: 0, pergamene: 0 }], 'finché non si esce è solo in palio');
+    assert.deepEqual(R.bottino(s), { oro: oroOndata * volte, medaglie: M.medaglie * volte, pergamene: M.pergamene * volte });
   }
   assert.ok(R.esciOndate(s));
   R.incassa(p, s); R.incassa(p, s);
-  assert.deepEqual([s.fase, p.oro, p.essenza, p.esperienza], ['uscita', oroOndata * 4, 0, O.esperienza * 4]);
-  assert.equal(R.livelloParty(p), 2);
+  assert.deepEqual([s.fase, p.oro, p.essenza, p.materiali], ['uscita', oroOndata * 4, 0, { medaglie: M.medaglie * 4, pergamene: M.pergamene * 4 }]);
   assert.equal(R.inCorso(s), false);
   assert.equal(R.raddoppia(s), false);
 });
 
 test('chi cade perde tutto il bottino, e nient\'altro', () => {
   const ripartenza = { regione: 'cripta', piano: 6, ulti: 'fuocoIncrociato', compagni: [], buff: ['marchioDoppio'].filter(b => DATI.buff[b]), energia: 0, energie: {}, roundPrecedenti: 0 };
-  const p = progressi('fucina', q => { q.oro = 50; q.esperienza = 3; q.ripartenza = ripartenza; }), prima = JSON.parse(JSON.stringify(p)), s = R.iniziaOndate(p, 3);
+  const p = progressi('fucina', q => { q.oro = 50; q.materiali.medaglie = 3; q.ripartenza = ripartenza; }), prima = JSON.parse(JSON.stringify(p)), s = R.iniziaOndate(p, 3);
   vinci(s);
   R.raddoppia(s);
   perdi(s);
@@ -82,11 +81,15 @@ test('chi cade perde tutto il bottino, e nient\'altro', () => {
   assert.equal(R.bottino(s).oro, DATI.regioni.fucina.oroOndata);   // quello perso, da mostrare
 });
 
-test('l\'esperienza si ferma al livello massimo della regione, e nella Cripta non c\'è', () => {
-  const massima = DATI.generali.livelli.soglie[DATI.regioni.fucina.livelloMassimo - 2];
-  assert.equal(R.bottino({ regione: 'fucina', esperienza: massima - 3 }, 5).esperienza, 3);
-  assert.equal(R.bottino({ regione: 'fucina', esperienza: massima + 9 }, 5).esperienza, 0);
-  assert.equal(R.bottino({ regione: 'cripta', esperienza: 0 }, 5).esperienza, 0);
+test('i Sotterranei danno medaglie e pergamene ogni volta, tranne che nella Cripta', () => {
+  assert.deepEqual(R.bottino({ regione: 'cripta', ondata: 3, fase: 'bivio' }), { oro: DATI.regioni.cripta.oroOndata * 4, medaglie: 0, pergamene: 0 });
+  const p = progressi('fucina'), { medaglie } = DATI.regioni.fucina.materiali;
+  for (let volta = 1; volta <= 3; volta++) {
+    const s = R.iniziaOndate(p, volta);
+    vinci(s); R.esciOndate(s); R.incassa(p, s);
+    assert.equal(p.materiali.medaglie, medaglie * volta);
+  }
+  assert.equal(p.scalati.fucina, 0, 'i piani della torre restano da superare');
 });
 
 test('la run si salva e si riprende, anche al bivio; una ritoccata no', () => {
@@ -101,10 +104,10 @@ test('la run si salva e si riprende, anche al bivio; una ritoccata no', () => {
 
 test('una run della versione 14 si riprende nella torre', () => {
   const p = progressi('fucina'), s = JSON.parse(JSON.stringify(R.nuovaRun(4, p, false, 'fucina')));
-  delete s.ondata; delete s.guadagni.oroOndate; delete s.guadagni.esperienza;
+  delete s.ondata; delete s.guadagni.oroOndate;
   const { run, convertito } = R.leggiSalvataggio(JSON.stringify({ versione: 14, progressi: p, run: s }));
   assert.ok(convertito);
-  assert.deepEqual([run.ondata, run.guadagni.oroOndate, run.guadagni.esperienza], [0, 0, 0]);
+  assert.deepEqual([run.ondata, run.guadagni.oroOndate], [0, 0]);
 });
 
 test('testi: le stesse voci nelle due lingue, e nessun valore mancante', () => {
