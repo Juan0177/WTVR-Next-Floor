@@ -723,7 +723,7 @@ const DATI = {
       mastro:      { vita: 18, danno: 0.59 },
       regina:      { vita: 21, danno: 0.47 },
       orologiaio:  { vita: 10, danno: 0.48 },
-      astronoma:   { vita: 2.2, danno: 0.13 },
+      astronoma:   { vita: 1.9, danno: 0.13 },
     },
   },
 
