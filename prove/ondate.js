@@ -110,5 +110,16 @@ test('una run della versione 14 si riprende nella torre', () => {
 test('testi: le stesse voci nelle due lingue, e nessun valore mancante', () => {
   const forme = l => Object.fromEntries(Object.entries(TESTI[l].ondate).map(([k, t]) => [k, [...t.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort()]));
   assert.deepEqual(forme('it'), forme('en'));
-  for (const l of Object.keys(TESTI)) assert.doesNotMatch(traduci(l, 'ondate.piuForti', R.forzaOndata(3)), /undefined|NaN|[{}]/);
+  for (const l of Object.keys(TESTI)) assert.doesNotMatch(traduci(l, 'ondate.piuForti', R.aumentoOndata()), /undefined|NaN|[{}]/);
+});
+
+test('il messaggio dice quanto crescono i nemici rispetto all\'ondata appena vinta, uguale a ogni ondata', () => {
+  assert.deepEqual(R.aumentoOndata(), { vita: Math.round((O.vita - 1) * 100), danno: Math.round((O.danno - 1) * 100) });
+  const s = R.iniziaOndate(progressi('fucina'), 5), gruppi = DATI.regioni.fucina.piani, base = () => gruppi[s.piano - 1].gruppi[s.gruppo], forza = () => s.nemici[0].attacco / DATI.nemici[s.nemici[0].tipo].attacco / base().danno;
+  for (let ondata = 1; ondata <= 5; ondata++) {
+    const prima = forza();
+    vinci(s);
+    R.raddoppia(s);
+    assert.equal(Math.round((forza() / prima - 1) * 100), R.aumentoOndata().danno);
+  }
 });
