@@ -189,6 +189,14 @@ const ASPETTO = {
     vita: { ogni: 110, acqua: 0xc4e6f4, frutto: 0xffffff, lucciola: 0xffef9a, fumo: 0xc4c6da, foglie: [0x9cc46a, 0x4a7550], polvere: 0xd8c09a },
   },
 
+  // La prima volta in ogni zona, prima dello scontro. voci: chi dice ogni frase di grafica.introduzioni; chi non è un personaggio è una scritta.
+  // sagoma: il boss della zona, che compare prima di quella battuta (contando da 0) con quella mossa; contrario: la caduta al rovescio, cioè si rialza
+  introduzioni: {
+    cripta: { voci: ['lui', 'lei', 'lapide', 'lui', 'lei', 'lui', 'lei'], sagoma: { prima: 5, mossa: 'morte', contrario: true, luce: 'spettrale', scossa: 3 } },
+    fucina: { voci: ['lui', 'lei', 'ordine', 'lui', 'chierica', 'lui', 'lei'], sagoma: { prima: 5, mossa: 'fermo', luce: 'rossa', scossa: 9 } },
+    arena:  { voci: ['lui', 'pietra', 'manifesto', 'lei', 'lui', 'lei', 'lui'], sagoma: { prima: 5, mossa: 'attacco', luce: 'calda', scossa: 4, petali: true } },
+  },
+
   // Tre strati, con x contato dal bordo della stanza: più "segue" è alto, più lo strato si sposta quando l'inquadratura si muove
   // fogli: uno per regione, tutti con le stesse misure
   sfondo: [

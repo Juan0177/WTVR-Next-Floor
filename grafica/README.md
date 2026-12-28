@@ -43,6 +43,12 @@ Le mappe sono lettere in `mappe.js`, una per casella. Le frasi degli abitanti so
 
 Il villaggio cresce ogni due regioni finite (`generali.regioniPerVillaggio` in `DATI`). Dopo la Fucina arrivano i turisti, i tetti sono riparati, la casa sbarrata diventa una locanda e il negozio diventa un emporio che vende il gear di livello 3. In `mappe.js` una cosa con `da: 2` c'è solo da quel livello del villaggio in poi, una con `fino: 1` solo fino a quello; ogni livello ha il suo disegno, `mappa-borgo.png` e `mappa-borgo-2.png`.
 
+## L'ingresso in una zona
+
+La prima volta che si entra in una zona dal piano 1 c'è una breve scena: la stanza ancora vuota con il nome della zona, qualche battuta, una scritta che anticipa il boss e la sua sagoma nera. Si va avanti con un tocco, Invio o Spazio; Salta o Esc la chiudono. Poi non torna più, a meno di una nuova partita.
+
+Chi parla e quando compare la sagoma è in `introduzioni` dentro `aspetto.js`, le frasi in `introduzioni` dentro `testi.js`, nello stesso ordine. Una zona senza questa voce comincia subito con lo scontro.
+
 ## Salvataggi
 
 - Il testo salvato è lo stesso del prototipo, quindi un file creato con "Salva su file" passa da una versione all'altra.
@@ -59,6 +65,7 @@ Il villaggio cresce ogni due regioni finite (`generali.regioniPerVillaggio` in `
 | `titolo.js` | Il disegno animato della schermata del titolo |
 | `glossario.js` | Parole sottolineate e loro spiegazione; quali sono lo dice `glossario` in `testi.js` |
 | `vita.js` | Ciò che si muove da solo nel borgo: acqua, fumo, lucciole, foglie |
+| `introduzione.js` | La scena del primo ingresso in una zona |
 | `luci.js` | La mappa delle luci a gradini |
 | `stanza.js` | Sfondo, personaggi, animazioni, effetti |
 | `mattoni.js` | Scritte, riquadri, icone e barre, usati da pannello e schermate |
