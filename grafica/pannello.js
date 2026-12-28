@@ -266,31 +266,20 @@ class Pannello extends Mattoni {
     // La vita dalla scritta più completa alla più corta: si usa la prima che ci sta. Il massimo lo dice già la barra
     const scudo = u.scudo ? ` +${u.scudo}` : '', pv = aiuto?.testo ? [aiuto.testo, aiuto.breve || aiuto.testo] : u.pv <= 0 ? (u.rialzato ? [p.t('stati.nonSiRialza'), p.t('stati.nonSiRialzaBreve')] : [p.t('stati.aTerra')]) : [`${u.pv}/${u.pvMax}${scudo}`, `${u.pv}${scudo}`, ...(bassa && l < 140 ? [String(u.pv)] : [])];   // nelle schede più strette lo scudo si legge sulla barra
     const cheSta = largo => pv.find(t => this.larga(t) <= largo) ?? pv.at(-1);
-    const icone = u.pv > 0 ? Stati.eroe(u, this.sfidato(u.id)).map(([id, n]) => [ASPETTO.stati.eroi[id].icona, n]) : [];
-    const largaIcone = () => icone.reduce((t, [, n]) => t + 14 + (n > 1 ? 7 : 0), 0);
-    // Accanto agli stati deve restare posto per la vita, o per la sua barra. Se sono troppi, prima vanno via i numeri e poi gli ultimi
-    const posto = destra - X - (stretta ? -2 : bassa ? this.larga(pv.at(-1)) + 4 : 30);
-    if (largaIcone() > posto) for (const i of icone) i[1] = 1;
-    while (icone.length && largaIcone() > posto) icone.pop();
-    if (bassa && l < 140 && largaIcone() + this.larga(pv.at(-1)) + 26 > destra - X) for (const i of icone) i[1] = 1;   // e prima dei numeri degli stati viene il nome
-    const spazio = largaIcone();
-    const metti = (xx, yy) => { for (const [nome, n] of icone) { this.icona(xx, yy, nome); xx += 14; if (n > 1) { this.testo(xx, yy + 2, String(n), C.testo); xx += 7; } } };
     const nome = largo => { let n = p.nome(u.id); while (this.larga(n) > largo && n.length > 2) n = n.slice(0, -2) + '.'; return this.larga(n) > largo ? '' : n; };   // senza posto nemmeno per l'iniziale resta il ritratto
     const vita = (bx, by, bl, ba) => {
       this.barra(this.fondo, bx, by, bl, ba, parte, parte > 0.3 ? C.vita : C.vitaBassa);
       if (u.scudo) { this.fondo.fillStyle(C.scudo); this.fondo.fillRect(bx, by, Math.min(bl, Math.round(bl * u.scudo / u.pvMax)), Math.ceil(ba / 2)); }
     };
     if (stretta) {
-      this.testo(X, y + 4, nome(destra - X - (spazio || -2)), attivo ? C.oro : C.testo);
-      metti(destra - spazio + 2, y + 3);
+      this.testo(X, y + 4, nome(destra + 2 - X), attivo ? C.oro : C.testo);
       this.testo(X, y + 17, cheSta(destra + 2 - X), aiuto?.testo ? (aiuto.male ? C.male : C.bene) : colore);
       vita(x + 4, y + a - 6, l - 8, 3);
     } else {
-      const scritta = cheSta(destra - 6 - X - this.larga(p.nome(u.id)) - (bassa ? spazio : 0)), lpv = this.larga(scritta);   // nome, stati e vita stanno sulla stessa riga
+      const scritta = cheSta(destra - 6 - X - this.larga(p.nome(u.id))), lpv = this.larga(scritta);   // nome e vita stanno sulla stessa riga
       this.testo(destra - lpv, y + (bassa ? 3 : 5), scritta, aiuto?.testo ? (aiuto.male ? C.male : C.bene) : colore);
-      this.testo(X, y + (bassa ? 3 : 5), nome(destra - lpv - 6 - X - (bassa ? spazio : 0)), attivo ? C.oro : C.testo);
-      if (bassa) { metti(destra - lpv - 4 - spazio, y + 2); vita(X, y + 18, destra - X, 3); }
-      else { vita(X, y + 23, destra - X - spazio - 2, 7); metti(destra - spazio + 1, y + 20); }
+      this.testo(X, y + (bassa ? 3 : 5), nome(destra - lpv - 6 - X), attivo ? C.oro : C.testo);
+      if (bassa) vita(X, y + 18, destra - X, 3); else vita(X, y + 23, destra - X, 7);
     }
   }
 
@@ -434,15 +423,31 @@ class Pannello extends Mattoni {
     for (const [dx, dy, l, a] of [[0, 3, 5, 3], [5, 0, 1, 9], [6, 1, 1, 7], [7, 2, 1, 5], [8, 3, 1, 3], [9, 4, 1, 1]]) g.fillRect(verso > 0 ? x + dx : x + 10 - dx - l, y + dy, l, a);
     su(x + 12, y, String(posti), colore);
   }
-  targaEroe(u, { g }, su, alta, X) {          // X: dove sta, perché la targa non esca dallo schermo
-    const p = this.partita, C = ASPETTO.colori, aiuto = p.aiuti().get(u.id), mosso = p.spostamenti().get(u.id);
+  targaEroe(u, { g, pezzi }, su, alta, X) {   // X: dove sta, perché la targa non esca dallo schermo
+    const p = this.partita, C = ASPETTO.colori, aiuto = p.aiuti().get(u.id), mosso = p.spostamenti().get(u.id), [da, fino] = this.bordi();
     if (aiuto?.mirabile) this.angoli(g, alta, 17);
-    const testo = (p.stato.eroi.length > 4 && aiuto?.breve) || aiuto?.testo || (mosso ? '' : p.inPericolo.has(u.id) && !p.occupato ? p.t('stati.rischio') : this.sfidato(u.id) ? p.t('stati.sfidato') : '');
+    // Gli stati sopra alla testa, in strisce non più larghe dello spazio fino al vicino. Il numero solo se è più di uno
+    const righe = [[]], larga = r => r.reduce((t, i) => t + i.l, 4);
+    for (const [id, n] of Stati.eroe(u, this.sfidato(u.id))) {
+      const i = { icona: ASPETTO.stati.eroi[id].icona, numero: n > 1 ? String(n) : '' };
+      i.l = 14 + (i.numero ? this.larga(i.numero) + 1 : 0);
+      if (righe.at(-1).length && larga([...righe.at(-1), i]) > ASPETTO.strisciaStati) righe.push([]);
+      righe.at(-1).push(i);
+    }
+    const strisce = righe[0].length ? righe : [];
+    strisce.forEach((r, k) => {               // la prima in alto, l'ultima attaccata alla testa
+      const l = larga(r), y = -alta - 4 - (strisce.length - k) * 17;
+      let x = Math.max(da, Math.min(fino - l, X - Math.ceil(l / 2))) - X;
+      this.scheda(x, y, l, 17, C.fondo, C.bordo, g);
+      for (const { icona, numero, l: li } of r) { pezzi.add(this.scena.add.image(x + 2, y + 2, ASPETTO.icone.foglio, ASPETTO.icone.nomi.indexOf(icona)).setOrigin(0)); su(x + 16, y + 4, numero, C.testo); x += li; }
+    });
+    const cima = -alta - 6 - strisce.length * 17;   // dove finisce la targa con ciò che sta per succedergli
+    const testo = (p.stato.eroi.length > 4 && aiuto?.breve) || aiuto?.testo || (mosso ? '' : p.inPericolo.has(u.id) && !p.occupato ? p.t('stati.rischio') : '');
     if (!testo && !mosso) return;
-    const lt = testo ? this.larga(testo) : 0, stacco = testo && mosso ? 5 : 0, l = lt + stacco + (mosso ? this.largaFreccia(mosso) : 0) + 10, [da, fino] = this.bordi(), x = Math.max(da, Math.min(fino - l, X - Math.ceil(l / 2))) - X, buono = mosso || (aiuto && !aiuto.male);
-    this.scheda(x, -alta - 22, l, 16, buono ? C.fatta : C.pericolo, buono ? C.bene : C.male, g);
-    if (testo) su(x + 5, -alta - 19, testo, buono ? C.bene : C.testo);
-    if (mosso) this.freccia(g, su, x + 5 + lt + stacco, -alta - 19, mosso);
+    const lt = testo ? this.larga(testo) : 0, stacco = testo && mosso ? 5 : 0, l = lt + stacco + (mosso ? this.largaFreccia(mosso) : 0) + 10, x = Math.max(da, Math.min(fino - l, X - Math.ceil(l / 2))) - X, buono = mosso || (aiuto && !aiuto.male);
+    this.scheda(x, cima - 16, l, 16, buono ? C.fatta : C.pericolo, buono ? C.bene : C.male, g);
+    if (testo) su(x + 5, cima - 13, testo, buono ? C.bene : C.testo);
+    if (mosso) this.freccia(g, su, x + 5 + lt + stacco, cima - 13, mosso);
   }
   // Restituisce il riquadro occupato da nome e vita, in punti della stanza
   targaNemico({ n, u, t: { c, g, pezzi }, su, attore, alta }, mirando) {
@@ -471,7 +476,8 @@ class Pannello extends Mattoni {
 
     // Stati, sotto ai piedi: un'icona e il suo numero, su più righe se sono tanti. Che cosa vogliono dire si legge nella legenda
     const stati = Stati.nemico(u, p.vista).map(([id, numero]) => ({ ...ASPETTO.stati.nemici[id], numero: numero.replace('.', TESTI[p.lingua].decimale), l: 17 + (numero ? this.larga(numero) + 4 : 0) }));
-    const vivi = R.vivi(p.stato.nemici), massimo = vivi.length > 3 || (vivi.length > 2 && vivi.filter(x => D.nemici[x.tipo].capo).length > 1) ? 78 : vivi.length > 2 ? 104 : D.nemici[u.tipo].capo && !this.scena.formato.cima ? 250 : 116;   // in tanti, solo lo spazio fino al vicino
+    const vivi = R.vivi(p.stato.nemici), capi = vivi.filter(x => D.nemici[x.tipo].capo).length, inAlto = this.scena.formato.cima;
+    const massimo = vivi.length > 3 || (vivi.length > 2 && capi > 1) ? (inAlto ? 100 : 78) : vivi.length > 2 ? (inAlto && !capi ? 126 : 104) : D.nemici[u.tipo].capo && !inAlto ? 250 : 116;   // in tanti, solo lo spazio fino al vicino: di più in verticale, dove sono sfalsati e una fila in meno lascia posto agli stati dei personaggi
     const righe = [[]], somma = r => r.reduce((k, s) => k + s.l + 2, -2);
     for (const s of stati) { if (righe.at(-1).length && somma([...righe.at(-1), s]) > massimo) righe.push([]); righe.at(-1).push(s); }
     const { inquadra: [, iy], scena } = this.scena.formato, giu = Math.min(8, iy + scena - 1 - attore.casa.y - (stati.length ? righe.length * 18 : 0));   // gli stati non finiscono sotto al messaggio

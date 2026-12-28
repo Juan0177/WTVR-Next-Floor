@@ -55,7 +55,6 @@ const Suggerimenti = {
     if (mira && scelgo) sopra(this.quale('conferma', 'conferma'), mira);
 
     // Ciò che non ha un pulsante sullo schermo: in basso nella scena, dalla parte dove non ci sono le targhe dei nemici
-    if (g.foglio.input.enabled && F.legenda.inBasso) return;   // lì c'è la legenda
     const aSinistra = F.largo > F.alto;
     let x = aSinistra ? 9 : F.largo - 8;
     for (const [si, azione, lettera] of [[p.mioTurno || p.staMirando, 'spiega', 'I'], [(p.mioTurno && p.scelta) || p.staMirando || p.ultiChiesta, 'annulla', 'annulla']]) {

@@ -14,7 +14,7 @@ class Legenda extends Mattoni {
   }
   static get CHIAVE() { return 'wtvr-next-floor-grafica-legenda'; }   // come i volumi: resta in questo browser, fuori dal salvataggio
   static leggi() { try { return { si: true, no: false }[localStorage.getItem(this.CHIAVE)]; } catch { return undefined; } }
-  // Finché non si sceglie è aperta, tranne dove coprirebbe il party
+  // Finché non si sceglie è aperta, tranne dove coprirebbe le schede dei personaggi
   get aperta() { return this.voluta ?? !this.scena.formato.legenda.inBasso; }
   // Lo stesso posto serve al richiamo delle ulti: finché c'è, il foglio si toglie e poi torna
   get occupata() { return !this.scena.formato.legenda.inBasso && !!(Qte.attesa(this.pannello.partita) || this.scena.qte?.mossa); }
@@ -34,7 +34,7 @@ class Legenda extends Mattoni {
 
   // Gli stati in scena, ognuno una volta sola: [gruppo, stato]
   presenti() {
-    const { partita: p } = this.pannello, visti = new Map(), segna = (gruppo, id) => { const { icona } = ASPETTO.stati[gruppo][id]; if (!visti.has(icona)) visti.set(icona, [gruppo, id]); };
+    const { partita: p } = this.pannello, visti = new Map(), segna = (gruppo, id) => { const { icona } = ASPETTO.stati[gruppo][id]; const chiave = gruppo + icona; if (!visti.has(chiave)) visti.set(chiave, [gruppo, id]); };
     for (const gruppo of ['nemici', 'eroi']) for (const u of p.vista.values())
       if (u.pv > 0 && (u.lato === 'eroi') === (gruppo === 'eroi')) for (const [id] of gruppo === 'eroi' ? Stati.eroe(u, this.pannello.sfidato(u.id)) : Stati.nemico(u, p.vista)) segna(gruppo, id);
     return [...visti.values()];
@@ -53,22 +53,22 @@ class Legenda extends Mattoni {
   disegna() {
     this.pulisci();
     const { partita: p } = this.pannello, C = ASPETTO.colori, F = this.scena.formato, A = ASPETTO.legenda, L = F.legenda, [x, y] = L.tasto, { aperta } = this;
-    const nome = R.conPubblico(p.stato) ? '' : p.t('grafica.legenda.nome'), l = nome ? this.larga(nome) + 27 : A.tasto;   // accanto c'è il favore del pubblico: resta l'icona
+    const presenti = aperta && !this.occupata ? this.presenti() : [], [px, py, largo, alto] = L.foglio, dentro = largo - A.bordo * 2 - A.icona;
+    this.pagine = this.impagina(presenti.map(s => this.voce(s, dentro)), alto - A.bordo * 2);
+    this.pagina = Math.min(this.pagina, this.pagine.length - 1);
+    // Accanto al pulsante c'è il favore del pubblico: lì il nome non ci sta, resta l'icona. Con più pagine il pulsante dice a quale si è
+    const tante = this.pagine.length > 1 ? `${this.pagina + 1}/${this.pagine.length}` : '', nome = R.conPubblico(p.stato) ? '' : [p.t('grafica.legenda.nome'), tante].filter(Boolean).join(' '), l = nome ? this.larga(nome) + 27 : A.tasto;
     this.scheda(x, y, l, A.tasto, C.scheda, aperta ? C.oro : C.bordo);
     this.icona(x + 5, y + Math.floor((A.tasto - 13) / 2), 'legenda');
     this.testo(x + 22, y + 6, nome, aperta ? C.oro : C.testo);
     this.tasto.setPosition(x - 3, y - 3).setSize(l + 6, A.tasto + 6);
-    const presenti = aperta && !this.occupata ? this.presenti() : [], [px, py, largo, alto] = L.foglio, dentro = largo - A.bordo * 2 - A.icona;
-    this.pagine = this.impagina(presenti.map(s => this.voce(s, dentro)), alto - A.bordo * 2);
-    if (this.pagine.length > 1) this.pagine = this.impagina(presenti.map(s => this.voce(s, dentro)), alto - A.bordo * 2 - A.piede);
-    this.pagina = Math.min(this.pagina, this.pagine.length - 1);
     this.foglio.input.enabled = presenti.length > 0;
     if (!presenti.length) return;
-    const { voci, alto: pieno } = this.pagine[this.pagina], tante = this.pagine.length > 1, a = pieno + A.bordo * 2 + (tante ? A.piede : 0), su = L.inBasso ? py + alto - a : py;
-    const lf = Math.max(...voci.flatMap(v => v.righe.map(r => this.larga(r))), tante ? 100 : 0) + A.bordo * 2 + A.icona;
-    this.scheda(px, su, lf, a, C.fondo, C.bordo);
-    this.foglio.setPosition(px, su).setSize(lf, a);
-    let yy = su + A.bordo;
+    const { voci, alto: pieno } = this.pagine[this.pagina], a = pieno + A.bordo * 2;
+    const lf = Math.max(...voci.flatMap(v => v.righe.map(r => this.larga(r)))) + A.bordo * 2 + A.icona;
+    this.scheda(px, py, lf, a, C.fondo, C.bordo);
+    this.foglio.setPosition(px, py).setSize(lf, a);
+    let yy = py + A.bordo;
     for (const { icona, nome: n, righe } of voci) {
       const h = A.voce(righe.length);
       this.icona(px + A.bordo, yy + 1, icona);
@@ -79,7 +79,6 @@ class Legenda extends Mattoni {
       });
       yy += h;
     }
-    if (tante) { const t = p.t('grafica.legenda.pagina', { pagina: this.pagina + 1, pagine: this.pagine.length }); this.testo(px + lf - A.bordo - this.larga(t), yy + 3, t, C.tenue); }
   }
   nascondi(si) {
     for (const o of [this.fondo, this.pezzi]) o.setVisible(!si);

@@ -86,3 +86,7 @@ test('le spiegazioni sono corte: con i nomi di partenza poche vanno a capo, e ma
     assert.ok(lunghe.length <= 4, `${lingua}: ${lunghe}`);
   }
 });
+test('lo stesso disegno su un nemico e su un personaggio ha due voci', () => {
+  const L = legenda('it', 640, 360, [{ tipo: Object.keys(DATI.nemici).find(t => DATI.nemici[t].scudo), lato: 'nemici', pv: 1 }, { tipo: 'lui', lato: 'eroi', pv: 1, guardia: 1 }]);
+  assert.deepEqual(L.presenti(), [['nemici', 'riparato'], ['eroi', 'guardia']]);
+});

@@ -1,4 +1,4 @@
-/* STATI: che cosa ha addosso ognuno durante uno scontro. Lo leggono le targhette sotto ai nemici, le schede dei personaggi e la legenda,
+/* STATI: che cosa ha addosso ognuno durante uno scontro. Lo leggono le targhette sotto ai nemici, quelle sopra ai personaggi e la legenda,
    così un'icona vuol dire la stessa cosa dappertutto. Icone e colori sono in ASPETTO.stati, le parole in grafica.legenda di TESTI. */
 const Stati = {
   // [stato, numero accanto all'icona]. vista: tutti quelli in scena, per sapere se il boss ha ancora chi lo protegge
