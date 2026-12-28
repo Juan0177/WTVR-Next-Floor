@@ -422,7 +422,7 @@ class Stanza extends Phaser.Scene {
     this.scossa(12);
     G.bagliore(p.x, p.y, 110, C.oro, { dura: 520, punte: 8 });
     for (let i = 0; i < 3; i++) G.onda(a.x, a.y, 190, [0xffffff, 0xffd45a], { dura: 620, spesso: 12 - i * 3, dopo: i * 130 });
-    G.fermo(R.fermo);
+    G.pausa(110).then(() => G.fermo(R.fermo));
   }
 
   /* Una ulti: chi la lancia si presenta a tutto schermo, la stanza lascia il posto a un fondale e la scena è quella di coreografie.js.
@@ -447,7 +447,7 @@ class Stanza extends Phaser.Scene {
     this.luci.lampo(x, y, ASPETTO.luci.ulti, 'ulti', 1000);
     this.regia.bagliore(x, y, 130, C.oro, { dura: 460, punte: 8 });
     this.regia.sprizza(x, y, { quanti: 40, colori: B.colori, forza: 360, dura: 900, misura: 5 });
-    this.regia.fermo(90);
+    this.regia.pausa(110).then(() => this.regia.fermo(90));
     const anelli = this.add.graphics().setDepth(PIANI.sopraLuci), stato = { r: 0 };
     const disegna = () => {
       anelli.clear();
