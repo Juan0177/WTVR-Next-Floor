@@ -86,13 +86,36 @@ const DATI = {
     evoca:         { tipo: 'evoca', chi: 'scheletro', massimo: 2, riserva: 'mazzata' },
   },
 
-  // vita e danno moltiplicano i valori base di tutti i nemici del piano
+  // A ogni piano esce a caso uno dei gruppi (massimo 3 nemici).
+  // vita e danno moltiplicano i valori base di tutti i nemici del gruppo
   piani: [
-    { nemici: ['scheletro', 'scheletro'],            vita: 1.0, danno: 1.0 },
-    { nemici: ['scheletro', 'scheletro', 'arciere'], vita: 1.0, danno: 1.0 },
-    { nemici: ['bruto', 'arciere'],                  vita: 1.5, danno: 1.1 },
-    { nemici: ['scheletro', 'bruto', 'arciere'],     vita: 1.0, danno: 1.0 },
-    { nemici: ['guardiano'],                         vita: 1.0, danno: 1.0 },
+    { gruppi: [
+      { nemici: ['scheletro', 'scheletro'],            vita: 1.0, danno: 1.0 },
+      { nemici: ['scheletro', 'arciere'],              vita: 1.1, danno: 1.0 },
+      { nemici: ['arciere', 'arciere'],                vita: 1.2, danno: 0.8 },
+      { nemici: ['bruto'],                             vita: 1.7, danno: 0.8 },
+    ] },
+    { gruppi: [
+      { nemici: ['scheletro', 'scheletro', 'arciere'], vita: 1.0, danno: 1.0 },
+      { nemici: ['scheletro', 'scheletro', 'scheletro'], vita: 1.0, danno: 1.0 },
+      { nemici: ['bruto', 'scheletro'],                vita: 1.3, danno: 1.0 },
+      { nemici: ['arciere', 'scheletro', 'arciere'],   vita: 1.0, danno: 0.8 },
+    ] },
+    { gruppi: [
+      { nemici: ['bruto', 'arciere'],                  vita: 1.5, danno: 1.3 },
+      { nemici: ['bruto', 'bruto'],                    vita: 1.4, danno: 1.0 },
+      { nemici: ['scheletro', 'scheletro', 'scheletro'], vita: 1.2, danno: 1.1 },
+      { nemici: ['arciere', 'bruto', 'arciere'],       vita: 1.1, danno: 1.0 },
+    ] },
+    { gruppi: [
+      { nemici: ['scheletro', 'bruto', 'arciere'],     vita: 1.0, danno: 1.0 },
+      { nemici: ['bruto', 'scheletro', 'bruto'],       vita: 0.9, danno: 1.0 },
+      { nemici: ['scheletro', 'bruto', 'scheletro'],   vita: 1.0, danno: 1.0 },
+      { nemici: ['bruto', 'bruto', 'arciere'],         vita: 0.9, danno: 1.0 },
+    ] },
+    { gruppi: [
+      { nemici: ['guardiano'],                         vita: 1.0, danno: 1.0 },
+    ] },
   ],
 
   // richiede: il buff esce solo se si ha già quello indicato
@@ -275,8 +298,9 @@ function creaRegole(D) {
   const intervallo = u => G.durataRound * 100 / u.velocita;
   const puntiMassimi = s => ha(s, 'piuPunti') ? D.buff.piuPunti.massimo : G.puntiMassimi;
   const probCritico = s => G.critProbabilita + (ha(s, 'piuCritico') ? D.buff.piuCritico.probabilita : 0);
+  const gruppo = s => D.piani[s.piano - 1].gruppi[s.gruppo];
   const round = s => Math.max(1, Math.ceil(s.tempo / G.durataRound - EPS));
-  const eGuardiano = s => D.piani[s.piano - 1].nemici.some(t => D.nemici[t].guardiano);
+  const eGuardiano = s => gruppo(s).nemici.some(t => D.nemici[t].guardiano);
 
   function cambia(ev, u, cambi, tipo = 'stato', extra = {}) {
     Object.assign(u, cambi);
@@ -295,7 +319,7 @@ function creaRegole(D) {
 
   // --- Run e piani -----------------------------------------------------
   function nuovaRun(seme) {
-    const s = { seme: seme | 0, piano: 0, buff: [], offerta: [], roundPrecedenti: 0, contatore: 0,
+    const s = { seme: seme | 0, piano: 0, gruppo: 0, buff: [], offerta: [], roundPrecedenti: 0, contatore: 0,
                 nemici: [], punti: 0, energia: 0, basePotenziata: false, tempo: 0, attore: null, fase: 'avanza' };
     s.eroi = Object.entries(D.personaggi).map(([id, p]) => ({
       id, tipo: id, lato: 'eroi', pv: p.vita, pvMax: p.vita, attacco: p.attacco, velocita: p.velocita,
@@ -306,6 +330,7 @@ function creaRegole(D) {
 
   function iniziaPiano(s, numero) {
     s.piano = numero;
+    s.gruppo = Math.floor(casuale(s) * D.piani[numero - 1].gruppi.length);
     s.nemici = [];
     s.tempo = 0;
     s.attore = null;
@@ -314,11 +339,11 @@ function creaRegole(D) {
     s.offerta = [];
     s.fase = 'avanza';
     for (const e of s.eroi) Object.assign(e, { attesa: intervallo(e), guardia: false, copertura: false });
-    for (const tipo of D.piani[numero - 1].nemici) creaNemico(s, tipo);
+    for (const tipo of gruppo(s).nemici) creaNemico(s, tipo);
   }
 
   function creaNemico(s, tipo, evocato = false) {
-    const d = D.nemici[tipo], p = D.piani[s.piano - 1];
+    const d = D.nemici[tipo], p = gruppo(s);
     const numeroUguali = s.nemici.filter(n => n.tipo === tipo).length;
     const ripetuto = evocato || p.nemici.filter(t => t === tipo).length > 1;
     const pv = Math.round(d.vita * p.vita);

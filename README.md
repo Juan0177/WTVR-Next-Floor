@@ -19,7 +19,7 @@ Sono tutti nell'oggetto `DATI`, all'inizio di `prototipo/index.html`:
 | Danni, costi ed effetti delle skill | `skill` |
 | Danno e costo in energia di Fuoco incrociato | `ulti` |
 | Vita, attacco, velocità e mosse dei nemici | `nemici` e `azioniNemici` |
-| Nemici di ogni piano e loro forza | `piani` |
+| Gruppi di nemici che possono uscire a ogni piano e loro forza | `piani` |
 | Valori dei buff | `buff` |
 | Durata delle animazioni | `tempi` |
 
