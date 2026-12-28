@@ -140,7 +140,7 @@ test('le altre zone, i Sotterranei e il cimitero non hanno strade', () => {
     assert.equal(x.fase, 'avanza');
     vinci(x);
     assert.ok(['bivio', 'uscita'].includes(x.fase), x.fase);
-    if (x.fase === 'bivio') { R.raddoppia(x); assert.equal(x.fase, 'avanza'); }
+    if (x.fase === 'bivio') { R.rilancia(x); assert.equal(x.fase, 'avanza'); }
   }
 });
 

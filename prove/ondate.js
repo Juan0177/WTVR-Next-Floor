@@ -45,7 +45,7 @@ for (const id of ids) test(`${id}: la prima ondata è il piano 1, poi i nemici c
   s.nemici.forEach(n => assert.equal(n.pvMax, Math.round(DATI.nemici[n.tipo].vita * (g.vita * forza))));
   for (let ondata = 2; ondata <= 12; ondata++) {
     vinci(s);
-    assert.ok(R.raddoppia(s));
+    assert.ok(R.rilancia(s));
     const piano = R.pianoAttuale(s), qui = piano.gruppi[s.gruppo], [n] = s.nemici.filter(x => qui.nemici.includes(x.tipo));
     assert.equal(s.ondata, ondata);
     assert.ok(!piano.raro && !piano.riposo && s.piano < DATI.regioni[id].piani.length, 'niente guardiani, boss o riposi');
@@ -55,11 +55,11 @@ for (const id of ids) test(`${id}: la prima ondata è il piano 1, poi i nemici c
   }
 });
 
-test('uscendo si incassa il bottino, raddoppiato a ogni ondata, e niente essenza', () => {
+test('uscendo si incassa il bottino, raddoppiato alla seconda ondata e triplicato dalla terza, e niente essenza', () => {
   const p = progressi('fucina'), s = R.iniziaOndate(p, 3), { oroOndata, materiali: M } = DATI.regioni.fucina;
   assert.equal(R.esciOndate(s), null);
-  for (const volte of [1, 2, 4]) {
-    if (volte > 1) R.raddoppia(s);
+  for (const volte of [1, 2, 6, 18]) {
+    if (volte > 1) R.rilancia(s);
     vinci(s);
     R.incassa(p, s);
     assert.deepEqual([p.oro, p.essenza, p.materiali], [0, 0, { medaglie: 0, pergamene: 0 }], 'finché non si esce è solo in palio');
@@ -67,16 +67,16 @@ test('uscendo si incassa il bottino, raddoppiato a ogni ondata, e niente essenza
   }
   assert.ok(R.esciOndate(s));
   R.incassa(p, s); R.incassa(p, s);
-  assert.deepEqual([s.fase, p.oro, p.essenza, p.materiali], ['uscita', oroOndata * 4, 0, { medaglie: M.medaglie * 4, pergamene: M.pergamene * 4 }]);
+  assert.deepEqual([s.fase, p.oro, p.essenza, p.materiali], ['uscita', oroOndata * 18, 0, { medaglie: M.medaglie * 18, pergamene: M.pergamene * 18 }]);
   assert.equal(R.inCorso(s), false);
-  assert.equal(R.raddoppia(s), false);
+  assert.equal(R.rilancia(s), false);
 });
 
 test('chi cade perde tutto il bottino, e nient\'altro', () => {
   const ripartenza = { regione: 'cripta', piano: 6, ulti: 'fuocoIncrociato', compagni: [], buff: ['marchioDoppio'].filter(b => DATI.buff[b]), energia: 0, energie: {}, roundPrecedenti: 0 };
   const p = progressi('fucina', q => { q.oro = 50; q.materiali.medaglie = 3; q.ripartenza = ripartenza; }), prima = JSON.parse(JSON.stringify(p)), s = R.iniziaOndate(p, 3);
   vinci(s);
-  R.raddoppia(s);
+  R.rilancia(s);
   perdi(s);
   R.incassa(p, s);
   assert.deepEqual(p, prima);                 // anche la ripartenza dal guardiano resta
@@ -84,7 +84,7 @@ test('chi cade perde tutto il bottino, e nient\'altro', () => {
 });
 
 test('i Sotterranei danno medaglie e pergamene ogni volta, tranne che nella Cripta', () => {
-  assert.deepEqual(R.bottino({ regione: 'cripta', ondata: 3, fase: 'bivio' }), { oro: DATI.regioni.cripta.oroOndata * 4, medaglie: 0, pergamene: 0 });
+  assert.deepEqual(R.bottino({ regione: 'cripta', ondata: 3, fase: 'bivio' }), { oro: DATI.regioni.cripta.oroOndata * 6, medaglie: 0, pergamene: 0 });
   const p = progressi('fucina'), { medaglie } = DATI.regioni.fucina.materiali;
   for (let volta = 1; volta <= 3; volta++) {
     const s = R.iniziaOndate(p, volta);
@@ -124,7 +124,7 @@ test('il messaggio dice quanto crescono i nemici rispetto all\'ondata appena vin
   for (let ondata = 1; ondata <= 5; ondata++) {
     const prima = forza();
     vinci(s);
-    R.raddoppia(s);
+    R.rilancia(s);
     assert.equal(Math.round((forza() / prima - 1) * 100), R.aumentoOndata().danno);
   }
 });
@@ -153,7 +153,7 @@ test('ogni 5 ondate un guardiano tra i nemici, in ordine dalla prima regione e p
   for (let ondata = 1; ondata < O.miniboss.ogni * (guardiani.length + 1); ondata++) {
     vinci(s);
     assert.equal(R.inFondo(s), false);
-    assert.ok(R.raddoppia(s));
+    assert.ok(R.rilancia(s));
     const capo = R.minibossOndata(s.ondata), { nemici } = R.pianoAttuale(s).gruppi[s.gruppo];
     assert.deepEqual(s.nemici.filter(n => DATI.nemici[n.tipo].capo).map(n => n.tipo), capo ? [capo] : []);
     assert.equal(s.nemici.length, capo ? Math.min(nemici.length, O.miniboss.compagni) + 1 : nemici.length);
@@ -166,7 +166,7 @@ test('il miniboss ha la forza dell\'ondata, non della sua regione', () => {
   for (const regione of ids) {
     const s = R.iniziaOndate(progressi(regione, tuttiBattuti), 4, regione);
     for (let i = 1; i < O.miniboss.ogni * guardiani.length; i++) {
-      vinci(s); R.raddoppia(s);
+      vinci(s); R.rilancia(s);
       const capo = s.nemici.find(n => DATI.nemici[n.tipo].capo);
       if (!capo) continue;
       const altri = s.nemici.filter(n => n !== capo), tutta = n => (n.pvMax + n.scudo) * (DATI.nemici[n.tipo].barre || 1);
@@ -180,21 +180,21 @@ test('il miniboss ha la forza dell\'ondata, non della sua regione', () => {
 
 test('se il prossimo miniboss non è caduto nella torre si può solo uscire, con tutto il bottino', () => {
   const p = progressi('arena'), s = R.iniziaOndate(p, 3), ultima = O.miniboss.ogni * 2 - 1;   // battuto solo il primo guardiano
-  for (let i = 1; i < ultima; i++) { vinci(s); assert.equal(R.inFondo(s), false); assert.ok(R.raddoppia(s)); }
+  for (let i = 1; i < ultima; i++) { vinci(s); assert.equal(R.inFondo(s), false); assert.ok(R.rilancia(s)); }
   vinci(s);
   assert.equal(R.inFondo(s), true);
-  assert.equal(R.raddoppia(s), false);
+  assert.equal(R.rilancia(s), false);
   assert.deepEqual([s.fase, s.ondata], ['bivio', ultima]);
   assert.ok(R.leggiSalvataggio(R.scriviSalvataggio(p, {}, s)).run);
   R.esciOndate(s); R.incassa(p, s);
-  assert.equal(p.oro, DATI.regioni.arena.oroOndata * O.raddoppia ** (ultima - 1));
+  assert.equal(p.oro, DATI.regioni.arena.oroOndata * 2 * 3 ** (ultima - 2));
 });
 
 test('ogni miniboss si combatte in ogni regione, e la run si riprende a metà', () => {
   for (const regione of ids) {
     const p = progressi(regione, q => { tuttiBattuti(q); q.reclute.push('chierica'); q.healer = 'chierica'; }), s = R.iniziaOndate(p, 6, regione);
     for (let i = 1; i < O.miniboss.ogni * guardiani.length; i++) {
-      vinci(s); R.raddoppia(s);
+      vinci(s); R.rilancia(s);
       if (!R.minibossOndata(s.ondata)) continue;
       for (const e of s.eroi) e.pv = e.pvMax = 1e9;
       for (const n of s.nemici) n.pv = n.pvMax = 1e9;
@@ -209,4 +209,9 @@ test('ogni miniboss si combatte in ogni regione, e la run si riprende a metà', 
       assert.ok(R.leggiSalvataggio(R.scriviSalvataggio(p, {}, s)).run, `${regione}, ondata ${s.ondata}`);
     }
   }
+});
+
+test('il messaggio tra le ondate ha un nome per ogni moltiplicatore, in ogni lingua', () => {
+  assert.deepEqual([2, 3, 4, 10].map(R.rilancioOndata), [2, 3, 3, 3]);
+  for (const [lingua, { ondate }] of Object.entries(TESTI)) for (const ondata of [2, 3, 4]) assert.ok(ondate['rilancia' + R.rilancioOndata(ondata)], `${lingua}, ondata ${ondata}`);
 });

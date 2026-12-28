@@ -1,5 +1,5 @@
 // Bilanciamento dei Sotterranei: node prove/simula-ondate.js [discese per caso, predefinito 1000] [regione, predefinite tutte] [solo questi giocatori, separati da virgole]
-// Chi gioca raddoppia sempre. Per ogni ondata: quanti la vincono tra chi la comincia. Poi, fermandosi all'ondata che rende di più: quale, e quanto oro, medaglie e pergamene
+// Chi gioca rilancia sempre. Per ogni ondata: quanti la vincono tra chi la comincia. Poi, fermandosi all'ondata che rende di più: quale, e quanto oro, medaglie e pergamene
 // porta in media ogni discesa e ogni 100 round, contando anche chi muore. torre: lo stesso party che fa una run dal piano 1, oro ogni 100 round: medaglie e pergamene lì arrivano solo la prima volta.
 const { DATI, creaRegole, gioca, para, conCompagni, CASI, GIOCATORI } = require('./simula');
 const ULTIMA = 14, REGIONI = Object.keys(DATI.regioni), CASI_DI = { cripta: ['niente', 'metà', 'tutto'], castello: ['arrivo', 'metà', 'tutto'] };
@@ -13,7 +13,7 @@ function scende(R, p, nome, regione) {
     if (s.fase === 'bivio') {
       vinte.push(R.roundTotali(s));
       if (vinte.length === ULTIMA || R.inFondo(s)) return { vinte, morto: null };
-      R.raddoppia(s);
+      R.rilancia(s);
     } else if (s.fase === 'parata') R.risolviParata(s, para(R, s, nome));
     else {
       const u = g.ulti(R, s);
@@ -34,9 +34,9 @@ function caso(regione, nomeCaso, squadra, nome, n) {
   const discese = Array.from({ length: n }, () => scende(R, p, nome, regione));
   const arrivati = k => discese.filter(d => d.vinte.length >= k).length;
   const ondate = Array.from({ length: ULTIMA }, (_, i) => (i ? arrivati(i) : n) >= 20 && !(i % DATI.ondate.miniboss.ogni === DATI.ondate.miniboss.ogni - 1 && !p.vinti[R.minibossOndata(i + 1)]) ? arrivati(i + 1) / (i ? arrivati(i) : n) : NaN);
-  const { oroOndata, materiali = { medaglie: 0, pergamene: 0 } } = DATI.regioni[regione], { raddoppia: volte } = DATI.ondate;
+  const { oroOndata, materiali = { medaglie: 0, pergamene: 0 } } = DATI.regioni[regione], volte = Array.from({ length: ULTIMA }, (_, i) => R.bottino({ regione: 'cripta' }, i + 1).oro / DATI.regioni.cripta.oroOndata);
   const rese = ondate.map((_, i) => {
-    const k = i + 1, round = discese.reduce((t, d) => t + (d.vinte[i] ?? d.morto), 0) / n, parte = arrivati(k) / n * volte ** i;
+    const k = i + 1, round = discese.reduce((t, d) => t + (d.vinte[i] ?? d.morto), 0) / n, parte = arrivati(k) / n * volte[i];
     return { k, oro: parte * oroOndata, medaglie: parte * materiali.medaglie, pergamene: parte * materiali.pergamene, round };
   }), migliore = rese.reduce((a, b) => (b.oro > a.oro ? b : a));
   let oro = 0, round = 0;            // la stessa squadra nella torre

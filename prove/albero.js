@@ -22,7 +22,7 @@ test('i nodi non si toccano, non escono dai lati e in basso c\'è sempre il prim
 });
 test('ogni nodo ha la sua icona', () => {
   for (const [id, n] of Object.entries(DATI.nodi)) assert.ok(ASPETTO.icone.nomi.includes(icone[id] || statistiche[Object.keys(n.stat || {})[0]]), id);
-  for (const id of Object.keys(icone)) assert.ok(DATI.nodi[id], `${id} non c'è più`);
+  for (const id of Object.keys(icone)) assert.ok(DATI.nodi[id] || DATI.gilda.nodi[id], `${id} non c'è più`);
 });
 
 // La pagina intera, con la scheda che scorre grande quanto dice lei
