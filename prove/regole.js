@@ -1,0 +1,290 @@
+// Prove delle regole: node prove/regole.js
+const test = require('node:test'), assert = require('node:assert/strict');
+const { DATI, TESTI, creaRegole } = require('./carica')();
+DATI.generali.critProbabilita = 0;            // niente critici: i danni sono esatti
+const R = creaRegole(DATI);
+
+const con = (nodi = [], cambia = () => {}) => { const p = R.nuoviProgressi(); p.nodi = nodi; cambia(p); return p; };
+// Scontro del piano 1 con nemici robusti, fermo al turno di chi serve
+function scontro(p, chi, piano = 1, seme = 1) {
+  const s = R.nuovaRun(seme, p);
+  while (s.attore !== chi) {
+    if (s.fase === 'azione') { const m = s.attore === 'lui' ? 'fendente' : 'freccia'; R.esegui(s, m, R.vivi(s.nemici)[0].id); } else R.avanza(s);
+  }
+  s.punti = 2;
+  for (const n of s.nemici) { n.pv = n.pvMax = 5000; n.marchiato = n.sbilanciato = 0; }
+  s.intesa = 0;
+  return s;
+}
+const turno = (s, chi) => { s.fase = 'azione'; s.attore = chi; };
+const unNemico = s => s.nemici[0];
+
+test('nodo Affondo: restituisce 1 punto solo se uccide', () => {
+  for (const [nodi, atteso] of [[[], 1], [['affondoLetale'], 2]]) {
+    const s = scontro(con(nodi), 'lui');
+    unNemico(s).pv = 1;
+    R.esegui(s, 'affondo', unNemico(s).id);
+    assert.equal(s.punti, atteso);
+  }
+  const s = scontro(con(['affondoLetale']), 'lui');
+  R.esegui(s, 'affondo', unNemico(s).id);
+  assert.equal(s.punti, 1);
+});
+
+test('nodo Guardia: ferma 2 colpi, poi si ricarica; le intenzioni lo prevedono', () => {
+  for (const [nodi, colpi] of [[[], 1], [['affondoLetale', 'guardiaDoppia'], 2]]) {
+    const s = scontro(con(nodi), 'lui'), lui = s.eroi[0], lei = s.eroi[1];
+    lui.pv = lui.pvMax = lei.pv = lei.pvMax = 9999;
+    s.nemici.length = 1;
+    const base = unNemico(s);
+    Object.assign(base, { tipo: 'arciere', mira: 'lei' });
+    s.nemici.push(...[1, 2].map(i => ({ ...base, id: 'x' + i })));
+    s.nemici.forEach((n, i) => { n.attesa = 1 + i; });
+    lui.attesa = lei.attesa = 90; lui.guardia = colpi; s.fase = 'avanza'; s.attore = null;
+    const previsti = s.nemici.map(n => R.intenzione(s, n).bersaglio);
+    const reali = s.nemici.map(() => R.avanza(s).find(e => e.tipo === 'azioneNemico').bersagli[0]);
+    assert.deepEqual(previsti, reali);
+    assert.equal(reali.filter(b => b === 'lui').length, colpi);
+    while (s.attore !== 'lui') { if (s.fase === 'azione') R.esegui(s, 'freccia', base.id); else R.avanza(s); }
+    assert.equal(lui.guardia, colpi);
+  }
+});
+
+test('nodo Spazzata: sbilancia per 2 colpi', () => {
+  for (const [nodi, colpi] of [[[], 1], [['affondoLetale', 'guardiaDoppia', 'spazzataDoppia'], 2]]) {
+    const s = scontro(con(nodi), 'lui');
+    R.esegui(s, 'spazzata');
+    const n = unNemico(s);
+    let aumentati = 0;
+    for (let i = 0; i < 3; i++) {
+      turno(s, 'lei'); s.intesa = 0;
+      const prima = n.pv;
+      R.esegui(s, 'freccia', n.id);
+      if (prima - n.pv === Math.round(16 * 1.5)) aumentati++;
+    }
+    assert.equal(aumentati, colpi);
+  }
+});
+
+test('nodo Marchio: dura 2 utilizzi, con Affondo e con la ulti', () => {
+  for (const [nodi, usi] of [[[], 1], [['marchioDoppio'], 2]]) {
+    for (const ulti of [false, true]) {
+      const s = scontro(con(nodi), 'lei'), n = unNemico(s);
+      R.esegui(s, 'marchio', n.id);
+      assert.equal(n.marchiato, usi);
+      if (ulti) { s.energia = 100; assert.ok(R.lanciaUlti(s, 'fuocoIncrociato', n.id)); }
+      else { turno(s, 'lui'); s.punti = 1; R.esegui(s, 'affondo', n.id); }
+      assert.equal(n.marchiato, usi - 1);
+    }
+  }
+});
+
+test('nodo Freccia: 1 punto in più su uno sbilanciato, uno solo anche se colpisce tutti', () => {
+  for (const [nodi, atteso] of [[[], 1], [['marchioDoppio', 'frecciaPunto'], 2]]) {
+    for (const tutti of [false, true]) {
+      const s = scontro(con(nodi), 'lei');
+      s.punti = 0; s.basePotenziata = tutti;
+      for (const n of s.nemici) n.sbilanciato = 1;
+      R.esegui(s, 'freccia', unNemico(s).id);
+      assert.equal(s.punti, atteso);
+    }
+  }
+  const s = scontro(con(['marchioDoppio', 'frecciaPunto']), 'lei');
+  s.punti = 0;
+  R.esegui(s, 'freccia', unNemico(s).id);
+  assert.equal(s.punti, 1);
+});
+
+test('nodo Copertura: risponde 2 volte', () => {
+  for (const [nodi, colpi] of [[[], 1], [['marchioDoppio', 'frecciaPunto', 'coperturaDoppia'], 2]]) {
+    const s = scontro(con(nodi), 'lui'), [lui, lei] = s.eroi;
+    lui.pv = lui.pvMax = 9999;
+    s.nemici.length = 1;
+    const n = unNemico(s);
+    n.tipo = 'scheletro';                     // attacca a ogni turno
+    s.fase = 'avanza'; s.attore = null; lei.copertura = colpi;
+    let risposte = 0;
+    for (let i = 0; i < 3; i++) { Object.assign(n, { mira: 'lui', attesa: 1 }); lui.attesa = lei.attesa = 90; risposte += R.avanza(s).filter(e => e.risposta === 'copertura').length; }
+    assert.equal(risposte, colpi);
+  }
+});
+
+test('nodi di coppia: energia extra e ulti più forte, solo con Intesa al massimo', () => {
+  const energia = (nodi, intesa) => {
+    const s = scontro(con(nodi), 'lui'), n = unNemico(s);
+    n.marchiato = 1; s.energia = 0; s.intesa = intesa;
+    R.esegui(s, 'affondo', n.id);
+    return s.energia;
+  };
+  assert.equal(energia([], 5), 20);
+  assert.equal(energia(['intesaEnergia'], 4), 20);
+  assert.equal(energia(['intesaEnergia'], 5), 20 + DATI.nodi.intesaEnergia.energia);
+  const ulti = (nodi, intesa) => {
+    const s = scontro(con(nodi), 'lui'), n = unNemico(s);
+    n.marchiato = 1; s.energia = 100; s.intesa = intesa;
+    const mostrato = R.valoriUlti(s, 'fuocoIncrociato').danno;
+    R.lanciaUlti(s, 'fuocoIncrociato', n.id);
+    assert.equal(5000 - n.pv, mostrato);
+    return mostrato;
+  };
+  const due = ['intesaEnergia', 'ultiIntesa'];
+  assert.equal(ulti(due, 4), ulti([], 4));
+  assert.ok(Math.abs(ulti(due, 5) - ulti([], 5) * 1.5) <= 1);
+});
+
+test('gear: ogni pezzo e ogni livello cambia i numeri, e le descrizioni li mostrano', () => {
+  for (const [id, g] of Object.entries(DATI.gear)) {
+    const base = DATI.personaggi[g.per];
+    g.livelli.forEach((l, i) => {
+      const p = con([], p => { p.gear[id] = i + 1; assert.ok(R.equipaggia(p, id)); });
+      const s = R.nuovaRun(1, p), e = s.eroi.find(e => e.id === g.per);
+      assert.equal(e.pvMax, Math.round((base.vita + (l.vita || 0)) * (l.moltVita || 1)));
+      assert.equal(e.attacco, Math.round((base.attacco + (l.attacco || 0)) * (l.moltAttacco || 1)));
+      assert.equal(s.intesa, l.intesaIniziale || 0);
+      if (!s.intesa) assert.equal(R.valoriSkill(s, g.per, DATI.personaggi[g.per].skill[0]).danno, e.attacco);
+      const t = scontro(p, g.per); t.energia = 0;
+      R.esegui(t, DATI.personaggi[g.per].skill[0], unNemico(t).id);
+      assert.equal(t.energia, 10 + (l.energiaBase || 0));
+    });
+  }
+});
+
+test('negozio: prezzi, livelli in ordine, unici non in vendita', () => {
+  const p = con([], p => { p.oro = 60; });
+  assert.ok(R.compra(p, 'spada'));
+  assert.equal(p.oro, 0);
+  assert.equal(R.compra(p, 'spada'), false);
+  p.oro = 9999;
+  assert.ok(R.compra(p, 'spada'));
+  assert.equal(R.compra(p, 'spada'), false);
+  assert.equal(R.compra(p, 'zannaRe'), false);
+  assert.equal(R.equipaggia(p, 'zannaRe'), false);
+});
+
+test('skill tree: ordine nel ramo e rimborso completo', () => {
+  const p = con([], p => { p.essenza = 1000; });
+  assert.equal(R.sblocca(p, 'guardiaDoppia'), false);
+  for (const id of Object.keys(DATI.nodi)) assert.ok(R.sblocca(p, id));
+  assert.equal(R.sblocca(p, 'affondoLetale'), false);
+  R.rimborsa(p);
+  assert.equal(p.essenza, 1000);
+  assert.deepEqual(p.nodi, []);
+});
+
+// Porta la run al piano dato e lascia ai nemici 1 punto vita, poi vince
+function vinci(s) {
+  while (s.fase === 'avanza' || s.fase === 'azione') {
+    for (const e of s.eroi) e.pv = e.pvMax;
+    for (const n of R.vivi(s.nemici)) n.pv = 1;
+    if (s.fase === 'azione') R.esegui(s, s.attore === 'lui' ? 'fendente' : 'freccia', R.vivi(s.nemici)[0].id); else R.avanza(s);
+  }
+}
+function finoA(s, piano) {
+  while (s.piano < piano) { vinci(s); if (s.fase === 'buff') R.scegliBuff(s, s.offerta[0]); else if (s.fase === 'riposo') R.riposa(s, 'cura'); }
+}
+
+test('ciclo: guardiano, partenza dal 6 e dal piano 1, Re, unici ed essenza', () => {
+  const p = con();
+  let s = R.iniziaRun(p, 5);
+  finoA(s, 5); vinci(s); R.incassa(p, s);
+  assert.equal(p.essenza, 40);
+  assert.ok(p.ripartenza.offerta, 'chiudendo prima del buff raro la scelta resta');
+  s = R.iniziaRun(p, 6, true);
+  assert.equal(s.fase, 'buff');
+  R.scegliBuff(s, s.offerta[0]); R.incassa(p, s);
+  assert.equal(p.ripartenza.offerta, undefined);
+  assert.equal(p.ripartenza.buff.length, 5);
+  assert.equal(p.essenza, 40, 'incassare due volte non raddoppia');
+  s = R.iniziaRun(p, 7, true);
+  assert.equal(s.piano, 6);
+  assert.equal(s.buff.length, 5);
+  finoA(s, 10);
+  const presi = s.buff.length;
+  vinci(s); R.incassa(p, s);
+  assert.equal(s.fase, 'vittoria');
+  assert.equal(p.essenza, 40 + 60 + (presi - 1) * 2 + 6);
+  assert.equal(p.ripartenza, null);
+  assert.equal(R.uniciPresi(p).length, 1);
+  for (const atteso of [2, 2]) {
+    const essenza = p.essenza, oro = p.oro;
+    s = R.iniziaRun(p, atteso);
+    assert.equal(s.piano, 1);
+    finoA(s, 10); const n = s.buff.length; vinci(s); R.incassa(p, s);
+    assert.equal(p.essenza - essenza, 8 + 12 + (n - 1) * 2 + 6);
+    assert.equal(R.uniciPresi(p).length, atteso);
+    assert.ok(p.oro > oro);
+  }
+  assert.equal(s.guadagni.oroUnici, 60);
+  s = R.iniziaRun(p, 1); finoA(s, 5); vinci(s); R.incassa(p, s);
+  assert.ok(p.ripartenza);
+  R.iniziaRun(p, 1);
+  assert.equal(p.ripartenza, null);
+});
+
+test('oro: gli evocati non ne danno', () => {
+  const s = R.iniziaRun(con(), 5);
+  finoA(s, 5);
+  const prima = s.guadagni.oroNemici;
+  let evocati = 0;
+  while (evocati < 2) {
+    for (const e of s.eroi) e.pv = e.pvMax;
+    s.nemici[0].pv = s.nemici[0].pvMax;
+    const e = R.vivi(s.nemici).find(n => n.evocato);
+    if (e) e.pv = 1;
+    if (s.fase === 'azione') { R.esegui(s, s.attore === 'lui' ? 'fendente' : 'freccia', (e || s.nemici[0]).id); if (e) evocati++; } else R.avanza(s);
+  }
+  assert.equal(s.guadagni.oroNemici, prima);
+});
+
+test('salvataggio: andata e ritorno, testi rovinati respinti', () => {
+  const p = con(['affondoLetale'], p => { p.oro = 12; p.gear.spada = 2; p.gear.zannaRe = 1; R.equipaggia(p, 'zannaRe'); });
+  let s = R.iniziaRun(p, 5); finoA(s, 6); R.incassa(p, s);
+  const testo = R.scriviSalvataggio(p, { lingua: 'it' });
+  assert.deepEqual(R.leggiSalvataggio(testo), { progressi: p, altro: { lingua: 'it' }, run: null });
+  const rovina = f => { const o = JSON.parse(testo); f(o); return JSON.stringify(o); };
+  for (const t of ['', '{', 'null', '[]', rovina(o => { o.versione = 99; }), rovina(o => { o.progressi.oro = -5; }), rovina(o => { o.progressi.oro = 'x'; }),
+    rovina(o => { o.progressi.nodi = ['boh']; }), rovina(o => { o.progressi.nodi = ['guardiaDoppia']; }), rovina(o => { o.progressi.gear.spada = 7; }),
+    rovina(o => { o.progressi.ripartenza.buff = ['boh']; }), rovina(o => { o.progressi.ripartenza.piano = 10; }), rovina(o => { delete o.progressi.equip; })])
+    assert.equal(R.leggiSalvataggio(t), null, t.slice(0, 60));
+  const finto = R.leggiSalvataggio(rovina(o => { o.progressi.equip.lei.arma = 'zannaRe'; o.progressi.equip.lui.arma = 'cannone'; })).progressi;
+  assert.deepEqual([finto.equip.lui.arma, finto.equip.lei.arma], ['spada', 'arco']);
+});
+
+test('run in corso: si riprende identica in ogni fase, quella rovinata si scarta senza perdere i progressi', () => {
+  const p = con(['affondoLetale']), fasi = new Set();
+  let s = R.iniziaRun(p, 5);
+  const controlla = () => {
+    const testo = R.scriviSalvataggio(p, {}, s), letto = R.leggiSalvataggio(testo);
+    assert.deepEqual(letto.run, JSON.parse(JSON.stringify(s)));
+    assert.deepEqual(letto.progressi, p);
+    fasi.add(s.fase);
+    s = letto.run;                            // da qui si continua con quella riletta
+  };
+  while (s.fase !== 'vittoria') {
+    controlla();
+    for (const e of s.eroi) e.pv = e.pvMax;
+    for (const n of R.vivi(s.nemici)) n.pv = Math.min(n.pv, 20);
+    if (s.fase === 'buff') R.scegliBuff(s, s.offerta[0]);
+    else if (s.fase === 'riposo') R.riposa(s, 'cura');
+    else if (s.fase === 'avanza') R.avanza(s);
+    else { const m = R.sceltaAutomatica(s); R.esegui(s, m.skill, m.bersaglio); }
+    R.incassa(p, s);
+  }
+  assert.deepEqual([...fasi].sort(), ['avanza', 'azione', 'buff', 'riposo']);
+  assert.equal(R.leggiSalvataggio(R.scriviSalvataggio(p, {}, s)).run, null, 'una run finita non si riprende');
+
+  s = R.iniziaRun(p, 5);
+  const testo = R.scriviSalvataggio(p, {}, s);
+  for (const f of [r => { r.fase = 'boh'; }, r => { r.piano = 99; }, r => { r.gruppo = 77; }, r => { r.buff = ['boh']; }, r => { delete r.intesa; }, r => { r.eroi.pop(); },
+    r => { r.eroi[0].pv = null; }, r => { r.nemici[0].tipo = 'boh'; }, r => { r.nemici[0].mira = 'boh'; }, r => { r.nemici = []; }, r => { r.fase = 'azione'; }, r => { r.fase = 'riposo'; }]) {
+    const o = JSON.parse(testo); f(o.run);
+    const letto = R.leggiSalvataggio(JSON.stringify(o));
+    assert.equal(letto.run, null, String(f));
+    assert.deepEqual(letto.progressi, p);
+  }
+});
+
+test('testi: le due lingue hanno le stesse chiavi e gli stessi segnaposto', () => {
+  const chiavi = (o, su = '') => Object.entries(o).flatMap(([k, v]) => typeof v === 'object' ? chiavi(v, su + k + '.') : [`${su + k} ${[...new Set(v.match(/\{\w+\}/g))].filter(x => !['{lui}', '{lei}'].includes(x)).sort()}`]);
+  assert.deepEqual(chiavi(TESTI.en).sort(), chiavi(TESTI.it).sort());
+});
