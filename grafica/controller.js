@@ -7,34 +7,44 @@ const Tasti = {
   CHIAVE: 'wtvr-next-floor-grafica-controller',   // come i volumi: resta in questo browser, fuori dal salvataggio
   HOME: 16,                                   // il tasto della marca se lo tiene il sistema
   AZIONI: Object.keys(ASPETTO.controller.predefiniti),
+  MARCHE: ['xbox', ...Object.keys(ASPETTO.controller.marche)],
   marca: 'xbox',                              // di che famiglia è l'ultimo usato: decide i nomi dei tasti
-  scelti: null,                               // azione -> pulsante, se il giocatore li ha cambiati
+  pulsanti: 17,                               // quanti ne ha
+  scelti: {},                                 // marca -> { azione: pulsante }, se il giocatore li ha cambiati
 
   marcaDi(id) { return Object.entries(ASPETTO.controller.marche).find(([, segno]) => segno.test(id))?.[0] || 'xbox'; },
   predefiniti(marca = this.marca) { return { ...ASPETTO.controller.predefiniti, ...ASPETTO.controller.diversi[marca] }; },
-  get tutti() { return this.scelti || this.predefiniti(); },
+  get cambiati() { return !!this.scelti[this.marca]; },
+  // Se la conferma è su un pulsante che questo controller non ha, valgono quelli di partenza: altrimenti non si potrebbe più rimediare
+  get tutti() { const t = this.scelti[this.marca]; return t && t.conferma < this.pulsanti ? t : this.predefiniti(); },
   azioneDi(pulsante) { const t = this.tutti; return this.AZIONI.find(a => t[a] === pulsante); },
   // Un tasto fa una cosa sola: se era già di un'altra azione, le due se lo scambiano. Così nessuna resta senza
   assegna(azione, pulsante) {
     const t = { ...this.tutti }, altra = this.azioneDi(pulsante);
     if (altra) t[altra] = t[azione];
     t[azione] = pulsante;
-    this.scelti = t;
+    this.scelti[this.marca] = t;
     this.salva();
   },
-  ripristina() { this.scelti = null; this.salva(); },
+  ripristina() { delete this.scelti[this.marca]; this.salva(); },
 
   // Ciò che si legge può essere rovinato, o venire da una versione con meno azioni: quel che va bene resta, il resto prende il primo pulsante libero
-  completa(letti) {
+  completa(letti, marca) {
     if (!letti || typeof letti !== 'object') return null;
-    const base = this.predefiniti(), t = {}, liberi = n => !Object.values(t).includes(n), buono = n => Number.isInteger(n) && n >= 0 && n < 32 && n !== this.HOME;
+    const base = this.predefiniti(marca), t = {}, liberi = n => !Object.values(t).includes(n), buono = n => Number.isInteger(n) && n >= 0 && n < 32 && n !== this.HOME;
     for (const a of this.AZIONI) if (buono(letti[a]) && liberi(letti[a])) t[a] = letti[a];
     if (!Object.keys(t).length) return null;
     for (const a of this.AZIONI) if (!(a in t)) t[a] = [base[a], ...Array(16).keys()].find(liberi);
     return t;
   },
-  carica() { try { this.scelti = this.completa(JSON.parse(localStorage.getItem(this.CHIAVE))); } catch { this.scelti = null; } },
-  salva() { try { if (this.scelti) localStorage.setItem(this.CHIAVE, JSON.stringify(this.scelti)); else localStorage.removeItem(this.CHIAVE); } catch { /* vale finché la pagina è aperta */ } },
+  carica() {
+    this.scelti = {};
+    try {
+      const letti = JSON.parse(localStorage.getItem(this.CHIAVE));
+      for (const marca of this.MARCHE) { const t = this.completa(letti?.[marca], marca); if (t) this.scelti[marca] = t; }
+    } catch { /* restano quelli di partenza */ }
+  },
+  salva() { try { if (Object.keys(this.scelti).length) localStorage.setItem(this.CHIAVE, JSON.stringify(this.scelti)); else localStorage.removeItem(this.CHIAVE); } catch { /* vale finché la pagina è aperta */ } },
 
   // Il riquadro più vicino da una parte: prima chi è allineato, poi chi è di sbieco. da e voci hanno x, y, l, a
   vicino(da, voci, verso, soloAllineati = false) {
@@ -54,7 +64,7 @@ const Controller = {
   collegato: null,                            // il nome dell'ultimo usato
   verso: null,                                // la direzione tenuta premuta: nel borgo si cammina
   ascolta: null,                              // l'azione che aspetta un pulsante nuovo
-  prima: new Map(),                           // i pulsanti già premuti al fotogramma prima, per ogni controller
+  prima: new Map(),                           // per ogni controller: i pulsanti già premuti al fotogramma prima, e le levette che si sono viste ferme almeno una volta
   fuoco: null,                                // nelle pagine { foglio, x, y }, nello scontro { gruppo, i }
 
   avvia(gioco) {
@@ -90,10 +100,12 @@ const Controller = {
     let verso = null, scorre = 0;
     const tutti = this.trovati();
     for (const g of tutti) {
-      const giu = new Set(g.buttons.flatMap((b, i) => (b.pressed || b.value > 0.5 ? [i] : []))), gia = this.prima.get(g.index);
-      this.prima.set(g.index, giu);
+      const giu = new Set(g.buttons.flatMap((b, i) => (b.pressed || b.value > 0.5 ? [i] : []))), { giu: gia, ferme = new Set() } = this.prima.get(g.index) || {};
+      this.prima.set(g.index, { giu, ferme });
       if (!qui) continue;                     // si sta usando un'altra finestra
-      const [x = 0, y = 0, , sy = 0] = g.axes, forte = Math.max(Math.abs(x), Math.abs(y)) > levetta;
+      // Un grilletto o un pedale contati come levetta stanno sempre a fondo corsa: finché un asse non è passato dal centro non vale
+      g.axes.forEach((v, i) => { if (Math.abs(v) < 0.3) ferme.add(i); });
+      const asse = i => (ferme.has(i) ? g.axes[i] : 0), x = asse(0), y = asse(1), sy = g.mapping === 'standard' ? asse(3) : 0, forte = Math.max(Math.abs(x), Math.abs(y)) > levetta;
       const nuovi = gia ? [...giu].filter(i => !gia.has(i) && i !== Tasti.HOME) : [];
       if (nuovi.length || forte || !gia || Math.abs(sy) > levetta) this.riconosci(g);
       premuti.push(...nuovi);
@@ -106,24 +118,34 @@ const Controller = {
       if (!premuti.length) return;
       Tasti.assegna(this.ascolta.azione, premuti[0]);
       this.ascolta = null;
-      this.tenuto = verso;
+      this.aspetta = true;                    // il tasto appena scelto non deve anche muovere il cursore
       Effetti.fai('buff');
       return this.rifaiPagina();
     }
 
     // Cambiata la schermata, una direzione ancora premuta non vale finché non la si lascia
     const dove = this.dove();
-    if (dove !== this.eraDove) { this.eraDove = dove; this.aspetta = true; this.fuoco = null; }
+    if (dove !== this.eraDove) {
+      const pagina = s => !!s?.startsWith('pagina');
+      if (dove !== 'campo' && this.eraDove !== 'campo') this.fuoco = null;   // scritto un nome, si torna dov'era il cursore
+      // Chi sta premendo in fretta per finire un dialogo o uno scontro non deve comprare o scegliere la prima cosa che compare
+      this.fretta = pagina(dove) && !pagina(this.eraDove);
+      this.quieta = pagina(dove) ? ora + ASPETTO.controller.quiete : 0;
+      this.eraDove = dove;
+      this.aspetta = true;
+    }
     if (!verso) this.aspetta = false;
     if (this.aspetta) verso = null;
     this.verso = dove === 'borgo' ? verso : null;
     if (premuti.length) Suono.sveglia();
     for (const n of premuti) {
       const azione = Tasti.azioneDi(n);
-      if (azione && !LATI[azione]) return this.premi(azione);   // uno per volta: può aver cambiato schermata
+      if (azione === 'conferma' && ora < this.quieta) { if (this.fretta) this.quieta = ora + ASPETTO.controller.quiete; continue; }
+      if (azione && !LATI[azione]) { this.premi(azione); return this.inVista(); }   // uno per volta: può aver cambiato schermata
     }
     if (verso !== this.tenuto) { this.tenuto = verso; this.ancora = ora + ripete[0]; if (verso) this.premi(verso); }
     else if (verso && ora > this.ancora) { this.ancora = ora + ripete[1]; this.premi(verso); }
+    this.inVista();
     if (scorre && dove.startsWith('pagina')) { const s = this.partita.schermate; this.attivo = true; this.avanzo = (this.avanzo || 0) + scorre * ASPETTO.controller.scorre; s.vaiA(s.scorre + Math.trunc(this.avanzo)); this.avanzo %= 1; }
   },
   riconosci(g) {
@@ -131,6 +153,7 @@ const Controller = {
     if (!cambia) return;
     const primo = !this.collegato;
     Tasti.marca = marca;
+    Tasti.pulsanti = g.buttons.length;
     this.collegato = g.id;
     if (primo) this.avvisa('collegato', { menu: this.nome('menu') });
     this.rifaiPagina();
@@ -146,6 +169,7 @@ const Controller = {
     return stato ? 'scontro' : 'niente';
   },
   premi(azione) {
+    this.avviso = null;                       // si è già ricominciato a giocare
     const prima = this.attivo, { schermate, borgo, stanza } = this.partita, [dove] = this.dove().split(' ');
     this.attivo = this.agisce = true;
     try {
@@ -199,16 +223,22 @@ const Controller = {
   scelta(voci = this.voci()) {
     if (!voci.length) return null;
     const { fuoco } = this;
-    if (!fuoco) return this.iniziale(voci);
+    if (!fuoco || !voci.some(v => v.foglio === fuoco.foglio)) return this.iniziale(voci);
     const stessi = voci.filter(v => v.foglio === fuoco.foglio), lontano = v => Math.abs(v.t.x - fuoco.x) + Math.abs(v.t.y - fuoco.y);
-    return (stessi.length ? stessi : voci).reduce((m, v) => (lontano(v) < lontano(m) ? v : m));
+    return stessi.reduce((m, v) => (lontano(v) < lontano(m) ? v : m));
   },
   iniziale(voci) {
-    const corpo = voci.filter(v => v.foglio === 'corpo' && v.visibile), cornice = voci.filter(v => v.foglio === 'cornice');
+    const corpo = voci.filter(v => v.foglio === 'corpo'), cornice = voci.filter(v => v.foglio === 'cornice'), libere = corpo.filter(v => !v.t.ferma);
     const soloBottoni = corpo.every(v => v.t.bottone) && corpo.find(v => v.t.vivo);
-    return voci.find(v => v.t.primo) || cornice.find(v => v.t.vivo) || soloBottoni || corpo[0] || cornice.find(v => v.t.voce !== undefined) || cornice[0];
+    return voci.find(v => v.t.primo) || cornice.find(v => v.t.vivo) || soloBottoni || libere.find(v => v.visibile) || corpo.find(v => v.visibile) || libere[0] || corpo[0] || cornice.find(v => v.t.voce !== undefined) || cornice[0];
   },
-  vaiSu(v) {
+  // Appena si apre una pagina, si cambia tab o si compra qualcosa, ciò che è scelto deve vedersi per intero
+  inVista() {
+    if (!this.attivo || !this.dove().startsWith('pagina') || this.fuoco) return;
+    const v = this.scelta();
+    if (v) this.vaiSu(v, true);
+  },
+  vaiSu(v, soloVista = false) {
     const s = this.partita.schermate, { y, height } = s.taglio, gioco = 8;
     this.fuoco = { foglio: v.foglio, x: v.t.x, y: v.t.y };
     if (v.foglio === 'corpo') {
@@ -216,6 +246,7 @@ const Controller = {
       else if (v.y + v.a > y + height - gioco) s.vaiA(v.t.y + v.a + gioco - height);
       s.velocita = 0;
     }
+    if (soloVista) return;
     if (v.t.voce !== undefined) s.indica(v.t.voce);
     v.t.sopra?.();
   },
@@ -225,10 +256,10 @@ const Controller = {
     // Scorsa via con l'altra levetta: si riparte dal bordo di ciò che si vede
     const da = ora.visibile ? ora : { foglio: 'corpo', x: ora.x, l: ora.l, a: 1, y: verso === 'su' ? y + height : y - 1 };
     const stessi = voci.filter(v => v !== ora && v.foglio === da.foglio && (ora.visibile || v.visibile)), altri = voci.filter(v => v.foglio !== da.foglio && v.visibile);
-    const nuova = Tasti.vicino(da, stessi, verso, true) || Tasti.vicino(da, altri, verso, true) || Tasti.vicino(da, stessi, verso) || Tasti.vicino(da, altri, verso);
+    const nuova = (da.foglio === 'cornice' && Tasti.vicino(da, [...stessi, ...altri], verso, true)) || Tasti.vicino(da, stessi, verso, true) || Tasti.vicino(da, altri, verso, true) || Tasti.vicino(da, stessi, verso) || Tasti.vicino(da, altri, verso);
     // Se in mezzo c'è altro da leggere, prima si scorre fin lì
     const passo = Math.floor(height * 0.6), salto = nuova && (verso === 'giu' ? nuova.y - (y + height) : y - (nuova.y + nuova.a)), resta = verso === 'giu' ? s.massimo - s.scorre : s.scorre;
-    if (alto && da.foglio === 'corpo' && resta > 0 && (!nuova || nuova.foglio === 'cornice' || salto > passo)) return s.vaiA(s.scorre + LATI[verso][1] * (nuova?.foglio === 'corpo' ? passo : 42));
+    if (alto && resta > 0 && (!nuova || (da.foglio === 'corpo' && (nuova.foglio === 'cornice' || salto > passo)))) return s.vaiA(s.scorre + LATI[verso][1] * (nuova?.foglio === 'corpo' ? passo : 42));
     if (nuova) this.vaiSu(nuova);
   },
   pagina(azione) {
@@ -245,12 +276,14 @@ const Controller = {
       if (!v) return;
       if (!v.visibile) return this.vaiSu(v);  // non si compra ciò che non si vede
       this.fuoco = { foglio: v.foglio, x: v.t.x, y: v.t.y };
+      if (v.t.ferma) return Effetti.fai('no');
       return Effetti.tocco(v.t.conferma || v.t.azione);
     }
+    if (azione === 'menu' && s.luogo === 'titolo') return s.vai('menu');
     if (azione === 'annulla' || (azione === 'menu' && ['menu', 'buffPresi', 'controlli'].includes(s.luogo))) return s.indietro?.();
     const passo = { prima: -1, dopo: 1 }[azione];
     if (passo && s.luogo === 'torre') return s.tastoTorre({ key: passo > 0 ? 'ArrowUp' : 'ArrowDown' });
-    if (passo) s.cambiaTab?.(passo);
+    if (passo && s.cambiaTab) { this.fuoco = null; s.cambiaTab(passo); }
   },
 
   // --- Scontro ---------------------------------------------------------------------
@@ -270,7 +303,7 @@ const Controller = {
   bersaglio(ids = this.mirabili()) { return ids.includes(this.ultimo) ? this.ultimo : ids[0]; },
   comando() {
     const voci = this.comandi(), { mioTurno, stato } = this.partita, turno = mioTurno && stato.attore + ' ' + stato.tempo;
-    if (turno !== this.eraTurno) { if (!turno || this.fuoco?.gruppo !== 'ulti') this.fuoco = null; this.eraTurno = turno; }   // a ogni turno si riparte dall'attacco normale
+    if (turno !== this.eraTurno) { if (!turno || this.fuoco?.gruppo !== 'ulti' || R.bloccoUlti(stato, voci.find(v => v.gruppo === 'ulti' && v.i === this.fuoco.i)?.id ?? this.partita.ulti)) this.fuoco = null; this.eraTurno = turno; }   // a ogni turno si riparte dall'attacco normale
     if (!this.fuoco && mioTurno) this.fuoco = { gruppo: 'mossa', i: 0 };
     return voci.find(v => v.gruppo === this.fuoco?.gruppo && v.i === this.fuoco.i) || null;
   },
@@ -327,7 +360,7 @@ const Controller = {
     }
     if (dove !== 'scontro' || p.pannello.nota.aperta || !['azione', 'avanza'].includes(p.stato.fase)) return null;
     const mira = this.mirabili();
-    if (mira.length) { const c = p.attore(this.bersaglio(mira)), lato = c?.a.fianco + 12, alto = c?.a.piedi[1] + 4; return c ? { x: c.casa.x - lato, y: c.casa.y - alto, l: lato * 2, a: alto + 6 } : null; }
+    if (mira.length) { const c = p.attore(this.bersaglio(mira)), lato = c?.a.fianco + 12, alto = c?.a.piedi[1] + 4, { scrollX, scrollY } = p.stanza.cameras.main; return c ? { x: c.casa.x - lato - scrollX, y: c.casa.y - alto - scrollY, l: lato * 2, a: alto + 6 } : null; }
     return this.comando();
   },
 };
@@ -360,12 +393,12 @@ class Cursore extends Phaser.Scene {
     const a = Controller.avviso, parata = Controller.attivo && p?.schermate && Controller.dove() === 'parata' && !p.auto;
     if (a && performance.now() > a.finoA) Controller.avviso = null;
     const testo = parata ? p.t('grafica.controller.ferma', { tasto: Controller.nome('conferma') }) : Controller.avviso && p ? p.t('grafica.controller.' + a.chiave, a.valori) : '';
-    const F = p?.stanza.formato, C = ASPETTO.colori, m = this.mattoni, chiave = testo && [testo, F.largo, F.alto, Controller.dove() === 'scontro'].join();
+    const F = p?.stanza.formato, C = ASPETTO.colori, m = this.mattoni, chiave = testo && [testo, F.largo, F.alto, Controller.dove()].join();
     if (chiave === this.scritto) return;
     this.scritto = chiave;
     m.pulisci();
     if (!testo) return;
-    const righe = m.aCapo(testo, Math.min(F.largo - 40, 420)), l = Math.max(...righe.map(r => m.larga(r))) + 24, alto = righe.length * 14 + 14, x = Math.floor((F.largo - l) / 2), y = parata ? F.fascia.y + ASPETTO.parata.alta + 8 : Controller.dove() === 'scontro' ? F.turni[1] + ALTO_TURNO + 8 : F.alto - alto - 8;   // nello scontro sotto ci sono le mosse
+    const righe = m.aCapo(testo, Math.min(F.largo - 40, 420)), l = Math.max(...righe.map(r => m.larga(r))) + 24, alto = righe.length * 14 + 14, x = Math.floor((F.largo - l) / 2), y = parata ? F.fascia.y + ASPETTO.parata.alta + 8 : Controller.dove().startsWith('pagina') ? F.alto - alto - 8 : F.turni[1] + ALTO_TURNO + 8;   // fuori dalle pagine sotto ci sono mosse e dialoghi
     m.scheda(x, y, l, alto, C.scheda, C.bordoVivo, m.fondo, 2);
     righe.forEach((r, i) => m.testo(x + 12, y + 8 + i * 14, r));
   }

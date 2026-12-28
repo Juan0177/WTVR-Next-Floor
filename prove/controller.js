@@ -23,13 +23,21 @@ test('un tasto già occupato si scambia, e la scelta resta dopo aver chiuso la p
   assert.equal(dopo.tutti.conferma, 0); assert.equal(memoria.size, 0);
 });
 test('una scelta salvata male o a metà non lascia azioni senza tasto', () => {
-  for (const scritto of ['{', 'null', '3', '[]', '{}', '{"conferma":1}', '{"conferma":1,"annulla":1}', '{"conferma":16,"menu":-1}', '{"conferma":"x","ulti":0}', '{"conferma":9,"annulla":8,"inventata":2}']) {
+  for (const scritto of ['{', 'null', '3', '[]', '{}', '{"xbox":3}', ...['{"conferma":1}', '{"conferma":1,"annulla":1}', '{"conferma":16,"menu":-1}', '{"conferma":"x","ulti":0}', '{"conferma":9,"annulla":8,"inventata":2}'].map(x => `{"xbox":${x}}`)]) {
     memoria.set('wtvr-next-floor-grafica-controller', scritto);
     const { Tasti } = nuovo();
     Tasti.carica();
     interi(Tasti.tutti);
   }
   memoria.clear();
+});
+test('ogni marca ha i suoi tasti, e un pulsante che non c\'è non toglie la conferma', () => {
+  memoria.clear();
+  const { Tasti } = nuovo();
+  Tasti.assegna('conferma', 20);              // un pulsante in più, che altri controller non hanno
+  Tasti.pulsanti = 24; assert.equal(Tasti.tutti.conferma, 20);
+  Tasti.pulsanti = 17; assert.equal(Tasti.tutti.conferma, 0);
+  Tasti.marca = 'nintendo'; assert.equal(Tasti.cambiati, false); assert.equal(Tasti.tutti.conferma, 1);
 });
 test('la marca si riconosce dal nome', () => {
   const { Tasti } = nuovo();

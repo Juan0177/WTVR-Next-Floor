@@ -100,7 +100,8 @@ class Pannello extends Mattoni {
   comandi() { return { ...this.scena.formato, ...this.schedeEroi().comandi }; }   // punti, mosse e ulti: in quattro e in cinque si spostano
   mosse() {
     const { stato } = this.partita;
-    return D.personaggi[stato.fase === 'azione' ? stato.attore : this.ultimoEroe || 'lei'].skill;
+    const id = stato.fase === 'azione' ? stato.attore : this.ultimoEroe;
+    return D.personaggi[stato.eroi.some(e => e.id === id) ? id : 'lei'].skill;   // l'ultimo che ha agito può essere rimasto al villaggio
   }
 
   // --- Disegno ---------------------------------------------------------
