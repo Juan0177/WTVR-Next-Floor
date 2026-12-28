@@ -9,6 +9,7 @@ function progressi({ finita = true, costruita = true, comprati = [], oro = 0 } =
   for (const id of Object.keys(DATI.regioni)) p.completate[id] = id === 'teatro' && !finita ? 0 : 1;
   for (const id of ['lui', 'lei']) p.livelli[id] = id === 'lui' ? 14 : 12;
   p.oro = 1e6;
+  p.quest = 3;   // si vede anche Juan
   if (costruita) assert.ok(R.costruisciGilda(p));
   for (const id of comprati) assert.ok(R.arruola(p, id), id);
   p.oro = oro;

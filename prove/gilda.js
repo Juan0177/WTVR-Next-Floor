@@ -1,4 +1,4 @@
-// Selva, Tullio, Nerina e Dario, il gear della gilda e la squadra da sei. Elementi, reazioni, Vera e Marina stanno in elementi.js
+// Selva, Tullio, Nerina, il gear della gilda e la squadra da sei. Elementi, reazioni, Vera e Marina stanno in elementi.js, Juan in juan.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, creaRegole } = require('./carica')();
 const R = creaRegole(DATI), G = DATI.gilda, { reazioni: REA } = DATI.elementi, TUTTI = Object.keys(G.personaggi);
@@ -58,11 +58,11 @@ test('Selva, Radici profonde: la Fioritura di chiunque cura di più, finché lei
 });
 
 test('Selva, Primavera: cura, rialza chi è caduto e lascia la traccia a chi non ne ha', () => {
-  const { s, vera, dario, n, n2 } = scontro(2);
-  vera.pv = 100; dario.pv = 0; n.traccia = 'fuoco';
+  const { s, vera, nerina, n, n2 } = scontro(2);
+  vera.pv = 100; nerina.pv = 0; n.traccia = 'fuoco';
   const ev = lancia(s, 'selva');
   vicino(vera.pv, 100 + 1000 * G.ulti.primavera.curaParte);
-  vicino(dario.pv, 1000 * G.ulti.primavera.rialza);
+  vicino(nerina.pv, 1000 * G.ulti.primavera.rialza);
   assert.deepEqual([n.traccia, n2.traccia], ['fuoco', 'natura']);
   assert.deepEqual(reazioni(ev), []);
 });
@@ -149,35 +149,6 @@ test('Nerina, Raccolto: consuma le spore, e ognuna vale danno in più', () => {
   vicino(R.dannoPrevisto(s, 'raccolto', n), atteso);
   vicino(danni(R.esegui(s, 'raccolto', n.id), n.id)[0].valore, atteso);
   assert.equal(n.spore, 0);
-});
-
-test('Dario: una parata perfetta lascia la traccia a tutti, un blocco solo a chi ha colpito', () => {
-  for (const [esito, tracce] of [['perfetta', ['acqua', 'fuoco', 'acqua']], ['blocco', ['acqua', 'fuoco', '']], ['fallita', ['', 'fuoco', '']]]) {
-    const { s, n, n2, vera, dario } = scontro(3);
-    n2.traccia = 'fuoco';
-    usa(s, 'dario', 'finta', vera);
-    agisce(s, n);
-    assert.equal(s.fase, 'parata');
-    R.risolviParata(s, esito);
-    assert.deepEqual(s.nemici.map(x => x.traccia), tracce, esito);
-    assert.equal(dario.filo, 0);
-  }
-});
-
-test('Dario si carica come gli altri, non con le ferite della squadra', () => {
-  const { s, n, dario } = scontro(1);
-  agisce(s, n);
-  assert.equal(dario.energia, 0);
-  usa(s, 'dario', 'stoccata', n);
-  assert.equal(dario.energia, DATI.generali.energiaPropria.base);
-});
-
-test('Dario, Gorgo: colpisce tutti e poi protegge il più ferito', () => {
-  const { s, selva, n } = scontro(2);
-  selva.pv = 200;
-  lancia(s, 'dario');
-  assert.equal(selva.protetto, 1);
-  assert.equal(n.traccia, 'acqua');
 });
 
 test('a inizio scontro non resta niente di quello precedente', () => {
