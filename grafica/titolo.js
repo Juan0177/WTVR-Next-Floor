@@ -1,5 +1,6 @@
 /* TITOLO: ciò che si vede prima di entrare nel gioco. Di notte, John e Jane davanti alla torre, e una finestra che si accende
-   un piano più su ogni volta. I pulsanti sono in schermate.js; misure e colori in ASPETTO.titolo e in "formati". */
+   un piano più su ogni volta. Party, torre e borgo seguono i progressi: che cosa cambia, e quando, è in ASPETTO.titolo.
+   I pulsanti sono in schermate.js; misure e colori in ASPETTO.titolo e in "formati". */
 class Titolo extends Phaser.Scene {
   constructor() { super('titolo'); }
 
@@ -12,9 +13,9 @@ class Titolo extends Phaser.Scene {
     this.attivo = true;
     this.scene.setVisible(true);
     this.scene.get('stanza').scene.setVisible(false);   // coperta del tutto: inutile disegnarla
-    const chi = this.gruppo().join();
-    if (this.formato === formato && this.chi === chi) return;   // è cambiata solo la lingua o la voce scelta
-    Object.assign(this, { formato, chi });
+    const { progressi } = this.scene.get('stanza').partita, come = JSON.stringify([this.gruppo(), progressi.vinti, R.regioniAperte(progressi)]);
+    if (this.formato === formato && this.come === come) return;   // è cambiata solo la lingua o la voce scelta
+    Object.assign(this, { formato, come, progressi });
     this.costruisci();
   }
   nascondi() { this.attivo = false; this.scene.setVisible(false); }
@@ -31,7 +32,7 @@ class Titolo extends Phaser.Scene {
     for (const o of this.pezzi) o.destroy();
     this.pezzi = [];
     this.battito = this.prossimo = 0;
-    const T = ASPETTO.titolo, { largo, alto, titolo: { terra, torre, luna, eroi, logo } } = this.formato, g = this.disegno.fondo.clear();
+    const T = ASPETTO.titolo, { largo, alto, titolo: { terra, torre, luna, eroi, logo, borgo } } = this.formato, g = this.disegno.fondo.clear();
     this.disegno.pulisci();
     this.cameras.main.setSize(largo, alto).setBackgroundColor(T.cielo);
 
@@ -50,14 +51,21 @@ class Titolo extends Phaser.Scene {
 
     // La torre: il piano terra, e sopra tanti piani quanti ne servono per uscire dallo schermo
     const base = terra + 14, quanti = Math.ceil((base - 84) / 56);
-    for (let i = 0; i < quanti; i++) this.immagine('piano', torre, base - 84 - i * 56, 7, 0.5, 1);
+    const capi = T.torreCapi.map(c => ({ ...c, vinto: this.progressi.vinti[c.capo] > 0 })), aperte = R.regioniAperte(this.progressi);
+    for (let i = 0; i < quanti; i++) {
+      const c = capi[i], y = base - 84 - i * 56;
+      this.immagine(c && aperte.includes(c.regione) && T.pianiRegione[c.regione] || 'piano', torre, y, 7, 0.5, 1);
+      if (c?.vinto && c.stendardo) this.immagine(c.stendardo, torre, y - 46, 9, 0.5, 0);
+    }
     this.immagine('base', torre, base, 8, 0.5, 1);
     this.finestre = Array.from({ length: quanti * 2 }, (_, i) => {
-      const piano = i >> 1, lato = (piano + i) % 2;   // una volta a sinistra e una a destra, come salendo una scala
-      return this.immagine('finestra', torre - 56 + (lato ? 68 : 32), base - 84 - piano * 56 - 42, 9);
+      const piano = i >> 1, lato = (piano + i) % 2, o =
+        this.immagine('finestra', torre - 56 + (lato ? 68 : 32), base - 84 - piano * 56 - 42, 9);   // una volta a sinistra e una a destra, come salendo una scala
+      return { o, piano, sale: i % 2 === 0, vinto: !!capi[piano]?.vinto };
     });
     this.nubi = T.nubi.map(([x, y, scatti], i) => ({ scatti, o: this.immagine('nube', Math.floor(largo * x), Math.floor(terra * y), i ? 6 : 10) }));   // la prima passa davanti alla torre
 
+    this.villaggio(borgo, torre, terra, capi.filter(c => c.vinto).length);
     this.striscia('prato', terra + 60, 6);
     const p = this.metti(this.add.graphics(), 6);
     p.fillStyle(T.prato).fillRect(0, terra + 60, largo, alto - terra - 60);
@@ -73,6 +81,28 @@ class Titolo extends Phaser.Scene {
     }
     this.logo(...logo);
     this.scatto();
+  }
+  // Sono le stesse case del borgo in cui si cammina. Si accendono e si riempiono di luci man mano che cadono i capi
+  villaggio(dove, torre, terra, caduti) {
+    const quando = ASPETTO.titolo.borgo, C = ASPETTO.titolo.festoni, c = nome => caduti >= quando[nome];
+    this.camini = [];
+    this.fumo = [];
+    this.immagine(c('albero') ? 'albero-fiorito' : 'albero', torre + dove.albero, terra + 4, 6.5, 0.5, 1);
+    for (const id of ['verde', 'blu', 'rosso']) {
+      this.immagine(`casa-${id}${c(id) ? '-accesa' : ''}`, torre + dove[id], terra + 12, 10, 0, 1);
+      if (c(id)) this.camini.push([torre + dove[id] + 45, terra - 40]);
+    }
+    if (c('lampioni')) for (const dx of dove.lampioni) this.immagine('lampione', torre + dx, terra + 18, 10.5, 0.5, 1);
+    if (!c('festoni')) return;
+    const g = this.metti(this.add.graphics(), 10.6);
+    for (const [da, a] of dove.festoni) {     // un filo che pende, con una lampadina ogni pochi pixel
+      const lungo = Math.abs(a - da), verso = Math.sign(a - da);
+      for (let i = 0; i <= lungo; i++) {
+        const k = i % 68 / 68, x = torre + da + i * verso, y = terra - 24 + Math.round(40 * k * (1 - k));
+        g.fillStyle(C.filo).fillRect(x, y, 1, 1);
+        if (i % 9 === 4) g.fillStyle(C.luci[Math.floor(i / 9) % C.luci.length]).fillRect(x - 1, y + 1, 3, 3);
+      }
+    }
   }
   // Lettere spesse: contorno scuro, lato pieno sotto, faccia chiara
   logo(cx, y) {
@@ -93,7 +123,16 @@ class Titolo extends Phaser.Scene {
   }
   scatto() {
     const T = ASPETTO.titolo, n = this.battito++, quanti = this.finestre.length / 2, a = Math.floor(n / T.piano) % (quanti + 3);
-    this.finestre.forEach((f, i) => f.setVisible(i % 2 === 0 && i >> 1 <= a));   // arrivati in cima si aspetta un poco e si ricomincia
+    // Dove si è già vinto la luce resta; più su qualcuno sale, arriva in cima, si aspetta un poco e si ricomincia
+    for (const f of this.finestre) f.o.setVisible(f.vinto || (f.sale && f.piano <= a));
+    if (n % 6 === 0) for (const [x, y] of this.camini) this.fumo.push({ o: this.metti(this.add.rectangle(x, y, 3, 3, T.festoni.fumo).setOrigin(0), 9.5), scatti: 14 });
+    this.fumo = this.fumo.filter(f => {
+      f.o.setPosition(f.o.x + f.scatti % 2, f.o.y - 2);
+      if (--f.scatti > 0) return true;
+      this.pezzi.splice(this.pezzi.indexOf(f.o), 1);
+      f.o.destroy();
+      return false;
+    });
     this.stelle.forEach((s, i) => s.setFillStyle((n + i * 13) % 47 < 5 ? T.stellaSpenta : T.stella));
     for (const { o, scatti } of this.nubi) if (n % scatti === 0) o.x = o.x > this.formato.largo ? -o.width : o.x + 1;
   }

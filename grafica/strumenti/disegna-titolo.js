@@ -95,3 +95,66 @@ const prato = new Tela(320, 60), ERBA = '#2f5650', SCURA = '#274843', CHIARA = '
 for (let x = 0; x < 320; x++) { const s = (x * 7 + (x >> 3) * 5) % 4; prato.rett(x, s, 1, 60 - s, ERBA); prato.punto(x, s, CHIARA); }
 for (let i = 0; i < 46; i++) { const x = caso(314), y = 8 + caso(48); prato.punto(x, y, SCURA); prato.punto(x + 1, y + 1, SCURA); prato.punto(x + 2, y, SCURA); }
 salva('prato', prato);
+
+/* --- Ciò che cambia con i progressi --------------------------------------- */
+// I piani della Fucina: mattoni scuri, fasce di ferro e bocche da cui si vede il fuoco. Stesse misure del piano normale
+const fucina = new Tela(112, 56), MATTONI = ['#7a4a4c', '#6d4147', '#865553'];
+fucina.rett(6, 0, 100, 56, '#43293a');
+for (let r = 0; r < 9; r++) for (let k = -1; k < 11; k++) {
+  const da = Math.max(6, 6 + k * 10 + (r % 2) * 5), fino = Math.min(106, 6 + k * 10 + (r % 2) * 5 + 9);
+  if (fino > da) fucina.rett(da, r * 6, fino - da, 5, MATTONI[caso(3)]);
+}
+fucina.rett(6, 0, 7, 56, '#54333f'); fucina.rett(101, 0, 5, 56, '#c08a78'); fucina.rett(5, 0, 1, 56, NERO); fucina.rett(106, 0, 1, 56, NERO);
+fucina.pezzo(NERO, q => { q.rett(1, 46, 110, 9, '#6a6e89'); q.rett(1, 46, 110, 2, '#9a9fbd'); q.rett(1, 53, 110, 2, '#4a4e68'); });
+for (let x = 7; x < 110; x += 12) { fucina.rett(x, 49, 2, 2, '#c0c5db'); }
+for (const x of [32, 68]) {
+  fucina.pezzo(NERO, q => q.rett(x, 14, 12, 20, '#2f2233'));
+  fucina.rett(x + 5, 14, 2, 20, NERO); fucina.rett(x, 23, 12, 1, NERO);
+  fucina.rett(x - 2, 36, 16, 2, '#c08a78');
+}
+for (const x of [16, 88]) { fucina.pezzo(NERO, q => q.rett(x, 38, 9, 5, '#ff8a3c')); fucina.rett(x + 2, 39, 5, 2, '#ffd27a'); }
+salva('piano-fucina', fucina);
+
+// Si appende al piano del boss battuto
+for (const [nome, stoffa, scura, segno] of [
+  ['cripta', '#4f78c0', '#3a5a98', ['h.h.h', 'hhhhh', 'hhhhh', '.....', 'hhhhh']],
+  ['fucina', '#c8503a', '#983a30', ['hhhhh', 'hhhhh', '..h..', '..h..', '..h..']]]) {
+  const s = new Tela(18, 32);
+  s.pezzo(NERO, q => { q.poligono([[3, 4], [14, 4], [14, 29], [9, 24], [8, 24], [3, 29]], stoffa); q.rett(3, 4, 2, 23, scura); });
+  s.pezzo(NERO, q => q.rett(1, 2, 16, 2, '#d8b484'));
+  s.scritta(6, 11, segno, { h: '#ffe08a' });
+  salva(`stendardo-${nome}`, s);
+}
+
+// Le case del borgo viste da davanti, in due versioni: buie e con la luce accesa. Il tetto ha i colori della mappa
+const LARGA = 60, ALTA = 54;
+for (const [nome, [tetto, riga, luce]] of Object.entries({ verde: ['#4c7050', '#3a5842', '#64906a'], blu: ['#41589a', '#324578', '#5a74bc'], rosso: ['#9a4440', '#783432', '#c0625a'] }))
+  for (const accesa of [false, true]) {
+    const t = new Tela(LARGA, ALTA), y = ALTA - 1, vetro = accesa ? '#ffc766' : '#262a45';
+    t.pezzo(NERO, q => { q.rett(43, 4, 7, 16, '#6a6e89'); q.rett(43, 4, 7, 2, '#9a9fbd'); });
+    t.pezzo(NERO, q => { q.rett(5, y - 22, 50, 22, '#8d8078'); for (const x of [5, 52, 22, 35]) q.rett(x, y - 22, 3, 22, '#5a4440'); q.rett(5, y - 3, 50, 3, '#5d617c'); });
+    t.pezzo(NERO, q => {
+      q.poligono([[11, y - 42], [48, y - 42], [57, y - 18], [2, y - 18]], tetto);
+      for (let k = 5; k < 24; k += 5) { const s = Math.round(9 * k / 24); q.rett(11 - s, y - 42 + k, 38 + s * 2, 1, riga); for (let x = k % 2 ? 4 : 0; x < 38; x += 8) q.rett(11 + x, y - 46 + k, 1, 4, riga); }
+      q.rett(11, y - 42, 38, 2, luce);
+    });
+    t.pezzo(NERO, q => { q.rett(26, y - 15, 8, 15, '#6e4630'); q.rett(26, y - 15, 8, 1, '#93683f'); });
+    for (const x of [11, 41]) { t.pezzo(NERO, q => q.rett(x, y - 14, 9, 8, vetro)); if (accesa) t.rett(x, y - 14, 9, 2, '#fff0a8'); t.rett(x + 4, y - 14, 1, 8, NERO); }
+    if (nome === 'rosso') t.pezzo(NERO, q => { q.rett(21, y - 32, 18, 10, '#a4774a'); q.rett(21, y - 32, 18, 1, '#cfa06a'); q.ellisse(29.5, y - 27, 3, 3, accesa ? '#ffd27a' : '#7d6a4c'); });
+    salva(`casa-${nome}${accesa ? '-accesa' : ''}`, t);
+  }
+
+// Il grande albero, spoglio di luci e poi fiorito
+for (const fiorito of [false, true]) {
+  const t = new Tela(84, 84), m = 41.5, y = 83;
+  t.pezzo(NERO, q => { q.poligono([[m - 8, y], [m - 5, y - 24], [m - 18, y - 40], [m - 12, y - 42], [m, y - 30], [m + 12, y - 44], [m + 18, y - 40], [m + 6, y - 22], [m + 9, y]], '#5c4038'); q.linea(m - 3, y - 4, m - 1, y - 26, '#7a5646', 2); });
+  t.pezzo(NERO, q => { for (const [dx, dy, r] of [[-22, -46, 15], [22, -48, 16], [0, -60, 21], [-13, -56, 17], [14, -62, 16]]) q.ellisse(m + dx, y + dy, r, r * 0.8, '#2f6258'); });
+  for (const [dx, dy, r] of [[-24, -52, 8], [20, -55, 9], [-4, -69, 11]]) t.ellisse(m + dx, y + dy, r, r * 0.5, '#437d6e');
+  if (fiorito) for (const [dx, dy] of [[-27, -44], [-17, -58], [-8, -47], [2, -67], [9, -52], [19, -62], [27, -46], [-3, -57]]) { t.ellisse(m + dx, y + dy, 3, 3, '#7a5fe0'); t.ellisse(m + dx, y + dy, 2, 2, '#c4b4ff'); t.punto(m + dx, y + dy - 1, '#ffffff'); }
+  salva(fiorito ? 'albero-fiorito' : 'albero', t);
+}
+
+const lampione = new Tela(14, 38);
+lampione.pezzo(NERO, q => { q.rett(6, 13, 2, 23, '#4a4e68'); q.rett(4, 35, 6, 2, '#4a4e68'); q.rett(3, 4, 8, 9, '#ffd27a'); q.rett(2, 2, 10, 2, '#4a4e68'); });
+lampione.rett(5, 6, 4, 5, '#fff6c8');
+salva('lampione', lampione);
