@@ -431,7 +431,7 @@ const ASPETTO = {
   qte: { alta: 44, raggio: 23, gioco: 10, passo: 52, scala: 2, scatti: 9, stringe: 3, acceso: 4, tempi: { entra: 200, esce: 160, parte: 340, scatto: 55 } },
 
   icone: { foglio: 'segnaposto/icone.png', largo: 13, alto: 13,
-           nomi: ['mischia', 'tiro', 'carica', 'altro', 'scudo', 'marchio', 'punto', 'puntoVuoto', 'turno', 'schermo', 'oro', 'essenza', 'cura', 'benedizione', 'buff', 'calore', 'matita', 'provoca', 'granito', 'pubblico', 'sfida', 'schiena', 'vetro', 'lame', 'agguato', 'raffica', 'braci', 'pala', 'cupola', 'stella', 'parata', 'filo', 'conto', 'musica', 'muto', 'cerone', 'posa', 'ferita', 'eco', 'struccante'] },
+           nomi: ['mischia', 'tiro', 'carica', 'altro', 'scudo', 'marchio', 'punto', 'puntoVuoto', 'turno', 'schermo', 'oro', 'essenza', 'cura', 'benedizione', 'buff', 'calore', 'matita', 'provoca', 'granito', 'pubblico', 'sfida', 'schiena', 'vetro', 'lame', 'agguato', 'raffica', 'braci', 'pala', 'cupola', 'stella', 'parata', 'filo', 'conto', 'musica', 'muto', 'cerone', 'posa', 'ferita', 'eco', 'struccante', 'rialzato'] },
 
   // Il controller. predefiniti: azione -> numero del pulsante, contati come nella disposizione standard dei browser (0 in basso, 1 a destra, 2 a sinistra, 3 in alto).
   // diversi: su Nintendo A sta a destra. marche: come si riconoscono dal nome. levetta: quanto va spinta; ripete: millisecondi prima di ripetere una direzione, e tra una volta e l'altra;
@@ -441,6 +441,15 @@ const ASPETTO = {
     diversi: { nintendo: { conferma: 1, annulla: 0 } },
     marche: { playstation: /054c|dualshock|dualsense|playstation/i, nintendo: /057e|nintendo|switch|joy-con|pro controller/i },
     levetta: 0.5, ripete: [380, 130], scorre: 6, attesa: 8000, avviso: 6000, quiete: 400,
+    // Lo scontro da tastiera: le mosse da sinistra a destra, le ulti a partire da quella di John e Jane, e un tasto per ogni altra azione
+    tastiera: { mosse: '123', ulti: 'qwer', azioni: { ArrowUp: 'su', ArrowDown: 'giu', ArrowLeft: 'sinistra', ArrowRight: 'destra', Enter: 'conferma', ' ': 'conferma', Escape: 'annulla', x: 'veloce', a: 'auto', b: 'menu', i: 'spiega' } },
+    // I tasti che su un controller sono un disegno e non una lettera
+    segni: { playstation: {
+      0: ['#.......#', '##.....##', '.##...##.', '..##.##..', '...###...', '..##.##..', '.##...##.', '##.....##', '#.......#'],
+      1: ['..#####..', '.##...##.', '##.....##', '#.......#', '#.......#', '#.......#', '##.....##', '.##...##.', '..#####..'],
+      2: ['#########', '#########', '##.....##', '##.....##', '##.....##', '##.....##', '##.....##', '#########', '#########'],
+      3: ['....#....', '...###...', '...#.#...', '..##.##..', '..#...#..', '.##...##.', '.#.....#.', '#########', '#########'],
+    } },
   },
 
   // L'icona del premio di ogni strada, quando si sceglie da dove passare per il prossimo piano

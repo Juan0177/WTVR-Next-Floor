@@ -88,6 +88,24 @@ test('Alba: rialza chi è caduto, che aspetta un turno intero, e la ulti di John
   assert.equal(R.bloccoUlti(s, 'fuocoIncrociato'), null);
 });
 
+test('Alba rialza ognuno una volta sola per scontro, ma continua a curare chi è in piedi', () => {
+  const { s, lui, lei, chierica, pietra } = scontro(), alba_ = () => { chierica.energia = alba.energia; s.energia = 0; return R.lanciaUlti(s, 'alba'); };
+  Object.assign(s, { attore: 'chierica' });
+  lui.pv = 0; alba_();
+  assert.deepEqual(s.eroi.map(e => e.rialzato), [1, 0, 0, 0]);
+  lui.pv = pietra.pv = 0; lei.pv = 1;
+  assert.deepEqual(R.previstoAlleati(s, 'alba').map(x => x.id), ['lei', 'chierica', 'pietra']);
+  alba_();
+  assert.equal(lui.pv, 0, 'la seconda volta resta a terra');
+  assert.equal(pietra.pv, Math.round(pietra.pvMax * alba.rialza));
+  assert.equal(lei.pv, 1 + Math.round(lei.pvMax * alba.curaParte));
+  for (const e of [lei, chierica, pietra]) e.pv = e.pvMax;
+  chierica.energia = alba.energia;
+  assert.equal(R.ultiAutomatica(s), null, 'Auto non la spreca per chi non si rialza');
+  R.scegliBuff(Object.assign(s, { fase: 'buff', offerta: ['piuPunti'] }), 'piuPunti');
+  assert.ok(s.eroi.every(e => !e.rialzato), 'nello scontro dopo si può di nuovo');
+});
+
 test('Auto lancia Alba appena qualcuno è a terra', () => {
   const { s, lui, chierica } = scontro();
   chierica.energia = alba.energia; s.energia = 0;
@@ -102,8 +120,9 @@ test('salvataggio della versione 25: chi è a metà run può ancora caricare Alb
   vecchio.versione = 25;
   const suo = q => q.eroi.find(e => e.id === 'chierica');
   Object.assign(suo(vecchio.run), { energia: 70, energiaMassima: 100 });
+  for (const e of vecchio.run.eroi) delete e.rialzato;
   const { run } = R.leggiSalvataggio(JSON.stringify(vecchio));
-  assert.deepEqual([suo(run).energia, suo(run).energiaMassima], [70, alba.energia]);
+  assert.deepEqual([suo(run).energia, suo(run).energiaMassima, suo(run).rialzato], [70, alba.energia, 0]);
 });
 
 test('Alba: cura tutti di una parte della vita massima, il resto diventa scudo, e benedice John e Jane', () => {

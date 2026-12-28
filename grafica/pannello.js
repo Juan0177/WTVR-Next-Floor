@@ -261,11 +261,12 @@ class Pannello extends Mattoni {
 
     const X = x + (piccola ? 26 : 38), destra = x + l - 5, colore = parte > 0.3 ? C.testo : C.male;
     // La vita dalla scritta più completa alla più corta: si usa la prima che ci sta. Il massimo lo dice già la barra
-    const scudo = u.scudo ? ` +${u.scudo}` : '', pv = aiuto?.testo ? [aiuto.testo, aiuto.breve || aiuto.testo] : u.pv <= 0 ? [p.t('stati.aTerra')] : [`${u.pv}/${u.pvMax}${scudo}`, `${u.pv}${scudo}`, ...(bassa && l < 140 ? [String(u.pv)] : [])];   // nelle schede più strette lo scudo si legge sulla barra
+    const scudo = u.scudo ? ` +${u.scudo}` : '', pv = aiuto?.testo ? [aiuto.testo, aiuto.breve || aiuto.testo] : u.pv <= 0 ? (u.rialzato ? [p.t('stati.nonSiRialza'), p.t('stati.nonSiRialzaBreve')] : [p.t('stati.aTerra')]) : [`${u.pv}/${u.pvMax}${scudo}`, `${u.pv}${scudo}`, ...(bassa && l < 140 ? [String(u.pv)] : [])];   // nelle schede più strette lo scudo si legge sulla barra
     const cheSta = largo => pv.find(t => this.larga(t) <= largo) ?? pv.at(-1);
     const icone = [];
     if (u.pv > 0) {
       if (u.cerone) icone.push(['cerone', u.cerone]);   // per primo: è l'unico che fa male
+      if (u.rialzato) icone.push(['rialzato', 1]);      // se cade ancora, Alba non può più fare niente
       if (u.guardia) icone.push(['scudo', u.guardia]);
       if (u.copertura) icone.push(['tiro', u.copertura]);
       if (u.benedetto) icone.push(['benedizione', u.benedetto]);
@@ -391,10 +392,18 @@ class Pannello extends Mattoni {
     const g = this.scena.add.graphics(), pezzi = this.scena.add.container(0, 0);
     const c = this.scena.add.container(0, 0, [g, pezzi]).setDepth(PIANI.scritte);
     const z = this.scena.add.zone(0, 0, 100, 122).setOrigin(0.5, 1).setDepth(PIANI.scritte).setInteractive({ useHandCursor: true });
-    z.on('pointerdown', () => this.partita.toccaUnita(id));
+    z.on('pointerdown', dito => this.partita.toccaUnita(this.sotto(dito, id)));
     const t = { c, g, pezzi, z };
     this.targhe.set(id, t);
     return t;
+  }
+  // Chi si voleva toccare dove più personaggi si coprono: prima chi può ricevere la mossa scelta, poi il corpo più vicino al dito, poi chi sta davanti. sopra: chi ha preso il tocco
+  sotto({ worldX: x, worldY: y }, sopra) {
+    const { scelta, stato } = this.partita, validi = new Set(scelta ? R.bersagliValidi(stato, scelta).map(u => u.id) : []);
+    const lontano = ({ x: ax, y: ay, a }) => Math.max(0, Math.abs(x - ax) - a.fianco) + Math.max(0, y - ay, ay - a.piedi[1] - y);
+    const presi = [...this.targhe].filter(([id, { z }]) => z.input?.enabled && this.scena.attori.has(id) && z.getBounds().contains(x, y)).map(([id]) => ({ id, attore: this.scena.attori.get(id) }));
+    presi.sort((p, q) => validi.has(q.id) - validi.has(p.id) || lontano(p.attore) - lontano(q.attore) || q.attore.y - p.attore.y);
+    return presi[0]?.id ?? sopra;
   }
   disegnaTarghe() {
     const p = this.partita, inGioco = ['avanza', 'azione', 'parata'].includes(p.stato.fase), posti = [], mirando = !!p.mostrata && (p.mioTurno || p.staMirando);

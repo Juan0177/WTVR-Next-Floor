@@ -6,13 +6,15 @@ Numeri, testi e regole arrivano da `prototipo/index.html`, senza differenze.
 
 Riempie lo schermo, in orizzontale e in verticale: il formato si sceglie dalla forma della finestra e cambia girando il telefono, anche a scontro in corso. L'ingrandimento è il numero intero più grande con cui ci stanno le misure minime (640x360 o 360x640); lo spazio che avanza lo prende la schermata, che mostra più stanza e più borgo. Le due disposizioni sono in `formati`, dentro `aspetto.js`: ricevono lo spazio vero e dicono dove sta ogni cosa. Per questo gli sfondi sono più grandi della stanza di base (408 pixel in più in alto, 400 per lato).
 
+Nelle Impostazioni e nel Menu si può fissare una scala più piccola (`scala.js`): Auto è la più grande che ci sta, le altre vanno solo per numeri interi e solo finché lo schermo resta pieno. Dove ne va bene una sola non c'è scelta. Nel borgo cambiano solo comandi e scritte, perché il mondo si ingrandisce di conseguenza; negli scontri rimpiccioliscono anche i personaggi e si vede più stanza. La scelta resta nel browser, fuori dal salvataggio. Le misure le controlla `prove/scala.js`.
+
 ## La schermata del titolo
 
 È la prima cosa che si vede. I pulsanti si scelgono con un tocco, con il mouse o con le frecce e Invio.
 
 - Continua: c'è solo se si è già giocato. Riporta allo scontro lasciato a metà, altrimenti al villaggio.
 - Nuova partita: riparte da zero, tranne la lingua. Se ci sono progressi chiede conferma e propone di salvarli su file. Scollega Google Drive, così il salvataggio che sta lì non viene coperto.
-- Impostazioni: file di salvataggio, Google Drive, lingua, schermo intero.
+- Impostazioni: volumi, scala dell'interfaccia, file di salvataggio, Google Drive, lingua, schermo intero.
 
 Dal Menu del villaggio si torna al titolo.
 
@@ -115,9 +117,26 @@ Si collega, si preme un tasto qualsiasi e si gioca tutto da lì. I tasti si camb
 
 - Nelle pagine il cursore passa da un riquadro all'altro di quelli in `tocchi`: una pagina nuova fatta con `carta`, `bottone` e `fila` funziona senza aggiungere niente. LB e RB chiamano `cambiaTab`, B chiama `indietro`. Le carte che non si possono scegliere hanno `ferma`: ci passa solo il cursore, per leggerle.
 - Appena si apre una pagina la conferma non vale per un momento (`quiete`), così chi preme in fretta non compra e non sceglie senza leggere.
-- Il cursore si vede solo mentre si usa il controller: mouse, tocco e tastiera lo nascondono.
+- Il cursore si vede solo mentre si usa il controller, e nello scontro anche con le frecce della tastiera: mouse e tocco lo nascondono.
 - Tasti di partenza, marche e tempi sono in `controller`, dentro `aspetto.js`; nomi di azioni e tasti in `controller`, dentro `testi.js`. Un'azione nuova vuole una voce in tutti e due.
 - Schermo intero e scelta di un file possono volere un clic o un tocco vero: lo decide il browser, e in quel caso il gioco lo dice.
+
+## I tasti accanto ai pulsanti
+
+Mentre si gioca, accanto a ogni pulsante c'è il tasto che lo preme (`suggerimenti.js`). `Controller.modo` dice che cosa si sta usando: `tasti` per mouse e tastiera, `pad` per il controller, con i nomi della sua marca e i tasti scelti dal giocatore, niente con il dito. Cambia da solo appena si usa altro.
+
+| Tastiera nello scontro | Che cosa fa |
+| --- | --- |
+| 1, 2, 3 | Le mosse; una seconda volta colpisce chi è già indicato |
+| Q, W, E, R | Le ulti: quella di John e Jane, poi quelle dei compagni |
+| Frecce, Invio o Spazio | Scelgono il bersaglio e confermano |
+| Esc, I | Annulla; spiega le parole |
+| X, A, B | x2, Auto, buff presi |
+
+- Tra un piano e l'altro si sceglie con i numeri, e Invio preme il pulsante acceso (`DURANTE_LA_RUN` in `controller.js`).
+- Un pulsante nuovo mostra il suo tasto se ha `tasto`: una voce di `Suggerimenti.PULSANTI`.
+- I tasti dello scontro sono in `controller.tastiera`, dentro `aspetto.js`. I tasti disegnati, come quelli di PlayStation, sono in `segni`; i nomi corti in `corti`, dentro `testi.js`.
+- I messaggi non dicono "tocca" ma "scegli": valgono per dito, mouse, tastiera e controller.
 
 ## La scelta della zona
 
@@ -182,7 +201,8 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `sintesi.js` | Dalle note al suono, senza toccare la pagina |
 | `musica.js` | Volumi, cambio di brano, effetti |
 | `salvataggio.js` | Progressi nel browser e su file |
-| `controller.js` | Giocare con un gamepad: lettura dei tasti, cursore, tasti da cambiare |
+| `controller.js` | Giocare con un gamepad: lettura dei tasti, cursore, tasti da cambiare; lo scontro da tastiera |
+| `suggerimenti.js` | Il tasto da premere accanto a ogni pulsante |
 | `prova.js` | `?prova`: entrare subito nel Castello con l'Assassino, senza toccare i salvataggi |
 | `drive.js` | Autosave su Google Drive: quando salvare e quale salvataggio tenere |
 | `partita.js` | Passa i comandi alle regole e ne mostra gli eventi |

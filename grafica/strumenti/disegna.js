@@ -1960,6 +1960,7 @@ const ICONE = [
   /* ferita: tre gocce */ ['......r......', '......r......', '.....rrr.....', '.....rrr.....', '....rwrrr....', '....rwrrr....', '....rrrrr....', '.r...rrr...r.', '.r.........r.', 'rrr.......rrr', 'rwr.......rwr', 'rrr.......rrr', '.............'],
   /* eco: un colpo e il suo ripetersi */ ['.............', '...b.....b...', '..b..w.w..b..', '..b.w...w.b..', '.b..w.y.w..b.', '.b.w.yyy.w.b.', '.b.w.yyy.w.b.', '.b..w.y.w..b.', '..b.w...w.b..', '..b..w.w..b..', '...b.....b...', '.............', '.............'],
   /* struccante: un panno che pulisce */ ['.............', '..y.......y..', '.yyy.....yyy.', '..y..www..y..', '....wwwwww...', '..wwwwwwwbw..', '.wwwbwwwwbww.', '.wwwwbwwbwww.', '.wwwwwbbwwwg.', '..wwwwwwwwg..', '...gwwwwgg...', '.....ggg.....', '.............'],
+  /* rialzato: un sole già sorto, barrato: Alba non lo rialza più */ ['.............', '......g....rr', '.g....g...rr.', '..g......rr..', '.....www.rr..', '...wwwwwrr...', '..wwwwwrrgg..', '..wwwwrrggg..', 'g.wwwrrgggg.g', '..wwrrggggg..', '...rr........', 'dddrddddddddd', '..rr.........'],
 ];
 // Scintille: due lame che si toccano, quando una parata è perfetta. Saldo: tre tagli rossi e la barra finale, quando arriva il conto
 striscia('scintille', 64, 64, [6, 14, 22, 27, 30].map((r, i) => t => {
