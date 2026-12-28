@@ -766,6 +766,13 @@ class Partita {
     return this.stanza.pausa(D.tempi.morte * 1.6);
   }
   ev_stato() { this.scaldano(); this.pannello.disegna(); return this.stanza.pausa(D.tempi.stato); }
+  // Il morale cambia per tutti insieme: si dice una volta sola. Quando cala di un turno si aggiorna solo l'icona
+  ev_sconforto(ev) {
+    if (!ev.ultimo) return;
+    this.dico(() => this.t(ev.cambi.sconforto ? 'ui.sconforto' : 'ui.ripresa', { percento: Math.round(D.generali.morale.danno * 100) }));
+    this.pannello.disegna();
+    return this.stanza.pausa(D.tempi.azione * 2);
+  }
   ev_rialzato(ev) { return this.sposta(ev, 'ui.rialzato'); }
   ev_ritardo(ev) { return this.sposta(ev, 'ui.ritardato'); }
   ev_anticipo(ev) { return this.sposta(ev, 'ui.anticipato'); }

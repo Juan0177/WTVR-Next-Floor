@@ -298,6 +298,15 @@ test('la ulti di Vera colpisce tutti e reagisce con le tracce che trova', () => 
   assert.equal(s.attore, 'marina', 'il turno resta a chi ce l\'ha');
 });
 
+test('chi ha il morale a terra fa anche reazioni più deboli', () => {
+  const { s, vera, n } = scontro(1);
+  n.traccia = 'acqua'; vera.sconforto = 2; tocca(s, 'vera');
+  const debole = R.reazioniPreviste(s, base.vera, [n])[0].colpi[0].danno, colpo = R.dannoPrevisto(s, base.vera, n);
+  vera.sconforto = 0;
+  assert.ok(colpo < R.dannoPrevisto(s, base.vera, n));
+  vicino(debole / R.reazioniPreviste(s, base.vera, [n])[0].colpi[0].danno * 100, colpo / R.dannoPrevisto(s, base.vera, n) * 100);
+});
+
 test('Marina, Marea protettiva: scudo a tutti in piedi, senza sommarsi', () => {
   const { s, vera, marina } = scontro(), [, marea] = G.personaggi.marina.skill, quanto = 1000 * G.skill[marea].scuda;
   usa(s, 'marina', marea);
