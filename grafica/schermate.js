@@ -499,12 +499,16 @@ class Schermate extends Phaser.Scene {
   }
   fabbro(f, p) {
     const pr = p.progressi, C = ASPETTO.colori, massimo = D.forgia.livelli.length;
-    this.paginaTab(this.v('fabbro'), { segno: C.oro, pronta: eroe => R.prossimaTempra(pr, eroe)?.prezzo <= pr.oro }, eroe => {
+    this.paginaTab(this.v('fabbro'), { segno: C.oro, pronta: eroe => R.prossimaTempra(pr, eroe)?.prezzo <= pr.oro || !R.bloccoSovratempra(pr, eroe) }, eroe => {
       const livello = pr.tempra[eroe], prossima = R.prossimaTempra(pr, eroe), manca = prossima ? prossima.prezzo - pr.oro : 0;
       const dice = l => this.v('critico', R.criticoDi(pr, eroe, l));
       f.carta({ titolo: this.v('tempra'), righe: [this.v('livello', { livello, massimo }), this.v('ora', { effetti: dice(livello) }), ...(prossima ? [this.v('prossimo', { effetti: dice(livello + 1) })] : [])],
         spenta: manca > 0, fatta: !prossima, stato: !prossima ? this.v('preso') : manca > 0 ? this.v('manca', { prezzo: prossima.prezzo, manca }) : this.v('compra', prossima),
         azione: () => { if (R.tempra(pr, eroe)) { Effetti.fai('compra'); p.salva(); this.rifai(); } } });
+      const blocco = R.bloccoSovratempra(pr, eroe), sovra = R.valoriSovratempra();
+      f.carta({ titolo: this.v('sovratempra'), righe: [this.v('sovratempraTesto', sovra)], spenta: !!blocco && blocco !== 'presa', fatta: blocco === 'presa',
+        stato: blocco === 'presa' ? this.v('preso') : blocco === 'tempra' ? this.v('sovratempraPrima') : blocco === 'oro' ? this.v('manca', { prezzo: sovra.prezzo, manca: sovra.prezzo - pr.oro }) : this.v('compra', sovra),
+        azione: () => { if (R.sovratempra(pr, eroe)) { Effetti.fai('compra'); p.salva(); this.rifai(); } } });
       f.paragrafo(this.v('fabbroNota'));
       if (!R.effettiAperti(pr)) return;
       f.titolo(p.t('ui.effettiTitolo'));

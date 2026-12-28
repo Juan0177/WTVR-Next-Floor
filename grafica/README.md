@@ -48,7 +48,7 @@ Dopo la Fucina, vicino a un albero spento, arriva il becchino. Parlandoci la pri
 
 Dopo il Castello di vetro, in fondo al primo vialetto del cimitero, c'è la casa della strega (`strega` in `DATI`). In `mappe.js` il cimitero ha `tappe: [1, 4]`: un disegno solo per ognuna di quelle, `mappa-cimitero.png` e `mappa-cimitero-4.png`, e le cose della casa hanno `da: 4`. La prima volta la strega si presenta (scena `incontro`) e regala le lacrime per i primi due tratti; poi parlarle apre la pagina della prova (la stessa delle tombe, con `R.PROVA` al posto del boss) finché non si vince la prima difficoltà. Le altre due si raggiungono dal pulsante nella pagina `strega`, quando la loro regione è finita (`strega.prova.livelli` in `DATI`). I due boss stanno nei posti `coppia` di `formati`. Vinta la prima (scena `promossi`), parlarle apre la pagina `strega` di `schermate.js`, una tab per personaggio. Un personaggio nuovo vuole tre voci in `tratti` e i loro testi.
 
-Dopo l'Arena (`forgia.dopo` in `DATI`) riapre il fabbro, vicino allo stagno: è la tappa 3 della mappa, anche se il villaggio resta al livello 2. Vende la tempra, che alza il critico di ogni personaggio fino al 70%.
+Dopo l'Arena (`forgia.dopo` in `DATI`) riapre il fabbro, vicino allo stagno: è la tappa 3 della mappa, anche se il villaggio resta al livello 2. Vende la tempra, che alza il critico di ogni personaggio fino al 70%, e con la tempra al massimo la Sovratempra (`forgia.sovratempra`), che trasforma in danno critico la probabilità oltre il 100%.
 
 Dopo il Castello di vetro (quarta regione finita) il villaggio sale al livello 3: è la tappa 4 della mappa, con strade lastricate, fontana e musicisti, e gli abitanti hanno frasi nuove.
 
