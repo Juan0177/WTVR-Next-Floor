@@ -79,6 +79,7 @@ class Parata extends Mattoni {
     g.fillStyle(C.testo); g.fillRect(s, su - 6, 1, h + 8);
 
     const sotto = p.t(this.auto ? 'ui.parataAuto' : contro ? 'ui.controTesto' : 'ui.parataTesto');
-    this.testo(Math.floor((F.largo - this.larga(sotto)) / 2), y + A.alta - 21, sotto, C.tenue);
+    this.sotto = this.larga(sotto);           // il tasto da premere si mette lì accanto
+    this.testo(Math.floor((F.largo - this.sotto) / 2), y + A.alta - 21, sotto, C.tenue);
   }
 }
