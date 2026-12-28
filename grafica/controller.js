@@ -97,7 +97,7 @@ const Controller = {
     this.partita = this.gioco.scene.getScene('stanza')?.partita;
     if (!this.partita?.schermate) return;
     const { levetta, ripete } = ASPETTO.controller, premuti = [], qui = document.hasFocus();
-    let verso = null, scorre = 0;
+    let verso = null, scorre = null;
     const tutti = this.trovati();
     for (const g of tutti) {
       const giu = new Set(g.buttons.flatMap((b, i) => (b.pressed || b.value > 0.5 ? [i] : []))), { giu: gia, ferme = new Set() } = this.prima.get(g.index) || {};
@@ -105,12 +105,12 @@ const Controller = {
       if (!qui) continue;                     // si sta usando un'altra finestra
       // Un grilletto o un pedale contati come levetta stanno sempre a fondo corsa: finché un asse non è passato dal centro non vale
       g.axes.forEach((v, i) => { if (Math.abs(v) < 0.3) ferme.add(i); });
-      const asse = i => (ferme.has(i) ? g.axes[i] : 0), x = asse(0), y = asse(1), sy = g.mapping === 'standard' ? asse(3) : 0, forte = Math.max(Math.abs(x), Math.abs(y)) > levetta;
+      const asse = i => (ferme.has(i) ? g.axes[i] : 0), x = asse(0), y = asse(1), [sx, sy] = g.mapping === 'standard' ? [asse(2), asse(3)] : [0, 0], destra = Math.max(Math.abs(sx), Math.abs(sy)) > levetta, forte = Math.max(Math.abs(x), Math.abs(y)) > levetta;
       const nuovi = gia ? [...giu].filter(i => !gia.has(i) && i !== Tasti.HOME) : [];
-      if (nuovi.length || forte || !gia || Math.abs(sy) > levetta) this.riconosci(g);
+      if (nuovi.length || forte || !gia || destra) this.riconosci(g);
       premuti.push(...nuovi);
       verso ??= Object.keys(LATI).find(v => giu.has(Tasti.tutti[v])) || (forte ? (Math.abs(x) > Math.abs(y) ? (x < 0 ? 'sinistra' : 'destra') : y < 0 ? 'su' : 'giu') : null);
-      if (Math.abs(sy) > levetta) scorre = sy;
+      if (destra) scorre = [sx, sy].map(v => (Math.abs(v) > levetta ? v : 0));
     }
     for (const i of this.prima.keys()) if (!tutti.some(g => g.index === i)) this.prima.delete(i);
     if (this.ascolta && (this.partita.schermate.luogo !== 'controlli' || ora > this.ascolta.finoA)) { this.ascolta = null; this.rifaiPagina(); }
@@ -146,7 +146,7 @@ const Controller = {
     if (verso !== this.tenuto) { this.tenuto = verso; this.ancora = ora + ripete[0]; if (verso) this.premi(verso); }
     else if (verso && ora > this.ancora) { this.ancora = ora + ripete[1]; this.premi(verso); }
     this.inVista();
-    if (scorre && dove.startsWith('pagina')) { const s = this.partita.schermate; this.attivo = true; this.avanzo = (this.avanzo || 0) + scorre * ASPETTO.controller.scorre; s.vaiA(s.scorre + Math.trunc(this.avanzo)); this.avanzo %= 1; }
+    if (scorre && dove.startsWith('pagina')) { const s = this.partita.schermate; this.attivo = true; this.avanzo = scorre.map((v, i) => (this.avanzo?.[i] || 0) + v * ASPETTO.controller.scorre); s.vaiA(s.scorre + Math.trunc(this.avanzo[1]), s.scorreX + Math.trunc(this.avanzo[0])); this.avanzo = this.avanzo.map(v => v % 1); }
   },
   riconosci(g) {
     const marca = Tasti.marcaDi(g.id), cambia = marca !== Tasti.marca || this.collegato !== g.id;
@@ -212,9 +212,9 @@ const Controller = {
   // Tutto ciò che si può scegliere, con il posto sullo schermo
   voci(parole = false) {
     const s = this.partita.schermate, { x, y, width, height } = s.taglio;
-    return [['cornice', 0, 0], ['corpo', x, y - s.scorre]].flatMap(([foglio, dx, dy]) => s[foglio].tocchi.filter(t => !!t.parola === parole).map(t => {
+    return [['cornice', 0, 0], ['corpo', x - s.scorreX, y - s.scorre]].flatMap(([foglio, dx, dy]) => s[foglio].tocchi.filter(t => !!t.parola === parole).map(t => {
       const v = { t, foglio, x: t.x + dx, y: t.y + dy, l: t.l, a: t.a };
-      v.visibile = foglio === 'cornice' || (v.y + v.a > y && v.y < y + height && v.x < x + width);
+      v.visibile = foglio === 'cornice' || (v.y + v.a > y && v.y < y + height && v.x + v.l > x && v.x < x + width);
       v.intera = foglio === 'cornice' || (v.y >= y && v.y + v.a <= y + height);
       return v;
     }));
@@ -222,8 +222,8 @@ const Controller = {
   // La pagina si ridisegna dopo ogni scelta: il cursore torna su ciò che sta dove era lui
   scelta(voci = this.voci()) {
     if (!voci.length) return null;
-    const { fuoco } = this;
-    if (!fuoco || !voci.some(v => v.foglio === fuoco.foglio)) return this.iniziale(voci);
+    const { fuoco } = this, { zoom } = this.partita.schermate;
+    if (!fuoco || !voci.some(v => v.foglio === fuoco.foglio) || (fuoco.foglio === 'corpo' && fuoco.zoom !== zoom)) return this.iniziale(voci);
     const stessi = voci.filter(v => v.foglio === fuoco.foglio), lontano = v => Math.abs(v.t.x - fuoco.x) + Math.abs(v.t.y - fuoco.y);
     return stessi.reduce((m, v) => (lontano(v) < lontano(m) ? v : m));
   },
@@ -239,9 +239,11 @@ const Controller = {
     if (v) this.vaiSu(v, true);
   },
   vaiSu(v, soloVista = false) {
-    const s = this.partita.schermate, { y, height } = s.taglio, gioco = 8;
-    this.fuoco = { foglio: v.foglio, x: v.t.x, y: v.t.y };
+    const s = this.partita.schermate, { x, y, width, height } = s.taglio, gioco = 8;
+    this.fuoco = { foglio: v.foglio, x: v.t.x, y: v.t.y, zoom: s.zoom };
     if (v.foglio === 'corpo') {
+      if (v.x < x + gioco) s.vaiA(s.scorre, v.t.x - gioco);
+      else if (v.x + v.l > x + width - gioco) s.vaiA(s.scorre, v.t.x + v.l + gioco - width);
       if (v.y < y + gioco || v.a > height - gioco * 2) s.vaiA(v.t.y - gioco);
       else if (v.y + v.a > y + height - gioco) s.vaiA(v.t.y + v.a + gioco - height);
       s.velocita = 0;
@@ -275,13 +277,14 @@ const Controller = {
       const v = this.scelta();
       if (!v) return;
       if (!v.visibile) return this.vaiSu(v);  // non si compra ciò che non si vede
-      this.fuoco = { foglio: v.foglio, x: v.t.x, y: v.t.y };
+      this.fuoco = { foglio: v.foglio, x: v.t.x, y: v.t.y, zoom: s.zoom };
       if (v.t.ferma) return Effetti.fai('no');
       return Effetti.tocco(v.t.conferma || v.t.azione);
     }
     if (azione === 'menu' && s.luogo === 'titolo') return s.vai('menu');
     if (azione === 'annulla' || (azione === 'menu' && ['menu', 'buffPresi', 'controlli'].includes(s.luogo))) return s.indietro?.();
     const passo = { prima: -1, dopo: 1 }[azione], zona = { veloce: 'ArrowDown', auto: 'ArrowUp' }[azione];
+    if (zona && s.luogo === 'albero') { this.fuoco = null; return s.zooma(azione === 'auto' ? ASPETTO.albero.zoom.passo : 1 / ASPETTO.albero.zoom.passo); }
     if (zona) return s.tastoTorre({ key: zona });   // vale solo davanti alla torre
     if (passo && s.cambiaTab) { this.fuoco = null; s.cambiaTab(passo); }
   },
@@ -352,11 +355,11 @@ const Controller = {
     if (!this.attivo || !this.partita?.schermate) return null;
     const [dove] = this.dove().split(' '), { partita: p } = this;
     if (dove === 'pagina') {
-      const v = !p.schermate.spiegazione.aperta && this.scelta(), { y, height } = p.schermate.taglio;
+      const v = !p.schermate.spiegazione.aperta && this.scelta(), { x, y, width, height } = p.schermate.taglio;
       if (!v || !v.visibile) return null;
       if (v.foglio === 'cornice') return v;
-      const su = Math.max(v.y, y), giu = Math.min(v.y + v.a, y + height);
-      return { x: v.x, y: su, l: v.l, a: giu - su };
+      const su = Math.max(v.y, y), giu = Math.min(v.y + v.a, y + height), da = Math.max(v.x, x), fino = Math.min(v.x + v.l, x + width);
+      return { x: da, y: su, l: fino - da, a: giu - su };
     }
     if (dove !== 'scontro' || p.pannello.nota.aperta || !['azione', 'avanza'].includes(p.stato.fase)) return null;
     const mira = this.mirabili();
