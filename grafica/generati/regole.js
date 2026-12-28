@@ -1484,7 +1484,7 @@ const TESTI = {
         zoccolata:   { nome: 'Hoof Strike', testo: '{danno} damage.' },
         raduno:      { nome: 'Round-up', testo: 'Herds the enemies together: until his next turn, single-target attacks hit them all. Not twice in a row. Charges his ultimate by {carica} more.',
                        radunoStretto: 'Herds the enemies together and delays them by {percentoStordisce}% of a turn: until his next turn, single-target attacks hit them all. Not twice in a row. Charges his ultimate by {carica} more.' },
-        sfondamento: { nome: 'Breakthrough', testo: '{danno} damage and a stun: the enemy loses a turn. Shields, glass, defense and resistances drop to zero for {spacca} actions; defense and resistances creep back from the second. If Juan falls, they return at once.' },
+        sfondamento: { nome: 'Breach', testo: '{danno} damage and a stun: the enemy loses a turn. Shields, glass, defense and resistances drop to zero for {spacca} actions; defense and resistances creep back from the second. If Juan falls, they return at once.' },
       },
       passive: {
         miccia:  { nome: 'Short Fuse', testo: 'Reactions she triggers deal +{percento}% damage.' },
@@ -1525,7 +1525,7 @@ const TESTI = {
         sporeTante: { nome: 'Fertile Ground', testo: 'Up to {dopo} spores on each enemy instead of {prima}.' },
         epidemiaPiena: { nome: 'Full Outbreak', testo: 'Outbreak leaves {dopo} spores instead of {prima}.' },
         radunoStretto: { nome: 'Tight Herd', testo: 'Round-up also delays the enemies by a quarter of a turn.' },
-        sfondamentoLungo: { nome: 'Open Breach', testo: 'Breakthrough lasts {dopo} actions instead of {prima}.' },
+        sfondamentoLungo: { nome: 'Open Breach', testo: 'Breach lasts {dopo} actions instead of {prima}.' },
         oltreCento: { nome: 'Beyond a Hundred', testo: 'Each point of crit above 100% is worth {dopo} crit damage instead of {prima}.' },
         caricaTrascina: { nome: 'After Me!', testo: 'After Cavalry Charge the others start from +40% damage instead of +30%.' },
       },

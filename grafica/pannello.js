@@ -378,9 +378,10 @@ class Pannello extends Mattoni {
       const r = { x: posti[i][0], y: posti[i][1], l: largo, a: alto }, k = D.skill[id], libera = p.mioTurno && !R.blocco(p.stato, id), scelta = p.mioTurno && p.scelta === id, vietata = libera && R.vietata(p.stato, id).length > 0;
       this.scheda(r.x, r.y, r.l, r.a, scelta ? 0x5a4020 : libera ? C.scheda : C.spento, vietata ? C.male : scelta ? C.bordoVivo : libera ? 0x8a93bd : C.bordo, this.fondo, scelta ? 2 : 1);
       const tinta = libera ? C.testo : C.tenue;
-      this.testo(r.x + Math.min(8, Math.floor((r.l - this.larga(p.nomeMossa(id))) / 2)), r.y + 8, p.nomeMossa(id), scelta ? C.oro : tinta);
-      if (vietata) this.testo(r.x + 8, r.y + 21, p.t('grafica.vietata'), C.male);
-      else if (p.mioTurno && R.annoia(p.stato, id)) this.testo(r.x + 8, r.y + 21, p.t('grafica.annoia', { favore: segno(D.generali.favore.ripete) }), C.male);
+      const nome = p.nomeMossa(id), righe = this.larga(nome) <= r.l - 6 ? [nome] : this.aCapo(nome, r.l - 6), avviso = r.y + (righe.length > 1 ? 24 : 21);   // un nome lungo va su due righe
+      righe.forEach((t, i) => this.testo(r.x + Math.min(8, Math.floor((r.l - this.larga(t)) / 2)), r.y + (righe.length > 1 ? 3 + i * 11 : 8), t, scelta ? C.oro : tinta));
+      if (vietata) this.testo(r.x + 8, avviso, p.t('grafica.vietata'), C.male);
+      else if (p.mioTurno && R.annoia(p.stato, id)) this.testo(r.x + 8, avviso, p.t('grafica.annoia', { favore: segno(D.generali.favore.ripete) }), C.male);
       const costo = k.guadagno ? `+${k.guadagno}` : `−${R.costoDi(p.stato, id)}`, poco = !k.guadagno && R.costoDi(p.stato, id) > p.punti;
       this.testo(r.x + 8, r.y + 35, costo, poco ? C.male : k.guadagno ? C.bene : tinta);
       this.icona(r.x + 9 + this.larga(costo), r.y + 33, poco ? 'puntoVuoto' : 'punto');
@@ -428,7 +429,7 @@ class Pannello extends Mattoni {
     const scelta = p.scelta === id || p.ultiChiesta === id, su = y + Math.floor((a - 20) / 2), solo = l < 40, vx = solo ? x + Math.floor((l - 20) / 2) : x + 4;   // solo: c'è posto soltanto per il volto
     this.scheda(x, y, l, a, C.spento, this.bordoUlti(id, scelta, pronta), this.fondo, scelta || pronta ? 2 : 1);
     this.fondo.fillStyle(piena ? C.energiaPiena : C.energia); this.fondo.fillRect(x + 2, y + 2, Math.round((l - 4) * parte), a - 4);
-    if (minimo) { this.fondo.fillStyle(C.bordoVivo); this.fondo.fillRect(x + 2 + Math.round((l - 4) * minimo), y + 2, 1, a - 4); }   // da qui si può lanciare
+    if (minimo) { this.fondo.fillStyle(C.bordoVivo); this.fondo.fillRect(x + 2 + Math.round((l - 4) * minimo), y + 1, 2, 5); }   // da qui si può lanciare: una tacca in cima, lontana dal numero
     const sotto = solo && a >= 44 && (!piena || minimo), alza = sotto ? -7 : 0;      // alto e stretto: il numero va sotto al volto
     this.fondo.fillStyle(this.colore(u)); this.fondo.fillRect(vx, su + alza, 20, 20);
     this.ritratto(vx, su + alza, u);

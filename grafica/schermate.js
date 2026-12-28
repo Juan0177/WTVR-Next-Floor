@@ -527,7 +527,7 @@ class Schermate extends Phaser.Scene {
           azione: () => { if (R.compra(pr, id)) { Effetti.fai('compra'); p.salva(); this.rifai(); } } });
       }), 190);
       const presi = R.uniciPresi(pr);
-      for (const id of R.regioniAperte(pr)) {
+      if (!DATI.gilda.personaggi[eroe]) for (const id of R.regioniAperte(pr)) {   // i pezzi unici sono tutti per la squadra della storia
         const suoi = R.uniciDi(id);
         f.paragrafo(this.v('unici', { capo: p.t(`regioni.${id}.capo`), numero: suoi.length, trovati: suoi.filter(x => presi.includes(x)).length }));
       }
@@ -777,7 +777,7 @@ class Schermate extends Phaser.Scene {
       f.testo(posto.x + 3 * scala, posto.y, posto.nome, R.nodoAperto(p.progressi, uno) ? C.oro : C.tenue, scala);
     }
   }
-  iconaNodo(id) { const { stat } = D.nodi[id], { statistiche, icone } = ASPETTO.albero; return icone[id] || statistiche[Object.keys(stat || {})[0]] || 'altro'; }
+  iconaNodo(id) { const { stat, ritocca } = D.nodi[id], { statistiche, icone } = ASPETTO.albero; return icone[id] || ASPETTO.mosse[ritocca?.mossa]?.icona || statistiche[Object.keys(stat || {})[0]] || 'altro'; }
   spiegaNodo(f, id) {
     const { partita: p } = this, pr = p.progressi, { costo, regione } = D.nodi[id], prima = R.nodoPrecedente(id), fatta = pr.nodi.includes(id), chiuso = prima && !pr.nodi.includes(prima), manca = costo - pr.essenza, pronto = R.sbloccabile(pr, id);
     f.carta({ titolo: p.t(`nodi.${id}.nome`), mosse: true, righe: [regione ? this.v('nodoZona', { regione: p.nomeRegione(regione) }) : this.v('nodoSempre'), { testo: p.t(`nodi.${id}.testo`, R.valoriNodo(id)), colore: ASPETTO.colori.testo }], icona: this.iconaNodo(id), fatta, spenta: !fatta && !pronto,
@@ -838,7 +838,7 @@ class Schermate extends Phaser.Scene {
     for (const { id, x, y, l, a, passo } of zone) c.tocchi.push({ x, y: y + 37, l, a, tasto: passo && (passo < 0 ? 'sotto' : 'sopra'), azione: () => this.scegliZona(id) });
     c.fondo.fillStyle(C.bordo); c.fondo.fillRect(largo, 37, 1, alto); c.fondo.fillRect(largo, F.alto - M.piede, lato, 1);
     // Accanto al pulsante per entrare, le clausole: se è stretto resta l'icona, con quanto oro danno
-    const l = Math.min(360, lato - 16), x = largo + Math.floor((lato - l) / 2), conClausole = zona !== 'ondate' && R.clausoleAperte(progressi) && progressi.completate[zona] > 0, oro = progressi.clausole.reduce((t, id) => t + R.valoriClausola(id).oro, 0);
+    const l = Math.min(360, lato - 16), x = largo + Math.floor((lato - l) / 2), conClausole = zona !== 'ondate' && !this.seconda(zona) && R.clausoleAperte(progressi) && progressi.completate[zona] > 0, oro = progressi.clausole.reduce((t, id) => t + R.valoriClausola(id).oro, 0);
     const patto = !conClausole ? '' : lato > 300 ? this.v('clausoleTitolo') + (oro ? ` +${oro}%` : '') : oro ? `+${oro}%` : '', via = conClausole ? c.larga(patto) + (patto ? 18 : 13) + 14 : 0, stacco = via ? 6 : 0;
     if (via) c.bottone(x, F.alto - M.piede + 6, via, M.piede - 12, patto, () => this.vai('clausole'), { icona: 'clausola', vivo: oro > 0 });
     c.bottone(x + via + stacco, F.alto - M.piede + 6, l - via - stacco, M.piede - 12, zona === 'ondate' ? p.t('ondate.entra') : p.t('grafica.entraTorre', { piano: riparte ? da.piano : 1 }), () => this.entraNellaTorre(), { vivo: true, tasto: 'entra' });
