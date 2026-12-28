@@ -267,6 +267,8 @@ class Pannello extends Mattoni {
       if (u.benedetto) icone.push(['benedizione', u.benedetto]);
       if (u.provoca) icone.push(['provoca', u.provoca]);
       if (u.granito) icone.push(['granito', u.granito]);
+      if (u.protetto) icone.push(['parata', u.protetto]);
+      if (u.filo) icone.push(['filo', u.filo]);
       if (u.schiena) icone.push([ASPETTO.mosse.schiena.icona, u.schiena]);
       if (u.ancora) icone.push([ASPETTO.mosse.adesso.icona, u.ancora]);
       if (u.fuoriTurno) icone.push(['lame', u.fuoriTurno]);
@@ -326,9 +328,9 @@ class Pannello extends Mattoni {
       this.testo(r.x + 8, r.y + 35, costo, poco ? C.male : k.guadagno ? C.bene : tinta);
       this.icona(r.x + 9 + this.larga(costo), r.y + 33, poco ? 'puntoVuoto' : 'punto');
       const eroe = p.stato.eroi.find(e => D.personaggi[e.id].skill.includes(id)).id, v = R.valoriSkill(p.stato, eroe, id);
-      const danno = k.benedice ? `+${v.percento}%` : k.molt ? String(v.danno) : k.para || k.apposta ? `x${v.colpi}` : k.provoca ? '' : k.braci ? `x${v.accende}` : `+${v.cura}`;
+      const danno = k.benedice ? `+${v.percento}%` : k.molt ? String(v.danno) : k.para || k.apposta ? `x${v.colpi}` : k.provoca || k.copre ? '' : k.braci ? `x${v.accende}` : `+${v.cura}`;
       this.testo(r.x + r.l - 8 - this.larga(danno), r.y + 35, danno, tinta);
-      this.icona(r.x + r.l - 24 - this.larga(danno), r.y + 33, k.benedice ? 'benedizione' : k.molt ? aspettoDi(eroe).icona || aspettoDi(eroe).modo : k.para ? 'granito' : k.apposta ? 'agguato' : k.provoca ? 'provoca' : k.braci ? 'braci' : 'cura');
+      this.icona(r.x + r.l - 24 - this.larga(danno), r.y + 33, k.benedice ? 'benedizione' : k.molt ? aspettoDi(eroe).icona || aspettoDi(eroe).modo : k.para ? 'granito' : k.apposta ? 'agguato' : k.provoca ? 'provoca' : k.copre ? 'parata' : k.braci ? 'braci' : 'cura');
     });
   }
 
@@ -356,13 +358,15 @@ class Pannello extends Mattoni {
   }
   // Il volto dice di chi è; il riquadro si riempie con la sua energia
   disegnaPropria(chi, x, y, l, a) {
-    const p = this.partita, C = ASPETTO.colori, id = R.ultiDi(chi), serve = D.ulti[id].energia, u = p.vista.get(chi), piena = u.energia >= serve, pronta = !R.bloccoUlti(p.stato, id);
+    const p = this.partita, C = ASPETTO.colori, id = R.ultiDi(chi), u = p.vista.get(chi), { parte, danno, minimo } = R.caricaPropria(u, p.stato.nodi), piena = parte >= (minimo || 1), pronta = !R.bloccoUlti(p.stato, id);
     const scelta = p.scelta === id || p.ultiChiesta === id, su = y + Math.floor((a - 20) / 2);
     this.scheda(x, y, l, a, C.spento, scelta || (pronta && this.pulsa) ? C.bordoVivo : C.bordo, this.fondo, scelta || pronta ? 2 : 1);
-    this.fondo.fillStyle(piena ? C.energiaPiena : C.energia); this.fondo.fillRect(x + 2, y + 2, Math.round((l - 4) * Math.min(1, u.energia / serve)), a - 4);
+    this.fondo.fillStyle(piena ? C.energiaPiena : C.energia); this.fondo.fillRect(x + 2, y + 2, Math.round((l - 4) * parte), a - 4);
+    if (minimo) { this.fondo.fillStyle(C.bordoVivo); this.fondo.fillRect(x + 2 + Math.round((l - 4) * minimo), y + 2, 1, a - 4); }   // da qui si può lanciare
     this.fondo.fillStyle(this.colore(u)); this.fondo.fillRect(x + 4, su, 20, 20);
     this.ritratto(x + 4, su, u);
-    if (piena) this.icona(x + 24 + Math.floor((l - 36) / 2), y + Math.floor(a / 2) - 6, ASPETTO.mosse[id].icona);
+    if (minimo) this.testo(x + 25 + Math.floor((l - 26 - this.larga(String(danno))) / 2), y + Math.floor(a / 2) - 5, String(danno), piena ? C.oro : C.testo);   // i danni che farebbe adesso
+    else if (piena) this.icona(x + 24 + Math.floor((l - 36) / 2), y + Math.floor(a / 2) - 6, ASPETTO.mosse[id].icona);
     else this.testo(x + 24 + Math.floor((l - 26 - this.larga(String(u.energia))) / 2), y + Math.floor(a / 2) - 5, String(u.energia));
   }
 
@@ -378,7 +382,7 @@ class Pannello extends Mattoni {
     return t;
   }
   disegnaTarghe() {
-    const p = this.partita, inGioco = p.stato.fase === 'avanza' || p.stato.fase === 'azione', posti = [], mirando = !!p.mostrata && (p.mioTurno || p.staMirando);
+    const p = this.partita, inGioco = ['avanza', 'azione', 'parata'].includes(p.stato.fase), posti = [], mirando = !!p.mostrata && (p.mioTurno || p.staMirando);
     for (const n of [...p.stato.nemici, ...p.stato.eroi]) {
       const u = p.vista.get(n.id), attore = this.scena.attori.get(n.id), t = this.targa(n.id), visibile = !!attore && u.pv > 0 && inGioco;
       t.c.setVisible(visibile);
@@ -446,7 +450,7 @@ class Pannello extends Mattoni {
     const suBarra = barre > u.barra ? y + 4 : y, pv = String(u.pv), xp = -Math.floor(this.larga(pv) / 2);   // la vita si legge sulla barra, con un bordo scuro che la stacca da ogni colore
     for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) su(xp + dx, suBarra + 2 + dy, pv, 0x14111c);
     su(xp, suBarra + 2, pv, C.testo);
-    const vita = mirato && !mossaDi(p.mostrata).molt ? p.t('stati.braci', { braci: R.braciDopo(p.stato, p.mostrata, n) }) : esito ? p.t(`ui.${ESITI[esito]}`, { danno: previsto, scudo: n.scudo }) : mirato ? p.t(R.rimbalzo(p.stato, p.mostrata, [n]).length ? 'grafica.subiraSchegge' : 'ui.subira', { danno: previsto }) : p.nome(n.id), mosso = p.spostamenti().get(n.id), lt = this.larga(vita) + 8, lv = lt + (mosso ? this.largaFreccia(mosso) + 3 : 0), [da, fino] = this.bordi();
+    const vita = mirato && !mossaDi(p.mostrata).molt && !mossaDi(p.mostrata).conto ? p.t('stati.braci', { braci: R.braciDopo(p.stato, p.mostrata, n) }) : esito ? p.t(`ui.${ESITI[esito]}`, { danno: previsto, scudo: n.scudo }) : mirato ? p.t(R.rimbalzo(p.stato, p.mostrata, [n]).length ? 'grafica.subiraSchegge' : 'ui.subira', { danno: previsto }) : p.nome(n.id), mosso = p.spostamenti().get(n.id), lt = this.larga(vita) + 8, lv = lt + (mosso ? this.largaFreccia(mosso) + 3 : 0), [da, fino] = this.bordi();
     const xv = Math.max(da, Math.min(fino - lv, attore.casa.x - Math.ceil(lv / 2))) - attore.casa.x;   // il nome non esce mai dallo schermo
     y -= 16;
     g.fillStyle(C.fondo); g.fillRect(xv, y, lv, 14);
@@ -515,6 +519,7 @@ class Pannello extends Mattoni {
     if (i.scaldaSe) righe.push([p.t('ui.calorePiu', { livelli: i.scaldaSe }), C.calore]);
     if (i.sfoga) righe.push([p.t('ui.sfoga'), C.calore]);
     if (i.riflesso) righe.push([p.t('grafica.riflette', { danno: i.riflesso }), C.scudo]);
+    if (i.para) righe.push([p.t('ui.para', { chi: p.nome(R.parante(p.stato).id) }), C.intesa]);
     if (i.alPostoDi) righe.push([p.t('ui.protegge', { chi: p.nome(i.alPostoDi) }), C.tenue]);
     const l = Math.max(...righe.map(r => this.larga(r[0]) + (r[2] ? this.largaFreccia(r[2]) + 5 : 0))) + 28, h = righe.length * 13 + 5;
 

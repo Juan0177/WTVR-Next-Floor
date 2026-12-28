@@ -189,6 +189,9 @@ test('skill tree: ordine nel ramo e rimborso completo', () => {
   assert.equal(R.sblocca(p, 'unoDueSbilancia'), false, 'e quello della Gladiatrice con lei');
   p.vinti.campionessa = p.gear.lamaCampionessa = 1;
   assert.ok(R.accogli(p, 'gladiatrice'));
+  assert.equal(R.sblocca(p, 'manoFerma'), false, 'e quello dell\'Assassino con lui');
+  p.vinti.astronoma = p.gear.lamaMeridiana = 1;
+  assert.ok(R.accogli(p, 'assassino'));
   for (const id of Object.keys(DATI.nodi)) if (DATI.nodi[id].regione) assert.equal(R.sblocca(p, id), false, 'i nodi di una regione si aprono finendola');
   for (const r of Object.keys(p.completate)) p.completate[r] = 1;
   for (const id of Object.keys(DATI.nodi)) assert.ok(R.sblocca(p, id));

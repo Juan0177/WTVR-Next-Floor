@@ -100,7 +100,7 @@ const MAPPE = {
     ],
     arrivi: { inizio: [13, 14, 'giu'], torre: [13, 8, 'giu'], negozio: [5, 13, 'giu'], emporio: [5, 13, 'giu'], casa: [21, 13, 'giu'], casetta: [5, 8, 'giu'] },
     recluta: [13, 11],                        // dove aspetta chi si unisce al gruppo
-    riserve: [[11, 9, 'destra'], [15, 10, 'sinistra'], [11, 11, 'destra'], [12, 12, 'destra']],   // dove stanno i compagni che per questa run restano al villaggio
+    riserve: [[11, 9, 'destra'], [15, 10, 'sinistra'], [11, 11, 'destra'], [12, 12, 'destra'], [14, 12, 'sinistra']],   // dove stanno i compagni che per questa run restano al villaggio
     luci: [
       { x: 13, y: 5.2, raggi: [50, 34, 0] },
       { x: 11, y: 6, raggi: [46, 30, 0], trema: true }, { x: 15, y: 6, raggi: [46, 30, 0], trema: true },

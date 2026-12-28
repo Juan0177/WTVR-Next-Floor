@@ -39,7 +39,7 @@ test('l\'Osservatorio si apre finendo il Castello, dà pezzi unici suoi e porta 
   assert.equal(R.iniziaRun(p, 1, false, 'osservatorio'), null);
   p.completate.castello = 1;
   assert.ok(R.iniziaRun(p, 1, false, 'osservatorio'));
-  assert.deepEqual(R.uniciDi('osservatorio').map(id => DATI.gear[id].per).sort(), ['chierica', 'fuochista', 'gladiatrice', 'lei', 'lui', 'pietra']);
+  assert.deepEqual(R.uniciDi('osservatorio').map(id => DATI.gear[id].per).sort(), ['assassino', 'chierica', 'fuochista', 'gladiatrice', 'lei', 'lui', 'pietra']);
   assert.equal(R.portaGear('castello'), true);
   for (const [id, g] of Object.entries(DATI.gear)) assert.equal(g.livelli.at(-1).dopo ?? 'castello', 'castello', id);
 });
@@ -239,5 +239,47 @@ test('nemici, azioni, buff, nodi, pezzi unici e regione hanno i testi in tutte e
     for (const gruppo of ['buff', 'nodi']) for (const id of Object.keys(DATI[gruppo]).filter(id => DATI[gruppo][id].regione === 'osservatorio')) assert.ok(T[gruppo][id].testo, id);
     for (const id of R.uniciDi('osservatorio')) assert.ok(T.gear[id], id);
     assert.ok(T.regioni.osservatorio.testo && T.stati.cupola && T.stati.barra && T.stati.rinasce && T.effettiGear.colpiForti);
+  }
+});
+
+test('battuta l\'Astronoma arriva l\'Assassino: il danno puro passa sotto agli scudi, e Controluce li rompe', () => {
+  assert.equal(DATI.personaggi.assassino.arrivo, DATI.regioni.osservatorio.capo);
+  const p = progressi({ compagni: ['pietra'] });
+  assert.equal(R.reclutaInArrivo(p), null);
+  p.vinti.astronoma = p.gear.mezzanotte = 1;
+  assert.equal(R.reclutaInArrivo(p), 'assassino');
+  assert.ok(R.accogli(p, 'assassino') && (p.reclute.includes('assassino')));
+  if (p.parata !== 'assassino') assert.ok(R.scegliRecluta(p, 'assassino'));
+  const parata = buff => {
+    const s = R.nuovaRun(1, p, false, 'osservatorio'), [n] = s.nemici;
+    Object.assign(n, { tipo: 'guardastelle', pv: 1e6, pvMax: 1e6, attacco: 100, attesa: 0, turni: 0, mira: 'lui', barra: 1 });
+    Object.assign(s, { buff, nemici: [n], fase: 'avanza' });
+    for (const e of s.eroi) Object.assign(e, { attesa: 90, copertura: 0, guardia: 0, granito: 0 });
+    n.scudo = R.scudoMassimo(s, n);
+    s.eroi.find(e => e.id === 'lui').protetto = 1;
+    for (let i = 0; i < 20 && s.fase !== 'parata'; i++) { n.attesa = 0; R.avanza(s); }
+    assert.equal(s.fase, 'parata');
+    const prima = n.scudo;
+    return { ev: R.risolviParata(s, 'perfetta'), n, prima };
+  };
+  const senza = parata([]), con = parata(['controluce']);
+  assert.ok(senza.n.pv < 1e6 && senza.n.scudo === senza.prima);
+  assert.ok(cè(con.ev, 'scudoRotto') && con.n.scudo === 0);
+});
+
+test('Auto non prova a parare per chi è già a terra', () => {
+  const p = progressi({ compagni: ['pietra'] });
+  p.vinti.astronoma = p.gear.mezzanotte = 1;
+  assert.ok(R.accogli(p, 'assassino'));
+  if (p.parata !== 'assassino') assert.ok(R.scegliRecluta(p, 'assassino'));
+  for (let seme = 0; seme < 150; seme++) {
+    const s = R.nuovaRun(seme, p, false, 'osservatorio');
+    for (const e of s.eroi) if (e.id !== 'assassino') e.pv = 0;
+    for (let i = 0; i < 40 && !['sconfitta', 'buff'].includes(s.fase); i++) {
+      if (s.fase === 'parata') { R.risolviParata(s, 'perfetta'); continue; }
+      if (s.fase === 'avanza') { R.avanza(s); continue; }
+      const m = R.sceltaAutomatica(s);
+      assert.ok(R.esegui(s, m.skill, m.bersaglio), `seme ${seme}: ${m.skill} su ${m.bersaglio}`);
+    }
   }
 });

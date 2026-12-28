@@ -141,6 +141,7 @@ class Stanza extends Phaser.Scene {
     this.pannello = new Pannello(this);
     this.partita = new Partita(this, this.pannello);
     this.introduzione = new Introduzione(this);
+    this.parata = new Parata(this);
     this.inquadra();
   }
 
@@ -154,6 +155,7 @@ class Stanza extends Phaser.Scene {
     this.trono?.setPosition(...formato.posti.trono);
     this.pannello.disponi();
     this.introduzione.disponi();
+    this.parata.disegna();
   }
   // Gli strati restano allineati al centro della stanza, qualunque sia l'inquadratura
   inquadra() {
@@ -210,6 +212,7 @@ class Stanza extends Phaser.Scene {
   }
 
   update(tempo, passo) {
+    this.parata.scorri(passo);
     const s = Math.min(passo, 50) / 1000;
     const { inquadra: [vx, vy], largo, cima, scena } = this.formato;
     if (!this.fermi.matches) {
@@ -340,10 +343,11 @@ class Stanza extends Phaser.Scene {
   }
 
   // La Sacerdotessa e il negromante alzano il bastone e la luce scende su chi aiutano
-  async aiuto(chi, b, { luce }) {
+  async aiuto(chi, b, { luce, segno }) {
     await chi.attacca();
     this.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpoForte, luce, 520);
-    if (luce === 'calda') this.effetto('impatto', b.x, b.petto.y - 14);
+    if (segno) this.effetto(segno, b.x, b.y - 26);
+    else if (luce === 'calda') this.effetto('impatto', b.x, b.petto.y - 14);
   }
   // Il Guardiano di pietra pianta i pugni a terra: non va da nessuna parte e non attacca
   async posa(chi, { luce, segno, scossa }) {
