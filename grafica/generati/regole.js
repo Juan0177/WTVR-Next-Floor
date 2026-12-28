@@ -83,7 +83,7 @@ const DATI = {
     cerone: { massimo: 5, parte: 0.05, cura: 2 },
     // Morale: quando uno del party cade, gli altri fanno "danno" in meno con i loro colpi per "turni" dei loro turni. Se ne cade un altro i turni si sommano, mai oltre "massimo".
     // Torna su per tutti appena qualcuno viene rialzato. Restano interi braci, fuoco e i danni puri
-    morale: { danno: 0.2, turni: 2, massimo: 3 },
+    morale: { danno: 0.3, turni: 3, massimo: 3 },
     // Chi è in posa contrattacca la prima mossa che gli fa danno, con "molt" x attacco (o con "contro" del nemico). Chi l'ha usata si difende con la barra della parata:
     // sul verde niente, sul giallo "blocco" del colpo, che non fa mai cadere, sul rosso tutto. Al nemico non torna niente
     contrattacco: { molt: 2, blocco: 0.25 },
