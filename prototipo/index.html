@@ -26,16 +26,16 @@ const DATI = {
     energiaMassima: 100,       // l'energia serve per la ulti, è condivisa e resta tra un piano e l'altro
     energiaBase: 10,           // guadagno per ogni attacco base
     energiaSkill: 15,          // guadagno per ogni skill
-    energiaColpoSubito: 5,     // guadagno per ogni colpo subito da Lui o da Lei
+    energiaColpoSubito: 5,     // guadagno per ogni colpo subito da John o da Jane
     // Intesa: +1 ogni volta che uno sfrutta ciò che ha preparato l'altro (combo). Riparte da 0 a ogni scontro
     intesaMassima: 5,
-    intesaDanno: 0.06,         // danno in più di Lui e Lei per ogni livello
+    intesaDanno: 0.06,         // danno in più di John e Jane per ogni livello
     intesaUlti: 0.15,          // danno in più della ulti per ogni livello, al posto di intesaDanno. La ulti la azzera
     energiaCombo: 5,           // energia in più a ogni combo
-    moltSbilanciato: 1.5,      // colpo di Lei su un nemico sbilanciato da Lui
+    moltSbilanciato: 1.5,      // colpo di Jane su un nemico sbilanciato da John
     fuocoDanno: 10,            // danno a inizio turno di chi è in fiamme
     fuocoDurata: 2,            // in turni del nemico
-    critProbabilita: 0.10,     // solo Lui e Lei fanno critici: il danno previsto dei nemici è esatto
+    critProbabilita: 0.10,     // solo John e Jane fanno critici: il danno previsto dei nemici è esatto
     critMoltiplicatore: 1.5,
     recuperoTraPiani: 0.25,    // parte della vita massima recuperata dopo ogni scontro
     ritornoCaduti: 0.25,       // vita con cui torna chi era caduto
@@ -71,7 +71,7 @@ const DATI = {
   },
 
   // Si lanciano in qualsiasi momento, anche tra i turni nemici, e non consumano il turno.
-  // Il danno usa la somma degli attacchi di Lui e Lei
+  // Il danno usa la somma degli attacchi di John e Jane
   ulti: {
     fuocoIncrociato: { energia: 100, bersaglio: 'nemico', combinata: true, molt: 3.2,
                        soloMarchiati: true, consumaMarchio: true },
@@ -217,18 +217,18 @@ const LINGUA_INIZIALE = 'en';
 const TESTI = {
   en: {
     sigla: 'EN', decimale: '.',
-    personaggi: { lui: { nome: 'Him' }, lei: { nome: 'Her' } },
+    personaggi: { lui: { nome: 'John' }, lei: { nome: 'Jane' } },
     skill: {
       fendente:      { nome: 'Slash', testo: '{danno} damage.' },
       affondo:       { nome: 'Lunge', testo: '{danno} damage, x{moltMarchiato} if marked. Uses up the mark.' },
-      spazzata:      { nome: 'Sweep', testo: '{danno} damage to all enemies and staggers them: Her next hit on each deals x{moltSbilanciato}.' },
+      spazzata:      { nome: 'Sweep', testo: '{danno} damage to all enemies and staggers them: Jane\'s next hit on each deals x{moltSbilanciato}.' },
       freccia:       { nome: 'Arrow', testo: '{danno} damage.' },
       marchio:       { nome: 'Mark', testo: '{danno} damage and marks the target.' },
       frecciaGelida: { nome: 'Frost Arrow', testo: '{danno} damage and delays its turn.' },
     },
     passive: {
-      guardia:   { nome: 'Guard', testo: 'Takes the first hit aimed at Her. Recharges on his turn.' },
-      copertura: { nome: 'Cover', testo: 'The first time He is hit, she answers for {danno} damage. Recharges on her turn.' },
+      guardia:   { nome: 'Guard', testo: 'Takes the first hit aimed at Jane. Recharges on his turn.' },
+      copertura: { nome: 'Cover', testo: 'The first time John is hit, Jane answers for {danno} damage. Recharges on her turn.' },
     },
     ulti: { fuocoIncrociato: { nome: 'Crossfire', testo: '{danno} damage to a marked enemy, at any time. Uses up the mark and all Sync.' } },
     nemici: {                                 // breve: nome nella barra dei turni sugli schermi stretti
@@ -250,11 +250,11 @@ const TESTI = {
       puntoMarchiato: { nome: 'Easy Prey', testo: 'Killing a marked enemy gives back skill points: {punti}.' },
       baseTotale:     { nome: 'Empty Hands', testo: 'If you end a turn with 0 points, the next basic attack hits everyone.' },
       geloCarica:     { nome: 'Shattering Frost', testo: 'Frost Arrow deals x{molt} damage to charging enemies.' },
-      contrattacco:   { nome: 'Shield and Blade', testo: 'When He protects Her, he strikes back for x{molt} attack.' },
+      contrattacco:   { nome: 'Shield and Blade', testo: 'When John protects Jane, he strikes back for x{molt} attack.' },
       curaCombinata:  { nome: 'Healing Fire', testo: 'Crossfire heals both for {cura}.' },
       piuCritico:     { nome: 'Keen Eye', testo: '+{percento}% critical hit chance.' },
       piuPunti:       { nome: 'Reserve', testo: 'Maximum skill points go up to {massimo}.' },
-      baluardo:       { nome: 'Bulwark', testo: 'When He protects Her, he takes x{molt} damage.' },
+      baluardo:       { nome: 'Bulwark', testo: 'When John protects Jane, he takes x{molt} damage.' },
       frecceFuoco:    { nome: 'Fire Arrows', testo: 'Cover arrows ignite the target: {fuocoDanno} damage at the start of its turn, for {fuocoDurata} turns.' },
       spazzataForte:  { nome: 'Harvest', testo: 'Sweep deals x{molt} damage to marked enemies, without using up the mark.' },
       criticoEnergia: { nome: 'Adrenaline', testo: 'Critical hits give {energia} energy.' },
@@ -263,7 +263,7 @@ const TESTI = {
       intesaIniziale: { nome: 'In Step', testo: 'Every fight starts with {livelli} Sync.' },
       comboCura:      { nome: 'Side by Side', testo: 'Each combo heals both for {cura}.' },
       ultiTotale:     { nome: 'Rain of Fire', testo: 'Crossfire also hits all the other enemies for x{molt} damage.' },
-      vetro:          { nome: 'Glass Soul', testo: 'Him and Her deal x{inflitti} damage and take x{subiti}.' },
+      vetro:          { nome: 'Glass Soul', testo: 'John and Jane deal x{inflitti} damage and take x{subiti}.' },
       intesaAlta:     { nome: 'Perfect Sync', testo: 'Maximum Sync goes up to {massimo}.' },
       intesaResta:    { nome: 'Unbroken', testo: 'After Crossfire you keep up to {livelli} Sync.' },
       secondaVita:    { nome: 'Not Today', testo: 'Once per floor, whoever would fall stays up with {percentoVita}% health.' },
@@ -280,12 +280,12 @@ const TESTI = {
       ultiPronta: 'Ready', ultiChiesta: 'Pick the target in a moment', ultiAuto: 'With Auto on, the ultimate fires by itself.',
       scegliMossa: '{chi}: choose a move.', primaMossa: 'First choose a move below, then tap the enemy.',
       scegliBersaglio: '{mossa}: tap the enemy to hit.', nonMarchiato: '{mossa}: this enemy is not marked.', bloccata: '{mossa}: {motivo}.',
-      azione: '{chi}: {mossa}.', azioneSu: '{chi}: {mossa} on {bersagli}.', ulti: 'Him and Her: {mossa} on {bersagli}!',
+      azione: '{chi}: {mossa}.', azioneSu: '{chi}: {mossa} on {bersagli}.', ulti: 'John and Jane: {mossa} on {bersagli}!',
       siMetteDavanti: '{chi} protects {altro}.', risponde: '{chi}: {mossa} on {bersagli}.', ritardato: "{chi}'s turn is delayed.",
       esplode: '{chi} explodes!', cade: '{chi}: down.',
       pianoSuperato: 'Floor {piano} cleared: choose a buff', recupero: 'Health recovered: {elenco}.',
       guardianoVinto: 'Guardian defeated: choose a rare buff', fase2: '{chi} rises again: phase 2!',
-      riposo: 'Floor {piano}: rest', riposoTesto: 'Him {lui}, Her {lei}. The boss is next: choose one.',
+      riposo: 'Floor {piano}: rest', riposoTesto: 'John {lui}, Jane {lei}. The boss is next: choose one.',
       cura: 'Rest', curaTesto: 'Both recover {percento}% of their health.', potenzia: 'Train', potenziaTesto: 'Upgrade one of your buffs.',
       potenziaNo: 'None of your buffs can be upgraded.', potenziaTitolo: 'Choose the buff to upgrade', prima: 'Now: {testo}', dopo: 'After: {testo}', indietro: 'Back',
       vittoria: 'The Crypt is cleared', riepilogo: 'Total rounds: {round}. Buffs taken:', nuovaRun: 'New run',
@@ -296,18 +296,18 @@ const TESTI = {
 
   it: {
     sigla: 'IT', decimale: ',',
-    personaggi: { lui: { nome: 'Lui' }, lei: { nome: 'Lei' } },
+    personaggi: { lui: { nome: 'John' }, lei: { nome: 'Jane' } },
     skill: {
       fendente:      { nome: 'Fendente', testo: '{danno} danni.' },
       affondo:       { nome: 'Affondo', testo: '{danno} danni, x{moltMarchiato} se è marchiato. Consuma il marchio.' },
-      spazzata:      { nome: 'Spazzata', testo: '{danno} danni a tutti e li sbilancia: il prossimo colpo di Lei su ognuno fa x{moltSbilanciato}.' },
+      spazzata:      { nome: 'Spazzata', testo: '{danno} danni a tutti e li sbilancia: il prossimo colpo di Jane su ognuno fa x{moltSbilanciato}.' },
       freccia:       { nome: 'Freccia', testo: '{danno} danni.' },
       marchio:       { nome: 'Marchio', testo: '{danno} danni e marchia il bersaglio.' },
       frecciaGelida: { nome: 'Freccia gelida', testo: '{danno} danni e ritarda il suo turno.' },
     },
     passive: {
-      guardia:   { nome: 'Guardia', testo: 'Subisce lui il primo colpo diretto a Lei. Si ricarica al suo turno.' },
-      copertura: { nome: 'Copertura', testo: 'La prima volta che Lui viene colpito, risponde con {danno} danni. Si ricarica al suo turno.' },
+      guardia:   { nome: 'Guardia', testo: 'Subisce lui il primo colpo diretto a Jane. Si ricarica al suo turno.' },
+      copertura: { nome: 'Copertura', testo: 'La prima volta che John viene colpito, Jane risponde con {danno} danni. Si ricarica al suo turno.' },
     },
     ulti: { fuocoIncrociato: { nome: 'Fuoco incrociato', testo: '{danno} danni a un marchiato, in qualsiasi momento. Consuma il marchio e tutta l\'Intesa.' } },
     nemici: {
@@ -329,11 +329,11 @@ const TESTI = {
       puntoMarchiato: { nome: 'Preda facile', testo: 'Uccidere un marchiato restituisce punti abilità: {punti}.' },
       baseTotale:     { nome: 'A mani vuote', testo: 'Se finisci il turno con 0 punti, il prossimo attacco base colpisce tutti.' },
       geloCarica:     { nome: 'Gelo spezzante', testo: 'Freccia gelida infligge danno x{molt} a chi sta caricando.' },
-      contrattacco:   { nome: 'Scudo e lama', testo: 'Quando Lui protegge Lei, contrattacca con x{molt} attacco.' },
+      contrattacco:   { nome: 'Scudo e lama', testo: 'Quando John protegge Jane, contrattacca con x{molt} attacco.' },
       curaCombinata:  { nome: 'Fuoco che cura', testo: 'Fuoco incrociato cura entrambi di {cura}.' },
       piuCritico:     { nome: 'Occhio fino', testo: '+{percento}% di probabilità di critico.' },
       piuPunti:       { nome: 'Riserva', testo: 'Il massimo di punti abilità sale a {massimo}.' },
-      baluardo:       { nome: 'Baluardo', testo: 'Quando Lui protegge Lei, subisce danni x{molt}.' },
+      baluardo:       { nome: 'Baluardo', testo: 'Quando John protegge Jane, subisce danni x{molt}.' },
       frecceFuoco:    { nome: 'Frecce di fuoco', testo: 'Le frecce di Copertura incendiano il bersaglio: {fuocoDanno} danni a inizio turno, per {fuocoDurata} turni.' },
       spazzataForte:  { nome: 'Mietitura', testo: 'Spazzata infligge danno x{molt} ai marchiati, senza consumare il marchio.' },
       criticoEnergia: { nome: 'Adrenalina', testo: 'I critici danno {energia} energia.' },
@@ -342,7 +342,7 @@ const TESTI = {
       intesaIniziale: { nome: 'A tempo', testo: 'Ogni scontro inizia con {livelli} livelli di Intesa.' },
       comboCura:      { nome: 'Fianco a fianco', testo: 'Ogni combo cura entrambi di {cura}.' },
       ultiTotale:     { nome: 'Pioggia di fuoco', testo: 'Fuoco incrociato colpisce anche tutti gli altri nemici con danno x{molt}.' },
-      vetro:          { nome: 'Anima di vetro', testo: 'Lui e Lei infliggono danni x{inflitti} e li subiscono x{subiti}.' },
+      vetro:          { nome: 'Anima di vetro', testo: 'John e Jane infliggono danni x{inflitti} e li subiscono x{subiti}.' },
       intesaAlta:     { nome: 'Intesa perfetta', testo: 'Il massimo di Intesa sale a {massimo}.' },
       intesaResta:    { nome: 'Legati', testo: 'Dopo Fuoco incrociato conservate fino a {livelli} livelli di Intesa.' },
       secondaVita:    { nome: 'Non oggi', testo: 'Una volta per piano, chi sta per cadere resta in piedi con il {percentoVita}% della vita.' },
@@ -359,12 +359,12 @@ const TESTI = {
       ultiPronta: 'Carica', ultiChiesta: 'Tra un attimo scegli il bersaglio', ultiAuto: 'Con Auto attivo la ulti parte da sola.',
       scegliMossa: 'Tocca a {chi}: scegli una mossa.', primaMossa: 'Prima scegli una mossa qui sotto, poi tocca il nemico.',
       scegliBersaglio: '{mossa}: tocca il nemico da colpire.', nonMarchiato: '{mossa}: questo nemico non è marchiato.', bloccata: '{mossa}: {motivo}.',
-      azione: '{chi}: {mossa}.', azioneSu: '{chi}: {mossa} su {bersagli}.', ulti: 'Lui e Lei: {mossa} su {bersagli}!',
+      azione: '{chi}: {mossa}.', azioneSu: '{chi}: {mossa} su {bersagli}.', ulti: 'John e Jane: {mossa} su {bersagli}!',
       siMetteDavanti: '{chi} protegge {altro}.', risponde: '{chi}: {mossa} su {bersagli}.', ritardato: 'Il turno di {chi} è ritardato.',
       esplode: '{chi} esplode!', cade: '{chi} è a terra.',
       pianoSuperato: 'Piano {piano} superato: scegli un buff', recupero: 'Vita recuperata: {elenco}.',
       guardianoVinto: 'Guardiano sconfitto: scegli un buff raro', fase2: '{chi} si rialza: fase 2!',
-      riposo: 'Piano {piano}: riposo', riposoTesto: 'Lui {lui}, Lei {lei}. Dopo c\'è il boss: scegli una cosa sola.',
+      riposo: 'Piano {piano}: riposo', riposoTesto: 'John {lui}, Jane {lei}. Dopo c\'è il boss: scegli una cosa sola.',
       cura: 'Riposa', curaTesto: 'Entrambi recuperano il {percento}% della vita.', potenzia: 'Allenati', potenziaTesto: 'Potenzia uno dei tuoi buff.',
       potenziaNo: 'Nessuno dei tuoi buff si può potenziare.', potenziaTitolo: 'Scegli il buff da potenziare', prima: 'Ora: {testo}', dopo: 'Dopo: {testo}', indietro: 'Indietro',
       vittoria: 'La Cripta è superata', riepilogo: 'Round totali: {round}. Buff presi:', nuovaRun: 'Nuova run',
@@ -537,7 +537,7 @@ function creaRegole(D) {
     return ordine;
   }
 
-  // Fa agire la prossima unità; si ferma quando tocca a Lui o a Lei
+  // Fa agire la prossima unità; si ferma quando tocca a John o a Jane
   function avanza(s) {
     const ev = [];
     if (s.fase !== 'avanza') return ev;
@@ -679,7 +679,7 @@ function creaRegole(D) {
     infliggi(s, b, danno * (critico ? G.critMoltiplicatore : 1), ev, { critico });
   }
 
-  // --- Azioni di Lui e Lei ---------------------------------------------
+  // --- Azioni di John e Jane ---------------------------------------------
   // Restituisce il motivo per cui la skill non si può usare (una chiave di TESTI.motivi), oppure null
   function blocco(s, idSkill) {
     const k = D.skill[idSkill], eroe = unita(s, s.attore);
@@ -793,7 +793,7 @@ function creaRegole(D) {
     Math.round(n.attacco * a.molt * (protegge && ha(s, 'baluardo') ? valore(s, 'baluardo').molt : 1) *
       (ha(s, 'vetro') ? valore(s, 'vetro').subiti : 1));
 
-  // La Guardia ferma solo il primo colpo diretto a Lei, prima e dopo il turno di Lui
+  // La Guardia ferma solo il primo colpo diretto a Jane, prima e dopo il turno di John
   function saraProtetta(s, n) {
     const lui = unita(s, 'lui');
     if (lui.pv <= 0 || miraAttuale(s, n).id !== 'lei') return false;
@@ -865,7 +865,7 @@ function creaRegole(D) {
   }
 
   // --- Auto ------------------------------------------------------------
-  // Gioca in modo sensato ma non perfetto: prepara con Lei, conclude con Lui
+  // Gioca in modo sensato ma non perfetto: prepara con Jane, conclude con John
   function sceltaAutomatica(s) {
     const eroe = unita(s, s.attore), nemici = vivi(s.nemici);
     const puo = id => !blocco(s, id);
