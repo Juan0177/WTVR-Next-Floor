@@ -632,7 +632,7 @@ const TESTI = {
                   testo: 'The crowd sides with whoever puts on a show. Combos, kills and Crossfire win its favor, using the same move twice in a row bores it. The Champion will single one of you out: let {pietra} step in.' },
     },
     slot: { arma: 'Weapon', armatura: 'Armor' },
-    rami: { lui: '{lui}', lei: '{lei}', chierica: '{chierica}', pietra: '{pietra}', coppia: 'Together' },
+    rami: { lui: '{lui}', lei: '{lei}', chierica: '{chierica}', pietra: '{pietra}', coppia: 'Combined' },
     effettiGear: { attacco: '+{valore} attack', vita: '+{valore} health', moltAttacco: 'attack x{valore}', moltVita: 'health x{valore}',
                    curaLuce: '+{valore} healing with Light', curaPiu: '+{valore} healing with Heal', scudoMassimo: '+{valore} maximum shield', riflesso: '+{valore}% reflected by Sharp Edges',
                    energiaBase: '+{valore} energy on every basic attack', intesaIniziale: '+{valore} Sync at the start of every fight', nessuno: 'no bonus' },
@@ -856,7 +856,7 @@ const TESTI = {
                   testo: 'Il pubblico sta con chi dà spettacolo. Combo, uccisioni e Fuoco incrociato alzano il favore, ripetere due volte di fila la stessa mossa lo annoia. La Campionessa sfiderà uno di voi: lasciate che si metta in mezzo {pietra}.' },
     },
     slot: { arma: 'Arma', armatura: 'Armatura' },
-    rami: { lui: '{lui}', lei: '{lei}', chierica: '{chierica}', pietra: '{pietra}', coppia: 'Insieme' },
+    rami: { lui: '{lui}', lei: '{lei}', chierica: '{chierica}', pietra: '{pietra}', coppia: 'Combinate' },
     effettiGear: { attacco: '+{valore} attacco', vita: '+{valore} vita', moltAttacco: 'attacco x{valore}', moltVita: 'vita x{valore}',
                    curaLuce: '+{valore} cura con Luce', curaPiu: '+{valore} cura con Cura', scudoMassimo: '+{valore} scudo massimo', riflesso: '+{valore}% riflesso da Spigoli',
                    energiaBase: '+{valore} energia a ogni attacco base', intesaIniziale: '+{valore} Intesa a inizio scontro', nessuno: 'nessun bonus' },
@@ -2002,9 +2002,14 @@ function creaRegole(D) {
     const r = ramo(D.nodi[id].ramo);
     return r[r.indexOf(id) - 1] || null;
   }
-  function sblocca(p, id) {
+  // I rami da mostrare: chi è nel party e quello delle skill combinate
+  const rami = p => [...new Set(Object.values(D.nodi).map(n => n.ramo))].filter(nome => disponibile(p, nome));
+  function sbloccabile(p, id) {
     const prima = nodoPrecedente(id);
-    if (!disponibile(p, D.nodi[id].ramo) || p.nodi.includes(id) || p.essenza < D.nodi[id].costo || (prima && !p.nodi.includes(prima))) return false;
+    return disponibile(p, D.nodi[id].ramo) && !p.nodi.includes(id) && p.essenza >= D.nodi[id].costo && (!prima || p.nodi.includes(prima));
+  }
+  function sblocca(p, id) {
+    if (!sbloccabile(p, id)) return false;
     p.essenza -= D.nodi[id].costo;
     p.nodi.push(id);
     return true;
@@ -2150,7 +2155,7 @@ function creaRegole(D) {
     }
   }
 
-  return { nuoviProgressi, squadra, disponibile, reclutaInArrivo, accogli, scegliRecluta, coppia, previsioni, inPericolo, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, livelloMassimo, livelloInVendita, prossimoLivello, livelloParty, mancaLivello, compra, equipaggia, ramo, nodoPrecedente, sblocca, valoreNodi, rimborsa,
+  return { nuoviProgressi, squadra, disponibile, reclutaInArrivo, accogli, scegliRecluta, coppia, previsioni, inPericolo, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, livelloMassimo, livelloInVendita, prossimoLivello, livelloParty, mancaLivello, compra, equipaggia, rami, ramo, nodoPrecedente, sbloccabile, sblocca, valoreNodi, rimborsa,
            iniziaRun, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, valoriNodo, unici, uniciDi, uniciPresi,
            pianiDi, pianoAttuale, regioneAperta, regioniAperte,
            nuovaRun, riposa, potenziabili, intesaMassima, avanza, esegui, lanciaUlti, bloccoUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, intenzione, blocco,
@@ -2350,6 +2355,16 @@ const Regole = creaRegole(DATI);
   .colonne h4 { margin: 16px 0 0; font-size: .95rem; color: var(--tenue); font-weight: 400; }
   .colonne .carta[aria-pressed="true"] { background: #4a3d1c; }
   .colonne .carta[aria-pressed="false"] { border-color: var(--bordo); }
+  /* Skill tree: una tab per ramo, i nodi uno sotto l'altro uniti da una linea. Il quadretto dice che c'è qualcosa da sbloccare */
+  .schede { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+  .schede .comando { flex: 1 1 auto; min-height: 48px; }
+  .schede .comando[aria-pressed="true"] { background: #4a3d1c; border-color: var(--punto); color: var(--testo); }
+  .schede .pronta::after { content: ''; display: inline-block; width: 8px; height: 8px; margin-left: 8px; background: var(--punto); }
+  .colonne.tronco { grid-template-columns: minmax(0, 420px); justify-content: center; gap: 0; }
+  .tronco .carta { margin-top: 0; }
+  .tronco .carta + .carta { position: relative; margin-top: 22px; }
+  .tronco .carta + .carta::before { content: ''; position: absolute; left: 50%; top: -24px; width: 4px; height: 22px; margin-left: -2px; background: var(--bordo); }
+  .tronco .carta.fatta + .carta::before { background: var(--cura); }
   .conti { width: 100%; margin-top: 18px; border-collapse: collapse; }
   .conti td { padding: 8px 0; border-bottom: 1px solid var(--bordo); }
   .conti td + td { text-align: right; font-weight: 700; white-space: nowrap; }
@@ -2392,6 +2407,7 @@ const Regole = creaRegole(DATI);
     .carte { grid-template-columns: 1fr; gap: 10px; }
     .villaggio { grid-template-columns: 1fr 1fr; }
     .colonne, .colonne.due, .colonne.quattro { grid-template-columns: 1fr; gap: 22px; }
+    .colonne.tronco { gap: 0; }
     .kit { grid-template-columns: 1fr; gap: 6px; }
     .kit span { font-size: .84rem; line-height: 1.25; }
     .inizio .velo { padding: 64px 20px 0; }
@@ -3347,6 +3363,7 @@ const Interfaccia = (() => {
   // Chi ha una colonna nel negozio e nell'equipaggiamento
   const presenti = () => Object.keys(DATI.personaggi).filter(id => Regole.disponibile(progressi, id));
   const colonnePer = quante => crea('div', 'colonne' + ({ 2: ' due', 4: ' quattro' }[quante] || ''));
+  let ramoAperto;                             // la tab aperta nello skill tree
   let regioneScelta;                          // dove si riparte dal piano 1, in attesa di conferma
   let battuta = 0;                            // a che punto è la scena
 
@@ -3444,23 +3461,25 @@ const Interfaccia = (() => {
     },
 
     albero() {
-      const rami = Object.keys(TESTI[lingua].rami).filter(ramo => Regole.disponibile(progressi, ramo)), colonne = colonnePer(rami.length);
+      const rami = Regole.rami(progressi), schede = crea('div', 'schede'), tronco = crea('div', 'colonne tronco');
+      if (!rami.includes(ramoAperto)) ramoAperto = rami[0];
       for (const ramo of rami) {
-        const colonna = crea('section');
-        colonna.append(crea('h3', '', t('rami.' + ramo)));
-        for (const id of Regole.ramo(ramo)) {
-          const { costo } = DATI.nodi[id], prima = Regole.nodoPrecedente(id), fatta = progressi.nodi.includes(id);
-          const chiuso = prima && !progressi.nodi.includes(prima), manca = costo - progressi.essenza;
-          colonna.append(cartaLuogo('nodo-' + id, t(`nodi.${id}.nome`), [t(`nodi.${id}.testo`, Regole.valoriNodo(id))],
-            fatta ? v('sbloccato') : chiuso ? v('richiede', { nodo: t(`nodi.${prima}.nome`) }) : manca > 0 ? v('mancaEssenza', { costo, manca }) : v('sblocca', { costo }),
-            () => { if (Regole.sblocca(progressi, id)) { salva(); aggiornaLuogo('nodo-' + id); } }, { spenta: chiuso || manca > 0, fatta }));
-        }
-        colonne.append(colonna);
+        const scheda = pulsante('ramo-' + ramo, t('rami.' + ramo), () => { ramoAperto = ramo; aggiornaLuogo('ramo-' + ramo); });
+        scheda.setAttribute('aria-pressed', ramo === ramoAperto);
+        scheda.classList.toggle('pronta', Regole.ramo(ramo).some(id => Regole.sbloccabile(progressi, id)));
+        schede.append(scheda);
+      }
+      for (const id of Regole.ramo(ramoAperto)) {
+        const { costo } = DATI.nodi[id], prima = Regole.nodoPrecedente(id), fatta = progressi.nodi.includes(id);
+        const chiuso = prima && !progressi.nodi.includes(prima), manca = costo - progressi.essenza;
+        tronco.append(cartaLuogo('nodo-' + id, t(`nodi.${id}.nome`), [t(`nodi.${id}.testo`, Regole.valoriNodo(id))],
+          fatta ? v('sbloccato') : chiuso ? v('richiede', { nodo: t(`nodi.${prima}.nome`) }) : manca > 0 ? v('mancaEssenza', { costo, manca }) : v('sblocca', { costo }),
+          () => { if (Regole.sblocca(progressi, id)) { salva(); aggiornaLuogo('nodo-' + id); } }, { spenta: !Regole.sbloccabile(progressi, id) && !fatta, fatta }));
       }
       const fila = crea('div', 'fila');
       if (progressi.nodi.length) fila.append(pulsante('rimborsa', v('rimborsa', { essenza: Regole.valoreNodi(progressi) }),
         () => { Regole.rimborsa(progressi); salva(); aggiornaLuogo('indietro'); }));
-      apriLuogo(v('albero'), valute(), crea('p', '', v('rimborsaTesto')), colonne, fila, tornaIndietro());
+      apriLuogo(v('albero'), valute(), schede, tronco, crea('p', '', v('rimborsaTesto')), fila, tornaIndietro());
     },
 
     eroi: () => schermataEroi(),
