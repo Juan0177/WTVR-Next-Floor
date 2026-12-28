@@ -556,6 +556,27 @@ class Schermate extends Phaser.Scene {
   }
   // Di chi sveglia i tratti le lacrime di quell'ombra
   perChi(ombra) { return R.lacrimePer(this.partita.progressi, ombra).map(id => this.partita.nomeEroe(id)).join(this.partita.t('strega.e')); }
+  // A chi serve un'ombra, in una riga; niente finché la strega non ha aperto
+  serve(ombra) { const { t, progressi } = this.partita, chi = this.perChi(ombra); return !R.stregaAperta(progressi) ? '' : t.call(this.partita, chi ? 'strega.per' : 'strega.nessuna', { chi }); }
+  // Tutte le lacrime, una casella per ombra: chi le lascia, quante ce ne sono, per chi. Accesa quella del personaggio aperto; toccandone una si passa al suo
+  lacrime(f, p, eroe) {
+    const C = ASPETTO.colori, pr = p.progressi, ombre = R.tombe.filter(id => R.lacrimePer(pr, id).length), largo = l => l - 36;
+    const minimo = 118, quante = Math.min(ombre.length, Math.floor((f.largo + 8) / (minimo + 8))), l = Math.floor((f.largo - (quante - 1) * 8) / quante);
+    const righe = Object.fromEntries(ombre.map(id => [id, [...f.aCapo(p.nomeCapo(id), largo(l)).map(r => [r, C.testo]), ...f.aCapo(this.perChi(id), largo(l)).map(r => [r, C.tenue])]]));
+    const a = Math.max(52, Math.max(...ombre.map(id => righe[id].length)) * 14 + 12);
+    f.colonne(ombre.map(id => () => {
+      const { x, y, largo: l } = f, u = { tipo: id, lato: 'nemici' }, scelta = id === R.fonte(eroe), n = p.breve(pr.lacrime[id]);
+      f.scheda(x, y, l, a, scelta ? C.scelta : C.scheda, scelta ? C.bordoVivo : 0x8a93bd, f.fondo, scelta ? 2 : 1);
+      f.fondo.fillStyle(f.colore(u)); f.fondo.fillRect(x + 5, y + 7, 22, 22);
+      f.ritratto(x + 6, y + 8, u).setTint(ASPETTO.ambienteOmbre.nemici);
+      const stretto = pr.lacrime[id] > 99;   // tre cifre ci stanno solo senza la goccia
+      if (!stretto) f.icona(x + 3, y + 33, 'lacrima');
+      f.testo(x + (stretto ? 5 : 16), y + 35, n, C.lacrima);
+      righe[id].forEach(([testo, colore], i) => f.testo(x + 31, y + 8 + i * 14, testo, colore));
+      f.tocchi.push({ x, y, l, a, azione: () => { this.ramo = R.lacrimePer(pr, id)[0]; this.rifai(); } });
+      f.y += a + 6;
+    }), minimo);
+  }
   // I tratti di un personaggio, uno accanto all'altro: quelli svegli, il prossimo, e gli altri ancora nascosti
   strega(f, p) {
     const pr = p.progressi, C = ASPETTO.colori, F = p.stanza.formato, t = (k, x) => p.t('strega.' + k, x);
@@ -563,7 +584,8 @@ class Schermate extends Phaser.Scene {
       const ombra = R.fonte(eroe), numero = pr.lacrime[ombra];
       f.paragrafo(t('testo', { numero: D.strega.prezzi.length }));
       f.y -= 4;
-      f.paragrafo(t('lacrime', { chi: this.perChi(ombra), numero, capo: p.nomeCapo(ombra) }), C.lacrima);
+      f.paragrafo(t('riepilogo'), C.lacrima);
+      this.lacrime(f, p, eroe);
       const prossimo = R.prossimoTratto(pr, eroe), minimo = F.alto > F.largo ? 64 : 118;   // affiancate, tutte alte uguali
       f.colonne(R.trattiDi(eroe).map(id => () => {
         const fatta = pr.tratti.includes(id), costo = R.prezzoTratto(id), blocco = R.bloccoTratto(pr, id);
@@ -859,7 +881,7 @@ class Schermate extends Phaser.Scene {
         f.ritratto(da + 4, y + 4, u).setScale(2).setPosition(da + 26, y + 26).setTint(ASPETTO.ambienteOmbre.nemici);
       });
       if (prova) [...capi.map(tipo => [p.nomeCapo(tipo), C.oro]), [tt('livello'), C.lacrima]].forEach(([testo, colore], i) => f.testo(X, y + 3 + i * 17, testo, colore));
-      else { f.testo(X, y + 12, tt('ombra', { capo: p.nomeCapo(id) }), C.oro); f.testo(X, y + 29, p.nomeRegione(regione), C.tenue); }
+      else [[tt('ombra', { capo: p.nomeCapo(id) }), C.oro], [p.nomeRegione(regione), C.tenue], [this.serve(id), C.lacrima]].filter(([testo]) => testo).forEach(([testo, colore], i, { length }) => f.testo(X, y + (length > 2 ? 3 : 12) + i * 17, testo, colore));
       f.y += 60;
       f.colonne([
         () => prova ? f.carta({ titolo: tt('inPalio'), icona: 'stella', righe: [{ testo: tt('testo'), colore: C.lacrima }, tt('senzaBuff')] }) : f.carta({ titolo: p.t('villaggio.essenzaOmbre'), icona: 'essenza', righe: [{ testo: volte ? p.t('cimitero.premio', { essenza }) : p.t('cimitero.premioPrima', { essenza, poi: R.premioOmbra(progressi, id, 1) }), colore: C.essenza }, ...(R.lacrimeOmbra(progressi, id) ? [{ testo: p.t('strega.ombra', { ...D.strega, chi: this.perChi(id) }), colore: C.lacrima }] : []), ...(volte ? [p.t('cimitero.vinte', { volte })] : []), p.t('cimitero.senzaBuff')] }),

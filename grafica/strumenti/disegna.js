@@ -1970,6 +1970,7 @@ const ICONE = [
   /* rinasce: una clessidra */ ['.............', '.mmmmmmmmmmm.', '..w.......w..', '..wyyyyyyyw..', '...wyyyyyw...', '....wyyyw....', '.....wyw.....', '....w.y.w....', '...w..y..w...', '..w..yyy..w..', '..wyyyyyyyw..', '.mmmmmmmmmmm.', '.............'],
   /* dirige: la bacchetta del direttore */ ['..........ww.', '.........www.', '........ww...', '.......ww....', '..y...ww..y..', '.y...ww....y.', 'y...ww......y', 'y..ww.......y', '.yrr.......y.', '.rrrr.....y..', '.rrrr........', '..rr.........', '.............'],
   /* legenda: un elenco */ ['.............', '.rr..........', '.rr.wwwwwwww.', '.............', '.............', '.yy..........', '.yy.wwwwwwww.', '.............', '.............', '.bb..........', '.bb.wwwwwwww.', '.............', '.............'],
+  /* lacrima: di qualcun altro */ ['.............', '......t......', '......t......', '.....ttt.....', '.....ttt.....', '....twtta....', '...twttta....', '...twtttta...', '...ttttttta..', '...ttttttaa..', '....ttttaa...', '.....aaaa....', '.............'],
 ];
 // Scintille: due lame che si toccano, quando una parata è perfetta. Saldo: tre tagli rossi e la barra finale, quando arriva il conto
 striscia('scintille', 64, 64, [6, 14, 22, 27, 30].map((r, i) => t => {
@@ -2007,5 +2008,5 @@ striscia('fischio', 64, 64, [8, 15, 22, 26].map((r, i) => t => {
   for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + 0.3, x = 32 + Math.cos(a) * r, y = 32 + Math.sin(a) * r, m = [5, 6, 5, 2][i]; t.poligono([[x, y - m], [x + m * 0.35, y - m * 0.35], [x + m, y], [x + m * 0.35, y + m * 0.35], [x, y + m], [x - m * 0.35, y + m * 0.35], [x - m, y], [x - m * 0.35, y - m * 0.35]], k % 2 ? '#ffffff' : '#ffe08a'); }
 }));
 
-Object.assign(COLORI, { p: '#7a5fe0', l: '#c4b4ff' });
+Object.assign(COLORI, { p: '#7a5fe0', l: '#c4b4ff', t: '#7fe0d0', a: '#3f9c9c' });
 striscia('icone', 13, 13, ICONE.map(r => t => t.scritta(0, 0, r, COLORI)));

@@ -225,7 +225,8 @@ class Borgo extends Phaser.Scene {
     this.inquadra();
     this.segnala(ora);
     const vivo = !!(capo.fermo && this.davanti);
-    if (vivo !== this.vivo) { this.vivo = vivo; this.disegnaComandi(); }
+    const tomba = (vivo && !this.bloccato && this.davanti.azione?.tomba) || null, letta = tomba && R.tombaAperta(this.partita.progressi, tomba) ? tomba : null;
+    if (vivo !== this.vivo || letta !== this.lapide) { Object.assign(this, { vivo, lapide: letta }); this.disegnaComandi(); }
   }
   decidi(ora, resto, camminava) {
     const verso = this.croce?.verso || Controller.verso || this.tasti.find(([, k]) => k.some(t => t.isDown))?.[0];
@@ -715,6 +716,10 @@ class Borgo extends Phaser.Scene {
       const nome = this.t('luoghi.' + this.nome), w = c.larga(nome) + 28, x = Math.floor((F.largo - w) / 2);
       c.scheda(x, 42, w, 26, C.scheda, C.bordoVivo, g, 2);
       c.centrata(x, 50, w, nome, C.oro);
+    } else if (this.lapide && !this.dialogo) {   // davanti a una tomba aperta: di chi è, e a chi servono le sue lacrime
+      const righe = [[p.nomeCapo(this.lapide), C.oro], [S.serve(this.lapide), C.lacrima]].filter(([testo]) => testo), w = Math.max(...righe.map(([testo]) => c.larga(testo))) + 28, x = Math.floor((F.largo - w) / 2);
+      c.scheda(x, 42, w, 10 + righe.length * 16, C.scheda, C.bordo, g, 2);
+      righe.forEach(([testo, colore], i) => c.centrata(x, 50 + i * 16, w, testo, colore));
     }
     if (!this.croceVisibile || (this.dialogo && !B.pannello)) return;
     const [cx, cy, b] = B.croce, m = Math.floor(b / 2), verso = this.croce?.verso;
