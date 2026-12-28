@@ -273,11 +273,11 @@ const DATI = {
                  schema: ['rialza', 'attacco'] },
     astrolabio: { vita: 1330, attacco: 150, velocita: 75, difesa: 0.3, mira: 'caso', colore: '#7a6a3a', cupola: 1610, riverbero: 0.15,
                  schema: ['carica', 'colpoCaricato'] },
-    orologiaio: { vita: 29400, attacco: 800, velocita: 95, difesa: 0.3, mira: 'caso', colore: '#8a6a2a', rinasce: true,
+    orologiaio: { vita: 33000, attacco: 800, velocita: 95, difesa: 0.3, mira: 'caso', colore: '#8a6a2a', rinasce: true,
                  schema: ['mazzata', 'rintocco', 'mazzata'], capo: true },
     astronoma: { vita: 12800, attacco: 215, velocita: 118, difesa: 0.2, mira: 'caso', colore: '#4a4f9a', cupola: 6880, riverbero: 0.6,
                  schema: ['rialzaSe'], capo: true, barre: 2, trono: { chi: 'orologiaio', vita: 0.7 },
-                 fase2: { velocita: 125, cupola: 9200, schema: ['rialzaSe', 'rialzaSe', 'pioggiaStelle'] } },
+                 fase2: { velocita: 125, cupola: 7360, schema: ['rialzaSe', 'rialzaSe', 'pioggiaStelle'] } },
 
     // atti: uno schema per ogni barra di vita, al posto di "schema". contro: quanto colpisce il suo contrattacco
     comparsa:  { vita: 11700, attacco: 552, velocita: 105, resiste: { fuoco: -0.25 }, mira: 'caso', colore: '#a0622a',
