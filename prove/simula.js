@@ -1,0 +1,174 @@
+// Bilanciamento: node prove/simula.js [run per caso, predefinito 2000]
+// Ogni caso si gioca in due e in tre, con la Chierica. Ogni percentuale è: scontri vinti / scontri iniziati a quel piano.
+// round: durata media degli scontri contro guardiano e Re, durata massima di uno scontro, quanti superano i 20.
+const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
+const { DATI, creaRegole } = require('./carica')();
+const ULTI = 'fuocoIncrociato', r = Math.random, scegli = l => l[Math.floor(r() * l.length)];
+
+// --- Giocatori: mossa e ulti (null = non lanciarla adesso) -------------
+const caso = {
+  mossa(R, s) {
+    const skill = scegli(DATI.personaggi[s.attore].skill.filter(id => !R.blocco(s, id)));
+    return { skill, bersaglio: scegli(R.bersagliValidi(s, skill)).id };
+  },
+  ulti: (R, s) => (!R.bloccoUlti(s, ULTI) && r() < 0.5 ? scegli(R.bersagliValidi(s, ULTI)).id : null),
+};
+const auto = { mossa: (R, s) => R.sceltaAutomatica(s), ulti: (R, s) => R.ultiAutomatica(s)?.bersaglio };
+// Chierica solo Luce, John solo Fendente, Jane solo Freccia gelida (Freccia se mancano i punti), sempre sul nemico con meno vita
+const gelo = {
+  mossa(R, s) {
+    const bersaglio = R.vivi(s.nemici).reduce((a, b) => (b.pv < a.pv ? b : a)).id;
+    if (s.attore === 'chierica') return { skill: 'luce', bersaglio };
+    return { skill: s.attore === 'lui' ? 'fendente' : R.blocco(s, 'frecciaGelida') ? 'freccia' : 'frecciaGelida', bersaglio };
+  },
+  ulti: () => null,
+};
+// Via di mezzo: a ogni scelta, metà delle volte gioca a caso e metà come l'auto
+const medio = { mossa: (R, s) => (r() < 0.5 ? caso : auto).mossa(R, s), ulti: (R, s) => (r() < 0.5 ? caso : auto).ulti(R, s) };
+// Tira in lungo: solo attacchi base e niente ulti, tutti i punti in Cura a chi rischia o è più ferito
+const muro = {
+  mossa(R, s) {
+    if (s.attore === 'chierica' && !R.blocco(s, 'cura')) {
+      const rischia = Object.values(R.previsioni(s)).filter(i => i.cade).map(i => i.bersaglio), quota = e => e.pv / e.pvMax - rischia.includes(e.id);
+      return { skill: 'cura', bersaglio: R.vivi(s.eroi).sort((a, b) => quota(a) - quota(b))[0].id };
+    }
+    return { skill: DATI.personaggi[s.attore].skill[0], bersaglio: R.vivi(s.nemici).sort((a, b) => b.pv - a.pv)[0].id };
+  },
+  ulti: () => null,
+};
+const GIOCATORI = { caso, auto, gelo, medio, muro };
+
+// Gioca fino a sconfitta o vittoria. Buff a caso per tutti; al riposo ci si cura sotto il 60% di vita
+function gioca(R, s, nome, conta = () => {}, durata = () => {}) {
+  const g = GIOCATORI[nome];
+  let iniziato = 0, inScontro = false, precedenti = 0;
+  for (let i = 0; i < 20000; i++) {
+    const lotta = s.fase === 'avanza' || s.fase === 'azione';
+    if (lotta && !inScontro) precedenti = s.roundPrecedenti;
+    if (!lotta && inScontro) durata(iniziato, s.fase === 'sconfitta' ? R.round(s) : s.roundPrecedenti - precedenti);
+    inScontro = lotta;
+    if (s.fase === 'sconfitta') return s;
+    if (s.fase === 'vittoria') { conta(s.piano, true); return s; }
+    if (s.fase === 'buff') {
+      if (iniziato === s.piano) conta(s.piano, true);
+      R.scegliBuff(s, scegli(s.offerta));
+      s.salvata = s.ripartenza;               // resta anche dopo il Re, che azzera la ripartenza
+    } else if (s.fase === 'riposo') {
+      const vita = s.eroi.reduce((t, e) => t + e.pv / e.pvMax, 0) / s.eroi.length, scelte = R.potenziabili(s);
+      const aCaso = nome === 'caso' || (nome === 'medio' && r() < 0.5);
+      if (!scelte.length || (aCaso ? r() < 0.5 : vita < 0.6)) R.riposa(s, 'cura');
+      else R.riposa(s, 'potenzia', scegli(scelte));
+    } else {
+      if (iniziato !== s.piano) { iniziato = s.piano; conta(s.piano, false); }
+      const b = g.ulti(R, s);
+      if (b && R.lanciaUlti(s, ULTI, b)) continue;
+      if (s.fase === 'avanza') { R.avanza(s); continue; }
+      const m = g.mossa(R, s);
+      if (!R.esegui(s, m.skill, m.bersaglio)) throw new Error('mossa rifiutata: ' + m.skill);
+    }
+  }
+  throw new Error('run infinita');
+}
+
+// Almeno n salite dal piano 1 e n ripartenze dal 6 (se il guardiano è quasi imbattibile, si ferma prima)
+function misura(R, p, nome, n) {
+  const piani = DATI.piani.map(() => ({ iniziati: 0, vinti: 0 })), seme = () => Math.floor(r() * 2 ** 31);
+  const conta = (piano, vinto) => piani[piano - 1][vinto ? 'vinti' : 'iniziati']++;
+  const round = { massimo: 0, oltre: 0, scontri: 0, guardiano: [0, 0], re: [0, 0] };
+  const durata = (piano, quanti) => {
+    round.scontri++;
+    round.massimo = Math.max(round.massimo, quanti);
+    if (quanti > 20) round.oltre++;
+    const capo = { 5: round.guardiano, 10: round.re }[piano];
+    if (capo) { capo[0] += quanti; capo[1]++; }
+  };
+  for (let salite = 0, ripartenze = 0; salite < n || (ripartenze < n && salite < n * 30); salite++) {
+    const q = JSON.parse(JSON.stringify(p)), s = R.iniziaRun(q, seme());
+    gioca(R, s, nome, conta, durata);
+    if (s.salvata) { q.ripartenza = s.salvata; ripartenze++; gioca(R, R.iniziaRun(q, seme(), true), nome, conta, durata); }
+  }
+  return { piani: piani.map(x => (x.iniziati ? x.vinti / x.iniziati : NaN)), round };
+}
+
+// --- Potenziamenti ------------------------------------------------------
+const NORMALE = Object.keys(DATI.gear).filter(id => DATI.gear[id].iniziale);
+const TUTTI = Object.keys(DATI.nodi);
+const META = ['affondoLetale', 'guardiaDoppia', 'marchioDoppio', 'intesaEnergia', 'curaPunto'];
+function progressi(R, livello, nodi, altro = () => {}) {
+  const p = R.nuoviProgressi();
+  for (const id of NORMALE) p.gear[id] = livello;
+  p.nodi = [...nodi];
+  altro(p);
+  return p;
+}
+// In tre: la Chierica c'è, con il gear e i nodi del caso (in due restano senza effetto)
+const conChierica = p => { const q = JSON.parse(JSON.stringify(p)); q.reclute = ['chierica']; q.healer = 'chierica'; return q; };
+const indossa = (R, id) => p => { p.gear[id] = 1; R.equipaggia(p, id); };
+const CASI = R => ({
+  'niente': progressi(R, 0, []),
+  'metà': progressi(R, 1, META),
+  'tutto': progressi(R, 2, TUTTI),
+  'tutto + unici': progressi(R, 2, TUTTI, p => { indossa(R, 'zannaRe')(p); indossa(R, 'veloRe')(p); }),
+  'solo cannone': progressi(R, 0, [], indossa(R, 'cannone')),
+  'metà + cannone': progressi(R, 1, META, indossa(R, 'cannone')),
+});
+
+// Una carriera intera: compra appena può la cosa meno cara, riparte sempre dal 6 quando si può
+function carriera(R, nome) {
+  const p = R.nuoviProgressi(), tappe = {};
+  for (let run = 1; run <= 80; run++) {
+    const s = gioca(R, R.iniziaRun(p, Math.floor(r() * 2 ** 31), !!p.ripartenza), nome);
+    R.incassa(p, s);
+    if (R.reclutaInArrivo(p)) R.accogli(p, R.reclutaInArrivo(p));
+    if (s.fase === 'vittoria') tappe.re ??= run;
+    if (p.vinti.guardiano) tappe.guardiano ??= run;
+    for (let comprato = true; comprato;) {
+      comprato = NORMALE.filter(id => R.prossimoLivello(p, id)).sort((a, b) => R.prossimoLivello(p, a).prezzo - R.prossimoLivello(p, b).prezzo).some(id => R.compra(p, id)) ||
+        Object.keys(DATI.nodi).some(id => R.sblocca(p, id));
+      if (comprato) tappe.primo ??= run;
+    }
+    if (NORMALE.every(id => !R.prossimoLivello(p, id))) tappe.gear ??= run;
+    if (p.nodi.length === Object.keys(DATI.nodi).length) tappe.nodi ??= run;
+    if (tappe.gear && tappe.nodi) { tappe.tutto = run; break; }
+  }
+  return tappe;
+}
+
+module.exports = { DATI, creaRegole, misura, progressi, conChierica, carriera, CASI, GIOCATORI, NORMALE, META };
+
+const pc = x => (Number.isNaN(x) ? '-' : Math.round(x * 100) + '%').padStart(5);
+function riga({ caso, tre, nome, n }) {
+  const R = creaRegole(DATI), p = CASI(R)[caso], { piani, round } = misura(R, tre ? conChierica(p) : p, nome, n);
+  const media = ([somma, quanti]) => (quanti ? (somma / quanti).toFixed(1) : '-').padStart(6);
+  return caso.padEnd(16) + (tre ? 'tre' : 'due').padEnd(5) + nome.padEnd(10) + piani.map(pc).join('') +
+    media(round.guardiano) + media(round.re) + String(round.massimo).padStart(5) + String(round.oltre).padStart(6);
+}
+function righeCarriera({ nome }) {
+  const R = creaRegole(DATI), c = Array.from({ length: 500 }, () => carriera(R, nome));
+  const q = (k, f) => c.map(t => t[k] ?? 99).sort((a, b) => a - b)[Math.floor(c.length * f)];
+  return `\n${nome}: run per arrivarci (un quarto entro, metà entro, tre quarti entro)\n` +
+    ['primo', 'guardiano', 're', 'gear', 'nodi', 'tutto'].map(k => [k.padEnd(12), q(k, .25), q(k, .5), q(k, .75)].join(' ')).join('\n');
+}
+
+if (!isMainThread && workerData?.simula) {
+  parentPort.on('message', l => parentPort.postMessage(l.caso ? riga(l) : righeCarriera(l)));
+} else if (require.main === module) {
+  const n = Number(process.argv[2]) || 2000, lavori = [];
+  for (const caso of Object.keys(CASI(creaRegole(DATI)))) for (const nome of Object.keys(GIOCATORI)) for (const tre of [false, true]) lavori.push({ caso, nome, tre, n });
+  for (const nome of ['medio', 'auto']) lavori.push({ nome });
+  console.log('caso'.padEnd(16) + 'in   ' + 'giocatore ' + DATI.piani.map((_, i) => String(i + 1).padStart(5)).join('') + ' guard.   Re  max   >20');
+  // Un lavoro alla volta per processore; le righe escono comunque in ordine
+  const esiti = [];
+  let prossimo = 0, stampate = 0;
+  for (let i = 0; i < Math.min(require('node:os').availableParallelism(), lavori.length); i++) {
+    const w = new Worker(__filename, { workerData: { simula: true } });
+    let mio;
+    const dai = () => (prossimo < lavori.length ? w.postMessage(lavori[mio = prossimo++]) : w.terminate());
+    w.on('message', testo => {
+      esiti[mio] = testo;
+      while (esiti[stampate] !== undefined) console.log(esiti[stampate++]);
+      dai();
+    });
+    dai();
+  }
+}
