@@ -394,10 +394,10 @@ test('buff: Aria carica e Accordo iniziale valgono da ogni inizio scontro', () =
 });
 
 test('testi in inglese e in italiano, senza numeri mancanti', () => {
-  const { s } = scontro();
+  const { s } = scontro(3, DATI, Object.keys(G.personaggi));
   for (const lingua of Object.keys(TESTI)) {
     const T = TESTI[lingua].gilda, controlla = (chiave, valori) => assert.doesNotMatch(traduci(lingua, `gilda.${chiave}`, valori), /undefined|NaN|\{\w+\}/, `${lingua}: ${chiave}`);
-    for (const dove of ['personaggi', 'skill', 'passive', 'ulti']) assert.deepEqual(Object.keys(T[dove]).sort(), Object.keys(G[dove]).sort(), `${lingua} ${dove}`);
+    for (const dove of ['personaggi', 'skill', 'passive', 'ulti', 'gear']) assert.deepEqual(Object.keys(T[dove]).sort(), Object.keys(G[dove]).sort(), `${lingua} ${dove}`);
     assert.deepEqual(Object.keys(T.reazioni).sort(), Object.keys(REA).sort());
     for (const [id, d] of Object.entries(G.personaggi)) {
       for (const k of d.skill) controlla(`skill.${k}.testo`, R.valoriSkill(s, id, k));
