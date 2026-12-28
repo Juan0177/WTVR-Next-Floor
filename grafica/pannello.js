@@ -12,7 +12,16 @@ class Pannello extends Mattoni {
     this.pulsa = true;
     scena.time.addEvent({ delay: 380, loop: true, callback: () => { this.pulsa = !this.pulsa; if (this.partita?.stato && this.vivo()) this.disegna(); } });
   }
-  vivo() { return this.partita.bersagli().length || this.ultiPronta() || this.partita.mioTurno; }
+  vivo() { return this.partita.bersagli().length || this.ultiPronta() || this.compagni().some(e => !R.bloccoUlti(this.partita.stato, R.ultiDi(e.id))) || this.partita.mioTurno; }
+  // Chi ha una ulti sua, e dove stanno i pulsanti: quelli piccoli tolgono spazio a quello di John e Jane, di lato se è largo e sotto se è alto
+  compagni() { return this.partita.stato?.eroi.filter(e => R.ultiDi(e.id)) || []; }
+  postiUlti() {
+    const [x, y, l, a] = this.comandi().ulti, n = this.compagni().length, largo = 62, alto = 28;
+    if (!n) return { grande: [x, y, l, a], piccoli: [] };
+    if (l > a * 3) return { grande: [x, y, l - n * (largo + 4), a], piccoli: Array.from({ length: n }, (_, i) => [x + l - (n - i) * (largo + 4) + 4, y, largo, a]) };
+    const mezzo = Math.floor((l - (n - 1) * 4) / n);
+    return { grande: [x, y, l, a - alto - 4], piccoli: Array.from({ length: n }, (_, i) => [x + i * (mezzo + 4), y + a - alto, mezzo, alto]) };
+  }
   ultiPronta() { return this.partita.energia >= D.ulti[ULTI].energia; }
 
   zona(x, y, l, a, tocca, sopra) {
@@ -33,6 +42,7 @@ class Pannello extends Mattoni {
       return this.zona(0, 0, 10, 10, () => id() && p.toccaSkill(id()), dentro => p.mioTurno && p.guardaSkill(dentro ? id() : null));
     });
     this.zonaUlti = this.zona(0, 0, 10, 10, () => p.toccaUlti());
+    this.zoneProprie = [0, 1].map(i => this.zona(0, 0, 10, 10, () => { const e = this.compagni()[i]; if (e) p.toccaPropria(R.ultiDi(e.id)); }));
     this.zonaBuff = this.zona(0, 0, 10, 10, () => {}).on('pointerup', () => p.apriBuff());
     this.zoneEroi = [0, 1, 2, 3].map(i => this.zona(0, 0, 10, 10, () => p.stato?.eroi[i] && p.toccaEroe(p.stato.eroi[i].id)));
     this.zonaMessaggio = this.zona(0, 0, 10, 10, t => {
@@ -59,12 +69,13 @@ class Pannello extends Mattoni {
   }
   // Mette le zone dove le vuole il formato attuale
   disponi() {
-    const F = this.scena.formato, { skill: { posti, largo, alto }, ulti: [x, y, l, a] } = this.comandi(), M = F.messaggio;
+    const F = this.scena.formato, { skill: { posti, largo, alto } } = this.comandi(), { grande: [x, y, l, a], piccoli } = this.postiUlti(), M = F.messaggio;
     this.chiudiNota();
     this.velo.setSize(F.largo, F.alto);
     this.zonaMessaggio.setPosition(M.x, M.y - 3).setSize(M.largo, M.righe * 14 + 6);
     this.zoneSkill.forEach((z, i) => z.setPosition(...posti[i]).setSize(largo, alto));
     this.zonaUlti.setPosition(x, y).setSize(l, a);
+    this.zoneProprie.forEach((z, i) => { z.input.enabled = !!piccoli[i]; if (piccoli[i]) z.setPosition(piccoli[i][0], piccoli[i][1]).setSize(piccoli[i][2], piccoli[i][3]); });
     this.TASTI.forEach((t, i) => { t.x = F.largo - (this.TASTI.length - i) * 44; t.zona.setPosition(t.x - 2, F.tasti - 4); });
     this.zonaBuff.setPosition(F.buff[0], F.buff[1]).setSize(F.buff[2], F.buff[3]);
     const E = this.schedeEroi();
@@ -248,22 +259,35 @@ class Pannello extends Mattoni {
 
   disegnaUlti() {
     const p = this.partita, C = ASPETTO.colori, serve = D.ulti[ULTI].energia, piena = this.ultiPronta(), pronta = !R.bloccoUlti(p.stato, ULTI);
-    const scelta = p.staMirando || p.ultiChiesta, [x, y, l, a] = this.comandi().ulti;
+    const scelta = p.staMirando || p.ultiChiesta === ULTI, { grande: [x, y, l, a], piccoli } = this.postiUlti(), basso = a < 60;
     this.scheda(x, y, l, a, C.spento, scelta || (pronta && this.pulsa) ? C.bordoVivo : C.bordo, this.fondo, scelta || pronta ? 2 : 1);
     // Il tasto alto si riempie dal basso, quello largo da sinistra
-    const parte = Math.min(1, p.energia / serve), disteso = l > a * 3, alta = Math.round((a - 4) * parte);
+    const parte = Math.min(1, p.energia / serve), disteso = l > a * 3, stretto = l < 240, bordo = stretto ? 6 : 10, alta = Math.round((a - 4) * parte);
     this.fondo.fillStyle(piena ? C.energiaPiena : C.energia);
     if (disteso) this.fondo.fillRect(x + 2, y + 2, Math.round((l - 4) * parte), a - 4);
     else this.fondo.fillRect(x + 2, y + a - 2 - alta, l - 4, alta);
     const danno = String(R.valoriUlti(p.stato, ULTI).danno);
     const nome = p.nomeMossa(ULTI), carica = piena ? p.t('ui.ultiPronta') : `${p.energia}/${serve}`;
     const centro = (t, yy) => this.testo(x + Math.floor((l - this.larga(t)) / 2), yy, t);
-    if (disteso) { this.testo(x + 10, y + 15, nome); this.testo(x + l - 10 - this.larga(carica), y + 15, carica); }
-    else { centro(nome, y + 9); centro(carica, y + 53); }
-    const [mx, my] = disteso ? [x + 10 + this.larga(nome) + 16, y + 13] : [x + 38, y + 29];
+    if (disteso) { this.testo(x + bordo, y + 15, nome); this.testo(x + l - bordo - this.larga(carica), y + 15, carica); }
+    else { centro(nome, y + (basso ? 6 : 9)); if (!basso) centro(carica, y + 53); }
+    const [mx, my] = disteso ? [x + bordo + this.larga(nome) + (stretto ? 4 : 16), y + 13] : [x + (basso ? 10 : 38), y + (basso ? 23 : 29)];
     const mira = this.icona(mx, my, 'marchio');
     if (piena) mira.setTint(C.testo).setTintMode(Phaser.TintModes.FILL);
     this.testo(mx + 18, my + 2, danno);
+    if (basso && !disteso) this.testo(x + l - 8 - this.larga(carica), my + 2, carica);
+    this.compagni().forEach((e, i) => this.disegnaPropria(e.id, ...piccoli[i]));
+  }
+  // Il volto dice di chi è; il riquadro si riempie con la sua energia
+  disegnaPropria(chi, x, y, l, a) {
+    const p = this.partita, C = ASPETTO.colori, id = R.ultiDi(chi), serve = D.ulti[id].energia, u = p.vista.get(chi), piena = u.energia >= serve, pronta = !R.bloccoUlti(p.stato, id);
+    const scelta = p.scelta === id || p.ultiChiesta === id, su = y + Math.floor((a - 20) / 2);
+    this.scheda(x, y, l, a, C.spento, scelta || (pronta && this.pulsa) ? C.bordoVivo : C.bordo, this.fondo, scelta || pronta ? 2 : 1);
+    this.fondo.fillStyle(piena ? C.energiaPiena : C.energia); this.fondo.fillRect(x + 2, y + 2, Math.round((l - 4) * Math.min(1, u.energia / serve)), a - 4);
+    this.fondo.fillStyle(this.colore(u)); this.fondo.fillRect(x + 4, su, 20, 20);
+    this.ritratto(x + 4, su, u);
+    if (piena) this.icona(x + 24 + Math.floor((l - 36) / 2), y + Math.floor(a / 2) - 6, ASPETTO.mosse[id].icona);
+    else this.testo(x + 24 + Math.floor((l - 26 - this.larga(String(u.energia))) / 2), y + Math.floor(a / 2) - 5, String(u.energia));
   }
 
   // --- Targhe: intenzione, vita e stati, attaccati allo sprite ----------

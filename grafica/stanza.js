@@ -372,6 +372,21 @@ class Stanza extends Phaser.Scene {
 
   /* Fuoco incrociato: la stanza si spegne, passa la fascia con il nome, John scatta mentre Jane tira,
      e i due colpi si incontrano sul bersaglio. Finisce nell'istante dell'impatto. */
+  // La ulti di un compagno: la stanza si spegne, poi la sua luce arriva su tutti i bersagli insieme
+  async ultiPropria(chi, id, bersagli, nome, { luce, scossa }) {
+    const torcia = this.torcia.forza;
+    this.luci.buio = ASPETTO.luci.buioUlti;
+    this.luci.giorno = false;
+    this.torcia.forza = 0.45;
+    this.guarda('centro');
+    await this.fascia(nome, [id]);
+    await chi.attacca();
+    this.luci.lampo(chi.x, chi.petto.y, ASPETTO.luci.ulti, 'ulti', 900);
+    if (scossa) this.scossa(scossa);
+    for (const b of bersagli) { this.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpoForte, luce, 700); this.effetto('onda', b.x, b.y); }
+    this.time.delayedCall(700 / this.rapidita, () => { this.luci.buio = this.buio; this.luci.giorno = this.giorno; this.torcia.forza = torcia; });
+    await this.pausa(200);
+  }
   async fuocoIncrociato(lui, lei, b, nome) {
     const torcia = this.torcia.forza;
     this.luci.buio = ASPETTO.luci.buioUlti;
@@ -393,17 +408,19 @@ class Stanza extends Phaser.Scene {
   }
 
   // Due fasce piene che entrano dai lati, con i ritratti e il nome della mossa
-  async fascia(nome) {
+  // chi: uno per metà della fascia; con un personaggio solo la fascia è tutta sua
+  async fascia(nome, chi = ['lui', 'lei']) {
     const { largo, fascia: { y, scala, ritratto } } = this.formato, c = this.add.container(0, 0).setScrollFactor(0).setDepth(PIANI.scritte);
     const meta = (colore, id, da, yy) => {
       const g = this.add.container(da, yy);
       g.add(this.add.rectangle(0, 0, largo, 36, colore).setOrigin(0));
       g.add(this.add.rectangle(0, da < 0 ? 0 : 34, largo, 2, 0xffffff).setOrigin(0));
-      g.add(this.add.image(da < 0 ? ritratto : largo - ritratto, 36, ASPETTO.unita[id].foglio, 'testa').setOrigin(0.5, 1).setScale(da < 0 ? 2 : -2, 2).setCrop(0, 0, 20, 18));
+      if (id) g.add(this.add.image(da < 0 ? ritratto : largo - ritratto, 36, ASPETTO.unita[id].foglio, 'testa').setOrigin(0.5, 1).setScale(da < 0 ? 2 : -2, 2).setCrop(0, 0, 20, 18));
       c.add(g);
       return g;
     };
-    const su = meta(0xb9482f, 'lui', -largo, y), giu = meta(0x2f5fae, 'lei', largo, y + 36);
+    const solo = chi.length < 2 && Phaser.Display.Color.HexStringToColor(D.personaggi[chi[0]].colore).color;
+    const su = meta(solo || 0xb9482f, chi[0], -largo, y), giu = meta(solo || 0x2f5fae, chi[1], largo, y + 36);
     await Promise.all([this.muovi(su, { x: 0 }, 180), this.muovi(giu, { x: 0 }, 180)]);
     const t = this.pannello.scritta(largo / 2, y + 36, nome, 0xffffff, scala).setOrigin(0.5);
     const ombra = this.pannello.scritta(largo / 2 + scala, y + 36 + scala, nome, 0x14111c, scala).setOrigin(0.5);

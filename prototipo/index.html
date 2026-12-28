@@ -159,9 +159,9 @@ const DATI = {
                  schema: ['carica', 'colpoCaricato'] },
     fornace:   { vita: 143, attacco: 23, velocita: 80, mira: 'caso', colore: '#8c3a26', scalda: 1,
                  schema: ['attacco', 'attizza', 'vampata'] },
-    capomastro: { vita: 1900, attacco: 70, velocita: 90, mira: 'caso', colore: '#80560f', scalda: 1,
+    capomastro: { vita: 2100, attacco: 79, velocita: 90, mira: 'caso', colore: '#80560f', scalda: 1,
                  schema: ['mazzata', 'attizza', 'vampata'], capo: true },
-    colosso:   { vita: 4300, attacco: 88, velocita: 90, mira: 'caso', colore: '#7a3030', scalda: 1,
+    colosso:   { vita: 4900, attacco: 98, velocita: 90, mira: 'caso', colore: '#7a3030', scalda: 1,
                  schema: ['mazzata', 'attizza', 'evocaAutoma', 'vampata'], capo: true,
                  fase2: { soglia: 0.5, velocita: 100, schema: ['attizza', 'carica', 'eruzione', 'mazzata'] } },
 
@@ -175,9 +175,9 @@ const DATI = {
                  schema: ['aizza', 'attacco'] },
     mirmillone: { vita: 405, attacco: 58, velocita: 80, mira: 'caso', colore: '#5a6a8a', scudo: 0.5,
                  schema: ['attacco'] },
-    beniamino: { vita: 5000, attacco: 325, velocita: 95, mira: 'healer', colore: '#b8862a',
+    beniamino: { vita: 6000, attacco: 400, velocita: 95, mira: 'healer', colore: '#b8862a',
                  schema: ['mazzata', 'acclama', 'mazzata', 'bordata'], capo: true },
-    campionessa: { vita: 13500, attacco: 242, velocita: 100, mira: 'caso', colore: '#a8323a',
+    campionessa: { vita: 18500, attacco: 285, velocita: 100, mira: 'caso', colore: '#a8323a',
                  schema: ['sfida', 'duello', 'duello', 'bordata'], capo: true,
                  fase2: { soglia: 0.5, velocita: 110, schema: ['sfida', 'duello', 'annuncio', 'verdetto'] } },
   },
@@ -558,7 +558,7 @@ const TESTI = {
     ulti: { fuocoIncrociato: { nome: 'Crossfire', testo: '{danno} damage to a marked enemy, at any time. Uses 1 mark and all Sync.',
                                testoNodo: '{danno} damage to a marked enemy (+{percento}% at full Sync), anytime. Uses 1 mark and all Sync.' },
             alba:  { nome: 'Daybreak', testo: 'Heals everyone for {percento}% of their full health and blesses {lui} and {lei}.' },
-            frana: { nome: 'Landslide', testo: '{danno} damage to all enemies and staggers them. Until his next turn, single-target hits go to him.' } },
+            frana: { nome: 'Landslide', testo: '{danno} damage to all enemies and staggers them. Until his turn, single-target hits go to him.' } },
     nemici: {                                 // breve: nome nella barra dei turni sugli schermi stretti
       scheletro: { nome: 'Skeleton', breve: 'Skel.' },
       arciere:   { nome: 'Archer', breve: 'Archer' },
@@ -784,7 +784,7 @@ const TESTI = {
     ulti: { fuocoIncrociato: { nome: 'Fuoco incrociato', testo: '{danno} danni a un marchiato, in qualsiasi momento. Consuma 1 marchio e tutta l\'Intesa.',
                                testoNodo: '{danno} danni a un marchiato (+{percento}% a Intesa piena), sempre. Usa 1 marchio e tutta l\'Intesa.' },
             alba:  { nome: 'Alba', testo: 'Cura tutti del {percento}% della loro vita massima e benedice {lui} e {lei}.' },
-            frana: { nome: 'Frana', testo: '{danno} danni a tutti i nemici e li sbilancia. Fino al suo prossimo turno i colpi a bersaglio singolo vanno su di lui.' } },
+            frana: { nome: 'Frana', testo: '{danno} danni a tutti i nemici e li sbilancia. Fino al suo turno i colpi singoli vanno su di lui.' } },
     nemici: {
       scheletro: { nome: 'Scheletro', breve: 'Schel.' },
       arciere:   { nome: 'Arciere', breve: 'Arciere' },
@@ -1454,11 +1454,12 @@ function creaRegole(D) {
     return danno;
   }
   const dannoPrevisto = (s, idSkill, b) =>
-    Math.round(dannoSkill(s, unita(s, s.attore), idSkill, b) * riduzione(s, b));
+    Math.round(dannoSkill(s, unita(s, D.ulti[idSkill]?.di ?? s.attore), idSkill, b) * riduzione(s, b));
 
   // Quello che una mossa farebbe agli alleati: [{ id, cura, scudo } oppure { id, percento }]
   function previstoAlleati(s, idSkill) {
     const k = mossa(idSkill);
+    if (k.curaParte) return bersagliValidi(s, idSkill).map(e => ({ id: e.id, ...esitoCura(s, e, Math.round(e.pvMax * k.curaParte)) }));
     if (k.soloSe) return bersagliValidi(s, idSkill).map(e => ({ id: e.id, cura: 0, scudo: 0 }));
     if (k.benedice) return bersagliValidi(s, idSkill).map(e => ({ id: e.id, percento: Math.round(k.benedice * 100) }));
     if (!k.cura) return [];
@@ -2382,6 +2383,7 @@ const Regole = creaRegole(DATI);
   .proprie .ulti b { flex-wrap: wrap; gap: 0 6px; }
   .proprie .energia i { background: var(--c); }
   .proprie .ulti.pronta:not(.scelta) { background: #37414f; box-shadow: 0 0 0 2px var(--c); }
+  @media (max-width: 1000px) { .ultime:has(.proprie:not(:empty)) .testo:has(+ .motivo:not(:empty)) { display: none; } }   /* stretto: o la descrizione o il motivo */
   .energia { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: #000; }
   .energia i { display: block; height: 100%; background: var(--marchio); transform-origin: left; transform: scaleX(0); transition: transform .25s; }
   .ulti.pronta:not(.scelta) { background: #57283a; box-shadow: 0 0 0 2px var(--marchio); }

@@ -71,7 +71,9 @@ test('si lanciano solo con la propria energia, in piedi, anche nel turno di altr
 test('Alba: cura tutti di una parte della vita massima, il resto diventa scudo, e benedice John e Jane', () => {
   const { s, lui, lei, chierica, pietra, n } = scontro();
   pietra.pv = 10; chierica.energia = alba.energia;
+  const prevista = R.previstoAlleati(s, 'alba').find(x => x.id === 'pietra');
   R.lanciaUlti(s, 'alba');
+  assert.equal(prevista.cura, pietra.pv - 10);
   assert.equal(pietra.pv, 10 + Math.round(pietra.pvMax * alba.curaParte));
   assert.ok(lui.scudo > 0);
   assert.deepEqual([lui, lei, chierica, pietra].map(e => e.benedetto), [1, 1, 0, 0]);
@@ -83,7 +85,8 @@ test('Alba: cura tutti di una parte della vita massima, il resto diventa scudo, 
 test('Frana: colpisce e sbilancia tutti, attira i colpi, e Jane ci fa combo', () => {
   const { s, lui, lei, pietra, n } = scontro();
   pietra.energia = frana.energia;
-  const ev = R.lanciaUlti(s, 'frana');
+  const prevista = R.dannoPrevisto(s, 'frana', n), ev = R.lanciaUlti(s, 'frana');
+  assert.equal(prevista, 5000 - n.pv);
   assert.deepEqual(ev[0].bersagli, s.nemici.map(x => x.id));
   for (const x of s.nemici) assert.deepEqual([5000 - x.pv, x.sbilanciato], [Math.round(pietra.attacco * frana.molt), 1]);
   assert.deepEqual([pietra.provoca, pietra.granito], [1, 0]);

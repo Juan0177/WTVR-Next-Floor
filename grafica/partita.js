@@ -4,7 +4,7 @@ const D = DATI;
 // Una regione che nel prototipo c'è già ma qui non ha ancora i disegni resta chiusa: i progressi fatti lì non si perdono
 for (const id of Object.keys(D.regioni)) if (!ASPETTO.sfondo.every(x => x.fogli[id])) D.regioni[id].dopo = 'daDisegnare';
 const R = creaRegole(D);
-const ULTI = 'fuocoIncrociato';               // per ora ce n'è una sola
+const ULTI = 'fuocoIncrociato';               // quella di John e Jane; i compagni hanno la loro (R.ultiDi)
 const mossaDi = id => D.skill[id] || D.ulti[id];
 const parametri = new URLSearchParams(location.search);   // ?seme=5 ripete la stessa run, ?lingua=it parte in italiano
 
@@ -12,7 +12,7 @@ const segno = n => (n < 0 ? `−${-n}` : n > 0 ? `+${n}` : '0');
 
 class Partita {
   constructor(stanza, pannello) {
-    Object.assign(this, { stanza, pannello, stato: null, vista: new Map(), scelta: null, anteprima: null, ultiChiesta: false,
+    Object.assign(this, { stanza, pannello, stato: null, vista: new Map(), scelta: null, anteprima: null, ultiChiesta: null,
                           occupato: false, auto: false, veloce: false, giro: 0, ordine: [], previsioni: {}, inPericolo: new Set(), detto: () => '' });
     this.lingua = LINGUA_INIZIALE;
     this.progressi = R.nuoviProgressi();
@@ -93,7 +93,7 @@ class Partita {
   ferma() {
     this.giro++;                              // chi aspettava nello scontro di prima si ferma
     this.scelta = this.anteprima = this.diTurno = null;
-    this.ultiChiesta = this.occupato = false;
+    this.ultiChiesta = null; this.occupato = false;
   }
   // Mette in scena il piano attuale, dall'inizio o dal punto in cui la run era stata salvata
   piano() {
@@ -146,8 +146,8 @@ class Partita {
     return D.ulti[id] ? this.descrivi(this.stato, 'ulti', id, R.valoriUlti(this.stato, id))
                       : this.descrivi(this.stato, 'skill', id, R.valoriSkill(this.stato, this.stato.attore, id));
   }
-  motivo(m) {
-    const caduto = R.coppia(this.stato).find(e => e.pv <= 0);
+  motivo(m, di) {
+    const caduto = di ? R.unita(this.stato, di) : R.coppia(this.stato).find(e => e.pv <= 0);
     return this.t(`motivi.${m}`, { chi: caduto && this.nome(caduto.id) });
   }
   // Il messaggio si conserva come funzione, così si può ridire in un'altra lingua
@@ -194,34 +194,50 @@ class Partita {
   }
   toccaUnita(id) { return this.vista.get(id).lato === 'eroi' ? this.toccaEroe(id) : this.toccaNemico(id); }
   toccaEroe(id) {
-    if (!this.mioTurno || !this.scelta || mossaDi(this.scelta).bersaglio !== 'alleato') return;
+    if (!this.mioTurno || !this.scelta || !['alleato', 'party'].includes(mossaDi(this.scelta).bersaglio)) return;
     this.usa(this.scelta, id, 'ui.nonAlleato');
   }
   toccaNemico(id) {
     if (!this.mioTurno && !this.staMirando) return;
     if (!this.scelta) return this.dico(() => this.t('ui.primaMossa'));
-    this.usa(this.scelta, id, mossaDi(this.scelta).bersaglio === 'alleato' ? 'ui.nonNemico' : 'ui.nonMarchiato');
+    this.usa(this.scelta, id, ['alleato', 'party'].includes(mossaDi(this.scelta).bersaglio) ? 'ui.nonNemico' : 'ui.nonMarchiato');
   }
   usa(mossa, id, rifiuto) {
     if (!R.bersagliValidi(this.stato, mossa).some(n => n.id === id)) return this.dico(() => this.t(rifiuto, { mossa: this.nomeMossa(mossa) }));
-    this.riproduci(this.incassa(mossa === ULTI ? R.lanciaUlti(this.stato, ULTI, id) : R.esegui(this.stato, mossa, id)));
+    this.riproduci(this.incassa(D.ulti[mossa] ? R.lanciaUlti(this.stato, mossa, id) : R.esegui(this.stato, mossa, id)));
   }
   // La ulti si può toccare sempre: durante un'animazione resta prenotata
   toccaUlti() {
     if (this.stato.fase !== 'azione' && this.stato.fase !== 'avanza') return;
     if (this.auto) return this.dico(() => this.t('ui.ultiAuto'));
-    if (this.staMirando || this.ultiChiesta) {
+    if (this.staMirando || this.ultiChiesta === ULTI) {
       const mirava = this.staMirando;
-      this.ultiChiesta = false;
+      this.ultiChiesta = null;
       if (!mirava) return this.pannello.disegna();
       this.scelta = null;
       return this.ciclo();
     }
     const motivo = R.bloccoUlti(this.stato, ULTI);
     if (motivo) return this.dico(() => `${this.t('ui.bloccata', { mossa: this.nomeMossa(ULTI), motivo: this.motivo(motivo) })}\n${this.testoMossa(ULTI)}`);
-    if (this.occupato) { this.ultiChiesta = true; return this.pannello.disegna(); }
+    if (this.occupato) { this.ultiChiesta = ULTI; return this.pannello.disegna(); }
     this.miraUlti();
   }
+  // La ulti di un compagno non ha un bersaglio: il primo tocco dice cosa fa, il secondo la lancia. Durante un'animazione resta prenotata
+  toccaPropria(id) {
+    if (this.stato.fase !== 'azione' && this.stato.fase !== 'avanza') return;
+    if (this.auto) return this.dico(() => this.t('ui.ultiAuto'));
+    if (this.ultiChiesta === id) { this.ultiChiesta = null; this.dico(() => ''); return; }
+    const motivo = R.bloccoUlti(this.stato, id);
+    if (motivo) return this.dico(() => `${this.t('ui.bloccata', { mossa: this.nomeMossa(id), motivo: this.motivo(motivo, D.ulti[id].di) })}\n${this.testoMossa(id)}`);
+    if (this.occupato) {
+      this.ultiChiesta = id;
+      return this.dico(() => this.t('ui.ultiPrenotata', { mossa: this.nomeMossa(id) }) + '\n' + this.testoMossa(id));
+    }
+    if (this.scelta === id) return this.lanciaPropria(id);
+    this.scelta = id;
+    this.dico(() => this.t('grafica.ultiPropria', { mossa: this.nomeMossa(id) }) + '\n' + this.testoMossa(id));
+  }
+  lanciaPropria(id) { this.riproduci(this.incassa(R.lanciaUlti(this.stato, id))); }
   miraUlti() {
     this.scelta = ULTI;
     this.dico(() => this.t('ui.scegliBersaglio', { mossa: this.nomeMossa(ULTI) }) + '\n' + this.testoMossa(ULTI));
@@ -264,8 +280,9 @@ class Partita {
     this.allinea();
     while (stato.fase === 'avanza' || stato.fase === 'azione') {
       if (this.ultiChiesta) {
-        this.ultiChiesta = false;
-        if (!this.auto && !R.bloccoUlti(stato, ULTI)) { this.occupato = false; return this.miraUlti(); }
+        const chiesta = this.ultiChiesta;
+        this.ultiChiesta = null;
+        if (!this.auto && !R.bloccoUlti(stato, chiesta)) { this.occupato = false; return chiesta === ULTI ? this.miraUlti() : this.lanciaPropria(chiesta); }
       }
       const u = this.auto && R.ultiAutomatica(stato);
       if (this.auto && (u || stato.fase === 'azione')) {
@@ -387,6 +404,11 @@ class Partita {
     return this.assalto(ev.id, ev.bersagli, ev.risposta);
   }
   ev_ulti(ev) {
+    if (ev.id) {                              // di un compagno solo
+      this.dico(() => this.t('ui.azione', { chi: this.nome(ev.id), mossa: this.nomeMossa(ev.ulti) }));
+      this.colpo = { ...ASPETTO.mosse[ev.ulti] };
+      return this.stanza.ultiPropria(this.attore(ev.id), ev.id, ev.bersagli.map(b => this.attore(b)), this.nomeMossa(ev.ulti).toUpperCase(), this.colpo);
+    }
     this.dico(() => this.t('ui.ulti', { mossa: this.nomeMossa(ev.ulti), bersagli: this.elenco(ev.bersagli) }));
     this.colpo = { luce: 'ulti', forte: true };
     return this.stanza.fuocoIncrociato(this.attore('lui'), this.attore('lei'), this.attore(ev.bersagli[0]), this.nomeMossa(ev.ulti).toUpperCase());
@@ -453,6 +475,7 @@ class Partita {
   ev_ritardo(ev) { this.dico(() => this.t('ui.ritardato', { chi: this.nome(ev.id) })); return this.stanza.pausa(D.tempi.stato); }
   ev_punti(ev) { this.punti = ev.punti; this.pannello.disegna(); }
   ev_energia(ev) { this.energia = ev.energia; this.pannello.disegna(); }
+  ev_energiaPropria() { this.pannello.disegna(); }
   ev_intesa(ev) { this.intesa = ev.intesa; this.pannello.disegna(); }
   ev_favore(ev) {
     this.favore = ev.favore;
