@@ -314,7 +314,7 @@ class Stanza extends Phaser.Scene {
     const p = this.formato.posti;
     if (gruppo === 'eroi') return postoEroe(p.eroi, tipo, this.partita.stato.eroi.map(e => e.id));
     if (gruppo === 'capo' || gruppo === 'trono') return p[gruppo];
-    const lista = gruppo === 'evocati' ? p.evocati : p.nemici[gruppo - 1];
+    const lista = gruppo === 'coppia' ? p.coppia : gruppo === 'evocati' ? p.evocati : p.nemici[gruppo - 1];
     return lista[indice % lista.length];
   }
   // ombre: al cimitero la stanza è quella del boss, ma di notte, e i nemici hanno il colore delle ombre

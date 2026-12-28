@@ -201,15 +201,15 @@ class Pannello extends Mattoni {
   }
   disegnaPiano() {
     const p = this.partita, C = ASPETTO.colori, F = this.scena.formato, [x, y] = F.round, { piano, buff } = p.stato;
-    const { regione, ondata, tomba } = p.stato, testi = [[tomba ? p.t('cimitero.breve') : ondata ? p.t('ondate.ondata', { ondata }) : `${p.t(`regioni.${regione}.breve`)} ${piano}/${R.pianiDi(regione).length}`, C.testo]];
+    const { regione, ondata, tomba } = p.stato, testi = [[tomba ? p.tOmbra(tomba, 'breve') : ondata ? p.t('ondate.ondata', { ondata }) : `${p.t(`regioni.${regione}.breve`)} ${piano}/${R.pianiDi(regione).length}`, C.testo]];
     if (p.turni.length) testi.push(p.furia > 1 ? [`${p.round}: ${p.t('ui.furiaBreve', { molt: p.furia })}`, C.male] : [p.t('ui.round', { round: p.round }), C.tenue]);
     const l0 = () => testi.reduce((t, [s]) => t + this.larga(s) + 8, 4), dopo = F.buff[1] < y + 20 && F.buff[0] > x ? F.buff[0] : this.TASTI[0].x;
     if (!ondata && !tomba && x + l0() > dopo - 2) testi[0][0] = `${piano}/${R.pianiDi(regione).length}`;   // un nome lungo non deve finire sotto ai pulsanti
     this.scheda(x, y, l0(), 20, C.fondo, C.bordo);
     testi.reduce((xx, [s, c]) => { this.testo(xx, y + 4, s, c); return xx + this.larga(s) + 8; }, x + 6);
-    const [bx, by, bl, ba] = F.buff, nome = tomba ? `+${p.stato.guadagni.essenzaOmbre || R.premioOmbra(p.progressi, tomba)}` : ondata ? p.t('ondate.oro', R.bottino(p.stato)) : p.t('ui.buff', { numero: buff.length }), l = this.larga(nome) + 18;
+    const [bx, by, bl, ba] = F.buff, nome = tomba === R.PROVA ? p.tOmbra(tomba, 'inPalio') : tomba ? `+${p.stato.guadagni.essenzaOmbre || R.premioOmbra(p.progressi, tomba)}` : ondata ? p.t('ondate.oro', R.bottino(p.stato)) : p.t('ui.buff', { numero: buff.length }), l = this.larga(nome) + 18;
     this.scheda(bx, by, bl, ba, C.scheda, C.bordo);
-    this.icona(bx + Math.floor((bl - l) / 2), by + 7, tomba ? 'essenza' : ondata ? 'oro' : 'buff');
+    this.icona(bx + Math.floor((bl - l) / 2), by + 7, tomba === R.PROVA ? 'stella' : tomba ? 'essenza' : ondata ? 'oro' : 'buff');
     this.testo(bx + Math.floor((bl - l) / 2) + 18, by + 8, nome);
   }
 
@@ -521,7 +521,7 @@ class Pannello extends Mattoni {
     const p = this.partita, C = ASPETTO.colori, F = this.scena.formato, i = p.previsioni[n.id];
     if (!i) return;
     const danni = (i.colpi || []).map(c => c.danno), minimo = Math.min(...danni), massimo = Math.max(...danni);
-    const vivi = R.vivi(p.stato.nemici).length, stretti = vivi > 3 || (vivi > 2 && F.largo < 380);   // con quattro nemici, o tre su uno schermo stretto, solo l'essenziale: altrimenti un'intenzione copre l'altra
+    const vivi = R.vivi(p.stato.nemici), stretti = vivi.length > 3 || (vivi.length > 2 && F.largo < 380) || vivi.filter(x => D.nemici[x.tipo].capo).length > 1;   // con quattro nemici, tre su uno schermo stretto o due boss, solo l'essenziale: altrimenti un'intenzione copre l'altra
     const a = chi => p.t('ui.aChi', { chi: p.nome(chi) }), righe = [[p.nomeAzione(i.azione, i.chi, i.tipo === 'cura' && i.bersaglio), C.testo]];
     if (i.tipo === 'colpo') righe.push([i.tutti ? `−${minimo === massimo ? massimo : `${minimo}/${massimo}`} ${p.t('ui.aTutti')}`   // dal colpo più leggero al più forte
       : `−${i.danno} ${a(i.bersaglio)}${i.assorbito && !stretti ? ' ' + p.t('ui.scudo', { assorbito: i.assorbito }) : ''}`, C.male]);

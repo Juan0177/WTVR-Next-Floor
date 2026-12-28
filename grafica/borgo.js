@@ -384,7 +384,18 @@ class Borgo extends Phaser.Scene {
       p.salva();
       if (numero) await this.dice(this.chiunque('avviso'), () => p.t('strega.dono', { numero, chi: p.schermate.perChi(D.strega.coppia) }));
     }
+    else if (g.id === 'strega' && p.progressi.provaVinta && !p.scene.includes('promossi')) {   // la prova è appena stata superata
+      await this.battute('promossi');
+      p.scene.push('promossi');
+      p.salva();
+    }
     else await this.dice(this.persona(g.id), this.frase('gente', g.id));
+    if (g.id === 'strega' && !p.progressi.provaVinta) {
+      g.metti(g.x, g.y, prima);
+      if (R.inCorso(p.stato)) return this.sospesa(this.persona('strega'));
+      p.schermate.tombaScelta = R.PROVA;
+      return p.schermate.vai('tomba');
+    }
     if (g.id === 'mercante') return this.partita.schermate.vai('negozio');
     if (['fabbro', 'strega'].includes(g.id)) { g.metti(g.x, g.y, prima); return this.partita.schermate.vai(g.id); }
     if (!g.casa.vaga) { g.verso = prima; g.disegna(); }
@@ -419,7 +430,7 @@ class Borgo extends Phaser.Scene {
   // C'è una run in corso: si riprende, si abbandona o si lascia lì.
   async sospesa(chi, indietro = () => {}) {
     const { partita: p } = this, v = (k, x) => p.t('villaggio.' + k, x), { piano, buff, tomba, ondata } = p.stato;
-    const n = await this.dice(chi, () => (tomba ? p.t('cimitero.riprendiTesto', { capo: p.nomeCapo(tomba) }) : ondata ? p.t('ondate.riprendiTesto', p.stato) : v('riprendiTesto', { piano, buff: buff.length })), [() => v('riprendi'), () => v('abbandona'), () => this.t('nonOra')]);
+    const n = await this.dice(chi, () => (tomba ? p.tOmbra(tomba, 'riprendiTesto', { capo: p.nomeCapo(tomba) }) : ondata ? p.t('ondate.riprendiTesto', p.stato) : v('riprendiTesto', { piano, buff: buff.length })), [() => v('riprendi'), () => v('abbandona'), () => this.t('nonOra')]);
     if (!n) return this.passa(() => p.piano());
     indietro();
     if (n === 1) p.schermate.vai('abbandona');
