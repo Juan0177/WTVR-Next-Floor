@@ -508,7 +508,7 @@ class Borgo extends Phaser.Scene {
     for (let i = 0; i < voci.length; i++) await this.dice(this.eroe(voci[i]), () => p.t(`scene.${id}.${i}`));
     R.accogli(p.progressi, id);
     p.salva();
-    await this.dice(this.cosa('avviso'), () => p.t(`scene.nota.${id}`));
+    await this.dice(this.cosa('avviso'), () => p.t(`scene.nota.${id}`, { posti: R.postiCompagni(p.progressi) }));
     const viene = R.squadra(p.progressi).includes(id);
     if (!viene) {                             // la squadra è piena: va ad aspettare vicino alla torre
       const [X, Y] = MAPPE.borgo.riserve[p.progressi.reclute.filter(r => !R.squadra(p.progressi).includes(r)).indexOf(id)];

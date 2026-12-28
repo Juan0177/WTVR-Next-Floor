@@ -242,6 +242,30 @@ test('nemici, azioni, buff, nodi, pezzi unici e regione hanno i testi in tutte e
   }
 });
 
+test('Coda di cometa: anche le braci di Fiammata e Divampa passano sotto allo scudo, se la mossa non lo rompe', () => {
+  const prova = (id, { buff = ['codaCometa'], scudo, braci = 4, ...altro } = {}) => {
+    const { s, n } = scontro('guardastelle', { compagni: ['chierica', 'fuochista'], buff, scudo, ...altro });
+    n.braci = braci; tocca(s, 'fuochista');
+    const previsto = { passa: R.passaSotto(s, id, n), esito: R.esitoColpo(s, id, n), tutto: R.dannoPrevisto(s, id, n) }, pieno = n.scudo, { pv } = n, f = s.eroi.find(e => e.id === 'fuochista');
+    const ev = DATI.ulti[id] ? lancia(s, id) : agisci(s, 'fuochista', id);
+    return { s, n, f, ev, previsto, pieno, persi: pv - n.pv };
+  };
+  for (const id of ['fiammata', 'divampa']) {
+    const k = DATI.skill[id] || DATI.ulti[id], quante = 4 + (k.braci || 0), { f, n, ev, previsto, pieno, persi } = prova(id);
+    assert.ok(Math.abs(persi - Math.min(quante, G.braci.massimo) * f.attacco * G.braci.molt * k.soffia) <= 1, id);
+    assert.deepEqual([previsto.passa, previsto.esito, n.scudo], [persi, 'regge', pieno], 'il colpo resta allo scudo, che torna intero');
+    assert.ok(cè(ev, 'riverbero'), 'uno scudo che regge rimanda la luce come sempre');
+    const senza = prova(id, { buff: [] });
+    assert.deepEqual([senza.persi, senza.previsto.passa], [0, 0]);
+    const rompe = prova(id, { scudo: previsto.tutto - 5 });
+    assert.deepEqual([rompe.previsto.esito, rompe.previsto.passa, rompe.persi, rompe.n.scudo], ['rompe', 0, 5, 0], 'se tutta la mossa basta, lo scudo cede come prima');
+  }
+  const cade = prova('fiammata', { pv: 10 });
+  assert.equal(cade.previsto.esito, 'cade');
+  assert.ok(cade.n.pv <= 0 && !cè(cade.ev, 'riverbero'));
+  assert.equal(prova('fiammata', { braci: 0 }).persi, 0, 'senza braci non passa niente');
+});
+
 test('battuta l\'Astronoma arriva l\'Assassino: il danno puro passa sotto agli scudi, e Controluce li rompe', () => {
   assert.equal(DATI.personaggi.assassino.arrivo, DATI.regioni.osservatorio.capo);
   const p = progressi({ compagni: ['pietra'] });
