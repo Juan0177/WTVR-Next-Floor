@@ -1,0 +1,67 @@
+/* GLOSSARIO: le parole che hanno bisogno di una spiegazione si vedono sottolineate, e toccandole si legge.
+   Parole e spiegazioni sono in TESTI.grafica.glossario; i numeri arrivano da DATI, le mosse si descrivono da sole. */
+const SEGNO = '\u0002', FINE_SEGNO = '\u0003', BASE_SEGNO = 0xE000, SPAZIO_FERMO = '\u00A0';
+
+const Glossario = {
+  // Le parole di una lingua, dalla più lunga: "Freccia gelida" prima di "Freccia". mosse: anche i nomi delle mosse
+  voci(lingua, mosse) {
+    const T = TESTI[lingua], voci = Object.entries(T.grafica.glossario).flatMap(([id, v]) => v.parole.map(p => [p, id]));
+    if (mosse) for (const g of ['skill', 'passive', 'ulti']) for (const id in T[g]) voci.push([T[g][id].nome, `${g}.${id}`]);
+    return voci.sort((a, b) => b[0].length - a[0].length);
+  },
+  // Mette un segno invisibile intorno alla prima volta che ogni parola compare. tranne: il titolo, che si spiega già da solo
+  segna(testo, lingua, { mosse = false, tranne = '', visti = new Set() } = {}) {
+    const voci = this.voci(lingua, mosse), protetto = p => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), ids = [];
+    for (const [p, id] of voci) if (tranne === p) visti.add(id);
+    const cerca = new RegExp(`(?<![\\p{L}])(${voci.map(([p]) => protetto(p)).join('|')})(?![\\p{L}])`, 'gu');
+    return { ids, testo: testo.replace(cerca, parola => {
+      const [, id] = voci.find(([p]) => p === parola);
+      if (visti.has(id)) return parola;
+      visti.add(id);
+      return SEGNO + String.fromCharCode(BASE_SEGNO + ids.push(id) - 1) + parola.replaceAll(' ', SPAZIO_FERMO) + FINE_SEGNO;
+    }) };
+  },
+  // Toglie i segni da una riga già andata a capo e dice dove stavano: { pulita, parole: [{ id, prima, parola }] }
+  leggi(riga, ids) {
+    const parole = [];
+    let pulita = '';
+    for (let i = 0; i < riga.length; i++) {
+      if (riga[i] !== SEGNO) { pulita += riga[i]; continue; }
+      const fine = riga.indexOf(FINE_SEGNO, i), parola = riga.slice(i + 2, fine);
+      parole.push({ id: ids[riga.charCodeAt(i + 1) - BASE_SEGNO], prima: pulita, parola });
+      pulita += parola;
+      i = fine;
+    }
+    return { pulita, parole };
+  },
+  // { nome, testo } di una parola
+  spiega(id, p) {
+    const [gruppo, mossa] = id.split('.'), T = TESTI[p.lingua];
+    if (!mossa) {
+      const G = D.generali, percento = x => Math.round(x * 100);
+      return { nome: T.grafica.glossario[id].nome, testo: p.t(`grafica.glossario.${id}.testo`, { ...G, ulti: T.ulti[ULTI].nome, costoUlti: D.ulti[ULTI].energia, guadagno: D.skill.fendente.guadagno,
+        percentoBenedetto: percento(D.skill.benedizione.benedice), moltMarchiato: D.skill.affondo.moltMarchiato, percentoIntesa: percento(G.intesaDanno), percentoUlti: percento(G.intesaUlti), percentoCritico: percento(G.critProbabilita), percentoCalore: percento(G.caloreDanno), raffredda: D.skill.frecciaGelida.raffredda }) };
+    }
+    const chi = Object.keys(D.personaggi).find(e => D.personaggi[e].skill.includes(mossa) || D.personaggi[e].passiva === mossa);
+    const nome = T[gruppo][mossa].nome, corrente = R.inCorso(p.stato) ? p.stato : null;
+    const stato = corrente && (!chi || corrente.eroi.some(e => e.id === chi)) ? corrente : R.nuovaRun(0, p.progressi);
+    const valori = gruppo === 'skill' ? R.valoriSkill(stato, chi, mossa) : gruppo === 'passive' ? R.valoriPassiva(stato, chi, mossa) : R.valoriUlti(stato, mossa);
+    return { nome: chi ? `${nome} (${p.nomeEroe(chi)})` : nome, testo: p.descrivi(stato, gruppo, mossa, valori) };
+  },
+};
+
+// Il riquadro della spiegazione: sta sopra a tutto e si chiude con un tocco qualsiasi
+class Nota extends Mattoni {
+  apri(id, partita) {
+    this.chiudi();
+    this.aperta = id;
+    const F = partita.stanza.formato, C = ASPETTO.colori, { nome, testo } = Glossario.spiega(id, partita), l = Math.min(F.largo - 32, 330);
+    const righe = this.aCapo(testo, l - 28), a = righe.length * 15 + 56, x = Math.floor((F.largo - l) / 2), y = Math.floor((F.scena - a) / 2);
+    this.scheda(x, y, l, a, C.scheda, C.intesa, this.fondo, 2);
+    this.testo(x + 14, y + 11, nome, C.intesa);
+    righe.forEach((r, i) => this.testo(x + 14, y + 29 + i * 15, r, C.testo));
+    const chiudi = partita.t('grafica.toccaPerChiudere');
+    this.testo(x + l - 14 - this.larga(chiudi), y + a - 19, chiudi, C.tenue);
+  }
+  chiudi() { this.aperta = null; this.pulisci(); }
+}

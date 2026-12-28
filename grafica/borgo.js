@@ -1,0 +1,612 @@
+/* BORGO: tutto ciò che sta fuori dalla torre, visto dall'alto. Si cammina una casella alla volta, si parla con la gente
+   e si entra nelle case. Le mappe sono in mappe.js, le frasi in testi.js; qui c'è solo come ci si muove.
+   Negozio, skill tree e le altre pagine restano in schermate.js: il borgo le apre. */
+const VERSI = { giu: [0, 1], su: [0, -1], sinistra: [-1, 0], destra: [1, 0] };
+const versoDa = (dx, dy) => (Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'sinistra' : 'destra') : dy < 0 ? 'su' : 'giu');
+
+class Passante {
+  constructor(borgo, foglio, x, y, verso = 'giu') {
+    Object.assign(this, { x, y, verso, daX: x, daY: y, avanzo: 1, piede: 0 });
+    this.sprite = borgo.nelMondo(borgo.add.sprite(0, 0, foglio, 0).setOrigin(0.5, 1));
+    this.disegna();
+  }
+  get fermo() { return this.avanzo >= 1; }
+  passo(x, y, resto = 0) {                    // la casella d'arrivo è occupata da subito
+    this.daX = this.x; this.daY = this.y;
+    if (x !== this.x || y !== this.y) this.verso = versoDa(x - this.x, y - this.y);
+    this.x = x; this.y = y;
+    this.avanzo = resto;
+    this.piede = 1 - this.piede;
+    this.disegna();
+  }
+  avanza(quanto) { this.avanzo = Math.min(1, this.avanzo + quanto); this.disegna(); }
+  metti(x, y, verso = this.verso) { Object.assign(this, { x, y, verso, daX: x, daY: y, avanzo: 1 }); this.disegna(); }
+  guarda(altro) { this.verso = versoDa(altro.x - this.x, altro.y - this.y); this.disegna(); }
+  disegna() {
+    const k = this.avanzo, x = this.daX + (this.x - this.daX) * k, y = this.daY + (this.y - this.daY) * k;
+    this.px = Math.round(x * CASELLA) + CASELLA / 2;
+    this.py = Math.round(y * CASELLA) + CASELLA - 2;
+    const riga = { giu: 0, su: 1 }[this.verso] ?? 2;
+    this.sprite.setPosition(this.px, this.py).setDepth(this.py).setFlipX(this.verso === 'sinistra').setFrame(riga * 3 + (k < 0.6 ? 1 + this.piede : 0));
+  }
+}
+
+class Borgo extends Phaser.Scene {
+  constructor() { super('borgo'); }
+
+  create() {
+    this.partita = this.scene.get('stanza').partita;
+    this.formato = this.partita.stanza.formato;
+    this.mondo = [];                          // ciò che appartiene alla mappa aperta
+    this.gruppo = [];                         // chi comanda il giocatore, poi chi lo segue
+    this.gente = [];
+    this.dialogo = null;
+    this.bloccato = 0;                        // quante scene in corso tengono fermo il giocatore
+    this.dito = matchMedia('(pointer: coarse)');   // il dito è il puntatore principale: telefoni e tablet, non i PC con lo schermo che si tocca
+    this.dito.addEventListener('change', () => this.partita?.borgo && this.disponi());
+    this.schermo = this.cameras.add(0, 0, 10, 10);     // comandi e testi, senza ingrandimento
+    this.comandi = new Foglio(this, 10);
+    this.riquadro = new Foglio(this, 20);
+    this.nota = new Nota(this, 30);
+    this.tenda = this.add.graphics().setDepth(40);
+    this.cameras.main.ignore([this.comandi.fondo, this.comandi.pezzi, this.riquadro.fondo, this.riquadro.pezzi, this.nota.fondo, this.nota.pezzi, this.tenda]);
+    this.cameras.main.setBackgroundColor(ASPETTO.borgo.vuoto);
+    this.creaComandi();
+    this.scene.setVisible(false);
+    this.attivo = this.input.enabled = false;
+  }
+  nelMondo(o) { this.schermo.ignore(o); this.mondo.push(o); return o; }
+  togliDalMondo(o) { this.mondo.splice(this.mondo.indexOf(o), 1); o.destroy(); }
+  t(chiave, valori) { return this.partita.t('grafica.' + chiave, valori); }
+  get progresso() { const { vinti } = this.partita.progressi; return vinti.re ? 2 : vinti.guardiano ? 1 : 0; }
+
+  // --- Entrare e uscire dalla scena --------------------------------------
+  mostra() {
+    this.attivo = true;
+    this.scene.setVisible(true);
+    this.scene.get('stanza').scene.setVisible(false);   // coperta del tutto: inutile disegnarla
+    this.input.enabled = true;
+    if (!this.mappa) this.arriva();
+    this.formaGruppo();
+    this.disponi();
+    if (!this.raccontando) this.scena(() => this.racconta());
+  }
+  nascondi() {
+    this.attivo = this.input.enabled = false;
+    this.scene.setVisible(false);
+    this.scene.get('stanza').scene.setVisible(true);
+    this.croce = this.strada = null;
+  }
+  // Dove si ricompare: la prima volta in mezzo al borgo, poi alla porta della torre, o a letto se è andata male
+  arriva(nome = 'borgo', dove = 'inizio') {
+    if (['inizio', 'torre', 'letto'].includes(dove)) this.rientrati = true;   // si è appena usciti dalla torre, o si comincia
+    this.carica(nome, MAPPE[nome].arrivi[dove]);
+  }
+  // Una scena tiene fermo il giocatore finché non è finita, anche se nel frattempo qualcosa va storto
+  async scena(f) {
+    this.bloccato++;
+    this.strada = null;
+    try { await f(); } finally { this.bloccato--; if (this.attivo) this.disegnaComandi(); }
+  }
+
+  carica(nome, [x, y, verso]) {
+    for (const o of this.mondo) o.destroy();
+    this.mondo = []; this.gente = []; this.gruppo = []; this.strada = null;
+    const m = this.mappa = MAPPE[nome], [sotto, sopra] = ASPETTO.borgo.mappe[nome];
+    this.nome = nome;
+    this.chiuse = caselleChiuse(m);
+    this.nelMondo(this.add.image(0, 0, sotto).setOrigin(0).setDepth(-1));
+    this.nelMondo(this.add.image(0, 0, sopra).setOrigin(0).setDepth(5000));
+    for (const o of m.oggetti) if (o.tipo === 'braciere') this.nelMondo(this.add.sprite(o.x * CASELLA + 8, o.y * CASELLA + 4, ASPETTO.effetti.fiamma.foglio).setOrigin(0.5, 1).setDepth(5001).play('fiamma'));
+    const largo = m.terreno[0].length * CASELLA, alto = m.terreno.length * CASELLA;
+    this.luci?.togli();
+    this.luci = new Luci(this, 6000, { nome: 'luci-borgo', misure: { largo, alto }, ferme: true });
+    this.schermo.ignore(this.luci.velo);
+    this.luci.buio = m.buio;
+    this.tremano = [];
+    for (const l of m.luci) {
+      const luce = this.luci.accendi({ x: Math.round(l.x * CASELLA + 8), y: Math.round(l.y * CASELLA + 8) }, l.raggi, l.tinta || 'sera');
+      if (l.trema) this.tremano.push(luce);
+    }
+    this.luci.disegna();
+    for (const g of m.gente) {
+      const p = new Passante(this, ASPETTO.borgo.passi[g.id], g.x, g.y, g.verso);
+      this.gente.push(Object.assign(p, { id: g.id, casa: g, prossimo: 1500 }));
+    }
+    this.vita = new Vita(this, m);
+    this.anta = this.nelMondo(this.add.rectangle(0, 0, 14, 20, ASPETTO.borgo.vuoto).setOrigin(0).setDepth(0).setVisible(false));
+    this.segno = this.nelMondo(this.add.graphics().setDepth(6002));
+    this.formaGruppo([x, y, verso]);
+    if (this.portaA(x, y - 1)?.verso) {       // si esce, e la porta si richiude
+      const { anta } = this;
+      this.apre(x, y - 1);
+      this.time.delayedCall(450, () => { if (anta.active) anta.setVisible(false); });
+    }
+    this.cartello = { finoA: this.time.now + 1800 };
+    this.inquadra();
+  }
+  // Davanti il protagonista scelto, dietro gli altri. Chi segue parte dalla stessa casella ed esce al primo passo
+  formaGruppo(dove) {
+    const { progressi, squadra } = this.partita, capo = squadra.protagonista;
+    const ids = [capo, ...Object.keys(D.personaggi).filter(id => id !== capo && R.disponibile(progressi, id))];
+    if (!dove && ids.join() === this.gruppo.map(g => g.id).join()) return;
+    const [x, y, verso] = dove || [this.capo.x, this.capo.y, this.capo.verso];
+    for (const g of this.gruppo) this.togliDalMondo(g.sprite);
+    this.gruppo = ids.map(id => Object.assign(new Passante(this, ASPETTO.borgo.passi[id], x, y, verso), { id }));
+    this.nascondiSovrapposti();
+  }
+  get capo() { return this.gruppo[0]; }
+  nascondiSovrapposti() { this.gruppo.forEach((g, i) => g.sprite.setVisible(!i || !g.fermo || !this.gruppo.slice(0, i).some(h => h.x === g.x && h.y === g.y))); }
+
+  // --- Che cosa c'è in una casella ---------------------------------------
+  personaA(x, y) { return this.gente.find(g => g.x === x && g.y === y); }
+  portaA(x, y) { return this.mappa.porte.find(p => p.x === x && p.y === y); }
+  azioneA(x, y) { return this.mappa.azioni.find(a => a.x === x && a.y === y); }
+  dentro(x, y) { return y >= 0 && x >= 0 && y < this.mappa.terreno.length && x < this.mappa.terreno[0].length; }
+  libera(x, y) { return this.dentro(x, y) && !this.chiuse.has(x + ',' + y) && !this.personaA(x, y); }
+  get davanti() {
+    const { x, y, verso } = this.capo, X = x + VERSI[verso][0], Y = y + VERSI[verso][1];
+    const persona = this.personaA(X, Y), azione = this.azioneA(X, Y), compagno = this.gruppo.slice(1).find(g => g.sprite.visible && g.x === X && g.y === Y);
+    return persona || azione || compagno ? { persona, azione, compagno } : null;
+  }
+
+  // Solo le porte viste da fuori hanno un'anta
+  apre(x, y) { if (this.nome === 'borgo') this.anta.setPosition(x * CASELLA + 1, y * CASELLA - 4).setVisible(true); }
+  // Un fumetto sopra a chi può parlare, un triangolo sopra a ciò che si può usare
+  segnala(ora) {
+    const g = this.segno.clear(), { persona, azione } = (this.capo.fermo && !this.bloccato && this.davanti) || {}, su = Math.floor(ora / 400) % 2;
+    if (!persona && !azione) return;
+    const chi = persona || (azione.parla && this.gente.find(p => p.id === azione.parla)), nero = 0x14111c;
+    if (chi) {
+      const x = chi.px - 7, y = chi.py - 37 - su;
+      g.fillStyle(nero).fillRect(x, y, 14, 11).fillRect(x + 5, y + 11, 4, 2);
+      g.fillStyle(ASPETTO.colori.testo).fillRect(x + 1, y + 1, 12, 9).fillRect(x + 6, y + 10, 2, 2);
+      g.fillStyle(nero);
+      for (const i of [3, 6, 9]) g.fillRect(x + i, y + 5, 2, 2);
+      return;
+    }
+    const x = azione.x * CASELLA + 8, y = azione.y * CASELLA - 12 - su;
+    g.fillStyle(nero);
+    for (let i = 0; i < 6; i++) g.fillRect(x - 6 + i, y + i, 12 - i * 2, 2);
+    g.fillStyle(ASPETTO.colori.oro);
+    for (let i = 0; i < 4; i++) g.fillRect(x - 4 + i, y + 1 + i, 8 - i * 2, 1);
+  }
+
+  // --- Movimento -----------------------------------------------------------
+  update(ora, dt) {
+    if (!this.attivo || !this.mappa) return;
+    this.scrivi(dt);
+    if (this.cartello && ora > this.cartello.finoA) { this.cartello = null; this.disegnaComandi(); }
+    if (this.tremano.length && ora > (this.tremolio || 0)) {
+      this.tremolio = ora + ASPETTO.luci.torcia.ogni;
+      for (const l of this.tremano) l.giu = Math.floor(Math.random() * 4);
+      this.luci.disegna();
+    }
+    // Dopo qualche passo di fila si comincia a correre
+    const { capo } = this, tempo = Math.min(dt, 50), quanto = tempo / ASPETTO.borgo[this.diFila > 3 ? 'corsa' : 'passo'];
+    this.vita.avanza(ora);
+    this.gente.forEach(g => { if (!g.fermo) g.avanza(tempo / ASPETTO.borgo.passo); else this.vaga(g, dt); });
+    const resto = capo.fermo ? 0 : Math.max(0, capo.avanzo + quanto - 1), arrivava = !capo.fermo;
+    for (const g of this.gruppo) if (!g.fermo) g.avanza(quanto);
+    if (arrivava && capo.fermo) { this.nascondiSovrapposti(); this.arrivato(); }
+    if (capo.fermo && !this.bloccato) this.decidi(ora, resto, arrivava);
+    if (capo.fermo) this.diFila = 0;
+    this.inquadra();
+    this.segnala(ora);
+    const vivo = !!(capo.fermo && this.davanti);
+    if (vivo !== this.vivo) { this.vivo = vivo; this.disegnaComandi(); }
+  }
+  decidi(ora, resto, camminava) {
+    const verso = this.croce?.verso || this.tasti.find(([, k]) => k.some(t => t.isDown))?.[0];
+    if (verso) {
+      this.strada = null;
+      if (verso !== this.capo.verso) {        // un tocco breve gira soltanto
+        this.capo.verso = verso;
+        this.capo.disegna();
+        if (!camminava) this.girato = ora;
+      }
+      if (ora - (this.girato || 0) < ASPETTO.borgo.giro) return;
+      return this.tenta(verso, resto);
+    }
+    if (!this.strada) return;
+    const { passi, verso: infine, persona } = this.strada;
+    if (passi.length) { if (!this.tenta(passi.shift(), resto)) this.strada = null; return; }
+    this.strada = null;
+    if (!infine) return;
+    if (persona) this.capo.guarda(persona); else { this.capo.verso = infine; this.capo.disegna(); }
+    this.premiA();
+  }
+  tenta(verso, resto) {
+    const { capo } = this, x = capo.x + VERSI[verso][0], y = capo.y + VERSI[verso][1];
+    if (!this.libera(x, y)) return false;
+    this.diFila = (this.diFila || 0) + 1;
+    if (this.portaA(x, y)?.verso) this.apre(x, y);
+    this.vita.passo(capo, this.mappa.terreno[capo.y][capo.x], this.diFila > 3);
+    let [px, py] = [capo.x, capo.y];
+    capo.passo(x, y, resto);
+    for (const g of this.gruppo.slice(1)) {
+      const [gx, gy] = [g.x, g.y];
+      if (gx === px && gy === py) break;      // è ancora sotto a chi lo precede: aspetta il suo turno
+      g.passo(px, py, resto);
+      g.sprite.setVisible(true);
+      [px, py] = [gx, gy];
+    }
+    return true;
+  }
+  arrivato() {
+    const porta = this.portaA(this.capo.x, this.capo.y);
+    if (!porta) return;
+    if (porta.torre) return this.scena(() => this.allaTorre());
+    if (porta.dico) return this.scena(async () => {
+      await this.descrive(porta.dico);
+      if (ASPETTO.borgo.scene[porta.dico]) await this.battute(porta.dico);
+      this.capo.passo(this.capo.x, this.capo.y - 1);
+    });
+    if (this.nome === 'borgo') this.capo.sprite.setVisible(false);   // è già dentro
+    this.scena(() => this.passa(() => this.arriva(porta.verso, porta.arrivo)));
+  }
+  vaga(g, dt) {
+    if (!g.casa.vaga || this.bloccato || this.strada?.persona === g || (g.prossimo -= dt) > 0) return;
+    g.prossimo = 1200 + Math.random() * 2600;
+    const verso = Object.keys(VERSI)[Math.floor(Math.random() * 4)], x = g.x + VERSI[verso][0], y = g.y + VERSI[verso][1];
+    const lontano = Math.max(Math.abs(x - g.casa.x), Math.abs(y - g.casa.y)) > g.casa.vaga;
+    if (lontano || !this.libera(x, y) || this.portaA(x, y) || this.gruppo.some(c => c.x === x && c.y === y)) { g.verso = verso; return g.disegna(); }
+    g.passo(x, y);
+  }
+  // La strada più breve verso una casella che va bene. Le porte si attraversano solo se sono la meta
+  percorso(meta, da = this.capo) {
+    const inizio = da.x + ',' + da.y, visti = new Map([[inizio, null]]), coda = [[da.x, da.y]];
+    for (const [x, y] of coda) {
+      if (meta(x, y)) {
+        const passi = [];
+        for (let q = x + ',' + y; visti.get(q); q = visti.get(q).da) passi.unshift(visti.get(q).verso);
+        return passi;
+      }
+      if (this.portaA(x, y) && x + ',' + y !== inizio) continue;
+      for (const [verso, [dx, dy]] of Object.entries(VERSI)) {
+        const X = x + dx, Y = y + dy, q = X + ',' + Y;
+        if (visti.has(q) || !this.libera(X, Y) || (this.portaA(X, Y) && !meta(X, Y))) continue;
+        visti.set(q, { da: x + ',' + y, verso });
+        coda.push([X, Y]);
+      }
+    }
+    return null;
+  }
+  // Si è toccato un punto della mappa: ci si va, oppure si va davanti a ciò che c'è e lo si usa
+  vaiVerso(x, y) {
+    const persona = this.personaA(x, y) || this.personaA(x, y + 1);
+    let qui = persona || this.azioneA(x, y) || null, porta = !persona && this.portaA(x, y);
+    if (!qui && !porta) {                     // tetti e chiome valgono come la loro base, dal più vicino a chi guarda
+      const o = this.mappa.oggetti.filter(o => { const [lato, su] = SPORGE[o.tipo] || [0, 0]; return x >= o.x - lato && x < o.x + o.l + lato && y <= o.y && y > o.y - o.a - su; }).sort((a, b) => b.y - a.y)[0];
+      const base = o && ((a) => a.x >= o.x && a.x < o.x + o.l && a.y <= o.y && a.y > o.y - o.a);
+      if (o) { porta = this.mappa.porte.find(base); if (!porta) qui = this.mappa.azioni.filter(base).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0]; }
+    }
+    if (porta) { const passi = this.percorso((X, Y) => X === porta.x && Y === porta.y); if (passi) this.strada = { passi }; return; }
+    if (qui) {
+      if (persona) qui = this.mappa.azioni.filter(a => a.parla === persona.id).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0] || qui;   // al mercante si parla dal bancone
+      const accanto = (X, Y) => Math.abs(X - qui.x) + Math.abs(Y - qui.y) === 1;
+      const passi = this.percorso((X, Y) => accanto(X, Y) && Y >= qui.y) || this.percorso(accanto);   // meglio non finire nascosti dietro alle cose
+      if (!passi) return;
+      let [X, Y] = [this.capo.x, this.capo.y];
+      for (const v of passi) { X += VERSI[v][0]; Y += VERSI[v][1]; }
+      this.strada = { passi, persona: qui === persona && persona, verso: versoDa(qui.x - X, qui.y - Y) };
+      return;
+    }
+    // Su un muro o in acqua: il punto raggiungibile più vicino
+    let meta = null, meglio = 3;
+    for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const d = Math.abs(i) + Math.abs(j); if (d < meglio && this.libera(x + i, y + j) && !this.portaA(x + i, y + j) && this.percorso((X, Y) => X === x + i && Y === y + j)) { meta = [x + i, y + j]; meglio = d; } }
+    if (meta) this.strada = { passi: this.percorso((X, Y) => X === meta[0] && Y === meta[1]) };
+  }
+
+  // --- Parlare e usare -------------------------------------------------------
+  premiA() {
+    if (this.dialogo) return this.avanti();
+    if (this.bloccato || !this.capo.fermo) return;
+    const { persona, azione, compagno } = this.davanti || {};
+    if (persona) return this.scena(() => this.parlaCon(persona));
+    if (compagno) return this.scena(async () => { compagno.guarda(this.capo); await this.dice(this.eroe(compagno.id), this.frase('compagni', compagno.id)); });
+    if (!azione) return;
+    if (azione.parla) return this.scena(() => this.parlaCon(this.gente.find(g => g.id === azione.parla)));
+    if (azione.dico) return this.scena(() => this.descrive(azione.dico));
+    this.partita.schermate.vai(azione.apri === 'diario' ? 'menu' : azione.apri);
+  }
+  // Chi parla: { nome, volto }. Quando non parla nessuno c'è il nome della cosa che si guarda
+  eroe(id) { return { nome: () => this.partita.nomeEroe(id), volto: id }; }
+  cosa(id) { return { nome: () => this.t('cose.' + id) }; }
+  descrive(id) {
+    const diverse = Array.isArray(TESTI[this.partita.lingua].grafica.cartelli[id]);
+    return this.dice(this.cosa(id), () => this.t('cartelli.' + id + (diverse ? '.' + this.progresso : '')));
+  }
+  async battute(nome) {
+    const voci = ASPETTO.borgo.scene[nome];
+    for (let i = 0; i < voci.length; i++) await this.dice(this.eroe(voci[i]), () => this.t(`scene.${nome}.${i}`));
+  }
+  // Ognuno ha frasi diverse prima del guardiano, dopo il guardiano e dopo il Re; ogni volta dice la successiva
+  frase(gruppo, id) {
+    const p = this.progresso, chiave = [gruppo, id, p].join('.'), n = this.dette?.[chiave] || 0;
+    (this.dette ??= {})[chiave] = n + 1;
+    return () => { const frasi = TESTI[this.partita.lingua].grafica[gruppo][id].frasi[p]; return this.t(`${gruppo}.${id}.frasi.${p}.${n % frasi.length}`); };
+  }
+  async parlaCon(g) {
+    const prima = g.casa.verso, p = this.progresso;
+    g.guarda(this.capo);
+    if (g.id === 'mercante') g.metti(g.x, g.y, 'giu');
+    await this.dice({ nome: () => this.t(`gente.${g.id}.nome.${p}`), volto: g.id }, this.frase('gente', g.id));
+    if (g.id === 'mercante') return this.partita.schermate.vai('negozio');
+    if (!g.casa.vaga) { g.verso = prima; g.disegna(); }
+  }
+  // Ciò che succede da solo quando si torna al borgo: una cosa per volta, per non far leggere troppo
+  async racconta() {
+    this.raccontando = true;
+    try {
+      const { progressi, scene } = this.partita;
+      if (!this.salutato) { this.salutato = true; await this.benvenuto(); }
+      if (R.reclutaInArrivo(progressi)) { await this.accoglie(); this.rientrati = false; return; }
+      if (!this.rientrati) return;
+      this.rientrati = false;
+      const nuova = progressi.vinti.re ? 're' : progressi.vinti.guardiano ? 'guardiano' : null;
+      if (nuova && !scene.includes(nuova)) await this.duetto(nuova);
+    } finally { this.raccontando = false; }
+  }
+  // John e Jane si parlano, uno di fronte all'altra
+  async duetto(nome) {
+    const { partita: p } = this;
+    if (p.scene.includes(nome)) return;
+    const [uno, due] = ['lui', 'lei'].map(id => this.gruppo.find(g => g.id === id)), altro = uno === this.capo ? due : uno, { x, y } = this.capo;
+    const lato = [1, -1].find(d => this.libera(x + d, y));
+    if (lato) altro.metti(x + lato, y);
+    uno.guarda(due); due.guarda(uno);
+    this.nascondiSovrapposti();
+    await this.pausa(400);
+    await this.battute(nome);
+    p.scene.push(nome);
+    if (nome === 're') p.scene.push('guardiano');   // chi è già più avanti non torna indietro
+    p.salva();
+  }
+  async benvenuto() {
+    const { schermate, squadra } = this.partita, { nota, avviso } = schermate;
+    schermate.nota = null;
+    if (nota) await this.dice(this.cosa('avviso'), () => this.partita.t(nota.chiave, nota.valori));
+    if (avviso) await this.dice(this.cosa('avviso'), () => this.partita.t(avviso));
+    if (!squadra.scelta) await this.duetto('inizio');
+    if (!squadra.scelta) await this.dice(this.cosa('aiuto'), () => this.t(this.tocca ? 'aiutoTocco' : 'aiutoTasti'));
+  }
+  async allaTorre() {
+    const { partita: p } = this, { schermate } = p, scelta = p.progressi.ripartenza || R.regioniAperte(p.progressi).length > 1, v = (k, x) => p.t('villaggio.' + k, x);
+    const indietro = () => this.formaGruppo(this.mappa.arrivi.torre);
+    if (R.inCorso(p.stato)) {
+      const { piano, buff } = p.stato, n = await this.dice(this.cosa('porta'), () => v('riprendiTesto', { piano, buff: buff.length }), [() => v('riprendi'), () => v('abbandona'), () => this.t('nonOra')]);
+      if (n) { indietro(); if (n === 1) schermate.vai('abbandona'); return; }
+      return this.passa(() => p.piano());
+    }
+    if (!p.squadra.scelta || scelta) { indietro(); return schermate.vai(scelta && p.squadra.scelta ? 'torre' : 'eroi'); }
+    if (await this.dice(this.cosa('porta'), () => v('torreTesto'), [() => v('torre'), () => this.t('nonOra')])) return indietro();
+    return this.passa(() => p.entra(false));
+  }
+  // Chi si unisce al gruppo aspetta fuori dalla torre: si avvicina, parla e poi segue gli altri
+  async accoglie() {
+    const { partita: p } = this, id = R.reclutaInArrivo(p.progressi), voci = D.personaggi[id].scena;
+    this.arriva('borgo', 'torre');
+    this.gruppo.slice(1).forEach((g, i) => { g.metti(this.capo.x + (i % 2 ? 1 : -1), this.capo.y, 'giu'); g.sprite.setVisible(true); });
+    const [x, y] = MAPPE.borgo.recluta, chi = Object.assign(new Passante(this, ASPETTO.borgo.passi[id], x, y, 'su'), { id, casa: { x, y } });
+    this.gente.push(chi);
+    this.disegnaComandi();
+    await this.pausa(500);
+    while (chi.y > this.capo.y + 1) { chi.passo(chi.x, chi.y - 1); await this.pausa(ASPETTO.borgo.passo + 20); }
+    for (let i = 0; i < voci.length; i++) await this.dice(this.eroe(voci[i]), () => p.t(`scene.${id}.${i}`));
+    R.accogli(p.progressi, id);
+    p.salva();
+    await this.dice(this.cosa('avviso'), () => p.t('scene.nota'));
+    this.gente.splice(this.gente.indexOf(chi), 1);
+    this.formaGruppo();
+    this.gruppo.find(g => g.id === id).metti(chi.x, chi.y, 'su');
+    this.togliDalMondo(chi.sprite);
+    this.nascondiSovrapposti();
+  }
+  pausa(ms) { return new Promise(r => this.time.delayedCall(ms, r)); }
+
+  // --- Riquadro del testo ------------------------------------------------------
+  // Restituisce una promessa: finisce quando si è letto tutto, con il numero della risposta se ci sono scelte
+  dice(chi, testo, scelte) {
+    return new Promise(fine => { this.dialogo = { chi, testo, scelte, fine, pagina: 0, lettere: 0, cursore: 0 }; this.disegnaDialogo(); this.disegnaComandi(); });
+  }
+  disegnaDialogo() {
+    const d = this.dialogo, q = this.riquadro, C = ASPETTO.colori, { x, y, largo, righe } = this.misure.dialogo;
+    q.ripulisci(0, 0, largo);
+    if (!d) return;
+    const lato = d.chi.volto ? 68 : 0, segnato = Glossario.segna(d.testo(), this.partita.lingua);   // a sinistra il volto di chi parla
+    const tutte = q.aCapo(segnato.testo, largo - 28 - lato).map(r => Glossario.leggi(r, segnato.ids)), a = righe * 15 + 34;
+    d.pagine = Math.ceil(tutte.length / righe);
+    d.pagina = Math.min(d.pagina, d.pagine - 1);
+    d.righe = tutte.slice(d.pagina * righe, (d.pagina + 1) * righe);
+    q.scheda(x, y, largo, a, C.fondo, C.testo, q.fondo, 2);
+    if (lato) {
+      const foglio = ASPETTO.borgo.passi[d.chi.volto], trama = this.textures.get(foglio), Y = y + Math.floor((a - 56) / 2);
+      if (!trama.has('volto')) trama.add('volto', 0, ...(ASPETTO.borgo.volti[d.chi.volto] || [0, 0]), 16, 16);
+      q.scheda(x + 10, Y, 56, 56, C.prato, C.oro, q.fondo, 2);
+      q.pezzi.add(this.add.image(x + 14, Y + 4, foglio, 'volto').setOrigin(0).setScale(3));
+    }
+    d.x = x + 14 + lato;
+    q.testo(d.x, y + 9, d.chi.nome(), d.chi.volto ? C.oro : C.tenue);
+    d.scritte = d.righe.map((r, i) => q.testo(d.x, y + 27 + i * 15, '', C.testo));
+    this.mostraLettere();
+  }
+  mostraLettere() {
+    const d = this.dialogo, q = this.riquadro, C = ASPETTO.colori, { x, y, largo, righe } = this.misure.dialogo;
+    let n = Math.floor(d.lettere);
+    d.righe.forEach(({ pulita }, i) => { d.scritte[i].setText(pulita.slice(0, Math.max(0, n))); n -= pulita.length; });
+    d.finita = n >= 0;
+    if (!d.finita) return;
+    d.righe.forEach(({ parole }, i) => q.sottolinea(d.x, y + 27 + i * 15, parole, (zona, id) => q.tocchi.push({ ...zona, azione: () => this.nota.apri(id, this.partita) })));
+    if (d.scelte && d.pagina === d.pagine - 1) {
+      const voci = d.scelte.map(s => s()), l = Math.max(...voci.map(v => q.larga(v))) + 40, a = voci.length * 28 + 8, X = x + largo - l, Y = y - a - 4;
+      q.scheda(X, Y, l, a, C.fondo, C.testo, q.fondo, 2);
+      voci.forEach((v, i) => {
+        const vivo = i === d.cursore;
+        if (vivo) q.scheda(X + 4, Y + 4 + i * 28, l - 8, 28, C.scelta, C.bordoVivo, q.fondo, 1);
+        q.testo(X + 18, Y + 13 + i * 28, v, vivo ? C.oro : C.testo);
+        q.tocchi.push({ x: X, y: Y + 4 + i * 28, l, a: 28, azione: () => this.risponde(i) });
+      });
+    } else {                                  // il triangolino: c'è da andare avanti
+      const tx = x + largo - 18, ty = y + righe * 15 + 22;
+      q.fondo.fillStyle(C.oro);
+      for (let i = 0; i < 4; i++) q.fondo.fillRect(tx + i, ty + i, 8 - i * 2, 1);
+    }
+  }
+  scrivi(dt) {
+    const d = this.dialogo;
+    if (!d || d.finita) return;
+    d.lettere += dt / ASPETTO.borgo.lettera;
+    this.mostraLettere();
+  }
+  avanti() {
+    const d = this.dialogo;
+    if (this.nota.aperta) return this.nota.chiudi();
+    if (!d.finita) { d.lettere = 1e4; return this.mostraLettere(); }
+    if (d.pagina < d.pagine - 1) { d.pagina++; d.lettere = 0; return this.disegnaDialogo(); }
+    if (d.scelte) return this.risponde(d.cursore);
+    this.risponde();
+  }
+  risponde(n) {
+    const { fine } = this.dialogo;
+    this.nota.chiudi();
+    this.dialogo = null;
+    this.disegnaDialogo();
+    this.disegnaComandi();
+    fine(n);
+  }
+  cursore(passo) {
+    const d = this.dialogo;
+    if (!d.scelte || !d.finita || d.pagina < d.pagine - 1) return;
+    d.cursore = (d.cursore + passo + d.scelte.length) % d.scelte.length;
+    this.disegnaDialogo();
+  }
+
+  // Due bande nere si chiudono, si cambia posto, si riaprono
+  async passa(cambia) {
+    await this.muoviTenda(0, 1);
+    cambia();
+    if (!this.attivo) return this.tenda.clear();
+    this.disegnaComandi();
+    await this.muoviTenda(1, 0);
+  }
+  muoviTenda(da, a) {
+    return new Promise(fine => this.tweens.addCounter({ from: da, to: a, duration: 200, onComplete: fine, onUpdate: tw => {
+      const [x, y, l, h] = this.misure.vista, m = Math.ceil(h / 2 * tw.getValue());
+      this.tenda.clear().fillStyle(ASPETTO.borgo.vuoto).fillRect(x, y, l, m).fillRect(x, y + h - m, l, m);
+    } }));
+  }
+
+  // --- Comandi ---------------------------------------------------------------------
+  creaComandi() {
+    this.zona = this.add.zone(0, 0, 10, 10).setOrigin(0).setInteractive();
+    this.cameras.main.ignore(this.zona);
+    this.input.addPointer(1);                 // un dito cammina, l'altro parla
+    const sulla = p => {                      // la parte della croce sotto al dito
+      const [cx, cy, b] = this.misure.croce, dx = p.x - cx, dy = p.y - cy;
+      return Math.max(Math.abs(dx), Math.abs(dy)) < b * 2 && Math.hypot(dx, dy) > 6 ? versoDa(dx, dy) : null;
+    };
+    this.input.on('pointerdown', p => {
+      this.premuto = { id: p.id, dialogo: this.dialogo, x: p.x, y: p.y };
+      if (this.dialogo || this.comandi.tocca(p.x, p.y)) return;
+      if (this.croceVisibile && sulla(p)) { this.croce = { id: p.id, verso: sulla(p) }; this.premuto = null; return this.disegnaComandi(); }
+      const [ax, ay, r] = this.misure.a;
+      if (this.croceVisibile && Math.hypot(p.x - ax, p.y - ay) < r + 8) { this.premuto = null; this.strada = null; this.premiA(); }
+    });
+    this.input.on('pointermove', p => {
+      if (this.croce?.id !== p.id) return;
+      const verso = sulla(p);
+      if (verso && verso !== this.croce.verso) { this.croce.verso = verso; this.disegnaComandi(); }
+    });
+    // I pulsanti agiscono al rilascio, come nelle altre schermate
+    this.input.on('pointerup', p => {
+      if (this.croce?.id === p.id) { this.croce = null; return this.disegnaComandi(); }
+      const g = this.premuto;
+      if (!g || g.id !== p.id) return;
+      this.premuto = null;
+      const pulsante = !this.nota.aperta && this.comandi.tocca(p.x, p.y);
+      if (pulsante) return pulsante.azione();
+      if (this.dialogo) { if (g.dialogo !== this.dialogo) return; const s = this.riquadro.tocca(p.x, p.y); if (this.nota.aperta) return this.nota.chiudi(); const { scelte, finita, pagina, pagine } = this.dialogo; return s ? s.azione() : scelte && finita && pagina === pagine - 1 ? undefined : this.avanti(); }
+      const [x, y, l, a] = this.misure.vista;
+      if (this.bloccato || p.x < x || p.y < y || p.x >= x + l || p.y >= y + a) return;
+      const w = this.cameras.main.getWorldPoint(p.x, p.y);
+      this.vaiVerso(Math.floor(w.x / CASELLA), Math.floor(w.y / CASELLA));
+    });
+    const k = this.input.keyboard, K = Phaser.Input.Keyboard.KeyCodes, tasto = n => k.addKey(K[n], false);
+    this.tasti = [['su', ['UP', 'W']], ['giu', ['DOWN', 'S']], ['sinistra', ['LEFT', 'A']], ['destra', ['RIGHT', 'D']]].map(([v, n]) => [v, n.map(tasto)]);
+    k.on('keydown', e => {
+      const { schermate } = this.partita;
+      if (!this.attivo || schermate.tasto === e) return;   // lo stesso tasto ha appena chiuso una pagina
+      schermate.tasto = e;
+      if (e.repeat) return;
+      if (['Enter', ' ', 'z', 'Z', 'e', 'E'].includes(e.key)) { this.strada = null; return this.premiA(); }
+      if (this.nota.aperta) return this.nota.chiudi();
+      if (this.dialogo) { if (['ArrowUp', 'w'].includes(e.key)) this.cursore(-1); if (['ArrowDown', 's'].includes(e.key)) this.cursore(1); return; }
+      if (e.key === 'Escape' && !this.bloccato) schermate.vai('menu');
+    });
+  }
+  get tocca() { return this.dito.matches; }
+  get croceVisibile() { return this.tocca; }
+  // Da PC non ci sono comandi sullo schermo: in verticale la mappa prende anche il loro posto
+  get misure() {
+    const { borgo: B, largo, alto } = this.formato;
+    return this.tocca || !B.pannello ? B : { ...B, pannello: null, vista: [0, 0, largo, alto], dialogo: { ...B.dialogo, y: B.dialogo.y + B.pannello[3] } };
+  }
+
+  disponi() {
+    const F = this.formato = this.partita.stanza.formato, [x, y, l, a] = this.misure.vista;
+    this.cameras.main.setViewport(x, y, l, a).setZoom(ASPETTO.borgo.zoom);
+    this.schermo.setViewport(0, 0, F.largo, F.alto);
+    this.zona.setSize(F.largo, F.alto);
+    document.documentElement.lang = this.partita.lingua;
+    document.title = this.t('titolo');
+    this.nota.chiudi();
+    this.inquadra();
+    this.disegnaComandi();
+    this.disegnaDialogo();
+  }
+  // Il protagonista sta al centro, ma non si guarda mai oltre il bordo della mappa
+  inquadra() {
+    const cam = this.cameras.main, m = this.mappa.terreno, lato = (centro, mappa, vista) => {
+      const mezza = vista / cam.zoom / 2;
+      return Math.round((mappa <= mezza * 2 ? mappa / 2 : Math.max(mezza, Math.min(mappa - mezza, centro))) - vista / 2);
+    };
+    cam.setScroll(lato(this.capo.px, m[0].length * CASELLA, cam.width), lato(this.capo.py - 8, m.length * CASELLA, cam.height));
+  }
+  disegnaComandi() {
+    const F = this.formato, B = this.misure, c = this.comandi, C = ASPETTO.colori, p = this.partita, S = p.schermate, g = c.fondo;
+    c.ripulisci(0, 0, F.largo);
+    if (B.pannello) { const [x, y, l, a] = B.pannello; g.fillStyle(C.spento); g.fillRect(x, y, l, a); g.fillStyle(C.bordo); g.fillRect(x, y, l, 2); }
+    const { oro, essenza } = p.progressi, lo = c.larga(String(oro)), le = c.larga(String(essenza));
+    c.scheda(4, 4, lo + le + 56, 26, C.fondo, C.bordo);
+    c.icona(11, 11, 'oro'); c.testo(27, 13, String(oro), C.oro);
+    c.icona(37 + lo, 11, 'essenza'); c.testo(52 + lo, 13, String(essenza), C.essenza);
+    const menu = this.t('menu'), l = c.larga(menu) + 24;
+    c.bottone(F.largo - l - 4, 4, l, 30, menu, () => { if (!this.bloccato) S.vai('menu'); });
+    c.bottone(F.largo - l - 44, 4, 36, 30, TESTI[p.lingua].sigla, () => p.cambiaLingua());
+    if (this.cartello) {
+      const nome = this.t('luoghi.' + this.nome), w = c.larga(nome) + 28, x = Math.floor((F.largo - w) / 2);
+      c.scheda(x, 42, w, 26, C.scheda, C.bordoVivo, g, 2);
+      c.centrata(x, 50, w, nome, C.oro);
+    }
+    if (!this.croceVisibile || (this.dialogo && !B.pannello)) return;
+    const [cx, cy, b] = B.croce, m = Math.floor(b / 2), verso = this.croce?.verso;
+    c.scheda(cx - m - b, cy - m, b * 2 + m * 2, m * 2, C.scheda, C.testo, g, 2);
+    c.scheda(cx - m, cy - m - b, m * 2, b * 2 + m * 2, C.scheda, C.testo, g, 2);
+    g.fillStyle(C.scheda); g.fillRect(cx - m - 2, cy - m + 2, m * 2 + 4, m * 2 - 4);
+    for (const [v, [dx, dy]] of Object.entries(VERSI)) {   // una freccia per braccio, piena quando si preme
+      const x = cx + dx * b, y = cy + dy * b;
+      g.fillStyle(v === verso ? C.oro : C.tenue);
+      for (let i = 0; i < 8; i++) {
+        const s = i - 4;
+        if (dx) g.fillRect(x + dx * s - (dx < 0 ? 1 : 0), y - (7 - i), 1, (7 - i) * 2); else g.fillRect(x - (7 - i), y + dy * s - (dy < 0 ? 1 : 0), (7 - i) * 2, 1);
+      }
+    }
+    const [ax, ay, r] = B.a, vivo = this.vivo || !!this.dialogo;
+    for (const [raggio, colore] of [[r, vivo ? C.bordoVivo : C.testo], [r - 2, vivo ? C.scelta : C.scheda]]) {
+      g.fillStyle(colore);
+      for (let y = -raggio; y <= raggio; y++) { const w = Math.floor(Math.sqrt(raggio * raggio - y * y)); g.fillRect(ax - w, ay + y, w * 2 + 1, 1); }
+    }
+    c.testo(ax - c.larga('A') + 1, ay - 11, 'A', vivo ? C.oro : C.testo, 2);
+  }
+}

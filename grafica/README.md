@@ -1,0 +1,62 @@
+# Next Floor in Phaser
+
+Tutto il gioco del prototipo in pixel art: un borgo visto dall'alto in cui si cammina, con negozio, casa, skill tree e abitanti, scelta del protagonista, due zone da 10 piani (Cripta e Fucina) con buff, riposo, guardiano e boss, e la Sacerdotessa. Si apre `index.html` con un doppio clic, senza server.
+
+Numeri, testi e regole arrivano da `prototipo/index.html`, senza differenze.
+
+Funziona in orizzontale (640x360) e in verticale (360x640): il formato si sceglie dalla forma della finestra e cambia girando il telefono, anche a scontro in corso. Le due disposizioni sono in `formati`, dentro `aspetto.js`.
+
+## Il borgo
+
+Si cammina con la croce sullo schermo, toccando il punto in cui si vuole andare, o con le frecce della tastiera (WASD va bene lo stesso). A, Spazio o Invio parlano e usano le cose; Esc apre il menu. La croce e il pulsante A ci sono solo dove si gioca con le dita: da PC non si vedono. Dopo qualche passo di fila si corre. I compagni seguono il protagonista scelto.
+
+- Negozio: la casa rossa, parlando con il mercante.
+- Skill tree: il grande albero.
+- Equipaggiamento, personaggi e salvataggi: armadio, specchio e diario nella casa blu, oppure il pulsante Menu.
+- Torre: basta salire sulla soglia. Chi viene sconfitto si risveglia nella casa blu.
+
+Le mappe sono lettere in `mappe.js`, una per casella. Le frasi degli abitanti sono in `testi.js` e cambiano dopo il guardiano e dopo il Re.
+
+## Salvataggi
+
+- Il testo salvato è lo stesso del prototipo, quindi un file creato con "Salva su file" passa da una versione all'altra.
+- Nel browser questa versione usa una chiave sua, `wtvr-next-floor-grafica`. La prima volta copia i progressi del prototipo, se li trova, e quelli originali non li modifica mai.
+- Da quel momento i due salvataggi nel browser sono separati.
+- L'autosave su Google Drive è nel Menu, solo quando il gioco è aperto dal sito. Usa lo stesso file del prototipo; se qui e su Drive ci sono salvataggi diversi si sceglie quale tenere.
+
+| File | Cosa contiene |
+| --- | --- |
+| `aspetto.js` | Sprite, posizioni, luci, colori: quasi tutto ciò che si ritocca |
+| `testi.js` | I pochi testi nuovi, aggiunti a `TESTI` in inglese e italiano |
+| `mappe.js` | Borgo, negozio e casa: terreno, oggetti, abitanti, porte e luci |
+| `borgo.js` | Camminare, parlare, entrare nelle case |
+| `glossario.js` | Parole sottolineate e loro spiegazione; quali sono lo dice `glossario` in `testi.js` |
+| `vita.js` | Ciò che si muove da solo nel borgo: acqua, fumo, lucciole, foglie |
+| `luci.js` | La mappa delle luci a gradini |
+| `stanza.js` | Sfondo, personaggi, animazioni, effetti |
+| `mattoni.js` | Scritte, riquadri, icone e barre, usati da pannello e schermate |
+| `pannello.js` | Interfaccia dello scontro: vita, turni, intenzioni, punti, energia |
+| `schermate.js` | Menu, negozio, skill tree, buff e le altre pagine |
+| `salvataggio.js` | Progressi nel browser e su file |
+| `drive.js` | Autosave su Google Drive: quando salvare e quale salvataggio tenere |
+| `partita.js` | Passa i comandi alle regole e ne mostra gli eventi |
+| `avvio.js` | Carica le immagini, avvia Phaser, adatta il gioco alla finestra |
+| `generati/` | Copia automatica di regole e immagini: non si modifica a mano |
+
+## Dopo una modifica
+
+Una pagina aperta con un doppio clic non può leggere altri file da sola, quindi regole e immagini vanno preparate prima. Serve Node, senza installare altro. Va rifatto quando cambia `prototipo/index.html`, un'immagine o un `foglio` in `aspetto.js`:
+
+```
+node grafica/strumenti/genera.js
+node grafica/strumenti/genera.js --controlla         # dice solo se manca un aggiornamento
+node grafica/strumenti/genera.js --unico gioco.html  # tutto in un file, comodo da mandare al telefono
+```
+
+Una regione nuova vuole i suoi fogli in `sfondo`, la sua luce in `ambienti` e gli sprite dei nemici in `unita`, tutti in `aspetto.js`.
+
+I personaggi e gli sfondi li disegna `node grafica/strumenti/disegna.js`; il borgo e chi ci cammina `node grafica/strumenti/disegna-borgo.js`, da rifare quando cambia `mappe.js`. Per usare altri sprite: [asset/LEGGIMI.md](asset/LEGGIMI.md).
+
+## Per le prove
+
+`index.html?seme=5` ripete sempre la stessa run, `index.html?lingua=it` parte in italiano.

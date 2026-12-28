@@ -1,0 +1,414 @@
+/* PARTITA: collega le REGOLE del prototipo alla stanza, al pannello e alle schermate. Passa i comandi alle
+   regole e mostra gli eventi uno alla volta; non decide nulla del gioco. */
+const D = DATI;
+const R = creaRegole(D);
+const ULTI = 'fuocoIncrociato';               // per ora ce n'è una sola
+const mossaDi = id => D.skill[id] || D.ulti[id];
+const parametri = new URLSearchParams(location.search);   // ?seme=5 ripete la stessa run, ?lingua=it parte in italiano
+
+class Partita {
+  constructor(stanza, pannello) {
+    Object.assign(this, { stanza, pannello, stato: null, vista: new Map(), scelta: null, anteprima: null, ultiChiesta: false,
+                          occupato: false, auto: false, veloce: false, giro: 0, ordine: [], previsioni: {}, inPericolo: new Set(), detto: () => '' });
+    this.lingua = LINGUA_INIZIALE;
+    this.progressi = R.nuoviProgressi();
+    // Scelte fatte prima della partita; un nome vuoto vale quello predefinito. scelta: ha già detto chi vuole essere
+    this.squadra = { protagonista: 'lui', scelta: false, nomi: Object.fromEntries(Object.keys(D.personaggi).map(id => [id, ''])) };
+    this.scene = [];                          // quelle già viste al villaggio, chiavi di ASPETTO.borgo.scene
+    pannello.collega(this);
+  }
+
+  avvia(schermate) {
+    this.schermate = schermate;
+    this.borgo = schermate.scene.get('borgo');
+    const { letto, avviso, nota } = Salvataggio.carica();
+    if (letto) this.applica(letto);
+    this.autosave = new Autosave(this);
+    if (TESTI[parametri.get('lingua')]) this.lingua = parametri.get('lingua');
+    schermate.avviso = avviso || null;
+    schermate.nota = nota ? { chiave: nota } : null;
+    if (nota) this.salva();
+    schermate.vai('villaggio');
+  }
+
+  // --- Progressi e salvataggio -----------------------------------------
+  testoSalvataggio() { return R.scriviSalvataggio(this.progressi, { lingua: this.lingua, squadra: this.squadra, scene: this.scene }, this.stato); }
+  salva() {
+    const riuscito = Salvataggio.salva(this.testoSalvataggio());
+    if (!riuscito) this.schermate.avviso = 'villaggio.nonSalva';
+    else if (this.schermate.avviso === 'villaggio.nonSalva') this.schermate.avviso = null;
+    this.autosave.programma();
+  }
+  // Usa un salvataggio già letto e controllato, dal browser o da un file
+  applica(letto) {
+    const q = letto.altro.squadra;
+    this.progressi = letto.progressi;
+    this.stato = letto.run;
+    if (Object.hasOwn(TESTI, letto.altro.lingua)) this.lingua = letto.altro.lingua;
+    if (D.personaggi[q?.protagonista]?.ruolo === 'protagonista') this.squadra.protagonista = q.protagonista;
+    this.scene = Array.isArray(letto.altro.scene) ? letto.altro.scene.filter(s => s in ASPETTO.borgo.scene) : [];
+    this.squadra.scelta = !!q?.scelta;
+    for (const id of Object.keys(this.squadra.nomi)) this.squadra.nomi[id] = String(q?.nomi?.[id] ?? '').slice(0, 10);
+  }
+  // I guadagni si salvano prima delle animazioni: chiudere la pagina a metà non li perde
+  incassa(eventi) {
+    if (!eventi) return eventi;
+    R.incassa(this.progressi, this.stato);
+    this.salva();
+    return eventi;
+  }
+
+  // --- Dentro e fuori dalla torre --------------------------------------
+  entra(daGuardiano, regione) {
+    const seme = parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31);
+    this.stato = R.iniziaRun(this.progressi, seme, daGuardiano, regione);
+    this.salva();
+    this.piano();
+  }
+  esci() {                                    // la run resta salvata: si riprende dalla porta della torre
+    this.ferma();
+    if (this.stato?.fase === 'sconfitta') this.borgo.arriva('casa', 'letto'); else this.borgo.arriva('borgo', 'torre');
+    this.schermate.vai('villaggio');
+  }
+  ferma() {
+    this.giro++;                              // chi aspettava nello scontro di prima si ferma
+    this.scelta = this.anteprima = this.diTurno = null;
+    this.ultiChiesta = this.occupato = false;
+  }
+  // Mette in scena il piano attuale, dall'inizio o dal punto in cui la run era stata salvata
+  piano() {
+    this.ferma();
+    this.schermate.chiudi();
+    const { stato, stanza } = this;
+    this.vista.clear();
+    stanza.svuota();
+    stanza.ambiente(stato.regione, stato.piano);
+    for (const u of [...stato.eroi, ...stato.nemici]) this.vista.set(u.id, { ...u });
+    for (const u of stato.eroi) stanza.entra(u, 'eroi');
+    const quanti = stato.nemici.filter(n => !n.evocato).length;
+    for (const n of stato.nemici) if (n.pv > 0) stanza.entra(n, this.gruppoDi(n, quanti));
+    this.detto = () => '';
+    this.allinea(true);
+    this.pannello.disponi();
+    this.ciclo();
+  }
+  gruppoDi(n, quanti) { return n.evocato ? 'evocati' : D.nemici[n.tipo].capo ? 'capo' : quanti; }
+
+  // --- Testi -----------------------------------------------------------
+  nomeEroe(id) { return this.squadra.nomi[id].trim() || TESTI[this.lingua].personaggi[id].nome; }
+  t(chiave, valori) {
+    return traduci(this.lingua, chiave, { ...Object.fromEntries(Object.keys(D.personaggi).map(id => [id, this.nomeEroe(id)])), ...valori });
+  }
+  nome(id) {
+    const u = this.vista.get(id);
+    return u.lato === 'eroi' ? this.nomeEroe(u.tipo) : this.t(`nemici.${u.tipo}.nome`) + (u.lettera ? ' ' + u.lettera : '');
+  }
+  nomeRegione(id = this.stato.regione) { return this.t(`regioni.${id}.nome`); }
+  nomeMossa(id) { return this.t(`${D.ulti[id] ? 'ulti' : 'skill'}.${id}.nome`); }
+  nomeAzione(azione, chi, curato) {
+    return this.t(`azioniNemici.${azione}`, { chi: curato ? this.nome(curato) : chi && this.t(`nemici.${chi}.nome`) });
+  }
+  // La descrizione cambia se è sbloccato un nodo dello skill tree che la modifica
+  descrivi(stato, gruppo, id, valori) { return this.t(`${gruppo}.${id}.${R.nodoDi(stato, id) ? 'testoNodo' : 'testo'}`, valori); }
+  testoMossa(id) {
+    return D.ulti[id] ? this.descrivi(this.stato, 'ulti', id, R.valoriUlti(this.stato, id))
+                      : this.descrivi(this.stato, 'skill', id, R.valoriSkill(this.stato, this.stato.attore, id));
+  }
+  motivo(m) {
+    const caduto = R.coppia(this.stato).find(e => e.pv <= 0);
+    return this.t(`motivi.${m}`, { chi: caduto && this.nome(caduto.id) });
+  }
+  // Il messaggio si conserva come funzione, così si può ridire in un'altra lingua
+  dico(testo) { this.detto = testo; this.pannello.disegna(); }
+
+  // --- Comandi ---------------------------------------------------------
+  get mioTurno() { return this.stato.fase === 'azione' && !this.occupato && !this.auto; }
+  get staMirando() { return !this.occupato && !this.auto && this.scelta === ULTI; }
+  get mostrata() { return this.anteprima && !R.blocco(this.stato, this.anteprima) ? this.anteprima : this.scelta; }
+  bersagli() {
+    return (this.mioTurno || this.staMirando) && this.mostrata ? R.bersagliValidi(this.stato, this.mostrata).map(n => n.id) : [];
+  }
+
+  // Che cosa darebbe la mossa scelta a ogni alleato: id -> { testo, mirabile }
+  aiuti() {
+    const mossa = (this.mioTurno || this.staMirando) && this.mostrata;
+    if (!mossa) return new Map();
+    const mirabile = mossaDi(mossa).bersaglio === 'alleato';
+    return new Map(R.previstoAlleati(this.stato, mossa).map(x => [x.id, { mirabile,
+      testo: x.percento ? this.t('ui.benedice', x) : x.cura || x.scudo ? this.t(!x.scudo ? 'ui.soloCura' : x.cura ? 'ui.curaScudo' : 'ui.soloScudo', x) : '' }]));
+  }
+
+  invita() {
+    const id = this.stato.attore;
+    this.dico(() => this.t('ui.scegliMossa', { chi: this.nome(id) }));
+  }
+  toccaSkill(id) {
+    if (!this.mioTurno) return;
+    const motivo = R.blocco(this.stato, id);
+    if (motivo) return this.dico(() => this.t('ui.bloccata', { mossa: this.nomeMossa(id), motivo: this.motivo(motivo) }));
+    this.anteprima = null;
+    this.scelta = this.scelta === id ? null : id;       // un secondo tocco annulla
+    if (!this.scelta) return this.invita();
+    const invito = R.colpisceTutti(this.stato, id) ? 'grafica.colpisciTutti' : mossaDi(id).bersaglio === 'alleato' ? 'ui.scegliAlleato' : 'ui.scegliBersaglio';
+    this.dico(() => this.t(invito, { mossa: this.nomeMossa(id) }) + '\n' + this.testoMossa(id));
+  }
+  guardaSkill(id) {
+    if (this.anteprima === id) return;
+    this.anteprima = id;
+    this.pannello.disegna();
+  }
+  toccaUnita(id) { return this.vista.get(id).lato === 'eroi' ? this.toccaEroe(id) : this.toccaNemico(id); }
+  toccaEroe(id) {
+    if (!this.mioTurno || !this.scelta || mossaDi(this.scelta).bersaglio !== 'alleato') return;
+    this.usa(this.scelta, id, 'ui.nonAlleato');
+  }
+  toccaNemico(id) {
+    if (!this.mioTurno && !this.staMirando) return;
+    if (!this.scelta) return this.dico(() => this.t('ui.primaMossa'));
+    this.usa(this.scelta, id, mossaDi(this.scelta).bersaglio === 'alleato' ? 'ui.nonNemico' : 'ui.nonMarchiato');
+  }
+  usa(mossa, id, rifiuto) {
+    if (!R.bersagliValidi(this.stato, mossa).some(n => n.id === id)) return this.dico(() => this.t(rifiuto, { mossa: this.nomeMossa(mossa) }));
+    this.riproduci(this.incassa(mossa === ULTI ? R.lanciaUlti(this.stato, ULTI, id) : R.esegui(this.stato, mossa, id)));
+  }
+  // La ulti si può toccare sempre: durante un'animazione resta prenotata
+  toccaUlti() {
+    if (this.stato.fase !== 'azione' && this.stato.fase !== 'avanza') return;
+    if (this.auto) return this.dico(() => this.t('ui.ultiAuto'));
+    if (this.staMirando || this.ultiChiesta) {
+      const mirava = this.staMirando;
+      this.ultiChiesta = false;
+      if (!mirava) return this.pannello.disegna();
+      this.scelta = null;
+      return this.ciclo();
+    }
+    const motivo = R.bloccoUlti(this.stato, ULTI);
+    if (motivo) return this.dico(() => `${this.t('ui.bloccata', { mossa: this.nomeMossa(ULTI), motivo: this.motivo(motivo) })}\n${this.testoMossa(ULTI)}`);
+    if (this.occupato) { this.ultiChiesta = true; return this.pannello.disegna(); }
+    this.miraUlti();
+  }
+  miraUlti() {
+    this.scelta = ULTI;
+    this.dico(() => this.t('ui.scegliBersaglio', { mossa: this.nomeMossa(ULTI) }) + '\n' + this.testoMossa(ULTI));
+  }
+  cambiaLingua() {
+    const lingue = Object.keys(TESTI);
+    this.lingua = lingue[(lingue.indexOf(this.lingua) + 1) % lingue.length];
+    this.salva();
+    this.pannello.disegna();
+    this.schermate.rifai();
+  }
+  cambiaVeloce() {
+    this.veloce = !this.veloce;
+    this.stanza.rapidita = this.veloce ? D.tempi.moltiplicatoreVeloce : 1;
+    this.pannello.disegna();
+  }
+  cambiaAuto() {
+    this.auto = !this.auto;
+    this.pannello.disegna();
+    if (!this.occupato && (this.stato.fase === 'azione' || this.stato.fase === 'avanza')) this.ciclo();
+  }
+
+  apriBuff() { if (R.inCorso(this.stato)) this.schermate.vai('buffPresi'); }
+
+  // --- Ciclo di gioco --------------------------------------------------
+  async riproduci(eventi) {
+    if (!eventi) return;
+    this.occupato = true;
+    this.scelta = this.anteprima = null;
+    if (await this.mostra(eventi)) return;
+    this.occupato = false;
+    this.ciclo();
+  }
+
+  async ciclo() {
+    if (this.occupato) return;
+    const { stanza, stato, giro } = this;
+    this.occupato = true;
+    this.scelta = null;
+    this.allinea();
+    while (stato.fase === 'avanza' || stato.fase === 'azione') {
+      if (this.ultiChiesta) {
+        this.ultiChiesta = false;
+        if (!this.auto && !R.bloccoUlti(stato, ULTI)) { this.occupato = false; return this.miraUlti(); }
+      }
+      const u = this.auto && R.ultiAutomatica(stato);
+      if (this.auto && (u || stato.fase === 'azione')) {
+        await stanza.pausa(D.tempi.autoPausa);
+        if (giro !== this.giro) return;
+        if (!this.auto) continue;             // può essere stato spento durante la pausa
+        const c = u || R.sceltaAutomatica(stato);
+        this.occupato = false;
+        return this.riproduci(this.incassa(u ? R.lanciaUlti(stato, c.ulti, c.bersaglio) : R.esegui(stato, c.skill, c.bersaglio)));
+      }
+      if (stato.fase === 'azione') break;
+      if (await this.mostra(this.incassa(R.avanza(stato)))) return;
+      this.allinea();
+    }
+    this.occupato = false;
+    if (stato.fase === 'azione') return this.invita();
+    await stanza.pausa(stato.fase === 'riposo' ? 300 : 700);
+    if (giro !== this.giro) return;
+    this.dico(() => '');
+    this.schermate.vai(stato.fase === 'buff' || stato.fase === 'riposo' ? stato.fase : 'riepilogo');
+  }
+
+  // Ciò che si vede torna uguale allo stato delle regole
+  allinea(muto) {
+    for (const u of [...this.stato.eroi, ...this.stato.nemici]) this.vista.set(u.id, { ...u });
+    this.punti = this.stato.punti; this.energia = this.stato.energia; this.intesa = this.stato.intesa;
+    // Mentre si anima un'azione le regole sono già oltre: la barra dei turni resta quella di prima
+    const { fase, attore } = this.stato, n = D.generali.azioniInBarra;
+    this.ordine = fase === 'azione' ? [attore, ...R.prossimeAzioni(this.stato, n)] : fase === 'avanza' ? R.prossimeAzioni(this.stato, n + 1) : [];
+    this.round = R.round(this.stato);
+    this.furia = R.furia(this.stato);
+    this.previsioni = fase === 'azione' || fase === 'avanza' ? R.previsioni(this.stato) : {};
+    this.inPericolo = new Set(R.inPericolo(this.previsioni));
+    this.scaldano();
+    if (!muto) this.pannello.disegna();
+  }
+
+  // La luce attorno ai nemici segue il loro calore
+  scaldano() {
+    for (const u of this.vista.values()) if (u.lato === 'nemici') this.attore(u.id)?.scalda(u.calore, R.rovente(u));
+  }
+
+  // --- Eventi ----------------------------------------------------------
+  // Restituisce true se nel frattempo è cominciata un'altra partita
+  async mostra(eventi) {
+    const giro = this.giro;
+    this.colpo = {};
+    for (const ev of eventi) {
+      if (ev.cambi) Object.assign(this.vista.get(ev.id), ev.cambi);
+      const scena = this['ev_' + ev.tipo];    // un evento sconosciuto non ferma il gioco: lo stato si riallinea dopo
+      if (scena) await scena.call(this, ev);
+      if (giro !== this.giro) return true;
+    }
+    await this.stanza.rientrano();
+    return giro !== this.giro;
+  }
+  attore(id) { return this.stanza.attori.get(id); }
+  elenco(ids) { return ids.map(id => this.nome(id)).join(', '); }
+
+  // Chi attacca, come e con che luce: lo decide ASPETTO
+  async assalto(id, bersagli, mossa) {
+    const chi = this.attore(id), obiettivi = bersagli.map(b => this.attore(b)), m = { luce: 'calda', ...ASPETTO.mosse[mossa] };
+    const modo = m.modo || chi.a.modo;
+    this.colpo = m;
+    if (modo === 'vampata') return this.stanza.vampata(chi, obiettivi, m);
+    if (modo === 'spazzata' || (obiettivi.length > 1 && modo === 'mischia')) return this.stanza.spazzata(chi, obiettivi);
+    if (modo === 'aiuto') return this.stanza.aiuto(chi, obiettivi[0], m);
+    if (modo === 'tiro') return this.stanza.tiro(chi, obiettivi[0], m);
+    return this.stanza.mischia(chi, obiettivi[0]);
+  }
+
+  ev_turno(ev) {
+    this.diTurno = ev.id;
+    this.stanza.guarda(this.vista.get(ev.id).lato);
+    this.pannello.disegna();
+    return this.stanza.pausa(D.tempi.turno);
+  }
+  ev_azione(ev) {
+    this.dico(() => this.t('ui.azioneSu', { chi: this.nome(ev.id), mossa: this.nomeMossa(ev.skill), bersagli: this.elenco(ev.bersagli) }));
+    return this.assalto(ev.id, ev.bersagli, ev.skill);
+  }
+  async ev_azioneNemico(ev) {
+    if (ev.alPostoDi) {
+      this.dico(() => this.t('ui.siMetteDavanti', { chi: this.nome(ev.bersagli[0]), altro: this.nome(ev.alPostoDi) }));
+      const altro = this.attore(ev.alPostoDi);
+      await this.attore(ev.bersagli[0]).vai(altro.x + 32, altro.y + 1, 200);
+    } else this.dico(() => this.t(ev.bersagli.length ? 'ui.azioneSu' : 'ui.azione',
+      { chi: this.nome(ev.id), mossa: this.nomeAzione(ev.azione, ev.chi, ev.curato), bersagli: this.elenco(ev.bersagli) }));
+    if (ev.curato) return this.assalto(ev.id, [ev.curato], 'cura');
+    if (D.azioniNemici[ev.azione].tipo === 'evoca') return this.stanza.evoca(this.attore(ev.id));
+    if (D.azioniNemici[ev.azione].tipo === 'scalda') {   // il mantice soffia sugli altri nemici
+      const altri = R.vivi(this.stato.nemici).filter(n => n.id !== ev.id).map(n => this.attore(n.id)).filter(a => a?.vivo);
+      await this.attore(ev.id).attacca();
+      for (const a of altri) { this.stanza.luci.lampo(a.x, a.petto.y, ASPETTO.luci.colpo, 'rossa', 450); this.stanza.effetto('vampata', a.x, a.y - 26); }
+      return this.stanza.pausa(D.tempi.azione);
+    }
+    if (!ev.bersagli.length) {                // si carica: un lampo rosso e la stanza trema
+      const chi = this.attore(ev.id);
+      this.stanza.luci.lampo(chi.x, chi.petto.y, ASPETTO.luci.colpoForte, 'rossa', 600);
+      this.stanza.scossa(2);
+      return this.stanza.pausa(D.tempi.azione * 1.5);
+    }
+    return this.assalto(ev.id, ev.bersagli, ev.azione);
+  }
+  ev_risposta(ev) {
+    this.dico(() => this.t('ui.risponde', { chi: this.nome(ev.id), mossa: this.t(`risposte.${ev.risposta}`), bersagli: this.elenco(ev.bersagli) }));
+    return this.assalto(ev.id, ev.bersagli, ev.risposta);
+  }
+  ev_ulti(ev) {
+    this.dico(() => this.t('ui.ulti', { mossa: this.nomeMossa(ev.ulti), bersagli: this.elenco(ev.bersagli) }));
+    this.colpo = { luce: 'ulti', forte: true };
+    return this.stanza.fuocoIncrociato(this.attore('lui'), this.attore('lei'), this.attore(ev.bersagli[0]), this.nomeMossa(ev.ulti).toUpperCase());
+  }
+  ev_danno(ev) {
+    const b = this.attore(ev.id), c = ASPETTO.colori;
+    this.stanza.impatto(b, { ...this.colpo, forte: this.colpo.forte || ev.critico });
+    if (ev.assorbito && !ev.valore) this.pannello.numero(b, this.t('ui.scudoPerso', ev), c.scudo);
+    else this.pannello.numero(b, `−${ev.valore}${ev.critico ? '!' : ''}`, ev.critico ? c.oro : ev.fuoco || ev.esplosione ? c.marchio : c.testo, ev.critico || this.colpo.forte);
+    this.pannello.disegna();
+    return this.stanza.pausa(D.tempi.danno);
+  }
+  ev_cura(ev) {
+    const b = this.attore(ev.id);
+    if (!b.vivo) b.rialza();
+    this.stanza.segni('cura', b);
+    this.pannello.numero(b, `+${ev.valore}`, ASPETTO.colori.bene);
+    this.pannello.disegna();
+    return this.stanza.pausa(D.tempi.stato);
+  }
+  ev_scudo(ev) {
+    const b = this.attore(ev.id);
+    this.stanza.segni('scudo', b);
+    this.pannello.numero(b, this.t('ui.scudoPreso', { scudo: ev.valore }), ASPETTO.colori.scudo);
+    this.pannello.disegna();
+    return this.stanza.pausa(D.tempi.stato * 2);
+  }
+  ev_furia(ev) { this.furia = ev.molt; this.round = R.round(this.stato); this.stanza.scossa(5); this.dico(() => this.t('ui.furia', { ...ev, regione: this.nomeRegione() })); return this.stanza.pausa(D.tempi.azione * 4); }
+  ev_crollo() { this.stanza.scossa(9); this.dico(() => this.t('ui.crollo', { ...D.generali.furia, regione: this.nomeRegione() })); return this.stanza.pausa(D.tempi.azione * 4); }
+  ev_esplosione(ev) {
+    const b = this.attore(ev.id);
+    this.dico(() => this.t('ui.esplode', { chi: this.nome(ev.id) }));
+    this.stanza.luci.lampo(b.x, b.petto.y, ASPETTO.luci.ulti, 'calda', 500);
+    this.stanza.effetto('onda', b.x, b.y);
+    return this.stanza.pausa(D.tempi.stato);
+  }
+  ev_fase2(ev) {
+    const b = this.attore(ev.id);
+    this.dico(() => this.t('ui.fase2', { chi: this.nome(ev.id) }));
+    b.infuriato();
+    b.colpito();
+    this.stanza.luci.lampo(b.x, b.petto.y, ASPETTO.luci.ulti, 'rossa', 900);
+    this.stanza.effetto('onda', b.x, b.y);
+    this.stanza.scossa(8);
+    return this.stanza.pausa(D.tempi.azione * 2);
+  }
+  ev_evocato(ev) {
+    this.vista.set(ev.id, { ...ev.unita });
+    const a = this.stanza.entra(ev.unita, 'evocati');
+    a.sorgi();
+    this.stanza.luci.lampo(a.x, a.petto.y, ASPETTO.luci.colpo, this.stanza.tintaEvoca, 500);
+    this.pannello.disegna();
+    return this.stanza.pausa(D.tempi.azione * 1.4);
+  }
+  ev_morte(ev) {
+    this.attore(ev.id).muori();
+    if (this.vista.get(ev.id).lato === 'eroi') this.dico(() => this.t('ui.cade', { chi: this.nome(ev.id) }));
+    this.pannello.disegna();
+    return this.stanza.pausa(D.tempi.morte * 1.6);
+  }
+  ev_stato() { this.scaldano(); this.pannello.disegna(); return this.stanza.pausa(D.tempi.stato); }
+  ev_ritardo(ev) { this.dico(() => this.t('ui.ritardato', { chi: this.nome(ev.id) })); return this.stanza.pausa(D.tempi.stato); }
+  ev_punti(ev) { this.punti = ev.punti; this.pannello.disegna(); }
+  ev_energia(ev) { this.energia = ev.energia; this.pannello.disegna(); }
+  ev_intesa(ev) { this.intesa = ev.intesa; this.pannello.disegna(); }
+  ev_combo(ev) {
+    this.intesa = ev.intesa;
+    const percento = Math.round(ev.intesa * D.generali.intesaDanno * 100);
+    this.dico(() => this.t('ui.combo', { livello: ev.intesa, percento }));
+    return this.stanza.pausa(D.tempi.azione);
+  }
+}

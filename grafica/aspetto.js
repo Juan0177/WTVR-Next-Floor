@@ -1,0 +1,195 @@
+/* =====================================================================
+   ASPETTO: tutto ciò che si vede e che si può ritoccare senza toccare il codice
+   ---------------------------------------------------------------------
+   Per usare sprite veri: metti i PNG in grafica/asset/, cambia qui sotto
+   "foglio", misure e fotogrammi, poi esegui  node grafica/strumenti/genera.js
+   I numeri di gioco non stanno qui: arrivano da DATI, nel prototipo.
+   ===================================================================== */
+
+// Tutti i segnaposto hanno 6 colonne e una riga per animazione. Quasi tutti i fotogrammi sono 48x48.
+// da: primo fotogramma, contando da 0 in alto a sinistra. colpo: fotogramma in cui l'attacco arriva.
+// Se il pacchetto ha un file per animazione, si aggiunge "foglio" alla singola animazione
+const SEGNAPOSTO = {
+  largo: 48, alto: 48,
+  piedi: [22, 45],            // dove il personaggio tocca terra, dentro al fotogramma
+  testa: [13, 2, 20, 20],     // riquadro del ritratto: x, y, larghezza, altezza
+  guarda: 'destra',           // da che parte guarda il disegno originale
+  fianco: 17,                 // mezza larghezza: a che distanza si ferma chi lo colpisce da vicino
+  animazioni: {
+    fermo:   { da: 0,  quanti: 4, fps: 5, ripeti: true },
+    attacco: { da: 6,  quanti: 6, fps: 12, colpo: 3 },
+    colpito: { da: 12, quanti: 2, fps: 9 },
+    morte:   { da: 18, quanti: 6, fps: 10 },
+  },
+};
+
+const ASPETTO = {
+  // Le chiavi sono gli id di DATI.personaggi e DATI.nemici. modo: come attacca di solito. icona: quella dei suoi attacchi, se non è quella del modo
+  unita: {
+    lui:       { ...SEGNAPOSTO, foglio: 'segnaposto/john.png',      modo: 'mischia' },
+    lei:       { ...SEGNAPOSTO, foglio: 'segnaposto/jane.png',      modo: 'tiro', bocca: [42, 21] },
+    chierica:  { ...SEGNAPOSTO, foglio: 'segnaposto/chierica.png',  modo: 'tiro', bocca: [44, 14], proiettile: 'globo', icona: 'benedizione', tinta: 0xffe9a0 },
+    scheletro: { ...SEGNAPOSTO, foglio: 'segnaposto/scheletro.png', modo: 'mischia' },
+    arciere:   { ...SEGNAPOSTO, foglio: 'segnaposto/arciere.png',   modo: 'tiro', bocca: [42, 21] },
+    bruto:     { ...SEGNAPOSTO, foglio: 'segnaposto/bruto.png',     modo: 'mischia', largo: 76, alto: 76, piedi: [35, 59], testa: [27, 8, 24, 24], fianco: 24 },
+    spettro:   { ...SEGNAPOSTO, foglio: 'segnaposto/spettro.png',   modo: 'mischia' },
+    negromante: { ...SEGNAPOSTO, foglio: 'segnaposto/negromante.png', modo: 'tiro', bocca: [44, 14], proiettile: 'globo', icona: 'benedizione', tinta: 0x9cf58a },
+    guardiano: { ...SEGNAPOSTO, foglio: 'segnaposto/guardiano.png', modo: 'mischia', largo: 98, alto: 98, piedi: [46, 79], testa: [36, 14, 24, 24], fianco: 32 },
+    re:        { ...SEGNAPOSTO, foglio: 'segnaposto/re.png',        modo: 'mischia', largo: 104, alto: 104, piedi: [49, 84], testa: [38, 8, 24, 24], fianco: 33 },
+
+    automa:    { ...SEGNAPOSTO, foglio: 'segnaposto/automa.png',    modo: 'mischia' },
+    scintilla: { ...SEGNAPOSTO, foglio: 'segnaposto/scintilla.png', modo: 'tiro', testa: [14, 16, 20, 20], fianco: 15, bocca: [38, 30], proiettile: 'globo', tinta: 0xffb35c },
+    mantice:   { ...SEGNAPOSTO, foglio: 'segnaposto/mantice.png',   modo: 'tiro', piedi: [20, 45], testa: [11, 11, 20, 20], fianco: 19, bocca: [42, 35], proiettile: 'globo', tinta: 0xffb35c },
+    martello:  { ...SEGNAPOSTO, foglio: 'segnaposto/martello.png',  modo: 'mischia', largo: 76, alto: 76, piedi: [35, 59], testa: [24, 5, 24, 24], fianco: 24 },
+    fornace:   { ...SEGNAPOSTO, foglio: 'segnaposto/fornace.png',   modo: 'tiro', largo: 76, alto: 76, piedi: [35, 59], testa: [27, 15, 24, 24], fianco: 25, bocca: [50, 37], proiettile: 'globo', tinta: 0xffb35c },
+    capomastro: { ...SEGNAPOSTO, foglio: 'segnaposto/capomastro.png', modo: 'mischia', largo: 98, alto: 98, piedi: [46, 79], testa: [36, 12, 24, 24], fianco: 32 },
+    colosso:   { ...SEGNAPOSTO, foglio: 'segnaposto/colosso.png',   modo: 'mischia', largo: 104, alto: 104, piedi: [49, 84], testa: [38, 9, 24, 24], fianco: 33 },
+  },
+
+  // Solo le mosse che si distinguono dal modo di chi le usa. luce: una delle tinte qui sotto.
+  // modo 'vampata': il fuoco sale sotto a ogni bersaglio.
+  // modo 'aiuto': chi la usa alza il bastone e la luce scende sull'alleato
+  mosse: {
+    affondo:       { luce: 'calda', forte: true },
+    spazzata:      { modo: 'spazzata', luce: 'calda' },
+    marchio:       { luce: 'rossa' },
+    frecciaGelida: { luce: 'fredda', tinta: 0x9fd8ff },
+    cura:          { modo: 'aiuto', luce: 'verde' },
+    benedizione:   { modo: 'aiuto', luce: 'calda' },
+    colpoCaricato: { luce: 'rossa', forte: true },
+    attizza:       { luce: 'rossa' },
+    vampata:       { modo: 'vampata', luce: 'rossa' },
+    eruzione:      { modo: 'vampata', luce: 'rossa', forte: true },
+  },
+
+  /* Due formati, scelti dalla forma della finestra. Tutte le misure sono in pixel del gioco.
+     inquadra: quale punto della stanza finisce nell'angolo in alto a sinistra.
+     posti: dove poggiano i piedi, in punti della stanza e non dello schermo. nemici: le posizioni quando sono 1, 2 o 3.
+     eroi: "in" 2 o 3 personaggi.
+     borgo: vista è la parte di schermo con la mappa; croce e a: centro e misura dei comandi; pannello: dove non c'è mappa */
+  formati: {
+    orizzontale: {
+      largo: 640, alto: 360, inquadra: [0, 0],
+      posti: { eroi: { lui: [236, 226], lei: [156, 210], chierica: [84, 224] },
+               nemici: [[[470, 222]], [[420, 226], [552, 212]], [[384, 228], [488, 206], [586, 226]]],
+               capo: [486, 210], evocati: [[380, 228], [586, 228]] },
+      cima: 0, scena: 249,                    // la stanza si vede tra queste due altezze
+      turni: [4, 4], round: [221, 8], buff: [374, 4, 82, 28], tasti: 4,
+      messaggio: { x: 7, y: 253, largo: 626, righe: 2 },
+      eroi: { in2: { posti: [[4, 282], [4, 320]], largo: 166, alto: 36 }, in3: { posti: [[4, 282], [4, 307], [4, 332]], largo: 166, alto: 24 } },
+      punti: [178, 285], intesa: 508,         // intesa: il suo bordo destro
+      skill: { posti: [[176, 300], [288, 300], [400, 300]], largo: 108, alto: 57 },
+      ulti: [514, 282, 122, 75],
+      fascia: { y: 104, scala: 3, ritratto: 78 },
+      finestra: 600,
+      borgo: { vista: [0, 0, 640, 360], croce: [74, 286, 32], a: [578, 292, 27], dialogo: { x: 80, y: 270, largo: 480, righe: 3 } },
+    },
+    verticale: {
+      largo: 360, alto: 640, inquadra: [140, -40],
+      posti: { eroi: { lui: [312, 362], lei: [240, 344], chierica: [182, 366] },
+               nemici: [[[370, 262]], [[284, 262], [426, 240]], [[238, 252], [340, 276], [446, 248]]],
+               capo: [372, 246], evocati: [[214, 264], [454, 304]] },
+      cima: 76, scena: 424,
+      turni: [4, 40], round: [4, 8], buff: [262, 42, 94, 28], tasti: 4,
+      messaggio: { x: 7, y: 429, largo: 346, righe: 3 },
+      eroi: { in2: { posti: [[4, 474], [182, 474]], largo: 174, alto: 36 }, in3: { posti: [[4, 474], [122, 474], [240, 474]], largo: 116, alto: 36 } },
+      punti: [6, 517], intesa: 356,
+      skill: { posti: [[4, 533], [122, 533], [240, 533]], largo: 116, alto: 57 },
+      ulti: [4, 594, 352, 42],
+      fascia: { y: 214, scala: 2, ritratto: 38 },
+      finestra: 348,
+      borgo: { vista: [0, 0, 360, 430], croce: [98, 536, 38], a: [280, 536, 36], dialogo: { x: 6, y: 326, largo: 348, righe: 4 }, pannello: [0, 430, 360, 210] },
+    },
+  },
+
+  /* Il borgo visto dall'alto. mappe: il terreno e ciò che copre chi passa dietro. passi: tre righe (giù, su, di lato) per
+     tre passi, 16x24. passo, corsa, giro e lettera: millisecondi per una casella
+     camminando o di corsa, per girarsi e per una lettera di dialogo. vita: colori di ciò che si muove da solo; ogni: millisecondi tra uno scatto e l'altro */
+  borgo: {
+    zoom: 2, passo: 200, corsa: 125, giro: 90, lettera: 16, vuoto: 0x0d0e16,
+    mappe: Object.fromEntries(['borgo', 'negozio', 'casa', 'casetta'].map(m => [m, [`segnaposto/mappa-${m}.png`, `segnaposto/mappa-${m}-sopra.png`]])),
+    passi: { lui: 'segnaposto/passo-john.png', lei: 'segnaposto/passo-jane.png', chierica: 'segnaposto/passo-chierica.png', mercante: 'segnaposto/passo-mercante.png',
+             anziano: 'segnaposto/passo-anziano.png', custode: 'segnaposto/passo-custode.png', bambina: 'segnaposto/passo-bambina.png', contadino: 'segnaposto/passo-contadino.png', madre: 'segnaposto/passo-madre.png' },
+    volti: { bambina: [0, 4] },               // da dove si ritaglia il volto, 16x16; per gli altri [0, 0]
+    scene: { strada: ['lui', 'lei'], inizio: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], guardiano: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], re: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei'] },   // chi parla, una voce per battuta
+    vita: { ogni: 110, acqua: 0xc4e6f4, frutto: 0xffffff, lucciola: 0xffef9a, fumo: 0xc4c6da, foglie: [0x9cc46a, 0x4a7550], polvere: 0xd8c09a },
+  },
+
+  // Tre strati, con x contato dal bordo della stanza: più "segue" è alto, più lo strato si sposta quando l'inquadratura si muove
+  // fogli: uno per regione, tutti con le stesse misure
+  sfondo: [
+    { fogli: { cripta: 'segnaposto/sfondo-lontano.png', fucina: 'segnaposto/sfondo-lontano-fucina.png' }, x: -20, segue: 0.4, sopra: false },
+    { fogli: { cripta: 'segnaposto/sfondo-medio.png',   fucina: 'segnaposto/sfondo-medio-fucina.png' },   x: -20, segue: 1,   sopra: false },
+    { fogli: { cripta: 'segnaposto/sfondo-vicino.png',  fucina: 'segnaposto/sfondo-vicino-fucina.png' },  x: -30, segue: 1.8, sopra: true },
+  ],
+  inquadratura: { eroi: -6, nemici: 6 },
+
+  // Ogni luce ha tre raggi, dal più largo al più stretto: con il buio fanno 4 fasce nette
+  luci: {
+    buioUlti: '#23264f',
+    tinte: {
+      calda:  ['#9a8596', '#dcaa80', '#ffe6b4'],
+      fredda: ['#5f7fb4', '#8fc4e6', '#e4fbff'],
+      rossa:  ['#8d5b80', '#dc8478', '#ffe0cc'],
+      verde:  ['#5f9a7c', '#93d69a', '#ecffe0'],
+      ulti:   ['#c08f7a', '#ffd28a', '#fff8e0'],
+      sera:   ['#d6c6c8', '#f6e0bc', '#fff4d8'],   // nel borgo la luce è più morbida che nella Cripta
+      incanto: ['#bcaee6', '#d8ccff', '#f0eaff'],
+      spettrale: ['#7383b5', '#97a9d2', '#c8d6f0'],
+    },
+    torcia:  { x: 320, y: 94, raggi: [178, 122, 66], tremolio: 5, ogni: 110 },   // tremolio in pixel, ogni in millisecondi
+    eroe:    [56, 42, 27],
+    nemico:  [36, 24, 0],     // un filo di luce fredda, perché si leggano anche al buio
+    caldo:   [44, 30, 14],    // un nemico con del calore addosso; al massimo ne prende di più
+    rovente: [58, 44, 26],
+    infuriato: [84, 62, 38],  // il Re nella seconda fase
+    freccia: [44, 28, 14],
+    colpo:   [84, 56, 30],
+    colpoForte: [120, 84, 46],
+    ulti:    [330, 230, 130],
+  },
+
+  // La luce di ogni regione: il buio, la tinta della torcia e quella di chi viene evocato. luci: altre luci fisse, [x, y, raggi].
+  // piani: quelli con una luce diversa dagli altri
+  ambienti: {
+    cripta: { buio: '#545d98', torcia: 'calda', evoca: 'verde', piani: {
+      5:  { buio: '#46549a' },
+      9:  { buio: '#75709c' },
+      10: { buio: '#5c4577', torcia: 'rossa' },
+    } },
+    fucina: { buio: '#75506e', torcia: 'calda', evoca: 'rossa', luci: [[70, 150, [92, 62, 34]], [570, 150, [92, 62, 34]]], piani: {
+      5:  { buio: '#6a4668' },
+      9:  { buio: '#8a6a7c' },
+      10: { buio: '#6e3a4e', torcia: 'rossa' },
+    } },
+  },
+
+  polvere: { quanta: 46, colori: [0xb9bfe0, 0xd9cfae], braci: 7 },
+
+  effetti: {
+    fiamma:   { foglio: 'segnaposto/fiamma.png',   largo: 16,  alto: 24,  fps: 9, ripeti: true },
+    freccia:  { foglio: 'segnaposto/freccia.png',  largo: 18,  alto: 5,   fps: 1 },
+    globo:    { foglio: 'segnaposto/globo.png',    largo: 14,  alto: 14,  fps: 10, ripeti: true },
+    cura:     { foglio: 'segnaposto/cura.png',     largo: 48,  alto: 56,  fps: 9 },
+    scudo:    { foglio: 'segnaposto/scudo.png',    largo: 48,  alto: 56,  fps: 9 },
+    impatto:  { foglio: 'segnaposto/impatto.png',  largo: 40,  alto: 40,  fps: 16 },
+    spazzata: { foglio: 'segnaposto/spazzata.png', largo: 160, alto: 56,  fps: 14 },
+    incrocio: { foglio: 'segnaposto/incrocio.png', largo: 160, alto: 120, fps: 11 },
+    vampata:  { foglio: 'segnaposto/vampata.png',  largo: 48,  alto: 64,  fps: 11 },
+    onda:     { foglio: 'segnaposto/onda.png',     largo: 160, alto: 60,  fps: 11 },
+  },
+
+  icone: { foglio: 'segnaposto/icone.png', largo: 13, alto: 13,
+           nomi: ['mischia', 'tiro', 'carica', 'altro', 'scudo', 'marchio', 'punto', 'puntoVuoto', 'turno', 'schermo', 'oro', 'essenza', 'cura', 'benedizione', 'buff', 'calore', 'matita'] },
+
+  // corpo: con questa misura ogni quadretto del disegno originale diventa un pixel esatto (1400 unità / 75)
+  carattere: { file: 'lib/jersey-10-latin-400-normal.woff2', corpo: 1400 / 75, riga: 14 },
+
+  colori: {
+    fondo: 0x171926, scheda: 0x262a40, bordo: 0x4b5273, bordoVivo: 0xffe08a, spento: 0x1d2032,
+    testo: 0xf4f1e6, tenue: 0xa9afca, male: 0xff8468, bene: 0x8fe08a, oro: 0xffd27a, marchio: 0xff7a5c, calore: 0xffb05c,
+    vita: 0x6cc36a, vitaBassa: 0xf0603c, vitaVuota: 0x3a2433, energia: 0x8a5a26, energiaPiena: 0xb8741f, intesa: 0x7fc4ff, scudo: 0x9fd8ff, essenza: 0xc4b4ff, pericolo: 0x7a2f35, scelta: 0x5a4020, fatta: 0x24402f, prato: 0x2c4a40,
+  },
+};
+
+if (typeof module !== 'undefined') module.exports = ASPETTO;

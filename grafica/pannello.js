@@ -1,0 +1,390 @@
+/* PANNELLO: tutto ciò che si legge e si tocca. Si ridisegna per intero a ogni cambio: sono poche decine di pezzi. */
+class Pannello extends Mattoni {
+  constructor(scena) {
+    super(scena, PIANI.pannello);
+    this.fondo.setScrollFactor(0);
+    this.pezzi.setScrollFactor(0);
+    this.nota = new Nota(scena, PIANI.pannello + 10);
+    this.nota.fondo.setScrollFactor(0);
+    this.nota.pezzi.setScrollFactor(0);
+    this.parole = [];                         // le parole sottolineate del messaggio, con il loro riquadro
+    this.targhe = new Map();                  // ciò che sta sopra e sotto a ogni personaggio in scena
+    this.pulsa = true;
+    scena.time.addEvent({ delay: 380, loop: true, callback: () => { this.pulsa = !this.pulsa; if (this.partita?.stato && this.vivo()) this.disegna(); } });
+  }
+  vivo() { return this.partita.bersagli().length || this.ultiPronta() || this.partita.mioTurno; }
+  ultiPronta() { return this.partita.energia >= D.ulti[ULTI].energia; }
+
+  zona(x, y, l, a, tocca, sopra) {
+    const z = this.scena.add.zone(x, y, l, a).setOrigin(0).setScrollFactor(0).setDepth(PIANI.pannello + 5).setInteractive({ useHandCursor: true });
+    z.on('pointerdown', tocca);
+    if (sopra) {
+      z.on('pointerover', p => { if (!p.wasTouch) sopra(true); });
+      z.on('pointerout', p => { if (!p.wasTouch) sopra(false); });
+    }
+    return z;
+  }
+
+  // --- Zone che si toccano: restano ferme, cambia solo il disegno --------
+  collega(partita) {
+    const p = this.partita = partita;
+    this.zoneSkill = [0, 1, 2].map(i => {
+      const id = () => this.mosse()[i];
+      return this.zona(0, 0, 10, 10, () => id() && p.toccaSkill(id()), dentro => p.mioTurno && p.guardaSkill(dentro ? id() : null));
+    });
+    this.zonaUlti = this.zona(0, 0, 10, 10, () => p.toccaUlti());
+    this.zonaBuff = this.zona(0, 0, 10, 10, () => {}).on('pointerup', () => p.apriBuff());
+    this.zoneEroi = [0, 1, 2].map(i => this.zona(0, 0, 10, 10, () => p.stato?.eroi[i] && p.toccaEroe(p.stato.eroi[i].id)));
+    this.zonaMessaggio = this.zona(0, 0, 10, 10, t => {
+      const w = this.parole.find(w => t.x >= w.x && t.x < w.x + w.l && t.y >= w.y && t.y < w.y + w.a);
+      if (!w) return;
+      this.nota.apri(w.id, p);
+      this.velo.input.enabled = true;
+    });
+    this.velo = this.zona(0, 0, 10, 10, () => this.chiudiNota()).setDepth(PIANI.pannello + 20);   // con una spiegazione aperta, un tocco ovunque la chiude
+    this.velo.input.enabled = false;
+    this.TASTI = [
+      { nome: () => TESTI[p.lingua].sigla, tocca: () => p.cambiaLingua() },
+      { nome: () => 'x' + D.tempi.moltiplicatoreVeloce, acceso: () => p.veloce, tocca: () => p.cambiaVeloce() },
+      { nome: () => p.t('ui.auto'), acceso: () => p.auto, tocca: () => p.cambiaAuto() },
+    ];
+    if (document.fullscreenEnabled) this.TASTI.push({ icona: 'schermo', tocca: () => {} });
+    this.TASTI.forEach(t => {
+      const z = t.zona = this.zona(0, 0, 44, 36, () => t.tocca());
+      // Il browser concede lo schermo intero solo al rilascio del dito
+      if (t.icona) z.on('pointerup', () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}));
+    });
+    this.disponi();
+  }
+  // Mette le zone dove le vuole il formato attuale
+  disponi() {
+    const F = this.scena.formato, { posti, largo, alto } = F.skill, [x, y, l, a] = F.ulti, M = F.messaggio;
+    this.chiudiNota();
+    this.velo.setSize(F.largo, F.alto);
+    this.zonaMessaggio.setPosition(M.x, M.y - 3).setSize(M.largo, M.righe * 14 + 6);
+    this.zoneSkill.forEach((z, i) => z.setPosition(...posti[i]).setSize(largo, alto));
+    this.zonaUlti.setPosition(x, y).setSize(l, a);
+    this.TASTI.forEach((t, i) => { t.x = F.largo - (this.TASTI.length - i) * 44; t.zona.setPosition(t.x - 2, F.tasti - 4); });
+    this.zonaBuff.setPosition(F.buff[0], F.buff[1]).setSize(F.buff[2], F.buff[3]);
+    const E = this.schedeEroi();
+    this.zoneEroi.forEach((z, i) => { z.input.enabled = !!E.posti[i]; if (E.posti[i]) z.setPosition(...E.posti[i]).setSize(E.largo, E.alto); });
+    this.disegna();
+  }
+  chiudiNota() { this.nota.chiudi(); this.velo.input.enabled = false; }
+  schedeEroi() { return this.scena.formato.eroi[(this.partita.stato?.eroi.length || 2) > 2 ? 'in3' : 'in2']; }
+  mosse() {
+    const { stato } = this.partita;
+    return D.personaggi[stato.fase === 'azione' ? stato.attore : this.ultimoEroe || 'lei'].skill;
+  }
+
+  // --- Disegno ---------------------------------------------------------
+  disegna() {
+    const p = this.partita, C = ASPETTO.colori, g = this.fondo, F = this.scena.formato;
+    if (!p.stato?.eroi.every(e => p.vista.has(e.id))) return;   // una run caricata ma non ancora in scena
+    if (p.stato.fase === 'azione') this.ultimoEroe = p.stato.attore;
+    document.documentElement.lang = p.lingua;
+    this.pulisci();
+    if (F.cima) { g.fillStyle(C.fondo); g.fillRect(0, 0, F.largo, F.cima); g.fillStyle(C.bordo); g.fillRect(0, F.cima, F.largo, 1); }
+    this.disegnaTurni();
+    this.disegnaPiano();
+    for (const t of this.TASTI) {
+      const acceso = t.acceso?.();
+      this.scheda(t.x, F.tasti, 40, 28, acceso ? C.oro : C.scheda, acceso ? C.testo : C.bordo);
+      if (t.icona) this.icona(t.x + 13, F.tasti + 7, t.icona);
+      else this.testo(t.x + 20 - Math.floor(this.larga(t.nome()) / 2), F.tasti + 8, t.nome(), acceso ? 0x14111c : C.testo);
+    }
+
+    g.fillStyle(C.fondo); g.fillRect(0, F.scena + 1, F.largo, F.alto - F.scena - 1);
+    g.fillStyle(C.bordo); g.fillRect(0, F.scena, F.largo, 1);
+    this.disegnaMessaggio();
+    const E = this.schedeEroi();
+    p.stato.eroi.forEach((e, i) => this.disegnaEroe(p.vista.get(e.id), ...E.posti[i], E.largo, E.alto));
+    this.disegnaPunti();
+    this.disegnaSkill();
+    this.disegnaUlti();
+    this.disegnaTarghe();
+  }
+
+  disegnaTurni() {
+    const p = this.partita, C = ASPETTO.colori, { ordine } = p, F = this.scena.formato, [tx, ty] = F.turni;
+    if (!ordine.length) return;
+    ordine.forEach((id, i) => {
+      const u = p.vista.get(id), x = tx + (i ? 8 + i * 29 : 0), l = i ? 26 : 32;
+      this.scheda(x, ty, l, l, this.colore(u), i ? 0x14111c : C.bordoVivo, this.fondo, i ? 1 : 2);
+      this.ritratto(x + (l - 20) / 2, ty + (l - 20) / 2, u);
+      this.fondo.fillStyle(u.lato === 'eroi' ? C.intesa : C.vitaBassa);
+      this.fondo.fillRect(x + 2, ty + l - 3, l - 4, 2);
+      if (!i) this.icona(x + l - 2, ty + 10, 'turno');
+    });
+  }
+  disegnaPiano() {
+    const p = this.partita, C = ASPETTO.colori, F = this.scena.formato, [x, y] = F.round, { piano, buff } = p.stato;
+    const { regione } = p.stato, testi = [[`${p.t(`regioni.${regione}.breve`)} ${piano}/${R.pianiDi(regione).length}`, C.testo]];
+    if (p.ordine.length) testi.push(p.furia > 1 ? [`${p.round}: ${p.t('ui.furiaBreve', { molt: p.furia })}`, C.male] : [p.t('ui.round', { round: p.round }), C.tenue]);
+    this.scheda(x, y, testi.reduce((t, [s]) => t + this.larga(s) + 8, 4), 20, C.fondo, C.bordo);
+    testi.reduce((xx, [s, c]) => { this.testo(xx, y + 4, s, c); return xx + this.larga(s) + 8; }, x + 6);
+    const [bx, by, bl, ba] = F.buff, nome = p.t('ui.buff', { numero: buff.length }), l = this.larga(nome) + 18;
+    this.scheda(bx, by, bl, ba, C.scheda, C.bordo);
+    this.icona(bx + Math.floor((bl - l) / 2), by + 7, 'buff');
+    this.testo(bx + Math.floor((bl - l) / 2) + 18, by + 8, nome);
+  }
+
+  disegnaMessaggio() {
+    const p = this.partita, C = ASPETTO.colori, M = this.scena.formato.messaggio;
+    const testo = p.anteprima && p.mioTurno && p.anteprima !== p.scelta ? `${p.nomeMossa(p.anteprima)}\n${p.testoMossa(p.anteprima)}` : p.detto();
+    const mossa = p.mostrata || p.anteprima, tranne = mossa ? p.nomeMossa(mossa) : '';
+    const segnato = Glossario.segna(testo, p.lingua, { tranne });
+    const righe = this.aCapo(segnato.testo, M.largo).slice(0, M.righe), y = M.y + Math.floor((M.righe - righe.length) * 6);
+    this.parole = [];
+    righe.forEach((r, i) => {
+      const { pulita, parole } = Glossario.leggi(r, segnato.ids);
+      this.testo(M.x, y + i * 14, pulita, i || !p.mostrata ? C.testo : C.oro);
+      this.sottolinea(M.x, y + i * 14, parole, (zona, id) => this.parole.push({ ...zona, id }));
+    });
+  }
+
+  // Tre disposizioni: larga (in due), bassa (in tre, orizzontale) e stretta (in tre, verticale)
+  disegnaEroe(u, x, y, l, a) {
+    const p = this.partita, C = ASPETTO.colori, attivo = p.diTurno === u.id, parte = u.pv / u.pvMax, rischia = u.pv > 0 && p.inPericolo.has(u.id);
+    const aiuto = p.aiuti().get(u.id), bassa = a < 30, stretta = l < 130, piccola = bassa || stretta;
+    const bordo = aiuto?.mirabile && this.pulsa ? C.bene : rischia && this.pulsa ? C.male : attivo ? C.bordoVivo : C.bordo;
+    this.scheda(x, y, l, a, u.pv > 0 ? C.scheda : C.spento, bordo, this.fondo, rischia || aiuto?.mirabile ? 2 : 1);
+    const lato = piccola ? 20 : 28, dentro = piccola ? 2 : 4;
+    this.fondo.fillStyle(this.colore(u)); this.fondo.fillRect(x + dentro, y + dentro, lato, lato);
+    this.ritratto(x + dentro + (lato - 20) / 2, y + dentro + (piccola ? 0 : 5), u);
+
+    const X = x + (piccola ? 26 : 38), destra = x + l - 5, colore = parte > 0.3 ? C.testo : C.male;
+    const pv = aiuto?.testo || (u.pv <= 0 ? p.t('stati.aTerra') : `${u.pv}/${u.pvMax}` + (u.scudo ? ` +${u.scudo}` : ''));
+    const icone = [];
+    if (u.pv > 0) {
+      if (u.guardia) icone.push(['scudo', u.guardia]);
+      if (u.copertura) icone.push(['tiro', u.copertura]);
+      if (u.benedetto) icone.push(['benedizione', u.benedetto]);
+    }
+    const spazio = icone.reduce((t, [, n]) => t + 14 + (n > 1 ? 7 : 0), 0);
+    const metti = (xx, yy) => { for (const [nome, n] of icone) { this.icona(xx, yy, nome); xx += 14; if (n > 1) { this.testo(xx, yy + 2, String(n), C.testo); xx += 7; } } };
+    const nome = largo => { let n = p.nome(u.id); while (this.larga(n) > largo && n.length > 1) n = n.slice(0, -2) + '.'; return n; };
+    const vita = (bx, by, bl, ba) => {
+      this.barra(this.fondo, bx, by, bl, ba, parte, parte > 0.3 ? C.vita : C.vitaBassa);
+      if (u.scudo) { this.fondo.fillStyle(C.scudo); this.fondo.fillRect(bx, by, Math.min(bl, Math.round(bl * u.scudo / u.pvMax)), Math.ceil(ba / 2)); }
+    };
+    if (stretta) {
+      this.testo(X, y + 4, nome(l - 30 - spazio), attivo ? C.oro : C.testo);
+      metti(destra - spazio + 2, y + 3);
+      this.testo(X, y + 17, pv, aiuto?.testo ? C.bene : colore);
+      vita(x + 4, y + a - 6, l - 8, 3);
+    } else {
+      const lpv = this.larga(pv);
+      this.testo(destra - lpv, y + (bassa ? 3 : 5), pv, aiuto?.testo ? C.bene : colore);
+      this.testo(X, y + (bassa ? 3 : 5), nome(destra - lpv - 6 - X - (bassa ? spazio : 0)), attivo ? C.oro : C.testo);
+      if (bassa) { metti(destra - lpv - 4 - spazio, y + 2); vita(X, y + 18, destra - X, 3); }
+      else { vita(X, y + 23, destra - X - spazio - 2, 7); metti(destra - spazio + 1, y + 20); }
+    }
+  }
+
+  disegnaPunti() {
+    const p = this.partita, C = ASPETTO.colori, max = R.puntiMassimi(p.stato), maxIntesa = R.intesaMassima(p.stato);
+    const F = this.scena.formato, y = F.punti[1];
+    let x = F.punti[0];
+    const punti = p.t('ui.punti', { punti: p.punti, massimo: max }), intesa = p.t('ui.intesa', { livello: p.intesa, massimo: maxIntesa });
+    this.testo(x, y, punti);
+    x += this.larga(punti) + 5;
+    for (let i = 0; i < max; i++) this.icona(x + i * 14, y - 2, i < p.punti ? 'punto' : 'puntoVuoto');
+    x = F.intesa - maxIntesa * 9;
+    for (let i = 0; i < maxIntesa; i++) {
+      this.fondo.fillStyle(C.bordo); this.fondo.fillRect(x + i * 9, y - 1, 7, 12);
+      this.fondo.fillStyle(i < p.intesa ? C.intesa : C.spento); this.fondo.fillRect(x + i * 9 + 1, y, 5, 10);
+    }
+    this.testo(x - this.larga(intesa) - 5, y, intesa);
+  }
+
+  disegnaSkill() {
+    const p = this.partita, C = ASPETTO.colori;
+    const { posti, largo, alto } = this.scena.formato.skill;
+    this.mosse().slice(0, posti.length).forEach((id, i) => {
+      const r = { x: posti[i][0], y: posti[i][1], l: largo, a: alto }, k = D.skill[id], libera = p.mioTurno && !R.blocco(p.stato, id), scelta = p.mioTurno && p.scelta === id;
+      this.scheda(r.x, r.y, r.l, r.a, scelta ? 0x5a4020 : libera ? C.scheda : C.spento, scelta ? C.bordoVivo : libera ? 0x8a93bd : C.bordo, this.fondo, scelta ? 2 : 1);
+      const tinta = libera ? C.testo : C.tenue;
+      this.testo(r.x + 8, r.y + 8, p.nomeMossa(id), scelta ? C.oro : tinta);
+      const costo = k.guadagno ? `+${k.guadagno}` : `−${k.costo}`, poco = !k.guadagno && k.costo > p.punti;
+      this.testo(r.x + 8, r.y + 35, costo, poco ? C.male : k.guadagno ? C.bene : tinta);
+      this.icona(r.x + 9 + this.larga(costo), r.y + 33, poco ? 'puntoVuoto' : 'punto');
+      const eroe = p.stato.eroi.find(e => D.personaggi[e.id].skill.includes(id)).id, v = R.valoriSkill(p.stato, eroe, id);
+      const danno = k.benedice ? `+${v.percento}%` : k.molt ? String(v.danno) : `+${v.cura}`;
+      this.testo(r.x + r.l - 8 - this.larga(danno), r.y + 35, danno, tinta);
+      this.icona(r.x + r.l - 24 - this.larga(danno), r.y + 33, k.benedice ? 'benedizione' : k.molt ? aspettoDi(eroe).icona || aspettoDi(eroe).modo : 'cura');
+    });
+  }
+
+  disegnaUlti() {
+    const p = this.partita, C = ASPETTO.colori, serve = D.ulti[ULTI].energia, piena = this.ultiPronta(), pronta = !R.bloccoUlti(p.stato, ULTI);
+    const scelta = p.staMirando || p.ultiChiesta, [x, y, l, a] = this.scena.formato.ulti;
+    this.scheda(x, y, l, a, C.spento, scelta || (pronta && this.pulsa) ? C.bordoVivo : C.bordo, this.fondo, scelta || pronta ? 2 : 1);
+    // Il tasto alto si riempie dal basso, quello largo da sinistra
+    const parte = Math.min(1, p.energia / serve), disteso = l > a * 3, alta = Math.round((a - 4) * parte);
+    this.fondo.fillStyle(piena ? C.energiaPiena : C.energia);
+    if (disteso) this.fondo.fillRect(x + 2, y + 2, Math.round((l - 4) * parte), a - 4);
+    else this.fondo.fillRect(x + 2, y + a - 2 - alta, l - 4, alta);
+    const danno = String(R.valoriUlti(p.stato, ULTI).danno);
+    const nome = p.nomeMossa(ULTI), carica = piena ? p.t('ui.ultiPronta') : `${p.energia}/${serve}`;
+    const centro = (t, yy) => this.testo(x + Math.floor((l - this.larga(t)) / 2), yy, t);
+    if (disteso) { this.testo(x + 10, y + 15, nome); this.testo(x + l - 10 - this.larga(carica), y + 15, carica); }
+    else { centro(nome, y + 9); centro(carica, y + 53); }
+    const [mx, my] = disteso ? [x + 10 + this.larga(nome) + 16, y + 13] : [x + 38, y + 29];
+    const mira = this.icona(mx, my, 'marchio');
+    if (piena) mira.setTint(C.testo).setTintMode(Phaser.TintModes.FILL);
+    this.testo(mx + 18, my + 2, danno);
+  }
+
+  // --- Targhe: intenzione, vita e stati, attaccati allo sprite ----------
+  targa(id) {
+    if (this.targhe.has(id)) return this.targhe.get(id);
+    const g = this.scena.add.graphics(), pezzi = this.scena.add.container(0, 0);
+    const c = this.scena.add.container(0, 0, [g, pezzi]).setDepth(PIANI.scritte);
+    const z = this.scena.add.zone(0, 0, 100, 122).setOrigin(0.5, 1).setDepth(PIANI.scritte).setInteractive({ useHandCursor: true });
+    z.on('pointerdown', () => this.partita.toccaUnita(id));
+    const t = { c, g, pezzi, z };
+    this.targhe.set(id, t);
+    return t;
+  }
+  disegnaTarghe() {
+    const p = this.partita, inGioco = p.stato.fase === 'avanza' || p.stato.fase === 'azione', posti = [], mirando = !!p.mostrata && (p.mioTurno || p.staMirando);
+    for (const n of [...p.stato.nemici, ...p.stato.eroi]) {
+      const u = p.vista.get(n.id), attore = this.scena.attori.get(n.id), t = this.targa(n.id), visibile = !!attore && u.pv > 0 && inGioco;
+      t.c.setVisible(visibile);
+      t.z.setActive(visibile).setVisible(visibile);
+      if (t.z.input) t.z.input.enabled = visibile;
+      t.g.clear();
+      t.pezzi.removeAll(true);
+      if (!visibile) continue;
+      const su = (x, y, testo, colore) => { const o = this.scritta(x, y, testo, colore); t.pezzi.add(o); return o; };
+      const alta = attore.a.piedi[1];
+      t.z.setSize(attore.a.fianco * 2 + 40, alta + (attore.eroe ? 20 : 60));
+      if (attore.eroe) this.targaEroe(u, t, su, alta);
+      else posti.push({ n, u, t, su, attore, alta });
+    }
+    // Prima vita e stati di tutti, poi le intenzioni: ognuna cerca un posto libero sopra al suo nemico
+    const presi = posti.map(q => this.targaNemico(q, mirando));
+    if (!p.occupato) for (const q of posti.sort((a, b) => b.attore.casa.y - a.attore.casa.y)) if (q.n.pv > 0) this.intento(q, presi);
+    for (const id of [...this.targhe.keys()]) if (!p.vista.has(id)) {
+      const t = this.targhe.get(id);
+      t.c.destroy(); t.z.destroy();
+      this.targhe.delete(id);
+    }
+  }
+  angoli(g, alta, largo) {                    // quattro angoli attorno a chi si può scegliere
+    const m = largo + (this.pulsa ? 7 : 9);
+    g.fillStyle(ASPETTO.colori.bordoVivo);
+    for (const sx of [-1, 1]) for (const [yy, d] of [[-alta - 5, 1], [4, -1]]) {
+      g.fillRect(sx < 0 ? -m : m - 8, yy, 8, 2);
+      g.fillRect(sx < 0 ? -m : m - 2, d > 0 ? yy : yy - 6, 2, 8);
+    }
+  }
+  targaEroe(u, { g }, su, alta) {
+    const p = this.partita, C = ASPETTO.colori, aiuto = p.aiuti().get(u.id);
+    if (aiuto?.mirabile) this.angoli(g, alta, 17);
+    const testo = aiuto?.testo || (p.inPericolo.has(u.id) && !p.occupato ? p.t('stati.rischio') : '');
+    if (!testo) return;
+    const l = this.larga(testo) + 10;
+    this.scheda(-Math.ceil(l / 2), -alta - 22, l, 16, aiuto ? C.fatta : C.pericolo, aiuto ? C.bene : C.male, g);
+    su(-Math.ceil(l / 2) + 5, -alta - 19, testo, aiuto ? C.bene : C.testo);
+  }
+  // Restituisce il riquadro occupato da nome e vita, in punti della stanza
+  targaNemico({ n, u, t: { c, g }, su, attore, alta }, mirando) {
+    const p = this.partita, C = ASPETTO.colori, mirato = p.bersagli().includes(n.id), previsto = mirato ? R.dannoPrevisto(p.stato, p.mostrata, n) : 0;
+    let y = -alta - 17;
+    this.barra(g, -36, y, 72, 6, u.pv / u.pvMax, u.faseDue ? C.vitaBassa : C.vita);
+    if (mirato) {                             // la parte di vita che si perderebbe
+      const dopo = Math.max(0, u.pv - previsto) / u.pvMax, da = Math.round(72 * dopo), a = Math.round(72 * u.pv / u.pvMax);
+      g.fillStyle(this.pulsa ? C.testo : C.vitaBassa); g.fillRect(-36 + da, y, a - da, 6);
+    }
+    const vita = mirato ? p.t('ui.subira', { danno: previsto }) : `${p.nome(n.id)} ${u.pv}`, lv = this.larga(vita) + 8, [da, fino] = this.bordi();
+    const xv = Math.max(da, Math.min(fino - lv, attore.casa.x - Math.ceil(lv / 2))) - attore.casa.x;   // il nome non esce mai dallo schermo
+    y -= 16;
+    g.fillStyle(C.fondo); g.fillRect(xv, y, lv, 14);
+    su(xv + 4, y + 2, vita, mirato ? C.oro : C.testo);
+    if (mirato) this.angoli(g, alta, attore.a.fianco);
+    c.setAlpha(mirando && !mirato ? 0.45 : 1);
+
+    // Stati, sotto ai piedi, su più righe se sono tanti
+    const stati = [], volte = k => (k > 1 ? ` x${k}` : '');
+    if (u.marchiato) stati.push([p.t('stati.marchiato') + volte(u.marchiato), 0x8e2f2a]);
+    if (u.sbilanciato) stati.push([p.t('stati.sbilanciato') + volte(u.sbilanciato), 0x2f5fae]);
+    if (u.fuoco) stati.push([p.t('stati.fuoco', { turni: u.fuoco }), 0xb0561c]);
+    if (u.calore) stati.push(R.rovente(u) ? [p.t('stati.incandescente'), 0xc0471c] : [p.t('stati.calore', { livello: u.calore }), 0x7a3a12]);
+    if (u.inCarica) stati.push([p.t('stati.carico'), 0x7a3f86]);
+    if (u.faseDue) stati.push([p.t('stati.fase2'), 0x8e2f2a]);
+    const { riduzioneConEvocati } = D.nemici[u.tipo];
+    if (riduzioneConEvocati && [...p.vista.values()].some(v => v.evocato && v.pv > 0)) stati.push([p.t('stati.riduzione', { molt: riduzioneConEvocati }), 0x3a5a7a]);
+    const righe = [[]], somma = r => r.reduce((k, s) => k + this.larga(s[0]) + 10, -2);
+    for (const s of stati) { if (righe.at(-1).length && somma([...righe.at(-1), s]) > (D.nemici[u.tipo].capo && !this.scena.formato.cima ? 250 : 116)) righe.push([]); righe.at(-1).push(s); }
+    const { inquadra: [, iy], scena } = this.scena.formato, giu = Math.min(8, iy + scena - 1 - attore.casa.y - (stati.length ? righe.length * 16 : 0));   // gli stati non finiscono sotto al messaggio
+    righe.forEach((r, i) => {
+      let x = -Math.floor(somma(r) / 2);
+      for (const [testo, colore] of r) {
+        const l = this.larga(testo) + 8;
+        this.scheda(x, giu + i * 16, l, 15, colore, 0x14111c, g);
+        su(x + 4, giu + 3 + i * 16, testo, C.testo);
+        x += l + 2;
+      }
+    });
+    const x = Math.min(xv, -38);
+    return [attore.casa.x + x, attore.casa.y + y, Math.max(xv + lv, 38) - x, 24];
+  }
+  // Da dove a dove si può scrivere nella stanza, anche quando l'inquadratura si sposta verso chi agisce
+  bordi() {
+    const { inquadra: [x], largo } = this.scena.formato, { eroi, nemici } = ASPETTO.inquadratura;
+    return [x + nemici + 3, x + largo + eroi - 3];
+  }
+  // Che cosa farà al suo turno. Lo stato delle regole è già avanti mentre si anima: si mostra solo quando sono allineati
+  intento({ n, t: { g, pezzi }, su, attore, alta }, presi) {
+    const p = this.partita, C = ASPETTO.colori, F = this.scena.formato, i = p.previsioni[n.id];
+    if (!i) return;
+    const danni = (i.colpi || []).map(c => c.danno), minimo = Math.min(...danni), massimo = Math.max(...danni);
+    const a = chi => p.t('ui.aChi', { chi: p.nome(chi) }), righe = [[p.nomeAzione(i.azione, i.chi, i.tipo === 'cura' && i.bersaglio), C.testo]];
+    if (i.tipo === 'colpo') righe.push([i.tutti ? `−${minimo === massimo ? massimo : `${minimo}/${massimo}`} ${p.t('ui.aTutti')}`   // dal colpo più leggero al più forte
+      : `−${i.danno} ${a(i.bersaglio)}${i.assorbito ? ' ' + p.t('ui.scudo', { assorbito: i.assorbito }) : ''}`, C.male]);
+    else if (i.tipo === 'carica') righe.push([`${p.t('ui.poi')} −${i.dannoDopo} ${i.tutti ? p.t('ui.aTutti') : a(i.bersaglio)}`, C.male]);
+    else if (i.tipo === 'scalda') righe.push([p.t('ui.calorePiu', { livelli: i.scalda }), C.calore]);
+    else if (i.tipo === 'cura') righe.push([`+${i.cura}`, C.bene]);
+    if (i.scaldaSe) righe.push([p.t('ui.calorePiu', { livelli: i.scaldaSe }), C.calore]);
+    if (i.sfoga) righe.push([p.t('ui.sfoga'), C.calore]);
+    if (i.alPostoDi) righe.push([p.t('ui.protegge', { chi: p.nome(i.alPostoDi) }), C.tenue]);
+    const l = Math.max(...righe.map(r => this.larga(r[0]))) + 28, h = righe.length * 13 + 5;
+
+    const [sinistra, destra] = this.bordi(), { x: cx, y: cy } = attore.casa, cima = F.inquadra[1] + F.cima + (F.cima ? 4 : 38);
+    const libero = r => presi.every(q => r[0] + r[2] + 2 <= q[0] || q[0] + q[2] + 2 <= r[0] || r[1] + r[3] + 2 <= q[1] || q[1] + q[3] + 2 <= r[1]);
+    const base = cy - alta - 33 - h - 3;
+    let posto = null;
+    for (let su2 = 0; !posto && base - su2 >= cima; su2 += 4)
+      for (const dx of [0, -14, 14, -28, 28, -42, 42, -60, 60, -80, 80]) {
+        const r = [Math.max(sinistra, Math.min(destra - l, Math.round(cx - l / 2 + dx))), base - su2, l, h];
+        if (libero(r)) { posto = r; break; }
+      }
+    posto ??= [Math.max(sinistra, Math.min(destra - l, Math.round(cx - l / 2))), Math.max(cima, base), l, h];
+    presi.push(posto);
+    const x = posto[0] - cx, y = posto[1] - cy, sotto = -alta - 33;
+    if (sotto - (y + h) > 4) { g.fillStyle(C.bordo); g.fillRect(Math.max(x + 4, Math.min(x + l - 6, 0)), y + h, 2, sotto - y - h); }   // filo che lo lega al nemico
+    this.scheda(x, y, l, h, C.scheda, i.cade ? C.male : C.bordo, g, i.cade ? 2 : 1);
+    const icona = i.tipo === 'scalda' || i.sfoga ? 'calore' : i.tipo === 'colpo' ? aspettoDi(n.tipo).icona || aspettoDi(n.tipo).modo : i.tipo === 'cura' ? 'cura' : i.tipo === 'carica' ? 'carica' : 'altro';
+    pezzi.add(this.scena.add.image(x + 5, y + Math.floor(h / 2) - 6, ASPETTO.icone.foglio, ASPETTO.icone.nomi.indexOf(icona)).setOrigin(0));
+    righe.forEach(([testo, colore], k) => su(x + 22, y + 4 + k * 13, testo, colore));
+  }
+  segui() {
+    for (const [id, t] of this.targhe) {
+      const a = this.scena.attori.get(id);
+      if (!a) continue;
+      t.c.setPosition(Math.round(a.x), Math.round(a.y));
+      t.z.setPosition(a.x, a.y + 8);
+    }
+  }
+
+  // Numeri che saltano fuori a ogni colpo
+  numero(a, testo, colore, grande) {
+    const scala = grande ? 3 : 2, x = Math.round(a.x), y = Math.round(a.y - a.a.piedi[1] - (a.eroe ? 14 : 48));
+    const c = this.scena.add.container(x, y).setDepth(PIANI.scritte + 5);
+    for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1]]) c.add(this.scritta(dx * scala, dy * scala, testo, 0x14111c, scala).setOrigin(0.5));
+    c.add(this.scritta(0, 0, testo, colore, scala).setOrigin(0.5));
+    this.scena.muovi(c, { y: y - 16 }, 260).then(() => this.scena.pausa(300)).then(() => c.destroy());
+  }
+}

@@ -2,7 +2,9 @@
 
 Tower roguelite a turni, single player, per browser: due amici d'infanzia scalano una torre piano dopo piano, combinando le loro skill e i buff scelti lungo la salita.
 
-Per ora c'è un prototipo: un villaggio con negozio, equipaggiamento e skill tree, e due regioni di 10 piani, con guardiano al 5, riposo al 9 e boss in due fasi al 10. Morendo si torna al villaggio con l'oro e l'essenza raccolti; battuto il guardiano si può ripartire dal piano 6 con i buff di quel momento. Dopo la prima vittoria contro il Re si unisce la Sacerdotessa, il primo compagno, e si apre la seconda regione: la Fucina, dove i nemici si scaldano a ogni turno e colpiscono sempre più forte. La visione completa è nel [documento di design](<Tower roguelite documento di design (1).md>).
+Si gioca in pixel art dal sito: https://juan0177.github.io/WTVR-Next-Floor/prototipo/index.html, che porta a `grafica/`. Il prototipo a schermate, da cui arrivano numeri, testi e regole, resta all'indirizzo con `?prototipo` in fondo.
+
+Per ora ci sono un villaggio con negozio, equipaggiamento e skill tree, e due regioni di 10 piani, con guardiano al 5, riposo al 9 e boss in due fasi al 10. Morendo si torna al villaggio con l'oro e l'essenza raccolti; battuto il guardiano si può ripartire dal piano 6 con i buff di quel momento. Dopo la prima vittoria contro il Re si unisce la Sacerdotessa, il primo compagno, e si apre la seconda regione: la Fucina, dove i nemici si scaldano a ogni turno e colpiscono sempre più forte. La visione completa è nel [documento di design](<Tower roguelite documento di design (1).md>).
 
 ## Come avviarlo
 
@@ -17,6 +19,10 @@ Dal villaggio si possono anche salvare i progressi in un file e ricaricarli, per
 Compare solo se in cima a `prototipo/index.html` è compilato `GOOGLE_ID_CLIENT` e se il gioco è aperto da un indirizzo https. Serve un ID client OAuth di tipo "Applicazione web", con l'indirizzo del sito tra le origini JavaScript autorizzate, l'API di Google Drive attiva e l'ambito `drive.appdata`. L'ID client è pubblico; il client secret non serve e non va mai messo nel codice.
 
 Il gioco salva in una cartella di Drive riservata a sé, che non compare tra i file del giocatore. L'accesso di Google dura circa un'ora: poi l'autosave su Drive si mette in pausa finché non si tocca "Ricollega Google Drive". Quello nel browser continua sempre.
+
+## Versione in pixel art
+
+In `grafica/index.html` c'è tutto il gioco in pixel art, fatto con Phaser e con le stesse regole del prototipo. È la versione che si apre dal sito: la prima volta riprende i progressi e il collegamento a Google Drive del prototipo. Dopo una modifica al prototipo va rilanciato `node grafica/strumenti/genera.js`, altrimenti sul sito non arriva. Come funziona e come si cambiano gli sprite: [grafica/README.md](grafica/README.md).
 
 ## Dove sono i numeri da ritoccare
 

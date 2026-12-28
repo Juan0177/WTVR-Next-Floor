@@ -1,0 +1,356 @@
+/* STANZA: sfondo, personaggi, luci ed effetti. Sa far vedere le cose, non sa perché succedono. */
+const PIANI = { ombre: 5, unita: 10, vicino: 400, luci: 500, sopraLuci: 600, scritte: 700, pannello: 900 };
+
+const chiaveAnim = (tipo, anim) => `${tipo}-${anim}`;
+const aspettoDi = tipo => ASPETTO.unita[tipo] || ASPETTO.unita.scheletro;   // chi non ha ancora uno sprite ne prende uno in prestito
+
+// Un personaggio in scena
+class Attore {
+  constructor(stanza, u, posto) {
+    this.stanza = stanza;
+    this.tipo = u.tipo;
+    this.a = aspettoDi(u.tipo);
+    this.eroe = u.lato === 'eroi';
+    this.posto = posto;                       // { gruppo, indice }: quale posizione occupa in "posti"
+    posto = stanza.puntoDi(this);
+    this.casa = { x: posto[0], y: posto[1] };
+    const { largo, alto, piedi, guarda } = this.a;
+    this.gira = (guarda === 'destra') !== this.eroe;
+    this.ombra = stanza.add.ellipse(posto[0], posto[1], this.a.fianco * 1.8, this.a.fianco * 0.4, 0x1c1e30).setDepth(PIANI.ombre);
+    this.sprite = stanza.add.sprite(posto[0], posto[1]).setFlipX(this.gira);
+    this.sprite.setOrigin((this.gira ? largo - piedi[0] : piedi[0]) / largo, piedi[1] / alto);
+    this.luce = this.eroe ? stanza.luci.accendi(this.sprite, ASPETTO.luci.eroe, 'calda', -20)
+                          : stanza.luci.accendi(this.sprite, ASPETTO.luci.nemico.map(r => Math.round(r * this.a.fianco / 17)), 'spettrale', -20);
+    this.vivo = true;
+    this.sprite.on('animationcomplete', a => { if (this.vivo && !a.key.endsWith('-fermo')) this.anima('fermo'); });
+    this.anima('fermo');
+    if (u.faseDue) this.infuriato();
+    if (u.pv <= 0) this.muori(true);
+  }
+  get x() { return this.sprite.x; }
+  get y() { return this.sprite.y; }
+  get verso() { return this.eroe ? 1 : -1; }
+  get petto() { return { x: this.x, y: this.y - Math.round(this.a.piedi[1] * 0.45) }; }
+
+  anima(nome) {
+    if (!this.sprite.active) return;          // si è usciti dallo scontro a metà animazione
+    this.sprite.anims.timeScale = nome === 'fermo' ? 1 : this.stanza.rapidita;
+    this.sprite.play(chiaveAnim(this.tipo in ASPETTO.unita ? this.tipo : 'scheletro', nome));
+  }
+  // Chi viene evocato si alza da terra: la caduta al contrario
+  sorgi() {
+    this.sprite.anims.timeScale = this.stanza.rapidita;
+    this.sprite.playReverse(chiaveAnim(this.tipo in ASPETTO.unita ? this.tipo : 'scheletro', 'morte'));
+  }
+  infuriato() { this.furioso = true; this.luce.tinta = 'rossa'; this.luce.raggi = ASPETTO.luci.infuriato; }
+  // Chi accumula calore fa luce: più forte quando è al massimo
+  scalda(calore, rovente) {
+    if (this.furioso || this.eroe || calore === undefined) return;
+    const { nemico, caldo, rovente: massimo } = ASPETTO.luci;
+    this.luce.tinta = rovente ? 'rossa' : calore ? 'calda' : 'spettrale';
+    this.luce.raggi = (rovente ? massimo : calore ? caldo : nemico).map(r => Math.round(r * this.a.fianco / 17));
+  }
+  // Fa partire l'attacco e aspetta il fotogramma in cui il colpo arriva
+  async attacca() {
+    const { fps, colpo } = this.a.animazioni.attacco;
+    this.anima('attacco');
+    await this.stanza.pausa(colpo / fps * 1000);
+  }
+  async vai(x, y, ms) {
+    await this.stanza.muovi(this.sprite, { x, y }, ms);
+  }
+  // Chi è fermo al suo posto si sposta subito; chi sta attaccando ci torna alla fine della mossa
+  spostaCasa([x, y]) {
+    const fermo = !this.vivo || (this.x === this.casa.x && this.y === this.casa.y);
+    this.casa = { x, y };
+    if (fermo) this.sprite.setPosition(x, y);
+  }
+  segui() {                                   // l'ombra e la profondità stanno dietro allo sprite
+    this.ombra.setPosition(Math.round(this.x), this.y);
+    this.sprite.setDepth(PIANI.unita + this.y);
+  }
+  async rientra() {
+    if (this.vivo && (this.x !== this.casa.x || this.y !== this.casa.y)) await this.vai(this.casa.x, this.casa.y, 170);
+  }
+  colpito() {
+    this.anima('colpito');
+    this.sprite.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
+    this.stanza.time.delayedCall(70, () => this.sprite.active && this.sprite.clearTint().setTintMode(Phaser.TintModes.MULTIPLY));
+  }
+  muori(subito) {
+    this.vivo = false;
+    this.anima('morte');
+    if (subito) this.sprite.anims.complete();
+    this.ombra.setVisible(false);
+    this.stanza.luci.spegni(this.luce);
+  }
+  // Chi era a terra e viene curato torna in piedi
+  rialza() {
+    this.vivo = true;
+    this.anima('fermo');
+    this.ombra.setVisible(true);
+    this.stanza.luci.accese.add(this.luce);
+  }
+  distruggi() {
+    this.stanza.luci.spegni(this.luce);
+    this.ombra.destroy();
+    this.sprite.destroy();
+  }
+}
+
+class Stanza extends Phaser.Scene {
+  constructor() { super('stanza'); }
+
+  init({ formato }) { this.formato = formato; }
+
+  create() {
+    this.rapidita = 1;
+    this.fermi = matchMedia('(prefers-reduced-motion: reduce)');
+    this.attori = new Map();
+    this.scuote = 0;
+    this.sguardo = { x: 0 };
+    this.creaTrame();
+
+    this.strati = ASPETTO.sfondo.map(s => this.add.image(0, 0, Object.values(s.fogli)[0]).setOrigin(0).setScrollFactor(s.segue, 1).setDepth(s.sopra ? PIANI.vicino : 0));
+    this.luci = new Luci(this, PIANI.luci);
+    this.creaTorcia();
+    this.creaPolvere();
+    this.pannello = new Pannello(this);
+    this.partita = new Partita(this, this.pannello);
+    this.inquadra();
+  }
+
+  // Cambia tra orizzontale e verticale, anche a scontro in corso
+  cambiaFormato(formato) {
+    if (formato === this.formato) return;
+    this.formato = formato;
+    this.luci.misura(formato);
+    this.inquadra();
+    for (const a of this.attori.values()) a.spostaCasa(this.puntoDi(a));
+    this.pannello.disponi();
+  }
+  // Gli strati restano allineati al centro della stanza, qualunque sia l'inquadratura
+  inquadra() {
+    const [x] = this.formato.inquadra;
+    ASPETTO.sfondo.forEach((s, i) => { this.strati[i].x = Math.round(s.x + x * (s.segue - 1)); });
+  }
+
+  creaTrame() {
+    for (const [tipo, a] of Object.entries(ASPETTO.unita))
+      for (const [nome, an] of Object.entries(a.animazioni)) {
+        const foglio = an.foglio || a.foglio;
+        this.anims.create({
+          key: chiaveAnim(tipo, nome), frameRate: an.fps, repeat: an.ripeti ? -1 : 0,
+          frames: this.anims.generateFrameNumbers(foglio, { start: an.da, end: an.da + an.quanti - 1 }),
+        });
+      }
+    for (const [nome, e] of Object.entries(ASPETTO.effetti))
+      this.anims.create({ key: nome, frameRate: e.fps, repeat: e.ripeti ? -1 : 0, frames: this.anims.generateFrameNumbers(e.foglio) });
+    for (const a of Object.values(ASPETTO.unita)) {
+      const t = this.textures.get(a.foglio);
+      if (!t.has('testa')) t.add('testa', 0, ...a.testa);
+    }
+  }
+
+  creaTorcia() {
+    const t = ASPETTO.luci.torcia;
+    this.fiamma = this.add.sprite(t.x, t.y, ASPETTO.effetti.fiamma.foglio).setDepth(PIANI.sopraLuci).play('fiamma');
+    this.torcia = this.luci.accendi({ x: t.x, y: t.y }, t.raggi);
+    // Tremola a scatti interi, con passo irregolare, come una fiamma vera
+    const tremola = () => {
+      if (!this.fermi.matches) this.torcia.giu = -Phaser.Math.Between(0, t.tremolio);
+      this.time.delayedCall(t.ogni * Phaser.Math.FloatBetween(0.6, 1.6), tremola);
+    };
+    tremola();
+  }
+
+  // La polvere sta sotto alla mappa delle luci: si vede davvero solo dove c'è luce. Le braci salgono dalla torcia
+  creaPolvere() {
+    const p = ASPETTO.polvere, { x, y } = ASPETTO.luci.torcia;
+    this.grani = Array.from({ length: p.quanta }, (_, i) => ({
+      o: this.add.rectangle(Phaser.Math.Between(0, 660), Phaser.Math.Between(30, 380), i % 6 ? 1 : 2, i % 6 ? 1 : 2, p.colori[i % p.colori.length]).setOrigin(0).setDepth(PIANI.unita + 220),
+      vx: Phaser.Math.FloatBetween(-5, 3), vy: Phaser.Math.FloatBetween(-3, 4), fase: Math.random() * 7,
+    }));
+    this.braci = Array.from({ length: p.braci }, () => ({ o: this.add.rectangle(0, 0, 1, 1, 0xffa04a).setOrigin(0).setDepth(PIANI.sopraLuci), eta: Math.random() * 1.6, dx: 0 }));
+    this.nasceBrace = b => { b.eta = 0; b.x = x + Phaser.Math.Between(-4, 4); b.y = y - 6; b.dx = Phaser.Math.FloatBetween(-7, 7); };
+    this.braci.forEach(this.nasceBrace);
+    this.braci.forEach((b, i) => { b.eta = i * 0.22; });
+  }
+
+  update(tempo, passo) {
+    const s = Math.min(passo, 50) / 1000;
+    if (!this.fermi.matches) {
+      for (const g of this.grani) {
+        g.o.x += (g.vx + Math.sin(tempo / 1700 + g.fase) * 4) * s;
+        g.o.y += g.vy * s;
+        if (g.o.x < -10) g.o.x = 655; else if (g.o.x > 660) g.o.x = -8;
+        if (g.o.y < 28) g.o.y = 378; else if (g.o.y > 380) g.o.y = 30;
+      }
+      for (const b of this.braci) {
+        b.eta += s; b.y -= 22 * s; b.x += (b.dx + Math.sin(b.eta * 6) * 9) * s;
+        if (b.eta > 1.6) this.nasceBrace(b);
+        b.o.setPosition(Math.round(b.x), Math.round(b.y)).setFillStyle(b.eta < 0.5 ? 0xffe08a : b.eta < 1.1 ? 0xffa04a : 0xc0472a);
+      }
+    }
+    for (const a of this.attori.values()) a.segui();
+    this.scuote = Math.max(0, this.scuote - s * 22);
+    const k = Math.round(this.scuote);
+    const [ix, iy] = this.formato.inquadra;
+    this.cameras.main.setScroll(ix + Math.round(this.sguardo.x) + (k ? Phaser.Math.Between(-k, k) : 0), iy + (k ? Phaser.Math.Between(-k, k) : 0));
+    this.luci.disegna();
+    this.pannello.segui();
+  }
+
+  // --- Tempo -----------------------------------------------------------
+  pausa(ms) { return new Promise(r => this.time.delayedCall(ms / this.rapidita, r)); }
+  muovi(targets, verso, ms, ease = 'Quad.easeOut') {
+    return new Promise(r => this.tweens.add({ targets, ...verso, duration: ms / this.rapidita, ease, onComplete: r }));
+  }
+  scossa(quanto) { if (!this.fermi.matches) this.scuote = Math.max(this.scuote, quanto); }
+  guarda(lato) { this.muovi(this.sguardo, { x: this.fermi.matches ? 0 : ASPETTO.inquadratura[lato] || 0 }, 380); }
+
+  // --- Personaggi ------------------------------------------------------
+  svuota() {
+    for (const a of this.attori.values()) a.distruggi();
+    this.attori.clear();
+  }
+  // gruppo: quale elenco di "posti" usare. Chi arriva dopo prende il primo posto libero, anche quello di un caduto
+  entra(u, gruppo) {
+    const occupati = [...this.attori].filter(([, a]) => a.posto.gruppo === gruppo);
+    let indice = 0;
+    while (occupati.some(([, a]) => a.vivo && a.posto.indice === indice)) indice++;
+    for (const [id, a] of occupati) if (gruppo !== 'eroi' && a.posto.indice === indice) { a.distruggi(); this.attori.delete(id); }
+    const a = new Attore(this, u, { gruppo, indice });
+    this.attori.set(u.id, a);
+    return a;
+  }
+  puntoDi({ tipo, posto: { gruppo, indice } }) {
+    const p = this.formato.posti;
+    if (gruppo === 'eroi') return p.eroi[tipo];
+    if (gruppo === 'capo') return p.capo;
+    const lista = gruppo === 'evocati' ? p.evocati : p.nemici[gruppo - 1];
+    return lista[indice % lista.length];
+  }
+  ambiente(regione, piano) {
+    const { piani, ...r } = ASPETTO.ambienti[regione], a = { ...r, ...piani[piano] };
+    this.luci.buio = this.buio = a.buio;
+    this.torcia.tinta = a.torcia;
+    this.tintaEvoca = a.evoca;
+    ASPETTO.sfondo.forEach((s, i) => this.strati[i].setTexture(s.fogli[regione]));
+    this.fisse?.forEach(l => this.luci.spegni(l));
+    this.fisse = (a.luci || []).map(([x, y, raggi]) => this.luci.accendi({ x, y }, raggi, 'calda'));
+  }
+  rientrano() { return Promise.all([...this.attori.values()].map(a => a.rientra())); }
+
+  // --- Effetti ---------------------------------------------------------
+  effetto(nome, x, y) {
+    const e = this.add.sprite(Math.round(x), Math.round(y), ASPETTO.effetti[nome].foglio).setDepth(PIANI.sopraLuci);
+    e.anims.timeScale = this.rapidita;
+    return new Promise(r => e.play(nome).once('animationcomplete', () => { e.destroy(); r(); }));
+  }
+
+  // Arriva accanto al bersaglio e colpisce
+  async mischia(chi, b) {
+    await chi.vai(b.x - chi.verso * (chi.a.fianco + b.a.fianco), b.y + 1, 200);
+    await chi.attacca();
+  }
+
+  async tiro(chi, b, m) {
+    await chi.attacca();
+    const { largo, piedi, bocca } = chi.a, [bx, by] = bocca || [largo * 0.8, piedi[1] / 2];
+    const da = { x: chi.x + (bx - piedi[0]) * chi.verso, y: chi.y - piedi[1] + by }, a = b.petto;
+    const nome = chi.a.proiettile || 'freccia', tinta = m.tinta || chi.a.tinta;
+    const f = this.add.sprite(da.x, da.y, ASPETTO.effetti[nome].foglio).setDepth(PIANI.sopraLuci).setFlipX(chi.verso < 0).play(nome);
+    if (tinta) f.setTint(tinta);
+    f.setRotation(Math.atan2((a.y - da.y) * chi.verso, Math.abs(a.x - da.x)));
+    const luce = this.luci.accendi(f, ASPETTO.luci.freccia, m.luce);
+    await this.muovi(f, { x: a.x - chi.verso * 6, y: a.y }, Math.abs(a.x - da.x) * 0.75, 'Linear');
+    this.luci.spegni(luce);
+    f.destroy();
+  }
+
+  async spazzata(chi, bersagli) {
+    const cx = bersagli.reduce((t, b) => t + b.x, 0) / bersagli.length, cy = bersagli.reduce((t, b) => t + b.y, 0) / bersagli.length;
+    await chi.vai(Math.min(...bersagli.map(b => b.x - b.a.fianco)) - 27, cy, 220);
+    await chi.attacca();
+    this.luci.lampo(cx, cy - 20, ASPETTO.luci.colpoForte, 'calda', 420);
+    this.effetto('spazzata', cx, cy - 12);
+    this.scossa(3);
+  }
+
+  // La Sacerdotessa e il negromante alzano il bastone e la luce scende su chi aiutano
+  async aiuto(chi, b, { luce }) {
+    await chi.attacca();
+    this.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpoForte, luce, 520);
+    if (luce === 'calda') this.effetto('impatto', b.x, b.petto.y - 14);
+  }
+  // Il fuoco sale sotto a ogni bersaglio, uno dopo l'altro
+  async vampata(chi, bersagli, { luce, forte }) {
+    await chi.attacca();
+    this.scossa(forte ? 7 : 4);
+    this.luci.lampo(chi.x, chi.petto.y, ASPETTO.luci.colpoForte, luce, 500);
+    for (const b of bersagli) {
+      this.luci.lampo(b.x, b.petto.y, ASPETTO.luci[forte ? 'colpoForte' : 'colpo'], 'calda', 500);
+      this.effetto('vampata', b.x, b.y - 26);
+      await this.pausa(90);
+    }
+    await this.pausa(120);
+  }
+  segni(nome, b) { this.effetto(nome, b.x, b.y - 26); }
+  async evoca(chi) {
+    this.luci.lampo(chi.x, chi.petto.y, ASPETTO.luci.colpoForte, this.tintaEvoca, 520);
+    await chi.attacca();
+  }
+
+  // Il colpo che arriva, uguale per tutti: scossa, lampo di luce, scintilla
+  impatto(b, { luce = 'calda', forte = false } = {}) {
+    const p = b.petto;
+    if (b.vivo) b.colpito();
+    this.luci.lampo(p.x, p.y, ASPETTO.luci[forte ? 'colpoForte' : 'colpo'], luce, forte ? 420 : 300);
+    this.effetto('impatto', p.x, p.y);
+    this.scossa(forte ? 4 : 2);
+  }
+
+  /* Fuoco incrociato: la stanza si spegne, passa la fascia con il nome, John scatta mentre Jane tira,
+     e i due colpi si incontrano sul bersaglio. Finisce nell'istante dell'impatto. */
+  async fuocoIncrociato(lui, lei, b, nome) {
+    const torcia = this.torcia.forza;
+    this.luci.buio = ASPETTO.luci.buioUlti;
+    this.torcia.forza = 0.45;
+    this.guarda('centro');
+    await this.fascia(nome);
+    const tira = this.tiro(lei, b, { luce: 'fredda', tinta: 0x9fd8ff });
+    await lui.vai(b.x - b.a.fianco - 53, b.y + 1, 170);
+    await Promise.all([lui.attacca(), tira]);
+    lui.vai(b.x + 40, b.y + 1, 110);          // attraversa il bersaglio
+    const p = b.petto;
+    this.luci.lampo(p.x, p.y, ASPETTO.luci.ulti, 'ulti', 900);
+    this.effetto('incrocio', p.x, p.y);
+    this.effetto('onda', b.x, b.y);
+    this.scossa(8);
+    this.time.delayedCall(700 / this.rapidita, () => { this.luci.buio = this.buio; this.torcia.forza = torcia; });
+    await this.pausa(160);
+  }
+
+  // Due fasce piene che entrano dai lati, con i ritratti e il nome della mossa
+  async fascia(nome) {
+    const { largo, fascia: { y, scala, ritratto } } = this.formato, c = this.add.container(0, 0).setScrollFactor(0).setDepth(PIANI.scritte);
+    const meta = (colore, id, da, yy) => {
+      const g = this.add.container(da, yy);
+      g.add(this.add.rectangle(0, 0, largo, 36, colore).setOrigin(0));
+      g.add(this.add.rectangle(0, da < 0 ? 0 : 34, largo, 2, 0xffffff).setOrigin(0));
+      g.add(this.add.image(da < 0 ? ritratto : largo - ritratto, 36, ASPETTO.unita[id].foglio, 'testa').setOrigin(0.5, 1).setScale(da < 0 ? 2 : -2, 2).setCrop(0, 0, 20, 18));
+      c.add(g);
+      return g;
+    };
+    const su = meta(0xb9482f, 'lui', -largo, y), giu = meta(0x2f5fae, 'lei', largo, y + 36);
+    await Promise.all([this.muovi(su, { x: 0 }, 180), this.muovi(giu, { x: 0 }, 180)]);
+    const t = this.pannello.scritta(largo / 2, y + 36, nome, 0xffffff, scala).setOrigin(0.5);
+    const ombra = this.pannello.scritta(largo / 2 + scala, y + 36 + scala, nome, 0x14111c, scala).setOrigin(0.5);
+    c.add([ombra, t]);
+    await this.pausa(520);
+    t.destroy(); ombra.destroy();
+    await Promise.all([this.muovi(su, { x: largo }, 130), this.muovi(giu, { x: -largo }, 130)]);
+    c.destroy();
+  }
+}
