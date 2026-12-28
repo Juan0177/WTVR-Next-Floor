@@ -1599,6 +1599,7 @@ const salgono = (nome, disegna) => striscia(nome, 48, 56, [0, 1, 2, 3, 4].map(i 
 }));
 salgono('cura', (t, x, y, i) => { const m = i === 3 ? 1 : 2; t.rett(x - m - 1, y - 1, m * 2 + 3, 3, '#3f9a5a'); t.rett(x - 1, y - m - 1, 3, m * 2 + 3, '#3f9a5a'); t.rett(x - m, y, m * 2 + 1, 1, '#d6ffd0'); t.rett(x, y - m, 1, m * 2 + 1, '#d6ffd0'); });
 salgono('scudo', (t, x, y, i) => { const r = i === 3 ? 2 : 3; t.poligono([[x, y - r - 1], [x + r + 1, y], [x, y + r + 2], [x - r - 1, y]], '#3a6fd0'); t.poligono([[x, y - r], [x + r, y], [x, y + r], [x - r, y]], '#bfe4ff'); });
+salgono('maledizione', (t, x, y, i) => { const r = i === 3 ? 1 : 2; t.poligono([[x, y - r - 3], [x + r + 1, y], [x + r, y + r + 1], [x - r, y + r + 1], [x - r - 1, y]], '#4a2a78'); t.poligono([[x, y - r - 1], [x + r, y], [x, y + r], [x - r, y]], '#b88cf0'); });
 // Agguato: quattro lampi di lama che si stringono su chi si prepara
 striscia('agguato', 48, 56, [15, 12, 9, 6, 3].map((r, i) => t => {
   const l = [6, 9, 11, 8, 4][i];

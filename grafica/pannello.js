@@ -455,11 +455,11 @@ class Pannello extends Mattoni {
     const suBarra = barre > u.barra ? y + 4 : y, pv = String(u.pv), xp = -Math.floor(this.larga(pv) / 2);   // la vita si legge sulla barra, con un bordo scuro che la stacca da ogni colore
     for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) su(xp + dx, suBarra + 2 + dy, pv, 0x14111c);
     su(xp, suBarra + 2, pv, C.testo);
-    const vita = mirato && !mossaDi(p.mostrata).molt && !mossaDi(p.mostrata).conto ? p.t('stati.braci', { braci: R.braciDopo(p.stato, p.mostrata, n) }) : esito ? p.t(`ui.${ESITI[esito]}`, { danno: previsto, scudo: n.scudo }) : mirato ? p.t(R.rimbalzo(p.stato, p.mostrata, [n]).length ? 'grafica.subiraSchegge' : 'ui.subira', { danno: previsto }) : p.nome(n.id), mosso = p.spostamenti().get(n.id), lt = this.larga(vita) + 8, lv = lt + (mosso ? this.largaFreccia(mosso) + 3 : 0), [da, fino] = this.bordi();
+    const vita = mirato && !mossaDi(p.mostrata).molt && !mossaDi(p.mostrata).conto ? p.t('stati.braci', { braci: R.braciDopo(p.stato, p.mostrata, n) }) : esito ? p.t(`ui.${ESITI[esito]}`, { danno: previsto, scudo: n.scudo }) : mirato ? p.t(R.rimbalzo(p.stato, p.mostrata, [n]).length ? 'grafica.subiraSchegge' : 'ui.subira', { danno: previsto }) : p.maledira === n.id ? p.t('ui.saraMaledetto') : p.nome(n.id), mosso = p.spostamenti().get(n.id), lt = this.larga(vita) + 8, lv = lt + (mosso ? this.largaFreccia(mosso) + 3 : 0), [da, fino] = this.bordi();
     const xv = Math.max(da, Math.min(fino - lv, attore.casa.x - Math.ceil(lv / 2))) - attore.casa.x;   // il nome non esce mai dallo schermo
     y -= 16;
     g.fillStyle(C.fondo); g.fillRect(xv, y, lv, 14);
-    su(xv + 4, y + 2, vita, ['regge', 'rinasce'].includes(esito) ? C.male : mirato ? C.oro : C.testo);
+    su(xv + 4, y + 2, vita, ['regge', 'rinasce'].includes(esito) ? C.male : mirato || p.maledira === n.id ? C.oro : C.testo);
     if (mosso) this.freccia(g, su, xv + lt, y + 2, mosso);
     if (mirato) this.angoli(g, alta, attore.a.fianco);
     c.setAlpha(mirando && !mirato ? 0.45 : 1);
@@ -474,6 +474,7 @@ class Pannello extends Mattoni {
     if (u.lastre) stati.push([p.t('stati.vetro', { lastre: u.lastre }), 0x2f6f8a]);
     if (u.scudo) stati.push([p.t('stati.cupola', { scudo: u.scudo }), 0x8a6420]);
     if (u.esposto) stati.push([p.t('stati.esposto'), 0x9a3f5a]);
+    if (u.maledetto) stati.push([p.t('stati.maledetto', { turni: u.maledetto }), 0x6a3f9a]);
     if (u.inCarica) stati.push([p.t('stati.carico'), 0x7a3f86]);
     if (barre) stati.push([p.t('stati.barra', { barra: u.barra, barre }), 0x8e2f2a]);
     else if (u.faseDue) stati.push([p.t('stati.fase2'), 0x8e2f2a]);

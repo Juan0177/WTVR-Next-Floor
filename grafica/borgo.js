@@ -179,7 +179,7 @@ class Borgo extends Phaser.Scene {
   }
 
   // Solo le porte viste da fuori hanno un'anta
-  apre(x, y) { if (this.nome === 'borgo') this.anta.setPosition(x * CASELLA + 1, y * CASELLA - 4).setVisible(true); }
+  apre(x, y) { if (['borgo', 'cimitero'].includes(this.nome)) this.anta.setPosition(x * CASELLA + 1, y * CASELLA - 4).setVisible(true); }
   // Un fumetto sopra a chi può parlare, un triangolo sopra a ciò che si può usare
   segnala(ora) {
     const g = this.segno.clear(), { persona, azione } = (this.capo.fermo && !this.bloccato && this.davanti) || {}, su = Math.floor(ora / 400) % 2;
@@ -377,9 +377,14 @@ class Borgo extends Phaser.Scene {
       p.scene.push('autografo');
       p.salva();
     } else if (g.id === 'becchino' && !p.scene.includes('cimitero')) await this.fiorisce();
+    else if (g.id === 'strega' && !p.scene.includes('incontro')) {   // la prima volta si presenta
+      await this.battute('incontro');
+      p.scene.push('incontro');
+      p.salva();
+    }
     else await this.dice(this.persona(g.id), this.frase('gente', g.id));
     if (g.id === 'mercante') return this.partita.schermate.vai('negozio');
-    if (g.id === 'fabbro') { g.metti(g.x, g.y, prima); return this.partita.schermate.vai('fabbro'); }
+    if (['fabbro', 'strega'].includes(g.id)) { g.metti(g.x, g.y, prima); return this.partita.schermate.vai(g.id); }
     if (!g.casa.vaga) { g.verso = prima; g.disegna(); }
   }
   // La prima volta il becchino racconta del cimitero, e l'albero secco cambia colore davanti a tutti
@@ -435,13 +440,14 @@ class Borgo extends Phaser.Scene {
       await this.cresciuto();
     } finally { this.raccontando = false; }
   }
-  // Il villaggio è cresciuto o ha riaperto il fabbro: lo si dice una volta, perché ci sono cose nuove da comprare
+  // Il villaggio è cresciuto, ha riaperto il fabbro o c'è la strega: lo si dice una volta, perché ci sono cose nuove da comprare
   async cresciuto() {
     const { partita: p } = this, nuova = [['cresciuto', this.livello > 1], ['forgia', R.forgiaAperta(p.progressi)], ['ricco', this.livello > 3]].find(([s, vale]) => vale && !p.scene.includes(s))?.[0];
-    if (!nuova) return;
-    await this.battute(nuova);
-    p.scene.push(nuova);
-    p.salva();
+    for (const s of [nuova, R.stregaAperta(p.progressi) && !p.scene.includes('strega') && 'strega']) if (s) {   // la luce nel cimitero si accende insieme alla città: si dicono di seguito
+      await this.battute(s);
+      p.scene.push(s);
+      p.salva();
+    }
   }
   // John e Jane si parlano, uno di fronte all'altra
   async duetto(nome) {
