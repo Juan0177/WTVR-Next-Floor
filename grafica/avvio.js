@@ -52,6 +52,8 @@
   gioco.scene.add('borgo', Borgo, true);
   gioco.scene.add('titolo', Titolo, true);
   gioco.scene.add('schermate', Schermate, true);          // sopra a tutto
+  gioco.scene.add('cursore', Cursore, true);              // tranne il cursore del controller
+  Controller.avvia(gioco);
   // La musica segue ciò che si vede: nessuna schermata deve ricordarsi di cambiarla
   Suono.avvia();
   gioco.events.on('poststep', ora => { const { partita } = gioco.scene.getScene('schermate'); if (partita) Musica.segui(Musica.dove(partita), ora); });

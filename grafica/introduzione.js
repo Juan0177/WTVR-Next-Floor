@@ -81,7 +81,7 @@ class Introduzione extends Foglio {
     const nome = p.nomeRegione(this.regione).toUpperCase(), w = this.larga(nome) * 2 + 36, X = Math.floor((F.largo - w) / 2), Y = F.largo > F.alto ? 10 : 46;
     this.scheda(X, Y, w, 40, C.fondo, C.bordoVivo, this.fondo, 2);
     this.testo(X + 18, Y + 9, nome, C.oro, 2);
-    const salta = p.t('grafica.salta'), ls = this.larga(salta) + 28;
+    const salta = p.t('grafica.salta') + (Controller.attivo ? ` (${Controller.nome('menu')})` : ''), ls = this.larga(salta) + 28;
     this.bottone(F.largo - ls - 4, 4, ls, 32, salta, () => this.salta());
     if (!b) return;
 

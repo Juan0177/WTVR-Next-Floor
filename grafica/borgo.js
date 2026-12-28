@@ -225,7 +225,7 @@ class Borgo extends Phaser.Scene {
     if (vivo !== this.vivo) { this.vivo = vivo; this.disegnaComandi(); }
   }
   decidi(ora, resto, camminava) {
-    const verso = this.croce?.verso || this.tasti.find(([, k]) => k.some(t => t.isDown))?.[0];
+    const verso = this.croce?.verso || Controller.verso || this.tasti.find(([, k]) => k.some(t => t.isDown))?.[0];
     if (verso) {
       this.strada = null;
       if (verso !== this.capo.verso) {        // un tocco breve gira soltanto
@@ -481,7 +481,7 @@ class Borgo extends Phaser.Scene {
   async benvenuto() {
     const { squadra } = this.partita;
     if (!squadra.scelta) await this.duetto('inizio');
-    if (!squadra.scelta) await this.dice(this.cosa('aiuto'), () => this.t(this.tocca ? 'aiutoTocco' : 'aiutoTasti'));
+    if (!squadra.scelta) await this.dice(this.cosa('aiuto'), () => (Controller.attivo ? this.t('aiutoController', { conferma: Controller.nome('conferma'), menu: Controller.nome('menu') }) : this.t(this.tocca ? 'aiutoTocco' : 'aiutoTasti')));
   }
   async allaTorre() {
     const { partita: p } = this, { schermate } = p, scelta = p.progressi.ripartenza || R.regioniAperte(p.progressi).length > 1 || p.sotterranei, v = (k, x) => p.t('villaggio.' + k, x);
@@ -550,7 +550,7 @@ class Borgo extends Phaser.Scene {
     d.righe.forEach(({ pulita }, i) => { d.scritte[i].setText(pulita.slice(0, Math.max(0, n))); n -= pulita.length; });
     d.finita = n >= 0;
     if (!d.finita) return;
-    d.righe.forEach(({ parole }, i) => q.sottolinea(d.x, y + 27 + i * 15, parole, (zona, id) => q.tocchi.push({ ...zona, azione: () => this.nota.apri(id, this.partita) })));
+    d.righe.forEach(({ parole }, i) => q.sottolinea(d.x, y + 27 + i * 15, parole, (zona, id) => q.tocchi.push({ ...zona, parola: id, azione: () => this.nota.apri(id, this.partita) })));
     if (d.scelte && d.pagina === d.pagine - 1) {
       const voci = d.scelte.map(s => s()), l = Math.max(...voci.map(v => q.larga(v))) + 40, a = voci.length * 28 + 8, X = x + largo - l, Y = y - a - 4;
       q.scheda(X, Y, l, a, C.fondo, C.testo, q.fondo, 2);
