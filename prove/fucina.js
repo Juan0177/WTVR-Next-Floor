@@ -143,10 +143,10 @@ test('buff della Fucina: ognuno fa quello che dice, anche potenziato', () => {
     assert.equal(x.lui.pvMax - x.lui.pv, Math.round(20 * (1 + 4 * G.caloreDanno * v('tempra').molt)));
     x = con('scorie'); Object.assign(x.n, { pv: 1, calore: 3 }); x.s.nemici.push({ ...x.n, id: 'altro', pv: 5000, calore: 0 }); tocca(x.s, 'lui');
     R.esegui(x.s, 'fendente', x.n.id);
-    assert.equal(5000 - x.s.nemici[1].pv, 3 * v('scorie').danno);
+    assert.equal(5000 - x.s.nemici[1].pv, 3 * R.valoriBuff(x.s, 'scorie').danno);
     x = con('vapore'); x.n.calore = 3; x.chierica.pv = 10; tocca(x.s, 'lei');
     R.esegui(x.s, 'frecciaGelida', x.n.id);
-    assert.equal(x.chierica.pv, 10 + 2 * v('vapore').cura);
+    assert.equal(x.chierica.pv, 10 + 2 * R.valoriBuff(x.s, 'vapore').cura);
     x = con('cuoreArdente'); x.n.calore = 4; x.s.energia = 0;
     ancora(x.s, x.n);
     assert.equal(x.s.energia, G.energiaColpoSubito + v('cuoreArdente').energia);
@@ -175,7 +175,7 @@ test('offerte: i buff della Fucina escono solo lì e più spesso degli altri', (
 test('intenzioni esatte in run intere nella Fucina', () => {
   let colpi = 0, aTutti = 0, cadute = 0, caldi = 0, scudi = 0;
   for (let seme = 0; seme < 200; seme++) {
-    const s = R.nuovaRun(seme, progressi({ nodi: seme % 2 ? Object.keys(DATI.nodi) : [] }), false, 'fucina');
+    const s = R.nuovaRun(seme, progressi({ nodi: seme % 2 ? Object.keys(DATI.nodi) : [], gear: { spada: 3, corazza: 3, arco: 3, mantello: 3, bastone: 3, veste: 3 } }), false, 'fucina');
     if (seme % 4 === 0) s.buff.push('fusione', 'incendio', 'piuCritico');
     if (seme % 5 === 0) s.buff.push('secondaVita');
     for (let i = 0; s.fase !== 'sconfitta' && s.fase !== 'vittoria'; i++) {

@@ -270,7 +270,13 @@ test('salvataggio della versione 3: non si perde nulla, la run riprende in tre e
   for (const [e, equip] of Object.entries(vecchio.progressi.equip)) assert.deepEqual(p.equip[e], equip);
   assert.equal(p.tank, null);
   assert.deepEqual([run.piano, run.eroi.length, R.puntiMassimi(run)], [vecchio.run.piano, 3, 4 + run.buff.includes('piuPunti')]);
-  for (const [i, e] of vecchio.run.eroi.entries()) for (const k of Object.keys(e)) assert.deepEqual(run.eroi[i][k], e[k]);
+  // vita, attacco e bonus del gear passano ai numeri nuovi, con la stessa parte di vita; il resto è come prima
+  const nuovi = ['pv', 'pvMax', 'attacco', 'curaLuce', 'scudoMassimo'];
+  for (const [i, e] of vecchio.run.eroi.entries()) {
+    for (const k of Object.keys(e)) if (!nuovi.includes(k)) assert.deepEqual(run.eroi[i][k], e[k]);
+    assert.ok(Math.abs(run.eroi[i].pv / run.eroi[i].pvMax - e.pv / e.pvMax) < 0.01);
+    assert.equal(run.eroi[i].attacco, R.statistiche(p, e.id).attacco);
+  }
   assert.equal(R.reclutaInArrivo(p), 'pietra');
   assert.ok(R.accogli(p, 'pietra'));
   const dopo = R.leggiSalvataggio(R.scriviSalvataggio(p, {}, run));
