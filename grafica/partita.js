@@ -214,7 +214,8 @@ class Partita {
     const mirabile = mossaDi(mossa).bersaglio === 'alleato', validi = R.bersagliValidi(this.stato, mossa), schegge = [...R.rimbalzo(this.stato, mossa, validi), ...R.riverberoPrevisto(this.stato, mossa, validi)];
     if (schegge.length) return new Map(schegge.map(x => [x.id, { mirabile: false, male: true, testo: this.t('ui.schegge', x) }]));   // il vetro le rimanda a chi colpisce, uno scudo di luce a tutti
     return new Map(R.previstoAlleati(this.stato, mossa).map(x => [x.id, { mirabile,
-      testo: x.percento ? this.t('ui.benedice', x) : x.cura || x.scudo ? this.t(!x.scudo ? 'ui.soloCura' : x.cura ? 'ui.curaScudo' : 'ui.soloScudo', x) : '' }]));
+      testo: x.percento ? this.t('ui.benedice', x) : x.cura || x.scudo ? this.t(!x.scudo ? 'ui.soloCura' : x.cura ? 'ui.curaScudo' : 'ui.soloScudo', x) : '',
+      breve: x.percento ? `+${x.percento}%` : x.cura && x.scudo ? `+${x.cura} +${x.scudo}` : '' }]));   // per le schede strette: il testo intero è sopra al personaggio
   }
 
   invita() {
