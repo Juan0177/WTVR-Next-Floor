@@ -481,6 +481,7 @@ class Pannello extends Mattoni {
     if (u.lastre) stati.push([p.t('stati.vetro', { lastre: u.lastre }), 0x2f6f8a]);
     if (u.scudo) stati.push([p.t('stati.cupola', { scudo: u.scudo }), 0x8a6420]);
     if (u.esposto) stati.push([p.t('stati.esposto'), 0x9a3f5a]);
+    if (u.certo) stati.push([p.t('stati.certo'), 0x9a3f5a]);
     if (u.inCarica) stati.push([p.t('stati.carico'), 0x7a3f86]);
     if (barre) stati.push([p.t('stati.barra', { barra: u.barra, barre }), 0x8e2f2a]);
     else if (u.faseDue) stati.push([p.t('stati.fase2'), 0x8e2f2a]);
