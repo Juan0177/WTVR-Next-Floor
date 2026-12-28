@@ -292,7 +292,7 @@ test('salvataggio della versione 4: progressi intatti e la run in corso riprende
   const vecchio = JSON.parse(V4), letto = R.leggiSalvataggio(V4);
   assert.equal(vecchio.versione, 4);
   assert.ok(letto.convertito && letto.run);
-  assert.deepEqual([letto.progressi.oro, letto.progressi.essenza, letto.progressi.healer, letto.progressi.tank, letto.progressi.nodi], [210, 35, 'chierica', 'pietra', ['marchioDoppio']]);
+  assert.deepEqual([letto.progressi.oro, letto.progressi.essenza, letto.progressi.healer, letto.progressi.tank, letto.progressi.nodi], [210, 35 + DATI.nodi.marchioDoppio.costo, 'chierica', 'pietra', []]);
   assert.equal(letto.progressi.completate.arena, 0);
   assert.ok(R.regioneAperta(letto.progressi, 'arena'));
   const s = letto.run;

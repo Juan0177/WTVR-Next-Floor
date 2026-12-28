@@ -205,7 +205,7 @@ test('salvataggio della versione 2: progressi, ripartenza e run in corso diventa
   const vecchio = JSON.parse(V2), letto = R.leggiSalvataggio(V2);
   assert.equal(vecchio.versione, 2);
   assert.ok(letto.convertito && letto.run);
-  assert.deepEqual([letto.progressi.oro, letto.progressi.essenza, letto.progressi.healer], [vecchio.progressi.oro, vecchio.progressi.essenza, 'chierica']);
+  assert.deepEqual([letto.progressi.oro, letto.progressi.essenza, letto.progressi.healer], [vecchio.progressi.oro, vecchio.progressi.essenza + R.valoreNodi(vecchio.progressi), 'chierica']);
   assert.deepEqual(letto.progressi.completate, { ...R.nuoviProgressi().completate, cripta: 1 });
   assert.equal(letto.progressi.ripartenza.regione, 'cripta');
   assert.deepEqual([letto.run.regione, letto.run.piano, letto.run.buff], ['cripta', 6, vecchio.run.buff]);

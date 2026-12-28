@@ -365,6 +365,7 @@ const DATI = {
   // Una regione è una run di 10 piani. dopo: si apre completando quella regione. capo: il boss dell'ultimo piano.
   // oroPiani: oro a fine piano, dal piano 1 al 10. oroOndata: oro della prima ondata nei Sotterranei.
   // A ogni piano esce a caso uno dei gruppi: 3 nemici al massimo, 4 dalla regione in cui si entra in cinque.
+  // forza: di quanto moltiplicare vita e danni di tutti i nemici di qui, sopra a quelli del loro gruppo.
   // livelloMassimo: fin dove si sale di livello qui. fissi: quanto valgono in più qui il fuoco, i danni e le cure dei buff, che le armi non rinforzano.
   // vita e danno moltiplicano i valori base di tutti i nemici del gruppo. torre: quanto in più valgono in quel piano salendo la torre, non nei Sotterranei. pubblico: c'è il favore, e un gruppo può dire da quanto parte
   regioni: {
@@ -433,7 +434,7 @@ const DATI = {
     },
     // Si affronta con la Sacerdotessa. Meccanica: il calore, che cresce da solo e che Freccia gelida abbassa
     fucina: {
-      dopo: 'cripta', capo: 'colosso', livelloMassimo: 5, fissi: 2, colore: '#8c3a26', oroOndata: 14, oroPiani: [8, 9, 10, 11, 20, 12, 13, 14, 0, 40],
+      dopo: 'cripta', forza: { vita: 1.12, danno: 1.12 }, capo: 'colosso', livelloMassimo: 5, fissi: 2, colore: '#8c3a26', oroOndata: 14, oroPiani: [8, 9, 10, 11, 20, 12, 13, 14, 0, 40],
       piani: [
         { gruppi: [
           { nemici: ['automa', 'scintilla'],               vita: 1.84, danno: 1.5 },
@@ -488,7 +489,7 @@ const DATI = {
     },
     // Si affronta con il Guardiano di pietra. Meccanica: il favore del pubblico, che premia le combo e punisce chi si ripete
     arena: {
-      dopo: 'fucina', capo: 'campionessa', livelloMassimo: 10, fissi: 4, colore: '#a8752a', pubblico: true, oroOndata: 20, oroPiani: [12, 13, 14, 16, 30, 17, 18, 20, 0, 55],
+      dopo: 'fucina', forza: { vita: 1.12, danno: 1.12 }, capo: 'campionessa', livelloMassimo: 10, fissi: 4, colore: '#a8752a', pubblico: true, oroOndata: 20, oroPiani: [12, 13, 14, 16, 30, 17, 18, 20, 0, 55],
       piani: [
         { gruppi: [
           { nemici: ['gladiatore', 'araldo'],                           vita: 2.4, danno: 1.7 },
@@ -543,7 +544,7 @@ const DATI = {
     },
     // Si affronta dopo la forgia. Meccanica: il vetro addosso ai nemici, che solo i critici rompono
     castello: {
-      dopo: 'arena', capo: 'regina', livelloMassimo: 10, fissi: 4, colore: '#3f7fae', oroOndata: 22, oroPiani: [16, 17, 18, 20, 40, 22, 23, 25, 0, 70],
+      dopo: 'arena', forza: { vita: 1.12, danno: 1.12 }, capo: 'regina', livelloMassimo: 10, fissi: 4, colore: '#3f7fae', oroOndata: 22, oroPiani: [16, 17, 18, 20, 40, 22, 23, 25, 0, 70],
       piani: [
         { gruppi: [
           { nemici: ['paggio', 'paggio'],                          vita: 2.4, danno: 2.2 },
@@ -598,7 +599,7 @@ const DATI = {
     },
     // Meccanica: gli scudi, che cedono solo a una mossa sola, e un guardiano da finire con un colpo enorme
     osservatorio: {
-      dopo: 'castello', capo: 'astronoma', strade: true, livelloMassimo: 15, fissi: 10, colore: '#b8862a', oroOndata: 36, oroPiani: [20, 21, 22, 25, 50, 27, 28, 31, 0, 85],
+      dopo: 'castello', forza: { vita: 1.12, danno: 1.12 }, capo: 'astronoma', strade: true, livelloMassimo: 15, fissi: 10, colore: '#b8862a', oroOndata: 36, oroPiani: [20, 21, 22, 25, 50, 27, 28, 31, 0, 85],
       piani: [
         { gruppi: [
           { nemici: ['apprendista', 'apprendista', 'apprendista'],               vita: 1.7, danno: 1.9 },
@@ -653,7 +654,7 @@ const DATI = {
     },
     // camerino: i piani prima dei quali si possono cambiare gli effetti dei critici
     teatro: {
-      dopo: 'osservatorio', capo: 'impresario', livelloMassimo: 20, fissi: 25, colore: '#c0953a', oroOndata: 40, oroPiani: [32, 34, 36, 40, 80, 44, 46, 50, 0, 140],
+      dopo: 'osservatorio', forza: { vita: 1.12, danno: 1.12 }, capo: 'impresario', livelloMassimo: 20, fissi: 25, colore: '#c0953a', oroOndata: 40, oroPiani: [32, 34, 36, 40, 80, 44, 46, 50, 0, 140],
       camerino: [4, 7, 10],
       piani: [
         { gruppi: [
@@ -1088,8 +1089,8 @@ const DATI = {
   albero: {
     costo: [2, 2, 3, 4, 5, 6, 7, 8],
     valori: [
-      { attacco: 0.04, vita: 0.04, critico: 0.01, dannoCritico: 0.04, cure: 0.04 },
-      { attacco: 0.04, vita: 0.04, critico: 0.01, dannoCritico: 0.04, cure: 0.04 },
+      { attacco: 0.03, vita: 0.02, critico: 0.01, dannoCritico: 0.02, cure: 0.03 },
+      { attacco: 0.03, vita: 0.02, critico: 0.01, dannoCritico: 0.02, cure: 0.03 },
       { attacco: 0.02, vita: 0.02, critico: 0.01, dannoCritico: 0.02, cure: 0.02 },
       { attacco: 0.01, vita: 0.02, critico: 0.01, dannoCritico: 0.02, cure: 0.02 },
     ],
@@ -2319,8 +2320,8 @@ function creaRegole(D) {
     const { gruppi, torre } = pianoAttuale(s), g = gruppi[s.gruppo], giri = s.ondata - 1;
     if (s.tomba === PROVA) return { ...g, nemici: D.strega.prova.capi, ...s.misura[capoDi(tipo)] };
     if (s.tomba) return { ...g, ...s.misura };
-    if (!s.ondata && torre) return { ...g, vita: g.vita * torre.vita, danno: g.danno * torre.danno };
-    return giri > 0 ? { ...g, vita: g.vita * D.ondate.vita ** giri, danno: g.danno * D.ondate.danno ** giri } : g;
+    const { vita, danno } = D.regioni[s.regione].forza || { vita: 1, danno: 1 }, piu = !s.ondata ? torre : giri > 0 && { vita: D.ondate.vita ** giri, danno: D.ondate.danno ** giri };
+    return { ...g, vita: g.vita * vita * (piu ? piu.vita : 1), danno: g.danno * danno * (piu ? piu.danno : 1) };
   }
   // La prova della strega: al posto di una tomba ci sono due boss, ognuno con la sua misura. Chi viene evocato ha quella di chi lo evoca
   const PROVA = 'strega';

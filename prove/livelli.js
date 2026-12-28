@@ -136,7 +136,7 @@ test('salvataggio della versione 5: il vecchio livello 3 diventa il 4, chi ha fi
   const vecchio = JSON.parse(V5), letto = R.leggiSalvataggio(V5), { progressi: p, run } = letto;
   assert.equal(vecchio.versione, 5);
   assert.ok(letto.convertito && run);
-  assert.deepEqual([p.oro, p.nodi, p.equip.lui], [vecchio.progressi.oro, vecchio.progressi.nodi, vecchio.progressi.equip.lui]);
+  assert.deepEqual([p.oro, p.nodi, p.equip.lui], [vecchio.progressi.oro, [], vecchio.progressi.equip.lui]);
   assert.deepEqual([p.gear.spada, p.gear.corazza, p.gear.arco, p.gear.mantello, p.gear.zannaRe], [4, 2, 4, 1, 1]);
   assert.deepEqual([R.livelloParty(p), run.livello, run.esperienza, run.saliti], [5, 5, p.esperienza, 0]);
   for (const [i, e] of vecchio.run.eroi.entries()) {
