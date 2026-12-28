@@ -453,12 +453,12 @@ const ASPETTO = {
   // diversi: su Nintendo A sta a destra. marche: come si riconoscono dal nome. levetta: quanto va spinta; ripete: millisecondi prima di ripetere una direzione, e tra una volta e l'altra;
   // scorre: pixel per fotogramma con la levetta destra; attesa: quanto si aspetta un pulsante nuovo; avviso: quanto resta un messaggio; quiete: appena si apre una pagina la conferma non vale per un momento
   controller: {
-    predefiniti: { conferma: 0, annulla: 1, ulti: 2, spiega: 3, prima: 4, dopo: 5, veloce: 6, auto: 7, menu: 9, su: 12, giu: 13, sinistra: 14, destra: 15 },
+    predefiniti: { conferma: 0, annulla: 1, ulti: 2, spiega: 3, prima: 4, dopo: 5, veloce: 6, auto: 7, legenda: 8, menu: 9, su: 12, giu: 13, sinistra: 14, destra: 15 },
     diversi: { nintendo: { conferma: 1, annulla: 0 } },
     marche: { playstation: /054c|dualshock|dualsense|playstation/i, nintendo: /057e|nintendo|switch|joy-con|pro controller/i },
     levetta: 0.5, ripete: [380, 130], scorre: 6, attesa: 8000, avviso: 6000, quiete: 400,
     // Lo scontro da tastiera: le mosse da sinistra a destra, le ulti a partire da quella di John e Jane, e un tasto per ogni altra azione
-    tastiera: { mosse: '123', ulti: 'qwer', azioni: { ArrowUp: 'su', ArrowDown: 'giu', ArrowLeft: 'sinistra', ArrowRight: 'destra', Enter: 'conferma', ' ': 'conferma', Escape: 'annulla', x: 'veloce', a: 'auto', b: 'menu', i: 'spiega' } },
+    tastiera: { mosse: '123', ulti: 'qwer', azioni: { ArrowUp: 'su', ArrowDown: 'giu', ArrowLeft: 'sinistra', ArrowRight: 'destra', Enter: 'conferma', ' ': 'conferma', Escape: 'annulla', x: 'veloce', a: 'auto', b: 'menu', i: 'spiega', l: 'legenda' } },
     // I tasti che su un controller sono un disegno e non una lettera
     segni: { playstation: {
       0: ['#.......#', '##.....##', '.##...##.', '..##.##..', '...###...', '..##.##..', '.##...##.', '##.....##', '#.......#'],
