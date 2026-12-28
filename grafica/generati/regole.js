@@ -711,7 +711,7 @@ const DATI = {
   // nodi: anche lo skill tree conta. Con tanta essenza spesa nei rami della squadra ("quanta") i colpi dell'ombra fanno "piu" danno in più, con meno in proporzione
   // premio: parte di "essenzaCapi" che dà la prima volta che la si batte, e poi ogni altra volta
   cimitero: {
-    dopo: 'fucina', premio: { prima: 0.5, poi: 0.2 }, nodi: { quanta: 600, piu: 0.6 },
+    dopo: 'fucina', premio: { prima: 0.5, poi: 0.2 }, nodi: { quanta: 600, piu: 0.6 }, quinto: 0.3,   // quinto: danno in più contro chi entra in cinque, dove i colpi si dividono su più persone
     ombre: {
       guardiano:   { vita: 16, danno: 0.54 },
       re:          { vita: 18, danno: 0.51 },
@@ -2070,8 +2070,8 @@ function creaRegole(D) {
   function misuraOmbra(s, tipo) {
     const colpi = s.eroi.reduce((t, e) => t + e.attacco * (1 + Math.min(1, probCritico(s, e)) * (moltCritico(s, e) - 1)), 0), vita = s.eroi.reduce((t, e) => t + e.pvMax, 0) / s.eroi.length;
     const spesa = s.nodi.filter(id => D.nodi[id].ramo === 'coppia' || s.eroi.some(e => e.id === D.nodi[id].ramo)).reduce((t, id) => t + D.nodi[id].costo, 0);
-    const { ombre: { [tipo]: o }, nodi } = D.cimitero, d = D.nemici[tipo];
-    return { vita: o.vita * colpi / d.vita, danno: o.danno * (1 + nodi.piu * Math.min(1, spesa / nodi.quanta)) * vita / d.attacco };
+    const { ombre: { [tipo]: o }, nodi, quinto } = D.cimitero, d = D.nemici[tipo], tanti = s.eroi.length > G.partyMassimo ? 1 + quinto : 1;
+    return { vita: o.vita * colpi / d.vita, danno: o.danno * tanti * (1 + nodi.piu * Math.min(1, spesa / nodi.quanta)) * vita / d.attacco };
   }
   const curaNemico = (s, a) => Math.round(a.cura * (s.misura?.vita ?? 1));
   const cimiteroAperto = p => p.completate[D.cimitero.dopo] > 0;

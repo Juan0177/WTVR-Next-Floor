@@ -348,13 +348,13 @@ class Pannello extends Mattoni {
     const scelta = p.scelta === id || p.ultiChiesta === id, { grande: [x, y, l, a], piccoli } = this.postiUlti(), basso = a < 60;
     this.scheda(x, y, l, a, C.spento, scelta || (pronta && this.pulsa) ? C.bordoVivo : C.bordo, this.fondo, scelta || pronta ? 2 : 1);
     // Il tasto alto si riempie dal basso, quello largo da sinistra
-    const parte = Math.min(1, p.energia / serve), disteso = l > a * 3 && l > 180, stretto = l < 240, bordo = stretto ? 6 : 10, alta = Math.round((a - 4) * parte);
+    const danno = String(R.valoriUlti(p.stato, id).danno || ''), carica = piena ? p.t('ui.ultiPronta') : `${p.energia}/${serve}`;   // Ora o mai più non colpisce nessuno
+    const intero = p.nomeMossa(id), corto = TESTI[p.lingua].ulti[id].breve || intero, stretto = l < 240, bordo = stretto ? 6 : 10, accanto = l - 2 * bordo - 26 - this.larga(danno) - this.larga(carica);
+    const parte = Math.min(1, p.energia / serve), disteso = l > a * 3 && l > 180 && this.larga(corto) <= accanto, alta = Math.round((a - 4) * parte);   // su una riga sola se ci sta tutto
     this.fondo.fillStyle(piena ? C.energiaPiena : C.energia);
     if (disteso) this.fondo.fillRect(x + 2, y + 2, Math.round((l - 4) * parte), a - 4);
     else this.fondo.fillRect(x + 2, y + a - 2 - alta, l - 4, alta);
-    const danno = String(R.valoriUlti(p.stato, id).danno || '');   // Ora o mai più non colpisce nessuno
-    const carica = piena ? p.t('ui.ultiPronta') : `${p.energia}/${serve}`, resta = l - 2 * bordo - (disteso ? 26 + this.larga(danno) + this.larga(carica) : 0);
-    const intero = p.nomeMossa(id), nome = this.larga(intero) <= resta ? intero : TESTI[p.lingua].ulti[id].breve || intero;
+    const nome = this.larga(intero) <= (disteso ? accanto : l - 2 * bordo) ? intero : corto;
     const centro = (t, yy) => this.testo(x + Math.floor((l - this.larga(t)) / 2), yy, t);
     if (disteso) { this.testo(x + bordo, y + 15, nome); this.testo(x + l - bordo - this.larga(carica), y + 15, carica); }
     else { centro(nome, y + (basso ? 6 : 9)); if (!basso) centro(carica, y + 53); }
@@ -513,9 +513,10 @@ class Pannello extends Mattoni {
     const p = this.partita, C = ASPETTO.colori, F = this.scena.formato, i = p.previsioni[n.id];
     if (!i) return;
     const danni = (i.colpi || []).map(c => c.danno), minimo = Math.min(...danni), massimo = Math.max(...danni);
+    const stretti = R.vivi(p.stato.nemici).length > 3;   // con quattro nemici solo l'essenziale: altrimenti un'intenzione copre l'altra
     const a = chi => p.t('ui.aChi', { chi: p.nome(chi) }), righe = [[p.nomeAzione(i.azione, i.chi, i.tipo === 'cura' && i.bersaglio), C.testo]];
     if (i.tipo === 'colpo') righe.push([i.tutti ? `−${minimo === massimo ? massimo : `${minimo}/${massimo}`} ${p.t('ui.aTutti')}`   // dal colpo più leggero al più forte
-      : `−${i.danno} ${a(i.bersaglio)}${i.assorbito ? ' ' + p.t('ui.scudo', { assorbito: i.assorbito }) : ''}`, C.male]);
+      : `−${i.danno} ${a(i.bersaglio)}${i.assorbito && !stretti ? ' ' + p.t('ui.scudo', { assorbito: i.assorbito }) : ''}`, C.male]);
     else if (i.tipo === 'carica') righe.push([`${p.t('ui.poi')} −${i.dannoDopo} ${i.tutti ? p.t('ui.aTutti') : a(i.bersaglio)}`, C.male]);
     else if (i.tipo === 'scalda') righe.push([p.t('ui.calorePiu', { livelli: i.scalda }), C.calore]);
     else if (i.tipo === 'salda') righe.push(i.cupola ? [p.t(i.tutti ? 'ui.alzaTutti' : 'ui.alzaSe'), C.oro] : [p.t(i.tutti ? 'ui.saldaTutti' : 'ui.saldaSe', { lastre: i.lastre }), C.scudo]);
@@ -532,7 +533,7 @@ class Pannello extends Mattoni {
     if (i.sfoga) righe.push([p.t('ui.sfoga'), C.calore]);
     if (i.riflesso) righe.push([p.t('grafica.riflette', { danno: i.riflesso }), C.scudo]);
     if (i.para) righe.push([p.t('ui.para', { chi: p.nome(R.parante(p.stato).id) }), C.intesa]);
-    if (i.alPostoDi) righe.push([p.t('ui.protegge', { chi: p.nome(i.alPostoDi) }), C.tenue]);
+    if (i.alPostoDi && !stretti) righe.push([p.t('ui.protegge', { chi: p.nome(i.alPostoDi) }), C.tenue]);
     const l = Math.max(...righe.map(r => this.larga(r[0]) + (r[2] ? this.largaFreccia(r[2]) + 5 : 0))) + 28, h = righe.length * 13 + 5;
 
     const [sinistra, destra] = this.bordi(), { x: cx, y: cy } = attore.casa, cima = F.inquadra[1] + F.cima + (F.cima ? (R.conPubblico(p.stato) ? 30 : 4) : 38);
