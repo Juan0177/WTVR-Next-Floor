@@ -246,7 +246,7 @@ test('nodi della Sacerdotessa: Pronto soccorso, Luce diffusa, Fede salda', () =>
 });
 
 test('buff della Sacerdotessa: escono solo con lei nel party', () => {
-  const suoi = Object.keys(DATI.buff).filter(id => DATI.buff[id].per === 'chierica');
+  const suoi = Object.keys(DATI.buff).filter(id => DATI.buff[id].per === 'chierica' && !DATI.buff[id].regione);
   assert.equal(suoi.length, 3);
   for (const sola of [true, false]) {
     const usciti = new Set();
@@ -378,7 +378,10 @@ test('salvataggio della versione 1: convertito senza perdere nulla', () => {
   assert.equal(vecchio.versione, 1);
   assert.equal(letto.convertito, true);
   assert.deepEqual(letto.altro, { lingua: vecchio.lingua, squadra: vecchio.squadra });
-  for (const k of ['oro', 'essenza', 'nodi', 'vinti', 'ripartenza']) assert.deepEqual(letto.progressi[k], vecchio.progressi[k]);
+  for (const k of ['oro', 'essenza', 'nodi']) assert.deepEqual(letto.progressi[k], vecchio.progressi[k]);
+  assert.deepEqual(letto.progressi.vinti, { ...vecchio.progressi.vinti, giardiniere: 0, regina: 0 });
+  assert.deepEqual(letto.progressi.ripartenza, { regione: 'cripta', ...vecchio.progressi.ripartenza });
+  assert.deepEqual(letto.progressi.completate, { cripta: 1, giardino: 0 });
   for (const [id, l] of Object.entries(vecchio.progressi.gear)) assert.equal(letto.progressi.gear[id], l);
   for (const e of ['lui', 'lei']) assert.deepEqual(letto.progressi.equip[e], vecchio.progressi.equip[e]);
   assert.equal(R.reclutaInArrivo(letto.progressi), 'chierica', 'ha già battuto il Re: la riceve subito');
@@ -389,7 +392,7 @@ test('salvataggio della versione 1: convertito senza perdere nulla', () => {
   assert.deepEqual(ancora, { progressi: letto.progressi, altro: letto.altro, run: null });
   const senzaRe = JSON.parse(V1); senzaRe.progressi.vinti.re = 0;
   assert.equal(R.reclutaInArrivo(R.leggiSalvataggio(JSON.stringify(senzaRe)).progressi), null);
-  for (const rovina of [o => { o.versione = 0; }, o => { o.versione = 3; }, o => { delete o.versione; }, o => { delete o.progressi.equip; }, o => { o.progressi.oro = -1; }]) {
+  for (const rovina of [o => { o.versione = 0; }, o => { o.versione = 99; }, o => { delete o.versione; }, o => { delete o.progressi.equip; }, o => { o.progressi.oro = -1; }]) {
     const o = JSON.parse(V1); rovina(o);
     assert.equal(R.leggiSalvataggio(JSON.stringify(o)), null);
   }
@@ -397,14 +400,16 @@ test('salvataggio della versione 1: convertito senza perdere nulla', () => {
 
 test('run in corso: quella della versione 1 riprende in due, anche dopo l\'arrivo della Sacerdotessa; quella in tre resta in tre', () => {
   const p = progressi({ sola: true });
-  p.vinti.re = p.gear.zannaRe = 1;
+  p.vinti.re = p.gear.zannaRe = p.completate.cripta = 1;
   const s = R.iniziaRun(p, 4);
   while (s.fase !== 'azione') R.avanza(s);
   const vecchio = JSON.parse(R.scriviSalvataggio(p, {}, s));
   vecchio.versione = 1;
   delete vecchio.progressi.reclute; delete vecchio.progressi.healer; delete vecchio.progressi.equip.chierica;
   for (const id of ['bastone', 'veste']) delete vecchio.progressi.gear[id];
-  for (const e of vecchio.run.eroi) for (const k of ['scudo', 'benedetto', 'curaLuce', 'scudoMassimo']) delete e[k];
+  for (const x of [vecchio.progressi, vecchio.run]) { delete x.completate; for (const id of ['giardiniere', 'regina']) delete x.vinti[id]; }
+  delete vecchio.run.regione;
+  for (const e of vecchio.run.eroi) for (const k of ['veleno', 'scudo', 'benedetto', 'curaLuce', 'scudoMassimo']) delete e[k];
   const letto = R.leggiSalvataggio(JSON.stringify(vecchio));
   assert.deepEqual(letto.run, s);
   assert.ok(R.accogli(letto.progressi, 'chierica'));
