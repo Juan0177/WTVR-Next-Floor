@@ -14,7 +14,7 @@ Scarica il repo e apri `prototipo/index.html` con un browser. Non serve installa
 
 I progressi si salvano da soli nel browser. Anche la run in corso: chiudendo la pagina, la si riprende dal villaggio nel punto in cui era.
 
-Finita la seconda regione il villaggio cresce e il negozio vende il terzo livello di armi e armature.
+Finita la seconda regione il villaggio cresce e il negozio vende il terzo livello di armi e armature. Ogni pezzo si potenzia un livello alla volta, senza saltarne.
 
 Dal villaggio si possono anche salvare i progressi in un file e ricaricarli, per tenerli su Google Drive o portarli su un altro dispositivo. Il file contiene lo stesso testo salvato dal browser.
 
