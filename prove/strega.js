@@ -11,7 +11,7 @@ function progressi(tratti = [], nodi = conPrecedenti('primaTu')) {
   const p = R.nuoviProgressi();
   for (const id of ['cripta', 'fucina', 'arena', 'castello']) p.completate[id] = 1;
   for (const id of Object.keys(p.vinti)) p.vinti[id] = 1;
-  return Object.assign(p, { reclute: [...RECLUTE], provaVinta: true, lacrime: Object.fromEntries(Object.keys(p.lacrime).map(id => [id, 50])), tratti: [...tratti], nodi: [...nodi] });
+  return Object.assign(p, { reclute: [...RECLUTE], prove: 3, lacrime: Object.fromEntries(Object.keys(p.lacrime).map(id => [id, 50])), tratti: [...tratti], nodi: [...nodi] });
 }
 // Uno scontro in cui tocca a "chi", con quei compagni e un solo nemico che regge ogni colpo (di più con "quanti")
 function scontro(chi, compagni, tratti, { nodi, quanti = 1, seme = 1 } = {}) {
@@ -205,7 +205,7 @@ test('la luce della maledizione c\'è sia al buio sia di giorno', () => {
 });
 
 // --- La prova: Re e Colosso insieme, prima di poter svegliare qualcosa ---
-const senzaProva = () => Object.assign(progressi(), { provaVinta: false });
+const senzaProva = () => Object.assign(progressi(), { prove: 0 });
 function finisci(s, vinta) {
   for (let i = 0; !['uscita', 'sconfitta'].includes(s.fase) && i < 3000; i++) {
     for (const e of s.eroi) if (e.pv > 0) e.pv = vinta ? e.pvMax : 1;
@@ -242,7 +242,7 @@ test('vinta apre i tratti e non dà altro, persa non toglie nulla, e una volta b
   const s = R.iniziaOmbra(p, 1, R.PROVA);
   assert.equal(finisci(s, true), 'uscita');
   R.incassa(p, s);
-  assert.deepEqual(p, { ...prima, provaVinta: true });
+  assert.deepEqual(p, { ...prima, prove: 1 });
   assert.equal(R.bloccoTratto(p, 'seteBattaglia'), null);
   assert.equal(R.iniziaOmbra(p, 1, R.PROVA), null);
   const chiusa = senzaProva();
@@ -261,15 +261,58 @@ test('la prova si salva e si riprende a metà; rovinata no, e un salvataggio del
   }
   const vecchio = JSON.parse(R.scriviSalvataggio(progressi(['seteBattaglia']), {}, R.iniziaRun(progressi(), 4, false, 'cripta')));
   vecchio.versione = 18;
-  delete vecchio.progressi.provaVinta; delete vecchio.run.provaVinta;
+  delete vecchio.progressi.prove; delete vecchio.run.prove;
   const letto = R.leggiSalvataggio(JSON.stringify(vecchio));
   assert.ok(letto.run);
-  assert.deepEqual([letto.progressi.provaVinta, letto.progressi.tratti], [false, ['seteBattaglia']]);
+  assert.deepEqual([letto.progressi.prove, letto.progressi.tratti], [0, ['seteBattaglia']]);
+});
+// Una torre finta in cui le regioni delle prove esistono già: quelle che mancano sono copie dell'ultima
+function conTutte() {
+  const D = copia(DATI), id = Object.keys(D.regioni), serve = D.strega.prova.livelli.at(-1).regione;
+  for (let i = id.length; i < serve; i++) D.regioni['finta' + i] = { ...copia(D.regioni[id.at(-1)]), dopo: Object.keys(D.regioni).at(-1) };
+  return { Q: creaRegole(D), regioni: Object.keys(D.regioni) };
+}
+test('ogni difficoltà si apre finita la sua regione, e sveglia solo i tratti del suo livello', () => {
+  const { livelli } = DATI.strega.prova, { Q, regioni } = conTutte(), p = Q.nuoviProgressi(), [uno, due, tre] = Q.trattiDi('lui');
+  assert.equal(livelli.length, DATI.strega.prezzi.length);
+  assert.equal(regioni[livelli[0].regione - 1], DATI.strega.dopo, 'la prima si apre insieme alla casa');
+  for (const id of Object.keys(p.vinti)) p.vinti[id] = 1;
+  Object.assign(p, { reclute: [...RECLUTE], lacrime: Object.fromEntries(Object.keys(p.lacrime).map(id => [id, 50])) });
+  [uno, due, tre].forEach((id, i) => {
+    regioni.slice(0, livelli[i].regione - 1).forEach(r => { p.completate[r] = 1; });
+    assert.equal(Q.bloccoTratto(p, id), i ? 'zona' : 'chiusa');
+    assert.equal(Q.iniziaOmbra(p, 1, Q.PROVA), null, 'chiusa fino alla sua regione');
+    p.completate[regioni[livelli[i].regione - 1]] = 1;
+    assert.equal(Q.bloccoTratto(p, id), 'prova');
+    const s = Q.iniziaOmbra(p, 1, Q.PROVA);
+    assert.equal(Q.numeroProva(p, s), i + 1);
+    for (let k = 0; s.fase !== 'uscita' && k < 3000; k++) {
+      for (const e of s.eroi) e.pv = e.pvMax;
+      for (const n of s.nemici) if (n.pv > 0) n.pv = 1;
+      if (s.fase === 'azione') Q.esegui(s, DATI.personaggi[s.attore].skill[0], Q.vivi(s.nemici)[0].id); else Q.avanza(s);
+    }
+    assert.equal(Q.numeroProva(p, s), i + 1, 'anche appena vinta');
+    Q.incassa(p, s); Q.incassa(p, s);
+    assert.equal(p.prove, i + 1);
+    assert.ok(Q.svegliaTratto(p, id), id);
+  });
+  assert.equal(Q.iniziaOmbra(p, 1, Q.PROVA), null, 'finite le prove non ce ne sono altre');
+});
+test('con la torre di oggi si sveglia solo il primo tratto, e chi ne aveva altri riprende le lacrime', () => {
+  const [uno, due, tre] = R.trattiDi('lui'), { prezzi } = DATI.strega, oggi = Object.assign(progressi([uno]), { prove: 1 });
+  assert.equal(R.bloccoTratto(oggi, due), 'zona');
+  const v = JSON.parse(R.scriviSalvataggio(progressi([uno, due, tre, 'pattoSangue']), {}, R.iniziaRun(progressi([uno, due, tre]), 4, false, 'cripta')));
+  v.versione = 21;
+  for (const x of [v.progressi, v.run]) { delete x.prove; x.provaVinta = true; }
+  const { progressi: p, run } = R.leggiSalvataggio(JSON.stringify(v));
+  assert.deepEqual([p.prove, p.tratti, p.lacrime.regina, p.lacrime.re], [1, [uno, 'pattoSangue'], 50 + prezzi[1] + prezzi[2], 50]);
+  assert.deepEqual([run.prove, run.tratti], [1, [uno]]);
 });
 test('la prova ha tutti i suoi testi nelle due lingue, e posti per due boss', () => {
   for (const [lingua, testi] of Object.entries(TESTI)) {
     assert.deepEqual(Object.keys(testi.strega.prova), Object.keys(TESTI.en.strega.prova), lingua);
-    for (const k of ['breve', 'ombra', 'regola', 'senzaBuff', 'uscita', 'uscitaTesto', 'sconfitta', 'sconfittaTesto', 'ritorna', 'riprendiTesto', 'abbandonaTesto', 'inCorso', 'inPalio', 'sfida']) assert.ok(testi.strega.prova[k], `${lingua}: ${k}`);
+    for (const k of ['breve', 'ombra', 'regola', 'senzaBuff', 'uscita', 'uscitaTesto', 'sconfitta', 'sconfittaTesto', 'ritorna', 'riprendiTesto', 'abbandonaTesto', 'inCorso', 'inPalio', 'sfida', 'livello', 'zona', 'prossima']) assert.ok(testi.strega.prova[k], `${lingua}: ${k}`);
+    DATI.strega.prova.livelli.forEach((_, i) => assert.ok(testi.strega.prova.quali[i + 1], `${lingua}: tratto ${i + 1}`));
     assert.equal(testi.grafica.scene.promossi.length, ASPETTO.borgo.scene.promossi.length);
   }
   for (const { minimo, disponi } of Object.values(ASPETTO.formati)) assert.equal(disponi(...minimo).posti.coppia.length, DATI.strega.prova.capi.length);
