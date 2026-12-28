@@ -158,13 +158,13 @@ const DATI = {
   // Si lanciano in qualsiasi momento, anche tra i turni nemici, e non consumano il turno.
   // Quelle senza "di" sono di John e Jane insieme e il danno usa la somma dei loro attacchi: se ne porta una sola, scelta prima della run.
   // La prima c'è sempre, le altre si aprono con un nodo. combinata: colpisce, con il danno in più dell'Intesa, che poi si azzera.
-  // colpiCoppia: i prossimi colpi su ognuno dei due valgono "parte" del danno e i due rispondono con "risposta" del loro attacco. subito: tocca a loro
+  // difesa: i prossimi attacchi nemici valgono "parte" del danno per tutta la squadra, e a ognuno i due rispondono con "risposta" del loro attacco; finché dura la loro energia non sale. subito: tocca a loro
   // di: la ulti è solo di quel personaggio, che la paga con la sua energia. Una a testa, e non si sceglie il bersaglio
   ulti: {
     fuocoIncrociato: { energia: 100, bersaglio: 'nemico', combinata: true, molt: 3.2,
                        soloMarchiati: true, consumaMarchio: true },
     tempesta: { energia: 100, bersaglio: 'tutti', combinata: true, molt: 1.9, marchia: true },
-    schiena:  { energia: 100, bersaglio: 'coppia', colpiCoppia: 2, parte: 0.8, risposta: 0.4 },
+    schiena:  { energia: 100, bersaglio: 'party', difesa: 3, parte: 0.5, risposta: 0.4 },
     adesso:   { energia: 100, bersaglio: 'coppia', subito: true },
     alba:  { di: 'chierica', energia: 100, bersaglio: 'party', curaParte: 0.2, benediceCoppia: true },   // curaParte: della vita massima di ognuno
     frana: { di: 'pietra', energia: 100, bersaglio: 'tutti', molt: 2.5, sbilancia: true, provoca: true },
@@ -930,7 +930,7 @@ const TESTI = {
             fuocoIncrociato: { nome: 'Crossfire', testo: '{danno} damage to a marked enemy, at any time. Uses 1 mark and all Sync.',
                                testoNodo: '{danno} damage to a marked enemy (+{percento}% at full Sync), anytime. Uses 1 mark and all Sync.' },
             tempesta: { nome: 'Steel Storm', breve: 'Storm', testo: '{danno} damage to all enemies, and marks them. No mark needed. Uses all Sync.' },
-            schiena:  { nome: 'Back to Back', breve: 'Back to Back', testo: 'The next {colpi} hits on each of you two deal {percento}% less, and each time you both strike back: {danno} damage.' },
+            schiena:  { nome: 'Back to Back', breve: 'Back to Back', testo: 'For {colpi} enemy attacks the party takes −{percento}% and you two strike back: {danno} damage. No energy meanwhile.' },
             adesso:   { nome: 'Now or Never', testo: '{lui} and {lei} act right away, before anyone else. Sync stays.' },
             alba:  { nome: 'Daybreak', testo: 'Heals everyone for {percento}% of their full health and blesses {lui} and {lei}.' },
             frana: { nome: 'Landslide', testo: '{danno} damage to all, and staggers them. Until his turn he draws single hits and takes {percentoRiduce}% less damage.' },
@@ -1124,7 +1124,7 @@ const TESTI = {
       mora:               { nome: 'Late Fee', testo: 'The Bill returns another +{percento}% damage for the same health lost.' },
       intesaBis:       { nome: 'Encore', testo: 'When their ultimate uses up Sync, {lui} and {lei} keep up to {livelli}.' },
       apreTempesta:    { nome: 'Steel Storm', testo: 'New ultimate for {lui} and {lei}, to pick before a run: it hits all enemies and marks them.' },
-      apreSchiena:     { nome: 'Back to Back', testo: 'New ultimate for {lui} and {lei}, to pick before a run: for a few hits they take less and strike back together.' },
+      apreSchiena:     { nome: 'Back to Back', testo: 'New ultimate for {lui} and {lei}, to pick before a run: it halves the next enemy attacks for the whole party, and the two strike back together.' },
       apreAdesso:      { nome: 'Now or Never', testo: 'New ultimate for {lui} and {lei}, to pick before a run: they both act right away.' },
       dannoCriticoLui:  { nome: 'Crit DMG', testo: '+{percento}% critical damage for {lui}.' },
       criticoSbilancia: { nome: 'Glass Jaw', testo: '{lui}\'s first crit on each enemy staggers it.' },
@@ -1348,7 +1348,7 @@ const TESTI = {
     ulti: { fuocoIncrociato: { nome: 'Fuoco incrociato', testo: '{danno} danni a un marchiato, in qualsiasi momento. Consuma 1 marchio e tutta l\'Intesa.',
                                testoNodo: '{danno} danni a un marchiato (+{percento}% a Intesa piena), sempre. Usa 1 marchio e tutta l\'Intesa.' },
             tempesta: { nome: 'Tempesta d\'acciaio', breve: 'Tempesta', testo: '{danno} danni a tutti i nemici, e li marchia. Non serve un marchio. Consuma tutta l\'Intesa.' },
-            schiena:  { nome: 'Schiena contro schiena', breve: 'Schiena', testo: 'I prossimi {colpi} colpi su ognuno di voi due fanno il {percento}% in meno, e ogni volta rispondete insieme: {danno} danni.' },
+            schiena:  { nome: 'Schiena contro schiena', breve: 'Schiena', testo: 'Per {colpi} attacchi nemici la squadra subisce −{percento}% e voi due rispondete: {danno} danni. Intanto niente energia.' },
             adesso:   { nome: 'Ora o mai più', testo: '{lui} e {lei} agiscono subito, prima di tutti gli altri. L\'Intesa resta.' },
             alba:  { nome: 'Alba', testo: 'Cura tutti del {percento}% della loro vita massima e benedice {lui} e {lei}.' },
             frana: { nome: 'Frana', testo: '{danno} danni a tutti e li sbilancia. Fino al suo turno attira i colpi singoli e subisce il {percentoRiduce}% in meno.' },
@@ -1542,7 +1542,7 @@ const TESTI = {
       mora:               { nome: 'Mora', testo: 'Il conto restituisce un altro +{percento}% danni a parità di vita persa.' },
       intesaBis:       { nome: 'Bis', testo: 'Quando la loro ulti consuma l\'Intesa, a {lui} e {lei} ne restano fino a {livelli} livelli.' },
       apreTempesta:    { nome: 'Tempesta d\'acciaio', testo: 'Nuova ulti per {lui} e {lei}, da scegliere prima della run: colpisce tutti i nemici e li marchia.' },
-      apreSchiena:     { nome: 'Schiena contro schiena', testo: 'Nuova ulti per {lui} e {lei}, da scegliere prima della run: per qualche colpo subiscono meno e rispondono insieme.' },
+      apreSchiena:     { nome: 'Schiena contro schiena', testo: 'Nuova ulti per {lui} e {lei}, da scegliere prima della run: dimezza i prossimi attacchi nemici per tutta la squadra, e i due rispondono insieme.' },
       apreAdesso:      { nome: 'Ora o mai più', testo: 'Nuova ulti per {lui} e {lei}, da scegliere prima della run: agiscono subito tutti e due.' },
       dannoCriticoLui:  { nome: 'Danno critico', testo: '+{percento}% danno critico per {lui}.' },
       criticoSbilancia: { nome: 'Mascella di vetro', testo: 'Il primo critico di {lui} su ogni nemico lo sbilancia.' },
@@ -1848,7 +1848,9 @@ function creaRegole(D) {
     s.punti = Math.max(0, Math.min(puntiMassimi(s), s.punti + quanti));
     if (s.punti !== prima) ev.push({ tipo: 'punti', punti: s.punti });
   }
+  // Quella di John e Jane insieme: non sale finché dura Schiena contro schiena
   function cambiaEnergia(s, ev, quanta) {
+    if (quanta > 0 && inDifesa(s)) return;
     const prima = s.energia;
     s.energia = Math.max(0, Math.min(G.energiaMassima, s.energia + quanta));
     if (s.energia !== prima) ev.push({ tipo: 'energia', energia: s.energia });
@@ -2515,7 +2517,8 @@ function creaRegole(D) {
   // La spalla risponderà a un colpo su questi bersagli? Vale prima che il colpo arrivi
   const risponde = (s, colpiti) => { const e = diRuolo(s, 'spalla'); return !!e && e.pv > 0 && e.fuoriTurno > 0 && colpiti.includes(compagno(s)); };
   const smorza = s => (D.personaggi[compagno(s).id].ruolo === 'tank' ? nodo(s, 'spallaDura', 'smorza', D.skill.agguato.smorza) : D.skill.agguato.smorza);
-  const smorzato = (s, colpiti) => (risponde(s, colpiti) && diRuolo(s, 'spalla').agguato ? 1 - smorza(s) : 1);
+  // Quanto resta di un attacco nemico con Agguato e con Schiena contro schiena
+  const smorzato = (s, colpiti) => (risponde(s, colpiti) && diRuolo(s, 'spalla').agguato ? 1 - smorza(s) : 1) * (inDifesa(s) ? D.ulti.schiena.parte : 1);
   // Il colpo del compagno in Uno-due: il suo attacco base, senza benedizioni e senza guadagnare nulla
   function dannoInsiemeA(s) {
     const c = compagno(s), k = D.skill[D.personaggi[c.id].skill[0]], { insieme, insiemeSenza } = D.skill.unoDue;
@@ -2543,7 +2546,7 @@ function creaRegole(D) {
     if (id !== s.ulti) return 'adesso';
     if (coppia(s).some(e => e.pv <= 0)) return 'aTerra';
     if (k.energia > s.energia) return 'energia';
-    if (k.colpiCoppia && coppia(s).every(e => e.schiena >= k.colpiCoppia)) return 'attivo';
+    if (k.difesa && inDifesa(s)) return 'attivo';
     if (k.subito && coppia(s).every(e => (e.id === s.attore ? e.ancora : e.attesa <= EPS))) return 'attivo';
     if (!bersagliValidi(s, id).length) return 'marchio';
     return null;
@@ -2704,7 +2707,7 @@ function creaRegole(D) {
       }
       if (bersagli.some(b => b.pv <= 0) && ha(s, 'ultiEco')) cambiaEnergia(s, ev, valore(s, 'ultiEco').energia);
     }
-    if (k.colpiCoppia) for (const e of bersagli) cambia(ev, e, { schiena: k.colpiCoppia });
+    if (k.difesa) for (const e of bersagli) cambia(ev, e, { schiena: k.difesa });
     if (k.subito) for (const e of bersagli) {
       if (e.id === s.attore ? e.ancora : e.attesa <= EPS) continue;
       if (e.id === s.attore) cambia(ev, e, { ancora: 1 });   // sta già agendo: il turno in più viene dopo questo
@@ -2756,6 +2759,13 @@ function creaRegole(D) {
     return dopoUlti(s, ev, forte(k));
   }
 
+  // Schiena contro schiena: ognuno tiene il conto degli attacchi nemici che restano, uguale per tutti
+  const inDifesa = s => s.eroi.some(e => e.pv > 0 && e.schiena > 0);
+  // Quanto vale il prossimo colpo di questo nemico, se arriva dopo "attesa": prima possono consumarla gli attacchi degli altri
+  const difesaTra = (s, n, attesa) => {
+    const prima = vivi(s.nemici).filter(x => x.id !== n.id && x.attesa < attesa).reduce((t, x) => t + 1 + Math.floor((attesa - x.attesa) / intervallo(x)), 0);
+    return s.eroi.some(e => e.pv > 0 && e.schiena > prima) ? D.ulti.schiena.parte : 1;
+  };
   const dannoInsieme = (s, e) => e.attacco * D.ulti.schiena.risposta * moltDanno(s) * tifo(s);   // la risposta di uno dei due
 
   // Il secondo nemico è il successivo in fila, con precedenza a chi non è marchiato
@@ -2807,9 +2817,8 @@ function creaRegole(D) {
     Math.round(n.attacco * a.molt * (1 + (a.rotte || 0) * (lastreMassime(n) - n.lastre)) * umore(s, a) * furia(s, tempo) * (1 - fiacca(s, n, a)) * (1 + n.calore * G.caloreDanno * (ha(s, 'tempra') ? valore(s, 'tempra').molt : 1)) * (protegge && ha(s, 'baluardo') ? valore(s, 'baluardo').molt : 1) *
       (ha(s, 'vetro') && protagonista(b) ? valore(s, 'vetro').subiti : 1));
 
-  // La ulti Schiena contro schiena alleggerisce il colpo. Un colpo contro chi ha Granito si divide: una parte la subisce, il resto torna a chi attacca. Senza Granito riflette solo Spigoli
+  // Un colpo contro chi ha Granito si divide: una parte la subisce, il resto torna a chi attacca. Senza Granito riflette solo Spigoli
   function impatto(s, b, pieno) {
-    if (b.schiena) return { danno: Math.round(pieno * D.ulti.schiena.parte), riflesso: 0 };
     if (D.personaggi[b.id].passiva !== 'spigoli') return { danno: pieno, riflesso: 0 };
     const danno = b.granito ? Math.round(pieno * (1 - D.skill.granito.para)) : pieno, subito = b.provoca ? Math.round(danno * (1 - D.skill.provocazione.riduce)) : danno;
     if (!b.granito) return { danno: subito, riflesso: Math.round(pieno * percentoSpigoli(b) / 100) };
@@ -2965,7 +2974,7 @@ function creaRegole(D) {
         const dopo = azioneDi(finto, n, n.turni + 1), quando = s.tempo + n.attesa + intervallo(n);
         const provoca = provocatore(finto), ancora = provoca && n.attesa + intervallo(n) < provoca.attesa - EPS;   // il colpo arriva prima che smetta di provocare
         const colpi = (dopo.tutti ? tutti : [miraAttuale(finto, n, ancora ? provoca : null)]).map(b => {
-          const intero = dannoNemico(finto, { ...n, calore: calore[n.id], braci: Math.max(0, resta - 1) }, dopo, b, false, quando);
+          const intero = Math.round(dannoNemico(finto, { ...n, calore: calore[n.id], braci: Math.max(0, resta - 1) }, dopo, b, false, quando) * difesaTra(s, n, n.attesa + intervallo(n)));
           const { danno } = coperto(finto, b) ? { danno: Math.round(intero * (b === parante(finto) ? PA.fallita.solo : PA.fallita.protetto)) } : impatto(s, ancora ? b : { ...b, provoca: 0 }, intero);   // coperto: se la parata fallisce
           return { id: b.id, danno, assorbito: 0, cade: !secondaVita && danno >= b.pv + b.scudo };
         });
@@ -2985,7 +2994,7 @@ function creaRegole(D) {
           const colpo = { id: b.id, danno: perso, assorbito, riflesso: pv > 0 || secondaVita ? riflesso : 0, cade: !bruciato && pv <= 0 && !secondaVita };
           if (bruciato) return colpo;
           if (fila && (pv > 0 || secondaVita)) colpo.posti = Math.abs(postiPersi(fila, b.id, u => u.attesa + (u.id === b.id ? a.ritarda : 0)));   // di quanti posti indietreggia
-          Object.assign(b, { pv, scudo: b.scudo - assorbito, attesa: b.attesa + (a.ritarda || 0), ...(!parato && { granito: Math.max(0, b.granito - 1), schiena: Math.max(0, b.schiena - 1) }) });
+          Object.assign(b, { pv, scudo: b.scudo - assorbito, attesa: b.attesa + (a.ritarda || 0), ...(!parato && { granito: Math.max(0, b.granito - 1) }) });
           if (pv <= 0 && secondaVita) {
             secondaVita = false;
             b.pv = Math.round(b.pvMax * valore(s, 'secondaVita').vita);
@@ -2994,6 +3003,7 @@ function creaRegole(D) {
         });
         if (difeso && !bruciato) difeso.protetto = 0;
         if (protegge && !bruciato) lui.guardia--;
+        if (!bruciato) for (const e of finto.eroi) e.schiena = Math.max(0, e.schiena - 1);
         if (spalla && spalla.pv > 0) Object.assign(spalla, { fuoriTurno: spalla.fuoriTurno - 1, agguato: Math.max(0, spalla.agguato - 1) });
         const riflesso = colpi.reduce((t, c) => t + c.riflesso, 0), torna = colpito(s, n, riflesso, false, ha(s, 'meridiana'));
         const caduti = colpi.filter(c => c.cade).length, muore = bruciato || (riflesso && torna.pv <= 0);
@@ -3064,11 +3074,12 @@ function creaRegole(D) {
     }
 
     const mira = miraAttuale(s, n), attirato = !a.tutti && !!mira.provoca;
-    let riflesso = 0, rompe = false, insieme = 0;          // insieme: colpi a cui rispondono tutti e due
+    let riflesso = 0, rompe = false;
     const lui = unita(s, 'lui'), lei = unita(s, 'lei'), spalla = diRuolo(s, 'spalla');
     const { protegge, colpiti, difeso } = colpitiDa(s, a, mira), scoperti = colpiti.filter(b => b !== difeso), scudi = scoperti.filter(b => b.scudo).length;
-    const fuoriTurno = risponde(s, colpiti), meno = smorzato(s, colpiti);
+    const fuoriTurno = risponde(s, colpiti), meno = smorzato(s, colpiti), insieme = inDifesa(s);   // insieme: John e Jane risponderanno
     ev.push({ tipo: 'azioneNemico', id: n.id, azione: a.id, bersagli: colpiti.map(b => b.id), alPostoDi: protegge ? mira.id : null, ...(difeso && { para: parante(s).id }) });
+    for (const e of s.eroi) if (e.schiena) cambia(ev, e, { schiena: e.schiena - 1 });
     if (n.inCarica) cambia(ev, n, { inCarica: false });
     if (protegge) cambia(ev, lui, { guardia: lui.guardia - 1 });
     const roccia = a.tutti && difeso && esito !== 'fallita' ? sinergia(s, 'dietroRoccia') : null, parte = !roccia ? 1 : esito === 'perfetta' ? 0 : roccia.blocco;   // quanto del colpo arriva agli altri
@@ -3078,7 +3089,6 @@ function creaRegole(D) {
       if (b.pv <= 0) continue;                // chi para può essere caduto prendendo il colpo di un altro
       const colpo = impatto(s, b, interi.get(b));
       if (b.granito) cambia(ev, b, { granito: b.granito - 1 });
-      if (b.schiena) { insieme++; cambia(ev, b, { schiena: b.schiena - 1 }); }
       infliggi(s, b, colpo.danno, ev);
       if (b.pv > 0) { riflesso += colpo.riflesso; rompe ||= !!colpo.rompe; }
       cambiaEnergiaPropria(ev, b, G.energiaPropria.colpo);
@@ -3101,7 +3111,7 @@ function creaRegole(D) {
       if (ha(s, 'schegge')) for (const x of altri) infliggi(s, x, riflesso * valore(s, 'schegge').molt, ev, { riflesso: true });
     }
     if (ha(s, 'scudoSpine')) for (let i = 0; i < scudi; i++) infliggi(s, n, valore(s, 'scudoSpine').danno, ev);
-    for (; insieme > 0; insieme--) for (const e of vivi(coppia(s))) if (n.pv > 0) {
+    if (insieme) for (const e of vivi(coppia(s))) if (n.pv > 0) {
       ev.push({ tipo: 'risposta', id: e.id, risposta: 'schiena', bersagli: [n.id] });
       colpoEroe(s, e, n, dannoInsieme(s, e), ev);
     }
@@ -3268,7 +3278,7 @@ function creaRegole(D) {
     const k = D.ulti[id];
     if (k.molt && vivi(s.nemici).every(n => daTenere(s, id, n))) return false;
     if (k.molt) return (vivi(s.nemici).length > 1 || s.intesa >= 3) && !rimbalzo(s, id, vivi(s.nemici)).length;
-    if (k.colpiCoppia) return coppia(s).every(e => !e.schiena) && Object.values(previsioni(s)).some(i => i.tipo === 'colpo' && i.colpi.some(c => protagonista(c)));
+    if (k.difesa) return Object.values(previsioni(s)).some(i => i.tipo === 'colpo');
     return s.fase === 'avanza' && s.punti <= puntiMassimi(s) - 2 && coppia(s).every(e => e.attesa > 25);
   }
 
@@ -3314,7 +3324,7 @@ function creaRegole(D) {
     ...(id === 'fuoriTurno' && { danno: Math.round(dannoFuoriTurno(s, unita(s, idEroe), D.passive[id].molt)), colpi: usiPassiva(s, id), compagno: compagno(s).id }) });
   function valoriUlti(s, id) {
     const k = D.ulti[id];
-    if (k.colpiCoppia) return { colpi: k.colpiCoppia, percento: Math.round((1 - k.parte) * 100), danno: coppia(s).reduce((t, e) => t + Math.round(dannoInsieme(s, e)), 0) };
+    if (k.difesa) return { colpi: k.difesa, percento: Math.round((1 - k.parte) * 100), danno: coppia(s).reduce((t, e) => t + Math.round(dannoInsieme(s, e)), 0) };
     if (k.conto) return { danno: dannoConto(s), minimo: k.minimo, tetto: k.tetto, perPunto: Math.round(perPunto(s.nodi) * 10) / 10 };
     if (k.raffica) return { colpi: k.raffica, danno: Math.round(dannoFuoriTurno(s, unita(s, k.di), k.moltRaffica)) };
     return { ...(k.soffia && valoriBraci(s, k)), ...(k.provoca && { percentoRiduce }), percento: Math.round((k.curaParte || 0) * 100), ...valoriNodo(nodoDi(s, id)), danno: Math.round(dannoSkill(s, k.di ? unita(s, k.di) : null, id)) };
