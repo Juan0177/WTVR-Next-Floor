@@ -111,7 +111,10 @@ class Stanza extends Phaser.Scene {
     this.sguardo = { x: 0 };
     this.creaTrame();
 
-    this.strati = ASPETTO.sfondo.map(s => this.add.image(0, 0, Object.values(s.fogli)[0]).setOrigin(0).setScrollFactor(s.segue, 1).setDepth(s.sopra ? PIANI.vicino : 0));
+    this.strati = ASPETTO.sfondo.map(s => this.add.image(0, s.y, Object.values(s.fogli)[0]).setOrigin(0).setScrollFactor(s.segue, 1).setDepth(s.sopra ? PIANI.vicino : 0));
+    // Le sagome in primo piano sono due metà: ognuna resta attaccata al suo lato dello schermo
+    this.vicino = this.strati.at(-1);
+    this.altroLato = this.add.image(0, this.vicino.y, this.vicino.texture.key).setOrigin(0).setScrollFactor(this.vicino.scrollFactorX, 1).setDepth(PIANI.vicino);
     this.luci = new Luci(this, PIANI.luci);
     this.creaTorcia();
     this.creaPolvere();
@@ -131,8 +134,14 @@ class Stanza extends Phaser.Scene {
   }
   // Gli strati restano allineati al centro della stanza, qualunque sia l'inquadratura
   inquadra() {
-    const [x] = this.formato.inquadra;
+    const { inquadra: [x], largo, alto } = this.formato, { vicino, altroLato } = this, meta = vicino.width / 2;
     ASPETTO.sfondo.forEach((s, i) => { this.strati[i].x = Math.round(s.x + x * (s.segue - 1)); });
+    const lato = Math.max(0, Math.floor((largo - 640) / 2));
+    altroLato.x = vicino.x + lato;
+    vicino.x -= lato;
+    vicino.setCrop(0, 0, meta, vicino.height);
+    altroLato.setCrop(meta, 0, meta, vicino.height);
+    for (const v of [vicino, altroLato]) v.setVisible(largo > alto);   // in verticale starebbero in mezzo alla stanza
   }
 
   creaTrame() {
@@ -168,7 +177,7 @@ class Stanza extends Phaser.Scene {
   creaPolvere() {
     const p = ASPETTO.polvere, { x, y } = ASPETTO.luci.torcia;
     this.grani = Array.from({ length: p.quanta }, (_, i) => ({
-      o: this.add.rectangle(Phaser.Math.Between(0, 660), Phaser.Math.Between(30, 380), i % 6 ? 1 : 2, i % 6 ? 1 : 2, p.colori[i % p.colori.length]).setOrigin(0).setDepth(PIANI.unita + 220),
+      o: this.add.rectangle(Math.random() * 640, Math.random() * 360, i % 6 ? 1 : 2, i % 6 ? 1 : 2, p.colori[i % p.colori.length]).setOrigin(0).setDepth(PIANI.unita + 220),
       vx: Phaser.Math.FloatBetween(-5, 3), vy: Phaser.Math.FloatBetween(-3, 4), fase: Math.random() * 7,
     }));
     this.braci = Array.from({ length: p.braci }, () => ({ o: this.add.rectangle(0, 0, 1, 1, 0xffa04a).setOrigin(0).setDepth(PIANI.sopraLuci), eta: Math.random() * 1.6, dx: 0 }));
@@ -179,12 +188,13 @@ class Stanza extends Phaser.Scene {
 
   update(tempo, passo) {
     const s = Math.min(passo, 50) / 1000;
+    const { inquadra: [vx, vy], largo, cima, scena } = this.formato;
     if (!this.fermi.matches) {
       for (const g of this.grani) {
         g.o.x += (g.vx + Math.sin(tempo / 1700 + g.fase) * 4) * s;
         g.o.y += g.vy * s;
-        if (g.o.x < -10) g.o.x = 655; else if (g.o.x > 660) g.o.x = -8;
-        if (g.o.y < 28) g.o.y = 378; else if (g.o.y > 380) g.o.y = 30;
+        g.o.x = Phaser.Math.Wrap(g.o.x, vx - 10, vx + largo + 10);      // chi esce dallo schermo rientra dall'altro lato
+        g.o.y = Phaser.Math.Wrap(g.o.y, vy + cima, vy + scena);
       }
       for (const b of this.braci) {
         b.eta += s; b.y -= 22 * s; b.x += (b.dx + Math.sin(b.eta * 6) * 9) * s;
@@ -195,8 +205,7 @@ class Stanza extends Phaser.Scene {
     for (const a of this.attori.values()) a.segui();
     this.scuote = Math.max(0, this.scuote - s * 22);
     const k = Math.round(this.scuote);
-    const [ix, iy] = this.formato.inquadra;
-    this.cameras.main.setScroll(ix + Math.round(this.sguardo.x) + (k ? Phaser.Math.Between(-k, k) : 0), iy + (k ? Phaser.Math.Between(-k, k) : 0));
+    this.cameras.main.setScroll(vx + Math.round(this.sguardo.x) + (k ? Phaser.Math.Between(-k, k) : 0), vy + (k ? Phaser.Math.Between(-k, k) : 0));
     this.luci.disegna();
     this.pannello.segui();
   }
@@ -237,6 +246,7 @@ class Stanza extends Phaser.Scene {
     this.torcia.tinta = a.torcia;
     this.tintaEvoca = a.evoca;
     ASPETTO.sfondo.forEach((s, i) => this.strati[i].setTexture(s.fogli[regione]));
+    this.altroLato.setTexture(this.vicino.texture.key);
     this.fisse?.forEach(l => this.luci.spegni(l));
     this.fisse = (a.luci || []).map(([x, y, raggi]) => this.luci.accendi({ x, y }, raggi, 'calda'));
   }

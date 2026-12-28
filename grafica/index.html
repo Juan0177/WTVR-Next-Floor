@@ -6,7 +6,7 @@
 <title>Next Floor</title>
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0e16; }
-  #gioco { position: fixed; inset: 0; }
+  #gioco { position: fixed; inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
   canvas { position: absolute; image-rendering: pixelated; touch-action: none; }
   #campo { position: fixed; box-sizing: border-box; margin: 0; padding: 0 6px; border: 2px solid #ffe08a; border-radius: 0; outline: 0; background: #171926; color: #f4f1e6; font-family: Pixel, sans-serif; }
 </style>

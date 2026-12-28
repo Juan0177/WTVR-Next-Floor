@@ -232,7 +232,7 @@ class Schermate extends Phaser.Scene {
       } }, { testo: this.v('azzera'), azione: () => this.vai('azzera') }]);
       this.rigaDrive(f, p);
       f.fila([{ testo: TESTI[p.lingua].sigla, azione: () => p.cambiaLingua() },
-        document.fullscreenEnabled && { testo: p.t('grafica.schermoIntero'), icona: 'schermo', azione: () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}) }]);
+        document.fullscreenEnabled && { testo: p.t('grafica.schermoIntero'), icona: 'schermo', azione: schermoIntero }]);
     });
   }
   rigaDrive(f, { autosave: a, lingua }) {
