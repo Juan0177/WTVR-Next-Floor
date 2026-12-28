@@ -46,6 +46,7 @@ Sono tutti nell'oggetto `DATI`, all'inizio di `prototipo/index.html`:
 | Sinergie tra due compagni, che valgono solo se sono in squadra insieme: Pietra rovente (Guardiano di pietra e Fuochista) e Dietro la roccia (Guardiano di pietra e Assassino) | `sinergie` |
 | Vita, attacco, velocità, mosse e seconda fase dei nemici | `nemici` e `azioniNemici` |
 | Gruppi di nemici che possono uscire a ogni piano e loro forza, oro dei piani | `regioni` |
+| Quanto sono più forti i piani tra il guardiano e il boss, solo nella torre e non nei Sotterranei | `torre`, accanto ai gruppi di quel piano, in `regioni` |
 | Calore dei nemici della Fucina | `caloreDanno`, `caloreMassimo` e `incandescente` in `generali`, `scalda` in `nemici` |
 | Favore del pubblico nell'Arena: quanto sale e scende, bonus, Ovazione | `favore` in `generali`, `pubblico` in `regioni` e `azioniNemici` |
 | Vetro dei nemici del Castello: quanto ferma, quanto subisce chi resta senza, quanto fanno male le schegge che tornano (`rimbalzo`) | `corazza` in `generali`, `lastre` in `nemici`, `salda` e `rotte` in `azioniNemici` |
