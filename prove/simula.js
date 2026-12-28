@@ -190,9 +190,9 @@ const CASI = (R, regione = 'cripta') => ({
     'solo cannone': progressi(R, 0, [], indossa(R, 'cannone')),
     'metà + cannone': progressi(R, 1, META, indossa(R, 'cannone')),
   }),
-  // I capi della torre si tarano su chi ha appena battuto la regione prima, ha comprato tutto quello che si è aperto e nei Sotterranei ha portato ognuno al livello
-  // che la regione permette: è il caso "tutto", e "tutto + 1 tratto" dall'Osservatorio in poi. Contro il giocatore medio il guardiano cade al massimo 80 volte su 100, il boss circa 60.
-  // senza Sotterranei: lo stesso, ma ai livelli della regione prima, come chi sale solo con quello che dà la torre
+  // tutto ("tutto + 1 tratto" dall'Osservatorio in poi): chi ha comprato tutto quello che si è aperto e nei Sotterranei ha portato ognuno al livello che la regione permette.
+  // senza Sotterranei: lo stesso, ma ai livelli della regione prima, come chi sale solo con quello che dà la torre.
+  // I livelli dei Sotterranei sono un vantaggio che si paga giocando: i capi della torre non si alzano per compensarli (deciso da Juan)
   // arrivo: chi ha appena battuto il Re. metà: metà nodi, le statistiche delle regioni finite e le due armi nuove, al livello 4 e con le skill ancora al primo. tutto: tutto quello che c'è
   fucina: () => ({
     'arrivo': progressi(R, 1, META, tutti(indossa(R, 'zannaRe'), indossa(R, 'veloRe'))),
