@@ -1,10 +1,12 @@
 // Le scene delle ulti e delle mosse: node --test prove/coreografie.js
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
-const { DATI, TESTI } = require('./carica')(), ASPETTO = require('../grafica/aspetto.js'), leggi = f => fs.readFileSync(path.join(__dirname, '../grafica', f), 'utf8');
+const { DATI: STORIA, TESTI } = require('./carica')(), ASPETTO = require('../grafica/aspetto.js'), leggi = f => fs.readFileSync(path.join(__dirname, '../grafica', f), 'utf8');
 const { RUMORI } = require('../grafica/effetti.js');
+// Anche la gilda, che nei DATI sta per conto suo
+const DATI = { ...STORIA, ...Object.fromEntries(['personaggi', 'skill', 'ulti'].map(k => [k, { ...STORIA[k], ...STORIA.gilda[k] }])) };
 
 const suoni = [], Phaser = { TintModes: { FILL: 1, MULTIPLY: 0 } };
-const { Regia, ULTI, MOSSE, MODI, tinteDi } = new Function('ASPETTO', 'DATI', 'D', 'PIANI', 'Effetti', 'Phaser', leggi('regia.js') + leggi('coreografie.js') + leggi('mosse.js') + '; return { Regia, ULTI, MOSSE, MODI, tinteDi };')(
+const { Regia, ULTI, MOSSE, MODI, tinteDi } = new Function('ASPETTO', 'DATI', 'D', 'PIANI', 'Effetti', 'Phaser', leggi('regia.js') + leggi('coreografie.js') + leggi('mosse.js') + leggi('coreografie-gilda.js') + '; return { Regia, ULTI, MOSSE, MODI, tinteDi };')(
   ASPETTO, DATI, DATI, { ombre: 5, unita: 10, sopraLuci: 600, scritte: 700 }, { fai: s => suoni.push(s) }, Phaser);
 
 // Una stanza finta: il tempo lo fa scorrere la prova, e chi disegna controlla che ogni numero sia un numero
@@ -44,6 +46,16 @@ function stanza({ fermi = false, nemici = 3, formato = ASPETTO.formati.orizzonta
 const bersagliDi = (id, eroi, contro) => ({ nemico: contro.slice(0, 1), tutti: contro, party: Object.values(eroi), coppia: [eroi.lui, eroi.lei], se: [eroi[DATI.ulti[id].di]] })[DATI.ulti[id].bersaglio];
 const tavola = (id, { S, eroi, contro }) => { const tutti = DATI.ulti[id].di ? [eroi[DATI.ulti[id].di]] : [eroi.lui, eroi.lei], bersagli = bersagliDi(id, eroi, contro); return { G: S.regia, S, chi: tutti[0], tutti, b: bersagli[0], bersagli, m: { luce: 'calda', ...ASPETTO.mosse[id] } }; };
 
+test('ogni ulti ha una scena sua, e chi la lancia ha i suoi colori nella presentazione', () => {
+  for (const id of Object.keys(DATI.ulti)) assert.ok(ULTI[id], id);
+  for (const id of Object.keys(DATI.personaggi)) assert.equal(ASPETTO.regia.presenta.tinte[id]?.length, 3, id);
+});
+test('una skill su tutta la squadra ha una scena sua: il modo "aiuto" ne illumina uno solo', () => {
+  for (const [id, k] of Object.entries(DATI.skill)) if (k.bersaglio === 'party') assert.ok(MOSSE[id], id);
+});
+test('ogni personaggio colpisce con i suoi colori', () => {
+  for (const id of Object.keys(DATI.personaggi)) assert.ok(ASPETTO.regia.colori[ASPETTO.unita[id].scia], id);
+});
 test('ogni scena è di una mossa o di una ulti che esiste', () => {
   for (const id of Object.keys(ULTI)) assert.ok(id === 'comune' || DATI.ulti[id], id);
   const nemiche = Object.keys(DATI.azioniNemici), risposte = [...Object.keys(ASPETTO.mosse), ...Object.keys(TESTI.it.risposte)];
@@ -65,7 +77,7 @@ for (const formato of ['orizzontale', 'verticale']) test(`le skill finiscono in 
   for (const [id, k] of Object.entries(DATI.skill)) for (const nemici of [1, 4]) {
     const s = stanza({ nemici, formato: ASPETTO.formati[formato].disponi(...ASPETTO.formati[formato].minimo) }), di = Object.keys(DATI.personaggi).find(p => DATI.personaggi[p].skill.includes(id)), chi = s.eroi[di];
     if (!chi) continue;                       // chi non è ancora nel gioco
-    const bersagli = k.soloSe ? [chi] : { nemico: s.contro.slice(-1), tutti: s.contro, alleato: [s.eroi.lei] }[k.bersaglio];
+    const bersagli = k.soloSe ? [chi] : { nemico: s.contro.slice(-1), tutti: s.contro, alleato: [s.eroi.lei], party: Object.values(s.eroi).slice(0, 5) }[k.bersaglio];
     suoni.length = 0;
     const durata = await s.gioca(mossa(id, s, chi, bersagli));
     assert.ok(durata < 1000, `${id} dura ${durata} ms`);
