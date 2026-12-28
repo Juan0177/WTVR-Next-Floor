@@ -101,7 +101,7 @@ test('la tempra entra nella run, anche salendo di livello, e resta cambiando arm
   const p = temprato(2);
   p.gear.cannone = 1;
   R.equipaggia(p, 'cannone');
-  p.esperienza = G.livelli.soglie[3];
+  p.livelli.lui = 5;
   const s = R.iniziaRun(p, 5, false, 'arena'), lui = s.eroi.find(e => e.id === 'lui');
   assert.equal(lui.critico, livelli[1].critico);
   assert.equal(lui.critDanno, livelli[1].danno);

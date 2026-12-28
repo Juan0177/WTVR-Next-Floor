@@ -25,66 +25,128 @@ function vinci(s) {
 const prosegui = s => { if (s.fase === 'buff') R.scegliBuff(s, s.offerta[0]); else if (s.fase === 'riposo') R.riposa(s, 'cura'); };
 const cresciuto = (n, livello) => Math.round(n * (1 + L.crescita * (livello - 1)));
 
-test('esperienza: niente nella Cripta, dalla Fucina in poi si sale a fine piano', () => {
+const SKILL = Object.entries(DATI.personaggi).flatMap(([id, d]) => d.skill.map(k => [id, k]));
+const ricco = p => { p.materiali = { medaglie: 99999, pergamene: 99999 }; };
+const alLivello = (p, n) => { for (const id of Object.keys(p.livelli)) p.livelli[id] = n; return p; };
+
+test('torre: medaglie e pergamene solo la prima volta che si supera un piano, anche perdendo', () => {
   let p = R.nuoviProgressi(), s = R.iniziaRun(p, 1);
-  vinci(s);
-  assert.deepEqual([s.esperienza, s.livello, s.saliti], [0, 1, 0]);
+  vinci(s); R.incassa(p, s);
+  assert.deepEqual([s.trovati, p.materiali, p.scalati.cripta], [null, { medaglie: 0, pergamene: 0 }, 1], 'nella Cripta non ce ne sono');
   p = progressi(1); s = R.iniziaRun(p, 1, false, 'fucina');
-  const base = R.statistiche(p, 'lui');
-  assert.equal(vinci(s).some(e => e.tipo === 'livello'), false);
-  assert.deepEqual([s.esperienza, s.livello], [L.piano, 1]);
-  prosegui(s);
-  const eventi = vinci(s), lui = s.eroi[0];
-  assert.deepEqual(eventi.filter(e => e.tipo === 'livello'), [{ tipo: 'livello', livello: 2 }]);
-  assert.deepEqual([s.livello, s.saliti, lui.pvMax, lui.attacco], [2, 1, cresciuto(base.vita, 2), cresciuto(base.attacco, 2)]);
-  R.incassa(p, s); R.incassa(p, s);
-  assert.equal(p.esperienza, 2 * L.piano, 'incassare due volte non la raddoppia');
-  assert.deepEqual([R.livelloParty(p), R.statistiche(p, 'lui').attacco], [2, lui.attacco]);
-});
-
-test('esperienza: ogni regione ha il suo livello massimo, e resta anche perdendo', () => {
-  const p = progressi(2), massimi = { fucina: 5, arena: 10 };
-  for (const [id, massimo] of Object.entries(massimi)) {
-    for (let k = 0; k < 4; k++) {
-      const s = R.iniziaRun(p, k, false, id);
-      while (s.fase !== 'vittoria') { vinci(s); prosegui(s); }
-      R.incassa(p, s);
-    }
-    assert.equal(R.livelloParty(p), massimo);
-    assert.equal(p.esperienza, L.soglie[massimo - 2], 'oltre il massimo non si accumula');
-  }
-  assert.equal(R.mancaLivello(p), 0);
-  const s = R.iniziaRun(p, 9, false, 'fucina');
+  const M = DATI.regioni.fucina.materiali;
   vinci(s);
-  assert.equal(s.livello, 10, 'tornando indietro non si perde nulla');
-  const q = progressi(1), r = R.iniziaRun(q, 1, false, 'fucina');
-  for (let k = 0; k < 2; k++) { vinci(r); prosegui(r); }
-  while (r.fase !== 'sconfitta') { for (const e of R.vivi(r.eroi)) e.pv = 1; if (r.fase === 'azione') R.esegui(r, DATI.personaggi[r.attore].skill[0], R.vivi(r.nemici)[0].id); else R.avanza(r); }
-  R.incassa(q, r);
-  assert.equal(R.livelloParty(q), 2);
+  assert.deepEqual(s.trovati, M);
+  R.incassa(p, s); R.incassa(p, s);
+  assert.deepEqual([p.materiali, p.scalati.fucina], [M, 1], 'incassare due volte non li raddoppia');
+  s = R.iniziaRun(p, 2, false, 'fucina');
+  vinci(s);
+  assert.equal(s.trovati, null);
+  prosegui(s); vinci(s);
+  assert.deepEqual(s.trovati, M, 'il piano 2 è nuovo');
+  R.incassa(p, s);
+  assert.equal(p.materiali.medaglie, 2 * M.medaglie);
+  while (s.fase !== 'vittoria') { prosegui(s); vinci(s); }
+  R.incassa(p, s);
+  const tutti = DATI.regioni.fucina.piani.reduce((t, _, i) => t + R.materialiPiano('fucina', i + 1).medaglie, 0);
+  assert.deepEqual([p.materiali.medaglie, p.scalati.fucina], [tutti, 10]);
+  s = R.iniziaRun(p, 3, false, 'fucina');
+  while (s.fase !== 'vittoria') { vinci(s); prosegui(s); }
+  R.incassa(p, s);
+  assert.equal(p.materiali.medaglie, tutti, 'rifarla non ne dà altri');
 });
 
-test('esperienza: quanta ne manca, solo per i livelli già raggiungibili', () => {
-  assert.equal(R.mancaLivello(R.nuoviProgressi()), 0);
-  assert.equal(R.mancaLivello(progressi(1)), L.soglie[0]);
-  assert.equal(R.mancaLivello(progressi(1, p => { p.esperienza = L.soglie[3]; })), 0, 'il livello 6 si prende nell\'Arena');
-  assert.equal(R.mancaLivello(progressi(2, p => { p.esperienza = L.soglie[3]; })), L.soglie[4] - L.soglie[3]);
+test('livelli: ognuno il suo, si paga in medaglie e ci si ferma al massimo delle regioni aperte', () => {
+  const p = progressi(1);
+  assert.deepEqual(R.prossimoLivelloEroe(R.nuoviProgressi(), 'lui'), { livello: 2, costo: { medaglie: L.costi[0] }, blocco: 'cripta' });
+  assert.equal(R.prossimoLivelloEroe(p, 'lui').blocco, 'materiali');
+  assert.equal(R.alzaEroe(p, 'lui'), false);
+  p.materiali.medaglie = L.costi[0];
+  assert.ok(R.alzaEroe(p, 'lui'));
+  assert.deepEqual([p.livelli.lui, p.livelli.lei, p.materiali.medaglie], [2, 1, 0]);
+  assert.equal(R.statistiche(p, 'lui').attacco, cresciuto(DATI.personaggi.lui.attacco, 2));
+  assert.equal(R.statistiche(p, 'lei').attacco, DATI.personaggi.lei.attacco);
+  assert.equal(R.statistiche(p, 'lei', 2).attacco, cresciuto(DATI.personaggi.lei.attacco, 2), 'anteprima di un livello');
+  ricco(p);
+  while (R.alzaEroe(p, 'lui'));
+  assert.deepEqual([p.livelli.lui, R.prossimoLivelloEroe(p, 'lui').blocco], [5, 'fucina']);
+  const q = progressi(REGIONI.length, ricco);
+  while (R.alzaEroe(q, 'lui'));
+  assert.deepEqual([q.livelli.lui, R.prossimoLivelloEroe(q, 'lui')], [20, null]);
+  assert.equal(R.alzaEroe(q, 'pietra'), false, 'chi non si è ancora unito non sale');
 });
 
-test('livelli: crescono cure, scudi, fuoco e buff; una caduta non rialza nessuno', () => {
+test('livelli delle skill: si pagano in pergamene, al massimo metà del livello del personaggio', () => {
+  const p = progressi(REGIONI.length, q => { q.reclute = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].ruolo !== 'protagonista'); ricco(q); });
+  assert.equal(R.prossimoLivelloSkill(p, 'lui', 'fendente').blocco, 'livello');
+  alLivello(p, 9);
+  while (R.alzaSkill(p, 'lui', 'fendente'));
+  assert.deepEqual([R.livelloSkill(p, 'lui', 'fendente'), R.livelloSkill(p, 'lui', 'affondo')], [4, 1]);
+  assert.equal(p.materiali.pergamene, 99999 - G.livelliSkill.costi.slice(0, 3).reduce((a, b) => a + b));
+  p.materiali.pergamene = 0; p.livelli.lui = 20;
+  assert.equal(R.prossimoLivelloSkill(p, 'lui', 'fendente').blocco, 'materiali');
+  ricco(p); alLivello(p, 20);
+  for (const [id, k] of SKILL) { while (R.alzaSkill(p, id, k)); assert.equal(R.livelloSkill(p, id, k), 10, k); assert.equal(R.prossimoLivelloSkill(p, id, k), null); }
+  assert.deepEqual([R.livelloSkill(p, 'lui', 'guardia'), R.prossimoLivelloSkill(p, 'lui', 'fuocoIncrociato'), R.prossimoLivelloSkill(p, 'lui', 'freccia')], [1, null, null]);
+});
+
+test('ogni skill rende di più salendo di livello, e una difesa non toglie mai tutto', () => {
+  const alta = 1 + G.livelliSkill.crescita * 9;
+  for (const [id, k] of SKILL) {
+    const p = alLivello(progressi(REGIONI.length), 20), q = JSON.parse(JSON.stringify(p));
+    q.livelliSkill[k] = 10;
+    const [a, b] = [p, q].map(x => { const s = R.runDiProva(x, id); return [R.valoriSkill(s, id, k), s]; });
+    const numeri = v => ['danno', 'cura', 'curaGrave', 'percento', 'percentoRiduce', 'dannoBrace'].map(c => v[c] || 0);
+    assert.ok(numeri(a[0]).some((n, i) => numeri(b[0])[i] > n), k);
+    if (a[0].danno && k !== 'fiammata') assert.ok(Math.abs(b[0].danno / a[0].danno - alta) < 0.05, k);
+    for (const c of ['percento', 'percentoRiduce']) if (['granito', 'provocazione', 'agguato'].includes(k)) assert.ok((b[0][c] || 0) < 100, k);
+    assert.equal(R.piuSkill(b[1], k), alta);
+  }
+});
+
+test('chi si unisce arriva al livello più basso tra John e Jane', () => {
+  const p = progressi(1, q => { q.gear.zannaRe = 1; q.livelli.lui = 4; q.livelli.lei = 3; });
+  assert.equal(R.livelloEroe(p, 'chierica'), 3, 'si legge già prima che arrivi');
+  assert.ok(R.accogli(p, 'chierica'));
+  p.livelli.lei = 5;
+  assert.equal(p.livelli.chierica, 3);
+});
+
+test('salvataggio: livelli e materiali restano, quelli impossibili si rifiutano', () => {
+  const p = progressi(2, q => { ricco(q); q.livelli.lui = 6; q.livelliSkill.affondo = 3; q.scalati.arena = 4; }), run = R.iniziaRun(p, 1, false, 'arena'), testo = R.scriviSalvataggio(p, {}, run), letto = R.leggiSalvataggio(testo);
+  assert.deepEqual([letto.progressi, letto.run], [p, run]);
+  for (const rovina of [v => { v.livelli.lui = 21; }, v => { v.livelliSkill.affondo = 4; }, v => { v.materiali.medaglie = -1; }, v => { v.scalati.arena = 11; }]) {
+    const rotto = JSON.parse(testo);
+    rovina(rotto.progressi);
+    assert.equal(R.leggiSalvataggio(JSON.stringify(rotto)), null);
+  }
+});
+
+test('salvataggio della versione 21: nessuno perde livelli, e le pergamene dei piani già superati arrivano', () => {
+  const p = progressi(2, q => { q.vinti.beniamino = 1; q.reclute = ['chierica']; q.healer = 'chierica'; }), v = JSON.parse(R.scriviSalvataggio(p, {}, R.iniziaRun(p, 1, false, 'arena')));
+  v.versione = 21;
+  for (const x of [v.progressi, v.run]) { x.esperienza = 23; for (const k of ['livelli', 'livelliSkill', 'materiali', 'scalati', 'trovati']) delete x[k]; }
+  Object.assign(v.run, { livello: 8, saliti: 0 });
+  for (const e of v.run.eroi) delete e.livello;
+  for (const k of ['medaglie', 'pergamene']) { delete v.run.guadagni[k]; delete v.run.incassato[k]; }
+  v.run.guadagni.esperienza = 0;
+  const { progressi: q, run, convertito } = R.leggiSalvataggio(JSON.stringify(v));
+  assert.ok(convertito && run);
+  assert.ok(Object.values(q.livelli).every(n => n === 8), 'anche chi non si è ancora unito');
+  assert.deepEqual([q.scalati.cripta, q.scalati.fucina, q.scalati.arena, q.scalati.castello], [10, 10, 5, 0]);
+  const quante = (id, n) => Array.from({ length: n }, (_, i) => R.materialiPiano(id, i + 1).pergamene).reduce((a, b) => a + b);
+  assert.deepEqual(q.materiali, { medaglie: 0, pergamene: quante('fucina', 10) + quante('arena', 5) });
+  assert.deepEqual([run.eroi[0].livello, 'esperienza' in run, run.guadagni.medaglie], [8, false, 0]);
+});
+
+test('livelli: crescono cure, scudi, fuoco e buff', () => {
   const p = progressi(1, p => { p.gear.zannaRe = 1; assert.ok(R.accogli(p, 'chierica')); });
-  const s = R.nuovaRun(1, p, false, 'fucina'), alto = R.nuovaRun(1, { ...p, esperienza: L.soglie[3] }, false, 'fucina');
+  const s = R.nuovaRun(1, p, false, 'fucina'), alto = R.nuovaRun(1, alLivello(JSON.parse(JSON.stringify(p)), 5), false, 'fucina');
   for (const [skill, k] of [['cura', 'cura'], ['cura', 'curaGrave'], ['luce', 'cura']]) assert.equal(R.valoriSkill(alto, 'chierica', skill)[k], cresciuto(R.valoriSkill(s, 'chierica', skill)[k], 5));
   assert.equal(R.valoriPassiva(alto, 'chierica', 'grazia').massimo, cresciuto(DATI.passive.grazia.massimo, 5));
   const { fissi } = DATI.regioni.fucina;
   assert.deepEqual([R.fuocoDanno(R.nuovaRun(1, p)), R.fuocoDanno(s), R.fuocoDanno(alto)], [G.fuocoDanno, G.fuocoDanno * fissi, cresciuto(G.fuocoDanno * fissi, 5)]);
   assert.equal(R.valoriBuff(alto, 'scorie').danno, cresciuto(DATI.buff.scorie.danno * fissi, 5));
-  s.esperienza = L.soglie[0] - 1; s.eroi[1].pv = 0;
-  s.buff = [];
-  const [n] = s.nemici; s.nemici = [Object.assign(n, { pv: 1 })]; s.fase = 'azione'; s.attore = 'lui';
-  const eventi = R.esegui(s, 'fendente', n.id), sale = eventi.findIndex(e => e.tipo === 'livello');
-  assert.ok(sale >= 0 && s.eroi[1].pvMax > R.statistiche(p, 'lei').vita);
-  assert.ok(!eventi.slice(0, sale).some(e => e.id === 'lei'));
 });
 
 test('negozio: il gear di ogni zona arriva finendo quella prima e si compra un livello alla volta', () => {
@@ -119,15 +181,15 @@ test('negozio: i pezzi unici si rinforzano solo dopo averli trovati, un livello 
 });
 
 test('crescita: con le armi nuove e i livelli il danno triplica a ogni zona', () => {
-  const p = progressi(2), attacco = (gear, livello) => { p.gear.spada = gear; p.esperienza = livello > 1 ? L.soglie[livello - 2] : 0; return R.statistiche(p, 'lui').attacco; };
+  const p = progressi(2), attacco = (gear, livello) => { p.gear.spada = gear; p.livelli.lui = livello; return R.statistiche(p, 'lui').attacco; };
   const zone = [attacco(2, 1), attacco(3, 5), attacco(4, 10)];
   for (let i = 1; i < 3; i++) assert.ok(zone[i] / zone[i - 1] > 2.7 && zone[i] / zone[i - 1] < 3.3, zone.join());
 });
 
 test('testi dei livelli e dei nuovi effetti in tutte e due le lingue', () => {
   for (const lingua of Object.values(TESTI)) {
-    assert.ok(lingua.ui.livelloSu.includes('{livello}'));
-    for (const k of ['party', 'esperienza', 'gearNuovo', 'scontato']) assert.ok(lingua.villaggio[k]);
+    for (const k of ['gearNuovo', 'scontato']) assert.ok(lingua.villaggio[k]);
+    for (const k of R.MATERIALI) assert.ok(lingua.materiali[k] && lingua.materiali.quanti[k].includes('{numero}'));
     for (const id of Object.keys(DATI.gear)) for (let l = 1; l <= DATI.gear[id].livelli.length; l++) for (const k of Object.keys(R.effettiGear(id, l))) assert.ok(lingua.effettiGear[k], k);
   }
 });
@@ -138,7 +200,7 @@ test('salvataggio della versione 5: il vecchio livello 3 diventa il 4, chi ha fi
   assert.ok(letto.convertito && run);
   assert.deepEqual([p.oro, p.nodi, p.equip.lui], [vecchio.progressi.oro, vecchio.progressi.nodi, vecchio.progressi.equip.lui]);
   assert.deepEqual([p.gear.spada, p.gear.corazza, p.gear.arco, p.gear.mantello, p.gear.zannaRe], [4, 2, 4, 1, 1]);
-  assert.deepEqual([R.livelloParty(p), run.livello, run.esperienza, run.saliti], [5, 5, p.esperienza, 0]);
+  assert.deepEqual([p.livelli.lui, run.eroi[0].livello], [5, 5]);
   for (const [i, e] of vecchio.run.eroi.entries()) {
     assert.equal(run.eroi[i].pvMax, R.statistiche(p, e.id).vita);
     assert.equal(run.eroi[i].attacco, R.statistiche(p, e.id).attacco);
@@ -151,8 +213,7 @@ test('salvataggio della versione 5: il vecchio livello 3 diventa il 4, chi ha fi
   }
   assert.deepEqual(R.leggiSalvataggio(R.scriviSalvataggio(p, {}, run)).run, run);
   while (run.fase !== 'vittoria') { vinci(run); prosegui(run); }
-  assert.ok(run.livello > 5);
   // chi non aveva ancora finito la Fucina parte dal livello 1
   vecchio.progressi.completate.fucina = 0; vecchio.run = null;
-  assert.equal(R.livelloParty(R.leggiSalvataggio(JSON.stringify(vecchio)).progressi), 1);
+  assert.equal(R.leggiSalvataggio(JSON.stringify(vecchio)).progressi.livelli.lui, 1);
 });

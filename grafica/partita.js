@@ -112,7 +112,7 @@ class Partita {
     this.salva();
     this.piano();
   }
-  testoBottino(b = R.bottino(this.stato)) { return this.t(b.esperienza ? 'ondate.oroEsperienza' : 'ondate.oro', b); }
+  testoBottino(b = R.bottino(this.stato)) { return this.t(b.medaglie ? 'ondate.oroMateriali' : 'ondate.oro', b); }
   // La prima volta in una zona: la stanza senza nemici e una breve scena, poi il piano comincia
   async introduce(regione) {
     this.ferma();
@@ -646,7 +646,6 @@ class Partita {
     return this.stanza.pausa(D.tempi.stato);
   }
   ev_furia(ev) { this.furia = ev.molt; this.round = R.round(this.stato); this.stanza.scossa(5); this.dico(() => this.t('ui.furia', { ...ev, regione: this.nomeRegione() })); return this.stanza.pausa(D.tempi.azione * 4); }
-  ev_livello(ev) { this.dico(() => this.t('ui.livelloSu', ev)); this.pannello.disegna(); return this.stanza.pausa(D.tempi.azione * 3); }
   ev_crollo() { this.stanza.scossa(9); this.dico(() => this.t('ui.crollo', { ...D.generali.furia, regione: this.nomeRegione() })); return this.stanza.pausa(D.tempi.azione * 4); }
   // Punto di rottura: il nemico si incrina tutto e resta esposto
   ev_infranto(ev) {

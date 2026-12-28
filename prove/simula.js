@@ -100,7 +100,6 @@ function gioca(R, s, nome, conta = () => {}, durata = () => {}) {
     if (s.fase === 'buff') {
       R.scegliBuff(s, scegli(s.offerta));
       s.salvata = s.ripartenza;               // resta anche dopo il boss, che azzera la ripartenza
-      if (s.salvata) s.esperienzaSalvata ??= s.esperienza;
     } else if (s.fase === 'percorso') {
       R.scegliStrada(s, (g.strada || (nome === 'caso' ? (_, x) => scegli(x.strade.map((_, i) => i)) : aCasoConBuff))(R, s));
     } else if (s.fase === 'riposo') {
@@ -138,7 +137,7 @@ function misura(R, p, nome, n, regione = 'cripta') {
   for (let salite = 0, ripartenze = 0; salite < n || (ripartenze < n && salite < n * 30); salite++) {
     const q = JSON.parse(JSON.stringify(p)), s = R.iniziaRun(q, seme(), false, regione);
     gioca(R, s, nome, conta, durata);
-    if (s.salvata) { q.ripartenza = s.salvata; q.esperienza = Math.max(q.esperienza, s.esperienzaSalvata); ripartenze++; gioca(R, R.iniziaRun(q, seme(), true), nome, conta, durata); }
+    if (s.salvata) { q.ripartenza = s.salvata; ripartenze++; gioca(R, R.iniziaRun(q, seme(), true), nome, conta, durata); }
   }
   return { piani: piani.map(x => (x.iniziati ? x.vinti / x.iniziati : NaN)), round };
 }
@@ -172,10 +171,14 @@ function conCompagni(p, squadra) {
 }
 const indossa = (R, id, livello = 1) => p => { p.gear[id] = livello; R.equipaggia(p, id); };
 const tutti = (...cambi) => p => { for (const f of cambi) f(p); };
-const conArmi = (livello, esperienza = 0) => p => { p.gear.spada = p.gear.arco = livello; p.esperienza = esperienza; };
+// Le due armi, il livello di tutti i personaggi e quello di tutte le skill
+const conArmi = (arma, livello = 1, skill = 1) => p => {
+  p.gear.spada = p.gear.arco = arma;
+  for (const e of Object.keys(p.livelli)) p.livelli[e] = livello;
+  for (const id of Object.keys(DATI.skill)) p.livelliSkill[id] = skill;
+};
 const temprati = livello => p => { for (const e of Object.keys(p.tempra)) p.tempra[e] = livello; };
 const conTratti = (R, quanti) => p => { p.tratti = Object.keys(DATI.personaggi).flatMap(id => R.trattiDi(id).slice(0, quanti)); };
-const { soglie } = DATI.generali.livelli;
 // I casi della regione: con che gear, nodi e livello del party ci si arriva
 const CASI = (R, regione = 'cripta') => ({
   cripta: () => ({
@@ -187,29 +190,29 @@ const CASI = (R, regione = 'cripta') => ({
     'solo cannone': progressi(R, 0, [], indossa(R, 'cannone')),
     'metà + cannone': progressi(R, 1, META, indossa(R, 'cannone')),
   }),
-  // arrivo: chi ha appena battuto il Re. metà: metà nodi, le statistiche delle regioni finite e le due armi nuove, al livello 3 contro il guardiano e al 5 contro il boss. tutto: tutto quello che c'è
+  // arrivo: chi ha appena battuto il Re. metà: metà nodi, le statistiche delle regioni finite e le due armi nuove, al livello 4 e con le skill ancora al primo. tutto: tutto quello che c'è
   fucina: () => ({
     'arrivo': progressi(R, 1, META, tutti(indossa(R, 'zannaRe'), indossa(R, 'veloRe'))),
     'metà': progressi(R, 1, metàNodi('fucina'), conArmi(3, 4)),
     'metà + cannone': progressi(R, 1, metàNodi('fucina'), tutti(conArmi(3, 4), indossa(R, 'cannone', 2))),
-    'tutto': progressi(R, 3, aperti('fucina'), tutti(conArmi(3, soglie[3]), indossa(R, 'zannaRe', 2), indossa(R, 'veloRe', 2))),
+    'tutto': progressi(R, 3, aperti('fucina'), tutti(conArmi(3, 5, 2), indossa(R, 'zannaRe', 2), indossa(R, 'veloRe', 2))),
   }),
-  // arrivo: chi ha appena battuto il Colosso, con il gear della Fucina e i pezzi unici trovati. metà: anche le due armi nuove, al livello 8 contro il guardiano
-  // e al 9 contro il boss. tutto: tutto il gear nuovo, tutti i nodi aperti e il livello 10. forgia: chi rifà l'Arena con tutti i nodi e il party temprato
+  // arrivo: chi ha appena battuto il Colosso, con il gear della Fucina e i pezzi unici trovati. metà: anche le due armi nuove, al livello 8
+  // e con le skill al 3. tutto: tutto il gear nuovo, tutti i nodi aperti e il livello 10. forgia: chi rifà l'Arena con tutti i nodi e il party temprato
   arena: () => {
     const unici = piu => [indossa(R, 'veloRe', 2 + piu), indossa(R, 'vesteBrace', 1 + piu)], nodi = metàNodi('arena', 'granitoTriplo');
     return {
-      'arrivo': progressi(R, 3, nodi, tutti(conArmi(3, soglie[3]), indossa(R, 'piastra'), ...unici(0))),
-      'metà': progressi(R, 3, nodi, tutti(conArmi(4, 20), indossa(R, 'piastra'), ...unici(0))),
-      'tutto': progressi(R, 4, aperti('arena'), tutti(conArmi(4, soglie[8]), indossa(R, 'piastra', 2), ...unici(1))),
-      'tutto + 1 tempra': progressi(R, 4, TUTTI, tutti(conArmi(4, soglie[8]), indossa(R, 'piastra', 2), ...unici(1), temprati(1))),
-      'tutto + forgia': progressi(R, 4, TUTTI, tutti(conArmi(4, soglie[8]), indossa(R, 'piastra', 2), ...unici(1), temprati(3))),
+      'arrivo': progressi(R, 3, nodi, tutti(conArmi(3, 5, 2), indossa(R, 'piastra'), ...unici(0))),
+      'metà': progressi(R, 3, nodi, tutti(conArmi(4, 8, 3), indossa(R, 'piastra'), ...unici(0))),
+      'tutto': progressi(R, 4, aperti('arena'), tutti(conArmi(4, 10, 5), indossa(R, 'piastra', 2), ...unici(1))),
+      'tutto + 1 tempra': progressi(R, 4, TUTTI, tutti(conArmi(4, 10, 5), indossa(R, 'piastra', 2), ...unici(1), temprati(1))),
+      'tutto + forgia': progressi(R, 4, TUTTI, tutti(conArmi(4, 10, 5), indossa(R, 'piastra', 2), ...unici(1), temprati(3))),
     };
   },
   // Al livello 10, con tutto il gear comprato durante l'Arena: qui di nuovo c'è solo la forgia. arrivo: chi ha appena battuto la Campionessa. metà: John e Jane temprati
   // fino in fondo, gli altri una volta. tutto: tutti i nodi aperti e la tempra intera; senza forgia, lo stesso ma mai temprato
   castello: () => {
-    const gear = [conArmi(4, soglie[8]), indossa(R, 'piastra', 2), indossa(R, 'veloRe', 3), indossa(R, 'vesteBrace', 2)], nodi = metàNodi('castello', 'granitoTriplo');
+    const gear = [conArmi(4, 10, 5), indossa(R, 'piastra', 2), indossa(R, 'veloRe', 3), indossa(R, 'vesteBrace', 2)], nodi = metàNodi('castello', 'granitoTriplo');
     const coppia = p => { p.tempra = { lui: 3, lei: 3, chierica: 1, pietra: 1, gladiatrice: 1, fuochista: 1, assassino: 1 }; };
     return {
       'arrivo': progressi(R, 4, nodi, tutti(...gear)),
@@ -223,25 +226,25 @@ const CASI = (R, regione = 'cripta') => ({
     const vecchio = [indossa(R, 'piastra', 2), indossa(R, 'veloRe', 3), indossa(R, 'vesteBrace', 2), temprati(3)], nodi = metàNodi('osservatorio', 'granitoTriplo');
     const armi = p => { for (const id of NORMALE) if (DATI.gear[id].slot === 'arma') p.gear[id] = 5; };
     return {
-      'arrivo': progressi(R, 4, nodi, tutti(conArmi(4, soglie[8]), ...vecchio)),
-      'metà': progressi(R, 4, nodi, tutti(conArmi(5, soglie[12]), armi, ...vecchio)),
-      'tutto': progressi(R, 5, aperti('osservatorio'), tutti(conArmi(5, soglie[13]), temprati(3))),
+      'arrivo': progressi(R, 4, nodi, tutti(conArmi(4, 10, 5), ...vecchio)),
+      'metà': progressi(R, 4, nodi, tutti(conArmi(5, 13, 6), armi, ...vecchio)),
+      'tutto': progressi(R, 5, aperti('osservatorio'), tutti(conArmi(5, 15, 7), temprati(3))),
       // i tratti nascosti della strega: il primo di ognuno, oppure tutti e tre
-      'metà + 1 tratto': progressi(R, 4, nodi, tutti(conArmi(5, soglie[12]), armi, ...vecchio, conTratti(R, 1))),
-      'tutto + 1 tratto': progressi(R, 5, aperti('osservatorio'), tutti(conArmi(5, soglie[13]), temprati(3), conTratti(R, 1))),
-      'tutto + tratti': progressi(R, 5, aperti('osservatorio'), tutti(conArmi(5, soglie[13]), temprati(3), conTratti(R, 3))),
+      'metà + 1 tratto': progressi(R, 4, nodi, tutti(conArmi(5, 13, 6), armi, ...vecchio, conTratti(R, 1))),
+      'tutto + 1 tratto': progressi(R, 5, aperti('osservatorio'), tutti(conArmi(5, 15, 7), temprati(3), conTratti(R, 1))),
+      'tutto + tratti': progressi(R, 5, aperti('osservatorio'), tutti(conArmi(5, 15, 7), temprati(3), conTratti(R, 3))),
     };
   },
   // In cinque. arrivo: chi ha appena battuto l'Astronoma, con tutto il gear di prima. metà: tutte le armi nuove, metà nodi e il livello 19. tutto: tutto il gear nuovo, i nodi aperti e il livello 20
   teatro: () => {
     const nodi = metàNodi('teatro', 'granitoTriplo'), armi = p => { for (const id of NORMALE) if (DATI.gear[id].slot === 'arma') p.gear[id] = 6; };
     return {
-      'arrivo': progressi(R, 5, nodi, tutti(conArmi(5, soglie[13]), temprati(3))),
-      'metà': progressi(R, 5, nodi, tutti(conArmi(6, soglie[17]), armi, temprati(3))),
-      'tutto': progressi(R, 6, aperti('teatro'), tutti(conArmi(6, soglie[18]), temprati(3))),
-      'metà + 1 tratto': progressi(R, 5, nodi, tutti(conArmi(6, soglie[17]), armi, temprati(3), conTratti(R, 1))),
-      'tutto + 1 tratto': progressi(R, 6, aperti('teatro'), tutti(conArmi(6, soglie[18]), temprati(3), conTratti(R, 1))),
-      'tutto + tratti': progressi(R, 6, aperti('teatro'), tutti(conArmi(6, soglie[18]), temprati(3), conTratti(R, 3))),
+      'arrivo': progressi(R, 5, nodi, tutti(conArmi(5, 15, 7), temprati(3))),
+      'metà': progressi(R, 5, nodi, tutti(conArmi(6, 18, 8), armi, temprati(3))),
+      'tutto': progressi(R, 6, aperti('teatro'), tutti(conArmi(6, 20, 10), temprati(3))),
+      'metà + 1 tratto': progressi(R, 5, nodi, tutti(conArmi(6, 18, 8), armi, temprati(3), conTratti(R, 1))),
+      'tutto + 1 tratto': progressi(R, 6, aperti('teatro'), tutti(conArmi(6, 20, 10), temprati(3), conTratti(R, 1))),
+      'tutto + tratti': progressi(R, 6, aperti('teatro'), tutti(conArmi(6, 20, 10), temprati(3), conTratti(R, 3))),
     };
   },
 })[regione]();

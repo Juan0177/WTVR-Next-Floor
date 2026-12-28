@@ -129,7 +129,9 @@ test('l\'energia resta tra i piani, nella ripartenza e nei salvataggi', () => {
 });
 
 test('salvataggio della versione 6: energie a zero, non si perde nulla', () => {
-  const p = progressi(), s = R.iniziaRun(p, 3), vecchio = JSON.parse(R.scriviSalvataggio(p, {}, s));
+  const p = progressi();
+  for (const id of Object.keys(p.completate)) if (p.completate[id]) { p.scalati[id] = 10; for (let k = 1; k <= 10; k++) p.materiali.pergamene += R.materialiPiano(id, k).pergamene; }   // la 22 li dà a chi li ha già superati
+  const s = R.iniziaRun(p, 3), vecchio = JSON.parse(R.scriviSalvataggio(p, {}, s));
   vecchio.versione = 6;
   for (const e of vecchio.run.eroi) delete e.energia;
   const letto = R.leggiSalvataggio(JSON.stringify(vecchio));

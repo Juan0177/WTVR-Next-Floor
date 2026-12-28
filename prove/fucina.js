@@ -175,7 +175,9 @@ test('offerte: i buff della Fucina escono solo lì e più spesso degli altri', (
 test('intenzioni esatte in run intere nella Fucina', () => {
   let colpi = 0, aTutti = 0, cadute = 0, caldi = 0, scudi = 0;
   for (let seme = 0; seme < 260; seme++) {
-    const s = R.nuovaRun(seme, progressi({ nodi: seme % 2 ? Object.keys(DATI.nodi) : [], gear: { spada: 3, corazza: 3, arco: 3, mantello: 3, bastone: 3, veste: 3 } }), false, 'fucina');
+    const p = progressi({ nodi: seme % 2 ? Object.keys(DATI.nodi) : [], gear: { spada: 3, corazza: 3, arco: 3, mantello: 3, bastone: 3, veste: 3 } });
+    for (const id of Object.keys(p.livelli)) p.livelli[id] = 3;
+    const s = R.nuovaRun(seme, p, false, 'fucina');
     if (seme % 4 === 0) s.buff.push('fusione', 'incendio', 'piuCritico');
     if (seme % 5 === 0) s.buff.push('secondaVita');
     for (let i = 0; s.fase !== 'sconfitta' && s.fase !== 'vittoria'; i++) {

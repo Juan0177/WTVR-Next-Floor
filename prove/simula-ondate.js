@@ -1,6 +1,6 @@
 // Bilanciamento dei Sotterranei: node prove/simula-ondate.js [discese per caso, predefinito 1000] [regione, predefinite tutte] [solo questi giocatori, separati da virgole]
-// Chi gioca raddoppia sempre. Per ogni ondata: quanti la vincono tra chi la comincia. Poi, fermandosi all'ondata che rende di più: quale, e quanto oro ed esperienza
-// porta in media ogni discesa e ogni 100 round, contando anche chi muore. torre: lo stesso party che fa una run dal piano 1, oro ed esperienza ogni 100 round.
+// Chi gioca raddoppia sempre. Per ogni ondata: quanti la vincono tra chi la comincia. Poi, fermandosi all'ondata che rende di più: quale, e quanto oro, medaglie e pergamene
+// porta in media ogni discesa e ogni 100 round, contando anche chi muore. torre: lo stesso party che fa una run dal piano 1, oro ogni 100 round: medaglie e pergamene lì arrivano solo la prima volta.
 const { DATI, creaRegole, gioca, para, conCompagni, CASI, GIOCATORI } = require('./simula');
 const ULTIMA = 14, REGIONI = Object.keys(DATI.regioni), CASI_DI = { cripta: ['niente', 'metà', 'tutto'], castello: ['arrivo', 'metà', 'tutto'] };
 const seme = () => Math.floor(Math.random() * 2 ** 31), pc = x => (Number.isNaN(x) ? '-' : Math.round(x * 100) + '%').padStart(5);
@@ -33,21 +33,19 @@ function caso(regione, nomeCaso, squadra, nome, n) {
   const discese = Array.from({ length: n }, () => scende(R, p, nome, regione));
   const arrivati = k => discese.filter(d => d.vinte.length >= k).length;
   const ondate = Array.from({ length: ULTIMA }, (_, i) => (i ? arrivati(i) : n) >= 20 ? arrivati(i + 1) / (i ? arrivati(i) : n) : NaN);
-  const manca = Math.max(0, (DATI.generali.livelli.soglie[DATI.regioni[regione].livelloMassimo - 2] ?? 0) - p.esperienza);
-  const { oroOndata } = DATI.regioni[regione], { raddoppia: volte, esperienza } = DATI.ondate;
+  const { oroOndata, materiali = { medaglie: 0, pergamene: 0 } } = DATI.regioni[regione], { raddoppia: volte } = DATI.ondate;
   const rese = ondate.map((_, i) => {
     const k = i + 1, round = discese.reduce((t, d) => t + (d.vinte[i] ?? d.morto), 0) / n, parte = arrivati(k) / n * volte ** i;
-    return { k, oro: parte * oroOndata, exp: arrivati(k) / n * Math.min(esperienza * volte ** i, manca), round };
+    return { k, oro: parte * oroOndata, medaglie: parte * materiali.medaglie, pergamene: parte * materiali.pergamene, round };
   }), migliore = rese.reduce((a, b) => (b.oro > a.oro ? b : a));
-  let oro = 0, exp = 0, round = 0;            // la stessa squadra nella torre
+  let oro = 0, round = 0;            // la stessa squadra nella torre
   for (let i = 0; i < n / 4; i++) {
     const s = gioca(R, R.iniziaRun(JSON.parse(JSON.stringify(p)), seme(), false, regione), nome);
     oro += R.totaleGuadagni(s).oro; round += R.roundTotali(s);
-    exp += s.esperienza - p.esperienza;
   }
   const cento = (x, r) => (x / r * 100).toFixed(0).padStart(5);
   console.log(regione.slice(0, 8).padEnd(9) + nomeCaso.padEnd(8) + squadra.padEnd(6) + nome.padEnd(6) + ondate.map(pc).join('') +
-    `  | si ferma alla ${String(migliore.k).padStart(2)}: ${migliore.oro.toFixed(0).padStart(4)} oro ${migliore.exp.toFixed(1).padStart(5)} esp in ${migliore.round.toFixed(0).padStart(3)} round | ogni 100: ${cento(migliore.oro, migliore.round)} oro ${cento(migliore.exp, migliore.round)} esp | torre: ${cento(oro, round)} oro ${cento(exp, round)} esp, ${(4 * oro / n).toFixed(0)} oro a run`);
+    `  | si ferma alla ${String(migliore.k).padStart(2)}: ${migliore.oro.toFixed(0).padStart(4)} oro ${migliore.medaglie.toFixed(0).padStart(4)} med ${migliore.pergamene.toFixed(0).padStart(4)} perg in ${migliore.round.toFixed(0).padStart(3)} round | ogni 100: ${cento(migliore.oro, migliore.round)} oro | torre: ${cento(oro, round)} oro, ${(4 * oro / n).toFixed(0)} oro a run`);
 }
 
 const n = Number(process.argv[2]) || 1000;

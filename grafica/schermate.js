@@ -465,10 +465,13 @@ class Schermate extends Phaser.Scene {
       if (pr.tratti.length) f.fila([{ testo: t('rimborsa', { lacrime: R.valoreTratti(pr) }), azione: () => { R.rimborsaTratti(pr); p.salva(); this.rifai(); } }]);
     });
   }
-  // Il livello del party, dalla prima regione in cui si sale
-  rigaLivello(f) {
-    const pr = this.partita.progressi, livello = R.livelloParty(pr), manca = R.mancaLivello(pr);
-    if (livello > 1 || manca) f.paragrafo(this.v(manca ? 'esperienza' : 'party', { livello, manca }), ASPETTO.colori.oro);
+  // Un livello da alzare: quello di un personaggio, o di una sua skill
+  cartaLivello(f, eroe, id = null) {
+    const { partita: p } = this, pr = p.progressi, l = id ? R.prossimoLivelloSkill(pr, eroe, id) : R.prossimoLivelloEroe(pr, eroe), adesso = id ? R.livelloSkill(pr, eroe, id) : R.livelloEroe(pr, eroe), t = (k, v) => p.t('materiali.' + k, v);
+    const [[k, numero] = []] = Object.entries(l?.costo || {}), costo = l && t('quanti.' + k, { numero });
+    f.carta({ titolo: id ? p.t(`skill.${id}.nome`) : p.nomeEroe(eroe), righe: [{ testo: t('livello', { livello: adesso }), colore: ASPETTO.colori.testo }], minimo: 62, spenta: !l || !!l.blocco,
+      stato: !l ? t('massimo') : !l.blocco ? t('alza', { costo }) : l.blocco === 'materiali' ? t('manca', { costo, numero: pr.materiali[k] }) : l.blocco === 'livello' ? t('bloccoLivello', { chi: p.nomeEroe(eroe) }) : t('bloccoRegione', { regione: p.nomeRegione(l.blocco) }),
+      azione: () => { if (id ? R.alzaSkill(pr, eroe, id) : R.alzaEroe(pr, eroe)) { Effetti.fai('livello'); p.salva(); this.rifai(); } } });
   }
   // Il risultato vero su chi lo indossa, con tutto il resto addosso
   anteprimaGear(id, livello) {
@@ -482,7 +485,6 @@ class Schermate extends Phaser.Scene {
   equip(f, p) {
     const pr = p.progressi, C = ASPETTO.colori;
     this.paginaTab(this.v('equip'), {}, eroe => {
-      this.rigaLivello(f);
       const righe = f.aCapo(this.v('attributi', R.statistiche(pr, eroe)), f.largo - 80);
       f.scheda(f.x, f.y, f.largo, 56, C.scheda, C.bordo, f.fondo);
       righe.forEach((r, i) => f.testo(f.x + 8, f.y + 23 - (righe.length - 1) * 7 + i * 14, r, C.testo));
@@ -497,6 +499,9 @@ class Schermate extends Phaser.Scene {
             stato: su ? this.v('indossato') : '', scelta: su, azione: () => { if (R.equipaggia(pr, id)) { p.salva(); this.rifai(); } } });
         }
       }));
+      f.paragrafo(p.t('materiali.tutti', pr.materiali), C.oro);
+      f.paragrafo(p.t('materiali.testo'));
+      f.colonne([null, ...D.personaggi[eroe].skill].map(id => () => this.cartaLivello(f, eroe, id)), 150);
     });
   }
 
@@ -752,9 +757,9 @@ class Schermate extends Phaser.Scene {
   }
   // Sotto la torre: da dove vengono i nemici e quanto vale ogni ondata
   sotterranei(f, p, regione) {
-    const C = ASPETTO.colori, { esperienza } = p.progressi;
+    const C = ASPETTO.colori;
     f.carta({ titolo: p.t('ondate.nome'), righe: [p.t('ondate.testo'), { testo: p.t('ondate.da', { regione: p.nomeRegione(regione) }), colore: C.testo }, p.t('ondate.regola'), p.t('ondate.senzaEssenza')] });
-    f.carta({ titolo: p.t('ondate.premi'), righe: [1, 2, 3, 4, 5].map(ondata => ({ testo: `${ondata}: ${p.testoBottino(R.bottino({ regione, esperienza }, ondata))}`, colore: C.oro })) });
+    f.carta({ titolo: p.t('ondate.premi'), righe: [1, 2, 3, 4, 5].map(ondata => ({ testo: `${ondata}: ${p.testoBottino(R.bottino({ regione }, ondata))}`, colore: C.oro })) });
   }
   riparte() { return this.dalGuardiano && this.partita.progressi.ripartenza?.regione === this.regioneScelta; }
   scegliZona(id) { if (id === this.regioneScelta) return; this.regioneScelta = id; this.dalGuardiano = true; this.scorre = 0; this.rifai(); }
@@ -844,7 +849,7 @@ class Schermate extends Phaser.Scene {
     const { stato } = p;
     this.finestra(() => {
       f.titolo(R.pianoAttuale(stato).raro ? p.t('ui.guardianoVinto') : p.t('ui.pianoSuperato', { piano: stato.piano }));
-      if (stato.saliti) f.paragrafo(p.t('ui.livelloSu', { livello: stato.livello }), ASPETTO.colori.oro, true);
+      if (stato.trovati) f.paragrafo(p.t('materiali.primaVolta', stato.trovati), ASPETTO.colori.oro, true);
       f.colonne(stato.offerta.map(id => () => f.carta({ mosse: true, titolo: p.t(`buff.${id}.nome`), icona: 'buff', righe: [{ testo: p.t(`buff.${id}.testo`, R.valoriBuff(stato, id)), colore: ASPETTO.colori.testo }], minimo: p.stanza.formato.largo > 400 ? 104 : 62,
         azione: () => { if (R.scegliBuff(stato, id)) { Effetti.fai('buff'); p.incassa([]); stato.fase === 'percorso' ? this.vai('percorso') : p.piano(); } } })), 160 + (p.stanza.formato.largo < 400) * 100);
       this.portaCamerino(f, p, 'buff');
@@ -860,7 +865,7 @@ class Schermate extends Phaser.Scene {
       f.titolo(p.t(strade.length > 1 ? 'ui.percorso' : 'ui.percorsoUnico', { piano }));
       if (oro) {
         f.paragrafo(p.t('ui.percorsoOro', { oro }), C.oro, true);
-        if (stato.saliti) f.paragrafo(p.t('ui.livelloSu', { livello: stato.livello }), C.oro, true);
+        if (stato.trovati) f.paragrafo(p.t('materiali.primaVolta', stato.trovati), C.oro, true);
       }
       if (strade.length > 1) {
         f.paragrafo(p.t('ui.percorsoTesto'), undefined, true);
@@ -930,8 +935,7 @@ class Schermate extends Phaser.Scene {
     const { stato } = p, C = ASPETTO.colori, uscita = stato.fase === 'uscita', perso = R.bottino(stato);
     this.finestra(() => {
       f.titolo(p.t(uscita ? 'ondate.uscita' : 'ondate.sconfitta', stato), uscita ? C.oro : C.male);
-      f.paragrafo(uscita ? p.t('ondate.esciTesto', { bottino: p.testoBottino({ oro: stato.guadagni.oroOndate, esperienza: stato.guadagni.esperienza }) }) : perso.oro ? p.t('ondate.perso', { bottino: p.testoBottino(perso) }) : this.v('niente'), C.testo, true);
-      if (stato.saliti) f.paragrafo(p.t('ui.livelloSu', { livello: stato.livello }), C.oro, true);
+      f.paragrafo(uscita ? p.t('ondate.esciTesto', { bottino: p.testoBottino({ ...stato.guadagni, oro: stato.guadagni.oroOndate }) }) : perso.oro ? p.t('ondate.perso', { bottino: p.testoBottino(perso) }) : this.v('niente'), C.testo, true);
       f.fila([{ testo: this.v('indietro'), vivo: true, azione: () => p.esci() }], 40);
     });
   }
@@ -957,7 +961,7 @@ class Schermate extends Phaser.Scene {
     this.finestra(() => {
       f.titolo(vinto ? p.t(`regioni.${stato.regione}.vittoria`) : p.t('ui.sconfitta', { piano: stato.piano }), vinto ? C.oro : C.male);
       if (vinto) f.paragrafo(p.t('ui.riepilogo', { round: R.roundTotali(stato) }), undefined, true);
-      if (vinto && stato.saliti) f.paragrafo(p.t('ui.livelloSu', { livello: stato.livello }), C.oro, true);
+      if (vinto && stato.trovati) f.paragrafo(p.t('materiali.primaVolta', stato.trovati), C.oro, true);
       if (nuova) f.paragrafo(this.v('nuovaRegione', { regione: p.nomeRegione(nuova) }) + (R.portaGear(stato.regione) ? ' ' + this.v('gearNuovo') : ''), C.bene, true);
       if (stato.ripartenza) f.paragrafo(this.v('salvatiBuff', { piano: stato.ripartenza.piano }), C.testo, true);
       if (g.pezzo) f.paragrafo(this.v('pezzo', { pezzo: `${p.t('gear.' + g.pezzo)} (${this.effetti(g.pezzo, 1)})` }), C.bene, true);
@@ -965,6 +969,7 @@ class Schermate extends Phaser.Scene {
       const largo = Math.min(300, f.largo), x = f.x + Math.floor((f.largo - largo) / 2);
       const riga = (testo, valore, colore) => { f.testo(x, f.y, testo, colore); f.testo(x + largo - f.larga(valore), f.y, valore, colore); f.y += 15; };
       for (const voce of ['oroNemici', 'oroPiani', 'oroUnici', 'essenzaCapi', 'essenzaBuff']) if (g[voce]) riga(this.v(voce), `+${g[voce]}`, C.tenue);
+      for (const k of R.MATERIALI) if (g[k]) riga(p.t('materiali.' + k), `+${g[k]}`, C.tenue);
       if (tot.oro || tot.essenza) riga(this.v('totale'), this.v('valute', tot), C.testo);
       f.y += 8;
       f.fila([{ testo: this.v('indietro'), vivo: true, azione: () => p.esci() }], 40);
