@@ -113,7 +113,7 @@ class Partita {
     this.piano();
   }
   testoSaliti(saliti) { return this.t('materiali.saliti', { elenco: saliti.map(({ id, livello }) => this.t('materiali.salito', { chi: this.nomeEroe(id), livello })).join(', ') }); }
-  testoBottino(b = R.bottino(this.stato)) { return this.t(b.medaglie ? 'ondate.oroMateriali' : 'ondate.oro', b); }
+  testoBottino(b = R.bottino(this.stato)) { return this.t(b.medaglie ? 'ondate.oroMateriali' : 'ondate.oro', Object.fromEntries(['oro', ...R.MATERIALI].map(k => [k, this.breve(b[k] || 0)]))); }
   // La prima volta in una zona: la stanza senza nemici e una breve scena, poi il piano comincia
   async introduce(regione) {
     this.ferma();
@@ -182,6 +182,11 @@ class Partita {
   nomeEroe(id) { return this.squadra.nomi[id].trim() || TESTI[this.lingua].personaggi[id].nome; }
   t(chiave, valori) {
     return traduci(this.lingua, chiave, { ...Object.fromEntries(Object.keys(D.personaggi).map(id => [id, this.nomeEroe(id)])), ...valori });
+  }
+  // Da diecimila in su un numero si scrive corto: 22528 diventa 22.5 K. Per difetto, così non promette mai più di quello che c'è. Lo spazio è fisso: a capo ci va tutto intero
+  breve(n) {
+    const [quanto, lettera] = n >= 1e6 ? [1e6, 'M'] : [1e3, 'K'];
+    return n < 1e4 ? String(n) : (Math.floor(n / quanto * 10) / 10).toLocaleString(this.lingua, { useGrouping: false }) + '\u00a0' + lettera;
   }
   nome(id) {
     const u = this.vista.get(id);

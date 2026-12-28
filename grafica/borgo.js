@@ -698,10 +698,10 @@ class Borgo extends Phaser.Scene {
     const F = this.formato, B = this.misure, c = this.comandi, C = ASPETTO.colori, p = this.partita, S = p.schermate, g = c.fondo;
     c.ripulisci(0, 0, F.largo);
     if (B.pannello) { const [x, y, l, a] = B.pannello; g.fillStyle(C.spento); g.fillRect(x, y, l, a); g.fillStyle(C.bordo); g.fillRect(x, y, l, 2); }
-    const { oro, essenza } = p.progressi, lo = c.larga(String(oro)), le = c.larga(String(essenza));
+    const [oro, essenza] = [p.progressi.oro, p.progressi.essenza].map(n => p.breve(n)), lo = c.larga(oro), le = c.larga(essenza);
     c.scheda(4, 4, lo + le + 56, 26, C.fondo, C.bordo);
-    c.icona(11, 11, 'oro'); c.testo(27, 13, String(oro), C.oro);
-    c.icona(37 + lo, 11, 'essenza'); c.testo(52 + lo, 13, String(essenza), C.essenza);
+    c.icona(11, 11, 'oro'); c.testo(27, 13, oro, C.oro);
+    c.icona(37 + lo, 11, 'essenza'); c.testo(52 + lo, 13, essenza, C.essenza);
     const menu = this.t('menu'), l = c.larga(menu) + 24;
     c.bottone(F.largo - l - 4, 4, l, 30, menu, () => { if (!this.bloccato) S.vai('menu'); });
     c.bottone(F.largo - l - 44, 4, 36, 30, TESTI[p.lingua].sigla, () => p.cambiaLingua());

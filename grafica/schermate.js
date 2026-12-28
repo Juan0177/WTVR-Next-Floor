@@ -321,12 +321,12 @@ class Schermate extends Phaser.Scene {
     const q = area || { x: 0, y: 37, l: F.largo, a: F.alto - 37 };
     this.taglia(q.x, q.y, q.l, q.a, this.corpo.y + 4, q.tutto);
   }
-  largoValute(p) { return this.cornice.larga(String(p.oro)) + this.cornice.larga(String(p.essenza)) + 48; }
+  largoValute(p) { return this.cornice.larga(this.partita.breve(p.oro)) + this.cornice.larga(this.partita.breve(p.essenza)) + 48; }
   valute(x, y) {
-    const c = this.cornice, C = ASPETTO.colori, { oro, essenza } = this.partita.progressi;
-    c.icona(x, y - 1, 'oro'); c.testo(x + 16, y + 1, String(oro), C.oro);
-    x += 26 + c.larga(String(oro));
-    c.icona(x, y - 1, 'essenza'); c.testo(x + 15, y + 1, String(essenza), C.essenza);
+    const c = this.cornice, C = ASPETTO.colori, { progressi } = this.partita, [oro, essenza] = [progressi.oro, progressi.essenza].map(n => this.partita.breve(n));
+    c.icona(x, y - 1, 'oro'); c.testo(x + 16, y + 1, oro, C.oro);
+    x += 26 + c.larga(oro);
+    c.icona(x, y - 1, 'essenza'); c.testo(x + 15, y + 1, essenza, C.essenza);
   }
   // Riquadro al centro dello schermo: dietro si continua a vedere la stanza. L'altezza segue il contenuto
   finestra(riempi) {
