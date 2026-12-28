@@ -1,6 +1,6 @@
 # Next Floor in Phaser
 
-Tutto il gioco del prototipo in pixel art: un borgo visto dall'alto in cui si cammina, con negozio, casa, skill tree e abitanti, scelta del protagonista, quattro zone da 10 piani (Cripta, Fucina, Arena e Castello di vetro) con buff, riposo, guardiano e boss, la Sacerdotessa e il Guardiano di pietra. Si apre `index.html` con un doppio clic, senza server.
+Tutto il gioco del prototipo in pixel art: un borgo visto dall'alto in cui si cammina, con negozio, casa, skill tree e abitanti, scelta del protagonista, quattro zone da 10 piani (Cripta, Fucina, Arena e Castello di vetro) con buff, riposo, guardiano e boss, la Sacerdotessa, il Guardiano di pietra e la Gladiatrice. Si apre `index.html` con un doppio clic, senza server.
 
 Numeri, testi e regole arrivano da `prototipo/index.html`, senza differenze.
 
@@ -32,12 +32,12 @@ Una regione nuova vuole i suoi due capi in `torreCapi` e il suo piano in `pianiR
 
 ## Il borgo
 
-Si cammina con la croce sullo schermo, toccando il punto in cui si vuole andare, o con le frecce della tastiera (WASD va bene lo stesso). A, Spazio o Invio parlano e usano le cose; Esc apre il menu. La croce e il pulsante A ci sono solo dove si gioca con le dita: da PC non si vedono. Dopo qualche passo di fila si corre. I compagni seguono il protagonista scelto.
+Si cammina con la croce sullo schermo, toccando il punto in cui si vuole andare, o con le frecce della tastiera (WASD va bene lo stesso). A, Spazio o Invio parlano e usano le cose; Esc apre il menu. La croce e il pulsante A ci sono solo dove si gioca con le dita: da PC non si vedono. Dopo qualche passo di fila si corre. I compagni della squadra seguono il protagonista scelto; chi per questa run resta fuori aspetta vicino alla torre (`riserve` in `mappe.js`) e ci si può parlare.
 
 - Negozio: la casa rossa, parlando con il mercante.
 - Skill tree: il grande albero. Una tab per ogni personaggio nel party e una per le skill combinate di John e Jane; il quadretto viola su una tab dice che c'è un nodo da sbloccare. Icone e misure in `albero`, dentro `aspetto.js`.
 - Equipaggiamento, personaggi e salvataggi: armadio, specchio e diario nella casa blu, oppure il pulsante Menu.
-- Torre: basta salire sulla soglia. Chi viene sconfitto si risveglia nella casa blu.
+- Torre: basta salire sulla soglia. Quando i compagni sono più di due, qui si sceglie chi viene. Chi viene sconfitto si risveglia nella casa blu.
 
 Le mappe sono lettere in `mappe.js`, una per casella. Le frasi degli abitanti sono in `testi.js` e cambiano dopo il guardiano, dopo il Re e quando il villaggio cresce.
 
@@ -51,7 +51,7 @@ Dopo il Castello di vetro (quarta regione finita) il villaggio sale al livello 3
 
 La prima volta che si entra in una zona dal piano 1 c'è una breve scena: la stanza ancora vuota con il nome della zona, qualche battuta, una scritta che anticipa il boss e la sua sagoma nera. Si va avanti con un tocco, Invio o Spazio; Salta o Esc la chiudono. Poi non torna più, a meno di una nuova partita.
 
-Chi parla e quando compare la sagoma è in `introduzioni` dentro `aspetto.js`, le frasi in `introduzioni` dentro `testi.js`, nello stesso ordine. Una zona senza questa voce comincia subito con lo scontro.
+Chi parla e quando compare la sagoma è in `introduzioni` dentro `aspetto.js`, le frasi in `introduzioni` dentro `testi.js`, nello stesso ordine. Se un compagno non è venuto la sua battuta la dice Jane, con le parole di `introduzioniSenza` se ci sono. Una zona senza questa voce comincia subito con lo scontro.
 
 ## Salvataggi
 
@@ -90,6 +90,8 @@ node grafica/strumenti/genera.js
 node grafica/strumenti/genera.js --controlla         # dice solo se manca un aggiornamento
 node grafica/strumenti/genera.js --unico gioco.html  # tutto in un file, comodo da mandare al telefono
 ```
+
+Un compagno nuovo vuole lo sprite in `unita`, quello del borgo in `passi`, il posto nel titolo in `eroi` e le sue frasi in `compagni` dentro `testi.js`. Nella stanza non serve un posto: prende quello di chi non è venuto.
 
 Una regione nuova vuole i suoi fogli in `sfondo`, la sua luce in `ambienti` e gli sprite dei nemici in `unita`, tutti in `aspetto.js`. Finché non ha i fogli in `sfondo` qui resta chiusa, anche se nel prototipo si gioca già. Con `giorno` in `ambienti` la torcia sparisce e i lampi usano le tinte `sole`, come nell'Arena.
 

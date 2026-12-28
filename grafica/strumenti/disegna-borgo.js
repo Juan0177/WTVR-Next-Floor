@@ -296,6 +296,7 @@ const GENTE = {
   jane:      { pelle: '#edbb92', capelli: '#8e3b2c', luce: '#c05c39', veste: '#d19a35', ombra: '#8a5a18', gambe: '#4a3c55', cinta: '#f0dcae', lunghi: true },
   chierica:  { pelle: '#f0c49c', capelli: '#d9a94e', luce: '#f3d486', veste: '#3f8a80', ombra: '#27574f', gambe: '#33474a', cinta: '#f4ecd2', lunghi: true, gonna: true, fascia: '#f4ecd2' },
   pietra:    { pelle: '#a7acb8', capelli: '#6f8f4a', luce: '#9dbd62', veste: '#868c9b', ombra: '#575c6c', gambe: '#6f7585', cinta: '#c9a56a', scarpe: '#575c6c', occhi: '#ffd27a', statua: true },
+  gladiatrice: { pelle: '#c98a5e', capelli: '#2a2444', luce: '#5a4c86', veste: '#7a4f9a', ombra: '#4f3068', gambe: '#5a3a2e', cinta: '#e8bd62', scarpe: '#8a5a34', lunghi: true, fascia: '#d8463c' },
   mercante:  { pelle: '#d99e74', capelli: '#3a2c2a', luce: '#5a4640', veste: '#6a7f4a', ombra: '#475a30', gambe: '#4a3a30', cinta: '#f0e6cc', baffi: '#3a2c2a', grembiule: '#f0e6cc' },
   anziano:   { pelle: '#dba884', capelli: '#d8d8dc', luce: '#ffffff', veste: '#6a5a7a', ombra: '#473b56', gambe: '#3a3444', cinta: '#a4774a', barba: '#e8e8ec', calvo: true },
   custode:   { pelle: '#c98f6a', capelli: '#e8e4d8', luce: '#ffffff', veste: '#6b4fa3', ombra: '#432f6c', gambe: '#3a3050', cinta: '#c4b4ff', gonna: true, cappuccio: '#7a5fc0' },

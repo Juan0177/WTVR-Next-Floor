@@ -205,6 +205,9 @@ class Pannello extends Mattoni {
       if (u.granito) icone.push(['granito', u.granito]);
       if (u.schiena) icone.push([ASPETTO.mosse.schiena.icona, u.schiena]);
       if (u.ancora) icone.push([ASPETTO.mosse.adesso.icona, u.ancora]);
+      if (u.fuoriTurno) icone.push(['lame', u.fuoriTurno]);
+      if (u.agguato) icone.push(['agguato', u.agguato]);
+      if (u.raffica) icone.push(['raffica', u.raffica]);
       if (this.sfidato(u.id)) icone.push(['sfida', 1]);
     }
     const spazio = icone.reduce((t, [, n]) => t + 14 + (n > 1 ? 7 : 0), 0);
@@ -259,9 +262,9 @@ class Pannello extends Mattoni {
       this.testo(r.x + 8, r.y + 35, costo, poco ? C.male : k.guadagno ? C.bene : tinta);
       this.icona(r.x + 9 + this.larga(costo), r.y + 33, poco ? 'puntoVuoto' : 'punto');
       const eroe = p.stato.eroi.find(e => D.personaggi[e.id].skill.includes(id)).id, v = R.valoriSkill(p.stato, eroe, id);
-      const danno = k.benedice ? `+${v.percento}%` : k.molt ? String(v.danno) : k.para ? `x${v.colpi}` : k.provoca ? '' : `+${v.cura}`;
+      const danno = k.benedice ? `+${v.percento}%` : k.molt ? String(v.danno) : k.para || k.apposta ? `x${v.colpi}` : k.provoca ? '' : `+${v.cura}`;
       this.testo(r.x + r.l - 8 - this.larga(danno), r.y + 35, danno, tinta);
-      this.icona(r.x + r.l - 24 - this.larga(danno), r.y + 33, k.benedice ? 'benedizione' : k.molt ? aspettoDi(eroe).icona || aspettoDi(eroe).modo : k.para ? 'granito' : k.provoca ? 'provoca' : 'cura');
+      this.icona(r.x + r.l - 24 - this.larga(danno), r.y + 33, k.benedice ? 'benedizione' : k.molt ? aspettoDi(eroe).icona || aspettoDi(eroe).modo : k.para ? 'granito' : k.apposta ? 'agguato' : k.provoca ? 'provoca' : 'cura');
     });
   }
 

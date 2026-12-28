@@ -2,6 +2,7 @@
    e si entra nelle case. Le mappe sono in mappe.js, le frasi in testi.js; qui c'è solo come ci si muove.
    Negozio, skill tree e le altre pagine restano in schermate.js: il borgo le apre. */
 const VERSI = { giu: [0, 1], su: [0, -1], sinistra: [-1, 0], destra: [1, 0] };
+const TAPPE = 5;                              // quante ne conta "progresso"
 const versoDa = (dx, dy) => (Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'sinistra' : 'destra') : dy < 0 ? 'su' : 'giu');
 
 class Passante {
@@ -132,12 +133,23 @@ class Borgo extends Phaser.Scene {
   // Davanti il protagonista scelto, dietro gli altri. Chi segue parte dalla stessa casella ed esce al primo passo
   formaGruppo(dove) {
     const { progressi, squadra } = this.partita, capo = squadra.protagonista;
-    const ids = [capo, ...Object.keys(D.personaggi).filter(id => id !== capo && R.disponibile(progressi, id))];
+    const ids = [capo, ...R.squadra(progressi).filter(id => id !== capo)];
+    this.formaRiserve();
     if (!dove && ids.join() === this.gruppo.map(g => g.id).join()) return;
     const [x, y, verso] = dove || [this.capo.x, this.capo.y, this.capo.verso];
     for (const g of this.gruppo) this.togliDalMondo(g.sprite);
     this.gruppo = ids.map(id => Object.assign(new Passante(this, ASPETTO.borgo.passi[id], x, y, verso), { id }));
     this.nascondiSovrapposti();
+  }
+  // Chi per questa run resta al villaggio aspetta vicino alla torre, e gli si può parlare
+  formaRiserve() {
+    const { progressi } = this.partita, ids = this.nome === 'borgo' ? progressi.reclute.filter(id => !R.squadra(progressi).includes(id)) : [], prima = this.gente.filter(g => g.compagno);
+    if (ids.join() === prima.map(g => g.id).join()) return;
+    for (const g of prima) { this.gente.splice(this.gente.indexOf(g), 1); this.togliDalMondo(g.sprite); }
+    ids.forEach((id, i) => {
+      const [x, y, verso] = MAPPE.borgo.riserve[i];
+      this.gente.push(Object.assign(new Passante(this, ASPETTO.borgo.passi[id], x, y, verso), { id, casa: { x, y, verso }, compagno: true }));
+    });
   }
   get capo() { return this.gruppo[0]; }
   nascondiSovrapposti() { this.gruppo.forEach((g, i) => g.sprite.setVisible(!i || !g.fermo || !this.gruppo.slice(0, i).some(h => h.x === g.x && h.y === g.y))); }
@@ -331,13 +343,15 @@ class Borgo extends Phaser.Scene {
   }
   // Ognuno ha frasi diverse prima del guardiano, dopo il guardiano, dopo il Re e quando il villaggio cresce; ogni volta dice la successiva
   frase(gruppo, id) {
-    const p = this.gruppoDi(TESTI[this.partita.lingua].grafica[gruppo][id].frasi), chiave = [gruppo, id, p].join('.'), n = this.dette?.[chiave] || 0;
+    // Un compagno con meno gruppi di frasi è arrivato più tardi: i suoi valgono per le ultime tappe
+    const { frasi: tutte } = TESTI[this.partita.lingua].grafica[gruppo][id], p = gruppo === 'compagni' ? Math.max(0, this.progresso - TAPPE + tutte.length) : this.gruppoDi(tutte), chiave = [gruppo, id, p].join('.'), n = this.dette?.[chiave] || 0;
     (this.dette ??= {})[chiave] = n + 1;
     return () => { const frasi = TESTI[this.partita.lingua].grafica[gruppo][id].frasi[p]; return this.t(`${gruppo}.${id}.frasi.${p}.${n % frasi.length}`); };
   }
   async parlaCon(g) {
     const prima = g.casa.verso, p = this.partita;
     g.guarda(this.capo);
+    if (g.compagno) { await this.dice(this.eroe(g.id), this.frase('compagni', g.id)); g.verso = prima; return g.disegna(); }
     if (g.id === 'mercante') g.metti(g.x, g.y, 'giu');
     if (g.id === 'turista' && !p.scene.includes('autografo')) {      // la prima volta chiede l'autografo
       await this.battute('autografo');
@@ -417,9 +431,14 @@ class Borgo extends Phaser.Scene {
     R.accogli(p.progressi, id);
     p.salva();
     await this.dice(this.cosa('avviso'), () => p.t(`scene.nota.${id}`));
+    const viene = R.squadra(p.progressi).includes(id);
+    if (!viene) {                             // la squadra è piena: va ad aspettare vicino alla torre
+      const [X, Y] = MAPPE.borgo.riserve[p.progressi.reclute.filter(r => !R.squadra(p.progressi).includes(r)).indexOf(id)];
+      while (chi.x !== X || chi.y !== Y) { chi.x !== X ? chi.passo(chi.x + Math.sign(X - chi.x), chi.y) : chi.passo(chi.x, chi.y + Math.sign(Y - chi.y)); await this.pausa(ASPETTO.borgo.passo + 20); }
+    }
     this.gente.splice(this.gente.indexOf(chi), 1);
     this.formaGruppo();
-    this.gruppo.find(g => g.id === id).metti(chi.x, chi.y, 'su');
+    if (viene) this.gruppo.find(g => g.id === id).metti(chi.x, chi.y, 'su');
     this.togliDalMondo(chi.sprite);
     this.nascondiSovrapposti();
   }

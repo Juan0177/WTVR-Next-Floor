@@ -723,8 +723,8 @@ const TESTI = {
       doppiaLama:    { nome: 'Twin Blades', testo: '{danno} damage.' },
       unoDue:        { nome: 'One-Two', testo: '{danno} damage, then {compagno} strikes too, right away: {dannoInsieme} damage.',
                        testoNodo: '{danno} damage, then {compagno} strikes too, right away: {dannoInsieme} damage and staggers it.' },
-      agguato:       { nome: 'Ambush', testo: 'Her next {colpi} strikes out of turn are sure crits, and the hits they answer deal {percento}% less.',
-                       testoNodo: 'Her next {colpi} strikes out of turn are sure crits. The hits they answer deal {percento}% less, {percentoTank}% if on {pietra}.' },
+      agguato:       { nome: 'Ambush', testo: 'Her next {colpi} strikes out of turn are sure crits, and the hits they answer deal −{percento}% damage.',
+                       testoNodo: 'Next {colpi} strikes out of turn: sure crits. Hits they answer: −{percento}% damage, −{percentoTank}% on {pietra}.' },
     },
     passive: {
       guardia:   { nome: 'Guard', testo: 'Takes the first hit aimed at {lei}. Recharges on his turn.',
@@ -1035,8 +1035,8 @@ const TESTI = {
       doppiaLama:    { nome: 'Doppia lama', testo: '{danno} danni.' },
       unoDue:        { nome: 'Uno-due', testo: '{danno} danni, poi colpisce subito anche {compagno}: {dannoInsieme} danni.',
                        testoNodo: '{danno} danni, poi colpisce subito anche {compagno}: {dannoInsieme} danni e lo sbilancia.' },
-      agguato:       { nome: 'Agguato', testo: 'I suoi prossimi {colpi} colpi fuori turno sono critici sicuri, e quelli a cui risponde fanno {percento}% danni in meno.',
-                       testoNodo: 'I suoi prossimi {colpi} colpi fuori turno sono critici sicuri. Quelli a cui risponde fanno {percento}% danni in meno, {percentoTank}% se su {pietra}.' },
+      agguato:       { nome: 'Agguato', testo: 'I suoi prossimi {colpi} colpi fuori turno sono critici sicuri, e quelli a cui risponde fanno −{percento}% danni.',
+                       testoNodo: 'Prossimi {colpi} colpi fuori turno: critici sicuri. Quelli a cui risponde: −{percento}% danni, −{percentoTank}% su {pietra}.' },
     },
     passive: {
       guardia:   { nome: 'Guardia', testo: 'Subisce lui il primo colpo diretto a {lei}. Si ricarica al suo turno.',

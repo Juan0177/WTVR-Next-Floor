@@ -295,3 +295,17 @@ test('l\'Auto gioca il Castello con ogni coppia di compagni senza mosse rifiutat
     assert.ok(['sconfitta', 'vittoria'].includes(s.fase));
   }
 });
+
+test('nella versione grafica ogni personaggio ha sprite, passi, un posto nel titolo e le sue frasi', () => {
+  const ASPETTO = require('../grafica/aspetto.js'), fs = require('node:fs'), path = require('node:path');
+  new Function('TESTI', fs.readFileSync(path.join(__dirname, '../grafica/testi.js'), 'utf8'))(TESTI);
+  const { en, it } = TESTI;
+  for (const id of Object.keys(DATI.personaggi)) {
+    assert.ok(ASPETTO.unita[id] && ASPETTO.borgo.passi[id], id);
+    for (const f of [[640, 360, 'orizzontale'], [360, 640, 'verticale']]) assert.ok(ASPETTO.formati[f[2]].disponi(f[0], f[1]).titolo.eroi[id], `${id}: ${f[2]}`);
+    const [a, b] = [en, it].map(t => t.grafica.compagni[id].frasi.map(g => g.length).join());
+    assert.equal(a, b, id);
+  }
+  for (const u of Object.values(DATI.ulti).filter(u => u.di)) assert.ok(ASPETTO.icone.nomi.includes(ASPETTO.mosse[Object.keys(DATI.ulti).find(k => DATI.ulti[k] === u)].icona));
+  for (const regione in en.grafica.introduzioniSenza) assert.deepEqual(Object.keys(en.grafica.introduzioniSenza[regione]), Object.keys(it.grafica.introduzioniSenza[regione]));
+});

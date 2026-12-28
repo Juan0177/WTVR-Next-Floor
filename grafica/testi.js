@@ -46,6 +46,7 @@ TESTI.en.grafica = {
     sfida: { nome: 'Challenge', parole: ['Challenge', 'challenges'], testo: 'For {turniSfida} turns she only strikes the one she challenged. Combos by {lui} or {lei}, if one of them is the one challenged, are worth twice the favor. {pietra} can step in with Taunt.' },
     vetro: { nome: 'Glass', parole: ['glass'], testo: 'While an enemy wears any, normal hits deal {percentoVetro}% damage. A critical hit goes straight through and breaks one piece. Fire and thrown-back damage break nothing.' },
     esposto: { nome: 'Exposed', parole: ['exposed'], testo: 'The last piece of glass is gone: the enemy takes x{moltEsposto} damage until its turn. Keep your strongest moves for this.' },
+    fuoriTurno: { nome: 'Out of turn', parole: ['out of turn'], testo: '{gladiatrice} strikes without waiting for her turn: at any enemy that hits {pietra}, or {lui} if {pietra} isn\'t there or is down, and with My Turn. It recharges on her turn.' },
   },
   cose: {
     aiuto: 'How to play', avviso: 'Note', porta: 'The tower', torre: 'Sign', borgo: 'Sign', rovina: 'Sign', sbarrata: 'Boarded-up house', pozzo: 'Well', botte: 'Barrel', cassa: 'Crate',
@@ -159,6 +160,9 @@ TESTI.en.grafica = {
     pietra: { frasi: [
       ['Stairs. I guarded stairs. Now I walk past them. It is a promotion.', 'A bird used to sit on my head. I moved. I think about the bird.', 'The healer checked my pulse. She wrote "none". Then she wrote "healthy".'],
       ['There is a statue of you two in the square. We spoke. It is not a talker.', 'The pigeons prefer the fountain. I am not hurt. I am stone.']] },
+    gladiatrice: { frasi: [
+      ['In the Arena they gave me a cue to walk on. I walked on early. They were always furious.', 'Your stone man is an excellent stage. He stands still and everyone looks at him.', 'When somebody hits {lui}, I hit back. It isn\'t affection. It\'s timing.'],
+      ['I clapped at the end of the song. They gave me a look: it wasn\'t the end.', 'Nobody argues here. I train against the fountain. The fountain wins.']] },
   },
   // La prima volta in ogni zona: una frase per ogni voce di ASPETTO.introduzioni. L'indizio sul boss sta nella scritta e nessuno lo spiega
   introduzioni: {
@@ -167,6 +171,8 @@ TESTI.en.grafica = {
     arena: ['The sun is out. Inside a tower.', 'They are clapping. I have not done anything yet.', '"YESTERDAY: the Champion vs everyone. TODAY: the Champion vs everyone. TOMORROW: the Champion vs {lui} and {lei}."', 'The paint is still wet. And they spelled our names right.', 'I told you we were famous.', '{lui}. The one over there is pointing her sword at you.', 'Maybe she\'s waving.'],
     castello: ['It\'s beautiful. Don\'t touch anything.', 'I was only leaning.', '"BY ORDER OF THE QUEEN: DO NOT TOUCH. Not the walls. Not the doors. Not the Queen. Above all, not the Queen."', 'I have stopped breathing near the walls. I did not breathe before.', 'Who wants to live where you can\'t lean on anything?', 'Someone who got hurt once. Listen. Footsteps. They ring like a glass.', 'So much for not touching anything.'],
   },
+  // Quando chi doveva dirla è rimasto al villaggio
+  introduzioniSenza: { castello: { 3: 'I just stopped moving my arms.' } },
   scene: {
     strada: ['We could just leave.', 'And miss the stairs?'],
     inizio: ['There it is. It looked taller when we were kids.', 'We were shorter when we were kids.', 'One wish, at the top. What will you ask for?', 'A roof that doesn\'t leak. You?', 'Same. Two roofs.', 'You\'re a terrible liar, {lui}.', 'So are you. Shall we?'],
@@ -224,6 +230,7 @@ TESTI.it.grafica = {
     sfida: { nome: 'Sfida', parole: ['Sfida', 'sfida'], testo: 'Per {turniSfida} turni attacca solo chi ha sfidato. Se è {lui} o {lei}, le loro combo valgono il doppio del favore. {pietra} può mettersi in mezzo con Provocazione.' },
     vetro: { nome: 'Vetro', parole: ['il vetro', 'un vetro', 'del vetro', 'vetro rotto', 'Vetro finito', 'vetro finito'], testo: 'Finché un nemico ne ha addosso, i colpi normali fanno il {percentoVetro}% del danno. Un critico passa intero e ne rompe un pezzo. Il fuoco e i danni rimandati indietro non rompono niente.' },
     esposto: { nome: 'Esposto', parole: ['esposto', 'esposti'], testo: 'L\'ultimo pezzo di vetro è andato: il nemico subisce danni x{moltEsposto} fino al suo turno. È il momento delle mosse più forti.' },
+    fuoriTurno: { nome: 'Fuori turno', parole: ['fuori turno'], testo: '{gladiatrice} colpisce senza aspettare il suo turno: chi colpisce {pietra}, o {lui} se {pietra} non c\'è o è a terra, e con Tocca a me. Si ricarica al suo turno.' },
   },
   cose: {
     aiuto: 'Come si gioca', avviso: 'Nota', porta: 'La torre', torre: 'Cartello', borgo: 'Cartello', rovina: 'Cartello', sbarrata: 'Casa sbarrata', pozzo: 'Pozzo', botte: 'Botte', cassa: 'Cassa',
@@ -337,6 +344,9 @@ TESTI.it.grafica = {
     pietra: { frasi: [
       ['Scale. Facevo la guardia alle scale. Adesso ci passo davanti. È una promozione.', 'Un uccellino stava sempre sulla mia testa. Poi mi sono mosso. Ci penso, a quell\'uccellino.', 'La Sacerdotessa mi ha sentito il polso. Ha scritto "assente". Poi ha scritto "sano".'],
       ['In piazza c\'è una statua di voi due. Abbiamo parlato. Non è di molte parole.', 'I piccioni preferiscono la fontana. Non mi offendo. Sono di pietra.']] },
+    gladiatrice: { frasi: [
+      ['Nell\'Arena mi davano il segnale per entrare. Io entravo prima. Si arrabbiavano sempre.', 'Il vostro uomo di pietra è un ottimo palco. Sta fermo e tutti guardano lui.', 'Se {lui} prende una botta, io restituisco. Non è affetto. È tempismo.'],
+      ['Ho applaudito alla fine della musica. Mi hanno guardata male: non era finita.', 'Qui nessuno litiga. Mi alleno contro la fontana. Vince lei.']] },
   },
   introduzioni: {
     cripta: ['Buio, freddo e odore di cantina. Sembra casa.', 'A casa non ci sono lapidi. Guarda questa.', '"QUI GIACE IL RE. QUI GIACE IL RE. QUI GIACE IL RE."', 'Tre re?', 'Una tomba sola. Tre date.', '{lei}. Laggiù si è appena alzato qualcuno.', 'Allora tra poco le date saranno quattro.'],
@@ -344,6 +354,8 @@ TESTI.it.grafica = {
     arena: ['C\'è il sole. Dentro una torre.', 'Applaudono. Non ho ancora fatto niente.', '"IERI: la Campionessa contro tutti. OGGI: la Campionessa contro tutti. DOMANI: la Campionessa contro {lui} e {lei}."', 'La vernice è ancora fresca. E i nostri nomi sono scritti giusti.', 'Te l\'avevo detto che siamo famosi.', '{lui}. Quella laggiù ti sta indicando con la spada.', 'Magari saluta.'],
     castello: ['Che meraviglia. Non toccare niente.', 'Mi stavo solo appoggiando.', '"PER ORDINE DELLA REGINA: NON TOCCARE. Non i muri. Non le porte. Non la Regina. Soprattutto, non la Regina."', 'Vicino ai muri ho smesso di respirare. Non respiravo neanche prima.', 'Chi è che vuole vivere dove non ci si può appoggiare a niente?', 'Qualcuno che una volta si è fatto male. Ascoltate. Passi. Suonano come un bicchiere.', 'E meno male che non dovevamo toccare niente.'],
   },
+  // Quando chi doveva dirla è rimasto al villaggio
+  introduzioniSenza: { castello: { 3: 'Ho appena smesso di muovere le braccia.' } },
   scene: {
     strada: ['Potremmo andarcene e basta.', 'E perderci le scale?'],
     inizio: ['Eccola. Da bambini ci sembrava più alta.', 'Da bambini eravamo più bassi noi.', 'Un desiderio, in cima. Tu cosa chiedi?', 'Un tetto che non perde. Tu?', 'Uguale. Due tetti.', 'Sei un pessimo bugiardo, {lui}.', 'Anche tu. Andiamo?'],

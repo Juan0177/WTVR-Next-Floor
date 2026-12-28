@@ -414,7 +414,7 @@ class Schermate extends Phaser.Scene {
   tabAlbero(rami, alto) {
     const { partita: p, cornice: c } = this, C = ASPETTO.colori, F = p.stanza.formato, posto = F.largo - 8 - (rami.length - 1) * 4, impilata = alto > 36;
     // La tab delle combinate è larga almeno quanto il suo nome, le altre si dividono il resto
-    const ampia = Math.max(Math.floor(posto / rami.length), c.larga(p.t('rami.coppia')) + 10), stretta = Math.floor((posto - ampia) / (rami.length - 1));
+    const ampia = Math.max(Math.floor(posto / rami.length), c.larga(p.t('rami.coppia')) + (impilata ? 10 : 58)), stretta = Math.floor((posto - ampia) / (rami.length - 1));
     let sinistra = 4;
     rami.forEach(ramo => {
       const x = sinistra, l = ramo === 'coppia' ? ampia : stretta, y = 41, aperta = ramo === this.ramo, chi = D.personaggi[ramo] ? [ramo] : Object.keys(D.personaggi).filter(id => D.personaggi[id].ruolo === 'protagonista');
@@ -490,8 +490,8 @@ class Schermate extends Phaser.Scene {
 
   // Scelta del protagonista: prima della prima run, poi quando si vuole
   eroi(f, p) {
-    const C = ASPETTO.colori, prova = R.nuovaRun(0, p.progressi), prima = !p.squadra.scelta;   // stato di partenza: serve solo a calcolare i numeri dei kit
-    const id = this.mostraKit ??= p.squadra.protagonista, d = D.personaggi[id];
+    const C = ASPETTO.colori, prima = !p.squadra.scelta, id = this.mostraKit ??= p.squadra.protagonista, d = D.personaggi[id];
+    const prova = R.runDiProva(p.progressi, id);   // stato di partenza: serve solo a calcolare i numeri dei kit
     this.pagina(p.t('ui.chiSei'), () => {
       f.paragrafo(p.t('ui.chiSeiTesto'));
       f.colonne(this.presenti().map(e => () => {
@@ -553,12 +553,28 @@ class Schermate extends Phaser.Scene {
       f.fila(ulti.map(id => ({ testo: p.nomeMossa(id), icona: ASPETTO.mosse[id].icona, vivo: id === p.progressi.ulti, azione: () => { R.scegliUlti(p.progressi, id); p.salva(); this.rifai(); } })), 32);
       f.paragrafo(p.descrivi(prova, 'ulti', prova.ulti, R.valoriUlti(prova, prova.ulti)), ASPETTO.colori.testo);
      }
+     const { reclute } = p.progressi, scelgo = reclute.length > R.postiCompagni;   // finché ci stanno tutti vengono tutti
+     if (scelgo) {
+      f.paragrafo(this.v('scegliCompagni', { posti: R.postiCompagni }));
+      f.colonne(reclute.map(id => () => this.compagno(f, p, id)), 100);
+      f.y += 6;
+     }
      f.colonne([
       ...(da ? [() => f.carta({ titolo: this.v('daGuardiano', { regione: p.nomeRegione(da.regione), piano: da.piano }), azione: () => p.entra(true), minimo: 70,
-        righe: [this.v('daGuardianoTesto', { elenco: this.elencoBuff(da.buff) }), ...(ulti.length > 1 ? [this.v('daGuardianoUlti', { ulti: p.nomeMossa(da.ulti) })] : []), ...(da.offerta ? [this.v('daGuardianoOfferta')] : [])] })] : []),
+        righe: [this.v('daGuardianoTesto', { elenco: this.elencoBuff(da.buff) }), ...(ulti.length > 1 ? [this.v('daGuardianoUlti', { ulti: p.nomeMossa(da.ulti) })] : []), ...(scelgo ? [this.v('daGuardianoCompagni', { elenco: da.compagni.map(id => p.nomeEroe(id)).join(', ') || this.v('nessuno') })] : []), ...(da.offerta ? [this.v('daGuardianoOfferta')] : [])] })] : []),
       ...R.regioniAperte(p.progressi).reverse().map(id => () => f.carta({ titolo: this.v('daUno', { regione: p.nomeRegione(id) }), righe: [p.t(`regioni.${id}.testo`), this.v('daUnoTesto')], mosse: true, minimo: 70,
         azione: () => { this.regioneScelta = id; da ? this.vai('daUno') : p.entra(false, id); } }))], 240);
     });
+  }
+  // Chi viene ha il bordo acceso. Se la squadra è piena, chi resta fuori aspetta che si liberi un posto
+  compagno(f, p, id) {
+    const C = ASPETTO.colori, { x, y, largo: l } = f, viene = R.squadra(p.progressi).includes(id), chiuso = !viene && R.squadraPiena(p.progressi), nome = p.nomeEroe(id);
+    f.scheda(x, y, l, 34, viene ? C.scelta : C.spento, viene ? C.bordoVivo : C.bordo, f.fondo, viene ? 2 : 1);
+    f.fondo.fillStyle(f.colore({ tipo: id })); f.fondo.fillRect(x + 5, y + 5, 24, 24);
+    f.ritratto(x + 7, y + 7, { tipo: id, lato: 'eroi' }).setAlpha(viene ? 1 : 0.5);
+    f.testo(x + 36, y + 12, nome, viene ? C.oro : chiuso ? C.tenue : C.testo);
+    if (!chiuso) f.tocchi.push({ x, y, l, a: 34, azione: () => { R[viene ? 'lasciaRecluta' : 'scegliRecluta'](p.progressi, id); p.salva(); this.rifai(); } });
+    f.y += 40;
   }
   conferma(f, chiave, valori, ritorno, azione, riempi = () => {}) {
     this.pagina(this.v(chiave === 'azzera' || chiave === 'abbandona' ? chiave + 'Titolo' : chiave), () => {
