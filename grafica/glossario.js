@@ -53,7 +53,7 @@ const Glossario = {
         percentoBenedetto: percento(D.skill.benedizione.benedice), moltMarchiato: D.skill.affondo.moltMarchiato, percentoIntesa: percento(G.intesaDanno), percentoUlti: percento(G.intesaUlti), percentoCritico: percento(G.critProbabilita), percentoCalore: percento(G.caloreDanno), raffredda: D.skill.frecciaGelida.raffredda,
         ...this.braci(p), ...this.parata(p), massimoFavore: G.favore.massimo, percentoFavore: percento(G.favore.danno), percentoFavoreNemici: percento(G.favore.nemici), puntiOvazione: G.favore.ovazione.punti, energiaOvazione: G.favore.ovazione.energia, turniSfida: D.azioniNemici.sfida.turni, percentoVetro: percento(G.corazza.subiti), percentoSchegge: percento(G.corazza.rimbalzo), moltEsposto: G.corazza.esposto, percentoSotto: percento(G.rinascita.sotto), percentoFino: percento(G.rinascita.a)}) };
     }
-    const chi = Object.keys(D.personaggi).find(e => D.personaggi[e].skill.includes(mossa) || D.personaggi[e].passiva === mossa);
+    const chi = D.ulti[mossa]?.di ?? Object.keys(D.personaggi).find(e => D.personaggi[e].skill.includes(mossa) || D.personaggi[e].passiva === mossa);
     const nome = T[gruppo][mossa].nome, corrente = R.inCorso(p.stato) ? p.stato : null;
     const stato = corrente && (!chi || corrente.eroi.some(e => e.id === chi)) ? corrente : chi ? R.runDiProva(p.progressi, chi) : R.nuovaRun(0, p.progressi);
     const valori = gruppo === 'skill' ? R.valoriSkill(stato, chi, mossa) : gruppo === 'passive' ? R.valoriPassiva(stato, chi, mossa) : R.valoriUlti(stato, mossa);

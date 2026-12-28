@@ -3345,9 +3345,10 @@ function creaRegole(D) {
     p[ruolo] = null;
     return true;
   }
-  // Una run che non si gioca, con dentro una recluta per ruolo anche se non ci starebbero tutte: serve a leggere i numeri dei kit
+  // Una run che non si gioca, con dentro una recluta per ruolo anche se non ci starebbero tutte: serve a leggere i numeri dei kit.
+  // id c'è sempre, anche se non è ancora arrivato: le sue parole si possono già leggere in giro
   const runDiProva = (p, id) => nuovaRun(0, { ...p, ...Object.fromEntries(RUOLI.map(ruolo => [ruolo, p[ruolo] ?? p.reclute.find(x => D.personaggi[x].ruolo === ruolo) ?? null])),
-                                             ...(p.reclute.includes(id) && { [D.personaggi[id].ruolo]: id }) });
+                                             ...(idReclute.includes(id) && { [D.personaggi[id].ruolo]: id }) });
 
   const possiede = (p, id) => D.gear[id].iniziale || p.gear[id] > 0;
   const effettiGear = (id, livello) => { const { prezzo, dopo, ...effetti } = D.gear[id].livelli[livello - 1] || {}; return effetti; };
