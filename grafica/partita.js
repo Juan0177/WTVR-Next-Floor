@@ -33,6 +33,11 @@ class Partita {
     if (TESTI[parametri.get('lingua')]) this.lingua = parametri.get('lingua');
     schermate.avviso = avviso || null;
     if (nota) this.salva();
+    if (Prova.attiva) {
+      Object.assign(this, { progressi: Prova.progressi(), scene: [...Object.keys(ASPETTO.borgo.scene), ...Object.keys(ASPETTO.introduzioni)] });
+      this.squadra.scelta = true;
+      return this.entra(false, 'castello');
+    }
     schermate.vai('titolo', nota ? { chiave: nota } : null);
   }
 
@@ -116,6 +121,7 @@ class Partita {
   ferma() {
     this.giro++;                              // chi aspettava nello scontro di prima si ferma
     this.pannello.interrompiTurni();
+    this.stanza.parata.chiudi();
     this.scelta = this.anteprima = this.diTurno = null;
     this.ultiChiesta = null; this.occupato = false;
   }
@@ -312,7 +318,12 @@ class Partita {
     this.occupato = true;
     this.scelta = null;
     this.allinea();
-    while (stato.fase === 'avanza' || stato.fase === 'azione') {
+    while (['avanza', 'azione', 'parata'].includes(stato.fase)) {
+      if (stato.fase === 'parata') {
+        if (await this.para()) return;
+        this.allinea();
+        continue;
+      }
       if (this.ultiChiesta) {
         const chiesta = this.ultiChiesta;
         this.ultiChiesta = null;
@@ -339,13 +350,21 @@ class Partita {
     this.schermate.vai(stato.fase === 'buff' || stato.fase === 'riposo' ? stato.fase : 'riepilogo');
   }
 
+  // Il nemico è fermo a metà del colpo finché non si sa com'è andata la parata. Restituisce true se nel frattempo è cominciata un'altra partita
+  async para() {
+    const { stato, giro } = this, barra = stato.parata, auto = this.auto ? R.parataAutomatica(stato) : null;
+    const ms = await this.stanza.parata.gioca(barra, this, auto);
+    if (giro !== this.giro) return true;
+    return this.mostra(this.incassa(R.risolviParata(stato, auto ? auto.esito : R.esitoParata(barra, ms))));
+  }
+
   // Ciò che si vede torna uguale allo stato delle regole
   allinea(muto) {
     for (const u of [...this.stato.eroi, ...this.stato.nemici]) this.vista.set(u.id, { ...u });
     this.punti = this.stato.punti; this.energia = this.stato.energia; this.intesa = this.stato.intesa; this.favore = this.stato.favore;
     // Mentre si anima un'azione le regole sono già oltre: la barra dei turni resta quella di prima
     const { fase } = this.stato;
-    this.turni = fase === 'azione' || fase === 'avanza' ? R.barraTurni(this.stato) : [];
+    this.turni = fase === 'azione' || fase === 'avanza' || fase === 'parata' ? R.barraTurni(this.stato) : [];
     this.round = R.round(this.stato);
     this.furia = R.furia(this.stato);
     this.previsioni = fase === 'azione' || fase === 'avanza' ? R.previsioni(this.stato) : {};
@@ -405,6 +424,8 @@ class Partita {
     return this.assalto(ev.id, ev.bersagli, ev.skill);
   }
   async ev_azioneNemico(ev) {
+    const difeso = ev.para && this.difeso;    // chi para si mette davanti a chi protegge
+    if (difeso && difeso !== ev.para) { const altro = this.attore(difeso); await this.attore(ev.para).vai(altro.x + 26, altro.y + 1, 140); }
     if (ev.alPostoDi) {
       this.dico(() => this.t('ui.siMetteDavanti', { chi: this.nome(ev.bersagli[0]), altro: this.nome(ev.alPostoDi) }));
       const altro = this.attore(ev.alPostoDi);
@@ -461,7 +482,7 @@ class Partita {
     if (ev.fuoco) { this.colpo = { luce: 'rossa' }; this.stanza.effetto('fiammella', b.x, b.y - 18); }
     this.stanza.impatto(b, { ...this.colpo, forte: this.colpo.forte || ev.critico });
     if (ev.assorbito && !ev.valore) this.pannello.numero(b, this.t('ui.scudoPerso', ev), c.scudo);
-    else this.pannello.numero(b, `−${ev.valore}${ev.critico ? '!' : ''}`, ev.critico ? c.oro : ev.riflesso ? c.scudo : ev.fuoco || ev.esplosione ? c.marchio : c.testo, ev.critico || this.colpo.forte);
+    else this.pannello.numero(b, `−${ev.valore}${ev.critico ? '!' : ''}`, ev.critico ? c.oro : ev.vero ? c.intesa : ev.riflesso ? c.scudo : ev.fuoco || ev.esplosione ? c.marchio : c.testo, ev.critico || this.colpo.forte);
     this.pannello.disegna();
     return this.stanza.pausa(D.tempi.danno);
   }
@@ -521,6 +542,29 @@ class Partita {
     this.stanza.effetto('onda', b.x, b.y);
     this.stanza.scossa(8);
     return this.stanza.pausa(D.tempi.azione * 2);
+  }
+  ev_parata(ev) {
+    this.difeso = ev.chi;
+    this.dico(() => this.t(ev.chi === ev.id ? 'grafica.parata.punta' : 'ui.siPara', { chi: this.nome(ev.contro), altro: this.nome(ev.chi) }));
+    return this.stanza.pausa(D.tempi.azione);
+  }
+  ev_esitoParata(ev) {
+    const e = this.attore(ev.id), n = this.attore(ev.contro);
+    this.dico(() => this.t({ perfetta: 'ui.perfetta', blocco: 'ui.bloccoParata', fallita: 'ui.fallita' }[ev.esito], { chi: this.nome(ev.id) }));
+    if (ev.esito === 'fallita') return this.stanza.pausa(D.tempi.stato);
+    this.stanza.luci.lampo(e.x + 12, e.petto.y, ASPETTO.luci[ev.esito === 'perfetta' ? 'colpoForte' : 'colpo'], 'fredda', 420);
+    this.stanza.effetto(ev.esito === 'perfetta' ? 'scintille' : 'scudo', ev.esito === 'perfetta' ? e.x + 18 : e.x, ev.esito === 'perfetta' ? e.petto.y : e.y - 26);
+    if (ev.esito === 'perfetta') this.stanza.effetto('incrocio', n.x, n.petto.y);
+    this.colpo = { luce: 'fredda', forte: ev.esito === 'perfetta' };
+    return this.stanza.pausa(D.tempi.stato);
+  }
+  ev_rabbia(ev) {
+    const b = this.attore(ev.id);
+    this.dico(() => this.t('ui.rabbia', { chi: this.nome(ev.id) }));
+    this.stanza.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpoForte, 'rossa', 600);
+    this.stanza.effetto('vampata', b.x, b.y - 26);
+    this.stanza.scossa(4);
+    return this.stanza.pausa(D.tempi.azione);
   }
   ev_evocato(ev) {
     this.vista.set(ev.id, { ...ev.unita });

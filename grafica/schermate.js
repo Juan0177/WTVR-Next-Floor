@@ -429,15 +429,13 @@ class Schermate extends Phaser.Scene {
   }
   tabAlbero(rami, alto) {
     const { partita: p, cornice: c } = this, C = ASPETTO.colori, F = p.stanza.formato, impilata = alto > 36, tra = impilata ? 2 : 4, posto = F.largo - 8 - (rami.length - 1) * tra;
-    // La tab delle combinate è larga almeno quanto il suo nome, le altre si dividono il resto
-    const ampia = Math.max(Math.floor(posto / rami.length), c.larga(p.t('rami.coppia')) + 58), stretta = Math.floor((posto - ampia) / (rami.length - 1));
-    // Una sopra all'altra, in verticale, ognuna è larga quanto serve al suo nome: si accorciano solo i più lunghi, se non ci stanno
-    const giuste = rami.map(ramo => Math.max(ramo === 'coppia' ? 42 : 20, c.larga(p.t('rami.' + ramo)))), somma = () => giuste.reduce((t, l) => t + l, 0);
+    // Ognuna è larga quanto serve al suo nome, che in verticale sta sotto il ritratto e in orizzontale accanto: si accorciano solo i più lunghi, se non ci stanno
+    const giuste = rami.map(ramo => { const visi = ramo === 'coppia' ? 42 : 20, nome = c.larga(p.t('rami.' + ramo)); return impilata ? Math.max(visi, nome) : visi + 10 + nome; }), somma = () => giuste.reduce((t, l) => t + l, 0);
     while (somma() > posto - rami.length * 4) giuste[giuste.indexOf(Math.max(...giuste))]--;
     const avanza = Math.floor((posto - somma()) / rami.length);
     let sinistra = 4;
     rami.forEach((ramo, i) => {
-      const x = sinistra, l = impilata ? giuste[i] + avanza : ramo === 'coppia' ? ampia : stretta, y = 41, aperta = ramo === this.ramo, chi = D.personaggi[ramo] ? [ramo] : Object.keys(D.personaggi).filter(id => D.personaggi[id].ruolo === 'protagonista');
+      const x = sinistra, l = giuste[i] + avanza, y = 41, aperta = ramo === this.ramo, chi = D.personaggi[ramo] ? [ramo] : Object.keys(D.personaggi).filter(id => D.personaggi[id].ruolo === 'protagonista');
       sinistra += l + tra;
       const visi = chi.length * 22 - 2, spazio = impilata ? l - 3 : l - visi - 14;
       let nome = p.t('rami.' + ramo);
