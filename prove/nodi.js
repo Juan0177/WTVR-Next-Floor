@@ -133,9 +133,11 @@ test('Prima tu: chi riceve la Benedizione agisce subito dopo Clara, una volta so
     const { s, lei, pietra } = scontro(nodi);
     Object.assign(s, { fase: 'azione', attore: 'chierica' });
     for (const e of s.eroi) e.attesa = 60;
+    const previsto = R.spostamentiPrevisti(s, 'benedizione').find(x => x.id === 'lei'), dove = b => b.slice(1).findIndex(t => t.id === 'lei'), prima = dove(R.barraTurni(s));
     const ev = R.esegui(s, 'benedizione', 'lei');
     assert.equal(ev.some(e => e.tipo === 'anticipo'), nodi.includes('primaTu'));
     const spostato = ev.find(e => e.tipo === 'anticipo');   // la barra che viaggia con l'evento è quella di quel momento
+    if (spostato) assert.deepEqual(previsto, { id: 'lei', verso: -1, posti: prima - dove(spostato.turni) }); else assert.equal(previsto, undefined);
     if (spostato) assert.deepEqual(spostato.turni.slice(0, 2), [{ id: 'chierica', tra: 0 }, { id: 'lei', tra: 0 }]);
     return { s, lei, pietra };
   };

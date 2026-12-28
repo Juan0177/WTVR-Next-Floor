@@ -337,3 +337,23 @@ test('Freccia gelida: il numero del nemico sulla barra dei turni sale di quanto 
   assert.equal(Math.round(quando(turni) - quando(prima)), DATI.skill.frecciaGelida.ritardo);
   assert.equal(turni.length, prima.length);
 });
+
+// Di quanti posti si sposta davvero la prossima azione di id, dalla barra di prima a quella che viaggia con l'evento
+const spostato = (prima, dopo, id) => { const dove = b => b.slice(1).findIndex(t => t.id === id); return dove(dopo) < 0 || dove(prima) < 0 ? null : Math.abs(dove(dopo) - dove(prima)); };
+
+test('la freccia delle anteprime dice di quanti posti si sposta il nemico, e tace se cade', () => {
+  const visti = new Set();
+  for (const nodi of [[], ['geloProfondo']]) for (let seme = 1; seme <= 30; seme++) for (const attesa of [5, 30, 60, 90]) {
+    const s = scontro(con(nodi), 'lei', 1, seme), n = unNemico(s);
+    n.attesa = attesa;
+    const previsti = R.spostamentiPrevisti(s, 'frecciaGelida'), prima = R.barraTurni(s), { posti, verso } = previsti.find(x => x.id === n.id);
+    const vero = spostato(prima, R.esegui(s, 'frecciaGelida', n.id).find(e => e.tipo === 'ritardo').turni, n.id);
+    assert.equal(verso, 1);
+    if (vero !== null) { assert.equal(posti, vero); visti.add(posti); }
+  }
+  assert.ok(visti.has(0) && visti.has(1) && visti.has(2), [...visti].join());
+  const s = scontro(con(), 'lei');
+  unNemico(s).pv = 1;
+  assert.ok(!R.spostamentiPrevisti(s, 'frecciaGelida').some(x => x.id === unNemico(s).id));
+  assert.deepEqual(R.spostamentiPrevisti(s, 'freccia'), []);
+});

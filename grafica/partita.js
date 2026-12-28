@@ -187,6 +187,11 @@ class Partita {
     return (this.mioTurno || this.staMirando) && this.mostrata ? R.bersagliValidi(this.stato, this.mostrata).map(n => n.id) : [];
   }
 
+  // Di quanti posti la mossa scelta sposterebbe ognuno sulla barra dei turni: id -> { verso, posti }
+  spostamenti() {
+    const mossa = (this.mioTurno || this.staMirando) && this.mostrata;
+    return new Map(mossa ? R.spostamentiPrevisti(this.stato, mossa).map(x => [x.id, x]) : []);
+  }
   // Che cosa darebbe la mossa scelta a ogni alleato: id -> { testo, mirabile }
   aiuti() {
     const mossa = (this.mioTurno || this.staMirando) && this.mostrata;
