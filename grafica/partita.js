@@ -1,6 +1,8 @@
 /* PARTITA: collega le REGOLE del prototipo alla stanza, al pannello e alle schermate. Passa i comandi alle
    regole e mostra gli eventi uno alla volta; non decide nulla del gioco. */
 const D = DATI;
+// Una regione che nel prototipo c'è già ma qui non ha ancora i disegni resta chiusa: i progressi fatti lì non si perdono
+for (const id of Object.keys(D.regioni)) if (!ASPETTO.sfondo.every(x => x.fogli[id])) D.regioni[id].dopo = 'daDisegnare';
 const R = creaRegole(D);
 const ULTI = 'fuocoIncrociato';               // per ora ce n'è una sola
 const mossaDi = id => D.skill[id] || D.ulti[id];

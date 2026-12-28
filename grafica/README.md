@@ -78,7 +78,7 @@ node grafica/strumenti/genera.js --controlla         # dice solo se manca un agg
 node grafica/strumenti/genera.js --unico gioco.html  # tutto in un file, comodo da mandare al telefono
 ```
 
-Una regione nuova vuole i suoi fogli in `sfondo`, la sua luce in `ambienti` e gli sprite dei nemici in `unita`, tutti in `aspetto.js`.
+Una regione nuova vuole i suoi fogli in `sfondo`, la sua luce in `ambienti` e gli sprite dei nemici in `unita`, tutti in `aspetto.js`. Finché non ha i fogli in `sfondo` qui resta chiusa, anche se nel prototipo si gioca già: oggi è il caso dell'Arena.
 
 I personaggi e gli sfondi li disegna `node grafica/strumenti/disegna.js`; il borgo e chi ci cammina `node grafica/strumenti/disegna-borgo.js`, da rifare quando cambia `mappe.js`; la schermata del titolo `node grafica/strumenti/disegna-titolo.js`. Per usare altri sprite: [asset/LEGGIMI.md](asset/LEGGIMI.md).
 

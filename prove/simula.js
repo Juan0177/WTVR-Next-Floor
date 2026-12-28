@@ -77,7 +77,7 @@ function gioca(R, s, nome, conta = () => {}, durata = () => {}) {
 
 // Almeno n salite dal piano 1 e n ripartenze dal 6 (se il guardiano è quasi imbattibile, si ferma prima)
 function misura(R, p, nome, n, regione = 'cripta') {
-  p.completate.cripta = 1;
+  for (const id of Object.keys(p.completate)) p.completate[id] = 1;
   const piani = DATI.regioni[regione].piani.map(() => ({ iniziati: 0, vinti: 0 })), seme = () => Math.floor(r() * 2 ** 31);
   const conta = (piano, vinto) => piani[piano - 1][vinto ? 'vinti' : 'iniziati']++;
   const round = { massimo: 0, oltre: 0, scontri: 0, guardiano: [0, 0], re: [0, 0] };
@@ -110,7 +110,11 @@ function progressi(R, livello, nodi, altro = () => {}) {
 // In tre c'è la Sacerdotessa, in quattro anche il Guardiano di pietra, con il gear e i nodi del caso (senza di loro restano senza effetto)
 const conCompagni = (p, quanti) => Object.assign(JSON.parse(JSON.stringify(p)), { reclute: ['chierica', 'pietra'].slice(0, quanti - 2), healer: quanti > 2 ? 'chierica' : null, tank: quanti > 3 ? 'pietra' : null });
 const indossa = (R, id) => p => { p.gear[id] = 1; R.equipaggia(p, id); };
+// arrivo: chi ha appena battuto il Colosso, con il gear di livello 2 e i pezzi unici trovati. nuovo: anche il gear di livello 3 e tutti i nodi
+const UNICI = ['zannaRe', 'piastra', 'arcoOttone', 'veloRe', 'vesteBrace'];
 const CASI = R => ({
+  'arrivo': progressi(R, 2, [...META, 'granitoTriplo'], p => { for (const id of UNICI) indossa(R, id)(p); }),
+  'nuovo': progressi(R, 3, TUTTI, p => { for (const id of ['arcoOttone', 'veloRe', 'vesteBrace']) indossa(R, id)(p); }),
   'niente': progressi(R, 0, []),
   'metà': progressi(R, 1, META),
   'tutto': progressi(R, 2, TUTTI),

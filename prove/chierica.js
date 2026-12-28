@@ -379,9 +379,9 @@ test('salvataggio della versione 1: convertito senza perdere nulla', () => {
   assert.equal(letto.convertito, true);
   assert.deepEqual(letto.altro, { lingua: vecchio.lingua, squadra: vecchio.squadra });
   for (const k of ['oro', 'essenza', 'nodi']) assert.deepEqual(letto.progressi[k], vecchio.progressi[k]);
-  assert.deepEqual(letto.progressi.vinti, { ...vecchio.progressi.vinti, capomastro: 0, colosso: 0 });
+  assert.deepEqual(letto.progressi.vinti, { ...R.nuoviProgressi().vinti, ...vecchio.progressi.vinti });
   assert.deepEqual(letto.progressi.ripartenza, { regione: 'cripta', ...vecchio.progressi.ripartenza });
-  assert.deepEqual(letto.progressi.completate, { cripta: 1, fucina: 0 });
+  assert.deepEqual(letto.progressi.completate, { ...R.nuoviProgressi().completate, cripta: 1 });
   for (const [id, l] of Object.entries(vecchio.progressi.gear)) assert.equal(letto.progressi.gear[id], l);
   for (const e of ['lui', 'lei']) assert.deepEqual(letto.progressi.equip[e], vecchio.progressi.equip[e]);
   assert.equal(R.reclutaInArrivo(letto.progressi), 'chierica', 'ha già battuto il Re: la riceve subito');
