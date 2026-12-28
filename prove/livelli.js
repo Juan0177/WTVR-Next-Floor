@@ -87,31 +87,33 @@ test('livelli: crescono cure, scudi, fuoco e buff; una caduta non rialza nessuno
   assert.ok(!eventi.slice(0, sale).some(e => e.id === 'lei'));
 });
 
-test('negozio: il gear di ogni zona arriva finendo quella prima e si compra subito', () => {
-  const iniziali = Object.keys(DATI.gear).filter(id => DATI.gear[id].iniziale && DATI.personaggi[DATI.gear[id].per].ruolo === 'protagonista');
-  for (const id of iniziali) {
-    const p = progressi(0);
-    for (const n of [1, 2]) { assert.equal(R.livelloInVendita(p, id), n); assert.ok(R.compra(p, id)); }
-    assert.equal(R.compra(p, id), false);
-    p.completate.cripta = 1;
-    assert.equal(R.livelloInVendita(p, id), 3);
-    const q = progressi(2), { prezzo } = R.prossimoLivello(q, id), prima = q.oro;
-    assert.equal(R.livelloInVendita(q, id), 4, 'si saltano i livelli vecchi');
-    assert.ok(R.compra(q, id));
-    assert.deepEqual([q.gear[id], prima - q.oro, prezzo], [4, prezzo, DATI.gear[id].livelli[3].prezzo]);
-    assert.equal(R.compra(q, id), false);
-    assert.ok(!('dopo' in R.effettiGear(id, 4)) && !('prezzo' in R.effettiGear(id, 4)));
-    assert.equal(R.leggiSalvataggio(R.scriviSalvataggio(q, {}, null)).progressi.gear[id], 4);
+test('negozio: il gear di ogni zona arriva finendo quella prima e si compra un livello alla volta', () => {
+  for (const id of Object.keys(DATI.gear).filter(id => DATI.gear[id].iniziale && DATI.personaggi[DATI.gear[id].per].ruolo === 'protagonista')) {
+    for (const [finite, massimo] of [[0, 2], [1, 3], [2, 4]]) {
+      const p = progressi(finite);
+      for (let n = 1; n <= massimo; n++) {
+        const prima = p.oro, { prezzo } = DATI.gear[id].livelli[n - 1];
+        assert.equal(R.livelloInVendita(p, id), n, 'non si salta nessun livello');
+        assert.ok(R.compra(p, id));
+        assert.deepEqual([p.gear[id], prima - p.oro], [n, prezzo]);
+      }
+      assert.equal(R.compra(p, id), false);
+      assert.ok(!('dopo' in R.effettiGear(id, massimo)) && !('prezzo' in R.effettiGear(id, massimo)));
+      assert.equal(R.leggiSalvataggio(R.scriviSalvataggio(p, {}, null)).progressi.gear[id], massimo);
+    }
   }
 });
 
-test('negozio: i pezzi unici si rinforzano solo dopo averli trovati', () => {
+test('negozio: i pezzi unici si rinforzano solo dopo averli trovati, un livello alla volta', () => {
   const p = progressi(2);
   assert.equal(R.compra(p, 'zannaRe'), false);
   p.gear.zannaRe = 1;
-  assert.equal(R.livelloInVendita(p, 'zannaRe'), 3);
-  assert.ok(R.compra(p, 'zannaRe') && R.equipaggia(p, 'zannaRe'));
-  assert.equal(R.statistiche(p, 'lui').attacco, DATI.personaggi.lui.attacco + DATI.gear.zannaRe.livelli[2].attacco);
+  assert.ok(R.equipaggia(p, 'zannaRe'));
+  for (const n of [2, 3]) {
+    assert.ok(R.compra(p, 'zannaRe'));
+    assert.equal(p.gear.zannaRe, n);
+    assert.equal(R.statistiche(p, 'lui').attacco, DATI.personaggi.lui.attacco + DATI.gear.zannaRe.livelli[n - 1].attacco);
+  }
   assert.equal(R.compra(p, 'zannaRe'), false);
 });
 

@@ -718,7 +718,7 @@ const DATI = {
 
   // per: chi lo può usare. iniziale: si possiede già al livello 0, senza bonus.
   // unico: il primo livello non è in vendita, lo dà il boss di quella regione. livelli: ogni voce sostituisce la precedente, non si somma.
-  // dopo: il livello arriva in negozio quando si è finita quella regione, e si compra subito, anche saltando quelli prima
+  // dopo: il livello arriva in negozio quando si è finita quella regione. I livelli si comprano sempre uno alla volta, in ordine
   // Effetti: attacco e vita si sommano ai valori di base, moltAttacco e moltVita li moltiplicano,
   // energiaBase è energia in più a ogni attacco base, intesaIniziale è l'Intesa a inizio scontro, curaLuce si somma alla cura di Luce,
   // critico e critDanno sono percentuali in più, accanto a quelle della forgia, colpiForti è la percentuale di danno in più delle mosse che costano punti e delle ulti,
@@ -3399,11 +3399,11 @@ function creaRegole(D) {
   const livelloVillaggio = p => 1 + Math.floor(idRegioni.filter(id => p.completate[id] > 0).length / G.regioniPerVillaggio);
   // Fino a che livello si può comprare adesso
   const livelloMassimo = (p, id) => Math.max(p.gear[id], D.gear[id].livelli.filter(l => !l.dopo || p.completate[l.dopo] > 0).length);
-  // Il livello che si compra adesso, o 0. Quelli arrivati finendo una regione si prendono subito; gli altri uno alla volta. Un pezzo unico va prima trovato
+  // Il livello che si compra adesso, o 0: sempre quello dopo, uno alla volta. Un pezzo unico va prima trovato
   function livelloInVendita(p, id) {
-    const adesso = p.gear[id], massimo = livelloMassimo(p, id);
-    if (adesso >= massimo || (D.gear[id].unico && !adesso)) return 0;
-    return D.gear[id].livelli[massimo - 1].dopo ? massimo : adesso + 1;
+    const adesso = p.gear[id];
+    if (adesso >= livelloMassimo(p, id) || (D.gear[id].unico && !adesso)) return 0;
+    return adesso + 1;
   }
   const prossimoLivello = (p, id) => D.gear[id].livelli[livelloInVendita(p, id) - 1] || null;
   function compra(p, id) {
