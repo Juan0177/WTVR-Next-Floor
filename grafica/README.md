@@ -1,10 +1,16 @@
-# Stanza di prova in Phaser
+# Next Floor in Phaser
 
-Uno scontro della Cripta: John e Jane contro scheletro e arciere. Si apre `index.html` con un doppio clic, senza server.
+Tutto il gioco del prototipo in pixel art: villaggio, negozio, equipaggiamento, skill tree, scelta del protagonista, i 10 piani della Cripta con buff, riposo, guardiano e Re, e la Sacerdotessa. Si apre `index.html` con un doppio clic, senza server.
 
-Vita, danni, testi e regole arrivano da `prototipo/index.html`. Lo scontro usa il gruppo scheletro e arciere già presente nei `DATI`, con una sola differenza: si parte con 70 di energia, così Fuoco incrociato si può lanciare entro lo scontro (`ENERGIA_INIZIALE` in `partita.js`).
+Numeri, testi e regole arrivano da `prototipo/index.html`, senza differenze.
 
 Funziona in orizzontale (640x360) e in verticale (360x640): il formato si sceglie dalla forma della finestra e cambia girando il telefono, anche a scontro in corso. Le due disposizioni sono in `formati`, dentro `aspetto.js`.
+
+## Salvataggi
+
+- Il testo salvato è lo stesso del prototipo, quindi un file creato con "Salva su file" passa da una versione all'altra.
+- Nel browser questa versione usa una chiave sua, `wtvr-next-floor-grafica`. La prima volta copia i progressi del prototipo, se li trova, e quelli originali non li modifica mai.
+- Da quel momento i due salvataggi sono separati. Il collegamento a Google Drive qui non c'è ancora.
 
 | File | Cosa contiene |
 | --- | --- |
@@ -12,8 +18,12 @@ Funziona in orizzontale (640x360) e in verticale (360x640): il formato si scegli
 | `testi.js` | I pochi testi nuovi, aggiunti a `TESTI` in inglese e italiano |
 | `luci.js` | La mappa delle luci a gradini |
 | `stanza.js` | Sfondo, personaggi, animazioni, effetti |
-| `pannello.js` | Interfaccia: vita, turni, intenzioni, punti, energia |
+| `mattoni.js` | Scritte, riquadri, icone e barre, usati da pannello e schermate |
+| `pannello.js` | Interfaccia dello scontro: vita, turni, intenzioni, punti, energia |
+| `schermate.js` | Villaggio, negozio, skill tree, buff e tutto ciò che non è lo scontro |
+| `salvataggio.js` | Progressi nel browser e su file |
 | `partita.js` | Passa i comandi alle regole e ne mostra gli eventi |
+| `avvio.js` | Carica le immagini, avvia Phaser, adatta il gioco alla finestra |
 | `generati/` | Copia automatica di regole e immagini: non si modifica a mano |
 
 ## Dopo una modifica
@@ -23,11 +33,11 @@ Una pagina aperta con un doppio clic non può leggere altri file da sola, quindi
 ```
 node grafica/strumenti/genera.js
 node grafica/strumenti/genera.js --controlla         # dice solo se manca un aggiornamento
-node grafica/strumenti/genera.js --unico stanza.html # tutto in un file, comodo da mandare al telefono
+node grafica/strumenti/genera.js --unico gioco.html  # tutto in un file, comodo da mandare al telefono
 ```
 
-Per usare sprite veri: [asset/LEGGIMI.md](asset/LEGGIMI.md).
+I personaggi e gli sfondi li disegna `node grafica/strumenti/disegna.js`. Per usare altri sprite: [asset/LEGGIMI.md](asset/LEGGIMI.md).
 
 ## Per le prove
 
-`index.html?seme=5` ripete sempre la stessa partita, `index.html?lingua=it` parte in italiano.
+`index.html?seme=5` ripete sempre la stessa run, `index.html?lingua=it` parte in italiano.

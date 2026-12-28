@@ -1,60 +1,114 @@
-/* PARTITA: collega le REGOLE del prototipo alla stanza e al pannello. Passa i comandi alle regole e
-   mostra gli eventi uno alla volta; non decide nulla del gioco. In fondo c'è l'avvio della pagina. */
-
-// Lo scontro della stanza di prova: si cerca nei DATI, così vita e danni sono quelli del prototipo
-const SCONTRO = ['scheletro', 'arciere'];
-const ENERGIA_INIZIALE = 70;                  // come se si arrivasse da altri piani: così Fuoco incrociato si vede in uno scontro solo
-function datiStanza() {
-  const uguale = g => g.nemici.length === SCONTRO.length && SCONTRO.every((n, i) => g.nemici[i] === n);
-  const gruppo = DATI.piani.flatMap(p => p.gruppi || []).find(uguale) || { nemici: SCONTRO, vita: 1, danno: 1 };
-  const { lui, lei } = DATI.personaggi;
-  return { ...DATI, personaggi: { lui, lei }, piani: [{ gruppi: [gruppo] }] };
-}
-const D = datiStanza();
+/* PARTITA: collega le REGOLE del prototipo alla stanza, al pannello e alle schermate. Passa i comandi alle
+   regole e mostra gli eventi uno alla volta; non decide nulla del gioco. */
+const D = DATI;
 const R = creaRegole(D);
-const ULTI = 'fuocoIncrociato';
+const ULTI = 'fuocoIncrociato';               // per ora ce n'è una sola
 const mossaDi = id => D.skill[id] || D.ulti[id];
-const parametri = new URLSearchParams(location.search);   // ?seme=5 ripete la stessa partita, ?lingua=it parte in italiano
+const parametri = new URLSearchParams(location.search);   // ?seme=5 ripete la stessa run, ?lingua=it parte in italiano
 
 class Partita {
   constructor(stanza, pannello) {
-    Object.assign(this, { stanza, pannello, vista: new Map(), scelta: null, anteprima: null, ultiChiesta: false,
-                          occupato: false, auto: false, veloce: false, giro: 0, detto: () => '' });
-    this.lingua = TESTI[parametri.get('lingua')] ? parametri.get('lingua') : LINGUA_INIZIALE;
+    Object.assign(this, { stanza, pannello, stato: null, vista: new Map(), scelta: null, anteprima: null, ultiChiesta: false,
+                          occupato: false, auto: false, veloce: false, giro: 0, ordine: [], previsioni: {}, inPericolo: new Set(), detto: () => '' });
+    this.lingua = LINGUA_INIZIALE;
+    this.progressi = R.nuoviProgressi();
+    // Scelte fatte prima della partita; un nome vuoto vale quello predefinito. scelta: ha già detto chi vuole essere
+    this.squadra = { protagonista: 'lui', scelta: false, nomi: Object.fromEntries(Object.keys(D.personaggi).map(id => [id, ''])) };
     pannello.collega(this);
   }
 
-  nuova() {
-    this.giro++;                              // chi aspettava nella partita di prima si ferma
-    const seme = parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31);
-    this.stato = R.nuovaRun(seme);
-    this.stato.energia = Math.min(ENERGIA_INIZIALE, D.generali.energiaMassima);
-    this.scelta = this.anteprima = null;
-    this.ultiChiesta = this.occupato = false;
-    this.vista.clear();
-    this.stanza.svuota();
-    for (const lista of [this.stato.eroi, this.stato.nemici])
-      lista.forEach((u, i) => { this.vista.set(u.id, { ...u }); this.stanza.entra(u, i); });
-    this.punti = this.stato.punti; this.energia = this.stato.energia; this.intesa = this.stato.intesa;
-    this.ciclo();
+  avvia(schermate) {
+    this.schermate = schermate;
+    const { letto, avviso, nota } = Salvataggio.carica();
+    if (letto) this.applica(letto);
+    if (TESTI[parametri.get('lingua')]) this.lingua = parametri.get('lingua');
+    schermate.avviso = avviso || null;
+    schermate.nota = nota ? { chiave: nota } : null;
+    if (nota) this.salva();
+    schermate.vai('villaggio');
   }
 
+  // --- Progressi e salvataggio -----------------------------------------
+  testoSalvataggio() { return R.scriviSalvataggio(this.progressi, { lingua: this.lingua, squadra: this.squadra }, this.stato); }
+  salva() {
+    const riuscito = Salvataggio.salva(this.testoSalvataggio());
+    if (!riuscito) this.schermate.avviso = 'villaggio.nonSalva';
+    else if (this.schermate.avviso === 'villaggio.nonSalva') this.schermate.avviso = null;
+  }
+  // Usa un salvataggio già letto e controllato, dal browser o da un file
+  applica(letto) {
+    const q = letto.altro.squadra;
+    this.progressi = letto.progressi;
+    this.stato = letto.run;
+    if (Object.hasOwn(TESTI, letto.altro.lingua)) this.lingua = letto.altro.lingua;
+    if (D.personaggi[q?.protagonista]?.ruolo === 'protagonista') this.squadra.protagonista = q.protagonista;
+    this.squadra.scelta = !!q?.scelta;
+    for (const id of Object.keys(this.squadra.nomi)) this.squadra.nomi[id] = String(q?.nomi?.[id] ?? '').slice(0, 10);
+  }
+  // I guadagni si salvano prima delle animazioni: chiudere la pagina a metà non li perde
+  incassa(eventi) {
+    if (!eventi) return eventi;
+    R.incassa(this.progressi, this.stato);
+    this.salva();
+    return eventi;
+  }
+
+  // --- Dentro e fuori dalla torre --------------------------------------
+  entra(daGuardiano) {
+    const seme = parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31);
+    this.stato = R.iniziaRun(this.progressi, seme, daGuardiano);
+    this.salva();
+    this.piano();
+  }
+  esci() {                                    // la run resta salvata: si riprende dal villaggio
+    this.ferma();
+    this.schermate.vai('villaggio');
+  }
+  ferma() {
+    this.giro++;                              // chi aspettava nello scontro di prima si ferma
+    this.scelta = this.anteprima = this.diTurno = null;
+    this.ultiChiesta = this.occupato = false;
+  }
+  // Mette in scena il piano attuale, dall'inizio o dal punto in cui la run era stata salvata
+  piano() {
+    this.ferma();
+    this.schermate.chiudi();
+    const { stato, stanza } = this;
+    this.vista.clear();
+    stanza.svuota();
+    stanza.ambiente(stato.piano);
+    for (const u of [...stato.eroi, ...stato.nemici]) this.vista.set(u.id, { ...u });
+    for (const u of stato.eroi) stanza.entra(u, 'eroi');
+    const quanti = stato.nemici.filter(n => !n.evocato).length;
+    for (const n of stato.nemici) if (n.pv > 0) stanza.entra(n, this.gruppoDi(n, quanti));
+    this.detto = () => '';
+    this.allinea(true);
+    this.pannello.disponi();
+    this.ciclo();
+  }
+  gruppoDi(n, quanti) { return n.evocato ? 'evocati' : D.nemici[n.tipo].capo ? 'capo' : quanti; }
+
   // --- Testi -----------------------------------------------------------
-  t(chiave, valori) { return traduci(this.lingua, chiave, valori); }
+  nomeEroe(id) { return this.squadra.nomi[id].trim() || TESTI[this.lingua].personaggi[id].nome; }
+  t(chiave, valori) {
+    return traduci(this.lingua, chiave, { ...Object.fromEntries(Object.keys(D.personaggi).map(id => [id, this.nomeEroe(id)])), ...valori });
+  }
   nome(id) {
     const u = this.vista.get(id);
-    return u.lato === 'eroi' ? this.t(`personaggi.${u.tipo}.nome`) : this.t(`nemici.${u.tipo}.nome`) + (u.lettera ? ' ' + u.lettera : '');
+    return u.lato === 'eroi' ? this.nomeEroe(u.tipo) : this.t(`nemici.${u.tipo}.nome`) + (u.lettera ? ' ' + u.lettera : '');
   }
   nomeMossa(id) { return this.t(`${D.ulti[id] ? 'ulti' : 'skill'}.${id}.nome`); }
   nomeAzione(azione, chi, curato) {
     return this.t(`azioniNemici.${azione}`, { chi: curato ? this.nome(curato) : chi && this.t(`nemici.${chi}.nome`) });
   }
+  // La descrizione cambia se è sbloccato un nodo dello skill tree che la modifica
+  descrivi(stato, gruppo, id, valori) { return this.t(`${gruppo}.${id}.${R.nodoDi(stato, id) ? 'testoNodo' : 'testo'}`, valori); }
   testoMossa(id) {
-    return D.ulti[id] ? this.t(`ulti.${id}.testo`, R.valoriUlti(this.stato, id))
-                      : this.t(`skill.${id}.testo`, R.valoriSkill(this.stato, this.stato.attore, id));
+    return D.ulti[id] ? this.descrivi(this.stato, 'ulti', id, R.valoriUlti(this.stato, id))
+                      : this.descrivi(this.stato, 'skill', id, R.valoriSkill(this.stato, this.stato.attore, id));
   }
   motivo(m) {
-    const caduto = this.stato.eroi.find(e => e.pv <= 0);
+    const caduto = R.coppia(this.stato).find(e => e.pv <= 0);
     return this.t(`motivi.${m}`, { chi: caduto && this.nome(caduto.id) });
   }
   // Il messaggio si conserva come funzione, così si può ridire in un'altra lingua
@@ -68,6 +122,15 @@ class Partita {
     return (this.mioTurno || this.staMirando) && this.mostrata ? R.bersagliValidi(this.stato, this.mostrata).map(n => n.id) : [];
   }
 
+  // Che cosa darebbe la mossa scelta a ogni alleato: id -> { testo, mirabile }
+  aiuti() {
+    const mossa = (this.mioTurno || this.staMirando) && this.mostrata;
+    if (!mossa) return new Map();
+    const mirabile = mossaDi(mossa).bersaglio === 'alleato';
+    return new Map(R.previstoAlleati(this.stato, mossa).map(x => [x.id, { mirabile,
+      testo: x.percento ? this.t('ui.benedice', x) : x.cura || x.scudo ? this.t(!x.scudo ? 'ui.soloCura' : x.cura ? 'ui.curaScudo' : 'ui.soloScudo', x) : '' }]));
+  }
+
   invita() {
     const id = this.stato.attore;
     this.dico(() => this.t('ui.scegliMossa', { chi: this.nome(id) }));
@@ -79,7 +142,7 @@ class Partita {
     this.anteprima = null;
     this.scelta = this.scelta === id ? null : id;       // un secondo tocco annulla
     if (!this.scelta) return this.invita();
-    const invito = R.colpisceTutti(this.stato, id) ? 'grafica.colpisciTutti' : 'ui.scegliBersaglio';
+    const invito = R.colpisceTutti(this.stato, id) ? 'grafica.colpisciTutti' : mossaDi(id).bersaglio === 'alleato' ? 'ui.scegliAlleato' : 'ui.scegliBersaglio';
     this.dico(() => this.t(invito, { mossa: this.nomeMossa(id) }) + '\n' + this.testoMossa(id));
   }
   guardaSkill(id) {
@@ -87,13 +150,19 @@ class Partita {
     this.anteprima = id;
     this.pannello.disegna();
   }
+  toccaUnita(id) { return this.vista.get(id).lato === 'eroi' ? this.toccaEroe(id) : this.toccaNemico(id); }
+  toccaEroe(id) {
+    if (!this.mioTurno || !this.scelta || mossaDi(this.scelta).bersaglio !== 'alleato') return;
+    this.usa(this.scelta, id, 'ui.nonAlleato');
+  }
   toccaNemico(id) {
     if (!this.mioTurno && !this.staMirando) return;
-    const mossa = this.scelta;
-    if (!mossa) return this.dico(() => this.t('ui.primaMossa'));
-    if (!R.bersagliValidi(this.stato, mossa).some(n => n.id === id))
-      return this.dico(() => this.t('ui.nonMarchiato', { mossa: this.nomeMossa(mossa) }));
-    this.riproduci(mossa === ULTI ? R.lanciaUlti(this.stato, ULTI, id) : R.esegui(this.stato, mossa, id));
+    if (!this.scelta) return this.dico(() => this.t('ui.primaMossa'));
+    this.usa(this.scelta, id, mossaDi(this.scelta).bersaglio === 'alleato' ? 'ui.nonNemico' : 'ui.nonMarchiato');
+  }
+  usa(mossa, id, rifiuto) {
+    if (!R.bersagliValidi(this.stato, mossa).some(n => n.id === id)) return this.dico(() => this.t(rifiuto, { mossa: this.nomeMossa(mossa) }));
+    this.riproduci(this.incassa(mossa === ULTI ? R.lanciaUlti(this.stato, ULTI, id) : R.esegui(this.stato, mossa, id)));
   }
   // La ulti si può toccare sempre: durante un'animazione resta prenotata
   toccaUlti() {
@@ -118,7 +187,9 @@ class Partita {
   cambiaLingua() {
     const lingue = Object.keys(TESTI);
     this.lingua = lingue[(lingue.indexOf(this.lingua) + 1) % lingue.length];
+    this.salva();
     this.pannello.disegna();
+    this.schermate.rifai();
   }
   cambiaVeloce() {
     this.veloce = !this.veloce;
@@ -130,6 +201,8 @@ class Partita {
     this.pannello.disegna();
     if (!this.occupato && (this.stato.fase === 'azione' || this.stato.fase === 'avanza')) this.ciclo();
   }
+
+  apriBuff() { if (R.inCorso(this.stato)) this.schermate.vai('buffPresi'); }
 
   // --- Ciclo di gioco --------------------------------------------------
   async riproduci(eventi) {
@@ -159,29 +232,32 @@ class Partita {
         if (!this.auto) continue;             // può essere stato spento durante la pausa
         const c = u || R.sceltaAutomatica(stato);
         this.occupato = false;
-        return this.riproduci(u ? R.lanciaUlti(stato, c.ulti, c.bersaglio) : R.esegui(stato, c.skill, c.bersaglio));
+        return this.riproduci(this.incassa(u ? R.lanciaUlti(stato, c.ulti, c.bersaglio) : R.esegui(stato, c.skill, c.bersaglio)));
       }
       if (stato.fase === 'azione') break;
-      if (await this.mostra(R.avanza(stato))) return;
+      if (await this.mostra(this.incassa(R.avanza(stato)))) return;
       this.allinea();
     }
     this.occupato = false;
     if (stato.fase === 'azione') return this.invita();
-    await stanza.pausa(700);
+    await stanza.pausa(stato.fase === 'riposo' ? 300 : 700);
     if (giro !== this.giro) return;
     this.dico(() => '');
-    this.pannello.fine(stato.fase !== 'sconfitta');
+    this.schermate.vai(stato.fase === 'buff' || stato.fase === 'riposo' ? stato.fase : 'riepilogo');
   }
 
   // Ciò che si vede torna uguale allo stato delle regole
-  allinea() {
+  allinea(muto) {
     for (const u of [...this.stato.eroi, ...this.stato.nemici]) this.vista.set(u.id, { ...u });
     this.punti = this.stato.punti; this.energia = this.stato.energia; this.intesa = this.stato.intesa;
     // Mentre si anima un'azione le regole sono già oltre: la barra dei turni resta quella di prima
     const { fase, attore } = this.stato, n = D.generali.azioniInBarra;
     this.ordine = fase === 'azione' ? [attore, ...R.prossimeAzioni(this.stato, n)] : fase === 'avanza' ? R.prossimeAzioni(this.stato, n + 1) : [];
     this.round = R.round(this.stato);
-    this.pannello.disegna();
+    this.furia = R.furia(this.stato);
+    this.previsioni = fase === 'azione' || fase === 'avanza' ? R.previsioni(this.stato) : {};
+    this.inPericolo = new Set(Object.values(this.previsioni).filter(i => i.cade).map(i => i.bersaglio));
+    if (!muto) this.pannello.disegna();
   }
 
   // --- Eventi ----------------------------------------------------------
@@ -207,6 +283,7 @@ class Partita {
     const modo = m.modo || chi.a.modo;
     this.colpo = m;
     if (modo === 'spazzata' || (obiettivi.length > 1 && modo === 'mischia')) return this.stanza.spazzata(chi, obiettivi);
+    if (modo === 'aiuto') return this.stanza.aiuto(chi, obiettivi[0], m);
     if (modo === 'tiro') return this.stanza.tiro(chi, obiettivi[0], m);
     return this.stanza.mischia(chi, obiettivi[0]);
   }
@@ -228,7 +305,14 @@ class Partita {
       await this.attore(ev.bersagli[0]).vai(altro.x + 32, altro.y + 1, 200);
     } else this.dico(() => this.t(ev.bersagli.length ? 'ui.azioneSu' : 'ui.azione',
       { chi: this.nome(ev.id), mossa: this.nomeAzione(ev.azione, ev.chi, ev.curato), bersagli: this.elenco(ev.bersagli) }));
-    if (!ev.bersagli.length) return this.stanza.pausa(D.tempi.azione);
+    if (ev.curato) return this.assalto(ev.id, [ev.curato], 'cura');
+    if (D.azioniNemici[ev.azione].tipo === 'evoca') return this.stanza.evoca(this.attore(ev.id));
+    if (!ev.bersagli.length) {                // si carica: un lampo rosso e la stanza trema
+      const chi = this.attore(ev.id);
+      this.stanza.luci.lampo(chi.x, chi.petto.y, ASPETTO.luci.colpoForte, 'rossa', 600);
+      this.stanza.scossa(2);
+      return this.stanza.pausa(D.tempi.azione * 1.5);
+    }
     return this.assalto(ev.id, ev.bersagli, ev.azione);
   }
   ev_risposta(ev) {
@@ -243,16 +327,52 @@ class Partita {
   ev_danno(ev) {
     const b = this.attore(ev.id), c = ASPETTO.colori;
     this.stanza.impatto(b, { ...this.colpo, forte: this.colpo.forte || ev.critico });
-    this.pannello.numero(b, `−${ev.valore}${ev.critico ? '!' : ''}`, ev.critico ? c.oro : c.testo, ev.critico || this.colpo.forte);
+    if (ev.assorbito && !ev.valore) this.pannello.numero(b, this.t('ui.scudoPerso', ev), c.scudo);
+    else this.pannello.numero(b, `−${ev.valore}${ev.critico ? '!' : ''}`, ev.critico ? c.oro : ev.fuoco || ev.esplosione ? c.marchio : c.testo, ev.critico || this.colpo.forte);
     this.pannello.disegna();
     return this.stanza.pausa(D.tempi.danno);
   }
   ev_cura(ev) {
     const b = this.attore(ev.id);
     if (!b.vivo) b.rialza();
+    this.stanza.segni('cura', b);
     this.pannello.numero(b, `+${ev.valore}`, ASPETTO.colori.bene);
     this.pannello.disegna();
     return this.stanza.pausa(D.tempi.stato);
+  }
+  ev_scudo(ev) {
+    const b = this.attore(ev.id);
+    this.stanza.segni('scudo', b);
+    this.pannello.numero(b, this.t('ui.scudoPreso', { scudo: ev.valore }), ASPETTO.colori.scudo);
+    this.pannello.disegna();
+    return this.stanza.pausa(D.tempi.stato * 2);
+  }
+  ev_furia(ev) { this.furia = ev.molt; this.round = R.round(this.stato); this.stanza.scossa(5); this.dico(() => this.t('ui.furia', ev)); return this.stanza.pausa(D.tempi.azione * 4); }
+  ev_crollo() { this.stanza.scossa(9); this.dico(() => this.t('ui.crollo', D.generali.furia)); return this.stanza.pausa(D.tempi.azione * 4); }
+  ev_esplosione(ev) {
+    const b = this.attore(ev.id);
+    this.dico(() => this.t('ui.esplode', { chi: this.nome(ev.id) }));
+    this.stanza.luci.lampo(b.x, b.petto.y, ASPETTO.luci.ulti, 'calda', 500);
+    this.stanza.effetto('onda', b.x, b.y);
+    return this.stanza.pausa(D.tempi.stato);
+  }
+  ev_fase2(ev) {
+    const b = this.attore(ev.id);
+    this.dico(() => this.t('ui.fase2', { chi: this.nome(ev.id) }));
+    b.infuriato();
+    b.colpito();
+    this.stanza.luci.lampo(b.x, b.petto.y, ASPETTO.luci.ulti, 'rossa', 900);
+    this.stanza.effetto('onda', b.x, b.y);
+    this.stanza.scossa(8);
+    return this.stanza.pausa(D.tempi.azione * 2);
+  }
+  ev_evocato(ev) {
+    this.vista.set(ev.id, { ...ev.unita });
+    const a = this.stanza.entra(ev.unita, 'evocati');
+    a.sorgi();
+    this.stanza.luci.lampo(a.x, a.petto.y, ASPETTO.luci.colpo, 'verde', 500);
+    this.pannello.disegna();
+    return this.stanza.pausa(D.tempi.azione * 1.4);
   }
   ev_morte(ev) {
     this.attore(ev.id).muori();
@@ -272,56 +392,3 @@ class Partita {
     return this.stanza.pausa(D.tempi.azione);
   }
 }
-
-/* --- Avvio ----------------------------------------------------------- */
-(async () => {
-  const carattere = new FontFace('Pixel', `url(${CARATTERE})`);
-  document.fonts.add(await carattere.load());
-  const pronte = await Promise.all(Object.entries(IMMAGINI).map(async ([nome, dati]) => {
-    const i = new Image();
-    i.src = dati;
-    await i.decode();
-    return [nome, i];
-  }));
-
-  const { orizzontale, verticale } = ASPETTO.formati;
-  const giusto = () => (innerHeight > innerWidth ? verticale : orizzontale);
-  const iniziale = giusto();
-  const gioco = new Phaser.Game({
-    type: Phaser.AUTO, parent: 'gioco', width: iniziale.largo, height: iniziale.alto, pixelArt: true, roundPixels: true, backgroundColor: '#171926',
-    banner: false, audio: { noAudio: true }, scale: { mode: Phaser.Scale.NONE },
-    callbacks: {
-      preBoot: g => g.textures.once('ready', () => {
-        const fogli = {};
-        for (const a of Object.values(ASPETTO.unita)) {
-          fogli[a.foglio] = a;
-          for (const an of Object.values(a.animazioni)) if (an.foglio) fogli[an.foglio] = { largo: a.largo, alto: a.alto };
-        }
-        for (const e of [...Object.values(ASPETTO.effetti), ASPETTO.icone]) fogli[e.foglio] = e;
-        for (const [nome, i] of pronte) {
-          const f = fogli[nome];
-          if (f) g.textures.addSpriteSheet(nome, i, { frameWidth: f.largo, frameHeight: f.alto });
-          else g.textures.addImage(nome, i);
-        }
-      }),
-    },
-  });
-  gioco.scene.add('stanza', Stanza, true, { formato: iniziale });
-
-  // Ingrandimento solo intero, contato in pixel veri dello schermo: un pixel del gioco ne occupa sempre 1, 2, 3...
-  function adatta() {
-    const formato = giusto(), { largo, alto } = formato, stanza = gioco.scene.getScene('stanza');
-    if (gioco.canvas.width !== largo) gioco.scale.resize(largo, alto);
-    if (stanza?.partita) stanza.cambiaFormato(formato);
-    const punti = devicePixelRatio || 1, l = innerWidth * punti, a = innerHeight * punti;
-    const n = Math.max(1, Math.floor(Math.min(l / largo, a / alto) + 0.001));
-    const s = gioco.canvas.style;
-    s.width = largo * n / punti + 'px';
-    s.height = alto * n / punti + 'px';
-    s.left = Math.max(0, Math.floor((l - largo * n) / 2)) / punti + 'px';
-    s.top = Math.max(0, Math.floor((a - alto * n) / 2)) / punti + 'px';
-    gioco.scale.refresh();
-  }
-  gioco.events.once('ready', () => { adatta(); addEventListener('resize', adatta); });
-  window.gioco = gioco;                       // comodo per le prove dalla console
-})();

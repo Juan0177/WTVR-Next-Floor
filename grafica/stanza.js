@@ -6,24 +6,25 @@ const aspettoDi = tipo => ASPETTO.unita[tipo] || ASPETTO.unita.scheletro;   // c
 
 // Un personaggio in scena
 class Attore {
-  constructor(stanza, u, indice) {
+  constructor(stanza, u, posto) {
     this.stanza = stanza;
     this.tipo = u.tipo;
     this.a = aspettoDi(u.tipo);
     this.eroe = u.lato === 'eroi';
-    this.indice = indice;
-    const posto = stanza.postoDi(this);
+    this.posto = posto;                       // { gruppo, indice }: quale posizione occupa in "posti"
+    posto = stanza.puntoDi(this);
     this.casa = { x: posto[0], y: posto[1] };
     const { largo, alto, piedi, guarda } = this.a;
     this.gira = (guarda === 'destra') !== this.eroe;
-    this.ombra = stanza.add.ellipse(posto[0], posto[1], 30, 7, 0x1c1e30).setDepth(PIANI.ombre);
+    this.ombra = stanza.add.ellipse(posto[0], posto[1], this.a.fianco * 1.8, this.a.fianco * 0.4, 0x1c1e30).setDepth(PIANI.ombre);
     this.sprite = stanza.add.sprite(posto[0], posto[1]).setFlipX(this.gira);
     this.sprite.setOrigin((this.gira ? largo - piedi[0] : piedi[0]) / largo, piedi[1] / alto);
     this.luce = this.eroe ? stanza.luci.accendi(this.sprite, ASPETTO.luci.eroe, 'calda', -20)
-                          : stanza.luci.accendi(this.sprite, ASPETTO.luci.nemico, 'spettrale', -20);
+                          : stanza.luci.accendi(this.sprite, ASPETTO.luci.nemico.map(r => Math.round(r * this.a.fianco / 17)), 'spettrale', -20);
     this.vivo = true;
     this.sprite.on('animationcomplete', a => { if (this.vivo && !a.key.endsWith('-fermo')) this.anima('fermo'); });
     this.anima('fermo');
+    if (u.faseDue) this.infuriato();
     if (u.pv <= 0) this.muori(true);
   }
   get x() { return this.sprite.x; }
@@ -32,9 +33,16 @@ class Attore {
   get petto() { return { x: this.x, y: this.y - Math.round(this.a.piedi[1] * 0.45) }; }
 
   anima(nome) {
+    if (!this.sprite.active) return;          // si è usciti dallo scontro a metà animazione
     this.sprite.anims.timeScale = nome === 'fermo' ? 1 : this.stanza.rapidita;
     this.sprite.play(chiaveAnim(this.tipo in ASPETTO.unita ? this.tipo : 'scheletro', nome));
   }
+  // Chi viene evocato si alza da terra: la caduta al contrario
+  sorgi() {
+    this.sprite.anims.timeScale = this.stanza.rapidita;
+    this.sprite.playReverse(chiaveAnim(this.tipo in ASPETTO.unita ? this.tipo : 'scheletro', 'morte'));
+  }
+  infuriato() { this.luce.tinta = 'rossa'; this.luce.raggi = ASPETTO.luci.infuriato; }
   // Fa partire l'attacco e aspetta il fotogramma in cui il colpo arriva
   async attacca() {
     const { fps, colpo } = this.a.animazioni.attacco;
@@ -60,7 +68,7 @@ class Attore {
   colpito() {
     this.anima('colpito');
     this.sprite.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
-    this.stanza.time.delayedCall(70, () => this.sprite.clearTint().setTintMode(Phaser.TintModes.MULTIPLY));
+    this.stanza.time.delayedCall(70, () => this.sprite.active && this.sprite.clearTint().setTintMode(Phaser.TintModes.MULTIPLY));
   }
   muori(subito) {
     this.vivo = false;
@@ -103,7 +111,6 @@ class Stanza extends Phaser.Scene {
     this.pannello = new Pannello(this);
     this.partita = new Partita(this, this.pannello);
     this.inquadra();
-    this.partita.nuova();
   }
 
   // Cambia tra orizzontale e verticale, anche a scontro in corso
@@ -112,7 +119,7 @@ class Stanza extends Phaser.Scene {
     this.formato = formato;
     this.luci.misura(formato);
     this.inquadra();
-    for (const a of this.attori.values()) a.spostaCasa(this.postoDi(a));
+    for (const a of this.attori.values()) a.spostaCasa(this.puntoDi(a));
     this.pannello.disponi();
   }
   // Gli strati restano allineati al centro della stanza, qualunque sia l'inquadratura
@@ -131,7 +138,7 @@ class Stanza extends Phaser.Scene {
         });
       }
     for (const [nome, e] of Object.entries(ASPETTO.effetti))
-      this.anims.create({ key: nome, frameRate: e.fps, repeat: nome === 'fiamma' ? -1 : 0, frames: this.anims.generateFrameNumbers(e.foglio) });
+      this.anims.create({ key: nome, frameRate: e.fps, repeat: e.ripeti ? -1 : 0, frames: this.anims.generateFrameNumbers(e.foglio) });
     for (const a of Object.values(ASPETTO.unita)) {
       const t = this.textures.get(a.foglio);
       if (!t.has('testa')) t.add('testa', 0, ...a.testa);
@@ -200,12 +207,27 @@ class Stanza extends Phaser.Scene {
     for (const a of this.attori.values()) a.distruggi();
     this.attori.clear();
   }
-  entra(u, indice) {
-    this.attori.set(u.id, new Attore(this, u, indice));
+  // gruppo: quale elenco di "posti" usare. Chi arriva dopo prende il primo posto libero, anche quello di un caduto
+  entra(u, gruppo) {
+    const occupati = [...this.attori].filter(([, a]) => a.posto.gruppo === gruppo);
+    let indice = 0;
+    while (occupati.some(([, a]) => a.vivo && a.posto.indice === indice)) indice++;
+    for (const [id, a] of occupati) if (gruppo !== 'eroi' && a.posto.indice === indice) { a.distruggi(); this.attori.delete(id); }
+    const a = new Attore(this, u, { gruppo, indice });
+    this.attori.set(u.id, a);
+    return a;
   }
-  postoDi({ eroe, tipo, indice }) {
+  puntoDi({ tipo, posto: { gruppo, indice } }) {
     const p = this.formato.posti;
-    return eroe ? p.eroi[tipo] : p.nemici[indice % p.nemici.length];
+    if (gruppo === 'eroi') return p.eroi[tipo];
+    if (gruppo === 'capo') return p.capo;
+    const lista = gruppo === 'evocati' ? p.evocati : p.nemici[gruppo - 1];
+    return lista[indice % lista.length];
+  }
+  ambiente(piano) {
+    const a = ASPETTO.ambienti[piano] || {};
+    this.luci.buio = this.buio = a.buio || ASPETTO.luci.buio;
+    this.torcia.tinta = a.torcia || 'calda';
   }
   rientrano() { return Promise.all([...this.attori.values()].map(a => a.rientra())); }
 
@@ -218,7 +240,7 @@ class Stanza extends Phaser.Scene {
 
   // Arriva accanto al bersaglio e colpisce
   async mischia(chi, b) {
-    await chi.vai(b.x - chi.verso * 34, b.y + 1, 200);
+    await chi.vai(b.x - chi.verso * (chi.a.fianco + b.a.fianco), b.y + 1, 200);
     await chi.attacca();
   }
 
@@ -226,8 +248,9 @@ class Stanza extends Phaser.Scene {
     await chi.attacca();
     const { largo, piedi, bocca } = chi.a, [bx, by] = bocca || [largo * 0.8, piedi[1] / 2];
     const da = { x: chi.x + (bx - piedi[0]) * chi.verso, y: chi.y - piedi[1] + by }, a = b.petto;
-    const f = this.add.image(da.x, da.y, ASPETTO.effetti.freccia.foglio).setDepth(PIANI.sopraLuci).setFlipX(chi.verso < 0);
-    if (m.tinta) f.setTint(m.tinta);
+    const nome = chi.a.proiettile || 'freccia', tinta = m.tinta || chi.a.tinta;
+    const f = this.add.sprite(da.x, da.y, ASPETTO.effetti[nome].foglio).setDepth(PIANI.sopraLuci).setFlipX(chi.verso < 0).play(nome);
+    if (tinta) f.setTint(tinta);
     f.setRotation(Math.atan2((a.y - da.y) * chi.verso, Math.abs(a.x - da.x)));
     const luce = this.luci.accendi(f, ASPETTO.luci.freccia, m.luce);
     await this.muovi(f, { x: a.x - chi.verso * 6, y: a.y }, Math.abs(a.x - da.x) * 0.75, 'Linear');
@@ -237,11 +260,23 @@ class Stanza extends Phaser.Scene {
 
   async spazzata(chi, bersagli) {
     const cx = bersagli.reduce((t, b) => t + b.x, 0) / bersagli.length, cy = bersagli.reduce((t, b) => t + b.y, 0) / bersagli.length;
-    await chi.vai(Math.min(...bersagli.map(b => b.x)) - 44, cy, 220);
+    await chi.vai(Math.min(...bersagli.map(b => b.x - b.a.fianco)) - 27, cy, 220);
     await chi.attacca();
     this.luci.lampo(cx, cy - 20, ASPETTO.luci.colpoForte, 'calda', 420);
     this.effetto('spazzata', cx, cy - 12);
     this.scossa(3);
+  }
+
+  // La Sacerdotessa e il negromante alzano il bastone e la luce scende su chi aiutano
+  async aiuto(chi, b, { luce }) {
+    await chi.attacca();
+    this.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpoForte, luce, 520);
+    if (luce === 'calda') this.effetto('impatto', b.x, b.petto.y - 14);
+  }
+  segni(nome, b) { this.effetto(nome, b.x, b.y - 26); }
+  async evoca(chi) {
+    this.luci.lampo(chi.x, chi.petto.y, ASPETTO.luci.colpoForte, 'verde', 520);
+    await chi.attacca();
   }
 
   // Il colpo che arriva, uguale per tutti: scossa, lampo di luce, scintilla
@@ -262,7 +297,7 @@ class Stanza extends Phaser.Scene {
     this.guarda('centro');
     await this.fascia(nome);
     const tira = this.tiro(lei, b, { luce: 'fredda', tinta: 0x9fd8ff });
-    await lui.vai(b.x - 70, b.y + 1, 170);
+    await lui.vai(b.x - b.a.fianco - 53, b.y + 1, 170);
     await Promise.all([lui.attacca(), tira]);
     lui.vai(b.x + 40, b.y + 1, 110);          // attraversa il bersaglio
     const p = b.petto;
@@ -270,7 +305,7 @@ class Stanza extends Phaser.Scene {
     this.effetto('incrocio', p.x, p.y);
     this.effetto('onda', b.x, b.y);
     this.scossa(8);
-    this.time.delayedCall(700 / this.rapidita, () => { this.luci.buio = ASPETTO.luci.buio; this.torcia.forza = torcia; });
+    this.time.delayedCall(700 / this.rapidita, () => { this.luci.buio = this.buio; this.torcia.forza = torcia; });
     await this.pausa(160);
   }
 

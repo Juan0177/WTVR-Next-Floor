@@ -1,0 +1,510 @@
+/* SCHERMATE: villaggio, negozio, equipaggiamento, skill tree, personaggi, buff, riposo e riepilogo.
+   Una scena sopra alla stanza. Ogni schermata descrive il suo contenuto dall'alto in basso; qui si pensa
+   a disporlo nei due formati, a farlo scorrere e a capire che cosa si è toccato. */
+class Foglio extends Mattoni {
+  constructor(scena, profondita) { super(scena, profondita); this.tocchi = []; }
+  ripulisci(x, y, largo) { this.pulisci(); this.tocchi = []; Object.assign(this, { x, y, largo }); }
+  tocca(px, py) { return this.tocchi.find(t => px >= t.x && px < t.x + t.l && py >= t.y && py < t.y + t.a); }
+
+  centrata(x, y, l, testo, colore, scala = 1) { return this.testo(x + Math.floor((l - this.larga(testo) * scala) / 2), y, testo, colore, scala); }
+  titolo(testo, colore = ASPETTO.colori.oro) {
+    this.aCapo(testo, this.largo).forEach(r => { this.centrata(this.x, this.y, this.largo, r, colore); this.y += 14; });
+    this.y += 6;
+  }
+  paragrafo(testo, colore = ASPETTO.colori.tenue, centro = false) {
+    for (const r of this.aCapo(testo, this.largo)) { centro ? this.centrata(this.x, this.y, this.largo, r, colore) : this.testo(this.x, this.y, r, colore); this.y += 14; }
+    this.y += 6;
+  }
+
+  // Un riquadro da toccare. righe: testi o { testo, colore }. stato: la riga in fondo, di solito il prezzo
+  carta({ titolo, righe = [], stato, colore, icona, azione, spenta, fatta, scelta, minimo = 0 }) {
+    const C = ASPETTO.colori, { x, y, largo: l } = this, dentro = l - 16;
+    const elenco = this.aCapo(titolo, dentro - (icona ? 18 : 0)).map(t => [t, spenta ? C.tenue : C.testo]);
+    const n = elenco.length;
+    for (const r of righe) for (const t of this.aCapo(r.testo ?? r, dentro)) elenco.push([t, r.colore ?? C.tenue]);
+    const coda = stato ? this.aCapo(stato, dentro) : [], a = Math.max(minimo, (elenco.length + coda.length) * 14 + 14 + (coda.length ? 4 : 0));
+    this.scheda(x, y, l, a, scelta ? C.scelta : fatta ? C.fatta : spenta ? C.spento : C.scheda, scelta ? C.bordoVivo : fatta ? C.bene : spenta ? C.bordo : 0x8a93bd, this.fondo, scelta ? 2 : 1);
+    if (icona) this.icona(x + 7, y + 6, icona);
+    elenco.forEach(([t, c], i) => this.testo(x + 8 + (icona && i < n ? 18 : 0), y + 8 + i * 14, t, c));
+    coda.forEach((t, i) => this.testo(x + 8, y + a - 6 - (coda.length - i) * 14, t, colore ?? (fatta ? C.bene : spenta ? C.male : C.oro)));
+    if (azione && !spenta && !fatta) this.tocchi.push({ x, y, l, a, azione });
+    this.y += a + 6;
+  }
+  bottone(x, y, l, a, testo, azione, { pericolo, vivo, icona, spento } = {}) {
+    const C = ASPETTO.colori, w = (testo ? this.larga(testo) : 0) + (icona ? (testo ? 18 : 13) : 0), X = x + Math.floor((l - w) / 2);
+    this.scheda(x, y, l, a, pericolo ? C.pericolo : spento ? C.spento : C.scheda, vivo ? C.bordoVivo : pericolo ? C.male : 0x8a93bd, this.fondo, vivo ? 2 : 1);
+    if (icona) this.icona(X, y + Math.floor(a / 2) - 6, icona);
+    if (testo) this.testo(X + (icona ? 18 : 0), y + Math.floor(a / 2) - 5, testo, spento ? C.tenue : C.testo);
+    if (!spento) this.tocchi.push({ x, y, l, a, azione });
+  }
+  // Pulsanti in fila, a capo quando non ci stanno, centrati
+  fila(voci, a = 34) {
+    const righe = [[]], largo = v => Math.max(76, this.larga(v.testo) + (v.icona ? 18 : 0) + 20), somma = r => r.reduce((t, v) => t + largo(v) + 6, -6);
+    for (const v of voci.filter(Boolean)) { if (righe.at(-1).length && somma([...righe.at(-1), v]) > this.largo) righe.push([]); righe.at(-1).push(v); }
+    for (const r of righe) {
+      let x = this.x + Math.floor((this.largo - somma(r)) / 2);
+      for (const v of r) { this.bottone(x, this.y, largo(v), a, v.testo, v.azione, v); x += largo(v) + 6; }
+      this.y += a + 6;
+    }
+  }
+  // Ogni funzione riempie una colonna. Se non ci stanno tutte affiancate vanno a capo
+  colonne(funzioni, minimo = 146) {
+    const { x, largo } = this, quante = Math.max(1, Math.min(funzioni.length, Math.floor((largo + 8) / (minimo + 8)))), l = Math.floor((largo - (quante - 1) * 8) / quante);
+    for (let i = 0; i < funzioni.length; i += quante) {
+      const y = this.y;
+      let fondo = y;
+      funzioni.slice(i, i + quante).forEach((f, k) => {
+        Object.assign(this, { x: x + k * (l + 8), y, largo: l });
+        f();
+        fondo = Math.max(fondo, this.y);
+      });
+      Object.assign(this, { x, y: fondo, largo });
+    }
+  }
+}
+
+class Schermate extends Phaser.Scene {
+  constructor() { super('schermate'); }
+
+  create() {
+    this.partita = this.scene.get('stanza').partita;
+    this.luogo = null;                        // quale schermata è aperta: una chiave di "luoghi", o null
+    this.avviso = null;                       // chiave di TESTI, se il salvataggio ha un problema
+    this.nota = null;                         // { chiave, valori, male }: esito dell'ultimo file, si vede una volta al villaggio
+    this.battuta = 0;
+    this.scorre = 0;
+    this.massimo = 0;
+    this.velocita = 0;
+    this.sfondo = this.add.image(0, 0, ASPETTO.formati.orizzontale.villaggio).setOrigin(0).setVisible(false);
+    this.cornice = new Foglio(this, 10);
+    this.corpo = new Foglio(this, 10);
+    // Il contenuto che scorre ha un'inquadratura sua: ciò che esce dal riquadro viene tagliato di netto
+    this.taglio = this.cameras.add(0, 0, 10, 10);
+    this.taglio.ignore([this.sfondo, this.cornice.fondo, this.cornice.pezzi]);
+    this.cameras.main.ignore([this.corpo.fondo, this.corpo.pezzi]);
+    this.creaTocchi();
+    this.partita.avvia(this);
+  }
+
+  // --- Tocco e scorrimento ---------------------------------------------
+  creaTocchi() {
+    this.zona = this.add.zone(0, 0, 10, 10).setOrigin(0).setInteractive();
+    let giu = null;
+    this.zona.on('pointerdown', p => { giu = { y: p.y, ultimo: p.y, tempo: p.time, mosso: false }; this.velocita = 0; });
+    this.zona.on('pointermove', p => {
+      if (!giu || !p.isDown) return;
+      if (Math.abs(p.y - giu.y) > 5) giu.mosso = true;
+      if (!giu.mosso) return;
+      this.velocita = (giu.ultimo - p.y) / Math.max(8, p.time - giu.tempo) * 1000;
+      this.vaiA(this.scorre + giu.ultimo - p.y);
+      giu.ultimo = p.y; giu.tempo = p.time;
+    });
+    // Si agisce al rilascio, e nello stesso istante: solo così il browser apre file, condivisione e schermo intero
+    this.zona.on('pointerup', p => {
+      const g = giu;
+      giu = null;
+      if (!g || g.mosso) { if (g && p.time - g.tempo > 80) this.velocita = 0; return; }
+      const { x, y, width, height } = this.taglio;
+      const dentro = p.x >= x && p.x < x + width && p.y >= y && p.y < y + height;
+      const t = this.cornice.tocca(p.x, p.y) || (dentro && this.corpo.tocca(p.x - x, p.y - y + this.scorre));
+      if (t) t.azione();
+    });
+    this.input.on('wheel', (p, sopra, dx, dy) => { if (this.luogo) this.vaiA(this.scorre + Math.sign(dy) * 42); });
+    this.input.keyboard?.on('keydown-ESC', () => { if (this.indietro) this.indietro(); });
+  }
+  vaiA(y) {
+    this.scorre = Math.max(0, Math.min(this.massimo, Math.round(y)));
+    this.taglio.setScroll(0, this.scorre);
+    this.disegnaCursore();
+  }
+  disegnaCursore() {                          // la tacca a destra dice che c'è altro da leggere
+    this.cursore?.destroy();
+    this.cursore = null;
+    if (!this.massimo) return;
+    const { x, y, width, height } = this.taglio, l = Math.max(20, Math.round(height * height / (height + this.massimo)));
+    this.cursore = this.add.rectangle(x + width - 3, y + Math.round((height - l) * this.scorre / this.massimo), 3, l, ASPETTO.colori.bordoVivo).setOrigin(0).setDepth(30);
+    this.taglio.ignore(this.cursore);
+  }
+  update(tempo, passo) {
+    if (Math.abs(this.velocita) < 20 || this.input.activePointer.isDown) return;
+    this.vaiA(this.scorre + this.velocita * passo / 1000);
+    this.velocita *= 0.92;
+  }
+
+  // --- Apertura --------------------------------------------------------
+  vai(luogo) {
+    if (luogo !== 'villaggio') this.nota = null;
+    this.luogo = luogo;
+    this.velocita = 0;
+    this.mostraKit = null;
+    this.scorre = 0;
+    this.rifai();
+  }
+  chiudi() { this.luogo = null; this.rifai(); }
+  // Ridisegna la schermata aperta senza perdere la posizione: dopo un acquisto, un cambio di lingua o di formato
+  rifai() {
+    const aperta = !!this.luogo, F = this.partita.stanza.formato;
+    this.scene.setVisible(aperta);
+    this.input.enabled = aperta;
+    if (!aperta) return;
+    this.zona.setSize(F.largo, F.alto);
+    this.sfondo.setVisible(false);
+    this.cornice.ripulisci(0, 0, F.largo);
+    this.corpo.ripulisci(8, 8, F.largo - 16);
+    this.indietro = null;
+    document.documentElement.lang = this.partita.lingua;
+    document.title = this.partita.t('grafica.titolo');
+    this[this.luogo](this.corpo, this.partita);
+  }
+  // Schermata intera: titolo e valute restano in cima, il resto scorre
+  pagina(titolo, riempi, indietro = 'villaggio') {
+    const F = this.partita.stanza.formato, c = this.cornice, C = ASPETTO.colori, { progressi } = this.partita;
+    c.fondo.fillStyle(C.fondo); c.fondo.fillRect(0, 0, F.largo, F.alto);
+    if (indietro) {
+      this.indietro = () => this.vai(indietro);
+      c.bottone(4, 4, 40, 28, '', this.indietro, { icona: 'turno' });
+      c.pezzi.last.setFlipX(true);
+    }
+    const valute = this.largoValute(progressi), l = F.largo - valute - 60;
+    c.testo(indietro ? 54 : 10, 13, c.larga(titolo) > l ? c.aCapo(titolo, l)[0] : titolo, C.oro);
+    this.valute(F.largo - valute - 4, 12);
+    c.fondo.fillStyle(C.bordo); c.fondo.fillRect(0, 36, F.largo, 1);
+    riempi();
+    this.taglia(0, 37, F.largo, F.alto - 37, this.corpo.y + 4);
+  }
+  largoValute(p) { return this.cornice.larga(String(p.oro)) + this.cornice.larga(String(p.essenza)) + 48; }
+  valute(x, y) {
+    const c = this.cornice, C = ASPETTO.colori, { oro, essenza } = this.partita.progressi;
+    c.icona(x, y - 1, 'oro'); c.testo(x + 16, y + 1, String(oro), C.oro);
+    x += 26 + c.larga(String(oro));
+    c.icona(x, y - 1, 'essenza'); c.testo(x + 15, y + 1, String(essenza), C.essenza);
+  }
+  // Riquadro al centro dello schermo: dietro si continua a vedere la stanza. L'altezza segue il contenuto
+  finestra(riempi) {
+    const F = this.partita.stanza.formato, C = ASPETTO.colori, l = F.finestra;
+    Object.assign(this.corpo, { x: 12, y: 14, largo: l - 28 });
+    riempi();
+    const serve = this.corpo.y + 8, a = Math.min(serve, F.alto - 16), x = Math.floor((F.largo - l) / 2), y = Math.floor((F.alto - a) / 2);
+    this.cornice.scheda(x, y, l, a, C.fondo, C.bordoVivo, this.cornice.fondo, 2);
+    this.taglia(x + 2, y + 2, l - 4, a - 4, serve - 4);
+  }
+  taglia(x, y, l, a, contenuto) {
+    this.taglio.setViewport(x, y, l, a);
+    this.massimo = Math.max(0, contenuto - a);
+    this.vaiA(this.scorre);
+  }
+
+  // --- Villaggio -------------------------------------------------------
+  v(chiave, valori) { return this.partita.t('villaggio.' + chiave, valori); }
+  villaggio(f, p) {
+    if (R.reclutaInArrivo(p.progressi)) { this.battuta = 0; return this.vai('scena'); }
+    const F = p.stanza.formato, c = this.cornice, C = ASPETTO.colori, inCorso = R.inCorso(p.stato), da = p.progressi.ripartenza;
+    this.sfondo.setTexture(F.villaggio).setVisible(true);
+    this.taglia(0, 0, 1, 1, 0);
+
+    const l = this.largoValute(p.progressi) + 8;
+    c.scheda(4, 4, l, 28, C.fondo, C.bordo);
+    this.valute(12, 12);
+    let x = F.largo - 44;
+    if (document.fullscreenEnabled) {
+      c.bottone(x, 4, 40, 28, '', () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}), { icona: 'schermo' });
+      x -= 44;
+    }
+    c.bottone(x, 4, 40, 28, TESTI[p.lingua].sigla, () => p.cambiaLingua());
+
+    // Si tocca l'edificio o la sua etichetta: è la stessa zona
+    const torre = inCorso ? [this.v('riprendi'), this.v('riprendiTesto', { piano: p.stato.piano, buff: p.stato.buff.length }).split('. ')[0] + '.', () => p.piano()]
+      : [this.v('torre'), da ? this.v('torreScelta', { piano: da.piano }) : this.v('torreTesto'), () => (!p.squadra.scelta ? this.vai('eroi') : da ? this.vai('torre') : p.entra(false))];
+    const etichetta = (id, nome, testo, azione) => {
+      const [cx, cima, y] = F.luoghi[id], righe = testo ? c.aCapo(testo, 182) : [];
+      const w = Math.max(c.larga(nome), ...righe.map(r => c.larga(r))) + 20, a = 26 + righe.length * 14, X = Math.max(4, Math.min(F.largo - w - 4, cx - Math.floor(w / 2)));
+      c.scheda(X, y, w, a, C.scheda, id === 'torre' ? C.bordoVivo : 0x8a93bd, c.fondo, id === 'torre' ? 2 : 1);
+      c.centrata(X, y + 8, w, nome, id === 'torre' ? C.oro : C.testo);
+      righe.forEach((r, i) => c.centrata(X, y + 22 + i * 14, w, r, C.tenue));
+      c.tocchi.push({ x: Math.min(X, cx - 46), y: cima, l: Math.max(w, 92), a: y + a - cima, azione });
+    };
+    for (const id of ['negozio', 'albero', 'equip']) etichetta(id, this.v(id), '', () => this.vai(id));
+    etichetta('torre', ...torre);
+
+    const messaggi = [this.avviso && [p.t(this.avviso), C.male], this.nota && [p.t(this.nota.chiave, this.nota.valori), this.nota.male ? C.male : C.bene]].filter(Boolean);
+    let y = 40;
+    for (const [testo, colore] of messaggi) {
+      const largo = Math.min(F.largo - 16, 380), righe = c.aCapo(testo, largo - 20), a = righe.length * 14 + 12, X = Math.floor((F.largo - largo) / 2);
+      c.scheda(X, y, largo, a, C.fondo, colore, c.fondo, 1);
+      righe.forEach((r, i) => c.centrata(X, y + 7 + i * 14, largo, r, colore));
+      y += a + 4;
+    }
+    Object.assign(c, { x: 4, y: F.pulsanti, largo: F.largo - 8 });
+    c.fila([inCorso && { testo: this.v('abbandona'), azione: () => this.vai('abbandona') },
+      { testo: this.v('personaggi'), azione: () => this.vai('eroi') },
+      { testo: this.v('esporta'), azione: async () => {
+        const e = await Salvataggio.esporta(p.testoSalvataggio());
+        if (e) this.esito(e.chiave, { file: e.file });
+      } },
+      { testo: this.v('importa'), azione: async () => {
+        this.daCaricare = await Salvataggio.importa();
+        if (this.luogo !== 'villaggio') return;
+        if (this.daCaricare) this.vai('sostituisci'); else this.esito('villaggio.fileSbagliato', {}, true);
+      } },
+      { testo: this.v('azzera'), azione: () => this.vai('azzera') }]);
+  }
+  esito(chiave, valori, male = false) {
+    if (this.luogo !== 'villaggio') return;   // nel frattempo si è andati altrove
+    this.nota = { chiave, valori, male };
+    this.rifai();
+  }
+
+  // Una recluta si presenta: una battuta alla volta, poi entra nel party
+  scena(f, p) {
+    const id = R.reclutaInArrivo(p.progressi), voci = D.personaggi[id].scena, ultima = this.battuta >= voci.length - 1;
+    this.pagina(p.t('scene.titolo'), () => {
+      voci.slice(0, this.battuta + 1).forEach((chi, i) => {
+        const x = f.x, l = f.largo, C = ASPETTO.colori, righe = f.aCapo(p.t(`scene.${id}.${i}`), l - 58), a = Math.max(36, righe.length * 14 + 24);
+        f.scheda(x, f.y, l, a, C.scheda, C.bordo);
+        f.fondo.fillStyle(f.colore({ tipo: chi })); f.fondo.fillRect(x + 4, f.y + 4, 28, 28);
+        f.ritratto(x + 8, f.y + 9, { tipo: chi, lato: 'eroi' });
+        f.testo(x + 40, f.y + 6, p.nomeEroe(chi), C.oro);
+        righe.forEach((r, k) => f.testo(x + 40, f.y + 20 + k * 14, r, C.testo));
+        f.y += a + 5;
+      });
+      if (ultima) f.paragrafo(p.t('scene.nota'), ASPETTO.colori.bene, true);
+      f.fila([{ testo: p.t(ultima ? 'scene.fine' : 'scene.avanti'), vivo: true, azione: () => {
+        if (!ultima) { this.battuta++; this.scorre = 1e6; return this.rifai(); }
+        R.accogli(p.progressi, id);
+        p.salva();
+        this.vai('villaggio');
+      } }], 40);
+    }, null);
+  }
+
+  // Chi ha una colonna nel negozio e nell'equipaggiamento
+  presenti() { return Object.keys(D.personaggi).filter(id => R.disponibile(this.partita.progressi, id)); }
+  effetti(id, livello) {
+    const voci = Object.entries(R.effettiGear(id, livello));
+    return voci.length ? voci.map(([k, valore]) => this.partita.t(`effettiGear.${k}`, { valore })).join(', ') : this.partita.t('effettiGear.nessuno');
+  }
+  intestazione(f, id) {
+    const C = ASPETTO.colori;
+    f.fondo.fillStyle(f.colore({ tipo: id })); f.fondo.fillRect(f.x, f.y, 24, 24);
+    f.ritratto(f.x + 2, f.y + 2, { tipo: id, lato: 'eroi' });
+    f.testo(f.x + 32, f.y + 7, this.partita.nomeEroe(id), C.oro);
+    f.y += 30;
+  }
+
+  negozio(f, p) {
+    const pr = p.progressi, C = ASPETTO.colori;
+    this.pagina(this.v('negozio'), () => {
+      f.colonne(this.presenti().map(eroe => () => {
+        this.intestazione(f, eroe);
+        for (const [id, g] of Object.entries(D.gear)) {
+          if (g.unico || g.per !== eroe) continue;
+          const livello = pr.gear[id], massimo = g.livelli.length, prossimo = R.prossimoLivello(pr, id), manca = prossimo ? prossimo.prezzo - pr.oro : 0, righe = [];
+          if (massimo > 1) righe.push(this.v('livello', { livello, massimo }));
+          if (livello || g.iniziale) righe.push(this.v('ora', { effetti: this.effetti(id, livello) }));
+          if (prossimo) righe.push(g.iniziale ? this.v('prossimo', { effetti: this.effetti(id, livello + 1) }) : this.effetti(id, 1), { testo: this.anteprimaGear(id, livello + 1), colore: C.testo });
+          if (!g.iniziale) righe.push(this.v('daMettere', { base: p.t('gear.' + R.gearIniziale(eroe, g.slot)) }));
+          f.carta({ titolo: `${p.t('gear.' + id)} (${p.t('slot.' + g.slot)})`, righe, spenta: manca > 0, fatta: !prossimo,
+            stato: !prossimo ? this.v(massimo > 1 ? 'preso' : 'posseduto') : manca > 0 ? this.v('manca', { prezzo: prossimo.prezzo, manca }) : this.v('compra', prossimo),
+            azione: () => { if (R.compra(pr, id)) { p.salva(); this.rifai(); } } });
+        }
+      }));
+      f.paragrafo(this.v('unici', { numero: R.unici.length, trovati: R.uniciPresi(pr).length }));
+    });
+  }
+  // Il risultato vero su chi lo indossa, con tutto il resto addosso
+  anteprimaGear(id, livello) {
+    const pr = this.partita.progressi, eroe = D.gear[id].per, dopo = JSON.parse(JSON.stringify(pr));
+    dopo.gear[id] = livello;
+    R.equipaggia(dopo, id);
+    const [a, b] = [pr, dopo].map(x => R.statistiche(x, eroe));
+    return this.v('risultato', { chi: this.partita.nomeEroe(eroe), prima: this.v('breve', a), dopo: this.v('breve', b) });
+  }
+
+  equip(f, p) {
+    const pr = p.progressi;
+    this.pagina(this.v('equip'), () => f.colonne(this.presenti().map(eroe => () => {
+      this.intestazione(f, eroe);
+      f.paragrafo(this.v('attributi', R.statistiche(pr, eroe)), ASPETTO.colori.testo);
+      for (const slot of Object.keys(pr.equip[eroe])) {
+        f.paragrafo(p.t('slot.' + slot));
+        for (const [id, g] of Object.entries(D.gear)) {
+          if (g.slot !== slot || g.per !== eroe || !R.possiede(pr, id)) continue;
+          const su = pr.equip[eroe][slot] === id;
+          f.carta({ titolo: p.t('gear.' + id) + (g.livelli.length > 1 ? ' ' + this.v('lvBreve', { livello: pr.gear[id] }) : ''), righe: [this.effetti(id, pr.gear[id])],
+            stato: su ? this.v('indossato') : '', scelta: su, azione: () => { if (R.equipaggia(pr, id)) { p.salva(); this.rifai(); } } });
+        }
+      }
+    })));
+  }
+
+  albero(f, p) {
+    const pr = p.progressi, rami = Object.keys(TESTI[p.lingua].rami).filter(ramo => R.disponibile(pr, ramo));
+    this.pagina(this.v('albero'), () => {
+      f.paragrafo(this.v('rimborsaTesto'));
+      f.colonne(rami.map(ramo => () => {
+        if (D.personaggi[ramo]) this.intestazione(f, ramo);
+        else { f.testo(f.x, f.y + 7, p.t('rami.' + ramo), ASPETTO.colori.oro); f.y += 30; }
+        for (const id of R.ramo(ramo)) {
+          const { costo } = D.nodi[id], prima = R.nodoPrecedente(id), fatta = pr.nodi.includes(id), chiuso = prima && !pr.nodi.includes(prima), manca = costo - pr.essenza;
+          if (prima) { f.fondo.fillStyle(fatta ? ASPETTO.colori.bene : ASPETTO.colori.bordo); f.fondo.fillRect(f.x + Math.floor(f.largo / 2) - 1, f.y - 6, 3, 6); }
+          f.carta({ titolo: p.t(`nodi.${id}.nome`), righe: [p.t(`nodi.${id}.testo`, R.valoriNodo(id))], icona: 'essenza', spenta: chiuso || manca > 0, fatta,
+            stato: fatta ? this.v('sbloccato') : chiuso ? this.v('richiede', { nodo: p.t(`nodi.${prima}.nome`) }) : manca > 0 ? this.v('mancaEssenza', { costo, manca }) : this.v('sblocca', { costo }),
+            azione: () => { if (R.sblocca(pr, id)) { p.salva(); this.rifai(); } } });
+        }
+      }));
+      if (pr.nodi.length) f.fila([{ testo: this.v('rimborsa', { essenza: R.valoreNodi(pr) }), azione: () => { R.rimborsa(pr); p.salva(); this.rifai(); } }]);
+    });
+  }
+
+  // Scelta del protagonista: prima della prima run, poi quando si vuole
+  eroi(f, p) {
+    const C = ASPETTO.colori, prova = R.nuovaRun(0, p.progressi), prima = !p.squadra.scelta;   // stato di partenza: serve solo a calcolare i numeri dei kit
+    const id = this.mostraKit ??= p.squadra.protagonista, d = D.personaggi[id];
+    this.pagina(p.t('ui.chiSei'), () => {
+      f.paragrafo(p.t('ui.chiSeiTesto'));
+      f.colonne(this.presenti().map(e => () => {
+        const { x, y, largo: l } = f, scelto = e === id;
+        f.scheda(x, y, l, 56, scelto ? C.scelta : C.scheda, scelto ? C.bordoVivo : 0x8a93bd, f.fondo, scelto ? 2 : 1);
+        const sprite = this.add.image(x + Math.floor(l / 2), y + 52, aspettoDi(e).foglio, 0).setOrigin(22 / 48, 45 / 48);
+        f.pezzi.add(sprite);
+        f.tocchi.push({ x, y, l, a: 56, azione: () => { this.mostraKit = e; if (D.personaggi[e].ruolo === 'protagonista') { p.squadra.protagonista = e; p.salva(); } this.rifai(); } });
+        if (e === p.squadra.protagonista) f.testo(x + 6, y + 6, p.t('stati.tu'), C.oro);
+        f.y += 60;
+        const campo = { x, y: f.y, l, a: 28 };
+        f.bottone(campo.x, campo.y, campo.l, campo.a, p.nomeEroe(e), () => this.scrivi(campo, p.squadra.nomi[e], TESTI[p.lingua].personaggi[e].nome, nome => { p.squadra.nomi[e] = nome; p.salva(); this.rifai(); }), { icona: 'matita' });
+        f.y += 34;
+      }), 100);
+      const { classe } = TESTI[p.lingua].personaggi[id];
+      f.paragrafo((classe ? classe + '. ' : '') + this.v('attributi', R.statistiche(p.progressi, id)), C.testo, true);
+      const voci = d.skill.map(k => [p.t(D.skill[k].guadagno ? 'ui.attaccoBase' : 'ui.abilita'), p.t(`skill.${k}.nome`), p.descrivi(prova, 'skill', k, R.valoriSkill(prova, id, k))]);
+      if (prova.eroi.some(e => e.id === id)) voci.push([p.t('ui.passiva'), p.t(`passive.${d.passiva}.nome`), p.descrivi(prova, 'passive', d.passiva, R.valoriPassiva(prova, id, d.passiva))]);
+      if (d.ruolo === 'protagonista') voci.push([p.t('ui.insieme'), p.t(`ulti.${ULTI}.nome`), p.descrivi(prova, 'ulti', ULTI, R.valoriUlti(prova, ULTI))]);
+      f.colonne(voci.map(([tipo, nome, testo]) => () => f.carta({ titolo: nome, righe: [{ testo: tipo, colore: C.oro }, testo] })), 190);
+      f.fila([{ testo: prima ? this.v('chiSeiFatto', { chi: p.nomeEroe(p.squadra.protagonista) }) : this.v('chiSeiSalva'), vivo: true, azione: () => {
+        p.squadra.scelta = true;
+        p.salva();
+        prima ? p.entra(false) : this.vai('villaggio');
+      } }], 40);
+    });
+  }
+
+  // Un campo vero del browser, messo sopra al disegno: così sul telefono si apre la tastiera
+  scrivi({ x, y, l, a }, valore, predefinito, fatto) {
+    const r = this.game.canvas.getBoundingClientRect(), k = r.width / this.partita.stanza.formato.largo;
+    const c = this.campo = document.createElement('input');
+    Object.assign(c, { id: 'campo', value: valore, placeholder: predefinito, maxLength: 10, autocomplete: 'off', spellcheck: false });
+    c.setAttribute('aria-label', this.partita.t('grafica.cambiaNome'));
+    Object.assign(c.style, { left: r.x + (this.taglio.x + x) * k + 'px', top: r.y + (this.taglio.y + y - this.scorre) * k + 'px', width: l * k + 'px', height: a * k + 'px', fontSize: Math.max(16, ASPETTO.carattere.corpo * k) + 'px' });
+    const chiudi = () => {
+      if (!this.campo) return;
+      this.campo = null;
+      c.remove();
+      const lettere = this.cache.bitmapFont.get('carattere').data.chars;
+      fatto([...c.value].filter(q => lettere[q.charCodeAt(0)]).join('').slice(0, 10));
+      dispatchEvent(new Event('campochiuso'));
+    };
+    c.addEventListener('blur', chiudi);
+    c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'Escape') c.blur(); });
+    document.body.append(c);
+    c.focus();
+  }
+
+  // --- Da dove si parte, e conferme ------------------------------------
+  elencoBuff(lista) { return lista.map(id => this.partita.t(`buff.${id}.nome`)).join(', ') || this.v('nessuno'); }
+  torre(f, p) {
+    const { piano, buff, offerta } = p.progressi.ripartenza;
+    this.pagina(this.v('daDove'), () => f.colonne([
+      () => f.carta({ titolo: this.v('daGuardiano', { piano }), righe: [this.v('daGuardianoTesto', { elenco: this.elencoBuff(buff) }), ...(offerta ? [this.v('daGuardianoOfferta')] : [])], azione: () => p.entra(true), minimo: 70 }),
+      () => f.carta({ titolo: this.v('daUno'), righe: [this.v('daUnoTesto')], azione: () => this.vai('daUno'), minimo: 70 })], 240));
+  }
+  conferma(f, chiave, valori, ritorno, azione, riempi = () => {}) {
+    this.pagina(this.v(chiave === 'azzera' || chiave === 'abbandona' ? chiave + 'Titolo' : chiave), () => {
+      f.paragrafo(this.v(chiave + 'Testo', valori), ASPETTO.colori.testo);
+      riempi();
+      f.fila([{ testo: this.v('annulla'), azione: () => this.vai(ritorno) }, { testo: this.v(chiave + 'Si'), pericolo: true, azione }], 40);
+    }, ritorno);
+  }
+  daUno(f, p) { this.conferma(f, 'perdiBuff', { elenco: this.elencoBuff(p.progressi.ripartenza.buff) }, 'torre', () => p.entra(false)); }
+  abbandona(f, p) { this.conferma(f, 'abbandona', { piano: p.stato.piano }, 'villaggio', () => { p.stato = null; p.salva(); this.vai('villaggio'); }); }
+  azzera(f, p) {
+    this.conferma(f, 'azzera', {}, 'villaggio', () => {
+      p.progressi = R.nuoviProgressi();
+      p.stato = null;
+      this.avviso = null;
+      p.salva();
+      this.vai('villaggio');
+    });
+  }
+  sostituisci(f, p) {
+    const letto = this.daCaricare;
+    this.conferma(f, 'sostituisci', {}, 'villaggio', () => {
+      p.applica(letto);
+      this.avviso = null;
+      p.salva();
+      this.vai('villaggio');
+      this.esito('villaggio.fileCaricato');
+    }, () => f.colonne([['nelFile', letto.progressi, letto.run], ['adesso', p.progressi, p.stato]].map(([nome, q, run]) => () => f.carta({ titolo: this.v(nome), righe: [
+      this.v('contenuto', { valute: this.v('valute', q), nodi: q.nodi.length, nodiTotali: Object.keys(D.nodi).length, unici: R.uniciPresi(q).length, uniciTotali: R.unici.length, buff: this.elencoBuff(q.ripartenza?.buff || []) }),
+      ...(R.inCorso(run) ? [this.v('contenutoRun', { piano: run.piano })] : [])] })), 240));
+  }
+
+  // --- Durante la run --------------------------------------------------
+  buff(f, p) {
+    const { stato } = p;
+    this.finestra(() => {
+      f.titolo(D.piani[stato.piano - 1].raro ? p.t('ui.guardianoVinto') : p.t('ui.pianoSuperato', { piano: stato.piano }));
+      f.colonne(stato.offerta.map(id => () => f.carta({ titolo: p.t(`buff.${id}.nome`), icona: 'buff', righe: [{ testo: p.t(`buff.${id}.testo`, R.valoriBuff(stato, id)), colore: ASPETTO.colori.testo }], minimo: p.stanza.formato.largo > 400 ? 104 : 62,
+        azione: () => { if (R.scegliBuff(stato, id)) { p.incassa([]); p.piano(); } } })), 160 + (p.stanza.formato.largo < 400) * 100);
+      f.paragrafo(p.t('ui.recupero', { elenco: stato.eroi.map(e => `${p.nome(e.id)} ${e.pvPrima} → ${e.pv}`).join(', ') }), undefined, true);
+      f.paragrafo(this.v('finora', R.totaleGuadagni(stato)), undefined, true);
+    });
+  }
+  riposo(f, p) {
+    const { stato } = p, scelte = R.potenziabili(stato), percento = Math.round(D.generali.curaRiposo * 100);
+    const fatto = (...scelta) => { if (R.riposa(stato, ...scelta)) { p.incassa([]); p.piano(); } };
+    this.finestra(() => {
+      f.titolo(p.t('ui.riposo', { piano: stato.piano }));
+      f.paragrafo(p.t('ui.riposoTesto', { elenco: stato.eroi.map(e => `${p.nome(e.id)} ${e.pv}/${e.pvMax}`).join(', ') }), undefined, true);
+      f.colonne([
+        () => f.carta({ titolo: p.t('ui.cura'), icona: 'cura', righe: [p.t('ui.curaTesto', { percento })], minimo: 62, azione: () => fatto('cura') }),
+        () => f.carta({ titolo: p.t('ui.potenzia'), icona: 'buff', righe: [p.t(scelte.length ? 'ui.potenziaTesto' : 'ui.potenziaNo')], minimo: 62, spenta: !scelte.length, azione: () => this.vai('potenzia') })]);
+    });
+  }
+  potenzia(f, p) {
+    const { stato } = p;
+    this.finestra(() => {
+      f.titolo(p.t('ui.potenziaTitolo'));
+      f.colonne(R.potenziabili(stato).map(id => () => f.carta({ titolo: p.t(`buff.${id}.nome`), icona: 'buff',
+        righe: [false, true].map(dopo => ({ testo: p.t(dopo ? 'ui.dopo' : 'ui.prima', { testo: p.t(`buff.${id}.testo`, R.valoriBuff(stato, id, dopo)) }), colore: dopo ? ASPETTO.colori.bene : ASPETTO.colori.tenue })),
+        azione: () => { if (R.riposa(stato, 'potenzia', id)) { p.incassa([]); p.piano(); } } })), 180);
+      f.fila([{ testo: p.t('ui.indietro'), azione: () => this.vai('riposo') }]);
+    });
+    this.indietro = () => this.vai('riposo');
+  }
+  buffPresi(f, p) {
+    const { stato } = p;
+    this.finestra(() => {
+      f.titolo(p.t('grafica.buffPresi'));
+      if (!stato.buff.length) f.paragrafo(p.t('ui.nessunBuff'), undefined, true);
+      f.colonne(stato.buff.map(id => () => f.carta({ titolo: p.t(`buff.${id}.nome`) + (stato.potenziati.includes(id) ? ' +' : ''), icona: 'buff', righe: [p.t(`buff.${id}.testo`, R.valoriBuff(stato, id))] })), 180);
+      f.fila([{ testo: this.v('indietro'), azione: () => p.esci() }, { testo: p.t('grafica.continua'), vivo: true, azione: () => this.chiudi() }]);
+    });
+    this.indietro = () => this.chiudi();
+  }
+  riepilogo(f, p) {
+    const { stato } = p, C = ASPETTO.colori, vinto = stato.fase === 'vittoria', g = stato.guadagni, tot = R.totaleGuadagni(stato);
+    this.finestra(() => {
+      f.titolo(vinto ? p.t('ui.vittoria') : p.t('ui.sconfitta', { piano: stato.piano }), vinto ? C.oro : C.male);
+      if (vinto) f.paragrafo(p.t('ui.riepilogo', { round: R.roundTotali(stato) }), undefined, true);
+      if (stato.ripartenza) f.paragrafo(this.v('salvatiBuff', { piano: stato.ripartenza.piano }), C.testo, true);
+      if (g.pezzo) f.paragrafo(this.v('pezzo', { pezzo: `${p.t('gear.' + g.pezzo)} (${this.effetti(g.pezzo, 1)})` }), C.bene, true);
+      f.paragrafo(this.v(tot.oro || tot.essenza ? 'guadagni' : 'niente'), undefined, true);
+      const largo = Math.min(300, f.largo), x = f.x + Math.floor((f.largo - largo) / 2);
+      const riga = (testo, valore, colore) => { f.testo(x, f.y, testo, colore); f.testo(x + largo - f.larga(valore), f.y, valore, colore); f.y += 15; };
+      for (const voce of ['oroNemici', 'oroPiani', 'oroUnici', 'essenzaCapi', 'essenzaBuff']) if (g[voce]) riga(this.v(voce), `+${g[voce]}`, C.tenue);
+      if (tot.oro || tot.essenza) riga(this.v('totale'), this.v('valute', tot), C.testo);
+      f.y += 8;
+      f.fila([{ testo: this.v('indietro'), vivo: true, azione: () => p.esci() }], 40);
+    });
+  }
+}

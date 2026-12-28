@@ -18,9 +18,9 @@ Compare solo se in cima a `prototipo/index.html` è compilato `GOOGLE_ID_CLIENT`
 
 Il gioco salva in una cartella di Drive riservata a sé, che non compare tra i file del giocatore. L'accesso di Google dura circa un'ora: poi l'autosave su Drive si mette in pausa finché non si tocca "Ricollega Google Drive". Quello nel browser continua sempre.
 
-## Stanza di prova grafica
+## Versione in pixel art
 
-In `grafica/index.html` c'è uno scontro della Cripta in pixel art, fatto con Phaser e con le stesse regole del prototipo. Come funziona e come si cambiano gli sprite: [grafica/README.md](grafica/README.md).
+In `grafica/index.html` c'è tutto il gioco in pixel art, fatto con Phaser e con le stesse regole del prototipo. Come funziona e come si cambiano gli sprite: [grafica/README.md](grafica/README.md).
 
 ## Dove sono i numeri da ritoccare
 
