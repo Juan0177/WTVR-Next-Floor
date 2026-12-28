@@ -408,6 +408,12 @@ class Schermate extends Phaser.Scene {
       }
       if (!p.borgo.tocca) f.paragrafo(p.t('grafica.suono.tasto'), undefined, true);
       f.y += 4;
+      f.paragrafo(p.t('grafica.scala.titolo'), undefined, true);
+      const { possibili, scelta, attuale } = Scala, varie = possibili.length > 1, qui = f.tocchi.length;
+      if (varie) f.fila([0, ...possibili].map(n => ({ testo: n ? n + 'x' : p.t('grafica.scala.auto'), vivo: n === (scelta && attuale), azione: () => this.scegliScala(n) })));
+      this.tastiScala = f.tocchi.slice(qui);
+      f.paragrafo(p.t(varie ? 'grafica.scala.testo' : 'grafica.scala.unica'), undefined, true);
+      f.y += 4;
       f.paragrafo(this.v('fileTesto'), undefined, true);
       f.fila([{ testo: this.v('esporta'), azione: () => this.esporta() }, { testo: this.v('importa'), azione: async () => {
         if (Controller.negato()) return;
@@ -421,6 +427,15 @@ class Schermate extends Phaser.Scene {
         !!navigator.getGamepads && { testo: p.t('grafica.controller.titolo'), azione: () => this.vai('controlli') },
         !dalTitolo && { testo: p.t('grafica.iniziale.torna'), azione: () => this.vai('titolo') }]);
     }, this.base);
+  }
+  // La pagina cambia misura sotto al dito: si resta davanti al tasto appena scelto
+  scegliScala(n) {
+    Scala.scegli(n);
+    this.rifai();
+    const t = this.tastiScala.find(t => t.vivo);
+    if (!t) return;
+    this.vaiA(t.y - Math.floor((this.taglio.height - t.a) / 2));
+    if (Controller.fuoco) Controller.vaiSu(Controller.voci().find(v => v.t === t));
   }
   // Che cosa fa ogni tasto del controller. Si sceglie un'azione e si preme il tasto nuovo
   controlli(f, p) {
