@@ -323,6 +323,7 @@ class Partita {
     this.dico(() => this.t('grafica.ultiPropria', { mossa: this.nomeMossa(id) }) + '\n' + this.testoMossa(id));
   }
   // Lascia perdere la mossa scelta o la ulti prenotata
+  get daAnnullare() { return this.staMirando || !!this.ultiChiesta || !!(this.mioTurno && this.scelta); }
   annulla() {
     if (this.staMirando) return this.toccaUlti();
     if (this.ultiChiesta) { this.ultiChiesta = null; return this.dico(() => ''); }
@@ -352,6 +353,7 @@ class Partita {
   }
 
   apriBuff() { if (R.inCorso(this.stato)) { Effetti.fai('tocco'); this.schermate.vai('buffPresi'); } }
+  apriPausa() { if (R.inCorso(this.stato)) { Effetti.fai('tocco'); this.schermate.vai('pausa'); } }
 
   // --- Ciclo di gioco --------------------------------------------------
   async riproduci(eventi) {

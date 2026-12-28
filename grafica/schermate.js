@@ -142,7 +142,7 @@ class Schermate extends Phaser.Scene {
     this.torreVista.ignore([this.cornice.fondo, this.cornice.pezzi, this.corpo.fondo, this.corpo.pezzi, this.spiegazione.fondo, this.spiegazione.pezzi]);
     for (const c of [this.cameras.main, this.taglio, this.sopra]) c.ignore([this.quadro.fondo, this.quadro.pezzi]);
     this.creaTocchi();
-    Suono.cambiato = () => { if (['titolo', 'menu', 'buffPresi'].includes(this.luogo)) this.rifai(); };   // accesa o spenta con il tasto M
+    Suono.cambiato = () => { if (['titolo', 'menu', 'pausa'].includes(this.luogo)) this.rifai(); };   // accesa o spenta con il tasto M
     this.partita.avvia(this);
   }
 
@@ -291,6 +291,7 @@ class Schermate extends Phaser.Scene {
     this.daRifare = false;
     this.spiegazione.chiudi();
     if (nelBorgo) { this.base = 'villaggio'; this.regioneScelta = null; }   // davanti alla torre si riparte dalla zona più utile
+    this.scene[this.luogo === 'pausa' ? 'pause' : 'resume']('stanza');   // anche con Auto, o a metà di un colpo
     this.torreVista.setVisible(this.luogo === 'torre');
     this.scene.get('titolo')[this.luogo === 'titolo' ? 'mostra' : 'nascondi'](F);
     this.partita.borgo[nelBorgo ? 'mostra' : 'nascondi']();
@@ -402,11 +403,7 @@ class Schermate extends Phaser.Scene {
         () => f.carta({ titolo: this.v('personaggi'), righe: [p.t('grafica.personaggiTesto')], minimo: 58, azione: () => this.vai('eroi') }),
         ...(inCorso ? [() => f.carta({ titolo: this.v('abbandona'), righe: [this.testoRun(p.stato)], minimo: 58, azione: () => this.vai('abbandona') })] : [])], 200);
       f.y += 4;
-      for (const chi of ['musica', 'effetti']) {
-        f.paragrafo(p.t('grafica.suono.' + chi), undefined, true);
-        f.fila(Suono.LIVELLI.map((_, i) => ({ testo: p.t(`grafica.suono.livelli.${i}`), vivo: i === Suono.livello(chi), azione: () => { Suono.volume(chi, i); this.rifai(); } })));
-      }
-      if (!p.borgo.tocca) f.paragrafo(p.t('grafica.suono.tasto'), undefined, true);
+      this.volumi(f, p);
       f.y += 4;
       f.paragrafo(p.t('grafica.scala.titolo'), undefined, true);
       const { possibili, scelta, attuale } = Scala, varie = possibili.length > 1, qui = f.tocchi.length;
@@ -427,6 +424,28 @@ class Schermate extends Phaser.Scene {
         !!navigator.getGamepads && { testo: p.t('grafica.controller.titolo'), azione: () => this.vai('controlli') },
         !dalTitolo && { testo: p.t('grafica.iniziale.torna'), azione: () => this.vai('titolo') }]);
     }, this.base);
+  }
+  volumi(f, p) {
+    for (const chi of ['musica', 'effetti']) {
+      f.paragrafo(p.t('grafica.suono.' + chi), undefined, true);
+      f.fila(Suono.LIVELLI.map((_, i) => ({ testo: p.t(`grafica.suono.livelli.${i}`), vivo: i === Suono.livello(chi), azione: () => { Suono.volume(chi, i); this.rifai(); } })));
+    }
+    if (!p.borgo.tocca) f.paragrafo(p.t('grafica.suono.tasto'), undefined, true);
+  }
+  // Il menu dello scontro, che intanto resta fermo. Buff e bottino hanno il loro riquadro: buffPresi
+  pausa(f, p) {
+    this.finestra(() => {
+      Object.assign(f, { x: f.x - 4, largo: f.largo + 8 });   // così sul telefono i quattro volumi stanno su una riga
+      f.titolo(p.t('grafica.pausa'));
+      f.fila([{ testo: p.t('grafica.continua'), vivo: true, tasto: 'annulla', azione: () => this.chiudi() }], 40);
+      this.volumi(f, p);
+      f.y += 4;
+      f.fila([{ testo: TESTI[p.lingua].sigla, azione: () => p.cambiaLingua() },
+        document.fullscreenEnabled && { testo: p.t('grafica.schermoIntero'), icona: 'schermo', azione: schermoIntero },
+        { testo: this.tornando(p.stato), azione: () => p.esci() }]);
+      f.paragrafo(p.t('grafica.pausaSalvata'), undefined, true);
+    });
+    this.indietro = () => this.chiudi();
   }
   // La pagina cambia misura sotto al dito: si resta davanti al tasto appena scelto
   scegliScala(n) {
@@ -1047,7 +1066,7 @@ class Schermate extends Phaser.Scene {
       else if (stato.ondata) f.paragrafo(R.bottino(stato).oro ? p.t('ondate.inPalio', { bottino: p.testoBottino() }) + ' ' + p.t('ondate.rischio') : p.t('ondate.nienteInPalio'), ASPETTO.colori.testo, true);
       else if (!stato.buff.length) f.paragrafo(p.t('ui.nessunBuff'), undefined, true);
       f.colonne(stato.buff.map(id => () => this.cartaBuff(f, stato, id)), 180);
-      f.fila([{ testo: this.tornando(stato), azione: () => p.esci() }, { testo: '', icona: Suono.zitto ? 'muto' : 'musica', azione: () => this.commutaSuono() }, { testo: p.t('grafica.continua'), vivo: true, azione: () => this.chiudi() }]);
+      f.fila([{ testo: p.t('grafica.continua'), vivo: true, azione: () => this.chiudi() }]);
     });
     this.indietro = () => this.chiudi();
   }
