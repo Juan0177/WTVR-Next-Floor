@@ -98,6 +98,27 @@ Quando si tocca una ulti, da sinistra entra una targa con il ritratto di chi la 
 
 Misure, tempi e scatti sono in `qte`, dentro `aspetto.js`; il posto è in `formati`. Dove è stretto si usa il nome breve della ulti, o solo i ritratti.
 
+## Il controller
+
+Si collega, si preme un tasto qualsiasi e si gioca tutto da lì. I tasti si cambiano nel Menu e nelle Impostazioni, alla voce Controller (`controlli` in `schermate.js`): si sceglie un'azione e si preme il tasto nuovo; se era occupato, i due si scambiano. Ogni marca ha i suoi, e la scelta resta nel browser, fuori dal salvataggio.
+
+| Di partenza (Xbox) | Che cosa fa |
+| --- | --- |
+| Levetta sinistra, frecce | Cammina, sposta il cursore, sceglie il bersaglio |
+| A, B | Conferma, parla e para; indietro o annulla |
+| X | Nello scontro va alla prossima ulti pronta |
+| Y | Spiega le parole sottolineate, una per volta |
+| LB, RB | Tab prima e dopo |
+| LT, RT | x2 e Auto; alla torre, zona sotto e sopra |
+| Menu | Menu; nello scontro i buff presi; salta la scena di una zona |
+| Levetta destra | Scorre le pagine |
+
+- Nelle pagine il cursore passa da un riquadro all'altro di quelli in `tocchi`: una pagina nuova fatta con `carta`, `bottone` e `fila` funziona senza aggiungere niente. LB e RB chiamano `cambiaTab`, B chiama `indietro`. Le carte che non si possono scegliere hanno `ferma`: ci passa solo il cursore, per leggerle.
+- Appena si apre una pagina la conferma non vale per un momento (`quiete`), così chi preme in fretta non compra e non sceglie senza leggere.
+- Il cursore si vede solo mentre si usa il controller: mouse, tocco e tastiera lo nascondono.
+- Tasti di partenza, marche e tempi sono in `controller`, dentro `aspetto.js`; nomi di azioni e tasti in `controller`, dentro `testi.js`. Un'azione nuova vuole una voce in tutti e due.
+- Schermo intero e scelta di un file possono volere un clic o un tocco vero: lo decide il browser, e in quel caso il gioco lo dice.
+
 ## La scelta della zona
 
 Alla porta della torre, quando c'è qualcosa da scegliere. A sinistra c'è la torre, con un piano per ogni zona aperta, dal basso; sopra continua, buia. A destra si legge che cosa c'è in quella zona e si scelgono compagni e ulti. Si entra solo con il pulsante in basso.
@@ -158,6 +179,7 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `sintesi.js` | Dalle note al suono, senza toccare la pagina |
 | `musica.js` | Volumi, cambio di brano, effetti |
 | `salvataggio.js` | Progressi nel browser e su file |
+| `controller.js` | Giocare con un gamepad: lettura dei tasti, cursore, tasti da cambiare |
 | `prova.js` | `?prova`: entrare subito nel Castello con l'Assassino, senza toccare i salvataggi |
 | `drive.js` | Autosave su Google Drive: quando salvare e quale salvataggio tenere |
 | `partita.js` | Passa i comandi alle regole e ne mostra gli eventi |
