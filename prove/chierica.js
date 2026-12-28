@@ -7,7 +7,7 @@ const { luce, cura, benedizione } = DATI.skill, GRAZIA = DATI.passive.grazia.mas
 
 function progressi({ nodi = [], gear = {}, sola = false } = {}) {
   const p = R.nuoviProgressi();
-  if (!sola) { p.vinti.re = 1; assert.ok(R.accogli(p, 'chierica')); }
+  if (!sola) { p.vinti.re = p.gear.zannaRe = 1; assert.ok(R.accogli(p, 'chierica')); }
   p.nodi = nodi;
   Object.assign(p.gear, gear);
   return p;
@@ -38,7 +38,7 @@ test('arrivo: solo dopo la prima vittoria contro il Re, una volta sola; chi ha g
   assert.equal(R.reclutaInArrivo(p), null);
   assert.equal(R.accogli(p, 'chierica'), false);
   assert.equal(R.nuovaRun(1, p).eroi.length, 2);
-  p.vinti.re = 1;
+  p.vinti.re = p.gear.zannaRe = 1;
   assert.equal(R.reclutaInArrivo(p), 'chierica');
   assert.ok(R.accogli(p, 'chierica'));
   assert.equal(R.reclutaInArrivo(p), null);
@@ -47,11 +47,36 @@ test('arrivo: solo dopo la prima vittoria contro il Re, una volta sola; chi ha g
   for (const l of Object.keys(TESTI)) assert.equal(TESTI[l].scene.chierica.length, scena.length);
 });
 
+test('arrivo: non basta far cadere il Re, bisogna vincere lo scontro', () => {
+  for (const vinto of [false, true]) {
+    const p = R.nuoviProgressi(), s = R.iniziaRun(p, 1);
+    Object.assign(s, { piano: 10, gruppo: 0, fase: 'azione', attore: 'lui' });
+    const re = s.nemici[0], evocato = { ...re, id: 'x2' };
+    s.nemici = [re, evocato];
+    Object.assign(re, { tipo: 're', pv: 1 });
+    Object.assign(evocato, { tipo: 'scheletro', evocato: true, pv: vinto ? 1 : 5000, attacco: 9999, attesa: 1 });
+    const controlla = atteso => {
+      R.incassa(p, s);
+      assert.equal(R.reclutaInArrivo(R.leggiSalvataggio(R.scriviSalvataggio(p, {}, s)).progressi), atteso);
+    };
+    R.esegui(s, 'fendente', re.id);
+    assert.equal(p.vinti.re + s.vinti.re, 1);
+    controlla(null);
+    if (vinto) { tocca(s, 'lei'); R.esegui(s, 'freccia', evocato.id); }
+    else for (let i = 0; i < 50 && s.fase !== 'sconfitta'; i++) {
+      Object.assign(evocato, { attesa: 0, pv: 5000 });
+      if (s.fase === 'azione') { R.esegui(s, DATI.personaggi[s.attore].skill[0], evocato.id); } else R.avanza(s);
+    }
+    assert.equal(s.fase, vinto ? 'vittoria' : 'sconfitta');
+    controlla(vinto ? 'chierica' : null);
+  }
+});
+
 test('un secondo healer si può aggiungere nei DATI e scegliere al posto della Sacerdotessa', () => {
   const D = JSON.parse(JSON.stringify(DATI));
   D.personaggi.finto = { ...D.personaggi.chierica };
   const R2 = creaRegole(D), p = R2.nuoviProgressi();
-  p.vinti.re = 1;
+  p.vinti.re = p.gear.zannaRe = 1;
   while (R2.reclutaInArrivo(p)) assert.ok(R2.accogli(p, R2.reclutaInArrivo(p)));
   assert.equal(p.healer, 'chierica');
   assert.ok(R2.scegliHealer(p, 'finto'));
@@ -372,7 +397,7 @@ test('salvataggio della versione 1: convertito senza perdere nulla', () => {
 
 test('run in corso: quella della versione 1 riprende in due, anche dopo l\'arrivo della Sacerdotessa; quella in tre resta in tre', () => {
   const p = progressi({ sola: true });
-  p.vinti.re = 1;
+  p.vinti.re = p.gear.zannaRe = 1;
   const s = R.iniziaRun(p, 4);
   while (s.fase !== 'azione') R.avanza(s);
   const vecchio = JSON.parse(R.scriviSalvataggio(p, {}, s));
