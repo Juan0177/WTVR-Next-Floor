@@ -277,7 +277,7 @@ const TESTI = {
                    testoNodo: 'Up to {colpi} times per turn, answers a hit on {lui} for {danno} damage.' },
     },
     ulti: { fuocoIncrociato: { nome: 'Crossfire', testo: '{danno} damage to a marked enemy, at any time. Uses 1 mark and all Sync.',
-                               testoNodo: '{danno} damage to a marked enemy, at any time (+{percento}% at full Sync). Uses 1 mark and all Sync.' } },
+                               testoNodo: '{danno} damage to a marked enemy (+{percento}% at full Sync), anytime. Uses 1 mark and all Sync.' } },
     nemici: {                                 // breve: nome nella barra dei turni sugli schermi stretti
       scheletro: { nome: 'Skeleton', breve: 'Skel.' },
       arciere:   { nome: 'Archer', breve: 'Archer' },
@@ -399,7 +399,7 @@ const TESTI = {
                    testoNodo: 'Fino a {colpi} volte per turno risponde a un colpo su {lui} con {danno} danni.' },
     },
     ulti: { fuocoIncrociato: { nome: 'Fuoco incrociato', testo: '{danno} danni a un marchiato, in qualsiasi momento. Consuma 1 marchio e tutta l\'Intesa.',
-                               testoNodo: '{danno} danni a un marchiato, in qualsiasi momento (+{percento}% con Intesa piena). Consuma 1 marchio e tutta l\'Intesa.' } },
+                               testoNodo: '{danno} danni a un marchiato (+{percento}% a Intesa piena), sempre. Usa 1 marchio e tutta l\'Intesa.' } },
     nemici: {
       scheletro: { nome: 'Scheletro', breve: 'Schel.' },
       arciere:   { nome: 'Arciere', breve: 'Arciere' },
@@ -1462,8 +1462,8 @@ const Regole = creaRegole(DATI);
     .azioni { grid-column: 2; grid-row: 3 / 5; padding: 4px 10px 6px; }
     .azioni header { margin-bottom: 4px; font-size: .84rem; gap: 6px; }
     .punti { gap: 7px; } .intesa { gap: 3px; } .punti i { width: 11px; height: 11px; } .azioni header { font-size: .76rem; }
-    .pulsanti { grid-template: 64px 72px / 1fr 1fr; gap: 5px; min-height: 0; }
-    .comandi { grid-template: auto 74px / 1fr; gap: 5px; }
+    .pulsanti { grid-template: 65px 79px / 1fr 1fr; gap: 5px; min-height: 0; }
+    .comandi { grid-template: auto 66px / 1fr; gap: 5px; }
     .skill { padding: 4px 7px; gap: 0; font-size: .82rem; }
     .skill .testo, .skill .motivo { font-size: .7rem; line-height: 1.18; }
     .carte { grid-template-columns: repeat(3, 1fr); }
