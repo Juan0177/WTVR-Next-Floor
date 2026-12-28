@@ -58,7 +58,8 @@ class Borgo extends Phaser.Scene {
   nelMondo(o) { this.schermo.ignore(o); this.mondo.push(o); return o; }
   togliDalMondo(o) { this.mondo.splice(this.mondo.indexOf(o), 1); o.destroy(); }
   t(chiave, valori) { return this.partita.t('grafica.' + chiave, valori); }
-  get progresso() { const { vinti } = this.partita.progressi; return vinti.re ? 2 : vinti.guardiano ? 1 : 0; }
+  get progresso() { const { vinti } = this.partita.progressi; return this.livello > 1 ? 3 : vinti.re ? 2 : vinti.guardiano ? 1 : 0; }
+  get livello() { return R.livelloVillaggio(this.partita.progressi); }
 
   // --- Entrare e uscire dalla scena --------------------------------------
   mostra() {
@@ -94,7 +95,7 @@ class Borgo extends Phaser.Scene {
   carica(nome, [x, y, verso]) {
     for (const o of this.mondo) o.destroy();
     this.mondo = []; this.gente = []; this.gruppo = []; this.strada = null;
-    const m = this.mappa = MAPPE[nome], [sotto, sopra] = ASPETTO.borgo.mappe[nome];
+    const m = this.mappa = mappaDi(nome, this.livello), [sotto, sopra] = ASPETTO.borgo.mappe[disegnoDi(nome, m.livello)];
     this.nome = nome;
     this.chiuse = caselleChiuse(m);
     this.nelMondo(this.add.image(0, 0, sotto).setOrigin(0).setDepth(-1));
@@ -315,25 +316,33 @@ class Borgo extends Phaser.Scene {
   // Chi parla: { nome, volto }. Quando non parla nessuno c'è il nome della cosa che si guarda
   eroe(id) { return { nome: () => this.partita.nomeEroe(id), volto: id }; }
   cosa(id) { return { nome: () => this.t('cose.' + id) }; }
+  persona(id) { const n = this.gruppoDi(TESTI[this.partita.lingua].grafica.gente[id].nome); return { nome: () => this.t(`gente.${id}.nome.${n}`), volto: id }; }
+  chiunque(id) { const { gente, cose } = TESTI[this.partita.lingua].grafica; return gente[id] ? this.persona(id) : cose[id] ? this.cosa(id) : this.eroe(id); }
+  // Chi si incontra solo più avanti ha meno gruppi di frasi: per chi non ne ha di nuove resta l'ultimo
+  gruppoDi(voci) { return Math.min(this.progresso, voci.length - 1); }
   descrive(id) {
-    const diverse = Array.isArray(TESTI[this.partita.lingua].grafica.cartelli[id]);
-    return this.dice(this.cosa(id), () => this.t('cartelli.' + id + (diverse ? '.' + this.progresso : '')));
+    const testo = TESTI[this.partita.lingua].grafica.cartelli[id], n = Array.isArray(testo) ? '.' + this.gruppoDi(testo) : '';
+    return this.dice(this.cosa(id), () => this.t('cartelli.' + id + n));
   }
   async battute(nome) {
     const voci = ASPETTO.borgo.scene[nome];
-    for (let i = 0; i < voci.length; i++) await this.dice(this.eroe(voci[i]), () => this.t(`scene.${nome}.${i}`));
+    for (let i = 0; i < voci.length; i++) await this.dice(this.chiunque(voci[i]), () => this.t(`scene.${nome}.${i}`));
   }
-  // Ognuno ha frasi diverse prima del guardiano, dopo il guardiano e dopo il Re; ogni volta dice la successiva
+  // Ognuno ha frasi diverse prima del guardiano, dopo il guardiano, dopo il Re e quando il villaggio cresce; ogni volta dice la successiva
   frase(gruppo, id) {
-    const p = this.progresso, chiave = [gruppo, id, p].join('.'), n = this.dette?.[chiave] || 0;
+    const p = this.gruppoDi(TESTI[this.partita.lingua].grafica[gruppo][id].frasi), chiave = [gruppo, id, p].join('.'), n = this.dette?.[chiave] || 0;
     (this.dette ??= {})[chiave] = n + 1;
     return () => { const frasi = TESTI[this.partita.lingua].grafica[gruppo][id].frasi[p]; return this.t(`${gruppo}.${id}.frasi.${p}.${n % frasi.length}`); };
   }
   async parlaCon(g) {
-    const prima = g.casa.verso, p = this.progresso;
+    const prima = g.casa.verso, p = this.partita;
     g.guarda(this.capo);
     if (g.id === 'mercante') g.metti(g.x, g.y, 'giu');
-    await this.dice({ nome: () => this.t(`gente.${g.id}.nome.${p}`), volto: g.id }, this.frase('gente', g.id));
+    if (g.id === 'turista' && !p.scene.includes('autografo')) {      // la prima volta chiede l'autografo
+      await this.battute('autografo');
+      p.scene.push('autografo');
+      p.salva();
+    } else await this.dice(this.persona(g.id), this.frase('gente', g.id));
     if (g.id === 'mercante') return this.partita.schermate.vai('negozio');
     if (!g.casa.vaga) { g.verso = prima; g.disegna(); }
   }
@@ -343,12 +352,21 @@ class Borgo extends Phaser.Scene {
     try {
       const { progressi, scene } = this.partita;
       if (!this.salutato) { this.salutato = true; await this.benvenuto(); }
-      if (R.reclutaInArrivo(progressi)) { await this.accoglie(); this.rientrati = false; return; }
+      if (R.reclutaInArrivo(progressi)) { await this.accoglie(); this.rientrati = false; return this.cresciuto(); }
       if (!this.rientrati) return;
       this.rientrati = false;
-      const nuova = progressi.vinti.re ? 're' : progressi.vinti.guardiano ? 'guardiano' : null;
+      const nuova = this.livello > 1 ? 'colosso' : progressi.vinti.re ? 're' : progressi.vinti.guardiano ? 'guardiano' : null;
       if (nuova && !scene.includes(nuova)) await this.duetto(nuova);
+      await this.cresciuto();
     } finally { this.raccontando = false; }
+  }
+  // Il villaggio è cresciuto: lo si dice una volta, perché c'è anche del gear nuovo da comprare
+  async cresciuto() {
+    const { partita: p } = this;
+    if (this.livello < 2 || p.scene.includes('cresciuto')) return;
+    await this.battute('cresciuto');
+    p.scene.push('cresciuto');
+    p.salva();
   }
   // John e Jane si parlano, uno di fronte all'altra
   async duetto(nome) {
@@ -362,7 +380,8 @@ class Borgo extends Phaser.Scene {
     await this.pausa(400);
     await this.battute(nome);
     p.scene.push(nome);
-    if (nome === 're') p.scene.push('guardiano');   // chi è già più avanti non torna indietro
+    const passate = ['guardiano', 're', 'colosso'];   // chi è già più avanti non torna indietro
+    p.scene.push(...passate.slice(0, Math.max(0, passate.indexOf(nome))).filter(s => !p.scene.includes(s)));
     p.salva();
   }
   async benvenuto() {

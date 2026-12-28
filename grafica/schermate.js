@@ -328,7 +328,7 @@ class Schermate extends Phaser.Scene {
         this.intestazione(f, eroe);
         for (const [id, g] of Object.entries(D.gear)) {
           if (g.unico || g.per !== eroe) continue;
-          const livello = pr.gear[id], massimo = g.livelli.length, prossimo = R.prossimoLivello(pr, id), manca = prossimo ? prossimo.prezzo - pr.oro : 0, righe = [];
+          const livello = pr.gear[id], massimo = R.livelloMassimo(pr, id), prossimo = R.prossimoLivello(pr, id), manca = prossimo ? prossimo.prezzo - pr.oro : 0, righe = [];
           if (massimo > 1) righe.push(this.v('livello', { livello, massimo }));
           if (livello || g.iniziale) righe.push(this.v('ora', { effetti: this.effetti(id, livello) }));
           if (prossimo) righe.push(g.iniziale ? this.v('prossimo', { effetti: this.effetti(id, livello + 1) }) : this.effetti(id, 1), { testo: this.anteprimaGear(id, livello + 1), colore: C.testo });
