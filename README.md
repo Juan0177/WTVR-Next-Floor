@@ -2,7 +2,7 @@
 
 Tower roguelite a turni, single player, per browser: due amici d'infanzia scalano una torre piano dopo piano, combinando le loro skill e i buff scelti lungo la salita.
 
-Per ora c'è un prototipo: un villaggio con negozio, equipaggiamento e skill tree, e una regione di 10 piani, con guardiano al 5, riposo al 9 e boss in due fasi al 10. Morendo si torna al villaggio con l'oro e l'essenza raccolti; battuto il guardiano si può ripartire dal piano 6 con i buff di quel momento. Dopo la prima vittoria contro il Re si unisce la Chierica, il primo compagno. La visione completa è nel [documento di design](<Tower roguelite documento di design (1).md>).
+Per ora c'è un prototipo: un villaggio con negozio, equipaggiamento e skill tree, e una regione di 10 piani, con guardiano al 5, riposo al 9 e boss in due fasi al 10. Morendo si torna al villaggio con l'oro e l'essenza raccolti; battuto il guardiano si può ripartire dal piano 6 con i buff di quel momento. Dopo la prima vittoria contro il Re si unisce la Sacerdotessa, il primo compagno. La visione completa è nel [documento di design](<Tower roguelite documento di design (1).md>).
 
 ## Come avviarlo
 
@@ -25,7 +25,7 @@ Sono tutti nell'oggetto `DATI`, all'inizio di `prototipo/index.html`:
 | Cosa | Dove |
 | --- | --- |
 | Punti abilità, energia, Intesa, critico, recupero tra i piani, Furia | `generali` |
-| Vita, attacco e velocità di John, Jane e della Chierica | `personaggi` |
+| Vita, attacco e velocità di John, Jane e della Sacerdotessa | `personaggi` |
 | Danni, costi ed effetti delle skill | `skill` e `passive` |
 | Danno e costo in energia di Fuoco incrociato | `ulti` |
 | Vita, attacco, velocità, mosse e seconda fase dei nemici | `nemici` e `azioniNemici` |

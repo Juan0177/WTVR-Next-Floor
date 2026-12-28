@@ -165,7 +165,7 @@ test('negozio: prezzi, livelli in ordine, unici non in vendita', () => {
 test('skill tree: ordine nel ramo e rimborso completo', () => {
   const p = con([], p => { p.essenza = 1000; });
   assert.equal(R.sblocca(p, 'guardiaDoppia'), false);
-  assert.equal(R.sblocca(p, 'curaPunto'), false, 'il ramo della Chierica si apre con lei');
+  assert.equal(R.sblocca(p, 'curaPunto'), false, 'il ramo della Sacerdotessa si apre con lei');
   R.accogli(Object.assign(p, { vinti: { guardiano: 1, re: 1 } }), 'chierica');
   for (const id of Object.keys(DATI.nodi)) assert.ok(R.sblocca(p, id));
   assert.equal(R.sblocca(p, 'affondoLetale'), false);
