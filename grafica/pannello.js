@@ -1,4 +1,5 @@
 /* PANNELLO: tutto ciò che si legge e si tocca. Si ridisegna per intero a ogni cambio: sono poche decine di pezzi. */
+const BARRA_NEMICO = 13;                      // altezza della barra dei nemici: ci sta dentro il numero
 class Pannello extends Mattoni {
   constructor(scena) {
     super(scena, PIANI.pannello);
@@ -318,7 +319,7 @@ class Pannello extends Mattoni {
       if (!visibile) continue;
       const su = (x, y, testo, colore) => { const o = this.scritta(x, y, testo, colore); t.pezzi.add(o); return o; };
       const alta = attore.a.piedi[1];
-      t.z.setSize(attore.a.fianco * 2 + 40, alta + (attore.eroe ? 20 : 60));
+      t.z.setSize(attore.a.fianco * 2 + 40, alta + (attore.eroe ? 20 : 54 + BARRA_NEMICO));
       if (attore.eroe) this.targaEroe(u, t, su, alta);
       else posti.push({ n, u, t, su, attore, alta });
     }
@@ -351,13 +352,16 @@ class Pannello extends Mattoni {
   // Restituisce il riquadro occupato da nome e vita, in punti della stanza
   targaNemico({ n, u, t: { c, g }, su, attore, alta }, mirando) {
     const p = this.partita, C = ASPETTO.colori, mirato = p.bersagli().includes(n.id), previsto = mirato ? R.dannoPrevisto(p.stato, p.mostrata, n) : 0;
-    let y = -alta - 17;
-    this.barra(g, -36, y, 72, 6, u.pv / u.pvMax, u.faseDue ? C.vitaBassa : C.vita);
+    let y = -alta - 11 - BARRA_NEMICO;
+    this.barra(g, -36, y, 72, BARRA_NEMICO, u.pv / u.pvMax, u.faseDue ? C.vitaBassa : C.vita);
     if (mirato) {                             // la parte di vita che si perderebbe
       const dopo = Math.max(0, u.pv - previsto) / u.pvMax, da = Math.round(72 * dopo), a = Math.round(72 * u.pv / u.pvMax);
-      g.fillStyle(this.pulsa ? C.testo : C.vitaBassa); g.fillRect(-36 + da, y, a - da, 6);
+      g.fillStyle(this.pulsa ? C.testo : C.vitaBassa); g.fillRect(-36 + da, y, a - da, BARRA_NEMICO);
     }
-    const vita = mirato ? p.t('ui.subira', { danno: previsto }) : `${p.nome(n.id)} ${u.pv}`, lv = this.larga(vita) + 8, [da, fino] = this.bordi();
+    const pv = String(u.pv), xp = -Math.floor(this.larga(pv) / 2);   // la vita si legge sulla barra, con un bordo scuro che la stacca da ogni colore
+    for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) su(xp + dx, y + 2 + dy, pv, 0x14111c);
+    su(xp, y + 2, pv, C.testo);
+    const vita = mirato ? p.t('ui.subira', { danno: previsto }) : p.nome(n.id), lv = this.larga(vita) + 8, [da, fino] = this.bordi();
     const xv = Math.max(da, Math.min(fino - lv, attore.casa.x - Math.ceil(lv / 2))) - attore.casa.x;   // il nome non esce mai dallo schermo
     y -= 16;
     g.fillStyle(C.fondo); g.fillRect(xv, y, lv, 14);
@@ -389,7 +393,7 @@ class Pannello extends Mattoni {
       }
     });
     const x = Math.min(xv, -38);
-    return [attore.casa.x + x, attore.casa.y + y, Math.max(xv + lv, 38) - x, 24];
+    return [attore.casa.x + x, attore.casa.y + y, Math.max(xv + lv, 38) - x, 18 + BARRA_NEMICO];
   }
   // Da dove a dove si può scrivere nella stanza, anche quando l'inquadratura si sposta verso chi agisce
   bordi() {
@@ -419,7 +423,7 @@ class Pannello extends Mattoni {
 
     const [sinistra, destra] = this.bordi(), { x: cx, y: cy } = attore.casa, cima = F.inquadra[1] + F.cima + (F.cima ? (R.conPubblico(p.stato) ? 30 : 4) : 38);
     const libero = r => presi.every(q => r[0] + r[2] + 2 <= q[0] || q[0] + q[2] + 2 <= r[0] || r[1] + r[3] + 2 <= q[1] || q[1] + q[3] + 2 <= r[1]);
-    const base = cy - alta - 33 - h - 3;
+    const base = cy - alta - 27 - BARRA_NEMICO - h - 3;
     let posto = null;
     for (let su2 = 0; !posto && base - su2 >= cima; su2 += 4)
       for (const dx of [0, -14, 14, -28, 28, -42, 42, -60, 60, -80, 80]) {
@@ -428,7 +432,7 @@ class Pannello extends Mattoni {
       }
     posto ??= [Math.max(sinistra, Math.min(destra - l, Math.round(cx - l / 2))), Math.max(cima, base), l, h];
     presi.push(posto);
-    const x = posto[0] - cx, y = posto[1] - cy, sotto = -alta - 33;
+    const x = posto[0] - cx, y = posto[1] - cy, sotto = -alta - 27 - BARRA_NEMICO;
     if (sotto - (y + h) > 4) { g.fillStyle(C.bordo); g.fillRect(Math.max(x + 4, Math.min(x + l - 6, 0)), y + h, 2, sotto - y - h); }   // filo che lo lega al nemico
     this.scheda(x, y, l, h, C.scheda, i.cade ? C.male : C.bordo, g, i.cade ? 2 : 1);
     const icona = i.tipo === 'scalda' || i.sfoga ? 'calore' : i.tipo === 'colpo' ? aspettoDi(n.tipo).icona || aspettoDi(n.tipo).modo : i.tipo === 'cura' ? 'cura' : i.tipo === 'carica' ? 'carica' : i.tipo === 'acclama' ? 'pubblico' : i.tipo === 'sfida' ? 'sfida' : 'altro';
