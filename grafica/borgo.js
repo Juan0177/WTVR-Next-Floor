@@ -379,8 +379,10 @@ class Borgo extends Phaser.Scene {
     } else if (g.id === 'becchino' && !p.scene.includes('cimitero')) await this.fiorisce();
     else if (g.id === 'strega' && !p.scene.includes('incontro')) {   // la prima volta si presenta
       await this.battute('incontro');
+      const numero = R.donoStrega(p.progressi);
       p.scene.push('incontro');
       p.salva();
+      if (numero) await this.dice(this.chiunque('avviso'), () => p.t('strega.dono', { numero, chi: p.schermate.perChi(D.strega.coppia) }));
     }
     else await this.dice(this.persona(g.id), this.frase('gente', g.id));
     if (g.id === 'mercante') return this.partita.schermate.vai('negozio');

@@ -899,9 +899,11 @@ const DATI = {
     ultiForte:        { ramo: 'coppia', regione: 'osservatorio', dopo: 'ultiCritica', costo: 48, danno: 0.05 },
   },
 
-  // Tratti nascosti: li sveglia la strega, che apre finita la regione "dopo". Si pagano in essenza e restano al personaggio. Il prossimo di ognuno si vede,
-  // quelli dopo no: si svegliano in ordine. prezzi: del primo, del secondo e del terzo, uguali per tutti
-  strega: { dopo: 'castello', prezzi: [40, 60, 90] },
+  // Tratti nascosti: li sveglia la strega, che apre finita la regione "dopo". Restano al personaggio. Il prossimo di ognuno si vede,
+  // quelli dopo no: si svegliano in ordine. prezzi: del primo, del secondo e del terzo, uguali per tutti, in lacrime. Le lacrime le lascia solo l'ombra del boss che ha fatto
+  // arrivare quel personaggio (il suo "arrivo"), nel cimitero e da quando la strega ha aperto. coppia: quale boss vale per John e Jane, che c'erano già.
+  // lacrime: quante per vittoria. La prima volta la strega regala quelle per il primo tratto di John e di Jane
+  strega: { dopo: 'castello', coppia: 'regina', lacrime: 1, prezzi: [2, 4, 6] },
   // per: di chi è. nodo: vale solo con quel nodo dello skill tree. "vita" e "cura" sono parti della vita massima
   // difesa: danni in più che subisce chi è maledetto, per "turni" suoi turni
   tratti: {
@@ -1310,19 +1312,24 @@ const TESTI = {
     },
     strega: {
       nome: 'The Witch\'s House',
-      testo: 'Everyone hides {numero} traits. Waking one costs essence, and it stays with that character.',
+      testo: 'Everyone hides {numero} traits. Waking one costs tears, and it stays with that character.',
+      lacrime: 'Tears for {chi}: {numero}. Only one shade in the graveyard leaves them: {capo}.',
+      ombra: 'Each win: {lacrime} tear for the witch, to wake the traits of {chi}.',
+      uscita: 'It leaves {lacrime} tear too: the witch can use it for {chi}.',
+      dono: 'The witch gives you {numero} tears, enough to wake one trait each ({chi}).',
+      manca: 'Costs {costo} tears, you have {numero}',
       nascosto: '???',
       nascostoTesto: 'Wake the previous one to find out.',
-      sveglia: 'Wake for {costo} essence',
+      sveglia: 'Wake for {costo} tears',
       sveglio: 'Awake',
       nodo: 'Needs {nodo} in the skill tree',
-      rimborsa: 'Put them all back to sleep (+{essenza} essence)',
-      rimborsaTesto: 'You get all the essence back, for free, whenever you want.',
+      rimborsa: 'Put them all back to sleep (+{lacrime} tears)',
+      rimborsaTesto: 'You get all the tears back, for free, whenever you want.',
       aperta: 'A light has come on in the graveyard: the witch who lives there can wake the hidden traits of your characters.',
     },
     cimitero: {
       nome: 'The Graveyard', breve: 'Graveyard', forza: 'Strength', testo: 'One grave for every guardian and boss. Beat them in the tower and theirs opens: their shade is waiting inside.',
-      ombra: 'Shade: {capo}', regola: 'Same moves as in the tower, but its strength is measured on your party: gear, levels and skill tree included. A fair fight, almost.', senzaBuff: 'No buffs and no gold: only essence. If you fall, you lose nothing.',
+      ombra: 'Shade: {capo}', regola: 'Same moves as in the tower, but its strength is measured on your party: gear, levels and skill tree included. A fair fight, almost.', senzaBuff: 'No buffs and no gold. If you fall, you lose nothing.',
       premioPrima: 'First win: {essenza} essence. After that, {poi} each time.', premio: 'Each win: {essenza} essence.', vinte: 'Times you beat this shade: {volte}.', sfida: 'Fight the shade',
       chiusa: 'Closed grave', chiusaTesto: 'Nobody in here yet. It opens when you beat its guest in the tower.', aperte: 'Open graves: {aperte} of {totale}.',
       uscita: 'The shade goes back to sleep', uscitaTesto: 'You bring back {essenza} essence.', sconfitta: 'The shade was stronger', sconfittaTesto: 'You lose nothing. It will be here whenever you want to try again.', ritorna: 'Back to the graveyard', inPalio: '{essenza} essence',
@@ -1773,19 +1780,24 @@ const TESTI = {
     },
     strega: {
       nome: 'La casa della strega',
-      testo: 'Ognuno nasconde {numero} tratti. Svegliarne uno costa essenza, e resta a quel personaggio.',
+      testo: 'Ognuno nasconde {numero} tratti. Svegliarne uno costa lacrime, e resta a quel personaggio.',
+      lacrime: 'Lacrime per {chi}: {numero}. Le lascia una sola ombra del cimitero: {capo}.',
+      ombra: 'Ogni vittoria: {lacrime} lacrima per la strega, che sveglia i tratti di {chi}.',
+      uscita: 'Lascia anche {lacrime} lacrima: la strega può usarla per {chi}.',
+      dono: 'La strega vi dà {numero} lacrime: bastano per svegliare un tratto a testa ({chi}).',
+      manca: 'Costa {costo} lacrime, ne avete {numero}',
       nascosto: '???',
       nascostoTesto: 'Sveglia quello prima per scoprirlo.',
-      sveglia: 'Sveglia per {costo} essenza',
+      sveglia: 'Sveglia per {costo} lacrime',
       sveglio: 'Sveglio',
       nodo: 'Richiede {nodo} nello skill tree',
-      rimborsa: 'Falli riaddormentare tutti (+{essenza} essenza)',
-      rimborsaTesto: 'Riavrai tutta l\'essenza, gratis, quando vuoi.',
+      rimborsa: 'Falli riaddormentare tutti (+{lacrime} lacrime)',
+      rimborsaTesto: 'Riavrai tutte le lacrime, gratis, quando vuoi.',
       aperta: 'Nel cimitero si è accesa una luce: la strega che ci abita può svegliare i tratti nascosti dei personaggi.',
     },
     cimitero: {
       nome: 'Il cimitero', breve: 'Cimitero', forza: 'Forza', testo: 'Una tomba per ogni guardiano e boss. Batteteli nella torre e la loro si apre: dentro vi aspetta la loro ombra.',
-      ombra: 'Ombra: {capo}', regola: 'Stesse mosse che nella torre, ma la sua forza è misurata sul vostro party: contano gear, livelli e skill tree. Uno scontro alla pari, o quasi.', senzaBuff: 'Niente buff e niente oro: solo essenza. Se cadete non perdete nulla.',
+      ombra: 'Ombra: {capo}', regola: 'Stesse mosse che nella torre, ma la sua forza è misurata sul vostro party: contano gear, livelli e skill tree. Uno scontro alla pari, o quasi.', senzaBuff: 'Niente buff e niente oro. Se cadete non perdete nulla.',
       premioPrima: 'Prima vittoria: {essenza} essenza. Poi {poi} ogni volta.', premio: 'Ogni vittoria: {essenza} essenza.', vinte: 'Volte che avete battuto quest\'ombra: {volte}.', sfida: 'Affronta l\'ombra',
       chiusa: 'Tomba chiusa', chiusaTesto: 'Qui non c\'è ancora nessuno. Si apre quando battete il suo ospite nella torre.', aperte: 'Tombe aperte: {aperte} su {totale}.',
       uscita: 'L\'ombra torna a dormire', uscitaTesto: 'Riportate a casa {essenza} essenza.', sconfitta: 'L\'ombra era più forte', sconfittaTesto: 'Non perdete nulla. Quando volete riprovare è sempre qui.', ritorna: 'Torna al cimitero', inPalio: '{essenza} essenza',
@@ -2100,7 +2112,7 @@ function creaRegole(D) {
                 nemici: [], punti: 0, energia: 0, intesa: 0, basePotenziata: false, tempo: 0, attore: null, fase: 'avanza', parata: null,
                 favore: 0, reazione: 0, noia: 0, bis: false, trono: null, allineati: false, ulti: p.ulti,
                 nodi: [...p.nodi], tratti: [...p.tratti], esperienza: p.esperienza, livello: livelloParty(p), saliti: 0, vinti: { ...p.vinti }, completate: { ...p.completate }, ombre: { ...p.ombre }, uniciPresi: uniciPresi(p),
-                guadagni: { oroNemici: 0, oroPiani: 0, oroUnici: 0, oroOndate: 0, essenzaCapi: 0, essenzaBuff: 0, essenzaOmbre: 0, esperienza: 0, pezzo: null }, incassato: { oro: 0, essenza: 0 } };
+                guadagni: { oroNemici: 0, oroPiani: 0, oroUnici: 0, oroOndate: 0, essenzaCapi: 0, essenzaBuff: 0, essenzaOmbre: 0, lacrime: 0, esperienza: 0, pezzo: null }, incassato: { oro: 0, essenza: 0, lacrime: 0 } };
     const riparte = daGuardiano && p.ripartenza;
     s.eroi = (riparte ? [...idProtagonisti, ...compagniRipartenza(p)] : squadra(p)).map(id => {
       const basi = statisticheBase(p, id), { vita, ...resto } = alLivello(basi, s.livello);
@@ -2358,6 +2370,7 @@ function creaRegole(D) {
     s.tempo = 0;
     if (s.tomba) {
       s.guadagni.essenzaOmbre = premioOmbra(s, s.tomba);
+      s.guadagni.lacrime = lacrimeOmbra(s, s.tomba);
       s.ombre[s.tomba]++;
       s.fase = 'uscita';
       return;
@@ -3581,7 +3594,7 @@ function creaRegole(D) {
   // reclute: chi si è unito. healer, tank, spalla e dot: quale recluta è nel party per quel ruolo, null se non c'è nessuno
   function nuoviProgressi() {
     return {
-      oro: 0, essenza: 0, esperienza: 0, nodi: [], tratti: [], ripartenza: null, reclute: [], healer: null, tank: null, spalla: null, dot: null, parata: null, ulti: ultiCondivise[0],
+      oro: 0, essenza: 0, esperienza: 0, nodi: [], tratti: [], lacrime: Object.fromEntries(fonti.map(id => [id, 0])), dono: false, ripartenza: null, reclute: [], healer: null, tank: null, spalla: null, dot: null, parata: null, ulti: ultiCondivise[0],
       vinti: Object.fromEntries(Object.keys(D.guadagni.essenzaCapi).map(id => [id, 0])),
       ombre: Object.fromEntries(tombe.map(id => [id, 0])),             // quante volte si è battuta ogni ombra del cimitero
       completate: Object.fromEntries(idRegioni.map(id => [id, 0])),     // quante volte si è finita ogni regione
@@ -3750,21 +3763,34 @@ function creaRegole(D) {
   const prezzoTratto = id => D.strega.prezzi[trattiDi(D.tratti[id].per).indexOf(id)];
   // Il prossimo che può svegliare, o null: gli altri restano nascosti
   const prossimoTratto = (p, idEroe) => trattiDi(idEroe).find(id => !p.tratti.includes(id)) ?? null;
-  // Perché non si può svegliare: 'chiusa', 'nodo', 'essenza'; null se si può
+  // Le lacrime: da quale ombra arrivano quelle di un personaggio, per chi valgono quelle di un'ombra, quante ne lascia a chi la batte
+  const fonte = idEroe => D.personaggi[idEroe].arrivo ?? D.strega.coppia;
+  const fonti = [...new Set(Object.keys(D.personaggi).map(fonte))];
+  const lacrimePer = (p, tipo) => Object.keys(D.personaggi).filter(id => fonte(id) === tipo && disponibile(p, id));
+  const lacrimeOmbra = (p, tipo) => (stregaAperta(p) && fonti.includes(tipo) ? D.strega.lacrime : 0);
+  // La prima volta che ci si parla: abbastanza per il primo tratto di John e di Jane. Restituisce quante ne dà, 0 se le ha già date
+  function donoStrega(p) {
+    if (!stregaAperta(p) || p.dono) return 0;
+    const quante = D.strega.prezzi[0] * Object.keys(D.personaggi).filter(id => !D.personaggi[id].arrivo).length;
+    p.lacrime[D.strega.coppia] += quante;
+    p.dono = true;
+    return quante;
+  }
+  // Perché non si può svegliare: 'chiusa', 'nodo', 'lacrime'; null se si può
   function bloccoTratto(p, id) {
     const { per, nodo: serve } = D.tratti[id];
     if (!stregaAperta(p) || !disponibile(p, per) || prossimoTratto(p, per) !== id) return 'chiusa';
-    return serve && !p.nodi.includes(serve) ? 'nodo' : p.essenza < prezzoTratto(id) ? 'essenza' : null;
+    return serve && !p.nodi.includes(serve) ? 'nodo' : p.lacrime[fonte(per)] < prezzoTratto(id) ? 'lacrime' : null;
   }
   function svegliaTratto(p, id) {
     if (bloccoTratto(p, id)) return false;
-    p.essenza -= prezzoTratto(id);
+    p.lacrime[fonte(D.tratti[id].per)] -= prezzoTratto(id);
     p.tratti.push(id);
     return true;
   }
   const valoreTratti = p => p.tratti.reduce((t, id) => t + prezzoTratto(id), 0);
   function rimborsaTratti(p) {
-    p.essenza += valoreTratti(p);
+    for (const id of p.tratti) p.lacrime[fonte(D.tratti[id].per)] += prezzoTratto(id);
     p.tratti = [];
   }
   // I numeri per le descrizioni
@@ -3801,11 +3827,12 @@ function creaRegole(D) {
     if (!tombaAperta(p, tipo)) return null;
     return Object.assign(nuovaRun(seme, p, false, postoCapo(tipo).regione, 0, tipo), { ripartenza: copia(p.ripartenza) });
   }
-  const totaleGuadagni = s => ({ oro: s.guadagni.oroNemici + s.guadagni.oroPiani + s.guadagni.oroUnici + s.guadagni.oroOndate, essenza: s.guadagni.essenzaCapi + s.guadagni.essenzaBuff + s.guadagni.essenzaOmbre });
+  const totaleGuadagni = s => ({ oro: s.guadagni.oroNemici + s.guadagni.oroPiani + s.guadagni.oroUnici + s.guadagni.oroOndate, essenza: s.guadagni.essenzaCapi + s.guadagni.essenzaBuff + s.guadagni.essenzaOmbre, lacrime: s.guadagni.lacrime });
   function incassa(p, s) {
     const tot = totaleGuadagni(s);
     p.oro += tot.oro - s.incassato.oro;
     p.essenza += tot.essenza - s.incassato.essenza;
+    if (tot.lacrime) p.lacrime[s.tomba] += tot.lacrime - s.incassato.lacrime;
     s.incassato = tot;
     if (s.guadagni.pezzo) p.gear[s.guadagni.pezzo] = 1;
     p.esperienza = s.esperienza;
@@ -3874,7 +3901,7 @@ function creaRegole(D) {
     13: v => v,                               // la 14 cambia solo la run: gli scudi dei nemici e il trono
     14: v => v,                               // la 15 cambia solo la run: le ondate dei Sotterranei
     15: v => ({ ...v, ombre: {} }),           // la 16 aggiunge il cimitero
-    16: v => ({ ...v, tratti: [] }),          // la 17 aggiunge i tratti nascosti della strega
+    16: v => ({ ...v, tratti: [], lacrime: {}, dono: false }),   // la 17 aggiunge i tratti nascosti della strega
   };
   const conversioniRun = {
     1: s => ({ ...s, eroi: s.eroi.map(e => ({ scudo: 0, benedetto: 0, curaLuce: 0, scudoMassimo: 0, ...e })) }),
@@ -3907,7 +3934,7 @@ function creaRegole(D) {
                 eroi: s.eroi.map(e => ({ colpiForti: 0, ...e, basi: { colpiForti: 0, ...e.basi } })), nemici: s.nemici.map(n => ({ scudo: 0, barra: 1, ...n })) }),
     14: s => ({ ondata: 0, ...s, guadagni: { oroOndate: 0, esperienza: 0, ...s.guadagni } }),
     15: s => ({ tomba: null, misura: null, ombre: nuoviProgressi().ombre, ...s, guadagni: { essenzaOmbre: 0, ...s.guadagni } }),
-    16: s => ({ tratti: [], ...s, nemici: s.nemici.map(n => ({ maledetto: 0, ...n })), ...(s.trono && { trono: { maledetto: 0, ...s.trono } }) }),
+    16: s => ({ tratti: [], ...s, guadagni: { lacrime: 0, ...s.guadagni }, incassato: { lacrime: 0, ...s.incassato }, nemici: s.nemici.map(n => ({ maledetto: 0, ...n })), ...(s.trono && { trono: { maledetto: 0, ...s.trono } }) }),
   };
   // Restituisce { progressi, altro, run }, oppure null se il testo è rovinato o di una versione sconosciuta.
   // run è la run in corso, o null se non c'è o non si può riprendere: i progressi restano validi.
@@ -3939,6 +3966,8 @@ function creaRegole(D) {
       if (p.nodi.some(id => nodoPrecedente(id) && !p.nodi.includes(nodoPrecedente(id)))) throw new Error('nodo senza il precedente');
       p.tratti = noti(v.tratti, D.tratti);
       if (p.tratti.some(id => { const suoi = trattiDi(D.tratti[id].per); return !suoi.slice(0, suoi.indexOf(id)).every(x => p.tratti.includes(x)); })) throw new Error('tratto senza il precedente');
+      for (const id of fonti) p.lacrime[id] = intero(v.lacrime[id] ?? 0);
+      p.dono = v.dono === true;
       if (!scegliUlti(p, v.ulti)) throw new Error('ulti non sbloccata');
       for (const id of Object.keys(p.vinti)) p.vinti[id] = intero(v.vinti[id] ?? 0);
       for (const id of idRegioni) p.completate[id] = intero(v.completate[id] ?? 0);
@@ -3970,7 +3999,7 @@ function creaRegole(D) {
     }
   }
 
-  return { sinergieDi, valoriSinergia, nuoviProgressi, squadra, squadraPiena, postiCompagni, postoLibero, compagniRipartenza, disponibile, reclutaInArrivo, accogli, scegliRecluta, lasciaRecluta, runDiProva, compagno, coppia, previsioni, inPericolo, costoDi, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, portaGear, lastreMassime, scudoMassimo, barreDi, esitoColpo, dannoIntero, livelloMassimo, livelloInVendita, prossimoLivello, livelloParty, mancaLivello, forgiaAperta, criticoDi, prossimaTempra, tempra, compra, equipaggia, rami, ramo, nodiVisibili, nodoPrecedente, nodoAperto, sbloccabile, sblocca, valoreNodi, rimborsa, haTratto, stregaAperta, trattiDi, prezzoTratto, prossimoTratto, bloccoTratto, svegliaTratto, valoreTratti, rimborsaTratti, valoriTratto, daMaledire, costoVita,
+  return { sinergieDi, valoriSinergia, nuoviProgressi, squadra, squadraPiena, postiCompagni, postoLibero, compagniRipartenza, disponibile, reclutaInArrivo, accogli, scegliRecluta, lasciaRecluta, runDiProva, compagno, coppia, previsioni, inPericolo, costoDi, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, portaGear, lastreMassime, scudoMassimo, barreDi, esitoColpo, dannoIntero, livelloMassimo, livelloInVendita, prossimoLivello, livelloParty, mancaLivello, forgiaAperta, criticoDi, prossimaTempra, tempra, compra, equipaggia, rami, ramo, nodiVisibili, nodoPrecedente, nodoAperto, sbloccabile, sblocca, valoreNodi, rimborsa, haTratto, stregaAperta, trattiDi, prezzoTratto, prossimoTratto, bloccoTratto, svegliaTratto, valoreTratti, rimborsaTratti, fonte, lacrimePer, lacrimeOmbra, donoStrega, valoriTratto, daMaledire, costoVita,
            tombe, postoCapo, cimiteroAperto, tombaAperta, premioOmbra, iniziaOmbra,
            regioneOndate, iniziaOndate, bottino, aumentoOndata, raddoppia, esciOndate, iniziaRun, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, qualeTesto, valoriNodo, unici, uniciDi, uniciPresi,
            pianiDi, pianoAttuale, regioneAperta, regioniAperte,
@@ -5287,6 +5316,7 @@ const Interfaccia = (() => {
 
   // --- Villaggio -------------------------------------------------------
   const v = (chiave, valori) => t('villaggio.' + chiave, valori);
+  const perChi = ombra => Regole.lacrimePer(progressi, ombra).map(nomeEroe).join(', ');   // di chi sveglia i tratti le lacrime di quell'ombra
   const nomeCapo = id => t(`nemici.${id}.nome`);
   function vai(dove) {
     if (dove !== 'villaggio') nota = null;
@@ -5433,22 +5463,23 @@ const Interfaccia = (() => {
     },
 
     strega() {
-      const colonne = colonnePer(presenti().length), fila = crea('div', 'fila');
+      const colonne = colonnePer(presenti().length), fila = crea('div', 'fila'), dono = Regole.donoStrega(progressi);
+      if (dono) salva();
       for (const eroe of presenti()) {
-        const colonna = crea('section'), prossimo = Regole.prossimoTratto(progressi, eroe);
-        colonna.append(crea('h3', '', nomeEroe(eroe)));
+        const ombra = Regole.fonte(eroe), numero = progressi.lacrime[ombra], colonna = crea('section'), prossimo = Regole.prossimoTratto(progressi, eroe);
+        colonna.append(crea('h3', '', nomeEroe(eroe)), crea('p', '', t('strega.lacrime', { chi: perChi(ombra), numero, capo: nomeCapo(ombra) })));
         for (const id of Regole.trattiDi(eroe)) {
           const fatta = progressi.tratti.includes(id), blocco = Regole.bloccoTratto(progressi, id), costo = Regole.prezzoTratto(id);
           if (!fatta && id !== prossimo) { colonna.append(cartaLuogo('tratto-' + id, t('strega.nascosto'), [t('strega.nascostoTesto')], '', () => {}, { spenta: true })); continue; }
           colonna.append(cartaLuogo('tratto-' + id, t(`tratti.${id}.nome`), [t(`tratti.${id}.testo`, Regole.valoriTratto(id))],
-            fatta ? t('strega.sveglio') : blocco === 'nodo' ? t('strega.nodo', { nodo: t(`nodi.${DATI.tratti[id].nodo}.nome`) }) : blocco ? v('mancaEssenza', { costo, manca: costo - progressi.essenza }) : t('strega.sveglia', { costo }),
+            fatta ? t('strega.sveglio') : blocco === 'nodo' ? t('strega.nodo', { nodo: t(`nodi.${DATI.tratti[id].nodo}.nome`) }) : blocco ? t('strega.manca', { costo, numero }) : t('strega.sveglia', { costo }),
             () => { if (Regole.svegliaTratto(progressi, id)) { salva(); aggiornaLuogo('tratto-' + id); } }, { spenta: !!blocco && !fatta, fatta }));
         }
         colonne.append(colonna);
       }
-      if (progressi.tratti.length) fila.append(pulsante('rimborsa', t('strega.rimborsa', { essenza: Regole.valoreTratti(progressi) }),
+      if (progressi.tratti.length) fila.append(pulsante('rimborsa', t('strega.rimborsa', { lacrime: Regole.valoreTratti(progressi) }),
         () => { Regole.rimborsaTratti(progressi); salva(); aggiornaLuogo('indietro'); }));
-      apriLuogo(t('strega.nome'), valute(), crea('p', '', t('strega.testo', { numero: DATI.strega.prezzi.length })), colonne, crea('p', '', t('strega.rimborsaTesto')), fila, tornaIndietro());
+      apriLuogo(t('strega.nome'), ...(dono ? [crea('p', 'premio', t('strega.dono', { numero: dono, chi: perChi(DATI.strega.coppia) }))] : []), crea('p', '', t('strega.testo', { numero: DATI.strega.prezzi.length })), colonne, crea('p', '', t('strega.rimborsaTesto')), fila, tornaIndietro());
     },
 
     equip() {
@@ -5535,7 +5566,7 @@ const Interfaccia = (() => {
       const carte = crea('div', 'carte'), aperta = id => Regole.tombaAperta(progressi, id);
       for (const id of Regole.tombe) {
         const essenza = Regole.premioOmbra(progressi, id), volte = progressi.ombre[id];
-        const carta = aperta(id) ? cartaLuogo('tomba-' + id, nomeCapo(id), [t(volte ? 'cimitero.premio' : 'cimitero.premioPrima', { essenza, poi: Regole.premioOmbra(progressi, id, 1) }), ...(volte ? [t('cimitero.vinte', { volte })] : [])], '',
+        const carta = aperta(id) ? cartaLuogo('tomba-' + id, nomeCapo(id), [t(volte ? 'cimitero.premio' : 'cimitero.premioPrima', { essenza, poi: Regole.premioOmbra(progressi, id, 1) }), ...(Regole.lacrimeOmbra(progressi, id) ? [t('strega.ombra', { ...DATI.strega, chi: perChi(id) })] : []), ...(volte ? [t('cimitero.vinte', { volte })] : [])], '',
           () => { stato = Regole.iniziaOmbra(progressi, Math.floor(Math.random() * 2 ** 31), id); salva(); gioca(); }) : cartaLuogo('tomba-' + id, t('cimitero.chiusa'), [t('cimitero.chiusaTesto')], '', () => {});
         carta.disabled = !aperta(id);
         carte.append(carta);
@@ -5616,7 +5647,7 @@ const Interfaccia = (() => {
     const riga = (testo, valore) => { const r = crea('tr'); r.append(crea('td', '', testo), crea('td', '', valore)); conti.append(r); };
     if (stato.tomba) {
       const uscita = stato.fase === 'uscita';
-      return apri(t(uscita ? 'cimitero.uscita' : 'cimitero.sconfitta'), crea('p', '', uscita ? t('cimitero.uscitaTesto', { essenza: g.essenzaOmbre }) : t('cimitero.sconfittaTesto')), tornaIndietro());
+      return apri(t(uscita ? 'cimitero.uscita' : 'cimitero.sconfitta'), crea('p', '', uscita ? t('cimitero.uscitaTesto', { essenza: g.essenzaOmbre }) + (g.lacrime ? ' ' + t('strega.uscita', { ...g, chi: perChi(stato.tomba) }) : '') : t('cimitero.sconfittaTesto')), tornaIndietro());
     }
     if (stato.ondata) {
       const uscita = stato.fase === 'uscita', perso = Regole.bottino(stato);

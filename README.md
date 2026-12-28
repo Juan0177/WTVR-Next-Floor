@@ -10,6 +10,8 @@ Battuto il primo guardiano aprono i Sotterranei, sotto la torre: ondate senza bu
 
 Finita la Fucina apre il cimitero: una tomba per ogni guardiano e boss, chiusa finché non lo si batte nella torre. In una tomba aperta si affronta la sua ombra: stesse mosse, da sola e senza buff, con la forza misurata sulla squadra che la sfida (gear, livelli e skill tree). Dà solo essenza, di più la prima volta; perdere non costa nulla.
 
+Finito il Castello di vetro, nel cimitero si accende la casa della strega. Ogni personaggio ha tre tratti nascosti, da svegliare in ordine: valgono finché lui è in piedi, e il primo di Clara la fa diventare anche una che indebolisce i nemici. Si pagano in lacrime, che lascia solo l'ombra del boss che ha portato quel personaggio (per John e Jane la Regina di vetro). Al primo incontro la strega ne regala abbastanza per un tratto di John e uno di Jane; si possono riaddormentare gratis.
+
 John e Jane condividono la ulti: all'inizio è Fuoco incrociato, poi nello skill tree se ne aprono altre tre, una per zona, e prima di ogni run se ne sceglie una sola. Ogni compagno ha invece la sua, che carica con la propria energia: Alba per la Sacerdotessa, Frana per il Guardiano di pietra, Tocca a me per la Gladiatrice, Divampa per il Fuochista.
 
 ## Come avviarlo
@@ -56,6 +58,8 @@ Sono tutti nell'oggetto `DATI`, all'inizio di `prototipo/index.html`:
 | Valori dei buff, dei buff rari e dei potenziamenti | `buff` |
 | Sotterranei: da quando aprono, di quanto crescono i nemici a ogni ondata, bottino | `ondate`; l'oro della prima ondata è `oroOndata` in `regioni` |
 | Cimitero: da quando apre, quanto dà ogni ombra, quanto è forte rispetto alla squadra | `cimitero` |
+| Strega: dopo quale regione apre, prezzi in lacrime, quante ne dà ogni vittoria, quale ombra vale per John e Jane | `strega` |
+| Tratti nascosti: di chi sono e quanto valgono | `tratti` |
 | Oro ed essenza guadagnati | `guadagni` |
 | Prezzi e statistiche del gear, compresi il cannone di vetro e i pezzi unici dei boss, e dopo quale regione arriva ogni livello | `gear` |
 | Livelli del party: quanto fanno crescere, esperienza per piano e per salire | `livelli` in `generali`; `livelloMassimo` e `fissi` (quanto valgono in più fuoco e buff) in `regioni` |

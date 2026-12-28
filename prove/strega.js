@@ -11,7 +11,7 @@ function progressi(tratti = [], nodi = conPrecedenti('primaTu')) {
   const p = R.nuoviProgressi();
   for (const id of ['cripta', 'fucina', 'arena', 'castello']) p.completate[id] = 1;
   for (const id of Object.keys(p.vinti)) p.vinti[id] = 1;
-  return Object.assign(p, { reclute: [...RECLUTE], essenza: 2000, tratti: [...tratti], nodi: [...nodi] });
+  return Object.assign(p, { reclute: [...RECLUTE], lacrime: Object.fromEntries(Object.keys(p.lacrime).map(id => [id, 50])), tratti: [...tratti], nodi: [...nodi] });
 }
 // Uno scontro in cui tocca a "chi", con quei compagni e un solo nemico che regge ogni colpo (di più con "quanti")
 function scontro(chi, compagni, tratti, { nodi, quanti = 1, seme = 1 } = {}) {
@@ -34,17 +34,54 @@ test('ognuno ha tre tratti, e la strega apre solo dopo il Castello', () => {
   assert.equal(R.bloccoTratto(prima, 'seteBattaglia'), 'chiusa');
   assert.equal(R.svegliaTratto(prima, 'seteBattaglia'), false);
 });
-test('si svegliano in ordine, si pagano in essenza e si riaddormentano gratis', () => {
+test('si svegliano in ordine, si pagano in lacrime e si riaddormentano gratis', () => {
   const p = progressi(), [uno, due, tre] = R.trattiDi('lui'), prezzi = DATI.strega.prezzi;
   assert.equal(R.svegliaTratto(p, due), false);
   assert.equal(R.prossimoTratto(p, 'lui'), uno);
   assert.ok(R.svegliaTratto(p, uno) && !R.svegliaTratto(p, uno) && R.svegliaTratto(p, due) && R.svegliaTratto(p, tre));
   assert.equal(R.prossimoTratto(p, 'lui'), null);
-  assert.equal(p.essenza, 2000 - prezzi[0] - prezzi[1] - prezzi[2]);
+  assert.equal(p.lacrime.regina, 50 - prezzi[0] - prezzi[1] - prezzi[2]);
+  assert.ok(R.svegliaTratto(p, 'pattoSangue') && p.lacrime.re === 50 - prezzi[0], 'ognuno paga con le lacrime della sua ombra');
   R.rimborsaTratti(p);
-  assert.deepEqual([p.essenza, p.tratti], [2000, []]);
-  p.essenza = prezzi[0] - 1;
-  assert.equal(R.bloccoTratto(p, uno), 'essenza');
+  assert.deepEqual([p.lacrime.regina, p.lacrime.re, p.tratti], [50, 50, []]);
+  p.lacrime.regina = prezzi[0] - 1;
+  assert.equal(R.bloccoTratto(p, uno), 'lacrime');
+  assert.equal(R.bloccoTratto(p, 'pattoSangue'), null);
+});
+test('le lacrime vengono dall\'ombra del boss che ha portato quel personaggio, e solo da quando la strega ha aperto', () => {
+  for (const id of RECLUTE) assert.equal(R.fonte(id), DATI.personaggi[id].arrivo, id);
+  assert.deepEqual(['lui', 'lei'].map(R.fonte), ['regina', 'regina']);
+  const vinci = (p, tomba) => {
+    const s = R.iniziaOmbra(p, 3, tomba);
+    for (let i = 0; s.fase !== 'uscita' && i < 2000; i++) {
+      for (const e of s.eroi) e.pv = e.pvMax;
+      for (const n of s.nemici) if (n.pv > 0) Object.assign(n, { pv: 1, scudo: 0, barra: 9 });
+      if (s.fase === 'azione') R.esegui(s, DATI.personaggi[s.attore].skill[0], R.vivi(s.nemici)[0].id); else R.avanza(s);
+    }
+    assert.equal(s.fase, 'uscita', tomba);
+    R.incassa(p, s); R.incassa(p, s);            // la seconda volta non dà altro
+    return s.guadagni.lacrime;
+  };
+  for (const tomba of R.tombe) {
+    const p = progressi(), prima = { ...p.lacrime }, n = prima[tomba] === undefined ? 0 : DATI.strega.lacrime;
+    assert.equal(vinci(p, tomba), n, tomba);
+    assert.deepEqual(p.lacrime, n ? { ...prima, [tomba]: prima[tomba] + n } : prima, tomba);
+  }
+  const presto = progressi();
+  presto.completate.castello = 0;
+  assert.equal(vinci(presto, 're'), 0);
+});
+test('la prima volta la strega regala un tratto a John e uno a Jane, una volta sola', () => {
+  const p = progressi(), chiusa = progressi();
+  for (const id of Object.keys(p.lacrime)) p.lacrime[id] = 0;
+  chiusa.completate.castello = 0;
+  assert.equal(R.donoStrega(chiusa), 0);
+  assert.equal(R.donoStrega(p), 2 * DATI.strega.prezzi[0]);
+  assert.equal(R.donoStrega(p), 0);
+  assert.ok(R.svegliaTratto(p, R.trattiDi('lui')[0]) && R.svegliaTratto(p, R.trattiDi('lei')[0]));
+  assert.equal(R.bloccoTratto(p, 'pattoSangue'), 'lacrime');
+  const letti = R.leggiSalvataggio(R.scriviSalvataggio(p)).progressi;
+  assert.deepEqual([letti.lacrime, letti.dono], [p.lacrime, true]);
 });
 test('un compagno che non è arrivato non ha tratti da svegliare, e Patto di sangue vuole il suo nodo', () => {
   const p = progressi([], []);
@@ -129,9 +166,9 @@ test('salvataggi: i tratti restano, quelli vecchi si aprono, quelli rotti no', (
   const p = progressi(['pattoSangue', 'seteBattaglia']), testo = R.scriviSalvataggio(p);
   assert.deepEqual(R.leggiSalvataggio(testo).progressi.tratti, ['pattoSangue', 'seteBattaglia']);
   const v = JSON.parse(testo), vecchio = { ...copia(v), versione: 16 };
-  delete vecchio.progressi?.tratti; delete vecchio.tratti;
+  for (const campo of ['tratti', 'lacrime', 'dono']) delete vecchio.progressi[campo];
   const letto = R.leggiSalvataggio(JSON.stringify(vecchio));
-  assert.deepEqual(letto.progressi.tratti, []);
+  assert.deepEqual([letto.progressi.tratti, letto.progressi.lacrime, letto.progressi.dono], [[], R.nuoviProgressi().lacrime, false]);
   assert.equal(R.leggiSalvataggio(R.scriviSalvataggio(progressi(['malocchio']))), null, 'un tratto senza quello prima');
 });
 
