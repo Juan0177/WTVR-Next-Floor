@@ -162,29 +162,12 @@ test('negozio: prezzi, livelli in ordine, unici non in vendita', () => {
   assert.equal(R.equipaggia(p, 'zannaRe'), false);
 });
 
-test('villaggio: cresce ogni due regioni finite e solo allora vende il terzo livello', () => {
-  const regioni = Object.keys(DATI.regioni), p = con([], p => { p.oro = 9999; p.vinti.re = p.completate[regioni[0]] = 5; });
-  const iniziali = Object.keys(DATI.gear).filter(id => DATI.gear[id].iniziale && DATI.personaggi[DATI.gear[id].per].ruolo === 'protagonista');
+test('villaggio: cresce ogni due regioni finite', () => {
+  const regioni = Object.keys(DATI.regioni), p = con([], p => { p.completate[regioni[0]] = 5; });
   assert.equal(R.livelloVillaggio(R.nuoviProgressi()), 1);
   assert.equal(R.livelloVillaggio(p), 1, 'rifare la stessa regione non basta');
-  for (const id of iniziali) {
-    assert.ok(R.compra(p, id) && R.compra(p, id));
-    assert.equal(R.livelloMassimo(p, id), 2);
-    assert.equal(R.compra(p, id), false);
-  }
   p.completate[regioni[1]] = 1;
   assert.equal(R.livelloVillaggio(p), 2);
-  for (const id of iniziali) {
-    const { prezzo } = R.prossimoLivello(p, id), prima = p.oro;
-    assert.equal(R.livelloMassimo(p, id), 3);
-    assert.ok(R.compra(p, id));
-    assert.equal(p.oro, prima - prezzo);
-    assert.equal(R.compra(p, id), false);
-    assert.ok(!('villaggio' in R.effettiGear(id, 3)) && !('prezzo' in R.effettiGear(id, 3)));
-  }
-  assert.equal(R.livelloMassimo(p, 'zannaRe'), 1);
-  const letto = R.leggiSalvataggio(R.scriviSalvataggio(p, {}, null)).progressi;
-  for (const id of iniziali) assert.equal(letto.gear[id], 3, 'il terzo livello resta nel salvataggio');
 });
 
 test('gear: ogni livello è migliore del precedente, anche nel prezzo', () => {

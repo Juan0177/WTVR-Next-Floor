@@ -4,7 +4,7 @@ Tower roguelite a turni, single player, per browser: due amici d'infanzia scalan
 
 Si gioca in pixel art dal sito: https://juan0177.github.io/WTVR-Next-Floor/prototipo/index.html, che porta a `grafica/`. Il prototipo a schermate, da cui arrivano numeri, testi e regole, resta all'indirizzo con `?prototipo` in fondo.
 
-Per ora ci sono un villaggio con negozio, equipaggiamento e skill tree, e tre regioni di 10 piani, con guardiano al 5, riposo al 9 e boss in due fasi al 10. Morendo si torna al villaggio con l'oro e l'essenza raccolti; battuto il guardiano si può ripartire dal piano 6 con i buff di quel momento. Dopo la prima vittoria contro il Re si unisce la Sacerdotessa, il primo compagno, e si apre la seconda regione: la Fucina, dove i nemici si scaldano a ogni turno e colpiscono sempre più forte. Dopo la prima vittoria contro il Colosso si unisce il Guardiano di pietra, che attira i colpi su di sé e ne restituisce una parte: in quattro si affronta la terza regione, l'Arena, dove il pubblico premia le combo e fischia chi ripete sempre la stessa mossa. La visione completa è nel [documento di design](<Tower roguelite documento di design (1).md>).
+Per ora ci sono un villaggio con negozio, equipaggiamento e skill tree, e tre regioni di 10 piani, con guardiano al 5, riposo al 9 e boss in due fasi al 10. Morendo si torna al villaggio con l'oro e l'essenza raccolti; battuto il guardiano si può ripartire dal piano 6 con i buff di quel momento. Dopo la prima vittoria contro il Re si unisce la Sacerdotessa, il primo compagno, e si apre la seconda regione: la Fucina, dove i nemici si scaldano a ogni turno e colpiscono sempre più forte. Da qui in poi il party prende esperienza a ogni piano e sale di livello, e ogni regione finita porta in negozio armi e armature nuove. Dopo la prima vittoria contro il Colosso si unisce il Guardiano di pietra, che attira i colpi su di sé e ne restituisce una parte: in quattro si affronta la terza regione, l'Arena, dove il pubblico premia le combo e fischia chi ripete sempre la stessa mossa. La visione completa è nel [documento di design](<Tower roguelite documento di design (1).md>).
 
 ## Come avviarlo
 
@@ -42,7 +42,8 @@ Sono tutti nell'oggetto `DATI`, all'inizio di `prototipo/index.html`:
 | Favore del pubblico nell'Arena: quanto sale e scende, bonus, Ovazione | `favore` in `generali`, `pubblico` in `regioni` e `azioniNemici` |
 | Valori dei buff, dei buff rari e dei potenziamenti | `buff` |
 | Oro ed essenza guadagnati | `guadagni` |
-| Prezzi e statistiche del gear, compresi il cannone di vetro e i pezzi unici dei boss | `gear` |
+| Prezzi e statistiche del gear, compresi il cannone di vetro e i pezzi unici dei boss, e dopo quale regione arriva ogni livello | `gear` |
+| Livelli del party: quanto fanno crescere, esperienza per piano e per salire | `livelli` in `generali`; `livelloMassimo` e `fissi` (quanto valgono in più fuoco e buff) in `regioni` |
 | Costi ed effetti dello skill tree | `nodi` |
 | Durata delle animazioni | `tempi` |
 
@@ -54,5 +55,5 @@ Se cambia la forma dei progressi salvati, va alzato `versioneSalvataggio` e aggi
 
 Servono solo a chi modifica il gioco e richiedono Node.js:
 
-- `node --test prove/regole.js prove/chierica.js prove/fucina.js prove/pietra.js prove/arena.js` controlla mosse, nodi, gear, buff, calore, favore del pubblico, negozio, ciclo delle run, intenzioni e salvataggio.
+- `node --test prove/regole.js prove/chierica.js prove/fucina.js prove/pietra.js prove/arena.js prove/livelli.js` controlla mosse, nodi, gear, livelli, buff, calore, favore del pubblico, negozio, ciclo delle run, intenzioni e salvataggio.
 - `node prove/simula.js` gioca migliaia di run e stampa, in due, in tre e in quattro, le percentuali di vittoria piano per piano, la durata degli scontri e in quante run si compra tutto. `node prove/simula.js 2000 fucina` fa lo stesso per la Fucina, in tre e in quattro, e `node prove/simula.js 2000 arena` per l'Arena.

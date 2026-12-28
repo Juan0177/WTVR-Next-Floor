@@ -145,7 +145,7 @@ TESTI.en.grafica = {
     colosso: ['Strangers. A queue. That man is selling little towers.', 'Three coins each. I got you one.', 'You bought me a tower? We have a tower.', 'You always say you want a door that closes properly. That one is painted shut.', '{lei}. When we get up there and you make your wish...', 'When you make yours.', 'It really does stay shut, this door.'],
     bimbo: ['"Go, {lui}! Go, {lei}! It\'s me! Tell my sister I\'m sitting right at the front!"'],
     campionessa: ['She could have left whenever she liked. The gate wasn\'t even locked.', 'She got her wish. Everybody loved her.', 'She asked me if it was still loud outside. As if I could make it stop.', '{lei}. If you had someone who clapped for you every single day...', 'I\'d ask them to do the dishes instead.', 'You wouldn\'t stay, then. In there.', 'Me? Never. ...Would you?'],
-    cresciuto: ['The village has grown! The shop is bigger, and it now sells level 3 gear.'],
+    cresciuto: ['The village has grown! The shop is bigger, and its new gear is the strongest yet.'],
     autografo: ['It\'s you! The two from the tower! Would you sign my map?', 'Of course! Where?', 'He\'s going to draw a sword. He always draws a sword.', 'It\'s a very clear signature.', 'It\'s beautiful! It covers the whole village!', 'So now we\'re famous. Does it pay?', 'In turnips, I think.'],
   },
 };
@@ -290,7 +290,7 @@ TESTI.it.grafica = {
     colosso: ['Sconosciuti. Una fila. Quel tizio vende piccole torri.', 'Tre monete l\'una. Te ne ho presa una.', 'Mi hai comprato una torre? Ce l\'abbiamo già, una torre.', 'Dici sempre che vuoi una porta che si chiuda bene. Quella è dipinta chiusa.', '{lei}. Quando arriviamo lassù e chiedi il tuo desiderio...', 'Quando chiedi il tuo.', 'Resta chiusa davvero, questa porta.'],
     bimbo: ['"Forza {lui}! Forza {lei}! Sono io! Dite a mia sorella che sono proprio in prima fila!"'],
     campionessa: ['Poteva andarsene quando voleva. La grata non era neanche chiusa.', 'Il desiderio l\'ha avuto. Le volevano bene tutti.', 'Mi ha chiesto se fuori c\'è ancora rumore. Come se potessi farlo smettere io.', '{lei}. Se avessi qualcuno che ti applaude tutti i giorni...', 'Gli chiederei di lavare i piatti, piuttosto.', 'Quindi non ci resteresti, là dentro.', 'Io? Mai. ...E tu?'],
-    cresciuto: ['Il villaggio è cresciuto! Il negozio si è allargato e adesso vende gear di livello 3.'],
+    cresciuto: ['Il villaggio è cresciuto! Il negozio si è allargato e il gear nuovo è il più forte di sempre.'],
     autografo: ['Siete voi! Quelli della torre! Mi firmate la mappa?', 'Ma certo! Dove?', 'Adesso disegna una spada. Disegna sempre una spada.', 'È una firma molto chiara.', 'Bellissima! Copre tutto il villaggio!', 'Quindi siamo famosi. Si guadagna?', 'In rape, credo.'],
   },
 };
