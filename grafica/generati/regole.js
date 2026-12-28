@@ -233,9 +233,9 @@ const DATI = {
                  schema: ['aizza', 'attacco'] },
     mirmillone: { vita: 405, attacco: 58, velocita: 80, mira: 'caso', colore: '#5a6a8a', scudo: 0.5,
                  schema: ['attacco'] },
-    beniamino: { vita: 6300, attacco: 420, velocita: 95, mira: 'healer', colore: '#b8862a',
+    beniamino: { vita: 7400, attacco: 493, velocita: 95, mira: 'healer', colore: '#b8862a',
                  schema: ['mazzata', 'acclama', 'mazzata', 'bordata'], capo: true },
-    campionessa: { vita: 21300, attacco: 291, velocita: 100, mira: 'caso', colore: '#a8323a',
+    campionessa: { vita: 25700, attacco: 352, velocita: 100, mira: 'caso', colore: '#a8323a',
                  schema: ['sfida', 'duello', 'duello', 'bordata'], capo: true,
                  fase2: { soglia: 0.5, velocita: 110, schema: ['sfida', 'duello', 'annuncio', 'verdetto'] } },
 
@@ -249,10 +249,10 @@ const DATI = {
                  schema: ['salda', 'attacco'] },
     armatura:  { vita: 380, attacco: 74, velocita: 75, mira: 'caso', colore: '#4a5f78', lastre: 3,
                  schema: ['carica', 'colpoCaricato'] },
-    mastro:    { vita: 27000, attacco: 480, velocita: 95, mira: 'caso', colore: '#a05a24', lastre: 4,
+    mastro:    { vita: 31500, attacco: 560, velocita: 95, mira: 'caso', colore: '#a05a24', lastre: 4,
                  schema: ['mazzata', 'lancioSchegge', 'mazzata', 'rifonde'], capo: true },
     // fase2.lastre: torna intera, con più vetro di prima
-    regina:    { vita: 45000, attacco: 415, velocita: 100, mira: 'caso', colore: '#3f7fae', lastre: 5,
+    regina:    { vita: 46400, attacco: 428, velocita: 100, mira: 'caso', colore: '#3f7fae', lastre: 5,
                  schema: ['mazzata', 'pioggiaVetro', 'rifonde', 'mazzata'], capo: true,
                  fase2: { soglia: 0.5, velocita: 110, lastre: 6, schema: ['pioggiaVetro', 'carica', 'colpoRegina', 'rifonde'] } },
 
@@ -283,9 +283,9 @@ const DATI = {
                  schema: ['riflettore', 'saccoSabbia'] },
     schermidore: { vita: 11700, attacco: 576, velocita: 115, mira: 'caso', colore: '#3f6f8a', barre: 2, contro: 1.5,
                  schema: ['inPosa', 'attacco'] },
-    suggeritore: { vita: 110000, attacco: 420, velocita: 118, mira: 'caso', colore: '#6a5a3a', barre: 2,
+    suggeritore: { vita: 195000, attacco: 770, velocita: 118, mira: 'caso', colore: '#6a5a3a', barre: 2,
                  schema: ['mazzata', 'riflettore', 'saccoSabbia'], atti: [['mazzata', 'riflettore', 'saccoSabbia'], ['inPosa', 'mazzata', 'riflettore', 'saccoSabbia']], capo: true },
-    impresario: { vita: 62000, attacco: 540, velocita: 117, mira: 'caso', colore: '#a8332f', barre: 3, saldo: true, rubaTurni: true,
+    impresario: { vita: 113000, attacco: 820, velocita: 117, mira: 'caso', colore: '#a8332f', barre: 3, saldo: true, rubaTurni: true,
                  schema: ['posaTrucco', 'ritocco', 'colpoTruccato'], capo: true,
                  atti: [['posaTrucco', 'ritocco', 'colpoTruccato'], ['posaTrucco', 'riflettore', 'saccoSabbia', 'colpoTruccato'], ['posaTrucco', 'ritocco', 'scenaMadre']] },
   },
@@ -638,49 +638,49 @@ const DATI = {
       camerino: [4, 7, 10],
       piani: [
         { gruppi: [
-          { nemici: ['comparsa', 'comparsa', 'comparsa'], vita: 0.88, danno: 0.88 },
-          { nemici: ['comparsa', 'maschera'], vita: 0.88, danno: 0.88 },
-          { nemici: ['comparsa', 'truccatrice', 'comparsa'], vita: 0.79, danno: 0.79 },
-          { nemici: ['maschera', 'comparsa', 'comparsa'], vita: 0.79, danno: 0.79 },
+          { nemici: ['comparsa', 'comparsa', 'comparsa'], vita: 1, danno: 1 },
+          { nemici: ['comparsa', 'maschera'], vita: 1, danno: 1 },
+          { nemici: ['comparsa', 'truccatrice', 'comparsa'], vita: 0.9, danno: 0.9 },
+          { nemici: ['maschera', 'comparsa', 'comparsa'], vita: 0.9, danno: 0.9 },
         ] },
         { gruppi: [
-          { nemici: ['comparsa', 'truccatrice', 'comparsa'], vita: 0.71, danno: 0.71 },
-          { nemici: ['maschera', 'comparsa', 'comparsa'], vita: 0.71, danno: 0.71 },
-          { nemici: ['macchinista', 'comparsa', 'comparsa'], vita: 0.65, danno: 0.65 },
-          { nemici: ['comparsa', 'comparsa', 'comparsa', 'comparsa'], vita: 0.68, danno: 0.68 },
+          { nemici: ['comparsa', 'truccatrice', 'comparsa'], vita: 0.85, danno: 0.85 },
+          { nemici: ['maschera', 'comparsa', 'comparsa'], vita: 0.85, danno: 0.85 },
+          { nemici: ['macchinista', 'comparsa', 'comparsa'], vita: 0.77, danno: 0.77 },
+          { nemici: ['comparsa', 'comparsa', 'comparsa', 'comparsa'], vita: 0.81, danno: 0.81 },
         ] },
         { gruppi: [
-          { nemici: ['schermidore', 'comparsa', 'comparsa'], vita: 0.73, danno: 0.73 },
-          { nemici: ['macchinista', 'truccatrice'], vita: 0.73, danno: 0.73 },
-          { nemici: ['schermidore', 'truccatrice'], vita: 0.73, danno: 0.73 },
-          { nemici: ['maschera', 'truccatrice', 'comparsa'], vita: 0.73, danno: 0.73 },
+          { nemici: ['schermidore', 'comparsa', 'comparsa'], vita: 0.85, danno: 0.85 },
+          { nemici: ['macchinista', 'truccatrice'], vita: 0.85, danno: 0.85 },
+          { nemici: ['schermidore', 'truccatrice'], vita: 0.85, danno: 0.85 },
+          { nemici: ['maschera', 'truccatrice', 'comparsa'], vita: 0.85, danno: 0.85 },
         ] },
         { gruppi: [
-          { nemici: ['schermidore', 'truccatrice', 'comparsa'], vita: 0.71, danno: 0.71 },
-          { nemici: ['maschera', 'macchinista', 'comparsa'], vita: 0.71, danno: 0.71 },
-          { nemici: ['schermidore', 'schermidore'], vita: 0.71, danno: 0.71 },
-          { nemici: ['comparsa', 'truccatrice', 'comparsa', 'comparsa'], vita: 0.71, danno: 0.71 },
+          { nemici: ['schermidore', 'truccatrice', 'comparsa'], vita: 0.85, danno: 0.85 },
+          { nemici: ['maschera', 'macchinista', 'comparsa'], vita: 0.85, danno: 0.85 },
+          { nemici: ['schermidore', 'schermidore'], vita: 0.85, danno: 0.85 },
+          { nemici: ['comparsa', 'truccatrice', 'comparsa', 'comparsa'], vita: 0.85, danno: 0.85 },
         ] },
         { raro: true, gruppi: [
           { nemici: ['suggeritore'], vita: 1, danno: 1 },
         ] },
         { gruppi: [
-          { nemici: ['maschera', 'maschera', 'truccatrice'], vita: 0.85, danno: 0.85 },
-          { nemici: ['schermidore', 'macchinista', 'comparsa'], vita: 0.85, danno: 0.85 },
-          { nemici: ['comparsa', 'comparsa', 'truccatrice', 'comparsa'], vita: 0.85, danno: 0.85 },
-          { nemici: ['schermidore', 'maschera', 'comparsa'], vita: 0.85, danno: 0.85 },
+          { nemici: ['maschera', 'maschera', 'truccatrice'], vita: 1.01, danno: 1.01 },
+          { nemici: ['schermidore', 'macchinista', 'comparsa'], vita: 1.01, danno: 1.01 },
+          { nemici: ['comparsa', 'comparsa', 'truccatrice', 'comparsa'], vita: 1.01, danno: 1.01 },
+          { nemici: ['schermidore', 'maschera', 'comparsa'], vita: 1.01, danno: 1.01 },
         ] },
         { gruppi: [
-          { nemici: ['comparsa', 'comparsa', 'comparsa', 'truccatrice'], vita: 0.82, danno: 0.82 },
-          { nemici: ['schermidore', 'schermidore', 'truccatrice'], vita: 0.82, danno: 0.82 },
-          { nemici: ['macchinista', 'maschera', 'truccatrice'], vita: 0.82, danno: 0.82 },
-          { nemici: ['maschera', 'comparsa', 'schermidore', 'comparsa'], vita: 0.77, danno: 0.77 },
+          { nemici: ['comparsa', 'comparsa', 'comparsa', 'truccatrice'], vita: 1.03, danno: 1.03 },
+          { nemici: ['schermidore', 'schermidore', 'truccatrice'], vita: 1.03, danno: 1.03 },
+          { nemici: ['macchinista', 'maschera', 'truccatrice'], vita: 1.03, danno: 1.03 },
+          { nemici: ['maschera', 'comparsa', 'schermidore', 'comparsa'], vita: 0.96, danno: 0.96 },
         ] },
         { gruppi: [
-          { nemici: ['maschera', 'schermidore', 'truccatrice', 'comparsa'], vita: 0.8, danno: 0.8 },
-          { nemici: ['macchinista', 'maschera', 'macchinista'], vita: 0.8, danno: 0.8 },
-          { nemici: ['schermidore', 'truccatrice', 'schermidore', 'comparsa'], vita: 0.79, danno: 0.79 },
-          { nemici: ['maschera', 'maschera', 'truccatrice', 'comparsa'], vita: 0.79, danno: 0.79 },
+          { nemici: ['maschera', 'schermidore', 'truccatrice', 'comparsa'], vita: 1.02, danno: 1.02 },
+          { nemici: ['macchinista', 'maschera', 'macchinista'], vita: 1.02, danno: 1.02 },
+          { nemici: ['schermidore', 'truccatrice', 'schermidore', 'comparsa'], vita: 1.01, danno: 1.01 },
+          { nemici: ['maschera', 'maschera', 'truccatrice', 'comparsa'], vita: 1.01, danno: 1.01 },
         ] },
         { riposo: true },
         { gruppi: [
@@ -823,24 +823,25 @@ const DATI = {
   // Cimitero: una tomba per ogni guardiano e boss. Quella di chi è stato battuto si apre, e lì si affronta la sua ombra: stesse mosse, senza buff e da sola,
   // con la forza presa dalla squadra che la sfida. Dà solo essenza. dopo: la regione da finire perché ci si possa entrare.
   // vita: quante volte l'attacco di tutta la squadra, con i suoi critici. danno: quanto toglie un suo colpo normale (molt 1), in parti della vita media della squadra.
-  // nodi: anche lo skill tree conta. Con tanta essenza spesa nei rami della squadra ("quanta") i colpi dell'ombra fanno "piu" danno in più, con meno in proporzione
-  // tratti: anche i tratti nascosti contano. Con tutti quelli della squadra svegli l'ombra ha "vita" e "danno" in più, con meno in proporzione
+  // nodi: anche lo skill tree conta. Con tanta essenza spesa nei rami della squadra ("quanta") l'ombra ha "vita" e "danno" in più, con meno in proporzione.
+  // quanta deve restare più di quello che costano tutti i nodi di una squadra: oltre, le ombre smettono di seguirla
+  // tratti: lo stesso con i tratti nascosti, quando tutti quelli della squadra sono svegli
   // premio: parte di "essenzaCapi" che dà la prima volta che la si batte, e poi ogni altra volta
   cimitero: {
-    dopo: 'fucina', premio: { prima: 0.5, poi: 0.2 }, nodi: { quanta: 600, piu: 0.6 }, tratti: { vita: 0.35, danno: 0.45 }, quinto: 0.3,   // quinto: danno in più contro chi entra in cinque, dove i colpi si dividono su più persone
+    dopo: 'fucina', premio: { prima: 0.5, poi: 0.2 }, quanta: 2400, quinto: 0.3,   // quinto: danno in più contro chi entra in cinque, dove i colpi si dividono su più persone
     ombre: {
-      guardiano:   { vita: 16, danno: 0.54 },
-      re:          { vita: 18, danno: 0.51 },
-      capomastro:  { vita: 17, danno: 0.51 },
-      colosso:     { vita: 20, danno: 0.55 },
-      beniamino:   { vita: 17, danno: 0.6 },
-      campionessa: { vita: 20, danno: 0.41 },
-      mastro:      { vita: 18, danno: 0.59 },
-      regina:      { vita: 21, danno: 0.47 },
-      orologiaio:  { vita: 10, danno: 0.48 },
-      astronoma:   { vita: 1.9, danno: 0.122 },
-      suggeritore: { vita: 11, danno: 0.56 },
-      impresario:  { vita: 7, danno: 0.3 },
+      guardiano:   { vita: 15, danno: 0.628, nodi: { vita: 0.35, danno: 0.85 }, tratti: { vita: 0.09, danno: 0.19 } },
+      re:          { vita: 18, danno: 0.628, nodi: { vita: 0.48, danno: 1.03 }, tratti: { vita: 0.10, danno: 0.19 } },
+      capomastro:  { vita: 16.3, danno: 0.605, nodi: { vita: 0.41, danno: 0.94 }, tratti: { vita: 0.06, danno: 0.15 } },
+      colosso:     { vita: 19.6, danno: 0.663, nodi: { vita: 0.57, danno: 1.16 }, tratti: { vita: 0.25, danno: 0.35 } },
+      beniamino:   { vita: 14.5, danno: 0.645, nodi: { vita: 1.06, danno: 1.71 }, tratti: { vita: 0.19, danno: 0.29 } },
+      campionessa: { vita: 20.5, danno: 0.45, nodi: { vita: 2.6, danno: 1.2 }, tratti: { vita: 0.23, danno: 0.33 } },
+      mastro:      { vita: 15.8, danno: 0.701, nodi: { vita: 0.74, danno: 1.12 }, tratti: { vita: 0.30, danno: 0.40 } },
+      regina:      { vita: 19, danno: 0.575, nodi: { vita: 0.77, danno: 1.16 }, tratti: { vita: 0.30, danno: 0.40 } },
+      orologiaio:  { vita: 6.62, danno: 0.457, nodi: { vita: 0.99, danno: 1.25 }, tratti: { vita: 0.17, danno: 0.27 } },
+      astronoma:   { vita: 1.27, danno: 0.125, nodi: { vita: 0.95, danno: 1.21 }, tratti: { vita: 0.38, danno: 0.48 } },
+      suggeritore: { vita: 7.9, danno: 0.508, nodi: { vita: 0.50, danno: 1.00 }, tratti: { vita: 0.04, danno: 0.13 } },
+      impresario:  { vita: 5.33, danno: 0.289, nodi: { vita: 0.50, danno: 1.00 }, tratti: { vita: 0.32, danno: 0.42 } },
     },
   },
 
@@ -1037,7 +1038,8 @@ const DATI = {
   // prova: i boss da battere insieme prima di poter svegliare qualcosa. Ha un livello per ogni prezzo: vinto il primo si svegliano solo i primi tratti, e così via. Si gioca in ordine.
   // regione: si apre finita la regione con quel numero, contando dalla prima; finché non esiste resta chiuso. La 7 e la 9 vanno tarate quando ci saranno: circa 60% per chi le ha appena finite.
   // Sono scalati sulla squadra come le loro ombre; vita e danno: quanta parte di quella forza hanno, visto che sono in due. nodi: vita e danno in più quando nello skill tree della squadra è stata spesa "quanta" essenza, con meno in proporzione
-  strega: { dopo: 'castello', coppia: 'regina', lacrime: 1, prezzi: [2, 4, 6], prova: { capi: ['re', 'colosso'], livelli: [
+  // prova: i due capi insieme, misurati come nel cimitero ma con numeri loro, così ritoccare un'ombra non cambia la prova
+  strega: { dopo: 'castello', coppia: 'regina', lacrime: 1, prezzi: [2, 4, 6], prova: { capi: ['re', 'colosso'], ombre: { re: { vita: 18, danno: 0.51 }, colosso: { vita: 20, danno: 0.55 } }, quanta: 600, nodi: { vita: 0, danno: 0.6 }, tratti: { vita: 0.35, danno: 0.45 }, quinto: 0.3, livelli: [
     { regione: 4, vita: 0.42, danno: 0.59, nodi: { quanta: 1300, vita: 0.4, danno: 0.25 } },
     { regione: 7, vita: 0.46, danno: 0.6, nodi: { quanta: 1300, vita: 0.4, danno: 0.25 } },
     { regione: 9, vita: 0.42, danno: 0.56, nodi: { quanta: 1300, vita: 0.4, danno: 0.25 } },
@@ -2519,15 +2521,16 @@ function creaRegole(D) {
   }
   // Di quanto moltiplicare i numeri del boss perché sia alla pari con questa squadra: quanto colpisce, contando i critici, e quanta vita ha in media
   // Quanta essenza è stata spesa nei rami della squadra, da 0 a 1: 1 è "quanta"
-  const parteNodi = (s, quanta = D.cimitero.nodi.quanta) => Math.min(1, s.nodi.filter(id => D.nodi[id].ramo === 'coppia' || s.eroi.some(e => e.id === D.nodi[id].ramo)).reduce((t, id) => t + D.nodi[id].costo, 0) / quanta);
-  function misuraOmbra(s, tipo) {
+  const parteNodi = (s, quanta = D.cimitero.quanta) => Math.min(1, s.nodi.filter(id => D.nodi[id].ramo === 'coppia' || s.eroi.some(e => e.id === D.nodi[id].ramo)).reduce((t, id) => t + D.nodi[id].costo, 0) / quanta);
+  function misuraOmbra(s, tipo, { ombre: { [tipo]: ombra }, ...comuni } = D.cimitero) {
     const colpi = s.eroi.reduce((t, e) => t + e.attacco * (1 + Math.min(1, probCritico(s, e)) * (moltCritico(s, e) - 1)), 0), vita = s.eroi.reduce((t, e) => t + e.pvMax, 0) / s.eroi.length;
-    const { ombre: { [tipo]: o }, nodi, tratti, quinto } = D.cimitero, d = D.nemici[tipo], suoi = s.eroi.flatMap(e => trattiDi(e.id)), tanti = s.eroi.length > G.partyMassimo ? 1 + quinto : 1, svegli = suoi.filter(id => s.tratti.includes(id)).length / suoi.length;
-    return { vita: o.vita * (1 + tratti.vita * svegli) * colpi / d.vita, danno: o.danno * tanti * (1 + tratti.danno * svegli) * (1 + nodi.piu * parteNodi(s)) * vita / d.attacco };
+    const o = { ...comuni, ...ombra }, d = D.nemici[tipo], suoi = s.eroi.flatMap(e => trattiDi(e.id)), tanti = s.eroi.length > G.partyMassimo ? 1 + o.quinto : 1, svegli = suoi.filter(id => s.tratti.includes(id)).length / suoi.length;
+    const piu = k => o[k] * (1 + o.tratti[k] * svegli) * (1 + o.nodi[k] * parteNodi(s, o.quanta));
+    return { vita: piu('vita') * colpi / d.vita, danno: piu('danno') * tanti * vita / d.attacco };
   }
   function misuraProva(s) {
-    const { capi, livelli } = D.strega.prova, { vita, danno, nodi } = livelli[s.prove], parte = parteNodi(s, nodi.quanta);
-    return Object.fromEntries(capi.map(c => { const m = misuraOmbra(s, c); return [c, { vita: m.vita * vita * (1 + nodi.vita * parte), danno: m.danno * danno * (1 + nodi.danno * parte) }]; }));
+    const { capi, livelli, ...misure } = D.strega.prova, { vita, danno, nodi } = livelli[s.prove], parte = parteNodi(s, nodi.quanta);
+    return Object.fromEntries(capi.map(c => { const m = misuraOmbra(s, c, misure); return [c, { vita: m.vita * vita * (1 + nodi.vita * parte), danno: m.danno * danno * (1 + nodi.danno * parte) }]; }));
   }
   const curaNemico = (s, a) => Math.round(a.cura * (s.misura?.vita ?? 1));
   const cimiteroAperto = p => p.completate[D.cimitero.dopo] > 0;
