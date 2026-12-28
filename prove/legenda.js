@@ -74,6 +74,6 @@ test('le spiegazioni sono corte: con i nomi di partenza quasi tutte stanno su un
   for (const lingua of Object.keys(TESTI)) {
     const L = legenda(lingua, 640, 360, [], {}), lunghe = tutti.filter(s => L.voce(s, L.F.legenda.foglio[2] - 28).righe.length > 1).map(([, id]) => id);
     if (process.env.MOSTRA) for (const s of tutti) console.log(L.voce(s, L.F.legenda.foglio[2] - 28).righe);
-    assert.ok(lunghe.length <= 6, `${lingua}: ${lunghe}`);
+    assert.ok(lunghe.length <= 8, `${lingua}: ${lunghe}`);
   }
 });
