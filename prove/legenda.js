@@ -90,3 +90,8 @@ test('lo stesso disegno su un nemico e su un personaggio ha due voci', () => {
   const L = legenda('it', 640, 360, [{ tipo: 'guardiano', lato: 'nemici', pv: 1 }, { tipo: 'scheletro', lato: 'nemici', pv: 1, evocato: true }, { tipo: 'lui', lato: 'eroi', pv: 1, guardia: 1 }]);
   assert.deepEqual(L.presenti(), [['nemici', 'difesa'], ['nemici', 'scorta'], ['eroi', 'guardia']]);
 });
+
+test('icone: nel foglio ce n\'è una per ogni nome, nello stesso ordine', () => {
+  const png = fs.readFileSync(path.join(__dirname, '../grafica', ASPETTO.icone.foglio));
+  assert.equal(png.readUInt32BE(16), ASPETTO.icone.nomi.length * ASPETTO.icone.largo, 'una in più o in meno sposta tutte quelle dopo');
+});

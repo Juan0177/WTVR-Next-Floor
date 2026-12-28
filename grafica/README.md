@@ -1,6 +1,6 @@
 # Next Floor in Phaser
 
-Tutto il gioco del prototipo in pixel art: un borgo visto dall'alto in cui si cammina, con negozio, casa, skill tree e abitanti, scelta del protagonista, sei zone da 10 piani (Cripta, Fucina, Arena, Castello di vetro, Osservatorio e Teatro) con buff, riposo, guardiano e boss, la Sacerdotessa, il Guardiano di pietra, la Gladiatrice, il Fuochista e l'Assassino. Si apre `index.html` con un doppio clic, senza server.
+Tutto il gioco del prototipo in pixel art: un borgo visto dall'alto in cui si cammina, con negozio, casa, skill tree e abitanti, scelta del protagonista, sette zone da 10 piani (Cripta, Fucina, Arena, Castello di vetro, Osservatorio, Teatro e Tribunale) con buff, riposo, guardiano e boss, la Sacerdotessa, il Guardiano di pietra, la Gladiatrice, il Fuochista e l'Assassino. Si apre `index.html` con un doppio clic, senza server.
 
 Numeri, testi e regole arrivano da `prototipo/index.html`, senza differenze.
 
@@ -56,7 +56,7 @@ Dopo il Castello di vetro (quarta regione finita) il villaggio sale al livello 3
 
 ## Il gear addosso
 
-Arma e armatura si vedono su chi le porta: nello scontro, nel borgo, nei ritratti, sul titolo e nella scheda. Ogni livello aggiunge un particolare, e dal terzo ha i colori della zona che lo porta in negozio (blu Cripta, rame Fucina, oro e vetro Castello); i pezzi unici hanno un aspetto loro. Senza gear comprato i personaggi restano quelli di prima.
+Arma e armatura si vedono su chi le porta: nello scontro, nel borgo, nei ritratti, sul titolo e nella scheda. Ogni livello aggiunge un particolare, e dal terzo ha i colori della zona che lo porta in negozio (blu Cripta, rame Fucina, oro e vetro Castello, blu notte e oro Osservatorio, nero toga, avorio e ceralacca Tribunale); i pezzi unici hanno un aspetto loro. Senza gear comprato i personaggi restano quelli di prima.
 
 - Come cambia ogni pezzo è in `strumenti/vestiti.js`; quali immagini ha, in `gear` dentro `aspetto.js`. Un pezzo o un livello nuovo vuole una voce in tutti e due, poi `disegna.js`, `disegna-borgo.js` e `genera.js`. `node --test prove/vestiti.js` dice se ne manca uno.
 - Ogni immagine ha tre strati, che si alternano con quelli dell'altro pezzo: così ogni arma sta con ogni armatura. `vestiti.js` li sovrappone nel foglio del personaggio, che tiene il suo nome.
@@ -186,6 +186,8 @@ Alla porta della torre, quando c'è qualcosa da scegliere. A sinistra c'è la to
 Nell'Osservatorio, dopo ogni piano, si sceglie da dove passare per il prossimo (`percorso` in `schermate.js`): sulla carta ci sono il premio e i nemici che aspettano. Prima di guardiano e riposo la strada è una sola, e la schermata compare solo se il piano appena vinto dava oro. Le icone dei premi sono in `strade`, dentro `aspetto.js`; il resto lo decidono le regole (`strade` in `DATI`), quindi un'altra zona può averle senza toccare la grafica.
 
 Nel Teatro chi è in posa sta sotto a un riflettore (`inPosa` in `stanza.js`), e prima di toccarlo si legge il danno del contrattacco sopra a chi colpirebbe. Il camerino è una finestra (`camerino` in `schermate.js`) che si apre dai buff e dal riposo prima dei piani 4, 7 e 10; la stessa scelta degli effetti dei critici è dal fabbro. Finito il Teatro il villaggio sale ancora di un livello (`mappa-borgo-5.png`).
+
+Nel Tribunale le ombre vanno verso le finestre, non dalla parte opposta: è un indizio della trama, disegnato negli sfondi, e non va corretto. Lo stesso vale per lo schienale con la targhetta vuota. Due effetti cadono sui bersagli come `cipria`: `dito` e `sigillo`, da usare come `segno` in `mosse`.
 
 ## Musica ed effetti
 

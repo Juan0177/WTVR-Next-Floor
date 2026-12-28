@@ -72,7 +72,7 @@ test('livelli: ognuno il suo, si paga in medaglie e ci si ferma al massimo delle
   assert.deepEqual([p.livelli.lui, R.prossimoLivelloEroe(p, 'lui').blocco], [5, 'fucina']);
   const q = progressi(REGIONI.length, ricco);
   while (R.alzaEroe(q, 'lui'));
-  assert.deepEqual([q.livelli.lui, R.prossimoLivelloEroe(q, 'lui')], [20, null]);
+  assert.deepEqual([q.livelli.lui, R.prossimoLivelloEroe(q, 'lui')], [25, null]);
   assert.equal(R.alzaEroe(q, 'pietra'), false, 'chi non si è ancora unito non sale');
 });
 
@@ -83,10 +83,10 @@ test('livelli delle skill: si pagano in pergamene, al massimo metà del livello 
   while (R.alzaSkill(p, 'lui', 'fendente'));
   assert.deepEqual([R.livelloSkill(p, 'lui', 'fendente'), R.livelloSkill(p, 'lui', 'affondo')], [4, 1]);
   assert.equal(p.materiali.pergamene, 99999 - G.livelliSkill.costi.slice(0, 3).reduce((a, b) => a + b));
-  p.materiali.pergamene = 0; p.livelli.lui = 20;
+  p.materiali.pergamene = 0; p.livelli.lui = 25;
   assert.equal(R.prossimoLivelloSkill(p, 'lui', 'fendente').blocco, 'materiali');
-  ricco(p); alLivello(p, 20);
-  for (const [id, k] of SKILL) { while (R.alzaSkill(p, id, k)); assert.equal(R.livelloSkill(p, id, k), 10, k); assert.equal(R.prossimoLivelloSkill(p, id, k), null); }
+  ricco(p); alLivello(p, 25);
+  for (const [id, k] of SKILL) { while (R.alzaSkill(p, id, k)); assert.equal(R.livelloSkill(p, id, k), 12, k); assert.equal(R.prossimoLivelloSkill(p, id, k), null); }
   assert.deepEqual([R.livelloSkill(p, 'lui', 'guardia'), R.prossimoLivelloSkill(p, 'lui', 'fuocoIncrociato'), R.prossimoLivelloSkill(p, 'lui', 'freccia')], [1, null, null]);
 });
 
@@ -115,7 +115,7 @@ test('chi si unisce arriva al livello più basso tra John e Jane', () => {
 test('salvataggio: livelli e materiali restano, quelli impossibili si rifiutano', () => {
   const p = progressi(2, q => { ricco(q); q.livelli.lui = 6; q.livelliSkill.affondo = 3; q.scalati.arena = 4; }), run = R.iniziaRun(p, 1, false, 'arena'), testo = R.scriviSalvataggio(p, {}, run), letto = R.leggiSalvataggio(testo);
   assert.deepEqual([letto.progressi, letto.run], [p, run]);
-  for (const rovina of [v => { v.livelli.lui = 21; }, v => { v.livelliSkill.affondo = 4; }, v => { v.materiali.medaglie = -1; }, v => { v.scalati.arena = 11; }]) {
+  for (const rovina of [v => { v.livelli.lui = 26; }, v => { v.livelliSkill.affondo = 4; }, v => { v.materiali.medaglie = -1; }, v => { v.scalati.arena = 11; }]) {
     const rotto = JSON.parse(testo);
     rovina(rotto.progressi);
     assert.equal(R.leggiSalvataggio(JSON.stringify(rotto)), null);
