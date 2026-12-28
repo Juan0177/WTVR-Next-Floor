@@ -653,7 +653,7 @@ class Schermate extends Phaser.Scene {
     this.pagina(this.v('daDove'), () => {
       f.largo = lato - 16;
       if (zona === 'ondate') this.sotterranei(f, p, sotto);
-      else f.carta({ titolo: p.nomeRegione(zona), mosse: true, righe: [p.t(`regioni.${zona}.testo`), ...(da?.regione === zona ? [] : [this.v('daUnoTesto')])] });
+      else f.carta({ titolo: p.nomeRegione(zona), mosse: true, righe: [p.t(`regioni.${zona}.testo`), ...(R.capiCresciuti?.(progressi, zona) ? [{ testo: this.v('capiCresciuti'), colore: C.oro }] : []), ...(da?.regione === zona ? [] : [this.v('daUnoTesto')])] });
       if (da?.regione === zona) f.colonne([true, false].map(capo => () => f.carta({
         titolo: this.v(capo ? 'daGuardiano' : 'daUno', { regione: p.nomeRegione(zona), piano: da.piano }), scelta: riparte === capo, azione: () => { this.dalGuardiano = capo; this.rifai(); },
         righe: !capo ? [this.v('daUnoTesto')] : [this.v('daGuardianoTesto', { elenco: this.elencoBuff(da.buff) }), ...(ulti.length > 1 ? [this.v('daGuardianoUlti', { ulti: p.nomeMossa(da.ulti) })] : []),

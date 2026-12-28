@@ -95,6 +95,7 @@ Alla porta della torre, quando c'è qualcosa da scegliere. A sinistra c'è la to
 - Un piano si sceglie con un tocco, con il mouse, con i due pulsanti a freccia che salgono e scendono di un piano, o con le frecce della tastiera; Invio entra. I pulsanti stanno accanto alla torre, o sopra all'ultimo piano aperto se di lato non c'è posto.
 - All'inizio è scelta la zona del guardiano da cui si può ripartire, altrimenti la più alta. Ripartendo dal guardiano, compagni e ulti sono quelli di quella run.
 - Sotto la torre, battuto il primo guardiano, ci sono i Sotterranei (`sotterranei` in `schermate.js`, disegno `cantina` in `torre.js`): si scelgono come un piano, restano in fondo al disegno anche quando la torre è più alta dello schermo, e con le frecce stanno sotto al primo. Durante le ondate, al posto dei buff c'è il bottino in palio; vinta un'ondata si apre `bivio`, all'uscita `fineOndate`.
+- Se con la squadra di adesso guardiano e boss della zona sono più forti dei numeri di base (`capiCresciuti` nelle regole), sotto alla descrizione della zona lo dice una riga dorata.
 - Finestre accese e stendardo segnano i boss battuti. Davanti alla porta c'è la squadra che sta per entrare.
 - I pezzi sono quelli della schermata del titolo. Una zona nuova compare da sola: le servono `breve` nei testi della regione, il suo piano in `pianiRegione` e lo stendardo in `torreCapi`. Le misure sono in `torre`, dentro `aspetto.js`.
 

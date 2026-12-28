@@ -727,6 +727,25 @@ const DATI = {
     },
   },
 
+  // Nella torre guardiani e boss si misurano sulla squadra che li affronta: gear, livelli, tempra, skill tree e tratti, mai i buff della run.
+  // I numeri di "nemici" sono il minimo, quelli per chi ci arriva la prima volta: chi torna più forte trova un capo più forte. Chi non è in "capi" non cresce.
+  // vita: quante volte l'attacco di tutta la squadra, con i suoi critici. danno: quanto toglie un suo colpo normale (molt 1), in parti della vita media della squadra.
+  // nodi e tratti: quanta "vita" e quanto "danno" in più con tutti i nodi che cambiano le mosse e con tutti i tratti della squadra svegli, con meno in proporzione al loro costo.
+  // compagno: quanta forza in più per ogni compagno entrato con John e Jane. Un capo può avere i suoi "nodi", "tratti" e "compagno" al posto di quelli comuni
+  misuraCapi: {
+    nodi: { vita: 0.6, danno: 0.6 }, tratti: { vita: 0.8, danno: 0.8 }, compagno: 0.35,
+    capi: {
+      guardiano:   { vita: 10.4, danno: 0.32, tratti: { vita: 0.6, danno: 0.6 } },
+      re:          { vita: 15.5, danno: 0.29 },
+      capomastro:  { vita: 13, danno: 0.33 },
+      colosso:     { vita: 20.4, danno: 0.34 },
+      beniamino:   { vita: 6.5, danno: 0.62, nodi: { vita: 2, danno: 0 }, tratti: { vita: 3, danno: 0.8 } },
+      campionessa: { vita: 25, danno: 0.3, tratti: { vita: 1.2, danno: 1.2 } },
+      mastro:      { vita: 12.5, danno: 0.41, tratti: { vita: 1.1, danno: 1.1 } },
+      regina:      { vita: 18.5, danno: 0.32, tratti: { vita: 1.1, danno: 1.1 } },
+    },
+  },
+
   // per: chi lo può usare. iniziale: si possiede già al livello 0, senza bonus.
   // unico: il primo livello non è in vendita, lo dà il boss di quella regione. livelli: ogni voce sostituisce la precedente, non si somma.
   // dopo: il livello arriva in negozio quando si è finita quella regione. I livelli si comprano sempre uno alla volta, in ordine
@@ -1339,7 +1358,7 @@ const TESTI = {
       torre: 'Enter the tower', torreTesto: 'Start from floor 1.', torreScelta: 'Choose where to start.',
       personaggi: 'Characters', azzera: 'Reset progress', indietro: 'Back to the village', annulla: 'Cancel', conferma: 'Confirm',
       chiSeiFatto: 'Enter the tower as {chi}', chiSeiSalva: 'Save',
-      daDove: 'Where do you start?', postoLibero: 'There is still room for one more.', daGuardiano: '{regione}, floor {piano}', daGuardianoTesto: 'With the buffs you saved: {elenco}.', daGuardianoOfferta: 'You still have to choose your rare buff.', daGuardianoUlti: '{lui} and {lei}\'s ultimate: {ulti}.', scegliUlti: '{lui} and {lei}\'s ultimate, from floor 1. You bring only one.', scegliCompagni: 'Who comes with you, from floor 1? {posti} at most: tap one to leave them in the village, then tap who takes their place.', daGuardianoCompagni: 'With you: {elenco}.', daUno: '{regione}, floor 1', daUnoTesto: 'Start with no buffs.', nuovaRegione: 'A new area is open: {regione}.', gearNuovo: 'The shop now sells much stronger weapons and armor.',
+      daDove: 'Where do you start?', postoLibero: 'There is still room for one more.', daGuardiano: '{regione}, floor {piano}', daGuardianoTesto: 'With the buffs you saved: {elenco}.', daGuardianoOfferta: 'You still have to choose your rare buff.', daGuardianoUlti: '{lui} and {lei}\'s ultimate: {ulti}.', scegliUlti: '{lui} and {lei}\'s ultimate, from floor 1. You bring only one.', scegliCompagni: 'Who comes with you, from floor 1? {posti} at most: tap one to leave them in the village, then tap who takes their place.', daGuardianoCompagni: 'With you: {elenco}.', daUno: '{regione}, floor 1', daUnoTesto: 'Start with no buffs.', capiCresciuti: 'The guardian and boss here grow with your party: gear, levels and skill tree count.', nuovaRegione: 'A new area is open: {regione}.', gearNuovo: 'The shop now sells much stronger weapons and armor.',
       fabbro: 'Blacksmith', fabbroTesto: 'Spend gold to make critical hits the norm.', tempra: 'Temper', critico: '{percento}% critical hit chance, x{molt} damage',
       fabbroNota: 'Temper stays with the character, whatever weapon they hold. When {lui} and {lei} strike together with their ultimate, it uses their average.', fabbroAperto: 'The blacksmith is back: temper the party to land more critical hits.',
       party: 'Party level {livello}', esperienza: 'Party level {livello}: {manca} experience to the next one.',
@@ -1814,7 +1833,7 @@ const TESTI = {
       torre: 'Entra nella torre', torreTesto: 'Parti dal piano 1.', torreScelta: 'Scegli da dove partire.',
       personaggi: 'Personaggi', azzera: 'Azzera i progressi', indietro: 'Torna al villaggio', annulla: 'Annulla', conferma: 'Conferma',
       chiSeiFatto: 'Entra nella torre come {chi}', chiSeiSalva: 'Salva',
-      daDove: 'Da dove parti?', postoLibero: 'C\'è ancora posto per un compagno.', daGuardiano: '{regione}, piano {piano}', daGuardianoTesto: 'Con i buff salvati: {elenco}.', daGuardianoOfferta: 'Devi ancora scegliere il buff raro.', daGuardianoUlti: 'Ulti di {lui} e {lei}: {ulti}.', scegliUlti: 'La ulti di {lui} e {lei}, dal piano 1. Se ne porta una sola.', scegliCompagni: 'Chi viene con voi, dal piano 1? Al massimo {posti}: tocca chi resta al villaggio, poi chi prende il suo posto.', daGuardianoCompagni: 'Con voi: {elenco}.', daUno: '{regione}, piano 1', daUnoTesto: 'Si parte senza buff.', nuovaRegione: 'Si apre una nuova zona: {regione}.', gearNuovo: 'Il negozio ora vende armi e armature molto più forti.',
+      daDove: 'Da dove parti?', postoLibero: 'C\'è ancora posto per un compagno.', daGuardiano: '{regione}, piano {piano}', daGuardianoTesto: 'Con i buff salvati: {elenco}.', daGuardianoOfferta: 'Devi ancora scegliere il buff raro.', daGuardianoUlti: 'Ulti di {lui} e {lei}: {ulti}.', scegliUlti: 'La ulti di {lui} e {lei}, dal piano 1. Se ne porta una sola.', scegliCompagni: 'Chi viene con voi, dal piano 1? Al massimo {posti}: tocca chi resta al villaggio, poi chi prende il suo posto.', daGuardianoCompagni: 'Con voi: {elenco}.', daUno: '{regione}, piano 1', daUnoTesto: 'Si parte senza buff.', capiCresciuti: 'Qui guardiano e boss crescono con la vostra squadra: contano gear, livelli e skill tree.', nuovaRegione: 'Si apre una nuova zona: {regione}.', gearNuovo: 'Il negozio ora vende armi e armature molto più forti.',
       fabbro: 'Fabbro', fabbroTesto: 'Spendi l\'oro per rendere normali i critici.', tempra: 'Tempra', critico: '{percento}% di critico, danno x{molt}',
       fabbroNota: 'La tempra resta al personaggio, qualunque arma impugni. Quando {lui} e {lei} colpiscono insieme con la ulti, vale la media dei due.', fabbroAperto: 'Il fabbro ha riaperto: tempra il party per fare più critici.',
       party: 'Livello del party {livello}', esperienza: 'Livello del party {livello}: {manca} esperienza al prossimo.',
@@ -1971,6 +1990,7 @@ function creaRegole(D) {
     const { gruppi, torre } = pianoAttuale(s), g = gruppi[s.gruppo], giri = s.ondata - 1;
     if (s.tomba === PROVA) return { ...g, nemici: D.strega.prova.capi, ...s.misura[capoDi(tipo)] };
     if (s.tomba) return { ...g, ...s.misura };
+    if (!s.ondata && D.misuraCapi.capi[g.nemici[0]]) return misuraCapo(s, g);
     if (!s.ondata && torre) return { ...g, vita: g.vita * torre.vita, danno: g.danno * torre.danno };
     return giri > 0 ? { ...g, vita: g.vita * D.ondate.vita ** giri, danno: g.danno * D.ondate.danno ** giri } : g;
   }
@@ -2211,11 +2231,16 @@ function creaRegole(D) {
       if (i >= 0) return { regione, piano: i + 1 };
     }
   }
-  // Di quanto moltiplicare i numeri del boss perché sia alla pari con questa squadra: quanto colpisce, contando i critici, e quanta vita ha in media
+  // Quanto è forte una squadra, senza contare i buff e quello che ha addosso: quanto colpisce, contando i critici, e quanta vita ha in media
+  function forzaSquadra(s) {
+    const critico = e => 1 + Math.min(1, G.critProbabilita + e.critico) * (G.critMoltiplicatore + e.critDanno - 1), somma = f => s.eroi.reduce((t, e) => t + f(e), 0);
+    return { colpi: somma(e => e.attacco * critico(e)), vita: somma(e => e.pvMax) / s.eroi.length };
+  }
   // Quanta essenza è stata spesa nei rami della squadra, da 0 a 1: 1 è "quanta"
   const parteNodi = s => Math.min(1, s.nodi.filter(id => D.nodi[id].ramo === 'coppia' || s.eroi.some(e => e.id === D.nodi[id].ramo)).reduce((t, id) => t + D.nodi[id].costo, 0) / D.cimitero.nodi.quanta);
+  // Di quanto moltiplicare i numeri del boss perché la sua ombra sia alla pari con questa squadra
   function misuraOmbra(s, tipo) {
-    const colpi = s.eroi.reduce((t, e) => t + e.attacco * (1 + Math.min(1, probCritico(s, e)) * (moltCritico(s, e) - 1)), 0), vita = s.eroi.reduce((t, e) => t + e.pvMax, 0) / s.eroi.length;
+    const { colpi, vita } = forzaSquadra(s);
     const { ombre: { [tipo]: o }, nodi, tratti, quinto } = D.cimitero, d = D.nemici[tipo], suoi = s.eroi.flatMap(e => trattiDi(e.id)), tanti = s.eroi.length > G.partyMassimo ? 1 + quinto : 1, svegli = suoi.filter(id => s.tratti.includes(id)).length / suoi.length;
     return { vita: o.vita * (1 + tratti.vita * svegli) * colpi / d.vita, danno: o.danno * tanti * (1 + tratti.danno * svegli) * (1 + nodi.piu * parteNodi(s)) * vita / d.attacco };
   }
@@ -2223,7 +2248,18 @@ function creaRegole(D) {
     const { capi, vita, danno, nodi } = D.strega.prova, piu = 1 + nodi * parteNodi(s);
     return Object.fromEntries(capi.map(c => { const m = misuraOmbra(s, c); return [c, { vita: m.vita * vita * piu, danno: m.danno * danno }]; }));
   }
-  const curaNemico = (s, a) => Math.round(a.cura * (s.misura?.vita ?? 1));
+  // Lo stesso per il guardiano o il boss di un piano della torre, che non scende mai sotto i numeri di quel piano. cresce: quante volte la sua vita di sempre.
+  // I nodi di sole statistiche sono già dentro ad attacco e critico
+  function misuraCapo(s, g) {
+    const { capi: { [g.nemici[0]]: capo }, ...comuni } = D.misuraCapi, { nodi, tratti, compagno, ...m } = { ...comuni, ...capo }, d = D.nemici[g.nemici[0]], squadra = forzaSquadra(s);
+    const suo = id => D.nodi[id].ramo === 'coppia' || s.eroi.some(e => e.id === D.nodi[id].ramo), costo = (ids, quanto) => ids.reduce((t, id) => t + quanto(id), 0);
+    const quota = (tutti, presi, quanto) => costo(tutti.filter(id => presi.includes(id)), quanto) / costo(tutti, quanto);
+    const deiNodi = quota(Object.keys(D.nodi).filter(id => !D.nodi[id].stat && suo(id)), s.nodi, id => D.nodi[id].costo), deiTratti = quota(s.eroi.flatMap(e => trattiDi(e.id)), s.tratti, prezzoTratto);
+    const piu = k => m[k] * (1 + nodi[k] * deiNodi + tratti[k] * deiTratti) * (1 + compagno * (s.eroi.length - idProtagonisti.length));
+    const vita = Math.max(g.vita, piu('vita') * squadra.colpi / d.vita), danno = Math.max(g.danno, piu('danno') * squadra.vita / d.attacco);
+    return { ...g, vita, danno, cresce: vita / g.vita };
+  }
+  const curaNemico = (s, a) => Math.round(a.cura * (s.misura?.vita ?? gruppo(s).cresce ?? 1));
   const cimiteroAperto = p => p.completate[D.cimitero.dopo] > 0;
   const tombe = Object.keys(D.cimitero.ombre);
   const tombaAperta = (p, tipo) => cimiteroAperto(p) && tombe.includes(tipo) && p.vinti[tipo] > 0;
