@@ -16,6 +16,18 @@ Riempie lo schermo, in orizzontale e in verticale: il formato si sceglie dalla f
 
 Dal Menu del villaggio si torna al titolo.
 
+Il disegno segue i progressi. Che cosa cambia, e dopo quanti capi, è in `titolo` dentro `aspetto.js`:
+
+| Battuto | Torre | Borgo e party |
+| --- | --- | --- |
+| Nessuno | Finestre accese una per piano, a salire | Una sola casa con la luce accesa |
+| Guardiano | Il primo piano resta illuminato | Tutte le case accese, fumo dai camini |
+| Re | Stendardo della Cripta; compaiono i piani in mattoni della Fucina | L'albero fiorisce; c'è la Sacerdotessa, dopo che si è unita |
+| Capomastro | Terzo piano illuminato | Lampioni |
+| Colosso | Stendardo della Fucina | Festoni di luci |
+
+Una regione nuova vuole i suoi due capi in `torreCapi` e il suo piano in `pianiRegione`.
+
 ## Il borgo
 
 Si cammina con la croce sullo schermo, toccando il punto in cui si vuole andare, o con le frecce della tastiera (WASD va bene lo stesso). A, Spazio o Invio parlano e usano le cose; Esc apre il menu. La croce e il pulsante A ci sono solo dove si gioca con le dita: da PC non si vedono. Dopo qualche passo di fila si corre. I compagni seguono il protagonista scelto.

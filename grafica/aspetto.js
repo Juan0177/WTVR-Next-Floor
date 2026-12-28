@@ -68,7 +68,8 @@ const ASPETTO = {
      inquadra: quale punto della stanza finisce nell'angolo in alto a sinistra.
      posti: dove poggiano i piedi, in punti della stanza e non dello schermo. nemici: le posizioni quando sono 1, 2 o 3.
      eroi: "in" 2 o 3 personaggi.
-     titolo: terra è dove comincia il prato, torre il centro della porta; eroi: quanto distano da lì; logo: centro e cima; menu: i pulsanti
+     titolo: terra è dove comincia il prato, torre il centro della porta; eroi: quanto distano da lì; borgo: le case, l'albero e i festoni, sempre contati dalla porta;
+             logo: centro e cima; menu: i pulsanti
      borgo: vista è la parte di schermo con la mappa; croce e a: centro e misura dei comandi; pannello: dove non c'è mappa */
   formati: {
     orizzontale: {
@@ -91,6 +92,7 @@ const ASPETTO = {
           fascia: { y: 104 + Math.floor(piu / 2), scala: 3, ritratto: 78 },
           finestra: 600,
           titolo: { terra: alto - 74, torre: Math.floor(largo * 0.72), luna: [Math.floor(largo * 0.53), 62], eroi: { lui: [-112, 36], lei: [-160, 46], chierica: [118, 40] },
+                    borgo: { blu: -166, rosso: 76, verde: 140, albero: -118, lampioni: [-94, 204], festoni: [[-68, -166], [66, 204]] },
                     logo: [Math.floor(largo * 0.29), Math.floor(alto * 0.09)], menu: { x: Math.floor(largo * 0.29) - 110, y: Math.floor(alto * 0.09) + 134, largo: 220 } },
           borgo: { vista: [0, 0, largo, alto], croce: [74, 286 + piu, 32], a: [largo - 62, 292 + piu, 27], dialogo: { x: Math.floor((largo - 480) / 2), y: 270 + piu, largo: 480, righe: 3 } },
         };
@@ -116,8 +118,9 @@ const ASPETTO = {
           ulti: [s + 4, 594 + piu, l - 8, 42],
           fascia: { y: 214 + Math.floor(piu / 2), scala: 2, ritratto: 38 },
           finestra: Math.min(600, largo - 12),
-          titolo: { terra: alto - 236, torre: Math.floor(largo / 2) + 40, luna: [Math.floor(largo / 2) - 128, 186], eroi: { lui: [-104, 34], lei: [-150, 42], chierica: [100, 38] },
-                    logo: [Math.floor(largo / 2), 38 + Math.floor(piu / 6)], menu: { x: Math.floor(largo / 2) - 130, y: alto - 184, largo: 260 } },
+          titolo: { terra: alto - 236, torre: Math.floor(largo / 2) + 104, luna: [Math.floor(largo / 2) - 116, 214 + Math.floor(piu / 6)], eroi: { lui: [-100, 34], lei: [-146, 42], chierica: [-194, 36] },
+                    borgo: { verde: -282, blu: -214, rosso: -146, albero: -178, lampioni: [-82, -222], festoni: [[-68, -222]] },
+                    logo: [Math.floor(largo / 2) - 72, 38 + Math.floor(piu / 6)], menu: { x: Math.floor(largo / 2) - 130, y: alto - 184, largo: 260 } },
           borgo: { vista: [0, 0, largo, 430 + piu], croce: [croce, 536 + piu, 38], a: [largo - croce + 18, 536 + piu, 36],
                    dialogo: { x: s + 6, y: 326 + piu, largo: l - 12, righe: 4 }, pannello: [0, 430 + piu, largo, 210] },
         };
@@ -127,9 +130,18 @@ const ASPETTO = {
   // La schermata del titolo. ogni: millisecondi tra uno scatto e l'altro; piano: scatti per accendere la finestra dopo; stelle: una ogni tanti pixel
   // logo: misura delle lettere, spessore in basso e contorno. I fogli li disegna strumenti/disegna-titolo.js
   titolo: {
-    fogli: Object.fromEntries(['piano', 'finestra', 'base', 'luna', 'monti', 'bosco-lontano', 'bosco-vicino', 'nube', 'prato'].map(n => [n, `segnaposto/titolo-${n}.png`])),
+    fogli: Object.fromEntries(['piano', 'finestra', 'base', 'luna', 'monti', 'bosco-lontano', 'bosco-vicino', 'nube', 'prato', 'piano-fucina', 'stendardo-cripta', 'stendardo-fucina', 'albero', 'albero-fiorito', 'lampione',
+                               ...['verde', 'blu', 'rosso'].flatMap(c => ['casa-' + c, `casa-${c}-accesa`])].map(n => [n, `segnaposto/titolo-${n}.png`])),
     cielo: 0x1b1d3a, alone: 0x23264a, stella: 0xc9cdec, stellaSpenta: 0x4a4f7e, prato: 0x2f5650, sentiero: 0x6f6660, luce: 0xa07e58,
     ogni: 110, piano: 7, stelle: 1900, nubi: [[0.1, 0.2, 5], [0.62, 0.36, 3], [0.85, 0.12, 4]],   // nubi: x e y in parti di schermo, scatti per pixel
+    // I progressi si vedono qui. torre: dal basso, un piano per ogni capo; quando cade restano accese tutte e due le finestre, e se è un boss
+    // si appende il suo stendardo. I piani di una regione si riconoscono da quando è aperta.
+    // borgo: quanti di quei capi devono essere caduti perché ogni cosa si accenda o compaia
+    torreCapi: [{ capo: 'guardiano', regione: 'cripta' }, { capo: 're', regione: 'cripta', stendardo: 'stendardo-cripta' },
+                { capo: 'capomastro', regione: 'fucina' }, { capo: 'colosso', regione: 'fucina', stendardo: 'stendardo-fucina' }],
+    pianiRegione: { fucina: 'piano-fucina' },
+    borgo: { blu: 0, verde: 1, rosso: 1, albero: 2, lampioni: 3, festoni: 4 },
+    festoni: { filo: 0x14111c, luci: [0xffd27a, 0xff8468, 0x8fe08a, 0xc4b4ff], fumo: 0x4b5287 },
     logo: { scala: 5, spesso: 5, contorno: 3, colore: 0xffe08a, lato: 0xb8662f },
   },
 
