@@ -384,13 +384,13 @@ class Borgo extends Phaser.Scene {
       p.salva();
       if (numero) await this.dice(this.chiunque('avviso'), () => p.t('strega.dono', { numero, chi: p.schermate.perChi(D.strega.coppia) }));
     }
-    else if (g.id === 'strega' && p.progressi.provaVinta && !p.scene.includes('promossi')) {   // la prova è appena stata superata
+    else if (g.id === 'strega' && p.progressi.prove && !p.scene.includes('promossi')) {   // la prova è appena stata superata
       await this.battute('promossi');
       p.scene.push('promossi');
       p.salva();
     }
     else await this.dice(this.persona(g.id), this.frase('gente', g.id));
-    if (g.id === 'strega' && !p.progressi.provaVinta) {
+    if (g.id === 'strega' && !p.progressi.prove) {   // dalla seconda prova in poi si va dalla sua pagina
       g.metti(g.x, g.y, prima);
       if (R.inCorso(p.stato)) return this.sospesa(this.persona('strega'));
       p.schermate.tombaScelta = R.PROVA;

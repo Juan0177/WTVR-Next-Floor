@@ -423,8 +423,8 @@ const ASPETTO = {
     saldo:    { foglio: 'segnaposto/saldo.png',    largo: 80,  alto: 80,  fps: 11 },
   },
 
-  // La barra della parata: larga al massimo così, alta la fascia che la contiene, sporge: quanto le barrette escono dalla fiala. fermo: millisecondi in cui si vede dove si è preso
-  parata: { largo: 440, alta: 104, fiala: 20, sporge: 9, fermo: 420, vuoto: 0x3d5a34, centro: 0x9be86c, riflesso: 0x7fae5e },
+  // La barra della parata: larga al massimo così, alta la fascia che la contiene, barra: quanto è alta la barra. fermo: millisecondi in cui si vede dove si è preso
+  parata: { largo: 440, alta: 104, barra: 20, fermo: 420, cornice: 0xd9a441, scuro: 0x14111c, rosso: 0xb8362f, tacche: 0x8f2a28, giallo: 0xf2c14e, verde: 0x4fbf4a },
 
   // Il richiamo di lato quando si tocca una ulti. alta: la targa; raggio: il cerchio con il ritratto; gioco: dal bordo dello schermo al cerchio; passo: tra i due di John e Jane
   // L'anello si stringe di "stringe" pixel per ogni scatto, poi resta acceso per "acceso" scatti. tempi in millisecondi

@@ -187,7 +187,9 @@ class Partita {
     return u.lato === 'eroi' ? this.nomeEroe(u.tipo) : this.t(`nemici.${u.tipo}.nome`) + (u.lettera ? ' ' + u.lettera : '');
   }
   nomeCapo(id) { const [primo, secondo] = D.strega.prova.capi; return id === R.PROVA ? this.t('strega.prova.capi', { primo: this.nomeCapo(primo), secondo: this.nomeCapo(secondo) }) : this.t(`nemici.${id}.nome`); }
-  tOmbra(tomba, k, x) { return this.t((tomba === R.PROVA ? 'strega.prova.' : 'cimitero.') + k, x); }   // le scritte dello scontro: della prova della strega o di una tomba
+  // Le scritte dello scontro, di una tomba o della prova della strega: quella che si sta facendo, o la prossima
+  tProva(k, x, livello = R.numeroProva(this.progressi, this.stato)) { const { livelli } = D.strega.prova; return this.t('strega.prova.' + k, { livello, totale: livelli.length, quale: this.t('strega.prova.quali.' + livello), zona: livelli[livello - 1].regione, ...x }); }
+  tOmbra(tomba, k, x) { return tomba === R.PROVA ? this.tProva(k, x) : this.t('cimitero.' + k, x); }
   nomeRegione(id = this.stato.regione) { return this.t(`regioni.${id}.nome`); }
   nomeMossa(id) { return this.t(`${D.ulti[id] ? 'ulti' : 'skill'}.${id}.nome`); }
   nomeAzione(azione, chi, curato) {
