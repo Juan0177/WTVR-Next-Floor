@@ -2,11 +2,13 @@
 
 Tower roguelite a turni, single player, per browser: due amici d'infanzia scalano una torre piano dopo piano, combinando le loro skill e i buff scelti lungo la salita.
 
-Per ora c'è solo il prototipo del combattimento: una regione di 10 piani, con guardiano al 5, riposo al 9 e boss in due fasi al 10. Dopo il guardiano una sconfitta fa ripartire dal piano 6. Serve a capire se combattere e scegliere i buff è già divertente. La visione completa è nel [documento di design](<Tower roguelite documento di design (1).md>).
+Per ora c'è un prototipo: un villaggio con negozio, equipaggiamento e skill tree, e una regione di 10 piani, con guardiano al 5, riposo al 9 e boss in due fasi al 10. Morendo si torna al villaggio con l'oro e l'essenza raccolti; battuto il guardiano si può ripartire dal piano 6 con i buff di quel momento. La visione completa è nel [documento di design](<Tower roguelite documento di design (1).md>).
 
 ## Come avviarlo
 
-Scarica il repo e apri `prototipo/index.html` con un browser. Non serve installare nulla. Prima della partita si sceglie il protagonista, leggendo i kit, e si possono cambiare i nomi (John e Jane se restano vuoti). Il gioco parte in inglese; dal selettore in alto si passa all'italiano.
+Scarica il repo e apri `prototipo/index.html` con un browser. Non serve installare nulla. Si parte dal villaggio. La prima volta che si entra nella torre si sceglie il protagonista, leggendo i kit, e si possono cambiare i nomi (John e Jane se restano vuoti). Il gioco parte in inglese; dal selettore in alto si passa all'italiano, e la scelta resta.
+
+I progressi si salvano da soli nel browser. Chiudendo la pagina durante una run si perde solo quella run: oro, essenza e buff del guardiano restano.
 
 ## Dove sono i numeri da ritoccare
 
@@ -21,6 +23,19 @@ Sono tutti nell'oggetto `DATI`, all'inizio di `prototipo/index.html`:
 | Vita, attacco, velocità, mosse e seconda fase dei nemici | `nemici` e `azioniNemici` |
 | Gruppi di nemici che possono uscire a ogni piano e loro forza | `piani` |
 | Valori dei buff, dei buff rari e dei potenziamenti | `buff` |
+| Oro ed essenza guadagnati | `guadagni` |
+| Prezzi e statistiche del gear, compresi il cannone di vetro e i pezzi unici del Re | `gear` |
+| Costi ed effetti dello skill tree | `nodi` |
 | Durata delle animazioni | `tempi` |
 
 Il danno di un colpo è `attacco x molt`. I nomi e le descrizioni sono nell'oggetto `TESTI`, subito sotto. Salva il file e ricarica la pagina per provare le modifiche.
+
+Se cambia la forma dei progressi salvati, va alzato `versioneSalvataggio`: i salvataggi di un'altra versione non vengono letti e ne resta una copia nel browser.
+
+## Prove e bilanciamento
+
+Servono solo a chi modifica il gioco e richiedono Node.js:
+
+- `node --test prove/regole.js` controlla nodi, gear, negozio, ciclo delle run e salvataggio.
+- `node prove/simula.js` gioca migliaia di run e stampa le percentuali di vittoria piano per piano e in quante run si compra tutto.
+- `PROPOSTE=1 node prove/simula.js` fa lo stesso con le modifiche ai nemici elencate in `prove/proposte.js`, che non sono nel gioco.
