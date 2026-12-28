@@ -323,9 +323,9 @@ class Pannello extends Mattoni {
       this.testo(r.x + 8, r.y + 35, costo, poco ? C.male : k.guadagno ? C.bene : tinta);
       this.icona(r.x + 9 + this.larga(costo), r.y + 33, poco ? 'puntoVuoto' : 'punto');
       const eroe = p.stato.eroi.find(e => D.personaggi[e.id].skill.includes(id)).id, v = R.valoriSkill(p.stato, eroe, id);
-      const danno = k.benedice ? `+${v.percento}%` : k.molt ? String(v.danno) : k.para || k.apposta ? `x${v.colpi}` : k.provoca ? '' : `+${v.cura}`;
+      const danno = k.benedice ? `+${v.percento}%` : k.molt ? String(v.danno) : k.para || k.apposta ? `x${v.colpi}` : k.provoca ? '' : k.braci ? `x${v.accende}` : `+${v.cura}`;
       this.testo(r.x + r.l - 8 - this.larga(danno), r.y + 35, danno, tinta);
-      this.icona(r.x + r.l - 24 - this.larga(danno), r.y + 33, k.benedice ? 'benedizione' : k.molt ? aspettoDi(eroe).icona || aspettoDi(eroe).modo : k.para ? 'granito' : k.apposta ? 'agguato' : k.provoca ? 'provoca' : 'cura');
+      this.icona(r.x + r.l - 24 - this.larga(danno), r.y + 33, k.benedice ? 'benedizione' : k.molt ? aspettoDi(eroe).icona || aspettoDi(eroe).modo : k.para ? 'granito' : k.apposta ? 'agguato' : k.provoca ? 'provoca' : k.braci ? 'braci' : 'cura');
     });
   }
 
@@ -437,7 +437,7 @@ class Pannello extends Mattoni {
     const pv = String(u.pv), xp = -Math.floor(this.larga(pv) / 2);   // la vita si legge sulla barra, con un bordo scuro che la stacca da ogni colore
     for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) su(xp + dx, y + 2 + dy, pv, 0x14111c);
     su(xp, y + 2, pv, C.testo);
-    const vita = mirato ? p.t(R.rimbalzo(p.stato, p.mostrata, [n]).length ? 'grafica.subiraSchegge' : 'ui.subira', { danno: previsto }) : p.nome(n.id), mosso = p.spostamenti().get(n.id), lt = this.larga(vita) + 8, lv = lt + (mosso ? this.largaFreccia(mosso) + 3 : 0), [da, fino] = this.bordi();
+    const vita = mirato && !mossaDi(p.mostrata).molt ? p.t('stati.braci', { braci: R.braciDopo(p.stato, p.mostrata, n) }) : mirato ? p.t(R.rimbalzo(p.stato, p.mostrata, [n]).length ? 'grafica.subiraSchegge' : 'ui.subira', { danno: previsto }) : p.nome(n.id), mosso = p.spostamenti().get(n.id), lt = this.larga(vita) + 8, lv = lt + (mosso ? this.largaFreccia(mosso) + 3 : 0), [da, fino] = this.bordi();
     const xv = Math.max(da, Math.min(fino - lv, attore.casa.x - Math.ceil(lv / 2))) - attore.casa.x;   // il nome non esce mai dallo schermo
     y -= 16;
     g.fillStyle(C.fondo); g.fillRect(xv, y, lv, 14);
@@ -451,6 +451,7 @@ class Pannello extends Mattoni {
     if (u.marchiato) stati.push([p.t('stati.marchiato') + volte(u.marchiato), 0x8e2f2a]);
     if (u.sbilanciato) stati.push([p.t('stati.sbilanciato') + volte(u.sbilanciato), 0x2f5fae]);
     if (u.fuoco) stati.push([p.t('stati.fuoco', { turni: u.fuoco }), 0xb0561c]);
+    if (u.braci) stati.push([p.t('stati.braci', { braci: u.braci }), 0x9a3f14]);
     if (u.calore) stati.push(R.rovente(u) ? [p.t('stati.incandescente'), 0xc0471c] : [p.t('stati.calore', { livello: u.calore }), 0x7a3a12]);
     if (u.lastre) stati.push([p.t('stati.vetro', { lastre: u.lastre }), 0x2f6f8a]);
     if (u.esposto) stati.push([p.t('stati.esposto'), 0x9a3f5a]);

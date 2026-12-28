@@ -458,6 +458,7 @@ class Partita {
   ev_danno(ev) {
     const b = this.attore(ev.id), c = ASPETTO.colori;
     if (ev.riflesso || ev.schegge) this.colpo = { luce: 'fredda' };
+    if (ev.fuoco) { this.colpo = { luce: 'rossa' }; this.stanza.effetto('fiammella', b.x, b.y - 18); }
     this.stanza.impatto(b, { ...this.colpo, forte: this.colpo.forte || ev.critico });
     if (ev.assorbito && !ev.valore) this.pannello.numero(b, this.t('ui.scudoPerso', ev), c.scudo);
     else this.pannello.numero(b, `−${ev.valore}${ev.critico ? '!' : ''}`, ev.critico ? c.oro : ev.riflesso ? c.scudo : ev.fuoco || ev.esplosione ? c.marchio : c.testo, ev.critico || this.colpo.forte);

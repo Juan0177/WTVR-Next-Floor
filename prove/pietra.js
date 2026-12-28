@@ -40,7 +40,7 @@ test('arrivo: solo dopo aver vinto contro il Colosso, dopo la Sacerdotessa; chi 
   p.gear.piastra = 1;
   assert.equal(R.reclutaInArrivo(p), 'pietra');
   assert.ok(R.accogli(p, 'pietra'));
-  assert.equal(R.reclutaInArrivo(p), null);
+  assert.equal(R.reclutaInArrivo(p), 'fuochista', 'dalla Fucina ne arrivano due');
   assert.deepEqual([p.healer, p.tank], ['chierica', 'pietra']);
   assert.deepEqual(R.nuovaRun(1, p).eroi.map(e => e.id), ['lui', 'lei', 'chierica', 'pietra']);
   for (const l of Object.keys(TESTI)) {

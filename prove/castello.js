@@ -49,13 +49,13 @@ test('il Castello si apre finendo l\'Arena e dà ogni volta un pezzo unico suo, 
   p.completate.arena = 0;
   assert.equal(R.iniziaRun(p, 1, false, 'castello'), null);
   p.completate.arena = 1;
-  for (const atteso of [1, 2, 3, 4, 5, 5]) {
+  for (const atteso of [1, 2, 3, 4, 5, 6, 6]) {
     const s = R.iniziaRun(p, atteso, false, 'castello');
     finisci(s); R.incassa(p, s);
     assert.equal(R.uniciDi('castello').filter(id => p.gear[id]).length, atteso);
   }
-  assert.deepEqual(R.uniciDi('castello').map(id => DATI.gear[id].per).sort(), ['chierica', 'gladiatrice', 'lei', 'lui', 'pietra']);
-  assert.ok(p.vinti.mastro && p.vinti.regina && p.completate.castello === 6);
+  assert.deepEqual(R.uniciDi('castello').map(id => DATI.gear[id].per).sort(), ['chierica', 'fuochista', 'gladiatrice', 'lei', 'lui', 'pietra']);
+  assert.ok(p.vinti.mastro && p.vinti.regina && p.completate.castello === 7);
   assert.equal(R.portaGear('castello'), false, 'niente armi nuove in negozio: qui cresce la forgia');
   assert.equal(R.portaGear('fucina'), true);
 });

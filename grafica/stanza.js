@@ -323,12 +323,12 @@ class Stanza extends Phaser.Scene {
     }
     await this.pausa(120);
   }
-  // Il vetro cade su ogni bersaglio, uno dopo l'altro
-  async schegge(chi, bersagli, { luce, forte }) {
+  // Il vetro, o i tizzoni del Fuochista, cadono su ogni bersaglio, uno dopo l'altro
+  async schegge(chi, bersagli, { luce, forte, segno = 'schegge' }) {
     await chi.attacca();
     for (const b of bersagli) {
       this.luci.lampo(b.x, b.petto.y, ASPETTO.luci[forte ? 'colpoForte' : 'colpo'], luce, 450);
-      this.effetto('schegge', b.x, b.y - 30);
+      this.effetto(segno, b.x, b.y - 30);
       await this.pausa(forte ? 110 : 80);
     }
     this.scossa(forte ? 6 : 2);

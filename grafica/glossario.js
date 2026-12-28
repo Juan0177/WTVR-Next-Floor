@@ -34,6 +34,11 @@ const Glossario = {
     }
     return { pulita, parole };
   },
+  // Quanto vale una brace: nella run in corso se il Fuochista c'è, altrimenti con il gear che ha adesso
+  braci(p) {
+    const s = R.inCorso(p.stato) && p.stato.eroi.some(e => e.id === 'fuochista') ? p.stato : R.runDiProva(p.progressi, 'fuochista'), { dannoBrace, massimoBraci } = R.valoriBraci(s);
+    return { dannoBrace, massimoBraci, percentoFiacca: Math.round(D.generali.braci.fiacca * 100) };
+  },
   // { nome, testo } di una parola
   spiega(id, p) {
     const [gruppo, mossa] = id.split('.'), T = TESTI[p.lingua];
@@ -41,7 +46,7 @@ const Glossario = {
       const G = D.generali, percento = x => Math.round(x * 100), { ulti } = R.inCorso(p.stato) ? p.stato : p.progressi;
       return { nome: T.grafica.glossario[id].nome, testo: p.t(`grafica.glossario.${id}.testo`, { ...G, fuocoDanno: R.fuocoDanno(R.inCorso(p.stato) ? p.stato : R.nuovaRun(0, p.progressi)), fuoco: T.ulti.fuocoIncrociato.nome, ulti: T.ulti[ulti].nome, costoUlti: D.ulti[ulti].energia, guadagno: D.skill.fendente.guadagno,
         percentoBenedetto: percento(D.skill.benedizione.benedice), moltMarchiato: D.skill.affondo.moltMarchiato, percentoIntesa: percento(G.intesaDanno), percentoUlti: percento(G.intesaUlti), percentoCritico: percento(G.critProbabilita), percentoCalore: percento(G.caloreDanno), raffredda: D.skill.frecciaGelida.raffredda,
-        massimoFavore: G.favore.massimo, percentoFavore: percento(G.favore.danno), percentoFavoreNemici: percento(G.favore.nemici), puntiOvazione: G.favore.ovazione.punti, energiaOvazione: G.favore.ovazione.energia, turniSfida: D.azioniNemici.sfida.turni, percentoVetro: percento(G.corazza.subiti), percentoSchegge: percento(G.corazza.rimbalzo), moltEsposto: G.corazza.esposto }) };
+        ...this.braci(p), massimoFavore: G.favore.massimo, percentoFavore: percento(G.favore.danno), percentoFavoreNemici: percento(G.favore.nemici), puntiOvazione: G.favore.ovazione.punti, energiaOvazione: G.favore.ovazione.energia, turniSfida: D.azioniNemici.sfida.turni, percentoVetro: percento(G.corazza.subiti), percentoSchegge: percento(G.corazza.rimbalzo), moltEsposto: G.corazza.esposto }) };
     }
     const chi = Object.keys(D.personaggi).find(e => D.personaggi[e].skill.includes(mossa) || D.personaggi[e].passiva === mossa);
     const nome = T[gruppo][mossa].nome, corrente = R.inCorso(p.stato) ? p.stato : null;
