@@ -918,8 +918,8 @@ const DATI = {
     lista: { ferita: { parte: 0.25 }, eco: { parte: 0.35 }, struccante: { strati: 1, cura: 0.03 } },
   },
 
-  // Ogni nodo richiede il precedente del suo ramo. cambia: la mossa o la passiva di cui modifica la descrizione, in testoNodo o nel testo indicato da testo.
-  // regione: si apre finendo quella regione. dopo: il nodo da cui si dirama, al posto del precedente.
+  // I nodi grandi. Dove stanno e quale chiedono prima lo decide "albero", qui sotto. cambia: la mossa o la passiva di cui modifica la descrizione, in testoNodo o nel testo indicato da testo.
+  // regione: si apre finendo quella regione.
   // stat: statistiche in più, in parti di quelle con il gear addosso; critico e dannoCritico si sommano a quelli di "generali"
   nodi: {
     affondoLetale:   { ramo: 'lui', costo: 14, cambia: 'affondo', punti: 1 },
@@ -948,86 +948,86 @@ const DATI = {
     ultiIntesa:      { ramo: 'coppia', costo: 28, cambia: 'fuocoIncrociato', danno: 0.5 },
 
     // Cripta: tanti nemici, e altri evocati
-    attaccoLui:      { ramo: 'lui', regione: 'cripta', dopo: 'affondoLetale', costo: 10, stat: { attacco: 0.06 } },
-    spazzataFolla:   { ramo: 'lui', regione: 'cripta', dopo: 'attaccoLui', costo: 22, danno: 0.15 },          // per ogni nemico oltre il primo
-    attaccoLei:      { ramo: 'lei', regione: 'cripta', dopo: 'marchioDoppio', costo: 10, stat: { attacco: 0.06 } },
-    marchioEredita:  { ramo: 'lei', regione: 'cripta', dopo: 'attaccoLei', costo: 22, usi: 1 },
-    uccisioneIntesa: { ramo: 'coppia', regione: 'cripta', dopo: 'intesaEnergia', costo: 26, livelli: 1 },
-    apreTempesta:    { ramo: 'coppia', regione: 'cripta', dopo: 'uccisioneIntesa', costo: 24, ulti: 'tempesta' },   // ulti: quella che si può scegliere da qui in poi
+    attaccoLui:      { ramo: 'lui', regione: 'cripta', costo: 10, stat: { attacco: 0.06 } },
+    spazzataFolla:   { ramo: 'lui', regione: 'cripta', costo: 22, danno: 0.15 },          // per ogni nemico oltre il primo
+    attaccoLei:      { ramo: 'lei', regione: 'cripta', costo: 10, stat: { attacco: 0.06 } },
+    marchioEredita:  { ramo: 'lei', regione: 'cripta', costo: 22, usi: 1 },
+    uccisioneIntesa: { ramo: 'coppia', regione: 'cripta', costo: 26, livelli: 1 },
+    apreTempesta:    { ramo: 'coppia', regione: 'cripta', costo: 24, ulti: 'tempesta' },   // ulti: quella che si può scegliere da qui in poi
     // Fucina: il calore che sale e il fuoco che colpisce tutti
-    criticoLui:      { ramo: 'lui', regione: 'fucina', dopo: 'guardiaDoppia', costo: 14, stat: { critico: 0.08 } },
-    sangueCaldo:     { ramo: 'lui', regione: 'fucina', dopo: 'criticoLui', costo: 28, danno: 0.05, volte: 4 },  // a ogni round dopo il primo, fino a "volte"
-    criticoLei:      { ramo: 'lei', regione: 'fucina', dopo: 'frecciaPunto', costo: 14, stat: { critico: 0.08 } },
-    geloProfondo:    { ramo: 'lei', regione: 'fucina', dopo: 'criticoLei', costo: 28, cambia: 'frecciaGelida', ritardo: 20, raffredda: 1 },
-    vitaChierica:    { ramo: 'chierica', regione: 'fucina', dopo: 'curaPunto', costo: 14, stat: { vita: 0.08 } },
-    scudoIniziale:   { ramo: 'chierica', regione: 'fucina', dopo: 'vitaChierica', costo: 28, parte: 0.3 },     // parte dello scudo massimo di Grazia
-    ultiFuoco:       { ramo: 'coppia', regione: 'fucina', dopo: 'ultiIntesa', costo: 30 },
-    apreSchiena:     { ramo: 'coppia', regione: 'fucina', dopo: 'ultiFuoco', costo: 30, ulti: 'schiena' },
+    criticoLui:      { ramo: 'lui', regione: 'fucina', costo: 14, stat: { critico: 0.08 } },
+    sangueCaldo:     { ramo: 'lui', regione: 'fucina', costo: 28, danno: 0.05, volte: 4 },  // a ogni round dopo il primo, fino a "volte"
+    criticoLei:      { ramo: 'lei', regione: 'fucina', costo: 14, stat: { critico: 0.08 } },
+    geloProfondo:    { ramo: 'lei', regione: 'fucina', costo: 28, cambia: 'frecciaGelida', ritardo: 20, raffredda: 1 },
+    vitaChierica:    { ramo: 'chierica', regione: 'fucina', costo: 14, stat: { vita: 0.08 } },
+    scudoIniziale:   { ramo: 'chierica', regione: 'fucina', costo: 28, parte: 0.3 },     // parte dello scudo massimo di Grazia
+    ultiFuoco:       { ramo: 'coppia', regione: 'fucina', costo: 30 },
+    apreSchiena:     { ramo: 'coppia', regione: 'fucina', costo: 30, ulti: 'schiena' },
     // Arena: non ripetere la mossa del turno prima
-    vitaLui:         { ramo: 'lui', regione: 'arena', dopo: 'spazzataDoppia', costo: 18, stat: { vita: 0.08 } },
-    varietaLui:      { ramo: 'lui', regione: 'arena', dopo: 'vitaLui', costo: 34, danno: 0.12 },
-    dannoCriticoLei: { ramo: 'lei', regione: 'arena', dopo: 'coperturaDoppia', costo: 18, stat: { dannoCritico: 0.15 } },
-    varietaLei:      { ramo: 'lei', regione: 'arena', dopo: 'dannoCriticoLei', costo: 34, energia: 5 },
-    cureChierica:    { ramo: 'chierica', regione: 'arena', dopo: 'luceDoppia', costo: 18, stat: { cure: 0.1 } },
-    varietaChierica: { ramo: 'chierica', regione: 'arena', dopo: 'cureChierica', costo: 34 },
-    vitaPietra:      { ramo: 'pietra', regione: 'arena', dopo: 'pugnoPesante', costo: 18, stat: { vita: 0.08 } },
-    varietaPietra:   { ramo: 'pietra', regione: 'arena', dopo: 'vitaPietra', costo: 34, colpi: 1 },
-    attaccoGladiatrice: { ramo: 'gladiatrice', regione: 'arena', dopo: 'unoDueSbilancia', costo: 18, stat: { attacco: 0.06 } },
-    varietaGladiatrice: { ramo: 'gladiatrice', regione: 'arena', dopo: 'attaccoGladiatrice', costo: 34, colpi: 1 },
-    attaccoFuochista:   { ramo: 'fuochista', regione: 'arena', dopo: 'palataMarchio', costo: 18, stat: { attacco: 0.06 } },
-    varietaFuochista:   { ramo: 'fuochista', regione: 'arena', dopo: 'attaccoFuochista', costo: 34, piu: 1 },
-    attaccoAssassino:   { ramo: 'assassino', regione: 'arena', dopo: 'manoFerma', costo: 18, stat: { attacco: 0.06 } },
-    mora:               { ramo: 'assassino', regione: 'arena', dopo: 'attaccoAssassino', costo: 34, conto: 0.3 },
-    intesaBis:       { ramo: 'coppia', regione: 'arena', dopo: 'ultiIntesa', costo: 36, livelli: 2 },
-    apreAdesso:      { ramo: 'coppia', regione: 'arena', dopo: 'intesaBis', costo: 36, ulti: 'adesso' },
+    vitaLui:         { ramo: 'lui', regione: 'arena', costo: 18, stat: { vita: 0.08 } },
+    varietaLui:      { ramo: 'lui', regione: 'arena', costo: 34, danno: 0.12 },
+    dannoCriticoLei: { ramo: 'lei', regione: 'arena', costo: 18, stat: { dannoCritico: 0.15 } },
+    varietaLei:      { ramo: 'lei', regione: 'arena', costo: 34, energia: 5 },
+    cureChierica:    { ramo: 'chierica', regione: 'arena', costo: 18, stat: { cure: 0.1 } },
+    varietaChierica: { ramo: 'chierica', regione: 'arena', costo: 34 },
+    vitaPietra:      { ramo: 'pietra', regione: 'arena', costo: 18, stat: { vita: 0.08 } },
+    varietaPietra:   { ramo: 'pietra', regione: 'arena', costo: 34, colpi: 1 },
+    attaccoGladiatrice: { ramo: 'gladiatrice', regione: 'arena', costo: 18, stat: { attacco: 0.06 } },
+    varietaGladiatrice: { ramo: 'gladiatrice', regione: 'arena', costo: 34, colpi: 1 },
+    attaccoFuochista:   { ramo: 'fuochista', regione: 'arena', costo: 18, stat: { attacco: 0.06 } },
+    varietaFuochista:   { ramo: 'fuochista', regione: 'arena', costo: 34, piu: 1 },
+    attaccoAssassino:   { ramo: 'assassino', regione: 'arena', costo: 18, stat: { attacco: 0.06 } },
+    mora:               { ramo: 'assassino', regione: 'arena', costo: 34, conto: 0.3 },
+    intesaBis:       { ramo: 'coppia', regione: 'arena', costo: 36, livelli: 2 },
+    apreAdesso:      { ramo: 'coppia', regione: 'arena', costo: 36, ulti: 'adesso' },
     // Castello di vetro: i critici, che rompono il vetro. sbilanciato e marchiato: li dà solo il primo critico su ogni nemico
-    dannoCriticoLui:  { ramo: 'lui', regione: 'castello', dopo: 'spazzataDoppia', costo: 22, stat: { dannoCritico: 0.05 } },
-    criticoSbilancia: { ramo: 'lui', regione: 'castello', dopo: 'dannoCriticoLui', costo: 40, sbilanciato: 1 },
-    vitaLei:          { ramo: 'lei', regione: 'castello', dopo: 'coperturaDoppia', costo: 22, stat: { vita: 0.03 } },
-    criticoMarchia:   { ramo: 'lei', regione: 'castello', dopo: 'vitaLei', costo: 40, marchiato: 1 },
-    criticoChierica:  { ramo: 'chierica', regione: 'castello', dopo: 'benedizioneDoppia', costo: 22, stat: { critico: 0.03 } },
-    benedettoCritico: { ramo: 'chierica', regione: 'castello', dopo: 'criticoChierica', costo: 40, probabilita: 0.05 },
-    attaccoPietra:    { ramo: 'pietra', regione: 'castello', dopo: 'granitoTriplo', costo: 22, stat: { attacco: 0.03 } },
-    granitoRompe:     { ramo: 'pietra', regione: 'castello', dopo: 'attaccoPietra', costo: 40, danno: 0.05 },
-    vitaGladiatrice:  { ramo: 'gladiatrice', regione: 'castello', dopo: 'terzaRisposta', costo: 22, stat: { vita: 0.03 } },
-    ribalta:          { ramo: 'gladiatrice', regione: 'castello', dopo: 'vitaGladiatrice', costo: 40, energia: 5 },   // energia sua per ogni critico fuori turno
-    vitaFuochista:    { ramo: 'fuochista', regione: 'castello', dopo: 'lettoBraci', costo: 22, stat: { vita: 0.03 } },
-    crepaCalda:       { ramo: 'fuochista', regione: 'castello', dopo: 'vitaFuochista', costo: 40, piu: 1 },   // braci quando si rompe l'ultimo vetro
-    vitaAssassino:    { ramo: 'assassino', regione: 'castello', dopo: 'filoLungo', costo: 22, stat: { vita: 0.03 } },
-    contoAperto:      { ramo: 'assassino', regione: 'castello', dopo: 'vitaAssassino', costo: 60, cambia: 'ilConto', senzaTetto: true },
-    ultiCritica:      { ramo: 'coppia', regione: 'castello', dopo: 'ultiIntesa', costo: 42, espone: 1 },   // critici sicuri; espone: per quanti dei suoi turni
+    dannoCriticoLui:  { ramo: 'lui', regione: 'castello', costo: 22, stat: { dannoCritico: 0.05 } },
+    criticoSbilancia: { ramo: 'lui', regione: 'castello', costo: 40, sbilanciato: 1 },
+    vitaLei:          { ramo: 'lei', regione: 'castello', costo: 22, stat: { vita: 0.03 } },
+    criticoMarchia:   { ramo: 'lei', regione: 'castello', costo: 40, marchiato: 1 },
+    criticoChierica:  { ramo: 'chierica', regione: 'castello', costo: 22, stat: { critico: 0.03 } },
+    benedettoCritico: { ramo: 'chierica', regione: 'castello', costo: 40, probabilita: 0.05 },
+    attaccoPietra:    { ramo: 'pietra', regione: 'castello', costo: 22, stat: { attacco: 0.03 } },
+    granitoRompe:     { ramo: 'pietra', regione: 'castello', costo: 40, danno: 0.05 },
+    vitaGladiatrice:  { ramo: 'gladiatrice', regione: 'castello', costo: 22, stat: { vita: 0.03 } },
+    ribalta:          { ramo: 'gladiatrice', regione: 'castello', costo: 40, energia: 5 },   // energia sua per ogni critico fuori turno
+    vitaFuochista:    { ramo: 'fuochista', regione: 'castello', costo: 22, stat: { vita: 0.03 } },
+    crepaCalda:       { ramo: 'fuochista', regione: 'castello', costo: 40, piu: 1 },   // braci quando si rompe l'ultimo vetro
+    vitaAssassino:    { ramo: 'assassino', regione: 'castello', costo: 22, stat: { vita: 0.03 } },
+    contoAperto:      { ramo: 'assassino', regione: 'castello', costo: 60, cambia: 'ilConto', senzaTetto: true },
+    ultiCritica:      { ramo: 'coppia', regione: 'castello', costo: 42, espone: 1 },   // critici sicuri; espone: per quanti dei suoi turni
     // Osservatorio: un colpo solo, enorme
-    forzaLui:         { ramo: 'lui', regione: 'osservatorio', dopo: 'criticoSbilancia', costo: 26, stat: { attacco: 0.03 } },
-    affondoPieno:     { ramo: 'lui', regione: 'osservatorio', dopo: 'forzaLui', costo: 46, danno: 0.1 },               // contro chi ha ancora tutta la vita
-    mirinoLei:        { ramo: 'lei', regione: 'osservatorio', dopo: 'criticoMarchia', costo: 26, stat: { dannoCritico: 0.05 } },
-    marchioPieno:     { ramo: 'lei', regione: 'osservatorio', dopo: 'mirinoLei', costo: 46, energia: 8 },               // contro chi ha ancora tutta la vita
-    maniChierica:     { ramo: 'chierica', regione: 'osservatorio', dopo: 'benedettoCritico', costo: 26, stat: { cure: 0.03 } },
-    benedizionePiena: { ramo: 'chierica', regione: 'osservatorio', dopo: 'maniChierica', costo: 46, danno: 0.05 },      // si somma a quello di Benedizione
-    stazzaPietra:     { ramo: 'pietra', regione: 'osservatorio', dopo: 'granitoRompe', costo: 26, stat: { vita: 0.03 } },
-    granitoSubito:    { ramo: 'pietra', regione: 'osservatorio', dopo: 'stazzaPietra', costo: 46, colpi: 1 },
-    forzaGladiatrice: { ramo: 'gladiatrice', regione: 'osservatorio', dopo: 'ribalta', costo: 26, stat: { attacco: 0.03 } },
-    insiemeForte:     { ramo: 'gladiatrice', regione: 'osservatorio', dopo: 'forzaGladiatrice', costo: 46, danno: 0.1 },
-    forzaFuochista:   { ramo: 'fuochista', regione: 'osservatorio', dopo: 'crepaCalda', costo: 26, stat: { attacco: 0.03 } },
-    fiammataForte:    { ramo: 'fuochista', regione: 'osservatorio', dopo: 'forzaFuochista', costo: 46, danno: 0.1 },
-    forzaAssassino:   { ramo: 'assassino', regione: 'osservatorio', dopo: 'contoAperto', costo: 26, stat: { attacco: 0.03 } },
-    rimandaPiu:       { ramo: 'assassino', regione: 'osservatorio', dopo: 'forzaAssassino', costo: 46, danno: 0.1 },
-    ultiForte:        { ramo: 'coppia', regione: 'osservatorio', dopo: 'ultiCritica', costo: 48, molt: 1.2 },
+    forzaLui:         { ramo: 'lui', regione: 'osservatorio', costo: 26, stat: { attacco: 0.03 } },
+    affondoPieno:     { ramo: 'lui', regione: 'osservatorio', costo: 46, danno: 0.1 },               // contro chi ha ancora tutta la vita
+    mirinoLei:        { ramo: 'lei', regione: 'osservatorio', costo: 26, stat: { dannoCritico: 0.05 } },
+    marchioPieno:     { ramo: 'lei', regione: 'osservatorio', costo: 46, energia: 8 },               // contro chi ha ancora tutta la vita
+    maniChierica:     { ramo: 'chierica', regione: 'osservatorio', costo: 26, stat: { cure: 0.03 } },
+    benedizionePiena: { ramo: 'chierica', regione: 'osservatorio', costo: 46, danno: 0.05 },      // si somma a quello di Benedizione
+    stazzaPietra:     { ramo: 'pietra', regione: 'osservatorio', costo: 26, stat: { vita: 0.03 } },
+    granitoSubito:    { ramo: 'pietra', regione: 'osservatorio', costo: 46, colpi: 1 },
+    forzaGladiatrice: { ramo: 'gladiatrice', regione: 'osservatorio', costo: 26, stat: { attacco: 0.03 } },
+    insiemeForte:     { ramo: 'gladiatrice', regione: 'osservatorio', costo: 46, danno: 0.1 },
+    forzaFuochista:   { ramo: 'fuochista', regione: 'osservatorio', costo: 26, stat: { attacco: 0.03 } },
+    fiammataForte:    { ramo: 'fuochista', regione: 'osservatorio', costo: 46, danno: 0.1 },
+    forzaAssassino:   { ramo: 'assassino', regione: 'osservatorio', costo: 26, stat: { attacco: 0.03 } },
+    rimandaPiu:       { ramo: 'assassino', regione: 'osservatorio', costo: 46, danno: 0.1 },
+    ultiForte:        { ramo: 'coppia', regione: 'osservatorio', costo: 48, molt: 1.2 },
     // Teatro: cerone, contrattacchi e barre di vita
-    tecnicaLui:       { ramo: 'lui', regione: 'teatro', dopo: 'affondoPieno', costo: 34, stat: { dannoCritico: 0.05 } },
-    spallaTonda:      { ramo: 'lui', regione: 'teatro', dopo: 'tecnicaLui', costo: 60, molt: 0.8 },                    // sui contrattacchi che prende lui
-    potenzaLei:       { ramo: 'lei', regione: 'teatro', dopo: 'marchioPieno', costo: 34, stat: { attacco: 0.03 } },
-    tiroFurtivo:      { ramo: 'lei', regione: 'teatro', dopo: 'potenzaLei', costo: 60, mossa: 'frecciaGelida' },        // la mossa che non fa partire i contrattacchi
-    medicinaChierica:  { ramo: 'chierica', regione: 'teatro', dopo: 'benedizionePiena', costo: 34, stat: { cure: 0.03 } },
-    curaPulita:       { ramo: 'chierica', regione: 'teatro', dopo: 'medicinaChierica', costo: 60, strati: 1 },
-    moleVecchia:      { ramo: 'pietra', regione: 'teatro', dopo: 'granitoSubito', costo: 34, stat: { vita: 0.03 } },
-    granitoScena:     { ramo: 'pietra', regione: 'teatro', dopo: 'moleVecchia', costo: 60 },
-    slancioGladiatrice: { ramo: 'gladiatrice', regione: 'teatro', dopo: 'insiemeForte', costo: 34, stat: { attacco: 0.03 } },
-    cambioCostume:    { ramo: 'gladiatrice', regione: 'teatro', dopo: 'slancioGladiatrice', costo: 60, colpi: 1 },
-    manticeFuochista: { ramo: 'fuochista', regione: 'teatro', dopo: 'fiammataForte', costo: 34, stat: { attacco: 0.03 } },
-    braceCova:        { ramo: 'fuochista', regione: 'teatro', dopo: 'manticeFuochista', costo: 60, braci: 2 },
-    passoAssassino:   { ramo: 'assassino', regione: 'teatro', dopo: 'rimandaPiu', costo: 34, stat: { attacco: 0.03 } },
-    bordiLarghi:      { ramo: 'assassino', regione: 'teatro', dopo: 'passoAssassino', costo: 60, largo: 0.02 },
-    ultimoAtto:       { ramo: 'coppia', regione: 'teatro', dopo: 'ultiForte', costo: 64, danno: 0.1 },                  // contro chi è all'ultima delle sue barre di vita
+    tecnicaLui:       { ramo: 'lui', regione: 'teatro', costo: 34, stat: { dannoCritico: 0.05 } },
+    spallaTonda:      { ramo: 'lui', regione: 'teatro', costo: 60, molt: 0.8 },                    // sui contrattacchi che prende lui
+    potenzaLei:       { ramo: 'lei', regione: 'teatro', costo: 34, stat: { attacco: 0.03 } },
+    tiroFurtivo:      { ramo: 'lei', regione: 'teatro', costo: 60, mossa: 'frecciaGelida' },        // la mossa che non fa partire i contrattacchi
+    medicinaChierica:  { ramo: 'chierica', regione: 'teatro', costo: 34, stat: { cure: 0.03 } },
+    curaPulita:       { ramo: 'chierica', regione: 'teatro', costo: 60, strati: 1 },
+    moleVecchia:      { ramo: 'pietra', regione: 'teatro', costo: 34, stat: { vita: 0.03 } },
+    granitoScena:     { ramo: 'pietra', regione: 'teatro', costo: 60 },
+    slancioGladiatrice: { ramo: 'gladiatrice', regione: 'teatro', costo: 34, stat: { attacco: 0.03 } },
+    cambioCostume:    { ramo: 'gladiatrice', regione: 'teatro', costo: 60, colpi: 1 },
+    manticeFuochista: { ramo: 'fuochista', regione: 'teatro', costo: 34, stat: { attacco: 0.03 } },
+    braceCova:        { ramo: 'fuochista', regione: 'teatro', costo: 60, braci: 2 },
+    passoAssassino:   { ramo: 'assassino', regione: 'teatro', costo: 34, stat: { attacco: 0.03 } },
+    bordiLarghi:      { ramo: 'assassino', regione: 'teatro', costo: 60, largo: 0.02 },
+    ultimoAtto:       { ramo: 'coppia', regione: 'teatro', costo: 64, danno: 0.1 },                  // contro chi è all'ultima delle sue barre di vita
   },
 
   // Tratti nascosti: li sveglia la strega, che apre finita la regione "dopo". Restano al personaggio. Il prossimo di ognuno si vede,
@@ -1062,12 +1062,62 @@ const DATI = {
     parolaData:   { per: 'assassino', resta: 0.4 },                      // parte dei danni di una parata fallita che arriva davvero, a lui e a chi proteggeva
   },
 
+  // Com'è fatto l'albero di ogni ramo: "nodi" qui sopra dice i nodi grandi, il resto lo riempiono da soli quelli piccoli, che danno solo statistiche.
+  // Un anello per ogni regione, dopo due che sono aperti da subito. Ogni anello ha tre raggi (a sinistra, al centro, a destra) e accanto a ognuno un nodo di lato.
+  // Un raggio si sale un anello alla volta; il nodo di lato chiede solo quello del suo raggio.
+  // costo: dei nodi piccoli, per anello. valori: quanto danno, dal primo anello in cui valgono in poi. misto: le statistiche del ramo, prese a giro. lati: false se accanto ai raggi non ci sono nodi piccoli
+  albero: {
+    costo: [2, 2, 3, 4, 5, 6, 7, 8],
+    valori: [
+      { attacco: 0.04, vita: 0.04, critico: 0.01, dannoCritico: 0.04, cure: 0.04 },
+      { attacco: 0.04, vita: 0.04, critico: 0.01, dannoCritico: 0.04, cure: 0.04 },
+      { attacco: 0.02, vita: 0.02, critico: 0.01, dannoCritico: 0.02, cure: 0.02 },
+      { attacco: 0.01, vita: 0.02, critico: 0.01, dannoCritico: 0.02, cure: 0.02 },
+    ],
+    rami: {
+      lui:         { misto: ['attacco', 'vita', 'dannoCritico', 'attacco', 'vita', 'critico'] },
+      lei:         { misto: ['attacco', 'vita', 'critico', 'attacco', 'vita', 'dannoCritico'] },
+      chierica:    { misto: ['cure', 'vita', 'attacco', 'cure', 'vita', 'critico'] },
+      pietra:      { misto: ['vita', 'attacco', 'vita', 'dannoCritico', 'vita', 'critico'] },
+      gladiatrice: { misto: ['attacco', 'vita', 'critico', 'attacco', 'vita', 'dannoCritico'] },
+      fuochista:   { misto: ['attacco', 'vita', 'critico', 'attacco', 'vita', 'dannoCritico'] },
+      assassino:   { misto: ['attacco', 'vita', 'dannoCritico', 'attacco', 'vita', 'critico'] },
+      coppia:      { misto: ['attacco', 'vita', 'dannoCritico'], lati: false },   // valgono per John e Jane
+    },
+  },
+
   // Da alzare quando cambia la forma del salvataggio, aggiungendo il passaggio in "conversioni" (nelle REGOLE)
-  versioneSalvataggio: 21,
+  versioneSalvataggio: 22,
 
   // Tempi delle animazioni in millisecondi (con x2 si dimezzano)
   tempi: { turno: 260, azione: 420, danno: 380, stato: 200, spostamento: 520, morte: 320, autoPausa: 350, moltiplicatoreVeloce: 2 },
 };
+
+// Mette ogni nodo al suo posto nell'albero e aggiunge quelli piccoli. posto: [anello, casella], con la casella da −3 a 3: −2, 0 e 2 sono i raggi, le altre i nodi di lato.
+// Un nodo piccolo si chiama ramo_anello_casella: chi aggiunge un nodo grande in un anello che c'è già toglie il posto a uno piccolo, e deve pensare ai salvataggi
+(function pianta({ nodi, regioni, albero }) {
+  const lato = (raggio, anello) => raggio * 1.5 || (anello % 2 ? -1 : 1);   // al centro si alternano
+  const anelli = [null, null, ...Object.keys(regioni)];
+  for (const [ramo, { misto, lati = true }] of Object.entries(albero.rami)) {
+    const suoi = Object.keys(nodi).filter(id => nodi[id].ramo === ramo), griglia = anelli.map(() => ({}));
+    suoi.filter(id => !nodi[id].regione).forEach((id, i) => { griglia[Math.floor(i / 3)][[0, -2, 2][i < 3 ? i : 5 - i]] = id; });   // il quarto sta sopra al terzo
+    Object.keys(regioni).forEach((regione, z) => {
+      const raggio = [0, -2, 2][z % 3];
+      suoi.filter(id => nodi[id].regione === regione).forEach((id, i) => { griglia[z + 2][i ? lato(raggio, z + 2) : raggio] = id; });
+    });
+    let giro = 0;
+    griglia.forEach((anello, a) => {
+      for (const casella of [0, -2, 2, ...(lati && a ? [-3, lato(0, a), 3] : [])]) if (!anello[casella]) {
+        const id = anello[casella] = `${ramo}_${a}_${casella + 3}`, stat = misto[giro++ % misto.length], valori = albero.valori[Math.min(a, albero.valori.length - 1)];
+        nodi[id] = { ramo, ...(anelli[a] && { regione: anelli[a] }), costo: albero.costo[Math.min(a, albero.costo.length - 1)], piccolo: true, stat: { [stat]: valori[stat] } };
+      }
+      for (const [casella, id] of Object.entries(anello)) {
+        const c = Number(casella);
+        Object.assign(nodi[id], { posto: [a, c], dopo: c % 2 ? anello[Math.trunc(c / 1.5)] : a ? griglia[a - 1][c] : c ? anello[0] : null });
+      }
+    });
+  }
+})(DATI);
 
 /* =====================================================================
    2. TESTI: tutto ciò che si legge nel gioco, in ogni lingua
@@ -1303,6 +1353,10 @@ const TESTI = {
                    curaLuce: '+{valore} healing with Light', curaPiu: '+{valore} healing with Heal', scudoMassimo: '+{valore} maximum shield', riflesso: '+{valore}% reflected by Sharp Edges', critico: '+{valore}% critical chance', moltConto: 'The Bill x{valore}', critDanno: '+{valore}% critical damage', colpiForti: '+{valore}% damage with ultimates and moves that cost points',
                    energiaBase: '+{valore} energy on every basic attack', intesaIniziale: '+{valore} Sync at the start of every fight', nessuno: 'no bonus' },
     gear: { lamaSipario: 'Curtain Blade', arcoRibalta: 'Limelight Bow', abitoScena: 'Stage Gown', mascheraGesso: 'Plaster Mask', doppioFioretto: 'Prop Foils', lanternaMagica: 'Magic Lantern', ultimaBattuta: 'Last Line', stiletti: 'Stilettos', mantoNotte: 'Night Cloak', spada: 'Sword', corazza: 'Breastplate', arco: 'Bow', mantello: 'Cloak', bastone: 'Staff', veste: 'Vestment', pugni: 'Iron Fists', lastra: 'Slab', cannone: 'Glass Cannon', zannaRe: 'King\'s Fang', veloRe: 'King\'s Veil', arcoOttone: 'Brass Bow', piastra: 'Colossus Plate', vesteBrace: 'Ember Vestment', lamaCampionessa: 'Champion\'s Blade', mantoApplausi: 'Cloak of Applause', scettroTrionfo: 'Scepter of Triumph', cuoreMarmo: 'Marble Heart', lamaVetro: 'Glass Blade', arcoCristallo: 'Crystal Bow', vesteRosone: 'Rose Window Vestment', pugniSpecchio: 'Mirror Fists', gemelle: 'Twin Swords', cuoio: 'Arena Leathers', gemelleSchegge: 'Twin Shards', pala: 'Coal Shovel', grembiule: 'Leather Apron', palaCristallo: 'Crystal Shovel', lamaMeridiana: 'Sundial Blade', arcoMeteora: 'Meteor Bow', mantoStellato: 'Starry Mantle', quadrante: 'Clock Face', lancette: 'Clock Hands', palaCometa: 'Comet Shovel', mezzanotte: 'Midnight' },
+    // Quelli piccoli dello skill tree: chi è il personaggio del ramo
+    nodiPiccoli: { attacco: { nome: 'ATK', testo: '+{percento}% attack for {chi}.' }, vita: { nome: 'HP', testo: '+{percento}% health for {chi}.' }, critico: { nome: 'Crit Rate', testo: '+{percento}% critical chance for {chi}.' },
+              dannoCritico: { nome: 'Crit DMG', testo: '+{percento}% critical damage for {chi}.' }, cure: { nome: 'Healing', testo: '+{percento}% to {chi}\'s healing.' },
+              coppia: '{lui} and {lei}' },
     nodi: {
       affondoLetale:   { nome: 'Clean Kill', testo: 'If Lunge kills, it gives back skill points: {punti}.' },
       guardiaDoppia:   { nome: 'Double Guard', testo: 'Guard stops {colpi} hits before it needs to recharge.' },
@@ -1550,6 +1604,7 @@ const TESTI = {
       unici: '{capo} drops {numero} unique pieces that are not for sale. Found: {trovati}/{numero}.',
       breve: 'health {vita}, attack {attacco}', attributi: 'Health {vita}, attack {attacco}, speed {velocita}', indossato: 'Equipped', lvBreve: 'lv. {livello}',
       sblocca: 'Unlock for {costo} essence', mancaEssenza: '{costo} essence, you need {manca} more', sbloccato: 'Unlocked', richiede: 'Requires {nodo}', richiedeRegione: 'Opens when you finish {regione}',
+      rimborsato: 'The skill tree is new: you got back all {essenza} essence you had spent.', nodoZona: '{regione} ring', nodoSempre: 'Open from the start',
       rimborsa: 'Refund everything (+{essenza} essence)', rimborsaTesto: 'Refunds are full and free, whenever you want.',
       guadagni: 'You bring back', oroNemici: 'Gold from enemies', oroPiani: 'Gold from cleared floors', essenzaCapi: 'Essence from guardian and boss', essenzaBuff: 'Essence from selling buffs', essenzaOmbre: 'Essence from the shade', oroUnici: 'Gold from the boss',
       totale: 'Total', pezzo: 'New unique piece: {pezzo}', niente: 'Nothing this time.', finora: 'This run so far: {oro} gold, {essenza} essence.',
@@ -1832,6 +1887,10 @@ const TESTI = {
                    curaLuce: '+{valore} cura con Luce', curaPiu: '+{valore} cura con Cura', scudoMassimo: '+{valore} scudo massimo', riflesso: '+{valore}% riflesso da Spigoli', critico: '+{valore}% di critico', critDanno: '+{valore}% danno dei critici', colpiForti: '+{valore}% danni con le ulti e le mosse che costano punti',
                    energiaBase: '+{valore} energia a ogni attacco base', intesaIniziale: '+{valore} Intesa a inizio scontro', nessuno: 'nessun bonus' },
     gear: { lamaSipario: 'Lama del Sipario', arcoRibalta: 'Arco della Ribalta', abitoScena: 'Abito di Scena', mascheraGesso: 'Maschera di Gesso', doppioFioretto: 'Fioretti di Scena', lanternaMagica: 'Lanterna Magica', ultimaBattuta: 'Ultima Battuta', stiletti: 'Stiletti', mantoNotte: 'Manto di notte', spada: 'Spada', corazza: 'Corazza', arco: 'Arco', mantello: 'Mantello', bastone: 'Bastone', veste: 'Veste', pugni: 'Pugni di ferro', lastra: 'Lastra', cannone: 'Cannone di vetro', zannaRe: 'Zanna del Re', veloRe: 'Velo del Re', arcoOttone: 'Arco d\'ottone', piastra: 'Piastra del Colosso', vesteBrace: 'Veste di brace', lamaCampionessa: 'Lama della Campionessa', mantoApplausi: 'Mantello degli applausi', scettroTrionfo: 'Scettro del trionfo', cuoreMarmo: 'Cuore di marmo', lamaVetro: 'Lama di vetro', arcoCristallo: 'Arco di cristallo', vesteRosone: 'Veste del rosone', pugniSpecchio: 'Pugni a specchio', gemelle: 'Spade gemelle', cuoio: 'Cuoio da arena', gemelleSchegge: 'Schegge gemelle', pala: 'Pala da carbone', grembiule: 'Grembiule di cuoio', palaCristallo: 'Pala di cristallo', lamaMeridiana: 'Lama meridiana', arcoMeteora: 'Arco meteora', mantoStellato: 'Manto stellato', quadrante: 'Quadrante', lancette: 'Lancette', palaCometa: 'Pala cometa', mezzanotte: 'Mezzanotte' },
+    // Quelli piccoli dello skill tree: chi è il personaggio del ramo
+    nodiPiccoli: { attacco: { nome: 'Attacco', testo: '+{percento}% attacco per {chi}.' }, vita: { nome: 'Vita', testo: '+{percento}% vita per {chi}.' }, critico: { nome: 'Critico', testo: '+{percento}% probabilità di critico per {chi}.' },
+              dannoCritico: { nome: 'Danno critico', testo: '+{percento}% danno critico per {chi}.' }, cure: { nome: 'Cure', testo: '+{percento}% alle cure di {chi}.' },
+              coppia: '{lui} e {lei}' },
     nodi: {
       affondoLetale:   { nome: 'Colpo pulito', testo: 'Se Affondo uccide, restituisce punti abilità: {punti}.' },
       guardiaDoppia:   { nome: 'Doppia guardia', testo: 'Guardia ferma {colpi} colpi prima di ricaricarsi.' },
@@ -2078,6 +2137,7 @@ const TESTI = {
       unici: '{capo} lascia {numero} pezzi unici che non sono in vendita. Trovati: {trovati}/{numero}.',
       breve: 'vita {vita}, attacco {attacco}', attributi: 'Vita {vita}, attacco {attacco}, velocità {velocita}', indossato: 'Indossato', lvBreve: 'liv. {livello}',
       sblocca: 'Sblocca per {costo} essenza', mancaEssenza: '{costo} essenza, te ne mancano {manca}', sbloccato: 'Sbloccato', richiede: 'Richiede {nodo}', richiedeRegione: 'Si apre finendo {regione}',
+      rimborsato: 'Lo skill tree è nuovo: ti sono tornate tutte le {essenza} essenze che avevi speso.', nodoZona: 'Anello: {regione}', nodoSempre: 'Aperto da subito',
       rimborsa: 'Rimborsa tutto (+{essenza} essenza)', rimborsaTesto: 'Il rimborso è completo e gratuito, quando vuoi.',
       guadagni: 'Riportate a casa', oroNemici: 'Oro dai nemici', oroPiani: 'Oro dai piani superati', essenzaCapi: 'Essenza da guardiano e boss', essenzaBuff: 'Essenza dalla vendita dei buff', essenzaOmbre: 'Essenza dall\'ombra', oroUnici: 'Oro dal boss',
       totale: 'Totale', pezzo: 'Nuovo pezzo unico: {pezzo}', niente: 'Niente, questa volta.', finora: 'Finora in questa run: {oro} oro, {essenza} essenza.',
@@ -2135,6 +2195,12 @@ const TESTI = {
     },
   },
 };
+
+// I nodi piccoli hanno nome e testo della loro statistica
+for (const testi of Object.values(TESTI)) for (const [id, { piccolo, ramo, stat }] of Object.entries(DATI.nodi)) if (piccolo) {
+  const { nome, testo } = testi.nodiPiccoli[Object.keys(stat)[0]];
+  testi.nodi[id] = { nome, testo: testo.replace('{chi}', ramo === 'coppia' ? testi.nodiPiccoli.coppia : `{${ramo}}`) };
+}
 
 // traduci('it', 'skill.affondo.testo', { danno: 34, moltMarchiato: 2 })
 // {lui}, {lei}, {chierica}, {pietra}, {gladiatrice} e {fuochista} sono i nomi dei personaggi: quelli predefiniti, se chi chiama non ne passa altri
@@ -2217,7 +2283,7 @@ function creaRegole(D) {
   const intervallo = u => G.durataRound * 100 / u.velocita;
   const puntiMassimi = s => G.puntiBase + s.eroi.length * G.puntiPerPersonaggio + (ha(s, 'piuPunti') ? valore(s, 'piuPunti').punti : 0);
   // Statistiche in più dai nodi: nodi è l'elenco di quelli sbloccati
-  const dalNodi = (nodi, chi, stat) => nodi.reduce((t, id) => t + (D.nodi[id].ramo === chi && D.nodi[id].stat?.[stat] || 0), 0);
+  const dalNodi = (nodi, chi, stat) => nodi.reduce((t, id) => t + (D.nodi[id].stat?.[stat] && (D.nodi[id].ramo === chi || D.nodi[id].ramo === 'coppia' && D.personaggi[chi].ruolo === 'protagonista') ? D.nodi[id].stat[stat] : 0), 0);
   // Il critico è di chi colpisce; un colpo di John e Jane insieme (eroe null) usa la media dei due
   const delCritico = (s, eroe, k) => (eroe ? eroe[k] : coppia(s).reduce((t, e) => t + e[k], 0) / coppia(s).length);
   const probCritico = (s, eroe, b) => (G.critProbabilita + (b?.marchiato ? tratto(s, 'occhioFalco', 'probabilita', 0) : 0) + delCritico(s, eroe, 'critico') + (ha(s, 'piuCritico') ? valore(s, 'piuCritico').probabilita : 0) +
@@ -2512,8 +2578,8 @@ function creaRegole(D) {
     }
   }
   // Di quanto moltiplicare i numeri del boss perché sia alla pari con questa squadra: quanto colpisce, contando i critici, e quanta vita ha in media
-  // Quanta essenza è stata spesa nei rami della squadra, da 0 a 1: 1 è "quanta"
-  const parteNodi = s => Math.min(1, s.nodi.filter(id => D.nodi[id].ramo === 'coppia' || s.eroi.some(e => e.id === D.nodi[id].ramo)).reduce((t, id) => t + D.nodi[id].costo, 0) / D.cimitero.nodi.quanta);
+  // Quanta essenza è stata spesa nei rami della squadra, da 0 a 1: 1 è "quanta". I nodi piccoli non contano: si vedono già nell'attacco e nella vita
+  const parteNodi = s => Math.min(1, s.nodi.filter(id => !D.nodi[id].piccolo && (D.nodi[id].ramo === 'coppia' || s.eroi.some(e => e.id === D.nodi[id].ramo))).reduce((t, id) => t + D.nodi[id].costo, 0) / D.cimitero.nodi.quanta);
   function misuraOmbra(s, tipo) {
     const colpi = s.eroi.reduce((t, e) => t + e.attacco * (1 + Math.min(1, probCritico(s, e)) * (moltCritico(s, e) - 1)), 0), vita = s.eroi.reduce((t, e) => t + e.pvMax, 0) / s.eroi.length;
     const { ombre: { [tipo]: o }, nodi, tratti, quinto } = D.cimitero, d = D.nemici[tipo], suoi = s.eroi.flatMap(e => trattiDi(e.id)), tanti = s.eroi.length > G.partyMassimo ? 1 + quinto : 1, svegli = suoi.filter(id => s.tratti.includes(id)).length / suoi.length;
@@ -4087,7 +4153,7 @@ function creaRegole(D) {
   // reclute: chi si è unito. healer, tank, spalla e dot: quale recluta è nel party per quel ruolo, null se non c'è nessuno
   function nuoviProgressi() {
     return {
-      oro: 0, essenza: 0, esperienza: 0, nodi: [], tratti: [], lacrime: Object.fromEntries(fonti.map(id => [id, 0])), dono: false, provaVinta: false, ripartenza: null, reclute: [], healer: null, tank: null, spalla: null, dot: null, parata: null, ulti: ultiCondivise[0],
+      oro: 0, essenza: 0, rimborso: 0, esperienza: 0, nodi: [], tratti: [], lacrime: Object.fromEntries(fonti.map(id => [id, 0])), dono: false, provaVinta: false, ripartenza: null, reclute: [], healer: null, tank: null, spalla: null, dot: null, parata: null, ulti: ultiCondivise[0],
       vinti: Object.fromEntries(Object.keys(D.guadagni.essenzaCapi).map(id => [id, 0])),
       ombre: Object.fromEntries(tombe.map(id => [id, 0])),             // quante volte si è battuta ogni ombra del cimitero
       completate: Object.fromEntries(idRegioni.map(id => [id, 0])),     // quante volte si è finita ogni regione
@@ -4242,11 +4308,8 @@ function creaRegole(D) {
     return true;
   }
 
-  const ramo = nome => Object.keys(D.nodi).filter(id => D.nodi[id].ramo === nome);
-  function nodoPrecedente(id) {
-    const { ramo: nome, dopo } = D.nodi[id], r = ramo(nome);
-    return dopo || r[r.indexOf(id) - 1] || null;
-  }
+  const ramo = nome => Object.keys(D.nodi).filter(id => D.nodi[id].ramo === nome).sort((a, b) => D.nodi[a].posto[0] - D.nodi[b].posto[0]);
+  const nodoPrecedente = id => D.nodi[id].dopo;
   // I rami da mostrare: chi è nel party e quello delle skill combinate
   const rami = p => [...new Set(Object.values(D.nodi).map(n => n.ramo))].filter(nome => disponibile(p, nome));
   // Un ramo fa vedere i nodi di una regione da quando ci si può entrare; si aprono finendola
@@ -4260,6 +4323,7 @@ function creaRegole(D) {
     if (!sbloccabile(p, id)) return false;
     p.essenza -= D.nodi[id].costo;
     p.nodi.push(id);
+    p.rimborso = 0;
     return true;
   }
   const valoreNodi = p => p.nodi.reduce((t, id) => t + D.nodi[id].costo, 0);
@@ -4423,6 +4487,12 @@ function creaRegole(D) {
     18: v => ({ ...v, provaVinta: false }),   // la 19 aggiunge la prova della strega: chi ha già svegliato qualcosa se lo tiene
     19: v => v,                               // la 20 cambia solo la run: le strade tra un piano e l'altro
     20: v => ({ ...v, effetti: {} }),         // la 21 aggiunge gli effetti dei critici
+    // la 22 è il nuovo skill tree: si riparte da zero, con tutta l'essenza spesa. rimborso: quanta, da dire una volta
+    21: v => {
+      const rimborso = valoreNodi(v), { ripartenza: x } = v;
+      return { ...v, nodi: [], ulti: ultiCondivise[0], rimborso, essenza: v.essenza + rimborso,
+               ripartenza: x && { ...x, energie: Object.fromEntries(Object.entries(x.energie || {}).map(([id, n]) => [id, Math.min(n, energiaPropriaMassima([], id))])) } };
+    },
   };
   const conversioniRun = {
     1: s => ({ ...s, eroi: s.eroi.map(e => ({ scudo: 0, benedetto: 0, curaLuce: 0, scudoMassimo: 0, ...e })) }),
@@ -4462,6 +4532,7 @@ function creaRegole(D) {
     20: (s, p) => ({ contro: null, ...s, vinti: { ...nuoviProgressi().vinti, ...s.vinti }, completate: { ...nuoviProgressi().completate, ...s.completate }, ombre: { ...nuoviProgressi().ombre, ...s.ombre },
                      eroi: s.eroi.map(e => ({ cerone: 0, moltConto: 1, effetto: effettoDi(p, e.id), ...e, basi: { moltConto: 1, ...e.basi } })), nemici: s.nemici.map(n => ({ posa: 0, ferita: 0, ...n })),
                      trono: s.trono && { posa: 0, ferita: 0, ...s.trono } }),
+    21: s => s,
   };
   // Restituisce { progressi, altro, run }, oppure null se il testo è rovinato o di una versione sconosciuta.
   // run è la run in corso, o null se non c'è o non si può riprendere: i progressi restano validi.
@@ -4486,6 +4557,7 @@ function creaRegole(D) {
       const p = nuoviProgressi();
       p.oro = intero(v.oro);
       p.essenza = intero(v.essenza);
+      p.rimborso = intero(v.rimborso);
       p.esperienza = intero(v.esperienza);
       for (const id of Object.keys(p.gear)) p.gear[id] = intero(v.gear[id] ?? 0, D.gear[id].livelli.length);
       for (const e of Object.keys(p.tempra)) p.tempra[e] = intero(v.tempra[e] ?? 0, D.forgia.livelli.length);

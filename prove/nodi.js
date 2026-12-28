@@ -22,7 +22,7 @@ const danno = (s, chi, skill, n) => { const { pv } = n; fai(s, chi, skill, n.id)
 
 test('statistiche: attacco, vita, cure e critico salgono di quanto dicono', () => {
   for (const [id, { ramo, stat }] of Object.entries(N)) if (stat) {
-    const [[quale, parte]] = Object.entries(stat), a = R.statistiche(progressi(), ramo), b = R.statistiche(progressi([id]), ramo);
+    const [[quale, parte]] = Object.entries(stat), chi = ramo === 'coppia' ? 'lei' : ramo, a = R.statistiche(progressi(), chi), b = R.statistiche(progressi([id]), chi);
     for (const k of ['attacco', 'vita']) assert.equal(b[k], Math.round(a[k] * (k === quale ? 1 + parte : 1)), id + ' ' + k);
     for (const l of ['en', 'it']) assert.ok(traduci(l, `nodi.${id}.testo`, R.valoriNodo(id)).startsWith(`+${Math.round(parte * 100)}%`), id);
   }
