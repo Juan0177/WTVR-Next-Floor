@@ -206,7 +206,7 @@ test('ogni piano si gioca fino in fondo con ogni squadra, e ogni colpo nemico to
     const p = progressi({ compagni, nodi: seme % 2 ? Object.keys(DATI.nodi) : [] });
     p.ripartenza = { regione: 'osservatorio', piano, ulti: 'fuocoIncrociato', compagni, buff: [], energia: 50, energie: Object.fromEntries(compagni.map(id => [id, 50])), roundPrecedenti: 0 };
     const s = R.nuovaRun(seme, p, true);
-    for (const e of s.eroi) e.pv = e.pvMax *= 20;
+    for (const e of s.eroi) e.pv = e.pvMax *= 40;
     for (let i = 0; s.piano === piano && ['avanza', 'azione'].includes(s.fase); i++) {
       assert.ok(i < 4000);
       const u = R.ultiAutomatica(s);

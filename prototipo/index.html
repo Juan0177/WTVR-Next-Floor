@@ -287,10 +287,10 @@ const DATI = {
                  schema: ['rialza', 'attacco'] },
     astrolabio: { vita: 1900, attacco: 150, velocita: 75, mira: 'caso', colore: '#7a6a3a', cupola: 2300, riverbero: 0.15,
                  schema: ['carica', 'colpoCaricato'] },
-    orologiaio: { vita: 38000, attacco: 470, velocita: 95, mira: 'caso', colore: '#8a6a2a', rinasce: true,
+    orologiaio: { vita: 42000, attacco: 800, velocita: 95, mira: 'caso', colore: '#8a6a2a', rinasce: true,
                  schema: ['mazzata', 'rintocco', 'mazzata'], capo: true },
-    astronoma: { vita: 16000, attacco: 225, velocita: 118, mira: 'caso', colore: '#4a4f9a', cupola: 8600, riverbero: 0.6,
-                 schema: ['rialzaSe'], capo: true, barre: 2, trono: { chi: 'orologiaio', vita: 0.8 },
+    astronoma: { vita: 16000, attacco: 215, velocita: 118, mira: 'caso', colore: '#4a4f9a', cupola: 8600, riverbero: 0.6,
+                 schema: ['rialzaSe'], capo: true, barre: 2, trono: { chi: 'orologiaio', vita: 0.7 },
                  fase2: { velocita: 125, cupola: 9200, schema: ['rialzaSe', 'rialzaSe', 'pioggiaStelle'] } },
 
     // atti: uno schema per ogni barra di vita, al posto di "schema". contro: quanto colpisce il suo contrattacco
@@ -861,7 +861,7 @@ const DATI = {
       mastro:      { vita: 15.8, danno: 0.701, nodi: { vita: 0.74, danno: 1.12 }, tratti: { vita: 0.30, danno: 0.40 } },
       regina:      { vita: 19, danno: 0.575, nodi: { vita: 0.77, danno: 1.16 }, tratti: { vita: 0.30, danno: 0.40 } },
       orologiaio:  { vita: 6.62, danno: 0.457, nodi: { vita: 0.99, danno: 1.25 }, tratti: { vita: 0.17, danno: 0.27 } },
-      astronoma:   { vita: 1.27, danno: 0.125, nodi: { vita: 0.95, danno: 1.21 }, tratti: { vita: 0.38, danno: 0.48 } },
+      astronoma:   { vita: 1.27, danno: 0.117, nodi: { vita: 0.95, danno: 1.21 }, tratti: { vita: 0.38, danno: 0.48 } },
       suggeritore: { vita: 7.9, danno: 0.508, nodi: { vita: 0.50, danno: 1.00 }, tratti: { vita: 0.04, danno: 0.13 } },
       impresario:  { vita: 5.33, danno: 0.289, nodi: { vita: 0.50, danno: 1.00 }, tratti: { vita: 0.32, danno: 0.42 } },
     },
@@ -1062,7 +1062,7 @@ const DATI = {
   // Sono scalati sulla squadra come le loro ombre; vita e danno: quanta parte di quella forza hanno, visto che sono in due. nodi: vita e danno in più quando nello skill tree della squadra è stata spesa "quanta" essenza, con meno in proporzione
   // prova: i due capi insieme, misurati come nel cimitero ma con numeri loro, così ritoccare un'ombra non cambia la prova
   strega: { dopo: 'castello', coppia: 'regina', lacrime: 1, prezzi: [2, 4, 6], prova: { capi: ['re', 'colosso'], ombre: { re: { vita: 18, danno: 0.51 }, colosso: { vita: 20, danno: 0.55 } }, quanta: 600, nodi: { vita: 0, danno: 0.6 }, tratti: { vita: 0.35, danno: 0.45 }, quinto: 0.3, livelli: [
-    { regione: 4, vita: 0.42, danno: 0.57, nodi: { quanta: 1300, vita: 0.4, danno: 0.25 } },
+    { regione: 4, vita: 0.42, danno: 0.59, nodi: { quanta: 1300, vita: 0.4, danno: 0.25 } },
     { regione: 7, vita: 0.46, danno: 0.6, nodi: { quanta: 1300, vita: 0.4, danno: 0.25 } },
     { regione: 9, vita: 0.42, danno: 0.56, nodi: { quanta: 1300, vita: 0.4, danno: 0.25 } },
   ] } },
