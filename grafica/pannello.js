@@ -264,6 +264,7 @@ class Pannello extends Mattoni {
     const cheSta = largo => pv.find(t => this.larga(t) <= largo) ?? pv.at(-1);
     const icone = [];
     if (u.pv > 0) {
+      if (u.cerone) icone.push(['cerone', u.cerone]);   // per primo: è l'unico che fa male
       if (u.guardia) icone.push(['scudo', u.guardia]);
       if (u.copertura) icone.push(['tiro', u.copertura]);
       if (u.benedetto) icone.push(['benedizione', u.benedetto]);
@@ -404,6 +405,7 @@ class Pannello extends Mattoni {
       t.g.clear();
       t.pezzi.removeAll(true);
       attore?.proteggi(visibile && !attore.eroe && u.scudo > 0);
+      attore?.inPosa(visibile && !attore.eroe && u.posa > 0);
       if (!visibile) continue;
       const su = (x, y, testo, colore) => { const o = this.scritta(x, y, testo, colore); t.pezzi.add(o); return o; };
       const alta = attore.a.piedi[1];
@@ -482,10 +484,13 @@ class Pannello extends Mattoni {
     if (u.lastre) stati.push([p.t('stati.vetro', { lastre: u.lastre }), 0x2f6f8a]);
     if (u.scudo) stati.push([p.t('stati.cupola', { scudo: u.scudo }), 0x8a6420]);
     if (u.esposto) stati.push([p.t('stati.esposto'), 0x9a3f5a]);
+    if (u.posa) stati.push([p.t('stati.posa'), 0xa86a14]);
+    if (u.ferita) stati.push([p.t('stati.ferita', { ferita: u.ferita }), 0x9a2f3a]);
     if (u.inCarica) stati.push([p.t('stati.carico'), 0x7a3f86]);
     if (barre) stati.push([p.t('stati.barra', { barra: u.barra, barre }), 0x8e2f2a]);
     else if (u.faseDue) stati.push([p.t('stati.fase2'), 0x8e2f2a]);
     if (rinasce) stati.push([p.t('stati.rinasce', { percento: Math.round(D.generali.rinascita.sotto * 100) }), 0x2f6a48]);
+    if (D.nemici[u.tipo].rubaTurni) stati.push([p.t('stati.dirige'), 0x5a3a84]);
     const { riduzioneConEvocati, scudo } = D.nemici[u.tipo];
     if (scudo && !u.sbilanciato) stati.push([p.t('stati.riduzione', { molt: scudo }), 0x3a5a7a]);
     if (riduzioneConEvocati && [...p.vista.values()].some(v => v.evocato && v.pv > 0)) stati.push([p.t('stati.riduzione', { molt: riduzioneConEvocati }), 0x3a5a7a]);
@@ -525,6 +530,9 @@ class Pannello extends Mattoni {
     else if (i.tipo === 'cura') righe.push([`+${i.cura}`, C.bene]);
     else if (i.tipo === 'acclama') righe.push([p.t('ui.favoreMeno', { favore: segno(i.favore) }), C.calore]);
     else if (i.tipo === 'sfida') righe.push([a(i.bersaglio), C.male]);
+    else if (i.tipo === 'posa') righe.push([p.t('ui.simettePosa'), C.oro]);
+    if (i.trucca && !stretti) righe.push([p.t('ui.trucca', { strati: i.trucca }), C.trucco]);
+    if (i.perStrato) righe.push([p.t('ui.perStrato'), C.trucco]);
     if (i.ritarda) {                          // con più bersagli, il più spostato
       const posti = (i.colpi || []).map(c => c.posti).filter(x => x !== undefined);
       righe.push([p.t('ui.ritarda'), C.scudo, posti.length && { verso: 1, posti: Math.max(...posti) }]);
@@ -554,7 +562,7 @@ class Pannello extends Mattoni {
     const x = posto[0] - cx, y = posto[1] - cy, sotto = -alta - 27 - BARRA_NEMICO;
     if (sotto - (y + h) > 4) { g.fillStyle(C.bordo); g.fillRect(Math.max(x + 4, Math.min(x + l - 6, 0)), y + h, 2, sotto - y - h); }   // filo che lo lega al nemico
     this.scheda(x, y, l, h, C.scheda, i.cade ? C.male : C.bordo, g, i.cade ? 2 : 1);
-    const icona = i.tipo === 'scalda' || i.sfoga ? 'calore' : i.tipo === 'colpo' ? aspettoDi(n.tipo).icona || aspettoDi(n.tipo).modo : i.tipo === 'cura' ? 'cura' : i.tipo === 'carica' ? 'carica' : i.tipo === 'acclama' ? 'pubblico' : i.tipo === 'sfida' ? 'sfida' : i.tipo === 'salda' ? (i.cupola ? 'cupola' : 'vetro') : 'altro';
+    const icona = i.tipo === 'scalda' || i.sfoga ? 'calore' : i.tipo === 'colpo' ? aspettoDi(n.tipo).icona || aspettoDi(n.tipo).modo : i.tipo === 'cura' ? 'cura' : i.tipo === 'carica' ? 'carica' : i.tipo === 'acclama' ? 'pubblico' : i.tipo === 'sfida' ? 'sfida' : i.tipo === 'posa' ? 'posa' : i.tipo === 'salda' ? (i.cupola ? 'cupola' : 'vetro') : 'altro';
     pezzi.add(this.scena.add.image(x + 5, y + Math.floor(h / 2) - 6, ASPETTO.icone.foglio, ASPETTO.icone.nomi.indexOf(icona)).setOrigin(0));
     righe.forEach(([testo, colore, mosso], k) => {
       su(x + 22, y + 4 + k * 13, testo, colore);

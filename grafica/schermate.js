@@ -397,7 +397,38 @@ class Schermate extends Phaser.Scene {
           azione: () => { if (R.tempra(pr, eroe)) { Effetti.fai('compra'); p.salva(); this.rifai(); } } });
       }));
       f.paragrafo(this.v('fabbroNota'));
+      if (!R.effettiAperti(pr)) return;
+      f.titolo(p.t('ui.effettiTitolo'));
+      f.paragrafo(p.t('ui.effettiTesto'));
+      this.scegliEffetti(f, this.presenti(), eroe => R.effettoDi(pr, eroe), (eroe, id) => R.scegliEffetto(pr, eroe, id) && (p.salva(), true));
     });
+  }
+  // Che cosa fa un critico, un personaggio per colonna. adesso(eroe): quello in uso; scegli(eroe, id): dice se è cambiato
+  scegliEffetti(f, eroi, adesso, scegli) {
+    const { partita: p } = this;
+    f.colonne(eroi.map(eroe => () => {
+      this.intestazione(f, eroe);
+      for (const id of Object.keys(D.effettiCritici.lista)) {
+        const usa = adesso(eroe) === id;
+        f.carta({ titolo: p.t(`effettiCritici.${id}.nome`), icona: id, righe: [p.t(`effettiCritici.${id}.testo`, R.valoriEffetto(id))], scelta: usa, stato: usa ? p.t('ui.effettoAdesso') : '',
+          azione: () => { if (!usa && scegli(eroe, id)) { Effetti.fai('buff'); this.rifai(); } } });
+      }
+    }), 170);
+  }
+  // Prima di certi piani c'è il camerino: da qui si torna alla schermata da cui si è entrati
+  portaCamerino(f, p, da) {
+    if (R.camerinoAperto(p.stato)) f.fila([{ testo: p.t('ui.camerino'), icona: 'cerone', azione: () => { this.daCamerino = da; this.vai('camerino'); } }]);
+  }
+  camerino(f, p) {
+    const { stato } = p, indietro = () => this.vai(this.daCamerino);
+    this.finestra(() => {
+      f.titolo(p.t('ui.camerino'));
+      f.paragrafo(p.t('grafica.camerinoPorte'), undefined, true);
+      f.paragrafo(p.t('ui.camerinoTesto'), ASPETTO.colori.testo, true);
+      this.scegliEffetti(f, stato.eroi.map(e => e.id), eroe => stato.eroi.find(e => e.id === eroe).effetto, (eroe, id) => R.cambiaEffetto(stato, eroe, id) && (p.salva(), true));
+      f.fila([{ testo: p.t('ui.indietro'), vivo: true, azione: indietro }]);
+    });
+    this.indietro = indietro;
   }
   // Il livello del party, dalla prima regione in cui si sale
   rigaLivello(f) {
@@ -743,6 +774,7 @@ class Schermate extends Phaser.Scene {
       if (stato.saliti) f.paragrafo(p.t('ui.livelloSu', { livello: stato.livello }), ASPETTO.colori.oro, true);
       f.colonne(stato.offerta.map(id => () => f.carta({ mosse: true, titolo: p.t(`buff.${id}.nome`), icona: 'buff', righe: [{ testo: p.t(`buff.${id}.testo`, R.valoriBuff(stato, id)), colore: ASPETTO.colori.testo }], minimo: p.stanza.formato.largo > 400 ? 104 : 62,
         azione: () => { if (R.scegliBuff(stato, id)) { Effetti.fai('buff'); p.incassa([]); p.piano(); } } })), 160 + (p.stanza.formato.largo < 400) * 100);
+      this.portaCamerino(f, p, 'buff');
       f.paragrafo(p.t('ui.recupero', { elenco: stato.eroi.map(e => `${p.nome(e.id)} ${e.pvPrima} → ${e.pv}`).join(', ') }), undefined, true);
       f.paragrafo(this.v('finora', R.totaleGuadagni(stato)), undefined, true);
     });
@@ -756,6 +788,7 @@ class Schermate extends Phaser.Scene {
       f.colonne([
         () => f.carta({ titolo: p.t('ui.cura'), icona: 'cura', righe: [p.t('ui.curaTesto', { percento })], minimo: 62, azione: () => fatto('cura') }),
         () => f.carta({ titolo: p.t('ui.potenzia'), icona: 'buff', righe: [p.t(scelte.length ? 'ui.potenziaTesto' : 'ui.potenziaNo')], minimo: 62, spenta: !scelte.length, azione: () => this.vai('potenzia') })]);
+      this.portaCamerino(f, p, 'riposo');
     });
   }
   potenzia(f, p) {

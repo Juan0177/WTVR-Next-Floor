@@ -41,7 +41,7 @@ const BRANI = {
         voce: 'a5/3 g5 f5/2 c5/2 | e5/3 f5 g5/4 | bb5/3 a5 g5/2 d5/2 | f5/3 e5 d5/4 | d5/2 f5/2 bb5/2 a5/2 | g5/3 a5 g5/2 e5/2 | a5/6 g5 f5 | e5/4 c#5/4' },
     } },
 
-  // Come dice il documento di design, perde uno strumento ogni due regioni: prima il violino, poi il tamburo.
+  // Come dice il documento di design, perde uno strumento ogni due regioni: prima il violino, poi il tamburo, poi il liuto.
   // La parte C si apre con il tamburo da solo: quando manca, lì resta un vuoto
   borgo: { tempo: 98, misura: 8, forma: 'A B C',
     strumenti: { flauto: { suono: 'flauto' }, violino: { suono: 'violino' }, liuto: { suono: 'liuto', da: 'g3' }, basso: { suono: 'basso', da: 'e2', volume: 0.75 } },
@@ -55,7 +55,7 @@ const BRANI = {
       C: { accordi: 'G | C | G | D', liuto: './8 | 1 5 8 5 0 5 8 5 | 1 5 8 5 0 5 8 5 | 1 5 8 5 0 8 5 3', basso: './8 | 1/4 5/4 | 1/4 5/4 | 1/8', colpi: { tamburo: 'x..ox.x.x.xxx.x.x.....o.x...o...x.....o.x...o...x.....o.x.x.x.x.' },
         violino: './8 | e4/4 g4/4 | d4/4 g4/4 | f#4/8' },
     },
-    varianti: { 2: { tempo: 106, senza: ['violino'] }, 3: { tempo: 112, senza: ['violino', 'tamburo'] } } },
+    varianti: { 2: { tempo: 106, senza: ['violino'] }, 3: { tempo: 112, senza: ['violino', 'tamburo'] }, 4: { tempo: 112, senza: ['violino', 'tamburo', 'liuto'] } } },
 
   casa: { tempo: 78, misura: 6, forma: 'A B',
     strumenti: { voce: { suono: 'carillon' }, chitarra: { suono: 'chitarra', da: 'g2', volume: 0.7 }, archi: { suono: 'tappeto', da: 'g3', volume: 0.7 } },
@@ -182,6 +182,16 @@ const BRANI = {
         voce: 'g5/4 bb5/2 eb6/2 | c6/4 a5/2 f5/2 | d6/3 a5 f5/2 a5/2 | bb5/6 g5/2 | eb6/2 d6 bb5 g5/2 bb5/2 | c6/2 a5 c6 f5/4 | f#5 a5 c6 a5 d6/2 c6/2 | a5/4 f#5/4' },
     } },
 
+  // Un galop da avanspettacolo: allegro, anzi troppo. Gli applausi arrivano sempre nello stesso punto
+  teatro: { tempo: 168, misura: 8, forma: 'A A B',
+    strumenti: { voce: { suono: 'tromba', volume: 0.9 }, pianino: { suono: 'pizzico', da: 'a3', volume: 1.1 }, basso: { suono: 'basso', da: 'e2' } },
+    parti: {
+      A: { accordi: 'F | F | C | C7 | Gm | C7 | F,C | F', pianino: '. 135 . 135 . 135 . 135', basso: '1/2 5/2 1/2 5/2', colpi: { cassa: 'x.......x.......', rullante: '..o...o...o.x.o.', mani: '............x.x.' },
+        voce: 'f5 a5 c6 a5 f5/2 c5/2 | f5 a5 c6 d6 c6/2 a5/2 | e5 g5 bb5 g5 e5/2 c5/2 | e5 g5 c6 bb5 g5/4 | bb5 a5 bb5 d6 g5/2 bb5/2 | c6 bb5 g5 e5 c5/4 | a5 c6 f6 c6 bb5 g5 e5 g5 | f5/2 a5/2 f6/4' },
+      B: { accordi: 'Bb | F | C7 | Dm | Bb | F | G7 | C7', pianino: '. 135 . 135 . 135 . 135', basso: '1 . 5 . 1 . 5 3', colpi: { cassa: 'x.......x.......', rullante: 'o.oxo.oxo.oxo.oo', piatto: 'x...............' },
+        voce: 'd6/3 bb5 f5/2 bb5/2 | c6/3 a5 f5/4 | g5 a5 bb5 c6 e6/2 c6/2 | d6/2 a5/2 f5/4 | d6 d6 f6 d6 bb5/2 d6/2 | c6 c6 f6 c6 a5/4 | b5/2 d6/2 g5/2 b5/2 | c6/2 bb5/2 g5/2 e5/2' },
+    } },
+
   // Il tema dei guardiani è uno solo: ogni zona lo suona a modo suo
   guardiano: { tempo: 150, misura: 8, forma: 'A A B', daCapo: true,
     strumenti: { voce: { suono: 'lama', volume: 1.1 }, sotto: { suono: 'corno', da: 'g3', volume: 0.5 }, basso: { suono: 'bassoDuro', da: 'e2', volume: 1.1 } },
@@ -196,6 +206,7 @@ const BRANI = {
       arena: { trasponi: 2, tempo: 156, strumenti: { voce: { suono: 'tromba' } }, colpi: { mani: '....x..x....x...' } },
       castello: { trasponi: 1, strumenti: { voce: { suono: 'carillon', volume: 1.4 }, sotto: { suono: 'violino', da: 'g4', volume: 0.7 } } },
       osservatorio: { trasponi: -2, strumenti: { voce: { suono: 'quadra', volume: 1.1 }, sotto: { suono: 'gocce', da: 'g4', volume: 1 } }, colpi: { ticchettio: 'x.o.x.o.x.o.x.o.' } },
+      teatro: { trasponi: 3, tempo: 158, strumenti: { voce: { suono: 'corno', volume: 1.1 }, sotto: { suono: 'pizzico', da: 'g3', volume: 1 } }, colpi: { mani: '....x.......x...' } },
     } },
 
   bossCripta: { tempo: 156, misura: 8, forma: 'A A B', daCapo: true,
@@ -249,6 +260,16 @@ const BRANI = {
         voce: 'f5/2 ab5/2 db6/4 | g5/2 bb5/2 eb6/4 | eb6/2 c6 g5 eb5/4 | c6/2 ab5 f5 c5/4 | ab5 db6 f6 db6 ab5/4 | bb5 eb6 db6 bb5 g5/4 | e5 g5 bb5 g5 c6/2 bb5/2 | g5/2 e5/2 c5/4' },
     } },
 
+  // Un tango: due passi avanti, uno indietro, e chi conduce è lui
+  bossTeatro: { tempo: 132, misura: 8, forma: 'A A B', daCapo: true,
+    strumenti: { voce: { suono: 'violino', volume: 2.1 }, mantice: { suono: 'organo', da: 'e3', volume: 0.6 }, pianino: { suono: 'pizzico', da: 'a4', volume: 0.8 }, basso: { suono: 'bassoDuro', da: 'e2', volume: 1.1 } },
+    parti: {
+      A: { accordi: 'Am | Am | Dm | Am | F | Dm | B7 | E7', mantice: '135/3 135 135/2 135/2', pianino: './2 8 5 . 3 5 .', basso: '1/3 1 5/2 1/2', colpi: { cassa: 'x.....x.x...x...', rullante: '..............xx', mani: '........x.......' },
+        voce: 'a5/3 g#5 a5 b5 c6/2 | e5/2 c6 b5 a5/4 | d6/3 c6 b5 a5 f5/2 | e5/2 a5/2 c6/4 | c6/3 b5 a5 f5 c5/2 | d5 f5 a5 d6 f6/2 d6/2 | d#6/2 b5/2 a5/2 f#5/2 | g#5 b5 d6 b5 e6/4' },
+      B: { accordi: 'F | G | Em | Am | Dm | Am | B7 | E7', mantice: '135/2 135/2 135/2 135/2', pianino: '8 5 3 5 8 5 3 5', basso: '1 1 5 1 8 1 5 1', colpi: { cassa: 'x...x...x...x...', rullante: '....x.......x.xx', piatto: 'x.o.o.o.x.o.o.o.' },
+        voce: 'a5/2 c6/2 f6/4 | d6/3 b5 g5/4 | g5 b5 e6 b5 g5/4 | c6/2 b5 a5 e5/4 | f5 a5 d6 a5 f5/2 d6/2 | e6/2 c6/2 a5/4 | f#5 a5 b5 d#6 f#6/2 d#6/2 | e6/4 d6/2 b5/2' },
+    } },
+
   // I Sotterranei: a ogni ondata un po' più veloce e più in alto, come la posta
   ondate: { tempo: 134, misura: 8, forma: 'A A B',
     strumenti: { voce: { suono: 'quadra', volume: 1.1 }, eco2: { suono: 'gocce', da: 'b3', volume: 0.7 }, basso: { suono: 'bassoDuro', da: 'e2' } },
@@ -293,9 +314,10 @@ const SCALETTA = {
   zone: {
     cripta: { scontro: 'cripta', boss: 'bossCripta' }, fucina: { scontro: 'fucina', boss: 'bossFucina' }, arena: { scontro: 'arena', boss: 'bossArena' },
     castello: { scontro: 'castello', boss: 'bossCastello' }, osservatorio: { scontro: 'osservatorio', boss: 'bossOsservatorio' },
+    teatro: { scontro: 'teatro', boss: 'bossTeatro' },
   },
   ondate: 'ondate',                          // i Sotterranei, da qualunque zona arrivino i nemici
-  attutite: ['buff', 'buffPresi', 'bivio'],            // si sente ancora lo scontro, come da dietro una porta
+  attutite: ['buff', 'camerino', 'buffPresi', 'bivio'],            // si sente ancora lo scontro, come da dietro una porta
 };
 
 if (typeof module !== 'undefined') module.exports = { SUONI, BRANI, SCALETTA };

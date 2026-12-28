@@ -226,6 +226,8 @@ class Partita {
     if (!mossa) return new Map();
     const mirabile = mossaDi(mossa).bersaglio === 'alleato', validi = R.bersagliValidi(this.stato, mossa), schegge = [...R.rimbalzo(this.stato, mossa, validi), ...R.riverberoPrevisto(this.stato, mossa, validi)];
     if (schegge.length) return new Map(schegge.map(x => [x.id, { mirabile: false, male: true, testo: this.t('ui.schegge', x) }]));   // il vetro le rimanda a chi colpisce, uno scudo di luce a tutti
+    const contro = R.controPrevisto(this.stato, mossa, validi);   // chi è in posa risponde a chi lo colpisce
+    if (contro.length) return new Map(contro.map(x => [x.id, { mirabile: false, male: true, testo: this.t('ui.controPrevisto', x), breve: `−${x.danno}` }]));
     return new Map(R.previstoAlleati(this.stato, mossa).map(x => [x.id, { mirabile,
       testo: x.percento ? this.t('ui.benedice', x) : x.cura || x.scudo ? this.t(!x.scudo ? 'ui.soloCura' : x.cura ? 'ui.curaScudo' : 'ui.soloScudo', x) : '',
       breve: x.percento ? `+${x.percento}%` : x.cura && x.scudo ? `+${x.cura} +${x.scudo}` : '' }]));   // per le schede strette: il testo intero è sopra al personaggio
@@ -480,6 +482,13 @@ class Partita {
       await this.attore(ev.id).attacca();
       return this.stanza.pausa(D.tempi.stato);
     }
+    if (D.azioniNemici[ev.azione].tipo === 'posa') {     // si mette in posa sotto al riflettore
+      const chi = this.attore(ev.id);
+      Effetti.fai('inchino');
+      this.stanza.luci.lampo(chi.x, chi.petto.y, ASPETTO.luci.colpoForte, 'calda', 600);
+      this.stanza.effetto('fischio', chi.x, chi.petto.y);
+      return this.stanza.pausa(D.tempi.azione * 1.5);
+    }
     if (!ev.bersagli.length) {                // si carica: un lampo rosso e la stanza trema
       Effetti.fai('carica');
       const chi = this.attore(ev.id);
@@ -508,10 +517,12 @@ class Partita {
   ev_danno(ev) {
     const b = this.attore(ev.id), c = ASPETTO.colori;
     if (ev.riflesso || ev.schegge) this.colpo = { luce: 'fredda' };
+    if (ev.cerone) { this.colpo = { luce: 'rossa' }; this.stanza.effetto('cipria', b.x, b.y - 30); }
+    if (ev.ferita || ev.eco) this.colpo = { luce: ev.eco ? 'fredda' : 'rossa' };
     if (ev.fuoco) { this.colpo = { luce: 'rossa' }; this.stanza.effetto('fiammella', b.x, b.y - 18); }
     this.stanza.impatto(b, { ...this.colpo, forte: this.colpo.forte || ev.critico });
     if (ev.assorbito && !ev.valore) this.pannello.numero(b, this.t('ui.scudoPerso', ev), c.scudo);
-    else this.pannello.numero(b, `−${ev.valore}${ev.critico ? '!' : ''}`, ev.critico ? c.oro : ev.vero ? c.intesa : ev.riflesso ? c.scudo : ev.fuoco || ev.esplosione ? c.marchio : c.testo, ev.critico || this.colpo.forte);
+    else this.pannello.numero(b, `−${ev.valore}${ev.critico ? '!' : ''}`, ev.critico ? c.oro : ev.vero ? c.intesa : ev.riflesso || ev.eco ? c.scudo : ev.fuoco || ev.esplosione || ev.ferita || ev.cerone ? c.marchio : c.testo, ev.critico || this.colpo.forte);
     this.pannello.disegna();
     return this.stanza.pausa(D.tempi.danno);
   }
@@ -673,6 +684,32 @@ class Partita {
     this.colpo = { luce: 'fredda', forte: ev.esito === 'perfetta' };
     return this.stanza.pausa(D.tempi.stato);
   }
+  // Chi era in posa risponde: scatta verso chi l'ha colpito e lì si ferma, finché non si sa com'è andata la barra
+  async ev_contro(ev) {
+    this.dico(() => this.t('ui.contro', { chi: this.elenco(ev.da), altro: this.elenco(ev.chi) }));
+    const difeso = this.attore(ev.chi[0]);
+    await this.stanza.rientrano();
+    await Promise.all(ev.da.map((id, i) => {
+      const n = this.attore(id);
+      this.stanza.luci.lampo(n.x, n.petto.y, ASPETTO.luci.colpoForte, 'rossa', 500);
+      this.stanza.effetto('fischio', n.x, n.petto.y);
+      return n.vai(difeso.x + difeso.a.fianco + n.a.fianco + 14 + i * 26, difeso.y + 1 + i * 6, 260);
+    }));
+    return this.stanza.pausa(D.tempi.stato);
+  }
+  async ev_esitoContro(ev) {
+    this.dico(() => this.t({ perfetta: 'ui.controPerfetta', blocco: 'ui.controBlocco', fallita: 'ui.controFallita' }[ev.esito]));
+    this.colpo = { ...ASPETTO.mosse.contro, forte: ev.esito === 'fallita' };
+    await Promise.all(ev.da.map(id => this.attore(id).attacca()));
+    Effetti.fai('fendente');
+    for (const id of ev.esito === 'fallita' ? [] : ev.chi) {
+      const e = this.attore(id), perfetta = ev.esito === 'perfetta';
+      this.stanza.luci.lampo(e.x + 12, e.petto.y, ASPETTO.luci[perfetta ? 'colpoForte' : 'colpo'], 'fredda', 420);
+      this.stanza.effetto(perfetta ? 'scintille' : 'scudo', perfetta ? e.x + 18 : e.x, perfetta ? e.petto.y : e.y - 26);
+    }
+    if (ev.esito === 'fallita') this.stanza.scossa(6);
+    return this.stanza.pausa(D.tempi.stato);
+  }
   ev_rabbia(ev) {
     const b = this.attore(ev.id);
     this.dico(() => this.t('ui.rabbia', { chi: this.nome(ev.id) }));
@@ -698,6 +735,14 @@ class Partita {
   ev_stato() { this.scaldano(); this.pannello.disegna(); return this.stanza.pausa(D.tempi.stato); }
   ev_ritardo(ev) { return this.sposta(ev, 'ui.ritardato'); }
   ev_anticipo(ev) { return this.sposta(ev, 'ui.anticipato'); }
+  // Un turno anticipato dal party se lo prende chi dirige lo spettacolo
+  async ev_turnoRubato(ev) {
+    const n = this.attore(ev.id);
+    this.stanza.luci.lampo(n.x, n.petto.y, ASPETTO.luci.colpoForte, 'rossa', 700);
+    this.stanza.effetto('fischio', n.x, n.petto.y);
+    await this.sposta(ev, 'ui.turnoRubato');
+    return this.stanza.pausa(D.tempi.azione);
+  }
   // Il ritratto scorre lungo la barra fino al posto nuovo
   async sposta(ev, testo) {
     const prima = this.turni;

@@ -121,7 +121,8 @@ for (const [nome, stoffa, scura, segno] of [
   ['fucina', '#c8503a', '#983a30', ['hhhhh', 'hhhhh', '..h..', '..h..', '..h..']],
   ['arena', '#c8862e', '#94601f', ['..h..', '.hhh.', 'hhhhh', '.hhh.', '.h.h.']],
   ['castello', '#4f9ab4', '#38748c', ['..h..', '.h.h.', 'h.h.h', '.h.h.', '..h..']],
-  ['osservatorio', '#4a5cb0', '#33407c', ['.hhh.', 'hh...', 'h...h', 'hh...', '.hhh.']]]) {
+  ['osservatorio', '#4a5cb0', '#33407c', ['.hhh.', 'hh...', 'h...h', 'hh...', '.hhh.']],
+  ['teatro', '#a8283a', '#741a2c', ['hhhhh', 'h.h.h', 'hhhhh', 'h...h', '.hhh.']]]) {
   const s = new Tela(18, 32);
   s.pezzo(NERO, q => { q.poligono([[3, 4], [14, 4], [14, 29], [9, 24], [8, 24], [3, 29]], stoffa); q.rett(3, 4, 2, 23, scura); });
   s.pezzo(NERO, q => q.rett(1, 2, 16, 2, '#d8b484'));
@@ -240,4 +241,20 @@ for (const [n, [capelli, veste, calzoni, cappello]] of [['#6e4630', '#4f8fa8', '
     t.rett(x + 5, 10, 2, 24, NERO); t.rett(x, 23, 12, 1, NERO);
   }
   salva('piano-osservatorio', t);
+}
+// I piani del Teatro: intonaco crema, un sipario per finestra e la fila di lampadine sotto al cornicione
+{
+  const t = new Tela(112, 56), ROSSO = '#a8283a', SCURO = '#741a2c', ORO = '#f0c45a';
+  t.rett(6, 0, 100, 56, '#f0d8b4');
+  for (const [x, y] of [[20, 6], [54, 10], [88, 5], [22, 28], [56, 32], [90, 26]]) { t.rett(x, y, 5, 1, '#d8b88c'); t.rett(x + 2, y + 3, 4, 1, '#d8b88c'); }
+  t.rett(6, 0, 7, 56, '#c89c74'); t.rett(101, 0, 5, 56, '#fff4dc'); t.rett(5, 0, 1, 56, NERO); t.rett(106, 0, 1, 56, NERO);
+  t.pezzo(NERO, q => { q.rett(1, 46, 110, 9, ROSSO); q.rett(1, 46, 110, 2, ORO); q.rett(1, 53, 110, 2, SCURO); });
+  for (let x = 6; x < 108; x += 9) { t.rett(x, 50, 2, 2, '#fff6d0'); }
+  for (const x of [32, 68]) {
+    t.pezzo(NERO, q => { q.rett(x - 5, 6, 22, 31, ORO); q.ellisse(x + 5.5, 7, 8, 4, ORO); });
+    t.pezzo(NERO, q => q.rett(x - 2, 10, 16, 25, '#3a2030'));
+    t.poligono([[x - 2, 10], [x + 5, 10], [x + 1, 24], [x - 2, 34]], ROSSO); t.poligono([[x + 13, 10], [x + 6, 10], [x + 10, 24], [x + 13, 34]], ROSSO);
+    t.linea(x, 11, x - 1, 28, SCURO); t.linea(x + 11, 11, x + 12, 28, SCURO); t.rett(x - 2, 10, 16, 2, SCURO);
+  }
+  salva('piano-teatro', t);
 }

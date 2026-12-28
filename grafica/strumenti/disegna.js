@@ -1954,6 +1954,11 @@ const ICONE = [
   /* conto: un foglio strappato, con l'ultima riga in rosso */ ['.wwwwwwwwww..', '.wddddddddw..', '.wwwwwwwwww..', '.wdddddwddw..', '.wwwwwwwwww..', '.wddddwwddw..', '.wwwwwwwwww..', '.wrrrrrrrrw..', '.wrrrrrrrrw..', '.wwwwwwwwww..', '.wwwwwwwwww..', '.w.ww.ww.ww..', '.............'],
   /* musica */ ['.............', '....wwwwwwww.', '....wwwwwwww.', '....ww....ww.', '....ww....ww.', '....ww....ww.', '....ww....ww.', '....ww....ww.', '..wwww..wwww.', '.wwwww.wwwww.', '.wwwww.wwwww.', '..www...www..', '.............'],
   /* muto */ ['r............', '.r..dddddddd.', '..r.dddddddd.', '...rdd....dd.', '....rd....dd.', '....dr....dd.', '....ddr...dd.', '....dd.r..dd.', '..dddd..rddd.', '.ddddd.ddrdd.', '.ddddd.dddrd.', '..ddd...ddrr.', '............r'],
+  /* cerone: un vasetto di trucco con il piumino */ ['......rr.....', '.....rrrr....', '....rwwrrr...', '....rrrrrr...', '.....yyyy....', '......yy.....', '.wwwwwwwwwww.', '.wmmmmmmmmmw.', '.wwwwwwwwwww.', '..rrrrrrrrr..', '..ryyyyyyyr..', '..rrrrrrrrr..', '.............'],
+  /* posa: una maschera che ride */ ['.............', '.wwwwwwwwwww.', '.wwwwwwwwwwg.', '.wwkkwwwkkwg.', '.wkkkkwkkkkg.', '.wwwwwwwwwwg.', '.wrwwwwwwwrg.', '.wrkwwwwwkrg.', '..wkkkkkkkg..', '..wwkrrrkwg..', '...wwkkkwg...', '....wwwgg....', '.............'],
+  /* ferita: tre gocce */ ['......r......', '......r......', '.....rrr.....', '.....rrr.....', '....rwrrr....', '....rwrrr....', '....rrrrr....', '.r...rrr...r.', '.r.........r.', 'rrr.......rrr', 'rwr.......rwr', 'rrr.......rrr', '.............'],
+  /* eco: un colpo e il suo ripetersi */ ['.............', '...b.....b...', '..b..w.w..b..', '..b.w...w.b..', '.b..w.y.w..b.', '.b.w.yyy.w.b.', '.b.w.yyy.w.b.', '.b..w.y.w..b.', '..b.w...w.b..', '..b..w.w..b..', '...b.....b...', '.............', '.............'],
+  /* struccante: un panno che pulisce */ ['.............', '..y.......y..', '.yyy.....yyy.', '..y..www..y..', '....wwwwww...', '..wwwwwwwbw..', '.wwwbwwwwbww.', '.wwwwbwwbwww.', '.wwwwwbbwwwg.', '..wwwwwwwwg..', '...gwwwwgg...', '.....ggg.....', '.............'],
 ];
 // Scintille: due lame che si toccano, quando una parata è perfetta. Saldo: tre tagli rossi e la barra finale, quando arriva il conto
 striscia('scintille', 64, 64, [6, 14, 22, 27, 30].map((r, i) => t => {
@@ -1972,6 +1977,23 @@ striscia('saldo', 80, 80, [0, 1, 2, 3, 4, 5].map(i => t => {
     t.linea(x, y, x + dx * quanto, y + dy * quanto, i > 4 ? '#f0603c' : '#ffd0b0', resta);
   });
   if (i > 1 && i < 5) { t.linea(40, 6, 40, i === 2 ? 44 : 74, '#a82a34', 8); t.linea(40, 6, 40, i === 2 ? 44 : 74, '#ffffff', i === 4 ? 2 : 4); }
+}));
+
+// Teatro. Cipria: una nuvola che scende e si apre; sacco: quello di sabbia, che cade dalle quinte; fischio: le stelle di chi si è messo in posa
+striscia('cipria', 48, 64, [0, 1, 2, 3, 4].map(i => t => {
+  const y = [14, 28, 42, 48, 50][i], r = [5, 8, 11, 13, 12][i];
+  for (const [dx, dy, k] of [[-0.8, 0.1, 0.7], [0.8, 0, 0.75], [0, -0.4, 1]]) if (i < 4 || k < 1) t.ellisse(24 + dx * r, y + dy * r, r * k, r * k * 0.8, i > 2 ? '#e8a8b0' : '#f4bcc4');
+  if (i < 4) for (const [dx, dy, k] of [[-0.7, -0.1, 0.4], [0.2, -0.6, 0.55]]) t.ellisse(24 + dx * r, y + dy * r, r * k, r * k * 0.7, '#fff0ec');
+  for (let k = 0; k < 7; k++) t.rett(4 + (k * 17 + i * 5) % 40, Math.min(60, y + 4 + (k * 7) % 14), 2, 2, k % 2 ? '#ffffff' : '#f07a8c');
+}));
+striscia('sacco', 48, 64, [0, 1, 2, 3, 4].map(i => t => {
+  const y = [10, 26, 44, 48, 48][i];
+  if (i < 3) { t.rett(23, 0, 2, y - 6, '#8a6a44'); t.pezzo(NERO, q => { q.ellisse(24, y + 3, 9, 10, '#c8a870'); q.rett(20, y - 9, 8, 4, '#a4824c'); }); t.ellisse(21, y, 3, 4, '#ecd4a4'); t.rett(18, y + 8, 12, 2, '#8e2c40'); }
+  else for (let k = 0; k < 9; k++) { const a = Math.PI * (k + 0.5) / 9, r = i === 3 ? 16 : 21; t.rett(24 + Math.cos(a) * r, 56 - Math.sin(a) * r * 0.7, i === 3 ? 4 : 2, i === 3 ? 4 : 2, k % 2 ? '#ecd4a4' : '#c8a870'); }
+  if (i === 3) t.pezzo(NERO, q => q.ellisse(24, 55, 14, 5, '#c8a870'));
+}));
+striscia('fischio', 64, 64, [8, 15, 22, 26].map((r, i) => t => {
+  for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + 0.3, x = 32 + Math.cos(a) * r, y = 32 + Math.sin(a) * r, m = [5, 6, 5, 2][i]; t.poligono([[x, y - m], [x + m * 0.35, y - m * 0.35], [x + m, y], [x + m * 0.35, y + m * 0.35], [x, y + m], [x - m * 0.35, y + m * 0.35], [x - m, y], [x - m * 0.35, y - m * 0.35]], k % 2 ? '#ffffff' : '#ffe08a'); }
 }));
 
 Object.assign(COLORI, { p: '#7a5fe0', l: '#c4b4ff' });
