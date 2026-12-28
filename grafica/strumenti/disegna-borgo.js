@@ -132,6 +132,24 @@ const OGGETTI = {
     for (const [dx, c] of [[42, '#e07a6a'], [46, '#f0dcae'], [50, '#e07a6a'], [53, '#f0dcae']]) t.rett(x + dx, y - 9, 2, 2, c);
     t.pezzo(NERO, q => { q.rett(x + 4, y - 19, 9, 11, '#a4774a'); q.rett(x + 4, y - 19, 9, 1, '#cfa06a'); }); t.rett(x + 6, y - 14, 5, 3, '#f0e6cc'); t.rett(x + 6, y - 15, 2, 2, '#ffffff');   // l'insegna: un letto
   },
+  // Una tettoia aperta sul davanti, così si vedono il fuoco e l'incudine
+  forgia(t, x, y, l) {
+    const L = l * Q;
+    t.pezzo(NERO, q => { muroSassi(q, x + 2, y - 26, L - 4, 25, ['#7d829e', '#747995', '#868ba7'], '#4d516b'); });
+    t.pezzo(NERO, q => { q.rett(x + 5, y - 20, 16, 19, '#1c1420'); q.rett(x + 3, y - 4, 20, 3, '#5d617c'); });
+    t.poligono([[x + 7, y - 5], [x + 8, y - 13], [x + 11, y - 9], [x + 13, y - 17], [x + 16, y - 10], [x + 18, y - 13], [x + 19, y - 5]], '#e0482a');
+    t.poligono([[x + 9, y - 5], [x + 10, y - 9], [x + 13, y - 12], [x + 16, y - 8], [x + 17, y - 5]], '#ffb347');
+    t.rett(x + 11, y - 7, 4, 2, '#fff0a8');
+    t.pezzo(NERO, q => { q.rett(x + 28, y - 6, 8, 5, '#7a5638'); q.rett(x + 25, y - 11, 14, 4, '#8e93ae'); q.rett(x + 25, y - 11, 14, 1, '#dfe5ee'); q.rett(x + 29, y - 7, 6, 2, '#5d617c'); });   // l'incudine
+    for (const [dx, h] of [[27, 7], [32, 5], [37, 7]]) t.pezzo(NERO, q => { q.rett(x + dx, y - 21, 1, h, '#a4774a'); q.rett(x + dx - 1, y - 21, 3, 3, '#c0c5db'); });
+    t.pezzo(NERO, q => { q.rett(x + L - 5, y - 26, 3, 25, '#7a5638'); q.rett(x + 1, y - 26, 3, 25, '#7a5638'); });
+    t.pezzo(NERO, q => {
+      q.poligono([[x + 5, y - 44], [x + L - 6, y - 44], [x + L + 1, y - 24], [x - 2, y - 24]], '#6a5a7a');
+      for (let k = 5; k < 20; k += 5) { const s = Math.round(7 * k / 20); q.rett(x + 5 - s, y - 44 + k, L - 11 + s * 2, 1, '#473b56'); for (let i = k % 10 ? 3 : 7; i < L; i += 8) if (i > 6 - s && i < L - 7 + s) q.rett(x + i, y - 44 + k - 4, 1, 4, '#473b56'); }
+      q.rett(x + 5, y - 44, L - 11, 2, '#9484a8');
+    });
+    t.pezzo(NERO, q => { q.rett(x + 8, y - 54, 10, 18, '#8a8d9e'); q.rett(x + 8, y - 54, 10, 3, '#b3b8c8'); });
+  },
   bancarella(t, x, y, l) {
     const L = l * Q;
     t.pezzo(NERO, q => { q.rett(x + 2, y - 30, 2, 28, '#7a5638'); q.rett(x + L - 4, y - 30, 2, 28, '#7a5638'); q.rett(x + 1, y - 13, L - 2, 12, '#a4774a'); q.rett(x + 1, y - 13, L - 2, 2, '#d8b484'); for (let i = 9; i < L - 4; i += 10) q.rett(x + i, y - 10, 1, 8, '#7a5638'); });
@@ -253,6 +271,8 @@ const GENTE = {
   viaggiatrice: { pelle: '#a8704a', capelli: '#2c2430', luce: '#4c4054', veste: '#3fa0b0', ombra: '#24707e', gambe: '#24707e', cinta: '#f4a05a', lunghi: true, gonna: true, fascia: '#f4a05a' },
   guida:        { pelle: '#edbb92', capelli: '#c8a05a', luce: '#e8c884', veste: '#d8583f', ombra: '#98372a', gambe: '#3b3a50', cinta: '#ffffff', berretto: '#d8583f' },
   cliente:      { pelle: '#d99e74', capelli: '#8a8d9e', luce: '#b3b8c8', veste: '#7a4a9a', ombra: '#54306e', gambe: '#3a3444', cinta: '#e0b050', baffi: '#8a8d9e', cappello: '#54306e' },
+  // Riapre dopo l'Arena
+  fabbro:       { pelle: '#8a5a3c', capelli: '#2c2430', luce: '#4c4054', veste: '#c4b49a', ombra: '#94846a', gambe: '#3b3a50', cinta: '#6b4428', barba: '#6e5f66', calvo: true, grembiule: '#6b4428' },
 };
 function passante(s, lato, passo) {
   const t = new Tela(16, 24), giu = (passo ? 1 : 0) + (s.piccola ? 4 : 0), alto = s.piccola ? 5 : 7, y0 = 2 + giu, b = y0 + 11, fine = 23;

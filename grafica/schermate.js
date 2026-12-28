@@ -346,6 +346,20 @@ class Schermate extends Phaser.Scene {
       }
     });
   }
+  fabbro(f, p) {
+    const pr = p.progressi, massimo = D.forgia.livelli.length;
+    this.pagina(this.v('fabbro'), () => {
+      f.colonne(this.presenti().map(eroe => () => {
+        const livello = pr.tempra[eroe], prossima = R.prossimaTempra(pr, eroe), manca = prossima ? prossima.prezzo - pr.oro : 0;
+        const dice = l => this.v('critico', R.criticoDi(pr, eroe, l));
+        this.intestazione(f, eroe);
+        f.carta({ titolo: this.v('tempra'), righe: [this.v('livello', { livello, massimo }), this.v('ora', { effetti: dice(livello) }), ...(prossima ? [this.v('prossimo', { effetti: dice(livello + 1) })] : [])],
+          spenta: manca > 0, fatta: !prossima, stato: !prossima ? this.v('preso') : manca > 0 ? this.v('manca', { prezzo: prossima.prezzo, manca }) : this.v('compra', prossima),
+          azione: () => { if (R.tempra(pr, eroe)) { p.salva(); this.rifai(); } } });
+      }));
+      f.paragrafo(this.v('fabbroNota', { ulti: p.t('ulti.fuocoIncrociato.nome') }));
+    });
+  }
   // Il livello del party, dalla prima regione in cui si sale
   rigaLivello(f) {
     const pr = this.partita.progressi, livello = R.livelloParty(pr), manca = R.mancaLivello(pr);
