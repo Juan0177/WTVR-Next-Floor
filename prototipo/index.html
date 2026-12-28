@@ -3235,7 +3235,7 @@ const Regole = creaRegole(DATI);
   .colonne h4 { margin: 16px 0 0; font-size: .95rem; color: var(--tenue); font-weight: 400; }
   .colonne .carta[aria-pressed="true"] { background: #4a3d1c; }
   .colonne .carta[aria-pressed="false"] { border-color: var(--bordo); }
-  /* Skill tree: una tab per ramo, i nodi uno sotto l'altro uniti da una linea. Il quadretto dice che c'è qualcosa da sbloccare */
+  /* Le tab di skill tree e negozio. Il quadretto dice che c'è qualcosa da sbloccare o da comprare. Nello skill tree i nodi stanno uno sotto l'altro, uniti da una linea */
   .schede { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
   .schede .comando { flex: 1 1 auto; min-height: 48px; }
   .schede .comando[aria-pressed="true"] { background: #4a3d1c; border-color: var(--punto); color: var(--testo); }
@@ -4301,10 +4301,11 @@ const Interfaccia = (() => {
     return c;
   }
 
-  // Chi ha una colonna nel negozio e nell'equipaggiamento
+  // Chi ha una tab nel negozio e una colonna dal fabbro e nell'equipaggiamento
   const presenti = () => Object.keys(DATI.personaggi).filter(id => Regole.disponibile(progressi, id));
   const colonnePer = quante => crea('div', 'colonne' + ({ 2: ' due', 4: ' quattro', 5: ' cinque' }[quante] || ''));
   let ramoAperto;                             // la tab aperta nello skill tree
+  let clienteAperto;                          // la tab aperta nel negozio
   let regioneScelta;                          // dove si riparte dal piano 1, in attesa di conferma
   let battuta = 0;                            // a che punto è la scena
 
@@ -4353,31 +4354,34 @@ const Interfaccia = (() => {
     },
 
     negozio() {
-      const colonne = colonnePer(presenti().length), presi = Regole.uniciPresi(progressi);
+      const schede = crea('div', 'schede'), colonna = crea('div', 'colonne'), presi = Regole.uniciPresi(progressi);
+      const inVendita = eroe => Object.keys(DATI.gear).filter(id => DATI.gear[id].per === eroe && !(DATI.gear[id].unico && (!progressi.gear[id] || DATI.gear[id].livelli.length < 2)));   // i pezzi unici trovati si rinforzano
+      if (!presenti().includes(clienteAperto)) clienteAperto = presenti()[0];
       const unici = Regole.regioniAperte(progressi).map(id => [id, Regole.uniciDi(id)]).map(([id, suoi]) =>
         crea('p', '', v('unici', { capo: t(`regioni.${id}.capo`), numero: suoi.length, trovati: suoi.filter(x => presi.includes(x)).length })));
       for (const eroe of presenti()) {
-        const colonna = crea('section');
-        colonna.append(crea('h3', '', nomeEroe(eroe)));
-        for (const [id, g] of Object.entries(DATI.gear)) {
-          if (g.per !== eroe || (g.unico && (!progressi.gear[id] || g.livelli.length < 2))) continue;   // i pezzi unici trovati si rinforzano
-          const livello = progressi.gear[id], massimo = Regole.livelloMassimo(progressi, id), prossimo = Regole.prossimoLivello(progressi, id), nuovo = Regole.livelloInVendita(progressi, id);
-          const manca = prossimo ? prossimo.prezzo - progressi.oro : 0, testi = [];
-          if (massimo > 1) testi.push(v('livello', { livello, massimo }));
-          if (livello || g.iniziale) testi.push(v('ora', { effetti: effetti(id, livello) }));
-          if (prossimo) {
-            testi.push(g.iniziale || livello ? v('prossimo', { effetti: effetti(id, nuovo) }) : effetti(id, nuovo));
-            // il risultato vero su chi lo indossa, con tutto il resto addosso
-            testi.push(anteprimaGear(id, nuovo));
-          }
-          if (!g.iniziale) testi.push(v('daMettere', { base: t('gear.' + Regole.gearIniziale(eroe, g.slot)) }));
-          colonna.append(cartaLuogo('compra-' + id, `${t('gear.' + id)} (${t('slot.' + g.slot)})`, testi,
-            !prossimo ? v(massimo > 1 ? 'preso' : 'posseduto') : manca > 0 ? v('manca', { prezzo: prossimo.prezzo, manca }) : v('compra', prossimo),
-            () => { if (Regole.compra(progressi, id)) { salva(); aggiornaLuogo('compra-' + id); } }, { spenta: manca > 0, fatta: !prossimo }));
-        }
-        colonne.append(colonna);
+        const scheda = pulsante('cliente-' + eroe, nomeEroe(eroe), () => { clienteAperto = eroe; aggiornaLuogo('cliente-' + eroe); });
+        scheda.setAttribute('aria-pressed', eroe === clienteAperto);
+        scheda.classList.toggle('pronta', inVendita(eroe).some(id => Regole.prossimoLivello(progressi, id)?.prezzo <= progressi.oro));
+        schede.append(scheda);
       }
-      apriLuogo(v('negozio'), valute(), colonne, ...unici, tornaIndietro());
+      for (const id of inVendita(clienteAperto)) {
+        const g = DATI.gear[id], eroe = g.per;
+        const livello = progressi.gear[id], massimo = Regole.livelloMassimo(progressi, id), prossimo = Regole.prossimoLivello(progressi, id), nuovo = Regole.livelloInVendita(progressi, id);
+        const manca = prossimo ? prossimo.prezzo - progressi.oro : 0, testi = [];
+        if (massimo > 1) testi.push(v('livello', { livello, massimo }));
+        if (livello || g.iniziale) testi.push(v('ora', { effetti: effetti(id, livello) }));
+        if (prossimo) {
+          testi.push(g.iniziale || livello ? v('prossimo', { effetti: effetti(id, nuovo) }) : effetti(id, nuovo));
+          // il risultato vero su chi lo indossa, con tutto il resto addosso
+          testi.push(anteprimaGear(id, nuovo));
+        }
+        if (!g.iniziale) testi.push(v('daMettere', { base: t('gear.' + Regole.gearIniziale(eroe, g.slot)) }));
+        colonna.append(cartaLuogo('compra-' + id, `${t('gear.' + id)} (${t('slot.' + g.slot)})`, testi,
+          !prossimo ? v(massimo > 1 ? 'preso' : 'posseduto') : manca > 0 ? v('manca', { prezzo: prossimo.prezzo, manca }) : v('compra', prossimo),
+          () => { if (Regole.compra(progressi, id)) { salva(); aggiornaLuogo('compra-' + id); } }, { spenta: manca > 0, fatta: !prossimo }));
+      }
+      apriLuogo(v('negozio'), valute(), schede, colonna, ...unici, tornaIndietro());
     },
 
     fabbro() {
