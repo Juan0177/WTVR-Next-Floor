@@ -37,7 +37,7 @@ const Glossario = {
   // Quanto vale una brace: nella run in corso se il Fuochista c'è, altrimenti con il gear che ha adesso
   braci(p) {
     const s = R.inCorso(p.stato) && p.stato.eroi.some(e => e.id === 'fuochista') ? p.stato : R.runDiProva(p.progressi, 'fuochista'), { dannoBrace, massimoBraci } = R.valoriBraci(s);
-    return { dannoBrace, massimoBraci, percentoFiacca: Math.round(D.generali.braci.fiacca * 100) };
+    return { dannoBrace, massimoBraci, ...Object.fromEntries(['fiacca', 'fiaccaTutti', 'fiaccaForti'].map(k => [k, Math.round(D.generali.braci[k] * 100)])) };
   },
   // { nome, testo } di una parola
   spiega(id, p) {

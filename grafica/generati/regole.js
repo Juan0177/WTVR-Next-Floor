@@ -58,8 +58,9 @@ const DATI = {
     // Chi ha "rinasce": se una mossa lo lascia vivo sotto questa parte di vita, si cura fino ad "a"
     rinascita: { sotto: 0.2, a: 0.4 },
     // Braci: danni nel tempo. A inizio turno il nemico subisce "molt" x attacco del Fuochista per ognuna, poi una si spegne. Non fanno critico e non rompono il vetro:
-    // la probabilità di critico del Fuochista le rafforza, quanto farebbero in media i suoi critici. fiacca: danno in meno di chi ne ha addosso, per ognuna
-    braci: { massimo: 6, molt: 0.4, fiacca: 0.05 },
+    // la probabilità di critico del Fuochista le rafforza, quanto farebbero in media i suoi critici. Per ognuna chi le ha addosso fa meno danno: fiacca nei colpi normali, fiaccaTutti
+    // in quelli contro tutto il party, fiaccaForti in quelli singoli da "colpoForte" x attacco in su. Con un tank in piedi i colpi forti restano interi
+    braci: { massimo: 6, molt: 0.25, fiacca: 0.06, fiaccaTutti: 0.1, fiaccaForti: 0.14, colpoForte: 1.5 },
     // ovazione: al massimo il party riceve punti ed energia, poi il favore torna a "resta"
     favore: { massimo: 3, danno: 0.06, nemici: 0.08, combo: 1, uccisione: 1, ulti: 2, ultiPropria: 1, ripete: -1, acclama: -1, caduta: -2,
               ovazione: { punti: 1, energia: 20, resta: 1 } },
@@ -104,16 +105,16 @@ const DATI = {
     benedizione: { costo: 1, bersaglio: 'alleato', altrui: true, benedice: 0.5 },                 // altrui: non su di sé
 
     pugno:        { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.8 },
-    provocazione: { costo: 1, bersaglio: 'alleato', soloSe: true, provoca: true },                  // fino al suo prossimo turno i colpi a bersaglio singolo vanno su di lui
+    provocazione: { costo: 1, bersaglio: 'alleato', soloSe: true, provoca: true, riduce: 0.5 },     // fino al suo prossimo turno i colpi a bersaglio singolo vanno su di lui, e ogni colpo gli fa questa parte di danno in meno
     granito:      { costo: 1, bersaglio: 'alleato', soloSe: true, para: 0.7, colpi: 3 },            // para: parte del colpo che non subisce e che torna a chi attacca
 
     doppiaLama:   { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.9 },
     unoDue:       { costo: 1, bersaglio: 'nemico', molt: 1.4, insieme: 1, insiemeSenza: 0.5 },      // insieme: subito dopo colpisce anche il tank, con questa parte del suo attacco base; senza tank lo fa John, con insiemeSenza
     agguato:      { costo: 1, bersaglio: 'alleato', soloSe: true, apposta: 2, smorza: 0.5 },        // apposta: i suoi prossimi attacchi fuori turno sono critici sicuri. smorza: parte tolta al colpo a cui risponde, per tutti quelli che lo prendono
 
-    palata:       { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.6, braci: 1 },              // braci: quante ne accende su ogni bersaglio
+    palata:       { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.4, braci: 1 },              // braci: quante ne accende su ogni bersaglio
     spargiBraci:  { costo: 1, bersaglio: 'tutti', braci: 2 },                                       // non colpisce: il vetro non rimanda schegge
-    fiammata:     { costo: 1, bersaglio: 'nemico', molt: 0.6, soffia: 1.5 },                        // soffia: le braci bruciano subito, con il danno moltiplicato così, e non si spengono
+    fiammata:     { costo: 1, bersaglio: 'nemico', molt: 0.4, soffia: 1.5 },                        // soffia: le braci bruciano subito, con il danno moltiplicato così, e non si spengono
   },
 
   // Guardia e Copertura scattano da sole una volta, poi si ricaricano all'inizio del turno di chi le possiede.
@@ -141,7 +142,7 @@ const DATI = {
     alba:  { di: 'chierica', energia: 100, bersaglio: 'party', curaParte: 0.2, benediceCoppia: true },   // curaParte: della vita massima di ognuno
     frana: { di: 'pietra', energia: 100, bersaglio: 'tutti', molt: 2.5, sbilancia: true, provoca: true },
     toccaAMe: { di: 'gladiatrice', energia: 100, bersaglio: 'se', raffica: 4, moltRaffica: 1 },   // raffica: per tante mosse degli altri che colpiscono, colpisce anche lei
-    divampa: { di: 'fuochista', energia: 100, bersaglio: 'tutti', molt: 0.8, braci: 3, soffia: 1 },   // le braci nuove bruciano subito insieme alle altre
+    divampa: { di: 'fuochista', energia: 100, bersaglio: 'tutti', molt: 0.5, braci: 3, soffia: 1 },   // le braci nuove bruciano subito insieme alle altre
   },
 
   // schema: azioni ripetute in ordine, una per turno.
@@ -683,7 +684,7 @@ const DATI = {
     lastra:     { slot: 'armatura', per: 'pietra', iniziale: true, livelli: [{ prezzo: 50, vita: 15 }, { prezzo: 110, vita: 35 }, { prezzo: 130, vita: 46, dopo: 'cripta' }, { prezzo: 200, vita: 145, dopo: 'fucina' }, { prezzo: 280, vita: 190, dopo: 'castello' }] },
     gemelle:    { slot: 'arma',     per: 'gladiatrice', iniziale: true, livelli: [{ prezzo: 60, attacco: 2 }, { prezzo: 130, attacco: 4 }, { prezzo: 160, attacco: 27, dopo: 'cripta' }, { prezzo: 240, attacco: 76, dopo: 'fucina' }, { prezzo: 340, attacco: 189, dopo: 'castello' }] },
     cuoio:      { slot: 'armatura', per: 'gladiatrice', iniziale: true, livelli: [{ prezzo: 50, vita: 11 }, { prezzo: 110, vita: 27 }, { prezzo: 130, vita: 38, dopo: 'cripta' }, { prezzo: 200, vita: 114, dopo: 'fucina' }, { prezzo: 280, vita: 153, dopo: 'castello' }] },
-    pala:       { slot: 'arma',     per: 'fuochista', iniziale: true, livelli: [{ prezzo: 60, attacco: 2 }, { prezzo: 130, attacco: 4 }, { prezzo: 160, attacco: 24, dopo: 'cripta' }, { prezzo: 240, attacco: 68, dopo: 'fucina' }, { prezzo: 340, attacco: 169, dopo: 'castello' }] },
+    pala:       { slot: 'arma',     per: 'fuochista', iniziale: true, livelli: [{ prezzo: 60, attacco: 2 }, { prezzo: 130, attacco: 4 }, { prezzo: 160, attacco: 30, dopo: 'cripta' }, { prezzo: 240, attacco: 40, dopo: 'fucina' }, { prezzo: 340, attacco: 100, dopo: 'castello' }] },
     grembiule:  { slot: 'armatura', per: 'fuochista', iniziale: true, livelli: [{ prezzo: 50, vita: 10 }, { prezzo: 110, vita: 25 }, { prezzo: 130, vita: 35, dopo: 'cripta' }, { prezzo: 200, vita: 108, dopo: 'fucina' }, { prezzo: 280, vita: 143, dopo: 'castello' }] },
     cannone:    { slot: 'arma',     per: 'lui', livelli: [{ prezzo: 140, moltAttacco: 2, moltVita: 0.6 }, { prezzo: 160, attacco: 27, moltAttacco: 2, moltVita: 0.6, dopo: 'cripta' }, { prezzo: 240, attacco: 76, moltAttacco: 2, moltVita: 0.6, dopo: 'fucina' }, { prezzo: 340, attacco: 190, moltAttacco: 2, moltVita: 0.6, dopo: 'castello' }] },
     zannaRe:    { slot: 'arma',     per: 'lui', unico: 'cripta', livelli: [{ attacco: 4, energiaBase: 6 }, { prezzo: 160, attacco: 24, energiaBase: 6, dopo: 'cripta' }, { prezzo: 240, attacco: 70, energiaBase: 6, dopo: 'fucina' }, { prezzo: 340, attacco: 175, energiaBase: 6, dopo: 'castello' }] },
@@ -700,13 +701,13 @@ const DATI = {
     vesteRosone:     { slot: 'armatura', per: 'chierica', unico: 'castello', livelli: [{ vita: 83, scudoMassimo: 25, critico: 10 }, { prezzo: 280, vita: 109, scudoMassimo: 47, critico: 10, dopo: 'castello' }] },
     pugniSpecchio:   { slot: 'arma',     per: 'pietra', unico: 'castello', livelli: [{ attacco: 42, riflesso: 20, critico: 10 }, { prezzo: 340, attacco: 102, riflesso: 25, critico: 10, dopo: 'castello' }] },
     gemelleSchegge:  { slot: 'arma',     per: 'gladiatrice', unico: 'castello', livelli: [{ attacco: 76, critDanno: 25 }, { prezzo: 340, attacco: 189, critDanno: 25, dopo: 'castello' }] },
-    palaCristallo:   { slot: 'arma',     per: 'fuochista', unico: 'castello', livelli: [{ attacco: 68, critico: 10 }, { prezzo: 340, attacco: 169, critico: 10, dopo: 'castello' }] },
+    palaCristallo:   { slot: 'arma',     per: 'fuochista', unico: 'castello', livelli: [{ attacco: 40, critico: 10 }, { prezzo: 340, attacco: 100, critico: 10, dopo: 'castello' }] },
     lamaMeridiana:   { slot: 'arma',     per: 'lui', unico: 'osservatorio', livelli: [{ attacco: 190, colpiForti: 10 }] },
     arcoMeteora:     { slot: 'arma',     per: 'lei', unico: 'osservatorio', livelli: [{ attacco: 144, colpiForti: 10 }] },
     mantoStellato:   { slot: 'armatura', per: 'chierica', unico: 'osservatorio', livelli: [{ vita: 109, scudoMassimo: 60 }] },
     quadrante:       { slot: 'armatura', per: 'pietra', unico: 'osservatorio', livelli: [{ vita: 190, riflesso: 15 }] },
     lancette:        { slot: 'arma',     per: 'gladiatrice', unico: 'osservatorio', livelli: [{ attacco: 189, colpiForti: 15 }] },
-    palaCometa:      { slot: 'arma',     per: 'fuochista', unico: 'osservatorio', livelli: [{ attacco: 169, colpiForti: 10 }] },
+    palaCometa:      { slot: 'arma',     per: 'fuochista', unico: 'osservatorio', livelli: [{ attacco: 100, colpiForti: 10 }] },
   },
 
   // Tempra: resta al personaggio, qualunque arma impugni, e si compra un livello alla volta. dopo: la regione da finire perché il fabbro riapra
@@ -838,8 +839,8 @@ const TESTI = {
                        testoNodo: 'An ally\'s next {colpi} moves or ultimates deal +{percento}% damage.',
                        testoAnticipo: 'An ally acts right after her, with +{percento}% damage on the next {colpi} moves or ultimates.' },
       pugno:         { nome: 'Fist', testo: '{danno} damage.', testoNodo: '{danno} damage. Delays its turn a little.' },
-      provocazione:  { nome: 'Taunt', testo: 'Until his next turn, single-target hits go to him.',
-                       testoNodo: 'Until his next turn, single-target hits go to him. Granite +{colpi}.' },
+      provocazione:  { nome: 'Taunt', testo: 'Until his next turn, single-target hits go to him and he takes {percentoRiduce}% less damage.',
+                       testoNodo: 'Until his next turn, single-target hits go to him and he takes {percentoRiduce}% less damage. Granite +{colpi}.' },
       granito:       { nome: 'Granite', testo: 'Next {colpi} hits on him: {percento}% goes back to the attacker, he takes the rest.',
                        testoNodo: 'Next {colpi} hits on him: {percento}% goes back to the attacker, he takes the rest.' },
       doppiaLama:    { nome: 'Twin Blades', testo: '{danno} damage.' },
@@ -871,7 +872,7 @@ const TESTI = {
             schiena:  { nome: 'Back to Back', breve: 'Back to Back', testo: 'The next {colpi} hits on each of you two deal {percento}% less, and each time you both strike back: {danno} damage.' },
             adesso:   { nome: 'Now or Never', testo: '{lui} and {lei} act right away, before anyone else. Sync stays.' },
             alba:  { nome: 'Daybreak', testo: 'Heals everyone for {percento}% of their full health and blesses {lui} and {lei}.' },
-            frana: { nome: 'Landslide', testo: '{danno} damage to all enemies and staggers them. Until his turn, single-target hits go to him.' },
+            frana: { nome: 'Landslide', testo: '{danno} damage to all, and staggers them. Until his turn he draws single hits and takes {percentoRiduce}% less damage.' },
             toccaAMe: { nome: 'My Turn', testo: 'The next {colpi} times an ally\'s move hits, she strikes too: {danno} damage each.' },
             divampa: { nome: 'Wildfire', testo: '{danno} damage and {braci} embers to all enemies, and all their embers burn right now.' } },
     nemici: {                                 // breve: nome nella barra dei turni sugli schermi stretti
@@ -1212,8 +1213,8 @@ const TESTI = {
                        testoNodo: 'Un alleato: +{percento}% danni alle prossime {colpi} mosse o ulti.',
                        testoAnticipo: 'Un alleato agisce subito dopo di lei, con +{percento}% danni alle prossime {colpi} mosse o ulti.' },
       pugno:         { nome: 'Pugno', testo: '{danno} danni.', testoNodo: '{danno} danni. Ritarda un po\' il suo turno.' },
-      provocazione:  { nome: 'Provocazione', testo: 'Fino al suo prossimo turno i colpi a bersaglio singolo vanno su di lui.',
-                       testoNodo: 'Fino al suo prossimo turno i colpi singoli vanno su di lui. Granito +{colpi}.' },
+      provocazione:  { nome: 'Provocazione', testo: 'Fino al suo prossimo turno i colpi a bersaglio singolo vanno su di lui e subisce il {percentoRiduce}% di danni in meno.',
+                       testoNodo: 'Fino al suo prossimo turno i colpi singoli vanno su di lui e subisce il {percentoRiduce}% di danni in meno. Granito +{colpi}.' },
       granito:       { nome: 'Granito', testo: 'Prossimi {colpi} colpi su di lui: il {percento}% torna a chi attacca, lui subisce il resto.',
                        testoNodo: 'Prossimi {colpi} colpi su di lui: il {percento}% torna a chi attacca, lui subisce il resto.' },
       doppiaLama:    { nome: 'Doppia lama', testo: '{danno} danni.' },
@@ -1244,7 +1245,7 @@ const TESTI = {
             schiena:  { nome: 'Schiena contro schiena', breve: 'Schiena', testo: 'I prossimi {colpi} colpi su ognuno di voi due fanno il {percento}% in meno, e ogni volta rispondete insieme: {danno} danni.' },
             adesso:   { nome: 'Ora o mai più', testo: '{lui} e {lei} agiscono subito, prima di tutti gli altri. L\'Intesa resta.' },
             alba:  { nome: 'Alba', testo: 'Cura tutti del {percento}% della loro vita massima e benedice {lui} e {lei}.' },
-            frana: { nome: 'Frana', testo: '{danno} danni a tutti i nemici e li sbilancia. Fino al suo turno i colpi singoli vanno su di lui.' },
+            frana: { nome: 'Frana', testo: '{danno} danni a tutti e li sbilancia. Fino al suo turno attira i colpi singoli e subisce il {percentoRiduce}% in meno.' },
             toccaAMe: { nome: 'Tocca a me', testo: 'Le prossime {colpi} volte che la mossa di un alleato colpisce, colpisce anche lei: {danno} danni ognuna.' },
             divampa: { nome: 'Divampa', testo: '{danno} danni e {braci} braci a tutti i nemici, e tutte le loro braci bruciano subito.' } },
     nemici: {
@@ -1836,7 +1837,7 @@ function creaRegole(D) {
   function creaNemico(s, tipo, evocato = false) {
     const d = D.nemici[tipo], p = gruppo(s);
     const numeroUguali = s.nemici.filter(n => n.tipo === tipo).length;
-    const ripetuto = evocato || p.nemici.filter(t => t === tipo).length > 1;
+    const ripetuto = (evocato && !d.capo) || p.nemici.filter(t => t === tipo).length > 1;
     const pv = Math.round(d.vita * p.vita);
     const n = {
       id: 'n' + (++s.contatore), tipo, lato: 'nemici', evocato,
@@ -2572,18 +2573,23 @@ function creaRegole(D) {
     const sotto = Math.max(0, -s.favore) * (ha(s, 'facciaTosta') ? valore(s, 'facciaTosta').molt : 1);
     return a.pubblico ? 1 + a.pubblico * (sotto - Math.max(0, s.favore)) : 1 + F.nemici * sotto;
   }
+  // Quanto le braci indeboliscono un colpo. Con un tank in piedi quelli forti restano interi: tocca a lui prenderli
+  function fiacca(s, n, a) {
+    const B = G.braci, forte = a.molt >= B.colpoForte;
+    return n.braci * (a.tutti ? B.fiaccaTutti : !forte ? B.fiacca : diRuolo(s, 'tank')?.pv > 0 ? 0 : B.fiaccaForti);
+  }
   // tempo: quando arriverà il colpo
   const dannoNemico = (s, n, a, b, protegge, tempo) =>
-    Math.round(n.attacco * a.molt * (1 + (a.rotte || 0) * (lastreMassime(n) - n.lastre)) * umore(s, a) * furia(s, tempo) * (1 - n.braci * G.braci.fiacca) * (1 + n.calore * G.caloreDanno * (ha(s, 'tempra') ? valore(s, 'tempra').molt : 1)) * (protegge && ha(s, 'baluardo') ? valore(s, 'baluardo').molt : 1) *
+    Math.round(n.attacco * a.molt * (1 + (a.rotte || 0) * (lastreMassime(n) - n.lastre)) * umore(s, a) * furia(s, tempo) * (1 - fiacca(s, n, a)) * (1 + n.calore * G.caloreDanno * (ha(s, 'tempra') ? valore(s, 'tempra').molt : 1)) * (protegge && ha(s, 'baluardo') ? valore(s, 'baluardo').molt : 1) *
       (ha(s, 'vetro') && protagonista(b) ? valore(s, 'vetro').subiti : 1));
 
   // La ulti Schiena contro schiena alleggerisce il colpo. Un colpo contro chi ha Granito si divide: una parte la subisce, il resto torna a chi attacca. Senza Granito riflette solo Spigoli
   function impatto(s, b, pieno) {
     if (b.schiena) return { danno: Math.round(pieno * D.ulti.schiena.parte), riflesso: 0 };
     if (D.personaggi[b.id].passiva !== 'spigoli') return { danno: pieno, riflesso: 0 };
-    const danno = b.granito ? Math.round(pieno * (1 - D.skill.granito.para)) : pieno;
-    if (!b.granito) return { danno, riflesso: Math.round(pieno * percentoSpigoli(b) / 100) };
-    return { danno, rompe: haNodo(s, 'granitoRompe'), riflesso: Math.round((pieno - danno) * (1 + nodo(s, 'granitoRompe', 'danno', 0))) };
+    const danno = b.granito ? Math.round(pieno * (1 - D.skill.granito.para)) : pieno, subito = b.provoca ? Math.round(danno * (1 - D.skill.provocazione.riduce)) : danno;
+    if (!b.granito) return { danno: subito, riflesso: Math.round(pieno * percentoSpigoli(b) / 100) };
+    return { danno: subito, rompe: haNodo(s, 'granitoRompe'), riflesso: Math.round((pieno - danno) * (1 + nodo(s, 'granitoRompe', 'danno', 0))) };
   }
   const percentoSpigoli = b => D.passive.spigoli.percento + b.riflesso;
 
@@ -2647,7 +2653,7 @@ function creaRegole(D) {
         const dopo = azioneDi(finto, n, n.turni + 1), quando = s.tempo + n.attesa + intervallo(n);
         const provoca = provocatore(finto), ancora = provoca && n.attesa + intervallo(n) < provoca.attesa - EPS;   // il colpo arriva prima che smetta di provocare
         const colpi = (dopo.tutti ? tutti : [miraAttuale(finto, n, ancora ? provoca : null)]).map(b => {
-          const { danno } = impatto(s, b, dannoNemico(finto, { ...n, calore: calore[n.id], braci: Math.max(0, resta - 1) }, dopo, b, false, quando));
+          const { danno } = impatto(s, ancora ? b : { ...b, provoca: 0 }, dannoNemico(finto, { ...n, calore: calore[n.id], braci: Math.max(0, resta - 1) }, dopo, b, false, quando));
           return { id: b.id, danno, assorbito: 0, cade: !secondaVita && danno >= b.pv + b.scudo };
         });
         const { danno: dannoDopo, ...resto } = riassumi(colpi, { tipo: 'carica', azione: a.id, tutti: !!dopo.tutti, pubblico: !!dopo.pubblico });
@@ -2662,7 +2668,7 @@ function creaRegole(D) {
           const { assorbito, perso, pv } = colpito(s, b, danno);
           const colpo = { id: b.id, danno: perso, assorbito, riflesso: pv > 0 || secondaVita ? riflesso : 0, cade: !bruciato && pv <= 0 && !secondaVita };
           if (bruciato) return colpo;
-          if (fila && pv > 0) colpo.posti = Math.abs(postiPersi(fila, b.id, u => u.attesa + (u.id === b.id ? a.ritarda : 0)));   // di quanti posti indietreggia
+          if (fila && (pv > 0 || secondaVita)) colpo.posti = Math.abs(postiPersi(fila, b.id, u => u.attesa + (u.id === b.id ? a.ritarda : 0)));   // di quanti posti indietreggia
           Object.assign(b, { pv, scudo: b.scudo - assorbito, granito: Math.max(0, b.granito - 1), schiena: Math.max(0, b.schiena - 1), attesa: b.attesa + (a.ritarda || 0) });
           if (pv <= 0 && secondaVita) {
             secondaVita = false;
@@ -2857,7 +2863,7 @@ function creaRegole(D) {
     if (D.personaggi[eroe.id].ruolo === 'tank') {
       const previste = previsioni(s), arrivano = Object.entries(previste).filter(([id, i]) => i.tipo === 'colpo' && !i.tutti && unita(s, id).attesa < intervallo(eroe));
       const altrui = arrivano.filter(([, i]) => i.bersaglio !== eroe.id), rischia = altrui.some(([, i]) => i.cade);
-      const totale = arrivano.reduce((t, [, i]) => t + i.danno + i.assorbito, 0), regge = eroe.pv + eroe.scudo > totale * (eroe.granito ? 0.6 : 1);
+      const totale = arrivano.reduce((t, [, i]) => t + i.danno + i.assorbito, 0), regge = eroe.pv + eroe.scudo > totale * (eroe.granito ? 0.6 : 1) * (1 - D.skill.provocazione.riduce);
       if (rischia && regge && puo('provocazione')) return usa('provocazione', eroe);
       if (conclude(base)) return usa(base, conclude(base));
       const forte = arrivano.some(([, i]) => i.danno + i.assorbito > eroe.pvMax * 0.3);   // un colpo così lo si aspetta già di pietra
@@ -2948,12 +2954,13 @@ function creaRegole(D) {
   }
 
   // --- Numeri da mostrare nelle descrizioni ----------------------------
+  const percentoRiduce = Math.round(D.skill.provocazione.riduce * 100);
   function valoriSkill(s, idEroe, idSkill) {
     const k = D.skill[idSkill], eroe = unita(s, idEroe);
     return { ...G, ...k, ...Object.assign({}, ...s.nodi.filter(n => D.nodi[n].cambia === idSkill).map(valoriNodo)), danno: Math.round(dannoSkill(s, eroe, idSkill)),
              percento: Math.round((k.benedice ? benedice(s) : 0) * 100), percentoSoglia: Math.round((k.soglia || 0) * 100), ...(idSkill === 'luce' && { cura: curaLuce(s) }), ...(idSkill === 'cura' && { cura: curaNormale(s), curaGrave: curaForte(s) }),
              ...(k.para && { colpi: usiGranito(s), percento: Math.round(k.para * 100) }), ...(k.apposta && { colpi: usiAgguato, percento: Math.round(k.smorza * 100), percentoTank: Math.round(D.nodi.spallaDura.smorza * 100) }),
-             ...((k.braci || k.soffia) && { ...valoriBraci(s, k), accende: braciDi(s, idSkill) }),
+             ...(k.provoca && { percentoRiduce }), ...((k.braci || k.soffia) && { ...valoriBraci(s, k), accende: braciDi(s, idSkill) }),
              ...(k.insieme && { compagno: compagno(s).id, dannoInsieme: Math.round(dannoInsiemeA(s)) }) };
   }
   const valoriBraci = (s, k = {}) => ({ dannoBrace: Math.round(dannoBraci(s, 1)), massimoBraci: braciMassime(s), braci: k.braci || 0, braciNodo: (k.braci || 0) + D.nodi.spargiTante.piu, soffia: k.soffia || 0 });
@@ -2967,7 +2974,7 @@ function creaRegole(D) {
     const k = D.ulti[id];
     if (k.colpiCoppia) return { colpi: k.colpiCoppia, percento: Math.round((1 - k.parte) * 100), danno: coppia(s).reduce((t, e) => t + Math.round(dannoInsieme(s, e)), 0) };
     if (k.raffica) return { colpi: k.raffica, danno: Math.round(dannoFuoriTurno(s, unita(s, k.di), k.moltRaffica)) };
-    return { ...(k.soffia && valoriBraci(s, k)), percento: Math.round((k.curaParte || 0) * 100), ...valoriNodo(nodoDi(s, id)), danno: Math.round(dannoSkill(s, k.di ? unita(s, k.di) : null, id)) };
+    return { ...(k.soffia && valoriBraci(s, k)), ...(k.provoca && { percentoRiduce }), percento: Math.round((k.curaParte || 0) * 100), ...valoriNodo(nodoDi(s, id)), danno: Math.round(dannoSkill(s, k.di ? unita(s, k.di) : null, id)) };
   }
   function valoriBuff(s, id, conPotenziamento = potenziato(s, id)) {
     const v = { ...G, fuocoDanno: fuocoDanno(s), ...valoriDi(s, id, conPotenziamento) };
