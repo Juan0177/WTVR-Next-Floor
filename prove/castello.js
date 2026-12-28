@@ -167,6 +167,48 @@ test('Cattedrale: Fuoco incrociato rompe tutto il vetro prima di colpire', () =>
   assert.ok(Math.abs(con.danno - senza.danno / C.subiti * C.esposto) <= 3);
 });
 
+test('schegge: chi colpisce il vetro con una mossa che costa punti si fa male, con l\'attacco base no', () => {
+  const quota = e => Math.round(e.pvMax * C.rimbalzo);
+  for (const [chi, skill, lastre, critico, torna] of [
+    ['lui', 'fendente', 2, false, false], ['lui', 'affondo', 2, false, true], ['lui', 'affondo', 0, false, false], ['lui', 'affondo', 1, true, true],
+    ['lui', 'spazzata', 2, false, true], ['lei', 'freccia', 2, false, false], ['lei', 'marchio', 2, false, true], ['chierica', 'cura', 2, false, false],
+  ]) {
+    const x = scontro('lanciere', { lastre }), e = x[chi];
+    if (skill === 'cura') x.lui.pv = 1;
+    tocca(x.s, chi);
+    const bersaglio = skill === 'cura' ? 'lui' : x.n.id, previsto = R.rimbalzo(x.s, skill, [skill === 'cura' ? x.lui : x.n]);
+    critici(critico); const { pv } = e, ev = agisci(x.s, chi, skill, bersaglio); critici(false);
+    assert.deepEqual(previsto, torna ? [{ id: chi, danno: quota(e) }] : [], `${skill} su ${lastre}`);
+    assert.equal(pv - e.pv, torna ? quota(e) : 0, `${skill} su ${lastre}`);
+    assert.equal(ev.some(x => x.tipo === 'rimbalzo'), torna);
+  }
+});
+
+test('schegge: le ulti feriscono chi le lancia, tranne con la Cattedrale, e non uccidono mai', () => {
+  const lancia = (id, buff = [], prepara = () => {}) => {
+    const x = scontro('lanciere', { buff });
+    x.s.energia = 1000; for (const e of x.s.eroi) if ('energia' in e) e.energia = 1000;
+    x.n.marchiato = 1; prepara(x); tocca(x.s, 'lui');
+    const prima = x.s.eroi.map(e => e.pv);
+    assert.ok(R.lanciaUlti(x.s, id, x.n.id), id);
+    return { ...x, feriti: x.s.eroi.filter((e, i) => e.pv < prima[i]).map(e => e.id) };
+  };
+  assert.deepEqual(lancia('fuocoIncrociato').feriti, ['lui', 'lei']);
+  assert.deepEqual(lancia('fuocoIncrociato', ['cattedrale']).feriti, []);
+  assert.deepEqual(lancia('frana').feriti, ['pietra']);
+  assert.deepEqual(lancia('alba').feriti, []);
+  assert.equal(lancia('fuocoIncrociato', [], x => { x.lui.pv = 3; }).lui.pv, 1);
+  assert.equal(lancia('fuocoIncrociato', [], x => { x.lui.pv = 1; }).lui.pv, 1);
+});
+
+test('Auto: sul vetro usa gli attacchi base, e i colpi forti quando il nemico è esposto', () => {
+  const sceglie = (chi, cambi) => { const x = scontro('lanciere'); Object.assign(x.n, cambi); tocca(x.s, chi); return R.sceltaAutomatica(x.s).skill; };
+  assert.equal(sceglie('lui', { marchiato: 1 }), 'fendente');
+  assert.equal(sceglie('lui', { marchiato: 1, lastre: 0, esposto: 1 }), 'affondo');
+  assert.equal(sceglie('lei', {}), 'freccia');
+  assert.equal(sceglie('lei', { lastre: 0, esposto: 1 }), 'marchio');
+});
+
 test('pezzi unici: il critico si somma a quello della forgia', () => {
   const p = progressi({ gear: { lamaVetro: 1, arcoCristallo: 1 } });
   p.tempra.lei = 1;
