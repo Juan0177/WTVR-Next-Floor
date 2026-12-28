@@ -1131,6 +1131,7 @@ const GENTE = {
   fornaia:   { veste: '#e8dcc0', ombra: '#c0ae8c', capo: '#c05c48', gonna: true, cosa: 'pane' },
   pescatore: { veste: '#5ca4a0', ombra: '#3f7f80', capo: '#d8a04c', cosa: 'pesce' },
   bambina:   { veste: '#e8b04c', ombra: '#c0883c', capo: '#a4583c', gonna: true, piccola: true, cosa: 'fiore' },
+  fratello:  { veste: '#b06c5c', ombra: '#8a4c44', capo: '#c88444', piccola: true, cosa: 'spada' },   // la vetrata al centro, che si vede anche sul telefono
 };
 function vetrata(t, cx, base, r, alto, chi, fondi) {
   const cima = base - alto, dentro = (x, y) => (y >= cima ? Math.abs(x - cx) < r - 3 : (x - cx) ** 2 + (y - cima) ** 2 < (r - 3) ** 2);
@@ -1160,6 +1161,7 @@ function vetrata(t, cx, base, r, alto, chi, fondi) {
     if (p.cosa === 'bastone') q.linea(...P(13, 56), ...P(14, 0), '#9c7048', 2);
     if (p.cosa === 'pane') { q.ellisse(...P(2, 44), 10, 4, '#d09048'); for (const d of [-4, 1, 6]) q.linea(...P(d, 46), ...P(d + 2, 42), '#f0c888'); }
     if (p.cosa === 'pesce') { q.poligono([P(-2, 44), P(4, 48), P(11, 44), P(4, 40)], '#b8d8e4'); q.poligono([P(-2, 44), P(-7, 48), P(-7, 40)], '#8cb4c8'); }
+    if (p.cosa === 'spada') { q.linea(...P(9, 42), ...P(16, 74), '#c09460', 3); q.linea(...P(5, 50), ...P(15, 47), '#8c6440', 2); }
     if (p.cosa === 'fiore') { q.linea(...P(8, 44), ...P(8, 56), '#6c9c58', 2); q.ellisse(...P(8, 59), 4, 4, '#e8748c'); q.rett(...P(8, 60), 2, 2, '#f8e8a0'); }
   });
   for (const d of [-3, 3]) f.rett(P(d, 73)[0], P(d, 73)[1], 1, 2, PIOMBO);
@@ -1187,7 +1189,8 @@ function vetrata(t, cx, base, r, alto, chi, fondi) {
   const fondi = [['#cfe8f0', '#b4d8e8', '#dcf0e8', '#a8cce0'], ['#f4e4b8', '#e8d4a0', '#f8ecd0', '#dcc890'], ['#d8e8c8', '#c0dab4', '#e8f0d8', '#acccA4'.toLowerCase()], ['#e8d4e4', '#d4b8d4', '#f0e4ec', '#c4a8cc']];
   // Al piano terra le figure intere, più in alto rosoni e altre figure
   [[-300, 'pescatore', 0], [-170, 'madre', 1], [96, 'contadino', 0], [584, 'vecchio', 2], [850, 'fornaia', 3], [980, 'bambina', 1]].forEach(([x, chi, f]) => vetrata(t, x, PAVIMENTO - 24, 34, 82, chi, fondi[f]));
-  [[-170, 3], [96, 1], [340, 0], [584, 0], [850, 2]].forEach(([x, f]) => vetrata(t, x, -14, 38, 44, null, fondi[f]));
+  [[-170, 3], [96, 1], [584, 0], [850, 2]].forEach(([x, f]) => vetrata(t, x, -14, 38, 44, null, fondi[f]));
+  vetrata(t, 340, -14, 34, 82, 'fratello', fondi[0]);
   [[-300, 'bambina', 2], [-170, 'vecchio', 0], [96, 'fornaia', 2], [340, 'madre', 0], [584, 'bambina', 3], [850, 'pescatore', 1], [980, 'contadino', 0]].forEach(([x, chi, f]) => vetrata(t, x, -150, 34, 84, chi, fondi[f]));
   [[-170, 1], [96, 3], [340, 2], [584, 1], [850, 0]].forEach(([x, f]) => vetrata(t, x, -316, 38, 40, null, fondi[f]));
   // il trono: uno schienale di schegge, e nessuno si è mai seduto accanto
@@ -1278,6 +1281,24 @@ striscia('rete', 56, 48, [0.45, 0.8, 1, 1, 1].map((k, i) => t => {
   for (const v of [0, 0.34, 0.67, 1]) for (let u = -1; u < 0.99; u += 0.2) t.linea(...P(u * (0.5 + v / 2), v), ...P((u + 0.2) * (0.5 + v / 2), v), c);
   for (let u = -1; u <= 1.01; u += 0.4) { const [x, y] = P(u, 1); t.rett(x - 1, y - 1, 3, 3, '#7a6a72'); }
 }));
+// Schegge: cadono dall'alto e si piantano a terra. Frantumi: un vetro che si rompe, i pezzi volano via
+const VETRI = ['#ffffff', '#bfeaf6', '#7fc8e0', '#f4a6b8', '#ffe08a'];
+striscia('schegge', 48, 64, [0, 1, 2, 3, 4].map(i => t => {
+  [[8, 0, 12], [19, 2, 16], [30, 1, 13], [40, 3, 11], [25, 0, 18]].forEach(([x, dopo, l], k) => {
+    const y = Math.min(61, 6 + (i * 1.7 - dopo * 0.5) * 20), c = VETRI[k];
+    if (y < 7) return;
+    if (i === 4) { for (const [dx, dy] of [[-4, -3], [3, -5], [0, -8]]) t.rett(x + dx, y + dy, 2, 2, c); return; }
+    t.poligono([[x, y], [x - 3, y - l * 0.6], [x, y - l], [x + 3, y - l * 0.6]], '#3f88a8');
+    t.poligono([[x, y - 2], [x - 2, y - l * 0.6], [x, y - l + 2], [x + 1, y - l * 0.6]], c);
+  });
+}));
+striscia('frantumi', 64, 64, [7, 15, 22, 27, 30].map((r, i) => t => {
+  for (let k = 0; k < 10; k++) {
+    const g = k * Math.PI / 5 + (k % 2) * 0.3, d = r * (k % 3 ? 1 : 0.7), x = 32 + Math.cos(g) * d, y = 32 + Math.sin(g) * d * 0.9 + i * i * 0.7, m = [5, 5, 4, 3, 2][i] - (k % 2);
+    t.poligono([[x - m, y + m * 0.4], [x + m * 0.3, y - m], [x + m, y + m * 0.8]], VETRI[k % 5]);
+  }
+  if (i < 2) t.ellisse(32, 32, 9 - i * 4, 9 - i * 4, '#ffffff');
+}));
 striscia('impatto', 40, 40, [6, 14, 18, 19].map((r, i) => t => {
   for (let k = 0; k < 8; k++) {
     const g = k * Math.PI / 4 + 0.2, lungo = k % 2 ? r * 0.7 : r, da = [0, 3, 9, 15][i];
@@ -1341,6 +1362,7 @@ const ICONE = [
   /* pubblico: il pollice in su */ ['......yy.....', '.....yyyo....', '.....yyyo....', '....yyyyo....', '...yyyyyyyyy.', 'bb.yyyyyyyyyo', 'bb.yywyyyyyo.', 'bb.yywyyyyyyo', 'bb.yywyyyyyo.', 'bb.yyyyyyyyo.', 'bb..yyyyyyo..', '.....ooooo...', '.............'],
   /* sfida: due lame incrociate */ ['ww.........ww', 'wgw.......wgw', '.wgw.....wgw.', '..wgw...wgw..', '...wgw.wgw...', '....wgwgw....', '.....wgw.....', '....wgwgw....', '.r.wgw.wgw.r.', '.rrgw...wgrr.', '..rr.....rr..', '.mmrr...rrmm.', 'mm.........mm'],
   /* schiena: due frecce che si voltano le spalle, con i colori di John e Jane */ ['.............', '.....r.y.....', '....rr.yy....', '...rrr.yyy...', '..rrrr.yyyy..', '.rrrrr.yyyyy.', 'rrrrrr.yyyyyy', '.rrrrr.yyyyy.', '..rrrr.yyyy..', '...rrr.yyy...', '....rr.yy....', '.....r.y.....', '.............'],
+  /* vetro: una lastra incrinata */ ['.............', '..ccccccccc..', '..cbbwbbkbc..', '..cbwbbkbbc..', '..cwbbkkbbc..', '..cbbbbkbbc..', '..cbbbkbkbc..', '..cbbkbbbkc..', '..cbbbkbbwc..', '..cbbbkbwbc..', '..cbbbbkbbc..', '..ccccccccc..', '.............'],
 ];
 Object.assign(COLORI, { p: '#7a5fe0', l: '#c4b4ff' });
 striscia('icone', 13, 13, ICONE.map(r => t => t.scritta(0, 0, r, COLORI)));
