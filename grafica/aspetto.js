@@ -547,7 +547,7 @@ const ASPETTO = {
     marche: { playstation: /054c|dualshock|dualsense|playstation/i, nintendo: /057e|nintendo|switch|joy-con|pro controller/i },
     levetta: 0.5, ripete: [380, 130], scorre: 6, attesa: 8000, avviso: 6000, quiete: 400,
     // Lo scontro da tastiera: le mosse da sinistra a destra, le ulti a partire da quella di John e Jane, e un tasto per ogni altra azione
-    tastiera: { mosse: '123', ulti: 'qwer', azioni: { ArrowUp: 'su', ArrowDown: 'giu', ArrowLeft: 'sinistra', ArrowRight: 'destra', Enter: 'conferma', ' ': 'conferma', Escape: 'annulla', x: 'veloce', a: 'auto', b: 'buff', p: 'menu', i: 'spiega', l: 'legenda' } },
+    tastiera: { mosse: '123', ulti: 'qwerty', azioni: { ArrowUp: 'su', ArrowDown: 'giu', ArrowLeft: 'sinistra', ArrowRight: 'destra', Enter: 'conferma', ' ': 'conferma', Escape: 'annulla', x: 'veloce', a: 'auto', b: 'buff', p: 'menu', i: 'spiega', l: 'legenda' } },
     // I tasti che su un controller sono un disegno e non una lettera
     segni: { playstation: {
       0: ['#.......#', '##.....##', '.##...##.', '..##.##..', '...###...', '..##.##..', '.##...##.', '##.....##', '#.......#'],

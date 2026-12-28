@@ -215,7 +215,7 @@ const Controller = {
     if (dove !== 'scontro') return;
     s.tasto = e;
     const { pannello: q } = p, prima = this.attivo;
-    if ((m >= 0 && m < q.mosse().length) || (u >= 0 && u <= q.compagni().length)) {
+    if ((m >= 0 && m < q.mosse().length) || (u >= 0 && u < q.listaUlti().length)) {
       if (q.nota.aperta) q.chiudiNota();
       if (m >= 0 && !p.mioTurno) return;
       this.comando();
@@ -341,7 +341,7 @@ const Controller = {
   comandi() {
     const { partita: p } = this, { pannello: q } = p, posto = z => ({ x: z.x, y: z.y, l: z.width, a: z.height });
     return [...(p.mioTurno ? q.mosse().map((id, i) => ({ gruppo: 'mossa', i, id, ...posto(q.zoneSkill[i]) })) : []),
-      { gruppo: 'ulti', i: 0, id: p.ulti, ...posto(q.zonaUlti) }, ...q.compagni().map((e, i) => ({ gruppo: 'ulti', i: i + 1, id: R.ultiDi(e.id), ...posto(q.zoneProprie[i]) }))];
+      ...q.listaUlti().map(({ id, zona }, i) => ({ gruppo: 'ulti', i, id, ...posto(zona) }))];
   },
   // Chi si può colpire o aiutare con la mossa scelta, da sinistra a destra. Vuoto se non c'è da scegliere nessuno
   mirabili() {

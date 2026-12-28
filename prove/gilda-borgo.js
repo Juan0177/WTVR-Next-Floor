@@ -134,6 +134,7 @@ test('la prova: uno scontro solo con chi si vuole comprare, che non dà e non to
     assert.equal(s.eroi.length, 3);
     assert.equal(new Set(s.eroi.map(e => G.personaggi[e.id].elemento)).size, 3, 'tre elementi diversi: si vedono le reazioni');
     assert.equal(s.eroi[0].livello, 12);
+    assert.equal(s.leggi, null, 'per provare le mosse nessuna deve essere vietata');
     for (const n of s.nemici) n.pv = 1;
     for (let i = 0; i < 400 && R.inCorso(s); i++) if (s.fase === 'avanza') R.avanza(s); else if (s.fase === 'parata') R.risolviParata(s, 'perfetta'); else { const m = R.sceltaAutomatica(s); R.esegui(s, m.skill, m.bersaglio); }
     assert.equal(s.fase, 'uscita');
