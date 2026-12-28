@@ -163,7 +163,7 @@ const ASPETTO = {
         return {
           largo, alto, inquadra: [-Math.floor((largo - 640) / 2), -piu],
           posti: { eroi: { lui: [236, 226], lei: [156, 210], chierica: [84, 224], quinto: [32, 208], pietra: [304, 214] },
-                   nemici: [[[470, 222]], [[420, 226], [552, 212]], [[384, 228], [488, 206], [586, 226]], [[374, 230], [450, 204], [526, 230], [600, 204]]],
+                   nemici: [[[470, 222]], [[420, 226], [552, 212]], [[384, 228], [488, 206], [586, 226]], [[366, 230], [442, 204], [518, 230], [594, 204]]],
                    capo: [486, 210], trono: [592, 197], evocati: [[380, 228], [586, 228]] },
           cima: 0, scena: 249 + piu,          // la stanza si vede tra queste due altezze
           turni: [4, 4], favore: [4, 44], round: [221, 8], buff: [largo - 266, 4, 82, 28], tasti: 4,

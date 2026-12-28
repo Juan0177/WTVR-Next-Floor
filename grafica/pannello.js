@@ -493,7 +493,8 @@ class Pannello extends Mattoni {
     for (const s of stati) { if (righe.at(-1).length && somma([...righe.at(-1), s]) > (D.nemici[u.tipo].capo && !this.scena.formato.cima ? 250 : 116)) righe.push([]); righe.at(-1).push(s); }
     const { inquadra: [, iy], scena } = this.scena.formato, giu = Math.min(8, iy + scena - 1 - attore.casa.y - (stati.length ? righe.length * 16 : 0));   // gli stati non finiscono sotto al messaggio
     righe.forEach((r, i) => {
-      let x = -Math.floor(somma(r) / 2);
+      const lr = somma(r);
+      let x = Math.max(da, Math.min(fino - lr, attore.casa.x - Math.floor(lr / 2))) - attore.casa.x;   // come il nome, non escono mai dallo schermo
       for (const [testo, colore] of r) {
         const l = this.larga(testo) + 8;
         this.scheda(x, giu + i * 16, l, 15, colore, 0x14111c, g);
