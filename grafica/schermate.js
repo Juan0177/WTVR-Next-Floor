@@ -183,8 +183,8 @@ class Schermate extends Phaser.Scene {
     document.title = this.partita.t('grafica.titolo');
     this[this.luogo](this.corpo, this.partita);
   }
-  // Schermata intera: titolo e valute restano in cima, il resto scorre
-  pagina(titolo, riempi, indietro = 'villaggio') {
+  // Schermata intera: titolo e valute restano in cima, il resto scorre. area: dove scorre, se non è tutto lo spazio sotto al titolo
+  pagina(titolo, riempi, indietro = 'villaggio', area = null) {
     const F = this.partita.stanza.formato, c = this.cornice, C = ASPETTO.colori, { progressi } = this.partita;
     c.fondo.fillStyle(C.fondo); c.fondo.fillRect(0, 0, F.largo, F.alto);
     if (indietro) {
@@ -197,7 +197,8 @@ class Schermate extends Phaser.Scene {
     this.valute(F.largo - valute - 4, 12);
     c.fondo.fillStyle(C.bordo); c.fondo.fillRect(0, 36, F.largo, 1);
     riempi();
-    this.taglia(0, 37, F.largo, F.alto - 37, this.corpo.y + 4);
+    const q = area || { x: 0, y: 37, l: F.largo, a: F.alto - 37 };
+    this.taglia(q.x, q.y, q.l, q.a, this.corpo.y + 4);
   }
   largoValute(p) { return this.cornice.larga(String(p.oro)) + this.cornice.larga(String(p.essenza)) + 48; }
   valute(x, y) {
@@ -371,23 +372,77 @@ class Schermate extends Phaser.Scene {
     })));
   }
 
+  // Una tab per personaggio più quella delle skill combinate. Le tab e la spiegazione del nodo scelto restano ferme, l'albero scorre.
+  // In verticale la spiegazione sta sotto all'albero, in orizzontale a destra
   albero(f, p) {
-    const pr = p.progressi, rami = Object.keys(TESTI[p.lingua].rami).filter(ramo => R.disponibile(pr, ramo));
+    const pr = p.progressi, F = p.stanza.formato, c = this.cornice, rami = R.rami(pr), verticale = F.alto > F.largo;
+    if (!rami.includes(this.ramo)) this.ramo = rami[0];
+    const nodi = R.ramo(this.ramo);
+    if (!nodi.includes(this.nodo)) this.nodo = nodi.find(id => !pr.nodi.includes(id)) || nodi.at(-1);
+    const { tab, sotto, lato } = ASPETTO.albero, cima = 41 + (verticale ? tab.verticale : tab.orizzontale);
+    const area = verticale ? { x: 0, y: cima, l: F.largo, a: F.alto - cima - sotto } : { x: 0, y: cima, l: F.largo - lato, a: F.alto - cima };
     this.pagina(this.v('albero'), () => {
-      f.paragrafo(this.v('rimborsaTesto'));
-      f.colonne(rami.map(ramo => () => {
-        if (D.personaggi[ramo]) this.intestazione(f, ramo);
-        else { f.testo(f.x, f.y + 7, p.t('rami.' + ramo), ASPETTO.colori.oro); f.y += 30; }
-        for (const id of R.ramo(ramo)) {
-          const { costo } = D.nodi[id], prima = R.nodoPrecedente(id), fatta = pr.nodi.includes(id), chiuso = prima && !pr.nodi.includes(prima), manca = costo - pr.essenza;
-          if (prima) { f.fondo.fillStyle(fatta ? ASPETTO.colori.bene : ASPETTO.colori.bordo); f.fondo.fillRect(f.x + Math.floor(f.largo / 2) - 1, f.y - 6, 3, 6); }
-          f.carta({ titolo: p.t(`nodi.${id}.nome`), mosse: true, righe: [p.t(`nodi.${id}.testo`, R.valoriNodo(id))], icona: 'essenza', spenta: chiuso || manca > 0, fatta,
-            stato: fatta ? this.v('sbloccato') : chiuso ? this.v('richiede', { nodo: p.t(`nodi.${prima}.nome`) }) : manca > 0 ? this.v('mancaEssenza', { costo, manca }) : this.v('sblocca', { costo }),
-            azione: () => { if (R.sblocca(pr, id)) { p.salva(); this.rifai(); } } });
-        }
-      }));
+      this.tabAlbero(rami, cima - 41);
+      f.largo = area.l - 16;
+      this.disegnaAlbero(f, nodi);
+      f.y += 14;
+      f.paragrafo(this.v('rimborsaTesto'), undefined, true);
       if (pr.nodi.length) f.fila([{ testo: this.v('rimborsa', { essenza: R.valoreNodi(pr) }), azione: () => { R.rimborsa(pr); p.salva(); this.rifai(); } }]);
+      Object.assign(c, verticale ? { x: 8, y: F.alto - sotto + 6, largo: F.largo - 16 } : { x: F.largo - lato + 4, y: cima + 8, largo: lato - 12 });
+      this.spiegaNodo(c, this.nodo);
+    }, 'villaggio', area);
+  }
+  tabAlbero(rami, alto) {
+    const { partita: p, cornice: c } = this, C = ASPETTO.colori, F = p.stanza.formato, posto = F.largo - 8 - (rami.length - 1) * 4, impilata = alto > 36;
+    // La tab delle combinate è larga almeno quanto il suo nome, le altre si dividono il resto
+    const ampia = Math.max(Math.floor(posto / rami.length), c.larga(p.t('rami.coppia')) + 10), stretta = Math.floor((posto - ampia) / (rami.length - 1));
+    let sinistra = 4;
+    rami.forEach(ramo => {
+      const x = sinistra, l = ramo === 'coppia' ? ampia : stretta, y = 41, aperta = ramo === this.ramo, chi = D.personaggi[ramo] ? [ramo] : Object.keys(D.personaggi).filter(id => D.personaggi[id].ruolo === 'protagonista');
+      sinistra += l + 4;
+      const visi = chi.length * 22 - 2, spazio = impilata ? l - 6 : l - visi - 14;
+      let nome = p.t('rami.' + ramo);
+      while (c.larga(nome) > spazio) nome = nome.slice(0, -1);
+      const largo = c.larga(nome), X = x + Math.floor((l - (impilata ? visi : visi + 6 + largo)) / 2);
+      c.scheda(x, y, l, alto, aperta ? C.scelta : C.spento, aperta ? C.bordoVivo : C.bordo, c.fondo, aperta ? 2 : 1);
+      chi.forEach((id, k) => {
+        c.fondo.fillStyle(c.colore({ tipo: id })); c.fondo.fillRect(X + k * 22, y + 6, 20, 20);
+        c.ritratto(X + k * 22, y + 6, { tipo: id, lato: 'eroi' });
+      });
+      if (impilata) c.centrata(x, y + 31, l, nome, aperta ? C.oro : C.tenue); else c.testo(X + visi + 6, y + 11, nome, aperta ? C.oro : C.tenue);
+      if (R.ramo(ramo).some(id => R.sbloccabile(p.progressi, id))) { c.fondo.fillStyle(C.essenza); c.fondo.fillRect(x + l - 9, y + 4, 5, 5); }   // c'è qualcosa da sbloccare
+      c.tocchi.push({ x, y, l, a: alto, azione: () => { this.ramo = ramo; this.nodo = null; this.scorre = 0; this.rifai(); } });
     });
+  }
+  // I nodi dall'alto in basso, ognuno unito a quello che richiede
+  disegnaAlbero(f, nodi) {
+    const { partita: p } = this, pr = p.progressi, C = ASPETTO.colori, { largo: l, passo } = ASPETTO.albero, nomi = nodi.map(id => f.aCapo(p.t(`nodi.${id}.nome`), l - 12));
+    const a = 42 + Math.max(...nomi.map(n => n.length)) * 14, x = f.x + Math.floor((f.largo - l) / 2), cima = f.y;
+    const dove = Object.fromEntries(nodi.map((id, i) => [id, { x, y: cima + i * (a + passo) }]));
+    for (const id of nodi) {
+      const prima = R.nodoPrecedente(id);
+      if (!prima) continue;
+      f.fondo.fillStyle(pr.nodi.includes(id) ? C.bene : pr.nodi.includes(prima) ? C.oro : C.bordo);
+      f.fondo.fillRect(dove[prima].x + Math.floor(l / 2) - 1, dove[prima].y + a, 3, dove[id].y - dove[prima].y - a);
+    }
+    nodi.forEach((id, i) => {
+      const { x, y } = dove[id], { costo } = D.nodi[id], prima = R.nodoPrecedente(id), fatta = pr.nodi.includes(id), chiuso = prima && !pr.nodi.includes(prima), scelto = id === this.nodo;
+      f.scheda(x, y, l, a, fatta ? C.fatta : chiuso ? C.spento : C.scheda, scelto ? C.bordoVivo : fatta ? C.bene : chiuso ? C.bordo : 0x8a93bd, f.fondo, scelto ? 2 : 1);
+      f.icona(x + Math.floor(l / 2) - 13, y + 7, ASPETTO.albero.icone[id] || 'altro', 2).setAlpha(chiuso ? 0.45 : 1);
+      if (!fatta) {
+        f.testo(x + l - 6 - f.larga(String(costo)), y + 7, String(costo), costo > pr.essenza ? C.male : C.essenza);
+        f.icona(x + l - 21 - f.larga(String(costo)), y + 5, 'essenza');
+      }
+      nomi[i].forEach((r, k) => f.centrata(x, y + 37 + k * 14, l, r, chiuso ? C.tenue : C.testo));
+      f.tocchi.push({ x, y, l, a, azione: () => { this.nodo = id; this.rifai(); } });
+    });
+    f.y = cima + nodi.length * (a + passo) - passo;
+  }
+  spiegaNodo(f, id) {
+    const { partita: p } = this, pr = p.progressi, { costo } = D.nodi[id], prima = R.nodoPrecedente(id), fatta = pr.nodi.includes(id), chiuso = prima && !pr.nodi.includes(prima), manca = costo - pr.essenza, pronto = R.sbloccabile(pr, id);
+    f.carta({ titolo: p.t(`nodi.${id}.nome`), mosse: true, righe: [{ testo: p.t(`nodi.${id}.testo`, R.valoriNodo(id)), colore: ASPETTO.colori.testo }], icona: ASPETTO.albero.icone[id] || 'altro', fatta, spenta: !fatta && !pronto,
+      stato: fatta ? this.v('sbloccato') : chiuso ? this.v('richiede', { nodo: p.t(`nodi.${prima}.nome`) }) : manca > 0 ? this.v('mancaEssenza', { costo, manca }) : '' });
+    if (pronto) f.bottone(f.x, f.y, f.largo, 40, this.v('sblocca', { costo }), () => { if (R.sblocca(pr, id)) { p.salva(); this.rifai(); } }, { vivo: true, icona: 'essenza' });
   }
 
   // Scelta del protagonista: prima della prima run, poi quando si vuole
