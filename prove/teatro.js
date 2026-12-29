@@ -279,9 +279,10 @@ test('nodi della zona: dalla balconata, bordi larghi, cova sotto la cenere, ulti
   assert.ok(danno(['ultimoAtto'], 3) > danno([], 3));
 });
 
-test('la barra dei contrattacchi è più veloce e ha il giallo più stretto; quella con cui para Elio non cambia', () => {
+test('la barra dei contrattacchi è più irregolare e ha il giallo più stretto, ma non è più veloce; quella con cui para Elio non cambia', () => {
   const G = DATI.generali, C = G.contrattacco.barra, tra = (v, [da, a]) => v >= da && v <= a;
-  assert.ok(C.velocita[0] >= G.parata.velocita[1] && C.velocita[1] > C.velocita[0] && C.bordo < G.parata.bordo);
+  assert.ok(C.onda > G.parata.onda && C.onda < 1, 'da 1 in su il segno tornerebbe indietro'); assert.ok(C.ritmo[0] > G.parata.ritmo[0] && C.ritmo[1] > G.parata.ritmo[1] && C.bordo < G.parata.bordo);
+  assert.equal(C.velocita, undefined, 'la velocità è quella di Elio');
   assert.ok(C.auto.perfetta < G.parata.auto.perfetta && C.auto.blocco < G.parata.auto.blocco);
   for (const tipo of ['schermidore', 'suggeritore', 'impresario'])
     for (let i = 0; i < 40; i++) {
@@ -289,8 +290,8 @@ test('la barra dei contrattacchi è più veloce e ha il giallo più stretto; que
       s.seme = i * 7919 + 1;
       n.posa = 1;
       agisci(s, 'lui', 'fendente');
-      assert.ok(s.contro && tra(s.parata.velocita, C.velocita), tipo);
-      assert.deepEqual([s.parata.bordo, s.parata.centro], [C.bordo, G.parata.centro]);
+      assert.ok(s.contro && tra(s.parata.velocita, G.parata.velocita) && tra(s.parata.ritmo, C.ritmo), tipo);
+      assert.deepEqual([s.parata.onda, s.parata.bordo, s.parata.centro], [C.onda, C.bordo, G.parata.centro]);
       const { esito, ms } = R.parataAutomatica(s);
       assert.equal(R.esitoParata(s.parata, ms), esito);
     }
@@ -403,8 +404,11 @@ test('carte coperte: cominciano con la terza barra, e chi segue gli scambi sa do
   assert.ok(!cè(agisci(prima.s, 'lui', 'fendente'), 'carte') && !('carte' in prima.s));
   const { s, n, ev } = alleCarte();
   assert.equal(n.barra, CARTE.da);
-  assert.deepEqual(ev.find(e => e.tipo === 'carte'), { tipo: 'carte', id: n.id, turni: CARTE.turni });
-  assert.deepEqual(s.carte, { turni: CARTE.turni, scambi: CARTE.scambi, mazzo: null }, 'il turno che le ha fatte girare non conta');
+  const { nascosti } = s.carte;
+  assert.deepEqual([nascosti.length, new Set(nascosti).size, nascosti.every(id => R.vivi(s.eroi).some(e => e.id === id))], [CARTE.nascosti, CARTE.nascosti, true]);
+  assert.deepEqual(s.eroi.filter(e => R.vitaNascosta(s, e.id)).length, CARTE.nascosti);
+  assert.deepEqual(ev.find(e => e.tipo === 'carte'), { tipo: 'carte', id: n.id, turni: CARTE.turni, nascosti });
+  assert.deepEqual(s.carte, { turni: CARTE.turni, scambi: CARTE.scambi, nascosti, mazzo: null }, 'il turno che le ha fatte girare non conta');
   assert.equal(R.coperte(s), false);
   for (const [i, chi] of ['lei', 'chierica', 'lui'].entries()) {
     assert.equal(s.carte.turni, CARTE.turni - i);
@@ -505,6 +509,7 @@ test('carte coperte: a metà si salvano e si rileggono uguali; quelle inventate 
   uguale('con una troppo cara scoperta');
   const testo = R.scriviSalvataggio(p, {}, run);
   for (const [nome, rovina] of Object.entries({
+    'vita nascosta a chi non c\'è': c => { c.nascosti = ['drago']; }, 'la stessa due volte': c => { c.nascosti = ['lui', 'lui']; },
     'senza turni': c => { c.turni = 0; }, 'turni a metà': c => { c.turni = 1.5; }, 'troppi scambi': c => { c.scambi = 1e9; },
     'una mossa di un altro': c => { c.mazzo.ordine[0] = 'cura'; }, 'due uguali': c => { c.mazzo.ordine[0] = c.mazzo.ordine[1]; }, 'una in meno': c => { c.mazzo.ordine.pop(); },
     'un posto che non c\'è': c => { c.mazzo.aperte = [9]; }, 'uno scambio fuori': c => { c.mazzo.scambi[0] = [0, 9]; }, 'scelta senza girarla': c => { c.mazzo.scelta = 'fendente'; }, 'mazzo rotto': c => { c.mazzo = 3; },
@@ -514,6 +519,7 @@ test('carte coperte: a metà si salvano e si rileggono uguali; quelle inventate 
     assert.equal(R.leggiSalvataggio(JSON.stringify(x)).run, null, nome);
   }
   for (const carte of [null, 3, 'x', []]) { const x = JSON.parse(testo); x.run.carte = carte; assert.equal(R.leggiSalvataggio(JSON.stringify(x)).run, null, JSON.stringify(carte)); }
+  { const x = JSON.parse(testo); delete x.run.carte.nascosti; const letta = R.leggiSalvataggio(JSON.stringify(x)).run; assert.ok(letta && !letta.eroi.some(e => R.vitaNascosta(letta, e.id)), 'salvata quando spariva a tutti'); }
   R.giraCarta(run, doveSta(run, 'fendente'));
   uguale('con la carta scelta');
   R.esegui(run, 'fendente', run.nemici[0].id);
@@ -610,4 +616,9 @@ test('carte coperte nella grafica: si tocca il posto e non la mossa, e passarci 
   assert.equal(p.scelta, 'fendente');
   p.guardaSkill('fendente'); assert.equal(p.anteprima, 'fendente');
   p.vistoMazzo = null; assert.equal(p.copertaIn(posto), false, 'prima che si girino si vedono');
+});
+test('carte coperte: la vita nascosta tocca a due a caso, non sempre agli stessi', () => {
+  const coppie = new Set();
+  for (let seme = 0; seme < 60; seme++) { const c = scontro('impresario'); c.s.seme = seme * 7919 + 1; Object.assign(c.n, { barra: CARTE.da - 1, pv: 1 }); agisci(c.s, 'lui', 'fendente'); coppie.add([...c.s.carte.nascosti].sort().join()); }
+  assert.ok(coppie.size > 1);
 });
