@@ -316,11 +316,11 @@ const ASPETTO = {
   titolo: {
     fogli: Object.fromEntries(['piano', 'finestra', 'base', 'luna', 'monti', 'bosco-lontano', 'bosco-vicino', 'nube', 'prato', 'piano-fucina', 'piano-arena', 'piano-castello', 'piano-osservatorio', 'piano-teatro', 'piano-tribunale', 'piano-giardino', 'stendardo-cripta', 'stendardo-fucina', 'stendardo-arena', 'stendardo-castello', 'stendardo-osservatorio', 'stendardo-teatro', 'stendardo-tribunale', 'stendardo-giardino', 'albero', 'albero-fiorito', 'lampione', 'locanda', 'turista-0', 'turista-1', 'turista-2',
                                ...['verde', 'blu', 'rosso'].flatMap(c => ['casa-' + c, `casa-${c}-accesa`])].map(n => [n, `segnaposto/titolo-${n}.png`])),
-    // Un cielo per ogni livello del villaggio: notte fredda finché è un borgo povero, tramonto da quando è un paese vivo, cielo d'oro quando è una città ricca
-    cieli: [{ fondo: 0x1b1d3a, alone: 0x23264a, stella: 0xc9cdec, spenta: 0x4a4f7e, ogni: 1900 },
-            { fondo: 0x5b3a5c, alone: 0x6d4766, stella: 0xf0d6c4, spenta: 0x8a6078, ogni: 6000 },
-            { fondo: 0x9a5a58, alone: 0xb06e60, stella: 0xfff0c8, spenta: 0xc48a70, ogni: 9000 }],   // ogni: una stella ogni tanti pixel
-    prato: 0x2f5650, sentiero: 0x6f6660, luce: 0xa07e58,
+    // Un cielo per ogni livello del villaggio, sempre di notte: più la torre dà, più il cielo si fa rosso
+    cieli: [{ fondo: 0x15172c, alone: 0x20233e, stella: 0xb0b2d0, spenta: 0x42446a, ogni: 2600 },
+            { fondo: 0x201a30, alone: 0x302640, stella: 0xb8a8bc, spenta: 0x54445c, ogni: 6000 },
+            { fondo: 0x2c1824, alone: 0x44222c, stella: 0xc09c94, spenta: 0x6a4044, ogni: 9000 }],   // ogni: una stella ogni tanti pixel
+    prato: 0x23403f, sentiero: 0x504a50, luce: 0x8e6a48,
     ogni: 110, piano: 7, nubi: [[0.1, 0.2, 5], [0.62, 0.36, 3], [0.85, 0.12, 4]],   // nubi: x e y in parti di schermo, scatti per pixel
     // I progressi si vedono qui. torre: dal basso, un piano per ogni capo; quando cade restano accese tutte e due le finestre, e se è un boss
     // si appende il suo stendardo. I piani di una regione si colorano la prima volta che ci si entra: prima sono pietra come gli altri.
@@ -414,12 +414,12 @@ const ASPETTO = {
       incanto: ['#dccffa', '#ebe2ff', '#ffffff'],
     },
     tinte: {
-      calda:  ['#9a8596', '#dcaa80', '#ffe6b4'],
+      calda:  ['#866c84', '#d09a72', '#ffdca4'],
       fredda: ['#5f7fb4', '#8fc4e6', '#e4fbff'],
       rossa:  ['#8d5b80', '#dc8478', '#ffe0cc'],
       verde:  ['#5f9a7c', '#93d69a', '#ecffe0'],
       ulti:   ['#c08f7a', '#ffd28a', '#fff8e0'],
-      sera:   ['#d6c6c8', '#f6e0bc', '#fff4d8'],   // nel borgo la luce è più morbida che nella Cripta
+      sera:   ['#8c7a88', '#d0a070', '#f4cc90'],   // le finestre e i lampioni del borgo
       incanto: ['#bcaee6', '#d8ccff', '#f0eaff'],
       spettrale: ['#7383b5', '#97a9d2', '#c8d6f0'],
       strega: ['#7f8abc', '#9cb6b0', '#d6ecc0'],   // dalle finestre della strega
@@ -440,61 +440,62 @@ const ASPETTO = {
 
   // La luce di ogni regione: il buio, la tinta della torcia e quella di chi viene evocato. luci: altre luci fisse, [x, y, raggi].
   // piani: quelli con una luce diversa dagli altri
+  // Il gioco è cupo ovunque: nessuna zona è in pieno giorno. Con giorno: true non ci sarebbero né torcia né aloni attorno ai personaggi, e i lampi userebbero luci.sole
+  // senzaFiamma: la torcia non si disegna, perché lì nessun muro la regge; di lei resta la luce. grani: i colori della polvere
   ambienti: {
-    cripta: { buio: '#545d98', torcia: 'calda', evoca: 'verde', piani: {
-      5:  { buio: '#46549a' },
-      9:  { buio: '#75709c' },
-      10: { buio: '#5c4577', torcia: 'rossa' },
+    cripta: { buio: '#3c4478', torcia: 'calda', evoca: 'verde', piani: {
+      5:  { buio: '#323c72' },
+      9:  { buio: '#565282' },
+      10: { buio: '#45305c', torcia: 'rossa' },
     } },
-    fucina: { buio: '#75506e', torcia: 'calda', evoca: 'rossa', luci: [-168, 70, 570, 808].map(x => [x, 150, [92, 62, 34]]), piani: {
-      5:  { buio: '#6a4668' },
-      9:  { buio: '#8a6a7c' },
-      10: { buio: '#6e3a4e', torcia: 'rossa' },
+    fucina: { buio: '#573950', torcia: 'calda', evoca: 'rossa', luci: [-168, 70, 570, 808].map(x => [x, 150, [92, 62, 34]]), piani: {
+      5:  { buio: '#4e3450' },
+      9:  { buio: '#6a4e62' },
+      10: { buio: '#542a3e', torcia: 'rossa' },
     } },
-    // giorno: niente torcia e niente aloni attorno ai personaggi. grani: petali e sabbia al posto della polvere
-    arena: { buio: '#f0e6d6', giorno: true, torcia: 'calda', evoca: 'calda', grani: [0xd8574a, 0xfff6e0, 0xc89c62], piani: {
-      5:  { buio: '#f6ecd8' },
-      9:  { buio: '#cbbcb4' },
-      10: { buio: '#ffe6bc' },
+    // Di notte, alla luce dei bracieri: gli spalti sono pieni, ma non si vede di chi
+    arena: { buio: '#6a6494', torcia: 'calda', senzaFiamma: true, evoca: 'calda', luci: [-150, 90, 560, 800].map(x => [x, 120, [110, 76, 42]]), grani: [0xd8574a, 0xb9a88c, 0x8c7050], piani: {
+      5:  { buio: '#625a8c' },
+      9:  { buio: '#565078' },
+      10: { buio: '#6a4a6c', torcia: 'rossa' },
     } },
-    castello: { buio: '#eef4f0', giorno: true, torcia: 'calda', evoca: 'fredda', grani: [0xffffff, 0xbfeaf6, 0xf4a6b8], piani: {
-      5:  { buio: '#ffe8d0' },
-      9:  { buio: '#c4ccdc' },
-      10: { buio: '#dce6ff' },
+    castello: { buio: '#647aa6', torcia: 'fredda', senzaFiamma: true, evoca: 'fredda', luci: [-130, 110, 540, 780].map(x => [x, 96, [120, 84, 44]]), grani: [0xffffff, 0xbfeaf6, 0xc48a9a], piani: {
+      5:  { buio: '#5c6c9a' },
+      9:  { buio: '#525f8a' },
+      10: { buio: '#58609c' },
     } },
-    // Un tramonto che non finisce mai: luce dorata ovunque, quasi senza ombre
-    osservatorio: { buio: '#fff0d2', giorno: true, torcia: 'calda', evoca: 'calda', grani: [0xffffff, 0xffe08a, 0xffc070], piani: {
-      5:  { buio: '#ffe6bc' },
-      9:  { buio: '#dcc4c0' },
-      10: { buio: '#ffdcb0' },
+    // Il tramonto non finisce mai, ma quasi tutta la luce se n'è già andata
+    osservatorio: { buio: '#74618c', torcia: 'calda', senzaFiamma: true, evoca: 'calda', luci: [-130, 110, 545, 780].map(x => [x, 110, [104, 72, 40]]), grani: [0xc9cdec, 0xffe08a, 0xc08a60], piani: {
+      5:  { buio: '#6c5684' },
+      9:  { buio: '#5a4c78' },
+      10: { buio: '#74506c' },
     } },
-    // Luce d'oro da tutte le parti: sul palco nessuno ha quasi più ombra
-    teatro: { buio: '#fff0d0', giorno: true, torcia: 'calda', evoca: 'calda', grani: [0xffffff, 0xffe08a, 0xf4a0a8], piani: {
-      5:  { buio: '#f4dcc0' },
-      9:  { buio: '#c8b0b4' },
-      10: { buio: '#ffe0b4' },
+    teatro: { buio: '#6e4a68', torcia: 'calda', senzaFiamma: true, evoca: 'calda', luci: [-130, 110, 545, 780].map(x => [x, 170, [110, 76, 42]]), grani: [0xc4a0a0, 0xffe08a, 0xc46a72], piani: {
+      5:  { buio: '#64425f' },
+      9:  { buio: '#553a5a' },
+      10: { buio: '#6c3a50', torcia: 'rossa' },
     } },
-    // Le ombre tornano, ma vanno verso le finestre: la luce è fredda e piena, da mattina d'inverno
-    tribunale: { buio: '#dce4f4', giorno: true, torcia: 'fredda', evoca: 'rossa', grani: [0xffffff, 0xd4e0f4, 0xf0dcae], piani: {
-      5:  { buio: '#ece0d8' },
-      9:  { buio: '#a4aec8' },
-      10: { buio: '#d8c8dc', torcia: 'rossa' },
+    // Le ombre vanno verso le finestre: la luce è fredda e viene da fuori, da una luna che non si vede
+    tribunale: { buio: '#5c6890', torcia: 'fredda', senzaFiamma: true, evoca: 'rossa', luci: [-130, 110, 540, 780].map(x => [x, 100, [116, 80, 42]]), grani: [0xd4e0f4, 0xa4b0cc, 0xb8a888], piani: {
+      5:  { buio: '#5c5c84' },
+      9:  { buio: '#4a5478' },
+      10: { buio: '#5a4a74', torcia: 'rossa' },
     } },
-    // La serra: d'estate la luce brucia, d'inverno è bianca e ferma
-    giardino: { buio: '#fff0d4', giorno: true, torcia: 'calda', evoca: 'verde', grani: [0xffe08a, 0xff8468, 0xffffff], piani: {
-      5:  { buio: '#ffe6bc' },
-      9:  { buio: '#d8c4b8' },
-      10: { buio: '#ffdcb0' },
+    // La serra: d'estate resta un'afa rossa, d'inverno la neve è l'unica cosa che si vede
+    giardino: { buio: '#6c6078', torcia: 'calda', senzaFiamma: true, evoca: 'verde', luci: [-130, 110, 545, 780].map(x => [x, 130, [110, 76, 42]]), grani: [0xd8b060, 0xc4604c, 0xc8b8a0], piani: {
+      5:  { buio: '#665474' },
+      9:  { buio: '#544a68' },
+      10: { buio: '#6c4a62' },
     } },
-    giardinoInverno: { buio: '#e4eefa', giorno: true, torcia: 'fredda', evoca: 'fredda', grani: [0xffffff, 0xffffff, 0xbfe8fa], piani: {
-      5:  { buio: '#d4e2f6' },
-      9:  { buio: '#b4c0d8' },
-      10: { buio: '#ccdaf4' },
+    giardinoInverno: { buio: '#5c709c', torcia: 'fredda', senzaFiamma: true, evoca: 'fredda', luci: [-130, 110, 545, 780].map(x => [x, 130, [110, 76, 42]]), grani: [0xffffff, 0xffffff, 0xbfe8fa], piani: {
+      5:  { buio: '#546690' },
+      9:  { buio: '#48587e' },
+      10: { buio: '#4e5c90' },
     } },
   },
 
   // Contro le ombre del cimitero, in qualunque stanza: notte, luce fredda, e il colore che prendono i nemici
-  ambienteOmbre: { buio: '#4a5596', giorno: false, torcia: 'spettrale', evoca: 'spettrale', grani: [0x86a8f4, 0xd4e4ff], nemici: 0x9db8ff },
+  ambienteOmbre: { buio: '#3c4680', giorno: false, luci: [], torcia: 'spettrale', evoca: 'spettrale', grani: [0x86a8f4, 0xd4e4ff], nemici: 0x9db8ff },
 
   polvere: { quanta: 46, colori: [0xb9bfe0, 0xd9cfae], braci: 7 },
   petali: { quanti: 70, colori: [0xd8574a, 0xffe08a, 0xffffff, 0x4a86b8] },   // lanciati dagli spalti quando il pubblico applaude

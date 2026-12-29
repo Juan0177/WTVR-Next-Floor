@@ -1,8 +1,8 @@
 // Disegna i segnaposto in grafica/segnaposto/. Uso: node grafica/strumenti/disegna.js
 // Serve solo a chi vuole cambiare i segnaposto: per usare sprite veri basta grafica/aspetto.js.
-const fs = require('fs'), path = require('path'), Tela = require('./tela.js'), ASPETTO = require('../aspetto.js'), VESTITI = require('./vestiti.js');
+const fs = require('fs'), path = require('path'), Tela = require('./tela.js'), { incupisci } = require('./tinte.js'), ASPETTO = require('../aspetto.js'), VESTITI = require('./vestiti.js');
 const cartella = path.join(__dirname, '../segnaposto');
-const salva = (nome, tela) => fs.writeFileSync(path.join(cartella, nome + '.png'), tela.png());
+const salva = (nome, tela) => fs.writeFileSync(path.join(cartella, nome + '.png'), incupisci(nome, tela).png());
 for (const c of ['gear', 'gear-passi']) fs.mkdirSync(path.join(cartella, c), { recursive: true });
 const LATO = 48, TERRA = 45, NERO = '#14111c';
 

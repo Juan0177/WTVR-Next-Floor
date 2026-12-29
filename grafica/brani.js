@@ -9,7 +9,8 @@
              I numeri sono i gradi dell'accordo di quel momento: 1 3 5, 7 la settima (o l'ottava), 8 l'ottava, 0 la terza sopra. 135/8 li suona insieme
    colpi:    le percussioni, in sedicesimi: x forte, o piano. Anche queste si ripetono
    strumenti: quale suono usa ogni riga. da: la nota più bassa da cui si costruiscono i gradi. volume: 1 è quello del suono
-   varianti: lo stesso brano con qualche cambio. senza: strumenti che tacciono. trasponi: semitoni */
+   varianti: lo stesso brano con qualche cambio. senza: strumenti che tacciono. trasponi: semitoni, anche per tutto il brano
+   minore:   la tonica di un brano scritto in maggiore che suona in minore: terza e sesta scendono di un semitono, in melodia e accordi (sintesi.js) */
 const SUONI = {
   flauto:    { onda: 'triangolo', attacco: 0.03, cala: 0.12, tiene: 0.8, lascia: 0.12, volume: 0.34, vibrato: 5, eco: 0.35 },
   violino:   { onda: 'sega', attacco: 0.09, cala: 0.2, tiene: 0.8, lascia: 0.22, volume: 0.1, filtro: 1900, vibrato: 7, eco: 0.35, lato: -0.35 },
@@ -31,7 +32,7 @@ const SUONI = {
 const BRANI = {
   // --- Fuori dalla torre ---------------------------------------------------
   // Le quattro note che salgono all'inizio sono il tema della torre: tornano alla sua porta e contro i boss
-  titolo: { tempo: 84, misura: 8, forma: 'I A B', daCapo: true,
+  titolo: { tempo: 72, misura: 8, forma: 'I A B', daCapo: true,
     strumenti: { voce: { suono: 'flauto' }, arpa: { suono: 'gocce', da: 'a3' }, archi: { suono: 'tappeto', da: 'a3' }, basso: { suono: 'basso', da: 'e2', volume: 0.8 } },
     parti: {
       I: { accordi: 'Dm | Bb | Gm | A', arpa: '1 5 8 0 8 5 8 5', archi: '135/8', basso: '1/8' },
@@ -43,7 +44,7 @@ const BRANI = {
 
   // Come dice il documento di design, perde uno strumento ogni due regioni: prima il violino, poi il tamburo, poi il liuto.
   // La parte C si apre con il tamburo da solo: quando manca, lì resta un vuoto
-  borgo: { tempo: 98, misura: 8, forma: 'A B C',
+  borgo: { tempo: 80, minore: 'g', trasponi: -2, misura: 8, forma: 'A B C',
     strumenti: { flauto: { suono: 'flauto' }, violino: { suono: 'violino' }, liuto: { suono: 'liuto', da: 'g3' }, basso: { suono: 'basso', da: 'e2', volume: 0.75 } },
     parti: {
       A: { accordi: 'G | D | Em | C | G | Am | D | G', liuto: '1 5 8 5 0 5 8 5', basso: '1/3 5 1/2 5/2', colpi: { tamburo: 'x.....o.x...o...' },
@@ -55,9 +56,9 @@ const BRANI = {
       C: { accordi: 'G | C | G | D', liuto: './8 | 1 5 8 5 0 5 8 5 | 1 5 8 5 0 5 8 5 | 1 5 8 5 0 8 5 3', basso: './8 | 1/4 5/4 | 1/4 5/4 | 1/8', colpi: { tamburo: 'x..ox.x.x.xxx.x.x.....o.x...o...x.....o.x...o...x.....o.x.x.x.x.' },
         violino: './8 | e4/4 g4/4 | d4/4 g4/4 | f#4/8' },
     },
-    varianti: { 2: { tempo: 106, senza: ['violino'] }, 3: { tempo: 112, senza: ['violino', 'tamburo'] }, 4: { tempo: 112, senza: ['violino', 'tamburo', 'liuto'] } } },
+    varianti: { 2: { tempo: 84, senza: ['violino'] }, 3: { tempo: 84, senza: ['violino', 'tamburo'] }, 4: { tempo: 76, senza: ['violino', 'tamburo', 'liuto'] } } },
 
-  casa: { tempo: 78, misura: 6, forma: 'A B',
+  casa: { tempo: 66, minore: 'c', misura: 6, forma: 'A B',
     strumenti: { voce: { suono: 'carillon' }, chitarra: { suono: 'chitarra', da: 'g2', volume: 0.7 }, archi: { suono: 'tappeto', da: 'g3', volume: 0.7 } },
     parti: {
       A: { accordi: 'C | G | Am | F | C | F | G | C', chitarra: '1/2 5 8 0 8', archi: '135/6',
@@ -67,7 +68,7 @@ const BRANI = {
     } },
 
   // Il cimitero: un valzer lento, un po' storto, come di qualcuno che balla da solo
-  cimitero: { tempo: 92, misura: 6, forma: 'A A B',
+  cimitero: { tempo: 80, misura: 6, forma: 'A A B',
     strumenti: { voce: { suono: 'carillon' }, sotto: { suono: 'pizzico', da: 'a3', volume: 0.7 }, archi: { suono: 'tappeto', da: 'a3' }, basso: { suono: 'basso', da: 'e2', volume: 0.7 } },
     parti: {
       A: { accordi: 'Am | Dm | Am | E | Am | F | E | Am', sotto: './2 35/2 35/2', archi: '135/6', basso: '1/6',
@@ -87,7 +88,7 @@ const BRANI = {
     } },
 
   // La casa della bambina: una filastrocca
-  casetta: { tempo: 112, misura: 8, forma: 'A B',
+  casetta: { tempo: 90, minore: 'f', misura: 8, forma: 'A B',
     strumenti: { voce: { suono: 'gocce', volume: 1.7 }, sotto: { suono: 'pizzico', da: 'c3' } },
     parti: {
       A: { accordi: 'F | C | Dm | Bb | F | C | Bb,C | F', sotto: '1/2 35/2 5/2 35/2',
@@ -96,7 +97,7 @@ const BRANI = {
         voce: 'f5/2 e5 d5 a5/4 | c5/2 e5/2 a5/4 | bb5 a5 g5 f5 d5/4 | c5/2 f5/2 a5/4 | g5 a5 bb5 g5 d5/4 | f5/2 a5/2 d5/4 | d5 f5 bb5/2 a5/2 g5/2 | g5/2 e5/2 c5/4' },
     } },
 
-  negozio: { tempo: 126, misura: 8, swing: 0.3, forma: 'A B A',
+  negozio: { tempo: 106, minore: 'c', trasponi: -2, misura: 8, swing: 0.3, forma: 'A B A',
     strumenti: { voce: { suono: 'quadra' }, accordi2: { suono: 'pizzico', da: 'g3', volume: 0.75 }, basso: { suono: 'basso', da: 'g2', volume: 0.8 } },
     parti: {
       A: { accordi: 'C | A7 | Dm7 | G7 | C | A7 | Dm7,G7 | C', accordi2: './2 357/1 ./3 357/1 .', basso: '1/2 3/2 5/2 3/2', colpi: { piatto: 'x...o...x...o...', rullante: '....o.......o...' },
@@ -105,7 +106,7 @@ const BRANI = {
         voce: 'a5/2 . a5 c6/2 a5/2 | ab5/2 . ab5 c6/2 ab5/2 | g5/2 e5 g5 . c6 g5/2 | e5 g5 a5 g5 c#5/4 | d5 f5 . a5 . f5 d5/2 | b4 d5 . f5 . d5 b4/2 | c5 e5 g5 e5 c#5 e5 a5 g5 | f5 d5 a4 d5 b4 d5 g5/2' },
     } },
 
-  fabbro: { tempo: 96, misura: 8, forma: 'A B',
+  fabbro: { tempo: 86, misura: 8, forma: 'A B',
     strumenti: { voce: { suono: 'corno' }, basso: { suono: 'bassoDuro', da: 'c2' }, liuto: { suono: 'liuto', da: 'd3', volume: 0.8 } },
     parti: {
       A: { accordi: 'Dm | Dm | C | Dm | F | C | G | Dm', basso: '1/2 1 5 1/2 5/2', liuto: './2 135/2 ./2 135/2', colpi: { incudine: 'x.....o.x.......', cassa: 'x.......x.......' },
@@ -115,7 +116,7 @@ const BRANI = {
     } },
 
   // Il grande albero, dove si aprono le skill
-  albero: { tempo: 88, misura: 6, forma: 'A B',
+  albero: { tempo: 74, minore: 'e', misura: 6, forma: 'A B',
     strumenti: { voce: { suono: 'carillon' }, arpa: { suono: 'gocce', da: 'e4', volume: 0.7 }, archi: { suono: 'tappeto', da: 'e3' }, basso: { suono: 'basso', da: 'e2', volume: 0.5 } },
     parti: {
       A: { accordi: 'Emaj7 | F# | Emaj7 | C#m | Amaj7 | B | C#m | B', arpa: '1 5 7 0 7 5', archi: '1357/6', basso: '1/6',
@@ -125,7 +126,7 @@ const BRANI = {
     } },
 
   // Alla porta della torre, mentre si sceglie la zona
-  porta: { tempo: 76, misura: 8, forma: 'A C',
+  porta: { tempo: 66, misura: 8, forma: 'A C',
     strumenti: { voce: { suono: 'corno', volume: 0.8 }, alto: { suono: 'gocce', da: 'd4' }, archi: { suono: 'tappeto', da: 'a3', volume: 1.2 }, basso: { suono: 'basso', da: 'd2' } },
     parti: {
       A: { accordi: 'Dm | Dm | Bb | Gm | Dm | C | Bb | A', archi: '135/8', basso: '1 . 1 . 1 . 1 1', colpi: { cassa: 'x...............' },
@@ -159,12 +160,12 @@ const BRANI = {
         voce: 'c6/3 a5 f5/2 a5/2 | b5/3 g5 d5/2 g5/2 | c6/2 b5 a5 e5/4 | a5 g5 e5 c5 e5/4 | a5/2 c6 a5 f5/2 c5/2 | b5/2 d6 b5 g5/2 d5/2 | e5 g#5 b5 g#5 d6/2 b5/2 | g#5/4 e5/4' },
     } },
 
-  arena: { tempo: 138, misura: 8, forma: 'A A B',
-    strumenti: { voce: { suono: 'tromba' }, chitarra: { suono: 'liuto', da: 'a3', volume: 0.55 }, basso: { suono: 'basso', da: 'e2' } },
+  arena: { tempo: 126, minore: 'd', trasponi: -2, misura: 8, forma: 'A A B',
+    strumenti: { voce: { suono: 'corno', volume: 1.1 }, archi: { suono: 'tappeto', da: 'a3' }, chitarra: { suono: 'liuto', da: 'a3', volume: 0.55 }, basso: { suono: 'basso', da: 'e2' } },
     parti: {
-      A: { accordi: 'D | C | G | D | D | C | G,A | D', chitarra: '135/2 135 135 . 135 135/2', basso: '1/2 5/2 1/2 5/2', colpi: { cassa: 'x.....x.x.......', rullante: 'o.o.x.oxo.o.x.oo', mani: '....x.......x...' },
+      A: { accordi: 'D | C | G | D | D | C | G,A | D', chitarra: '135/2 135 135 . 135 135/2', basso: '1/2 5/2 1/2 5/2', archi: '135/8', colpi: { cassa: 'x.....x.x.......', rullante: 'o.o.x.oxo.o.x.oo', mani: '....x.......x...' },
         voce: 'd5/2 a4 d5 f#5/2 a5/2 | g5 g5 e5 c5 g5/4 | b5/2 a5 g5 d5/2 g5/2 | f#5 e5 d5/2 a4/4 | d5/2 a4 d5 f#5/2 a5/2 | c6/2 b5 a5 g5/2 e5/2 | b5 a5 g5 b5 a5 g5 e5 c#5 | d5/2 f#5 a5 d6/4' },
-      B: { accordi: 'Bm | G | A | F#m | Bm | G | Em | A', chitarra: '135/2 135 135 . 135 135/2', basso: '1/2 5/2 1/2 5 5', colpi: { cassa: 'x.......x.x.....', rullante: 'o.o.x.o.o.o.x.xx', mani: '....x..x....x...' },
+      B: { accordi: 'Bm | G | A | F#m | Bm | G | Em | A', chitarra: '135/2 135 135 . 135 135/2', basso: '1/2 5/2 1/2 5 5', archi: '135/8', colpi: { cassa: 'x.......x.x.....', rullante: 'o.o.x.o.o.o.x.xx', mani: '....x..x....x...' },
         voce: 'b5/2 f#5 b5 d6/2 b5/2 | g5/3 a5 b5/4 | a5/2 e5 a5 c#6/2 a5/2 | f#5/3 g#5 a5/4 | b5 a5 f#5 d5 f#5/2 b5/2 | d6/3 b5 g5/4 | e5/2 g5/2 b5/2 g5/2 | a5/2 c#6/2 e6/4' },
     } },
 
@@ -193,7 +194,7 @@ const BRANI = {
     } },
 
   // Un galop da avanspettacolo: allegro, anzi troppo. Gli applausi arrivano sempre nello stesso punto
-  teatro: { tempo: 168, misura: 8, forma: 'A A B',
+  teatro: { tempo: 150, minore: 'f', trasponi: -2, misura: 8, forma: 'A A B',
     strumenti: { voce: { suono: 'tromba', volume: 0.9 }, pianino: { suono: 'pizzico', da: 'a3', volume: 1.1 }, basso: { suono: 'basso', da: 'e2' } },
     parti: {
       A: { accordi: 'F | F | C | C7 | Gm | C7 | F,C | F', pianino: '. 135 . 135 . 135 . 135', basso: '1/2 5/2 1/2 5/2', colpi: { cassa: 'x.......x.......', rullante: '..o...o...o.x.o.', mani: '............x.x.' },
@@ -217,7 +218,7 @@ const BRANI = {
     } },
 
   // La serra: d'estate un flauto in maggiore, poi la stessa melodia gela, in minore e su un carillon
-  giardino: { tempo: 112, misura: 6, forma: 'A A2 B B2',
+  giardino: { tempo: 100, minore: 'g', misura: 6, forma: 'A A2 B B2',
     strumenti: { voce: { suono: 'flauto' }, gelo: { suono: 'carillon', volume: 1.1 }, contro: { suono: 'violino', volume: 0.8 }, liuto: { suono: 'liuto', da: 'g3' }, gocce: { suono: 'gocce', da: 'g4', volume: 0.9 }, archi: { suono: 'tappeto', da: 'g3', volume: 0.8 }, basso: { suono: 'basso', da: 'e2', volume: 0.85 } },
     parti: {
       A: { accordi: 'G | C | Am | D | G | Em | C | D', liuto: '1 5 8 0 8 5', basso: '1/4 5/2', colpi: { tamburo: 'x...o...o...', rullante: '....o...o.oo' },
@@ -341,7 +342,7 @@ const BRANI = {
     varianti: { 2: { tempo: 140, trasponi: 1 }, 3: { tempo: 146, trasponi: 2 }, 4: { tempo: 152, trasponi: 3 }, 5: { tempo: 160, trasponi: 5 } } },
 
   // Il piano senza nemici: un falò
-  riposo: { tempo: 74, misura: 8, forma: 'A B',
+  riposo: { tempo: 64, minore: 'f', misura: 8, forma: 'A B',
     strumenti: { voce: { suono: 'flauto', volume: 0.9 }, chitarra: { suono: 'chitarra', da: 'e2' }, archi: { suono: 'tappeto', da: 'f3', volume: 0.7 } },
     parti: {
       A: { accordi: 'F | C | Dm | Bb | F | C | Bb | C', chitarra: '1 5 8 0 8 5 8 5', archi: '135/8',

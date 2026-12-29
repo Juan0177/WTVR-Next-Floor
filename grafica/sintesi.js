@@ -31,8 +31,11 @@ const Partitura = {
   scegli(id, variante) {
     const b = BRANI[id], v = b.varianti?.[variante] || {};
     const strumenti = Object.fromEntries(Object.entries(b.strumenti).map(([k, s]) => [k, { ...s, ...v.strumenti?.[k] }]));
-    return { ...b, ...v, strumenti, senza: v.senza || [], altri: v.colpi || {}, trasponi: v.trasponi || 0 };
+    return { ...b, ...v, strumenti, senza: v.senza || [], altri: v.colpi || {}, trasponi: v.trasponi ?? b.trasponi ?? 0 };
   },
+  // Da maggiore a minore, contando dalla tonica: la terza e la sesta scendono di un semitono. Scende anche il primo grado alzato, che c'è solo negli accordi di passaggio
+  MINORE: { 4: 3, 9: 8, 1: 0 },
+  incupita(n, tonica) { const grado = (n - this.GRADINI[tonica] + 120) % 12; return n + (this.MINORE[grado] ?? grado) - grado; },
   // Tutto il brano in secondi: { durata, note: [{ suono, nota, a, dura, volume }], colpi: [{ tipo, a, volume }] }
   leggi(id, variante) {
     const b = this.scegli(id, variante), ottavo = 30 / b.tempo, note = [], colpi = [];
@@ -49,7 +52,7 @@ const Partitura = {
           for (const { cosa, dura } of battute[i % battute.length]) {
             const a = quando(inizio + i * b.misura + p), accordo = suoi[Math.min(suoi.length - 1, Math.floor(p * suoi.length / b.misura))];
             const suonate = cosa === '.' ? [] : /^\d+$/.test(cosa) ? [...cosa].map(c => this.grado(c, accordo, this.nota(s.da))) : [this.nota(cosa)];
-            for (const n of suonate) note.push({ suono: s.suono, nota: n + b.trasponi, a, dura: dura * ottavo, volume: s.volume ?? 1 });
+            for (const n of suonate) note.push({ suono: s.suono, nota: (b.minore ? this.incupita(n, b.minore) : n) + b.trasponi, a, dura: dura * ottavo, volume: s.volume ?? 1 });
             p += dura;
           }
           if (Math.abs(p - b.misura) > 1e-6) throw new Error(`${id}, parte ${nome}, ${chi}, battuta ${i % battute.length + 1}: ${p} ottavi invece di ${b.misura}`);
