@@ -40,7 +40,8 @@ Object.assign(Pannello.prototype, {
       this.testo(x + 4, giu + 33, accanto ? this.corto(p.nome(u.id), l - 7) : cheSta(come, l - 5) || come.at(-1), accanto ? C.tenue : C.male);
       return;
     }
-    this.testo(X, giu + 2, cheSta(nascosta ? [p.t('ui.vitaNascosta')] : [`${u.pv}/${u.pvMax}`, ...cifra(u.pv)], spazio), nascosta || parte > 0.3 ? C.testo : C.male);
+    // La vita massima si legge solo se ci sta per tutti
+    this.testo(X, giu + 2, cheSta(nascosta ? [p.t('ui.vitaNascosta')] : [...(p.stato.eroi.every(e => this.larga(`${e.pvMax}/${e.pvMax}`) <= spazio - 3) ? [`${u.pv}/${u.pvMax}`] : []), ...cifra(u.pv)], spazio), nascosta || parte > 0.3 ? C.testo : C.male);
     // Sotto alla vita, ciò che conta di più adesso: che cosa farebbe la mossa scelta, poi il danno in arrivo, poi lo scudo
     const arriva = aiuto ? 0 : this.inArrivo(u.id), scudo = u.scudo ? cifra(u.scudo).map(n => '+' + n) : [], perde = arriva ? cifra(arriva).map(n => '−' + n) : [];
     if (aiuto?.testo) this.testo(X, giu + 14, cheSta([aiuto.testo, aiuto.breve || '', (aiuto.breve || '').split(' ')[0]].filter(Boolean), spazio), aiuto.male ? C.male : C.bene);
