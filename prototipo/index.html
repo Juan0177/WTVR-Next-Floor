@@ -2099,7 +2099,7 @@ for (const { nodi, rami } of [{ nodi: DATI.nodi, rami: DATI.albero.rami }, DATI.
 const LINGUA_INIZIALE = 'en';
 const TESTI = {
   en: {
-    sigla: 'EN', decimale: '.', migliaia: '\u00a0', numero: '{n}',
+    sigla: 'EN', decimale: '.', migliaia: '.', numero: '{n}',
     personaggi: { lui: { nome: 'John' }, lei: { nome: 'Jane' }, chierica: { nome: 'Clara', classe: 'Priestess' }, pietra: { nome: 'Rocco', classe: 'Stone Guardian' }, gladiatrice: { nome: 'Livia', classe: 'Gladiatrix' }, fuochista: { nome: 'Brando', classe: 'Stoker' }, assassino: { nome: 'Elio', classe: 'Assassin' } },
     // La sede della gilda nel borgo
     sede: {
@@ -3784,7 +3784,7 @@ for (const testi of Object.values(TESTI)) for (const [nodi, scritti] of [[DATI.n
 // traduci('it', 'skill.affondo.testo', { danno: 34, moltMarchiato: 2 })
 // {lui}, {lei}, {chierica}, {pietra}, {gladiatrice} e {fuochista} sono i nomi dei personaggi: quelli predefiniti, se chi chiama non ne passa altri
 // I numeri con la virgola della lingua, e da diecimila in su con le migliaia separate: 1000000 non deve sembrare 100000.
-// In inglese con uno spazio fisso, perché lì il punto è quello dei decimali: 29.7K e 29.700 si confonderebbero
+// Il punto vale in tutte e due le lingue: l'ha scelto Juan. In inglese è anche quello dei decimali, che però hanno al massimo due cifre
 function traduci(lingua, chiave, valori) {
   const nomi = Object.entries({ ...TESTI[lingua].personaggi, ...TESTI[lingua].gilda.personaggi }).map(([id, p]) => [id, p.nome]);
   valori = { ...Object.fromEntries(nomi), ...valori };

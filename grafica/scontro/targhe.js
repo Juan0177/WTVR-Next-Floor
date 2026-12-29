@@ -142,9 +142,9 @@ Object.assign(Pannello.prototype, {
   },
   // La vita si legge sulla barra, con un bordo scuro che la stacca da ogni colore. Il bordo riempie i vuoti, quindi attorno al punto delle migliaia c'è un po' di spazio in più: 1.000.000 e 100.000 si distinguono a colpo d'occhio
   vitaSuBarra(su, y, vita) {
-    const pezzi = this.partita.cifra(vita).split(/(\D)/), piu = /\s/.test(pezzi[1] ?? '') ? 0 : 1, largo = pezzi.reduce((t, x) => t + this.larga(x), piu * (pezzi.length - 1));
+    const pezzi = this.partita.cifra(vita).split(/(\D)/), largo = pezzi.reduce((t, x) => t + this.larga(x), pezzi.length - 1);
     let x = -Math.floor(largo / 2);
-    const messi = pezzi.map(t => { const q = [x, t]; x += this.larga(t) + piu; return q; });
+    const messi = pezzi.map(t => { const q = [x, t]; x += this.larga(t) + 1; return q; });
     for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) for (const [X, t] of messi) su(X + dx, y + 1 + dy, t, 0x14111c);
     for (const [X, t] of messi) su(X, y + 1, t, ASPETTO.colori.testo);
   },

@@ -139,7 +139,7 @@ Sotto a ogni nemico c'è una riga sola di icone, larga al massimo `largaStati` (
 
 L'elenco completo di uno solo si apre toccandolo, o tenendoci sopra il mouse un attimo, in scena o sulla barra dei turni: è il foglio della legenda, che in quel momento parla solo di lui. Senza nessuno scelto la legenda spiega tutte le icone in scena, insieme a ciò che si vede altrove: lo scudo sulle barre, le leggi, il pubblico, le carte coperte (`Stati.scena`). Il pulsante la apre e la chiude, e la scelta resta nel browser. Se le voci sono troppe ci sono più pagine: a destra c'è una colonna con il numero, e un tocco lì o sul foglio passa alla prossima. L e il tasto View del controller la aprono, passano le pagine e la chiudono.
 
-I numeri da diecimila in su hanno le migliaia separate, con un punto in italiano e uno spazio fisso in inglese (`migliaia` in `TESTI`). Le frasi di `t()` lo fanno da sole con i valori numerici; un numero scritto senza una frase passa da `partita.cifra(n)`, o da `partita.breve(n)` se dev'essere corto.
+I numeri da diecimila in su hanno le migliaia separate, con un punto in tutte e due le lingue (`migliaia` in `TESTI`). Le frasi di `t()` lo fanno da sole con i valori numerici; un numero scritto senza una frase passa da `partita.cifra(n)`, o da `partita.breve(n)` se dev'essere corto.
 
 Lo scudo dei personaggi non ha un'icona in scena: è la barra azzurra sulla scheda, lunga quanto la vita che protegge. La legenda lo spiega per primo e dice da chi viene (`Stati.fontiScudo`): chi ne dà uno in un modo nuovo va aggiunto lì.
 
