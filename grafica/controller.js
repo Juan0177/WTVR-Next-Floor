@@ -333,6 +333,7 @@ const Controller = {
     }
     if (azione === 'menu' && s.luogo === 'titolo') return s.vai('menu');
     if (azione === 'annulla' || (azione === 'menu' && ['menu', 'pausa', 'controlli'].includes(s.luogo)) || (azione === 'buff' && s.luogo === 'buffPresi') || (azione === 'desiderio' && ['desiderio', 'lato'].includes(s.luogo))) return s.indietro?.();
+    if (azione === 'buff' && s.luogo === 'buff' && this.partita.stato.buff.length) return s.vai('buffPresi');
     const passo = { prima: -1, dopo: 1 }[azione], zona = { veloce: 'ArrowDown', auto: 'ArrowUp' }[azione];
     if (zona && s.luogo === 'albero') { this.fuoco = null; return s.zooma(azione === 'auto' ? ASPETTO.albero.zoom.passo : 1 / ASPETTO.albero.zoom.passo); }
     if (azione === 'ulti' && s.luogo === 'negozio') return Effetti.tocco(() => s.indossaPezzo(s.pezzo));

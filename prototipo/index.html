@@ -1539,6 +1539,51 @@ const DATI = {
     desiderioLibero: { raro: true, regione: 'pozzo', gratis: 1, potenziato: { gratis: 2 } },   // quanti desideri a scontro senza debito
     allineamento:   { raro: true, ulti: ['fuocoIncrociato', 'tempesta', 'bottaERisposta', 'tuttoONiente'], regione: 'osservatorio', molt: 1.5, potenziato: { molt: 2 } },
   },
+  // Quello che si legge quando si sceglie un buff, oltre a che cosa fa. Non cambia niente nello scontro.
+  // aiuta: chi lo usa o ci guadagna; "compagno" è chi sta accanto alla Gladiatrice, "tutti" la squadra intera. L'energia è quella della ulti di John e Jane, i punti abilità sono di tutti.
+  // Chi manca qui aiuta il personaggio del suo "per", o tutti.
+  // temi: due buff si combinano quando uno dà quello che l'altro usa. Chi manca non si combina con niente
+  legamiBuff: {
+    aiuta: [
+      { chi: ['lui'], buff: ['contrattacco', 'baluardo', 'spazzataForte'] },
+      { chi: ['lei'], buff: ['doppioMarchio', 'geloCarica', 'frecceFuoco', 'chocTermico'] },
+      { chi: ['lui', 'lei'], buff: ['curaCombinata', 'criticoEnergia', 'ultiEco', 'cenere', 'intesaIniziale', 'comboCura', 'luceRiflessa', 'costellazione', 'cambioScena', 'multa',
+                                    'ultiTotale', 'vetro', 'intesaAlta', 'intesaResta', 'cuoreArdente', 'granFinale', 'cattedrale', 'allineamento'] },
+      { chi: ['chierica', 'lui', 'lei'], buff: ['benedizioneEnergia'] },
+      { chi: ['pietra', 'lui', 'lei'], buff: ['calamita'] },
+      { chi: ['gladiatrice', 'lui', 'lei'], buff: ['tempismo'] },
+      { chi: ['fuochista', 'lui', 'lei'], buff: ['tiraggio'] },
+      { chi: ['assassino', 'lui', 'lei'], buff: ['fiducia'] },
+      { chi: ['gladiatrice', 'compagno'], buff: ['tiCopro', 'gemelli'] },
+      { chi: ['tutti'], buff: ['scudoSpine', 'scudoForza', 'puntoParata', 'vapore', 'fioriInCampo', 'vetroSoffiato', 'lunaPiena', 'lattePulito', 'quinta', 'confessione', 'testimoneMuto'] },
+    ],
+    temi: {
+      fuoco:       { da: ['incendio', 'frecceFuoco', 'carteAccese'], usa: ['esplosione', 'cenere', 'vetroRovente', 'codaCometa'] },
+      braci:       { da: ['carteAccese', 'luciRibalta', 'propagazione', 'carboneBuono'], usa: ['carboneBuono', 'propagazione', 'vetroRovente', 'codaCometa'] },
+      critici:     { da: ['piuCritico', 'primoColpo', 'taglioDiamante'], usa: ['incendio', 'criticoEnergia', 'copioneNuovo', 'taglioNetto', 'pioggiaSchegge', 'luceRiflessa', 'vetroSoffiato', 'puntoDebole'] },
+      scudi:       { da: ['vetroSoffiato'], usa: ['scudoSpine', 'scudoForza'] },
+      ulti:        { da: ['criticoEnergia', 'ultiEco', 'benedizioneEnergia', 'calamita', 'tempismo', 'tiraggio', 'luceRiflessa', 'costellazione', 'cambioScena', 'multa', 'cambioGuardia', 'chiavePesante', 'cuoreArdente'],
+                     usa: ['curaCombinata', 'ultiEco', 'ultiTotale', 'intesaResta', 'granFinale', 'cattedrale'] },
+      intesa:      { da: ['intesaIniziale', 'fiducia', 'intesaResta'], usa: ['intesaAlta'] },
+      marchio:     { da: ['doppioMarchio'], usa: ['puntoMarchiato', 'spazzataForte'] },
+      punti:       { da: ['puntoMarchiato', 'puntoParata', 'eclissi', 'applausoPunto', 'equinozio', 'crescendo'], usa: ['piuPunti'] },
+      parate:      { da: ['occhioAllenato', 'manoSicura'], usa: ['puntoParata', 'fiducia', 'rimpallo', 'applausoPunto', 'inchino', 'chiamata'] },
+      granito:     { da: ['giaPronto'], usa: ['schegge', 'meridiana'] },
+      fuoriTurno:  { da: ['scorta'], usa: ['lameLarghe'] },
+      gelo:        { da: ['geloCarica'], usa: ['chocTermico'] },
+      favore:      { da: ['beniamini', 'colpoDiScena'], usa: ['bis', 'granFinale'] },
+      applausi:    { da: ['colpoDiScena'], usa: ['fioriInCampo'] },
+      vetro:       { da: ['taglioNetto', 'cattedrale'], usa: ['pioggiaSchegge', 'luceRiflessa', 'vetroSoffiato', 'puntoDebole'] },
+      scudiNemici: { da: ['lente', 'controluce', 'stellaCadente'], usa: ['eclissi', 'costellazione', 'stellaCadente'] },
+      leggi:       { da: ['appello'], usa: ['buonaCondotta', 'giurisprudenza', 'multa', 'scorta'] },
+      assolti:     { da: ['buonaCondotta', 'appello'], usa: ['amnistia'] },
+      desideri:    { da: ['testaOCroce', 'desiderioLibero'], usa: ['monetaLucida'] },
+      debiti:      { da: ['pozzoBasso'], usa: ['buonCuore'] },
+      reazioni:    { da: ['ariaCarica'], usa: ['catalizzatore', 'linfa', 'conduttore', 'crescendo'] },
+      risonanza:   { da: ['accordo', 'catalizzatore'], usa: ['cassaArmonica'] },
+      accordi:     { da: ['accordo'], usa: ['crescendo'] },
+    },
+  },
 
   // --- Progressione permanente -----------------------------------------
   // L'oro serve per il gear, l'essenza per lo skill tree. Restano sempre, anche morendo
@@ -5071,6 +5116,13 @@ function creaRegole(DATI) {
     return scelti;
   }
 
+  // Per chi sceglie: chi della squadra lo usa o ci guadagna, e quali buff già presi si combinano con lui
+  function aiutati(s, id) {
+    const voce = D.legamiBuff.aiuta.find(x => x.buff.includes(id)), chi = (voce?.chi ?? [D.buff[id].per || 'tutti']).map(x => (x === 'compagno' ? compagno(s).id : x)), suoi = s.eroi.map(e => e.id).filter(e => chi.includes(e));
+    return suoi.length ? suoi : s.eroi.map(e => e.id);
+  }
+  const siCombinano = (a, b) => a !== b && Object.values(D.legamiBuff.temi).some(({ da, usa }) => (da.includes(a) && usa.includes(b)) || (da.includes(b) && usa.includes(a)));
+  const combinati = (s, id) => s.buff.filter(x => siCombinano(id, x));
   function scegliBuff(s, id) {
     if (s.fase !== 'buff' || !s.offerta.includes(id)) return false;
     s.buff.push(id);
@@ -7938,7 +7990,7 @@ function creaRegole(DATI) {
            iniziaGilda, dellaGilda, gildaAperta, costruisciGilda, arruola, iniziaSeconda, iniziaSaggio, tuttaLaGilda, dati: D, colpitiCon, reazioniPreviste, valoriReazione,
            regioneOndate, iniziaOndate, bottino, aumentoOndata, minibossOndata, inFondo, rilancioOndata, rilancia, esciOndate, iniziaRun, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, qualeTesto, valoriNodo, unici, uniciDi, uniciPresi,
            fila, pianiDi, pianiRun, pianoAttuale, difesa, intervallo, suUno, radunati, passante, nellaGilda, prezzoGilda, iniziaSfida, mete, stagioneDi, scambiaMete, entraMeta, conMete, mancaGilda, tutti, tocca, monetaDi, desidera, bloccoDesiderio, desiderioAutomatico, chiPaga, resaDesiderio: resa, conDebiti, regioneAperta, regioniAperte, regioniProssime,
-           nuovaRun, stradeAperte, scegliStrada, oroTrovato, categoriaDi, riposa, potenziabili, intesaMassima, avanza: conScotta(avanza), conta, risolviParata: conScotta(risolviParata), caricaPropria, posizioneParata, esitoParata, parataAutomatica, valoriParata, parante, esegui: conScotta(esegui), lanciaUlti: conScotta(lanciaUlti), bloccoUlti, ultiDi, ultiScelta, ultiInsieme, ultiInDue, inDuePer, inDueAperta, costoPropria, energiaMassima, autoriDi, runInDue, ultiPer, ultiAperteDi, propriaDi, scegliPropria, ultiAperte, scegliUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, barraTurni, intenzione, blocco,
+           nuovaRun, stradeAperte, scegliStrada, oroTrovato, categoriaDi, aiutati, siCombinano, combinati, riposa, potenziabili, intesaMassima, avanza: conScotta(avanza), conta, risolviParata: conScotta(risolviParata), caricaPropria, posizioneParata, esitoParata, parataAutomatica, valoriParata, parante, esegui: conScotta(esegui), lanciaUlti: conScotta(lanciaUlti), bloccoUlti, ultiDi, ultiScelta, ultiInsieme, ultiInDue, inDuePer, inDueAperta, costoPropria, energiaMassima, autoriDi, runInDue, ultiPer, ultiAperteDi, propriaDi, scegliPropria, ultiAperte, scegliUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, barraTurni, intenzione, blocco,
            gruppo,
            restituisceOra: n => !!rendeOra(n), coperte, vitaNascosta, giraCarta, cartaAutomatica, ritornoPrevisto, bersagliValidi, colpisceTutti, dannoPrevisto, spostamentiPrevisti, rimbalzo, riverberoPrevisto, rovente, puntiMassimi, conPubblico, annoia, round, furia, roundTotali,
            valoriSkill, valoriPassiva, valoriUlti, valoriBuff, fuocoDanno, valoriBraci, braciDopo, dannoBraci, dannoBruciando, unita, vivi };
