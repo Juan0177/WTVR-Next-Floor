@@ -561,7 +561,7 @@ class Borgo extends Phaser.Scene {
     q.ripulisci(0, 0, largo);
     if (!d) return;
     if (this.vetrina) this.disegnaVetrina();
-    const lato = d.chi.volto ? 68 : 0, segnato = Glossario.segna(d.testo(), this.partita.lingua);   // a sinistra il volto di chi parla
+    const lato = d.chi.volto ? 68 : 0, segnato = Glossario.segna(d.testo(), this.partita.lingua, { dialogo: true });   // a sinistra il volto di chi parla
     const tutte = q.aCapo(segnato.testo, largo - 28 - lato).map(r => Glossario.leggi(r, segnato.ids)), a = righe * 15 + 34;
     d.pagine = Math.ceil(tutte.length / righe);
     d.pagina = Math.min(d.pagina, d.pagine - 1);
