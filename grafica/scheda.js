@@ -49,7 +49,7 @@ Object.assign(Schermate.prototype, {
       if (aperta) { c.fondo.fillStyle(C.bordoVivo); c.fondo.fillRect(X, y + a - 3, largo, 3); }
       if (conIcona) c.icona(da, y + Math.floor((a - 13) / 2) - 1, icone[k]).setAlpha(aperta ? 1 : 0.6);
       c.testo(da + (conIcona ? 18 : 0), y + Math.floor((a - 11) / 2) - 1, nome, aperta ? C.oro : C.tenue);
-      c.tocchi.push({ x: X, y, l: largo, a, parte: k, tasto: [{ [qui - 1]: 'veloce', [qui + 1]: 'auto' }[i], i === qui ? null : String(i + 1)], azione: () => apri(k) });
+      c.tocchi.push({ x: X, y, l: largo, a, aperta, tasto: [{ [qui - 1]: 'veloce', [qui + 1]: 'auto' }[i], i === qui ? null : String(i + 1)], azione: () => apri(k) });
     });
   },
   tastoParti(e) {
@@ -239,7 +239,7 @@ Object.assign(Schermate.prototype, {
   schedaUlti(f, id, posto, pr = this.partita.progressi) {
     const { partita: p, cornice: c } = this, C = ASPETTO.colori, voci = this.vociUlti(id, pr), verticale = posto.l === p.stanza.formato.largo;
     if (!voci.some(v => v.u === this.ultiVista)) this.ultiVista = voci.find(v => v.sua).u;
-    const vista = voci.find(v => v.u === this.ultiVista), prendi = u => { if (this.ultiAScelta(id, p.progressi).scegli(u)) { Effetti.fai('buff'); p.salva(); this.rifai(); } };
+    const vista = voci.find(v => v.u === this.ultiVista), prendi = u => { if (this.ultiAScelta(id, p.progressi).scegli(u)) { Effetti.fai('buff'); p.salva(); Controller.fuoco = null; this.rifai(); } };   // il pulsante sparisce: il cursore del controller torna sulla ulti
     this.elencoUlti = voci.map(v => v.u);
     this.prendiUlti = vista.scelta && !vista.sua ? () => prendi(vista.u) : null;
     for (const [titolo, sue] of [['ultiSezione', voci.filter(v => !v.con)], ['inDueSezione', voci.filter(v => v.con)]]) {
@@ -262,7 +262,7 @@ Object.assign(Schermate.prototype, {
     f.testo(X, y + 21, taglia(con ? this.s('inDueCon', { chi: p.nomeEroe(con) }) : chiusa ? this.s('bloccata') : this.costoUlti(u), posto - (detto ? f.larga(detto) + 8 : 0)), C.tenue);
     if (detto) f.testo(x + l - 8 - f.larga(detto), y + 21, detto, C.bene);
     const apri = () => { this.ultiVista = u; this.rifai(); };
-    f.tocchi.push({ x, y, l, a: alta, azione: apri, primo: vista, sopra: apri, conferma });   // con il controller basta passarci sopra per leggerla
+    f.tocchi.push({ x, y, l, a: alta, azione: apri, primo: vista, sopra: apri, conferma: conferma || (() => Effetti.fai('no')) });   // con il controller basta passarci sopra per leggerla
   },
   dettaglioUlti(c, id, pr, { u, sua, con, chiusa, scelta }, { x, y, l, a }) {
     const { partita: p } = this, C = ASPETTO.colori, { tasto, palco: [minimo, massimo] } = ASPETTO.scheda.dettaglio, righe = [], ulti = p.nomeMossa(u), basso = l > a;
@@ -301,7 +301,7 @@ Object.assign(Schermate.prototype, {
     } else c.icona(x, Y - 1, icona).setAlpha(chiusa ? 0.45 : 1);
     const accanto = grande ? 0 : basso ? 44 : 19;
     nome.forEach(r => { c.testo(x + accanto, Y, r, C.oro); Y += 14; });
-    if (sua && scelta) { const t = this.s('ultiSua'); c.testo(x + l - c.larga(t), Y, t, C.bene); }
+    if (sua && scelta) { const t = this.s('ultiSua'), da = l - c.larga(t); c.testo(x + da, Y - (accanto + c.larga(nome.at(-1)) + 8 <= da ? 14 : 0), t, C.bene); }   // accanto al nome, o sotto se è lungo
     for (const [i, q] of righe.entries()) {
       if (!q) { Y += basso ? 9 : 6; continue; }
       const [testo, colore, parole] = q, X = x + (basso && !i ? accanto : 0);   // in basso la prima riga sta ancora accanto all'icona

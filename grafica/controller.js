@@ -281,7 +281,7 @@ const Controller = {
   iniziale(voci) {
     const corpo = voci.filter(v => v.foglio === 'corpo'), cornice = voci.filter(v => v.foglio === 'cornice'), libere = corpo.filter(v => !v.t.ferma);
     const soloBottoni = corpo.every(v => v.t.bottone) && corpo.find(v => v.t.vivo);
-    return voci.find(v => v.t.primo) || cornice.find(v => v.t.vivo) || soloBottoni || libere.find(v => v.visibile) || corpo.find(v => v.visibile) || libere[0] || corpo[0] || cornice.find(v => v.t.voce !== undefined) || cornice[0];
+    return voci.find(v => v.t.primo) || cornice.find(v => v.t.vivo) || soloBottoni || libere.find(v => v.visibile) || corpo.find(v => v.visibile) || libere[0] || corpo[0] || cornice.find(v => v.t.voce !== undefined || v.t.aperta) || cornice[0];
   },
   // Appena si apre una pagina, si cambia tab o si compra qualcosa, ciò che è scelto deve vedersi per intero
   inVista() {

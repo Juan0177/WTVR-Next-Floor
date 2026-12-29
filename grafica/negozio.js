@@ -26,7 +26,7 @@ Object.assign(Schermate.prototype, {
 
   // Caselle tutte uguali, in righe. Le colonne sono le stesse per armi e armature
   scaffale(f, voci, disegna, { minima, massima, alta } = ASPETTO.negozio.casella) {
-    const { x, largo } = f, quante = Math.floor((largo + 6) / (minima + 6)), l = Math.min(massima, Math.floor((largo - (quante - 1) * 6) / quante)), { y } = f;
+    const { x, largo } = f, quante = Math.max(1, Math.floor((largo + 6) / (minima + 6))), l = Math.min(massima, Math.floor((largo - (quante - 1) * 6) / quante)), { y } = f;
     voci.forEach((id, i) => { Object.assign(f, { x: x + i % quante * (l + 6), y: y + Math.floor(i / quante) * (alta + 6), largo: l }); disegna(id); });
     Object.assign(f, { x, largo, y: y + Math.ceil(voci.length / quante) * (alta + 6) + 6 });
   },

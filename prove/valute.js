@@ -19,7 +19,7 @@ test('ogni pagina dice quali valute mostra', () => {
     let luogo = null;
     for (const riga of leggi(f).split('\n')) {
       luogo = riga.match(/^  (\w+)\(.*\) \{/)?.[1] || luogo;
-      if (/this\.(pagina|paginaTab)\(/.test(riga) && !['paginaTab', 'conferma', 'cantiere'].includes(luogo)) pagine.add(luogo);   // il cantiere è la pagina della gilda, prima che ci sia
+      if (/this\.(pagina|paginaTab|paginaParti)\(/.test(riga) && !['paginaTab', 'paginaParti', 'conferma', 'cantiere'].includes(luogo)) pagine.add(luogo);   // il cantiere è la pagina della gilda, prima che ci sia
       if (/this\.conferma\(f/.test(riga)) pagine.add(luogo);
     }
   }
