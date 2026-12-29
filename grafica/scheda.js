@@ -86,10 +86,11 @@ Object.assign(Schermate.prototype, {
   alza(sale) { if (sale()) { Effetti.fai('livello'); this.partita.salva(); this.rifai(); } },
 
   // --- Statistiche --------------------------------------------------------
+  statisticheDi(pr, id) { const { percento, molt } = R.criticoDi(pr, id); return { ...R.statistiche(pr, id), critico: percento, dannoCritico: molt }; },
   // Quelle di adesso e, in verde, quanto viene da gear, skill tree e tempra
   valoriScheda(id, pr = this.partita.progressi) {
     const scrive = n => n.toLocaleString(this.partita.lingua, { maximumFractionDigits: 2, useGrouping: false }), nudo = { ...pr, equip: { ...pr.equip, [id]: {} }, nodi: [], tempra: {}, sovratempra: [], votiva: false };
-    const [ora, senza] = [pr, nudo].map(x => { const { percento, molt } = R.criticoDi(x, id); return { ...R.statistiche(x, id), critico: percento, dannoCritico: molt }; });
+    const [ora, senza] = [pr, nudo].map(x => this.statisticheDi(x, id));
     return ['vita', 'attacco', 'velocita', 'critico', 'dannoCritico'].map(nome => {
       const [prima, dopo] = [nome === 'dannoCritico' ? 'x' : '', nome === 'critico' ? '%' : ''], piu = Math.round((ora[nome] - senza[nome]) * 100) / 100;
       return { nome, valore: prima + scrive(ora[nome]) + dopo, piu: piu ? this.conSegno(piu) + dopo : '' };
@@ -100,7 +101,7 @@ Object.assign(Schermate.prototype, {
   confrontoGear(id, g) {
     const pr = this.partita.progressi, dopo = structuredClone(pr);
     R.equipaggia(dopo, g);
-    const [a, b] = [pr, dopo].map(x => { const { percento, molt } = R.criticoDi(x, id); return { ...R.statistiche(x, id), critico: percento, dannoCritico: molt }; });
+    const [a, b] = [pr, dopo].map(x => this.statisticheDi(x, id));
     const voci = [], cambia = k => Math.round((b[k] - a[k]) * 100) / 100;
     for (const k of ['vita', 'attacco', 'velocita', 'critico', 'dannoCritico']) voci.push([cambia(k), n => `${this.s(k)} ${this.conSegno(n)}${k === 'critico' ? '%' : ''}`]);
     for (const k of this.altriEffetti(a)) voci.push([cambia(k), n => this.partita.t(`effettiGear.${k}`, { valore: Math.abs(n) }).replace(/^\+/, n < 0 ? '−' : '+')]);

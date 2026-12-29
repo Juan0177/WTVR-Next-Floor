@@ -208,6 +208,7 @@ const Controller = {
       if ((s.luogo === 'pausa' && azioni[k] === 'menu') || (s.luogo === 'desiderio' && azioni[k] === 'desiderio')) { s.tasto = e; return s.indietro(); }   // lo stesso tasto apre e chiude
       if (s.spiegazione.aperta || performance.now() < this.quieta) return;
       if (s.luogo === 'albero' && azioni[k] === 'conferma') { s.tasto = e; return Effetti.tocco(() => s.sbloccaNodo(s.nodo)); }   // Spazio o Invio: il nodo scelto
+      if (s.luogo === 'negozio' && (azioni[k] === 'conferma' || k === 'r')) { s.tasto = e; return Effetti.tocco(() => (k === 'r' ? s.indossaPezzo(s.pezzo) : s.compraPezzo(s.pezzo))); }   // Spazio o Invio compra il pezzo scelto, R lo indossa
       if (!DURANTE_LA_RUN.includes(s.luogo)) return;
       const v = k === 'Enter' ? this.voci().find(v => v.t.bottone && v.t.vivo) : this.numerate()[parseInt(k, 10) - 1];
       if (!v) return;
@@ -334,6 +335,7 @@ const Controller = {
     if (azione === 'annulla' || (azione === 'menu' && ['menu', 'pausa', 'controlli'].includes(s.luogo)) || (azione === 'buff' && s.luogo === 'buffPresi') || (azione === 'desiderio' && s.luogo === 'desiderio')) return s.indietro?.();
     const passo = { prima: -1, dopo: 1 }[azione], zona = { veloce: 'ArrowDown', auto: 'ArrowUp' }[azione];
     if (zona && s.luogo === 'albero') { this.fuoco = null; return s.zooma(azione === 'auto' ? ASPETTO.albero.zoom.passo : 1 / ASPETTO.albero.zoom.passo); }
+    if (azione === 'ulti' && s.luogo === 'negozio') return Effetti.tocco(() => s.indossaPezzo(s.pezzo));
     if (zona) return s.tastoTorre({ key: zona });   // vale solo davanti alla torre
     if (passo && s.cambiaTab) { this.fuoco = null; s.cambiaTab(passo); }
   },
