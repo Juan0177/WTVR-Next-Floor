@@ -330,7 +330,9 @@ test('si salva a metà di una parata, e un salvataggio della versione 12 si conv
 test('Auto para da solo, con esiti che dipendono solo dal seme, e gioca una run intera senza fermarsi', () => {
   const conta = { perfetta: 0, blocco: 0, fallita: 0 };
   for (let seme = 1; seme <= 12; seme++) {
-    const s = R.nuovaRun(seme, progressi(['gladiatrice', 'assassino']), true, 'arena');
+    const p = progressi(['gladiatrice', 'assassino']);
+    p.completate.arena = 0;                 // con i numeri della zona
+    const s = R.nuovaRun(seme, p, true, 'arena');
     let giri = 0;
     while (['avanza', 'azione', 'parata', 'buff'].includes(s.fase) && giri++ < 3000) {
       if (s.fase === 'avanza') R.avanza(s);

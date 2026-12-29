@@ -249,6 +249,7 @@ test('si salva e si riprende a metà della promessa; una rovinata no', () => {
   R.sbloccaRamo(p, 'coppia');
   p.ulti = 'promessa';
   const s = R.iniziaRun(p, 7);
+  for (const n of s.nemici) n.pv = n.pvMax = 1e5;   // la zona è già finita: qui sarebbero deboli quanto la squadra, e la ulti li batterebbe tutti
   while (s.fase !== 'azione') R.avanza(s);
   s.energia = K.energia;
   lancia(s, 'lei');
