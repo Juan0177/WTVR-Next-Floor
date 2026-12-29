@@ -1559,7 +1559,7 @@ const DATI = {
   // difesa: quanta ne perde chi è maledetto, per "turni" suoi turni
   tratti: {
     pattoSangue:  { per: 'chierica', nodo: 'primaTu', vita: 0.2, difesa: 0.3, turni: 3 },   // quando usa la Benedizione da 2 punti: colpisce il marchiato con più vita, o se non ce n'è quello con più vita
-    malocchio:    { per: 'chierica', danno: 0.25 },                      // danno in meno di chi è maledetto
+    malocchio:    { per: 'chierica', danno: 0.25, probabilita: 0.25 },   // danno: in meno, di chi è maledetto. probabilita: che Luce, Cura o Benedizione valgano per tutta la squadra. Il costo si paga una volta, e Prima tu fa avanzare solo chi si è scelto
     albaNera:     { per: 'chierica' },                                   // Alba maledice tutti
     seteBattaglia: { per: 'lui', cura: 0.12 },                           // Affondo su un marchiato
     spalleMuro:   { per: 'lui', soglia: 0.5, danno: 0.25 },              // danno in più quando ha meno vita di così
@@ -1577,7 +1577,7 @@ const DATI = {
     braceViva:    { per: 'fuochista', restano: 2 },                      // le ultime braci non si spengono da sole
     mantice:      { per: 'fuochista', molt: 1.6 },                       // danno delle braci con Fiammata
     manoTesa:     { per: 'assassino', cura: 0.15 },                      // una parata riuscita cura chi era protetto
-    filoTeso:     { per: 'assassino', filo: 2 },                         // Filo che resta dopo Esecuzione
+    filoTeso:     { per: 'assassino', filo: 2, punti: 1 },               // filo: quello che resta dopo Esecuzione. punti: per ogni parata perfetta
     parolaData:   { per: 'assassino', resta: 0.4 },                      // parte dei danni di una parata fallita che arriva davvero, a lui e a chi proteggeva
   },
 
@@ -2203,7 +2203,7 @@ const TESTI = {
     // I tratti nascosti: i numeri arrivano da valoriTratto
     tratti: {
       pattoSangue: { nome: 'Blood Pact', testo: 'With After You, each Blessing also costs {chierica} {vita}% of her maximum health and curses an enemy for {turni} turns: -{difesa}% defense, and with none left they take that much more damage. It picks a marked enemy first, then whoever has the most health.' },
-      malocchio: { nome: 'Evil Eye', testo: 'Cursed enemies deal -{danno}% damage.' },
+      malocchio: { nome: 'Evil Eye', testo: 'Cursed enemies deal -{danno}% damage. When {chierica} heals or blesses an ally, there is a {probabilita}% chance the whole party gets it too.' },
       albaNera: { nome: 'Black Dawn', testo: 'Daybreak also curses every enemy.' },
       seteBattaglia: { nome: 'Thirst for Battle', testo: 'When Lunge hits a marked enemy, {lui} recovers {cura}% of his maximum health.' },
       spalleMuro: { nome: 'Back to the Wall', testo: 'With less than {soglia}% health, {lui} deals +{danno}% damage.' },
@@ -2221,7 +2221,7 @@ const TESTI = {
       braceViva: { nome: 'Never Quite Out', testo: 'The last {restano} embers on an enemy don\'t go out on their own.' },
       mantice: { nome: 'Deep Breath', testo: 'With Backdraft, embers burn for +{molt}% damage.' },
       manoTesa: { nome: 'Outstretched Hand', testo: 'With a successful parry, whoever {assassino} was protecting recovers {cura}% of their maximum health.' },
-      filoTeso: { nome: 'Taut Edge', testo: 'After Execution, {assassino} keeps {filo} Edge.' },
+      filoTeso: { nome: 'Taut Edge', testo: 'After Execution, {assassino} keeps {filo} Edge. Each perfect parry gives back {punti} skill point.' },
       parolaData: { nome: 'A Promise Kept', testo: 'A missed parry deals only {resta}% of its damage, to {assassino} and to whoever he was protecting.' },
     },
     strega: {
@@ -2351,7 +2351,7 @@ const TESTI = {
       nome: 'Name', attaccoBase: 'Attack', abilita: 'Skill', insieme: 'Ultimate, together', sinergia: 'With {altro}', propria: 'Ultimate', lingua: 'Language', piano: 'Floor {piano}/{totale}', round: 'Round {round}', buff: 'Buffs {numero}',
       nessunBuff: 'No buffs', velocita: 'Double speed', auto: 'Auto',
       turni: 'Who acts now and the next {numero} actions', punti: 'Skill points {punti}/{massimo}', intesa: 'Sync {livello}/{massimo}', combo: 'Combo! Sync {livello}: +{percento}% damage for {lui} and {lei}.',
-      colpisceTutti: 'Hits everyone', passiva: 'Passive', subira: 'takes {danno}', schegge: '-{danno}', maledice: '{chi} is cursed: −{difesa}% defense for {turni} turns.', saraMaledetto: 'cursed', tornano: 'The glass bites back: shards hit {chi}.', soloCura: '+{cura}', curaScudo: '+{cura}, shield +{scudo}', soloScudo: 'shield +{scudo}', benedice: '+{percento}% damage', scudo: '(shield {assorbito})', scudoPerso: 'Shield −{assorbito}', scudoPreso: 'Shield +{scudo}', aChi: 'to {chi}', aChissa: 'to who knows who', punto: '+{punti} skill point for you', innocuo: 'harmless', aTutti: 'to everyone', calorePiu: '+{livelli} heat', sfoga: 'vents its heat', ritarda: 'delays the turn', favoreMeno: 'favor {favore}', pubblicoDecide: 'the crowd decides', saldaSe: '+{lastre} glass', saldaTutti: '+{lastre} glass to all', rotteDecidono: 'stronger with less glass', siRompe: '{chi}: glass breaks.', siEspone: '{chi}: no glass left. Now is the time!', infranto: '{chi} is shattered: hit now!', bigBang: 'Big Bang!', siSalda: '{chi}: the glass is back.',
+      colpisceTutti: 'Hits everyone', passiva: 'Passive', subira: 'takes {danno}', schegge: '-{danno}', perTutti: '{mossa} reaches the whole party!', maledice: '{chi} is cursed: −{difesa}% defense for {turni} turns.', saraMaledetto: 'cursed', tornano: 'The glass bites back: shards hit {chi}.', soloCura: '+{cura}', curaScudo: '+{cura}, shield +{scudo}', soloScudo: 'shield +{scudo}', benedice: '+{percento}% damage', scudo: '(shield {assorbito})', scudoPerso: 'Shield −{assorbito}', scudoPreso: 'Shield +{scudo}', aChi: 'to {chi}', aChissa: 'to who knows who', punto: '+{punti} skill point for you', innocuo: 'harmless', aTutti: 'to everyone', calorePiu: '+{livelli} heat', sfoga: 'vents its heat', ritarda: 'delays the turn', favoreMeno: 'favor {favore}', pubblicoDecide: 'the crowd decides', saldaSe: '+{lastre} glass', saldaTutti: '+{lastre} glass to all', rotteDecidono: 'stronger with less glass', siRompe: '{chi}: glass breaks.', siEspone: '{chi}: no glass left. Now is the time!', infranto: '{chi} is shattered: hit now!', bigBang: 'Big Bang!', siSalda: '{chi}: the glass is back.',
       alzaSe: 'shield back up', alzaTutti: 'shields back up', scudoRompe: '{danno}: shield breaks!', scudoCritico: '{danno}/{scudo}: crit needed', scudoRegge: '{danno}/{scudo}: not enough', scudoRompeBreve: '{danno}: breaks!', scudoCriticoBreve: '{danno}/{scudo} crit', scudoReggeBreve: '{danno}/{scudo}', scudoPassa: '{passa} past the shield', cadeColpo: '{danno}: falls!', siCurera: '{danno}: he will heal', reggeScudo: '{chi}: the shield holds.', rompeScudo: '{chi}: the shield breaks. Now is the time!', rialzaScudo: '{chi}: the shield is back up.', tornaLuce: 'The shield throws the light back: it burns {chi}.', rinasce: '{chi}: "It isn\'t time yet." Finish him with a single blow.', siSiede: '{chi} takes a seat: "You deal with them."', siRialza: '{chi} gets up: "Must I do everything myself?"', nuovaBarra: '{chi} starts a new health bar.',
       favore: 'Crowd {favore}', favoreParty: 'you deal +{percento}%', favoreNemici: 'enemies deal +{percento}%', annoia: 'Repeated: the crowd gets bored', ovazione: 'Ovation! Points +{punti}, energy +{energia}.', favoreSu: 'The crowd cheers: favor {favore}.', favoreGiu: 'The crowd boos: favor {favore}.', siSfida: '{chi} challenges {bersaglio}.', poi: 'then', protegge: '(protects {chi})',
       ultiPronta: 'Ready', ultiChiesta: 'Pick the target in a moment', ultiPrenotata: '{mossa}: in a moment.', ultiAuto: 'With Auto on, ultimates fire by themselves.',
@@ -2932,7 +2932,7 @@ const TESTI = {
     // I tratti nascosti: i numeri arrivano da valoriTratto
     tratti: {
       pattoSangue: { nome: 'Patto di sangue', testo: 'Con Prima tu, ogni Benedizione toglie a {chierica} anche il {vita}% della vita massima e maledice un nemico per {turni} turni: −{difesa}% difesa, e chi non ne ha più subisce altrettanti danni in più. Sceglie prima un marchiato, poi chi ha più vita.' },
-      malocchio: { nome: 'Malocchio', testo: 'I nemici maledetti fanno −{danno}% danni.' },
+      malocchio: { nome: 'Malocchio', testo: 'I nemici maledetti fanno −{danno}% danni. Quando {chierica} cura o benedice un alleato, c\'è il {probabilita}% di probabilità che valga per tutta la squadra.' },
       albaNera: { nome: 'Alba nera', testo: 'Alba maledice anche tutti i nemici.' },
       seteBattaglia: { nome: 'Sete di battaglia', testo: 'Quando Affondo colpisce un marchiato, {lui} recupera il {cura}% della vita massima.' },
       spalleMuro: { nome: 'Spalle al muro', testo: 'Con meno del {soglia}% di vita, {lui} fa +{danno}% danni.' },
@@ -2950,7 +2950,7 @@ const TESTI = {
       braceViva: { nome: 'Brace viva', testo: 'Le ultime {restano} braci su un nemico non si spengono da sole.' },
       mantice: { nome: 'Respiro profondo', testo: 'Con Fiammata le braci fanno +{molt}% danni.' },
       manoTesa: { nome: 'Mano tesa', testo: 'Con una parata riuscita, chi {assassino} stava proteggendo recupera il {cura}% della vita massima.' },
-      filoTeso: { nome: 'Filo teso', testo: 'Dopo Esecuzione, a {assassino} restano {filo} Filo.' },
+      filoTeso: { nome: 'Filo teso', testo: 'Dopo Esecuzione, a {assassino} restano {filo} Filo. Ogni parata perfetta restituisce {punti} punto abilità.' },
       parolaData: { nome: 'Parola data', testo: 'Una parata fallita fa solo il {resta}% dei suoi danni, a {assassino} e a chi stava proteggendo.' },
     },
     strega: {
@@ -3079,7 +3079,7 @@ const TESTI = {
       nome: 'Nome', attaccoBase: 'Attacco', abilita: 'Abilità', insieme: 'Ulti, insieme', sinergia: 'Con {altro}', propria: 'Ulti', lingua: 'Lingua', piano: 'Piano {piano}/{totale}', round: 'Round {round}', buff: 'Buff {numero}',
       nessunBuff: 'Nessun buff', velocita: 'Velocità doppia', auto: 'Auto',
       turni: 'Chi agisce ora e le prossime {numero} azioni', punti: 'Punti abilità {punti}/{massimo}', intesa: 'Intesa {livello}/{massimo}', combo: 'Combo! Intesa {livello}: +{percento}% danni per {lui} e {lei}.',
-      colpisceTutti: 'Colpisce tutti', passiva: 'Passiva', subira: 'subirà {danno}', schegge: '-{danno}', maledice: '{chi} è sotto maledizione: −{difesa}% difesa per {turni} turni.', saraMaledetto: 'maledetto', tornano: 'Il vetro si ribella: le schegge colpiscono {chi}.', soloCura: '+{cura}', curaScudo: '+{cura}, scudo +{scudo}', soloScudo: 'scudo +{scudo}', benedice: '+{percento}% danni', scudo: '(scudo {assorbito})', scudoPerso: 'Scudo −{assorbito}', scudoPreso: 'Scudo +{scudo}', aChi: 'a {chi}', aChissa: 'a chissà chi', punto: '+{punti} punto abilità per voi', innocuo: 'innocuo', aTutti: 'a tutti', calorePiu: '+{livelli} calore', sfoga: 'sfoga il calore', ritarda: 'ritarda il turno', favoreMeno: 'favore {favore}', pubblicoDecide: 'decide il pubblico', saldaSe: '+{lastre} vetro', saldaTutti: '+{lastre} vetro a tutti', rotteDecidono: 'più forte con meno vetro', siRompe: '{chi}: si rompe un vetro.', siEspone: '{chi}: vetro finito. È il momento!', infranto: '{chi} è in pezzi: colpisci adesso!', bigBang: 'Big Bang!', siSalda: '{chi}: il vetro torna intero.',
+      colpisceTutti: 'Colpisce tutti', passiva: 'Passiva', subira: 'subirà {danno}', schegge: '-{danno}', perTutti: '{mossa} arriva a tutta la squadra!', maledice: '{chi} è sotto maledizione: −{difesa}% difesa per {turni} turni.', saraMaledetto: 'maledetto', tornano: 'Il vetro si ribella: le schegge colpiscono {chi}.', soloCura: '+{cura}', curaScudo: '+{cura}, scudo +{scudo}', soloScudo: 'scudo +{scudo}', benedice: '+{percento}% danni', scudo: '(scudo {assorbito})', scudoPerso: 'Scudo −{assorbito}', scudoPreso: 'Scudo +{scudo}', aChi: 'a {chi}', aChissa: 'a chissà chi', punto: '+{punti} punto abilità per voi', innocuo: 'innocuo', aTutti: 'a tutti', calorePiu: '+{livelli} calore', sfoga: 'sfoga il calore', ritarda: 'ritarda il turno', favoreMeno: 'favore {favore}', pubblicoDecide: 'decide il pubblico', saldaSe: '+{lastre} vetro', saldaTutti: '+{lastre} vetro a tutti', rotteDecidono: 'più forte con meno vetro', siRompe: '{chi}: si rompe un vetro.', siEspone: '{chi}: vetro finito. È il momento!', infranto: '{chi} è in pezzi: colpisci adesso!', bigBang: 'Big Bang!', siSalda: '{chi}: il vetro torna intero.',
       alzaSe: 'rialza lo scudo', alzaTutti: 'rialza gli scudi', scudoRompe: '{danno}: lo scudo cede!', scudoCritico: '{danno}/{scudo}: serve un critico', scudoRegge: '{danno}/{scudo}: non basta', scudoRompeBreve: '{danno}: cede!', scudoCriticoBreve: '{danno}/{scudo} crit.', scudoReggeBreve: '{danno}/{scudo}', scudoPassa: '{passa} sotto allo scudo', cadeColpo: '{danno}: cade!', siCurera: '{danno}: si curerà', reggeScudo: '{chi}: lo scudo regge.', rompeScudo: '{chi}: lo scudo cede. È il momento!', rialzaScudo: '{chi}: lo scudo torna su.', tornaLuce: 'Lo scudo rimanda la luce: brucia {chi}.', rinasce: '{chi}: "Non è ancora ora." Va finito con un colpo solo.', siSiede: '{chi} si siede: "Pensaci tu."', siRialza: '{chi} si alza: "Devo fare tutto io?"', nuovaBarra: '{chi} comincia un\'altra barra di vita.',
       favore: 'Pubblico {favore}', favoreParty: 'voi fate +{percento}%', favoreNemici: 'i nemici fanno +{percento}%', annoia: 'Ripetuta: il pubblico si annoia', ovazione: 'Ovazione! Punti +{punti}, energia +{energia}.', favoreSu: 'Il pubblico esulta: favore {favore}.', favoreGiu: 'Il pubblico fischia: favore {favore}.', siSfida: '{chi} sfida {bersaglio}.', poi: 'poi', protegge: '(protegge {chi})',
       ultiPronta: 'Carica', ultiChiesta: 'Tra un attimo scegli il bersaglio', ultiPrenotata: '{mossa}: tra un attimo.', ultiAuto: 'Con Auto attivo le ulti partono da sole.',
@@ -4843,6 +4843,23 @@ function creaRegole(DATI) {
     cambia(ev, b, { protetto: 1 });
   }
 
+  // Quello che Cura e Benedizione fanno a chi le riceve
+  function aiuta(s, ev, e, k) {
+    if (k.cura) {
+      curaConGrazia(s, ev, e, quantoCura(s, e));
+      strucca(ev, e, toglieCura(s));
+      if (e.reati && ha(s, 'confessione')) cambia(ev, e, { reati: 0 });
+    }
+    if (k.benedice) cambia(ev, e, { benedetto: usiBenedizione(s) });
+  }
+  // Malocchio: a volte l'aiuto della Sacerdotessa arriva anche a chi non l'ha già avuto. Una mossa che non può usare su di sé non le torna indietro
+  function ancheAgli(s, ev, eroe, idSkill, avuto) {
+    const altri = vivi(s.eroi).filter(e => !avuto.includes(e) && !(mossa(idSkill).altrui && e === eroe));
+    if (eroe.id !== D.tratti.malocchio.per || !haTratto(s, 'malocchio') || !altri.length || casuale(s) >= D.tratti.malocchio.probabilita) return [];
+    ev.push({ tipo: 'perTutti', id: eroe.id, skill: idSkill });
+    return altri;
+  }
+
   function esegui(s, idSkill, idBersaglio) {
     if (blocco(s, idSkill)) return null;
     const k = conNodi(s, idSkill), eroe = unita(s, s.attore);
@@ -4870,11 +4887,8 @@ function creaRegole(DATI) {
 
     if (k.bersaglio === 'alleato') {
       const [b] = bersagli, eraGrave = grave(b);
-      if (k.cura) curaConGrazia(s, ev, b, quantoCura(s, b));
-      if (k.cura) strucca(ev, b, toglieCura(s));
-      if (k.cura && b.reati && ha(s, 'confessione')) cambia(ev, b, { reati: 0 });
+      if (k.cura || k.benedice) for (const e of [b, ...ancheAgli(s, ev, eroe, idSkill, [b])]) aiuta(s, ev, e, k);
       if (k.cura && eraGrave) cambiaPunti(s, ev, nodo(s, 'curaPunto', 'punti', 0));
-      if (k.benedice) cambia(ev, b, { benedetto: usiBenedizione(s) });
       if (k.benedice && haTratto(s, 'pattoSangue')) {
         const costo = costoVita(s, idSkill), n = daMaledire(s);
         if (costo) infliggi(s, eroe, costo, ev, { vero: true, patto: true });
@@ -4965,7 +4979,10 @@ function creaRegole(DATI) {
     if (certo) cambia(ev, eroe, { certo: 0 });
     if (k.molt) consumaBenedizione(s, [eroe], ev);
     if (k.molt) consumaAssoluzione(ev, [eroe]);
-    if (k.molt && k.cura) for (const e of piuFeriti(s)) curaConGrazia(s, ev, e, curaLuce(s));
+    if (k.molt && k.cura) {
+      const feriti = piuFeriti(s);
+      for (const e of [...feriti, ...ancheAgli(s, ev, eroe, idSkill, feriti)]) curaConGrazia(s, ev, e, curaLuce(s));
+    }
     if (k.affila && eroe.filo) cambia(ev, eroe, { filo: Math.min(eroe.filo, tratto(s, 'filoTeso', 'filo', 0)) });
     if (k.guadagno) s.bis = false;
     if (s.punti === 0 && ha(s, 'baseTotale')) s.basePotenziata = true;
@@ -5263,7 +5280,7 @@ function creaRegole(DATI) {
     affila(s, ev, e, D.passive.sangueFreddo[esito]);
     if (esito === 'blocco') return false;
     const altri = vivi(s.nemici).filter(x => x !== n), { faseDue } = n, rimanda = pieno * rimandaParata(s) * (1 + nodo(s, 'rimandaPiu', 'danno', 0));
-    if (ha(s, 'puntoParata')) cambiaPunti(s, ev, valore(s, 'puntoParata').punti);
+    cambiaPunti(s, ev, (ha(s, 'puntoParata') ? valore(s, 'puntoParata').punti : 0) + tratto(s, 'filoTeso', 'punti', 0));
     if (protagonista(difeso) && ha(s, 'fiducia') && s.intesa < intesaMassima(s)) {
       s.intesa = Math.min(intesaMassima(s), s.intesa + valore(s, 'fiducia').livelli);
       ev.push({ tipo: 'intesa', intesa: s.intesa });
@@ -7675,6 +7692,7 @@ const Interfaccia = (() => {
     ovazione(ev) { disegnaFavore(ev.favore); dico('ovazione', () => ev); return pausa(T.azione * 2); },
     vetroRotto(ev) { dico(ev.cambi.lastre ? 'siRompe' : 'siEspone', () => ({ chi: nome(ev.id) })); return pausa(T.stato); },
     rimbalzo(ev) { dico('tornano', () => ({ chi: elencoNomi(ev.bersagli) })); return pausa(T.azione); },
+    perTutti(ev) { dico('perTutti', () => ({ mossa: nomeMossa(ev.skill) })); return pausa(T.azione); },
     maledetto(ev) { dico('maledice', () => ({ chi: nome(ev.id), difesa: Regole.valoriTratto('pattoSangue').difesa, turni: ev.cambi.maledetto })); return pausa(T.stato); },
     vetroSaldato(ev) { dico('siSalda', () => ({ chi: nome(ev.id) })); return pausa(T.stato); },
     scudoRegge(ev) { dico('reggeScudo', () => ({ chi: nome(ev.id) })); return pausa(T.stato); },

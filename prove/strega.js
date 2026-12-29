@@ -125,6 +125,30 @@ test('la maledizione dura tre turni del nemico, e con Malocchio lui fa meno dann
   }
   assert.deepEqual(visti, [3, 2, 1, 0]);
 });
+test('Malocchio: Luce, Cura e Benedizione arrivano a tutta la squadra una volta su quattro, pagando una volta sola', () => {
+  const TRE = ['chierica', 'pietra', 'gladiatrice'], due = ['pattoSangue', 'malocchio'];
+  const prova = (skill, su, tratti) => Array.from({ length: 2000 }, (_, i) => {
+    const s = scontro('chierica', TRE.slice(0, 2), tratti, { seme: i + 1 });
+    for (const e of s.eroi) Object.assign(e, { pv: Math.round(e.pvMax * 0.6), cerone: 2 });
+    return { s, ...usa(s, skill, su) };
+  });
+  for (const [skill, su] of [['luce', 'n1'], ['cura', 'lui'], ['benedizione', 'lui']]) {
+    const esiti = prova(skill, su, due), tutti = esiti.filter(x => x.eventi.some(e => e.tipo === 'perTutti')), quota = tutti.length / esiti.length;
+    assert.ok(Math.abs(quota - T.malocchio.probabilita) < 0.04, skill + ' ' + quota);
+    const uno = esiti.find(x => !tutti.includes(x)), { s, stato } = tutti[0], aiutati = q => q.eroi.filter(e => (skill === 'benedizione' ? e.benedetto : e.pv > eroe(s, e.id).pv)).map(e => e.id);
+    assert.equal(aiutati(uno.stato).length, 1, skill);
+    assert.deepEqual(aiutati(stato), s.eroi.map(e => e.id).filter(id => skill !== 'benedizione' || id !== 'chierica'), skill);
+    assert.equal(stato.punti, uno.stato.punti, skill);
+    assert.equal(eroe(stato, 'chierica').pv >= eroe(uno.stato, 'chierica').pv, true, skill);
+    if (skill === 'cura') assert.ok(stato.eroi.every(e => e.cerone === 2 - Math.min(2, R.toglieCura(s))) && uno.stato.eroi.filter(e => e.cerone === 2).length === 3);
+    if (skill === 'benedizione') {
+      assert.equal(eroe(stato, 'chierica').pv, eroe(s, 'chierica').pv - R.costoVita(s, 'benedizione'));
+      assert.deepEqual(tutti[0].eventi.filter(e => e.tipo === 'anticipo').map(e => e.id), ['lui'], 'avanza solo chi si è scelto');
+      assert.equal(stato.nemici.filter(n => n.maledetto).length, 1);
+    }
+    assert.ok(!prova(skill, su, ['pattoSangue']).some(x => x.eventi.some(e => e.tipo === 'perTutti')), 'senza Malocchio mai');
+  }
+});
 test('Alba nera: Alba maledice tutti', () => {
   const s = scontro('chierica', ['chierica'], ['pattoSangue', 'malocchio', 'albaNera'], { quanti: 3 });
   eroe(s, 'chierica').energia = 999;
@@ -160,6 +184,25 @@ test('Elio: dopo Esecuzione gli resta del Filo', () => {
   const s = scontro('assassino', ['assassino'], ['manoTesa', 'filoTeso']);
   eroe(s, 'assassino').filo = 3;
   assert.equal(eroe(usa(s, 'colpoDiGrazia', 'n1').stato, 'assassino').filo, T.filoTeso.filo);
+});
+
+test('Filo teso: una parata perfetta restituisce un punto, un blocco no, e si somma a Bei riflessi', () => {
+  const dopo = (esito, tratti, buff = []) => {
+    const s = scontro('assassino', ['assassino'], tratti);
+    s.buff = buff;
+    let q = usa(s, 'parata', 'lui').stato;
+    q.nemici[0].attesa = 0;
+    q.punti = 1;
+    for (const e of q.eroi) e.attesa = 5000;
+    for (let i = 0; i < 50 && q.fase !== 'parata'; i++) R.avanza(q);
+    assert.equal(q.fase, 'parata');
+    const prima = q.punti;
+    R.risolviParata(q, esito);
+    return q.punti - prima;
+  };
+  const due = ['manoTesa', 'filoTeso'];
+  assert.deepEqual([dopo('perfetta', due), dopo('blocco', due), dopo('fallita', due), dopo('perfetta', ['manoTesa'])], [T.filoTeso.punti, 0, 0, 0]);
+  assert.equal(dopo('perfetta', due, ['puntoParata']), T.filoTeso.punti + DATI.buff.puntoParata.punti);
 });
 
 test('salvataggi: i tratti restano, quelli vecchi si aprono, quelli rotti no', () => {
