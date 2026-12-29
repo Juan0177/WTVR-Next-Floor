@@ -9,7 +9,7 @@ function scontro(energia = 60, raduno = false) {
   if (raduno) for (const n of stato.nemici) n.radunato = 1;
   const fatte = [];
   Object.assign(p, { lingua: 'it', progressi: pr, stato, occupato: false, auto: false, scelta: null, anteprima: null, ultiChiesta: null, squadra: p.squadraNuova(), vista: new Map([...stato.eroi, ...stato.nemici].map(u => [u.id, u])),
-    pannello: { disegna() {} }, incassa: ev => ev, riproduci(ev) { if (ev) fatte.push(ev); }, ciclo() {}, detto: null });
+    pannello: { disegna() {} }, attore: () => null, incassa: ev => ev, riproduci(ev) { if (ev) fatte.push(ev); }, ciclo() {}, detto: null });
   return { p, fatte, nemici: stato.nemici.filter(n => n.pv > 0) };
 }
 
@@ -21,12 +21,16 @@ test('la Carica di Juan chiede chi colpire, e parte sul nemico toccato', () => {
   p.toccaNemico(nemici.at(-1).id);
   assert.deepEqual(fatte[0].find(e => e.tipo === 'ulti').bersagli, [nemici.at(-1).id]);
 });
-test('un secondo tocco, o annulla, la lascia perdere', () => {
-  for (const via of [p => p.toccaPropria('carica'), p => p.annulla()]) {
-    const { p, fatte } = scontro();
-    p.toccaPropria('carica'); via(p);
-    assert.equal(p.scelta, null); assert.equal(p.staMirando, false); assert.equal(fatte.length, 0);
-  }
+test('un secondo tocco la lancia su chi è già indicato, e annulla la lascia perdere', () => {
+  const { p, fatte, nemici } = scontro();
+  p.toccaPropria('carica');
+  const chi = p.indicato();
+  assert.ok(nemici.some(n => n.id === chi)); assert.ok(p.detto().includes(p.nome(chi)));
+  p.toccaPropria('carica');
+  assert.deepEqual(fatte[0].find(e => e.tipo === 'ulti').bersagli, [chi]);
+  const altro = scontro();
+  altro.p.toccaPropria('carica'); assert.ok(altro.p.daAnnullare); altro.p.annulla();
+  assert.equal(altro.p.scelta, null); assert.equal(altro.p.staMirando, false); assert.equal(altro.fatte.length, 0);
 });
 test('con i nemici radunati prende tutti: il secondo tocco la lancia', () => {
   const { p, fatte, nemici } = scontro(60, true);

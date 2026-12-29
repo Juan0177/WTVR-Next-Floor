@@ -1,7 +1,7 @@
 // La pausa dello scontro ha un pulsante e un riquadro suoi, separati da quello dei buff: node --test prove/pausa.js
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const { ASPETTO, DATI, TESTI, R, schermata, dentro } = require('./schermata'), lingue = Object.keys(TESTI), leggi = f => fs.readFileSync(path.join(__dirname, '../grafica', f), 'utf8');
-const Pannello = new Function('ASPETTO', 'DATI', 'D', 'R', leggi('mattoni.js') + leggi('pannello.js') + '; return { Pannello, ALTO_TURNO };')(ASPETTO, DATI, DATI, R);
+const Pannello = new Function('ASPETTO', 'DATI', 'D', 'R', leggi('mattoni.js') + require('./pannello') + '; return { Pannello, ALTO_TURNO };')(ASPETTO, DATI, DATI, R);
 const avanza = new Map(JSON.parse(leggi('lib/carattere.json'))), misure = [[640, 360], [720, 360], [851, 424], [1440, 760], [360, 640], [412, 915], [1080, 1080]];
 global.document = { fullscreenEnabled: true };
 global.schermoIntero = () => {};

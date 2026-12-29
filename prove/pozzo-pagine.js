@@ -3,7 +3,7 @@ const test = require('node:test'), assert = require('node:assert/strict'), fs = 
 const { ASPETTO, DATI, TESTI, R, Partita, schermata, dentro } = require('./schermata'), leggi = f => fs.readFileSync(path.join(__dirname, '../grafica', f), 'utf8');
 const D = R.dati, G = DATI.gilda, SEI = Object.keys(G.personaggi), M = DATI.regioni.pozzo.moneta, DB = DATI.generali.debuff, lingue = Object.keys(TESTI), MISURE = [[640, 360], [851, 424], [1440, 760], [360, 640], [412, 915]];
 const avanza = new Map(JSON.parse(leggi('lib/carattere.json'))), larga = t => [...t].reduce((k, c) => k + (avanza.get(c.charCodeAt(0)) || 0), 0), segno = n => (n < 0 ? `−${-n}` : n > 0 ? `+${n}` : '0');
-const { Pannello, Stati, postoInFila } = new Function('ASPETTO', 'DATI', 'D', 'R', 'TESTI', 'segno', 'Phaser', leggi('mattoni.js') + leggi('stati.js') + leggi('stanza.js') + leggi('pannello.js') + '; return { Pannello, Stati, postoInFila };')(ASPETTO, DATI, D, R, TESTI, segno, { Scene: class {} });
+const { Pannello, ETICHETTE, Stati, postoInFila } = new Function('ASPETTO', 'DATI', 'D', 'R', 'TESTI', 'segno', 'Phaser', leggi('mattoni.js') + leggi('stati.js') + leggi('stanza.js') + require('./pannello') + '; return { Pannello, ETICHETTE, Stati, postoInFila };')(ASPETTO, DATI, D, R, TESTI, segno, { Scene: class {} });
 const separati = (p, q) => p.x + p.l <= q.x || q.x + q.l <= p.x || p.y + p.a <= q.y || q.y + q.a <= p.y;
 
 function progressi(p) {
@@ -89,16 +89,18 @@ for (const [largo, alto] of MISURE) for (const lingua of lingue) test(`desiderio
 // --- Il tasto durante lo scontro ---
 function pannello(S) {
   const p = S.partita, F = p.stanza.formato, schede = [], pezzi = [], rett = [], niente = () => {}, zona = () => ({ input: { enabled: true }, setPosition(x, y) { Object.assign(this, { x, y }); return this; }, setSize(l, a) { Object.assign(this, { l, a }); return this; } });
-  const P = Object.assign(Object.create(Pannello.prototype), { partita: p, scena: { formato: F }, schede, segnati: pezzi, rett, pulsa: true, zonaMoneta: zona(), fondo: { fillStyle(c) { this.c = c; }, fillRect(x, y, l, a) { rett.push({ x, y, l, a, c: this.c }); } }, larga,
+  const P = Object.assign(Object.create(Pannello.prototype), { partita: p, scena: { formato: F }, schede, segnati: pezzi, rett, pulsa: true, fondo: { fillStyle(c) { this.c = c; }, fillRect(x, y, l, a) { rett.push({ x, y, l, a, c: this.c }); } }, larga,
     scheda: (x, y, l, a) => schede.push({ x, y, l, a }), testo(x, y, t) { if (t) pezzi.push({ x, y, l: larga(t), a: 11, t }); }, icona(x, y, t) { pezzi.push({ x, y, l: 13, a: 13, t }); return { setAlpha: niente }; } });
   p.pozzo = p.vistaPozzo();
-  P.disegnaMoneta();
+  P.etichette = ETICHETTE.map(e => ({ ...e, posto: null, zona: zona() }));
+  P.disegnaEtichette();
+  P.moneta = P.etichette.find(e => e.id === 'moneta');
   return P;
 }
 for (const [largo, alto] of MISURE) for (const lingua of lingue) test(`tasto della moneta ${largo}x${alto} ${lingua}: si leggono moneta, chi paga e i debiti di tutti, e non copre niente`, () => {
   for (const debiti of [[0, 0], [1, M.massimo]]) for (const pagati of [0, M.massimo]) {
     const S = pagina('desiderio', lingua, largo, alto, inScontro(s => { s.punti = 0; Object.assign(s.schiera, { debiti: { storia: debiti[0], gilda: debiti[1] }, pagati }); })), P = pannello(S), p = S.partita, F = p.stanza.formato, t = P.segnati.map(q => q.t);
-    assert.ok(P.zonaMoneta.input.enabled); assert.ok(t.includes('moneta'));
+    assert.ok(P.moneta.zona.input.enabled); assert.ok(t.includes('moneta'));
     assert.ok(t.some(x => x.includes(p.t('grafica.pozzo.tasto'))));
     for (const k of ['storia', 'gilda']) assert.ok(t.includes(p.t('grafica.pozzo.' + k)), k);
     assert.equal(P.rett.filter(q => q.c === ASPETTO.colori.oro).length, debiti[0] + debiti[1], 'una tacca accesa per debito');
@@ -108,12 +110,12 @@ for (const [largo, alto] of MISURE) for (const lingua of lingue) test(`tasto del
     if (F.legenda.foglio[1] < F.scena) assert.ok(barra.y + barra.a <= F.legenda.foglio[1], 'copre la legenda');
     for (const q of P.segnati) assert.ok(P.schede.some(r => dentro(q, r)), `"${q.t}" esce`);
     for (const q of P.segnati) for (const k of P.segnati) if (k !== q) assert.ok(separati(q, k), `"${q.t}" e "${k.t}"`);
-    assert.ok(P.zonaMoneta.a >= 28);
+    assert.ok(P.moneta.zona.a >= 28);
   }
 });
 test('fuori dal Pozzo il tasto non c\'è', () => {
   const S = pagina('buffPresi', 'it', 640, 360, inScontro(), 3, 'giardino'), P = pannello(S);
-  assert.equal(P.zonaMoneta.input.enabled, false); assert.equal(P.schede.length, 0);
+  assert.equal(P.moneta.zona.input.enabled, false); assert.equal(P.schede.length, 0);
 });
 test('il tasto apre la pagina al proprio turno; durante una mossa la apre appena tocca a voi, in Auto spiega', () => {
   const S = pagina('desiderio', 'it', 640, 360, inScontro()), p = S.partita;

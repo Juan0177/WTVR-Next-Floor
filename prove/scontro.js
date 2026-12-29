@@ -1,0 +1,186 @@
+// L'interfaccia dello scontro: i posti, il bersaglio indicato, gli stati su una riga, il foglio di uno solo, e gli agganci per le cose nuove. node --test prove/scontro.js
+const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
+const { ASPETTO, TESTI, R, Partita } = require('./schermata'), leggi = f => fs.readFileSync(path.join(__dirname, '../grafica', f), 'utf8');
+const D = R.dati, LINGUE = Object.keys(TESTI), avanza = new Map(JSON.parse(leggi('lib/carattere.json'))), mossaDi = id => D.skill[id] || D.ulti[id];
+const larga = testo => [...testo].reduce((t, l) => t + (avanza.get(l.charCodeAt(0)) || 0), 0), niente = () => {};
+const { Pannello, Legenda, Stati, postiScontro, ETICHETTE, TASTI_SCONTRO, SEGNI_SCHEDA, POSTI } = new Function('ASPETTO', 'DATI', 'D', 'R', 'TESTI', 'mossaDi', 'segno', 'Controller', 'document', 'aspettoDi', 'Effetti',
+  ['mattoni.js', 'stati.js', 'glossario.js', 'legenda.js'].map(leggi).join('\n') + require('./pannello') + '; return { Pannello, Legenda, Stati, postiScontro, ETICHETTE, TASTI_SCONTRO, SEGNI_SCHEDA, POSTI };')(
+  ASPETTO, D, D, R, TESTI, mossaDi, n => (n > 0 ? '+' : '') + n, { modo: null }, { fullscreenEnabled: true }, id => ASPETTO.unita[id], { fai: niente, tocco: f => f() });
+const MISURE = [[640, 360], [851, 424], [1276, 636], [1440, 760], [360, 640], [360, 653], [412, 915], [1080, 1080]];
+const formato = (l, a) => ASPETTO.formati[a > l ? 'verticale' : 'orizzontale'].disponi(l, a);
+const separati = (p, q) => p[0] + p[2] <= q[0] || q[0] + q[2] <= p[0] || p[1] + p[3] <= q[1] || q[1] + q[3] <= p[1];
+
+// Una partita vera a metà di uno scontro, senza stanza. L'animazione non c'è: si segna che cosa partirebbe
+function scontro({ regione = 'castello', piano = 3, lingua = 'it', l = 640, a = 360, attore = 'lei', gilda = false } = {}) {
+  const pr = R.nuoviProgressi();
+  for (const m of [pr.completate, pr.vinti]) for (const id in m) m[id] = 1;
+  pr.reclute = Object.keys(D.personaggi).filter(id => D.personaggi[id].ruolo !== 'protagonista' && !R.dellaGilda(id));
+  const stato = gilda ? R.iniziaGilda(pr, 7, regione, Object.keys(R.dati.gilda.personaggi)) : R.nuovaRun(7, pr, false, regione);
+  Object.assign(stato, { fase: 'azione', attore: gilda ? stato.eroi[0].id : attore, punti: 5 });
+  const p = Object.create(Partita.prototype), fatte = [];
+  Object.assign(p, { lingua, progressi: pr, stato, occupato: false, auto: false, scelta: null, anteprima: null, ultiChiesta: null, vista: new Map([...stato.eroi, ...stato.nemici].map(u => [u.id, { ...u }])), nascosti: [], turni: [], energia: 0, punti: 5, favore: 0, intesa: 0,
+    previsioni: R.previsioni(stato), inPericolo: new Set(), attore: () => null, incassa: ev => ev, riproduci(ev) { if (ev) fatte.push(ev); }, ciclo: niente, detto: () => '' });
+  p.squadra = p.squadraNuova();
+  const F = formato(l, a), scritte = [], icone = [], zona = () => ({ input: { enabled: false }, setPosition(x, y) { Object.assign(this, { x, y }); return this; }, setSize(w, h) { Object.assign(this, { width: w, height: h }); return this; } });
+  const segnato = { larga, scheda: niente, barra: niente, ritratto: () => ({ setAlpha: niente }), colore: niente, fondo: { fillStyle: niente, fillRect: niente }, sottolinea: niente,
+    icona(x, y, t) { icone.push({ x, y, t }); const o = { setAlpha: () => o, setTint: () => o, setTintMode: () => o }; return o; }, testo(x, y, t, c) { if (t) scritte.push({ x, y, l: larga(t), t, c }); } };
+  const P = Object.assign(Object.create(Pannello.prototype), segnato, { partita: p, scena: { formato: F }, scritte, icone, targhe: new Map(), parole: [], pulsa: true, zonaAnnulla: zona() });
+  P.legenda = Object.assign(Object.create(Legenda.prototype), { pannello: P, pagina: 0, pagine: [] });
+  P.etichette = ETICHETTE.map(e => ({ ...e, posto: null, zona: zona() }));
+  P.TASTI = TASTI_SCONTRO.map(t => ({ ...t, zona: zona() }));
+  P.zonaBuff = zona(); P.zonaPausa = zona();
+  p.pannello = { disegna: niente, legenda: P.legenda };
+  return { p, P, F, fatte, stato, zona };
+}
+
+test('schede, ulti, punti e mosse stanno nello schermo e non si toccano, con qualsiasi squadra', () => {
+  for (const [l, a] of MISURE) for (let n = 2; n <= 6; n++) for (const coppia of [[0, 1], []]) {
+    const F = formato(l, a), P = postiScontro(F, n, coppia), m = P.skill, caso = `${l}x${a}, in ${n}`;
+    const mosse = m.posti.map(([x, y]) => [x, y, m.largo, m.alto]), tutti = [...P.schede, ...mosse, [P.punti[0], P.punti[1], P.intesa - P.punti[0], 11]];
+    for (const [x, y, w, h] of tutti) assert.ok(x >= 4 && x + w <= l - 3 && y > F.scena && y + h <= a - 2, `${caso}: ${[x, y, w, h]}`);
+    tutti.forEach((q, i) => tutti.slice(i + 1).forEach(k => assert.ok(separati(q, k), `${caso}: ${q} e ${k}`)));
+    assert.ok(P.schede[0][2] >= 53 && m.largo >= 93, `${caso}: troppo strette`);
+    assert.ok(P.schede[0][1] - 3 >= F.messaggio.y + F.messaggio.righe * 14 - 3, `${caso}: la scheda di chi è di turno copre il messaggio`);
+    if (coppia.length) assert.equal(P.insieme[2], P.schede[1][0] + P.schede[1][2] - P.schede[0][0], 'la ulti in due passa sotto a tutti e due');
+  }
+});
+
+test('nessuna descrizione viene tagliata, in tutte e due le lingue, prima e dopo aver scelto', () => {
+  for (const lingua of LINGUE) for (const [l, a] of [[640, 360], [360, 640]]) for (const di of Object.keys(D.personaggi)) {
+    const gilda = R.dellaGilda(di), s = scontro({ lingua, l, a, gilda, regione: 'arena' }), { p, P, F, stato } = s;
+    if (!stato.eroi.some(e => e.id === di)) continue;
+    stato.attore = di;
+    for (const id of D.personaggi[di].skill) for (const come of ['scelta', 'anteprima']) {
+      p.scelta = p.anteprima = null;
+      if (come === 'scelta') { if (R.blocco(stato, id)) continue; p.toccaSkill(id); } else p.anteprima = id;
+      P.scritte.length = 0;
+      P.disegnaMessaggio();
+      const detto = P.scritte.map(q => q.t).join(' ').replace(/\s+/g, ' '), fine = p.testoMossa(id).split('\n').at(-1).split(' ').slice(-2).join(' ');
+      assert.ok(detto.includes(p.nomeMossa(id)) || come === 'scelta', `${lingua} ${id}`);
+      assert.ok(detto.includes(fine), `${lingua} ${l}x${a} ${id} (${come}): manca la fine, "${detto}"`);
+      for (const q of P.scritte) assert.ok(q.x + q.l <= F.messaggio.x + F.messaggio.largo + 1, `${lingua} ${id}: "${q.t}" esce`);
+    }
+  }
+});
+
+test('la mossa scelta di nuovo colpisce chi è indicato, e con il mouse o le frecce si cambia', () => {
+  const { p, fatte, stato } = scontro(), vivi = stato.nemici.filter(n => n.pv > 0);
+  assert.ok(vivi.length > 1);
+  p.vista.get(vivi[1].id).pv = 1;
+  p.toccaSkill('freccia');
+  assert.equal(p.indicato(), vivi[1].id, 'di partenza, quello a cui manca meno');
+  assert.ok(p.detto().includes(p.nome(vivi[1].id)));
+  p.indica(vivi[0].id);
+  assert.ok(p.detto().includes(p.nome(vivi[0].id)), 'il messaggio segue chi è indicato');
+  p.toccaSkill('freccia');
+  assert.deepEqual(fatte[0].find(e => e.bersagli)?.bersagli, [vivi[0].id]);
+  assert.equal(p.mirato, vivi[0].id, 'al turno dopo si riparte da lui');
+});
+test('chi è immune non è mai quello indicato di partenza', () => {
+  const { p, stato } = scontro(), [a, b] = stato.nemici;
+  for (const u of [a, p.vista.get(a.id)]) Object.assign(u, { immune: 'arma', pv: 1 });
+  p.toccaSkill('freccia');
+  if (R.esitoColpo(stato, 'freccia', a) === 'immune') assert.equal(p.indicato(), b.id);
+});
+test('annulla lascia perdere la mossa, e chiude prima il foglio', () => {
+  const { p, stato } = scontro();
+  assert.ok(!p.daAnnullare);
+  p.toccaSkill('freccia'); p.dettagli = stato.nemici[0].id;
+  p.annulla(); assert.equal(p.dettagli, null); assert.equal(p.scelta, 'freccia');
+  p.annulla(); assert.equal(p.scelta, null); assert.ok(!p.daAnnullare);
+});
+
+test('sotto a un nemico c\'è una riga sola: ciò che non ci sta diventa un numero, e prima viene ciò che è cambiato', () => {
+  const tutto = { guscio: 1, immune: 'fuoco', legame: 32500, marchiato: 2, sbilanciato: 1, fuoco: 3, braci: 4, lastre: 3, scudo: 42368, ferita: 14247, maledetto: 2, posa: 1, traccia: 'fulmine', rogo: 10, rogoTurni: 3, spore: 5, corroso: 2, spaccato: 2 };
+  for (const [l, a] of MISURE) for (const addosso of [{}, { marchiato: 1 }, { ferita: 14247, scudo: 42368 }, tutto]) {
+    const { P, p, stato } = scontro({ l, a }), u = Object.assign(p.vista.get(stato.nemici[0].id), addosso), massimo = P.largaStati(u), quanti = Stati.nemico(u, p.vista).length;
+    const { voci, altri, l: lunga } = P.scegliStati(u, massimo);
+    assert.ok(lunga <= massimo || !quanti, `${l}x${a}: ${lunga} su ${massimo}`);
+    assert.equal(voci.length + altri, quanti);
+    if (addosso === tutto) { assert.ok(altri > 0 && voci.length >= 2, `${l}x${a}: ${voci.length}`); assert.ok(voci.every(v => !Stati.fisso(v.id))); }
+  }
+});
+test('nel foglio di un nemico ci sono la vita, che cosa farà e tutti i suoi stati, divisi in pagine che ci stanno', () => {
+  for (const lingua of LINGUE) for (const [l, a] of [[640, 360], [360, 640]]) {
+    const { P, p, F, stato } = scontro({ lingua, l, a }), n = stato.nemici[0], u = Object.assign(p.vista.get(n.id), { marchiato: 2, ferita: 14247, scudo: 300, braci: 4, posa: 1 }), A = ASPETTO.legenda;
+    Object.assign(P.legenda, { larga });
+    const largo = F.legenda.foglio[2] - A.bordo * 2 - A.icona, voci = P.legenda.vociDi(u, largo), testo = voci.map(v => v.righe.join(' ')).join(' ');
+    assert.equal(voci.length, 2 + Stati.nemico(u, p.vista).length);
+    assert.ok(testo.includes(p.nome(n.id)) && testo.includes(`${u.pv}/${u.pvMax}`) && testo.includes('14247'), testo);
+    for (const v of voci) { assert.ok(ASPETTO.icone.nomi.includes(v.icona), v.nome); for (const r of v.righe) assert.ok(larga(r) <= largo, r); }
+    for (const g of P.legenda.impagina(voci, F.legenda.foglio[3] - A.bordo * 2)) assert.ok(g.alto <= F.legenda.foglio[3] - A.bordo * 2, 'una voce non sta nella pagina');
+  }
+});
+test('nel foglio di ogni personaggio ci sono la sua ulti e la sua passiva, e ogni voce sta in una pagina', () => {
+  for (const lingua of LINGUE) for (const gilda of [false, true]) {
+    const { P, p, F, stato } = scontro({ lingua, gilda, regione: 'arena' }), A = ASPETTO.legenda;
+    Object.assign(P.legenda, { larga });
+    for (const e of stato.eroi) {
+      const voci = P.legenda.vociDi(p.vista.get(e.id), F.legenda.foglio[2] - A.bordo * 2 - A.icona);
+      assert.ok(voci.length >= 3, e.id);
+      for (const v of voci) { assert.ok(ASPETTO.icone.nomi.includes(v.icona), v.nome); assert.ok(v.righe.length <= 6, `${lingua} ${e.id}: ${v.righe.length} righe, "${v.nome}"`); assert.ok(!v.righe.join().includes('{'), v.righe.join()); }
+    }
+  }
+});
+test('toccando qualcuno senza una mossa si apre il suo foglio, e un secondo tocco lo chiude', () => {
+  const { p, P, stato } = scontro(), [n] = stato.nemici;
+  p.toccaNemico(n.id); assert.equal(P.daLeggere().id, n.id);
+  p.toccaNemico(n.id); assert.equal(P.daLeggere(), null);
+  p.toccaEroe('lui'); assert.equal(P.daLeggere().id, 'lui');
+  p.toccaSkill('freccia'); assert.equal(P.daLeggere(), null, 'scegliendo una mossa si chiude');
+});
+
+test('le intenzioni in breve: un attacco e basta è il danno con il volto di chi lo prende', () => {
+  const { p, P, stato } = scontro(), n = stato.nemici[0], i = { tipo: 'colpo', azione: 'attacco', danno: 163, bersaglio: 'lui', colpi: [{ id: 'lui', danno: 163 }] };
+  assert.deepEqual(P.righeBrevi(i, n, false).map(r => [r[0], r[3]]), [['−163', ['lui']]]);
+  const altro = P.righeBrevi({ ...i, azione: 'mannaia', perReato: true }, n, false);
+  assert.equal(altro[0][0], p.nomeAzione('mannaia')); assert.deepEqual(altro[1][3], ['lui']); assert.equal(altro.length, 3);
+  const fila = P.righeBrevi({ ...i, perfora: true, colpi: [{ id: 'lui', danno: 900 }, { id: 'lei', danno: 300 }] }, n, false), ordine = R.fila(stato).map(e => e.id).filter(id => ['lui', 'lei'].includes(id));
+  assert.equal(fila.length, 2); assert.deepEqual(fila[1][3], ordine);
+  assert.ok(P.righeIntento(i, n, false).flat().join(' ').includes(p.nome('lui')), 'nel foglio resta scritto per esteso');
+});
+test('un nemico può avere due intenzioni, una spenta o coperta', () => {
+  const { p, P, stato } = scontro(), n = stato.nemici[0], [{ i }] = p.intenti(n.id);
+  p.intenti = () => [{ i }, { i, spento: true, segno: 'parata' }, { i, coperta: true }];
+  const [a, b, c] = P.riquadriIntento(n, false);
+  assert.ok(!a.spento && b.spento && b.l === a.l + 16); assert.equal(c.righe[0][0], '?'); assert.ok(!c.cade);
+});
+test('una targa nuova trova posto da sola e si può toccare; un pulsante che non c\'è non lascia un buco', () => {
+  for (const [l, a] of [[640, 360], [360, 640]]) {
+    const { P, p, F, zona } = scontro({ l, a });
+    P.etichette = [{ id: 'favore', c: () => true, disegna: () => 90, zona: zona() }, { id: 'no', c: () => false, zona: zona() }, { id: 'bivio', c: () => true, disegna: () => 120, parole: ['x'], zona: zona() }];
+    P.disegnaEtichette();
+    assert.deepEqual(P.inVista().map(e => e.id), ['favore', 'bivio']);
+    const [x, y] = P.inVista().map(e => e.posto);
+    assert.ok(separati(x, y)); assert.ok(P.etichette[2].zona.input.enabled && !P.etichette[1].zona.input.enabled);
+    P.disponiTasti();
+    const prima = P.TASTI.map(t => t.x), buff = P.postoBuff()[0];
+    P.TASTI[2].c = () => false;
+    P.disponiTasti();
+    const dopo = P.TASTI.map(t => t.x);
+    assert.equal(dopo[2], null); assert.equal(dopo[3], prima[3]); assert.equal(dopo[1], prima[2]); assert.ok(!P.TASTI[2].zona.input.enabled);
+    assert.equal(P.postoBuff()[0], buff + (F.cima ? 0 : 44)); assert.ok(P.postoBuff()[0] + P.postoBuff()[2] <= dopo[0] || F.cima);
+  }
+});
+test('un segno in più sulla scheda sta accanto al nome, che si accorcia', () => {
+  const { P, p } = scontro();
+  SEGNI_SCHEDA.push(u => (u.id === 'lui' ? { testo: '110%', icona: 'stella' } : null));
+  try {
+    P.disegnaEroe(p.vista.get('lui'), 0, 0, 53, 47);
+    const riga = P.scritte.filter(q => q.y >= 30).sort((a, b) => a.x - b.x);
+    assert.equal(riga.at(-1).t, '110%'); assert.ok(riga.at(-1).x + riga.at(-1).l <= 52);
+    if (riga.length > 1) assert.ok(riga[0].x + riga[0].l <= riga[1].x - 14);
+  } finally { SEGNI_SCHEDA.pop(); }
+});
+test('ogni mossa dice su chi va', () => {
+  for (const lingua of LINGUE) { const { P } = scontro({ lingua }); for (const id of ['freccia', 'spazzata', 'cura', 'granito']) assert.ok(!P.suChi(id).includes('.'), id); }
+});
+
+test('in tre o più gli effetti di un colpo sono icone accanto al danno, e il foglio li scrive tutti', () => {
+  const { p, P, stato } = scontro(), n = stato.nemici[0], i = { tipo: 'colpo', azione: 'mannaia', bersaglio: 'lui', danno: 163, scotta: 1, lento: 2, riflesso: 900, colpi: [{ id: 'lui', danno: 163 }] };
+  const tanti = quanti => { stato.nemici = Array.from({ length: quanti }, (_, k) => ({ ...n, id: 'n' + k, pv: 10 })); return P.righeBrevi(i, n, false); };
+  assert.deepEqual(tanti(3).map(r => r[5]).filter(Boolean), [['lento', 'scotta']]);
+  assert.equal(tanti(3).length, 2);
+  assert.equal(tanti(1).length, 4, 'da solo si legge per esteso');
+  assert.equal(P.righeIntento(i, n, false).length, 5);
+});
