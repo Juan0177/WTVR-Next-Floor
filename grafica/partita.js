@@ -281,8 +281,8 @@ class Partita {
       return new Map([...tutto].map(([id, x]) => [id, { mirabile: false, male: true, testo: this.t(x.voce, x), breve: `−${x.danno}` }]));
     }
     return new Map([...(paga ? [[this.stato.attore, { mirabile: false, male: true, testo: this.t('ui.schegge', { danno: paga }) }]] : []), ...R.previstoAlleati(this.stato, mossa).map(x => [x.id, { mirabile,
-      testo: x.percento ? this.t('ui.benedice', x) : this.nascosta ? '' : x.cura || x.scudo ? this.t(!x.scudo ? 'ui.soloCura' : x.cura ? 'ui.curaScudo' : 'ui.soloScudo', x) : '',
-      breve: x.percento ? `+${x.percento}%` : this.nascosta ? '' : x.cura && x.scudo ? `+${x.cura} +${x.scudo}` : '' }])]);   // per le schede strette: il testo intero è sopra al personaggio
+      testo: x.percento ? this.t('ui.benedice', x) : this.vitaNascosta(x.id) ? '' : x.cura || x.scudo ? this.t(!x.scudo ? 'ui.soloCura' : x.cura ? 'ui.curaScudo' : 'ui.soloScudo', x) : '',
+      breve: x.percento ? `+${x.percento}%` : this.vitaNascosta(x.id) ? '' : x.cura && x.scudo ? `+${x.cura} +${x.scudo}` : '' }])]);   // per le schede strette: il testo intero è sopra al personaggio
   }
 
   // Le leggi che la mossa infrange su quel bersaglio, e che cosa toccherebbe a chi la fa
@@ -306,6 +306,7 @@ class Partita {
 
   // --- Carte coperte ---
   get mazzo() { return (this.stato?.fase === 'azione' && this.stato.carte?.mazzo) || null; }
+  vitaNascosta(id) { return !!this.nascosti?.includes(id); }   // nascosti: come si vede adesso, che durante un'animazione è prima di come sta nelle regole
   get mescolate() { return !!this.mazzo && this.vistoMazzo === this.mazzo; }   // si sono già viste girare
   copertaIn(posto) { return this.mescolate && !this.mazzo.aperte.includes(posto); }
   // Una carta coperta si gira; se quella mossa si può usare è la scelta di questo turno
@@ -502,7 +503,7 @@ class Partita {
   allinea(muto) {
     for (const u of [...this.stato.eroi, ...this.stato.nemici]) this.vista.set(u.id, { ...u });
     this.punti = this.stato.punti; this.energia = this.stato.energia; this.intesa = this.stato.intesa; this.favore = this.stato.favore; this.leggi = this.stato.leggi && { ...this.stato.leggi, prossime: R.leggiProssime(this.stato) };
-    this.nascosta = !!this.stato.carte;       // la vita del party, finché le carte sono coperte
+    this.nascosti = this.stato.eroi.filter(e => R.vitaNascosta(this.stato, e.id)).map(e => e.id);   // di chi non si legge la vita, finché le carte sono coperte
     // Mentre si anima un'azione le regole sono già oltre: la barra dei turni resta quella di prima
     const { fase } = this.stato;
     this.turni = fase === 'azione' || fase === 'avanza' || fase === 'parata' ? R.barraTurni(this.stato) : [];
@@ -702,13 +703,13 @@ class Partita {
   }
   ev_carte(ev) {
     const n = this.attore(ev.id);
-    this.nascosta = true;
-    this.dico(() => this.t('ui.carte', { chi: this.nome(ev.id), turni: ev.turni }));
+    this.nascosti = ev.nascosti;
+    this.dico(() => this.t('ui.carte', { chi: this.nome(ev.id), nomi: this.elenco(ev.nascosti), turni: ev.turni }));
     this.stanza.luci.lampo(n.x, n.petto.y, ASPETTO.luci.ulti, 'rossa', 900);
     this.stanza.effetto('fischio', n.x, n.petto.y);
     return this.stanza.pausa(D.tempi.azione * 2.5);
   }
-  ev_carteFinite() { this.nascosta = false; this.dico(() => this.t('ui.carteFinite')); return this.stanza.pausa(D.tempi.azione * 1.5); }
+  ev_carteFinite() { this.nascosti = []; this.dico(() => this.t('ui.carteFinite')); return this.stanza.pausa(D.tempi.azione * 1.5); }
   ev_riverbero(ev) {
     this.dico(() => this.t('ui.tornaLuce', { chi: this.elenco(ev.bersagli) }));
     for (const id of ev.bersagli) { const b = this.attore(id); this.stanza.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpoForte, 'calda', 500); this.stanza.effetto('scudoRotto', b.x, b.petto.y); }
