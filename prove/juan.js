@@ -34,6 +34,15 @@ test('ha poca vita, costa il doppio e riceve meno cure', () => {
   usa(s, 'selva', 'linfaViva', vera);
   vicino(juan.pv - 100, (vera.pv - 100) * 0.85);
 });
+test('ha meno vita di Vera a ogni livello del gear, ma non meno di quattro quinti', () => {
+  const armatura = { juan: 'bardatura', vera: 'pastrano' }, p = R.nuoviProgressi();
+  for (const id of Object.keys(DATI.regioni)) p.completate[id] = 1;
+  G.gear.bardatura.livelli.forEach((_, i, l) => { for (const nodi of i === l.length - 1 ? [[], Object.keys(G.nodi)] : [[]]) {   // lo skill tree intero solo con il gear al massimo
+    for (const id of Object.values(armatura)) p.gear[id] = i + 1;
+    const s = R.iniziaGilda({ ...p, nodi }, 7, 'cripta', ['vera', 'juan']), [vera, juan] = ['vera', 'juan'].map(id => s.eroi.find(e => e.id === id).pvMax);
+    assert.ok(juan < vera && juan >= vera * 0.8, `gear ${i + 1}, ${nodi.length} nodi: ${juan} contro ${vera}`);
+  } });
+});
 test('le cure previste sono quelle che riceve davvero', () => {
   const { s, juan } = scontro(1);
   juan.pv = 100; tocca(s, 'selva');
