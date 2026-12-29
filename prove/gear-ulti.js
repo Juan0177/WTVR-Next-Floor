@@ -1,6 +1,6 @@
 // Il gear per le ulti: quattro pezzi a testa. node --test prove/gear-ulti.js
 const test = require('node:test'), assert = require('node:assert/strict');
-const { TESTI, DATI, R, schermata } = require('./schermata'), { gildaCresciuta } = require('./carica'), D = R.dati;
+const { TESTI, DATI, R, Partita, schermata } = require('./schermata'), { gildaCresciuta } = require('./carica'), D = R.dati;
 const PEZZI = Object.keys(D.gear).filter(id => D.gear[id].come), TUTTI = Object.keys(D.personaggi), SEI = Object.keys(DATI.gilda.personaggi), di = id => PEZZI.filter(g => D.gear[g].per === id);
 function finita() {
   const p = R.nuoviProgressi();
@@ -131,4 +131,23 @@ for (const lingua of Object.keys(TESTI)) test(`ogni pezzo ha un nome e ogni effe
     for (const [v, valore, dentro] of R.effettiUlti(g).voci || []) { assert.ok(dentro ? T.gearUlti[v][dentro] : T.gearUlti[v], `${g} ${v}`); assert.ok(valore > 0, `${g} ${v}: ${valore}`); }
   }
   assert.equal(new Set(nomi).size, nomi.length, 'nomi doppi');
+});
+// La partita con quello stato, senza niente da disegnare. numeri: ciò che si legge sopra alle teste
+function inScena(s) {
+  const numeri = [];
+  return Object.assign(Object.create(Partita.prototype), { stato: s, lingua: 'it', numeri, squadra: { nomi: Object.fromEntries(TUTTI.map(id => [id, ''])) }, attore: id => ({ id }), dico() {}, stanza: { qte: { lancia() {} }, promessa() {}, pausa() {}, ulti() {} }, pannello: { numero: (a, t) => numeri.push(t), disegna() {} } });
+}
+test('in scena contano i numeri veri: quanti colpi aspettare, e quanto dà Promessa', () => {
+  for (const [g, ulti] of [['arcoRipetizione', 'bottaERisposta'], ['diapasonSereno', 'cieloSereno']]) for (const con of [false, true]) {
+    const s = pronta(con ? mette(finita(), g) : finita(), ulti), p = inScena(s);
+    const ev = lancia(s, ulti), lancio = ev.find(e => e.tipo === 'ulti'), colpi = ev.filter(e => e.tipo === 'danno' && !e.riflesso && !e.eco && !e.esplosione).length;
+    p.ev_ulti(lancio);
+    assert.equal(p.mancano, D.ulti[ulti].colpi + (con ? D.gear[g].piu.colpi : 0), g);
+    assert.ok(colpi >= p.mancano, `${g}: ${colpi} colpi, ne aspetta ${p.mancano}`);
+  }
+  for (const con of [false, true]) {
+    const s = pronta(con ? mette(finita(), 'corazzaGiuramento') : finita(), 'promessa'), p = inScena(s);
+    p.ev_unione(lancia(s, 'promessa').find(e => e.tipo === 'unione'));
+    assert.deepEqual(p.numeri, [con ? '+70%' : '+50%']);
+  }
 });

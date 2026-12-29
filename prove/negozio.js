@@ -111,3 +111,63 @@ test('su e giù passano da un pezzo all\'altro, armature comprese, e il pezzo sc
   for (let i = 0; i < 30; i++) S.tastoNegozio({ key: 'ArrowUp' });
   assert.equal(S.pezzo, 'spada');
 });
+
+// --- Il gear per le ulti ---
+// Le sue ulti. John e Jane ne hanno sette: bastano quella dal nome più lungo e quella di Promessa, che vale anche per il pezzo della seconda
+const portabili = (pr, id) => R.ultiDi(id) ? R.ultiAperteDi(pr, id) : ['schiena', 'promessa'];
+const PER_ULTI = Object.keys(D.gear).filter(g => R.effettiUlti(g)), unaRiga = f => f.scritte.map(q => q.t).join(' ').replace(/\s+/g, ' ');
+for (const [largo, alto] of [[640, 360], [1276, 636], [360, 640], [390, 844]]) for (const lingua of Object.keys(TESTI)) test(`gear per le ulti ${largo}x${alto} ${lingua}: si legge a quale serve, se adesso è spento e che cosa si perde, e ci sta sempre`, () => {
+  const pr = progressi(REGIONI.length, m => m - 1, 1e6), nomi = Object.fromEntries(TUTTI.map((id, i) => [id, i % 2 ? '@@@@@@@@@@' : '']));   // nomi larghi e nomi veri
+  pr.nodi = Object.keys(DATI.nodi);
+  for (const g of PER_ULTI) pr.gear[g] = Math.max(1, R.livelloMassimo(pr, g) - 1);
+  for (const ramo of TUTTI) for (const suo of PER_ULTI.filter(g => D.gear[g].per === ramo)) for (const portata of portabili(pr, ramo)) {
+    const { slot } = D.gear[suo], q = structuredClone(pr);
+    assert.ok(R.equipaggia(q, suo) && (R.ultiDi(ramo) ? R.scegliPropria(q, ramo, portata) : R.scegliUlti(q, portata)));
+    for (const pezzo of R.inNegozio(q, ramo).filter(g => D.gear[g].slot === slot && (D.gear[g].iniziale || PER_ULTI.includes(g)))) {
+      const S = apri(lingua, largo, alto, q, ramo, pezzo), { cornice: c, partita: p } = S, caso = `${ramo}: ${suo} addosso, ${pezzo} scelto, ${portata}`;
+      Object.assign(p.squadra.nomi, nomi); S.rifai();
+      const r = largo > alto ? { x: largo - ASPETTO.negozio.lato(largo), y: 41 + S.altoTab(), l: ASPETTO.negozio.lato(largo), a: alto - 41 - S.altoTab() } : { x: 0, y: alto - ASPETTO.negozio.sotto, l: largo, a: ASPETTO.negozio.sotto };
+      const scritte = c.scritte.filter(t => t.x >= r.x && t.y >= r.y), tasti = c.pulsanti.filter(b => b.y >= r.y && b.x >= r.x), testo = unaRiga(c);
+      for (const t of scritte) {
+        assert.ok(dentro(t, r), `${caso}: "${t.t}" esce dal riquadro`);
+        for (const o of [...scritte.filter(o => o !== t), ...tasti.filter(b => !dentro(t, b))]) assert.ok(!(o.x < t.x + t.l && t.x < o.x + o.l && o.y < t.y + t.a && t.y < o.y + o.a), `${caso}: "${t.t}" sopra a "${o.t}"`);
+      }
+      assert.ok(!/undefined|\{|NaN|gearUlti/.test(testo), testo);
+      const { ulti, inDue } = D.gear[pezzo], T = TESTI[lingua].gearUlti;
+      if (inDue) assert.ok(testo.includes(T.perInDue), caso);
+      if (ulti) assert.ok([p.nomeMossa(ulti), TESTI[lingua].ulti[ulti].breve].some(n => n && testo.includes(p.t('gearUlti.per', { ulti: n }))), `${caso}: ${testo}`);
+      assert.equal(testo.includes(S.ultiNonPortata(pezzo) || '\0'), !R.serveAdesso(q, pezzo), caso);
+      if (S.effettoUlti(pezzo)) assert.ok(testo.includes(S.effettoUlti(pezzo, { corto: true }).slice(1)), caso);
+      if (S.effettoUlti(suo)) assert.equal([S.effettoUlti(suo, { perso: true, corto: true }), p.t('gearUlti.persoCorto', { ulti: D.gear[suo].ulti && S.nomeUltiCorto(D.gear[suo].ulti) })].some(t => testo.includes(t.slice(1))), pezzo !== suo, `${caso}: ciò che si perde`);
+    }
+  }
+});
+test('gear per le ulti: ogni effetto si legge in tutte e due le lingue, e un pezzo qualsiasi non ne ha', () => {
+  for (const lingua of Object.keys(TESTI)) {
+    const S = apri(lingua, 640, 360, progressi(4, m => m, 0), 'lui', 'spada');
+    for (const g of Object.keys(D.gear)) for (const perso of [false, true]) {
+      const testo = S.effettoUlti(g, { perso }), x = R.effettiUlti(g);
+      assert.equal(!!testo, !!(x?.inDue || x?.voci.length), g);
+      assert.ok(!/undefined|\{|gearUlti|NaN/.test(testo), testo);
+      if (testo && x.ulti) assert.ok(testo.includes(S.partita.nomeMossa(x.ulti)));
+      if (testo) assert.ok(S.effetti(g, 1).endsWith(S.effettoUlti(g)), g);
+    }
+  }
+});
+test('gear per le ulti: nella casella c\'è l\'icona della sua, spenta se chi lo porta ne ha un\'altra', () => {
+  const pr = progressi(REGIONI.length, m => m, 0), icone = quale => {
+    R.scegliPropria(pr, 'pietra', quale);
+    const S = apri('it', 1276, 636, pr, 'pietra', 'pugni'), viste = [], vera = S.corpo.icona;
+    S.corpo.icona = function (x, y, nome, scala) { const o = vera.call(this, x, y, nome, scala); if (!scala) viste.push(nome); return o; };
+    S.rifai();
+    return viste;
+  };
+  for (const quale of ['frana', 'scossa']) { const viste = icone(quale); for (const k of [ASPETTO.mosse.frana.icona, ASPETTO.mosse.scossa.icona, ASPETTO.negozio.inDue]) assert.ok(viste.includes(k), k); }
+});
+test('un effetto che moltiplica dice da quanto a quanto, non la differenza', () => {
+  const S = apri('it', 1276, 636, progressi(REGIONI.length, m => m, 0), 'assassino', 'mantoStrozzino'), pr = S.partita.progressi;
+  const prima = R.statistiche(pr, 'assassino').moltConto, dopo = prima * 1.25;
+  assert.deepEqual(S.confrontoGear('assassino', 'mantoStrozzino').filter(r => r.testo.includes('Il conto')).map(r => [r.testo.includes(`Il conto x${prima} → x${dopo}`), r.colore]), [[true, ASPETTO.colori.bene]]);
+  assert.ok(R.equipaggia(pr, 'mantoStrozzino'));
+  assert.ok(S.confrontoPezzo('mantoNotte').persi.includes(`Il conto x${dopo} → x${prima}`));
+});

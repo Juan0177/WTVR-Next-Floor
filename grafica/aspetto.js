@@ -774,8 +774,8 @@ const ASPETTO = {
     casella: { minima: 204, massima: 344, alta: 38 }, dettaglio: { lato: largo => Math.max(236, Math.min(340, Math.floor(largo * 0.4))), sotto: 200, tasto: 34, palco: [60, 110] }, apri: 560 },
 
   // Il negozio. lato e sotto: spazio per il pezzo scelto, in orizzontale (dipende da quanto è largo lo schermo) e in verticale; casella: larghezza minima e massima di un pezzo, e altezza; vetrina: il riquadro del suo disegno;
-  // palco: altezza minima e massima del personaggio che lo prova; terra e piedi: altezza del pavimento, e quanto sopra al bordo poggia; tasti: altezza di compra e di indossa; grigio: la sagoma di un pezzo non ancora trovato
-  negozio: { lato: largo => Math.max(260, Math.min(340, Math.floor(largo * 0.32))), sotto: 236, casella: { minima: 168, massima: 240, alta: 52 }, vetrina: [38, 38], palco: [72, 160], terra: 18, piedi: 10, tasti: [36, 30], grigio: 0x6c7184 },
+  // palco: altezza minima e massima del personaggio che lo prova; terra e piedi: altezza del pavimento, e quanto sopra al bordo poggia; tasti: altezza di compra e di indossa; grigio: la sagoma di un pezzo non ancora trovato; inDue: l'icona del gear per le ulti in due
+  negozio: { lato: largo => Math.max(260, Math.min(340, Math.floor(largo * 0.32))), sotto: 236, casella: { minima: 168, massima: 240, alta: 52 }, vetrina: [38, 38], palco: [66, 160], terra: 18, piedi: 10, tasti: [36, 30], grigio: 0x6c7184, inDue: 'legame' },
 
   // Lo skill tree è un ventaglio di archi, uno per anello: il primo in basso, al centro. tab: altezza delle tab, anche nel negozio e dalla strega, larghezza minima di una in verticale e delle frecce ai lati;
   // sotto e lato: spazio per la spiegazione del nodo, in verticale e in orizzontale; riga: altezza dei pulsanti che maxano e rimborsano; raggi: del cerchio di un nodo grande e di uno piccolo, dal più comodo al più stretto; vicini: spazio che resta tra due cerchi;

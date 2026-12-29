@@ -77,8 +77,8 @@ Object.assign(ULTI, {
   /* Botta e risposta: una spada e una freccia, a turno, sempre più in fretta. L'ultimo colpo lo danno insieme */
   bottaERisposta: {
     fondale: G => FONDALI.incrocio(G),
-    async scena({ G, S, tutti: [lui, lei], bersagli }) {
-      const colpi = D.ulti.bottaERisposta.colpi, da = { x: lei.x + 16, y: lei.y - 24 };
+    async scena({ G, S, tutti: [lui, lei], bersagli, k: { colpi } }) {
+      const da = { x: lei.x + 16, y: lei.y - 24 };
       for (let i = 0; i < colpi; i++) {
         const b = bersagli[i % bersagli.length], p = b.petto, ms = Math.max(46, 100 - i * 11), lato = i % 4 ? 1 : -1;
         if (i % 2) {
@@ -145,7 +145,7 @@ Object.assign(ULTI, {
   /* Promessa da bambini: la notte del villaggio. L'altro corre dalla guida, si danno la mano, e metà della sua luce passa in lei: restano in piedi tutti e due */
   promessa: {
     fondale: G => FONDALI.villaggio(G),
-    async scena({ G, S, tutti: due, bersagli: [guida] }) {
+    async scena({ G, S, tutti: due, bersagli: [guida], k: { attira: punte } }) {
       const altro = due.find(a => a !== guida), rosso = due[0] === guida, sua = rosso ? C.rosso : C.blu, altrui = rosso ? C.blu : C.rosso, X = guida.x - 26;
       Effetti.fai('luce');
       G.bagliore(altro.x, altro.petto.y, 26, altrui, { dura: 320 }); G.bagliore(guida.x, guida.petto.y, 26, sua, { dura: 320 });
@@ -171,7 +171,6 @@ Object.assign(ULTI, {
       G.onda(guida.x, guida.y, 150, [0xffffff, sua[1]], { dura: 520, spesso: 12 }); G.onda(guida.x, guida.y, 100, [0xffffff, altrui[1]], { dura: 520, spesso: 10, dopo: 90 });
       G.sprizza(guida.x, guida.petto.y, { quanti: 34, colori: [...sua, ...altrui, 0xffd45a], forza: 300, dura: 900, misura: 4 });
       // I colpi che attirerà: una punta a testa, in cerchio attorno a lei
-      const punte = D.ulti.promessa.attira;
       for (let i = 0; i < punte; i++) G.metti('davanti', 620, (g, k) => { const s = comparsa(k, 0.2, 0.8), a = -Math.PI / 2 + i * giro / punte, x = guida.x + Math.cos(a) * 46, y = guida.petto.y + Math.sin(a) * 36; Forme.lama(g, x, y, x + Math.cos(a) * 20 * s, y + Math.sin(a) * 20 * s, 9 * s, C.oro); }, i * 50);
       await G.fermo(90);
       G.corri(altro, altro.casa.x, altro.casa.y, 240, altrui, 22);
@@ -387,8 +386,8 @@ Object.assign(ULTI, {
   /* Nessuno passa: Livia pianta una lama per terra. Una riga di luce taglia la stanza, e davanti alla squadra cade una grata */
   nessunoPassa: {
     fondale: (G, { chi }) => FONDALI.riflettore(G, [0x14182c, 0x2c3a68, 0x0c0f1e, 0xb09aff], chi.x, chi.y),
-    async scena({ G, S, chi }) {
-      const v = G.vista, amici = eroiIn(S), quante = D.ulti.nessunoPassa.vigila, da = Math.min(...amici.map(a => a.x)) - 24, a = Math.min(v.destra - 24, Math.max(...amici.map(q => q.x)) + 44), base = Math.max(...amici.map(q => q.y)) + 8, H = Math.min(120, base - v.y - 30), n = Math.max(6, Math.round((a - da) / 22));
+    async scena({ G, S, chi, k: { vigila: quante } }) {
+      const v = G.vista, amici = eroiIn(S), da = Math.min(...amici.map(a => a.x)) - 24, a = Math.min(v.destra - 24, Math.max(...amici.map(q => q.x)) + 44), base = Math.max(...amici.map(q => q.y)) + 8, H = Math.min(120, base - v.y - 30), n = Math.max(6, Math.round((a - da) / 22));
       await G.salta(chi, chi.x, chi.y, 34, 220);
       chi.anima('attacco');
       G.taglio(chi.x + 18, v.y, chi.x + 18, chi.y + 2, 14, C.viola, { dura: 260 });
@@ -692,8 +691,8 @@ Object.assign(ULTI, {
         suolo(g, v, y, lampo ? 0x8a90a8 : 0x10243a, lampo ? 0xfff07a : 0x4f7ab0);
       };
     },
-    async scena({ G, S, chi, bersagli, cielo }) {
-      const v = G.vista, colpi = D.ulti.cieloSereno.colpi;
+    async scena({ G, S, chi, bersagli, cielo, k: { colpi } }) {
+      const v = G.vista;
       chi.anima('attacco');
       Effetti.fai('attento');
       G.onda(chi.x + 18, chi.y - 36, 40, [0xffffff], { dura: 420, spesso: 3, schiaccia: 1 });
@@ -715,11 +714,11 @@ Object.assign(ULTI, {
       await G.pausa(110);
     },
   },
-  /* Alta tensione: Tullio si carica. Cinque sfere gli girano attorno, le saette passano dall'una all'altra, poi gli entrano addosso */
+  /* Alta tensione: Tullio si carica. Una sfera per ogni Tuono gli gira attorno, le saette passano dall'una all'altra, poi gli entrano addosso */
   altaTensione: {
     fondale: (G, scena) => FONDALI.burrasca(G, scena.cielo = { lampo: false }),
-    async scena({ G, S, chi, cielo }) {
-      const p = { ...chi.petto }, v = G.vista, n = D.ulti.altaTensione.tuoni, stato = { r: 0, quante: 0 }, posto = (i, ms) => { const a = i * giro / n + ms / 330; return [p.x + Math.cos(a) * stato.r, p.y + Math.sin(a) * stato.r * 0.62]; };
+    async scena({ G, S, chi, cielo, k: { tuoni: n } }) {
+      const p = { ...chi.petto }, v = G.vista, stato = { r: 0, quante: 0 }, posto = (i, ms) => { const a = i * giro / n + ms / 330; return [p.x + Math.cos(a) * stato.r, p.y + Math.sin(a) * stato.r * 0.62]; };
       chi.anima('attacco');
       Effetti.fai('carica');
       let forme = null, cambia = 0;
