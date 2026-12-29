@@ -4,6 +4,7 @@ class Autosave {
   // stato: 'spento', 'collego', 'attivo', 'scaduto', 'errore' (riprova da solo), 'bloccato', 'ignoto', 'scegli'
   constructor(partita) {
     Object.assign(this, { partita, stato: 'spento', quando: null, timer: 0, invio: false, trovato: null, ultimo: null, giro: 0 });
+    this.sincronizzato = Salvataggio.sincronizzato();   // almeno una volta, anche tempo fa: dà Auto al primo giro di una zona
     this.drive = GOOGLE_ID_CLIENT && !Prova.attiva && (location.protocol === 'https:' || location.hostname === 'localhost') ? creaDrive(GOOGLE_ID_CLIENT) : null;
     if (!this.drive) return;
     this.ultimo = Salvataggio.leggiDrive();   // { md5, testo }: l'ultimo testo uguale qui e su Drive, per capire quale dei due è cambiato
@@ -14,7 +15,9 @@ class Autosave {
   segna(x) {
     this.ultimo = x;
     this.quando = new Date();
+    this.sincronizzato = true;
     Salvataggio.segnaDrive(x);
+    Salvataggio.segnaSincronizzato();
   }
   // Una partita nuova non deve coprire quella su Drive: al prossimo collegamento si sceglie quale tenere
   scollega() {

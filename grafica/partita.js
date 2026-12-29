@@ -187,8 +187,8 @@ class Partita {
     this.scelta = this.anteprima = this.diTurno = null;
     this.ultiChiesta = null; this.monetaChiesta = this.occupato = false;
   }
-  // Dove conta solo la bravura Auto non c'è
-  get senzaAuto() { return !!this.stato?.conti; }
+  // Dove conta solo la bravura Auto non c'è. Nella torre, finché la zona non è stata finita una volta, c'è solo per chi ha sincronizzato con Drive
+  get senzaAuto() { return !!this.stato && (!!this.stato.conti || (!this.autosave?.sincronizzato && R.primoGiro(this.stato))); }
   // La stanza del piano. Dove ci sono due stagioni, è quella della metà in cui si è
   arreda() {
     const { stato } = this, altra = ASPETTO.stagioni[R.stagioneDi(stato)]?.stanza?.[stato.regione];
@@ -532,7 +532,7 @@ class Partita {
     this.pannello.disegna();
   }
   cambiaAuto() {
-    if (this.senzaAuto) { Effetti.fai('no', { storto: 0 }); return this.dico(() => this.t('grafica.casa.senzaAuto')); }
+    if (this.senzaAuto) { Effetti.fai('no', { storto: 0 }); return this.dico(() => this.t(this.stato.conti ? 'grafica.casa.senzaAuto' : this.autosave?.drive ? 'grafica.primoGiro.conDrive' : 'grafica.primoGiro.senzaDrive')); }
     this.auto = !this.auto;
     this.monetaChiesta = false;
     this.pannello.disegna();
