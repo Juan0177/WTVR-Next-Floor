@@ -244,7 +244,7 @@ test('il danno totale non tocca i bordi del suo riquadro, sta sotto ai pulsanti 
     T.scheda = (...q) => { box = q; }; T.testo = (x, y, t, c, scala = 1) => scritte.push({ x, y, l: (larga(t) - 1) * scala, a: 11 * scala });
     T.disegna(n);
     assert.equal(box[0] + box[2], l - 4);
-    assert.ok(box[1] >= (F.cima || F.tasti + 28) + 6);
+    assert.ok(box[1] >= (F.cima || F.tasti + 28 + 7) + 10, 'staccato anche dalle lettere dei tasti');
     for (const s of scritte) { assert.ok(s.x - box[0] >= 10 && s.y - box[1] >= 5 && box[1] + box[3] - s.y - s.a >= 5, `${lingua} ${n}: ${JSON.stringify([box, s])}`); assert.equal(box[0] + box[2] - s.x - s.l, 11); }
   }
 });
