@@ -96,6 +96,7 @@ class Partita {
   // I guadagni si salvano prima delle animazioni: chiudere la pagina a metà non li perde
   incassa(eventi) {
     if (!eventi) return eventi;
+    if (this.stato && Array.isArray(eventi)) R.conta(this.stato, eventi);
     R.incassa(this.progressi, this.stato);
     this.salva();
     return eventi;
@@ -556,7 +557,7 @@ class Partita {
     if (this.inScena && this.inScena !== stato.piano && stato.nemici.length) {
       this.occupato = true;
       await stanza.pausa(700);
-      if (giro === this.giro) this.piano();
+      if (giro === this.giro) this.schermate.dopoScontro(stato.contoPrima, () => { this.schermate.chiudi(); this.piano(); });
       return;
     }
     this.occupato = true;
@@ -606,7 +607,9 @@ class Partita {
     if (stato.fase !== 'lato') await stanza.pausa(stato.fase === 'riposo' ? 300 : 700);
     if (giro !== this.giro) return;
     this.dico(() => '');
-    this.schermate.vai(['schieramento', 'buff', 'percorso', 'riposo', 'bivio', 'lato', 'dimentica'].includes(stato.fase) ? stato.fase : 'riepilogo');
+    const dove = ['schieramento', 'buff', 'percorso', 'riposo', 'bivio', 'lato', 'dimentica'].includes(stato.fase) ? stato.fase : 'riepilogo';
+    if (dove === 'lato') return this.schermate.vai(dove);
+    this.schermate.dopoScontro(stato.conto, () => this.schermate.vai(dove));
   }
 
   // Il nemico è fermo a metà del colpo finché non si sa com'è andata la parata. Restituisce true se nel frattempo è cominciata un'altra partita
@@ -763,6 +766,7 @@ class Partita {
       spinge: !(ev.fuoco || ev.scotta || ev.ferita || ev.eco || ev.cerone) });
     if (ev.assorbito && !ev.valore) this.pannello.numero(b, this.t('ui.scudoPerso', ev), c.scudo);
     else this.pannello.numero(b, `−${ev.valore}${ev.critico ? '!' : ''}`, ev.critico ? c.oro : ev.vero ? c.intesa : ev.riflesso || ev.eco ? c.scudo : ev.fuoco || ev.scotta || ev.esplosione || ev.ferita || ev.cerone || ev.condanna ? c.marchio : c.testo, ev.critico || this.colpo.forte);
+    if (ev.somma) this.pannello.totale.segna(ev.somma);
     this.pannello.disegna();
     if (this.mancano > 0) this.mancano--;
     return this.stanza.pausa(D.tempi.danno * this.fretta);
