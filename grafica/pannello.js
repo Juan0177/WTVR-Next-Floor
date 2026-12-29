@@ -117,11 +117,15 @@ class Pannello extends Mattoni {
   coppia() { return this.partita.stato ? R.coppia(this.partita.stato).map(e => this.partita.stato.eroi.indexOf(e)).filter(i => i >= 0) : [0, 1]; }
   insieme() { return this.coppia().length > 0; }   // ci sono John e Jane
   comandi() { return postiScontro(this.scena.formato, this.partita.stato?.eroi.length || 2, this.coppia(), this.partita.stato ? this.mosse().length : 3); }
+  // Di chi sono le mosse sui pulsanti: chi è di turno, o l'ultimo che ha agito, che può essere rimasto al villaggio
+  chiMostra() {
+    const { stato } = this.partita, id = stato.fase === 'azione' ? stato.attore : this.ultimoEroe, { eroi } = stato;
+    return eroi.find(e => e.id === id) || eroi.find(e => e.id === 'lei') || eroi[0];
+  }
   mosse() {
-    const { stato, mazzo } = this.partita;
+    const { mazzo } = this.partita;
     if (mazzo) return this.partita.mescolate ? mazzo.ordine : mazzo.prima;   // coperte o no, ognuna al suo posto
-    const id = stato.fase === 'azione' ? stato.attore : this.ultimoEroe, { eroi } = stato, eroe = eroi.find(e => e.id === id) || eroi.find(e => e.id === 'lei') || eroi[0];   // l'ultimo che ha agito può essere rimasto al villaggio
-    return R.mosseEroe(eroe.panca ? eroi.find(e => e.unione) : eroe);
+    return R.mosseEroe(this.chiMostra());
   }
 
   // --- Disegno ---------------------------------------------------------

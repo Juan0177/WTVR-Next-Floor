@@ -7,6 +7,7 @@ const Salvataggio = {
   // Restituisce { letto, avviso, nota }: letto è null se si parte da zero, avviso e nota sono chiavi di TESTI
   carica() {
     if (Prova.attiva) return { letto: null };
+    if (this.sincronizzato()) this.segnaSincronizzato();   // prima che il collegamento si possa perdere
     try {
       const mio = localStorage.getItem(this.CHIAVE), testo = mio ?? localStorage.getItem(this.DEL_PROTOTIPO);
       if (testo === null) return { letto: null };
@@ -32,6 +33,13 @@ const Salvataggio = {
 
   leggiDrive() { try { return JSON.parse(localStorage.getItem(this.CHIAVE + '-drive')); } catch { return null; } },
   segnaDrive(x) { try { localStorage.setItem(this.CHIAVE + '-drive', JSON.stringify(x)); } catch { /* si confronterà di nuovo */ } },
+
+  // Se si è mai sincronizzato con Drive. Resta vero anche scollegandosi o con una partita nuova; chi l'ha fatto prima che si segnasse, o dal prototipo, si riconosce dal collegamento
+  sincronizzato() {
+    if (Prova.attiva) return false;
+    try { return !!localStorage.getItem(this.CHIAVE + '-sincronizzato') || [this.CHIAVE, this.DEL_PROTOTIPO].some(k => !!JSON.parse(localStorage.getItem(k + '-drive'))); } catch { return false; }
+  },
+  segnaSincronizzato() { try { localStorage.setItem(this.CHIAVE + '-sincronizzato', '1'); } catch { /* vale finché il gioco è aperto */ } },
 
   // .txt e non .json, perché i browser non permettono di condividere i .json con altre app
   nomeFile() {
