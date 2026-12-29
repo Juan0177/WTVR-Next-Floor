@@ -123,7 +123,8 @@ for (const [nome, stoffa, scura, segno] of [
   ['castello', '#4f9ab4', '#38748c', ['..h..', '.h.h.', 'h.h.h', '.h.h.', '..h..']],
   ['osservatorio', '#4a5cb0', '#33407c', ['.hhh.', 'hh...', 'h...h', 'hh...', '.hhh.']],
   ['teatro', '#a8283a', '#741a2c', ['hhhhh', 'h.h.h', 'hhhhh', 'h...h', '.hhh.']],
-  ['tribunale', '#4a4460', '#2e2a3a', ['..h..', 'hhhhh', 'h.h.h', '..h..', '.hhh.']]]) {
+  ['tribunale', '#4a4460', '#2e2a3a', ['..h..', 'hhhhh', 'h.h.h', '..h..', '.hhh.']],
+  ['giardino', '#4f9a4a', '#357038', ['h.h.h', '.hhh.', 'hhhhh', '.hhh.', 'h.h.h']]]) {
   const s = new Tela(18, 32);
   s.pezzo(NERO, q => { q.poligono([[3, 4], [14, 4], [14, 29], [9, 24], [8, 24], [3, 29]], stoffa); q.rett(3, 4, 2, 23, scura); });
   s.pezzo(NERO, q => q.rett(1, 2, 16, 2, '#d8b484'));
@@ -278,4 +279,23 @@ for (const [n, [capelli, veste, calzoni, cappello]] of [['#6e4630', '#4f8fa8', '
     t.rett(x - 3, 36, 18, 2, '#ffffff');
   }
   salva('piano-tribunale', t);
+}
+// I piani del Giardino d'inverno: una serra di ferro bianco, metà estate e metà gelo, con la crepa nel mezzo
+{
+  const t = new Tela(112, 56), FERRO = '#f6ecd8', FREDDO = '#e4ecfa';
+  t.rett(6, 0, 50, 56, '#f8c878'); t.rett(56, 0, 50, 56, '#9cc4e4');
+  for (const [x, c] of [[14, '#fff0c0'], [40, '#fff0c0'], [64, '#d4e8f8'], [88, '#d4e8f8']]) t.poligono([[x + 5, 0], [x + 9, 0], [x + 1, 46], [x - 3, 46]], c);
+  for (const [x, r] of [[14, 6], [24, 8], [48, 7]]) { t.ellisse(x, 44, r, r + 2, '#5a8a40'); t.ellisse(x - 1, 41, r - 3, r - 2, '#86b04c'); }
+  for (const [x, y, c] of [[12, 40, '#ff8468'], [23, 38, '#ffffff'], [28, 42, '#ffd24a'], [47, 40, '#ff8468']]) t.rett(x, y, 2, 2, c);
+  for (const x of [64, 84, 97]) { t.poligono([[x, 22], [x + 7, 44], [x - 7, 44]], '#5c86ae'); t.poligono([[x, 22], [x + 3, 31], [x - 3, 31]], '#ffffff'); }
+  t.poligono([[56, 46], [56, 42], [72, 39], [90, 43], [106, 38], [106, 46]], '#ffffff');
+  for (const [x, c] of [[6, '#d8c8a8'], [30, FERRO], [80, FREDDO], [101, '#ffffff']]) t.rett(x, 0, 5, 56, c);
+  for (const y of [0, 14, 30]) { t.rett(6, y, 50, 2, FERRO); t.rett(56, y, 50, 2, FREDDO); }
+  for (const [a, b, c] of [[11, 30, FERRO], [35, 55, FERRO], [57, 80, FREDDO], [85, 101, FREDDO]]) { t.linea(a, 2, b, 13, c); t.linea(b, 2, a, 13, c); }
+  t.poligono([[54, 0], [58, 0], [55, 10], [59, 20], [54, 32], [58, 46], [54, 46], [51, 32], [56, 20], [52, 10]], NERO);
+  t.rett(5, 0, 1, 56, NERO); t.rett(106, 0, 1, 56, NERO);
+  t.pezzo(NERO, q => { q.rett(1, 46, 110, 9, '#4f8a4a'); q.rett(1, 46, 110, 2, '#8ac46a'); q.rett(1, 53, 110, 2, '#335f38'); });
+  t.rett(56, 46, 55, 3, '#ffffff'); for (const x of [60, 71, 79, 92, 103]) t.poligono([[x, 49], [x + 4, 49], [x + 2, 54]], '#d4e8f8');
+  for (let x = 8; x < 54; x += 9) { t.rett(x, 50, 2, 2, x % 2 ? '#ffd24a' : '#ff8468'); }
+  salva('piano-giardino', t);
 }

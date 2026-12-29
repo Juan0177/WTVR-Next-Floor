@@ -907,7 +907,7 @@ const DATI = {
             { nemici: ['pupazzo', 'pupazzo', 'ghiacciolo'], vita: 0.95, danno: 0.95 },
             { nemici: ['lupo', 'pupazzo', 'lupo'], vita: 0.95, danno: 0.95 },
           ]] },
-        { raro: true, mete: [[{ nemici: ['spaventapasseri'], vita: 0.82, danno: 0.83 }], [{ nemici: ['orso'], vita: 1.1, danno: 1.1 }]] },
+        { raro: true, mete: [[{ nemici: ['spaventapasseri'], vita: 0.84, danno: 0.86 }], [{ nemici: ['orso'], vita: 1.25, danno: 1.3 }]] },
         { mete: [[
             { nemici: ['girasole', 'vespa', 'rovo'], vita: 1.05, danno: 1.05 },
             { nemici: ['vespa', 'vespa', 'rovo'], vita: 1.05, danno: 1.05 },
@@ -942,7 +942,7 @@ const DATI = {
             { nemici: ['lupo', 'pupazzo', 'lupo'], vita: 1.2, danno: 1.2 },
           ]] },
         { riposo: true },
-        { mete: [[{ nemici: ['giardiniera'], vita: 1.1, danno: 1.15 }], [{ nemici: ['giardiniera'], vita: 0.88, danno: 0.83, faseDue: true }]] },
+        { mete: [[{ nemici: ['giardiniera'], vita: 1.25, danno: 1.32 }], [{ nemici: ['giardiniera'], vita: 0.9, danno: 0.86, faseDue: true }]] },
       ],
     },
   },
@@ -3169,9 +3169,9 @@ function creaRegole(DATI) {
   // Difesa e resistenze di un nemico in questo momento
   const passaInMedia = tipo => 1 - (D.nemici[tipo].difesa || 0) * (1 - G.difesaAperta);   // quanto danno passa in media, contando i colpi a difesa aperta
   const intatta = n => 1 - Math.min(1, (n.spaccato || 0) / D.skill.sfondamento.ritorna);   // quanto resta di difesa e resistenze dopo uno Sfondamento
-  const difesaDi = n => (n.faseDue && D.nemici[n.tipo].fase2.difesa) || D.nemici[n.tipo].difesa || 0;   // quella con cui nasce, o della seconda fase se ne ha una sua
+  const difesaDi = n => (n.faseDue && D.nemici[n.tipo].fase2?.difesa) || D.nemici[n.tipo].difesa || 0;   // quella con cui nasce, o della seconda fase se ne ha una sua
   const difesa = n => (n.sbilanciato ? 0 : difesaDi(n)) * intatta(n) - (n.maledetto ? D.tratti.pattoSangue.difesa : 0) - (n.corroso ? REAZIONI.corrosione.difesa : 0);
-  const resistenze = n => (n.faseDue && D.nemici[n.tipo].fase2.resiste) || D.nemici[n.tipo].resiste || {};
+  const resistenze = n => (n.faseDue && D.nemici[n.tipo].fase2?.resiste) || D.nemici[n.tipo].resiste || {};
   const resiste = (n, elemento) => { const quanto = resistenze(n)[elemento] || 0; return quanto > 0 ? quanto * intatta(n) : quanto; };   // a un elemento o a un effetto, da 1 (non lo sente) in giù: sotto lo zero ne è debole
   const resisteFuoco = n => resiste(n, 'fuoco');
   const resisteRitardo = n => 1 - (1 - (resistenze(n).ritardo || 0)) * G.tenacia.resta ** n.tenacia;
@@ -6422,7 +6422,7 @@ function creaRegole(DATI) {
   return { infrante, vietata, leggiProssime, condannaPrevista, valoriLeggi, serieAssolta, clausoleAperte, clausoleRun, cambiaClausola, valoriClausola, oroClausole,
            versoLivello, MATERIALI, numeroProva, provaAperta, livelloEroe, livelloSkill, massimoEroi, massimoSkill, prossimoLivelloEroe, prossimoLivelloSkill, alzaEroe, alzaSkill, materialiPiano, piuSkill, piuMosse,
            bloccoSovratempra, sovratempra, valoriSovratempra,
-           resisteFuoco, resisteRitardo, ritardabile, ladro, effettiAperti, effettoDi, scegliEffetto, camerinoAperto, cambiaEffetto, valoriEffetto, dannoCerone, toglieCura, dannoContro, controPrevisto, sinergieDi, valoriSinergia, nuoviProgressi, squadra, squadraPiena, postiCompagni, postoLibero, compagniRipartenza, disponibile, reclutaInArrivo, accogli, scegliRecluta, lasciaRecluta, runDiProva, compagno, coppia, previsioni, inPericolo, costoDi, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, portaGear, lastreMassime, scudoMassimo, barreDi, esitoColpo, dannoIntero, passaSotto, livelloMassimo, livelloInVendita, prossimoLivello, forgiaAperta, criticoDi, prossimaTempra, tempra, compra, equipaggia, rami, ramo, nodiVisibili, nodoPrecedente, nodoAperto, sbloccabile, sblocca, valoreNodi, rimborsa, haTratto, stregaAperta, trattiDi, prezzoTratto, prossimoTratto, bloccoTratto, svegliaTratto, valoreTratti, rimborsaTratti, fonte, lacrimePer, lacrimeOmbra, donoStrega, valoriTratto, daMaledire, costoVita,
+           resiste, resisteFuoco, resisteRitardo, ritardabile, ladro, effettiAperti, effettoDi, scegliEffetto, camerinoAperto, cambiaEffetto, valoriEffetto, dannoCerone, toglieCura, dannoContro, controPrevisto, sinergieDi, valoriSinergia, nuoviProgressi, squadra, squadraPiena, postiCompagni, postoLibero, compagniRipartenza, disponibile, reclutaInArrivo, accogli, scegliRecluta, lasciaRecluta, runDiProva, compagno, coppia, previsioni, inPericolo, costoDi, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, portaGear, lastreMassime, scudoMassimo, barreDi, esitoColpo, dannoIntero, passaSotto, livelloMassimo, livelloInVendita, prossimoLivello, forgiaAperta, criticoDi, prossimaTempra, tempra, compra, equipaggia, rami, ramo, nodiVisibili, nodoPrecedente, nodoAperto, sbloccabile, sblocca, valoreNodi, rimborsa, haTratto, stregaAperta, trattiDi, prezzoTratto, prossimoTratto, bloccoTratto, svegliaTratto, valoreTratti, rimborsaTratti, fonte, lacrimePer, lacrimeOmbra, donoStrega, valoriTratto, daMaledire, costoVita,
            PROVA, sfidabile, tombe, postoCapo, cimiteroAperto, tombaAperta, premioOmbra, iniziaOmbra,
            iniziaGilda, dellaGilda, gildaAperta, costruisciGilda, arruola, iniziaSeconda, iniziaSaggio, tuttaLaGilda, dati: D, colpitiCon, reazioniPreviste, valoriReazione,
            regioneOndate, iniziaOndate, bottino, aumentoOndata, minibossOndata, inFondo, rilancioOndata, rilancia, esciOndate, iniziaRun, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, qualeTesto, valoriNodo, unici, uniciDi, uniciPresi,

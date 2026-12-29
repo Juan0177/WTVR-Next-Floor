@@ -1018,10 +1018,11 @@ class Schermate extends Phaser.Scene {
     const { stato } = p;
     this.finestra(() => {
       f.titolo(R.pianoAttuale(stato).raro ? p.t('ui.guardianoVinto') : p.t('ui.pianoSuperato', { piano: stato.piano }));
+      this.chiSceglie(f, p, 'buff');
       if (stato.trovati) f.paragrafo(p.t('materiali.primaVolta', stato.trovati), ASPETTO.colori.oro, true);
       if (stato.saliti.length) f.paragrafo(p.testoSaliti(stato.saliti), ASPETTO.colori.oro, true);
       f.colonne(stato.offerta.map(id => () => f.carta({ mosse: true, titolo: p.t(`buff.${id}.nome`), icona: 'buff', righe: [{ testo: p.t(`buff.${id}.testo`, R.valoriBuff(stato, id)), colore: ASPETTO.colori.testo }], minimo: p.stanza.formato.largo > 400 ? 104 : 62,
-        azione: () => { if (R.scegliBuff(stato, id)) { Effetti.fai('buff'); p.incassa([]); stato.fase === 'percorso' ? this.vai('percorso') : p.piano(); } } })), 160 + (p.stanza.formato.largo < 400) * 100);
+        azione: () => { if (R.scegliBuff(stato, id)) { Effetti.fai('buff'); p.incassa([]); ['percorso', 'buff'].includes(stato.fase) ? this.vai(stato.fase) : p.piano(); } } })), 160 + (p.stanza.formato.largo < 400) * 100);
       this.portaCamerino(f, p, 'buff');
       f.paragrafo(p.t('ui.recupero', { elenco: stato.eroi.map(e => `${p.nome(e.id)} ${e.pvPrima} → ${e.pv}`).join(', ') }), undefined, true);
       f.paragrafo(this.v('finora', R.totaleGuadagni(stato)), undefined, true);
@@ -1053,9 +1054,10 @@ class Schermate extends Phaser.Scene {
   }
   riposo(f, p) {
     const { stato } = p, scelte = R.potenziabili(stato), percento = Math.round(D.generali.curaRiposo * 100);
-    const fatto = (...scelta) => { if (R.riposa(stato, ...scelta)) { Effetti.fai('cura'); p.incassa([]); p.piano(); } };
+    const fatto = (...scelta) => { if (R.riposa(stato, ...scelta)) { Effetti.fai('cura'); this.riposato(p); } };
     this.finestra(() => {
       f.titolo(p.t('ui.riposo', { piano: stato.piano }));
+      this.chiSceglie(f, p, 'riposo');
       f.paragrafo(p.t('ui.riposoTesto', { elenco: stato.eroi.map(e => `${p.nome(e.id)} ${e.pv}/${e.pvMax}`).join(', ') }), undefined, true);
       f.colonne([
         () => f.carta({ titolo: p.t('ui.cura'), icona: 'cura', righe: [p.t('ui.curaTesto', { percento })], minimo: 62, azione: () => fatto('cura') }),
@@ -1063,13 +1065,14 @@ class Schermate extends Phaser.Scene {
       this.portaCamerino(f, p, 'riposo');
     });
   }
+  riposato(p) { p.incassa([]); p.stato.fase === 'riposo' ? this.vai('riposo') : p.piano(); }   // con due squadre si riposa una alla volta
   potenzia(f, p) {
     const { stato } = p;
     this.finestra(() => {
       f.titolo(p.t('ui.potenziaTitolo'));
       f.colonne(R.potenziabili(stato).map(id => () => f.carta({ mosse: true, titolo: p.t(`buff.${id}.nome`), icona: 'buff',
         righe: [false, true].map(dopo => ({ testo: p.t(dopo ? 'ui.dopo' : 'ui.prima', { testo: p.t(`buff.${id}.testo`, R.valoriBuff(stato, id, dopo)) }), colore: dopo ? ASPETTO.colori.bene : ASPETTO.colori.tenue })),
-        azione: () => { if (R.riposa(stato, 'potenzia', id)) { Effetti.fai('buff'); p.incassa([]); p.piano(); } } })), 180);
+        azione: () => { if (R.riposa(stato, 'potenzia', id)) { Effetti.fai('buff'); this.riposato(p); } } })), 180);
       f.fila([{ testo: p.t('ui.indietro'), azione: () => this.vai('riposo') }]);
     });
     this.indietro = () => this.vai('riposo');
