@@ -209,7 +209,7 @@ class Schermate extends Phaser.Scene {
   // Davanti alla torre le frecce salgono e scendono di un piano, Invio entra
   tastoTorre(e) {
     if (this.luogo !== 'torre' || this.spiegazione.aperta || this.tasto === e || e.repeat) return;
-    const aperte = [...(this.partita.sotterranei ? ['ondate'] : []), ...R.regioniAperte(this.partita.progressi)], passo = { ArrowUp: 1, w: 1, W: 1, ArrowDown: -1, s: -1, S: -1 }[e.key], id = aperte[aperte.indexOf(this.regioneScelta) + passo];
+    const aperte = [...(this.partita.sotterranei ? ['ondate'] : []), ...R.regioniAperte(this.partita.progressi), ...R.regioniProssime(this.partita.progressi)], passo = { ArrowUp: 1, w: 1, W: 1, ArrowDown: -1, s: -1, S: -1 }[e.key], id = aperte[aperte.indexOf(this.regioneScelta) + passo];
     if (id) return this.scegliZona(id);
     if (e.key !== 'Enter') return;
     this.tasto = e;                           // chi si apre dopo non deve leggere lo stesso tasto
@@ -218,7 +218,7 @@ class Schermate extends Phaser.Scene {
   tastoTomba(e) {
     if (this.luogo !== 'tomba' || this.spiegazione.aperta || this.tasto === e || e.repeat || e.key !== 'Enter') return;
     this.tasto = e;
-    this.partita.sfida(this.tombaScelta);
+    this.partita.sfida(this.tombaScelta, this.seconda(this.tombaScelta));
   }
   // Dove ci sono le tab, Q ed E o le frecce di lato aprono quella prima e quella dopo
   tastoTab(e) {
@@ -821,33 +821,34 @@ class Schermate extends Phaser.Scene {
   // A sinistra la torre, un piano per zona: se ne tocca uno e a destra si legge che cosa c'è. Si entra con il pulsante in basso.
   // A destra solo ciò che serve per scegliere: le regole della zona si aprono toccandole, squadra e ulti hanno una pagina loro
   torre(f, p) {
-    const { progressi } = p, { ripartenza: da } = progressi, aperte = R.regioniAperte(progressi), F = p.stanza.formato, M = ASPETTO.torre, C = ASPETTO.colori, c = this.cornice;
+    const { progressi } = p, { ripartenza: da } = progressi, aperte = R.regioniAperte(progressi), prossime = R.regioniProssime(progressi), F = p.stanza.formato, M = ASPETTO.torre, C = ASPETTO.colori, c = this.cornice;
     const sotto = p.sotterranei;
-    if (!aperte.includes(this.regioneScelta) && !(sotto && this.regioneScelta === 'ondate')) { this.regioneScelta = da?.regione ?? aperte.at(-1); this.dalGuardiano = !!da; }
-    const zona = this.regioneScelta, riparte = this.riparte();
+    if (![...aperte, ...prossime].includes(this.regioneScelta) && !(sotto && this.regioneScelta === 'ondate')) { this.regioneScelta = da?.regione ?? aperte.at(-1); this.dalGuardiano = !!da; }
+    const zona = this.regioneScelta, riparte = this.riparte(), chiusa = prossime.includes(zona);
     const largo = F.alto > F.largo ? M.largo.verticale : Math.max(M.largo.minimo, Math.min(M.largo.massimo, Math.floor(F.largo * M.largo.orizzontale))), alto = F.alto - 37, lato = F.largo - largo;
     this.pagina(this.v('daDove'), () => {
       f.largo = lato - 16;
       const t = (k, v) => p.t('grafica.zona.' + k, v), sotterranei = zona === 'ondate';
+      if (chiusa) return f.carta({ titolo: p.t(`prossime.${zona}.nome`), righe: [{ testo: p.t('prossime.testo'), colore: C.testo }], stato: p.t('prossime.stato'), colore: C.oro });
       this.regoleZona(f, p, zona);
       this.scegliTeam(f, p, zona);
       if (da?.regione === zona && !this.seconda(zona)) f.colonne([true, false].map(capo => () => f.carta({ titolo: t('piano', { piano: capo ? da.piano : 1 }), righe: [{ testo: capo ? t('buff', { numero: this.buffSalvati().length }) : t('senzaBuff'), piana: true }],
         scelta: riparte === capo, azione: () => { this.dalGuardiano = capo; this.rifai(); } })), 90);
-      f.colonne([() => (sotterranei ? this.bottinoZona(f, p, sotto) : this.dropZona(f, p, zona)), ...(this.manca() ? [() => f.carta({ titolo: this.meta('mancaTitolo'), righe: [{ testo: this.meta('manca', { numero: this.manca() }), colore: C.testo }] })] : this.seconda(zona) ? [] : this.squadraDaVedere() ? [() => this.squadraZona(f, p)] : [])], 180);
+      f.colonne([() => (sotterranei ? this.bottinoZona(f, p, sotto) : this.dropZona(f, p, zona)), ...(this.manca() ? [() => f.carta({ titolo: this.meta('mancaTitolo'), righe: [{ testo: this.meta('manca', { numero: this.manca() }), colore: C.testo }] })] : this.seconda(zona) ? [() => this.squadraSeconda(f, p)] : this.squadraDaVedere() ? [() => this.squadraZona(f, p)] : [])], 180);
     }, 'villaggio', { x: largo, y: 37, l: lato, a: alto - M.piede });
 
     this.torreVista.setViewport(0, 37, largo, alto);
     const { titolo: T } = ASPETTO, capo = id => T.torreCapi.find(t => t.regione === id && t.stendardo && progressi.vinti[t.capo] > 0);
-    const zone = this.quadro.mostra(this.torreVista, largo, alto, aperte.map(id => ({ id, nome: p.t(`regioni.${id}.breve`), foglio: p.scoperte.includes(id) && T.pianiRegione[id], stendardo: capo(id)?.stendardo, scelto: id === zona })),
+    const zone = this.quadro.mostra(this.torreVista, largo, alto, [...aperte.map(id => ({ id, nome: p.t(`regioni.${id}.breve`), foglio: p.scoperte.includes(id) && T.pianiRegione[id], stendardo: capo(id)?.stendardo, scelto: id === zona })), ...prossime.map(id => ({ id, nome: p.t(`prossime.${id}.breve`), cantiere: true, scelto: id === zona }))],
       sotto && { id: 'ondate', nome: p.t('ondate.breve'), scelto: zona === 'ondate' },
-      this.seconda(zona) ? progressi.gilda : [...this.presenti().filter(id => D.personaggi[id].ruolo === 'protagonista'), ...(riparte ? R.compagniRipartenza(progressi) : R.squadra(progressi).filter(id => D.personaggi[id].ruolo !== 'protagonista'))], R.livelloVillaggio(progressi));
+      this.seconda(zona) ? p.squadraGilda : [...this.presenti().filter(id => D.personaggi[id].ruolo === 'protagonista'), ...(riparte ? R.compagniRipartenza(progressi) : R.squadra(progressi).filter(id => D.personaggi[id].ruolo !== 'protagonista'))], R.livelloVillaggio(progressi));
     for (const { id, x, y, l, a, passo } of zone) c.tocchi.push({ x, y: y + 37, l, a, tasto: passo && (passo < 0 ? 'sotto' : 'sopra'), azione: () => this.scegliZona(id) });
     c.fondo.fillStyle(C.bordo); c.fondo.fillRect(largo, 37, 1, alto); c.fondo.fillRect(largo, F.alto - M.piede, lato, 1);
     // Accanto al pulsante per entrare, le clausole: se è stretto resta l'icona, con quanto oro danno
     const l = Math.min(360, lato - 16), x = largo + Math.floor((lato - l) / 2), conClausole = zona !== 'ondate' && !this.seconda(zona) && R.clausoleAperte(progressi) && progressi.completate[zona] > 0, oro = progressi.clausole.reduce((t, id) => t + R.valoriClausola(id).oro, 0);
     const patto = !conClausole ? '' : lato > 300 ? this.v('clausoleTitolo') + (oro ? ` +${oro}%` : '') : oro ? `+${oro}%` : '', via = conClausole ? c.larga(patto) + (patto ? 18 : 13) + 14 : 0, stacco = via ? 6 : 0;
     if (via) c.bottone(x, F.alto - M.piede + 6, via, M.piede - 12, patto, () => this.vai('clausole'), { icona: 'clausola', vivo: oro > 0 });
-    c.bottone(x + via + stacco, F.alto - M.piede + 6, l - via - stacco, M.piede - 12, zona === 'ondate' ? p.t('ondate.entra') : p.t('grafica.entraTorre', { piano: riparte ? da.piano : 1 }), () => this.entraNellaTorre(), { vivo: !this.manca(), spento: this.manca() > 0, tasto: 'entra' });
+    c.bottone(x + via + stacco, F.alto - M.piede + 6, l - via - stacco, M.piede - 12, chiusa ? p.t('prossime.stato') : zona === 'ondate' ? p.t('ondate.entra') : p.t('grafica.entraTorre', { piano: riparte ? da.piano : 1 }), () => this.entraNellaTorre(), { vivo: !chiusa && !this.manca(), spento: chiusa || this.manca() > 0, tasto: 'entra' });
   }
   // Una riga su che cosa rende diversa la zona; toccandola, tutto il resto
   regoleZona(f, p, zona) {
@@ -893,6 +894,7 @@ class Schermate extends Phaser.Scene {
   // La pagina che si apre da lì: la squadra e la ulti da scegliere o, ripartendo dal guardiano, ciò che c'è nella run salvata
   squadraTorre(f, p) {
     const { progressi } = p, { ripartenza: da } = progressi, C = ASPETTO.colori, riparte = this.riparte();
+    if (this.seconda(this.regioneScelta)) return this.pagina(this.sede('squadra'), () => this.scegliGilda(f, p), 'torre');
     this.pagina(p.t('grafica.zona.' + (riparte ? 'salvata' : 'squadra')), () => {
       if (!riparte) return this.scegliSquadra(f, p, this.regioneScelta === 'ondate' ? 'ondate' : 'villaggio');
       const prova = R.nuovaRun(1, progressi, true, da.regione);
@@ -938,39 +940,46 @@ class Schermate extends Phaser.Scene {
         () => prova ? f.carta({ titolo: tt('inPalio'), icona: 'stella', righe: [{ testo: tt('testo'), colore: C.lacrima }, tt('senzaBuff')] }) : f.carta({ titolo: p.t('villaggio.essenzaOmbre'), icona: 'essenza', righe: [{ testo: volte ? p.t('cimitero.premio', { essenza }) : p.t('cimitero.premioPrima', { essenza, poi: R.premioOmbra(progressi, id, 1) }), colore: C.essenza }, ...(R.lacrimeOmbra(progressi, id) ? [{ testo: p.t('strega.ombra', { ...D.strega, chi: this.perChi(id) }), colore: C.lacrima }] : []), ...(volte ? [p.t('cimitero.vinte', { volte })] : []), p.t('cimitero.senzaBuff')] }),
         () => f.carta({ titolo: p.t('cimitero.forza'), icona: 'mischia', righe: [tt('regola')] })], 240);
       f.y += 4;
-      this.scegliSquadra(f, p, 'ondate');
+      this.scegliTeam(f, p, id);
+      if (this.seconda(id)) this.scegliGilda(f, p); else this.scegliSquadra(f, p, 'ondate');
     }, 'villaggio', { x: 0, y: 37, l: F.largo, a: F.alto - 37 - piede });
     const l = Math.min(360, F.largo - 16);
     c.fondo.fillStyle(C.bordo); c.fondo.fillRect(0, F.alto - piede, F.largo, 1);
-    c.bottone(Math.floor((F.largo - l) / 2), F.alto - piede + 6, l, piede - 12, tt('sfida'), () => p.sfida(id), { vivo: true, tasto: 'entra' });
+    c.bottone(Math.floor((F.largo - l) / 2), F.alto - piede + 6, l, piede - 12, tt('sfida'), () => p.sfida(id, this.seconda(id)), { vivo: true, tasto: 'entra' });
   }
   riparte() { return this.dalGuardiano && !this.seconda(this.regioneScelta) && this.partita.progressi.ripartenza?.regione === this.regioneScelta; }
   scegliZona(id) { if (id === this.regioneScelta) return; this.regioneScelta = id; this.dalGuardiano = true; this.regoleAperte = false; this.scorre = 0; this.rifai(); }
   // Quanti della gilda mancano, dove servono due squadre
-  manca() { return this.regioneScelta === 'ondate' ? 0 : R.mancaGilda(this.partita.progressi, this.regioneScelta); }
+  manca() { return this.regioneScelta === 'ondate' || !D.regioni[this.regioneScelta] ? 0 : R.mancaGilda(this.partita.progressi, this.regioneScelta); }
   entraNellaTorre() {
     const { partita: p } = this;
-    if (this.regioneScelta === 'ondate') return p.scendi();
-    if (this.manca()) return;
+    if (this.regioneScelta === 'ondate') return p.scendi(this.seconda('ondate'));
+    if (this.manca() || !D.regioni[this.regioneScelta]) return;   // manca qualcuno, o la zona è in lavorazione
     if (this.seconda(this.regioneScelta)) return p.entra(false, this.regioneScelta, true);
     if (this.riparte()) p.entra(true); else p.progressi.ripartenza ? this.vai('daUno') : p.entra(false, this.regioneScelta);
   }
   // Prima tutta la squadra, con i posti vuoti, poi una tab per compagno: verde chi viene. Sotto, chi è quello aperto e il pulsante per portarlo o lasciarlo
   scegliCompagni(f, p) {
-    const { progressi } = p, { reclute } = progressi, C = ASPETTO.colori, posti = R.postiCompagni(progressi), squadra = R.squadra(progressi), viene = id => squadra.includes(id), t = (k, v) => p.t('grafica.squadra.' + k, v);
-    if (!reclute.includes(this.ramo)) this.ramo = reclute[0];
-    const id = this.ramo, chi = p.nomeEroe(id), { classe } = TESTI[p.lingua].personaggi[id], chiuso = !viene(id) && R.squadraPiena(progressi);
-    f.paragrafo(t('chi', { posti }));
-    f.ritratti(f.x, f.y, squadra, posti + 2);
+    const { progressi } = p, posti = R.postiCompagni(progressi), squadra = R.squadra(progressi), t = (k, v) => p.t('grafica.squadra.' + k, v);
+    this.scegliTra(f, p, { tutti: progressi.reclute, squadra, posti: posti + 2, testo: t('chi', { posti }), chiuso: id => !squadra.includes(id) && R.squadraPiena(progressi), avviso: t('piena'),
+      cambia: (id, viene) => R[viene ? 'lasciaRecluta' : 'scegliRecluta'](progressi, id) });
+    if (R.postoLibero(progressi)) f.paragrafo(this.v('postoLibero'), ASPETTO.colori.oro);
+  }
+  // tutti: tra chi si sceglie. chiuso(id): non si può cambiare, e "avviso" dice perché. cambia(id, viene): lo toglie se c'era, altrimenti lo mette
+  scegliTra(f, p, { tutti, squadra, posti, testo, chiuso: bloccato, avviso, cambia }) {
+    const C = ASPETTO.colori, viene = id => squadra.includes(id), t = (k, v) => p.t('grafica.squadra.' + k, v);
+    if (!tutti.includes(this.ramo)) this.ramo = tutti[0];
+    const id = this.ramo, chi = p.nomeEroe(id), { classe } = TESTI[p.lingua].personaggi[id], chiuso = bloccato(id);
+    f.paragrafo(testo);
+    f.ritratti(f.x, f.y, squadra, posti);
     // Accanto ai ritratti, se c'è spazio, così si vede senza scorrere; altrimenti sotto a chi è aperto
-    const pulsante = (x, l, a) => f.bottone(x, f.y, l, a, t(viene(id) ? 'lascia' : 'porta', { chi }), () => { R[viene(id) ? 'lasciaRecluta' : 'scegliRecluta'](progressi, id); p.salva(); this.rifai(); }, { vivo: !viene(id) && !chiuso, spento: chiuso });
-    const fila = (posti + 2) * 28 + 6, accanto = f.largo - fila >= 180;
+    const pulsante = (x, l, a) => f.bottone(x, f.y, l, a, t(viene(id) ? 'lascia' : 'porta', { chi }), () => { cambia(id, viene(id)); p.salva(); this.rifai(); }, { vivo: !viene(id) && !chiuso, spento: chiuso });
+    const fila = posti * 28 + 6, accanto = f.largo - fila >= 180;
     if (accanto) pulsante(f.x + fila, f.largo - fila, 26);
     f.y += 32;
-    this.disegnaTab(reclute, this.altoTab(), { f, aperta: id, viene, scegli: e => { this.ramo = e; } });
-    f.carta({ titolo: classe ? `${chi}, ${classe}` : chi, righe: [this.v('attributi', R.statistiche(progressi, id)), ...(chiuso ? [{ testo: t('piena'), colore: C.oro }] : [])] });
+    this.disegnaTab(tutti, this.altoTab(), { f, aperta: id, viene, scegli: e => { this.ramo = e; } });
+    f.carta({ titolo: classe ? `${chi}, ${classe}` : chi, righe: [this.v('attributi', R.statistiche(p.progressi, id)), ...(chiuso ? [{ testo: avviso, colore: C.oro }] : [])] });
     if (!accanto) { pulsante(f.x, f.largo, 34); f.y += 40; }
-    if (R.postoLibero(progressi)) f.paragrafo(this.v('postoLibero'), C.oro);
   }
   conferma(f, chiave, valori, ritorno, azione, riempi = () => {}) {
     this.pagina(this.v(chiave === 'azzera' || chiave === 'abbandona' ? chiave + 'Titolo' : chiave), () => {

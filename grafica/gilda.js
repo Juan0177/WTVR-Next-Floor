@@ -12,7 +12,11 @@ Object.assign(Schermate.prototype, {
       if (segreto(id)) return this.schedaSegreto(verticale ? f : c, id, f);
       this.schedaAssumi(verticale ? f : c, id);
       const [primo, secondo] = G.prova[id].map(x => p.nomeEroe(x));
-      if (gilda.includes(id)) f.paragrafo(this.sede('dove'));
+      if (gilda.includes(id)) {
+        f.paragrafo(this.sede('dove'));
+        f.bottone(f.x, f.y, Math.min(300, f.largo), 36, this.sede('scegli'), () => this.vai('squadraGilda'), { vivo: true, icona: 'mischia' });
+        f.y += 42;
+      }
       else {
         f.paragrafo(this.sede('arrivo', { livello: pr.livelli[id] }), C.testo);
         f.paragrafo(R.inCorso(p.stato) ? this.sede('sospesa') : this.sede('provaTesto', { chi: p.nomeEroe(id), primo, secondo }), R.inCorso(p.stato) ? C.male : undefined);
@@ -99,13 +103,37 @@ Object.assign(Schermate.prototype, {
   },
 
   // --- Davanti alla torre -----------------------------------------------------
-  // Se in quella zona va la squadra della gilda: solo dove si è già finito, mai nei Sotterranei e mai dove servono due squadre
-  puoSeconda(zona) { const { progressi } = this.partita; return !!progressi.gilda?.length && progressi.completate[zona] > 0 && !R.conMete(zona); },
+  // Dove può andare la squadra della gilda al posto dell'altra: nelle zone già finite, tranne quelle che vogliono due squadre, nei Sotterranei ('ondate') e
+  // contro le ombre del cimitero. Non alla prova della strega, che sveglia i tratti della squadra della storia
+  puoSeconda(dove) {
+    const { progressi } = this.partita;
+    return !!progressi.gilda?.length && (dove === 'ondate' || R.tombe.includes(dove) || (progressi.completate[dove] > 0 && !R.conMete(dove)));
+  },
   seconda(zona) { return !!this.conGilda && this.puoSeconda(zona); },
   scegliTeam(f, p, zona) {
     if (!this.puoSeconda(zona)) return;
     const { progressi } = p, totale = Object.keys(DATI.gilda.personaggi).length;
-    f.colonne([false, true].map(gilda => () => f.carta({ titolo: this.sede(gilda ? 'squadra' : 'storia'), conto: gilda ? `${progressi.gilda.length}/${totale}` : '', squadra: gilda ? progressi.gilda : R.squadra(progressi), scelta: this.seconda(zona) === gilda,
+    f.colonne([false, true].map(gilda => () => f.carta({ titolo: this.sede(gilda ? 'squadra' : 'storia'), conto: gilda ? `${p.squadraGilda.length}/${totale}` : '', squadra: gilda ? p.squadraGilda : R.squadra(progressi), scelta: this.seconda(zona) === gilda,
       azione: () => { this.conGilda = gilda; this.rifai(); } })), 184);
+  },
+  // La carta che dice chi della gilda viene, e apre la pagina per cambiarlo
+  squadraSeconda(f, p) { f.carta({ titolo: this.sede('scegli'), squadra: p.squadraGilda, stato: p.t('grafica.zona.cambia'), azione: () => this.vai('squadraTorre') }); },
+  // Chi della gilda viene e chi resta nella sede. Almeno uno deve venire
+  scegliGilda(f, p) {
+    const { gilda } = p.progressi, squadra = p.squadraGilda;
+    this.scegliTra(f, p, { tutti: gilda, squadra, posti: Object.keys(DATI.gilda.personaggi).length, testo: this.sede('chi'), chiuso: id => squadra.length === 1 && squadra[0] === id, avviso: this.sede('almenoUno'),
+      cambia: (id, viene) => { p.riserve = viene ? [...p.riserve, id] : p.riserve.filter(x => x !== id); } });
+  },
+  // Si cambia posto nel borgo senza che valga come un ritorno dalla torre
+  porta(luogo, dove) { const { borgo } = this.partita, { rientrati } = borgo; borgo.arriva(luogo, dove); borgo.rientrati = rientrati; },
+  // Dalla sede: si sceglie la squadra e si va a provarla
+  squadraGilda(f, p) {
+    const sospesa = R.inCorso(p.stato), con = azione => () => { this.conGilda = true; azione(); };
+    this.pagina(this.sede('squadra'), () => {
+      this.scegliGilda(f, p);
+      f.paragrafo(this.sede(sospesa ? 'sospesa' : 'dove'), sospesa ? ASPETTO.colori.male : undefined);
+      f.fila([{ testo: this.sede('allaTorre'), icona: 'mischia', vivo: !sospesa, spento: sospesa, azione: con(() => { this.porta('borgo', 'torre'); this.regioneScelta = R.regioniAperte(p.progressi).findLast(id => this.puoSeconda(id)) || null; this.vai('torre'); }) },
+        R.cimiteroAperto(p.progressi) && p.scene.includes('cimitero') && { testo: this.sede('alCimitero'), icona: 'essenza', spento: sospesa, azione: con(() => { this.porta('cimitero', 'porta'); this.vai('villaggio'); }) }], 36);
+    }, 'gilda');
   },
 });
