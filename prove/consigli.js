@@ -63,7 +63,7 @@ function gioca(q, s, altro = {}) {
   const p = Object.assign(Object.create(Partita.prototype), { lingua: 'it', vista: new Map(), turni: [], previsioni: {}, inPericolo: new Set(), giro: 0, occupato: false, auto: false, lezioni: [], consigliVisti: [], scene: [], scoperte: [], riserve: [], progressi: q, stato: s, salvati: 0, detto: () => '',
     salva() { this.salvati++; }, autosave: { sincronizzato: true }, stanza: { attori: new Map(), pausa: async () => {}, parata: { chiudi() {} }, carte: { chiudi() {} }, qte: { togli() {} }, regia: { togli() {} } }, schermate: { luogo: null, vai() {}, rifai() {}, spiegazione: { apri(...x) { this.aperte = [...(this.aperte || []), x]; } } } });
   p.squadra = p.squadraNuova();
-  p.pannello = { partita: p, disegna() {}, interrompiTurni() {}, mosse: () => R.mosseEroe(s.eroi.find(e => e.id === s.attore)) };
+  p.pannello = { partita: p, disegna() {}, interrompiTurni() {}, totale: { togli() {} }, mosse: () => R.mosseEroe(s.eroi.find(e => e.id === s.attore)) };
   const g = p.pannello.guida = Object.assign(Object.create(Guida.prototype), { pannello: p.pannello, velo: finto(), consiglio: null, scelto: 0 });
   Object.assign(p, altro);
   return { p, g, async aspetta() { p.ciclo(); await new Promise(f => setImmediate(f)); return g.consiglio?.id ?? null; }, async letto() { g.togli(); await new Promise(f => setImmediate(f)); } };
@@ -73,11 +73,11 @@ const prepara = (id, altro) => { const [zona, squadra, chi, cambia, gilda] = SIT
 const tranne = id => VOCI_CONSIGLI.map(v => v.id).filter(x => x !== id);
 test.beforeEach(() => { memoria.clear(); Consigli.scelti = null; });
 
-test('ogni consiglio ha una situazione, una zona e una lezione che esistono o arriveranno', () => {
+test('ogni consiglio ha una situazione, una zona e una lezione che esistono', () => {
   assert.deepEqual(Object.keys(SITUAZIONI).sort(), VOCI_CONSIGLI.map(v => v.id).sort());
   for (const v of VOCI_CONSIGLI) {
     assert.ok(!v.zona || DATI.regioni[v.zona], v.id);
-    assert.ok(!v.lezione || ['basi', 'combo', 'ulti', 'chierica', 'calore', 'braci', 'pietra', 'pubblico', 'fuoriTurno', 'inDue', 'vetro', 'scudi', 'parata', 'teatro', 'leggi', 'promessa', 'elementi', 'gusci', 'perforanti'].includes(v.lezione), v.id);
+    assert.ok(!v.lezione || v.lezione in DATI.scuola.lezioni, v.id);
   }
 });
 for (const lingua of ['en', 'it']) test('i testi ci sono, non hanno buchi e stanno in quattro righe: ' + lingua, () => {
