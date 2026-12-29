@@ -125,7 +125,8 @@ for (const [nome, stoffa, scura, segno] of [
   ['teatro', '#a8283a', '#741a2c', ['hhhhh', 'h.h.h', 'hhhhh', 'h...h', '.hhh.']],
   ['tribunale', '#4a4460', '#2e2a3a', ['..h..', 'hhhhh', 'h.h.h', '..h..', '.hhh.']],
   ['giardino', '#4f9a4a', '#357038', ['h.h.h', '.hhh.', 'hhhhh', '.hhh.', 'h.h.h']],
-  ['pozzo', '#4a7a9a', '#33587a', ['..h..', '.hhh.', 'hhhhh', 'hh.hh', '.hhh.']]]) {
+  ['pozzo', '#4a7a9a', '#33587a', ['..h..', '.hhh.', 'hhhhh', 'hh.hh', '.hhh.']],
+  ['casa', '#8a4a5a', '#5a2a3c', ['..h..', '.hhh.', 'hhhhh', '.h.h.', '.hhh.']]]) {
   const s = new Tela(18, 32);
   s.pezzo(NERO, q => { q.poligono([[3, 4], [14, 4], [14, 29], [9, 24], [8, 24], [3, 29]], stoffa); q.rett(3, 4, 2, 23, scura); });
   s.pezzo(NERO, q => q.rett(1, 2, 16, 2, '#d8b484'));
@@ -323,4 +324,19 @@ for (const [n, [capelli, veste, calzoni, cappello]] of [['#6e4630', '#4f8fa8', '
   t.pezzo(NERO, q => { q.rett(1, 46, 110, 9, '#4a7a9a'); q.rett(1, 46, 110, 2, '#8cc0d8'); q.rett(1, 53, 110, 2, '#2c5068'); });
   for (let x = 9; x < 106; x += 13) { t.rett(x, 49, 3, 3, ORO); t.rett(x + 2, 49, 1, 3, '#c48a2c'); }
   salva('piano-pozzo', t);
+}
+// Il piano di Casa: due facciate del borgo con le finestre accese, il lampione in mezzo e la tavola apparecchiata sotto
+{
+  const t = new Tela(112, 56), LUCE = '#ffcf5c', CHIARA = '#fff0a8', TRAVE = '#3c2c38';
+  t.rett(6, 0, 100, 56, '#232a5c'); for (let y = 3; y < 14; y += 5) for (let x = 10 + y % 2 * 3; x < 106; x += 8) t.rett(x, y, 1, 1, '#c4ccf0');
+  for (const [x, muro, scuro, tetto, tegola] of [[8, '#8a7a9c', '#645678', '#8a3c48', '#b05c60'], [62, '#6c84a0', '#4c6080', '#7a5038', '#9c6e50']]) {
+    t.pezzo(NERO, q => { q.rett(x, 14, 42, 34, muro); q.rett(x, 14, 4, 34, scuro); q.poligono([[x - 2, 15], [x + 6, 4], [x + 36, 4], [x + 44, 15]], tetto); for (const y of [6, 10]) q.rett(x + 5, y, 32, 1, tegola); q.rett(x, 28, 42, 2, TRAVE); });
+    for (const [a, b] of [[7, 17], [27, 17], [7, 32]]) { t.rett(x + a - 1, b - 1, 10, 11, TRAVE); t.rett(x + a, b, 8, 9, LUCE); t.rett(x + a, b, 8, 2, CHIARA); t.rett(x + a + 3, b, 2, 9, TRAVE); t.rett(x + a, b + 4, 8, 1, TRAVE); }
+    t.pezzo(NERO, q => { q.rett(x + 26, 32, 10, 16, '#7a5240'); q.rett(x + 33, 40, 2, 2, '#ffd45a'); });
+  }
+  t.pezzo(NERO, q => { q.rett(55, 18, 2, 30, '#343c5c'); q.poligono([[53, 18], [51, 9], [61, 9], [59, 18]], LUCE); q.rett(55, 11, 2, 5, CHIARA); q.poligono([[50, 9], [56, 4], [62, 9]], '#343c5c'); });
+  t.rett(5, 0, 1, 56, NERO); t.rett(106, 0, 1, 56, NERO); t.rett(6, 0, 3, 56, '#645678'); t.rett(103, 0, 3, 56, '#a898b8');
+  t.pezzo(NERO, q => { q.rett(1, 46, 110, 9, '#d4c8c4'); q.rett(1, 46, 110, 2, '#fbf4e4'); q.rett(1, 53, 110, 2, '#b0a4ac'); q.rett(1, 50, 110, 1, '#d8586c'); });
+  for (let x = 9; x < 106; x += 13) { t.rett(x, 45, 6, 1, '#ffffff'); t.rett(x + 8, 42, 1, 4, '#fbf4e4'); t.rett(x + 8, 41, 1, 1, '#ffb347'); }
+  salva('piano-casa', t);
 }

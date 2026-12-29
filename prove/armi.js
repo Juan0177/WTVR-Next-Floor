@@ -30,7 +30,7 @@ test('si comprano un livello alla volta, e chi arriva nella gilda non ce l\'ha g
     assert.equal(R.equipaggia(p, arma), false);
     assert.ok(R.compra(p, arma));
     assert.deepEqual([p.gear[arma], oro - p.oro], [1, prezzo]);
-    for (const livello of [2, 3]) { assert.ok(R.compra(p, arma)); assert.equal(p.gear[arma], livello); }
+    for (const livello of [2, 3, 4]) { assert.ok(R.compra(p, arma)); assert.equal(p.gear[arma], livello); }
     assert.equal(R.compra(p, arma), false);
   }
 });

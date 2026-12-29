@@ -82,7 +82,7 @@ test('leggi, pubblico, carte coperte e scudo hanno la loro voce finché si vedon
 });
 // Ciò che le regole scrivono su chi combatte e non è uno stato da spiegare: chi è, i suoi numeri, il turno, a chi mira. Tutto il resto deve avere un'icona
 const NON_STATI = new Set(['id', 'tipo', 'lato', 'livello', 'esperienza', 'effetto', 'energia', 'energiaMassima', 'pv', 'pvMax', 'ulti', 'pvPrima', 'basi', 'ultima', 'attacco', 'velocita', 'energiaBase', 'intesaIniziale', 'curaLuce', 'curaPiu', 'scudoMassimo', 'riflesso', 'colpiForti', 'moltConto', 'critico', 'critDanno', 'eccesso', 'attesa',
-  'evocato', 'lettera', 'turni', 'mira', 'azione', 'aperto', 'rogoTurni', 'tipoCura', 'schema', 'scala', 'cupola', 'tolto', 'rinato', 'chiamati']);
+  'evocato', 'lettera', 'turni', 'mira', 'azione', 'aperto', 'rogoTurni', 'tipoCura', 'schema', 'scala', 'cupola', 'tolto', 'rinato', 'chiamati', 'giro', 'lati', 'coperto', 'storia', 'scartate', 'ricordi']);
 const ALTRO_NOME = { scudo: { eroi: 'scudo', nemici: 'cupola' }, inCarica: 'carico', faseDue: 'fase2', lastre: 'vetro', tenacia: 'tenace', sfida: 'sfidato', traccia: 'tracciaFuoco', immune: 'immuneFisico' };
 test('ogni stato che le regole mettono addosso a qualcuno è nella legenda', () => {
   const senza = new Set(), A = creaRegole(DATI), regioni = Object.keys(DATI.regioni), noti = new Set(tutti.map(([, id]) => id));
@@ -93,6 +93,7 @@ test('ogni stato che le regole mettono addosso a qualcuno è nella legenda', () 
     p.nodi = [...Object.keys(DATI.nodi), ...Object.keys(DATI.gilda.nodi)];
     for (const id of p.reclute.slice(seme, seme + 3)) A.scegliRecluta(p, id);
     const s = gilda ? A.iniziaGilda(p, seme, regione, Object.keys(DATI.gilda.personaggi)) : A.iniziaRun(p, seme, false, regione);
+    if (!s) continue;                         // nella Casa la gilda non entra
     for (let n = 0; A.inCorso(s) && n < 400; n++) {
       for (const u of [...s.eroi, ...s.nemici]) for (const [k, v] of Object.entries(u)) if (v && !NON_STATI.has(k)) { const nome = ALTRO_NOME[k]?.[u.lato] || ALTRO_NOME[k] || k; if (!noti.has(nome)) senza.add(k); }
       const u = ['avanza', 'azione'].includes(s.fase) && A.ultiAutomatica(s);
@@ -102,6 +103,8 @@ test('ogni stato che le regole mettono addosso a qualcuno è nella legenda', () 
       else if (s.fase === 'parata') A.risolviParata(s, A.parataAutomatica(s).esito);
       else if (s.fase === 'percorso') A.scegliStrada(s, 0);
       else if (s.fase === 'riposo') A.riposa(s, 'cura');
+      else if (s.fase === 'lato') A.scegliLato(s, n % 2);
+      else if (s.fase === 'dimentica') A.dimentica(s, A.daDimenticare(s).at(-1), s.eroi.at(-1).id);
       else A.scegliBuff(s, s.offerta[0]);
     }
   }
