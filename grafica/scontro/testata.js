@@ -37,13 +37,14 @@ Object.assign(Pannello.prototype, {
   },
   nomePiano() {
     const p = this.partita, { regione, ondata, tomba, piano, sfida } = p.stato || {};
-    return !p.stato ? '' : tomba ? p.tOmbra(tomba, 'breve') : ondata ? p.t('ondate.ondata', { ondata }) : `${sfida ? p.t('grafica.quest.breve') : p.t(`regioni.${regione}.breve`)} ${piano}/${R.pianiRun(p.stato).length}`;
+    return !p.stato ? '' : p.stato.stampede ? p.tOmbra(tomba, 'ondata', { ondata: p.stato.stampede.ondata + 1, totale: R.ondateStampede }) : tomba ? p.tOmbra(tomba, 'breve') : ondata ? p.t('ondate.ondata', { ondata }) : `${sfida ? p.t('grafica.quest.breve') : p.t(`regioni.${regione}.breve`)} ${piano}/${R.pianiRun(p.stato).length}`;
   },
   // Che cosa c'è nel riquadro dei buff: quanti sono o, dove non se ne prendono, tutto ciò che si vince. minimo: nei Sotterranei crescono, e il posto si tiene da subito
   vociBuff() {
     const p = this.partita, { regione, ondata, tomba, buff, guadagni } = p.stato || {};
     if (!p.stato) return [];
     if (tomba === R.PROVA) return [{ icona: 'stella', testo: p.tOmbra(tomba, 'inPalio') }];
+    if (p.stato.stampede) return [{ icona: 'essenza', testo: `+${guadagni.essenzaOmbre || R.premioStampede(p.stato.stampede.vinte)}` }];
     if (tomba) {
       const lacrime = guadagni.lacrime || R.lacrimeOmbra(p.progressi, tomba);
       return [{ icona: 'essenza', testo: `+${guadagni.essenzaOmbre || R.premioOmbra(p.progressi, tomba)}` }, ...(lacrime ? [{ icona: 'lacrima', testo: `+${lacrime}` }] : [])];

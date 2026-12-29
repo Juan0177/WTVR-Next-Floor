@@ -66,7 +66,7 @@ class Legenda extends Mattoni {
     const scudo = u.scudo ? ', ' + p.t('ui.scudoPreso', { scudo: u.scudo }).toLowerCase() : '';
     voci.push(['cura', p.nome(u.id), p.vitaNascosta(u.id) ? p.t('ui.vitaNascosta') : `${u.pv}/${u.pvMax}${scudo}`]);
     if (eroe) {
-      const e = p.stato.eroi.find(x => x.id === u.id), id = e && (q.ultiDi(e) || (R.coppia(p.stato).includes(e) && p.ulti)), { passiva } = D.personaggi[u.id];
+      const e = p.stato.eroi.find(x => x.id === u.id), id = e && (q.ultiDi(e) || (q.insieme() && R.coppia(p.stato).includes(e) && p.ulti)), { passiva } = D.personaggi[u.id];
       const arriva = q.inArrivo(u.id);
       if (arriva) voci.push(['mischia', T('arriva'), `−${arriva}`]);
       if (id) voci.push([ASPETTO.mosse[id].icona, p.nomeMossa(id), p.testoMossa(id)]);

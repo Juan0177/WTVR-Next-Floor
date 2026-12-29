@@ -9,7 +9,7 @@ const TINTE = {
 // Quale tinta prende un disegno, dal suo nome. Luna, finestre e case accese del titolo restano le uniche luci; monti lontani, veli e pipistrelli sono bianchi, e il colore lo dà il cielo
 function tintaDi(nome) {
   if (/^sfondo-/.test(nome)) return TINTE.sfondo;
-  if (/^(mappa|sede|cantiere|albero|tomba)-/.test(nome)) return TINTE.mappa;
+  if (/^(mappa|sede|cantiere|albero|tomba|fontana|fossa)-/.test(nome)) return TINTE.mappa;
   return /^titolo-/.test(nome) && !/^titolo-(luna|finestra|turista|monti-lontani|velo|pipistrello|.*accesa)/.test(nome) ? TINTE.titolo : null;
 }
 function spegni(colore, { sat, luce, tinta, rosso }) {
