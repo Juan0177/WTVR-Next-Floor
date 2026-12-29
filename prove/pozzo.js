@@ -177,7 +177,7 @@ test('Auto chiede una cura quando la squadra è messa male, e non spende monete 
 });
 
 // --- Buff e skill tree della zona ---
-const colpo = (s, id, skill) => { Object.assign(s, { fase: 'azione', attore: id }); return R.dannoPrevisto(s, skill, s.nemici[0]); };
+const colpo = (s, id, skill) => { s.nemici[0].immune = null; Object.assign(s, { fase: 'azione', attore: id }); return R.dannoPrevisto(s, skill, s.nemici[0]); };
 test('i buff della zona: moneta lucida, buon cuore, pozzo basso, desiderio libero', () => {
   const dentro = (buff, prepara = () => {}) => { const { s } = nuova(2); if (buff) s.buff.push(buff); prepara(s); R.entraMeta(s); alTurno(s); return s; };
   const lucida = dentro('monetaLucida'); lucida.punti = 0; R.desidera(lucida, 'punti');
@@ -240,7 +240,7 @@ function contro(tipo, azione, prepara = () => {}) {
   const { s } = nuova(2, conElio());
   R.entraMeta(s);
   const n = s.nemici[0], b = s.eroi.find(e => e.id === 'lei');
-  s.nemici = [Object.assign(n, { tipo, turni: DATI.nemici[tipo].schema.indexOf(azione), attesa: 1, mira: 'lei' })];
+  s.nemici = [Object.assign(n, { tipo, immune: null, scudo: 0, turni: DATI.nemici[tipo].schema.indexOf(azione), attesa: 1, mira: 'lei' })];
   for (const e of s.eroi) Object.assign(e, { attesa: 50, scudo: 0, guardia: 0, provoca: 0, protetto: 0, granito: 0 });
   b.scudo = 100000; b.pv = Math.round(b.pvMax * 0.9);   // chi mira al più ferito sceglie lei
   prepara(s, b);

@@ -50,3 +50,22 @@ test('nella prova della strega chi viene evocato non copre i boss, né con il co
     }
   }
 });
+test('con quattro aiutanti attorno a un boss ogni barra della vita si legge, e nessuno esce dallo schermo', () => {
+  const U = ASPETTO.unita, separati = (p, q) => p[0] + p[2] <= q[0] || q[0] + q[2] <= p[0] || p[1] + p[3] <= q[1] || q[1] + q[3] <= p[1];
+  for (const [verso, l, a] of [['orizzontale', 640, 360], ['verticale', 360, 640]]) {
+    const { posti: { branco, capo }, inquadra: [da] } = ASPETTO.formati[verso].disponi(l, a), alta = tipo => U[tipo].piedi[1];
+    assert.equal(branco.length, 4, verso);
+    const barra = ([x, y], tipo) => [x - 36, y - alta(tipo) - 22, 72, 11];
+    for (const id of ['orso', 'spaventapasseri', 'verricello', 'riflesso']) {
+      const barre = [barra(capo, id), ...branco.map(p => barra(p, 'leonessa'))];
+      barre.forEach((p, i) => barre.slice(i + 1).forEach((q, k) => assert.ok(separati(p, q), `${verso}, ${id}: ${i} e ${i + 1 + k}`)));
+    }
+    for (const [x] of branco) assert.ok(x - U.leonessa.fianco >= da && x + U.leonessa.fianco <= da + l, verso);
+  }
+});
+test('le onde ricevono sempre un elenco di colori: con uno solo lo scontro si fermerebbe', () => {
+  for (const f of ['partita', 'stanza', 'mosse', 'regia']) {
+    const testo = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'grafica', f + '.js'), 'utf8');
+    for (const [riga] of testo.matchAll(/\.onda\([^{}\n]*?, 0x/g)) assert.ok(riga.includes('['), `${f}: ${riga}`);
+  }
+});
