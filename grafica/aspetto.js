@@ -116,6 +116,11 @@ const ASPETTO = {
     boia:      { ...SEGNAPOSTO, foglio: 'segnaposto/boia.png',      modo: 'mischia', largo: 76, alto: 76, piedi: [35, 59], testa: [26, 4, 24, 24], fianco: 24 },
     avvocato:  { ...SEGNAPOSTO, foglio: 'segnaposto/avvocato.png',  modo: 'mischia', largo: 98, alto: 98, piedi: [46, 79], testa: [36, 8, 24, 24], fianco: 32 },
     giudice:   { ...SEGNAPOSTO, foglio: 'segnaposto/giudice.png',   modo: 'mischia', largo: 132, alto: 132, piedi: [54, 91], testa: [44, 10, 24, 24], fianco: 36 },
+
+    // Il branco dei Sotterranei
+    randagio:  { ...SEGNAPOSTO, foglio: 'segnaposto/randagio.png',  modo: 'mischia', testa: [22, 13, 20, 20], fianco: 21 },
+    caprone:   { ...SEGNAPOSTO, foglio: 'segnaposto/caprone.png',   modo: 'mischia', testa: [21, 9, 20, 20], fianco: 21 },
+    gazza:     { ...SEGNAPOSTO, foglio: 'segnaposto/gazza.png',     modo: 'mischia', testa: [20, 12, 20, 20], fianco: 20 },
   },
 
   // Solo le mosse che si distinguono dal modo di chi le usa. luce: una delle tinte qui sotto.
@@ -200,6 +205,7 @@ const ASPETTO = {
     obiezione:     { modo: 'schegge', luce: 'rossa', forte: true, segno: 'dito', suono: 'soffio' },
     sentenza:      { modo: 'schegge', luce: 'calda', forte: true, segno: 'sigillo', suono: 'posa' },
     condannaFinale: { modo: 'boato', luce: 'rossa', forte: true },
+    incornata:     { luce: 'rossa', forte: true, scossa: 6 },
     contro:        { luce: 'rossa', forte: true },             // chi era in posa risponde
   },
 
