@@ -590,12 +590,13 @@ class Pannello extends Mattoni {
     const danni = (i.colpi || []).map(c => c.danno), minimo = Math.min(...danni), massimo = Math.max(...danni);
     const vivi = R.vivi(p.stato.nemici), stretti = vivi.length > 3 || (vivi.length > 2 && F.largo < 380) || vivi.filter(x => D.nemici[x.tipo].capo).length > 1;   // con quattro nemici, tre su uno schermo stretto o due boss, solo l'essenziale: altrimenti un'intenzione copre l'altra
     const a = chi => p.t('ui.aChi', { chi: p.nome(chi) }), righe = [[p.nomeAzione(i.azione, i.chi, i.tipo === 'cura' && i.bersaglio), C.testo]];
-    if (i.tipo === 'colpo') righe.push([i.tutti ? `−${minimo === massimo ? massimo : `${minimo}/${massimo}`} ${p.t('ui.aTutti')}`   // dal colpo più leggero al più forte
+    if (i.tipo === 'colpo') righe.push([i.nascosta ? `−${massimo} ${p.t('ui.aChissa')}` : i.tutti ? `−${minimo === massimo ? massimo : `${minimo}/${massimo}`} ${p.t('ui.aTutti')}`   // dal colpo più leggero al più forte
       : `−${i.danno} ${a(i.bersaglio)}${i.assorbito && !stretti ? ' ' + p.t('ui.scudo', { assorbito: i.assorbito }) : ''}`, C.male]);
     else if (i.tipo === 'carica') righe.push([`${p.t('ui.poi')} −${i.dannoDopo} ${i.tutti ? p.t('ui.aTutti') : a(i.bersaglio)}`, C.male]);
     else if (i.tipo === 'scalda') righe.push([p.t('ui.calorePiu', { livelli: i.scalda }), C.calore]);
     else if (i.tipo === 'salda') righe.push(i.cupola ? [p.t(i.tutti ? 'ui.alzaTutti' : 'ui.alzaSe'), C.oro] : [p.t(i.tutti ? 'ui.saldaTutti' : 'ui.saldaSe', { lastre: i.lastre }), C.scudo]);
     else if (i.tipo === 'cura') righe.push([`+${i.cura}`, C.bene]);
+    else if (i.tipo === 'ozia') righe.push(i.regala ? [p.t('ui.punto', { punti: i.regala }), C.bene] : [i.cura ? `+${i.cura}` : p.t('ui.innocuo'), C.bene]);
     else if (i.tipo === 'acclama') righe.push([p.t('ui.favoreMeno', { favore: segno(i.favore) }), C.calore]);
     else if (i.tipo === 'sfida') righe.push([a(i.bersaglio), C.male]);
     else if (i.tipo === 'riscrive' && !stretti) righe.push([p.t('ui.riscrive'), C.oro]);
@@ -633,7 +634,7 @@ class Pannello extends Mattoni {
     const x = posto[0] - cx, y = posto[1] - cy, sotto = -alta - 27 - BARRA_NEMICO;
     if (sotto - (y + h) > 4) { g.fillStyle(C.bordo); g.fillRect(Math.max(x + 4, Math.min(x + l - 6, 0)), y + h, 2, sotto - y - h); }   // filo che lo lega al nemico
     this.scheda(x, y, l, h, C.scheda, i.cade ? C.male : C.bordo, g, i.cade ? 2 : 1);
-    const icona = i.tipo === 'scalda' || i.sfoga ? 'calore' : i.tipo === 'colpo' ? aspettoDi(n.tipo).icona || aspettoDi(n.tipo).modo : i.tipo === 'cura' ? 'cura' : i.tipo === 'carica' ? 'carica' : i.tipo === 'acclama' ? 'pubblico' : i.tipo === 'sfida' ? 'sfida' : i.tipo === 'posa' ? 'posa' : i.tipo === 'riscrive' ? 'legge' : i.tipo === 'salda' ? (i.cupola ? 'cupola' : 'vetro') : 'altro';
+    const icona = i.tipo === 'scalda' || i.sfoga ? 'calore' : i.tipo === 'colpo' ? aspettoDi(n.tipo).icona || aspettoDi(n.tipo).modo : i.tipo === 'cura' ? 'cura' : i.tipo === 'carica' ? 'carica' : i.tipo === 'acclama' ? 'pubblico' : i.tipo === 'sfida' ? 'sfida' : i.tipo === 'posa' ? 'posa' : i.tipo === 'riscrive' ? 'legge' : i.tipo === 'ozia' ? (i.regala ? 'punto' : 'cura') : i.tipo === 'salda' ? (i.cupola ? 'cupola' : 'vetro') : 'altro';
     pezzi.add(this.scena.add.image(x + 5, y + Math.floor(h / 2) - 6, ASPETTO.icone.foglio, ASPETTO.icone.nomi.indexOf(icona)).setOrigin(0));
     righe.forEach(([testo, colore, mosso], k) => {
       su(x + 22, y + 4 + k * 13, testo, colore);

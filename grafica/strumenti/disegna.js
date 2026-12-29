@@ -1340,6 +1340,84 @@ const conZampe = chi => {
   };
 };
 
+/* Il branco dei Sotterranei: tre animali con le stesse pose della leonessa. passo, salto, giu, bocca, coda e testa valgono come per lei */
+function randagio(t, { x = 0, giu = 0, passo = 0, salto = 0, bocca = 0, coda = 0, chiusi, testa: [tx, ty] = [0, 0] }) {
+  const P = '#8f8a86', O = '#5c5660', L = '#d8d0c4', M = '#4a3a34', a = 19 + x, b = 33 + giu - salto, terra = TERRA - salto;
+  t.pezzo(NERO, p => { p.linea(a - 11, b - 4, a - 15, b - 9 - coda, P, 3); p.linea(a - 15, b - 9 - coda, a - 12, b - 13 - coda, P, 3); p.rett(a - 12, b - 14 - coda, 2, 2, L); });   // la coda arricciata
+  for (const [d, q] of [[-7, -passo], [7, passo]]) t.pezzo(NERO, p => { p.linea(a + d + 3, b + 2, a + d + 3 + q, terra - 2, O, 2); p.rett(a + d + 2 + q, terra - 1, 4, 2, O); });
+  t.pezzo(NERO, p => {
+    p.ellisse(a - 7, b - 1, 5, 5, P); p.ellisse(a + 5, b - 2, 6, 6, P); p.rett(a - 8, b - 6, 13, 9, P);
+    p.ellisse(a - 4, b - 4, 4, 2, M); p.rett(a - 5, b + 2, 12, 1, L);
+    for (let i = 0; i < 4; i++) p.rett(a - 9 + i * 4, b - 7 + i % 2, 2, 1, P);          // il pelo dritto sulla schiena
+    for (let i = 0; i < 3; i++) p.linea(a - 2 + i * 2, b - 1, a - 3 + i * 2, b + 1, O);   // si vedono le costole
+  });
+  for (const [d, q] of [[-10, passo], [5, -passo]]) t.pezzo(NERO, p => { p.linea(a + d, b + 2, a + d + q, terra - 2, P, 3); p.rett(a + d - 1 + q, terra - 1, 5, 2, L); });
+  const X = a + 13 + tx, Y = b - 10 + ty;
+  t.pezzo(NERO, p => { p.linea(a + 7, b - 5, X - 2, Y + 2, P, 6); p.linea(a + 7, b - 8, a + 11, b - 3, '#a8323a', 2); p.rett(a + 10, b - 2, 2, 2, '#ffe08a'); });   // un collare: di qualcuno è stato
+  t.pezzo(NERO, p => {
+    p.poligono([[X - 5, Y - 3], [X - 5, Y - 11], [X - 1, Y - 5]], M); p.poligono([[X, Y - 5], [X + 4, Y - 10], [X + 5, Y - 4]], P); p.rett(X + 4, Y - 10, 3, 3, P);   // un orecchio dritto e uno piegato
+    p.ellisse(X, Y, 5, 5, P); p.ellisse(X + 1, Y - 2, 2, 2, M); p.rett(X + 3, Y, 8, 4, L); p.rett(X + 10, Y - 1, 3, 2, '#1e1a20');
+    if (bocca) { p.poligono([[X + 3, Y + 4], [X + 11, Y + 4], [X + 8, Y + 4 + bocca * 2], [X + 3, Y + 3 + bocca * 2]], '#a8323a'); p.rett(X + 9, Y + 4, 1, 2, '#ffffff'); p.rett(X + 5, Y + 4, 1, 2, '#ffffff'); }
+    else { p.rett(X + 4, Y + 3, 6, 1, O); p.rett(X + 7, Y + 4, 2, 2, '#e07a86'); }           // la lingua di fuori
+    if (chiusi) p.rett(X + 1, Y - 2, 3, 1, NERO); else { p.rett(X + 1, Y - 3, 3, 2, '#ffffff'); p.rett(X + 2, Y - 2, 1, 1, NERO); }
+  });
+}
+function caprone(t, { x = 0, giu = 0, passo = 0, salto = 0, bocca = 0, coda = 0, chiusi, testa: [tx, ty] = [0, 0] }) {
+  const P = '#e0d8c8', O = '#a89c8c', L = '#f8f4e8', Z = '#4a4048', C = '#b08a58', a = 19 + x, b = 30 + giu - salto, terra = TERRA - salto;
+  t.pezzo(NERO, p => { p.linea(a - 11, b - 4, a - 14, b - 7 - coda / 2, P, 3); });
+  for (const [d, q] of [[-7, -passo], [7, passo]]) t.pezzo(NERO, p => { p.linea(a + d + 3, b + 3, a + d + 3 + q, terra - 3, O, 3); p.rett(a + d + 2 + q, terra - 2, 4, 3, Z); });
+  t.pezzo(NERO, p => {
+    p.ellisse(a - 6, b, 7, 7, P); p.ellisse(a + 5, b - 1, 7, 7, P); p.rett(a - 7, b - 7, 13, 13, P); p.rett(a - 8, b - 7, 14, 2, L);
+    for (let i = 0; i < 5; i++) p.linea(a - 10 + i * 4, b + 4, a - 11 + i * 4, b + 8, i % 2 ? O : P, 2);   // il pelo lungo sotto alla pancia
+    for (const [u, v] of [[-7, -1], [-2, 1], [3, -2]]) p.linea(a + u, b + v, a + u - 1, b + v + 3, O);
+  });
+  for (const [d, q] of [[-10, passo], [5, -passo]]) t.pezzo(NERO, p => { p.linea(a + d, b + 4, a + d + q, terra - 3, P, 3); p.rett(a + d - 1 + q, terra - 2, 5, 3, Z); });
+  const X = a + 14 + tx, Y = b - 9 + ty;
+  t.pezzo(NERO, p => { p.linea(a + 7, b - 3, X - 2, Y + 3, P, 8); });
+  t.pezzo(NERO, p => { p.linea(X - 1, Y - 4, X - 4, Y - 11, C, 3); p.linea(X - 4, Y - 11, X - 10, Y - 12, C, 3); p.linea(X - 10, Y - 12, X - 13, Y - 8, C, 2); for (const [u, v] of [[-3, -8], [-6, -12], [-10, -12]]) p.rett(X + u, Y + v, 1, 3, '#7a5a34'); });   // il corno
+  t.pezzo(NERO, p => {
+    p.linea(X - 4, Y - 1, X - 9, Y + 1, O, 3);                                              // l'orecchio
+    p.poligono([[X - 4, Y - 5], [X + 3, Y - 5], [X + 9, Y + 3], [X + 7, Y + 6], [X + 1, Y + 6], [X - 4, Y + 2]], P); p.linea(X + 1, Y - 4, X + 7, Y + 2, L, 2);
+    p.rett(X + 7, Y + 2, 2, 1, Z); p.poligono([[X + 1, Y + 6], [X + 5, Y + 6], [X + 2, Y + 12]], O);   // la barba
+    if (bocca) p.rett(X + 4, Y + 5, 4, bocca, '#a8323a'); else p.rett(X + 5, Y + 4, 4, 1, O);
+    if (chiusi) p.rett(X, Y - 1, 3, 1, NERO); else { p.rett(X, Y - 2, 4, 3, '#ffd84a'); p.rett(X + 1, Y - 1, 2, 1, NERO); }   // la pupilla di traverso
+  });
+}
+// La gazza sta in volo: salto e giu la alzano e la abbassano, passo apre le ali
+function gazza(t, { x = 0, giu = 0, passo = 0, salto = 0, bocca = 0, chiusi, coda = 0, testa: [tx, ty] = [0, 0] }) {
+  const N = '#2a2c3c', B = '#3f6f9a', L = '#6ab0c8', W = '#f4f0ea', a = 21 + x, b = 26 + giu - salto, ala = passo ? -10 : coda * 5 - 8;
+  t.pezzo('#5a6078', p => { p.poligono([[a - 6, b + 1], [a - 21, b + 7 + coda], [a - 20, b + 10 + coda], [a - 5, b + 5]], N); p.linea(a - 7, b + 3, a - 19, b + 8 + coda, B, 2); });   // la coda lunga
+  t.pezzo('#5a6078', p => { p.poligono([[a - 4, b - 2], [a + 4, b - 2], [a + 2, b + ala - 2], [a - 8, b + ala]], B); });                      // l'ala dietro
+  t.pezzo('#5a6078', p => { p.ellisse(a, b + 1, 9, 6, N); p.ellisse(a + 1, b + 4, 7, 4, W); p.linea(a + 1, b + 8, a - 1, b + 12, '#4a4048', 1); p.linea(a + 4, b + 8, a + 2, b + 12, '#4a4048', 1); });
+  t.pezzo('#5a6078', p => { p.poligono([[a - 5, b], [a + 5, b], [a - 1, b + ala - 5], [a - 13, b + ala - 2]], N); p.poligono([[a - 4, b - 1], [a + 1, b - 1], [a - 4, b + ala - 1], [a - 9, b + ala]], W); p.linea(a + 4, b - 1, a - 1, b + ala - 3, L, 1); });   // e quella davanti
+  const X = a + 9 + tx, Y = b - 4 + ty;
+  t.pezzo('#5a6078', p => {
+    p.ellisse(X, Y, 5, 5, N); p.linea(X - 2, Y - 4, X + 1, Y - 4, B);
+    p.poligono([[X + 4, Y - 2 - bocca / 2], [X + 12, Y - bocca], [X + 4, Y + 1 - bocca / 2]], '#5a5048'); p.poligono([[X + 4, Y + 1], [X + 11, Y + 1 + bocca], [X + 4, Y + 3]], '#4a4048');
+    if (chiusi) p.rett(X + 1, Y - 1, 3, 1, '#8a90a8'); else { p.rett(X + 1, Y - 2, 3, 3, W); p.rett(X + 2, Y - 1, 1, 1, NERO); }
+  });
+  if (!chiusi && !bocca) t.pezzo('#7a4a14', p => { p.ellisse(X + 12, Y + 3, 2, 2, '#ffd84a'); p.punto(X + 11, Y + 2, '#ffffff'); });   // qualcosa di vostro
+}
+const BRANCO = { randagio, caprone, gazza };
+const inBranco = chi => {
+  const f = posa => { const t = new Tela(LATO, LATO); BRANCO[chi](t, posa); return t; }, vola = chi === 'gazza', giu = f({ giu: 5, chiusi: true, testa: [1, 5] });
+  // A pancia all'aria, con la schiena che tocca terra
+  const steso = (gradi, terra = TERRA) => {
+    const r = giu.ruotata(gradi, 22, 30), basso = r.px.findLastIndex(c => c), posato = new Tela(LATO, LATO);
+    posato.incolla(r, 0, terra + 1 - Math.floor(basso / LATO));
+    return posato;
+  };
+  const attacco = { randagio: [f({ x: -3, giu: 3, testa: [-1, 2] }), f({ x: -4, giu: 4, testa: [-2, 1], bocca: 1 }), f({ x: 1, salto: 8, passo: 6, bocca: 2 }), f({ x: 4, salto: 3, passo: 5, bocca: 2 }), f({ x: 3, giu: 2, bocca: 1 }), f({ x: 1, giu: 1 })],
+    caprone: [f({ x: -3, testa: [-2, -2] }), f({ x: -5, giu: 1, testa: [-3, 4] }), f({ x: 1, passo: 6, testa: [0, 8] }), f({ x: 5, passo: 5, testa: [0, 8] }), f({ x: 3, testa: [0, 5] }), f({ x: 1, testa: [0, 2] })],
+    gazza: [f({ x: -2, salto: 4, passo: 1 }), f({ x: -4, salto: 8, passo: 1 }), f({ x: 1, giu: 4, coda: 1, bocca: 2 }), f({ x: 3, giu: 6, coda: -1, bocca: 2 }), f({ x: 2, giu: 2, passo: 1, bocca: 1 }), f({ x: 1, passo: 1 })] }[chi];
+  return {
+    fermo: vola ? [f({ coda: 0 }), f({ giu: 1, coda: 1 }), f({ giu: 2, coda: 3 }), f({ giu: 1, coda: 1 })] : [f({}), f({ giu: 1, coda: 1 }), f({ giu: 1, coda: 3, testa: [0, 1] }), f({ coda: 1 })],
+    attacco,
+    colpito: [f({ x: -4, giu: 2, chiusi: true, testa: [-2, 1] }), f({ x: -2, giu: 1, chiusi: true })],
+    morte: [f({ x: -3, giu: 2, chiusi: true }), giu, steso(vola ? 100 : -50, vola ? TERRA - 6 : TERRA), steso(180), steso(180), steso(180)],
+  };
+};
+
 const sbuffa = nome => {
   const m = MACCHINE[nome], f = posa => { const t = new Tela(m.lato || LATO, m.lato || LATO); m.disegna(m.k ? new Scala(t, m.k, m.dx) : t, posa); return t; }, vola = nome === 'scintilla';
   const sfascio = [[0, 0], [-20, 3], [-55, 6], [-80, 9]].map(([g, giu], i) => f({ x: -i, chiusi: i > 0, giu: vola ? giu + i * 2 : 0 }).ruotata(g, 22 * (m.k || 1) + (m.dx || 0), 42 * (m.k || 1), i * (vola ? 1 : 3), vola ? 0 : -i));
@@ -1395,6 +1473,7 @@ function foglioDi(nome) {
   return unisci(latoDi(nome), { ...(nome === 'guardastelle' ? conTromba : MODI[s.arma])(nome), colpito: colpito(nome), morte: (s.ossa ? crollo : s.fantasma ? svanisce : s.cavallo ? siAccascia : s.vetro ? frantuma : caduta)(nome) });
 }
 for (const chi in PELO) salvaFoglio(chi, LATO, conZampe(chi));
+for (const chi in BRANCO) salvaFoglio(chi, LATO, inBranco(chi));
 for (const nome in MACCHINE) salvaFoglio(nome, MACCHINE[nome].lato || LATO, sbuffa(nome));
 salvaFoglio('astronoma-trono', STILI.astronoma.lato, conTrono());
 for (const nome in STILI) salva(nome, foglioDi(nome));
