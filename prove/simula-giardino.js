@@ -2,6 +2,7 @@
 // Casi: tutto è il giocatore di riferimento (ha appena finito la zona prima e ha comprato tutto quello che c'è, livello massimo della zona, un tratto a testa); arrivo è lo stesso al livello con cui ci entra;
 // dueTratti e tratti ne hanno due e tre a testa: il secondo si apre finito il Tribunale;
 // metà ha metà dei nodi, il gear di prima e un livello di mezzo; senza alberi è una gilda mai allenata nello skill tree.
+// Dopo il caso si possono mettere armi alternative, al massimo e in mano a chi le usa: tutto+spadone+ancora; tutto+armi le mette a tutti.
 // Giocatori: medio fa a caso metà delle mosse, auto gioca sempre la mossa scelta dal gioco. Scelte: storia o gilda sempre nella prima metà, acaso, giusta (chi soffre meno le resistenze di quella metà), sbagliata.
 // Per ogni riga: guardiani e boss battuti (vinti / iniziati), run finite, oro a run, vita persa in media in un piano normale da ogni squadra, chi cade e dove, round contro guardiani e boss.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
@@ -11,7 +12,9 @@ for (const [id, [vita, attacco]] of Object.entries(JSON.parse(process.env.MOLT |
 const MONETA = process.env.MONETA !== '0';   // MONETA=0: nel Pozzo nessuno esprime desideri
 const R = creaRegole(DATI), G = R.dati, idRegioni = Object.keys(DATI.regioni), r = Math.random, scegli = l => l[Math.floor(r() * l.length)];
 
-function progressi(regione, caso) {
+const ALTERNATIVE = Object.keys(G.gear).filter(id => G.gear[id].dopoGilda);
+function progressi(regione, casoArmi) {
+  const [caso, ...armi] = casoArmi.split('+');
   const p = R.nuoviProgressi(), fatte = idRegioni.slice(0, idRegioni.indexOf(regione)), aperti = Object.keys(G.nodi).filter(id => !G.nodi[id].regione || fatte.includes(G.nodi[id].regione));
   const massimo = DATI.regioni[regione].livelloMassimo, prima = DATI.regioni[fatte.at(-1)].livelloMassimo, metà = caso === 'metà';
   for (const id of fatte) p.completate[id] = 1;
@@ -22,6 +25,7 @@ function progressi(regione, caso) {
   p.sovratempra = metà ? [] : Object.keys(DATI.personaggi);
   p.nodi = aperti.filter(id => (!metà || !G.nodi[id].piccolo || G.nodi[id].posto[1] % 2 === 0) && (caso !== 'senzaAlberi' || !DATI.gilda.nodi[id]));
   p.tratti = Object.keys(DATI.personaggi).flatMap(id => R.trattiDi(id).slice(0, { dueTratti: 2, tratti: 3 }[caso] || 1));
+  for (const id of armi[0] === 'armi' ? ALTERNATIVE : armi) { p.gear[id] = R.livelloMassimo(p, id); if (!p.equip[G.gear[id].per]) p.equip[G.gear[id].per] = { arma: id, armatura: Object.keys(G.gear).find(x => G.gear[x].iniziale && G.gear[x].slot === 'armatura' && G.gear[x].per === G.gear[id].per) }; else R.equipaggia(p, id); }
   p.reclute = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo);
   for (const id of p.reclute.filter(id => id !== 'assassino')) R.scegliRecluta(p, id);
   return p;
@@ -75,7 +79,7 @@ if (isMainThread) {
   const quanti = require('node:os').cpus().length, pc = ([a, b]) => (b ? Math.round(a / b * 100) + '%' : '-').padStart(4);
   Promise.all(Array.from({ length: quanti }, () => new Promise((ok, no) => new Worker(__filename, { workerData: { righe, quante: Math.ceil(quante / quanti) } }).on('message', ok).on('error', no)))).then(tutti => righe.forEach((x, i) => {
     const t = tutti.reduce((a, b) => unisci(a, b[i]), nuovo());
-    console.log(`${x.caso.padEnd(12)}${x.giocatore.padEnd(6)}${x.scelta.padEnd(10)}guardiani ${pc(t.guardiano)}  boss ${pc(t.boss)}  run ${pc([t.boss[0], t.run])}  oro ${Math.round(t.oro / t.run)}  monete ${(t.monete / t.run).toFixed(1)}  persa storia ${pc(t.persa.storia)} gilda ${pc(t.persa.gilda)}  cade ${JSON.stringify(t.cade)}`);
+    console.log(`${x.caso.padEnd(22)}${x.giocatore.padEnd(6)}${x.scelta.padEnd(10)}guardiani ${pc(t.guardiano)}  boss ${pc(t.boss)}  run ${pc([t.boss[0], t.run])}  oro ${Math.round(t.oro / t.run)}  monete ${(t.monete / t.run).toFixed(1)}  persa storia ${pc(t.persa.storia)} gilda ${pc(t.persa.gilda)}  cade ${JSON.stringify(t.cade)}`);
     console.log('    ' + Object.entries(t.metà).sort().map(([k, v]) => `${k} ${pc(v).trim()}`).join(', ') + '; round ' + Object.entries(t.round).sort().map(([k, [a, b]]) => `${k} ${(a / b).toFixed(1)}`).join(', '));
   }));
 } else parentPort.postMessage(workerData.righe.map(x => { const t = nuovo(); for (let i = 0; i < workerData.quante; i++) gioca(x, t); return t; }));

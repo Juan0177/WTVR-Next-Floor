@@ -102,7 +102,7 @@ Object.assign(Schermate.prototype, {
     R.equipaggia(dopo, g);
     const [a, b] = [pr, dopo].map(x => { const { percento, molt } = R.criticoDi(x, id); return { ...R.statistiche(x, id), critico: percento, dannoCritico: molt }; });
     const voci = [], cambia = k => Math.round((b[k] - a[k]) * 100) / 100;
-    for (const k of ['vita', 'attacco', 'critico', 'dannoCritico']) voci.push([cambia(k), n => `${this.s(k)} ${this.conSegno(n)}${k === 'critico' ? '%' : ''}`]);
+    for (const k of ['vita', 'attacco', 'velocita', 'critico', 'dannoCritico']) voci.push([cambia(k), n => `${this.s(k)} ${this.conSegno(n)}${k === 'critico' ? '%' : ''}`]);
     for (const k of this.altriEffetti(a)) voci.push([cambia(k), n => this.partita.t(`effettiGear.${k}`, { valore: Math.abs(n) }).replace(/^\+/, n < 0 ? '−' : '+')]);
     return [[1, 'bene'], [-1, 'male']].map(([verso, colore]) => ({ testo: voci.filter(([n]) => n * verso > 0).map(([n, scrive]) => scrive(n)).join(', '), colore: ASPETTO.colori[colore] })).filter(q => q.testo);
   },
@@ -124,7 +124,7 @@ Object.assign(Schermate.prototype, {
     if (effetto) righe.push(mette(effetto, this.s('effetto'), p.t(`effettiCritici.${effetto}.nome`), '', C.oro));
     f.colonne(righe, 168);
     const tutte = R.statistiche(pr, id);
-    const testi = this.altriEffetti(tutte).filter(k => tutte[k] !== (k.startsWith('molt') ? 1 : 0)).map(k => p.t(`effettiGear.${k}`, { valore: tutte[k] }));
+    const testi = this.altriEffetti(tutte).filter(k => tutte[k] !== (k.startsWith('molt') ? 1 : 0)).map(k => this.effettoGear(k, tutte[k]));
     if (testi.length) { f.y += 2; f.paragrafo(testi.join(', ') + '.', C.bene); }
     f.y += 4;
   },

@@ -488,9 +488,11 @@ class Schermate extends Phaser.Scene {
 
   // Chi ha una tab
   presenti() { return Object.keys(D.personaggi).filter(id => R.disponibile(this.partita.progressi, id)); }
+  // Un effetto del gear in parole. I testi cominciano con un più: sotto lo zero diventa un meno
+  effettoGear(k, valore) { return this.partita.t(`effettiGear.${k}`, { valore }).replace('+-', '−'); }
   effetti(id, livello) {
     const voci = Object.entries(R.effettiGear(id, livello));
-    return voci.length ? voci.map(([k, valore]) => this.partita.t(`effettiGear.${k}`, { valore })).join(', ') : this.partita.t('effettiGear.nessuno');
+    return voci.length ? voci.map(([k, valore]) => this.effettoGear(k, valore)).join(', ') : this.partita.t('effettiGear.nessuno');
   }
   // Tutto intero, con il gear addosso. x: il centro; y: dove poggia i piedi
   intero(f, id, x, y, scala = 1, ombra = false) {
@@ -513,7 +515,7 @@ class Schermate extends Phaser.Scene {
 
   negozio(f, p) {
     const pr = p.progressi, C = ASPETTO.colori;
-    const inVendita = eroe => Object.keys(D.gear).filter(id => D.gear[id].per === eroe && !(D.gear[id].unico && (!pr.gear[id] || D.gear[id].livelli.length < 2)));   // i pezzi unici trovati si rinforzano
+    const inVendita = eroe => R.inNegozio(pr, eroe);
     this.paginaTab(this.v('negozio'), { segno: C.oro, pronta: eroe => inVendita(eroe).some(id => R.prossimoLivello(pr, id)?.prezzo <= pr.oro) }, eroe => {
       f.colonne(inVendita(eroe).map(id => () => {
         const g = D.gear[id], livello = pr.gear[id], massimo = R.livelloMassimo(pr, id), prossimo = R.prossimoLivello(pr, id), nuovo = R.livelloInVendita(pr, id), manca = prossimo ? prossimo.prezzo - pr.oro : 0, righe = [];

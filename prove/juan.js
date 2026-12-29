@@ -43,7 +43,7 @@ test('le cure previste sono quelle che riceve davvero', () => {
 });
 
 test('il suo gear aumenta il critico a ogni livello', () => {
-  const pezzi = Object.values(G.gear).filter(g => g.per === 'juan');
+  const pezzi = Object.values(G.gear).filter(g => g.per === 'juan' && g.iniziale);
   assert.equal(pezzi.length, 2);
   for (const g of pezzi) g.livelli.forEach((l, i) => assert.ok(l.critico > (g.livelli[i - 1]?.critico ?? 0)));
 });

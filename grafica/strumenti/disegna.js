@@ -424,6 +424,10 @@ function asta(t, mano, gradi, s, acceso) {
         p.linea(...P(13, -5), ...P(19, -4), luce); p.linea(...P(13, 5), ...P(17, 4), ombra); const [a, b] = P(17, -1); p.rett(a - 1, b - 1, 3, 3, soldo[0]); p.rett(a - 1, b - 1, 2, 1, soldo[2]);
       }
       if (acceso !== false) for (const [d, f, c] of [[14, 1, '#d9542b'], [17, -1, '#ff9a3c'], [16, 2, '#ffe08a'], [19, 1, '#d9542b']]) { const [a, b] = P(d, f); p.rett(a - 1, b - 1, acceso ? 3 : 2, acceso ? 3 : 2, c); }
+    } else if (s.arma === 'attizzatoio') {     // un ferro lungo con l'uncino, rovente in punta
+      const caldo = acceso === false ? s.ferro : s.filo;
+      p.linea(...P(-13), ...P(9), s.legno, 2); p.linea(...P(-13, -2), ...P(-13, 2), s.anello, 2); p.linea(...P(8), ...P(15), s.ferro, 2);
+      p.linea(...P(15), ...P(23), caldo, 3); p.linea(...P(16), ...P(18, 6), caldo, 2); p.linea(...P(18, 6), ...P(14, 7), caldo, 2); p.linea(...P(17), ...P(22), s.ferroLuce, 1);
     } else if (s.arma === 'tridente') {
       p.linea(...P(13, -4), ...P(13, 4), s.ferro, 2);
       for (const f of [-4, 0, 4]) p.linea(...P(13, f), ...P(f ? 19 : 21, f), f ? s.ferro : s.ferroLuce, 1);
@@ -526,7 +530,7 @@ function asta(t, mano, gradi, s, acceso) {
 }
 
 function arco(t, mano, corda, conFreccia, s) {
-  const [x, y] = mano, a = 11, tira = x - 3 - corda;
+  const [x, y] = mano, a = s.altoArco || 11, tira = x - 3 - corda;
   if (s.gocce) t.pezzo(NERO, p => gocce(p, [[x - 3, y + a + 3], [x + 2, y + 10]], s));
   t.pezzo(NERO, p => {
     for (let j = -a; j <= a; j++) {
@@ -920,7 +924,8 @@ function spallaccio(t, [x, y], [colore, ombra, luce, r, soldo]) {
   t.pezzo(NERO, p => { p.ellisse(x, y, r, r - 0.5, colore); p.rett(x - r + 1, y + 1, r * 2 - 1, 1, ombra); p.rett(x - 1, y - r + 1, 2, 1, luce); if (soldo) { p.rett(x - 1, y - 1, 3, 3, soldo[0]); p.rett(x - 1, y - 1, 2, 1, soldo[2]); p.rett(x + 1, y + 1, 1, 1, soldo[1]); } });
 }
 // Ferro sulle nocche, sopra al pugno di pietra
-function nocche(t, [x, y], [colore, ombra, luce, tutto, soldo]) {
+function nocche(t, [x, y], [colore, ombra, luce, tutto, soldo, spine]) {
+  if (spine) t.pezzo(NERO, p => { for (const [a, b, u, v] of [[0, -3, 0, -7], [4, -3, 6, -7], [5, 0, 10, -1], [5, 3, 9, 6], [1, 4, 2, 8], [-3, 1, -7, 2]]) p.poligono([[x + a - (v && 1), y + b - (u && 1)], [x + u, y + v], [x + a + (v && 1), y + b + (u && 1)]], spine); });
   t.pezzo(tutto ? NERO : null, p => { p.rett(x + (tutto ? -3 : 1), y - 3, tutto ? 9 : 4, 7, colore); p.rett(x + (tutto ? -3 : 1), y + 2, tutto ? 9 : 4, 2, ombra); p.rett(x + (tutto ? -2 : 1), y - 3, tutto ? 7 : 4, 1, luce); for (const j of [-1, 1]) p.rett(x + 4, y + j, 1, 1, luce); if (soldo) moneta(p, x + 1.5, y, 2.8, soldo); });
 }
 
@@ -1110,7 +1115,7 @@ function figura(nome, posa) {
     if (s.funghi) t.pezzo(NERO, q => { for (const [a, h, r] of [[-5, -3, 3], [-8, 1, 2]]) { q.rett(sx + a, sy + h, 2, 3, s.funghi[1]); q.poligono([[sx + a - r + 1, sy + h], [sx + a + 1, sy + h - r], [sx + a + r + 1, sy + h]], s.funghi[0]); q.punto(sx + a + 1, sy + h - 1, s.funghi[1]); } });
   });
 
-  const lama = s.arma === 'spada' || s.gemella, lunga = ['mazza', 'tridente', 'tromba', 'lancia', 'soffio', 'canna', 'pala', 'pendolo', 'cannocchiale', 'sacco', 'penna', 'paletta', 'alabarda', 'mannaia', 'rotolo', 'martelletto', 'cesoie', 'retino'].includes(s.arma), bastone = ['bastone', 'specchio', 'piumino', 'torcia', 'falcetto', 'diapason', 'alambicco'].includes(s.arma);
+  const lama = s.arma === 'spada' || s.gemella, lunga = ['mazza', 'attizzatoio', 'tridente', 'tromba', 'lancia', 'soffio', 'canna', 'pala', 'pendolo', 'cannocchiale', 'sacco', 'penna', 'paletta', 'alabarda', 'mannaia', 'rotolo', 'martelletto', 'cesoie', 'retino'].includes(s.arma), bastone = ['bastone', 'specchio', 'piumino', 'torcia', 'falcetto', 'diapason', 'alambicco'].includes(s.arma);
   su(3, () => {
     if (s.arma === 'giostra') giostra(t, p.mano, p.arma, s);
     else if (lama) spada(t, p.mano, p.arma, s);

@@ -34,13 +34,13 @@ const inPiu = f => ({ in5: f(5), in6: f(6) });
 const ASPETTO = {
   // Chi non è qui, o indossa un pezzo che qui non c'è, resta com'è in "unita" e in "passi". I disegni li fa strumenti/vestiti.js
   gear: {
-    lui: gearDi({ spada: 10, cannone: 1, zannaRe: 1, lamaCampionessa: 1, lamaVetro: 1, lamaMeridiana: 1, lamaSipario: 1, lamaVerdetto: 1, lamaBrina: 1, lamaPozzo: 1 }, { corazza: 10, piastra: 1 }),
-    lei: gearDi({ arco: 10, arcoOttone: 1, arcoCristallo: 1, arcoMeteora: 1, arcoRibalta: 1, arcoEditto: 1, arcoRovo: 1, arcoCarrucola: 1 }, { mantello: 10, veloRe: 1, mantoApplausi: 1 }),
-    chierica: gearDi({ bastone: 10, scettroTrionfo: 1 }, { veste: 10, vesteBrace: 1, vesteRosone: 1, mantoStellato: 1, abitoScena: 1, togaBianca: 1, mantoPetali: 1, mantoAcqua: 1 }),
-    pietra: gearDi({ pugni: 10, pugniSpecchio: 1 }, { lastra: 10, cuoreMarmo: 1, quadrante: 1, mascheraGesso: 1, corazzaColonna: 1, corazzaCorteccia: 1, corazzaVera: 1 }),
-    gladiatrice: gearDi({ gemelle: 10, gemelleSchegge: 1, lancette: 1, doppioFioretto: 1, spadeEditto: 1, cesoieGemelle: 1, gemelleMoneta: 1 }, { cuoio: 10 }),
-    fuochista: gearDi({ pala: 10, palaCristallo: 1, palaCometa: 1, lanternaMagica: 1, palaCeralacca: 1, palaTorba: 1, palaMota: 1 }, { grembiule: 10 }),
-    assassino: gearDi({ stiletti: 10, mezzanotte: 1, ultimaBattuta: 1, pennaVerdetto: 1, spinaGelo: 1, ultimoSoldo: 1 }, { mantoNotte: 10 }),
+    lui: gearDi({ spada: 10, cannone: 1, zannaRe: 1, lamaCampionessa: 1, lamaVetro: 1, lamaMeridiana: 1, lamaSipario: 1, lamaVerdetto: 1, lamaBrina: 1, lamaPozzo: 1, spadone: 1 }, { corazza: 10, piastra: 1 }),
+    lei: gearDi({ arco: 10, arcoOttone: 1, arcoCristallo: 1, arcoMeteora: 1, arcoRibalta: 1, arcoEditto: 1, arcoRovo: 1, arcoCarrucola: 1, arcoCorto: 1 }, { mantello: 10, veloRe: 1, mantoApplausi: 1 }),
+    chierica: gearDi({ bastone: 10, scettroTrionfo: 1, mazzaPenitente: 1 }, { veste: 10, vesteBrace: 1, vesteRosone: 1, mantoStellato: 1, abitoScena: 1, togaBianca: 1, mantoPetali: 1, mantoAcqua: 1 }),
+    pietra: gearDi({ pugni: 10, pugniSpecchio: 1, ricci: 1 }, { lastra: 10, cuoreMarmo: 1, quadrante: 1, mascheraGesso: 1, corazzaColonna: 1, corazzaCorteccia: 1, corazzaVera: 1 }),
+    gladiatrice: gearDi({ gemelle: 10, gemelleSchegge: 1, lancette: 1, doppioFioretto: 1, spadeEditto: 1, cesoieGemelle: 1, gemelleMoneta: 1, contropunte: 1 }, { cuoio: 10 }),
+    fuochista: gearDi({ pala: 10, palaCristallo: 1, palaCometa: 1, lanternaMagica: 1, palaCeralacca: 1, palaTorba: 1, palaMota: 1, attizzatoio: 1 }, { grembiule: 10 }),
+    assassino: gearDi({ stiletti: 10, mezzanotte: 1, ultimaBattuta: 1, pennaVerdetto: 1, spinaGelo: 1, ultimoSoldo: 1, lamaUsuraio: 1 }, { mantoNotte: 10 }),
   },
 
   // Le chiavi sono gli id di DATI.personaggi e DATI.nemici. modo: come attacca di solito. icona: quella dei suoi attacchi, se non è quella del modo
