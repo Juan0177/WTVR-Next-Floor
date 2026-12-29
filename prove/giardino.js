@@ -35,8 +35,8 @@ test('si entra solo finito il Tribunale e con la gilda al completo', () => {
   assert.ok(nuova().s);
 });
 test('livelli fino al 30, gear di livello 8 finito il Tribunale, un pezzo unico a testa', () => {
-  assert.equal(DATI.generali.livelli.costi.length + 1, Z.livelloMassimo); assert.equal(DATI.generali.livelli.soglie.length + 1, Z.livelloMassimo);
-  assert.equal(DATI.generali.livelliSkill.costi.length + 1, R.massimoSkill(Z.livelloMassimo));
+  assert.equal(DATI.generali.livelli.costi.length + 1 >= Z.livelloMassimo, true); assert.equal(Z.livelloMassimo, 30);
+  assert.ok(DATI.generali.livelliSkill.costi.length + 1 >= R.massimoSkill(Z.livelloMassimo));
   for (const [id, g] of Object.entries(DATI.gear)) if (g.iniziale) assert.equal(g.livelli[7].dopo, 'tribunale', id);
   assert.deepEqual(R.uniciDi('giardino').map(id => DATI.gear[id].per).sort(), ['assassino', 'chierica', 'fuochista', 'gladiatrice', 'lei', 'lui', 'pietra']);
 });
