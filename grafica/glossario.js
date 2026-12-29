@@ -62,12 +62,18 @@ const Glossario = {
     return { percentoLuce: luce, percentoNero: nero, percentoBenedetto: ci.includes('prefica') && !ci.includes('chierica') ? nero : luce, percentoTolta: percento(D.ulti.requiem.nonMorto), percentoFiacca: percento(cordoglio.fiacca),
              turniMorale: morale.turni, percentoLungo: percento(morale.nonMorto), strati: rivali.strati, percentoSangue: percento(parte), turniSangue: dura };
   },
+  // La gilda e la crescita di tutti: Risonanza, Tuoni, spore, livelli. Tuoni e spore contano i nodi che ci sono già
+  dellaGilda(p) {
+    const percento = x => Math.round(x * 100), { risonanza } = R.dati.elementi, { livelli, livelliSkill } = D.generali, passiva = (chi, id) => R.valoriPassiva(R.runDiProva(p.progressi, chi), chi, id);
+    return { tullio: p.nomeEroe('tullio'), massimoRisonanza: risonanza.massimo, moltRisonanza: risonanza.molt, colpiTuono: passiva('tullio', 'tuono').colpi, massimoSpore: passiva('nerina', 'sporeVive').massimo,
+             percentoLivello: percento(livelli.crescita), percentoSkill: percento(livelliSkill.crescita), ogniSkill: livelliSkill.ogni };
+  },
   // Tutti i numeri che una spiegazione può nominare
   valori(p) {
     const T = TESTI[p.lingua], G = D.generali, percento = x => Math.round(x * 100), x = R.inCorso(p.stato) ? p.stato : p.progressi, ulti = D.ulti[x.ulti].torna ?? x.ulti;
     return { ...G, fuocoDanno: R.fuocoDanno(R.inCorso(p.stato) ? p.stato : { ...R.nuovaRun(0, p.progressi), adatta: null }), fuoco: T.ulti.fuocoIncrociato.nome, ulti: T.ulti[ulti].nome, costoUlti: D.ulti[ulti].energia, quandoUlti: p.t('grafica.promessa.' + (D.ulti[ulti].suoTurno ? 'quando' : 'sempre'), { chi: p.nomeEroe(x.guida) }), guadagno: D.skill.fendente.guadagno,
         moltMarchiato: D.skill.affondo.moltMarchiato, usiAgguato: D.skill.agguato.apposta, percentoIntesa: percento(G.intesaDanno), percentoUlti: percento(G.intesaUlti), percentoCritico: percento(G.critProbabilita), percentoCalore: percento(G.caloreDanno), raffredda: D.skill.frecciaGelida.raffredda,
-        ...this.delTribunale(p), ...this.delPozzo(), ...this.dellaPrefica(p),
+        ...this.delTribunale(p), ...this.delPozzo(), ...this.dellaPrefica(p), ...this.dellaGilda(p),
         percentoTenacia: percento(1 - G.tenacia.resta), percentoMorale: percento(G.morale.danno), massimoCerone: G.cerone.massimo, percentoCerone: percento(G.cerone.parte), curaCerone: G.cerone.cura, percentoContro: percento(G.contrattacco.blocco), ...this.braci(p), ...this.parata(p), massimoFavore: G.favore.massimo, percentoFavore: percento(G.favore.danno), percentoFavoreNemici: percento(G.favore.nemici), puntiOvazione: G.favore.ovazione.punti, energiaOvazione: G.favore.ovazione.energia, turniSfida: D.azioniNemici.sfida.turni, percentoVetro: percento(G.corazza.subiti), percentoSchegge: percento(G.corazza.rimbalzo), moltEsposto: G.corazza.esposto, percentoSotto: percento(G.rinascita.sotto), percentoFino: percento(G.rinascita.a), percentoMaledetto: R.valoriTratto('pattoSangue').difesa, percentoSchiena: percento(1 - D.ulti.schiena.parte), turniMaledetto: D.tratti.pattoSangue.turni };
   },
   minuscola(frase) { return frase[0].toLowerCase() + frase.slice(1).replace(/\.$/, ''); },

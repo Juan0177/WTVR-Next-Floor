@@ -1158,7 +1158,7 @@ class Schermate extends Phaser.Scene {
       else if (nuova) f.paragrafo(this.v('nuovaRegione', { regione: p.nomeRegione(nuova) }) + (R.portaGear(stato.regione) ? ' ' + this.v('gearNuovo') : ''), C.bene, true);
       if (vinto && stato.completate[stato.regione] === 1 && R.siAdatta(stato, stato.regione)) f.paragrafo(this.v('adattaPrima'), undefined, true);
       if (vinto && stato.regione === D.clausole.dopo && stato.completate[stato.regione] === 1) f.paragrafo(this.v('clausoleAperte'), C.bene, true);
-      if (stato.ripartenza) f.paragrafo(this.v('salvatiBuff', { piano: stato.ripartenza.piano }), C.testo, true);
+      if (stato.ripartenza) f.carta({ titolo: p.t('grafica.zona.salvata'), righe: [this.v('salvatiBuff', { piano: stato.ripartenza.piano })] });   // una carta: nelle carte le parole si spiegano
       if (g.pezzo) f.paragrafo(this.v('pezzo', { pezzo: `${p.t('gear.' + g.pezzo)} (${this.effetti(g.pezzo, 1)})` }), C.bene, true);
       f.paragrafo(this.v(tot.oro || tot.essenza ? 'guadagni' : 'niente'), undefined, true);
       const largo = Math.min(300, f.largo), x = f.x + Math.floor((f.largo - largo) / 2);

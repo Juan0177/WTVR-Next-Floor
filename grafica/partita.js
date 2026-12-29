@@ -665,6 +665,7 @@ class Partita {
     for (const u of [...this.stato.eroi, ...this.stato.nemici]) this.vista.set(u.id, { ...u });
     this.ultiVista = this.stato.ulti;
     this.punti = this.stato.punti; this.energia = this.stato.energia; this.intesa = this.stato.intesa; this.favore = this.stato.favore; this.leggi = this.stato.leggi && { ...this.stato.leggi, prossime: R.leggiProssime(this.stato) };
+    this.risonanza = this.stato.risonanza;
     this.pozzo = this.vistaPozzo();
     this.bivio = this.vistaBivio();
     for (const e of this.stato.conti ? this.stato.eroi : []) Object.assign(this.vista.get(e.id), { certo: +R.saraCritico(this.stato, e), conto: R.saraCritico(this.stato, e) ? 0 : R.contoCritico(this.stato, e) });
@@ -1251,6 +1252,14 @@ class Partita {
     this.dico(() => this.t('ui.assoluzione', { percento: R.valoriLeggi(this.stato).percentoAssolto }));
     for (const id of ev.chi) { const a = this.attore(id); if (a.vivo) this.stanza.luci.lampo(a.x, a.petto.y, ASPETTO.luci.colpoForte, 'calda', 700); }
     return this.stanza.pausa(D.tempi.azione * 2);
+  }
+  // Il nome della reazione: nel messaggio, e su chi la subisce (o su chi cura, per la Fioritura) sotto al numero del colpo. I danni arrivano subito dopo, da soli
+  ev_reazione(ev) {
+    this.risonanza = ev.risonanza;
+    const reazione = this.t(`gilda.reazioni.${ev.reazione}.nome`), { molt } = R.risonanzaDi(this.stato), a = this.attore(ev.bersagli[0] ?? ev.id);
+    this.dico(() => this.t('grafica.scontro.risonanza.' + (ev.doppia ? 'doppia' : 'scatta'), { chi: this.nome(ev.id), reazione, molt }));
+    this.pannello.numero(a, ev.doppia ? `${reazione} x${molt}` : reazione, ASPETTO.colori[ev.doppia ? 'oro' : 'essenza'], false, 24);
+    return this.stanza.pausa(D.tempi.stato * this.fretta);
   }
   ev_combo(ev) {
     this.intesa = ev.intesa;

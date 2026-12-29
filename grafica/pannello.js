@@ -166,7 +166,7 @@ class Pannello extends Mattoni {
 
   // Numeri che saltano fuori a ogni colpo
   numero(a, testo, colore, grande, giu = 0) {
-    const scala = grande ? 3 : 2, x = Math.round(a.x), y = Math.round(a.y - a.a.piedi[1] - (a.eroe ? 14 : 48)) + giu;
+    const scala = grande ? 3 : 2, bordo = Math.ceil(this.larga(testo) * scala / 2) + 3, x = Math.round(Math.max(bordo, Math.min(this.scena.formato.largo - bordo, a.x))), y = Math.round(a.y - a.a.piedi[1] - (a.eroe ? 14 : 48)) + giu;
     const c = this.scena.add.container(x, y).setDepth(PIANI.scritte + 5);
     for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1]]) c.add(this.scritta(dx * scala, dy * scala, testo, 0x14111c, scala).setOrigin(0.5));
     c.add(this.scritta(0, 0, testo, colore, scala).setOrigin(0.5));
