@@ -32,12 +32,13 @@ Object.assign(Pannello.prototype, {
     if (!vivo) volto?.setAlpha(0.4);
 
     const cheSta = (scritte, largo) => scritte.find(t => this.larga(t) <= largo + 1) ?? '', cifra = n => { const b = p.breve(n).replace(/\s/, ''); return [p.cifra(n), b, b.replace(/[.,]\d/, '')]; };   // dal più preciso al più corto
-    // Chi è a terra lo dice al posto della vita, chi è stato preso anche
+    // Chi è a terra lo dice al posto della vita, chi è stato preso o sta in panchina anche
     if (!vivo) {
-      const come = u.preso ? [p.t('grafica.legenda.nemici.preso.0')] : u.rialzato ? [p.t('stati.nonSiRialza'), p.t('stati.nonSiRialzaBreve')] : [p.t('stati.aTerra')];
+      const come = u.panca ? [p.t('grafica.promessa.panca', { turni: [...p.vista.values()].find(e => e.unione?.con === u.id)?.unione.turni ?? '' }).trim(), p.t('grafica.promessa.pancaBreve')] : u.preso ? [p.t('grafica.legenda.nemici.preso.0')] : u.rialzato ? [p.t('stati.nonSiRialza'), p.t('stati.nonSiRialzaBreve')] : [p.t('stati.aTerra')];
       const accanto = cheSta(come, spazio);
-      if (accanto) this.testo(X, giu + 8, accanto, C.male);
-      this.testo(x + m + 1, giu + 38, accanto ? this.corto(p.nome(u.id), l - m * 2) : cheSta(come, l - m * 2 + 1) || come.at(-1), accanto ? C.tenue : C.male);
+      const tinta = u.panca ? C.testo : C.male;   // in panchina sta bene: niente rosso
+      if (accanto) this.testo(X, giu + 8, accanto, tinta);
+      this.testo(x + m + 1, giu + 38, accanto ? this.corto(p.nome(u.id), l - m * 2) : cheSta(come, l - m * 2 + 1) || come.at(-1), accanto ? C.tenue : tinta);
       return;
     }
     // La vita massima si legge solo se ci sta per tutti
