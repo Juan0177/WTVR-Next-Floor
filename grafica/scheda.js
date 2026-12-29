@@ -58,9 +58,9 @@ Object.assign(Schermate.prototype, {
   },
   s(chiave, valori) { return this.partita.t('grafica.scheda.' + chiave, valori); },
   // Il nome di una parte della scheda, con una riga che arriva fino in fondo. nota: due parole a destra
-  sezione(f, testo, nota = '') {
+  sezione(f, testo, nota = '', tinta = ASPETTO.colori.oro) {
     const C = ASPETTO.colori, da = f.x + f.larga(testo) + 8, a = f.x + f.largo - (nota ? f.larga(nota) + 8 : 0);
-    f.testo(f.x, f.y, testo, C.oro);
+    f.testo(f.x, f.y, testo, tinta);
     f.fondo.fillStyle(C.bordo); f.fondo.fillRect(da, f.y + 5, a - da, 1);
     if (nota) f.testo(a + 8, f.y, nota, C.tenue);
     f.y += 20;
@@ -254,7 +254,7 @@ Object.assign(Schermate.prototype, {
     const vista = voci.find(v => v.u === this.ultiVista), prendi = u => { if (this.ultiAScelta(id, p.progressi).scegli(u)) { Effetti.fai('buff'); p.salva(); Controller.fuoco = null; this.rifai(); } };   // il pulsante sparisce: il cursore del controller torna sulla ulti
     this.elencoUlti = voci.map(v => v.u);
     // Che cosa fa il pulsante: la sceglie, o porta al nodo che la apre da quando nello skill tree si vede
-    const fa = v => (v.scelta && !v.sua ? () => prendi(v.u) : v.nodo && p.squadra.scelta && R.nodiVisibili(pr, 'coppia').includes(v.nodo) ? () => { Object.assign(this, { ramo: 'coppia', nodo: v.nodo }); this.vai('albero'); } : null);
+    const fa = v => (v.scelta && !v.sua ? () => prendi(v.u) : this.versoNodo(v, pr));
     this.prendiUlti = fa(vista);
     for (const [titolo, sue] of [['ultiSezione', voci.filter(v => !v.con)], ['inDueSezione', voci.filter(v => v.con)]]) {
       if (!sue.length) continue;
@@ -265,6 +265,7 @@ Object.assign(Schermate.prototype, {
     c.fondo.fillStyle(C.bordo); c.fondo.fillRect(posto.x, posto.y, verticale ? posto.l : 1, verticale ? 1 : posto.a);
     this.dettaglioUlti(c, id, pr, vista, { x: posto.x + 10, y: posto.y + 10, l: posto.l - 20, a: posto.a - 18 });
   },
+  versoNodo({ nodo }, pr) { return nodo && this.partita.squadra.scelta && R.nodiVisibili(pr, 'coppia').includes(nodo) ? () => { Object.assign(this, { ramo: 'coppia', nodo }); this.vai('albero'); } : null; },
   costoUlti(u) { return D.ulti[u].energia ? this.s('energia', D.ulti[u]) : this.partita.t('ui.propria'); },
   casellaUlti(f, { u, sua, con, chiusa, nodo }, vista, conferma) {
     const { partita: p } = this, C = ASPETTO.colori, { alta } = ASPETTO.scheda.casella, { x, y, largo: l } = f, X = x + 38, posto = l - 38 - 8, detto = sua ? this.s('ultiSua') : nodo ? String(D.nodi[nodo].costo) : '';   // a destra quella che porta, o quanta essenza costa
@@ -350,16 +351,5 @@ Object.assign(Schermate.prototype, {
     this.velocita = 0;
     this.rifai();
     this.seguiScelta();
-  },
-  // Davanti alla torre: chi viene, con la ulti che porta. Toccando la carta si passa a quella dopo
-  ultiCompagni(f, ids) {
-    const { partita: p } = this, { progressi } = p, chi = ids.filter(id => R.ultiDi(id) && R.ultiAperteDi(progressi, id).length > 1);
-    if (!chi.length) return;
-    f.paragrafo(this.s('ultiCompagni'));
-    f.colonne(chi.map(id => () => {
-      const { aperte, sua, scegli } = this.ultiAScelta(id, progressi), prova = R.runDiProva(progressi, id), i = aperte.indexOf(sua);
-      f.carta({ titolo: p.nomeEroe(id), icona: ASPETTO.mosse[sua].icona, righe: [{ testo: p.nomeMossa(sua), colore: ASPETTO.colori.oro }, p.descrivi(prova, 'ulti', sua, R.valoriUlti(prova, sua))],
-        stato: this.s('ultiCambia', { numero: i + 1, totale: aperte.length }), azione: () => { scegli(aperte[(i + 1) % aperte.length]); p.salva(); this.rifai(); } });
-    }), 190);
   },
 });

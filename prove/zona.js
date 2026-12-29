@@ -71,12 +71,12 @@ test('regole: una riga corta per ogni zona, il testo intero solo toccando, e si 
 test('squadra: ha una pagina sua, da cui si torna alla stessa zona', () => {
   const S = pagina('it', 360, 640, { nomi: {} }), { corpo: f, partita: p } = S;
   S.scegliZona('fucina');
-  assert.ok(!scritto(f).includes('Chi viene con voi'));
   tocca(f, 'Cambia');
   assert.equal(S.luogo, 'squadraTorre');
-  assert.ok(scritto(f).includes('Chi viene con voi'));
   const prima = R.squadra(p.progressi).length;
-  tocca(f, 'Lascia a casa Clara');
+  f.tocchi.find(t => t.elenco?.[1] === 'chierica').azione();
+  assert.equal(R.squadra(p.progressi).length, prima, 'toccarla serve a leggere');
+  S.cornice.tocchi.at(-1).azione();           // "Lascia a casa Clara"
   assert.equal(R.squadra(p.progressi).length, prima - 1);
   S.indietro();
   assert.deepEqual([S.luogo, S.regioneScelta], ['torre', 'fucina']);

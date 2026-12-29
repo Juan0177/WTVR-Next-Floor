@@ -215,7 +215,7 @@ class Schermate extends Phaser.Scene {
       this.zooma(Math.exp(-Math.max(-150, Math.min(150, quanto)) * 0.0015), p);
     });
     this.input.keyboard?.on('keydown-ESC', e => { if (!this.indietro && !this.spiegazione.aperta || this.tasto === e) return; this.tasto = e; this.spiegazione.aperta ? this.spiegazione.chiudi() : this.indietro(); });
-    this.input.keyboard?.on('keydown', e => { this.tastoTitolo(e); this.tastoTorre(e); this.tastoTomba(e); this.tastoTab(e); this.tastoZoom(e); this.tastoNegozio(e); this.tastoParti(e); this.tastoUlti(e); });
+    this.input.keyboard?.on('keydown', e => { this.tastoTitolo(e); this.tastoTorre(e); this.tastoTomba(e); this.tastoTab(e); this.tastoZoom(e); this.tastoNegozio(e); this.tastoParti(e); this.tastoUlti(e); this.tastoElenco(e); });
   }
   // Sul titolo si sceglie anche con le frecce e Invio
   indica(i) { if (i !== undefined && i !== this.voce) { this.voce = i; this.rifai(); } }
@@ -302,6 +302,7 @@ class Schermate extends Phaser.Scene {
     this.vista = null;
     this.slotAperto = null;                   // nella scheda di un personaggio: di quale pezzo si vede cos'altro può mettersi
     this.parte = this.ultiVista = null;       // sempre lì: quale parte è aperta, e di quale ulti si legge
+    this.chiVisto = this.comboVista = this.daScambiare = null;   // nella pagina della squadra: di chi e di quale combinazione si legge, e chi sta per prendere il posto di un altro
     this.scorre = 0;
     this.regoleAperte = false;                // davanti alla torre: se si legge tutto quello che c'è da sapere della zona
     this.rifai();
@@ -335,7 +336,7 @@ class Schermate extends Phaser.Scene {
     c.fondo.fillStyle(C.fondo); c.fondo.fillRect(0, 0, F.largo, F.alto);
     if (indietro) {
       this.indietro = () => this.vai(indietro);
-      c.bottone(4, 4, 40, 28, '', this.indietro, { icona: 'turno', tasto: 'annulla' });
+      c.bottone(4, 4, 40, 28, '', () => this.indietro(), { icona: 'turno', tasto: 'annulla' });
       c.pezzi.last.setFlipX(true);
     }
     const valute = c.righeValute(Valute.pagina(this, progressi)), a = this.dopoTitolo = F.largo - (valute.length ? valute[0].largo + 12 : 0), l = a - (indietro ? 54 : 10) - 8;   // dopoTitolo: dove comincia ciò che sta a destra del titolo
@@ -905,8 +906,8 @@ class Schermate extends Phaser.Scene {
       }), 180);
     }, 'torre');
   }
-  // La squadra si vede quando c'è qualcosa da scegliere, o quando è quella di una run salvata
-  squadraDaVedere() { const { progressi } = this.partita; return this.riparte() || progressi.reclute.length > R.postiCompagni(progressi) || R.ultiAperte(progressi).length > 1 || this.squadraDiZona().some(id => R.ultiDi(id) && R.ultiAperteDi(progressi, id).length > 1); }
+  // La squadra si vede da quando c'è un compagno o una ulti da scegliere, o quando è quella di una run salvata
+  squadraDaVedere() { const { progressi } = this.partita; return this.riparte() || progressi.reclute.length > 0 || R.ultiAperte(progressi).length > 1; }
   squadraDiZona() { const { progressi } = this.partita; return this.riparte() ? [...R.squadra(progressi).filter(id => D.personaggi[id].ruolo === 'protagonista'), ...R.compagniRipartenza(progressi)] : R.squadra(progressi); }
   squadraZona(f, p) {
     const { progressi } = p, C = ASPETTO.colori, riparte = this.riparte(), libero = !riparte && progressi.reclute.length > R.postiCompagni(progressi) && R.postoLibero(progressi);
@@ -914,12 +915,16 @@ class Schermate extends Phaser.Scene {
       stato: p.t('grafica.zona.' + (riparte ? 'vedi' : 'cambia')), azione: () => this.vai('squadraTorre') });
   }
   // La pagina che si apre da lì: la squadra e la ulti da scegliere o, ripartendo dal guardiano, ciò che c'è nella run salvata
+  // Quale squadra va nella zona scelta. In Casa, sotto ai membri, c'è anche il pulsante per le armi
+  formazioneTorre(f, p) {
+    const zona = this.regioneScelta, torre = zona !== 'ondate' && D.regioni[zona];
+    if (this.seconda(zona)) return this.diGilda();
+    return { ...this.diStoria(torre && R.conMete(zona)), ...(torre && R.conBravura(zona) && { pr: R.allaPari(p.progressi, zona) }), sotto: torre && R.conBravura(zona) && (() => f.carta({ titolo: this.inCasa('corredo.apri'), icona: 'mischia', righe: [{ testo: this.inCasa('corredo.riga'), piana: true }], azione: () => this.vai('corredo') })) };
+  }
   squadraTorre(f, p) {
     const { progressi } = p, { ripartenza: da } = progressi, C = ASPETTO.colori, riparte = this.riparte();
-    if (this.seconda(this.regioneScelta)) return this.pagina(this.sede('squadra'), () => this.scegliGilda(f, p), 'torre');
-    this.pagina(p.t('grafica.zona.' + (riparte ? 'salvata' : 'squadra')), () => {
-      if (!riparte && this.regioneScelta !== 'ondate' && R.conBravura(this.regioneScelta)) f.carta({ titolo: this.inCasa('corredo.apri'), icona: 'mischia', righe: [{ testo: this.inCasa('corredo.riga'), piana: true }], azione: () => this.vai('corredo') });
-      if (!riparte) return this.scegliSquadra(f, p, this.regioneScelta === 'ondate' ? 'ondate' : 'villaggio');
+    if (!riparte) return this.paginaSquadra(this.formazioneTorre(f, p), 'torre');
+    this.pagina(p.t('grafica.zona.salvata'), () => {
       const prova = R.nuovaRun(1, progressi, true, da.regione);
       f.ritratti(f.x, f.y, this.squadraDiZona());
       f.y += 32;
@@ -932,21 +937,6 @@ class Schermate extends Phaser.Scene {
       f.paragrafo(this.nomeSquadra('gilda'), C.testo);
       f.colonne(da.buffGilda.map(id => () => this.cartaBuff(f, prova, id)), 180);
     }, 'torre');
-  }
-  // Chi viene e con quale ulti, se c'è da scegliere. gruppo: dove stanno i testi, che cambiano a seconda di dove si va
-  scegliSquadra(f, p, gruppo) {
-    const { progressi } = p, { reclute } = progressi, C = ASPETTO.colori, ulti = R.ultiAperte(progressi), prova = R.nuovaRun(0, progressi);
-    if (reclute.length > R.postiCompagni(progressi)) {    // finché ci stanno tutti vengono tutti
-      this.scegliCompagni(f, p);
-      for (const id of R.sinergieDi(R.squadra(progressi))) f.carta({ titolo: p.t(`sinergie.${id}.nome`), mosse: true, righe: [{ testo: p.t(`sinergie.${id}.testo`, R.valoriSinergia(id)), colore: C.testo }] });
-      f.y += 6;
-    }
-    if (ulti.length > 1) {                     // con una sola non c'è niente da scegliere
-      f.paragrafo(p.t(`${gruppo}.scegliUlti`));
-      f.fila(ulti.map(id => ({ testo: p.nomeMossa(id), icona: ASPETTO.mosse[id].icona, vivo: id === progressi.ulti, azione: () => { R.scegliUlti(progressi, id); p.salva(); this.rifai(); } })), 32);
-      f.paragrafo(p.descrivi(prova, 'ulti', prova.ulti, R.valoriUlti(prova, prova.ulti)), C.testo);
-    }
-    this.ultiCompagni(f, [...R.squadra(progressi), ...(gruppo === 'villaggio' && D.regioni[this.regioneScelta] && R.conMete(this.regioneScelta) ? progressi.gilda || [] : [])]);
   }
   // Davanti a una tomba aperta: chi c'è dentro, che cosa dà e con chi lo si affronta. Il pulsante resta in basso, come alla torre
   tomba(f, p) {
@@ -966,8 +956,7 @@ class Schermate extends Phaser.Scene {
         () => prova ? f.carta({ titolo: tt('inPalio'), icona: 'stella', righe: [{ testo: tt('testo'), colore: C.lacrima }, tt('senzaBuff')] }) : f.carta({ titolo: p.t('villaggio.essenzaOmbre'), icona: 'essenza', righe: [{ testo: volte ? p.t('cimitero.premio', { essenza }) : p.t('cimitero.premioPrima', { essenza, poi: R.premioOmbra(progressi, id, 1) }), colore: C.essenza }, ...(R.lacrimeOmbra(progressi, id) ? [{ testo: p.t('strega.ombra', { ...D.strega, chi: this.perChi(id) }), colore: C.lacrima }] : []), ...(volte ? [p.t('cimitero.vinte', { volte })] : []), p.t('cimitero.senzaBuff')] }),
         () => f.carta({ titolo: p.t('cimitero.forza'), icona: 'mischia', righe: [tt('regola')] })], 240);
       f.y += 4;
-      this.scegliTeam(f, p, id);
-      if (this.seconda(id)) this.scegliGilda(f, p); else this.scegliSquadra(f, p, 'ondate');
+      if (this.puoSeconda(id)) this.scegliTeam(f, p, id, 'squadraTomba'); else this.cartaSquadra(f, p, R.squadra(progressi), 'squadraTomba');
     }, 'villaggio', { x: 0, y: 37, l: F.largo, a: F.alto - 37 - piede });
     const l = Math.min(360, F.largo - 16);
     c.fondo.fillStyle(C.bordo); c.fondo.fillRect(0, F.alto - piede, F.largo, 1);
@@ -987,29 +976,6 @@ class Schermate extends Phaser.Scene {
     if (this.manca() || !D.regioni[this.regioneScelta]) return;   // manca qualcuno, o la zona è in lavorazione
     if (this.seconda(this.regioneScelta)) return p.entra(false, this.regioneScelta, true);
     if (this.riparte()) p.entra(true); else p.progressi.ripartenza ? this.vai('daUno') : p.entra(false, this.regioneScelta);
-  }
-  // Prima tutta la squadra, con i posti vuoti, poi una tab per compagno: verde chi viene. Sotto, chi è quello aperto e il pulsante per portarlo o lasciarlo
-  scegliCompagni(f, p) {
-    const { progressi } = p, posti = R.postiCompagni(progressi), squadra = R.squadra(progressi), t = (k, v) => p.t('grafica.squadra.' + k, v);
-    this.scegliTra(f, p, { tutti: progressi.reclute, squadra, posti: posti + 2, testo: t('chi', { posti }), chiuso: id => !squadra.includes(id) && R.squadraPiena(progressi), avviso: t('piena'),
-      cambia: (id, viene) => R[viene ? 'lasciaRecluta' : 'scegliRecluta'](progressi, id) });
-    if (R.postoLibero(progressi)) f.paragrafo(this.v('postoLibero'), ASPETTO.colori.oro);
-  }
-  // tutti: tra chi si sceglie. chiuso(id): non si può cambiare, e "avviso" dice perché. cambia(id, viene): lo toglie se c'era, altrimenti lo mette
-  scegliTra(f, p, { tutti, squadra, posti, testo, chiuso: bloccato, avviso, cambia }) {
-    const C = ASPETTO.colori, viene = id => squadra.includes(id), t = (k, v) => p.t('grafica.squadra.' + k, v);
-    if (!tutti.includes(this.ramo)) this.ramo = tutti[0];
-    const id = this.ramo, chi = p.nomeEroe(id), { classe } = TESTI[p.lingua].personaggi[id], chiuso = bloccato(id);
-    f.paragrafo(testo);
-    f.ritratti(f.x, f.y, squadra, posti);
-    // Accanto ai ritratti, se c'è spazio, così si vede senza scorrere; altrimenti sotto a chi è aperto
-    const pulsante = (x, l, a) => f.bottone(x, f.y, l, a, t(viene(id) ? 'lascia' : 'porta', { chi }), () => { cambia(id, viene(id)); p.salva(); this.rifai(); }, { vivo: !viene(id) && !chiuso, spento: chiuso });
-    const fila = posti * 28 + 6, accanto = f.largo - fila >= 180;
-    if (accanto) pulsante(f.x + fila, f.largo - fila, 26);
-    f.y += 32;
-    this.disegnaTab(tutti, this.altoTab(), { f, aperta: id, viene, scegli: e => { this.ramo = e; } });
-    f.carta({ titolo: classe ? `${chi}, ${classe}` : chi, righe: [this.v('attributi', R.statistiche(p.progressi, id)), ...(chiuso ? [{ testo: avviso, colore: C.oro }] : [])] });
-    if (!accanto) { pulsante(f.x, f.largo, 34); f.y += 40; }
   }
   conferma(f, chiave, valori, ritorno, azione, riempi = () => {}) {
     this.pagina(this.v(chiave === 'azzera' || chiave === 'abbandona' ? chiave + 'Titolo' : chiave, valori), () => {
@@ -1127,7 +1093,7 @@ class Schermate extends Phaser.Scene {
     const { stato } = p, scegliendo = stato.fase === 'buff', torna = () => (scegliendo ? this.vai('buff') : this.chiudi());   // si apre anche dalla scelta del buff
     this.finestra(() => {
       f.titolo(stato.stampede ? this.st('inUso') : stato.tomba ? p.tOmbra(stato.tomba, 'ombra', { capo: p.nomeCapo(stato.tomba) }) : p.t(stato.ondata ? 'ondate.bottino' : 'grafica.buffPresi'));
-      if (stato.stampede) f.paragrafo(this.st('perScontro', { squadra: this.squadraStampede(p) }), ASPETTO.colori.testo, true);
+      if (stato.stampede) f.paragrafo(this.st('perScontro', { squadra: this.nomeSquadraStampede(p) }), ASPETTO.colori.testo, true);
       else if (stato.tomba) f.paragrafo(p.tOmbra(stato.tomba, 'senzaBuff'), ASPETTO.colori.testo, true);
       else if (stato.ondata) f.paragrafo(R.bottino(stato).oro ? p.t('ondate.inPalio', { bottino: p.testoBottino() }) + ' ' + p.t('ondate.rischio') : p.t('ondate.nienteInPalio'), ASPETTO.colori.testo, true);
       else if (!stato.buff.length) f.paragrafo(p.t('ui.nessunBuff'), undefined, true);
