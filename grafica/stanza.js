@@ -42,7 +42,7 @@ class Attore {
     this.tingi();
     if (furioso(u)) this.infuriato();
     if (u.pv <= 0) this.muori(true);
-    if (u.preso) this.sparisci();
+    if (u.preso || u.panca) this.sparisci();
   }
   get x() { return this.sprite.x; }
   get y() { return this.sprite.y; }
@@ -482,7 +482,7 @@ class Stanza extends Phaser.Scene {
     G.muto = false;
     G.resta(ASPETTO.regia.dopo);
   }
-  // Il cuore di Promessa da bambini batte una volta sopra a chi non cade
+  // Il cuore di Promessa da bambini batte una volta sopra a chi resta
   promessa(b) {
     const { x, y } = b.petto, G = this.regia;
     Effetti.fai('sblocca');

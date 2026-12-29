@@ -173,7 +173,7 @@ const ASPETTO = {
     adesso:        { icona: 'turno', luce: 'calda', scossa: 3 },
     bottaERisposta: { icona: 'sfida', luce: 'fredda', forte: true, scossa: 8 },
     tuttoONiente:  { icona: 'punto', luce: 'ulti', forte: true, scossa: 14 },
-    promessa:      { icona: 'promessa', luce: 'calda' },
+    promessa:      { icona: 'promessa', luce: 'calda', scossa: 8 },
     alba:          { luce: 'calda', icona: 'cura' },
     frana:         { icona: 'granito', luce: 'fredda', forte: true, scossa: 9 },
     vespro:        { icona: 'luna', luce: 'fredda' },
@@ -668,7 +668,7 @@ const ASPETTO = {
                   'tracciaFuoco', 'tracciaAcqua', 'tracciaFulmine', 'tracciaNatura', 'rogo', 'corroso', 'spore', 'germogli', 'fulmine', 'sovraccarico', 'torcia', 'onda', 'falcetto', 'alambicco', 'zoccolo', 'lancia', 'raduno', 'breccia', 'stendardo',
                   'resisteAcqua', 'temeAcqua', 'resisteFulmine', 'temeFulmine', 'resisteNatura', 'temeNatura', 'sole', 'neve', 'duro', 'rende', 'votiva', 'barraScudo', 'carteCoperte',
                   'orlo', 'fondo', 'lento', 'scotta', 'perfora', 'moneta', 'immuneFisico', 'immuneFuoco', 'immuneAcqua', 'immuneFulmine', 'immuneNatura', 'legame', 'guscio', 'preso', 'promessa', 'luna', 'polliceGiu', 'cancello', 'cenere',
-                  'sinistra', 'destra', 'coperto', 'porta', 'oblio', 'casa', 'busta', 'colpoContato'] },
+                  'sinistra', 'destra', 'coperto', 'porta', 'oblio', 'casa', 'busta', 'colpoContato', 'attira'] },
 
   // Le icone degli stati, sotto ai nemici, sopra ai personaggi e nella legenda. colore: il bordo della targhetta. Quali ci sono in quel momento lo dice stati.js
   stati: {
@@ -684,7 +684,7 @@ const ASPETTO = {
       radunato: { icona: 'raduno', colore: 0x9a5a2a }, spaccato: { icona: 'breccia', colore: 0x4a4f66 },
       ...Object.fromEntries(['Fisico', 'Fuoco', 'Acqua', 'Fulmine', 'Natura'].map(e => ['immune' + e, { icona: 'immune' + e, colore: 0xd8dcea }])), guscio: { icona: 'guscio', colore: 0xa4683a }, legame: { icona: 'legame', colore: 0xe0902a }, preso: { icona: 'preso', colore: 0x9a7ae8 },
     },
-    eroi: Object.fromEntries(Object.entries({ cerone: 'cerone', reati: 'reato', assolto: 'assolto', sconforto: 'sconforto', rialzato: 'rialzato', guardia: 'scudo', copertura: 'tiro', benedetto: 'benedizione', provoca: 'provoca', granito: 'granito', protetto: 'parata', filo: 'filo', schiena: 'schiena', ancora: 'turno', certo: 'stella', fuoriTurno: 'lame', agguato: 'agguato', raffica: 'raffica', vigila: 'cancello', cova: 'cenere', promessa: 'promessa', germogli: 'germogli', tuono: 'fulmine', sovraccarico: 'sovraccarico', impeto: 'stendardo', sfidato: 'sfida', votiva: 'votiva',
+    eroi: Object.fromEntries(Object.entries({ cerone: 'cerone', reati: 'reato', assolto: 'assolto', sconforto: 'sconforto', rialzato: 'rialzato', guardia: 'scudo', copertura: 'tiro', benedetto: 'benedizione', provoca: 'provoca', granito: 'granito', protetto: 'parata', filo: 'filo', schiena: 'schiena', ancora: 'turno', certo: 'stella', fuoriTurno: 'lame', agguato: 'agguato', raffica: 'raffica', vigila: 'cancello', cova: 'cenere', attira: 'attira', unione: 'promessa', germogli: 'germogli', tuono: 'fulmine', sovraccarico: 'sovraccarico', impeto: 'stendardo', sfidato: 'sfida', votiva: 'votiva',
                                               lento: 'lento', scotta: 'scotta', trafitto: 'perfora', conto: 'colpoContato' }).map(([id, icona]) => [id, { icona, conta: ['lento', 'scotta', 'trafitto', 'conto'].includes(id) }])),   // conta: il numero si legge anche quando è 1
     scena: { scudo: { icona: 'barraScudo' }, carte: { icona: 'carteCoperte' }, pubblico: { icona: 'pubblico' } },   // ciò che si vede altrove sullo schermo: solo nella legenda, con le leggi qui sotto
   },
@@ -704,7 +704,7 @@ const ASPETTO = {
     marche: { playstation: /054c|dualshock|dualsense|playstation/i, nintendo: /057e|nintendo|switch|joy-con|pro controller/i },
     levetta: 0.5, ripete: [380, 130], scorre: 6, attesa: 8000, avviso: 6000, quiete: 400,
     // Lo scontro da tastiera: le mosse da sinistra a destra, le ulti a partire da quella di John e Jane, e un tasto per ogni altra azione
-    tastiera: { mosse: '123', ulti: 'qwertyuofghjk', azioni: { ArrowUp: 'su', ArrowDown: 'giu', ArrowLeft: 'sinistra', ArrowRight: 'destra', Enter: 'conferma', ' ': 'conferma', Escape: 'annulla', x: 'veloce', a: 'auto', b: 'buff', d: 'desiderio', p: 'menu', i: 'spiega', l: 'legenda' } },
+    tastiera: { mosse: '123456', ulti: 'qwertyuofghjk', azioni: { ArrowUp: 'su', ArrowDown: 'giu', ArrowLeft: 'sinistra', ArrowRight: 'destra', Enter: 'conferma', ' ': 'conferma', Escape: 'annulla', x: 'veloce', a: 'auto', b: 'buff', d: 'desiderio', p: 'menu', i: 'spiega', l: 'legenda' } },
     // I tasti che su un controller sono un disegno e non una lettera
     segni: { playstation: {
       0: ['#.......#', '##.....##', '.##...##.', '..##.##..', '...###...', '..##.##..', '.##...##.', '##.....##', '#.......#'],

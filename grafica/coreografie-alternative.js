@@ -140,27 +140,40 @@ Object.assign(ULTI, {
       await G.pausa(70);
     },
   },
-  /* Promessa da bambini: la notte del villaggio. Due luci piccole si cercano, si toccano, e da lì parte un filo che lega tutta la squadra */
+  /* Promessa da bambini: la notte del villaggio. Chi esce corre dall'altro, si danno la mano, e quello che è passa in chi resta, una luce alla volta */
   promessa: {
     fondale: G => FONDALI.villaggio(G),
-    async scena({ G, S, tutti: [lui, lei] }) {
-      const amici = eroiIn(S), x = Math.round((lui.x + lei.x) / 2), y = Math.min(lui.petto.y, lei.petto.y) - 46, A = { ...lui.petto }, B = { ...lei.petto };
+    async scena({ G, S, tutti: due, bersagli: [resta] }) {
+      const esce = due.find(a => a !== resta), rosso = due[0] === resta, sua = rosso ? C.rosso : C.blu, altrui = rosso ? C.blu : C.rosso, X = resta.x - 24;
       Effetti.fai('luce');
-      await G.metti('davanti', 620, (g, k) => {
-        for (const [da, c, s] of [[A, C.rosso, 1], [B, C.blu, -1]]) { const q = frena(k), X = tra(da.x, x + s * 7 * (1 - k), q) + Math.sin(k * 9) * 16 * (1 - k) * s, Y = tra(da.y, y, q); Forme.stella(g, X, Y, 15, c, k * 3); Forme.disco(g, X, Y, 5, 0xffffff); }
-      });
-      Effetti.fai('sblocca');
-      S.scossa(3);
-      G.onda(x, y, 90, [0xffffff, 0xffd45a], { dura: 460, spesso: 7, schiaccia: 1 });
-      G.metti('davanti', 1050, (g, k) => { cuore(g, x, y, 24 * comparsa(k, 0.16, 0.82) * (1 + 0.1 * Math.sin(k * 26)), 0xd8432c, 0x3a6fd0); });
-      await G.pausa(150);
-      // Il filo: dal cuore a ognuno, chi più lontano lo riceve dopo
-      amici.forEach((a, i) => {
-        const p = a.petto, colori = i % 2 ? C.blu : C.rosso;
-        G.metti('davanti', 760, (g, k) => { cordone(g, { x, y: y + 12 }, p, 18, Math.min(1, k / 0.34), 6 * (k > 0.75 ? (1 - k) / 0.25 : 1) + 1, colori); }, i * 45);
-        poi(G, S, i * 45 + 260, () => { Effetti.fai('cura'); G.bagliore(p.x, p.y, 26, C.oro, { dura: 300 }); G.onda(a.x, a.y, 40, [0xffffff, colori[1]], { dura: 380, spesso: 5 }); G.pulviscolo(a.x, a.y, { colori: [...colori, 0xffd45a], quanti: 9, alto: 60, dura: 760 }); });
-      });
-      await G.pausa(amici.length * 45 + 420);
+      G.bagliore(esce.x, esce.petto.y, 26, altrui, { dura: 320 }); G.bagliore(resta.x, resta.petto.y, 26, sua, { dura: 320 });
+      await G.pausa(160);
+      await G.corri(esce, X, resta.y, 230, altrui, 18);
+      esce.volta(false); resta.volta(true);
+      const mano = { x: (X + resta.x) / 2, y: resta.petto.y };
+      Effetti.fai('parato');
+      G.bagliore(mano.x, mano.y, 30, C.oro, { dura: 300, punte: 6 });
+      // Il filo che li lega gira attorno a tutti e due, poi il cuore si chiude sopra
+      G.metti('davanti', 900, (g, k) => { for (const [colori, f] of [[C.rosso, 0], [C.blu, Math.PI]]) { const q = Math.min(1, k * 2.2), n = 22, via = k > 0.8 ? (1 - k) / 0.2 : 1; for (let i = 0; i < n * q; i++) { const a = f + i / n * giro * 1.5 + k * 5, h = i / n; Forme.disco(g, mano.x + Math.cos(a) * 34, resta.y - h * 62, (3.5 + Math.sin(a) * 1.5) * via, colori[Math.sin(a) > 0 ? 1 : 0]); } } });
+      G.metti('davanti', 860, (g, k) => cuore(g, mano.x, mano.y - 52, 22 * comparsa(k, 0.18, 0.82) * (1 + 0.12 * Math.sin(k * 24)), 0xd8432c, 0x3a6fd0), 120);
+      await G.pausa(330);
+      // Chi esce diventa luce, dai piedi alla testa, e la luce entra in chi resta
+      Effetti.fai('evoca');
+      const p = { ...esce.petto }, luci = Array.from({ length: 26 }, (_, i) => ({ x: p.x + caso(-12, 12), y: resta.y - i / 26 * 46, da: i / 26 * 0.55, alto: caso(18, 60), s: caso(3, 6), c: altrui[i % 3] }));
+      G.colonna(X, resta.y + 2, 34, altrui, { dura: 420, strato: 'davanti' });
+      poi(G, S, 110, () => esce.sprite.setAlpha(0));
+      await G.metti('davanti', 520, (g, k) => { for (const l of luci) { const q = (k - l.da) / 0.45; if (q <= 0 || q >= 1) continue; const s = spinge(q); Forme.stella(g, tra(l.x, resta.x, s), tra(l.y, resta.petto.y, s) - Math.sin(q * Math.PI) * l.alto, l.s * 1.6, [l.c, 0xffffff], q * 6); } });
+      Effetti.fai('schianto'); Effetti.fai('sblocca');
+      G.negativo(0xffe08a, 0x14163a, 100);
+      S.scossa(9);
+      resta.volta(false); resta.anima('attacco');
+      G.onda(resta.x, resta.y, 150, [0xffffff, sua[1]], { dura: 520, spesso: 12 }); G.onda(resta.x, resta.y, 100, [0xffffff, altrui[1]], { dura: 520, spesso: 10, dopo: 90 });
+      G.sprizza(resta.x, resta.petto.y, { quanti: 34, colori: [...sua, ...altrui, 0xffd45a], forza: 300, dura: 900, misura: 4 });
+      // I colpi che attirerà: una punta a testa, in cerchio attorno a lui
+      const punte = D.ulti.promessa.attira;
+      for (let i = 0; i < punte; i++) G.metti('davanti', 620, (g, k) => { const s = comparsa(k, 0.2, 0.8), a = -Math.PI / 2 + i * giro / punte, x = resta.x + Math.cos(a) * 46, y = resta.petto.y + Math.sin(a) * 36; Forme.lama(g, x, y, x + Math.cos(a) * 20 * s, y + Math.sin(a) * 20 * s, 9 * s, C.oro); }, i * 50);
+      await G.fermo(90);
+      await G.pausa(300);
     },
   },
   /* Vespro: il rosone si accende uno spicchio alla volta, la campana suona, e davanti a ognuno si chiude un disco di luna */

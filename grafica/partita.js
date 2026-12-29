@@ -277,6 +277,7 @@ class Partita {
   dico(testo) { this.detto = testo; this.pannello.disegna(); }
 
   // --- Comandi ---------------------------------------------------------
+  suUnAlleato(id) { const k = mossaDi(id); return k.bersaglio === 'alleato' || !!k.resta; }   // si sceglie un personaggio e non un nemico
   get mioTurno() { return this.stato.fase === 'azione' && !this.occupato && !this.auto; }
   get ulti() { return this.stato.ulti; }      // quella di John e Jane in questa run; i compagni hanno la loro (R.ultiScelta)
   conMira(id) { return R.suUno(this.stato, id); }   // Fuoco incrociato e la Carica di Juan chiedono un bersaglio
@@ -316,7 +317,7 @@ class Partita {
     if (!mossa) return new Map();
     const pena = R.vietata(this.stato, mossa).length ? this.pena(mossa) : [];   // una mossa vietata costa vita a chi la fa: si vede prima di ogni altra cosa
     if (pena.length) return new Map([...R.previstoAlleati(this.stato, mossa).map(x => [x.id, { mirabile: mossaDi(mossa).bersaglio === 'alleato', testo: '' }]), ...pena.map(x => [x.id, { mirabile: false, male: true, testo: this.t('ui.pena', x), breve: `−${x.danno}` }])]);
-    const mirabile = mossaDi(mossa).bersaglio === 'alleato', validi = R.bersagliValidi(this.stato, mossa), schegge = [...R.rimbalzo(this.stato, mossa, validi), ...R.riverberoPrevisto(this.stato, mossa, validi)], paga = R.costoVita(this.stato, mossa);
+    const mirabile = this.suUnAlleato(mossa), validi = R.bersagliValidi(this.stato, mossa), schegge = [...R.rimbalzo(this.stato, mossa, validi), ...R.riverberoPrevisto(this.stato, mossa, validi)], paga = R.costoVita(this.stato, mossa);
     if (schegge.length) return new Map(schegge.map(x => [x.id, { mirabile: false, male: true, testo: this.t('ui.schegge', x) }]));   // il vetro le rimanda a chi colpisce, uno scudo di luce a tutti
     const scotta = !validi.some(n => n.lato === 'nemici' && R.restituisceOra(n)) && 'grafica.pozzo.brucia';   // quel che torna viene solo dalla bruciatura
     const contro = R.controPrevisto(this.stato, mossa, validi), torna = R.ritornoPrevisto(this.stato, mossa, validi);   // chi è in posa risponde a chi lo colpisce; una mossa troppo forte torna in parte indietro
@@ -426,11 +427,11 @@ class Partita {
   prendeTutti(id) { return !!D.skill[id] && R.colpisceTutti(this.stato, id); }
   // Che cosa fare dopo aver scelto una mossa: si rilegge a ogni disegno, perché chi è indicato può cambiare
   invito(id) {
-    const attore = this.stato.attore, { soloSe, bersaglio } = mossaDi(id);
-    const chi = () => (this.scelta === id ? this.indicato() : null), breve = () => (!soloSe && chi() && !this.prendeTutti(id) ? this.t('grafica.scontro.ancora.breve' + (bersaglio === 'alleato' ? 'Alleato' : '') + (this.mirabili().length > 1 ? 'Altri' : ''), { chi: this.nome(chi()) }) : '');
+    const attore = this.stato.attore, { soloSe, resta } = mossaDi(id), alleato = this.suUnAlleato(id);
+    const chi = () => (this.scelta === id ? this.indicato() : null), breve = () => (!soloSe && chi() && !this.prendeTutti(id) ? this.t('grafica.scontro.ancora.breve' + (resta ? 'Resta' : (alleato ? 'Alleato' : '') + (this.mirabili().length > 1 ? 'Altri' : '')), { chi: this.nome(chi()) }) : '');
     return Object.assign(() => {
       const ids = this.scelta === id ? this.mirabili() : [], chi = soloSe ? attore : this.indicato(ids), quanti = ids.length > 1 ? 'Altri' : '';
-      const frase = soloSe ? 'grafica.soloSe' : !chi ? (bersaglio === 'alleato' ? 'ui.scegliAlleato' : 'ui.scegliBersaglio') : this.prendeTutti(id) ? 'grafica.scontro.ancora.tutti' : 'grafica.scontro.ancora.' + (bersaglio === 'alleato' ? 'alleato' : 'nemico') + quanti;
+      const frase = soloSe ? 'grafica.soloSe' : !chi ? (resta ? 'ui.scegliChiResta' : alleato ? 'ui.scegliAlleato' : 'ui.scegliBersaglio') : resta ? 'grafica.scontro.ancora.resta' : this.prendeTutti(id) ? 'grafica.scontro.ancora.tutti' : 'grafica.scontro.ancora.' + (alleato ? 'alleato' : 'nemico') + quanti;
       return this.t(frase, { mossa: this.nomeMossa(id), chi: chi && this.nome(chi) }) + '\n' + this.testoMossa(id);
     }, { breve });                            // breve: dove il messaggio non ci sta tutto
   }
@@ -456,7 +457,7 @@ class Partita {
   toccaUnita(id) { return this.vista.get(id).lato === 'eroi' ? this.toccaEroe(id) : this.toccaNemico(id); }
   toccaEroe(id) {
     if (!this.scelta) return this.esamina(id);
-    if (!this.mioTurno || !['alleato', 'party'].includes(mossaDi(this.scelta).bersaglio)) return;
+    if (!(this.mioTurno || this.staMirando) || (mossaDi(this.scelta).bersaglio !== 'party' && !this.suUnAlleato(this.scelta))) return;
     this.usa(this.scelta, id, 'ui.nonAlleato');
   }
   toccaNemico(id) {
@@ -773,13 +774,30 @@ class Partita {
     return this.stanza.pausa(D.tempi.danno * this.fretta);
   }
   get fretta() { return this.mancano > 0 ? 0.35 : 1; }   // una ulti contro tutti arriva quasi nello stesso momento
-  // Promessa da bambini: chi stava per cadere resta in piedi
-  ev_promessa(ev) {
-    const b = this.attore(ev.id);
-    this.dico(() => this.t('grafica.promessa', { chi: this.nome(ev.id) }));
-    this.stanza.promessa(b);
+  // Promessa da bambini: uno esce, e chi resta ha addosso anche la sua forza
+  async ev_panchina(ev) {
+    if (this.diTurno === ev.id) this.diTurno = ev.resta;
+    this.dico(() => this.t('grafica.panca.esce', { chi: this.nome(ev.id), resta: this.nome(ev.resta) }));
+    const a = this.attore(ev.id);
+    a.sparisci();
+    a.sprite.setAlpha(1);                     // la scena l'ha fatto svanire
     this.pannello.disegna();
-    return this.stanza.pausa(D.tempi.stato);
+  }
+  ev_assorbe(ev) {
+    const a = this.attore(ev.id);
+    this.stanza.promessa(a);
+    this.pannello.numero(a, `+${Math.round(D.ulti.promessa.somma * 100)}%`, ASPETTO.colori.oro);
+    this.pannello.disegna();
+    return this.stanza.pausa(D.tempi.azione);
+  }
+  async ev_rientra(ev) {
+    const a = this.attore(ev.id);
+    a.rialza();
+    a.sprite.setPosition(a.casa.x - 60, a.casa.y);
+    this.pannello.disegna();
+    await a.vai(a.casa.x, a.casa.y, this.stanza.fermi.matches ? 1 : 320);
+    this.stanza.regia.onda(a.casa.x, a.casa.y, 38, ASPETTO.regia.colori.oro, { dura: 420 });
+    return this.sposta(ev, 'grafica.panca.rientra');
   }
   ev_cura(ev) {
     const b = this.attore(ev.id);

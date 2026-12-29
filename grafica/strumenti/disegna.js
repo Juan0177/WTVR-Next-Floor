@@ -3509,6 +3509,8 @@ const ICONE = [
   ['.............', '.............', 'wwwwwwwwwwwww', 'wgwwwwwwwwwgw', 'wwgwwwwwwwgww', 'wwwgwwwwwgwww', 'wwwwgwwwgwwww', 'wwwgwgrgwgwww', 'wwgwwrrrwwgww', 'wgwwwwrwwwwgw', 'wwwwwwwwwwwww', '.............', '.............'],
   /* colpoContato: quattro tacche e una stella, il conto fino al prossimo critico */
   ['.............', 'w..w..w......', 'w..w..w...y..', 'w..w..w...y..', 'w..w..w..yyy.', 'w..w..w.yywyy', 'w..w..w..yyy.', 'w..w..w.yy.yy', 'w..w..w.o...o', 'w..w..w......', 'w..w..w......', 'g..g..g......', '.............'],
+  /* attira: una calamita, i colpi vanno a chi resta con Promessa da bambini */
+  ['.............', '.www.....www.', '.www.....www.', '.rrr.....rrr.', '.rrr.....rrr.', '.rrr.....rrr.', '.rrr.....rrr.', '.rrrr...rrrr.', '..rrrrrrrrr..', '...rrrrrrr...', '....rrrrr....', '.............', '.............'],
 ];
 // Scintille: due lame che si toccano, quando una parata è perfetta. Saldo: tre tagli rossi e la barra finale, quando arriva il conto
 striscia('scintille', 64, 64, [6, 14, 22, 27, 30].map((r, i) => t => {

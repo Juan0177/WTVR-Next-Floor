@@ -87,12 +87,12 @@ class Legenda extends Mattoni {
     this.pulisci();
     this.riquadro = null;                     // quanto spazio prende il foglio: le intenzioni dei nemici si scansano
     const { partita: p } = this.pannello, C = ASPETTO.colori, F = this.scena.formato, A = ASPETTO.legenda, L = F.legenda, [x, y] = L.tasto, { aperta } = this;
-    const uno = !this.occupata && this.pannello.daLeggere?.(), presenti = uno ? [uno] : aperta && !this.occupata ? this.presenti() : [], [px, py, largo, alto] = L.foglio, dentro = largo - A.bordo * 2 - A.icona;
+    const uno = !this.occupata && this.pannello.daLeggere?.(), presenti = uno ? [uno] : aperta && !this.occupata ? this.presenti() : [], [px, cimaFoglio, largo, tutto] = L.foglio, targhe = this.pannello.inVista?.().length || 0, giu = L.inBasso || targhe < 2 ? 0 : (targhe - 1) * PASSO_ETICHETTE, py = cimaFoglio + giu, alto = tutto - giu, dentro = largo - A.bordo * 2 - A.icona;
     if (this.uno !== uno?.id) { this.uno = uno?.id; if (uno) this.pagina = 0; }
     const tutte = uno ? this.vociDi(uno, dentro) : presenti.map(s => this.voce(s, dentro));
     this.pagine = this.impagina(tutte, Math.max(alto - A.bordo * 2, ...tutte.map(v => A.voce(v.righe.length))));   // una voce più lunga di una pagina la allunga: capita solo nel foglio di uno solo
-    // Accanto al pulsante ci sono il favore del pubblico, le leggi o la moneta del Pozzo: lì il nome non ci sta, resta l'icona
-    const nome = R.conPubblico(p.stato) || p.leggi || p.pozzo || p.bivio ? '' : p.t('grafica.legenda.nome'), l = nome ? this.larga(nome) + 27 : A.tasto;
+    // Accanto al pulsante ci sono il favore del pubblico, le leggi, la moneta del Pozzo o le ulti di due compagni: lì il nome non ci sta, resta l'icona. Con due targhe una sotto all'altra il foglio scende
+    const nome = R.conPubblico(p.stato) || p.leggi || p.pozzo || p.bivio || targhe ? '' : p.t('grafica.legenda.nome'), l = nome ? this.larga(nome) + 27 : A.tasto;
     this.scheda(x, y, l, A.tasto, C.scheda, aperta ? C.oro : C.bordo);
     this.icona(x + 5, y + Math.floor((A.tasto - 13) / 2), 'legenda');
     this.testo(x + 22, y + 6, nome, aperta ? C.oro : C.testo);

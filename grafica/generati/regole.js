@@ -2025,7 +2025,7 @@ const TESTI = {
         primavera:   { nome: 'Springtide', testo: 'Heals all for {percento}%, revives the fallen at {percentoRialza}%, once each per fight. Enemies without a trace get a Nature one.' },
         temporale:   { nome: 'Thunderstorm', testo: '{danno} damage to all enemies. Thunderclap recharges.' },
         epidemia:    { nome: 'Outbreak', testo: '{danno} damage and {spore} spores to all enemies.' },
-        carica:      { nome: 'Cavalry Charge', testo: '{danno} damage to one enemy, or to all of them during Round-up. Charges by {mira} whenever anyone targets the enemies; ready at {energia}, stronger up to {massimo}. Then the others deal +{percentoImpeto}%, minus {percentoSpinta}% per action.' },
+        carica:      { nome: 'Cavalry Charge', testo: '{danno} damage to one enemy, all in Round-up. +{mira} each time someone targets enemies, from {energia} to {massimo}. Others +{percentoImpeto}% damage, −{percentoSpinta}% per action.' },
         tramonto: { nome: 'Sundown', testo: '{danno} damage to one enemy, and leaves the Fire trace even after a reaction.' },
         fuocoGreco: { nome: 'Greek Fire', testo: '{danno} damage to all enemies, who then burn for {brucia} at the start of their turn, for {turni} turns.' },
         bonaccia: { nome: 'Dead Calm', testo: '{danno} damage to all enemies, and each loses {percentoStordisce}% of a turn.' },
@@ -2036,10 +2036,10 @@ const TESTI = {
         altaTensione: { nome: 'High Voltage', testo: '{colpi} Thunderclaps ready, all overcharged: +{percentoTuono}% damage. Gives {punti} skill points.' },
         vendemmia: { nome: 'Harvest Night', testo: '{danno} damage to all enemies, plus {ognuna} for each spore on them. Uses up the spores.' },
         linfaRubata: { nome: 'Stolen Sap', testo: '{danno} damage to all enemies. Everyone recovers {percentoRisana}% health.' },
-        mandria: { nome: 'Stampede', testo: '{danno} damage to all enemies. Charges by {mira} whenever anyone targets the enemies; ready at {energia}, stronger up to {massimo}. Then the others deal +{percentoImpeto}%, minus {percentoSpinta}% per action.' },
+        mandria: { nome: 'Stampede', testo: '{danno} damage to all. +{mira} each time someone targets enemies, from {energia} to {massimo}. Others +{percentoImpeto}% damage, −{percentoSpinta}% per action.' },
         nitrito: { nome: 'War Cry', testo: 'All enemies lose {percentoStordisce}% of a turn. Charges by {mira} whenever anyone targets the enemies. Then everyone deals +{percentoImpeto}%, minus {percentoSpinta}% per action.' },
         bancoDiNebbia: { nome: 'Fog Bank', testo: '{marina} then {vera}: {danno} damage in all to every enemy, with a Steam Burst in between. Each loses {percentoStordisce}% of a turn.' },
-        sottoterra: { nome: 'Underground', testo: '{danno} damage and {spore} spores to all enemies, who lose {percentoCorrode}% defense for {turniCorrode} turns. Everyone recovers {percentoTurno}% at the start of their next {turni} turns.' },
+        sottoterra: { nome: 'Underground', testo: '{danno} damage and {spore} spores to all; −{percentoCorrode}% defense for {turniCorrode} turns. The squad recovers {percentoTurno}% a turn, {turni} times.' },
         caricaDelTuono: { nome: 'Thunder Charge', testo: '{danno} damage to all enemies, {colpi} overcharged Thunderclaps ready. Then everyone deals +{percentoImpeto}%, minus {percentoSpinta}% per action.' },
         mareInTempesta: { nome: 'Storm at Sea', testo: '{marina} then {tullio}: {danno} damage in all to every enemy, with a Conduction in between. Everyone gets a shield of {scudo}.' },
         polveriera: { nome: 'Powder Keg', testo: '{nerina} then {vera}: {danno} damage in all to every enemy, plus {ognuna} per spore, which burn away, and a Blaze in between.' },
@@ -2158,7 +2158,7 @@ const TESTI = {
                        testoNodo: 'Each 1% of health you all lose is {perPunto} pure damage to all enemies. From {minimo} up, no limit. Now: {danno}.' },
             bottaERisposta: { nome: 'Tit for Tat', testo: '{colpi} hits, one enemy after the other, healthiest first: {danno} damage each. On a lone enemy they all land. Uses all Sync.' },
             tuttoONiente: { nome: 'All In', testo: '{danno} damage to one enemy, no mark needed. Spends every skill point: {ognuno} damage each. Uses all Sync.' },
-            promessa: { nome: 'Childhood Promise', breve: 'Promise', testo: 'Choose who stays: {lui} or {lei}. The other sits out for {turni} of their turns. Whoever stays adds {percento}% of the other\'s stats, can use their skills too, and draws the next {colpi} single-target hits.' },
+            promessa: { nome: 'Childhood Promise', breve: 'Promise', testo: 'Who stays, {lui} or {lei}? For {turni} turns they gain {percento}% of the other\'s stats and skills, and draw {colpi} single hits. The other sits out.' },
             vespro: { nome: 'Vespers', testo: 'Gives everyone a shield worth {percentoScudo}% of their health.' },
             litania: { nome: 'Litany', testo: 'Blesses the whole party: +{percentoBenedice}% on the next attack skill. Gives {punti} skill points.' },
             pelleDiPietra: { nome: 'Stone Skin', testo: 'Everyone gets Granite: the next hit on each deals {percentoPara}% less, and the rest goes back to whoever struck.' },
@@ -2169,11 +2169,11 @@ const TESTI = {
             terraBruciata: { nome: 'Scorched Earth', testo: 'All enemies get {massimoBraci} embers, and for {turni} of his turns embers don\'t go out.' },
             lamaNelBuio: { nome: 'Blade in the Dark', breve: 'Dark Blade', testo: '{danno} damage to one enemy, with +{percentoCerto}% critical hit chance.' },
             manoLesta: { nome: 'Quick Hands', testo: 'Edge goes up to {filo} and he acts right away.' },
-            santuario: { nome: 'Sanctuary', testo: 'Heals all for {percento}% and revives the fallen at {percentoRialza}%, once each per fight. Everyone gets Granite: the next hit deals {percentoPara}% less and the rest goes back.' },
+            santuario: { nome: 'Sanctuary', testo: 'Heals all for {percento}%, revives at {percentoRialza}%, once each per fight. Granite to all: next hit −{percentoPara}%, the rest goes back.' },
             fuocoSacro: { nome: 'Sacred Fire', testo: '{danno} damage and {braci} embers to all enemies. Everyone recovers {percentoRisana}% health.' },
-            testuggine: { nome: 'Testudo', testo: '{danno} damage to all, and staggers them. {pietra} draws single hits until his turn; {gladiatrice} answers the next {colpi} attacks: {percentoSmorza}% less damage and {risposta} back.' },
+            testuggine: { nome: 'Testudo', testo: '{danno} damage to all, and staggers. {pietra} draws single hits until his turn; {gladiatrice} answers {colpi} attacks: −{percentoSmorza}%, {risposta} back.' },
             fumoECenere: { nome: 'Smoke and Ash', testo: 'All enemies get {braci} embers and lose {percentoStordisce}% of a turn. {assassino}\'s Edge goes up to {filo}, skill points +{punti}.' },
-            danzaDiLame: { nome: 'Blade Dance', testo: '{colpi} hits, one enemy after the other, taking turns: {uno} damage from her, {due} from him, with +{percentoCerto}% critical hit chance. On a lone enemy they all land.' } },
+            danzaDiLame: { nome: 'Blade Dance', testo: '{colpi} hits in turn, from enemy to enemy: {uno} damage her, {due} him, +{percentoCerto}% crit chance. A lone enemy takes them all.' } },
     nemici: {                                 // breve: nome nella barra dei turni sugli schermi stretti
       scheletro: { nome: 'Skeleton', breve: 'Skel.' },
       arciere:   { nome: 'Archer', breve: 'Archer' },
@@ -2777,7 +2777,7 @@ const TESTI = {
       favore: 'Crowd {favore}', favoreParty: 'you deal +{percento}%', favoreNemici: 'enemies deal +{percento}%', annoia: 'Repeated: the crowd gets bored', ovazione: 'Ovation! Points +{punti}, energy +{energia}.', favoreSu: 'The crowd cheers: favor {favore}.', favoreGiu: 'The crowd boos: favor {favore}.', siSfida: '{chi} challenges {bersaglio}.', poi: 'then', protegge: '(protects {chi})',
       ultiPronta: 'Ready', ultiChiesta: 'Pick the target in a moment', ultiPrenotata: '{mossa}: in a moment.', ultiAuto: 'With Auto on, ultimates fire by themselves.',
       scegliMossa: '{chi}: choose a move.', primaMossa: 'First choose a move below, then the enemy.',
-      scegliBersaglio: '{mossa}: choose the enemy to hit.', scegliAlleato: '{mossa}: choose an ally.', nonAlleato: '{mossa}: not on this ally.', nonNemico: '{mossa}: this one is for allies.', nonMarchiato: '{mossa}: this enemy is not marked.', bloccata: '{mossa}: {motivo}.',
+      scegliBersaglio: '{mossa}: choose the enemy to hit.', scegliAlleato: '{mossa}: choose an ally.', scegliChiResta: '{mossa}: choose who stays.', nonAlleato: '{mossa}: not on this ally.', nonNemico: '{mossa}: this one is for allies.', nonMarchiato: '{mossa}: this enemy is not marked.', bloccata: '{mossa}: {motivo}.',
       azione: '{chi}: {mossa}.', azioneSu: '{chi}: {mossa} on {bersagli}.', ulti: '{lui} and {lei}: {mossa} on {bersagli}!', ultiInsieme: '{lui} and {lei}: {mossa}!', ultiInDue: '{uno} and {due}: {mossa}!',
       leggeAdesso: 'In force', leggeDopo: 'Next', nessunaLegge: 'None yet', legge: 'In force: {leggi}.', condanna: '{chi} breaks the law: {leggi}!', appello: 'Appeal granted: this one doesn\'t count.', assoluzione: 'Acquitted! The next attack of each of you deals +{percento}% damage.', vietata: 'Forbidden: {leggi}', vietataPrima: '{mossa} is forbidden ({leggi}): −{danno} health, −{energia} energy and 1 offense. Choose it again to do it anyway.', vietataAppello: '{mossa} is forbidden ({leggi}), but you still have an appeal. Choose it again to do it anyway.', pena: '−{danno}: forbidden', accusa: 'offense +{reati}', perReato: 'worse with offenses', riscrive: 'the next law starts now', puliti: 'Clean rounds {serie}/{massimo}',
       ritorno: 'returns {danno}', restituito: '{chi} throws part of the damage back!', carte: '{chi} turns your cards over and hides the health of {nomi}: turns left, {turni}.', mescola: 'Watch closely: the cards are being shuffled.', scegliCarta: '{chi}: pick a face-down card.',
@@ -2850,7 +2850,7 @@ const TESTI = {
         primavera:   { nome: 'Primavera', testo: 'Cura tutti del {percento}%, rialza i caduti al {percentoRialza}%, una volta a testa per scontro. Chi non ha una traccia ne prende una di Natura.' },
         temporale:   { nome: 'Temporale', testo: '{danno} danni a tutti i nemici. I Tuoni si ricaricano.' },
         epidemia:    { nome: 'Epidemia', testo: '{danno} danni e {spore} spore a tutti i nemici.' },
-        carica:      { nome: 'Carica', testo: '{danno} danni a un nemico, o a tutti durante Raduno. Si carica di {mira} quando qualcuno prende di mira i nemici; parte da {energia} e cresce fino a {massimo}. Poi gli altri fanno +{percentoImpeto}% danni, meno {percentoSpinta}% ad azione.' },
+        carica:      { nome: 'Carica', testo: '{danno} danni a un nemico, a tutti in Raduno. +{mira} quando si mira ai nemici, da {energia} a {massimo}. Gli altri +{percentoImpeto}% danni, −{percentoSpinta}% ad azione.' },
         tramonto: { nome: 'Tramonto', testo: '{danno} danni a un nemico, e lascia la traccia di Fuoco anche dopo una reazione.' },
         fuocoGreco: { nome: 'Fuoco greco', testo: '{danno} danni a tutti i nemici, che poi bruciano per {brucia} a inizio turno, per {turni} turni.' },
         bonaccia: { nome: 'Bonaccia', testo: '{danno} danni a tutti i nemici, e ognuno perde il {percentoStordisce}% di un turno.' },
@@ -2861,10 +2861,10 @@ const TESTI = {
         altaTensione: { nome: 'Alta tensione', testo: '{colpi} Tuoni pronti, tutti sovraccarichi: +{percentoTuono}% danni. Dà {punti} punti abilità.' },
         vendemmia: { nome: 'Vendemmia', testo: '{danno} danni a tutti i nemici, più {ognuna} per ogni spora che hanno addosso. Consuma le spore.' },
         linfaRubata: { nome: 'Linfa rubata', testo: '{danno} danni a tutti i nemici. Tutti recuperano il {percentoRisana}% della vita.' },
-        mandria: { nome: 'Mandria', testo: '{danno} danni a tutti i nemici. Si carica di {mira} quando qualcuno prende di mira i nemici; parte da {energia} e cresce fino a {massimo}. Poi gli altri fanno +{percentoImpeto}% danni, meno {percentoSpinta}% ad azione.' },
+        mandria: { nome: 'Mandria', testo: '{danno} danni a tutti. +{mira} quando si mira ai nemici, da {energia} a {massimo}. Gli altri +{percentoImpeto}% danni, −{percentoSpinta}% ad azione.' },
         nitrito: { nome: 'Nitrito', testo: 'Tutti i nemici perdono il {percentoStordisce}% di un turno. Si carica di {mira} quando qualcuno prende di mira i nemici. Poi tutti fanno +{percentoImpeto}% danni, meno {percentoSpinta}% ad azione.' },
         bancoDiNebbia: { nome: 'Banco di nebbia', testo: 'Prima {marina}, poi {vera}: {danno} danni in tutto a ogni nemico, con in mezzo un Vapore. Ognuno perde il {percentoStordisce}% di un turno.' },
-        sottoterra: { nome: 'Sottoterra', testo: '{danno} danni e {spore} spore a tutti i nemici, che perdono il {percentoCorrode}% di difesa per {turniCorrode} turni. Tutti recuperano il {percentoTurno}% all\'inizio dei prossimi {turni} turni.' },
+        sottoterra: { nome: 'Sottoterra', testo: '{danno} danni e {spore} spore a tutti; −{percentoCorrode}% di difesa per {turniCorrode} turni. La squadra recupera il {percentoTurno}% a turno, {turni} volte.' },
         caricaDelTuono: { nome: 'Carica del tuono', testo: '{danno} danni a tutti i nemici e {colpi} Tuoni pronti, sovraccarichi. Poi tutti fanno +{percentoImpeto}% danni, meno {percentoSpinta}% ad azione.' },
         mareInTempesta: { nome: 'Mare in tempesta', testo: 'Prima {marina}, poi {tullio}: {danno} danni in tutto a ogni nemico, con in mezzo una Conduzione. Tutti ricevono uno scudo di {scudo}.' },
         polveriera: { nome: 'Polveriera', testo: 'Prima {nerina}, poi {vera}: {danno} danni in tutto a ogni nemico, più {ognuna} per ogni spora, che si consuma, e in mezzo un Rogo.' },
@@ -2982,7 +2982,7 @@ const TESTI = {
                        testoNodo: 'Ogni 1% di vita persa dalla squadra vale {perPunto} danni puri a tutti i nemici. Da {minimo} in su. Adesso: {danno}.' },
             bottaERisposta: { nome: 'Botta e risposta', testo: '{colpi} colpi, un nemico dopo l\'altro dal più sano: {danno} danni ognuno. Se è solo li prende tutti. Consuma tutta l\'Intesa.' },
             tuttoONiente: { nome: 'Tutto o niente', testo: '{danno} danni a un nemico, senza marchio. Spende tutti i punti abilità: {ognuno} danni ognuno. Consuma tutta l\'Intesa.' },
-            promessa: { nome: 'Promessa da bambini', breve: 'Promessa', testo: 'Scegli chi resta tra {lui} e {lei}. L\'altro va in panchina per {turni} turni di chi resta, che si prende il {percento}% delle sue statistiche, può usare anche le sue mosse e attira i prossimi {colpi} colpi a bersaglio singolo.' },
+            promessa: { nome: 'Promessa da bambini', breve: 'Promessa', testo: 'Chi resta, {lui} o {lei}? Per {turni} turni prende il {percento}% delle statistiche dell\'altro e le sue mosse, e attira {colpi} colpi singoli. L\'altro va in panchina.' },
             vespro: { nome: 'Vespro', testo: 'Dà a tutti uno scudo pari al {percentoScudo}% della loro vita.' },
             litania: { nome: 'Litania', testo: 'Benedice tutta la squadra: +{percentoBenedice}% alla prossima mossa d\'attacco. Dà {punti} punti abilità.' },
             pelleDiPietra: { nome: 'Pelle di pietra', testo: 'Tutti ricevono Granito: il prossimo colpo su ognuno fa il {percentoPara}% in meno, e quella parte torna a chi l\'ha dato.' },
@@ -2993,11 +2993,11 @@ const TESTI = {
             terraBruciata: { nome: 'Terra bruciata', testo: 'Tutti i nemici arrivano a {massimoBraci} braci, e per {turni} suoi turni le braci non si spengono.' },
             lamaNelBuio: { nome: 'Lama nel buio', breve: 'Lama', testo: '{danno} danni a un nemico, con +{percentoCerto}% di critico.' },
             manoLesta: { nome: 'Mano lesta', testo: 'Il Filo arriva a {filo} e agisce subito.' },
-            santuario: { nome: 'Santuario', testo: 'Cura tutti del {percento}% e rialza i caduti al {percentoRialza}%, una volta a testa per scontro. Dà Granito a tutti: il prossimo colpo fa il {percentoPara}% in meno e il resto torna indietro.' },
+            santuario: { nome: 'Santuario', testo: 'Cura tutti del {percento}%, rialza al {percentoRialza}%, una volta a testa per scontro. Granito a tutti: prossimo colpo −{percentoPara}%, il resto torna.' },
             fuocoSacro: { nome: 'Fuoco sacro', testo: '{danno} danni e {braci} braci a tutti i nemici. Tutti recuperano il {percentoRisana}% della vita.' },
-            testuggine: { nome: 'Testuggine', testo: '{danno} danni a tutti, e li sbilancia. {pietra} attira i colpi singoli fino al suo turno; {gladiatrice} risponde ai prossimi {colpi} attacchi: {percentoSmorza}% di danni in meno e {risposta} indietro.' },
+            testuggine: { nome: 'Testuggine', testo: '{danno} danni a tutti, e sbilancia. {pietra} attira i colpi singoli fino al suo turno; {gladiatrice} risponde a {colpi} attacchi: −{percentoSmorza}%, {risposta} indietro.' },
             fumoECenere: { nome: 'Fumo e cenere', testo: 'Tutti i nemici prendono {braci} braci e perdono il {percentoStordisce}% di un turno. Il Filo di {assassino} arriva a {filo}, punti abilità +{punti}.' },
-            danzaDiLame: { nome: 'Danza di lame', testo: '{colpi} colpi, un nemico dopo l\'altro, uno a testa: {uno} danni lei, {due} lui, con +{percentoCerto}% di critico. Se il nemico è solo li prende tutti.' } },
+            danzaDiLame: { nome: 'Danza di lame', testo: '{colpi} colpi, uno a testa, da un nemico all\'altro: {uno} danni lei, {due} lui, +{percentoCerto}% di critico. Un nemico solo li prende tutti.' } },
     nemici: {
       scheletro: { nome: 'Scheletro', breve: 'Schel.' },
       arciere:   { nome: 'Arciere', breve: 'Arciere' },
@@ -3600,7 +3600,7 @@ const TESTI = {
       favore: 'Pubblico {favore}', favoreParty: 'voi fate +{percento}%', favoreNemici: 'i nemici fanno +{percento}%', annoia: 'Ripetuta: il pubblico si annoia', ovazione: 'Ovazione! Punti +{punti}, energia +{energia}.', favoreSu: 'Il pubblico esulta: favore {favore}.', favoreGiu: 'Il pubblico fischia: favore {favore}.', siSfida: '{chi} sfida {bersaglio}.', poi: 'poi', protegge: '(protegge {chi})',
       ultiPronta: 'Carica', ultiChiesta: 'Tra un attimo scegli il bersaglio', ultiPrenotata: '{mossa}: tra un attimo.', ultiAuto: 'Con Auto attivo le ulti partono da sole.',
       scegliMossa: 'Tocca a {chi}: scegli una mossa.', primaMossa: 'Prima scegli una mossa qui sotto, poi il nemico.',
-      scegliBersaglio: '{mossa}: scegli il nemico da colpire.', scegliAlleato: '{mossa}: scegli un alleato.', nonAlleato: '{mossa}: non su questo alleato.', nonNemico: '{mossa}: questa mossa è per gli alleati.', nonMarchiato: '{mossa}: questo nemico non è marchiato.', bloccata: '{mossa}: {motivo}.',
+      scegliBersaglio: '{mossa}: scegli il nemico da colpire.', scegliAlleato: '{mossa}: scegli un alleato.', scegliChiResta: '{mossa}: scegli chi resta.', nonAlleato: '{mossa}: non su questo alleato.', nonNemico: '{mossa}: questa mossa è per gli alleati.', nonMarchiato: '{mossa}: questo nemico non è marchiato.', bloccata: '{mossa}: {motivo}.',
       azione: '{chi}: {mossa}.', azioneSu: '{chi}: {mossa} su {bersagli}.', ulti: '{lui} e {lei}: {mossa} su {bersagli}!', ultiInsieme: '{lui} e {lei}: {mossa}!', ultiInDue: '{uno} e {due}: {mossa}!',
       leggeAdesso: 'In vigore', leggeDopo: 'Prossima', nessunaLegge: 'Ancora nessuna', legge: 'In vigore: {leggi}.', condanna: '{chi} infrange la legge: {leggi}!', appello: 'Appello accolto: questa volta non conta.', assoluzione: 'Assolti! Il prossimo attacco di ognuno fa +{percento}% danni.', vietata: 'Vietata: {leggi}', vietataPrima: '{mossa} è vietata ({leggi}): −{danno} vita, −{energia} energia e 1 reato. Sceglila di nuovo per farla lo stesso.', vietataAppello: '{mossa} è vietata ({leggi}), ma avete ancora un appello. Sceglila di nuovo per farla lo stesso.', pena: '−{danno}: vietata', accusa: 'reati +{reati}', perReato: 'peggio con i reati', riscrive: 'la prossima legge vale subito', puliti: 'Round puliti {serie}/{massimo}',
       ritorno: 'torna: {danno}', restituito: '{chi} restituisce una parte dei danni!', carte: '{chi} gira le vostre carte e nasconde la vita di {nomi}: turni rimasti, {turni}.', mescola: 'Occhio alle carte: si mescolano.', scegliCarta: 'Tocca a {chi}: scegli una carta coperta.',
@@ -4374,7 +4374,7 @@ function creaRegole(DATI) {
   const NEL_TEMPO = ['ferita', 'fuoco', 'braci', 'rogo', 'spore', 'germogli'];
   const contoNuovo = s => ({ scontro: s.scontro || 0, eroi: {}, attacco: null, forte: null, messi: {}, roccia: [], colpito: null });
   function conta(s, eventi) {
-    const c = s.conto ||= contoNuovo(s), diSquadra = id => s.eroi.some(e => e.id === id);
+    const c = s.conto ||= contoNuovo(s), diSquadra = id => tutti(s).some(e => e.id === id);   // tutte e due le squadre: il colpo che finisce una metà si legge quando gioca già l'altra
     const voce = id => (c.eroi[id] ||= { danni: 0, cure: 0, subiti: 0 }), dividi = (chi, campo, quanto) => { for (const id of chi) voce(id)[campo] += quanto / chi.length; };
     const apre = (tipo, da, id = null) => { c.attacco = { tipo, da: da.filter(diSquadra), id, totale: 0 }; };
     for (const ev of eventi) {
@@ -5525,9 +5525,8 @@ function creaRegole(DATI) {
     const k = conNodi(s, idSkill);
     if (k.curaParte) return bersagliValidi(s, idSkill).map(e => ({ id: e.id, ...esitoCura(s, e, curaDi(s, k, e)) }));
     if (k.scudoParte) return bersagliValidi(s, idSkill).map(e => ({ id: e.id, cura: 0, scudo: Math.max(0, scudoDi(s, k, e) - e.scudo) }));
-    if (k.curaCoppia) return vivi(coppia(s)).map(e => ({ id: e.id, cura: Math.min(e.pvMax - e.pv, Math.round(e.pvMax * k.curaCoppia)), scudo: 0 }));
     if (k.benediceTutti) return bersagliValidi(s, idSkill).map(e => ({ id: e.id, percento: Math.round(benedice(s) * 100) }));
-    if (k.soloSe || k.copre) return bersagliValidi(s, idSkill).map(e => ({ id: e.id, cura: 0, scudo: 0 }));
+    if (k.soloSe || k.copre || k.resta) return bersagliValidi(s, idSkill).map(e => ({ id: e.id, cura: 0, scudo: 0 }));
     if (k.benedice) return bersagliValidi(s, idSkill).map(e => ({ id: e.id, percento: Math.round(benedice(s) * 100) }));
     if (k.rimargina) return bersagliValidi(s, idSkill).map(e => ({ id: e.id, cura: Math.min(e.pvMax - e.pv, accolta(e, quantoRimargina(s, e, idSkill))), scudo: 0 }));
     if (!k.cura) return [];
@@ -6098,7 +6097,6 @@ function creaRegole(DATI) {
     }
     if (k.difesa) for (const e of bersagli) cambia(ev, e, { schiena: k.difesa });
     if (k.subito) subitoA(s, ev, bersagli);
-    if (k.curaCoppia) for (const e of bersagli) cura(ev, e, Math.round(e.pvMax * k.curaCoppia));
     if (k.resta) unisce(s, ev, bersagli[0], coppia(s).find(e => e !== bersagli[0]), k);
     if (k.subito && haNodo(s, 'ultiCritica')) for (const e of vivi(coppia(s))) cambia(ev, e, { certo: 1 });   // non colpisce: vale il prossimo colpo di ognuno
     bigBang(s, ev);
