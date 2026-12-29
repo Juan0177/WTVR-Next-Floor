@@ -452,18 +452,19 @@ const DATI = {
                  fase2: { soglia: 0.5, velocita: 108, difesa: 0.6, resiste: { acqua: 0.25, fuoco: -0.5 }, schema: ['richiamaSpaventapasseri', 'gelata', 'prendeDue', 'rialzaSe', 'carica', 'potatura'] } },
 
     // Il Pozzo. Come nel Giardino: molta difesa e un elemento che teme per la gilda, il contrario per la squadra della storia.
+    // Secchio, Rospo, Annegato e Anguilla hanno più barre di vita, come i capi: ognuna ricomincia piena e con lo scudo
     // facce: difesa e resistenze di ogni barra di vita, a giro. Con due squadre ogni barra della Custode è una metà del piano
-    secchio:   { vita: 342000, attacco: 2430, velocita: 88, difesa: 0.7, resiste: { acqua: 0.25, fulmine: -0.5 }, mira: 'caso', colore: '#8a7a5c', cupola: 210000, riverbero: 0.15,
+    secchio:   { vita: 169000, attacco: 2360, velocita: 88, difesa: 0.7, resiste: { acqua: 0.25, fulmine: -0.5 }, mira: 'caso', colore: '#8a7a5c', cupola: 143000, riverbero: 0.15, barre: 2,
                  schema: ['spruzzo', 'attacco'] },
     corda:     { vita: 341000, attacco: 2540, velocita: 118, resiste: { acqua: 0.5, natura: 0.5, fuoco: -0.5 }, mira: 'healer', colore: '#b0905a', cupola: 234000, riverbero: 0.15,
                  schema: ['stretta', 'attacco'] },
-    rospo:     { vita: 388000, attacco: 2020, velocita: 100, difesa: 0.3, resiste: { natura: 0.5, fulmine: -0.5 }, mira: 'ferito', colore: '#5f7f3f', cupola: 225000, riverbero: 0.15,
+    rospo:     { vita: 192000, attacco: 1960, velocita: 100, difesa: 0.3, resiste: { natura: 0.5, fulmine: -0.5 }, mira: 'ferito', colore: '#5f7f3f', cupola: 153000, riverbero: 0.15, barre: 2,
                  schema: ['lingua', 'attacco'] },
-    annegato:  { indole: 'oscuro', vita: 281000, attacco: 1480, velocita: 90, difesa: 0.7, resiste: { acqua: 0.25, natura: -0.5 }, mira: 'caso', colore: '#4f7f8f', cupola: 203000, riverbero: 0.15,
+    annegato:  { indole: 'oscuro', vita: 112000, attacco: 1480, velocita: 90, difesa: 0.7, resiste: { acqua: 0.25, natura: -0.5 }, mira: 'caso', colore: '#4f7f8f', cupola: 142000, riverbero: 0.15, barre: 3,
                  schema: ['carica', 'colpoCaricato'] },
     monetine:  { vita: 302000, attacco: 1890, velocita: 125, resiste: { fulmine: 0.5, fuoco: 0.5, natura: -0.5 }, mira: 'caso', colore: '#d0a030', cupola: 225000, riverbero: 0.15,
                  schema: ['monetaRovente', 'attacco'] },
-    anguilla:  { vita: 339000, attacco: 1710, velocita: 112, difesa: 0.3, resiste: { fulmine: 0.5, fuoco: -0.5 }, mira: 'ferito', colore: '#3f5f8f', cupola: 232000, riverbero: 0.15,
+    anguilla:  { vita: 186000, attacco: 1710, velocita: 112, difesa: 0.3, resiste: { fulmine: 0.5, fuoco: -0.5 }, mira: 'ferito', colore: '#3f5f8f', cupola: 186000, riverbero: 0.15, barre: 2,
                  schema: ['attacco', 'morsoCieco'] },
     verricello: { vita: 3912000, attacco: 2680, velocita: 108, difesa: 0.7, resiste: { acqua: 0.25, fulmine: -0.5 }, mira: 'caso', colore: '#7a5a3c', cupola: 490000, riverbero: 0.15, rinasce: 'una', link: true, barre: 2,
                  schema: ['gancio', 'strattone', 'prende', 'spruzzo'], atti: [['gancio', 'strattone', 'prende', 'spruzzo'], ['leonessePozzo', 'strattone', 'carica', 'falciata', 'prende', 'gancio']], capo: true },
@@ -2163,7 +2164,7 @@ const DATI = {
   },
 
   // Da alzare quando cambia la forma del salvataggio, aggiungendo il passaggio in "conversioni" (nelle REGOLE)
-  versioneSalvataggio: 48,
+  versioneSalvataggio: 49,
 
   // Tempi delle animazioni in millisecondi (con x2 si dimezzano)
   tempi: { turno: 260, azione: 420, danno: 380, stato: 200, spostamento: 520, morte: 320, autoPausa: 350, moltiplicatoreVeloce: 2 },
@@ -8529,6 +8530,7 @@ function creaRegole(DATI) {
     45: v => v,                               // anche la 46: con Promessa da bambini l'altro torna in panchina
     46: v => ({ ...v, equip: { ...v.equip, prefica: nuoviProgressi().equip.prefica } }),   // la 47 aggiunge la Prefica
     47: v => ({ ...v, inRosso: false }),      // la 48 aggiunge Conto in rosso, del fabbro
+    48: v => v,                               // la 49 dà più barre di vita ai nemici del Pozzo
   };
   // Con i costi della 41: chi aveva più energia di quella che serve adesso tiene quella che serve
   const caricheNuove = (nodi, { ulti, energia, energie, proprie }) => ({ energia: Math.min(energia, D.ulti[ulti]?.energia ?? 0),
@@ -8648,6 +8650,7 @@ function creaRegole(DATI) {
       const eroi = l => l.map(e => ({ inRosso: 0, ...e, basi: { inRosso: 0, ...e.basi } })), altra = x => x && { ...x, altra: { ...x.altra, eroi: eroi(x.altra.eroi) } };
       return { ...s, eroi: eroi(s.eroi), ...(s.schiera && { schiera: altra(s.schiera) }), stampede: altra(s.stampede), dimenticati: s.dimenticati.map(x => (x.eroe ? { ...x, eroe: eroi([x.eroe])[0] } : x)) };
     },
+    48: s => ({ ...s, nemici: s.nemici.map(n => (['secchio', 'rospo', 'annegato', 'anguilla'].includes(n.tipo) ? { ...n, barra: D.nemici[n.tipo].barre } : n)) }),   // chi era già in campo aveva tutta la vita in una barra sola: è all'ultima
   };
   // Restituisce { progressi, altro, run }, oppure null se il testo è rovinato o di una versione sconosciuta.
   // run è la run in corso, o null se non c'è o non si può riprendere: i progressi restano validi.
