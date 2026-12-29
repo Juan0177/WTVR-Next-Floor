@@ -355,18 +355,37 @@ function gamba(t, anca, piede, s, davanti) {
   });
 }
 
+// Il Pozzo. Una moneta [oro, ombra, luce], con il segno in mezzo; e le gocce, che cadono sempre dritte, comunque sia girata l'arma
+function moneta(p, x, y, r, [oro, ombra, luce]) {
+  p.ellisse(x, y, r, r, ombra); p.ellisse(x - 0.4, y - 0.4, r - 0.6, r - 0.6, oro);
+  p.rett(x - r / 2, y - r + 1, r, 1, luce); p.rett(x - r + 1, y - r / 2, 1, r, luce); p.rett(x, y - r / 2 + 0.5, 1, r - 0.5, ombra);
+}
+const gocce = (p, punti, { gocce: c, lato = LATO, dx = 0 }) => { for (const [x, y] of punti) if (y < TERRA - 1 && x < lato - dx - 2) { p.rett(x, y, 1, 1, '#ffffff'); p.rett(x, y + 1, 1, 2, c); } };
 // cuore: una riga al centro della lama; larga: 3 se non c'è; pomo: la punta del manico; disco: un tondo al posto dell'elsa dritta; denti: tacche sul filo
+// acqua: la lama è una colonna d'acqua che ondeggia, con questa spuma; soldo: la lama è una moneta affilata; moneta: al posto dell'elsa; gocce: cadono dalla lama
 function spada(t, mano, gradi, s) {
   const r = gradi * Math.PI / 180, dx = Math.cos(r), dy = -Math.sin(r), [x, y] = mano, lunga = s.lungaLama || 16, guardia = s.guardia || s.cinta || s.lamaOmbra;
+  const P = (d, f = 0) => [x + dx * d - dy * f, y + dy * d + dx * f];
+  if (s.gocce) t.pezzo(NERO, p => gocce(p, (lunga > 12 ? [8, 14] : [9]).map((d, i) => [P(d)[0], P(d)[1] + 4 + i * 2]), s));
   t.pezzo(NERO, p => {
     p.linea(x - dx * 3, y - dy * 3, x, y, '#6b4428', 2);
-    p.linea(x + dx * 3, y + dy * 3, x + dx * lunga, y + dy * lunga, s.lama, s.larga || 3);
-    p.linea(x + dx * 3 - dy, y + dy * 3 + dx, x + dx * (lunga - 2) - dy, y + dy * (lunga - 2) + dx, s.lamaOmbra, 1);
-    if (s.cuore) p.linea(x + dx * 4, y + dy * 4, x + dx * (lunga - 3), y + dy * (lunga - 3), s.cuore, 1);
+    if (s.acqua) {
+      const onda = d => Math.sin(d * 0.62) * 1.1, lati = [3, 5, 7, 9, 11, 13, 15], l = d => d > 13 ? 1.6 : 2.4;
+      p.poligono([...lati.map(d => P(d, onda(d) - l(d))), P(17, -0.5), ...lati.slice().reverse().map(d => P(d, onda(d) + l(d)))], s.lama);
+      lati.slice(1).forEach((d, i) => p.linea(...P(lati[i], onda(lati[i]) + 1.6), ...P(d, onda(d) + 1.4), s.lamaOmbra));
+      lati.slice(1).forEach((d, i) => p.linea(...P(lati[i], onda(lati[i]) - 0.8), ...P(d, onda(d) - 0.8), s.cuore));
+      for (const d of [15, 16.5]) p.rett(P(d, -0.5)[0] - 0.5, P(d, -0.5)[1] - 0.5, 2, 2, s.acqua);
+    } else p.linea(x + dx * 3, y + dy * 3, x + dx * lunga, y + dy * lunga, s.lama, s.larga || 3);
+    if (!s.acqua) p.linea(x + dx * 3 - dy, y + dy * 3 + dx, x + dx * (lunga - 2) - dy, y + dy * (lunga - 2) + dx, s.lamaOmbra, 1);
+    if (s.cuore && !s.acqua) p.linea(x + dx * 4, y + dy * 4, x + dx * (lunga - 3), y + dy * (lunga - 3), s.cuore, 1);
     if (s.denti) for (const d of [7, 10, 13]) p.punto(x + dx * d + dy * 2, y + dy * d - dx * 2, s.denti);
     p.linea(x + dx * 2 - dy * 3, y + dy * 2 + dx * 3, x + dx * 2 + dy * 3, y + dy * 2 - dx * 3, guardia, 2);
     if (s.disco) { p.ellisse(x + dx * 3, y + dy * 3, 3, 3, guardia); p.rett(x + dx * 3, y + dy * 3, 1, 1, s.disco); }
+    if (s.moneta) moneta(p, ...P(lunga < 14 ? 5 : 3), 3.2, s.moneta);
     if (s.pomo) p.rett(x - dx * 4 - 0.5, y - dy * 4 - 0.5, 2, 2, s.pomo);
+  });
+  if (s.soldo) t.pezzo(NERO, p => {           // tonda, con il filo chiaro dalla parte che taglia
+    p.ellisse(...P(11), 5.5, 5.5, s.lama); moneta(p, ...P(10.4), 4.3, s.soldo);
   });
 }
 
@@ -374,6 +393,7 @@ function spada(t, mano, gradi, s) {
 function asta(t, mano, gradi, s, acceso) {
   const r = gradi * Math.PI / 180, dx = Math.cos(r), dy = -Math.sin(r), [x, y] = mano, mazza = ['mazza', 'mannaia', 'martelletto'].includes(s.arma), cima = mazza ? 13 : s.arma === 'canna' || s.arma === 'soffio' ? 10 : 15;
   const P = (d, f = 0) => [x + dx * d - dy * f, y + dy * d + dx * f];
+  if (s.gocce) t.pezzo(NERO, p => gocce(p, s.arma === 'pala' ? [[P(15, 4)[0], P(15, 4)[1] + 4], [P(20)[0], P(20)[1] + 5]] : [[P(cima - 3, -4)[0], P(cima - 3)[1] + 3], [P(cima - 3, 4)[0], P(cima - 3)[1] + 5]], s));
   t.pezzo(NERO, p => {
     p.linea(...P(mazza ? -4 : -13), ...P(cima), s.legno, mazza ? 3 : 2);
     if (s.arma === 'mannaia') {                // la lama larga quasi quanto chi la porta, con il foro per appenderla
@@ -396,6 +416,13 @@ function asta(t, mano, gradi, s, acceso) {
       p.linea(...P(13, -3), ...P(18, -3), s.ferroLuce, 1);
       if (s.filo) { p.linea(...P(19, -4), ...P(22, 0), s.filo, 1); p.linea(...P(22, 0), ...P(19, 4), s.filo, 1); }
       if (s.anello) p.linea(...P(10, -2), ...P(10, 2), s.anello, 2);
+      if (s.moneta) moneta(p, ...P(8), 3.2, s.moneta);
+      if (s.mota) {                           // un mucchio di mota che cola dai bordi, con un soldo rimasto dentro
+        const [c, ombra, luce, soldo] = s.mota;
+        for (const [d, f, r] of [[13, -4, 2.6], [13, 3, 2.6], [16, 0, 4], [18, -2, 2.6]]) p.ellisse(...P(d, f), r, r, c);
+        for (const [d, h] of [[12, 7], [15, 9], [18, 6]]) { const [a, b] = P(d); p.rett(a, b, 2, h, c); p.rett(a, b + h - 1, 2, 1, ombra); }
+        p.linea(...P(13, -5), ...P(19, -4), luce); p.linea(...P(13, 5), ...P(17, 4), ombra); const [a, b] = P(17, -1); p.rett(a - 1, b - 1, 3, 3, soldo[0]); p.rett(a - 1, b - 1, 2, 1, soldo[2]);
+      }
       if (acceso !== false) for (const [d, f, c] of [[14, 1, '#d9542b'], [17, -1, '#ff9a3c'], [16, 2, '#ffe08a'], [19, 1, '#d9542b']]) { const [a, b] = P(d, f); p.rett(a - 1, b - 1, acceso ? 3 : 2, acceso ? 3 : 2, c); }
     } else if (s.arma === 'tridente') {
       p.linea(...P(13, -4), ...P(13, 4), s.ferro, 2);
@@ -483,14 +510,17 @@ function asta(t, mano, gradi, s, acceso) {
     } else {
       p.linea(...P(12, -3), ...P(12, 3), s.cinta, 1);
       if (s.anello) { p.linea(...P(cima - 3, -3), ...P(cima - 3, 3), s.anello, 2); for (const f of [-4, 4]) p.linea(...P(cima - 3, f), ...P(cima + (s.corna || 0), f), s.anello, 1); }
-      p.ellisse(...P(cima + 2), acceso ? 5 : 3, acceso ? 5 : 3, s.globo);
-      p.ellisse(...P(cima + 2), acceso ? 3 : 1, acceso ? 3 : 1, s.globoLuce);
+      if (s.goccia) { const [a, b] = P(cima + 2), r = acceso ? 4 : 3; p.poligono([[a - r, b], [a, b - r - 4], [a + r, b]], s.globo); }   // il globo è una goccia
+      const grande = s.goccia ? 4 : 5;
+      p.ellisse(...P(cima + 2), acceso ? grande : 3, acceso ? grande : 3, s.globo);
+      p.ellisse(...P(cima + 2), acceso ? grande - 2 : 1, acceso ? grande - 2 : 1, s.globoLuce);
     }
   });
 }
 
 function arco(t, mano, corda, conFreccia, s) {
   const [x, y] = mano, a = 11, tira = x - 3 - corda;
+  if (s.gocce) t.pezzo(NERO, p => gocce(p, [[x - 3, y + a + 3], [x + 2, y + 10]], s));
   t.pezzo(NERO, p => {
     for (let j = -a; j <= a; j++) {
       const curva = Math.round(5 * (1 - (j / a) ** 2)) - 3 - Math.round(corda / 5 * Math.abs(j) / a);
@@ -499,8 +529,12 @@ function arco(t, mano, corda, conFreccia, s) {
     }
     if (s.impugnatura) p.rett(x + 2, y - 3, 2, 7, s.impugnatura);
     if (s.punte) for (const j of [-a, a]) p.rett(x - 4 - Math.round(corda / 5), y + j, 2, 1, s.punte);
+    if (s.moneta) moneta(p, x + 3.5, y, 3.2, s.moneta);
   });
+  // carrucole [ferro, ombra, perno]: una ruota per capo, con la fune che ci passa sopra
+  if (s.carrucole) t.pezzo(NERO, p => { const [ferro, ombra, perno] = s.carrucole; for (const j of [-a - 1, a + 1]) { const X = x - 3 - Math.round(corda / 5), Y = y + j; p.ellisse(X, Y, 3.4, 3.4, ombra); p.ellisse(X, Y, 2.4, 2.4, ferro); p.rett(X, Y, 1, 1, perno); } });
   const punta = x - 3 - Math.round(corda / 5);
+  if (s.fune) { t.linea(punta - 1, y - a, tira - 1, y, s.fune); t.linea(tira - 1, y, punta - 1, y + a, s.fune); }   // la corda è grossa, a due capi
   t.linea(punta, y - a, tira, y, s.corda || '#e8e4d8');
   t.linea(tira, y, punta, y + a, s.corda || '#e8e4d8');
   if (conFreccia) {
@@ -859,16 +893,17 @@ function giostra(t, mano, gradi, s) {
   });
 }
 // Uno spallaccio tondo sopra al braccio
-function spallaccio(t, [x, y], [colore, ombra, luce, r]) {
-  t.pezzo(NERO, p => { p.ellisse(x, y, r, r - 0.5, colore); p.rett(x - r + 1, y + 1, r * 2 - 1, 1, ombra); p.rett(x - 1, y - r + 1, 2, 1, luce); });
+function spallaccio(t, [x, y], [colore, ombra, luce, r, soldo]) {
+  t.pezzo(NERO, p => { p.ellisse(x, y, r, r - 0.5, colore); p.rett(x - r + 1, y + 1, r * 2 - 1, 1, ombra); p.rett(x - 1, y - r + 1, 2, 1, luce); if (soldo) { p.rett(x - 1, y - 1, 3, 3, soldo[0]); p.rett(x - 1, y - 1, 2, 1, soldo[2]); p.rett(x + 1, y + 1, 1, 1, soldo[1]); } });
 }
 // Ferro sulle nocche, sopra al pugno di pietra
-function nocche(t, [x, y], [colore, ombra, luce, tutto]) {
-  t.pezzo(tutto ? NERO : null, p => { p.rett(x + (tutto ? -3 : 1), y - 3, tutto ? 9 : 4, 7, colore); p.rett(x + (tutto ? -3 : 1), y + 2, tutto ? 9 : 4, 2, ombra); p.rett(x + (tutto ? -2 : 1), y - 3, tutto ? 7 : 4, 1, luce); for (const j of [-1, 1]) p.rett(x + 4, y + j, 1, 1, luce); });
+function nocche(t, [x, y], [colore, ombra, luce, tutto, soldo]) {
+  t.pezzo(tutto ? NERO : null, p => { p.rett(x + (tutto ? -3 : 1), y - 3, tutto ? 9 : 4, 7, colore); p.rett(x + (tutto ? -3 : 1), y + 2, tutto ? 9 : 4, 2, ombra); p.rett(x + (tutto ? -2 : 1), y - 3, tutto ? 7 : 4, 1, luce); for (const j of [-1, 1]) p.rett(x + 4, y + j, 1, 1, luce); if (soldo) moneta(p, x + 1.5, y, 2.8, soldo); });
 }
 
 function figura(nome, posa) {
   const s = { ...STILI[nome], ...veste }, su = (n, disegna) => { if (strato === null || strato === n) disegna(); }, p = { ...RIPOSO, ...posa }, foglio = foglioVuoto(nome);
+  if (p.chiusi) s.gocce = null;               // chi è colpito o cade si inclina, e le gocce non cadrebbero più dritte
   const t = s.cavallo ? new Scala(foglio.t, s.k, s.dx, s.dy - Math.round((BUSTO_SU + (p.alza || 0) - (p.steso ? 8 : 0)) * s.k)) : foglio;
   const bx = 22 + p.x, by = 34 + p.giu, sx = bx + p.busto, sy = 22 + p.giu, m = s.largo || (s.snella ? 4 : 5);
   const spallaD = [sx + m - 1, sy + 1], spallaS = [sx - m, sy + 1];
@@ -886,6 +921,11 @@ function figura(nome, posa) {
       if (s.orloManto) q.linea(ax + 1, giu(TERRA) - 1, az, giu(TERRA - 3) - 1, s.orloManto, 1);
       q.rett(sx - m - 2, sy - 3, m * 2 + 3, 3, s.bordoManto || '#f0ead8');
       if (s.stelle) for (const [a, b] of [[-3, 8], [-6, 14], [-4, 19]]) q.punto(sx - m + a + 2, sy + b, s.stelle);
+      if (s.risacca) {                          // l'orlo è un'onda che si rompe: creste d'acqua con la spuma sopra
+        const [acqua, spuma] = s.risacca, z = giu(TERRA);
+        for (const h of s.cascata ? [8, 16] : []) for (const d of [0, 4, 8]) q.linea(sx - m - 1 + d * 0.6 - h / 4, sy + h - 4, sx - m - 2 + d * 0.6 - h / 4, sy + h, d === 4 ? spuma : acqua);
+        for (let i = 0; i < 4; i++) { const X = ax + (az - ax) * i / 3 - 1, Y = z - 2 - i; q.rett(X - 1, Y - 1, 3, 3, acqua); q.rett(X - 1, Y - 2 + i % 2, 2, 1, spuma); }
+      }
     });
     if (s.pergamena) t.pezzo(NERO, q => {       // scende dalla mano dietro e continua per terra, più lunga di lui
       const [c, ombra, righe, sigillo] = s.pergamena, [a, b] = p.dietro, z = p.piedi[0] - 18;
@@ -941,6 +981,7 @@ function figura(nome, posa) {
       }
       if (s.stelle) for (const [k, h] of [[0.2, 3], [0.55, 6], [0.85, 3], [0.4, 9]]) q.punto(d - 1 + k * (a - d), TERRA - 1 - h, s.stelle);
       if (s.balza) { q.poligono([[d - 4, TERRA - 3], [a + 2, TERRA - 3], [a + 3, TERRA + 1], [d - 5, TERRA + 1]], s.balza[0]); q.linea(d - 4, TERRA - 3, a + 2, TERRA - 3, s.balza[1]); }
+      if (s.risacca) for (let i = d - 4, k = 0; i <= a + 1; i += 3, k++) { q.rett(i, TERRA - 5 - k % 2, 3, 3, s.risacca[0]); q.rett(i, TERRA - 5 - k % 2, 2, 1, s.risacca[1]); }
       q.rett(d - 4, TERRA - 1, a - d + 7, 1, s.cinta);
       if (s.stola) { q.linea(bx + 1, by + 2, (d + a) / 2 + 1, TERRA - 3, s.stola[0], 3); q.linea(bx + 2, by + 2, (d + a) / 2 + 2, TERRA - 3, s.stola[1]); }
     });
@@ -987,6 +1028,7 @@ function figura(nome, posa) {
         q.poligono([[sx - 2, sy - 1], [sx + m - 1, sy - 1], [bx + m - 1, by - 4], [bx + 1, by - 2], [bx - 2, by - 4]], c);
         q.linea(sx - 2, sy, bx - 2, by - 5, ombra); q.linea(sx - 1, sy - 1, sx + m - 2, sy - 1, luce);
         if (s.gemma) q.rett(sx + 1, sy + 2, 2, 3, s.gemma);
+        if (s.conci) { q.linea(sx - 1, sy + 3, sx + m - 2, sy + 3, ombra); q.linea(sx - 1, sy + 7, sx + m - 2, sy + 7, ombra); q.rett(sx, sy, 1, 3, ombra); q.rett(sx + 3, sy + 8, 1, 2, ombra); }   // blocchi di pietra
         if (s.grata) { q.rett(sx - 1, sy + 2, m + 1, 4, '#241318'); for (let i = 0; i < m; i += 2) q.rett(sx - 1 + i, sy + 2, 1, 4, s.grata); }
       }
       if (s.bavero) { q.poligono([[sx - m - 1, sy - 2], [sx + m, sy - 2], [sx + m, sy], [sx + 1, sy + 3], [sx - m - 1, sy + 3]], s.bavero[0]); q.linea(sx - m - 1, sy + 3, sx + 1, sy + 3, s.bavero[1]); q.linea(sx + 1, sy + 3, sx + m, sy, s.bavero[1]); }
@@ -1014,6 +1056,13 @@ function figura(nome, posa) {
       if (s.onde) for (let i = -m; i < m; i++) q.punto(bx + i, by - 3 - (Math.abs(i) >> 1) % 2, s.onde);
       if (s.stella) { q.rett(sx - 1, sy + 1, 3, 3, s.stella); q.punto(sx, sy, s.stella); q.punto(sx, sy + 4, s.stella); q.punto(sx - 2, sy + 2, s.stella); q.punto(sx + 2, sy + 2, s.stella); q.linea(sx - m, sy + 6, sx + m - 1, sy + 6, s.vesteOmbra); }
       if (s.corona || s.faccia === 'elmo') { q.rett(sx - 2, sy, 5, 5, s.vesteLuce); q.rett(sx - 1, sy + 1, 3, 3, s.cinta); }
+    });
+    if (s.medaglia) t.pezzo(NERO, q => moneta(q, sx + 1.5, sy + 5, 3.2, s.medaglia));
+    if (s.vera) t.pezzo(NERO, q => {            // addosso ha il bordo del pozzo: due file di pietre attorno alla vita, con il muschio sopra
+      const [c, ombra, luce, muschio, muschioLuce] = s.vera, a = bx - m - 4, l = m * 2 + 8, y = by - 3;
+      q.rett(a - 1, y, l + 2, 3, luce); q.rett(a, y + 3, l, 7, c); q.rett(a - 1, y + 2, l + 2, 1, ombra); q.rett(a, y + 6, l, 1, ombra); q.rett(a, y + 3, 2, 7, ombra);
+      for (let i = 4; i < l; i += 5) { q.rett(a + i, y, 1, 2, ombra); q.rett(a + i, y + 3, 1, 3, ombra); q.rett(a + i - 2, y + 7, 1, 3, ombra); }
+      for (const [i, w, h] of [[-1, 5, 3], [6, 3, 2], [l - 4, 5, 4]]) { q.rett(a + i, y, w, h, muschio); q.rett(a + i, y, w - 1, 1, muschioLuce); }
     });
     if (s.tavole) t.pezzo(NERO, q => {          // il colletto e le due tavole che ne scendono
       const [c, ombra] = s.tavole; q.rett(sx - 2, sy - 3, m + 2, 3, c);

@@ -95,12 +95,13 @@ test('gear: ogni differenza tra due pezzi si legge prima di cambiare, in verde o
   const S = scheda('it', 640, 360), pr = S.partita.progressi, { bene, male } = ASPETTO.colori;
   for (const id of eroi) for (const slot of ['arma', 'armatura']) {
     const suoi = Object.keys(DATI.gear).filter(g => DATI.gear[g].per === id && DATI.gear[g].slot === slot);
+    const statistiche = () => ({ ...R.statistiche(pr, id), critico: R.criticoDi(pr, id).percento });   // oltre il 100% il critico non cambia niente, e la scheda non lo dice
     for (const da of suoi) for (const a of suoi) {
       metti(S, da);
-      const prima = R.statistiche(pr, id), righe = S.confrontoGear(id, a);
+      const prima = statistiche(), righe = S.confrontoGear(id, a);
       assert.equal(pr.equip[id][slot], da);
       metti(S, a);
-      const dopo = R.statistiche(pr, id), diverse = Object.keys(dopo).filter(k => Math.abs(dopo[k] - prima[k]) > 0.001);
+      const dopo = statistiche(), diverse = Object.keys(dopo).filter(k => Math.abs(dopo[k] - prima[k]) > 0.001);
       for (const [colore, quante] of [[bene, diverse.filter(k => dopo[k] > prima[k])], [male, diverse.filter(k => dopo[k] < prima[k])]])
         assert.equal((righe.find(r => r.colore === colore)?.testo ?? '').split(', ').filter(Boolean).length, quante.length, `${da} -> ${a}: ${JSON.stringify(righe)}, ${quante}`);
     }
