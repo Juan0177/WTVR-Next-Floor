@@ -43,6 +43,37 @@ test('si apre finito il Giardino d\'inverno, con livello 35 e gear di livello 9'
   for (const [id, g] of Object.entries({ ...DATI.gear, ...G.gear })) if (g.iniziale) assert.equal(g.livelli[8].dopo, 'giardino', id);
   assert.deepEqual(R.uniciDi('pozzo').map(id => DATI.gear[id].per).sort(), ['assassino', 'chierica', 'fuochista', 'gladiatrice', 'lei', 'lui', 'pietra']);
 });
+const BARRE = { secchio: 2, rospo: 2, anguilla: 2, annegato: 3 };
+test('i nemici normali hanno più barre di vita: ce n\'è uno in quasi ogni gruppo, e finita una si riparte pieni, con lo scudo', () => {
+  for (const [id, barre] of Object.entries(BARRE)) assert.equal(DATI.nemici[id].barre, barre, id);
+  for (const { mete } of Z.piani) for (const [m, gruppi] of (mete || []).slice(0, 2).entries()) if (!CAPI.includes(gruppi[0].nemici[0])) {
+    const con = gruppi.filter(g => g.nemici.some(t => BARRE[t])).length;
+    assert.ok(con >= gruppi.length - 1, `metà ${m}: ${con} su ${gruppi.length}`);
+  }
+  const { s } = nuova(3);
+  s.schiera.prima = 'gilda';
+  s.schiera.gruppi = [3, Z.piani[0].mete[0].length + 3];   // Secchio e Rospo, poi Annegato e Anguilla
+  assert.deepEqual(R.mete(s).map(m => m.nemici.map(n => n.barre)), [[2, 2], [3, 2]]);
+  R.entraMeta(s); vinci(s); R.entraMeta(s);
+  const [n] = s.nemici, intero = n.scudo;
+  assert.equal(n.tipo, 'annegato'); assert.ok(intero > 0);
+  for (const barra of [2, 3]) {
+    alTurno(s);
+    for (const e of s.eroi) e.pv = e.pvMax;
+    Object.assign(n, { pv: 1, scudo: 0 }); s.attore = 'lui'; s.punti = 3;
+    const ev = R.esegui(s, 'fendente', n.id);
+    assert.ok(ev.some(x => x.tipo === 'nuovaBarra' && x.id === n.id), `barra ${barra}`);
+    assert.deepEqual([n.barra, n.pv, n.scudo], [barra, n.pvMax, intero]);
+  }
+});
+test('salvataggio: chi era già in campo nel Pozzo prima delle barre finisce lo scontro con la vita di prima', () => {
+  const { s, p } = nuova(3);
+  s.schiera.gruppi[0] = 3; R.entraMeta(s); alTurno(s);
+  const testo = JSON.parse(R.scriviSalvataggio(p, {}, s));
+  testo.versione = 46;
+  const { run } = R.leggiSalvataggio(JSON.stringify(testo));
+  assert.deepEqual(run.nemici.map(n => [n.tipo, n.barra, n.pvMax]), s.nemici.map(n => [n.tipo, 2, n.pvMax]));
+});
 test('una moneta a round: punti, cure o energia, e il debito passa all\'altra squadra', () => {
   const { s } = nuova(2);
   R.entraMeta(s); alTurno(s);
