@@ -773,6 +773,13 @@ class Partita {
     for (const id of ev.bersagli) { const b = this.attore(id); this.stanza.effetto('frantumi', b.x, b.petto.y); }
     return this.stanza.pausa(D.tempi.azione);
   }
+  // Malocchio: l'aiuto della Sacerdotessa arriva a tutti
+  ev_perTutti(ev) {
+    const b = this.attore(ev.id);
+    this.dico(() => this.t('ui.perTutti', { mossa: this.nomeMossa(ev.skill) }));
+    this.stanza.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpoForte, 'calda', 600);
+    return this.stanza.pausa(D.tempi.azione);
+  }
   ev_maledetto(ev) {
     const b = this.attore(ev.id);
     this.dico(() => this.t('ui.maledice', { chi: this.nome(ev.id), difesa: R.valoriTratto('pattoSangue').difesa, turni: ev.cambi.maledetto }));
