@@ -548,8 +548,9 @@ class Partita {
   elenco(ids) { return ids.map(id => this.nome(id)).join(', '); }
 
   // Chi attacca, come e con che luce: lo decide ASPETTO
-  assalto(id, bersagli, mossa) {
-    this.colpo = { luce: 'calda', ...ASPETTO.mosse[mossa] };
+  // altro: ciò che la scena deve sapere oltre alla voce di ASPETTO
+  assalto(id, bersagli, mossa, altro) {
+    this.colpo = { luce: 'calda', ...ASPETTO.mosse[mossa], ...altro };
     return this.stanza.mossa(mossa, this.attore(id), bersagli.map(b => this.attore(b)), this.colpo);
   }
 
@@ -616,7 +617,7 @@ class Partita {
       this.stanza.scossa(2);
       return this.stanza.pausa(D.tempi.azione * 1.5);
     }
-    return this.assalto(ev.id, ev.bersagli, ev.azione);
+    return this.assalto(ev.id, ev.bersagli, ev.azione, { ferma: !!ev.para && ev.bersagli.at(-1) === this.difeso });   // una parata riuscita ferma lì il colpo che attraversa
   }
   ev_risposta(ev) {
     this.dico(() => this.t('ui.risponde', { chi: this.nome(ev.id), mossa: this.t(`risposte.${ev.risposta}`), bersagli: this.elenco(ev.bersagli) }));
@@ -736,9 +737,10 @@ class Partita {
   // Un'altra barra di vita: subito, oppure dopo essersi fatti sostituire dal guardiano
   ev_nuovaBarra(ev) { this.riparte(ev, 'ui.nuovaBarra'); return this.stanza.pausa(D.tempi.azione * 2); }
   riparte(ev, testo) {
-    const b = this.attore(ev.id);
+    const b = this.attore(ev.id), u = this.vista.get(ev.id);
     this.dico(() => this.t(testo, { chi: this.nome(ev.id) }));
-    if (furioso(this.vista.get(ev.id))) b.infuriato();
+    if (aspettoDi(u.tipo).pietra) b.diventa(inScena(u));
+    if (furioso(u)) b.infuriato();
     this.stanza.luci.lampo(b.x, b.petto.y, ASPETTO.luci.ulti, 'rossa', 900);
     this.stanza.effetto('onda', b.x, b.y);
     this.stanza.scossa(8);

@@ -55,9 +55,11 @@ class Attore {
     this.sprite.anims.timeScale = this.stanza.rapidita;
     this.sprite.playReverse(chiaveAnim(this.tipo in ASPETTO.unita ? this.tipo : 'scheletro', 'morte'));
   }
+  // Chi cambia faccia con la barra di vita, o con la stagione
+  diventa(tipo) { this.tipo = tipo; this.a = aspettoDi(tipo); this.poggia(); this.anima('fermo'); }
   infuriato() {
     const { inverno } = this.a;
-    if (inverno) { this.tipo = inverno; this.a = aspettoDi(inverno); this.poggia(); return this.anima('fermo'); }
+    if (inverno) return this.diventa(inverno);
     this.furioso = true; this.luce.soloAlBuio = false; this.luce.tinta = 'rossa'; this.luce.raggi = ASPETTO.luci.infuriato;
   }
   // Chi accumula calore fa luce: più forte quando è al massimo
