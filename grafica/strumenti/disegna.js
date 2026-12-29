@@ -2653,6 +2653,205 @@ for (const [nome, Z] of Object.entries(SERRE)) {
   }
 }
 
+/* ---------------------------------------------------------------------
+   Sfondi del Pozzo. L'orlo: il parapetto di pietra bagnata, l'argano con i secchi, e il giorno che scende dall'alto. Il fondo: la stessa
+   pietra vista da sotto, acqua scura, mucchi di monete, e dell'orlo resta solo una colonna di luce
+   --------------------------------------------------------------------- */
+const dado = (a, b) => { let h = Math.imul(a, 374761393) + Math.imul(b, 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) % 100; };   // un numero fisso da 0 a 99
+// La parete di un pozzo vista da dentro: i corsi si incurvano, e verso i lati le pietre si stringono. toni: [colore, luce], uno a caso per ogni pietra
+function conca(t, da, fino, toni, giunto, { alto = 17, quante = 30, occhio = 120, curva = 0.42, fianchi = 0.46, scuri = toni } = {}) {
+  for (let y = da; y < fino; y++) for (let x = SINISTRA; x < LARGO + LATO_STANZA; x++) {
+    const u = (x - 340) / 760, k = curva * u * u, y0 = (y + occhio * k) / (1 + k), r = Math.floor(y0 / alto), giu = y0 - r * alto;
+    const g = Math.asin(u) * quante / 1.6 + (r & 1) / 2 + 200, c = Math.floor(g), [tono, luce] = (Math.abs(u) > fianchi + dado(r, 3) / 900 ? scuri : toni)[dado(r, c) % toni.length];
+    t.punto(x, y, giu < 1.2 || (g - c) * 1520 / quante / 1.05 < 1.6 ? giunto : giu < 2.6 ? luce : tono);
+  }
+}
+const curvo = (x, y, occhio = 120, curva = 0.42) => { const u = (x - 340) / 760; return y + (y - occhio) * curva * u * u; };   // dove passa, in x, un corso che al centro sta a quell'altezza
+const SOLDI = ['#e8b23c', '#ffe08a', '#9a6424', '#c48a2c'], SPENTI = ['#a88a48', '#d0b468', '#5c5038', '#8a7440'];
+const soldo = (q, x, y, n, ORO = SOLDI) => { if (n % 4 === 3) { q.rett(x - 1, y - 3, 3, 6, ORO[3]); q.rett(x - 1, y - 3, 1, 6, ORO[1]); } else { q.ellisse(x, y + 1, 4, 2, ORO[2]); q.ellisse(x, y, 4, 2, n % 4 ? ORO[0] : ORO[3]); q.rett(x - 2, y - 1, 3, 1, ORO[1]); } };
+const mucchio = (t, x, base, l, h, seme, ORO = SOLDI, contorno = NERO) => t.pezzo(contorno, q => {       // un mucchio di monete, con la cima storta
+  const cima = d => h * Math.pow(Math.max(0, 1 - Math.abs(d) / l), 0.72) * (0.86 + dado(Math.round(d / 7), seme) / 500);
+  for (let d = -l; d <= l; d++) q.rett(x + d, base - cima(d), 1, cima(d) + 1, ORO[3]);
+  for (let k = 0; k < l * h / 13; k++) { const d = (dado(k, seme) / 50 - 1) * l * 0.95 + dado(k, seme + 9) % 5, a = cima(d); if (a > 4) soldo(q, Math.round(x + d), Math.round(base - 2 - dado(k, seme + 5) / 100 * (a - 3)), dado(k, seme + 7), ORO); }
+});
+const secchio = (q, x, y, s, W) => {                                   // appeso: il manico è già teso dalla corda
+  q.linea(x, y - 15 * s, x - 9 * s, y, W[4]); q.linea(x, y - 15 * s, x + 9 * s, y, W[4]);
+  q.poligono([[x - 10 * s, y], [x + 10 * s, y], [x + 7 * s, y + 17 * s], [x - 7 * s, y + 17 * s]], W[0]); q.poligono([[x - 10 * s, y], [x - 4 * s, y], [x - 3 * s, y + 17 * s], [x - 7 * s, y + 17 * s]], W[1]); q.poligono([[x + 5 * s, y], [x + 10 * s, y], [x + 7 * s, y + 17 * s], [x + 3 * s, y + 17 * s]], W[2]);
+  q.rett(x - 10 * s, y + 3 * s, 20 * s, 2, W[3]); q.rett(x - 8 * s, y + 12 * s, 16 * s, 2, W[3]); q.ellisse(x, y, 10 * s, 2 * s, W[2]);
+};
+const corda = (q, x, da, a, [c, s]) => { for (let y = da; y < a; y++) { q.rett(x - 1, y, 3, 1, c); q.punto(x - 1 + ((y >> 1) % 3 + 3) % 3, y, s); } };
+
+{ // L'orlo
+  const MURO = [['#6f8a8c', '#8ba6a4'], ['#678284', '#829d9c'], ['#78948f', '#96b0a8'], ['#6c8784', '#88a39c']], FIANCO = [['#587276', '#6d888a'], ['#526b70', '#678184'], ['#5e787a', '#748e8e'], ['#566f70', '#6b8584']], GIUNTO = '#465e64';
+  const BUIO = [['#2c5068', '#3a6480'], ['#284a62', '#365e78'], ['#305670', '#406a86']], M = ['#5f8c46', '#90bc58', '#3c6238'], LEGNO = ['#8a5e3c', '#b48452', '#5c3c28', '#8c98a4', '#5a6470'], FUNE = ['#d8bc7c', '#94744a'];
+  const muschio = (q, x, y, l, h, n) => { for (let d = 0; d < l; d++) { const pieno = Math.min(1, (Math.min(d, l - 1 - d) + 1.5) / 6), a = Math.max(2, h * pieno * (0.4 + dado(Math.floor((x + d) / 3), n) / 160)), su = pieno > 0.7 && dado(Math.floor((x + d) / 4), n + 3) < 60 ? 2 : pieno > 0.4 ? 1 : 0; q.rett(x + d, y - su, 1, a + su, M[0]); q.rett(x + d, y - su, 1, 2, M[1]); q.rett(x + d, y + a - 1, 1, 1, M[2]); if (pieno > 0.6 && dado(Math.floor((x + d) / 2), n + 1) < 24) q.rett(x + d, y + a, 1, 3 + dado(Math.floor((x + d) / 2), n + 2) % 7, M[2]); } };
+  { // 1. Lontano: la parete tonda con le nicchie, il bordo dall'altra parte del pozzo e, sotto, il buio
+    const t = new Scena(LARGO, ALTO);
+    conca(t, -SOPRA, ALTO, MURO, GIUNTO, { scuri: FIANCO });
+    // in cima la bocca: un cielo tondo e chiaro, con le erbe sul bordo
+    for (let x = SINISTRA; x < LARGO + LATO_STANZA; x++) { const y = curvo(x, -176); t.rett(x, -SOPRA, 1, y + SOPRA, '#eef4d8'); t.rett(x, -SOPRA, 1, Math.max(0, y - 74 + SOPRA), '#cfe6ea'); t.rett(x, y, 1, 11, '#a9bfae'); t.rett(x, y, 1, 3, '#dfe8cc'); t.rett(x, y + 11, 1, 3, GIUNTO); }
+    for (let x = SINISTRA; x < LARGO + LATO_STANZA; x += 5) { const y = curvo(x, -176), n = dado(x, 31); if (n < 62) { t.linea(x, y, x + n % 7 - 3, y - 5 - n % 11, M[n % 2]); t.linea(x + 1, y, x + 4 + n % 4, y - 4 - n % 6, M[2]); } }
+    // le nicchie: in ognuna un lumino e i biglietti di chi aveva finito le monete
+    for (const [k, X] of [-268, -82, 104, 576, 762, 948].entries()) {
+      const y = Math.round(curvo(X, 84)), u = Math.abs(X - 340) / 760, r = Math.round(24 - u * 10);
+      arcoVuoto(t, X, y, r + 6, 26, '#93aaa4'); arcoVuoto(t, X, y, r + 4, 26, '#a9bfb4'); arcoVuoto(t, X, y, r, 26, '#24424e'); arcoVuoto(t, X + 3, y, r - 4, 24, '#1c3440');
+      for (let g = 15; g < 180; g += 25) t.linea(X + Math.cos(g * Math.PI / 180) * (r + 1), y - 26 - Math.sin(g * Math.PI / 180) * (r + 1), X + Math.cos(g * Math.PI / 180) * (r + 6), y - 26 - Math.sin(g * Math.PI / 180) * (r + 6), GIUNTO);
+      t.rett(X - r - 8, y, r * 2 + 16, 5, '#a9bfb4'); t.rett(X - r - 8, y, r * 2 + 16, 2, '#cddccc'); t.rett(X - r - 8, y + 5, r * 2 + 16, 2, GIUNTO);
+      for (const [d, h] of k % 2 ? [[-9, 9], [2, 13], [10, 7]] : [[-6, 12], [7, 8]]) { t.rett(X + d - 2, y - h, 5, h, '#e8e0cc'); t.rett(X + d + 1, y - h, 2, h, '#b4ac9c'); t.rett(X + d - 1, y - h - 5, 3, 4, '#ffb347'); t.rett(X + d, y - h - 6, 1, 4, '#fff0b0'); }
+      muschio(t, X - r - 8, y + 6, r + 4, 9, 40 + k);
+    }
+    // l'acqua che cola dai giunti, e il muschio che le va dietro
+    for (const X of [-340, -196, -6, 38, 196, 262, 430, 494, 660, 700, 846, 1010]) {
+      const y = Math.round(curvo(X, -110 + dado(X, 5))), a = 90 + dado(X, 7);
+      for (let d = 0; d < a; d++) { const l = 9 - d / a * 6 + dado(d >> 3, X) % 3; t.rett(X - l / 2, y + d, l, 1, '#4f6c74'); if (dado(d >> 3, X + 1) < 55) t.rett(X, y + d, 1, 1, '#a4c4cc'); }
+      const l = 13 + dado(X, 9) % 12; muschio(t, X - 5 - dado(X, 10) % 12, y - 2, l, 9, X & 63); muschio(t, X - 2 - dado(X, 11) % 14, y + 17, l * 0.8, 7, X & 31);
+    }
+    // il giorno scende di traverso: due lame larghe e una sottile, piatte
+    const chiari = {}; for (const [scuro, luce] of [['#6f8a8c', '#a5bba6'], ['#678284', '#9cb39f'], ['#78948f', '#b0c4aa'], ['#6c8784', '#a1b8a1'], ['#8ba6a4', '#c4d4b6'], ['#829d9c', '#bbccb0'], ['#96b0a8', '#cedcba'], ['#88a39c', '#c0d0b2'], [GIUNTO, '#748c80'], ['#587276', '#86a092'], ['#526b70', '#7e988c'], ['#5e787a', '#8ea698'], ['#566f70', '#839c8e'], ['#6d888a', '#a0b6a2'], ['#678184', '#98b09e'], ['#748e8e', '#a8bca6'], ['#6b8584', '#9cb2a0'],
+      [M[0], '#8cb45a'], [M[1], '#bcd878'], [M[2], '#66904a'], ['#4f6c74', '#86a49c'], ['#a4c4cc', '#e4f0e0'], ['#93aaa4', '#c4d2b8'], ['#a9bfb4', '#dce6c8'], ['#24424e', '#38585c'], ['#1c3440', '#2c4a50']]) chiari[scuro] = luce;
+    ridipingi(t, chiari, q => { for (const [x, l] of [[286, 62], [366, 18], [566, 74], [42, 44], [-150, 60], [862, 40]]) q.poligono([[x + 88, -176], [x + 88 + l, -176], [x + l * 1.12, 118], [x - 4, 118]], NERO); });
+    // il bordo dall'altra parte, e dentro il pozzo che scende
+    const sotto = new Scena(LARGO, ALTO); conca(sotto, 100, ALTO, BUIO, '#1a3448', { alto: 13, quante: 38 });
+    for (let x = SINISTRA; x < LARGO + LATO_STANZA; x++) {
+      const y = Math.round(118 - 0.00006 * (x - 340) ** 2);
+      for (let Y = y; Y < ALTO; Y++) t.punto(x, Y, sotto.leggi(x + LATO_STANZA, Y + SOPRA));
+      t.rett(x, y, 1, 13, '#9cb2a6'); t.rett(x, y, 1, 4, '#d4e0c8'); t.rett(x, y + 13, 1, 5, '#16303f'); if (((x % 34) + 34) % 34 === 0) t.rett(x, y + 1, 1, 12, '#5c7674');
+      if (dado(Math.floor(x / 9), 12) < 34) { t.rett(x, y - 1, 1, 5 + dado(Math.floor(x / 2), 14) % 5, M[0]); t.rett(x, y - 2, 1, 2, M[1]); }
+    }
+    for (let k = 0; k < 90; k++) { const x = SINISTRA + dado(k, 1) * 15 + dado(k, 2) % 15, y = 142 + dado(k, 3) % 40; t.rett(x, y, 2 + k % 3, 1, k % 3 ? '#5c94b0' : '#e8c060'); }      // giù, l'acqua e qualche moneta che brilla
+    salva('sfondo-lontano-pozzo', t);
+  }
+  { // 2. Medio: l'argano sopra al vuoto, le corde con i secchi, il parapetto e le lastre bagnate
+    const t = new Scena(LARGO, FONDO), P = '#90a6a2', PL = '#c4d4c4', PS = '#647c80', PN = '#40565e';
+    // corde tese da una parte all'altra, con i biglietti dei desideri appesi
+    for (const [x0, y0, x1, y1, giu] of [[-400, -40, 222, -62, 40], [458, -62, 1080, -40, 40], [-400, -190, 1080, -190, 46]]) {
+      let p = null; const passi = Math.round((x1 - x0) / 6), punti = []; for (let k = 0; k <= passi; k++) { const q = k / passi, x = x0 + (x1 - x0) * q, y = y0 + (y1 - y0) * q + Math.sin(q * Math.PI) * giu; if (p) t.linea(...p, x, y, FUNE[1], 2); p = [x, y]; if (k % 5 === 3) punti.push(p); }
+      t.pezzo(NERO, q => { for (const [k, [x, y]] of punti.entries()) { const n = dado(k, 60), c = ['#f0ead8', '#e8c8a8', '#c4dce0', '#f0ead8'][n % 4], h = 11 + n % 6; q.poligono([[x - 4, y + 1], [x + 4, y + 1], [x + 4 + n % 3 - 1, y + h], [x - 4 + n % 3 - 1, y + h]], c); q.rett(x - 2, y + 4, 4, 1, '#8c8478'); q.rett(x - 2, y + 7, 3, 1, '#8c8478'); } });
+    }
+    // i secchi: qualcuno è fermo a metà strada da anni
+    for (const [x, y, s] of [[-262, 60, 1.2], [-96, 6, 1], [70, 84, 1.25], [604, 58, 1.25], [762, 10, 1], [930, 74, 1.2]]) { corda(t, x, -SOPRA, y - 14 * s, FUNE); t.pezzo(NERO, q => secchio(q, x, y, s, LEGNO)); }
+    // l'argano: due pali, il tamburo con la corda avvolta, il tettuccio di scandole
+    for (const x of [236, 444]) t.pezzo(NERO, q => { q.rett(x - 7, 26, 14, 150, LEGNO[0]); q.rett(x - 7, 26, 4, 150, LEGNO[1]); q.rett(x + 3, 26, 4, 150, LEGNO[2]); for (const y of [50, 92, 131]) q.rett(x - 1, y, 1, 14, LEGNO[2]); q.rett(x - 9, 146, 18, 5, LEGNO[3]); q.rett(x - 9, 146, 18, 1, '#c8d4dc'); q.rett(x - 9, 72, 18, 14, LEGNO[4]); q.rett(x - 9, 72, 18, 2, LEGNO[3]); });
+    for (const d of [-1, 1]) t.pezzo(NERO, q => q.linea(340 + d * 98, 56, 340 + d * 74, 32, LEGNO[0], 6));
+    t.pezzo(NERO, q => { q.rett(222, 75, 238, 8, LEGNO[4]); q.rett(222, 75, 238, 2, LEGNO[3]); q.rett(268, 68, 144, 22, LEGNO[0]); q.rett(268, 68, 144, 5, LEGNO[1]); q.rett(268, 84, 144, 6, LEGNO[2]); for (const x of [264, 408]) { q.rett(x, 63, 8, 32, LEGNO[0]); q.rett(x, 63, 8, 4, LEGNO[1]); } });
+    t.pezzo(NERO, q => { for (let x = 300; x < 378; x += 5) { q.rett(x, 66, 4, 26, FUNE[0]); q.rett(x + 4, 66, 1, 26, FUNE[1]); q.rett(x, 87, 4, 5, FUNE[1]); } });
+    t.pezzo(NERO, q => { q.linea(462, 79, 470, 100, LEGNO[4], 4); q.rett(466, 98, 18, 6, LEGNO[1]); q.rett(466, 102, 18, 2, LEGNO[2]); });       // la manovella
+    t.pezzo(NERO, q => { secchio(q, 340, 113, 1.3, LEGNO); });
+    for (const [x, y] of [[334, 137], [346, 140]]) t.rett(x, y, 1, 5, '#c4e6f4');     // perde
+    t.pezzo(NERO, q => { q.poligono([[196, 32], [484, 32], [440, -14], [240, -14]], LEGNO[2]); for (let r = 0; r < 4; r++) for (let k = 0; k < 24; k++) { const y = -14 + r * 11.5, da = 240 - r * 11, a = 440 + r * 11, l = (a - da) / 18, x = da + (k - (r & 1) / 2) * l, n = dado(r, k); if (x + l < da + 2 || x > a - 2) continue; const X0 = Math.max(da - 2, x), X1 = Math.min(a + 2, x + l - 1); q.rett(X0, y, X1 - X0, 11 + n % 3, n < 22 ? M[0] : n < 50 ? '#7c5a44' : '#92694a'); q.rett(X0, y, X1 - X0, 2, n < 22 ? M[1] : '#b48a62'); } q.rett(232, -20, 216, 8, LEGNO[0]); q.rett(232, -20, 216, 2, LEGNO[1]); });
+    // il parapetto: pietre grosse sotto a un bordo levigato dalle corde
+    t.rett(SINISTRA, 148, TUTTA, 38, PN);
+    for (let r = 0; r < 2; r++) for (let k = -1; k < 38; k++) { const x = SINISTRA + k * 42 + r * 21, n = dado(k, r + 80), y = 159 + r * 13, c = [['#7c9294', '#98aca8'], ['#738a8c', '#8ea4a2'], ['#869c98', '#a4b8ae']][n % 3]; t.rett(x + 1, y, 40, 12, c[0]); t.rett(x + 1, y, 40, 2, c[1]); t.rett(x + 1, y + 10, 40, 2, PS); if (n < 25) { t.linea(x + 10, y + 2, x + 14, y + 7, PN); t.linea(x + 14, y + 7, x + 13, y + 11, PN); } }
+    t.pezzo(NERO, q => { q.rett(SINISTRA, 146, TUTTA, 12, P); q.rett(SINISTRA, 146, TUTTA, 4, PL); q.rett(SINISTRA, 155, TUTTA, 3, PS); });
+    for (let x = SINISTRA + 24; x < LARGO + LATO_STANZA; x += 58) t.rett(x, 147, 1, 11, PS);
+    for (const x of [-262, 70, 604, 930]) { t.rett(x - 3, 146, 6, 3, PS); t.rett(x - 3, 149, 6, 1, PL); }        // i solchi delle corde
+    for (let k = 0; k < 17; k++) { const x = SINISTRA + 20 + k * 88 + dado(k, 90) % 40, l = 22 + dado(k, 91) % 34; if (Math.abs(x + l / 2 - 340) > 54) muschio(t, x, 145, l, 13, k + 92); }
+    // una fila di monete lasciate lì, una corda arrotolata e un secchio rovesciato
+    for (const [x, n] of [[166, 3], [180, 1], [505, 4], [522, 2], [-190, 3], [838, 4]]) t.pezzo(NERO, q => { for (let k = 0; k < n; k++) { q.ellisse(x, 145 - k * 3, 5, 2, k % 2 ? SOLDI[0] : SOLDI[3]); q.rett(x - 3, 144 - k * 3, 4, 1, SOLDI[1]); } });
+    // le lastre
+    const v = yy => 1 + (yy - PAVIMENTO) / 90, A = [['#8ea19f', '#a8bab2'], ['#869998', '#9fb2ab'], ['#97aaa5', '#b2c3b8']], J = '#566c72';
+    t.rett(SINISTRA, PAVIMENTO, TUTTA, FONDO - PAVIMENTO, J);
+    let y = PAVIMENTO + 2;
+    [8, 11, 14, 18, 22, 27, 32, 38, 44, 50].forEach((h, r) => { for (let i = -19; i < 19; i++) { const X = (d, yy) => 340 + ((i + (r % 2) / 2) * 44 + d) * v(yy), c = A[dado(i, r + 200) % 3], b = y + h - 2; t.poligono([[X(0, y), y], [X(42.6, y), y], [X(42.6, b), b], [X(0, b), b]], c[0]); t.linea(X(0, y), y, X(42.6, y), y, c[1]); if (dado(i, r + 220) < 16) { t.linea(X(12, y), y + 1, X(18, b), y + h * 0.6, J); t.linea(X(18, b), y + h * 0.6, X(17, b), b, J); } if (dado(i, r + 240) < 13) for (let d = 0; d < 26; d += 1) t.rett(X(d, b), b - dado(d, i) % 3, 2, 3, M[d % 5 ? 0 : 1]); } y += h; });
+    ridipingi(t, { [A[0][0]]: '#b8c8b4', [A[0][1]]: '#d2dec4', [A[1][0]]: '#b0c0ae', [A[1][1]]: '#cad8be', [A[2][0]]: '#c2d0ba', [A[2][1]]: '#dce6cc', [J]: '#7c9088', [M[0]]: '#8cb45a', [M[1]]: '#bcd878' }, q => { for (const [x, l] of [[212, 86], [322, 24], [520, 96], [20, 64], [-190, 80], [820, 60]]) q.poligono([[x, PAVIMENTO], [x + l, PAVIMENTO], [x + l * 1.5 - 130, FONDO], [x - 190, FONDO]], NERO); });     // la luce arriva fin qui
+    for (const [x, yy, l] of [[112, 232, 40], [418, 206, 30], [566, 246, 46], [286, 292, 58], [-120, 214, 44], [806, 224, 48], [-262, 262, 50], [500, 348, 70], [180, 388, 76], [962, 280, 52]]) {      // pozzanghere
+      const a = Math.max(3, l * 0.13); t.ellisse(x, yy, l, a, '#4c6a76'); t.ellisse(x + l * 0.5, yy + a * 0.5, l * 0.6, a * 0.8, '#4c6a76'); t.ellisse(x, yy + 1, l - 3, a - 1, '#7ba6b6'); t.ellisse(x + l * 0.5, yy + a * 0.5 + 1, l * 0.6 - 3, a * 0.8 - 1, '#7ba6b6'); t.rett(x - l * 0.5, yy - a * 0.3, l * 0.6, 1, '#dcf0ec'); t.rett(x + l * 0.2, yy + a * 0.6, l * 0.4, 1, '#b4d6dc');
+    }
+    for (const [x, yy, n] of [[150, 214, 0], [262, 240, 1], [470, 236, 2], [610, 216, 4], [386, 262, 1], [40, 256, 2], [330, 318, 0], [230, 344, 4], [446, 384, 1], [-60, 246, 2], [740, 250, 0]]) t.pezzo('#46585c', q => soldo(q, x, yy, n));
+    t.pezzo(NERO, q => { for (const [k, r] of [[0, 17], [1, 16], [2, 14]]) { q.ellisse(554, 188 - k * 4, r, 5, FUNE[1]); q.ellisse(554, 187 - k * 4, r, 4, FUNE[0]); } q.ellisse(554, 179, 7, 2, LEGNO[2]); q.linea(568, 189, 586, 195, FUNE[0], 2); });
+    t.pezzo(NERO, q => { q.poligono([[96, 174], [118, 170], [119, 193], [97, 189]], LEGNO[0]); q.poligono([[96, 174], [118, 170], [118, 176], [96, 179]], LEGNO[1]); q.ellisse(118, 181, 5, 12, LEGNO[2]); q.ellisse(118, 181, 3, 9, '#2c2028'); q.rett(101, 173, 2, 17, LEGNO[3]); });
+    t.rett(SINISTRA, PAVIMENTO, TUTTA, 2, '#2c3c44');
+    salva('sfondo-medio-pozzo', t);
+  }
+  { // 3. Vicino: due pilastri di pietra bagnata con il muschio, e le corde che passano davanti
+    const t = new Scena(LARGO + 20, ALTO, 0), S = '#25363c', L = '#38504e', C = '#54706a', V = '#30502e', VL = '#4c7440';
+    for (const [x, verso] of [[0, 1], [LARGO + 19, -1]]) {
+      const r = (da, y, l, a, c) => t.rett(verso > 0 ? x + da : x - da - l + 1, y, l, a, c);
+      for (let k = 0; k < 24; k++) { const y = -SOPRA + k * 29, l = 15 + dado(k, 300) % 9; r(0, y, l, 28, k % 2 ? S : '#2a3e42'); r(0, y, l, 2, L); r(l - 2, y, 2, 28, L); if (dado(k, 301) < 55) for (let d = 0; d < l + 3; d++) { r(d, y - 2, 1, 5 + dado(d, k) % 8, V); r(d, y - 2, 1, 2, VL); } }
+      r(0, 222, 34, 40, S); r(0, 222, 34, 3, C); r(0, 244, 46, 18, '#2a3e42'); r(0, 244, 46, 2, L); for (let d = 0; d < 46; d++) { const y = d < 34 ? 220 : 242; r(d, y, 1, 4 + dado(d, 310 + verso) % 7, V); r(d, y, 1, 2, VL); }
+      for (const [k, d] of [[0, 40], [1, 60]]) { const X = x + verso * d, giu = [118, -14][k]; corda(t, X, -SOPRA, giu, ['#7a6444', '#4c3c30']); if (k) { t.rett(X - 3, giu, 7, 6, '#4c3c30'); t.rett(X - 2, giu + 6, 5, 7, '#7a6444'); } }
+      const X = x + verso * 40; t.poligono([[X - 1, 118], [X + 2, 118], [X + 2, 130], [X + 7, 136], [X + 7, 144], [X + 1, 149], [X - 5, 146], [X - 6, 140], [X - 3, 140], [X - 2, 144], [X + 1, 145], [X + 4, 142], [X + 4, 138], [X - 1, 132]], '#1e2a30');     // un gancio vuoto
+    }
+    salva('sfondo-vicino-pozzo', t);
+  }
+}
+{ // Il fondo
+  const MURO = [['#2f5a76', '#457892'], ['#2a526e', '#3f708a'], ['#34627e', '#4c809a']], FIANCO = [['#24465e', '#335c74'], ['#204058', '#2e566e'], ['#294d66', '#38637c']], GIUNTO = '#183248', ACQUA = ['#1f4a66', '#2a5c7a', '#173a54'], LUCE = ['#5f9cb4', '#a8dcec', '#e4fbff'], CATENA = ['#7c8ea0', '#4a5a70'];
+  const maglie = (q, x, da, a, c = CATENA) => { for (let y = da; y < a; y += 9) { q.rett(x - 2, y, 5, 1, c[0]); q.rett(x - 2, y, 1, 7, c[0]); q.rett(x + 2, y, 1, 7, c[1]); q.rett(x - 2, y + 6, 5, 1, c[1]); q.rett(x, y + 6, 1, 4, c[0]); } };
+  const archi = [-300, -140, 20, 660, 820, 980];
+  { // 1. Lontano: la parete che sale, gli scoli da cui cade l'acqua e la luce dell'orlo, lontanissima
+    const t = new Scena(LARGO, ALTO);
+    conca(t, -SOPRA, ALTO, MURO, GIUNTO, { scuri: FIANCO });
+    for (let x = SINISTRA; x < LARGO + LATO_STANZA; x++) { const y = curvo(x, 62), h = 3 + dado(Math.floor(x / 5), 400) % 6; for (let Y = Math.round(y); Y < y + h; Y++) t.punto(x, Y, '#6fa0a4'); t.rett(x, y + h, 1, 1, '#456f78'); if (dado(Math.floor(x / 4), 401) < 26) t.rett(x, y + h, 1, 3 + dado(Math.floor(x / 4), 402) % 13, '#3c6a6c'); }       // fin dove arrivava l'acqua
+    for (const [k, X] of archi.entries()) {
+      const y = 150, r = 34 - Math.abs(X - 340) / 60;
+      arcoVuoto(t, X, y, r + 7, 62, GIUNTO); arcoVuoto(t, X, y, r + 6, 62, '#4c7e96'); arcoVuoto(t, X, y, r + 1, 62, GIUNTO); arcoVuoto(t, X, y, r, 62, '#10263a'); arcoVuoto(t, X + (X < 340 ? 6 : -6), y, r - 9, 56, '#0c1c2e');
+      for (let g = 12; g < 180; g += 22) t.linea(X + Math.cos(g * Math.PI / 180) * (r + 1), y - 62 - Math.sin(g * Math.PI / 180) * (r + 1), X + Math.cos(g * Math.PI / 180) * (r + 6), y - 62 - Math.sin(g * Math.PI / 180) * (r + 6), GIUNTO, 2);
+      if (k % 2) for (const d of [-r * 0.6, -r * 0.2, r * 0.2, r * 0.6]) { t.rett(X + d - 1, y - 62 - Math.sqrt(r * r - d * d), 3, 100, '#3a5068'); t.rett(X + d - 1, y - 62 - Math.sqrt(r * r - d * d), 1, 100, '#5c7890'); }
+      else for (const [d, l] of [[-9, 5], [-1, 8], [10, 4]]) { t.rett(X + d, y - 58 + Math.abs(d), l, 90, '#3f7c98'); t.rett(X + d, y - 58 + Math.abs(d), 1, 90, LUCE[1]); t.rett(X + d + 3, y - 40, 1, 60, LUCE[0]); }
+    }
+    for (const X of [-222, -60, 104, 196, 470, 580, 742, 906]) { const y = curvo(X, -230 + dado(X, 5) * 2), l = 3 + dado(X, 6) % 3; t.rett(X, y, l, 180 - y, '#2c607c'); t.rett(X + 1, y, 1, 180 - y, LUCE[0]); }
+    // la colonna di luce: due strisce piatte, una dentro l'altra. In cima l'orlo è una moneta chiara
+    const [M1, M2] = [{}, {}]; for (const [c, uno, due] of [['#2f5a76', '#47809a', '#74aebe'], ['#2a526e', '#407792', '#6ca6b8'], ['#34627e', '#4e8aa2', '#7eb8c4'], ['#457892', '#62a0b4', '#9cd0d4'], ['#3f708a', '#5a96ac', '#92c8ce'], ['#4c809a', '#6ca8ba', '#a8d8d8'], [GIUNTO, '#2c5a74', '#528ca2'], ['#6fa0a4', '#90c0bc', '#bce0d0'], ['#456f78', '#5c929c', '#88bcbe'], ['#3c6a6c', '#588e92', '#84b8b8'], ['#2c607c', '#4886a0', '#7ab4c4'], [LUCE[0], '#8cc8d8', '#c0ecec']]) { M1[c] = uno; M2[uno] = due; }
+    ridipingi(t, M1, q => q.poligono([[284, -200], [396, -200], [470, 190], [210, 190]], NERO));
+    ridipingi(t, M2, q => q.poligono([[310, -200], [370, -200], [408, 190], [272, 190]], NERO));
+    // più su la canna si perde nel buio: gli ultimi corsi visti da sotto, uno dentro l'altro, e in mezzo l'orlo
+    for (let x = SINISTRA; x < LARGO + LATO_STANZA; x++) { const y = curvo(x, -196); t.rett(x, -SOPRA, 1, y + SOPRA, '#12283c'); t.rett(x, y, 1, 5, '#4c7e96'); t.rett(x, y + 5, 1, 3, GIUNTO); }
+    for (const [rx, ry, c] of [[330, 92, '#1a3850'], [322, 88, '#1e4058'], [230, 66, '#2a526e'], [222, 62, '#2f5a76'], [146, 44, '#47809a'], [138, 40, '#4e8aa2'], [84, 27, '#a8dcec'], [76, 23, '#eef4d8']]) t.ellisse(340, -322, rx, ry, c);
+    ridipingi(t, { '#12283c': '#24506a', '#1a3850': '#2f6480', '#1e4058': '#34708a', '#2a526e': '#407792', '#2f5a76': '#47809a', '#47809a': '#6ca6b8', '#4e8aa2': '#74aebe', '#4c7e96': '#7ab4c4', [GIUNTO]: '#2c5a74' }, q => q.poligono([[300, -312], [380, -312], [404, -190], [276, -190]], NERO));
+    t.rett(300, -324, 80, 2, '#5c6a5c'); for (const d of [-40, 38]) t.rett(340 + d, -330, 2, 18, '#5c6a5c'); t.poligono([[292, -330], [388, -330], [374, -340], [306, -340]], '#5c6a5c');     // il tettuccio dell'argano, da quaggiù
+    // mucchi di monete là dietro, tutti dello stesso oro spento
+    for (const [x, l, h] of [[560, 90, 32], [130, 84, 30], [-60, 110, 40], [760, 120, 46], [-250, 90, 36], [920, 100, 38], [340, 150, 50]]) mucchio(t, x, 172, l, h, 600 + l, SPENTI, '#2c3c44');
+    t.rett(SINISTRA, 168, TUTTA, 100, ACQUA[2]);
+    salva('sfondo-lontano-pozzo-fondo', t);
+  }
+  { // 2. Medio: le catene, i mucchi d'oro con ciò che la gente ha perso, e l'acqua bassa piena di monete
+    const t = new Scena(LARGO, FONDO), LEGNO = ['#5c5a58', '#80807a', '#3c3c44', '#7c8ea0', '#4a5a70'];
+    for (const [x, y] of [[-330, 96], [-190, 20], [-30, 70], [150, 46], [526, 66], [706, 30], [870, 84], [1020, 10]]) { maglie(t, x, -SOPRA, y); t.pezzo(NERO, q => q.scritta(x - 4, y, ['...aa...', '...aa...', '...ab...', '...aab..', '....aab.', '.....ab.', 'a....ab.', 'ab..aab.', '.aaaab..', '..bbb...'], { a: CATENA[0], b: CATENA[1] })); }
+    corda(t, 340, -SOPRA, 92, ['#b4b494', '#6c7468']); t.pezzo(NERO, q => secchio(q, 340, 108, 1.35, ['#7a6a54', '#a89878', '#4c463e', '#9cb0bc', '#5a6a7c']));     // lo stesso secchio, dall'altra parte
+    for (const [x, y] of [[332, 134], [347, 139]]) t.rett(x, y, 1, 6, LUCE[2]);
+    // un gradino di pietra sommerso, poi i mucchi
+    for (let k = -1; k < 38; k++) { const x = SINISTRA + k * 42, n = dado(k, 430); t.rett(x, 170, 42, 16, GIUNTO); t.rett(x + 1, 170, 40, 14, ['#3a6680', '#34607a', '#406e88'][n % 3]); t.rett(x + 1, 170, 40, 2, '#6c9eb2'); }
+    for (const [x, l, h, n] of [[-300, 74, 40, 1], [-160, 50, 24, 2], [-10, 80, 46, 3], [118, 58, 30, 4], [560, 66, 34, 5], [690, 84, 48, 6], [838, 52, 24, 7], [980, 78, 42, 8]]) mucchio(t, x, 187, l, h, n + 440);
+    const su = (x, y, f) => t.pezzo(NERO, q => f(q, x, y));
+    su(118, 160, (q, x, y) => { for (const d of [-15, 1]) q.scritta(x + d, y - 19, ['.ooooooo....', '.ollooos....', '.abaaaac....', '.abaaaac....', '..baaac.....', '..baaac.....', '..baaac.....', '..baaac.....', '..baaaac....', '..baaaaaac..', '..baaaaaaac.', '..aaaaaaaac.', '..kkkkkkkkk.', '..kk..kkkkk.'].flatMap((r, i) => (i > 3 && i < 9 ? [r, r] : [r])).slice(0, 19), { o: '#d8a868', l: '#f0cc90', s: '#a87848', a: '#9a5a38', b: '#c88452', c: '#6c3c28', k: '#3c2a28' }); });       // un paio di stivali, quasi nuovi
+    su(560, 154, (q, x, y) => { q.poligono([[x - 12, y], [x - 14, y - 13], [x - 7, y - 7], [x, y - 16], [x + 7, y - 7], [x + 14, y - 13], [x + 12, y]], SOLDI[0]); q.rett(x - 12, y - 4, 25, 4, SOLDI[3]); q.rett(x - 12, y - 4, 25, 1, SOLDI[1]); for (const d of [-7, 0, 7]) q.rett(x + d - 1, y - 3, 2, 2, '#e05a5a'); });      // una corona, non si sa di chi
+    su(16, 144, (q, x, y) => { q.linea(x - 14, y + 10, x + 12, y - 16, '#9cb0bc', 3); q.ellisse(x + 15, y - 19, 7, 7, '#9cb0bc'); q.ellisse(x + 15, y - 19, 4, 4, '#24465e'); q.linea(x - 12, y + 8, x - 6, y + 13, '#9cb0bc', 3); q.linea(x - 6, y + 2, x, y + 7, '#9cb0bc', 3); });      // una chiave grande
+    su(704, 142, (q, x, y) => { q.ellisse(x, y - 8, 11, 11, '#e8e0cc'); q.ellisse(x, y - 8, 9, 9, '#c4d4d8'); q.linea(x, y - 8, x, y - 14, NERO); q.linea(x, y - 8, x + 4, y - 6, NERO); q.rett(x - 2, y - 22, 5, 4, '#e8e0cc'); });     // un orologio fermo
+    su(-170, 166, (q, x, y) => { q.poligono([[x - 16, y - 8], [x + 16, y - 8], [x + 9, y + 2], [x - 9, y + 2]], '#a85a4c'); q.rett(x - 16, y - 8, 33, 2, '#d08a70'); q.rett(x - 1, y - 26, 2, 18, LEGNO[1]); q.poligono([[x + 2, y - 25], [x + 14, y - 12], [x + 2, y - 11]], '#e8e0cc'); });    // una barchetta
+    // l'acqua: fasce scure sempre più larghe, e sotto il fondo di monete
+    t.rett(SINISTRA, PAVIMENTO, TUTTA, FONDO - PAVIMENTO, ACQUA[0]);
+    let y = PAVIMENTO; for (let r = 0; y < FONDO; r++) { const h = 4 + r * 2.4; for (let k = 0; k < 34; k++) { const l = 30 + r * 9 + dado(k, r) , x = SINISTRA + (dado(k, r + 460) * 15 + k * 7) % TUTTA; t.ellisse(x, y + h / 2, l, Math.max(1, h * 0.36), k % 3 ? ACQUA[1] : ACQUA[2]); } y += h; }
+    // riflessi: gli archi al rovescio e l'oro dei mucchi, tagliati a strisce
+    for (const X of archi) for (let r = 0; r < 14; r++) { const Y = PAVIMENTO + 4 + r * 5, l = 26 - r + dado(r, X) % 8; t.rett(340 + (X - 340) * (1 + r * 0.035) - l, Y, l * 2, 2, '#12304a'); }
+    for (const [x, l] of [[-300, 60], [-10, 66], [118, 46], [560, 52], [690, 68], [980, 62]]) for (let r = 0; r < 7; r++) { const Y = PAVIMENTO + 3 + r * 4, m = l * (1 - r / 8) - dado(r, x) % 9; if (m > 2) t.rett(x - m + dado(r, x + 1) % 7, Y, m * 2, 1, r % 2 ? '#a88a48' : '#7c7a50'); }
+    const vero = yy => 1 + (yy - PAVIMENTO) / 90;
+    // la luce sull'acqua: una pozza chiara, con il bordo a scatti
+    const CHIARA = { [ACQUA[0]]: '#3f7e98', [ACQUA[1]]: '#4c90a8', [ACQUA[2]]: '#34708a' }, VIVA = { '#3f7e98': '#6cb0c0', '#4c90a8': '#80c4ce', '#34708a': '#5ca0b4' };
+    for (const [tabella, l, a] of [[CHIARA, 190, 36], [VIVA, 104, 19]]) ridipingi(t, tabella, q => { for (let d = -a; d <= a; d++) { const m = l * Math.sqrt(1 - (d / a) ** 2) + (d & 2 ? 9 : -5) + dado(d >> 1, l) % 9; q.rett(340 - m, 224 + d, m * 2, 1, NERO); } });
+    for (let k = 0; k < 420; k++) {               // le monete sul fondo: poche brillano davvero
+      const Y = PAVIMENTO + 7 + Math.pow(dado(k, 470) / 100 + dado(k, 471) / 10000, 1.3) * (FONDO - PAVIMENTO - 12), x = SINISTRA + dado(k, 472) * 15 + dado(k, 473) % 15, s = Math.min(2.2, 0.55 + vero(Y) * 0.32), n = dado(k, 474), vivo = Math.hypot(x - 340, (Y - 224) * 4) < 170;
+      t.ellisse(x, Y + 1, 3.2 * s, 1.3 * s, '#143248'); t.ellisse(x, Y, 3.2 * s, 1.3 * s, n < 30 || vivo ? SOLDI[0] : n < 65 ? '#8c8450' : '#5c7058'); if (n < 30 || vivo) t.rett(x - 2, Y - 1, 3, 1, SOLDI[1]); if (n < 7) { t.rett(x + 2, Y - 5, 1, 5, '#fff6d0'); t.rett(x, Y - 3, 5, 1, '#fff6d0'); }
+    }
+    for (const [x, Y, r] of [[340, 224, 26], [340, 224, 48], [96, 246, 30], [574, 236, 34], [214, 296, 44], [470, 330, 52], [-120, 232, 34], [812, 240, 36], [318, 402, 60]]) for (let g = 0; g < 360; g += 1.2) if (Math.floor(g / 40) % 3) t.rett(340 + (x - 340) + Math.cos(g * Math.PI / 180) * r, Y + Math.sin(g * Math.PI / 180) * r * 0.2, 2, 1, Math.abs(x - 340) < 5 && Y < 300 ? LUCE[2] : LUCE[0]);     // cerchi, dove è appena caduta una goccia
+    for (let k = 0; k < 110; k++) { const Y = PAVIMENTO + 5 + dado(k, 480) * 2.5, x = SINISTRA + dado(k, 481) * 15 + dado(k, 482) % 15, l = 6 + dado(k, 483) % 18; t.rett(x, Y, l, 1, k % 4 ? LUCE[0] : LUCE[1]); }
+    t.rett(SINISTRA, PAVIMENTO, TUTTA, 1, LUCE[0]); for (let x = SINISTRA; x < LARGO + LATO_STANZA; x += 9) if (dado(x, 490) < 45) t.rett(x, PAVIMENTO, 7, 2, LUCE[1]);
+    salva('sfondo-medio-pozzo-fondo', t);
+  }
+  { // 3. Vicino: rocce scure con qualche moneta sopra, e due catene
+    const t = new Scena(LARGO + 20, ALTO, 0), S = '#0f2234', L = '#1c3a52', C = '#3c6a84';
+    for (const [x, verso] of [[0, 1], [LARGO + 19, -1]]) {
+      const X = d => x + verso * d, r = (da, y, l, a, c) => t.rett(verso > 0 ? x + da : x - da - l + 1, y, l, a, c);
+      for (let k = 0; k < 24; k++) { const y = -SOPRA + k * 29, l = 13 + dado(k, 500) % 9; r(0, y, l, 28, S); r(0, y, l, 1, L); r(l - 2, y, 2, 28, L); }
+      t.poligono([[X(-2), 262], [X(-2), 196], [X(16), 204], [X(26), 222], [X(48), 232], [X(66), 262]], S); t.linea(X(0), 197, X(16), 204, C, 2); t.linea(X(16), 204, X(26), 222, L, 2); t.linea(X(27), 222, X(48), 232, C, 2); t.linea(X(48), 232, X(64), 260, L, 2);
+      for (const [d, y, n] of [[8, 198, 0], [36, 226, 1], [43, 229, 4], [41, 225, 0]]) soldo(t, X(d), y, n);
+      maglie(t, X(38), -SOPRA, 40, ['#33506a', '#1c3048']); maglie(t, X(58), -SOPRA, -60, ['#33506a', '#1c3048']);
+      for (let k = 0; k < 6; k++) t.rett(X(26) + verso * k * 0, 226 + k * 0, 1, 1, L);
+    }
+    salva('sfondo-vicino-pozzo-fondo', t);
+  }
+}
+
 // Uno scudo di luce che va in pezzi, e uno che si richiude. Stelle: cadono sui bersagli
 const ORO = ['#ffffff', '#fff0b0', '#ffd45a', '#f0a83c'];
 striscia('scudoRotto', 96, 96, [16, 28, 38, 44, 47].map((r, i) => t => {
@@ -2805,6 +3004,12 @@ const ICONE = [
   /* duro: una barra di vita, un colpo ne toglie solo uno spicchio */ ['.............', '....y...y....', '.....y.y.....', '......y......', '.kkkkkkkkkkk.', '.krrrwvvvvvk.', '.krrrwvvvvvk.', '.krrrwvvvvvk.', '.krrrwvvvvvk.', '.kkkkkkkkkkk.', '.............', '.............', '.............'],
   /* rende: una freccia che torna indietro */ ['.............', '...r.........', '..rr.........', '.rrrrrrrr....', '..rr....rr...', '...r.....rr..', '..........rr.', '..........rr.', '.........rr..', '..yyyyyyrr...', '..yyyyyyy....', '.............', '.............'],
   /* votiva: un lumino acceso */ ['......y......', '.....yy......', '.....yoy.....', '....yyoy.....', '....yooy.....', '.....yy......', '......k......', '...wwwwwww...', '...rwwwwwr...', '...rrrrrrr...', '...rrrrrrr...', '....rrrrr....', '.............'],
+  /* orlo: il pozzo visto da su, con il tettuccio */ ['......m......', '....mmmmm....', '..mmmmmmmmm..', '.mmmmmmmmmmm.', '..g...y...g..', '..g...y...g..', '..g..ooo..g..', '..g..mmm..g..', '.wwwwwwwwwww.', '.ggdgggdgggd.', '..dgggdgggd..', '..ggdgggdgg..', '..dgggdgggd..'],
+  /* fondo: una moneta sotto il pelo dell'acqua */ ['.bb...bb...bb', 'bwwb.bwwb.bww', 'bbbbbbbbbbbbb', 'ccccccccccccc', 'ccccyyyyycccc', 'cccywwyyooccc', 'cccywyyyooccc', 'cccyyyyyooccc', 'ccccyyooocccc', 'ccccccccccccc', 'ccbbbcccccbbc', 'ccccccbbbcccc', 'ccccccccccccc'],
+  /* lento: una lumaca, per chi è rallentato */ ['.............', '..........v.v', '...mmmm...v.v', '..mooooom.vvv', '.moommoom.vkv', '.momoomom.vvv', '.momooomm.vv.', '.moommmoovvv.', '..mooooovvvv.', '.vvvvvvvvvvv.', 'vvvvvvvvvvv..', '.............', '.............'],
+  /* scotta: la spada di chi attacca, tra le fiamme */ ['......w......', '..r..www..r..', '..rr.wgw.rr..', '.ror.wgw.ror.', '.roorwgwroor.', 'rooorwgwrooor', 'royorwgwroyor', 'royyowgwoyyor', 'rooyowgwoyoor', '.roommmmmoor.', '..rro.m.orr..', '.....rmr.....', '......m......'],
+  /* perfora: una punta che passa due bersagli da parte a parte */ ['..rr...rr....', '.roor.roor...', '.roor.roor...', '.roor.roorw..', '.roor.roorww.', '.kkkk.kkkkwww', 'wwwwwwwwwwwww', '.kkkk.kkkkwwg', '.roor.roorwg.', '.roor.roorg..', '.roor.roor...', '.roor.roor...', '..rr...rr....'],
+  /* moneta: la moneta di un desiderio, con la stella */ ['....yyyyy....', '..yyoooooyy..', '.yoooowooooy.', '.yooowwwoooy.', 'yoowwwwwwwooy', 'yooowwwwwoooy', 'yooowwwwwoooy', 'yooowwowwoooy', 'yooowooowoooy', '.yooooooooom.', '.yyooooooomm.', '..mmooooomm..', '....mmmmm....'],
 ];
 // Scintille: due lame che si toccano, quando una parata è perfetta. Saldo: tre tagli rossi e la barra finale, quando arriva il conto
 striscia('scintille', 64, 64, [6, 14, 22, 27, 30].map((r, i) => t => {
