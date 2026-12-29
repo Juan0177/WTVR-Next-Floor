@@ -1,0 +1,92 @@
+// Le armi alternative: una a testa, in negozio dopo la gilda. node --test prove/armi.js
+const test = require('node:test'), assert = require('node:assert/strict');
+const { TESTI, DATI, R, schermata } = require('./schermata'), D = R.dati;
+const ARMI = Object.keys(D.gear).filter(id => D.gear[id].dopoGilda), TUTTI = Object.keys(D.personaggi), SEI = Object.keys(DATI.gilda.personaggi), di = id => ARMI.find(a => D.gear[a].per === id);
+function finita(gilda = true) {
+  const p = R.nuoviProgressi();
+  for (const m of [p.completate, p.vinti]) for (const id in m) m[id] = 1;
+  p.reclute = TUTTI.filter(id => DATI.personaggi[id]?.arrivo);
+  Object.assign(p, { oro: 1e6, quest: 3 });
+  for (const id in p.gear) if (D.gear[id].iniziale) p.gear[id] = D.gear[id].livelli.length;
+  if (gilda) { R.costruisciGilda(p); for (const id of SEI) assert.ok(R.arruola(p, id)); }
+  return p;
+}
+const conArma = (p, id) => { while (R.compra(p, di(id))); assert.ok(R.equipaggia(p, di(id))); return p; };
+
+test('una a testa per tutti, e nessuna in negozio prima della gilda', () => {
+  assert.deepEqual(ARMI.map(a => D.gear[a].per).sort(), [...TUTTI].sort());
+  const prima = finita(false), dopo = finita();
+  for (const id of TUTTI) {
+    assert.ok(!R.inNegozio(prima, id).includes(di(id)), id);
+    assert.ok(R.inNegozio(dopo, id).includes(di(id)), id);
+  }
+  assert.equal(R.compra(prima, 'spadone'), false);
+});
+test('si comprano un livello alla volta, e chi arriva nella gilda non ce l\'ha già', () => {
+  const p = finita();
+  for (const id of TUTTI) {
+    const arma = di(id), { oro } = p;
+    assert.equal(p.gear[arma], 0, arma);
+    assert.equal(R.equipaggia(p, arma), false);
+    assert.ok(R.compra(p, arma));
+    assert.deepEqual([p.gear[arma], oro - p.oro], [1, D.gear[arma].livelli[0].prezzo]);
+    assert.ok(R.compra(p, arma));
+    assert.equal(R.compra(p, arma), false);
+  }
+});
+test('ognuna è forte in una cosa e debole in un\'altra', () => {
+  const prima = finita(), dopo = finita();
+  for (const id of TUTTI) conArma(dopo, id);
+  const run = R.runDiProva;
+  const valori = (p, id) => {
+    const s = run(p, id), d = D.personaggi[id], e = R.unita(s, id), [a, b, c] = d.skill.map(k => R.valoriSkill(s, id, k)), passiva = R.valoriPassiva(s, id, d.passiva), u = R.ultiDi(id) && R.valoriUlti(s, R.ultiDi(id));
+    return { e, a, b, c, passiva, u, critico: R.criticoDi(p, id), brace: R.dannoBraci(s, 1) };
+  };
+  const cresce = (id, f) => { const [x, y] = [prima, dopo].map(p => f(valori(p, id))); assert.ok(y > x, `${id}: ${x} -> ${y}`); }, cala = (id, f) => { const [x, y] = [prima, dopo].map(p => f(valori(p, id))); assert.ok(y < x, `${id}: ${x} -> ${y}`); };
+  cresce('lui', v => v.b.danno); cala('lui', v => v.e.velocita);
+  cresce('lei', v => v.e.velocita); cala('lei', v => v.a.danno);
+  cresce('chierica', v => v.a.danno); cala('chierica', v => v.b.cura); cala('chierica', v => v.a.cura);
+  cresce('pietra', v => v.passiva.percento); cala('pietra', v => v.a.danno);
+  cresce('gladiatrice', v => v.passiva.danno); cala('gladiatrice', v => v.a.danno);
+  cresce('fuochista', v => v.brace); cala('fuochista', v => v.e.pvMax);
+  cresce('assassino', v => v.u.tetto); cala('assassino', v => v.a.danno);
+  cala('vera', v => v.a.danno);
+  cresce('marina', v => v.b.scudo); cresce('marina', v => v.u.scudo); cala('marina', v => v.e.velocita);
+  cresce('selva', v => v.b.percento); cresce('selva', v => v.c.percento); cala('selva', v => v.a.danno);
+  cresce('tullio', v => v.e.velocita); cala('tullio', v => v.e.pvMax);
+  cresce('nerina', v => v.u.danno); cala('nerina', v => v.passiva.danno);
+  cresce('juan', v => v.critico.molt); cala('juan', v => v.critico.percento);
+});
+test('Acciarino: le reazioni di Vera fanno più danni', () => {
+  const danno = p => {
+    const s = R.iniziaGilda(p, 5, 'cripta', SEI), n = s.nemici[0];
+    n.traccia = 'acqua';
+    return [R.dannoPrevisto(s, 'dardo', n), R.reazioniDi(s, R.unita(s, 'vera'), 'dardo', [n])[0].colpi[0].danno];
+  };
+  const [a, b] = [finita(), conArma(finita(), 'vera')].map(danno);
+  assert.ok(b[1] > a[1] * 1.3, `${a} -> ${b}`);
+});
+test('i salvataggi di prima si aprono, anche con una run in corso e con la gilda', () => {
+  const p = finita(), s = R.iniziaRun(p, 3, false, 'giardino'), testo = JSON.parse(R.scriviSalvataggio(p, {}, s));
+  testo.versione = 33;
+  for (const a of ARMI) delete testo.progressi.gear[a];
+  const via = e => { for (const k of Object.keys(e)) if (/^piu[A-Z]/.test(k)) { delete e[k]; delete e.basi[k]; } };
+  [...testo.run.eroi, ...testo.run.schiera.altra.eroi].forEach(via);
+  const letto = R.leggiSalvataggio(JSON.stringify(testo));
+  assert.ok(letto.run, 'la run si riprende');
+  for (const a of ARMI) assert.equal(letto.progressi.gear[a], 0, a);
+  const conTutte = finita(); for (const id of TUTTI) conArma(conTutte, id);
+  const di2 = R.leggiSalvataggio(R.scriviSalvataggio(conTutte, {}, R.iniziaRun(conTutte, 4, false, 'giardino')));
+  assert.ok(di2.run);
+  assert.deepEqual(di2.progressi.equip, conTutte.equip);
+});
+for (const lingua of Object.keys(TESTI)) test(`negozio e scheda dicono che cosa fanno, senza "+-" (${lingua})`, () => {
+  for (const [largo, alto] of [[1280, 720], [360, 640]]) for (const id of TUTTI) for (const pagina of ['negozio', 'eroi']) {
+    const S = schermata(lingua, largo, alto, s => s[pagina](s.corpo, s.partita));
+    Object.assign(S.partita.progressi, conArma(finita(), id));
+    S.partita.squadra.scelta = true; S.ramo = id; S.rifai();
+    const scritte = S.corpo.scritte.map(t => t.t), nome = S.partita.t('gear.' + di(id));
+    assert.ok(scritte.some(t => t.includes(nome)), `${pagina} ${id}`);
+    assert.ok(!scritte.some(t => t.includes('+-') || t.includes('undefined') || t.includes('{')), `${pagina} ${id}`);
+  }
+});

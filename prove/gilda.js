@@ -160,7 +160,7 @@ test('a inizio scontro non resta niente di quello precedente', () => {
 });
 
 test('il gear della gilda: due pezzi a testa, e arrivano con quelli dell\'ultima zona finita', () => {
-  for (const id of TUTTI) assert.deepEqual(Object.values(G.gear).filter(g => g.per === id).map(g => g.slot).sort(), ['arma', 'armatura'], id);
+  for (const id of TUTTI) assert.deepEqual(Object.values(G.gear).filter(g => g.per === id && g.iniziale).map(g => g.slot).sort(), ['arma', 'armatura'], id);
   const p = R.nuoviProgressi(), attacco = () => R.statistiche(p, 'vera', 1).attacco, [arma] = Object.values(G.gear).filter(g => g.per === 'vera' && g.slot === 'arma');
   assert.equal(attacco(), G.personaggi.vera.attacco + arma.livelli.filter(l => !l.dopo).at(-1).attacco);
   p.completate.cripta = 1;
