@@ -73,6 +73,56 @@ const mulinello = (G, x, y, r, { dura = 560, dopo = 0 } = {}) => G.metti('terra'
   for (let i = 0; i < 3; i++) { const a = -ms / 90 + i * giro / 3, m = R * (0.92 - i * 0.2); if (m > 4) Forme.falce(g, x, y, m, m * 0.36, a, a + 2.2, 5, [C.acqua[1], C.acqua[2]]); }
 }, dopo);
 
+/* Le cose di Fosca, usate anche dalle sue ulti. Sono nere, e le stanze sono buie: il bordo prugna o osso è quello che le fa leggere */
+// Una campana appesa per la cima. s: quanto è alta; piega: di quanto oscilla, in radianti; il batacchio resta indietro
+const campana = (g, x, y, s, piega, [scuro, medio, chiaro] = C.lutto) => {
+  if (s < 4) return;
+  const c = Math.cos(piega), d = Math.sin(piega), p = (u, v) => [x + (u * c - v * d) * s, y + (u * d + v * c) * s], m = 2 / s;
+  const forma = q => [p(-0.1 - q, -q), p(0.1 + q, -q), p(0.27 + q, 0.14), p(0.33 + q, 0.56), p(0.5 + q, 0.86), p(0.5 + q, 0.96 + q), p(-0.5 - q, 0.96 + q), p(-0.5 - q, 0.86), p(-0.33 - q, 0.56), p(-0.27 - q, 0.14)];
+  const [bx, by] = [x - Math.sin(piega * 0.3) * s * 1.04, y + Math.cos(piega * 0.3) * s * 1.04];
+  Forme.disco(g, bx, by, s * 0.13 + 2, chiaro); Forme.disco(g, bx, by, s * 0.13, medio);
+  Forme.poli(g, forma(m), chiaro); Forme.poli(g, forma(0), scuro);
+  Forme.poli(g, [p(-0.46, 0.8), p(0.46, 0.8), p(0.5, 0.9), p(-0.5, 0.9)], medio);
+  Forme.poli(g, [p(-0.18, 0.12), p(-0.08, 0.12), p(-0.12, 0.7), p(-0.26, 0.7)], medio);
+};
+// Una mano che esce da terra. h: quanto è alta tutta; piega: quanto si inclina di lato, in pixel; chiusa: da 0 a 1
+const mano = (g, x, y, h, piega, [scuro, medio] = C.lutto, chiusa = 0) => {
+  if (h < 5) return;
+  const px = x + piega * 0.7, py = y - h * 0.6;
+  for (const [c, m] of [[medio, 1.5], [scuro, 0]]) {
+    Forme.poli(g, [[x - h * 0.1 - m, y], [px - h * 0.07 - m, py], [px + h * 0.07 + m, py], [x + h * 0.1 + m, y]], c);
+    for (let i = 0; i < 5; i++) {               // ogni dito ha due falangi, e la seconda si piega quando la mano si chiude
+      const a = -Math.PI / 2 + piega / h * 0.5 + (i - 2) * 0.42, l = h * (i === 0 || i === 4 ? 0.17 : 0.23), w = h * 0.045 + m, b = a + (i < 2 ? 1 : i > 2 ? -1 : piega < 0 ? -1 : 1) * chiusa * 1.5;
+      const q = [px + Math.cos(a) * l, py + Math.sin(a) * l], r = [q[0] + Math.cos(b) * l * 0.9, q[1] + Math.sin(b) * l * 0.9], nx = -Math.sin(a) * w, ny = Math.cos(a) * w;
+      Forme.poli(g, [[px + nx, py + ny], [q[0] + nx, q[1] + ny], [q[0] - nx, q[1] - ny], [px - nx, py - ny]], c);
+      Forme.poli(g, [[q[0] + nx, q[1] + ny], r, [q[0] - nx, q[1] - ny]], c);
+    }
+    Forme.disco(g, px, py, h * 0.13 + m, c);
+  }
+};
+// Una candela nera con la fiamma pallida. alta: la cera; accesa: da 0 a 1
+const candela = (g, x, y, alta, accesa, ms, seme = 0) => {
+  const [scuro, medio, chiaro] = C.lutto, h = Math.round(alta), X = Math.round(x), Y = Math.round(y);
+  if (h < 2) return;
+  Forme.disco(g, X, Y, 8, medio, 0.4); Forme.disco(g, X, Y, 6, scuro, 0.4);
+  g.fillStyle(medio); g.fillRect(X - 4, Y - h - 1, 8, h + 1);
+  g.fillStyle(scuro); g.fillRect(X - 3, Y - h, 6, h);
+  g.fillStyle(medio); g.fillRect(X - 1, Y - h, 2, Math.round(h * 0.5));      // la cera che cola
+  if (accesa > 0.05) Forme.fiamma(g, X, Y - h - 1, 20 * accesa, 12, ms, seme, [medio, chiaro, 0xffffff]);
+};
+// Un filo che parte da un punto, corre lungo una curva e si raccoglie dove arriva
+const filo = (G, a, b, alto, { dura = 340, dopo = 0, largo = 5, tinte = C.lutto } = {}) => G.metti('davanti', dura, (g, k) => {
+  const testa = frena(Math.min(1, k / 0.6)), coda = k < 0.4 ? 0 : (k - 0.4) / 0.6, n = 14, p = q => ({ x: tra(a.x, b.x, q), y: tra(a.y, b.y, q) - 4 * alto * q * (1 - q) });
+  tinte.forEach((c, i) => {
+    const w = largo * (1 - i * 0.32) / 2;
+    for (let j = 0; j < n; j++) { const q = p(tra(coda, testa, j / n)), r = p(tra(coda, testa, (j + 1) / n)), l = Math.hypot(r.x - q.x, r.y - q.y) || 1, nx = -(r.y - q.y) / l * w, ny = (r.x - q.x) / l * w; Forme.poli(g, [[q.x + nx, q.y + ny], [r.x + nx, r.y + ny], [r.x - nx, r.y - ny], [q.x - nx, q.y - ny]], c); }
+  });
+  const { x, y } = p(testa);
+  Forme.disco(g, x, y, largo * 1.1, tinte[1]); Forme.disco(g, x, y, largo * 0.7, tinte[2]);
+}, dopo);
+// Chi ha meno vita in proporzione, come lo sceglie la cura: solo per sapere dove mandare il filo
+const piuFerito = S => [...S.attori].filter(([, a]) => a.vivo && a.eroe).map(([id, a]) => ({ a, u: S.partita?.vista.get(id) })).filter(({ u }) => u && u.pv < u.pvMax).sort((p, q) => p.u.pv / p.u.pvMax - q.u.pv / q.u.pvMax)[0]?.a;
+
 const MODI = {
   // Arriva accanto al bersaglio e colpisce. Chi è grosso fa tremare il pavimento
   async mischia({ G, S, chi, b, m, tinte }) {
@@ -296,6 +346,84 @@ const MOSSE = {
     await G.pausa(230);
     G.bagliore(x, testa, 24, C.oro, { dura: 260, punte: 6 });
     G.onda(x, b.y, 52, [0xffffff, 0xffd45a], { dura: 360, spesso: 5 });
+  },
+
+  // --- Fosca ---
+  // Rintocco: un tocco solo. L'onda nera va dritta sul bersaglio, e un filo riporta indietro ciò che gli ha tolto. Un nemico ha una mossa con lo stesso nome: la sua resta il boato
+  async rintocco(tavola) {
+    const { G, S, chi, b, m } = tavola;
+    if (!chi.eroe) return MODI.boato(tavola);
+    await G.attacca(chi);
+    Effetti.fai('regge');
+    const da = bocca(chi), p = { ...b.petto }, lontano = Math.hypot(p.x - da.x, p.y - da.y), a = Math.atan2(p.y - da.y, p.x - da.x), ms = 190;
+    G.onda(da.x, da.y, 34, [C.lutto[1], C.lutto[2]], { dura: 260, spesso: 4, schiaccia: 1 });
+    G.metti('davanti', ms + 90, (g, k, t) => { for (let i = 0; i < 3; i++) { const q = (t - i * 45) / ms; if (q <= 0.05 || q >= 1) continue; const r = lontano * q, l = Math.min(1.1, (30 + 14 * q) / r); Forme.falce(g, da.x, da.y, r, r, a - l, a + l, 26 - i * 5, C.lutto); } });
+    await G.pausa(ms);
+    Effetti.fai('ritardo');
+    lampo(S, b, m.luce, false);
+    // La campana dà il suo colpo addosso al bersaglio: più in alto la coprirebbe il suo nome
+    G.metti('davanti', 400, (g, k) => campana(g, p.x, p.y - 26, 46 * (k < 0.15 ? frena(k / 0.15) : k > 0.8 ? (1 - k) / 0.2 : 1), Math.sin(k * 11) * 0.5 * (1 - k)));
+    G.onda(p.x, p.y, 48, [C.lutto[2], C.lutto[1]], { dura: 320, spesso: 7, schiaccia: 1 });
+    G.sprizza(p.x, p.y, { quanti: 9, colori: C.lutto.slice(1), forza: 180, verso: a * 180 / Math.PI, apertura: 90, dura: 400, suolo: b.y });
+    S.scossa(2);
+    await G.pausa(70);
+    const chiCura = piuFerito(S) || chi;
+    filo(G, p, chiCura.petto, 34, { dura: 380 });
+    G.onda(chiCura.x, chiCura.casa.y, 30, [C.lutto[1], C.lutto[2]], { dura: 260, spesso: 4, dopo: 230 });
+    await G.pausa(130);
+  },
+  // Veglia nera: due candele a testa si alzano da terra e si accendono una dopo l'altra. Dalla fiamma sale quello che cura, e il colore se ne va con lui
+  async veglia({ G, S, chi, bersagli, m }) {
+    G.pulviscolo(chi.x, chi.y, { colori: C.lutto.slice(1), quanti: 8, dura: 420 });
+    await G.attacca(chi);
+    Effetti.fai('evoca');
+    const passo = Math.min(45, 220 / bersagli.length);
+    bersagli.forEach((b, i) => {
+      const { x } = b, y = b.casa.y, dopo = i * passo, l = b.a.fianco + 5;
+      G.metti('terra', 640, (g, k) => { const s = k < 0.25 ? frena(k / 0.25) : k > 0.75 ? (1 - k) / 0.25 : 1; Forme.disco(g, x, y + 1, (l + 14) * s, C.lutto[1], 0.34); Forme.disco(g, x, y + 1, (l + 11) * s, C.lutto[0], 0.34); }, dopo);
+      G.metti('davanti', 640, (g, k, ms) => { const s = k < 0.2 ? frena(k / 0.2) : k > 0.82 ? (1 - k) / 0.18 : 1; for (const [n, lato] of [-1, 1].entries()) candela(g, x + lato * l, y + 3, 28 * s, Math.min(1, Math.max(0, (ms - 130 - n * 60) / 70)) * s, ms, i * 2 + n); }, dopo);
+      G.vale(S.pausa(dopo + 150)).then(() => { G.pulviscolo(x, y - 14, { colori: [C.lutto[2]], quanti: 6, largo: 14, alto: 56, dura: 640, segno: 'croce' }); Effetti.fai('brucia'); lampo(S, b, m.luce, false, 520); });
+    });
+    await G.pausa(bersagli.length * passo + 210);
+    for (const b of bersagli) G.onda(b.x, b.casa.y, 40, [C.lutto[2], C.lutto[1]], { dura: 300, spesso: 5 });
+    await G.pausa(90);
+  },
+  /* Fossa comune: il Raduno di chi sta sotto terra. Al posto delle corde di luce ci sono le radici, si stringono allo stesso modo, e in mezzo la terra è aperta */
+  async fossa({ G, S, chi, bersagli, m }) {
+    const c = centro(bersagli), y = c.terra + 4, largo = Math.max(60, ...bersagli.map(b => Math.abs(b.x - c.x) + b.a.fianco + 18)), R = Math.min(largo * 0.62, 78), orlo = Array.from({ length: 18 }, () => caso(0.84, 1.12)), [scuro, medio, osso] = C.lutto;
+    await G.attacca(chi);
+    Effetti.fai('regge'); Effetti.fai('posa');
+    S.scossa(3);
+    const buca = (g, s, m2, colore) => Forme.poli(g, orlo.map((q, i) => { const a = i * giro / orlo.length; return [c.x + Math.cos(a) * (R * q * s + m2), y + Math.sin(a) * (R * q * s * 0.36 + m2 * 0.6)]; }), colore);
+    G.crepe(c.x, y, largo * 1.2, { quante: 8, dura: 620, colori: [scuro, medio] });
+    G.metti('terra', 760, (g, k) => { const s = k < 0.18 ? frena(k / 0.18) : k > 0.8 ? (1 - k) / 0.2 : 1; if (s < 0.05) return; buca(g, s, 5, osso); buca(g, s, 3, medio); buca(g, s, 0, 0x0a040a); });
+    G.sprizza(c.x, y, { quanti: 14, colori: [0x5a4650, medio, 0x8a7a68], forza: 190, peso: 460, verso: -90, apertura: 100, dura: 520, misura: 4, suolo: y + 6, sparsi: R * 0.5 });
+    await G.pausa(110);
+    Effetti.fai('erba'); Effetti.fai('evoca');
+    // Le radici escono dalla fossa e girano attorno a tutti, sempre più strette
+    G.metti('davanti', 420, (g, k, ms) => {
+      const r = tra(largo * 1.4, largo * 0.62, frena(Math.min(1, k / 0.7))), s = k > 0.75 ? 1 - (k - 0.75) / 0.25 : 1;
+      for (const [alto, da] of [[10, 0], [30, 2]]) {
+        Forme.anello(g, c.x, y - alto, r + 1, 9 * s, medio, 0.34); Forme.anello(g, c.x, y - alto, r - 1, 5 * s, scuro, 0.34);
+        for (let i = 0; i < 7; i++) { const a = da + i * giro / 7 - ms / 150, X = c.x + Math.cos(a) * r, Y = y - alto + Math.sin(a) * r * 0.34; Forme.poli(g, [[X - 4 * s, Y], [X + Math.cos(a) * 3, Y - 11 * s], [X + 4 * s, Y]], osso); }   // le spine
+      }
+    });
+    // Due mani a testa: afferrano le caviglie e tirano verso la buca
+    bersagli.forEach((b, i) => {
+      const verso = Math.sign(Math.round(c.x - b.x)), f = b.a.fianco * 0.8;
+      G.metti('davanti', 470, (g, k) => {
+        const su = k < 0.25 ? frena(k / 0.25) : k > 0.78 ? (1 - k) / 0.22 : 1, tira = spinge(Math.max(0, Math.min(1, (k - 0.25) / 0.45))) * 16 * verso;
+        for (const lato of [-1, 1]) mano(g, b.casa.x + lato * f + tira, b.casa.y + 5, 38 * su, -lato * 7 + tira * 0.5, C.lutto, Math.max(0, Math.min(1, (k - 0.2) * 4)));
+        if (b.vivo && verso && k > 0.25 && k < 0.8) b.scarto = tira;
+      }, i * 20);
+      if (verso) G.metti('terra', 400, (g, k) => { for (let n = 0; n < 3; n++) { const q = (k + n / 3) % 1; Forme.lama(g, b.x - verso * 40 * (1 - q), b.y, b.x - verso * (40 * (1 - q) - 18), b.y, 6 * (1 - k), [medio, osso]); } });
+    });
+    await G.pausa(310);
+    Effetti.fai('parato');
+    S.scossa(5);
+    for (const b of bersagli) { b.colpito(); lampo(S, b, m.luce, false, 420); }
+    G.onda(c.x, y, largo, [osso, medio], { dura: 300, spesso: 9 });
+    await G.fermo(50);
   },
 
   // --- Rocco ---

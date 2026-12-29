@@ -29,7 +29,8 @@ const lancia = (s, ulti) => { const ev = R.lanciaUlti(s, ulti, s.nemici[0].id); 
 test('quattro a testa: due armi e due armature, uno per ogni ulti', () => {
   for (const id of TUTTI) assert.deepEqual(di(id).map(g => D.gear[g].slot).sort(), ['arma', 'arma', 'armatura', 'armatura'], id);
   const serviti = PEZZI.map(g => D.gear[g].ulti).filter(Boolean).sort(), sole = Object.keys(D.ulti).filter(id => !D.ulti[id].con).sort();
-  assert.deepEqual(serviti, sole);
+  assert.deepEqual([...new Set(serviti)], sole);
+  assert.deepEqual(serviti.filter((id, i) => serviti.indexOf(id) !== i), ['bloodCurse'], 'solo la Prefica ne ha due per la stessa: di ulti sue ne ha due e non tre');
   const inDue = PEZZI.filter(g => D.gear[g].inDue).map(g => D.gear[g].per).sort();
   assert.deepEqual(inDue, TUTTI.filter(id => !['lui', 'lei'].includes(id)).sort());
   for (const g of PEZZI) { const { ulti, per } = D.gear[g]; if (ulti && D.ulti[ulti].di) assert.equal(D.ulti[ulti].di, per, g); }

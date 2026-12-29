@@ -8,7 +8,7 @@ const PAGINE = { storia: ['squadraTorre', S => { S.regioneScelta = 'teatro'; }],
 // Tutto finito, o solo le prime "finite" zone
 function pagina(quale, lingua = 'it', [largo, alto] = [640, 360], { nomi, finite = 99, prepara = () => {} } = {}) {
   const S = schermata(lingua, largo, alto, S => S[S.luogo](S.corpo, S.partita), nomi), p = S.partita, pr = p.progressi, [luogo, prima = () => {}] = PAGINE[quale], regioni = Object.keys(DATI.regioni);
-  if (finite > regioni.length) { for (const m of [pr.completate, pr.vinti]) for (const id in m) m[id] = 1; Object.assign(pr, { oro: 1e7, quest: 3 }); R.costruisciGilda(pr); SEI.forEach(id => R.arruola(pr, id)); }
+  if (finite > regioni.length) { for (const m of [pr.completate, pr.vinti]) for (const id in m) m[id] = 1; Object.assign(pr, { oro: 1e7, quest: 3 }); pr.stampede.vinte = 1; R.costruisciGilda(pr); SEI.forEach(id => R.arruola(pr, id)); }
   else for (const id of regioni.slice(0, finite)) { pr.completate[id] = 1; for (const c in pr.vinti) if (R.postoCapo(c).regione === id) pr.vinti[c] = 1; }
   for (const id of regioni) if (pr.completate[id]) for (const g of R.uniciDi(id)) pr.gear[g] = 1;
   for (let id; (id = R.reclutaInArrivo(pr));) R.accogli(pr, id);
@@ -107,6 +107,18 @@ test('squadra piena: si dice chi resta a casa, poi si cambia; annullando non suc
     if (annulla) { S.indietro(); assert.equal(S.daScambiare, null); assert.equal(S.luogo, 'squadraTorre'); assert.equal(JSON.stringify(pr), prima); continue; }
     casella(S, via).azione();
     assert.ok(R.squadra(pr).includes(fuori) && !R.squadra(pr).includes(via)); assert.equal(R.squadra(pr).length, squadra.length); assert.equal(p.salvati, 1); assert.equal(S.daScambiare, null);
+  }
+});
+test('chi ha lo stesso ruolo prende il posto dell\'altro, anche a squadra piena: si legge perché, e nessun altro resta a casa', () => {
+  const [uno, due] = D.generali.rivali.tra;
+  for (const lingua of LINGUE) for (const formato of FORMATI) for (const [dentroC, fuoriC] of [[uno, due], [due, uno]]) {
+    const S = pagina('storia', lingua, formato, { prepara: (S, pr) => R.scegliRecluta(pr, dentroC) }), p = S.partita, pr = p.progressi, prima = R.squadra(pr);
+    assert.ok(prima.includes(dentroC) && !prima.includes(fuoriC) && R.squadraPiena(pr));
+    casella(S, fuoriC).azione(); controlla(S, `${formato.join('x')} ${lingua} ${fuoriC}`);
+    const nomi = { chi: p.nomeEroe(fuoriC), altro: p.nomeEroe(dentroC) };
+    for (const t of [S.sq('stessoRuolo', nomi), p.t('grafica.rivali.storia')]) assert.ok(testi(S).includes(chiaro(t)), `${formato.join('x')} ${lingua}: manca "${t}" in "${testi(S)}"`);
+    premi(S, S.sq('alPosto', { chi: p.nomeEroe(dentroC) }));
+    assert.deepEqual([...R.squadra(pr)].sort(), prima.map(id => (id === dentroC ? fuoriC : id)).sort()); assert.ok(!S.daScambiare); assert.equal(p.salvati, 1);
   }
 });
 test('le frecce passano da una casella all\'altra e raggiungono tutto l\'elenco', () => {

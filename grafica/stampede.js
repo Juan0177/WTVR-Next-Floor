@@ -10,6 +10,7 @@ Object.assign(Schermate.prototype, {
       if (!persa && !aperta) f.paragrafo(this.st('mancano', { numero, mancano: numero * 2 - ci.length }), C.oro);
       if (aperta) {
         const squadre = R.squadreProposte(progressi), noti = R.perStampede(progressi);
+        if (this.rivaliStampede(squadre)) f.paragrafo(this.allarmeStampede(squadre), C.male);
         f.paragrafo(this.st('forma', { numero }));
         f.colonne(squadre.map((ids, i) => () => this.cartaSquadra(f, p, ids, 'squadraStampede', noti, this.st('squadra', { numero: i + 1 }))), 240);
         if (!this.insiemeStampede(squadre)) f.paragrafo(this.st('divisi'), C.oro);
@@ -26,6 +27,18 @@ Object.assign(Schermate.prototype, {
   },
   // John e Jane nella stessa squadra: solo così hanno la ulti in due
   insiemeStampede(squadre) { return squadre.some(l => ['lui', 'lei'].every(id => l.includes(id))); },
+  // Clara e Fosca nella stessa squadra: di solito basta una distrazione negli scambi, quindi si dice in quale
+  rivaliStampede(squadre) { return squadre.some(l => R.rivali(l)); },
+  allarmeStampede(squadre) { return `${this.st('squadra', { numero: squadre.findIndex(l => R.rivali(l)) + 1 })}: ${this.partita.testoRivali('rivaliPrima')}`; },
+  // Si può partire lo stesso, ma solo dopo averlo letto. Il pulsante già scelto è quello che torna alle squadre
+  rivaliNellaFossa(f, p) {
+    this.finestra(() => {
+      f.titolo(p.t('grafica.rivali.titolo'), ASPETTO.colori.male);
+      f.paragrafo(this.allarmeStampede(R.squadreProposte(p.progressi)), ASPETTO.colori.testo, true);
+      f.fila([{ testo: p.t('grafica.rivali.cambia'), vivo: true, azione: () => this.vai('squadraStampede') }, { testo: p.t('grafica.rivali.vai'), azione: () => p.scendeNellaFossa(true) }], 34);
+    });
+    this.indietro = () => this.vai('stampede');
+  },
   nomeSquadraStampede(p, quale = p.stato.stampede.squadra) { return this.st('squadra', { numero: quale + 1 }); },
   // Prima di uno scontro: i due dell'ondata, e quale squadra va in quale
   ondata(f, p) {
@@ -55,8 +68,9 @@ Object.assign(Schermate.prototype, {
   },
 });
 Object.assign(Partita.prototype, {
-  // Dalla fossa, con le squadre che si sono formate
-  scendeNellaFossa() {
+  // Dalla fossa, con le squadre che si sono formate. sicuro: si è già letto che cosa succede con due rivali insieme
+  scendeNellaFossa(sicuro = false) {
+    if (!sicuro && R.stampedeAperta(this.progressi) && this.schermate.rivaliStampede(R.squadreProposte(this.progressi))) { Effetti.fai('no', { storto: 0 }); return this.schermate.vai('rivaliNellaFossa'); }
     const s = R.iniziaStampede(this.progressi, parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31), R.squadreProposte(this.progressi));
     if (!s) return;
     this.stato = s;

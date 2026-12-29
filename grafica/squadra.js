@@ -1,7 +1,7 @@
 /* SQUADRA: chi viene, che cosa fanno insieme e con quali ulti. Una pagina sola per la squadra della storia, quella della gilda, tutte e due dove ne servono due, e le due miste della Stampede.
    Tre parti, come nella scheda di un personaggio: i membri con ruolo e statistiche, le combinazioni, le ulti di tutti. A sinistra (in alto in verticale) l'elenco, e in un riquadro fermo quello che si guarda: toccare serve a leggere, si cambia con il pulsante.
-   Che cosa si può fare lo dice "formazione": { titolo, gruppi: [{ nome, ids, posti, tinta, fissa }], fuori: { nome, ids }, noti, mossa(id), conChi(id), scambia(a, b), nota, avviso, sotto(f), pr }. pr: con che forza si combatte lì, se non è quella di sempre; si legge e basta.
-   mossa(id): il pulsante di quel personaggio, { testo(nome), azione, spento, perche }. conChi(id): al posto di chi può andare. Le combinazioni le trovano le regole (R.combinazioni), i testi sono in grafica.squadra e grafica.combinazioni. */
+   Che cosa si può fare lo dice "formazione": { titolo, gruppi: [{ nome, ids, posti, tinta, fissa }], fuori: { nome, ids }, noti, mossa(id), conChi(id), scambia(a, b), nota, avviso, allarme, sotto(f), pr }. allarme: come avviso, ma in rosso e sempre in cima. pr: con che forza si combatte lì, se non è quella di sempre; si legge e basta.
+   mossa(id): il pulsante di quel personaggio, { testo(nome), azione, spento, perche, nota }. nota: che cosa sapere prima di premerlo. conChi(id): al posto di chi può andare. Le combinazioni le trovano le regole (R.combinazioni), i testi sono in grafica.squadra e grafica.combinazioni. */
 Object.assign(Schermate.prototype, {
   sq(chiave, valori) { return this.partita.t('grafica.squadra.' + chiave, valori); },
 
@@ -14,11 +14,15 @@ Object.assign(Schermate.prototype, {
   diStoria(conGilda = false) {
     const { partita: p } = this, pr = p.progressi, squadra = R.squadra(pr), protagonista = id => D.personaggi[id].ruolo === 'protagonista', fuori = pr.reclute.filter(id => !squadra.includes(id)), gilda = conGilda ? pr.gilda || [] : [];
     const fatto = azione => () => { azione(); this.cambiata(); };
+    // Chi ha lo stesso ruolo di uno già in squadra può solo prendere il suo posto, anche se la squadra è piena
+    const suoPosto = id => squadra.find(x => x !== id && !protagonista(x) && D.personaggi[x].ruolo === D.personaggi[id].ruolo);
+    const perche = (id, x) => this.sq('stessoRuolo', { chi: p.nomeEroe(id), altro: p.nomeEroe(x) }) + (R.rivali([id, x]) ? ' ' + p.t('grafica.rivali.storia') : '');
     return {
       titolo: this.sq(gilda.length ? 'due' : 'titolo'), noti: [[...squadra, ...fuori], gilda],
       gruppi: [{ nome: gilda.length ? this.sede('storia') : this.sq('viene'), ids: squadra, posti: R.postiCompagni(pr) + 2 }, ...(gilda.length ? [{ nome: this.sede('squadra'), ids: gilda, posti: gilda.length, tinta: ASPETTO.colori.essenza }] : [])],
       fuori: { nome: this.sq('casa'), ids: fuori },
       mossa: id => (gilda.includes(id) ? { perche: this.sq('tuttaGilda') } : protagonista(id) ? { perche: this.sq('sempre') } : squadra.includes(id) ? { testo: chi => this.sq('lascia', { chi }), azione: fatto(() => R.lasciaRecluta(pr, id)) }
+        : suoPosto(id) ? { testo: chi => this.sq('alPosto', { chi }), chi: suoPosto(id), vivo: true, nota: perche(id, suoPosto(id)), azione: fatto(() => R.scegliRecluta(pr, id)) }
         : { testo: chi => this.sq('porta', { chi }), vivo: true, azione: R.squadraPiena(pr) ? () => this.cominciaScambio(id) : fatto(() => R.scegliRecluta(pr, id)) }),
       conChi: () => squadra.filter(id => !protagonista(id)),
       scambia: (id, via) => { R.lasciaRecluta(pr, via); R.scegliRecluta(pr, id); },
@@ -41,7 +45,7 @@ Object.assign(Schermate.prototype, {
       mossa: id => ({ testo: () => this.sq('scambia'), vivo: true, azione: () => this.cominciaScambio(id) }),
       conChi: id => ci.filter(x => !(squadre.find(l => l.includes(id)) || fuori).includes(x)),
       scambia: (a, b) => { pr.stampede.squadre = squadre.map(l => l.map(x => (x === a ? b : x === b ? a : x))); },
-      nota: this.sq('conChi'), avviso: this.insiemeStampede(squadre) ? '' : this.st('divisi'),
+      nota: this.sq('conChi'), avviso: this.insiemeStampede(squadre) ? '' : this.st('divisi'), allarme: this.rivaliStampede(squadre) ? this.allarmeStampede(squadre) : '',
     };
   },
 
@@ -103,6 +107,7 @@ Object.assign(Schermate.prototype, {
     if (!(bersagli || tutti).includes(this.chiVisto)) [this.chiVisto] = bersagli || tutti;
     const id = this.chiVisto, letto = da || id, legati = this.legamiDi(M, letto).filter(k => k.attiva).flatMap(k => k.chi), mossa = da ? { testo: chi => this.sq('alPosto', { chi }), chi: id, vivo: true, azione: () => this.fineScambio(M, id) } : M.mossa(id);
     this.prendiUlti = mossa.azione || null;   // Spazio o Invio
+    if (M.allarme) f.paragrafo(M.allarme, C.male);
     if (da) f.paragrafo(M.nota, C.oro);
     else if (M.avviso) f.paragrafo(M.avviso, C.oro);
     // Le statistiche di tutti, una accanto all'altra. Le colonne sono quante ne permettono i numeri più lunghi
@@ -180,6 +185,7 @@ Object.assign(Schermate.prototype, {
     c.testo(x + 34, y + 15, this.accorcia(c, [classe || this.sq(`ruoli.${ruolo}.nome`), elemento && p.t('gilda.elementi.' + elemento)].filter(Boolean).join(', '), meta - 34), C.tenue);
     let Y = y + 34;
     for (const r of c.aCapo(this.sq(`ruoli.${ruolo}.testo`), meta)) { c.testo(x, Y, r, C.testo); Y += 14; }
+    if (mossa.nota) { Y += 4; for (const r of c.aCapo(mossa.nota, meta)) { c.testo(x, Y, r, C.oro); Y += 14; } }
     // Con chi si combina, in due colonne se il riquadro è basso
     const X = basso ? x + meta + tra : x, righe = this.legamiDi(M, id).map(k => { const da = Math.min(k.chi.length, 3) * 22 + 4; return { ...k, da, testo: c.aCapo(k.nomi, meta - da) }; });
     Y = basso ? y + 1 : Y + 8;

@@ -12,7 +12,7 @@ function pronti(zona) {
   const p = R.nuoviProgressi(), id = Object.keys(DATI.regioni);
   for (const r of id.slice(0, id.indexOf(zona))) p.completate[r] = 1;
   p.reclute = Object.keys(DATI.personaggi).filter(k => DATI.personaggi[k].arrivo);
-  for (const r of p.reclute.filter(k => k !== 'assassino')) R.scegliRecluta(p, r);
+  for (const r of p.reclute.filter(k => !['assassino', 'prefica'].includes(k))) R.scegliRecluta(p, r);
   Object.assign(p, { oro: 1e7, quest: 3 });
   R.costruisciGilda(p);
   for (const k of Object.keys(DATI.gilda.personaggi)) R.arruola(p, k);

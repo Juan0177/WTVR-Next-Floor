@@ -13,6 +13,7 @@ const MONETA = process.env.MONETA !== '0';   // MONETA=0: nel Pozzo nessuno espr
 const R = creaRegole(DATI), G = R.dati, idRegioni = Object.keys(DATI.regioni), r = Math.random, scegli = l => l[Math.floor(r() * l.length)];
 
 const ALTERNATIVE = Object.keys(G.gear).filter(id => G.gear[id].dopoGilda);
+const { HEALER = 'chierica', ULTI } = process.env;   // chi cura nella squadra della storia, e con quale ulti: HEALER=prefica ULTI=bloodCurse
 function progressi(regione, casoArmi) {
   const [caso, ...armi] = casoArmi.split('+');
   const p = R.nuoviProgressi(), fatte = idRegioni.slice(0, idRegioni.indexOf(regione)), aperti = Object.keys(G.nodi).filter(id => !G.nodi[id].regione || fatte.includes(G.nodi[id].regione));
@@ -27,7 +28,8 @@ function progressi(regione, casoArmi) {
   p.tratti = Object.keys(DATI.personaggi).flatMap(id => R.trattiDi(id).slice(0, { dueTratti: 2, tratti: 3 }[caso] || 1));
   for (const id of armi[0] === 'armi' ? ALTERNATIVE : armi) { p.gear[id] = R.livelloMassimo(p, id); if (!p.equip[G.gear[id].per]) p.equip[G.gear[id].per] = { arma: id, armatura: Object.keys(G.gear).find(x => G.gear[x].iniziale && G.gear[x].slot === 'armatura' && G.gear[x].per === G.gear[id].per) }; else R.equipaggia(p, id); }
   p.reclute = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo);
-  for (const id of p.reclute.filter(id => id !== 'assassino')) R.scegliRecluta(p, id);
+  for (const id of p.reclute.filter(id => id !== 'assassino' && id !== (HEALER === 'prefica' ? 'chierica' : 'prefica'))) R.scegliRecluta(p, id);
+  if (ULTI) p.proprie[HEALER] = ULTI;
   return p;
 }
 function mossaACaso(s) {

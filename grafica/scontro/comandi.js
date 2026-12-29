@@ -27,7 +27,7 @@ Object.assign(Pannello.prototype, {
   disegnaPunti() {
     const p = this.partita, C = ASPETTO.colori, max = R.puntiMassimi(p.stato), maxIntesa = R.intesaMassima(p.stato);
     const F = this.comandi(), y = F.punti[1], mossa = p.mioTurno && p.mostrata, k = mossa && D.skill[mossa];
-    const dopo = !k ? p.punti : k.guadagno ? Math.min(max, p.punti + k.guadagno) : p.punti - R.costoDi(p.stato, mossa);   // quanti ne resterebbero
+    const dopo = !k ? p.punti : k.guadagno ? Math.min(max, p.punti + R.guadagno(p.stato, k)) : p.punti - R.costoDi(p.stato, mossa);   // quanti ne resterebbero
     let x = F.punti[0];
     const punti = p.t('ui.punti', { punti: p.punti, massimo: max }), intesa = p.t('ui.intesa', { livello: p.intesa, massimo: maxIntesa });
     this.testo(x, y, punti);
@@ -57,11 +57,11 @@ Object.assign(Pannello.prototype, {
   },
   // Quando sono sei: nome e costo sulla prima riga, il numero sotto. Una riga di colore a sinistra dice di chi è la mossa
   mossaBassa(r, id, { libera, scelta, vietata, tinta, eroe, di }) {
-    const p = this.partita, C = ASPETTO.colori, k = D.skill[id], nome = p.nomeMossa(id), costo = k.guadagno ? `+${k.guadagno}` : `−${R.costoDi(p.stato, id)}`, poco = !k.guadagno && R.costoDi(p.stato, id) > p.punti;
+    const p = this.partita, C = ASPETTO.colori, k = D.skill[id], nome = p.nomeMossa(id), costo = k.guadagno ? `+${R.guadagno(p.stato, k)}` : `−${R.costoDi(p.stato, id)}`, poco = !k.guadagno && R.costoDi(p.stato, id) > p.punti;
     this.fondo.fillStyle(libera ? this.colore(p.vista.get(di)) : C.bordo); this.fondo.fillRect(r.x + 3, r.y + 4, 3, r.a - 8);
     const giu = r.y + r.a - 13, danno = this.quantoFa(id, eroe);
     this.testo(r.x + 9, r.y + 3, this.corto(nome, r.l - 12), vietata ? C.male : scelta ? C.oro : tinta);
-    this.testo(r.x + 9, giu, costo, poco ? C.male : k.guadagno ? C.bene : tinta);
+    this.testo(r.x + 9, giu, costo, poco ? C.male : k.guadagno ? (R.guadagno(p.stato, k) ? C.bene : C.male) : tinta);
     this.icona(r.x + 10 + this.larga(costo), giu - 2, poco ? 'puntoVuoto' : 'punto');
     this.testo(r.x + r.l - 5 - (Controller.modo ? 15 : 0) - this.larga(danno), giu, danno, tinta);   // a destra resta il posto del tasto
   },
@@ -78,8 +78,8 @@ Object.assign(Pannello.prototype, {
       // Su chi va, oppure perché conviene pensarci due volte
       const annoia = p.mioTurno && R.annoia(p.stato, id), avviso = vietata ? p.t('grafica.vietata') : annoia ? p.t('grafica.annoia', { favore: segno(D.generali.favore.ripete) }) : '';
       this.testo(r.x + 6, r.y + (due ? 27 : 20) + (r.a > 60 && !due ? 3 : 0), avviso || this.suChi(id), avviso ? C.male : C.tenue);
-      const costo = k.guadagno ? `+${k.guadagno}` : `−${R.costoDi(p.stato, id)}`, poco = !k.guadagno && R.costoDi(p.stato, id) > p.punti;
-      this.testo(r.x + 6, giu + 2, costo, poco ? C.male : k.guadagno ? C.bene : tinta);
+      const costo = k.guadagno ? `+${R.guadagno(p.stato, k)}` : `−${R.costoDi(p.stato, id)}`, poco = !k.guadagno && R.costoDi(p.stato, id) > p.punti;
+      this.testo(r.x + 6, giu + 2, costo, poco ? C.male : k.guadagno ? (R.guadagno(p.stato, k) ? C.bene : C.male) : tinta);
       this.icona(r.x + 7 + this.larga(costo), giu, poco ? 'puntoVuoto' : 'punto');
       const danno = this.quantoFa(id, eroe);
       this.testo(r.x + r.l - 6 - this.larga(danno), giu + 2, danno, tinta);

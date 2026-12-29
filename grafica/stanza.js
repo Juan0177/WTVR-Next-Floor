@@ -37,6 +37,7 @@ class Attore {
                           : stanza.luci.accendi(this.sprite, ASPETTO.luci.nemico.map(r => Math.round(r * this.a.fianco / 17)), 'spettrale', -20);
     this.luce.soloAlBuio = true;
     this.vivo = true;
+    this.nonMorto = this.eroe && !!u.nonMorto;
     this.sprite.on('animationcomplete', a => { if (this.vivo && !a.key.endsWith('-fermo')) this.anima('fermo'); });
     this.anima('fermo');
     this.tingi();
@@ -86,7 +87,10 @@ class Attore {
   tingi() {
     this.sprite.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
     if (!this.eroe && this.stanza.tintaNemici) this.sprite.setTint(this.stanza.tintaNemici);
+    if (this.nonMorto) this.sprite.setTint(ASPETTO.nonMorto.tinta).setTintMode(Phaser.TintModes.SCREEN);
   }
+  // Chi è stato rialzato da non morto resta di un colore più freddo, finché non torna com'era
+  gelido(si) { if (this.eroe && this.nonMorto !== si) { this.nonMorto = si; this.tingi(); } }
   async vai(x, y, ms) {
     await this.stanza.muovi(this.sprite, { x, y }, ms);
   }

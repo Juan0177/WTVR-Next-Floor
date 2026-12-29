@@ -38,6 +38,7 @@ const ASPETTO = {
     gladiatrice: gearDi({ gemelle: 11, gemelleSchegge: 1, lancette: 1, doppioFioretto: 1, spadeEditto: 1, cesoieGemelle: 1, gemelleMoneta: 1, contropunte: 1, gemelleIncalzanti: 1, gemelleCondanna: 1 }, { cuoio: 11, cuoioSentinella: 1, cuoioAlleanza: 1 }),
     fuochista: gearDi({ pala: 11, palaCristallo: 1, palaCometa: 1, lanternaMagica: 1, palaCeralacca: 1, palaTorba: 1, palaMota: 1, attizzatoio: 1, palaIncendio: 1, palaPira: 1 }, { grembiule: 11, grembiuleCenere: 1, grembiuleSodale: 1 }),
     assassino: gearDi({ stiletti: 11, mezzanotte: 1, ultimaBattuta: 1, pennaVerdetto: 1, spinaGelo: 1, ultimoSoldo: 1, lamaUsuraio: 1, stilettiBuio: 1, stilettiLesti: 1 }, { mantoNotte: 11, mantoStrozzino: 1, mantoComplice: 1 }),
+    prefica: gearDi({ campanella: 11, campanaSommersa: 1, turiboloNero: 1, campanaRitorno: 1, campanaSangue: 1 }, { veloLutto: 11, veloNovena: 1, veloVedova: 1 }),
   },
 
   // Le chiavi sono gli id di DATI.personaggi e DATI.nemici. modo: come attacca di solito. icona: quella dei suoi attacchi, se non è quella del modo
@@ -49,6 +50,7 @@ const ASPETTO = {
     gladiatrice: { ...SEGNAPOSTO, foglio: 'segnaposto/gladiatrice.png', modo: 'mischia', scia: 'viola', icona: 'lame', largo: 64, alto: 64, piedi: [30, 45], testa: [21, 2, 20, 20] },
     fuochista: { ...SEGNAPOSTO, foglio: 'segnaposto/fuochista.png', modo: 'mischia', scia: 'fuoco', icona: 'pala', largo: 64, alto: 64, piedi: [30, 45], testa: [21, 2, 20, 20] },
     assassino: { ...SEGNAPOSTO, foglio: 'segnaposto/assassino.png', modo: 'mischia', scia: 'ghiaccio', icona: 'filo', largo: 64, alto: 64, piedi: [30, 45], testa: [21, 2, 20, 20] },
+    prefica:   { ...SEGNAPOSTO, foglio: 'segnaposto/prefica.png', modo: 'tiro', scia: 'lutto', bocca: [52, 22], proiettile: 'globo', icona: 'campana', tinta: 0xd07aa8, largo: 64, alto: 64, piedi: [30, 45], testa: [21, 2, 20, 20] },
     // La gilda
     vera: { ...SEGNAPOSTO, foglio: 'segnaposto/vera.png', modo: 'tiro', scia: 'fuoco', bocca: [52, 14], proiettile: 'globo', icona: 'torcia', tinta: 0xff9a4a, largo: 64, alto: 64, piedi: [30, 45], testa: [21, 2, 20, 20] },
     marina: { ...SEGNAPOSTO, foglio: 'segnaposto/marina.png', modo: 'mischia', scia: 'acqua', icona: 'onda', fianco: 21, largo: 76, alto: 76, piedi: [34, 54], testa: [25, 4, 20, 20] },
@@ -248,6 +250,12 @@ const ASPETTO = {
     linfaRubata:   { icona: 'alambicco', luce: 'verde', forte: true, scossa: 5 },
     mandria:       { icona: 'zoccolo', luce: 'calda', forte: true, scossa: 13 },
     nitrito:       { icona: 'stendardo', luce: 'calda', scossa: 7 },
+    // Fosca. Rintocco è più sotto, con quello dei nemici
+    veglia:        { modo: 'aiuto', icona: 'candela', luce: 'incanto', scia: 'lutto' },
+    fossa:         { icona: 'fossa', luce: 'incanto', segno: 'maledizione', scossa: 4, scia: 'lutto' },
+    requiem:       { icona: 'nonMorto', luce: 'incanto', scossa: 8, scia: 'lutto' },
+    bloodCurse:    { icona: 'maleficio', luce: 'rossa', scossa: 8, scia: 'maleficio' },
+    ultimoSaluto:  { icona: 'lacrima', luce: 'rossa', forte: true, scossa: 12, scia: 'maleficio' },
     colpoCaricato: { luce: 'rossa', forte: true },
     attizza:       { luce: 'rossa' },
     vampata:       { modo: 'vampata', icona: 'torcia', luce: 'rossa' },
@@ -261,7 +269,7 @@ const ASPETTO = {
     pioggiaVetro:  { modo: 'schegge', luce: 'fredda', forte: true },
     colpoRegina:   { luce: 'fredda', forte: true },
     raggio:        { modo: 'schegge', luce: 'calda', segno: 'stelle' },
-    rintocco:      { modo: 'boato', luce: 'calda' },
+    rintocco:      { modo: 'boato', luce: 'calda', icona: 'campana' },   // anche quello di un nemico ha questo nome: quello di Fosca è in MOSSE
     pioggiaStelle: { modo: 'schegge', luce: 'calda', forte: true, segno: 'stelle' },
     ritocco:       { modo: 'schegge', luce: 'calda', segno: 'cipria', suono: 'soffio' },
     colpoTruccato: { luce: 'rossa', forte: true },
@@ -351,7 +359,7 @@ const ASPETTO = {
           fascia: { y: 104 + Math.floor(piu / 2), scala: 3, ritratto: 78 },
           qte: [0, 74 + Math.floor(piu / 2), 300],
           finestra: 600,
-          titolo: { terra: alto - 74, torre: Math.floor(largo * 0.72), luna: [Math.floor(largo * 0.53), 62], eroi: { lui: [-112, 36], lei: [-160, 46], chierica: [118, 40], pietra: [158, 50], gladiatrice: [-206, 38], fuochista: [-72, 54], assassino: [-246, 50] },
+          titolo: { terra: alto - 74, torre: Math.floor(largo * 0.72), luna: [Math.floor(largo * 0.53), 62], eroi: { lui: [-112, 36], lei: [-160, 46], chierica: [118, 40], pietra: [158, 50], gladiatrice: [-206, 38], fuochista: [-72, 54], assassino: [-246, 50], prefica: [78, 58] },
                     borgo: { blu: -166, rosso: 76, verde: 140, albero: -118, lampioni: [-94, 204], festoni: [[-68, -166], [66, 204]], locanda: 108, turisti: [90, 104, -76, 206] },
                     dintorni: [-264, 226], clessidra: largo < 900 || alto < 460 ? null : [Math.floor(largo * 0.53), Math.floor(alto * 0.41)],
                     logo: [Math.floor(largo * 0.29), Math.floor(alto * 0.09)], menu: { x: Math.floor(largo * 0.29) - 110, y: Math.floor(alto * 0.09) + 134, largo: 220 } },
@@ -377,7 +385,7 @@ const ASPETTO = {
           fascia: { y: 214 + Math.floor(piu / 2), scala: 2, ritratto: 38 },
           qte: [0, 112 + Math.floor(piu / 2), Math.floor(largo / 2) + 20],
           finestra: Math.min(600, largo - 12),
-          titolo: { terra: alto - 236, torre: Math.floor(largo / 2) + 104, luna: [Math.floor(largo / 2) - 116, 214 + Math.floor(piu / 6)], eroi: { lui: [-100, 34], lei: [-146, 42], chierica: [-194, 36], pietra: [50, 44], gladiatrice: [-240, 46], fuochista: [-54, 48], assassino: [4, 54] },
+          titolo: { terra: alto - 236, torre: Math.floor(largo / 2) + 104, luna: [Math.floor(largo / 2) - 116, 214 + Math.floor(piu / 6)], eroi: { lui: [-100, 34], lei: [-146, 42], chierica: [-194, 36], pietra: [54, 44], gladiatrice: [-240, 46], fuochista: [-64, 48], assassino: [10, 54], prefica: [-28, 36] },
                     borgo: { verde: -282, blu: -214, rosso: -146, albero: -178, lampioni: [-82, -222], festoni: [[-68, -284]], locanda: -248, turisti: [-250, -236, -272, -68] },
                     dintorni: [-300, 84], logo: [Math.floor(largo / 2) - 72, 38 + Math.floor(piu / 6)], menu: { x: Math.floor(largo / 2) - 130, y: alto - 184, largo: 260 } },
           borgo: { vista: [0, 0, largo, 430 + piu], croce: [croce, 536 + piu, 38], a: [largo - croce + 18, 536 + piu, 36],
@@ -454,7 +462,7 @@ const ASPETTO = {
     passo: 200, corsa: 125, giro: 90, lettera: 16, vuoto: 0x0d0e16,
     mappe: Object.fromEntries(['mappa-borgo', 'mappa-borgo-2', 'mappa-borgo-3', 'mappa-borgo-4', 'mappa-borgo-5', 'mappa-negozio', 'mappa-emporio', 'mappa-casa', 'mappa-casetta', 'mappa-cimitero', 'mappa-cimitero-4', 'mappa-casaStrega', 'mappa-gilda'].map(m => [m, [`segnaposto/${m}.png`, `segnaposto/${m}-sopra.png`]])),
     grandi: { 'segnaposto/passo-juan.png': { largo: 32, alto: 32 } },   // i fogli dei passi con caselle diverse da 16x24
-    passi: { lui: 'segnaposto/passo-john.png', lei: 'segnaposto/passo-jane.png', chierica: 'segnaposto/passo-chierica.png', pietra: 'segnaposto/passo-pietra.png', gladiatrice: 'segnaposto/passo-gladiatrice.png', fuochista: 'segnaposto/passo-fuochista.png', assassino: 'segnaposto/passo-assassino.png', mercante: 'segnaposto/passo-mercante.png',
+    passi: { lui: 'segnaposto/passo-john.png', lei: 'segnaposto/passo-jane.png', chierica: 'segnaposto/passo-chierica.png', pietra: 'segnaposto/passo-pietra.png', gladiatrice: 'segnaposto/passo-gladiatrice.png', fuochista: 'segnaposto/passo-fuochista.png', assassino: 'segnaposto/passo-assassino.png', prefica: 'segnaposto/passo-prefica.png', mercante: 'segnaposto/passo-mercante.png',
              vera: 'segnaposto/passo-vera.png', marina: 'segnaposto/passo-marina.png', selva: 'segnaposto/passo-selva.png', tullio: 'segnaposto/passo-tullio.png', nerina: 'segnaposto/passo-nerina.png', juan: 'segnaposto/passo-juan.png',
              anziano: 'segnaposto/passo-anziano.png', custode: 'segnaposto/passo-custode.png', bambina: 'segnaposto/passo-bambina.png', contadino: 'segnaposto/passo-contadino.png', madre: 'segnaposto/passo-madre.png',
              turista: 'segnaposto/passo-turista.png', viaggiatrice: 'segnaposto/passo-viaggiatrice.png', guida: 'segnaposto/passo-guida.png', cliente: 'segnaposto/passo-cliente.png', fabbro: 'segnaposto/passo-fabbro.png',
@@ -627,6 +635,7 @@ const ASPETTO = {
     colori: {
       rosso: [0xd8432c, 0xff9a3c, 0xffffff], blu: [0x3a6fd0, 0x7fc4ff, 0xffffff], oro: [0xe8902c, 0xffd45a, 0xffffff], acciaio: [0x6f8fc0, 0xc4dcf4, 0xffffff], verde: [0x3f9a5c, 0x8fe08a, 0xffffff],
       viola: [0x5a3fb0, 0xb09aff, 0xffffff], fuoco: [0xc93a22, 0xff8a2c, 0xffe08a], roccia: [0x4a4f66, 0x7c839c, 0xb4bbcb], ghiaccio: [0x3f88c8, 0x9fd8ff, 0xffffff], sangue: [0x8a1a2a, 0xe03a3c, 0xffffff], polvere: [0x8a7a68, 0xc4b49a], acqua: [0x1f6f9c, 0x4fc3e0, 0xffffff], fulmine: [0xe8a02c, 0xfff07a, 0xffffff], spore: [0x6a8a2a, 0xa8c84a, 0xf0f5b0], neutro: [0x8f96ac, 0xd4d8e4, 0xffffff],
+      lutto: [0x1a0c18, 0xa04a78, 0xf0e4d0], maleficio: [0x4a0a18, 0xc02038, 0xff9a7a],   // Fosca: nero, prugna e osso; e il sangue scuro di Blood Curse
     },
     // Ogni colpo che arriva. colori: quelli delle scintille per ogni luce. scarto: di quanti pixel fa indietreggiare, un colpo normale e uno forte. fermo: millisecondi, solo per i critici, e quanto dopo il colpo (prima)
     impatto: { colori: { calda: 'neutro', fredda: 'ghiaccio', rossa: 'rosso', ulti: 'oro' }, scarto: [5, 9], prima: 60, fermo: 55 },
@@ -634,7 +643,7 @@ const ASPETTO = {
     caduta: { colori: [0x3a3a52, 0x7c839c, 0xc4dcf4, 0xffffff], terra: 380, fermo: 150 },
     venti: { calda: [0x4a2a14, 0x8a5426, 0x643a1a, 0x2a170a, 0xffc46a], fredda: [0x16284c, 0x2f5290, 0x20396a, 0x0e1a34, 0x7fc4ff], rossa: [0x451424, 0x8a2a38, 0x641c2c, 0x260a14, 0xff7a5c], verde: [0x123a2c, 0x2a7050, 0x1c543c, 0x0a241a, 0x8fe08a], incanto: [0x2a1c52, 0x5a3f9a, 0x3c2a72, 0x180f32, 0xb09aff] },
     presenta: { scala: 8, righe: 26, entra: 170, resta: 460, esce: 150, tinte: {
-      lui: [0xb9482f, 0x8e3020, 0xf08a5c], lei: [0x2f5fae, 0x224785, 0x7fb4f0], chierica: [0x3d7a72, 0x2a5a54, 0xa0e0c8], pietra: [0x5a6276, 0x434a5c, 0xb4bbcb], gladiatrice: [0x7a4f9a, 0x5a3876, 0xd0a4f0], fuochista: [0xb5651d, 0x8a4812, 0xffc06a], assassino: [0x2a3f68, 0x1a2946, 0x8ab0f0],
+      lui: [0xb9482f, 0x8e3020, 0xf08a5c], lei: [0x2f5fae, 0x224785, 0x7fb4f0], chierica: [0x3d7a72, 0x2a5a54, 0xa0e0c8], pietra: [0x5a6276, 0x434a5c, 0xb4bbcb], gladiatrice: [0x7a4f9a, 0x5a3876, 0xd0a4f0], fuochista: [0xb5651d, 0x8a4812, 0xffc06a], assassino: [0x2a3f68, 0x1a2946, 0x8ab0f0], prefica: [0x4a2440, 0x2c1428, 0xd090b8],
       vera: [0xc4422b, 0x8a2a24, 0xffb35c], marina: [0x2f6f9f, 0x1c466c, 0x7ab8dc], selva: [0x4f8a3a, 0x305a28, 0xb4dc7a], tullio: [0xb8902c, 0x7c5c18, 0xffe47a], nerina: [0x7a5a8a, 0x4e365c, 0xb8d060], juan: [0xd8a83c, 0x94701c, 0xffe47a],
     } },
   },
@@ -691,7 +700,8 @@ const ASPETTO = {
                   'tracciaFuoco', 'tracciaAcqua', 'tracciaFulmine', 'tracciaNatura', 'rogo', 'corroso', 'spore', 'germogli', 'fulmine', 'sovraccarico', 'torcia', 'onda', 'falcetto', 'alambicco', 'zoccolo', 'lancia', 'raduno', 'breccia', 'stendardo',
                   'resisteAcqua', 'temeAcqua', 'resisteFulmine', 'temeFulmine', 'resisteNatura', 'temeNatura', 'sole', 'neve', 'duro', 'rende', 'votiva', 'barraScudo', 'carteCoperte',
                   'orlo', 'fondo', 'lento', 'scotta', 'perfora', 'moneta', 'immuneFisico', 'immuneFuoco', 'immuneAcqua', 'immuneFulmine', 'immuneNatura', 'legame', 'guscio', 'preso', 'promessa', 'luna', 'polliceGiu', 'cancello', 'cenere',
-                  'sinistra', 'destra', 'coperto', 'porta', 'oblio', 'casa', 'busta', 'colpoContato', 'attira', 'spinta', 'mantenuta', 'medaglia', 'pergamena'] },
+                  'sinistra', 'destra', 'coperto', 'porta', 'oblio', 'casa', 'busta', 'colpoContato', 'attira', 'spinta', 'mantenuta', 'medaglia', 'pergamena',
+                  'nonMorto', 'pallore', 'demoralizzato', 'maleficio', 'sangue', 'oscuro', 'sacro', 'campana', 'candela', 'fossa', 'osso'] },
 
   // In cima alle pagine e nel borgo. Quali si vedono, e dove, lo dice valute.js
   valute: { oro: { icona: 'oro', colore: 0xffd27a }, essenza: { icona: 'essenza', colore: 0xc4b4ff }, medaglie: { icona: 'medaglia', colore: 0xffa07a }, pergamene: { icona: 'pergamena', colore: 0xeadfc0 }, lacrime: { icona: 'lacrima', colore: 0x7fe0d0 } },
@@ -709,14 +719,16 @@ const ASPETTO = {
       resisteAcqua: { icona: 'resisteAcqua', colore: 0x3a6fd0 }, temeAcqua: { icona: 'temeAcqua', colore: 0xf0603c }, resisteFulmine: { icona: 'resisteFulmine', colore: 0x9a7a2a }, temeFulmine: { icona: 'temeFulmine', colore: 0xf0603c }, resisteNatura: { icona: 'resisteNatura', colore: 0x5a9a58 }, temeNatura: { icona: 'temeNatura', colore: 0xf0603c },
       radunato: { icona: 'raduno', colore: 0x9a5a2a }, spaccato: { icona: 'breccia', colore: 0x4a4f66 },
       ...Object.fromEntries(['Fisico', 'Fuoco', 'Acqua', 'Fulmine', 'Natura'].map(e => ['immune' + e, { icona: 'immune' + e, colore: 0xd8dcea }])), guscio: { icona: 'guscio', colore: 0xa4683a }, legame: { icona: 'legame', colore: 0xe0902a }, preso: { icona: 'preso', colore: 0x9a7ae8 },
+      sangue: { icona: 'sangue', colore: 0x8a1a2a }, oscuro: { icona: 'oscuro', colore: 0x6d2f52 }, sacro: { icona: 'sacro', colore: 0xe0c050 },
     },
-    eroi: Object.fromEntries(Object.entries({ cerone: 'cerone', reati: 'reato', assolto: 'assolto', sconforto: 'sconforto', rialzato: 'rialzato', guardia: 'scudo', copertura: 'tiro', benedetto: 'benedizione', provoca: 'provoca', granito: 'granito', protetto: 'parata', filo: 'filo', schiena: 'schiena', ancora: 'turno', certo: 'stella', fuoriTurno: 'lame', agguato: 'agguato', raffica: 'raffica', vigila: 'cancello', cova: 'cenere', attira: 'attira', unione: 'promessa', spinta: 'spinta', germogli: 'germogli', tuono: 'fulmine', sovraccarico: 'sovraccarico', impeto: 'stendardo', sfidato: 'sfida', votiva: 'votiva',
-                                              lento: 'lento', scotta: 'scotta', trafitto: 'perfora', conto: 'colpoContato' }).map(([id, icona]) => [id, { icona, conta: ['lento', 'scotta', 'trafitto', 'conto'].includes(id) }])),   // conta: il numero si legge anche quando è 1
+    eroi: Object.fromEntries(Object.entries({ cerone: 'cerone', reati: 'reato', assolto: 'assolto', sconforto: 'sconforto', demoralizzato: 'demoralizzato', nonMorto: 'nonMorto', pallore: 'pallore', maleficio: 'maleficio', rialzato: 'rialzato', guardia: 'scudo', copertura: 'tiro', benedetto: 'benedizione', provoca: 'provoca', granito: 'granito', protetto: 'parata', filo: 'filo', schiena: 'schiena', ancora: 'turno', certo: 'stella', fuoriTurno: 'lame', agguato: 'agguato', raffica: 'raffica', vigila: 'cancello', cova: 'cenere', attira: 'attira', unione: 'promessa', spinta: 'spinta', germogli: 'germogli', tuono: 'fulmine', sovraccarico: 'sovraccarico', impeto: 'stendardo', sfidato: 'sfida', votiva: 'votiva',
+                                              lento: 'lento', scotta: 'scotta', trafitto: 'perfora', conto: 'colpoContato' }).map(([id, icona]) => [id, { icona, conta: ['lento', 'scotta', 'trafitto', 'conto', 'maleficio'].includes(id) }])),   // conta: il numero si legge anche quando è 1
     scena: { scudo: { icona: 'barraScudo' }, carte: { icona: 'carteCoperte' }, pubblico: { icona: 'pubblico' } },   // ciò che si vede altrove sullo schermo: solo nella legenda, con le leggi qui sotto
   },
   // L'icona di ogni legge del Tribunale, sulla targa in alto e nella legenda
   leggi: { silenzio: 'leggeSilenzio', puntualita: 'leggePuntualita', parita: 'leggeParita', omerta: 'leggeOmerta', ozio: 'leggeOzio', austerita: 'leggeAusterita' },
   totale: { resta: 1600 },   // il danno totale in alto a destra: millisecondi che resta dopo l'ultimo colpo
+  nonMorto: { tinta: 0x2c4c80, onda: [0x2c1428, 0x86a4dc] },   // chi si è rialzato da non morto: la tinta piena che lo schiarisce e lo raffredda, e i colori dell'onda quando si alza
   strisciaStati: 50,   // quanto è larga al massimo una striscia di stati sopra a un personaggio: i posti più vicini distano 52
   // La legenda degli stati. tasto: lato del pulsante; riga: altezza di una riga; icona: spazio per l'icona; giro: larghezza della colonna che cambia pagina, attaccata a destra del foglio. Dove sta, e quanto può essere grande, è in "formati"
   legenda: { tasto: 22, riga: 13, bordo: 4, icona: 18, giro: 28, attesa: 350, voce: righe => righe * 13 + 3 },
@@ -767,6 +779,7 @@ const ASPETTO = {
       sassolini: 'destra', chiavePesante: 'porta', manoSicura: 'pubblico', primoColpo: 'stella',
       ultiTotale: 'ferita', vetro: 'essenza', intesaAlta: 'carico', intesaResta: 'legame', secondaVita: 'rialzato', cuoreArdente: 'torcia', granFinale: 'sovraccarico', cattedrale: 'fase', chiamata: 'provoca', amnistia: 'rende', equinozio: 'schiena', desiderioLibero: 'stella', allineamento: 'buff',
       catalizzatore: 'alambicco', ariaCarica: 'sovraccarico', accordo: 'dirige', crescendo: 'carico', linfa: 'tracciaNatura', conduttore: 'tracciaFulmine', cassaArmonica: 'musica',
+      terraSmossa: 'fossa', campanaMorto: 'campana', ossaLeggere: 'osso',
     },
   },
 
@@ -808,6 +821,7 @@ const ASPETTO = {
     mietitura: 'sole', miraBrina: 'neve', tisana: 'cura', scorza: 'corazza', sangueEstivo: 'calore', concime: 'braci', passiNeve: 'agguato', staffetta: 'turno',
     testaDura: 'lento', manoLeggera: 'moneta', acquaSanta: 'cura', argine: 'corazza', contoSospeso: 'orlo', acquaBollente: 'scotta', debitoSangue: 'fondo', spiccioli: 'moneta',
     micciaRapida: 'torcia', radiciLarghe: 'tracciaNatura', quartoTuono: 'fulmine', sporeTante: 'spore', oltreCento: 'stella',
+    rintoccoLungo: 'campana', vegliaPunto: 'candela', fossaProfonda: 'fossa', neroDoppio: 'benedizione', varietaPrefica: 'musica', neroVivo: 'stella', neroPieno: 'oscuro', velettaPulita: 'cerone', permessoLutto: 'leggeOmerta', crisantemi: 'germogli', acquaMorta: 'tracciaAcqua',
     apreTempesta: 'mischia', apreSchiena: 'schiena', apreAdesso: 'turno', apreBotta: 'sfida', apreTutto: 'punto', aprePromessa: 'promessa',
   } },
 

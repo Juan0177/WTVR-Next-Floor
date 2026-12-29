@@ -7,6 +7,7 @@ const { Worker, isMainThread, parentPort, workerData } = require('node:worker_th
 const { gildaCresciuta } = require('./carica'), { DATI, creaRegole } = require('./carica')({ animali: true });
 const REGIONI = Object.keys(DATI.regioni), r = Math.random, seme = () => Math.floor(r() * 2 ** 31), scegli = l => l[Math.floor(r() * l.length)], SBAGLIA = { auto: 0, attento: 0.25, medio: 0.5 };
 
+const { HEALER = 'chierica', ULTI } = process.env;   // chi cura nella squadra della storia, e con quale ulti: HEALER=prefica ULTI=bloodCurse
 function progressi(R, tappa) {
   const D = R.dati, metà = tappa === 'metà', p = R.nuoviProgressi(), fatte = REGIONI.slice(0, REGIONI.indexOf(metà ? 'giardino' : tappa) + 1);
   for (const id of fatte) p.completate[id] = p.vinti[id] = 1;
@@ -20,7 +21,8 @@ function progressi(R, tappa) {
   p.nodi = Object.keys(D.nodi).filter(id => (!D.nodi[id].regione || fatte.includes(D.nodi[id].regione)) && (!metà || !D.nodi[id].piccolo || D.nodi[id].posto[1] % 2 === 0));
   p.tratti = Object.keys(DATI.personaggi).flatMap(id => R.trattiDi(id).slice(0, 1));
   p.reclute = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo);
-  for (const id of p.reclute.filter(id => id !== 'assassino')) R.scegliRecluta(p, id);
+  for (const id of p.reclute.filter(id => id !== 'assassino' && id !== (HEALER === 'prefica' ? 'chierica' : 'prefica'))) R.scegliRecluta(p, id);
+  if (ULTI) p.proprie[HEALER] = ULTI;
   return p;
 }
 const MISTE = [['lui', 'chierica', 'pietra', 'marina', 'tullio', 'vera'], ['lei', 'fuochista', 'gladiatrice', 'selva', 'nerina', 'juan']];

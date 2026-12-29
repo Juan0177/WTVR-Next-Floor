@@ -48,7 +48,7 @@ class Partita {
     if (Prova.attiva) {
       Object.assign(this, { progressi: Prova.progressi(), scene: [...Object.keys(ASPETTO.borgo.scene), ...Object.keys(ASPETTO.introduzioni), ...ASPETTO.borgo.segnate] });
       this.squadra.scelta = true;
-      return this.entra(false, 'castello');
+      return Prova.fossa ? schermate.vai('stampede') : this.entra(false, 'castello');
     }
     schermate.vai('titolo', nota ? { chiave: nota } : null);
   }
@@ -227,6 +227,7 @@ class Partita {
     const primi = stato.nemici.filter(n => !n.evocato);
     for (const n of stato.nemici) if (n.pv > 0) stanza.entra(n, this.gruppoDi(n, primi));
     this.detto = () => '';
+    this.daAvvertire = R.rivali(stato.eroi.map(e => e.id));   // si dice una volta, quando lo scontro comincia
     this.allinea(true);
     this.pannello.disponi();
   }
@@ -395,6 +396,11 @@ class Partita {
   infrange(mossa, id) { return R.infrante(this.stato, mossa, id ? R.unita(this.stato, id) : null); }
   chiFa(mossa) { const { di, con } = D.ulti[mossa] || {}; return di ? [di, con].filter(Boolean).map(id => R.unita(this.stato, id)) : D.ulti[mossa] ? R.coppia(this.stato) : [R.unita(this.stato, this.stato.attore)]; }
   pena(mossa) { return R.condannaPrevista(this.stato, this.chiFa(mossa)); }
+  // Clara e Fosca nella stessa squadra. quale: 'rivaliPrima' quando si può ancora cambiare idea, 'rivali' a scontro cominciato
+  testoRivali(quale) {
+    const { rivali: { tra: [uno, due], strati }, morale } = D.generali;
+    return this.t('ui.' + quale, { uno: this.nomeEroe(uno), due: this.nomeEroe(due), strati, percento: Math.round((1 - (1 - morale.danno) ** strati) * 100) });
+  }
   nomiLeggi(leggi) { return leggi.map(l => this.t(`leggi.${l}.nome`)).join(', '); }
   testoVietata(mossa, leggi) {
     const danno = this.pena(mossa).reduce((t, x) => t + x.danno, 0), { energia } = D.generali.leggi.condanna;
@@ -590,6 +596,13 @@ class Partita {
     this.occupato = true;
     this.scelta = null;
     this.allinea();
+    if (this.daAvvertire && ['avanza', 'azione'].includes(stato.fase)) {
+      this.daAvvertire = false;
+      this.dico(() => this.testoRivali('rivali'));
+      Effetti.fai('no', { storto: 0 });
+      await stanza.pausa(D.tempi.azione * 5);
+      if (giro !== this.giro) return;
+    }
     if (stato.fase === 'lato') { this.occupato = false; return this.schermate.vai('lato'); }   // il round comincia da lì
     while (['avanza', 'azione', 'parata'].includes(stato.fase)) {
       if (this.mazzo && !this.mescolate) {    // anche quando si riprende una partita salvata a metà. Chi ne ha già girata una le ritrova com'erano
@@ -663,7 +676,7 @@ class Partita {
     this.furia = R.furia(this.stato);
     this.previsioni = fase === 'azione' || fase === 'avanza' ? R.previsioni(this.stato) : {};
     this.inPericolo = new Set(R.inPericolo(this.previsioni));
-    for (const e of this.stato.eroi) this.vista.get(e.id).trafitto = this.trafitto(e.id);
+    for (const e of this.stato.eroi) { this.vista.get(e.id).trafitto = this.trafitto(e.id); this.attore(e.id)?.gelido(!!e.nonMorto); }
     this.scaldano();
     if (!muto) this.pannello.disegna();
   }
@@ -788,13 +801,14 @@ class Partita {
     if (ev.riflesso || ev.schegge) this.colpo = { luce: 'fredda' };
     if (ev.cerone) { this.colpo = { luce: 'rossa' }; this.stanza.effetto('cipria', b.x, b.y - 30); }
     if (ev.condanna) this.colpo = { luce: 'rossa', forte: true };
-    if (ev.ferita || ev.eco) this.colpo = { luce: ev.eco ? 'fredda' : 'rossa' };
+    if (ev.sangue) this.stanza.segni('maledizione', b);
+    if (ev.ferita || ev.eco || ev.sangue) this.colpo = { luce: ev.eco ? 'fredda' : 'rossa' };
     if (ev.scotta) this.dico(() => this.t('grafica.pozzo.bruciato', { chi: this.nome(ev.id) }));
     if (ev.fuoco || ev.scotta) { this.colpo = { luce: 'rossa' }; this.stanza.effetto('fiammella', b.x, b.y - 18); }
     this.stanza.impatto(b, { ...this.colpo, forte: this.colpo.forte || ev.critico, critico: ev.critico && !this.mancano,
-      spinge: !(ev.fuoco || ev.scotta || ev.ferita || ev.eco || ev.cerone) });
+      spinge: !(ev.fuoco || ev.scotta || ev.ferita || ev.sangue || ev.eco || ev.cerone) });
     if (ev.assorbito && !ev.valore) this.pannello.numero(b, this.t('ui.scudoPerso', ev), c.scudo);
-    else this.pannello.numero(b, `−${this.cifra(ev.valore)}${ev.critico ? '!' : ''}`, ev.critico ? c.oro : ev.vero ? c.intesa : ev.riflesso || ev.eco ? c.scudo : ev.fuoco || ev.scotta || ev.esplosione || ev.ferita || ev.cerone || ev.condanna ? c.marchio : c.testo, ev.critico || this.colpo.forte);
+    else this.pannello.numero(b, `−${this.cifra(ev.valore)}${ev.critico ? '!' : ''}`, ev.critico ? c.oro : ev.sangue ? c.marchio : ev.vero ? c.intesa : ev.riflesso || ev.eco ? c.scudo : ev.fuoco || ev.scotta || ev.esplosione || ev.ferita || ev.cerone || ev.condanna ? c.marchio : c.testo, ev.critico || this.colpo.forte);
     if (ev.somma) this.pannello.totale.segna(ev.somma);
     this.pannello.disegna();
     if (this.mancano > 0) this.mancano--;
@@ -846,6 +860,20 @@ class Partita {
     if (this.mancano > 0) this.mancano--;
     return this.stanza.pausa(D.tempi.stato);
   }
+  // La Prefica. Chi si rialza grazie a lei lo fa da non morto: freddo, e con meno vita massima
+  ev_nonMorto(ev) {
+    const b = this.attore(ev.id);
+    b.gelido(true);
+    this.stanza.regia.onda(b.x, b.y, 38, ASPETTO.nonMorto.onda, { dura: 560 });
+    this.dico(() => this.t('ui.nonMorto', { chi: this.nome(ev.id), tolta: ev.tolta }));
+    return this.stanza.pausa(D.tempi.azione * 2);
+  }
+  // Una sua cura toglie un po' di vita massima: capita di continuo, quindi un numero spento sotto a quello della cura e nessuna attesa
+  ev_pallore(ev) {
+    this.pannello.numero(this.attore(ev.id), this.t('grafica.scontro.tolta', { tolta: ev.tolta }), ASPETTO.colori.tenue, false, 24);
+    this.pannello.disegna();
+  }
+  ev_tornaVivo(ev) { this.attore(ev.id).gelido(false); this.pannello.disegna(); }
   ev_scudo(ev) {
     const b = this.attore(ev.id);
     this.stanza.segni('scudo', b);
@@ -1161,11 +1189,12 @@ class Partita {
   // Il morale cambia per tutti insieme: si dice una volta sola. Quando cala di un turno si aggiorna solo l'icona
   ev_sconforto(ev) {
     if (!ev.ultimo) return;
-    this.dico(() => this.t(ev.cambi.sconforto ? 'ui.sconforto' : 'ui.ripresa', { percento: Math.round(D.generali.morale.danno * 100) }));
+    const turni = Stati.turni(ev.cambi.sconforto), lungo = turni > D.generali.morale.massimo;   // oltre il massimo ci arriva solo per i non morti in piedi: si dice quanto
+    this.dico(() => this.t(turni ? 'ui.sconforto' : 'ui.ripresa', { percento: Math.round(D.generali.morale.danno * 100) }) + (lungo ? ' ' + this.t('grafica.scontro.moraleLungo', { turni }) : ''));
     this.pannello.disegna();
     return this.stanza.pausa(D.tempi.azione * 2);
   }
-  ev_rialzato(ev) { return this.sposta(ev, 'ui.rialzato'); }
+  ev_rialzato(ev) { return this.sposta(ev, this.vista.get(ev.id).nonMorto ? '' : 'ui.rialzato'); }   // un non morto può rialzarsi ancora: resta il messaggio di prima, che dice quanto gli è costato
   ev_ritardo(ev) { return this.sposta(ev, 'ui.ritardato'); }
   ev_anticipo(ev) { return this.sposta(ev, 'ui.anticipato'); }
   // Un turno anticipato dal party se lo prende chi dirige lo spettacolo
@@ -1181,7 +1210,7 @@ class Partita {
     const prima = this.turni;
     this.turni = ev.turni;
     this.pannello.preparaTurni(prima, ev);
-    this.dico(() => this.t(testo, { chi: this.nome(ev.id) }));
+    if (testo) this.dico(() => this.t(testo, { chi: this.nome(ev.id) }));
     await this.pannello.scorriTurni();
     return this.stanza.pausa(D.tempi.stato);
   }
