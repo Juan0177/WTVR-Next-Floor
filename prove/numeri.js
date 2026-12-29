@@ -1,7 +1,7 @@
 // I numeri grandi si accorciano, e l'oro dei Sotterranei sta nel suo riquadro: node --test prove/numeri.js
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const { ASPETTO, DATI, TESTI, R, schermata, dentro } = require('./schermata'), lingue = Object.keys(TESTI), leggi = f => fs.readFileSync(path.join(__dirname, '../grafica', f), 'utf8');
-const Pannello = new Function('ASPETTO', 'DATI', 'D', 'R', leggi('mattoni.js') + leggi('pannello.js') + '; return Pannello;')(ASPETTO, DATI, DATI, R);
+const Pannello = new Function('ASPETTO', 'DATI', 'D', 'R', leggi('mattoni.js') + require('./pannello') + '; return Pannello;')(ASPETTO, DATI, DATI, R);
 
 const partita = lingua => schermata(lingua, 640, 360, () => {}).partita, piatto = t => t.replaceAll('\u00a0', ' ');
 

@@ -64,14 +64,15 @@ test('dopo il Castello i gruppi sono più numerosi di quelli del Castello, e nel
   for (const f of Object.values(ASPETTO.formati)) assert.equal(f.disponi(...f.minimo).posti.nemici.length, 4);
 });
 
+const postiScontro = new Function(fs.readFileSync(path.join(__dirname, '../grafica/scontro/posti.js'), 'utf8') + '; return postiScontro;')();
 test('nella stanza e nel pannello ogni personaggio ha un posto suo, con qualsiasi squadra', () => {
   const [funzione] = fs.readFileSync(path.join(__dirname, '../grafica/stanza.js'), 'utf8').match(/^function postoEroe[\s\S]*?^}/m), postoEroe = new Function(funzione + '; return postoEroe;')();
   for (const [nome, f] of Object.entries(ASPETTO.formati)) for (const misura of [f.minimo, f.massimo]) {
-    const { posti, eroi } = f.disponi(...misura);
+    const F = f.disponi(...misura), { posti } = F;
     for (let n = 0; n <= squadraGrande.massimo - 2; n++) for (const compagni of gruppi(COMPAGNI, n)) {
       const chi = ['lui', 'lei', ...compagni], dove = chi.map(id => postoEroe(posti.eroi, id, chi));
       assert.ok(dove.every(Boolean) && new Set(dove).size === chi.length, `${nome}: ${chi}`);
-      assert.equal(new Set(eroi['in' + chi.length].posti.map(String)).size, chi.length);
+      assert.equal(new Set(postiScontro(F, chi.length, [0, 1]).schede.map(String)).size, chi.length);
     }
   }
 });
