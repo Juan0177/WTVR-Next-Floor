@@ -4,7 +4,7 @@
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
 const { DATI, creaRegole } = require('./carica')({ animali: true });
 const REGIONI = Object.keys(DATI.regioni), SEI = Object.keys(DATI.gilda.personaggi), seme = () => Math.floor(Math.random() * 2 ** 31), scegli = l => l[Math.floor(Math.random() * l.length)];
-const TAPPE = [['tribunale', 0, 6], ['tribunale', 0.5, 6], ['tribunale', 1, 6], ['giardino', 1, 6], ['tribunale', 0, 5], ['tribunale', 1, 5], ['tribunale', 1, 4], ['tribunale', 0, 3], ['tribunale', 1, 2]], SBAGLIA = 0.25;
+const TAPPE = [['tribunale', 0, 6], ['tribunale', 0.5, 6], ['tribunale', 1, 6], ['giardino', 1, 6], ['pozzo', 1, 6], ['tribunale', 0, 5], ['tribunale', 1, 5], ['tribunale', 1, 4], ['tribunale', 0, 3], ['tribunale', 1, 2], ['pozzo', 1, 5]], SBAGLIA = 0.25;
 
 function progressi(R, [regione, nodi, quanti]) {
   const p = R.nuoviProgressi(), fatte = REGIONI.slice(0, REGIONI.indexOf(regione) + 1);

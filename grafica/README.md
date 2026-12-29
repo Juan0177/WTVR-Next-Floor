@@ -1,6 +1,6 @@
 # Next Floor in Phaser
 
-Tutto il gioco del prototipo in pixel art: un borgo visto dall'alto in cui si cammina, con negozio, casa, skill tree e abitanti, scelta del protagonista, sette zone da 10 piani (Cripta, Fucina, Arena, Castello di vetro, Osservatorio, Teatro e Tribunale) con buff, riposo, guardiano e boss, la Sacerdotessa, il Guardiano di pietra, la Gladiatrice, il Fuochista e l'Assassino. Si apre `index.html` con un doppio clic, senza server.
+Tutto il gioco del prototipo in pixel art: un borgo visto dall'alto in cui si cammina, con negozio, casa, skill tree e abitanti, scelta del protagonista, nove zone da 10 piani (Cripta, Fucina, Arena, Castello di vetro, Osservatorio, Teatro, Tribunale, Giardino d'inverno e Pozzo) con buff, riposo, guardiano e boss, la Sacerdotessa, il Guardiano di pietra, la Gladiatrice, il Fuochista e l'Assassino. Si apre `index.html` con un doppio clic, senza server.
 
 Numeri, testi e regole arrivano da `prototipo/index.html`, senza differenze.
 
@@ -26,7 +26,7 @@ Il disegno segue i progressi, con lo stesso passo della tabella "Storia e tono" 
 | Guardiano | Il primo piano resta illuminato | Tutte le case accese, fumo dai camini |
 | Re | Stendardo della Cripta | L'albero fiorisce; c'è la Sacerdotessa, dopo che si è unita |
 | Capomastro | Terzo piano illuminato | |
-| Colosso | Stendardo della Fucina | Il villaggio cresce, come quello in cui si cammina: cielo al tramonto, locanda, turisti, festoni di luci. C'è il Guardiano di pietra, dopo che si è unito |
+| Colosso | Stendardo della Fucina | Il villaggio cresce, come quello in cui si cammina: cielo di notte che si fa rosso, locanda, turisti, festoni di luci. C'è il Guardiano di pietra, dopo che si è unito |
 
 I piani di una zona prendono i suoi colori la prima volta che ci si entra: prima sono pietra come gli altri, così non si svela che cosa c'è più su.
 
@@ -187,6 +187,8 @@ Nell'Osservatorio, dopo ogni piano, si sceglie da dove passare per il prossimo (
 
 Nel Teatro chi è in posa sta sotto a un riflettore (`inPosa` in `stanza.js`), e prima di toccarlo si legge il danno del contrattacco sopra a chi colpirebbe. Il camerino è una finestra (`camerino` in `schermate.js`) che si apre dai buff e dal riposo prima dei piani 4, 7 e 10; la stessa scelta degli effetti dei critici è dal fabbro. Finito il Teatro il villaggio sale ancora di un livello (`mappa-borgo-5.png`).
 
+Il Pozzo è di notte: `ambienti.pozzo` e `ambienti.pozzoFondo` in `aspetto.js` hanno solo le luci delle candele e dell'oro, e `senzaFiamma` toglie la torcia dove nessun muro la regge.
+
 Nel Tribunale le ombre vanno verso le finestre, non dalla parte opposta: è un indizio della trama, disegnato negli sfondi, e non va corretto. Lo stesso vale per lo schienale con la targhetta vuota. Due effetti cadono sui bersagli come `cipria`: `dito` e `sigillo`, da usare come `segno` in `mosse`.
 
 ## Musica ed effetti
@@ -196,6 +198,7 @@ Nessun file audio: brani ed effetti sono scritti a numeri e note, e il gioco li 
 - Ogni sezione ha il suo brano: titolo, borgo, casa blu, casetta, negozio, fabbro, cimitero, skill tree, porta della torre, prima scena di una zona, scontri e boss di ogni zona, riposo, Sotterranei, vittoria e sconfitta. Il tema dei guardiani è uno, suonato in modo diverso in ogni zona. Quale va dove lo dice `SCALETTA`, in fondo a `brani.js`.
 - Mentre si sceglie un buff lo scontro si sente ancora, attutito.
 - La musica del borgo perde uno strumento ogni due regioni finite, come dice il documento di design: `varianti` di `borgo`.
+- `minore` in un brano scritto in maggiore è la sua tonica: terza e sesta scendono di un semitono, in melodia e accordi, e il brano suona in minore.
 - Il volume di musica ed effetti è nelle Impostazioni e nel Menu. La nota sul titolo e nella pagina dei buff presi spegne tutto, come il tasto M. La scelta resta nel browser, fuori dal salvataggio.
 - Il browser fa partire il suono solo dopo il primo tocco o tasto.
 
@@ -260,7 +263,9 @@ node grafica/strumenti/genera.js --unico gioco.html  # tutto in un file, comodo 
 
 Un compagno nuovo vuole lo sprite in `unita`, il suo gear in `gear`, quello del borgo in `passi`, il posto nel titolo in `eroi` e le sue frasi in `compagni` dentro `testi.js`. Nella stanza non serve un posto: prende quello di chi non è venuto. Al villaggio gli serve un posto in più in `riserve`, dentro `mappe.js`, per quando resta a casa.
 
-Una regione nuova vuole i suoi fogli in `sfondo`, la sua luce in `ambienti` e gli sprite dei nemici in `unita`, tutti in `aspetto.js`. Finché non ha i fogli in `sfondo` qui resta chiusa, anche se nel prototipo si gioca già. Con `giorno` in `ambienti` la torcia sparisce e i lampi usano le tinte `sole`, come nell'Arena.
+Una regione nuova vuole i suoi fogli in `sfondo`, la sua luce in `ambienti` e gli sprite dei nemici in `unita`, tutti in `aspetto.js`. Finché non ha i fogli in `sfondo` qui resta chiusa, anche se nel prototipo si gioca già. Il gioco è cupo ovunque (chiesto da Juan): ogni zona è di notte, con `buio` scuro, la torcia al centro e altre luci fisse in `luci`. `senzaFiamma` nasconde il disegno della torcia dove nessun muro la regge. `giorno` toglierebbe torcia e aloni, ma non lo usa più nessuna zona: `node --test prove/cupo.js` lo controlla.
+
+I colori di sfondi, mappe e titolo si spengono quando si salvano (`strumenti/tinte.js`, chiamato da `salva`): nei file `disegna*.js` si continua a scrivere i colori pieni, e un disegno nuovo il cui nome comincia come quelli prende la stessa tinta. I personaggi restano come sono, così si leggono al buio.
 
 I personaggi e gli sfondi li disegna `node grafica/strumenti/disegna.js`; il borgo e chi ci cammina `node grafica/strumenti/disegna-borgo.js`, da rifare quando cambia `mappe.js`; la schermata del titolo `node grafica/strumenti/disegna-titolo.js`. Per usare altri sprite: [asset/LEGGIMI.md](asset/LEGGIMI.md).
 

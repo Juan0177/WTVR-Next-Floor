@@ -13,7 +13,7 @@ const progressi = (regione = 'fucina', cambia = () => {}) => {
 // Vince l'ondata in corso: un colpo per nemico
 function vinci(s) {
   for (let i = 0; i < 500 && !['bivio', 'sconfitta'].includes(s.fase); i++) {
-    for (const e of s.eroi) e.pv = e.pvMax;
+    for (const e of s.eroi) e.pv = e.pvMax = Math.max(e.pvMax, 1e9);   // chi colpisce tutta la fila non deve farli cadere insieme
     for (const n of s.nemici) { n.pv = Math.min(n.pv, 1); n.lastre = n.scudo = 0; }
     if (s.fase === 'avanza') R.avanza(s);
     else if (s.fase === 'parata') R.risolviParata(s, 'fallita');

@@ -9,10 +9,15 @@ const PERCUSSIONI = {
   ticchettio: { lato: -0.3, strati: [{ metallo: [2350, 3700], dura: 0.035, volume: 0.06 }] },
   incudine:   { lato: 0.25, strati: [{ metallo: [1180, 1870, 3160, 4380], dura: 0.45, volume: 0.045 }, { rumore: [4000], dura: 0.02, volume: 0.08 }] },
   martelletto: { lato: 0.1, strati: [{ hz: [620, 390], scende: 0.02, dura: 0.09, volume: 0.24 }, { metallo: [1130, 1710], dura: 0.035, volume: 0.06 }, { rumore: [2200, 900], dura: 0.025, volume: 0.2 }] },
+  goccia:     { lato: -0.4, strati: [{ hz: [520, 1350], scende: 0.05, dura: 0.09, volume: 0.13 }, { hz: [760, 1700], scende: 0.04, dura: 0.06, volume: 0.05, a: 0.08 }] },
+  moneta:     { lato: 0.4, strati: [{ metallo: [3150, 4870, 7300], dura: 0.22, volume: 0.05 }, { metallo: [3150, 4870], dura: 0.12, volume: 0.03, a: 0.06 }] },
 };
 
 // Un colpo di martelletto sul legno, da solo o dentro a un effetto più lungo
 const martelletto = (a, volume) => [{ hz: [560, 340], scende: 0.02, dura: 0.1, volume, a }, { metallo: [1020, 1540], dura: 0.035, volume: volume / 5, a }, { rumore: [1900, 800], dura: 0.03, volume: volume * 0.7, a }];
+
+// Una bolla che sale: si sente quando qualcosa entra nell'acqua
+const bolla = (a, hz, volume) => ({ hz: [hz, hz * 2.4], scende: 0.06, dura: 0.11, volume, a });
 
 // Note una dopo l'altra
 const inScala = (onda, note, passo, dura, volume) => note.map((hz, i) => ({ onda, hz: [hz], dura, volume, a: i * passo }));
@@ -69,6 +74,12 @@ const RUMORI = {
   legge:     martelletto(0, 0.24),
   condanna:  [...martelletto(0, 0.34), ...martelletto(0.15, 0.38), { hz: [98, 41], scende: 0.3, dura: 0.6, volume: 0.32, a: 0.16 }, { onda: 'sega', hz: [65, 49], dura: 0.5, volume: 0.1, a: 0.16 }],
   assoluzione: [[523, 262], [523, 392], [523, 659], [523, 784]].map(hz => ({ onda: 'triangolo', hz, scende: 0.14, dura: 0.65, volume: 0.13, attacco: 0.03 })).concat({ onda: 'triangolo', hz: [1047], dura: 0.5, volume: 0.09, a: 0.16 }),
+  // Il Pozzo. La moneta tintinna in aria e poi cade nell'acqua; il debito sono le stesse monete, contate una sull'altra, e un peso che arriva in fondo
+  moneta:    [{ metallo: [2637, 4080, 6300], dura: 0.32, volume: 0.075 }, { metallo: [3136, 4850], dura: 0.2, volume: 0.05, a: 0.09 }, { rumore: [2400, 700], dura: 0.16, volume: 0.24, a: 0.32 }, bolla(0.34, 420, 0.3), bolla(0.45, 640, 0.16), bolla(0.56, 860, 0.08)],
+  debito:    [...[[0, 2400], [0.1, 2140], [0.2, 1800]].map(([a, hz]) => ({ metallo: [hz, hz * 1.55], dura: 0.14, volume: 0.075, a })), { hz: [150, 48], scende: 0.2, dura: 0.5, volume: 0.42, a: 0.3 }, { onda: 'triangolo', hz: [233, 175], scende: 0.25, dura: 0.45, volume: 0.16, a: 0.3 }, { rumore: [600, 200], dura: 0.2, volume: 0.25, a: 0.3 }],
+  lento:     [{ onda: 'triangolo', hz: [494, 165], dura: 0.6, volume: 0.24, attacco: 0.03 }, { onda: 'triangolo', hz: [508, 159], dura: 0.6, volume: 0.16, attacco: 0.03 }, { rumore: [900, 220], dura: 0.55, volume: 0.22, attacco: 0.12 }],
+  scotta:    [{ metallo: [1900, 2950], dura: 0.12, volume: 0.06 }, { rumore: [5200, 3000], alto: true, dura: 0.42, volume: 0.24, attacco: 0.02 }, ...[0.07, 0.15, 0.26].map(a => ({ rumore: [3600], dura: 0.025, volume: 0.2, a }))],
+  scioglie:  [bolla(0, 520, 0.15), bolla(0.08, 780, 0.12)],
   livello:   inScala('quadra', [523, 659, 784, 1047], 0.09, 0.3, 0.11),
   folla:     [{ rumore: [700, 1300], q: 0.6, dura: 1.3, volume: 0.24, attacco: 0.35, tiene: true }],
   fischi:    [{ rumore: [500, 320], q: 0.6, dura: 0.8, volume: 0.24, attacco: 0.15, tiene: true }],
@@ -85,6 +96,7 @@ const EVENTI = {
   siRialza: 'rabbia', rimbalzo: 'schegge', vetroSaldato: 'scudo', furia: 'rabbia', crollo: 'schianto', esplosione: 'esplode', fase2: 'rabbia', parata: 'attento', contro: 'attento', turnoRubato: 'fischi', rabbia: 'rabbia', evocato: 'posa',
   ritardo: 'ritardo', anticipo: 'anticipo', ovazione: 'folla', combo: 'combo', maledetto: 'maledici', perTutti: 'livello',
   legge: 'legge', condanna: 'condanna', assoluzione: 'assoluzione',
+  desiderio: 'moneta', debito: 'debito',
 };
 
 if (typeof module !== 'undefined') module.exports = { PERCUSSIONI, RUMORI, EVENTI };

@@ -25,12 +25,12 @@ test('una a testa per tutti, e nessuna in negozio prima della gilda', () => {
 test('si comprano un livello alla volta, e chi arriva nella gilda non ce l\'ha già', () => {
   const p = finita();
   for (const id of TUTTI) {
-    const arma = di(id), { oro } = p;
+    const arma = di(id), { oro } = p, { prezzo } = R.prossimoLivello(p, arma);
     assert.equal(p.gear[arma], 0, arma);
     assert.equal(R.equipaggia(p, arma), false);
     assert.ok(R.compra(p, arma));
-    assert.deepEqual([p.gear[arma], oro - p.oro], [1, D.gear[arma].livelli[0].prezzo]);
-    assert.ok(R.compra(p, arma));
+    assert.deepEqual([p.gear[arma], oro - p.oro], [1, prezzo]);
+    for (const livello of [2, 3]) { assert.ok(R.compra(p, arma)); assert.equal(p.gear[arma], livello); }
     assert.equal(R.compra(p, arma), false);
   }
 });
@@ -40,7 +40,7 @@ test('ognuna è forte in una cosa e debole in un\'altra', () => {
   const run = R.runDiProva;
   const valori = (p, id) => {
     const s = run(p, id), d = D.personaggi[id], e = R.unita(s, id), [a, b, c] = d.skill.map(k => R.valoriSkill(s, id, k)), passiva = R.valoriPassiva(s, id, d.passiva), u = R.ultiDi(id) && R.valoriUlti(s, R.ultiDi(id));
-    return { e, a, b, c, passiva, u, critico: R.criticoDi(p, id), brace: R.dannoBraci(s, 1) };
+    return { e, a, b, c, passiva, u, critico: R.criticoDi(p, id), brace: id === 'fuochista' && R.dannoBraci(s, 1) };
   };
   const cresce = (id, f) => { const [x, y] = [prima, dopo].map(p => f(valori(p, id))); assert.ok(y > x, `${id}: ${x} -> ${y}`); }, cala = (id, f) => { const [x, y] = [prima, dopo].map(p => f(valori(p, id))); assert.ok(y < x, `${id}: ${x} -> ${y}`); };
   cresce('lui', v => v.b.danno); cala('lui', v => v.e.velocita);
@@ -55,20 +55,28 @@ test('ognuna è forte in una cosa e debole in un\'altra', () => {
   cresce('selva', v => v.b.percento); cresce('selva', v => v.c.percento); cala('selva', v => v.a.danno);
   cresce('tullio', v => v.e.velocita); cala('tullio', v => v.e.pvMax);
   cresce('nerina', v => v.u.danno); cala('nerina', v => v.passiva.danno);
-  cresce('juan', v => v.critico.molt); cala('juan', v => v.critico.percento);
+  cresce('juan', v => v.critico.molt); 
+  const critico = id => D.gear[id].livelli.at(-1).critico;
+  assert.ok(critico('lanciaSpezzata') < critico('giostra'));
 });
-test('Acciarino: le reazioni di Vera fanno più danni', () => {
+test('Acciarino: le reazioni di Vera fanno più danni, i suoi colpi meno', () => {
   const danno = p => {
-    const s = R.iniziaGilda(p, 5, 'cripta', SEI), n = s.nemici[0];
-    n.traccia = 'acqua';
-    return [R.dannoPrevisto(s, 'dardo', n), R.reazioniDi(s, R.unita(s, 'vera'), 'dardo', [n])[0].colpi[0].danno];
+    const s = R.iniziaGilda(p, 5, 'cripta', ['vera']), n = s.nemici[0], [vera] = s.eroi;
+    s.nemici = [n];
+    Object.assign(n, { traccia: 'acqua', pv: 1e9, pvMax: 1e9 });
+    vera.critico = -1;
+    Object.assign(s, { fase: 'azione', attore: 'vera', punti: 3 });
+    const colpi = R.esegui(s, 'dardo', n.id).filter(e => e.tipo === 'danno' && e.id === n.id).map(e => e.valore);
+    assert.equal(colpi.length, 2);
+    return colpi;
   };
-  const [a, b] = [finita(), conArma(finita(), 'vera')].map(danno);
-  assert.ok(b[1] > a[1] * 1.3, `${a} -> ${b}`);
+  const [[colpo, reazione], [colpoDopo, reazioneDopo]] = [finita(), conArma(finita(), 'vera')].map(danno);
+  assert.ok(Math.abs(colpoDopo / colpo - 0.7) < 0.02, `${colpo} -> ${colpoDopo}`);
+  assert.ok(Math.abs(reazioneDopo / reazione - 1.35) < 0.02, `${reazione} -> ${reazioneDopo}`);
 });
 test('i salvataggi di prima si aprono, anche con una run in corso e con la gilda', () => {
   const p = finita(), s = R.iniziaRun(p, 3, false, 'giardino'), testo = JSON.parse(R.scriviSalvataggio(p, {}, s));
-  testo.versione = 33;
+  testo.versione = 34;
   for (const a of ARMI) delete testo.progressi.gear[a];
   const via = e => { for (const k of Object.keys(e)) if (/^piu[A-Z]/.test(k)) { delete e[k]; delete e.basi[k]; } };
   [...testo.run.eroi, ...testo.run.schiera.altra.eroi].forEach(via);
@@ -86,7 +94,7 @@ for (const lingua of Object.keys(TESTI)) test(`negozio e scheda dicono che cosa 
     Object.assign(S.partita.progressi, conArma(finita(), id));
     S.partita.squadra.scelta = true; S.ramo = id; S.rifai();
     const scritte = S.corpo.scritte.map(t => t.t), nome = S.partita.t('gear.' + di(id));
-    assert.ok(scritte.some(t => t.includes(nome)), `${pagina} ${id}`);
+    assert.ok(scritte.join(' ').includes(nome), `${pagina} ${id}`);
     assert.ok(!scritte.some(t => t.includes('+-') || t.includes('undefined') || t.includes('{')), `${pagina} ${id}`);
   }
 });

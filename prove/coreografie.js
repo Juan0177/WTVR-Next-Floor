@@ -95,6 +95,33 @@ test('gli attacchi dei nemici: ogni modo esiste e la scena finisce', async () =>
     assert.ok(durata < 1300, `${id} dura ${durata} ms`);
   }
 });
+// I colpi che attraversano: contro quanti ne restano in fila, parati oppure no, e chi li tira resta sullo schermo
+for (const formato of ['orizzontale', 'verticale']) test(`i colpi che attraversano passano per tutta la fila, nell'ordine, in ${formato}`, async () => {
+  const perforanti = Object.keys(DATI.azioniNemici).filter(id => DATI.azioniNemici[id].perfora);
+  assert.ok(perforanti.length);
+  for (const id of perforanti) for (const quanti of [1, 2, 5]) for (const ferma of [false, true]) {
+    const di = Object.keys(DATI.nemici).filter(n => [DATI.nemici[n].schema, ...(DATI.nemici[n].atti || [])].flat().includes(id));
+    assert.equal(ASPETTO.mosse[id].modo, 'infila', id);
+    for (const tipo of di) {
+      const s = stanza({ formato: ASPETTO.formati[formato].disponi(...ASPETTO.formati[formato].minimo) }), chi = s.contro[0], fila = Object.values(s.eroi).slice(0, quanti), colpiti = [];
+      chi.a = ASPETTO.unita[tipo];
+      for (const b of fila) Object.defineProperty(b, 'scarto', { set() { colpiti.push(b); } });
+      suoni.length = 0;
+      const durata = await s.gioca(MODI.infila({ G: s.S.regia, S: s.S, chi, b: fila[0], bersagli: fila, m: { ...ASPETTO.mosse[id], ferma }, tinte: tinteDi(chi, ASPETTO.mosse[id]) }));
+      assert.ok(durata < 1300, `${id} dura ${durata} ms`);
+      assert.deepEqual(colpiti.map(b => b.id), (ferma ? fila.slice(0, -1) : fila).map(b => b.id), `${id}: chi para lo ferma, gli altri li passa tutti`);
+      assert.ok(chi.x > s.S.regia.vista.x && chi.x < s.S.regia.vista.destra, id);
+      for (const suono of suoni) assert.ok(RUMORI[suono], suono);
+    }
+  }
+});
+test('chi cambia faccia con le barre di vita ha un secondo disegno grande come il primo', () => {
+  const inScena = new Function('ASPETTO', 'aspettoDi', leggi('mattoni.js').split('\n').find(r => r.startsWith('const inScena')) + '\n; return inScena;')(ASPETTO, tipo => ASPETTO.unita[tipo]);
+  assert.deepEqual([1, 2, 3, 4].map(barra => inScena({ tipo: 'custode', barra })), ['custode', 'custodePietra', 'custode', 'custodePietra']);
+  assert.equal(inScena({ tipo: 'verricello', barra: 2 }), 'verricello');
+  assert.deepEqual([inScena({ tipo: 'giardiniera', barra: 1 }), inScena({ tipo: 'giardiniera', barra: 1, faseDue: true })], ['giardiniera', 'giardinieraInverno']);
+  for (const u of Object.values(ASPETTO.unita)) if (u.pietra) for (const k of ['largo', 'alto', 'piedi', 'fianco']) assert.deepEqual(ASPETTO.unita[u.pietra][k], u[k], k);
+});
 test('una ulti senza una scena sua usa quella comune, con ogni luce', async () => {
   for (const luce of [...Object.keys(ASPETTO.regia.venti), 'altra']) for (const scossa of [0, 6]) {
     const s = stanza(), t = { ...tavola('frana', s), m: { luce, scossa } };

@@ -1,5 +1,5 @@
 /* MATTONI: scritte, riquadri, icone e barre con cui si disegnano il pannello dello scontro e le schermate. */
-const inScena = u => (u.faseDue && aspettoDi(u.tipo).inverno) || u.tipo;             // chi cambia stagione ha un altro sprite
+const inScena = u => (u.faseDue && aspettoDi(u.tipo).inverno) || (u.barra % 2 === 0 && aspettoDi(u.tipo).pietra) || u.tipo;             // chi cambia stagione, o faccia con la barra di vita, ha un altro sprite
 const CORPO = 16;                             // misura nominale del carattere una volta diventato immagine
 
 // Il browser lo concede solo al rilascio del dito. Su iPhone non esiste: lì il tasto non compare
@@ -66,6 +66,13 @@ class Mattoni {
   scheda(x, y, l, a, fondo, bordo, g = this.fondo, spesso = 1) {   // riquadro con gli angoli smussati di un pixel
     g.fillStyle(bordo); g.fillRect(x + 1, y, l - 2, a); g.fillRect(x, y + 1, l, a - 2);
     g.fillStyle(fondo); g.fillRect(x + spesso, y + spesso, l - spesso * 2, a - spesso * 2);
+  }
+  // I debiti di una squadra nel Pozzo: una tacca per ognuno che può avere, piene quelle che ha
+  tacche(x, y, piene, quante) {
+    for (let i = 0; i < quante; i++) {
+      this.fondo.fillStyle(ASPETTO.colori.bordo); this.fondo.fillRect(x + i * 6, y, 5, 10);
+      this.fondo.fillStyle(i < piene ? ASPETTO.colori.oro : ASPETTO.colori.spento); this.fondo.fillRect(x + i * 6 + 1, y + 1, 3, 8);
+    }
   }
   // Il dorso di una carta: tinta piena, un filo d'oro e una maschera
   dorso(x, y, l, a, viva = true, maschera = true) {
