@@ -174,6 +174,7 @@ const ASPETTO = {
     bottaERisposta: { icona: 'sfida', luce: 'fredda', forte: true, scossa: 8 },
     tuttoONiente:  { icona: 'punto', luce: 'ulti', forte: true, scossa: 14 },
     promessa:      { icona: 'promessa', luce: 'calda', scossa: 8 },
+    mantenuta:     { icona: 'mantenuta', luce: 'ulti', forte: true, scossa: 20 },
     alba:          { luce: 'calda', icona: 'cura' },
     frana:         { icona: 'granito', luce: 'fredda', forte: true, scossa: 9 },
     vespro:        { icona: 'luna', luce: 'fredda' },
@@ -668,7 +669,7 @@ const ASPETTO = {
                   'tracciaFuoco', 'tracciaAcqua', 'tracciaFulmine', 'tracciaNatura', 'rogo', 'corroso', 'spore', 'germogli', 'fulmine', 'sovraccarico', 'torcia', 'onda', 'falcetto', 'alambicco', 'zoccolo', 'lancia', 'raduno', 'breccia', 'stendardo',
                   'resisteAcqua', 'temeAcqua', 'resisteFulmine', 'temeFulmine', 'resisteNatura', 'temeNatura', 'sole', 'neve', 'duro', 'rende', 'votiva', 'barraScudo', 'carteCoperte',
                   'orlo', 'fondo', 'lento', 'scotta', 'perfora', 'moneta', 'immuneFisico', 'immuneFuoco', 'immuneAcqua', 'immuneFulmine', 'immuneNatura', 'legame', 'guscio', 'preso', 'promessa', 'luna', 'polliceGiu', 'cancello', 'cenere',
-                  'sinistra', 'destra', 'coperto', 'porta', 'oblio', 'casa', 'busta', 'colpoContato', 'attira'] },
+                  'sinistra', 'destra', 'coperto', 'porta', 'oblio', 'casa', 'busta', 'colpoContato', 'attira', 'spinta', 'mantenuta'] },
 
   // Le icone degli stati, sotto ai nemici, sopra ai personaggi e nella legenda. colore: il bordo della targhetta. Quali ci sono in quel momento lo dice stati.js
   stati: {
@@ -684,7 +685,7 @@ const ASPETTO = {
       radunato: { icona: 'raduno', colore: 0x9a5a2a }, spaccato: { icona: 'breccia', colore: 0x4a4f66 },
       ...Object.fromEntries(['Fisico', 'Fuoco', 'Acqua', 'Fulmine', 'Natura'].map(e => ['immune' + e, { icona: 'immune' + e, colore: 0xd8dcea }])), guscio: { icona: 'guscio', colore: 0xa4683a }, legame: { icona: 'legame', colore: 0xe0902a }, preso: { icona: 'preso', colore: 0x9a7ae8 },
     },
-    eroi: Object.fromEntries(Object.entries({ cerone: 'cerone', reati: 'reato', assolto: 'assolto', sconforto: 'sconforto', rialzato: 'rialzato', guardia: 'scudo', copertura: 'tiro', benedetto: 'benedizione', provoca: 'provoca', granito: 'granito', protetto: 'parata', filo: 'filo', schiena: 'schiena', ancora: 'turno', certo: 'stella', fuoriTurno: 'lame', agguato: 'agguato', raffica: 'raffica', vigila: 'cancello', cova: 'cenere', attira: 'attira', unione: 'promessa', germogli: 'germogli', tuono: 'fulmine', sovraccarico: 'sovraccarico', impeto: 'stendardo', sfidato: 'sfida', votiva: 'votiva',
+    eroi: Object.fromEntries(Object.entries({ cerone: 'cerone', reati: 'reato', assolto: 'assolto', sconforto: 'sconforto', rialzato: 'rialzato', guardia: 'scudo', copertura: 'tiro', benedetto: 'benedizione', provoca: 'provoca', granito: 'granito', protetto: 'parata', filo: 'filo', schiena: 'schiena', ancora: 'turno', certo: 'stella', fuoriTurno: 'lame', agguato: 'agguato', raffica: 'raffica', vigila: 'cancello', cova: 'cenere', attira: 'attira', unione: 'promessa', spinta: 'spinta', germogli: 'germogli', tuono: 'fulmine', sovraccarico: 'sovraccarico', impeto: 'stendardo', sfidato: 'sfida', votiva: 'votiva',
                                               lento: 'lento', scotta: 'scotta', trafitto: 'perfora', conto: 'colpoContato' }).map(([id, icona]) => [id, { icona, conta: ['lento', 'scotta', 'trafitto', 'conto'].includes(id) }])),   // conta: il numero si legge anche quando è 1
     scena: { scudo: { icona: 'barraScudo' }, carte: { icona: 'carteCoperte' }, pubblico: { icona: 'pubblico' } },   // ciò che si vede altrove sullo schermo: solo nella legenda, con le leggi qui sotto
   },
@@ -720,6 +721,29 @@ const ASPETTO = {
               orlo: { icona: 'orlo', colore: 0xb8d08c }, fondo: { icona: 'fondo', colore: 0x6cb8d8, stanza: { pozzo: 'pozzoFondo' } } },   // stanza: quale sfondo e quale ambiente prende una zona in quella stagione
   elementi: { fuoco: 'tracciaFuoco', acqua: 'tracciaAcqua', fulmine: 'tracciaFulmine', natura: 'tracciaNatura' },
   strade: { forza: 'mischia', fuoco: 'braci', difesa: 'scudo', energia: 'punto', stelle: 'stella', oro: 'oro' },
+
+  // La scelta del buff (buff.js). colori: il riquadro dell'icona, una tinta per categoria; stella: chi non ne ha una. spenti: quanto si vedono i personaggi che un buff non aiuta. combinati: quanti se ne leggono al massimo, poi "+2"
+  // icone: una per buff. Due che possono capitare nella stessa run non hanno la stessa: lo controlla prove/buff.js
+  buff: {
+    riquadro: 34, spenti: 0.22, combinati: 2,
+    colori: { forza: 0xf06a55, fuoco: 0xf0903c, difesa: 0x6aa2f0, energia: 0xe0b83c, stelle: 0xad92f5, gilda: 0x74b872, raro: 0xffe08a },
+    icone: {
+      incendio: 'tracciaFuoco', esplosione: 'rogo', doppioMarchio: 'marchio', puntoMarchiato: 'maledetto', baseTotale: 'raduno', geloCarica: 'neve', contrattacco: 'sfida', curaCombinata: 'cura', piuCritico: 'agguato', piuPunti: 'punto', baluardo: 'scudo',
+      frecceFuoco: 'tiro', spazzataForte: 'falcetto', criticoEnergia: 'fulmine', ultiEco: 'eco', cenere: 'cenere', intesaIniziale: 'musica', comboCura: 'promessa', scudoSpine: 'benedizione', scudoForza: 'corazza', benedizioneEnergia: 'votiva',
+      schegge: 'granito', calamita: 'attira', giaPronto: 'tenace', lameLarghe: 'lame', tiCopro: 'casa', tempismo: 'rinasce', propagazione: 'braci', carboneBuono: 'carica', tiraggio: 'calore', puntoParata: 'parata', fiducia: 'filo', rimpallo: 'raffica',
+      chocTermico: 'rovente', fusione: 'infiammabile', tempra: 'ignifugo', scorie: 'scotta', vapore: 'lacrima',
+      beniamini: 'pubblico', colpoDiScena: 'stella', facciaTosta: 'sconforto', bis: 'stendardo', fioriInCampo: 'germogli',
+      crepa: 'breccia', pioggiaSchegge: 'vetro', puntoDebole: 'esposto', luceRiflessa: 'sole', vetroSoffiato: 'barraScudo', taglioNetto: 'mischia', vetroRovente: 'rovente', taglioDiamante: 'lancia',
+      lente: 'cupola', eclissi: 'sole', stellaCadente: 'stella', costellazione: 'sovraccarico', occhialiScuri: 'leggeParita', lunaPiena: 'luna', meridiana: 'perfora', gemelli: 'carteCoperte', codaCometa: 'infiammabile', controluce: 'esposto',
+      cremaFredda: 'struccante', occhioAllenato: 'barre', applausoPunto: 'pubblico', cambioScena: 'dirige', copioneNuovo: 'conto', lattePulito: 'cerone', facciaGesso: 'posa', quinta: 'carteCoperte', luciRibalta: 'sole', inchino: 'schiena',
+      cauzioneLieve: 'oro', appello: 'clausola', buonaCondotta: 'assolto', giurisprudenza: 'legge', multa: 'conto', confessione: 'lacrima', caproEspiatorio: 'reato', scorta: 'cancello', carteAccese: 'torcia', testimoneMuto: 'leggeOmerta',
+      solleone: 'sole', lanaGrossa: 'guscio', cambioGuardia: 'turno', innesto: 'germogli',
+      monetaLucida: 'moneta', buonCuore: 'pubblico', pozzoBasso: 'orlo', testaOCroce: 'oro',
+      sassolini: 'destra', chiavePesante: 'porta', manoSicura: 'pubblico', primoColpo: 'stella',
+      ultiTotale: 'ferita', vetro: 'essenza', intesaAlta: 'carico', intesaResta: 'legame', secondaVita: 'rialzato', cuoreArdente: 'torcia', granFinale: 'sovraccarico', cattedrale: 'fase', chiamata: 'provoca', amnistia: 'rende', equinozio: 'schiena', desiderioLibero: 'stella', allineamento: 'buff',
+      catalizzatore: 'alambicco', ariaCarica: 'sovraccarico', accordo: 'dirige', crescendo: 'carico', linfa: 'tracciaNatura', conduttore: 'tracciaFulmine', cassaArmonica: 'musica',
+    },
+  },
 
   // La scheda di un personaggio. lato: spazio per chi è, in orizzontale; palco, terra e piedi: altezza del suo riquadro, del pavimento, e dove poggia; riga: altezza di una statistica
   scheda: { lato: 184, palco: 122, terra: 22, piedi: 110, riga: 24, icone: { vita: 'cura', attacco: 'mischia', velocita: 'turno', critico: 'marchio', dannoCritico: 'carica' } },

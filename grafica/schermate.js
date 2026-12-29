@@ -1,4 +1,4 @@
-/* SCHERMATE: menu, skill tree, buff, riposo e riepilogo. La scheda dei personaggi è in scheda.js, il negozio in negozio.js.
+/* SCHERMATE: menu, skill tree, riposo e riepilogo. La scheda dei personaggi è in scheda.js, il negozio in negozio.js, la scelta del buff in buff.js.
    Una scena sopra alla stanza e al borgo. Ogni schermata descrive il suo contenuto dall'alto in basso; qui si pensa
    a disporlo nei due formati, a farlo scorrere e a capire che cosa si è toccato. */
 class Foglio extends Mattoni {
@@ -1035,20 +1035,6 @@ class Schermate extends Phaser.Scene {
   }
 
   // --- Durante la run --------------------------------------------------
-  buff(f, p) {
-    const { stato } = p;
-    this.finestra(() => {
-      f.titolo(R.pianoAttuale(stato).raro ? p.t('ui.guardianoVinto') : p.t('ui.pianoSuperato', { piano: stato.piano }));
-      this.chiSceglie(f, p, 'buff');
-      if (stato.trovati) f.paragrafo(p.t('materiali.primaVolta', stato.trovati), ASPETTO.colori.oro, true);
-      if (stato.saliti.length) f.paragrafo(p.testoSaliti(stato.saliti), ASPETTO.colori.oro, true);
-      f.colonne(stato.offerta.map(id => () => f.carta({ mosse: true, titolo: p.t(`buff.${id}.nome`), icona: 'buff', righe: [{ testo: p.t(`buff.${id}.testo`, R.valoriBuff(stato, id)), colore: ASPETTO.colori.testo }], minimo: p.stanza.formato.largo > 400 ? 104 : 62,
-        azione: () => { if (R.scegliBuff(stato, id)) { Effetti.fai('buff'); p.incassa([]); ['percorso', 'buff'].includes(stato.fase) ? this.poi(p) : p.piano(); } } })), 160 + (p.stanza.formato.largo < 400) * 100);
-      this.portaCamerino(f, p, 'buff');
-      f.paragrafo(p.t('ui.recupero', { elenco: stato.eroi.map(e => `${p.nomeEroe(e.id)} ${e.pvPrima} → ${e.pv}`).join(', ') }), undefined, true);
-      f.paragrafo(this.v('finora', R.totaleGuadagni(stato)), undefined, true);
-    });
-  }
   // Da che parte si va al prossimo piano. Quando la strada è una sola si dice soltanto quanto oro si è trovato
   percorso(f, p) {
     const { stato } = p, C = ASPETTO.colori, strade = R.stradeAperte(stato), piano = stato.piano + 1, oro = R.oroTrovato(stato), alto = p.stanza.formato.largo > 400;
@@ -1094,7 +1080,7 @@ class Schermate extends Phaser.Scene {
     const { stato } = p;
     this.finestra(() => {
       f.titolo(p.t('ui.potenziaTitolo'));
-      f.colonne(R.potenziabili(stato).map(id => () => f.carta({ mosse: true, titolo: p.t(`buff.${id}.nome`), icona: 'buff',
+      f.colonne(R.potenziabili(stato).map(id => () => f.carta({ mosse: true, titolo: p.t(`buff.${id}.nome`), icona: ASPETTO.buff.icone[id],
         righe: [false, true].map(dopo => ({ testo: p.t(dopo ? 'ui.dopo' : 'ui.prima', { testo: p.t(`buff.${id}.testo`, R.valoriBuff(stato, id, dopo)) }), colore: dopo ? ASPETTO.colori.bene : ASPETTO.colori.tenue })),
         azione: () => { if (R.riposa(stato, 'potenzia', id)) { Effetti.fai('buff'); this.riposato(p); } } })), 180);
       f.fila([{ testo: p.t('ui.indietro'), azione: () => this.vai('riposo') }]);
@@ -1103,19 +1089,19 @@ class Schermate extends Phaser.Scene {
   }
   cartaBuff(f, stato, id) {
     const { partita: p } = this;
-    f.carta({ mosse: true, titolo: p.t(`buff.${id}.nome`) + (stato.potenziati.includes(id) ? ' +' : ''), icona: 'buff', righe: [p.t(`buff.${id}.testo`, R.valoriBuff(stato, id))] });
+    f.carta({ mosse: true, titolo: p.t(`buff.${id}.nome`) + (stato.potenziati.includes(id) ? ' +' : ''), icona: ASPETTO.buff.icone[id], righe: [p.t(`buff.${id}.testo`, R.valoriBuff(stato, id))] });
   }
   buffPresi(f, p) {
-    const { stato } = p;
+    const { stato } = p, scegliendo = stato.fase === 'buff', torna = () => (scegliendo ? this.vai('buff') : this.chiudi());   // si apre anche dalla scelta del buff
     this.finestra(() => {
       f.titolo(stato.tomba ? p.tOmbra(stato.tomba, 'ombra', { capo: p.nomeCapo(stato.tomba) }) : p.t(stato.ondata ? 'ondate.bottino' : 'grafica.buffPresi'));
       if (stato.tomba) f.paragrafo(p.tOmbra(stato.tomba, 'senzaBuff'), ASPETTO.colori.testo, true);
       else if (stato.ondata) f.paragrafo(R.bottino(stato).oro ? p.t('ondate.inPalio', { bottino: p.testoBottino() }) + ' ' + p.t('ondate.rischio') : p.t('ondate.nienteInPalio'), ASPETTO.colori.testo, true);
       else if (!stato.buff.length) f.paragrafo(p.t('ui.nessunBuff'), undefined, true);
       f.colonne(stato.buff.map(id => () => this.cartaBuff(f, stato, id)), 180);
-      f.fila([{ testo: p.t('grafica.continua'), vivo: true, azione: () => this.chiudi() }]);
+      f.fila([{ testo: p.t(scegliendo ? 'grafica.buff.scegli' : 'grafica.continua'), vivo: true, azione: torna }]);
     });
-    this.indietro = () => this.chiudi();
+    this.indietro = torna;
   }
   // Nei Sotterranei, vinta un'ondata: uscire con il bottino o rischiarlo
   bivio(f, p) {

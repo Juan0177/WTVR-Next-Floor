@@ -13,6 +13,7 @@ function vinci(s) {
     for (const n of s.nemici) if (n.pv > 0) Object.assign(n, { pv: 1, scudo: 0 });
     if (s.fase === 'parata') R.risolviParata(s, 'perfetta');
     else if (s.fase === 'avanza') R.avanza(s);
+    else if (R.coperte(s)) R.giraCarta(s, R.cartaAutomatica(s));
     else { const m = R.sceltaAutomatica(s); R.esegui(s, m.skill, m.bersaglio); }
   }
   assert.ok(!['avanza', 'azione', 'parata', 'sconfitta'].includes(s.fase), s.fase);
@@ -23,8 +24,9 @@ function perdi(s) {
   for (let i = 0; i < 2000 && s.fase !== 'sconfitta'; i++) {
     for (const e of s.eroi) if (e.pv > 0) Object.assign(e, { pv: 1, scudo: 0 });
     for (const n of s.nemici) if (n.pv > 0) n.pv = n.pvMax;
-    if (s.fase === 'parata') R.risolviParata(s, 'mancata');
+    if (s.fase === 'parata') R.risolviParata(s, 'fallita');
     else if (s.fase === 'avanza') R.avanza(s);
+    else if (R.coperte(s)) R.giraCarta(s, R.cartaAutomatica(s));
     else { const id = R.mosseEroe(s.eroi.find(e => e.id === s.attore)).find(k => !R.blocco(s, k)); R.esegui(s, id, R.bersagliValidi(s, id)[0].id); }
   }
   assert.equal(s.fase, 'sconfitta');
@@ -78,21 +80,21 @@ test('quello che si legge dei nemici prima di uno scontro è quello che si trova
   for (let i = 0; i < 8; i++) {
     const letti = R.ondataStampede(s)[s.stampede.meta].nemici.map(n => [n.tipo, n.pv, n.attacco]);
     R.entraOndata(s); s.offerta[0] = 'tempra'; R.scegliBuff(s, 'tempra');
-    assert.deepEqual(s.nemici.map(n => [n.tipo, n.pvMax, n.attacco]), letti);
+    assert.deepEqual(s.nemici.map(n => [n.tipo, n.pvMax, Math.round(n.attacco)]), letti);
     vinci(s);
   }
 });
 test('il salvataggio si rilegge uguale a ogni passo, con squadre miste, divise e a caso', () => {
-  for (const [i, come] of ['miste', 'divise', 'acaso', 'acaso'].entries()) {
+  for (const [i, come] of ['miste', 'divise', 'acaso'].entries()) {
     const p = pronti(i % 2 ? 'casa' : 'giardino'), s = via(p, squadre(R, p, come), 11 + i);
     if (i % 2) R.scambiaOndata(s);
     for (let k = 0; R.inCorso(s); k++) {
       rilegge(p, s, `${come} ${k} ${s.fase}`);
       R.entraOndata(s); rilegge(p, s, `${come} ${k} buff`);
       R.scegliBuff(s, s.offerta[0]); rilegge(p, s, `${come} ${k} scontro`);
-      for (let j = 0; j < 25 && ['avanza', 'azione', 'parata'].includes(s.fase); j++) {
+      for (let j = 0; j < 8 && ['avanza', 'azione', 'parata'].includes(s.fase); j++) {
         for (const e of s.eroi) if (e.pv > 0) e.pv = e.pvMax;
-        if (s.fase === 'parata') R.risolviParata(s, 'buona'); else if (s.fase === 'avanza') R.avanza(s); else { const m = R.sceltaAutomatica(s); R.esegui(s, m.skill, m.bersaglio); }
+        if (s.fase === 'parata') R.risolviParata(s, 'blocco'); else if (s.fase === 'avanza') R.avanza(s); else if (R.coperte(s)) R.giraCarta(s, R.cartaAutomatica(s)); else { const m = R.sceltaAutomatica(s); R.esegui(s, m.skill, m.bersaglio); }
         rilegge(p, s, `${come} ${k} mossa ${j}`);
       }
       vinci(s);

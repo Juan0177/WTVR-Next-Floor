@@ -77,7 +77,7 @@ Object.assign(Pannello.prototype, {
     if (aiuto?.mirabile || this.puntato === u.id) this.angoli(g, alta, 17, p.indicato?.() === u.id);
     // Gli stati sopra alla testa, in strisce non più larghe dello spazio fino al vicino. Il numero solo se è più di uno
     const righe = [[]], larga = r => r.reduce((t, i) => t + i.l, 4);
-    for (const [id, n] of Stati.eroe(u, this.sfidato(u.id), p.vista)) {
+    for (const [id, n] of Stati.eroe(u, this.sfidato(u.id), p.vista, p.spinta)) {
       if (id === 'trafitto' && this.scena.formato.cima && (aiuto || p.inPericolo.has(u.id))) continue;   // in verticale lo spazio sopra alla testa è poco: basta sapere che può cadere, o che cosa cambia la mossa scelta
       const { icona, conta } = ASPETTO.stati.eroi[id], i = { icona, numero: n > 1 || conta ? String(n) : '' };
       i.l = 14 + (i.numero ? this.larga(i.numero) + 1 : 0);

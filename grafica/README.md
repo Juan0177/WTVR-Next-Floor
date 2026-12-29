@@ -139,7 +139,7 @@ L'elenco completo di uno solo si apre toccandolo, o tenendoci sopra il mouse un 
 | Una mossa di un nemico da mostrare in un altro modo | `righeIntento` e `COMUNI` (`intenzioni.js`); più intenzioni per lo stesso nemico: `partita.intenti` |
 
 - I posti di schede, ulti, punti e mosse li calcola `postiScontro` (`posti.js`) con qualsiasi squadra, da due a sei: `formati` dà solo lo spazio.
-- Le mosse di solito sono tre. Con Promessa da bambini chi resta ne ha sei (`R.mosseEroe`): `postiScontro` le mette su due file nello stesso spazio, e `mossaBassa` in `comandi.js` le disegna senza il bersaglio, con il colore di chi le ha portate. Chi è in panchina resta in `stato.eroi` con `panca`, ma non in scena.
+- Le mosse di solito sono tre. Con Promessa da bambini il protagonista ne ha sei (`R.mosseEroe`): `postiScontro` le mette su due file nello stesso spazio, e `mossaBassa` in `comandi.js` le disegna senza il bersaglio, con il colore di chi le ha portate. Chi è il protagonista lo sanno anche le regole (`guida` nei progressi e nella run, scritta da `Partita.guida`). Finché si aspetta il suo turno la striscia di Promessa è piena ma non dorata: lo decide `disegnaInsieme` in `squadra.js`.
 - C'è sempre un nemico indicato, con gli angoli dorati: l'ultimo colpito o quello a cui resta meno vita (`indicato` in `partita.js`). Scegliere di nuovo la stessa mossa lo colpisce; mouse e frecce cambiano chi è.
 - In alto a destra c'è il danno totale dell'attacco in corso (`totale.js`), e a fine scontro si apre il riepilogo (`resoconto.js`): danni fatti, cure e danni presi da ognuno, e il totale più alto visto in quell'angolo. I conti li fa `R.conta`, nelle regole, leggendo gli eventi: una mossa, una ulti o una risposta è un attacco, e vale per tutti i bersagli con ciò che si porta dietro; i danni nel tempo vanno a chi li ha messi. Una mossa nuova conta da sola, un danno a inizio turno con uno stato nuovo va aggiunto a `NEL_TEMPO`: `prove/conto.js` gioca in ogni zona e dice se un danno resta senza autore.
 - Nel messaggio la descrizione di una mossa non si taglia mai: una prova le controlla tutte nelle due lingue, alla misura più piccola.
@@ -199,6 +199,15 @@ Alla porta della torre, quando c'è qualcosa da scegliere. A sinistra c'è la to
 - Sotto la torre, battuto il primo guardiano, ci sono i Sotterranei (`bottinoZona` in `schermate.js`, disegno `cantina` in `torre.js`): si scelgono come un piano, restano in fondo al disegno anche quando la torre è più alta dello schermo, e con le frecce stanno sotto al primo. Durante le ondate, al posto dei buff c'è il bottino in palio; vinta un'ondata si apre `bivio`, all'uscita `fineOndate`. Prima di un miniboss `bivio` lo annuncia; se quel guardiano non è ancora caduto nella torre (`inFondo` nelle regole) c'è solo l'uscita. Accanto a un miniboss gli altri nemici prendono i posti degli evocati (`gruppoDi` in `partita.js`).
 - Finestre accese e stendardo segnano i boss battuti. Davanti alla porta c'è la squadra che sta per entrare.
 - I pezzi sono quelli della schermata del titolo. Una zona nuova compare da sola: le servono `breve` nei testi della regione, una riga in `zona.regole` di `testi.js`, il suo piano in `pianiRegione` e lo stendardo in `torreCapi`. Le misure sono in `torre`, dentro `aspetto.js`.
+
+## La scelta del buff
+
+Dopo quasi ogni piano (`buff.js`). Ogni carta dice che cosa fa il buff, di che categoria è, chi aiuta nella squadra (gli altri ritratti sono spenti) e con quali buff già presi si combina. Sotto ci sono la vita recuperata da ognuno e il pulsante per rileggere i buff che si hanno, che poi riporta alla scelta.
+
+- Chi aiuta e che cosa si combina stanno in `legamiBuff`, dentro `DATI`, e li leggono `R.aiutati` e `R.combinati`: non cambiano niente nello scontro. Un buff nuovo che non c'è aiuta il personaggio del suo `per`, o tutti, e non si combina con niente.
+- Un buff nuovo vuole la sua icona in `buff.icone`, dentro `aspetto.js`. Due che possono capitare nella stessa run non devono avere la stessa: lo dice `node --test prove/buff.js`, che controlla anche che ogni testo stia nella sua carta.
+- Per scegliere un buff in un altro momento basta `sceltaBuff(f, p, ids, scegli)`, che disegna le carte di un elenco qualsiasi.
+- Alla misura più piccola in orizzontale, se la pagina non ci sta, si stringe da sola: un solo buff combinato per carta, poi "+2".
 
 ## La scelta della strada
 
