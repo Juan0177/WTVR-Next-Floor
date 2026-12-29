@@ -225,7 +225,8 @@ class Partita {
     if (n.evocato && this.stato.tomba === R.PROVA) return 'traCapi';
     if (D.nemici[n.tipo].capo) return n.evocato ? 'richiamato' : capi > 1 ? 'coppia' : 'capo';
     if (!n.evocato && !capi) return primi.length;
-    return this.stato.nemici.some(x => chiamaTanti(D.nemici[x.tipo])) ? 'branco' : 'evocati';
+    if (n.chi && this.stanza.inCoppia()) return 'traCapi';
+    return this.stato.nemici.some(x => !x.evocato && chiamaTanti(D.nemici[x.tipo])) ? 'branco' : 'evocati';
   }
 
   // --- Testi -----------------------------------------------------------
@@ -241,7 +242,7 @@ class Partita {
   }
   nome(id) {
     const u = this.vista.get(id);
-    return u.lato === 'eroi' ? this.nomeEroe(u.tipo) : this.t(`nemici.${u.tipo}.nome`) + (u.lettera ? ' ' + u.lettera : '');
+    return u.lato === 'eroi' ? this.nomeEroe(u.tipo) : u.chi ? this.nomeEroe(u.chi) : this.t(`nemici.${u.tipo}.nome`) + (u.lettera ? ' ' + u.lettera : '');
   }
   nomeCapo(id) { const [primo, secondo] = D.strega.prova.capi; return id === R.PROVA ? this.t('strega.prova.capi', { primo: this.nomeCapo(primo), secondo: this.nomeCapo(secondo) }) : this.t(`nemici.${id}.nome`); }
   // Le scritte dello scontro, di una tomba o della prova della strega: quella che si sta facendo, o la prossima
@@ -259,7 +260,7 @@ class Partita {
                       : this.descrivi(this.stato, 'skill', id, R.valoriSkill(this.stato, this.stato.attore, id));
   }
   motivo(m, di) {
-    const caduto = di ? R.unita(this.stato, di) : R.coppia(this.stato).find(e => e.pv <= 0);
+    const caduto = di ? R.unita(this.stato, di) : R.coppia(this.stato).find(e => (m === 'preso' ? e.preso : e.pv <= 0));
     return this.t(`motivi.${m}`, { chi: caduto && this.nome(caduto.id) });
   }
   // Il messaggio si conserva come funzione, così si può ridire in un'altra lingua
@@ -995,22 +996,33 @@ class Partita {
     for (const id of ev.bersagli) { const a = this.attore(id); this.stanza.regia.onda(a.x, a.y, 30, [0xe0902a, 0x8a4a1a], { dura: 420 }); }
     return this.stanza.pausa(D.tempi.stato);
   }
-  ev_preso(ev) {
-    const b = this.attore(ev.id);
-    this.dico(() => this.t('grafica.presi.preso', { chi: this.nome(ev.id), da: this.nome(ev.da), turni: ev.cambi.preso }));
-    this.stanza.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpoForte, 'rossa', 600);
-    this.stanza.regia.onda(b.x, b.y, 38, [0x9a7ae8, 0x4a3a7a], { dura: 560 });
+  // Passa dall'altra parte: dal suo posto in fila cammina fino a quello tra i nemici
+  async ev_preso(ev) {
+    const b = this.attore(ev.id), { x, y, petto } = b;
+    this.dico(() => this.t('grafica.presi.preso', { chi: this.nome(ev.id), da: this.nome(ev.da) }));
+    this.stanza.luci.lampo(x, petto.y, ASPETTO.luci.colpoForte, 'rossa', 600);
+    this.stanza.regia.onda(x, y, 38, [0x9a7ae8, 0x4a3a7a], { dura: 560 });
+    await this.stanza.pausa(D.tempi.azione);
+    b.sparisci();
+    this.vista.set(ev.unita.id, { ...ev.unita });
+    const a = this.stanza.entra(ev.unita, this.gruppoDi(ev.unita));
+    a.sprite.setPosition(x, y);
+    a.proteggi(true);
     this.pannello.disegna();
-    return this.stanza.pausa(D.tempi.azione * 1.5);
-  }
-  ev_liberato(ev) {
-    this.dico(() => this.t('grafica.presi.libero', { chi: this.nome(ev.id) }));
+    await a.vai(a.casa.x, a.casa.y, this.stanza.fermi.matches ? 1 : 620);
     this.pannello.disegna();
     return this.stanza.pausa(D.tempi.stato);
   }
-  ev_tradisce(ev) {
-    this.dico(() => this.t('grafica.presi.tradisce', { chi: this.nome(ev.id), bersaglio: this.elenco(ev.bersagli) }));
-    return this.assalto(ev.id, ev.bersagli, D.personaggi[ev.id].skill[0]);
+  async ev_liberato(ev) {
+    const a = this.attore(ev.id), di = this.stanza.presoDi(ev.id), { x, y } = di || a;
+    di?.sparisci();
+    a.rialza();
+    a.sprite.setPosition(x, y);
+    this.stanza.regia.onda(x, y, 38, [0x9a7ae8, 0x4a3a7a], { dura: 420 });
+    this.pannello.disegna();
+    await a.vai(a.casa.x, a.casa.y, this.stanza.fermi.matches ? 1 : 620);
+    this.stanza.segni('cura', a);
+    return this.sposta(ev, 'grafica.presi.libero');
   }
   ev_stato() { this.scaldano(); this.pannello.disegna(); return this.stanza.pausa(D.tempi.stato * this.fretta); }
   // Il morale cambia per tutti insieme: si dice una volta sola. Quando cala di un turno si aggiorna solo l'icona

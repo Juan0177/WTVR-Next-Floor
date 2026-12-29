@@ -22,6 +22,7 @@ class Attore {
     this.tipo = inScena(u);
     this.a = aspettoDi(this.tipo);
     this.eroe = u.lato === 'eroi';
+    this.chi = u.chi;                         // è uno della squadra, ma sta con i nemici
     this.posto = posto;                       // { gruppo, indice }: quale posizione occupa in "posti"
     posto = stanza.puntoDi(this);
     this.casa = { x: posto[0], y: posto[1] };
@@ -41,6 +42,7 @@ class Attore {
     this.tingi();
     if (furioso(u)) this.infuriato();
     if (u.pv <= 0) this.muori(true);
+    if (u.preso) this.sparisci();
   }
   get x() { return this.sprite.x; }
   get y() { return this.sprite.y; }
@@ -94,12 +96,12 @@ class Attore {
     this.casa = { x, y };
     if (fermo) this.sprite.setPosition(x, y);
   }
-  // Lo scudo di luce dei nemici: un cerchio d'oro attorno a chi ce l'ha. Attorno a uno della squadra è viola: l'ha preso un boss
+  // Lo scudo di luce dei nemici: un cerchio d'oro attorno a chi ce l'ha. Attorno a uno della squadra che sta con loro è viola
   proteggi(si) {
     if (!si) { this.cupola?.setVisible(false); return; }
     if (!this.cupola) {
       const g = this.cupola = this.stanza.add.graphics(), rx = this.a.fianco + 12, ry = Math.round(this.a.piedi[1] * 0.62);
-      for (const [colore, r] of this.eroe ? [[0x3a2470, 2], [0x9a7ae8, 1], [0x9a7ae8, 0], [0xe0d4ff, -1]] : [[0x8a5a1c, 2], [0xffd45a, 1], [0xffd45a, 0], [0xfff6d0, -1]]) {
+      for (const [colore, r] of this.chi ? [[0x3a2470, 2], [0x9a7ae8, 1], [0x9a7ae8, 0], [0xe0d4ff, -1]] : [[0x8a5a1c, 2], [0xffd45a, 1], [0xffd45a, 0], [0xfff6d0, -1]]) {
         g.fillStyle(colore);
         for (let k = 0; k < 720; k++) { const a = k * Math.PI / 360; if (r >= 0 || (k > 435 && k < 600)) g.fillRect(Math.round(Math.cos(a) * (rx + r)), Math.round(Math.sin(a) * (ry + r)), 1, 1); }
       }
@@ -153,9 +155,12 @@ class Attore {
     this.inPosa(false);
     this.stanza.luci.spegni(this.luce);
   }
+  // Chi è preso non sta più in fila: al suo posto non c'è nessuno, finché non torna
+  sparisci() { if (this.vivo) this.muori(true); this.sprite.setVisible(false); }
   // Chi era a terra e viene curato torna in piedi
   rialza() {
     this.vivo = true;
+    this.sprite.setVisible(true);
     this.anima('fermo');
     this.ombra.setVisible(true);
     this.stanza.luci.accese.add(this.luce);
@@ -333,19 +338,29 @@ class Stanza extends Phaser.Scene {
   }
   // gruppo: quale elenco di "posti" usare. Chi arriva dopo prende il primo posto libero, anche quello di un caduto
   entra(u, gruppo) {
+    const sposta = (a, posto) => { a.posto = posto; a.spostaCasa(this.puntoDi(a)); };
     // Un guardiano richiamato da un boss: il boss gli fa posto, e stanno come due capi
     if (gruppo === 'richiamato') {
-      for (const a of this.attori.values()) if (a.posto.gruppo === 'capo') { a.posto.gruppo = 'coppia'; a.spostaCasa(this.puntoDi(a)); }
+      for (const a of this.attori.values()) if (a.posto.gruppo === 'capo') sposta(a, { gruppo: 'coppia', indice: 0 });
+      [...this.attori.values()].filter(a => a.chi && a.vivo).forEach((a, indice) => sposta(a, { gruppo: 'traCapi', indice }));
       gruppo = 'coppia';
     }
     const occupati = [...this.attori].filter(([, a]) => a.posto.gruppo === gruppo);
     let indice = 0;
     while (occupati.some(([, a]) => a.vivo && a.posto.indice === indice)) indice++;
+    // Attorno a un guardiano chi è preso sta davanti, dove niente lo copre: se c'è già qualcuno, gli fa posto
+    if (u.chi && gruppo === 'branco') {
+      const li = occupati.find(([, a]) => a.vivo && a.posto.indice === 2);
+      if (li) sposta(li[1], { gruppo, indice });
+      indice = 2;
+    }
     for (const [id, a] of occupati) if (gruppo !== 'eroi' && a.posto.indice === indice) { a.distruggi(); this.attori.delete(id); }
     const a = new Attore(this, u, { gruppo, indice });
     this.attori.set(u.id, a);
     return a;
   }
+  inCoppia() { return [...this.attori.values()].some(a => a.posto.gruppo === 'coppia'); }
+  presoDi(id) { return [...this.attori.values()].find(a => a.chi === id && a.vivo) || [...this.attori.values()].reverse().find(a => a.chi === id); }
   puntoDi({ tipo, posto: { gruppo, indice } }) {
     const p = this.formato.posti;
     if (gruppo === 'eroi') { const { stato } = this.partita; return inFilaPer(stato) ? postoInFila(p, tipo, stato) : postoEroe(p.eroi, tipo, stato.eroi.map(e => e.id)); }

@@ -106,6 +106,7 @@ TESTI.en.grafica = {
       immuneNatura: ['Immune to Nature', 'changes every round.'],
       guscio: ['Husk', 'ignores {percentoGuscio}%, not reactions.'],
       legame: ['Linked', '+{percentoLink}% attack and defense each.'],
+      preso: ['Taken', 'beat them to get them back.'],
     },
     eroi: {
       cerone: ['Greasepaint', '−{percentoCerone}% health a turn per layer.'],
@@ -135,7 +136,6 @@ TESTI.en.grafica = {
       lento: ['Slowed', 'waits {percentoLento}% longer. Number: turns.'],
       scotta: ['Scorched', 'attacking hurts. Number: turns.'],
       trafitto: ['In the line', 'damage from hits going through.'],
-      preso: ['Taken', 'hits you, until healed.'],
     },
     scena: {
       scudo: ['Shield', 'the blue bar, lost before health.'],
@@ -195,12 +195,12 @@ TESTI.en.grafica = {
     immuni: { nome: 'Immunities', parole: ['Immunities'], testo: 'In the first half of a floor every enemy ignores one kind of hit, and its shield does too. The kinds are weapons, Fire, Water, Lightning and Nature, and every round each enemy moves to the next one. Whoever has no element hits with weapons, and so do the two of you together. Delays, marks and staggers still work.' },
     guscio: { nome: 'Husk', parole: ['Husk'], testo: 'An enemy with a husk ignores {percentoGuscio}% of all damage, and so does its shield. Elemental reactions get through in full, Burn included. In exchange it has less health than usual. In the first half of a floor every enemy has one, but guardians and bosses never do.' },
     link: { nome: 'Link', parole: ['Link'], testo: 'Each time an enemy loses {percentoLinkParte}% of its health, all the others get +{percentoLink}% attack and +{percentoLink}% defense, up to {massimoLink} times. What the shield stops doesn\'t count. In the second half of a floor every enemy is linked, and guardians and bosses are linked to whoever they call.' },
-    presi: { nome: 'Taken', parole: ['takes one of you'], testo: 'A guardian or a boss takes one of you, or two, and on their turn they hit the team. It lasts {turniPreso} of their turns. Any healing sets them free, and so does beating who took them. Whoever heals is never taken.' },
+    presi: { nome: 'Taken', parole: ['takes one of you'], testo: 'A guardian or a boss takes one of you, or two, and from then on they stand among the enemies, with health of their own, and hit the team. Beat them, or whoever took them, and they come back with {tornaPreso}% of their health. Whoever heals is never taken.' },
     lento: { nome: 'Slowed', parole: ['Slowed', 'slowed', 'slows'], testo: 'Waits {percentoLento}% longer between turns. The number is how many of their turns it lasts. Any healing removes it.' },
     scotta: { nome: 'Scorched', parole: ['Scorched', 'scorched', 'scorches'], testo: 'Whoever attacks while scorched loses {percentoScotta}% of the damage they dealt, up to {massimoScotta}% of their max health. It never knocks anyone out. The number is how many of their turns it lasts. Any healing removes it.' },
   },
   // Il Pozzo: la moneta e i debiti, i colpi che attraversano, chi rallenta e chi scotta
-  presi: { chi: 'takes {chi}', preso: '{da} takes {chi}. Turns: {turni}, or until healed.', libero: '{chi} is back with you.', tradisce: '{chi} strikes {bersaglio}.', link: 'What {chi} loses makes the others stronger.' },
+  presi: { chi: 'takes {chi}', preso: '{da} takes {chi}. Beat {chi} to get them back.', libero: '{chi} is back with you.', link: 'What {chi} loses makes the others stronger.' },
   pozzo: {
     tasto: 'Wish', storia: 'Story', gilda: 'Guild', paga: 'pays', subito: 'paid at once',
     titolo: 'What do you wish for?', testo: 'One coin in the well per round. The debt goes to: {squadra}. In their next half, enemies get +{percento}% attack per debt.', testoSubito: 'There is nobody left to owe it to: this debt is yours, right now. Enemies get +{percento}% attack per debt.',
@@ -523,6 +523,7 @@ TESTI.it.grafica = {
       immuneNatura: ['Immune alla Natura', 'cambia a ogni round.'],
       guscio: ['Guscio', 'ignora il {percentoGuscio}%, non le reazioni.'],
       legame: ['Legato', '+{percentoLink}% attacco e difesa l\'uno.'],
+      preso: ['Preso', 'battetelo e torna con voi.'],
     },
     eroi: {
       cerone: ['Cerone', '−{percentoCerone}% vita a turno per strato.'],
@@ -552,7 +553,6 @@ TESTI.it.grafica = {
       lento: ['Rallentato', 'aspetta il {percentoLento}% in più. Numero: turni.'],
       scotta: ['Scottato', 'perde vita se attacca. Numero: turni.'],
       trafitto: ['In traiettoria', 'danni dai colpi che attraversano.'],
-      preso: ['Preso', 'vi colpisce, finché non lo curate.'],
     },
     scena: {
       scudo: ['Scudo', 'il blu sulla barra, cala per primo.'],
@@ -611,11 +611,11 @@ TESTI.it.grafica = {
     immuni: { nome: 'Immunità', parole: ['Immunità'], testo: 'Nella prima metà di un piano ogni nemico non sente un tipo di colpo, e neanche il suo scudo. I tipi sono armi, Fuoco, Acqua, Fulmine e Natura, e a ogni round ognuno passa al prossimo. Chi non ha un elemento colpisce con le armi, e anche voi due insieme. Ritardi, marchi e sbilanciamenti funzionano lo stesso.' },
     guscio: { nome: 'Guscio', parole: ['Guscio'], testo: 'Un nemico con il guscio ignora il {percentoGuscio}% di ogni danno, e così il suo scudo. Le reazioni elementali passano intere, Rogo compreso. In cambio ha meno vita del solito. Nella prima metà di un piano ce l\'hanno tutti, guardiani e boss mai.' },
     link: { nome: 'Link', parole: ['Link'], testo: 'Ogni volta che un nemico perde il {percentoLinkParte}% della sua vita, tutti gli altri prendono +{percentoLink}% di attacco e +{percentoLink}% di difesa, fino a {massimoLink} volte. Quello che ferma lo scudo non conta. Nella seconda metà di un piano sono legati tutti, e guardiani e boss sono legati a chi chiamano.' },
-    presi: { nome: 'Presi', parole: ['prende uno di voi'], testo: 'Un guardiano o un boss prende uno di voi, o due, e al suo turno chi è preso colpisce la squadra. Dura {turniPreso} dei suoi turni. Qualsiasi cura lo libera, e anche battere chi l\'ha preso. Chi cura non viene mai preso.' },
+    presi: { nome: 'Presi', parole: ['prende uno di voi'], testo: 'Un guardiano o un boss prende uno di voi, o due: da quel momento sta tra i nemici, con una vita sua, e colpisce la squadra. Battete lui, o chi l\'ha preso, e torna con il {tornaPreso}% della sua vita. Chi cura non viene mai preso.' },
     lento: { nome: 'Rallentato', parole: ['Rallentato', 'rallentato', 'rallenta'], testo: 'Tra un suo turno e l\'altro aspetta il {percentoLento}% in più. Il numero dice per quanti dei suoi turni. Qualsiasi cura lo toglie.' },
     scotta: { nome: 'Scottato', parole: ['Scottato', 'scottato', 'scotta'], testo: 'Chi attacca da scottato perde il {percentoScotta}% del danno che ha fatto, al massimo il {massimoScotta}% della sua vita massima. Non può andare a terra così. Il numero dice per quanti dei suoi turni. Qualsiasi cura lo toglie.' },
   },
-  presi: { chi: 'prende {chi}', preso: '{da} prende {chi}. Turni: {turni}, o finché non lo curate.', libero: '{chi} torna con voi.', tradisce: '{chi} colpisce {bersaglio}.', link: 'Quello che perde {chi} rinforza gli altri.' },
+  presi: { chi: 'prende {chi}', preso: '{da} prende {chi}. Per riaverlo, battetelo.', libero: '{chi} torna con voi.', link: 'Quello che perde {chi} rinforza gli altri.' },
   pozzo: {
     tasto: 'Desiderio', storia: 'Storia', gilda: 'Gilda', paga: 'paga', subito: 'si paga subito',
     titolo: 'Che cosa desiderate?', testo: 'Una moneta nel pozzo a round. Il debito va a: {squadra}. Nella loro prossima metà i nemici avranno +{percento}% attacco per debito.', testoSubito: 'Non resta nessuno a cui lasciarlo: questo debito è vostro, e si paga adesso. I nemici prendono +{percento}% attacco per debito.',

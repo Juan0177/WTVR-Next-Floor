@@ -54,13 +54,26 @@ test('con quattro aiutanti attorno a un boss ogni barra della vita si legge, e n
   const U = ASPETTO.unita, separati = (p, q) => p[0] + p[2] <= q[0] || q[0] + q[2] <= p[0] || p[1] + p[3] <= q[1] || q[1] + q[3] <= p[1];
   for (const [verso, l, a] of [['orizzontale', 640, 360], ['verticale', 360, 640]]) {
     const { posti: { branco, capo }, inquadra: [da] } = ASPETTO.formati[verso].disponi(l, a), alta = tipo => U[tipo].piedi[1];
-    assert.equal(branco.length, 4, verso);
+    assert.equal(branco.length, 5, verso);
     const barra = ([x, y], tipo) => [x - 36, y - alta(tipo) - 22, 72, 11];
     for (const id of ['orso', 'spaventapasseri', 'verricello', 'riflesso']) {
       const barre = [barra(capo, id), ...branco.map(p => barra(p, 'leonessa'))];
       barre.forEach((p, i) => barre.slice(i + 1).forEach((q, k) => assert.ok(separati(p, q), `${verso}, ${id}: ${i} e ${i + 1 + k}`)));
     }
     for (const [x] of branco) assert.ok(x - U.leonessa.fianco >= da && x + U.leonessa.fianco <= da + l, verso);
+  }
+});
+test('chi è preso ha un posto suo tra i nemici, e la sua vita si legge con attorno tutti gli altri', () => {
+  const U = ASPETTO.unita, separati = (p, q) => p[0] + p[2] <= q[0] || q[0] + q[2] <= p[0] || p[1] + p[3] <= q[1] || q[1] + q[3] <= p[1];
+  for (const [verso, l, a] of [['orizzontale', 640, 360], ['verticale', 360, 640]]) {
+    const { posti: { branco, capo, coppia, evocati, traCapi } } = ASPETTO.formati[verso].disponi(l, a);
+    const barra = ([x, y], tipo) => [x - 36, y - U[tipo].piedi[1] - 22, 72, 11];
+    for (const eroe of [...Object.keys(DATI.personaggi), ...Object.keys(DATI.gilda.personaggi)]) {
+      const casi = [...['orso', 'spaventapasseri', 'verricello', 'riflesso'].flatMap(id => [[[capo, id], ...branco.map((q, k) => [q, k === 2 ? eroe : 'leonessa'])]]),
+        [[capo, 'giardiniera'], [evocati[0], 'rovo'], [evocati[1], eroe], [evocati[2], eroe]], [[capo, 'custode'], [evocati[0], 'monetine'], [evocati[1], eroe], [evocati[2], eroe]],
+        [[coppia[0], 'giardiniera'], [coppia[1], 'spaventapasseri'], [traCapi[0], eroe], [traCapi[1], eroe]], [[coppia[0], 'custode'], [coppia[1], 'verricello'], [traCapi[0], eroe], [traCapi[1], eroe]]];
+      for (const caso of casi) caso.map(([p, id]) => barra(p, id)).forEach((p, i, barre) => barre.slice(i + 1).forEach((q, k) => assert.ok(separati(p, q), `${verso}, ${caso.map(c => c[1])}: ${i} ${p} e ${i + 1 + k} ${q}`)));
+    }
   }
 });
 test('le onde ricevono sempre un elenco di colori: con uno solo lo scontro si fermerebbe', () => {

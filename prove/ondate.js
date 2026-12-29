@@ -199,11 +199,11 @@ test('ogni miniboss si combatte in ogni regione, e la run si riprende a metà', 
       for (const e of s.eroi) e.pv = e.pvMax = 1e9;
       for (const n of s.nemici) n.pv = n.pvMax = 1e9;
       for (let turno = 0; turno < 60; turno++) {
-        for (const e of s.eroi) e.pv = e.pvMax;   // chi infrange una legge perde parte della vita massima
+        for (const e of s.eroi) if (!e.preso) e.pv = e.pvMax;   // chi infrange una legge perde parte della vita massima
         if (s.fase === 'parata') R.risolviParata(s, 'fallita');
         else if (s.fase === 'avanza') R.avanza(s);
         else { R.previsioni?.(s); R.esegui(s, DATI.personaggi[s.attore].skill[0], R.vivi(s.nemici)[0].id); }
-        assert.ok(R.vivi(s.nemici).length <= 1 + O.miniboss.compagni, 'chi evoca aspetta che ci sia posto');
+        assert.ok(R.vivi(s.nemici).filter(n => !n.chi).length <= 1 + O.miniboss.compagni, 'chi evoca aspetta che ci sia posto');
         assert.equal(s.favore === 0 || !!DATI.regioni[regione].pubblico, true, 'il favore c\'è solo dove c\'è il pubblico');
       }
       assert.ok(R.leggiSalvataggio(R.scriviSalvataggio(p, {}, s)).run, `${regione}, ondata ${s.ondata}`);

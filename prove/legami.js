@@ -181,40 +181,91 @@ test('il boss richiama il guardiano, più debole e con una barra sola', () => {
     assert.equal(g.pv, 0);
   }
 });
-test('chi è preso colpisce i suoi al posto del suo turno, e poi torna', () => {
-  const { s, n } = conAzione('giardino', 'raro', 0, a => a.tipo === 'prende'), previsto = R.previsioni(s)[n.id];
+const inMano = s => s.nemici.filter(n => n.chi && n.pv > 0);
+const conPreso = () => { const x = conAzione('giardino', 'raro', 0, a => a.tipo === 'prende'); x.ev = subito(x.s, x.n); [x.u] = inMano(x.s); x.e = x.s.eroi.find(e => e.id === x.u.chi); return x; };
+test('chi è preso passa tra i nemici, con una vita sua, e resta lì a colpire la squadra', () => {
+  const { s, n } = conAzione('giardino', 'raro', 0, a => a.tipo === 'prende'), previsto = R.previsioni(s)[n.id], quanti = s.nemici.length;
   assert.equal(previsto.tipo, 'prende');
-  const ev = subito(s, n), preso = s.eroi.filter(e => e.preso);
-  assert.deepEqual(preso.map(e => e.id), previsto.presi);
-  assert.equal(preso.length, 1);
-  assert.equal(preso[0].preso, G.presi.turni);
-  assert.notEqual(R.dati.personaggi[preso[0].id].ruolo, 'healer', 'chi cura non si prende: è lui che li libera');
-  assert.ok(ev.some(e => e.tipo === 'preso'));
-  const [e] = preso, altri = s.eroi.filter(x => x !== e), somma = () => altri.reduce((t, x) => t + x.pv + x.scudo, 0);
-  for (let i = G.presi.turni; i > 0; i--) {
-    const prima = somma(), vita = e.pv;
-    subito(s, e);
-    assert.equal(s.fase, 'avanza', 'non si sceglie la sua mossa');
-    assert.ok(somma() < prima);
-    assert.equal(e.preso, i - 1);
+  const ev = subito(s, n), presi = s.eroi.filter(e => e.preso), [u] = inMano(s);
+  assert.deepEqual(presi.map(e => e.id), previsto.presi);
+  assert.equal(presi.length, 1);
+  assert.notEqual(R.dati.personaggi[presi[0].id].ruolo, 'healer', 'chi cura non si prende');
+  assert.equal(s.nemici.length, quanti + 1);
+  assert.equal(u.chi, presi[0].id);
+  assert.equal(presi[0].pv, 0);
+  assert.equal(u.pvMax, Math.round(n.pvMax * G.presi.vita));
+  assert.ok(!u.scudo && Math.abs(u.attacco - n.attacco * G.presi.attacco) < 1);
+  assert.deepEqual(ev.filter(e => e.tipo === 'preso').map(e => [e.id, e.da, e.unita.id]), [[u.chi, n.id, u.id]]);
+  const altri = s.eroi.filter(x => !x.preso), somma = () => altri.reduce((t, x) => t + x.pv + x.scudo, 0);
+  for (let i = 0; i < 4; i++) {
+    const prima = somma();
+    altri.forEach(e => { e.pv = e.pvMax; });
+    const piene = somma();
+    subito(s, u);
+    assert.ok(somma() < piene, `turno ${i}, ${prima}`);
+    assert.ok(u.pv > 0 && presi[0].preso, 'non torna da solo');
   }
-  subito(s, e);
-  assert.equal(s.fase, 'azione');
 });
-test('qualsiasi cura libera chi è preso, e finché è preso non risponde e non lancia ulti', () => {
-  const s = dentro('giardino', piano('giardino', 'raro'), 0), lui = s.eroi.find(e => e.id === 'lui');
-  lui.preso = 2; lui.pv -= 10; s.energia = 1e6;
-  s.fase = 'avanza';
-  assert.equal(R.bloccoUlti(s, s.ulti), 'preso');
+test('battuto, torna in squadra con metà vita, e aspetta il suo turno', () => {
+  const { s, u, e } = conPreso(), ev = [];
+  R.ferisci(s, u, u.pvMax * 50, ev);
+  assert.equal(inMano(s).length, 0);
+  assert.equal(e.preso, 0);
+  assert.equal(e.pv, Math.round(e.pvMax * G.presi.torna));
+  assert.equal(G.presi.torna, 0.5);
+  assert.ok(e.attesa > 0);
+  assert.deepEqual(ev.filter(x => ['morte', 'liberato'].includes(x.tipo)).map(x => [x.tipo, x.id]), [['morte', u.id], ['liberato', e.id]]);
+  assert.ok(s.nemici.some(n => n.pv > 0) && R.inCorso(s), 'lo scontro continua');
+});
+test('chi è preso non si cura, non agisce con la squadra e non lancia ulti', () => {
+  const { s, e } = conPreso();
+  s.energia = 1e6;
   tocca(s, 'chierica');
-  R.esegui(s, 'cura', 'lui');
-  assert.equal(lui.preso, 0);
+  for (const k of Object.keys(R.dati.skill)) assert.ok(!R.bersagliValidi(s, k).some(x => x.id === e.id), k);
+  s.eroi.forEach(x => { x.pv = Math.min(x.pv, 1e9); });
+  if (['lui', 'lei'].includes(e.id)) assert.equal(R.bloccoUlti(s, s.ulti), 'preso');
+  e.attesa = 0; s.fase = 'avanza'; s.attore = null;
+  R.avanza(s);
+  assert.notEqual(s.attore, e.id);
+  assert.ok(e.preso && e.pv === 0);
 });
-test('caduto chi li ha presi, sono liberi, e nello scontro dopo nessuno è preso', () => {
-  const s = dentro('giardino', piano('giardino', 'raro'), 0), n = s.nemici[0];
-  s.eroi[0].preso = 2; n.scudo = 0; n.barra = 2; n.pv = 1;
-  R.ferisci(s, n, 1e9, []);
-  assert.ok(s.eroi.every(e => !e.preso));
+test('nessuno passa danni in rinforzo a chi è preso, e i suoi non rinforzano gli altri', () => {
+  const { s, n, u } = conPreso();
+  n.scudo = 0;
+  R.ferisci(s, u, u.pvMax * 0.6, []);
+  assert.ok(!n.legame);
+  R.ferisci(s, n, n.pvMax * 0.3, []);
+  assert.ok(!u.legame);
+});
+test('caduto chi li ha presi, tornano, e nello scontro dopo nessuno è preso', () => {
+  const { s, n, u, e } = conPreso(), ev = [];
+  n.scudo = 0; n.barra = 2; n.pv = 1;
+  R.ferisci(s, n, 1e9, ev);
+  assert.equal(u.pv, 0);
+  assert.equal(e.pv, Math.round(e.pvMax * G.presi.torna));
+  assert.ok(s.eroi.every(x => !x.preso));
+});
+test('ne tiene al massimo quanti dice la sua azione', () => {
+  const { s, n } = conPreso();
+  assert.notEqual(R.previsioni(s)[n.id].tipo, 'prende');
+  for (let i = 0; i < 6 && s.fase !== 'persa'; i++) { s.eroi.forEach(e => { if (!e.preso) e.pv = e.pvMax; }); subito(s, n); }
+  assert.equal(inMano(s).length, 1);
+});
+test('con uno preso si salva e si riprende uguale; dalla versione 36 chi era preso torna libero', () => {
+  const { s } = conPreso(), p = pronti('giardino'), testo = R.scriviSalvataggio(p, {}, s);
+  const letto = R.leggiSalvataggio(testo);
+  assert.ok(letto.run);
+  assert.deepEqual(letto.run.nemici, JSON.parse(JSON.stringify(s.nemici)));
+  const rotto = JSON.parse(testo);
+  rotto.run.nemici.find(n => n.chi).chi = 'nessuno';
+  assert.ok(!R.leggiSalvataggio(JSON.stringify(rotto))?.run);
+  const vecchia = dentro('giardino', piano('giardino', 'raro'), 0);
+  vecchia.eroi[0].preso = 2;
+  const v = JSON.parse(R.scriviSalvataggio(p, {}, vecchia));
+  v.versione = 36;
+  const dopo = R.leggiSalvataggio(JSON.stringify(v));
+  assert.ok(dopo.convertito && dopo.run);
+  assert.ok(dopo.run.eroi.every(e => e.preso === 0 && e.pv > 0));
 });
 test('il boss non prende nessuno se così resterebbero in meno di due', () => {
   const { s, n } = conAzione('giardino', 'raro', 0, a => a.tipo === 'prende');
@@ -237,7 +288,7 @@ test('la pagina prima del piano dice la regola di ogni metà', () => {
 test('i testi nuovi ci sono in tutte e due le lingue', () => {
   for (const l of ['en', 'it']) {
     for (const id of [...GUARDIANI, ...BOSS]) for (const a of azioni(id)) assert.ok(TESTI[l].azioniNemici[a], `${l} ${a}`);
-    assert.ok(TESTI[l].risposte.tradisce);
+    assert.ok(TESTI[l].nemici.preso.nome);
     for (const zona of ZONE) assert.match(TESTI[l].regioni[zona].testo, l === 'en' ? /immun/i : /immun/i);
   }
 });
