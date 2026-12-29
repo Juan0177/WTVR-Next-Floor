@@ -1907,6 +1907,8 @@ const DATI = {
     sovratempra: { prezzo: 300, cambio: 1 },
     // Tempra votiva: solo per quel personaggio, una volta sola. ricarica: energia in più per la sua ulti, moltiplicata per la parte di vita che manca adesso a tutta la squadra. Chi è a terra conta per intero
     votiva: { per: 'chierica', prezzo: 300, ricarica: 1 },
+    // Conto in rosso: solo per quel personaggio, una volta sola. Per Il conto la difesa di ogni nemico vale -difesa, qualunque abbia: il danno puro la salta già, e così ne fa altrettanto in più
+    inRosso: { per: 'assassino', prezzo: 1690000, difesa: 0.6 },
   },
 
   // Effetti dei critici, uno per personaggio: si scelgono gratis dal fabbro, e nel camerino durante la run. Valgono per i colpi di chi lo porta, non per la ulti di John e Jane.
@@ -2160,7 +2162,7 @@ const DATI = {
   },
 
   // Da alzare quando cambia la forma del salvataggio, aggiungendo il passaggio in "conversioni" (nelle REGOLE)
-  versioneSalvataggio: 47,
+  versioneSalvataggio: 48,
 
   // Tempi delle animazioni in millisecondi (con x2 si dimezzano)
   tempi: { turno: 260, azione: 420, danno: 380, stato: 200, spostamento: 520, morte: 320, autoPausa: 350, moltiplicatoreVeloce: 2 },
@@ -3009,6 +3011,7 @@ const TESTI = {
       fabbroNota: 'Temper stays with the character, whatever weapon they hold. When {lui} and {lei} strike together with their ultimate, it uses their average.', fabbroAperto: 'The blacksmith is back: temper the party to land more critical hits.',
       sovratempra: 'Overtemper', sovratempraTesto: 'Every 1% of critical chance over 100% becomes +{percento}% critical damage. Buffs and bonuses you get in the tower count too.', sovratempraPrima: 'Max out Temper first',
       votiva: 'Votive Temper', votivaTesto: '{chierica} charges her ultimate faster when the team is hurt: +{percento}% energy for every 1% of health the whole team is missing right now. Fallen allies count in full.',
+      inRosso: 'In the Red', inRossoTesto: 'When {assassino} uses The Bill, for that hit every enemy\'s defense counts as −{percento}%, whatever it was: they all take {percento}% more damage.',
       perdiBuff: 'Start from floor {piano}?', perdiBuffTesto: 'You lose these saved buffs for good: {elenco}. Gold, essence, gear and skills stay.', perdiBuffSi: 'Start from floor {piano}',
       azzeraTitolo: 'Reset all progress?', azzeraTesto: 'You lose gold, essence, gear, skill tree and saved buffs for good. Names and language stay.', azzeraSi: 'Erase everything',
       nessuno: 'none',
@@ -3894,6 +3897,7 @@ const TESTI = {
       fabbroNota: 'La tempra resta al personaggio, qualunque arma impugni. Quando {lui} e {lei} colpiscono insieme con la ulti, vale la media dei due.', fabbroAperto: 'Il fabbro ha riaperto: tempra il party per fare più critici.',
       sovratempra: 'Sovratempra', sovratempraTesto: 'Ogni 1% di critico oltre il 100% diventa +{percento}% di danno critico. Contano anche i buff e i bonus presi nella torre.', sovratempraPrima: 'Prima porta la Tempra al massimo',
       votiva: 'Tempra votiva', votivaTesto: '{chierica} carica la ulti più in fretta quando la squadra è ferita: +{percento}% energia per ogni 1% di vita che manca in quel momento a tutta la squadra. Chi è a terra conta per intero.',
+      inRosso: 'Conto in rosso', inRossoTesto: 'Quando {assassino} usa Il conto, per quel colpo la difesa di ogni nemico vale −{percento}%, qualunque fosse: tutti subiscono il {percento}% di danni in più.',
       perdiBuff: 'Partire dal piano {piano}?', perdiBuffTesto: 'Perdi per sempre questi buff salvati: {elenco}. Oro, essenza, gear e skill restano.', perdiBuffSi: 'Parti dal piano {piano}',
       azzeraTitolo: 'Azzerare tutti i progressi?', azzeraTesto: 'Perdi per sempre oro, essenza, gear, skill tree e buff salvati. Nomi e lingua restano.', azzeraSi: 'Cancella tutto',
       nessuno: 'nessuno',
@@ -4363,7 +4367,7 @@ function creaRegole(DATI) {
   // Per l'interfaccia: che parte della barra è piena, e quanti danni farebbe se la ulti è Il conto
   function caricaPropria(eroe, nodi) {
     const k = D.ulti[ultiScelta(eroe)], danno = k.conto && contoDi(eroe, nodi);
-    return k.conto ? { parte: Math.min(1, danno / (k.tetto * eroe.moltConto)), danno, minimo: k.minimo / k.tetto } : k.massimo ? { parte: eroe.energia / k.massimo, danno: eroe.energia, minimo: k.energia / k.massimo } : { parte: Math.min(1, eroe.energia / k.energia) };
+    return k.conto ? { parte: Math.min(1, danno / (k.tetto * forzaConto(eroe))), danno, minimo: k.minimo / k.tetto } : k.massimo ? { parte: eroe.energia / k.massimo, danno: eroe.energia, minimo: k.energia / k.massimo } : { parte: Math.min(1, eroe.energia / k.energia) };
   }
   const ultiCondivise = Object.keys(D.ulti).filter(id => !D.ulti[id].di && !D.ulti[id].torna);   // quelle di John e Jane tra cui si sceglie: la prima c'è da subito
   const ultiPortata = s => D.ulti[s.ulti].torna ?? s.ulti;   // quella scelta prima della run, anche mentre al suo posto c'è quella che la segue
@@ -4384,10 +4388,12 @@ function creaRegole(DATI) {
     for (const e of s.eroi) { const { mira } = D.ulti[ultiScelta(e)] || {}; if (mira) cambiaEnergiaPropria(s, ev, e, mira + piu, false, true); }
   }
 
+  // Quanto moltiplicano Il conto, dal minimo al massimo, le armi e Conto in rosso
+  const forzaConto = eroe => eroe.moltConto * (1 + eroe.inRosso);
   // Il conto: i danni che farebbe a ogni nemico adesso
-  const contoDi = (eroe, nodi) => Math.round(Math.min(contoAperto(nodi) ? Infinity : D.ulti.ilConto.tetto, eroe.energia * perPunto(nodi)) * eroe.moltConto);
+  const contoDi = (eroe, nodi) => Math.round(Math.min(contoAperto(nodi) ? Infinity : D.ulti.ilConto.tetto, eroe.energia * perPunto(nodi)) * forzaConto(eroe));
   const dannoConto = s => contoDi(unita(s, D.ulti.ilConto.di), s.nodi);
-  const minimoConto = s => D.ulti.ilConto.minimo * unita(s, D.ulti.ilConto.di).moltConto;
+  const minimoConto = s => Math.round(D.ulti.ilConto.minimo * forzaConto(unita(s, D.ulti.ilConto.di)));
 
   function combo(s, ev) {
     if (!inDue(s)) return;
@@ -4575,7 +4581,7 @@ function creaRegole(DATI) {
       for (const k of D.personaggi[e].skill) q.livelliSkill[k] = massimoSkill(livello);
       for (const [slot, id] of Object.entries(corredoDi(p, regione, e))) q.equip[e][slot] = id;
     }
-    return Object.assign(q, { sovratempra: [...idStoria], votiva: true, nodi: Object.keys(DATI.nodi).filter(id => aperto(D.nodi[id].regione)), tratti: Object.keys(D.tratti) });
+    return Object.assign(q, { sovratempra: [...idStoria], votiva: true, inRosso: false, nodi: Object.keys(DATI.nodi).filter(id => aperto(D.nodi[id].regione)), tratti: Object.keys(D.tratti) });
   }
   const corredoDi = (p, regione, eroe) => ({ ...p.equip[eroe], ...Object.fromEntries(Object.entries(p.corredo?.[eroe] || {}).filter(([, id]) => prestati(regione).includes(id))) });
   const perCorredo = (regione, eroe, slot) => prestati(regione).filter(id => D.gear[id].per === eroe && D.gear[id].slot === slot);
@@ -7778,7 +7784,7 @@ function creaRegole(DATI) {
   function valoriUlti(s, id) {
     const k = conNodi(s, id);
     if (k.difesa) return { colpi: k.difesa, percento: Math.round((1 - k.parte) * 100), danno: coppia(s).reduce((t, e) => t + Math.round(dannoInsieme(s, e)), 0) };
-    if (k.conto) return { danno: dannoConto(s), minimo: minimoConto(s), tetto: k.tetto * unita(s, k.di).moltConto, perPunto: Math.round(perPunto(s.nodi) * unita(s, k.di).moltConto * 10) / 10 };
+    if (k.conto) return { danno: dannoConto(s), minimo: minimoConto(s), tetto: Math.round(k.tetto * forzaConto(unita(s, k.di))), perPunto: Math.round(perPunto(s.nodi) * forzaConto(unita(s, k.di)) * 10) / 10 };
     if (k.unisce) return { turni: k.unisce, percento: Math.round(k.somma * 100), colpi: k.attira, compagno: s.guida };
     if (k.massimo) return { danno: Math.round(dannoSkill(s, unita(s, k.di), id)), energia: k.energia, massimo: k.massimo, mira: k.mira, percentoImpeto: Math.round(k.impeto * k.spinta * 100), percentoSpinta: Math.round(k.spinta * 100) };
     if (k.raffica) return { colpi: k.raffica, danno: Math.round(dannoFuoriTurno(s, unita(s, k.di), k.moltRaffica)) };
@@ -7814,6 +7820,7 @@ function creaRegole(DATI) {
       tempra: Object.fromEntries(idStoria.map(e => [e, 0])),
       sovratempra: [],   // chi l'ha comprata dal fabbro
       votiva: false,     // la Tempra votiva, che è di una persona sola
+      inRosso: false,    // anche Conto in rosso
       livelli: Object.fromEntries(idStoria.map(e => [e, 1])),
       esperienza: Object.fromEntries(idStoria.map(e => [e, 0])),   // verso il prossimo livello
       livelliSkill: {},   // skill -> livello: chi manca è al primo
@@ -8000,7 +8007,8 @@ function creaRegole(DATI) {
              velocita: Math.round(base.velocita * conArma(tot, 'piuVelocita')), energiaBase: tot.energiaBase, intesaIniziale: tot.intesaIniziale, curaLuce: tot.curaLuce, curaPiu: tot.curaPiu, scudoMassimo: tot.scudoMassimo, riflesso: tot.riflesso, colpiForti: tot.colpiForti, moltConto: tot.moltConto, ...Object.fromEntries(Object.keys(senzaArma).map(k => [k, tot[k]])),
              critico: tempra.critico + tot.critico / 100 + dalNodi(p.nodi, eroe, 'critico'), critDanno: tempra.critDanno + tot.critDanno / 100 + dalNodi(p.nodi, eroe, 'dannoCritico'),
              eccesso: (p.sovratempra?.includes(eroe) ? D.forgia.sovratempra.cambio : 0) + (ritoccata(p.nodi, base.passiva).eccesso || 0),
-             votiva: p.votiva && eroe === D.forgia.votiva.per ? D.forgia.votiva.ricarica : 0 };
+             votiva: p.votiva && eroe === D.forgia.votiva.per ? D.forgia.votiva.ricarica : 0,
+             inRosso: p.inRosso && eroe === D.forgia.inRosso.per ? D.forgia.inRosso.difesa : 0 };
   }
 
   // --- Forgia ---
@@ -8032,18 +8040,23 @@ function creaRegole(DATI) {
     p.oro -= D.forgia.sovratempra.prezzo;
     return true;
   }
-  // Perché non si può prendere la Tempra votiva: 'presa', 'chiusa', 'oro', o null se si può
-  function bloccoVotiva(p) {
-    if (p.votiva) return 'presa';
-    if (!forgiaAperta(p) || !disponibile(p, D.forgia.votiva.per)) return 'chiusa';
-    return p.oro < D.forgia.votiva.prezzo ? 'oro' : null;
+  // La Tempra votiva e Conto in rosso sono di un personaggio solo. Perché non si possono prendere: 'presa', 'chiusa', 'oro', o null se si può
+  function bloccoSuo(p, id) {
+    const { per, prezzo } = D.forgia[id];
+    if (p[id]) return 'presa';
+    if (!forgiaAperta(p) || !disponibile(p, per)) return 'chiusa';
+    return p.oro < prezzo ? 'oro' : null;
   }
-  function votiva(p) {
-    if (bloccoVotiva(p)) return false;
-    p.votiva = true;
-    p.oro -= D.forgia.votiva.prezzo;
+  function compraSuo(p, id) {
+    if (bloccoSuo(p, id)) return false;
+    p[id] = true;
+    p.oro -= D.forgia[id].prezzo;
     return true;
   }
+  const bloccoVotiva = p => bloccoSuo(p, 'votiva'), votiva = p => compraSuo(p, 'votiva'), bloccoInRosso = p => bloccoSuo(p, 'inRosso'), inRosso = p => compraSuo(p, 'inRosso');
+  const valoriInRosso = () => ({ prezzo: D.forgia.inRosso.prezzo, percento: Math.round(D.forgia.inRosso.difesa * 100) });
+  // Per l'interfaccia: quelli di quel personaggio, con il nome che hanno nei testi
+  const temprePersonali = eroe => [{ id: 'votiva', blocco: bloccoVotiva, compra: votiva, valori: valoriVotiva }, { id: 'inRosso', blocco: bloccoInRosso, compra: inRosso, valori: valoriInRosso }].filter(({ id }) => D.forgia[id].per === eroe);
   const valoriVotiva = () => ({ prezzo: D.forgia.votiva.prezzo, percento: D.forgia.votiva.ricarica });
   const valoriSovratempra = () => ({ prezzo: D.forgia.sovratempra.prezzo, percento: D.forgia.sovratempra.cambio });
 
@@ -8480,6 +8493,7 @@ function creaRegole(DATI) {
     44: v => v,                               // la 45 cambia solo la run: il gear per le ulti
     45: v => v,                               // anche la 46: con Promessa da bambini l'altro torna in panchina
     46: v => ({ ...v, equip: { ...v.equip, prefica: nuoviProgressi().equip.prefica } }),   // la 47 aggiunge la Prefica
+    47: v => ({ ...v, inRosso: false }),      // la 48 aggiunge Conto in rosso, del fabbro
   };
   // Con i costi della 41: chi aveva più energia di quella che serve adesso tiene quella che serve
   const caricheNuove = (nodi, { ulti, energia, energie, proprie }) => ({ energia: Math.min(energia, D.ulti[ulti]?.energia ?? 0),
@@ -8595,6 +8609,10 @@ function creaRegole(DATI) {
       const eroi = l => l.map(e => ({ ...senzaSegni, maleficio: 0, ...e, ...(e.unione && { unione: { ...e.unione, prima: { vitaTolta: 0, ...e.unione.prima } } }) })), altra = x => x && { ...x, altra: { ...x.altra, eroi: eroi(x.altra.eroi) } };
       return { ...s, eroi: eroi(s.eroi), ...(s.schiera && { schiera: altra(s.schiera) }), stampede: altra(s.stampede), nemici: s.nemici.map(n => ({ sangue: [], ...n })), trono: s.trono && { sangue: [], ...s.trono }, dimenticati: s.dimenticati.map(x => (x.eroe ? { ...x, eroe: eroi([x.eroe])[0] } : x)) };
     },
+    47: s => {
+      const eroi = l => l.map(e => ({ inRosso: 0, ...e, basi: { inRosso: 0, ...e.basi } })), altra = x => x && { ...x, altra: { ...x.altra, eroi: eroi(x.altra.eroi) } };
+      return { ...s, eroi: eroi(s.eroi), ...(s.schiera && { schiera: altra(s.schiera) }), stampede: altra(s.stampede), dimenticati: s.dimenticati.map(x => (x.eroe ? { ...x, eroe: eroi([x.eroe])[0] } : x)) };
+    },
   };
   // Restituisce { progressi, altro, run }, oppure null se il testo è rovinato o di una versione sconosciuta.
   // run è la run in corso, o null se non c'è o non si può riprendere: i progressi restano validi.
@@ -8637,6 +8655,7 @@ function creaRegole(DATI) {
       for (const e of Object.keys(p.tempra)) p.tempra[e] = intero(v.tempra[e] ?? 0, D.forgia.livelli.length);
       p.sovratempra = noti(v.sovratempra, p.livelli);
       p.votiva = v.votiva === true;
+      p.inRosso = v.inRosso === true;
       for (const [e, id] of Object.entries(v.effetti)) if (e in p.livelli && Object.hasOwn(EC.lista, id)) p.effetti[e] = id;
       p.nodi = noti(v.nodi, D.nodi);
       if (p.nodi.some(id => nodoPrecedente(id) && !p.nodi.includes(nodoPrecedente(id)))) throw new Error('nodo senza il precedente');
@@ -8694,7 +8713,7 @@ function creaRegole(DATI) {
   return { effettiUlti, serveAdesso, comeUlti: conNodi, mosseEroe, conBravura, saraCritico, contoCritico, probCritico, scegliLato, conLato, previsioniLato, mosseDi, cresce, piuLato, scordato, daDimenticare, dimentica, prestati, perCorredo, corredoDi, scegliCorredo, allaPari, daRiportare, riporta, riportabili, daDifendere,
            ferisci: infliggi, dannoNemico, rinasceAncora, spinta, infrante, vietata, leggiProssime, condannaPrevista, valoriLeggi, serieAssolta, clausoleAperte, clausoleRun, cambiaClausola, valoriClausola, oroClausole,
            versoLivello, MATERIALI, numeroProva, provaAperta, livelloEroe, livelloSkill, massimoEroi, massimoSkill, prossimoLivelloEroe, prossimoLivelloSkill, alzaEroe, alzaSkill, materialiPiano, piuSkill, piuMosse,
-           inNegozio, bloccoSovratempra, sovratempra, valoriSovratempra, bloccoVotiva, votiva, valoriVotiva, ricarica, ricaricaCoppia,
+           inNegozio, bloccoSovratempra, sovratempra, valoriSovratempra, bloccoVotiva, votiva, valoriVotiva, bloccoInRosso, inRosso, valoriInRosso, temprePersonali, ricarica, ricaricaCoppia,
            resiste, resisteFuoco, resisteRitardo, ritardabile, ladro, effettiAperti, effettoDi, scegliEffetto, camerinoAperto, cambiaEffetto, valoriEffetto, dannoCerone, toglieCura, dannoContro, controPrevisto, sinergieDi, valoriSinergia, combinazioni, valoriCombinazione, nuoviProgressi, squadra, squadraPiena, postiCompagni, postoLibero, compagniRipartenza, disponibile, reclutaInArrivo, accogli, scegliRecluta, lasciaRecluta, runDiProva, compagno, coppia, previsioni, inPericolo, costoDi, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, portaGear, lastreMassime, scudoMassimo, barreDi, esitoColpo, dannoIntero, passaSotto, livelloMassimo, livelloInVendita, prossimoLivello, forgiaAperta, criticoDi, prossimaTempra, tempra, compra, equipaggia, rami, ramo, nodiVisibili, nodoPrecedente, nodoAperto, sbloccabile, sblocca, sbloccabili, sbloccaRamo, costoNodi, valoreNodi, rimborsa, haTratto, stregaAperta, trattiDi, prezzoTratto, prossimoTratto, bloccoTratto, svegliaTratto, valoreTratti, rimborsaTratti, fonte, lacrimePer, lacrimeOmbra, donoStrega, valoriTratto, daMaledire, costoVita,
            rivali, guadagno, indole, STAMPEDE, stampedeArrivata, stampedeAperta, perStampede, squadreValide, squadreProposte, iniziaStampede, ondataStampede, ondateStampede, scambiaOndata, entraOndata, lasciaStampede, premioStampede, daMiniboss, pianoMiniboss, buffMiniboss, capiStampede, nemiciOndata: s => coppiaDi(s),
            PROVA, sfidabile, tombe, postoCapo, cimiteroAperto, tombaAperta, premioOmbra, iniziaOmbra,
@@ -10296,11 +10315,11 @@ const Interfaccia = (() => {
         colonna.append(cartaLuogo('sovratempra-' + eroe, v('sovratempra'), [v('sovratempraTesto', sovra)],
           blocco === 'presa' ? v('preso') : blocco === 'tempra' ? v('sovratempraPrima') : blocco === 'oro' ? v('manca', { prezzo: sovra.prezzo, manca: sovra.prezzo - progressi.oro }) : v('compra', sovra),
           () => { if (Regole.sovratempra(progressi, eroe)) { salva(); aggiornaLuogo('sovratempra-' + eroe); } }, { spenta: !!blocco && blocco !== 'presa', fatta: blocco === 'presa' }));
-        if (eroe === DATI.forgia.votiva.per) {
-          const no = Regole.bloccoVotiva(progressi), voto = Regole.valoriVotiva();
-          colonna.append(cartaLuogo('votiva', v('votiva'), [v('votivaTesto', voto)],
-            no === 'presa' ? v('preso') : no === 'oro' ? v('manca', { prezzo: voto.prezzo, manca: voto.prezzo - progressi.oro }) : v('compra', voto),
-            () => { if (Regole.votiva(progressi)) { salva(); aggiornaLuogo('votiva'); } }, { spenta: !!no && no !== 'presa', fatta: no === 'presa' }));
+        for (const { id, blocco, compra, valori } of Regole.temprePersonali(eroe)) {
+          const no = blocco(progressi), suoi = valori();
+          colonna.append(cartaLuogo(id, v(id), [v(id + 'Testo', suoi)],
+            no === 'presa' ? v('preso') : no === 'oro' ? v('manca', { prezzo: suoi.prezzo, manca: suoi.prezzo - progressi.oro }) : v('compra', suoi),
+            () => { if (compra(progressi)) { salva(); aggiornaLuogo(id); } }, { spenta: !!no && no !== 'presa', fatta: no === 'presa' }));
         }
         if (Regole.effettiAperti(progressi)) colonna.append(crea('h4', '', t('ui.effettiTitolo')), sceltaEffetto(eroe, Regole.effettoDi(progressi, eroe), id => { if (Regole.scegliEffetto(progressi, eroe, id)) salva(); }));
         colonne.append(colonna);

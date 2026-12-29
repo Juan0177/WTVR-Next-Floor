@@ -101,7 +101,7 @@ Sono tutti nell'oggetto `DATI`, all'inizio di `prototipo/index.html`:
 | Livelli dei personaggi: quanto fanno crescere, medaglie per salire, esperienza che danno i nemici della torre e quanta ne serve | `livelli` in `generali`; `livelloMassimo` e `fissi` (quanto valgono in più fuoco e buff) in `regioni` |
 | Livelli delle skill: quanto fanno crescere, pergamene per salire, ogni quanti livelli del personaggio | `livelliSkill` in `generali` |
 | Medaglie e pergamene: quante ne dà un piano la prima volta e la prima ondata dei Sotterranei, quanto valgono guardiano e boss | `materiali` in `regioni`, `materialiCapi` in `guadagni` |
-| Tempra del fabbro: dopo quale regione riapre, prezzi, critico e danno dei critici; Sovratempra: prezzo e quanto danno critico dà ogni 1% di critico oltre il 100%; Tempra votiva della Sacerdotessa: prezzo ed energia in più in base alla vita che manca alla squadra | `forgia` |
+| Tempra del fabbro: dopo quale regione riapre, prezzi, critico e danno dei critici; Sovratempra: prezzo e quanto danno critico dà ogni 1% di critico oltre il 100%; Tempra votiva della Sacerdotessa: prezzo ed energia in più in base alla vita che manca alla squadra; Conto in rosso dell'Assassino (`inRosso`): prezzo e difesa sotto zero dei nemici quando li colpisce Il conto | `forgia` |
 | Costi ed effetti dello skill tree | `nodi` |
 | Durata delle animazioni | `tempi` |
 

@@ -243,6 +243,7 @@ const conArmi = (arma, livello = 1, skill = 1) => p => {
 const temprati = livello => p => { for (const e of Object.keys(p.tempra)) p.tempra[e] = livello; };
 const sovra = p => { p.sovratempra = Object.keys(DATI.personaggi); };   // la Sovratempra a tutti
 const voto = p => { p.votiva = true; };   // la Tempra votiva alla Sacerdotessa
+const rosso = p => { p.inRosso = true; };   // Conto in rosso all'Assassino
 const conTratti = (R, quanti) => p => { p.tratti = Object.keys(DATI.personaggi).flatMap(id => R.trattiDi(id).slice(0, quanti)); };
 // I casi della regione: con che gear, nodi e livello del party ci si arriva
 const CASI = (R, regione = 'cripta') => ({
@@ -335,6 +336,7 @@ const CASI = (R, regione = 'cripta') => ({
       'senza Sotterranei': progressi(R, 7, aperti('tribunale'), tutti(conArmi(7, 20, 10), ...comuni)),
       'tutto': progressi(R, 7, aperti('tribunale'), tutti(conArmi(7, 25, 12), ...comuni)),
       'tutto + votiva': progressi(R, 7, aperti('tribunale'), tutti(conArmi(7, 25, 12), ...comuni, voto)),
+      'tutto + conto in rosso': progressi(R, 7, aperti('tribunale'), tutti(conArmi(7, 25, 12), ...comuni, rosso)),
       'tutto + tratti': progressi(R, 7, aperti('tribunale'), tutti(conArmi(7, 25, 12), temprati(3), sovra, conTratti(R, 3))),
     };
   },
