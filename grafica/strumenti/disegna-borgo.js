@@ -1,7 +1,7 @@
 // Disegna in grafica/segnaposto/ le mappe di mappe.js e chi ci cammina. Uso: node grafica/strumenti/disegna-borgo.js
 // Ogni mappa diventa due immagini: il terreno e ciò che sta sopra a chi passa dietro (tetti, chiome).
-const fs = require('fs'), path = require('path'), Tela = require('./tela.js'), { MAPPE, FILE_TOMBE, mappaDi, disegnoDi, tappeDi, FRUTTI, CASELLA: Q } = require('../mappe.js'), ASPETTO = require('../aspetto.js'), VESTITI = require('./vestiti.js');
-const salva = (nome, tela) => fs.writeFileSync(path.join(__dirname, '../segnaposto', nome + '.png'), tela.png());
+const fs = require('fs'), path = require('path'), Tela = require('./tela.js'), { incupisci } = require('./tinte.js'), { MAPPE, FILE_TOMBE, mappaDi, disegnoDi, tappeDi, FRUTTI, CASELLA: Q } = require('../mappe.js'), ASPETTO = require('../aspetto.js'), VESTITI = require('./vestiti.js');
+const salva = (nome, tela) => fs.writeFileSync(path.join(__dirname, '../segnaposto', nome + '.png'), incupisci(nome, tela).png());
 const NERO = '#14111c';
 let seme = 5;
 const caso = n => { seme = (seme * 1103515245 + 12345) & 0x7fffffff; return (seme >> 8) % n; };

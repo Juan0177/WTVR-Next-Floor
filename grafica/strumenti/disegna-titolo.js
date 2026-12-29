@@ -1,7 +1,7 @@
 // Disegna in grafica/segnaposto/ i pezzi della schermata del titolo. Uso: node grafica/strumenti/disegna-titolo.js, poi genera.js
 // La torre è fatta di piani uguali messi uno sull'altro: così arriva sempre oltre il bordo dello schermo.
-const fs = require('fs'), path = require('path'), Tela = require('./tela.js');
-const salva = (nome, tela) => fs.writeFileSync(path.join(__dirname, '../segnaposto', `titolo-${nome}.png`), tela.png());
+const fs = require('fs'), path = require('path'), Tela = require('./tela.js'), { incupisci } = require('./tinte.js');
+const salva = (nome, tela) => fs.writeFileSync(path.join(__dirname, '../segnaposto', `titolo-${nome}.png`), incupisci('titolo-' + nome, tela).png());
 const NERO = '#14111c';
 let seme = 7;
 const caso = n => { seme = (seme * 1103515245 + 12345) & 0x7fffffff; return (seme >> 8) % n; };

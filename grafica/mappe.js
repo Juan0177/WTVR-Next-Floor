@@ -125,7 +125,7 @@ const MAPPE = {
       ...[[10, 8.7], [16, 8.7], [22, 12.7], [26, 12.7], [16, 19.7]].map(([x, y]) => ({ x, y, raggi: [48, 28, 0], da: 4 })),
       { x: 4.5, y: 17.6, raggi: [58, 40, 0], tinta: 'incanto' },
     ],
-    buio: '#c3c3e4', lucciole: 14,
+    buio: '#646c9c', lucciole: 14,
   },
 
   negozio: {
@@ -153,7 +153,7 @@ const MAPPE = {
     porte: [{ x: 4, y: 6, verso: 'borgo', arrivo: 'negozio' }, { x: 5, y: 6, verso: 'borgo', arrivo: 'negozio' }],
     arrivi: { porta: [4, 5, 'su'] },
     luci: [{ x: 4.5, y: 1.2, raggi: [110, 72, 0], trema: true }],
-    buio: '#c4b6c4',
+    buio: '#8a7a94',
   },
 
   emporio: {                                  // il negozio dopo la seconda regione: ha preso anche la stanza accanto
@@ -185,7 +185,7 @@ const MAPPE = {
     porte: [{ x: 6, y: 7, verso: 'borgo', arrivo: 'emporio' }, { x: 7, y: 7, verso: 'borgo', arrivo: 'emporio' }],
     arrivi: { porta: [6, 6, 'su'] },
     luci: [{ x: 3.5, y: 1.2, raggi: [110, 72, 0], trema: true }, { x: 10.5, y: 1.2, raggi: [110, 72, 0], trema: true }],
-    buio: '#c4b6c4',
+    buio: '#8a7a94',
   },
 
   casa: {
@@ -213,7 +213,7 @@ const MAPPE = {
     porte: [{ x: 4, y: 6, verso: 'borgo', arrivo: 'casa' }, { x: 5, y: 6, verso: 'borgo', arrivo: 'casa' }],
     arrivi: { porta: [4, 5, 'su'], letto: [5, 4, 'giu'] },
     luci: [{ x: 4.5, y: 1.6, raggi: [110, 72, 0], trema: true }],
-    buio: '#c4b6c4',
+    buio: '#8a7a94',
   },
 
   casetta: {                                  // qui abita la bambina
@@ -240,7 +240,7 @@ const MAPPE = {
     porte: [{ x: 4, y: 6, verso: 'borgo', arrivo: 'casetta' }, { x: 5, y: 6, verso: 'borgo', arrivo: 'casetta' }],
     arrivi: { porta: [4, 5, 'su'] },
     luci: [{ x: 3.5, y: 1.6, raggi: [120, 78, 0], trema: true }],
-    buio: '#c4b6c4',
+    buio: '#8a7a94',
   },
 };
 
@@ -325,7 +325,7 @@ MAPPE.cimitero = {
     { x: 5, y: 45.5, raggi: [64, 44, 0], tinta: 'ombre' },
     { x: 22.5, y: 45.6, raggi: [84, 58, 30], tinta: 'strega', da: 4 },
   ],
-  buio: '#6f78b4', lucciole: 26,
+  buio: '#525c94', lucciole: 26,
 };
 
 MAPPE.casaStrega = {
@@ -351,7 +351,7 @@ MAPPE.casaStrega = {
   porte: [{ x: 5, y: 6, verso: 'cimitero', arrivo: 'strega' }],
   arrivi: { porta: [5, 5, 'su'] },
   luci: [{ x: 3.5, y: 2.6, raggi: [104, 70, 34], tinta: 'zuppa', trema: true }, { x: 9.5, y: 4.4, raggi: [48, 30, 0], tinta: 'incanto' }],
-  buio: '#a99cc8',
+  buio: '#786c9e',
 };
 
 // La sede della gilda. posti: dove stanno quelli che si sono assunti, in ordine
@@ -381,7 +381,7 @@ MAPPE.gilda = {
   porte: [{ x: 6, y: 8, verso: 'borgo', arrivo: 'gilda' }],
   arrivi: { porta: [6, 7, 'su'] },
   luci: [{ x: 6, y: 1.6, raggi: [96, 66, 30] }, { x: 1.5, y: 4.5, raggi: [60, 40, 0] }, { x: 10.5, y: 4.5, raggi: [60, 40, 0] }],
-  buio: '#cfc4d8',
+  buio: '#8c80a0',
 };
 
 // Le luci del grande albero, contate dal centro della sua base
