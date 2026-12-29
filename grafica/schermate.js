@@ -834,7 +834,7 @@ class Schermate extends Phaser.Scene {
       this.scegliTeam(f, p, zona);
       if (da?.regione === zona && !this.seconda(zona)) f.colonne([true, false].map(capo => () => f.carta({ titolo: t('piano', { piano: capo ? da.piano : 1 }), righe: [{ testo: capo ? t('buff', { numero: this.buffSalvati().length }) : t('senzaBuff'), piana: true }],
         scelta: riparte === capo, azione: () => { this.dalGuardiano = capo; this.rifai(); } })), 90);
-      f.colonne([() => (sotterranei ? this.bottinoZona(f, p, sotto) : this.dropZona(f, p, zona)), ...(this.manca() ? [() => f.carta({ titolo: this.meta('mancaTitolo'), righe: [{ testo: this.meta('manca', { numero: this.manca() }), colore: C.testo }] })] : this.seconda(zona) ? [() => this.squadraSeconda(f, p)] : this.squadraDaVedere() ? [() => this.squadraZona(f, p)] : [])], 180);
+      f.colonne([() => (sotterranei ? this.bottinoZona(f, p, sotto) : this.dropZona(f, p, zona)), ...(this.manca() && !this.cacciati() ? [() => f.carta({ titolo: this.meta('mancaTitolo'), righe: [{ testo: this.meta('manca', { numero: this.manca() }), colore: C.testo }] })] : this.seconda(zona) ? [() => this.squadraSeconda(f, p)] : this.squadraDaVedere() ? [() => this.squadraZona(f, p)] : [])], 180);
     }, 'villaggio', { x: largo, y: 37, l: lato, a: alto - M.piede });
 
     this.torreVista.setViewport(0, 37, largo, alto);
@@ -848,7 +848,8 @@ class Schermate extends Phaser.Scene {
     const l = Math.min(360, lato - 16), x = largo + Math.floor((lato - l) / 2), conClausole = zona !== 'ondate' && !this.seconda(zona) && R.clausoleAperte(progressi) && progressi.completate[zona] > 0, oro = progressi.clausole.reduce((t, id) => t + R.valoriClausola(id).oro, 0);
     const patto = !conClausole ? '' : lato > 300 ? this.v('clausoleTitolo') + (oro ? ` +${oro}%` : '') : oro ? `+${oro}%` : '', via = conClausole ? c.larga(patto) + (patto ? 18 : 13) + 14 : 0, stacco = via ? 6 : 0;
     if (via) c.bottone(x, F.alto - M.piede + 6, via, M.piede - 12, patto, () => this.vai('clausole'), { icona: 'clausola', vivo: oro > 0 });
-    c.bottone(x + via + stacco, F.alto - M.piede + 6, l - via - stacco, M.piede - 12, chiusa ? p.t('prossime.stato') : zona === 'ondate' ? p.t('ondate.entra') : p.t('grafica.entraTorre', { piano: riparte ? da.piano : 1 }), () => this.entraNellaTorre(), { vivo: !chiusa && !this.manca(), spento: chiusa || this.manca() > 0, tasto: 'entra' });
+    const ferma = this.manca() > 0 && !this.cacciati();
+    c.bottone(x + via + stacco, F.alto - M.piede + 6, l - via - stacco, M.piede - 12, chiusa ? p.t('prossime.stato') : zona === 'ondate' ? p.t('ondate.entra') : p.t('grafica.entraTorre', { piano: riparte ? da.piano : 1 }), () => this.entraNellaTorre(), { vivo: !chiusa && !ferma, spento: chiusa || ferma, tasto: 'entra' });
   }
   // Una riga su che cosa rende diversa la zona; toccandola, tutto il resto
   regoleZona(f, p, zona) {
@@ -949,11 +950,14 @@ class Schermate extends Phaser.Scene {
   }
   riparte() { return this.dalGuardiano && !this.seconda(this.regioneScelta) && this.partita.progressi.ripartenza?.regione === this.regioneScelta; }
   scegliZona(id) { if (id === this.regioneScelta) return; this.regioneScelta = id; this.dalGuardiano = true; this.regoleAperte = false; this.scorre = 0; this.rifai(); }
+  // Senza gilda la porta sembra aperta come le altre, ma poi butta fuori: lo racconta il borgo
+  cacciati() { return !this.partita.progressi.gilda && this.manca() > 0; }
   // Quanti della gilda mancano, dove servono due squadre
   manca() { return this.regioneScelta === 'ondate' || !D.regioni[this.regioneScelta] ? 0 : R.mancaGilda(this.partita.progressi, this.regioneScelta); }
   entraNellaTorre() {
     const { partita: p } = this;
     if (this.regioneScelta === 'ondate') return p.scendi(this.seconda('ondate'));
+    if (this.cacciati()) return p.borgo.caccia();
     if (this.manca() || !D.regioni[this.regioneScelta]) return;   // manca qualcuno, o la zona è in lavorazione
     if (this.seconda(this.regioneScelta)) return p.entra(false, this.regioneScelta, true);
     if (this.riparte()) p.entra(true); else p.progressi.ripartenza ? this.vai('daUno') : p.entra(false, this.regioneScelta);

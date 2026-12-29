@@ -29,7 +29,7 @@ test('i testi della quest ci sono in tutte le lingue, una frase per ogni voce', 
   const chiavi = o => Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' ? chiavi(v).map(x => k + '.' + x) : [k])).sort();
   for (const l of LINGUE) {
     assert.deepEqual(chiavi(TESTI[l].grafica.quest), chiavi(TESTI.en.grafica.quest), l);
-    for (const nome of ['sede', 'indizio', 'passante', 'sfidaVinta']) assert.equal(TESTI[l].grafica.scene[nome].length, ASPETTO.borgo.scene[nome].length, `${l} ${nome}`);
+    for (const nome of ['permesso', 'sede', 'indizio', 'passante', 'sfidaVinta']) assert.equal(TESTI[l].grafica.scene[nome].length, ASPETTO.borgo.scene[nome].length, `${l} ${nome}`);
   }
 });
 test('l\'annuncio mostra tutti e sei, con Juan solo come sagoma, e John e Jane chiedono chi manca', async () => {
@@ -127,4 +127,28 @@ test('la fine della sfida, vinta o persa, dice che cosa succede dopo', () => {
     S.rifai();
     assert.doesNotMatch(scritte(S), /undefined|\{|grafica\./); assert.ok(scritte(S).length > 20);
   }
+});
+
+// --- Zona 8 senza la gilda ---
+const finto = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : finto), apply: () => finto });   // una sprite che accetta tutto
+const cacciato = (lingua, scene = []) => {
+  const b = borgo(progressi({ costruita: false }), { lingua, scene }), [x, y, verso] = MAPPE.borgo.arrivi.torre, fa = (id, x, y, verso) => ({ id, x, y, verso, sprite: { setVisible() {} }, metti(...dove) { [this.x, this.y] = dove; } });
+  Object.assign(b, { salutato: true, gruppo: ['lui', 'lei'].map(id => fa(id, x, y, verso)), cameras: { main: { shake() { b.scossa = true; } } }, nelMondo: o => o, add: { sprite: () => finto }, async muoviTenda() {}, async cammina(chi, X, Y) { Object.assign(chi, { x: X, y: Y }); }, togliDalMondo() {}, arriva(...dove) { b.dove = dove; } });
+  b.partita.borgo = b; b.partita.schermate.porta = (...dove) => b.arriva(...dove);
+  return b;
+};
+for (const lingua of LINGUE) test(`senza gilda la torre butta fuori e il capogilda racconta la bancarotta, ${lingua}`, async () => {
+  const b = cacciato(lingua), costo = b.partita.breve(DATI.gilda.costo);
+  b.caccia();
+  assert.deepEqual(b.dove, ['borgo', 'torre']); assert.deepEqual(b.partita.fatto, ['villaggio']);
+  await b.racconta();
+  assert.ok(b.scossa); assert.equal(b.detto.length, ASPETTO.borgo.scene.permesso.length);
+  assert.ok(tutto(b).includes(costo), 'dice quanto serve'); assert.doesNotMatch(tutto(b), /Juan|undefined|NaN|\{|scene\./);
+  for (const chi of ['lui', 'lei', 'capogilda']) assert.ok(b.detto.some(d => d.chi === chi), chi);
+  assert.equal(b.gente.length, 0, 'poi se ne va'); assert.ok(b.partita.scene.includes('permesso')); assert.equal(b.partita.progressi.gilda, null);
+  // Dalla seconda volta basta una battuta
+  b.detto.length = 0; b.caccia(); await b.racconta();
+  assert.equal(b.detto.length, 1); assert.ok(b.detto[0].testo.includes(costo)); assert.doesNotMatch(tutto(b), /undefined|\{|quest\./);
+  b.detto.length = 0; b.scossa = false; await b.racconta();
+  assert.ok(!b.scossa && !b.detto.some(d => d.testo.includes(costo)), 'tornando al borgo non si ripete');
 });
