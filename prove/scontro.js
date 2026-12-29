@@ -237,6 +237,22 @@ test('i pulsanti in alto hanno lo stesso spazio ai lati della scritta e tra uno 
     for (const q of tutti) { assert.ok(q[0] + q[2] <= l - 4); assert.ok(separati(q, barra), `${lingua} ${l}x${a}: ${q} sulla barra dei turni`); for (const r of tutti) if (q !== r) assert.ok(separati(q, r) && (q[1] !== r[1] || Math.max(q[0] - r[0] - r[2], r[0] - q[0] - q[2]) >= 4)); }
   }
 });
+test('nei Sotterranei e contro un\'ombra si vede tutto ciò che si vince, dove c\'è spazio, e non tocca niente', () => {
+  for (const lingua of LINGUE) for (const [l, a] of MISURE) for (const [caso, ondata, tomba, quante] of [...[1, 6, 12, 18].map(n => ['ondata ' + n, n, null, 3]), ['ombra', 0, 're', 2], ['prova', 0, R.PROVA, 1]]) {
+    const { P, p, F, stato } = scontro({ lingua, l, a }), chi = `${lingua} ${l}x${a} ${caso}`;
+    Object.assign(stato, { ondata, tomba });
+    assert.equal(P.vociBuff().length, quante, chi);
+    P.disponiTasti(); P.disegnaPiano(); P.disegnaPausa();
+    const [x, y, w, h] = P.postoBuff(), suoi = P.icone.filter(i => i.x >= x && i.x < x + w && i.y >= y && i.y < y + h), [tx, ty] = F.turni;
+    assert.ok([1, quante].includes(suoi.length), chi);
+    if (l >= 851) assert.equal(suoi.length, quante, `${chi}: c'è spazio per tutte`);
+    for (const q of P.scritte.filter(q => q.x >= x && q.y === y + 8)) assert.ok(q.x + q.l <= x + w - 8, `${chi}: "${q.t}" troppo vicina al bordo`);
+    assert.ok(suoi[0].x - x >= 8, chi);
+    assert.ok(P.postoPausa()[0] + P.postoPausa()[2] + 4 <= x, chi);
+    for (const q of [P.postoBuff(), P.postoPausa()]) assert.ok(separati(q, [tx, ty, P.postoTurno(D.generali.azioniInBarra + 1) - 3, 36]), `${chi}: sulla barra dei turni`);
+    for (const q of P.scritte.filter(q => q.x >= F.round[0] && q.x < P.postoPausa()[0] && q.y < 30 && P.postoPausa()[1] < 30)) assert.ok(q.x + q.l <= P.postoPausa()[0] - 2, `${chi}: "${q.t}" sotto al Menu`);
+  }
+});
 test('il danno totale non tocca i bordi del suo riquadro, sta sotto ai pulsanti e in fila con loro', () => {
   for (const lingua of LINGUE) for (const [l, a] of MISURE) for (const n of ['7', '43070', '1234567']) {
     const { P, F } = scontro({ lingua, l, a }), T = Object.assign(Object.create(Totale.prototype), { pannello: P, scena: { formato: F }, larga, pulisci() {} }), scritte = [];

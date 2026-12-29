@@ -249,6 +249,13 @@ class Partita {
     const [quanto, lettera] = n >= 1e6 ? [1e6, 'M'] : [1e3, 'K'];
     return n < 1e4 ? String(n) : (Math.floor(n / quanto * 10) / 10).toLocaleString(this.lingua, { useGrouping: false }) + '\u00a0' + lettera;
   }
+  // Una scritta per ogni valuta. come: 'valute' ("Oro 12") o 'quante' ("12 oro")
+  elencoValute(quante, come) { return Object.entries(quante).map(([k, n]) => this.t(`grafica.${come}.${k}`, { numero: this.breve(n) })); }
+  // Oro ed essenza si dicono sempre, medaglie e pergamene solo se se ne sono trovate
+  finora() {
+    const { oro, essenza, ...altre } = R.totaleGuadagni(this.stato), trovate = R.MATERIALI.filter(k => altre[k] > 0);
+    return this.t('grafica.finora', { elenco: this.elencoValute({ oro, essenza, ...Object.fromEntries(trovate.map(k => [k, altre[k]])) }, 'quante').join(', ') });
+  }
   nome(id) {
     const u = this.vista.get(id);
     return u.lato === 'eroi' ? this.nomeEroe(u.tipo) : u.chi ? this.nomeEroe(u.chi) : this.t(`nemici.${u.tipo}.nome`) + (u.lettera ? ' ' + u.lettera : '');

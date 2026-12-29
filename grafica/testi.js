@@ -4,6 +4,9 @@
 // Gli indizi non li commenta nessuno: il vecchio cambia nome, i figli della mamma passano da due a uno. Le persone dimenticate
 // si scoprono molto più avanti. John e Jane si nascondono il vero desiderio, che non è ancora deciso: qui sviano soltanto.
 TESTI.en.grafica = {
+  // Le valute: con il nome davanti per l'elenco di un salvataggio, con il numero davanti dentro una frase
+  valute: { oro: 'Gold {numero}', essenza: 'Essence {numero}', medaglie: 'Medals {numero}', pergamene: 'Scrolls {numero}', lacrime: 'Tears {numero}' },
+  quante: { oro: '{numero} gold', essenza: '{numero} essence', medaglie: '{numero} medals', pergamene: '{numero} scrolls' }, finora: 'This run so far: {elenco}.',
   titolo: 'Next Floor',
   iniziale: {
     logo: ['NEXT', 'FLOOR'], continua: 'Continue', nuova: 'New game', impostazioni: 'Settings', alPiano: '{regione}, floor {piano}', alVillaggio: 'At the village', torna: 'Back to title screen',
@@ -23,6 +26,7 @@ TESTI.en.grafica = {
   panca: { esce: '{chi} sits out. {resta} fights for two.', rientra: '{chi} is back.', turni: 'Bench {turni}', breve: 'Bench' },
   // Davanti alla torre. regole: una riga per zona, il resto si apre toccandola; chi non c'è ha già un testo corto in "regioni"
   zona: {
+    torre: 'Tower',
     regole: {
       fucina: 'Machines heat up and hit harder every turn.', arena: 'The crowd helps whoever puts on a show.', castello: 'Only critical hits break the enemies\' glass.',
       osservatorio: 'Each shield must fall to a single move.', teatro: 'Greasepaint drains health every turn. Poses strike back.', tribunale: 'Each round a law forbids one kind of move.', giardino: 'Two halves, two teams: pick who fights where.', pozzo: 'Two halves, one coin a round: the other team pays.', casa: 'Everyone is equally strong here. No Auto, no luck: one side a round.', ondate: 'Triple or nothing: stronger waves, no buffs. If you fall, you lose the loot.',
@@ -472,6 +476,8 @@ TESTI.en.grafica = {
   },
 };
 TESTI.it.grafica = {
+  valute: { oro: 'Oro {numero}', essenza: 'Essenza {numero}', medaglie: 'Medaglie {numero}', pergamene: 'Pergamene {numero}', lacrime: 'Lacrime {numero}' },
+  quante: { oro: '{numero} oro', essenza: '{numero} essenza', medaglie: '{numero} medaglie', pergamene: '{numero} pergamene' }, finora: 'Finora in questa run: {elenco}.',
   titolo: 'Next Floor',
   iniziale: {
     logo: ['NEXT', 'FLOOR'], continua: 'Continua', nuova: 'Nuova partita', impostazioni: 'Impostazioni', alPiano: '{regione}, piano {piano}', alVillaggio: 'Al villaggio', torna: 'Torna al titolo',
@@ -489,6 +495,7 @@ TESTI.it.grafica = {
   entraTorre: 'Entra, piano {piano}',
   panca: { esce: '{chi} va in panchina. {resta} combatte per due.', rientra: '{chi} è di nuovo in campo.', turni: 'Panca {turni}', breve: 'Panca' },
   zona: {
+    torre: 'Torre',
     regole: {
       fucina: 'Le macchine si scaldano e colpiscono sempre più forte.', arena: 'Il pubblico aiuta chi dà spettacolo.', castello: 'Solo i critici rompono il vetro dei nemici.',
       osservatorio: 'Ogni scudo va tolto con una mossa sola.', teatro: 'Il cerone toglie vita a ogni turno. Le pose contrattaccano.', tribunale: 'A ogni round una legge vieta un tipo di mossa.', giardino: 'Due metà, due squadre: scegli chi va dove.', pozzo: 'Due metà, una moneta a round: paga l\'altra squadra.', casa: 'Qui siete tutti forti uguale. Niente Auto e niente fortuna: un lato a round.', ondate: 'Triplica o niente: ondate più forti, senza buff. Chi cade perde il bottino.',

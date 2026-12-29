@@ -33,12 +33,3 @@ for (const [largo, alto] of [[640, 360], [360, 640]]) for (const lingua of lingu
     for (const q of [icona, numero]) assert.ok(dentro(q, { x: x + 2, y, l: l - 4, a }), `"${q.t}" esce dal riquadro`);
   }
 });
-
-test('oro ed essenza in cima alle pagine', () => {
-  const S = schermata('en', 360, 640, S => S.valute(360 - S.largoValute(S.partita.progressi) - 4, 12));
-  Object.assign(S.partita.progressi, { oro: 22528, essenza: 845 });
-  S.rifai();
-  const [oro, essenza] = S.cornice.scritte;
-  assert.deepEqual([oro.t, essenza.t].map(piatto), ['22.5 K', '845']);
-  assert.ok(essenza.x + essenza.l <= 360);
-});

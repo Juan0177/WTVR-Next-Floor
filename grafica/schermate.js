@@ -306,7 +306,8 @@ class Schermate extends Phaser.Scene {
     document.title = this.partita.t('grafica.titolo');
     this[this.luogo](this.corpo, this.partita);
   }
-  // Schermata intera: titolo e valute restano in cima, il resto scorre. area: dove scorre, se non è tutto lo spazio sotto al titolo; tutto: quanto è largo il contenuto, se di più
+  // titolo: uno, o dal più lungo al più corto: si usa il primo che ci sta accanto alle valute
+  // Schermata intera: titolo e valute che lì servono (valute.js) restano in cima, il resto scorre. area: dove scorre, se non è tutto lo spazio sotto al titolo; tutto: quanto è largo il contenuto, se di più
   pagina(titolo, riempi, indietro = 'villaggio', area = null) {
     const F = this.partita.stanza.formato, c = this.cornice, C = ASPETTO.colori, { progressi } = this.partita;
     c.fondo.fillStyle(C.fondo); c.fondo.fillRect(0, 0, F.largo, F.alto);
@@ -315,20 +316,14 @@ class Schermate extends Phaser.Scene {
       c.bottone(4, 4, 40, 28, '', this.indietro, { icona: 'turno', tasto: 'annulla' });
       c.pezzi.last.setFlipX(true);
     }
-    const valute = this.largoValute(progressi), l = F.largo - valute - 60;
-    c.testo(indietro ? 54 : 10, 13, c.larga(titolo) > l ? c.aCapo(titolo, l)[0] : titolo, C.oro);
-    this.valute(F.largo - valute - 4, 12);
+    const valute = c.righeValute(Valute.pagina(this, progressi)), a = this.dopoTitolo = F.largo - (valute.length ? valute[0].largo + 12 : 0), l = a - (indietro ? 54 : 10) - 8;   // dopoTitolo: dove comincia ciò che sta a destra del titolo
+    const nomi = [titolo].flat(), nome = [...nomi, c.aCapo(nomi.at(-1), l)[0]].find(t => c.larga(t) <= l);   // se non ci sta nemmeno il più corto restano le valute
+    if (nome) c.testo(indietro ? 54 : 10, 13, nome, C.oro);
+    c.valute(a, 11, valute);
     c.fondo.fillStyle(C.bordo); c.fondo.fillRect(0, 36, F.largo, 1);
     riempi();
     const q = area || { x: 0, y: 37, l: F.largo, a: F.alto - 37 };
     this.taglia(q.x, q.y, q.l, q.a, this.corpo.y + 4, q.tutto);
-  }
-  largoValute(p) { return this.cornice.larga(this.partita.breve(p.oro)) + this.cornice.larga(this.partita.breve(p.essenza)) + 48; }
-  valute(x, y) {
-    const c = this.cornice, C = ASPETTO.colori, { progressi } = this.partita, [oro, essenza] = [progressi.oro, progressi.essenza].map(n => this.partita.breve(n));
-    c.icona(x, y - 1, 'oro'); c.testo(x + 16, y + 1, oro, C.oro);
-    x += 26 + c.larga(oro);
-    c.icona(x, y - 1, 'essenza'); c.testo(x + 15, y + 1, essenza, C.essenza);
   }
   // Riquadro al centro dello schermo: dietro si continua a vedere la stanza. L'altezza segue il contenuto
   finestra(riempi) {
@@ -625,7 +620,7 @@ class Schermate extends Phaser.Scene {
         scegli: ramo => { this.ramo = ramo; this.nodo = null; } });
       avviso.forEach((r, i) => c.centrata(0, tab + 6 + i * 14, largo, r, C.essenza));
       this.disegnaAlbero(f, nodi, area);
-      this.pulsantiZoom(c, F.largo - this.largoValute(pr) - 72);
+      this.pulsantiZoom(c, this.dopoTitolo - 72);
       Object.assign(c, verticale ? { x: 8, y: F.alto - sotto + 6, largo: F.largo - 16 } : { x: F.largo - lato + 4, y: tab + 8, largo: lato - 12 });
       const { x, largo: l } = c, y = verticale ? F.alto - sotto - riga + 4 : F.alto - riga - 6;
       this.spiegaNodo(c, this.nodo);
@@ -814,7 +809,7 @@ class Schermate extends Phaser.Scene {
     if (![...aperte, ...prossime].includes(this.regioneScelta) && !(sotto && this.regioneScelta === 'ondate')) { this.regioneScelta = da?.regione ?? aperte.at(-1); this.dalGuardiano = !!da; }
     const zona = this.regioneScelta, riparte = this.riparte(), chiusa = prossime.includes(zona);
     const largo = F.alto > F.largo ? M.largo.verticale : Math.max(M.largo.minimo, Math.min(M.largo.massimo, Math.floor(F.largo * M.largo.orizzontale))), alto = F.alto - 37, lato = F.largo - largo;
-    this.pagina(this.v('daDove'), () => {
+    this.pagina([this.v('daDove'), p.t('grafica.zona.torre')], () => {
       f.largo = lato - 16;
       const t = (k, v) => p.t('grafica.zona.' + k, v), sotterranei = zona === 'ondate';
       if (chiusa) return f.carta({ titolo: p.t(`prossime.${zona}.nome`), righe: [{ testo: p.t('prossime.testo'), colore: C.testo }], stato: p.t('prossime.stato'), colore: C.oro });
@@ -1030,7 +1025,7 @@ class Schermate extends Phaser.Scene {
   testoRun(run) { return run.tomba ? this.partita.tOmbra(run.tomba, 'inCorso', { capo: this.partita.nomeCapo(run.tomba) }) : run.ondata ? this.partita.t('ondate.inCorso', run) : this.v('contenutoRun', { piano: run.piano }); }
   contenuto(chi, q, run) {
     return { titolo: this.v(chi), righe: [
-      this.v('contenuto', { valute: this.v('valute', q), nodi: q.nodi.length, nodiTotali: Object.values(D.nodi).filter(n => R.rami(q).includes(n.ramo)).length, unici: R.uniciPresi(q).length, uniciTotali: R.unici.length, buff: this.elencoBuff(q.ripartenza?.buff || []) }),
+      this.v('contenuto', { valute: this.partita.elencoValute(Valute.tutte(q), 'valute').join(', '), nodi: q.nodi.length, nodiTotali: Object.values(D.nodi).filter(n => R.rami(q).includes(n.ramo)).length, unici: R.uniciPresi(q).length, uniciTotali: R.unici.length, buff: this.elencoBuff(q.ripartenza?.buff || []) }),
       ...(R.inCorso(run) ? [this.testoRun(run)] : [])] };
   }
 
@@ -1046,7 +1041,7 @@ class Schermate extends Phaser.Scene {
         azione: () => { if (R.scegliBuff(stato, id)) { Effetti.fai('buff'); p.incassa([]); ['percorso', 'buff'].includes(stato.fase) ? this.poi(p) : p.piano(); } } })), 160 + (p.stanza.formato.largo < 400) * 100);
       this.portaCamerino(f, p, 'buff');
       f.paragrafo(p.t('ui.recupero', { elenco: stato.eroi.map(e => `${p.nomeEroe(e.id)} ${e.pvPrima} → ${e.pv}`).join(', ') }), undefined, true);
-      f.paragrafo(this.v('finora', R.totaleGuadagni(stato)), undefined, true);
+      f.paragrafo(p.finora(), undefined, true);
     });
   }
   // Da che parte si va al prossimo piano. Quando la strada è una sola si dice soltanto quanto oro si è trovato
@@ -1071,7 +1066,7 @@ class Schermate extends Phaser.Scene {
         f.fila([{ testo: p.t('ui.percorsoVai'), vivo: true, azione: () => vai(0) }], 40);
       }
       if (oro) f.paragrafo(p.t('ui.recupero', { elenco: stato.eroi.map(e => `${p.nomeEroe(e.id)} ${e.pvPrima} → ${e.pv}`).join(', ') }), undefined, true);
-      f.paragrafo(this.v('finora', R.totaleGuadagni(stato)), undefined, true);
+      f.paragrafo(p.finora(), undefined, true);
     });
   }
   riposo(f, p) {
