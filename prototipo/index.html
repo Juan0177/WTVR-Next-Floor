@@ -1156,13 +1156,16 @@ const DATI = {
     prova: { vera: ['marina', 'tullio'], marina: ['vera', 'tullio'], selva: ['vera', 'marina'], tullio: ['vera', 'marina'], nerina: ['vera', 'tullio'], juan: ['vera', 'marina'] },
     // Juan non si vede finché non si finisce la sua quest: prima il boss di una regione, poi quello dell'altra, senza healer. Allora arriva un passante con una sfida per John e Jane da soli.
     // regione: dove si combatte. prezzo: quanto costa dopo la scommessa, che finisce sempre allo stesso modo. rilanci: la posta dopo ogni moneta persa
+    // piani: i nemici si adeguano a John e Jane come le ombre del cimitero (gear, livelli, critici, skill tree, tratti). vita: quante volte il loro attacco messo insieme, danno: quanto toglie un colpo normale,
+    // in parti della loro vita media. misura: quanto contano in più lo skill tree e i tratti svegli; quanta: l'essenza spesa nei loro rami e in quello di coppia che vale il massimo. vetro: quanta parte non conta dell'attacco in più del cannone di vetro
     quest: {
       chi: 'juan', prima: 'arena', poi: 'fucina', regione: 'teatro', prezzo: 12690, rilanci: [22500, 25000],
       piani: [
-        { gruppi: [{ nemici: ['maschera', 'comparsa'], vita: 1.4, danno: 1.2 }] },
-        { gruppi: [{ nemici: ['schermidore', 'truccatrice'], vita: 1.1, danno: 1.2 }] },
-        { gruppi: [{ nemici: ['beniamino'], vita: 20, danno: 4.5 }] },
+        { gruppi: [{ nemici: ['maschera', 'comparsa'], vita: 2.5, danno: 0.13 }] },
+        { gruppi: [{ nemici: ['schermidore', 'truccatrice'], vita: 2.5, danno: 0.125 }] },
+        { gruppi: [{ nemici: ['beniamino'], vita: 9, danno: 0.29 }] },
       ],
+      misura: { quanta: 1200, nodi: { vita: 0.75, danno: 0.28 }, tratti: { vita: 0.2, danno: 0.12 }, vetro: 0.35 },
     },
     personaggi: {
       vera:   { ruolo: 'assalto', elemento: 'fuoco', vita: 85, attacco: 19, velocita: 108, colore: '#c4422b',
@@ -3539,6 +3542,7 @@ function creaRegole(DATI) {
     const { torre } = pianoAttuale(s), g = gruppoDi(pianoAttuale(s).gruppi, s.gruppo, tipo, D.animali.scudati.includes(s.regione)), giri = s.ondata - 1;
     if (s.tomba === PROVA) return { ...g, nemici: D.strega.prova.capi, ...s.misura[capoDi(tipo)] };
     if (s.tomba) return { ...g, ...s.misura };
+    if (s.sfida) return { ...g, ...s.misura[tipo] };
     const { vita, danno } = conClausole(s), piu = !s.ondata ? torre : giri > 0 && { vita: D.ondate.vita ** giri, danno: D.ondate.danno ** giri };
     const qui = { ...g, vita: g.vita * vita * (piu ? piu.vita : 1), danno: g.danno * danno * (piu ? piu.danno : 1) };
     return s.ondata ? conMiniboss(s, qui, tipo) : qui;
@@ -4091,8 +4095,10 @@ function creaRegole(DATI) {
   const parteNodi = (s, quanta = D.cimitero.quanta) => Math.min(1, s.nodi.filter(id => !D.nodi[id].piccolo && (D.nodi[id].ramo === 'coppia' || s.eroi.some(e => e.id === D.nodi[id].ramo))).reduce((t, id) => t + D.nodi[id].costo * (D.cimitero.pesi[D.nodi[id].regione] ?? 1), 0) / quanta);
   // Quello che un'arma alternativa toglie non conta: altrimenti l'ombra si adeguerebbe solo ai suoi difetti e diventerebbe più facile
   const senzaDifetto = (p, eroe, molt) => { const id = p.equip[eroe]?.arma; return D.gear[id]?.dopoGilda ? 1 / Math.min(1, D.gear[id].livelli[p.gear[id] - 1]?.[molt] ?? 1) : 1; };
+  // vetro: quanta parte non conta dell'attacco in più di un'arma che toglie vita, come il cannone: 0 conta tutto. Contandolo tutto, chi la porta cade molto più spesso degli altri
+  const senzaVetro = (p, eroe, vetro) => { const id = p.equip[eroe]?.arma, l = D.gear[id]?.livelli[p.gear[id] - 1]; return l?.moltVita < 1 ? Math.max(1, l.moltAttacco || 1) ** -vetro : 1; };
   function misuraOmbra(s, tipo, p, { ombre: { [tipo]: ombra }, ...comuni } = D.cimitero) {
-    const colpi = s.eroi.reduce((t, e) => t + e.attacco * senzaDifetto(p, e.id, 'moltAttacco') * piuMosse(s, e) * (1 + Math.min(1, probCritico(s, e)) * (moltCritico(s, e) - 1)), 0), vita = s.eroi.reduce((t, e) => t + e.pvMax * senzaDifetto(p, e.id, 'moltVita'), 0) / s.eroi.length;
+    const colpi = s.eroi.reduce((t, e) => t + e.attacco * senzaDifetto(p, e.id, 'moltAttacco') * senzaVetro(p, e.id, comuni.vetro || 0) * piuMosse(s, e) * (1 + Math.min(1, probCritico(s, e)) * (moltCritico(s, e) - 1)), 0), vita = s.eroi.reduce((t, e) => t + e.pvMax * senzaDifetto(p, e.id, 'moltVita'), 0) / s.eroi.length;
     const o = { ...comuni, ...ombra }, d = D.nemici[tipo], suoi = s.eroi.flatMap(e => trattiDi(e.id)), tanti = s.eroi.length > G.partyMassimo ? 1 + o.quinto : 1, svegli = suoi.length && suoi.filter(id => s.tratti.includes(id)).length / suoi.length;   // chi è della gilda non ne ha
     const { quest: { chi }, massimo } = DATI.gilda, sua = o.gilda && (s.eroi.some(e => e.id === chi) ? o.gilda : o.gilda.senza);
     const perGilda = k => (s.gilda ? sua[k] * (s.eroi.length / massimo) ** o.pochi[k] : 1), piu = k => o[k] * (1 + o.tratti[k] * svegli) * (1 + o.nodi[k] * parteNodi(s, o.quanta)) * perGilda(k);
@@ -4101,6 +4107,11 @@ function creaRegole(DATI) {
   function misuraProva(s, p) {
     const { capi, livelli, ...misure } = D.strega.prova, { vita, danno, nodi } = livelli[s.prove], parte = parteNodi(s, nodi.quanta);
     return Object.fromEntries(capi.map(c => { const m = misuraOmbra(s, c, p, misure); return [c, { vita: m.vita * vita * (1 + nodi.vita * parte), danno: m.danno * danno * (1 + nodi.danno * parte) }]; }));
+  }
+  // La sfida del passante: ogni suo nemico ha la sua misura, con i numeri del suo piano
+  function misuraSfida(s, p) {
+    const { piani, misura } = DATI.gilda.quest, tutti = piani.flatMap(x => x.gruppi).flatMap(({ nemici, vita, danno }) => nemici.map(tipo => [tipo, { vita, danno }]));
+    return Object.fromEntries(tutti.map(([tipo, numeri]) => [tipo, misuraOmbra(s, tipo, p, { ...misura, ombre: { [tipo]: numeri } })]));
   }
   const curaNemico = (s, a) => Math.round(a.cura * (s.misura?.vita ?? 1));
   const cimiteroAperto = p => p.completate[D.cimitero.dopo] > 0;
@@ -6791,7 +6802,7 @@ function creaRegole(DATI) {
   function iniziaSfida(p, seme) {
     if (!passante(p)) return null;
     const s = nuovaRun(seme, { ...p, ripartenza: null, clausole: [], ...Object.fromEntries(RUOLI.map(ruolo => [ruolo, null])) }, false, DATI.gilda.quest.regione);
-    s.sfida = true;
+    Object.assign(s, { sfida: true, misura: misuraSfida(s, p) });
     iniziaPiano(s, 1);
     return s;
   }

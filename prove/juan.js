@@ -273,6 +273,21 @@ test('la sfida: tre piani, solo John e Jane, e non dà altro', () => {
   R.incassa(p, s);
   assert.deepEqual(p, { ...prima, quest: 3 });
 });
+test('i nemici della sfida si adeguano a John e Jane: gear più forte, nemici più forti in proporzione', () => {
+  const prova = livello => {
+    const p = pronti(); p.quest = 2;
+    for (const id of ['spada', 'arco', 'corazza', 'mantello']) p.gear[id] = livello;
+    const s = R.iniziaSfida(p, 4), attacco = s.eroi.reduce((t, e) => t + e.attacco, 0), vita = s.eroi.reduce((t, e) => t + e.pvMax, 0);
+    for (const n of s.nemici) assert.equal(n.pvMax, Math.round(D.nemici[n.tipo].vita * s.misura[n.tipo].vita), 'in campo valgono quei numeri');
+    return Object.entries(s.misura).map(([tipo, m]) => ({ tipo, ...m, suAttacco: m.vita / attacco, suVita: m.danno / vita }));
+  };
+  const prima = prova(6), dopo = prova(8), quasi = (a, b) => assert.ok(Math.abs(a / b - 1) < 0.02, `${a} ${b}`);
+  assert.deepEqual(prima.map(x => x.tipo), Q.piani.flatMap(x => x.gruppi[0].nemici));
+  dopo.forEach((x, i) => {
+    assert.ok(x.vita > prima[i].vita * 2 && x.danno > prima[i].danno, 'più forti');
+    quasi(x.suAttacco, prima[i].suAttacco); quasi(x.suVita, prima[i].suVita);
+  });
+});
 test('persa la sfida il passante resta, e non si è perso niente', () => {
   const p = pronti(); p.quest = 2;
   const prima = copia(p), s = R.iniziaSfida(p, 4);
