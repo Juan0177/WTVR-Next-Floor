@@ -217,7 +217,6 @@ class Partita {
   prepara() {
     const { stato, stanza } = this;
     this.vista.clear();
-    this.pannello.scudiInteri?.clear();
     if (this.senzaAuto) this.auto = false;
     this.inScena = stato.piano;
     stanza.svuota();

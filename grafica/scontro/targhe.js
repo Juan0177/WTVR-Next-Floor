@@ -142,7 +142,7 @@ Object.assign(Pannello.prototype, {
     const x = Math.min(xv, -38);
     return [attore.casa.x + x, attore.casa.y + y, Math.max(xv + lv, 38) - x, 18 + BARRA_NEMICO + sotto];
   },
-  // La barra dello scudo, di un nemico o di un personaggio, piena quando è intero. su: dove finisce la barra della vita. lato: il bordo ai lati, più sottile dove la scheda è stretta. Restituisce quanto spazio prende
+  // La barra dello scudo, di un nemico o di un personaggio. l: quanto è lunga da intera; parte: quanta ne resta. su: dove finisce la barra della vita. lato: il bordo ai lati, più sottile dove la scheda è stretta. Restituisce quanto spazio prende
   barraScudo(g, x, su, l, parte, lato = SCUDO.bordo) {
     const { alta, bordo } = SCUDO, tutta = alta + bordo * 2;
     g.fillStyle(0x14111c); g.fillRect(x - Math.min(lato, bordo), su, l + Math.min(lato, bordo) * 2, tutta);
