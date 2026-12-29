@@ -2,7 +2,7 @@
    Le schede stanno tutte su una fila. In orizzontale le mosse sono a destra e prendono ciò che resta, in verticale stanno sotto e prendono tutta la larghezza.
    mosse: quante ne ha chi è di turno. Sono tre, o sei con Promessa da bambini: allora stanno su due file, alte la metà.
    coppia: i posti di John e Jane, che hanno una ulti in due: la sua striscia passa sotto a tutte e due le schede. */
-const POSTI = { stacco: 3, scheda: 104, mosse: 0.47, mossa: 150, ulti: 27 };   // scheda e mossa: larghezza massima; mosse: la parte che resta almeno a loro quando si è in tanti; ulti: quanto è alta la striscia in fondo alla scheda
+const POSTI = { stacco: 3, scheda: 104, mosse: 0.47, mossa: 150, ulti: 22 };   // scheda e mossa: larghezza massima; mosse: la parte che resta almeno a loro quando si è in tanti; ulti: quanto è alta la striscia in fondo alla scheda
 function postiScontro({ comandi: { x, y, largo, alto, punti, mosse, altoMosse, inFila } }, quanti, coppia = [], quante = 3) {
   const { stacco } = POSTI, tutte = inFila ? Math.min(quanti * (POSTI.scheda + stacco) - stacco, Math.floor(largo * (1 - POSTI.mosse))) : largo;
   const l = Math.floor((tutte - (quanti - 1) * stacco) / quanti), schede = Array.from({ length: quanti }, (_, i) => [x + i * (l + stacco), y, l, alto]);
@@ -17,3 +17,6 @@ function postiScontro({ comandi: { x, y, largo, alto, punti, mosse, altoMosse, i
     skill: { posti: Array.from({ length: file * 3 }, (_, i) => [da + i % 3 * (mossa + 4), mosse + Math.floor(i / 3) * (alta + stacco)]), largo: mossa, alto: alta },
   };
 }
+
+// La striscia di una ulti è bassa: si tocca anche tre punti sopra e due sotto
+const largaPerIlDito = ([x, y, l, a]) => [x, y - 3, l, a + 5];

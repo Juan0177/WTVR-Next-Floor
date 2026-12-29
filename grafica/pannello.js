@@ -80,12 +80,12 @@ class Pannello extends Mattoni {
     this.metti(this.zonaMessaggio, [M.x, M.y - 3, M.largo, M.righe * 14 + 6]);
     this.disponiMosse();
     this.disponiUlti(ulti);
-    this.zoneEroi.forEach((z, i) => this.metti(z, schede[i] && [schede[i][0], schede[i][1] - 3, schede[i][2], schede[i][3] - POSTI.ulti + 3]));
+    this.zoneEroi.forEach((z, i) => this.metti(z, schede[i] && [schede[i][0], schede[i][1] - 3, schede[i][2], schede[i][3] - POSTI.ulti]));
     this.disponiTasti();
     this.disegna();
   }
   disponiMosse() { if (!this.partita.stato) return; const { posti, largo, alto } = this.comandi().skill, quante = this.mosse().length; this.zoneSkill?.forEach((z, i) => this.metti(z, i < quante && posti[i] && [...posti[i], largo, alto])); }   // a ogni disegno: con Promessa da bambini sono sei
-  disponiUlti(ulti = this.listaUlti()) { this.zoneUlti?.forEach((z, i) => this.metti(z, ulti[i]?.posto)); }   // a ogni disegno: quelle in due vanno e vengono
+  disponiUlti(ulti = this.listaUlti()) { this.zoneUlti?.forEach((z, i) => this.metti(z, ulti[i] && (ulti[i].con ? ulti[i].posto : largaPerIlDito(ulti[i].posto)))); }   // a ogni disegno: quelle in due vanno e vengono
   // Durante l'introduzione di una zona c'è solo la stanza
   nascondi(si) {
     for (const o of [this.fondo, this.pezzi, this.gettoni]) o.setVisible(!si);
