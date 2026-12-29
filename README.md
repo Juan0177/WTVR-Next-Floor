@@ -63,7 +63,7 @@ Sono tutti nell'oggetto `DATI`, all'inizio di `prototipo/index.html`:
 | Tribunale: che cosa vieta ogni legge, quanto costa infrangerla, reati e assoluzione, leggi del guardiano e del boss, clausole | `leggi` in `generali`, `clausole`; `contraria`, `leggi` e la mira `reo` in `nemici`, `perReato` in `azioniNemici` |
 | Pozzo: quanto dà un desiderio, quanto pesa e quanti debiti si possono avere, quanto perde un colpo che attraversa a ogni bersaglio, quanto rallenta e quanto scotta | `moneta` nella regione, `perfora` nelle azioni, `debuff` in `generali` |
 | Giardino e Pozzo: quanto danno ignora un nemico con il guscio, con quanta vita in cambio e in quali metà | `guscio` in `generali`, `gusciMete` nella regione |
-| Giardino e Pozzo: ordine delle immunità nella prima metà, quanto danno serve a un link e quanto rinforza, quanta vita e quanto attacco ha chi viene preso e con quanta vita torna, chi richiama | `immunita`, `link` e `presi` in `generali`, `regoleMete` nella regione, `prende`, `leonesse` e `richiama…` in `azioniNemici` |
+| Giardino e Pozzo: ordine delle immunità nella prima metà, quanto danno serve a un link e quanto rinforza e brucia, quanta vita e quanto attacco ha chi viene preso e con quanta vita torna, chi richiama | `immunita`, `link` e `presi` in `generali`, `regoleMete` nella regione, `prende`, `leonesse` e `richiama…` in `azioniNemici` |
 | Morale: quanto danno fa in meno chi resta quando un compagno cade, per quanti turni e il massimo | `morale` in `generali` |
 | Effetti dei critici: Ferita, Eco e Struccante, e prima di quali piani c'è il camerino | `effettiCritici`; `camerino` in `regioni` |
 | Valori dei buff, dei buff rari e dei potenziamenti | `buff` |

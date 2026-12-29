@@ -83,11 +83,12 @@ const DATI = {
     // Chi ha "rinasce": se una mossa lo lascia vivo sotto questa parte di vita, si cura fino ad "a"
     rinascita: { sotto: 0.2, a: 0.4 },
     // Dove i piani hanno due metà ("regoleMete" in "regioni"). immuni: ogni nemico non sente un tipo di colpo, che a ogni round passa al prossimo di "giro"; fisico è di chi non ha un elemento.
-    // link: ogni volta che un nemico perde "parte" della sua vita, tutti gli altri prendono questo attacco e questa difesa, al massimo "massimo" volte. La difesa così non supera "tetto". Vale anche tra chi ha "link", in ogni metà
+    // link: ogni volta che un nemico perde "parte" della sua vita, tutti gli altri prendono questo attacco e questa difesa, al massimo "massimo" volte. La difesa così non supera "tetto". Vale anche tra chi ha "link", in ogni metà.
+    // scotta: per ogni link dato, quanti turni di bruciatura (vedi debuff) prende chi ha attaccato, al massimo "scottaMassimo" in tutto
     immunita: { giro: ['fisico', 'fuoco', 'acqua', 'fulmine', 'natura'] },
     // guscio: dove la regione dice in quali metà ("gusciMete"), un nemico ignora questa parte di ogni danno, tranne quello delle reazioni. vita: in cambio, quanta vita e quanto scudo ha rispetto al solito. Non nei Sotterranei, dove si va con una squadra sola
     guscio: { ignora: 0.8, vita: 0.5 },
-    link: { parte: 0.25, attacco: 0.05, difesa: 0.05, massimo: 10, tetto: 0.85 },
+    link: { parte: 0.25, attacco: 0.05, difesa: 0.05, massimo: 10, tetto: 0.85, scotta: 1, scottaMassimo: 9 },
     // Chi viene preso da un boss passa tra i nemici finché non lo si batte. vita e attacco: parti di quelli di chi lo prende. torna: con quanta della sua vita rientra. restano: quanti devono restare liberi
     presi: { vita: 0.05, attacco: 0.6, torna: 0.5, restano: 2 },
     // Ogni ritardo che un nemico subisce gli dà un livello di tenacia, fino a "massimo", e a ogni suo turno ne perde uno: per ogni livello del prossimo ritardo vale solo la parte "resta"
@@ -389,11 +390,11 @@ const DATI = {
                  schema: ['balzo'] },
     rovo:      { vita: 160000, attacco: 1390, velocita: 100, difesa: 0.3, resiste: { acqua: 0.5, fulmine: -0.5 }, mira: 'caso', colore: '#5a7a34', cupola: 66000, riverbero: 0.15,
                  schema: ['attacco', 'spine'] },
-    pupazzo:   { vita: 116000, attacco: 1300, velocita: 90, difesa: 0.6, resiste: { acqua: 0.25, fuoco: -0.5 }, mira: 'caso', colore: '#7f9fb8', cupola: 60000, riverbero: 0.15,
+    pupazzo:   { vita: 209000, attacco: 1880, velocita: 90, difesa: 0.6, resiste: { acqua: 0.25, fuoco: -0.5 }, mira: 'caso', colore: '#7f9fb8', cupola: 60000, riverbero: 0.15,
                  schema: ['pallaNeve', 'attacco'] },
-    ghiacciolo: { vita: 118000, attacco: 1130, velocita: 105, resiste: { fulmine: 0.5, natura: 0.5, acqua: -0.5 }, mira: 'healer', colore: '#4f8fc0', cupola: 81000, riverbero: 0.15,
+    ghiacciolo: { vita: 212000, attacco: 1640, velocita: 105, resiste: { fulmine: 0.5, natura: 0.5, acqua: -0.5 }, mira: 'healer', colore: '#4f8fc0', cupola: 81000, riverbero: 0.15,
                  schema: ['attacco', 'grandine'] },
-    lupo:      { vita: 134000, attacco: 1410, velocita: 115, difesa: 0.3, resiste: { acqua: 0.5, natura: -0.5 }, mira: 'ferito', colore: '#5f6f8f', cupola: 76000, riverbero: 0.15,
+    lupo:      { vita: 241000, attacco: 2040, velocita: 115, difesa: 0.3, resiste: { acqua: 0.5, natura: -0.5 }, mira: 'ferito', colore: '#5f6f8f', cupola: 76000, riverbero: 0.15,
                  schema: ['attacco'] },
     spaventapasseri: { vita: 1872000, attacco: 2440, velocita: 112, difesa: 0.6, resiste: { natura: 0.25, fuoco: -0.5 }, mira: 'caso', colore: '#a8742c', cupola: 182000, riverbero: 0.15, rinasce: 'una', link: true, barre: 2,
                  schema: ['mazzata', 'prende', 'evocaVespa', 'spine'], atti: [['mazzata', 'prende', 'evocaVespa', 'spine'], ['leonesse', 'mazzata', 'carica', 'falciata', 'prende']], capo: true },
@@ -1518,10 +1519,10 @@ const DATI = {
       giudice:     { vita: 4.8, danno: 0.32, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.55 }, gilda: { vita: 1.42, danno: 1.02, senza: { vita: 1.2, danno: 0.47 } } },
       spaventapasseri: { vita: 1.6, danno: 0.52, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.7 }, gilda: { vita: 1.56, danno: 1, senza: { vita: 1.63, danno: 0.73 } } },
       orso:        { vita: 1.4, danno: 0.41, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.7 }, gilda: { vita: 1.52, danno: 0.86, senza: { vita: 1.36, danno: 0.75 } } },
-      giardiniera: { vita: 6, danno: 0.31, nodi: { vita: 0.8, danno: 1.6 }, tratti: { vita: 1.1, danno: 1.2 }, gilda: { vita: 2.05, danno: 1.35, senza: { vita: 1.18, danno: 0.78 } } },
+      giardiniera: { vita: 6, danno: 0.3, nodi: { vita: 0.8, danno: 1.6 }, tratti: { vita: 1.1, danno: 1.2 }, gilda: { vita: 1.95, danno: 1.25, senza: { vita: 1.18, danno: 0.8 } } },
       verricello:  { vita: 1.35, danno: 0.36, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.7 }, gilda: { vita: 2.52, danno: 0.97, senza: { vita: 1.63, danno: 0.75 } } },
       riflesso:    { vita: 1.5, danno: 0.39, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.7 }, gilda: { vita: 1.73, danno: 0.9, senza: { vita: 1.7, danno: 0.74 } } },
-      custode:     { vita: 1.55, danno: 0.315, nodi: { vita: 0.8, danno: 1.6 }, tratti: { vita: 1.1, danno: 1.2 }, gilda: { vita: 2.68, danno: 1.36, senza: { vita: 1.53, danno: 0.68 } } },
+      custode:     { vita: 1.55, danno: 0.315, nodi: { vita: 0.8, danno: 1.6 }, tratti: { vita: 1.1, danno: 1.2 }, gilda: { vita: 2.68, danno: 1.27, senza: { vita: 1.53, danno: 0.64 } } },
     },
   },
 
@@ -4844,8 +4845,21 @@ function creaRegole(DATI) {
     const quota = b.pvMax * G.link.parte, tolto = (b.tolto || 0) + perso, volte = Math.floor(tolto / quota + EPS);
     b.tolto = tolto - volte * quota;
     const saliti = volte ? altri.filter(n => (n.legame || 0) < G.link.massimo) : [];
-    if (saliti.length) ev.push({ tipo: 'link', id: b.id, bersagli: saliti.map(n => n.id) });
+    if (saliti.length) ev.push({ tipo: 'link', id: b.id, bersagli: saliti.map(n => n.id), dati: saliti.reduce((t, n) => t + Math.min(volte, G.link.massimo - (n.legame || 0)), 0) });
     for (const n of saliti) cambia(ev, n, { legame: Math.min(G.link.massimo, (n.legame || 0) + volte) });
+  }
+  // I link dati da questo punto in poi li ha dati "chi", se non sono già di qualcun altro
+  function firma(ev, da, chi) {
+    for (const x of ev.slice(da)) if (x.tipo === 'link') x.da ??= chi.map(e => e.id);
+  }
+  // Ogni link dato brucia chi ha attaccato: vale dalla sua prossima mossa, quindi si conta a turno finito. Braci, spore, parate e riflessi non sono attacchi
+  function scottaLink(s, ev) {
+    if (!vivi(s.nemici).length) return ev;
+    for (const e of vivi(s.eroi)) {
+      const dati = ev.reduce((t, x) => t + (x.tipo === 'link' && x.da?.includes(e.id) ? x.dati : 0), 0), scotta = Math.min(G.link.scottaMassimo, e.scotta + dati * G.link.scotta);
+      if (scotta > e.scotta) cambia(ev, e, { scotta }, 'debuff', { scotta: scotta - e.scotta, link: true });
+    }
+    return ev;
   }
 
   function infliggi(s, b, danno, ev, { passa = false, sotto = false, ...extra } = {}) {
@@ -5046,6 +5060,7 @@ function creaRegole(DATI) {
   }
   // Dopo i colpi della mossa
   function reagiscono(s, ev, eroe, reazioni) {
+    const da = ev.length;
     for (const { id, doppia, risonanza, colpi, turni, cura: parte } of reazioni) {
       Object.assign(s, { risonanza, ultimaReazione: id });
       ev.push({ tipo: 'reazione', reazione: id, id: eroe.id, bersagli: colpi.map(c => c.n.id), doppia, risonanza });
@@ -5060,6 +5075,7 @@ function creaRegole(DATI) {
       if (ha(s, 'conduttore')) cambiaEnergiaPropria(s, ev, eroe, valore(s, 'conduttore').energia);
       if (ha(s, 'crescendo') && risonanza === RISONANZA.massimo) cambiaPunti(s, ev, valore(s, 'crescendo').punti);
     }
+    firma(ev, da, [eroe]);
     for (const { su } of reazioni) tuona(s, ev, eroe, su);   // alla fine: le sue reazioni cambiano la Risonanza
   }
   const valoriReazione = id => { const k = REAZIONI[id]; return { ...k, percento: Math.round((k.molt || k.cura || k.difesa) * 100) }; };
@@ -5201,6 +5217,7 @@ function creaRegole(DATI) {
   }
   function colpoEroe(s, eroe, b, danno, ev, incendia = false, sicuro = false, idSkill = null) {   // sicuro: è un critico di certo. idSkill: solo per le mosse. Dice se è stato un critico
     if (nonSente(b, eroe)) danno = 0;
+    const da = ev.length;
     const critico = casuale(s) < probCritico(s, eroe, b) || sicuro, molt = moltCritico(s, eroe, b);   // prima del colpo, che può marchiare
     if (incendia || (critico && ha(s, 'incendio'))) cambia(ev, b, { fuoco: G.fuocoDurata });
     if (critico && ha(s, 'criticoEnergia')) cambiaEnergia(s, ev, valore(s, 'criticoEnergia').energia);
@@ -5214,6 +5231,7 @@ function creaRegole(DATI) {
       effettoCritico(s, ev, eroe, b, danno * molt, b.faseDue === faseDue && b.barra === barra);
     }
     if (ha(s, 'colpoDiScena') && pv - b.pv >= b.pvMax * valore(s, 'colpoDiScena').parte - EPS) applaudi(s, valore(s, 'colpoDiScena').favore);
+    firma(ev, da, eroe ? [eroe] : coppia(s));
     return critico;
   }
 
@@ -5241,6 +5259,7 @@ function creaRegole(DATI) {
   // Quelli della spalla: la risposta a chi colpisce il compagno e i colpi della sua ulti. Con Agguato sono critici sicuri
   const dannoFuoriTurno = (s, e, molt) => e.attacco * molt * conArma(e, 'piuFuori') * tifo(s) * grinta(e) * (s.leggi && !s.leggi.infranta && ha(s, 'scorta') ? 1 + valore(s, 'scorta').bonus : 1);
   function attaccaFuoriTurno(s, ev, e, b, molt, risposta) {
+    const da = ev.length;
     ev.push({ tipo: 'risposta', id: e.id, risposta, bersagli: [b.id] });
     const danno = dannoFuoriTurno(s, e, molt), sicuro = e.agguato > 0, altri = vivi(s.nemici).filter(n => n !== b), { faseDue } = b;
     if (sicuro) cambia(ev, e, { agguato: e.agguato - 1 });
@@ -5249,6 +5268,7 @@ function creaRegole(DATI) {
       cambiaEnergiaPropria(s, ev, e, nodo(s, 'ribalta', 'energia', 0));
     }
     if (ha(s, 'lameLarghe')) for (const n of altri) infliggi(s, n, danno * valore(s, 'lameLarghe').molt, ev);
+    firma(ev, da, [e]);
     if (ha(s, 'tempismo')) cambiaEnergia(s, ev, valore(s, 'tempismo').energia);
     if (ha(s, 'quinta')) strucca(ev, piuTruccato(s), valore(s, 'quinta').strati);
     if (haNodo(s, 'difesaUfficio') && reo(s).reati) cambia(ev, reo(s), { reati: reo(s).reati - D.nodi.difesaUfficio.reati });
@@ -5645,6 +5665,7 @@ function creaRegole(DATI) {
     eroe.ultima = idSkill;
     if (rotte.length) condanna(s, ev, [eroe], rotte);
     restituisce(s, ev, prima, [eroe]);
+    firma(ev, 0, [eroe]);
     scotta(s, ev, [eroe]);
     fineTurno(s, eroe, ev, forte(k));
     if (k.molt && nodo(s, 'tiroFurtivo', 'mossa', null) !== idSkill) contrattacca(s, ev, bersagli, [eroe]);
@@ -5695,6 +5716,7 @@ function creaRegole(DATI) {
     if (k.combinata) s.allineati = false;
     if (rotte.length) condanna(s, ev, coppia(s), rotte);
     restituisce(s, ev, prima, coppia(s));
+    firma(ev, 0, coppia(s));
     scotta(s, ev, coppia(s));
     dopoUlti(s, ev, forte(k), ha(s, 'ultiTotale') ? null : bersagli);
     if (k.molt) contrattacca(s, ev, bersagli, coppia(s));
@@ -5778,6 +5800,7 @@ function creaRegole(DATI) {
     applaudi(s, F.ultiPropria);
     if (rotte.length) condanna(s, ev, [eroe], rotte);
     restituisce(s, ev, prima, [eroe]);
+    firma(ev, 0, [eroe]);
     scotta(s, ev, [eroe]);
     dopoUlti(s, ev, forte(k));
     if (k.molt || k.conto) contrattacca(s, ev, bersagli, [eroe]);
@@ -7346,6 +7369,7 @@ function creaRegole(DATI) {
     }
   }
 
+  const conScotta = f => (s, ...altro) => { const ev = f(s, ...altro); return ev && scottaLink(s, ev); };
   return { ferisci: infliggi, dannoNemico, rinasceAncora, spinta, infrante, vietata, leggiProssime, condannaPrevista, valoriLeggi, serieAssolta, clausoleAperte, clausoleRun, cambiaClausola, valoriClausola, oroClausole,
            versoLivello, MATERIALI, numeroProva, provaAperta, livelloEroe, livelloSkill, massimoEroi, massimoSkill, prossimoLivelloEroe, prossimoLivelloSkill, alzaEroe, alzaSkill, materialiPiano, piuSkill, piuMosse,
            inNegozio, bloccoSovratempra, sovratempra, valoriSovratempra, bloccoVotiva, votiva, valoriVotiva, ricarica,
@@ -7354,7 +7378,7 @@ function creaRegole(DATI) {
            iniziaGilda, dellaGilda, gildaAperta, costruisciGilda, arruola, iniziaSeconda, iniziaSaggio, tuttaLaGilda, dati: D, colpitiCon, reazioniPreviste, valoriReazione,
            regioneOndate, iniziaOndate, bottino, aumentoOndata, minibossOndata, inFondo, rilancioOndata, rilancia, esciOndate, iniziaRun, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, qualeTesto, valoriNodo, unici, uniciDi, uniciPresi,
            fila, pianiDi, pianiRun, pianoAttuale, difesa, intervallo, suUno, radunati, passante, nellaGilda, prezzoGilda, iniziaSfida, mete, stagioneDi, scambiaMete, entraMeta, conMete, mancaGilda, tutti, tocca, monetaDi, desidera, bloccoDesiderio, desiderioAutomatico, chiPaga, resaDesiderio: resa, conDebiti, regioneAperta, regioniAperte, regioniProssime,
-           nuovaRun, stradeAperte, scegliStrada, oroTrovato, categoriaDi, riposa, potenziabili, intesaMassima, avanza, risolviParata, caricaPropria, posizioneParata, esitoParata, parataAutomatica, valoriParata, parante, esegui, lanciaUlti, bloccoUlti, ultiDi, ultiScelta, ultiPer, ultiAperteDi, propriaDi, scegliPropria, ultiAperte, scegliUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, barraTurni, intenzione, blocco,
+           nuovaRun, stradeAperte, scegliStrada, oroTrovato, categoriaDi, riposa, potenziabili, intesaMassima, avanza: conScotta(avanza), risolviParata: conScotta(risolviParata), caricaPropria, posizioneParata, esitoParata, parataAutomatica, valoriParata, parante, esegui: conScotta(esegui), lanciaUlti: conScotta(lanciaUlti), bloccoUlti, ultiDi, ultiScelta, ultiPer, ultiAperteDi, propriaDi, scegliPropria, ultiAperte, scegliUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, barraTurni, intenzione, blocco,
            gruppo,
            restituisceOra: n => !!rendeOra(n), coperte, vitaNascosta, giraCarta, cartaAutomatica, ritornoPrevisto, bersagliValidi, colpisceTutti, dannoPrevisto, spostamentiPrevisti, rimbalzo, riverberoPrevisto, rovente, puntiMassimi, conPubblico, annoia, round, furia, roundTotali,
            valoriSkill, valoriPassiva, valoriUlti, valoriBuff, fuocoDanno, valoriBraci, braciDopo, dannoBraci, dannoBruciando, unita, vivi };

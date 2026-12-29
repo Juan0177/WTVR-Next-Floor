@@ -984,14 +984,14 @@ class Partita {
   // Rallentati e scottati. Una cura toglie tutto
   ev_debuff(ev) {
     const b = this.attore(ev.id), c = ASPETTO.colori, stati = [['lento', c.scudo], ['scotta', c.marchio]].filter(([k]) => ev[k]), nome = k => this.t('grafica.pozzo.preso' + k[0].toUpperCase() + k.slice(1));
-    this.dico(() => ev.via ? this.t('grafica.pozzo.via', { chi: this.nome(ev.id) }) : this.t('grafica.pozzo.turni', { chi: this.nome(ev.id), stato: stati.map(([k]) => nome(k).toLowerCase()).join(', '), turni: Math.max(...stati.map(([k]) => ev.cambi[k])) }));
+    this.dico(() => ev.via ? this.t('grafica.pozzo.via', { chi: this.nome(ev.id) }) : ev.link ? this.t('grafica.presi.brucia', { chi: this.nome(ev.id), turni: ev.cambi.scotta }) : this.t('grafica.pozzo.turni', { chi: this.nome(ev.id), stato: stati.map(([k]) => nome(k).toLowerCase()).join(', '), turni: Math.max(...stati.map(([k]) => ev.cambi[k])) }));
     if (!ev.via) {
       if (ev.scotta) this.stanza.effetto('fiammella', b.x, b.y - 18);
       if (ev.lento) this.stanza.regia.onda(b.x, b.y, 34, C.acqua, { dura: 480 });
       this.pannello.numero(b, nome(stati[0][0]), stati[0][1], false, 24);   // sotto al numero del colpo, che sta ancora salendo
     }
     this.pannello.disegna();
-    return this.stanza.pausa(D.tempi.stato * (ev.via ? 1 : 2));
+    return this.stanza.pausa(D.tempi.stato * (ev.via || ev.link ? 1 : 2));
   }
   // Immunità, link, e chi viene preso da un boss
   ev_immune(ev) {
