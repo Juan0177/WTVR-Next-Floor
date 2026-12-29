@@ -720,22 +720,22 @@ class Borgo extends Phaser.Scene {
     const F = this.formato, B = this.misure, c = this.comandi, C = ASPETTO.colori, p = this.partita, S = p.schermate, g = c.fondo;
     c.ripulisci(0, 0, F.largo);
     if (B.pannello) { const [x, y, l, a] = B.pannello; g.fillStyle(C.spento); g.fillRect(x, y, l, a); g.fillStyle(C.bordo); g.fillRect(x, y, l, 2); }
-    const [oro, essenza] = [p.progressi.oro, p.progressi.essenza].map(n => p.breve(n)), lo = c.larga(oro), le = c.larga(essenza);
-    c.scheda(4, 4, lo + le + 56, 26, C.fondo, C.bordo);
-    c.icona(11, 11, 'oro'); c.testo(27, 13, oro, C.oro);
-    c.icona(37 + lo, 11, 'essenza'); c.testo(52 + lo, 13, essenza, C.essenza);
-    const menu = this.t('menu'), l = c.larga(menu) + 24;
+    const menu = this.t('menu'), l = c.larga(menu) + 24, tasti = l + (document.fullscreenEnabled ? 84 : 44);
+    // Quelle che servono dove si è, su più righe se arriverebbero ai pulsanti. Cartello e lapide vengono sotto
+    const valute = c.righeValute(Valute.posto(this.nome, p.progressi), F.largo - tasti - 28), alte = valute.length ? 26 + (valute.length - 1) * PASSO_VALUTE.riga : 0, sotto = Math.max(42, 4 + alte + 6);
+    if (alte) c.scheda(4, 4, Math.max(...valute.map(r => r.largo)) + 16, alte, C.fondo, C.bordo);
+    c.valute(12, 11, valute);
     c.bottone(F.largo - l - 4, 4, l, 30, menu, () => { if (!this.bloccato) S.vai('menu'); }, { tasto: 'menu' });
     c.bottone(F.largo - l - 44, 4, 36, 30, TESTI[p.lingua].sigla, () => p.cambiaLingua());
     if (document.fullscreenEnabled) c.bottone(F.largo - l - 84, 4, 36, 30, '', schermoIntero, { icona: 'schermo' });
     if (this.cartello) {
       const nome = this.t('luoghi.' + this.nome), w = c.larga(nome) + 28, x = Math.floor((F.largo - w) / 2);
-      c.scheda(x, 42, w, 26, C.scheda, C.bordoVivo, g, 2);
-      c.centrata(x, 50, w, nome, C.oro);
+      c.scheda(x, sotto, w, 26, C.scheda, C.bordoVivo, g, 2);
+      c.centrata(x, sotto + 8, w, nome, C.oro);
     } else if (this.lapide && !this.dialogo) {   // davanti a una tomba aperta: di chi è, e a chi servono le sue lacrime
       const righe = [[p.nomeCapo(this.lapide), C.oro], [S.serve(this.lapide), C.lacrima]].filter(([testo]) => testo), w = Math.max(...righe.map(([testo]) => c.larga(testo))) + 28, x = Math.floor((F.largo - w) / 2);
-      c.scheda(x, 42, w, 10 + righe.length * 16, C.scheda, C.bordo, g, 2);
-      righe.forEach(([testo, colore], i) => c.centrata(x, 50 + i * 16, w, testo, colore));
+      c.scheda(x, sotto, w, 10 + righe.length * 16, C.scheda, C.bordo, g, 2);
+      righe.forEach(([testo, colore], i) => c.centrata(x, sotto + 8 + i * 16, w, testo, colore));
     }
     if (!this.croceVisibile || (this.dialogo && !B.pannello)) return;
     const [cx, cy, b] = B.croce, m = Math.floor(b / 2), verso = this.croce?.verso;

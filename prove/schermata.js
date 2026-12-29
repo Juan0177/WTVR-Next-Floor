@@ -4,8 +4,8 @@ const { DATI, TESTI, traduci, creaRegole } = require('./carica')(), leggi = f =>
 const ASPETTO = require('../grafica/aspetto.js'), avanza = JSON.parse(leggi('lib/carattere.json'));
 new Function('TESTI', leggi('testi.js'))(TESTI);
 const Phaser = { Scene: class {}, Display: { Color: { HexStringToColor: () => ({ color: 0 }) } } };
-const { Schermate, Foglio, Partita, R } = new Function('ASPETTO', 'DATI', 'TESTI', 'traduci', 'creaRegole', 'Phaser', 'Effetti', 'location', 'Vestiti', 'aspettoDi',
-  ['mattoni.js', 'glossario.js', 'partita.js', 'schermate.js', 'scheda.js', 'resoconto.js', 'negozio.js', 'buff.js', 'gilda.js', 'schieramento.js', 'casa.js'].map(leggi).join('\n') + '; return { Schermate, Foglio, Partita, R };')(ASPETTO, DATI, TESTI, traduci, creaRegole, Phaser, { tocco: f => f(), fai() {} }, { search: '' }, { pezzo: () => null, prova: () => null }, id => ASPETTO.unita[id]);
+const { Schermate, Foglio, Partita, R, Valute } = new Function('ASPETTO', 'DATI', 'TESTI', 'traduci', 'creaRegole', 'Phaser', 'Effetti', 'location', 'Vestiti', 'aspettoDi',
+  ['mattoni.js', 'valute.js', 'glossario.js', 'partita.js', 'schermate.js', 'scheda.js', 'resoconto.js', 'negozio.js', 'buff.js', 'gilda.js', 'schieramento.js', 'casa.js'].map(leggi).join('\n') + '; return { Schermate, Foglio, Partita, R, Valute };')(ASPETTO, DATI, TESTI, traduci, creaRegole, Phaser, { tocco: f => f(), fai() {} }, { search: '' }, { pezzo: () => null, prova: () => null }, id => ASPETTO.unita[id]);
 
 // Phaser che non disegna, e un foglio che segna dove finisce ogni pezzo
 const finto = type => new Proxy({ type }, { get: (o, k, io) => o[k] ?? (() => io) });
@@ -31,4 +31,4 @@ function schermata(lingua, largo, alto, disegna, nomi = {}, tocca = true) {
 }
 const dentro = (q, r) => q.x >= r.x && q.x + q.l <= r.x + r.l && q.y >= r.y && q.y + q.a <= r.y + r.a;
 
-module.exports = { ASPETTO, DATI, TESTI, R, Partita, schermata, dentro };
+module.exports = { ASPETTO, DATI, TESTI, R, Partita, Valute, schermata, dentro };
