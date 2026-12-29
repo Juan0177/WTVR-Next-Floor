@@ -323,7 +323,7 @@ class Pannello extends Mattoni {
 
   // Tre disposizioni: larga (in due), bassa (in tre in orizzontale, in quattro in verticale, in cinque) e stretta (le altre)
   disegnaEroe(u, x, y, l, a) {
-    const p = this.partita, C = ASPETTO.colori, attivo = p.diTurno === u.id, parte = u.pv / u.pvMax, rischia = u.pv > 0 && !p.nascosta && p.inPericolo.has(u.id), nascosta = p.nascosta && u.pv > 0;
+    const p = this.partita, C = ASPETTO.colori, attivo = p.diTurno === u.id, parte = u.pv / u.pvMax, rischia = u.pv > 0 && !p.vitaNascosta(u.id) && p.inPericolo.has(u.id), nascosta = p.vitaNascosta(u.id) && u.pv > 0;
     const aiuto = p.aiuti().get(u.id), bassa = a < 30, stretta = l < 140 && !bassa, piccola = bassa || stretta;
     const bordo = aiuto?.mirabile && this.pulsa ? C.bene : rischia && this.pulsa ? C.male : attivo ? C.bordoVivo : C.bordo;
     this.scheda(x, y, l, a, u.pv > 0 ? C.scheda : C.spento, bordo, this.fondo, rischia || aiuto?.mirabile ? 2 : 1);
@@ -636,7 +636,7 @@ class Pannello extends Mattoni {
     presi.push(posto);
     const x = posto[0] - cx, y = posto[1] - cy, sotto = -alta - 27 - BARRA_NEMICO;
     if (sotto - (y + h) > 4) { g.fillStyle(C.bordo); g.fillRect(Math.max(x + 4, Math.min(x + l - 6, 0)), y + h, 2, sotto - y - h); }   // filo che lo lega al nemico
-    const cade = i.cade && !p.nascosta;
+    const cade = i.cade && (i.tutti ? !p.nascosti.length : !p.vitaNascosta(i.bersaglio));
     this.scheda(x, y, l, h, C.scheda, cade ? C.male : C.bordo, g, cade ? 2 : 1);
     const icona = i.tipo === 'scalda' || i.sfoga ? 'calore' : i.tipo === 'colpo' ? aspettoDi(n.tipo).icona || aspettoDi(n.tipo).modo : i.tipo === 'cura' ? 'cura' : i.tipo === 'carica' ? 'carica' : i.tipo === 'acclama' ? 'pubblico' : i.tipo === 'sfida' ? 'sfida' : i.tipo === 'posa' ? 'posa' : i.tipo === 'riscrive' ? 'legge' : i.tipo === 'ozia' ? (i.regala ? 'punto' : 'cura') : i.tipo === 'salda' ? (i.cupola ? 'cupola' : 'vetro') : 'altro';
     pezzi.add(this.scena.add.image(x + 5, y + Math.floor(h / 2) - 6, ASPETTO.icone.foglio, ASPETTO.icone.nomi.indexOf(icona)).setOrigin(0));
