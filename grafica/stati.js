@@ -8,7 +8,7 @@ const Stati = {
       ['difesa', difesa > 0, percento(difesa)], ['resisteFuoco', fuoco > 0, percento(fuoco)], ['temeFuoco', fuoco < 0, percento(fuoco)], ['tenace', ritardo > 0, percento(ritardo)],
       ['marchiato', u.marchiato, piu(u.marchiato)], ['sbilanciato', u.sbilanciato, piu(u.sbilanciato)], ['fuoco', u.fuoco, u.fuoco], ['braci', u.braci, u.braci],
       ['incandescente', rovente, ''], ['calore', u.calore && !rovente, u.calore], ['vetro', u.lastre, u.lastre], ['cupola', u.scudo, u.scudo], ['esposto', u.esposto, ''], ['posa', u.posa, ''],
-      ['ferita', u.ferita, u.ferita], ['maledetto', u.maledetto, u.maledetto], ['carico', u.inCarica, ''], ['barra', barre, `${u.barra}/${barre}`], ['fase2', u.faseDue && !barre, ''],
+      ['ferita', u.ferita, u.ferita], ['maledetto', u.maledetto, u.maledetto], ['carico', u.inCarica, ''], ['barra', barre, `${u.barra}/${barre}`], ['fase2', furioso(u) && !barre, ''],
       ['rinasce', rinasce, Math.round(D.generali.rinascita.sotto * 100) + '%'], ['dirige', rubaTurni, ''],
       ['scorta', riduzioneConEvocati && [...vista.values()].some(v => v.evocato && v.pv > 0), 'x' + riduzioneConEvocati],
       ...['fuoco', 'acqua', 'fulmine', 'natura'].map(e => ['traccia' + e[0].toUpperCase() + e.slice(1), u.traccia === e, '']),   // solo con la squadra della gilda, come quelli qui sotto

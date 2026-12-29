@@ -33,7 +33,7 @@ class Attore {
     this.sprite.on('animationcomplete', a => { if (this.vivo && !a.key.endsWith('-fermo')) this.anima('fermo'); });
     this.anima('fermo');
     this.tingi();
-    if (u.faseDue) this.infuriato();
+    if (furioso(u)) this.infuriato();
     if (u.pv <= 0) this.muori(true);
   }
   get x() { return this.sprite.x; }
@@ -57,7 +57,7 @@ class Attore {
   }
   infuriato() {
     const { inverno } = this.a;
-    if (inverno) { this.tipo = inverno; this.a = aspettoDi(inverno); this.poggia(); this.anima('fermo'); }
+    if (inverno) { this.tipo = inverno; this.a = aspettoDi(inverno); this.poggia(); return this.anima('fermo'); }
     this.furioso = true; this.luce.soloAlBuio = false; this.luce.tinta = 'rossa'; this.luce.raggi = ASPETTO.luci.infuriato;
   }
   // Chi accumula calore fa luce: più forte quando è al massimo

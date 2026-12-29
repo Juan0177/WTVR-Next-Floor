@@ -1,5 +1,6 @@
 /* MATTONI: scritte, riquadri, icone e barre con cui si disegnano il pannello dello scontro e le schermate. */
 const inScena = u => (u.faseDue && aspettoDi(u.tipo).inverno) || u.tipo;             // chi cambia stagione ha un altro sprite
+const furioso = u => !!u.faseDue && inScena(u) === u.tipo;                            // e non è infuriato: è solo un'altra stagione
 const CORPO = 16;                             // misura nominale del carattere una volta diventato immagine
 
 // Il browser lo concede solo al rilascio del dito. Su iPhone non esiste: lì il tasto non compare

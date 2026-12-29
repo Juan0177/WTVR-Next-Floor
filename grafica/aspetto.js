@@ -123,11 +123,11 @@ const ASPETTO = {
     pupazzo:   { ...SEGNAPOSTO, foglio: 'segnaposto/pupazzo.png',   modo: 'tiro', bocca: [38, 23], proiettile: 'globo', tinta: 0xffffff, testa: [12, 3, 20, 20] },
     ghiacciolo: { ...SEGNAPOSTO, foglio: 'segnaposto/ghiacciolo.png', modo: 'tiro', bocca: [42, 24], proiettile: 'globo', tinta: 0x9fd8ff, testa: [14, 8, 20, 20] },
     lupo:      { ...SEGNAPOSTO, foglio: 'segnaposto/lupo.png',      modo: 'mischia', testa: [25, 10, 20, 20], fianco: 22 },
-    spaventapasseri: { ...SEGNAPOSTO, foglio: 'segnaposto/spaventapasseri.png', modo: 'mischia', largo: 98, alto: 98, piedi: [46, 83], testa: [36, 10, 24, 24], fianco: 32 },
-    orso:      { ...SEGNAPOSTO, foglio: 'segnaposto/orso.png',      modo: 'mischia', largo: 98, alto: 98, piedi: [44, 80], testa: [46, 12, 24, 24], fianco: 34 },
+    spaventapasseri: { ...SEGNAPOSTO, foglio: 'segnaposto/spaventapasseri.png', modo: 'mischia', largo: 98, alto: 98, piedi: [46, 83], testa: [37, 14, 24, 24], fianco: 32 },
+    orso:      { ...SEGNAPOSTO, foglio: 'segnaposto/orso.png',      modo: 'mischia', largo: 98, alto: 98, piedi: [44, 80], testa: [48, 10, 24, 24], fianco: 34 },
     // inverno: come si vede nella metà fredda, o nella seconda fase
-    giardiniera: { ...SEGNAPOSTO, foglio: 'segnaposto/giardiniera.png', modo: 'mischia', largo: 132, alto: 132, piedi: [54, 105], testa: [44, 24, 24, 24], fianco: 36, inverno: 'giardinieraInverno' },
-    giardinieraInverno: { ...SEGNAPOSTO, foglio: 'segnaposto/giardiniera-inverno.png', modo: 'mischia', largo: 132, alto: 132, piedi: [54, 105], testa: [44, 24, 24, 24], fianco: 36 },
+    giardiniera: { ...SEGNAPOSTO, foglio: 'segnaposto/giardiniera.png', modo: 'mischia', largo: 132, alto: 132, piedi: [54, 105], testa: [46, 28, 24, 24], fianco: 36, inverno: 'giardinieraInverno' },
+    giardinieraInverno: { ...SEGNAPOSTO, foglio: 'segnaposto/giardiniera-inverno.png', modo: 'mischia', largo: 132, alto: 132, piedi: [54, 105], testa: [46, 28, 24, 24], fianco: 36 },
 
     // Il branco dei Sotterranei
     randagio:  { ...SEGNAPOSTO, foglio: 'segnaposto/randagio.png',  modo: 'mischia', testa: [22, 13, 20, 20], fianco: 21 },

@@ -677,7 +677,7 @@ class Partita {
   riparte(ev, testo) {
     const b = this.attore(ev.id);
     this.dico(() => this.t(testo, { chi: this.nome(ev.id) }));
-    if (this.vista.get(ev.id).faseDue) b.infuriato();
+    if (furioso(this.vista.get(ev.id))) b.infuriato();
     this.stanza.luci.lampo(b.x, b.petto.y, ASPETTO.luci.ulti, 'rossa', 900);
     this.stanza.effetto('onda', b.x, b.y);
     this.stanza.scossa(8);
