@@ -3,19 +3,19 @@ const test = require('node:test'), assert = require('node:assert/strict'), fs = 
 const { ASPETTO, TESTI, R, Partita } = require('./schermata'), leggi = f => fs.readFileSync(path.join(__dirname, '../grafica', f), 'utf8');
 const D = R.dati, LINGUE = Object.keys(TESTI), avanza = new Map(JSON.parse(leggi('lib/carattere.json'))), mossaDi = id => D.skill[id] || D.ulti[id];
 const larga = testo => [...testo].reduce((t, l) => t + (avanza.get(l.charCodeAt(0)) || 0), 0), niente = () => {};
-const { Pannello, Legenda, Stati, postiScontro, ETICHETTE, TASTI_SCONTRO, SEGNI_SCHEDA, POSTI } = new Function('ASPETTO', 'DATI', 'D', 'R', 'TESTI', 'mossaDi', 'segno', 'Controller', 'document', 'aspettoDi', 'Effetti',
-  ['mattoni.js', 'stati.js', 'glossario.js', 'legenda.js'].map(leggi).join('\n') + require('./pannello') + '; return { Pannello, Legenda, Stati, postiScontro, ETICHETTE, TASTI_SCONTRO, SEGNI_SCHEDA, POSTI };')(
+const { Pannello, Legenda, Stati, postiScontro, ETICHETTE, TASTI_SCONTRO, SEGNI_SCHEDA, POSTI, Totale } = new Function('ASPETTO', 'DATI', 'D', 'R', 'TESTI', 'mossaDi', 'segno', 'Controller', 'document', 'aspettoDi', 'Effetti',
+  ['mattoni.js', 'stati.js', 'glossario.js', 'legenda.js'].map(leggi).join('\n') + require('./pannello') + '; return { Pannello, Legenda, Stati, postiScontro, ETICHETTE, TASTI_SCONTRO, SEGNI_SCHEDA, POSTI, Totale };')(
   ASPETTO, D, D, R, TESTI, mossaDi, n => (n > 0 ? '+' : '') + n, { modo: null }, { fullscreenEnabled: true }, id => ASPETTO.unita[id], { fai: niente, tocco: f => f() });
 const MISURE = [[640, 360], [851, 424], [1276, 636], [1440, 760], [360, 640], [360, 653], [412, 915], [1080, 1080]];
 const formato = (l, a) => ASPETTO.formati[a > l ? 'verticale' : 'orizzontale'].disponi(l, a);
 const separati = (p, q) => p[0] + p[2] <= q[0] || q[0] + q[2] <= p[0] || p[1] + p[3] <= q[1] || q[1] + q[3] <= p[1];
 
 // Una partita vera a metà di uno scontro, senza stanza. L'animazione non c'è: si segna che cosa partirebbe
-function scontro({ regione = 'castello', piano = 3, lingua = 'it', l = 640, a = 360, attore = 'lei', gilda = false } = {}) {
+function scontro({ regione = 'castello', piano = 3, lingua = 'it', l = 640, a = 360, attore = 'lei', gilda = false, squadra = null } = {}) {
   const pr = R.nuoviProgressi();
   for (const m of [pr.completate, pr.vinti]) for (const id in m) m[id] = 1;
   pr.reclute = Object.keys(D.personaggi).filter(id => D.personaggi[id].ruolo !== 'protagonista' && !R.dellaGilda(id));
-  const stato = gilda ? R.iniziaGilda(pr, 7, regione, Object.keys(R.dati.gilda.personaggi)) : R.nuovaRun(7, pr, false, regione);
+  const stato = squadra ? R.nuovaRun(7, pr, false, regione, 0, null, squadra) : gilda ? R.iniziaGilda(pr, 7, regione, Object.keys(R.dati.gilda.personaggi)) : R.nuovaRun(7, pr, false, regione);
   Object.assign(stato, { fase: 'azione', attore: gilda ? stato.eroi[0].id : attore, punti: 5 });
   const p = Object.create(Partita.prototype), fatte = [];
   Object.assign(p, { lingua, progressi: pr, stato, occupato: false, auto: false, scelta: null, anteprima: null, ultiChiesta: null, vista: new Map([...stato.eroi, ...stato.nemici].map(u => [u.id, { ...u }])), nascosti: [], turni: [], energia: 0, punti: 5, favore: 0, intesa: 0,
@@ -59,6 +59,44 @@ test('nessuna descrizione viene tagliata, in tutte e due le lingue, prima e dopo
       assert.ok(detto.includes(p.nomeMossa(id)) || come === 'scelta', `${lingua} ${id}`);
       assert.ok(detto.includes(fine), `${lingua} ${l}x${a} ${id} (${come}): manca la fine, "${detto}"`);
       for (const q of P.scritte) assert.ok(q.x + q.l <= F.messaggio.x + F.messaggio.largo + 1, `${lingua} ${id}: "${q.t}" esce`);
+    }
+  }
+});
+
+test('nemmeno le descrizioni delle ulti vengono tagliate: di John e Jane, di ognuno e di due compagni', () => {
+  for (const lingua of LINGUE) for (const [l, a] of [[640, 360], [360, 640]]) for (const id of Object.keys(D.ulti)) {
+    const { di, con } = D.ulti[id], { p, P, F, stato } = scontro({ lingua, l, a, regione: 'arena', squadra: ['lui', 'lei', ...[di, con].filter(Boolean)] });
+    for (const e of stato.eroi) e.attacco *= 100;   // i danni di fine gioco, con tre cifre in più
+    p.lettura = id;
+    P.disegnaMessaggio();
+    const detto = P.scritte.map(q => q.t).join(' ').replace(/\s+/g, ' '), fine = p.testoMossa(id).split('\n').at(-1).split(' ').slice(-2).join(' ');
+    assert.ok(detto.includes(fine), `${lingua} ${l}x${a} ${id}: manca la fine, "${detto}"`);
+    for (const q of P.scritte) assert.ok(q.x + q.l <= F.messaggio.x + F.messaggio.largo + 1, `${lingua} ${id}: "${q.t}" esce`);
+  }
+});
+
+test('con Promessa da bambini le mosse sono sei, su due file, e non si toccano', () => {
+  for (const [l, a] of MISURE) for (let n = 2; n <= 6; n++) {
+    const F = formato(l, a), tre = postiScontro(F, n, [0, 1]).skill, sei = postiScontro(F, n, [0, 1], 6).skill, caso = `${l}x${a}, in ${n}`;
+    const posti = sei.posti.map(([x, y]) => [x, y, sei.largo, sei.alto]), su = tre.posti[0][1];
+    assert.equal(posti.length, 6);
+    assert.ok(sei.alto >= 26, `${caso}: troppo basse, ${sei.alto}`);
+    for (const [x, y, w, h] of posti) assert.ok(x >= 4 && x + w <= l - 3 && y >= su && y + h <= su + tre.alto, `${caso}: ${[x, y, w, h]}`);
+    posti.forEach((q, i) => posti.slice(i + 1).forEach(k => assert.ok(separati(q, k), `${caso}: ${q} e ${k}`)));
+  }
+  for (const lingua of LINGUE) for (const [l, a] of MISURE) {
+    const { p, P, stato } = scontro({ lingua, l, a, attore: 'lui' }), lui = stato.eroi.find(e => e.id === 'lui'), lei = stato.eroi.find(e => e.id === 'lei');
+    lui.unione = { con: 'lei', turni: 3 }; lei.panca = true;
+    p.vista.set('lui', { ...lui }).set('lei', { ...lei });
+    P.disegnaSkill();
+    const { posti, largo, alto } = P.comandi().skill;
+    assert.equal(posti.length, 6);
+    for (const [x, y] of posti) {
+      const sue = P.scritte.filter(q => q.x >= x && q.x < x + largo && q.y >= y && q.y < y + alto);
+      assert.equal(sue.length, 3, `${lingua} ${l}x${a}: nome, costo e danno`);
+      for (const q of sue) assert.ok(q.x + q.l <= x + largo - 1 && q.y + 11 <= y + alto, `${lingua} ${l}x${a}: "${q.t}" esce`);
+      const [costo, danno] = sue.filter(q => q.y === Math.max(...sue.map(s => s.y))).sort((q, k) => q.x - k.x);
+      assert.ok(costo.x + costo.l + 14 <= danno.x, `${lingua} ${l}x${a}: ${costo.t} e ${danno.t} si toccano`);
     }
   }
 });
@@ -154,12 +192,12 @@ test('una targa nuova trova posto da sola e si può toccare; un pulsante che non
     const [x, y] = P.inVista().map(e => e.posto);
     assert.ok(separati(x, y)); assert.ok(P.etichette[2].zona.input.enabled && !P.etichette[1].zona.input.enabled);
     P.disponiTasti();
-    const prima = P.TASTI.map(t => t.x), buff = P.postoBuff()[0];
+    const prima = P.TASTI.map(t => t.x), buff = P.postoBuff()[0], via = P.TASTI[2].l + 4;
     P.TASTI[2].c = () => false;
     P.disponiTasti();
     const dopo = P.TASTI.map(t => t.x);
-    assert.equal(dopo[2], null); assert.equal(dopo[3], prima[3]); assert.equal(dopo[1], prima[2]); assert.ok(!P.TASTI[2].zona.input.enabled);
-    assert.equal(P.postoBuff()[0], buff + (F.cima ? 0 : 44)); assert.ok(P.postoBuff()[0] + P.postoBuff()[2] <= dopo[0] || F.cima);
+    assert.equal(dopo[2], null); assert.equal(dopo[3], prima[3]); assert.equal(dopo[1], prima[1] + via); assert.ok(!P.TASTI[2].zona.input.enabled);
+    assert.equal(P.postoBuff()[0], buff + (F.cima ? 0 : via)); assert.ok(P.postoBuff()[0] + P.postoBuff()[2] <= dopo[0] || F.cima);
   }
 });
 test('un segno in più sulla scheda sta accanto al nome, che si accorcia', () => {
@@ -183,4 +221,30 @@ test('in tre o più gli effetti di un colpo sono icone accanto al danno, e il fo
   assert.equal(tanti(3).length, 2);
   assert.equal(tanti(1).length, 4, 'da solo si legge per esteso');
   assert.equal(P.righeIntento(i, n, false).length, 5);
+});
+
+test('i pulsanti in alto hanno lo stesso spazio ai lati della scritta e tra uno e l\'altro, in ogni lingua e misura', () => {
+  for (const lingua of LINGUE) for (const [l, a] of MISURE) {
+    const { P, p, F } = scontro({ lingua, l, a }), riquadri = [];
+    P.scheda = (x, y, w, h) => riquadri.push([x, y, w, h]);
+    P.disponiTasti(); P.disegnaTasti(); P.disegnaPausa();
+    assert.equal(P.scritte.length, 4);
+    for (const { x, l: w, t } of P.scritte) {
+      const [X, , W] = riquadri.find(([X, , W]) => x >= X && x + w <= X + W), sinistra = x - X, destra = X + W - (x + w - 1);
+      assert.ok(sinistra >= 8 && Math.abs(sinistra - destra) <= 1, `${lingua} ${l}x${a} "${t}": ${sinistra} e ${destra}`);
+    }
+    const tutti = [...riquadri, P.postoBuff()], [tx, ty] = F.turni, barra = [tx, ty, P.postoTurno(D.generali.azioniInBarra + 1) - 3, 36];
+    for (const q of tutti) { assert.ok(q[0] + q[2] <= l - 4); assert.ok(separati(q, barra), `${lingua} ${l}x${a}: ${q} sulla barra dei turni`); for (const r of tutti) if (q !== r) assert.ok(separati(q, r) && (q[1] !== r[1] || Math.max(q[0] - r[0] - r[2], r[0] - q[0] - q[2]) >= 4)); }
+  }
+});
+test('il danno totale non tocca i bordi del suo riquadro, sta sotto ai pulsanti e in fila con loro', () => {
+  for (const lingua of LINGUE) for (const [l, a] of MISURE) for (const n of ['7', '43070', '1234567']) {
+    const { P, F } = scontro({ lingua, l, a }), T = Object.assign(Object.create(Totale.prototype), { pannello: P, scena: { formato: F }, larga, pulisci() {} }), scritte = [];
+    let box;
+    T.scheda = (...q) => { box = q; }; T.testo = (x, y, t, c, scala = 1) => scritte.push({ x, y, l: (larga(t) - 1) * scala, a: 11 * scala });
+    T.disegna(n);
+    assert.equal(box[0] + box[2], l - 4);
+    assert.ok(box[1] >= (F.cima || F.tasti + 28 + 7) + 10, 'staccato anche dalle lettere dei tasti');
+    for (const s of scritte) { assert.ok(s.x - box[0] >= 10 && s.y - box[1] >= 5 && box[1] + box[3] - s.y - s.a >= 5, `${lingua} ${n}: ${JSON.stringify([box, s])}`); assert.equal(box[0] + box[2] - s.x - s.l, 11); }
+  }
 });

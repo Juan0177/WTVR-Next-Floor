@@ -13,13 +13,14 @@ TESTI.en.grafica = {
   // La scheda di un personaggio
   scheda: { statistiche: 'Stats', gear: 'Gear', abilita: 'Abilities', daDove: 'in green: gear, skill tree, temper', vita: 'Health', attacco: 'Attack', velocita: 'Speed', critico: 'Crit rate', dannoCritico: 'Crit dmg', effetto: 'Crit effect',
             cambia: 'Change ({altri} more)', chiudi: 'Close', scegli: '{slot}: choose what to wear.', base: 'Basic attack, points +{guadagno}', skill: 'Skill, points −{costo}', ulti: 'Ultimate, {energia} energy', insieme: 'Ultimate together, {energia} energy', tratto: 'Hidden trait',
-            ultiSezione: 'Ultimate', scegliUlti: 'Pick the one for the next run. All of them cost nothing.', ultiSua: 'Chosen', ultiChiusa: '{ulti}: finish {regione} to unlock this ultimate.', ultiCompagni: 'Everyone\'s ulti. Tap to switch.', ultiCambia: 'Change ({numero}/{totale})' },
+            ultiSezione: 'Ultimate', scegliUlti: 'Pick the one for the next run. Switching is free.', ultiSua: 'Chosen', ultiChiusa: '{ulti}: finish {regione} to unlock this ultimate.', ultiCompagni: 'Everyone\'s ulti. Tap to switch.', ultiCambia: 'Change ({numero}/{totale})',
+            inDueSezione: 'Paired ultimates', inDueTesto: 'With both on the field and both ultimates charged, they can go together. Each pays the cost of their own.', inDueCon: 'With {chi}', inDueChiusa: '{ulti}, with {chi}: finish {regione} to unlock it.' },
   // Il negozio
   bottega: { arma: 'Weapons', armatura: 'Armor', livello: 'Lv. {livello}/{massimo}', massimo: 'Max', sale: 'Level {livello} → {nuovo}', nuovo: 'New', sconto: 'Discount: {percento}%', conLivello: 'With level {livello}:', alPosto: 'Instead of: {pezzo}', indossa: 'Equip',
              unici: 'Unique boss pieces', nonTrovato: 'Not found yet', uniciDa: 'Not for sale. It can drop from: {capo} ({regione}).', uniciTutti: 'You have found them all.' },
   squadra: { chi: 'Who comes with you? {posti} companions at most.', porta: 'Bring {chi}', lascia: 'Leave {chi} home', piena: 'No room left: leave someone else home first.', gioca: 'Play as {chi}', entra: 'Enter as {chi}' },
   entraTorre: 'Go in, floor {piano}',
-  promessa: 'They promised: {chi} stays up.',
+  panca: { esce: '{chi} sits out. {resta} fights for two.', rientra: '{chi} is back.', turni: 'Bench {turni}', breve: 'Bench' },
   // Davanti alla torre. regole: una riga per zona, il resto si apre toccandola; chi non c'è ha già un testo corto in "regioni"
   zona: {
     regole: {
@@ -34,7 +35,7 @@ TESTI.en.grafica = {
   scontro: {
     pronta: 'Ult', danno: '−{danno}', schegge: '−{danno}, shards!', ko: '−{danno} KO',
     suChi: { nemico: '1 enemy', tutti: 'All', alleato: '1 ally', se: 'Self' },
-    ancora: { breve: 'Again to hit {chi}.', breveAltri: 'Again to hit {chi}, or choose another.', breveAlleato: 'Again to use it on {chi}.', breveAlleatoAltri: 'Again for {chi}, or choose another.', nemico: '{mossa}: pick it again to hit {chi}.', nemicoAltri: '{mossa}: pick it again to hit {chi}, or choose another enemy.', tutti: '{mossa}: pick it again to hit them all.', alleato: '{mossa}: pick it again to use it on {chi}.', alleatoAltri: '{mossa}: pick it again to use it on {chi}, or choose another ally.' },
+    ancora: { resta: '{mossa}: {chi} stays. Pick it again to go, or choose the other.', breveResta: '{chi} stays. Again to go, or choose the other.', breve: 'Again to hit {chi}.', breveAltri: 'Again to hit {chi}, or choose another.', breveAlleato: 'Again to use it on {chi}.', breveAlleatoAltri: 'Again for {chi}, or choose another.', nemico: '{mossa}: pick it again to hit {chi}.', nemicoAltri: '{mossa}: pick it again to hit {chi}, or choose another enemy.', tutti: '{mossa}: pick it again to hit them all.', alleato: '{mossa}: pick it again to use it on {chi}.', alleatoAltri: '{mossa}: pick it again to use it on {chi}, or choose another ally.' },
     foglio: { arriva: 'Incoming damage', fara: 'Next' }, totale: 'Total damage',
   },
   resoconto: {
@@ -143,7 +144,8 @@ TESTI.en.grafica = {
       raffica: ['My Turn', 'strikes along with the others.'],
       vigila: ['Hold the Line', 'answers hits on anyone.'],
       cova: ['Embers stay', 'embers do not go out.'],
-      promessa: ['Promise', 'who would fall stays up.'],
+      attira: ['Draws hits', 'the next single-target ones.'],
+      unione: ['Promise', 'two in one, turns left.'],
       germogli: ['Sprouts', 'heals each turn. Number: turns.'],
       tuono: ['Thunder', 'strikes after an ally\'s reaction.'],
       sovraccarico: ['Overload', 'the next Thunders hit harder.'],
@@ -212,13 +214,13 @@ TESTI.en.grafica = {
     perfora: { nome: 'Goes through the line', parole: ['goes through the line'], testo: 'The hit passes its target and carries on to whoever stands behind, in the order your line is standing. Each one takes {percentoPerfora}% of what the one before took. Those in front of the target are safe. If {assassino} parries it, it stops there: everyone behind is saved.' },
     immuni: { nome: 'Immunities', parole: ['Immunities'], testo: 'In the first half of a floor every enemy ignores one kind of hit, and its shield does too. The kinds are weapons, Fire, Water, Lightning and Nature, and every round each enemy moves to the next one. Whoever has no element hits with weapons, and so do the two of you together. Delays, marks and staggers still work.' },
     guscio: { nome: 'Husk', parole: ['Husk'], testo: 'An enemy with a husk ignores {percentoGuscio}% of all damage, and so does its shield. Elemental reactions get through in full, Burn included. In exchange it has less health than usual. In the first half of a floor every enemy has one, but guardians and bosses never do.' },
-    link: { nome: 'Link', parole: ['Link'], testo: 'Each time an enemy loses {percentoLinkParte}% of its health, all the others get +{percentoLink}% attack and +{percentoLink}% defense, up to {massimoLink} times. What the shield stops doesn\'t count. In the second half of a floor every enemy is linked, and guardians and bosses are linked to whoever they call.' },
+    link: { nome: 'Link', parole: ['Link'], testo: 'Each time an enemy loses {percentoLinkParte}% of its health, all the others get +{percentoLink}% attack and +{percentoLink}% defense, up to {massimoLink} times. Each Link given also leaves whoever attacked scorched for one more turn, up to {massimoScottaLink}. What the shield stops doesn\'t count. In the second half of a floor every enemy is linked, and guardians and bosses are linked to whoever they call.' },
     presi: { nome: 'Taken', parole: ['takes one of you'], testo: 'A guardian or a boss takes one of you, or two, and from then on they stand among the enemies, with health of their own, and hit the team. Beat them, or whoever took them, and they come back with {tornaPreso}% of their health. Whoever heals is never taken.' },
     lento: { nome: 'Slowed', parole: ['Slowed', 'slowed', 'slows'], testo: 'Waits {percentoLento}% longer between turns. The number is how many of their turns it lasts. Any healing removes it.' },
     scotta: { nome: 'Scorched', parole: ['Scorched', 'scorched', 'scorches'], testo: 'Whoever attacks while scorched loses {percentoScotta}% of the damage they dealt, up to {massimoScotta}% of their max health. It never knocks anyone out. The number is how many of their turns it lasts. Any healing removes it.' },
   },
   // Il Pozzo: la moneta e i debiti, i colpi che attraversano, chi rallenta e chi scotta
-  presi: { chi: 'takes {chi}', preso: '{da} takes {chi}. Beat {chi} to get them back.', libero: '{chi} is back with you.', link: 'What {chi} loses makes the others stronger.' },
+  presi: { chi: 'takes {chi}', preso: '{da} takes {chi}. Beat {chi} to get them back.', libero: '{chi} is back with you.', link: 'What {chi} loses makes the others stronger.', brucia: 'The Link burns {chi}: scorched, turns: {turni}.' },
   // Home. Two sides a round, two doors a floor, and something to forget
   casa: {
     sinistra: 'Left', destra: 'Right', titolo: 'Round {round}: which side?', testo: 'One side, for every enemy. The one you leave grows by {percento}%, until you pick it. Never past +{massimo}%.',
@@ -479,12 +481,13 @@ TESTI.it.grafica = {
   // La scheda di un personaggio
   scheda: { statistiche: 'Statistiche', gear: 'Gear', abilita: 'Abilità', daDove: 'in verde: gear, skill tree, tempra', vita: 'Vita', attacco: 'Attacco', velocita: 'Velocità', critico: 'Critico', dannoCritico: 'Danno crit', effetto: 'Effetto crit',
             cambia: 'Cambia (altri: {altri})', chiudi: 'Chiudi', scegli: '{slot}: scegli cosa indossare.', base: 'Attacco base, punti +{guadagno}', skill: 'Abilità, punti −{costo}', ulti: 'Ulti, {energia} energia', insieme: 'Ulti insieme, {energia} energia', tratto: 'Tratto nascosto',
-            ultiSezione: 'Ulti', scegliUlti: 'Scegli quella per la prossima run. Cambiarla non costa niente.', ultiSua: 'Scelta', ultiChiusa: '{ulti}: finisci {regione} per sbloccare questa ulti.', ultiCompagni: 'La ulti di ognuno. Tocca per cambiarla.', ultiCambia: 'Cambia ({numero}/{totale})' },
+            ultiSezione: 'Ulti', scegliUlti: 'Scegli quella per la prossima run. Cambiarla non costa niente.', ultiSua: 'Scelta', ultiChiusa: '{ulti}: finisci {regione} per sbloccare questa ulti.', ultiCompagni: 'La ulti di ognuno. Tocca per cambiarla.', ultiCambia: 'Cambia ({numero}/{totale})',
+            inDueSezione: 'Ulti in coppia', inDueTesto: 'Con tutti e due in campo e tutte e due le ulti cariche, possono partire insieme. Ognuno paga il costo della sua.', inDueCon: 'Con {chi}', inDueChiusa: '{ulti}, con {chi}: finisci {regione} per sbloccarla.' },
   bottega: { arma: 'Armi', armatura: 'Armature', livello: 'Liv. {livello}/{massimo}', massimo: 'Max', sale: 'Livello {livello} → {nuovo}', nuovo: 'Nuovo', sconto: 'Sconto: {percento}%', conLivello: 'Con il livello {livello}:', alPosto: 'Al posto di: {pezzo}', indossa: 'Indossa',
              unici: 'Pezzi unici dei boss', nonTrovato: 'Non trovato', uniciDa: 'Non è in vendita. Può lasciarlo: {capo} ({regione}).', uniciTutti: 'Li hai trovati tutti.' },
   squadra: { chi: 'Chi viene con voi? Al massimo {posti} compagni.', porta: 'Porta {chi}', lascia: 'Lascia a casa {chi}', piena: 'Non c\'è più posto: prima lascia a casa qualcun altro.', gioca: 'Gioca con {chi}', entra: 'Entra come {chi}' },
   entraTorre: 'Entra, piano {piano}',
-  promessa: 'L\'hanno promesso: {chi} resta in piedi.',
+  panca: { esce: '{chi} va in panchina. {resta} combatte per due.', rientra: '{chi} è di nuovo in campo.', turni: 'Panca {turni}', breve: 'Panca' },
   zona: {
     regole: {
       fucina: 'Le macchine si scaldano e colpiscono sempre più forte.', arena: 'Il pubblico aiuta chi dà spettacolo.', castello: 'Solo i critici rompono il vetro dei nemici.',
@@ -497,7 +500,7 @@ TESTI.it.grafica = {
   scontro: {
     pronta: 'Ulti', danno: '−{danno}', schegge: '−{danno}, schegge!', ko: '−{danno} KO',
     suChi: { nemico: '1 nemico', tutti: 'Tutti', alleato: '1 alleato', se: 'Su di sé' },
-    ancora: { breve: 'Di nuovo per colpire {chi}.', breveAltri: 'Di nuovo per colpire {chi}, o scegline un altro.', breveAlleato: 'Di nuovo per usarla su {chi}.', breveAlleatoAltri: 'Di nuovo per {chi}, o scegline un altro.', nemico: '{mossa}: sceglila di nuovo per colpire {chi}.', nemicoAltri: '{mossa}: sceglila di nuovo per colpire {chi}, o scegli un altro nemico.', tutti: '{mossa}: sceglila di nuovo per colpirli tutti.', alleato: '{mossa}: sceglila di nuovo per usarla su {chi}.', alleatoAltri: '{mossa}: sceglila di nuovo per usarla su {chi}, o scegli un altro alleato.' },
+    ancora: { resta: '{mossa}: resta {chi}. Sceglila di nuovo per partire, o scegli l\'altro.', breveResta: 'Resta {chi}. Di nuovo per partire, o scegli l\'altro.', breve: 'Di nuovo per colpire {chi}.', breveAltri: 'Di nuovo per colpire {chi}, o scegline un altro.', breveAlleato: 'Di nuovo per usarla su {chi}.', breveAlleatoAltri: 'Di nuovo per {chi}, o scegline un altro.', nemico: '{mossa}: sceglila di nuovo per colpire {chi}.', nemicoAltri: '{mossa}: sceglila di nuovo per colpire {chi}, o scegli un altro nemico.', tutti: '{mossa}: sceglila di nuovo per colpirli tutti.', alleato: '{mossa}: sceglila di nuovo per usarla su {chi}.', alleatoAltri: '{mossa}: sceglila di nuovo per usarla su {chi}, o scegli un altro alleato.' },
     foglio: { arriva: 'Danno in arrivo', fara: 'Al suo turno' }, totale: 'Danno totale',
   },
   resoconto: {
@@ -605,7 +608,8 @@ TESTI.it.grafica = {
       raffica: ['Tocca a me', 'colpisce insieme agli altri.'],
       vigila: ['Nessuno passa', 'risponde per chiunque.'],
       cova: ['Braci tenute', 'le braci non si spengono.'],
-      promessa: ['Promessa', 'chi cade resta in piedi.'],
+      attira: ['Attira', 'i prossimi colpi a uno solo.'],
+      unione: ['Promessa', 'due in uno, turni che restano.'],
       germogli: ['Germogli', 'si cura a turno. Numero: turni.'],
       tuono: ['Tuono', 'colpisce dopo la reazione altrui.'],
       sovraccarico: ['Sovraccarico', 'i prossimi Tuoni più forti.'],
@@ -673,12 +677,12 @@ TESTI.it.grafica = {
     perfora: { nome: 'Attraversa la fila', parole: ['attraversa la fila'], testo: 'Il colpo passa il bersaglio e prosegue su chi gli sta dietro, nell\'ordine in cui siete in fila. Ognuno prende il {percentoPerfora}% di quello che ha preso chi ha davanti. Chi sta davanti al bersaglio non rischia niente. Se {assassino} lo para, il colpo si ferma lì: chi sta dietro è salvo.' },
     immuni: { nome: 'Immunità', parole: ['Immunità'], testo: 'Nella prima metà di un piano ogni nemico non sente un tipo di colpo, e neanche il suo scudo. I tipi sono armi, Fuoco, Acqua, Fulmine e Natura, e a ogni round ognuno passa al prossimo. Chi non ha un elemento colpisce con le armi, e anche voi due insieme. Ritardi, marchi e sbilanciamenti funzionano lo stesso.' },
     guscio: { nome: 'Guscio', parole: ['Guscio'], testo: 'Un nemico con il guscio ignora il {percentoGuscio}% di ogni danno, e così il suo scudo. Le reazioni elementali passano intere, Rogo compreso. In cambio ha meno vita del solito. Nella prima metà di un piano ce l\'hanno tutti, guardiani e boss mai.' },
-    link: { nome: 'Link', parole: ['Link'], testo: 'Ogni volta che un nemico perde il {percentoLinkParte}% della sua vita, tutti gli altri prendono +{percentoLink}% di attacco e +{percentoLink}% di difesa, fino a {massimoLink} volte. Quello che ferma lo scudo non conta. Nella seconda metà di un piano sono legati tutti, e guardiani e boss sono legati a chi chiamano.' },
+    link: { nome: 'Link', parole: ['Link'], testo: 'Ogni volta che un nemico perde il {percentoLinkParte}% della sua vita, tutti gli altri prendono +{percentoLink}% di attacco e +{percentoLink}% di difesa, fino a {massimoLink} volte. Ogni Link dato lascia anche chi ha attaccato scottato per un turno in più, fino a {massimoScottaLink}. Quello che ferma lo scudo non conta. Nella seconda metà di un piano sono legati tutti, e guardiani e boss sono legati a chi chiamano.' },
     presi: { nome: 'Presi', parole: ['prende uno di voi'], testo: 'Un guardiano o un boss prende uno di voi, o due: da quel momento sta tra i nemici, con una vita sua, e colpisce la squadra. Battete lui, o chi l\'ha preso, e torna con il {tornaPreso}% della sua vita. Chi cura non viene mai preso.' },
     lento: { nome: 'Rallentato', parole: ['Rallentato', 'rallentato', 'rallenta'], testo: 'Tra un suo turno e l\'altro aspetta il {percentoLento}% in più. Il numero dice per quanti dei suoi turni. Qualsiasi cura lo toglie.' },
     scotta: { nome: 'Scottato', parole: ['Scottato', 'scottato', 'scotta'], testo: 'Chi attacca da scottato perde il {percentoScotta}% del danno che ha fatto, al massimo il {massimoScotta}% della sua vita massima. Non può andare a terra così. Il numero dice per quanti dei suoi turni. Qualsiasi cura lo toglie.' },
   },
-  presi: { chi: 'prende {chi}', preso: '{da} prende {chi}. Per riaverlo, battetelo.', libero: '{chi} torna con voi.', link: 'Quello che perde {chi} rinforza gli altri.' },
+  presi: { chi: 'prende {chi}', preso: '{da} prende {chi}. Per riaverlo, battetelo.', libero: '{chi} torna con voi.', link: 'Quello che perde {chi} rinforza gli altri.', brucia: 'Il Link brucia {chi}: scottato, turni: {turni}.' },
   // Casa. Due lati a round, due porte a piano, e qualcosa da dimenticare
   casa: {
     sinistra: 'Sinistra', destra: 'Destra', titolo: 'Round {round}: da che parte?', testo: 'Un lato solo, per tutti i nemici. Quello che lasci cresce del {percento}%, finché non lo scegli. Mai oltre +{massimo}%.',

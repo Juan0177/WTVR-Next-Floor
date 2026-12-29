@@ -174,7 +174,7 @@ test('Uno-due: colpisce lei e subito dopo il compagno, che senza Rocco è John a
 test('Tocca a me: colpisce dopo le mosse degli altri, non dopo le sue', () => {
   const { s, n, gladiatrice: g } = scontro();
   assert.equal(R.bloccoUlti(s, 'toccaAMe'), 'energia');
-  g.energia = 100;
+  g.energia = DATI.ulti.toccaAMe.energia;
   assert.ok(R.lanciaUlti(s, 'toccaAMe'));
   assert.deepEqual([g.energia, g.raffica], [0, toccaAMe.raffica]);
   R.esegui(s, 'doppiaLama', n.id);

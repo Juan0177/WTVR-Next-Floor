@@ -53,7 +53,7 @@ test('chi è giù di morale fa meno danni con ogni suo colpo, e passa dopo i suo
 });
 test('anche la ulti insieme, i colpi fuori turno e le risposte sono più deboli', () => {
   const x = scontro(), { s, n, lui, lei } = x;
-  s.energia = 100; n.marchiato = 1; s.fase = 'azione'; s.attore = 'lui';
+  s.energia = DATI.ulti.fuocoIncrociato.energia; n.marchiato = 1; s.fase = 'azione'; s.attore = 'lui';
   const pieno = R.dannoPrevisto(s, 'fuocoIncrociato', n);
   lui.sconforto = 1;
   const mezzo = R.dannoPrevisto(s, 'fuocoIncrociato', n);

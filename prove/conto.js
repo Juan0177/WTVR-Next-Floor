@@ -48,7 +48,7 @@ test('in ogni zona ogni danno a un nemico ha un autore, e i conti di tutti fanno
     const v = visti[`${regione} ${gilda}`] ||= { piani: 0, tipi: {}, cure: 0 };
     let danni = 0, subiti = 0, scontro = s.scontro;
     gioca(s, (eventi) => {
-      const suoi = new Set(s.eroi.map(e => e.id)), c = s.scontro === scontro ? s.conto : s.contoPrima;
+      const suoi = new Set(Object.keys(R.dati.personaggi)), c = s.scontro === scontro ? s.conto : s.contoPrima;
       for (const ev of eventi) {
         if (ev.tipo === 'cura' && suoi.has(ev.id)) v.cure++;
         if (ev.tipo !== 'danno') continue;

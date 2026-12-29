@@ -44,6 +44,26 @@ for (const [largo, alto] of [[640, 360], [851, 424], [1440, 760], [360, 640], [4
     }
   });
 
+test('le ulti insieme: si vedono con chi si conosce già, e quelle chiuse dicono quale zona manca', () => {
+  for (const lingua of lingue) {
+    const S = scheda(lingua, 640, 360), { corpo: f, partita: p } = S, T = TESTI[lingua].grafica.scheda;
+    for (const id of S.presenti()) {
+      S.ramo = id;
+      S.rifai();
+      const testo = scritto(f), sue = R.inDuePer(id);
+      assert.equal(testo.includes(T.inDueSezione), sue.length > 0, id);
+      for (const u of sue) { const { di, con } = R.dati.ulti[u]; assert.ok(testo.includes(p.nomeMossa(u)) && testo.includes(p.nomeEroe(di === id ? con : di)), `${id} ${u}`); }
+    }
+    S.ramo = 'chierica';
+    p.progressi.completate.arena = 0;
+    S.rifai();
+    assert.ok(scritto(f).replace(/\s+/g, ' ').includes(p.t('grafica.scheda.inDueChiusa', { ulti: p.nomeMossa('santuario'), chi: p.nomeEroe('pietra'), regione: p.nomeRegione('arena') })));
+    p.progressi.reclute = ['chierica'];
+    S.rifai();
+    assert.ok(!scritto(f).includes(T.inDueSezione), 'da soli non si vede');
+  }
+});
+
 test('gear: un tocco apre gli altri pezzi, un altro indossa e resta salvato', () => {
   const S = scheda('it', 640, 360), { corpo: f, partita: p } = S, pr = p.progressi, prima = pr.equip.lui.arma, salvati = p.salvati;
   const altra = Object.keys(DATI.gear).find(g => DATI.gear[g].per === 'lui' && DATI.gear[g].slot === 'arma' && g !== prima), nome = `${p.t('gear.' + altra)} liv. ${pr.gear[altra]}`;

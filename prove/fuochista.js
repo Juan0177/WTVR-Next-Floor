@@ -102,7 +102,7 @@ test('Fiammata: le braci bruciano subito e non si spengono; il danno annunciato 
 
 test('Divampa: le braci nuove bruciano insieme alle altre, senza passare il massimo', () => {
   const { s, n, altro, fuochista: f } = scontro();
-  n.braci = 5; f.energia = 100;
+  n.braci = 5; f.energia = DATI.ulti.divampa.energia;
   const [a, b] = [n, altro].map(x => R.dannoPrevisto(s, 'divampa', x)), pv = [n.pv, altro.pv];
   assert.ok(R.lanciaUlti(s, 'divampa'));
   assert.deepEqual([pv[0] - n.pv, pv[1] - altro.pv], [a, b]);
@@ -175,7 +175,7 @@ test('Vetro rovente: con Fiammata e Divampa il vetro ferma solo il colpo, non le
   for (const id of ['fiammata', 'divampa']) for (const buff of [[], ['vetroRovente']]) {
     const { s, n, fuochista: f } = scontro({ regione: 'castello', buff }), k = DATI.skill[id] || DATI.ulti[id];
     Object.assign(n, { tipo: 'scheletro', braci: 3, lastre: 2 });
-    f.energia = 100;
+    f.energia = DATI.ulti.divampa.energia;
     const previsto = R.dannoPrevisto(s, id, n), { pv } = n, braci = (3 + (k.braci || 0)) * BRACE * k.soffia, meta = G.corazza.subiti;
     const ev = DATI.ulti[id] ? R.lanciaUlti(s, id) : R.esegui(s, id, n.id);
     assert.equal(pv - n.pv, Math.round(f.attacco * (buff.length ? k.molt * meta + braci : (k.molt + braci) * meta)), `${id} ${buff}`);

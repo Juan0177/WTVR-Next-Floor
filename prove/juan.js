@@ -146,7 +146,7 @@ test('la ulti si carica quando qualcuno prende di mira i nemici: 5 a mossa, 10 i
   usa(s, 'juan', 'zoccolata', n); assert.equal(juan.energia, 20);
   usa(s, 'juan', 'raduno'); assert.equal(juan.energia, 35);
   usa(s, 'juan', 'sfondamento', n); assert.equal(juan.energia, 50);
-  s.eroi.find(e => e.id === 'vera').energia = 100; tocca(s, 'vera'); R.lanciaUlti(s, 'mezzogiorno'); assert.equal(juan.energia, 55, 'anche con una ulti');
+  s.eroi.find(e => e.id === 'vera').energia = DATI.gilda.ulti.mezzogiorno.energia; tocca(s, 'vera'); R.lanciaUlti(s, 'mezzogiorno'); assert.equal(juan.energia, 55, 'anche con una ulti');
   for (let i = 0; i < 4; i++) usa(s, 'vera', 'dardo', n);
   assert.equal(juan.energia, 60, 'il massimo');
 });
@@ -178,7 +178,8 @@ test('la ulti colpisce un nemico solo, o tutti con Raduno; senza bersaglio non p
   assert.ok(s.nemici.every(x => danni(ev, x.id) > 0));
 });
 test('la sua prima ulti è il colpo singolo più forte della gilda', () => {
-  for (const [id, k] of Object.entries(G.ulti)) if (id !== 'carica') assert.ok(carica.molt >= (k.molt || 0) * (k.di === 'juan' ? 1.7 : 1.6), id);
+  // La Mandria colpisce tutti e lascia agli altri una spinta più piccola: contro uno solo la Carica resta almeno il 40% più forte
+  for (const [id, k] of Object.entries(G.ulti)) if (id !== 'carica') assert.ok(carica.molt >= (k.molt || 0) * (k.di === 'juan' ? 1.4 : 1.6), id);
 });
 test('dopo la ulti gli altri fanno il 30% in più, e ogni azione ne toglie il 5%', () => {
   const { s, n, n2, vera, juan } = scontro(2), colpo = () => { n2.traccia = ''; vera.energia = 0; return danni(usa(s, 'vera', 'dardo', n2), 'p1'); };

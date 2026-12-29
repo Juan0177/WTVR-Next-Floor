@@ -118,6 +118,46 @@ test('il danno che ferma lo scudo non rinforza nessuno, quello di più colpi si 
   for (let i = 0; i < 40; i++) { n.pv = n.pvMax; quarto(); }
   assert.equal(x.legame, G.link.massimo);
 });
+// Tanto attacco quanto basta a togliere quella parte della vita a n con Fendente, senza critici
+const picchia = (s, n, parte) => { const e = s.eroi.find(x => x.id === 'lui'); n.scudo = 0; e.critico = -9; e.attacco = n.pvMax * parte / R.dati.skill.fendente.molt / (1 - R.difesa(n)); tocca(s, 'lui'); return R.esegui(s, 'fendente', n.id); };
+test('ogni link dato brucia chi ha attaccato: uno per ogni nemico rinforzato, e si somma', () => {
+  const s = dentro('giardino', 3, 1, 'gilda'), [n, ...altri] = s.nemici, lui = s.eroi.find(e => e.id === 'lui');
+  nudi(s);
+  const ev = picchia(s, n, 0.3);
+  assert.ok(altri.every(x => x.legame === 1));
+  assert.equal(lui.scotta, altri.length * G.link.scotta);
+  assert.deepEqual(ev.filter(x => x.tipo === 'debuff').map(x => [x.id, x.link, x.scotta]), [['lui', true, altri.length]]);
+  assert.ok(s.eroi.every(e => e === lui || !e.scotta), 'solo chi ha attaccato');
+  assert.ok(!ev.some(x => x.scotta === true), 'brucia dalla mossa dopo');
+  altri.forEach(x => { x.scudo = 0; });
+  const vita = lui.pv + lui.scudo, dopo = picchia(s, n, 0.3);
+  assert.ok(dopo.some(x => x.tipo === 'danno' && x.id === 'lui' && x.scotta) && lui.pv + lui.scudo < vita);
+  assert.equal(lui.scotta, altri.length * 2 - 1, 'un turno è passato, e i link nuovi si aggiungono');
+});
+test('la bruciatura dei link ha un massimo, una cura la toglie, e senza link non c\'è', () => {
+  const s = dentro('giardino', 3, 1, 'gilda'), lui = s.eroi.find(e => e.id === 'lui');
+  nudi(s);
+  lui.scotta = G.link.scottaMassimo;
+  picchia(s, s.nemici[0], 0.6);
+  assert.equal(lui.scotta, G.link.scottaMassimo);
+  tocca(s, 'chierica'); lui.pv -= 1;
+  R.esegui(s, 'cura', 'lui');
+  assert.equal(lui.scotta, 0);
+  const altra = dentro('giardino', 3, 0);
+  nudi(altra); altra.nemici.forEach(n => { n.immune = 'fuoco'; });
+  picchia(altra, altra.nemici[0], 0.9);
+  assert.equal(altra.eroi.find(e => e.id === 'lui').scotta, 0);
+});
+test('una ulti di John e Jane brucia tutti e due', () => {
+  const s = dentro('giardino', 3, 1, 'gilda'), due = s.eroi.filter(e => ['lui', 'lei'].includes(e.id));
+  nudi(s); s.energia = 1e6; s.fase = 'avanza';
+  s.nemici.forEach(n => { n.marchiato = 1; n.pvMax = 1000; n.pv = 1000; });
+  const id = s.ulti, b = R.bersagliValidi(s, id)[0];
+  s.eroi.forEach(e => { e.critico = -9; });
+  s.nemici.forEach(n => { n.pvMax = n.pv = Math.round(R.dannoPrevisto(s, id, b) * 2.5); });
+  assert.ok(R.lanciaUlti(s, id, b.id).some(x => x.tipo === 'link'));
+  assert.ok(R.vivi(s.nemici).length && due.every(e => e.scotta > 0));
+});
 test('nella prima metà niente link', () => {
   const s = dentro('pozzo', 3, 0), [n, x] = s.nemici;
   nudi(s);

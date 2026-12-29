@@ -142,7 +142,7 @@ test('Benedizione: +50% alla mossa dopo, poi finisce; le risposte automatiche no
 test('Benedizione sulla ulti: +50% per ogni benedetto, e la descrizione lo mostra', () => {
   const danno = benedetti => {
     const { s, n, lui, lei } = scontro();
-    s.energia = 100; n.marchiato = 1;
+    s.energia = DATI.ulti.fuocoIncrociato.energia; n.marchiato = 1;
     for (const id of benedetti) { tocca(s, 'chierica'); R.esegui(s, 'benedizione', id); }
     const mostrato = R.valoriUlti(s, 'fuocoIncrociato').danno;
     assert.ok(R.lanciaUlti(s, 'fuocoIncrociato', n.id));
@@ -158,7 +158,7 @@ test('Benedizione sulla ulti: +50% per ogni benedetto, e la descrizione lo mostr
 
 test('ulti: serve John e Jane in piedi, non la Sacerdotessa', () => {
   const { s, lei, chierica, n } = scontro({}, 'lui');
-  s.energia = 100; n.marchiato = 1; chierica.pv = 0;
+  s.energia = DATI.ulti.fuocoIncrociato.energia; n.marchiato = 1; chierica.pv = 0;
   assert.equal(R.bloccoUlti(s, 'fuocoIncrociato'), null);
   chierica.pv = 10; lei.pv = 0;
   assert.equal(R.bloccoUlti(s, 'fuocoIncrociato'), 'aTerra');
@@ -276,7 +276,7 @@ test('buff Luce riflessa, Incrollabili e Preghiera esaudita, anche potenziati', 
     const { s, lui, n } = con('benedizioneEnergia', 'lui');
     lui.benedetto = 1; R.esegui(s, 'fendente', n.id);
     assert.equal(s.energia, 10 + v('benedizioneEnergia').energia);
-    lui.benedetto = 1; s.energia = 100; n.marchiato = 1; R.lanciaUlti(s, 'fuocoIncrociato', n.id);
+    lui.benedetto = 1; s.energia = DATI.ulti.fuocoIncrociato.energia; n.marchiato = 1; R.lanciaUlti(s, 'fuocoIncrociato', n.id);
     assert.equal(s.energia, v('benedizioneEnergia').energia);
   }
   const { s, n, chierica } = scontro({}, 'chierica', ['scudoSpine']);
@@ -288,7 +288,7 @@ test('buff Luce riflessa, Incrollabili e Preghiera esaudita, anche potenziati', 
 test('buff di coppia: curano John e Jane, non la Sacerdotessa; Anima di vetro non la tocca', () => {
   const { s, lui, lei, chierica, n } = scontro({}, 'lui', ['comboCura', 'curaCombinata', 'vetro']);
   for (const e of s.eroi) e.pv = 30;
-  n.marchiato = 2; s.energia = 100;
+  n.marchiato = 2; s.energia = DATI.ulti.fuocoIncrociato.energia;
   R.esegui(s, 'affondo', n.id);
   R.lanciaUlti(s, 'fuocoIncrociato', n.id);
   assert.deepEqual([lui.pv, lei.pv, chierica.pv], [61, 61, 30]);

@@ -196,6 +196,20 @@ Object.assign(Schermate.prototype, {
       }), 190);
     }
     for (const u of chiuse) f.paragrafo(this.s('ultiChiusa', { ulti: p.nomeMossa(u), regione: p.nomeRegione(D.ulti[u].dopo) }));
+    this.schedaInDue(f, id, pr);
+  },
+  // Le ulti insieme a un altro compagno: non si scelgono, partono quando sono carichi tutti e due. Solo con chi si conosce già: il sesto della gilda resta segreto
+  schedaInDue(f, id, pr) {
+    const { partita: p } = this, C = ASPETTO.colori, altro = u => (D.ulti[u].di === id ? D.ulti[u].con : D.ulti[u].di), sue = R.inDuePer(id).filter(u => (R.dellaGilda(id) ? R.nellaGilda(p.progressi, altro(u)) : R.disponibile(pr, altro(u))));
+    if (!sue.length) return;
+    const aperte = sue.filter(u => R.inDueAperta(pr, u));
+    this.sezione(f, this.s('inDueSezione'));
+    f.paragrafo(this.s('inDueTesto'));
+    f.colonne(aperte.map(u => () => {
+      const prova = R.runInDue(pr, u);
+      f.carta({ titolo: p.nomeMossa(u), icona: ASPETTO.mosse[u].icona, righe: [{ testo: this.s('inDueCon', { chi: p.nomeEroe(altro(u)) }), colore: C.oro }, p.descrivi(prova, 'ulti', u, R.valoriUlti(prova, u))] });
+    }), 190);
+    for (const u of sue.filter(u => !aperte.includes(u))) f.paragrafo(this.s('inDueChiusa', { ulti: p.nomeMossa(u), chi: p.nomeEroe(altro(u)), regione: p.nomeRegione(D.ulti[u].dopo) }));
   },
   // Davanti alla torre: chi viene, con la ulti che porta. Toccando la carta si passa a quella dopo
   ultiCompagni(f, ids) {

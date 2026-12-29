@@ -2,7 +2,7 @@
 // Ogni caso è una squadra a caso con progressi a caso, da chi ha appena finito quella zona a chi le ha finite tutte: livelli, gear, tempra, nodi, tratti, compagni, squadra della gilda.
 // Le percentuali sono run finite dal piano 1 al boss: con "attento", che sbaglia una mossa su quattro, devono restare vicine a 60.
 // Al posto del numero di casi si può scrivere tutto: ogni combinazione di compagni, con tutto comprato, per chi ha appena finito quella zona e per chi le ha finite tutte, e la gilda, cresciuta e appena assunta.
-// tara: node prove/simula-adatta.js tara [casi per zona] [zone] [file] cerca, per ogni caso, di quanto servirebbe moltiplicare i nemici per arrivare a 60, e lo scrive nel file.
+// tara: node prove/simula-adatta.js tara [casi per zona] [zone] [file] cerca, per ogni caso, di quanto servirebbe moltiplicare i nemici per arrivare a 60, e lo scrive nel file; poi dice per quanto moltiplicare vita e danno di ogni zona. Quando cambiano personaggi o nemici basta tara tutto.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
 const { DATI, SEGUE, GIOCATORI, creaRegole, para, truccatore } = require('./simula');
 const R = creaRegole(DATI), D = R.dati, ZONE = Object.keys(DATI.regioni), r = Math.random, scegli = l => l[Math.floor(r() * l.length)], tra = (a, b) => a + r() * (b - a);
@@ -61,7 +61,7 @@ const quale = l => (l.fino ? completo(l) : casoCaso(l.zona));
 const entra = ({ zona, p, ids }) => { const q = JSON.parse(JSON.stringify(p)), seme = Math.floor(r() * 2 ** 31); return ids ? R.iniziaSeconda(q, seme, zona, ids) : R.iniziaRun(q, seme, false, zona); };
 
 const caso = {
-  mossa(s) { const skill = scegli(D.personaggi[s.attore].skill.filter(id => !R.blocco(s, id))); return { skill, bersaglio: scegli(R.bersagliValidi(s, skill)).id }; },
+  mossa(s) { const skill = scegli(R.mosseEroe(s.eroi.find(e => e.id === s.attore)).filter(id => !R.blocco(s, id))); return { skill, bersaglio: scegli(R.bersagliValidi(s, skill)).id }; },
   ulti(s) { const pronte = Object.keys(D.ulti).filter(id => !R.bloccoUlti(s, id) && r() < 0.5), ulti = pronte.length && scegli(pronte); return ulti ? { ulti, bersaglio: scegli(R.bersagliValidi(s, ulti)).id } : null; },
 };
 // La gilda dove i nemici hanno il guscio, se no la storia
@@ -136,7 +136,14 @@ else if (require.main === module) {
   const pc = x => (Math.round(x * 100) + '%').padStart(5);
   let prossimo = 0, vivi = 0;
   const fine = () => {
-    if (conTara) return require('node:fs').writeFileSync(file, JSON.stringify(esiti));
+    if (conTara) {
+      if (file) require('node:fs').writeFileSync(file, JSON.stringify(esiti));
+      for (const zona of zone) for (const [nome, sua] of [['storia', e => e.tipo !== 'gilda'], ['gilda', e => e.tipo === 'gilda']]) {
+        const l = esiti.filter(e => e.zona === zona && sua(e)).map(e => e.x60), m = l.reduce((a, b) => a + b, 0) / l.length;
+        if (l.length) console.log(`${zona} ${nome}: ${m.toFixed(2)} in media su ${l.length}, scarto ${Math.sqrt(l.reduce((t, x) => t + (x - m) ** 2, 0) / l.length).toFixed(2)}, vita e danno in adatta.zone per ${Math.exp(-m).toFixed(3)}`);
+      }
+      return;
+    }
     console.log('zona         finite fino a  comprato  ' + nomi.map(x => x.padStart(8)).join('') + '  squadra');
     for (const zona of zone) {
       const suoi = esiti.filter(e => e.zona === zona).sort((a, b) => ZONE.indexOf(a.fino) - ZONE.indexOf(b.fino)), medie = nomi.map((_, i) => suoi.map(e => e.esiti[i]));

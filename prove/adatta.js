@@ -74,7 +74,7 @@ test('chi riparte dal guardiano trova nemici sulla squadra di adesso', () => {
   assert.ok(R.iniziaRun({ ...q, ripartenza }, 3, true).adatta.vita > R.iniziaRun({ ...p, ripartenza }, 3, true).adatta.vita);
 });
 
-test('si salva e si riprende; una misura rovinata no; una run della versione 40 finisce con i nemici di prima', () => {
+test('si salva e si riprende; una misura rovinata no; una run della versione 41 finisce con i nemici di prima', () => {
   for (const [p, zona] of [[progressi(4), 'cripta'], [progressi(9), 'pozzo']]) {
     const s = R.iniziaRun(p, 5, false, zona);
     if (s.schiera) R.entraMeta(s);
@@ -82,7 +82,7 @@ test('si salva e si riprende; una misura rovinata no; una run della versione 40 
     const testo = R.scriviSalvataggio(p, {}, s), rifatto = f => { const v = JSON.parse(testo); f(v); return R.leggiSalvataggio(JSON.stringify(v)); };
     assert.deepEqual(R.leggiSalvataggio(testo).run, copia(s), zona);
     assert.equal(rifatto(v => { v.run.adatta.vita = -1; }).run, null);
-    const vecchio = rifatto(v => { v.versione = 40; for (const x of [v.run, ...(v.run.schiera ? [v.run.schiera.altra] : [])]) delete x.adatta; });
+    const vecchio = rifatto(v => { v.versione = 41; for (const x of [v.run, ...(v.run.schiera ? [v.run.schiera.altra] : [])]) delete x.adatta; });
     assert.ok(vecchio.run, zona);
     assert.equal(vecchio.run.adatta, null);
     assert.equal(vecchio.run.nemici[0].pvMax, s.nemici[0].pvMax);
