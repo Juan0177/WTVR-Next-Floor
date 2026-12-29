@@ -103,7 +103,7 @@ for (const regione of ids) test(`${regione}: in run intere piene di animali l'Au
       if (s.fase === 'schieramento') { assert.ok(R.entraMeta(s)); continue; }
       const u = R.ultiAutomatica(s);
       if (u) { assert.ok(R.lanciaUlti(s, u.ulti, u.bersaglio)); continue; }
-      if (s.fase === 'azione') { const m = R.sceltaAutomatica(s); assert.ok(R.esegui(s, m.skill, m.bersaglio), m.skill); continue; }
+      if (s.fase === 'azione') { if (R.coperte(s)) R.giraCarta(s, R.cartaAutomatica(s)); const m = R.sceltaAutomatica(s); assert.ok(R.esegui(s, m.skill, m.bersaglio), m.skill); continue; }
       const previste = R.previsioni(s), nascosto = Object.fromEntries(s.nemici.map(n => [n.id, R.intenzione(s, n)?.nascosta])), ev = R.avanza(s), azione = ev.find(e => e.tipo === 'azioneNemico');
       if (!azione?.bersagli.length || !animale(s.nemici.find(n => n.id === azione.id))) continue;
       const dopo = ev.slice(ev.indexOf(azione));

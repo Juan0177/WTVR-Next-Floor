@@ -279,6 +279,39 @@ test('nodi della zona: dalla balconata, bordi larghi, cova sotto la cenere, ulti
   assert.ok(danno(['ultimoAtto'], 3) > danno([], 3));
 });
 
+test('la barra dei contrattacchi è più veloce e ha il giallo più stretto; quella con cui para Elio non cambia', () => {
+  const G = DATI.generali, C = G.contrattacco.barra, tra = (v, [da, a]) => v >= da && v <= a;
+  assert.ok(C.velocita[0] >= G.parata.velocita[1] && C.velocita[1] > C.velocita[0] && C.bordo < G.parata.bordo);
+  assert.ok(C.auto.perfetta < G.parata.auto.perfetta && C.auto.blocco < G.parata.auto.blocco);
+  for (const tipo of ['schermidore', 'suggeritore', 'impresario'])
+    for (let i = 0; i < 40; i++) {
+      const { s, n } = scontro(tipo);
+      s.seme = i * 7919 + 1;
+      n.posa = 1;
+      agisci(s, 'lui', 'fendente');
+      assert.ok(s.contro && tra(s.parata.velocita, C.velocita), tipo);
+      assert.deepEqual([s.parata.bordo, s.parata.centro], [C.bordo, G.parata.centro]);
+      const { esito, ms } = R.parataAutomatica(s);
+      assert.equal(R.esitoParata(s.parata, ms), esito);
+    }
+});
+
+test('un colpo solo non toglie all\'Impresario più della sua parte di barra, e l\'anteprima lo dice', () => {
+  const parte = DATI.nemici.impresario.tettoColpo, pv = 10000, massimo = pv * parte, toglie = (tipo, fai) => {
+    const c = scontro(tipo, { pv }); fai(c); return [pv - c.n.pv, c];
+  };
+  assert.ok(parte > 0 && parte < 1);
+  const forte = c => { c.lui.attacco = c.lei.attacco = 1e6; c.n.marchiato = 1; };
+  const ulti = c => { forte(c); tocca(c.s, 'lui'); assert.equal(R.dannoPrevisto(c.s, 'fuocoIncrociato', c.n), massimo); lancia(c.s, 'fuocoIncrociato', c.n.id); };
+  const [tolto, { n }] = toglie('impresario', ulti);
+  assert.equal(tolto, massimo);
+  assert.equal(n.barra, 1);
+  assert.equal(toglie('impresario', c => { forte(c); agisci(c.s, 'lui', 'fendente'); })[0], massimo);
+  assert.equal(toglie('impresario', c => agisci(c.s, 'lui', 'fendente'))[0] < massimo, true);
+  const [, altro] = toglie('suggeritore', c => { forte(c); agisci(c.s, 'lui', 'fendente'); });
+  assert.equal(altro.n.barra, 2);            // gli altri non hanno limite: la barra cade tutta
+});
+
 test('salvataggio: a metà di un contrattacco si rilegge uguale; quelli di prima si aggiornano', () => {
   const { s, n } = scontro('schermidore'), p = progressi({ effetti: { lei: 'eco' } });
   const run = R.nuovaRun(4, p, false, 'teatro'), schermitore = run.nemici[0];
@@ -295,6 +328,222 @@ test('salvataggio: a metà di un contrattacco si rilegge uguale; quelli di prima
   assert.equal(R.leggiSalvataggio(JSON.stringify(rotto)).run, null, 'un contrattacco di chi non c\'è non vale');
 });
 
+// --- L'Impresario: danno restituito e carte coperte -----------------------
+const RENDE = DATI.nemici.impresario.rende, CARTE = DATI.nemici.impresario.carte;
+const restituiti = ev => ev.filter(e => e.tipo === 'restituito');
+// pv della barra tale che un fendente ne tolga la parte chiesta
+const barraPer = (parte, chi = 'lui', skill = 'fendente') => { const { s, n, lui } = scontro('impresario'); lui.attacco = 500; tocca(s, chi); return Math.round(R.dannoPrevisto(s, skill, n) / parte); };
+
+test('Impresario: dalla seconda barra una mossa che toglie più della soglia ne restituisce una parte a chi l\'ha usata', () => {
+  assert.equal(RENDE.da, 2);
+  const forte = barraPer(RENDE.sopra * 1.5), piano = barraPer(RENDE.sopra * 0.8);
+  for (const [barra, pv, torna] of [[1, forte, false], [2, forte, true], [3, forte, true], [2, piano, false], [3, piano, false]]) {
+    const { s, n, lui, lei } = scontro('impresario', { pv });
+    n.barra = barra;
+    lui.attacco = 500;
+    tocca(s, 'lui');
+    const previsto = R.ritornoPrevisto(s, 'fendente', [n]), ev = agisci(s, 'lui', 'fendente'), dice = `barra ${barra}, pv ${pv}`;
+    assert.equal(cè(ev, 'restituito'), torna, dice);
+    assert.deepEqual(previsto, torna ? [{ id: 'lui', danno: 1000 - lui.pv }] : [], dice);
+    assert.equal(1000 - lui.pv, torna ? Math.round((pv - n.pv) * RENDE.parte) : 0, dice);
+    assert.equal(lei.pv, 1000);
+    if (torna) assert.deepEqual(restituiti(ev)[0], { tipo: 'restituito', id: n.id, chi: ['lui'] });
+  }
+  const { s, n, lui } = scontro('suggeritore', { pv: forte });   // gli altri non restituiscono niente
+  n.barra = 2;
+  assert.ok(!cè(agisci(s, 'lui', 'fendente'), 'restituito') && lui.pv === 1000);
+});
+
+test('Impresario: proprio alla soglia non torna niente', () => {
+  const { s, n, lui } = scontro('impresario');
+  tocca(s, 'lui');
+  const danno = R.dannoPrevisto(s, 'fendente', n), pv = danno / RENDE.sopra;
+  Object.assign(n, { pv, pvMax: pv, barra: 2 });
+  assert.ok(!cè(agisci(s, 'lui', 'fendente'), 'restituito') && lui.pv === 1000);
+});
+
+test('Impresario: quello che torna da Fuoco incrociato è diviso tra John e Jane', () => {
+  const pv = 10000, { s, n, lui, lei, chierica } = scontro('impresario', { pv });
+  Object.assign(n, { barra: 2, marchiato: 1 });
+  lui.attacco = lei.attacco = 1e6;
+  tocca(s, 'lui');
+  const previsto = R.ritornoPrevisto(s, 'fuocoIncrociato', [n]), ev = lancia(s, 'fuocoIncrociato', n.id), tolto = pv - n.pv, meta = Math.round(tolto * RENDE.parte / 2);
+  assert.equal(tolto, pv * DATI.nemici.impresario.tettoColpo);
+  assert.deepEqual([lui.pv, lei.pv, chierica.pv], [1000 - meta, 1000 - meta, 1000]);
+  assert.deepEqual(restituiti(ev)[0].chi, ['lui', 'lei']);
+  assert.deepEqual(previsto, [{ id: 'lui', danno: meta }, { id: 'lei', danno: meta }]);
+});
+
+test('Impresario: il danno restituito non fa mai cadere, passa prima dallo scudo, e se cade non torna', () => {
+  for (const [pv, scudo] of [[1, 0], [3, 0], [1, 5], [2, 1000]]) {
+    const { s, n, lui } = scontro('impresario', { pv: 1e6 });
+    n.barra = 2;
+    Object.assign(lui, { pv, scudo, attacco: 1e6 });
+    tocca(s, 'lui');
+    const previsto = R.ritornoPrevisto(s, 'fendente', [n]), ev = agisci(s, 'lui', 'fendente');
+    assert.ok(lui.pv >= 1 && !cè(ev, 'morte'), `${pv} e ${scudo}`);
+    assert.equal(previsto[0]?.danno ?? 0, pv + scudo - lui.pv - lui.scudo);
+  }
+  const { s, n, lui } = scontro('impresario', { pv: barraPer(RENDE.sopra * 1.5) });
+  lui.attacco = 500;
+  Object.assign(n, { barra: 3, pv: 1 });
+  const ev = agisci(s, 'lui', 'fendente');
+  assert.equal(n.pv, 0);
+  assert.ok(!cè(ev, 'restituito') && lui.pv === 1000);
+});
+
+// Un colpo porta l'Impresario alla terza barra, e poi è il turno di "chi"
+const alleCarte = altro => { const c = scontro('impresario', altro); Object.assign(c.n, { barra: CARTE.da - 1, pv: 1 }); return { ...c, ev: agisci(c.s, 'lui', 'fendente') }; };
+const turnoDi = (s, chi) => { for (const e of s.eroi) e.attesa = e.id === chi ? 0 : 90; for (const n of s.nemici) n.attesa = 50; s.fase = 'avanza'; s.attore = null; const ev = R.avanza(s); assert.ok(s.fase === 'azione' && s.attore === chi, chi); return ev; };
+const doveSta = (s, skill) => s.carte.mazzo.ordine.indexOf(skill);
+
+test('carte coperte: cominciano con la terza barra, e chi segue gli scambi sa dove sono finite', () => {
+  const prima = scontro('impresario');
+  Object.assign(prima.n, { barra: 1, pv: 1 });
+  assert.ok(!cè(agisci(prima.s, 'lui', 'fendente'), 'carte') && !('carte' in prima.s));
+  const { s, n, ev } = alleCarte();
+  assert.equal(n.barra, CARTE.da);
+  assert.deepEqual(ev.find(e => e.tipo === 'carte'), { tipo: 'carte', id: n.id, turni: CARTE.turni });
+  assert.deepEqual(s.carte, { turni: CARTE.turni, scambi: CARTE.scambi, mazzo: null }, 'il turno che le ha fatte girare non conta');
+  assert.equal(R.coperte(s), false);
+  for (const [i, chi] of ['lei', 'chierica', 'lui'].entries()) {
+    assert.equal(s.carte.turni, CARTE.turni - i);
+    assert.ok(cè(turnoDi(s, chi), 'mescola') && R.coperte(s));
+    const { prima, scambi, ordine } = s.carte.mazzo, mie = [...prima];
+    assert.deepEqual(prima, DATI.personaggi[chi].skill);
+    assert.equal(scambi.length, CARTE.scambi);
+    for (const [a, b] of scambi) { assert.notEqual(a, b); [mie[a], mie[b]] = [mie[b], mie[a]]; }
+    assert.deepEqual(mie, ordine);
+    s.punti = 5;
+    const base = prima.find(id => !R.blocco({ ...s, carte: null }, id) && DATI.skill[id].bersaglio !== 'alleato');
+    assert.ok(R.giraCarta(s, doveSta(s, base))[0].buona);
+    const fatto = R.esegui(s, base, n.id);
+    assert.ok(fatto);
+    assert.equal(cè(fatto, 'carteFinite'), i === CARTE.turni - 1);
+  }
+  assert.ok(!('carte' in s));
+  turnoDi(s, 'lei');
+  assert.ok(!R.coperte(s) && !('carte' in s), 'dopo si gioca come sempre');
+});
+
+test('carte coperte: si usa solo quella girata; se costa troppo resta scoperta e se ne gira un\'altra', () => {
+  const { s, n } = alleCarte();
+  turnoDi(s, 'lui');
+  const { skill } = DATI.personaggi.lui, cara = skill.find(id => DATI.skill[id].costo > 0);
+  s.punti = 0;
+  for (const id of skill) { assert.equal(R.esegui(s, id, n.id), null, id); assert.ok(R.blocco(s, id), id); }
+  assert.equal(R.blocco(s, 'fendente'), 'coperta');
+  assert.equal(R.giraCarta(s, -1), null);
+  assert.equal(R.giraCarta(s, skill.length), null);
+  const posto = doveSta(s, cara);
+  assert.deepEqual(R.giraCarta(s, posto), [{ tipo: 'carta', posto, skill: cara, buona: false }]);
+  assert.ok(R.coperte(s));
+  assert.equal(R.giraCarta(s, posto), null, 'quella è già scoperta');
+  assert.equal(R.esegui(s, cara, n.id), null);
+  const buona = doveSta(s, 'fendente');
+  assert.deepEqual(R.giraCarta(s, buona), [{ tipo: 'carta', posto: buona, skill: 'fendente', buona: true }]);
+  assert.equal(R.coperte(s), false);
+  assert.deepEqual(s.carte.mazzo.aperte, [posto, buona]);
+  assert.equal(R.giraCarta(s, [0, 1, 2, 3].find(i => ![posto, buona].includes(i))), null, 'una sola carta buona');
+  s.punti = 5;
+  for (const id of skill) if (id !== 'fendente') assert.equal(R.esegui(s, id, n.id), null, id);
+  assert.ok(R.esegui(s, 'fendente', n.id));
+});
+
+test('carte coperte: l\'ulti si può usare lo stesso, e il turno perso per un contrattacco conta', () => {
+  const { s, n, lui } = alleCarte();
+  turnoDi(s, 'lui');
+  const mazzo = structuredClone(s.carte.mazzo);
+  n.marchiato = 1;
+  lancia(s, 'fuocoIncrociato', n.id);
+  assert.ok(R.coperte(s));
+  assert.deepEqual(s.carte.mazzo, mazzo);
+  assert.equal(s.carte.turni, CARTE.turni);
+  Object.assign(n, { posa: 1, marchiato: 1, attacco: 1e6 });
+  lancia(s, 'fuocoIncrociato', n.id);
+  assert.ok(s.fase === 'parata' && s.contro);
+  Object.assign(lui, { pv: 1, scudo: 0 });
+  R.risolviParata(s, 'fallita');
+  assert.equal(lui.pv, 0);
+  assert.deepEqual([s.fase, s.carte.turni, s.carte.mazzo], ['avanza', CARTE.turni - 1, null]);
+});
+
+test('carte coperte: spariscono quando lo scontro finisce, vinto o perso', () => {
+  const { s, n } = alleCarte();
+  turnoDi(s, 'lui');
+  R.giraCarta(s, doveSta(s, 'fendente'));
+  n.pv = 1;
+  assert.ok(cè(R.esegui(s, 'fendente', n.id), 'scontroVinto') && !('carte' in s));
+  const c = alleCarte();
+  for (const e of c.s.eroi) Object.assign(e, { pv: e.id === 'lui' ? 1 : 0, scudo: 0, cerone: e.id === 'lui' ? 3 : 0, attesa: 0 });
+  c.s.fase = 'avanza';
+  R.avanza(c.s);
+  assert.ok(c.s.fase === 'sconfitta' && !('carte' in c.s));
+});
+
+// La stessa run al piano del capo, con le carte appena mescolate
+function runAlleCarte(p) {
+  const run = R.nuovaRun(4, p, false, 'teatro');
+  run.piano = 9;
+  run.fase = 'riposo';
+  R.riposa(run, 'cura');
+  for (let k = 0; k < 20 && run.fase !== 'avanza'; k++) if (run.fase === 'buff') R.scegliBuff(run, run.offerta[0]); else if (run.fase === 'percorso') R.scegliStrada(run, 0); else break;
+  const n = run.nemici.find(x => x.tipo === 'impresario');
+  assert.ok(n, `${run.piano} ${run.fase}`);
+  Object.assign(n, { barra: CARTE.da - 1, pv: 1 });
+  run.punti = 3;
+  agisci(run, 'lui', 'fendente', n.id);
+  turnoDi(run, 'lui');
+  return run;
+}
+
+test('carte coperte: a metà si salvano e si rileggono uguali; quelle inventate non valgono', () => {
+  const p = progressi(), run = runAlleCarte(p), uguale = quando => assert.deepEqual(R.leggiSalvataggio(R.scriviSalvataggio(p, {}, run)).run, run, quando);
+  uguale('coperte');
+  run.punti = 0;
+  R.giraCarta(run, run.carte.mazzo.ordine.findIndex(id => DATI.skill[id].costo > 0));
+  uguale('con una troppo cara scoperta');
+  const testo = R.scriviSalvataggio(p, {}, run);
+  for (const [nome, rovina] of Object.entries({
+    'senza turni': c => { c.turni = 0; }, 'turni a metà': c => { c.turni = 1.5; }, 'troppi scambi': c => { c.scambi = 1e9; },
+    'una mossa di un altro': c => { c.mazzo.ordine[0] = 'cura'; }, 'due uguali': c => { c.mazzo.ordine[0] = c.mazzo.ordine[1]; }, 'una in meno': c => { c.mazzo.ordine.pop(); },
+    'un posto che non c\'è': c => { c.mazzo.aperte = [9]; }, 'uno scambio fuori': c => { c.mazzo.scambi[0] = [0, 9]; }, 'scelta senza girarla': c => { c.mazzo.scelta = 'fendente'; }, 'mazzo rotto': c => { c.mazzo = 3; },
+  })) {
+    const x = JSON.parse(testo);
+    rovina(x.run.carte);
+    assert.equal(R.leggiSalvataggio(JSON.stringify(x)).run, null, nome);
+  }
+  for (const carte of [null, 3, 'x', []]) { const x = JSON.parse(testo); x.run.carte = carte; assert.equal(R.leggiSalvataggio(JSON.stringify(x)).run, null, JSON.stringify(carte)); }
+  R.giraCarta(run, doveSta(run, 'fendente'));
+  uguale('con la carta scelta');
+  R.esegui(run, 'fendente', run.nemici[0].id);
+  uguale('tra un turno e l\'altro');
+});
+
+test('carte coperte: Auto le gira e finisce sempre, anche con semi strani', () => {
+  let viste = 0;
+  for (const seme of [0, -1, 1, 2 ** 31 - 1, -(2 ** 31), 2 ** 32, 1.5, ...Array.from({ length: 60 }, (_, i) => i * 7919 + 3)]) {
+    const { s, n } = scontro('impresario', { pv: 3000 });
+    s.seme = seme | 0;
+    Object.assign(n, { barra: 2, pv: 200, attacco: 100 });
+    s.fase = 'avanza';
+    let k = 0, giri = 0;
+    for (; k < 3000 && ['avanza', 'azione', 'parata'].includes(s.fase); k++) {
+      if (s.fase === 'parata') { R.risolviParata(s, R.parataAutomatica(s).esito); continue; }
+      const u = R.ultiAutomatica(s);
+      if (u && R.lanciaUlti(s, u.ulti, u.bersaglio)) continue;
+      if (s.fase === 'avanza') { R.avanza(s); giri = 0; continue; }
+      if (R.coperte(s)) { viste++; assert.ok(++giri <= 4 && R.giraCarta(s, R.cartaAutomatica(s, k % 2)), `seme ${seme}`); continue; }
+      const m = R.sceltaAutomatica(s);
+      assert.ok(R.esegui(s, m.skill, m.bersaglio), `seme ${seme}: ${m.skill}`);
+      if (s.carte) assert.ok(s.carte.turni >= 1 && s.carte.turni <= CARTE.turni);
+    }
+    assert.ok(k < 3000, `seme ${seme}`);
+    if (['buff', 'sconfitta', 'vittoria'].includes(s.fase)) assert.ok(!('carte' in s));
+  }
+  assert.ok(viste > 100, String(viste));
+});
+
 test('partite intere: nessun conto fuori posto, e il contrattacco scatta spesso', () => {
   let contro = 0;
   for (let i = 0; i < 50; i++) {
@@ -309,6 +558,7 @@ test('partite intere: nessun conto fuori posto, e il contrattacco scatta spesso'
         const u = R.ultiAutomatica(s);
         if (u && R.lanciaUlti(s, u.ulti, u.bersaglio)) continue;
         if (s.fase === 'avanza') R.avanza(s);
+        else if (R.coperte(s)) assert.ok(R.giraCarta(s, R.cartaAutomatica(s)));
         else { const m = R.sceltaAutomatica(s); assert.ok(R.esegui(s, m.skill, m.bersaglio)); }
       }
       if (k % 40 === 0) JSON.stringify(R.previsioni(s));
@@ -334,4 +584,30 @@ test('nemici, azioni, buff, nodi, effetti, pezzi unici e regione hanno i testi i
     for (const id of R.uniciDi('teatro')) assert.ok(T.gear[id], id);
     assert.ok(T.regioni.teatro.testo && T.stati.cerone && T.stati.posa && T.stati.ferita && T.stati.dirige && T.effettiGear.moltConto);
   }
+});
+
+// --- Le carte coperte nella versione grafica ---
+const { Partita } = require('./schermata');
+const p0 = () => ({ squadra: Partita.prototype.squadraNuova.call({ progressi: R.nuoviProgressi() }) });
+function alTavolo() {
+  const { s } = alleCarte(), detto = [];
+  turnoDi(s, 'lui'); s.punti = 0;
+  const p = Object.assign(Object.create(Partita.prototype), { stato: s, lingua: 'it', squadra: p0().squadra, vistoMazzo: s.carte.mazzo, anteprima: null, pannello: { disegna() {} },
+    incassa: ev => ev, dico(f) { detto.push(f()); }, nome: id => id, nomeMossa: id => id, toccaSkill(id) { this.scelta = id; } });
+  Object.defineProperty(p, 'mioTurno', { value: true });
+  return { s, p, detto };
+}
+test('carte coperte nella grafica: si tocca il posto e non la mossa, e passarci sopra non dice che carta è', () => {
+  const cara = DATI.personaggi.lui.skill.find(id => DATI.skill[id].costo > 0), { s, p, detto } = alTavolo();
+  const posto = doveSta(s, cara), giusto = doveSta(s, 'fendente');
+  p.guardaSkill(cara); assert.equal(p.anteprima, null);
+  assert.deepEqual(DATI.personaggi.lui.skill.map((_, i) => p.copertaIn(i)), DATI.personaggi.lui.skill.map(() => true));
+  p.toccaPosto(posto, cara);
+  assert.deepEqual([p.scelta, p.copertaIn(posto), p.copertaIn(giusto)], [undefined, false, true]);
+  assert.match(detto.at(-1), new RegExp(cara));
+  p.toccaPosto(posto, cara); assert.equal(p.scelta, undefined, 'già scoperta: non succede niente');
+  p.toccaPosto(giusto, 'fendente');
+  assert.equal(p.scelta, 'fendente');
+  p.guardaSkill('fendente'); assert.equal(p.anteprima, 'fendente');
+  p.vistoMazzo = null; assert.equal(p.copertaIn(posto), false, 'prima che si girino si vedono');
 });
