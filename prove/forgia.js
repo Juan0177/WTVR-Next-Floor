@@ -241,5 +241,67 @@ test('tempra votiva: resta nel salvataggio e nella run, e i salvataggi della ver
 });
 
 test('i testi del fabbro ci sono in tutte e due le lingue', () => {
-  for (const lingua of ['en', 'it']) for (const k of ['fabbro', 'fabbroTesto', 'tempra', 'critico', 'fabbroNota', 'fabbroAperto', 'sovratempra', 'sovratempraTesto', 'sovratempraPrima', 'votiva', 'votivaTesto']) assert.ok(TESTI[lingua].villaggio[k], lingua + ' ' + k);
+  for (const lingua of ['en', 'it']) for (const k of ['fabbro', 'fabbroTesto', 'tempra', 'critico', 'fabbroNota', 'fabbroAperto', 'sovratempra', 'sovratempraTesto', 'sovratempraPrima', 'votiva', 'votivaTesto', 'inRosso', 'inRossoTesto']) assert.ok(TESTI[lingua].villaggio[k], lingua + ' ' + k);
+});
+
+// --- Conto in rosso: per Il conto la difesa dei nemici va sotto zero ---
+const { inRosso } = DATI.forgia, conElio = (preso = true, gear = {}) => { const p = Object.assign(temprato(0), { reclute: ['chierica', 'assassino'], healer: 'chierica', tank: null, parata: 'assassino', inRosso: preso }); Object.assign(p.gear, gear); return p; };
+// Il conto lanciato con quell'energia: che cosa dice prima, e quanta vita toglie a ogni nemico
+function salda(p, energia = 150, prepara = () => {}) {
+  const s = R.iniziaRun(p, 5, false, 'castello'), elio = R.unita(s, 'assassino');
+  for (const n of s.nemici) Object.assign(n, { pv: 1e7, pvMax: 1e7 });
+  prepara(s);
+  Object.assign(elio, { energia }); Object.assign(s, { fase: 'azione', attore: 'assassino', punti: 3 });
+  const blocco = R.bloccoUlti(s, 'ilConto'), previsti = s.nemici.map(n => R.dannoPrevisto(s, 'ilConto', n)), valori = R.valoriUlti(s, 'ilConto'), chi = [...s.nemici], ev = R.lanciaUlti(s, 'ilConto');
+  return { s, blocco, previsti, valori, tolti: ev && chi.map(n => 1e7 - n.pv) };
+}
+
+test('conto in rosso: si compra una volta, con il fabbro aperto, l\'Assassino e 1,69 milioni di oro', () => {
+  const p = conElio(false);
+  assert.equal(inRosso.prezzo, 1690000);
+  p.oro = inRosso.prezzo - 1;
+  assert.equal(R.bloccoInRosso(p), 'oro'); assert.equal(R.inRosso(p), false);
+  p.oro = inRosso.prezzo + 5;
+  assert.equal(R.bloccoInRosso({ ...p, reclute: ['chierica'], parata: null }), 'chiusa');
+  assert.equal(R.bloccoInRosso({ ...p, completate: { ...p.completate, [dopo]: 0 } }), 'chiusa');
+  assert.ok(R.inRosso(p));
+  assert.deepEqual([p.inRosso, p.oro, R.bloccoInRosso(p), R.inRosso(p), p.oro], [true, 5, 'presa', false, 5]);
+});
+
+test('conto in rosso: Il conto fa il 60% in più a ogni nemico, qualunque difesa abbia, e l\'anteprima lo dice', () => {
+  const difese = s => s.nemici.forEach((n, i) => Object.assign(n, i ? { maledetto: 1 } : { sbilanciato: 1 }));
+  for (const prepara of [undefined, difese]) {
+    const senza = salda(conElio(false), 150, prepara), con = salda(conElio(), 150, prepara);
+    assert.ok(senza.tolti.length > 1 && senza.tolti.every(x => x === 1500), senza.tolti.join());
+    assert.deepEqual(con.tolti, senza.tolti.map(x => x * (1 + inRosso.difesa)));
+    assert.deepEqual(con.previsti, con.tolti);
+    assert.equal(con.valori.danno, con.tolti[0]);
+  }
+  assert.equal(inRosso.difesa, 0.6);
+});
+
+test('conto in rosso: non cambia quanta vita bisogna perdere per lanciarlo, con ogni arma', () => {
+  const { conto, minimo } = DATI.ulti.ilConto, serve = minimo / conto;
+  for (let l = 1; l <= DATI.gear.stiletti.livelli.length; l++) {
+    const p = conElio(true, { stiletti: l });
+    assert.equal(salda(p, serve - 1).blocco, 'conto', `livello ${l}`);
+    assert.equal(salda(p, serve).blocco, null, `livello ${l}`);
+  }
+});
+
+test('conto in rosso: vale solo per Il conto, e la difesa degli altri colpi resta quella', () => {
+  const colpo = preso => { const s = R.iniziaRun(conElio(preso), 5, false, 'castello'); Object.assign(s, { fase: 'azione', attore: 'assassino', punti: 3 }); return R.dannoPrevisto(s, 'stiletto', s.nemici[0]); };
+  assert.equal(colpo(true), colpo(false));
+});
+
+test('conto in rosso: resta nel salvataggio e nella run, e i salvataggi di prima si leggono', () => {
+  const p = conElio(), run = R.iniziaRun(p, 9, false, 'castello'), testo = R.scriviSalvataggio(p, {}, run), letto = R.leggiSalvataggio(testo);
+  assert.equal(letto.progressi.inRosso, true);
+  assert.deepEqual(letto.run.eroi.map(e => e.inRosso), run.eroi.map(e => (e.id === inRosso.per ? inRosso.difesa : 0)));
+  const vecchio = JSON.parse(testo); vecchio.versione = 47; delete vecchio.progressi.inRosso;
+  for (const e of vecchio.run.eroi) { delete e.inRosso; delete e.basi.inRosso; }
+  const nuovo = R.leggiSalvataggio(JSON.stringify(vecchio));
+  assert.ok(nuovo.convertito && nuovo.run);
+  assert.equal(nuovo.progressi.inRosso, false);
+  assert.ok(nuovo.run.eroi.every(e => e.inRosso === 0 && e.basi.inRosso === 0));
 });

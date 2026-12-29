@@ -19,7 +19,7 @@ const Stati = {
       ['marchiato', u.marchiato, piu(u.marchiato)], ['sbilanciato', u.sbilanciato, piu(u.sbilanciato)], ['fuoco', u.fuoco, u.fuoco], ['braci', u.braci, u.braci],
       ['incandescente', rovente, ''], ['calore', u.calore && !rovente, u.calore], ['vetro', u.lastre, u.lastre], ['cupola', u.scudo, u.scudo], ['esposto', u.esposto, ''], ['posa', u.posa, ''],
       ['ferita', u.ferita, u.ferita], ['sangue', u.sangue?.[0], u.sangue?.[0]], ['maledetto', u.maledetto, u.maledetto], ['radunato', u.radunato, ''], ['carico', u.inCarica, ''], ['barra', barre, `${u.barra}/${barre}`], ['fase2', furioso(u) && !barre, ''],
-      ['rinasce', rinasce && R.rinasceAncora(u), Math.round(D.generali.rinascita.sotto * 100) + '%'], ['dirige', rubaTurni, ''], ['duro', tettoColpo, percento(tettoColpo)], ['rende', R.restituisceOra(u), ''],
+      ['rinasce', rinasce && R.rinasceAncora(u), percento(R.sogliaRinascita(u))], ['dirige', rubaTurni, ''], ['duro', tettoColpo, percento(tettoColpo / (u.volte || 1))], ['rende', R.restituisceOra(u), ''],
       ['scorta', riduzioneConEvocati && [...vista.values()].some(v => v.evocato && v.pv > 0), 'x' + riduzioneConEvocati],
       ...['fuoco', 'acqua', 'fulmine', 'natura'].map(e => ['traccia' + e[0].toUpperCase() + e.slice(1), u.traccia === e, '']),   // solo con la squadra della gilda, come quelli qui sotto
       ...['acqua', 'fulmine', 'natura'].map(e => [e[0].toUpperCase() + e.slice(1), gilda ? R.resiste(u, e) : 0]).flatMap(([E, n]) => [['resiste' + E, n > 0, percento(n)], ['teme' + E, n < 0, percento(n)]]),

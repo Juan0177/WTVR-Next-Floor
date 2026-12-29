@@ -70,7 +70,7 @@ test('salvataggio: chi era già in campo nel Pozzo prima delle barre finisce lo 
   const { s, p } = nuova(3);
   s.schiera.gruppi[0] = 3; R.entraMeta(s); alTurno(s);
   const testo = JSON.parse(R.scriviSalvataggio(p, {}, s));
-  testo.versione = 47;
+  testo.versione = 48;
   const { run } = R.leggiSalvataggio(JSON.stringify(testo));
   assert.deepEqual(run.nemici.map(n => [n.tipo, n.barra, n.pvMax]), s.nemici.map(n => [n.tipo, 2, n.pvMax]));
 });

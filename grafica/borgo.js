@@ -459,7 +459,7 @@ class Borgo extends Phaser.Scene {
   // C'è una run in corso: si riprende, si abbandona o si lascia lì.
   async sospesa(chi, indietro = () => {}) {
     const { partita: p } = this, v = (k, x) => p.t('villaggio.' + k, x), { piano, buff, tomba, ondata } = p.stato;
-    const n = await this.dice(chi, () => (tomba ? p.tOmbra(tomba, 'riprendiTesto', { capo: p.nomeCapo(tomba) }) : ondata ? p.t('ondate.riprendiTesto', p.stato) : v('riprendiTesto', { piano, buff: buff.length })), [() => v('riprendi'), () => v('abbandona'), () => this.t('nonOra')]);
+    const n = await this.dice(chi, () => (tomba ? p.tOmbra(tomba, 'riprendiTesto', { capo: p.nomeSfidato(p.stato) }) : ondata ? p.t('ondate.riprendiTesto', p.stato) : v('riprendiTesto', { piano, buff: buff.length })), [() => v('riprendi'), () => v('abbandona'), () => this.t('nonOra')]);
     if (!n) return this.passa(() => p.piano());
     indietro();
     if (n === 1) p.schermate.vai('abbandona');

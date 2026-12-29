@@ -129,9 +129,9 @@ class Partita {
     this.salva();
     this.piano();
   }
-  // Al cimitero: l'ombra di un boss già battuto
-  sfida(tipo, seconda = false) {
-    this.stato = R.iniziaOmbra(this.progressi, parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31), tipo, seconda ? this.squadraGilda : null);
+  // Al cimitero: l'ombra di un boss già battuto. volte: quante volte insieme
+  sfida(tipo, seconda = false, volte = 1) {
+    this.stato = R.iniziaOmbra(this.progressi, parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31), tipo, seconda ? this.squadraGilda : null, volte);
     this.salva();
     this.piano();
   }
@@ -280,6 +280,9 @@ class Partita {
   // Le scritte dello scontro, di una tomba o della prova della strega: quella che si sta facendo, o la prossima
   tProva(k, x, livello = R.numeroProva(this.progressi, this.stato)) { const { livelli } = D.strega.prova; return this.t('strega.prova.' + k, { livello, totale: livelli.length, quale: this.t('strega.prova.quali.' + livello), zona: livelli[livello - 1].regione, ...x }); }
   tOmbra(tomba, k, x) { return tomba === R.STAMPEDE ? this.t('stampede.' + k, { piano: R.pianoMiniboss, ...x }) : tomba === R.PROVA ? this.tProva(k, x) : this.t('cimitero.' + k, x); }
+  // Chi si affronta al cimitero, e quante volte insieme se sono più di una: di una run, o di un salvataggio
+  nomeSfidato({ tomba, volte }) { return this.nomeCapo(tomba) + this.perVolte(volte); }
+  perVolte(volte) { return volte > 1 ? ' x' + volte : ''; }
   nomeRegione(id = this.stato.regione) { return this.t(`regioni.${id}.nome`); }
   nomeMossa(id) { return this.t(`${D.ulti[id] ? 'ulti' : 'skill'}.${id}.nome`); }
   nomeAzione(azione, chi, curato) {
@@ -504,6 +507,8 @@ class Partita {
     this.riproduci(this.incassa(D.ulti[mossa] ? R.lanciaUlti(this.stato, mossa, id) : R.esegui(this.stato, mossa, id)));
   }
   toccaUlti() { this.toccaPropria(this.ulti); }
+  // Perché una ulti non si può usare. di: di quale si parla, così toccando "energia" si legge come si carica quella
+  nonAncora(id, motivo) { return Object.assign(() => `${this.t('ui.bloccata', { mossa: this.nomeMossa(id), motivo: this.motivo(motivo, id) })}\n${this.testoMossa(id)}`, { di: id }); }
   // Le ulti si possono toccare sempre: durante un'animazione restano prenotate. Queste chiedono un bersaglio: un secondo tocco colpisce chi è già indicato, o toglie la prenotazione
   toccaMirata(id) {
     if (this.scelta === id || this.ultiChiesta === id) {
@@ -512,7 +517,7 @@ class Partita {
       return this.pannello.disegna();
     }
     const motivo = R.bloccoUlti(this.stato, id);
-    if (motivo) return this.dico(() => `${this.t('ui.bloccata', { mossa: this.nomeMossa(id), motivo: this.motivo(motivo, id) })}\n${this.testoMossa(id)}`);
+    if (motivo) return this.dico(this.nonAncora(id, motivo));
     if (this.occupato) { this.ultiChiesta = id; return this.pannello.disegna(); }
     this.miraUlti(id);
   }
@@ -524,10 +529,10 @@ class Partita {
     if (this.conMira(id)) return this.toccaMirata(id);
     if (this.ultiChiesta === id) { this.ultiChiesta = null; this.dico(() => ''); return; }
     const motivo = R.bloccoUlti(this.stato, id);
-    if (motivo) return this.dico(() => `${this.t('ui.bloccata', { mossa: this.nomeMossa(id), motivo: this.motivo(motivo, id) })}\n${this.testoMossa(id)}`);
+    if (motivo) return this.dico(this.nonAncora(id, motivo));
     if (this.occupato) {
       this.ultiChiesta = id;
-      return this.dico(() => this.t('ui.ultiPrenotata', { mossa: this.nomeMossa(id) }) + '\n' + this.testoMossa(id));
+      return this.dico(Object.assign(() => this.t('ui.ultiPrenotata', { mossa: this.nomeMossa(id) }) + '\n' + this.testoMossa(id), { di: id }));
     }
     if (this.scelta === id) return this.lanciaPropria(id);
     this.scelta = id;
@@ -1010,7 +1015,7 @@ class Partita {
     return this.stanza.pausa(D.tempi.stato);
   }
   ev_furia(ev) { this.furia = ev.molt; this.round = R.round(this.stato); this.stanza.scossa(5); this.dico(() => this.t('ui.furia', { ...ev, regione: this.nomeRegione() })); return this.stanza.pausa(D.tempi.azione * 4); }
-  ev_crollo() { this.stanza.scossa(9); this.dico(() => this.t('ui.crollo', { ...D.generali.furia, regione: this.nomeRegione() })); return this.stanza.pausa(D.tempi.azione * 4); }
+  ev_crollo(ev) { this.stanza.scossa(9); this.dico(() => this.t('ui.crollo', { ...ev, regione: this.nomeRegione() })); return this.stanza.pausa(D.tempi.azione * 4); }
   // Punto di rottura: il nemico si incrina tutto e resta esposto
   ev_infranto(ev) {
     const b = this.attore(ev.id);
