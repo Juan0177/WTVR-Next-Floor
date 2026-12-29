@@ -116,7 +116,7 @@ Object.assign(Schermate.prototype, {
       for (const slot of ['arma', 'armatura']) {
         f.paragrafo(t(slot), C.oro);
         f.colonne(R.perCorredo(zona, eroe, slot).map(id => () => f.carta({ titolo: p.t('gear.' + id), icona: slot === 'arma' ? aspettoDi(eroe).icona || aspettoDi(eroe).modo : 'scudo', scelta: addosso[slot] === id,
-          righe: [{ testo: this.effetti(id, livelli[id]), piana: true }], azione: () => { if (R.scegliCorredo(p.progressi, zona, id)) { p.salva(); this.rifai(); } } })), 150);
+          righe: [this.effetti(id, livelli[id]), this.ultiNonPortata(id)].filter(Boolean).map(testo => ({ testo, piana: true })), azione: () => { if (R.scegliCorredo(p.progressi, zona, id)) { p.salva(); this.rifai(); } } })), 150);
       }
     }, 'squadraTorre');
   },

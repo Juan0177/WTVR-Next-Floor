@@ -507,10 +507,22 @@ class Schermate extends Phaser.Scene {
   presenti() { return Object.keys(D.personaggi).filter(id => R.disponibile(this.partita.progressi, id)); }
   // Un effetto del gear in parole. I testi cominciano con un più: sotto lo zero diventa un meno
   effettoGear(k, valore) { return this.partita.t(`effettiGear.${k}`, { valore }).replace('+-', '−'); }
-  effetti(id, livello) {
-    const voci = Object.entries(R.effettiGear(id, livello));
-    return voci.length ? voci.map(([k, valore]) => this.effettoGear(k, valore)).join(', ') : this.partita.t('effettiGear.nessuno');
+  // Il gear per le ulti: che cosa fa alla sua, in parole. Vuoto per gli altri pezzi, e per chi ha il suo effetto già tra quelli normali. perso: detto di ciò che ci si toglie. corto: con il nome breve della ulti, se ce l'ha
+  effettoUlti(id, { perso = false, corto = false } = {}) {
+    const x = R.effettiUlti(id), t = (k, v) => this.partita.t('gearUlti.' + k, v);
+    if (x?.inDue) return t(perso ? 'persoInDue' : 'inDue', { valore: x.inDue });
+    return x?.voci.length ? t(perso ? 'perso' : 'con', { ulti: corto ? this.nomeUltiCorto(x.ulti) : this.partita.nomeMossa(x.ulti), effetti: x.voci.map(([voce, valore, dentro]) => t(dentro ? `${voce}.${dentro}` : voce, { valore })).join(', ') }) : '';
   }
+  nomeUltiCorto(u) { return TESTI[this.partita.lingua].ulti[u].breve || this.partita.nomeMossa(u); }
+  // Perché adesso quel pezzo alla ulti non fa niente: chi lo porta ne ha scelta un'altra. Vuoto se serve
+  ultiNonPortata(id) {
+    const { partita: p } = this, pr = p.progressi, { per } = D.gear[id];
+    if (R.serveAdesso(pr, id)) return '';
+    return R.ultiDi(per) ? p.t('gearUlti.nonPortata', { chi: p.nomeEroe(per), ulti: p.nomeMossa(R.propriaDi(pr, per)) }) : p.t('gearUlti.nonPortataInsieme', { ulti: p.nomeMossa(pr.ulti) });
+  }
+  // Tutto ciò che fa un pezzo, su una riga. salta: che cosa si legge già altrove
+  vociGear(id, livello, salta = []) { return Object.entries(R.effettiGear(id, livello)).filter(([k]) => !salta.includes(k)).map(([k, valore]) => this.effettoGear(k, valore)); }
+  effetti(id, livello) { return [...this.vociGear(id, livello), this.effettoUlti(id)].filter(Boolean).join(', ') || this.partita.t('effettiGear.nessuno'); }
   // Tutto intero, con il gear addosso. x: il centro; y: dove poggia i piedi
   intero(f, id, x, y, scala = 1, ombra = false) {
     const a = aspettoDi(id), o = this.add.image(x, y, a.foglio, 0).setOrigin(a.piedi[0] / a.largo, a.piedi[1] / a.alto).setScale(scala);
