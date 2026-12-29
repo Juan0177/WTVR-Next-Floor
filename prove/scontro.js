@@ -295,17 +295,37 @@ test('lo scudo di un nemico ha una barra sua, piena, attaccata sotto alla vita e
   pezzi.length = 0; P.barraScudo(g, -36, vita, 72, 0.5);
   assert.equal(pezzi.find(q => q.colore === C.scudo).l, 36);
 });
-test('anche lo scudo di un personaggio ha una barra sua sotto alla vita: piena quando lo riceve, cala con i colpi e sparisce', () => {
+test('anche lo scudo di un personaggio ha una barra sua sotto alla vita, lunga quanto la vita che protegge', () => {
   for (const [l, a] of MISURE) for (const gilda of [false, true]) {
     const { P, p, stato } = scontro({ l, a, gilda, regione: 'teatro' }), C = ASPETTO.colori, pezzi = [], vite = [], [x, y, largo, alta] = P.comandi().schede[0], a2 = alta - POSTI.ulti;
     let colore; P.fondo = { fillStyle: c => { colore = c; }, fillRect: (x, y, l, a) => pezzi.push({ x, y, l, a, colore }) };
     P.barra = (g, x, y, l, a) => vite.push({ x, y, l, a });
     const u = p.vista.get(stato.eroi[0].id), disegna = scudo => { pezzi.length = vite.length = P.scritte.length = 0; u.scudo = scudo; P.disegnaEroe(u, x, y, largo, a2); return pezzi.find(q => q.colore === C.scudo); };
-    const intera = disegna(400), [vita] = vite, fuori = pezzi[pezzi.indexOf(intera) - 2], nome = P.scritte.at(-1);
-    assert.equal(intera.l, vita.l, 'appena ricevuto è intero'); assert.ok(fuori.y >= vita.y + vita.a && intera.y >= fuori.y + 2);
-    assert.ok(fuori.x >= x && fuori.x + fuori.l <= x + largo && nome.y + 1 >= fuori.y + fuori.a - 1, 'sta nella scheda, sopra al nome');
-    assert.equal(disegna(100).l, Math.round(vita.l / 4));
-    assert.equal(disegna(600).l, vita.l, 'uno più grande torna intero');
-    assert.equal(disegna(0), undefined); assert.equal(disegna(100).l, vita.l, 'uno nuovo riparte da pieno');
+    const mezzo = disegna(Math.round(u.pvMax / 2)), [vita] = vite, fuori = pezzi[pezzi.indexOf(mezzo) - 2], nome = P.scritte.at(-1);
+    assert.ok(Math.abs(mezzo.l - vita.l / 2) <= 1, 'metà della vita, metà della barra'); assert.ok(fuori.y >= vita.y + vita.a && mezzo.y >= fuori.y + 2);
+    assert.ok(fuori.x >= x && fuori.l <= mezzo.l + 4 && nome.y + 1 >= fuori.y + fuori.a - 1, 'il riquadro finisce con lo scudo, sopra al nome');
+    assert.ok(Math.abs(disegna(Math.round(u.pvMax / 10)).l - vita.l / 10) <= 1, 'appena ricevuto, uno piccolo si vede piccolo');
+    const enorme = disegna(u.pvMax * 3), bordo = pezzi[pezzi.indexOf(enorme) - 2];
+    assert.equal(enorme.l, vita.l); assert.ok(bordo.x + bordo.l <= x + largo, 'non esce dalla scheda');
+    assert.ok(disegna(1).l >= 3, 'l\'ultimo punto si vede ancora'); assert.equal(disegna(0), undefined);
   }
+});
+test('la legenda spiega lo scudo in prima pagina e nel foglio di chi ce l\'ha, e dice da chi viene', () => {
+  for (const lingua of LINGUE) for (const [l, a] of MISURE) {
+    const { P, p, F, stato } = scontro({ lingua, l, a, regione: 'teatro', squadra: ['lui', 'lei', 'chierica', 'pietra'] }), A = ASPETTO.legenda, largo = F.legenda.foglio[2] - A.bordo * 2 - A.icona, T = TESTI[lingua], nome = T.grafica.legenda.scena.scudo[0];
+    P.legenda.larga = larga;
+    assert.notEqual(P.legenda.presenti()[0]?.[1], 'scudo', 'senza scudi non se ne parla');
+    stato.nodi = ['scudoIniziale']; p.vista.get('lui').scudo = 234;
+    assert.deepEqual(P.legenda.presenti()[0], ['scena', 'scudo']);
+    const righe = P.legenda.voce(['scena', 'scudo'], largo).righe, testo = righe.join(' ');
+    assert.ok(testo.includes(p.nomeEroe('chierica')) && testo.includes(T.nodi.scudoIniziale.nome) && testo.includes(T.grafica.scontro.scudo.grazia), testo);
+    assert.doesNotMatch(testo, /undefined|\{/); assert.ok(righe.length <= 3, testo);
+    const suo = P.legenda.vociDi(p.vista.get('lui'), largo)[1];
+    assert.equal(suo.nome, nome + ' +234:'); assert.equal(suo.icona, 'barraScudo');
+    assert.ok(P.legenda.vociDi(p.vista.get('pietra'), largo).every(v => !v.nome.startsWith(nome + ' ')), 'chi non ce l\'ha non lo legge');
+    stato.nodi = [];
+    assert.ok(!P.legenda.voce(['scena', 'scudo'], largo).righe.join(' ').includes(T.nodi.scudoIniziale.nome));
+  }
+  const { stato } = scontro({ gilda: true, regione: 'teatro' }), fonti = Stati.fontiScudo(stato);
+  assert.ok(fonti.length && fonti.every(([, come]) => !come.includes('grazia')), JSON.stringify(fonti));
 });

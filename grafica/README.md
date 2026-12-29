@@ -72,7 +72,7 @@ Una pagina per ognuno (`scheda.js`), divisa in tre parti con le loro tab sotto a
 
 - Il numero verde accanto a una statistica è quanto viene da gear, skill tree e tempra.
 - Toccando l'arma o l'armatura si apre l'elenco degli altri pezzi posseduti, con ciò che sale e ciò che scende. Su uno schermo alto le altre armi si vedono subito.
-- Le ulti sono caselle uguali, anche quelle bloccate e quelle in coppia. Toccarne una fa leggere che cosa fa, in un riquadro fermo; si sceglie col pulsante.
+- Le ulti sono caselle uguali, anche quelle bloccate e quelle in coppia. Quelle bloccate di John e Jane dicono il nodo dello skill tree che le apre, quanto costa e che cosa manca, e il pulsante ci porta. Toccarne una fa leggere che cosa fa, in un riquadro fermo; si sceglie col pulsante.
 - Tasti: 1, 2 e 3 cambiano parte, su e giù la ulti, Spazio la sceglie. Con il controller i due grilletti cambiano parte e la conferma sceglie.
 - Una parte nuova è una voce nell'elenco passato a `paginaParti`, un nome in `parti` dentro `testi.js` e un'icona in `parti` dentro `aspetto.js`.
 - Tra le abilità ci sono anche i tratti svegliati dalla strega e le sinergie con i compagni che si hanno.
@@ -138,6 +138,8 @@ Le altre mosse stanno in `mosse.js` e restano nella stanza:
 Sotto a ogni nemico c'è una riga sola di icone, larga al massimo `largaStati` (`scontro/targhe.js`): prima quelle che cambiano, poi i tratti fissi (`FISSI` in `stati.js`), e se non ci stanno tutte un "+7". Accanto all'icona c'è il suo numero: turni che restano, quanti ce ne sono, danni. Quelle dei personaggi stanno sopra di loro, in strisce larghe al massimo `strisciaStati`.
 
 L'elenco completo di uno solo si apre toccandolo, o tenendoci sopra il mouse un attimo, in scena o sulla barra dei turni: è il foglio della legenda, che in quel momento parla solo di lui. Senza nessuno scelto la legenda spiega tutte le icone in scena, insieme a ciò che si vede altrove: lo scudo sulle barre, le leggi, il pubblico, le carte coperte (`Stati.scena`). Il pulsante la apre e la chiude, e la scelta resta nel browser. Se le voci sono troppe ci sono più pagine: a destra c'è una colonna con il numero, e un tocco lì o sul foglio passa alla prossima. L e il tasto View del controller la aprono, passano le pagine e la chiudono.
+
+Lo scudo dei personaggi non ha un'icona in scena: è la barra azzurra sulla scheda, lunga quanto la vita che protegge. La legenda lo spiega per primo e dice da chi viene (`Stati.fontiScudo`): chi ne dà uno in un modo nuovo va aggiunto lì.
 
 - Chi ha addosso che cosa lo dice `stati.js`; icone e colori sono in `stati`, dentro `aspetto.js`, nomi e spiegazioni in `legenda`, dentro `testi.js`. Uno stato nuovo vuole una voce in tutti e tre: una prova gioca delle run in ogni zona e dice se le regole mettono addosso a qualcuno qualcosa che qui manca. Se non cambia mai durante lo scontro va anche in `FISSI`.
 - Le spiegazioni devono stare quasi tutte su una riga: `node --test prove/legenda.js` dice quali no, e se manca qualcosa.
