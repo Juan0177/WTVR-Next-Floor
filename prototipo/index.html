@@ -4074,7 +4074,7 @@ function creaRegole(DATI) {
   }
   // I numeri di quelle in "combinazioni", con i nodi e i livelli delle skill che si hanno
   const valoriCombinazione = (p, id) => ({
-    marchioAffondo: () => ({ moltMarchiato: D.skill.affondo.moltMarchiato, moltSbilanciato: G.moltSbilanciato }),
+    marchioAffondo: () => ({ moltMarchiato: D.skill.affondo.moltMarchiato, moltSbilanciato: G.moltSbilanciato, colpi: usiSbilanciato(p) }),
     spallaASpalla: () => ({ guardia: usiPassiva(p, 'guardia'), copertura: usiPassiva(p, 'copertura') }),
     rocciaLame: () => ({ colpi: usiPassiva(p, 'fuoriTurno'), percento: Math.round(difende(p, 'agguato', nodo(p, 'spallaDura', 'smorza', D.skill.agguato.smorza)) * 100) }),
     soffiareSulFuoco: () => ({ braci: D.passive.soffiaFuoco.braci }),

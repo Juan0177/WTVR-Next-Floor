@@ -1,5 +1,5 @@
 // La pagina della squadra: chi viene, le combinazioni e le ulti, per la storia, la gilda, le due insieme e la Stampede: node --test prove/squadra.js
-const test = require('node:test'), assert = require('node:assert/strict'), { ASPETTO, DATI, TESTI, R, schermata, dentro } = require('./schermata');
+const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path'), { Controller: finto, ASPETTO, DATI, TESTI, R, schermata, dentro } = require('./schermata');
 const D = R.dati, LINGUE = Object.keys(TESTI), FORMATI = [[640, 360], [851, 424], [1276, 636], [1440, 760], [360, 640], [412, 915], [541, 981]], PARTI = ['membri', 'insieme', 'ulti'], SEI = Object.keys(DATI.gilda.personaggi);
 const copre = (q, k) => q.x < k.x + k.l && k.x < q.x + q.l && q.y < k.y + k.a && k.y < q.y + q.a, chiaro = t => t.replace(/\s+/g, ' ').trim();
 const LARGHI = Object.fromEntries(Object.keys(D.personaggi).map(id => [id, 'WWWWWWWWWW']));
@@ -115,6 +115,53 @@ test('le frecce passano da una casella all\'altra e raggiungono tutto l\'elenco'
     while (coda.length) { const id = coda.pop(); if (viste.has(id)) continue; viste.add(id); for (const key of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']) { S[chiave] = id; S.rifai(); S.tastoElenco({ key }); coda.push(S[chiave]); } }
     assert.equal(viste.size, tutte.size, `${formato.join('x')} ${quale} ${parte}: mancano ${[...tutte].filter(id => !viste.has(id))}`);
   }
+});
+// Il controller vero sopra alla pagina finta: conferma ciò su cui sta il cursore
+const sorgente = fs.readFileSync(path.join(__dirname, '../grafica/controller.js'), 'utf8');
+function conController(S) {
+  const io = new Function('ASPETTO', 'Phaser', 'Effetti', 'Suono', 'TESTI', 'R', 'localStorage', 'addEventListener', 'matchMedia', 'DATI', 'D', sorgente + '; return Controller;')(ASPETTO, { Scene: class {} }, { tocco: f => f(), fai() {} }, { sveglia() {} }, TESTI, R, { getItem: () => null, setItem() {}, removeItem() {} }, () => {}, () => ({ matches: false }), DATI, D);
+  Object.assign(S.partita.stanza, { introduzione: {}, parata: {} });
+  Object.assign(S, { disegnaCursore() {} }); S.taglio.setViewport = (x, y, width, height) => Object.assign(S.taglio, { x, y, width, height });
+  Object.assign(io, { partita: S.partita, fuoco: null, attivo: false });
+  Object.defineProperty(finto, 'fuoco', { configurable: true, get: () => io.fuoco, set: v => { io.fuoco = v; } });
+  S.rifai();
+  const su = () => io.scelta()?.t.elenco?.[1], premi = () => { io.premi('conferma'); io.inVista(); };
+  premi();                                    // la prima pressione accende il cursore
+  return { su, premi, vai: id => { for (let i = 0; i < 5 && su() !== id; i++) io.vaiSu(io.voci().find(v => v.t.elenco?.[1] === id)); assert.equal(su(), id); }, chiudi: () => Object.defineProperty(finto, 'fuoco', { configurable: true, writable: true, value: null }) };
+}
+test('con il controller succede quello che dice il pulsante: il cursore sta sempre su chi si legge', () => {
+  for (const formato of FORMATI) {
+    let S = pagina('storia', 'it', formato), p = S.partita, pr = p.progressi, c = conController(S);
+    const [fuori] = pr.reclute.filter(id => !R.squadra(pr).includes(id));
+    c.vai(fuori); c.premi(); assert.equal(S.daScambiare, fuori); assert.equal(c.su(), S.chiVisto, `${formato} scambio`);
+    const via = S.chiVisto; c.premi();
+    assert.ok(R.squadra(pr).includes(fuori) && !R.squadra(pr).includes(via), `${formato}: esce ${via}`); assert.equal(c.su(), S.chiVisto);
+    c.vai('chierica'); const cera = R.squadra(pr).includes('chierica'); if (cera) { c.premi(); assert.ok(!R.squadra(pr).includes('chierica')); assert.equal(c.su(), 'chierica'); assert.equal(S.chiVisto, 'chierica'); }
+    apri(S, 'ulti'); finto.fuoco = null; const u = S.vociUlti('pietra', pr).find(v => v.scelta && !v.sua && !v.con).u;
+    if (R.squadra(pr).includes('pietra')) { c.vai(u); c.premi(); assert.equal(R.propriaDi(pr, 'pietra'), u); assert.equal(c.su(), u); }
+    c.chiudi();
+    S = pagina('stampede', 'it', formato); pr = S.partita.progressi; c = conController(S);
+    const a = S.chiVisto; c.premi(); assert.equal(S.daScambiare, a); const b = S.chiVisto; assert.equal(c.su(), b); c.premi();
+    assert.ok(!R.squadreProposte(pr)[0].includes(a) && R.squadreProposte(pr)[0].includes(b)); assert.equal(c.su(), S.chiVisto);
+    c.chiudi();
+  }
+});
+test('durante lo scambio la freccia in alto annulla, come Esc', () => {
+  const S = pagina('storia'), [fuori] = S.partita.progressi.reclute.filter(id => !R.squadra(S.partita.progressi).includes(id)), freccia = () => S.cornice.tocchi.find(t => t.x === 4 && t.y === 4).azione();
+  S.cominciaScambio(fuori); freccia(); assert.deepEqual([S.daScambiare, S.luogo], [null, 'squadraTorre']);
+  freccia(); assert.equal(S.luogo, 'torre');
+});
+test('in Casa si leggono i numeri con cui lì si combatte, e le scelte restano nei progressi veri', () => {
+  const S = pagina('storia', 'it', undefined, { prepara: S => { S.regioneScelta = 'casa'; } }), p = S.partita, pr = p.progressi, prima = JSON.stringify(pr), s = R.nuovaRun(1, pr, false, 'casa');
+  for (const e of s.eroi) { const detto = chiaro(S.corpo.scritte.filter(q => dentro(q, casella(S, e.id))).map(q => q.t).join(' ')); for (const n of [e.pvMax, e.attacco, e.velocita]) assert.ok(detto.includes(chiaro(p.breve(n))), `${e.id}: ${n} in "${detto}"`); }
+  for (const parte of PARTI) { apri(S, parte); controlla(S, 'casa ' + parte); }
+  const u = S.vociUlti('chierica', pr).find(v => v.scelta && !v.sua && !v.con).u;
+  assert.equal(JSON.stringify(pr), prima);
+  casella(S, u).azione(); premi(S, S.s('scegliQuesta')); assert.equal(R.propriaDi(pr, 'chierica'), u);
+});
+test('finché la gilda non c\'è, nel Giardino la squadra è una', () => {
+  const S = pagina('due', 'it', undefined, { prepara: (S, pr) => { pr.gilda = null; } });
+  assert.equal(S.formata.titolo, S.sq('titolo')); assert.equal(S.formata.gruppi[0].nome, S.sq('viene'));
 });
 test('la run salvata al guardiano si legge soltanto', () => {
   const S = pagina('storia', 'it', undefined, { prepara: (S, pr) => { S.regioneScelta = 'arena'; pr.ripartenza = { regione: 'arena', piano: 6, ulti: pr.ulti, compagni: R.squadra(pr).slice(2), buff: ['tempra'], energia: 0, energie: {}, proprie: {}, roundPrecedenti: 0 }; } });

@@ -57,7 +57,7 @@ TESTI.en.grafica = {
   buffPresi: 'Your buffs', continua: 'Back to the fight',
   buff: { raro: 'Rare', gilda: 'Elements', aiuta: 'Helps', combina: 'Combines with', nonCombina: 'No combo yet', altri: '+{numero}', presi: 'Your buffs ({numero})', scegli: 'Back to the choice' },
   combinazioni: {
-    marchioAffondo: { nome: 'Mark and Lunge', testo: '{lei} marks, and {lui}\'s Lunge deals x{moltMarchiato}. {lui} staggers with Sweep, and {lei}\'s next hit deals x{moltSbilanciato}.' },
+    marchioAffondo: { nome: 'Mark and Lunge', testo: '{lei} marks, and {lui}\'s Lunge deals x{moltMarchiato}. {lui} staggers with Sweep, and {lei} deals x{moltSbilanciato} (hits: {colpi}).' },
     spallaASpalla: { nome: 'Side by Side', testo: '{lui} takes hits aimed at {lei}: {guardia} per turn. {lei} strikes whoever hits {lui}: {copertura} per turn.' },
     rocciaLame: { nome: 'Rock and Blades', testo: '{gladiatrice} strikes whoever hits {pietra}, up to {colpi} times. One-Two makes him strike too, Ambush takes {percento}% off those hits.' },
     soffiareSulFuoco: { nome: 'Stoke', testo: 'Every combo of {lui} and {lei} lights {braci} of {fuochista}\'s embers on the enemy hit, which burns every turn.' },
@@ -546,7 +546,7 @@ TESTI.it.grafica = {
   buffPresi: 'I tuoi buff', continua: 'Torna allo scontro',
   buff: { raro: 'Raro', gilda: 'Elementi', aiuta: 'Aiuta', combina: 'Si combina con', nonCombina: 'Ancora nessuna combo', altri: '+{numero}', presi: 'I tuoi buff ({numero})', scegli: 'Torna alla scelta' },
   combinazioni: {
-    marchioAffondo: { nome: 'Affondo mirato', testo: '{lei} marchia, e l\'Affondo di {lui} fa x{moltMarchiato}. {lui} sbilancia con Spazzata, e il prossimo colpo di {lei} fa x{moltSbilanciato}.' },
+    marchioAffondo: { nome: 'Affondo mirato', testo: '{lei} marchia, e l\'Affondo di {lui} fa x{moltMarchiato}. {lui} sbilancia con Spazzata, e {lei} fa x{moltSbilanciato} (colpi: {colpi}).' },
     spallaASpalla: { nome: 'Spalla a spalla', testo: '{lui} prende i colpi diretti a {lei}: {guardia} per turno. {lei} risponde a chi colpisce {lui}: {copertura} per turno.' },
     rocciaLame: { nome: 'Roccia e lame', testo: '{gladiatrice} risponde a chi colpisce {pietra}, fino a {colpi} volte. Uno-due fa colpire anche lui, Agguato toglie il {percento}% a quei colpi.' },
     soffiareSulFuoco: { nome: 'Soffietto', testo: 'Ogni combo di {lui} e {lei} accende {braci} brace di {fuochista} sul nemico colpito, che brucia a ogni turno.' },

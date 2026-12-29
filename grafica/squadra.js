@@ -1,18 +1,22 @@
 /* SQUADRA: chi viene, che cosa fanno insieme e con quali ulti. Una pagina sola per la squadra della storia, quella della gilda, tutte e due dove ne servono due, e le due miste della Stampede.
    Tre parti, come nella scheda di un personaggio: i membri con ruolo e statistiche, le combinazioni, le ulti di tutti. A sinistra (in alto in verticale) l'elenco, e in un riquadro fermo quello che si guarda: toccare serve a leggere, si cambia con il pulsante.
-   Che cosa si può fare lo dice "formazione": { titolo, gruppi: [{ nome, ids, posti, tinta, fissa }], fuori: { nome, ids }, noti, mossa(id), conChi(id), scambia(a, b), nota, avviso, sotto(f) }.
+   Che cosa si può fare lo dice "formazione": { titolo, gruppi: [{ nome, ids, posti, tinta, fissa }], fuori: { nome, ids }, noti, mossa(id), conChi(id), scambia(a, b), nota, avviso, sotto(f), pr }. pr: con che forza si combatte lì, se non è quella di sempre; si legge e basta.
    mossa(id): il pulsante di quel personaggio, { testo(nome), azione, spento, perche }. conChi(id): al posto di chi può andare. Le combinazioni le trovano le regole (R.combinazioni), i testi sono in grafica.squadra e grafica.combinazioni. */
 Object.assign(Schermate.prototype, {
   sq(chiave, valori) { return this.partita.t('grafica.squadra.' + chiave, valori); },
+
+  // Dopo aver cambiato squadra o ulti le caselle non sono più dov'erano: il cursore del controller riparte da quella che si guarda
+  cambiata() { Effetti.fai('buff'); this.partita.salva(); this.guardaDaCapo(); },
+  guardaDaCapo() { Controller.fuoco = null; this.rifai(); this.seguiScelta(); },
 
   // --- Le squadre che si possono formare --------------------------------------
   // conGilda: la zona ne vuole due, e quella della gilda viene tutta
   diStoria(conGilda = false) {
     const { partita: p } = this, pr = p.progressi, squadra = R.squadra(pr), protagonista = id => D.personaggi[id].ruolo === 'protagonista', fuori = pr.reclute.filter(id => !squadra.includes(id)), gilda = conGilda ? pr.gilda || [] : [];
-    const fatto = azione => () => { azione(); Effetti.fai('buff'); p.salva(); this.rifai(); };
+    const fatto = azione => () => { azione(); this.cambiata(); };
     return {
-      titolo: this.sq(conGilda ? 'due' : 'titolo'), noti: [[...squadra, ...fuori], gilda],
-      gruppi: [{ nome: conGilda ? this.sede('storia') : this.sq('viene'), ids: squadra, posti: R.postiCompagni(pr) + 2 }, ...(gilda.length ? [{ nome: this.sede('squadra'), ids: gilda, posti: gilda.length, tinta: ASPETTO.colori.essenza }] : [])],
+      titolo: this.sq(gilda.length ? 'due' : 'titolo'), noti: [[...squadra, ...fuori], gilda],
+      gruppi: [{ nome: gilda.length ? this.sede('storia') : this.sq('viene'), ids: squadra, posti: R.postiCompagni(pr) + 2 }, ...(gilda.length ? [{ nome: this.sede('squadra'), ids: gilda, posti: gilda.length, tinta: ASPETTO.colori.essenza }] : [])],
       fuori: { nome: this.sq('casa'), ids: fuori },
       mossa: id => (gilda.includes(id) ? { perche: this.sq('tuttaGilda') } : protagonista(id) ? { perche: this.sq('sempre') } : squadra.includes(id) ? { testo: chi => this.sq('lascia', { chi }), azione: fatto(() => R.lasciaRecluta(pr, id)) }
         : { testo: chi => this.sq('porta', { chi }), vivo: true, azione: R.squadraPiena(pr) ? () => this.cominciaScambio(id) : fatto(() => R.scegliRecluta(pr, id)) }),
@@ -22,7 +26,7 @@ Object.assign(Schermate.prototype, {
     };
   },
   diGilda() {
-    const { partita: p } = this, { gilda } = p.progressi, squadra = p.squadraGilda, fatto = azione => () => { azione(); Effetti.fai('buff'); p.salva(); this.rifai(); };
+    const { partita: p } = this, { gilda } = p.progressi, squadra = p.squadraGilda, fatto = azione => () => { azione(); this.cambiata(); };
     return {
       titolo: this.sede('squadra'), noti: [gilda], gruppi: [{ nome: this.sq('viene'), ids: squadra, posti: gilda.length }], fuori: { nome: this.sq('sede'), ids: p.riserve },
       mossa: id => (!squadra.includes(id) ? { testo: chi => this.sq('porta', { chi }), vivo: true, azione: fatto(() => { p.riserve = p.riserve.filter(x => x !== id); }) }
@@ -45,13 +49,13 @@ Object.assign(Schermate.prototype, {
   squadraTomba() { this.paginaSquadra(this.seconda(this.tombaScelta) ? this.diGilda() : this.diStoria(), 'tomba'); },
   squadraStampede() { this.paginaSquadra(this.diStampede(), 'stampede'); },
   // La carta che la apre, dalle pagine in cui si parte
-  cartaSquadra(f, p, ids, luogo, noti = this.presenti(), titolo = this.sq('titolo')) {
-    const attive = R.combinazioni(p.progressi, ids, noti).filter(k => k.attiva).length;
+  cartaSquadra(f, p, ids, luogo, noti = this.presenti(), titolo = this.sq('titolo'), pr = p.progressi) {
+    const attive = R.combinazioni(pr, ids, noti).filter(k => k.attiva).length;
     f.carta({ titolo, squadra: ids, righe: [{ testo: this.sq('attive', { numero: attive }), piana: true }], stato: p.t('grafica.zona.cambia'), azione: () => this.vai(luogo) });
   },
   paginaSquadra(M, indietro) {
     const { partita: p, corpo: f, cornice: c } = this, C = ASPETTO.colori, F = p.stanza.formato, verticale = F.alto > F.largo, { parti: { stacco, alta }, dettaglio } = ASPETTO.scheda, quali = ['membri', 'insieme', 'ulti'], cima = 37 + stacco + alta;
-    this.formata = M;                         // quella che si sta guardando
+    this.formata = M = { pr: p.progressi, ...M };   // quella che si sta guardando
     if (!quali.includes(this.parte)) [this.parte] = quali;
     const l = verticale ? F.largo : ASPETTO.squadra.dettaglio(F.largo), a = verticale ? dettaglio.sotto : F.alto - cima, posto = { x: F.largo - l, y: F.alto - a, l, a }, area = verticale ? { x: 0, y: cima, l, a: F.alto - cima - a } : { x: 0, y: cima, l: F.largo - l, a };
     if (this.daScambiare && !(this.parte === 'membri' && M.conChi?.(this.daScambiare).length)) this.daScambiare = null;
@@ -92,8 +96,8 @@ Object.assign(Schermate.prototype, {
   accorcia(f, testo, l) { while (f.larga(testo) > l) testo = testo.slice(0, -1); return testo; },   // solo con i nomi più larghi
 
   // --- Chi viene ----------------------------------------------------------------
-  cominciaScambio(id) { this.daScambiare = id; this.rifai(); this.seguiScelta(); },
-  lasciaScambio() { this.chiVisto = this.daScambiare; this.daScambiare = null; this.rifai(); },
+  cominciaScambio(id) { this.daScambiare = id; this.guardaDaCapo(); },
+  lasciaScambio() { this.chiVisto = this.daScambiare; this.daScambiare = null; this.guardaDaCapo(); },
   parteMembri(f, M, posto) {
     const { partita: p } = this, C = ASPETTO.colori, { carta: misure, icone } = ASPETTO.squadra, tutti = [...M.gruppi.flatMap(g => g.ids), ...M.fuori.ids], da = this.daScambiare, bersagli = da ? M.conChi(da) : null;
     if (!(bersagli || tutti).includes(this.chiVisto)) [this.chiVisto] = bersagli || tutti;
@@ -102,10 +106,10 @@ Object.assign(Schermate.prototype, {
     if (da) f.paragrafo(M.nota, C.oro);
     else if (M.avviso) f.paragrafo(M.avviso, C.oro);
     // Le statistiche di tutti, una accanto all'altra. Le colonne sono quante ne permettono i numeri più lunghi
-    const numeri = Object.fromEntries(tutti.map(x => { const s = R.statistiche(p.progressi, x); return [x, ['vita', 'attacco', 'velocita'].map(k => [icone[k], p.breve(s[k])])]; })), serve = 38 + 8 + Math.max(...Object.values(numeri).map(v => v.reduce((t, [, n]) => t + 15 + f.larga(n) + 6, -6)));
+    const numeri = Object.fromEntries(tutti.map(x => { const s = R.statistiche(M.pr, x); return [x, ['vita', 'attacco', 'velocita'].map(k => [icone[k], p.breve(s[k])])]; })), serve = 38 + 8 + Math.max(...Object.values(numeri).map(v => v.reduce((t, [, n]) => t + 15 + f.larga(n) + 6, -6)));
     const minima = Math.max(misure.minima, serve), inRiga = f.largo < minima * 2 + 6 && tutti.length > 1, misura = inRiga ? { minima: f.largo, massima: f.largo, alta: ASPETTO.squadra.riga } : { ...misure, minima };
     const larghi = inRiga && [0, 1, 2].map(i => Math.max(...Object.values(numeri).map(v => 15 + f.larga(v[i][1]))));   // in riga i numeri stanno in colonna
-    const mostra = (ids, vuoti = 0) => this.scaffale(f, [...ids, ...Array(vuoti).fill(null)], x => (x ? this.cartaMembro(f, x, numeri[x], { visto: x === id, legato: x !== letto && legati.includes(x), mio: x === da, larghi, spento: bersagli && x !== da && !bersagli.includes(x) }, bersagli ? bersagli.includes(x) && (() => this.fineScambio(M, x)) : undefined, mossa.azione) : this.postoVuoto(f, misura.alta)), misura);
+    const mostra = (ids, vuoti = 0) => this.scaffale(f, [...ids, ...Array(vuoti).fill(null)], x => (x ? this.cartaMembro(f, x, numeri[x], { visto: x === id, legato: x !== letto && legati.includes(x), mio: x === da, larghi, spento: bersagli && x !== da && !bersagli.includes(x) }, bersagli ? bersagli.includes(x) && (() => this.fineScambio(M, x)) : undefined, M.mossa(x).azione) : this.postoVuoto(f, misura.alta)), misura);
     for (const g of M.gruppi) {
       this.sezione(f, g.nome, [`${g.ids.length}/${g.posti}`, this.mancaRuolo(g.ids)].filter(Boolean).join(', '), g.tinta);
       mostra(g.ids, Math.min(g.posti - g.ids.length, M.fuori.ids.length));
@@ -114,7 +118,7 @@ Object.assign(Schermate.prototype, {
     if (M.sotto) M.sotto(f);
     this.dettaglioMembro(this.cornice, M, letto, mossa, posto);
   },
-  fineScambio(M, id) { const da = this.daScambiare; this.daScambiare = null; M.scambia(da, id); this.chiVisto = da; Effetti.fai('buff'); this.partita.salva(); this.rifai(); this.seguiScelta(); },
+  fineScambio(M, id) { const da = this.daScambiare; this.daScambiare = null; M.scambia(da, id); this.chiVisto = da; this.cambiata(); },
   // Una squadra può farne a meno, ma si deve sapere
   mancaRuolo(ids) { const senza = ['healer', 'tank'].filter(r => !ids.some(id => D.personaggi[id].ruolo === r)); return senza.length && ids.length > 2 ? this.sq('senza.' + senza.join('')) : ''; },
   // azione: undefined se toccarla serve a leggere, false se adesso non si può toccare
@@ -145,10 +149,10 @@ Object.assign(Schermate.prototype, {
 
   // Tutte le combinazioni di una formazione, gruppo per gruppo. noti: chi si può mettere insieme (la gilda e la storia non si mescolano, tranne nella Stampede)
   // dove: di quale gruppo è, perché con due squadre può esserci in tutte e due. fuori: chi la farebbe ma lì non c'è
-  legami(M) { return M.gruppi.flatMap((g, i) => R.combinazioni(this.partita.progressi, g.ids, M.noti.find(l => l.includes(g.ids[0]))).map(k => ({ ...k, gruppo: i, dove: i + k.id, fuori: k.tra.filter(id => !g.ids.includes(id)) }))); },
+  legami(M) { return M.gruppi.flatMap((g, i) => R.combinazioni(M.pr, g.ids, M.noti.find(l => l.includes(g.ids[0]))).map(k => ({ ...k, gruppo: i, dove: i + k.id, fuori: k.tra.filter(id => !g.ids.includes(id)) }))); },
   // Con chi si combina uno, e come: { chi: [ids], nomi, attiva }. Chi fa le stesse cose sta sulla stessa riga; prima chi è già con lui
   legamiDi(M, id) {
-    const pr = this.partita.progressi, noti = M.noti.find(l => l.includes(id)), suo = M.gruppi.find(g => g.ids.includes(id)) || (M.gruppi.length === 1 || M.noti.length > 1) && M.gruppi[0], mio = suo ? suo.ids : [], con = new Map();   // nella Stampede chi resta fuori non si sa dove andrebbe
+    const { pr } = M, noti = M.noti.find(l => l.includes(id)), suo = M.gruppi.find(g => g.ids.includes(id)) || (M.gruppi.length === 1 || M.noti.length > 1) && M.gruppi[0], mio = suo ? suo.ids : [], con = new Map();   // nella Stampede chi resta fuori non si sa dove andrebbe
     for (const k of R.combinazioni(pr, [...new Set([...mio, id])], noti)) {
       if (!k.tra.includes(id) || k.chiusa) continue;
       const stessi = k.tipo === 'reazione' && D.personaggi[id].elemento;   // con chi ha il suo stesso elemento non reagisce
@@ -194,7 +198,7 @@ Object.assign(Schermate.prototype, {
   // --- Le combinazioni -------------------------------------------------------------
   nomeCombinazione({ id, tipo }) { const { partita: p } = this; return tipo === 'insieme' ? p.nomeMossa(id) : p.t({ mosse: `grafica.combinazioni.${id}.nome`, sinergia: `sinergie.${id}.nome`, reazione: `gilda.reazioni.${id}.nome` }[tipo]); },
   testoCombinazione({ id, tipo }) {
-    const { partita: p } = this, pr = p.progressi;
+    const { partita: p, formata: { pr } } = this;
     if (tipo === 'insieme') { const prova = R.runInDue(pr, id); return p.descrivi(prova, 'ulti', id, R.valoriUlti(prova, id)); }
     return tipo === 'mosse' ? p.t(`grafica.combinazioni.${id}.testo`, R.valoriCombinazione(pr, id)) : tipo === 'sinergia' ? p.t(`sinergie.${id}.testo`, R.valoriSinergia(id)) : p.t(`gilda.reazioni.${id}.testo`, R.valoriReazione(id));
   },
@@ -277,7 +281,7 @@ Object.assign(Schermate.prototype, {
     const righe = M.gruppi.map(g => { const due = ['lui', 'lei'].every(id => g.ids.includes(id)); return { g, chi: [...(due ? [['lui', 'lei']] : []), ...g.ids.filter(id => R.ultiDi(id)).map(id => [id])].map(ids => ({ ids, ulti: this.vociUlti(ids[0], pr).filter(v => !v.con) })) }; });
     for (const { chi } of righe) for (const { ids, ulti } of chi) voci.push(...ulti.map(v => ({ ...v, di: ids[0] })));
     if (!voci.some(v => v.u === this.ultiVista)) this.ultiVista = voci.find(v => v.sua).u;
-    const vista = voci.find(v => v.u === this.ultiVista), fa = v => (v.scelta && !v.sua ? () => { if (this.ultiAScelta(v.di, pr).scegli(v.u)) { Effetti.fai('buff'); p.salva(); this.ultiVista = v.u; this.rifai(); } } : this.versoNodo(v, pr));
+    const vista = voci.find(v => v.u === this.ultiVista), fa = v => (v.scelta && !v.sua ? () => { if (this.ultiAScelta(v.di, pr).scegli(v.u)) { this.ultiVista = v.u; this.cambiata(); } } : this.versoNodo(v, pr));
     this.prendiUlti = fa(vista);
     // Il nome sta di lato se accanto ci stanno tre caselle, altrimenti sopra
     const { x, largo } = f, dentro = largo - lato, affianco = Math.floor((dentro - tra * 2) / 3) >= minima, posti = affianco ? dentro : largo, quante = Math.max(3, Math.floor((posti + tra) / (Math.min(massima, 130) + tra))), l = Math.min(massima, Math.floor((posti - (quante - 1) * tra) / quante));
@@ -292,7 +296,7 @@ Object.assign(Schermate.prototype, {
       }
       f.y += 4;
     }
-    this.dettaglioUlti(this.cornice, vista.di, pr, vista, posto);
+    this.dettaglioUlti(this.cornice, vista.di, vista.chiusa ? pr : M.pr, vista, posto);
   },
   // Icona e nome, al massimo in due righe. Verde quella che porta
   casellina(f, { u, sua, chiusa }, vista, fai) {

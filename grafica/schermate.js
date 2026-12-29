@@ -336,7 +336,7 @@ class Schermate extends Phaser.Scene {
     c.fondo.fillStyle(C.fondo); c.fondo.fillRect(0, 0, F.largo, F.alto);
     if (indietro) {
       this.indietro = () => this.vai(indietro);
-      c.bottone(4, 4, 40, 28, '', this.indietro, { icona: 'turno', tasto: 'annulla' });
+      c.bottone(4, 4, 40, 28, '', () => this.indietro(), { icona: 'turno', tasto: 'annulla' });
       c.pezzi.last.setFlipX(true);
     }
     const valute = c.righeValute(Valute.pagina(this, progressi)), a = this.dopoTitolo = F.largo - (valute.length ? valute[0].largo + 12 : 0), l = a - (indietro ? 54 : 10) - 8;   // dopoTitolo: dove comincia ciò che sta a destra del titolo
@@ -907,7 +907,7 @@ class Schermate extends Phaser.Scene {
   formazioneTorre(f, p) {
     const zona = this.regioneScelta, torre = zona !== 'ondate' && D.regioni[zona];
     if (this.seconda(zona)) return this.diGilda();
-    return { ...this.diStoria(torre && R.conMete(zona)), sotto: torre && R.conBravura(zona) && (() => f.carta({ titolo: this.inCasa('corredo.apri'), icona: 'mischia', righe: [{ testo: this.inCasa('corredo.riga'), piana: true }], azione: () => this.vai('corredo') })) };
+    return { ...this.diStoria(torre && R.conMete(zona)), ...(torre && R.conBravura(zona) && { pr: R.allaPari(p.progressi, zona) }), sotto: torre && R.conBravura(zona) && (() => f.carta({ titolo: this.inCasa('corredo.apri'), icona: 'mischia', righe: [{ testo: this.inCasa('corredo.riga'), piana: true }], azione: () => this.vai('corredo') })) };
   }
   squadraTorre(f, p) {
     const { progressi } = p, { ripartenza: da } = progressi, C = ASPETTO.colori, riparte = this.riparte();
