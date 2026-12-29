@@ -222,6 +222,7 @@ TESTI.en.grafica = {
   // Il Pozzo: la moneta e i debiti, i colpi che attraversano, chi rallenta e chi scotta
   presi: { chi: 'takes {chi}', preso: '{da} takes {chi}. Beat {chi} to get them back.', libero: '{chi} is back with you.', link: 'What {chi} loses makes the others stronger.', brucia: 'The Link burns {chi}: scorched, turns: {turni}.' },
   // Home. Two sides a round, two doors a floor, and something to forget
+  primoGiro: { conDrive: 'No Auto until you finish this zone once, or sync with Google Drive from the Menu in the village.', senzaDrive: 'No Auto until you finish this zone once.' },
   casa: {
     sinistra: 'Left', destra: 'Right', titolo: 'Round {round}: which side?', testo: 'One side, for every enemy. The one you leave grows by {percento}%, until you pick it. Never past +{massimo}%.',
     adesso: 'Round {round}: {lato}', leggi: 'Next round. You will pick a side when it starts.', lascia: 'If left: +{percento}%', piena: 'Fully grown: it spills over onto everyone', crescita: '+{percento}%',
@@ -684,6 +685,7 @@ TESTI.it.grafica = {
   },
   presi: { chi: 'prende {chi}', preso: '{da} prende {chi}. Per riaverlo, battetelo.', libero: '{chi} torna con voi.', link: 'Quello che perde {chi} rinforza gli altri.', brucia: 'Il Link brucia {chi}: scottato, turni: {turni}.' },
   // Casa. Due lati a round, due porte a piano, e qualcosa da dimenticare
+  primoGiro: { conDrive: 'Niente Auto finché non finite questa zona una volta, o non sincronizzate con Google Drive dal Menu del villaggio.', senzaDrive: 'Niente Auto finché non finite questa zona una volta.' },
   casa: {
     sinistra: 'Sinistra', destra: 'Destra', titolo: 'Round {round}: da che parte?', testo: 'Un lato solo, per tutti i nemici. Quello che lasci cresce del {percento}%, finché non lo scegli. Mai oltre +{massimo}%.',
     adesso: 'Round {round}: {lato}', leggi: 'Il prossimo round. Il lato lo scegli quando comincia.', lascia: 'Se lo lasci: +{percento}%', piena: 'Cresciuto del tutto: trabocca su tutta la squadra', crescita: '+{percento}%',
