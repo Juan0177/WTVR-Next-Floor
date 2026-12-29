@@ -200,6 +200,7 @@ class Partita {
     const { stato, stanza } = this;
     this.vista.clear();
     if (this.senzaAuto) this.auto = false;
+    this.inScena = stato.piano;
     stanza.svuota();
     this.arreda();
     for (const u of [...stato.eroi, ...stato.nemici]) this.vista.set(u.id, { ...u });
@@ -509,6 +510,13 @@ class Partita {
   async ciclo() {
     if (this.occupato) return;
     const { stanza, stato, giro } = this;
+    // Un piano nuovo che comincia senza passare da nessuna pagina, come il guardiano della Casa: la stanza va rifatta
+    if (stato.piano !== this.inScena && stato.nemici.length) {
+      this.occupato = true;
+      await stanza.pausa(700);
+      if (giro === this.giro) this.piano();
+      return;
+    }
     this.occupato = true;
     this.scelta = null;
     this.allinea();

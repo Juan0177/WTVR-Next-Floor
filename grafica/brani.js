@@ -58,7 +58,8 @@ const BRANI = {
       C: { accordi: 'G | C | G | D', liuto: './8 | 1 5 8 5 0 5 8 5 | 1 5 8 5 0 5 8 5 | 1 5 8 5 0 8 5 3', basso: './8 | 1/4 5/4 | 1/4 5/4 | 1/8', colpi: { tamburo: 'x..ox.x.x.xxx.x.x.....o.x...o...x.....o.x...o...x.....o.x.x.x.x.' },
         violino: './8 | e4/4 g4/4 | d4/4 g4/4 | f#4/8' },
     },
-    varianti: { 2: { tempo: 84, senza: ['violino'] }, 3: { tempo: 84, senza: ['violino', 'tamburo'] }, 4: { tempo: 76, senza: ['violino', 'tamburo', 'liuto'] } } },
+    varianti: { 2: { tempo: 84, senza: ['violino'] }, 3: { tempo: 84, senza: ['violino', 'tamburo'] }, 4: { tempo: 76, senza: ['violino', 'tamburo', 'liuto'] },
+      '3t': { tempo: 84, senza: ['violino'] }, '4t': { tempo: 80, senza: ['violino', 'liuto'] } } },   // t: la suonatrice di tamburo è tornata a casa
 
   casa: { tempo: 66, minore: 'c', misura: 6, forma: 'A B',
     strumenti: { voce: { suono: 'carillon' }, chitarra: { suono: 'chitarra', da: 'g2', volume: 0.7 }, archi: { suono: 'tappeto', da: 'g3', volume: 0.7 } },

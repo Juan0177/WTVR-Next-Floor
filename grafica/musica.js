@@ -140,12 +140,14 @@ const Musica = {
     if (luogo === 'riepilogo') return { brano: stato.fase === 'sconfitta' ? 'sconfitta' : 'vittoria' };
     if (luogo && !attutite.includes(luogo) && !sopra.includes(luogo)) {               // il borgo, e le pagine che si aprono da lì o dal titolo
       if (luogo !== 'villaggio' && schermate.base === 'titolo') return { brano: 'titolo' };
-      return borgo.nome ? { brano: luoghi[borgo.nome] || 'borgo', variante: R.livelloVillaggio(partita.progressi) } : null;
+      return borgo.nome ? { brano: luoghi[borgo.nome] || 'borgo', variante: this.suonano(partita.progressi) } : null;
     }
     if (!stato) return null;
     if (!luogo && partita.stanza.introduzione.regione) return { brano: 'introduzione' };
     return { ...this.scontro(stato), attutita: !!luogo && !sopra.includes(luogo) };
   },
+  // Quanti suonatori restano al borgo: dopo la terza volta non se ne perdono altri. t: con il tamburo riportato a casa
+  suonano(progressi) { const n = Math.min(4, R.livelloVillaggio(progressi)); return n > 2 && progressi.tornati.includes('tamburo') ? n + 't' : n; },
   scontro({ regione, piano, ondata, dimenticati = [] }) {
     if (ondata) return { brano: SCALETTA.ondate, variante: Math.min(ondata, 5) };
     const { piani } = D.regioni[regione], suoi = SCALETTA.zone[regione];

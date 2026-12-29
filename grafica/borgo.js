@@ -101,7 +101,7 @@ class Borgo extends Phaser.Scene {
   carica(nome, [x, y, verso]) {
     for (const o of this.mondo) o.destroy();
     this.mondo = []; this.gente = []; this.gruppo = []; this.strada = null;
-    const m = this.mappa = mappaDi(nome, this.livello, this.sede), [sotto, sopra] = ASPETTO.borgo.mappe[disegnoDi(nome, m.livello)];
+    const m = this.mappa = mappaDi(nome, this.livello, this.sede, this.partita.progressi.tornati), [sotto, sopra] = ASPETTO.borgo.mappe[disegnoDi(nome, m.livello)];
     this.nome = nome;
     this.chiuse = caselleChiuse(m);
     this.nelMondo(this.add.image(0, 0, sotto).setOrigin(0).setDepth(-1));
@@ -371,6 +371,13 @@ class Borgo extends Phaser.Scene {
   // Ognuno ha frasi diverse prima del guardiano, dopo il guardiano, dopo il Re e quando il villaggio cresce; ogni volta dice la successiva
   frase(gruppo, id) {
     // Un compagno con meno gruppi di frasi è arrivato più tardi: i suoi valgono per le ultime tappe
+    // Chi aspettava qualcuno che è stato riportato a casa parla di quello
+    const torna = [...this.partita.progressi.tornati].reverse().find(x => TESTI[this.partita.lingua].grafica[gruppo][id].dopo?.[x]);
+    if (torna) {
+      const chiave = [gruppo, id, torna].join('.'), n = this.dette?.[chiave] || 0;
+      (this.dette ??= {})[chiave] = n + 1;
+      return () => this.t(`${gruppo}.${id}.dopo.${torna}.${n % TESTI[this.partita.lingua].grafica[gruppo][id].dopo[torna].length}`);
+    }
     const { frasi: tutte } = TESTI[this.partita.lingua].grafica[gruppo][id], p = gruppo === 'compagni' ? Math.max(0, this.progresso - TAPPE + tutte.length) : this.gruppoDi(tutte), chiave = [gruppo, id, p].join('.'), n = this.dette?.[chiave] || 0;
     (this.dette ??= {})[chiave] = n + 1;
     return () => { const frasi = TESTI[this.partita.lingua].grafica[gruppo][id].frasi[p]; return this.t(`${gruppo}.${id}.frasi.${p}.${n % frasi.length}`); };
@@ -460,7 +467,7 @@ class Borgo extends Phaser.Scene {
       }
       if (!this.rientrati) return;
       this.rientrati = false;
-      const nuova = progressi.completate.pozzo > 0 ? 'custode' : progressi.completate.giardino > 0 ? 'giardiniera' : progressi.completate.tribunale > 0 ? 'giudice' : progressi.completate.teatro > 0 ? 'impresario' : progressi.completate.osservatorio > 0 ? 'astronoma' : progressi.completate.castello > 0 ? 'regina' : progressi.completate.arena > 0 ? 'campionessa' : this.livello > 1 ? 'colosso' : progressi.vinti.re ? 're' : progressi.vinti.guardiano ? 'guardiano' : null;
+      const nuova = progressi.completate.casa > 0 ? 'padrona' : progressi.completate.pozzo > 0 ? 'custode' : progressi.completate.giardino > 0 ? 'giardiniera' : progressi.completate.tribunale > 0 ? 'giudice' : progressi.completate.teatro > 0 ? 'impresario' : progressi.completate.osservatorio > 0 ? 'astronoma' : progressi.completate.castello > 0 ? 'regina' : progressi.completate.arena > 0 ? 'campionessa' : this.livello > 1 ? 'colosso' : progressi.vinti.re ? 're' : progressi.vinti.guardiano ? 'guardiano' : null;
       if (nuova && !scene.includes(nuova)) await this.duetto(nuova);
       await this.cresciuto();
     } finally { this.raccontando = false; }
@@ -486,7 +493,7 @@ class Borgo extends Phaser.Scene {
     await this.pausa(400);
     await this.battute(nome);
     p.scene.push(nome);
-    const passate = ['guardiano', 're', 'colosso', 'campionessa', 'regina', 'astronoma', 'impresario', 'giudice', 'giardiniera', 'custode'];   // chi è già più avanti non torna indietro
+    const passate = ['guardiano', 're', 'colosso', 'campionessa', 'regina', 'astronoma', 'impresario', 'giudice', 'giardiniera', 'custode', 'padrona'];   // chi è già più avanti non torna indietro
     p.scene.push(...passate.slice(0, Math.max(0, passate.indexOf(nome))).filter(s => !p.scene.includes(s)));
     p.salva();
   }

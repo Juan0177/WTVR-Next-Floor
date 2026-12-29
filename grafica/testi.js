@@ -323,13 +323,13 @@ TESTI.en.grafica = {
       ['Did you fight a skeleton? Was it scary? Did it have a name?', 'The big bed creaks at night. Nobody sleeps in it.'],
       ['You\'re famous! I drew you two. {lui} came out a bit crooked.', 'I found a wooden sword. There\'s a name scratched on it, and it\'s not mine. Finders keepers!'],
       ['I sell your autographs. I do them myself. Don\'t tell anyone.', 'A lady asked how many children live here. I said one. It came out like a question.'],
-      ['I play hide and seek all by myself. Yesterday somebody found me.', 'I taught my wooden sword a trick. It\'s a two-person trick. I\'m still working on it.']] },
+      ['I play hide and seek all by myself. Yesterday somebody found me.', 'I taught my wooden sword a trick. It\'s a two-person trick. I\'m still working on it.']], dopo: { fratello: ['He\'s back! He says he was gone for an afternoon. I grew this much.', 'Hide and seek works a lot better with two. He still hides in the same spot.', 'I gave him back the wooden sword. It had his name on it. I said I was keeping it warm.'] } },
     madre: { nome: ['Mother', 'Mother', 'Mother'], frasi: [
       ['Two children and three turnips. I count them every evening before I lock the door. The children, not the turnips.', 'If you find anything useful up there, like a roof, bring it down.'],
       ['One child and three turnips. In the evening I still set the table for two children. My hands do it by themselves.', 'The roof stopped leaking by itself. I\'m not going to argue with a roof.'],
       ['One child, six turnips, and a bit of meat. What a year!', 'Sit down, eat something. I always make too much, I don\'t know why.'],
       ['The roof is new! All of it! Don\'t ask me who fixed it, I was about to ask you.', 'We rent out the spare bed. The guest says it\'s comfortable. A bit short.'],
-      ['Seven guests, one daughter. Lovely, isn\'t it? Everything is lovely. I said that yesterday too.', 'I bought new shoes for her. Two pairs. I must have counted wrong.']] },
+      ['Seven guests, one daughter. Lovely, isn\'t it? Everything is lovely. I said that yesterday too.', 'I bought new shoes for her. Two pairs. I must have counted wrong.']], dopo: { fratello: ['Two children and six turnips. I counted them four times tonight. I\'m going to count them again.', 'The shoes fit. The second pair, I mean. I\'m not a woman who counts wrong.', 'I told the guest the bed is taken. It always was.'] } },
     contadino: { nome: ['Farmer', 'Farmer', 'Farmer'], frasi: [
       ['Turnips. Only turnips. Under the third row I found a shoe. I stopped digging.', 'If you go down in there you wake up at home, in your bed. The tower gives you two back. Lucky you.'],
       ['The turnips are growing faster, but only on the tower side. That\'s good, right? Tell me it\'s good.', 'Nine floors up there\'s a place to rest. So they say. I sat down just thinking about it.'],
@@ -350,15 +350,21 @@ TESTI.en.grafica = {
       ['Come closer. Not that close. There. Who shall we wake up today?', 'I don\'t put anything in there. I only say it out loud, and then you can\'t un-know it.', 'You can put them back to sleep whenever you like. I keep the tears cool.', 'The cat doesn\'t bite. It only counts people. It always gets it wrong.']] },
     passante: { nome: ['Stranger'], frasi: [['Heads or tails? No, forget it. Not yet.']] },
     capogilda: { nome: ['Guild master'], frasi: [
-      ['Six names on the board, and every one of them can count to one. That\'s the trick: never the same thing twice.', 'Water on fire, lightning on water. Mix things. I\'m not a cook, but it works like that.', 'You two have your tower. My people take the other door.']] },
+      ['Six names on the board, and every one of them can count to one. That\'s the trick: never the same thing twice.', 'Water on fire, lightning on water. Mix things. I\'m not a cook, but it works like that.', 'You two have your tower. My people take the other door.']], dopo: { stivali: ['Forty pairs, all polished. I gave the first one back today. Thirty-nine to go.', 'I knew whose they were the moment I saw the feet. How do you forget a man and remember his size?', 'He wants to know who stole his socks. There were no socks. I didn\'t have the heart.'] } },
     liutaia: { nome: ['Lute player'], frasi: [
-      ['We\'ve always been a duo. The third stool? It came with the other two.', 'We take requests! Not that one. That one needs a drum.']] },
+      ['We\'ve always been a duo. The third stool? It came with the other two.', 'We take requests! Not that one. That one needs a drum.']], dopo: { tamburo: ['We\'ve always been three. Who said two? I did? Me?', 'We take requests again. All of them.'] } },
     flautista: { nome: ['Flute player'], frasi: [
-      ['I count four beats, and on the third I leave a hole. I don\'t know why. It sounds wrong without the hole.', 'People here clap at everything. Yesterday I was only tuning.']] },
+      ['I count four beats, and on the third I leave a hole. I don\'t know why. It sounds wrong without the hole.', 'People here clap at everything. Yesterday I was only tuning.']], dopo: { tamburo: ['I count four beats, and on the third there\'s her. It was never a hole.', 'We\'re missing a lute now. This time I noticed. I\'m going to keep noticing.'] } },
     signora: { nome: ['Rich lady'], frasi: [
       ['I\'m buying a house here. I asked who lived in it before. Everyone smiled.', 'Three visits, and I\'ve never heard anyone complain. I\'d like to complain about that.']] },
     cliente: { nome: ['Customer'], frasi: [
       ['I already own this hat. I\'m buying it a friend.', 'I asked for a helmet that looks like a hat. He said that\'s a hat.']] },
+    fratello: { nome: ['Big brother'], frasi: [
+      ['I sat down at a table. The lady was nice. When I got up, my sister was tall.', 'I had promised a star. She says a brother will do, but I can still go and look.', 'Everybody up there had a full plate. Nobody was eating.']] },
+    tamburina: { nome: ['Drummer'], frasi: [
+      ['They kept my stool. They didn\'t know why, but they dusted it every day.', 'I played for her too, up there. Nobody ever stopped to clap. It\'s not music if nobody stops.', 'On the third beat, please. I\'ve been waiting for a while.']] },
+    scalzo: { nome: ['Barefoot man'], frasi: [
+      ['Left the boots here so they wouldn\'t get dirty. Sensible, I thought.', 'My name was on the board. Somebody wrote over it, very neatly.', 'Thirty-nine more at that table. They told me to go ahead. They always say that.']] },
   },
   compagni: {
     vera: { frasi: [['Give me something to set on fire. Slowly. No, quickly. I changed my mind.', 'Fire leaves a mark. After that, almost anything makes it interesting.']] },
@@ -763,13 +769,13 @@ TESTI.it.grafica = {
       ['Avete combattuto uno scheletro? Faceva paura? Aveva un nome?', 'Di notte il letto grande cigola. Non ci dorme nessuno.'],
       ['Siete famosi! Vi ho fatto un disegno. {lui} è venuto un po\' storto.', 'Ho trovato una spada di legno. C\'è inciso un nome, e non è il mio. Chi trova tiene!'],
       ['Vendo i vostri autografi. Li faccio io. Non ditelo a nessuno.', 'Una signora ha chiesto quanti bambini vivono qui. Ho detto una. Mi è uscita come una domanda.'],
-      ['Gioco a nascondino da sola. Ieri qualcuno mi ha trovata.', 'Ho insegnato un trucco alla spada di legno. È un trucco per due persone. Ci sto ancora lavorando.']] },
+      ['Gioco a nascondino da sola. Ieri qualcuno mi ha trovata.', 'Ho insegnato un trucco alla spada di legno. È un trucco per due persone. Ci sto ancora lavorando.']], dopo: { fratello: ['È tornato! Dice che è stato via un pomeriggio. Io sono cresciuta così.', 'In due nascondino viene molto meglio. Lui si nasconde ancora nello stesso posto.', 'Gli ho ridato la spada di legno. C\'era inciso il suo nome. Gli ho detto che gliela tenevo in caldo.'] } },
     madre: { nome: ['Mamma', 'Mamma', 'Mamma'], frasi: [
       ['Due figli e tre rape. Li conto ogni sera, prima di chiudere la porta. I figli, non le rape.', 'Se lassù trovate qualcosa di utile, tipo un tetto, portatelo giù.'],
       ['Una figlia e tre rape. La sera apparecchio lo stesso per due bambini. Le mani fanno da sole.', 'Il tetto ha smesso di perdere da solo. Non mi metto a discutere con un tetto.'],
       ['Una figlia, sei rape e un po\' di carne. Che annata!', 'Sedetevi, mangiate qualcosa. Ne faccio sempre troppa, chissà perché.'],
       ['Il tetto è nuovo! Tutto! Non chiedete a me chi l\'ha sistemato, stavo per chiederlo a voi.', 'Affittiamo il letto in più. L\'ospite dice che è comodo. Un po\' corto.'],
-      ['Sette ospiti e una figlia. È bello, no? È tutto bello. L\'ho detto anche ieri.', 'Le ho comprato le scarpe nuove. Due paia. Devo aver contato male.']] },
+      ['Sette ospiti e una figlia. È bello, no? È tutto bello. L\'ho detto anche ieri.', 'Le ho comprato le scarpe nuove. Due paia. Devo aver contato male.']], dopo: { fratello: ['Due figli e sei rape. Stasera li ho contati quattro volte. Adesso li riconto.', 'Le scarpe vanno bene. Il secondo paio, dico. Io non sono una che conta male.', 'All\'ospite ho detto che il letto è occupato. Lo è sempre stato.'] } },
     contadino: { nome: ['Contadino', 'Contadino', 'Contadino'], frasi: [
       ['Rape. Solo rape. Sotto alla terza fila ho trovato una scarpa. Ho smesso di scavare.', 'Chi cade là dentro di solito non torna. Voi vi risvegliate a casa, nel vostro letto. Che fortuna.'],
       ['Le rape crescono più in fretta, ma solo dal lato della torre. È un bene, no? Ditemi che è un bene.', 'Al nono piano c\'è un posto per riposare. Così dicono. Mi sono seduto solo a pensarci.'],
@@ -790,15 +796,21 @@ TESTI.it.grafica = {
       ['Avvicinatevi. Non così tanto. Ecco. Chi svegliamo oggi?', 'Io non ci metto niente. Lo dico soltanto ad alta voce, e dopo non si può più non saperlo.', 'Potete farli riaddormentare quando volete. Le lacrime ve le tengo in fresco.', 'Il gatto non morde. Conta le persone, e basta. Sbaglia sempre.']] },
     passante: { nome: ['Passante'], frasi: [['Testa o croce? No, lasciate stare. Non ancora.']] },
     capogilda: { nome: ['Capogilda'], frasi: [
-      ['Sei nomi sulla bacheca, e tutti sanno contare fino a uno. Il trucco è quello: mai due volte la stessa cosa.', 'Acqua sul fuoco, fulmine sull\'acqua. Mescolate. Non cucino, ma funziona così.', 'Voi due avete la vostra torre. I miei passano dall\'altra porta.']] },
+      ['Sei nomi sulla bacheca, e tutti sanno contare fino a uno. Il trucco è quello: mai due volte la stessa cosa.', 'Acqua sul fuoco, fulmine sull\'acqua. Mescolate. Non cucino, ma funziona così.', 'Voi due avete la vostra torre. I miei passano dall\'altra porta.']], dopo: { stivali: ['Quaranta paia, tutte lucide. Oggi ho ridato il primo. Ne mancano trentanove.', 'Ho capito di chi erano appena ho visto i piedi. Come si fa a dimenticare un uomo e ricordarsi il numero?', 'Vuole sapere chi gli ha rubato i calzini. Non c\'erano calzini. Non ho avuto cuore di dirglielo.'] } },
     liutaia: { nome: ['Suonatrice di liuto'], frasi: [
-      ['Siamo sempre stati in due. Il terzo sgabello? Era insieme agli altri.', 'Suoniamo a richiesta! Quella no. Per quella ci vuole un tamburo.']] },
+      ['Siamo sempre stati in due. Il terzo sgabello? Era insieme agli altri.', 'Suoniamo a richiesta! Quella no. Per quella ci vuole un tamburo.']], dopo: { tamburo: ['Siamo sempre stati in tre. Chi ha detto due? Io? Proprio io?', 'Suoniamo di nuovo a richiesta. Tutto.'] } },
     flautista: { nome: ['Suonatore di flauto'], frasi: [
-      ['Conto quattro tempi, e al terzo lascio un buco. Non so perché. Senza il buco suona male.', 'Qui applaudono per qualsiasi cosa. Ieri stavo solo accordando.']] },
+      ['Conto quattro tempi, e al terzo lascio un buco. Non so perché. Senza il buco suona male.', 'Qui applaudono per qualsiasi cosa. Ieri stavo solo accordando.']], dopo: { tamburo: ['Conto quattro tempi, e al terzo c\'è lei. Non è mai stato un buco.', 'Adesso ci manca un liuto. Stavolta me ne sono accorto. E continuerò ad accorgermene.'] } },
     signora: { nome: ['Signora elegante'], frasi: [
       ['Compro casa qui. Ho chiesto chi ci abitava prima. Hanno sorriso tutti.', 'Tre visite, e non ho mai sentito nessuno lamentarsi. Vorrei lamentarmene.']] },
     cliente: { nome: ['Cliente'], frasi: [
       ['Questo cappello ce l\'ho già. Gli compro un amico.', 'Ho chiesto un elmo che sembri un cappello. Ha detto che quello è un cappello.']] },
+    fratello: { nome: ['Fratello maggiore'], frasi: [
+      ['Mi sono seduto a una tavola. La signora era gentile. Quando mi sono alzato, mia sorella era alta.', 'Le avevo promesso una stella. Dice che un fratello va bene lo stesso, ma io posso sempre andare a vedere.', 'Lassù avevano tutti il piatto pieno. Nessuno mangiava.']] },
+    tamburina: { nome: ['Suonatrice di tamburo'], frasi: [
+      ['Mi hanno tenuto lo sgabello. Non sapevano perché, ma lo spolveravano ogni giorno.', 'Lassù suonavo anche per lei. Nessuno si fermava mai ad applaudire. Se non si ferma nessuno non è musica.', 'Al terzo tempo, per favore. È un po\' che aspetto.']] },
+    scalzo: { nome: ['Uomo scalzo'], frasi: [
+      ['Ho lasciato qui gli stivali per non sporcarli. Mi sembrava una cosa sensata.', 'Il mio nome era sulla bacheca. Qualcuno ci ha scritto sopra, con molta cura.', 'A quella tavola ce ne sono altri trentanove. Mi hanno detto di andare avanti. Dicono sempre così.']] },
   },
   compagni: {
     vera: { frasi: [['Dammi qualcosa da bruciare. Con calma. Anzi no, subito. Ho cambiato idea.', 'Il fuoco lascia il segno. Dopo, quasi qualsiasi cosa diventa interessante.']] },

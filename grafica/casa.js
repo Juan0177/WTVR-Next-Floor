@@ -18,7 +18,7 @@ Object.assign(Schermate.prototype, {
       righe.push({ testo: `−${minimo >= massimo ? p.breve(massimo) : `${p.breve(minimo)}/${p.breve(massimo)}`} ${su}`, piana: true, colore: C.male });
       const cadono = i.colpi.filter(c => c.cade).map(c => p.nome(c.id));
       if (cadono.length && !i.para) righe.push({ testo: `${cadono.length === i.colpi.length && cadono.length > 1 ? '' : cadono.join(', ') + ' '}${t('cade')}`, piana: true, colore: C.male });
-    } else if (i.cura) righe.push({ testo: `+${p.breve(i.cura)} ${p.t('ui.aChi', { chi: p.nome(i.bersaglio) })}`, piana: true, colore: C.bene });
+    } else if (i.cura) righe.push({ testo: `+${p.breve(i.cura)} ${p.t('ui.aChi', { chi: p.nome(i.bersaglio || n.id) })}`, piana: true, colore: C.bene });
     const effetti = [i.para ? p.t('ui.para', { chi: p.nome(i.para) }) : i.mano ? t('mano') : '', i.perfora && i.colpi.length > 1 ? p.t('grafica.pozzo.attraversa') : '', i.ritarda ? p.t('ui.ritarda') : '',
       i.lento ? p.t('grafica.pozzo.lento', { turni: i.lento }) : '', i.scotta ? p.t('grafica.pozzo.scotta', { turni: i.scotta }) : '', a.rubaPunti ? t('ruba', { punti: a.rubaPunti }) : ''].filter(Boolean);
     if (effetti.length) righe.push({ testo: effetti.join(', '), piana: true, colore: i.mano || i.para ? C.intesa : C.scudo });
