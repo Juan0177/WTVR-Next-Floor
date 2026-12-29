@@ -55,7 +55,7 @@ const ASPETTO = {
     selva: { ...SEGNAPOSTO, foglio: 'segnaposto/selva.png', modo: 'tiro', scia: 'verde', bocca: [52, 14], proiettile: 'globo', icona: 'falcetto', tinta: 0xa8dc72, largo: 64, alto: 64, piedi: [30, 45], testa: [21, 2, 20, 20] },
     tullio: { ...SEGNAPOSTO, foglio: 'segnaposto/tullio.png', modo: 'tiro', scia: 'fulmine', bocca: [52, 14], proiettile: 'globo', icona: 'fulmine', tinta: 0xffe47a, largo: 64, alto: 64, piedi: [30, 45], testa: [21, 2, 20, 20] },
     nerina: { ...SEGNAPOSTO, foglio: 'segnaposto/nerina.png', modo: 'tiro', scia: 'spore', bocca: [52, 14], proiettile: 'globo', icona: 'alambicco', tinta: 0xa8dc52, largo: 64, alto: 64, piedi: [30, 45], testa: [21, 2, 20, 20] },
-    juan: { ...SEGNAPOSTO, foglio: 'segnaposto/juan.png', modo: 'mischia', scia: 'fulmine', icona: 'zoccolo', fianco: 24, largo: 92, alto: 92, piedi: [44, 70], testa: [40, 2, 26, 26] },
+    juan: { ...SEGNAPOSTO, foglio: 'segnaposto/juan.png', modo: 'mischia', scia: 'fulmine', icona: 'zoccolo', fianco: 24, largo: 92, alto: 92, piedi: [44, 70], testa: [41, 12, 20, 20] },
     scheletro: { ...SEGNAPOSTO, foglio: 'segnaposto/scheletro.png', modo: 'mischia' },
     arciere:   { ...SEGNAPOSTO, foglio: 'segnaposto/arciere.png',   modo: 'tiro', bocca: [42, 21] },
     bruto:     { ...SEGNAPOSTO, foglio: 'segnaposto/bruto.png',     modo: 'mischia', largo: 76, alto: 76, piedi: [35, 59], testa: [27, 8, 24, 24], fianco: 24 },
