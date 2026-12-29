@@ -344,7 +344,7 @@ const ASPETTO = {
                    nemici: [[[470, 222]], [[420, 226], [552, 212]], [[384, 228], [488, 206], [586, 226]], [[366, 230], [442, 204], [518, 230], [594, 204]]],
                    capo: [486, 210], coppia: [[442, 208], [594, 204]], trono: [592, 197], evocati: [[380, 228], [586, 228], [456, 242]], branco: [[422, 204], [532, 204], [350, 232], [604, 232], [438, 242]], traCapi: [[518, 230], [366, 230]] },
           cima: 0, scena: 249 + piu,          // la stanza si vede tra queste due altezze
-          turni: [4, 4], favore: [30, 44], legenda: { tasto: [4, 44], foglio: [4, 67, 304 + Math.floor((largo - 640) / 2), 72 + piu] }, round: [221, 8], buff: [largo - 266, 4, 82, 28], pausa: [largo - 310, 4, 40, 28], tasti: 4,
+          turni: [4, 4], favore: [30, 44], legenda: { tasto: [4, 44], foglio: [4, 67, 304 + Math.floor((largo - 640) / 2), 72 + piu] }, round: [221, 8], buff: [largo - 266, 4, 82, 28], pausa: [largo - 322, 4, 52, 28], tasti: 4,
           messaggio: { x: s + 7, y: 253 + piu, largo: l - 14, righe: 2 },
           comandi: { x: s + 4, y: 283 + piu, largo: l - 8, alto: 74, punti: 285 + piu, mosse: 300 + piu, altoMosse: 57, inFila: true },
           fascia: { y: 104 + Math.floor(piu / 2), scala: 3, ritratto: 78 },
@@ -369,7 +369,7 @@ const ASPETTO = {
                    nemici: [[[370, 262]], [[284, 262], [426, 240]], [[238, 252], [340, 270], [446, 248]], [[190, 270], [278, 238], [366, 270], [454, 238]]],
                    capo: [372, 246], coppia: [[278, 246], [454, 242]], trono: [452, 226], evocati: [[214, 264], [454, 278], [312, 294]], branco: [[232, 238], [460, 276], [170, 280], [296, 276], [378, 304]], traCapi: [[366, 270], [190, 270]] },
           cima: 76, scena: 424 + piu,
-          turni: [4, 38], favore: [30, 81], legenda: { tasto: [4, 81], ...(piu - giu < 70 ? { foglio: [4, 427 + piu, Math.min(largo, 400) - 36, 108], inBasso: true } : { foglio: [4, 107, Math.min(largo, 400) - 36, 108] }) }, round: [4, 8], buff: [largo - 98, 42, 94, 28], pausa: [largo - 142, 42, 40, 28], tasti: 4,
+          turni: [4, 38], favore: [30, 81], legenda: { tasto: [4, 81], ...(piu - giu < 70 ? { foglio: [4, 427 + piu, Math.min(largo, 400) - 36, 108], inBasso: true } : { foglio: [4, 107, Math.min(largo, 400) - 36, 108] }) }, round: [4, 8], buff: [largo - 86, 42, 82, 28], pausa: [largo - 142, 42, 52, 28], tasti: 4,
           messaggio: { x: s + 7, y: 429 + piu, largo: l - 14, righe: 3 },
           comandi: { x: s + 4, y: 474 + piu, largo: l - 8, alto: 74, punti: 553 + piu, mosse: 568 + piu, altoMosse: 68 },
           fascia: { y: 214 + Math.floor(piu / 2), scala: 2, ritratto: 38 },
