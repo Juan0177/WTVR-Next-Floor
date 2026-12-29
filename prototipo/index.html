@@ -346,6 +346,28 @@ const DATI = {
                  leggi: [[['austerita'], ['ozio'], ['omerta'], ['silenzio']],
                          [['austerita', 'silenzio'], ['ozio', 'omerta'], ['omerta', 'silenzio'], ['ozio', 'puntualita'], ['ozio', 'silenzio']],
                          [['ozio', 'omerta', 'silenzio'], ['ozio', 'silenzio', 'puntualita'], ['omerta', 'silenzio', 'puntualita'], ['ozio', 'omerta', 'puntualita']]] },
+
+    // Il Giardino d'inverno. Ognuno teme un elemento e resiste ad altri. Chi ha molta difesa e poche resistenze è adatto alla gilda, chi il contrario alla squadra della storia.
+    // fase2.resiste: le resistenze della seconda stagione. Con due squadre la Giardiniera non cambia da sola: ogni metà del piano è una stagione
+    girasole:  { vita: 225000, attacco: 2780, velocita: 85, difesa: 0.6, resiste: { fuoco: 0.25, acqua: -0.5 }, mira: 'caso', colore: '#c8962a',
+                 schema: ['carica', 'colpoCaricato'] },
+    vespa:     { vita: 188000, attacco: 2400, velocita: 125, resiste: { natura: 0.5, fulmine: 0.5, fuoco: -0.5 }, mira: 'ferito', colore: '#b07a1c',
+                 schema: ['balzo'] },
+    rovo:      { vita: 250000, attacco: 2310, velocita: 100, difesa: 0.3, resiste: { acqua: 0.5, fulmine: -0.5 }, mira: 'caso', colore: '#5a7a34',
+                 schema: ['attacco', 'spine'] },
+    pupazzo:   { vita: 225000, attacco: 2590, velocita: 90, difesa: 0.6, resiste: { acqua: 0.25, fuoco: -0.5 }, mira: 'caso', colore: '#7f9fb8',
+                 schema: ['pallaNeve', 'attacco'] },
+    ghiacciolo: { vita: 212000, attacco: 2220, velocita: 105, resiste: { fulmine: 0.5, natura: 0.5, acqua: -0.5 }, mira: 'healer', colore: '#4f8fc0',
+                 schema: ['attacco', 'grandine'] },
+    lupo:      { vita: 238000, attacco: 2780, velocita: 115, difesa: 0.3, resiste: { acqua: 0.5, natura: -0.5 }, mira: 'ferito', colore: '#5f6f8f',
+                 schema: ['attacco'] },
+    spaventapasseri: { vita: 3000000, attacco: 3680, velocita: 112, difesa: 0.6, resiste: { natura: 0.25, fuoco: -0.5 }, mira: 'caso', colore: '#a8742c', barre: 2,
+                 schema: ['mazzata', 'evocaVespa', 'spine'], atti: [['mazzata', 'evocaVespa', 'spine'], ['mazzata', 'carica', 'falciata', 'evocaVespa']], capo: true },
+    orso:      { vita: 3000000, attacco: 4400, velocita: 105, difesa: 0.2, resiste: { acqua: 0.5, natura: 0.5, fuoco: 0.25 }, mira: 'caso', colore: '#8fa8c0', barre: 2,
+                 schema: ['mazzata', 'gelata', 'mazzata'], atti: [['mazzata', 'gelata', 'mazzata'], ['gelata', 'carica', 'falciata', 'mazzata']], capo: true },
+    giardiniera: { vita: 7200000, attacco: 4600, velocita: 116, difesa: 0.2, resiste: { fuoco: 0.5, natura: 0.5, fulmine: 0.25 }, mira: 'caso', colore: '#6f8f3a', capo: true,
+                 schema: ['mazzata', 'semina', 'canicola'],
+                 fase2: { soglia: 0.5, velocita: 108, difesa: 0.6, resiste: { acqua: 0.25, fuoco: -0.5 }, schema: ['gelata', 'mazzata', 'carica', 'potatura'] } },
   },
 
   // tutti: colpisce tutto il party, e Guardia non lo ferma. scaldaSe: calore in più per chi agisce.
@@ -370,6 +392,15 @@ const DATI = {
     sentenza:      { tipo: 'colpo', molt: 0.2, tutti: true, perReato: 0.8 },
     condannaFinale: { tipo: 'colpo', molt: 0.3, tutti: true, perReato: 1 },
     riscrive:      { tipo: 'riscrive' },
+    spine:         { tipo: 'colpo', molt: 0.35, tutti: true },
+    canicola:      { tipo: 'colpo', molt: 0.55, tutti: true },
+    pallaNeve:     { tipo: 'colpo', molt: 0.8, ritarda: 30 },
+    grandine:      { tipo: 'colpo', molt: 0.35, tutti: true },
+    gelata:        { tipo: 'colpo', molt: 0.35, tutti: true, ritarda: 12 },
+    falciata:      { tipo: 'colpo', molt: 2.2 },
+    potatura:      { tipo: 'colpo', molt: 0.8, tutti: true },
+    evocaVespa:    { tipo: 'evoca', chi: 'vespa', massimo: 1, riserva: 'mazzata' },
+    semina:        { tipo: 'evoca', chi: 'rovo', massimo: 1, riserva: 'mazzata' },
     attacco:       { tipo: 'colpo', molt: 1.0 },
     tiro:          { tipo: 'colpo', molt: 1.0 },
     carica:        { tipo: 'carica' },
@@ -812,6 +843,94 @@ const DATI = {
         ] },
       ],
     },
+    // Due squadre. mete: al posto dei gruppi, quelli della prima e della seconda metà del piano; stagioni: come si chiamano le due metà. faseDue: il boss comincia già dalla seconda fase
+    giardino: {
+      dopo: 'tribunale', capo: 'giardiniera', stagioni: ['estate', 'inverno'], livelloMassimo: 30, materiali: { medaglie: 320, pergamene: 400 }, fissi: 120, colore: '#4f8a5a', oroOndata: 40, oroPiani: [230, 245, 260, 290, 580, 320, 350, 390, 0, 1150],
+      piani: [
+        { mete: [[
+            { nemici: ['rovo', 'rovo'], vita: 1, danno: 1 },
+            { nemici: ['girasole', 'vespa'], vita: 1, danno: 1 },
+            { nemici: ['vespa', 'rovo'], vita: 1, danno: 1 },
+            { nemici: ['girasole', 'rovo'], vita: 1, danno: 1 },
+          ], [
+            { nemici: ['lupo', 'lupo'], vita: 1, danno: 1 },
+            { nemici: ['pupazzo', 'ghiacciolo'], vita: 1, danno: 1 },
+            { nemici: ['ghiacciolo', 'lupo'], vita: 1, danno: 1 },
+            { nemici: ['pupazzo', 'lupo'], vita: 1, danno: 1 },
+          ]] },
+        { mete: [[
+            { nemici: ['rovo', 'rovo'], vita: 1.05, danno: 1.05 },
+            { nemici: ['girasole', 'vespa'], vita: 1.05, danno: 1.05 },
+            { nemici: ['vespa', 'rovo'], vita: 1.05, danno: 1.05 },
+            { nemici: ['girasole', 'rovo'], vita: 1.05, danno: 1.05 },
+            { nemici: ['girasole', 'vespa', 'rovo'], vita: 1.05, danno: 1.05 },
+          ], [
+            { nemici: ['lupo', 'lupo'], vita: 1, danno: 1 },
+            { nemici: ['pupazzo', 'ghiacciolo'], vita: 1, danno: 1 },
+            { nemici: ['ghiacciolo', 'lupo'], vita: 1, danno: 1 },
+            { nemici: ['pupazzo', 'lupo'], vita: 1, danno: 1 },
+            { nemici: ['pupazzo', 'ghiacciolo', 'lupo'], vita: 0.85, danno: 0.85 },
+          ]] },
+        { mete: [[
+            { nemici: ['girasole', 'vespa', 'rovo'], vita: 0.9, danno: 0.9 },
+            { nemici: ['vespa', 'vespa', 'rovo'], vita: 0.9, danno: 0.9 },
+            { nemici: ['girasole', 'girasole', 'vespa'], vita: 0.9, danno: 0.9 },
+            { nemici: ['rovo', 'girasole', 'rovo'], vita: 0.9, danno: 0.9 },
+          ], [
+            { nemici: ['pupazzo', 'ghiacciolo', 'lupo'], vita: 0.9, danno: 0.9 },
+            { nemici: ['ghiacciolo', 'ghiacciolo', 'lupo'], vita: 0.9, danno: 0.9 },
+            { nemici: ['pupazzo', 'pupazzo', 'ghiacciolo'], vita: 0.9, danno: 0.9 },
+            { nemici: ['lupo', 'pupazzo', 'lupo'], vita: 0.9, danno: 0.9 },
+          ]] },
+        { mete: [[
+            { nemici: ['girasole', 'vespa', 'rovo'], vita: 0.95, danno: 0.95 },
+            { nemici: ['vespa', 'vespa', 'rovo'], vita: 0.95, danno: 0.95 },
+            { nemici: ['girasole', 'girasole', 'vespa'], vita: 0.95, danno: 0.95 },
+            { nemici: ['rovo', 'girasole', 'rovo'], vita: 0.95, danno: 0.95 },
+          ], [
+            { nemici: ['pupazzo', 'ghiacciolo', 'lupo'], vita: 0.95, danno: 0.95 },
+            { nemici: ['ghiacciolo', 'ghiacciolo', 'lupo'], vita: 0.95, danno: 0.95 },
+            { nemici: ['pupazzo', 'pupazzo', 'ghiacciolo'], vita: 0.95, danno: 0.95 },
+            { nemici: ['lupo', 'pupazzo', 'lupo'], vita: 0.95, danno: 0.95 },
+          ]] },
+        { raro: true, mete: [[{ nemici: ['spaventapasseri'], vita: 0.82, danno: 0.83 }], [{ nemici: ['orso'], vita: 1.1, danno: 1.1 }]] },
+        { mete: [[
+            { nemici: ['girasole', 'vespa', 'rovo'], vita: 1.05, danno: 1.05 },
+            { nemici: ['vespa', 'vespa', 'rovo'], vita: 1.05, danno: 1.05 },
+            { nemici: ['girasole', 'girasole', 'vespa'], vita: 1.05, danno: 1.05 },
+            { nemici: ['rovo', 'girasole', 'rovo'], vita: 1.05, danno: 1.05 },
+          ], [
+            { nemici: ['pupazzo', 'ghiacciolo', 'lupo'], vita: 1.05, danno: 1.05 },
+            { nemici: ['ghiacciolo', 'ghiacciolo', 'lupo'], vita: 1.05, danno: 1.05 },
+            { nemici: ['pupazzo', 'pupazzo', 'ghiacciolo'], vita: 1.05, danno: 1.05 },
+            { nemici: ['lupo', 'pupazzo', 'lupo'], vita: 1.05, danno: 1.05 },
+          ]] },
+        { mete: [[
+            { nemici: ['girasole', 'vespa', 'rovo'], vita: 1.12, danno: 1.12 },
+            { nemici: ['vespa', 'vespa', 'rovo'], vita: 1.12, danno: 1.12 },
+            { nemici: ['girasole', 'girasole', 'vespa'], vita: 1.12, danno: 1.12 },
+            { nemici: ['rovo', 'girasole', 'rovo'], vita: 1.12, danno: 1.12 },
+          ], [
+            { nemici: ['pupazzo', 'ghiacciolo', 'lupo'], vita: 1.12, danno: 1.12 },
+            { nemici: ['ghiacciolo', 'ghiacciolo', 'lupo'], vita: 1.12, danno: 1.12 },
+            { nemici: ['pupazzo', 'pupazzo', 'ghiacciolo'], vita: 1.12, danno: 1.12 },
+            { nemici: ['lupo', 'pupazzo', 'lupo'], vita: 1.12, danno: 1.12 },
+          ]] },
+        { mete: [[
+            { nemici: ['girasole', 'vespa', 'rovo'], vita: 1.2, danno: 1.2 },
+            { nemici: ['vespa', 'vespa', 'rovo'], vita: 1.2, danno: 1.2 },
+            { nemici: ['girasole', 'girasole', 'vespa'], vita: 1.2, danno: 1.2 },
+            { nemici: ['rovo', 'girasole', 'rovo'], vita: 1.2, danno: 1.2 },
+          ], [
+            { nemici: ['pupazzo', 'ghiacciolo', 'lupo'], vita: 1.2, danno: 1.2 },
+            { nemici: ['ghiacciolo', 'ghiacciolo', 'lupo'], vita: 1.2, danno: 1.2 },
+            { nemici: ['pupazzo', 'pupazzo', 'ghiacciolo'], vita: 1.2, danno: 1.2 },
+            { nemici: ['lupo', 'pupazzo', 'lupo'], vita: 1.2, danno: 1.2 },
+          ]] },
+        { riposo: true },
+        { mete: [[{ nemici: ['giardiniera'], vita: 1.1, danno: 1.15 }], [{ nemici: ['giardiniera'], vita: 0.88, danno: 0.83, faseDue: true }]] },
+      ],
+    },
   },
 
   // Strade: nelle regioni con "strade", dopo ogni piano si sceglie da dove passare per il prossimo, tranne che per guardiano, riposo e boss.
@@ -926,18 +1045,18 @@ const DATI = {
     },
     // Due pezzi a testa. Finché il negozio non li vende, chi c'è nella gilda ha sempre quelli dell'ultima zona finita
     gear: {
-      torcia:       { slot: 'arma',     per: 'vera', iniziale: true, livelli: [{ prezzo: 60, attacco: 2 }, { prezzo: 130, attacco: 4 }, { prezzo: 160, attacco: 27, dopo: 'cripta' }, { prezzo: 240, attacco: 76, dopo: 'fucina' }, { prezzo: 340, attacco: 189, dopo: 'castello' }, { prezzo: 460, attacco: 435, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 1000, dopo: 'teatro' }] },
-      pastrano:     { slot: 'armatura', per: 'vera', iniziale: true, livelli: [{ prezzo: 50, vita: 9 }, { prezzo: 110, vita: 23 }, { prezzo: 130, vita: 32, dopo: 'cripta' }, { prezzo: 200, vita: 97, dopo: 'fucina' }, { prezzo: 280, vita: 130, dopo: 'castello' }, { prezzo: 380, vita: 172, dopo: 'osservatorio' }, { prezzo: 1200, vita: 229, dopo: 'teatro' }] },
-      falcetto:     { slot: 'arma',     per: 'selva', iniziale: true, livelli: [{ prezzo: 60, attacco: 2 }, { prezzo: 130, attacco: 4 }, { prezzo: 160, attacco: 17, dopo: 'cripta' }, { prezzo: 240, attacco: 48, dopo: 'fucina' }, { prezzo: 340, attacco: 120, dopo: 'castello' }, { prezzo: 460, attacco: 276, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 635, dopo: 'teatro' }] },
-      corteccia:    { slot: 'armatura', per: 'selva', iniziale: true, livelli: [{ prezzo: 50, vita: 8 }, { prezzo: 110, vita: 20 }, { prezzo: 130, vita: 26, dopo: 'cripta' }, { prezzo: 200, vita: 83, dopo: 'fucina' }, { prezzo: 280, vita: 109, dopo: 'castello' }, { prezzo: 380, vita: 144, dopo: 'osservatorio' }, { prezzo: 1200, vita: 192, dopo: 'teatro' }] },
-      maglio:       { slot: 'arma',     per: 'marina', iniziale: true, livelli: [{ prezzo: 60, attacco: 2 }, { prezzo: 130, attacco: 4 }, { prezzo: 160, attacco: 15, dopo: 'cripta' }, { prezzo: 240, attacco: 46, dopo: 'fucina' }, { prezzo: 340, attacco: 112, dopo: 'castello' }, { prezzo: 460, attacco: 259, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 596, dopo: 'teatro' }] },
-      usbergo:      { slot: 'armatura', per: 'marina', iniziale: true, livelli: [{ prezzo: 50, vita: 14 }, { prezzo: 110, vita: 33 }, { prezzo: 130, vita: 44, dopo: 'cripta' }, { prezzo: 200, vita: 138, dopo: 'fucina' }, { prezzo: 280, vita: 181, dopo: 'castello' }, { prezzo: 380, vita: 238, dopo: 'osservatorio' }, { prezzo: 1200, vita: 317, dopo: 'teatro' }] },
-      forcone:      { slot: 'arma',     per: 'tullio', iniziale: true, livelli: [{ prezzo: 60, attacco: 2 }, { prezzo: 130, attacco: 3 }, { prezzo: 160, attacco: 23, dopo: 'cripta' }, { prezzo: 240, attacco: 65, dopo: 'fucina' }, { prezzo: 340, attacco: 161, dopo: 'castello' }, { prezzo: 460, attacco: 370, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 851, dopo: 'teatro' }] },
-      impermeabile: { slot: 'armatura', per: 'tullio', iniziale: true, livelli: [{ prezzo: 50, vita: 10 }, { prezzo: 110, vita: 24 }, { prezzo: 130, vita: 34, dopo: 'cripta' }, { prezzo: 200, vita: 103, dopo: 'fucina' }, { prezzo: 280, vita: 138, dopo: 'castello' }, { prezzo: 380, vita: 182, dopo: 'osservatorio' }, { prezzo: 1200, vita: 242, dopo: 'teatro' }] },
-      alambicco:    { slot: 'arma',     per: 'nerina', iniziale: true, livelli: [{ prezzo: 60, attacco: 2 }, { prezzo: 130, attacco: 4 }, { prezzo: 160, attacco: 33, dopo: 'cripta' }, { prezzo: 240, attacco: 44, dopo: 'fucina' }, { prezzo: 340, attacco: 110, dopo: 'castello' }, { prezzo: 460, attacco: 253, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 582, dopo: 'teatro' }] },
-      tunica:       { slot: 'armatura', per: 'nerina', iniziale: true, livelli: [{ prezzo: 50, vita: 9 }, { prezzo: 110, vita: 23 }, { prezzo: 130, vita: 32, dopo: 'cripta' }, { prezzo: 200, vita: 97, dopo: 'fucina' }, { prezzo: 280, vita: 129, dopo: 'castello' }, { prezzo: 380, vita: 170, dopo: 'osservatorio' }, { prezzo: 1200, vita: 226, dopo: 'teatro' }] },
-      giostra:      { slot: 'arma',     per: 'juan', iniziale: true, livelli: [{ prezzo: 60, attacco: 2, critico: 3 }, { prezzo: 130, attacco: 4, critico: 6 }, { prezzo: 160, attacco: 26, critico: 10, dopo: 'cripta' }, { prezzo: 240, attacco: 74, critico: 14, dopo: 'fucina' }, { prezzo: 340, attacco: 184, critico: 18, dopo: 'castello' }, { prezzo: 460, attacco: 424, critico: 23, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 975, critico: 30, dopo: 'teatro' }] },
-      bardatura:    { slot: 'armatura', per: 'juan', iniziale: true, livelli: [{ prezzo: 50, vita: 7, critico: 2 }, { prezzo: 110, vita: 18, critico: 4 }, { prezzo: 130, vita: 24, critico: 6, dopo: 'cripta' }, { prezzo: 200, vita: 78, critico: 9, dopo: 'fucina' }, { prezzo: 280, vita: 104, critico: 12, dopo: 'castello' }, { prezzo: 380, vita: 137, critico: 15, dopo: 'osservatorio' }, { prezzo: 1200, vita: 182, critico: 20, dopo: 'teatro' }] },
+      torcia:       { slot: 'arma',     per: 'vera', iniziale: true, livelli: [{ prezzo: 60, attacco: 2 }, { prezzo: 130, attacco: 4 }, { prezzo: 160, attacco: 27, dopo: 'cripta' }, { prezzo: 240, attacco: 76, dopo: 'fucina' }, { prezzo: 340, attacco: 189, dopo: 'castello' }, { prezzo: 460, attacco: 435, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 1000, dopo: 'teatro' }, { prezzo: 3000, attacco: 2300, dopo: 'tribunale' }] },
+      pastrano:     { slot: 'armatura', per: 'vera', iniziale: true, livelli: [{ prezzo: 50, vita: 9 }, { prezzo: 110, vita: 23 }, { prezzo: 130, vita: 32, dopo: 'cripta' }, { prezzo: 200, vita: 97, dopo: 'fucina' }, { prezzo: 280, vita: 130, dopo: 'castello' }, { prezzo: 380, vita: 172, dopo: 'osservatorio' }, { prezzo: 1200, vita: 229, dopo: 'teatro' }, { prezzo: 2400, vita: 305, dopo: 'tribunale' }] },
+      falcetto:     { slot: 'arma',     per: 'selva', iniziale: true, livelli: [{ prezzo: 60, attacco: 2 }, { prezzo: 130, attacco: 4 }, { prezzo: 160, attacco: 17, dopo: 'cripta' }, { prezzo: 240, attacco: 48, dopo: 'fucina' }, { prezzo: 340, attacco: 120, dopo: 'castello' }, { prezzo: 460, attacco: 276, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 635, dopo: 'teatro' }, { prezzo: 3000, attacco: 1460, dopo: 'tribunale' }] },
+      corteccia:    { slot: 'armatura', per: 'selva', iniziale: true, livelli: [{ prezzo: 50, vita: 8 }, { prezzo: 110, vita: 20 }, { prezzo: 130, vita: 26, dopo: 'cripta' }, { prezzo: 200, vita: 83, dopo: 'fucina' }, { prezzo: 280, vita: 109, dopo: 'castello' }, { prezzo: 380, vita: 144, dopo: 'osservatorio' }, { prezzo: 1200, vita: 192, dopo: 'teatro' }, { prezzo: 2400, vita: 255, dopo: 'tribunale' }] },
+      maglio:       { slot: 'arma',     per: 'marina', iniziale: true, livelli: [{ prezzo: 60, attacco: 2 }, { prezzo: 130, attacco: 4 }, { prezzo: 160, attacco: 15, dopo: 'cripta' }, { prezzo: 240, attacco: 46, dopo: 'fucina' }, { prezzo: 340, attacco: 112, dopo: 'castello' }, { prezzo: 460, attacco: 259, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 596, dopo: 'teatro' }, { prezzo: 3000, attacco: 1371, dopo: 'tribunale' }] },
+      usbergo:      { slot: 'armatura', per: 'marina', iniziale: true, livelli: [{ prezzo: 50, vita: 14 }, { prezzo: 110, vita: 33 }, { prezzo: 130, vita: 44, dopo: 'cripta' }, { prezzo: 200, vita: 138, dopo: 'fucina' }, { prezzo: 280, vita: 181, dopo: 'castello' }, { prezzo: 380, vita: 238, dopo: 'osservatorio' }, { prezzo: 1200, vita: 317, dopo: 'teatro' }, { prezzo: 2400, vita: 422, dopo: 'tribunale' }] },
+      forcone:      { slot: 'arma',     per: 'tullio', iniziale: true, livelli: [{ prezzo: 60, attacco: 2 }, { prezzo: 130, attacco: 3 }, { prezzo: 160, attacco: 23, dopo: 'cripta' }, { prezzo: 240, attacco: 65, dopo: 'fucina' }, { prezzo: 340, attacco: 161, dopo: 'castello' }, { prezzo: 460, attacco: 370, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 851, dopo: 'teatro' }, { prezzo: 3000, attacco: 1957, dopo: 'tribunale' }] },
+      impermeabile: { slot: 'armatura', per: 'tullio', iniziale: true, livelli: [{ prezzo: 50, vita: 10 }, { prezzo: 110, vita: 24 }, { prezzo: 130, vita: 34, dopo: 'cripta' }, { prezzo: 200, vita: 103, dopo: 'fucina' }, { prezzo: 280, vita: 138, dopo: 'castello' }, { prezzo: 380, vita: 182, dopo: 'osservatorio' }, { prezzo: 1200, vita: 242, dopo: 'teatro' }, { prezzo: 2400, vita: 322, dopo: 'tribunale' }] },
+      alambicco:    { slot: 'arma',     per: 'nerina', iniziale: true, livelli: [{ prezzo: 60, attacco: 2 }, { prezzo: 130, attacco: 4 }, { prezzo: 160, attacco: 33, dopo: 'cripta' }, { prezzo: 240, attacco: 44, dopo: 'fucina' }, { prezzo: 340, attacco: 110, dopo: 'castello' }, { prezzo: 460, attacco: 253, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 582, dopo: 'teatro' }, { prezzo: 3000, attacco: 1339, dopo: 'tribunale' }] },
+      tunica:       { slot: 'armatura', per: 'nerina', iniziale: true, livelli: [{ prezzo: 50, vita: 9 }, { prezzo: 110, vita: 23 }, { prezzo: 130, vita: 32, dopo: 'cripta' }, { prezzo: 200, vita: 97, dopo: 'fucina' }, { prezzo: 280, vita: 129, dopo: 'castello' }, { prezzo: 380, vita: 170, dopo: 'osservatorio' }, { prezzo: 1200, vita: 226, dopo: 'teatro' }, { prezzo: 2400, vita: 301, dopo: 'tribunale' }] },
+      giostra:      { slot: 'arma',     per: 'juan', iniziale: true, livelli: [{ prezzo: 60, attacco: 2, critico: 3 }, { prezzo: 130, attacco: 4, critico: 6 }, { prezzo: 160, attacco: 26, critico: 10, dopo: 'cripta' }, { prezzo: 240, attacco: 74, critico: 14, dopo: 'fucina' }, { prezzo: 340, attacco: 184, critico: 18, dopo: 'castello' }, { prezzo: 460, attacco: 424, critico: 23, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 975, critico: 30, dopo: 'teatro' }, { prezzo: 3000, attacco: 2242, critico: 35, dopo: 'tribunale' }] },
+      bardatura:    { slot: 'armatura', per: 'juan', iniziale: true, livelli: [{ prezzo: 50, vita: 7, critico: 2 }, { prezzo: 110, vita: 18, critico: 4 }, { prezzo: 130, vita: 24, critico: 6, dopo: 'cripta' }, { prezzo: 200, vita: 78, critico: 9, dopo: 'fucina' }, { prezzo: 280, vita: 104, critico: 12, dopo: 'castello' }, { prezzo: 380, vita: 137, critico: 15, dopo: 'osservatorio' }, { prezzo: 1200, vita: 182, critico: 20, dopo: 'teatro' }, { prezzo: 2400, vita: 242, critico: 25, dopo: 'tribunale' }] },
     },
     // Lo skill tree dei sei: quattro nodi grandi a testa, più quelli piccoli messi da "pianta" come per gli altri. ritocca: la mossa, la passiva o la ulti che cambia, e i valori che prendono il posto dei suoi
     // lascia: spore che il Raccolto non consuma.
@@ -1103,8 +1222,9 @@ const DATI = {
                  paggio: 5, lanciere: 6, specchiera: 5, vetraia: 5, armatura: 7, mastro: 45, regina: 75,
                  apprendista: 6, cometa: 6, guardastelle: 7, lustralenti: 6, astrolabio: 9, orologiaio: 55, astronoma: 90,
                  comparsa: 7, maschera: 9, truccatrice: 8, macchinista: 10, schermidore: 10, suggeritore: 75, impresario: 130,
-                 giurato: 34, usciere: 44, testimone: 40, scrivano: 42, boia: 50, avvocato: 320, giudice: 600 },   // gli evocati non ne danno
-    essenzaCapi: { guardiano: 40, re: 60, capomastro: 50, colosso: 80, beniamino: 60, campionessa: 100, mastro: 70, regina: 120, orologiaio: 80, astronoma: 140, suggeritore: 100, impresario: 170, avvocato: 120, giudice: 200 },          // alla prima vittoria
+                 giurato: 34, usciere: 44, testimone: 40, scrivano: 42, boia: 50, avvocato: 320, giudice: 600,
+                 girasole: 70, vespa: 60, rovo: 62, pupazzo: 70, ghiacciolo: 64, lupo: 66, spaventapasseri: 260, orso: 260, giardiniera: 1000 },   // gli evocati non ne danno
+    essenzaCapi: { guardiano: 40, re: 60, capomastro: 50, colosso: 80, beniamino: 60, campionessa: 100, mastro: 70, regina: 120, orologiaio: 80, astronoma: 140, suggeritore: 100, impresario: 170, avvocato: 120, giudice: 200, spaventapasseri: 70, orso: 70, giardiniera: 240 },          // alla prima vittoria
     parteRipetuta: 0.2,                              // parte dell'essenza dalla seconda vittoria in poi
     essenzaBuff: { normale: 2, raro: 6 },            // vendita automatica, solo battendo il boss
     oroSenzaUnici: 60,                               // dal boss, quando i suoi pezzi unici sono finiti
@@ -1152,6 +1272,9 @@ const DATI = {
       impresario:  { vita: 6.06, danno: 0.377, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.55 } },
       avvocato:    { vita: 2.88, danno: 0.37, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.15, danno: 0.35 } },
       giudice:     { vita: 4.8, danno: 0.32, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.55 } },
+      spaventapasseri: { vita: 2.88, danno: 0.37, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.15, danno: 0.35 } },
+      orso:        { vita: 2.88, danno: 0.37, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.15, danno: 0.35 } },
+      giardiniera: { vita: 7, danno: 0.32, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.55 } },
     },
   },
 
@@ -1164,60 +1287,67 @@ const DATI = {
   // moltConto moltiplica i danni della ulti Il conto, dal minimo al massimo,
   // curaPiu a quella di Cura (una volta e mezza sotto la soglia), scudoMassimo al massimo di Grazia, riflesso alla percentuale di Spigoli
   gear: {
-    spada:      { slot: 'arma',     per: 'lui', iniziale: true, livelli: [{ prezzo: 60, attacco: 2 }, { prezzo: 130, attacco: 4 }, { prezzo: 160, attacco: 27, dopo: 'cripta' }, { prezzo: 240, attacco: 76, dopo: 'fucina' }, { prezzo: 340, attacco: 190, dopo: 'castello' }, { prezzo: 460, attacco: 437, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 1005, dopo: 'teatro' }] },
-    corazza:    { slot: 'armatura', per: 'lui', iniziale: true, livelli: [{ prezzo: 50, vita: 12 }, { prezzo: 110, vita: 30 }, { prezzo: 130, vita: 42, dopo: 'cripta' }, { prezzo: 200, vita: 130, dopo: 'fucina' }, { prezzo: 280, vita: 172, dopo: 'castello' }, { prezzo: 380, vita: 227, dopo: 'osservatorio' }, { prezzo: 1200, vita: 302, dopo: 'teatro' }] },
-    arco:       { slot: 'arma',     per: 'lei', iniziale: true, livelli: [{ prezzo: 60, attacco: 2 }, { prezzo: 130, attacco: 3 }, { prezzo: 160, attacco: 20, dopo: 'cripta' }, { prezzo: 240, attacco: 57, dopo: 'fucina' }, { prezzo: 340, attacco: 144, dopo: 'castello' }, { prezzo: 460, attacco: 331, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 761, dopo: 'teatro' }] },
-    mantello:   { slot: 'armatura', per: 'lei', iniziale: true, livelli: [{ prezzo: 50, vita: 8 }, { prezzo: 110, vita: 20 }, { prezzo: 130, vita: 28, dopo: 'cripta' }, { prezzo: 200, vita: 87, dopo: 'fucina' }, { prezzo: 280, vita: 115, dopo: 'castello' }, { prezzo: 380, vita: 152, dopo: 'osservatorio' }, { prezzo: 1200, vita: 202, dopo: 'teatro' }] },
+    spada:      { slot: 'arma',     per: 'lui', iniziale: true, livelli: [{ prezzo: 60, attacco: 2 }, { prezzo: 130, attacco: 4 }, { prezzo: 160, attacco: 27, dopo: 'cripta' }, { prezzo: 240, attacco: 76, dopo: 'fucina' }, { prezzo: 340, attacco: 190, dopo: 'castello' }, { prezzo: 460, attacco: 437, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 1005, dopo: 'teatro' }, { prezzo: 3000, attacco: 2312, dopo: 'tribunale' }] },
+    corazza:    { slot: 'armatura', per: 'lui', iniziale: true, livelli: [{ prezzo: 50, vita: 12 }, { prezzo: 110, vita: 30 }, { prezzo: 130, vita: 42, dopo: 'cripta' }, { prezzo: 200, vita: 130, dopo: 'fucina' }, { prezzo: 280, vita: 172, dopo: 'castello' }, { prezzo: 380, vita: 227, dopo: 'osservatorio' }, { prezzo: 1200, vita: 302, dopo: 'teatro' }, { prezzo: 2400, vita: 402, dopo: 'tribunale' }] },
+    arco:       { slot: 'arma',     per: 'lei', iniziale: true, livelli: [{ prezzo: 60, attacco: 2 }, { prezzo: 130, attacco: 3 }, { prezzo: 160, attacco: 20, dopo: 'cripta' }, { prezzo: 240, attacco: 57, dopo: 'fucina' }, { prezzo: 340, attacco: 144, dopo: 'castello' }, { prezzo: 460, attacco: 331, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 761, dopo: 'teatro' }, { prezzo: 3000, attacco: 1750, dopo: 'tribunale' }] },
+    mantello:   { slot: 'armatura', per: 'lei', iniziale: true, livelli: [{ prezzo: 50, vita: 8 }, { prezzo: 110, vita: 20 }, { prezzo: 130, vita: 28, dopo: 'cripta' }, { prezzo: 200, vita: 87, dopo: 'fucina' }, { prezzo: 280, vita: 115, dopo: 'castello' }, { prezzo: 380, vita: 152, dopo: 'osservatorio' }, { prezzo: 1200, vita: 202, dopo: 'teatro' }, { prezzo: 2400, vita: 269, dopo: 'tribunale' }] },
     bastone:    { slot: 'arma',     per: 'chierica', iniziale: true, livelli: [{ prezzo: 60, attacco: 2, curaLuce: 1 }, { prezzo: 130, attacco: 3, curaLuce: 3 },
-                  { prezzo: 160, attacco: 14, curaLuce: 4, curaPiu: 5, dopo: 'cripta' }, { prezzo: 240, attacco: 40, curaLuce: 8, curaPiu: 16, dopo: 'fucina' }, { prezzo: 340, attacco: 100, curaLuce: 15, curaPiu: 36, dopo: 'castello' }, { prezzo: 460, attacco: 230, curaLuce: 20, curaPiu: 48, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 529, curaLuce: 27, curaPiu: 64, dopo: 'teatro' }] },
+                  { prezzo: 160, attacco: 14, curaLuce: 4, curaPiu: 5, dopo: 'cripta' }, { prezzo: 240, attacco: 40, curaLuce: 8, curaPiu: 16, dopo: 'fucina' }, { prezzo: 340, attacco: 100, curaLuce: 15, curaPiu: 36, dopo: 'castello' }, { prezzo: 460, attacco: 230, curaLuce: 20, curaPiu: 48, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 529, curaLuce: 27, curaPiu: 64, dopo: 'teatro' }, { prezzo: 3000, attacco: 1217, curaLuce: 36, curaPiu: 85, dopo: 'tribunale' }] },
     veste:      { slot: 'armatura', per: 'chierica', iniziale: true, livelli: [{ prezzo: 50, vita: 8, scudoMassimo: 4 }, { prezzo: 110, vita: 20, scudoMassimo: 8 },
-                  { prezzo: 130, vita: 26, scudoMassimo: 9, dopo: 'cripta' }, { prezzo: 200, vita: 83, scudoMassimo: 20, dopo: 'fucina' }, { prezzo: 280, vita: 109, scudoMassimo: 38, dopo: 'castello' }, { prezzo: 380, vita: 144, scudoMassimo: 50, dopo: 'osservatorio' }, { prezzo: 1200, vita: 192, scudoMassimo: 67, dopo: 'teatro' }] },
+                  { prezzo: 130, vita: 26, scudoMassimo: 9, dopo: 'cripta' }, { prezzo: 200, vita: 83, scudoMassimo: 20, dopo: 'fucina' }, { prezzo: 280, vita: 109, scudoMassimo: 38, dopo: 'castello' }, { prezzo: 380, vita: 144, scudoMassimo: 50, dopo: 'osservatorio' }, { prezzo: 1200, vita: 192, scudoMassimo: 67, dopo: 'teatro' }, { prezzo: 2400, vita: 255, scudoMassimo: 89, dopo: 'tribunale' }] },
     pugni:      { slot: 'arma',     per: 'pietra', iniziale: true, livelli: [{ prezzo: 60, attacco: 2, riflesso: 5 }, { prezzo: 130, attacco: 4, riflesso: 10 },
-                  { prezzo: 160, attacco: 14, riflesso: 15, dopo: 'cripta' }, { prezzo: 240, attacco: 42, riflesso: 20, dopo: 'fucina' }, { prezzo: 340, attacco: 102, riflesso: 25, dopo: 'castello' }, { prezzo: 460, attacco: 235, riflesso: 30, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 541, riflesso: 35, dopo: 'teatro' }] },
-    lastra:     { slot: 'armatura', per: 'pietra', iniziale: true, livelli: [{ prezzo: 50, vita: 15 }, { prezzo: 110, vita: 35 }, { prezzo: 130, vita: 46, dopo: 'cripta' }, { prezzo: 200, vita: 145, dopo: 'fucina' }, { prezzo: 280, vita: 190, dopo: 'castello' }, { prezzo: 380, vita: 251, dopo: 'osservatorio' }, { prezzo: 1200, vita: 334, dopo: 'teatro' }] },
-    gemelle:    { slot: 'arma',     per: 'gladiatrice', iniziale: true, livelli: [{ prezzo: 60, attacco: 2 }, { prezzo: 130, attacco: 4 }, { prezzo: 160, attacco: 27, dopo: 'cripta' }, { prezzo: 240, attacco: 76, dopo: 'fucina' }, { prezzo: 340, attacco: 189, dopo: 'castello' }, { prezzo: 460, attacco: 435, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 1000, dopo: 'teatro' }] },
-    cuoio:      { slot: 'armatura', per: 'gladiatrice', iniziale: true, livelli: [{ prezzo: 50, vita: 11 }, { prezzo: 110, vita: 27 }, { prezzo: 130, vita: 38, dopo: 'cripta' }, { prezzo: 200, vita: 114, dopo: 'fucina' }, { prezzo: 280, vita: 153, dopo: 'castello' }, { prezzo: 380, vita: 202, dopo: 'osservatorio' }, { prezzo: 1200, vita: 269, dopo: 'teatro' }] },
-    pala:       { slot: 'arma',     per: 'fuochista', iniziale: true, livelli: [{ prezzo: 60, attacco: 2 }, { prezzo: 130, attacco: 4 }, { prezzo: 160, attacco: 30, dopo: 'cripta' }, { prezzo: 240, attacco: 40, dopo: 'fucina' }, { prezzo: 340, attacco: 100, dopo: 'castello' }, { prezzo: 460, attacco: 230, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 529, dopo: 'teatro' }] },
-    grembiule:  { slot: 'armatura', per: 'fuochista', iniziale: true, livelli: [{ prezzo: 50, vita: 10 }, { prezzo: 110, vita: 25 }, { prezzo: 130, vita: 35, dopo: 'cripta' }, { prezzo: 200, vita: 108, dopo: 'fucina' }, { prezzo: 280, vita: 143, dopo: 'castello' }, { prezzo: 380, vita: 189, dopo: 'osservatorio' }, { prezzo: 1200, vita: 251, dopo: 'teatro' }] },
-    stiletti:   { slot: 'arma',     per: 'assassino', iniziale: true, livelli: [{ prezzo: 60, attacco: 2 }, { prezzo: 130, attacco: 4 }, { prezzo: 160, attacco: 32, dopo: 'cripta' }, { prezzo: 240, attacco: 92, dopo: 'fucina' }, { prezzo: 340, attacco: 229, dopo: 'castello' }, { prezzo: 460, attacco: 527, moltConto: 3, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 1212, moltConto: 9, dopo: 'teatro' }] },
-    mantoNotte: { slot: 'armatura', per: 'assassino', iniziale: true, livelli: [{ prezzo: 50, vita: 7 }, { prezzo: 110, vita: 18 }, { prezzo: 130, vita: 25, dopo: 'cripta' }, { prezzo: 200, vita: 84, dopo: 'fucina' }, { prezzo: 280, vita: 111, dopo: 'castello' }, { prezzo: 380, vita: 147, dopo: 'osservatorio' }, { prezzo: 1200, vita: 196, dopo: 'teatro' }] },
-    cannone:    { slot: 'arma',     per: 'lui', livelli: [{ prezzo: 140, moltAttacco: 2, moltVita: 0.6 }, { prezzo: 160, attacco: 27, moltAttacco: 2, moltVita: 0.6, dopo: 'cripta' }, { prezzo: 240, attacco: 76, moltAttacco: 2, moltVita: 0.6, dopo: 'fucina' }, { prezzo: 340, attacco: 190, moltAttacco: 2, moltVita: 0.6, dopo: 'castello' }, { prezzo: 460, attacco: 437, moltAttacco: 2, moltVita: 0.6, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 1005, moltAttacco: 2, moltVita: 0.6, dopo: 'teatro' }] },
-    zannaRe:    { slot: 'arma',     per: 'lui', unico: 'cripta', livelli: [{ attacco: 4, energiaBase: 6 }, { prezzo: 160, attacco: 24, energiaBase: 6, dopo: 'cripta' }, { prezzo: 240, attacco: 70, energiaBase: 6, dopo: 'fucina' }, { prezzo: 340, attacco: 175, energiaBase: 6, dopo: 'castello' }, { prezzo: 460, attacco: 402, energiaBase: 6, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 925, energiaBase: 6, dopo: 'teatro' }] },
-    veloRe:     { slot: 'armatura', per: 'lei', unico: 'cripta', livelli: [{ vita: 20, intesaIniziale: 1 }, { prezzo: 130, vita: 25, intesaIniziale: 1, dopo: 'cripta' }, { prezzo: 200, vita: 78, intesaIniziale: 1, dopo: 'fucina' }, { prezzo: 280, vita: 103, intesaIniziale: 1, dopo: 'castello' }, { prezzo: 380, vita: 136, intesaIniziale: 1, dopo: 'osservatorio' }, { prezzo: 1200, vita: 181, intesaIniziale: 1, dopo: 'teatro' }] },
-    arcoOttone: { slot: 'arma',     per: 'lei', unico: 'fucina', livelli: [{ attacco: 18, energiaBase: 6 }, { prezzo: 240, attacco: 53, energiaBase: 6, dopo: 'fucina' }, { prezzo: 340, attacco: 134, energiaBase: 6, dopo: 'castello' }, { prezzo: 460, attacco: 308, energiaBase: 6, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 708, energiaBase: 6, dopo: 'teatro' }] },
-    piastra:    { slot: 'armatura', per: 'lui', unico: 'fucina', livelli: [{ vita: 38, intesaIniziale: 1 }, { prezzo: 200, vita: 120, intesaIniziale: 1, dopo: 'fucina' }, { prezzo: 280, vita: 159, intesaIniziale: 1, dopo: 'castello' }, { prezzo: 380, vita: 210, intesaIniziale: 1, dopo: 'osservatorio' }, { prezzo: 1200, vita: 279, intesaIniziale: 1, dopo: 'teatro' }] },
-    vesteBrace: { slot: 'armatura', per: 'chierica', unico: 'fucina', livelli: [{ vita: 24, scudoMassimo: 14 }, { prezzo: 200, vita: 75, scudoMassimo: 30, dopo: 'fucina' }, { prezzo: 280, vita: 99, scudoMassimo: 56, dopo: 'castello' }, { prezzo: 380, vita: 131, scudoMassimo: 74, dopo: 'osservatorio' }, { prezzo: 1200, vita: 174, scudoMassimo: 98, dopo: 'teatro' }] },
-    lamaCampionessa: { slot: 'arma',     per: 'lui', unico: 'arena', livelli: [{ attacco: 76, energiaBase: 6 }, { prezzo: 340, attacco: 190, energiaBase: 6, dopo: 'castello' }, { prezzo: 460, attacco: 437, energiaBase: 6, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 1005, energiaBase: 6, dopo: 'teatro' }] },
-    mantoApplausi:   { slot: 'armatura', per: 'lei', unico: 'arena', livelli: [{ vita: 87, intesaIniziale: 2 }, { prezzo: 280, vita: 115, intesaIniziale: 2, dopo: 'castello' }, { prezzo: 380, vita: 152, intesaIniziale: 2, dopo: 'osservatorio' }, { prezzo: 1200, vita: 202, intesaIniziale: 2, dopo: 'teatro' }] },
-    scettroTrionfo:  { slot: 'arma',     per: 'chierica', unico: 'arena', livelli: [{ attacco: 40, curaLuce: 8, curaPiu: 16, scudoMassimo: 7 }, { prezzo: 340, attacco: 100, curaLuce: 15, curaPiu: 36, scudoMassimo: 12, dopo: 'castello' }, { prezzo: 460, attacco: 230, curaLuce: 20, curaPiu: 48, scudoMassimo: 16, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 529, curaLuce: 27, curaPiu: 64, scudoMassimo: 21, dopo: 'teatro' }] },
-    cuoreMarmo:      { slot: 'armatura', per: 'pietra', unico: 'arena', livelli: [{ vita: 135, riflesso: 10 }, { prezzo: 280, vita: 179, riflesso: 10, dopo: 'castello' }, { prezzo: 380, vita: 236, riflesso: 10, dopo: 'osservatorio' }, { prezzo: 1200, vita: 314, riflesso: 10, dopo: 'teatro' }] },
-    lamaVetro:       { slot: 'arma',     per: 'lui', unico: 'castello', livelli: [{ attacco: 76, critDanno: 25 }, { prezzo: 340, attacco: 190, critDanno: 25, dopo: 'castello' }, { prezzo: 460, attacco: 437, critDanno: 25, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 1005, critDanno: 25, dopo: 'teatro' }] },
-    arcoCristallo:   { slot: 'arma',     per: 'lei', unico: 'castello', livelli: [{ attacco: 57, critico: 10 }, { prezzo: 340, attacco: 144, critico: 10, dopo: 'castello' }, { prezzo: 460, attacco: 331, critico: 10, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 761, critico: 10, dopo: 'teatro' }] },
-    vesteRosone:     { slot: 'armatura', per: 'chierica', unico: 'castello', livelli: [{ vita: 83, scudoMassimo: 25, critico: 10 }, { prezzo: 280, vita: 109, scudoMassimo: 47, critico: 10, dopo: 'castello' }, { prezzo: 380, vita: 144, scudoMassimo: 62, critico: 10, dopo: 'osservatorio' }, { prezzo: 1200, vita: 192, scudoMassimo: 82, critico: 10, dopo: 'teatro' }] },
-    pugniSpecchio:   { slot: 'arma',     per: 'pietra', unico: 'castello', livelli: [{ attacco: 42, riflesso: 20, critico: 10 }, { prezzo: 340, attacco: 102, riflesso: 25, critico: 10, dopo: 'castello' }, { prezzo: 460, attacco: 235, riflesso: 30, critico: 10, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 541, riflesso: 35, critico: 10, dopo: 'teatro' }] },
-    gemelleSchegge:  { slot: 'arma',     per: 'gladiatrice', unico: 'castello', livelli: [{ attacco: 76, critDanno: 25 }, { prezzo: 340, attacco: 189, critDanno: 25, dopo: 'castello' }, { prezzo: 460, attacco: 435, critDanno: 25, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 1000, critDanno: 25, dopo: 'teatro' }] },
-    palaCristallo:   { slot: 'arma',     per: 'fuochista', unico: 'castello', livelli: [{ attacco: 40, critico: 10 }, { prezzo: 340, attacco: 100, critico: 10, dopo: 'castello' }, { prezzo: 460, attacco: 230, critico: 10, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 529, critico: 10, dopo: 'teatro' }] },
-    lamaMeridiana:   { slot: 'arma',     per: 'lui', unico: 'osservatorio', livelli: [{ attacco: 190, colpiForti: 10 }, { prezzo: 460, attacco: 437, colpiForti: 10, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 1005, colpiForti: 10, dopo: 'teatro' }] },
-    arcoMeteora:     { slot: 'arma',     per: 'lei', unico: 'osservatorio', livelli: [{ attacco: 144, colpiForti: 10 }, { prezzo: 460, attacco: 331, colpiForti: 10, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 761, colpiForti: 10, dopo: 'teatro' }] },
-    mantoStellato:   { slot: 'armatura', per: 'chierica', unico: 'osservatorio', livelli: [{ vita: 109, scudoMassimo: 60 }, { prezzo: 380, vita: 144, scudoMassimo: 79, dopo: 'osservatorio' }, { prezzo: 1200, vita: 192, scudoMassimo: 105, dopo: 'teatro' }] },
-    quadrante:       { slot: 'armatura', per: 'pietra', unico: 'osservatorio', livelli: [{ vita: 190, riflesso: 15 }, { prezzo: 380, vita: 251, riflesso: 15, dopo: 'osservatorio' }, { prezzo: 1200, vita: 334, riflesso: 15, dopo: 'teatro' }] },
-    lancette:        { slot: 'arma',     per: 'gladiatrice', unico: 'osservatorio', livelli: [{ attacco: 189, colpiForti: 15 }, { prezzo: 460, attacco: 435, colpiForti: 15, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 1000, colpiForti: 15, dopo: 'teatro' }] },
-    palaCometa:      { slot: 'arma',     per: 'fuochista', unico: 'osservatorio', livelli: [{ attacco: 100, colpiForti: 10 }, { prezzo: 460, attacco: 230, colpiForti: 10, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 529, colpiForti: 10, dopo: 'teatro' }] },
-    mezzanotte:      { slot: 'arma',     per: 'assassino', unico: 'osservatorio', livelli: [{ attacco: 229, colpiForti: 15 }, { prezzo: 460, attacco: 527, colpiForti: 15, moltConto: 3, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 1212, colpiForti: 15, moltConto: 9, dopo: 'teatro' }] },
-    lamaSipario:     { slot: 'arma',     per: 'lui', unico: 'teatro', livelli: [{ attacco: 437, critDanno: 35 }, { prezzo: 1500, attacco: 1005, critDanno: 35, dopo: 'teatro' }] },
-    arcoRibalta:     { slot: 'arma',     per: 'lei', unico: 'teatro', livelli: [{ attacco: 331, critico: 15 }, { prezzo: 1500, attacco: 761, critico: 15, dopo: 'teatro' }] },
-    abitoScena:      { slot: 'armatura', per: 'chierica', unico: 'teatro', livelli: [{ vita: 144, scudoMassimo: 60, critico: 15 }, { prezzo: 1200, vita: 192, scudoMassimo: 80, critico: 15, dopo: 'teatro' }] },
-    mascheraGesso:   { slot: 'armatura', per: 'pietra', unico: 'teatro', livelli: [{ vita: 265, riflesso: 15 }, { prezzo: 1200, vita: 352, riflesso: 15, dopo: 'teatro' }] },
-    doppioFioretto:  { slot: 'arma',     per: 'gladiatrice', unico: 'teatro', livelli: [{ attacco: 435, critDanno: 35 }, { prezzo: 1500, attacco: 1000, critDanno: 35, dopo: 'teatro' }] },
-    lanternaMagica:  { slot: 'arma',     per: 'fuochista', unico: 'teatro', livelli: [{ attacco: 230, critico: 15 }, { prezzo: 1500, attacco: 529, critico: 15, dopo: 'teatro' }] },
-    ultimaBattuta:   { slot: 'arma',     per: 'assassino', unico: 'teatro', livelli: [{ attacco: 527, critDanno: 35, moltConto: 3 }, { prezzo: 1500, attacco: 1212, critDanno: 35, moltConto: 9, dopo: 'teatro' }] },
-    lamaVerdetto:    { slot: 'arma',     per: 'lui', unico: 'tribunale', livelli: [{ attacco: 1005, colpiForti: 15 }] },
-    arcoEditto:      { slot: 'arma',     per: 'lei', unico: 'tribunale', livelli: [{ attacco: 761, critDanno: 35 }] },
-    togaBianca:      { slot: 'armatura', per: 'chierica', unico: 'tribunale', livelli: [{ vita: 192, scudoMassimo: 90, critico: 15 }] },
-    corazzaColonna:  { slot: 'armatura', per: 'pietra', unico: 'tribunale', livelli: [{ vita: 334, riflesso: 20 }] },
-    spadeEditto:     { slot: 'arma',     per: 'gladiatrice', unico: 'tribunale', livelli: [{ attacco: 1001, colpiForti: 20 }] },
-    palaCeralacca:   { slot: 'arma',     per: 'fuochista', unico: 'tribunale', livelli: [{ attacco: 529, colpiForti: 15 }] },
-    pennaVerdetto:   { slot: 'arma',     per: 'assassino', unico: 'tribunale', livelli: [{ attacco: 1212, critico: 15, moltConto: 9 }] },
+                  { prezzo: 160, attacco: 14, riflesso: 15, dopo: 'cripta' }, { prezzo: 240, attacco: 42, riflesso: 20, dopo: 'fucina' }, { prezzo: 340, attacco: 102, riflesso: 25, dopo: 'castello' }, { prezzo: 460, attacco: 235, riflesso: 30, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 541, riflesso: 35, dopo: 'teatro' }, { prezzo: 3000, attacco: 1244, riflesso: 35, dopo: 'tribunale' }] },
+    lastra:     { slot: 'armatura', per: 'pietra', iniziale: true, livelli: [{ prezzo: 50, vita: 15 }, { prezzo: 110, vita: 35 }, { prezzo: 130, vita: 46, dopo: 'cripta' }, { prezzo: 200, vita: 145, dopo: 'fucina' }, { prezzo: 280, vita: 190, dopo: 'castello' }, { prezzo: 380, vita: 251, dopo: 'osservatorio' }, { prezzo: 1200, vita: 334, dopo: 'teatro' }, { prezzo: 2400, vita: 444, dopo: 'tribunale' }] },
+    gemelle:    { slot: 'arma',     per: 'gladiatrice', iniziale: true, livelli: [{ prezzo: 60, attacco: 2 }, { prezzo: 130, attacco: 4 }, { prezzo: 160, attacco: 27, dopo: 'cripta' }, { prezzo: 240, attacco: 76, dopo: 'fucina' }, { prezzo: 340, attacco: 189, dopo: 'castello' }, { prezzo: 460, attacco: 435, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 1000, dopo: 'teatro' }, { prezzo: 3000, attacco: 2300, dopo: 'tribunale' }] },
+    cuoio:      { slot: 'armatura', per: 'gladiatrice', iniziale: true, livelli: [{ prezzo: 50, vita: 11 }, { prezzo: 110, vita: 27 }, { prezzo: 130, vita: 38, dopo: 'cripta' }, { prezzo: 200, vita: 114, dopo: 'fucina' }, { prezzo: 280, vita: 153, dopo: 'castello' }, { prezzo: 380, vita: 202, dopo: 'osservatorio' }, { prezzo: 1200, vita: 269, dopo: 'teatro' }, { prezzo: 2400, vita: 358, dopo: 'tribunale' }] },
+    pala:       { slot: 'arma',     per: 'fuochista', iniziale: true, livelli: [{ prezzo: 60, attacco: 2 }, { prezzo: 130, attacco: 4 }, { prezzo: 160, attacco: 30, dopo: 'cripta' }, { prezzo: 240, attacco: 40, dopo: 'fucina' }, { prezzo: 340, attacco: 100, dopo: 'castello' }, { prezzo: 460, attacco: 230, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 529, dopo: 'teatro' }, { prezzo: 3000, attacco: 1217, dopo: 'tribunale' }] },
+    grembiule:  { slot: 'armatura', per: 'fuochista', iniziale: true, livelli: [{ prezzo: 50, vita: 10 }, { prezzo: 110, vita: 25 }, { prezzo: 130, vita: 35, dopo: 'cripta' }, { prezzo: 200, vita: 108, dopo: 'fucina' }, { prezzo: 280, vita: 143, dopo: 'castello' }, { prezzo: 380, vita: 189, dopo: 'osservatorio' }, { prezzo: 1200, vita: 251, dopo: 'teatro' }, { prezzo: 2400, vita: 334, dopo: 'tribunale' }] },
+    stiletti:   { slot: 'arma',     per: 'assassino', iniziale: true, livelli: [{ prezzo: 60, attacco: 2 }, { prezzo: 130, attacco: 4 }, { prezzo: 160, attacco: 32, dopo: 'cripta' }, { prezzo: 240, attacco: 92, dopo: 'fucina' }, { prezzo: 340, attacco: 229, dopo: 'castello' }, { prezzo: 460, attacco: 527, moltConto: 3, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 1212, moltConto: 9, dopo: 'teatro' }, { prezzo: 3000, attacco: 2788, moltConto: 9, dopo: 'tribunale' }] },
+    mantoNotte: { slot: 'armatura', per: 'assassino', iniziale: true, livelli: [{ prezzo: 50, vita: 7 }, { prezzo: 110, vita: 18 }, { prezzo: 130, vita: 25, dopo: 'cripta' }, { prezzo: 200, vita: 84, dopo: 'fucina' }, { prezzo: 280, vita: 111, dopo: 'castello' }, { prezzo: 380, vita: 147, dopo: 'osservatorio' }, { prezzo: 1200, vita: 196, dopo: 'teatro' }, { prezzo: 2400, vita: 261, dopo: 'tribunale' }] },
+    cannone:    { slot: 'arma',     per: 'lui', livelli: [{ prezzo: 140, moltAttacco: 2, moltVita: 0.6 }, { prezzo: 160, attacco: 27, moltAttacco: 2, moltVita: 0.6, dopo: 'cripta' }, { prezzo: 240, attacco: 76, moltAttacco: 2, moltVita: 0.6, dopo: 'fucina' }, { prezzo: 340, attacco: 190, moltAttacco: 2, moltVita: 0.6, dopo: 'castello' }, { prezzo: 460, attacco: 437, moltAttacco: 2, moltVita: 0.6, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 1005, moltAttacco: 2, moltVita: 0.6, dopo: 'teatro' }, { prezzo: 3000, attacco: 2312, moltAttacco: 2, moltVita: 0.6, dopo: 'tribunale' }] },
+    zannaRe:    { slot: 'arma',     per: 'lui', unico: 'cripta', livelli: [{ attacco: 4, energiaBase: 6 }, { prezzo: 160, attacco: 24, energiaBase: 6, dopo: 'cripta' }, { prezzo: 240, attacco: 70, energiaBase: 6, dopo: 'fucina' }, { prezzo: 340, attacco: 175, energiaBase: 6, dopo: 'castello' }, { prezzo: 460, attacco: 402, energiaBase: 6, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 925, energiaBase: 6, dopo: 'teatro' }, { prezzo: 3000, attacco: 2128, energiaBase: 6, dopo: 'tribunale' }] },
+    veloRe:     { slot: 'armatura', per: 'lei', unico: 'cripta', livelli: [{ vita: 20, intesaIniziale: 1 }, { prezzo: 130, vita: 25, intesaIniziale: 1, dopo: 'cripta' }, { prezzo: 200, vita: 78, intesaIniziale: 1, dopo: 'fucina' }, { prezzo: 280, vita: 103, intesaIniziale: 1, dopo: 'castello' }, { prezzo: 380, vita: 136, intesaIniziale: 1, dopo: 'osservatorio' }, { prezzo: 1200, vita: 181, intesaIniziale: 1, dopo: 'teatro' }, { prezzo: 2400, vita: 241, intesaIniziale: 1, dopo: 'tribunale' }] },
+    arcoOttone: { slot: 'arma',     per: 'lei', unico: 'fucina', livelli: [{ attacco: 18, energiaBase: 6 }, { prezzo: 240, attacco: 53, energiaBase: 6, dopo: 'fucina' }, { prezzo: 340, attacco: 134, energiaBase: 6, dopo: 'castello' }, { prezzo: 460, attacco: 308, energiaBase: 6, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 708, energiaBase: 6, dopo: 'teatro' }, { prezzo: 3000, attacco: 1628, energiaBase: 6, dopo: 'tribunale' }] },
+    piastra:    { slot: 'armatura', per: 'lui', unico: 'fucina', livelli: [{ vita: 38, intesaIniziale: 1 }, { prezzo: 200, vita: 120, intesaIniziale: 1, dopo: 'fucina' }, { prezzo: 280, vita: 159, intesaIniziale: 1, dopo: 'castello' }, { prezzo: 380, vita: 210, intesaIniziale: 1, dopo: 'osservatorio' }, { prezzo: 1200, vita: 279, intesaIniziale: 1, dopo: 'teatro' }, { prezzo: 2400, vita: 371, intesaIniziale: 1, dopo: 'tribunale' }] },
+    vesteBrace: { slot: 'armatura', per: 'chierica', unico: 'fucina', livelli: [{ vita: 24, scudoMassimo: 14 }, { prezzo: 200, vita: 75, scudoMassimo: 30, dopo: 'fucina' }, { prezzo: 280, vita: 99, scudoMassimo: 56, dopo: 'castello' }, { prezzo: 380, vita: 131, scudoMassimo: 74, dopo: 'osservatorio' }, { prezzo: 1200, vita: 174, scudoMassimo: 98, dopo: 'teatro' }, { prezzo: 2400, vita: 231, scudoMassimo: 130, dopo: 'tribunale' }] },
+    lamaCampionessa: { slot: 'arma',     per: 'lui', unico: 'arena', livelli: [{ attacco: 76, energiaBase: 6 }, { prezzo: 340, attacco: 190, energiaBase: 6, dopo: 'castello' }, { prezzo: 460, attacco: 437, energiaBase: 6, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 1005, energiaBase: 6, dopo: 'teatro' }, { prezzo: 3000, attacco: 2312, energiaBase: 6, dopo: 'tribunale' }] },
+    mantoApplausi:   { slot: 'armatura', per: 'lei', unico: 'arena', livelli: [{ vita: 87, intesaIniziale: 2 }, { prezzo: 280, vita: 115, intesaIniziale: 2, dopo: 'castello' }, { prezzo: 380, vita: 152, intesaIniziale: 2, dopo: 'osservatorio' }, { prezzo: 1200, vita: 202, intesaIniziale: 2, dopo: 'teatro' }, { prezzo: 2400, vita: 269, intesaIniziale: 2, dopo: 'tribunale' }] },
+    scettroTrionfo:  { slot: 'arma',     per: 'chierica', unico: 'arena', livelli: [{ attacco: 40, curaLuce: 8, curaPiu: 16, scudoMassimo: 7 }, { prezzo: 340, attacco: 100, curaLuce: 15, curaPiu: 36, scudoMassimo: 12, dopo: 'castello' }, { prezzo: 460, attacco: 230, curaLuce: 20, curaPiu: 48, scudoMassimo: 16, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 529, curaLuce: 27, curaPiu: 64, scudoMassimo: 21, dopo: 'teatro' }, { prezzo: 3000, attacco: 1217, curaLuce: 36, curaPiu: 85, scudoMassimo: 28, dopo: 'tribunale' }] },
+    cuoreMarmo:      { slot: 'armatura', per: 'pietra', unico: 'arena', livelli: [{ vita: 135, riflesso: 10 }, { prezzo: 280, vita: 179, riflesso: 10, dopo: 'castello' }, { prezzo: 380, vita: 236, riflesso: 10, dopo: 'osservatorio' }, { prezzo: 1200, vita: 314, riflesso: 10, dopo: 'teatro' }, { prezzo: 2400, vita: 418, riflesso: 10, dopo: 'tribunale' }] },
+    lamaVetro:       { slot: 'arma',     per: 'lui', unico: 'castello', livelli: [{ attacco: 76, critDanno: 25 }, { prezzo: 340, attacco: 190, critDanno: 25, dopo: 'castello' }, { prezzo: 460, attacco: 437, critDanno: 25, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 1005, critDanno: 25, dopo: 'teatro' }, { prezzo: 3000, attacco: 2312, critDanno: 25, dopo: 'tribunale' }] },
+    arcoCristallo:   { slot: 'arma',     per: 'lei', unico: 'castello', livelli: [{ attacco: 57, critico: 10 }, { prezzo: 340, attacco: 144, critico: 10, dopo: 'castello' }, { prezzo: 460, attacco: 331, critico: 10, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 761, critico: 10, dopo: 'teatro' }, { prezzo: 3000, attacco: 1750, critico: 10, dopo: 'tribunale' }] },
+    vesteRosone:     { slot: 'armatura', per: 'chierica', unico: 'castello', livelli: [{ vita: 83, scudoMassimo: 25, critico: 10 }, { prezzo: 280, vita: 109, scudoMassimo: 47, critico: 10, dopo: 'castello' }, { prezzo: 380, vita: 144, scudoMassimo: 62, critico: 10, dopo: 'osservatorio' }, { prezzo: 1200, vita: 192, scudoMassimo: 82, critico: 10, dopo: 'teatro' }, { prezzo: 2400, vita: 255, scudoMassimo: 109, critico: 10, dopo: 'tribunale' }] },
+    pugniSpecchio:   { slot: 'arma',     per: 'pietra', unico: 'castello', livelli: [{ attacco: 42, riflesso: 20, critico: 10 }, { prezzo: 340, attacco: 102, riflesso: 25, critico: 10, dopo: 'castello' }, { prezzo: 460, attacco: 235, riflesso: 30, critico: 10, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 541, riflesso: 35, critico: 10, dopo: 'teatro' }, { prezzo: 3000, attacco: 1244, riflesso: 35, critico: 10, dopo: 'tribunale' }] },
+    gemelleSchegge:  { slot: 'arma',     per: 'gladiatrice', unico: 'castello', livelli: [{ attacco: 76, critDanno: 25 }, { prezzo: 340, attacco: 189, critDanno: 25, dopo: 'castello' }, { prezzo: 460, attacco: 435, critDanno: 25, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 1000, critDanno: 25, dopo: 'teatro' }, { prezzo: 3000, attacco: 2300, critDanno: 25, dopo: 'tribunale' }] },
+    palaCristallo:   { slot: 'arma',     per: 'fuochista', unico: 'castello', livelli: [{ attacco: 40, critico: 10 }, { prezzo: 340, attacco: 100, critico: 10, dopo: 'castello' }, { prezzo: 460, attacco: 230, critico: 10, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 529, critico: 10, dopo: 'teatro' }, { prezzo: 3000, attacco: 1217, critico: 10, dopo: 'tribunale' }] },
+    lamaMeridiana:   { slot: 'arma',     per: 'lui', unico: 'osservatorio', livelli: [{ attacco: 190, colpiForti: 10 }, { prezzo: 460, attacco: 437, colpiForti: 10, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 1005, colpiForti: 10, dopo: 'teatro' }, { prezzo: 3000, attacco: 2312, colpiForti: 10, dopo: 'tribunale' }] },
+    arcoMeteora:     { slot: 'arma',     per: 'lei', unico: 'osservatorio', livelli: [{ attacco: 144, colpiForti: 10 }, { prezzo: 460, attacco: 331, colpiForti: 10, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 761, colpiForti: 10, dopo: 'teatro' }, { prezzo: 3000, attacco: 1750, colpiForti: 10, dopo: 'tribunale' }] },
+    mantoStellato:   { slot: 'armatura', per: 'chierica', unico: 'osservatorio', livelli: [{ vita: 109, scudoMassimo: 60 }, { prezzo: 380, vita: 144, scudoMassimo: 79, dopo: 'osservatorio' }, { prezzo: 1200, vita: 192, scudoMassimo: 105, dopo: 'teatro' }, { prezzo: 2400, vita: 255, scudoMassimo: 140, dopo: 'tribunale' }] },
+    quadrante:       { slot: 'armatura', per: 'pietra', unico: 'osservatorio', livelli: [{ vita: 190, riflesso: 15 }, { prezzo: 380, vita: 251, riflesso: 15, dopo: 'osservatorio' }, { prezzo: 1200, vita: 334, riflesso: 15, dopo: 'teatro' }, { prezzo: 2400, vita: 444, riflesso: 15, dopo: 'tribunale' }] },
+    lancette:        { slot: 'arma',     per: 'gladiatrice', unico: 'osservatorio', livelli: [{ attacco: 189, colpiForti: 15 }, { prezzo: 460, attacco: 435, colpiForti: 15, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 1000, colpiForti: 15, dopo: 'teatro' }, { prezzo: 3000, attacco: 2300, colpiForti: 15, dopo: 'tribunale' }] },
+    palaCometa:      { slot: 'arma',     per: 'fuochista', unico: 'osservatorio', livelli: [{ attacco: 100, colpiForti: 10 }, { prezzo: 460, attacco: 230, colpiForti: 10, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 529, colpiForti: 10, dopo: 'teatro' }, { prezzo: 3000, attacco: 1217, colpiForti: 10, dopo: 'tribunale' }] },
+    mezzanotte:      { slot: 'arma',     per: 'assassino', unico: 'osservatorio', livelli: [{ attacco: 229, colpiForti: 15 }, { prezzo: 460, attacco: 527, colpiForti: 15, moltConto: 3, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 1212, colpiForti: 15, moltConto: 9, dopo: 'teatro' }, { prezzo: 3000, attacco: 2788, colpiForti: 15, moltConto: 9, dopo: 'tribunale' }] },
+    lamaSipario:     { slot: 'arma',     per: 'lui', unico: 'teatro', livelli: [{ attacco: 437, critDanno: 35 }, { prezzo: 1500, attacco: 1005, critDanno: 35, dopo: 'teatro' }, { prezzo: 3000, attacco: 2312, critDanno: 35, dopo: 'tribunale' }] },
+    arcoRibalta:     { slot: 'arma',     per: 'lei', unico: 'teatro', livelli: [{ attacco: 331, critico: 15 }, { prezzo: 1500, attacco: 761, critico: 15, dopo: 'teatro' }, { prezzo: 3000, attacco: 1750, critico: 15, dopo: 'tribunale' }] },
+    abitoScena:      { slot: 'armatura', per: 'chierica', unico: 'teatro', livelli: [{ vita: 144, scudoMassimo: 60, critico: 15 }, { prezzo: 1200, vita: 192, scudoMassimo: 80, critico: 15, dopo: 'teatro' }, { prezzo: 2400, vita: 255, scudoMassimo: 106, critico: 15, dopo: 'tribunale' }] },
+    mascheraGesso:   { slot: 'armatura', per: 'pietra', unico: 'teatro', livelli: [{ vita: 265, riflesso: 15 }, { prezzo: 1200, vita: 352, riflesso: 15, dopo: 'teatro' }, { prezzo: 2400, vita: 468, riflesso: 15, dopo: 'tribunale' }] },
+    doppioFioretto:  { slot: 'arma',     per: 'gladiatrice', unico: 'teatro', livelli: [{ attacco: 435, critDanno: 35 }, { prezzo: 1500, attacco: 1000, critDanno: 35, dopo: 'teatro' }, { prezzo: 3000, attacco: 2300, critDanno: 35, dopo: 'tribunale' }] },
+    lanternaMagica:  { slot: 'arma',     per: 'fuochista', unico: 'teatro', livelli: [{ attacco: 230, critico: 15 }, { prezzo: 1500, attacco: 529, critico: 15, dopo: 'teatro' }, { prezzo: 3000, attacco: 1217, critico: 15, dopo: 'tribunale' }] },
+    ultimaBattuta:   { slot: 'arma',     per: 'assassino', unico: 'teatro', livelli: [{ attacco: 527, critDanno: 35, moltConto: 3 }, { prezzo: 1500, attacco: 1212, critDanno: 35, moltConto: 9, dopo: 'teatro' }, { prezzo: 3000, attacco: 2788, critDanno: 35, moltConto: 9, dopo: 'tribunale' }] },
+    lamaVerdetto:    { slot: 'arma',     per: 'lui', unico: 'tribunale', livelli: [{ attacco: 1005, colpiForti: 15 }, { prezzo: 3000, attacco: 2312, colpiForti: 15, dopo: 'tribunale' }] },
+    arcoEditto:      { slot: 'arma',     per: 'lei', unico: 'tribunale', livelli: [{ attacco: 761, critDanno: 35 }, { prezzo: 3000, attacco: 1750, critDanno: 35, dopo: 'tribunale' }] },
+    togaBianca:      { slot: 'armatura', per: 'chierica', unico: 'tribunale', livelli: [{ vita: 192, scudoMassimo: 90, critico: 15 }, { prezzo: 2400, vita: 255, scudoMassimo: 120, critico: 15, dopo: 'tribunale' }] },
+    corazzaColonna:  { slot: 'armatura', per: 'pietra', unico: 'tribunale', livelli: [{ vita: 334, riflesso: 20 }, { prezzo: 2400, vita: 444, riflesso: 20, dopo: 'tribunale' }] },
+    spadeEditto:     { slot: 'arma',     per: 'gladiatrice', unico: 'tribunale', livelli: [{ attacco: 1001, colpiForti: 20 }, { prezzo: 3000, attacco: 2302, colpiForti: 20, dopo: 'tribunale' }] },
+    palaCeralacca:   { slot: 'arma',     per: 'fuochista', unico: 'tribunale', livelli: [{ attacco: 529, colpiForti: 15 }, { prezzo: 3000, attacco: 1217, colpiForti: 15, dopo: 'tribunale' }] },
+    pennaVerdetto:   { slot: 'arma',     per: 'assassino', unico: 'tribunale', livelli: [{ attacco: 1212, critico: 15, moltConto: 9 }, { prezzo: 3000, attacco: 2788, critico: 15, moltConto: 9, dopo: 'tribunale' }] },
+    lamaBrina:       { slot: 'arma',     per: 'lui', unico: 'giardino', livelli: [{ attacco: 2312, critico: 15 }] },
+    arcoRovo:        { slot: 'arma',     per: 'lei', unico: 'giardino', livelli: [{ attacco: 1750, colpiForti: 20 }] },
+    mantoPetali:     { slot: 'armatura', per: 'chierica', unico: 'giardino', livelli: [{ vita: 270, scudoMassimo: 140, critico: 15 }] },
+    corazzaCorteccia: { slot: 'armatura', per: 'pietra', unico: 'giardino', livelli: [{ vita: 465, riflesso: 25 }] },
+    cesoieGemelle:   { slot: 'arma',     per: 'gladiatrice', unico: 'giardino', livelli: [{ attacco: 2302, critico: 15 }] },
+    palaTorba:       { slot: 'arma',     per: 'fuochista', unico: 'giardino', livelli: [{ attacco: 1217, critDanno: 40 }] },
+    spinaGelo:       { slot: 'arma',     per: 'assassino', unico: 'giardino', livelli: [{ attacco: 2788, colpiForti: 20, moltConto: 9 }] },
   },
 
   // Tempra: resta al personaggio, qualunque arma impugni, e si compra un livello alla volta. dopo: la regione da finire perché il fabbro riapra
@@ -1430,7 +1560,7 @@ const DATI = {
   },
 
   // Da alzare quando cambia la forma del salvataggio, aggiungendo il passaggio in "conversioni" (nelle REGOLE)
-  versioneSalvataggio: 31,
+  versioneSalvataggio: 32,
 
   // Tempi delle animazioni in millisecondi (con x2 si dimezzano)
   tempi: { turno: 260, azione: 420, danno: 380, stato: 200, spostamento: 520, morte: 320, autoPausa: 350, moltiplicatoreVeloce: 2 },
@@ -1814,7 +1944,7 @@ const TESTI = {
     effettiGear: { attacco: '+{valore} attack', vita: '+{valore} health', moltAttacco: 'attack x{valore}', moltVita: 'health x{valore}',
                    curaLuce: '+{valore} healing with Light', curaPiu: '+{valore} healing with Heal', scudoMassimo: '+{valore} maximum shield', riflesso: '+{valore}% reflected by Sharp Edges', critico: '+{valore}% critical chance', moltConto: 'The Bill x{valore}', critDanno: '+{valore}% critical damage', eccesso: 'critical chance over 100% becomes critical damage', colpiForti: '+{valore}% damage with ultimates and moves that cost points',
                    energiaBase: '+{valore} energy on every basic attack', intesaIniziale: '+{valore} Sync at the start of every fight', nessuno: 'no bonus' },
-    gear: { lamaVerdetto: 'Verdict Blade', arcoEditto: 'Edict Bow', togaBianca: 'White Robe', corazzaColonna: 'Column Plate', spadeEditto: 'Edict Swords', palaCeralacca: 'Sealing Wax Shovel', pennaVerdetto: 'Verdict Quill', lamaSipario: 'Curtain Blade', arcoRibalta: 'Limelight Bow', abitoScena: 'Stage Gown', mascheraGesso: 'Plaster Mask', doppioFioretto: 'Prop Foils', lanternaMagica: 'Magic Lantern', ultimaBattuta: 'Last Line', stiletti: 'Stilettos', mantoNotte: 'Night Cloak', spada: 'Sword', corazza: 'Breastplate', arco: 'Bow', mantello: 'Cloak', bastone: 'Staff', veste: 'Vestment', pugni: 'Iron Fists', lastra: 'Slab', cannone: 'Glass Cannon', zannaRe: 'King\'s Fang', veloRe: 'King\'s Veil', arcoOttone: 'Brass Bow', piastra: 'Colossus Plate', vesteBrace: 'Ember Vestment', lamaCampionessa: 'Champion\'s Blade', mantoApplausi: 'Cloak of Applause', scettroTrionfo: 'Scepter of Triumph', cuoreMarmo: 'Marble Heart', lamaVetro: 'Glass Blade', arcoCristallo: 'Crystal Bow', vesteRosone: 'Rose Window Vestment', pugniSpecchio: 'Mirror Fists', gemelle: 'Twin Swords', cuoio: 'Arena Leathers', gemelleSchegge: 'Twin Shards', pala: 'Coal Shovel', grembiule: 'Leather Apron', palaCristallo: 'Crystal Shovel', lamaMeridiana: 'Sundial Blade', arcoMeteora: 'Meteor Bow', mantoStellato: 'Starry Mantle', quadrante: 'Clock Face', lancette: 'Clock Hands', palaCometa: 'Comet Shovel', mezzanotte: 'Midnight' },
+    gear: { lamaBrina: 'Frost Blade', arcoRovo: 'Bramble Bow', mantoPetali: 'Petal Mantle', corazzaCorteccia: 'Bark Plate', cesoieGemelle: 'Twin Shears', palaTorba: 'Peat Shovel', spinaGelo: 'Ice Thorn', lamaVerdetto: 'Verdict Blade', arcoEditto: 'Edict Bow', togaBianca: 'White Robe', corazzaColonna: 'Column Plate', spadeEditto: 'Edict Swords', palaCeralacca: 'Sealing Wax Shovel', pennaVerdetto: 'Verdict Quill', lamaSipario: 'Curtain Blade', arcoRibalta: 'Limelight Bow', abitoScena: 'Stage Gown', mascheraGesso: 'Plaster Mask', doppioFioretto: 'Prop Foils', lanternaMagica: 'Magic Lantern', ultimaBattuta: 'Last Line', stiletti: 'Stilettos', mantoNotte: 'Night Cloak', spada: 'Sword', corazza: 'Breastplate', arco: 'Bow', mantello: 'Cloak', bastone: 'Staff', veste: 'Vestment', pugni: 'Iron Fists', lastra: 'Slab', cannone: 'Glass Cannon', zannaRe: 'King\'s Fang', veloRe: 'King\'s Veil', arcoOttone: 'Brass Bow', piastra: 'Colossus Plate', vesteBrace: 'Ember Vestment', lamaCampionessa: 'Champion\'s Blade', mantoApplausi: 'Cloak of Applause', scettroTrionfo: 'Scepter of Triumph', cuoreMarmo: 'Marble Heart', lamaVetro: 'Glass Blade', arcoCristallo: 'Crystal Bow', vesteRosone: 'Rose Window Vestment', pugniSpecchio: 'Mirror Fists', gemelle: 'Twin Swords', cuoio: 'Arena Leathers', gemelleSchegge: 'Twin Shards', pala: 'Coal Shovel', grembiule: 'Leather Apron', palaCristallo: 'Crystal Shovel', lamaMeridiana: 'Sundial Blade', arcoMeteora: 'Meteor Bow', mantoStellato: 'Starry Mantle', quadrante: 'Clock Face', lancette: 'Clock Hands', palaCometa: 'Comet Shovel', mezzanotte: 'Midnight' },
     // Quelli piccoli dello skill tree: chi è il personaggio del ramo
     nodiPiccoli: { attacco: { nome: 'ATK', testo: '+{percento}% attack for {chi}.' }, vita: { nome: 'HP', testo: '+{percento}% health for {chi}.' }, critico: { nome: 'Crit Rate', testo: '+{percento}% critical chance for {chi}.' },
               dannoCritico: { nome: 'Crit DMG', testo: '+{percento}% critical damage for {chi}.' }, cure: { nome: 'Healing', testo: '+{percento}% to {chi}\'s healing.' },
@@ -2503,7 +2633,7 @@ const TESTI = {
     effettiGear: { moltConto: 'Il conto x{valore}', attacco: '+{valore} attacco', vita: '+{valore} vita', moltAttacco: 'attacco x{valore}', moltVita: 'vita x{valore}',
                    curaLuce: '+{valore} cura con Luce', curaPiu: '+{valore} cura con Cura', scudoMassimo: '+{valore} scudo massimo', riflesso: '+{valore}% riflesso da Spigoli', critico: '+{valore}% di critico', critDanno: '+{valore}% danno dei critici', eccesso: 'il critico oltre il 100% diventa danno critico', colpiForti: '+{valore}% danni con le ulti e le mosse che costano punti',
                    energiaBase: '+{valore} energia a ogni attacco base', intesaIniziale: '+{valore} Intesa a inizio scontro', nessuno: 'nessun bonus' },
-    gear: { lamaVerdetto: 'Lama del Verdetto', arcoEditto: 'Arco dell\'Editto', togaBianca: 'Toga Bianca', corazzaColonna: 'Corazza a Colonna', spadeEditto: 'Spade dell\'Editto', palaCeralacca: 'Pala di Ceralacca', pennaVerdetto: 'Penna del Verdetto', lamaSipario: 'Lama del Sipario', arcoRibalta: 'Arco della Ribalta', abitoScena: 'Abito di Scena', mascheraGesso: 'Maschera di Gesso', doppioFioretto: 'Fioretti di Scena', lanternaMagica: 'Lanterna Magica', ultimaBattuta: 'Ultima Battuta', stiletti: 'Stiletti', mantoNotte: 'Manto di notte', spada: 'Spada', corazza: 'Corazza', arco: 'Arco', mantello: 'Mantello', bastone: 'Bastone', veste: 'Veste', pugni: 'Pugni di ferro', lastra: 'Lastra', cannone: 'Cannone di vetro', zannaRe: 'Zanna del Re', veloRe: 'Velo del Re', arcoOttone: 'Arco d\'ottone', piastra: 'Piastra del Colosso', vesteBrace: 'Veste di brace', lamaCampionessa: 'Lama della Campionessa', mantoApplausi: 'Mantello degli applausi', scettroTrionfo: 'Scettro del trionfo', cuoreMarmo: 'Cuore di marmo', lamaVetro: 'Lama di vetro', arcoCristallo: 'Arco di cristallo', vesteRosone: 'Veste del rosone', pugniSpecchio: 'Pugni a specchio', gemelle: 'Spade gemelle', cuoio: 'Cuoio da arena', gemelleSchegge: 'Schegge gemelle', pala: 'Pala da carbone', grembiule: 'Grembiule di cuoio', palaCristallo: 'Pala di cristallo', lamaMeridiana: 'Lama meridiana', arcoMeteora: 'Arco meteora', mantoStellato: 'Manto stellato', quadrante: 'Quadrante', lancette: 'Lancette', palaCometa: 'Pala cometa', mezzanotte: 'Mezzanotte' },
+    gear: { lamaBrina: 'Lama di Brina', arcoRovo: 'Arco di Rovo', mantoPetali: 'Manto di Petali', corazzaCorteccia: 'Corazza di Corteccia', cesoieGemelle: 'Cesoie Gemelle', palaTorba: 'Pala da Torba', spinaGelo: 'Spina di Gelo', lamaVerdetto: 'Lama del Verdetto', arcoEditto: 'Arco dell\'Editto', togaBianca: 'Toga Bianca', corazzaColonna: 'Corazza a Colonna', spadeEditto: 'Spade dell\'Editto', palaCeralacca: 'Pala di Ceralacca', pennaVerdetto: 'Penna del Verdetto', lamaSipario: 'Lama del Sipario', arcoRibalta: 'Arco della Ribalta', abitoScena: 'Abito di Scena', mascheraGesso: 'Maschera di Gesso', doppioFioretto: 'Fioretti di Scena', lanternaMagica: 'Lanterna Magica', ultimaBattuta: 'Ultima Battuta', stiletti: 'Stiletti', mantoNotte: 'Manto di notte', spada: 'Spada', corazza: 'Corazza', arco: 'Arco', mantello: 'Mantello', bastone: 'Bastone', veste: 'Veste', pugni: 'Pugni di ferro', lastra: 'Lastra', cannone: 'Cannone di vetro', zannaRe: 'Zanna del Re', veloRe: 'Velo del Re', arcoOttone: 'Arco d\'ottone', piastra: 'Piastra del Colosso', vesteBrace: 'Veste di brace', lamaCampionessa: 'Lama della Campionessa', mantoApplausi: 'Mantello degli applausi', scettroTrionfo: 'Scettro del trionfo', cuoreMarmo: 'Cuore di marmo', lamaVetro: 'Lama di vetro', arcoCristallo: 'Arco di cristallo', vesteRosone: 'Veste del rosone', pugniSpecchio: 'Pugni a specchio', gemelle: 'Spade gemelle', cuoio: 'Cuoio da arena', gemelleSchegge: 'Schegge gemelle', pala: 'Pala da carbone', grembiule: 'Grembiule di cuoio', palaCristallo: 'Pala di cristallo', lamaMeridiana: 'Lama meridiana', arcoMeteora: 'Arco meteora', mantoStellato: 'Manto stellato', quadrante: 'Quadrante', lancette: 'Lancette', palaCometa: 'Pala cometa', mezzanotte: 'Mezzanotte' },
     // Quelli piccoli dello skill tree: chi è il personaggio del ramo
     nodiPiccoli: { attacco: { nome: 'Attacco', testo: '+{percento}% attacco per {chi}.' }, vita: { nome: 'Vita', testo: '+{percento}% vita per {chi}.' }, critico: { nome: 'Critico', testo: '+{percento}% probabilità di critico per {chi}.' },
               dannoCritico: { nome: 'Danno critico', testo: '+{percento}% danno critico per {chi}.' }, cure: { nome: 'Cure', testo: '+{percento}% alle cure di {chi}.' },
@@ -2927,10 +3057,12 @@ function creaRegole(DATI) {
   // Difesa e resistenze di un nemico in questo momento
   const passaInMedia = tipo => 1 - (D.nemici[tipo].difesa || 0) * (1 - G.difesaAperta);   // quanto danno passa in media, contando i colpi a difesa aperta
   const intatta = n => 1 - Math.min(1, (n.spaccato || 0) / D.skill.sfondamento.ritorna);   // quanto resta di difesa e resistenze dopo uno Sfondamento
-  const difesa = n => (n.sbilanciato ? 0 : D.nemici[n.tipo].difesa || 0) * intatta(n) - (n.maledetto ? D.tratti.pattoSangue.difesa : 0) - (n.corroso ? REAZIONI.corrosione.difesa : 0);
-  const resiste = (n, elemento) => { const quanto = D.nemici[n.tipo].resiste?.[elemento] || 0; return quanto > 0 ? quanto * intatta(n) : quanto; };   // a un elemento o a un effetto, da 1 (non lo sente) in giù: sotto lo zero ne è debole
+  const difesaDi = n => (n.faseDue && D.nemici[n.tipo].fase2.difesa) || D.nemici[n.tipo].difesa || 0;   // quella con cui nasce, o della seconda fase se ne ha una sua
+  const difesa = n => (n.sbilanciato ? 0 : difesaDi(n)) * intatta(n) - (n.maledetto ? D.tratti.pattoSangue.difesa : 0) - (n.corroso ? REAZIONI.corrosione.difesa : 0);
+  const resistenze = n => (n.faseDue && D.nemici[n.tipo].fase2.resiste) || D.nemici[n.tipo].resiste || {};
+  const resiste = (n, elemento) => { const quanto = resistenze(n)[elemento] || 0; return quanto > 0 ? quanto * intatta(n) : quanto; };   // a un elemento o a un effetto, da 1 (non lo sente) in giù: sotto lo zero ne è debole
   const resisteFuoco = n => resiste(n, 'fuoco');
-  const resisteRitardo = n => 1 - (1 - (D.nemici[n.tipo].resiste?.ritardo || 0)) * G.tenacia.resta ** n.tenacia;
+  const resisteRitardo = n => 1 - (1 - (resistenze(n).ritardo || 0)) * G.tenacia.resta ** n.tenacia;
   const dannoBruciando = (s, n) => ((n.fuoco > 0 ? fuocoDanno(s) : 0) + dannoBraci(s, n.braci)) * (1 - resisteFuoco(n));
   const soffre = n => brucia(n) || n.ferita > 0 || n.rogo > 0 || n.spore > 0;   // perde vita all'inizio del suo turno
   function valoriDi(s, id, conPotenziamento) {
@@ -2967,7 +3099,10 @@ function creaRegole(DATI) {
   // Con la Sovratempra la probabilità oltre il 100% diventa danno. b: chi viene colpito, perché contro i marchiati la probabilità può salire
   const moltCritico = (s, eroe, b) => G.critMoltiplicatore + delCritico(s, eroe, 'critDanno') + Math.max(0, probCritico(s, eroe, b) - 1) * delCritico(s, eroe, 'eccesso');
   const idRegioni = Object.keys(D.regioni);
-  const pianiDi = regione => D.regioni[regione].piani;
+  // Dove i piani hanno due metà i gruppi sono quelli di tutte e due, prima i primi: così un numero solo dice quale gruppo è
+  const pianiTutti = Object.fromEntries(Object.entries(D.regioni).map(([id, r]) => [id, r.piani.map(x => (x.mete ? { ...x, gruppi: x.mete.flat() } : x))]));
+  const pianiDi = regione => pianiTutti[regione];
+  const conMete = regione => pianiDi(regione).some(x => x.mete);
   const pianiRun = s => (s.sfida ? DATI.gilda.quest.piani : pianiDi(s.regione));   // la sfida del passante ha piani suoi
   const pianoAttuale = s => pianiRun(s)[s.piano - 1];
   function gruppo(s, tipo = null) {                        // nella torre vale il rinforzo del piano, nei Sotterranei lo stesso gruppo è più forte a ogni ondata, nel cimitero segue la squadra
@@ -3139,6 +3274,46 @@ function creaRegole(DATI) {
 
   // --- Run e piani -----------------------------------------------------
   // p: i progressi. daGuardiano: riparte dalla regione, dal piano e dai buff salvati, se ci sono
+  // --- Due squadre: una gioca, l'altra aspetta --------------------------
+  // schiera: null con una squadra sola. meta: 0 o 1, la metà del piano a cui si è. gruppi: i nemici di ognuna. prima: chi va nella prima, 'storia' o 'gilda'.
+  // altra: quello che è della squadra che aspetta. Tutto il resto delle regole vede solo quella che sta giocando
+  const SUOI = ['eroi', 'buff', 'potenziati', 'energia', 'nodi', 'tratti', 'livelliSkill', 'gilda', 'risonanza', 'ultimaReazione'];
+  const tutti = s => [...s.eroi, ...(s.schiera ? s.schiera.altra.eroi : [])];
+  const altraSquadra = squadra => (squadra === 'storia' ? 'gilda' : 'storia');
+  const tocca = s => (s.gilda ? 'gilda' : 'storia');
+  function chiama(s, squadra) {
+    if (tocca(s) === squadra) return;
+    const { altra } = s.schiera, aspetta = {};
+    for (const k of SUOI) {
+      if (k in s) aspetta[k] = s[k];
+      if (k in altra) s[k] = altra[k]; else delete s[k];
+    }
+    s.schiera.altra = aspetta;
+  }
+  const chiVa = (s, meta) => (meta ? altraSquadra(s.schiera.prima) : s.schiera.prima);
+  // Le due metà del prossimo scontro: { stagione, squadra, fatta, nemici: [{ tipo, pv, attacco, velocita, difesa, resiste }] }
+  const mete = s => s.schiera.gruppi.map((g, meta) => {
+    const quale = gruppo({ ...s, gruppo: g });
+    return { stagione: D.regioni[s.regione].stagioni[meta], squadra: chiVa(s, meta), fatta: meta < s.schiera.meta, nemici: quale.nemici.map(tipo => {
+      const d = D.nemici[tipo], n = { tipo, faseDue: !!quale.faseDue };
+      return { ...n, pv: Math.round(d.vita * quale.vita), attacco: Math.round(d.attacco * quale.danno), velocita: n.faseDue ? d.fase2.velocita : d.velocita, difesa: difesaDi(n), barre: d.barre || 1, resiste: { ...resistenze(n) } };
+    }) };
+  });
+  function scambiaMete(s) {
+    if (s.fase !== 'schieramento' || s.schiera.meta) return false;
+    s.schiera.prima = altraSquadra(s.schiera.prima);
+    return true;
+  }
+  function entraMeta(s) {
+    if (s.fase !== 'schieramento') return false;
+    const { meta, gruppi } = s.schiera;
+    chiama(s, chiVa(s, meta));
+    preparaScontro(s);
+    s.gruppo = gruppi[meta];
+    apreScontro(s);
+    return true;
+  }
+
   function nuovaRun(seme, p = nuoviProgressi(), daGuardiano = false, regione = idRegioni[0], ondata = 0, tomba = null, gilda = null) {   // ondata: 0 nella torre. tomba: di chi è l'ombra da affrontare, o PROVA. gilda: chi c'è nella seconda squadra, se è lei a giocare
     const s = { seme: seme | 0, regione, ondata, tomba, misura: null, piano: 0, gruppo: 0, buff: [], potenziati: [], offerta: [], strade: [], premio: null, ripartenza: null, roundPrecedenti: 0, contatore: 0,
                 nemici: [], punti: 0, energia: 0, intesa: 0, basePotenziata: false, tempo: 0, attore: null, fase: 'avanza', parata: null, contro: null,
@@ -3147,17 +3322,23 @@ function creaRegole(DATI) {
                 guadagni: { oroNemici: 0, oroPiani: 0, oroUnici: 0, oroOndate: 0, essenzaCapi: 0, essenzaBuff: 0, essenzaOmbre: 0, lacrime: 0, medaglie: 0, pergamene: 0, esperienza: 0, pezzo: null }, incassato: { esperienza: 0, oro: 0, essenza: 0, lacrime: 0, medaglie: 0, pergamene: 0 } };
     if (gilda) Object.assign(s, { gilda: true, risonanza: 0, ultimaReazione: '', ripartenza: p.ripartenza && copia(p.ripartenza) });   // la ripartenza è di John e Jane: torna com'era
     const riparte = daGuardiano && p.ripartenza;
+    s.schiera = null;
     s.eroi = (gilda || (riparte ? [...idProtagonisti, ...compagniRipartenza(p)] : squadra(p))).map(id => {
       const basi = statisticheBase(p, id), livello = livelloEroe(p, id), { vita, ...resto } = alLivello(basi, livello);
       return { id, tipo: id, lato: 'eroi', livello, esperienza: p.esperienza[id], effetto: effettoDi(p, id), energia: 0, energiaMassima: energiaPropriaMassima(p.nodi, id), pv: vita, pvMax: vita, basi, rialzato: 0, ...pulito(s), ...resto };   // rialzato: Alba lo ha già rimesso in piedi in questo scontro, e resta anche se ricade
     });
     if (tomba) s.misura = tomba === PROVA ? misuraProva(s) : misuraOmbra(s, tomba);
+    if (conMete(regione) && !ondata && !tomba && !gilda) {   // la seconda squadra aspetta il suo turno
+      const altra = nuovaRun(s.seme ^ 0x5bd1e995, { ...p, ripartenza: null }, false, regione, 0, null, p.gilda);
+      s.schiera = { meta: 0, gruppi: [0, 0], prima: 'storia', altra: Object.fromEntries(SUOI.filter(k => k in altra).map(k => [k, altra[k]])) };
+    }
     if (!riparte) {
       iniziaPiano(s, tomba ? postoCapo(tomba).piano : 1);
       return s;
     }
-    const { piano, offerta, energie, compagni: _, ...salvati } = copia(p.ripartenza);
-    for (const e of s.eroi) e.energia = energie[e.id] ?? 0;
+    const { piano, offerta, energie, compagni: _, buffGilda, ...salvati } = copia(p.ripartenza);
+    if (s.schiera) s.schiera.altra.buff = buffGilda || [];
+    for (const e of tutti(s)) e.energia = energie[e.id] ?? 0;
     Object.assign(s, salvati, { ripartenza: copia(p.ripartenza) });
     if (offerta) {                            // il gioco era stato chiuso prima di scegliere il buff raro
       Object.assign(s, { piano: piano - 1, offerta, fase: 'buff' });
@@ -3188,7 +3369,7 @@ function creaRegole(DATI) {
   // A fine piano, vinto o perso, chi ha abbastanza esperienza sale; chi è in piedi guadagna subito la vita in più. saliti: chi è salito in questo piano, e a che livello
   function sali(s, ev) {
     s.saliti = [];
-    for (const e of s.eroi) {
+    for (const e of tutti(s)) {
       const { livello, esperienza } = conEsperienza(e, s.regione), sale = livello > e.livello;
       Object.assign(e, { livello, esperienza });
       if (!sale) continue;
@@ -3208,6 +3389,26 @@ function creaRegole(DATI) {
   function iniziaPiano(s, numero, strada = null) {
     s.piano = numero;
     s.premio = strada?.premio ?? null;
+    s.offerta = [];
+    if (s.schiera) chiama(s, 'storia');
+    preparaScontro(s);
+    if (pianoAttuale(s).riposo) {
+      if (s.clausole.some(id => D.clausole.lista[id].senzaRiposo)) return iniziaPiano(s, numero + 1);
+      s.fase = 'riposo';
+      return;
+    }
+    if (s.schiera) {                          // prima di entrare si vede chi c'è nelle due metà
+      const { mete: [prima, poi] } = pianoAttuale(s);
+      Object.assign(s.schiera, { meta: 0, gruppi: [Math.floor(casuale(s) * prima.length), prima.length + Math.floor(casuale(s) * poi.length)] });
+      s.fase = 'schieramento';
+      return;
+    }
+    s.gruppo = strada?.gruppo ?? Math.floor(casuale(s) * pianoAttuale(s).gruppi.length);
+    if (s.tomba && s.tomba !== PROVA) s.gruppo = pianoAttuale(s).gruppi.findIndex(g => g.nemici.includes(s.tomba));
+    apreScontro(s);
+  }
+  // Ogni scontro comincia da capo: punti, Intesa, favore
+  function preparaScontro(s) {
     s.nemici = [];
     s.tempo = 0;
     s.attore = s.parata = s.contro = null;
@@ -3217,13 +3418,8 @@ function creaRegole(DATI) {
     Object.assign(s, { favore: 0, reazione: 0, noia: 0, bis: false, trono: null, allineati: ha(s, 'allineamento') });   // allineati: la prossima ulti di John e Jane è quella più forte
     s.intesa = Math.min(intesaMassima(s), (ha(s, 'intesaIniziale') ? valore(s, 'intesaIniziale').livelli : 0) +
       s.eroi.reduce((t, e) => t + e.intesaIniziale, 0));
-    s.offerta = [];
-    if (pianoAttuale(s).riposo) {
-      if (s.clausole.some(id => D.clausole.lista[id].senzaRiposo)) return iniziaPiano(s, numero + 1);
-      s.fase = 'riposo';
-      return;
-    }
-    s.gruppo = strada?.gruppo ?? Math.floor(casuale(s) * pianoAttuale(s).gruppi.length);
+  }
+  function apreScontro(s) {
     s.fase = 'avanza';
     if (conPubblico(s)) s.favore = limitaFavore((gruppo(s).favore || 0) + (ha(s, 'beniamini') ? valore(s, 'beniamini').livelli : 0));
     for (const e of s.eroi) {
@@ -3347,6 +3543,7 @@ function creaRegole(DATI) {
     if (scelta === 'cura') for (const e of s.eroi) e.pv = Math.min(e.pvMax, e.pv + Math.round(e.pvMax * G.curaRiposo));
     else if (potenziabili(s).includes(id)) s.potenziati.push(id);
     else return false;
+    if (s.schiera && !s.gilda) { chiama(s, 'gilda'); return true; }   // poi sceglie l'altra squadra
     iniziaPiano(s, s.piano + 1);
     return true;
   }
@@ -3362,6 +3559,7 @@ function creaRegole(DATI) {
       pv, pvMax: pv, attacco: d.attacco * p.danno, velocita: d.velocita,
       marchiato: 0, sbilanciato: 0, fuoco: 0, braci: 0, calore: 0, inCarica: false, faseDue: false, turni: 0, mira: null, maledetto: 0, tenacia: 0, lastre: d.lastre || 0, scudo: Math.round((d.cupola || 0) * p.vita), barra: 1, posa: 0, ferita: 0, esposto: 0, sfida: 0,   // sfida: turni in cui attacca ancora solo la sua mira
     };
+    if (p.faseDue) Object.assign(n, { faseDue: true, velocita: d.fase2.velocita });
     if (s.gilda) Object.assign(n, senzaTracce);
     n.attesa = intervallo(n);
     scegliMira(s, n);
@@ -3581,6 +3779,11 @@ function creaRegole(DATI) {
     s.leggi = null;
     s.roundPrecedenti += round(s);
     s.tempo = 0;
+    if (s.schiera && !s.schiera.meta) {     // tocca all'altra squadra: il piano non è ancora finito
+      s.schiera.meta = 1;
+      s.fase = 'schieramento';
+      return;
+    }
     if (s.tomba === PROVA) {                // nessun premio: si apre la pagina dei tratti
       s.prove++;
       s.fase = 'uscita';
@@ -3606,12 +3809,16 @@ function creaRegole(DATI) {
       return;
     }
     const { recupero } = pianoAttuale(s);
-    for (const e of s.eroi) {
-      const parte = recupero ?? (e.pv > 0 ? G.recuperoTraPiani : G.ritornoCaduti);
-      e.pvPrima = e.pv;
-      e.pv = Math.min(e.pvMax, e.pv + Math.round(e.pvMax * parte));
-      Object.assign(e, pulito(s));
-    }
+    const riprende = () => {
+      for (const e of s.eroi) {
+        const parte = recupero ?? (e.pv > 0 ? G.recuperoTraPiani : G.ritornoCaduti);
+        e.pvPrima = e.pv;
+        e.pv = Math.min(e.pvMax, e.pv + Math.round(e.pvMax * parte));
+        Object.assign(e, pulito(s));
+      }
+    };
+    if (s.schiera) { chiama(s, 'gilda'); riprende(); chiama(s, 'storia'); }   // poi il buff lo sceglie prima la storia
+    riprende();
     if (s.ondata) { s.fase = 'bivio'; return; }
     if (s.premio === 'oro') {
       s.guadagni.oroPiani += oroStrada(s, s.piano);
@@ -3623,15 +3830,26 @@ function creaRegole(DATI) {
   }
   // offerta: presente finché il buff raro non è stato scelto
   function salvaRipartenza(s, offerta) {
+    if (s.schiera) return salvaDue(s);
     if (s.gilda) return;
     s.ripartenza = { regione: s.regione, piano: s.piano + 1, ulti: s.ulti, compagni: s.eroi.filter(e => !protagonista(e)).map(e => e.id), buff: [...s.buff], energia: s.energia, energie: Object.fromEntries(s.eroi.filter(e => ultiDi(e.id)).map(e => [e.id, e.energia])),
                      roundPrecedenti: s.roundPrecedenti, ...(offerta && { offerta }) };
   }
 
+  // Con due squadre l'offerta non si tiene: se si lascia a metà della scelta si riparte senza i buff rari non ancora presi
+  function salvaDue(s) {
+    const adesso = tocca(s);
+    chiama(s, 'storia');
+    const { altra } = s.schiera;
+    s.ripartenza = { regione: s.regione, piano: s.piano + 1, ulti: s.ulti, compagni: s.eroi.filter(e => !protagonista(e)).map(e => e.id), buff: [...s.buff], buffGilda: [...altra.buff], energia: s.energia,
+                     energie: Object.fromEntries(tutti(s).filter(e => ultiDi(e.id)).map(e => [e.id, e.energia])), roundPrecedenti: s.roundPrecedenti };
+    chiama(s, adesso);
+  }
+
   // Battuto il boss: i buff si vendono, la ripartenza si azzera e arriva un pezzo unico, o oro se sono finiti
   function premioFinale(s) {
-    for (const id of s.buff) s.guadagni.essenzaBuff += D.guadagni.essenzaBuff[D.buff[id].raro ? 'raro' : 'normale'];
-    if (!s.gilda) s.ripartenza = null;
+    for (const id of [...s.buff, ...(s.schiera ? s.schiera.altra.buff : [])]) s.guadagni.essenzaBuff += D.guadagni.essenzaBuff[D.buff[id].raro ? 'raro' : 'normale'];
+    if (!s.gilda || s.schiera) s.ripartenza = null;
     s.completate[s.regione]++;
     const { prima, poi } = DATI.gilda.quest;
     if (!healer(s) && s.regione === [prima, poi][s.quest]) s.quest++;
@@ -3642,8 +3860,9 @@ function creaRegole(DATI) {
   function premioNemico(s, n) {
     if (n.evocato || s.ondata || s.tomba || s.saggio || s.sfida) return;   // nei Sotterranei conta solo il bottino, nel cimitero il premio dell'ombra
     const { oroNemici, essenzaCapi, parteRipetuta } = D.guadagni, { nemico, capo } = G.livelli.esperienza, quanta = essenzaCapi[n.tipo] ? capo : nemico;
+    if (s.schiera && !s.schiera.meta && D.nemici[n.tipo].fase2) return;   // è solo a metà: il premio arriva battendo anche l'altra stagione
     s.guadagni.esperienza += quanta;
-    for (const e of s.eroi) e.esperienza += quanta;
+    for (const e of tutti(s)) e.esperienza += quanta;
     s.guadagni.oroNemici += oroNemici[n.tipo];
     if (!essenzaCapi[n.tipo]) return;
     s.guadagni.essenzaCapi += Math.round(essenzaCapi[n.tipo] * (s.vinti[n.tipo] ? parteRipetuta : 1));
@@ -3676,6 +3895,12 @@ function creaRegole(DATI) {
   function scegliBuff(s, id) {
     if (s.fase !== 'buff' || !s.offerta.includes(id)) return false;
     s.buff.push(id);
+    if (s.schiera && !s.gilda) {              // e uno per l'altra squadra
+      chiama(s, 'gilda');
+      s.offerta = estraiBuff(s);
+      if (pianoAttuale(s).raro) salvaRipartenza(s);
+      if (s.offerta.length) return true;
+    }
     if (pianoAttuale(s).raro) salvaRipartenza(s);
     prossimoPiano(s);
     return true;
@@ -3770,8 +3995,8 @@ function creaRegole(DATI) {
   }
   function azzeraRound(s) { s.roundPrecedenti += round(s); s.tempo = 0; s.noia = 0; }
 
-  function controllaFase(n, ev) {
-    const f = n.lato === 'nemici' && D.nemici[n.tipo].fase2;
+  function controllaFase(s, n, ev) {
+    const f = n.lato === 'nemici' && !s.schiera && D.nemici[n.tipo].fase2;   // con due squadre l'altra fase è dell'altra metà
     if (!f?.soglia || n.faseDue || n.pv > n.pvMax * f.soglia) return;
     cambia(ev, n, { faseDue: true, inCarica: false, velocita: f.velocita, turni: 0, sfida: 0, ...(f.lastre && { lastre: f.lastre, esposto: 0 }) }, 'fase2');
   }
@@ -3796,7 +4021,7 @@ function creaRegole(DATI) {
     cambia(ev, b, assorbito ? { pv, scudo: b.scudo - assorbito } : { pv }, 'danno', { valore: perso, assorbito, ...extra });
     if (b.lato === 'eroi' && parante(s)) cambiaEnergiaPropria(ev, parante(s), Math.round((prima - b.pv) / b.pvMax * 100), true);
     if (assorbito && b.lato === 'nemici' && !b.scudo && b.pv > 0) scudoCeduto(s, ev, b);
-    if (b.pv > 0) return controllaFase(b, ev);
+    if (b.pv > 0) return controllaFase(s, b, ev);
     if (b.lato === 'nemici' && b.barra < barreDi(b)) return D.nemici[b.tipo].trono ? siSiede(s, ev, b) : barraDopo(s, ev, b, 'nuovaBarra');
     if (b.lato === 'eroi') {
       if (ha(s, 'secondaVita') && !s.secondaVitaUsata) {
@@ -4810,7 +5035,7 @@ function creaRegole(DATI) {
   }
   // Il fuoco agisce prima della mossa: può far passare un boss alla fase 2, che cambia quello che farà
   function dopoFuoco(s, n) {
-    const f = D.nemici[n.tipo].fase2, pv = soffre(n) ? dopoBruciato(s, n).pv : n.pv;
+    const f = !s.schiera && D.nemici[n.tipo].fase2, pv = soffre(n) ? dopoBruciato(s, n).pv : n.pv;
     return f?.soglia && !n.faseDue && pv > 0 && pv <= n.pvMax * f.soglia ? { ...n, faseDue: true, velocita: f.velocita, turni: 0, ...(f.lastre && { lastre: f.lastre, esposto: 0 }) } : n;
   }
 
@@ -5683,9 +5908,11 @@ function creaRegole(DATI) {
   }
 
   // Ripartire dal piano 1 cancella i buff salvati
+  // Dove servono due squadre la gilda dev'essere al completo: quanti ne mancano
+  const mancaGilda = (p, regione) => (conMete(regione) ? DATI.gilda.massimo - (p.gilda?.length || 0) : 0);
   function iniziaRun(p, seme, daGuardiano = false, regione = idRegioni[0]) {
     if (daGuardiano && p.ripartenza) return nuovaRun(seme, p, true, p.ripartenza.regione);
-    if (!regioneAperta(p, regione)) return null;
+    if (!regioneAperta(p, regione) || mancaGilda(p, regione)) return null;
     p.ripartenza = null;
     return nuovaRun(seme, p, false, regione);
   }
@@ -5699,7 +5926,7 @@ function creaRegole(DATI) {
   // La seconda squadra da sola, anche incompleta: solo nelle regioni già finite. null se non può partire
   function iniziaGilda(p, seme, regione, ids) {
     const { personaggi, massimo } = DATI.gilda;
-    if (!(p.completate[regione] > 0) || !ids.length || ids.length > massimo || new Set(ids).size !== ids.length || !ids.every(id => Object.hasOwn(personaggi, id))) return null;
+    if (!(p.completate[regione] > 0) || conMete(regione) || !ids.length || ids.length > massimo || new Set(ids).size !== ids.length || !ids.every(id => Object.hasOwn(personaggi, id))) return null;
     return nuovaRun(seme, p, false, regione, 0, null, ids);
   }
   // Quella che si è comprata, tutta
@@ -5707,7 +5934,7 @@ function creaRegole(DATI) {
   // Uno scontro solo, per conoscere un personaggio prima di comprarlo: il primo piano dell'ultima regione finita che non ha leggi, con due che fanno reazione con lui. Non dà niente
   function iniziaSaggio(p, seme, id) {
     if (!p.gilda || !nellaGilda(p, id)) return null;
-    return Object.assign(iniziaGilda(tuttaLaGilda(p), seme, idRegioni.findLast(r => p.completate[r] > 0 && !D.regioni[r].piani[0].leggi), [id, ...DATI.gilda.prova[id]]), { saggio: id });
+    return Object.assign(iniziaGilda(tuttaLaGilda(p), seme, idRegioni.findLast(r => p.completate[r] > 0 && !conMete(r) && !D.regioni[r].piani[0].leggi), [id, ...DATI.gilda.prova[id]]), { saggio: id });
   }
   // La sfida del passante: solo John e Jane, piani suoi, buff compresi. Non si salva e non dà niente, tranne Juan
   function iniziaSfida(p, seme) {
@@ -5745,7 +5972,7 @@ function creaRegole(DATI) {
     if (tot.lacrime) p.lacrime[s.tomba] += tot.lacrime - s.incassato.lacrime;
     // Si somma a quello che c'è: intanto al villaggio si può essere saliti con le medaglie
     const imparato = tot.esperienza - s.incassato.esperienza;
-    if (imparato) for (const { id } of s.eroi) if (id in p.livelli) ({ livello: p.livelli[id], esperienza: p.esperienza[id] } = conEsperienza({ livello: p.livelli[id], esperienza: p.esperienza[id] + imparato }, s.regione));
+    if (imparato) for (const { id } of tutti(s)) if (id in p.livelli) ({ livello: p.livelli[id], esperienza: p.esperienza[id] } = conEsperienza({ livello: p.livelli[id], esperienza: p.esperienza[id] + imparato }, s.regione));
     s.incassato = tot;
     if (s.guadagni.pezzo) p.gear[s.guadagni.pezzo] = 1;
     p.scalati = { ...s.scalati };
@@ -5762,16 +5989,35 @@ function creaRegole(DATI) {
   // Resta con il party con cui era partita, anche se nel frattempo si è unita una recluta
   const leggiValide = (s, lotta) => lotta && [s.leggi.attive, s.leggi.prossime].every(l => Array.isArray(l) && l.every(id => Object.hasOwn(L.elenco, id))) && Array.isArray(s.leggi.ultimi) &&
     Object.keys(s.leggi.conta).every(id => Object.hasOwn(L.elenco, id)) && ['serie', 'appelli'].every(k => Number.isInteger(s.leggi[k])) && ['infranta', 'pulito'].every(k => typeof s.leggi[k] === 'boolean');
-  const FASI_IN_CORSO = ['avanza', 'azione', 'parata', 'buff', 'percorso', 'riposo', 'bivio'];
+  // La squadra che aspetta, e i gruppi delle due metà
+  function validaSchiera(s, modello, simile, noti) {
+    const { meta, gruppi, prima, altra } = s.schiera, sua = modello.schiera.altra, { mete: due } = pianoAttuale(s), quanti = due ? due[0].length : 0;
+    const tocca2 = ['avanza', 'azione', 'parata'].includes(s.fase);
+    return [0, 1].includes(meta) && ['storia', 'gilda'].includes(prima) && (!due || (gruppi.length === 2 && gruppi[0] >= 0 && gruppi[0] < quanti && gruppi[1] >= quanti && gruppi[1] < quanti + due[1].length)) &&
+      (s.fase !== 'schieramento' || !!due) && (!tocca2 || (s.gruppo === gruppi[meta] && tocca(s) === chiVa(s, meta))) &&
+      simile(altra, sua, []) && noti(altra.buff, D.buff) && noti(altra.potenziati, D.buff) && noti(altra.nodi, D.nodi) && noti(altra.tratti, D.tratti) && simile(altra.livelliSkill, sua.livelliSkill, []) &&
+      altra.eroi.length === sua.eroi.length && altra.eroi.every((e, i) => e.id === sua.eroi[i].id && e.livello >= 1 && e.esperienza >= 0 && simile(e, sua.eroi[i], []));
+  }
+  const FASI_IN_CORSO = ['schieramento', 'avanza', 'azione', 'parata', 'buff', 'percorso', 'riposo', 'bivio'];
   const inCorso = s => !!s && FASI_IN_CORSO.includes(s.fase);
   function leggiRun(r, p) {
     try {
-      const s = copia(r), compagni = Object.fromEntries(RUOLI.map(ruolo => [ruolo, (!s.gilda && diRuolo(s, ruolo)?.id) || null]));
+      const s = copia(r), due = !!s.schiera, storia = due && s.gilda ? s.schiera.altra : s;
+      if (due !== (!!conMete(s.regione) && !s.ondata && !s.tomba) || (due && mancaGilda(p, s.regione))) return null;
+      const compagni = Object.fromEntries(RUOLI.map(ruolo => [ruolo, ((due || !s.gilda) && diRuolo(storia, ruolo)?.id) || null]));
       if (Object.values(compagni).some(id => id && !p.reclute.includes(id)) || s.eroi.length > partyMassimo(p)) return null;
-      const ids = s.gilda ? s.eroi.map(e => e.id) : null;   // la seconda squadra
+      const ids = s.gilda && !due ? s.eroi.map(e => e.id) : null;   // la seconda squadra
       if (ids && !ids.every(id => dellaGilda(id) && p.gilda?.includes(id))) return null;
       if (!idRegioni.includes(s.regione) || !regioneAperta(p, s.regione)) return null;
       const modello = nuovaRun(0, { ...p, ...compagni }, false, s.regione, 0, null, ids), piano = pianiDi(s.regione)[s.piano - 1];
+      let uno = modello.nemici[0];            // un nemico qualunque, per la forma
+      if (due) {
+        chiama(modello, tocca(s));
+        const dentro = ['avanza', 'azione', 'parata'].includes(s.fase) ? modello : copia(modello);   // prima di entrare nessuno ha ancora quello che si prende all'inizio di uno scontro
+        dentro.schiera.prima = tocca(s);
+        entraMeta(dentro);
+        uno = dentro.nemici[0];
+      }
       const tipo = x => (Array.isArray(x) ? 'lista' : x === null ? 'null' : typeof x);
       const simile = (x, m, liberi) => Object.keys(m).every(k => liberi.includes(k) || tipo(x[k]) === tipo(m[k]));
       const noti = (lista, dove) => lista.every(id => Object.hasOwn(dove, id));
@@ -5779,11 +6025,11 @@ function creaRegole(DATI) {
       const ondate = Number.isInteger(s.ondata) && (s.ondata ? s.ondata > 0 && regioneOndate(p) && s.piano === pianoOndata(s.regione, s.ondata) && (lotta || s.fase === 'bivio') && !s.buff.length : s.fase !== 'bivio');
       const posto = s.tomba && sfidabile(p, s.tomba) && postoCapo(s.tomba), numero = m => [m?.vita, m?.danno].every(n => Number.isFinite(n) && n > 0);
       const cimitero = s.tomba === null ? s.misura === null : !!posto && posto.regione === s.regione && posto.piano === s.piano && lotta && !s.ondata && !s.buff.length && (s.tomba === PROVA ? D.strega.prova.capi.every(c => numero(s.misura?.[c])) : numero(s.misura));
-      const valida = inCorso(s) && !!piano && s.prove === p.prove && ondate && cimitero && simile(s, modello, ['attore', 'ripartenza', 'trono', 'parata', 'contro', 'tomba', 'misura', 'premio', 'trovati', 'leggi']) && noti(s.clausole, D.clausole.lista) && (s.leggi === null || leggiValide(s, lotta)) && simile(s.ombre, modello.ombre, []) &&
+      const valida = inCorso(s) && !!piano && s.prove === p.prove && ondate && cimitero && simile(s, modello, ['attore', 'ripartenza', 'trono', 'parata', 'contro', 'tomba', 'misura', 'premio', 'trovati', 'leggi']) && (!due || validaSchiera(s, modello, simile, noti)) && noti(s.clausole, D.clausole.lista) && (s.leggi === null || leggiValide(s, lotta)) && simile(s.ombre, modello.ombre, []) &&
         ultiCondivise.includes(s.ulti) && noti(s.buff, D.buff) && noti(s.potenziati, D.buff) && noti(s.offerta, D.buff) && noti(s.nodi, D.nodi) && noti(s.tratti, D.tratti) &&
         simile(s.guadagni, modello.guadagni, ['pezzo']) && s.guadagni.pezzo === null && simile(s.incassato, modello.incassato, []) && simile(s.vinti, modello.vinti, []) && simile(s.completate, modello.completate, []) &&
         s.eroi.length === modello.eroi.length && simile(s.livelliSkill, modello.livelliSkill, []) && simile(s.scalati, modello.scalati, []) && s.eroi.every((e, i) => e.id === modello.eroi[i].id && e.livello >= 1 && e.esperienza >= 0 && simile(e, modello.eroi[i], [])) &&
-        [...s.nemici, ...(s.trono ? [s.trono] : [])].every(n => Object.hasOwn(D.nemici, n.tipo) && simile(n, modello.nemici[0], ['lettera']) && modello.eroi.some(e => e.id === n.mira)) &&
+        [...(due && !lotta ? [] : s.nemici), ...(s.trono ? [s.trono] : [])].every(n => Object.hasOwn(D.nemici, n.tipo) && simile(n, uno, ['lettera']) && modello.eroi.some(e => e.id === n.mira)) &&
         (s.fase === 'percorso') === s.strade.length > 0 && s.strade.every(x => (x.premio === null || premi.includes(x.premio)) && (x.gruppo === null || !!pianiDi(s.regione)[s.piano]?.gruppi?.[x.gruppo])) && (s.premio === null || premi.includes(s.premio)) &&
         (s.fase === 'riposo') === !!piano.riposo && (s.fase !== 'buff' || s.offerta.length > 0) &&
         (!lotta || (!!piano.gruppi?.[s.gruppo] && vivi(s.eroi).length > 0 && vivi(s.nemici).length > 0)) &&
@@ -5791,7 +6037,7 @@ function creaRegole(DATI) {
         (s.contro ? s.fase === 'parata' && ['avanza', 'azione'].includes(s.contro.dopo) && s.contro.da.length > 0 && s.contro.chi.length > 0 && s.contro.da.every(id => vivi(s.nemici).some(n => n.id === id)) && s.contro.chi.every(id => s.eroi.some(e => e.id === id)) &&
           (s.contro.dopo === 'avanza' || vivi(s.eroi).some(e => e.id === s.attore)) : true) && s.eroi.every(e => e.effetto === '' || Object.hasOwn(EC.lista, e.effetto)) &&
         (s.fase === 'parata' ? (!!s.contro || vivi(s.nemici).some(n => n.id === s.attore && daParare(s, n))) && simile(s.parata, nuovaBarra(modello), []) && s.parata.velocita > 0 : s.parata === null);
-      if (!valida || !s.saliti.every(x => s.eroi.some(e => e.id === x.id) && Number.isInteger(x.livello))) return null;
+      if (!valida || !s.saliti.every(x => tutti(s).some(e => e.id === x.id) && Number.isInteger(x.livello))) return null;
       s.ripartenza = copia(p.ripartenza);     // è la stessa dei progressi, già controllata
       if (lotta) for (const n of vivi(s.nemici)) intenzione(s, n);
       return s;
@@ -5857,6 +6103,7 @@ function creaRegole(DATI) {
     28: v => v,
     29: v => ({ ...v, clausole: [] }),        // la 30 aggiunge le clausole
     30: v => ({ ...v, gilda: null, quest: 0 }),   // la 31 aggiunge la gilda, chi ci si compra e la quest di Juan
+    31: v => v,                               // la 32 cambia solo la run: le due squadre
   };
   // Dalla 28 i nemici hanno una difesa, e vita e scudi sono scesi di altrettanto. Il Mirmillone l'aveva già
   const vitaRimasta = tipo => (1 - (D.nemici[tipo].difesa || 0)) / (tipo === 'mirmillone' ? 0.5 : 1);
@@ -5918,6 +6165,7 @@ function creaRegole(DATI) {
     29: s => ({ leggi: null, clausole: [], ...s, vinti: { ...nuoviProgressi().vinti, ...s.vinti }, completate: { ...nuoviProgressi().completate, ...s.completate }, ombre: { ...nuoviProgressi().ombre, ...s.ombre },
                 scalati: { ...nuoviProgressi().scalati, ...s.scalati }, eroi: s.eroi.map(e => ({ reati: 0, assolto: 0, ...e })) }),
     30: s => ({ quest: 0, ...s }),
+    31: s => ({ schiera: null, ...s, vinti: { ...nuoviProgressi().vinti, ...s.vinti }, completate: { ...nuoviProgressi().completate, ...s.completate }, ombre: { ...nuoviProgressi().ombre, ...s.ombre }, scalati: { ...nuoviProgressi().scalati, ...s.scalati } }),
   };
   // Restituisce { progressi, altro, run }, oppure null se il testo è rovinato o di una versione sconosciuta.
   // run è la run in corso, o null se non c'è o non si può riprendere: i progressi restano validi.
@@ -5987,12 +6235,12 @@ function creaRegole(DATI) {
       if (v.ripartenza && idRegioni.includes(v.ripartenza.regione)) {   // di una regione che non c'è più si perde solo la ripartenza
         const suoi = noti(v.ripartenza.compagni, Object.fromEntries(p.reclute.map(id => [id, true])));
         if (troppi(suoi)) throw new Error('squadra troppo grande');
-        const { regione, piano, ulti, buff, energia, energie, roundPrecedenti, offerta } = v.ripartenza;
-        if (!regioneAperta(p, regione) || !pianiDi(regione)[piano - 2]?.raro) throw new Error('piano non valido');
+        const { regione, piano, ulti, buff, buffGilda, energia, energie, roundPrecedenti, offerta } = v.ripartenza, due = conMete(regione);
+        if (!regioneAperta(p, regione) || !pianiDi(regione)[piano - 2]?.raro || mancaGilda(p, regione)) throw new Error('piano non valido');
         if (!ultiCondivise.includes(ulti)) throw new Error('ulti sconosciuta');
         p.ripartenza = { regione, piano, ulti, compagni: suoi, buff: noti(buff, D.buff), energia: intero(energia, G.energiaMassima),
-                         energie: Object.fromEntries(p.reclute.filter(id => id in energie).map(id => [id, intero(energie[id], energiaPropriaMassima(p.nodi, id))])), roundPrecedenti: intero(roundPrecedenti),
-                         ...(offerta && { offerta: noti(offerta, D.buff) }) };
+                         energie: Object.fromEntries([...p.reclute, ...(due ? p.gilda : [])].filter(id => id in energie).map(id => [id, intero(energie[id], energiaPropriaMassima(p.nodi, id))])), roundPrecedenti: intero(roundPrecedenti),
+                         ...(due && { buffGilda: noti(buffGilda, D.buff) }), ...(offerta && { offerta: noti(offerta, D.buff) }) };
       }
       return { progressi: p, altro, run: run ? leggiRun(run, p) : null, ...(convertito && { convertito }) };
     } catch {
@@ -6007,7 +6255,7 @@ function creaRegole(DATI) {
            PROVA, sfidabile, tombe, postoCapo, cimiteroAperto, tombaAperta, premioOmbra, iniziaOmbra,
            iniziaGilda, dellaGilda, gildaAperta, costruisciGilda, arruola, iniziaSeconda, iniziaSaggio, tuttaLaGilda, dati: D, colpitiCon, reazioniPreviste, valoriReazione,
            regioneOndate, iniziaOndate, bottino, aumentoOndata, minibossOndata, inFondo, rilancioOndata, rilancia, esciOndate, iniziaRun, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, qualeTesto, valoriNodo, unici, uniciDi, uniciPresi,
-           pianiDi, pianiRun, pianoAttuale, difesa, intervallo, suUno, radunati, passante, nellaGilda, prezzoGilda, iniziaSfida, regioneAperta, regioniAperte,
+           pianiDi, pianiRun, pianoAttuale, difesa, intervallo, suUno, radunati, passante, nellaGilda, prezzoGilda, iniziaSfida, mete, scambiaMete, entraMeta, conMete, mancaGilda, tutti, tocca, regioneAperta, regioniAperte,
            nuovaRun, stradeAperte, scegliStrada, oroTrovato, categoriaDi, riposa, potenziabili, intesaMassima, avanza, risolviParata, caricaPropria, posizioneParata, esitoParata, parataAutomatica, valoriParata, parante, esegui, lanciaUlti, bloccoUlti, ultiDi, ultiAperte, scegliUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, barraTurni, intenzione, blocco,
            bersagliValidi, colpisceTutti, dannoPrevisto, spostamentiPrevisti, rimbalzo, riverberoPrevisto, rovente, puntiMassimi, conPubblico, annoia, round, furia, roundTotali,
            valoriSkill, valoriPassiva, valoriUlti, valoriBuff, fuocoDanno, valoriBraci, braciDopo, dannoBraci, dannoBruciando, unita, vivi };
