@@ -27,6 +27,6 @@ const Stati = {
   // [stato, quante volte]. Per primi quelli che contano di più: il cerone fa male, il morale basso toglie danni, e chi è già stato rialzato non si rialza più
   // vista: tutti quelli in scena, per sapere quanta vita manca alla squadra
   eroe(u, sfidato, vista) {
-    return [...['cerone', 'reati', 'sconforto', 'rialzato', 'guardia', 'copertura', 'assolto', 'benedetto', 'provoca', 'granito', 'protetto', 'filo', 'schiena', 'ancora', 'certo', 'fuoriTurno', 'agguato', 'raffica', 'germogli', 'tuono', 'sovraccarico', 'impeto'].map(id => [id, u[id]]), ['sfidato', sfidato ? 1 : 0], ['votiva', u.votiva ? Math.round(R.ricarica([...vista.values()].filter(v => v.lato === 'eroi'), u) * 100) : 0], ['lento', u.lento], ['scotta', u.scotta], ['trafitto', u.trafitto]].filter(([, n]) => n);
+    return [...['cerone', 'reati', 'sconforto', 'rialzato', 'guardia', 'copertura', 'assolto', 'benedetto', 'provoca', 'granito', 'protetto', 'filo', 'schiena', 'ancora', 'certo', 'fuoriTurno', 'agguato', 'raffica', 'vigila', 'cova', 'promessa', 'germogli', 'tuono', 'sovraccarico', 'impeto'].map(id => [id, u[id]]), ['sfidato', sfidato ? 1 : 0], ['votiva', u.votiva ? Math.round(R.ricarica([...vista.values()].filter(v => v.lato === 'eroi'), u) * 100) : 0], ['lento', u.lento], ['scotta', u.scotta], ['trafitto', u.trafitto]].filter(([, n]) => n);
   },
 };

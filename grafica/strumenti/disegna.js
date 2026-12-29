@@ -3348,6 +3348,11 @@ const ICONE = [
   /* legame: due anelli di una catena */ ['.............', '.oooooo......', 'oyyyyyoo.....', 'oy....yo.....', 'oy..wwwwwww..', 'oy..wg.yo.gw.', 'ooyywgyyo..gw', '.ooowgoo...gw', '....wg.....gw', '....gwg...ggw', '.....gwwwwww.', '......ggggg..', '.............'],
   /* guscio: una noce, dura fuori */ ['.............', '.....kkk.....', '...kkmomkk...', '..kmoomoomk..', '.kmoymmmoook.', '.kmoymoommok.', 'kmooymommoomk', 'kmomoomoommok', 'kmmoomommoomk', '.kmoommoomok.', '.kmmoomoommk.', '..kkmmmmmkk..', '....kkkkk....'],
   /* preso: una testa appesa a due fili */ ['..l.......l..', '..l.......l..', '..l.......l..', '..l.wwwww.l..', '..lwwwwwwwl..', '..wwwwwwwww..', '..wppwwwppw..', '..wpkwwwpkw..', '..wwwwwwwww..', '..wwpppppww..', '...wwwwwww...', '....wwwww....', '.............'],
+  /* promessa: un cuore in due colori, quelli di John e Jane */ ['.............', '.kkkk...kkkk.', 'krrrrk.kbbbbk', 'krwrrrkbbbbbk', 'krwrrrkbbbbbk', 'krrrrkbbbbbbk', '.krrrrkbbbbk.', '..krrkbbbbk..', '...krrkbbk...', '....krkbk....', '.....kbk.....', '......k......', '.............'],
+  /* luna: il vespro */ ['.............', '.....yyyy....', '...yyyy......', '..yyyo....w..', '..yyo........', '.yyyo........', '.yyyo..w.....', '.yyyo........', '..yyyo....y..', '..yyyyo..yy..', '...yyyyyyy...', '.....yyyy....', '.............'],
+  /* polliceGiu: il contrario del pubblico */ ['.............', '.....rrrrr...', 'bb..rrrrrro..', 'bb.rrrrrrrro.', 'bb.rrwrrrrro.', 'bb.rrwrrrrrro', 'bb.rrwrrrrro.', 'bb.rrrrrrrrro', '...rrrrrrrrr.', '....rrrro....', '.....rrro....', '.....rrro....', '......rr.....'],
+  /* cancello: una grata abbassata */ ['.ddddddddddd.', '.dwdwdwdwdwd.', '..g..g..g..g.', '..w..w..w..w.', 'gwwwwwwwwwwwg', '..w..w..w..w.', '..w..w..w..w.', 'gwwwwwwwwwwwg', '..w..w..w..w.', '..w..w..w..w.', '..g..g..g..g.', '..r..r..r..r.', '.............'],
+  /* cenere: braci sotto a uno strato grigio */ ['.............', '....d....d...', '...d....d....', '....d....d...', '.............', '....ggggg....', '..ggggdgggg..', '.gggdgggggdg.', '.groggrogrog.', 'grooryoorooro', 'rooyyoyyoyoor', '.rrooroorror.', '.............'],
 ];
 // Scintille: due lame che si toccano, quando una parata è perfetta. Saldo: tre tagli rossi e la barra finale, quando arriva il conto
 striscia('scintille', 64, 64, [6, 14, 22, 27, 30].map((r, i) => t => {
