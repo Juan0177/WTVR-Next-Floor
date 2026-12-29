@@ -818,6 +818,7 @@ class Schermate extends Phaser.Scene {
       f.largo = lato - 16;
       const t = (k, v) => p.t('grafica.zona.' + k, v), sotterranei = zona === 'ondate';
       if (chiusa) return f.carta({ titolo: p.t(`prossime.${zona}.nome`), righe: [{ testo: p.t('prossime.testo'), colore: C.testo }], stato: p.t('prossime.stato'), colore: C.oro });
+      if (D.regioni[zona]?.riportabili && R.daRiportare(progressi).length) f.carta({ titolo: this.inCasa('riporta.pronto'), icona: 'casa', scelta: true, righe: [{ testo: this.inCasa('riporta.prontoTesto'), piana: true, colore: C.testo }], azione: () => this.vai('riporta') });
       this.regoleZona(f, p, zona);
       this.scegliTeam(f, p, zona);
       if (da?.regione === zona && !this.seconda(zona)) f.colonne([true, false].map(capo => () => f.carta({ titolo: t('piano', { piano: capo ? da.piano : 1 }), righe: [{ testo: capo ? t('buff', { numero: this.buffSalvati().length }) : t('senzaBuff'), piana: true }],
@@ -851,6 +852,7 @@ class Schermate extends Phaser.Scene {
   }
   // I pezzi unici che il boss ha già lasciato. Di quelli che mancano si dice solo quanti sono: possono essere di chi non si è ancora unito
   dropZona(f, p, zona) {
+    if (D.regioni[zona].riportabili) return this.tornatiZona(f, p);   // lì non ci sono pezzi unici: ci sono persone
     const C = ASPETTO.colori, t = (k, v) => p.t('grafica.zona.' + k, v), suoi = R.uniciDi(zona), presi = suoi.filter(id => R.uniciPresi(p.progressi).includes(id)), mancano = suoi.length - presi.length;
     const icona = id => { const { slot, per } = D.gear[id], a = aspettoDi(per); return slot === 'arma' ? a.icona || a.modo : 'scudo'; };
     f.carta({ titolo: t('drop'), conto: `${presi.length}/${suoi.length}`, righe: [...presi.map(id => ({ testo: p.t('gear.' + id), icona: icona(id), colore: C.bene })),
@@ -885,6 +887,7 @@ class Schermate extends Phaser.Scene {
     const { progressi } = p, { ripartenza: da } = progressi, C = ASPETTO.colori, riparte = this.riparte();
     if (this.seconda(this.regioneScelta)) return this.pagina(this.sede('squadra'), () => this.scegliGilda(f, p), 'torre');
     this.pagina(p.t('grafica.zona.' + (riparte ? 'salvata' : 'squadra')), () => {
+      if (!riparte && this.regioneScelta !== 'ondate' && R.conBravura(this.regioneScelta)) f.carta({ titolo: this.inCasa('corredo.apri'), icona: 'mischia', righe: [{ testo: this.inCasa('corredo.riga'), piana: true }], azione: () => this.vai('corredo') });
       if (!riparte) return this.scegliSquadra(f, p, this.regioneScelta === 'ondate' ? 'ondate' : 'villaggio');
       const prova = R.nuovaRun(1, progressi, true, da.regione);
       f.ritratti(f.x, f.y, this.squadraDiZona());
@@ -1050,6 +1053,7 @@ class Schermate extends Phaser.Scene {
   percorso(f, p) {
     const { stato } = p, C = ASPETTO.colori, strade = R.stradeAperte(stato), piano = stato.piano + 1, oro = R.oroTrovato(stato), alto = p.stanza.formato.largo > 400;
     const vai = i => { if (R.scegliStrada(stato, i)) { Effetti.fai('porta'); p.incassa([]); p.piano(); } }, facce = nemici => nemici.flatMap(n => Array(n.quanti).fill(n.tipo));
+    if (strade.length > 1 && strade[0].buff) return this.porte(f, p, strade, vai);
     this.finestra(() => {
       f.titolo(p.t(strade.length > 1 ? 'ui.percorso' : 'ui.percorsoUnico', { piano }));
       if (oro) {
@@ -1176,7 +1180,8 @@ class Schermate extends Phaser.Scene {
       for (const k of R.MATERIALI) if (g[k]) riga(p.t('materiali.' + k), `+${g[k]}`, C.tenue);
       if (tot.oro || tot.essenza) riga(this.v('totale'), this.v('valute', tot), C.testo);
       f.y += 8;
-      f.fila([{ testo: this.v('indietro'), vivo: true, azione: () => p.esci() }], 40);
+      const torna = vinto && D.regioni[stato.regione].riportabili && R.daRiportare(p.progressi).length > 0;
+      f.fila([torna ? { testo: this.inCasa('riporta.titolo'), vivo: true, icona: 'casa', azione: () => this.vai('riporta') } : { testo: this.v('indietro'), vivo: true, azione: () => p.esci() }], 40);
     });
   }
 }

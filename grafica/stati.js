@@ -2,7 +2,10 @@
    così un'icona vuol dire la stessa cosa dappertutto. Icone e colori sono in ASPETTO.stati, le parole in grafica.legenda di TESTI. */
 // Alla seconda fase di solito ci si infuria; chi cambia stagione invece no: è solo l'altra stagione
 const furioso = u => !!u.faseDue && !Object.values(D.regioni).some(z => z.stagioni && z.capo === u.tipo);
+// Com'è fatto un nemico, e resta così per tutto lo scontro: sotto ai suoi piedi cede il posto a ciò che cambia
+const FISSI = ['difesa', 'tenace', 'barra', 'fase2', 'rinasce', 'dirige', 'duro', 'scorta'];
 const Stati = {
+  fisso: id => FISSI.includes(id) || /^(resiste|teme)/.test(id),
   // [stato, numero accanto all'icona]. vista: tutti quelli in scena, per sapere se il boss ha ancora chi lo protegge
   nemico(u, vista) {
     const gilda = [...vista.values()].some(v => D.personaggi[v.tipo]?.elemento), { barre, rinasce, rubaTurni, tettoColpo, riduzioneConEvocati } = D.nemici[u.tipo], percento = x => Math.round(Math.abs(x) * 100) + '%', difesa = R.difesa(u), fuoco = R.resisteFuoco(u), ritardo = R.resisteRitardo(u), piu = n => (n > 1 ? String(n) : ''), rovente = u.calore && R.rovente(u);
@@ -27,6 +30,6 @@ const Stati = {
   // [stato, quante volte]. Per primi quelli che contano di più: il cerone fa male, il morale basso toglie danni, e chi è già stato rialzato non si rialza più
   // vista: tutti quelli in scena, per sapere quanta vita manca alla squadra
   eroe(u, sfidato, vista) {
-    return [...['cerone', 'reati', 'sconforto', 'rialzato', 'guardia', 'copertura', 'assolto', 'benedetto', 'provoca', 'granito', 'protetto', 'filo', 'schiena', 'ancora', 'certo', 'fuoriTurno', 'agguato', 'raffica', 'vigila', 'cova', 'promessa', 'germogli', 'tuono', 'sovraccarico', 'impeto'].map(id => [id, u[id]]), ['sfidato', sfidato ? 1 : 0], ['votiva', u.votiva ? Math.round(R.ricarica([...vista.values()].filter(v => v.lato === 'eroi'), u) * 100) : 0], ['lento', u.lento], ['scotta', u.scotta], ['trafitto', u.trafitto]].filter(([, n]) => n);
+    return [...['conto', 'cerone', 'reati', 'sconforto', 'rialzato', 'guardia', 'copertura', 'assolto', 'benedetto', 'provoca', 'granito', 'protetto', 'filo', 'schiena', 'ancora', 'certo', 'fuoriTurno', 'agguato', 'raffica', 'vigila', 'cova', 'promessa', 'germogli', 'tuono', 'sovraccarico', 'impeto'].map(id => [id, u[id]]), ['sfidato', sfidato ? 1 : 0], ['votiva', u.votiva ? Math.round(R.ricarica([...vista.values()].filter(v => v.lato === 'eroi'), u) * 100) : 0], ['lento', u.lento], ['scotta', u.scotta], ['trafitto', u.trafitto]].filter(([, n]) => n);
   },
 };

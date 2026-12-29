@@ -28,19 +28,16 @@ const SEGNAPOSTO = {
 const vestito = (cartella, pezzi) => Object.fromEntries(Object.entries(pezzi).map(([id, n]) => [id, Array.from({ length: n }, (_, i) => `segnaposto/${cartella}/${id}-${i}.png`)]));
 const gearDi = (arma, armatura) => ({ arma: vestito('gear', arma), armatura: vestito('gear', armatura), passi: vestito('gear-passi', armatura) });
 
-// In cinque e in sei le schede sono messe allo stesso modo
-const inPiu = f => ({ in5: f(5), in6: f(6) });
-
 const ASPETTO = {
   // Chi non è qui, o indossa un pezzo che qui non c'è, resta com'è in "unita" e in "passi". I disegni li fa strumenti/vestiti.js
   gear: {
-    lui: gearDi({ spada: 10, cannone: 1, zannaRe: 1, lamaCampionessa: 1, lamaVetro: 1, lamaMeridiana: 1, lamaSipario: 1, lamaVerdetto: 1, lamaBrina: 1, lamaPozzo: 1, spadone: 1 }, { corazza: 10, piastra: 1 }),
-    lei: gearDi({ arco: 10, arcoOttone: 1, arcoCristallo: 1, arcoMeteora: 1, arcoRibalta: 1, arcoEditto: 1, arcoRovo: 1, arcoCarrucola: 1, arcoCorto: 1 }, { mantello: 10, veloRe: 1, mantoApplausi: 1 }),
-    chierica: gearDi({ bastone: 10, scettroTrionfo: 1, mazzaPenitente: 1 }, { veste: 10, vesteBrace: 1, vesteRosone: 1, mantoStellato: 1, abitoScena: 1, togaBianca: 1, mantoPetali: 1, mantoAcqua: 1 }),
-    pietra: gearDi({ pugni: 10, pugniSpecchio: 1, ricci: 1 }, { lastra: 10, cuoreMarmo: 1, quadrante: 1, mascheraGesso: 1, corazzaColonna: 1, corazzaCorteccia: 1, corazzaVera: 1 }),
-    gladiatrice: gearDi({ gemelle: 10, gemelleSchegge: 1, lancette: 1, doppioFioretto: 1, spadeEditto: 1, cesoieGemelle: 1, gemelleMoneta: 1, contropunte: 1 }, { cuoio: 10 }),
-    fuochista: gearDi({ pala: 10, palaCristallo: 1, palaCometa: 1, lanternaMagica: 1, palaCeralacca: 1, palaTorba: 1, palaMota: 1, attizzatoio: 1 }, { grembiule: 10 }),
-    assassino: gearDi({ stiletti: 10, mezzanotte: 1, ultimaBattuta: 1, pennaVerdetto: 1, spinaGelo: 1, ultimoSoldo: 1, lamaUsuraio: 1 }, { mantoNotte: 10 }),
+    lui: gearDi({ spada: 11, cannone: 1, zannaRe: 1, lamaCampionessa: 1, lamaVetro: 1, lamaMeridiana: 1, lamaSipario: 1, lamaVerdetto: 1, lamaBrina: 1, lamaPozzo: 1, spadone: 1 }, { corazza: 11, piastra: 1 }),
+    lei: gearDi({ arco: 11, arcoOttone: 1, arcoCristallo: 1, arcoMeteora: 1, arcoRibalta: 1, arcoEditto: 1, arcoRovo: 1, arcoCarrucola: 1, arcoCorto: 1 }, { mantello: 11, veloRe: 1, mantoApplausi: 1 }),
+    chierica: gearDi({ bastone: 11, scettroTrionfo: 1, mazzaPenitente: 1 }, { veste: 11, vesteBrace: 1, vesteRosone: 1, mantoStellato: 1, abitoScena: 1, togaBianca: 1, mantoPetali: 1, mantoAcqua: 1 }),
+    pietra: gearDi({ pugni: 11, pugniSpecchio: 1, ricci: 1 }, { lastra: 11, cuoreMarmo: 1, quadrante: 1, mascheraGesso: 1, corazzaColonna: 1, corazzaCorteccia: 1, corazzaVera: 1 }),
+    gladiatrice: gearDi({ gemelle: 11, gemelleSchegge: 1, lancette: 1, doppioFioretto: 1, spadeEditto: 1, cesoieGemelle: 1, gemelleMoneta: 1, contropunte: 1 }, { cuoio: 11 }),
+    fuochista: gearDi({ pala: 11, palaCristallo: 1, palaCometa: 1, lanternaMagica: 1, palaCeralacca: 1, palaTorba: 1, palaMota: 1, attizzatoio: 1 }, { grembiule: 11 }),
+    assassino: gearDi({ stiletti: 11, mezzanotte: 1, ultimaBattuta: 1, pennaVerdetto: 1, spinaGelo: 1, ultimoSoldo: 1, lamaUsuraio: 1 }, { mantoNotte: 11 }),
   },
 
   // Le chiavi sono gli id di DATI.personaggi e DATI.nemici. modo: come attacca di solito. icona: quella dei suoi attacchi, se non è quella del modo
@@ -140,6 +137,15 @@ const ASPETTO = {
     // pietra: come si vede nelle barre di vita pari, quando si fa muro
     custode:   { ...SEGNAPOSTO, foglio: 'segnaposto/custode.png',   modo: 'mischia', largo: 132, alto: 132, piedi: [54, 105], testa: [46, 30, 24, 24], fianco: 36, bocca: [104, 76], pietra: 'custodePietra' },
     custodePietra: { ...SEGNAPOSTO, foglio: 'segnaposto/custode-pietra.png', modo: 'mischia', largo: 132, alto: 132, piedi: [54, 105], testa: [46, 30, 24, 24], fianco: 36, bocca: [104, 76] },
+
+    // Casa: la gente del borgo, copiata troppo bene
+    vicino:    { ...SEGNAPOSTO, foglio: 'segnaposto/vicino.png',    modo: 'mischia', testa: [13, 4, 20, 20] },
+    lampionaio: { ...SEGNAPOSTO, foglio: 'segnaposto/lampionaio.png', modo: 'mischia', scia: 'oro' },
+    fornaia:   { ...SEGNAPOSTO, foglio: 'segnaposto/fornaia.png',   modo: 'mischia' },
+    oste:      { ...SEGNAPOSTO, foglio: 'segnaposto/oste.png',      modo: 'mischia', largo: 72, alto: 72, piedi: [33, 57], testa: [24, 5, 20, 20], fianco: 23 },
+    sarta:     { ...SEGNAPOSTO, foglio: 'segnaposto/sarta.png',     modo: 'mischia', scia: 'rosso', testa: [12, 4, 20, 20] },
+    postino:   { ...SEGNAPOSTO, foglio: 'segnaposto/postino.png',   modo: 'mischia', largo: 98, alto: 98, piedi: [46, 83], testa: [36, 11, 24, 24], fianco: 32 },
+    padrona:   { ...SEGNAPOSTO, foglio: 'segnaposto/padrona.png',   modo: 'mischia', largo: 132, alto: 132, piedi: [54, 101], testa: [44, 24, 24, 24], fianco: 36 },
 
     // Il branco dei Sotterranei
     randagio:  { ...SEGNAPOSTO, foglio: 'segnaposto/randagio.png',  modo: 'mischia', testa: [22, 13, 20, 20], fianco: 21 },
@@ -276,6 +282,29 @@ const ASPETTO = {
     strattone:     { luce: 'fredda', scia: 'acciaio' },
     piena:         { luce: 'fredda', forte: true, scia: 'acqua' },
     incornata:     { luce: 'rossa', forte: true, scossa: 6 },
+    // Casa
+    saluto:        { luce: 'calda' },
+    strettaMano:   { luce: 'calda', forte: true, scossa: 6 },
+    tortaCalda:    { modo: 'schegge', luce: 'calda', segno: 'tizzoni', suono: 'posa' },
+    lampioneAcceso: { modo: 'vampata', luce: 'calda' },
+    spegneLuce:    { modo: 'boato', luce: 'fredda' },
+    paneFresco:    { modo: 'aiuto', luce: 'calda' },
+    palaForno:     { luce: 'rossa', forte: true, scossa: 6 },
+    offreLui:      { luce: 'calda' },
+    contoSalato:   { luce: 'rossa', forte: true, scossa: 7 },
+    brindisi:      { modo: 'schegge', luce: 'calda', segno: 'spruzzo', suono: 'soffio' },
+    agoFilo:       { modo: 'infila', luce: 'rossa', filo: 'corsa', scia: 'rosso' },
+    prendeMisure:  { luce: 'calda' },
+    raccomandata:  { modo: 'schegge', luce: 'rossa', forte: true, segno: 'sigillo', suono: 'posa' },
+    cartoline:     { modo: 'schegge', luce: 'calda', segno: 'sigillo', suono: 'soffio' },
+    avvisoMora:    { modo: 'schegge', luce: 'rossa', segno: 'dito', suono: 'soffio' },
+    pacco:         { modo: 'schegge', luce: 'calda', forte: true, segno: 'sacco', suono: 'posa' },
+    letteraNera:   { modo: 'boato', luce: 'fredda', forte: true },
+    mestolo:       { luce: 'calda', forte: true, scossa: 7 },
+    zuppa:         { modo: 'schegge', luce: 'rossa', segno: 'tizzoni', suono: 'fiamma' },
+    sediaVuota:    { modo: 'boato', luce: 'fredda' },
+    coltelloTorta: { modo: 'spazzata', luce: 'rossa', forte: true, scossa: 9 },
+    carezza:       { modo: 'infila', luce: 'fredda', filo: 'corsa', scia: 'acqua' },
     contro:        { luce: 'rossa', forte: true },             // chi era in posa risponde
   },
 
@@ -285,7 +314,7 @@ const ASPETTO = {
      inquadra: quale punto della stanza finisce nell'angolo in alto a sinistra.
      posti: dove poggiano i piedi, in punti della stanza e non dello schermo. nemici: le posizioni quando sono 1, 2, 3 o 4. branco: quando un boss ne chiama quattro per volta. traCapi: gli evocati quando i boss sono due, il primo in mezzo a loro. Un posto in più in branco ed evocati serve quando c'è anche uno della squadra, preso.
        Un compagno che non è in "eroi" sta al posto di uno che non è venuto, cominciando dall'ultimo dell'elenco. "quinto" si usa solo in cinque
-     eroi: "in" 2, 3, 4 o 5 personaggi. comandi: ciò che si sposta per fare posto alle loro schede.
+     comandi: lo spazio di schede dei personaggi, punti e mosse: chi sta dove lo decide scontro/posti.js, con qualsiasi squadra. inFila: le mosse stanno accanto alle schede e non sotto.
      qte: l'angolo in alto a sinistra del richiamo delle ulti e quanto può essere largo, per non finire sotto alle intenzioni di un boss.
      legenda: il pulsante, e il foglio: x, y, larghezza e altezza massime. inBasso: in verticale, se sopra ai nemici non c'è posto, copre il messaggio e le schede dei personaggi, così le icone restano in vista. Con il pubblico il favore si sposta di lato al pulsante
      titolo: terra è dove comincia il prato, torre il centro della porta; eroi: quanto distano da lì; borgo: le case, l'albero e i festoni, sempre contati dalla porta;
@@ -295,11 +324,7 @@ const ASPETTO = {
     orizzontale: {
       minimo: [640, 360], massimo: [1440, 760],
       disponi(largo, alto) {
-        const piu = alto - 360, l = Math.min(largo, 840), s = Math.floor((largo - l) / 2), e = l - 640;   // s: margine ai lati dei comandi; e: quanto si allargano
-        const eroe = 166 + Math.floor(e / 4), skill = 108 + Math.floor(e / 5), k = s + eroe + 10, u = k + skill * 3 + 14;
-        const mezza = 101 + Math.floor(e / 6), corta = 97 + Math.floor(e / 5), k4 = s + mezza * 2 + 14, u4 = k4 + corta * 3 + 14;   // in quattro: schede due a due, mosse più strette
-        const terza = 95 + Math.floor(e / 6), breve = 93 + Math.floor(e / 5), k5 = s + terza * 2 + 12, u5 = k5 + breve * 3 + 13;   // in cinque: tre file basse, e più posto per tre ulti personali
-        const mosse = (x, l) => ({ posti: [0, 1, 2].map(i => [x + i * (l + 4), 300 + piu]), largo: l, alto: 57 });
+        const piu = alto - 360, l = Math.min(largo, 840), s = Math.floor((largo - l) / 2);   // s: margine ai lati dei comandi
         return {
           largo, alto, inquadra: [-Math.floor((largo - 640) / 2), -piu],
           posti: { eroi: { lui: [236, 226], lei: [156, 210], chierica: [84, 224], quinto: [32, 208], pietra: [304, 214] },
@@ -309,14 +334,7 @@ const ASPETTO = {
           cima: 0, scena: 249 + piu,          // la stanza si vede tra queste due altezze
           turni: [4, 4], favore: [30, 44], legenda: { tasto: [4, 44], foglio: [4, 67, 304 + Math.floor((largo - 640) / 2), 72 + piu] }, round: [221, 8], buff: [largo - 266, 4, 82, 28], pausa: [largo - 310, 4, 40, 28], tasti: 4,
           messaggio: { x: s + 7, y: 253 + piu, largo: l - 14, righe: 2 },
-          eroi: { in2: { posti: [282, 320].map(y => [s + 4, y + piu]), largo: eroe, alto: 36 }, in3: { posti: [282, 307, 332].map(y => [s + 4, y + piu]), largo: eroe, alto: 24 },
-                  in4: { posti: [0, 1, 2, 3].map(i => [s + 4 + (i % 2) * (mezza + 2), (i < 2 ? 282 : 320) + piu]), largo: mezza, alto: 36,
-                         comandi: { punti: [k4 + 2, 285 + piu], intesa: u4 - 6, skill: mosse(k4, corta), ulti: [u4, 282 + piu, s + l - 4 - u4, 75] } },
-                  ...inPiu(n => ({ posti: Array.from({ length: n }, (_, i) => [s + 4 + (i % 2) * (terza + 2), 282 + Math.floor(i / 2) * 25 + piu]), largo: terza, alto: 24,
-                         comandi: { punti: [k5 + 2, 285 + piu], intesa: u5 - 5, skill: mosse(k5, breve), ulti: [u5, 282 + piu, s + l - 4 - u5, 75] } })) },
-          punti: [k + 2, 285 + piu], intesa: u - 6,   // intesa: il suo bordo destro
-          skill: mosse(k, skill),
-          ulti: [u, 282 + piu, s + l - 4 - u, 75],
+          comandi: { x: s + 4, y: 283 + piu, largo: l - 8, alto: 74, punti: 285 + piu, mosse: 300 + piu, altoMosse: 57, inFila: true },
           fascia: { y: 104 + Math.floor(piu / 2), scala: 3, ritratto: 78 },
           qte: [0, 74 + Math.floor(piu / 2), 300],
           finestra: 600,
@@ -331,7 +349,6 @@ const ASPETTO = {
       minimo: [360, 640], massimo: [1080, 1080],
       disponi(largo, alto) {
         const piu = alto - 640, giu = Math.min(48, Math.floor(piu / 3)), l = Math.min(largo, 560), s = Math.floor((largo - l) / 2);   // giu: quanto pavimento in più si vede
-        const due = Math.floor((l - 12) / 2), tre = Math.floor((l - 12) / 3), file3 = y => [0, 1, 2].map(i => [s + 4 + i * (tre + 2), y + piu]);
         const croce = s + 98 + Math.floor((l - 360) / 6);
         return {
           largo, alto, inquadra: [140 - Math.floor((largo - 360) / 2), giu - piu - 40],
@@ -342,14 +359,7 @@ const ASPETTO = {
           cima: 76, scena: 424 + piu,
           turni: [4, 38], favore: [30, 81], legenda: { tasto: [4, 81], ...(piu - giu < 70 ? { foglio: [4, 427 + piu, Math.min(largo, 400) - 36, 108], inBasso: true } : { foglio: [4, 107, Math.min(largo, 400) - 36, 108] }) }, round: [4, 8], buff: [largo - 98, 42, 94, 28], pausa: [largo - 142, 42, 40, 28], tasti: 4,
           messaggio: { x: s + 7, y: 429 + piu, largo: l - 14, righe: 3 },
-          eroi: { in2: { posti: [[s + 4, 474 + piu], [s + 8 + due, 474 + piu]], largo: due, alto: 36 }, in3: { posti: file3(474), largo: tre, alto: 36 },
-                  in4: { posti: [0, 1, 2, 3].map(i => [s + 4 + (i % 2) * (due + 4), (i < 2 ? 474 : 499) + piu]), largo: due, alto: 24,
-                         comandi: { punti: [s + 6, 528 + piu], skill: { posti: file3(543), largo: tre, alto: 53 }, ulti: [s + 4, 598 + piu, l - 8, 39] } },
-                  ...inPiu(n => ({ posti: Array.from({ length: n }, (_, i) => [s + 4 + (i % 3) * (tre + 2), (i < 3 ? 474 : 499) + piu]), largo: tre, alto: 24,
-                         comandi: { punti: [s + 6, 528 + piu], skill: { posti: file3(543), largo: tre, alto: 53 }, ulti: [s + 4, 598 + piu, l - 8, 39] } })) },
-          punti: [s + 6, 517 + piu], intesa: s + l - 4,
-          skill: { posti: file3(533), largo: tre, alto: 57 },
-          ulti: [s + 4, 594 + piu, l - 8, 42],
+          comandi: { x: s + 4, y: 474 + piu, largo: l - 8, alto: 74, punti: 553 + piu, mosse: 568 + piu, altoMosse: 68 },
           fascia: { y: 214 + Math.floor(piu / 2), scala: 2, ritratto: 38 },
           qte: [0, 112 + Math.floor(piu / 2), Math.floor(largo / 2) + 20],
           finestra: Math.min(600, largo - 12),
@@ -365,7 +375,7 @@ const ASPETTO = {
   // La schermata del titolo. ogni: millisecondi tra uno scatto e l'altro; piano: scatti per accendere la finestra dopo
   // logo: misura delle lettere, spessore in basso e contorno. I fogli li disegna strumenti/disegna-titolo.js
   titolo: {
-    fogli: Object.fromEntries(['piano', 'finestra', 'base', 'luna', 'monti', 'bosco-lontano', 'bosco-vicino', 'nube', 'prato', 'piano-fucina', 'piano-arena', 'piano-castello', 'piano-osservatorio', 'piano-teatro', 'piano-tribunale', 'piano-giardino', 'piano-pozzo', 'stendardo-cripta', 'stendardo-fucina', 'stendardo-arena', 'stendardo-castello', 'stendardo-osservatorio', 'stendardo-teatro', 'stendardo-tribunale', 'stendardo-giardino', 'stendardo-pozzo', 'albero', 'albero-fiorito', 'lampione', 'locanda', 'turista-0', 'turista-1', 'turista-2',
+    fogli: Object.fromEntries(['piano', 'finestra', 'base', 'luna', 'monti', 'bosco-lontano', 'bosco-vicino', 'nube', 'prato', 'piano-fucina', 'piano-arena', 'piano-castello', 'piano-osservatorio', 'piano-teatro', 'piano-tribunale', 'piano-giardino', 'piano-pozzo', 'piano-casa', 'stendardo-cripta', 'stendardo-fucina', 'stendardo-arena', 'stendardo-castello', 'stendardo-osservatorio', 'stendardo-teatro', 'stendardo-tribunale', 'stendardo-giardino', 'stendardo-pozzo', 'stendardo-casa', 'albero', 'albero-fiorito', 'lampione', 'locanda', 'turista-0', 'turista-1', 'turista-2',
                                ...['verde', 'blu', 'rosso'].flatMap(c => ['casa-' + c, `casa-${c}-accesa`])].map(n => [n, `segnaposto/titolo-${n}.png`])),
     // Un cielo per ogni livello del villaggio, sempre di notte: più la torre dà, più il cielo si fa rosso
     cieli: [{ fondo: 0x15172c, alone: 0x20233e, stella: 0xb0b2d0, spenta: 0x42446a, ogni: 2600 },
@@ -385,8 +395,9 @@ const ASPETTO = {
                 { capo: 'suggeritore', regione: 'teatro' }, { capo: 'impresario', regione: 'teatro', stendardo: 'stendardo-teatro' },
                 { capo: 'avvocato', regione: 'tribunale' }, { capo: 'giudice', regione: 'tribunale', stendardo: 'stendardo-tribunale' },
                 { capo: 'spaventapasseri', regione: 'giardino' }, { capo: 'orso', regione: 'giardino' }, { capo: 'giardiniera', regione: 'giardino', stendardo: 'stendardo-giardino' },
-                { capo: 'verricello', regione: 'pozzo' }, { capo: 'riflesso', regione: 'pozzo' }, { capo: 'custode', regione: 'pozzo', stendardo: 'stendardo-pozzo' }],
-    pianiRegione: { fucina: 'piano-fucina', arena: 'piano-arena', castello: 'piano-castello', osservatorio: 'piano-osservatorio', teatro: 'piano-teatro', tribunale: 'piano-tribunale', giardino: 'piano-giardino', pozzo: 'piano-pozzo' },
+                { capo: 'verricello', regione: 'pozzo' }, { capo: 'riflesso', regione: 'pozzo' }, { capo: 'custode', regione: 'pozzo', stendardo: 'stendardo-pozzo' },
+                { capo: 'postino', regione: 'casa' }, { capo: 'padrona', regione: 'casa', stendardo: 'stendardo-casa' }],
+    pianiRegione: { fucina: 'piano-fucina', arena: 'piano-arena', castello: 'piano-castello', osservatorio: 'piano-osservatorio', teatro: 'piano-teatro', tribunale: 'piano-tribunale', giardino: 'piano-giardino', pozzo: 'piano-pozzo', casa: 'piano-casa' },
     borgo: { blu: 0, verde: 1, rosso: 1, albero: 2, lampioni: 0 },
     paese: { locanda: 2, turisti: 2, festoni: 2, fuochi: 3 },
     festoni: { filo: 0x14111c, luci: [0xffd27a, 0xff8468, 0x8fe08a, 0xc4b4ff], fumo: 0x4b5287 },
@@ -415,17 +426,18 @@ const ASPETTO = {
              vera: 'segnaposto/passo-vera.png', marina: 'segnaposto/passo-marina.png', selva: 'segnaposto/passo-selva.png', tullio: 'segnaposto/passo-tullio.png', nerina: 'segnaposto/passo-nerina.png', juan: 'segnaposto/passo-juan.png',
              anziano: 'segnaposto/passo-anziano.png', custode: 'segnaposto/passo-custode.png', bambina: 'segnaposto/passo-bambina.png', contadino: 'segnaposto/passo-contadino.png', madre: 'segnaposto/passo-madre.png',
              turista: 'segnaposto/passo-turista.png', viaggiatrice: 'segnaposto/passo-viaggiatrice.png', guida: 'segnaposto/passo-guida.png', cliente: 'segnaposto/passo-cliente.png', fabbro: 'segnaposto/passo-fabbro.png',
-             liutaia: 'segnaposto/passo-liutaia.png', flautista: 'segnaposto/passo-flautista.png', signora: 'segnaposto/passo-signora.png', becchino: 'segnaposto/passo-becchino.png', strega: 'segnaposto/passo-strega.png', capogilda: 'segnaposto/passo-capogilda.png', passante: 'segnaposto/passo-passante.png' },
+             liutaia: 'segnaposto/passo-liutaia.png', flautista: 'segnaposto/passo-flautista.png', signora: 'segnaposto/passo-signora.png', becchino: 'segnaposto/passo-becchino.png', strega: 'segnaposto/passo-strega.png', capogilda: 'segnaposto/passo-capogilda.png', passante: 'segnaposto/passo-passante.png',
+             fratello: 'segnaposto/passo-fratello.png', tamburina: 'segnaposto/passo-tamburina.png', scalzo: 'segnaposto/passo-scalzo.png' },
     // Ciò che cambia durante la partita: prima e dopo. Le tombe si aprono quando si batte chi c'è sepolto, l'albero quando si parla con il becchino
     cose: { sedeGilda: ['segnaposto/cantiere-gilda.png', 'segnaposto/sede-gilda.png'], alberoSecco: ['segnaposto/albero-secco.png', 'segnaposto/albero-ombre.png'],
             ...Object.fromEntries([['guardiano', 're'], ['capomastro', 'colosso'], ['beniamino', 'campionessa'], ['mastro', 'regina'], ['orologiaio', 'astronoma'], ['suggeritore', 'impresario'], ['avvocato', 'giudice'], ['spaventapasseri', 'orso', 'giardiniera'], ['verricello', 'riflesso', 'custode']].flatMap(fila => [...fila.slice(0, -1).map(g => [g, ['segnaposto/tomba-chiusa.png', `segnaposto/tomba-${g}.png`]]), ...fila.slice(-1).map(b => [b, ['segnaposto/tomba-chiusa-boss.png', `segnaposto/tomba-${b}.png`]])])) },
-    volti: { bambina: [0, 4], strega: [0, 1], juan: [8, 1] },               // da dove si ritaglia il volto, 16x16; per gli altri [0, 0]
+    volti: { bambina: [0, 4], fratello: [0, 2], strega: [0, 1], juan: [8, 1] },               // da dove si ritaglia il volto, 16x16; per gli altri [0, 0]
     // La moneta di Juan: quanto è grande, quanto sale, i mezzi giri che fa, quanto dura e quanto resta. facce: rettangoli dal centro [x, y, largo, alto], testa e croce
     moneta: { raggio: 26, alto: 150, giri: 14, ms: 1300, resta: 1100, colori: { nero: 0x14111c, bordo: 0xb8861f, oro: 0xffd45a },
               facce: [[[-12, 5, 24, 6], [-12, -8, 4, 13], [8, -8, 4, 13], [-2, -11, 4, 16], [-7, -3, 14, 8]], [[-12, -10, 6, 14], [6, -10, 6, 14], [-10, 3, 6, 6], [4, 3, 6, 6], [-6, 7, 12, 5]]] },
     vetrina: { alta: 96, nera: 0x14111c },    // la fila dei sei quando apre la gilda; nera: chi non si è ancora trovato
     cacciati: [220, 0.012],                   // quanto dura e quanto è forte la scossa quando la torre butta fuori
-    scene: { strada: ['lui', 'lei'], inizio: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], guardiano: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], re: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei'],
+    scene: { strada: ['lui', 'lei'], padrona: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], inizio: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], guardiano: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], re: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei'],
              colosso: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], campionessa: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], regina: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], astronoma: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], impresario: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], giudice: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], giardiniera: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], custode: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], bimbo: ['bimbo'], cimitero: ['becchino', 'lui', 'becchino', 'lei', 'becchino', 'lui', 'becchino'], cresciuto: ['avviso'], ricco: ['avviso'], squadra: ['avviso', 'avviso'], sesto: ['avviso'], cantiere: ['avviso'], permesso: ['avviso', 'capogilda', 'lui', 'capogilda', 'lei', 'capogilda', 'lui', 'capogilda', 'lui', 'capogilda', 'lei', 'capogilda'], sede: ['avviso', 'capogilda', 'lui', 'lei', 'capogilda', 'lei', 'capogilda'], indizio: ['capogilda', 'lui', 'capogilda', 'lei', 'capogilda'], passante: ['passante', 'lui', 'passante', 'lei', 'passante', 'lui', 'passante'], sfidaVinta: ['passante', 'lei', 'passante'], forgia: ['avviso'], strega: ['avviso'], incontro: ['strega', 'lui', 'strega', 'lei', 'strega', 'lui', 'strega', 'lei', 'strega', 'lui', 'strega', 'lei', 'strega', 'lui'], promossi: ['strega', 'lei', 'strega'], autografo: ['turista', 'lui', 'lei', 'lui', 'turista', 'lei', 'lui'] },   // chi parla, una voce per battuta
     vita: { ogni: 110, acqua: 0xc4e6f4, frutto: 0xffffff, lucciola: 0xffef9a, fumo: 0xc4c6da, foglie: [0x9cc46a, 0x4a7550], ombra: [0x86a8f4, 0xd4e4ff], polvere: 0xd8c09a },
   },
@@ -442,14 +454,15 @@ const ASPETTO = {
     tribunale: { voci: ['lui', 'lei', 'manifesto', 'lui', 'chierica', 'lei', 'lui'], sagoma: { prima: 5, mossa: 'attacco', luce: 'fredda', scossa: 7 } },
     giardino: { voci: ['lei', 'lui', 'targa', 'lui', 'lei', 'lui', 'lei'], sagoma: { prima: 5, mossa: 'fermo', luce: 'calda', scossa: 3 } },
     pozzo: { voci: ['lui', 'lei', 'targa', 'lui', 'lei', 'lui', 'lei'], sagoma: { prima: 5, mossa: 'fermo', luce: 'fredda', scossa: 2 } },
+    casa: { voci: ['lui', 'lei', 'targa', 'lui', 'lei', 'lui', 'lei'], sagoma: { prima: 5, mossa: 'fermo', luce: 'calda', scossa: 0 } },
   },
 
   // Tre strati, con x contato dal bordo della stanza: più "segue" è alto, più lo strato si sposta quando l'inquadratura si muove
   // fogli: uno per regione, tutti con le stesse misure
   sfondo: [
-    { fogli: { cripta: 'segnaposto/sfondo-lontano.png', fucina: 'segnaposto/sfondo-lontano-fucina.png', arena: 'segnaposto/sfondo-lontano-arena.png', castello: 'segnaposto/sfondo-lontano-castello.png', osservatorio: 'segnaposto/sfondo-lontano-osservatorio.png', teatro: 'segnaposto/sfondo-lontano-teatro.png', tribunale: 'segnaposto/sfondo-lontano-tribunale.png', giardino: 'segnaposto/sfondo-lontano-giardino.png', giardinoInverno: 'segnaposto/sfondo-lontano-giardino-inverno.png', pozzo: 'segnaposto/sfondo-lontano-pozzo.png', pozzoFondo: 'segnaposto/sfondo-lontano-pozzo-fondo.png' }, x: -420, y: -408, segue: 0.4, sopra: false },
-    { fogli: { cripta: 'segnaposto/sfondo-medio.png',   fucina: 'segnaposto/sfondo-medio-fucina.png',   arena: 'segnaposto/sfondo-medio-arena.png', castello: 'segnaposto/sfondo-medio-castello.png', osservatorio: 'segnaposto/sfondo-medio-osservatorio.png', teatro: 'segnaposto/sfondo-medio-teatro.png', tribunale: 'segnaposto/sfondo-medio-tribunale.png', giardino: 'segnaposto/sfondo-medio-giardino.png', giardinoInverno: 'segnaposto/sfondo-medio-giardino-inverno.png', pozzo: 'segnaposto/sfondo-medio-pozzo.png', pozzoFondo: 'segnaposto/sfondo-medio-pozzo-fondo.png' },   x: -420, y: -408, segue: 1,   sopra: false },
-    { fogli: { cripta: 'segnaposto/sfondo-vicino.png',  fucina: 'segnaposto/sfondo-vicino-fucina.png',  arena: 'segnaposto/sfondo-vicino-arena.png', castello: 'segnaposto/sfondo-vicino-castello.png', osservatorio: 'segnaposto/sfondo-vicino-osservatorio.png', teatro: 'segnaposto/sfondo-vicino-teatro.png', tribunale: 'segnaposto/sfondo-vicino-tribunale.png', giardino: 'segnaposto/sfondo-vicino-giardino.png', giardinoInverno: 'segnaposto/sfondo-vicino-giardino-inverno.png', pozzo: 'segnaposto/sfondo-vicino-pozzo.png', pozzoFondo: 'segnaposto/sfondo-vicino-pozzo-fondo.png' },  x: -30, y: -408, segue: 1.8, sopra: true },
+    { fogli: { cripta: 'segnaposto/sfondo-lontano.png', fucina: 'segnaposto/sfondo-lontano-fucina.png', arena: 'segnaposto/sfondo-lontano-arena.png', castello: 'segnaposto/sfondo-lontano-castello.png', osservatorio: 'segnaposto/sfondo-lontano-osservatorio.png', teatro: 'segnaposto/sfondo-lontano-teatro.png', tribunale: 'segnaposto/sfondo-lontano-tribunale.png', giardino: 'segnaposto/sfondo-lontano-giardino.png', giardinoInverno: 'segnaposto/sfondo-lontano-giardino-inverno.png', pozzo: 'segnaposto/sfondo-lontano-pozzo.png', pozzoFondo: 'segnaposto/sfondo-lontano-pozzo-fondo.png', casa: 'segnaposto/sfondo-lontano-casa.png', casa1: 'segnaposto/sfondo-lontano-casa-1.png', casa2: 'segnaposto/sfondo-lontano-casa-2.png', casa3: 'segnaposto/sfondo-lontano-casa-3.png' }, x: -420, y: -408, segue: 0.4, sopra: false },
+    { fogli: { cripta: 'segnaposto/sfondo-medio.png',   fucina: 'segnaposto/sfondo-medio-fucina.png',   arena: 'segnaposto/sfondo-medio-arena.png', castello: 'segnaposto/sfondo-medio-castello.png', osservatorio: 'segnaposto/sfondo-medio-osservatorio.png', teatro: 'segnaposto/sfondo-medio-teatro.png', tribunale: 'segnaposto/sfondo-medio-tribunale.png', giardino: 'segnaposto/sfondo-medio-giardino.png', giardinoInverno: 'segnaposto/sfondo-medio-giardino-inverno.png', pozzo: 'segnaposto/sfondo-medio-pozzo.png', pozzoFondo: 'segnaposto/sfondo-medio-pozzo-fondo.png', casa: 'segnaposto/sfondo-medio-casa.png', casa1: 'segnaposto/sfondo-medio-casa-1.png', casa2: 'segnaposto/sfondo-medio-casa-2.png', casa3: 'segnaposto/sfondo-medio-casa-3.png' },   x: -420, y: -408, segue: 1,   sopra: false },
+    { fogli: { cripta: 'segnaposto/sfondo-vicino.png',  fucina: 'segnaposto/sfondo-vicino-fucina.png',  arena: 'segnaposto/sfondo-vicino-arena.png', castello: 'segnaposto/sfondo-vicino-castello.png', osservatorio: 'segnaposto/sfondo-vicino-osservatorio.png', teatro: 'segnaposto/sfondo-vicino-teatro.png', tribunale: 'segnaposto/sfondo-vicino-tribunale.png', giardino: 'segnaposto/sfondo-vicino-giardino.png', giardinoInverno: 'segnaposto/sfondo-vicino-giardino-inverno.png', pozzo: 'segnaposto/sfondo-vicino-pozzo.png', pozzoFondo: 'segnaposto/sfondo-vicino-pozzo-fondo.png', ...Object.fromEntries(['casa', 'casa1', 'casa2', 'casa3'].map(k => [k, 'segnaposto/sfondo-vicino-casa.png'])) },  x: -30, y: -408, segue: 1.8, sopra: true },
   ],
   inquadratura: { eroi: -6, nemici: 6 },
 
@@ -556,6 +569,10 @@ const ASPETTO = {
       9:  { buio: '#64749e' },
       10: { buio: '#4a5890', luci: [[340, 206, [190, 128, 70]]] },
     } },
+    // Casa: la luce viene dai lampioni, che restano accesi. A ogni cosa dimenticata una casa su quattro si spegne e il buio cresce
+    ...Object.fromEntries([['', '#70709c'], ['1', '#666690'], ['2', '#5c5e88'], ['3', '#505484']].map(([n, buio]) => ['casa' + n, { buio, torcia: 'calda', senzaFiamma: true, evoca: 'calda', luci: [32, 236, 444, 648].map(x => [x, 86, [84, 58, 32]]), grani: [0xffe08a, 0xd8d4f0, 0x9fb4d0], piani: {
+      9:  { buio: '#7674a2' },
+    } }])),
   },
 
   // Contro le ombre del cimitero, in qualunque stanza: notte, luce fredda, e il colore che prendono i nemici
@@ -637,7 +654,8 @@ const ASPETTO = {
                   'reato', 'assolto', 'legge', 'leggeSilenzio', 'leggePuntualita', 'leggeParita', 'leggeOmerta', 'leggeOzio', 'leggeAusterita', 'clausola',
                   'tracciaFuoco', 'tracciaAcqua', 'tracciaFulmine', 'tracciaNatura', 'rogo', 'corroso', 'spore', 'germogli', 'fulmine', 'sovraccarico', 'torcia', 'onda', 'falcetto', 'alambicco', 'zoccolo', 'lancia', 'raduno', 'breccia', 'stendardo',
                   'resisteAcqua', 'temeAcqua', 'resisteFulmine', 'temeFulmine', 'resisteNatura', 'temeNatura', 'sole', 'neve', 'duro', 'rende', 'votiva', 'barraScudo', 'carteCoperte',
-                  'orlo', 'fondo', 'lento', 'scotta', 'perfora', 'moneta', 'immuneFisico', 'immuneFuoco', 'immuneAcqua', 'immuneFulmine', 'immuneNatura', 'legame', 'guscio', 'preso', 'promessa', 'luna', 'polliceGiu', 'cancello', 'cenere'] },
+                  'orlo', 'fondo', 'lento', 'scotta', 'perfora', 'moneta', 'immuneFisico', 'immuneFuoco', 'immuneAcqua', 'immuneFulmine', 'immuneNatura', 'legame', 'guscio', 'preso', 'promessa', 'luna', 'polliceGiu', 'cancello', 'cenere',
+                  'sinistra', 'destra', 'coperto', 'porta', 'oblio', 'casa', 'busta', 'colpoContato'] },
 
   // Le icone degli stati, sotto ai nemici, sopra ai personaggi e nella legenda. colore: il bordo della targhetta. Quali ci sono in quel momento lo dice stati.js
   stati: {
@@ -654,14 +672,14 @@ const ASPETTO = {
       ...Object.fromEntries(['Fisico', 'Fuoco', 'Acqua', 'Fulmine', 'Natura'].map(e => ['immune' + e, { icona: 'immune' + e, colore: 0xd8dcea }])), guscio: { icona: 'guscio', colore: 0xa4683a }, legame: { icona: 'legame', colore: 0xe0902a }, preso: { icona: 'preso', colore: 0x9a7ae8 },
     },
     eroi: Object.fromEntries(Object.entries({ cerone: 'cerone', reati: 'reato', assolto: 'assolto', sconforto: 'sconforto', rialzato: 'rialzato', guardia: 'scudo', copertura: 'tiro', benedetto: 'benedizione', provoca: 'provoca', granito: 'granito', protetto: 'parata', filo: 'filo', schiena: 'schiena', ancora: 'turno', certo: 'stella', fuoriTurno: 'lame', agguato: 'agguato', raffica: 'raffica', vigila: 'cancello', cova: 'cenere', promessa: 'promessa', germogli: 'germogli', tuono: 'fulmine', sovraccarico: 'sovraccarico', impeto: 'stendardo', sfidato: 'sfida', votiva: 'votiva',
-                                              lento: 'lento', scotta: 'scotta', trafitto: 'perfora' }).map(([id, icona]) => [id, { icona, conta: ['lento', 'scotta', 'trafitto'].includes(id) }])),   // conta: il numero si legge anche quando è 1
+                                              lento: 'lento', scotta: 'scotta', trafitto: 'perfora', conto: 'colpoContato' }).map(([id, icona]) => [id, { icona, conta: ['lento', 'scotta', 'trafitto', 'conto'].includes(id) }])),   // conta: il numero si legge anche quando è 1
     scena: { scudo: { icona: 'barraScudo' }, carte: { icona: 'carteCoperte' }, pubblico: { icona: 'pubblico' } },   // ciò che si vede altrove sullo schermo: solo nella legenda, con le leggi qui sotto
   },
   // L'icona di ogni legge del Tribunale, sulla targa in alto e nella legenda
   leggi: { silenzio: 'leggeSilenzio', puntualita: 'leggePuntualita', parita: 'leggeParita', omerta: 'leggeOmerta', ozio: 'leggeOzio', austerita: 'leggeAusterita' },
   strisciaStati: 50,   // quanto è larga al massimo una striscia di stati sopra a un personaggio: i posti più vicini distano 52
   // La legenda degli stati. tasto: lato del pulsante; riga: altezza di una riga; icona: spazio per l'icona; giro: larghezza della colonna che cambia pagina, attaccata a destra del foglio. Dove sta, e quanto può essere grande, è in "formati"
-  legenda: { tasto: 22, riga: 13, bordo: 4, icona: 18, giro: 28, voce: righe => righe * 13 + 3 },
+  legenda: { tasto: 22, riga: 13, bordo: 4, icona: 18, giro: 28, attesa: 350, voce: righe => righe * 13 + 3 },
 
   // Il controller. predefiniti: azione -> numero del pulsante, contati come nella disposizione standard dei browser (0 in basso, 1 a destra, 2 a sinistra, 3 in alto).
   // diversi: su Nintendo A sta a destra. marche: come si riconoscono dal nome. levetta: quanto va spinta; ripete: millisecondi prima di ripetere una direzione, e tra una volta e l'altra;

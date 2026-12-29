@@ -35,38 +35,33 @@ const Suggerimenti = {
   scontro({ p, F, m, metti, sopra }) {
     const { pannello: q, stato } = p, pad = Controller.modo === 'pad', { mosse, ulti } = ASPETTO.controller.tastiera, lettera = i => ulti[i].toUpperCase();
     if (q.nota.aperta || !['azione', 'avanza'].includes(stato.fase)) return;
-    const pulsante = ([x, y, l, a]) => ({ x, y: F.cima ? y : 0, l, a: F.cima ? a : y + a }), tasto = i => ({ x: q.TASTI[i].x, y: F.tasti, l: 40, a: 28 });
-    sopra(this.quale('buff', 'B'), pulsante(F.buff));
-    sopra(this.quale('menu', 'P'), pulsante(F.pausa));
-    sopra(this.quale('veloce', 'X'), tasto(1));
-    sopra(this.quale('auto', 'A'), tasto(2));
+    const sotto = ([x, y, l, a]) => ({ x, y: F.cima ? y : 0, l, a: F.cima ? a : y + a });
+    sopra(this.quale('buff', 'B'), sotto(q.postoBuff()));
+    sopra(this.quale('menu', 'P'), sotto(q.postoPausa()));
+    for (const t of q.TASTI) if (t.azione && t.x !== null) sopra(this.quale(t.azione, t.lettera), { x: t.x, y: F.tasti, l: 40, a: 28 });
     const { legenda: g } = q, conNome = g.tasto.width > ASPETTO.legenda.tasto * 2;
     metti(this.quale('legenda', 'L'), g.tasto.x + g.tasto.width / (conNome ? 1 : 2), g.tasto.y + (conNome ? 0 : 18));   // nell'angolo, per non coprire la barra dei turni né il favore del pubblico
-    if (q.zonaMoneta.input.enabled) metti(this.quale('desiderio', 'D'), q.zonaMoneta.x + 11, q.zonaMoneta.y + 21);   // sotto alla moneta
+    for (const { azione, lettera, posto: [x, y] } of q.inVista()) if (azione) metti(this.quale(azione, lettera), x + 11, y + 18);   // sotto alla sua icona
 
     const mira = Controller.attivo && Controller.riquadro(), scelgo = Controller.mirabili().length, fuoco = mira && !scelgo && Controller.comando();
     const dentro = (che, c) => metti(che, c.x + c.l - 13, c.y + 20);   // nelle mosse il posto libero è a destra, tra il nome e i danni
+    const inFondo = (che, c) => metti(che, c.x + c.l - 10, c.y + Math.floor((c.a - ALTO_TASTO) / 2));   // nelle ulti in fondo alla striscia, che gli lascia il posto
     const comandi = Controller.comandi();
     for (const c of comandi) {
       if (c.gruppo === 'mossa') { if (!pad) dentro(this.quale(null, mosse[c.i]), c); else if (!scelgo && fuoco && fuoco.gruppo === 'mossa' && fuoco.i === c.i) dentro(this.quale('conferma'), c); }
       else if (p.auto || R.bloccoUlti(stato, c.id)) continue;
-      else if (!pad) sopra(this.quale(null, lettera(c.i)), c);
-      else if (fuoco && fuoco.gruppo === 'ulti' && fuoco.i === c.i) sopra(this.quale('conferma'), c);
-      else if (Controller.prossimaUlti(comandi).i === c.i) sopra(this.quale('ulti'), c);
+      else if (!pad) inFondo(this.quale(null, lettera(c.i)), c);
+      else if (fuoco && fuoco.gruppo === 'ulti' && fuoco.i === c.i) inFondo(this.quale('conferma'), c);
+      else if (Controller.prossimaUlti(comandi).i === c.i) inFondo(this.quale('ulti'), c);
     }
     if (mira && scelgo) sopra(this.quale('conferma', 'conferma'), mira);
 
-    // Ciò che non ha un pulsante sullo schermo: in basso nella scena, dalla parte dove non ci sono le targhe dei nemici
-    const aSinistra = F.largo > F.alto;
-    let x = aSinistra ? 9 : F.largo - 8;
-    for (const [si, azione, lettera] of [[p.mioTurno || p.staMirando, 'spiega', 'I'], [(p.mioTurno && p.scelta) || p.staMirando || p.ultiChiesta, 'annulla', 'annulla']]) {
-      const che = si && this.quale(azione, lettera), detto = p.t('grafica.controller.aiuti.' + azione);
-      if (!che) continue;
-      const l = che.segno ? 13 : Math.max(13, m.larga(che.nome) + 6), tutto = l + m.larga(detto) + 10;
-      if (!aSinistra) x -= tutto;
-      metti(che, x + l / 2, F.scena - ALTO_TASTO - 6, detto);
-      x += aSinistra ? tutto + 10 : -10;
-    }
+    const { zonaAnnulla: z } = q, annulla = z.input.enabled, che = (p.mioTurno || p.staMirando) && this.quale('spiega', 'I');
+    if (annulla) metti(this.quale('annulla', 'annulla'), z.x + z.width / 2, z.y - 8);
+    if (!che) return;
+    // Spiega non ha un pulsante sullo schermo: sta in basso nella scena, accanto a quello che annulla
+    const l = che.segno ? 13 : Math.max(13, m.larga(che.nome) + 6), detto = p.t('grafica.controller.aiuti.spiega'), posto = annulla ? z.width + 8 : 0;
+    metti(che, F.largo > F.alto ? 9 + posto + l / 2 : F.largo - 8 - posto - m.larga(detto) - 10 - l / 2, F.scena - ALTO_TASTO - 6, detto);
   },
   pagina({ p, sopra, metti }) {
     const s = p.schermate, pad = Controller.modo === 'pad', { y, height } = s.taglio;

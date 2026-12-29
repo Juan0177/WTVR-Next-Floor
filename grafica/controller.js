@@ -1,7 +1,7 @@
 /* CONTROLLER: giocare con un gamepad. Legge i tasti a ogni fotogramma e li passa a ciò che è aperto: una pagina, il borgo, una scena, lo scontro, la parata.
    Le pagine non devono sapere che esiste: il cursore si sposta tra i riquadri da toccare che ognuna disegna già (tocchi).
    Tasti: quale pulsante fa che cosa, senza toccare la pagina. Controller: che cosa succede. Cursore: ciò che si vede. */
-const DURANTE_LA_RUN = ['schieramento', 'buff', 'percorso', 'riposo', 'potenzia', 'bivio', 'camerino', 'buffPresi', 'riepilogo', 'desiderio'];
+const DURANTE_LA_RUN = ['schieramento', 'buff', 'percorso', 'riposo', 'potenzia', 'bivio', 'camerino', 'buffPresi', 'riepilogo', 'desiderio', 'lato', 'dimentica', 'dimenticaChi', 'riporta'];
 const LATI = { su: [0, -1], giu: [0, 1], sinistra: [-1, 0], destra: [1, 0] };
 
 const Tasti = {
@@ -205,7 +205,7 @@ const Controller = {
     if (!s || s.tasto === e || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.tagName === 'INPUT') return;
     const { partita: p } = this, { mosse, ulti, azioni } = ASPETTO.controller.tastiera, k = e.key.length === 1 ? e.key.toLowerCase() : e.key, [dove] = this.dove().split(' '), m = k ? mosse.indexOf(k) : -1, u = k ? ulti.indexOf(k) : -1;
     if (dove === 'pagina') {
-      if ((s.luogo === 'pausa' && azioni[k] === 'menu') || (s.luogo === 'desiderio' && azioni[k] === 'desiderio')) { s.tasto = e; return s.indietro(); }   // lo stesso tasto apre e chiude
+      if ((s.luogo === 'pausa' && azioni[k] === 'menu') || (['desiderio', 'lato'].includes(s.luogo) && azioni[k] === 'desiderio')) { s.tasto = e; return s.indietro(); }   // lo stesso tasto apre e chiude
       if (s.spiegazione.aperta || performance.now() < this.quieta) return;
       if (s.luogo === 'albero' && azioni[k] === 'conferma') { s.tasto = e; return Effetti.tocco(() => s.sbloccaNodo(s.nodo)); }   // Spazio o Invio: il nodo scelto
       if (s.luogo === 'negozio' && (azioni[k] === 'conferma' || k === 'r')) { s.tasto = e; return Effetti.tocco(() => (k === 'r' ? s.indossaPezzo(s.pezzo) : s.compraPezzo(s.pezzo))); }   // Spazio o Invio compra il pezzo scelto, R lo indossa
@@ -332,7 +332,7 @@ const Controller = {
       return Effetti.tocco(v.t.conferma || v.t.azione);
     }
     if (azione === 'menu' && s.luogo === 'titolo') return s.vai('menu');
-    if (azione === 'annulla' || (azione === 'menu' && ['menu', 'pausa', 'controlli'].includes(s.luogo)) || (azione === 'buff' && s.luogo === 'buffPresi') || (azione === 'desiderio' && s.luogo === 'desiderio')) return s.indietro?.();
+    if (azione === 'annulla' || (azione === 'menu' && ['menu', 'pausa', 'controlli'].includes(s.luogo)) || (azione === 'buff' && s.luogo === 'buffPresi') || (azione === 'desiderio' && ['desiderio', 'lato'].includes(s.luogo))) return s.indietro?.();
     const passo = { prima: -1, dopo: 1 }[azione], zona = { veloce: 'ArrowDown', auto: 'ArrowUp' }[azione];
     if (zona && s.luogo === 'albero') { this.fuoco = null; return s.zooma(azione === 'auto' ? ASPETTO.albero.zoom.passo : 1 / ASPETTO.albero.zoom.passo); }
     if (azione === 'ulti' && s.luogo === 'negozio') return Effetti.tocco(() => s.indossaPezzo(s.pezzo));
@@ -347,14 +347,8 @@ const Controller = {
     return [...(p.mioTurno ? q.mosse().map((id, i) => ({ gruppo: 'mossa', i, id, ...posto(q.zoneSkill[i]) })) : []),
       ...q.listaUlti().map(({ id, zona }, i) => ({ gruppo: 'ulti', i, id, ...posto(zona) }))];
   },
-  // Chi si può colpire o aiutare con la mossa scelta, da sinistra a destra. Vuoto se non c'è da scegliere nessuno
-  mirabili() {
-    const { partita: p } = this;
-    if (!p.scelta || !(p.mioTurno || p.staMirando) || mossaDi(p.scelta).soloSe || (D.ulti[p.scelta] && !p.conMira(p.scelta))) return [];
-    const x = id => p.attore(id)?.casa.x ?? 0;
-    return R.bersagliValidi(p.stato, p.scelta).map(n => n.id).sort((a, b) => x(a) - x(b));
-  },
-  bersaglio(ids = this.mirabili()) { return ids.includes(this.ultimo) ? this.ultimo : ids[0]; },
+  mirabili() { return this.partita.mirabili(); },
+  bersaglio() { return this.partita.indicato(); },
   comando() {
     const voci = this.comandi(), { mioTurno, stato } = this.partita, turno = mioTurno && stato.attore + ' ' + stato.tempo;
     if (turno !== this.eraTurno) { if (!turno || this.fuoco?.gruppo !== 'ulti' || R.bloccoUlti(stato, voci.find(v => v.gruppo === 'ulti' && v.i === this.fuoco.i)?.id ?? this.partita.ulti)) this.fuoco = null; this.eraTurno = turno; }   // a ogni turno si riparte dall'attacco normale
@@ -373,8 +367,8 @@ const Controller = {
   scontro(azione) {
     const { partita: p } = this, { pannello: q } = p, { nota } = q, mira = this.mirabili();
     if (azione === 'spiega') {
-      const ids = [...q.parole.map(w => w.id), ...(q.zonaFavore.input.enabled ? ['favore'] : []), ...(q.zonaLeggi.input.enabled ? ['leggi'] : []), ...(q.zonaMoneta.input.enabled ? ['desiderio', 'debito'] : []), ...(p.turni.length ? ['turni'] : [])];
-      return this.parole(nota, [...new Set(ids)], id => { nota.apri(id, p); q.velo.input.enabled = true; }, () => q.chiudiNota());
+      const ids = [...q.parole.map(w => w.id), ...q.inVista().flatMap(e => e.parole), ...(p.turni.length ? ['turni'] : [])];
+      return this.parole(nota, [...new Set(ids)], id => q.spiega(id), () => q.chiudiNota());
     }
     if (nota.aperta) { if (!LATI[azione]) q.chiudiNota(); return; }
     if (azione === 'veloce') return Effetti.tocco(() => p.cambiaVeloce());
@@ -382,7 +376,7 @@ const Controller = {
     if (azione === 'legenda') return Effetti.tocco(() => q.legenda.avanti());
     if (azione === 'menu') return p.apriPausa();
     if (azione === 'buff') return p.apriBuff();
-    if (azione === 'desiderio') return p.apriMoneta();
+    if (azione === 'desiderio') return q.inVista().find(e => e.azione === azione)?.tocca(q);
     if (azione === 'annulla') { p.annulla(); return this.guarda(); }
     if (azione === 'ulti') {                  // salta su quella pronta dopo, o su quella dopo se non ce n'è
       if (mira.length) p.annulla();
@@ -390,9 +384,8 @@ const Controller = {
       return this.guarda();
     }
     if (mira.length) {
-      const qui = mira.indexOf(this.bersaglio(mira)), passo = { sinistra: -1, su: -1, destra: 1, giu: 1 }[azione];
-      this.ultimo = mira[(qui + (passo || 0) + mira.length) % mira.length];
-      if (azione === 'conferma') p.toccaUnita(this.ultimo);
+      const qui = mira.indexOf(this.bersaglio()), passo = { sinistra: -1, su: -1, destra: 1, giu: 1 }[azione], chi = mira[(qui + (passo || 0) + mira.length) % mira.length];
+      if (azione === 'conferma') p.toccaUnita(chi); else { p.indica(chi); q.disegna(); }
       return;
     }
     const ora = this.comando();
@@ -423,7 +416,7 @@ const Controller = {
     }
     if (dove !== 'scontro' || p.pannello.nota.aperta || !['azione', 'avanza'].includes(p.stato.fase)) return null;
     const mira = this.mirabili();
-    if (mira.length) { const c = p.attore(this.bersaglio(mira)), lato = c?.a.fianco + 12, alto = c?.a.piedi[1] + 4, { scrollX, scrollY } = p.stanza.cameras.main; return c ? { x: c.casa.x - lato - scrollX, y: c.casa.y - alto - scrollY, l: lato * 2, a: alto + 6 } : null; }
+    if (mira.length) { const c = p.attore(this.bersaglio()), lato = c?.a.fianco + 12, alto = c?.a.piedi[1] + 4, { scrollX, scrollY } = p.stanza.cameras.main; return c ? { x: c.casa.x - lato - scrollX, y: c.casa.y - alto - scrollY, l: lato * 2, a: alto + 6 } : null; }
     return this.comando();
   },
 };

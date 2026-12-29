@@ -1,0 +1,105 @@
+/* SQUADRA: una scheda per personaggio, con tutto ciò che lo riguarda: volto, vita, quanto sta per perdere, scudo, nome e in fondo la sua ulti.
+   Quella di John e Jane è in comune, e la sua striscia passa sotto a tutte e due le schede. Dove stanno lo dice scontro/posti.js.
+   Un segno in più accanto al nome è una voce di SEGNI_SCHEDA: (u, p) => null oppure { testo, colore, icona }. Una zona può averne di suoi: SEGNI_SCHEDA.push(...) dal suo file. */
+const SEGNI_SCHEDA = [];
+Object.assign(Pannello.prototype, {
+  ultiDi(e) { return R.ultiScelta(e); },       // la ulti che ha portato con sé
+  // Tutte quelle che si possono toccare, da sinistra: { id, di: chi la lancia, posto, zona }. L'ordine è anche quello dei tasti
+  listaUlti() {
+    const { stato } = this.partita, P = this.comandi();
+    if (!stato) return [];
+    return [...(P.insieme ? [{ id: this.partita.ulti, posto: P.insieme }] : []), ...stato.eroi.flatMap((e, i) => { const id = this.ultiDi(e); return id ? [{ id, di: e.id, posto: P.striscia(i) }] : []; })].map((u, i) => ({ ...u, zona: this.zoneUlti?.[i] }));
+  },
+  disegnaSquadra() {
+    const p = this.partita, { schede } = this.comandi(), alza = id => (p.diTurno === id ? 3 : 0);   // chi è di turno sporge un po'
+    p.stato.eroi.forEach((e, i) => { const [x, y, l, a] = schede[i]; this.disegnaEroe(p.vista.get(e.id), x, y - alza(e.id), l, a - POSTI.ulti + alza(e.id)); });
+    for (const { id, di, posto } of this.listaUlti()) if (di) this.disegnaPropria(di, id, ...posto); else this.disegnaInsieme(id, ...posto);
+  },
+  // Quanto perderà prima del suo prossimo turno: tutti i colpi già annunciati, tolto ciò che para lo scudo
+  inArrivo(id) {
+    const p = this.partita;
+    if (p.occupato || p.vitaNascosta(id)) return 0;
+    return Object.values(p.previsioni || {}).filter(i => i.tipo === 'colpo' && !i.nascosta).flatMap(i => i.colpi || []).reduce((t, c) => t + (c.id === id ? c.danno : 0), 0);
+  },
+  // La parte di sopra della scheda. l: da 53 (in sei nella finestra più piccola) in su
+  disegnaEroe(u, x, y, l, a) {
+    const p = this.partita, C = ASPETTO.colori, vivo = u.pv > 0, attivo = p.diTurno === u.id, parte = u.pv / u.pvMax, nascosta = p.vitaNascosta(u.id) && vivo, rischia = vivo && !nascosta && p.inPericolo.has(u.id);
+    const aiuto = p.aiuti().get(u.id), X = x + (l < 56 ? 23 : 25), spazio = x + l - 1 - X, giu = y + a - 47;       // giu: l'altezza di sempre, anche quando la scheda sporge
+    const bordo = aiuto?.mirabile && this.pulsa ? C.bene : rischia && this.pulsa ? C.male : this.puntato === u.id ? C.testo : attivo ? C.bordoVivo : C.bordo;
+    this.scheda(x, y, l, a + 1, vivo ? C.scheda : C.spento, bordo, this.fondo, attivo || rischia || aiuto?.mirabile ? 2 : 1);
+    this.fondo.fillStyle(this.colore(u)); this.fondo.fillRect(x + 2, giu + 2, 20, 20);
+    const volto = this.ritratto(x + 2, giu + 2, u);
+    if (!vivo) volto?.setAlpha(0.4);
+
+    const cheSta = (scritte, largo) => scritte.find(t => this.larga(t) <= largo + 1) ?? '', cifra = n => { const b = p.breve(n).replace(/\s/, ''); return [String(n), b, b.replace(/[.,]\d/, '')]; };   // dal più preciso al più corto
+    // Chi è a terra lo dice al posto della vita, chi è stato preso anche
+    if (!vivo) {
+      const come = u.preso ? [p.t('grafica.legenda.nemici.preso.0')] : u.rialzato ? [p.t('stati.nonSiRialza'), p.t('stati.nonSiRialzaBreve')] : [p.t('stati.aTerra')];
+      const accanto = cheSta(come, spazio);
+      if (accanto) this.testo(X, giu + 8, accanto, C.male);
+      this.testo(x + 4, giu + 33, accanto ? this.corto(p.nome(u.id), l - 7) : cheSta(come, l - 5) || come.at(-1), accanto ? C.tenue : C.male);
+      return;
+    }
+    // La vita massima si legge solo se ci sta per tutti
+    this.testo(X, giu + 2, cheSta(nascosta ? [p.t('ui.vitaNascosta')] : [...(p.stato.eroi.every(e => this.larga(`${e.pvMax}/${e.pvMax}`) <= spazio - 3) ? [`${u.pv}/${u.pvMax}`] : []), ...cifra(u.pv)], spazio), nascosta || parte > 0.3 ? C.testo : C.male);
+    // Sotto alla vita, ciò che conta di più adesso: che cosa farebbe la mossa scelta, poi il danno in arrivo, poi lo scudo
+    const arriva = aiuto ? 0 : this.inArrivo(u.id), scudo = u.scudo ? cifra(u.scudo).map(n => '+' + n) : [], perde = arriva ? cifra(arriva).map(n => '−' + n) : [];
+    if (aiuto?.testo) this.testo(X, giu + 14, cheSta([aiuto.testo, aiuto.breve || '', (aiuto.breve || '').split(' ')[0]].filter(Boolean), spazio), aiuto.male ? C.male : C.bene);
+    else if (arriva) {
+      const t = cheSta(perde, spazio);
+      this.testo(X, giu + 14, t, C.male);
+      const dopo = X + this.larga(t) + 4;
+      this.testo(dopo, giu + 14, cheSta(scudo, x + l - 1 - dopo), C.scudo);
+    } else this.testo(X, giu + 14, cheSta(scudo, spazio), C.scudo);
+    // La barra: la parte in arrivo lampeggia, lo scudo la copre per metà
+    const bl = l - 6, piena = Math.round(bl * parte), via = Math.min(piena, Math.round(bl * arriva / u.pvMax));
+    if (nascosta) this.barra(this.fondo, x + 3, giu + 26, bl, 5, 1, ASPETTO.carte.dorso.fondo);   // piena per tutti: non dice niente
+    else {
+      this.barra(this.fondo, x + 3, giu + 26, bl, 5, parte, parte > 0.3 ? C.vita : C.vitaBassa);
+      if (via) { this.fondo.fillStyle(this.pulsa ? C.vitaVuota : C.vitaBassa); this.fondo.fillRect(x + 3 + piena - via, giu + 26, via, 5); }
+      if (u.scudo) { this.fondo.fillStyle(C.scudo); this.fondo.fillRect(x + 3, giu + 26, Math.min(bl, Math.round(bl * u.scudo / u.pvMax)), 2); }
+    }
+    let fine = x + l - 3;
+    for (const s of SEGNI_SCHEDA.map(f => f(u, p)).filter(Boolean)) {
+      const ls = (s.icona ? 14 : 0) + this.larga(s.testo || '');
+      fine -= ls;
+      if (s.icona) this.icona(fine, giu + 31, s.icona);
+      this.testo(fine + (s.icona ? 14 : 0), giu + 33, s.testo || '', s.colore ?? C.testo);
+      fine -= 3;
+    }
+    this.testo(x + 4, giu + 33, this.corto(p.nome(u.id), fine - x - 4), attivo ? C.oro : C.testo);
+  },
+  // Un nome che non ci sta finisce con un punto; senza posto nemmeno per l'iniziale non si scrive
+  corto(nome, largo) { let n = nome; while (this.larga(n) > largo && n.length > 2) n = n.slice(0, -2) + '.'; return this.larga(n) > largo ? '' : n; },
+
+  // --- Ulti: la striscia in fondo si riempie con l'energia, e quando è pronta diventa dorata ---
+  // Rosso quando una legge la vieta: lampeggia lo stesso, perché si può usare
+  bordoUlti(id, scelta, pronta) {
+    const C = ASPETTO.colori, vietata = pronta && R.vietata(this.partita.stato, id).length > 0;
+    return vietata ? (scelta || this.pulsa ? C.male : C.pericolo) : scelta || (pronta && this.pulsa) ? C.bordoVivo : C.bordo;
+  },
+  // parte: quanto è carica; piena: si può lanciare; numero: ciò che si legge al posto della percentuale; minimo: da dove si può già lanciare
+  strisciaUlti(id, x, y, l, a, { parte, piena, numero, minimo, danno = '', spenta = false }) {
+    const p = this.partita, C = ASPETTO.colori, pronta = !R.bloccoUlti(p.stato, id), scelta = p.scelta === id || p.ultiChiesta === id, tasto = pronta && !p.auto && Controller.modo ? 15 : 0;   // tasto: il posto della sua lettera
+    this.scheda(x, y, l, a, C.spento, this.bordoUlti(id, scelta, pronta), this.fondo, scelta || pronta ? 2 : 1);
+    if (!spenta) { this.fondo.fillStyle(piena ? C.energiaPiena : C.energia); this.fondo.fillRect(x + 2, y + 2, Math.round((l - 4) * parte), a - 4); }
+    if (minimo) { this.fondo.fillStyle(C.bordoVivo); this.fondo.fillRect(x + 2 + Math.round((l - 4) * minimo), y + 1, 2, 5); }   // una tacca in cima, lontana dal numero
+    const detto = numero ?? (piena ? p.t('grafica.scontro.pronta') : Math.floor(parte * 100) + '%'), fine = x + l - 4 - tasto, dx = fine - this.larga(detto), su = y + Math.floor((a - 11) / 2) + (minimo ? 2 : 0);
+    const conIcona = dx - x >= 18, icona = conIcona && this.icona(x + 4, y + Math.floor((a - 13) / 2) + (minimo ? 1 : 0), ASPETTO.mosse[id].icona);
+    if (icona && piena) icona.setTint(C.testo).setTintMode(Phaser.TintModes.FILL);
+    else if (icona) icona.setAlpha(spenta ? 0.3 : 0.7);
+    // Dove c'è posto anche il nome e i danni
+    let xx = x + 20;
+    for (const t of [this.larga(p.nomeMossa(id)) <= dx - xx - this.larga(danno) - 14 ? p.nomeMossa(id) : '', danno]) if (t && conIcona && this.larga(t) <= dx - xx - 6) { this.testo(xx, su, t, piena ? C.testo : C.tenue); xx += this.larga(t) + 8; }
+    this.testo(Math.max(x + 3, dx), su, detto, spenta ? C.tenue : C.testo);
+  },
+  disegnaInsieme(id, x, y, l, a) {
+    const p = this.partita, serve = D.ulti[id].energia, parte = Math.min(1, p.energia / serve);
+    this.strisciaUlti(id, x, y, l, a, { parte, piena: parte >= 1, danno: String(R.valoriUlti(p.stato, id).danno || '') });   // Ora o mai più non colpisce nessuno
+  },
+  disegnaPropria(di, id, x, y, l, a) {
+    const p = this.partita, u = p.vista.get(di), { parte, danno, minimo } = R.caricaPropria(u, p.stato.nodi);
+    this.strisciaUlti(id, x, y, l, a, { parte, piena: parte >= (minimo || 1), minimo, spenta: u.pv <= 0,
+      numero: !minimo ? undefined : parte < minimo ? Math.floor(parte / minimo * 100) + '%' : D.ulti[id].conto ? p.breve(danno).replace(/\s/, '') : undefined });   // con un minimo si conta fino a lì; poi, se cresce ancora, i danni che farebbe adesso
+  },
+});
