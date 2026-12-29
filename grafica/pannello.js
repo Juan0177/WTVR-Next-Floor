@@ -514,7 +514,7 @@ class Pannello extends Mattoni {
     if (aiuto?.mirabile) this.angoli(g, alta, 17);
     // Gli stati sopra alla testa, in strisce non più larghe dello spazio fino al vicino. Il numero solo se è più di uno
     const righe = [[]], larga = r => r.reduce((t, i) => t + i.l, 4);
-    for (const [id, n] of Stati.eroe(u, this.sfidato(u.id))) {
+    for (const [id, n] of Stati.eroe(u, this.sfidato(u.id), p.vista)) {
       const i = { icona: ASPETTO.stati.eroi[id].icona, numero: n > 1 ? String(n) : '' };
       i.l = 14 + (i.numero ? this.larga(i.numero) + 1 : 0);
       if (righe.at(-1).length && larga([...righe.at(-1), i]) > ASPETTO.strisciaStati) righe.push([]);
