@@ -65,13 +65,13 @@ class Foglio extends Mattoni {
     this.y += a + 6;
   }
   // Le righe di una carta larga quanto la colonna, e quanto è alta. rientro: lo spazio per il quadro
-  misura({ titolo, conto = '', righe = [], teste = [], squadra = [], stato, icona, spenta, quadro, minimo = 0, mosse = false }) {
+  misura({ titolo, conto = '', righe = [], teste = [], squadra = [], stato, icona, spenta, quadro, minimo = 0, mosse = false, chi = null }) {   // chi: di chi parla, per spiegare energia e ulti
     const C = ASPETTO.colori, [vl, va] = ASPETTO.negozio.vetrina, rientro = quadro ? vl + 8 : 0, dentro = this.largo - 16 - rientro;
     const elenco = this.aCapo(titolo, dentro - (icona ? 18 : 0) - (conto ? this.larga(conto) + 8 : 0)).map(t => [t, spenta ? C.tenue : C.testo]);
     const n = elenco.length, fila = squadra.length ? 32 : righe[0]?.icona ? 4 : 0;   // lo spazio tra il titolo e il resto
     for (const r of righe) {
       if (r.piana || r.icona) { this.aCapo(r.testo, dentro - (r.icona ? 18 : 0)).forEach((t, i) => elenco.push([t, r.colore ?? C.tenue, [], r.icona, !i])); continue; }
-      const { testo, ids } = Glossario.segna(r.testo ?? r, this.scena.partita.lingua, { mosse, tranne: titolo, visti: this.visti });
+      const { testo, ids } = Glossario.segna(r.testo ?? r, this.scena.partita.lingua, { mosse, tranne: titolo, visti: this.visti, chi });
       for (const t of this.aCapo(testo, dentro)) { const { pulita, parole } = Glossario.leggi(t, ids); elenco.push([pulita, r.colore ?? C.tenue, parole]); }
     }
     const coda = stato ? this.aCapo(stato, dentro) : [], a = Math.max(minimo, quadro ? va + 16 : 0, (elenco.length + coda.length) * 14 + 14 + (coda.length ? 4 : 0) + (teste.length ? 24 : 0) + fila);
@@ -549,7 +549,7 @@ class Schermate extends Phaser.Scene {
 
   fabbro(f, p) {
     const pr = p.progressi, C = ASPETTO.colori, massimo = D.forgia.livelli.length;
-    this.paginaTab(this.v('fabbro'), { segno: C.oro, pronta: eroe => R.prossimaTempra(pr, eroe)?.prezzo <= pr.oro || !R.bloccoSovratempra(pr, eroe) || (eroe === D.forgia.votiva.per && !R.bloccoVotiva(pr)) }, eroe => {
+    this.paginaTab(this.v('fabbro'), { segno: C.oro, pronta: eroe => R.prossimaTempra(pr, eroe)?.prezzo <= pr.oro || !R.bloccoSovratempra(pr, eroe) || R.temprePersonali(eroe).some(x => !x.blocco(pr)) }, eroe => {
       const livello = pr.tempra[eroe], prossima = R.prossimaTempra(pr, eroe), manca = prossima ? prossima.prezzo - pr.oro : 0;
       const dice = l => this.v('critico', R.criticoDi(pr, eroe, l));
       f.carta({ titolo: this.v('tempra'), righe: [this.v('livello', { livello, massimo }), this.v('ora', { effetti: dice(livello) }), ...(prossima ? [this.v('prossimo', { effetti: dice(livello + 1) })] : [])],
@@ -559,11 +559,11 @@ class Schermate extends Phaser.Scene {
       f.carta({ titolo: this.v('sovratempra'), righe: [this.v('sovratempraTesto', sovra)], spenta: !!blocco && blocco !== 'presa', fatta: blocco === 'presa',
         stato: blocco === 'presa' ? this.v('preso') : blocco === 'tempra' ? this.v('sovratempraPrima') : blocco === 'oro' ? this.v('manca', { prezzo: sovra.prezzo, manca: sovra.prezzo - pr.oro }) : this.v('compra', sovra),
         azione: () => { if (R.sovratempra(pr, eroe)) { Effetti.fai('compra'); p.salva(); this.rifai(); } } });
-      if (eroe === D.forgia.votiva.per) {
-        const no = R.bloccoVotiva(pr), voto = R.valoriVotiva();
-        f.carta({ titolo: this.v('votiva'), righe: [this.v('votivaTesto', voto)], spenta: !!no && no !== 'presa', fatta: no === 'presa',
-          stato: no === 'presa' ? this.v('preso') : no === 'oro' ? this.v('manca', { prezzo: voto.prezzo, manca: voto.prezzo - pr.oro }) : this.v('compra', voto),
-          azione: () => { if (R.votiva(pr)) { Effetti.fai('compra'); p.salva(); this.rifai(); } } });
+      for (const { id, blocco, compra, valori } of R.temprePersonali(eroe)) {
+        const no = blocco(pr), suoi = valori();
+        f.carta({ titolo: this.v(id), righe: [this.v(id + 'Testo', suoi)], spenta: !!no && no !== 'presa', fatta: no === 'presa',
+          stato: no === 'presa' ? this.v('preso') : no === 'oro' ? this.v('manca', { prezzo: suoi.prezzo, manca: suoi.prezzo - pr.oro }) : this.v('compra', suoi),
+          azione: () => { if (compra(pr)) { Effetti.fai('compra'); p.salva(); this.rifai(); } } });
       }
       f.paragrafo(this.v('fabbroNota'));
       if (!R.effettiAperti(pr)) return;
@@ -810,7 +810,7 @@ class Schermate extends Phaser.Scene {
   iconaNodo(id) { const { stat, ritocca } = D.nodi[id], { statistiche, icone } = ASPETTO.albero; return icone[id] || ASPETTO.mosse[ritocca?.mossa]?.icona || statistiche[Object.keys(stat || {})[0]] || 'altro'; }
   spiegaNodo(f, id) {
     const { partita: p } = this, pr = p.progressi, { costo, regione } = D.nodi[id], prima = R.nodoPrecedente(id), fatta = pr.nodi.includes(id), chiuso = prima && !pr.nodi.includes(prima), manca = costo - pr.essenza, pronto = R.sbloccabile(pr, id);
-    f.carta({ titolo: p.t(`nodi.${id}.nome`), mosse: true, righe: [regione ? this.v('nodoZona', { regione: p.nomeRegione(regione) }) : this.v('nodoSempre'), { testo: p.t(`nodi.${id}.testo`, R.valoriNodo(id)), colore: ASPETTO.colori.testo }], icona: this.iconaNodo(id), fatta, spenta: !fatta && !pronto,
+    f.carta({ titolo: p.t(`nodi.${id}.nome`), mosse: true, chi: D.nodi[id].ramo, righe: [regione ? this.v('nodoZona', { regione: p.nomeRegione(regione) }) : this.v('nodoSempre'), { testo: p.t(`nodi.${id}.testo`, R.valoriNodo(id)), colore: ASPETTO.colori.testo }], icona: this.iconaNodo(id), fatta, spenta: !fatta && !pronto,
       stato: fatta ? this.v('sbloccato') : !R.nodoAperto(pr, id) ? this.v('richiedeRegione', { regione: p.nomeRegione(regione) }) : chiuso ? this.v('richiede', { nodo: p.t(`nodi.${prima}.nome`) }) : manca > 0 ? this.v('mancaEssenza', { costo, manca }) : '' });
     if (pronto) f.bottone(f.x, f.y, f.largo, 36, this.v('sblocca', { costo }), () => this.sbloccaNodo(id), { vivo: true, icona: 'essenza', tasto: 'sblocca' });
   }
@@ -1116,7 +1116,7 @@ class Schermate extends Phaser.Scene {
     const { stato } = p;
     this.finestra(() => {
       f.titolo(p.t('ui.potenziaTitolo'));
-      f.colonne(R.potenziabili(stato).map(id => () => f.carta({ mosse: true, titolo: p.t(`buff.${id}.nome`), icona: ASPETTO.buff.icone[id],
+      f.colonne(R.potenziabili(stato).map(id => () => f.carta({ mosse: true, chi: Glossario.delBuff(id, p.lingua), titolo: p.t(`buff.${id}.nome`), icona: ASPETTO.buff.icone[id],
         righe: [false, true].map(dopo => ({ testo: p.t(dopo ? 'ui.dopo' : 'ui.prima', { testo: p.t(`buff.${id}.testo`, R.valoriBuff(stato, id, dopo)) }), colore: dopo ? ASPETTO.colori.bene : ASPETTO.colori.tenue })),
         azione: () => { if (R.riposa(stato, 'potenzia', id)) { Effetti.fai('buff'); this.riposato(p); } } })), 180);
       f.fila([{ testo: p.t('ui.indietro'), azione: () => this.vai('riposo') }]);
@@ -1125,7 +1125,7 @@ class Schermate extends Phaser.Scene {
   }
   cartaBuff(f, stato, id) {
     const { partita: p } = this;
-    f.carta({ mosse: true, titolo: p.t(`buff.${id}.nome`) + (stato.potenziati.includes(id) ? ' +' : ''), icona: ASPETTO.buff.icone[id], righe: [p.t(`buff.${id}.testo`, R.valoriBuff(stato, id))] });
+    f.carta({ mosse: true, chi: Glossario.delBuff(id, p.lingua), titolo: p.t(`buff.${id}.nome`) + (stato.potenziati.includes(id) ? ' +' : ''), icona: ASPETTO.buff.icone[id], righe: [p.t(`buff.${id}.testo`, R.valoriBuff(stato, id))] });
   }
   buffPresi(f, p) {
     const { stato } = p, scegliendo = stato.fase === 'buff', torna = () => (scegliendo ? this.vai('buff') : this.chiudi());   // si apre anche dalla scelta del buff

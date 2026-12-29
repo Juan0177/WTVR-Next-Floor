@@ -118,7 +118,7 @@ Object.assign(Schermate.prototype, {
     } else [...voci].reverse().forEach(v => { const h = v.come.tasto === 'sblocca' ? alto : basso; fondo -= h; c.bottone(x, fondo, l, h, v.testo, v.azione, v.come); fondo -= 6; });
     // Le righe si contano prima: al personaggio va lo spazio che resta, meno quello del nome del tasto che sporge dal pulsante
     const righe = [], scrivi = (frase, colore) => {   // con le parole da spiegare sottolineate
-      const { testo, ids } = Glossario.segna(frase, p.lingua, { mosse: false, tranne: p.t('gear.' + id), visti: c.visti });
+      const { testo, ids } = Glossario.segna(frase, p.lingua, { mosse: false, tranne: p.t('gear.' + id), visti: c.visti, chi: D.gear[id].per });
       for (const r of c.aCapo(testo, l)) { const { pulita, parole } = Glossario.leggi(r, ids); righe.push([pulita, colore, parole]); }
     };
     if (q.numeri.length) righe.push([addosso ? this.b('conLivello', { livello: q.livello }) : c.aCapo(this.b('alPosto', { pezzo: p.t('gear.' + suo) }), l)[0], C.tenue], ...q.numeri);
