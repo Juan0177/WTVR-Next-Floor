@@ -1733,7 +1733,7 @@ const TESTI = {
       spazzata:      { nome: 'Sweep', testo: '{danno} damage to all enemies and staggers them: {lei}\'s next hit on each deals x{moltSbilanciato}.',
                        testoNodo: '{danno} damage to all. {lei}\'s next {colpi} hits on each deal x{moltSbilanciato}.' },
       freccia:       { nome: 'Arrow', testo: '{danno} damage.', testoNodo: '{danno} damage. If staggered: points +{punti}.' },
-      marchio:       { nome: 'Mark', testo: '{danno} damage and marks the target.', testoNodo: '{danno} damage and marks the target {usi} times.' },
+      marchio:       { nome: 'Mark', testo: '{danno} damage and marks the target. If it dies, another enemy is marked.', testoNodo: '{danno} damage and marks the target {usi} times. If it dies, another enemy is marked.' },
       frecciaGelida: { nome: 'Frost Arrow', testo: '{danno} damage. Delays its turn and cools it.', testoNodo: '{danno} damage. Delays its turn a lot and cools it more.' },
       luce:          { nome: 'Light', testo: '{danno} damage. Heals the most wounded ally for {cura}.',
                        testoNodo: '{danno} damage. Heals the {alleati} most wounded allies for {cura}.' },
@@ -2463,7 +2463,7 @@ const TESTI = {
       spazzata:      { nome: 'Spazzata', testo: '{danno} danni a tutti e li sbilancia: il prossimo colpo di {lei} su ognuno fa x{moltSbilanciato}.',
                        testoNodo: '{danno} danni a tutti. I prossimi {colpi} colpi di {lei} su ognuno fanno x{moltSbilanciato}.' },
       freccia:       { nome: 'Freccia', testo: '{danno} danni.', testoNodo: '{danno} danni. Se sbilanciato: punti +{punti}.' },
-      marchio:       { nome: 'Marchio', testo: '{danno} danni e marchia il bersaglio.', testoNodo: '{danno} danni e marchia il bersaglio {usi} volte.' },
+      marchio:       { nome: 'Marchio', testo: '{danno} danni e marchia il bersaglio. Se muore, marchia un altro nemico.', testoNodo: '{danno} danni e marchia il bersaglio {usi} volte. Se muore, marchia un altro nemico.' },
       frecciaGelida: { nome: 'Freccia gelida', testo: '{danno} danni. Ritarda il suo turno e lo raffredda.', testoNodo: '{danno} danni. Ritarda molto il suo turno e lo raffredda di più.' },
       luce:          { nome: 'Luce', testo: '{danno} danni. Cura di {cura} l\'alleato più ferito.',
                        testoNodo: '{danno} danni. Cura di {cura} i {alleati} alleati più feriti.' },
@@ -4928,6 +4928,7 @@ function creaRegole(DATI) {
         cambia(ev, b, { tenacia: Math.min(G.tenacia.massimo, b.tenacia + 1) });
       }
     }
+    if (k.marchia) for (const b of bersagli) if (b.pv <= 0) passaMarchio(s, ev);   // dopo tutti i colpi: chi viene colpito ha già il suo
     reagiscono(s, ev, eroe, reazioni);
     if (k.insieme && compagno(s).pv > 0) {       // se il bersaglio è già caduto, il compagno colpisce il più debole
       const c = compagno(s), b = bersagli[0].pv > 0 ? bersagli[0] : vivi(s.nemici).sort((x, y) => x.pv - y.pv)[0];
@@ -5098,6 +5099,11 @@ function creaRegole(DATI) {
   };
   const dannoInsieme = (s, e) => e.attacco * D.ulti.schiena.risposta * moltDanno(s) * tifo(s) * grinta(e);   // la risposta di uno dei due
 
+  // Se il colpo che marchia uccide, il marchio va a chi ha più vita, con precedenza a chi non è marchiato
+  function passaMarchio(s, ev) {
+    const [n] = vivi(s.nemici).sort((x, y) => !!x.marchiato - !!y.marchiato || y.pv - x.pv);
+    if (n) cambia(ev, n, { marchiato: Math.max(n.marchiato, usiMarchio(s)) });
+  }
   // Il secondo nemico è il successivo in fila, con precedenza a chi non è marchiato
   function secondoMarchio(s, b) {
     const i = s.nemici.indexOf(b);
