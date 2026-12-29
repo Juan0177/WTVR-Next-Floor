@@ -1662,7 +1662,7 @@ const DATI = {
       teatro: { vita: 79600, danno: 5150, gilda: { vita: 53600, danno: 3460 }, sale: -0.045, eroi: { chierica: 0.06, pietra: -0.11, fuochista: 0.06, assassino: 0.05 } },
       tribunale: { vita: 164000, danno: 5190, gilda: { vita: 163000, danno: 5140 }, sale: -0.013, eroi: { chierica: -0.08, pietra: 0.15, gladiatrice: 0.09, fuochista: -0.07, assassino: -0.1 } },
       giardino: { vita: 876000, danno: 14800, gilda: { vita: 2180000, danno: 13900 }, sale: -0.036, eroi: { chierica: 0.14, pietra: -0.03, gladiatrice: 0.03, fuochista: -0.12, assassino: -0.02 } },
-      pozzo: { vita: 1810000, danno: 30400, gilda: { vita: 4470000, danno: 28200 }, sale: -0.021, eroi: { chierica: 0.23, pietra: -0.15, gladiatrice: 0.09, fuochista: -0.04, assassino: -0.14 } },
+      pozzo: { vita: 1810000, danno: 30400, gilda: { vita: 4470000, danno: 28200 }, sale: -0.021, eroi: { chierica: 0.1, pietra: -0.15, assassino: 0.02 } },
     },
     vetro: 0.35,   // quanto conta l'attacco in più delle armi che tolgono vita, come per le ombre del cimitero
     // tanti: per quanti sono, rispetto a quattro. nodi: con lo skill tree tutto comprato. livello: per ogni livello medio. eroi e tratti: per ognuno che c'è e per ognuno sveglio
