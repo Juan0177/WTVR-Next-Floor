@@ -251,7 +251,7 @@ test('ne tiene al massimo quanti dice la sua azione', () => {
   for (let i = 0; i < 6 && s.fase !== 'persa'; i++) { s.eroi.forEach(e => { if (!e.preso) e.pv = e.pvMax; }); subito(s, n); }
   assert.equal(inMano(s).length, 1);
 });
-test('con uno preso si salva e si riprende uguale; da prima della versione 39 la run con la gilda si chiude', () => {
+test('con uno preso si salva e si riprende uguale; da prima della versione 40 la run con la gilda si chiude', () => {
   const { s } = conPreso(), p = pronti('giardino'), testo = R.scriviSalvataggio(p, {}, s);
   const letto = R.leggiSalvataggio(testo);
   assert.ok(letto.run);

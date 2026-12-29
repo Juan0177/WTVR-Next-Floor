@@ -43,6 +43,7 @@ test('drop: il numero e i nomi di quelli trovati, mai il nome di quelli che manc
     const S = pagina(lingua, 640, 360, { quanti, nomi: {} }), { corpo: f, partita: p } = S;
     for (const zona of regioni) {
       S.scegliZona(zona);
+      if (R.conBravura(zona)) { assert.ok(f.scritte.some(q => q.t === `0/${R.riportabili.length}`), zona); continue; }   // lì si riportano persone
       const suoi = R.uniciDi(zona), n = quanti(suoi.length);
       assert.ok(f.scritte.some(q => q.t === `${n}/${suoi.length}`), `${zona}: manca ${n}/${suoi.length}`);
       suoi.forEach((id, i) => assert.equal(f.scritte.some(q => q.t === p.t('gear.' + id)), i < n, id));
