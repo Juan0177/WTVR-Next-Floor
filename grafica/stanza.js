@@ -463,7 +463,7 @@ class Stanza extends Phaser.Scene {
   }
   // Chi cade: i nemici si sfaldano, un boss si porta dietro tutta la stanza
   cade(a) {
-    const G = this.regia, R = ASPETTO.regia.caduta, p = a.petto, capo = !a.eroe && ['capo', 'coppia', 'stampede'].includes(a.posto.gruppo), colori = a.eroe ? C.neutro : R.colori;
+    const G = this.regia, R = ASPETTO.regia.caduta, p = a.petto, capo = !a.eroe && ['capo', 'coppia', 'stampede', 'stampedeTre'].includes(a.posto.gruppo), colori = a.eroe ? C.neutro : R.colori;
     a.muori();
     G.sprizza(p.x, p.y, { quanti: capo ? 60 : a.eroe ? 8 : 22, colori, forza: capo ? 260 : 130, peso: -40, dura: capo ? 1200 : 800, misura: capo ? 5 : 3, sparsi: a.a.fianco });
     G.pausa(ASPETTO.regia.caduta.terra).then(() => G.polvere(a.x, a.y + 2, a.a.fianco * 1.8, C.polvere, { misura: capo ? 1.2 : 0.7, dura: 440, quanti: 8 }));

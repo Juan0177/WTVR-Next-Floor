@@ -157,3 +157,28 @@ test('con ogni coppia possibile Auto arriva in fondo allo scontro senza mosse ri
     assert.ok(['schieramento', 'sconfitta', 'uscita'].includes(s.fase), s.stampede.coppie[s.stampede.ondata * 2] + ' ' + s.fase);
   }
 });
+
+test('tra uno scontro e l\'altro, senza nemici in campo, le schede dei personaggi si leggono ancora', () => {
+  for (const mossa of ['schieramento', 'buff']) for (const quale of [0, 1]) {
+    const p = pronti(), s = R.iniziaStampede(p, 5, R.squadreProposte(p));
+    if (quale) R.scambiaOndata(s);
+    if (mossa === 'buff') R.entraOndata(s);
+    s.nemici = [];
+    for (const e of s.eroi) {
+      assert.doesNotThrow(() => R.valoriPassiva(s, e.id, R.dati.personaggi[e.id].passiva), `${mossa} ${e.id}`);
+      for (const id of R.mosseEroe(e)) assert.doesNotThrow(() => R.valoriSkill(s, e.id, id), `${mossa} ${e.id} ${id}`);
+    }
+  }
+});
+
+test('la gilda non offre buff contro ciò che quei nemici non fanno, né Fiducia cieca a chi non ha John e Jane insieme', () => {
+  const contro = regione => Object.keys(R.dati.buff).filter(id => R.dati.buff[id].regione === regione), visti = new Set();
+  for (let seme = 0; seme < 400; seme++) {
+    const p = pronti(), s = R.iniziaStampede(p, seme, R.squadreProposte(p)), [boss, ...altri] = s.stampede.coppie[0];
+    R.entraOndata(s);
+    for (const id of s.offerta) visti.add(id);
+    if (altri.includes('orologiaio') && boss !== 'astronoma') assert.ok(!s.offerta.some(id => contro('osservatorio').includes(id)), s.offerta.join());
+    if (altri.includes('suggeritore') && boss !== 'impresario') assert.ok(!s.offerta.some(id => contro('teatro').includes(id)), s.offerta.join());
+  }
+  assert.ok(contro('osservatorio').some(id => visti.has(id)), 'con l\'Astronoma escono ancora');
+});

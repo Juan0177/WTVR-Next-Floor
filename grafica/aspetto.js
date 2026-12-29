@@ -325,7 +325,7 @@ const ASPETTO = {
      "minimo" è lo spazio che serve per farci stare tutto, "massimo" quello oltre il quale restano i bordi. In mezzo la schermata
      si allarga: "disponi" riceve lo spazio vero e dice dove sta ogni cosa.
      inquadra: quale punto della stanza finisce nell'angolo in alto a sinistra.
-     posti: dove poggiano i piedi, in punti della stanza e non dello schermo. nemici: le posizioni quando sono 1, 2, 3 o 4. branco: quando un boss ne chiama quattro per volta. traCapi: gli evocati quando i boss sono due, il primo in mezzo a loro. stampede e risorti: lo stesso per la Stampede, con due o tre boss e tutti quelli che chiamano. Un posto in più in branco ed evocati serve quando c'è anche uno della squadra, preso.
+     posti: dove poggiano i piedi, in punti della stanza e non dello schermo. nemici: le posizioni quando sono 1, 2, 3 o 4. branco: quando un boss ne chiama quattro per volta. traCapi: gli evocati quando i boss sono due, il primo in mezzo a loro. stampede, stampedeTre e risorti: per la Stampede, i boss quando sono due, quando sono tre, e quelli che chiamano. Un posto in più in branco ed evocati serve quando c'è anche uno della squadra, preso.
        Un compagno che non è in "eroi" sta al posto di uno che non è venuto, cominciando dall'ultimo dell'elenco. "quinto" si usa solo in cinque
      comandi: lo spazio di schede dei personaggi, punti e mosse: chi sta dove lo decide scontro/posti.js, con qualsiasi squadra. inFila: le mosse stanno accanto alle schede e non sotto.
      qte: l'angolo in alto a sinistra del richiamo delle ulti e quanto può essere largo, per non finire sotto alle intenzioni di un boss.
@@ -343,7 +343,7 @@ const ASPETTO = {
           posti: { eroi: { lui: [236, 226], lei: [156, 210], chierica: [84, 224], quinto: [32, 208], pietra: [304, 214] },
                    sei: [[304, 214], [249, 228], [194, 208], [140, 226], [86, 208], [32, 226]],   // in sei si stringono, e stanno come li mette in fila la regola: da davanti a dietro
                    nemici: [[[470, 222]], [[420, 226], [552, 212]], [[384, 228], [488, 206], [586, 226]], [[366, 230], [442, 204], [518, 230], [594, 204]]],
-                   capo: [486, 210], coppia: [[442, 208], [594, 204]], stampede: [[430, 208], [582, 204], [508, 196], [362, 204]], risorti: [[366, 232], [470, 236], [560, 240], [620, 238], [420, 246], [520, 248]], trono: [592, 197], evocati: [[380, 228], [586, 228], [456, 242]], branco: [[422, 204], [532, 204], [350, 232], [604, 232], [438, 242]], traCapi: [[518, 230], [366, 230]] },
+                   capo: [486, 210], coppia: [[442, 208], [594, 204]], stampede: [[430, 208], [582, 204], [508, 196], [362, 204]], stampedeTre: [[410, 208], [586, 206], [498, 188], [350, 204]], risorti: [[366, 232], [470, 236], [560, 240], [620, 238], [420, 246], [520, 248]], trono: [592, 197], evocati: [[380, 228], [586, 228], [456, 242]], branco: [[422, 204], [532, 204], [350, 232], [604, 232], [438, 242]], traCapi: [[518, 230], [366, 230]] },
           cima: 0, scena: 249 + piu,          // la stanza si vede tra queste due altezze
           turni: [4, 4], favore: [30, 44], legenda: { tasto: [4, 44], foglio: [4, 67, 304 + Math.floor((largo - 640) / 2), 72 + piu] }, round: [221, 8], buff: [largo - 266, 4, 82, 28], pausa: [largo - 322, 4, 52, 28], tasti: 4,
           messaggio: { x: s + 7, y: 253 + piu, largo: l - 14, righe: 2 },
@@ -368,7 +368,7 @@ const ASPETTO = {
           posti: { eroi: { lui: [312, 362], lei: [240, 352], chierica: [182, 366], quinto: [452, 368], pietra: [386, 370] },
                    sei: [[452, 356], [398, 370], [344, 354], [290, 370], [236, 354], [182, 370]],
                    nemici: [[[370, 262]], [[284, 262], [426, 240]], [[238, 252], [340, 270], [446, 248]], [[190, 270], [278, 238], [366, 270], [454, 238]]],
-                   capo: [372, 246], coppia: [[278, 246], [454, 242]], stampede: [[278, 246], [454, 242], [366, 226], [196, 238]], risorti: [[214, 268], [330, 280], [420, 284], [460, 294], [270, 300], [180, 290]], trono: [452, 226], evocati: [[214, 264], [454, 278], [312, 294]], branco: [[232, 238], [460, 276], [170, 280], [296, 276], [378, 304]], traCapi: [[366, 270], [190, 270]] },
+                   capo: [372, 246], coppia: [[278, 246], [454, 242]], stampede: [[278, 246], [454, 242], [366, 226], [196, 238]], stampedeTre: [[240, 250], [458, 246], [350, 218], [206, 232]], risorti: [[214, 268], [330, 280], [420, 284], [460, 294], [270, 300], [180, 290]], trono: [452, 226], evocati: [[214, 264], [454, 278], [312, 294]], branco: [[232, 238], [460, 276], [170, 280], [296, 276], [378, 304]], traCapi: [[366, 270], [190, 270]] },
           cima: 76, scena: 424 + piu,
           turni: [4, 38], favore: [30, 81], legenda: { tasto: [4, 81], ...(piu - giu < 70 ? { foglio: [4, 427 + piu, Math.min(largo, 400) - 36, 108], inBasso: true } : { foglio: [4, 107, Math.min(largo, 400) - 36, 108] }) }, round: [4, 8], buff: [largo - 86, 42, 82, 28], pausa: [largo - 142, 42, 52, 28], tasti: 4,
           messaggio: { x: s + 7, y: 429 + piu, largo: l - 14, righe: 3 },

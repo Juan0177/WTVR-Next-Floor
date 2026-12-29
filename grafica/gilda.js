@@ -135,7 +135,7 @@ Object.assign(Schermate.prototype, {
       this.scegliGilda(f, p);
       f.paragrafo(this.sede(sospesa ? 'sospesa' : 'dove'), sospesa ? ASPETTO.colori.male : undefined);
       f.fila([{ testo: this.sede('allaTorre'), icona: 'mischia', vivo: !sospesa, spento: sospesa, azione: con(() => { this.porta('borgo', 'torre'); this.regioneScelta = R.regioniAperte(p.progressi).findLast(id => this.puoSeconda(id)) || null; this.vai('torre'); }) },
-        R.cimiteroAperto(p.progressi) && p.scene.includes('cimitero') && { testo: this.sede('alCimitero'), icona: 'essenza', spento: sospesa, azione: con(() => { this.porta('cimitero', 'porta'); this.vai('villaggio'); }) }], 36);
+        R.cimiteroAperto(p.progressi) && (p.scene.includes('cimitero') || R.stampedeArrivata(p.progressi)) && { testo: this.sede('alCimitero'), icona: 'essenza', spento: sospesa, azione: con(() => { this.porta('cimitero', 'porta'); this.vai('villaggio'); }) }], 36);
     }, 'gilda');
   },
 });

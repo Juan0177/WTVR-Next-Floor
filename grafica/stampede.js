@@ -25,7 +25,8 @@ Object.assign(Schermate.prototype, {
         f.paragrafo(chi ? this.st('scambia', { chi: p.nomeEroe(chi) }) : this.st('forma', { numero }), chi ? C.oro : C.tenue);
         f.colonne(squadre.map((ids, i) => () => this.filaStampede(f, p, this.st('squadra', { numero: i + 1 }), ids, tinteSquadre()[i])), 290);
         if (fuori.length) this.filaStampede(f, p, this.st('fuori'), fuori, C.tenue, true);
-        if (chi) this.ultiStampede(f, p, chi);
+        if (!this.insiemeStampede(squadre)) f.paragrafo(this.st('divisi'), C.oro);
+        if (chi) this.ultiStampede(f, p, chi, this.insiemeStampede(squadre));
       }
       const essenza = R.premioStampede(vinte), prossima = !vinte && progressi.stampede.blocca;
       f.colonne([
@@ -54,11 +55,12 @@ Object.assign(Schermate.prototype, {
     });
     f.y += bassa ? 60 : 76;
   },
-  // Con quale ulti viene chi si è toccato: per John e Jane è quella in comune
-  ultiStampede(f, p, id) {
+  // Con quale ulti viene chi si è toccato: per John e Jane è quella in comune, se sono nella stessa squadra
+  insiemeStampede(squadre) { return squadre.some(l => ['lui', 'lei'].every(id => l.includes(id))); },
+  ultiStampede(f, p, id, insieme) {
     const { progressi } = p, ulti = R.ultiAperte(progressi);
     if (D.personaggi[id].ruolo !== 'protagonista') return this.ultiCompagni(f, [id]);
-    if (ulti.length < 2) return;
+    if (ulti.length < 2 || !insieme) return;
     f.paragrafo(p.t('ondate.scegliUlti'));
     f.fila(ulti.map(u => ({ testo: p.nomeMossa(u), icona: ASPETTO.mosse[u].icona, vivo: u === progressi.ulti, azione: () => { R.scegliUlti(progressi, u); p.salva(); this.rifai(); } })), 32);
   },
@@ -70,7 +72,7 @@ Object.assign(Schermate.prototype, {
     this.finestra(() => {
       f.titolo(this.st('ondata', { ondata: T.ondata + 1, totale: R.ondateStampede }));
       f.paragrafo(puo ? this.st('prima') : this.st('poi', { squadra: this.squadraStampede(p, qui.squadra) }), undefined, true);
-      f.colonne(due.map((m, i) => () => this.cartaMeta(f, p, { ...m, eroi: m.squadra === T.squadra ? stato.eroi : T.altra.eroi, testa: { nome: this.st('scontro', { numero: i + 1 }), squadra: this.squadraStampede(p, m.squadra), colore: tinteSquadre()[m.squadra], icona: 'mischia' } }, i, i === T.meta, puo ? cambia : null)), 150);
+      f.colonne(due.map((m, i) => () => this.cartaMeta(f, p, { ...m, eroi: m.squadra === T.squadra ? stato.eroi : T.altra.eroi, testa: { nome: this.st('scontro', { numero: i + 1 }), squadra: this.squadraStampede(p, m.squadra), colore: tinteSquadre()[m.squadra], icona: 'mischia', vinta: this.st('vinto') } }, i, i === T.meta, puo ? cambia : null)), 150);
       f.fila([puo && { testo: this.meta('scambia'), azione: cambia }, { testo: this.st('entra'), vivo: true, azione: () => { if (R.entraOndata(stato)) { Effetti.fai('porta'); p.incassa([]); p.siFaAvanti(); } } }], 30);
     });
   },

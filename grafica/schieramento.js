@@ -26,7 +26,7 @@ Object.assign(Schermate.prototype, {
     const pezzi = [], scrivi = (X, Y, t, c) => pezzi.push(() => f.testo(X, Y, t, c)), dentro = l - 16;
     let Y = y + 8;
     scrivi(x + 26, Y, intesta, A.colore);
-    const titolo = f.larga(intesta), nome = testa ? testa.squadra : barre ? this.nelPozzo(squadra) : this.nomeSquadra(squadra), ciSta = t => 26 + titolo + 8 + f.larga(t) <= l - 8, vinta = this.meta('superata');   // c'è tanto da leggere: due cose stanno sulla stessa riga, quando ci stanno
+    const titolo = f.larga(intesta), nome = testa ? testa.squadra : barre ? this.nelPozzo(squadra) : this.nomeSquadra(squadra), ciSta = t => 26 + titolo + 8 + f.larga(t) <= l - 8, vinta = testa?.vinta || this.meta('superata');   // c'è tanto da leggere: due cose stanno sulla stessa riga, quando ci stanno
     if (fatta) scrivi(x + l - 8 - f.larga(vinta), Y + (ciSta(vinta) ? 0 : 16), vinta, C.bene);
     if (!fatta && ciSta(nome)) scrivi(x + l - 8 - f.larga(nome), Y, nome, C.testo);
     Y += 16;

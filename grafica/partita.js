@@ -244,7 +244,7 @@ class Partita {
   }
   // primi: chi c'è dall'inizio. Accanto a un miniboss gli altri nemici stanno dove di solito stanno gli evocati
   gruppoDi(n, primi = []) {
-    if (this.stato.stampede) return D.nemici[n.tipo].capo ? 'stampede' : 'risorti';
+    if (this.stato.stampede) return !D.nemici[n.tipo].capo ? 'risorti' : R.nemiciOndata(this.stato).length > 2 ? 'stampedeTre' : 'stampede';
     const capi = primi.filter(x => D.nemici[x.tipo].capo).length;
     if (n.evocato && this.stato.tomba === R.PROVA) return 'traCapi';
     if (D.nemici[n.tipo].capo) return n.evocato ? 'richiamato' : capi > 1 ? 'coppia' : 'capo';

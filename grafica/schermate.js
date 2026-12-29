@@ -818,7 +818,7 @@ class Schermate extends Phaser.Scene {
       if (zona === D.stampede.dopo) this.avvisoStampede(f, p);
       this.regoleZona(f, p, zona);
       this.scegliTeam(f, p, zona);
-      if (da?.regione === zona && !this.seconda(zona)) f.colonne([true, false].map(capo => () => f.carta({ titolo: t('piano', { piano: capo ? da.piano : primo }), righe: [{ testo: capo ? t('buff', { numero: this.buffSalvati().length }) : t('senzaBuff'), piana: true }],
+      if (da?.regione === zona && !this.seconda(zona) && da.piano > primo) f.colonne([true, false].map(capo => () => f.carta({ titolo: t('piano', { piano: capo ? da.piano : primo }), righe: [{ testo: capo ? t('buff', { numero: this.buffSalvati().length }) : primo > 1 ? t('buff', { numero: R.buffMiniboss(progressi) }) : t('senzaBuff'), piana: true }],
         scelta: riparte === capo, azione: () => { this.dalGuardiano = capo; this.rifai(); } })), 90);
       f.colonne([() => (sotterranei ? this.bottinoZona(f, p, sotto) : this.dropZona(f, p, zona)), ...(this.manca() && !this.cacciati() ? [() => f.carta({ titolo: this.meta('mancaTitolo'), righe: [{ testo: this.meta('manca', { numero: this.manca() }), colore: C.testo }] })] : this.seconda(zona) ? [() => this.squadraSeconda(f, p)] : this.squadraDaVedere() ? [() => this.squadraZona(f, p)] : [])], 180);
     }, 'villaggio', { x: largo, y: 37, l: lato, a: alto - M.piede });
@@ -939,7 +939,8 @@ class Schermate extends Phaser.Scene {
     c.fondo.fillStyle(C.bordo); c.fondo.fillRect(0, F.alto - piede, F.largo, 1);
     c.bottone(Math.floor((F.largo - l) / 2), F.alto - piede + 6, l, piede - 12, tt('sfida'), () => p.sfida(id, this.seconda(id)), { vivo: true, tasto: 'entra' });
   }
-  riparte() { return this.dalGuardiano && !this.seconda(this.regioneScelta) && this.partita.progressi.ripartenza?.regione === this.regioneScelta; }
+  // Con una partenza sola non c'è da scegliere: persa la Stampede, il Giardino ricomincia comunque da lì
+  riparte() { const { progressi: q } = this.partita; return (this.dalGuardiano || (R.daMiniboss(q, this.regioneScelta) && q.ripartenza?.piano === R.pianoMiniboss)) && !this.seconda(this.regioneScelta) && this.partita.progressi.ripartenza?.regione === this.regioneScelta; }
   scegliZona(id) { if (id === this.regioneScelta) return; this.regioneScelta = id; this.dalGuardiano = true; this.regoleAperte = false; this.scorre = 0; this.rifai(); }
   // Senza gilda la porta sembra aperta come le altre, ma poi butta fuori: lo racconta il borgo
   cacciati() { return !this.partita.progressi.gilda && this.manca() > 0; }
@@ -977,15 +978,15 @@ class Schermate extends Phaser.Scene {
     if (!accanto) { pulsante(f.x, f.largo, 34); f.y += 40; }
   }
   conferma(f, chiave, valori, ritorno, azione, riempi = () => {}) {
-    this.pagina(this.v(chiave === 'azzera' || chiave === 'abbandona' ? chiave + 'Titolo' : chiave), () => {
+    this.pagina(this.v(chiave === 'azzera' || chiave === 'abbandona' ? chiave + 'Titolo' : chiave, valori), () => {
       f.paragrafo(chiave === 'abbandona' && valori.tomba ? this.partita.tOmbra(valori.tomba, 'abbandonaTesto', { capo: this.partita.nomeCapo(valori.tomba) }) : chiave === 'abbandona' && valori.ondata ? this.partita.t('ondate.abbandonaTesto', valori) : this.v(chiave + 'Testo', valori), ASPETTO.colori.testo);
       riempi();
-      f.fila([{ testo: this.v('annulla'), azione: () => this.vai(ritorno) }, { testo: this.v(chiave + 'Si'), pericolo: true, azione }], 40);
+      f.fila([{ testo: this.v('annulla'), azione: () => this.vai(ritorno) }, { testo: this.v(chiave + 'Si', valori), pericolo: true, azione }], 40);
     }, ritorno);
   }
   // I buff che aspettano al guardiano: con due squadre, quelli di tutte e due
   buffSalvati() { const { buff, buffGilda = [] } = this.partita.progressi.ripartenza; return [...buff, ...buffGilda]; }
-  daUno(f, p) { this.conferma(f, 'perdiBuff', { elenco: this.elencoBuff(this.buffSalvati()) }, 'torre', () => p.entra(false, this.regioneScelta)); }
+  daUno(f, p) { this.conferma(f, 'perdiBuff', { elenco: this.elencoBuff(this.buffSalvati()), piano: R.daMiniboss(p.progressi, this.regioneScelta) ? R.pianoMiniboss : 1 }, 'torre', () => p.entra(false, this.regioneScelta)); }
   abbandona(f, p) { this.conferma(f, 'abbandona', p.stato, 'villaggio', () => { if (p.stato.stampede) R.lasciaStampede(p.progressi); p.stato = null; p.salva(); this.vai('villaggio'); }); }
   azzera(f, p) {
     this.conferma(f, 'azzera', {}, 'menu', () => {
