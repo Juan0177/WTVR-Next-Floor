@@ -72,7 +72,7 @@ Una pagina per ognuno (`scheda.js`), divisa in tre parti con le loro tab sotto a
 
 - Il numero verde accanto a una statistica è quanto viene da gear, skill tree e tempra.
 - Toccando l'arma o l'armatura si apre l'elenco degli altri pezzi posseduti, con ciò che sale e ciò che scende. Su uno schermo alto le altre armi si vedono subito.
-- Le ulti sono caselle uguali, anche quelle bloccate e quelle in coppia. Toccarne una fa leggere che cosa fa, in un riquadro fermo; si sceglie col pulsante.
+- Le ulti sono caselle uguali, anche quelle bloccate e quelle in coppia. Quelle bloccate di John e Jane dicono il nodo dello skill tree che le apre, quanto costa e che cosa manca, e il pulsante ci porta. Toccarne una fa leggere che cosa fa, in un riquadro fermo; si sceglie col pulsante.
 - Tasti: 1, 2 e 3 cambiano parte, su e giù la ulti, Spazio la sceglie. Con il controller i due grilletti cambiano parte e la conferma sceglie.
 - Una parte nuova è una voce nell'elenco passato a `paginaParti`, un nome in `parti` dentro `testi.js` e un'icona in `parti` dentro `aspetto.js`.
 - Tra le abilità ci sono anche i tratti svegliati dalla strega e le sinergie con i compagni che si hanno.

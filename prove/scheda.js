@@ -45,7 +45,7 @@ function ognuna(S, caso, nomiSuoi = true) {
     const qui = `${caso} ${u}`, testo = inOrdine(S, qui), nome = S.partita.nomeMossa(u);
     if (nomiSuoi) assert.ok(S.corpo.scritte.some(q => q.t === nome), `${qui}: il nome è tagliato`);
     assert.ok(S.cornice.scritte.some(q => q.t === nome), qui);
-    const pulsante = S.cornice.pulsanti.find(q => q.t === S.s('scegliQuesta'));
+    const pulsante = S.cornice.pulsanti.find(q => [S.s('scegliQuesta'), S.s('alNodo')].includes(q.t));
     if (pulsante) for (const q of S.cornice.scritte) if (q.t !== pulsante.t && q.x + q.l > pulsante.x && q.x < pulsante.x + pulsante.l) assert.ok(q.y + 13 <= pulsante.y - 7 || q.y > pulsante.y, `${qui}: "${q.t}" finisce sotto al tasto`);
     assert.equal(!!pulsante, !!S.prendiUlti);
     assert.ok(testo.length);
@@ -131,6 +131,29 @@ test('ulti: guardarla non la cambia, il pulsante sì, e i tasti fanno lo stesso'
   assert.equal(R.propriaDi(pr, 'pietra'), 'scossa');
   S.ultiVista = 'santuario'; S.rifai();
   assert.equal(S.prendiUlti, null, 'quelle in coppia non si scelgono');
+});
+
+test('John e Jane: anche le ulti bloccate si vedono, e dicono dove si aprono', () => {
+  for (const lingua of lingue) {
+    const S = scheda(lingua, 640, 360, { pieno: false }), { cornice: c, partita: p } = S, pr = p.progressi, T = TESTI[lingua].grafica.scheda, nodi = Object.keys(DATI.nodi).filter(n => DATI.nodi[n].ulti);
+    const detto = () => scritto(c).replace(/\s+/g, ' '), guarda = n => { S.ultiVista = DATI.nodi[n].ulti; S.rifai(); return detto(); };
+    S.apriParte(2);
+    assert.deepEqual([...S.elencoUlti].sort(), [pr.ulti, ...nodi.map(n => DATI.nodi[n].ulti)].sort());
+    for (const n of nodi) {
+      const testo = guarda(n), { costo, regione } = DATI.nodi[n];
+      for (const frase of [p.t('grafica.scheda.nelNodo', { tab: p.t('rami.coppia'), costo }), p.t('grafica.scheda.primaZona', { regione: p.nomeRegione(regione) })]) assert.ok(testo.includes(frase), `${n}: "${frase}" in "${testo}"`);
+    }
+    assert.ok(guarda('apreTempesta').includes(T.alNodo) && !guarda('aprePromessa').includes(T.alNodo), 'il pulsante solo se nello skill tree il nodo si vede');
+    pr.completate.cripta = 1; pr.essenza = 1e4;
+    for (let prima = R.nodoPrecedente('apreTempesta'); prima; prima = R.nodoPrecedente(prima)) pr.nodi.push(prima);
+    assert.ok(guarda('apreTempesta').includes(T.nodoPronto));
+    const vai = []; S.vai = l => vai.push(l);
+    tocca(c, T.alNodo);
+    assert.deepEqual([vai, S.ramo, S.nodo], [['albero'], 'coppia', 'apreTempesta']);
+    assert.ok(R.sblocca(pr, 'apreTempesta'));
+    S.ramo = 'lei';
+    assert.ok(guarda('apreTempesta').includes(T.scegliQuesta), 'aperta, si sceglie');
+  }
 });
 
 test('le ulti insieme: si vedono con chi si conosce già, e quelle chiuse dicono quale zona manca', () => {
