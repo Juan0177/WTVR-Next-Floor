@@ -206,7 +206,9 @@ const SQUADRE = { due: [], tre: ['chierica'], 'C+R': ['chierica', 'pietra'], 'C+
                   'C+E': ['chierica', 'assassino'], 'R+E': ['pietra', 'assassino'], 'L+E': ['gladiatrice', 'assassino'], 'B+E': ['fuochista', 'assassino'],
                   'C+R+L': ['chierica', 'pietra', 'gladiatrice'], 'C+R+B': ['chierica', 'pietra', 'fuochista'], 'C+L+B': ['chierica', 'gladiatrice', 'fuochista'], 'R+L+B': ['pietra', 'gladiatrice', 'fuochista'],
                   'C+R+E': ['chierica', 'pietra', 'assassino'], 'C+L+E': ['chierica', 'gladiatrice', 'assassino'], 'C+B+E': ['chierica', 'fuochista', 'assassino'],
-                  'R+L+E': ['pietra', 'gladiatrice', 'assassino'], 'R+B+E': ['pietra', 'fuochista', 'assassino'], 'L+B+E': ['gladiatrice', 'fuochista', 'assassino'] };
+                  'R+L+E': ['pietra', 'gladiatrice', 'assassino'], 'R+B+E': ['pietra', 'fuochista', 'assassino'], 'L+B+E': ['gladiatrice', 'fuochista', 'assassino'],
+                  'C+R+L+B': ['chierica', 'pietra', 'gladiatrice', 'fuochista'], 'C+R+L+E': ['chierica', 'pietra', 'gladiatrice', 'assassino'], 'C+R+B+E': ['chierica', 'pietra', 'fuochista', 'assassino'],
+                  'C+L+B+E': ['chierica', 'gladiatrice', 'fuochista', 'assassino'], 'R+L+B+E': ['pietra', 'gladiatrice', 'fuochista', 'assassino'] };
 function conCompagni(p, squadra) {
   const q = JSON.parse(JSON.stringify(p));
   q.reclute = [...SQUADRE[squadra]];
@@ -312,6 +314,15 @@ const CASI = (R, regione = 'cripta') => ({
       'senza Sotterranei': progressi(R, 7, aperti('tribunale'), tutti(conArmi(7, 20, 10), ...comuni)),
       'tutto': progressi(R, 7, aperti('tribunale'), tutti(conArmi(7, 25, 12), ...comuni)),
       'tutto + tratti': progressi(R, 7, aperti('tribunale'), tutti(conArmi(7, 25, 12), temprati(3), sovra, conTratti(R, 3))),
+    };
+  },
+  // Nel cimitero, dopo il Giardino d'inverno. La torre di quella regione vuole due squadre: vedi simula-giardino.js
+  giardino: () => {
+    const nodi = metàNodi('giardino', 'granitoTriplo'), armi = p => { for (const id of NORMALE) if (DATI.gear[id].slot === 'arma') p.gear[id] = 8; }, skill = livello => R.massimoSkill(livello);
+    return {
+      'metà': progressi(R, 7, nodi, tutti(conArmi(8, 28, skill(28)), armi, temprati(3), conTratti(R, 1))),
+      'tutto': progressi(R, 8, aperti('giardino'), tutti(conArmi(8, 30, skill(30)), temprati(3), sovra, conTratti(R, 1))),
+      'tutto + tratti': progressi(R, 8, aperti('giardino'), tutti(conArmi(8, 30, skill(30)), temprati(3), sovra, conTratti(R, 3))),
     };
   },
 })[regione]();

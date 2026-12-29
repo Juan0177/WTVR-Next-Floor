@@ -98,7 +98,9 @@ class Partita {
   // seconda: va la squadra della gilda, che non tocca la run salvata al guardiano
   entra(daGuardiano, regione, seconda = false) {
     const seme = parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31);
-    this.stato = seconda ? R.iniziaSeconda(this.progressi, seme, regione) : R.iniziaRun(this.progressi, seme, daGuardiano, regione);
+    const nuovo = seconda ? R.iniziaSeconda(this.progressi, seme, regione) : R.iniziaRun(this.progressi, seme, daGuardiano, regione);
+    if (!nuovo) return;                       // lì non si può entrare
+    this.stato = nuovo;
     if (!this.scoperte.includes(this.stato.regione)) this.scoperte.push(this.stato.regione);
     this.salva();
     const zona = this.stato.regione;

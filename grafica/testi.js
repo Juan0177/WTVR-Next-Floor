@@ -222,7 +222,7 @@ TESTI.en.grafica = {
     giochi: 'A crate of toys. On top, a wooden sword.',
   },
   schieramento: { titolo: 'Floor {piano}, two halves', testo: 'One team per half. Fears: takes more damage. Resists: takes less. Touch a half to swap the teams.', poi: 'First half cleared. Now it\'s the turn of: {squadra}.',
-    stagioni: { estate: 'Summer', inverno: 'Winter' }, teme: 'Fears', resiste: 'Resists', superata: 'Cleared', scambia: 'Swap teams', entra: 'Go in', buff: 'Choosing now: {squadra}.', riposo: 'Resting now: {squadra}.' },
+    stagioni: { estate: 'Summer', inverno: 'Winter' }, teme: 'Fears', resiste: 'Resists', superata: 'Cleared', scambia: 'Swap teams', entra: 'Go in', mancaTitolo: 'Two teams needed', manca: 'Guild fighters still to hire: {numero}. The guild is in the village.', buff: 'Choosing now: {squadra}.', riposo: 'Resting now: {squadra}.' },
   quest: {
     dove: ['The captain? First the Champion, then the Colossus. With nobody healing.', 'The Champion is done. Now the Colossus, still with nobody healing.', 'There\'s a stranger by the tower, asking about you two.'],
     proposta: 'So? Three floors, only {lui} and {lei}. If you lose, you lose nothing and you can try again.', ancora: 'The bet still stands. Three floors, only {lui} and {lei}. Losing costs nothing.', accetta: 'We\'re in',
@@ -592,7 +592,7 @@ TESTI.it.grafica = {
     giochi: 'Una cassa di giocattoli. In cima c\'è una spada di legno.',
   },
   schieramento: { titolo: 'Piano {piano}, due metà', testo: 'Una squadra per metà. Teme: subisce più danni. Resiste: ne subisce meno. Toccate una metà per scambiare le squadre.', poi: 'Prima metà superata. Adesso tocca a: {squadra}.',
-    stagioni: { estate: 'Estate', inverno: 'Inverno' }, teme: 'Teme', resiste: 'Resiste', superata: 'Superata', scambia: 'Scambia le squadre', entra: 'Entrate', buff: 'Adesso sceglie: {squadra}.', riposo: 'Adesso riposa: {squadra}.' },
+    stagioni: { estate: 'Estate', inverno: 'Inverno' }, teme: 'Teme', resiste: 'Resiste', superata: 'Superata', scambia: 'Scambia le squadre', entra: 'Entrate', mancaTitolo: 'Servono due squadre', manca: 'Combattenti della gilda ancora da assumere: {numero}. La gilda è nel villaggio.', buff: 'Adesso sceglie: {squadra}.', riposo: 'Adesso riposa: {squadra}.' },
   quest: {
     dove: ['Il capitano? Prima la Campionessa, poi il Colosso. Senza nessuno che cura.', 'La Campionessa è fatta. Adesso il Colosso, sempre senza nessuno che cura.', 'Davanti alla torre c\'è uno sconosciuto che chiede di voi due.'],
     proposta: 'Allora? Tre piani, solo {lui} e {lei}. Se perdete non perdete niente, e potete riprovare.', ancora: 'La scommessa vale ancora. Tre piani, solo {lui} e {lei}. A perdere non si perde niente.', accetta: 'Ci stiamo',

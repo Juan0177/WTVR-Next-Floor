@@ -209,3 +209,10 @@ test('tracce, spore e gli altri stati della gilda si vedono sotto alle icone', (
   assert.ok(con({ corroso: 2 }).includes('corroso 2'));
   assert.deepEqual(nomi({ germogli: 2, tuono: 3, sovraccarico: 1 }, 'eroe'), ['germogli 2', 'tuono 3', 'sovraccarico 1']);
 });
+
+test('ogni risposta fuori turno ha il suo nome in tutte le lingue', () => {
+  const codice = require('fs').readFileSync(require('path').join(__dirname, '../prototipo/index.html'), 'utf8'), ids = new Set([...codice.matchAll(/risposta: '(\w+)'/g)].map(m => m[1]));
+  assert.ok(ids.has('tuono') && ids.size > 4);
+  const { TESTI } = require('./carica')();
+  for (const lingua of Object.keys(TESTI)) for (const id of ids) assert.ok(TESTI[lingua].risposte[id], `${lingua} ${id}`);
+});

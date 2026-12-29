@@ -13,7 +13,7 @@ function pagina(luogo, lingua = 'it', largo = 640, alto = 360, prepara = () => {
   const S = schermata(lingua, largo, alto, s => { Object.assign(s.corpo, { schede: [], scritte: [], pulsanti: [] }); s[luogo](s.corpo, s.partita); });
   const p = S.partita, pr = progressi(p.progressi);
   p.stato = R.iniziaRun(pr, seme, false, 'giardino');
-  Object.assign(p, { ripartiti: 0, piano() { this.ripartiti++; }, incassa: x => x });
+  Object.assign(p, { ripartiti: 0, piano() { this.ripartiti++; }, incassa: x => x, allineati: 0, allinea() { this.allineati++; } });
   S.vai = l => { S.andato = l; };
   prepara(p.stato);
   S.rifai();
@@ -77,5 +77,51 @@ for (const [largo, alto] of [[640, 360], [792, 360], [1280, 720], [360, 640], [4
         for (const k of corpo.scritte) if (k !== q && Math.abs(k.y - q.y) < 10) assert.ok(k.x + k.l <= q.x || q.x + q.l <= k.x, `${piano}: "${q.t}" e "${k.t}"`);
       }
     }
+  }
+});
+
+// --- La porta della torre ---
+const porta = (lingua, largo, alto, sistema = () => {}) => {
+  const S = schermata(lingua, largo, alto, s => { s.torre(s.corpo, s.partita); }), p = S.partita;
+  progressi(p.progressi); sistema(p.progressi, S);
+  const zone = [];
+  Object.assign(S, { quadro: { mostra: () => zone }, torreVista: { setViewport() {} }, regioneScelta: 'giardino', presenti: () => ['lui', 'lei'], vai(l) { S.andato = l; } });
+  Object.assign(p, { scoperte: Object.keys(DATI.regioni), scene: Object.keys(ASPETTO.introduzioni), entrate: 0, piano() { this.entrate++; } });
+  S.rifai();
+  return S;
+};
+for (const lingua of Object.keys(TESTI)) for (const [largo, alto] of [[640, 360], [360, 640]]) test(`senza la gilda al completo la porta dice quanti ne mancano e non si entra, ${largo}x${alto} ${lingua}`, () => {
+  for (const [quanti, gilda] of [[6, null], [1, SEI.slice(1)]]) {
+    const S = porta(lingua, largo, alto, p => { p.gilda = gilda; }), avviso = S.partita.t('grafica.schieramento.manca', { numero: quanti });
+    assert.ok(!avviso.includes('grafica.')); assert.ok(testi(S).join(' ').includes(avviso.split(' ').slice(0, 3).join(' ')), avviso);
+    assert.ok(S.cornice.pulsanti.at(-1).spento);
+    S.entraNellaTorre();
+    assert.equal(S.partita.entrate, 0); assert.equal(S.partita.stato, undefined);
+  }
+  const S = porta(lingua, largo, alto);
+  assert.ok(!S.cornice.pulsanti.at(-1).spento); S.entraNellaTorre(); assert.equal(S.partita.entrate, 1); assert.ok(S.partita.stato.schiera);
+});
+test('nel Giardino la gilda non va da sola, nemmeno se era stata scelta in un\'altra zona', () => {
+  const S = porta('it', 640, 360, (p, S) => { p.completate.giardino = 1; S.conGilda = true; });
+  assert.ok(!S.puoSeconda('giardino')); assert.ok(S.puoSeconda('arena')); assert.ok(!S.puoSeconda('ondate'));
+  S.entraNellaTorre();
+  assert.ok(S.partita.stato.schiera);
+});
+test('ripartendo dal guardiano si vedono i buff di tutte e due le squadre', () => {
+  const S = porta('it', 640, 360, p => { p.vinti.spaventapasseri = p.vinti.orso = 1; p.ripartenza = { regione: 'giardino', piano: 6, ulti: 'fuocoIncrociato', compagni: ['chierica'], buff: ['tempra'], buffGilda: ['incendio'], energia: 0, energie: {}, roundPrecedenti: 0 }; }), p = S.partita;
+  S.dalGuardiano = true; S.rifai();
+  assert.ok(testi(S).includes(p.t('grafica.zona.buff', { numero: 2 })));
+  S.corpo.ripulisci(8, 45, 624); S.squadraTorre(S.corpo, p);
+  for (const id of ['tempra', 'incendio']) assert.ok(testi(S).includes(p.t(`buff.${id}.nome`)), id);
+  let elenco = ''; S.conferma = (f, k, v) => { elenco = v.elenco; };
+  S.daUno(S.corpo, p);
+  for (const id of ['tempra', 'incendio']) assert.ok(elenco.includes(p.t(`buff.${id}.nome`)), id);
+});
+test('quando tocca all\'altra squadra si rifà anche il pannello', () => {
+  for (const [luogo, prepara] of [['buff', s => { s.fase = 'buff'; s.offerta = ['tempra', 'incendio', 'piuPunti']; for (const e of [...s.eroi, ...s.schiera.altra.eroi]) e.pvPrima = e.pv; }], ['riposo', s => { s.piano = 9; s.fase = 'riposo'; }]]) {
+    const S = pagina(luogo, 'it', 640, 360, prepara), p = S.partita;
+    p.allineati = 0;
+    S.corpo.tocchi.find(t => !t.parola).azione();
+    assert.equal(p.allineati, 1, luogo);
   }
 });

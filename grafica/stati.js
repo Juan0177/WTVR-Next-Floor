@@ -1,5 +1,7 @@
 /* STATI: che cosa ha addosso ognuno durante uno scontro. Lo leggono le targhette sotto ai nemici, quelle sopra ai personaggi e la legenda,
    così un'icona vuol dire la stessa cosa dappertutto. Icone e colori sono in ASPETTO.stati, le parole in grafica.legenda di TESTI. */
+// Alla seconda fase di solito ci si infuria; chi cambia stagione invece no: è solo l'altra stagione
+const furioso = u => !!u.faseDue && !Object.values(D.regioni).some(z => z.stagioni && z.capo === u.tipo);
 const Stati = {
   // [stato, numero accanto all'icona]. vista: tutti quelli in scena, per sapere se il boss ha ancora chi lo protegge
   nemico(u, vista) {
