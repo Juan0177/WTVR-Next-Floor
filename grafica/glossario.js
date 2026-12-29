@@ -49,12 +49,17 @@ const Glossario = {
     const { percento, energia, reati, serie, percentoAssolto } = R.valoriLeggi(R.inCorso(p.stato) ? p.stato : R.nuovaRun(0, p.progressi));
     return { percentoCondanna: percento, energiaCondanna: energia, massimoReati: reati, serieAssolta: serie, percentoAssolto };
   },
+  // Il Pozzo: la moneta, i colpi che attraversano, chi rallenta e chi scotta
+  delPozzo() {
+    const percento = x => Math.round(x * 100), { danno, massimo } = D.regioni.pozzo.moneta, { lento, scotta } = D.generali.debuff;
+    return { percentoDebito: percento(danno), massimoDebiti: massimo, percentoLento: percento(lento), percentoScotta: percento(scotta.parte), massimoScotta: percento(scotta.massimo), percentoPerfora: percento(D.azioniNemici.arpione.perfora) };
+  },
   // Tutti i numeri che una spiegazione può nominare
   valori(p) {
     const T = TESTI[p.lingua], G = D.generali, percento = x => Math.round(x * 100), { ulti } = R.inCorso(p.stato) ? p.stato : p.progressi;
     return { ...G, fuocoDanno: R.fuocoDanno(R.inCorso(p.stato) ? p.stato : R.nuovaRun(0, p.progressi)), fuoco: T.ulti.fuocoIncrociato.nome, ulti: T.ulti[ulti].nome, costoUlti: D.ulti[ulti].energia, guadagno: D.skill.fendente.guadagno,
         percentoBenedetto: percento(D.skill.benedizione.benedice), moltMarchiato: D.skill.affondo.moltMarchiato, usiAgguato: D.skill.agguato.apposta, percentoIntesa: percento(G.intesaDanno), percentoUlti: percento(G.intesaUlti), percentoCritico: percento(G.critProbabilita), percentoCalore: percento(G.caloreDanno), raffredda: D.skill.frecciaGelida.raffredda,
-        ...this.delTribunale(p),
+        ...this.delTribunale(p), ...this.delPozzo(),
         percentoTenacia: percento(1 - G.tenacia.resta), percentoMorale: percento(G.morale.danno), massimoCerone: G.cerone.massimo, percentoCerone: percento(G.cerone.parte), curaCerone: G.cerone.cura, percentoContro: percento(G.contrattacco.blocco), ...this.braci(p), ...this.parata(p), massimoFavore: G.favore.massimo, percentoFavore: percento(G.favore.danno), percentoFavoreNemici: percento(G.favore.nemici), puntiOvazione: G.favore.ovazione.punti, energiaOvazione: G.favore.ovazione.energia, turniSfida: D.azioniNemici.sfida.turni, percentoVetro: percento(G.corazza.subiti), percentoSchegge: percento(G.corazza.rimbalzo), moltEsposto: G.corazza.esposto, percentoSotto: percento(G.rinascita.sotto), percentoFino: percento(G.rinascita.a), percentoMaledetto: R.valoriTratto('pattoSangue').difesa, percentoSchiena: percento(1 - D.ulti.schiena.parte), turniMaledetto: D.tratti.pattoSangue.turni };
   },
   minuscola(frase) { return frase[0].toLowerCase() + frase.slice(1).replace(/\.$/, ''); },
