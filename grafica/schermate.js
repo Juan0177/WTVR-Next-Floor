@@ -648,7 +648,7 @@ class Schermate extends Phaser.Scene {
     if (!rami.includes(this.ramo)) this.ramo = rami[0];
     const nodi = R.nodiVisibili(pr, this.ramo);
     if (!nodi.includes(this.nodo)) this.nodo = nodi.find(id => R.sbloccabile(pr, id)) || nodi.find(id => !pr.nodi.includes(id)) || nodi.at(-1);
-    const { sotto, lato } = ASPETTO.albero, tab = 41 + this.altoTab(), largo = verticale ? F.largo : F.largo - lato, riga = 34;
+    const { sotto, lato, riga } = ASPETTO.albero, tab = 41 + this.altoTab(), largo = verticale ? F.largo : F.largo - lato;
     const avviso = pr.rimborso > 0 ? c.aCapo(this.v('rimborsato', { essenza: pr.rimborso }), largo - 16) : [], cima = tab + (avviso.length ? avviso.length * 14 + 8 : 0);
     const area = { x: 0, y: cima, l: largo, a: F.alto - cima - (verticale ? sotto + riga : 0) };
     this.pagina(this.v('albero'), () => {
@@ -660,9 +660,23 @@ class Schermate extends Phaser.Scene {
       Object.assign(c, verticale ? { x: 8, y: F.alto - sotto + 6, largo: F.largo - 16 } : { x: F.largo - lato + 4, y: tab + 8, largo: lato - 12 });
       const { x, largo: l } = c, y = verticale ? F.alto - sotto - riga + 4 : F.alto - riga - 6;
       this.spiegaNodo(c, this.nodo);
-      if (pr.nodi.length) c.bottone(x, y, l, riga, this.v('rimborsa', { essenza: R.valoreNodi(pr) }), () => { R.rimborsa(pr); p.salva(); this.rifai(); });
-      else c.aCapo(this.v('rimborsaTesto'), l).forEach((r, i) => c.centrata(x, y + 6 + i * 14, l, r, C.tenue));
+      this.pulsantiRamo(c, verticale ? [[x, y, 114], [x + 118, y, 118], [x + 240, y, l - 240]] : [[x, y - riga - 4, l], [x, y, 138], [x + 140, y, l - 140]]);
     }, 'villaggio', area);
+  }
+  // Prende tutto ciò che si può nel ramo aperto, o rimborsa solo quello, o tutti. posti: [x, y, largo] dei tre pulsanti
+  pulsantiRamo(c, posti) {
+    const { partita: p, ramo } = this, pr = p.progressi, { riga } = ASPETTO.albero, chi = p.t('rami.' + ramo), costo = R.costoNodi(R.sbloccabili(pr, ramo)), fai = f => () => { f(); p.salva(); this.rifai(); };
+    const pulsante = ([x, y, l], testo, essenza, azione, come) => {   // il testo più lungo che ci sta; senza essenza da spostare è spento
+      const prove = (essenza ? ['', 'Medio', 'Corto'] : ['Corto']).map(quale => this.v(testo + quale, { chi, essenza })).concat(testo === 'rimborsa' ? [] : this.v(testo + 'Solo'));
+      c.bottone(x, y, l, riga, prove.find(t => c.larga(t) <= l - 6) || prove.at(-1), azione, { ...come, spento: !essenza });
+    };
+    pulsante(posti[0], 'maxa', costo, fai(() => { if (R.sbloccaRamo(pr, ramo)) Effetti.fai('sblocca'); }), { vivo: costo > 0 });
+    if (pr.nodi.length) {
+      pulsante(posti[1], 'rimborsaRamo', R.valoreNodi(pr, ramo), fai(() => R.rimborsa(pr, ramo)));
+      return pulsante(posti[2], 'rimborsa', R.valoreNodi(pr), fai(() => R.rimborsa(pr)));
+    }
+    const [x, y] = posti[1], l = posti[2][0] + posti[2][2] - x;
+    c.aCapo(this.v('rimborsaTesto'), l).forEach((r, i) => c.centrata(x, y + 6 + i * 14, l, r, ASPETTO.colori.tenue));
   }
   // Le tab dei personaggi, una per ramo. aperta: quale si vede. pronta(ramo): mette il quadretto, del colore di segno. viene(ramo): è in squadra, e si vede verde. scegli(ramo): al tocco.
   // Stanno in cima allo schermo; se c'è f vanno invece in mezzo al contenuto di quel foglio, e aprirne una non fa tornare in cima.
@@ -790,9 +804,12 @@ class Schermate extends Phaser.Scene {
     const { partita: p } = this, pr = p.progressi, { costo, regione } = D.nodi[id], prima = R.nodoPrecedente(id), fatta = pr.nodi.includes(id), chiuso = prima && !pr.nodi.includes(prima), manca = costo - pr.essenza, pronto = R.sbloccabile(pr, id);
     f.carta({ titolo: p.t(`nodi.${id}.nome`), mosse: true, righe: [regione ? this.v('nodoZona', { regione: p.nomeRegione(regione) }) : this.v('nodoSempre'), { testo: p.t(`nodi.${id}.testo`, R.valoriNodo(id)), colore: ASPETTO.colori.testo }], icona: this.iconaNodo(id), fatta, spenta: !fatta && !pronto,
       stato: fatta ? this.v('sbloccato') : !R.nodoAperto(pr, id) ? this.v('richiedeRegione', { regione: p.nomeRegione(regione) }) : chiuso ? this.v('richiede', { nodo: p.t(`nodi.${prima}.nome`) }) : manca > 0 ? this.v('mancaEssenza', { costo, manca }) : '' });
-    if (pronto) f.bottone(f.x, f.y, f.largo, 36, this.v('sblocca', { costo }), () => this.sbloccaNodo(id), { vivo: true, icona: 'essenza' });
+    if (pronto) f.bottone(f.x, f.y, f.largo, 36, this.v('sblocca', { costo }), () => this.sbloccaNodo(id), { vivo: true, icona: 'essenza', tasto: 'sblocca' });
   }
-  sbloccaNodo(id) { if (R.sblocca(this.partita.progressi, id)) { Effetti.fai('sblocca'); this.partita.salva(); this.rifai(); } }
+  sbloccaNodo(id) {
+    if (!R.sblocca(this.partita.progressi, id)) return Effetti.fai('no');
+    Effetti.fai('sblocca'); this.partita.salva(); this.rifai();
+  }
 
   // Un campo vero del browser, messo sopra al disegno: così sul telefono si apre la tastiera. fermo: sta nella parte che non scorre
   scrivi({ x, y, l, a, fermo }, valore, predefinito, fatto) {

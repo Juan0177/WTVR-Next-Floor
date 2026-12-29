@@ -334,3 +334,33 @@ test('forza di una zona: moltiplica vita e danni di ogni nemico della torre, e l
   const [a, b] = [piana, forte].map(D => creaRegole(D)).map(Q => Q.nuovaRun(5, p(Q.nuoviProgressi()), false, 'arena').nemici);
   a.forEach((n, i) => { assert.ok(Math.abs(b[i].pvMax - 2 * n.pvMax) <= 1); assert.ok(Math.abs(b[i].attacco - 3 * n.attacco) < 1e-6); });
 });
+
+test('maxare un ramo: solo quel ramo, mai più essenza di quella che c\'è, solo le zone finite', () => {
+  const costo = ids => ids.reduce((t, id) => t + N[id].costo, 0), rami = R.rami(progressi());
+  for (const ramo of rami) for (const essenza of [0, 1, 40, 300, 9999]) for (const finite of [0, 2, 99]) {
+    const p = Object.assign(progressi(), { essenza });
+    Object.keys(p.completate).forEach((r, i) => { p.completate[r] = i < finite ? 1 : 0; });
+    const previsti = R.sbloccabili(p, ramo);
+    assert.deepEqual([p.nodi, p.essenza], [[], essenza], 'guardare non compra');
+    assert.equal(R.sbloccaRamo(p, ramo), previsti.length > 0);
+    assert.deepEqual(p.nodi, previsti);
+    assert.equal(new Set(p.nodi).size, p.nodi.length);
+    assert.equal(p.essenza, essenza - costo(p.nodi));
+    assert.ok(p.essenza >= 0 && p.nodi.every((id, i) => N[id].ramo === ramo && R.nodoAperto(p, id) && (!N[id].dopo || p.nodi.indexOf(N[id].dopo) < i && p.nodi.includes(N[id].dopo))));
+    assert.ok(!R.ramo(ramo).some(id => R.sbloccabile(p, id)), 'non resta niente da prendere');
+    if (essenza === 9999) assert.deepEqual([...p.nodi].sort(), R.ramo(ramo).filter(id => R.nodoAperto(p, id)).sort());
+  }
+});
+test('rimborsare un ramo: tornano solo i suoi nodi, e la ulti scelta resta se il suo nodo resta', () => {
+  const p = Object.assign(progressi(), { essenza: 99999 });
+  for (const ramo of R.rami(p)) R.sbloccaRamo(p, ramo);
+  const ulti = R.ultiAperte(p).at(-1), tutti = p.nodi.length, avanza = p.essenza, suoi = R.valoreNodi(p, 'lei');
+  assert.ok(R.scegliUlti(p, ulti) && ulti !== 'fuocoIncrociato');
+  R.rimborsa(p, 'lei');
+  assert.deepEqual([p.nodi.length, p.essenza, p.ulti], [tutti - R.ramo('lei').length, avanza + suoi, ulti]);
+  assert.ok(!p.nodi.some(id => N[id].ramo === 'lei'));
+  R.rimborsa(p, 'coppia');
+  assert.equal(p.ulti, 'fuocoIncrociato');
+  R.rimborsa(p);
+  assert.deepEqual([p.nodi, p.essenza], [[], 99999]);
+});

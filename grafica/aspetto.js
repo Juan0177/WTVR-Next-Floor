@@ -668,10 +668,10 @@ const ASPETTO = {
   scheda: { lato: 184, palco: 122, terra: 22, piedi: 110, riga: 24, icone: { vita: 'cura', attacco: 'mischia', velocita: 'turno', critico: 'marchio', dannoCritico: 'carica' } },
 
   // Lo skill tree è un ventaglio di archi, uno per anello: il primo in basso, al centro. tab: altezza delle tab, anche nel negozio e dalla strega, larghezza minima di una in verticale e delle frecce ai lati;
-  // sotto e lato: spazio per la spiegazione del nodo, in verticale e in orizzontale; raggi: del cerchio di un nodo grande e di uno piccolo, dal più comodo al più stretto; vicini: spazio che resta tra due cerchi;
+  // sotto e lato: spazio per la spiegazione del nodo, in verticale e in orizzontale; riga: altezza dei pulsanti che maxano e rimborsano; raggi: del cerchio di un nodo grande e di uno piccolo, dal più comodo al più stretto; vicini: spazio che resta tra due cerchi;
   // margine: dai bordi; anelli: quanti se ne contano almeno, così all'inizio i nodi non sono lontanissimi; angoli: metà apertura del ventaglio, in gradi, la più larga e la più stretta; stira: quanto si può allungare in altezza;
   // primo: a che punto del raggio sta il primo anello; tocco: quanto lontano dal centro di un nodo vale ancora un tocco; linea: il colore degli archi appena accennati; zoom: fin dove si ingrandisce, e quanto a ogni tocco di pulsante; statistiche e icone: l'icona dei nodi di sole statistiche e quella di ogni altro nodo
-  albero: { tab: { verticale: 50, orizzontale: 32, minima: 36, freccia: 34 }, sotto: 146, lato: 256,
+  albero: { tab: { verticale: 50, orizzontale: 32, minima: 36, freccia: 34 }, sotto: 146, lato: 256, riga: 34,
     raggi: [[18, 12], [16, 11], [14, 10], [12, 9]], vicini: 5, margine: 6, anelli: 4, angoli: [78, 38], stira: [0.75, 2.4], primo: [0.3, 0.36, 0.42, 0.24], tocco: 24, linea: 0x363c5a, zoom: { massimo: 3, passo: 1.5 },
     statistiche: { attacco: 'mischia', vita: 'cura', critico: 'stella', dannoCritico: 'carica', cure: 'benedizione' }, icone: {
     affondoLetale: 'mischia', guardiaDoppia: 'scudo', spazzataDoppia: 'mischia',
