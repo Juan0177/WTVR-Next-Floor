@@ -90,18 +90,19 @@ function controlla(S, caso) {
   assert.ok(!/undefined|NaN|\{\w+\}|sede\.|prossime\.|grafica\./.test(scritte(S)), scritte(S));
 }
 for (const lingua of LINGUE) for (const [largo, alto] of FORMATI) test(`pagine della squadra dentro lo schermo, ${largo}x${alto} ${lingua}`, () => {
-  for (const [luogo, prepara] of [['squadraGilda'], ['squadraTorre'], ['gilda', S => { S.ramo = 'vera'; }], ['torre'], ['torre', S => { S.regioneScelta = 'arena'; }], ['torre', S => { S.regioneScelta = PROSSIMA; }], ['tomba', S => { S.tombaScelta = 're'; }], ['squadraGilda', S => { S.partita.riserve = SEI.slice(1); S.ramo = SEI[0]; }]])
+  for (const [luogo, prepara] of [['squadraGilda'], ['squadraTorre'], ['gilda', S => { S.ramo = 'vera'; }], ['torre'], ['torre', S => { S.regioneScelta = 'arena'; }], ['torre', S => { S.regioneScelta = PROSSIMA; }], ['tomba', S => { S.tombaScelta = 're'; }], ['squadraGilda', S => { S.partita.riserve = SEI.slice(1); }]])
     controlla(pagine(lingua, largo, alto, luogo, prepara), luogo);
 });
 test('chi si lascia nella sede non viene, uno resta sempre, e la scelta si ritrova', () => {
-  const S = pagine('it', 640, 360, 'squadraGilda', S => { S.ramo = 'vera'; }), p = S.partita, t = (k, id) => p.t('grafica.squadra.' + k, { chi: p.nomeEroe(id) });
-  premi(S, t('lascia', 'vera'));
+  const S = pagine('it', 640, 360, 'squadraGilda'), p = S.partita, t = (k, id) => p.t('grafica.squadra.' + k, { chi: p.nomeEroe(id) }), guarda = id => S.corpo.tocchi.find(t => t.elenco?.[1] === id).azione();
+  S.chiVisto = 'vera'; S.rifai();
+  premi(S, t('lasciaSede', 'vera'));
   assert.deepEqual(p.squadraGilda, SEI.slice(1));
   premi(S, t('porta', 'vera'));
   assert.deepEqual(p.squadraGilda, SEI);
-  for (const id of SEI.slice(0, -1)) { S.ramo = id; S.rifai(); premi(S, t('lascia', id)); }
-  S.ramo = SEI.at(-1); S.rifai();
-  assert.ok(S.corpo.pulsanti.find(b => b.t === t('lascia', SEI.at(-1))).spento);
+  for (const id of SEI.slice(0, -1)) { if (S.chiVisto !== id) guarda(id); premi(S, t('lasciaSede', id)); }
+  guarda(SEI.at(-1));
+  assert.ok(!S.cornice.pulsanti.some(b => b.t === t('lasciaSede', SEI.at(-1)))); assert.ok(scritte(S).includes(TESTI.it.sede.almenoUno.split(' ')[0]));
   assert.deepEqual(p.squadraGilda, SEI.slice(-1), 'l\'ultimo resta');
   const letto = R.leggiSalvataggio(p.testoSalvataggio()), altra = pagine('it', 640, 360, 'squadraGilda').partita;
   altra.vesti = () => {};

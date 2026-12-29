@@ -71,40 +71,6 @@ test('camerino: una tab per chi è nella run, dentro alla finestra, e l\'effetto
   }
 });
 
-// Chi viene nella torre: con le regole vere, toccando dove si vede il pulsante
-for (const [spazio, largo, alto] of [[212, 360, 640], [264, 412, 915], [344, 360, 640], [400, 640, 360], [546, 851, 424]]) for (const lingua of lingue)
-  for (const [caso, nomi] of [['nomi di sempre', {}], ['nomi larghi', larghi]]) for (const grande of [0, 1]) test(`compagni in ${spazio} px ${lingua}, ${caso}, squadra ${grande ? 'grande' : 'di quattro'}`, () => {
-    const S = schermata(lingua, largo, alto, S => S.scegliCompagni(S.corpo, S.partita), nomi), { corpo: f, partita: p } = S, pr = p.progressi, foto = () => JSON.stringify(pr);
-    Object.assign(pr, { reclute: [...reclute] });
-    pr.completate[DATI.generali.squadraGrande.dopo] = grande;
-    f.spazio = spazio;
-    const posti = R.postiCompagni(pr), viene = id => R.squadra(pr).includes(id), dice = (k, id) => p.t('grafica.squadra.' + k, { chi: p.nomeEroe(id) });
-    const pulsante = () => f.pulsanti.find(q => ['porta', 'lascia'].some(k => q.t === dice(k, S.ramo))), premi = () => { const { x, y, l, a } = pulsante(); f.tocca(x + l / 2, y + a / 2)?.azione(); }, apri = id => { S.ramo = id; S.rifai(); };
-    const guarda = id => {
-      const q = pulsante(), riquadro = { x: 8, y: 0, l: spazio, a: 1e4 }, chiuso = !viene(id) && R.squadraPiena(pr), fila = f.schede.filter(r => r.a === 26 && r.l === 26), scritta = f.scritte.find(r => r.t && q.t.startsWith(r.t) && r.y >= q.y && r.y < q.y + q.a);
-      assert.equal(q.t, dice(viene(id) ? 'lascia' : 'porta', id));
-      assert.equal(q.spento, chiuso);
-      assert.equal(f.scritte.map(r => r.t).join(' ').includes(p.t('grafica.squadra.piena')), chiuso);
-      assert.equal(fila.length, posti + 2);
-      for (const r of [...f.schede, ...f.scritte]) assert.ok(dentro(r, riquadro), `${r.t ?? 'un riquadro'} va da ${r.x} a ${r.x + r.l} su ${8 + spazio}`);
-      assert.ok(scritta && dentro(scritta, q), `"${q.t}" esce dal pulsante`);
-      if (nomi !== larghi) assert.equal(scritta.t, q.t);   // si accorciano solo i nomi più larghi
-      controlla(S, f, 8, 8 + spazio, f.tocchi.find(t => t.a === S.altoTab()).y);
-    };
-    S.rifai();
-    for (const id of reclute.slice(0, posti)) { apri(id); guarda(id); premi(); assert.ok(viene(id), `${id} non viene`); guarda(id); }
-    assert.ok(R.squadraPiena(pr) && p.salvati === posti);
-    const prima = foto();
-    for (const id of reclute) { apri(id); guarda(id); if (!viene(id)) premi(); assert.equal(foto(), prima); }
-    assert.equal(p.salvati, posti);
-    const [via, entra] = [reclute[0], reclute.at(-1)];
-    apri(via); premi();
-    assert.ok(!viene(via) && pr[DATI.personaggi[via].ruolo] === null);
-    for (const id of reclute) { apri(id); guarda(id); }
-    premi();
-    assert.ok(viene(entra) && !viene(via) && R.squadraPiena(pr) && p.salvati === posti + 2);
-  });
-
 test('tasti: Q, E e le frecce cambiano tab, ma non mentre si scrive un nome o si legge una spiegazione', () => {
   const S = schermata('it', 640, 360, S => S.disegnaTab(eroi, S.altoTab(), { aperta: S.aperta, scegli: r => { S.aperta = r; } })), batti = (key, altro) => S.tastoTab({ key, ...altro });
   S.aperta = eroi[2];

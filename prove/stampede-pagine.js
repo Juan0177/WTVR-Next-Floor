@@ -43,55 +43,58 @@ function gioca(s, vince) {
 
 // --- Le squadre ---
 const squadre = S => R.squadreProposte(S.partita.progressi), fuoriDa = S => R.perStampede(S.partita.progressi).filter(id => !squadre(S).flat().includes(id));
-// Si tocca il ritratto, come farebbe un dito
-const tocca = (S, id) => { const q = S.corpo.facce.find(x => x.tipo === id), t = S.corpo.tocca(q.x + 10, q.y + 10); assert.ok(t, id); t.azione(); };
-
-test('alla fossa ci sono tutti e tredici, sei per squadra e uno fuori, e niente esce o si copre, chiunque si tocchi', () => ovunque((lingua, formato, caso) => {
-  const S = pagina('stampede', lingua, formato), ci = R.perStampede(S.partita.progressi), chi = S.corpo.facce.map(q => q.tipo);
-  assert.equal(ci.length, 13); assert.deepEqual(squadre(S).map(l => l.length), [T.quanti, T.quanti]);
-  assert.deepEqual(chi, [...squadre(S).flat(), ...fuoriDa(S)], caso); assert.equal(fuoriDa(S).length, 1);
-  for (const id of ci) assert.ok(S.corpo.scritte.some(q => q.t === S.partita.nomeEroe(id)), `${caso}: ${id} ha il nome intero`);
-  for (const t of [S.st('squadra', { numero: 1 }), S.st('squadra', { numero: 2 }), S.st('fuori'), S.st('testo'), S.st('forma', { numero: 6 })]) legge(S, t);
-  assert.ok(bottone(S, S.st('sfida')) && !bottone(S, S.st('sfida')).ferma); assert.ok(S.cornice.scritte.some(q => q.t === S.st('sfida')), 'il pulsante si legge intero');
-  controlla(S, caso);
-  for (const id of ci) { S.daScambiare = id; S.rifai(); controlla(S, `${caso} con ${id}`); legge(S, S.st('scambia', { chi: S.partita.nomeEroe(id) })); }
-}));
-test('con i nomi più lunghi che si possono scegliere i ritratti restano al loro posto e i nomi non si toccano', () => ovunque((lingua, formato, caso) => {
-  for (const nomi of LUNGHI) for (const scelto of [null, 'lui', 'juan']) {
-    const S = pagina('stampede', lingua, formato, { nomi, prepara: (p, S) => { S.daScambiare = scelto; } });
-    controlla(S, `${caso} ${nomi.lui}`);
-    assert.ok(S.corpo.scritte.filter(q => q.t.length > 2 && nomi.lui.startsWith(q.t)).length >= 13, `${caso}: di ogni nome si legge almeno l'inizio`);
+test('alla fossa si vedono le due squadre da sei, quante combinazioni hanno, e niente esce o si copre', () => ovunque((lingua, formato, caso) => {
+  for (const nomi of [undefined, ...LUNGHI]) {
+    const S = pagina('stampede', lingua, formato, { nomi });
+    assert.deepEqual(squadre(S).map(l => l.length), [T.quanti, T.quanti]);
+    assert.deepEqual(S.corpo.facce.map(q => q.tipo), squadre(S).flat(), caso);
+    for (const t of [S.st('squadra', { numero: 1 }), S.st('squadra', { numero: 2 }), S.st('testo'), S.st('forma', { numero: 6 })]) legge(S, t);
+    for (const l of squadre(S)) legge(S, S.sq('attive', { numero: R.combinazioni(S.partita.progressi, l, R.perStampede(S.partita.progressi)).filter(k => k.attiva).length }));
+    assert.ok(bottone(S, S.st('sfida')) && !bottone(S, S.st('sfida')).ferma); assert.ok(S.cornice.scritte.some(q => q.t === S.st('sfida')), 'il pulsante si legge intero');
+    controlla(S, caso);
   }
 }));
-test('toccandone due si scambiano: tra le squadre e con chi resta fuori, e la scelta si salva', () => {
-  const S = pagina('stampede'), p = S.partita, [[a], [b]] = squadre(S), [c] = fuoriDa(S);
-  tocca(S, a); assert.equal(S.daScambiare, a); assert.equal(p.salvati, 0);
-  tocca(S, b); assert.equal(S.daScambiare, null); assert.equal(p.salvati, 1);
+// Nella pagina delle squadre: si guarda uno, si preme "Scambia" e si tocca con chi
+const tocca = (S, id) => { const t = S.corpo.tocchi.find(t => t.elenco?.[1] === id); if (t) t.azione(); return !!t; };
+const scambia = (S, a, b) => { tocca(S, a); premi(S, S.sq('scambia')); assert.equal(S.daScambiare, a); return tocca(S, b); };
+test('dalla fossa si aprono le squadre: ci sono tutti e tredici, uno fuori', () => {
+  const S = pagina('stampede');
+  S.corpo.tocchi.find(t => !t.parola && !t.bottone).azione();
+  assert.equal(S.luogo, 'squadraStampede'); assert.equal(fuoriDa(S).length, 1);
+  assert.deepEqual(S.corpo.tocchi.filter(t => t.elenco).map(t => t.elenco[1]), [...squadre(S).flat(), ...fuoriDa(S)]);
+});
+test('due si scambiano: tra le squadre e con chi resta fuori, e la scelta si salva', () => {
+  const S = pagina('squadraStampede'), p = S.partita, [[a], [b]] = squadre(S), [c] = fuoriDa(S);
+  scambia(S, a, b);
+  assert.equal(S.daScambiare, null); assert.equal(p.salvati, 1);
   assert.ok(squadre(S)[0].includes(b) && squadre(S)[1].includes(a));
-  tocca(S, a); tocca(S, c);                   // prima chi è in squadra
+  scambia(S, a, c);                           // prima chi è in squadra
   assert.ok(squadre(S)[1].includes(c)); assert.deepEqual(fuoriDa(S), [a]);
-  tocca(S, a); tocca(S, b);                   // e prima chi è fuori
+  scambia(S, a, b);                           // e prima chi è fuori
   assert.ok(squadre(S)[0].includes(a)); assert.deepEqual(fuoriDa(S), [b]);
   assert.deepEqual(R.leggiSalvataggio(R.scriviSalvataggio(p.progressi)).progressi.stampede.squadre, squadre(S));
 });
-test('nella stessa squadra cambia solo chi è scelto, e ritoccandolo non è più scelto nessuno', () => {
-  const S = pagina('stampede'), prima = squadre(S), [a, b] = prima[0];
-  tocca(S, a); tocca(S, b);
-  assert.equal(S.daScambiare, b); assert.deepEqual(squadre(S), prima);
-  tocca(S, b);
-  assert.equal(S.daScambiare, null); assert.deepEqual(squadre(S), prima); assert.equal(S.partita.salvati, 0);
+test('non ci si scambia con chi è già nella stessa squadra, e annullando non cambia niente', () => {
+  const S = pagina('squadraStampede'), prima = squadre(S), [a, b] = prima[0];
+  assert.ok(!scambia(S, a, b)); assert.equal(S.daScambiare, a);
+  S.indietro(); assert.equal(S.daScambiare, null); assert.equal(S.luogo, 'squadraStampede');
+  assert.deepEqual(squadre(S), prima); assert.equal(S.partita.salvati, 0);
 });
-test('comunque si tocchi, le squadre restano due da sei e si può sempre partire', () => {
-  const S = pagina('stampede', 'it', [360, 640]), { partita: p } = S, ci = R.perStampede(p.progressi);
+test('comunque si scambi, le squadre restano due da sei e si può sempre partire', () => {
+  const S = pagina('squadraStampede', 'it', [360, 640]), { partita: p } = S, ci = R.perStampede(p.progressi);
+  let cambi = 0;
   for (let i = 0, x = 7; i < 200; i++) {
     x = (x * 1103515245 + 12345) % 2 ** 31;
+    if (i % 2 && !S.daScambiare) premi(S, S.sq('scambia'));
     tocca(S, ci[(x >> 8) % ci.length]);
+    if (p.salvati > cambi) cambi = p.salvati;
     assert.ok(R.squadreValide(p.progressi, squadre(S)), `tocco ${i}`);
-    assert.deepEqual(S.corpo.facce.slice(0, 12).map(q => q.tipo), squadre(S).flat(), 'si vede quello che si è scelto');
+    assert.deepEqual(S.corpo.tocchi.filter(t => t.elenco).map(t => t.elenco[1]).filter(id => squadre(S).flat().includes(id)).length > 5, true);
   }
+  assert.ok(cambi > 30, `scambi: ${cambi}`);
   const due = squadre(S).map(l => [...l].sort());
-  S.daScambiare = 'lui'; S.rifai(); premi(S, S.st('sfida'));
-  assert.deepEqual(p.fatto, ['piano']); assert.equal(S.daScambiare, null);
+  S.vai('stampede'); premi(S, S.st('sfida'));
+  assert.deepEqual(p.fatto, ['piano']);
   assert.deepEqual([p.stato.eroi, p.stato.stampede.altra.eroi].map(l => l.map(e => e.id).sort()), due);
 });
 test('dopo una sconfitta, o se manca qualcuno, la pagina dice perché e il pulsante è spento', () => ovunque((lingua, formato, caso) => {

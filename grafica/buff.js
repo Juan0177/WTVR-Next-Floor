@@ -10,7 +10,7 @@ Object.assign(Schermate.prototype, {
       const disegna = stretta => {            // stretta: con meno spazio e un solo buff combinato per carta, quando altrimenti si dovrebbe scorrere
         f.titolo(stato.stampede ? this.st('offre') : R.pianoAttuale(stato).raro ? p.t('ui.guardianoVinto') : p.t('ui.pianoSuperato', { piano: stato.piano }));
         this.chiSceglie(f, p, 'buff');
-        if (stato.stampede) f.paragrafo(this.st('perScontro', { squadra: this.squadraStampede(p) }), C.testo, true);
+        if (stato.stampede) f.paragrafo(this.st('perScontro', { squadra: this.nomeSquadraStampede(p) }), C.testo, true);
         if (stato.trovati) f.paragrafo(p.t('materiali.primaVolta', stato.trovati), C.oro, true);
         if (stato.saliti.length) f.paragrafo(p.testoSaliti(stato.saliti), C.oro, true);
         f.y += stretta ? 1 : 4;               // sul bordo delle carte c'è il numero da premere

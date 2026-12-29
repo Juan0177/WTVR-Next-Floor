@@ -40,7 +40,7 @@ Si cammina con la croce sullo schermo, toccando il punto in cui si vuole andare,
 
 - Negozio: la casa rossa, parlando con il mercante (`negozio.js`). Una tab per ogni personaggio nel party; il quadretto dorato su una tab dice che c'è qualcosa che si può comprare subito. Armi e armature sono separate, in caselle tutte uguali: disegno, nome, livello e prezzo, d'oro se bastano i soldi; la cornice verde attorno al disegno dice che il pezzo è indossato. Toccare una casella la sceglie e basta: il riquadro fermo, di lato o in basso, mostra il personaggio che la prova, che cosa cambia rispetto a ciò che indossa, e i pulsanti per comprarla (Spazio) e indossarla (R, o X sul controller). Freccia su e giù cambiano pezzo. In fondo, i pezzi unici non ancora trovati delle zone aperte sono sagome grigie con "???", come il sesto della gilda: si legge solo quale boss può lasciarli. I disegni vengono dagli strati di `gear` (`Vestiti.vetrina` e `Vestiti.prova`): un pezzo nuovo non vuole altro. Misure in `negozio`, dentro `aspetto.js`.
 - Skill tree: il grande albero. Una tab per ogni personaggio nel party e una per le skill combinate di John e Jane; il quadretto viola su una tab dice che c'è un nodo da sbloccare. Si ingrandisce fino a tre volte con la rotella, due dita, i pulsanti + e - in alto, gli stessi tasti o i grilletti del controller, e poi si sposta trascinando o con la levetta destra. Spazio (o Invio) sblocca il nodo scelto. In basso ci sono tre pulsanti: Maxa prende tutto ciò che l'essenza permette nella tab aperta, anello per anello dal centro (`sbloccaRamo` nelle regole), Rimborsa restituisce solo quella tab, Rimborsa tutto l'albero intero. Icone e misure in `albero`, dentro `aspetto.js`.
-- Ogni menù che elenca i personaggi ha una tab per ognuno: negozio, skill tree, casa della strega, fabbro, scheda dei personaggi e camerino. Sono sempre le stesse (`paginaTab` e `disegnaTab` in `schermate.js`): un menù nuovo passa da lì. Per la squadra, alla torre e al cimitero, sopra alle tab ci sono i ritratti di tutti quelli che vengono, con i posti vuoti; una tab verde vuol dire che quel compagno viene, e un pulsante lo porta o lo lascia a casa. Q ed E, o le frecce di lato della tastiera, passano alla tab prima e a quella dopo. Quando i personaggi sono troppi per starci tutti, ai lati compaiono due frecce da toccare; il quadretto su una freccia dice che da quella parte c'è una tab che ce l'ha.
+- Ogni menù che elenca i personaggi ha una tab per ognuno: negozio, skill tree, casa della strega, fabbro, scheda dei personaggi e camerino. Sono sempre le stesse (`paginaTab` e `disegnaTab` in `schermate.js`): un menù nuovo passa da lì. Fa eccezione la squadra, dove si confrontano tutti insieme. Q ed E, o le frecce di lato della tastiera, passano alla tab prima e a quella dopo. Quando i personaggi sono troppi per starci tutti, ai lati compaiono due frecce da toccare; il quadretto su una freccia dice che da quella parte c'è una tab che ce l'ha.
 - Scheda dei personaggi e salvataggi: armadio o specchio, e diario, nella casa blu, oppure il pulsante Menu.
 - Torre: basta salire sulla soglia. Quando i compagni sono più di due, qui si sceglie chi viene. Chi viene sconfitto si risveglia nella casa blu.
 
@@ -106,7 +106,7 @@ Prima di usare la mossa, accanto al danno o all'aiuto previsto una freccia dice 
 
 Quando un nemico colpisce chi è protetto dall'Assassino, lo scontro si ferma e compare la barra: rossa ai lati, gialla verso il centro e con una striscia verde stretta in mezzo, con un segno che ci scorre sopra. Un tocco ovunque, Spazio o Invio lo ferma. Sul verde la parata è perfetta, sul giallo è un blocco, sul rosso è fallita, come se non si tocca mai. x2 non accelera la barra, tranne quando para Auto.
 
-Con il Guardiano di pietra in piedi, una parata riuscita contro un colpo che prende tutti ripara tutta la squadra (`dietroRoccia` in `sinergie`, dentro `DATI`). Le sinergie della squadra scelta si leggono alla porta della torre e nei kit dei personaggi.
+Con il Guardiano di pietra in piedi, una parata riuscita contro un colpo che prende tutti ripara tutta la squadra (`dietroRoccia` in `sinergie`, dentro `DATI`). Le sinergie della squadra scelta si leggono nella pagina della squadra e nei kit dei personaggi.
 
 Dov'è il segno e com'è andata lo dicono le regole (`posizioneParata`, `esitoParata`, numeri in `parata` dentro `generali`); qui si giudica l'ultimo fotogramma disegnato, e se il gioco si inceppa il segno rallenta invece di saltare. Misure e colori in `parata`, dentro `aspetto.js`.
 
@@ -212,13 +212,26 @@ Mentre si gioca, accanto a ogni pulsante c'è il tasto che lo preme (`suggerimen
 Alla porta della torre, quando c'è qualcosa da scegliere. A sinistra c'è la torre, con un piano per ogni zona aperta, dal basso; sopra continua, buia. A destra c'è solo ciò che serve per scegliere, e il resto si apre toccando. Si entra solo con il pulsante in basso.
 
 - In vista, dall'alto: una riga su che cosa rende diversa la zona, da che piano si parte se c'è una run salvata, i drop del boss già trovati, la squadra con la ulti. Tutto chiuso, sta in una schermata anche a 640x360: lo controlla `prove/zona.js`.
-- A richiesta: "Come funziona" apre lì le regole intere (`regoleZona`); la squadra apre una pagina sua (`squadraTorre`), dove si cambiano compagni e ulti (toccando la carta di un compagno si passa alla sua ulti dopo) o, ripartendo dal guardiano, si rileggono i buff salvati.
+- A richiesta: "Come funziona" apre lì le regole intere (`regoleZona`); la squadra apre [la sua pagina](#la-squadra) (`squadraTorre`) o, ripartendo dal guardiano, si rileggono i buff salvati.
 - Dei drop si leggono il numero e i nomi di quelli trovati (`dropZona`). Di quelli che mancano solo quanti sono: possono essere di un compagno che non si è ancora unito. Nei Sotterranei, al loro posto, c'è quanto rende la prima ondata.
 - Un piano si sceglie con un tocco, con il mouse, con i due pulsanti a freccia che salgono e scendono di un piano, o con le frecce della tastiera; Invio entra. I pulsanti stanno accanto alla torre, o sopra all'ultimo piano aperto se di lato non c'è posto.
 - All'inizio è scelta la zona del guardiano da cui si può ripartire, altrimenti la più alta. Ripartendo dal guardiano, compagni e ulti sono quelli di quella run.
 - Sotto la torre, battuto il primo guardiano, ci sono i Sotterranei (`bottinoZona` in `schermate.js`, disegno `cantina` in `torre.js`): si scelgono come un piano, restano in fondo al disegno anche quando la torre è più alta dello schermo, e con le frecce stanno sotto al primo. Durante le ondate, al posto dei buff c'è il bottino in palio; vinta un'ondata si apre `bivio`, all'uscita `fineOndate`. Prima di un miniboss `bivio` lo annuncia; se quel guardiano non è ancora caduto nella torre (`inFondo` nelle regole) c'è solo l'uscita. Accanto a un miniboss gli altri nemici prendono i posti degli evocati (`gruppoDi` in `partita.js`).
 - Finestre accese e stendardo segnano i boss battuti. Davanti alla porta c'è la squadra che sta per entrare.
 - I pezzi sono quelli della schermata del titolo. Una zona nuova compare da sola: le servono `breve` nei testi della regione, una riga in `zona.regole` di `testi.js`, il suo piano in `pianiRegione` e lo stendardo in `torreCapi`. Le misure sono in `torre`, dentro `aspetto.js`.
+
+## La squadra
+
+Una pagina sola (`squadra.js`) per la squadra della storia, per quella della gilda, per tutte e due dove ne servono due e per quelle miste della Stampede. Si apre dalla torre, dal cimitero, dalla sede della gilda e dalla fossa, e ha tre parti.
+
+- Membri: di tutti, insieme, ruolo e statistiche. In verde chi si combina con quello che si guarda. Accanto al titolo si legge se mancano healer o tank.
+- Combinazioni: quelle attive con chi c'è, e sotto quelle che si avrebbero con qualcun altro, con il nome di chi manca o la zona da finire.
+- Ulti: di ogni membro tutte quelle che ha, una accanto all'altra. In verde quella che porta.
+- Toccare una casella serve solo a leggerla, nel riquadro fermo di lato (sotto in verticale). A cambiare qualcosa è sempre il pulsante, o Spazio. A squadra piena il pulsante chiede chi resta a casa, e finché non lo si dice si può annullare.
+- Tasti: 1, 2 e 3 cambiano parte, le frecce la casella. Con il controller i due grilletti cambiano parte.
+- Che cosa si può fare in una squadra lo dice la sua "formazione" (`diStoria`, `diGilda`, `diStampede`): gruppi, chi resta fuori e il pulsante di ognuno. Un modo di giocare con una squadra sua ne vuole una nuova, da passare a `paginaSquadra`.
+- Le combinazioni le trova `R.combinazioni`: ulti in coppia, sinergie e reazioni da sole, quelle tra mosse da `combinazioni` in `DATI`. Una nuova tra mosse vuole la sua voce lì e nome e testo in `grafica.combinazioni`, dentro `testi.js`. Un ruolo nuovo vuole i suoi in `squadra.ruoli`.
+- `node --test prove/squadra.js` apre ogni parte per ogni squadra, in sette misure e due lingue: un nome troppo lungo per la sua casella la fa fallire.
 
 ## La scelta del buff
 
@@ -292,6 +305,7 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `resoconto.js` | Il riepilogo a fine scontro |
 | `schermate.js` | Pulsanti del titolo, menu, negozio, skill tree, buff e le altre pagine |
 | `scheda.js` | La scheda di un personaggio: statistiche e gear, abilità, ulti |
+| `squadra.js` | La squadra: membri, combinazioni e ulti di tutti |
 | `brani.js` | Le note di ogni brano, gli strumenti e dove va ogni brano |
 | `effetti.js` | Percussioni ed effetti sonori, e quale suona a ogni evento |
 | `sintesi.js` | Dalle note al suono, senza toccare la pagina |

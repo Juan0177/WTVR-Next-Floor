@@ -202,6 +202,16 @@ const DATI = {
     dietroRoccia:  { tra: ['pietra', 'assassino'], blocco: 0.25 },
   },
 
+  // Combinazioni: quello che i kit di base fanno già insieme, da dire a chi forma la squadra. Qui c'è solo chi serve: i numeri sono quelli delle loro mosse e passive, vedi valoriCombinazione
+  combinazioni: {
+    marchioAffondo:   { tra: ['lui', 'lei'] },
+    spallaASpalla:    { tra: ['lui', 'lei'] },
+    rocciaLame:       { tra: ['pietra', 'gladiatrice'] },
+    soffiareSulFuoco: { tra: ['lui', 'lei', 'fuochista'] },
+    micciaTuono:      { tra: ['vera', 'tullio'] },
+    acquaRadici:      { tra: ['marina', 'selva'] },
+  },
+
   // Si lanciano in qualsiasi momento, anche tra i turni nemici, e non consumano il turno.
   // Quelle senza "di" sono di John e Jane insieme e il danno usa la somma dei loro attacchi: se ne porta una sola, scelta prima della run.
   // La prima c'è sempre, le altre si aprono con un nodo. combinata: colpisce, con il danno in più dell'Intesa, che poi si azzera.
@@ -2751,7 +2761,7 @@ const TESTI = {
       nome: 'The Stampede', breve: 'Stampede', testo: 'Every guardian and boss you have buried, up to the Winter Garden, is climbing out of its grave. All together.',
       regola: '{ondate} waves. In each one both teams fight once, against a boss and a guardian picked at random and as strong as you are. Bosses still call their helpers.', buff: 'Before every fight the guild offers {numero} buffs. Pick one: it only lasts for that fight.',
       rischio: 'If even one team falls, or you walk away, the Winter Garden has to be cleared again from floor {piano}.', premioPrima: 'First win: {essenza} essence. After that, {poi} each time.', premio: 'Each win: {essenza} essence.', apre: 'If you win, the way to {regione} opens.', vinte: 'Times you stopped it: {volte}.',
-      come: 'How it works', premi: 'Reward and risk', forma: 'Two teams of {numero}, whoever you like. Touch two fighters to swap them.', squadra: 'Team {numero}', fuori: 'Stay behind', divisi: '{lui} and {lei} are apart: no shared ultimate and no Sync.', scambia: 'Now touch who takes the place of {chi}.', sfida: 'Into the pit',
+      come: 'How it works', premi: 'Reward and risk', forma: 'Two teams of {numero}, whoever you like.', squadra: 'Team {numero}', fuori: 'Stay behind', divisi: '{lui} and {lei} are apart: no shared ultimate and no Sync.', sfida: 'Into the pit',
       persa: 'They got past you, and the graves closed again. Clear the Winter Garden from floor {piano}, and they will be back.', mancano: 'Two teams of {numero} are needed. Fighters missing: {mancano}.',
       ondata: 'Wave {ondata} of {totale}', scontro: 'Fight {numero}', vinto: 'Won', prima: 'Touch a fight to swap the teams.', poi: 'First fight won. Now it\'s {squadra}.', entra: 'Fight', offre: 'The guild offers a buff', perScontro: '{squadra}. It only lasts for this fight.', inUso: 'The buff for this fight',
       escono: 'The ground opens. They are coming out.', uscita: 'The graves are quiet again', uscitaTesto: 'You bring back {essenza} essence.', aperta: 'The way to {regione} is open.', sconfitta: 'They got past you', sconfittaTesto: 'You wake up in your bed. The Winter Garden has to be cleared again from floor {piano}.', ritorna: 'Back to the graveyard',
@@ -3587,7 +3597,7 @@ const TESTI = {
       nome: 'La Stampede', breve: 'Stampede', testo: 'Tutti i guardiani e i boss che avete sepolto, fino al Giardino d\'inverno, stanno uscendo dalle tombe. Tutti insieme.',
       regola: '{ondate} ondate. In ognuna le due squadre combattono una volta a testa, contro un boss e un guardiano a caso, forti quanto voi. I boss chiamano ancora i loro aiutanti.', buff: 'Prima di ogni scontro la gilda offre {numero} buff. Ne scegliete uno, e vale solo per quello scontro.',
       rischio: 'Se cade anche una sola squadra, o ve ne andate, il Giardino d\'inverno va rifatto dal piano {piano}.', premioPrima: 'Prima vittoria: {essenza} essenza. Poi {poi} ogni volta.', premio: 'Ogni vittoria: {essenza} essenza.', apre: 'Se vincete si apre la strada per {regione}.', vinte: 'Volte che l\'avete fermata: {volte}.',
-      come: 'Come funziona', premi: 'Premio e rischio', forma: 'Due squadre da {numero}, con chi volete. Tocca due personaggi per scambiarli.', squadra: 'Squadra {numero}', fuori: 'Resta fuori', divisi: '{lui} e {lei} sono divisi: niente ulti insieme e niente Intesa.', scambia: 'Ora tocca chi prende il posto di {chi}.', sfida: 'Giù nella fossa',
+      come: 'Come funziona', premi: 'Premio e rischio', forma: 'Due squadre da {numero}, con chi volete.', squadra: 'Squadra {numero}', fuori: 'Resta fuori', divisi: '{lui} e {lei} sono divisi: niente ulti insieme e niente Intesa.', sfida: 'Giù nella fossa',
       persa: 'Vi hanno travolti, e le tombe si sono richiuse. Rifate il Giardino d\'inverno dal piano {piano}, e torneranno.', mancano: 'Servono due squadre da {numero}. Personaggi che mancano: {mancano}.',
       ondata: 'Ondata {ondata} di {totale}', scontro: 'Scontro {numero}', vinto: 'Vinto', prima: 'Tocca uno scontro per scambiare le squadre.', poi: 'Primo scontro vinto. Adesso tocca a: {squadra}.', entra: 'Combatti', offre: 'La gilda offre un buff', perScontro: '{squadra}. Vale solo per questo scontro.', inUso: 'Il buff di questo scontro',
       escono: 'La terra si apre. Stanno uscendo.', uscita: 'Le tombe tacciono di nuovo', uscitaTesto: 'Riportate a casa {essenza} essenza.', aperta: 'La strada per {regione} è aperta.', sconfitta: 'Vi hanno travolti', sconfittaTesto: 'Vi risvegliate nel vostro letto. Il Giardino d\'inverno va rifatto dal piano {piano}.', ritorna: 'Torna al cimitero',
@@ -4029,6 +4039,28 @@ function creaRegole(DATI) {
   // Quelle di due compagni insieme: tutte quelle di un personaggio, e quelle che la squadra in campo può fare
   const ultiInDue = Object.keys(D.ulti).filter(id => D.ulti[id].con), inDuePer = idEroe => ultiInDue.filter(id => [D.ulti[id].di, D.ulti[id].con].includes(idEroe));
   const inDueAperta = (p, id) => !D.ulti[id].dopo || p.completate[D.ulti[id].dopo] > 0;
+  // Per chi forma la squadra: che cosa fanno insieme questi personaggi, e chi manca. qui: chi è in squadra. conosciuti: tutti quelli che ci possono stare, della storia e della gilda.
+  // Solo ciò che riguarda qualcuno in squadra e che i conosciuti possono fare: { id, tipo, tra, attiva, manca, chiusa }. chiusa: la regione da finire prima, o null.
+  // Per una reazione basta uno per elemento: tra sono tutti quelli che la possono fare, manca quelli tra cui scegliere
+  function combinazioni(p, qui, conosciuti) {
+    const dentro = id => qui.includes(id), prima = ids => [...ids.filter(dentro), ...ids.filter(id => !dentro(id))];
+    const insieme = (id, tipo, tra, chiusa = null) => (tra.some(dentro) && tra.every(x => conosciuti.includes(x)) ? [{ id, tipo, tra: prima(tra), attiva: !chiusa && tra.every(dentro), manca: tra.filter(x => !dentro(x)), chiusa }] : []);
+    const reazione = id => {
+      const elementi = REAZIONI[id].tra, chi = elementi.map(x => conosciuti.filter(e => D.personaggi[e].elemento === x)), manca = chi.filter(l => !l.some(dentro)).flat();
+      return chi.every(l => l.length) && chi.flat().some(dentro) ? [{ id, tipo: 'reazione', tra: prima(chi.flat()), elementi: [...elementi], attiva: !manca.length, manca, chiusa: null }] : [];
+    };
+    return [...Object.keys(D.combinazioni).flatMap(id => insieme(id, 'mosse', D.combinazioni[id].tra)), ...Object.keys(D.sinergie).flatMap(id => insieme(id, 'sinergia', D.sinergie[id].tra)),
+            ...ultiInDue.flatMap(id => insieme(id, 'insieme', [D.ulti[id].di, D.ulti[id].con], inDueAperta(p, id) ? null : D.ulti[id].dopo)), ...Object.keys(REAZIONI).flatMap(reazione)];
+  }
+  // I numeri di quelle in "combinazioni", con i nodi e i livelli delle skill che si hanno
+  const valoriCombinazione = (p, id) => ({
+    marchioAffondo: () => ({ moltMarchiato: D.skill.affondo.moltMarchiato, moltSbilanciato: G.moltSbilanciato, colpi: usiSbilanciato(p) }),
+    spallaASpalla: () => ({ guardia: usiPassiva(p, 'guardia'), copertura: usiPassiva(p, 'copertura') }),
+    rocciaLame: () => ({ colpi: usiPassiva(p, 'fuoriTurno'), percento: Math.round(difende(p, 'agguato', nodo(p, 'spallaDura', 'smorza', D.skill.agguato.smorza)) * 100) }),
+    soffiareSulFuoco: () => ({ braci: D.passive.soffiaFuoco.braci }),
+    micciaTuono: () => ({ percento: Math.round(ritoccata(p.nodi, 'miccia').danno * 100), colpi: ritoccata(p.nodi, 'tuono').colpi }),
+    acquaRadici: () => ({ percento: Math.round(REAZIONI.fioritura.cura * (1 + ritoccata(p.nodi, 'radici').fioritura) * 100), percentoPrima: Math.round(REAZIONI.fioritura.cura * 100) }),
+  })[id]();
   const ultiInsieme = s => ultiInDue.filter(id => inDueAperta(s, id) && unita(s, D.ulti[id].di) && unita(s, D.ulti[id].con));
   // Quanto paga ognuno: il costo della sua. Il conto ci mette solo il minimo per lanciarlo
   const costoPropria = (s, eroe) => { const k = D.ulti[ultiScelta(eroe)]; return k.conto ? Math.ceil(k.minimo / perPunto(s.nodi)) : k.energia; };
@@ -8229,7 +8261,7 @@ function creaRegole(DATI) {
            ferisci: infliggi, dannoNemico, rinasceAncora, spinta, infrante, vietata, leggiProssime, condannaPrevista, valoriLeggi, serieAssolta, clausoleAperte, clausoleRun, cambiaClausola, valoriClausola, oroClausole,
            versoLivello, MATERIALI, numeroProva, provaAperta, livelloEroe, livelloSkill, massimoEroi, massimoSkill, prossimoLivelloEroe, prossimoLivelloSkill, alzaEroe, alzaSkill, materialiPiano, piuSkill, piuMosse,
            inNegozio, bloccoSovratempra, sovratempra, valoriSovratempra, bloccoVotiva, votiva, valoriVotiva, ricarica, ricaricaCoppia,
-           resiste, resisteFuoco, resisteRitardo, ritardabile, ladro, effettiAperti, effettoDi, scegliEffetto, camerinoAperto, cambiaEffetto, valoriEffetto, dannoCerone, toglieCura, dannoContro, controPrevisto, sinergieDi, valoriSinergia, nuoviProgressi, squadra, squadraPiena, postiCompagni, postoLibero, compagniRipartenza, disponibile, reclutaInArrivo, accogli, scegliRecluta, lasciaRecluta, runDiProva, compagno, coppia, previsioni, inPericolo, costoDi, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, portaGear, lastreMassime, scudoMassimo, barreDi, esitoColpo, dannoIntero, passaSotto, livelloMassimo, livelloInVendita, prossimoLivello, forgiaAperta, criticoDi, prossimaTempra, tempra, compra, equipaggia, rami, ramo, nodiVisibili, nodoPrecedente, nodoAperto, sbloccabile, sblocca, sbloccabili, sbloccaRamo, costoNodi, valoreNodi, rimborsa, haTratto, stregaAperta, trattiDi, prezzoTratto, prossimoTratto, bloccoTratto, svegliaTratto, valoreTratti, rimborsaTratti, fonte, lacrimePer, lacrimeOmbra, donoStrega, valoriTratto, daMaledire, costoVita,
+           resiste, resisteFuoco, resisteRitardo, ritardabile, ladro, effettiAperti, effettoDi, scegliEffetto, camerinoAperto, cambiaEffetto, valoriEffetto, dannoCerone, toglieCura, dannoContro, controPrevisto, sinergieDi, valoriSinergia, combinazioni, valoriCombinazione, nuoviProgressi, squadra, squadraPiena, postiCompagni, postoLibero, compagniRipartenza, disponibile, reclutaInArrivo, accogli, scegliRecluta, lasciaRecluta, runDiProva, compagno, coppia, previsioni, inPericolo, costoDi, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, portaGear, lastreMassime, scudoMassimo, barreDi, esitoColpo, dannoIntero, passaSotto, livelloMassimo, livelloInVendita, prossimoLivello, forgiaAperta, criticoDi, prossimaTempra, tempra, compra, equipaggia, rami, ramo, nodiVisibili, nodoPrecedente, nodoAperto, sbloccabile, sblocca, sbloccabili, sbloccaRamo, costoNodi, valoreNodi, rimborsa, haTratto, stregaAperta, trattiDi, prezzoTratto, prossimoTratto, bloccoTratto, svegliaTratto, valoreTratti, rimborsaTratti, fonte, lacrimePer, lacrimeOmbra, donoStrega, valoriTratto, daMaledire, costoVita,
            STAMPEDE, stampedeArrivata, stampedeAperta, perStampede, squadreValide, squadreProposte, iniziaStampede, ondataStampede, ondateStampede, scambiaOndata, entraOndata, lasciaStampede, premioStampede, daMiniboss, pianoMiniboss, buffMiniboss, capiStampede, nemiciOndata: s => coppiaDi(s),
            PROVA, sfidabile, tombe, postoCapo, cimiteroAperto, tombaAperta, premioOmbra, iniziaOmbra,
            iniziaGilda, dellaGilda, gildaAperta, costruisciGilda, arruola, iniziaSeconda, iniziaSaggio, tuttaLaGilda, dati: D, colpitiCon, reazioniPreviste, valoriReazione,

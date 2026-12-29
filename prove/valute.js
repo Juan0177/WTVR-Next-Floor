@@ -15,11 +15,11 @@ const nomi = q => Object.keys(q);
 
 test('ogni pagina dice quali valute mostra', () => {
   const pagine = new Set();
-  for (const f of ['schermate.js', 'scheda.js', 'negozio.js', 'gilda.js', 'casa.js', 'schieramento.js', 'resoconto.js', 'stampede.js']) {
+  for (const f of ['schermate.js', 'scheda.js', 'squadra.js', 'negozio.js', 'gilda.js', 'casa.js', 'schieramento.js', 'resoconto.js', 'stampede.js']) {
     let luogo = null;
     for (const riga of leggi(f).split('\n')) {
       luogo = riga.match(/^  (\w+)\(.*\) \{/)?.[1] || luogo;
-      if (/this\.(pagina|paginaTab|paginaParti)\(/.test(riga) && !['paginaTab', 'paginaParti', 'conferma', 'cantiere'].includes(luogo)) pagine.add(luogo);   // il cantiere è la pagina della gilda, prima che ci sia
+      if (/this\.(pagina|paginaTab|paginaParti|paginaSquadra)\(/.test(riga) && !['paginaTab', 'paginaParti', 'paginaSquadra', 'conferma', 'cantiere'].includes(luogo)) pagine.add(luogo);   // il cantiere è la pagina della gilda, prima che ci sia
       if (/this\.conferma\(f/.test(riga)) pagine.add(luogo);
     }
   }
