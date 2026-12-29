@@ -5313,7 +5313,7 @@ function creaRegole(DATI) {
   }
   function dannoPrevisto(s, idSkill, b) {
     if (mossa(idSkill).conto) return b ? Math.min(Math.round(dannoConto(s) * conGuscio(b)), tettoColpo(b)) : dannoConto(s);
-    const k = conNodi(s, idSkill), [eroe, altro] = autoriDi(s, idSkill);
+    const k = conNodi(s, idSkill), eroe = unita(s, k.di ?? s.attore), altro = k.con && unita(s, k.con);
     const uno = (e, b) => Math.min(Math.round(dannoSkill(s, e, idSkill, b) * riduzione(s, b, parteRovente(s, e, idSkill, b))), (b.scudo || 0) + tettoColpo(b));
     if (altro && k.colpi) {                   // si danno il cambio, un colpo a testa: a ogni nemico tocca chi è di turno quando arriva a lui
       const giro = inGiro(vivi(s.nemici)), posto = giro.findIndex(n => n.id === b.id);
@@ -6105,9 +6105,9 @@ function creaRegole(DATI) {
           colpoEroe(s, chi, b, dannoSkill(s, chi, id, b), ev, false, !!k.certo, id);
           if (k.raccoglie && b.pv > 0 && b.spore && b.barra === barra) cambia(ev, b, { spore: 0 });
           if (k.rogo && b.pv > 0 && b.barra === barra) cambia(ev, b, { rogo: Math.max(b.rogo, dannoRogo(s, chi, k, b)), rogoTurni: Math.max(b.rogoTurni, k.rogo.turni) });
-          if (k.corrode && b.pv > 0 && b.barra === barra) cambia(ev, b, { corroso: Math.max(b.corroso, k.corrode) });
           if (s.gilda) segna(ev, chi, k, b, reazioni, barra);
-          if (chi !== eroe && !k.colpi) continue;   // quello che segue arriva una volta sola
+          if (chi !== autori.at(-1) && !k.colpi) continue;   // quello che segue arriva una volta sola, alla fine
+          if (k.corrode && b.pv > 0 && b.barra === barra) cambia(ev, b, { corroso: Math.max(b.corroso, k.corrode) });
           if (k.spore) infesta(s, ev, k, b, barra);
           if (k.braci) accendi(s, ev, b, k.braci);
           if (b.pv > 0 && k.sbilancia) cambia(ev, b, { sbilanciato: usiSbilanciato(s) });

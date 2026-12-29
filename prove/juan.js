@@ -155,7 +155,7 @@ test('la ulti si carica quando qualcuno prende di mira i nemici: 5 a mossa, 10 i
   usa(s, 'juan', 'zoccolata', n); assert.equal(juan.energia, 20);
   usa(s, 'juan', 'raduno'); assert.equal(juan.energia, 35);
   usa(s, 'juan', 'sfondamento', n); assert.equal(juan.energia, 50);
-  s.eroi.find(e => e.id === 'vera').energia = 100; tocca(s, 'vera'); R.lanciaUlti(s, 'mezzogiorno'); assert.equal(juan.energia, 55, 'anche con una ulti');
+  s.eroi.find(e => e.id === 'vera').energia = DATI.gilda.ulti.mezzogiorno.energia; tocca(s, 'vera'); R.lanciaUlti(s, 'mezzogiorno'); assert.equal(juan.energia, 55, 'anche con una ulti');
   for (let i = 0; i < 4; i++) usa(s, 'vera', 'dardo', n);
   assert.equal(juan.energia, 60, 'il massimo');
 });

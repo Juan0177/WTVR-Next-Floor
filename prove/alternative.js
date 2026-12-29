@@ -19,7 +19,7 @@ function scontro(chi, proprie = {}, { quanti = 3, ulti = 'fuocoIncrociato' } = {
   const s = chi === 'gilda' ? R.iniziaGilda(p, 7, 'cripta', TUTTI) : R.nuovaRun(7, p, false, 'cripta', 0, null, ['lui', 'lei', ...chi]), modello = copia(s.nemici[0]);
   s.nemici = Array.from({ length: quanti }, (_, i) => ({ ...copia(modello), id: 'p' + i, tipo: 'scheletro', pv: 1e6, pvMax: 1e6, attacco: 1, mira: s.eroi[0].id, turni: 0, attesa: 300 }));
   for (const e of s.eroi) Object.assign(e, { critico: chi === 'gilda' ? -1 : e.critico, eccesso: 0, pv: 1000, pvMax: 1000, attacco: 100, attesa: 200 });
-  Object.assign(s, { punti: 3, intesa: 0, energia: 100, fase: 'azione', attore: s.eroi[0].id });
+  Object.assign(s, { punti: 3, intesa: 0, energia: D.ulti[ulti].energia, fase: 'azione', attore: s.eroi[0].id });
   return { s, n: s.nemici[0], ...Object.fromEntries(s.eroi.map(e => [e.id, e])) };
 }
 function lancia(s, id, b) { const e = s.eroi.find(x => x.id === D.ulti[id].di); if (e) e.energia = D.ulti[id].massimo ?? D.ulti[id].energia; const ev = R.lanciaUlti(s, id, b?.id ?? null); assert.ok(ev, `${id}: ${R.bloccoUlti(s, id)}`); return ev; }
@@ -54,7 +54,7 @@ test('in campo c\'è solo quella scelta, e chi riparte dal guardiano ritrova la 
   const s = R.iniziaRun(p, 3), c = s.eroi.find(e => e.id === 'chierica');
   assert.ok(c, 'è in squadra');
   assert.equal(R.ultiScelta(c), 'vespro');
-  c.energia = 100;
+  c.energia = D.ulti.vespro.energia;
   Object.assign(s, { fase: 'azione', attore: 'lui' });
   assert.equal(R.bloccoUlti(s, 'alba'), 'adesso');
   assert.equal(R.bloccoUlti(s, 'vespro'), null);
@@ -94,7 +94,7 @@ test('Promessa da bambini: cura i due, e una volta sola chi cadrebbe resta in pi
   lui.pv = lei.pv = 100;
   lancia(s, 'promessa');
   for (const e of [lui, lei]) assert.equal(e.pv, 100 + 1000 * curaCoppia);
-  s.energia = 100;
+  s.energia = DATI.ulti.promessa.energia;
   assert.equal(R.bloccoUlti(s, 'promessa'), 'attivo', 'non si promette due volte');
   Object.assign(chierica, { pv: 10, scudo: 0 }); Object.assign(n, { mira: 'chierica', attacco: 5000 });
   assert.equal(agisce(s, n).filter(e => e.tipo === 'promessa').length, 1);
@@ -216,6 +216,7 @@ test('Auto sa usare ogni ulti senza bloccarsi', () => {
     for (const id of voluti) assert.ok(R.scegliPropria(p, id, R.ultiPer(id)[giro]));
     for (const squadra of chi === 'gilda' ? [TUTTI] : [['lui', 'lei', 'chierica', 'pietra', 'fuochista'], ['lui', 'lei', 'gladiatrice', 'assassino']]) for (const seme of [1, 2, 3]) {
       const s = chi === 'gilda' ? R.iniziaGilda(p, seme, 'tribunale', squadra) : R.nuovaRun(seme, p, false, 'tribunale', 0, null, squadra);
+      for (const id of R.ultiInDue) if (D.ulti[id].dopo) s.completate[D.ulti[id].dopo] = 0;   // quelle in due ruberebbero l'energia: si provano in insieme.js
       for (const e of s.eroi) Object.assign(e, { pv: 9000, pvMax: 9000, energia: Math.min(e.energiaMassima, 1000) });
       for (let i = 0; i < 1500 && R.inCorso(s); i++) {
         const u = ['avanza', 'azione'].includes(s.fase) && R.ultiAutomatica(s);
