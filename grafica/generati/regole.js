@@ -1199,8 +1199,8 @@ const DATI = {
       bardatura:    { slot: 'armatura', per: 'juan', iniziale: true, livelli: [{ prezzo: 50, vita: 7, critico: 2 }, { prezzo: 110, vita: 18, critico: 4 }, { prezzo: 130, vita: 24, critico: 6, dopo: 'cripta' }, { prezzo: 200, vita: 78, critico: 9, dopo: 'fucina' }, { prezzo: 280, vita: 104, critico: 12, dopo: 'castello' }, { prezzo: 380, vita: 137, critico: 15, dopo: 'osservatorio' }, { prezzo: 1200, vita: 182, critico: 20, dopo: 'teatro' }, { prezzo: 2400, vita: 242, critico: 25, dopo: 'tribunale' }, { prezzo: 4800, vita: 322, critico: 30, dopo: 'giardino' }] },
       acciarino:      { slot: 'arma',     per: 'vera', dopoGilda: true, livelli: [{ prezzo: 1500, attacco: 1000, piuReazioni: 35, piuPropri: -30 }, { prezzo: 3000, attacco: 2300, piuReazioni: 35, piuPropri: -30 }, { prezzo: 6000, attacco: 5290, piuReazioni: 35, piuPropri: -30, dopo: 'giardino' }] },
       ancora:         { slot: 'arma',     per: 'marina', dopoGilda: true, livelli: [{ prezzo: 1500, attacco: 596, piuScudi: 20, piuVelocita: -12 }, { prezzo: 3000, attacco: 1371, piuScudi: 20, piuVelocita: -12 }, { prezzo: 6000, attacco: 3153, piuScudi: 20, piuVelocita: -12, dopo: 'giardino' }] },
-      annaffiatoio:   { slot: 'arma',     per: 'selva', dopoGilda: true, livelli: [{ prezzo: 1500, attacco: 635, moltAttacco: 0.5, piuCure: 28 }, { prezzo: 3000, attacco: 1460, moltAttacco: 0.5, piuCure: 28 }, { prezzo: 6000, attacco: 3358, moltAttacco: 0.5, piuCure: 28, dopo: 'giardino' }] },
-      parafulmine:    { slot: 'arma',     per: 'tullio', dopoGilda: true, livelli: [{ prezzo: 1500, attacco: 851, piuVelocita: 20, moltVita: 0.75 }, { prezzo: 3000, attacco: 1957, piuVelocita: 20, moltVita: 0.75 }, { prezzo: 6000, attacco: 4501, piuVelocita: 20, moltVita: 0.75, dopo: 'giardino' }] },
+      annaffiatoio:   { slot: 'arma',     per: 'selva', dopoGilda: true, livelli: [{ prezzo: 1500, attacco: 635, moltAttacco: 0.6, piuCure: 25 }, { prezzo: 3000, attacco: 1460, moltAttacco: 0.6, piuCure: 25 }, { prezzo: 6000, attacco: 3358, moltAttacco: 0.6, piuCure: 25, dopo: 'giardino' }] },
+      parafulmine:    { slot: 'arma',     per: 'tullio', dopoGilda: true, livelli: [{ prezzo: 1500, attacco: 851, piuVelocita: 15, moltVita: 0.75 }, { prezzo: 3000, attacco: 1957, piuVelocita: 15, moltVita: 0.75 }, { prezzo: 6000, attacco: 4501, piuVelocita: 15, moltVita: 0.75, dopo: 'giardino' }] },
       falceRaccolto:  { slot: 'arma',     per: 'nerina', dopoGilda: true, livelli: [{ prezzo: 1500, attacco: 582, colpiForti: 40, piuSpore: -40 }, { prezzo: 3000, attacco: 1339, colpiForti: 40, piuSpore: -40 }, { prezzo: 6000, attacco: 3080, colpiForti: 40, piuSpore: -40, dopo: 'giardino' }] },
       lanciaSpezzata: { slot: 'arma',     per: 'juan', dopoGilda: true, livelli: [{ prezzo: 1500, attacco: 975, critico: 10, critDanno: 80 }, { prezzo: 3000, attacco: 2242, critico: 15, critDanno: 80 }, { prezzo: 6000, attacco: 5157, critico: 20, critDanno: 80, dopo: 'giardino' }] },
     },
@@ -6494,7 +6494,8 @@ function creaRegole(DATI) {
     return adesso + 1;
   }
   // Che cosa mostra il negozio per un personaggio: i pezzi unici ci sono solo dopo averli trovati, e se si rinforzano
-  const inNegozio = (p, eroe) => Object.keys(D.gear).filter(id => D.gear[id].per === eroe && livelloMassimo(p, id) && !(D.gear[id].unico && (!p.gear[id] || D.gear[id].livelli.length < 2)));
+  const inNegozio = (p, eroe) => Object.keys(D.gear).filter(id => D.gear[id].per === eroe && livelloMassimo(p, id) && !(D.gear[id].unico && (!p.gear[id] || D.gear[id].livelli.length < 2)))
+    .sort((a, b) => !!D.gear[a].unico - !!D.gear[b].unico);   // prima ciò che vende il negozio, poi i pezzi dei boss: sono tanti, e le armi alternative finivano in fondo
   // Con il prezzo da pagare adesso. sconto: la parte tolta, 0 se il livello non è superato da quelli arrivati finendo una regione
   function prossimoLivello(p, id) {
     const n = livelloInVendita(p, id), { livelli } = D.gear[id], massimo = livelloMassimo(p, id);
