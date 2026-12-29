@@ -225,7 +225,7 @@ test('un segno in più sulla scheda sta accanto al nome, che si accorcia', () =>
   const { P, p } = scontro();
   SEGNI_SCHEDA.push(u => (u.id === 'lui' ? { testo: '110%', icona: 'stella' } : null));
   try {
-    P.disegnaEroe(p.vista.get('lui'), 0, 0, 53, 47);
+    P.disegnaEroe(p.vista.get('lui'), 0, 0, 53, 52);
     const riga = P.scritte.filter(q => q.y >= 30).sort((a, b) => a.x - b.x);
     assert.equal(riga.at(-1).t, '110%'); assert.ok(riga.at(-1).x + riga.at(-1).l <= 52);
     if (riga.length > 1) assert.ok(riga[0].x + riga[0].l <= riga[1].x - 14);
@@ -283,5 +283,29 @@ test('il danno totale non tocca i bordi del suo riquadro, sta sotto ai pulsanti 
     assert.equal(box[0] + box[2], l - 4);
     assert.ok(box[1] >= (F.cima || F.tasti + 28 + 7) + 10, 'staccato anche dalle lettere dei tasti');
     for (const s of scritte) { assert.ok(s.x - box[0] >= 10 && s.y - box[1] >= 5 && box[1] + box[3] - s.y - s.a >= 5, `${lingua} ${n}: ${JSON.stringify([box, s])}`); assert.equal(box[0] + box[2] - s.x - s.l, 11); }
+  }
+});
+test('lo scudo di un nemico ha una barra sua, piena, attaccata sotto alla vita e sopra alla sua testa', () => {
+  const { P, p, stato } = scontro({ regione: 'osservatorio' }), n = stato.nemici.find(n => n.scudo), u = p.vista.get(n.id), alta = 40, C = ASPETTO.colori, pezzi = [];
+  let colore; const g = { fillStyle: c => { colore = c; }, fillRect: (x, y, l, a) => pezzi.push({ x, y, l, a, colore }) };
+  const vita = -alta - 11, spazio = P.barraScudo(g, -36, vita, 72, 1), [bordo] = pezzi, piena = pezzi.find(q => q.colore === C.scudo);
+  assert.equal(piena.l, 72, 'intero: tutta piena'); assert.ok(piena.a >= 5 && piena.y >= vita + 2);
+  assert.ok(bordo.x <= piena.x - 2 && bordo.x + bordo.l >= piena.x + 74 && bordo.y + bordo.a >= piena.y + piena.a + 2, 'un bordo scuro da due punti');
+  assert.ok(vita + spazio <= -alta, 'non copre la testa');
+  pezzi.length = 0; P.barraScudo(g, -36, vita, 72, 0.5);
+  assert.equal(pezzi.find(q => q.colore === C.scudo).l, 36);
+});
+test('anche lo scudo di un personaggio ha una barra sua sotto alla vita: piena quando lo riceve, cala con i colpi e sparisce', () => {
+  for (const [l, a] of MISURE) for (const gilda of [false, true]) {
+    const { P, p, stato } = scontro({ l, a, gilda, regione: 'teatro' }), C = ASPETTO.colori, pezzi = [], vite = [], [x, y, largo, alta] = P.comandi().schede[0], a2 = alta - POSTI.ulti;
+    let colore; P.fondo = { fillStyle: c => { colore = c; }, fillRect: (x, y, l, a) => pezzi.push({ x, y, l, a, colore }) };
+    P.barra = (g, x, y, l, a) => vite.push({ x, y, l, a });
+    const u = p.vista.get(stato.eroi[0].id), disegna = scudo => { pezzi.length = vite.length = P.scritte.length = 0; u.scudo = scudo; P.disegnaEroe(u, x, y, largo, a2); return pezzi.find(q => q.colore === C.scudo); };
+    const intera = disegna(400), [vita] = vite, fuori = pezzi[pezzi.indexOf(intera) - 2], nome = P.scritte.at(-1);
+    assert.equal(intera.l, vita.l, 'appena ricevuto è intero'); assert.ok(fuori.y >= vita.y + vita.a && intera.y >= fuori.y + 2);
+    assert.ok(fuori.x >= x && fuori.x + fuori.l <= x + largo && nome.y + 1 >= fuori.y + fuori.a - 1, 'sta nella scheda, sopra al nome');
+    assert.equal(disegna(100).l, Math.round(vita.l / 4));
+    assert.equal(disegna(600).l, vita.l, 'uno più grande torna intero');
+    assert.equal(disegna(0), undefined); assert.equal(disegna(100).l, vita.l, 'uno nuovo riparte da pieno');
   }
 });
