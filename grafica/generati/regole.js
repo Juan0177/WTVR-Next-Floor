@@ -4316,6 +4316,52 @@ function creaRegole(DATI) {
     if (s.tomba && s.tomba !== PROVA) s.gruppo = pianoAttuale(s).gruppi.findIndex(g => g.nemici.includes(s.tomba));
     apreScontro(s);
   }
+  /* --- Il conto dello scontro ---
+     Chi ha fatto quanto, letto dagli eventi. Un attacco è una mossa, una ulti o una risposta, con tutto ciò che si porta dietro: ogni bersaglio, i rimbalzi, le esplosioni, le reazioni.
+     Ognuno riparte da zero; i danni nel tempo sono un attacco a turno di chi li subisce, e vanno a chi li ha messi. Conta il danno fatto, anche quello fermato da uno scudo.
+     A ogni danno preso da un nemico aggiunge "somma", il totale dell'attacco fin lì, e "da", di chi è il merito. In due, metà a testa. */
+  const NEL_TEMPO = ['ferita', 'fuoco', 'braci', 'rogo', 'spore', 'germogli'];
+  const contoNuovo = s => ({ scontro: s.scontro || 0, eroi: {}, attacco: null, forte: null, messi: {}, roccia: [], colpito: null });
+  function conta(s, eventi) {
+    const c = s.conto ||= contoNuovo(s), diSquadra = id => s.eroi.some(e => e.id === id);
+    const voce = id => (c.eroi[id] ||= { danni: 0, cure: 0, subiti: 0 }), dividi = (chi, campo, quanto) => { for (const id of chi) voce(id)[campo] += quanto / chi.length; };
+    const apre = (tipo, da, id = null) => { c.attacco = { tipo, da: da.filter(diSquadra), id, totale: 0 }; };
+    for (const ev of eventi) {
+      if (ev.tipo === 'azione') apre('mossa', [ev.id], ev.skill);
+      else if (ev.tipo === 'ulti') apre('mossa', D.ulti[ev.ulti].con ? [D.ulti[ev.ulti].di, D.ulti[ev.ulti].con] : ev.id ? [ev.id] : coppia(s).map(e => e.id), ev.ulti);
+      else if (ev.tipo === 'risposta') apre('risposta', [ev.id], ev.risposta);
+      else if (ev.tipo === 'esitoParata') apre('parata', [ev.id]);
+      else if (ev.tipo === 'turno' || ev.tipo === 'azioneNemico') Object.assign(c, { attacco: null, roccia: [], colpito: null });
+      const merito = c.attacco ? c.attacco.da : c.colpito ? [c.colpito] : [];
+      if (ev.cambi) {
+        for (const k of NEL_TEMPO) if (ev.cambi[k] && merito.length) (c.messi[ev.id] ||= {})[k] = merito;
+        if ('granito' in ev.cambi && diSquadra(ev.id) && !c.attacco) c.roccia.push(ev.id);
+      }
+      const quanto = (ev.valore || 0) + (ev.assorbito || 0);
+      if (ev.tipo === 'cura' && diSquadra(ev.id)) dividi(c.attacco ? c.attacco.da : c.messi[ev.id]?.germogli || [], 'cure', quanto);
+      if (ev.tipo !== 'danno') continue;
+      if (diSquadra(ev.id)) {
+        if (!ev.patto) voce(ev.id).subiti += quanto;
+        if (!c.attacco || c.attacco.tipo === 'riflesso') c.colpito = ev.id;
+        continue;
+      }
+      const nelTempo = ev.ferita ? ['ferita'] : ev.spore ? ['spore'] : ev.fuoco ? ['fuoco', 'braci'] : ev.reazione === 'rogo' ? ['rogo'] : null;
+      let da = null;
+      if (nelTempo && (!c.attacco || c.attacco.tipo === 'tempo')) {
+        da = [...new Set(nelTempo.flatMap(k => c.messi[ev.id]?.[k] || []))];
+        if (!c.attacco) apre('tempo', []);
+        c.attacco.da = [...new Set([...c.attacco.da, ...da])];
+      } else if (!c.attacco || (ev.riflesso && c.attacco.tipo !== 'riflesso')) apre('riflesso', c.roccia.length ? [...new Set(c.roccia)] : c.colpito ? [c.colpito] : []);
+      const a = c.attacco;
+      ev.da = da || a.da;
+      dividi(ev.da, 'danni', quanto);
+      ev.somma = a.totale += quanto;
+      if (a.totale > (c.forte?.totale || 0)) c.forte = { totale: a.totale, tipo: a.tipo, da: a.da, id: a.id };
+    }
+    // Se intanto è cominciato un altro scontro, quello appena finito resta da leggere
+    if (c.scontro !== (s.scontro || 0)) Object.assign(s, { contoPrima: c, conto: contoNuovo(s) });
+  }
+
   // Ogni scontro comincia da capo: punti, Intesa, favore
   function preparaScontro(s) {
     s.nemici = [];
@@ -4331,6 +4377,7 @@ function creaRegole(DATI) {
   }
   function apreScontro(s) {
     s.fase = 'avanza';
+    s.scontro = (s.scontro || 0) + 1;
     if (conPubblico(s)) s.favore = limitaFavore((gruppo(s).favore || 0) + (ha(s, 'beniamini') ? valore(s, 'beniamini').livelli : 0));
     for (const e of s.eroi) {
       Object.assign(e, pulito(s), { attesa: intervallo(e), rialzato: 0 });
@@ -7688,7 +7735,7 @@ function creaRegole(DATI) {
            iniziaGilda, dellaGilda, gildaAperta, costruisciGilda, arruola, iniziaSeconda, iniziaSaggio, tuttaLaGilda, dati: D, colpitiCon, reazioniPreviste, valoriReazione,
            regioneOndate, iniziaOndate, bottino, aumentoOndata, minibossOndata, inFondo, rilancioOndata, rilancia, esciOndate, iniziaRun, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, qualeTesto, valoriNodo, unici, uniciDi, uniciPresi,
            fila, pianiDi, pianiRun, pianoAttuale, difesa, intervallo, suUno, radunati, passante, nellaGilda, prezzoGilda, iniziaSfida, mete, stagioneDi, scambiaMete, entraMeta, conMete, mancaGilda, tutti, tocca, monetaDi, desidera, bloccoDesiderio, desiderioAutomatico, chiPaga, resaDesiderio: resa, conDebiti, regioneAperta, regioniAperte, regioniProssime,
-           nuovaRun, stradeAperte, scegliStrada, oroTrovato, categoriaDi, riposa, potenziabili, intesaMassima, avanza, risolviParata, caricaPropria, posizioneParata, esitoParata, parataAutomatica, valoriParata, parante, esegui, lanciaUlti, bloccoUlti, ultiDi, ultiScelta, ultiPer, ultiAperteDi, propriaDi, scegliPropria, ultiAperte, scegliUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, barraTurni, intenzione, blocco,
+           nuovaRun, stradeAperte, scegliStrada, oroTrovato, categoriaDi, riposa, potenziabili, intesaMassima, avanza, conta, risolviParata, caricaPropria, posizioneParata, esitoParata, parataAutomatica, valoriParata, parante, esegui, lanciaUlti, bloccoUlti, ultiDi, ultiScelta, ultiPer, ultiAperteDi, propriaDi, scegliPropria, ultiAperte, scegliUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, barraTurni, intenzione, blocco,
            gruppo,
            restituisceOra: n => !!rendeOra(n), coperte, vitaNascosta, giraCarta, cartaAutomatica, ritornoPrevisto, bersagliValidi, colpisceTutti, dannoPrevisto, spostamentiPrevisti, rimbalzo, riverberoPrevisto, rovente, puntiMassimi, conPubblico, annoia, round, furia, roundTotali,
            valoriSkill, valoriPassiva, valoriUlti, valoriBuff, fuocoDanno, valoriBraci, braciDopo, dannoBraci, dannoBruciando, unita, vivi };
