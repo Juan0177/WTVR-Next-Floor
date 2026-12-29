@@ -67,6 +67,7 @@ class Pannello extends Mattoni {
     this.velo.input.enabled = false;
     this.legenda = new Legenda(this);
     this.postiIntento = new Map();            // dove si leggono le intenzioni, in punti della stanza: li mette intenzioni.js, li usa la Guida
+    this.postiStati = new Map();             // lo stesso per le strisce di stati sotto ai nemici: le mette targhe.js
     this.guida = new Guida(this);
     this.creaTasti();
     this.creaEtichette();

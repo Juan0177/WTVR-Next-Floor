@@ -681,6 +681,7 @@ class Partita {
   allinea(muto) {
     for (const u of [...this.stato.eroi, ...this.stato.nemici]) this.vista.set(u.id, { ...u });
     this.ultiVista = this.stato.ulti;
+    this.passoVisto = this.stato.scuola?.passo;
     this.punti = this.stato.punti; this.energia = this.stato.energia; this.intesa = this.stato.intesa; this.favore = this.stato.favore; this.leggi = this.stato.leggi && { ...this.stato.leggi, prossime: R.leggiProssime(this.stato) };
     this.pozzo = this.vistaPozzo();
     this.bivio = this.vistaBivio();
@@ -1079,6 +1080,11 @@ class Partita {
     this.stanza.effetto(ev.esito === 'perfetta' ? 'scintille' : 'scudo', ev.esito === 'perfetta' ? e.x + 18 : e.x, ev.esito === 'perfetta' ? e.petto.y : e.y - 26);
     if (ev.esito === 'perfetta') this.stanza.effetto('incrocio', n.x, n.petto.y);
     this.colpo = { luce: 'fredda', forte: ev.esito === 'perfetta' };
+    return this.stanza.pausa(D.tempi.stato);
+  }
+  // Senza il nome non si capirebbe quale reazione è scattata, né a che punto è la Risonanza
+  ev_reazione(ev) {
+    this.dico(() => `${this.t(`gilda.reazioni.${ev.reazione}.nome`)}. ${this.t('gilda.risonanza.nome')} ${ev.risonanza}/${D.elementi.risonanza.massimo}`);
     return this.stanza.pausa(D.tempi.stato);
   }
   // Chi era in posa risponde: scatta verso chi l'ha colpito e lì si ferma, finché non si sa com'è andata la barra
