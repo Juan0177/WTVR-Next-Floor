@@ -96,6 +96,30 @@ test('la moneta: due volte persa, poi tutto o niente ed è vinta, e il prezzo sc
     assert.ok(b.partita.scene.includes('moneta'));
   }
 });
+// Ricaricare la pagina: il testo salvato si rilegge e torna in una partita nuova
+const ricarica = p => { const q = Object.assign(Object.create(Partita.prototype), { lingua: 'it', stato: null, vesti() {} }); q.squadra = q.squadraNuova(); q.applica(R.leggiSalvataggio(p.testoSalvataggio())); return q; };
+const pronta = pr => { const p = borgo(pr).partita; return Object.assign(p, { scoperte: [], riserve: [] }); };
+test('vista la moneta, ricaricando la pagina non riparte, e non cambia né oro né gilda', async () => {
+  for (const assunti of [ALTRI, []]) {
+    const b = borgo(progressi({ quest: 3, assunti })), p = Object.assign(b.partita, { scoperte: [], riserve: [] }), prima = JSON.stringify(p.progressi);
+    await b.moneta();
+    assert.equal(JSON.stringify(p.progressi), prima, 'la scena non tocca i progressi');
+    const dopo = ricarica(ricarica(p));
+    assert.ok(dopo.scene.includes('moneta'));
+    assert.equal(JSON.stringify(dopo.progressi), prima);
+  }
+});
+test('chi ha già Juan la moneta l\'ha vista, anche se il salvataggio non lo dice; chi non l\'ha ancora assunto la vede', () => {
+  assert.ok(ricarica(pronta(progressi({ quest: 3, assunti: [...ALTRI, 'juan'] }))).scene.includes('moneta'));
+  assert.ok(!ricarica(pronta(progressi({ quest: 3, assunti: ALTRI }))).scene.includes('moneta'));
+  assert.ok(!ricarica(pronta(progressi({ costruita: false }))).scene.includes('moneta'));
+});
+test('ogni scena segnata come vista resta tale dopo una ricarica', () => {
+  const nomi = new Set(fs.readdirSync(path.join(__dirname, '../grafica')).filter(f => f.endsWith('.js')).flatMap(f => [...leggi(f).matchAll(/(?:segnaScena|scene\.push|scene\.includes)\('(\w+)'\)/g)].map(m => m[1])));
+  assert.ok(nomi.has('moneta') && nomi.size > 5);
+  const p = Object.assign(pronta(progressi()), { scene: [...nomi, 'inventata'] });
+  assert.deepEqual(ricarica(p).scene, [...nomi]);
+});
 const FORMATI = [[640, 360], [851, 424], [1440, 760], [360, 640], [412, 915]];
 const pagina = (pr, ramo, lingua, largo, alto, nome = 'gilda') => { const S = schermata(lingua, largo, alto, s => s[nome](s.corpo, s.partita)); S.partita.progressi = pr; S.ramo = ramo; S.rifai(); return S; };
 const scritte = S => [...S.cornice.scritte, ...S.corpo.scritte].map(x => x.t).join(' ');
