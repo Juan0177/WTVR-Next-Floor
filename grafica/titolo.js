@@ -1,6 +1,6 @@
 /* TITOLO: ciò che si vede prima di entrare nel gioco. Di notte, John e Jane davanti alla torre, e una finestra che si accende
    un piano più su ogni volta. Party, torre e borgo seguono i progressi: che cosa cambia, e quando, è in ASPETTO.titolo.
-   I pulsanti sono in schermate.js; misure e colori in ASPETTO.titolo e in "formati". */
+   Ciò che sta attorno al paese è in dintorni.js. I pulsanti sono in schermate.js; misure e colori in ASPETTO.titolo e in "formati". */
 class Titolo extends Phaser.Scene {
   constructor() { super('titolo'); }
 
@@ -13,9 +13,9 @@ class Titolo extends Phaser.Scene {
     this.attivo = true;
     this.scene.setVisible(true);
     this.scene.get('stanza').scene.setVisible(false);   // coperta del tutto: inutile disegnarla
-    const { progressi, scoperte } = this.scene.get('stanza').partita, come = JSON.stringify([this.gruppo(), progressi.vinti, scoperte, R.livelloVillaggio(progressi)]);
+    const { progressi, scoperte, scene } = this.scene.get('stanza').partita, noti = Dintorni.noti(progressi, scene), come = JSON.stringify([this.gruppo(), progressi.vinti, scoperte, R.livelloVillaggio(progressi), noti, progressi.gilda]);
     if (this.formato === formato && this.come === come) return;   // è cambiata solo la lingua o la voce scelta
-    Object.assign(this, { formato, come, progressi, scoperte });
+    Object.assign(this, { formato, come, progressi, scoperte, noti });
     this.costruisci();
   }
   nascondi() { this.attivo = false; this.scene.setVisible(false); }
@@ -23,9 +23,9 @@ class Titolo extends Phaser.Scene {
 
   metti(o, profondita) { this.pezzi.push(o.setDepth(profondita)); return o; }
   immagine(nome, x, y, profondita, ox = 0, oy = 0) { return this.metti(this.add.image(x, y, ASPETTO.titolo.fogli[nome]).setOrigin(ox, oy), profondita); }
-  striscia(nome, y, profondita) {             // si ripete da un lato all'altro, con i piedi in y
+  striscia(nome, y, profondita, tinta = 0xffffff) {   // si ripete da un lato all'altro, con i piedi in y
     const largo = this.textures.getFrame(ASPETTO.titolo.fogli[nome]).width;
-    for (let x = -Math.floor(largo / 3); x < this.formato.largo; x += largo) this.immagine(nome, x, y, profondita, 0, 1);
+    for (let x = -Math.floor(largo / 3); x < this.formato.largo; x += largo) this.immagine(nome, x, y, profondita, 0, 1).setTint(tinta);
   }
 
   costruisci() {
@@ -46,6 +46,7 @@ class Titolo extends Phaser.Scene {
       const x = Math.floor(((i + 1) * 0.61803 % 1) * largo), y = Math.floor(((i + 1) * 0.75488 % 1) * (terra - 60)), lato = i % 7 ? 1 : 2;
       return this.metti(this.add.rectangle(x, y, lato, lato, cielo.stella).setOrigin(0).setVisible(Math.hypot(x - lx, y - ly) > 40), 1);
     });
+    this.striscia('monti-lontani', Math.max(terra - 40, ly + 250), 2.8, cielo.lontano);   // mai davanti alla luna
     this.striscia('monti', terra - 24, 3);
     this.striscia('bosco-lontano', terra - 6, 4);
     this.striscia('bosco-vicino', terra + 4, 5);
@@ -72,18 +73,25 @@ class Titolo extends Phaser.Scene {
     this.striscia('prato', terra + 60, 6);
     const p = this.metti(this.add.graphics(), 6);
     p.fillStyle(T.prato).fillRect(0, terra + 60, largo, alto - terra - 60);
+    for (let x = 0; x < largo; x++) {         // la strada che passa davanti alle case e porta fuori dal paese
+      const y = terra + 22 + Math.round(Math.sin(x / 37) * 2 + Math.sin(x / 13));
+      p.fillStyle(T.strada).fillRect(x, y + (x * 7 % 5 >> 2), 1, 8);
+    }
     for (let y = base; y < alto; y++) {       // il sentiero si allarga verso chi guarda; davanti alla porta c'è luce
       const m = 20 + Math.floor((y - base) / 3) + (y * 7 % 5 >> 1), l = 17 - Math.floor((y - base) / 3);
       p.fillStyle(T.sentiero).fillRect(torre - m, y, m * 2, 1);
       if (l > 0) p.fillStyle(T.luce).fillRect(torre - l, y, l * 2, 1);
     }
-    for (const id of this.gruppo()) {
-      const a = aspettoDi(id), [dx, dy] = eroi[id], x = torre + dx, y = terra + dy, gira = (a.guarda === 'destra') !== (dx < 0);
-      this.metti(this.add.ellipse(x, y, a.fianco * 1.8, a.fianco * 0.4, 0x1f3a3a), 11);
-      this.metti(this.add.sprite(x, y).setFlipX(gira).setOrigin((gira ? a.largo - a.piedi[0] : a.piedi[0]) / a.largo, a.piedi[1] / a.alto).play(chiaveAnim(id, 'fermo')), 12 + dy / 100);
-    }
+    for (const id of this.gruppo()) this.eroe(id, torre + eroi[id][0], terra + eroi[id][1], eroi[id][0] < 0);
+    this.attorno = new Attorno(this, this.noti);
     this.logo(...logo);
     this.scatto();
+  }
+  // versoDestra: guarda a destra
+  eroe(id, x, y, versoDestra) {
+    const a = aspettoDi(id), gira = (a.guarda === 'destra') !== versoDestra;
+    this.metti(this.add.ellipse(x, y, a.fianco * 1.8, a.fianco * 0.4, 0x1f3a3a), 11);
+    this.metti(this.add.sprite(x, y).setFlipX(gira).setOrigin((gira ? a.largo - a.piedi[0] : a.piedi[0]) / a.largo, a.piedi[1] / a.alto).play(chiaveAnim(id, 'fermo')), 12 + (y - this.formato.titolo.terra) / 100);
   }
   // Sono le stesse case del borgo in cui si cammina. Si accendono man mano che cadono i capi; il paese cresce insieme a quello vero
   villaggio(dove, torre, terra, caduti, livello) {
@@ -158,6 +166,7 @@ class Titolo extends Phaser.Scene {
       return false;
     });
     this.scoppia(n);
+    this.attorno.scatto(n);
     this.stelle.forEach((s, i) => s.setFillStyle((n + i * 13) % 47 < 5 ? this.cielo.spenta : this.cielo.stella));
     for (const { o, scatti } of this.nubi) if (n % scatti === 0) o.x = o.x > this.formato.largo ? -o.width : o.x + 1;
   }
