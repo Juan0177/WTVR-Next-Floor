@@ -3502,6 +3502,8 @@ const ICONE = [
   ['ggggggggggggg', 'g.....g....rg', 'g.....g...r.g', 'g.....g..r..g', 'g.....g.r...g', 'g.....gr....g', 'ggggggrgggggg', 'g....rg.....g', 'g...r.g.....g', 'g..r..g.....g', 'g.r...g.....g', 'gr....g.....g', 'ggggggggggggg'],
   ['......r......', '.....rrr.....', '....rrrrr.g..', '...rrrrrrrg..', '..rrrrrrrrr..', '.rrrrrrrrrrr.', 'rrrrrrrrrrrrr', '.wwwwwwwwwww.', '.wyywwmmwyyw.', '.wyywwmmwyyw.', '.wwwwwmmwwww.', '.wwwwwmmwwww.', '.gggggmmgggg.'],
   ['.............', '.............', 'wwwwwwwwwwwww', 'wgwwwwwwwwwgw', 'wwgwwwwwwwgww', 'wwwgwwwwwgwww', 'wwwwgwwwgwwww', 'wwwgwgrgwgwww', 'wwgwwrrrwwgww', 'wgwwwwrwwwwgw', 'wwwwwwwwwwwww', '.............', '.............'],
+  /* colpoContato: quattro tacche e una stella, il conto fino al prossimo critico */
+  ['.............', 'w..w..w......', 'w..w..w...y..', 'w..w..w...y..', 'w..w..w..yyy.', 'w..w..w.yywyy', 'w..w..w..yyy.', 'w..w..w.yy.yy', 'w..w..w.o...o', 'w..w..w......', 'w..w..w......', 'g..g..g......', '.............'],
 ];
 // Scintille: due lame che si toccano, quando una parata è perfetta. Saldo: tre tagli rossi e la barra finale, quando arriva il conto
 striscia('scintille', 64, 64, [6, 14, 22, 27, 30].map((r, i) => t => {

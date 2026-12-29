@@ -122,6 +122,12 @@ Object.assign(Schermate.prototype, {
   },
 
   // --- Chi si riporta a casa ---
+  // Nella pagina della zona, al posto dei pezzi unici: chi è già tornato
+  tornatiZona(f, p) {
+    const C = ASPETTO.colori, { tornati } = p.progressi, { length: tutti } = R.riportabili;
+    f.carta({ titolo: this.inCasa('riporta.tornati'), conto: `${tornati.length}/${tutti}`, righe: [...tornati.map(id => ({ testo: this.inCasa('riporta.' + id), icona: 'casa', colore: C.bene })),
+      ...(tornati.length < tutti ? [{ testo: this.inCasa('riporta.unaVolta'), piana: true }] : [])] });
+  },
   riporta(f, p) {
     const t = (k, v) => this.inCasa('riporta.' + k, v), chi = R.daRiportare(p.progressi), dopo = () => (R.inCorso(p.stato) || !p.stato ? this.vai('torre') : p.esci());
     this.finestra(() => {

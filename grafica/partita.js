@@ -511,7 +511,7 @@ class Partita {
     if (this.occupato) return;
     const { stanza, stato, giro } = this;
     // Un piano nuovo che comincia senza passare da nessuna pagina, come il guardiano della Casa: la stanza va rifatta
-    if (stato.piano !== this.inScena && stato.nemici.length) {
+    if (this.inScena && this.inScena !== stato.piano && stato.nemici.length) {
       this.occupato = true;
       await stanza.pausa(700);
       if (giro === this.giro) this.piano();

@@ -852,6 +852,7 @@ class Schermate extends Phaser.Scene {
   }
   // I pezzi unici che il boss ha già lasciato. Di quelli che mancano si dice solo quanti sono: possono essere di chi non si è ancora unito
   dropZona(f, p, zona) {
+    if (D.regioni[zona].riportabili) return this.tornatiZona(f, p);   // lì non ci sono pezzi unici: ci sono persone
     const C = ASPETTO.colori, t = (k, v) => p.t('grafica.zona.' + k, v), suoi = R.uniciDi(zona), presi = suoi.filter(id => R.uniciPresi(p.progressi).includes(id)), mancano = suoi.length - presi.length;
     const icona = id => { const { slot, per } = D.gear[id], a = aspettoDi(per); return slot === 'arma' ? a.icona || a.modo : 'scudo'; };
     f.carta({ titolo: t('drop'), conto: `${presi.length}/${suoi.length}`, righe: [...presi.map(id => ({ testo: p.t('gear.' + id), icona: icona(id), colore: C.bene })),

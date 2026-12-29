@@ -4097,6 +4097,7 @@ function creaRegole(DATI) {
       if (!eroe) return false;
       Object.assign(x, { chi, eroe: { ...eroe, ...pulito(s), energia: 0 } });
       s.eroi = s.eroi.filter(e => e !== eroe);
+      for (const n of s.nemici) if (n.mira === chi) n.mira = s.eroi[0].id;   // chi è già caduto mirava a chi non c'è più: il salvataggio non si leggerebbe
     }
     if (cosa === 'buff') { x.buff = [...s.buff]; s.buff = []; s.potenziati = []; }
     if (cosa === 'ulti') { s.energia = 0; for (const e of s.eroi) e.energia = 0; }
