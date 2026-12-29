@@ -521,10 +521,13 @@ function passante(s, lato, passo) {
   if (s.stola && !dietro) t.rett(fianco ? 8 : 7, b + 1, 2, 9, s.stola[0]);
   if (s.gemma && !dietro) t.rett(fianco ? 8 : 7, b + 1, 2, 2, s.gemma);
   if (s.balza) t.rett(4, fine - 2, 8, 2, s.balza[0]);
+  if (s.risacca && s.gonna) for (const x of [4, 7, 10]) t.rett(x, fine - 3, 2, 1, s.risacca[1]);
+  if (s.vera) t.pezzo(NERO, q => { const [c, ombra, luce, muschio] = s.vera, x = fianco ? 4 : 3, l = fianco ? 8 : 10; q.rett(x, b + 4, l, 4, c); q.rett(x, b + 4, l, 1, luce); q.rett(x, b + 6, l, 1, ombra); q.rett(x + 3, b + 5, 1, 1, ombra); q.rett(x + 6, b + 5, 1, 1, ombra); q.rett(x, b + 4, 2, 1, muschio); q.rett(x + l - 2, b + 4, 2, 2, muschio); });   // il bordo del pozzo, attorno alla vita
   if (s.mantello) {                           // da davanti se ne vedono i lembi, da dietro copre la schiena
     const [c, ombra, bordo, lungo] = s.mantello, a = Math.round(11 * lungo);
     if (dietro) t.pezzo(NERO, q => { q.rett(3, b, 10, a, c); q.rett(3, b, 2, a, ombra); q.rett(3, b + a - 1, 10, 1, bordo); });
     else if (fianco) t.pezzo(NERO, q => { q.poligono([[4, b], [6, b], [5, b + a], [2, b + a]], c); q.rett(2, b + a - 1, 3, 1, bordo); });
+    if (s.risacca && (dietro || fianco)) for (const x of dietro ? [3, 6, 9, 11] : [2, 4]) { t.rett(x, b + a - 1, 2, 1, s.risacca[1]); t.rett(x, b + a, 2, 1, s.risacca[0]); }
     t.rett(fianco ? 5 : 4, b, fianco ? 6 : 8, 1, bordo);
   }
   if (s.spalla) for (const x of fianco ? [7] : [2, 12]) { t.rett(x, b, 2, 2, s.spalla[0]); t.rett(x, b, 2, 1, s.spalla[2]); }
@@ -593,7 +596,7 @@ for (const [nome, s] of Object.entries(GENTE)) salva(`passo-${nome}`, foglioPass
 // Gli stessi con l'armatura addosso: di vestiti.js si vede solo ciò che sta in pochi pixel
 for (const [id, { passi }] of Object.entries(ASPETTO.gear)) for (const [pezzo, fogli] of Object.entries(passi)) fogli.forEach((foglio, livello) => {
   const nome = path.basename(ASPETTO.borgo.passi[id], '.png').slice(6), base = GENTE[nome], v = VESTITI[nome][pezzo][livello], cotta = v.veste && { veste: v.veste, ombra: v.vesteOmbra };
-  salva(foglio.replace(/^segnaposto\/|\.png$/g, ''), foglioPassi({ ...base, ...cotta, spalla: v.spalla, petto: v.petto, gemma: v.gemma || v.grata || v.orologio?.[0], balza: v.balza, stola: v.stola,
+  salva(foglio.replace(/^segnaposto\/|\.png$/g, ''), foglioPassi({ ...base, ...cotta, spalla: v.spalla, petto: v.petto, gemma: v.gemma || v.grata || v.orologio?.[0] || v.medaglia?.[0], vera: v.vera, risacca: v.risacca, balza: v.balza, stola: v.stola,
     ...(v.grembiule && { grembiule: v.grembiule[0] }), ...(v.cinta && { cinta: v.cinta }), ...(v.gonna && { gambe: v.gonna }), ...(v.pelle && { pelle: v.pelle }),
     mantello: v.manto && [v.manto, v.mantoOmbra, v.bordoManto, v.mantoLungo || 1], ...(!v.manto && v.bordoManto && { mantello: [base.ombra, base.gambe, v.bordoManto, 1] }) }));
 });
