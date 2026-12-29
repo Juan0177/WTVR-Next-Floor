@@ -4,7 +4,7 @@
 const ALTO_TASTO = 13;
 
 const Suggerimenti = {
-  // Azione del controller e tasto della tastiera di ogni "tasto" scritto su un pulsante. Chi manca non si vede: le frecce della torre, il più e il meno sono già disegnati sul pulsante
+  // Azione del controller e tasto della tastiera di ogni "tasto" scritto su un pulsante. Chi manca non si vede: le frecce della torre, il più e il meno (dello skill tree e di una tomba) sono già disegnati sul pulsante
   PULSANTI: { annulla: ['annulla', 'Esc'], prima: ['prima', 'Q'], dopo: ['dopo', 'E'], meno: ['veloce'], piu: ['auto'], sotto: ['veloce'], sopra: ['auto'], entra: [null, 'conferma'], sblocca: [null, 'parla'], indossa: ['ulti', 'R'], menu: ['menu', 'annulla'] },
 
   // { segno } se è un disegno, { nome } se è una scritta. pad: un'azione; tasto: una lettera, o una voce di "tastiera" nei testi
@@ -98,6 +98,10 @@ const Suggerimenti = {
     const { introduzione: n } = p.stanza, b = n.battuta, che = this.quale('conferma', 'parla');
     for (const t of n.tocchi) if (t.tasto) sopra(this.quale(...this.PULSANTI[t.tasto]), t);
     if (b?.finita) metti(che, b.segno[0] - 10 - (che.segno ? 6 : m.larga(che.nome) / 2), b.segno[1] - 3);
+  },
+  guida({ p, m, metti }) {
+    const { segno, riquadro } = p.pannello.guida, che = this.quale('conferma', 'parla');
+    if (riquadro) metti(che, segno[0] - 10 - (che.segno ? 6 : m.larga(che.nome) / 2), segno[1] - 5);
   },
   parata({ p, F, m, metti }) {
     const { parata: n } = p.stanza, che = this.quale('conferma', 'parla');

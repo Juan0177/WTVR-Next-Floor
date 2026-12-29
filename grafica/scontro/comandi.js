@@ -5,7 +5,8 @@ Object.assign(Pannello.prototype, {
     const letta = p.lettura || (p.mioTurno && p.anteprima);   // ciò che sta sotto al mouse, o al cursore
     const testo = letta && letta !== p.scelta ? `${p.nomeMossa(letta)}\n${p.testoMossa(letta)}` : p.detto();
     const mossa = letta || p.mostrata, tranne = mossa ? p.nomeMossa(mossa) : '';
-    const segnato = Glossario.segna(testo, p.lingua, { tranne });
+    const chi = Glossario.diMossa(mossa || p.detto.di, p.stato.attore);   // di chi si legge: energia e ulti si spiegano per lui
+    const segnato = Glossario.segna(testo, p.lingua, { tranne, chi });
     let intere = this.aCapo(segnato.testo, M.largo), nome = 0;
     // Una descrizione troppo lunga non si taglia: prima si accorcia l'invito, e se non basta resta soltanto il nome della mossa, con il testo subito dopo
     const [titolo, ...altro] = segnato.testo.split('\n');

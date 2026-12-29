@@ -23,6 +23,7 @@ class Partita {
     this.progressi = R.nuoviProgressi();
     this.squadra = this.squadraNuova();
     this.scoperte = [];                       // le regioni in cui si è entrati almeno una volta
+    this.lezioni = [];                        // quelle finite al piano terra
     this.riserve = [];                        // chi della gilda, per scelta, resta nella sede
     this.scene = [];                          // quelle già viste: chiavi di ASPETTO.borgo.scene, di ASPETTO.introduzioni per le zone, o una di ASPETTO.borgo.segnate
     pannello.collega(this);
@@ -61,7 +62,7 @@ class Partita {
   continua() { if (R.inCorso(this.stato)) this.piano(); else this.schermate.vai('villaggio'); }
   nuova() {
     this.autosave.scollega();                 // prima di salvare: quello su Drive non si copre
-    Object.assign(this, { progressi: R.nuoviProgressi(), stato: null, squadra: this.squadraNuova(), scene: [], scoperte: [], riserve: [] });
+    Object.assign(this, { progressi: R.nuoviProgressi(), stato: null, squadra: this.squadraNuova(), scene: [], scoperte: [], riserve: [], lezioni: [] });
     this.schermate.avviso = null;
     this.salva();
     this.borgo.ricomincia();
@@ -69,7 +70,7 @@ class Partita {
   }
 
   // --- Progressi e salvataggio -----------------------------------------
-  testoSalvataggio() { return R.scriviSalvataggio(this.progressi, { lingua: this.lingua, squadra: this.squadra, scene: this.scene, scoperte: this.scoperte, riserve: this.riserve }, this.stato); }
+  testoSalvataggio() { return R.scriviSalvataggio(this.progressi, { lingua: this.lingua, squadra: this.squadra, scene: this.scene, scoperte: this.scoperte, riserve: this.riserve, lezioni: this.lezioni }, this.stato); }
   // Il gear addosso si vede sui personaggi, ovunque siano
   vesti() { Vestiti.aggiorna(this.stanza.textures, this.progressi); }
   salva() {
@@ -94,6 +95,7 @@ class Partita {
     this.scene = Array.isArray(letto.altro.scene) ? letto.altro.scene.filter(s => s in ASPETTO.borgo.scene || s in ASPETTO.introduzioni || ASPETTO.borgo.segnate.includes(s)) : [];
     // Fino al 29 dicembre 2026 "moneta" si perdeva a ogni ricarica: chi ha già assunto Juan il lancio l'ha visto
     if (gilda?.includes(DATI.gilda.quest.chi) && !this.scene.includes('moneta')) this.scene.push('moneta');
+    this.lezioni = Array.isArray(letto.altro.lezioni) ? R.lezioni.filter(id => letto.altro.lezioni.includes(id)) : [];
     this.squadra.scelta = !!q?.scelta;
     this.guida(this.squadra.protagonista);
     for (const id of Object.keys(this.squadra.nomi)) this.squadra.nomi[id] = String(q?.nomi?.[id] ?? '').slice(0, 10);
@@ -103,6 +105,7 @@ class Partita {
   incassa(eventi) {
     if (!eventi) return eventi;
     if (this.stato && Array.isArray(eventi)) R.conta(this.stato, eventi);
+    if (this.stato?.scuola) { R.seguiLezione(this.stato, eventi); return eventi; }   // qui non si guadagna e non si salva niente
     R.incassa(this.progressi, this.stato);
     this.salva();
     return eventi;
@@ -129,9 +132,9 @@ class Partita {
     this.salva();
     this.piano();
   }
-  // Al cimitero: l'ombra di un boss già battuto
-  sfida(tipo, seconda = false) {
-    this.stato = R.iniziaOmbra(this.progressi, parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31), tipo, seconda ? this.squadraGilda : null);
+  // Al cimitero: l'ombra di un boss già battuto. volte: quante volte insieme
+  sfida(tipo, seconda = false, volte = 1) {
+    this.stato = R.iniziaOmbra(this.progressi, parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31), tipo, seconda ? this.squadraGilda : null, volte);
     this.salva();
     this.piano();
   }
@@ -173,6 +176,12 @@ class Partita {
       this.borgo.arriva('gilda', 'porta');
       return this.schermate.vai('gilda');
     }
+    if (this.stato?.scuola) {
+      this.stato = null;
+      this.schermate.regioneScelta = 'scuola';
+      this.borgo.arriva('borgo', 'torre');
+      return this.schermate.vai('torre');
+    }
     if (this.stato?.sfida) {
       this.stato = null;
       this.borgo.arriva('borgo', 'passante');
@@ -186,6 +195,7 @@ class Partita {
   ferma() {
     this.giro++;                              // chi aspettava nello scontro di prima si ferma
     this.pannello.interrompiTurni();
+    this.pannello.guida?.togli();
     this.stanza.parata.chiudi();
     this.stanza.carte.chiudi();
     this.vistoMazzo = null;
@@ -195,7 +205,7 @@ class Partita {
     this.ultiChiesta = null; this.monetaChiesta = this.occupato = false;
   }
   // Dove conta solo la bravura Auto non c'è. Nella torre, finché la zona non è stata finita una volta, c'è solo per chi ha sincronizzato con Drive
-  get senzaAuto() { return !!this.stato && (!!this.stato.conti || (!this.autosave?.sincronizzato && R.primoGiro(this.stato))); }
+  get senzaAuto() { return !!this.stato && (!!this.stato.conti || !!this.stato.scuola || (!this.autosave?.sincronizzato && R.primoGiro(this.stato))); }
   // La stanza del piano. Dove ci sono due stagioni, è quella della metà in cui si è
   arreda() {
     const { stato } = this;
@@ -280,6 +290,9 @@ class Partita {
   // Le scritte dello scontro, di una tomba o della prova della strega: quella che si sta facendo, o la prossima
   tProva(k, x, livello = R.numeroProva(this.progressi, this.stato)) { const { livelli } = D.strega.prova; return this.t('strega.prova.' + k, { livello, totale: livelli.length, quale: this.t('strega.prova.quali.' + livello), zona: livelli[livello - 1].regione, ...x }); }
   tOmbra(tomba, k, x) { return tomba === R.STAMPEDE ? this.t('stampede.' + k, { piano: R.pianoMiniboss, ...x }) : tomba === R.PROVA ? this.tProva(k, x) : this.t('cimitero.' + k, x); }
+  // Chi si affronta al cimitero, e quante volte insieme se sono più di una: di una run, o di un salvataggio
+  nomeSfidato({ tomba, volte }) { return this.nomeCapo(tomba) + this.perVolte(volte); }
+  perVolte(volte) { return volte > 1 ? ' x' + volte : ''; }
   nomeRegione(id = this.stato.regione) { return this.t(`regioni.${id}.nome`); }
   nomeMossa(id) { return this.t(`${D.ulti[id] ? 'ulti' : 'skill'}.${id}.nome`); }
   nomeAzione(azione, chi, curato) {
@@ -504,6 +517,8 @@ class Partita {
     this.riproduci(this.incassa(D.ulti[mossa] ? R.lanciaUlti(this.stato, mossa, id) : R.esegui(this.stato, mossa, id)));
   }
   toccaUlti() { this.toccaPropria(this.ulti); }
+  // Perché una ulti non si può usare. di: di quale si parla, così toccando "energia" si legge come si carica quella
+  nonAncora(id, motivo) { return Object.assign(() => `${this.t('ui.bloccata', { mossa: this.nomeMossa(id), motivo: this.motivo(motivo, id) })}\n${this.testoMossa(id)}`, { di: id }); }
   // Le ulti si possono toccare sempre: durante un'animazione restano prenotate. Queste chiedono un bersaglio: un secondo tocco colpisce chi è già indicato, o toglie la prenotazione
   toccaMirata(id) {
     if (this.scelta === id || this.ultiChiesta === id) {
@@ -512,7 +527,7 @@ class Partita {
       return this.pannello.disegna();
     }
     const motivo = R.bloccoUlti(this.stato, id);
-    if (motivo) return this.dico(() => `${this.t('ui.bloccata', { mossa: this.nomeMossa(id), motivo: this.motivo(motivo, id) })}\n${this.testoMossa(id)}`);
+    if (motivo) return this.dico(this.nonAncora(id, motivo));
     if (this.occupato) { this.ultiChiesta = id; return this.pannello.disegna(); }
     this.miraUlti(id);
   }
@@ -524,10 +539,10 @@ class Partita {
     if (this.conMira(id)) return this.toccaMirata(id);
     if (this.ultiChiesta === id) { this.ultiChiesta = null; this.dico(() => ''); return; }
     const motivo = R.bloccoUlti(this.stato, id);
-    if (motivo) return this.dico(() => `${this.t('ui.bloccata', { mossa: this.nomeMossa(id), motivo: this.motivo(motivo, id) })}\n${this.testoMossa(id)}`);
+    if (motivo) return this.dico(this.nonAncora(id, motivo));
     if (this.occupato) {
       this.ultiChiesta = id;
-      return this.dico(() => this.t('ui.ultiPrenotata', { mossa: this.nomeMossa(id) }) + '\n' + this.testoMossa(id));
+      return this.dico(Object.assign(() => this.t('ui.ultiPrenotata', { mossa: this.nomeMossa(id) }) + '\n' + this.testoMossa(id), { di: id }));
     }
     if (this.scelta === id) return this.lanciaPropria(id);
     this.scelta = id;
@@ -563,7 +578,7 @@ class Partita {
     this.pannello.disegna();
   }
   cambiaAuto() {
-    if (this.senzaAuto) { Effetti.fai('no', { storto: 0 }); return this.dico(() => this.t(this.stato.conti ? 'grafica.casa.senzaAuto' : this.autosave?.drive ? 'grafica.primoGiro.conDrive' : 'grafica.primoGiro.senzaDrive')); }
+    if (this.senzaAuto) { Effetti.fai('no', { storto: 0 }); return this.dico(() => this.t(this.stato.scuola ? 'grafica.scuola.senzaAuto' : this.stato.conti ? 'grafica.casa.senzaAuto' : this.autosave?.drive ? 'grafica.primoGiro.conDrive' : 'grafica.primoGiro.senzaDrive')); }
     this.auto = !this.auto;
     this.monetaChiesta = false;
     this.pannello.disegna();
@@ -608,6 +623,7 @@ class Partita {
       if (this.mazzo && !this.mescolate) {    // anche quando si riprende una partita salvata a metà. Chi ne ha già girata una le ritrova com'erano
         if (this.mazzo.aperte.length) this.vistoMazzo = this.mazzo; else if (await this.mescola()) return;
       }
+      if (stato.scuola) { if (await this.insegna()) return; if (stato.fase === 'uscita') break; }
       if (stato.fase === 'parata') {
         if (await this.para()) return;
         this.allinea();
@@ -649,6 +665,7 @@ class Partita {
     this.dico(() => '');
     const dove = ['schieramento', 'buff', 'percorso', 'riposo', 'bivio', 'lato', 'dimentica'].includes(stato.fase) ? stato.fase : 'riepilogo';
     if (dove === 'lato') return this.schermate.vai(dove);
+    if (stato.scuola) { this.segnaLezione(); return this.schermate.vai(dove); }
     this.schermate.dopoScontro(stato.conto, () => this.schermate.vai(dove));
   }
 
@@ -1011,7 +1028,7 @@ class Partita {
     return this.stanza.pausa(D.tempi.stato);
   }
   ev_furia(ev) { this.furia = ev.molt; this.round = R.round(this.stato); this.stanza.scossa(5); this.dico(() => this.t('ui.furia', { ...ev, regione: this.nomeRegione() })); return this.stanza.pausa(D.tempi.azione * 4); }
-  ev_crollo() { this.stanza.scossa(9); this.dico(() => this.t('ui.crollo', { ...D.generali.furia, regione: this.nomeRegione() })); return this.stanza.pausa(D.tempi.azione * 4); }
+  ev_crollo(ev) { this.stanza.scossa(9); this.dico(() => this.t('ui.crollo', { ...ev, regione: this.nomeRegione() })); return this.stanza.pausa(D.tempi.azione * 4); }
   // Punto di rottura: il nemico si incrina tutto e resta esposto
   ev_infranto(ev) {
     const b = this.attore(ev.id);

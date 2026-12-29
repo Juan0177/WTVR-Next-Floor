@@ -36,18 +36,18 @@ Object.assign(Pannello.prototype, {
     this.metti(this.zonaPausa, [this.pausa[0] - 2, y - 4, l + 4, 36]);
   },
   nomePiano() {
-    const p = this.partita, { regione, ondata, tomba, piano, sfida } = p.stato || {};
-    return !p.stato ? '' : p.stato.stampede ? p.tOmbra(tomba, 'ondata', { ondata: p.stato.stampede.ondata + 1, totale: R.ondateStampede }) : tomba ? p.tOmbra(tomba, 'breve') : ondata ? p.t('ondate.ondata', { ondata }) : `${sfida ? p.t('grafica.quest.breve') : p.t(`regioni.${regione}.breve`)} ${piano}/${R.pianiRun(p.stato).length}`;
+    const p = this.partita, { regione, ondata, tomba, piano, sfida, volte } = p.stato || {};
+    return !p.stato ? '' : p.stato.stampede ? p.tOmbra(tomba, 'ondata', { ondata: p.stato.stampede.ondata + 1, totale: R.ondateStampede }) : tomba ? (volte > 1 ? p.t('grafica.volte.breve', { volte }) : p.tOmbra(tomba, 'breve')) : p.stato.scuola ? p.t('grafica.scuola.nome') : ondata ? p.t('ondate.ondata', { ondata }) : `${sfida ? p.t('grafica.quest.breve') : p.t(`regioni.${regione}.breve`)} ${piano}/${R.pianiRun(p.stato).length}`;
   },
   // Che cosa c'è nel riquadro dei buff: quanti sono o, dove non se ne prendono, tutto ciò che si vince. minimo: nei Sotterranei crescono, e il posto si tiene da subito
   vociBuff() {
-    const p = this.partita, { regione, ondata, tomba, buff, guadagni } = p.stato || {};
+    const p = this.partita, { regione, ondata, tomba, buff, guadagni, volte } = p.stato || {};
     if (!p.stato) return [];
     if (tomba === R.PROVA) return [{ icona: 'stella', testo: p.tOmbra(tomba, 'inPalio') }];
     if (p.stato.stampede) return [{ icona: 'essenza', testo: `+${guadagni.essenzaOmbre || R.premioStampede(p.stato.stampede.vinte)}` }];
     if (tomba) {
-      const lacrime = guadagni.lacrime || R.lacrimeOmbra(p.progressi, tomba);
-      return [{ icona: 'essenza', testo: `+${guadagni.essenzaOmbre || R.premioOmbra(p.progressi, tomba)}` }, ...(lacrime ? [{ icona: 'lacrima', testo: `+${lacrime}` }] : [])];
+      const lacrime = guadagni.lacrime || R.lacrimeOmbra(p.progressi, tomba, volte);
+      return [{ icona: 'essenza', testo: `+${guadagni.essenzaOmbre || R.premioOmbra(p.progressi, tomba, undefined, volte)}` }, ...(lacrime ? [{ icona: 'lacrima', testo: `+${lacrime}` }] : [])];
     }
     if (!ondata) return [{ icona: 'buff', testo: p.t('ui.buff', { numero: buff.length }) }];
     const bottino = R.bottino(p.stato), { materiali = {} } = D.regioni[regione];
@@ -67,12 +67,15 @@ Object.assign(Pannello.prototype, {
   },
   disegnaPiano() {
     const p = this.partita, C = ASPETTO.colori, F = this.scena.formato, [x, y] = F.round, { piano } = p.stato, pausa = this.postoPausa();
-    const { ondata, tomba } = p.stato, piani = R.pianiRun(p.stato).length, testi = [[this.nomePiano(), C.testo]];
+    const { ondata, tomba, volte = 1 } = p.stato, piani = R.pianiRun(p.stato).length, testi = [[this.nomePiano(), C.testo]];
     if (p.turni.length) testi.push(p.furia > 1 ? [`${p.round}: ${p.t('ui.furiaBreve', { molt: p.furia })}`, C.male] : [p.t('ui.round', { round: p.round }), C.tenue]);
     // Non deve finire sotto ai pulsanti: se su una riga non ci sta va su due, dove c'è posto, e se non basta si toglie il nome della zona
     const accanto = pausa[1] < y + 20, dopo = accanto ? pausa[0] : this.TASTI.find(t => t.x !== null).x, fila = () => testi.reduce((t, [s]) => t + this.larga(s) + 8, 4), colonna = () => Math.max(...testi.map(([s]) => this.larga(s))) + 12;
     const ciSta = l => x + l <= dopo - 2, due = () => !ciSta(fila()) && accanto && testi.length > 1;
-    if (!ondata && !tomba && !ciSta(due() ? colonna() : fila())) testi[0][0] = `${piano}/${piani}`;
+    if (!ondata && !tomba && !p.stato.scuola && !ciSta(due() ? colonna() : fila())) testi[0][0] = `${piano}/${piani}`;
+    // Contro un'ombra affrontata più volte insieme i round possono passare cento: prima si toglie il numero del round, che la furia cresce comunque a ogni round, poi il nome
+    if (volte > 1 && p.furia > 1 && testi[1] && !ciSta(due() ? colonna() : fila())) testi[1][0] = p.t('ui.furiaBreve', { molt: p.furia });
+    if (volte > 1 && !ciSta(due() ? colonna() : fila())) testi[0][0] = p.perVolte(volte).trim();
     if (due()) {
       this.scheda(x, F.turni[1], colonna(), ALTO_TURNO, C.fondo, C.bordo);
       testi.forEach(([s, c], i) => this.testo(x + 6, F.turni[1] + 5 + i * 15, s, c));

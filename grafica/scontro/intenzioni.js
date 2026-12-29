@@ -106,6 +106,7 @@ Object.assign(Pannello.prototype, {
     }
     posto ??= [Math.max(sinistra, Math.min(destra - l, Math.round(cx - l / 2))), Math.max(cima, base), l, h];
     presi.push(posto);
+    this.postiIntento.set(n.id, posto);
     const x = posto[0] - cx, y = posto[1] - cy, sotto = targa[1] - cy;
     if (sotto - (y + h) > 4) { g.fillStyle(C.bordo); g.fillRect(Math.max(x + 4, Math.min(x + l - 6, 0)), y + h, 2, sotto - y - h); }   // filo che lo lega al nemico
     let su2 = y;

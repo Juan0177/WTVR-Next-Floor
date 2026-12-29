@@ -179,6 +179,7 @@ const Controller = {
     if (s.luogo === 'villaggio') return b.dialogo ? 'dialogo' : 'borgo';
     if (s.luogo) return 'pagina ' + s.luogo;
     if (stanza.introduzione.regione) return 'introduzione';
+    if (stanza.pannello?.guida?.attende) return 'guida';
     if (stanza.parata.fine) return 'parata';
     return stato ? 'scontro' : 'niente';
   },
@@ -192,6 +193,7 @@ const Controller = {
       else if (dove === 'borgo') this.nelBorgo(azione, borgo);
       else if (dove === 'dialogo') this.nelDialogo(azione, borgo);
       else if (dove === 'introduzione') { if (azione === 'conferma') stanza.introduzione.avanti(); else if (azione === 'menu') stanza.introduzione.salta(); }
+      else if (dove === 'guida') { if (['conferma', 'annulla'].includes(azione)) stanza.pannello.guida.avanti(); else if (azione === 'menu') this.partita.apriPausa(); }
       else if (dove === 'parata') { if (azione === 'conferma') stanza.parata.tocca(); }
       else if (dove === 'pagina' || dove === 'scontro') {
         if (!prima && (LATI[azione] || azione === 'conferma')) return this.mostraCursore(dove);   // il primo comando fa solo vedere dove si è
@@ -339,6 +341,7 @@ const Controller = {
     if (zona && s.luogo === 'albero') { this.fuoco = null; return s.zooma(azione === 'auto' ? ASPETTO.albero.zoom.passo : 1 / ASPETTO.albero.zoom.passo); }
     if (azione === 'ulti' && s.luogo === 'negozio') return Effetti.tocco(() => s.indossaPezzo(s.pezzo));
     if (zona && s.passaParte) { this.fuoco = null; return s.passaParte(azione === 'auto' ? 1 : -1); }
+    if (zona && s.luogo === 'tomba') return Effetti.tocco(() => s.cambiaVolte(azione === 'auto' ? 1 : -1));   // quante volte insieme
     if (zona) return s.tastoTorre({ key: zona });   // vale solo davanti alla torre
     if (passo && s.cambiaTab) { this.fuoco = null; s.cambiaTab(passo); }
   },
@@ -370,7 +373,7 @@ const Controller = {
   scontro(azione) {
     const { partita: p } = this, { pannello: q } = p, { nota } = q, mira = this.mirabili();
     if (azione === 'spiega') {
-      const ids = [...q.parole.map(w => w.id), ...q.inVista().flatMap(e => e.parole), ...(p.turni.length ? ['turni'] : [])];
+      const ids = [...q.parole.map(w => w.id), ...q.inVista().flatMap(e => e.parole), ...(p.turni.length ? ['turni', 'intenzioni'] : [])];
       return this.parole(nota, [...new Set(ids)], id => q.spiega(id), () => q.chiudiNota());
     }
     if (nota.aperta) { if (!LATI[azione]) q.chiudiNota(); return; }

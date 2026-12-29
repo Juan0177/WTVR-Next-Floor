@@ -93,7 +93,7 @@ Object.assign(Schermate.prototype, {
         squadra.scelta = true;
         p.guida(id);
         p.salva();
-        prima ? p.entra(false) : this.rifai();
+        prima ? this.vai('torre') : this.rifai();
       }, { vivo: true });
       f.y += 38;
     }
@@ -189,14 +189,14 @@ Object.assign(Schermate.prototype, {
     this.sezione(f, this.s('gear'));
     f.carte(Object.entries(addosso).map(([slot, g]) => {
       const altri = suoi(slot).length - 1, aperto = altri > 0 && this.slotAperto === slot;
-      return { titolo: nome(g), quadro: quadro(g, true), righe: [{ testo: p.t('slot.' + slot), colore: C.oro }, ...this.righeGear(g)], scelta: aperto,
+      return { titolo: nome(g), chi: id, quadro: quadro(g, true), righe: [{ testo: p.t('slot.' + slot), colore: C.oro }, ...this.righeGear(g)], scelta: aperto,
         stato: aperto ? this.s('chiudi') : altri > 0 ? this.s('cambia', { altri }) : '', azione: altri > 0 && (() => this.apriSlot(aperto ? false : slot)) };
     }), 200);
     const slot = this.slotAperto, altri = addosso[slot] ? suoi(slot).filter(g => g !== addosso[slot]) : [];
     if (altri.length) {
       f.y += 4;
       f.paragrafo(this.s('scegli', { slot: p.t('slot.' + slot) }), C.testo);
-      f.carte(altri.map(g => ({ titolo: nome(g), quadro: quadro(g), righe: [...this.righeGear(g), ...this.confrontoGear(id, g)], azione: () => { if (R.equipaggia(pr, g)) { Effetti.fai('buff'); p.salva(); this.rifai(); } } })), 200);
+      f.carte(altri.map(g => ({ titolo: nome(g), chi: id, quadro: quadro(g), righe: [...this.righeGear(g), ...this.confrontoGear(id, g)], azione: () => { if (R.equipaggia(pr, g)) { Effetti.fai('buff'); p.salva(); this.rifai(); } } })), 200);
     }
     f.y += 4;
   },
@@ -229,7 +229,7 @@ Object.assign(Schermate.prototype, {
   // Una mossa, una passiva, un tratto o una sinergia. gruppo e id dicono quale. Le skill hanno un livello: toccando la carta si alza
   cartaAbilita(eroe, { gruppo, id, icona, tipo, nome, testo, ferma }) {
     const pr = this.partita.progressi, sale = gruppo === 'skill' && !ferma && this.siSale(), prossimo = sale && R.prossimoLivelloSkill(pr, eroe, id), pronto = prossimo && !prossimo.blocco;
-    return { titolo: nome, icona, righe: [{ testo: tipo, colore: ASPETTO.colori.oro }, ...(sale ? [{ testo: this.m('livello', { livello: R.livelloSkill(pr, eroe, id) }), colore: ASPETTO.colori.testo }] : []), testo],
+    return { titolo: nome, icona, chi: Glossario.diMossa(id, eroe), righe: [{ testo: tipo, colore: ASPETTO.colori.oro }, ...(sale ? [{ testo: this.m('livello', { livello: R.livelloSkill(pr, eroe, id) }), colore: ASPETTO.colori.testo }] : []), testo],
       ...(sale && { stato: this.scriveLivello(eroe, prossimo) }), ...(pronto && { azione: () => this.alza(() => R.alzaSkill(pr, eroe, id)) }) };
   },
 
@@ -267,7 +267,8 @@ Object.assign(Schermate.prototype, {
     this.dettaglioUlti(c, id, pr, vista, { x: posto.x + 10, y: posto.y + 10, l: posto.l - 20, a: posto.a - 18 });
   },
   versoNodo({ nodo }, pr) { return nodo && this.partita.squadra.scelta && R.nodiVisibili(pr, 'coppia').includes(nodo) ? () => { Object.assign(this, { ramo: 'coppia', nodo }); this.vai('albero'); } : null; },
-  costoUlti(u) { return D.ulti[u].energia ? this.s('energia', D.ulti[u]) : this.partita.t('ui.propria'); },
+  costoUlti(u) { return this.s('energia', { energia: this.energiaDi(u) }); },
+  energiaDi(u) { return D.ulti[u].energia ?? R.valoriEnergia(Glossario.runDi(D.ulti[u].di, this.partita), u).serve; },   // Il conto non ha un costo: conta da quando si può usare
   casellaUlti(f, { u, sua, con, chiusa, nodo }, vista, conferma) {
     const { partita: p } = this, C = ASPETTO.colori, { alta } = ASPETTO.scheda.casella, { x, y, largo: l } = f, X = x + 38, posto = l - 38 - 8, detto = sua ? this.s('ultiSua') : nodo ? String(D.nodi[nodo].costo) : '';   // a destra quella che porta, o quanta essenza costa
     const taglia = (t, quanto) => { while (f.larga(t) > quanto) t = t.slice(0, -1); return t; };   // solo con i nomi più larghi
@@ -289,13 +290,13 @@ Object.assign(Schermate.prototype, {
   dettaglioUlti(c, id, pr, { u, sua, con, chiusa, scelta, nodo }, { x, y, l, a }) {
     const { partita: p } = this, C = ASPETTO.colori, { tasto, palco: [minimo, massimo] } = ASPETTO.scheda.dettaglio, righe = [], ulti = p.nomeMossa(u), basso = l > a;
     const scrivi = (frase, colore) => {        // con le parole da spiegare sottolineate
-      const { testo, ids } = Glossario.segna(frase, p.lingua, { tranne: ulti, visti: c.visti });
+      const { testo, ids } = Glossario.segna(frase, p.lingua, { tranne: ulti, visti: c.visti, chi: u });
       for (const r of c.aCapo(testo, l)) { const { pulita, parole } = Glossario.leggi(r, ids); righe.push([pulita, colore, parole]); }
     };
     let fondo = y + a;
     if (this.prendiUlti) { fondo -= tasto; c.bottone(x, fondo, l, tasto, this.s(nodo ? 'alNodo' : 'scegliQuesta'), this.prendiUlti, { vivo: true, tasto: 'sblocca' }); fondo -= 14; }   // il nome del tasto sta a cavallo del bordo
     const chi = con && p.nomeEroe(con), regione = chiusa && !nodo && p.nomeRegione(D.ulti[u].dopo);
-    scrivi(con ? this.s('inDueCon', { chi }) : chiusa ? this.s('bloccata') : !D.ulti[u].energia ? this.costoUlti(u) : this.s(D.ulti[u].di ? 'ulti' : 'insieme', D.ulti[u]), C.tenue);
+    scrivi(con ? this.s('inDueCon', { chi }) : chiusa ? this.s('bloccata') : this.s(D.ulti[u].di ? 'ulti' : 'insieme', { energia: this.energiaDi(u) }), C.tenue);
     righe.push(null);
     if (nodo) this.doveSiApre(pr, nodo).forEach(([frase, colore], i) => { if (i) righe.push(null); scrivi(frase, colore); });
     else if (chiusa) scrivi(this.s(con ? 'inDueChiusa' : 'ultiChiusa', { ulti, chi, regione }), C.testo);
