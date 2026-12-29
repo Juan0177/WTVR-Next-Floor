@@ -21,12 +21,6 @@ Object.assign(Pannello.prototype, {
     if (p.occupato || p.vitaNascosta(id)) return 0;
     return Object.values(p.previsioni || {}).filter(i => i.tipo === 'colpo' && !i.nascosta).flatMap(i => i.colpi || []).reduce((t, c) => t + (c.id === id ? c.danno : 0), 0);
   },
-  // Lo scudo di un personaggio non ha un massimo suo: ognuno ne dà quanto può. Intero è il più grande avuto da quando ce l'ha, in questo piano
-  scudoIntero(u) {
-    const interi = this.scudiInteri ??= new Map(), intero = Math.max(u.scudo, interi.get(u.id) || 0);
-    interi.set(u.id, intero);
-    return intero;
-  },
   // La parte di sopra della scheda. l: da 53 (in sei nella finestra più piccola) in su
   disegnaEroe(u, x, y, l, a) {
     const p = this.partita, C = ASPETTO.colori, vivo = u.pv > 0, attivo = p.diTurno === u.id, parte = u.pv / u.pvMax, nascosta = p.vitaNascosta(u.id) && vivo, rischia = vivo && !nascosta && p.inPericolo.has(u.id);
@@ -36,7 +30,6 @@ Object.assign(Pannello.prototype, {
     this.fondo.fillStyle(this.colore(u)); this.fondo.fillRect(x + m, giu + 3, 20, 20);
     const volto = this.ritratto(x + m, giu + 3, u);
     if (!vivo) volto?.setAlpha(0.4);
-    if (!vivo || !u.scudo) this.scudiInteri?.delete(u.id);
 
     const cheSta = (scritte, largo) => scritte.find(t => this.larga(t) <= largo + 1) ?? '', cifra = n => { const b = p.breve(n).replace(/\s/, ''); return [String(n), b, b.replace(/[.,]\d/, '')]; };   // dal più preciso al più corto
     // Chi è a terra lo dice al posto della vita, chi è stato preso anche
@@ -58,14 +51,14 @@ Object.assign(Pannello.prototype, {
       const dopo = X + this.larga(t) + 4;
       this.testo(dopo, giu + 13, cheSta(scudo, x + l - m - dopo), C.scudo);
     } else this.testo(X, giu + 13, cheSta(scudo, spazio), C.scudo);
-    // La barra: la parte in arrivo lampeggia. Subito sotto quella dello scudo, come per i nemici
+    // La barra: la parte in arrivo lampeggia. Subito sotto lo scudo, lungo quanto la vita che protegge: uno piccolo si vede piccolo, e il suo riquadro finisce con lui
     const bl = l - m * 2, piena = Math.round(bl * parte), via = Math.min(piena, Math.round(bl * arriva / u.pvMax));
     if (nascosta) this.barra(this.fondo, x + m, giu + 25, bl, 5, 1, ASPETTO.carte.dorso.fondo);   // piena per tutti: non dice niente
     else {
       this.barra(this.fondo, x + m, giu + 25, bl, 5, parte, parte > 0.3 ? C.vita : C.vitaBassa);
       if (via) { this.fondo.fillStyle(this.pulsa ? C.vitaVuota : C.vitaBassa); this.fondo.fillRect(x + m + piena - via, giu + 25, via, 5); }
     }
-    if (u.scudo) this.barraScudo(this.fondo, x + m, giu + 30, bl, u.scudo / this.scudoIntero(u), m - 1);
+    if (u.scudo) this.barraScudo(this.fondo, x + m, giu + 30, Math.max(3, Math.min(bl, Math.round(bl * u.scudo / u.pvMax))), 1, m - 1);
     let fine = x + l - m;
     for (const s of SEGNI_SCHEDA.map(f => f(u, p)).filter(Boolean)) {
       const ls = (s.icona ? 14 : 0) + this.larga(s.testo || '');

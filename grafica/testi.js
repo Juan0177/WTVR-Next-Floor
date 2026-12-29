@@ -41,7 +41,7 @@ TESTI.en.grafica = {
     pronta: 'Ult', danno: '−{danno}', schegge: '−{danno}, shards!', ko: '−{danno} KO',
     suChi: { nemico: '1 enemy', tutti: 'All', alleato: '1 ally', se: 'Self' },
     ancora: { breve: 'Again to hit {chi}.', breveAltri: 'Again to hit {chi}, or choose another.', breveAlleato: 'Again to use it on {chi}.', breveAlleatoAltri: 'Again for {chi}, or choose another.', nemico: '{mossa}: pick it again to hit {chi}.', nemicoAltri: '{mossa}: pick it again to hit {chi}, or choose another enemy.', tutti: '{mossa}: pick it again to hit them all.', alleato: '{mossa}: pick it again to use it on {chi}.', alleatoAltri: '{mossa}: pick it again to use it on {chi}, or choose another ally.' },
-    foglio: { arriva: 'Incoming damage', fara: 'Next' }, totale: 'Total damage',
+    foglio: { arriva: 'Incoming damage', fara: 'Next' }, scudo: { da: 'From {chi}: {come}.', nodo: '{nodo} at fight start', grazia: 'overhealing' }, totale: 'Total damage',
   },
   resoconto: {
     titolo: 'How the fight went', danni: 'Damage', cure: 'Healing', subiti: 'Taken', forte: 'Strongest hit', avanti: 'Go on',
@@ -165,7 +165,7 @@ TESTI.en.grafica = {
       conto: ['Count', 'at 100 the hit is critical.'],
     },
     scena: {
-      scudo: ['Shield', 'the blue bar, lost before health.'],
+      scudo: ['Shield', 'lost before health.'],
       carte: ['Hidden cards', 'shuffled moves, unseen health.'],
       pubblico: ['Crowd', 'its favorites deal more damage.'],
     },
@@ -186,7 +186,7 @@ TESTI.en.grafica = {
     calore: { nome: 'Heat', parole: ['heat', 'cools'], testo: 'Each level gives an enemy +{percentoCalore}% damage, up to {caloreMassimo}. {lei}\'s Frost Arrow removes {raffredda}. At full heat it takes x{incandescente} damage.' },
     energia: { nome: 'Energy', parole: ['energy'], testo: 'It charges {ulti}, which needs {costoUlti}. It comes from {lui} and {lei}\'s moves, the hits they take and combos. It carries over between floors. The other companions each charge their own.' },
     ulti: { nome: 'Ultimate', parole: ['ultimates', 'ultimate'], testo: '{ulti}, the move {lui} and {lei} share. It costs {costoUlti} energy instead of points, and you can use it {quandoUlti}. The big tree opens new ones, and you pick one before each run. The other companions each have their own.' },
-    scudo: { nome: 'Shield', parole: ['shield'], testo: 'Takes damage before health does. It lasts until the end of the fight.' },
+    scudo: { nome: 'Shield', parole: ['shield'], testo: 'Takes damage before health does. The light blue bar is as long as the health it protects. It lasts until the end of the fight.' },
     benedetto: { nome: 'Blessed', parole: ['blessed'], testo: 'The Priestess\'s Blessing gives the ally\'s next move or ultimate +{percentoBenedetto}% damage.' },
     carica: { nome: 'Charging', parole: ['charging'], testo: 'The enemy skips a hit now to land a much stronger one on its next turn.' },
     turni: { nome: 'Turn order', parole: [], testo: 'On the left, whoever is acting now, then everyone else in order. The number is how long until that turn: {durataRound} is a full round. The gold flag marks where a round ends, with the number of the one that starts. A delay raises it and pushes the portrait back, an advance lowers it and pulls the portrait forward. In the previews, the arrow says by how many places.' },
@@ -517,7 +517,7 @@ TESTI.it.grafica = {
     pronta: 'Ulti', danno: '−{danno}', schegge: '−{danno}, schegge!', ko: '−{danno} KO',
     suChi: { nemico: '1 nemico', tutti: 'Tutti', alleato: '1 alleato', se: 'Su di sé' },
     ancora: { breve: 'Di nuovo per colpire {chi}.', breveAltri: 'Di nuovo per colpire {chi}, o scegline un altro.', breveAlleato: 'Di nuovo per usarla su {chi}.', breveAlleatoAltri: 'Di nuovo per {chi}, o scegline un altro.', nemico: '{mossa}: sceglila di nuovo per colpire {chi}.', nemicoAltri: '{mossa}: sceglila di nuovo per colpire {chi}, o scegli un altro nemico.', tutti: '{mossa}: sceglila di nuovo per colpirli tutti.', alleato: '{mossa}: sceglila di nuovo per usarla su {chi}.', alleatoAltri: '{mossa}: sceglila di nuovo per usarla su {chi}, o scegli un altro alleato.' },
-    foglio: { arriva: 'Danno in arrivo', fara: 'Al suo turno' }, totale: 'Danno totale',
+    foglio: { arriva: 'Danno in arrivo', fara: 'Al suo turno' }, scudo: { da: 'Da {chi}: {come}.', nodo: '{nodo} a inizio scontro', grazia: 'cure oltre la vita piena' }, totale: 'Danno totale',
   },
   resoconto: {
     titolo: 'Com\'è andato lo scontro', danni: 'Danni fatti', cure: 'Cure', subiti: 'Danni presi', forte: 'Colpo più forte', avanti: 'Avanti',
@@ -640,7 +640,7 @@ TESTI.it.grafica = {
       conto: ['Conto', 'a 100 il colpo è critico.'],
     },
     scena: {
-      scudo: ['Scudo', 'il blu sulla barra, cala per primo.'],
+      scudo: ['Scudo', 'para i danni prima della vita.'],
       carte: ['Carte coperte', 'mosse e vita nascoste.'],
       pubblico: ['Pubblico', 'chi ha il suo favore fa più danni.'],
     },
@@ -660,7 +660,7 @@ TESTI.it.grafica = {
     calore: { nome: 'Calore', parole: ['calore', 'raffredda'], testo: 'Ogni livello dà a un nemico +{percentoCalore}% danni, fino a {caloreMassimo}. Freccia gelida di {lei} ne toglie {raffredda}. Al massimo subisce danni x{incandescente}.' },
     energia: { nome: 'Energia', parole: ['energia'], testo: 'Carica {ulti}, che ne richiede {costoUlti}. Arriva dalle mosse di {lui} e {lei}, dai colpi che subiscono e dalle combo. Resta da un piano all\'altro. Gli altri compagni caricano ognuno la propria.' },
     ulti: { nome: 'Ulti', parole: ['ulti'], testo: '{ulti}, la mossa che {lui} e {lei} fanno insieme. Costa {costoUlti} energia invece dei punti, e si può usare {quandoUlti}. Il grande albero ne apre altre, e prima di ogni run se ne sceglie una. Gli altri compagni hanno ognuno la propria.' },
-    scudo: { nome: 'Scudo', parole: ['scudo'], testo: 'Assorbe i danni prima della vita. Dura fino alla fine dello scontro.' },
+    scudo: { nome: 'Scudo', parole: ['scudo'], testo: 'Assorbe i danni prima della vita. La barra azzurra è lunga quanto la vita che protegge. Dura fino alla fine dello scontro.' },
     benedetto: { nome: 'Benedetto', parole: ['benedetta', 'benedetto'], testo: 'La Benedizione della Sacerdotessa dà +{percentoBenedetto}% danni alla prossima mossa o ulti dell\'alleato.' },
     carica: { nome: 'Si carica', parole: ['caricando'], testo: 'Il nemico salta un colpo adesso per darne uno molto più forte al turno dopo.' },
     turni: { nome: 'Ordine dei turni', parole: [], testo: 'A sinistra chi agisce ora, poi gli altri in ordine. Il numero dice quanto manca a quel turno: {durataRound} è un round intero. La bandierina dorata segna dove finisce un round, con il numero di quello che comincia. Un ritardo lo alza e spinge indietro il ritratto, un anticipo lo abbassa e lo porta avanti. Nelle anteprime la freccia dice di quanti posti.' },
