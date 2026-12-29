@@ -348,6 +348,19 @@ test('Auto para da solo, con esiti che dipendono solo dal seme, e gioca una run 
   assert.ok(conta.perfetta && conta.blocco && conta.fallita, JSON.stringify(conta));
 });
 
+test('Auto para quasi sempre, e meglio con i nodi che allargano la barra', () => {
+  const conta = nodi => {
+    const { s, n } = scontro({ chi: 'lei', nodi }), esiti = { perfetta: 0, blocco: 0, fallita: 0 };
+    agisci(s, n);
+    for (let seme = 1; seme <= 4000; seme++) esiti[R.parataAutomatica(Object.assign(s, { seme })).esito] += 1 / 4000;
+    return esiti;
+  };
+  const base = conta([]), conNodi = conta(['manoFerma', 'bordiLarghi']);
+  assert.ok(Math.abs(base.perfetta - PA.auto.perfetta) < 0.03 && Math.abs(base.fallita - (1 - PA.auto.perfetta - PA.auto.blocco)) < 0.03);
+  assert.ok(base.fallita < 0.15, 'ne sbaglia poche');
+  assert.ok(conNodi.perfetta > base.perfetta + 0.05 && conNodi.fallita < base.fallita);
+});
+
 test('Dietro la roccia: con Rocco in piedi una parata riuscita vale per tutti contro i colpi che prendono tutta la squadra', () => {
   const { schema } = DATI.nemici.scheletro, prima = schema.slice(), azione = 'lancioSchegge', pieno = Math.round(400 * DATI.azioniNemici[azione].molt), { blocco } = DATI.sinergie.dietroRoccia;
   const prova = (esito, { compagni = ['pietra', 'assassino'], cade } = {}) => {

@@ -16,7 +16,7 @@ TESTI.en.grafica = {
             ultiSezione: 'Ultimate', scegliUlti: 'Pick the one for the next run. All of them cost nothing.', ultiSua: 'Chosen', ultiChiusa: '{ulti}: finish {regione} to unlock this ultimate.', ultiCompagni: 'Everyone\'s ulti. Tap to switch.', ultiCambia: 'Change ({numero}/{totale})' },
   // Il negozio
   bottega: { arma: 'Weapons', armatura: 'Armor', livello: 'Lv. {livello}/{massimo}', massimo: 'Max', sale: 'Level {livello} → {nuovo}', nuovo: 'New', sconto: 'Discount: {percento}%', conLivello: 'With level {livello}:', alPosto: 'Instead of: {pezzo}', indossa: 'Equip',
-             unici: 'Unique boss pieces', uniciDa: 'Not for sale. Still held by: {capi}.', uniciTutti: 'You have found them all.' },
+             unici: 'Unique boss pieces', nonTrovato: 'Not found yet', uniciDa: 'Not for sale. It can drop from: {capo} ({regione}).', uniciTutti: 'You have found them all.' },
   squadra: { chi: 'Who comes with you? {posti} companions at most.', porta: 'Bring {chi}', lascia: 'Leave {chi} home', piena: 'No room left: leave someone else home first.', gioca: 'Play as {chi}', entra: 'Enter as {chi}' },
   entraTorre: 'Go in, floor {piano}',
   promessa: 'They promised: {chi} stays up.',
@@ -441,7 +441,7 @@ TESTI.it.grafica = {
             cambia: 'Cambia (altri: {altri})', chiudi: 'Chiudi', scegli: '{slot}: scegli cosa indossare.', base: 'Attacco base, punti +{guadagno}', skill: 'Abilità, punti −{costo}', ulti: 'Ulti, {energia} energia', insieme: 'Ulti insieme, {energia} energia', tratto: 'Tratto nascosto',
             ultiSezione: 'Ulti', scegliUlti: 'Scegli quella per la prossima run. Cambiarla non costa niente.', ultiSua: 'Scelta', ultiChiusa: '{ulti}: finisci {regione} per sbloccare questa ulti.', ultiCompagni: 'La ulti di ognuno. Tocca per cambiarla.', ultiCambia: 'Cambia ({numero}/{totale})' },
   bottega: { arma: 'Armi', armatura: 'Armature', livello: 'Liv. {livello}/{massimo}', massimo: 'Max', sale: 'Livello {livello} → {nuovo}', nuovo: 'Nuovo', sconto: 'Sconto: {percento}%', conLivello: 'Con il livello {livello}:', alPosto: 'Al posto di: {pezzo}', indossa: 'Indossa',
-             unici: 'Pezzi unici dei boss', uniciDa: 'Non sono in vendita. Ne hanno ancora: {capi}.', uniciTutti: 'Li hai trovati tutti.' },
+             unici: 'Pezzi unici dei boss', nonTrovato: 'Non trovato', uniciDa: 'Non è in vendita. Può lasciarlo: {capo} ({regione}).', uniciTutti: 'Li hai trovati tutti.' },
   squadra: { chi: 'Chi viene con voi? Al massimo {posti} compagni.', porta: 'Porta {chi}', lascia: 'Lascia a casa {chi}', piena: 'Non c\'è più posto: prima lascia a casa qualcun altro.', gioca: 'Gioca con {chi}', entra: 'Entra come {chi}' },
   entraTorre: 'Entra, piano {piano}',
   promessa: 'L\'hanno promesso: {chi} resta in piedi.',

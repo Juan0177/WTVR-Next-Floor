@@ -84,9 +84,9 @@ const DATI = {
     // mentre va, ritmo: quante volte al secondo. centro: larghezza del verde, stretto apposta; bordo: di ognuna delle due zone gialle ai suoi lati, il resto è rosso;
     // lontano: distanza minima tra la partenza e il centro del verde; margine: spazio tra il giallo e i capi della barra; attesa: millisecondi prima che parta
     // rimanda: parte del colpo che torna a chi attacca, come danno puro; lastre: vetro che gli rompe; blocco: quella che prende lui. fallita: quella che prende lui, chi
-    // proteggeva, e lui se proteggeva solo sé stesso. auto: con quale probabilità ci riesce Auto
+    // proteggeva, e lui se proteggeva solo sé stesso. auto: con quale probabilità ci riesce Auto, più alta con ciò che allarga il verde e il giallo
     parata: { velocita: [0.7, 1.1], onda: 0.45, ritmo: [0.6, 1.1], centro: 0.035, bordo: 0.13, lontano: 0.3, margine: 0.02, attesa: 550,
-              rimanda: 0.75, lastre: 1, blocco: 0.25, fallita: { lui: 0.5, protetto: 0.25, solo: 0.75 }, auto: { perfetta: 0.15, blocco: 0.6 } },
+              rimanda: 0.75, lastre: 1, blocco: 0.25, fallita: { lui: 0.5, protetto: 0.25, solo: 0.75 }, auto: { perfetta: 0.25, blocco: 0.65 } },
     // Leggi: solo contro chi le ha nel suo piano o le porta con sé. A ogni round ne entra in vigore una e si vede già la prossima. Chi fa una mossa vietata viene condannato:
     // perde "vita" della sua vita massima, senza mai cadere, ed "energia", e prende un reato, fino a "reati". Certi colpi nemici fanno più male a chi ne ha.
     // Dopo "serie" round di fila senza infrazioni la squadra è assolta: il prossimo attacco di ognuno fa "assolto" di danno in più. Chi non ha neanche una mossa permessa può sempre usare il suo attacco base.
@@ -106,7 +106,7 @@ const DATI = {
     // Chi è in posa contrattacca la prima mossa che gli fa danno, con "molt" x attacco (o con "contro" del nemico). Chi l'ha usata si difende con la barra della parata:
     // sul verde niente, sul giallo "blocco" del colpo, che non fa mai cadere, sul rosso tutto. Al nemico non torna niente.
     // barra: ciò che cambia rispetto a quella con cui para l'Assassino: il segno va in media alla stessa velocità, ma accelera e frena molto di più e più spesso, e il giallo è più stretto
-    contrattacco: { molt: 2, blocco: 0.25, barra: { onda: 0.7, ritmo: [0.8, 1.3], bordo: 0.08, auto: { perfetta: 0.12, blocco: 0.43 } } },
+    contrattacco: { molt: 2, blocco: 0.25, barra: { onda: 0.7, ritmo: [0.8, 1.3], bordo: 0.08, auto: { perfetta: 0.15, blocco: 0.5 } } },
     // Carte coperte: chi ha "carte" gira e mescola le mosse di chi è di turno, e nasconde la vita del party. auto: quante volte Auto segue con gli occhi la carta giusta
     carteCoperte: { auto: 0.75 },
     // ovazione: al massimo il party riceve punti ed energia, poi il favore torna a "resta"
@@ -5883,9 +5883,10 @@ function creaRegole(DATI) {
     const x = ms === null ? null : posizioneParata(b, ms), d = x === null ? Infinity : Math.abs(x - b.mezzo);
     return d <= b.centro / 2 ? 'perfetta' : d <= b.centro / 2 + b.bordo ? 'blocco' : 'fallita';
   }
-  // Auto non ha riflessi: l'esito è a caso, e questo è il momento in cui tocca per ottenerlo (null: non tocca)
+  // Auto non ha riflessi: l'esito è a caso, in proporzione a quanto sono larghi verde e giallo su questa barra, e questo è il momento in cui tocca per ottenerlo (null: non tocca)
   function parataAutomatica(s) {
-    const x = casuale(s), { perfetta, blocco } = regoleBarra(s).auto, esito = x < perfetta ? 'perfetta' : x < perfetta + blocco ? 'blocco' : 'fallita';
+    const PA = regoleBarra(s), { centro, bordo } = s.parata, presa = 1 - (1 - PA.auto.perfetta - PA.auto.blocco) * PA.bordo / bordo, perfetta = Math.min(presa, PA.auto.perfetta * centro / PA.centro);
+    const x = casuale(s), esito = x < perfetta ? 'perfetta' : x < presa ? 'blocco' : 'fallita';
     let ms = null;
     if (esito !== 'fallita') for (ms = 0; esitoParata(s.parata, ms) !== esito;) ms += 4;
     return { esito, ms };
