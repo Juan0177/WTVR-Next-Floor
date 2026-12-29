@@ -8,15 +8,16 @@ const BUFF_DI_TUTTI = ['cambioGuardia', 'chiavePesante', 'conduttore'];   // i b
 
 const Glossario = {
   // Le parole di una lingua, dalla più lunga: "Freccia gelida" prima di "Freccia". mosse: anche i nomi delle mosse
-  voci(lingua, mosse) {
-    const T = TESTI[lingua], voci = Object.entries(T.grafica.glossario).flatMap(([id, v]) => v.parole.map(p => [p, id]));
+  // dialogo: chi parla usa certe parole nel loro senso di tutti i giorni, come la difesa in un processo. Quelle voci hanno nonNeiDialoghi
+  voci(lingua, mosse, dialogo = false) {
+    const T = TESTI[lingua], voci = Object.entries(T.grafica.glossario).flatMap(([id, v]) => (dialogo && v.nonNeiDialoghi ? [] : v.parole.map(p => [p, id])));
     if (mosse) for (const g of ['skill', 'passive', 'ulti']) for (const id in T[g]) voci.push([T[g][id].nome, `${g}.${id}`]);
     return voci.sort((a, b) => b[0].length - a[0].length);
   },
   // Mette un segno invisibile intorno alla prima volta che ogni parola compare. tranne: il titolo, che si spiega già da solo
-  segna(testo, lingua, { mosse = false, tranne = '', visti = new Set(), chi = null } = {}) {
+  segna(testo, lingua, { mosse = false, dialogo = false, tranne = '', visti = new Set(), chi = null } = {}) {
     const di = id => DI_CHI.includes(id) && (chi && typeof chi === 'object' ? chi[id] : chi);
-    const voci = this.voci(lingua, mosse).map(([p, id]) => [p, di(id) ? `${id}@${di(id)}` : id]), protetto = p => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), ids = [];
+    const voci = this.voci(lingua, mosse, dialogo).map(([p, id]) => [p, di(id) ? `${id}@${di(id)}` : id]), protetto = p => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), ids = [];
     for (const [p, id] of voci) if (tranne === p) visti.add(id);
     const cerca = new RegExp(`(?<![\\p{L}])(${voci.map(([p]) => protetto(p)).join('|')})(?![\\p{L}])`, 'gu');
     return { ids, testo: testo.replace(cerca, parola => {
@@ -49,6 +50,12 @@ const Glossario = {
     const { rimanda, blocco, lui, protetto, solo } = R.valoriParata(), { massimo } = R.valoriPassiva(R.runDiProva(p.progressi, 'assassino'), 'assassino', 'sangueFreddo');
     return { percentoRimanda: rimanda, percentoBlocco: blocco, percentoLui: lui, percentoProtetto: protetto, percentoSolo: solo, massimoFilo: massimo };
   },
+  // I massimi della squadra che c'è, quante volte risponde la Gladiatrice, Granito e Provocazione, quanto durano le maledizioni della Prefica e quando arriva la Furia
+  dellaSquadra(p) {
+    const s = R.inCorso(p.stato) ? p.stato : R.nuovaRun(0, p.progressi), { round, crescita, fine } = D.generali.furia, di = chi => R.runDiProva(p.progressi, chi), pietra = di('pietra'), granito = R.valoriSkill(pietra, 'pietra', 'granito');
+    return { massimoPunti: R.puntiMassimi(s), intesaMassima: R.intesaMassima(s), volteFuori: R.valoriPassiva(di('gladiatrice'), 'gladiatrice', 'fuoriTurno').colpi, colpiGranito: granito.colpi, percentoGranito: granito.percento, percentoProvoca: R.valoriSkill(pietra, 'pietra', 'provocazione').percentoRiduce,
+             turniFossa: R.valoriSkill(di('prefica'), 'prefica', 'fossa').turni, roundFuria: round, moltFuria: 1 + crescita, fineFuria: fine };
+  },
   // Le leggi del Tribunale: quanto costa infrangerle e quando si è assolti, con i buff e i nodi che ci sono
   delTribunale(p) {
     const { percento, energia, reati, serie, percentoAssolto } = R.valoriLeggi(R.inCorso(p.stato) ? p.stato : R.nuovaRun(0, p.progressi));
@@ -72,7 +79,7 @@ const Glossario = {
     const T = TESTI[p.lingua], G = D.generali, percento = x => Math.round(x * 100), x = R.inCorso(p.stato) ? p.stato : p.progressi, ulti = D.ulti[x.ulti].torna ?? x.ulti, volte = x.volte || 1;   // volte: un'ombra affrontata più volte insieme ha più vita, e la stessa soglia ne è una parte più piccola
     return { ...G, fuocoDanno: R.fuocoDanno(R.inCorso(p.stato) ? p.stato : { ...R.nuovaRun(0, p.progressi), adatta: null }), fuoco: T.ulti.fuocoIncrociato.nome, ulti: T.ulti[ulti].nome, costoUlti: D.ulti[ulti].energia, quandoUlti: p.t('grafica.promessa.' + (D.ulti[ulti].suoTurno ? 'quando' : 'sempre'), { chi: p.nomeEroe(x.guida) }), guadagno: D.skill.fendente.guadagno,
         moltMarchiato: D.skill.affondo.moltMarchiato, usiAgguato: D.skill.agguato.apposta, percentoIntesa: percento(G.intesaDanno), percentoUlti: percento(G.intesaUlti), percentoCritico: percento(G.critProbabilita), percentoCalore: percento(G.caloreDanno), raffredda: D.skill.frecciaGelida.raffredda,
-        ...this.delTribunale(p), ...this.delPozzo(), ...this.dellaPrefica(p),
+        ...this.delTribunale(p), ...this.delPozzo(), ...this.dellaPrefica(p), ...this.dellaSquadra(p),
         percentoTenacia: percento(1 - G.tenacia.resta), percentoMorale: percento(G.morale.danno), massimoCerone: G.cerone.massimo, percentoCerone: percento(G.cerone.parte), curaCerone: G.cerone.cura, percentoContro: percento(G.contrattacco.blocco), ...this.braci(p), ...this.parata(p), massimoFavore: G.favore.massimo, percentoFavore: percento(G.favore.danno), percentoFavoreNemici: percento(G.favore.nemici), puntiOvazione: G.favore.ovazione.punti, energiaOvazione: G.favore.ovazione.energia, turniSfida: D.azioniNemici.sfida.turni, percentoVetro: percento(G.corazza.subiti), percentoSchegge: percento(G.corazza.rimbalzo), moltEsposto: G.corazza.esposto, percentoSotto: percento(G.rinascita.sotto / volte), percentoFino: percento(G.rinascita.a / volte), percentoMaledetto: R.valoriTratto('pattoSangue').difesa, percentoSchiena: percento(1 - D.ulti.schiena.parte), turniMaledetto: D.tratti.pattoSangue.turni };
   },
   // Che cosa passare a segna per il testo di una mossa o di un buff. La ulti nominata da una skill di solito è quella di un altro, tranne per chi con le skill carica la sua

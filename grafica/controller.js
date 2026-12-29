@@ -371,7 +371,7 @@ const Controller = {
   scontro(azione) {
     const { partita: p } = this, { pannello: q } = p, { nota } = q, mira = this.mirabili();
     if (azione === 'spiega') {
-      const ids = [...q.parole.map(w => w.id), ...q.inVista().flatMap(e => e.parole), ...(p.turni.length ? ['turni'] : [])];
+      const ids = [...q.parole.map(w => w.id), ...q.inVista().flatMap(e => e.parole), ...(p.turni.length ? ['turni', 'intenzioni'] : [])];
       return this.parole(nota, [...new Set(ids)], id => q.spiega(id), () => q.chiudiNota());
     }
     if (nota.aperta) { if (!LATI[azione]) q.chiudiNota(); return; }

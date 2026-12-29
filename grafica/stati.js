@@ -31,11 +31,11 @@ const Stati = {
   scena(p) {
     return [...['attive', 'prossime'].flatMap(k => p.leggi?.[k] || []), p.nascosti?.length && 'carte', R.conPubblico(p.stato) && 'pubblico', [...p.vista.values()].some(u => u.lato === 'eroi' && u.pv > 0 && u.scudo > 0) && 'scudo'].filter(Boolean);
   },
-  // Chi può aver dato gli scudi alla squadra, e con che cosa: [id, [nodo, 'grazia' o una mossa]]
+  // Chi può aver dato gli scudi alla squadra, e con che cosa: [id, [nodo, 'grazia' o una mossa]]. Con certi pezzi li dà anche la ulti di John e Jane: vale chi li indossa
   fontiScudo(s) {
     return s.eroi.map(e => {
-      const { passiva, skill } = D.personaggi[e.id], ulti = R.ultiScelta(e), grazia = passiva === 'grazia';
-      return [e.id, [...(grazia && s.nodi.includes('scudoIniziale') ? ['scudoIniziale'] : []), ...(grazia ? ['grazia'] : []), ...[...skill, ulti].filter(id => { const k = D.skill[id] || D.ulti[id]; return k?.scuda || k?.scudoParte; })]];
+      const { passiva, skill } = D.personaggi[e.id], ulti = R.ultiScelta(e), grazia = passiva === 'grazia', pezzo = e.perUlti.map(g => D.gear[g]).find(g => g.ulti === s.ulti && g.piu?.scudoParte);
+      return [e.id, [...(grazia && s.nodi.includes('scudoIniziale') ? ['scudoIniziale'] : []), ...(grazia ? ['grazia'] : []), ...[...skill, ulti].filter(id => { const k = D.skill[id] || D.ulti[id]; return k?.scuda || k?.scudoParte; }), ...(pezzo && !D.ulti[s.ulti].di ? [s.ulti] : [])]];
     }).filter(([, come]) => come.length);
   },
   // [stato, quante volte]. Per primi quelli che contano di più: il cerone fa male, il morale basso toglie danni, e chi è già stato rialzato non si rialza più
