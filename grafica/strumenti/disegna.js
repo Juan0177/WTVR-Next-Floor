@@ -2488,6 +2488,7 @@ const ICONE = [
   /* breccia */ ['.............', '.gggg.kwwwww.', '.gcccg.wbbbw.', '.gccccg.wbbw.', '.gcccg.wbbbw.', '.gccg.wbbbbw.', '.gcccg.wbbbw.', '..gccc.wbbw..', '..gccg.wbbw..', '...gcc.wbw...', '....gg.ww....', '.....g.w.....', '.............'],
   /* stendardo */ ['m............', 'mrrrrr.......', 'mrooorrrrrr..', 'mroyyooooorr.', 'mroyyyyoorr..', 'mroyyooooorr.', 'mrooorrrrrr..', 'mrrrrr.......', 'm............', 'm............', 'm............', 'm............', 'm............'],
   /* duro: una barra di vita, un colpo ne toglie solo uno spicchio */ ['.............', '....y...y....', '.....y.y.....', '......y......', '.kkkkkkkkkkk.', '.krrrwvvvvvk.', '.krrrwvvvvvk.', '.krrrwvvvvvk.', '.krrrwvvvvvk.', '.kkkkkkkkkkk.', '.............', '.............', '.............'],
+  /* rende: una freccia che torna indietro */ ['.............', '...r.........', '..rr.........', '.rrrrrrrr....', '..rr....rr...', '...r.....rr..', '..........rr.', '..........rr.', '.........rr..', '..yyyyyyrr...', '..yyyyyyy....', '.............', '.............'],
 ];
 // Scintille: due lame che si toccano, quando una parata è perfetta. Saldo: tre tagli rossi e la barra finale, quando arriva il conto
 striscia('scintille', 64, 64, [6, 14, 22, 27, 30].map((r, i) => t => {

@@ -220,6 +220,7 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `vita.js` | Ciò che si muove da solo nel borgo: acqua, fumo, lucciole, foglie |
 | `introduzione.js` | La scena del primo ingresso in una zona |
 | `parata.js` | La barra con cui l'Assassino para i colpi, e con cui chiunque si difende da un contrattacco |
+| `carte.js` | Le mosse girate e mescolate come carte da gioco dall'Impresario: tempi e colori in `carte` di `aspetto.js` |
 | `qte.js` | Il richiamo di lato dopo aver toccato una ulti |
 | `vestiti.js` | Mette addosso ai personaggi il gear che portano |
 | `regia.js` | Gli attrezzi per le scene d'attacco: forme piene, tagli, fendenti, onde, fondali, presentazioni, fermi immagine |

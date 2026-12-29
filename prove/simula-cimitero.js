@@ -4,7 +4,7 @@
 // Le ombre si adeguano alla squadra: le percentuali di una riga devono restare vicine. Ultime colonne: essenza ogni 100 round, contando le sconfitte,
 // dalla seconda vittoria in poi; sotto, quella di una run nella torre.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
-const { DATI, creaRegole, gioca, para, conCompagni, CASI, GIOCATORI } = require('./simula');
+const { DATI, SEGUE, creaRegole, gioca, para, conCompagni, CASI, GIOCATORI } = require('./simula');
 const REGIONI = Object.keys(DATI.regioni), seme = () => Math.floor(Math.random() * 2 ** 31);
 // Regione in cui si è, potenziamenti, squadra
 const TAPPE = [['arena', 'arrivo', 'C+R'], ['arena', 'metà', 'C+B'], ['arena', 'tutto', 'R+B'], ['castello', 'metà', 'C+L'], ['castello', 'tutto', 'C+R'], ['osservatorio', 'arrivo', 'C+R'],
@@ -30,6 +30,7 @@ function sfida(R, p, tipo, nome) {
     const u = g.ulti(R, s);
     if (u && R.lanciaUlti(s, u.ulti, u.bersaglio)) continue;
     if (s.fase === 'avanza') { turni += R.avanza(s).filter(e => e.tipo === 'turno' && !s.eroi.some(x => x.id === e.id)).length; continue; }
+    if (R.coperte(s)) { R.giraCarta(s, R.cartaAutomatica(s, SEGUE[nome])); continue; }
     const m = g.mossa(R, s);
     if (!R.esegui(s, m.skill, m.bersaglio)) throw new Error('mossa rifiutata: ' + m.skill);
   }
