@@ -4,16 +4,16 @@
 const SEGNI_SCHEDA = [];
 Object.assign(Pannello.prototype, {
   ultiDi(e) { return R.ultiScelta(e); },       // la ulti che ha portato con sé
-  // Tutte quelle che si possono toccare, da sinistra: { id, di: chi la lancia, posto, zona }. L'ordine è anche quello dei tasti
+  // Tutte quelle che si possono toccare, da sinistra: { id, di: chi la lancia, posto, zona }, poi quelle in due già pronte (insieme.js). L'ordine è anche quello dei tasti
   listaUlti() {
     const { stato } = this.partita, P = this.comandi();
     if (!stato) return [];
-    return [...(P.insieme ? [{ id: this.partita.ulti, posto: P.insieme }] : []), ...stato.eroi.flatMap((e, i) => { const id = this.ultiDi(e); return id ? [{ id, di: e.id, posto: P.striscia(i) }] : []; })].map((u, i) => ({ ...u, zona: this.zoneUlti?.[i] }));
+    return [...(P.insieme ? [{ id: this.partita.ulti, posto: P.insieme }] : []), ...stato.eroi.flatMap((e, i) => { const id = this.ultiDi(e); return id ? [{ id, di: e.id, posto: P.striscia(i) }] : []; }), ...this.coppiePronte()].map((u, i) => ({ ...u, zona: this.zoneUlti?.[i] }));
   },
   disegnaSquadra() {
     const p = this.partita, { schede } = this.comandi(), alza = id => (p.diTurno === id ? 3 : 0);   // chi è di turno sporge un po'
     p.stato.eroi.forEach((e, i) => { const [x, y, l, a] = schede[i]; this.disegnaEroe(p.vista.get(e.id), x, y - alza(e.id), l, a - POSTI.ulti + alza(e.id)); });
-    for (const { id, di, posto } of this.listaUlti()) if (di) this.disegnaPropria(di, id, ...posto); else this.disegnaInsieme(id, ...posto);
+    for (const { id, di, con, posto } of this.listaUlti()) if (con) continue; else if (di) this.disegnaPropria(di, id, ...posto); else this.disegnaInsieme(id, ...posto);
   },
   // Quanto perderà prima del suo prossimo turno: tutti i colpi già annunciati, tolto ciò che para lo scudo
   inArrivo(id) {

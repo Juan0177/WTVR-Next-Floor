@@ -2778,7 +2778,7 @@ const TESTI = {
       ultiPronta: 'Ready', ultiChiesta: 'Pick the target in a moment', ultiPrenotata: '{mossa}: in a moment.', ultiAuto: 'With Auto on, ultimates fire by themselves.',
       scegliMossa: '{chi}: choose a move.', primaMossa: 'First choose a move below, then the enemy.',
       scegliBersaglio: '{mossa}: choose the enemy to hit.', scegliAlleato: '{mossa}: choose an ally.', nonAlleato: '{mossa}: not on this ally.', nonNemico: '{mossa}: this one is for allies.', nonMarchiato: '{mossa}: this enemy is not marked.', bloccata: '{mossa}: {motivo}.',
-      azione: '{chi}: {mossa}.', azioneSu: '{chi}: {mossa} on {bersagli}.', ulti: '{lui} and {lei}: {mossa} on {bersagli}!', ultiInsieme: '{lui} and {lei}: {mossa}!',
+      azione: '{chi}: {mossa}.', azioneSu: '{chi}: {mossa} on {bersagli}.', ulti: '{lui} and {lei}: {mossa} on {bersagli}!', ultiInsieme: '{lui} and {lei}: {mossa}!', ultiInDue: '{uno} and {due}: {mossa}!',
       leggeAdesso: 'In force', leggeDopo: 'Next', nessunaLegge: 'None yet', legge: 'In force: {leggi}.', condanna: '{chi} breaks the law: {leggi}!', appello: 'Appeal granted: this one doesn\'t count.', assoluzione: 'Acquitted! The next attack of each of you deals +{percento}% damage.', vietata: 'Forbidden: {leggi}', vietataPrima: '{mossa} is forbidden ({leggi}): −{danno} health, −{energia} energy and 1 offense. Choose it again to do it anyway.', vietataAppello: '{mossa} is forbidden ({leggi}), but you still have an appeal. Choose it again to do it anyway.', pena: '−{danno}: forbidden', accusa: 'offense +{reati}', perReato: 'worse with offenses', riscrive: 'the next law starts now', puliti: 'Clean rounds {serie}/{massimo}',
       ritorno: 'returns {danno}', restituito: '{chi} throws part of the damage back!', carte: '{chi} turns your cards over and hides the health of {nomi}: turns left, {turni}.', mescola: 'Watch closely: the cards are being shuffled.', scegliCarta: '{chi}: pick a face-down card.',
       cartaCara: '{mossa} can\'t be used now: pick another card.', carteFinite: 'The cards are face up again, and so is everyone\'s health.', vitaNascosta: '???',
@@ -3601,7 +3601,7 @@ const TESTI = {
       ultiPronta: 'Carica', ultiChiesta: 'Tra un attimo scegli il bersaglio', ultiPrenotata: '{mossa}: tra un attimo.', ultiAuto: 'Con Auto attivo le ulti partono da sole.',
       scegliMossa: 'Tocca a {chi}: scegli una mossa.', primaMossa: 'Prima scegli una mossa qui sotto, poi il nemico.',
       scegliBersaglio: '{mossa}: scegli il nemico da colpire.', scegliAlleato: '{mossa}: scegli un alleato.', nonAlleato: '{mossa}: non su questo alleato.', nonNemico: '{mossa}: questa mossa è per gli alleati.', nonMarchiato: '{mossa}: questo nemico non è marchiato.', bloccata: '{mossa}: {motivo}.',
-      azione: '{chi}: {mossa}.', azioneSu: '{chi}: {mossa} su {bersagli}.', ulti: '{lui} e {lei}: {mossa} su {bersagli}!', ultiInsieme: '{lui} e {lei}: {mossa}!',
+      azione: '{chi}: {mossa}.', azioneSu: '{chi}: {mossa} su {bersagli}.', ulti: '{lui} e {lei}: {mossa} su {bersagli}!', ultiInsieme: '{lui} e {lei}: {mossa}!', ultiInDue: '{uno} e {due}: {mossa}!',
       leggeAdesso: 'In vigore', leggeDopo: 'Prossima', nessunaLegge: 'Ancora nessuna', legge: 'In vigore: {leggi}.', condanna: '{chi} infrange la legge: {leggi}!', appello: 'Appello accolto: questa volta non conta.', assoluzione: 'Assolti! Il prossimo attacco di ognuno fa +{percento}% danni.', vietata: 'Vietata: {leggi}', vietataPrima: '{mossa} è vietata ({leggi}): −{danno} vita, −{energia} energia e 1 reato. Sceglila di nuovo per farla lo stesso.', vietataAppello: '{mossa} è vietata ({leggi}), ma avete ancora un appello. Sceglila di nuovo per farla lo stesso.', pena: '−{danno}: vietata', accusa: 'reati +{reati}', perReato: 'peggio con i reati', riscrive: 'la prossima legge vale subito', puliti: 'Round puliti {serie}/{massimo}',
       ritorno: 'torna: {danno}', restituito: '{chi} restituisce una parte dei danni!', carte: '{chi} gira le vostre carte e nasconde la vita di {nomi}: turni rimasti, {turni}.', mescola: 'Occhio alle carte: si mescolano.', scegliCarta: 'Tocca a {chi}: scegli una carta coperta.',
       cartaCara: '{mossa} adesso non si può usare: scegli un\'altra carta.', carteFinite: 'Le carte tornano scoperte, e si rivede la vita di tutti.', vitaNascosta: '???',
@@ -5290,7 +5290,7 @@ function creaRegole(DATI) {
   }
   function dannoPrevisto(s, idSkill, b) {
     if (mossa(idSkill).conto) return b ? Math.min(Math.round(dannoConto(s) * conGuscio(b)), tettoColpo(b)) : dannoConto(s);
-    const k = conNodi(s, idSkill), [eroe, altro] = autoriDi(s, idSkill);
+    const k = conNodi(s, idSkill), eroe = unita(s, k.di ?? s.attore), altro = k.con && unita(s, k.con);
     const uno = (e, b) => Math.min(Math.round(dannoSkill(s, e, idSkill, b) * riduzione(s, b, parteRovente(s, e, idSkill, b))), (b.scudo || 0) + tettoColpo(b));
     if (altro && k.colpi) {                   // si danno il cambio, un colpo a testa: a ogni nemico tocca chi è di turno quando arriva a lui
       const giro = inGiro(vivi(s.nemici)), posto = giro.findIndex(n => n.id === b.id);
@@ -6082,9 +6082,9 @@ function creaRegole(DATI) {
           colpoEroe(s, chi, b, dannoSkill(s, chi, id, b), ev, false, !!k.certo, id);
           if (k.raccoglie && b.pv > 0 && b.spore && b.barra === barra) cambia(ev, b, { spore: 0 });
           if (k.rogo && b.pv > 0 && b.barra === barra) cambia(ev, b, { rogo: Math.max(b.rogo, dannoRogo(s, chi, k, b)), rogoTurni: Math.max(b.rogoTurni, k.rogo.turni) });
-          if (k.corrode && b.pv > 0 && b.barra === barra) cambia(ev, b, { corroso: Math.max(b.corroso, k.corrode) });
           if (s.gilda) segna(ev, chi, k, b, reazioni, barra);
-          if (chi !== eroe && !k.colpi) continue;   // quello che segue arriva una volta sola
+          if (chi !== autori.at(-1) && !k.colpi) continue;   // quello che segue arriva una volta sola, alla fine
+          if (k.corrode && b.pv > 0 && b.barra === barra) cambia(ev, b, { corroso: Math.max(b.corroso, k.corrode) });
           if (k.spore) infesta(s, ev, k, b, barra);
           if (k.braci) accendi(s, ev, b, k.braci);
           if (b.pv > 0 && k.sbilancia) cambia(ev, b, { sbilanciato: usiSbilanciato(s) });

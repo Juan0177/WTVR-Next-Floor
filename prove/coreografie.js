@@ -6,7 +6,7 @@ const { RUMORI } = require('../grafica/effetti.js');
 const DATI = { ...STORIA, ...Object.fromEntries(['personaggi', 'skill', 'ulti'].map(k => [k, { ...STORIA[k], ...STORIA.gilda[k] }])) };
 
 const suoni = [], Phaser = { TintModes: { FILL: 1, MULTIPLY: 0 } };
-const { Regia, ULTI, MOSSE, MODI, tinteDi } = new Function('ASPETTO', 'DATI', 'D', 'PIANI', 'Effetti', 'Phaser', leggi('regia.js') + leggi('coreografie.js') + leggi('mosse.js') + leggi('coreografie-gilda.js') + leggi('coreografie-alternative.js') + '; return { Regia, ULTI, MOSSE, MODI, tinteDi };')(
+const { Regia, ULTI, MOSSE, MODI, tinteDi } = new Function('ASPETTO', 'DATI', 'D', 'PIANI', 'Effetti', 'Phaser', leggi('regia.js') + leggi('coreografie.js') + leggi('mosse.js') + leggi('coreografie-gilda.js') + leggi('coreografie-alternative.js') + leggi('coreografie-insieme.js') + '; return { Regia, ULTI, MOSSE, MODI, tinteDi };')(
   ASPETTO, DATI, DATI, { ombre: 5, unita: 10, sopraLuci: 600, scritte: 700 }, { fai: s => suoni.push(s) }, Phaser);
 
 // Una stanza finta: il tempo lo fa scorrere la prova, e chi disegna controlla che ogni numero sia un numero
@@ -44,7 +44,7 @@ function stanza({ fermi = false, nemici = 3, formato = ASPETTO.formati.orizzonta
   return { S, eroi, contro, gioca };
 }
 const bersagliDi = (id, eroi, contro) => ({ nemico: contro.slice(0, 1), tutti: contro, party: Object.values(eroi), coppia: [eroi.lui, eroi.lei], se: [eroi[DATI.ulti[id].di]] })[DATI.ulti[id].bersaglio];
-const tavola = (id, { S, eroi, contro }) => { const tutti = DATI.ulti[id].di ? [eroi[DATI.ulti[id].di]] : [eroi.lui, eroi.lei], bersagli = bersagliDi(id, eroi, contro); return { G: S.regia, S, chi: tutti[0], tutti, b: bersagli[0], bersagli, m: { luce: 'calda', ...ASPETTO.mosse[id] } }; };
+const tavola = (id, { S, eroi, contro }) => { const { di, con } = DATI.ulti[id], tutti = di ? [di, con].filter(Boolean).map(x => eroi[x]) : [eroi.lui, eroi.lei], bersagli = bersagliDi(id, eroi, contro); return { G: S.regia, S, chi: tutti[0], tutti, b: bersagli[0], bersagli, m: { luce: 'calda', ...ASPETTO.mosse[id] } }; };
 
 test('ogni ulti ha una scena sua, e chi la lancia ha i suoi colori nella presentazione', () => {
   for (const id of Object.keys(DATI.ulti)) assert.ok(ULTI[id], id);

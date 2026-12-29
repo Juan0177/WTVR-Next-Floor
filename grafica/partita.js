@@ -265,8 +265,9 @@ class Partita {
     return D.ulti[id] ? this.descrivi(this.stato, 'ulti', id, R.valoriUlti(this.stato, id))
                       : this.descrivi(this.stato, 'skill', id, R.valoriSkill(this.stato, this.stato.attore, id));
   }
-  motivo(m, di) {
-    const caduto = di ? R.unita(this.stato, di) : R.coppia(this.stato).find(e => (m === 'preso' ? e.preso : e.pv <= 0));
+  motivo(m, ulti) {
+    const { di, con } = D.ulti[ulti] || {}, manca = e => (m === 'preso' ? e.preso : e.pv <= 0);
+    const caduto = di ? [di, con].filter(Boolean).map(id => R.unita(this.stato, id)).find((e, i, l) => l.length < 2 || (e && manca(e))) : R.coppia(this.stato).find(e => (m === 'preso' ? e.preso : e.pv <= 0));
     return this.t(`motivi.${m}`, { chi: caduto && this.nome(caduto.id) });
   }
   // Il messaggio si conserva come funzione, così si può ridire in un'altra lingua
@@ -363,7 +364,7 @@ class Partita {
 
   // Le leggi che la mossa infrange su quel bersaglio, e che cosa toccherebbe a chi la fa
   infrange(mossa, id) { return R.infrante(this.stato, mossa, id ? R.unita(this.stato, id) : null); }
-  chiFa(mossa) { const { di } = D.ulti[mossa] || {}; return di ? [R.unita(this.stato, di)] : D.ulti[mossa] ? R.coppia(this.stato) : [R.unita(this.stato, this.stato.attore)]; }
+  chiFa(mossa) { const { di, con } = D.ulti[mossa] || {}; return di ? [di, con].filter(Boolean).map(id => R.unita(this.stato, id)) : D.ulti[mossa] ? R.coppia(this.stato) : [R.unita(this.stato, this.stato.attore)]; }
   pena(mossa) { return R.condannaPrevista(this.stato, this.chiFa(mossa)); }
   nomiLeggi(leggi) { return leggi.map(l => this.t(`leggi.${l}.nome`)).join(', '); }
   testoVietata(mossa, leggi) {
@@ -476,7 +477,7 @@ class Partita {
       return this.pannello.disegna();
     }
     const motivo = R.bloccoUlti(this.stato, id);
-    if (motivo) return this.dico(() => `${this.t('ui.bloccata', { mossa: this.nomeMossa(id), motivo: this.motivo(motivo, D.ulti[id].di) })}\n${this.testoMossa(id)}`);
+    if (motivo) return this.dico(() => `${this.t('ui.bloccata', { mossa: this.nomeMossa(id), motivo: this.motivo(motivo, id) })}\n${this.testoMossa(id)}`);
     if (this.occupato) { this.ultiChiesta = id; return this.pannello.disegna(); }
     this.miraUlti(id);
   }
@@ -488,7 +489,7 @@ class Partita {
     if (this.conMira(id)) return this.toccaMirata(id);
     if (this.ultiChiesta === id) { this.ultiChiesta = null; this.dico(() => ''); return; }
     const motivo = R.bloccoUlti(this.stato, id);
-    if (motivo) return this.dico(() => `${this.t('ui.bloccata', { mossa: this.nomeMossa(id), motivo: this.motivo(motivo, D.ulti[id].di) })}\n${this.testoMossa(id)}`);
+    if (motivo) return this.dico(() => `${this.t('ui.bloccata', { mossa: this.nomeMossa(id), motivo: this.motivo(motivo, id) })}\n${this.testoMossa(id)}`);
     if (this.occupato) {
       this.ultiChiesta = id;
       return this.dico(() => this.t('ui.ultiPrenotata', { mossa: this.nomeMossa(id) }) + '\n' + this.testoMossa(id));
@@ -740,12 +741,12 @@ class Partita {
   }
   ev_ulti(ev) {
     this.stanza.qte.lancia(ev.ulti);
-    const chi = ev.id ? [ev.id] : ['lui', 'lei'], mossa = this.nomeMossa(ev.ulti);   // di un compagno solo, o di John e Jane
+    const { con } = D.ulti[ev.ulti], chi = ev.id ? [ev.id, con].filter(Boolean) : ['lui', 'lei'], mossa = this.nomeMossa(ev.ulti);   // di un compagno solo, di due, o di John e Jane
     const suUno = D.ulti[ev.ulti].bersaglio === 'nemico';
     this.dico(() => ev.id && suUno ? this.t('ui.azioneSu', { chi: this.nome(ev.id), mossa: this.nomeMossa(ev.ulti), bersagli: this.elenco(ev.bersagli) }) : suUno ? this.t('ui.ulti', { mossa: this.nomeMossa(ev.ulti), bersagli: this.elenco(ev.bersagli) })
-      : ev.id ? this.t('ui.azione', { chi: this.nome(ev.id), mossa: this.nomeMossa(ev.ulti) }) : this.t('ui.ultiInsieme', { mossa: this.nomeMossa(ev.ulti) }));
+      : con ? this.t('ui.ultiInDue', { uno: this.nome(ev.id), due: this.nome(con), mossa: this.nomeMossa(ev.ulti) }) : ev.id ? this.t('ui.azione', { chi: this.nome(ev.id), mossa: this.nomeMossa(ev.ulti) }) : this.t('ui.ultiInsieme', { mossa: this.nomeMossa(ev.ulti) }));
     this.colpo = { ...(suUno && { luce: 'ulti', forte: true }), ...ASPETTO.mosse[ev.ulti] };
-    if (D.ulti[ev.ulti].bersaglio !== 'coppia') this.mancano = D.ulti[ev.ulti].colpi || ev.bersagli.length;
+    if (D.ulti[ev.ulti].bersaglio !== 'coppia') this.mancano = D.ulti[ev.ulti].colpi || ev.bersagli.length * (con && D.ulti[ev.ulti].molt ? 2 : 1);
     return this.stanza.ulti(ev.ulti, chi.map(id => this.attore(id)), chi, ev.bersagli.map(b => this.attore(b)), mossa.toUpperCase(), this.colpo);
   }
   ev_danno(ev) {

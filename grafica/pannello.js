@@ -49,7 +49,7 @@ class Pannello extends Mattoni {
       return this.zona(0, 0, 10, 10, () => id() && this.unTocco('mossa ' + i) && p.toccaPosto(i, id()), dentro => p.mioTurno && p.guardaSkill(dentro ? id() : null));
     });
     this.zoneEroi = sei.map(i => this.zona(0, 0, 10, 10, () => p.stato?.eroi[i] && p.toccaEroe(p.stato.eroi[i].id), dentro => this.punta(dentro ? p.stato?.eroi[i]?.id : null)));
-    this.zoneUlti = [...sei, 6].map(i => {
+    this.zoneUlti = Array.from({ length: 13 }, (_, i) => {   // John e Jane, una a testa e quelle in due
       const id = () => this.listaUlti()[i]?.id;
       return this.zona(0, 0, 10, 10, () => id() && this.unTocco('ulti ' + i) && p.toccaPropria(id()), dentro => p.guardaUlti(dentro ? id() : null));
     });
@@ -78,11 +78,12 @@ class Pannello extends Mattoni {
     this.metti(this.zonaTurni, [...F.turni, this.postoTurno(D.generali.azioniInBarra + 1) - 3, ALTO_TURNO]);
     this.metti(this.zonaMessaggio, [M.x, M.y - 3, M.largo, M.righe * 14 + 6]);
     this.zoneSkill.forEach((z, i) => this.metti(z, [...posti[i], largo, alto]));
-    this.zoneUlti.forEach((z, i) => this.metti(z, ulti[i]?.posto));
+    this.disponiUlti(ulti);
     this.zoneEroi.forEach((z, i) => this.metti(z, schede[i] && [schede[i][0], schede[i][1] - 3, schede[i][2], schede[i][3] - POSTI.ulti + 3]));
     this.disponiTasti();
     this.disegna();
   }
+  disponiUlti(ulti = this.listaUlti()) { this.zoneUlti?.forEach((z, i) => this.metti(z, ulti[i]?.posto)); }   // a ogni disegno: quelle in due vanno e vengono
   // Durante l'introduzione di una zona c'è solo la stanza
   nascondi(si) {
     for (const o of [this.fondo, this.pezzi, this.gettoni]) o.setVisible(!si);
@@ -133,6 +134,7 @@ class Pannello extends Mattoni {
     this.disegnaPausa();
     this.disegnaTasti();
     this.disegnaEtichette();
+    this.disponiUlti();
 
     g.fillStyle(C.fondo); g.fillRect(0, F.scena + 1, F.largo, F.alto - F.scena - 1);
     g.fillStyle(C.bordo); g.fillRect(0, F.scena, F.largo, 1);

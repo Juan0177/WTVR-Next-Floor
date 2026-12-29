@@ -37,7 +37,7 @@ class Qte extends Mattoni {
   }
 
   // --- Disegno: la targa si disegna una volta e scorre; l'anello cambia a scatti ---
-  chi() { const { di } = D.ulti[this.mossa]; return di ? [di] : ['lui', 'lei']; }
+  chi() { const { di, con } = D.ulti[this.mossa]; return di ? [di, con].filter(Boolean) : ['lui', 'lei']; }
   misure() {
     const A = ASPETTO.qte, { qte: [x, y, massimo] } = this.stanza.formato, p = this.stanza.partita;
     const centri = this.chi().map((_, i) => x + A.raggio + A.gioco + i * A.passo), testo = centri.at(-1) + A.raggio + 8, largo = nome => testo + this.larga(nome) + 10 - x;

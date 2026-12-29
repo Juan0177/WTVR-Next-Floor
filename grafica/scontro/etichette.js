@@ -1,6 +1,6 @@
 /* ETICHETTE: le targhe sotto alla barra dei turni, accanto alla legenda: il pubblico, le leggi, la moneta del Pozzo.
    Una nuova è una voce di ETICHETTE: si mettono da sole una sotto all'altra, le intenzioni dei nemici si scansano e il controller le trova.
-   c: quando c'è; disegna(q, x, y, spazio): la disegna alta 22 e dice quanto è larga; tocca: che cosa fa; parole: le voci del glossario che spiega;
+   c: quando c'è; disegna(q, x, y, spazio): la disegna alta 22 e dice quanto è larga; tocca: che cosa fa (null: non si tocca); parole: le voci del glossario che spiega;
    azione e lettera: il tasto che la usa (il controller ne ha uno per tutte, "desiderio"). Una zona ne può avere di sue: ETICHETTE.push({ ... }) dal suo file. */
 const ETICHETTE = [
   { id: 'favore', c: p => R.conPubblico(p.stato), disegna: (q, ...posto) => q.disegnaFavore(...posto), tocca: q => q.spiega('favore'), parole: ['favore'] },
@@ -10,7 +10,7 @@ const ETICHETTE = [
 const ALTA_ETICHETTA = 22, PASSO_ETICHETTE = 25;
 Object.assign(Pannello.prototype, {
   creaEtichette() {
-    this.etichette = ETICHETTE.map(e => ({ ...e, posto: null, zona: this.zona(0, 0, 10, 10, () => {}).on('pointerup', () => e.tocca(this)) }));   // al rilascio: qualcuna apre una pagina, e lo stesso tocco non deve premerla
+    this.etichette = ETICHETTE.map(e => ({ ...e, posto: null, zona: this.zona(0, 0, 10, 10, () => {}).on('pointerup', () => e.tocca?.(this)) }));   // al rilascio: qualcuna apre una pagina, e lo stesso tocco non deve premerla
   },
   disegnaEtichette() {
     const F = this.scena.formato, [x, y] = F.favore;
@@ -18,7 +18,7 @@ Object.assign(Pannello.prototype, {
     for (const e of this.etichette) {
       e.posto = null;
       if (e.c(this.partita)) { const su = y + i++ * PASSO_ETICHETTE; e.posto = [x, su, e.disegna(this, x, su, F.largo - 4 - x), ALTA_ETICHETTA]; }
-      this.metti(e.zona, e.posto && [x, e.posto[1] - 3, e.posto[2], ALTA_ETICHETTA + 6]);
+      this.metti(e.zona, e.posto && e.tocca !== null && [x, e.posto[1] - 3, e.posto[2], ALTA_ETICHETTA + 6]);
     }
   },
   inVista() { return (this.etichette || []).filter(e => e.posto); },

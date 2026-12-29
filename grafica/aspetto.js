@@ -186,6 +186,18 @@ const ASPETTO = {
     terraBruciata: { icona: 'cenere', luce: 'rossa', scossa: 7 },
     lamaNelBuio:   { icona: 'filo', luce: 'fredda', forte: true, scossa: 9 },
     manoLesta:     { icona: 'turno', luce: 'fredda' },
+    // Quelle in due
+    santuario:     { icona: 'cupola', luce: 'calda', scossa: 4 },
+    fuocoSacro:    { icona: 'torcia', luce: 'rossa', forte: true, scossa: 11 },
+    testuggine:    { icona: 'scudo', luce: 'fredda', forte: true, scossa: 11 },
+    fumoECenere:   { icona: 'cenere', luce: 'rossa', scossa: 7 },
+    danzaDiLame:   { icona: 'lame', luce: 'fredda', forte: true, scossa: 9 },
+    bancoDiNebbia: { icona: 'onda', luce: 'fredda', forte: true, scossa: 9 },
+    sottoterra:    { icona: 'germogli', luce: 'verde', forte: true, scossa: 8 },
+    caricaDelTuono: { icona: 'lancia', luce: 'calda', forte: true, scossa: 13 },
+    mareInTempesta: { icona: 'fulmine', luce: 'fredda', forte: true, scossa: 11 },
+    polveriera:    { icona: 'rogo', luce: 'rossa', forte: true, scossa: 14 },
+    zoccoliERadici: { icona: 'zoccolo', luce: 'verde', forte: true, scossa: 10 },
     provocazione:  { modo: 'posa', luce: 'rossa', segno: 'impatto', scossa: 4 },
     granito:       { modo: 'posa', luce: 'fredda', segno: 'scudo', scossa: 2 },
     agguato:       { modo: 'posa', luce: 'fredda', segno: 'agguato', scossa: 0 },
@@ -690,7 +702,7 @@ const ASPETTO = {
     marche: { playstation: /054c|dualshock|dualsense|playstation/i, nintendo: /057e|nintendo|switch|joy-con|pro controller/i },
     levetta: 0.5, ripete: [380, 130], scorre: 6, attesa: 8000, avviso: 6000, quiete: 400,
     // Lo scontro da tastiera: le mosse da sinistra a destra, le ulti a partire da quella di John e Jane, e un tasto per ogni altra azione
-    tastiera: { mosse: '123', ulti: 'qwerty', azioni: { ArrowUp: 'su', ArrowDown: 'giu', ArrowLeft: 'sinistra', ArrowRight: 'destra', Enter: 'conferma', ' ': 'conferma', Escape: 'annulla', x: 'veloce', a: 'auto', b: 'buff', d: 'desiderio', p: 'menu', i: 'spiega', l: 'legenda' } },
+    tastiera: { mosse: '123', ulti: 'qwertyuofghjk', azioni: { ArrowUp: 'su', ArrowDown: 'giu', ArrowLeft: 'sinistra', ArrowRight: 'destra', Enter: 'conferma', ' ': 'conferma', Escape: 'annulla', x: 'veloce', a: 'auto', b: 'buff', d: 'desiderio', p: 'menu', i: 'spiega', l: 'legenda' } },
     // I tasti che su un controller sono un disegno e non una lettera
     segni: { playstation: {
       0: ['#.......#', '##.....##', '.##...##.', '..##.##..', '...###...', '..##.##..', '.##...##.', '##.....##', '#.......#'],
