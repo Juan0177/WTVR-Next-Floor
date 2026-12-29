@@ -193,7 +193,7 @@ const OGGETTI = {
     t.rett(x + 15, y - 28, 1, 16, '#e8dcc0'); t.rett(x + 13, y - 15, 5, 4, '#7a5638');
   },
   // Al posto del pozzo: i due protagonisti di pietra, con l'acqua ai piedi
-  fontana(t, x, y) {
+  fontana(t, x, y, teste) {
     const c = x + 15.5, P = '#b8bdd0', O = '#8a90a8';
     t.pezzo(NERO, q => { q.ellisse(c, y - 8, 17, 7, '#c4c9da'); q.rett(x - 1, y - 8, 34, 5, '#9298b0'); q.ellisse(c, y - 3, 17, 3, '#9298b0'); });
     t.ellisse(c, y - 8, 14, 5, '#4b86b4');
@@ -203,6 +203,11 @@ const OGGETTI = {
     t.pezzo(NERO, q => { q.linea(x + 26, y - 40, x + 29, y - 33, '#e0b050', 1); q.linea(x + 29, y - 33, x + 26, y - 26, '#e0b050', 1); });   // l'arco di Jane
     for (const [dx, lunghi] of [[8, false], [18, true]]) {
       t.pezzo(NERO, q => { q.rett(x + dx + 1, y - 26, 2, 5, O); q.rett(x + dx + 4, y - 26, 2, 5, O); q.rett(x + dx - 1, y - 33, 9, 7, P); q.rett(x + dx - 1, y - 33, 2, 7, O); q.rett(x + dx, y - 28, 7, 1, O); });
+      if (!teste) {                           // il collo, spezzato di netto, e quello che ne è colato
+        t.pezzo(NERO, q => { q.rett(x + dx + 1, y - 35, 5, 2, '#d4d8e6'); q.rett(x + dx + 1, y - 36, 1, 1, '#d4d8e6'); q.rett(x + dx + 4, y - 36, 1, 1, '#d4d8e6'); });
+        t.rett(x + dx + 2, y - 34, 3, 1, '#8a1c26'); t.rett(x + dx + 3, y - 33, 1, 6, '#8a1c26');
+        continue;
+      }
       t.pezzo(NERO, q => { q.rett(x + dx, y - 42, 7, 8, '#d4d8e6'); q.rett(x + dx, y - 42, 7, 2, O); q.rett(x + dx, y - 42, 1, lunghi ? 10 : 5, O); if (lunghi) q.rett(x + dx + 6, y - 42, 1, 10, O); });
       t.rett(x + dx + 2, y - 38, 1, 2, NERO); t.rett(x + dx + 5, y - 38, 1, 2, NERO);
     }
@@ -631,19 +636,7 @@ for (const [id, { passi }] of Object.entries(ASPETTO.gear)) for (const [pezzo, f
     mantello: v.manto && [v.manto, v.mantoOmbra, v.bordoManto, v.mantoLungo || 1], ...(!v.manto && v.bordoManto && { mantello: [base.ombra, base.gambe, v.bordoManto, 1] }) }));
 });
 
-// In piazza, John e Jane di pietra, schiena contro schiena, su un piedistallo. Poi, una mattina, senza teste: quelle non si trovano
-function statua(teste) {
-  const t = new Tela(40, 56), c = 20, y = 55, [P, L, S] = ['#a4a8b8', '#ccd0de', '#74788c'], grigio = { pelle: L, capelli: S, luce: P, veste: P, ombra: S, gambe: S, cinta: L, scarpe: S, occhi: NERO };
-  t.pezzo(NERO, q => { q.rett(c - 18, y - 5, 36, 5, S); q.rett(c - 18, y - 5, 36, 1, P); q.rett(c - 15, y - 21, 30, 16, P); q.rett(c - 15, y - 21, 3, 16, S); q.rett(c + 12, y - 21, 3, 16, L); q.rett(c - 17, y - 24, 34, 4, L); q.rett(c - 17, y - 21, 34, 1, S); });
-  t.rett(c - 9, y - 16, 18, 7, S); t.rett(c - 8, y - 15, 16, 5, '#c9a45a'); for (const x of [-6, -2, 2]) t.rett(c + x, y - 13, 3, 1, '#7a5a2a');   // la targa
-  for (const [nome, x] of [['john', c - 17], ['jane', c + 1]]) {
-    const chi = passante({ ...GENTE[nome], ...grigio }, 0, 0);
-    chi.px = chi.px.map(k => (k === '#e08a70' ? P : k));
-    if (!teste) for (let j = 0; j < 14; j++) for (let i = 0; i < 16; i++) chi.px[j * 16 + i] = null;
-    t.incolla(chi, x, y - 47);
-    if (!teste) t.pezzo(NERO, q => { q.rett(x + 6, y - 34, 4, 2, L); q.punto(x + 6, y - 35, L); q.punto(x + 8, y - 35, L); });   // il collo spezzato
-  }
-  return t;
-}
-salva('statua-coppia', statua(true));
-salva('statua-senza-teste', statua(false));
+// La fontana con John e Jane di pietra. Poi, una mattina, senza teste: quelle non si trovano
+function fontana(teste) { const t = new Tela(40, 56); OGGETTI.fontana(t, 4, 56, teste); return t; }
+salva('fontana-coppia', fontana(true));
+salva('fontana-senza-teste', fontana(false));

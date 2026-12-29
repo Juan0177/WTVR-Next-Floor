@@ -9,6 +9,7 @@ Object.assign(Schermate.prototype, {
   // Con due squadre, chi sta scegliendo un buff o come riposare
   chiSceglie(f, p, chiave) { if (p.stato.schiera) f.paragrafo(this.meta(chiave, { squadra: this.nomeSquadra(p.stato.gilda ? 'gilda' : 'storia') }), ASPETTO.colori.testo, true); },
   schieramento(f, p) {
+    if (p.stato.stampede) return this.ondata(f, p);
     const { stato } = p, due = R.mete(stato), { meta } = stato.schiera, qui = due[meta], puo = !meta, barre = due.length > 2, dati = { piano: stato.piano, numero: meta, totale: due.length, squadra: this.nomeSquadra(qui.squadra) };
     const cambia = () => { if (R.scambiaMete(stato)) { Effetti.fai('tocco'); p.incassa([]); this.rifai(); } };
     this.finestra(() => {
@@ -19,13 +20,13 @@ Object.assign(Schermate.prototype, {
       f.fila([puo && { testo: this.meta('scambia'), azione: cambia }, { testo: this.meta('entra'), vivo: true, azione: () => { if (R.entraMeta(stato)) { Effetti.fai('porta'); p.incassa([]); p.piano(); } } }], 30);
     });
   },
-  // Una metà: la stagione, la squadra che ci va, e i nemici uno sotto all'altro
-  cartaMeta(f, p, { regola, guscio, stagione, squadra, fatta, debiti, nemici }, i, qui, azione, barre) {
-    const C = ASPETTO.colori, { x, y, largo: l } = f, A = ASPETTO.stagioni[stagione], altri = p.stato.schiera.altra.eroi, eroi = (squadra === 'gilda') === !!p.stato.gilda ? p.stato.eroi : altri, passo = Math.min(28, Math.floor((l - 16 - 26) / (eroi.length - 1)));
+  // Una metà: la stagione, la squadra che ci va, e i nemici uno sotto all'altro. testa ed eroi: per uno scontro che non è di due stagioni, come quelli della Stampede
+  cartaMeta(f, p, { regola, guscio, stagione, squadra, fatta, debiti, nemici, testa, eroi = (squadra === 'gilda') === !!p.stato.gilda ? p.stato.eroi : p.stato.schiera.altra.eroi }, i, qui, azione, barre) {
+    const C = ASPETTO.colori, { x, y, largo: l } = f, A = testa || ASPETTO.stagioni[stagione], intesta = testa ? testa.nome : barre ? this.nelPozzo('barra', { numero: i + 1 }) : this.meta(`stagioni.${stagione}`), passo = Math.min(28, Math.floor((l - 16 - 26) / (eroi.length - 1)));
     const pezzi = [], scrivi = (X, Y, t, c) => pezzi.push(() => f.testo(X, Y, t, c)), dentro = l - 16;
     let Y = y + 8;
-    scrivi(x + 26, Y, barre ? this.nelPozzo('barra', { numero: i + 1 }) : this.meta(`stagioni.${stagione}`), A.colore);
-    const titolo = f.larga(barre ? this.nelPozzo('barra', { numero: i + 1 }) : this.meta(`stagioni.${stagione}`)), nome = barre ? this.nelPozzo(squadra) : this.nomeSquadra(squadra), ciSta = t => 26 + titolo + 8 + f.larga(t) <= l - 8, vinta = this.meta('superata');   // c'è tanto da leggere: due cose stanno sulla stessa riga, quando ci stanno
+    scrivi(x + 26, Y, intesta, A.colore);
+    const titolo = f.larga(intesta), nome = testa ? testa.squadra : barre ? this.nelPozzo(squadra) : this.nomeSquadra(squadra), ciSta = t => 26 + titolo + 8 + f.larga(t) <= l - 8, vinta = this.meta('superata');   // c'è tanto da leggere: due cose stanno sulla stessa riga, quando ci stanno
     if (fatta) scrivi(x + l - 8 - f.larga(vinta), Y + (ciSta(vinta) ? 0 : 16), vinta, C.bene);
     if (!fatta && ciSta(nome)) scrivi(x + l - 8 - f.larga(nome), Y, nome, C.testo);
     Y += 16;

@@ -26,6 +26,7 @@ Valute.PAGINE = {
   strega: (p, S) => Valute.diUna(p, R.fonte(S.ramo)),
   torre: (p, S) => Valute.zona(p, S.regioneScelta),
   tomba: (p, S) => (S.tombaScelta === R.PROVA ? {} : { essenza: p.essenza, ...(R.lacrimePer(p, S.tombaScelta).length && Valute.diUna(p, S.tombaScelta)) }),
+  stampede: Valute.solo('essenza'),
   // Qui non si spende e non si guadagna niente
   ...Object.fromEntries(['nuova', 'menu', 'controlli', 'clausole', 'squadraTorre', 'squadraGilda', 'corredo', 'daUno', 'abbandona', 'azzera', 'sostituisci', 'scegliDrive'].map(luogo => [luogo, NESSUNA])),
 };
