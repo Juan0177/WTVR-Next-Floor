@@ -265,3 +265,51 @@ test('l\'Auto gioca con lei fino in fondo senza mosse rifiutate, con tutte e due
     }
   }
 });
+
+test('con Promessa da bambini: la vita massima persa durante la promessa resta persa, e a fine scontro torna tutta', () => {
+  const c = scontro({ squadra: ['lui', 'lei', 'prefica'], nodi: ['aprePromessa'] }), { s, lui, lei, prefica } = c, piena = [lui.pvMax, lei.pvMax];
+  Object.assign(s, { ulti: 'promessa', guida: 'lui', energia: 999, attore: 'lui' });
+  assert.ok(R.lanciaUlti(s, 'promessa', null), R.bloccoUlti(s, 'promessa'));
+  assert.equal(lei.panca, 1);
+  lui.pv = 10; lui.scudo = 0; carica(prefica); tocca(s, 'prefica');
+  assert.ok(R.lanciaUlti(s, 'requiem', null));
+  assert.equal(lei.pv, 0, 'chi è in panchina non è caduto, e Requiem non lo rialza');
+  assert.equal(lei.nonMorto, 0);
+  assert.ok(lui.vitaTolta > 0);
+  let quota;
+  for (const n of s.nemici) Object.assign(n, { attesa: 90000 });
+  for (let i = 0; i < 60 && lui.unione; i++) { quota = lui.pvMax / (lui.pvMax + lui.vitaTolta); s.fase = 'avanza'; s.attore = null; R.avanza(s); if (s.fase === 'azione') { s.punti = 5; const id = DATI.personaggi[s.attore].skill[0]; R.esegui(s, id, R.bersagliValidi(s, id)[0].id); } }
+  assert.equal(lui.unione, null);
+  circa(lui.pvMax, Math.round(piena[0] * quota));
+  assert.equal(lui.pvMax + lui.vitaTolta, piena[0]);
+  assert.ok(lei.pv > 0);
+  for (const n of s.nemici) Object.assign(n, { pv: 1, attesa: 90000 });
+  for (let i = 0; i < 20 && s.nemici.some(n => n.pv > 0); i++) { s.fase = 'avanza'; s.attore = null; R.avanza(s); if (s.fase === 'azione') { const id = DATI.personaggi[s.attore].skill[0]; R.esegui(s, id, s.nemici.find(n => n.pv > 0).id); } }
+  assert.deepEqual([lui.pvMax, lei.pvMax, lui.vitaTolta], [...piena, 0]);
+});
+
+test('una Promessa a metà con la vita tolta dalla Prefica si salva e si riprende', () => {
+  const p = R.nuoviProgressi();
+  for (const id of Object.keys(DATI.regioni)) { p.completate[id] = 1; for (const x of ['guardiano', 'capo']) if (DATI.regioni[id][x] in p.vinti) p.vinti[DATI.regioni[id][x]] = 1; }
+  for (const id of Object.keys(DATI.gear)) if (DATI.gear[id].unico) p.gear[id] = 1;
+  p.stampede.vinte = 1;
+  Object.assign(p, { reclute: ['prefica'], essenza: 1e6 });
+  R.sbloccaRamo(p, 'coppia');
+  R.scegliRecluta(p, 'prefica', false);
+  p.ulti = 'promessa';
+  const s = R.iniziaRun(p, 7);
+  for (const n of s.nemici) n.pv = n.pvMax = 1e5;
+  while (s.fase !== 'azione') R.avanza(s);
+  const lui = s.eroi.find(e => e.id === s.guida), prefica = s.eroi.find(e => e.id === 'prefica');
+  Object.assign(s, { energia: DATI.ulti.promessa.energia, attore: lui.id });
+  assert.ok(R.lanciaUlti(s, 'promessa', null), R.bloccoUlti(s, 'promessa'));
+  lui.pv = 10; prefica.energia = prefica.energiaMassima; tocca(s, 'prefica');
+  assert.ok(R.lanciaUlti(s, 'requiem', null), R.bloccoUlti(s, 'requiem'));
+  assert.ok(lui.unione && lui.vitaTolta > 0);
+  const testo = R.scriviSalvataggio(p, {}, s), { run } = R.leggiSalvataggio(testo);
+  assert.deepEqual(run?.eroi, JSON.parse(testo).run.eroi);
+  const vecchio = JSON.parse(testo);   // come lo scriveva la versione 46
+  vecchio.versione = 46;
+  for (const e of vecchio.run.eroi) { if (e.unione) { e.pvMax += e.vitaTolta; delete e.unione.prima.vitaTolta; } for (const k of ['nonMorto', 'pallore', 'vitaTolta', 'demoralizzato', 'maleficio']) delete e[k]; }
+  assert.equal(R.leggiSalvataggio(JSON.stringify(vecchio)).run?.eroi.find(e => e.unione).unione.prima.vitaTolta, 0);
+});

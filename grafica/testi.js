@@ -31,7 +31,7 @@ TESTI.en.grafica = {
                       parata: { nome: 'Parry', testo: 'Takes hits meant for others and tries to parry them.' }, assalto: { nome: 'Attack', testo: 'Hits hard and sets off reactions.' }, capitano: { nome: 'Nuke', testo: 'Herds the enemies and runs them all over in one blow.' } } },
   rivali: { titolo: 'They can\'t work together', cambia: 'Change the teams', vai: 'Go down anyway', storia: 'They don\'t work together.' },
   entraTorre: 'Go in, floor {piano}',
-  promessa: { unione: '{chi} takes on {altro}\'s strength for {turni} turns.', divisi: '{chi}\'s promise is over.', prossimo: '{chi}\'s next turn', suoTurno: '{chi}\'s turn', dopo: 'Next turn', breve: 'Wait', sempre: 'at any time', quando: 'only on {chi}\'s turn' },
+  promessa: { unione: '{altro} sits out for {turni} turns. {chi} fights for two.', rientra: '{chi} is back.', panca: 'Bench {turni}', pancaBreve: 'Bench', divisi: '{chi}\'s promise is over.', prossimo: '{chi}\'s next turn', suoTurno: '{chi}\'s turn', dopo: 'Next turn', breve: 'Wait', sempre: 'at any time', quando: 'only on {chi}\'s turn' },
   // Davanti alla torre. regole: una riga per zona, il resto si apre toccandola; chi non c'è ha già un testo corto in "regioni"
   zona: {
     torre: 'Tower',
@@ -537,7 +537,7 @@ TESTI.it.grafica = {
                       parata: { nome: 'Parata', testo: 'Prende i colpi degli altri e prova a pararli.' }, assalto: { nome: 'Attacco', testo: 'Colpisce forte e innesca le reazioni.' }, capitano: { nome: 'Nuke', testo: 'Raduna i nemici e li travolge tutti in un colpo.' } } },
   rivali: { titolo: 'Non possono stare insieme', cambia: 'Cambia le squadre', vai: 'Scendi lo stesso', storia: 'Insieme non lavorano.' },
   entraTorre: 'Entra, piano {piano}',
-  promessa: { unione: '{chi} prende la forza di {altro} per {turni} turni.', divisi: 'La promessa di {chi} è finita.', prossimo: 'Prossimo turno di {chi}', suoTurno: 'Turno di {chi}', dopo: 'Turno dopo', breve: 'Attendi', sempre: 'in qualsiasi momento', quando: 'solo nel turno di {chi}' },
+  promessa: { unione: '{altro} va in panchina per {turni} turni. {chi} combatte per due.', rientra: '{chi} è di nuovo in campo.', panca: 'Panca {turni}', pancaBreve: 'Panca', divisi: 'La promessa di {chi} è finita.', prossimo: 'Prossimo turno di {chi}', suoTurno: 'Turno di {chi}', dopo: 'Turno dopo', breve: 'Attendi', sempre: 'in qualsiasi momento', quando: 'solo nel turno di {chi}' },
   zona: {
     torre: 'Torre',
     regole: {

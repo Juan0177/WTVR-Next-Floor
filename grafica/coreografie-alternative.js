@@ -176,7 +176,7 @@ Object.assign(ULTI, {
       await G.pausa(70);
     },
   },
-  /* Promessa da bambini: la notte del villaggio. L'altro corre dalla guida, si danno la mano, e metà della sua luce passa in lei: restano in piedi tutti e due */
+  /* Promessa da bambini: la notte del villaggio. L'altro corre dalla guida, si danno la mano, l'altro diventa luce ed entra in lei: resta in piedi una sola */
   promessa: {
     fondale: G => FONDALI.villaggio(G),
     async scena({ G, S, tutti: due, bersagli: [guida], k: { attira: punte } }) {
@@ -193,10 +193,11 @@ Object.assign(ULTI, {
       G.metti('davanti', 900, (g, k) => { for (const [colori, f] of [[C.rosso, 0], [C.blu, Math.PI]]) { const q = Math.min(1, k * 2.2), n = 22, via = k > 0.8 ? (1 - k) / 0.2 : 1; for (let i = 0; i < n * q; i++) { const a = f + i / n * giro * 1.5 + k * 5, h = i / n; Forme.disco(g, mano.x + Math.cos(a) * 34, guida.y - h * 62, (3.5 + Math.sin(a) * 1.5) * via, colori[Math.sin(a) > 0 ? 1 : 0]); } } });
       G.metti('davanti', 860, (g, k) => cuore(g, mano.x, mano.y - 52, 22 * comparsa(k, 0.18, 0.82) * (1 + 0.12 * Math.sin(k * 24)), 0xd8432c, 0x3a6fd0), 120);
       await G.pausa(330);
-      // Metà della sua luce passa nella guida, dai piedi alla testa
+      // L'altro diventa luce, dai piedi alla testa, e la luce entra nella guida
       Effetti.fai('evoca');
       const p = { ...altro.petto }, luci = Array.from({ length: 22 }, (_, i) => ({ x: p.x + caso(-12, 12), y: guida.y - i / 22 * 46, da: i / 22 * 0.55, alto: caso(18, 60), s: caso(3, 6), c: altrui[i % 3] }));
-      G.colonna(X, guida.y + 2, 30, altrui, { dura: 420 });
+      G.colonna(X, guida.y + 2, 34, altrui, { dura: 420, strato: 'davanti' });
+      poi(G, S, 110, () => altro.sprite.setAlpha(0));
       await G.metti('davanti', 500, (g, k) => { for (const l of luci) { const q = (k - l.da) / 0.45; if (q <= 0 || q >= 1) continue; const s = spinge(q); Forme.stella(g, tra(l.x, guida.x, s), tra(l.y, guida.petto.y, s) - Math.sin(q * Math.PI) * l.alto, l.s * 1.6, [l.c, 0xffffff], q * 6); } });
       Effetti.fai('schianto'); Effetti.fai('sblocca');
       G.negativo(0xffe08a, 0x14163a, 100);
@@ -207,8 +208,7 @@ Object.assign(ULTI, {
       // I colpi che attirerà: una punta a testa, in cerchio attorno a lei
       for (let i = 0; i < punte; i++) G.metti('davanti', 620, (g, k) => { const s = comparsa(k, 0.2, 0.8), a = -Math.PI / 2 + i * giro / punte, x = guida.x + Math.cos(a) * 46, y = guida.petto.y + Math.sin(a) * 36; Forme.lama(g, x, y, x + Math.cos(a) * 20 * s, y + Math.sin(a) * 20 * s, 9 * s, C.oro); }, i * 50);
       await G.fermo(90);
-      G.corri(altro, altro.casa.x, altro.casa.y, 240, altrui, 22);
-      await G.pausa(290);
+      await G.pausa(300);
     },
   },
   /* Promessa mantenuta: la stessa notte, tanti anni dopo. Mano nella mano saltano fino in cielo, una scia rossa e una blu che si intrecciano; lassù diventano una stella sola.

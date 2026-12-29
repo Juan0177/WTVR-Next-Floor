@@ -43,7 +43,7 @@ class Attore {
     this.tingi();
     if (furioso(u)) this.infuriato();
     if (u.pv <= 0) this.muori(true);
-    if (u.preso) this.sparisci();
+    if (u.preso || u.panca) this.sparisci();
   }
   get x() { return this.sprite.x; }
   get y() { return this.sprite.y; }
@@ -159,7 +159,7 @@ class Attore {
     this.inPosa(false);
     this.stanza.luci.spegni(this.luce);
   }
-  // Chi è preso non sta più in fila: al suo posto non c'è nessuno, finché non torna
+  // Chi è preso o in panchina non sta più in fila: al suo posto non c'è nessuno, finché non torna
   sparisci() { if (this.vivo) this.muori(true); this.sprite.setVisible(false); }
   // Chi era a terra e viene curato torna in piedi
   rialza() {
@@ -485,7 +485,10 @@ class Stanza extends Phaser.Scene {
     this.guarda('centro');
     G.muto = true;
     await G.presenta(nome, ids, () => fondale(G, tavola));
+    const ospiti = tutti.filter(a => !a.vivo);   // Promessa mantenuta: chi è in panchina torna in campo solo per la scena
+    for (const a of ospiti) { a.rialza(); a.sprite.setPosition(a.casa.x, a.casa.y); G.colonna(a.x, a.y + 2, 26, C.oro, { dura: 300 }); }
     await scena(tavola);
+    for (const a of ospiti) { G.bagliore(a.x, a.petto.y, 24, C.oro, { dura: 300, punte: 6 }); a.sparisci(); }
     G.muto = false;
     G.resta(ASPETTO.regia.dopo);
   }
