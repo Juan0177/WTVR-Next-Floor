@@ -209,6 +209,7 @@ const Controller = {
       if (s.spiegazione.aperta || performance.now() < this.quieta) return;
       if (s.luogo === 'albero' && azioni[k] === 'conferma') { s.tasto = e; return Effetti.tocco(() => s.sbloccaNodo(s.nodo)); }   // Spazio o Invio: il nodo scelto
       if (s.luogo === 'negozio' && (azioni[k] === 'conferma' || k === 'r')) { s.tasto = e; return Effetti.tocco(() => (k === 'r' ? s.indossaPezzo(s.pezzo) : s.compraPezzo(s.pezzo))); }   // Spazio o Invio compra il pezzo scelto, R lo indossa
+      if (s.prendiUlti && azioni[k] === 'conferma') { s.tasto = e; return Effetti.tocco(s.prendiUlti); }   // nella scheda di un personaggio, la ulti che si legge
       if (!DURANTE_LA_RUN.includes(s.luogo)) return;
       const v = k === 'Enter' ? this.voci().find(v => v.t.bottone && v.t.vivo) : this.numerate()[parseInt(k, 10) - 1];
       if (!v) return;
@@ -280,7 +281,7 @@ const Controller = {
   iniziale(voci) {
     const corpo = voci.filter(v => v.foglio === 'corpo'), cornice = voci.filter(v => v.foglio === 'cornice'), libere = corpo.filter(v => !v.t.ferma);
     const soloBottoni = corpo.every(v => v.t.bottone) && corpo.find(v => v.t.vivo);
-    return voci.find(v => v.t.primo) || cornice.find(v => v.t.vivo) || soloBottoni || libere.find(v => v.visibile) || corpo.find(v => v.visibile) || libere[0] || corpo[0] || cornice.find(v => v.t.voce !== undefined) || cornice[0];
+    return voci.find(v => v.t.primo) || cornice.find(v => v.t.vivo) || soloBottoni || libere.find(v => v.visibile) || corpo.find(v => v.visibile) || libere[0] || corpo[0] || cornice.find(v => v.t.voce !== undefined || v.t.aperta) || cornice[0];
   },
   // Appena si apre una pagina, si cambia tab o si compra qualcosa, ciò che è scelto deve vedersi per intero
   inVista() {
@@ -337,6 +338,7 @@ const Controller = {
     const passo = { prima: -1, dopo: 1 }[azione], zona = { veloce: 'ArrowDown', auto: 'ArrowUp' }[azione];
     if (zona && s.luogo === 'albero') { this.fuoco = null; return s.zooma(azione === 'auto' ? ASPETTO.albero.zoom.passo : 1 / ASPETTO.albero.zoom.passo); }
     if (azione === 'ulti' && s.luogo === 'negozio') return Effetti.tocco(() => s.indossaPezzo(s.pezzo));
+    if (zona && s.passaParte) { this.fuoco = null; return s.passaParte(azione === 'auto' ? 1 : -1); }
     if (zona) return s.tastoTorre({ key: zona });   // vale solo davanti alla torre
     if (passo && s.cambiaTab) { this.fuoco = null; s.cambiaTab(passo); }
   },

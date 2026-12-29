@@ -66,13 +66,16 @@ Arma e armatura si vedono su chi le porta: nello scontro, nel borgo, nei ritratt
 
 ## La scheda dei personaggi
 
-Una pagina per ognuno (`scheda.js`): statistiche, poi gear, poi abilità. Di lato, o in cima in verticale, ci sono il personaggio, il nome che si può cambiare e il livello.
+Una pagina per ognuno (`scheda.js`), divisa in tre parti con le loro tab sotto a quelle dei personaggi: statistiche e gear, abilità, ulti. Se ne vede una per volta, e resta la stessa passando da un personaggio all'altro. Di lato, o in cima alla prima parte in verticale, ci sono il personaggio, il nome che si può cambiare e il livello. La pagina della gilda è fatta allo stesso modo.
 
 - Il numero verde accanto a una statistica è quanto viene da gear, skill tree e tempra.
-- Toccando l'arma o l'armatura si apre l'elenco degli altri pezzi posseduti, con ciò che sale e ciò che scende.
+- Toccando l'arma o l'armatura si apre l'elenco degli altri pezzi posseduti, con ciò che sale e ciò che scende. Su uno schermo alto le altre armi si vedono subito.
+- Le ulti sono caselle uguali, anche quelle bloccate e quelle in coppia. Toccarne una fa leggere che cosa fa, in un riquadro fermo; si sceglie col pulsante.
+- Tasti: 1, 2 e 3 cambiano parte, su e giù la ulti, Spazio la sceglie. Con il controller i due grilletti cambiano parte e la conferma sceglie.
+- Una parte nuova è una voce nell'elenco passato a `paginaParti`, un nome in `parti` dentro `testi.js` e un'icona in `parti` dentro `aspetto.js`.
 - Tra le abilità ci sono anche i tratti svegliati dalla strega e le sinergie con i compagni che si hanno.
 - La prima volta la stessa pagina serve a scegliere chi essere, e il pulsante entra nella torre.
-- Il livello e il pulsante per alzarlo si disegnano solo in `schedaLivello`, ogni mossa solo in `cartaAbilita`: toccando la carta di una skill si alza il suo livello. Misure e icone sono in `scheda`, dentro `aspetto.js`.
+- Il livello e il pulsante per alzarlo si disegnano solo in `schedaLivello`, ogni mossa solo in `cartaAbilita`, ogni ulti in `casellaUlti` e `dettaglioUlti`: toccando la carta di una skill si alza il suo livello. Misure e icone sono in `scheda`, dentro `aspetto.js`.
 
 ## Le valute
 
@@ -282,7 +285,7 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `scontro/` | I suoi pezzi, aggiunti a `Pannello`: `posti`, `turni`, `testata`, `etichette`, `squadra`, `comandi`, `insieme` (le targhe delle ulti di due compagni), `intenzioni`, `targhe`; `totale` è il danno in alto a destra |
 | `resoconto.js` | Il riepilogo a fine scontro |
 | `schermate.js` | Pulsanti del titolo, menu, negozio, skill tree, buff e le altre pagine |
-| `scheda.js` | La scheda di un personaggio: statistiche, gear e abilità |
+| `scheda.js` | La scheda di un personaggio: statistiche e gear, abilità, ulti |
 | `brani.js` | Le note di ogni brano, gli strumenti e dove va ogni brano |
 | `effetti.js` | Percussioni ed effetti sonori, e quale suona a ogni evento |
 | `sintesi.js` | Dalle note al suono, senza toccare la pagina |

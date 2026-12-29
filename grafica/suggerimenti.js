@@ -1,6 +1,6 @@
 /* SUGGERIMENTI: il tasto da premere accanto a ogni pulsante. Segue ciò che si sta usando: lettere della tastiera, o i tasti del controller con
    i nomi della sua marca e come li ha messi il giocatore. Con il dito non si vede niente.
-   Le pagine non ci pensano: un pulsante può avere "tasto", che dice quale azione lo preme. Il resto si ricava da dove sta ogni cosa. */
+   Le pagine non ci pensano: un pulsante può avere "tasto", che dice quale azione lo preme. Oppure [azione del controller, lettera], per chi cambia da una pagina all'altra. Il resto si ricava da dove sta ogni cosa. */
 const ALTO_TASTO = 13;
 
 const Suggerimenti = {
@@ -74,7 +74,7 @@ const Suggerimenti = {
       if (mio) { if (!t.ferma) sopra(this.quale('conferma'), v); if (this.parole(v)) metti(this.quale('spiega'), v.x + v.l - 18, Math.min(v.y + v.a, y + height) - 7); }
       else if (n >= 0) sopra(this.quale(null, String(n + 1)), v);
       else if (!pad && ((DURANTE_LA_RUN.includes(s.luogo) && t.bottone && t.vivo) || (t.voce !== undefined && t.voce === s.voce))) sopra(this.quale(null, 'conferma'), v);
-      else if (t.tasto) sopra(this.quale(...this.PULSANTI[t.tasto]), v);
+      else if (t.tasto) sopra(this.quale(...(this.PULSANTI[t.tasto] || t.tasto)), v);
     }
   },
   parole(v) { return Controller.voci(true).some(w => w.intera && w.foglio === v.foglio && w.x >= v.x && w.x < v.x + v.l && w.y >= v.y && w.y < v.y + v.a); },
