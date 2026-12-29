@@ -121,10 +121,12 @@ Object.assign(Pannello.prototype, {
       g.fillStyle(this.pulsa ? C.vitaVuota : C.vitaBassa); g.fillRect(-36 + da, y, a - da, BARRA_NEMICO);
     }
     if (rinasce && R.rinasceAncora(u)) { g.fillStyle(C.oro); g.fillRect(-36 + Math.round(72 * R.sogliaRinascita(u)), y - 1, 1, BARRA_NEMICO + 2); }   // sotto a questa tacca si cura
-    if (barre > u.barra) { y -= 4; this.barra(g, -36, y, 72, 2, 1, C.vita); }   // ce n'è un'altra dopo questa
-    this.vitaSuBarra(su, barre > u.barra ? y + 4 : y, u.pv);
+    const dopo = Math.max(0, ((!u.scala && barre) || 1) - u.barra), lungo = Math.floor((72 - 3 * (dopo - 1)) / dopo);   // quante barre ci sono dopo questa: un pezzo per ognuna. Un guardiano richiamato ha solo questa
+    if (dopo) y -= 4;
+    for (let i = 0; i < dopo; i++) this.barra(g, -36 + i * (lungo + 3), y, i < dopo - 1 ? lungo : 72 - i * (lungo + 3), 2, 1, C.vita);
+    this.vitaSuBarra(su, dopo ? y + 4 : y, u.pv);
     const breve = !mirato && !p.occupato && p.maledira !== n.id && this.inBreve(n);
-    const muore = mirato && !esito && perde >= u.pv && !(barre > u.barra) && !(rinasce && R.rinasceAncora(u));   // questa mossa lo finisce
+    const muore = mirato && !esito && perde >= u.pv && !dopo && !(rinasce && R.rinasceAncora(u));   // questa mossa lo finisce
     const vita = mirato ? this.danno(n, { esito, previsto, passa, breve: stretti, muore }) : p.maledira === n.id ? p.t('ui.saraMaledetto') : breve ? breve.testo : p.nome(n.id);
     const mosso = p.spostamenti().get(n.id), lt = this.larga(vita) + 8, lv = lt + (mosso ? this.largaFreccia(mosso) + 3 : 0), [da, fino] = this.bordi(), scelto = mirato && p.indicato() === n.id;
     const infrange = mirato && p.infrange(p.mostrata, n.id).length > 0;   // colpire proprio lui è vietato
