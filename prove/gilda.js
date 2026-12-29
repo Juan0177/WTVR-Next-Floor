@@ -159,12 +159,11 @@ test('a inizio scontro non resta niente di quello precedente', () => {
   assert.deepEqual([vera.germogli, tullio.sovraccarico, tullio.tuono], [0, 0, P.tuono.colpi]);
 });
 
-test('il gear della gilda: due pezzi a testa, e arrivano con quelli dell\'ultima zona finita', () => {
+test('il gear della gilda: due pezzi a testa, e arrivano senza nessun livello comprato', () => {
   for (const id of TUTTI) assert.deepEqual(Object.values(G.gear).filter(g => g.per === id && g.iniziale).map(g => g.slot).sort(), ['arma', 'armatura'], id);
-  const p = R.nuoviProgressi(), attacco = () => R.statistiche(p, 'vera', 1).attacco, [arma] = Object.values(G.gear).filter(g => g.per === 'vera' && g.slot === 'arma');
-  assert.equal(attacco(), G.personaggi.vera.attacco + arma.livelli.filter(l => !l.dopo).at(-1).attacco);
+  const p = R.nuoviProgressi();
   p.completate.cripta = 1;
-  assert.equal(attacco(), G.personaggi.vera.attacco + arma.livelli.find(l => l.dopo === 'cripta').attacco);
+  for (const id of TUTTI) assert.deepEqual(['attacco', 'vita'].map(k => R.statistiche(p, id)[k]), [G.personaggi[id].attacco, G.personaggi[id].vita], id);
   assert.ok(!Object.keys(p.gear).some(id => id in G.gear), 'il negozio non lo vende ancora');
 });
 

@@ -34,14 +34,14 @@ test('la squadra della gilda parte senza John e Jane e non più grande del massi
   assert.equal(R.iniziaGilda(p, 1, 'fucina', ['vera']), null, 'da soli solo nelle zone già finite');
 });
 
-test('chi arriva dalla gilda ha il livello più basso tra John e Jane, e le skill allo stesso passo', () => {
+test('chi non si è ancora assunto si prova al livello 1, qualunque sia quello di John e Jane', () => {
   const p = progressi();
   Object.assign(p.livelli, { lui: 12, lei: 9 });
   for (const id of [...DATI.personaggi.lui.skill, ...DATI.personaggi.lei.skill]) p.livelliSkill[id] = 4;
   p.livelliSkill.marchio = 3;
   const s = R.iniziaGilda(p, 1, 'cripta', ['vera', 'marina']);
-  for (const e of s.eroi) assert.equal(e.livello, 9);
-  for (const e of s.eroi) for (const id of G.personaggi[e.id].skill) assert.equal(s.livelliSkill[id], 3);
+  for (const e of s.eroi) assert.equal(e.livello, 1);
+  for (const e of s.eroi) for (const id of G.personaggi[e.id].skill) assert.equal(s.livelliSkill[id] ?? 1, 1);
 });
 
 test('una run intera in automatico in ogni zona finisce, senza numeri rotti', () => {

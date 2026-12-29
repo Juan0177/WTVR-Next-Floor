@@ -1,6 +1,6 @@
 // La gilda nel borgo e il sesto posto: costruirla, comprare i personaggi, provarli, salvare. node --test prove/gilda-borgo.js
 const test = require('node:test'), assert = require('node:assert/strict');
-const { DATI: VERI, TESTI, traduci, creaRegole } = require('./carica')();
+const { gildaCresciuta } = require('./carica'), { DATI: VERI, TESTI, traduci, creaRegole } = require('./carica')();
 // Qui si apre finito il Teatro, qualunque sia la zona che la apre nel gioco
 const DATI = { ...VERI, generali: { ...VERI.generali, squadraPiena: { ...VERI.generali.squadraPiena, dopo: 'teatro' } }, gilda: { ...VERI.gilda, dopo: 'teatro' } };
 const R = creaRegole(DATI), G = DATI.gilda, SEI = Object.keys(G.personaggi);
@@ -44,19 +44,21 @@ test('un personaggio si compra solo a gilda costruita, una volta, con tutto l\'o
   assert.deepEqual([p.oro, p.gilda], [G.prezzo + 3, ['vera']]);
   assert.ok(R.disponibile(p, 'vera') && !R.disponibile(p, 'marina'));
 });
-test('arriva al livello più basso tra John e Jane, con il gear e la tempra di chi è già lì', () => {
+test('arriva al livello 1, skill comprese, con il gear di partenza e senza tempra', () => {
   const p = progressi({ comprati: ['vera'] });
-  assert.equal(p.livelli.vera, 12);
-  for (const id of ['torcia', 'pastrano']) assert.equal(p.gear[id], R.livelloMassimo(p, id));
-  assert.equal(p.tempra.vera, DATI.forgia.livelli.length);
+  assert.equal(p.livelli.vera, 1);
+  for (const id of G.personaggi.vera.skill) assert.equal(R.livelloSkill(p, 'vera', id), 1);
+  for (const id of ['torcia', 'pastrano']) { assert.equal(p.gear[id], 0); assert.equal(R.livelloInVendita(p, id), 1); }
+  assert.equal(p.tempra.vera, 0);
   assert.deepEqual(p.equip.vera, { arma: 'torcia', armatura: 'pastrano' });
   assert.equal(R.statistiche(p, 'vera').vita > 0, true);
 });
 test('chi è comprato cresce come gli altri: gear, tempra, livelli, skill tree', () => {
   const p = progressi({ comprati: ['vera'], oro: 1e5 });
   Object.assign(p, { essenza: 1e4, materiali: { medaglie: 999, pergamene: 999 } });
-  p.gear.torcia = 1; p.tempra.vera = 0;
-  assert.ok(R.compra(p, 'torcia') && R.tempra(p, 'vera') && R.alzaEroe(p, 'vera') && R.alzaSkill(p, 'vera', 'dardo'));
+  assert.ok(R.compra(p, 'torcia') && R.tempra(p, 'vera') && R.alzaEroe(p, 'vera') && !R.alzaSkill(p, 'vera', 'dardo'), 'le skill si fermano a metà del livello');
+  while (p.livelli.vera < 4) assert.ok(R.alzaEroe(p, 'vera'));
+  assert.ok(R.alzaSkill(p, 'vera', 'dardo'));
   assert.ok(R.rami(p).includes('vera') && !R.rami(p).includes('marina'));
   const primo = Object.keys(G.nodi).find(id => G.nodi[id].ramo === 'vera' && !G.nodi[id].dopo);
   assert.ok(R.sblocca(p, primo));
@@ -88,14 +90,14 @@ test('ciò che guadagna la seconda squadra resta, e la ripartenza di John e Jane
   s.guadagni.oroNemici = 70; s.guadagni.esperienza = 3;
   R.incassa(p, s);
   assert.equal(p.oro, 70);
-  assert.ok(p.esperienza.vera > 0 || p.livelli.vera > 12);
+  assert.ok(p.esperienza.vera > 0 || p.livelli.vera > 1);
   assert.equal(p.esperienza.lui, 0);
   assert.equal(JSON.stringify(p.ripartenza), prima);
 });
 test('salvataggio: la gilda, chi c\'è e come è cresciuto tornano uguali', () => {
   for (const p of [progressi({ costruita: false }), progressi(), progressi({ comprati: SEI, oro: 7 })]) assert.deepEqual(salvaELeggi(p).progressi, p);
   const p = progressi({ comprati: ['vera'] });
-  p.livelliSkill.dardo = 2; p.effetti.vera = Object.keys(DATI.effettiCritici.lista)[0]; p.sovratempra = ['vera'];
+  p.livelli.vera = 9; p.livelliSkill.dardo = 2; p.effetti.vera = Object.keys(DATI.effettiCritici.lista)[0]; p.sovratempra = ['vera'];
   assert.deepEqual(salvaELeggi(p).progressi, p);
 });
 test('salvataggio: chi non è stato comprato o non esiste non entra', () => {
@@ -111,8 +113,23 @@ test('salvataggio: da una versione di prima la gilda è da costruire', () => {
   const letto = R.leggiSalvataggio(JSON.stringify({ ...v, versione: 30 }));
   assert.equal(letto.progressi.gilda, null);
 });
+test('salvataggio: dalla versione 37 chi è nella gilda resta, ma riparte da zero e senza rimborso', () => {
+  const p = progressi({ comprati: ['vera', 'juan'], oro: 500 }), nodo = Object.keys(G.nodi).find(id => G.nodi[id].ramo === 'vera' && !G.nodi[id].dopo), suo = Object.keys(DATI.nodi).find(id => DATI.nodi[id].ramo === 'lui' && !DATI.nodi[id].dopo);
+  Object.assign(p.livelli, { vera: 20, juan: 18 }); p.esperienza.vera = 5; p.livelliSkill.dardo = 6; p.livelliSkill[DATI.personaggi.lui.skill[0]] = 3;
+  Object.assign(p.gear, { torcia: 7, acciarino: 2, spadone: 1 }); p.tempra.vera = 3; p.sovratempra = ['lui', 'vera']; p.equip.vera.arma = 'acciarino'; p.essenza = 40; p.nodi = [suo, nodo];
+  p.ripartenza = { regione: 'cripta', piano: 6, ulti: 'fuocoIncrociato', compagni: [], buff: [], energia: 0, energie: { vera: 90 }, roundPrecedenti: 0 };
+  const vecchio = run => JSON.stringify({ ...JSON.parse(R.scriviSalvataggio(p, {}, run)), versione: 37 }), { progressi: q } = R.leggiSalvataggio(vecchio(null));
+  assert.deepEqual([q.gilda, q.oro, q.essenza, q.rimborso, q.quest], [['vera', 'juan'], 500, 40, 0, 3]);
+  const nuovi = progressi({ comprati: ['vera', 'juan'] });
+  for (const id of q.gilda) for (const k of ['livelli', 'esperienza', 'tempra', 'equip']) assert.deepEqual(q[k][id], nuovi[k][id], `${k} ${id}`);
+  for (const id of Object.keys(G.gear)) assert.equal(q.gear[id] || 0, 0, id);
+  assert.deepEqual([q.nodi, q.sovratempra, q.livelliSkill], [[suo], ['lui'], { [DATI.personaggi.lui.skill[0]]: 3 }]);
+  assert.deepEqual([q.livelli.lui, q.gear.spadone, q.ripartenza.piano], [14, 1, 6], 'la squadra della storia non cambia');
+  assert.equal(R.leggiSalvataggio(vecchio(R.iniziaSeconda(p, 3, 'arena'))).run, null, 'la run della gilda non si riprende');
+  assert.ok(R.leggiSalvataggio(vecchio(R.iniziaRun(p, 3, false, 'arena'))).run, 'quella della storia sì');
+});
 test('una run della seconda squadra si riprende da dov\'era', () => {
-  const p = progressi({ comprati: ['vera', 'marina', 'tullio'] }), s = R.iniziaSeconda(p, 3, 'arena');
+  const p = gildaCresciuta(R, progressi({ comprati: ['vera', 'marina', 'tullio'] })), s = R.iniziaSeconda(p, 3, 'arena');
   for (let i = 0; i < 25 && R.inCorso(s); i++) if (s.fase === 'avanza') R.avanza(s); else if (s.fase === 'azione') { const m = R.sceltaAutomatica(s); R.esegui(s, m.skill, m.bersaglio); } else break;
   assert.ok(R.inCorso(s));
   const { run } = salvaELeggi(p, s);
@@ -134,7 +151,7 @@ test('la prova: uno scontro solo con chi si vuole comprare, che non dà e non to
     assert.equal(s.eroi[0].id, id);
     assert.equal(s.eroi.length, 3);
     assert.equal(new Set(s.eroi.map(e => G.personaggi[e.id].elemento)).size, 3, 'tre elementi diversi: si vedono le reazioni');
-    assert.equal(s.eroi[0].livello, 12);
+    assert.ok(s.eroi.every(e => e.livello === 1), 'com\'è chi arriva');
     assert.equal(s.leggi, null, 'per provare le mosse nessuna deve essere vietata');
     for (const n of s.nemici) n.pv = 1;
     for (let i = 0; i < 400 && R.inCorso(s); i++) if (s.fase === 'avanza') R.avanza(s); else if (s.fase === 'parata') R.risolviParata(s, 'perfetta'); else { const m = R.sceltaAutomatica(s); R.esegui(s, m.skill, m.bersaglio); }

@@ -251,7 +251,7 @@ test('ne tiene al massimo quanti dice la sua azione', () => {
   for (let i = 0; i < 6 && s.fase !== 'persa'; i++) { s.eroi.forEach(e => { if (!e.preso) e.pv = e.pvMax; }); subito(s, n); }
   assert.equal(inMano(s).length, 1);
 });
-test('con uno preso si salva e si riprende uguale; dalla versione 36 chi era preso torna libero', () => {
+test('con uno preso si salva e si riprende uguale; da prima della versione 38 la run con la gilda si chiude', () => {
   const { s } = conPreso(), p = pronti('giardino'), testo = R.scriviSalvataggio(p, {}, s);
   const letto = R.leggiSalvataggio(testo);
   assert.ok(letto.run);
@@ -264,8 +264,7 @@ test('con uno preso si salva e si riprende uguale; dalla versione 36 chi era pre
   const v = JSON.parse(R.scriviSalvataggio(p, {}, vecchia));
   v.versione = 36;
   const dopo = R.leggiSalvataggio(JSON.stringify(v));
-  assert.ok(dopo.convertito && dopo.run);
-  assert.ok(dopo.run.eroi.every(e => e.preso === 0 && e.pv > 0));
+  assert.ok(dopo.convertito && dopo.run === null, 'la gilda riparte da zero');
 });
 test('il boss non prende nessuno se così resterebbero in meno di due', () => {
   const { s, n } = conAzione('giardino', 'raro', 0, a => a.tipo === 'prende');
