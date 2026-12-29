@@ -1220,7 +1220,8 @@ const DATI = {
   // riaccende: la traccia resta anche dopo una reazione. scuda: scudo a tutti, in parti della vita massima di chi lo dà; non si somma a quello che c'è
   // dopo: finita quella regione nel borgo si può costruire la sede, per "costo"; poi ogni personaggio costa "prezzo". prova: con chi si prova prima di comprarlo, due elementi diversi dal suo
   gilda: {
-    massimo: 6, dopo: 'tribunale', costo: 42000, prezzo: 10000,
+    // saggio: la regione dello scontro di prova, che si fa al livello 1
+    massimo: 6, dopo: 'tribunale', costo: 42000, prezzo: 10000, saggio: 'fucina',
     prova: { vera: ['marina', 'tullio'], marina: ['vera', 'tullio'], selva: ['vera', 'marina'], tullio: ['vera', 'marina'], nerina: ['vera', 'tullio'], juan: ['vera', 'marina'] },
     // Juan non si vede finché non si finisce la sua quest: prima il boss di una regione, poi quello dell'altra, senza healer. Allora arriva un passante con una sfida per John e Jane da soli.
     // regione: dove si combatte. prezzo: quanto costa dopo la scommessa, che finisce sempre allo stesso modo. rilanci: la posta dopo ogni moneta persa
@@ -1309,7 +1310,7 @@ const DATI = {
       mandria:     { di: 'juan', energia: 40, massimo: 60, mira: 5, bersaglio: 'tutti', molt: 3.4, impeto: 3, spinta: 0.05 },
       nitrito:     { di: 'juan', dopo: 'giardino', energia: 40, mira: 5, bersaglio: 'tutti', stordisce: 0.5, impeto: 8, ancheSe: true, spinta: 0.05 },
     },
-    // Due pezzi a testa, che chi arriva ha già al livello dell'ultima zona finita, e l'arma alternativa da comprare
+    // Due pezzi a testa, che chi arriva ha senza nessun livello comprato, come John e Jane a inizio gioco, e l'arma alternativa
     gear: {
       torcia:       { slot: 'arma',     per: 'vera', iniziale: true, livelli: [{ prezzo: 60, attacco: 2 }, { prezzo: 130, attacco: 4 }, { prezzo: 160, attacco: 27, dopo: 'cripta' }, { prezzo: 240, attacco: 76, dopo: 'fucina' }, { prezzo: 340, attacco: 189, dopo: 'castello' }, { prezzo: 460, attacco: 435, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 1000, dopo: 'teatro' }, { prezzo: 3000, attacco: 2300, dopo: 'tribunale' }, { prezzo: 6000, attacco: 5290, dopo: 'giardino' }, { prezzo: 12000, attacco: 12167, dopo: 'casa' }] },
       pastrano:     { slot: 'armatura', per: 'vera', iniziale: true, livelli: [{ prezzo: 50, vita: 9 }, { prezzo: 110, vita: 23 }, { prezzo: 130, vita: 32, dopo: 'cripta' }, { prezzo: 200, vita: 97, dopo: 'fucina' }, { prezzo: 280, vita: 130, dopo: 'castello' }, { prezzo: 380, vita: 172, dopo: 'osservatorio' }, { prezzo: 1200, vita: 229, dopo: 'teatro' }, { prezzo: 2400, vita: 305, dopo: 'tribunale' }, { prezzo: 4800, vita: 406, dopo: 'giardino' }, { prezzo: 9600, vita: 540, dopo: 'casa' }] },
@@ -1919,7 +1920,7 @@ const DATI = {
   },
 
   // Da alzare quando cambia la forma del salvataggio, aggiungendo il passaggio in "conversioni" (nelle REGOLE)
-  versioneSalvataggio: 39,
+  versioneSalvataggio: 40,
 
   // Tempi delle animazioni in millisecondi (con x2 si dimezzano)
   tempi: { turno: 260, azione: 420, danno: 380, stato: 200, spostamento: 520, morte: 320, autoPausa: 350, moltiplicatoreVeloce: 2 },
@@ -1966,8 +1967,8 @@ const TESTI = {
     sede: {
       nome: 'The Guild', cantiere: 'Building site', cantiereTesto: 'Here you can build a guild: new characters to hire, one at a time. Five are ready. The last one, nobody has seen. They fight as a second team, on their own, and win with reactions between elements.',
       costruisci: 'Build for {costo} gold', manca: 'You need {manca} more gold.', costruita: 'The guild is open!',
-      assumi: 'Hire for {prezzo} gold', assunto: 'Hired', arrivo: 'Joins at level {livello}, with the gear and temper of the last zone you finished.', elemento: 'Element: {elemento}',
-      prova: 'Try one fight', provaTesto: 'One fight with {chi}, {primo} and {secondo}. You win nothing and lose nothing.', vinta: 'Fight won', persa: 'Fight lost', torna: 'Back to the guild',
+      assumi: 'Hire for {prezzo} gold', assunto: 'Hired', arrivo: 'Joins at level {livello}, with level 1 skills and starting gear: everything else you buy and level up.', elemento: 'Element: {elemento}',
+      prova: 'Try one fight', provaTesto: 'One fight at level 1 with {chi}, {primo} and {secondo}. You win nothing and lose nothing.', vinta: 'Fight won', persa: 'Fight lost', torna: 'Back to the guild',
       dove: 'The guild team plays in the zones you have finished, in the Undercroft and in the graveyard, even before there are six of them.',
       scegli: 'Choose the team', chi: 'Who from the guild comes along? At least one.', almenoUno: 'Somebody has to come.', allaTorre: 'To the tower', alCimitero: 'To the graveyard', squadra: 'Guild team', storia: 'Story team',
       sospesa: 'Finish or abandon the run in progress first.', reazioni: 'Reactions', 
@@ -2780,8 +2781,8 @@ const TESTI = {
     sede: {
       nome: 'La Gilda', cantiere: 'Cantiere', cantiereTesto: 'Qui si può costruire una gilda: personaggi nuovi da assumere, uno alla volta. Cinque sono pronti. L\'ultimo non l\'ha visto nessuno. Combattono da soli, come seconda squadra, e vincono con le reazioni tra elementi.',
       costruisci: 'Costruisci per {costo} oro', manca: 'Mancano {manca} oro.', costruita: 'La gilda è aperta!',
-      assumi: 'Assumi per {prezzo} oro', assunto: 'Nella gilda', arrivo: 'Arriva al livello {livello}, con il gear e la tempra dell\'ultima zona finita.', elemento: 'Elemento: {elemento}',
-      prova: 'Prova uno scontro', provaTesto: 'Uno scontro con {chi}, {primo} e {secondo}. Non si vince e non si perde niente.', vinta: 'Scontro vinto', persa: 'Scontro perso', torna: 'Torna alla gilda',
+      assumi: 'Assumi per {prezzo} oro', assunto: 'Nella gilda', arrivo: 'Arriva al livello {livello}, con le skill al livello 1 e il gear di partenza: il resto si compra e si livella.', elemento: 'Elemento: {elemento}',
+      prova: 'Prova uno scontro', provaTesto: 'Uno scontro al livello 1 con {chi}, {primo} e {secondo}. Non si vince e non si perde niente.', vinta: 'Scontro vinto', persa: 'Scontro perso', torna: 'Torna alla gilda',
       dove: 'La squadra della gilda gioca nelle zone già finite, nei Sotterranei e nel cimitero, anche prima di essere in sei.',
       scegli: 'Scegli la squadra', chi: 'Chi della gilda viene? Almeno uno.', almenoUno: 'Qualcuno deve venire.', allaTorre: 'Alla torre', alCimitero: 'Al cimitero', squadra: 'Squadra della gilda', storia: 'Squadra della storia',
       sospesa: 'Prima finisci o abbandona la run in corso.', reazioni: 'Reazioni', 
@@ -6907,7 +6908,7 @@ function creaRegole(DATI) {
       quest: 0,      // a che punto è la quest di Juan
       corredo: {},   // che cosa indossa ognuno in Casa, dove il gear è uguale per tutti: chi manca ha quello di sempre
       tornati: [],   // chi si è riportato a casa, in ordine
-      gilda: null,   // null finché la sede non c'è, poi chi si è comprato. Livelli, gear, tempra ed equip dei suoi si aggiungono agli altri comprandoli
+      gilda: null,   // null finché la sede non c'è, poi chi si è comprato. Livelli, gear, tempra ed equip dei suoi si aggiungono agli altri comprandoli, e partono da zero
       equip: Object.fromEntries(idStoria.map(e => [e, { arma: gearIniziale(e, 'arma'), armatura: gearIniziale(e, 'armatura') }])),
     };
   }
@@ -6977,16 +6978,21 @@ function creaRegole(DATI) {
     p.gilda = [];
     return true;
   }
-  // Chi arriva è già al passo degli altri: il livello più basso tra John e Jane, il gear e la tempra di quello che si è finito
+  // Chi arriva parte da zero, come John e Jane a inizio gioco: livello 1, skill comprese, il gear di partenza e niente tempra. Il resto si compra e si livella
   function accogliInGilda(p, id) {
-    const livello = livelloEroe(p, id);
-    for (const k of D.personaggi[id].skill) { const n = livelloSkill(p, id, k); if (n > 1) p.livelliSkill[k] = Math.min(n, massimoSkill(livello)); }
-    Object.assign(p.livelli, { [id]: livello });
-    Object.assign(p.esperienza, { [id]: 0 });
-    for (const [pezzo, g] of Object.entries(DATI.gilda.gear)) if (g.per === id) p.gear[pezzo] = g.iniziale ? livelloMassimo(p, pezzo) : 0;
-    p.tempra[id] = forgiaAperta(p) ? D.forgia.livelli.length : 0;
+    p.livelli[id] = 1;
+    p.esperienza[id] = 0;
+    for (const [pezzo, g] of Object.entries(DATI.gilda.gear)) if (g.per === id) p.gear[pezzo] = 0;
+    p.tempra[id] = 0;
     p.equip[id] = { arma: gearIniziale(id, 'arma'), armatura: gearIniziale(id, 'armatura') };
     p.gilda.push(id);
+  }
+  // I progressi senza niente di ciò che la gilda ha comprato e imparato. Chi c'è resta nella lista
+  function daZero(v) {
+    const senza = (o, sua) => o && Object.fromEntries(Object.entries(o).filter(([k]) => !sua(k))), { ripartenza: x } = v;
+    return { ...v, nodi: v.nodi.filter(id => !Object.hasOwn(DATI.gilda.nodi, id)), sovratempra: v.sovratempra.filter(id => !dellaGilda(id)),
+             gear: senza(v.gear, id => Object.hasOwn(DATI.gilda.gear, id)), livelliSkill: senza(v.livelliSkill, id => Object.hasOwn(DATI.gilda.skill, id)),
+             ...Object.fromEntries(['livelli', 'esperienza', 'tempra', 'effetti', 'equip', 'proprie'].map(k => [k, senza(v[k], dellaGilda)])), ripartenza: x && { ...x, energie: senza(x.energie, dellaGilda) } };
   }
   // Come sarebbero i progressi con tutti già comprati: serve a far vedere e provare chi non c'è ancora
   function tuttaLaGilda(p) {
@@ -7007,8 +7013,8 @@ function creaRegole(DATI) {
 
   // --- Livelli ---
   const MATERIALI = ['medaglie', 'pergamene'];
-  // Chi non si è ancora unito arriverà al livello più basso tra John e Jane
-  const livelloEroe = (p, eroe) => (dellaGilda(eroe) ? p.livelli[eroe] ?? Math.min(...idProtagonisti.map(id => p.livelli[id])) : disponibile(p, eroe) ? p.livelli[eroe] : Math.max(p.livelli[eroe], Math.min(...idProtagonisti.map(id => p.livelli[id]))));
+  // Chi non si è ancora unito arriverà al livello più basso tra John e Jane; chi è della gilda parte dal primo
+  const livelloEroe = (p, eroe) => (dellaGilda(eroe) ? p.livelli[eroe] ?? 1 : disponibile(p, eroe) ? p.livelli[eroe] : Math.max(p.livelli[eroe], Math.min(...idProtagonisti.map(id => p.livelli[id]))));
   // Dove porta l'esperienza presa in quella regione: ogni livello si prende la sua soglia. Al livello massimo della regione non se ne accumula
   function conEsperienza({ livello, esperienza }, regione) {
     const { soglie } = G.livelli, massimo = D.regioni[regione].livelloMassimo || 1;
@@ -7019,8 +7025,7 @@ function creaRegole(DATI) {
   const versoLivello = (p, eroe) => (disponibile(p, eroe) && livelloEroe(p, eroe) < massimoEroi(p) ? { adesso: p.esperienza[eroe], soglia: G.livelli.soglie[livelloEroe(p, eroe) - 1] } : null);
   const massimoEroi = p => Math.max(1, ...regioniAperte(p).map(id => D.regioni[id].livelloMassimo || 1));
   const massimoSkill = livello => Math.max(1, Math.floor(livello / G.livelliSkill.ogni));   // con il personaggio a quel livello
-  // Chi arriva dalla gilda ha le skill al passo di John e Jane
-  const livelloSkill = (p, eroe, id) => (dellaGilda(eroe) && !disponibile(p, eroe) ? p.livelliSkill[id] ?? Math.min(...idProtagonisti.flatMap(e => D.personaggi[e].skill).map(k => p.livelliSkill[k] || 1)) : D.personaggi[eroe].skill.includes(id) && p.livelliSkill[id]) || 1;
+  const livelloSkill = (p, eroe, id) => (D.personaggi[eroe].skill.includes(id) && p.livelliSkill[id]) || 1;
   // Il prossimo livello, o null se è l'ultimo che c'è: { livello, costo, blocco }. blocco: null se si può salire, altrimenti 'materiali', 'livello' (va alzato prima il personaggio)
   // o la regione da finire
   const conBlocco = (p, livello, costo, altro) => ({ livello, costo, blocco: altro ?? (Object.entries(costo).some(([k, n]) => p.materiali[k] < n) ? 'materiali' : null) });
@@ -7059,7 +7064,7 @@ function creaRegole(DATI) {
   function statisticheBase(p, eroe) {
     const base = D.personaggi[eroe], tot = { attacco: 0, vita: 0, moltAttacco: 1, moltVita: 1, critico: 0, critDanno: 0, energiaBase: 0, intesaIniziale: 0, curaLuce: 0, curaPiu: 0, scudoMassimo: 0, riflesso: 0, colpiForti: 0, moltConto: 1, piuVelocita: 0, ...senzaArma };
     for (const id of Object.values(p.equip[eroe] || { arma: gearIniziale(eroe, 'arma'), armatura: gearIniziale(eroe, 'armatura') }))
-      for (const [k, v] of Object.entries(effettiGear(id, p.gear[id] ?? livelloMassimo(p, id)))) tot[k] = k.startsWith('molt') ? tot[k] * v : tot[k] + v;
+      for (const [k, v] of Object.entries(effettiGear(id, p.gear[id] || 0))) tot[k] = k.startsWith('molt') ? tot[k] * v : tot[k] + v;
     const piu = stat => 1 + dalNodi(p.nodi, eroe, stat), tempra = { critico: 0, critDanno: 0, ...effettiTempra(p.tempra?.[eroe]) };   // i progressi di prima della forgia non hanno tempra
     return { vita: Math.round((base.vita + tot.vita) * tot.moltVita * piu('vita')), attacco: Math.round((base.attacco + tot.attacco) * tot.moltAttacco * piu('attacco')),
              velocita: Math.round(base.velocita * conArma(tot, 'piuVelocita')), energiaBase: tot.energiaBase, intesaIniziale: tot.intesaIniziale, curaLuce: tot.curaLuce, curaPiu: tot.curaPiu, scudoMassimo: tot.scudoMassimo, riflesso: tot.riflesso, colpiForti: tot.colpiForti, moltConto: tot.moltConto, ...Object.fromEntries(Object.keys(senzaArma).map(k => [k, tot[k]])),
@@ -7289,10 +7294,10 @@ function creaRegole(DATI) {
   const assunti = (p, ids) => ids.length > 0 && new Set(ids).size === ids.length && ids.every(id => !!p.gilda?.includes(id));
   // Con chi si è comprato: tutti, o solo quelli scelti
   const iniziaSeconda = (p, seme, regione, ids = p.gilda || []) => (assunti(p, ids) ? iniziaGilda(p, seme, regione, ids) : null);
-  // Uno scontro solo, per conoscere un personaggio prima di comprarlo: il primo piano dell'ultima regione finita che non ha leggi, con due che fanno reazione con lui. Non dà niente
+  // Uno scontro solo, per conoscere un personaggio prima di comprarlo, con due che fanno reazione con lui. Sono tutti com'è chi arriva, anche se si hanno già. Non dà niente
   function iniziaSaggio(p, seme, id) {
     if (!p.gilda || !nellaGilda(p, id)) return null;
-    return Object.assign(iniziaGilda(tuttaLaGilda(p), seme, idRegioni.findLast(r => p.completate[r] > 0 && !conMete(r) && !conBravura(r) && !D.regioni[r].piani[0].leggi), [id, ...DATI.gilda.prova[id]]), { saggio: id });
+    return Object.assign(iniziaGilda(tuttaLaGilda({ ...daZero(p), gilda: [] }), seme, DATI.gilda.saggio, [id, ...DATI.gilda.prova[id]]), { saggio: id });
   }
   // La sfida del passante: solo John e Jane, piani suoi, buff compresi. Non si salva e non dà niente, tranne Juan
   function iniziaSfida(p, seme) {
@@ -7497,6 +7502,7 @@ function creaRegole(DATI) {
     36: v => v,                               // anche la 37: chi è preso passa tra i nemici
     37: v => ({ ...v, proprie: {}, ripartenza: v.ripartenza && { ...v.ripartenza, proprie: {} } }),   // la 38 fa scegliere la ulti a ogni compagno
     38: v => ({ ...v, corredo: {}, tornati: [] }),   // la 39 aggiunge Casa: che cosa si indossa lì, e chi si è riportato indietro
+    39: v => daZero(v),                       // la 40 fa partire la gilda da zero: chi c'è resta, ma torna com'è appena assunto, senza rimborso
   };
   // Dalla 28 i nemici hanno una difesa, e vita e scudi sono scesi di altrettanto. Il Mirmillone l'aveva già
   const vitaRimasta = tipo => (1 - (D.nemici[tipo].difesa || 0)) / (tipo === 'mirmillone' ? 0.5 : 1);
@@ -7584,6 +7590,7 @@ function creaRegole(DATI) {
       const zero = nuoviProgressi();
       return { ...s, bivio: null, conti: null, dimenticati: [], porta: null, ...Object.fromEntries(['vinti', 'completate', 'ombre', 'scalati'].map(k => [k, { ...zero[k], ...s[k] }])) };
     },
+    39: s => (s.gilda || s.schiera ? null : s),   // la gilda riparte da zero: una run in cui c'era non si riprende
   };
   // Restituisce { progressi, altro, run }, oppure null se il testo è rovinato o di una versione sconosciuta.
   // run è la run in corso, o null se non c'è o non si può riprendere: i progressi restano validi.
@@ -7615,7 +7622,6 @@ function creaRegole(DATI) {
       if (v.gilda !== null) {
         p.gilda = [];
         for (const id of noti(v.gilda, DATI.gilda.personaggi)) { if (!nellaGilda(p, id)) throw new Error('quest non finita'); accogliInGilda(p, id); }
-        for (const id of p.gilda) for (const k of D.personaggi[id].skill) delete p.livelliSkill[k];
       }
       for (const e of [...idStoria, ...(p.gilda || [])]) {
         const { skill } = D.personaggi[e];
@@ -7642,7 +7648,7 @@ function creaRegole(DATI) {
       for (const id of tombe) p.ombre[id] = intero(v.ombre[id] ?? 0);
       for (const [e, id] of Object.entries(v.proprie)) if (Object.hasOwn(D.personaggi, e)) scegliPropria(p, e, id);
       for (const e of Object.keys(p.equip)) for (const slot of Object.keys(p.equip[e])) {
-        const id = v.equip[e][slot];
+        const id = (dellaGilda(e) ? v.equip[e] || p.equip[e] : v.equip[e])[slot];
         if (Object.hasOwn(D.gear, id) && D.gear[id].slot === slot && D.gear[id].per === e) equipaggia(p, id);
       }
       for (const [e, pezzi] of Object.entries(v.corredo)) for (const [slot, id] of Object.entries(pezzi)) if (Object.hasOwn(DATI.gear, id) && D.gear[id].slot === slot && D.gear[id].per === e) p.corredo[e] = { ...p.corredo[e], [slot]: id };
