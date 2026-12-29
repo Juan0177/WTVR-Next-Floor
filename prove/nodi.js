@@ -263,7 +263,9 @@ test('Big Bang: qualunque ulti di John e Jane finisce con un colpo su tutti i ne
 });
 
 test('Big Bang: lo scudo di chi non era il bersaglio torna intero senza bruciare la squadra', () => {
-  const s = R.nuovaRun(1, { ...progressi(), nodi: ['ultiForte'] }, false, 'osservatorio'), [n, altro] = s.nemici;
+  const p = progressi();
+  p.completate.osservatorio = 0;            // con i numeri della zona
+  const s = R.nuovaRun(1, { ...p, nodi: ['ultiForte'] }, false, 'osservatorio'), [n, altro] = s.nemici;
   assert.ok(altro.scudo > 0);
   for (const x of s.nemici) { x.pv = x.pvMax = 1e6; }
   n.scudo = 0;

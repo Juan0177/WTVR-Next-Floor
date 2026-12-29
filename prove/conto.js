@@ -42,6 +42,7 @@ test('in ogni zona ogni danno a un nemico ha un autore, e i conti di tutti fanno
     const p = progressi();
     for (const r of new Set(Object.values(D.personaggi).map(x => x.ruolo))) if (r !== 'protagonista' && r in p) p[r] = null;
     for (const id of coppia) R.scegliRecluta(p, id);
+    p.completate[regione] = 0;                // con i numeri della zona: qui il gear è quello di partenza, e nemici alla sua altezza avrebbero pochi punti vita
     const s = gilda ? R.iniziaGilda(p, seme, regione, Object.keys(D.gilda.personaggi)) : R.iniziaRun(p, seme, false, regione);
     if (!s) continue;
     const v = visti[`${regione} ${gilda}`] ||= { piani: 0, tipi: {}, cure: 0 };

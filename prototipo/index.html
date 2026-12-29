@@ -1603,10 +1603,28 @@ const DATI = {
   },
 
   // Zone già finite: dalla seconda volta i loro nemici seguono la squadra che entra, così una run dal piano 1 si finisce circa 6 volte su 10 con chi gioca attento.
-  // Una zona che non è in questo elenco tiene sempre i numeri suoi. zone: di quanto dividere l'attacco di tutta la squadra e la sua vita media per avere la vita e il danno dei nemici.
+  // Una zona che non è in questo elenco tiene sempre i numeri suoi. vita e danno: di quanto dividere l'attacco di tutta la squadra e la sua vita media per avere la vita e i colpi dei nemici.
+  // Gli altri numeri sono logaritmi, dicono quello che attacco e vita da soli non dicono: 0,1 fa i nemici più forti di circa il 10%, -0,1 più deboli. Li trova prove/simula-adatta.js
   adatta: {
-    zone: { cripta: { vita: 180, danno: 240 }, fucina: { vita: 640, danno: 570 }, arena: { vita: 1140, danno: 600 }, castello: { vita: 3670, danno: 970 }, osservatorio: { vita: 11300, danno: 1490 }, teatro: { vita: 34000, danno: 2200 }, tribunale: { vita: 103000, danno: 3260 }, giardino: { vita: 290000, danno: 4900, gilda: { vita: 660000, danno: 4200 } }, pozzo: { vita: 300000, danno: 5050, gilda: { vita: 680000, danno: 4300 } } },
-    vetro: 0.35,
+    // gilda: gli stessi numeri per la squadra della gilda. sale: quanto cresce ancora con squadre molto più forti della zona. eroi: quanto conta qui ognuno che c'è, oltre a quello che conta ovunque
+    zone: {
+      cripta: { vita: 46.6, danno: 62.2, gilda: { vita: 41.0, danno: 54.6 }, sale: -0.012, eroi: { chierica: -0.02, pietra: 0.03, gladiatrice: -0.02, fuochista: -0.08, assassino: -0.07 } },
+      fucina: { vita: 230, danno: 205, gilda: { vita: 194, danno: 173 }, sale: -0.02, eroi: { chierica: -0.03, pietra: -0.02, gladiatrice: 0.04, assassino: -0.07 } },
+      arena: { vita: 1410, danno: 744, gilda: { vita: 985, danno: 519 }, sale: -0.009, eroi: { chierica: 0.06, pietra: 0.16, gladiatrice: 0.05, assassino: -0.05 } },
+      castello: { vita: 5150, danno: 1360, gilda: { vita: 3080, danno: 814 }, sale: -0.003, eroi: { chierica: 0.04, pietra: 0.21, gladiatrice: 0.16, fuochista: 0.11, assassino: 0.08 } },
+      osservatorio: { vita: 12900, danno: 1710, gilda: { vita: 13500, danno: 1790 }, sale: -0.043, eroi: { chierica: 0.12, pietra: -0.08, gladiatrice: -0.13, fuochista: -0.16, assassino: -0.06 } },
+      teatro: { vita: 88800, danno: 5750, gilda: { vita: 55500, danno: 3590 }, sale: -0.045, eroi: { chierica: 0.08, pietra: -0.1, gladiatrice: 0.02, fuochista: 0.11, assassino: 0.09 } },
+      tribunale: { vita: 179000, danno: 5660, gilda: { vita: 162000, danno: 5120 }, sale: -0.013, eroi: { chierica: -0.07, pietra: 0.07, gladiatrice: 0.06, assassino: -0.07 } },
+      giardino: { vita: 809000, danno: 13700, gilda: { vita: 2010000, danno: 12800 }, sale: -0.036, eroi: { chierica: 0.02, gladiatrice: -0.11, fuochista: 0.08 } },
+      pozzo: { vita: 1740000, danno: 29200, gilda: { vita: 4290000, danno: 27100 }, sale: -0.021, eroi: { chierica: -0.04, pietra: -0.15, gladiatrice: -0.07, fuochista: 0.07, assassino: 0.18 } },
+    },
+    vetro: 0.35,   // quanto conta l'attacco in più delle armi che tolgono vita, come per le ombre del cimitero
+    // tanti: per quanti sono, rispetto a quattro. nodi: con lo skill tree tutto comprato. livello: per ogni livello medio. eroi e tratti: per ognuno che c'è e per ognuno sveglio
+    pesi: {
+      storia: { tanti: 0.41, nodi: 0.98, livello: 0, eroi: { chierica: 0.16, pietra: 0.11, fuochista: 0.16, assassino: 0.03 },
+        tratti: { albaNera: 0.06, braceViva: 0.02, caldoBuono: 0.02, copreDuro: -0.08, eco: 0.03, filoTeso: 0.04, malocchio: 0.1, nessunoSolo: 0.14, occhioFalco: 0.05, parolaData: -0.07, pattoSangue: 0.02, primoPasso: 0.26, seteBattaglia: 0.05, spalleMuro: -0.08 } },
+      gilda: { tanti: 0.62, nodi: 0.58, livello: -0.004, eroi: { juan: 0.49, vera: 0.18 } },
+    },
   },
 
   // per: chi lo può usare. iniziale: si possiede già al livello 0, senza bonus.
@@ -4549,7 +4567,10 @@ function creaRegole(DATI) {
   // Una zona già finita segue la squadra: di quanto moltiplicare vita e danno dei suoi nemici
   const siAdatta = (p, regione) => p.completate[regione] > 0 && !!D.adatta.zone[regione];
   function misuraZona(s, p) {
-    const { colpi, vita } = quantoVale(s, p, D.adatta.vetro), zona = D.adatta.zone[s.regione], metro = (s.gilda && zona.gilda) || zona, piu = Math.exp(zona.piu || 0);
+    const { colpi, vita } = quantoVale(s, p, D.adatta.vetro), zona = D.adatta.zone[s.regione], metro = (s.gilda && zona.gilda) || zona, pesi = D.adatta.pesi[s.gilda ? 'gilda' : 'storia'];
+    const somma = (pesi, ids) => ids.reduce((t, id) => t + (pesi?.[id] || 0), 0), chi = s.eroi.map(e => e.id);
+    const piu = Math.exp(pesi.tanti * Math.log(chi.length / G.partyMassimo) + pesi.nodi * parteNodi(s) + pesi.livello * s.eroi.reduce((t, e) => t + e.livello, 0) / chi.length
+      + somma(pesi.eroi, chi) + somma(zona.eroi, chi) + somma(pesi.tratti, s.tratti.filter(id => chi.includes(D.tratti[id].per))) + zona.sale * Math.log(colpi / metro.vita) + (zona.piu || 0));
     return { vita: colpi / metro.vita * piu, danno: vita / metro.danno * piu };
   }
   function misuraProva(s, p) {

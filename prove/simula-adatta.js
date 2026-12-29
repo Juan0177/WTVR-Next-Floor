@@ -1,6 +1,7 @@
 // Bilanciamento delle zone già finite, che seguono la squadra: node prove/simula-adatta.js [run per caso, predefinito 200] [zone separate da virgole, o tutte] [giocatori] [casi a caso per zona, predefinito 8]
 // Ogni caso è una squadra a caso con progressi a caso, da chi ha appena finito quella zona a chi le ha finite tutte: livelli, gear, tempra, nodi, tratti, compagni, squadra della gilda.
 // Le percentuali sono run finite dal piano 1 al boss: con "attento", che sbaglia una mossa su quattro, devono restare vicine a 60.
+// Al posto del numero di casi si può scrivere tutto: ogni combinazione di compagni, con tutto comprato, per chi ha appena finito quella zona e per chi le ha finite tutte, e la gilda, cresciuta e appena assunta.
 // tara: node prove/simula-adatta.js tara [casi per zona] [zone] [file] cerca, per ogni caso, di quanto servirebbe moltiplicare i nemici per arrivare a 60, e lo scrive nel file.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
 const { DATI, SEGUE, GIOCATORI, creaRegole, para, truccatore } = require('./simula');
@@ -40,6 +41,23 @@ function casoCaso(zona) {
   const ids = chi === 'gilda' ? [...p.gilda].sort(() => r() - 0.5).slice(0, r() < 0.6 ? 6 : 3 + Math.floor(r() * 3)) : null;
   return { zona, fino: ZONE[fino], cura, chi, p, ids };
 }
+// Ogni combinazione di compagni che riempie la squadra, con tutto comprato e il gear normale
+const gruppi = (l, n) => (n === 0 ? [[]] : l.length < n ? [] : [...gruppi(l.slice(1), n - 1).map(x => [l[0], ...x]), ...gruppi(l.slice(1), n)]);
+function tuttoComprato(zona, fino, compagni, cresciuta) {
+  const p = progressi(ZONE.indexOf(fino), 1, 'storia', cresciuta);
+  for (const id of [...p.reclute]) R.lasciaRecluta(p, id);
+  if (!compagni) return gruppi(p.reclute, Math.min(p.reclute.length, R.postiCompagni(p)));
+  for (const id of compagni) R.scegliRecluta(p, id);
+  for (const id of Object.keys(p.equip)) for (const g of Object.keys(D.gear)) if (D.gear[g].per === id && D.gear[g].iniziale) R.equipaggia(p, g);
+  p.proprie = {};
+  return { zona, fino, cura: 1, chi: 'storia', p, ids: null };
+}
+const tuttiCompleti = zona => [...new Set([zona, ZONE.at(-1)])].flatMap(fino => [...tuttoComprato(zona, fino).map(compagni => ({ zona, fino, compagni })), ...(R.conMete(zona) || fino === zona ? [] : [{ zona, fino, gilda: 1 }, { zona, fino, gilda: 0 }])]);
+function completo({ zona, fino, compagni, gilda }) {
+  const c = tuttoComprato(zona, fino, compagni || [], gilda);
+  return gilda !== undefined ? { ...c, chi: 'gilda', ids: [...c.p.gilda] } : c;
+}
+const quale = l => (l.fino ? completo(l) : casoCaso(l.zona));
 const entra = ({ zona, p, ids }) => { const q = JSON.parse(JSON.stringify(p)), seme = Math.floor(r() * 2 ** 31); return ids ? R.iniziaSeconda(q, seme, zona, ids) : R.iniziaRun(q, seme, false, zona); };
 
 const caso = {
@@ -93,8 +111,8 @@ function segni(s) {
   const di = q => ({ gilda: !!q.gilda, chi: q.eroi.map(e => e.id), nodi: R.parteNodi(q), tratti: q.tratti.filter(id => q.eroi.some(e => e.id === D.tratti[id].per)).length / (3 * q.eroi.length), livello: q.eroi.reduce((t, e) => t + e.livello, 0) / q.eroi.length, adatta: q.adatta, vita: q.eroi.reduce((t, e) => t + e.pvMax, 0) / q.eroi.length });
   return s.schiera ? [di(s), di(s.schiera.altra)] : [di(s)];
 }
-function tara({ zona, n = 120 }) {
-  const c = casoCaso(zona), Z = DATI.adatta.zone[zona], prima = Z.piu || 0, punti = [];
+function tara({ zona, n = 120, ...resto }) {
+  const c = quale({ zona, ...resto }), Z = DATI.adatta.zone[zona], prima = Z.piu || 0, punti = [];
   Z.piu = 0;
   const squadre = segni(entra(c)), prova = x => { Z.piu = x; const s = gioca(entra(c), 'attento'), v = s.fase === 'vittoria' ? 1 : 0; punti.push({ x, v, round: R.roundTotali(s) }); return v; };
   let basso = -1.5, alto = 3.5;
@@ -104,17 +122,17 @@ function tara({ zona, n = 120 }) {
   const { x60, b } = logistica(punti), finite = punti.filter(q => q.v && Math.abs(q.x - x60) < 0.3), round = finite.reduce((t, q) => t + q.round, 0) / finite.length;
   return { zona, fino: c.fino, cura: c.cura, tipo: c.chi, x60, b, round, squadre, p: c.p, ids: c.ids };
 }
-function misura({ zona, n, nomi }) {
-  const c = casoCaso(zona), [s, altra] = segni(entra(c));
-  return { zona, fino: c.fino, cura: c.cura, tipo: c.chi, chi: s.chi, due: !!altra, adatta: s.adatta, esiti: nomi.map(nome => vinte(c, nome, n)) };
+function misura({ zona, n, nomi, ...resto }) {
+  const c = quale({ zona, ...resto }), [s, altra] = segni(entra(c));
+  return { zona, fino: c.fino, cura: c.cura, tipo: resto.gilda === 0 ? 'nuova' : c.chi, chi: s.chi, due: !!altra, adatta: s.adatta, esiti: nomi.map(nome => vinte(c, nome, n)) };
 }
 
 module.exports = { progressi, casoCaso, entra, gioca };
 if (!isMainThread && workerData?.adatta) parentPort.on('message', l => parentPort.postMessage(l.tara ? tara(l) : misura(l)));
 else if (require.main === module) {
   const [primo, ...resto] = process.argv.slice(2), conTara = primo === 'tara', tutte = x => (x && x !== 'tutte' ? x.split(',') : ZONE.filter(id => DATI.adatta.zone[id]));
-  const n = conTara ? 120 : Number(primo) || 200, zone = tutte(resto[conTara ? 1 : 0]), quanti = Number(resto[conTara ? 0 : 2]) || 8, nomi = (!conTara && resto[1]?.split(',')) || ['attento'], file = resto[2], esiti = [];
-  const lavori = zone.flatMap(zona => Array.from({ length: quanti }, () => ({ zona, n, nomi, tara: conTara })));
+  const n = conTara ? 120 : Number(primo) || 200, zone = tutte(resto[conTara ? 1 : 0]), quanti = resto[conTara ? 0 : 2], nomi = (!conTara && resto[1]?.split(',')) || ['attento'], file = resto[2], esiti = [];
+  const lavori = zone.flatMap(zona => (quanti === 'tutto' ? tuttiCompleti(zona) : Array.from({ length: Number(quanti) || 8 }, () => ({ zona }))).map(c => ({ ...c, n, nomi, tara: conTara })));
   const pc = x => (Math.round(x * 100) + '%').padStart(5);
   let prossimo = 0, vivi = 0;
   const fine = () => {
@@ -122,7 +140,7 @@ else if (require.main === module) {
     console.log('zona         finite fino a  comprato  ' + nomi.map(x => x.padStart(8)).join('') + '  squadra');
     for (const zona of zone) {
       const suoi = esiti.filter(e => e.zona === zona).sort((a, b) => ZONE.indexOf(a.fino) - ZONE.indexOf(b.fino)), medie = nomi.map((_, i) => suoi.map(e => e.esiti[i]));
-      for (const e of suoi) console.log(zona.padEnd(13) + e.fino.padEnd(15) + pc(e.cura) + '     ' + e.esiti.map(x => pc(x).padStart(8)).join('') + '  ' + (e.due ? 'due squadre: ' : e.tipo === 'gilda' ? 'gilda: ' : '') + e.chi.join(' '));
+      for (const e of suoi) console.log(zona.padEnd(13) + e.fino.padEnd(15) + pc(e.cura) + '     ' + e.esiti.map(x => pc(x).padStart(8)).join('') + '  ' + (e.due ? 'due squadre: ' : e.tipo === 'gilda' ? 'gilda: ' : e.tipo === 'nuova' ? 'gilda appena assunta: ' : '') + e.chi.join(' '));
       console.log(`${zona}: in media ${medie.map((l, i) => { const m = l.reduce((a, b) => a + b, 0) / l.length; return `${nomi[i]} ${pc(m).trim()} (da ${pc(Math.min(...l)).trim()} a ${pc(Math.max(...l)).trim()}, scarto ${pc(Math.sqrt(l.reduce((t, x) => t + (x - m) ** 2, 0) / l.length)).trim()})`; }).join(', ')}\n`);
     }
   };
