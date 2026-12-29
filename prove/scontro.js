@@ -3,8 +3,8 @@ const test = require('node:test'), assert = require('node:assert/strict'), fs = 
 const { ASPETTO, TESTI, R, Partita } = require('./schermata'), leggi = f => fs.readFileSync(path.join(__dirname, '../grafica', f), 'utf8');
 const D = R.dati, LINGUE = Object.keys(TESTI), avanza = new Map(JSON.parse(leggi('lib/carattere.json'))), mossaDi = id => D.skill[id] || D.ulti[id];
 const larga = testo => [...testo].reduce((t, l) => t + (avanza.get(l.charCodeAt(0)) || 0), 0), niente = () => {};
-const { Pannello, Legenda, Stati, postiScontro, ETICHETTE, TASTI_SCONTRO, SEGNI_SCHEDA, POSTI, Totale } = new Function('ASPETTO', 'DATI', 'D', 'R', 'TESTI', 'mossaDi', 'segno', 'Controller', 'document', 'aspettoDi', 'Effetti', 'Phaser',
-  ['mattoni.js', 'stati.js', 'glossario.js', 'legenda.js'].map(leggi).join('\n') + require('./pannello') + '; return { Pannello, Legenda, Stati, postiScontro, ETICHETTE, TASTI_SCONTRO, SEGNI_SCHEDA, POSTI, Totale };')(
+const { Pannello, Legenda, Stati, postiScontro, ETICHETTE, TASTI_SCONTRO, SEGNI_SCHEDA, POSTI, Totale, Glossario } = new Function('ASPETTO', 'DATI', 'D', 'R', 'TESTI', 'mossaDi', 'segno', 'Controller', 'document', 'aspettoDi', 'Effetti', 'Phaser',
+  ['mattoni.js', 'stati.js', 'glossario.js', 'legenda.js'].map(leggi).join('\n') + require('./pannello') + '; return { Pannello, Legenda, Stati, postiScontro, ETICHETTE, TASTI_SCONTRO, SEGNI_SCHEDA, POSTI, Totale, Glossario };')(
   ASPETTO, D, D, R, TESTI, mossaDi, n => (n > 0 ? '+' : '') + n, { modo: null }, { fullscreenEnabled: true }, id => ASPETTO.unita[id], { fai: niente, tocco: f => f() }, { TintModes: { FILL: 1 } });
 const MISURE = [[640, 360], [851, 424], [1276, 636], [1440, 760], [360, 640], [360, 653], [412, 915], [1080, 1080]];
 const formato = (l, a) => ASPETTO.formati[a > l ? 'verticale' : 'orizzontale'].disponi(l, a);
@@ -352,5 +352,64 @@ test('sulla barra un milione è ben più largo di centomila, ed è centrato', ()
     const [cento, uno, tanti] = [100000, 1000000, 99999999].map(misura);
     assert.equal(cento.t.replace(/\D/, ''), '100000'); assert.ok(uno.a - uno.da >= cento.a - cento.da + 8);
     for (const m of [cento, uno, tanti]) { assert.ok(Math.abs(m.da + m.a) <= 2 && m.a - m.da <= 74, JSON.stringify(m)); for (let i = 1; i < m.q.length; i++) assert.ok(m.q[i][0] >= m.q[i - 1][1]); }
+  }
+});
+
+// --- Energia e ulti si spiegano per il personaggio di cui si legge ---
+const TUTTI = Object.keys(D.personaggi), diChi = (id, u) => (D.ulti[u].di ? id : 'coppia');
+test('toccando "energia" si legge la ulti giusta: il suo nome, quanta ne serve e i suoi numeri, per ogni personaggio', () => {
+  for (const lingua of LINGUE) for (const id of TUTTI) for (const inScontro of [true, false]) {
+    const gilda = R.dellaGilda(id), { p, stato } = scontro({ lingua, gilda, regione: 'arena', ...(!gilda && !['lui', 'lei'].includes(id) && { squadra: ['lui', 'lei', id] }) });
+    if (!inScontro) p.stato = null;
+    const u = R.ultiScelta(stato.eroi.find(e => e.id === id)) || stato.ulti, caso = `${lingua} ${id}`;
+    for (const voce of ['energia', 'ulti']) {
+      const { testo } = Glossario.spiega(`${voce}@${id}`, p), v = R.valoriEnergia(stato, u);
+      assert.doesNotMatch(testo, /undefined|NaN|\{\w+\}|null/, `${caso}: ${testo}`);
+      assert.ok(testo.includes(p.nomeMossa(u)) && testo.includes(String(v.serve)), `${caso}: ${testo}`);
+      assert.ok(testo.includes(p.nomeEroe(id)), `${caso}: ${testo}`);
+      if (diChi(id, u) !== 'coppia') assert.ok(!testo.includes(p.nomeEroe('lui')) && !testo.includes(TESTI[lingua].ulti[stato.ulti].nome), `${caso} parla di John e Jane: ${testo}`);
+      for (const n of [v.skill, v.colpo, v.mira, v.tanta, v.massimo].filter(Boolean)) assert.ok(testo.includes(String(n)), `${caso}: manca ${n}`);
+    }
+  }
+});
+test('i numeri spiegati sono quelli che le mosse danno davvero', () => {
+  let provate = 0;
+  for (const id of ['lui', 'lei', 'pietra', 'chierica', 'juan', 'vera']) {
+    const gilda = R.dellaGilda(id), { stato } = scontro({ gilda, regione: 'arena', ...(!gilda && !['lui', 'lei'].includes(id) && { squadra: ['lui', 'lei', id] }) });
+    for (const mossa of D.personaggi[id].skill) {
+      const s = structuredClone(stato), k = D.skill[mossa], coppia = ['lui', 'lei'].includes(id);
+      Object.assign(s, { attore: id, energia: 0, punti: 5, buff: [], nodi: s.nodi.filter(n => !D.nodi[n].energia) });
+      for (const n of s.nemici) Object.assign(n, { marchiato: 0, sbilanciato: 0, pv: 1e6, pvMax: 1e6 });
+      const e = s.eroi.find(x => x.id === id), v = R.valoriEnergia(s, coppia ? s.ulti : R.ultiScelta(e));
+      e.energia = 0; e.votiva = 0;
+      if (R.blocco(s, mossa)) continue;
+      const su = R.bersagliValidi(s, mossa)[0], ev = R.esegui(s, mossa, su?.id);
+      assert.ok(ev, mossa);
+      const prima = v.come === 'mira' ? (k.carica ? v.tanta : v.mira) : k.guadagno ? (coppia ? v.base[id] : v.base) : v.skill;
+      assert.equal(coppia ? s.energia : s.eroi.find(x => x.id === id).energia, prima, `${id} ${mossa}`);
+      provate++;
+    }
+  }
+  assert.ok(provate >= 15, `solo ${provate} mosse provate`);
+});
+test('nello scontro ogni messaggio parla di chi si sta leggendo: la ulti toccata, anche fuori dal suo turno, o chi è di turno', () => {
+  const { p, P, stato } = scontro({ lingua: 'en', regione: 'arena', squadra: ['lui', 'lei', 'pietra', 'assassino'] }), ids = [];
+  P.sottolinea = (x, y, parole) => ids.push(...parole.map(w => w.id));
+  for (const id of ['pietra', 'assassino']) {
+    const u = R.ultiScelta(stato.eroi.find(e => e.id === id));
+    stato.eroi.find(e => e.id === id).energia = 0;
+    ids.length = 0; p.scelta = p.anteprima = p.lettura = null;
+    p.toccaPropria(u);
+    P.disegnaMessaggio();
+    assert.ok(ids.includes(`energia@${u}`), `${u}: ${ids}`);
+  }
+});
+test('la spiegazione di energia e ulti ci sta sullo schermo più piccolo', () => {
+  for (const lingua of LINGUE) for (const [l, a] of MISURE) for (const u of Object.keys(D.ulti).filter(u => D.ulti[u].energia !== 0)) {
+    const gilda = D.ulti[u].di && R.dellaGilda(D.ulti[u].di), { p, P, F } = scontro({ lingua, l, a, gilda, regione: 'arena' });
+    for (const voce of ['energia', 'ulti']) {
+      const { testo } = Glossario.spiega(`${voce}@${u}`, p), largo = Math.min(F.largo - 32, testo.length > 420 && F.largo > F.alto ? 430 : 330), alto = P.aCapo(testo, largo - 28).length * 15 + 56;
+      assert.ok(alto <= F.scena - 4, `${lingua} ${l}x${a} ${voce} ${u}: ${alto} su ${F.scena}`);
+    }
   }
 });

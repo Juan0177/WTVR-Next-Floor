@@ -249,7 +249,7 @@ Object.assign(Schermate.prototype, {
   },
   dettaglioInsieme(c, k, { x, y, l, a }) {
     const { partita: p } = this, C = ASPETTO.colori, basso = l > a, righe = [], nome = this.nomeCombinazione(k), scrivi = (frase, colore) => {
-      const { testo, ids } = Glossario.segna(frase, p.lingua, { mosse: true, tranne: nome, visti: c.visti });
+      const { testo, ids } = Glossario.segna(frase, p.lingua, { mosse: true, tranne: nome, visti: c.visti, chi: D.ulti[k.id] ? k.id : null });
       for (const r of c.aCapo(testo, l)) { const { pulita, parole } = Glossario.leggi(r, ids); righe.push([pulita, colore, parole]); }
     };
     // In cima tutti quelli che la fanno, con il nome: spento chi non è in squadra

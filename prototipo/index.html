@@ -4369,6 +4369,21 @@ function creaRegole(DATI) {
     const k = D.ulti[ultiScelta(eroe)], danno = k.conto && contoDi(eroe, nodi);
     return k.conto ? { parte: Math.min(1, danno / (k.tetto * forzaConto(eroe))), danno, minimo: k.minimo / k.tetto } : k.massimo ? { parte: eroe.energia / k.massimo, danno: eroe.energia, minimo: k.energia / k.massimo } : { parte: Math.min(1, eroe.energia / k.energia) };
   }
+  // Per l'interfaccia: come si carica quella ulti, con i numeri di chi c'è in s. come: 'coppia' (John e Jane), 'sua' (attacchi, skill e colpi subiti), 'conto' (vita persa dalla squadra), 'mira' (nemici presi di mira)
+  function valoriEnergia(s, id) {
+    const u = D.ulti[id].torna ?? id, k = D.ulti[u], { di, mira } = k, serve = k.energia, P = G.energiaPropria;
+    if (!di) {
+      const conta = n => Math.round(n * (k.carica ?? 1)), base = Object.fromEntries(coppia(s).map(e => [e.id, conta(G.energiaBase + e.energiaBase)]));
+      return { come: 'coppia', ulti: u, serve, base, skill: conta(G.energiaSkill), colpo: conta(G.energiaColpoSubito), combo: conta(G.energiaCombo), ferite: Math.round((k.ferite || 0) * 100) };
+    }
+    const votiva = Math.round((unita(s, di).votiva || 0) * 100);
+    if (k.conto) return { come: 'conto', ulti: u, serve: Math.ceil(k.minimo / perPunto(s.nodi)), massimo: contoAperto(s.nodi) ? 0 : energiaPropriaMassima(s.nodi, u), votiva };
+    if (mira) {
+      const forti = D.personaggi[di].skill.filter(x => D.skill[x].carica);
+      return { come: 'mira', ulti: u, serve, massimo: k.massimo || 0, mira, forti, tanta: mira + Math.max(0, ...forti.map(x => D.skill[x].carica)), votiva };
+    }
+    return { come: 'sua', ulti: u, serve, base: P.base, skill: P.skill, colpo: P.colpo, votiva };
+  }
   const ultiCondivise = Object.keys(D.ulti).filter(id => !D.ulti[id].di && !D.ulti[id].torna);   // quelle di John e Jane tra cui si sceglie: la prima c'è da subito
   const ultiPortata = s => D.ulti[s.ulti].torna ?? s.ulti;   // quella scelta prima della run, anche mentre al suo posto c'è quella che la segue
   // Tempra votiva: quanta energia in più guadagna adesso, in parte (0,5 vuol dire +50%). eroi: tutta la squadra, anche chi è a terra
@@ -8720,7 +8735,7 @@ function creaRegole(DATI) {
            iniziaGilda, dellaGilda, gildaAperta, costruisciGilda, arruola, iniziaSeconda, iniziaSaggio, tuttaLaGilda, dati: D, colpitiCon, reazioniPreviste, valoriReazione,
            regioneOndate, iniziaOndate, bottino, aumentoOndata, minibossOndata, inFondo, rilancioOndata, parteNodi, siAdatta, valoriDi, rilancia, esciOndate, iniziaRun, scegliGuida, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, qualeTesto, valoriNodo, unici, uniciDi, uniciPresi,
            fila, pianiDi, pianiRun, pianoAttuale, difesa, intervallo, suUno, radunati, passante, nellaGilda, prezzoGilda, iniziaSfida, mete, stagioneDi, scambiaMete, entraMeta, conMete, mancaGilda, tutti, tocca, monetaDi, desidera, bloccoDesiderio, desiderioAutomatico, chiPaga, resaDesiderio: resa, conDebiti, regioneAperta, regioniAperte, regioniProssime,
-           nuovaRun, primoGiro, stradeAperte, scegliStrada, oroTrovato, categoriaDi, aiutati, siCombinano, combinati, riposa, potenziabili, intesaMassima, avanza: conScotta(avanza), conta, risolviParata: conScotta(risolviParata), caricaPropria, posizioneParata, esitoParata, parataAutomatica, valoriParata, parante, esegui: conScotta(esegui), lanciaUlti: conScotta(lanciaUlti), bloccoUlti, ultiDi, ultiScelta, ultiInsieme, ultiInDue, inDuePer, inDueAperta, costoPropria, energiaMassima, autoriDi, runInDue, ultiPer, ultiAperteDi, propriaDi, scegliPropria, ultiAperte, scegliUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, barraTurni, intenzione, blocco,
+           nuovaRun, primoGiro, stradeAperte, scegliStrada, oroTrovato, categoriaDi, aiutati, siCombinano, combinati, riposa, potenziabili, intesaMassima, avanza: conScotta(avanza), conta, risolviParata: conScotta(risolviParata), caricaPropria, valoriEnergia, posizioneParata, esitoParata, parataAutomatica, valoriParata, parante, esegui: conScotta(esegui), lanciaUlti: conScotta(lanciaUlti), bloccoUlti, ultiDi, ultiScelta, ultiInsieme, ultiInDue, inDuePer, inDueAperta, costoPropria, energiaMassima, autoriDi, runInDue, ultiPer, ultiAperteDi, propriaDi, scegliPropria, ultiAperte, scegliUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, barraTurni, intenzione, blocco,
            gruppo,
            restituisceOra: n => !!rendeOra(n), coperte, vitaNascosta, giraCarta, cartaAutomatica, ritornoPrevisto, bersagliValidi, colpisceTutti, dannoPrevisto, spostamentiPrevisti, rimbalzo, riverberoPrevisto, rovente, puntiMassimi, conPubblico, annoia, round, furia, roundTotali,
            valoriSkill, valoriPassiva, valoriUlti, valoriBuff, fuocoDanno, valoriBraci, braciDopo, dannoBraci, dannoBruciando, unita, vivi };
