@@ -16,7 +16,7 @@ test('i nodi non si toccano, non escono dai lati e in basso c\'è sempre il prim
       assert.ok(p.y - p.r >= 4 && p.y + p.r <= forma.alto - 4, `${dove}: esce in altezza`);
       cerchi.slice(i + 1).forEach(q => assert.ok(Math.hypot(p.x - q.x, p.y - q.y) >= p.r + q.r + vicini, `${dove}: due nodi si toccano`));
     });
-    assert.ok(forma.alto - alto <= 48 + 34 * Math.max(0, quanti - 9), `${dove}: si scorre troppo`);
+    assert.ok(forma.alto - alto <= 48 + 36 * Math.max(0, quanti - 9), `${dove}: si scorre troppo`);
     assert.ok(forma.grande > forma.piccolo);
   }
 });

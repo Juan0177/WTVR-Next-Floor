@@ -20,7 +20,7 @@ TESTI.en.grafica = {
   zona: {
     regole: {
       fucina: 'Machines heat up and hit harder every turn.', arena: 'The crowd helps whoever puts on a show.', castello: 'Only critical hits break the enemies\' glass.',
-      osservatorio: 'Each shield must fall to a single move.', teatro: 'Greasepaint drains health every turn. Poses strike back.', tribunale: 'Each round a law forbids one kind of move.', giardino: 'Two halves, two teams: pick who fights where.', ondate: 'Triple or nothing: stronger waves, no buffs. If you fall, you lose the loot.',
+      osservatorio: 'Each shield must fall to a single move.', teatro: 'Greasepaint drains health every turn. Poses strike back.', tribunale: 'Each round a law forbids one kind of move.', giardino: 'Two halves, two teams: pick who fights where.', pozzo: 'Two halves, one coin a round: the other team pays.', ondate: 'Triple or nothing: stronger waves, no buffs. If you fall, you lose the loot.',
     },
     regoleTitolo: 'How it works', chiudi: 'Close', piano: 'Floor {piano}', buff: 'Buffs: {numero}', senzaBuff: 'No buffs',
     drop: 'Boss drops', dropNessuno: 'None found yet.', dropManca: '1 still to find.', dropMancano: '{numero} still to find.', dropTutti: 'You have them all: now the boss leaves {oro} gold.',
@@ -44,7 +44,7 @@ TESTI.en.grafica = {
     premi: 'Press a button...', ripristina: 'Reset buttons', numero: 'Button {numero}',
     collegato: 'Controller connected. To change its buttons: open the menu ({menu}), then Controller.', scollegato: 'Controller disconnected.',
     serveTocco: 'Your browser only allows this with a click, a tap or a key.', chiudi: '{tasto} to close',
-    azioni: { conferma: 'Confirm, talk, parry', annulla: 'Back, cancel', ulti: 'Fight: next ultimate', spiega: 'Explain underlined words', prima: 'Previous tab', dopo: 'Next tab', veloce: 'Double speed, zone below, zoom out', auto: 'Auto, zone above, zoom in', legenda: 'Fight: legend', menu: 'Menu, skip scene', buff: 'Fight: buffs taken', su: 'Up', giu: 'Down', sinistra: 'Left', destra: 'Right' },
+    azioni: { conferma: 'Confirm, talk, parry', annulla: 'Back, cancel', ulti: 'Fight: next ultimate', spiega: 'Explain underlined words', prima: 'Previous tab', dopo: 'Next tab', veloce: 'Double speed, zone below, zoom out', auto: 'Auto, zone above, zoom in', legenda: 'Fight: legend', menu: 'Menu, skip scene', buff: 'Fight: buffs taken', desiderio: 'Fight: coin in the well', su: 'Up', giu: 'Down', sinistra: 'Left', destra: 'Right' },
     tasti: {
       croce: ['D-pad up', 'D-pad down', 'D-pad left', 'D-pad right'],
       xbox: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'Left stick click', 'Right stick click'],
@@ -125,6 +125,9 @@ TESTI.en.grafica = {
       impeto: ['Momentum', 'more damage, a bit less each time.'],
       sfidato: ['Challenged', 'the boss only strikes this one.'],
       votiva: ['Votive Temper', 'bonus energy, in percent.'],
+      lento: ['Slowed', 'waits {percentoLento}% longer. Number: turns.'],
+      scotta: ['Scorched', 'attacking hurts. Number: turns.'],
+      trafitto: ['In the line', 'damage from hits that go through.'],
     },
     scena: {
       scudo: ['Shield', 'the blue bar, lost before health.'],
@@ -178,6 +181,24 @@ TESTI.en.grafica = {
     reati: { nome: 'Offenses', parole: ['offenses', 'offense'], testo: 'Up to {massimoReati} each, until the end of the fight. The enemies of the Courthouse hold them against you: some of their blows get worse with each offense, others go for whoever has the most.' },
     assolto: { nome: 'Acquitted', parole: ['acquitted', 'Acquitted'], testo: 'It comes after {serieAssolta} rounds in a row with no broken laws. The next attack of each of you deals +{percentoAssolto}% damage. Then the count starts again.' },
     clausole: { nome: 'Clauses', parole: ['Clauses', 'clauses'], testo: 'Harder terms you can accept before a run, once the Courthouse is behind you. They count only in the tower, in regions you have already finished, and each one adds gold.' },
+    desiderio: { nome: 'Wish', parole: ['coin in the well'], testo: 'In the Well, once per round, you can drop a coin and pick: skill points, healing or energy. Somebody else gets the bill: each wish leaves the other team with a debt.' },
+    debito: { nome: 'Debt', parole: ['debts', 'debt'], testo: 'Each debt gives the enemies +{percentoDebito}% attack in the next half of the team that owes it. Then it\'s settled. A team can have up to {massimoDebiti}. Against the last health bar of the boss there is nobody left to owe it: you pay on the spot.' },
+    perfora: { nome: 'Goes through the line', parole: ['goes through the line'], testo: 'The hit passes its target and carries on to whoever stands behind, in the order your line is standing. Each one takes {percentoPerfora}% of what the one before took. Those in front of the target are safe. If {assassino} parries it, it stops there: everyone behind is saved.' },
+    lento: { nome: 'Slowed', parole: ['Slowed', 'slowed', 'slows'], testo: 'Waits {percentoLento}% longer between turns. The number is how many of their turns it lasts. Any healing removes it.' },
+    scotta: { nome: 'Scorched', parole: ['Scorched', 'scorched', 'scorches'], testo: 'Whoever attacks while scorched loses {percentoScotta}% of the damage they dealt, up to {massimoScotta}% of their max health. It never knocks anyone out. The number is how many of their turns it lasts. Any healing removes it.' },
+  },
+  // Il Pozzo: la moneta e i debiti, i colpi che attraversano, chi rallenta e chi scotta
+  pozzo: {
+    tasto: 'Wish', storia: 'Story', gilda: 'Guild', paga: 'pays', subito: 'paid at once',
+    titolo: 'What do you wish for?', testo: 'One coin in the well per round. The debt goes to: {squadra}. In their next half, enemies get +{percento}% attack per debt.', testoSubito: 'There is nobody left to owe it to: this debt is yours, right now. Enemies get +{percento}% attack per debt.',
+    pagate: 'You are paying now: enemies +{percento}% attack', nemici: 'enemies +{percento}% attack', ora: '{chi} {prima} → {dopo}', insieme: 'You two', libera: 'Free again: {chi}', adesso: 'Not right now.',
+    auto: 'In Auto the coins drop by themselves: only for healing, when the team is in bad shape.', prenotata: 'Coin ready: you will pick the wish as soon as it is your turn.', ripensata: 'Coin back in your pocket.',
+    cade: 'A coin drops into the well. The debt goes to: {squadra}.', cadeSubito: 'A coin drops into the well. The bill comes at once.', cadeGratis: 'A coin drops into the well. This time nobody pays.', conto: 'The well presents the bill: enemies +{percento}% attack.',
+    attraversa: 'goes through', passa: '{chi} uses {mossa}: it goes through {bersagli}', salva: 'saves {numero}', lento: 'slows, turns: {turni}', scotta: 'scorches, turns: {turni}', brucia: 'scorched −{danno}',
+    presoLento: 'Slowed', presoScotta: 'Scorched', turni: '{chi}: {stato}, turns: {turni}.', bruciato: '{chi} attacks and gets scorched.', via: 'Healing sets {chi} free.', libero: 'Free',
+    testoMeta: 'Fears: takes more damage. Resists: takes less. Touch a half to swap the teams.',
+    titoloBarre: 'Floor {piano}, four health bars', testoBarre: 'The teams take turns, one health bar each. Touch a bar to swap the teams.', poiBarre: 'Bars emptied: {numero} of {totale}. Now it\'s the turn of: {squadra}.', barra: 'Bar {numero}',
+    segni: { perfora: 'goes through the line', lento: 'slows', scotta: 'scorches' },
   },
   cose: {
     aiuto: 'How to play', avviso: 'Note', porta: 'The tower', torre: 'Sign', borgo: 'Sign', rovina: 'Sign', sbarrata: 'Boarded-up house', pozzo: 'Well', botte: 'Barrel', cassa: 'Crate',
@@ -230,7 +251,7 @@ TESTI.en.grafica = {
     giochi: 'A crate of toys. On top, a wooden sword.',
   },
   schieramento: { titolo: 'Floor {piano}, two halves', testo: 'One team per half. Fears: takes more damage. Resists: takes less. Touch a half to swap the teams.', poi: 'First half cleared. Now it\'s the turn of: {squadra}.',
-    stagioni: { estate: 'Summer', inverno: 'Winter' }, teme: 'Fears', resiste: 'Resists', superata: 'Cleared', scambia: 'Swap teams', entra: 'Go in', mancaTitolo: 'Two teams needed', manca: 'Guild fighters still to hire: {numero}. The guild is in the village.', buff: 'Choosing now: {squadra}.', riposo: 'Resting now: {squadra}.' },
+    stagioni: { estate: 'Summer', inverno: 'Winter', orlo: 'Rim', fondo: 'Bottom' }, teme: 'Fears', resiste: 'Resists', superata: 'Cleared', scambia: 'Swap teams', entra: 'Go in', mancaTitolo: 'Two teams needed', manca: 'Guild fighters still to hire: {numero}. The guild is in the village.', buff: 'Choosing now: {squadra}.', riposo: 'Resting now: {squadra}.' },
   quest: {
     dove: ['The captain? First the Champion, then the Colossus. With nobody healing.', 'The Champion is done. Now the Colossus, still with nobody healing.', 'There\'s a stranger by the tower, asking about you two.'],
     proposta: 'So? Three floors, only {lui} and {lei}. If you lose, you lose nothing and you can try again.', ancora: 'The bet still stands. Three floors, only {lui} and {lei}. Losing costs nothing.', accetta: 'We\'re in',
@@ -351,6 +372,7 @@ TESTI.en.grafica = {
     teatro: ['Applause! Is that for us?', 'There\'s nobody there, {lui}. It\'s the seats that are clapping.', '"THE IMPRESARIO PRESENTS: THE LAST SHOW. Act three of three. After act three: act one. Kindly do not hit the performers while they are posing."', 'A last show that starts over. Handy.', 'I usually stand in the shadows. In here they\'re all taken.', '{lui}. The spotlight just moved. Somebody is bowing to us.', 'Bow back. It\'s only polite.'],
     tribunale: ['Everybody is standing up. For us?', 'For the bench. Look up. Further up.', '"COURT IS IN SESSION. The charge: entering. The defense has been heard: it was brief. The jury may leave as soon as everybody agrees. Nobody has agreed yet."', 'What did we do?', 'The windows are over there. Then why do the shadows point at them?', 'Hush. Somebody is looking for our names on a list.', 'They\'re writing them down now. In pen.'],
     giardino: ['It\'s summer in here. And over there, behind the crack, it\'s snowing.', 'I\'m not dressed for either.', '"WINTER GARDEN. Please stay on your side. The gardener keeps everything exactly as it was. DO NOT PICK."', 'All of us at once don\'t fit through that crack.', 'Then we split up. We take one half, the guild takes the other. We meet at the door.', 'She\'s watering a flower. It\'s frozen, and she\'s watering it.', 'She cuts everything that grows. Look at the size of those shears.'],
+    pozzo: ['All those stairs, just to end up in a well.', 'It\'s full of coins. Leave them where they are.', '"WISHING WELL. One coin, one wish. Pay later. If it isn\'t you, it will be somebody else. NO CHANGE GIVEN."', 'Somebody else who?', 'Whoever is in the other half. We wish, they pay. And the other way round.', 'There\'s an old lady down there. She\'s counting the coins, one by one.', 'She\'s stopped. I think we\'ve just been counted.'],
   },
   // Quando chi doveva dirla è rimasto al villaggio
   introduzioniSenza: { castello: { 3: 'I just stopped moving my arms.' }, osservatorio: { 3: 'The sun hasn\'t moved. I\'ve been watching it.' }, teatro: { 4: 'Don\'t look at the back rows. Something in there is looking at us.' } },
@@ -367,6 +389,7 @@ TESTI.en.grafica = {
     impresario: ['When the curtain came down he sat on the edge of the stage. He asked if anybody was still there.', 'We were. I clapped.', 'His wish was a show that never ends, so nobody would ever get up and leave.', 'And everybody stayed.', 'I keep hearing it. The applause. It was a bit too loud, wasn\'t it?', '{lui}. If I had to go, one day, before the end. Would you make me stay?', 'I\'d carry your bag to the door. ...Why, are you going somewhere?', 'To bed. Take your bow and come in, it\'s cold.'],
     giudice: ['He put the hammer down. He said "case closed", and then he looked at his hands for a while.', 'And the jury just went home. All of them at once. They were running.', 'Somebody wished that nobody would ever do them wrong again. So they wrote a law for everything.', 'Even for sneezing. I read that one.', 'You had an answer for everything in there. You never have an answer for anything.', 'I know. He asked me what I was hiding, and I said "nothing", and he wrote something down.', 'What did he write?', 'I couldn\'t read it. ...Is there any soup left?'],
     giardiniera: ['The crack closed by itself. And then it was just... autumn. Leaves everywhere.', 'She swept them up. She was humming.', 'Somebody wished for a flower to never wither. So she stopped the seasons.', 'She split them in two and wouldn\'t let them touch.', 'The flower was already dry, {lei}. It had been for ages. She knew.', 'I know she knew. That\'s why she kept watering it.', 'If I ever dry up, throw me out.', 'I\'d put you in a book. ...That\'s not funny, don\'t laugh.'],
+    custode: ['She emptied her pockets on the edge of the well. Coins, coins, a button.', 'The button was mine. I was six, it was all I had.', 'Somebody wished that every wish would come true. And they all did. The bill just went to someone else.', 'She kept two coins apart from the rest, in a handkerchief. Yours and mine. She said they fell in on the same night.', 'She said it\'s the only bill that ever came out even. Then she gave them back.', 'What did you ask for, that night?', 'A roof. You?', 'Boots.', '...You\'re still wearing the old ones.'],
     forgia: ['You hear hammering by the pond. The blacksmith is back, and can temper the party to land far more critical hits.'],
     sesto: ['One more place at the door: from now on six of you can enter the tower, in every zone.'],
     cantiere: ['By the big tree somebody has left planks, a crane and a plan. It says GUILD. All it needs is gold.'],
@@ -403,7 +426,7 @@ TESTI.it.grafica = {
   zona: {
     regole: {
       fucina: 'Le macchine si scaldano e colpiscono sempre più forte.', arena: 'Il pubblico aiuta chi dà spettacolo.', castello: 'Solo i critici rompono il vetro dei nemici.',
-      osservatorio: 'Ogni scudo va tolto con una mossa sola.', teatro: 'Il cerone toglie vita a ogni turno. Le pose contrattaccano.', tribunale: 'A ogni round una legge vieta un tipo di mossa.', giardino: 'Due metà, due squadre: scegli chi va dove.', ondate: 'Triplica o niente: ondate più forti, senza buff. Chi cade perde il bottino.',
+      osservatorio: 'Ogni scudo va tolto con una mossa sola.', teatro: 'Il cerone toglie vita a ogni turno. Le pose contrattaccano.', tribunale: 'A ogni round una legge vieta un tipo di mossa.', giardino: 'Due metà, due squadre: scegli chi va dove.', pozzo: 'Due metà, una moneta a round: paga l\'altra squadra.', ondate: 'Triplica o niente: ondate più forti, senza buff. Chi cade perde il bottino.',
     },
     regoleTitolo: 'Come funziona', chiudi: 'Chiudi', piano: 'Piano {piano}', buff: 'Con {numero} buff', senzaBuff: 'Senza buff',
     drop: 'Drop del boss', dropNessuno: 'Ancora nessuno.', dropManca: 'Ne manca 1.', dropMancano: 'Ne mancano {numero}.', dropTutti: 'Li hai tutti: ora il boss lascia {oro} oro.',
@@ -427,7 +450,7 @@ TESTI.it.grafica = {
     premi: 'Premi un tasto...', ripristina: 'Tasti di partenza', numero: 'Tasto {numero}',
     collegato: 'Controller collegato. Per cambiare i tasti: apri il menu ({menu}), poi Controller.', scollegato: 'Controller scollegato.',
     serveTocco: 'Il browser lo permette solo con un clic, un tocco o un tasto della tastiera.', chiudi: '{tasto} per chiudere',
-    azioni: { conferma: 'Conferma, parla, para', annulla: 'Indietro, annulla', ulti: 'Scontro: prossima ulti', spiega: 'Spiega le parole sottolineate', prima: 'Tab prima', dopo: 'Tab dopo', veloce: 'Velocità doppia, zona sotto, zoom meno', auto: 'Auto, zona sopra, zoom più', legenda: 'Scontro: legenda', menu: 'Menu, salta scena', buff: 'Scontro: buff presi', su: 'Su', giu: 'Giù', sinistra: 'Sinistra', destra: 'Destra' },
+    azioni: { conferma: 'Conferma, parla, para', annulla: 'Indietro, annulla', ulti: 'Scontro: prossima ulti', spiega: 'Spiega le parole sottolineate', prima: 'Tab prima', dopo: 'Tab dopo', veloce: 'Velocità doppia, zona sotto, zoom meno', auto: 'Auto, zona sopra, zoom più', legenda: 'Scontro: legenda', menu: 'Menu, salta scena', buff: 'Scontro: buff presi', desiderio: 'Scontro: moneta nel pozzo', su: 'Su', giu: 'Giù', sinistra: 'Sinistra', destra: 'Destra' },
     tasti: {
       croce: ['Freccia su', 'Freccia giù', 'Freccia sinistra', 'Freccia destra'],
       xbox: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'Visualizza', 'Menu', 'Clic levetta sinistra', 'Clic levetta destra'],
@@ -507,6 +530,9 @@ TESTI.it.grafica = {
       impeto: ['Impeto', 'più danni, meno a ogni azione.'],
       sfidato: ['In sfida', 'il boss attacca solo lui o lei.'],
       votiva: ['Tempra votiva', 'energia in più, in percento.'],
+      lento: ['Rallentato', 'aspetta il {percentoLento}% in più. Numero: turni.'],
+      scotta: ['Scottato', 'perde vita se attacca. Numero: turni.'],
+      trafitto: ['In traiettoria', 'danni dai colpi che attraversano.'],
     },
     scena: {
       scudo: ['Scudo', 'il blu sulla barra, cala per primo.'],
@@ -559,6 +585,23 @@ TESTI.it.grafica = {
     reati: { nome: 'Reati', parole: ['reati', 'reato'], testo: 'Al massimo {massimoReati} a testa, fino alla fine dello scontro. I nemici del Tribunale se ne ricordano: certi colpi peggiorano a ogni reato, altri vanno su chi ne ha di più.' },
     assolto: { nome: 'Assoluzione', parole: ['assolti', 'Assolti', 'assoluzione'], testo: 'Arriva dopo {serieAssolta} round di fila senza infrangere leggi. Il prossimo attacco di ognuno fa +{percentoAssolto}% danni. Poi il conto ricomincia.' },
     clausole: { nome: 'Clausole', parole: ['Clausole', 'clausole'], testo: 'Condizioni più dure che potete accettare prima di una run, una volta finito il Tribunale. Valgono solo nella torre, nelle regioni che avete già finito, e ognuna aggiunge oro.' },
+    desiderio: { nome: 'Desiderio', parole: ['moneta nel pozzo'], testo: 'Nel Pozzo, una volta a round, potete buttare una moneta e scegliere: punti abilità, cura o energia. Il conto però lo paga qualcun altro: ogni desiderio lascia un debito all\'altra squadra.' },
+    debito: { nome: 'Debito', parole: ['debiti', 'debito'], testo: 'Ogni debito dà ai nemici +{percentoDebito}% di attacco nella prossima metà della squadra che lo deve pagare. Poi è saldato. Una squadra può averne al massimo {massimoDebiti}. Contro l\'ultima barra di vita del boss non resta nessuno a cui lasciarlo: pagate voi, subito.' },
+    perfora: { nome: 'Attraversa la fila', parole: ['attraversa la fila'], testo: 'Il colpo passa il bersaglio e prosegue su chi gli sta dietro, nell\'ordine in cui siete in fila. Ognuno prende il {percentoPerfora}% di quello che ha preso chi ha davanti. Chi sta davanti al bersaglio non rischia niente. Se {assassino} lo para, il colpo si ferma lì: chi sta dietro è salvo.' },
+    lento: { nome: 'Rallentato', parole: ['Rallentato', 'rallentato', 'rallenta'], testo: 'Tra un suo turno e l\'altro aspetta il {percentoLento}% in più. Il numero dice per quanti dei suoi turni. Qualsiasi cura lo toglie.' },
+    scotta: { nome: 'Scottato', parole: ['Scottato', 'scottato', 'scotta'], testo: 'Chi attacca da scottato perde il {percentoScotta}% del danno che ha fatto, al massimo il {massimoScotta}% della sua vita massima. Non può andare a terra così. Il numero dice per quanti dei suoi turni. Qualsiasi cura lo toglie.' },
+  },
+  pozzo: {
+    tasto: 'Desiderio', storia: 'Storia', gilda: 'Gilda', paga: 'paga', subito: 'si paga subito',
+    titolo: 'Che cosa desiderate?', testo: 'Una moneta nel pozzo a round. Il debito va a: {squadra}. Nella loro prossima metà i nemici avranno +{percento}% attacco per debito.', testoSubito: 'Non resta nessuno a cui lasciarlo: questo debito è vostro, e si paga adesso. I nemici prendono +{percento}% attacco per debito.',
+    pagate: 'State già pagando: nemici +{percento}% attacco', nemici: 'nemici +{percento}% attacco', ora: '{chi} {prima} → {dopo}', insieme: 'In due', libera: 'Libera da tutto: {chi}', adesso: 'Adesso non si può.',
+    auto: 'In Auto le monete cadono da sole: solo per curare, quando la squadra è messa male.', prenotata: 'Moneta pronta: sceglierete il desiderio appena tocca a voi.', ripensata: 'La moneta torna in tasca.',
+    cade: 'Una moneta cade nel pozzo. Il debito va a: {squadra}.', cadeSubito: 'Una moneta cade nel pozzo. Il conto arriva subito.', cadeGratis: 'Una moneta cade nel pozzo. Stavolta non paga nessuno.', conto: 'Il pozzo presenta il conto: nemici +{percento}% attacco.',
+    attraversa: 'attraversa', passa: '{chi} usa {mossa}: attraversa {bersagli}', salva: 'salva {numero}', lento: 'rallenta, turni: {turni}', scotta: 'scotta, turni: {turni}', brucia: 'scotta −{danno}',
+    presoLento: 'Rallentato', presoScotta: 'Scottato', turni: '{chi}: {stato}, turni: {turni}.', bruciato: '{chi} attacca e si scotta.', via: 'La cura libera {chi}.', libero: 'Libero',
+    testoMeta: 'Teme: subisce più danni. Resiste: meno. Toccate una metà per scambiare le squadre.',
+    titoloBarre: 'Piano {piano}, quattro barre di vita', testoBarre: 'Le squadre si alternano, una barra di vita per volta. Toccate una barra per scambiarle.', poiBarre: 'Barre svuotate: {numero} di {totale}. Adesso tocca a: {squadra}.', barra: 'Barra {numero}',
+    segni: { perfora: 'attraversa la fila', lento: 'rallenta', scotta: 'scotta' },
   },
   cose: {
     aiuto: 'Come si gioca', avviso: 'Nota', porta: 'La torre', torre: 'Cartello', borgo: 'Cartello', rovina: 'Cartello', sbarrata: 'Casa sbarrata', pozzo: 'Pozzo', botte: 'Botte', cassa: 'Cassa',
@@ -611,7 +654,7 @@ TESTI.it.grafica = {
     giochi: 'Una cassa di giocattoli. In cima c\'è una spada di legno.',
   },
   schieramento: { titolo: 'Piano {piano}, due metà', testo: 'Una squadra per metà. Teme: subisce più danni. Resiste: ne subisce meno. Toccate una metà per scambiare le squadre.', poi: 'Prima metà superata. Adesso tocca a: {squadra}.',
-    stagioni: { estate: 'Estate', inverno: 'Inverno' }, teme: 'Teme', resiste: 'Resiste', superata: 'Superata', scambia: 'Scambia le squadre', entra: 'Entrate', mancaTitolo: 'Servono due squadre', manca: 'Combattenti della gilda ancora da assumere: {numero}. La gilda è nel villaggio.', buff: 'Adesso sceglie: {squadra}.', riposo: 'Adesso riposa: {squadra}.' },
+    stagioni: { estate: 'Estate', inverno: 'Inverno', orlo: 'Orlo', fondo: 'Fondo' }, teme: 'Teme', resiste: 'Resiste', superata: 'Superata', scambia: 'Scambia le squadre', entra: 'Entrate', mancaTitolo: 'Servono due squadre', manca: 'Combattenti della gilda ancora da assumere: {numero}. La gilda è nel villaggio.', buff: 'Adesso sceglie: {squadra}.', riposo: 'Adesso riposa: {squadra}.' },
   quest: {
     dove: ['Il capitano? Prima la Campionessa, poi il Colosso. Senza nessuno che cura.', 'La Campionessa è fatta. Adesso il Colosso, sempre senza nessuno che cura.', 'Davanti alla torre c\'è uno sconosciuto che chiede di voi due.'],
     proposta: 'Allora? Tre piani, solo {lui} e {lei}. Se perdete non perdete niente, e potete riprovare.', ancora: 'La scommessa vale ancora. Tre piani, solo {lui} e {lei}. A perdere non si perde niente.', accetta: 'Ci stiamo',
@@ -731,6 +774,7 @@ TESTI.it.grafica = {
     teatro: ['Applausi! Sono per noi?', 'Non c\'è nessuno, {lui}. Sono le poltrone che applaudono.', '"L\'IMPRESARIO PRESENTA: L\'ULTIMO SPETTACOLO. Atto terzo di tre. Dopo il terzo atto: il primo. Si prega di non colpire gli artisti mentre sono in posa."', 'Un ultimo spettacolo che ricomincia. Comodo.', 'Di solito sto nell\'ombra. Qui è già tutta occupata.', '{lui}. Il riflettore si è spostato. C\'è uno che ci fa l\'inchino.', 'Ricambia. È buona educazione.'],
     tribunale: ['Si alzano tutti in piedi. Per noi?', 'Per il banco. Guarda su. Più su.', '"LA CORTE È RIUNITA. L\'accusa: essere entrati. La difesa è stata ascoltata: è stata breve. La giuria può andare a casa appena sono tutti d\'accordo. Non lo è ancora nessuno."', 'Ma che cosa abbiamo fatto?', 'Le finestre sono di là. Allora perché le ombre vanno verso le finestre?', 'Zitti. C\'è qualcuno che cerca i nostri nomi su un elenco.', 'Li stanno scrivendo adesso. A penna.'],
     giardino: ['Qui dentro è estate. E di là, dietro la crepa, nevica.', 'Non sono vestita per nessuna delle due.', '"GIARDINO D\'INVERNO. Restate dalla vostra parte. La giardiniera tiene tutto esattamente com\'era. NON COGLIERE."', 'Tutti insieme da quella crepa non ci passiamo.', 'Allora ci dividiamo. Una metà noi, l\'altra la gilda. Ci vediamo alla porta.', 'Sta innaffiando un fiore. È gelato, e lei lo innaffia.', 'Taglia tutto quello che cresce. Guarda che cesoie.'],
+    pozzo: ['Tutte quelle scale per finire in un pozzo.', 'È pieno di monete. Lasciale dove sono.', '"POZZO DEI DESIDERI. Una moneta, un desiderio. Si paga dopo. Se non pagate voi, paga qualcun altro. NON SI DÀ RESTO."', 'Qualcun altro chi?', 'Chi sta nell\'altra metà. Noi chiediamo e pagano loro. E viceversa.', 'C\'è una vecchia signora, laggiù. Conta le monete, una per una.', 'Si è fermata. Mi sa che ha contato anche noi.'],
   },
   // Quando chi doveva dirla è rimasto al villaggio
   introduzioniSenza: { castello: { 3: 'Ho appena smesso di muovere le braccia.' }, osservatorio: { 3: 'Il sole non si è mosso. Lo tengo d\'occhio.' }, teatro: { 4: 'Non guardare le ultime file. Là in fondo qualcosa guarda noi.' } },
@@ -747,6 +791,7 @@ TESTI.it.grafica = {
     impresario: ['Calato il sipario, si è seduto sul bordo del palco. Ha chiesto se c\'era ancora qualcuno.', 'C\'eravamo noi. Io ho applaudito.', 'Il suo desiderio era uno spettacolo senza fine, così nessuno si sarebbe mai alzato per andarsene.', 'E sono rimasti tutti.', 'Lo sento ancora, l\'applauso. Era un po\' troppo forte, no?', '{lui}. Se un giorno dovessi andare via io, prima della fine. Mi faresti restare?', 'Ti porterei la borsa alla porta. ...Perché, vai da qualche parte?', 'A letto. Fai l\'inchino e vieni dentro, che fa freddo.'],
     giudice: ['Ha posato il martello. Ha detto "caso chiuso", e poi si è guardato le mani per un po\'.', 'E i giurati sono andati a casa. Tutti insieme. Di corsa.', 'Qualcuno ha chiesto che nessuno gli facesse mai più un torto. E allora ha scritto una legge per ogni cosa.', 'Anche per gli starnuti. Quella l\'ho letta.', 'Là dentro avevi una risposta per tutto. Tu non hai mai una risposta per niente.', 'Lo so. Mi ha chiesto che cosa nascondevo, ho detto "niente", e si è segnato qualcosa.', 'Che cosa ha scritto?', 'Non sono riuscito a leggerlo. ...È avanzata un po\' di zuppa?'],
     giardiniera: ['La crepa si è chiusa da sola. E poi è stato... autunno, e basta. Foglie dappertutto.', 'Le ha spazzate lei. Canticchiava.', 'Qualcuno ha chiesto che un fiore non appassisse mai. E lei ha fermato le stagioni.', 'Le ha divise in due e non le lasciava toccare.', 'Il fiore era già secco, {lei}. Da un pezzo. Lei lo sapeva.', 'Lo so che lo sapeva. Per questo continuava a innaffiarlo.', 'Se un giorno secco io, buttami via.', 'Ti metterei in un libro. ...Non fa ridere, non ridere.'],
+    custode: ['Ha svuotato le tasche sul bordo del pozzo. Monete, monete, un bottone.', 'Il bottone era mio. Avevo sei anni, non avevo altro.', 'Qualcuno ha chiesto che ogni desiderio si avverasse. E si avveravano tutti. Solo che il conto arrivava a un altro.', 'Due monete le teneva da parte, in un fazzoletto. La tua e la mia. Dice che sono cadute la stessa notte.', 'Dice che è l\'unico conto che le è mai tornato pari. E ce le ha ridate.', 'Tu che cosa avevi chiesto, quella notte?', 'Un tetto. Tu?', 'Stivali.', '...Hai ancora su quelli vecchi.'],
     forgia: ['Dallo stagno arrivano colpi di martello. Il fabbro ha riaperto, e può temprare il party per fare molti più critici.'],
     sesto: ['Un posto in più davanti alla porta: da adesso nella torre si entra in sei, in ogni zona.'],
     cantiere: ['Vicino al grande albero qualcuno ha lasciato assi, una gru e un progetto. C\'è scritto GILDA. Manca solo l\'oro.'],

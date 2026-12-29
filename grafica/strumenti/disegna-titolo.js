@@ -124,7 +124,8 @@ for (const [nome, stoffa, scura, segno] of [
   ['osservatorio', '#4a5cb0', '#33407c', ['.hhh.', 'hh...', 'h...h', 'hh...', '.hhh.']],
   ['teatro', '#a8283a', '#741a2c', ['hhhhh', 'h.h.h', 'hhhhh', 'h...h', '.hhh.']],
   ['tribunale', '#4a4460', '#2e2a3a', ['..h..', 'hhhhh', 'h.h.h', '..h..', '.hhh.']],
-  ['giardino', '#4f9a4a', '#357038', ['h.h.h', '.hhh.', 'hhhhh', '.hhh.', 'h.h.h']]]) {
+  ['giardino', '#4f9a4a', '#357038', ['h.h.h', '.hhh.', 'hhhhh', '.hhh.', 'h.h.h']],
+  ['pozzo', '#4a7a9a', '#33587a', ['..h..', '.hhh.', 'hhhhh', 'hh.hh', '.hhh.']]]) {
   const s = new Tela(18, 32);
   s.pezzo(NERO, q => { q.poligono([[3, 4], [14, 4], [14, 29], [9, 24], [8, 24], [3, 29]], stoffa); q.rett(3, 4, 2, 23, scura); });
   s.pezzo(NERO, q => q.rett(1, 2, 16, 2, '#d8b484'));
@@ -298,4 +299,28 @@ for (const [n, [capelli, veste, calzoni, cappello]] of [['#6e4630', '#4f8fa8', '
   t.rett(56, 46, 55, 3, '#ffffff'); for (const x of [60, 71, 79, 92, 103]) t.poligono([[x, 49], [x + 4, 49], [x + 2, 54]], '#d4e8f8');
   for (let x = 8; x < 54; x += 9) { t.rett(x, 50, 2, 2, x % 2 ? '#ffd24a' : '#ff8468'); }
   salva('piano-giardino', t);
+}
+// I piani del Pozzo: pietra bagnata con il muschio, un secchio tra due nicchie e, sotto, l'acqua con le monete
+{
+  const t = new Tela(112, 56), PIETRA = [['#7c9294', '#98aca8'], ['#6f8688', '#8aa09e'], ['#869c98', '#a4b8ae']], ACQUA = '#2f6480', ORO = '#ffd45a';
+  t.rett(6, 0, 100, 56, '#465e64');
+  for (let r = 0; r < 5; r++) for (let k = -1; k < 7; k++) {
+    const da = Math.max(6, 6 + k * 18 + (r % 2) * 9), fino = Math.min(106, 6 + k * 18 + (r % 2) * 9 + 17);
+    if (fino > da) { const [c, l] = PIETRA[(k * 5 + r * 7 + 7) % 3]; t.rett(da, r * 8, fino - da, 7, c); t.rett(da, r * 8, fino - da, 1, l); }
+  }
+  t.rett(6, 0, 6, 56, '#587276'); t.rett(102, 0, 4, 56, '#c4d4c4'); t.rett(5, 0, 1, 56, NERO); t.rett(106, 0, 1, 56, NERO);
+  for (const x of [32, 68]) {
+    t.pezzo(NERO, q => { q.ellisse(x + 5.5, 9, 9, 8, '#b4c8bc'); q.rett(x - 3, 9, 18, 26, '#b4c8bc'); });
+    t.pezzo(NERO, q => { q.ellisse(x + 5.5, 11, 5, 6, '#1c3440'); q.rett(x, 11, 12, 22, '#1c3440'); });
+  }
+  t.rett(6, 36, 100, 10, ACQUA); t.rett(6, 36, 100, 1, '#a8dcec');
+  for (const [x, y, l] of [[10, 39, 9], [27, 42, 12], [48, 39, 8], [66, 43, 11], [84, 40, 14]]) t.rett(x, y, l, 1, '#5f9cb4');
+  for (const [x, y] of [[16, 42], [24, 39], [42, 43], [60, 41], [78, 43], [97, 42]]) { t.rett(x, y, 3, 2, '#c48a2c'); t.rett(x, y, 2, 1, ORO); }
+  for (const [x, l, a] of [[12, 9, 4], [24, 4, 7], [84, 14, 5], [90, 5, 9]]) { t.rett(x, 0, l, a, '#5f8c46'); t.rett(x + 1, a, l - 2, 1, '#3c6238'); t.rett(x, 0, l, 1, '#90bc58'); }
+  t.rett(55, 0, 2, 17, '#d8bc7c');
+  t.linea(56, 16, 51, 22, NERO); t.linea(56, 16, 61, 22, NERO);
+  t.pezzo(NERO, q => { q.poligono([[50, 22], [62, 22], [60, 32], [52, 32]], '#8a5e3c'); q.poligono([[50, 22], [53, 22], [54, 32], [52, 32]], '#b48452'); q.rett(51, 24, 11, 1, '#8c98a4'); q.rett(52, 29, 9, 1, '#8c98a4'); });
+  t.pezzo(NERO, q => { q.rett(1, 46, 110, 9, '#4a7a9a'); q.rett(1, 46, 110, 2, '#8cc0d8'); q.rett(1, 53, 110, 2, '#2c5068'); });
+  for (let x = 9; x < 106; x += 13) { t.rett(x, 49, 3, 3, ORO); t.rett(x + 2, 49, 1, 3, '#c48a2c'); }
+  salva('piano-pozzo', t);
 }

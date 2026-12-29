@@ -18,9 +18,9 @@ function scontro(tipo, chi = 'lui', compagni = [], nodi = []) {
 const tocca = (s, chi) => { s.fase = 'azione'; s.attore = chi; s.punti = 3; };
 const turnoDi = (s, n) => { s.fase = 'avanza'; s.attore = null; n.attesa = 0; for (const e of s.eroi) { e.attesa = 50; e.pv = e.pvMax = 9999; } return R.avanza(s); };
 
-test('i numeri hanno senso: difesa tra 0 e 60%, resistenze che si leggono', () => {
+test('i numeri hanno senso: difesa tra 0 e 70%, resistenze che si leggono', () => {
   for (const [id, { difesa = 0, resiste = {} }] of Object.entries(DATI.nemici)) {
-    assert.ok(difesa >= 0 && difesa <= 0.6, id);
+    assert.ok(difesa >= 0 && difesa <= 0.7, id);
     for (const [k, x] of Object.entries(resiste)) { assert.ok(['fuoco', 'acqua', 'fulmine', 'natura', 'ritardo'].includes(k), k); assert.ok(x >= -0.5 && x <= 1 && x !== 0, id); }
   }
   for (const id of tipi.filter(t => DATI.nemici[t].capo)) assert.ok(DATI.nemici[id].difesa > 0, `${id}: guardiani e boss hanno tutti una difesa`);

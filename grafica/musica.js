@@ -183,11 +183,12 @@ const Effetti = {
   passo(terreno, corre) { this.fai(':'.includes(terreno) ? 'pietra' : '_T'.includes(terreno) ? 'legno' : 'erba', { storto: 0.15, volume: corre ? 0.8 : 1 }); },
   // Ciò che succede nello scontro
   evento(ev, { colpo = {}, lato } = {}) {
-    if (ev.tipo === 'danno') return this.fai(ev.assorbito && !ev.valore ? 'parato' : ev.fuoco ? 'brucia' : ev.cerone ? 'soffio' : ev.critico ? 'critico' : colpo.forte ? 'colpoForte' : 'colpo');
+    if (ev.tipo === 'danno') return this.fai(ev.assorbito && !ev.valore ? 'parato' : ev.fuoco ? 'brucia' : ev.scotta ? 'scotta' : ev.cerone ? 'soffio' : ev.critico ? 'critico' : colpo.forte ? 'colpoForte' : 'colpo');
     if (ev.tipo === 'morte') return this.fai(lato === 'eroi' ? 'cade' : 'muore');
     if (ev.tipo === 'esitoParata') return this.fai(ev.esito, { storto: 0 });
     if (ev.tipo === 'favore') return this.fai(ev.su ? 'folla' : 'fischi', { volume: 0.7 });
     if (ev.tipo === 'esitoContro') return this.fai(ev.esito, { storto: 0 });
+    if (ev.tipo === 'debuff') return this.fai(ev.via ? 'scioglie' : ev.lento ? 'lento' : 'scotta', { volume: ev.scotta && !ev.lento ? 0.7 : 1 });   // appena preso si sente meno di quando brucia davvero
     if (EVENTI[ev.tipo]) this.fai(EVENTI[ev.tipo]);
   },
 };
