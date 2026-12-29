@@ -3,9 +3,9 @@ const test = require('node:test'), assert = require('node:assert/strict'), fs = 
 const { ASPETTO, TESTI, R, Partita } = require('./schermata'), leggi = f => fs.readFileSync(path.join(__dirname, '../grafica', f), 'utf8');
 const D = R.dati, LINGUE = Object.keys(TESTI), avanza = new Map(JSON.parse(leggi('lib/carattere.json'))), mossaDi = id => D.skill[id] || D.ulti[id];
 const larga = testo => [...testo].reduce((t, l) => t + (avanza.get(l.charCodeAt(0)) || 0), 0), niente = () => {};
-const { Pannello, Legenda, Stati, postiScontro, ETICHETTE, TASTI_SCONTRO, SEGNI_SCHEDA, POSTI, Totale } = new Function('ASPETTO', 'DATI', 'D', 'R', 'TESTI', 'mossaDi', 'segno', 'Controller', 'document', 'aspettoDi', 'Effetti',
+const { Pannello, Legenda, Stati, postiScontro, ETICHETTE, TASTI_SCONTRO, SEGNI_SCHEDA, POSTI, Totale } = new Function('ASPETTO', 'DATI', 'D', 'R', 'TESTI', 'mossaDi', 'segno', 'Controller', 'document', 'aspettoDi', 'Effetti', 'Phaser',
   ['mattoni.js', 'stati.js', 'glossario.js', 'legenda.js'].map(leggi).join('\n') + require('./pannello') + '; return { Pannello, Legenda, Stati, postiScontro, ETICHETTE, TASTI_SCONTRO, SEGNI_SCHEDA, POSTI, Totale };')(
-  ASPETTO, D, D, R, TESTI, mossaDi, n => (n > 0 ? '+' : '') + n, { modo: null }, { fullscreenEnabled: true }, id => ASPETTO.unita[id], { fai: niente, tocco: f => f() });
+  ASPETTO, D, D, R, TESTI, mossaDi, n => (n > 0 ? '+' : '') + n, { modo: null }, { fullscreenEnabled: true }, id => ASPETTO.unita[id], { fai: niente, tocco: f => f() }, { TintModes: { FILL: 1 } });
 const MISURE = [[640, 360], [851, 424], [1276, 636], [1440, 760], [360, 640], [360, 653], [412, 915], [1080, 1080]];
 const formato = (l, a) => ASPETTO.formati[a > l ? 'verticale' : 'orizzontale'].disponi(l, a);
 const separati = (p, q) => p[0] + p[2] <= q[0] || q[0] + q[2] <= p[0] || p[1] + p[3] <= q[1] || q[1] + q[3] <= p[1];
@@ -86,7 +86,7 @@ test('con Promessa da bambini le mosse sono sei, su due file, e non si toccano',
   }
   for (const lingua of LINGUE) for (const [l, a] of MISURE) {
     const { p, P, stato } = scontro({ lingua, l, a, attore: 'lui' }), lui = stato.eroi.find(e => e.id === 'lui'), lei = stato.eroi.find(e => e.id === 'lei');
-    lui.unione = { con: 'lei', turni: 3 }; lei.panca = true;
+    lui.unione = { con: 'lei', turni: 3 };
     p.vista.set('lui', { ...lui }).set('lei', { ...lei });
     P.disegnaSkill();
     const { posti, largo, alto } = P.comandi().skill;
@@ -101,6 +101,27 @@ test('con Promessa da bambini le mosse sono sei, su due file, e non si toccano',
   }
 });
 
+test('la striscia di Promessa dice di chi si aspetta il turno, ed è pronta solo in quello della guida', () => {
+  for (const lingua of LINGUE) for (const [l, a] of MISURE) for (const guida of ['lui', 'lei']) {
+    const altro = guida === 'lui' ? 'lei' : 'lui', { p, P, stato } = scontro({ lingua, l, a, attore: altro }), pronta = TESTI[lingua].grafica.scontro.pronta, [x, y, w, h] = P.comandi().insieme, caso = `${lingua} ${l}x${a} ${guida}`;
+    const legge = () => { P.scritte.length = 0; p.occupato = false; P.disegnaInsieme(p.ulti, x, y, w, h); for (const q of P.scritte) assert.ok(q.x >= x && q.x + q.l <= x + w && q.y >= y, `${caso}: "${q.t}" esce`); return P.scritte.map(q => q.t); };
+    p.guida(guida);
+    assert.equal(stato.guida, guida);
+    Object.assign(stato, { ulti: 'promessa', energia: 150 }); p.energia = 150;
+    assert.ok(legge().some(t => t.includes(p.nomeEroe(guida))), `${caso}: ${legge()}`);
+    p.toccaUlti();
+    assert.ok(p.detto().includes(p.nomeEroe(guida)), 'e chi la tocca lo legge');
+    stato.attore = guida;
+    assert.ok(legge().includes(pronta), caso);
+    stato.eroi.forEach(e => Object.assign(e, { pv: e.pvMax }));
+    assert.ok(R.lanciaUlti(stato, 'promessa', null));
+    p.allinea();
+    assert.equal(p.ulti, 'mantenuta');
+    assert.ok(!legge().includes(pronta), `${caso}: non nello stesso turno`);
+    stato.eroi.find(e => e.id === guida).unione.turni--;
+    assert.ok(legge().includes(pronta), `${caso}: dal turno dopo, senza energia`);
+  }
+});
 test('la mossa scelta di nuovo colpisce chi è indicato, e con il mouse o le frecce si cambia', () => {
   const { p, fatte, stato } = scontro(), vivi = stato.nemici.filter(n => n.pv > 0);
   assert.ok(vivi.length > 1);

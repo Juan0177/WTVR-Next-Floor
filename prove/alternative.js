@@ -28,8 +28,8 @@ const agisce = (s, u) => { for (const x of [...s.eroi, ...s.nemici]) x.attesa = 
 
 test('ogni compagno ha almeno due alternative, John e Jane sette ulti insieme', () => {
   for (const id of Object.keys(D.personaggi)) assert.ok(D.personaggi[id].ruolo === 'protagonista' ? R.ultiPer(id).length === 0 : R.ultiPer(id).length >= 3, id);
-  assert.equal(Object.values(D.ulti).filter(u => !u.di).length, 7);
-  for (const id of Object.keys(D.ulti)) if (!D.ulti[id].di && id !== 'fuocoIncrociato') assert.ok(Object.values(DATI.nodi).some(n => n.ulti === id), id);
+  assert.equal(Object.values(D.ulti).filter(u => !u.di && !u.torna).length, 7);
+  for (const id of Object.keys(D.ulti)) if (!D.ulti[id].di && !D.ulti[id].torna && id !== 'fuocoIncrociato') assert.ok(Object.values(DATI.nodi).some(n => n.ulti === id), id);
   for (const [l, T] of Object.entries(TESTI)) for (const id of Object.keys(D.ulti)) assert.ok((T.ulti[id] || T.gilda.ulti[id]).testo, `${l} ${id}`);
 });
 test('le alternative si aprono finendo le zone, e una chiusa non si può scegliere', () => {

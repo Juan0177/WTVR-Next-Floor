@@ -26,19 +26,21 @@ const cordone = (g, a, b, alto, fino, largo, colori, nodo) => {
 };
 
 Object.assign(FONDALI, {
-  // Il villaggio dove sono cresciuti, di notte: i tetti neri, poche finestre accese e le stelle
-  villaggio(G) {
+  // Il villaggio dove sono cresciuti, di notte: i tetti neri, poche finestre accese e le stelle. cielo.buio spegne tutto, cielo.alba lo fa svegliare: il sole, i raggi e una luce in ogni casa
+  villaggio(G, cielo = {}) {
     const y = G.orizzonte, stelle = Array.from({ length: 40 }, () => [Math.random(), Math.random(), caso(0, 6)]), case_ = Array.from({ length: 11 }, (_, i) => ({ u: i / 10, l: caso(34, 58), h: caso(26, 54), t: caso(16, 30), luce: i % 3 === 1 }));
     return (g, ms, v) => {
-      riempi(g, v, 0x141a38);
-      stelle.forEach(([u, w, f]) => { const m = Math.sin(ms / 420 + f) > 0.4 ? 3 : 2; g.fillStyle(0xb8c4f0); g.fillRect(Math.round(v.x + u * v.l), Math.round(v.y + w * (y - v.y - 60)), m, m); });
+      const { alba, buio } = cielo, muro = alba ? 0x5a2440 : 0x0a0d20;
+      riempi(g, v, alba ? 0xffb052 : buio ? 0x080a18 : 0x141a38);
+      if (alba) { Forme.raggi(g, v.cx, y, 18, ms / 2600, v.l + v.a, 0xffd07a); Forme.disco(g, v.cx, y, v.a * 0.3, 0xffe9b0); }
+      else if (!buio) stelle.forEach(([u, w, f]) => { const m = Math.sin(ms / 420 + f) > 0.4 ? 3 : 2; g.fillStyle(0xb8c4f0); g.fillRect(Math.round(v.x + u * v.l), Math.round(v.y + w * (y - v.y - 60)), m, m); });
       for (const c of case_) {
         const x = v.x + c.u * v.l, cima = y - c.h;
-        g.fillStyle(0x0a0d20); g.fillRect(Math.round(x - c.l / 2), Math.round(cima), Math.round(c.l), Math.round(c.h) + 2);
-        Forme.poli(g, [[x - c.l / 2 - 6, cima], [x, cima - c.t], [x + c.l / 2 + 6, cima]], 0x0a0d20);
-        if (c.luce) { g.fillStyle(0xffc46a); g.fillRect(Math.round(x - 5), Math.round(cima + 10), 10, 12); g.fillStyle(0x0a0d20); g.fillRect(Math.round(x - 1), Math.round(cima + 10), 2, 12); }
+        g.fillStyle(muro); g.fillRect(Math.round(x - c.l / 2), Math.round(cima), Math.round(c.l), Math.round(c.h) + 2);
+        Forme.poli(g, [[x - c.l / 2 - 6, cima], [x, cima - c.t], [x + c.l / 2 + 6, cima]], muro);
+        if ((c.luce || alba) && !buio) { g.fillStyle(alba ? 0xffffff : 0xffc46a); g.fillRect(Math.round(x - 5), Math.round(cima + 10), 10, 12); g.fillStyle(muro); g.fillRect(Math.round(x - 1), Math.round(cima + 10), 2, 12); }
       }
-      suolo(g, v, y, 0x10142c, 0x34407c);
+      suolo(g, v, y, alba ? 0x3a1830 : 0x10142c, alba ? 0xffd45a : 0x34407c);
     };
   },
   // La navata: colonne nere e un rosone che gira piano. navata.acceso: da 0 a 1
@@ -140,40 +142,110 @@ Object.assign(ULTI, {
       await G.pausa(70);
     },
   },
-  /* Promessa da bambini: la notte del villaggio. Chi esce corre dall'altro, si danno la mano, e quello che è passa in chi resta, una luce alla volta */
+  /* Promessa da bambini: la notte del villaggio. L'altro corre dalla guida, si danno la mano, e metà della sua luce passa in lei: restano in piedi tutti e due */
   promessa: {
     fondale: G => FONDALI.villaggio(G),
-    async scena({ G, S, tutti: due, bersagli: [resta] }) {
-      const esce = due.find(a => a !== resta), rosso = due[0] === resta, sua = rosso ? C.rosso : C.blu, altrui = rosso ? C.blu : C.rosso, X = resta.x - 24;
+    async scena({ G, S, tutti: due, bersagli: [guida] }) {
+      const altro = due.find(a => a !== guida), rosso = due[0] === guida, sua = rosso ? C.rosso : C.blu, altrui = rosso ? C.blu : C.rosso, X = guida.x - 26;
       Effetti.fai('luce');
-      G.bagliore(esce.x, esce.petto.y, 26, altrui, { dura: 320 }); G.bagliore(resta.x, resta.petto.y, 26, sua, { dura: 320 });
+      G.bagliore(altro.x, altro.petto.y, 26, altrui, { dura: 320 }); G.bagliore(guida.x, guida.petto.y, 26, sua, { dura: 320 });
       await G.pausa(160);
-      await G.corri(esce, X, resta.y, 230, altrui, 18);
-      esce.volta(false); resta.volta(true);
-      const mano = { x: (X + resta.x) / 2, y: resta.petto.y };
+      await G.corri(altro, X, guida.y, 230, altrui, 18);
+      altro.volta(false); guida.volta(true);
+      const mano = { x: (X + guida.x) / 2, y: guida.petto.y };
       Effetti.fai('parato');
       G.bagliore(mano.x, mano.y, 30, C.oro, { dura: 300, punte: 6 });
       // Il filo che li lega gira attorno a tutti e due, poi il cuore si chiude sopra
-      G.metti('davanti', 900, (g, k) => { for (const [colori, f] of [[C.rosso, 0], [C.blu, Math.PI]]) { const q = Math.min(1, k * 2.2), n = 22, via = k > 0.8 ? (1 - k) / 0.2 : 1; for (let i = 0; i < n * q; i++) { const a = f + i / n * giro * 1.5 + k * 5, h = i / n; Forme.disco(g, mano.x + Math.cos(a) * 34, resta.y - h * 62, (3.5 + Math.sin(a) * 1.5) * via, colori[Math.sin(a) > 0 ? 1 : 0]); } } });
+      G.metti('davanti', 900, (g, k) => { for (const [colori, f] of [[C.rosso, 0], [C.blu, Math.PI]]) { const q = Math.min(1, k * 2.2), n = 22, via = k > 0.8 ? (1 - k) / 0.2 : 1; for (let i = 0; i < n * q; i++) { const a = f + i / n * giro * 1.5 + k * 5, h = i / n; Forme.disco(g, mano.x + Math.cos(a) * 34, guida.y - h * 62, (3.5 + Math.sin(a) * 1.5) * via, colori[Math.sin(a) > 0 ? 1 : 0]); } } });
       G.metti('davanti', 860, (g, k) => cuore(g, mano.x, mano.y - 52, 22 * comparsa(k, 0.18, 0.82) * (1 + 0.12 * Math.sin(k * 24)), 0xd8432c, 0x3a6fd0), 120);
       await G.pausa(330);
-      // Chi esce diventa luce, dai piedi alla testa, e la luce entra in chi resta
+      // Metà della sua luce passa nella guida, dai piedi alla testa
       Effetti.fai('evoca');
-      const p = { ...esce.petto }, luci = Array.from({ length: 26 }, (_, i) => ({ x: p.x + caso(-12, 12), y: resta.y - i / 26 * 46, da: i / 26 * 0.55, alto: caso(18, 60), s: caso(3, 6), c: altrui[i % 3] }));
-      G.colonna(X, resta.y + 2, 34, altrui, { dura: 420, strato: 'davanti' });
-      poi(G, S, 110, () => esce.sprite.setAlpha(0));
-      await G.metti('davanti', 520, (g, k) => { for (const l of luci) { const q = (k - l.da) / 0.45; if (q <= 0 || q >= 1) continue; const s = spinge(q); Forme.stella(g, tra(l.x, resta.x, s), tra(l.y, resta.petto.y, s) - Math.sin(q * Math.PI) * l.alto, l.s * 1.6, [l.c, 0xffffff], q * 6); } });
+      const p = { ...altro.petto }, luci = Array.from({ length: 22 }, (_, i) => ({ x: p.x + caso(-12, 12), y: guida.y - i / 22 * 46, da: i / 22 * 0.55, alto: caso(18, 60), s: caso(3, 6), c: altrui[i % 3] }));
+      G.colonna(X, guida.y + 2, 30, altrui, { dura: 420 });
+      await G.metti('davanti', 500, (g, k) => { for (const l of luci) { const q = (k - l.da) / 0.45; if (q <= 0 || q >= 1) continue; const s = spinge(q); Forme.stella(g, tra(l.x, guida.x, s), tra(l.y, guida.petto.y, s) - Math.sin(q * Math.PI) * l.alto, l.s * 1.6, [l.c, 0xffffff], q * 6); } });
       Effetti.fai('schianto'); Effetti.fai('sblocca');
       G.negativo(0xffe08a, 0x14163a, 100);
       S.scossa(9);
-      resta.volta(false); resta.anima('attacco');
-      G.onda(resta.x, resta.y, 150, [0xffffff, sua[1]], { dura: 520, spesso: 12 }); G.onda(resta.x, resta.y, 100, [0xffffff, altrui[1]], { dura: 520, spesso: 10, dopo: 90 });
-      G.sprizza(resta.x, resta.petto.y, { quanti: 34, colori: [...sua, ...altrui, 0xffd45a], forza: 300, dura: 900, misura: 4 });
-      // I colpi che attirerà: una punta a testa, in cerchio attorno a lui
+      guida.volta(false); guida.anima('attacco');
+      G.onda(guida.x, guida.y, 150, [0xffffff, sua[1]], { dura: 520, spesso: 12 }); G.onda(guida.x, guida.y, 100, [0xffffff, altrui[1]], { dura: 520, spesso: 10, dopo: 90 });
+      G.sprizza(guida.x, guida.petto.y, { quanti: 34, colori: [...sua, ...altrui, 0xffd45a], forza: 300, dura: 900, misura: 4 });
+      // I colpi che attirerà: una punta a testa, in cerchio attorno a lei
       const punte = D.ulti.promessa.attira;
-      for (let i = 0; i < punte; i++) G.metti('davanti', 620, (g, k) => { const s = comparsa(k, 0.2, 0.8), a = -Math.PI / 2 + i * giro / punte, x = resta.x + Math.cos(a) * 46, y = resta.petto.y + Math.sin(a) * 36; Forme.lama(g, x, y, x + Math.cos(a) * 20 * s, y + Math.sin(a) * 20 * s, 9 * s, C.oro); }, i * 50);
+      for (let i = 0; i < punte; i++) G.metti('davanti', 620, (g, k) => { const s = comparsa(k, 0.2, 0.8), a = -Math.PI / 2 + i * giro / punte, x = guida.x + Math.cos(a) * 46, y = guida.petto.y + Math.sin(a) * 36; Forme.lama(g, x, y, x + Math.cos(a) * 20 * s, y + Math.sin(a) * 20 * s, 9 * s, C.oro); }, i * 50);
       await G.fermo(90);
-      await G.pausa(300);
+      G.corri(altro, altro.casa.x, altro.casa.y, 240, altrui, 22);
+      await G.pausa(290);
+    },
+  },
+  /* Promessa mantenuta: la stessa notte, tanti anni dopo. Mano nella mano saltano fino in cielo, una scia rossa e una blu che si intrecciano; lassù diventano una stella sola.
+     Un attimo di buio, poi cade: una lancia di due colori, larga quanto la stanza, e il villaggio si sveglia all'alba */
+  mantenuta: {
+    fondale: (G, scena) => FONDALI.villaggio(G, scena.cielo = { alba: 0, buio: 0 }),
+    async scena({ G, S, tutti: [lui, lei], b, cielo }) {
+      const v = G.vista, p = b.petto, X = Math.round((lui.x + lei.x) / 2), Y = Math.round((lui.y + lei.y) / 2), su = Y - v.y + 90, stella = { x: p.x, y: v.y + Math.min(120, v.a * 0.3) };
+      Effetti.fai('luce');
+      await Promise.all([G.corri(lui, X + 13, Y, 150, C.rosso, 18), G.corri(lei, X - 13, Y, 150, C.blu, 18)]);
+      lui.volta(true);
+      G.bagliore(X, Y - 20, 34, C.oro, { dura: 300, punte: 6 });
+      G.metti('davanti', 380, (g, k) => cuore(g, X, Y - 74, 26 * comparsa(k, 0.25, 0.8) * (1 + 0.14 * Math.sin(k * 20)), 0xd8432c, 0x3a6fd0));
+      Effetti.fai('sblocca');
+      await G.pausa(190);
+      lui.volta(false);
+      // Le due scie salgono intrecciate, poi si piegano verso la stella
+      Effetti.fai('carica');
+      S.scossa(5);
+      G.onda(X, Y, 120, [0xffffff, 0xffd45a], { dura: 380, spesso: 10 });
+      G.polvere(X, Y + 2, 60, C.polvere, { dura: 420 });
+      const punto = (u, f) => { const w = Math.min(1, u / 0.55), z = Math.max(0, (u - 0.55) / 0.45), a = u * 15 + f, r = 30 * (1 - z * 0.8) * Math.min(1, u * 6); return { x: tra(X, stella.x, spinge(z)) + Math.sin(a) * r, y: tra(tra(Y - 10, stella.y + 6, frena(w)), stella.y, z), d: Math.cos(a) }; };
+      G.metti('davanti', 600, (g, k) => {
+        const testa = Math.min(1, k * 1.25), coda = Math.max(0, testa - 0.5), n = 46;
+        for (const davanti of [false, true]) for (const [colori, f] of [[C.rosso, 0], [C.blu, Math.PI]]) for (let i = 0; i < n; i++) {
+          const u = tra(coda, testa, i / n), q = punto(u, f);
+          if (q.d > 0 === davanti) { Forme.disco(g, q.x, q.y, 2 + 8 * i / n, colori[0]); Forme.disco(g, q.x, q.y, 1 + 5 * i / n, colori[i > n * 0.8 ? 2 : 1]); }
+        }
+      });
+      lui.anima('attacco'); lei.anima('attacco');
+      await Promise.all([G.salta(lui, X + 13, Y, su, 260, 0, 0.5), G.salta(lei, X - 13, Y, su, 260, 0, 0.5)]);
+      await G.pausa(190);
+      // La stella: ogni scia che ci entra la fa più grande
+      Effetti.fai('evoca');
+      G.mirino(b, [0xffd45a, 0xffffff], { dura: 430, da: 120, a: b.a.fianco + 6 });
+      const grande = Math.min(74, v.a * 0.22);
+      for (let i = 0; i < 3; i++) G.onda(stella.x, stella.y, grande * 2.2, [0xffffff, [0xff7a4a, 0x7ab8ff, 0xffd45a][i]], { dura: 300, spesso: 7, schiaccia: 1, dopo: i * 90 });
+      await G.metti('davanti', 400, (g, k) => {
+        const r = grande * frena(k) * (1 + 0.08 * Math.sin(k * 40));
+        Forme.stella(g, stella.x, stella.y, r * 1.5, [0xd8432c, 0xff7a4a], k * 3, 6); Forme.stella(g, stella.x, stella.y, r * 1.35, [0x3a6fd0, 0x7ab8ff], k * 3 + 0.52, 6);
+        Forme.disco(g, stella.x, stella.y, r * 0.52, 0xffd45a); Forme.disco(g, stella.x, stella.y, r * 0.36, 0xffffff);
+      });
+      // Si chiude in un punto, e si spengono anche le finestre
+      cielo.buio = 1;
+      await G.metti('davanti', 150, (g, k) => Forme.stella(g, stella.x, stella.y, 4 + grande * (1 - spinge(Math.min(1, k * 1.6))), [0xffffff], 0, 4));
+      // Cade
+      const mezza = Math.min(64, v.l * 0.11), lancia = (g, w, punta) => {
+        Forme.poli(g, [[p.x - w, v.y - 6], [p.x, v.y - 6], [p.x, punta], [p.x - w * 0.5, punta - w]], 0xd8432c); Forme.poli(g, [[p.x, v.y - 6], [p.x + w, v.y - 6], [p.x + w * 0.5, punta - w], [p.x, punta]], 0x3a6fd0);
+        Forme.poli(g, [[p.x - w * 0.56, v.y - 6], [p.x + w * 0.56, v.y - 6], [p.x + w * 0.28, punta - w * 0.6], [p.x, punta], [p.x - w * 0.28, punta - w * 0.6]], 0xffd45a); Forme.poli(g, [[p.x - w * 0.3, v.y - 6], [p.x + w * 0.3, v.y - 6], [p.x, punta - 4]], 0xffffff);
+      };
+      Effetti.fai('giro');
+      const lato = b.a.fianco + 34;
+      G.salta(lui, G.dentro(b.x + lato), b.y + 1, su, 170, 0.5, 1); G.salta(lei, G.dentro(b.x - lato), b.y + 1, su, 170, 0.5, 1);
+      await G.metti('davanti', 100, (g, k) => lancia(g, mezza * 0.5, tra(v.y + 10, b.y, spinge(k))));
+      Effetti.fai('schianto'); Effetti.fai('esplode');
+      G.negativo(0xffffff, 0x14111c, 150);
+      S.scossa(16);
+      Object.assign(cielo, { alba: 1, buio: 0 });
+      G.metti('davanti', 560, (g, k) => { const w = k < 0.35 ? 1 : 1 - (k - 0.35) / 0.65; if (w > 0.03) lancia(g, mezza * w * (1 + 0.08 * Math.sin(k * 60)), b.y + 2); });
+      await G.fermo(170);
+      // Lo schianto: la terra si apre, il cuore si allarga su tutta la stanza e due tagli lo passano da parte a parte
+      Effetti.fai('schianto');
+      S.scossa(22);
+      G.crepe(b.x, b.y + 2, v.l * 0.62, { quante: 13, dura: 1200, colori: [0x2a1020, 0xffd45a] });
+      G.metti('terra', 520, (g, k) => { const r = v.a * 0.62 * frena(Math.min(1, k * 1.5)), via = k > 0.55 ? (k - 0.55) / 0.45 : 0; cuore(g, p.x, p.y - 10, r, 0xd8432c, 0x3a6fd0); if (via) cuore(g, p.x, p.y - 10, r * Math.min(1, via * 1.15), 0xffe9b0, 0xffe9b0); });
+      for (let i = 0; i < 4; i++) G.onda(b.x, b.y, v.l * (0.34 + i * 0.1), [0xffffff, [0xffd45a, 0xff7a4a, 0x7ab8ff, 0xffd45a][i]], { dura: 620, spesso: 18 - i * 3, dopo: i * 70 });
+      G.sfregio(p.x, p.y, 30, v.l * 1.2, 40, C.rosso, { dura: 520 }); G.sfregio(p.x, p.y, -30, v.l * 1.2, 40, C.blu, { dura: 520 });
+      G.bagliore(p.x, p.y, 110, C.oro, { dura: 460, punte: 8 });
+      for (const [colori, verso] of [[C.rosso, -45], [C.blu, -135], [C.oro, -90]]) G.sprizza(p.x, b.y - 12, { quanti: 30, colori, forza: 460, peso: 520, verso, apertura: 80, dura: 1100, misura: 5, suolo: b.y + 6 });
+      await G.pausa(170);
     },
   },
   /* Vespro: il rosone si accende uno spicchio alla volta, la campana suona, e davanti a ognuno si chiude un disco di luna */

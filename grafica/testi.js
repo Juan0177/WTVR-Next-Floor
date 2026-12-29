@@ -20,7 +20,7 @@ TESTI.en.grafica = {
              unici: 'Unique boss pieces', nonTrovato: 'Not found yet', uniciDa: 'Not for sale. It can drop from: {capo} ({regione}).', uniciTutti: 'You have found them all.' },
   squadra: { chi: 'Who comes with you? {posti} companions at most.', porta: 'Bring {chi}', lascia: 'Leave {chi} home', piena: 'No room left: leave someone else home first.', gioca: 'Play as {chi}', entra: 'Enter as {chi}' },
   entraTorre: 'Go in, floor {piano}',
-  panca: { esce: '{chi} sits out. {resta} fights for two.', rientra: '{chi} is back.', turni: 'Bench {turni}', breve: 'Bench' },
+  promessa: { unione: '{chi} takes on {altro}\'s strength for {turni} turns.', divisi: '{chi}\'s promise is over.', prossimo: '{chi}\'s next turn', suoTurno: '{chi}\'s turn', dopo: 'Next turn', breve: 'Wait', sempre: 'at any time', quando: 'only on {chi}\'s turn' },
   // Davanti alla torre. regole: una riga per zona, il resto si apre toccandola; chi non c'è ha già un testo corto in "regioni"
   zona: {
     regole: {
@@ -35,7 +35,7 @@ TESTI.en.grafica = {
   scontro: {
     pronta: 'Ult', danno: '−{danno}', schegge: '−{danno}, shards!', ko: '−{danno} KO',
     suChi: { nemico: '1 enemy', tutti: 'All', alleato: '1 ally', se: 'Self' },
-    ancora: { resta: '{mossa}: {chi} stays. Pick it again to go, or choose the other.', breveResta: '{chi} stays. Again to go, or choose the other.', breve: 'Again to hit {chi}.', breveAltri: 'Again to hit {chi}, or choose another.', breveAlleato: 'Again to use it on {chi}.', breveAlleatoAltri: 'Again for {chi}, or choose another.', nemico: '{mossa}: pick it again to hit {chi}.', nemicoAltri: '{mossa}: pick it again to hit {chi}, or choose another enemy.', tutti: '{mossa}: pick it again to hit them all.', alleato: '{mossa}: pick it again to use it on {chi}.', alleatoAltri: '{mossa}: pick it again to use it on {chi}, or choose another ally.' },
+    ancora: { breve: 'Again to hit {chi}.', breveAltri: 'Again to hit {chi}, or choose another.', breveAlleato: 'Again to use it on {chi}.', breveAlleatoAltri: 'Again for {chi}, or choose another.', nemico: '{mossa}: pick it again to hit {chi}.', nemicoAltri: '{mossa}: pick it again to hit {chi}, or choose another enemy.', tutti: '{mossa}: pick it again to hit them all.', alleato: '{mossa}: pick it again to use it on {chi}.', alleatoAltri: '{mossa}: pick it again to use it on {chi}, or choose another ally.' },
     foglio: { arriva: 'Incoming damage', fara: 'Next' }, totale: 'Total damage',
   },
   resoconto: {
@@ -146,6 +146,7 @@ TESTI.en.grafica = {
       cova: ['Embers stay', 'embers do not go out.'],
       attira: ['Draws hits', 'the next single-target ones.'],
       unione: ['Promise', 'two in one, turns left.'],
+      spinta: ['For You', 'bonus energy, in percent.'],
       germogli: ['Sprouts', 'heals each turn. Number: turns.'],
       tuono: ['Thunder', 'strikes after an ally\'s reaction.'],
       sovraccarico: ['Overload', 'the next Thunders hit harder.'],
@@ -178,7 +179,7 @@ TESTI.en.grafica = {
     fuoco: { nome: 'Burning', parole: ['ignite', 'Burning', 'burning'], testo: 'Burning enemies take {fuocoDanno} damage at the start of their turn, for {fuocoDurata} turns.' },
     calore: { nome: 'Heat', parole: ['heat', 'cools'], testo: 'Each level gives an enemy +{percentoCalore}% damage, up to {caloreMassimo}. {lei}\'s Frost Arrow removes {raffredda}. At full heat it takes x{incandescente} damage.' },
     energia: { nome: 'Energy', parole: ['energy'], testo: 'It charges {ulti}, which needs {costoUlti}. It comes from {lui} and {lei}\'s moves, the hits they take and combos. It carries over between floors. The other companions each charge their own.' },
-    ulti: { nome: 'Ultimate', parole: ['ultimates', 'ultimate'], testo: '{ulti}, the move {lui} and {lei} share. It costs {costoUlti} energy instead of points, and you can use it at any time. The big tree opens new ones, and you pick one before each run. The other companions each have their own.' },
+    ulti: { nome: 'Ultimate', parole: ['ultimates', 'ultimate'], testo: '{ulti}, the move {lui} and {lei} share. It costs {costoUlti} energy instead of points, and you can use it {quandoUlti}. The big tree opens new ones, and you pick one before each run. The other companions each have their own.' },
     scudo: { nome: 'Shield', parole: ['shield'], testo: 'Takes damage before health does. It lasts until the end of the fight.' },
     benedetto: { nome: 'Blessed', parole: ['blessed'], testo: 'The Priestess\'s Blessing gives the ally\'s next move or ultimate +{percentoBenedetto}% damage.' },
     carica: { nome: 'Charging', parole: ['charging'], testo: 'The enemy skips a hit now to land a much stronger one on its next turn.' },
@@ -488,7 +489,7 @@ TESTI.it.grafica = {
              unici: 'Pezzi unici dei boss', nonTrovato: 'Non trovato', uniciDa: 'Non è in vendita. Può lasciarlo: {capo} ({regione}).', uniciTutti: 'Li hai trovati tutti.' },
   squadra: { chi: 'Chi viene con voi? Al massimo {posti} compagni.', porta: 'Porta {chi}', lascia: 'Lascia a casa {chi}', piena: 'Non c\'è più posto: prima lascia a casa qualcun altro.', gioca: 'Gioca con {chi}', entra: 'Entra come {chi}' },
   entraTorre: 'Entra, piano {piano}',
-  panca: { esce: '{chi} va in panchina. {resta} combatte per due.', rientra: '{chi} è di nuovo in campo.', turni: 'Panca {turni}', breve: 'Panca' },
+  promessa: { unione: '{chi} prende la forza di {altro} per {turni} turni.', divisi: 'La promessa di {chi} è finita.', prossimo: 'Prossimo turno di {chi}', suoTurno: 'Turno di {chi}', dopo: 'Turno dopo', breve: 'Attendi', sempre: 'in qualsiasi momento', quando: 'solo nel turno di {chi}' },
   zona: {
     regole: {
       fucina: 'Le macchine si scaldano e colpiscono sempre più forte.', arena: 'Il pubblico aiuta chi dà spettacolo.', castello: 'Solo i critici rompono il vetro dei nemici.',
@@ -501,7 +502,7 @@ TESTI.it.grafica = {
   scontro: {
     pronta: 'Ulti', danno: '−{danno}', schegge: '−{danno}, schegge!', ko: '−{danno} KO',
     suChi: { nemico: '1 nemico', tutti: 'Tutti', alleato: '1 alleato', se: 'Su di sé' },
-    ancora: { resta: '{mossa}: resta {chi}. Sceglila di nuovo per partire, o scegli l\'altro.', breveResta: 'Resta {chi}. Di nuovo per partire, o scegli l\'altro.', breve: 'Di nuovo per colpire {chi}.', breveAltri: 'Di nuovo per colpire {chi}, o scegline un altro.', breveAlleato: 'Di nuovo per usarla su {chi}.', breveAlleatoAltri: 'Di nuovo per {chi}, o scegline un altro.', nemico: '{mossa}: sceglila di nuovo per colpire {chi}.', nemicoAltri: '{mossa}: sceglila di nuovo per colpire {chi}, o scegli un altro nemico.', tutti: '{mossa}: sceglila di nuovo per colpirli tutti.', alleato: '{mossa}: sceglila di nuovo per usarla su {chi}.', alleatoAltri: '{mossa}: sceglila di nuovo per usarla su {chi}, o scegli un altro alleato.' },
+    ancora: { breve: 'Di nuovo per colpire {chi}.', breveAltri: 'Di nuovo per colpire {chi}, o scegline un altro.', breveAlleato: 'Di nuovo per usarla su {chi}.', breveAlleatoAltri: 'Di nuovo per {chi}, o scegline un altro.', nemico: '{mossa}: sceglila di nuovo per colpire {chi}.', nemicoAltri: '{mossa}: sceglila di nuovo per colpire {chi}, o scegli un altro nemico.', tutti: '{mossa}: sceglila di nuovo per colpirli tutti.', alleato: '{mossa}: sceglila di nuovo per usarla su {chi}.', alleatoAltri: '{mossa}: sceglila di nuovo per usarla su {chi}, o scegli un altro alleato.' },
     foglio: { arriva: 'Danno in arrivo', fara: 'Al suo turno' }, totale: 'Danno totale',
   },
   resoconto: {
@@ -611,6 +612,7 @@ TESTI.it.grafica = {
       cova: ['Braci tenute', 'le braci non si spengono.'],
       attira: ['Attira', 'i prossimi colpi a uno solo.'],
       unione: ['Promessa', 'due in uno, turni che restano.'],
+      spinta: ['Per te', 'più energia, in percento.'],
       germogli: ['Germogli', 'si cura a turno. Numero: turni.'],
       tuono: ['Tuono', 'colpisce dopo la reazione altrui.'],
       sovraccarico: ['Sovraccarico', 'i prossimi Tuoni più forti.'],
@@ -642,7 +644,7 @@ TESTI.it.grafica = {
     fuoco: { nome: 'In fiamme', parole: ['incendiano', 'in fiamme'], testo: 'Chi è in fiamme subisce {fuocoDanno} danni all\'inizio del suo turno, per {fuocoDurata} turni.' },
     calore: { nome: 'Calore', parole: ['calore', 'raffredda'], testo: 'Ogni livello dà a un nemico +{percentoCalore}% danni, fino a {caloreMassimo}. Freccia gelida di {lei} ne toglie {raffredda}. Al massimo subisce danni x{incandescente}.' },
     energia: { nome: 'Energia', parole: ['energia'], testo: 'Carica {ulti}, che ne richiede {costoUlti}. Arriva dalle mosse di {lui} e {lei}, dai colpi che subiscono e dalle combo. Resta da un piano all\'altro. Gli altri compagni caricano ognuno la propria.' },
-    ulti: { nome: 'Ulti', parole: ['ulti'], testo: '{ulti}, la mossa che {lui} e {lei} fanno insieme. Costa {costoUlti} energia invece dei punti, e si può usare in qualsiasi momento. Il grande albero ne apre altre, e prima di ogni run se ne sceglie una. Gli altri compagni hanno ognuno la propria.' },
+    ulti: { nome: 'Ulti', parole: ['ulti'], testo: '{ulti}, la mossa che {lui} e {lei} fanno insieme. Costa {costoUlti} energia invece dei punti, e si può usare {quandoUlti}. Il grande albero ne apre altre, e prima di ogni run se ne sceglie una. Gli altri compagni hanno ognuno la propria.' },
     scudo: { nome: 'Scudo', parole: ['scudo'], testo: 'Assorbe i danni prima della vita. Dura fino alla fine dello scontro.' },
     benedetto: { nome: 'Benedetto', parole: ['benedetta', 'benedetto'], testo: 'La Benedizione della Sacerdotessa dà +{percentoBenedetto}% danni alla prossima mossa o ulti dell\'alleato.' },
     carica: { nome: 'Si carica', parole: ['caricando'], testo: 'Il nemico salta un colpo adesso per darne uno molto più forte al turno dopo.' },

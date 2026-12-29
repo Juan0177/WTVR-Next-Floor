@@ -27,7 +27,7 @@ else if (require.main === module) {
   const [quante = 100, solo, regione = 'tribunale', nomi = 'medio,auto'] = process.argv.slice(2), R = creaRegole(DATI), lavori = [];
   const tutti = ['coppia', ...Object.keys(R.dati.personaggi).filter(id => R.ultiDi(id))];
   for (const chi of solo ? solo.split(',') : tutti) for (const squadra of CON[chi] || [null]) for (const nome of nomi.split(','))
-    for (const ulti of chi === 'coppia' ? Object.keys(DATI.ulti).filter(id => !DATI.ulti[id].di) : R.ultiPer(chi)) lavori.push({ chi, ulti, squadra, nome, quante: Number(quante), regione });
+    for (const ulti of chi === 'coppia' ? Object.keys(DATI.ulti).filter(id => !DATI.ulti[id].di && !DATI.ulti[id].torna) : R.ultiPer(chi)) lavori.push({ chi, ulti, squadra, nome, quante: Number(quante), regione });
   // Un lavoro alla volta per processore; le righe escono comunque in ordine
   const esiti = [];
   let prossimo = 0, stampate = 0;
