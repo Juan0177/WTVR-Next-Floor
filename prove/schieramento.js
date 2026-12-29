@@ -91,7 +91,7 @@ const porta = (lingua, largo, alto, sistema = () => {}) => {
   return S;
 };
 for (const lingua of Object.keys(TESTI)) for (const [largo, alto] of [[640, 360], [360, 640]]) test(`senza la gilda al completo la porta dice quanti ne mancano e non si entra, ${largo}x${alto} ${lingua}`, () => {
-  for (const [quanti, gilda] of [[6, null], [1, SEI.slice(1)]]) {
+  for (const [quanti, gilda] of [[6, []], [1, SEI.slice(1)]]) {
     const S = porta(lingua, largo, alto, p => { p.gilda = gilda; }), avviso = S.partita.t('grafica.schieramento.manca', { numero: quanti });
     assert.ok(!avviso.includes('grafica.')); assert.ok(testi(S).join(' ').includes(avviso.split(' ').slice(0, 3).join(' ')), avviso);
     assert.ok(S.cornice.pulsanti.at(-1).spento);
@@ -100,6 +100,17 @@ for (const lingua of Object.keys(TESTI)) for (const [largo, alto] of [[640, 360]
   }
   const S = porta(lingua, largo, alto);
   assert.ok(!S.cornice.pulsanti.at(-1).spento); S.entraNellaTorre(); assert.equal(S.partita.entrate, 1); assert.ok(S.partita.stato.schiera);
+});
+for (const lingua of Object.keys(TESTI)) test(`senza la gilda costruita la porta sembra aperta, ma chi entra viene buttato fuori, ${lingua}`, () => {
+  const S = porta(lingua, 640, 360, p => { p.gilda = null; }), { partita: p } = S, fatto = [];
+  p.borgo = { caccia() { fatto.push('fuori'); } };
+  assert.ok(!testi(S).join(' ').includes(p.t('grafica.schieramento.mancaTitolo')), 'non lo si dice prima');
+  const entra = S.cornice.pulsanti.at(-1);
+  assert.ok(!entra.spento && entra.testo !== p.t('prossime.stato'));
+  S.entraNellaTorre();
+  assert.deepEqual(fatto, ['fuori']); assert.equal(p.entrate, 0); assert.equal(p.stato, undefined);
+  S.scegliZona('arena'); S.entraNellaTorre();
+  assert.equal(p.entrate, 1, 'nelle altre zone si entra come sempre'); assert.equal(fatto.length, 1);
 });
 test('nel Giardino la gilda non va da sola, nemmeno se era stata scelta in un\'altra zona', () => {
   const S = porta('it', 640, 360, (p, S) => { p.completate.giardino = 1; S.conGilda = true; });

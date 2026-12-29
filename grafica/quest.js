@@ -1,5 +1,5 @@
 /* QUEST: come si arriva al sesto della gilda. L'annuncio con la sua sagoma, l'indizio del capogilda, il passante con la sfida e il lancio della moneta.
-   Sono scene del borgo: quando succedono lo dicono le regole (progressi.quest, R.passante, R.nellaGilda), le parole sono in grafica.quest e grafica.scene di TESTI. */
+   Prima ancora, il capogilda in bancarotta alla porta della zona 8. Sono scene del borgo: quando succedono lo dicono le regole (progressi.quest, R.passante, R.nellaGilda), le parole sono in grafica.quest e grafica.scene di TESTI. */
 Object.assign(Borgo.prototype, {
   // Il passante sta davanti alla torre solo finché la sfida è da fare
   gentePassante(nome) { const [x, y, verso] = MAPPE.borgo.passante; return nome === 'borgo' && R.passante(this.partita.progressi) ? [{ id: 'passante', x, y, verso }] : []; },
@@ -19,6 +19,24 @@ Object.assign(Borgo.prototype, {
     }
     this.vetrina = null;
     this.disegnaDialogo();
+  },
+  // Dove servono due squadre, senza la gilda non si sale: la porta butta fuori, e il capogilda spiega perché
+  caccia() { this.cacciati = true; this.partita.schermate.porta('borgo', 'torre'); this.partita.schermate.vai('villaggio'); },
+  async permesso() {
+    const { partita: p } = this, nota = p.scene.includes('permesso'), valori = { costo: p.breve(DATI.gilda.costo) }, voci = ASPETTO.borgo.scene.permesso, [x, y] = MAPPE.borgo.recluta;
+    this.gruppo.slice(1).forEach((g, i) => { g.metti(this.capo.x + (i % 2 ? 1 : -1), this.capo.y, 'giu'); g.sprite.setVisible(true); });
+    const chi = Object.assign(new Passante(this, ASPETTO.borgo.passi.capogilda, x, y, 'su'), { id: 'capogilda', casa: { x, y } });
+    this.gente.push(chi);
+    Effetti.fai('colpoForte');
+    this.cameras.main.shake(...ASPETTO.borgo.cacciati);
+    await this.muoviTenda(1, 0);
+    if (!nota) await this.dice(this.chiunque(voci[0]), () => this.t('scene.permesso.0'));
+    await this.cammina(chi, this.capo.x, this.capo.y + 1);
+    if (nota) await this.dice(this.persona('capogilda'), () => this.t('quest.fuori', valori));
+    else for (let i = 1; i < voci.length; i++) await this.dice(this.chiunque(voci[i]), () => this.t(`scene.permesso.${i}`, valori));
+    this.segnaScena('permesso');
+    await this.cammina(chi, x, y);
+    await this.passa(() => { this.gente.splice(this.gente.indexOf(chi), 1); this.togliDalMondo(chi.sprite); });
   },
   // La prima volta è una scena; poi basta la riga che dice a che punto si è
   async indizio() {
