@@ -67,12 +67,13 @@ class Mattoni {
     g.fillStyle(fondo); g.fillRect(x + spesso, y + spesso, l - spesso * 2, a - spesso * 2);
   }
   // Il dorso di una carta: tinta piena, un filo d'oro e una maschera
-  dorso(x, y, l, a, viva = true) {
+  dorso(x, y, l, a, viva = true, maschera = true) {
     const D = ASPETTO.carte.dorso, g = this.fondo;
     this.scheda(x, y, l, a, viva ? D.fondo : D.spento, viva ? D.bordo : D.bordoSpento, g, 2);
     if (l < 24) return;
     g.fillStyle(viva ? D.filo : D.bordoSpento); g.fillRect(x + 5, y + 5, l - 10, a - 10);
     g.fillStyle(viva ? D.fondo : D.spento); g.fillRect(x + 6, y + 6, l - 12, a - 12);
+    if (!maschera) return;
     const o = this.icona(x + Math.floor((l - 13) / 2), y + Math.floor((a - 13) / 2), 'posa');
     if (!viva) o.setAlpha(0.45);
   }

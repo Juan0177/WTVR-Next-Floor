@@ -41,10 +41,12 @@ class Carte extends Mattoni {
       return prima.forEach((id, i) => { const x = posti[i][0] + Math.floor((largo - l) / 2); if (giro < 0.5) this.faccia(x, posti[i][1], l, alto, id); else this.dorso(x, posti[i][1], l, alto); });
     }
     const passo = scambio + pausa, k = Math.min(scambi.length - 1, Math.floor((t - gira) / passo)), q = Math.min(1, (t - gira - k * passo) / scambio), liscio = q * q * (3 - 2 * q), [a, b] = scambi[k];
-    prima.forEach((_, i) => { if (i !== a && i !== b) this.dorso(...posti[i], largo, alto); });
     // Una passa davanti, un po' più in alto; l'altra dietro, un po' più in basso
-    const corre = (da, verso, su) => this.dorso(Math.round(posti[da][0] + (posti[verso][0] - posti[da][0]) * liscio), posti[da][1] - Math.round(Math.sin(Math.PI * q) * su), largo, alto);
-    corre(b, a, -alza); corre(a, b, alza);
+    const corre = (da, verso, su) => [Math.round(posti[da][0] + (posti[verso][0] - posti[da][0]) * liscio), posti[da][1] - Math.round(Math.sin(Math.PI * q) * su)];
+    const pila = [...posti.slice(0, prima.length).filter((_, i) => i !== a && i !== b), corre(b, a, -alza), corre(a, b, alza)];
+    // I disegni stanno tutti sopra alle tinte: la maschera di una carta coperta da un'altra non si disegna
+    const libera = (x, i) => pila.slice(i + 1).every(([sopra]) => Math.abs(sopra - x) >= (largo + 13) / 2);
+    pila.forEach(([x, y], i) => this.dorso(x, y, largo, alto, true, libera(x, i)));
   }
   faccia(x, y, l, a, id) {
     const C = ASPETTO.colori, nome = this.partita.nomeMossa(id);
