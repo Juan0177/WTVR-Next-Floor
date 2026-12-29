@@ -20,7 +20,7 @@ const tocca = (s, chi) => { s.fase = 'azione'; s.attore = chi; };
 function scontro({ compagni, nodi, buff = [], potenziati = [], regione = 'cripta' } = {}) {
   let seme = 1, s;
   do s = R.nuovaRun(seme++, progressi(compagni, nodi), false, regione); while (s.nemici.length < 2);
-  Object.assign(s, { buff, potenziati, punti: 3, intesa: 0 });
+  Object.assign(s, { buff, potenziati, punti: 3, intesa: 0, adatta: null });   // danni e cure fissi della Cripta, non della zona più alta finita
   for (const n of s.nemici) Object.assign(n, { pv: 50000, pvMax: 50000, attesa: 5000, lastre: 0 });
   tocca(s, 'gladiatrice');
   return { s, n: s.nemici[0], altro: s.nemici[1], ...Object.fromEntries(s.eroi.map(e => [e.id, e])) };

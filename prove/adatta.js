@@ -1,0 +1,86 @@
+// Le zone già finite seguono la squadra che entra: node --test prove/adatta.js. Le percentuali si misurano con prove/simula-adatta.js
+const test = require('node:test'), assert = require('node:assert/strict');
+const { DATI, TESTI, creaRegole } = require('./carica')(), R = creaRegole(DATI), ZONE = Object.keys(DATI.regioni), SEI = Object.keys(DATI.gilda.personaggi), copia = x => JSON.parse(JSON.stringify(x));
+// Chi ha finito le prime "finite" zone, con tutto il gear normale a "gear" livelli dal massimo
+function progressi(finite, { meno = 0, livello = 1, compagni = ['chierica'] } = {}) {
+  const p = R.nuoviProgressi();
+  ZONE.forEach((id, i) => { p.completate[id] = +(i < finite); });
+  for (const id of Object.keys(p.vinti)) p.vinti[id] = p.completate[R.postoCapo(id).regione];
+  for (const id of Object.keys(p.gear)) if (DATI.gear[id].iniziale) p.gear[id] = Math.max(0, R.livelloMassimo(p, id) - meno);
+  for (const id of Object.keys(p.livelli)) p.livelli[id] = livello;
+  p.reclute = ['chierica', 'pietra', 'gladiatrice', 'fuochista', 'assassino'];
+  for (const id of compagni) R.scegliRecluta(p, id);
+  if (finite > 6) { p.quest = 3; p.oro = 1e6; R.costruisciGilda(p); for (const id of SEI) R.arruola(p, id); }
+  return p;
+}
+const vita = s => s.nemici.reduce((t, n) => t + n.pvMax, 0), attacco = s => s.nemici.reduce((t, n) => t + n.attacco, 0);
+
+test('la prima volta i nemici hanno i numeri della zona, dalla seconda seguono la squadra', () => {
+  for (const [i, zona] of ZONE.entries()) if (!R.conMete(zona)) {
+    const prima = R.nuovaRun(3, progressi(i), false, zona), dopo = R.nuovaRun(3, progressi(i + 1), false, zona);
+    assert.equal(prima.adatta, null, zona);
+    assert.ok(dopo.adatta.vita > 0 && dopo.adatta.danno > 0, zona);
+    prima.nemici.forEach((n, k) => {
+      assert.ok(Math.abs(dopo.nemici[k].pvMax - n.pvMax * dopo.adatta.vita) <= 1 + dopo.adatta.vita, zona);
+      assert.ok(Math.abs(dopo.nemici[k].attacco / n.attacco - dopo.adatta.danno) < 1e-6, zona);
+    });
+  }
+});
+
+test('gear migliore, livelli più alti e più compagni: nemici più forti', () => {
+  const run = o => R.nuovaRun(3, progressi(4, o), false, 'cripta'), base = run({ meno: 1 });
+  for (const o of [{}, { meno: 1, livello: 10 }, { meno: 1, compagni: ['chierica', 'pietra'] }]) assert.ok(vita(run(o)) > vita(base), JSON.stringify(o));
+  assert.ok(attacco(run({})) > attacco(base) && attacco(run({ meno: 1, livello: 10 })) > attacco(base));
+});
+
+test('una zona che non è nell\'elenco tiene i suoi numeri', () => {
+  const { cripta } = DATI.adatta.zone;
+  delete DATI.adatta.zone.cripta;
+  try { assert.equal(R.nuovaRun(3, progressi(4), false, 'cripta').adatta, null); } finally { DATI.adatta.zone = { cripta, ...DATI.adatta.zone }; }
+});
+
+test('Sotterranei, cimitero, sfida e prova di un personaggio non cambiano', () => {
+  const p = progressi(9);
+  for (const s of [R.iniziaOndate(p, 3), R.iniziaOmbra(p, 3, 're'), R.iniziaSaggio(p, 3, 'vera')]) assert.equal(s.adatta, null);
+  const saggio = R.iniziaSaggio(p, 3, 'vera'), { vita: v } = saggio.nemici[0], tipo = DATI.nemici[saggio.nemici[0].tipo];
+  assert.ok(saggio.nemici[0].pvMax < tipo.vita * 6, String(v));
+});
+
+test('la squadra della gilda ha la sua misura, e nelle zone a due squadre ognuna la propria', () => {
+  const p = progressi(9), s = R.iniziaSeconda(copia(p), 3, 'teatro');
+  assert.ok(s.adatta.vita > 0);
+  const due = R.iniziaRun(copia(p), 3, false, 'giardino'), sue = { storia: due.adatta, gilda: due.schiera.altra.adatta };
+  assert.notDeepEqual(sue.storia, sue.gilda);
+  for (const scambia of [false, true]) {      // quello che si vede prima di entrare è quello che poi c'è
+    const t = copia(due);
+    if (scambia) R.scambiaMete(t);
+    const [vista] = R.mete(t);
+    assert.ok(R.entraMeta(t));
+    assert.deepEqual(t.adatta, sue[vista.squadra]);
+    assert.deepEqual(t.nemici.map(n => [n.tipo, n.pvMax, Math.round(n.attacco)]), vista.nemici.map(n => [n.tipo, n.pv, n.attacco]));
+  }
+});
+
+test('chi riparte dal guardiano trova nemici sulla squadra di adesso', () => {
+  const p = progressi(4), q = progressi(4, { livello: 10 }), ripartenza = { regione: 'cripta', piano: 6, ulti: p.ulti, compagni: ['chierica'], buff: [], energia: 0, energie: {}, roundPrecedenti: 0 };
+  assert.ok(R.iniziaRun({ ...q, ripartenza }, 3, true).adatta.vita > R.iniziaRun({ ...p, ripartenza }, 3, true).adatta.vita);
+});
+
+test('si salva e si riprende; una misura rovinata no; una run della versione 37 finisce con i nemici di prima', () => {
+  for (const [p, zona] of [[progressi(4), 'cripta'], [progressi(9), 'pozzo']]) {
+    const s = R.iniziaRun(p, 5, false, zona);
+    if (s.schiera) R.entraMeta(s);
+    for (let i = 0; i < 3 && s.fase === 'avanza'; i++) R.avanza(s);
+    const testo = R.scriviSalvataggio(p, {}, s), rifatto = f => { const v = JSON.parse(testo); f(v); return R.leggiSalvataggio(JSON.stringify(v)); };
+    assert.deepEqual(R.leggiSalvataggio(testo).run, copia(s), zona);
+    assert.equal(rifatto(v => { v.run.adatta.vita = -1; }).run, null);
+    const vecchio = rifatto(v => { v.versione = 37; for (const x of [v.run, ...(v.run.schiera ? [v.run.schiera.altra] : [])]) delete x.adatta; });
+    assert.ok(vecchio.run, zona);
+    assert.equal(vecchio.run.adatta, null);
+    assert.equal(vecchio.run.nemici[0].pvMax, s.nemici[0].pvMax);
+  }
+});
+
+test('i testi ci sono in tutte le lingue', () => {
+  for (const t of Object.values(TESTI)) for (const k of ['adatta', 'adattaBreve', 'adattaPrima']) assert.ok(t.villaggio[k]);
+});
