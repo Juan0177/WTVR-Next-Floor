@@ -195,7 +195,7 @@ TESTI.en.grafica.scuola = {
   },
 };
 TESTI.it.grafica.scuola = {
-  nome: 'Piano terra', breve: 'Tutorial', regola: 'Scontri guidati, una meccanica alla volta. Nessuno può cadere e non si perde niente: tornate quando volete, o saltatelo e salite.',
+  nome: 'Piano terra', breve: 'Tutorial', regola: 'Scontri guidati, una meccanica alla volta. Nessuno può cadere e non si perde niente: torna quando vuoi, o saltalo e sali.',
   altre: 'Altre lezioni si aprono salendo.', fatta: 'Fatta', comincia: 'Comincia: {nome}', passo: '{nome}, {passo} di {passi}', continua: 'Avanti',
   intanto: 'Per adesso usa la mossa che vuoi.', senzaAuto: 'Niente Auto in una lezione: qui si impara a mano.', pausa: 'Uscendo da una lezione non si perde niente.',
   finita: 'Lezione imparata', prossima: 'Prossima: {nome}', ripeti: 'Rifai', torna: 'Torna alla torre',
