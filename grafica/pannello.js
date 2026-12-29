@@ -510,7 +510,7 @@ class Pannello extends Mattoni {
       const su = (x, y, testo, colore) => { const o = this.scritta(x, y, testo, colore); t.pezzi.add(o); return o; };
       const alta = attore.a.piedi[1];
       t.z.setSize(attore.a.fianco * 2 + 40, alta + (attore.eroe ? 20 : 54 + BARRA_NEMICO));
-      if (attore.eroe) { const scritte = this.targaEroe(u, t, su, alta, attore.casa.x); if (p.pozzo && this.scena.formato.cima) presi.push(...scritte.map(([x, y, l, a]) => [x, attore.casa.y + y, l, a])); }
+      if (attore.eroe) { const scritte = this.targaEroe(u, t, su, alta, attore.casa.x); if (p.pozzo) presi.push(...scritte.map(([x, y, l, a]) => [x, attore.casa.y + y, l, a])); }
       else posti.push({ n, u, t, su, attore, alta });
     }
     // Prima vita e stati di tutti, poi le intenzioni: ognuna cerca un posto libero sopra al suo nemico, i boss per primi perché le loro sono le più grandi, cominciando da quello contro il bordo
@@ -658,7 +658,7 @@ class Pannello extends Mattoni {
     if (i.lento) righe.push([p.t('grafica.pozzo.lento', { turni: i.lento }), C.scudo]);
     if (i.scotta) righe.push([p.t('grafica.pozzo.scotta', { turni: i.scotta }), C.marchio]);
     if (i.para) righe.push([p.t('ui.para', { chi: p.nome(R.parante(p.stato).id) }) + (i.perfora ? ', ' + p.t('grafica.pozzo.salva', { numero: p.salverebbe(i.para) }) : ''), C.intesa]);
-    if (i.alPostoDi && !stretti) righe.push([p.t('ui.protegge', { chi: p.nome(i.alPostoDi) }), C.tenue]);
+    if (i.alPostoDi && !stretti && !(i.perfora && i.colpi.length > 3)) righe.push([p.t('ui.protegge', { chi: p.nome(i.alPostoDi) }), C.tenue]);
     return righe;
   }
   // Che cosa farà al suo turno. Lo stato delle regole è già avanti mentre si anima: si mostra solo quando sono allineati
@@ -680,6 +680,12 @@ class Pannello extends Mattoni {
         const r = [Math.max(sinistra, Math.min(destra - l, Math.round(cx - l / 2 + dx))), Math.max(cima, base - su2), l, h];   // se sopra non ci sta, si mette di fianco
         if (libero(r, margine)) { posto = r; break; }
       }
+    // Un capo altissimo, con il nome già in cima: si mette al suo fianco, tra lui e la squadra, dove non copre nessuno
+    const { fianco } = attore.a;
+    for (let y = Math.max(cima, base); !posto && y + h < cy - 20; y += 4) for (const x of [cx - fianco - l - 4, cx + fianco + 4, cx - fianco - l - 24, cx + fianco + 24]) {
+      const r = [Math.round(x), y, l, h];
+      if (x >= sinistra && x + l <= destra && libero(r, 1)) { posto = r; break; }
+    }
     posto ??= [Math.max(sinistra, Math.min(destra - l, Math.round(cx - l / 2))), Math.max(cima, base), l, h];
     presi.push(posto);
     const x = posto[0] - cx, y = posto[1] - cy, sotto = -alta - 27 - BARRA_NEMICO;
@@ -703,8 +709,8 @@ class Pannello extends Mattoni {
   }
 
   // Numeri che saltano fuori a ogni colpo
-  numero(a, testo, colore, grande) {
-    const scala = grande ? 3 : 2, x = Math.round(a.x), y = Math.round(a.y - a.a.piedi[1] - (a.eroe ? 14 : 48));
+  numero(a, testo, colore, grande, giu = 0) {
+    const scala = grande ? 3 : 2, x = Math.round(a.x), y = Math.round(a.y - a.a.piedi[1] - (a.eroe ? 14 : 48)) + giu;
     const c = this.scena.add.container(x, y).setDepth(PIANI.scritte + 5);
     for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1]]) c.add(this.scritta(dx * scala, dy * scala, testo, 0x14111c, scala).setOrigin(0.5));
     c.add(this.scritta(0, 0, testo, colore, scala).setOrigin(0.5));

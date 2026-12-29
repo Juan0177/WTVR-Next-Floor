@@ -975,7 +975,7 @@ class Partita {
     if (!ev.via) {
       if (ev.scotta) this.stanza.effetto('fiammella', b.x, b.y - 18);
       if (ev.lento) this.stanza.regia.onda(b.x, b.y, 34, C.acqua, { dura: 480 });
-      this.pannello.numero(b, nome(stati[0][0]), stati[0][1]);
+      this.pannello.numero(b, nome(stati[0][0]), stati[0][1], false, 24);   // sotto al numero del colpo, che sta ancora salendo
     }
     this.pannello.disegna();
     return this.stanza.pausa(D.tempi.stato * (ev.via ? 1 : 2));

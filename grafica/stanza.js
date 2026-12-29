@@ -357,7 +357,7 @@ class Stanza extends Phaser.Scene {
     this.tintaEvoca = a.evoca;
     this.luci.giorno = this.giorno = !!a.giorno;
     this.luci.accese[this.giorno ? 'delete' : 'add'](this.torcia);
-    for (const o of [this.fiamma, ...this.braci.map(b => b.o)]) o.setVisible(!this.giorno);
+    for (const o of [this.fiamma, ...this.braci.map(b => b.o)]) o.setVisible(!this.giorno && !a.senzaFiamma);
     const grani = a.grani || ASPETTO.polvere.colori;
     this.grani.forEach((g, i) => g.o.setFillStyle(grani[i % grani.length]));
     ASPETTO.sfondo.forEach((s, i) => this.strati[i].setTexture(s.fogli[regione]));

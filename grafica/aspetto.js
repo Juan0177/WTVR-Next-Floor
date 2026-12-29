@@ -520,15 +520,16 @@ const ASPETTO = {
       10: { buio: '#ccdaf4' },
     } },
     // Il pozzo: sull'orlo scende il giorno, dal boss è già sera. In fondo la luce arriva solo nel mezzo, e al boss quasi non arriva più
-    pozzo: { buio: '#f4f4e4', giorno: true, torcia: 'verde', evoca: 'fredda', grani: [0xffffff, 0xeef4d8, 0xc4e6f4], piani: {
-      5:  { buio: '#ece4cc' },
-      9:  { buio: '#b8bccc' },
-      10: { buio: '#d4c0b4', torcia: 'calda' },
+    // Il Pozzo è di notte: solo le candele nelle nicchie e, in fondo, l'oro che manda un po' di luce. senzaFiamma: nessun muro regge la torcia
+    pozzo: { buio: '#6a7096', torcia: 'calda', senzaFiamma: true, evoca: 'fredda', luci: [[90, 100, [104, 72, 40]], [560, 100, [104, 72, 40]]], grani: [0xc9cdec, 0x9fb4d0, 0xffe08a], piani: {
+      5:  { buio: '#625f8c' },
+      9:  { buio: '#77769c' },
+      10: { buio: '#5f547e' },
     } },
-    pozzoFondo: { buio: '#d4e6f4', giorno: true, torcia: 'fredda', evoca: 'fredda', grani: [0xa8dcec, 0xffe08a, 0xffffff], piani: {
-      5:  { buio: '#c0d8ee' },
-      9:  { buio: '#a4b8d8' },
-      10: { buio: '#a0b0dc', luci: [[340, 206, [190, 128, 70]]] },
+    pozzoFondo: { buio: '#5a72a4', torcia: 'fredda', senzaFiamma: true, evoca: 'fredda', luci: [[340, 206, [150, 104, 58]]], grani: [0xa8dcec, 0xffe08a, 0xffffff], piani: {
+      5:  { buio: '#506698' },
+      9:  { buio: '#64749e' },
+      10: { buio: '#4a5890', luci: [[340, 206, [190, 128, 70]]] },
     } },
   },
 
