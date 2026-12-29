@@ -3346,6 +3346,7 @@ const ICONE = [
   /* moneta: la moneta di un desiderio, con la stella */ ['....yyyyy....', '..yyoooooyy..', '.yoooowooooy.', '.yooowwwoooy.', 'yoowwwwwwwooy', 'yooowwwwwoooy', 'yooowwwwwoooy', 'yooowwowwoooy', 'yooowooowoooy', '.yooooooooom.', '.yyooooooomm.', '..mmooooomm..', '....mmmmm....'],
   /* immuneFisico, immuneFuoco, immuneAcqua, immuneFulmine, immuneNatura: il segno dentro a un cerchio di ferro, con la sbarra */ ...['fisico', 'fuoco', 'acqua', 'fulmine', 'natura'].map(e => sopra(TIPI[e], vietato)),
   /* legame: due anelli di una catena */ ['.............', '.oooooo......', 'oyyyyyoo.....', 'oy....yo.....', 'oy..wwwwwww..', 'oy..wg.yo.gw.', 'ooyywgyyo..gw', '.ooowgoo...gw', '....wg.....gw', '....gwg...ggw', '.....gwwwwww.', '......ggggg..', '.............'],
+  /* guscio: una noce, dura fuori */ ['.............', '.....kkk.....', '...kkmomkk...', '..kmoomoomk..', '.kmoymmmoook.', '.kmoymoommok.', 'kmooymommoomk', 'kmomoomoommok', 'kmmoomommoomk', '.kmoommoomok.', '.kmmoomoommk.', '..kkmmmmmkk..', '....kkkkk....'],
   /* preso: una testa appesa a due fili */ ['..l.......l..', '..l.......l..', '..l.......l..', '..l.wwwww.l..', '..lwwwwwwwl..', '..wwwwwwwww..', '..wppwwwppw..', '..wpkwwwpkw..', '..wwwwwwwww..', '..wwpppppww..', '...wwwwwww...', '....wwwww....', '.............'],
 ];
 // Scintille: due lame che si toccano, quando una parata è perfetta. Saldo: tre tagli rossi e la barra finale, quando arriva il conto

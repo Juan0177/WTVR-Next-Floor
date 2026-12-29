@@ -1,7 +1,7 @@
 /* SCHIERAMENTO: la pagina prima di ogni piano con due metà. Fa vedere chi c'è in ognuna, con vita, difesa e resistenze, e lascia scegliere
    quale squadra ci va. Le regole (R.mete, R.scambiaMete, R.entraMeta) sono in prototipo/index.html.
    Qui c'è anche la pagina della moneta del Pozzo, dove le metà si pagano i debiti a vicenda. */
-const SEGNI = ['prende', 'perfora', 'lento', 'scotta'], ICONE_SEGNI = { prende: 'preso' }, ICONE_REGOLE = { immuni: 'immuneFisico', link: 'legame' }, ICONE_DESIDERI = { punti: 'punto', cura: 'cura', energia: 'fulmine' };   // che cosa fanno i nemici del Pozzo, e che cosa si può chiedere
+const SEGNI = ['prende', 'perfora', 'lento', 'scotta'], ICONE_SEGNI = { prende: 'preso' }, ICONE_REGOLE = { immuni: 'immuneFisico', link: 'legame', guscio: 'guscio' }, ICONE_DESIDERI = { punti: 'punto', cura: 'cura', energia: 'fulmine' };   // che cosa fanno i nemici del Pozzo, e che cosa si può chiedere
 Object.assign(Schermate.prototype, {
   meta(chiave, valori) { return this.partita.t('grafica.schieramento.' + chiave, valori); },
   nelPozzo(chiave, valori) { return this.partita.t('grafica.pozzo.' + chiave, valori); },
@@ -20,7 +20,7 @@ Object.assign(Schermate.prototype, {
     });
   },
   // Una metà: la stagione, la squadra che ci va, e i nemici uno sotto all'altro
-  cartaMeta(f, p, { regola, stagione, squadra, fatta, debiti, nemici }, i, qui, azione, barre) {
+  cartaMeta(f, p, { regola, guscio, stagione, squadra, fatta, debiti, nemici }, i, qui, azione, barre) {
     const C = ASPETTO.colori, { x, y, largo: l } = f, A = ASPETTO.stagioni[stagione], altri = p.stato.schiera.altra.eroi, eroi = (squadra === 'gilda') === !!p.stato.gilda ? p.stato.eroi : altri, passo = Math.min(28, Math.floor((l - 16 - 26) / (eroi.length - 1)));
     const pezzi = [], scrivi = (X, Y, t, c) => pezzi.push(() => f.testo(X, Y, t, c)), dentro = l - 16;
     let Y = y + 8;
@@ -31,13 +31,19 @@ Object.assign(Schermate.prototype, {
     Y += 16;
     if (fatta || !ciSta(nome)) for (const r of f.aCapo(nome, dentro)) { scrivi(x + 8, Y, r, C.testo); Y += 14; }
     const facce = Y; Y += 32;
-    // La regola di questa metà, quando c'è
-    if (regola) {
-      const nome = this.meta('regole.' + regola), X0 = x + 8 + (eroi.length - 1) * passo + 26 + 8, accanto = X0 + 17 + f.larga(nome) <= x + l - 6, [X, Y0] = accanto ? [X0, facce + 7] : [x + 8, Y];   // di fianco ai ritratti, se ci sta
-      pezzi.push(() => f.icona(X, Y0 - 2, ICONE_REGOLE[regola]));
+    // Le regole di questa metà, quando ci sono: di fianco ai ritratti, se ci stanno, o nella riga sotto, una dopo l'altra
+    const regole = [regola, guscio && 'guscio'].filter(Boolean).map(id => ({ id, nome: this.meta('regole.' + id) })), X0 = x + 8 + (eroi.length - 1) * passo + 26 + 8;
+    const accanto = regole.every(r => X0 + 17 + f.larga(r.nome) <= x + l - 6);
+    let q = x + 8;
+    regole.forEach(({ id, nome }, k) => {
+      const serve = 17 + f.larga(nome);
+      if (!accanto && q > x + 8 && q + serve > x + l - 6) { q = x + 8; Y += 17; }
+      const [X, Y0] = accanto ? [X0, facce + (regole.length > 1 ? k * 15 : 7)] : [q, Y];
+      pezzi.push(() => f.icona(X, Y0 - 2, ICONE_REGOLE[id]));
       pezzi.push(() => this.spiegabile(f, p, X + 17, Y0, nome, A.colore));   // toccando la parola si legge che cos'è
-      if (!accanto) Y += 17;
-    }
+      q += serve + 10;
+    });
+    if (regole.length && !accanto) Y += 17;
     // I debiti si vedono prima di entrare: contano per chi ci va adesso
     if (debiti) {
       const Y0 = Y, righe = f.aCapo(this.nelPozzo('nemici', { percento: p.pesoDebiti(debiti, squadra) }), dentro - 18);

@@ -53,7 +53,7 @@ const Glossario = {
   delPozzo() {
     const percento = x => Math.round(x * 100), { danno, massimo } = D.regioni.pozzo.moneta, { lento, scotta } = D.generali.debuff;
     return { percentoDebito: percento(danno), massimoDebiti: massimo, percentoLento: percento(lento), percentoScotta: percento(scotta.parte), massimoScotta: percento(scotta.massimo), percentoPerfora: percento(D.azioniNemici.arpione.perfora),
-             percentoLink: percento(D.generali.link.attacco), percentoLinkParte: percento(D.generali.link.parte), massimoLink: D.generali.link.massimo, turniPreso: D.generali.presi.turni };
+             percentoGuscio: percento(D.generali.guscio.ignora), percentoLink: percento(D.generali.link.attacco), percentoLinkParte: percento(D.generali.link.parte), massimoLink: D.generali.link.massimo, turniPreso: D.generali.presi.turni };
   },
   // Tutti i numeri che una spiegazione può nominare
   valori(p) {

@@ -3,7 +3,7 @@
 // dueTratti e tratti ne hanno due e tre a testa: il secondo si apre finito il Tribunale;
 // metà ha metà dei nodi, il gear di prima e un livello di mezzo; senza alberi è una gilda mai allenata nello skill tree.
 // Dopo il caso si possono mettere armi alternative, al massimo e in mano a chi le usa: tutto+spadone+ancora; tutto+armi le mette a tutti.
-// Giocatori: medio fa a caso metà delle mosse, auto gioca sempre la mossa scelta dal gioco. Scelte: storia o gilda sempre nella prima metà, acaso, giusta (chi soffre meno le resistenze di quella metà), sbagliata.
+// Giocatori: medio fa a caso metà delle mosse, auto gioca sempre la mossa scelta dal gioco. Scelte: storia o gilda sempre nella prima metà, acaso, giusta (la gilda dove i nemici hanno il guscio, se no chi soffre meno le resistenze di quella metà), sbagliata.
 // Per ogni riga: guardiani e boss battuti (vinti / iniziati), run finite, oro a run, vita persa in media in un piano normale da ogni squadra, chi cade e dove, round contro guardiani e boss.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
 const { DATI, creaRegole } = require('./carica')({ animali: true });
@@ -37,7 +37,7 @@ function mossaACaso(s) {
 // Quanto una squadra soffre le resistenze di una metà: la media delle resistenze agli elementi, che contano solo per la gilda
 function peso(meta) { const l = meta.nemici; return l.reduce((t, n) => t + ['acqua', 'fulmine', 'natura', 'fuoco'].reduce((x, k) => x + (n.resiste?.[k] || 0), 0) - (n.difesa || 0) * 2, 0) / l.length; }
 function schiera(s, scelta) {
-  const m = R.mete(s), prima = { storia: 'storia', gilda: 'gilda', acaso: scegli(['storia', 'gilda']) }[scelta] || ((peso(m[0]) < peso(m[1])) === (scelta === 'giusta') ? 'gilda' : 'storia');
+  const m = R.mete(s), prima = { storia: 'storia', gilda: 'gilda', acaso: scegli(['storia', 'gilda']) }[scelta] || ((m[0].guscio || (!m[1].guscio && peso(m[0]) < peso(m[1]))) === (scelta === 'giusta') ? 'gilda' : 'storia');
   if (s.schiera.meta === 0 && s.schiera.prima !== prima) R.scambiaMete(s);
 }
 function gioca({ regione, caso, giocatore, scelta }, t) {
@@ -63,7 +63,7 @@ function gioca({ regione, caso, giocatore, scelta }, t) {
       const vinta = s.fase !== 'sconfitta', k = `${dove.chi} ${dove.dove}`;
       t.metà[`${dove.tipo} ${k}`] ??= [0, 0]; t.metà[`${dove.tipo} ${k}`][1]++; if (vinta) t.metà[`${dove.tipo} ${k}`][0]++;
       if (vinta && dove.tipo === 'normale') { const dopo = chi.reduce((x, e) => x + Math.max(0, e.pvPrima ?? e.pv) / e.pvMax, 0) / chi.length; t.persa[dove.chi][0] += prima - dopo; t.persa[dove.chi][1]++; }
-      if (vinta && dove.tipo !== 'normale') { const q = t.round[`${dove.tipo} ${dove.dove}`] ??= [0, 0]; q[0] += s.roundPrecedenti - round; q[1]++; }
+      if (vinta) { const q = t.round[dove.tipo === 'normale' ? k : `${dove.tipo} ${dove.dove}`] ??= [0, 0]; q[0] += s.roundPrecedenti - round; q[1]++; }
       if (vinta && dove.ultima && dove.tipo !== 'normale') t[dove.tipo][0]++;
       if (!vinta) t.cade[dove.piano] = (t.cade[dove.piano] || 0) + 1;
       dove = null;
