@@ -1,5 +1,5 @@
 /* MATTONI: scritte, riquadri, icone e barre con cui si disegnano il pannello dello scontro e le schermate. */
-const inScena = u => (u.faseDue && aspettoDi(u.tipo).inverno) || u.tipo;             // chi cambia stagione ha un altro sprite
+const inScena = u => (u.faseDue && aspettoDi(u.tipo).inverno) || (u.barra % 2 === 0 && aspettoDi(u.tipo).pietra) || u.tipo;             // chi cambia stagione, o faccia con la barra di vita, ha un altro sprite
 const CORPO = 16;                             // misura nominale del carattere una volta diventato immagine
 
 // Il browser lo concede solo al rilascio del dito. Su iPhone non esiste: lì il tasto non compare

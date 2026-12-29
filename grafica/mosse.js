@@ -19,7 +19,7 @@ const scatta = async (G, chi, [x, y], ms, tinte, ogni = 24) => { chi.anima('atta
 /* Qualcosa che vola dall'arma al bersaglio lasciando una scia. Il disegno è quello di chi tira */
 const bocca = chi => { const { largo, piedi, bocca: p } = chi.a, [bx, by] = p || [largo * 0.8, piedi[1] / 2]; return { x: chi.x + (bx - piedi[0]) * chi.verso, y: chi.y - piedi[1] + by }; };
 async function vola({ G, S, chi, m, tinte }, b, { largo = 5, lungo = 60, veloce = 1, grande = 1 } = {}) {
-  const da = bocca(chi), a = b.petto, nome = chi.a.proiettile || 'freccia', tinta = m.tinta || chi.a.tinta, x1 = a.x - chi.verso * 6, ms = Math.max(110, Math.hypot(a.x - da.x, a.y - da.y) * 0.62 / veloce);
+  const da = bocca(chi), a = b.petto, nome = m.proiettile || chi.a.proiettile || 'freccia', tinta = m.tinta || chi.a.tinta, x1 = a.x - chi.verso * 6, ms = Math.max(110, Math.hypot(a.x - da.x, a.y - da.y) * 0.62 / veloce);
   const f = S.add.sprite(da.x, da.y, ASPETTO.effetti[nome].foglio).setDepth(PIANI.sopraLuci).setFlipX(chi.verso < 0).play(nome), luce = S.luci.accendi(f, ASPETTO.luci.freccia, m.luce);
   if (tinta) f.setTint(tinta);
   f.setRotation(Math.atan2((a.y - da.y) * chi.verso, Math.abs(a.x - da.x))).setScale(grande);
@@ -40,6 +40,38 @@ const cade = (G, x, y, tinte, { dopo = 0, stella = false, largo = 7, ms: scende 
   G.metti('davanti', scende, (g, k) => { const X = x - piega * (1 - k), Y = y - alto * (1 - k); Forme.lama(g, X - piega * 0.32, Y - alto * 0.32, X, Y, largo, tinte); if (stella) Forme.stella(g, X, Y, 9, tinte, k * 3, 5); }, dopo);
   G.sprizza(x, y, { quanti: 5, colori: tinte, forza: 150, dura: 360, suolo: y + 4, dopo: dopo + scende });
 };
+
+// Una strada a tratti dritti: quanto è lunga, dove sta ogni punto e dove si è dopo un tot
+const strada = punti => {
+  const tappe = [0];
+  for (let i = 1; i < punti.length; i++) tappe.push(tappe[i - 1] + (Math.hypot(punti[i][0] - punti[i - 1][0], punti[i][1] - punti[i - 1][1]) || 1));
+  const dove = l => { const i = Math.max(1, Math.min(punti.length - 1, tappe.findIndex(t => t >= l) === -1 ? punti.length - 1 : tappe.findIndex(t => t >= l))), k = Math.max(0, Math.min(1, (l - tappe[i - 1]) / (tappe[i] - tappe[i - 1]))), [a, b] = [punti[i - 1], punti[i]]; return { x: tra(a[0], b[0], k), y: tra(a[1], b[1], k), a: Math.atan2(b[1] - a[1], b[0] - a[0]) }; };
+  return { tappe, lunga: tappe.at(-1), dove };
+};
+// Che cosa si allunga lungo la strada, da un punto all'altro. da e a: quanto è già passato e fin dove arriva la punta
+const FILI = {
+  lingua(g, s, da, a) {
+    const p = s.dove(a);
+    for (const [c, l] of [[0x5a1428, 5], [0xd84a6c, 4], [0xff9ab0, 1.5]]) { for (let x = da; x < a; x += 3) { const q = s.dove(x); Forme.disco(g, q.x, q.y + (l < 2 ? -1 : 0), l, c); } Forme.disco(g, p.x, p.y, l + 3, c); }
+  },
+  catena(g, s, da, a) {
+    for (let x = a - 8, i = 0; x > da; x -= 7, i++) { const q = s.dove(x), c = Math.cos(q.a), d = Math.sin(q.a), l = i % 2 ? 4.5 : 3.5, w = i % 2 ? 1.5 : 3; for (const [col, m] of [[0x14111c, 1.5], [i % 2 ? 0x8a96b0 : 0xc4d0e4, 0]]) Forme.poli(g, [[-l - m, -w - m], [l + m, -w - m], [l + m, w + m], [-l - m, w + m]].map(([u, v]) => [q.x + u * c - v * d, q.y + u * d + v * c]), col); }
+    const p = s.dove(a), c = Math.cos(p.a), d = Math.sin(p.a), verso = c < 0 ? -1 : 1;
+    for (const [col, m] of [[0x14111c, 2], [0xc4d0e4, 0], [0xffffff, -1.6]]) for (const forma of [[[-10, -3 - m], [8, -3 - m], [14 + m, 3], [10, 10 + m], [2 - m, 11 + m], [6, 6 - m], [7, 2 + m], [-10, 2 + m]]]) Forme.poli(g, forma.map(([u, v]) => [p.x + u * c - v * verso * d, p.y + u * d + v * verso * c]), col);   // il gancio
+  },
+  arpione(g, s, da, a) {
+    for (let x = da; x < a - 40; x += 4) { const q = s.dove(x), y = q.y + Math.sin(x / 13) * 3; g.fillStyle(0x7a5a34); g.fillRect(Math.round(q.x), Math.round(y) + 1, 4, 2); g.fillStyle(0xe8d0a0); g.fillRect(Math.round(q.x), Math.round(y), 4, 1); }     // la corda, molle
+    const p = s.dove(a), c = Math.cos(p.a), d = Math.sin(p.a), gira = f => f.map(([u, v]) => [p.x + u * c - v * d, p.y + u * d + v * c]);
+    for (const [col, m] of [[0x14111c, 1.5], [0xc8924c, 0]]) Forme.poli(g, gira([[-44 - m, -1.5 - m], [0, -1.5 - m], [0, 1.5 + m], [-44 - m, 1.5 + m]]), col);
+    for (const [col, m] of [[0x14111c, 2], [0x8ab4cc, 0], [0xffffff, -2.5]]) { Forme.poli(g, gira([[16 + m * 1.6, 0], [0, -7 - m], [-6 - m, -10 - m], [-1, 0]]), col); Forme.poli(g, gira([[16 + m * 1.6, 0], [0, 7 + m], [-6 - m, 10 + m], [-1, 0]]), col); }
+  },
+};
+// I tre colori dell'acqua di una pozza che gira
+const mulinello = (G, x, y, r, { dura = 560, dopo = 0 } = {}) => G.metti('terra', dura, (g, k, ms) => {
+  const R = r * (k < 0.3 ? frena(k / 0.3) : k > 0.8 ? (1 - k) / 0.2 : 1);
+  [C.acqua[0], 0x174f74, 0x0f3350].forEach((c, i) => Forme.disco(g, x, y, R * (1 - i * 0.28), c, 0.36));
+  for (let i = 0; i < 3; i++) { const a = -ms / 90 + i * giro / 3, m = R * (0.92 - i * 0.2); if (m > 4) Forme.falce(g, x, y, m, m * 0.36, a, a + 2.2, 5, [C.acqua[1], C.acqua[2]]); }
+}, dopo);
 
 const MODI = {
   // Arriva accanto al bersaglio e colpisce. Chi è grosso fa tremare il pavimento
@@ -115,7 +147,7 @@ const MODI = {
   },
   // Il vetro, le stelle, la cipria o un sacco di sabbia cadono su ogni bersaglio, uno dopo l'altro
   async schegge({ G, S, chi, bersagli, m }) {
-    const { forte, segno = 'schegge', suono = 'schegge' } = m, stella = segno === 'stelle', tinte = stella ? C.oro : segno === 'tizzoni' ? C.fuoco : segno === 'spine' ? C.verde : C.ghiaccio;
+    const { forte, segno = 'schegge', suono = 'schegge' } = m, stella = segno === 'stelle', tinte = stella ? C.oro : segno === 'tizzoni' || segno === 'monete' ? C.fuoco : segno === 'spine' ? C.verde : C.ghiaccio;
     G.bagliore(bocca(chi).x, bocca(chi).y, 24, tinte, { dura: 340, punte: stella ? 5 : 4 });
     await G.attacca(chi);
     Effetti.fai(suono);
@@ -130,6 +162,34 @@ const MODI = {
     }
     S.scossa(forte ? 6 : 2);
     await G.pausa(170);
+  },
+  /* Passa da parte a parte e prosegue su chi sta dietro: bersagli è in fila, da davanti a dietro, e ognuno ne prende meno di quello prima.
+     Va oltre l'ultimo, a meno che qualcuno non lo abbia parato: allora si pianta lì */
+  async infila({ G, S, chi, bersagli, m, tinte }) {
+    const corsa = !FILI[m.filo], v = chi.verso, inizio = corsa ? { x: chi.x, y: chi.y } : bocca(chi), quota = b => corsa ? b.y + 1 : b.petto.y, ultimo = bersagli.at(-1), prima = bersagli.at(-2) || inizio;
+    const lato = Math.sign(ultimo.x - prima.x) || v, oltre = m.ferma ? -lato * (corsa ? chi.a.fianco + ultimo.a.fianco - 8 : 14) : lato * (corsa ? 26 : 44);
+    const punti = [[inizio.x, inizio.y], ...bersagli.slice(0, m.ferma ? -1 : undefined).map(b => [b.x, quota(b)]), [G.dentro(ultimo.x + oltre), quota(ultimo)]], s = strada(punti), ms = Math.max(200, Math.min(480, s.lunga * 1.15));
+    const buca = (b, i) => {                  // l'anello di chi viene attraversato: sempre più piccolo
+      const q = Math.max(0.5, 1 - i * 0.18), { x, y } = b.petto, dopo = s.tappe[i + 1] / s.lunga * ms, di = s.dove(s.tappe[i + 1]).a * 180 / Math.PI;
+      G.bagliore(x, y, 34 * q, tinte, { dura: 240, dopo, punte: 6 });
+      G.metti('davanti', 300, (g, k) => tinte.slice(1).forEach((c, n) => { const r = 34 * q * frena(Math.max(0, k - n * 0.12)); Forme.anello(g, x + v * 10 * k, y, r * 0.5, 5 * (1 - k) + 1, c, 2); }), dopo);
+      G.sprizza(x, y, { quanti: Math.round(14 * q), colori: tinte, forza: 280 * q, verso: di, apertura: 50, dura: 460, misura: 4, suolo: b.y + 2, dopo });
+      G.vale(S.pausa(dopo)).then(() => { Effetti.fai('fendente'); lampo(S, b, m.luce, m.forte && !i, 320); if (b.vivo) b.scarto = v * 7 * q; S.scossa(i ? 1 : 3); });
+    };
+    G.bagliore(inizio.x, corsa ? chi.petto.y : inizio.y, 26, tinte, { dura: 220 });
+    if (corsa) { G.polvere(chi.x, chi.y, 24, [tinte[0], tinte[1]], { misura: 0.7, dura: 320, quanti: 6 }); await G.vai(chi, chi.x - v * 12, chi.y, 100); chi.anima('attacco'); } else await G.attacca(chi);
+    Effetti.fai(m.filo === 'catena' ? 'giro' : 'freccia');
+    bersagli.forEach((b, i) => { if (!m.ferma || i < bersagli.length - 1) buca(b, i); });
+    if (corsa) {                              // ci passa lui, con tutto il corpo
+      G.metti('davanti', ms + 160, (g, k, t) => { const a = Math.min(1, t / ms) * s.lunga, coda = Math.max(0, a - 90, (t - ms) / 160 * s.lunga); for (let i = 1; i < 6; i++) { const [p, q] = [s.dove(tra(coda, a, (i - 1) / 5)), s.dove(tra(coda, a, i / 5))]; if (a - coda > 6) Forme.lama(g, p.x, p.y - 20, q.x, q.y - 20, 3 + i * 1.6, tinte); } });
+      for (let i = 1; i < punti.length; i++) await G.corri(chi, ...punti[i], (s.tappe[i] - s.tappe[i - 1]) / s.lunga * ms, [tinte[1], tinte[0]], 40);
+    } else {                                  // si allunga fino in fondo, e poi torna indietro
+      const torna = m.filo === 'arpione' ? 260 : 200;
+      G.metti('davanti', ms + torna, (g, k, t) => FILI[m.filo](g, s, 0, t < ms ? s.lunga * t / ms : s.lunga * (1 - spinge((t - ms) / torna))));
+      await G.pausa(ms);
+    }
+    if (m.ferma) { Effetti.fai('parato'); G.bagliore(...[ultimo.x - lato * 14, ultimo.petto.y], 32, C.blu, { dura: 260, punte: 6 }); S.scossa(3); }
+    if (m.forte) await G.fermo(40);
   },
   async rete({ G, S, chi, b, m }) {
     await G.attacca(chi);
@@ -442,5 +502,116 @@ const MOSSE = {
     await G.fermo(90);
   },
 };
+Object.assign(MOSSE, {
+  // --- Il Pozzo ---
+  // Spruzzo: un getto d'acqua ad arco per ognuno
+  async spruzzo({ G, S, chi, bersagli, m }) {
+    await G.attacca(chi);
+    Effetti.fai('soffio');
+    const da = bocca(chi), vola = 250;
+    for (const [n, b] of bersagli.entries()) {
+      const a = b.petto, alto = 44 + n * 8, dopo = n * 45, dove = k => [tra(da.x, a.x, k), tra(da.y, a.y, k) - Math.sin(k * Math.PI) * alto];
+      G.metti('davanti', vola + 110, (g, k, ms) => { const testa = Math.min(1, ms / vola), coda = Math.max(0, ms / vola - 0.5); C.acqua.forEach((c, i) => { for (let q = coda; q <= testa; q += 0.025) { const [x, y] = dove(q); Forme.disco(g, x, y, (3 + 5 * (q - coda) / 0.5) * (1 - i * 0.32), c); } }); }, dopo);
+      G.sprizza(a.x, a.y, { quanti: 10, colori: C.acqua, forza: 150, dura: 460, suolo: b.y + 3, dopo: dopo + vola });
+      G.vale(S.pausa(dopo + vola)).then(() => { S.effetto('spruzzo', b.x, b.y - 26); lampo(S, b, m.luce, false, 320); });
+    }
+    await G.pausa(vola + (bersagli.length - 1) * 45 + 60);
+    S.scossa(2);
+  },
+  // Stretta: ci si avvolge attorno, un giro sopra all'altro, e tira
+  async stretta({ G, S, chi, b, m }) {
+    await G.corri(chi, ...accanto(chi, b), 180, [0xd8b078, 0x8a6238], 60);
+    await G.attacca(chi);
+    Effetti.fai('rete');
+    const { x } = b, r = b.a.fianco, giri = [6, 17, 28, 39];
+    const cappio = davanti => (g, k) => giri.forEach((h, i) => {
+      const q = Math.max(0, Math.min(1, (k - i * 0.07) / 0.2)), R = tra(r * 2.2, r * (k > 0.45 && k < 0.6 ? 0.82 : 1), frena(q)), y = b.y - h, [da, a] = davanti ? [0, Math.PI] : [Math.PI, giro];
+      if (!q || k > 0.9 - i * 0.03) return;
+      for (const [c, s, w] of [[0x3a2414, 0, 4], [0xc89a5c, 0, 2.6], [0xf0d49a, -1, 1]]) for (let t = da; t <= a; t += 0.16) Forme.disco(g, x + Math.cos(t) * R, y + Math.sin(t) * R * 0.3 + s, w, c);
+    });
+    G.metti('terra', 620, cappio(false)); G.metti('davanti', 620, cappio(true));
+    await G.pausa(270);
+    Effetti.fai('posa');
+    lampo(S, b, m.luce, true, 400);
+    G.onda(x, b.petto.y, 40, [0xffffff, 0xd8b078], { dura: 260, spesso: 5, schiaccia: 0.7 });
+    G.polvere(x, b.y + 2, 24, C.polvere, { misura: 0.7, dura: 340, quanti: 5 });
+    S.scossa(3);
+  },
+  // Gorgo: l'acqua gira sotto ai piedi di tutti e tira giù
+  async gorgo({ G, S, chi, bersagli, m }) {
+    G.pulviscolo(chi.x, chi.y, { colori: C.acqua, quanti: 12, largo: 34, alto: 60, dura: 420 });
+    await G.attacca(chi);
+    Effetti.fai('giro');
+    for (const [i, b] of bersagli.entries()) {
+      mulinello(G, b.x, b.y + 2, b.a.fianco * 2, { dura: 700, dopo: i * 40 });
+      G.metti('davanti', 460, (g, k) => { for (let n = 0; n < 7; n++) { const a = n * giro / 7 + k * 7, R = b.a.fianco * 2 * (1 - k * 0.7); if (Math.sin(a) > -0.2) Forme.disco(g, b.x + Math.cos(a) * R, b.y - 4 - Math.sin(k * Math.PI) * 22 + Math.sin(a) * R * 0.36, 3.5 * (1 - k * 0.5), C.acqua[1 + n % 2]); } }, 60 + i * 40);
+      lampo(S, b, m.luce, false, 480);
+    }
+    await G.pausa(330 + bersagli.length * 20);
+    Effetti.fai('soffio');
+    S.scossa(4);
+    for (const b of bersagli) G.sprizza(b.x, b.y, { quanti: 8, colori: C.acqua, forza: 170, dura: 460, suolo: b.y + 3, apertura: 120 });
+  },
+  // Strattone: la catena passa rasoterra dietro alle gambe di tutti, si tende e li tira
+  async strattone({ G, S, chi, bersagli, m }) {
+    await G.attacca(chi);
+    Effetti.fai('giro');
+    const da = bocca(chi), fila = [...bersagli].sort((p, q) => Math.hypot(p.x - da.x, p.y - da.y) - Math.hypot(q.x - da.x, q.y - da.y)), s = strada([[da.x, da.y], ...fila.map((b, i) => [b.x, b.y - 8 + i % 2 * 6])]), va = Math.max(200, Math.min(380, s.lunga)), tende = 90, torna = 240;
+    G.metti('davanti', va + tende + torna, (g, k, t) => FILI.catena(g, s, 0, t < va ? s.lunga * t / va : t < va + tende ? s.lunga : s.lunga * (1 - spinge((t - va - tende) / torna))));
+    await G.pausa(va + tende);
+    Effetti.fai('parato');
+    S.scossa(m.forte ? 7 : 5);
+    for (const b of bersagli) {
+      if (b.vivo) b.scarto = -chi.verso * 11;
+      lampo(S, b, m.luce, false, 340);
+      G.polvere(b.x, b.y + 2, 26, C.polvere, { misura: 0.7, dura: 380, quanti: 6 });
+      G.sprizza(b.x, b.y - 6, { quanti: 7, colori: C.acciaio, forza: 180, verso: avanti(chi) + 180, apertura: 60, dura: 360, suolo: b.y + 2 });
+    }
+    await G.fermo(40);
+  },
+  // Riverbero: l'acqua fa specchio, e la luce che torna indietro scotta
+  async riverbero({ G, S, chi, bersagli, m }) {
+    const da = chi.petto, lontano = Math.max(...bersagli.map(b => Math.hypot(b.x - da.x, b.petto.y - da.y)));
+    G.onda(chi.x, chi.y, 70, C.acqua.slice(1), { dura: 380 });
+    await G.attacca(chi);
+    Effetti.fai('luce');
+    lampo(S, chi, m.luce, true, 500);
+    G.bagliore(da.x, da.y, 48, [C.acqua[1], C.oro[1], 0xffffff], { dura: 340, punte: 8 });
+    for (let i = 0; i < 3; i++) G.onda(da.x, da.y, lontano + 60, [C.acqua[1], ...(i === 1 ? [C.oro[1]] : [])], { dura: 560, spesso: 8 - i * 2, schiaccia: 0.7, dopo: i * 70 });
+    for (const [i, b] of bersagli.entries()) {
+      const { x, y } = b.petto, dopo = 110 + i * 35;
+      G.taglio(da.x, da.y, x, y, 7, C.oro, { dura: 260, dopo });
+      G.metti('davanti', 340, (g, k) => { const w = 15 * Math.abs(Math.cos(k * 5)) + 1, h = 25 * (k > 0.8 ? (1 - k) / 0.2 : 1); for (const [c, r] of [[C.acqua[0], 1.16], [0xffffff, 1], [C.acqua[1], 0.78]]) Forme.poli(g, [[x, y - h * r], [x + w * r, y - h * 0.4 * r], [x + w * r, y + h * 0.4 * r], [x, y + h * r], [x - w * r, y + h * 0.4 * r], [x - w * r, y - h * 0.4 * r]], c); }, dopo);   // uno specchio che gira
+      G.sprizza(x, y, { quanti: 8, colori: C.fuoco, forza: 150, peso: -60, dura: 480, dopo: dopo + 180 });
+      G.vale(S.pausa(dopo + 150)).then(() => lampo(S, b, m.luce, false, 380));
+    }
+    await G.pausa(300 + bersagli.length * 35);
+    S.scossa(3);
+  },
+  // La piena: tutta l'acqua del pozzo in un'onda sola, più alta di chi ci sta davanti
+  async piena({ G, S, chi, bersagli }) {
+    const v = chi.verso, su = Math.min(...bersagli.map(b => b.y)) - 8, giu = Math.max(...bersagli.map(b => b.y)) + 12, righe = [0, 1, 2, 3].map(i => tra(su, giu, i / 3)), da = v < 0 ? Math.max(chi.x - 20, ...bersagli.map(b => b.x + 40)) : Math.min(chi.x + 20, ...bersagli.map(b => b.x - 40)), fino = v < 0 ? G.vista.x - 90 : G.vista.destra + 90, corre = 520;
+    G.bagliore(chi.x, chi.petto.y, 54, C.acqua, { dura: 300, punte: 8 });
+    G.onda(chi.x, chi.y, 110, C.acqua.slice(1), { dura: 460 });
+    S.scossa(4);
+    await G.attacca(chi);
+    Effetti.fai('schianto');
+    lampo(S, chi, 'fredda', true, 700);
+    const testa = k => tra(da, fino, k);
+    G.metti('davanti', corre, (g, k, ms) => righe.forEach((y, n) => {
+      const x = testa(k) - v * n * 9, h = (66 - Math.abs(n - 1.5) * 5) * Math.min(1, k / 0.18), l = 150;
+      for (const [c, q] of [[C.acqua[0], 1], [0x2f94bc, 0.76], [C.acqua[1], 0.5]]) Forme.poli(g, [[x - v * l * q, y + 4], [x - v * l * 0.55 * q, y - h * 0.42 * q], [x - v * 34 * q, y - h * 0.86 * q], [x - v * 8, y - h * q], [x + v * 14 * q, y - h * 0.84 * q], [x + v * 2, y - h * 0.6 * q], [x - v * 5, y - h * 0.3 * q], [x + v * 4, y + 4]], c);
+      for (let i = 0; i < 6; i++) Forme.disco(g, x + v * (12 - i * 9), y - h * (0.86 + 0.14 * Math.sin(i + ms / 60)) + i * 3, 6 - i * 0.6, i % 2 ? 0xffffff : 0xd4f2fa);
+      for (let i = 0; i < 4; i++) Forme.disco(g, x + v * 4 - v * i * 11, y + 3, 5 - i, 0xffffff, 0.6);
+    }));
+    for (const b of bersagli) {
+      const dopo = Math.max(0, (b.x - da) / (fino - da)) * corre;
+      G.sprizza(b.x, b.petto.y, { quanti: 16, colori: C.acqua, forza: 260, verso: avanti(chi) - v * 45, apertura: 90, dura: 620, misura: 4, suolo: b.y + 3, dopo });
+      G.vale(S.pausa(dopo)).then(() => { if (b.vivo) b.scarto = v * 12; lampo(S, b, 'fredda', true, 420); S.effetto('spruzzo', b.x, b.y - 26); S.scossa(5); });
+    }
+    await G.pausa(corre - 40);
+    await G.fermo(50);
+  },
+});
 // Le risposte di Livia sono lo stesso scatto, qualunque cosa le faccia partire
 Object.assign(MOSSE, { raffica: MOSSE.fuoriTurno, insieme: MOSSE.fuoriTurno });
