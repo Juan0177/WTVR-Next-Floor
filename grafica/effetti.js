@@ -97,6 +97,7 @@ const EVENTI = {
   ritardo: 'ritardo', anticipo: 'anticipo', ovazione: 'folla', combo: 'combo', maledetto: 'maledici', perTutti: 'livello',
   legge: 'legge', condanna: 'condanna', assoluzione: 'assoluzione',
   desiderio: 'moneta', debito: 'debito',
+  lato: 'giro', buffPorta: 'buff', ricordi: 'rabbia', ritrovato: 'cura',
   immune: 'regge', link: 'rabbia', preso: 'maledici', liberato: 'scioglie',
 };
 
