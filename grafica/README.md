@@ -72,6 +72,15 @@ Una pagina per ognuno (`scheda.js`): statistiche, poi gear, poi abilità. Di lat
 - La prima volta la stessa pagina serve a scegliere chi essere, e il pulsante entra nella torre.
 - Il livello e il pulsante per alzarlo si disegnano solo in `schedaLivello`, ogni mossa solo in `cartaAbilita`: toccando la carta di una skill si alza il suo livello. Misure e icone sono in `scheda`, dentro `aspetto.js`.
 
+## Le valute
+
+In cima a ogni pagina e nel borgo si vedono solo le valute che lì servono (`valute.js`): oro dal negozio, essenza nello skill tree, medaglie e pergamene nei personaggi, dalla strega le lacrime di chi è aperto, davanti alla torre ciò che dà la zona scelta. All'aperto nel borgo ci sono tutte, e le lacrime sono la somma di tutte le ombre. Quelle che chi gioca non ha ancora scoperto non compaiono.
+
+- Una pagina nuova è una voce in `PAGINE`, un posto nuovo del borgo una in `LUOGHI`: finché manca le mostra tutte, e `node --test prove/valute.js` lo dice.
+- Una valuta nuova vuole una voce in `Valute.tutte`, una in `valute` dentro `aspetto.js` (icona e colore) e una in `valute` dentro `testi.js`.
+- Un titolo lungo può averne uno corto: `pagina` prende il primo che ci sta accanto alle valute.
+- Negli scontri dei Sotterranei e con le ombre il riquadro accanto a Menu mostra tutto ciò che si vince (`vociBuff` in `scontro/testata.js`); dove non c'è spazio solo la prima voce, e nei Sotterranei toccandolo si legge tutto il bottino.
+
 ## L'ingresso in una zona
 
 La prima volta che si entra in una zona dal piano 1 c'è una breve scena: la stanza ancora vuota con il nome della zona, qualche battuta, una scritta che anticipa il boss e la sua sagoma nera. Si va avanti con un tocco, Invio o Spazio; Salta o Esc la chiudono. Poi non torna più, a meno di una nuova partita.

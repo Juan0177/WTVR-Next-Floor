@@ -109,7 +109,7 @@ Object.assign(Schermate.prototype, {
   },
   // Quanto si è guadagnato finora e, di fianco se ci stanno, il camerino e il pulsante per rileggere i buff che si hanno
   piedeBuff(f, p) {
-    const { stato } = p, finora = this.v('finora', R.totaleGuadagni(stato)), n = stato.buff.length, largo = v => f.larga(v.testo) + (v.icona ? 18 : 0) + 20;
+    const { stato } = p, finora = p.finora(), n = stato.buff.length, largo = v => f.larga(v.testo) + (v.icona ? 18 : 0) + 20;
     const voci = [R.camerinoAperto(stato) && { testo: p.t('ui.camerino'), icona: 'cerone', azione: () => { this.daCamerino = 'buff'; this.vai('camerino'); } },
       n && { testo: this.delBuff('presi', { numero: n }), azione: () => this.vai('buffPresi') }].filter(Boolean), tutti = voci.reduce((t, v) => t + largo(v) + 8, 0);
     if (!voci.length || f.larga(finora) + 12 + tutti > f.largo) { f.paragrafo(finora, undefined, true); if (voci.length) f.fila(voci, 28); return; }

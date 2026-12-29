@@ -3515,6 +3515,8 @@ const ICONE = [
   ['.............', '.rrr..yy.rrr.', 'rrrrryy.rrrrr', 'rwrryyy.rrrrr', 'rwrryy.rrrrrr', 'rrryyyyyrrrrr', '.rr..yyy.rrr.', '..rr.yy.rrr..', '...ryy.rrr...', '....y.rrr....', '...y..rr.....', '......r......', '.............'],
   /* mantenuta: una stella che esce dal cuore in due colori */
   ['......y......', '.rr...y...bb.', 'rrrr.yyy.bbbb', 'rrrr.ywy.bbbb', 'rryyyywyyyybb', 'yyywwwwwwwyyy', 'rryyyywyyyybb', '.rrr.ywy.bbb.', '..rr.yyy.bb..', '...rr.y.bb...', '....r.y.b....', '......y......', '.............'],
+  /* medaglia: di bronzo, con il nastro rosso */ ['..rrr...rrr..', '..rrr...rrr..', '...rrr.rrr...', '...rrr.rrr...', '....rrrrr....', '....mmmmm....', '...mooooom...', '..mooywooom..', '..moywyooom..', '..moowyooom..', '..moooooomm..', '...mooomm....', '....mmmm.....'],
+  /* pergamena: srotolata, con due righe scritte */ ['.............', '.mmmmmmmmmmm.', 'mwwwwwwwwwwwm', '.mmmmmmmmmmm.', '..ywwwwwwwy..', '..ywdddddwy..', '..ywwwwwwwy..', '..ywddddwwy..', '..ywwwwwwwy..', '.mmmmmmmmmmm.', 'mwwwwwwwwwwwm', '.mmmmmmmmmmm.', '.............'],
 ];
 // Scintille: due lame che si toccano, quando una parata è perfetta. Saldo: tre tagli rossi e la barra finale, quando arriva il conto
 striscia('scintille', 64, 64, [6, 14, 22, 27, 30].map((r, i) => t => {
