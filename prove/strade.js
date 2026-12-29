@@ -150,7 +150,7 @@ test('la scelta si salva e si riprende; una strada che non esiste no; le run di 
   R.scegliBuff(s, s.offerta[0]);
   const giro = x => R.leggiSalvataggio(R.scriviSalvataggio(p, {}, x)).run;
   assert.deepEqual(giro(s), s);
-  for (const guasta of [x => { x.strade[0].gruppo = 99; }, x => { x.strade[0].premio = 'boh'; }, x => { x.strade = []; }]) {
+  for (const guasta of [x => { x.strade[0].gruppo = 9999; }, x => { x.strade[0].premio = 'boh'; }, x => { x.strade = []; }]) {
     const x = JSON.parse(JSON.stringify(s));
     guasta(x);
     assert.equal(giro(x), null);

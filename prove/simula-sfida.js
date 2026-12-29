@@ -1,6 +1,6 @@
 // La sfida del passante, solo John e Jane: node prove/simula-sfida.js [run per caso, predefinito 400]
 // "appena" è chi ha finito il Tribunale con tutto il gear e la tempra e metà dello skill tree, "tutto" chi ha anche il resto e la sovratempra. Per ogni riga: piani vinti / iniziati e sfide vinte
-const { DATI, creaRegole } = require('./carica')(), R = creaRegole(DATI), quante = Number(process.argv[2] || 400), Q = DATI.gilda.quest;
+const { DATI, creaRegole } = require('./carica')({ animali: true }), R = creaRegole(DATI), quante = Number(process.argv[2] || 400), Q = DATI.gilda.quest;
 const r = Math.random, scegli = l => l[Math.floor(r() * l.length)];
 function progressi(tutto) {
   const p = R.nuoviProgressi();

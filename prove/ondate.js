@@ -46,7 +46,7 @@ for (const id of ids) test(`${id}: la prima ondata è il piano 1, poi i nemici c
   for (let ondata = 2; ondata <= 12; ondata++) {
     vinci(s);
     assert.ok(R.rilancia(s));
-    const piano = R.pianoAttuale(s), qui = R.gruppiQui(s)[s.gruppo], [n] = s.nemici.filter(x => qui.nemici.includes(x.tipo));
+    const piano = R.pianoAttuale(s), qui = piano.gruppi[s.gruppo], [n] = s.nemici.filter(x => qui.nemici.includes(x.tipo));
     assert.equal(s.ondata, ondata);
     assert.ok(!piano.raro && !piano.riposo && s.piano < DATI.regioni[id].piani.length, 'niente guardiani, boss o riposi');
     assert.equal(n.pvMax, Math.round(DATI.nemici[n.tipo].vita * (qui.vita * forza * O.vita ** (ondata - 1))));
@@ -120,7 +120,7 @@ test('testi: le stesse voci nelle due lingue, e nessun valore mancante', () => {
 
 test('il messaggio dice quanto crescono i nemici rispetto all\'ondata appena vinta, uguale a ogni ondata', () => {
   assert.deepEqual(R.aumentoOndata(), { vita: Math.round((O.vita - 1) * 100), danno: Math.round((O.danno - 1) * 100) });
-  const s = R.iniziaOndate(progressi('fucina'), 5), base = () => R.gruppiQui(s)[s.gruppo], n = () => s.nemici.find(x => base().nemici.includes(x.tipo)), forza = () => n().attacco / DATI.nemici[n().tipo].attacco / base().danno;
+  const s = R.iniziaOndate(progressi('fucina'), 5), base = () => R.pianoAttuale(s).gruppi[s.gruppo], n = () => s.nemici.find(x => base().nemici.includes(x.tipo)), forza = () => n().attacco / DATI.nemici[n().tipo].attacco / base().danno;
   for (let ondata = 1; ondata <= 5; ondata++) {
     const prima = forza();
     vinci(s);
@@ -154,7 +154,7 @@ test('ogni 5 ondate un guardiano tra i nemici, in ordine dalla prima regione e p
     vinci(s);
     assert.equal(R.inFondo(s), false);
     assert.ok(R.rilancia(s));
-    const capo = R.minibossOndata(s.ondata), { nemici } = R.gruppiQui(s)[s.gruppo];
+    const capo = R.minibossOndata(s.ondata), { nemici } = R.pianoAttuale(s).gruppi[s.gruppo];
     assert.deepEqual(s.nemici.filter(n => DATI.nemici[n.tipo].capo).map(n => n.tipo), capo ? [capo] : []);
     assert.equal(s.nemici.length, capo ? Math.min(nemici.length, O.miniboss.compagni) + 1 : nemici.length);
   }

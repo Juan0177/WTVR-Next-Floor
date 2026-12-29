@@ -321,7 +321,7 @@ test('run in corso: si riprende identica in ogni fase, quella rovinata si scarta
 
   s = R.iniziaRun(p, 5);
   const testo = R.scriviSalvataggio(p, {}, s);
-  for (const f of [r => { r.fase = 'boh'; }, r => { r.piano = 99; }, r => { r.gruppo = 77; }, r => { r.buff = ['boh']; }, r => { delete r.intesa; }, r => { r.eroi.pop(); },
+  for (const f of [r => { r.fase = 'boh'; }, r => { r.piano = 99; }, r => { r.gruppo = 9999; }, r => { r.buff = ['boh']; }, r => { delete r.intesa; }, r => { r.eroi.pop(); },
     r => { r.eroi[0].pv = null; }, r => { r.nemici[0].tipo = 'boh'; }, r => { r.nemici[0].mira = 'boh'; }, r => { r.nemici = []; }, r => { r.fase = 'azione'; }, r => { r.fase = 'riposo'; }]) {
     const o = JSON.parse(testo); f(o.run);
     const letto = R.leggiSalvataggio(JSON.stringify(o));
