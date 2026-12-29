@@ -344,7 +344,8 @@ for (const nome of Object.keys(MAPPE)) for (const livello of tappeDi(nome)) {
 
 /* --- Ciò che cambia durante la partita: disegni a parte, prima e dopo. La base sta in fondo, al centro ------ */
 // Secco finché non si parla con il becchino, poi del colore delle ombre
-function alberoSecco(fiorito) {
+// sangue: come lo si ritrova quando il becchino non c'è più
+function alberoSecco(fiorito, sangue) {
   const t = new Tela(64, 72), c = 31.5, y = 71, [scuro, medio, chiaro] = fiorito ? ['#4f6fc4', '#86a8f4', '#d4e4ff'] : ['#574c4a', '#6f625c', '#857870'], legno = fiorito ? '#8d95bc' : '#6a5f66', luce = fiorito ? '#c4cdf0' : '#8a7e84';
   t.pezzo(NERO, q => {
     q.poligono([[c - 5, y - 1], [c - 3, y - 22], [c - 15, y - 38], [c - 11, y - 40], [c, y - 28], [c + 12, y - 42], [c + 16, y - 39], [c + 4, y - 20], [c + 6, y - 1]], legno);
@@ -356,6 +357,25 @@ function alberoSecco(fiorito) {
   for (const [dx, dy, r] of [[-18, -45, 6], [16, -48, 7], [-4, -59, 9], [10, -60, 5]]) t.ellisse(c + dx, y + dy, r, r * 0.55, medio);
   for (const [dx, dy] of [[-22, -46], [-15, -49], [-8, -62], [1, -60], [13, -51], [21, -47], [-2, -47], [9, -44], [-12, -38], [18, -38]]) t.rett(c + dx, y + dy, fiorito ? 3 : 2, 2, chiaro);
   if (fiorito) for (const [dx, dy] of [[-14, -2], [12, -1], [-20, 0], [18, -3]]) t.rett(c + dx, y + dy, 2, 1, chiaro);
+  if (sangue) {                               // una mano sul tronco, che scivola giù, e la pozza ai piedi
+    const [R, RS] = ['#b01c28', '#6e101c'];
+    t.rett(c - 3, y - 19, 6, 5, R); for (const [dx, h] of [[-4, 3], [-2, 5], [0, 5], [2, 4]]) t.rett(c + dx, y - 19 - h, 1, h, R);
+    for (const [dx, da, h] of [[-3, 14, 8], [-1, 14, 11], [1, 14, 6], [2, 14, 12]]) t.rett(c + dx, y - da, 1, h, R);
+    t.rett(c - 1, y - 17, 3, 2, RS);
+    t.ellisse(c + 2, y - 1, 12, 2, RS); t.ellisse(c + 1, y - 1, 8, 1, R);
+    for (const [dx, dy] of [[-14, -1], [16, -2], [-8, -4], [12, -5]]) t.rett(c + dx, y + dy, 2, 1, R);
+  }
+  return t;
+}
+// All'ingresso del cimitero, quando le tombe si aprono da sole: una buca troppo grande per una persona, e gli attrezzi del becchino lasciati lì
+function fossaAperta() {
+  const t = new Tela(64, 48), c = 32, y = 47, [T, TL, TS] = ['#6a4e40', '#8a6a54', '#46322c'];
+  t.pezzo(NERO, q => { q.ellisse(c, y - 10, 29, 9, T); for (let k = 0; k < 18; k++) { const a = k * 0.349; q.ellisse(c + Math.cos(a) * 26, y - 10 + Math.sin(a) * 7, 4 + k % 3, 2 + k % 2, k % 3 ? T : TL); } });
+  t.ellisse(c, y - 11, 21, 6, TS); t.ellisse(c, y - 10, 19, 4.5, '#0a0b16');
+  for (const [dx, dy] of [[-12, -11], [-5, -9], [3, -12], [10, -10]]) { t.rett(c + dx, y + dy, 2, 1, '#dce8ff'); t.rett(c + dx + 3, y + dy, 2, 1, '#dce8ff'); }   // qualcuno guarda in su
+  t.pezzo(NERO, q => { q.linea(c + 20, y - 42, c + 23, y - 16, '#a4774a', 2); q.rett(c + 16, y - 44, 9, 3, '#c98f62'); q.poligono([[c + 19, y - 18], [c + 28, y - 19], [c + 28, y - 11], [c + 24, y - 7], [c + 20, y - 10]], '#b4bbcb'); });
+  t.rett(c + 22, y - 16, 4, 3, '#b01c28'); t.rett(c + 24, y - 13, 1, 3, '#b01c28');
+  t.pezzo(NERO, q => { q.rett(c - 29, y - 9, 10, 4, '#4a4458'); q.rett(c - 27, y - 13, 7, 5, '#4a4458'); q.rett(c - 27, y - 10, 7, 1, '#7a6a86'); });   // il suo cappello
   return t;
 }
 // La gilda: prima il cantiere, poi la sede. Cinque caselle di fronte, la porta in mezzo
@@ -456,6 +476,8 @@ function tomba(boss, capo, regione) {
 }
 salva('albero-secco', alberoSecco(false));
 salva('albero-ombre', alberoSecco(true));
+salva('albero-sangue', alberoSecco(true, true));
+salva('fossa-aperta', fossaAperta());
 salva('tomba-chiusa', tomba(false));
 salva('tomba-chiusa-boss', tomba(true));
 FILE_TOMBE.forEach(([guardiano, boss, , altro], i) => { const regione = Object.keys(PIETRE)[i]; for (const id of [guardiano, altro]) if (id) salva('tomba-' + id, tomba(false, id, regione)); salva('tomba-' + boss, tomba(true, boss, regione)); });
@@ -608,3 +630,20 @@ for (const [id, { passi }] of Object.entries(ASPETTO.gear)) for (const [pezzo, f
     ...(v.grembiule && { grembiule: v.grembiule[0] }), ...(v.cinta && { cinta: v.cinta }), ...(v.gonna && { gambe: v.gonna }), ...(v.pelle && { pelle: v.pelle }),
     mantello: v.manto && [v.manto, v.mantoOmbra, v.bordoManto, v.mantoLungo || 1], ...(!v.manto && v.bordoManto && { mantello: [base.ombra, base.gambe, v.bordoManto, 1] }) }));
 });
+
+// In piazza, John e Jane di pietra, schiena contro schiena, su un piedistallo. Poi, una mattina, senza teste: quelle non si trovano
+function statua(teste) {
+  const t = new Tela(40, 56), c = 20, y = 55, [P, L, S] = ['#a4a8b8', '#ccd0de', '#74788c'], grigio = { pelle: L, capelli: S, luce: P, veste: P, ombra: S, gambe: S, cinta: L, scarpe: S, occhi: NERO };
+  t.pezzo(NERO, q => { q.rett(c - 18, y - 5, 36, 5, S); q.rett(c - 18, y - 5, 36, 1, P); q.rett(c - 15, y - 21, 30, 16, P); q.rett(c - 15, y - 21, 3, 16, S); q.rett(c + 12, y - 21, 3, 16, L); q.rett(c - 17, y - 24, 34, 4, L); q.rett(c - 17, y - 21, 34, 1, S); });
+  t.rett(c - 9, y - 16, 18, 7, S); t.rett(c - 8, y - 15, 16, 5, '#c9a45a'); for (const x of [-6, -2, 2]) t.rett(c + x, y - 13, 3, 1, '#7a5a2a');   // la targa
+  for (const [nome, x] of [['john', c - 17], ['jane', c + 1]]) {
+    const chi = passante({ ...GENTE[nome], ...grigio }, 0, 0);
+    chi.px = chi.px.map(k => (k === '#e08a70' ? P : k));
+    if (!teste) for (let j = 0; j < 14; j++) for (let i = 0; i < 16; i++) chi.px[j * 16 + i] = null;
+    t.incolla(chi, x, y - 47);
+    if (!teste) t.pezzo(NERO, q => { q.rett(x + 6, y - 34, 4, 2, L); q.punto(x + 6, y - 35, L); q.punto(x + 8, y - 35, L); });   // il collo spezzato
+  }
+  return t;
+}
+salva('statua-coppia', statua(true));
+salva('statua-senza-teste', statua(false));
