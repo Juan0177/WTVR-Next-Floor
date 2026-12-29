@@ -184,6 +184,8 @@ class Partita {
     this.scelta = this.anteprima = this.diTurno = null;
     this.ultiChiesta = null; this.monetaChiesta = this.occupato = false;
   }
+  // Dove conta solo la bravura Auto non c'è
+  get senzaAuto() { return !!this.stato?.conti; }
   // La stanza del piano. Dove ci sono due stagioni, è quella della metà in cui si è
   arreda() {
     const { stato } = this, altra = ASPETTO.stagioni[R.stagioneDi(stato)]?.stanza?.[stato.regione];
@@ -197,6 +199,7 @@ class Partita {
     this.schermate.chiudi();
     const { stato, stanza } = this;
     this.vista.clear();
+    if (this.senzaAuto) this.auto = false;
     stanza.svuota();
     this.arreda();
     for (const u of [...stato.eroi, ...stato.nemici]) this.vista.set(u.id, { ...u });
@@ -326,6 +329,7 @@ class Partita {
     }));
   }
   apriMoneta() {
+    if (this.bivio) return this.apriLato();   // lo stesso tasto: nella Casa apre i due lati
     if (!this.pozzo || !['avanza', 'azione', 'parata'].includes(this.stato.fase)) return;
     Effetti.fai(this.auto ? 'no' : 'tocco', { storto: 0 });
     if (this.auto) return this.dico(() => this.t('grafica.pozzo.auto'));
@@ -482,6 +486,7 @@ class Partita {
     this.pannello.disegna();
   }
   cambiaAuto() {
+    if (this.senzaAuto) { Effetti.fai('no', { storto: 0 }); return this.dico(() => this.t('grafica.casa.senzaAuto')); }
     this.auto = !this.auto;
     this.monetaChiesta = false;
     this.pannello.disegna();
@@ -507,6 +512,7 @@ class Partita {
     this.occupato = true;
     this.scelta = null;
     this.allinea();
+    if (stato.fase === 'lato') { this.occupato = false; return this.schermate.vai('lato'); }   // il round comincia da lì
     while (['avanza', 'azione', 'parata'].includes(stato.fase)) {
       if (this.mazzo && !this.mescolate) {    // anche quando si riprende una partita salvata a metà. Chi ne ha già girata una le ritrova com'erano
         if (this.mazzo.aperte.length) this.vistoMazzo = this.mazzo; else if (await this.mescola()) return;
@@ -547,10 +553,10 @@ class Partita {
       if (this.monetaChiesta) { this.monetaChiesta = false; this.schermate.vai('desiderio'); }
       return;
     }
-    await stanza.pausa(stato.fase === 'riposo' ? 300 : 700);
+    if (stato.fase !== 'lato') await stanza.pausa(stato.fase === 'riposo' ? 300 : 700);
     if (giro !== this.giro) return;
     this.dico(() => '');
-    this.schermate.vai(['schieramento', 'buff', 'percorso', 'riposo', 'bivio'].includes(stato.fase) ? stato.fase : 'riepilogo');
+    this.schermate.vai(['schieramento', 'buff', 'percorso', 'riposo', 'bivio', 'lato', 'dimentica'].includes(stato.fase) ? stato.fase : 'riepilogo');
   }
 
   // Il nemico è fermo a metà del colpo finché non si sa com'è andata la parata. Restituisce true se nel frattempo è cominciata un'altra partita
@@ -566,6 +572,8 @@ class Partita {
     for (const u of [...this.stato.eroi, ...this.stato.nemici]) this.vista.set(u.id, { ...u });
     this.punti = this.stato.punti; this.energia = this.stato.energia; this.intesa = this.stato.intesa; this.favore = this.stato.favore; this.leggi = this.stato.leggi && { ...this.stato.leggi, prossime: R.leggiProssime(this.stato) };
     this.pozzo = this.vistaPozzo();
+    this.bivio = this.vistaBivio();
+    for (const e of this.stato.conti ? this.stato.eroi : []) Object.assign(this.vista.get(e.id), { certo: +R.saraCritico(this.stato, e), conto: R.saraCritico(this.stato, e) ? 0 : R.contoCritico(this.stato, e) });
     this.nascosti = this.stato.eroi.filter(e => R.vitaNascosta(this.stato, e.id)).map(e => e.id);   // di chi non si legge la vita, finché le carte sono coperte
     // Mentre si anima un'azione le regole sono già oltre: la barra dei turni resta quella di prima
     const { fase } = this.stato;
@@ -892,6 +900,10 @@ class Partita {
   }
   ev_parata(ev) {
     this.difeso = ev.chi;
+    if (ev.mano) {                            // nessuno lo copre: si difende chi sta per essere colpito
+      this.dico(() => this.t('grafica.casa.difenditi', { chi: this.nome(ev.contro), bersagli: this.elenco(ev.mano) }));
+      return this.stanza.pausa(D.tempi.azione);
+    }
     this.dico(() => this.t(ev.chi === ev.id ? 'grafica.parata.punta' : 'ui.siPara', { chi: this.nome(ev.contro), altro: this.nome(ev.chi) }));
     return this.stanza.pausa(D.tempi.azione);
   }

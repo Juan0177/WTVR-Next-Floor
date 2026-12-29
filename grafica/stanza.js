@@ -204,6 +204,9 @@ class Stanza extends Phaser.Scene {
     this.inquadra();
   }
 
+  // Quando la squadra cresce a metà scontro ognuno prende il suo posto nella fila nuova
+  riordinaEroi() { for (const a of this.attori.values()) if (a.posto.gruppo === 'eroi') a.spostaCasa(this.puntoDi(a)); }
+
   // Cambia tra orizzontale e verticale, anche a scontro in corso
   cambiaFormato(formato) {
     if (formato === this.formato) return;

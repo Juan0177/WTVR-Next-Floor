@@ -274,6 +274,7 @@ const BRANI = {
       tribunale: { trasponi: -5, tempo: 136, strumenti: { voce: { suono: 'tromba', volume: 1 }, sotto: { suono: 'organo', da: 'g3', volume: 0.9 } }, colpi: { martelletto: 'x...........x...' } },
       giardino: { trasponi: 4, tempo: 146, strumenti: { voce: { suono: 'lama', volume: 1 }, sotto: { suono: 'liuto', da: 'g3', volume: 1.1 } }, colpi: { tamburo: 'x.....x.x...o...' } },
       pozzo: { trasponi: -1, tempo: 148, strumenti: { voce: { suono: 'ocarina', volume: 1.1 }, sotto: { suono: 'pozzo', da: 'g3', volume: 0.9 } }, colpi: { goccia: '......x.......o.', moneta: 'x...............' } },
+      casa: { trasponi: -4, tempo: 140, strumenti: { voce: { suono: 'carillon', volume: 1.4 } }, colpi: { tamburo: 'x.....o.x...o...' } },
     } },
 
   bossCripta: { tempo: 156, misura: 8, forma: 'A A B', daCapo: true,
@@ -425,6 +426,22 @@ const BRANI = {
 
 /* Che brano va in ogni sezione. luoghi: le mappe del borgo; pagine: le schermate che hanno una musica loro (le altre tengono quella di dove si è).
    zone: scontri, e boss dell'ultimo piano. Una zona nuova vuole qui la sua voce; il guardiano la suona come dice "varianti", se c'è */
+// Il villaggio vuoto suona la musica del villaggio com'era all'inizio, con tutti gli strumenti, ma la voce è un carillon.
+// A ogni cosa dimenticata se ne perde uno: prima il violino, poi il tamburo, poi il liuto
+BRANI.vuoto = { ...BRANI.borgo, tempo: 92, trasponi: -4,
+  strumenti: { ...BRANI.borgo.strumenti, flauto: { suono: 'carillon', volume: 1.2 } },
+  varianti: { 1: { tempo: 90, senza: ['violino'] }, 2: { tempo: 88, senza: ['violino', 'tamburo'] }, 3: { tempo: 84, senza: ['violino', 'tamburo', 'liuto'] } } };
+// La Padrona se li ricorda tutti: la stessa musica di corsa, e in mezzo (T) le quattro note della torre
+BRANI.bossVuoto = { tempo: 158, minore: 'g', trasponi: -4, misura: 8, forma: 'A T B T', daCapo: true,
+  strumenti: { flauto: { suono: 'carillon', volume: 1.3 }, violino: { suono: 'violino', volume: 1.2 }, voce: { suono: 'corno', volume: 0.9 }, liuto: { suono: 'liuto', da: 'g3' }, canne: { suono: 'organo', da: 'd#3', volume: 0.7 }, basso: { suono: 'bassoDuro', da: 'e2' } },
+  parti: {
+    ...Object.fromEntries(['A', 'B'].map(parte => [parte, { ...BRANI.borgo.parti[parte], canne: '135/8', basso: '1 1 8 1 5/2 1 5',
+      colpi: { cassa: 'x.....x.x.......', rullante: '....x.......x..o', tamburo: 'x.....o.x...o...' } }])),
+    T: { accordi: 'G | Em | C | G | G | Em | Am | D', canne: '135/2 . 135/2 . 135/2', liuto: '1 5 8 5 0 5 8 5', basso: '1 1 8 1 1 1 5 1',
+      colpi: { cassa: 'x...x...x...x...', rullante: '....x..o....x.xx', piatto: 'x.o.o.o.x.o.o.o.' },
+      voce: 'd5/2 g5/2 a5/2 b5/2 | b5/3 a5 g5/4 | c5/2 e5/2 g5/2 c6/2 | b5/3 a5 g5/4 | d5/2 g5/2 a5/2 b5/2 | e6/3 d6 b5/4 | c6/2 b5/2 a5/2 g5/2 | f#5/4 a5/4' },
+  } };
+
 const SCALETTA = {
   luoghi: { borgo: 'borgo', negozio: 'negozio', emporio: 'negozio', casa: 'casa', casetta: 'casetta', cimitero: 'cimitero', casaStrega: 'strega', gilda: 'negozio' },
   pagine: { titolo: 'titolo', nuova: 'titolo', negozio: 'negozio', fabbro: 'fabbro', strega: 'strega', gilda: 'negozio', albero: 'albero', torre: 'porta', daUno: 'porta', riposo: 'riposo', potenzia: 'riposo' },
@@ -434,9 +451,11 @@ const SCALETTA = {
     teatro: { scontro: 'teatro', boss: 'bossTeatro' }, tribunale: { scontro: 'tribunale', boss: 'bossTribunale' },
     giardino: { scontro: 'giardino', boss: 'bossGiardino' },
     pozzo: { scontro: 'pozzo', boss: 'bossPozzo' },
+    casa: { scontro: 'vuoto', boss: 'bossVuoto' },
   },
   ondate: 'ondate',                          // i Sotterranei, da qualunque zona arrivino i nemici
-  attutite: ['schieramento', 'buff', 'percorso', 'camerino', 'buffPresi', 'pausa', 'bivio'],          // si sente ancora lo scontro, come da dietro una porta
+  attutite: ['schieramento', 'buff', 'percorso', 'camerino', 'buffPresi', 'pausa', 'bivio', 'dimentica', 'dimenticaChi'],          // si sente ancora lo scontro, come da dietro una porta
+  sopra: ['lato'],                           // si apre a ogni round: la musica non si muove
 };
 
 if (typeof module !== 'undefined') module.exports = { SUONI, BRANI, SCALETTA };

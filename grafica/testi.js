@@ -22,7 +22,7 @@ TESTI.en.grafica = {
   zona: {
     regole: {
       fucina: 'Machines heat up and hit harder every turn.', arena: 'The crowd helps whoever puts on a show.', castello: 'Only critical hits break the enemies\' glass.',
-      osservatorio: 'Each shield must fall to a single move.', teatro: 'Greasepaint drains health every turn. Poses strike back.', tribunale: 'Each round a law forbids one kind of move.', giardino: 'Two halves, two teams: pick who fights where.', pozzo: 'Two halves, one coin a round: the other team pays.', ondate: 'Triple or nothing: stronger waves, no buffs. If you fall, you lose the loot.',
+      osservatorio: 'Each shield must fall to a single move.', teatro: 'Greasepaint drains health every turn. Poses strike back.', tribunale: 'Each round a law forbids one kind of move.', giardino: 'Two halves, two teams: pick who fights where.', pozzo: 'Two halves, one coin a round: the other team pays.', casa: 'Everyone is equally strong here. No Auto, no luck: one side a round.', ondate: 'Triple or nothing: stronger waves, no buffs. If you fall, you lose the loot.',
     },
     regoleTitolo: 'How it works', chiudi: 'Close', piano: 'Floor {piano}', buff: 'Buffs: {numero}', senzaBuff: 'No buffs',
     drop: 'Boss drops', dropNessuno: 'None found yet.', dropManca: '1 still to find.', dropMancano: '{numero} still to find.', dropTutti: 'You have them all: now the boss leaves {oro} gold.',
@@ -138,6 +138,7 @@ TESTI.en.grafica = {
       lento: ['Slowed', 'waits {percentoLento}% longer. Number: turns.'],
       scotta: ['Scorched', 'attacking hurts. Number: turns.'],
       trafitto: ['In the line', 'damage from hits going through.'],
+      conto: ['Critical count', 'at 100 the next hit is critical.'],
     },
     scena: {
       scudo: ['Shield', 'the blue bar, lost before health.'],
@@ -203,6 +204,27 @@ TESTI.en.grafica = {
   },
   // Il Pozzo: la moneta e i debiti, i colpi che attraversano, chi rallenta e chi scotta
   presi: { chi: 'takes {chi}', preso: '{da} takes {chi}. Beat {chi} to get them back.', libero: '{chi} is back with you.', link: 'What {chi} loses makes the others stronger.' },
+  // Home. Two sides a round, two doors a floor, and something to forget
+  casa: {
+    sinistra: 'Left', destra: 'Right', titolo: 'Round {round}: which side?', testo: 'One side, for every enemy. The one you leave grows by {percento}%, until you pick it. Never past +{massimo}%.',
+    adesso: 'Round {round}: {lato}', leggi: 'Next round. You will pick a side when it starts.', lascia: 'If left: +{percento}%', piena: 'Fully grown: it spills over onto everyone', crescita: '+{percento}%',
+    coperta: 'You can\'t see this one. It\'s the side you left two rounds ago.', dopo: 'acts after your next choice', mano: 'stop it by hand', ruba: 'takes {punti} skill points', guarda: 'Look at the field', scegli: 'Pick a side', cade: 'may fall',
+    registro: 'She writes down every side you leave:', comanda: 'She picks the sides now, the ones you left:', imposto: 'She chooses: {lato}.', preso: '{lato}.', presoForte: '{lato}, grown to +{percento}%.', targa: 'Sides',
+    senzaAuto: 'No Auto in here. She wants to see you do it.', dietroPorta: 'Behind the door: {buff}.',
+    difendi: 'Stop it!', difenditi: '{chi} strikes. Stop it by hand: {bersagli}.', esiti: { perfetta: 'Stopped clean.', blocco: 'Half stopped.', fallita: 'It goes through.' },
+    porte: { titolo: 'Floor {piano}: two doors', testo: 'You open one. The other stays closed.', nome: 'Door on the {lato}', mosse: 'Moves: {elenco}', buff: 'Behind it: {nome}' },
+    dimentica: { titolo: 'The house wants you to forget something', testo: 'Four things, three times. The one you never pick stays with you. The rest is waiting for you at the table, on floor 10.',
+      compagno: 'A companion', compagnoTesto: 'You go on without them, and nobody will notice. On floor 10, from her second health bar, they fight on her side until you beat them. Then they come back.',
+      ulti: 'Your ultimates', ultiTesto: 'No more ultimates, and no more energy. She will use yours, {ulti}: once with her second health bar, once with her third.',
+      buff: 'The buffs so far', buffTesto: 'You lose all {numero}. She takes them: +{percento}% damage from her second health bar.', buffTesto0: 'You have none, so it costs you nothing today. The house is letting you off cheaply.',
+      riposo: 'The rest on floor 9', riposoTesto: 'Floor 9 will be empty. She is the one who rests: once, with her second health bar.', chi: 'Who do you leave here?', chiTesto: 'Their chair will be at the table.', lascia: 'Forget {chi}', gia: 'Forgotten: {elenco}' },
+    ricordi: 'She remembers it for you: {elenco}.', ritrovato: 'At her table, there is {chi}.', cose: { compagno: 'a companion', ulti: 'your ultimates', buff: 'your buffs', riposo: 'your rest' },
+    corredo: { titolo: 'Weapons and armor', testo: 'In here everyone fights as if you had bought and upgraded everything up to the zone before. Pick any piece, even one you never had. Nothing is spent.', apri: 'Weapons and armor', riga: 'Any piece, all as strong as they get.', arma: 'Weapon', armatura: 'Armor' },
+    riporta: { titolo: 'Who do you bring home?', testo: 'The door is narrow: one person each time you win. The others wait at the table.', casa: 'On the way out you walk past the copy of your house. The table is set for one.', scelta: 'Bring them home', pronto: 'Someone can come home', prontoTesto: 'You beat the Lady of the House. Pick who comes out.', tornato: '{chi} is coming home.',
+      fratello: 'The girl\'s brother', fratelloTesto: 'He says he had a seat in the front row. Down in the village a girl always plays alone, and doesn\'t know why she keeps leaving room.',
+      tamburo: 'The third musician', tamburoTesto: 'She has a drum under her arm and asks if they kept her stool. They kept it. They don\'t know what for.',
+      stivali: 'Someone with no boots', stivaliTesto: 'An old member of the guild, barefoot. They left their boots with someone, before they came up. Forty pairs, all polished.' },
+  },
   pozzo: {
     tasto: 'Wish', storia: 'Story', gilda: 'Guild', paga: 'pays', subito: 'paid at once',
     titolo: 'What do you wish for?', testo: 'One coin in the well per round. The debt goes to: {squadra}. In their next half, enemies get +{percento}% attack per debt.', testoSubito: 'There is nobody left to owe it to: this debt is yours, right now. Enemies get +{percento}% attack per debt.',
@@ -387,6 +409,7 @@ TESTI.en.grafica = {
     tribunale: ['Everybody is standing up. For us?', 'For the bench. Look up. Further up.', '"COURT IS IN SESSION. The charge: entering. The defense has been heard: it was brief. The jury may leave as soon as everybody agrees. Nobody has agreed yet."', 'What did we do?', 'The windows are over there. Then why do the shadows point at them?', 'Hush. Somebody is looking for our names on a list.', 'They\'re writing them down now. In pen.'],
     giardino: ['It\'s summer in here. And over there, behind the crack, it\'s snowing.', 'I\'m not dressed for either.', '"WINTER GARDEN. Please stay on your side. The gardener keeps everything exactly as it was. DO NOT PICK."', 'All of us at once don\'t fit through that crack.', 'Then we split up. We take one half, the guild takes the other. We meet at the door.', 'She\'s watering a flower. It\'s frozen, and she\'s watering it.', 'She cuts everything that grows. Look at the size of those shears.'],
     pozzo: ['All those stairs, just to end up in a well.', 'It\'s full of coins. Leave them where they are.', '"WISHING WELL. One coin, one wish. Pay later. If it isn\'t you, it will be somebody else. NO CHANGE GIVEN."', 'Somebody else who?', 'Whoever is in the other half. We wish, they pay. And the other way round.', 'There\'s an old lady down there. She\'s counting the coins, one by one.', 'She\'s stopped. I think we\'ve just been counted.'],
+    casa: ['It\'s our village. Did we... come back?', 'No. Here the lamps all work. And there\'s nobody behind the windows.', '"WELCOME HOME. Supper is ready, the door is open, nobody is missing. Please do not ask who is missing."', 'They all know our names. They\'re all smiling.', '{lui}. The lady with the apron, back home. How many children has she got? One, or two?', 'There\'s a table for the whole village. And a lady counting the chairs.', 'She didn\'t ask who we are. She asked who we left at home.'],
   },
   // Quando chi doveva dirla è rimasto al villaggio
   introduzioniSenza: { castello: { 3: 'I just stopped moving my arms.' }, osservatorio: { 3: 'The sun hasn\'t moved. I\'ve been watching it.' }, teatro: { 4: 'Don\'t look at the back rows. Something in there is looking at us.' } },
@@ -404,6 +427,7 @@ TESTI.en.grafica = {
     giudice: ['He put the hammer down. He said "case closed", and then he looked at his hands for a while.', 'And the jury just went home. All of them at once. They were running.', 'Somebody wished that nobody would ever do them wrong again. So they wrote a law for everything.', 'Even for sneezing. I read that one.', 'You had an answer for everything in there. You never have an answer for anything.', 'I know. He asked me what I was hiding, and I said "nothing", and he wrote something down.', 'What did he write?', 'I couldn\'t read it. ...Is there any soup left?'],
     giardiniera: ['The crack closed by itself. And then it was just... autumn. Leaves everywhere.', 'She swept them up. She was humming.', 'Somebody wished for a flower to never wither. So she stopped the seasons.', 'She split them in two and wouldn\'t let them touch.', 'The flower was already dry, {lei}. It had been for ages. She knew.', 'I know she knew. That\'s why she kept watering it.', 'If I ever dry up, throw me out.', 'I\'d put you in a book. ...That\'s not funny, don\'t laugh.'],
     custode: ['She emptied her pockets on the edge of the well. Coins, coins, a button.', 'The button was mine. I was six, it was all I had.', 'Somebody wished that every wish would come true. And they all did. The bill just went to someone else.', 'She kept two coins apart from the rest, in a handkerchief. Yours and mine. She said they fell in on the same night.', 'She said it\'s the only bill that ever came out even. Then she gave them back.', 'What did you ask for, that night?', 'A roof. You?', 'Boots.', '...You\'re still wearing the old ones.'],
+    padrona: ['She sat down at the table and asked if we wanted dessert. There was a place for the whole village.', 'She knew everybody\'s name. Even the ones we can\'t remember.', 'Somebody wished to never miss anyone again. The tower didn\'t bring anybody back. It just took the missing.', 'So people go, and nobody notices. How many have we stopped noticing?', 'I don\'t know, {lui}. That\'s the problem. ...Did you see our house, in there?', 'I walked past it. The table was set. For two.', '...For two. Yes. That\'s what I saw.', 'Good. Then we saw the same thing.'],
     forgia: ['You hear hammering by the pond. The blacksmith is back, and can temper the party to land far more critical hits.'],
     sesto: ['One more place at the door: from now on six of you can enter the tower, in every zone.'],
     cantiere: ['By the big tree somebody has left planks, a crane and a plan. It says GUILD. All it needs is gold.'],
@@ -441,7 +465,7 @@ TESTI.it.grafica = {
   zona: {
     regole: {
       fucina: 'Le macchine si scaldano e colpiscono sempre più forte.', arena: 'Il pubblico aiuta chi dà spettacolo.', castello: 'Solo i critici rompono il vetro dei nemici.',
-      osservatorio: 'Ogni scudo va tolto con una mossa sola.', teatro: 'Il cerone toglie vita a ogni turno. Le pose contrattaccano.', tribunale: 'A ogni round una legge vieta un tipo di mossa.', giardino: 'Due metà, due squadre: scegli chi va dove.', pozzo: 'Due metà, una moneta a round: paga l\'altra squadra.', ondate: 'Triplica o niente: ondate più forti, senza buff. Chi cade perde il bottino.',
+      osservatorio: 'Ogni scudo va tolto con una mossa sola.', teatro: 'Il cerone toglie vita a ogni turno. Le pose contrattaccano.', tribunale: 'A ogni round una legge vieta un tipo di mossa.', giardino: 'Due metà, due squadre: scegli chi va dove.', pozzo: 'Due metà, una moneta a round: paga l\'altra squadra.', casa: 'Qui siete tutti forti uguale. Niente Auto e niente fortuna: un lato a round.', ondate: 'Triplica o niente: ondate più forti, senza buff. Chi cade perde il bottino.',
     },
     regoleTitolo: 'Come funziona', chiudi: 'Chiudi', piano: 'Piano {piano}', buff: 'Con {numero} buff', senzaBuff: 'Senza buff',
     drop: 'Drop del boss', dropNessuno: 'Ancora nessuno.', dropManca: 'Ne manca 1.', dropMancano: 'Ne mancano {numero}.', dropTutti: 'Li hai tutti: ora il boss lascia {oro} oro.',
@@ -556,6 +580,7 @@ TESTI.it.grafica = {
       lento: ['Rallentato', 'aspetta il {percentoLento}% in più. Numero: turni.'],
       scotta: ['Scottato', 'perde vita se attacca. Numero: turni.'],
       trafitto: ['In traiettoria', 'danni dai colpi che attraversano.'],
+      conto: ['Conto dei critici', 'a 100 il colpo dopo è critico.'],
     },
     scena: {
       scudo: ['Scudo', 'il blu sulla barra, cala per primo.'],
@@ -619,6 +644,27 @@ TESTI.it.grafica = {
     scotta: { nome: 'Scottato', parole: ['Scottato', 'scottato', 'scotta'], testo: 'Chi attacca da scottato perde il {percentoScotta}% del danno che ha fatto, al massimo il {massimoScotta}% della sua vita massima. Non può andare a terra così. Il numero dice per quanti dei suoi turni. Qualsiasi cura lo toglie.' },
   },
   presi: { chi: 'prende {chi}', preso: '{da} prende {chi}. Per riaverlo, battetelo.', libero: '{chi} torna con voi.', link: 'Quello che perde {chi} rinforza gli altri.' },
+  // Casa. Due lati a round, due porte a piano, e qualcosa da dimenticare
+  casa: {
+    sinistra: 'Sinistra', destra: 'Destra', titolo: 'Round {round}: da che parte?', testo: 'Un lato solo, per tutti i nemici. Quello che lasci cresce del {percento}%, finché non lo scegli. Mai oltre +{massimo}%.',
+    adesso: 'Round {round}: {lato}', leggi: 'Il prossimo round. Il lato lo scegli quando comincia.', lascia: 'Se lo lasci: +{percento}%', piena: 'Cresciuto del tutto: trabocca su tutta la squadra', crescita: '+{percento}%',
+    coperta: 'Questa non si vede. È il lato che hai lasciato due round fa.', dopo: 'agisce dopo la prossima scelta', mano: 'si ferma a mano', ruba: 'toglie {punti} punti abilità', guarda: 'Guarda il campo', scegli: 'Scegli un lato', cade: 'può cadere',
+    registro: 'Si segna ogni lato che lasci:', comanda: 'Adesso i lati li sceglie lei, quelli che hai lasciato:', imposto: 'Sceglie lei: {lato}.', preso: '{lato}.', presoForte: '{lato}, cresciuta del {percento}%.', targa: 'Lati',
+    senzaAuto: 'Qui niente Auto. Vuole vedere se lo sapete fare voi.', dietroPorta: 'Dietro la porta: {buff}.',
+    difendi: 'Fermalo!', difenditi: '{chi} colpisce. Si ferma a mano: {bersagli}.', esiti: { perfetta: 'Fermato del tutto.', blocco: 'Fermato a metà.', fallita: 'Il colpo passa.' },
+    porte: { titolo: 'Piano {piano}: due porte', testo: 'Ne apri una. L\'altra resta chiusa.', nome: 'Porta a {lato}', mosse: 'Mosse: {elenco}', buff: 'Dietro: {nome}' },
+    dimentica: { titolo: 'La casa vi chiede di dimenticare qualcosa', testo: 'Quattro cose, tre volte. Quella che non scegli mai resta con voi. Le altre vi aspettano a tavola, al piano 10.',
+      compagno: 'Un compagno', compagnoTesto: 'Andate avanti senza, e nessuno se ne accorgerà. Al piano 10, dalla sua seconda barra di vita, combatte al suo fianco finché non lo battete. Poi torna con voi.',
+      ulti: 'Le vostre ulti', ultiTesto: 'Niente più ulti e niente più energia. Userà lei la vostra, {ulti}: una volta con la seconda barra di vita e una con la terza.',
+      buff: 'I buff presi fin qui', buffTesto: 'Li perdete tutti e {numero}. Li prende lei: +{percento}% danni dalla sua seconda barra di vita.', buffTesto0: 'Non ne avete, quindi oggi non vi costa niente. La casa vi fa uno sconto.',
+      riposo: 'Il riposo al piano 9', riposoTesto: 'Il piano 9 sarà vuoto. A riposarsi sarà lei: una volta, con la seconda barra di vita.', chi: 'Chi lasciate qui?', chiTesto: 'La sua sedia sarà a tavola.', lascia: 'Dimentica {chi}', gia: 'Dimenticati: {elenco}' },
+    ricordi: 'Se lo ricorda lei per voi: {elenco}.', ritrovato: 'Alla sua tavola c\'è {chi}.', cose: { compagno: 'un compagno', ulti: 'le vostre ulti', buff: 'i vostri buff', riposo: 'il vostro riposo' },
+    corredo: { titolo: 'Armi e armature', testo: 'Qui dentro combattete tutti come se aveste comprato e potenziato ogni cosa fino alla zona prima. Scegli il pezzo che vuoi, anche se non l\'hai mai avuto. Non si spende niente.', apri: 'Armi e armature', riga: 'Qualsiasi pezzo, tutti al massimo.', arma: 'Arma', armatura: 'Armatura' },
+    riporta: { titolo: 'Chi riportate a casa?', testo: 'La porta è stretta: una persona per ogni vittoria. Gli altri aspettano a tavola.', casa: 'Uscendo passate davanti alla copia di casa vostra. La tavola è apparecchiata per uno.', scelta: 'Riporta a casa', pronto: 'Qualcuno può tornare a casa', prontoTesto: 'Avete battuto la Padrona di casa. Scegli chi esce.', tornato: '{chi} torna a casa.',
+      fratello: 'Il fratello della bambina', fratelloTesto: 'Dice che aveva un posto in prima fila. Giù in paese una bambina gioca sempre da sola, e non sa perché lascia sempre un posto libero.',
+      tamburo: 'La terza suonatrice', tamburoTesto: 'Ha un tamburo sotto il braccio e chiede se le hanno tenuto lo sgabello. Gliel\'hanno tenuto. Non sanno per chi.',
+      stivali: 'Qualcuno senza stivali', stivaliTesto: 'Uno della vecchia gilda, scalzo. Gli stivali li ha lasciati a qualcuno, prima di salire. Quaranta paia, tutte lucide.' },
+  },
   pozzo: {
     tasto: 'Desiderio', storia: 'Storia', gilda: 'Gilda', paga: 'paga', subito: 'si paga subito',
     titolo: 'Che cosa desiderate?', testo: 'Una moneta nel pozzo a round. Il debito va a: {squadra}. Nella loro prossima metà i nemici avranno +{percento}% attacco per debito.', testoSubito: 'Non resta nessuno a cui lasciarlo: questo debito è vostro, e si paga adesso. I nemici prendono +{percento}% attacco per debito.',
@@ -802,6 +848,7 @@ TESTI.it.grafica = {
     tribunale: ['Si alzano tutti in piedi. Per noi?', 'Per il banco. Guarda su. Più su.', '"LA CORTE È RIUNITA. L\'accusa: essere entrati. La difesa è stata ascoltata: è stata breve. La giuria può andare a casa appena sono tutti d\'accordo. Non lo è ancora nessuno."', 'Ma che cosa abbiamo fatto?', 'Le finestre sono di là. Allora perché le ombre vanno verso le finestre?', 'Zitti. C\'è qualcuno che cerca i nostri nomi su un elenco.', 'Li stanno scrivendo adesso. A penna.'],
     giardino: ['Qui dentro è estate. E di là, dietro la crepa, nevica.', 'Non sono vestita per nessuna delle due.', '"GIARDINO D\'INVERNO. Restate dalla vostra parte. La giardiniera tiene tutto esattamente com\'era. NON COGLIERE."', 'Tutti insieme da quella crepa non ci passiamo.', 'Allora ci dividiamo. Una metà noi, l\'altra la gilda. Ci vediamo alla porta.', 'Sta innaffiando un fiore. È gelato, e lei lo innaffia.', 'Taglia tutto quello che cresce. Guarda che cesoie.'],
     pozzo: ['Tutte quelle scale per finire in un pozzo.', 'È pieno di monete. Lasciale dove sono.', '"POZZO DEI DESIDERI. Una moneta, un desiderio. Si paga dopo. Se non pagate voi, paga qualcun altro. NON SI DÀ RESTO."', 'Qualcun altro chi?', 'Chi sta nell\'altra metà. Noi chiediamo e pagano loro. E viceversa.', 'C\'è una vecchia signora, laggiù. Conta le monete, una per una.', 'Si è fermata. Mi sa che ha contato anche noi.'],
+    casa: ['È il nostro paese. Siamo... tornati?', 'No. Qui i lampioni funzionano tutti. E dietro alle finestre non c\'è nessuno.', '"BENTORNATI A CASA. La cena è pronta, la porta è aperta, non manca nessuno. Si prega di non chiedere chi manca."', 'Ci chiamano tutti per nome. Sorridono tutti.', '{lui}. La signora con il grembiule, giù in paese. Quanti figli ha? Uno o due?', 'C\'è una tavola per tutto il paese. E una signora che conta le sedie.', 'Non ha chiesto chi siamo. Ha chiesto chi abbiamo lasciato a casa.'],
   },
   // Quando chi doveva dirla è rimasto al villaggio
   introduzioniSenza: { castello: { 3: 'Ho appena smesso di muovere le braccia.' }, osservatorio: { 3: 'Il sole non si è mosso. Lo tengo d\'occhio.' }, teatro: { 4: 'Non guardare le ultime file. Là in fondo qualcosa guarda noi.' } },
@@ -819,6 +866,7 @@ TESTI.it.grafica = {
     giudice: ['Ha posato il martello. Ha detto "caso chiuso", e poi si è guardato le mani per un po\'.', 'E i giurati sono andati a casa. Tutti insieme. Di corsa.', 'Qualcuno ha chiesto che nessuno gli facesse mai più un torto. E allora ha scritto una legge per ogni cosa.', 'Anche per gli starnuti. Quella l\'ho letta.', 'Là dentro avevi una risposta per tutto. Tu non hai mai una risposta per niente.', 'Lo so. Mi ha chiesto che cosa nascondevo, ho detto "niente", e si è segnato qualcosa.', 'Che cosa ha scritto?', 'Non sono riuscito a leggerlo. ...È avanzata un po\' di zuppa?'],
     giardiniera: ['La crepa si è chiusa da sola. E poi è stato... autunno, e basta. Foglie dappertutto.', 'Le ha spazzate lei. Canticchiava.', 'Qualcuno ha chiesto che un fiore non appassisse mai. E lei ha fermato le stagioni.', 'Le ha divise in due e non le lasciava toccare.', 'Il fiore era già secco, {lei}. Da un pezzo. Lei lo sapeva.', 'Lo so che lo sapeva. Per questo continuava a innaffiarlo.', 'Se un giorno secco io, buttami via.', 'Ti metterei in un libro. ...Non fa ridere, non ridere.'],
     custode: ['Ha svuotato le tasche sul bordo del pozzo. Monete, monete, un bottone.', 'Il bottone era mio. Avevo sei anni, non avevo altro.', 'Qualcuno ha chiesto che ogni desiderio si avverasse. E si avveravano tutti. Solo che il conto arrivava a un altro.', 'Due monete le teneva da parte, in un fazzoletto. La tua e la mia. Dice che sono cadute la stessa notte.', 'Dice che è l\'unico conto che le è mai tornato pari. E ce le ha ridate.', 'Tu che cosa avevi chiesto, quella notte?', 'Un tetto. Tu?', 'Stivali.', '...Hai ancora su quelli vecchi.'],
+    padrona: ['Si è seduta a tavola e ha chiesto se volevamo il dolce. C\'era un posto per tutto il paese.', 'Sapeva i nomi di tutti. Anche di quelli che noi non ricordiamo.', 'Qualcuno ha chiesto di non sentire più la mancanza di nessuno. La torre non ha riportato indietro nessuno. Ha tolto la mancanza e basta.', 'Così la gente sparisce e nessuno se ne accorge. Quanti ce ne siamo persi?', 'Non lo so, {lui}. È questo il guaio. ...L\'hai vista casa nostra, là dentro?', 'Ci sono passato davanti. La tavola era apparecchiata. Per due.', '...Per due. Sì. È quello che ho visto anch\'io.', 'Bene. Allora abbiamo visto la stessa cosa.'],
     forgia: ['Dallo stagno arrivano colpi di martello. Il fabbro ha riaperto, e può temprare il party per fare molti più critici.'],
     sesto: ['Un posto in più davanti alla porta: da adesso nella torre si entra in sei, in ogni zona.'],
     cantiere: ['Vicino al grande albero qualcuno ha lasciato assi, una gru e un progetto. C\'è scritto GILDA. Manca solo l\'oro.'],

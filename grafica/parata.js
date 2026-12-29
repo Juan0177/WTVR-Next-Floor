@@ -49,13 +49,13 @@ class Parata extends Mattoni {
   disegna() {
     this.pulisci();
     if (!this.velo.input.enabled) return;
-    const { formato: F } = this.stanza, { colori: C, parata: A } = ASPETTO, { barra: b, partita: p, esito, fondo: g } = this, { contro } = p.stato;
+    const { formato: F } = this.stanza, { colori: C, parata: A } = ASPETTO, { barra: b, partita: p, esito, fondo: g } = this, { contro } = p.stato, mano = b.mano && (p.difeso || 'lui');
     const largo = Math.min(A.largo, F.largo - 48), x = Math.floor((F.largo - largo) / 2), y = F.fascia.y, posto = v => x + Math.round(v * largo);
     this.velo.setSize(F.largo, F.alto);
-    const tinta = { perfetta: C.bene, blocco: C.oro, fallita: C.male }[esito] || this.colore({ tipo: contro ? contro.chi[0] : R.parante(p.stato).id });
+    const tinta = { perfetta: C.bene, blocco: C.oro, fallita: C.male }[esito] || this.colore({ tipo: contro ? contro.chi[0] : mano ? mano : R.parante(p.stato).id });
     g.fillStyle(C.fondo); g.fillRect(0, y, F.largo, A.alta);
     g.fillStyle(tinta); g.fillRect(0, y, F.largo, 3); g.fillRect(0, y + A.alta - 3, F.largo, 3);
-    const titolo = p.t(esito ? { perfetta: 'grafica.parata.perfetta', blocco: 'grafica.parata.blocco', fallita: 'grafica.parata.fallita' }[esito] : contro ? 'grafica.parata.difenditi' : 'ui.parata').toUpperCase();
+    const titolo = p.t(esito ? { perfetta: 'grafica.parata.perfetta', blocco: 'grafica.parata.blocco', fallita: 'grafica.parata.fallita' }[esito] : contro ? 'grafica.parata.difenditi' : mano ? 'grafica.casa.difendi' : 'ui.parata').toUpperCase();
     this.testo(Math.floor((F.largo - this.larga(titolo) * 2) / 2), y + 10, titolo, esito ? tinta : C.testo, 2);
 
     // La barra, a tinte piene: rosso ai lati, giallo verso il centro, verde stretto in mezzo. La cornice finisce a punta
@@ -78,7 +78,7 @@ class Parata extends Mattoni {
     freccia(2, A.scuro); freccia(0, esito ? tinta : C.testo);
     g.fillStyle(C.testo); g.fillRect(s, su - 6, 1, h + 8);
 
-    const sotto = p.t(this.auto ? 'ui.parataAuto' : contro ? 'ui.controTesto' : 'ui.parataTesto');
+    const sotto = p.t(this.auto ? 'ui.parataAuto' : contro || mano ? 'ui.controTesto' : 'ui.parataTesto');
     this.sotto = this.larga(sotto);           // il tasto da premere si mette lì accanto
     this.testo(Math.floor((F.largo - this.sotto) / 2), y + A.alta - 21, sotto, C.tenue);
   }

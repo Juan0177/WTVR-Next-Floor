@@ -135,22 +135,23 @@ const Musica = {
   // --- Dove si è adesso ----------------------------------------------------------
   // Il brano giusto per quello che si vede: { brano, variante, attutita }, o null per tenere quello che c'è
   dove(partita) {
-    const { schermate, borgo, stato } = partita, { luogo } = schermate, { pagine, luoghi, zone, attutite } = SCALETTA;
+    const { schermate, borgo, stato } = partita, { luogo } = schermate, { pagine, luoghi, zone, attutite, sopra } = SCALETTA;
     if (pagine[luogo]) return { brano: pagine[luogo] };
     if (luogo === 'riepilogo') return { brano: stato.fase === 'sconfitta' ? 'sconfitta' : 'vittoria' };
-    if (luogo && !attutite.includes(luogo)) {               // il borgo, e le pagine che si aprono da lì o dal titolo
+    if (luogo && !attutite.includes(luogo) && !sopra.includes(luogo)) {               // il borgo, e le pagine che si aprono da lì o dal titolo
       if (luogo !== 'villaggio' && schermate.base === 'titolo') return { brano: 'titolo' };
       return borgo.nome ? { brano: luoghi[borgo.nome] || 'borgo', variante: R.livelloVillaggio(partita.progressi) } : null;
     }
     if (!stato) return null;
     if (!luogo && partita.stanza.introduzione.regione) return { brano: 'introduzione' };
-    return { ...this.scontro(stato), attutita: !!luogo };
+    return { ...this.scontro(stato), attutita: !!luogo && !sopra.includes(luogo) };
   },
-  scontro({ regione, piano, ondata }) {
+  scontro({ regione, piano, ondata, dimenticati = [] }) {
     if (ondata) return { brano: SCALETTA.ondate, variante: Math.min(ondata, 5) };
     const { piani } = D.regioni[regione], suoi = SCALETTA.zone[regione];
     if (piano === piani.length) return { brano: suoi?.boss || 'guardiano' };
-    return piani[piano - 1].raro ? { brano: 'guardiano', variante: regione } : { brano: suoi?.scontro || 'cripta' };
+    if (!piani[piano - 1]?.raro) return { brano: suoi?.scontro || 'cripta', ...(dimenticati.length && { variante: dimenticati.length }) };
+    return { brano: 'guardiano', variante: regione };
   },
 };
 
@@ -185,7 +186,7 @@ const Effetti = {
   evento(ev, { colpo = {}, lato } = {}) {
     if (ev.tipo === 'danno') return this.fai(ev.assorbito && !ev.valore ? 'parato' : ev.fuoco ? 'brucia' : ev.scotta ? 'scotta' : ev.cerone ? 'soffio' : ev.critico ? 'critico' : colpo.forte ? 'colpoForte' : 'colpo');
     if (ev.tipo === 'morte') return this.fai(lato === 'eroi' ? 'cade' : 'muore');
-    if (ev.tipo === 'esitoParata') return this.fai(ev.esito, { storto: 0 });
+    if (ev.tipo === 'esitoParata' || ev.tipo === 'esitoMano') return this.fai(ev.esito, { storto: 0 });
     if (ev.tipo === 'favore') return this.fai(ev.su ? 'folla' : 'fischi', { volume: 0.7 });
     if (ev.tipo === 'esitoContro') return this.fai(ev.esito, { storto: 0 });
     if (ev.tipo === 'debuff') return this.fai(ev.via ? 'scioglie' : ev.lento ? 'lento' : 'scotta', { volume: ev.scotta && !ev.lento ? 0.7 : 1 });   // appena preso si sente meno di quando brucia davvero
