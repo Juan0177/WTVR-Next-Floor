@@ -1,4 +1,5 @@
 /* MATTONI: scritte, riquadri, icone e barre con cui si disegnano il pannello dello scontro e le schermate. */
+const inScena = u => (u.faseDue && aspettoDi(u.tipo).inverno) || u.tipo;             // chi cambia stagione ha un altro sprite
 const CORPO = 16;                             // misura nominale del carattere una volta diventato immagine
 
 // Il browser lo concede solo al rilascio del dito. Su iPhone non esiste: lì il tasto non compare
@@ -83,7 +84,7 @@ class Mattoni {
     g.fillStyle(colore); g.fillRect(x, y, parte > 0 ? Math.max(1, Math.round(l * parte)) : 0, a);
   }
   ritratto(x, y, u, lato = 20) {
-    const a = aspettoDi(u.tipo), o = this.scena.add.image(x + lato / 2, y + lato / 2, a.foglio, 'testa').setFlipX((a.guarda === 'destra') !== (u.lato === 'eroi'));
+    const a = aspettoDi(inScena(u)), o = this.scena.add.image(x + lato / 2, y + lato / 2, a.foglio, 'testa').setFlipX((a.guarda === 'destra') !== (u.lato === 'eroi'));
     this.pezzi.add(o);
     return o;
   }

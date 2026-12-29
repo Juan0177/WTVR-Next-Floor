@@ -2,7 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const carica = require('./carica'), { DATI, TESTI, creaRegole } = carica(), G = DATI.generali;
 const calmo = { ...DATI, generali: { ...G, critProbabilita: 0 } }, R = creaRegole(calmo);   // niente critici: i danni sono esatti
-const tipi = Object.keys(DATI.nemici), regioni = Object.keys(DATI.regioni);
+const tipi = Object.keys(DATI.nemici), regioni = Object.keys(DATI.regioni).filter(id => !R.conMete(id));
 
 // Un nemico solo, di quel tipo, e tocca a "chi"
 function scontro(tipo, chi = 'lui', compagni = [], nodi = []) {
@@ -21,7 +21,7 @@ const turnoDi = (s, n) => { s.fase = 'avanza'; s.attore = null; n.attesa = 0; fo
 test('i numeri hanno senso: difesa tra 0 e 60%, resistenze che si leggono', () => {
   for (const [id, { difesa = 0, resiste = {} }] of Object.entries(DATI.nemici)) {
     assert.ok(difesa >= 0 && difesa <= 0.6, id);
-    for (const [k, x] of Object.entries(resiste)) { assert.ok(['fuoco', 'ritardo'].includes(k), k); assert.ok(x >= -0.5 && x <= 1 && x !== 0, id); }
+    for (const [k, x] of Object.entries(resiste)) { assert.ok(['fuoco', 'acqua', 'fulmine', 'natura', 'ritardo'].includes(k), k); assert.ok(x >= -0.5 && x <= 1 && x !== 0, id); }
   }
   for (const id of tipi.filter(t => DATI.nemici[t].capo)) assert.ok(DATI.nemici[id].difesa > 0, `${id}: guardiani e boss hanno tutti una difesa`);
 });

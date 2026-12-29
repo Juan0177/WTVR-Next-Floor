@@ -13,8 +13,8 @@ const aspettoDi = tipo => ASPETTO.unita[tipo] || ASPETTO.unita.scheletro;   // c
 class Attore {
   constructor(stanza, u, posto) {
     this.stanza = stanza;
-    this.tipo = u.tipo;
-    this.a = aspettoDi(u.tipo);
+    this.tipo = inScena(u);
+    this.a = aspettoDi(this.tipo);
     this.eroe = u.lato === 'eroi';
     this.posto = posto;                       // { gruppo, indice }: quale posizione occupa in "posti"
     posto = stanza.puntoDi(this);
@@ -33,7 +33,7 @@ class Attore {
     this.sprite.on('animationcomplete', a => { if (this.vivo && !a.key.endsWith('-fermo')) this.anima('fermo'); });
     this.anima('fermo');
     this.tingi();
-    if (u.faseDue) this.infuriato();
+    if (furioso(u)) this.infuriato();
     if (u.pv <= 0) this.muori(true);
   }
   get x() { return this.sprite.x; }
@@ -55,7 +55,11 @@ class Attore {
     this.sprite.anims.timeScale = this.stanza.rapidita;
     this.sprite.playReverse(chiaveAnim(this.tipo in ASPETTO.unita ? this.tipo : 'scheletro', 'morte'));
   }
-  infuriato() { this.furioso = true; this.luce.soloAlBuio = false; this.luce.tinta = 'rossa'; this.luce.raggi = ASPETTO.luci.infuriato; }
+  infuriato() {
+    const { inverno } = this.a;
+    if (inverno) { this.tipo = inverno; this.a = aspettoDi(inverno); this.poggia(); return this.anima('fermo'); }
+    this.furioso = true; this.luce.soloAlBuio = false; this.luce.tinta = 'rossa'; this.luce.raggi = ASPETTO.luci.infuriato;
+  }
   // Chi accumula calore fa luce: più forte quando è al massimo
   scalda(calore, rovente) {
     if (this.furioso || this.eroe || calore === undefined) return;

@@ -55,7 +55,7 @@ test('le ombre seguono la squadra fino all\'ultimo nodo e a ogni tratto', () => 
   suoi.forEach((_, i) => { const m = misura(suoi.slice(0, i + 1)); assert.ok(m.vita > prima.vita && m.danno > prima.danno, suoi[i]); prima = m; });
   const svegli = misura(suoi, eroi.flatMap(id => R.trattiDi(id).slice(0, 1)));
   assert.ok(svegli.vita > prima.vita && svegli.danno > prima.danno);
-  const costo = ramo => Object.values(DATI.nodi).filter(n => n.ramo === ramo && !n.piccolo).reduce((t, n) => t + n.costo, 0);
+  const costo = ramo => Object.values(DATI.nodi).filter(n => n.ramo === ramo && !n.piccolo).reduce((t, n) => t + n.costo * (C.pesi[n.regione] ?? 1), 0);
   const compagni = Object.keys(DATI.personaggi).filter(id => !['lui', 'lei'].includes(id)).map(costo).sort((a, b) => b - a).slice(0, 3);
   assert.ok(['coppia', 'lui', 'lei'].map(costo).concat(compagni).reduce((a, b) => a + b) < C.quanta, 'con più nodi va alzata "quanta" e vanno rimisurate le ombre');
 });

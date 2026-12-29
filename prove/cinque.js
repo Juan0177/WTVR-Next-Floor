@@ -31,7 +31,7 @@ test('finito il Castello di vetro si entra in cinque, prima in quattro', () => {
   assert.equal(R.postoLibero(dopo), false);
   assert.equal(R.scegliRecluta(dopo, 'fuochista'), false, 'al massimo cinque');
   for (const r of ['osservatorio', 'teatro']) dopo.completate[r] = 1;   // aprono anche il Teatro e il Tribunale
-  for (const regione of Object.keys(DATI.regioni)) {
+  for (const regione of Object.keys(DATI.regioni).filter(id => !R.conMete(id))) {
     const s = R.iniziaRun(dopo, 1, false, regione);
     assert.deepEqual([s.eroi.map(e => e.id), R.puntiMassimi(s)], [['lui', 'lei', 'chierica', 'pietra', 'gladiatrice'], 6], regione);
   }

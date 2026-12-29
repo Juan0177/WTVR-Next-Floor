@@ -179,7 +179,7 @@ test('gear: ogni livello è migliore del precedente, anche nel prezzo', () => {
 // Compra un nodo e prima quelli che chiede
 const sale = (p, id) => { if (!id || p.nodi.includes(id)) return; sale(p, R.nodoPrecedente(id)); assert.ok(R.sblocca(p, id), id); };
 test('skill tree: ordine nel ramo e rimborso completo', () => {
-  const p = con([], p => { p.essenza = 6000; });
+  const p = con([], p => { p.essenza = 9000; });
   assert.equal(R.sblocca(p, 'guardiaDoppia'), false);
   assert.equal(R.sblocca(p, 'curaPunto'), false, 'il ramo della Sacerdotessa si apre con lei');
   p.vinti.re = p.gear.zannaRe = 1;
@@ -200,7 +200,7 @@ test('skill tree: ordine nel ramo e rimborso completo', () => {
   assert.equal(p.nodi.length, Object.keys(DATI.nodi).length);
   assert.equal(R.sblocca(p, 'affondoLetale'), false);
   R.rimborsa(p);
-  assert.equal(p.essenza, 6000);
+  assert.equal(p.essenza, 9000);
   assert.deepEqual(p.nodi, []);
 });
 
@@ -289,7 +289,7 @@ test('salvataggio: andata e ritorno, testi rovinati respinti', () => {
   assert.deepEqual(R.leggiSalvataggio(testo), { progressi: p, altro: { lingua: 'it' }, run: null });
   const rovina = f => { const o = JSON.parse(testo); f(o); return JSON.stringify(o); };
   for (const t of ['', '{', 'null', '[]', rovina(o => { o.versione = 99; }), rovina(o => { o.progressi.oro = -5; }), rovina(o => { o.progressi.oro = 'x'; }),
-    rovina(o => { o.progressi.nodi = ['boh']; }), rovina(o => { o.progressi.nodi = ['guardiaDoppia']; }), rovina(o => { o.progressi.gear.spada = 8; }),
+    rovina(o => { o.progressi.nodi = ['boh']; }), rovina(o => { o.progressi.nodi = ['guardiaDoppia']; }), rovina(o => { o.progressi.gear.spada = DATI.gear.spada.livelli.length + 1; }),
     rovina(o => { o.progressi.ripartenza.buff = ['boh']; }), rovina(o => { o.progressi.ripartenza.piano = 10; }), rovina(o => { delete o.progressi.equip; })])
     assert.equal(R.leggiSalvataggio(t), null, t.slice(0, 60));
   const finto = R.leggiSalvataggio(rovina(o => { o.progressi.equip.lei.arma = 'zannaRe'; o.progressi.equip.lui.arma = 'cannone'; })).progressi;

@@ -99,8 +99,8 @@ Object.assign(Schermate.prototype, {
   },
 
   // --- Davanti alla torre -----------------------------------------------------
-  // Se in quella zona va la squadra della gilda: solo dove si è già finito, e mai nei Sotterranei
-  puoSeconda(zona) { const { progressi } = this.partita; return !!progressi.gilda?.length && progressi.completate[zona] > 0; },
+  // Se in quella zona va la squadra della gilda: solo dove si è già finito, mai nei Sotterranei e mai dove servono due squadre
+  puoSeconda(zona) { const { progressi } = this.partita; return !!progressi.gilda?.length && progressi.completate[zona] > 0 && !R.conMete(zona); },
   seconda(zona) { return !!this.conGilda && this.puoSeconda(zona); },
   scegliTeam(f, p, zona) {
     if (!this.puoSeconda(zona)) return;

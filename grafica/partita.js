@@ -98,7 +98,9 @@ class Partita {
   // seconda: va la squadra della gilda, che non tocca la run salvata al guardiano
   entra(daGuardiano, regione, seconda = false) {
     const seme = parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31);
-    this.stato = seconda ? R.iniziaSeconda(this.progressi, seme, regione) : R.iniziaRun(this.progressi, seme, daGuardiano, regione);
+    const nuovo = seconda ? R.iniziaSeconda(this.progressi, seme, regione) : R.iniziaRun(this.progressi, seme, daGuardiano, regione);
+    if (!nuovo) return;                       // lì non si può entrare
+    this.stato = nuovo;
     if (!this.scoperte.includes(this.stato.regione)) this.scoperte.push(this.stato.regione);
     this.salva();
     const zona = this.stato.regione;
@@ -175,6 +177,11 @@ class Partita {
     this.scelta = this.anteprima = this.diTurno = null;
     this.ultiChiesta = null; this.occupato = false;
   }
+  // La stanza del piano. Dove ci sono due stagioni, è quella della metà in cui si è
+  arreda() {
+    const { stato } = this, altra = ASPETTO.stagioni[R.stagioneDi(stato)]?.stanza?.[stato.regione];
+    this.stanza.ambiente(altra || stato.regione, stato.piano, !!stato.tomba);
+  }
   // Mette in scena il piano attuale, dall'inizio o dal punto in cui la run era stata salvata
   piano() {
     this.ferma();
@@ -182,7 +189,7 @@ class Partita {
     const { stato, stanza } = this;
     this.vista.clear();
     stanza.svuota();
-    stanza.ambiente(stato.regione, stato.piano, !!stato.tomba);
+    this.arreda();
     for (const u of [...stato.eroi, ...stato.nemici]) this.vista.set(u.id, { ...u });
     for (const u of stato.eroi) stanza.entra(u, 'eroi');
     if (stato.trono) { this.vista.set(stato.trono.id, { ...stato.trono, pv: 0 }); stanza.siedi(stato.trono); }
@@ -488,7 +495,7 @@ class Partita {
     await stanza.pausa(stato.fase === 'riposo' ? 300 : 700);
     if (giro !== this.giro) return;
     this.dico(() => '');
-    this.schermate.vai(['buff', 'percorso', 'riposo', 'bivio'].includes(stato.fase) ? stato.fase : 'riepilogo');
+    this.schermate.vai(['schieramento', 'buff', 'percorso', 'riposo', 'bivio'].includes(stato.fase) ? stato.fase : 'riepilogo');
   }
 
   // Il nemico è fermo a metà del colpo finché non si sa com'è andata la parata. Restituisce true se nel frattempo è cominciata un'altra partita
@@ -731,7 +738,7 @@ class Partita {
   riparte(ev, testo) {
     const b = this.attore(ev.id);
     this.dico(() => this.t(testo, { chi: this.nome(ev.id) }));
-    if (this.vista.get(ev.id).faseDue) b.infuriato();
+    if (furioso(this.vista.get(ev.id))) b.infuriato();
     this.stanza.luci.lampo(b.x, b.petto.y, ASPETTO.luci.ulti, 'rossa', 900);
     this.stanza.effetto('onda', b.x, b.y);
     this.stanza.scossa(8);
@@ -806,6 +813,7 @@ class Partita {
     const b = this.attore(ev.id);
     this.dico(() => this.t('ui.fase2', { chi: this.nome(ev.id) }));
     b.infuriato();
+    this.arreda();
     b.colpito();
     this.stanza.luci.lampo(b.x, b.petto.y, ASPETTO.luci.ulti, 'rossa', 900);
     this.stanza.effetto('onda', b.x, b.y);

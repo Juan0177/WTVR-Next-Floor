@@ -541,7 +541,7 @@ class Pannello extends Mattoni {
     const previsto = !mirato ? 0 : R[esito ? 'dannoIntero' : 'dannoPrevisto'](p.stato, p.mostrata, n), passa = esito ? R.passaSotto(p.stato, p.mostrata, n) : 0, perde = passa || (['regge', 'critico'].includes(esito) ? 0 : previsto - (n.scudo || 0));   // contro uno scudo conta tutta la mossa, o quello che ci passa sotto
     const { barre, rinasce } = D.nemici[u.tipo], stretti = R.vivi(p.stato.nemici).length > 3;   // in quattro le scritte sopra alla vita sono più corte
     let y = -alta - 11 - BARRA_NEMICO;
-    this.barra(g, -36, y, 72, BARRA_NEMICO, u.pv / u.pvMax, u.faseDue ? C.vitaBassa : C.vita);
+    this.barra(g, -36, y, 72, BARRA_NEMICO, u.pv / u.pvMax, furioso(u) ? C.vitaBassa : C.vita);
     if (mirato) {                             // la parte di vita che si perderebbe
       const dopo = Math.max(0, u.pv - perde) / u.pvMax, da = Math.round(72 * dopo), a = Math.round(72 * u.pv / u.pvMax);
       g.fillStyle(this.pulsa ? C.testo : C.vitaBassa); g.fillRect(-36 + da, y, a - da, BARRA_NEMICO);
