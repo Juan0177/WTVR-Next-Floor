@@ -1,5 +1,6 @@
 /* LEGENDA: che cosa vogliono dire le icone degli stati. Un pulsante in un angolo la apre e la chiude, e la scelta resta anche dopo aver chiuso il gioco.
-   Mostra solo quelli che si vedono in quel momento: prima i nemici, poi i personaggi, poi il resto. Se non ce ne sono, resta soltanto il pulsante. */
+   Mostra solo quelli che si vedono in quel momento: prima i nemici, poi i personaggi, poi il resto. Se non ce ne sono, resta soltanto il pulsante.
+   Quando si tocca qualcuno, o ci si ferma sopra con il mouse, lo stesso foglio parla solo di lui: la vita, che cosa farà, la sua ulti e tutti i suoi stati. Anche se la legenda è chiusa. */
 class Legenda extends Mattoni {
   constructor(pannello) {
     super(pannello.scena, PIANI.pannello + 6);
@@ -10,7 +11,7 @@ class Legenda extends Mattoni {
     this.pagine = [];
     this.voluta = Legenda.leggi();
     this.tasto = pannello.zona(0, 0, 10, 10, () => Effetti.tocco(() => this.cambia()));
-    this.foglio = pannello.zona(0, 0, 10, 10, () => this.pagine.length > 1 && Effetti.tocco(() => this.gira())).setDepth(PIANI.pannello + 7);
+    this.foglio = pannello.zona(0, 0, 10, 10, () => Effetti.tocco(() => this.tocca())).setDepth(PIANI.pannello + 7);
     this.foglio.input.enabled = false;
   }
   static get CHIAVE() { return 'wtvr-next-floor-grafica-legenda'; }   // come i volumi: resta in questo browser, fuori dal salvataggio
@@ -31,8 +32,14 @@ class Legenda extends Mattoni {
     this.pagina = (this.mostrata + 1) % this.pagine.length;
     this.pannello.disegna();
   }
+  // Il foglio di uno solo, dopo l'ultima pagina, si chiude
+  tocca() {
+    const { partita: p } = this.pannello;
+    if (p.dettagli && this.mostrata >= this.pagine.length - 1) { this.pagina = 0; p.annulla(); } else if (this.pagine.length > 1) this.gira();
+  }
   // Il suo tasto, da tastiera o controller: la apre, poi le pagine una alla volta, poi la chiude
   avanti() {
+    if (this.pannello.partita.dettagli) return this.tocca();
     if (this.aperta && this.occupata) return;
     if (!this.aperta || this.mostrata >= this.pagine.length - 1) return this.cambia();
     this.gira();
@@ -48,10 +55,27 @@ class Legenda extends Mattoni {
     return [...visti.values()];
   }
   // Una voce: l'icona e le sue righe. La prima comincia con il nome
-  voce([gruppo, id], largo) {
-    const { partita: p } = this.pannello, legge = gruppo === 'scena' && ASPETTO.leggi[id], nome = p.t(legge ? `leggi.${id}.nome` : `grafica.legenda.${gruppo}.${id}.0`) + ':';
+  voce([gruppo, id], largo, numero = '') {
+    const { partita: p } = this.pannello, legge = gruppo === 'scena' && ASPETTO.leggi[id], nome = p.t(legge ? `leggi.${id}.nome` : `grafica.legenda.${gruppo}.${id}.0`) + (numero && ' ' + numero) + ':';
     const testo = legge ? Glossario.minuscola(p.t(`leggi.${id}.testo`)) + '.' : p.t(`grafica.legenda.${gruppo}.${id}.1`, Glossario.valori(p));
     return { icona: Legenda.icona([gruppo, id]), nome, righe: this.aCapo(`${nome} ${testo}`, largo) };
+  }
+  // Tutto su uno solo: [icona, nome, testo] per ogni voce
+  vociDi(u, largo) {
+    const { pannello: q } = this, { partita: p } = q, eroe = u.lato === 'eroi', T = k => p.t('grafica.scontro.foglio.' + k), voci = [];
+    const scudo = u.scudo ? ', ' + p.t('ui.scudoPreso', { scudo: u.scudo }).toLowerCase() : '';
+    voci.push(['cura', p.nome(u.id), p.vitaNascosta(u.id) ? p.t('ui.vitaNascosta') : `${u.pv}/${u.pvMax}${scudo}`]);
+    if (eroe) {
+      const e = p.stato.eroi.find(x => x.id === u.id), id = e && (q.ultiDi(e) || (R.coppia(p.stato).includes(e) && p.ulti)), { passiva } = D.personaggi[u.id];
+      const arriva = q.inArrivo(u.id);
+      if (arriva) voci.push(['mischia', T('arriva'), `−${arriva}`]);
+      if (id) voci.push([ASPETTO.mosse[id].icona, p.nomeMossa(id), p.testoMossa(id)]);
+      if (passiva) voci.push(['stella', TESTI[p.lingua].passive[passiva].nome, Glossario.spiega('passive.' + passiva, p).testo]);
+    } else if (!p.occupato) for (const { i, coperta } of p.intenti(u.id)) voci.push([coperta ? 'altro' : q.iconaIntento(i, u), T('fara'), coperta ? '?' : q.righeIntento(i, p.stato.nemici.find(n => n.id === u.id), false).map(r => r[0]).join(', ')]);
+    const scritte = voci.map(([icona, nome, testo]) => ({ icona, nome: nome + ':', righe: this.aCapo(`${nome}: ${testo}`, largo) }));
+    const suoi = eroe ? Stati.eroe(u, q.sfidato(u.id), p.vista) : Stati.nemico(u, p.vista);
+    // Il numero accanto al nome, come sotto ai suoi piedi
+    return [...scritte, ...suoi.map(([id, n]) => this.voce([eroe ? 'eroi' : 'nemici', id], largo, eroe && !(n > 1 || ASPETTO.stati.eroi[id].conta) ? '' : String(n)))];
   }
   // Le voci divise in pagine che stanno nello spazio che c'è
   impagina(voci, alto) {
@@ -63,8 +87,10 @@ class Legenda extends Mattoni {
     this.pulisci();
     this.riquadro = null;                     // quanto spazio prende il foglio: le intenzioni dei nemici si scansano
     const { partita: p } = this.pannello, C = ASPETTO.colori, F = this.scena.formato, A = ASPETTO.legenda, L = F.legenda, [x, y] = L.tasto, { aperta } = this;
-    const presenti = aperta && !this.occupata ? this.presenti() : [], [px, py, largo, alto] = L.foglio, dentro = largo - A.bordo * 2 - A.icona;
-    this.pagine = this.impagina(presenti.map(s => this.voce(s, dentro)), alto - A.bordo * 2);
+    const uno = !this.occupata && this.pannello.daLeggere?.(), presenti = uno ? [uno] : aperta && !this.occupata ? this.presenti() : [], [px, py, largo, alto] = L.foglio, dentro = largo - A.bordo * 2 - A.icona;
+    if (this.uno !== uno?.id) { this.uno = uno?.id; if (uno) this.pagina = 0; }
+    const tutte = uno ? this.vociDi(uno, dentro) : presenti.map(s => this.voce(s, dentro));
+    this.pagine = this.impagina(tutte, Math.max(alto - A.bordo * 2, ...tutte.map(v => A.voce(v.righe.length))));   // una voce più lunga di una pagina la allunga: capita solo nel foglio di uno solo
     // Accanto al pulsante ci sono il favore del pubblico, le leggi o la moneta del Pozzo: lì il nome non ci sta, resta l'icona
     const nome = R.conPubblico(p.stato) || p.leggi || p.pozzo ? '' : p.t('grafica.legenda.nome'), l = nome ? this.larga(nome) + 27 : A.tasto;
     this.scheda(x, y, l, A.tasto, C.scheda, aperta ? C.oro : C.bordo);
@@ -75,7 +101,7 @@ class Legenda extends Mattoni {
     if (!presenti.length) return;
     const { voci, alto: pieno } = this.pagine[this.mostrata], tante = this.pagine.length > 1, a = pieno + A.bordo * 2;
     const lf = Math.max(...voci.flatMap(v => v.righe.map(r => this.larga(r)))) + A.bordo * 2 + A.icona;
-    this.scheda(px, py, lf, a, C.fondo, C.bordo);
+    this.scheda(px, py, lf, a, C.fondo, uno ? C.bordoVivo : C.bordo);
     const conto = `${this.mostrata + 1}/${this.pagine.length}`, giro = Math.max(A.giro, this.larga(conto) + 8);
     this.foglio.setPosition(px, py).setSize(lf + (tante ? giro : 0), a);   // dove toccare per la pagina dopo: il foglio e la sua colonna
     if (tante) {                              // a che pagina si è, e una freccia

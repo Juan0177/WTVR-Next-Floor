@@ -2,31 +2,39 @@
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const { DATI, TESTI, traduci } = require('./carica')(), leggi = f => fs.readFileSync(path.join(__dirname, '../grafica', f), 'utf8');
 const ASPETTO = require('../grafica/aspetto.js'), avanza = new Map(JSON.parse(leggi('lib/carattere.json')));
-const Pannello = new Function('ASPETTO', 'DATI', 'D', 'R', leggi('mattoni.js') + leggi('stati.js') + leggi('pannello.js') + '; return Pannello;')(ASPETTO, DATI, DATI, { ricarica: () => 0.99 });
+const { Pannello, postiScontro, POSTI } = new Function('ASPETTO', 'DATI', 'D', 'R', leggi('mattoni.js') + leggi('stati.js') + require('./pannello') + '; return { Pannello, postiScontro, POSTI };')(ASPETTO, DATI, DATI, { ricarica: () => 0.99 }), { Partita } = require('./schermata');
+new Function('TESTI', leggi('testi.js'))(TESTI);
 
 // Un pannello che invece di disegnare segna dove finirebbe ogni pezzo
 function pannello(lingua, aiuto) {
   const pezzi = [], niente = () => {};
   return Object.assign(Object.create(Pannello.prototype), {
-    pezziSegnati: pezzi, fondo: { fillStyle: niente, fillRect: niente }, scheda: niente, barra: niente, ritratto: niente, colore: niente, sfidato: () => false,
+    pezziSegnati: pezzi, fondo: { fillStyle: niente, fillRect: niente }, scheda: niente, icona: niente, barra: niente, ritratto: niente, colore: niente, sfidato: () => false,
     larga: testo => [...testo].reduce((t, l) => t + (avanza.get(l.charCodeAt(0)) || 0), 0),
     testo(x, y, t) { if (t) pezzi.push({ x, y, l: this.larga(t), t }); },
-    partita: { diTurno: null, inPericolo: new Set(), vitaNascosta: () => false, aiuti: () => new Map(aiuto ? [['lui', aiuto]] : []), nome: () => 'Maddalena', t: (k, v) => traduci(lingua, k, v) },
+    partita: { diTurno: null, previsioni: {}, breve: Partita.prototype.breve, lingua, inPericolo: new Set(), vitaNascosta: () => false, aiuti: () => new Map(aiuto ? [['lui', aiuto]] : []), nome: () => 'Maddalena', t: (k, v) => traduci(lingua, k, v) },
   });
 }
 const AIUTI = lingua => [null, { testo: traduci(lingua, 'ui.curaScudo', { cura: 248, scudo: 128 }), breve: '+248 +128' }, { testo: traduci(lingua, 'ui.benedice', { percento: 50 }), breve: '+50%' }];
 
 for (const [formato, misure] of [['orizzontale', [[640, 360], [720, 400], [851, 424], [1440, 760]]], ['verticale', [[360, 640], [412, 915], [1080, 1080]]]])
   for (const [largo, alto] of misure) test(`schede ${largo}x${alto}`, () => {
-    for (const { largo: l, alto: a } of Object.values(ASPETTO.formati[formato].disponi(largo, alto).eroi))
-      for (const lingua of Object.keys(TESTI)) for (const aiuto of AIUTI(lingua)) for (const scudo of [0, 32, 320]) for (const pv of [570, 1101]) {
-        const P = pannello(lingua, aiuto), caso = `${l}x${a} ${lingua} ${pv} +${scudo} ${aiuto?.testo ?? ''}`;
-        P.disegnaEroe({ id: 'lui', tipo: 'lui', pv, pvMax: pv, scudo }, 0, 0, l, a);
+    const F = ASPETTO.formati[formato].disponi(largo, alto);
+    for (let quanti = 2; quanti <= 6; quanti++) {
+      const [, , l, alta] = postiScontro(F, quanti, []).schede[0], a = alta - POSTI.ulti;
+      for (const lingua of Object.keys(TESTI)) for (const aiuto of AIUTI(lingua)) for (const scudo of [0, 92, 1320]) for (const arriva of [0, 224, 13413]) for (const [pv, preso] of [[0, 0], [0, 1], [570, 0], [3490, 0], [12001, 0]]) {
+        const P = pannello(lingua, aiuto), caso = `${l}x${a} ${lingua} ${pv} +${scudo} −${arriva} ${aiuto?.testo ?? ''}`;
+        if (arriva) P.partita.previsioni = { n1: { tipo: 'colpo', colpi: [{ id: 'lui', danno: arriva }] } };
+        P.disegnaEroe({ id: 'lui', tipo: 'lui', pv, pvMax: Math.max(pv, 1), scudo, preso }, 0, 0, l, a);
+        const testi = P.pezziSegnati.map(q => q.t);
+        if (pv) { assert.ok(testi.some(t => t.startsWith(P.partita.breve(pv).slice(0, 2))), `${caso}: la vita si legge sempre`); if (arriva && !aiuto) assert.ok(testi.some(t => t.startsWith('−')), `${caso}: manca il danno in arrivo`); }
+        else assert.ok(testi.length, caso);
         for (const q of P.pezziSegnati) {
-          assert.ok(q.x >= 24 && q.x + q.l <= l - 1, `${caso}: "${q.t}" va da ${q.x} a ${q.x + q.l}`);
-          for (const k of P.pezziSegnati) if (k !== q && Math.abs(k.y - q.y) < 9) assert.ok(k.x + k.l <= q.x + 1 || q.x + q.l <= k.x + 1, `${caso}: "${q.t}" e "${k.t}" si toccano`);
+          assert.ok(q.x >= (q.y < 24 ? 22 : 3) && q.x + q.l <= l && q.y + 11 <= a + 2, `${caso}: "${q.t}" va da ${q.x} a ${q.x + q.l}, ${q.y}`);
+          for (const k of P.pezziSegnati) if (k !== q && Math.abs(k.y - q.y) < 11) assert.ok(k.x + k.l <= q.x + 1 || q.x + q.l <= k.x + 1, `${caso}: "${q.t}" e "${k.t}" si toccano`);
         }
       }
+    }
   });
 
 // Le strisce sopra ai personaggi, disegnate dalla posizione dei piedi

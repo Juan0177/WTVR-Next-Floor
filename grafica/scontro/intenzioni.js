@@ -1,0 +1,127 @@
+/* INTENZIONI: che cosa farà ogni nemico al suo turno, sopra alla sua testa. In breve: il danno e il volto di chi lo prende; il nome della mossa solo se dice qualcosa in più di "attacco".
+   Con tutte le parole si legge nel foglio della legenda (legenda.js), passando sul nemico o toccandolo: lo scrive righeIntento.
+   Un nemico può averne più di una: partita.intenti(id) restituisce un elenco di { i: la previsione, spento, coperta, segno }. spento: quella che non farà; coperta: si vede solo "?"; segno: un'icona in più. */
+const COMUNI = ['attacco', 'tiro'];          // le mosse che non fanno altro che danno
+Object.assign(Pannello.prototype, {
+  // Un colpo che attraversa si legge uno per uno, da chi lo prende per primo a chi sta in fondo. Dove c'è poco posto, o in tanti, due per riga
+  righeColpi({ colpi }, stretti) {
+    const { partita: p } = this, fila = R.fila(p.stato).map(e => e.id), per = stretti || colpi.length > 3 ? 2 : 1, voci = [...colpi].sort((a, b) => fila.indexOf(a.id) - fila.indexOf(b.id)).map(c => `−${c.danno} ${p.nome(c.id)}`);
+    return Array.from({ length: Math.ceil(voci.length / per) }, (_, r) => voci.slice(r * per, r * per + per).join(', ') + (r * per + per < voci.length ? ' >' : ''));
+  },
+  // Le righe di un'intenzione: [testo, colore, spostamento sulla barra dei turni]
+  righeIntento(i, n, stretti) {
+    const p = this.partita, C = ASPETTO.colori;
+    const danni = (i.colpi || []).map(c => c.danno), minimo = Math.min(...danni), massimo = Math.max(...danni);
+    const a = chi => p.t('ui.aChi', { chi: p.nome(chi) }), righe = [[p.nomeAzione(i.azione, i.chi, i.tipo === 'cura' && i.bersaglio) + (i.perfora && i.colpi.length > 1 ? ', ' + p.t('grafica.pozzo.attraversa') : ''), C.testo]];
+    if (i.perfora) righe.push(...this.righeColpi(i, stretti).map(t => [t, C.male]));
+    else if (i.tipo === 'colpo') righe.push([i.nascosta ? `−${massimo} ${p.t('ui.aChissa')}` : i.tutti ? `−${minimo === massimo ? massimo : `${minimo}/${massimo}`} ${p.t('ui.aTutti')}`   // dal colpo più leggero al più forte
+      : `−${i.danno} ${a(i.bersaglio)}${i.assorbito && !stretti ? ' ' + p.t('ui.scudo', { assorbito: i.assorbito }) : ''}`, C.male]);
+    else if (i.tipo === 'carica') righe.push([`${p.t('ui.poi')} −${i.dannoDopo} ${i.tutti ? p.t('ui.aTutti') : a(i.bersaglio)}`, C.male]);
+    else if (i.tipo === 'scalda') righe.push([p.t('ui.calorePiu', { livelli: i.scalda }), C.calore]);
+    else if (i.tipo === 'salda') righe.push(i.cupola ? [p.t(i.tutti ? 'ui.alzaTutti' : 'ui.alzaSe'), C.oro] : [p.t(i.tutti ? 'ui.saldaTutti' : 'ui.saldaSe', { lastre: i.lastre }), C.scudo]);
+    else if (i.tipo === 'cura') righe.push([`+${i.cura}`, C.bene]);
+    else if (i.tipo === 'ozia') righe.push(i.regala ? [p.t('ui.punto', { punti: i.regala }), C.bene] : [i.cura ? `+${i.cura}` : p.t('ui.innocuo'), C.bene]);
+    else if (i.tipo === 'acclama') righe.push([p.t('ui.favoreMeno', { favore: segno(i.favore) }), C.calore]);
+    else if (i.tipo === 'sfida') righe.push([a(i.bersaglio), C.male]);
+    else if (i.tipo === 'prende') righe.push([p.t('grafica.presi.chi', { chi: i.presi.map(id => p.nome(id)).join(', ') }), C.male]);
+    else if (i.tipo === 'riscrive' && !stretti) righe.push([p.t('ui.riscrive'), C.oro]);
+    else if (i.tipo === 'posa' && !stretti) righe.push([p.t('ui.simettePosa'), C.oro]);
+    if (i.trucca && !stretti) righe.push([p.t('ui.trucca', { strati: i.trucca }), C.trucco]);
+    if (i.perStrato) righe.push([p.t('ui.perStrato'), C.trucco]);
+    if (i.accusa) righe.push([p.t('ui.accusa', { reati: i.accusa }), C.male]);
+    if (i.perReato && !stretti) righe.push([p.t('ui.perReato'), C.male]);
+    if (i.ritarda) {                          // con più bersagli, il più spostato
+      const posti = (i.colpi || []).map(c => c.posti).filter(x => x !== undefined);
+      righe.push([p.t('ui.ritarda'), C.scudo, posti.length && { verso: 1, posti: Math.max(...posti) }]);
+    }
+    if (i.pubblico) righe.push([p.t('ui.pubblicoDecide'), C.calore]);
+    if (i.rotte) righe.push([p.t('ui.rotteDecidono'), C.scudo]);
+    if (i.scaldaSe) righe.push([p.t('ui.calorePiu', { livelli: i.scaldaSe }), C.calore]);
+    if (i.sfoga) righe.push([p.t('ui.sfoga'), C.calore]);
+    if (i.riflesso && !stretti) righe.push([p.t('grafica.riflette', { danno: i.riflesso }), C.scudo]);
+    if (i.lento) righe.push([p.t('grafica.pozzo.lento', { turni: i.lento }), C.scudo]);
+    if (i.scotta) righe.push([p.t('grafica.pozzo.scotta', { turni: i.scotta }), C.marchio]);
+    if (i.para) righe.push([p.t('ui.para', { chi: p.nome(R.parante(p.stato).id) }) + (i.perfora ? ', ' + p.t('grafica.pozzo.salva', { numero: p.salverebbe(i.para) }) : ''), C.intesa]);
+    if (i.alPostoDi && !stretti && !(i.perfora && i.colpi.length > 3)) righe.push([p.t('ui.protegge', { chi: p.nome(i.alPostoDi) }), C.tenue]);
+    return righe;
+  },
+  iconaIntento(i, n) {
+    return i.tipo === 'prende' ? 'preso' : i.perfora ? 'perfora' : i.tipo === 'scalda' || i.sfoga ? 'calore' : i.tipo === 'colpo' ? aspettoDi(inScena(n)).icona || aspettoDi(inScena(n)).modo : i.tipo === 'cura' ? 'cura' : i.tipo === 'carica' ? 'carica' : i.tipo === 'acclama' ? 'pubblico' : i.tipo === 'sfida' ? 'sfida' : i.tipo === 'posa' ? 'posa' : i.tipo === 'riscrive' ? 'legge' : i.tipo === 'ozia' ? (i.regala ? 'punto' : 'cura') : i.tipo === 'salda' ? (i.cupola ? 'cupola' : 'vetro') : 'altro';
+  },
+  // Le stesse righe in breve: al posto di "a John" c'è il suo volto (la quarta voce, un elenco), e il nome della mossa si salta se è un attacco e basta
+  righeBrevi(i, n, stretti) {
+    const p = this.partita, [nome, ...altre] = this.righeIntento({ ...i, alPostoDi: null }, n, stretti), uno = i.bersaglio && !i.tutti && !i.nascosta && !i.perfora;
+    if (uno && i.tipo === 'colpo') altre[0] = [`−${i.danno}`, altre[0][1], null, [i.bersaglio]];
+    else if (uno && i.tipo === 'carica') altre[0] = [`${p.t('ui.poi')} −${i.dannoDopo}`, altre[0][1], null, [i.bersaglio]];
+    else if (i.tipo === 'sfida') altre[0] = ['', altre[0][1], null, [i.bersaglio]];
+    // Un colpo che attraversa: dal primo che lo prende all'ultimo, con tutti i volti in fila. Quanto fa a ognuno si legge sulle schede e nel foglio
+    if (i.perfora && i.colpi.length) {
+      const fila = R.fila(p.stato).map(e => e.id), colpi = [...i.colpi].sort((a, b) => fila.indexOf(a.id) - fila.indexOf(b.id)), [primo, ultimo] = [colpi[0], colpi.at(-1)].map(c => c.danno);
+      const dopo = altre.slice(this.righeColpi(i, stretti).length);
+      return [[p.nomeAzione(i.azione, i.chi), nome[1]], [`−${primo}${ultimo === primo ? '' : '/' + ultimo}`, ASPETTO.colori.male, null, colpi.map(c => c.id)], ...dopo];
+    }
+    if (['posa', 'riscrive'].includes(i.tipo)) return [nome];   // lo dice già il nome
+    return COMUNI.includes(i.azione) && altre.length ? altre : [nome, ...altre];
+  },
+  // Un riquadro per ogni cosa che può fare: { righe, icona, segno, spento, cade, l, h }
+  riquadriIntento(n, stretti) {
+    const p = this.partita;
+    return p.intenti(n.id).map(({ i, spento, coperta, segno }) => {
+      const righe = coperta ? [['?', ASPETTO.colori.testo]] : this.righeBrevi(i, n, stretti);
+      const larga = r => this.larga(r[0]) + (r[2] ? this.largaFreccia(r[2]) + 5 : 0) + (r[3] ? 3 + r[3].length * 21 : 0);
+      return { righe, spento, segno, icona: coperta ? 'altro' : this.iconaIntento(i, n), cade: !coperta && i.cade && (i.tutti ? !p.nascosti?.length : !p.vitaNascosta(i.bersaglio)),
+               l: Math.max(...righe.map(larga)) + 26 + (segno ? 16 : 0), h: righe.reduce((t, r) => t + this.altaRiga(r), 5) };
+    });
+  },
+  altaRiga(r) { return r[3] ? 21 : 13; },
+  // Che cosa farà al suo turno. Lo stato delle regole è già avanti mentre si anima: si mostra solo quando sono allineati
+  intento({ n, t: { g, pezzi }, su, attore, alta, targa }, presi) {
+    const p = this.partita, C = ASPETTO.colori, F = this.scena.formato;
+    if (!p.intenti(n.id).length || this.inBreve(n)) return;
+    const vivi = R.vivi(p.stato.nemici), stretti = vivi.length > 3 || (vivi.length > 2 && F.largo < 380) || vivi.filter(x => D.nemici[x.tipo].capo).length > 1 || (vivi.length > 2 && vivi.some(x => p.previsioni[x.id]?.perfora && p.previsioni[x.id].colpi.length > 3));   // con quattro nemici, tre su uno schermo stretto o insieme a un colpo che ne attraversa tanti, o due boss, solo l'essenziale: altrimenti un'intenzione copre l'altra
+    const riquadri = this.riquadriIntento(n, stretti), l = Math.max(...riquadri.map(q => q.l)), h = riquadri.reduce((t, q) => t + q.h + 2, -2);
+    const [sinistra, destra] = this.bordi(), { x: cx, y: cy } = attore.casa, cima = F.inquadra[1] + F.cima + (F.cima ? 4 + this.inVista().length * 26 : 38);
+    const libero = (r, m) => presi.every(q => r[0] + r[2] + m <= q[0] || q[0] + q[2] + m <= r[0] || r[1] + r[3] + m <= q[1] || q[1] + q[3] + m <= r[1]);
+    const base = targa[1] - h - 3;
+    let posto = null;
+    const vicino = [0, -14, 14, -28, 28, -42, 42, -60, 60, -80, 80], lontano = [100, 125, 150, 175, 200, 225, 250].flatMap(d => [-d, d]);
+    // Più lontano solo se accanto non c'è proprio posto, e attaccati agli altri solo se non ce n'è nemmeno lì
+    for (const [scarti, passo, margine] of [[vicino, 4, 2], [lontano, 4, 2], [[...vicino, ...lontano], 1, 0]]) for (let su2 = 0; !posto && (!su2 || base - su2 >= cima); su2 += passo)
+      for (const dx of scarti) {
+        const r = [Math.max(sinistra, Math.min(destra - l, Math.round(cx - l / 2 + dx))), Math.max(cima, base - su2), l, h];   // se sopra non ci sta, si mette di fianco
+        if (libero(r, margine)) { posto = r; break; }
+      }
+    // Un capo altissimo, con il nome già in cima: si mette al suo fianco, tra lui e la squadra, dove non copre nessuno
+    const { fianco } = attore.a;
+    for (let y = Math.max(cima, base); !posto && y + h < cy - 20; y += 4) for (const x of [cx - fianco - l - 4, cx + fianco + 4, cx - fianco - l - 24, cx + fianco + 24]) {
+      const r = [Math.round(x), y, l, h];
+      if (x >= sinistra && x + l <= destra && libero(r, 1)) { posto = r; break; }
+    }
+    posto ??= [Math.max(sinistra, Math.min(destra - l, Math.round(cx - l / 2))), Math.max(cima, base), l, h];
+    presi.push(posto);
+    const x = posto[0] - cx, y = posto[1] - cy, sotto = targa[1] - cy;
+    if (sotto - (y + h) > 4) { g.fillStyle(C.bordo); g.fillRect(Math.max(x + 4, Math.min(x + l - 6, 0)), y + h, 2, sotto - y - h); }   // filo che lo lega al nemico
+    let su2 = y;
+    for (const q of riquadri) {
+      this.scheda(x, su2, l, q.h, C.scheda, q.cade && !q.spento ? C.male : C.bordo, g, q.cade && !q.spento ? 2 : 1);
+      const disegna = (nome, X) => { const o = this.scena.add.image(X, su2 + Math.floor(q.h / 2) - 6, ASPETTO.icone.foglio, ASPETTO.icone.nomi.indexOf(nome)).setOrigin(0); pezzi.add(o); if (q.spento) o.setAlpha(0.4); };
+      disegna(q.icona, x + 5);
+      if (q.segno) disegna(q.segno, x + l - 18);
+      let yy = su2 + 3;
+      for (const r of q.righe) {
+        const [testo, colore, mosso, volti] = r, tinta = q.spento ? C.tenue : colore, X = x + 21;
+        su(X, yy + (volti ? 5 : 1), testo, tinta);
+        if (mosso) this.freccia(g, su, X + 5 + this.larga(testo), yy + 1, mosso);
+        (volti || []).forEach((id, k) => {
+          const vx = X + this.larga(testo) + (testo ? 4 : 0) + k * 21, u = p.vista.get(id);
+          g.fillStyle(this.colore(u)); g.fillRect(vx, yy, 20, 20);
+          const o = this.ritratto(vx, yy, u);
+          this.pezzi.remove(o); pezzi.add(o);
+          if (q.spento) o.setAlpha(0.4);
+        });
+        yy += this.altaRiga(r);
+      }
+      su2 += q.h + 2;
+    }
+  },
+});

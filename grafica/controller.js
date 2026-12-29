@@ -347,14 +347,8 @@ const Controller = {
     return [...(p.mioTurno ? q.mosse().map((id, i) => ({ gruppo: 'mossa', i, id, ...posto(q.zoneSkill[i]) })) : []),
       ...q.listaUlti().map(({ id, zona }, i) => ({ gruppo: 'ulti', i, id, ...posto(zona) }))];
   },
-  // Chi si può colpire o aiutare con la mossa scelta, da sinistra a destra. Vuoto se non c'è da scegliere nessuno
-  mirabili() {
-    const { partita: p } = this;
-    if (!p.scelta || !(p.mioTurno || p.staMirando) || mossaDi(p.scelta).soloSe || (D.ulti[p.scelta] && !p.conMira(p.scelta))) return [];
-    const x = id => p.attore(id)?.casa.x ?? 0;
-    return R.bersagliValidi(p.stato, p.scelta).map(n => n.id).sort((a, b) => x(a) - x(b));
-  },
-  bersaglio(ids = this.mirabili()) { return ids.includes(this.ultimo) ? this.ultimo : ids[0]; },
+  mirabili() { return this.partita.mirabili(); },
+  bersaglio() { return this.partita.indicato(); },
   comando() {
     const voci = this.comandi(), { mioTurno, stato } = this.partita, turno = mioTurno && stato.attore + ' ' + stato.tempo;
     if (turno !== this.eraTurno) { if (!turno || this.fuoco?.gruppo !== 'ulti' || R.bloccoUlti(stato, voci.find(v => v.gruppo === 'ulti' && v.i === this.fuoco.i)?.id ?? this.partita.ulti)) this.fuoco = null; this.eraTurno = turno; }   // a ogni turno si riparte dall'attacco normale
@@ -373,8 +367,8 @@ const Controller = {
   scontro(azione) {
     const { partita: p } = this, { pannello: q } = p, { nota } = q, mira = this.mirabili();
     if (azione === 'spiega') {
-      const ids = [...q.parole.map(w => w.id), ...(q.zonaFavore.input.enabled ? ['favore'] : []), ...(q.zonaLeggi.input.enabled ? ['leggi'] : []), ...(q.zonaMoneta.input.enabled ? ['desiderio', 'debito'] : []), ...(p.turni.length ? ['turni'] : [])];
-      return this.parole(nota, [...new Set(ids)], id => { nota.apri(id, p); q.velo.input.enabled = true; }, () => q.chiudiNota());
+      const ids = [...q.parole.map(w => w.id), ...q.inVista().flatMap(e => e.parole), ...(p.turni.length ? ['turni'] : [])];
+      return this.parole(nota, [...new Set(ids)], id => q.spiega(id), () => q.chiudiNota());
     }
     if (nota.aperta) { if (!LATI[azione]) q.chiudiNota(); return; }
     if (azione === 'veloce') return Effetti.tocco(() => p.cambiaVeloce());
@@ -382,7 +376,7 @@ const Controller = {
     if (azione === 'legenda') return Effetti.tocco(() => q.legenda.avanti());
     if (azione === 'menu') return p.apriPausa();
     if (azione === 'buff') return p.apriBuff();
-    if (azione === 'desiderio') return p.apriMoneta();
+    if (azione === 'desiderio') return q.inVista().find(e => e.azione === azione)?.tocca(q);
     if (azione === 'annulla') { p.annulla(); return this.guarda(); }
     if (azione === 'ulti') {                  // salta su quella pronta dopo, o su quella dopo se non ce n'è
       if (mira.length) p.annulla();
@@ -390,9 +384,8 @@ const Controller = {
       return this.guarda();
     }
     if (mira.length) {
-      const qui = mira.indexOf(this.bersaglio(mira)), passo = { sinistra: -1, su: -1, destra: 1, giu: 1 }[azione];
-      this.ultimo = mira[(qui + (passo || 0) + mira.length) % mira.length];
-      if (azione === 'conferma') p.toccaUnita(this.ultimo);
+      const qui = mira.indexOf(this.bersaglio()), passo = { sinistra: -1, su: -1, destra: 1, giu: 1 }[azione], chi = mira[(qui + (passo || 0) + mira.length) % mira.length];
+      if (azione === 'conferma') p.toccaUnita(chi); else { p.indica(chi); q.disegna(); }
       return;
     }
     const ora = this.comando();
@@ -423,7 +416,7 @@ const Controller = {
     }
     if (dove !== 'scontro' || p.pannello.nota.aperta || !['azione', 'avanza'].includes(p.stato.fase)) return null;
     const mira = this.mirabili();
-    if (mira.length) { const c = p.attore(this.bersaglio(mira)), lato = c?.a.fianco + 12, alto = c?.a.piedi[1] + 4, { scrollX, scrollY } = p.stanza.cameras.main; return c ? { x: c.casa.x - lato - scrollX, y: c.casa.y - alto - scrollY, l: lato * 2, a: alto + 6 } : null; }
+    if (mira.length) { const c = p.attore(this.bersaglio()), lato = c?.a.fianco + 12, alto = c?.a.piedi[1] + 4, { scrollX, scrollY } = p.stanza.cameras.main; return c ? { x: c.casa.x - lato - scrollX, y: c.casa.y - alto - scrollY, l: lato * 2, a: alto + 6 } : null; }
     return this.comando();
   },
 };
