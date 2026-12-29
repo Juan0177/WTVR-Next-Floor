@@ -10,7 +10,7 @@ class Totale extends Mattoni {
     this.pezzi.setScrollFactor(0);
   }
   segna(somma) {
-    this.disegna(String(Math.round(somma)));
+    this.disegna(this.pannello.partita.cifra(Math.round(somma)));
     this.fine?.remove();
     this.fine = this.scena.time.delayedCall(ASPETTO.totale.resta, () => this.togli());
   }

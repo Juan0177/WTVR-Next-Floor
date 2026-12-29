@@ -45,7 +45,7 @@ function ognuna(S, caso, nomiSuoi = true) {
     const qui = `${caso} ${u}`, testo = inOrdine(S, qui), nome = S.partita.nomeMossa(u);
     if (nomiSuoi) assert.ok(S.corpo.scritte.some(q => q.t === nome), `${qui}: il nome è tagliato`);
     assert.ok(S.cornice.scritte.some(q => q.t === nome), qui);
-    const pulsante = S.cornice.pulsanti.find(q => q.t === S.s('scegliQuesta'));
+    const pulsante = S.cornice.pulsanti.find(q => [S.s('scegliQuesta'), S.s('alNodo')].includes(q.t));
     if (pulsante) for (const q of S.cornice.scritte) if (q.t !== pulsante.t && q.x + q.l > pulsante.x && q.x < pulsante.x + pulsante.l) assert.ok(q.y + 13 <= pulsante.y - 7 || q.y > pulsante.y, `${qui}: "${q.t}" finisce sotto al tasto`);
     assert.equal(!!pulsante, !!S.prendiUlti);
     assert.ok(testo.length);
@@ -68,7 +68,7 @@ for (const [largo, alto] of FORMATI) for (const lingua of lingue) for (const [ca
           const T = TESTI[lingua].grafica.scheda, q = riga.find(q => q.t === T[nome] || q.t === T.corti[nome]), dopo = riga.filter(k => k.y === q.y && k.x > q.x).sort((a, b) => a.x - b.x)[0];
           assert.ok(dopo.x - q.x - q.l >= 7, `${id}: "${q.t}" e "${dopo.t}" troppo vicini, ${dopo.x - q.x - q.l}`);
         }
-        assert.ok(testo.includes(String(R.statistiche(p.progressi, id).attacco)));
+        assert.ok(testo.includes(p.cifra(R.statistiche(p.progressi, id).attacco)));
       }
       cE(apri('abilita'), ...d.skill.map(k => `skill.${k}.nome`), `passive.${d.passiva}.nome`);
       const alte = f.schede.filter(q => q.l > 150), righe = new Map(alte.map(q => [q.y, q.a]));
@@ -133,6 +133,29 @@ test('ulti: guardarla non la cambia, il pulsante sì, e i tasti fanno lo stesso'
   assert.equal(S.prendiUlti, null, 'quelle in coppia non si scelgono');
 });
 
+test('John e Jane: anche le ulti bloccate si vedono, e dicono dove si aprono', () => {
+  for (const lingua of lingue) {
+    const S = scheda(lingua, 640, 360, { pieno: false }), { cornice: c, partita: p } = S, pr = p.progressi, T = TESTI[lingua].grafica.scheda, nodi = Object.keys(DATI.nodi).filter(n => DATI.nodi[n].ulti);
+    const detto = () => scritto(c).replace(/\s+/g, ' '), guarda = n => { S.ultiVista = DATI.nodi[n].ulti; S.rifai(); return detto(); };
+    S.apriParte(2);
+    assert.deepEqual([...S.elencoUlti].sort(), [pr.ulti, ...nodi.map(n => DATI.nodi[n].ulti)].sort());
+    for (const n of nodi) {
+      const testo = guarda(n), { costo, regione } = DATI.nodi[n];
+      for (const frase of [p.t('grafica.scheda.nelNodo', { tab: p.t('rami.coppia'), costo }), p.t('grafica.scheda.primaZona', { regione: p.nomeRegione(regione) })]) assert.ok(testo.includes(frase), `${n}: "${frase}" in "${testo}"`);
+    }
+    assert.ok(guarda('apreTempesta').includes(T.alNodo) && !guarda('aprePromessa').includes(T.alNodo), 'il pulsante solo se nello skill tree il nodo si vede');
+    pr.completate.cripta = 1; pr.essenza = 1e4;
+    for (let prima = R.nodoPrecedente('apreTempesta'); prima; prima = R.nodoPrecedente(prima)) pr.nodi.push(prima);
+    assert.ok(guarda('apreTempesta').includes(T.nodoPronto));
+    const vai = []; S.vai = l => vai.push(l);
+    tocca(c, T.alNodo);
+    assert.deepEqual([vai, S.ramo, S.nodo], [['albero'], 'coppia', 'apreTempesta']);
+    assert.ok(R.sblocca(pr, 'apreTempesta'));
+    S.ramo = 'lei';
+    assert.ok(guarda('apreTempesta').includes(T.scegliQuesta), 'aperta, si sceglie');
+  }
+});
+
 test('le ulti insieme: si vedono con chi si conosce già, e quelle chiuse dicono quale zona manca', () => {
   for (const lingua of lingue) {
     const S = scheda(lingua, 640, 360), { corpo: f, cornice: c, partita: p } = S, T = TESTI[lingua].grafica.scheda;
@@ -184,7 +207,7 @@ test('gear: chi ha un pezzo solo non ha niente da aprire', () => {
 test('statistiche: il verde è ciò che si perde restando senza gear, nodi e tempra', () => {
   const S = scheda('it', 640, 360), pr = S.partita.progressi, da = () => Object.fromEntries(S.valoriScheda('lui').map(v => [v.nome, v]));
   assert.equal(da().velocita.piu, '');
-  const { vita, attacco } = da(), base = (v, k) => assert.equal(Number(v.valore) - Number(v.piu), R.statistiche({ ...pr, equip: { lui: {} }, nodi: [], tempra: {} }, 'lui')[k]);
+  const { vita, attacco } = da(), numero = t => Number(t.replaceAll('.', '')), base = (v, k) => assert.equal(numero(v.valore) - numero(v.piu), R.statistiche({ ...pr, equip: { lui: {} }, nodi: [], tempra: {} }, 'lui')[k]);
   base(vita, 'vita'); base(attacco, 'attacco');
   const zero = scheda('it', 640, 360, { pieno: false });
   for (const v of zero.valoriScheda('lui')) assert.equal(v.piu, '');

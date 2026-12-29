@@ -11,6 +11,12 @@ test('da diecimila in su si accorcia, e per difetto', () => {
   assert.equal(piatto(partita('it').breve(22528)), '22,5 K');
 });
 
+test('scritto per intero ha le migliaia separate da diecimila in su, con uno spazio fisso in inglese e un punto in italiano', () => {
+  const casi = [[0, '0'], [9999, '9999'], [10000, '10_000'], [100000, '100_000'], [1000000, '1_000_000'], [-12345, '-12_345'], [2.5, '2.5'], [12345.678, '12_345.68']];
+  for (const [n, atteso] of casi) { assert.equal(partita('en').cifra(n), atteso.replaceAll('_', '\u00a0')); assert.equal(partita('it').cifra(n), atteso.replace('.', ',').replaceAll('_', '.')); }
+  assert.ok(partita('it').t('grafica.scontro.danno', { danno: 1000000 }).includes('1.000.000'), 'vale per ogni frase');
+});
+
 test('il numero e la sua lettera non vanno mai a capo separati', () => assert.ok(!partita('en').breve(22528).includes(' ')));
 
 test('il bottino scritto a parole usa i numeri corti', () => {

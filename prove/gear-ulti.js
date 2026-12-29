@@ -113,7 +113,7 @@ test('serveAdesso dice se la ulti di quel pezzo è quella che si porta', () => {
 });
 test('i salvataggi di prima si aprono, anche con una run in corso, e quella nuova si riprende uguale', () => {
   const p = finita(), testo = JSON.parse(R.scriviSalvataggio(p, {}, R.iniziaRun(p, 3, false, 'tribunale')));
-  testo.versione = 42;
+  testo.versione = 43;
   for (const g of PEZZI) delete testo.progressi.gear[g];
   for (const e of testo.run.eroi) delete e.perUlti;
   const letto = R.leggiSalvataggio(JSON.stringify(testo));
@@ -121,6 +121,12 @@ test('i salvataggi di prima si aprono, anche con una run in corso, e quella nuov
   assert.deepEqual(letto.run.eroi.map(e => e.perUlti), letto.run.eroi.map(() => []));
   const con = mette(finita(), 'lamaCrocevia', 'corazzaSpalle', 'maglioBonaccia', 'usbergoOrmeggio'), s = R.iniziaRun(con, 4, false, 'giardino'), dopo = R.leggiSalvataggio(R.scriviSalvataggio(con, {}, s));
   assert.deepEqual(dopo.run, JSON.parse(JSON.stringify(s)));
+  con.quest = 3;
+  const m = R.iniziaStampede(con, 5, R.squadreProposte(con)), via = JSON.parse(R.scriviSalvataggio(con, {}, m));
+  assert.ok(R.leggiSalvataggio(JSON.stringify(via)).run, 'anche dalla Stampede');
+  via.versione = 43;
+  for (const e of [...via.run.eroi, ...via.run.stampede.altra.eroi]) delete e.perUlti;
+  assert.deepEqual(R.leggiSalvataggio(JSON.stringify(via)).run.stampede.altra.eroi.map(e => e.perUlti), m.stampede.altra.eroi.map(() => []));
   s.eroi[0].perUlti = ['spada'];
   assert.equal(R.leggiSalvataggio(R.scriviSalvataggio(con, {}, s)).run, null);
 });

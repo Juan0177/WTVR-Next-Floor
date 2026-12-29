@@ -27,6 +27,13 @@ const Stati = {
   scena(p) {
     return [...['attive', 'prossime'].flatMap(k => p.leggi?.[k] || []), p.nascosti?.length && 'carte', R.conPubblico(p.stato) && 'pubblico', [...p.vista.values()].some(u => u.lato === 'eroi' && u.pv > 0 && u.scudo > 0) && 'scudo'].filter(Boolean);
   },
+  // Chi può aver dato gli scudi alla squadra, e con che cosa: [id, [nodo, 'grazia' o una mossa]]
+  fontiScudo(s) {
+    return s.eroi.map(e => {
+      const { passiva, skill } = D.personaggi[e.id], ulti = R.ultiScelta(e), grazia = passiva === 'grazia';
+      return [e.id, [...(grazia && s.nodi.includes('scudoIniziale') ? ['scudoIniziale'] : []), ...(grazia ? ['grazia'] : []), ...[...skill, ulti].filter(id => { const k = D.skill[id] || D.ulti[id]; return k?.scuda || k?.scudoParte; })]];
+    }).filter(([, come]) => come.length);
+  },
   // [stato, quante volte]. Per primi quelli che contano di più: il cerone fa male, il morale basso toglie danni, e chi è già stato rialzato non si rialza più
   // vista: tutti quelli in scena, per sapere quanta vita manca alla squadra
   // spinta: quanta energia in più danno a John e Jane le loro ferite, con Promessa da bambini

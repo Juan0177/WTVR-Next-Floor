@@ -78,7 +78,7 @@ test('la pagina scelta non si perde quando per un momento il foglio si toglie o 
 test('leggi, pubblico, carte coperte e scudo hanno la loro voce finché si vedono', () => {
   const L = legenda('it', 640, 360, [{ tipo: 'lui', lato: 'eroi', pv: 1, scudo: 5 }]), { partita } = L.pannello;
   Object.assign(partita, { leggi: { attive: ['ozio'], prossime: ['parita', 'ozio'] }, nascosti: ['lui'], stato: R.iniziaRun({ ...progressi, completate: { ...progressi.completate, cripta: 1, fucina: 1 } }, 1, false, 'arena') });
-  assert.deepEqual(L.presenti().map(([, id]) => id), ['ozio', 'parita', 'carte', 'pubblico', 'scudo']);
+  assert.deepEqual(L.presenti().map(([, id]) => id), ['scudo', 'ozio', 'parita', 'carte', 'pubblico']);
   assert.deepEqual(legenda('it', 640, 360, [{ tipo: 'lui', lato: 'eroi', pv: 1, scudo: 0 }]).presenti(), []);
 });
 // Ciò che le regole scrivono su chi combatte e non è uno stato da spiegare: chi è, i suoi numeri, il turno, a chi mira. Tutto il resto deve avere un'icona

@@ -52,8 +52,8 @@ Object.assign(Pannello.prototype, {
   },
   // Il numero di una mossa: il danno, la cura, lo scudo o quante volte vale
   quantoFa(id, eroe) {
-    const k = D.skill[id], v = R.valoriSkill(this.partita.stato, eroe, id);
-    return k.benedice ? `+${v.percento}%` : k.molt ? String(v.danno) : k.para || k.apposta ? `x${v.colpi}` : k.provoca || k.copre ? '' : k.braci ? `x${v.accende}` : v.cura ? `+${v.cura}` : v.scudo ? `+${v.scudo}` : '';
+    const p = this.partita, k = D.skill[id], v = R.valoriSkill(p.stato, eroe, id);
+    return k.benedice ? `+${v.percento}%` : k.molt ? p.cifra(v.danno) : k.para || k.apposta ? `x${v.colpi}` : k.provoca || k.copre ? '' : k.braci ? `x${v.accende}` : v.cura ? '+' + p.cifra(v.cura) : v.scudo ? '+' + p.cifra(v.scudo) : '';
   },
   // Quando sono sei: nome e costo sulla prima riga, il numero sotto. Una riga di colore a sinistra dice di chi è la mossa
   mossaBassa(r, id, { libera, scelta, vietata, tinta, eroe, di }) {

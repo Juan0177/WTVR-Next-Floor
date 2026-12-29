@@ -4,12 +4,13 @@
 Object.assign(Schermate.prototype, {
   delBuff(chiave, valori) { return this.partita.t('grafica.buff.' + chiave, valori); },
   buff(f, p) {
-    const { stato } = p, C = ASPETTO.colori, scegli = id => { if (R.scegliBuff(stato, id)) { Effetti.fai('buff'); p.incassa([]); ['percorso', 'buff'].includes(stato.fase) ? this.poi(p) : p.piano(); } };
+    const { stato } = p, C = ASPETTO.colori, scegli = id => { if (R.scegliBuff(stato, id)) { Effetti.fai('buff'); p.incassa([]); ['percorso', 'buff'].includes(stato.fase) ? this.poi(p) : stato.stampede ? p.risorgono() : p.piano(); } };
     this.finestra(() => {
       const { x, y, largo } = f, fondo = p.stanza.formato.alto - 24;
       const disegna = stretta => {            // stretta: con meno spazio e un solo buff combinato per carta, quando altrimenti si dovrebbe scorrere
-        f.titolo(R.pianoAttuale(stato).raro ? p.t('ui.guardianoVinto') : p.t('ui.pianoSuperato', { piano: stato.piano }));
+        f.titolo(stato.stampede ? this.st('offre') : R.pianoAttuale(stato).raro ? p.t('ui.guardianoVinto') : p.t('ui.pianoSuperato', { piano: stato.piano }));
         this.chiSceglie(f, p, 'buff');
+        if (stato.stampede) f.paragrafo(this.st('perScontro', { squadra: this.squadraStampede(p) }), C.testo, true);
         if (stato.trovati) f.paragrafo(p.t('materiali.primaVolta', stato.trovati), C.oro, true);
         if (stato.saliti.length) f.paragrafo(p.testoSaliti(stato.saliti), C.oro, true);
         f.y += stretta ? 1 : 4;               // sul bordo delle carte c'è il numero da premere
@@ -17,7 +18,7 @@ Object.assign(Schermate.prototype, {
         f.y += stretta ? 0 : 4;
         this.vitaRecuperata(f, p);
         f.y += stretta ? 0 : 3;
-        this.piedeBuff(f, p);
+        if (!stato.stampede) this.piedeBuff(f, p);
       };
       disegna(false);
       if (f.y > fondo) { f.ripulisci(x, y, largo); disegna(true); }
@@ -43,7 +44,8 @@ Object.assign(Schermate.prototype, {
   // Le righe di una carta larga l, e quanto è alta ogni sua parte
   misuraBuff(f, p, id, l, massimo = ASPETTO.buff.combinati) {
     const { stato } = p, { riquadro } = ASPETTO.buff, dentro = l - 20, nome = p.t(`buff.${id}.nome`), nomi = f.aCapo(nome, dentro - riquadro - 8);
-    const { testo, ids } = Glossario.segna(p.t(`buff.${id}.testo`, R.valoriBuff(stato, id)), p.lingua, { mosse: true, tranne: nome, visti: f.visti }), righe = f.aCapo(testo, dentro).map(r => Glossario.leggi(r, ids));
+    const forte = (stato.stampede && !!D.buff[id].potenziato) || undefined;   // nella Stampede arrivano già potenziati
+    const { testo, ids } = Glossario.segna(p.t(`buff.${id}.testo`, R.valoriBuff(stato, id, forte)), p.lingua, { mosse: true, tranne: nome, visti: f.visti }), righe = f.aCapo(testo, dentro).map(r => Glossario.leggi(r, ids));
     // I buff già presi con cui si combina: icona e nome, uno di fianco all'altro finché ci stanno. Senza buff presi non c'è niente da dire
     const con = R.combinati(stato, id), pezzi = con.slice(0, massimo).map(x => ({ icona: ASPETTO.buff.icone[x], testo: p.t(`buff.${x}.nome`) })), resto = con.length - pezzi.length;
     const file = [[]], quanto = v => 17 + f.larga(v.testo) + (v.piu ? 6 + f.larga(v.piu) : 0), somma = r => r.reduce((t, v) => t + quanto(v) + 10, 0);

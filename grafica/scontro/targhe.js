@@ -104,7 +104,7 @@ Object.assign(Pannello.prototype, {
   // Attorno a un boss con quattro aiutanti non c'è posto per tutti i riquadri: chi colpisce uno solo lo dice al posto del nome
   inBreve(n) {
     const p = this.partita, i = p.previsioni[n.id];
-    return this.affollato(n) && i?.tipo === 'colpo' && !i.tutti && !i.nascosta && !i.perfora ? { testo: `${n.lettera || ''} −${i.danno} ${p.nome(i.bersaglio)}`.trim(), cade: i.cade && !p.vitaNascosta(i.bersaglio) } : null;
+    return this.affollato(n) && i?.tipo === 'colpo' && !i.tutti && !i.nascosta && !i.perfora ? { testo: `${n.lettera || ''} −${p.cifra(i.danno)} ${p.nome(i.bersaglio)}`.trim(), cade: i.cade && !p.vitaNascosta(i.bersaglio) } : null;
   },
   affollato(n) { return R.vivi(this.partita.stato.nemici).length > 4 && !D.nemici[n.tipo].capo; },
   // Restituisce il riquadro occupato da nome e vita, in punti della stanza
@@ -121,9 +121,7 @@ Object.assign(Pannello.prototype, {
     }
     if (rinasce && R.rinasceAncora(u)) { g.fillStyle(C.oro); g.fillRect(-36 + Math.round(72 * D.generali.rinascita.sotto), y - 1, 1, BARRA_NEMICO + 2); }   // sotto a questa tacca si cura
     if (barre > u.barra) { y -= 4; this.barra(g, -36, y, 72, 2, 1, C.vita); }   // ce n'è un'altra dopo questa
-    const suBarra = barre > u.barra ? y + 4 : y, pv = String(u.pv), xp = -Math.floor(this.larga(pv) / 2);   // la vita si legge sulla barra, con un bordo scuro che la stacca da ogni colore
-    for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) su(xp + dx, suBarra + 2 + dy, pv, 0x14111c);
-    su(xp, suBarra + 2, pv, C.testo);
+    this.vitaSuBarra(su, barre > u.barra ? y + 4 : y, u.pv);
     const breve = !mirato && !p.occupato && p.maledira !== n.id && this.inBreve(n);
     const muore = mirato && !esito && perde >= u.pv && !(barre > u.barra) && !(rinasce && R.rinasceAncora(u));   // questa mossa lo finisce
     const vita = mirato ? this.danno(n, { esito, previsto, passa, breve: stretti, muore }) : p.maledira === n.id ? p.t('ui.saraMaledetto') : breve ? breve.testo : p.nome(n.id);
@@ -142,7 +140,15 @@ Object.assign(Pannello.prototype, {
     const x = Math.min(xv, -38);
     return [attore.casa.x + x, attore.casa.y + y, Math.max(xv + lv, 38) - x, 18 + BARRA_NEMICO + sotto];
   },
-  // La barra dello scudo, di un nemico o di un personaggio, piena quando è intero. su: dove finisce la barra della vita. lato: il bordo ai lati, più sottile dove la scheda è stretta. Restituisce quanto spazio prende
+  // La vita si legge sulla barra, con un bordo scuro che la stacca da ogni colore. Il bordo riempie i vuoti, quindi attorno al punto delle migliaia c'è un po' di spazio in più: 1.000.000 e 100.000 si distinguono a colpo d'occhio
+  vitaSuBarra(su, y, vita) {
+    const pezzi = this.partita.cifra(vita).split(/(\D)/), piu = /\s/.test(pezzi[1] ?? '') ? 0 : 1, largo = pezzi.reduce((t, x) => t + this.larga(x), piu * (pezzi.length - 1));
+    let x = -Math.floor(largo / 2);
+    const messi = pezzi.map(t => { const q = [x, t]; x += this.larga(t) + piu; return q; });
+    for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) for (const [X, t] of messi) su(X + dx, y + 1 + dy, t, 0x14111c);
+    for (const [X, t] of messi) su(X, y + 1, t, ASPETTO.colori.testo);
+  },
+  // La barra dello scudo, di un nemico o di un personaggio. l: quanto è lunga da intera; parte: quanta ne resta. su: dove finisce la barra della vita. lato: il bordo ai lati, più sottile dove la scheda è stretta. Restituisce quanto spazio prende
   barraScudo(g, x, su, l, parte, lato = SCUDO.bordo) {
     const { alta, bordo } = SCUDO, tutta = alta + bordo * 2;
     g.fillStyle(0x14111c); g.fillRect(x - Math.min(lato, bordo), su, l + Math.min(lato, bordo) * 2, tutta);

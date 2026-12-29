@@ -67,6 +67,9 @@ class Borgo extends Phaser.Scene {
   // La gilda: 0 non se ne parla ancora, 1 c'è il cantiere, 2 è costruita
   get sede() { const { progressi } = this.partita; return progressi.gilda ? 2 : R.gildaAperta(progressi) ? 1 : 0; }
 
+  // I boss sono usciti dalle tombe: il becchino non c'è più, e nel cimitero si è aperta una fossa
+  get risorti() { return R.stampedeArrivata(this.partita.progressi); }
+
   // --- Entrare e uscire dalla scena --------------------------------------
   mostra() {
     this.attivo = true;
@@ -101,7 +104,7 @@ class Borgo extends Phaser.Scene {
   carica(nome, [x, y, verso]) {
     for (const o of this.mondo) o.destroy();
     this.mondo = []; this.gente = []; this.gruppo = []; this.strada = null;
-    const m = this.mappa = mappaDi(nome, this.livello, this.sede, this.partita.progressi.tornati), [sotto, sopra] = ASPETTO.borgo.mappe[disegnoDi(nome, m.livello)];
+    const m = this.mappa = mappaDi(nome, this.livello, this.sede, this.partita.progressi.tornati, this.risorti), [sotto, sopra] = ASPETTO.borgo.mappe[disegnoDi(nome, m.livello)];
     this.nome = nome;
     this.chiuse = caselleChiuse(m);
     this.nelMondo(this.add.image(0, 0, sotto).setOrigin(0).setDepth(-1));
@@ -144,7 +147,8 @@ class Borgo extends Phaser.Scene {
     }
     if (this.nome === 'cimitero') for (const { capo, x, y, l } of TOMBE) if (R.tombaAperta(this.partita.progressi, capo)) this.luci.accendi({ x: x * CASELLA + l * CASELLA / 2, y: y * CASELLA + 6 }, [l * 14 + 8, l * 10 + 4, 0], 'ombre');
   }
-  cambiata(o) { return o.tipo === 'sedeGilda' ? this.sede > 1 : o.capo ? R.tombaAperta(this.partita.progressi, o.capo) : this.nome === 'cimitero' || this.partita.scene.includes('cimitero'); }
+  // Quale dei suoi disegni ha adesso: 0 com'era, 1 com'è diventato, e per l'albero 2 dopo che il becchino è sparito
+  cambiata(o) { return o.tipo === 'fossaComune' ? 0 : o.tipo === 'fontana' ? this.risorti : o.tipo === 'alberoSecco' && this.risorti && this.nome === 'borgo' ? 2 : o.tipo === 'sedeGilda' ? this.sede > 1 : o.capo ? R.tombaAperta(this.partita.progressi, o.capo) : this.nome === 'cimitero' || this.partita.scene.includes('cimitero'); }
   // Davanti il protagonista scelto, dietro gli altri. Chi segue parte dalla stessa casella ed esce al primo passo
   formaGruppo(dove) {
     const { progressi, squadra } = this.partita, capo = squadra.protagonista;
@@ -345,6 +349,8 @@ class Borgo extends Phaser.Scene {
     if (!azione) return;
     if (azione.parla) return this.scena(() => this.parlaCon(this.gente.find(g => g.id === azione.parla)));
     if (azione.tomba) return this.allaTomba(azione.tomba);
+    if (azione.apri === 'stampede') return this.allaFossa();
+    if (azione.prima && !this.partita.scene.includes(azione.prima)) return this.scena(async () => { await this.descrive(azione.prima); this.partita.scene.push(azione.prima); this.partita.salva(); });
     if (azione.verso && (!azione.se || this.partita.scene.includes(azione.se))) {
       Effetti.fai('porta');
       return this.scena(() => this.passa(() => this.arriva(azione.verso, azione.arrivo)));
@@ -444,6 +450,12 @@ class Borgo extends Phaser.Scene {
     p.schermate.tombaScelta = id;
     p.schermate.vai('tomba');
   }
+  allaFossa() {
+    const { partita: p } = this;
+    if (R.inCorso(p.stato)) return this.scena(() => this.sospesa({ nome: () => p.t('stampede.nome') }));
+    p.schermate.daScambiare = null;
+    p.schermate.vai('stampede');
+  }
   // C'è una run in corso: si riprende, si abbandona o si lascia lì.
   async sospesa(chi, indietro = () => {}) {
     const { partita: p } = this, v = (k, x) => p.t('villaggio.' + k, x), { piano, buff, tomba, ondata } = p.stato;
@@ -465,11 +477,13 @@ class Borgo extends Phaser.Scene {
         this.rientrati = false;
         return this.cresciuto();
       }
+      if (progressi.stampede.vinte && !scene.includes('quiete')) return this.duetto('quiete');
       if (!this.rientrati) return;
       this.rientrati = false;
       const nuova = progressi.completate.casa > 0 ? 'padrona' : progressi.completate.pozzo > 0 ? 'custode' : progressi.completate.giardino > 0 ? 'giardiniera' : progressi.completate.tribunale > 0 ? 'giudice' : progressi.completate.teatro > 0 ? 'impresario' : progressi.completate.osservatorio > 0 ? 'astronoma' : progressi.completate.castello > 0 ? 'regina' : progressi.completate.arena > 0 ? 'campionessa' : this.livello > 1 ? 'colosso' : progressi.vinti.re ? 're' : progressi.vinti.guardiano ? 'guardiano' : null;
       if (nuova && !scene.includes(nuova)) await this.duetto(nuova);
       await this.cresciuto();
+      if (this.risorti) await this.duetto('risorti');
     } finally { this.raccontando = false; }
   }
   // Il villaggio è cresciuto, ha riaperto il fabbro, c'è posto per un compagno in più, c'è la gilda o si è accesa la luce della strega: lo si dice una volta, perché ci sono cose nuove da fare

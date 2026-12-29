@@ -165,7 +165,7 @@ test('nel foglio di un nemico ci sono la vita, che cosa farà e tutti i suoi sta
     Object.assign(P.legenda, { larga });
     const largo = F.legenda.foglio[2] - A.bordo * 2 - A.icona, voci = P.legenda.vociDi(u, largo), testo = voci.map(v => v.righe.join(' ')).join(' ');
     assert.equal(voci.length, 2 + Stati.nemico(u, p.vista).length);
-    assert.ok(testo.includes(p.nome(n.id)) && testo.includes(`${u.pv}/${u.pvMax}`) && testo.includes('14247'), testo);
+    assert.ok(testo.includes(p.nome(n.id)) && testo.includes(`${u.pv}/${u.pvMax}`) && testo.includes(p.cifra(14247)), testo);
     for (const v of voci) { assert.ok(ASPETTO.icone.nomi.includes(v.icona), v.nome); for (const r of v.righe) assert.ok(larga(r) <= largo, r); }
     for (const g of P.legenda.impagina(voci, F.legenda.foglio[3] - A.bordo * 2)) assert.ok(g.alto <= F.legenda.foglio[3] - A.bordo * 2, 'una voce non sta nella pagina');
   }
@@ -295,17 +295,62 @@ test('lo scudo di un nemico ha una barra sua, piena, attaccata sotto alla vita e
   pezzi.length = 0; P.barraScudo(g, -36, vita, 72, 0.5);
   assert.equal(pezzi.find(q => q.colore === C.scudo).l, 36);
 });
-test('anche lo scudo di un personaggio ha una barra sua sotto alla vita: piena quando lo riceve, cala con i colpi e sparisce', () => {
+test('anche lo scudo di un personaggio ha una barra sua sotto alla vita, lunga quanto la vita che protegge', () => {
   for (const [l, a] of MISURE) for (const gilda of [false, true]) {
     const { P, p, stato } = scontro({ l, a, gilda, regione: 'teatro' }), C = ASPETTO.colori, pezzi = [], vite = [], [x, y, largo, alta] = P.comandi().schede[0], a2 = alta - POSTI.ulti;
     let colore; P.fondo = { fillStyle: c => { colore = c; }, fillRect: (x, y, l, a) => pezzi.push({ x, y, l, a, colore }) };
     P.barra = (g, x, y, l, a) => vite.push({ x, y, l, a });
     const u = p.vista.get(stato.eroi[0].id), disegna = scudo => { pezzi.length = vite.length = P.scritte.length = 0; u.scudo = scudo; P.disegnaEroe(u, x, y, largo, a2); return pezzi.find(q => q.colore === C.scudo); };
-    const intera = disegna(400), [vita] = vite, fuori = pezzi[pezzi.indexOf(intera) - 2], nome = P.scritte.at(-1);
-    assert.equal(intera.l, vita.l, 'appena ricevuto è intero'); assert.ok(fuori.y >= vita.y + vita.a && intera.y >= fuori.y + 2);
-    assert.ok(fuori.x >= x && fuori.x + fuori.l <= x + largo && nome.y + 1 >= fuori.y + fuori.a - 1, 'sta nella scheda, sopra al nome');
-    assert.equal(disegna(100).l, Math.round(vita.l / 4));
-    assert.equal(disegna(600).l, vita.l, 'uno più grande torna intero');
-    assert.equal(disegna(0), undefined); assert.equal(disegna(100).l, vita.l, 'uno nuovo riparte da pieno');
+    const mezzo = disegna(Math.round(u.pvMax / 2)), [vita] = vite, fuori = pezzi[pezzi.indexOf(mezzo) - 2], nome = P.scritte.at(-1);
+    assert.ok(Math.abs(mezzo.l - vita.l / 2) <= 1, 'metà della vita, metà della barra'); assert.ok(fuori.y >= vita.y + vita.a && mezzo.y >= fuori.y + 2);
+    assert.ok(fuori.x >= x && fuori.l <= mezzo.l + 4 && nome.y + 1 >= fuori.y + fuori.a - 1, 'il riquadro finisce con lo scudo, sopra al nome');
+    assert.ok(Math.abs(disegna(Math.round(u.pvMax / 10)).l - vita.l / 10) <= 1, 'appena ricevuto, uno piccolo si vede piccolo');
+    const enorme = disegna(u.pvMax * 3), bordo = pezzi[pezzi.indexOf(enorme) - 2];
+    assert.equal(enorme.l, vita.l); assert.ok(bordo.x + bordo.l <= x + largo, 'non esce dalla scheda');
+    assert.ok(disegna(1).l >= 3, 'l\'ultimo punto si vede ancora'); assert.equal(disegna(0), undefined);
+  }
+});
+test('la legenda spiega lo scudo in prima pagina e nel foglio di chi ce l\'ha, e dice da chi viene', () => {
+  for (const lingua of LINGUE) for (const [l, a] of MISURE) {
+    const { P, p, F, stato } = scontro({ lingua, l, a, regione: 'teatro', squadra: ['lui', 'lei', 'chierica', 'pietra'] }), A = ASPETTO.legenda, largo = F.legenda.foglio[2] - A.bordo * 2 - A.icona, T = TESTI[lingua], nome = T.grafica.legenda.scena.scudo[0];
+    P.legenda.larga = larga;
+    assert.notEqual(P.legenda.presenti()[0]?.[1], 'scudo', 'senza scudi non se ne parla');
+    stato.nodi = ['scudoIniziale']; p.vista.get('lui').scudo = 234;
+    assert.deepEqual(P.legenda.presenti()[0], ['scena', 'scudo']);
+    const righe = P.legenda.voce(['scena', 'scudo'], largo).righe, testo = righe.join(' ');
+    assert.ok(testo.includes(p.nomeEroe('chierica')) && testo.includes(T.nodi.scudoIniziale.nome) && testo.includes(T.grafica.scontro.scudo.grazia), testo);
+    assert.doesNotMatch(testo, /undefined|\{/); assert.ok(righe.length <= 3, testo);
+    const suo = P.legenda.vociDi(p.vista.get('lui'), largo)[1];
+    assert.equal(suo.nome, nome + ' +234:'); assert.equal(suo.icona, 'barraScudo');
+    assert.ok(P.legenda.vociDi(p.vista.get('pietra'), largo).every(v => !v.nome.startsWith(nome + ' ')), 'chi non ce l\'ha non lo legge');
+    stato.nodi = [];
+    assert.ok(!P.legenda.voce(['scena', 'scudo'], largo).righe.join(' ').includes(T.nodi.scudoIniziale.nome));
+  }
+  const { stato } = scontro({ gilda: true, regione: 'teatro' }), fonti = Stati.fontiScudo(stato);
+  assert.ok(fonti.length && fonti.every(([, come]) => !come.includes('grazia')), JSON.stringify(fonti));
+});
+test('nello scontro ogni numero da diecimila in su ha le migliaia separate, e la vita di un nemico sta sulla sua barra', () => {
+  for (const lingua of LINGUE) for (const [l, a] of MISURE) {
+    const { P, p, F, stato } = scontro({ lingua, l, a }), n = stato.nemici[0], A = ASPETTO.legenda, tutto = [], grande = 1234567;
+    P.legenda.larga = larga;
+    for (const u of [n, p.vista.get(n.id)]) Object.assign(u, { pv: grande, pvMax: grande, ferita: 14247, guscio: 0 });
+    for (const e of stato.eroi) for (const u of [e, p.vista.get(e.id)]) Object.assign(u, { pv: 12345, pvMax: 23456, scudo: 34567 });
+    const colpo = { tipo: 'colpo', azione: 'mannaia', bersaglio: 'lui', danno: 45678, colpi: [{ id: 'lui', danno: 45678 }, { id: 'lei', danno: 56789 }] };
+    for (const i of [colpo, { ...colpo, tutti: true }, { ...colpo, perfora: true }, { ...colpo, nascosta: true }, { tipo: 'carica', azione: 'mannaia', bersaglio: 'lui', dannoDopo: 45678 }, { tipo: 'cura', azione: 'mannaia', bersaglio: n.id, cura: 45678 }])
+      tutto.push(...P.righeIntento(i, n, false).map(r => r[0]), ...P.righeBrevi(i, n, false).map(r => r[0]));
+    p.previsioni = { [n.id]: colpo };
+    P.disegnaSquadra();
+    tutto.push(...P.scritte.map(q => q.t), ...[n, stato.eroi[0]].flatMap(u => P.legenda.vociDi(p.vista.get(u.id), F.legenda.foglio[2] - A.bordo * 2 - A.icona)).flatMap(v => v.righe));
+    assert.ok(tutto.length > 20);
+    for (const t of tutto) assert.doesNotMatch(String(t), /\d{5}/, `${lingua} ${l}x${a}: "${t}"`);
+    assert.ok(larga(p.cifra(9999999)) <= 72);
+  }
+});
+test('sulla barra un milione è ben più largo di centomila, ed è centrato', () => {
+  for (const lingua of LINGUE) {
+    const { P } = scontro({ lingua }), misura = vita => { const q = []; P.vitaSuBarra((x, y, t, c) => { if (c === ASPETTO.colori.testo) q.push([x, x + larga(t), t]); }, 0, vita); return { q, da: q[0][0], a: q.at(-1)[1] - 1, t: q.map(x => x[2]).join('') }; };
+    const [cento, uno, tanti] = [100000, 1000000, 99999999].map(misura);
+    assert.equal(cento.t.replace(/\D/, ''), '100000'); assert.ok(uno.a - uno.da >= cento.a - cento.da + 8);
+    for (const m of [cento, uno, tanti]) { assert.ok(Math.abs(m.da + m.a) <= 2 && m.a - m.da <= 74, JSON.stringify(m)); for (let i = 1; i < m.q.length; i++) assert.ok(m.q[i][0] >= m.q[i - 1][1]); }
   }
 });

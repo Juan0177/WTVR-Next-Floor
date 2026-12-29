@@ -21,12 +21,6 @@ Object.assign(Pannello.prototype, {
     if (p.occupato || p.vitaNascosta(id)) return 0;
     return Object.values(p.previsioni || {}).filter(i => i.tipo === 'colpo' && !i.nascosta).flatMap(i => i.colpi || []).reduce((t, c) => t + (c.id === id ? c.danno : 0), 0);
   },
-  // Lo scudo di un personaggio non ha un massimo suo: ognuno ne dà quanto può. Intero è il più grande avuto da quando ce l'ha, in questo piano
-  scudoIntero(u) {
-    const interi = this.scudiInteri ??= new Map(), intero = Math.max(u.scudo, interi.get(u.id) || 0);
-    interi.set(u.id, intero);
-    return intero;
-  },
   // La parte di sopra della scheda. l: da 53 (in sei nella finestra più piccola) in su
   disegnaEroe(u, x, y, l, a) {
     const p = this.partita, C = ASPETTO.colori, vivo = u.pv > 0, attivo = p.diTurno === u.id, parte = u.pv / u.pvMax, nascosta = p.vitaNascosta(u.id) && vivo, rischia = vivo && !nascosta && p.inPericolo.has(u.id);
@@ -36,9 +30,8 @@ Object.assign(Pannello.prototype, {
     this.fondo.fillStyle(this.colore(u)); this.fondo.fillRect(x + m, giu + 3, 20, 20);
     const volto = this.ritratto(x + m, giu + 3, u);
     if (!vivo) volto?.setAlpha(0.4);
-    if (!vivo || !u.scudo) this.scudiInteri?.delete(u.id);
 
-    const cheSta = (scritte, largo) => scritte.find(t => this.larga(t) <= largo + 1) ?? '', cifra = n => { const b = p.breve(n).replace(/\s/, ''); return [String(n), b, b.replace(/[.,]\d/, '')]; };   // dal più preciso al più corto
+    const cheSta = (scritte, largo) => scritte.find(t => this.larga(t) <= largo + 1) ?? '', cifra = n => { const b = p.breve(n).replace(/\s/, ''); return [p.cifra(n), b, b.replace(/[.,]\d/, '')]; };   // dal più preciso al più corto
     // Chi è a terra lo dice al posto della vita, chi è stato preso anche
     if (!vivo) {
       const come = u.preso ? [p.t('grafica.legenda.nemici.preso.0')] : u.rialzato ? [p.t('stati.nonSiRialza'), p.t('stati.nonSiRialzaBreve')] : [p.t('stati.aTerra')];
@@ -48,7 +41,7 @@ Object.assign(Pannello.prototype, {
       return;
     }
     // La vita massima si legge solo se ci sta per tutti
-    this.testo(X, giu + 2, cheSta(nascosta ? [p.t('ui.vitaNascosta')] : [...(p.stato.eroi.every(e => this.larga(`${e.pvMax}/${e.pvMax}`) <= spazio - 3) ? [`${u.pv}/${u.pvMax}`] : []), ...cifra(u.pv)], spazio), nascosta || parte > 0.3 ? C.testo : C.male);
+    this.testo(X, giu + 2, cheSta(nascosta ? [p.t('ui.vitaNascosta')] : [...(p.stato.eroi.every(e => this.larga(`${p.cifra(e.pvMax)}/${p.cifra(e.pvMax)}`) <= spazio - 3) ? [`${p.cifra(u.pv)}/${p.cifra(u.pvMax)}`] : []), ...cifra(u.pv)], spazio), nascosta || parte > 0.3 ? C.testo : C.male);
     // Sotto alla vita, ciò che conta di più adesso: che cosa farebbe la mossa scelta, poi il danno in arrivo, poi lo scudo
     const arriva = aiuto ? 0 : this.inArrivo(u.id), scudo = u.scudo ? cifra(u.scudo).map(n => '+' + n) : [], perde = arriva ? cifra(arriva).map(n => '−' + n) : [];
     if (aiuto?.testo) this.testo(X, giu + 13, cheSta([aiuto.testo, aiuto.breve || '', (aiuto.breve || '').split(' ')[0]].filter(Boolean), spazio), aiuto.male ? C.male : C.bene);
@@ -58,14 +51,14 @@ Object.assign(Pannello.prototype, {
       const dopo = X + this.larga(t) + 4;
       this.testo(dopo, giu + 13, cheSta(scudo, x + l - m - dopo), C.scudo);
     } else this.testo(X, giu + 13, cheSta(scudo, spazio), C.scudo);
-    // La barra: la parte in arrivo lampeggia. Subito sotto quella dello scudo, come per i nemici
+    // La barra: la parte in arrivo lampeggia. Subito sotto lo scudo, lungo quanto la vita che protegge: uno piccolo si vede piccolo, e il suo riquadro finisce con lui
     const bl = l - m * 2, piena = Math.round(bl * parte), via = Math.min(piena, Math.round(bl * arriva / u.pvMax));
     if (nascosta) this.barra(this.fondo, x + m, giu + 25, bl, 5, 1, ASPETTO.carte.dorso.fondo);   // piena per tutti: non dice niente
     else {
       this.barra(this.fondo, x + m, giu + 25, bl, 5, parte, parte > 0.3 ? C.vita : C.vitaBassa);
       if (via) { this.fondo.fillStyle(this.pulsa ? C.vitaVuota : C.vitaBassa); this.fondo.fillRect(x + m + piena - via, giu + 25, via, 5); }
     }
-    if (u.scudo) this.barraScudo(this.fondo, x + m, giu + 30, bl, u.scudo / this.scudoIntero(u), m - 1);
+    if (u.scudo) this.barraScudo(this.fondo, x + m, giu + 30, Math.max(3, Math.min(bl, Math.round(bl * u.scudo / u.pvMax))), 1, m - 1);
     let fine = x + l - m;
     for (const s of SEGNI_SCHEDA.map(f => f(u, p)).filter(Boolean)) {
       const ls = (s.icona ? 14 : 0) + this.larga(s.testo || '');
@@ -102,9 +95,9 @@ Object.assign(Pannello.prototype, {
   },
   disegnaInsieme(id, x, y, l, a) {
     // Promessa da bambini e quella che la segue si lanciano solo nel turno della guida: fino ad allora la striscia è piena ma non dorata, e dice di chi si aspetta il turno
-    const p = this.partita, serve = D.ulti[id].energia, parte = serve ? Math.min(1, p.energia / serve) : 1, blocco = parte >= 1 && R.bloccoUlti(p.stato, id), aspetta = ['prossimo', 'suoTurno'].includes(blocco) && !(p.occupato && p.mioTurno);
+    const p = this.partita, fa = R.valoriUlti(p.stato, id).danno, serve = D.ulti[id].energia, parte = serve ? Math.min(1, p.energia / serve) : 1, blocco = parte >= 1 && R.bloccoUlti(p.stato, id), aspetta = ['prossimo', 'suoTurno'].includes(blocco) && !(p.occupato && p.mioTurno);
     const numero = aspetta ? [p.t('grafica.promessa.' + blocco, { chi: p.nomeEroe(p.stato.guida) }), p.t('grafica.promessa.dopo'), p.t('grafica.promessa.breve')].find(t => this.larga(t) <= l - 26) : undefined;
-    this.strisciaUlti(id, x, y, l, a, { parte, piena: parte >= 1 && !aspetta, numero, danno: aspetta ? '' : String(R.valoriUlti(p.stato, id).danno || '') });   // Ora o mai più non colpisce nessuno
+    this.strisciaUlti(id, x, y, l, a, { parte, piena: parte >= 1 && !aspetta, numero, danno: aspetta || !fa ? '' : p.cifra(fa) });   // Ora o mai più non colpisce nessuno
   },
   disegnaPropria(di, id, x, y, l, a) {
     const p = this.partita, u = p.vista.get(di), { parte, danno, minimo } = R.caricaPropria(u, p.stato.nodi);
