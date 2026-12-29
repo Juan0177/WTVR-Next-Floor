@@ -550,6 +550,12 @@ class Partita {
       await this.attore(ev.id).attacca();
       return this.stanza.pausa(D.tempi.stato);
     }
+    if (D.azioniNemici[ev.azione].tipo === 'ozia') {     // si fa i fatti suoi: se cura o regala un punto, lo dicono gli eventi che seguono
+      const chi = this.attore(ev.id);
+      Effetti.fai('posa');
+      this.stanza.luci.lampo(chi.x, chi.petto.y, ASPETTO.luci.colpo, D.azioniNemici[ev.azione].regala ? 'calda' : 'verde', 450);
+      return this.stanza.pausa(D.tempi.azione);
+    }
     if (D.azioniNemici[ev.azione].tipo === 'posa') {     // si mette in posa sotto al riflettore
       const chi = this.attore(ev.id);
       Effetti.fai('inchino');

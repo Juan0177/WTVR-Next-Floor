@@ -262,7 +262,7 @@ test('skill tree: un nodo di statistiche e uno per le due metà a ogni personagg
 test('una run intera in automatico finisce, senza numeri rotti e con sempre un buff da scegliere', () => {
   for (let seme = 1; seme <= 4; seme++) {
     const { s } = nuova(seme);
-    for (const e of R.tutti(s)) { e.basi.attacco *= 4; e.attacco *= 4; }
+    for (const e of R.tutti(s)) { e.basi.attacco *= 20; e.attacco *= 20; }
     let mosse = 0;
     while (R.inCorso(s) && mosse++ < 6000) {
       const u = ['azione', 'avanza'].includes(s.fase) && R.ultiAutomatica(s);
