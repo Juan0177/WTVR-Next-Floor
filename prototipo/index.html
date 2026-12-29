@@ -2173,6 +2173,13 @@ const TESTI = {
       verricello: { nome: 'The Winch', breve: 'Winch' },
       riflesso: { nome: 'The Reflection', breve: 'Reflect.' },
       custode: { nome: 'The Well Keeper', breve: 'Keeper' },
+      vicino: { nome: 'Kind Neighbor', breve: 'Neighb.' },
+      lampionaio: { nome: 'Lamplighter', breve: 'Lampl.' },
+      fornaia: { nome: 'Smiling Baker', breve: 'Baker' },
+      oste: { nome: 'Generous Innkeeper', breve: 'Innkeep.' },
+      sarta: { nome: 'Careful Seamstress', breve: 'Seamst.' },
+      postino: { nome: 'The Postman', breve: 'Postman' },
+      padrona: { nome: 'The Lady of the House', breve: 'Lady' },
       preso: { nome: 'Taken ally', breve: 'Taken' },
       randagio: { nome: 'Stray Dog', breve: 'Stray' },
       caprone: { nome: 'Mad Goat', breve: 'Goat' },
@@ -2189,7 +2196,9 @@ const TESTI = {
                     lingua: 'Long tongue', morsoCieco: 'Blind bite', gancio: 'Hook', arpione: 'Harpoon', stretta: 'Tangle', monetaRovente: 'Scorching coin', riverbero: 'Scorching glare', gorgo: 'Whirlpool',
                     pioggiaMonete: 'Rain of coins', strattone: 'Yank', spruzzo: 'Splash', piena: 'Flood', evocaMonete: 'Drops {chi}',
                     spine: 'Thorns', canicola: 'Heatwave', pallaNeve: 'Snowball', grandine: 'Hailstorm', gelata: 'Frost', falciata: 'Scythe swing', potatura: 'Pruning', evocaVespa: 'Summons {chi}', semina: 'Plants {chi}', prende: 'Takes one of you', prendeDue: 'Takes two of you', leonesse: 'Calls 4 Lionesses', leonessePozzo: 'Calls 4 Lionesses', richiamaSpaventapasseri: 'Calls back {chi}', richiamaRiflesso: 'Calls back {chi}', richiamaVerricello: 'Calls back {chi}',
-                    morso: 'Bite', beccata: 'Peck', testata: 'Headbutt', incornata: 'Full charge', bruca: 'Grazes', luccichio: 'Drops something shiny' },
+                    morso: 'Bite', beccata: 'Peck', testata: 'Headbutt', incornata: 'Full charge', saluto: 'Good evening', strettaMano: 'Firm handshake', tortaCalda: 'Pie, still hot', lampioneAcceso: 'Lights every lamp', spegneLuce: 'Puts out the light', paneFresco: 'Fresh bread for {chi}', palaForno: 'Oven peel', offreLui: 'It\'s on the house', contoSalato: 'The bill', brindisi: 'A toast to you', agoFilo: 'Needle and thread', prendeMisure: 'Takes your measurements',
+                    raccomandata: 'Registered letter', cartoline: 'Postcards for everyone', avvisoMora: 'Final notice', pacco: 'Heavy parcel', letteraNera: 'Black-edged letter', mestolo: 'Ladle', zuppa: 'Soup, hot', sediaVuota: 'The empty chair', coltelloTorta: 'Cake knife', carezza: 'A caress', ultiRubata: 'Your own ultimate', siRiposa: 'Rests in your place',
+                    bruca: 'Grazes', luccichio: 'Drops something shiny' },
     risposte: { contrattacco: 'Counterattack', copertura: 'Cover', schiena: 'Back to Back', fuoriTurno: 'Out of Turn', insieme: 'One-Two', raffica: 'My Turn', tuono: 'Thunderclap' },
     buff: {
       incendio:       { nome: 'Spark', testo: 'Critical hits ignite the target: {fuocoDanno} damage at the start of its turn, for {fuocoDurata} turns.' },
@@ -2282,6 +2291,10 @@ const TESTI = {
       testaOCroce: { nome: 'Heads or Tails', testo: 'This team\'s wishes have a {percento}% chance of costing nobody anything.' },
       desiderioLibero: { nome: 'Free Wish', testo: 'In every fight, this team\'s first wishes leave no debt: {gratis}.' },
       testimoneMuto: { nome: 'Silent Witness', testo: 'A parry or a block by {assassino} clears the offenses of whoever he protects.' },
+      sassolini: { nome: 'Pebbles in the Pocket', testo: 'The side you leave behind grows less: +{percentoCresce}% a round.' },
+      chiavePesante: { nome: 'Heavy Key', testo: 'Choosing a side that has grown gives {energia} energy for each time you had left it behind.' },
+      manoSicura: { nome: 'Steady Hand', testo: 'When you stop a hit by hand, the green and yellow zones are wider.' },
+      primoColpo: { nome: 'First Impression', testo: 'In every fight, everyone\'s first hit is a sure crit.' },
       taglioDiamante: { nome: 'Diamond Edge', testo: 'With all the Edge {assassino} can have, Execution is a sure crit.' },
       ultiTotale:     { nome: 'Rain of Fire', testo: 'Crossfire also hits all the other enemies for x{molt} damage.' },
       vetro:          { nome: 'Glass Soul', testo: '{lui} and {lei} deal x{inflitti} damage and take x{subiti}.' },
@@ -2298,6 +2311,8 @@ const TESTI = {
     desideri: { punti: 'Points', cura: 'Healing', energia: 'Energy', gia: 'One wish a round.', inutile: 'It would change nothing.', debito: 'Too many debts.' },
     prossime: { stato: 'In progress', testo: 'This zone is still being built. The door opens when it is ready.' },
     regioni: {                                // maiuscola e articolo: il nome apre sempre una frase o un titolo
+      casa: { nome: 'Home', breve: 'Home', capo: 'The Lady of the House', vittoria: 'Somebody comes home',
+              testo: 'Behind the door is your village: every window lit, nobody missing, nobody real. Only skill counts here. Levels, gear and skill tree are the same for everyone, as if you had bought everything up to the Well. Crits are not random: the chance adds up hit after hit, and at 100 it is a crit. There is no Auto. Every enemy shows two moves, left and right: at the start of each round you choose one side for all of them. The side you leave behind hits 25% harder each time, up to double, until you choose it. Strong hits are stopped by hand with the bar, even without {assassino}; with him, hits on everyone too. Every floor has two doors: you see who is behind them and which buff they give, and the other stays closed. After floors 3, 5 and 8 the house asks you to forget something: a companion, your ultimates, your buffs or the rest. Whatever you forget will be waiting for you at the Lady\'s table.' },
       pozzo: { nome: 'The Well', breve: 'Well', capo: 'The Well Keeper', vittoria: 'The Well goes quiet',
                testo: 'The bottom of a wishing well. Every floor has two halves and you need two teams of six, as in the Winter Garden. Once a round you can drop a coin and make a wish: skill points, healing or energy. The debt goes to the other team, which will face stronger enemies in its next half: +10% attack for each debt, 4 at most. Shields, immunities and husks in the first half and links in the second work as in the Garden: what a linked enemy loses makes the others stronger. Some enemies strike through a whole line, front to back, getting weaker each time, and a parry by {assassino} stops the blow right there. Others slow you down or scorch whoever attacks, and any healing takes it all away. The Well Keeper has four health bars, and the teams swap at each one. At the last there is nobody left to pay: a wish weighs on whoever makes it.' },
       cripta:   { nome: 'The Crypt', breve: 'Crypt', capo: 'The Crypt King', testo: 'Bones, blades and a King who does not stay down.', vittoria: 'The Crypt is cleared' },
@@ -2662,7 +2677,7 @@ const TESTI = {
       sostituisci: 'Load this save?', sostituisciTesto: 'It replaces the progress you have now, for good.', sostituisciSi: 'Load the file',
       nelFile: 'In the file', adesso: 'Now', contenuto: '{valute}. Skills {nodi}/{nodiTotali}, unique pieces {unici}/{uniciTotali}. Saved buffs: {buff}.', contenutoRun: 'Run in progress on floor {piano}.',
     },
-    motivi: { coperta: 'Only the card you turn over', turno: 'Not their turn', punti: 'Not enough points', adesso: 'Not available right now', aTerra: '{chi} is down', preso: '{chi} is on their side',
+    motivi: { dimenticata: 'You have forgotten it', coperta: 'Only the card you turn over', turno: 'Not their turn', punti: 'Not enough points', adesso: 'Not available right now', aTerra: '{chi} is down', preso: '{chi} is on their side',
               conto: 'The team hasn\'t lost enough health yet', energia: 'Not charged yet', marchio: 'No marked enemy', alleato: 'Everyone is blessed', attivo: 'Already active', legge: 'Forbidden by the law', riposo: 'Used last turn, ready again on the next one' },
     leggi: {
       silenzio: { nome: 'Silence', testo: 'No ultimates.' },
@@ -2943,6 +2958,13 @@ const TESTI = {
       verricello: { nome: 'Il Verricello', breve: 'Verric.' },
       riflesso: { nome: 'Il Riflesso', breve: 'Riflesso' },
       custode: { nome: 'La Custode del Pozzo', breve: 'Custode' },
+      vicino: { nome: 'Vicino Gentile', breve: 'Vicino' },
+      lampionaio: { nome: 'Lampionaio', breve: 'Lampion.' },
+      fornaia: { nome: 'Fornaia Sorridente', breve: 'Fornaia' },
+      oste: { nome: 'Oste Generoso', breve: 'Oste' },
+      sarta: { nome: 'Sarta Premurosa', breve: 'Sarta' },
+      postino: { nome: 'Il Postino', breve: 'Postino' },
+      padrona: { nome: 'La Padrona di casa', breve: 'Padrona' },
       preso: { nome: 'Alleato preso', breve: 'Preso' },
       randagio: { nome: 'Randagio', breve: 'Randag.' },
       caprone: { nome: 'Caprone', breve: 'Capr.' },
@@ -2959,7 +2981,9 @@ const TESTI = {
                     lingua: 'Lingua lunga', morsoCieco: 'Morso cieco', gancio: 'Gancio', arpione: 'Arpione', stretta: 'Groviglio', monetaRovente: 'Moneta rovente', riverbero: 'Riverbero', gorgo: 'Gorgo',
                     pioggiaMonete: 'Pioggia di monete', strattone: 'Strattone', spruzzo: 'Spruzzo', piena: 'Piena', evocaMonete: 'Fa cadere {chi}',
                     spine: 'Spine', canicola: 'Canicola', pallaNeve: 'Palla di neve', grandine: 'Grandinata', gelata: 'Gelata', falciata: 'Falciata', potatura: 'Potatura', evocaVespa: 'Chiama {chi}', semina: 'Semina {chi}', prende: 'Prende uno di voi', prendeDue: 'Prende due di voi', leonesse: 'Chiama 4 Leonesse', leonessePozzo: 'Chiama 4 Leonesse', richiamaSpaventapasseri: 'Richiama {chi}', richiamaRiflesso: 'Richiama {chi}', richiamaVerricello: 'Richiama {chi}',
-                    morso: 'Morso', beccata: 'Beccata', testata: 'Testatina', incornata: 'Carica a testa bassa', bruca: 'Bruca', luccichio: 'Perde qualcosa' },
+                    morso: 'Morso', beccata: 'Beccata', testata: 'Testatina', incornata: 'Carica a testa bassa', saluto: 'Buonasera', strettaMano: 'Stretta di mano', tortaCalda: 'Torta ancora calda', lampioneAcceso: 'Accende tutti i lampioni', spegneLuce: 'Spegne la luce', paneFresco: 'Pane fresco per {chi}', palaForno: 'Pala del forno', offreLui: 'Offre la casa', contoSalato: 'Conto salato', brindisi: 'Brindisi a voi', agoFilo: 'Ago e filo', prendeMisure: 'Prende le misure',
+                    raccomandata: 'Raccomandata', cartoline: 'Cartoline per tutti', avvisoMora: 'Avviso di mora', pacco: 'Pacco pesante', letteraNera: 'Lettera listata a lutto', mestolo: 'Mestolo', zuppa: 'Zuppa bollente', sediaVuota: 'La sedia vuota', coltelloTorta: 'Coltello della torta', carezza: 'Carezza', ultiRubata: 'La vostra ulti', siRiposa: 'Riposa al posto vostro',
+                    bruca: 'Bruca', luccichio: 'Perde qualcosa' },
     risposte: { contrattacco: 'Contrattacco', copertura: 'Copertura', schiena: 'Schiena contro schiena', fuoriTurno: 'Fuori turno', insieme: 'Uno-due', raffica: 'Tocca a me', tuono: 'Tuono' },
     buff: {
       incendio:       { nome: 'Scintilla', testo: 'I critici incendiano il bersaglio: {fuocoDanno} danni a inizio turno, per {fuocoDurata} turni.' },
@@ -3052,6 +3076,10 @@ const TESTI = {
       testaOCroce: { nome: 'Testa o croce', testo: 'I desideri di questa squadra hanno il {percento}% di probabilità di non costare niente a nessuno.' },
       desiderioLibero: { nome: 'Desiderio libero', testo: 'In ogni scontro i primi desideri di questa squadra non lasciano debiti: {gratis}.' },
       testimoneMuto: { nome: 'Testimone muto', testo: 'Una parata o un blocco di {assassino} cancella i reati di chi protegge.' },
+      sassolini: { nome: 'Sassolini in tasca', testo: 'Il lato che lasciate indietro cresce meno: +{percentoCresce}% a round.' },
+      chiavePesante: { nome: 'Chiave pesante', testo: 'Scegliere un lato cresciuto dà {energia} energia per ogni volta che lo avevate lasciato lì.' },
+      manoSicura: { nome: 'Mano sicura', testo: 'Quando fermate un colpo a mano, il verde e il giallo sono più larghi.' },
+      primoColpo: { nome: 'Prima impressione', testo: 'In ogni scontro il primo colpo di ognuno è un critico sicuro.' },
       taglioDiamante: { nome: 'Taglio del diamante', testo: 'Con tutto il Filo che {assassino} può avere, Esecuzione è un critico sicuro.' },
       ultiTotale:     { nome: 'Pioggia di fuoco', testo: 'Fuoco incrociato colpisce anche tutti gli altri nemici con danno x{molt}.' },
       vetro:          { nome: 'Anima di vetro', testo: '{lui} e {lei} infliggono danni x{inflitti} e li subiscono x{subiti}.' },
@@ -3068,6 +3096,8 @@ const TESTI = {
     desideri: { punti: 'Punti', cura: 'Cure', energia: 'Energia', gia: 'Un desiderio a round.', inutile: 'Non cambierebbe niente.', debito: 'Troppi debiti.' },
     prossime: { stato: 'In lavorazione', testo: 'Questa zona è ancora in lavorazione. La porta si apre quando è pronta.' },
     regioni: {
+      casa: { nome: 'Casa', breve: 'Casa', capo: 'La Padrona di casa', vittoria: 'Qualcuno torna a casa',
+              testo: 'Dietro la porta c\'è il vostro villaggio: tutte le finestre accese, non manca nessuno, non c\'è nessuno. Qui conta solo la bravura. Livelli, gear e skill tree sono uguali per tutti, come se aveste comprato tutto fino al Pozzo. I critici non sono a caso: la probabilità si somma colpo dopo colpo, e a 100 è critico. Non c\'è Auto. Ogni nemico mostra due mosse, a sinistra e a destra: all\'inizio di ogni round scegliete un lato, che vale per tutti. Il lato lasciato indietro colpisce ogni volta il 25% più forte, fino al doppio, finché non lo scegliete. I colpi forti si fermano a mano con la barra, anche senza {assassino}; con lui anche quelli su tutti. Ogni piano ha due porte: si vede chi c\'è dietro e quale buff danno, e l\'altra resta chiusa. Dopo i piani 3, 5 e 8 la casa vi chiede di dimenticare qualcosa: un compagno, le ulti, i buff o il riposo. Quello che dimenticate vi aspetta alla tavola della Padrona.' },
       pozzo: { nome: 'Il Pozzo', breve: 'Pozzo', capo: 'La Custode del Pozzo', vittoria: 'Il Pozzo torna in silenzio',
                testo: 'Il fondo di un pozzo dei desideri. Ogni piano ha due metà e servono due squadre da sei, come nel Giardino d\'inverno. Una volta a round potete lanciare una moneta ed esprimere un desiderio: punti abilità, cure o energia. Il debito lo paga l\'altra squadra, che nella sua prossima metà troverà nemici più forti: +10% di attacco per ogni debito, al massimo 4. Scudi, immunità e gusci nella prima metà e link nella seconda sono quelli del Giardino: quello che perde un nemico legato rinforza gli altri. Certi nemici attraversano tutta la fila, da davanti a dietro, con un colpo sempre più debole, e una parata di {assassino} lo ferma in quel punto. Altri rallentano, o scottano chi attacca, e qualsiasi cura toglie tutto. La Custode ha quattro barre di vita, e a ognuna le squadre si danno il cambio. All\'ultima non resta più nessuno che paghi: il desiderio pesa su chi lo esprime.' },
       cripta:   { nome: 'La Cripta', breve: 'Cripta', capo: 'Il Re della Cripta', testo: 'Ossa, lame e un Re che non resta a terra.', vittoria: 'La Cripta è superata' },
@@ -3431,7 +3461,7 @@ const TESTI = {
       sostituisci: 'Caricare questo salvataggio?', sostituisciTesto: 'Prende il posto dei progressi che hai ora, per sempre.', sostituisciSi: 'Carica il file',
       nelFile: 'Nel file', adesso: 'Adesso', contenuto: '{valute}. Skill {nodi}/{nodiTotali}, pezzi unici {unici}/{uniciTotali}. Buff salvati: {buff}.', contenutoRun: 'Run in corso al piano {piano}.',
     },
-    motivi: { coperta: 'Solo la carta che giri', turno: 'Non è il suo turno', punti: 'Punti insufficienti', adesso: 'Non si può usare adesso', aTerra: '{chi} è a terra', preso: '{chi} è dalla loro parte',
+    motivi: { dimenticata: 'L\'avete dimenticata', coperta: 'Solo la carta che giri', turno: 'Non è il suo turno', punti: 'Punti insufficienti', adesso: 'Non si può usare adesso', aTerra: '{chi} è a terra', preso: '{chi} è dalla loro parte',
               conto: 'La squadra ha perso ancora poca vita', energia: 'Energia non ancora carica', marchio: 'Nessun nemico marchiato', alleato: 'Già tutti benedetti', attivo: 'Già attivo', legge: 'Vietata dalla legge', riposo: 'Usata nel turno prima, torna al prossimo' },
     leggi: {
       silenzio: { nome: 'Silenzio', testo: 'Niente ulti.' },
@@ -6665,7 +6695,7 @@ function creaRegole(DATI) {
   }
   function valoriBuff(s, id, conPotenziamento = potenziato(s, id)) {
     const v = { ...G, fuocoDanno: fuocoDanno(s), ...valoriDi(s, id, conPotenziamento) };
-    return { ...v, percento: Math.round((v.probabilita || 0) * 100), percentoBonus: Math.round((v.bonus || 0) * 100), percentoVita: Math.round((v.vita || 0) * 100), percentoParte: Math.round((v.parte || 0) * 100), percentoSubiti: Math.round((v.subiti || 0) * 100) };
+    return { ...v, percento: Math.round((v.probabilita || 0) * 100), percentoBonus: Math.round((v.bonus || 0) * 100), percentoVita: Math.round((v.vita || 0) * 100), percentoParte: Math.round((v.parte || 0) * 100), percentoSubiti: Math.round((v.subiti || 0) * 100), percentoCresce: Math.round((v.cresce || 0) * 100) };
   }
 
   // --- Progressi permanenti ----------------------------------------------
