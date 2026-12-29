@@ -36,6 +36,7 @@ Object.assign(Schermate.prototype, {
     f.scheda(x, y, l, alta, scelta ? C.scelta : C.scheda, scelta ? C.bordoVivo : C.bordo, f.fondo, scelta ? 2 : 1);
     f.scheda(x + 5, y + Math.floor((alta - va - 2) / 2), vl + 2, va + 2, C.fondo, addosso ? C.bene : C.bordo);   // cornice verde: è addosso
     this.disegnoPezzo(f, id, x + 6, y + Math.floor((alta - va) / 2));
+    this.segnoUlti(f, id, x + 5 + vl + 2, y + Math.floor((alta - va - 2) / 2) + va + 2);
     f.aCapo(p.t('gear.' + id), fine - X).slice(0, 2).forEach((r, i) => f.testo(X, y + 7 + i * 13, r, prossimo || scelta ? C.testo : C.tenue));
     f.testo(X, y + alta - 16, this.b('livello', { livello, massimo }), C.tenue);
     if (prossimo) {
@@ -51,6 +52,22 @@ Object.assign(Schermate.prototype, {
     const { per, slot } = D.gear[id], [vl, va] = ASPETTO.negozio.vetrina, foglio = Vestiti.pezzo(ASPETTO.gear[per]?.[slot] || {}, id, this.partita.progressi.gear[id]), figura = foglio && Vestiti.vetrina(this.textures, foglio, ASPETTO.unita[per], slot, vl, va);
     if (figura) { const o = this.add.image(x, y, figura).setOrigin(0).setScale(scala); f.pezzi.add(o); return o; }
     return f.icona(x + Math.floor((vl - 26) / 2), y + Math.floor((va - 26) / 2), slot === 'arma' ? aspettoDi(per).icona || aspettoDi(per).modo : 'corazza', 2);
+  },
+  // Il gear per le ulti ha in un angolo del disegno l'icona della sua, la stessa della scheda: d'oro il bordo se chi lo porta ha quella, spenta se ne ha un'altra. x, y: l'angolo in basso a destra
+  segnoUlti(f, id, x, y) {
+    const { ulti, inDue } = D.gear[id], C = ASPETTO.colori, lato = 17;
+    if (!ulti && !inDue) return;
+    const serve = R.serveAdesso(this.partita.progressi, id), g = ulti ? ASPETTO.mosse[ulti].icona : ASPETTO.negozio.inDue;
+    const sopra = this.add.graphics();        // il disegno del pezzo sta sopra al fondo del foglio: questo deve stare sopra al disegno
+    f.pezzi.add(sopra);
+    f.scheda(x - lato, y - lato, lato, lato, C.spento, serve ? C.oro : C.bordo, sopra);
+    f.icona(x - lato + 2, y - lato + 2, g).setAlpha(serve ? 1 : 0.45);
+  },
+  // "Per Frana", con il nome corto dove quello intero non ci sta
+  perUlti(f, id, largo) {
+    const { ulti, inDue } = D.gear[id], { partita: p } = this, t = nome => p.t('gearUlti.per', { ulti: nome }), intero = ulti && t(p.nomeMossa(ulti));
+    if (inDue) return p.t('gearUlti.perInDue');
+    return ulti && (f.larga(intero) > largo ? t(this.nomeUltiCorto(ulti)) : intero);
   },
   // I pezzi dei boss non si comprano: quanti ne ha trovati, e quelli che mancano, solo delle zone già aperte
   uniciAperti(eroe) { return R.regioniAperte(this.partita.progressi).flatMap(R.uniciDi).filter(id => D.gear[id].per === eroe); },
@@ -84,9 +101,8 @@ Object.assign(Schermate.prototype, {
     R.equipaggia(dopo, id);
     const [a, b] = [pr, dopo].map(x => this.statisticheDi(x, per)), cambia = k => Math.round((b[k] - a[k]) * 100) / 100;
     const scrive = (k, n) => (k === 'dannoCritico' ? 'x' : '') + this.partita.cifra(n) + (k === 'critico' ? '%' : '');
-    const speciali = Object.entries(R.effettiGear(id, livello)).filter(([k]) => !['attacco', 'vita'].includes(k)).map(([k, n]) => this.effettoGear(k, n));
     return { livello, slot, numeri: ['vita', 'attacco', 'velocita', 'critico', 'dannoCritico'].filter(cambia).map(k => ({ nome: k, prima: scrive(k, a[k]), dopo: scrive(k, b[k]), sale: cambia(k) > 0 })),
-      speciali, persi: this.altriEffetti(a).filter(k => cambia(k) < 0).map(k => this.effettoGear(k, cambia(k)).replace('+−', '−').replace('+-', '−')) };
+      speciali: this.vociGear(id, livello, ['attacco', 'vita']), ulti: this.effettoUlti(id, { corto: true }), ultiPersa: pr.equip[per][slot] === id ? '' : this.effettoUlti(pr.equip[per][slot], { perso: true, corto: true }), persi: this.altriEffetti(a).filter(k => cambia(k) < 0).map(k => this.cambioGear(k, a[k], b[k])) };
   },
   dettaglio(c, id, { x, y, l, a }, verticale) {
     const { partita: p } = this, pr = p.progressi, C = ASPETTO.colori, { per, slot } = D.gear[id], prossimo = R.prossimoLivello(pr, id), massimo = R.livelloMassimo(pr, id), adesso = pr.gear[id];
@@ -100,19 +116,26 @@ Object.assign(Schermate.prototype, {
       if (voci.length) fondo -= alto;
       voci.forEach((v, i) => c.bottone(x + (i ? l - stretto : 0), fondo, largo[i], alto, v.testo, v.azione, v.come));
     } else [...voci].reverse().forEach(v => { const h = v.come.tasto === 'sblocca' ? alto : basso; fondo -= h; c.bottone(x, fondo, l, h, v.testo, v.azione, v.come); fondo -= 6; });
-    // Le righe si contano prima: al personaggio va lo spazio che resta
+    // Le righe si contano prima: al personaggio va lo spazio che resta, meno quello del nome del tasto che sporge dal pulsante
     const righe = [], scrivi = (frase, colore) => {   // con le parole da spiegare sottolineate
       const { testo, ids } = Glossario.segna(frase, p.lingua, { mosse: false, tranne: p.t('gear.' + id), visti: c.visti });
       for (const r of c.aCapo(testo, l)) { const { pulita, parole } = Glossario.leggi(r, ids); righe.push([pulita, colore, parole]); }
     };
     if (q.numeri.length) righe.push([addosso ? this.b('conLivello', { livello: q.livello }) : c.aCapo(this.b('alPosto', { pezzo: p.t('gear.' + suo) }), l)[0], C.tenue], ...q.numeri);
-    if (q.speciali.length) scrivi(q.speciali.join(', '), C.testo); else if (!q.numeri.length) scrivi(this.effetti(id, q.livello), C.testo);
+    const spenta = this.ultiNonPortata(id);
+    if (q.speciali.length) scrivi(q.speciali.join(', '), C.testo); else if (!q.numeri.length && !q.ulti) scrivi(this.effetti(id, q.livello), C.testo);
+    if (q.ulti) scrivi(this.maiuscola(q.ulti), spenta ? C.tenue : C.bene);
+    if (spenta) scrivi(spenta, C.tenue);
     if (q.persi.length) scrivi(q.persi.join(', '), C.male);
-    const h = Math.max(palco[0], Math.min(palco[1], fondo - y - righe.length * 14 - 12)), largo = Math.floor(l * 0.4);
+    if (q.ultiPersa) {                        // per ultima: dove non ci sta tutta si dice solo di quale ulti
+      const posto = Math.floor((fondo - y - 12 - palco[0]) / 14) - righe.length, { ulti } = D.gear[suo];
+      scrivi(this.maiuscola(!ulti || c.aCapo(q.ultiPersa, l).length <= posto ? q.ultiPersa : p.t('gearUlti.persoCorto', { ulti: this.nomeUltiCorto(ulti) })), C.male);
+    }
+    const h = Math.max(palco[0], Math.min(palco[1], fondo - y - righe.length * 14 - 18)), largo = Math.floor(l * 0.4);
     this.indossoProva(c, id, q.livello, x, y, largo, h);
     // Accanto: che cos'è e a che livello sta
     const X = x + largo + 8, L = l - largo - 8, nome = c.aCapo(p.t('gear.' + id), L);
-    const accanto = [...nome.map(r => [r, C.oro]), [p.t('slot.' + slot), C.tenue], prossimo && (adesso || D.gear[id].iniziale) ? [this.b('sale', { livello: adesso, nuovo: q.livello }), C.testo] : prossimo ? [this.b('nuovo'), C.testo] : [this.v(massimo > 1 ? 'preso' : 'posseduto'), C.bene],
+    const perUlti = this.perUlti(c, id, L), accanto = [...nome.map(r => [r, C.oro]), ...(perUlti ? c.aCapo(perUlti, L).map(r => [r, C.testo]) : [[p.t('slot.' + slot), C.tenue]]), prossimo && (adesso || D.gear[id].iniziale) ? [this.b('sale', { livello: adesso, nuovo: q.livello }), C.testo] : prossimo ? [this.b('nuovo'), C.testo] : [this.v(massimo > 1 ? 'preso' : 'posseduto'), C.bene],
       addosso && [this.v('indossato'), C.bene], prossimo?.sconto && [this.b('sconto', { percento: Math.round(prossimo.sconto * 100) }), C.bene]].filter(Boolean);
     accanto.forEach(([t, colore], i) => c.testo(X, y + 2 + i * 14, t, colore));
     righe.forEach((r, i) => {

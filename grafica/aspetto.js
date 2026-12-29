@@ -31,13 +31,13 @@ const gearDi = (arma, armatura) => ({ arma: vestito('gear', arma), armatura: ves
 const ASPETTO = {
   // Chi non è qui, o indossa un pezzo che qui non c'è, resta com'è in "unita" e in "passi". I disegni li fa strumenti/vestiti.js
   gear: {
-    lui: gearDi({ spada: 11, cannone: 1, zannaRe: 1, lamaCampionessa: 1, lamaVetro: 1, lamaMeridiana: 1, lamaSipario: 1, lamaVerdetto: 1, lamaBrina: 1, lamaPozzo: 1, spadone: 1 }, { corazza: 11, piastra: 1 }),
-    lei: gearDi({ arco: 11, arcoOttone: 1, arcoCristallo: 1, arcoMeteora: 1, arcoRibalta: 1, arcoEditto: 1, arcoRovo: 1, arcoCarrucola: 1, arcoCorto: 1 }, { mantello: 11, veloRe: 1, mantoApplausi: 1 }),
-    chierica: gearDi({ bastone: 11, scettroTrionfo: 1, mazzaPenitente: 1 }, { veste: 11, vesteBrace: 1, vesteRosone: 1, mantoStellato: 1, abitoScena: 1, togaBianca: 1, mantoPetali: 1, mantoAcqua: 1 }),
-    pietra: gearDi({ pugni: 11, pugniSpecchio: 1, ricci: 1 }, { lastra: 11, cuoreMarmo: 1, quadrante: 1, mascheraGesso: 1, corazzaColonna: 1, corazzaCorteccia: 1, corazzaVera: 1 }),
-    gladiatrice: gearDi({ gemelle: 11, gemelleSchegge: 1, lancette: 1, doppioFioretto: 1, spadeEditto: 1, cesoieGemelle: 1, gemelleMoneta: 1, contropunte: 1 }, { cuoio: 11 }),
-    fuochista: gearDi({ pala: 11, palaCristallo: 1, palaCometa: 1, lanternaMagica: 1, palaCeralacca: 1, palaTorba: 1, palaMota: 1, attizzatoio: 1 }, { grembiule: 11 }),
-    assassino: gearDi({ stiletti: 11, mezzanotte: 1, ultimaBattuta: 1, pennaVerdetto: 1, spinaGelo: 1, ultimoSoldo: 1, lamaUsuraio: 1 }, { mantoNotte: 11 }),
+    lui: gearDi({ spada: 11, cannone: 1, zannaRe: 1, lamaCampionessa: 1, lamaVetro: 1, lamaMeridiana: 1, lamaSipario: 1, lamaVerdetto: 1, lamaBrina: 1, lamaPozzo: 1, spadone: 1, lamaCrocevia: 1, lamaAzzardo: 1 }, { corazza: 11, piastra: 1, corazzaSpalle: 1, corazzaGiuramento: 1 }),
+    lei: gearDi({ arco: 11, arcoOttone: 1, arcoCristallo: 1, arcoMeteora: 1, arcoRibalta: 1, arcoEditto: 1, arcoRovo: 1, arcoCarrucola: 1, arcoCorto: 1, arcoGrandine: 1, arcoRipetizione: 1 }, { mantello: 11, veloRe: 1, mantoApplausi: 1, mantelloScatto: 1, mantelloParola: 1 }),
+    chierica: gearDi({ bastone: 11, scettroTrionfo: 1, mazzaPenitente: 1, bastoneAurora: 1, bastoneLitania: 1 }, { veste: 11, vesteBrace: 1, vesteRosone: 1, mantoStellato: 1, abitoScena: 1, togaBianca: 1, mantoPetali: 1, mantoAcqua: 1, vesteVespri: 1, mantoComunione: 1 }),
+    pietra: gearDi({ pugni: 11, pugniSpecchio: 1, ricci: 1, pugniValanga: 1, pugniFaglia: 1 }, { lastra: 11, cuoreMarmo: 1, quadrante: 1, mascheraGesso: 1, corazzaColonna: 1, corazzaCorteccia: 1, corazzaVera: 1, lastraViva: 1, corazzaIncastro: 1 }),
+    gladiatrice: gearDi({ gemelle: 11, gemelleSchegge: 1, lancette: 1, doppioFioretto: 1, spadeEditto: 1, cesoieGemelle: 1, gemelleMoneta: 1, contropunte: 1, gemelleIncalzanti: 1, gemelleCondanna: 1 }, { cuoio: 11, cuoioSentinella: 1, cuoioAlleanza: 1 }),
+    fuochista: gearDi({ pala: 11, palaCristallo: 1, palaCometa: 1, lanternaMagica: 1, palaCeralacca: 1, palaTorba: 1, palaMota: 1, attizzatoio: 1, palaIncendio: 1, palaPira: 1 }, { grembiule: 11, grembiuleCenere: 1, grembiuleSodale: 1 }),
+    assassino: gearDi({ stiletti: 11, mezzanotte: 1, ultimaBattuta: 1, pennaVerdetto: 1, spinaGelo: 1, ultimoSoldo: 1, lamaUsuraio: 1, stilettiBuio: 1, stilettiLesti: 1 }, { mantoNotte: 11, mantoStrozzino: 1, mantoComplice: 1 }),
   },
 
   // Le chiavi sono gli id di DATI.personaggi e DATI.nemici. modo: come attacca di solito. icona: quella dei suoi attacchi, se non è quella del modo
@@ -780,8 +780,8 @@ const ASPETTO = {
   squadra: { dettaglio: largo => Math.max(232, Math.min(340, Math.floor(largo * 0.36))), carta: { minima: 176, massima: 300, alta: 38 }, riga: 26, insieme: { minima: 168, massima: 300, alta: 38 }, ulti: { minima: 110, massima: 170, alta: 34, tra: 4 }, lato: 54, icone: { vita: 'cura', attacco: 'mischia', velocita: 'turno' } },
 
   // Il negozio. lato e sotto: spazio per il pezzo scelto, in orizzontale (dipende da quanto è largo lo schermo) e in verticale; casella: larghezza minima e massima di un pezzo, e altezza; vetrina: il riquadro del suo disegno;
-  // palco: altezza minima e massima del personaggio che lo prova; terra e piedi: altezza del pavimento, e quanto sopra al bordo poggia; tasti: altezza di compra e di indossa; grigio: la sagoma di un pezzo non ancora trovato
-  negozio: { lato: largo => Math.max(260, Math.min(340, Math.floor(largo * 0.32))), sotto: 236, casella: { minima: 168, massima: 240, alta: 52 }, vetrina: [38, 38], palco: [72, 160], terra: 18, piedi: 10, tasti: [36, 30], grigio: 0x6c7184 },
+  // palco: altezza minima e massima del personaggio che lo prova; terra e piedi: altezza del pavimento, e quanto sopra al bordo poggia; tasti: altezza di compra e di indossa; grigio: la sagoma di un pezzo non ancora trovato; inDue: l'icona del gear per le ulti in due
+  negozio: { lato: largo => Math.max(260, Math.min(340, Math.floor(largo * 0.32))), sotto: 236, casella: { minima: 168, massima: 240, alta: 52 }, vetrina: [38, 38], palco: [66, 160], terra: 18, piedi: 10, tasti: [36, 30], grigio: 0x6c7184, inDue: 'legame' },
 
   // Lo skill tree è un ventaglio di archi, uno per anello: il primo in basso, al centro. tab: altezza delle tab, anche nel negozio e dalla strega, larghezza minima di una in verticale e delle frecce ai lati;
   // sotto e lato: spazio per la spiegazione del nodo, in verticale e in orizzontale; riga: altezza dei pulsanti che maxano e rimborsano; raggi: del cerchio di un nodo grande e di uno piccolo, dal più comodo al più stretto; vicini: spazio che resta tra due cerchi;

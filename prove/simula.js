@@ -180,8 +180,9 @@ function gioca(R, s, nome, conta = () => {}, durata = () => {}) {
 }
 
 // Almeno n salite dal piano 1 e n ripartenze dal 6 (se il guardiano è quasi imbattibile, si ferma prima)
-function misura(R, p, nome, n, regione = 'cripta') {
-  for (const id of Object.keys(p.completate)) p.completate[id] = 1;
+// La zona è alla prima volta, con i suoi numeri fissi. finita: era già stata battuta, e segue la squadra
+function misura(R, p, nome, n, regione = 'cripta', finita = false) {
+  for (const id of Object.keys(p.completate)) p.completate[id] = id === regione && !finita ? 0 : 1;
   const piani = DATI.regioni[regione].piani.map(() => ({ iniziati: 0, vinti: 0 })), seme = () => Math.floor(r() * 2 ** 31);
   const conta = (piano, vinto) => piani[piano - 1][vinto ? 'vinti' : 'iniziati']++;
   const round = { massimo: 0, oltre: 0, scontri: 0, persa: [0, 0], guardiano: [0, 0], re: [0, 0] };

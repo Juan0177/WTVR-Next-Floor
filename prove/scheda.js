@@ -5,12 +5,12 @@ const eroi = Object.keys(DATI.personaggi), lingue = Object.keys(TESTI), larghi =
 function tutto(p) {                           // ogni pezzo, nodo e tratto che c'è
   for (const id of Object.keys(DATI.regioni)) p.completate[id] = 1;
   for (const id of Object.keys(p.vinti)) p.vinti[id] = 1;
-  for (const id of Object.keys(DATI.gear)) p.gear[id] = DATI.gear[id].livelli.length;
+  for (const id of Object.keys(R.dati.gear)) if (id in p.gear) p.gear[id] = R.dati.gear[id].livelli.length;
   for (const id of Object.keys(p.tempra)) p.tempra[id] = DATI.forgia.livelli.length;
   Object.assign(p, { nodi: Object.keys(DATI.nodi), tratti: Object.keys(DATI.tratti), materiali: { medaglie: 9999, pergamene: 9999 }, reclute: eroi.filter(id => DATI.personaggi[id].ruolo !== 'protagonista') });
   for (const id of eroi) p.livelli[id] = 10;
 }
-function assumi(p) { Object.assign(p, { oro: 1e6, quest: 3 }); R.costruisciGilda(p); for (const id of Object.keys(DATI.gilda.personaggi)) assert.ok(R.arruola(p, id)); }
+function assumi(p) { Object.assign(p, { oro: 1e6, quest: 3 }); R.costruisciGilda(p); for (const id of Object.keys(DATI.gilda.personaggi)) assert.ok(R.arruola(p, id)); for (const g of Object.keys(DATI.gilda.gear)) p.gear[g] = DATI.gilda.gear[g].livelli.length; }
 function scheda(lingua, largo, alto, { pieno = true, scelta = true, nomi } = {}) {
   const S = schermata(lingua, largo, alto, S => S.eroi(S.corpo, S.partita), nomi), p = S.partita;
   if (pieno) tutto(p.progressi);
@@ -243,9 +243,11 @@ test('gear: ogni differenza tra due pezzi si legge prima di cambiare, in verde o
       const prima = statistiche(), righe = S.confrontoGear(id, a);
       assert.equal(pr.equip[id][slot], da);
       metti(S, a);
+      assert.equal(righe.some(r => r.ulti && r.colore === male), da !== a && !!S.effettoUlti(da), `${da} -> ${a}: ciò che perde la ulti`);
+      assert.equal(righe.some(r => r.ulti && r.colore !== male), da !== a && !!S.effettoUlti(a), `${da} -> ${a}: ciò che guadagna la ulti`);
       const dopo = statistiche(), diverse = Object.keys(dopo).filter(k => Math.abs(dopo[k] - prima[k]) > 0.001);
       for (const [colore, quante] of [[bene, diverse.filter(k => dopo[k] > prima[k])], [male, diverse.filter(k => dopo[k] < prima[k])]])
-        assert.equal((righe.find(r => r.colore === colore)?.testo ?? '').split(', ').filter(Boolean).length, quante.length, `${da} -> ${a}: ${JSON.stringify(righe)}, ${quante}`);
+        assert.equal((righe.find(r => r.colore === colore && !r.ulti)?.testo ?? '').split(', ').filter(Boolean).length, quante.length, `${da} -> ${a}: ${JSON.stringify(righe)}, ${quante}`);
     }
   }
 });
@@ -267,4 +269,59 @@ test('livelli: il pulsante alza il personaggio, la carta la sua skill, e chi non
   assert.ok(scritto(c).includes('Livello più alto'));
   const zero = scheda('it', 640, 360, { pieno: false });
   assert.ok(!scritto(zero.cornice).includes('Livello'), 'prima della Fucina non se ne parla');
+});
+
+// --- Il gear per le ulti ---
+const PER_ULTI = Object.keys(R.dati.gear).filter(g => R.effettiUlti(g)), di = (id, slot) => PER_ULTI.filter(g => R.dati.gear[g].per === id && R.dati.gear[g].slot === slot);
+const inRiga = f => scritto(f).replace(/\s+/g, ' ');
+for (const [largo, alto] of [[640, 360], [1276, 636], [360, 640], [541, 981]]) for (const lingua of lingue) for (const nomi of [undefined, larghi]) test(`gear per le ulti ${largo}x${alto} ${lingua}${nomi ? ', nomi larghi' : ''}: con ogni coppia addosso e ogni ulti scelta sta tutto al suo posto`, () => {
+  const S = scheda(lingua, largo, alto, { nomi }), { partita: p, corpo: f, cornice: c } = S, pr = p.progressi;
+  assumi(pr);
+  for (const id of S.presenti()) for (const i of [0, 1]) {
+    const [arma, armatura] = ['arma', 'armatura'].map(slot => di(id, slot)[i]);
+    metti(S, arma); metti(S, armatura);
+    const { aperte, scegli } = S.ultiAScelta(id, pr);
+    for (const u of aperte) {
+      scegli(u);
+      const caso = `${id} ${arma} ${armatura} ${u}`;
+      for (const slotAperto of ['arma', 'armatura']) {
+        Object.assign(S, { ramo: id, parte: 'gear', slotAperto }); S.rifai();
+        inOrdine(S, caso);
+        const testo = inRiga(f);
+        for (const g of [arma, armatura]) {
+          if (!R.serveAdesso(pr, g)) { assert.ok(testo.includes(S.ultiNonPortata(g)), `${caso}: non dice che ${g} non serve`); assert.ok(S.ultiNonPortata(g).includes(p.nomeMossa(u))); }
+          else assert.equal(S.ultiNonPortata(g), '');
+        }
+      }
+      Object.assign(S, { parte: 'ulti', ultiVista: u }); S.rifai();
+      ognuna(S, caso, false);
+    }
+  }
+});
+test('gear per le ulti: il verde delle statistiche conta solo quello della ulti che si porta', () => {
+  for (const lingua of lingue) {
+    const S = scheda(lingua, 640, 360), pr = S.partita.progressi;
+    metti(S, 'pugniValanga'); S.ramo = 'pietra'; S.slotAperto = false;
+    const verde = () => { S.rifai(); const da = S.corpo.scritte.find(q => q.t === S.s('gear')).y; return S.corpo.scritte.filter(q => q.y < da).map(q => q.t).join(' ').replace(/\s+/g, ' '); };
+    assert.ok(verde().includes(S.effettoUlti('pugniValanga').slice(1)));
+    assert.ok(R.scegliPropria(pr, 'pietra', 'scossa'));
+    assert.ok(!verde().includes(S.effettoUlti('pugniValanga').slice(1)));
+  }
+});
+test('gear per le ulti: nel riquadro di una ulti si legge chi la rinforza, solo tra i pezzi che si hanno', () => {
+  for (const lingua of lingue) {
+    const S = scheda(lingua, 640, 360), { partita: p, cornice: c } = S, pr = p.progressi, nome = g => p.t('gear.' + g), apri = (id, u) => { Object.assign(S, { ramo: id, parte: 'ulti', ultiVista: u }); S.rifai(); return inRiga(c); };
+    assert.ok(apri('pietra', 'frana').includes(S.s('rinforzata', { pezzi: nome('pugniValanga') })));
+    metti(S, 'pugniValanga');
+    assert.ok(apri('pietra', 'frana').includes(S.s('rinforzata', { pezzi: S.s('pezzoAddosso', { pezzo: nome('pugniValanga') }) })));
+    assert.ok(!apri('pietra', 'scossa').includes(nome('pugniValanga')));
+    const due = apri('pietra', 'santuario');
+    for (const g of PER_ULTI.filter(g => R.dati.gear[g].inDue)) assert.equal(due.includes(nome(g)), ['pietra', 'chierica'].includes(R.dati.gear[g].per), g);
+    const promessa = apri('lui', 'promessa');
+    for (const g of ['corazzaGiuramento', 'mantelloParola']) assert.ok(promessa.includes(nome(g)), g);
+    for (const g of PER_ULTI) if (g in pr.gear) pr.gear[g] = 0;
+    pr.equip.pietra.arma = 'pugni';
+    assert.deepEqual(S.rinforzi(pr, 'frana'), []);
+    assert.ok(!apri('pietra', 'frana').includes(S.s('rinforzata', { pezzi: '' }).slice(0, -1)));
+  }
 });
