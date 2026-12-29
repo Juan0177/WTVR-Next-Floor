@@ -18,9 +18,9 @@ function caso({ ulti, squadra, pezzi, nome, quante, regione, finita }) {
   }
   const casi = CASI(R, regione), p = casi['tutto + 1 tratto'] || casi.tutto, { coppia, ...proprie } = ulti;
   Object.assign(p, { proprie }, coppia && { ulti: coppia });
-  for (const id of idRegioni.slice(0, idRegioni.indexOf(regione) + (finita ? 1 : 0))) p.completate[id] = 1;
+  for (const id of idRegioni.slice(0, idRegioni.indexOf(regione))) p.completate[id] = 1;
   for (const g of pezzi) { p.gear[g] = R.livelloMassimo(p, g) || 1; if (!R.equipaggia(p, g)) throw new Error('non si indossa: ' + g); }
-  const { piani } = misura(R, conCompagni(p, squadra), nome, quante, regione);
+  const { piani } = misura(R, conCompagni(p, squadra), nome, quante, regione, finita);
   return `${pc(piani[4])} /${pc(piani[9])}`;
 }
 function lavoriDi(solo, regione, comuni) {
