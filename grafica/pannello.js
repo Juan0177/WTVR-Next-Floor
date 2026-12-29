@@ -19,7 +19,7 @@ class Pannello extends Mattoni {
     this.pulsa = true;
     scena.time.addEvent({ delay: 380, loop: true, callback: () => { this.pulsa = !this.pulsa; if (this.partita?.stato && this.vivo()) this.disegna(); } });
   }
-  vivo() { return this.partita.bersagli().length || this.partita.mioTurno || this.listaUlti().some(({ id }) => !R.bloccoUlti(this.partita.stato, id)); }
+  vivo() { return !!this.guida.voce || this.partita.bersagli().length || this.partita.mioTurno || this.listaUlti().some(({ id }) => !R.bloccoUlti(this.partita.stato, id)); }
 
   zona(x, y, l, a, tocca, sopra) {
     const z = this.scena.add.zone(x, y, l, a).setOrigin(0).setScrollFactor(0).setDepth(PIANI.pannello + 5).setInteractive({ useHandCursor: true });
@@ -66,6 +66,8 @@ class Pannello extends Mattoni {
     this.velo = this.zona(0, 0, 10, 10, () => this.chiudiNota()).setDepth(PIANI.pannello + 20);   // con una spiegazione aperta, un tocco ovunque la chiude
     this.velo.input.enabled = false;
     this.legenda = new Legenda(this);
+    this.postiIntento = new Map();            // dove si leggono le intenzioni, in punti della stanza: li mette intenzioni.js, li usa la Guida
+    this.guida = new Guida(this);
     this.creaTasti();
     this.creaEtichette();
     this.disponi();
@@ -90,6 +92,7 @@ class Pannello extends Mattoni {
   nascondi(si) {
     for (const o of [this.fondo, this.pezzi, this.gettoni]) o.setVisible(!si);
     this.legenda.nascondi(si);
+    if (si) this.guida.pulisci();
     this.totale.togli();
     if (si) for (const { c, z } of this.targhe.values()) { c.setVisible(false); z.input.enabled = false; }
   }
@@ -154,8 +157,10 @@ class Pannello extends Mattoni {
     this.disegnaPunti();
     this.disegnaSkill();
     this.disegnaAnnulla();
+    this.guida.disegna();
     this.legenda.disegna();
     this.disegnaTarghe();
+    this.guida.cornici();
   }
   sfidato(id) { return [...this.partita.vista.values()].some(n => n.sfida && n.pv > 0 && n.mira === id); }
   // Una scritta con un bordo scuro attorno, per quando passa sopra a una barra

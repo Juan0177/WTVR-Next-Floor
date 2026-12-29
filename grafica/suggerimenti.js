@@ -99,6 +99,10 @@ const Suggerimenti = {
     for (const t of n.tocchi) if (t.tasto) sopra(this.quale(...this.PULSANTI[t.tasto]), t);
     if (b?.finita) metti(che, b.segno[0] - 10 - (che.segno ? 6 : m.larga(che.nome) / 2), b.segno[1] - 3);
   },
+  guida({ p, m, metti }) {
+    const { segno, riquadro } = p.pannello.guida, che = this.quale('conferma', 'parla');
+    if (riquadro) metti(che, segno[0] - 10 - (che.segno ? 6 : m.larga(che.nome) / 2), segno[1] - 5);
+  },
   parata({ p, F, m, metti }) {
     const { parata: n } = p.stanza, che = this.quale('conferma', 'parla');
     if (n.auto || n.esito) return;

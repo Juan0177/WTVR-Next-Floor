@@ -2143,6 +2143,32 @@ const DATI = {
     },
   },
 
+  /* Il piano terra della torre: scontri guidati che insegnano le meccaniche una alla volta. Non danno niente, nessuno può cadere e non si salvano.
+     dopo: la regione da finire perché la lezione si apra; senza, c'è da subito. regione: la stanza, con il suo pubblico o le sue stagioni. squadra: chi c'è, sempre al livello 1. ulti: quella di John e Jane, proprie: quelle dei compagni.
+     nemici, vita, danno: come in un gruppo della torre. leggi, regola ('immuni' o 'link'), guscio: le regole di un piano che non dipendono dai nemici.
+     passi: che cosa succede, in ordine. I loro testi sono in TESTI.grafica.scuola.lezioni, nello stesso ordine. Ogni passo è di un tipo:
+       { leggi: true }                 si legge e si va avanti
+       { fai: [mosse o ulti], su }     si può usare solo quella, se chi è di turno la sa usare adesso; se no intanto fa quello che vuole. su: su chi, il posto di un nemico (da 0) o un personaggio
+       { finche: { tipo, ... }, solo } si gioca finché non capita quell'evento (o uno di un elenco) con quei campi; lato: 'eroi' o 'nemici'. solo: le mosse permesse nel frattempo
+       { libero: true }                si vince lo scontro. Prima di allora l'ultimo nemico non cade, a meno che il passo non dica cadono: true
+     volte: quante volte va fatto, per "fai" e "finche". mostra: che cosa si accende sullo schermo (scuola.js nella versione Phaser).
+     dai: come si comincia il passo. { punti, energia, intesa, favore, eroi: { id: { pv: parte della vita, ...campi } }, nemici: [{ ...campi }], tocca: chi fa il prossimo turno } */
+  scuola: {
+    seme: 7,
+    lezioni: {
+      basi: { regione: 'cripta', squadra: ['lui', 'lei'], nemici: ['scheletro', 'scheletro'], vita: 1.6, danno: 0.8, passi: [
+        { leggi: true, mostra: 'intenzione:0' },
+        { leggi: true, mostra: 'turni' },
+        { leggi: true, mostra: 'punti' },
+        { fai: ['freccia'], su: 0, mostra: 'mossa:freccia' },
+        { fai: ['affondo'], su: 0, mostra: 'mossa:affondo' },
+        { leggi: true, mostra: 'punti' },
+        { leggi: true, mostra: 'nemico:1' },
+        { libero: true },
+      ] },
+    },
+  },
+
   // Da alzare quando cambia la forma del salvataggio, aggiungendo il passaggio in "conversioni" (nelle REGOLE)
   versioneSalvataggio: 48,
 
@@ -3029,7 +3055,7 @@ const TESTI = {
       nelFile: 'In the file', adesso: 'Now', contenuto: '{valute}. Skills {nodi}/{nodiTotali}, unique pieces {unici}/{uniciTotali}. Saved buffs: {buff}.', contenutoRun: 'Run in progress on floor {piano}.',
     },
     motivi: { dimenticata: 'You have forgotten it', coperta: 'Only the card you turn over', turno: 'Not their turn', punti: 'Not enough points', adesso: 'Not available right now', aTerra: '{chi} is down', preso: '{chi} is on their side',
-              conto: 'The team hasn\'t lost enough health yet', energia: 'Not charged yet', cariche: 'Both their ultimates must be charged', marchio: 'No marked enemy', alleato: 'Everyone is blessed', attivo: 'Already active', suoTurno: 'Only on {chi}\'s turn', prossimo: 'Ready on {chi}\'s next turn', legge: 'Forbidden by the law', riposo: 'Used last turn, ready again on the next one' },
+              conto: 'The team hasn\'t lost enough health yet', energia: 'Not charged yet', cariche: 'Both their ultimates must be charged', marchio: 'No marked enemy', alleato: 'Everyone is blessed', attivo: 'Already active', suoTurno: 'Only on {chi}\'s turn', prossimo: 'Ready on {chi}\'s next turn', legge: 'Forbidden by the law', lezione: 'Follow the lesson first', riposo: 'Used last turn, ready again on the next one' },
     leggi: {
       silenzio: { nome: 'Silence', testo: 'No ultimates.' },
       puntualita: { nome: 'Punctuality', testo: 'No moves that shift turns.' },
@@ -3915,7 +3941,7 @@ const TESTI = {
       nelFile: 'Nel file', adesso: 'Adesso', contenuto: '{valute}. Skill {nodi}/{nodiTotali}, pezzi unici {unici}/{uniciTotali}. Buff salvati: {buff}.', contenutoRun: 'Run in corso al piano {piano}.',
     },
     motivi: { dimenticata: 'L\'avete dimenticata', coperta: 'Solo la carta che giri', turno: 'Non è il suo turno', punti: 'Punti insufficienti', adesso: 'Non si può usare adesso', aTerra: '{chi} è a terra', preso: '{chi} è dalla loro parte',
-              conto: 'La squadra ha perso ancora poca vita', energia: 'Energia non ancora carica', cariche: 'Servono cariche le ulti di tutti e due', marchio: 'Nessun nemico marchiato', alleato: 'Già tutti benedetti', attivo: 'Già attivo', suoTurno: 'Solo nel turno di {chi}', prossimo: 'Pronta dal prossimo turno di {chi}', legge: 'Vietata dalla legge', riposo: 'Usata nel turno prima, torna al prossimo' },
+              conto: 'La squadra ha perso ancora poca vita', energia: 'Energia non ancora carica', cariche: 'Servono cariche le ulti di tutti e due', marchio: 'Nessun nemico marchiato', alleato: 'Già tutti benedetti', attivo: 'Già attivo', suoTurno: 'Solo nel turno di {chi}', prossimo: 'Pronta dal prossimo turno di {chi}', legge: 'Vietata dalla legge', lezione: 'Prima segui la lezione', riposo: 'Usata nel turno prima, torna al prossimo' },
     leggi: {
       silenzio: { nome: 'Silenzio', testo: 'Niente ulti.' },
       puntualita: { nome: 'Puntualità', testo: 'Niente mosse che spostano i turni.' },
@@ -4114,7 +4140,8 @@ function creaRegole(DATI) {
   const pianiDi = regione => pianiTutti[regione];
   const conBravura = regione => !!D.regioni[regione].bravura;
   const conMete = regione => pianiDi(regione).some(x => x.mete);
-  const pianiRun = s => (s.sfida ? DATI.gilda.quest.piani : pianiDi(s.regione));   // la sfida del passante ha piani suoi
+  const pianiRun = s => (s.sfida ? DATI.gilda.quest.piani : s.scuola ? pianiScuola[s.scuola.id] : pianiDi(s.regione));   // la sfida del passante e le lezioni hanno piani loro
+  const pianiScuola = Object.fromEntries(Object.entries(D.scuola.lezioni).map(([id, { nemici, vita, danno, leggi }]) => [id, [{ gruppi: [{ nemici, vita, danno }], ...(leggi && { leggi }) }]]));
   const pianoAttuale = s => pianiRun(s)[s.piano - 1];
   function gruppo(s, tipo = null) {                        // nella torre vale il rinforzo del piano, e quello della squadra se la zona è già finita; nei Sotterranei lo stesso gruppo è più forte a ogni ondata, nel cimitero segue la squadra
     if (s.stampede) return gruppoStampede(s, tipo);
@@ -4122,6 +4149,7 @@ function creaRegole(DATI) {
     if (s.tomba === PROVA) return { ...g, nemici: D.strega.prova.capi, ...s.misura[capoDi(tipo)] };
     if (s.tomba) return { ...g, ...s.misura };
     if (s.sfida) return { ...g, ...s.misura[tipo] };
+    if (s.scuola) return g;
     const { vita, danno } = conClausole(s), segue = s.adatta || { vita: 1, danno: 1 }, piu = !s.ondata ? torre : giri > 0 && { vita: D.ondate.vita ** giri, danno: D.ondate.danno ** giri };
     const qui = { ...g, vita: g.vita * vita * segue.vita * (piu ? piu.vita : 1), danno: g.danno * danno * segue.danno * (piu ? piu.danno : 1) };
     return s.ondata ? conMiniboss(s, qui, tipo) : qui;
@@ -4148,7 +4176,7 @@ function creaRegole(DATI) {
   // Fa entrare gli animali in un gruppo di quel piano (da 1), e dà il suo numero
   function conAnimali(s, piano, gruppo) {
     const { tipi, probabilita } = D.animali, piani = pianiRun(s), { gruppi, raro } = piani[piano - 1];
-    if (!probabilita || raro || piano === piani.length || conBravura(s.regione) || s.sfida || s.saggio || minibossOndata(s.ondata)) return gruppo;
+    if (!probabilita || raro || piano === piani.length || conBravura(s.regione) || s.sfida || s.saggio || s.scuola || minibossOndata(s.ondata)) return gruppo;
     return gruppi[gruppo].nemici.reduce((t, _, i) => t + (casuale(s) < probabilita ? (1 + Math.floor(casuale(s) * tipi.length)) * (tipi.length + 1) ** i * gruppi.length : 0), gruppo);
   }
   // I salvataggi vecchi passano di qui prima di avere le clausole
@@ -4208,7 +4236,7 @@ function creaRegole(DATI) {
   const intesaMassima = s => ha(s, 'intesaAlta') ? valore(s, 'intesaAlta').massimo : G.intesaMassima;
   const round = (s, tempo = s.tempo) => Math.max(1, Math.ceil(tempo / G.durataRound - EPS));
   // Di quanto è moltiplicato il danno dei nemici in quel momento
-  const conFuria = s => !!s.gilda || s.eroi.length > idProtagonisti.length;   // anche due soli della gilda possono curarsi e proteggersi
+  const conFuria = s => !s.scuola && (!!s.gilda || s.eroi.length > idProtagonisti.length);   // anche due soli della gilda possono curarsi e proteggersi
   const rimandata = s => G.furia.fine * (s.volte - 1);   // contro un'ombra affrontata più volte insieme arriva più tardi, come se le altre fossero già cadute
   const furia = (s, tempo = s.tempo) => (conFuria(s) ? 1 + G.furia.crescita * Math.max(0, round(s, tempo) - rimandata(s) - G.furia.round + 1) : 1);
 
@@ -4466,13 +4494,14 @@ function creaRegole(DATI) {
   }
   // La regola di quella metà: 'immuni' o 'link', dove la regione ne ha. I piani di guardiano e boss non ne hanno, il link ce l'hanno loro
   function regolaDi(s, meta) {
+    if (s.scuola) return lezioneDi(s).regola || null;
     const { regoleMete } = D.regioni[s.regione];
     return regoleMete && pianoNormale(s) ? regoleMete[meta % 2] : null;
   }
   // Una run nella torre in una regione mai finita. Sotterranei, cimitero, sfida del passante e scontro di prova non contano
-  const primoGiro = s => !s.ondata && !s.tomba && !s.sfida && !s.saggio && !(s.completate[s.regione] > 0);
+  const primoGiro = s => !s.ondata && !s.tomba && !s.sfida && !s.saggio && !s.scuola && !(s.completate[s.regione] > 0);
   const pianoNormale = s => !s.sfida && !s.tomba && !gruppo(s).nemici.some(t => D.nemici[t].capo);
-  const guscioDi = (s, meta) => !!D.regioni[s.regione].gusciMete?.includes(meta % 2) && !s.ondata && pianoNormale(s);   // in quella metà i nemici ignorano quasi tutto, tranne le reazioni
+  const guscioDi = (s, meta) => (s.scuola ? !!lezioneDi(s).guscio : !!D.regioni[s.regione].gusciMete?.includes(meta % 2) && !s.ondata && pianoNormale(s));   // in quella metà i nemici ignorano quasi tutto, tranne le reazioni
   function stagioneDi(s) {
     const { stagioni } = D.regioni[s.regione];
     if (!stagioni || s.sfida) return null;
@@ -4787,7 +4816,7 @@ function creaRegole(DATI) {
     s.fase = 'sconfitta';
     delete s.carte;
     ev.push({ tipo: 'sconfitta' });
-    if (!s.ondata && !s.tomba && !s.saggio && !s.sfida) sali(s, ev);
+    if (!s.ondata && !s.tomba && !s.saggio && !s.scuola && !s.sfida) sali(s, ev);
   }
 
   // strada: quella scelta per arrivarci, se in quella regione ci sono
@@ -5555,7 +5584,7 @@ function creaRegole(DATI) {
       s.fase = 'uscita';
       return;
     }
-    if (s.saggio) { s.fase = 'uscita'; return; }
+    if (s.saggio || s.scuola) { s.fase = 'uscita'; return; }
     if (s.tomba) {
       s.guadagni.essenzaOmbre = premioOmbra(s, s.tomba, s.ombre[s.tomba], s.volte);
       s.guadagni.lacrime = lacrimeOmbra(s, s.tomba, s.volte);
@@ -5631,7 +5660,7 @@ function creaRegole(DATI) {
     else s.guadagni.oroUnici += D.guadagni.oroSenzaUnici;
   }
   function premioNemico(s, n) {
-    if (n.evocato || s.ondata || s.tomba || s.saggio || s.sfida) return;   // nei Sotterranei conta solo il bottino, nel cimitero il premio dell'ombra
+    if (n.evocato || s.ondata || s.tomba || s.saggio || s.scuola || s.sfida) return;   // nei Sotterranei conta solo il bottino, nel cimitero il premio dell'ombra
     const { oroNemici, essenzaCapi, parteRipetuta } = D.guadagni, { nemico, capo } = G.livelli.esperienza, quanta = essenzaCapi[n.tipo] ? capo : nemico;
     if (s.schiera && s.schiera.gruppi.slice(s.schiera.meta + 1).some(g => essenzaCapi[n.tipo] && gruppo({ ...s, gruppo: g }).nemici.includes(n.tipo))) return;   // è solo a metà: il premio arriva battendo anche il resto
     s.guadagni.esperienza += quanta;
@@ -5896,7 +5925,7 @@ function creaRegole(DATI) {
   function infliggi(s, b, danno, ev, { passa = false, sotto = false, ...extra } = {}) {
     if (b.pv <= 0) return;
     if (danno <= 0 && b.immune) return void ev.push({ tipo: 'immune', id: b.id });
-    const prima = b.pv, puro = puroSu(b, danno, extra.reazione), { assorbito, perso, pv } = extra.vero ? { assorbito: 0, perso: puro, pv: Math.max(0, b.pv - puro) } : colpito(s, b, danno, extra.critico || passa, sotto, !!extra.reazione);
+    const prima = b.pv, puro = puroSu(b, danno, extra.reazione), { assorbito, perso, pv: resta } = extra.vero ? { assorbito: 0, perso: puro, pv: Math.max(0, b.pv - puro) } : colpito(s, b, danno, extra.critico || passa, sotto, !!extra.reazione), pv = s.scuola ? Math.max(resta, tieneInPiedi(s, b)) : resta;
     cambia(ev, b, assorbito ? { pv, scudo: b.scudo - assorbito } : { pv }, 'danno', { valore: perso, assorbito, ...extra });
     if (b.lato === 'nemici') lega(s, ev, b, prima - b.pv);
     if (b.lato === 'eroi' && parante(s)) cambiaEnergiaPropria(s, ev, parante(s), Math.round((prima - b.pv) / b.pvMax * 100), true);
@@ -6488,7 +6517,8 @@ function creaRegole(DATI) {
   // soloLecite: quando Auto cerca una mossa che non infrange niente
   const blocco = (s, idSkill) => bloccoMossa(s, idSkill) ?? (s.soloLecite && vietata(s, idSkill).length ? 'legge' : null);
   const bloccoMossa = (s, idSkill) => motivoMossa(s, idSkill) ?? (s.carte?.mazzo && s.carte.mazzo.scelta !== idSkill ? 'coperta' : null);
-  function motivoMossa(s, idSkill) {
+  const motivoMossa = (s, idSkill) => motivoDaSolo(s, idSkill) ?? (permessa(s, idSkill) ? null : 'lezione');
+  function motivoDaSolo(s, idSkill) {
     const k = conNodi(s, idSkill), eroe = unita(s, s.attore);
     if (s.fase !== 'azione' || !mosseEroe(eroe).includes(idSkill)) return 'turno';
     if (k.pausa && eroe.ultima === idSkill) return 'riposo';
@@ -6499,7 +6529,8 @@ function creaRegole(DATI) {
   const giaSubito = (s, e) => (e.id === s.attore ? e.ancora > 0 : e.attesa <= EPS);   // tocca già a lui
   // Promessa mantenuta arriva subito, ma si lancia dal turno dopo della guida: in quello del lancio i turni della promessa sono ancora tutti
   const appenaUnita = s => coppia(s).some(e => e.unione?.turni === D.ulti[ultiPortata(s)].unisce);
-  function bloccoUlti(s, id) {
+  const bloccoUlti = (s, id) => bloccoUltiDaSolo(s, id) ?? (permessa(s, id) ? null : 'lezione');
+  function bloccoUltiDaSolo(s, id) {
     const k = conNodi(s, id);
     if (scordato(s, 'ulti')) return 'dimenticata';
     if (s.fase !== 'azione' && s.fase !== 'avanza') return 'adesso';
@@ -6543,7 +6574,12 @@ function creaRegole(DATI) {
     }
   }
 
+  // In una lezione, se il passo dice su chi, solo lui
   function bersagliValidi(s, idSkill) {
+    const validi = bersagliSuoi(s, idSkill), { fai, su } = passoLezione(s) || {}, lui = fai?.includes(idSkill) && su !== undefined && validi.find(u => u.id === (typeof su === 'number' ? s.nemici[su]?.id : su));
+    return lui ? [lui] : validi;
+  }
+  function bersagliSuoi(s, idSkill) {
     const k = conNodi(s, idSkill);
     if (k.rialza) return s.eroi.filter(e => e.pv > 0 || ((k.sempre || !e.rialzato) && !fuori(e)));
     if (k.bersaglio === 'party') return vivi(s.eroi);
@@ -8262,6 +8298,57 @@ function creaRegole(DATI) {
     iniziaPiano(s, 1);
     return s;
   }
+  // --- Le lezioni al piano terra ---
+  const lezioni = Object.keys(D.scuola.lezioni);
+  const lezioneDi = s => D.scuola.lezioni[s.scuola.id];
+  const passoLezione = s => (s.scuola && lezioneDi(s).passi[s.scuola.passo]) || null;
+  const lezioneAperta = (p, id) => { const { dopo } = D.scuola.lezioni[id]; return !dopo || p.completate[dopo] > 0; };
+  // Sono tutti com'è chi comincia: conta la meccanica, non quanto si è forti. I progressi di chi gioca non si toccano
+  function iniziaLezione(p, id, seme = D.scuola.seme) {
+    if (!lezioni.includes(id) || !lezioneAperta(p, id)) return null;
+    const { regione, squadra: chi, ulti, proprie = {} } = D.scuola.lezioni[id], nuovi = { ...nuoviProgressi(), guida: p.guida, proprie };
+    const s = nuovaRun(seme, chi.some(dellaGilda) ? { ...tuttaLaGilda({ ...nuovi, gilda: [] }), proprie } : nuovi, false, regione, 0, null, chi);
+    Object.assign(s, { scuola: { id, passo: 0, fatte: 0 }, adatta: null, contatore: 0, energia: 0, ...(ulti && { ulti }) });
+    iniziaPiano(s, 1);
+    preparaPasso(s);
+    return s;
+  }
+  // Chi non può cadere: la squadra mai, l'ultimo nemico finché c'è ancora da imparare. Chi ha altre barre di vita le può perdere
+  const tieneInPiedi = (s, b) => { const passo = passoLezione(s); return b.lato === 'eroi' || (passo && !passo.libero && !passo.cadono && b.barra >= barreDi(b) && vivi(s.nemici).length === 1) ? 1 : 0; };
+  const possibile = (s, id) => (Object.hasOwn(D.ulti, id) ? bloccoUltiDaSolo(s, id) : motivoDaSolo(s, id)) === null;
+  function permessa(s, id) {
+    const passo = passoLezione(s), quali = passo?.fai || passo?.solo;
+    return !passo || (!passo.leggi && (!quali || quali.includes(id) || !quali.some(x => possibile(s, x))));
+  }
+  // Chi è di turno non può fare quello che il passo chiede: intanto si fa quel che si vuole
+  const intantoLibero = s => { const { fai } = passoLezione(s) || {}; return !!fai && s.fase === 'azione' && !fai.some(x => possibile(s, x)); };
+  function preparaPasso(s) {
+    const { dai } = passoLezione(s) || {};
+    if (!dai) return;
+    const { eroi = {}, nemici = [], tocca: prossimo, ...suoi } = dai;
+    Object.assign(s, suoi);
+    for (const [id, { pv, ...campi }] of Object.entries(eroi)) { const e = unita(s, id); Object.assign(e, campi, pv && { pv: Math.round(e.pvMax * pv) }); }
+    nemici.forEach((campi, i) => campi && s.nemici[i] && Object.assign(s.nemici[i], campi));
+    if (prossimo) for (const u of [...vivi(s.eroi), ...vivi(s.nemici)]) if (u.id !== s.attore) u.attesa = u.id === prossimo ? 0 : Math.max(1, u.attesa);
+  }
+  // Il passo dopo. Finiti i passi la lezione è finita, anche se il nemico è ancora in piedi
+  function avantiLezione(s) {
+    if (!passoLezione(s)) return;
+    Object.assign(s.scuola, { passo: s.scuola.passo + 1, fatte: 0 });
+    if (passoLezione(s)) preparaPasso(s); else s.fase = 'uscita';
+  }
+  const capitato = (s, ev, { lato, ...campi }) => (!lato || unita(s, ev.id)?.lato === lato) && Object.entries(campi).every(([k, v]) => (v === true ? !!ev[k] : ev[k] === v));
+  // Dagli eventi di una mossa o di un turno si capisce se il passo è fatto. Restituisce se si è andati avanti
+  function seguiLezione(s, eventi) {
+    const prima = s.scuola?.passo;
+    for (const ev of s.scuola ? eventi || [] : []) {
+      const passo = passoLezione(s);
+      if (!passo || passo.leggi || passo.libero || s.fase === 'uscita') break;
+      const fatto = passo.fai ? passo.fai.includes(ev.tipo === 'azione' ? ev.skill : ev.tipo === 'ulti' && ev.ulti) : [passo.finche].flat().some(x => capitato(s, ev, x));
+      if (fatto && ++s.scuola.fatte >= (passo.volte || 1)) avantiLezione(s);
+    }
+    return s.scuola?.passo !== prima;
+  }
   // Come sopra: la run salvata al guardiano non si tocca
   const sfidabile = (p, tipo) => (tipo === STAMPEDE ? stampedeAperta(p) : tipo === PROVA ? provaAperta(p) : tombaAperta(p, tipo));
   // seconda: come nei Sotterranei. La prova della strega sveglia i tratti della squadra della storia, e la gioca solo lei
@@ -8284,7 +8371,7 @@ function creaRegole(DATI) {
   const valoriClausola = id => { const c = D.clausole.lista[id], percento = n => Math.round(n * 100); return { oro: percento(c.oro), vita: percento((c.vita || 1) - 1), danno: percento((c.danno || 1) - 1), punti: c.punti || 0 }; };
   const totaleGuadagni = s => ({ oro: s.guadagni.oroNemici + s.guadagni.oroPiani + s.guadagni.oroUnici + s.guadagni.oroOndate + oroClausole(s), essenza: s.guadagni.essenzaCapi + s.guadagni.essenzaBuff + s.guadagni.essenzaOmbre, lacrime: s.guadagni.lacrime, medaglie: s.guadagni.medaglie, pergamene: s.guadagni.pergamene, esperienza: s.guadagni.esperienza });
   function incassa(p, s) {
-    if (s.saggio) return;
+    if (s.saggio || s.scuola) return;
     p.quest = s.quest;
     if (s.sfida) return;
     const tot = totaleGuadagni(s);
@@ -8307,7 +8394,7 @@ function creaRegole(DATI) {
   }
 
   // --- Salvataggio: testo <-> progressi, senza sapere dove viene conservato
-  const scriviSalvataggio = (p, altro = {}, run = null) => JSON.stringify({ versione: D.versioneSalvataggio, ...altro, progressi: p, run: inCorso(run) && !run.saggio && !run.sfida ? run : null });
+  const scriviSalvataggio = (p, altro = {}, run = null) => JSON.stringify({ versione: D.versioneSalvataggio, ...altro, progressi: p, run: inCorso(run) && !run.saggio && !run.scuola && !run.sfida ? run : null });
   // Una run è riprendibile se ha la stessa forma di una nuova e conosce solo id esistenti; altrimenti null.
   // Resta con il party con cui era partita, anche se nel frattempo si è unita una recluta
   const leggiValide = (s, lotta) => lotta && [s.leggi.attive, s.leggi.prossime].every(l => Array.isArray(l) && l.every(id => Object.hasOwn(L.elenco, id))) && Array.isArray(s.leggi.ultimi) &&
@@ -8728,6 +8815,7 @@ function creaRegole(DATI) {
            resiste, resisteFuoco, resisteRitardo, ritardabile, ladro, effettiAperti, effettoDi, scegliEffetto, camerinoAperto, cambiaEffetto, valoriEffetto, dannoCerone, toglieCura, dannoContro, controPrevisto, sinergieDi, valoriSinergia, combinazioni, valoriCombinazione, nuoviProgressi, squadra, squadraPiena, postiCompagni, postoLibero, compagniRipartenza, disponibile, reclutaInArrivo, accogli, scegliRecluta, lasciaRecluta, runDiProva, compagno, coppia, previsioni, inPericolo, costoDi, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, portaGear, lastreMassime, scudoMassimo, barreDi, esitoColpo, dannoIntero, passaSotto, livelloMassimo, livelloInVendita, prossimoLivello, forgiaAperta, criticoDi, prossimaTempra, tempra, compra, equipaggia, rami, ramo, nodiVisibili, nodoPrecedente, nodoAperto, sbloccabile, sblocca, sbloccabili, sbloccaRamo, costoNodi, valoreNodi, rimborsa, haTratto, stregaAperta, trattiDi, prezzoTratto, prossimoTratto, bloccoTratto, svegliaTratto, valoreTratti, rimborsaTratti, fonte, lacrimePer, lacrimeOmbra, donoStrega, valoriTratto, daMaledire, costoVita,
            rivali, guadagno, indole, STAMPEDE, stampedeArrivata, stampedeAperta, perStampede, squadreValide, squadreProposte, iniziaStampede, ondataStampede, ondateStampede, scambiaOndata, entraOndata, lasciaStampede, premioStampede, daMiniboss, pianoMiniboss, buffMiniboss, capiStampede, nemiciOndata: s => coppiaDi(s),
            PROVA, sfidabile, tombe, postoCapo, cimiteroAperto, tombaAperta, premioOmbra, volteMassime, sogliaRinascita, unaVita, iniziaOmbra,
+           lezioni, lezioneAperta, iniziaLezione, passoLezione, avantiLezione, seguiLezione, intantoLibero,
            iniziaGilda, dellaGilda, gildaAperta, costruisciGilda, arruola, iniziaSeconda, iniziaSaggio, tuttaLaGilda, dati: D, colpitiCon, reazioniPreviste, valoriReazione,
            regioneOndate, iniziaOndate, bottino, aumentoOndata, minibossOndata, inFondo, rilancioOndata, parteNodi, siAdatta, valoriDi, rilancia, esciOndate, iniziaRun, scegliGuida, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, qualeTesto, valoriNodo, unici, uniciDi, uniciPresi,
            fila, pianiDi, pianiRun, pianoAttuale, difesa, intervallo, suUno, radunati, passante, nellaGilda, prezzoGilda, iniziaSfida, mete, stagioneDi, scambiaMete, entraMeta, conMete, mancaGilda, tutti, tocca, monetaDi, desidera, bloccoDesiderio, desiderioAutomatico, chiPaga, resaDesiderio: resa, conDebiti, regioneAperta, regioniAperte, regioniProssime,

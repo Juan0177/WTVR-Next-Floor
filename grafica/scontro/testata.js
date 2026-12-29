@@ -37,7 +37,7 @@ Object.assign(Pannello.prototype, {
   },
   nomePiano() {
     const p = this.partita, { regione, ondata, tomba, piano, sfida, volte } = p.stato || {};
-    return !p.stato ? '' : p.stato.stampede ? p.tOmbra(tomba, 'ondata', { ondata: p.stato.stampede.ondata + 1, totale: R.ondateStampede }) : tomba ? (volte > 1 ? p.t('grafica.volte.breve', { volte }) : p.tOmbra(tomba, 'breve')) : ondata ? p.t('ondate.ondata', { ondata }) : `${sfida ? p.t('grafica.quest.breve') : p.t(`regioni.${regione}.breve`)} ${piano}/${R.pianiRun(p.stato).length}`;
+    return !p.stato ? '' : p.stato.stampede ? p.tOmbra(tomba, 'ondata', { ondata: p.stato.stampede.ondata + 1, totale: R.ondateStampede }) : tomba ? (volte > 1 ? p.t('grafica.volte.breve', { volte }) : p.tOmbra(tomba, 'breve')) : p.stato.scuola ? p.t('grafica.scuola.nome') : ondata ? p.t('ondate.ondata', { ondata }) : `${sfida ? p.t('grafica.quest.breve') : p.t(`regioni.${regione}.breve`)} ${piano}/${R.pianiRun(p.stato).length}`;
   },
   // Che cosa c'è nel riquadro dei buff: quanti sono o, dove non se ne prendono, tutto ciò che si vince. minimo: nei Sotterranei crescono, e il posto si tiene da subito
   vociBuff() {
@@ -72,7 +72,7 @@ Object.assign(Pannello.prototype, {
     // Non deve finire sotto ai pulsanti: se su una riga non ci sta va su due, dove c'è posto, e se non basta si toglie il nome della zona
     const accanto = pausa[1] < y + 20, dopo = accanto ? pausa[0] : this.TASTI.find(t => t.x !== null).x, fila = () => testi.reduce((t, [s]) => t + this.larga(s) + 8, 4), colonna = () => Math.max(...testi.map(([s]) => this.larga(s))) + 12;
     const ciSta = l => x + l <= dopo - 2, due = () => !ciSta(fila()) && accanto && testi.length > 1;
-    if (!ondata && !tomba && !ciSta(due() ? colonna() : fila())) testi[0][0] = `${piano}/${piani}`;
+    if (!ondata && !tomba && !p.stato.scuola && !ciSta(due() ? colonna() : fila())) testi[0][0] = `${piano}/${piani}`;
     // Contro un'ombra affrontata più volte insieme i round possono passare cento: prima si toglie il numero del round, che la furia cresce comunque a ogni round, poi il nome
     if (volte > 1 && p.furia > 1 && testi[1] && !ciSta(due() ? colonna() : fila())) testi[1][0] = p.t('ui.furiaBreve', { molt: p.furia });
     if (volte > 1 && !ciSta(due() ? colonna() : fila())) testi[0][0] = p.perVolte(volte).trim();

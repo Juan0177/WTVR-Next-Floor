@@ -517,12 +517,10 @@ class Borgo extends Phaser.Scene {
     if (!squadra.scelta) await this.dice(this.cosa('aiuto'), () => (Controller.modo === 'pad' ? this.t('aiutoController', { conferma: Controller.nome('conferma'), menu: Controller.nome('menu') }) : this.t(this.tocca ? 'aiutoTocco' : 'aiutoTasti')));
   }
   async allaTorre() {
-    const { partita: p } = this, { schermate } = p, scelta = p.progressi.ripartenza || R.regioniAperte(p.progressi).length > 1 || p.sotterranei, v = (k, x) => p.t('villaggio.' + k, x);
-    const indietro = () => this.formaGruppo(this.mappa.arrivi.torre);
+    const { partita: p } = this, { schermate } = p, indietro = () => this.formaGruppo(this.mappa.arrivi.torre);
     if (R.inCorso(p.stato)) return this.sospesa(this.cosa('porta'), indietro);
-    if (!p.squadra.scelta || scelta) { indietro(); return schermate.vai(scelta && p.squadra.scelta ? 'torre' : 'eroi'); }
-    if (await this.dice(this.cosa('porta'), () => v('torreTesto'), [() => v('torre'), () => this.t('nonOra')])) return indietro();
-    return this.passa(() => p.entra(false));
+    indietro();
+    schermate.vai(p.squadra.scelta ? 'torre' : 'eroi');   // anche con una zona sola si sceglie: c'è il piano terra
   }
   // Chi si unisce al gruppo aspetta fuori dalla torre: si avvicina, parla e poi segue gli altri
   async accoglie() {

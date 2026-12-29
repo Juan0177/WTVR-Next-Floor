@@ -21,6 +21,7 @@ class Totale extends Mattoni {
     return [F.largo - 4 - l, su, l, a];
   }
   disegna(numero) {
+    if (this.pannello.guida?.riquadro && this.scena.formato.legenda.inBasso) return;   // in verticale lì c'è il foglio della Guida
     const C = ASPETTO.colori, nome = this.pannello.partita.t('grafica.scontro.totale'), l = Math.max(this.larga(nome) - 1, this.larga(numero) * 2 - 2) + LATO_TOTALE * 2, [x, y] = this.posto(l, 49), fine = x + l - LATO_TOTALE;   // l'ultima lettera ha un punto vuoto a destra, il doppio nel numero
     this.pulisci();
     this.scheda(x, y, l, 49, C.fondo, C.bordoVivo);

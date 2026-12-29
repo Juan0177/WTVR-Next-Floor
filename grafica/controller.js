@@ -179,6 +179,7 @@ const Controller = {
     if (s.luogo === 'villaggio') return b.dialogo ? 'dialogo' : 'borgo';
     if (s.luogo) return 'pagina ' + s.luogo;
     if (stanza.introduzione.regione) return 'introduzione';
+    if (stanza.pannello?.guida?.attende) return 'guida';
     if (stanza.parata.fine) return 'parata';
     return stato ? 'scontro' : 'niente';
   },
@@ -192,6 +193,7 @@ const Controller = {
       else if (dove === 'borgo') this.nelBorgo(azione, borgo);
       else if (dove === 'dialogo') this.nelDialogo(azione, borgo);
       else if (dove === 'introduzione') { if (azione === 'conferma') stanza.introduzione.avanti(); else if (azione === 'menu') stanza.introduzione.salta(); }
+      else if (dove === 'guida') { if (['conferma', 'annulla'].includes(azione)) stanza.pannello.guida.avanti(); else if (azione === 'menu') this.partita.apriPausa(); }
       else if (dove === 'parata') { if (azione === 'conferma') stanza.parata.tocca(); }
       else if (dove === 'pagina' || dove === 'scontro') {
         if (!prima && (LATI[azione] || azione === 'conferma')) return this.mostraCursore(dove);   // il primo comando fa solo vedere dove si è

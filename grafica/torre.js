@@ -3,11 +3,11 @@
 class QuadroTorre extends Mattoni {
   // Dove sta ogni cosa. su: quanto l'inquadratura sale oltre l'origine. I Sotterranei restano sempre in fondo al disegno: se la torre è più alta
   // dello schermo sono i suoi piani a passarci dietro. posti: in cima, altezza e dove sta la targa, i Sotterranei per ultimi
-  static misura(alto, piani, sotto) {
+  static misura(alto, piani, sotto, terra) {
     const M = ASPETTO.torre, fondo = alto - (sotto ? M.sotto.alto : 0), base = fondo - M.suolo, primo = base - M.terra, cima = i => primo - (i + 1) * M.piano;
     // Se i piani aperti sono più di quelli che ci stanno, si inquadra quello scelto: così si vedono sempre anche i due accanto
     const scelto = piani.findIndex(p => p.scelto), sfora = Math.min(0, cima(piani.length - 1)), su = Math.max(sfora < -M.margine ? sfora : 0, Math.min(0, cima(scelto) + Math.floor((M.piano - fondo) / 2)));
-    const posti = [...piani.map((p, i) => ({ ...p, da: cima(i), a: M.piano, targa: 38 })), ...(sotto ? [{ ...sotto, da: fondo + su, a: M.sotto.alto - 1, targa: M.sotto.targa, cantina: true }] : [])];
+    const posti = [...piani.map((p, i) => ({ ...p, da: cima(i), a: M.piano, targa: 38 })), ...(terra ? [{ ...terra, da: primo + 1, a: M.terra - 1, targa: M.targaTerra }] : []), ...(sotto ? [{ ...sotto, da: fondo + su, a: M.sotto.alto - 1, targa: M.sotto.targa, cantina: true }] : [])];
     return { fondo, base, primo, cima, su, posti };
   }
   // Dove stanno le frecce, contate dall'angolo del disegno: una sopra all'altra accanto alla torre, o affiancate sopra all'ultimo piano aperto se di lato non c'è posto
@@ -16,12 +16,12 @@ class QuadroTorre extends Mattoni {
     if (x + l <= largo) return [1, -1].map((passo, i) => ({ passo, x, y: Math.floor(fondo / 2) - a - stacco / 2 + i * (a + stacco), l, a }));
     return [1, -1].map((passo, i) => ({ passo, x: centro - l - stacco / 2 + i * (l + stacco), y: Math.max(4, cima(quanti - 1) - su - a - stacco), l, a }));
   }
-  // piani: dal basso, { id, nome, foglio, stendardo, scelto, cantiere }. cantiere: la zona non c'è ancora, davanti ha un'impalcatura. sotto: i Sotterranei, { id, nome, scelto }, se sono aperti: si scelgono sul piano terra. gruppo: chi aspetta davanti alla porta.
+  // piani: dal basso, { id, nome, foglio, stendardo, scelto, cantiere }. cantiere: la zona non c'è ancora, davanti ha un'impalcatura. terra: le lezioni, { id, nome, scelto }, dietro alla porta. sotto: i Sotterranei, allo stesso modo, se sono aperti. gruppo: chi aspetta davanti alla porta.
   // Restituisce i riquadri da toccare, contati dall'angolo del disegno: { id, x, y, l, a }. Per primi quelli delle frecce, che portano al posto sopra o sotto a quello scelto
-  mostra(inquadra, largo, alto, piani, sotto, gruppo, livello) {
+  mostra(inquadra, largo, alto, piani, sotto, terra, gruppo, livello) {
     this.pulisci();
     const T = ASPETTO.titolo, M = ASPETTO.torre, C = ASPETTO.colori, cielo = T.cieli[Math.min(livello, T.cieli.length) - 1];
-    const centro = Math.floor(largo / 2), misure = QuadroTorre.misura(alto, piani, sotto), { fondo, base, primo, cima, su, posti } = misure;
+    const centro = Math.floor(largo / 2), misure = QuadroTorre.misura(alto, piani, sotto, terra), { fondo, base, primo, cima, su, posti } = misure;
     inquadra.setBackgroundColor(cielo.fondo).setScroll(0, su);
 
     this.cielo(cielo, largo, alto, su);
@@ -54,7 +54,7 @@ class QuadroTorre extends Mattoni {
       this.scheda(x, y, l, 16, scelto ? C.scelta : C.scheda, scelto ? C.bordoVivo : 0x8a93bd, g);
       this.testo(centro - Math.floor(this.larga(nome) / 2), y + 3, nome, scelto ? C.oro : cantiere ? C.tenue : C.testo);
     });
-    const scale = [...(sotto ? [sotto] : []), ...piani], qui = scale.findIndex(p => p.scelto);   // dal basso, nell'ordine in cui si sale
+    const scale = [...(sotto ? [sotto] : []), ...(terra ? [terra] : []), ...piani], qui = scale.findIndex(p => p.scelto);   // dal basso, nell'ordine in cui si sale
     const frecce = scale.length < 2 ? [] : QuadroTorre.frecce(largo, misure, piani.length).map(f => ({ ...f, id: scale[qui + f.passo]?.id }));
     for (const f of frecce) this.freccia(f.x, su + f.y, f);
     // Di un piano che finisce dietro ai Sotterranei si tocca solo la parte che si vede

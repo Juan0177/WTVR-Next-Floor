@@ -93,7 +93,7 @@ Object.assign(Schermate.prototype, {
         squadra.scelta = true;
         p.guida(id);
         p.salva();
-        prima ? p.entra(false) : this.rifai();
+        prima ? this.vai('torre') : this.rifai();
       }, { vivo: true });
       f.y += 38;
     }
