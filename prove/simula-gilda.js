@@ -23,8 +23,10 @@ function mossaACaso(s) {
   const { skill } = DATI.gilda.personaggi[s.attore] || DATI.personaggi[s.attore], id = scegli(skill.filter(k => !R.blocco(s, k)));
   return { skill: id, bersaglio: scegli(R.bersagliValidi(s, id)).id };
 }
-function gioca(regione, ids, caso, nodi, proprie = {}) {   // proprie: le ulti scelte
-  const p = Object.assign(progressi(regione, ids), { nodi, proprie }), seme = Math.floor(r() * 1e9), s = ids.length ? R.iniziaGilda(p, seme, regione, ids) : R.iniziaRun(p, seme, false, regione);
+function gioca(regione, ids, caso, nodi, proprie = {}, pezzi = []) {   // proprie: le ulti scelte. pezzi: il gear da indossare al posto di quello iniziale
+  const p = Object.assign(progressi(regione, ids), { nodi, proprie });
+  for (const g of pezzi) { p.gear[g] = R.livelloMassimo(Object.assign(p, { gilda: p.gilda || [] }), g); if (!R.equipaggia(p, g)) throw new Error('non si indossa: ' + g); }
+  const seme = Math.floor(r() * 1e9), s = ids.length ? R.iniziaGilda(p, seme, regione, ids) : R.iniziaRun(p, seme, false, regione);
   const piani = DATI.regioni[regione].piani, tot = { guardiano: [0, 0], boss: [0, 0], scontri: 0, reazioni: 0, danno: 0, daReazioni: 0, round: 0, inPiedi: 0 }, conta = ev => {
     for (const e of ev || []) {
       if (e.tipo === 'reazione') tot.reazioni++;
