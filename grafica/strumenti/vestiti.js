@@ -1,12 +1,13 @@
 /* VESTITI: come ogni pezzo di gear cambia chi lo porta. Sono ritocchi agli stili di disegna.js: ciò che non è scritto resta com'è.
    Un elenco ha una voce per livello, da 0 (non ancora rinforzato, uguale a prima); i pezzi unici ne hanno una sola, valida per tutti i livelli.
-   Livello 1 e 2 sono di ferro e acciaio, poi ognuno prende il colore della zona che lo porta in negozio: 3 Cripta, 4 Fucina, 5 Castello, 6 Osservatorio, 7 Tribunale, 8 Giardino d'inverno, 9 Pozzo.
+   Livello 1 e 2 sono di ferro e acciaio, poi ognuno prende il colore della zona che lo porta in negozio: 3 Cripta, 4 Fucina, 5 Castello, 6 Osservatorio, 7 Tribunale, 8 Giardino d'inverno, 9 Pozzo, 10 Casa.
    Un pezzo nuovo vuole una voce qui e una in "gear", dentro aspetto.js. Tra le armi, "arma" cambia tutta la forma: la mazza della Sacerdotessa e l'attizzatoio del Fuochista.
    Armi: lungaLama, altoArco, lama, lamaOmbra, guardia, cuore, larga, pomo, disco, denti, legno, punte, punteLunghe, filo, impugnatura, corda, dardo, globo, anello, corna, ferro, nocche, scia, moneta, soldo, acqua, gocce, goccia, carrucole, fune, mota
    Armature: spalla [colore, ombra, luce, raggio], petto [colore, ombra, luce], gemma, grata, venature, manto, mantoLungo, bordoManto, orloManto, bavero, balza, stola, grembiule, borchie, tavole, scanalature [solchi, fasce], conci, medaglia, risacca [acqua, spuma], cascata, vera */
 const [FERRO, ACCIAIO, CRIPTA, RAME, ORO, NOTTE, TOGA] = [['#9aa0b2', '#646a80', '#ccd2e0'], ['#bcc4d6', '#747c94', '#f4f8ff'], ['#7c8ed4', '#485496', '#bccaff'], ['#d47c3e', '#8c4624', '#ffb870'], ['#f2ca5c', '#a87a2c', '#fff4c0'], ['#4a5cc0', '#2a3478', '#ffe08a'], ['#3a3448', '#1a1722', '#fbf4e4']];
 const [SERRA, PETALO, BRINA] = [['#5f9a5a', '#2f5a3c', '#b8e08c'], '#ff8468', '#c8ecfa'];   // foglie, fiori e gelo: i colori del Giardino d'inverno
 const [VERA, SOLDO, GOCCIA] = [['#4f94a8', '#24505f', '#b4eef0'], ['#f6c83c', '#a86a20', '#fff4b4'], '#7fdcf0'];   // pietra bagnata, monete e acqua: i colori del Pozzo
+const [MURO, TEGOLA, FINESTRA] = [['#7a5678', '#3c2850', '#ffe49a'], '#c04a48', '#ffd468'];   // case di notte con le luci accese: i colori di Casa
 const [CERA, OTTONE] = ['#c8323c', '#d8a848'];   // con il nero della toga e l'avorio, i colori del Tribunale
 const spalla = (m, r) => [...m, r];
 
@@ -19,7 +20,8 @@ module.exports = {
       { lama: '#8fa4ff', lamaOmbra: '#2a3478', cuore: '#fff6d0', guardia: '#ffe08a', pomo: '#4a5cc0', larga: 4, scia: '#a4b0f4' },
       { lama: '#fbf4e4', lamaOmbra: '#3a3448', cuore: CERA, guardia: OTTONE, pomo: CERA, larga: 4, scia: '#ffb4a8' },
       { lama: '#f0fff0', lamaOmbra: '#3f7a48', cuore: PETALO, guardia: SERRA[0], pomo: PETALO, larga: 5, scia: SERRA[2] },
-      { lama: '#62c4d8', lamaOmbra: VERA[1], cuore: '#eaffff', guardia: SOLDO[1], moneta: SOLDO, pomo: SOLDO[0], gocce: GOCCIA, larga: 5, scia: GOCCIA }],
+      { lama: '#62c4d8', lamaOmbra: VERA[1], cuore: '#eaffff', guardia: SOLDO[1], moneta: SOLDO, pomo: SOLDO[0], gocce: GOCCIA, larga: 5, scia: GOCCIA },
+      { lama: '#fff0b8', lamaOmbra: MURO[0], cuore: '#ffffff', guardia: TEGOLA, pomo: FINESTRA, larga: 5, scia: MURO[2] }],
     cannone: [{ lama: '#c8f0fa', lamaOmbra: '#e0607c', cuore: '#ff7a94', guardia: '#e0607c', larga: 5, scia: '#ff9ab0' }],
     zannaRe: [{ lama: '#efe6cc', lamaOmbra: '#a08c6c', guardia: '#8c2f4b', pomo: '#f4c64a', denti: '#efe6cc', larga: 4, scia: '#efe6cc' }],
     lamaCampionessa: [{ lama: '#ffe08a', lamaOmbra: '#c0862c', guardia: '#d8463c', pomo: '#d8463c', larga: 4, scia: '#ffd45a' }],
@@ -35,7 +37,8 @@ module.exports = {
       { spalla: spalla(NOTTE, 4), petto: NOTTE, bracci: '#ffe08a', gemma: '#fff6d0', stivali: '#2a3478' },
       { spalla: spalla(TOGA, 4), petto: TOGA, bracci: OTTONE, gemma: CERA, stivali: '#1a1722' },
       { spalla: spalla(SERRA, 4.5), petto: SERRA, bracci: '#f6ecd8', gemma: PETALO, stivali: SERRA[1] },
-      { spalla: [...VERA, 4.5, SOLDO], petto: VERA, conci: true, medaglia: SOLDO, bracci: SOLDO[0], stivali: VERA[1] }],
+      { spalla: [...VERA, 4.5, SOLDO], petto: VERA, conci: true, medaglia: SOLDO, bracci: SOLDO[0], stivali: VERA[1] },
+      { spalla: [TEGOLA, '#74283c', '#f08a78', 4.5], petto: MURO, bracci: FINESTRA, gemma: FINESTRA, stivali: MURO[1] }],
     piastra: [{ spalla: ['#7a5a58', '#4a3438', '#d47c3e', 4], petto: ['#7a5a58', '#4a3438', '#d47c3e'], grata: '#ff9a3c', bracci: '#7a5a58', stivali: '#4a3438' }],
   },
   jane: {
@@ -44,7 +47,8 @@ module.exports = {
       { legno: '#4a5cc0', punte: '#ffe08a', punteLunghe: 4, filo: '#fff6d0', impugnatura: '#ffe08a', corda: '#c8d0ff', dardo: '#c8d0ff' },
       { legno: '#3a3448', punte: '#fbf4e4', punteLunghe: 4, filo: OTTONE, impugnatura: CERA, corda: '#fbf4e4', dardo: '#ffb4a8' },
       { legno: '#6a4a34', punte: SERRA[2], punteLunghe: 5, filo: PETALO, impugnatura: SERRA[0], corda: '#f0fff0', dardo: SERRA[2] },
-      { legno: VERA[0], punte: SOLDO[0], punteLunghe: 4, filo: VERA[2], moneta: SOLDO, corda: '#d4faff', gocce: GOCCIA, dardo: GOCCIA }],
+      { legno: VERA[0], punte: SOLDO[0], punteLunghe: 4, filo: VERA[2], moneta: SOLDO, corda: '#d4faff', gocce: GOCCIA, dardo: GOCCIA },
+      { legno: MURO[0], punte: FINESTRA, punteLunghe: 5, filo: TEGOLA, impugnatura: TEGOLA, corda: '#fff6d8', dardo: MURO[2] }],
     arcoOttone: [{ legno: '#d8a040', punte: '#fff0b0', filo: '#8a5a24', impugnatura: '#5a4238', punteLunghe: 2, dardo: '#ffd27a' }],
     arcoCristallo: [{ legno: '#8fd0e8', punte: '#ffffff', filo: '#e4fbff', impugnatura: '#e0607c', punteLunghe: 4, corda: '#ffffff', dardo: '#bfeaf6' }],
     arcoMeteora: [{ legno: '#3a4690', punte: '#ffe08a', filo: '#ff9a4a', impugnatura: '#f0c45a', punteLunghe: 4, corda: '#fff0b0', dardo: '#ffb35c' }],
@@ -59,7 +63,8 @@ module.exports = {
       { manto: '#33407c', mantoOmbra: '#1c2450', bordoManto: '#ffe08a', bavero: ['#33407c', '#ffe08a'], orloManto: '#ffe08a', stelle: '#fff0b0', mantoLungo: 0.92 },
       { manto: '#3a3448', mantoOmbra: '#1a1722', bordoManto: '#fbf4e4', bavero: ['#fbf4e4', CERA], orloManto: CERA, mantoLungo: 0.92 },
       { manto: '#3f7a48', mantoOmbra: '#24482f', bordoManto: '#f6ecd8', bavero: ['#f6ecd8', PETALO], orloManto: PETALO, stelle: '#ffd8c8', mantoLungo: 0.95 },
-      { manto: '#2f6c80', mantoOmbra: '#1c4454', bordoManto: SOLDO[0], bavero: ['#2f6c80', SOLDO[0]], risacca: [GOCCIA, '#ffffff'], stelle: SOLDO[0], mantoLungo: 0.92 }],
+      { manto: '#2f6c80', mantoOmbra: '#1c4454', bordoManto: SOLDO[0], bavero: ['#2f6c80', SOLDO[0]], risacca: [GOCCIA, '#ffffff'], stelle: SOLDO[0], mantoLungo: 0.92 },
+      { manto: '#5c3c64', mantoOmbra: MURO[1], bordoManto: FINESTRA, bavero: [TEGOLA, FINESTRA], orloManto: TEGOLA, stelle: FINESTRA, mantoLungo: 0.95 }],
     veloRe: [{ manto: '#8c2f4b', mantoOmbra: '#571b33', bordoManto: '#f0c454', bavero: ['#8c2f4b', '#f0c454'], orloManto: '#c25670', mantoLungo: 0.85 }],
     mantoApplausi: [{ manto: '#d8463c', mantoOmbra: '#96282c', bordoManto: '#ffe08a', bavero: ['#d8463c', '#ffe08a'], orloManto: '#ffe08a', stelle: '#ffd9a0', mantoLungo: 0.92 }],
   },
@@ -69,7 +74,8 @@ module.exports = {
       { legno: '#4a5cc0', anello: '#ffe08a', globo: '#fff0b0', globoLuce: '#ffffff', corna: 4 },
       { legno: '#3a3448', anello: OTTONE, globo: '#f0685a', globoLuce: '#ffe0d0', corna: 4 },
       { legno: '#6a4a34', anello: SERRA[2], globo: PETALO, globoLuce: '#fff0e0', corna: 4 },
-      { legno: '#3c6a7a', anello: SOLDO[0], globo: '#5fcbe4', globoLuce: '#ffffff', goccia: true, corna: 4, gocce: GOCCIA }],
+      { legno: '#3c6a7a', anello: SOLDO[0], globo: '#5fcbe4', globoLuce: '#ffffff', goccia: true, corna: 4, gocce: GOCCIA },
+      { legno: '#5c3c64', anello: TEGOLA, globo: FINESTRA, globoLuce: '#ffffff', corna: 4 }],
     scettroTrionfo: [{ legno: '#e0b04c', anello: '#8fbf5a', globo: '#f0685a', globoLuce: '#ffe0c0', corna: 4 }],
     mazzaPenitente: [{ arma: 'mazza', legno: '#4a3430', ferro: '#8a90a4', ferroLuce: '#f0f4fc', scia: '#d8e0ee' }],
     veste: [{}, { balza: ['#f4ecd2', '#ffffff'] }, { balza: ['#f4ecd2', ORO[0]], stola: ['#f4ecd2', '#ffffff'] }, { balza: [CRIPTA[0], CRIPTA[2]], stola: [CRIPTA[2], '#ffffff'], spalla: spalla(CRIPTA, 2.5) },
@@ -77,7 +83,8 @@ module.exports = {
       { balza: ['#33407c', '#ffe08a'], stola: ['#33407c', '#ffe08a'], spalla: spalla(NOTTE, 3), cinta: '#ffe08a', stelle: '#ffe08a' },
       { balza: ['#3a3448', '#fbf4e4'], stola: ['#3a3448', '#fbf4e4'], spalla: spalla(TOGA, 3), cinta: CERA },
       { balza: ['#3f7a48', SERRA[2]], stola: ['#3f7a48', '#f6ecd8'], spalla: spalla(SERRA, 3), cinta: PETALO },
-      { balza: ['#2f6c80', VERA[2]], risacca: [GOCCIA, '#ffffff'], stola: ['#2f6c80', SOLDO[0]], spalla: [...VERA, 3.5, SOLDO], cinta: SOLDO[0] }],
+      { balza: ['#2f6c80', VERA[2]], risacca: [GOCCIA, '#ffffff'], stola: ['#2f6c80', SOLDO[0]], spalla: [...VERA, 3.5, SOLDO], cinta: SOLDO[0] },
+      { balza: ['#5c3c64', FINESTRA], stola: [TEGOLA, FINESTRA], spalla: spalla(MURO, 3.5), cinta: FINESTRA, stelle: FINESTRA }],
     vesteBrace: [{ veste: '#c4502c', vesteOmbra: '#7e2c20', vesteLuce: '#ff9a4a', balza: ['#ff9a3c', '#ffe08a'], cinta: '#ffe08a', bracci: '#5a3430' }],
     vesteRosone: [{ veste: '#5c86b8', vesteOmbra: '#3a5684', vesteLuce: '#bfeaf6', vetro: ['#e0607c', '#f4d27a', '#6cb88c', '#a890d0'], cinta: '#fbf4e0', spalla: ['#bfeaf6', '#6aa8c8', '#ffffff', 2.5] }],
     mantoStellato: [{ manto: '#33407c', mantoOmbra: '#212a58', bordoManto: '#f0c45a', orloManto: '#f0c45a', stelle: '#fff0b0', mantoLungo: 0.92, balza: ['#33407c', '#f0c45a'] }],
@@ -91,7 +98,8 @@ module.exports = {
       { nocche: [...NOTTE, true] },
       { nocche: [...TOGA, true] },
       { nocche: [...SERRA, true] },
-      { nocche: [...VERA, true, SOLDO] }],
+      { nocche: [...VERA, true, SOLDO] },
+      { nocche: [...MURO, true, [FINESTRA, TEGOLA, '#ffffff']] }],
     pugniSpecchio: [{ nocche: ['#bfeaf6', '#6aa8c8', '#ffffff', true] }],
     ricci: [{ nocche: ['#4e5468', '#2e3244', '#8a92aa', true, null, '#dfe6f2'] }],
     lastra: [{}, { spalla: ['#7e8494', '#565c6e', '#b9beca', 3] }, { spalla: spalla(ACCIAIO, 3.5), petto: ACCIAIO }, { spalla: spalla(CRIPTA, 3.5), petto: CRIPTA, gemma: '#ffffff' },
@@ -99,7 +107,8 @@ module.exports = {
       { spalla: spalla(NOTTE, 4), petto: NOTTE, gemma: '#ffe08a', bracci: '#4a5cc0' },
       { spalla: spalla(TOGA, 4), petto: TOGA, gemma: CERA, bracci: OTTONE },
       { spalla: spalla(SERRA, 4.5), petto: SERRA, gemma: PETALO, bracci: '#f6ecd8' },
-      { spalla: [...VERA, 4.5, SOLDO], petto: VERA, conci: true, medaglia: SOLDO, bracci: VERA[0] }],
+      { spalla: [...VERA, 4.5, SOLDO], petto: VERA, conci: true, medaglia: SOLDO, bracci: VERA[0] },
+      { spalla: [TEGOLA, '#74283c', '#f08a78', 4.5], petto: MURO, conci: true, gemma: FINESTRA, bracci: MURO[0] }],
     cuoreMarmo: [{ pelle: '#eceaf0', pelleOmbra: '#a8a4b8', veste: '#dcdae4', vesteOmbra: '#9a96ac', vesteLuce: '#ffffff', bracci: '#e4e2ec', venature: '#b4a4c0', petto: ['#eceaf0', '#b4b0c4', '#ffffff'], gemma: '#e0485c' }],
     quadrante: [{ orologio: ['#f0c45a', '#fff6dc', '#4e2a22'], spalla: ['#3a4690', '#262f68', '#f0c45a', 3.5] }],
     mascheraGesso: [{ pelle: '#f6f0e6', pelleOmbra: '#b8ac9c', capelli: '#c03a50', capelliLuce: '#ec7488', viso: ['#ffffff', '#c4bcd0', '#a8283a', true], spalla: ['#a8283a', '#68142a', '#f0c45a', 3.5] }],
@@ -113,7 +122,8 @@ module.exports = {
       { lama: '#8fa4ff', lamaOmbra: '#2a3478', cuore: '#fff6d0', guardia: '#ffe08a', pomo: '#4a5cc0', scia: '#a4b0f4' },
       { lama: '#fbf4e4', lamaOmbra: '#3a3448', cuore: CERA, guardia: OTTONE, pomo: CERA, scia: '#ffb4a8' },
       { lama: '#f0fff0', lamaOmbra: '#3f7a48', cuore: PETALO, guardia: SERRA[0], pomo: PETALO, scia: SERRA[2] },
-      { lama: '#62c4d8', lamaOmbra: VERA[1], cuore: '#eaffff', guardia: SOLDO[1], moneta: SOLDO, pomo: SOLDO[0], gocce: GOCCIA, scia: GOCCIA }],
+      { lama: '#62c4d8', lamaOmbra: VERA[1], cuore: '#eaffff', guardia: SOLDO[1], moneta: SOLDO, pomo: SOLDO[0], gocce: GOCCIA, scia: GOCCIA },
+      { lama: '#fff0b8', lamaOmbra: MURO[0], cuore: '#ffffff', guardia: TEGOLA, pomo: FINESTRA, scia: MURO[2] }],
     gemelleSchegge: [{ lama: '#bfeaf6', lamaOmbra: '#5fa8cc', cuore: '#ffffff', guardia: '#e0607c', pomo: '#a890d0', denti: '#e4fbff', scia: '#bfeaf6' }],
     lancette: [{ lama: '#3a4690', lamaOmbra: '#f0c45a', guardia: '#f0c45a', disco: '#fff6dc', scia: '#ffe08a' }],
     doppioFioretto: [{ lama: '#fff6e8', lamaOmbra: '#c08a4a', guardia: '#c03a50', disco: '#f0c45a', pomo: '#f0c45a', larga: 1, scia: '#ffd0b0' }],
@@ -126,7 +136,8 @@ module.exports = {
       { spalla: spalla(NOTTE, 3.5), petto: NOTTE, gonna: '#2a3478', gemma: '#fff6d0' },
       { spalla: spalla(TOGA, 3.5), petto: TOGA, gonna: '#7c2430', gemma: CERA },
       { spalla: spalla(SERRA, 4), petto: SERRA, gonna: '#f6ecd8', gemma: PETALO },
-      { spalla: [...VERA, 4, SOLDO], petto: VERA, gonna: '#2f6c80', medaglia: SOLDO }],
+      { spalla: [...VERA, 4, SOLDO], petto: VERA, gonna: '#2f6c80', medaglia: SOLDO },
+      { spalla: [TEGOLA, '#74283c', '#f08a78', 4], petto: MURO, gonna: '#5c3c64', gemma: FINESTRA }],
   },
   fuochista: {
     pala: [{}, { filo: FERRO[2] }, { filo: '#ffffff', anello: ORO[0] }, { legno: '#5a5a90', ferro: CRIPTA[0], ferroLuce: CRIPTA[2], filo: '#ffffff', anello: ACCIAIO[2], scia: '#bccaff' },
@@ -134,7 +145,8 @@ module.exports = {
       { legno: '#33407c', ferro: '#4a5cc0', ferroLuce: '#c8d0ff', filo: '#ffe08a', anello: '#ffe08a', scia: '#a4b0f4' },
       { legno: '#3a3448', ferro: '#5a5470', ferroLuce: '#fbf4e4', filo: CERA, anello: OTTONE, scia: '#ffb4a8' },
       { legno: '#6a4a34', ferro: SERRA[0], ferroLuce: SERRA[2], filo: '#f0fff0', anello: PETALO, scia: SERRA[2] },
-      { legno: '#3c6a7a', ferro: VERA[0], ferroLuce: VERA[2], filo: '#eaffff', anello: SOLDO[0], moneta: SOLDO, gocce: GOCCIA, scia: GOCCIA }],
+      { legno: '#3c6a7a', ferro: VERA[0], ferroLuce: VERA[2], filo: '#eaffff', anello: SOLDO[0], moneta: SOLDO, gocce: GOCCIA, scia: GOCCIA },
+      { legno: '#5c3c64', ferro: TEGOLA, ferroLuce: '#f08a78', filo: FINESTRA, anello: FINESTRA, scia: MURO[2] }],
     palaCristallo: [{ legno: '#a890d0', ferro: '#8fd0e8', ferroLuce: '#ffffff', filo: '#e4fbff', anello: '#e0607c', scia: '#bfeaf6' }],
     palaCometa: [{ legno: '#c08a34', ferro: '#3a4690', ferroLuce: '#a4b0f4', filo: '#ffe08a', anello: '#ffe08a', scia: '#a4b0f4' }],
     lanternaMagica: [{ legno: '#6c1830', ferro: '#3a2a30', ferroLuce: '#fff0a8', filo: '#ffe08a', anello: '#f0c45a', scia: '#fff0a8' }],
@@ -147,7 +159,8 @@ module.exports = {
       { grembiule: ['#33407c', '#ffe08a'], borchie: '#ffe08a', spalla: spalla(NOTTE, 4) },
       { grembiule: ['#3a3448', '#fbf4e4'], borchie: OTTONE, spalla: spalla(TOGA, 4) },
       { grembiule: ['#3f7a48', SERRA[2]], borchie: PETALO, spalla: spalla(SERRA, 4) },
-      { grembiule: ['#2f6c80', VERA[2]], borchie: SOLDO[0], medaglia: SOLDO, spalla: [...VERA, 4, SOLDO] }],
+      { grembiule: ['#2f6c80', VERA[2]], borchie: SOLDO[0], medaglia: SOLDO, spalla: [...VERA, 4, SOLDO] },
+      { grembiule: ['#5c3c64', FINESTRA], borchie: FINESTRA, spalla: [TEGOLA, '#74283c', '#f08a78', 4] }],
   },
   assassino: {
     stiletti: [{}, { guardia: ACCIAIO[2] }, { guardia: ORO[0], pomo: '#a83a44' }, { lama: CRIPTA[2], lamaOmbra: CRIPTA[1], guardia: ACCIAIO[0], scia: '#bccaff' }, { lama: '#ffc27a', lamaOmbra: '#c2481f', guardia: '#8c4624', scia: '#ff9a4a' },
@@ -155,7 +168,8 @@ module.exports = {
       { lama: '#c8d0ff', lamaOmbra: '#4a5cc0', guardia: '#ffe08a', pomo: '#4a5cc0', scia: '#a4b0f4' },
       { lama: '#fbf4e4', lamaOmbra: CERA, guardia: OTTONE, pomo: '#3a3448', scia: '#ffb4a8' },
       { lama: '#f0fff0', lamaOmbra: SERRA[0], guardia: PETALO, pomo: SERRA[1], scia: SERRA[2] },
-      { lama: '#a4eef6', lamaOmbra: VERA[0], guardia: SOLDO[0], pomo: SOLDO[0], gocce: GOCCIA, scia: GOCCIA }],
+      { lama: '#a4eef6', lamaOmbra: VERA[0], guardia: SOLDO[0], pomo: SOLDO[0], gocce: GOCCIA, scia: GOCCIA },
+      { lama: '#fff0b8', lamaOmbra: MURO[0], guardia: TEGOLA, pomo: FINESTRA, scia: MURO[2] }],
     mezzanotte: [{ lama: '#4a56b0', lamaOmbra: '#f0c45a', cuore: '#dfe6ff', guardia: '#f0c45a', pomo: '#f0c45a', scia: '#a4b0f4' }],
     ultimaBattuta: [{ lama: '#2a2034', lamaOmbra: '#c03a50', cuore: '#ffb0b8', guardia: '#fbf0dc', pomo: '#c03a50', scia: '#ff8a94' }],
     pennaVerdetto: [{ lama: '#ffffff', lamaOmbra: '#a8a0b0', cuore: '#6a6480', denti: '#fbf4e4', guardia: '#3a3448', pomo: '#5a4ac0', scia: '#c4bce8' }],
@@ -167,6 +181,7 @@ module.exports = {
       { manto: '#3a2c6c', mantoOmbra: '#221844', bordoManto: '#ffe08a', orloManto: '#8fa4ff', stelle: '#ffffff', spalla: spalla(NOTTE, 3) },
       { manto: '#2e2a3a', mantoOmbra: '#1a1722', bordoManto: '#fbf4e4', orloManto: CERA, spalla: spalla(TOGA, 3) },
       { manto: '#24482f', mantoOmbra: '#142a20', bordoManto: SERRA[2], orloManto: PETALO, spalla: spalla(SERRA, 3.5) },
-      { manto: '#1f4a5a', mantoOmbra: '#122c38', bordoManto: SOLDO[0], risacca: [GOCCIA, '#ffffff'], stelle: SOLDO[0], spalla: [...VERA, 3.5, SOLDO] }],
+      { manto: '#1f4a5a', mantoOmbra: '#122c38', bordoManto: SOLDO[0], risacca: [GOCCIA, '#ffffff'], stelle: SOLDO[0], spalla: [...VERA, 3.5, SOLDO] },
+      { manto: '#432c58', mantoOmbra: '#241834', bordoManto: FINESTRA, orloManto: TEGOLA, stelle: FINESTRA, spalla: [TEGOLA, '#74283c', '#f08a78', 3.5] }],
   },
 };
