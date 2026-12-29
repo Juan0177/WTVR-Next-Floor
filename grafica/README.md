@@ -119,11 +119,28 @@ Le altre mosse stanno in `mosse.js` e restano nella stanza:
 
 ## Gli stati e la legenda
 
-Sotto ai nemici ogni stato è un'icona con il suo numero: turni che restano, quanti ce ne sono, danni. Quelli dei personaggi stanno sopra di loro, in strisce larghe al massimo `strisciaStati`. Le stesse icone sono nella legenda, in alto a sinistra, che spiega solo quelle in scena in quel momento, insieme a ciò che si vede altrove: lo scudo sulle barre, le leggi, il pubblico, le carte coperte (`Stati.scena`). Il pulsante la apre e la chiude, e la scelta resta nel browser. Se le voci sono troppe ci sono più pagine: a destra c'è una colonna con il numero, e un tocco lì o sul foglio passa alla prossima. L e il tasto View del controller la aprono, passano le pagine e la chiudono.
+Sotto a ogni nemico c'è una riga sola di icone, larga al massimo `largaStati` (`scontro/targhe.js`): prima quelle che cambiano, poi i tratti fissi (`FISSI` in `stati.js`), e se non ci stanno tutte un "+7". Accanto all'icona c'è il suo numero: turni che restano, quanti ce ne sono, danni. Quelle dei personaggi stanno sopra di loro, in strisce larghe al massimo `strisciaStati`.
 
-- Chi ha addosso che cosa lo dice `stati.js`; icone e colori sono in `stati`, dentro `aspetto.js`, nomi e spiegazioni in `legenda`, dentro `testi.js`. Uno stato nuovo vuole una voce in tutti e tre: una prova gioca delle run in ogni zona e dice se le regole mettono addosso a qualcuno qualcosa che qui manca.
+L'elenco completo di uno solo si apre toccandolo, o tenendoci sopra il mouse un attimo, in scena o sulla barra dei turni: è il foglio della legenda, che in quel momento parla solo di lui. Senza nessuno scelto la legenda spiega tutte le icone in scena, insieme a ciò che si vede altrove: lo scudo sulle barre, le leggi, il pubblico, le carte coperte (`Stati.scena`). Il pulsante la apre e la chiude, e la scelta resta nel browser. Se le voci sono troppe ci sono più pagine: a destra c'è una colonna con il numero, e un tocco lì o sul foglio passa alla prossima. L e il tasto View del controller la aprono, passano le pagine e la chiudono.
+
+- Chi ha addosso che cosa lo dice `stati.js`; icone e colori sono in `stati`, dentro `aspetto.js`, nomi e spiegazioni in `legenda`, dentro `testi.js`. Uno stato nuovo vuole una voce in tutti e tre: una prova gioca delle run in ogni zona e dice se le regole mettono addosso a qualcuno qualcosa che qui manca. Se non cambia mai durante lo scontro va anche in `FISSI`.
 - Le spiegazioni devono stare quasi tutte su una riga: `node --test prove/legenda.js` dice quali no, e se manca qualcosa.
 - Il foglio della legenda e il suo pulsante sono in `formati`. In orizzontale finisce prima delle icone dei personaggi, e le intenzioni dei nemici si scansano. In verticale, dove sopra ai nemici non c'è posto, copre il messaggio e le schede dei personaggi: lì parte chiusa. Altrove sta dove compare il richiamo delle ulti: finché c'è quello, il foglio si toglie.
+
+## L'interfaccia dello scontro
+
+`pannello.js` tiene le zone che si toccano e l'ordine in cui si disegna; ogni pezzo ha il suo file in `scontro/`, e in cima a ognuno c'è scritto come si allarga. Una zona nuova aggiunge ciò che le serve dal suo file, senza toccare questi:
+
+| Per aggiungere | Dove |
+| --- | --- |
+| Una targa sotto alla barra dei turni, come la moneta del Pozzo | una voce in `ETICHETTE` (`etichette.js`): posto, tocco e controller vengono da soli |
+| Un pulsante in alto | una voce in `TASTI_SCONTRO` (`testata.js`) |
+| Un segno accanto al nome di un personaggio | una funzione in `SEGNI_SCHEDA` (`squadra.js`) |
+| Una mossa di un nemico da mostrare in un altro modo | `righeIntento` e `COMUNI` (`intenzioni.js`); più intenzioni per lo stesso nemico: `partita.intenti` |
+
+- I posti di schede, ulti, punti e mosse li calcola `postiScontro` (`posti.js`) con qualsiasi squadra, da due a sei: `formati` dà solo lo spazio.
+- C'è sempre un nemico indicato, con gli angoli dorati: l'ultimo colpito o quello a cui resta meno vita (`indicato` in `partita.js`). Scegliere di nuovo la stessa mossa lo colpisce; mouse e frecce cambiano chi è.
+- Nel messaggio la descrizione di una mossa non si taglia mai: una prova le controlla tutte nelle due lingue, alla misura più piccola.
 
 ## La pausa
 
@@ -235,7 +252,8 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `luci.js` | La mappa delle luci a gradini |
 | `stanza.js` | Sfondo, personaggi, animazioni, effetti |
 | `mattoni.js` | Scritte, riquadri, icone e barre, usati da pannello e schermate |
-| `pannello.js` | Interfaccia dello scontro: vita, turni, intenzioni, punti, energia |
+| `pannello.js` | Interfaccia dello scontro: le zone che si toccano e l'ordine in cui si disegna |
+| `scontro/` | I suoi pezzi, aggiunti a `Pannello`: `posti`, `turni`, `testata`, `etichette`, `squadra`, `comandi`, `intenzioni`, `targhe` |
 | `schermate.js` | Pulsanti del titolo, menu, negozio, skill tree, buff e le altre pagine |
 | `scheda.js` | La scheda di un personaggio: statistiche, gear e abilità |
 | `brani.js` | Le note di ogni brano, gli strumenti e dove va ogni brano |
