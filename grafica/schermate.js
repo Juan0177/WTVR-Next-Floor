@@ -1,4 +1,4 @@
-/* SCHERMATE: menu, negozio, skill tree, buff, riposo e riepilogo. La scheda dei personaggi è in scheda.js.
+/* SCHERMATE: menu, skill tree, buff, riposo e riepilogo. La scheda dei personaggi è in scheda.js, il negozio in negozio.js.
    Una scena sopra alla stanza e al borgo. Ogni schermata descrive il suo contenuto dall'alto in basso; qui si pensa
    a disporlo nei due formati, a farlo scorrere e a capire che cosa si è toccato. */
 class Foglio extends Mattoni {
@@ -194,7 +194,7 @@ class Schermate extends Phaser.Scene {
       this.zooma(Math.exp(-Math.max(-150, Math.min(150, quanto)) * 0.0015), p);
     });
     this.input.keyboard?.on('keydown-ESC', e => { if (!this.indietro && !this.spiegazione.aperta || this.tasto === e) return; this.tasto = e; this.spiegazione.aperta ? this.spiegazione.chiudi() : this.indietro(); });
-    this.input.keyboard?.on('keydown', e => { this.tastoTitolo(e); this.tastoTorre(e); this.tastoTomba(e); this.tastoTab(e); this.tastoZoom(e); });
+    this.input.keyboard?.on('keydown', e => { this.tastoTitolo(e); this.tastoTorre(e); this.tastoTomba(e); this.tastoTab(e); this.tastoZoom(e); this.tastoNegozio(e); });
   }
   // Sul titolo si sceglie anche con le frecce e Invio
   indica(i) { if (i !== undefined && i !== this.voce) { this.voce = i; this.rifai(); } }
@@ -513,28 +513,6 @@ class Schermate extends Phaser.Scene {
   }
   altoTab() { const F = this.partita.stanza.formato, { tab } = ASPETTO.albero; return F.alto > F.largo ? tab.verticale : tab.orizzontale; }
 
-  negozio(f, p) {
-    const pr = p.progressi, C = ASPETTO.colori;
-    const inVendita = eroe => R.inNegozio(pr, eroe);
-    this.paginaTab(this.v('negozio'), { segno: C.oro, pronta: eroe => inVendita(eroe).some(id => R.prossimoLivello(pr, id)?.prezzo <= pr.oro) }, eroe => {
-      f.colonne(inVendita(eroe).map(id => () => {
-        const g = D.gear[id], livello = pr.gear[id], massimo = R.livelloMassimo(pr, id), prossimo = R.prossimoLivello(pr, id), nuovo = R.livelloInVendita(pr, id), manca = prossimo ? prossimo.prezzo - pr.oro : 0, righe = [];
-        if (massimo > 1) righe.push(this.v('livello', { livello, massimo }));
-        if (livello || g.iniziale) righe.push(this.v('ora', { effetti: this.effetti(id, livello) }));
-        if (prossimo) righe.push(g.iniziale || livello ? this.v('prossimo', { effetti: this.effetti(id, nuovo) }) : this.effetti(id, nuovo), { testo: this.anteprimaGear(id, nuovo), colore: C.testo });
-        if (prossimo?.sconto) righe.push({ testo: this.v('scontato', { percento: Math.round(prossimo.sconto * 100) }), colore: C.bene });
-        if (!g.iniziale) righe.push(p.t('grafica.scheda.daMettere', { base: p.t('gear.' + R.gearIniziale(eroe, g.slot)) }));
-        f.carta({ titolo: `${p.t('gear.' + id)} (${p.t('slot.' + g.slot)})`, righe, spenta: manca > 0, fatta: !prossimo,
-          stato: !prossimo ? this.v(massimo > 1 ? 'preso' : 'posseduto') : manca > 0 ? this.v('manca', { prezzo: prossimo.prezzo, manca }) : this.v('compra', prossimo),
-          azione: () => { if (R.compra(pr, id)) { Effetti.fai('compra'); p.salva(); this.rifai(); } } });
-      }), 190);
-      const presi = R.uniciPresi(pr);
-      if (!DATI.gilda.personaggi[eroe]) for (const id of R.regioniAperte(pr)) {   // i pezzi unici sono tutti per la squadra della storia
-        const suoi = R.uniciDi(id);
-        f.paragrafo(this.v('unici', { capo: p.t(`regioni.${id}.capo`), numero: suoi.length, trovati: suoi.filter(x => presi.includes(x)).length }));
-      }
-    });
-  }
   fabbro(f, p) {
     const pr = p.progressi, C = ASPETTO.colori, massimo = D.forgia.livelli.length;
     this.paginaTab(this.v('fabbro'), { segno: C.oro, pronta: eroe => R.prossimaTempra(pr, eroe)?.prezzo <= pr.oro || !R.bloccoSovratempra(pr, eroe) || (eroe === D.forgia.votiva.per && !R.bloccoVotiva(pr)) }, eroe => {
@@ -632,15 +610,6 @@ class Schermate extends Phaser.Scene {
       if (R.provaAperta(pr) || pr.tratti.length) f.fila([R.provaAperta(pr) && !R.inCorso(p.stato) && { testo: p.tProva('prossima', {}, pr.prove + 1), icona: 'stella', vivo: true, azione: () => { this.tombaScelta = R.PROVA; this.vai('tomba'); } }, pr.tratti.length && { testo: t('rimborsa', { lacrime: R.valoreTratti(pr) }), azione: () => { R.rimborsaTratti(pr); p.salva(); this.rifai(); } }]);
     });
   }
-  // Il risultato vero su chi lo indossa, con tutto il resto addosso
-  anteprimaGear(id, livello) {
-    const pr = this.partita.progressi, eroe = D.gear[id].per, dopo = JSON.parse(JSON.stringify(pr));
-    dopo.gear[id] = livello;
-    R.equipaggia(dopo, id);
-    const [a, b] = [pr, dopo].map(x => R.statistiche(x, eroe));
-    return this.v('risultato', { chi: this.partita.nomeEroe(eroe), prima: this.v('breve', a), dopo: this.v('breve', b) });
-  }
-
   // Una tab per personaggio più quella delle skill combinate. Le tab, la spiegazione del nodo scelto e il rimborso restano fermi; l'albero scorre solo dove non ci sta.
   // In verticale la spiegazione sta sotto all'albero, in orizzontale a destra
   albero(f, p) {

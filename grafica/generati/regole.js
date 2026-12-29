@@ -106,7 +106,7 @@ const DATI = {
     // Chi è in posa contrattacca la prima mossa che gli fa danno, con "molt" x attacco (o con "contro" del nemico). Chi l'ha usata si difende con la barra della parata:
     // sul verde niente, sul giallo "blocco" del colpo, che non fa mai cadere, sul rosso tutto. Al nemico non torna niente.
     // barra: ciò che cambia rispetto a quella con cui para l'Assassino: il segno va in media alla stessa velocità, ma accelera e frena molto di più e più spesso, e il giallo è più stretto
-    contrattacco: { molt: 2, blocco: 0.25, barra: { onda: 0.7, ritmo: [0.8, 1.3], bordo: 0.08, auto: { perfetta: 0.2, blocco: 0.6 } } },
+    contrattacco: { molt: 2, blocco: 0.25, barra: { onda: 0.7, ritmo: [0.8, 1.3], bordo: 0.08, auto: { perfetta: 0.15, blocco: 0.5 } } },
     // Carte coperte: chi ha "carte" gira e mescola le mosse di chi è di turno, e nasconde la vita del party. auto: quante volte Auto segue con gli occhi la carta giusta
     carteCoperte: { auto: 0.75 },
     // ovazione: al massimo il party riceve punti ed energia, poi il favore torna a "resta"
