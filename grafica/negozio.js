@@ -1,12 +1,13 @@
 /* NEGOZIO: il gear di un personaggio, le armi da una parte e le armature dall'altra. Ogni pezzo è una casella uguale alle altre: disegno, nome, livello e prezzo.
-   Tutto il resto si legge solo di quello scelto, in un riquadro fermo: di lato in orizzontale, in basso in verticale. Da lì si compra e si indossa. Misure in ASPETTO.negozio. */
+   Tutto il resto si legge solo di quello scelto, in un riquadro fermo: di lato in orizzontale, in basso in verticale. Da lì si compra e si indossa.
+   In fondo i pezzi dei boss non ancora trovati: solo la sagoma grigia, e chi li ha. Misure in ASPETTO.negozio. */
 Object.assign(Schermate.prototype, {
   negozio(f, p) {
     const pr = p.progressi, C = ASPETTO.colori, F = p.stanza.formato, c = this.cornice, verticale = F.alto > F.largo, { sotto } = ASPETTO.negozio, cima = 41 + this.altoTab(), lato = ASPETTO.negozio.lato(F.largo);
     const conviene = id => R.prossimoLivello(pr, id)?.prezzo <= pr.oro;
     this.paginaTab(this.v('negozio'), { segno: C.oro, pronta: eroe => R.inNegozio(pr, eroe).some(conviene) }, eroe => {
       const pezzi = R.inNegozio(pr, eroe), addosso = id => Object.values(pr.equip[eroe]).includes(id);
-      if (!pezzi.includes(this.pezzo)) this.pezzo = pezzi.find(id => conviene(id) && addosso(id)) || pezzi.find(conviene) || pezzi[0];
+      if (!pezzi.includes(this.pezzo) && !this.daTrovare(eroe).includes(this.pezzo)) this.pezzo = pezzi.find(id => conviene(id) && addosso(id)) || pezzi.find(conviene) || pezzi[0];
       if (!verticale) f.largo = F.largo - lato - 16;
       for (const slot of ['arma', 'armatura']) {
         const suoi = pezzi.filter(id => D.gear[id].slot === slot);
@@ -18,7 +19,7 @@ Object.assign(Schermate.prototype, {
       const q = verticale ? { x: 0, y: F.alto - sotto, l: F.largo, a: sotto } : { x: F.largo - lato, y: cima, l: lato, a: F.alto - cima };
       c.fondo.fillStyle(C.spento); c.fondo.fillRect(q.x, q.y, q.l, q.a);
       c.fondo.fillStyle(C.bordo); c.fondo.fillRect(q.x, q.y, verticale ? q.l : 1, verticale ? 1 : q.a);
-      this.dettaglio(c, this.pezzo, { x: q.x + 8, y: q.y + 8, l: q.l - 16, a: q.a - 14 }, verticale);
+      this[this.nonTrovato(this.pezzo) ? 'dettaglioIgnoto' : 'dettaglio'](c, this.pezzo, { x: q.x + 8, y: q.y + 8, l: q.l - 16, a: q.a - 14 }, verticale);
     }, verticale ? { x: 0, y: cima, l: F.largo, a: F.alto - cima - sotto } : { x: 0, y: cima, l: F.largo - lato, a: F.alto - cima });
   },
   b(chiave, valori) { return this.partita.t('grafica.bottega.' + chiave, valori); },
@@ -46,19 +47,34 @@ Object.assign(Schermate.prototype, {
     f.tocchi.push({ x, y, l, a: alta, azione: apri, primo: scelta, sopra: apri, conferma: conviene && (() => this.compraPezzo(id)) });   // con il controller basta passarci sopra per leggerlo
   },
   // Il pezzo com'è al suo livello. Chi non ha il gear disegnato addosso mostra la sua icona
-  disegnoPezzo(f, id, x, y) {
+  disegnoPezzo(f, id, x, y, scala = 1) {
     const { per, slot } = D.gear[id], [vl, va] = ASPETTO.negozio.vetrina, foglio = Vestiti.pezzo(ASPETTO.gear[per]?.[slot] || {}, id, this.partita.progressi.gear[id]), figura = foglio && Vestiti.vetrina(this.textures, foglio, ASPETTO.unita[per], slot, vl, va);
-    if (figura) return f.pezzi.add(this.add.image(x, y, figura).setOrigin(0));
-    f.icona(x + Math.floor((vl - 26) / 2), y + Math.floor((va - 26) / 2), slot === 'arma' ? aspettoDi(per).icona || aspettoDi(per).modo : 'corazza', 2);
+    if (figura) { const o = this.add.image(x, y, figura).setOrigin(0).setScale(scala); f.pezzi.add(o); return o; }
+    return f.icona(x + Math.floor((vl - 26) / 2), y + Math.floor((va - 26) / 2), slot === 'arma' ? aspettoDi(per).icona || aspettoDi(per).modo : 'corazza', 2);
   },
-  // I pezzi dei boss non si comprano: quanti ne ha trovati, e chi ne ha ancora
+  // I pezzi dei boss non si comprano: quanti ne ha trovati, e quelli che mancano, solo delle zone già aperte
+  uniciAperti(eroe) { return R.regioniAperte(this.partita.progressi).flatMap(R.uniciDi).filter(id => D.gear[id].per === eroe); },
+  nonTrovato(id) { return !!D.gear[id].unico && !this.partita.progressi.gear[id]; },
+  daTrovare(eroe) { return this.uniciAperti(eroe).filter(id => this.nonTrovato(id)); },
+  chiLoHa(id) { return this.partita.t(`regioni.${D.gear[id].unico}.capo`); },
   pezziUnici(f, eroe) {
-    const { partita: p } = this, pr = p.progressi, suoi = R.regioniAperte(pr).flatMap(regione => R.uniciDi(regione).filter(id => D.gear[id].per === eroe).map(id => ({ id, regione })));
+    const suoi = this.uniciAperti(eroe), mancano = this.daTrovare(eroe);
     if (!suoi.length) return;
-    const mancano = suoi.filter(u => !pr.gear[u.id]), capi = [...new Set(mancano.map(u => p.t(`regioni.${u.regione}.capo`)))];
     this.sezione(f, this.b('unici'), `${suoi.length - mancano.length}/${suoi.length}`);
-    f.paragrafo(capi.length ? this.b('uniciDa', { capi: capi.join(', ') }) : this.b('uniciTutti'));
+    if (mancano.length) this.scaffale(f, mancano, id => this.casellaIgnota(f, id)); else f.paragrafo(this.b('uniciTutti'));
   },
+  // Come il sesto della gilda finché non lo si trova: la sagoma e tre punti di domanda. Sotto, il boss che ce l'ha
+  casellaIgnota(f, id) {
+    const C = ASPETTO.colori, { casella: { alta }, vetrina: [vl, va] } = ASPETTO.negozio, { x, y, largo: l } = f, scelta = id === this.pezzo, X = x + vl + 12;
+    f.scheda(x, y, l, alta, C.spento, scelta ? C.bordoVivo : C.bordo, f.fondo, scelta ? 2 : 1);
+    f.scheda(x + 5, y + Math.floor((alta - va - 2) / 2), vl + 2, va + 2, C.fondo, C.bordo);
+    this.sagomaPezzo(f, id, x + 6, y + Math.floor((alta - va) / 2));
+    f.testo(X, y + 7, '???', C.tenue);
+    f.aCapo(this.chiLoHa(id), x + l - 7 - X).slice(0, 2).forEach((r, i) => f.testo(X, y + 21 + i * 13, r, C.tenue));
+    const apri = () => { this.pezzo = id; this.rifai(); };
+    f.tocchi.push({ x, y, l, a: alta, azione: apri, primo: scelta, sopra: apri });
+  },
+  sagomaPezzo(f, id, x, y, scala = 1) { this.disegnoPezzo(f, id, x, y, scala).setTint(ASPETTO.negozio.grigio).setTintMode(Phaser.TintModes?.FILL); },
 
   // --- Il pezzo scelto ----------------------------------------------------
   // Che cosa cambia con il livello che si compra, o indossandolo se è già completo. Il confronto è con ciò che ha addosso adesso
@@ -112,6 +128,14 @@ Object.assign(Schermate.prototype, {
       c.testo(dopo, Y, r.dopo, r.sale ? C.bene : C.male);
     });
   },
+  // Un pezzo non ancora trovato: la sagoma più grande, e da chi può arrivare
+  dettaglioIgnoto(c, id, { x, y, l }) {
+    const { partita: p } = this, C = ASPETTO.colori, { slot, unico } = D.gear[id], { vetrina: [vl, va], palco: [h] } = ASPETTO.negozio, largo = Math.floor(l * 0.4), alto = Math.max(h, va * 2 + 12), X = x + largo + 8;
+    c.scheda(x, y, largo, alto, C.fondo, C.bordo);
+    this.sagomaPezzo(c, id, x + Math.floor(largo / 2) - vl, y + Math.floor(alto / 2) - va, 2);
+    [['???', C.oro], [p.t('slot.' + slot), C.tenue], [this.b('nonTrovato'), C.tenue]].forEach(([t, colore], i) => c.testo(X, y + 2 + i * 14, t, colore));
+    c.aCapo(this.b('uniciDa', { capo: this.chiLoHa(id), regione: p.nomeRegione(unico) }), l).forEach((r, i) => c.testo(x, y + alto + 8 + i * 14, r, C.testo));
+  },
   // Il personaggio con addosso quel pezzo, e il resto com'è
   indossoProva(c, id, livello, x, y, l, a) {
     const pr = this.partita.progressi, C = ASPETTO.colori, { per, slot } = D.gear[id], u = aspettoDi(per), equip = { ...pr.equip[per], [slot]: id }, gear = { ...pr.gear, [id]: livello }, { terra, piedi } = ASPETTO.negozio;
@@ -133,7 +157,7 @@ Object.assign(Schermate.prototype, {
   // Su e giù passano al pezzo prima o dopo, e l'elenco lo segue
   tastoNegozio(e) {
     if (this.luogo !== 'negozio' || this.spiegazione.aperta || this.tasto === e || e.ctrlKey || e.metaKey || e.altKey) return;
-    const passo = { ArrowUp: -1, w: -1, W: -1, ArrowDown: 1, s: 1, S: 1 }[e.key], pezzi = ['arma', 'armatura'].flatMap(slot => R.inNegozio(this.partita.progressi, this.ramo).filter(id => D.gear[id].slot === slot)), id = passo && pezzi[pezzi.indexOf(this.pezzo) + passo];
+    const passo = { ArrowUp: -1, w: -1, W: -1, ArrowDown: 1, s: 1, S: 1 }[e.key], pezzi = [...['arma', 'armatura'].flatMap(slot => R.inNegozio(this.partita.progressi, this.ramo).filter(id => D.gear[id].slot === slot)), ...this.daTrovare(this.ramo)], id = passo && pezzi[pezzi.indexOf(this.pezzo) + passo];
     if (!id) return;
     this.tasto = e;
     this.pezzo = id;

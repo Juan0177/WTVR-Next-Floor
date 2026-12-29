@@ -1,13 +1,13 @@
 // Il negozio: armi e armature in caselle uguali, i dettagli solo del pezzo scelto, tutto dentro al suo riquadro: node --test prove/negozio.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { ASPETTO, DATI, TESTI, R, schermata, dentro } = require('./schermata'), D = R.dati, TUTTI = Object.keys(D.personaggi), REGIONI = Object.keys(DATI.regioni);
-// quante: regioni finite; livello(massimo): a che livello è ogni pezzo che si può avere
-function progressi(quante, livello, oro) {
+// quante: regioni finite; livello(massimo): a che livello è ogni pezzo che si può avere; trovati: se i boss battuti hanno già lasciato i loro
+function progressi(quante, livello, oro, trovati = true) {
   const p = R.nuoviProgressi();
   p.reclute = TUTTI.filter(id => DATI.personaggi[id]?.arrivo);
   REGIONI.slice(0, quante).forEach(r => { p.completate[r] = 1; });
   if (quante === REGIONI.length) { Object.assign(p, { quest: 3, oro: 1e9 }); R.costruisciGilda(p); for (const id of Object.keys(DATI.gilda.personaggi)) R.arruola(p, id); }
-  for (const [id, g] of Object.entries(D.gear)) if (id in p.gear && (!g.unico || p.completate[g.unico])) p.gear[id] = Math.max(g.unico ? 1 : 0, livello(R.livelloMassimo(p, id)));
+  for (const [id, g] of Object.entries(D.gear)) if (id in p.gear && (!g.unico || (trovati && p.completate[g.unico]))) p.gear[id] = Math.max(g.unico ? 1 : 0, livello(R.livelloMassimo(p, id)));
   p.oro = oro;
   return p;
 }
@@ -18,14 +18,16 @@ function apri(lingua, largo, alto, pr, ramo, pezzo) {
   S.rifai();
   return S;
 }
-const nome = (S, id) => S.partita.t('gear.' + id), CASI = [['inizio', 1, () => 0, 30], ['a metà', 5, m => m - 1, 200], ['alla fine, senza oro', REGIONI.length, m => Math.max(0, m - 1), 0], ['tutto preso', REGIONI.length, m => m, 1e6]];
+// I pezzi dei boss non ancora trovati, delle zone in cui si può già entrare
+const ignoti = (pr, ramo) => R.regioniAperte(pr).flatMap(R.uniciDi).filter(id => D.gear[id].per === ramo && !pr.gear[id]);
+const nome = (S, id) => S.partita.t('gear.' + id), CASI = [['inizio', 1, () => 0, 30], ['a metà', 5, m => m - 1, 200], ['alla fine, senza oro', REGIONI.length, m => Math.max(0, m - 1), 0], ['tutto preso', REGIONI.length, m => m, 1e6], ['nessun pezzo unico', REGIONI.length, m => m, 1e6, false]];
 
 for (const [largo, alto] of [[640, 360], [851, 424], [1276, 636], [360, 640], [412, 747], [541, 981]]) for (const lingua of Object.keys(TESTI)) for (const [caso, ...come] of CASI) test(`${largo}x${alto} ${lingua}, ${caso}`, () => {
   const pr = progressi(...come), { alta } = ASPETTO.negozio.casella;
-  for (const ramo of TUTTI.filter(id => R.disponibile(pr, id))) for (const pezzo of R.inNegozio(pr, ramo)) {
+  for (const ramo of TUTTI.filter(id => R.disponibile(pr, id))) for (const pezzo of [...R.inNegozio(pr, ramo), ...ignoti(pr, ramo)]) {
     const S = apri(lingua, largo, alto, structuredClone(pr), ramo, pezzo), { corpo: f, cornice: c, taglio } = S, chi = `${ramo} ${pezzo}`;
     const caselle = f.tocchi.filter(t => t.a === alta);
-    assert.equal(caselle.length, R.inNegozio(pr, ramo).length, chi);
+    assert.equal(caselle.length, R.inNegozio(pr, ramo).length + ignoti(pr, ramo).length, chi);
     assert.equal(new Set(caselle.map(t => t.l)).size, 1, 'larghe uguali');
     const spazio = largo > alto ? largo - ASPETTO.negozio.lato(largo) : largo;
     for (const q of f.scritte) {
@@ -80,8 +82,24 @@ test('senza oro non si compra, e non si indossa ciò che non si ha', () => {
   S.compraPezzo('spadone'); S.indossaPezzo('spadone');
   assert.equal(JSON.stringify(pr), prima);
 });
+test('un pezzo non trovato è una sagoma con ???: si legge solo chi può lasciarlo, e non si compra né si indossa', () => {
+  const pr = progressi(3, m => m, 1e6), [id] = ignoti(pr, 'lui'), S = apri('it', 1276, 636, pr, 'lui', id), prima = JSON.stringify(S.partita.progressi), scritte = [...S.corpo.scritte, ...S.cornice.scritte].map(t => t.t);
+  assert.equal(D.gear[id].unico, REGIONI[3], 'la zona appena aperta');
+  assert.ok(!scritte.join(' ').includes(nome(S, id)), 'il nome resta nascosto');
+  assert.equal(scritte.filter(t => t === '???').length, 1 + ignoti(pr, 'lui').length);
+  assert.ok(scritte.join(' ').includes(S.partita.t(`regioni.${REGIONI[3]}.capo`)));
+  assert.ok(!S.cornice.tocchi.some(t => ['sblocca', 'indossa'].includes(t.tasto)));
+  S.compraPezzo(id); S.indossaPezzo(id);
+  assert.equal(JSON.stringify(S.partita.progressi), prima);
+  S.partita.progressi.gear[id] = 1; S.rifai();
+  assert.ok([...S.corpo.scritte, ...S.cornice.scritte].map(t => t.t).join(' ').includes(nome(S, id)), 'trovato, si legge');
+});
+test('le zone ancora chiuse non mostrano i loro pezzi', () => {
+  const pr = progressi(0, () => 0, 0);
+  for (const id of apri('it', 640, 360, pr, 'lui').daTrovare('lui')) assert.equal(D.gear[id].unico, REGIONI[0]);
+});
 test('su e giù passano da un pezzo all\'altro, armature comprese, e il pezzo scelto resta in vista', () => {
-  const S = apri('it', 640, 360, progressi(REGIONI.length, m => m, 0), 'lui', 'spada'), visti = new Set([S.pezzo]);
+  const S = apri('it', 640, 360, progressi(REGIONI.length, m => m, 0, false), 'lui', 'spada'), visti = new Set([S.pezzo]);
   S.taglio.height = 287;
   for (let i = 0; i < 30; i++) {
     S.tastoNegozio({ key: 'ArrowDown' });
@@ -89,7 +107,7 @@ test('su e giù passano da un pezzo all\'altro, armature comprese, e il pezzo sc
     const t = S.corpo.tocchi.find(t => t.primo);
     assert.ok(t.y >= S.scorre && t.y + t.a <= S.scorre + 287, S.pezzo);
   }
-  assert.deepEqual([...visti].sort(), R.inNegozio(S.partita.progressi, 'lui').sort());
+  assert.deepEqual([...visti].sort(), [...R.inNegozio(S.partita.progressi, 'lui'), ...ignoti(S.partita.progressi, 'lui')].sort());
   for (let i = 0; i < 30; i++) S.tastoNegozio({ key: 'ArrowUp' });
   assert.equal(S.pezzo, 'spada');
 });
