@@ -310,6 +310,7 @@ class Schermate extends Phaser.Scene {
     this.scorre = 0;
     this.regoleAperte = false;                // davanti alla torre: se si legge tutto quello che c'è da sapere della zona
     this.rifai();
+    this.partita.consigliaPagina?.(luogo, this.spiegazione);
   }
   chiudi() { this.luogo = null; this.rifai(); }
   // Ridisegna la schermata aperta senza perdere la posizione: dopo un acquisto, un cambio di lingua o di formato
@@ -444,10 +445,12 @@ class Schermate extends Phaser.Scene {
       this.rigaDrive(f, p);
       f.fila([{ testo: TESTI[p.lingua].sigla, azione: () => p.cambiaLingua() },
         document.fullscreenEnabled && { testo: p.t('grafica.schermoIntero'), icona: 'schermo', azione: schermoIntero },
+        this.tastoConsigli(p),
         !!navigator.getGamepads && { testo: p.t('grafica.controller.titolo'), azione: () => this.vai('controlli') },
         !dalTitolo && { testo: p.t('grafica.iniziale.torna'), azione: () => this.vai('titolo') }]);
     }, this.base);
   }
+  tastoConsigli(p) { return { testo: p.t('grafica.consigli.' + (Consigli.accesi ? 'si' : 'no')), azione: () => p.cambiaConsigli() }; }
   volumi(f, p) {
     for (const chi of ['musica', 'effetti']) {
       f.paragrafo(p.t('grafica.suono.' + chi), undefined, true);
@@ -464,7 +467,7 @@ class Schermate extends Phaser.Scene {
       this.volumi(f, p);
       f.y += 4;
       f.fila([{ testo: TESTI[p.lingua].sigla, azione: () => p.cambiaLingua() },
-        document.fullscreenEnabled && { testo: p.t('grafica.schermoIntero'), icona: 'schermo', azione: schermoIntero },
+        document.fullscreenEnabled && { testo: p.t('grafica.schermoIntero'), icona: 'schermo', azione: schermoIntero }, this.tastoConsigli(p),
         { testo: this.tornando(p.stato), azione: () => p.esci() }]);
       f.paragrafo(p.stato.scuola ? this.scuola('pausa') : p.stato.sfida ? p.t('grafica.quest.testo') : p.stato.saggio ? this.testoSaggio(p.stato.saggio) : p.t('grafica.pausaSalvata'), undefined, true);
     });
@@ -1036,6 +1039,7 @@ class Schermate extends Phaser.Scene {
       p.stato = null;
       p.scene = [];
       p.scoperte = [];
+      p.consigliVisti = [];
       this.avviso = null;
       p.salva();
       p.borgo.arriva();

@@ -193,7 +193,7 @@ const Controller = {
       else if (dove === 'borgo') this.nelBorgo(azione, borgo);
       else if (dove === 'dialogo') this.nelDialogo(azione, borgo);
       else if (dove === 'introduzione') { if (azione === 'conferma') stanza.introduzione.avanti(); else if (azione === 'menu') stanza.introduzione.salta(); }
-      else if (dove === 'guida') { if (['conferma', 'annulla'].includes(azione)) stanza.pannello.guida.avanti(); else if (azione === 'menu') this.partita.apriPausa(); }
+      else if (dove === 'guida') { const { guida } = stanza.pannello, passo = { sinistra: -1, destra: 1 }[azione]; if (azione === 'annulla' && guida.tasti.length) guida.premi(guida.tasti[0]); else if (['conferma', 'annulla'].includes(azione)) guida.avanti(); else if (passo) guida.passa(passo); else if (azione === 'menu') this.partita.apriPausa(); }
       else if (dove === 'parata') { if (azione === 'conferma') stanza.parata.tocca(); }
       else if (dove === 'pagina' || dove === 'scontro') {
         if (!prima && (LATI[azione] || azione === 'conferma')) return this.mostraCursore(dove);   // il primo comando fa solo vedere dove si è

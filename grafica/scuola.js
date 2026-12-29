@@ -1,6 +1,7 @@
 /* SCUOLA: il piano terra della torre, con le lezioni, e la Guida, il foglio che spiega durante uno scontro e accende ciò di cui parla.
    Che cosa succede in una lezione lo dicono le REGOLE (DATI.scuola), i testi sono in testi-scuola.js. La Guida serve anche ai consigli (consigli.js).
-   Una voce della Guida: { titolo, testo, ferma, mostra, coda }. ferma: si aspetta che chi gioca vada avanti, e intanto non si tocca altro. mostra: che cosa accendere, una parola o un elenco (vedi "riquadro"). coda: una riga in più, più spenta. */
+   Una voce della Guida: { titolo, testo, ferma, mostra, coda, tasti, quiete }. ferma: si aspetta che chi gioca vada avanti, e intanto non si tocca altro. mostra: che cosa accendere, una parola o un elenco (vedi "riquadro"). coda: una riga in più, più spenta.
+   tasti: pulsanti in fondo al foglio, { testo, tasto, azione(guida) }. Il primo è quello che manda avanti; con le frecce o la levetta si passa dall'uno all'altro, tasto è la lettera che lo preme subito. quiete: se non è quella di ASPETTO.scuola. */
 class Guida extends Foglio {
   constructor(pannello) {
     super(pannello.scena, PIANI.pannello + 12);
@@ -10,10 +11,14 @@ class Guida extends Foglio {
     this.velo = pannello.zona(0, 0, 10, 10, t => this.tocco(t)).setDepth(PIANI.pannello + 14);   // finché c'è da leggere il resto non si tocca, tranne il Menu
     this.velo.input.enabled = false;
     this.consiglio = null;                    // una voce dei consigli: passa davanti a quella della lezione
+    this.scelto = 0;                          // quale dei suoi pulsanti è acceso
     this.riquadro = null;                     // quanto spazio prende il foglio: le intenzioni dei nemici si scansano
     pannello.scena.input.keyboard?.on('keydown', e => {
-      if (!this.attende || e.repeat || this.pannello.partita.schermate.luogo) return;
-      if (['Enter', ' ', 'z', 'Z', 'e', 'E'].includes(e.key)) this.avanti(); else if (e.key === 'Escape') this.pannello.partita.apriPausa();
+      const { schermate } = this.pannello.partita;
+      if (!this.attende || e.repeat || schermate.luogo) return;
+      schermate.tasto = e;                    // lo stesso tasto non deve anche chiudere la pausa appena aperta, né scegliere una mossa
+      const lettera = this.tasti.find(t => t.tasto === e.key.toUpperCase()), verso = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (['Enter', ' ', 'z', 'Z', 'e', 'E'].includes(e.key)) this.avanti(); else if (lettera) this.premi(lettera); else if (verso) this.passa(verso); else if (e.key === 'Escape') this.pannello.partita.apriPausa();
     });
   }
   get lezione() {
@@ -31,18 +36,33 @@ class Guida extends Foglio {
     return this.consiglio || this.letta;
   }
   get attende() { return !!this.fine; }
+  get tasti() { return this.voce?.tasti || []; }
   // Aspetta che chi gioca abbia letto. ferma() di Partita la interrompe
   aspetta() {
     this.pannello.totale.togli();             // starebbe sopra alle intenzioni dei nemici, di cui spesso si parla
     this.velo.input.enabled = true;
+    this.scelto = 0;
     const letto = new Promise(fine => { this.fine = fine; this.da = performance.now(); });
     this.pannello.disegna();
     return letto;
   }
   avanti() {
-    if (!this.fine || performance.now() - this.da < ASPETTO.scuola.quiete) return;   // un doppio tocco scappato non salta quello dopo
+    if (this.tasti.length) return this.premi(this.tasti[this.scelto]);
+    if (!this.pronta) return;
     Effetti.fai('tocco', { storto: 0 });
     this.togli();
+  }
+  get pronta() { return this.attende && performance.now() - this.da >= (this.voce?.quiete ?? ASPETTO.scuola.quiete); }   // un doppio tocco scappato non salta quello dopo
+  premi(tasto) {
+    if (!this.pronta) return;
+    Effetti.fai('tocco', { storto: 0 });
+    tasto.azione(this);
+  }
+  passa(verso) {
+    const nuovo = Math.max(0, Math.min(this.tasti.length - 1, this.scelto + verso));
+    if (nuovo === this.scelto) return;
+    this.scelto = nuovo;
+    this.pannello.disegna();
   }
   togli() {
     const { fine } = this;
@@ -54,7 +74,7 @@ class Guida extends Foglio {
     const { pannello: q } = this, [px, py, l, a] = q.postoPausa(), t = this.tocchi.find(t => x >= t.x && x < t.x + t.l && y >= t.y && y < t.y + t.a);
     if (t) return t.azione();
     if (x >= px && x < px + l && y >= py && y < py + a) return q.partita.apriPausa();
-    this.avanti();
+    if (!this.tasti.length) this.avanti();    // con i pulsanti si va avanti solo da lì
   }
 
   // --- Disegno: prima il foglio, che le intenzioni devono scansare, poi le cornici, quando si sa dove sta ogni cosa ---
@@ -64,14 +84,20 @@ class Guida extends Foglio {
     const v = this.voce, F = this.scena.formato, C = ASPETTO.colori, A = ASPETTO.scuola;
     this.velo.setSize(F.largo, F.alto);
     if (!v || (!v.ferma && !this.consiglio && this.pannello.daLeggere?.())) return;   // chi sta guardando un nemico legge di lui
-    const [x, , spazio] = F.legenda.foglio, largo = F.legenda.inBasso ? F.largo - 8 : spazio, y = (F.legenda.inBasso ? 107 : F.legenda.foglio[1]) + Math.max(0, this.pannello.inVista().length - 1) * PASSO_ETICHETTE;
-    const righe = this.aCapo(v.testo, largo - A.bordo * 2), coda = v.coda ? this.aCapo(v.coda, largo - A.bordo * 2) : [], a = A.bordo * 2 + (1 + righe.length + coda.length) * A.riga + (v.ferma ? 14 : 0) + (v.tasti ? 30 : 0);
+    const [x, , spazio] = F.legenda.foglio, largo = F.legenda.inBasso ? F.largo - 8 : spazio, cima = (F.legenda.inBasso ? 107 : F.legenda.foglio[1]) + Math.max(0, this.pannello.inVista().length - 1) * PASSO_ETICHETTE;
+    const righe = this.aCapo(v.testo, largo - A.bordo * 2), coda = v.coda ? this.aCapo(v.coda, largo - A.bordo * 2) : [], a = A.bordo * 2 + (1 + righe.length + coda.length) * A.riga + (v.tasti ? 32 : v.ferma ? 14 : 0);
+    const y = F.legenda.inBasso && v.tasti && [v.mostra].flat().some(m => m.startsWith('intenzione')) ? F.scena - a - 3 : cima;   // in verticale lassù coprirebbe proprio l'intenzione di cui parla un consiglio
     this.scheda(x, y, largo, a, C.fondo, C.oro, this.fondo, 2);
     this.testo(x + A.bordo, y + A.bordo - 1, v.titolo, C.oro);
     righe.forEach((r, i) => this.testo(x + A.bordo, y + A.bordo + (i + 1) * A.riga, r, C.testo));
     coda.forEach((r, i) => this.testo(x + A.bordo, y + A.bordo + (righe.length + i + 1) * A.riga, r, C.tenue));
     this.riquadro = [x, y, largo, a];
-    v.tasti?.(this, x + A.bordo, y + a - A.bordo - 24, largo - A.bordo * 2);
+    if (v.tasti) {                            // a destra, in fila
+      const larghi = v.tasti.map(t => this.larga(t.testo) + 24), su = y + a - A.bordo - 24;
+      let X = x + largo - A.bordo - larghi.reduce((t, l) => t + l + 6, -6);
+      v.tasti.forEach((t, i) => { this.bottone(X, su, larghi[i], 24, t.testo, () => this.premi(t), { vivo: i === this.scelto, tasto: t.tasto }); X += larghi[i] + 6; });
+      return;
+    }
     if (!v.ferma) return;
     this.segno = [x + largo - 16, y + a - 11];   // il triangolino: si può andare avanti
     this.fondo.fillStyle(this.pannello.pulsa ? C.oro : C.bordoVivo);
@@ -89,7 +115,7 @@ class Guida extends Foglio {
     }
   }
   /* Dove sta ciò che si accende: [x, y, largo, alto] sullo schermo, o niente se adesso non c'è.
-     punti, intesa, turni, messaggio, mosse, favore, leggi, menu; mossa:<id>, ulti:<id>, scheda:<chi>, eroe:<chi>; nemico:<posto>, intenzione:<posto>, stati:<posto>. Il posto conta da 0, nell'ordine in cui i nemici sono entrati */
+     punti, intesa, turni, messaggio, mosse, favore, leggi, moneta, insieme, menu; mossa:<id>, ulti:<id>, scheda:<chi>, eroe:<chi>; nemico:<posto>, intenzione:<posto>, stati:<posto>. Il posto conta da 0, nell'ordine in cui i nemici sono entrati */
   posto(che) {
     const { pannello: q } = this, { partita: p } = q, { stato: s } = p, F = this.scena.formato, P = q.comandi(), [tipo, id] = che.split(':');
     const max = R.puntiMassimi(s), maxIntesa = R.intesaMassima(s), scritta = (k, v) => q.larga(p.t(k, v));
@@ -102,7 +128,7 @@ class Guida extends Foglio {
     if (tipo === 'mossa') { const i = q.mosse().indexOf(id); return i >= 0 && [...P.skill.posti[i], P.skill.largo, P.skill.alto]; }
     if (tipo === 'ulti') return q.listaUlti().find(u => u.id === id)?.posto;
     if (tipo === 'scheda') { const r = P.schede[s.eroi.findIndex(e => e.id === id)]; return r && [r[0], r[1], r[2], r[3] - POSTI.ulti]; }   // senza la striscia della ulti, che ha un posto suo
-    if (['favore', 'leggi'].includes(tipo)) return q.etichette.find(e => e.id === tipo)?.posto;
+    if (['favore', 'leggi', 'moneta', 'insieme'].includes(tipo)) return q.etichette.find(e => e.id === tipo)?.posto;
     const u = tipo === 'eroe' ? s.eroi.find(e => e.id === id) : s.nemici[+id], attore = u?.pv > 0 && p.attore(u.id), [vx, iy] = F.inquadra, ix = vx + Math.round(this.scena.sguardo.x);   // sguardo: la stanza si sposta un po' verso chi agisce
     if (!attore) return null;
     if (['intenzione', 'stati'].includes(tipo)) { const r = (tipo === 'stati' ? q.postiStati : q.postiIntento).get(u.id); return r && [r[0] - ix, r[1] - iy, r[2], r[3]]; }

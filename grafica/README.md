@@ -316,6 +316,8 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `stati.js`, `legenda.js` | Che stati ha addosso ognuno, e la legenda delle loro icone |
 | `controller.js` | Giocare con un gamepad: lettura dei tasti, cursore, tasti da cambiare; lo scontro da tastiera |
 | `suggerimenti.js` | Il tasto da premere accanto a ogni pulsante |
+| `scuola.js`, `testi-scuola.js` | Il tutorial al piano terra della torre, e la Guida: il foglio che spiega durante uno scontro e accende ciò di cui parla |
+| `consigli.js`, `testi-consigli.js` | I consigli: la prima volta che una meccanica compare in uno scontro, la Guida la spiega. Uno nuovo è una voce di `VOCI_CONSIGLI` e una nei testi, e la sua situazione in `prove/consigli.js` |
 | `prova.js` | `?prova`: entrare subito nel Castello con l'Assassino, senza toccare i salvataggi |
 | `drive.js` | Autosave su Google Drive: quando salvare e quale salvataggio tenere |
 | `partita.js` | Passa i comandi alle regole e ne mostra gli eventi |

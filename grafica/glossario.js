@@ -140,10 +140,10 @@ const Glossario = {
 
 // Il riquadro della spiegazione: sta sopra a tutto e si chiude con un tocco qualsiasi
 class Nota extends Mattoni {
-  apri(id, partita) {
+  apri(id, partita, voce = Glossario.spiega(id, partita)) {   // voce: { nome, testo }, se non è una parola del glossario
     this.chiudi();
     this.aperta = id;
-    const F = partita.stanza.formato, C = ASPETTO.colori, { nome, testo } = Glossario.spiega(id, partita), l = Math.min(F.largo - 32, testo.length > 420 && F.largo > F.alto ? 430 : 330);   // le più lunghe si allargano: in orizzontale lo spazio in altezza è poco
+    const F = partita.stanza.formato, C = ASPETTO.colori, { nome, testo } = voce, l = Math.min(F.largo - 32, testo.length > 420 && F.largo > F.alto ? 430 : 330);   // le più lunghe si allargano: in orizzontale lo spazio in altezza è poco
     const righe = this.aCapo(testo, l - 28), a = righe.length * 15 + 56, x = Math.floor((F.largo - l) / 2), y = Math.floor((F.scena - a) / 2);
     this.scheda(x, y, l, a, C.scheda, C.intesa, this.fondo, 2);
     this.testo(x + 14, y + 11, nome, C.intesa);
