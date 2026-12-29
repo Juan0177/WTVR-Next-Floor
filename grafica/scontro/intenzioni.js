@@ -100,7 +100,7 @@ Object.assign(Pannello.prototype, {
       }
     // Un capo altissimo, con il nome già in cima: si mette al suo fianco, tra lui e la squadra, dove non copre nessuno
     const { fianco } = attore.a;
-    for (let y = Math.max(cima, base); !posto && y + h < cy - 20; y += 4) for (const x of [cx - fianco - l - 4, cx + fianco + 4, cx - fianco - l - 24, cx + fianco + 24]) {
+    for (let y = Math.max(cima, base); !posto && y + h < cy - 20; y += 4) for (const x of [cx - fianco - l - 4, cx + fianco + 4, cx - fianco - l - 24, cx + fianco + 24, cx - fianco - l - 44]) {
       const r = [Math.round(x), y, l, h];
       if (x >= sinistra && x + l <= destra && libero(r, 1)) { posto = r; break; }
     }

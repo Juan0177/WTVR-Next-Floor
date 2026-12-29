@@ -681,6 +681,7 @@ class Partita {
   allinea(muto) {
     for (const u of [...this.stato.eroi, ...this.stato.nemici]) this.vista.set(u.id, { ...u });
     this.ultiVista = this.stato.ulti;
+    this.passoVisto = this.stato.scuola?.passo;
     this.punti = this.stato.punti; this.energia = this.stato.energia; this.intesa = this.stato.intesa; this.favore = this.stato.favore; this.leggi = this.stato.leggi && { ...this.stato.leggi, prossime: R.leggiProssime(this.stato) };
     this.risonanza = this.stato.risonanza;
     this.pozzo = this.vistaPozzo();
