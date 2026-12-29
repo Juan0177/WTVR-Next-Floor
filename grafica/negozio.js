@@ -83,7 +83,7 @@ Object.assign(Schermate.prototype, {
     dopo.gear[id] = livello;
     R.equipaggia(dopo, id);
     const [a, b] = [pr, dopo].map(x => this.statisticheDi(x, per)), cambia = k => Math.round((b[k] - a[k]) * 100) / 100;
-    const scrive = (k, n) => (k === 'dannoCritico' ? 'x' : '') + n.toLocaleString(this.partita.lingua, { maximumFractionDigits: 2, useGrouping: false }) + (k === 'critico' ? '%' : '');
+    const scrive = (k, n) => (k === 'dannoCritico' ? 'x' : '') + this.partita.cifra(n) + (k === 'critico' ? '%' : '');
     const speciali = Object.entries(R.effettiGear(id, livello)).filter(([k]) => !['attacco', 'vita'].includes(k)).map(([k, n]) => this.effettoGear(k, n));
     return { livello, slot, numeri: ['vita', 'attacco', 'velocita', 'critico', 'dannoCritico'].filter(cambia).map(k => ({ nome: k, prima: scrive(k, a[k]), dopo: scrive(k, b[k]), sale: cambia(k) > 0 })),
       speciali, persi: this.altriEffetti(a).filter(k => cambia(k) < 0).map(k => this.effettoGear(k, cambia(k)).replace('+−', '−').replace('+-', '−')) };

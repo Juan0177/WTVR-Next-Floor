@@ -1076,7 +1076,7 @@ class Schermate extends Phaser.Scene {
         f.paragrafo(nemici.length ? p.t('ui.percorsoCapo', { capo: p.nomeCapo(nemici[0].tipo) }) : p.t('ui.percorsoRiposo'), C.testo, true);
         f.fila([{ testo: p.t('ui.percorsoVai'), vivo: true, azione: () => vai(0) }], 40);
       }
-      if (oro) f.paragrafo(p.t('ui.recupero', { elenco: stato.eroi.map(e => `${p.nomeEroe(e.id)} ${e.pvPrima} → ${e.pv}`).join(', ') }), undefined, true);
+      if (oro) f.paragrafo(p.t('ui.recupero', { elenco: stato.eroi.map(e => `${p.nomeEroe(e.id)} ${p.cifra(e.pvPrima)} → ${p.cifra(e.pv)}`).join(', ') }), undefined, true);
       f.paragrafo(p.finora(), undefined, true);
     });
   }
@@ -1086,7 +1086,7 @@ class Schermate extends Phaser.Scene {
     this.finestra(() => {
       f.titolo(p.t('ui.riposo', { piano: stato.piano }));
       this.chiSceglie(f, p, 'riposo');
-      f.paragrafo(p.t('ui.riposoTesto', { elenco: stato.eroi.map(e => `${p.nomeEroe(e.id)} ${e.pv}/${e.pvMax}`).join(', ') }), undefined, true);
+      f.paragrafo(p.t('ui.riposoTesto', { elenco: stato.eroi.map(e => `${p.nomeEroe(e.id)} ${p.cifra(e.pv)}/${p.cifra(e.pvMax)}`).join(', ') }), undefined, true);
       f.colonne([
         () => f.carta({ titolo: p.t('ui.cura'), icona: 'cura', righe: [p.t('ui.curaTesto', { percento })], minimo: 62, azione: () => fatto('cura') }),
         () => f.carta({ titolo: p.t('ui.potenzia'), icona: 'buff', righe: [p.t(scelte.length ? 'ui.potenziaTesto' : 'ui.potenziaNo')], minimo: 62, spenta: !scelte.length, azione: () => this.vai('potenzia') })]);
@@ -1137,7 +1137,7 @@ class Schermate extends Phaser.Scene {
         ...(inFondo ? [] : [() => f.carta({ titolo: rilancio, icona: 'altro', righe: [{ testo: p.t('ondate.rilanciaTesto', { ondata: prossima, bottino: p.testoBottino(R.bottino(stato, prossima)) }), colore: C.testo },
           p.t('ondate.piuForti', R.aumentoOndata()), ...(capo ? [{ testo: p.t('ondate.miniboss', { capo: p.nomeCapo(capo) }), colore: C.oro }] : []), { testo: p.t('ondate.rischio'), colore: C.male }], minimo: 118,
           azione: () => { if (R.rilancia(stato)) { Effetti.fai('carica'); p.incassa([]); p.piano(); } } })])]);
-      f.paragrafo(p.t('ui.recupero', { elenco: stato.eroi.map(e => `${p.nomeEroe(e.id)} ${e.pvPrima} → ${e.pv}`).join(', ') }), undefined, true);
+      f.paragrafo(p.t('ui.recupero', { elenco: stato.eroi.map(e => `${p.nomeEroe(e.id)} ${p.cifra(e.pvPrima)} → ${p.cifra(e.pv)}`).join(', ') }), undefined, true);
     });
   }
   // Fuori dai Sotterranei, con il bottino o senza
@@ -1184,9 +1184,9 @@ class Schermate extends Phaser.Scene {
       f.paragrafo(this.v(tot.oro || tot.essenza ? 'guadagni' : 'niente'), undefined, true);
       const largo = Math.min(300, f.largo), x = f.x + Math.floor((f.largo - largo) / 2);
       const riga = (testo, valore, colore) => { f.testo(x, f.y, testo, colore); f.testo(x + largo - f.larga(valore), f.y, valore, colore); f.y += 15; };
-      for (const voce of ['oroNemici', 'oroPiani', 'oroUnici', 'essenzaCapi', 'essenzaBuff']) if (g[voce]) riga(this.v(voce), `+${g[voce]}`, C.tenue);
-      if (R.oroClausole(stato)) riga(this.v('oroClausole'), `+${R.oroClausole(stato)}`, C.tenue);
-      for (const k of R.MATERIALI) if (g[k]) riga(p.t('materiali.' + k), `+${g[k]}`, C.tenue);
+      for (const voce of ['oroNemici', 'oroPiani', 'oroUnici', 'essenzaCapi', 'essenzaBuff']) if (g[voce]) riga(this.v(voce), '+' + p.cifra(g[voce]), C.tenue);
+      if (R.oroClausole(stato)) riga(this.v('oroClausole'), '+' + p.cifra(R.oroClausole(stato)), C.tenue);
+      for (const k of R.MATERIALI) if (g[k]) riga(p.t('materiali.' + k), '+' + p.cifra(g[k]), C.tenue);
       if (tot.oro || tot.essenza) riga(this.v('totale'), this.v('valute', tot), C.testo);
       f.y += 8;
       const torna = vinto && D.regioni[stato.regione].riportabili && R.daRiportare(p.progressi).length > 0;

@@ -127,14 +127,14 @@ Object.assign(Schermate.prototype, {
   statisticheDi(pr, id) { const { percento, molt } = R.criticoDi(pr, id); return { ...R.statistiche(pr, id), critico: percento, dannoCritico: molt }; },
   // Quelle di adesso e, in verde, quanto viene da gear, skill tree e tempra
   valoriScheda(id, pr = this.partita.progressi) {
-    const scrive = n => n.toLocaleString(this.partita.lingua, { maximumFractionDigits: 2, useGrouping: false }), nudo = { ...pr, equip: { ...pr.equip, [id]: {} }, nodi: [], tempra: {}, sovratempra: [], votiva: false };
+    const scrive = n => this.partita.cifra(n), nudo = { ...pr, equip: { ...pr.equip, [id]: {} }, nodi: [], tempra: {}, sovratempra: [], votiva: false };
     const [ora, senza] = [pr, nudo].map(x => this.statisticheDi(x, id));
     return ['vita', 'attacco', 'velocita', 'critico', 'dannoCritico'].map(nome => {
       const [prima, dopo] = [nome === 'dannoCritico' ? 'x' : '', nome === 'critico' ? '%' : ''], piu = Math.round((ora[nome] - senza[nome]) * 100) / 100;
       return { nome, valore: prima + scrive(ora[nome]) + dopo, piu: piu ? this.conSegno(piu) + dopo : '' };
     });
   },
-  conSegno(n) { return (n < 0 ? '−' : '+') + Math.abs(n).toLocaleString(this.partita.lingua, { maximumFractionDigits: 2, useGrouping: false }); },
+  conSegno(n) { return (n < 0 ? '−' : '+') + this.partita.cifra(Math.abs(n)); },
   // Che cosa cambia mettendosi quel pezzo, con tutto il resto addosso: una riga verde per ciò che sale e una rossa per ciò che scende
   confrontoGear(id, g) {
     const pr = this.partita.progressi, dopo = structuredClone(pr);
