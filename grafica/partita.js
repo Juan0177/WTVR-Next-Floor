@@ -13,6 +13,8 @@ const parametri = new URLSearchParams(location.search);   // ?seme=5 ripete la s
 
 const segno = n => (n < 0 ? `−${-n}` : n > 0 ? `+${n}` : '0');
 
+// Un nemico che ne chiama più di due per volta: i suoi aiutanti hanno bisogno di più posti
+const chiamaTanti = d => [d.schema, d.fase2?.schema, ...(d.atti || [])].flat().some(a => D.azioniNemici[a]?.quanti > 2);
 class Partita {
   constructor(stanza, pannello) {
     Object.assign(this, { stanza, pannello, stato: null, vista: new Map(), scelta: null, anteprima: null, ultiChiesta: null,
@@ -221,7 +223,9 @@ class Partita {
   gruppoDi(n, primi = []) {
     const capi = primi.filter(x => D.nemici[x.tipo].capo).length;
     if (n.evocato && this.stato.tomba === R.PROVA) return 'traCapi';
-    return D.nemici[n.tipo].capo ? (capi > 1 ? 'coppia' : 'capo') : n.evocato || capi ? 'evocati' : primi.length;
+    if (D.nemici[n.tipo].capo) return n.evocato ? 'richiamato' : capi > 1 ? 'coppia' : 'capo';
+    if (!n.evocato && !capi) return primi.length;
+    return this.stato.nemici.some(x => chiamaTanti(D.nemici[x.tipo])) ? 'branco' : 'evocati';
   }
 
   // --- Testi -----------------------------------------------------------
@@ -626,7 +630,7 @@ class Partita {
       await this.attore(ev.bersagli[0]).vai(altro.x + 32, altro.y + 1, 200);
     } else if (D.azioniNemici[ev.azione].perfora && ev.bersagli.length > 1) {   // attraversa la fila: i nomi stanno nell'ordine in cui li colpisce
       this.dico(() => this.t('grafica.pozzo.passa', { chi: this.nome(ev.id), mossa: this.nomeAzione(ev.azione), bersagli: ev.bersagli.map(id => this.nome(id)).join(' > ') }));
-    } else this.dico(() => this.t(ev.bersagli.length ? 'ui.azioneSu' : 'ui.azione',
+    } else this.dico(() => this.t(ev.bersagli.length && D.azioniNemici[ev.azione].tipo !== 'prende' ? 'ui.azioneSu' : 'ui.azione',
       { chi: this.nome(ev.id), mossa: this.nomeAzione(ev.azione, ev.chi, ev.curato), bersagli: this.elenco(ev.bersagli) }));
     if (ev.curato) return this.assalto(ev.id, [ev.curato], 'cura');
     if (ev.sfidato) {
@@ -979,6 +983,34 @@ class Partita {
     }
     this.pannello.disegna();
     return this.stanza.pausa(D.tempi.stato * (ev.via ? 1 : 2));
+  }
+  // Immunità, link, e chi viene preso da un boss
+  ev_immune(ev) {
+    this.pannello.numero(this.attore(ev.id), this.t('ui.immune'), ASPETTO.colori.scudo);
+    this.pannello.disegna();
+    return this.stanza.pausa(D.tempi.danno * this.fretta);
+  }
+  ev_link(ev) {
+    this.dico(() => this.t('grafica.presi.link', { chi: this.nome(ev.id) }));
+    for (const id of ev.bersagli) { const a = this.attore(id); this.stanza.regia.onda(a.x, a.y, 30, [0xe0902a, 0x8a4a1a], { dura: 420 }); }
+    return this.stanza.pausa(D.tempi.stato);
+  }
+  ev_preso(ev) {
+    const b = this.attore(ev.id);
+    this.dico(() => this.t('grafica.presi.preso', { chi: this.nome(ev.id), da: this.nome(ev.da), turni: ev.cambi.preso }));
+    this.stanza.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpoForte, 'rossa', 600);
+    this.stanza.regia.onda(b.x, b.y, 38, [0x9a7ae8, 0x4a3a7a], { dura: 560 });
+    this.pannello.disegna();
+    return this.stanza.pausa(D.tempi.azione * 1.5);
+  }
+  ev_liberato(ev) {
+    this.dico(() => this.t('grafica.presi.libero', { chi: this.nome(ev.id) }));
+    this.pannello.disegna();
+    return this.stanza.pausa(D.tempi.stato);
+  }
+  ev_tradisce(ev) {
+    this.dico(() => this.t('grafica.presi.tradisce', { chi: this.nome(ev.id), bersaglio: this.elenco(ev.bersagli) }));
+    return this.assalto(ev.id, ev.bersagli, D.personaggi[ev.id].skill[0]);
   }
   ev_stato() { this.scaldano(); this.pannello.disegna(); return this.stanza.pausa(D.tempi.stato * this.fretta); }
   // Il morale cambia per tutti insieme: si dice una volta sola. Quando cala di un turno si aggiorna solo l'icona

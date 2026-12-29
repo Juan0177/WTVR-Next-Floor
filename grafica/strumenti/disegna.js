@@ -3235,6 +3235,12 @@ const GLIFI = {
   fulmine: ['.....yyyyy...', '.....yyyy....', '....yyyy.....', '....yyyy.....', '...yyyyyyyy..', '...yyyyyyy...', '......yyy....', '.....yyy.....', '.....yy......', '....yy.......', '....y........', '...y.........', '.............'],
   natura: ['.........vvv.', '.....vvvvvvv.', '...vvvvvvwvv.', '..vvvvvvwvvv.', '..vvvvvwvvv..', '.vvvvvwvvvv..', '.vvvvwvvvvv..', '.vvvwvvvvv...', '.vvwvvvvv....', '..wvvvvv.....', '.w.vvv.......', 'w............', '.............'],
 };
+const TIPI = { ...GLIFI,
+  fisico: ['.............', '.........www.', '........wwgw.', '.......wwgw..', '......wwgw...', '.....wwgw....', '..m.wwgw.....', '..mmwgw......', '...mmw.......', '...mmmm......', '..mm..m......', '.mm..........', '.............'],
+  fuoco: ['......r......', '.....rr......', '.....rrr.....', '....rrorr....', '...rroorr....', '...roooorr...', '..rrooyoorr..', '..rooyyyoor..', '..rooywyoor..', '..rroywyorr..', '...rooyoor...', '....rrrrr....', '.............'],
+};
+// Chi è immune: un cerchio attorno al segno, tagliato da una sbarra
+const vietato = (x, y) => { const d = Math.hypot(x - 6, y - 6); return d > 6.7 ? '.' : d > 5.4 ? 'w' : Math.abs(x + y - 12) < 1 ? 'w' : Math.abs(x + y - 12) < 2 ? 'k' : ''; };
 const sopra = (righe, segno) => righe.map((r, y) => [...r].map((c, x) => segno(x, y) || c).join(''));
 const barrato = (x, y) => (Math.abs(x + y - 12) < 1 ? 'r' : Math.abs(x + y - 12) < 2 ? 'k' : ''), esclama = (x, y) => (x > 8 && y > 3 ? (x > 9 && x < 12 && y > 4 && y !== 10 && y < 13 ? 'r' : 'k') : '');
 const ICONE = [
@@ -3338,6 +3344,9 @@ const ICONE = [
   /* scotta: la spada di chi attacca, tra le fiamme */ ['......w......', '..r..www..r..', '..rr.wgw.rr..', '.ror.wgw.ror.', '.roorwgwroor.', 'rooorwgwrooor', 'royorwgwroyor', 'royyowgwoyyor', 'rooyowgwoyoor', '.roommmmmoor.', '..rro.m.orr..', '.....rmr.....', '......m......'],
   /* perfora: una punta che passa due bersagli da parte a parte */ ['..rr...rr....', '.roor.roor...', '.roor.roor...', '.roor.roorw..', '.roor.roorww.', '.kkkk.kkkkwww', 'wwwwwwwwwwwww', '.kkkk.kkkkwwg', '.roor.roorwg.', '.roor.roorg..', '.roor.roor...', '.roor.roor...', '..rr...rr....'],
   /* moneta: la moneta di un desiderio, con la stella */ ['....yyyyy....', '..yyoooooyy..', '.yoooowooooy.', '.yooowwwoooy.', 'yoowwwwwwwooy', 'yooowwwwwoooy', 'yooowwwwwoooy', 'yooowwowwoooy', 'yooowooowoooy', '.yooooooooom.', '.yyooooooomm.', '..mmooooomm..', '....mmmmm....'],
+  /* immuneFisico, immuneFuoco, immuneAcqua, immuneFulmine, immuneNatura: il segno dentro a un cerchio di ferro, con la sbarra */ ...['fisico', 'fuoco', 'acqua', 'fulmine', 'natura'].map(e => sopra(TIPI[e], vietato)),
+  /* legame: due anelli di una catena */ ['.............', '.oooooo......', 'oyyyyyoo.....', 'oy....yo.....', 'oy..wwwwwww..', 'oy..wg.yo.gw.', 'ooyywgyyo..gw', '.ooowgoo...gw', '....wg.....gw', '....gwg...ggw', '.....gwwwwww.', '......ggggg..', '.............'],
+  /* preso: una testa appesa a due fili */ ['..l.......l..', '..l.......l..', '..l.......l..', '..l.wwwww.l..', '..lwwwwwwwl..', '..wwwwwwwww..', '..wppwwwppw..', '..wpkwwwpkw..', '..wwwwwwwww..', '..wwpppppww..', '...wwwwwww...', '....wwwww....', '.............'],
 ];
 // Scintille: due lame che si toccano, quando una parata è perfetta. Saldo: tre tagli rossi e la barra finale, quando arriva il conto
 striscia('scintille', 64, 64, [6, 14, 22, 27, 30].map((r, i) => t => {

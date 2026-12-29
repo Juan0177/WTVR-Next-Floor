@@ -225,7 +225,7 @@ test('ogni piano ha un gruppo di 2 o 3 nemici per metà, tranne capi e riposo', 
 });
 
 // --- Buff e skill tree della zona ---
-const colpo = (s, chi, skill) => { const n = s.nemici[0]; Object.assign(s, { fase: 'azione', attore: chi }); return R.dannoPrevisto(s, skill, n); };
+const colpo = (s, chi, skill) => { const n = s.nemici[0]; n.immune = null; Object.assign(s, { fase: 'azione', attore: chi }); return R.dannoPrevisto(s, skill, n); };
 // Quanto prenderebbe il Guardiano di pietra se restasse da solo
 const subito = s => {
   const x = structuredClone(s);
@@ -290,7 +290,7 @@ test('skill tree: un nodo di statistiche e uno per le due metà a ogni personagg
 test('una run intera in automatico finisce, senza numeri rotti e con sempre un buff da scegliere', () => {
   for (let seme = 1; seme <= 4; seme++) {
     const { s } = nuova(seme);
-    for (const e of R.tutti(s)) { e.basi.attacco *= 20; e.attacco *= 20; }
+    for (const e of R.tutti(s)) { e.basi.attacco *= 80; e.attacco *= 80; }
     let mosse = 0;
     while (R.inCorso(s) && mosse++ < 6000) {
       const u = ['azione', 'avanza'].includes(s.fase) && R.ultiAutomatica(s);

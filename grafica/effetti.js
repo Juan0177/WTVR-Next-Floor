@@ -97,6 +97,7 @@ const EVENTI = {
   ritardo: 'ritardo', anticipo: 'anticipo', ovazione: 'folla', combo: 'combo', maledetto: 'maledici', perTutti: 'livello',
   legge: 'legge', condanna: 'condanna', assoluzione: 'assoluzione',
   desiderio: 'moneta', debito: 'debito',
+  immune: 'regge', link: 'rabbia', preso: 'maledici', liberato: 'scioglie',
 };
 
 if (typeof module !== 'undefined') module.exports = { PERCUSSIONI, RUMORI, EVENTI };

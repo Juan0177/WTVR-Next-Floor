@@ -94,12 +94,12 @@ class Attore {
     this.casa = { x, y };
     if (fermo) this.sprite.setPosition(x, y);
   }
-  // Lo scudo di luce dei nemici dell'Osservatorio: un cerchio d'oro attorno a chi ce l'ha
+  // Lo scudo di luce dei nemici: un cerchio d'oro attorno a chi ce l'ha. Attorno a uno della squadra è viola: l'ha preso un boss
   proteggi(si) {
     if (!si) { this.cupola?.setVisible(false); return; }
     if (!this.cupola) {
       const g = this.cupola = this.stanza.add.graphics(), rx = this.a.fianco + 12, ry = Math.round(this.a.piedi[1] * 0.62);
-      for (const [colore, r] of [[0x8a5a1c, 2], [0xffd45a, 1], [0xffd45a, 0], [0xfff6d0, -1]]) {
+      for (const [colore, r] of this.eroe ? [[0x3a2470, 2], [0x9a7ae8, 1], [0x9a7ae8, 0], [0xe0d4ff, -1]] : [[0x8a5a1c, 2], [0xffd45a, 1], [0xffd45a, 0], [0xfff6d0, -1]]) {
         g.fillStyle(colore);
         for (let k = 0; k < 720; k++) { const a = k * Math.PI / 360; if (r >= 0 || (k > 435 && k < 600)) g.fillRect(Math.round(Math.cos(a) * (rx + r)), Math.round(Math.sin(a) * (ry + r)), 1, 1); }
       }
@@ -333,6 +333,11 @@ class Stanza extends Phaser.Scene {
   }
   // gruppo: quale elenco di "posti" usare. Chi arriva dopo prende il primo posto libero, anche quello di un caduto
   entra(u, gruppo) {
+    // Un guardiano richiamato da un boss: il boss gli fa posto, e stanno come due capi
+    if (gruppo === 'richiamato') {
+      for (const a of this.attori.values()) if (a.posto.gruppo === 'capo') { a.posto.gruppo = 'coppia'; a.spostaCasa(this.puntoDi(a)); }
+      gruppo = 'coppia';
+    }
     const occupati = [...this.attori].filter(([, a]) => a.posto.gruppo === gruppo);
     let indice = 0;
     while (occupati.some(([, a]) => a.vivo && a.posto.indice === indice)) indice++;
@@ -345,7 +350,7 @@ class Stanza extends Phaser.Scene {
     const p = this.formato.posti;
     if (gruppo === 'eroi') { const { stato } = this.partita; return inFilaPer(stato) ? postoInFila(p, tipo, stato) : postoEroe(p.eroi, tipo, stato.eroi.map(e => e.id)); }
     if (gruppo === 'capo' || gruppo === 'trono') return p[gruppo];
-    const lista = p[gruppo] || p.nemici[gruppo - 1];   // coppia, evocati, traCapi
+    const lista = p[gruppo] || p.nemici[gruppo - 1];   // coppia, evocati, branco, traCapi
     return lista[indice % lista.length];
   }
   // ombre: al cimitero la stanza è quella del boss, ma di notte, e i nemici hanno il colore delle ombre

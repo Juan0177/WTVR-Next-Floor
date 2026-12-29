@@ -84,7 +84,7 @@ for (const regione of ids) test(`${regione}: un animale ha la vita e l'attacco m
     if (!n) continue;
     const oro = s.guadagni.oroNemici;
     for (const x of s.nemici) if (x !== n) x.pv = 0;
-    n.pv = 1; s.fase = 'azione'; s.attore = 'lui';
+    n.pv = 1; n.scudo = 0; n.immune = null; s.fase = 'azione'; s.attore = 'lui';
     regole.esegui(s, 'fendente', n.id);
     assert.equal(s.guadagni.oroNemici - oro, Math.round(media(g.nemici, x => DATI.guadagni.oroNemici[x])));
   }
