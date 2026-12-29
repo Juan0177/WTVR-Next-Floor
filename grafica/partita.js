@@ -24,7 +24,7 @@ class Partita {
     this.squadra = this.squadraNuova();
     this.scoperte = [];                       // le regioni in cui si è entrati almeno una volta
     this.riserve = [];                        // chi della gilda, per scelta, resta nella sede
-    this.scene = [];                          // quelle già viste: chiavi di ASPETTO.borgo.scene, e di ASPETTO.introduzioni per le zone
+    this.scene = [];                          // quelle già viste: chiavi di ASPETTO.borgo.scene, di ASPETTO.introduzioni per le zone, o una di ASPETTO.borgo.segnate
     pannello.collega(this);
   }
 
@@ -41,7 +41,7 @@ class Partita {
     schermate.avviso = avviso || null;
     if (nota) this.salva();
     if (Prova.attiva) {
-      Object.assign(this, { progressi: Prova.progressi(), scene: [...Object.keys(ASPETTO.borgo.scene), ...Object.keys(ASPETTO.introduzioni)] });
+      Object.assign(this, { progressi: Prova.progressi(), scene: [...Object.keys(ASPETTO.borgo.scene), ...Object.keys(ASPETTO.introduzioni), ...ASPETTO.borgo.segnate] });
       this.squadra.scelta = true;
       return this.entra(false, 'castello');
     }
@@ -86,7 +86,9 @@ class Partita {
     this.scoperte = Object.keys(D.regioni).filter(id => (Array.isArray(scoperte) && scoperte.includes(id)) || this.stato?.regione === id || vinta(id));
     const { riserve } = letto.altro, { gilda } = this.progressi;
     this.riserve = Array.isArray(riserve) && gilda?.some(id => !riserve.includes(id)) ? gilda.filter(id => riserve.includes(id)) : [];   // almeno uno viene
-    this.scene = Array.isArray(letto.altro.scene) ? letto.altro.scene.filter(s => s in ASPETTO.borgo.scene || s in ASPETTO.introduzioni) : [];
+    this.scene = Array.isArray(letto.altro.scene) ? letto.altro.scene.filter(s => s in ASPETTO.borgo.scene || s in ASPETTO.introduzioni || ASPETTO.borgo.segnate.includes(s)) : [];
+    // Fino al 29 dicembre 2026 "moneta" si perdeva a ogni ricarica: chi ha già assunto Juan il lancio l'ha visto
+    if (gilda?.includes(DATI.gilda.quest.chi) && !this.scene.includes('moneta')) this.scene.push('moneta');
     this.squadra.scelta = !!q?.scelta;
     for (const id of Object.keys(this.squadra.nomi)) this.squadra.nomi[id] = String(q?.nomi?.[id] ?? '').slice(0, 10);
     this.vesti();
@@ -94,6 +96,7 @@ class Partita {
   // I guadagni si salvano prima delle animazioni: chiudere la pagina a metà non li perde
   incassa(eventi) {
     if (!eventi) return eventi;
+    if (this.stato && Array.isArray(eventi)) R.conta(this.stato, eventi);
     R.incassa(this.progressi, this.stato);
     this.salva();
     return eventi;
@@ -554,7 +557,7 @@ class Partita {
     if (this.inScena && this.inScena !== stato.piano && stato.nemici.length) {
       this.occupato = true;
       await stanza.pausa(700);
-      if (giro === this.giro) this.piano();
+      if (giro === this.giro) this.schermate.dopoScontro(stato.contoPrima, () => { this.schermate.chiudi(); this.piano(); });
       return;
     }
     this.occupato = true;
@@ -604,7 +607,9 @@ class Partita {
     if (stato.fase !== 'lato') await stanza.pausa(stato.fase === 'riposo' ? 300 : 700);
     if (giro !== this.giro) return;
     this.dico(() => '');
-    this.schermate.vai(['schieramento', 'buff', 'percorso', 'riposo', 'bivio', 'lato', 'dimentica'].includes(stato.fase) ? stato.fase : 'riepilogo');
+    const dove = ['schieramento', 'buff', 'percorso', 'riposo', 'bivio', 'lato', 'dimentica'].includes(stato.fase) ? stato.fase : 'riepilogo';
+    if (dove === 'lato') return this.schermate.vai(dove);
+    this.schermate.dopoScontro(stato.conto, () => this.schermate.vai(dove));
   }
 
   // Il nemico è fermo a metà del colpo finché non si sa com'è andata la parata. Restituisce true se nel frattempo è cominciata un'altra partita
@@ -761,6 +766,7 @@ class Partita {
       spinge: !(ev.fuoco || ev.scotta || ev.ferita || ev.eco || ev.cerone) });
     if (ev.assorbito && !ev.valore) this.pannello.numero(b, this.t('ui.scudoPerso', ev), c.scudo);
     else this.pannello.numero(b, `−${ev.valore}${ev.critico ? '!' : ''}`, ev.critico ? c.oro : ev.vero ? c.intesa : ev.riflesso || ev.eco ? c.scudo : ev.fuoco || ev.scotta || ev.esplosione || ev.ferita || ev.cerone || ev.condanna ? c.marchio : c.testo, ev.critico || this.colpo.forte);
+    if (ev.somma) this.pannello.totale.segna(ev.somma);
     this.pannello.disegna();
     if (this.mancano > 0) this.mancano--;
     return this.stanza.pausa(D.tempi.danno * this.fretta);

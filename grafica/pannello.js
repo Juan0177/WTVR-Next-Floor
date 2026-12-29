@@ -10,6 +10,7 @@ class Pannello extends Mattoni {
     this.pezzi.setScrollFactor(0);
     this.gettoni = scena.add.container(0, 0).setDepth(PIANI.pannello + 2).setScrollFactor(0);   // la barra dei turni: a parte, perché scorre
     this.scorre = null;                       // lo spostamento in corso sulla barra
+    this.totale = new Totale(this);
     this.nota = new Nota(scena, PIANI.pannello + 10);
     this.nota.fondo.setScrollFactor(0);
     this.nota.pezzi.setScrollFactor(0);
@@ -87,6 +88,7 @@ class Pannello extends Mattoni {
   nascondi(si) {
     for (const o of [this.fondo, this.pezzi, this.gettoni]) o.setVisible(!si);
     this.legenda.nascondi(si);
+    this.totale.togli();
     if (si) for (const { c, z } of this.targhe.values()) { c.setVisible(false); z.input.enabled = false; }
   }
   spiega(id) { this.nota.apri(id, this.partita); this.velo.input.enabled = true; }
