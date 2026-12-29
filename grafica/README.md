@@ -140,6 +140,7 @@ L'elenco completo di uno solo si apre toccandolo, o tenendoci sopra il mouse un 
 
 - I posti di schede, ulti, punti e mosse li calcola `postiScontro` (`posti.js`) con qualsiasi squadra, da due a sei: `formati` dà solo lo spazio.
 - C'è sempre un nemico indicato, con gli angoli dorati: l'ultimo colpito o quello a cui resta meno vita (`indicato` in `partita.js`). Scegliere di nuovo la stessa mossa lo colpisce; mouse e frecce cambiano chi è.
+- In alto a destra c'è il danno totale dell'attacco in corso (`totale.js`), e a fine scontro si apre il riepilogo (`resoconto.js`): danni fatti, cure e danni presi da ognuno, e il totale più alto visto in quell'angolo. I conti li fa `R.conta`, nelle regole, leggendo gli eventi: una mossa, una ulti o una risposta è un attacco, e vale per tutti i bersagli con ciò che si porta dietro; i danni nel tempo vanno a chi li ha messi. Una mossa nuova conta da sola, un danno a inizio turno con uno stato nuovo va aggiunto a `NEL_TEMPO`: `prove/conto.js` gioca in ogni zona e dice se un danno resta senza autore.
 - Nel messaggio la descrizione di una mossa non si taglia mai: una prova le controlla tutte nelle due lingue, alla misura più piccola.
 
 ## La pausa
@@ -255,7 +256,8 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `stanza.js` | Sfondo, personaggi, animazioni, effetti |
 | `mattoni.js` | Scritte, riquadri, icone e barre, usati da pannello e schermate |
 | `pannello.js` | Interfaccia dello scontro: le zone che si toccano e l'ordine in cui si disegna |
-| `scontro/` | I suoi pezzi, aggiunti a `Pannello`: `posti`, `turni`, `testata`, `etichette`, `squadra`, `comandi`, `intenzioni`, `targhe` |
+| `scontro/` | I suoi pezzi, aggiunti a `Pannello`: `posti`, `turni`, `testata`, `etichette`, `squadra`, `comandi`, `intenzioni`, `targhe`; `totale` è il danno in alto a destra |
+| `resoconto.js` | Il riepilogo a fine scontro |
 | `schermate.js` | Pulsanti del titolo, menu, negozio, skill tree, buff e le altre pagine |
 | `scheda.js` | La scheda di un personaggio: statistiche, gear e abilità |
 | `brani.js` | Le note di ogni brano, gli strumenti e dove va ogni brano |

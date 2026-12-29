@@ -4,8 +4,8 @@ const COLONNE = [{ id: 'danni', icona: 'mischia' }, { id: 'cure', icona: 'cura' 
 Object.assign(Schermate.prototype, {
   // Si apre prima della pagina che verrebbe comunque. poi: come si va avanti
   dopoScontro(conto, poi) {
-    this.partita.pannello.totale.togli();
     if (!conto || !Object.keys(conto.eroi).length) return poi();
+    this.partita.pannello.totale.togli();
     Object.assign(this, { contoAperto: conto, seguito: poi });
     this.vai('resoconto');
   },

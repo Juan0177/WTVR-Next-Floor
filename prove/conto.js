@@ -102,3 +102,15 @@ test('le cure vanno a chi le fa, e ogni scontro riparte da zero', () => {
   assert.deepEqual(s.conto.eroi, {});
   assert.ok(s.contoPrima, 'quello finito resta da leggere');
 });
+
+test('il conto si salva con la run; una run di prima riprende lo stesso, e un conto rovinato si butta da solo', () => {
+  const p = R.nuoviProgressi(), s = R.iniziaRun(p, 3, false, 'cripta'), riletta = cambia => { const x = structuredClone(s); cambia(x); return R.leggiSalvataggio(R.scriviSalvataggio(p, {}, x)).run; };
+  gioca(s, () => {}, 12);
+  assert.ok(R.inCorso(s) && Object.keys(s.conto.eroi).length);
+  assert.deepEqual(riletta(() => {}).conto, s.conto);
+  const vecchia = riletta(x => { delete x.conto; delete x.scontro; });
+  assert.ok(vecchia, 'chi era a metà di una run non la perde');
+  R.conta(vecchia, [{ tipo: 'azione', id: 'lui', skill: 'spazzata' }, colpo('n1', 10)]);
+  assert.equal(vecchia.conto.eroi.lui.danni, 10);
+  for (const rovina of [x => { x.conto = 3; }, x => { x.conto.eroi.lui = { danni: 'tanti' }; }, x => { x.conto.forte = { da: ['nessuno'], totale: 1 }; }]) { const y = riletta(rovina); assert.ok(y && !y.conto); }
+});
