@@ -1,5 +1,6 @@
 // Bilanciamento delle zone a due squadre: node prove/simula-giardino.js [run per caso, predefinito 200] [casi separati da virgole] [giocatori] [scelte] [regione]
 // Casi: tutto è il giocatore di riferimento (ha appena finito la zona prima e ha comprato tutto quello che c'è, livello massimo della zona, un tratto a testa); arrivo è lo stesso al livello con cui ci entra;
+// dueTratti e tratti ne hanno due e tre a testa: il secondo si apre finito il Tribunale;
 // metà ha metà dei nodi, il gear di prima e un livello di mezzo; senza alberi è una gilda mai allenata nello skill tree.
 // Giocatori: medio fa a caso metà delle mosse, auto gioca sempre la mossa scelta dal gioco. Scelte: storia o gilda sempre nella prima metà, acaso, giusta (chi soffre meno le resistenze di quella metà), sbagliata.
 // Per ogni riga: guardiani e boss battuti (vinti / iniziati), run finite, oro a run, vita persa in media in un piano normale da ogni squadra, chi cade e dove, round contro guardiani e boss.
@@ -20,7 +21,7 @@ function progressi(regione, caso) {
   for (const id of Object.keys(G.personaggi)) { p.livelli[id] = livello; p.tempra[id] = 3; for (const k of G.personaggi[id].skill) p.livelliSkill[k] = R.massimoSkill(livello); }
   p.sovratempra = metà ? [] : Object.keys(DATI.personaggi);
   p.nodi = aperti.filter(id => (!metà || !G.nodi[id].piccolo || G.nodi[id].posto[1] % 2 === 0) && (caso !== 'senzaAlberi' || !DATI.gilda.nodi[id]));
-  p.tratti = Object.keys(DATI.personaggi).flatMap(id => R.trattiDi(id).slice(0, caso === 'tratti' ? 3 : 1));
+  p.tratti = Object.keys(DATI.personaggi).flatMap(id => R.trattiDi(id).slice(0, { dueTratti: 2, tratti: 3 }[caso] || 1));
   p.reclute = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo);
   for (const id of p.reclute.filter(id => id !== 'assassino')) R.scegliRecluta(p, id);
   return p;

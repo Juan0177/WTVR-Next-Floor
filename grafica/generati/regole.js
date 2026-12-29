@@ -483,6 +483,9 @@ const DATI = {
     luccichio:     { tipo: 'ozia', regala: 1 },
   },
 
+  // Le zone in lavorazione: si vedono in cima alla torre, chiuse, da quando si può entrare in quella che viene prima (dopo). Appena una sta in "regioni" qui non conta più
+  prossime: { pozzo: { dopo: 'giardino' } },
+
   // Una regione è una run di 10 piani. dopo: si apre completando quella regione. capo: il boss dell'ultimo piano.
   // oroPiani: oro a fine piano, dal piano 1 al 10. oroOndata: oro della prima ondata nei Sotterranei.
   // A ogni piano esce a caso uno dei gruppi: 3 nemici al massimo, 4 dalla regione in cui si entra in cinque.
@@ -1109,7 +1112,7 @@ const DATI = {
   // riaccende: la traccia resta anche dopo una reazione. scuda: scudo a tutti, in parti della vita massima di chi lo dà; non si somma a quello che c'è
   // dopo: finita quella regione nel borgo si può costruire la sede, per "costo"; poi ogni personaggio costa "prezzo". prova: con chi si prova prima di comprarlo, due elementi diversi dal suo
   gilda: {
-    massimo: 6, dopo: 'tribunale', costo: 35000, prezzo: 10000,
+    massimo: 6, dopo: 'tribunale', costo: 80000, prezzo: 10000,
     prova: { vera: ['marina', 'tullio'], marina: ['vera', 'tullio'], selva: ['vera', 'marina'], tullio: ['vera', 'marina'], nerina: ['vera', 'tullio'], juan: ['vera', 'marina'] },
     // Juan non si vede finché non si finisce la sua quest: prima il boss di una regione, poi quello dell'altra, senza healer. Allora arriva un passante con una sfida per John e Jane da soli.
     // regione: dove si combatte. prezzo: quanto costa dopo la scommessa, che finisce sempre allo stesso modo. rilanci: la posta dopo ogni moneta persa
@@ -1409,31 +1412,33 @@ const DATI = {
   // pesi: quanto conta un nodo di quella regione. Quelli dal Teatro in poi un quarto, perché molti servono solo contro il cerone, le pose, le leggi o nei piani a due squadre.
   // quanta deve restare più di quello che costano tutti i nodi di una squadra: oltre, le ombre smettono di seguirla
   // tratti: lo stesso con i tratti nascosti, quando tutti quelli della squadra sono svegli
+  // gilda: quanto cambiano vita e danno contro la sua squadra, che con le reazioni fa più danni di quelli che si leggono nell'attacco. senza: gli stessi numeri quando non c'è Juan, che da solo fa quasi metà dei danni. pochi: se non sono in sei,
+  // di quanto calano ancora: (quanti sono / 6) alla "vita" e al "danno"
   // premio: parte di "essenzaCapi" che dà la prima volta che la si batte, e poi ogni altra volta
   // I guardiani hanno poca vita apposta: si battono quasi sempre e in fretta, per fare essenza. I boss, che lasciano anche le lacrime, sono la sfida
   cimitero: {
-    dopo: 'fucina', premio: { prima: 0.5, poi: 0.2 }, quanta: 3000, pesi: { teatro: 0.25, tribunale: 0.25, giardino: 0.25, pozzo: 0.25 }, quinto: 0.3,   // quinto: danno in più contro chi entra in cinque, dove i colpi si dividono su più persone
+    dopo: 'fucina', premio: { prima: 0.5, poi: 0.2 }, quanta: 3000, pesi: { teatro: 0.25, tribunale: 0.25, giardino: 0.25, pozzo: 0.25 }, pochi: { vita: 0.3, danno: 0.5 }, quinto: 0.3,   // quinto: danno in più contro chi entra in cinque, dove i colpi si dividono su più persone
     ombre: {
-      guardiano:   { vita: 6.04, danno: 0.642, nodi: { vita: 0.5, danno: 1.188 }, tratti: { vita: 0.2, danno: 0.45 } },
-      re:          { vita: 20.2, danno: 0.446, nodi: { vita: 0.813, danno: 2.813 }, tratti: { vita: 0.15, danno: 0.5 } },
-      capomastro:  { vita: 6.16, danno: 0.536, nodi: { vita: 0.625, danno: 1.5 }, tratti: { vita: 0.2, danno: 0.45 } },
-      colosso:     { vita: 19.1, danno: 0.615, nodi: { vita: 0.813, danno: 1.813 }, tratti: { vita: 0.3, danno: 0.45 } },
-      beniamino:   { vita: 5.6, danno: 0.607, nodi: { vita: 1.375, danno: 2.188 }, tratti: { vita: 0.45, danno: 0.9 } },
-      campionessa: { vita: 24.8, danno: 0.364, nodi: { vita: 3.188, danno: 3.75 }, tratti: { vita: 0.25, danno: 0.75 } },
-      mastro:      { vita: 7.12, danno: 0.893, nodi: { vita: 0.875, danno: 1.25 }, tratti: { vita: 0.3, danno: 0.45 } },
-      regina:      { vita: 20.7, danno: 0.665, nodi: { vita: 1.063, danno: 1.75 }, tratti: { vita: 0.3, danno: 0.45 } },
-      orologiaio:  { vita: 3.57, danno: 0.512, nodi: { vita: 1.438, danno: 2.188 }, tratti: { vita: 0.2, danno: 0.3 } },
-      astronoma:   { vita: 1.52, danno: 0.174, nodi: { vita: 1.563, danno: 2.563 }, tratti: { vita: 0.45, danno: 0.6 } },
-      suggeritore: { vita: 3.4, danno: 0.59, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.15, danno: 0.35 } },
-      impresario:  { vita: 3.4, danno: 0.3, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.55 } },
-      avvocato:    { vita: 2.88, danno: 0.37, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.15, danno: 0.35 } },
-      giudice:     { vita: 4.8, danno: 0.32, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.55 } },
-      spaventapasseri: { vita: 2.8, danno: 0.75, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.7 } },
-      orso:        { vita: 2.8, danno: 0.63, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.7 } },
-      giardiniera: { vita: 14.7, danno: 0.625, nodi: { vita: 0.8, danno: 1.6 }, tratti: { vita: 1.1, danno: 1.2 } },
-      verricello:  { vita: 2.8, danno: 0.7, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.7 } },
-      riflesso:    { vita: 2.8, danno: 0.6, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.7 } },
-      custode:     { vita: 4, danno: 0.45, nodi: { vita: 0.8, danno: 1.6 }, tratti: { vita: 1.1, danno: 1.2 } },
+      guardiano:   { vita: 6.04, danno: 0.642, nodi: { vita: 0.5, danno: 1.188 }, tratti: { vita: 0.2, danno: 0.45 }, gilda: { vita: 2.05, danno: 0.91, senza: { vita: 1.6, danno: 0.78 } } },
+      re:          { vita: 20.2, danno: 0.446, nodi: { vita: 0.813, danno: 2.813 }, tratti: { vita: 0.15, danno: 0.5 }, gilda: { vita: 1.18, danno: 4, senza: { vita: 0.9, danno: 0.88 } } },
+      capomastro:  { vita: 6.16, danno: 0.536, nodi: { vita: 0.625, danno: 1.5 }, tratti: { vita: 0.2, danno: 0.45 }, gilda: { vita: 2.5, danno: 0.7, senza: { vita: 1.6, danno: 0.65 } } },
+      colosso:     { vita: 19.1, danno: 0.615, nodi: { vita: 0.813, danno: 1.813 }, tratti: { vita: 0.3, danno: 0.45 }, gilda: { vita: 1.87, danno: 0.74, senza: { vita: 1.35, danno: 0.52 } } },
+      beniamino:   { vita: 5.6, danno: 0.607, nodi: { vita: 1.375, danno: 2.188 }, tratti: { vita: 0.45, danno: 0.9 }, gilda: { vita: 2.19, danno: 1.45, senza: { vita: 1.25, danno: 0.48 } } },
+      campionessa: { vita: 24.8, danno: 0.364, nodi: { vita: 3.188, danno: 3.75 }, tratti: { vita: 0.25, danno: 0.75 }, gilda: { vita: 1, danno: 1.6, senza: { vita: 0.8, danno: 0.41 } } },
+      mastro:      { vita: 7.12, danno: 0.893, nodi: { vita: 0.875, danno: 1.25 }, tratti: { vita: 0.3, danno: 0.45 }, gilda: { vita: 2.05, danno: 0.93, senza: { vita: 0.8, danno: 0.72 } } },
+      regina:      { vita: 20.7, danno: 0.665, nodi: { vita: 1.063, danno: 1.75 }, tratti: { vita: 0.3, danno: 0.45 }, gilda: { vita: 1.25, danno: 0.86, senza: { vita: 0.95, danno: 0.68 } } },
+      orologiaio:  { vita: 3.57, danno: 0.512, nodi: { vita: 1.438, danno: 2.188 }, tratti: { vita: 0.2, danno: 0.3 }, gilda: { vita: 1.9, danno: 0.66, senza: { vita: 1.04, danno: 0.45 } } },
+      astronoma:   { vita: 1.52, danno: 0.174, nodi: { vita: 1.563, danno: 2.563 }, tratti: { vita: 0.45, danno: 0.6 }, gilda: { vita: 1.43, danno: 1.52, senza: { vita: 1.1, danno: 0.72 } } },
+      suggeritore: { vita: 3.4, danno: 0.59, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.15, danno: 0.35 }, gilda: { vita: 1.35, danno: 0.78, senza: { vita: 1.25, danno: 0.65 } } },
+      impresario:  { vita: 3.4, danno: 0.3, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.55 }, gilda: { vita: 1.19, danno: 1.7, senza: { vita: 1, danno: 1.85 } } },
+      avvocato:    { vita: 2.88, danno: 0.37, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.15, danno: 0.35 }, gilda: { vita: 2.4, danno: 0.74, senza: { vita: 1.6, danno: 0.42 } } },
+      giudice:     { vita: 4.8, danno: 0.32, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.55 }, gilda: { vita: 1.42, danno: 1.02, senza: { vita: 1.2, danno: 0.47 } } },
+      spaventapasseri: { vita: 2.8, danno: 0.75, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.7 }, gilda: { vita: 1.15, danno: 0.93, senza: { vita: 1.7, danno: 0.67 } } },
+      orso:        { vita: 2.8, danno: 0.63, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.7 }, gilda: { vita: 2.2, danno: 1.08, senza: { vita: 1.3, danno: 0.72 } } },
+      giardiniera: { vita: 14.7, danno: 0.625, nodi: { vita: 0.8, danno: 1.6 }, tratti: { vita: 1.1, danno: 1.2 }, gilda: { vita: 1.08, danno: 0.87, senza: { vita: 0.95, danno: 0.7 } } },
+      verricello:  { vita: 2.8, danno: 0.7, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.7 }, gilda: { vita: 1.6, danno: 0.8, senza: { vita: 1.4, danno: 0.6 } } },
+      riflesso:    { vita: 2.8, danno: 0.6, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.7 }, gilda: { vita: 1.6, danno: 0.8, senza: { vita: 1.4, danno: 0.6 } } },
+      custode:     { vita: 4, danno: 0.45, nodi: { vita: 0.8, danno: 1.6 }, tratti: { vita: 1.1, danno: 1.2 }, gilda: { vita: 1.1, danno: 0.8, senza: { vita: 1, danno: 0.6 } } },
     },
   },
 
@@ -1713,7 +1718,7 @@ const DATI = {
   // difesa: quanta ne perde chi è maledetto, per "turni" suoi turni
   tratti: {
     pattoSangue:  { per: 'chierica', nodo: 'primaTu', vita: 0.2, difesa: 0.3, turni: 3 },   // quando usa la Benedizione da 2 punti: colpisce il marchiato con più vita, o se non ce n'è quello con più vita
-    malocchio:    { per: 'chierica', danno: 0.25 },                      // danno in meno di chi è maledetto
+    malocchio:    { per: 'chierica', danno: 0.25, probabilita: 0.25 },   // danno: in meno, di chi è maledetto. probabilita: che Luce, Cura o Benedizione valgano per tutta la squadra. Il costo si paga una volta, e Prima tu fa avanzare solo chi si è scelto
     albaNera:     { per: 'chierica' },                                   // Alba maledice tutti
     seteBattaglia: { per: 'lui', cura: 0.12 },                           // Affondo su un marchiato
     spalleMuro:   { per: 'lui', soglia: 0.5, danno: 0.25 },              // danno in più quando ha meno vita di così
@@ -1731,7 +1736,7 @@ const DATI = {
     braceViva:    { per: 'fuochista', restano: 2 },                      // le ultime braci non si spengono da sole
     mantice:      { per: 'fuochista', molt: 1.6 },                       // danno delle braci con Fiammata
     manoTesa:     { per: 'assassino', cura: 0.15 },                      // una parata riuscita cura chi era protetto
-    filoTeso:     { per: 'assassino', filo: 2 },                         // Filo che resta dopo Esecuzione
+    filoTeso:     { per: 'assassino', filo: 2, punti: 1 },               // filo: quello che resta dopo Esecuzione. punti: per ogni parata perfetta
     parolaData:   { per: 'assassino', resta: 0.4 },                      // parte dei danni di una parata fallita che arriva davvero, a lui e a chi proteggeva
   },
 
@@ -1809,7 +1814,8 @@ const TESTI = {
       costruisci: 'Build for {costo} gold', manca: 'You need {manca} more gold.', costruita: 'The guild is open!',
       assumi: 'Hire for {prezzo} gold', assunto: 'Hired', arrivo: 'Joins at level {livello}, with the gear and temper of the last zone you finished.', elemento: 'Element: {elemento}',
       prova: 'Try one fight', provaTesto: 'One fight with {chi}, {primo} and {secondo}. You win nothing and lose nothing.', vinta: 'Fight won', persa: 'Fight lost', torna: 'Back to the guild',
-      dove: 'The guild team plays in the zones you have finished, even before there are six of them.', squadra: 'Guild team', storia: 'Story team',
+      dove: 'The guild team plays in the zones you have finished, in the Undercroft and in the graveyard, even before there are six of them.',
+      scegli: 'Choose the team', chi: 'Who from the guild comes along? At least one.', almenoUno: 'Somebody has to come.', allaTorre: 'To the tower', alCimitero: 'To the graveyard', squadra: 'Guild team', storia: 'Story team',
       sospesa: 'Finish or abandon the run in progress first.', reazioni: 'Reactions', 
     },
     gilda: {
@@ -1906,7 +1912,7 @@ const TESTI = {
       spazzata:      { nome: 'Sweep', testo: '{danno} damage to all enemies and staggers them: {lei}\'s next hit on each deals x{moltSbilanciato}.',
                        testoNodo: '{danno} damage to all. {lei}\'s next {colpi} hits on each deal x{moltSbilanciato}.' },
       freccia:       { nome: 'Arrow', testo: '{danno} damage.', testoNodo: '{danno} damage. If staggered: points +{punti}.' },
-      marchio:       { nome: 'Mark', testo: '{danno} damage and marks the target.', testoNodo: '{danno} damage and marks the target {usi} times.' },
+      marchio:       { nome: 'Mark', testo: '{danno} damage and marks the target. If it dies, another enemy is marked.', testoNodo: '{danno} damage and marks the target {usi} times. If it dies, another enemy is marked.' },
       frecciaGelida: { nome: 'Frost Arrow', testo: '{danno} damage. Delays its turn and cools it.', testoNodo: '{danno} damage. Delays its turn a lot and cools it more.' },
       luce:          { nome: 'Light', testo: '{danno} damage. Heals the most wounded ally for {cura}.',
                        testoNodo: '{danno} damage. Heals the {alleati} most wounded allies for {cura}.' },
@@ -2136,6 +2142,7 @@ const TESTI = {
       chiamata: { nome: 'Curtain Call', testo: 'After a perfect defense against a counterattack, whoever was hit acts next.' },
       amnistia: { nome: 'Amnesty', testo: 'When you are acquitted, the bonus lasts for {colpi} attacks each.' },
     },
+    prossime: { stato: 'In progress', testo: 'Zone 9 is still being built. The door opens when it is ready.', pozzo: { nome: 'The Well', breve: 'In progress' } },
     regioni: {                                // maiuscola e articolo: il nome apre sempre una frase o un titolo
       cripta:   { nome: 'The Crypt', breve: 'Crypt', capo: 'The Crypt King', testo: 'Bones, blades and a King who does not stay down.', vittoria: 'The Crypt is cleared' },
       fucina:   { nome: 'The Forge', breve: 'Forge', capo: 'The Iron Colossus', vittoria: 'The Forge is cleared',
@@ -2355,7 +2362,7 @@ const TESTI = {
     // I tratti nascosti: i numeri arrivano da valoriTratto
     tratti: {
       pattoSangue: { nome: 'Blood Pact', testo: 'With After You, each Blessing also costs {chierica} {vita}% of her maximum health and curses an enemy for {turni} turns: -{difesa}% defense, and with none left they take that much more damage. It picks a marked enemy first, then whoever has the most health.' },
-      malocchio: { nome: 'Evil Eye', testo: 'Cursed enemies deal -{danno}% damage.' },
+      malocchio: { nome: 'Evil Eye', testo: 'Cursed enemies deal -{danno}% damage. When {chierica} heals or blesses an ally, there is a {probabilita}% chance the whole party gets it too.' },
       albaNera: { nome: 'Black Dawn', testo: 'Daybreak also curses every enemy.' },
       seteBattaglia: { nome: 'Thirst for Battle', testo: 'When Lunge hits a marked enemy, {lui} recovers {cura}% of his maximum health.' },
       spalleMuro: { nome: 'Back to the Wall', testo: 'With less than {soglia}% health, {lui} deals +{danno}% damage.' },
@@ -2373,7 +2380,7 @@ const TESTI = {
       braceViva: { nome: 'Never Quite Out', testo: 'The last {restano} embers on an enemy don\'t go out on their own.' },
       mantice: { nome: 'Deep Breath', testo: 'With Backdraft, embers burn for +{molt}% damage.' },
       manoTesa: { nome: 'Outstretched Hand', testo: 'With a successful parry, whoever {assassino} was protecting recovers {cura}% of their maximum health.' },
-      filoTeso: { nome: 'Taut Edge', testo: 'After Execution, {assassino} keeps {filo} Edge.' },
+      filoTeso: { nome: 'Taut Edge', testo: 'After Execution, {assassino} keeps {filo} Edge. Each perfect parry gives back {punti} skill point.' },
       parolaData: { nome: 'A Promise Kept', testo: 'A missed parry deals only {resta}% of its damage, to {assassino} and to whoever he was protecting.' },
     },
     strega: {
@@ -2503,7 +2510,7 @@ const TESTI = {
       nome: 'Name', attaccoBase: 'Attack', abilita: 'Skill', insieme: 'Ultimate, together', sinergia: 'With {altro}', propria: 'Ultimate', lingua: 'Language', piano: 'Floor {piano}/{totale}', round: 'Round {round}', buff: 'Buffs {numero}',
       nessunBuff: 'No buffs', velocita: 'Double speed', auto: 'Auto',
       turni: 'Who acts now and the next {numero} actions', punti: 'Skill points {punti}/{massimo}', intesa: 'Sync {livello}/{massimo}', combo: 'Combo! Sync {livello}: +{percento}% damage for {lui} and {lei}.',
-      colpisceTutti: 'Hits everyone', passiva: 'Passive', subira: 'takes {danno}', schegge: '-{danno}', maledice: '{chi} is cursed: −{difesa}% defense for {turni} turns.', saraMaledetto: 'cursed', tornano: 'The glass bites back: shards hit {chi}.', soloCura: '+{cura}', curaScudo: '+{cura}, shield +{scudo}', soloScudo: 'shield +{scudo}', benedice: '+{percento}% damage', scudo: '(shield {assorbito})', scudoPerso: 'Shield −{assorbito}', scudoPreso: 'Shield +{scudo}', aChi: 'to {chi}', aChissa: 'to who knows who', punto: '+{punti} skill point for you', innocuo: 'harmless', aTutti: 'to everyone', calorePiu: '+{livelli} heat', sfoga: 'vents its heat', ritarda: 'delays the turn', favoreMeno: 'favor {favore}', pubblicoDecide: 'the crowd decides', saldaSe: '+{lastre} glass', saldaTutti: '+{lastre} glass to all', rotteDecidono: 'stronger with less glass', siRompe: '{chi}: glass breaks.', siEspone: '{chi}: no glass left. Now is the time!', infranto: '{chi} is shattered: hit now!', bigBang: 'Big Bang!', siSalda: '{chi}: the glass is back.',
+      colpisceTutti: 'Hits everyone', passiva: 'Passive', subira: 'takes {danno}', schegge: '-{danno}', perTutti: '{mossa} reaches the whole party!', maledice: '{chi} is cursed: −{difesa}% defense for {turni} turns.', saraMaledetto: 'cursed', tornano: 'The glass bites back: shards hit {chi}.', soloCura: '+{cura}', curaScudo: '+{cura}, shield +{scudo}', soloScudo: 'shield +{scudo}', benedice: '+{percento}% damage', scudo: '(shield {assorbito})', scudoPerso: 'Shield −{assorbito}', scudoPreso: 'Shield +{scudo}', aChi: 'to {chi}', aChissa: 'to who knows who', punto: '+{punti} skill point for you', innocuo: 'harmless', aTutti: 'to everyone', calorePiu: '+{livelli} heat', sfoga: 'vents its heat', ritarda: 'delays the turn', favoreMeno: 'favor {favore}', pubblicoDecide: 'the crowd decides', saldaSe: '+{lastre} glass', saldaTutti: '+{lastre} glass to all', rotteDecidono: 'stronger with less glass', siRompe: '{chi}: glass breaks.', siEspone: '{chi}: no glass left. Now is the time!', infranto: '{chi} is shattered: hit now!', bigBang: 'Big Bang!', siSalda: '{chi}: the glass is back.',
       alzaSe: 'shield back up', alzaTutti: 'shields back up', scudoRompe: '{danno}: shield breaks!', scudoCritico: '{danno}/{scudo}: crit needed', scudoRegge: '{danno}/{scudo}: not enough', scudoRompeBreve: '{danno}: breaks!', scudoCriticoBreve: '{danno}/{scudo} crit', scudoReggeBreve: '{danno}/{scudo}', scudoPassa: '{passa} past the shield', cadeColpo: '{danno}: falls!', siCurera: '{danno}: he will heal', reggeScudo: '{chi}: the shield holds.', rompeScudo: '{chi}: the shield breaks. Now is the time!', rialzaScudo: '{chi}: the shield is back up.', tornaLuce: 'The shield throws the light back: it burns {chi}.', rinasce: '{chi}: "It isn\'t time yet." Finish him with a single blow.', siSiede: '{chi} takes a seat: "You deal with them."', siRialza: '{chi} gets up: "Must I do everything myself?"', nuovaBarra: '{chi} starts a new health bar.',
       favore: 'Crowd {favore}', favoreParty: 'you deal +{percento}%', favoreNemici: 'enemies deal +{percento}%', annoia: 'Repeated: the crowd gets bored', ovazione: 'Ovation! Points +{punti}, energy +{energia}.', favoreSu: 'The crowd cheers: favor {favore}.', favoreGiu: 'The crowd boos: favor {favore}.', siSfida: '{chi} challenges {bersaglio}.', poi: 'then', protegge: '(protects {chi})',
       ultiPronta: 'Ready', ultiChiesta: 'Pick the target in a moment', ultiPrenotata: '{mossa}: in a moment.', ultiAuto: 'With Auto on, ultimates fire by themselves.',
@@ -2539,7 +2546,8 @@ const TESTI = {
       costruisci: 'Costruisci per {costo} oro', manca: 'Mancano {manca} oro.', costruita: 'La gilda è aperta!',
       assumi: 'Assumi per {prezzo} oro', assunto: 'Nella gilda', arrivo: 'Arriva al livello {livello}, con il gear e la tempra dell\'ultima zona finita.', elemento: 'Elemento: {elemento}',
       prova: 'Prova uno scontro', provaTesto: 'Uno scontro con {chi}, {primo} e {secondo}. Non si vince e non si perde niente.', vinta: 'Scontro vinto', persa: 'Scontro perso', torna: 'Torna alla gilda',
-      dove: 'La squadra della gilda gioca nelle zone già finite, anche prima di essere in sei.', squadra: 'Squadra della gilda', storia: 'Squadra della storia',
+      dove: 'La squadra della gilda gioca nelle zone già finite, nei Sotterranei e nel cimitero, anche prima di essere in sei.',
+      scegli: 'Scegli la squadra', chi: 'Chi della gilda viene? Almeno uno.', almenoUno: 'Qualcuno deve venire.', allaTorre: 'Alla torre', alCimitero: 'Al cimitero', squadra: 'Squadra della gilda', storia: 'Squadra della storia',
       sospesa: 'Prima finisci o abbandona la run in corso.', reazioni: 'Reazioni', 
     },
     gilda: {
@@ -2636,7 +2644,7 @@ const TESTI = {
       spazzata:      { nome: 'Spazzata', testo: '{danno} danni a tutti e li sbilancia: il prossimo colpo di {lei} su ognuno fa x{moltSbilanciato}.',
                        testoNodo: '{danno} danni a tutti. I prossimi {colpi} colpi di {lei} su ognuno fanno x{moltSbilanciato}.' },
       freccia:       { nome: 'Freccia', testo: '{danno} danni.', testoNodo: '{danno} danni. Se sbilanciato: punti +{punti}.' },
-      marchio:       { nome: 'Marchio', testo: '{danno} danni e marchia il bersaglio.', testoNodo: '{danno} danni e marchia il bersaglio {usi} volte.' },
+      marchio:       { nome: 'Marchio', testo: '{danno} danni e marchia il bersaglio. Se muore, marchia un altro nemico.', testoNodo: '{danno} danni e marchia il bersaglio {usi} volte. Se muore, marchia un altro nemico.' },
       frecciaGelida: { nome: 'Freccia gelida', testo: '{danno} danni. Ritarda il suo turno e lo raffredda.', testoNodo: '{danno} danni. Ritarda molto il suo turno e lo raffredda di più.' },
       luce:          { nome: 'Luce', testo: '{danno} danni. Cura di {cura} l\'alleato più ferito.',
                        testoNodo: '{danno} danni. Cura di {cura} i {alleati} alleati più feriti.' },
@@ -2865,6 +2873,7 @@ const TESTI = {
       chiamata: { nome: 'Chiamata in scena', testo: 'Dopo una difesa perfetta da un contrattacco, chi si è difeso agisce subito dopo.' },
       amnistia: { nome: 'Amnistia', testo: 'Quando siete assolti, il bonus vale per {colpi} attacchi a testa.' },
     },
+    prossime: { stato: 'In lavorazione', testo: 'La zona 9 è ancora in lavorazione. La porta si apre quando è pronta.', pozzo: { nome: 'Il Pozzo', breve: 'In lavorazione' } },
     regioni: {
       cripta:   { nome: 'La Cripta', breve: 'Cripta', capo: 'Il Re della Cripta', testo: 'Ossa, lame e un Re che non resta a terra.', vittoria: 'La Cripta è superata' },
       fucina:   { nome: 'La Fucina', breve: 'Fucina', capo: 'Il Colosso di ferro', vittoria: 'La Fucina è superata',
@@ -3084,7 +3093,7 @@ const TESTI = {
     // I tratti nascosti: i numeri arrivano da valoriTratto
     tratti: {
       pattoSangue: { nome: 'Patto di sangue', testo: 'Con Prima tu, ogni Benedizione toglie a {chierica} anche il {vita}% della vita massima e maledice un nemico per {turni} turni: −{difesa}% difesa, e chi non ne ha più subisce altrettanti danni in più. Sceglie prima un marchiato, poi chi ha più vita.' },
-      malocchio: { nome: 'Malocchio', testo: 'I nemici maledetti fanno −{danno}% danni.' },
+      malocchio: { nome: 'Malocchio', testo: 'I nemici maledetti fanno −{danno}% danni. Quando {chierica} cura o benedice un alleato, c\'è il {probabilita}% di probabilità che valga per tutta la squadra.' },
       albaNera: { nome: 'Alba nera', testo: 'Alba maledice anche tutti i nemici.' },
       seteBattaglia: { nome: 'Sete di battaglia', testo: 'Quando Affondo colpisce un marchiato, {lui} recupera il {cura}% della vita massima.' },
       spalleMuro: { nome: 'Spalle al muro', testo: 'Con meno del {soglia}% di vita, {lui} fa +{danno}% danni.' },
@@ -3102,7 +3111,7 @@ const TESTI = {
       braceViva: { nome: 'Brace viva', testo: 'Le ultime {restano} braci su un nemico non si spengono da sole.' },
       mantice: { nome: 'Respiro profondo', testo: 'Con Fiammata le braci fanno +{molt}% danni.' },
       manoTesa: { nome: 'Mano tesa', testo: 'Con una parata riuscita, chi {assassino} stava proteggendo recupera il {cura}% della vita massima.' },
-      filoTeso: { nome: 'Filo teso', testo: 'Dopo Esecuzione, a {assassino} restano {filo} Filo.' },
+      filoTeso: { nome: 'Filo teso', testo: 'Dopo Esecuzione, a {assassino} restano {filo} Filo. Ogni parata perfetta restituisce {punti} punto abilità.' },
       parolaData: { nome: 'Parola data', testo: 'Una parata fallita fa solo il {resta}% dei suoi danni, a {assassino} e a chi stava proteggendo.' },
     },
     strega: {
@@ -3231,7 +3240,7 @@ const TESTI = {
       nome: 'Nome', attaccoBase: 'Attacco', abilita: 'Abilità', insieme: 'Ulti, insieme', sinergia: 'Con {altro}', propria: 'Ulti', lingua: 'Lingua', piano: 'Piano {piano}/{totale}', round: 'Round {round}', buff: 'Buff {numero}',
       nessunBuff: 'Nessun buff', velocita: 'Velocità doppia', auto: 'Auto',
       turni: 'Chi agisce ora e le prossime {numero} azioni', punti: 'Punti abilità {punti}/{massimo}', intesa: 'Intesa {livello}/{massimo}', combo: 'Combo! Intesa {livello}: +{percento}% danni per {lui} e {lei}.',
-      colpisceTutti: 'Colpisce tutti', passiva: 'Passiva', subira: 'subirà {danno}', schegge: '-{danno}', maledice: '{chi} è sotto maledizione: −{difesa}% difesa per {turni} turni.', saraMaledetto: 'maledetto', tornano: 'Il vetro si ribella: le schegge colpiscono {chi}.', soloCura: '+{cura}', curaScudo: '+{cura}, scudo +{scudo}', soloScudo: 'scudo +{scudo}', benedice: '+{percento}% danni', scudo: '(scudo {assorbito})', scudoPerso: 'Scudo −{assorbito}', scudoPreso: 'Scudo +{scudo}', aChi: 'a {chi}', aChissa: 'a chissà chi', punto: '+{punti} punto abilità per voi', innocuo: 'innocuo', aTutti: 'a tutti', calorePiu: '+{livelli} calore', sfoga: 'sfoga il calore', ritarda: 'ritarda il turno', favoreMeno: 'favore {favore}', pubblicoDecide: 'decide il pubblico', saldaSe: '+{lastre} vetro', saldaTutti: '+{lastre} vetro a tutti', rotteDecidono: 'più forte con meno vetro', siRompe: '{chi}: si rompe un vetro.', siEspone: '{chi}: vetro finito. È il momento!', infranto: '{chi} è in pezzi: colpisci adesso!', bigBang: 'Big Bang!', siSalda: '{chi}: il vetro torna intero.',
+      colpisceTutti: 'Colpisce tutti', passiva: 'Passiva', subira: 'subirà {danno}', schegge: '-{danno}', perTutti: '{mossa} arriva a tutta la squadra!', maledice: '{chi} è sotto maledizione: −{difesa}% difesa per {turni} turni.', saraMaledetto: 'maledetto', tornano: 'Il vetro si ribella: le schegge colpiscono {chi}.', soloCura: '+{cura}', curaScudo: '+{cura}, scudo +{scudo}', soloScudo: 'scudo +{scudo}', benedice: '+{percento}% danni', scudo: '(scudo {assorbito})', scudoPerso: 'Scudo −{assorbito}', scudoPreso: 'Scudo +{scudo}', aChi: 'a {chi}', aChissa: 'a chissà chi', punto: '+{punti} punto abilità per voi', innocuo: 'innocuo', aTutti: 'a tutti', calorePiu: '+{livelli} calore', sfoga: 'sfoga il calore', ritarda: 'ritarda il turno', favoreMeno: 'favore {favore}', pubblicoDecide: 'decide il pubblico', saldaSe: '+{lastre} vetro', saldaTutti: '+{lastre} vetro a tutti', rotteDecidono: 'più forte con meno vetro', siRompe: '{chi}: si rompe un vetro.', siEspone: '{chi}: vetro finito. È il momento!', infranto: '{chi} è in pezzi: colpisci adesso!', bigBang: 'Big Bang!', siSalda: '{chi}: il vetro torna intero.',
       alzaSe: 'rialza lo scudo', alzaTutti: 'rialza gli scudi', scudoRompe: '{danno}: lo scudo cede!', scudoCritico: '{danno}/{scudo}: serve un critico', scudoRegge: '{danno}/{scudo}: non basta', scudoRompeBreve: '{danno}: cede!', scudoCriticoBreve: '{danno}/{scudo} crit.', scudoReggeBreve: '{danno}/{scudo}', scudoPassa: '{passa} sotto allo scudo', cadeColpo: '{danno}: cade!', siCurera: '{danno}: si curerà', reggeScudo: '{chi}: lo scudo regge.', rompeScudo: '{chi}: lo scudo cede. È il momento!', rialzaScudo: '{chi}: lo scudo torna su.', tornaLuce: 'Lo scudo rimanda la luce: brucia {chi}.', rinasce: '{chi}: "Non è ancora ora." Va finito con un colpo solo.', siSiede: '{chi} si siede: "Pensaci tu."', siRialza: '{chi} si alza: "Devo fare tutto io?"', nuovaBarra: '{chi} comincia un\'altra barra di vita.',
       favore: 'Pubblico {favore}', favoreParty: 'voi fate +{percento}%', favoreNemici: 'i nemici fanno +{percento}%', annoia: 'Ripetuta: il pubblico si annoia', ovazione: 'Ovazione! Punti +{punti}, energia +{energia}.', favoreSu: 'Il pubblico esulta: favore {favore}.', favoreGiu: 'Il pubblico fischia: favore {favore}.', siSfida: '{chi} sfida {bersaglio}.', poi: 'poi', protegge: '(protegge {chi})',
       ultiPronta: 'Carica', ultiChiesta: 'Tra un attimo scegli il bersaglio', ultiPrenotata: '{mossa}: tra un attimo.', ultiAuto: 'Con Auto attivo le ulti partono da sole.',
@@ -3923,8 +3932,9 @@ function creaRegole(DATI) {
   const parteNodi = (s, quanta = D.cimitero.quanta) => Math.min(1, s.nodi.filter(id => !D.nodi[id].piccolo && (D.nodi[id].ramo === 'coppia' || s.eroi.some(e => e.id === D.nodi[id].ramo))).reduce((t, id) => t + D.nodi[id].costo * (D.cimitero.pesi[D.nodi[id].regione] ?? 1), 0) / quanta);
   function misuraOmbra(s, tipo, { ombre: { [tipo]: ombra }, ...comuni } = D.cimitero) {
     const colpi = s.eroi.reduce((t, e) => t + e.attacco * piuMosse(s, e) * (1 + Math.min(1, probCritico(s, e)) * (moltCritico(s, e) - 1)), 0), vita = s.eroi.reduce((t, e) => t + e.pvMax, 0) / s.eroi.length;
-    const o = { ...comuni, ...ombra }, d = D.nemici[tipo], suoi = s.eroi.flatMap(e => trattiDi(e.id)), tanti = s.eroi.length > G.partyMassimo ? 1 + o.quinto : 1, svegli = suoi.filter(id => s.tratti.includes(id)).length / suoi.length;
-    const piu = k => o[k] * (1 + o.tratti[k] * svegli) * (1 + o.nodi[k] * parteNodi(s, o.quanta));
+    const o = { ...comuni, ...ombra }, d = D.nemici[tipo], suoi = s.eroi.flatMap(e => trattiDi(e.id)), tanti = s.eroi.length > G.partyMassimo ? 1 + o.quinto : 1, svegli = suoi.length && suoi.filter(id => s.tratti.includes(id)).length / suoi.length;   // chi è della gilda non ne ha
+    const { quest: { chi }, massimo } = DATI.gilda, sua = o.gilda && (s.eroi.some(e => e.id === chi) ? o.gilda : o.gilda.senza);
+    const perGilda = k => (s.gilda ? sua[k] * (s.eroi.length / massimo) ** o.pochi[k] : 1), piu = k => o[k] * (1 + o.tratti[k] * svegli) * (1 + o.nodi[k] * parteNodi(s, o.quanta)) * perGilda(k);
     return { vita: piu('vita') * colpi / d.vita * passaInMedia(tipo), danno: piu('danno') * tanti * vita / d.attacco };
   }
   function misuraProva(s) {
@@ -5088,6 +5098,23 @@ function creaRegole(DATI) {
     cambia(ev, b, { protetto: 1 });
   }
 
+  // Quello che Cura e Benedizione fanno a chi le riceve
+  function aiuta(s, ev, e, k) {
+    if (k.cura) {
+      curaConGrazia(s, ev, e, quantoCura(s, e));
+      strucca(ev, e, toglieCura(s));
+      if (e.reati && ha(s, 'confessione')) cambia(ev, e, { reati: 0 });
+    }
+    if (k.benedice) cambia(ev, e, { benedetto: usiBenedizione(s) });
+  }
+  // Malocchio: a volte l'aiuto della Sacerdotessa arriva anche a chi non l'ha già avuto. Una mossa che non può usare su di sé non le torna indietro
+  function ancheAgli(s, ev, eroe, idSkill, avuto) {
+    const altri = vivi(s.eroi).filter(e => !avuto.includes(e) && !(mossa(idSkill).altrui && e === eroe));
+    if (eroe.id !== D.tratti.malocchio.per || !haTratto(s, 'malocchio') || !altri.length || casuale(s) >= D.tratti.malocchio.probabilita) return [];
+    ev.push({ tipo: 'perTutti', id: eroe.id, skill: idSkill });
+    return altri;
+  }
+
   function esegui(s, idSkill, idBersaglio) {
     if (blocco(s, idSkill)) return null;
     const k = conNodi(s, idSkill), eroe = unita(s, s.attore);
@@ -5115,11 +5142,8 @@ function creaRegole(DATI) {
 
     if (k.bersaglio === 'alleato') {
       const [b] = bersagli, eraGrave = grave(b);
-      if (k.cura) curaConGrazia(s, ev, b, quantoCura(s, b));
-      if (k.cura) strucca(ev, b, toglieCura(s));
-      if (k.cura && b.reati && ha(s, 'confessione')) cambia(ev, b, { reati: 0 });
+      if (k.cura || k.benedice) for (const e of [b, ...ancheAgli(s, ev, eroe, idSkill, [b])]) aiuta(s, ev, e, k);
       if (k.cura && eraGrave) cambiaPunti(s, ev, nodo(s, 'curaPunto', 'punti', 0));
-      if (k.benedice) cambia(ev, b, { benedetto: usiBenedizione(s) });
       if (k.benedice && haTratto(s, 'pattoSangue')) {
         const costo = costoVita(s, idSkill), n = daMaledire(s);
         if (costo) infliggi(s, eroe, costo, ev, { vero: true, patto: true });
@@ -5196,6 +5220,7 @@ function creaRegole(DATI) {
         cambia(ev, b, { tenacia: Math.min(G.tenacia.massimo, b.tenacia + 1) });
       }
     }
+    if (k.marchia) for (const b of bersagli) if (b.pv <= 0) passaMarchio(s, ev);   // dopo tutti i colpi: chi viene colpito ha già il suo
     reagiscono(s, ev, eroe, reazioni);
     if (k.insieme && compagno(s).pv > 0) {       // se il bersaglio è già caduto, il compagno colpisce il più debole
       const c = compagno(s), b = bersagli[0].pv > 0 ? bersagli[0] : vivi(s.nemici).sort((x, y) => x.pv - y.pv)[0];
@@ -5210,7 +5235,10 @@ function creaRegole(DATI) {
     if (certo) cambia(ev, eroe, { certo: 0 });
     if (k.molt) consumaBenedizione(s, [eroe], ev);
     if (k.molt) consumaAssoluzione(ev, [eroe]);
-    if (k.molt && k.cura) for (const e of piuFeriti(s)) curaConGrazia(s, ev, e, curaLuce(s));
+    if (k.molt && k.cura) {
+      const feriti = piuFeriti(s);
+      for (const e of [...feriti, ...ancheAgli(s, ev, eroe, idSkill, feriti)]) curaConGrazia(s, ev, e, curaLuce(s));
+    }
     if (k.affila && eroe.filo) cambia(ev, eroe, { filo: Math.min(eroe.filo, tratto(s, 'filoTeso', 'filo', 0)) });
     if (k.guadagno) s.bis = false;
     if (s.punti === 0 && ha(s, 'baseTotale')) s.basePotenziata = true;
@@ -5369,6 +5397,11 @@ function creaRegole(DATI) {
   };
   const dannoInsieme = (s, e) => e.attacco * D.ulti.schiena.risposta * moltDanno(s) * tifo(s) * grinta(e);   // la risposta di uno dei due
 
+  // Se il colpo che marchia uccide, il marchio va a chi ha più vita, con precedenza a chi non è marchiato
+  function passaMarchio(s, ev) {
+    const [n] = vivi(s.nemici).sort((x, y) => !!x.marchiato - !!y.marchiato || y.pv - x.pv);
+    if (n) cambia(ev, n, { marchiato: Math.max(n.marchiato, usiMarchio(s)) });
+  }
   // Il secondo nemico è il successivo in fila, con precedenza a chi non è marchiato
   function secondoMarchio(s, b) {
     const i = s.nemici.indexOf(b);
@@ -5515,7 +5548,7 @@ function creaRegole(DATI) {
     affila(s, ev, e, D.passive.sangueFreddo[esito]);
     if (esito === 'blocco') return false;
     const altri = vivi(s.nemici).filter(x => x !== n), { faseDue } = n, rimanda = pieno * rimandaParata(s) * (1 + nodo(s, 'rimandaPiu', 'danno', 0));
-    if (ha(s, 'puntoParata')) cambiaPunti(s, ev, valore(s, 'puntoParata').punti);
+    cambiaPunti(s, ev, (ha(s, 'puntoParata') ? valore(s, 'puntoParata').punti : 0) + tratto(s, 'filoTeso', 'punti', 0));
     if (protagonista(difeso) && ha(s, 'fiducia') && s.intesa < intesaMassima(s)) {
       s.intesa = Math.min(intesaMassima(s), s.intesa + valore(s, 'fiducia').livelli);
       ev.push({ tipo: 'intesa', intesa: s.intesa });
@@ -6139,6 +6172,7 @@ function creaRegole(DATI) {
   }
   const regioneAperta = (p, id) => !D.regioni[id].dopo || p.completate[D.regioni[id].dopo] > 0;
   const regioniAperte = p => idRegioni.filter(id => regioneAperta(p, id));
+  const regioniProssime = p => Object.keys(D.prossime).filter(id => !D.regioni[id] && regioneAperta(p, D.prossime[id].dopo));   // quelle ancora in lavorazione, da mostrare chiuse
   // --- Reclute: chi va nella torre e chi si unisce ---
   const idProtagonisti = idStoria.filter(id => D.personaggi[id].ruolo === 'protagonista');
   const RUOLI = ['healer', 'tank', 'spalla', 'dot', 'parata'];   // nell'ordine in cui stanno nel party, dopo i protagonisti
@@ -6481,9 +6515,10 @@ function creaRegole(DATI) {
   // La regione delle ondate: l'ultima di quelle esplorate, che le sa chi disegna. null finché i Sotterranei sono chiusi
   const regioneOndate = (p, esplorate = regioniAperte(p)) => (p.vinti[D.ondate.dopo] > 0 && regioniAperte(p).findLast(id => esplorate.includes(id))) || null;
   // I buff salvati al guardiano restano dove sono: qui non si usano e non si perdono
-  function iniziaOndate(p, seme, regione = regioneOndate(p)) {
-    if (!regioneOndate(p, [regione])) return null;
-    return Object.assign(nuovaRun(seme, p, false, regione, 1), { ripartenza: copia(p.ripartenza) });
+  // seconda: chi della gilda ci va al posto di John e Jane, o null
+  function iniziaOndate(p, seme, regione = regioneOndate(p), seconda = null) {
+    if (!regioneOndate(p, [regione]) || (seconda && !assunti(p, seconda))) return null;
+    return Object.assign(nuovaRun(seme, p, false, regione, 1, null, seconda), { ripartenza: copia(p.ripartenza) });
   }
   // La seconda squadra da sola, anche incompleta: solo nelle regioni già finite. null se non può partire
   function iniziaGilda(p, seme, regione, ids) {
@@ -6491,8 +6526,10 @@ function creaRegole(DATI) {
     if (!(p.completate[regione] > 0) || conMete(regione) || !ids.length || ids.length > massimo || new Set(ids).size !== ids.length || !ids.every(id => Object.hasOwn(personaggi, id))) return null;
     return nuovaRun(seme, p, false, regione, 0, null, ids);
   }
-  // Quella che si è comprata, tutta
-  const iniziaSeconda = (p, seme, regione) => (p.gilda?.length ? iniziaGilda(p, seme, regione, p.gilda) : null);
+  // Almeno uno, senza doppioni, e tutti già comprati
+  const assunti = (p, ids) => ids.length > 0 && new Set(ids).size === ids.length && ids.every(id => !!p.gilda?.includes(id));
+  // Con chi si è comprato: tutti, o solo quelli scelti
+  const iniziaSeconda = (p, seme, regione, ids = p.gilda || []) => (assunti(p, ids) ? iniziaGilda(p, seme, regione, ids) : null);
   // Uno scontro solo, per conoscere un personaggio prima di comprarlo: il primo piano dell'ultima regione finita che non ha leggi, con due che fanno reazione con lui. Non dà niente
   function iniziaSaggio(p, seme, id) {
     if (!p.gilda || !nellaGilda(p, id)) return null;
@@ -6508,9 +6545,10 @@ function creaRegole(DATI) {
   }
   // Come sopra: la run salvata al guardiano non si tocca
   const sfidabile = (p, tipo) => (tipo === PROVA ? provaAperta(p) : tombaAperta(p, tipo));
-  function iniziaOmbra(p, seme, tipo) {
-    if (!sfidabile(p, tipo)) return null;
-    return Object.assign(nuovaRun(seme, p, false, postoCapo(tipo).regione, 0, tipo), { ripartenza: copia(p.ripartenza) });
+  // seconda: come nei Sotterranei. La prova della strega sveglia i tratti della squadra della storia, e la gioca solo lei
+  function iniziaOmbra(p, seme, tipo, seconda = null) {
+    if (!sfidabile(p, tipo) || (seconda && (tipo === PROVA || !assunti(p, seconda)))) return null;
+    return Object.assign(nuovaRun(seme, p, false, postoCapo(tipo).regione, 0, tipo, seconda), { ripartenza: copia(p.ripartenza) });
   }
   // Quanto oro in più danno le clausole accettate, su quello guadagnato fin qui
   const oroClausole = s => Math.round((s.guadagni.oroNemici + s.guadagni.oroPiani + s.guadagni.oroUnici) * s.clausole.reduce((t, id) => t + D.clausole.lista[id].oro, 0));
@@ -6837,7 +6875,7 @@ function creaRegole(DATI) {
            PROVA, sfidabile, tombe, postoCapo, cimiteroAperto, tombaAperta, premioOmbra, iniziaOmbra,
            iniziaGilda, dellaGilda, gildaAperta, costruisciGilda, arruola, iniziaSeconda, iniziaSaggio, tuttaLaGilda, dati: D, colpitiCon, reazioniPreviste, valoriReazione,
            regioneOndate, iniziaOndate, bottino, aumentoOndata, minibossOndata, inFondo, rilancioOndata, rilancia, esciOndate, iniziaRun, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, qualeTesto, valoriNodo, unici, uniciDi, uniciPresi,
-           fila, pianiDi, pianiRun, pianoAttuale, difesa, intervallo, suUno, radunati, passante, nellaGilda, prezzoGilda, iniziaSfida, mete, stagioneDi, scambiaMete, entraMeta, conMete, mancaGilda, tutti, tocca, monetaDi, desidera, bloccoDesiderio, desiderioAutomatico, chiPaga, resaDesiderio: resa, conDebiti, regioneAperta, regioniAperte,
+           fila, pianiDi, pianiRun, pianoAttuale, difesa, intervallo, suUno, radunati, passante, nellaGilda, prezzoGilda, iniziaSfida, mete, stagioneDi, scambiaMete, entraMeta, conMete, mancaGilda, tutti, tocca, monetaDi, desidera, bloccoDesiderio, desiderioAutomatico, chiPaga, resaDesiderio: resa, conDebiti, regioneAperta, regioniAperte, regioniProssime,
            nuovaRun, stradeAperte, scegliStrada, oroTrovato, categoriaDi, riposa, potenziabili, intesaMassima, avanza, risolviParata, caricaPropria, posizioneParata, esitoParata, parataAutomatica, valoriParata, parante, esegui, lanciaUlti, bloccoUlti, ultiDi, ultiAperte, scegliUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, barraTurni, intenzione, blocco,
            gruppo,
            restituisceOra: n => !!rendeOra(n), coperte, vitaNascosta, giraCarta, cartaAutomatica, ritornoPrevisto, bersagliValidi, colpisceTutti, dannoPrevisto, spostamentiPrevisti, rimbalzo, riverberoPrevisto, rovente, puntiMassimi, conPubblico, annoia, round, furia, roundTotali,

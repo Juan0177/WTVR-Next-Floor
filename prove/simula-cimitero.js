@@ -14,7 +14,7 @@ const TAPPE = [['arena', 'arrivo', 'C+R'], ['arena', 'metà', 'C+B'], ['arena', 
                ['teatro', 'metà', 'C+R+L'], ['teatro', 'tutto', 'C+L+B'], ['teatro', 'tutto', 'R+L+E'], ['teatro', 'tutto', 'C+B+E'], ['teatro', 'tutto', 'C+R+L'],
                ['teatro', 'metà + 1 tratto', 'C+R+E'], ['teatro', 'tutto + tratti', 'C+R+E'], ['teatro', 'tutto + tratti', 'R+L+B'], ['teatro', 'tutto + tratti', 'C+L+B'],
                ['tribunale', 'metà', 'C+R+L'], ['tribunale', 'tutto', 'C+L+B'], ['tribunale', 'tutto', 'R+L+E'], ['tribunale', 'tutto', 'C+R+E'], ['tribunale', 'tutto + tratti', 'C+R+E'], ['tribunale', 'tutto + tratti', 'R+L+B'], ['tribunale', 'tutto + tratti', 'C+L+B'],
-               ['giardino', 'metà', 'C+R+L+B'], ['giardino', 'tutto', 'C+R+L+B'], ['giardino', 'tutto', 'C+R+L+E'], ['giardino', 'tutto', 'R+L+B+E'], ['giardino', 'tutto + tratti', 'C+R+L+B'], ['giardino', 'tutto + tratti', 'C+R+B+E']];
+               ['giardino', 'metà', 'C+R+L+B'], ['giardino', 'tutto', 'C+R+L+B'], ['giardino', 'tutto', 'C+R+L+E'], ['giardino', 'tutto', 'R+L+B+E'], ['giardino', 'tutto + 2 tratti', 'C+R+L+E'], ['giardino', 'tutto + tratti', 'C+R+L+B'], ['giardino', 'tutto + tratti', 'C+R+B+E']];
 
 function party(R, [regione, caso, squadra], finita = false) {
   const p = conCompagni(CASI(R, regione)[caso], squadra), fino = REGIONI.indexOf(regione) + finita;

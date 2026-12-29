@@ -55,6 +55,28 @@ test('Cripta: Sfonda la folla, Passaparola, Uno di meno', () => {
   assert.equal(t.intesa, intesa + 1);
 });
 
+test('Marchio che uccide: il marchio passa a un altro nemico, anche insieme a Passaparola e Doppio marchio', () => {
+  const marchi = (nodi, quanti, prepara = () => {}) => {
+    const x = scontro(nodi, quanti);
+    x.n.pv = 1;
+    prepara(x);
+    fai(x.s, 'lei', 'marchio', x.n.id);
+    return x.s.nemici.map(y => y.marchiato);
+  };
+  assert.deepEqual(marchi([], 3), [0, 1, 0], 'a chi ha più vita, anche senza nodi');
+  assert.deepEqual(marchi(['marchioDoppio'], 3), [0, 2, 0], 'con tutti i suoi utilizzi');
+  assert.deepEqual(marchi([], 3, x => { x.s.nemici[1].marchiato = 1; }), [0, 1, 1], 'prima a chi non è marchiato');
+  assert.deepEqual(marchi(['marchioDoppio'], 2, x => { x.s.nemici[1].marchiato = 1; }), [0, 2], 'se lo sono tutti, lo rinnova');
+  assert.deepEqual(marchi([], 1), [0], 'senza altri nemici non succede niente');
+  assert.deepEqual(marchi(['marchioEredita'], 3, x => { x.n.marchiato = 1; }).slice(1), [1, 1], 'Passaparola passa il vecchio, Marchio il nuovo');
+  assert.deepEqual(marchi([], 3, x => { x.s.buff.push('doppioMarchio'); }), [0, 1, 1], 'Doppio marchio: non va sprecato su chi viene colpito subito dopo');
+  assert.deepEqual(marchi([], 4, x => { x.s.buff.push('doppioMarchio'); x.s.nemici[1].pv = 1; }), [0, 0, 1, 1], 'se cadono in due, ne passano due');
+  const { s, n } = scontro([], 2);
+  n.pv = 1;
+  fai(s, 'lei', 'freccia', n.id);
+  assert.deepEqual(s.nemici.map(x => x.marchiato), [0, 0], 'le altre mosse non marchiano nessuno');
+});
+
 test('Fucina: Sangue caldo, Gelo profondo, Ignifughi, Incendio doloso', () => {
   const { s, lui, n } = scontro(['sangueCaldo']);
   for (const [tempo, piu] of [[50, 0], [150, 0.05], [350, 0.15], [900, 0.2]]) { s.tempo = tempo; assert.equal(danno(s, 'lui', 'fendente', n), Math.round(lui.attacco * (1 + piu)), 'al tempo ' + tempo); }

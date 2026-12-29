@@ -343,6 +343,7 @@ const CASI = (R, regione = 'cripta') => ({
     return {
       'metà': progressi(R, 7, nodi, tutti(conArmi(8, 28, skill(28)), armi, temprati(3), conTratti(R, 1))),
       'tutto': progressi(R, 8, aperti('giardino'), tutti(conArmi(8, 30, skill(30)), temprati(3), sovra, conTratti(R, 1))),
+      'tutto + 2 tratti': progressi(R, 8, aperti('giardino'), tutti(conArmi(8, 30, skill(30)), temprati(3), sovra, conTratti(R, 2))),
       'tutto + tratti': progressi(R, 8, aperti('giardino'), tutti(conArmi(8, 30, skill(30)), temprati(3), sovra, conTratti(R, 3))),
     };
   },

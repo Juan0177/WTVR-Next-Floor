@@ -94,7 +94,7 @@ const RUMORI = {
 const EVENTI = {
   cura: 'cura', scudo: 'scudo', vetroRotto: 'vetro', infranto: 'scudoRotto', scudoRotto: 'scudoRotto', scudoRegge: 'regge', scudoRialzato: 'scudo', riverbero: 'fiamma', rinasce: 'cura', nuovaBarra: 'rabbia', siSiede: 'posa',
   siRialza: 'rabbia', rimbalzo: 'schegge', vetroSaldato: 'scudo', furia: 'rabbia', crollo: 'schianto', esplosione: 'esplode', fase2: 'rabbia', parata: 'attento', contro: 'attento', turnoRubato: 'fischi', rabbia: 'rabbia', evocato: 'posa',
-  ritardo: 'ritardo', anticipo: 'anticipo', ovazione: 'folla', combo: 'combo', maledetto: 'maledici',
+  ritardo: 'ritardo', anticipo: 'anticipo', ovazione: 'folla', combo: 'combo', maledetto: 'maledici', perTutti: 'livello',
   legge: 'legge', condanna: 'condanna', assoluzione: 'assoluzione',
   desiderio: 'moneta', debito: 'debito',
 };

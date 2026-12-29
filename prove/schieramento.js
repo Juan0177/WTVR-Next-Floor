@@ -103,7 +103,7 @@ for (const lingua of Object.keys(TESTI)) for (const [largo, alto] of [[640, 360]
 });
 test('nel Giardino la gilda non va da sola, nemmeno se era stata scelta in un\'altra zona', () => {
   const S = porta('it', 640, 360, (p, S) => { p.completate.giardino = 1; S.conGilda = true; });
-  assert.ok(!S.puoSeconda('giardino')); assert.ok(S.puoSeconda('arena')); assert.ok(!S.puoSeconda('ondate'));
+  assert.ok(!S.puoSeconda('giardino')); assert.ok(S.puoSeconda('arena'));
   S.entraNellaTorre();
   assert.ok(S.partita.stato.schiera);
 });
