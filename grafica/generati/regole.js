@@ -1656,13 +1656,13 @@ const DATI = {
     zone: {
       cripta: { vita: 43.7, danno: 58.3, gilda: { vita: 40.0, danno: 53.2 }, sale: -0.012, eroi: { chierica: -0.02, pietra: 0.03, gladiatrice: -0.02, fuochista: -0.08, assassino: -0.07 } },
       fucina: { vita: 220, danno: 196, gilda: { vita: 206, danno: 184 }, sale: -0.02, eroi: { chierica: -0.03, pietra: -0.02, gladiatrice: 0.04, assassino: -0.07 } },
-      arena: { vita: 1310, danno: 693, gilda: { vita: 923, danno: 486 }, sale: -0.009, eroi: { chierica: 0.06, pietra: 0.16, gladiatrice: 0.05, assassino: -0.05 } },
-      castello: { vita: 4850, danno: 1280, gilda: { vita: 3130, danno: 826 }, sale: -0.003, eroi: { chierica: 0.04, pietra: 0.21, gladiatrice: 0.16, fuochista: 0.11, assassino: 0.08 } },
+      arena: { vita: 1570, danno: 832, gilda: { vita: 923, danno: 486 }, sale: -0.009, eroi: { chierica: 0.07, pietra: 0.26, gladiatrice: 0.13, fuochista: 0.07 } },
+      castello: { vita: 7760, danno: 2050, gilda: { vita: 3130, danno: 826 }, sale: -0.003, eroi: { chierica: 0.13, pietra: 0.39, gladiatrice: 0.28, fuochista: 0.29, assassino: 0.14 } },
       osservatorio: { vita: 11500, danno: 1530, gilda: { vita: 12000, danno: 1590 }, sale: -0.043, eroi: { chierica: 0.12, pietra: -0.08, gladiatrice: -0.13, fuochista: -0.16, assassino: -0.06 } },
-      teatro: { vita: 87700, danno: 5680, gilda: { vita: 53600, danno: 3460 }, sale: -0.045, eroi: { chierica: 0.08, pietra: -0.1, gladiatrice: 0.02, fuochista: 0.11, assassino: 0.09 } },
-      tribunale: { vita: 164000, danno: 5190, gilda: { vita: 163000, danno: 5140 }, sale: -0.013, eroi: { chierica: -0.07, pietra: 0.07, gladiatrice: 0.06, assassino: -0.07 } },
-      giardino: { vita: 876000, danno: 14800, gilda: { vita: 2180000, danno: 13900 }, sale: -0.036, eroi: { chierica: 0.02, gladiatrice: -0.11, fuochista: 0.08 } },
-      pozzo: { vita: 1810000, danno: 30400, gilda: { vita: 4470000, danno: 28200 }, sale: -0.021, eroi: { chierica: -0.04, pietra: -0.15, gladiatrice: -0.07, fuochista: 0.07, assassino: 0.18 } },
+      teatro: { vita: 79600, danno: 5150, gilda: { vita: 53600, danno: 3460 }, sale: -0.045, eroi: { chierica: 0.06, pietra: -0.11, fuochista: 0.06, assassino: 0.05 } },
+      tribunale: { vita: 164000, danno: 5190, gilda: { vita: 163000, danno: 5140 }, sale: -0.013, eroi: { chierica: -0.08, pietra: 0.15, gladiatrice: 0.09, fuochista: -0.07, assassino: -0.1 } },
+      giardino: { vita: 876000, danno: 14800, gilda: { vita: 2180000, danno: 13900 }, sale: -0.036, eroi: { chierica: 0.14, pietra: -0.03, gladiatrice: 0.03, fuochista: -0.12, assassino: -0.02 } },
+      pozzo: { vita: 1810000, danno: 30400, gilda: { vita: 4470000, danno: 28200 }, sale: -0.021, eroi: { chierica: 0.23, pietra: -0.15, gladiatrice: 0.09, fuochista: -0.04, assassino: -0.14 } },
     },
     vetro: 0.35,   // quanto conta l'attacco in più delle armi che tolgono vita, come per le ombre del cimitero
     // tanti: per quanti sono, rispetto a quattro. nodi: con lo skill tree tutto comprato. livello: per ogni livello medio. eroi e tratti: per ognuno che c'è e per ognuno sveglio
