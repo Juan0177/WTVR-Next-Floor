@@ -535,7 +535,7 @@ class Schermate extends Phaser.Scene {
   }
   fabbro(f, p) {
     const pr = p.progressi, C = ASPETTO.colori, massimo = D.forgia.livelli.length;
-    this.paginaTab(this.v('fabbro'), { segno: C.oro, pronta: eroe => R.prossimaTempra(pr, eroe)?.prezzo <= pr.oro || !R.bloccoSovratempra(pr, eroe) }, eroe => {
+    this.paginaTab(this.v('fabbro'), { segno: C.oro, pronta: eroe => R.prossimaTempra(pr, eroe)?.prezzo <= pr.oro || !R.bloccoSovratempra(pr, eroe) || (eroe === D.forgia.votiva.per && !R.bloccoVotiva(pr)) }, eroe => {
       const livello = pr.tempra[eroe], prossima = R.prossimaTempra(pr, eroe), manca = prossima ? prossima.prezzo - pr.oro : 0;
       const dice = l => this.v('critico', R.criticoDi(pr, eroe, l));
       f.carta({ titolo: this.v('tempra'), righe: [this.v('livello', { livello, massimo }), this.v('ora', { effetti: dice(livello) }), ...(prossima ? [this.v('prossimo', { effetti: dice(livello + 1) })] : [])],
@@ -545,6 +545,12 @@ class Schermate extends Phaser.Scene {
       f.carta({ titolo: this.v('sovratempra'), righe: [this.v('sovratempraTesto', sovra)], spenta: !!blocco && blocco !== 'presa', fatta: blocco === 'presa',
         stato: blocco === 'presa' ? this.v('preso') : blocco === 'tempra' ? this.v('sovratempraPrima') : blocco === 'oro' ? this.v('manca', { prezzo: sovra.prezzo, manca: sovra.prezzo - pr.oro }) : this.v('compra', sovra),
         azione: () => { if (R.sovratempra(pr, eroe)) { Effetti.fai('compra'); p.salva(); this.rifai(); } } });
+      if (eroe === D.forgia.votiva.per) {
+        const no = R.bloccoVotiva(pr), voto = R.valoriVotiva();
+        f.carta({ titolo: this.v('votiva'), righe: [this.v('votivaTesto', voto)], spenta: !!no && no !== 'presa', fatta: no === 'presa',
+          stato: no === 'presa' ? this.v('preso') : no === 'oro' ? this.v('manca', { prezzo: voto.prezzo, manca: voto.prezzo - pr.oro }) : this.v('compra', voto),
+          azione: () => { if (R.votiva(pr)) { Effetti.fai('compra'); p.salva(); this.rifai(); } } });
+      }
       f.paragrafo(this.v('fabbroNota'));
       if (!R.effettiAperti(pr)) return;
       f.titolo(p.t('ui.effettiTitolo'));

@@ -196,6 +196,50 @@ test('sovratempra: entra nella run, resta nel salvataggio, e i salvataggi della 
   assert.ok(nuovo.run.eroi.every(e => e.eccesso === 0 && e.basi.eccesso === 0));
 });
 
+// --- Tempra votiva: la Sacerdotessa si carica più in fretta quando la squadra è ferita ---
+const { votiva } = DATI.forgia, conVoto = (preso = true) => Object.assign(temprato(0), { reclute: ['chierica', 'pietra'], healer: 'chierica', tank: 'pietra', votiva: preso });
+// Quanta energia guadagna con la sua prossima mossa, con ognuno a quella parte di vita
+function guadagna(p, parti, skill = 'luce', chi = 'chierica') {
+  const s = R.iniziaRun(p, 5, false, 'arena'), eroe = s.eroi.find(e => e.id === chi);
+  s.eroi.forEach((e, i) => { e.pv = Math.round(e.pvMax * parti[i]); });
+  Object.assign(s, { fase: 'azione', attore: chi, punti: 3 });
+  const atteso = R.ricarica(s.eroi, eroe), ev = R.esegui(s, skill, R.bersagliValidi(s, skill)[0].id);
+  return { atteso, energia: ev.find(e => e.tipo === 'energiaPropria' && e.id === chi).cambi.energia };
+}
+
+test('tempra votiva: si compra una volta, con il fabbro aperto, la Sacerdotessa e l\'oro', () => {
+  const p = conVoto(false);
+  p.oro = votiva.prezzo - 1;
+  assert.equal(R.bloccoVotiva(p), 'oro'); assert.equal(R.votiva(p), false);
+  p.oro = votiva.prezzo + 5;
+  assert.equal(R.bloccoVotiva({ ...p, reclute: [], healer: null }), 'chiusa');
+  assert.equal(R.bloccoVotiva({ ...p, completate: { ...p.completate, [dopo]: 0 } }), 'chiusa');
+  assert.ok(R.votiva(p));
+  assert.deepEqual([p.votiva, p.oro, R.bloccoVotiva(p), R.votiva(p), p.oro], [true, 5, 'presa', false, 5]);
+});
+
+test('tempra votiva: conta la vita che manca a tutta la squadra, e chi è a terra per intero', () => {
+  const base = G.energiaPropria.base, sana = guadagna(conVoto(), [1, 1, 1, 1]), ferita = guadagna(conVoto(), [0.5, 0.5, 0.5, 0.5]), aTerra = guadagna(conVoto(), [0, 1, 1, 1]);
+  assert.deepEqual([sana.atteso, sana.energia], [0, base]);
+  assert.ok(Math.abs(ferita.atteso - 0.5 * votiva.ricarica) < 0.01);
+  assert.equal(ferita.energia, Math.round(base * (1 + ferita.atteso)));
+  assert.ok(aTerra.atteso > 0.1); assert.equal(aTerra.energia, Math.round(base * (1 + aTerra.atteso)));
+  assert.equal(guadagna(conVoto(false), [0.5, 0.5, 0.5, 0.5]).energia, base, 'senza comprarla non cambia niente');
+  assert.equal(guadagna(conVoto(), [0.5, 0.5, 0.5, 0.5], 'pugno', 'pietra').energia, base, 'vale solo per lei');
+});
+
+test('tempra votiva: resta nel salvataggio e nella run, e i salvataggi della versione 31 si leggono', () => {
+  const p = conVoto(), run = R.iniziaRun(p, 9, false, 'arena'), testo = R.scriviSalvataggio(p, {}, run), letto = R.leggiSalvataggio(testo);
+  assert.equal(letto.progressi.votiva, true);
+  assert.deepEqual(letto.run.eroi.map(e => e.votiva), run.eroi.map(e => (e.id === votiva.per ? votiva.ricarica : 0)));
+  const vecchio = JSON.parse(testo); vecchio.versione = 31; delete vecchio.progressi.votiva;
+  for (const e of vecchio.run.eroi) { delete e.votiva; delete e.basi.votiva; }
+  const nuovo = R.leggiSalvataggio(JSON.stringify(vecchio));
+  assert.ok(nuovo.convertito && nuovo.run);
+  assert.equal(nuovo.progressi.votiva, false);
+  assert.ok(nuovo.run.eroi.every(e => e.votiva === 0 && e.basi.votiva === 0));
+});
+
 test('i testi del fabbro ci sono in tutte e due le lingue', () => {
-  for (const lingua of ['en', 'it']) for (const k of ['fabbro', 'fabbroTesto', 'tempra', 'critico', 'fabbroNota', 'fabbroAperto', 'sovratempra', 'sovratempraTesto', 'sovratempraPrima']) assert.ok(TESTI[lingua].villaggio[k], lingua + ' ' + k);
+  for (const lingua of ['en', 'it']) for (const k of ['fabbro', 'fabbroTesto', 'tempra', 'critico', 'fabbroNota', 'fabbroAperto', 'sovratempra', 'sovratempraTesto', 'sovratempraPrima', 'votiva', 'votivaTesto']) assert.ok(TESTI[lingua].villaggio[k], lingua + ' ' + k);
 });

@@ -108,7 +108,7 @@ test('salvataggio: chi non è stato comprato o non esiste non entra', () => {
 test('salvataggio: da una versione di prima la gilda è da costruire', () => {
   const v = JSON.parse(R.scriviSalvataggio(progressi({ costruita: false })));
   delete v.progressi.gilda;
-  const letto = R.leggiSalvataggio(JSON.stringify({ ...v, versione: DATI.versioneSalvataggio - 1 }));
+  const letto = R.leggiSalvataggio(JSON.stringify({ ...v, versione: 30 }));
   assert.equal(letto.progressi.gilda, null);
 });
 test('una run della seconda squadra si riprende da dov\'era', () => {

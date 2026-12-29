@@ -2,7 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const { DATI, TESTI, traduci } = require('./carica')(), leggi = f => fs.readFileSync(path.join(__dirname, '../grafica', f), 'utf8');
 const ASPETTO = require('../grafica/aspetto.js'), avanza = new Map(JSON.parse(leggi('lib/carattere.json')));
-const Pannello = new Function('ASPETTO', 'DATI', 'D', leggi('mattoni.js') + leggi('stati.js') + leggi('pannello.js') + '; return Pannello;')(ASPETTO, DATI, DATI);
+const Pannello = new Function('ASPETTO', 'DATI', 'D', 'R', leggi('mattoni.js') + leggi('stati.js') + leggi('pannello.js') + '; return Pannello;')(ASPETTO, DATI, DATI, { ricarica: () => 0.99 });
 
 // Un pannello che invece di disegnare segna dove finirebbe ogni pezzo
 function pannello(lingua, aiuto) {
@@ -35,7 +35,7 @@ function strisce(F, X, stati, sfidato = false) {
   const schede = [], pezzi = [], niente = () => {}, P = pannello('it');
   Object.assign(P, { scheda: (x, y, l, a) => schede.push({ x: X + x, y, l, a }), sfidato: () => sfidato, angoli: niente,
     scena: { formato: F, add: { image: (x, y, foglio, n) => { assert.ok(n >= 0); const o = { x: X + x, y, l: 13, a: 13, setOrigin: () => o }; return o; } } } });
-  Object.assign(P.partita, { stato: { eroi: [1, 2, 3, 4, 5] }, spostamenti: () => new Map() });
+  Object.assign(P.partita, { stato: { eroi: [1, 2, 3, 4, 5] }, spostamenti: () => new Map(), vista: new Map() });
   P.targaEroe({ id: 'lui', ...stati }, { g: {}, pezzi: { add: o => pezzi.push(o) } }, (x, y, t) => { if (t) pezzi.push({ x: X + x, y, l: P.larga(t), a: 11 }); }, 47, X);
   return { schede, pezzi, bordi: P.bordi() };
 }
