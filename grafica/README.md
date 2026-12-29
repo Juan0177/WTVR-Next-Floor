@@ -1,6 +1,6 @@
 # Next Floor in Phaser
 
-Tutto il gioco del prototipo in pixel art: un borgo visto dall'alto in cui si cammina, con negozio, casa, skill tree e abitanti, scelta del protagonista, nove zone da 10 piani (Cripta, Fucina, Arena, Castello di vetro, Osservatorio, Teatro, Tribunale, Giardino d'inverno e Pozzo) con buff, riposo, guardiano e boss, la Sacerdotessa, il Guardiano di pietra, la Gladiatrice, il Fuochista e l'Assassino. Si apre `index.html` con un doppio clic, senza server.
+Tutto il gioco del prototipo in pixel art: un borgo visto dall'alto in cui si cammina, con negozio, casa, skill tree e abitanti, scelta del protagonista, dieci zone da 10 piani (Cripta, Fucina, Arena, Castello di vetro, Osservatorio, Teatro, Tribunale, Giardino d'inverno, Pozzo e Casa) con buff, riposo, guardiano e boss, la Sacerdotessa, il Guardiano di pietra, la Gladiatrice, il Fuochista e l'Assassino. Si apre `index.html` con un doppio clic, senza server.
 
 Numeri, testi e regole arrivano da `prototipo/index.html`, senza differenze.
 
@@ -205,6 +205,8 @@ Nell'Osservatorio, dopo ogni piano, si sceglie da dove passare per il prossimo (
 Nel Teatro chi è in posa sta sotto a un riflettore (`inPosa` in `stanza.js`), e prima di toccarlo si legge il danno del contrattacco sopra a chi colpirebbe. Il camerino è una finestra (`camerino` in `schermate.js`) che si apre dai buff e dal riposo prima dei piani 4, 7 e 10; la stessa scelta degli effetti dei critici è dal fabbro. Finito il Teatro il villaggio sale ancora di un livello (`mappa-borgo-5.png`).
 
 Il Pozzo è di notte: `ambienti.pozzo` e `ambienti.pozzoFondo` in `aspetto.js` hanno solo le luci delle candele e dell'oro, e `senzaFiamma` toglie la torcia dove nessun muro la regge.
+
+La Casa sta in `casa.js`: le pagine dei due lati, delle porte, di ciò che si dimentica, delle armi e di chi si riporta a casa, e la targa del Bivio in alto. Gli sfondi `casa1`, `casa2` e `casa3` sono gli stessi con una parte delle finestre spente: quale si vede lo decide `arreda` in `partita.js`. Chi si riporta a casa ricompare al villaggio con `torna` in `mappe.js`, e chi lo aspettava ha frasi nuove in `dopo`, in `testi.js`. Lì le ombre non hanno niente di strano: è la copia di un villaggio perfetto.
 
 Nel Tribunale le ombre vanno verso le finestre, non dalla parte opposta: è un indizio della trama, disegnato negli sfondi, e non va corretto. Lo stesso vale per lo schienale con la targhetta vuota. Due effetti cadono sui bersagli come `cipria`: `dito` e `sigillo`, da usare come `segno` in `mosse`.
 

@@ -70,7 +70,7 @@ const MAPPE = {
       { tipo: 'sasso', x: 24, y: 9, l: 1, a: 1 }, { tipo: 'sasso', x: 25, y: 22, l: 1, a: 1, fino: 2 },
       { tipo: 'forgia', x: 23, y: 22, l: 3, a: 2, da: 3 },
       { tipo: 'sedeGilda', x: 6, y: 23, l: 5, a: 2, cambia: true, sede: [1, 2] },
-      { tipo: 'cassettaReclami', x: 8, y: 9, l: 1, a: 1, da: 4 }, { tipo: 'sgabello', x: 24, y: 15, l: 1, a: 1, da: 4 },
+      { tipo: 'cassettaReclami', x: 8, y: 9, l: 1, a: 1, da: 4 }, { tipo: 'sgabello', x: 24, y: 15, l: 1, a: 1, da: 4, senza: 'tamburo' },
       ...[[10, 10], [16, 10], [22, 14], [26, 14], [16, 21]].map(([x, y]) => ({ tipo: 'lampione', x, y, l: 1, a: 1, da: 4 })),
       ...[[4, 8], [6, 8], [23, 7], [8, 17], [10, 17]].map(([x, y]) => ({ tipo: 'vaso', x, y, l: 1, a: 1, da: 4 })),
       ...[[10, 10, 7], [22, 14, 5]].map(([x, y, l]) => ({ tipo: 'festone', x, y, l, a: 1, aperto: true, da: 4 })),
@@ -87,12 +87,13 @@ const MAPPE = {
       { id: 'fabbro', x: 25, y: 23, verso: 'giu', da: 3 },
       { id: 'liutaia', x: 23, y: 15, verso: 'giu', da: 4, fino: 4 }, { id: 'flautista', x: 25, y: 15, verso: 'giu', da: 4 },
       { id: 'signora', x: 7, y: 15, verso: 'destra', vaga: 1, da: 4 },
+      { id: 'fratello', x: 17, y: 17, verso: 'sinistra', torna: 'fratello' }, { id: 'tamburina', x: 24, y: 15, verso: 'giu', torna: 'tamburo' },   // chi si riporta a casa dalla zona 10
     ],
     azioni: [
       { x: 4, y: 20, apri: 'albero' }, { x: 5, y: 20, apri: 'albero' },
       { x: 25, y: 11, verso: 'cimitero', arrivo: 'porta', se: 'cimitero', dico: 'alberoSecco' },
       ...[9, 10].flatMap(x => [{ x, y: 16, dico: 'pozzo', fino: 3 }, { x, y: 16, dico: 'fontana', da: 4 }]),
-      { x: 8, y: 9, dico: 'reclami', da: 4 }, { x: 24, y: 15, dico: 'suonatori', da: 4, fino: 4 }, { x: 24, y: 15, dico: 'suonatoreSolo', da: 5 },
+      { x: 8, y: 9, dico: 'reclami', da: 4 }, { x: 24, y: 15, dico: 'suonatori', da: 4, fino: 4, senza: 'tamburo' }, { x: 24, y: 15, dico: 'suonatoreSolo', da: 5, senza: 'tamburo' },
       { x: 9, y: 9, dico: 'torre' }, { x: 11, y: 23, dico: 'borgo', fino: 1 }, { x: 11, y: 23, dico: 'borgoVisitato', da: 2 },
       { x: 19, y: 7, dico: 'rovina', fino: 1 }, { x: 19, y: 7, dico: 'locanda', da: 2 },
       ...[21, 22].flatMap(x => [{ x, y: 6, dico: 'sbarrata', fino: 1 }, { x, y: 6, dico: 'completo', da: 2 }]),
@@ -373,7 +374,7 @@ MAPPE.gilda = {
     { tipo: 'botte', x: 12, y: 2, l: 1, a: 1 }, { tipo: 'cassa', x: 0, y: 8, l: 1, a: 1 }, { tipo: 'vaso', x: 12, y: 8, l: 1, a: 1 },
   ],
   chiuse: [[5, 3], [7, 3]],
-  gente: [{ id: 'capogilda', x: 6, y: 3, verso: 'giu' }],
+  gente: [{ id: 'capogilda', x: 6, y: 3, verso: 'giu' }, { id: 'scalzo', x: 8, y: 6, verso: 'su', torna: 'stivali' }],
   posti: [[2, 5, 'destra'], [10, 5, 'sinistra'], [2, 7, 'destra'], [10, 7, 'sinistra'], [1, 4, 'giu'], [11, 4, 'giu']],
   azioni: [
     ...[5, 6, 7].map(x => ({ x, y: 4, parla: 'capogilda' })), ...[1, 2].map(x => ({ x, y: 2, dico: 'bacheca' })), ...[3, 4].map(x => ({ x, y: 2, dico: 'libriGilda' })), ...[8, 9, 10].map(x => ({ x, y: 2, dico: 'armiGilda' })),
@@ -390,8 +391,9 @@ const CASELLA = 16;
 // Di quante caselle il disegno esce dalla sua base, di lato e in alto: serve a capire che cosa si è toccato
 const SPORGE = { torre: [0, 0], casa: [0, 1], rovina: [0, 1], locanda: [0, 1], forgia: [0, 1], sedeGilda: [0, 1], bancarella: [0, 1], manichino: [0, 1], grandeAlbero: [1, 4], pozzo: [0, 1], fontana: [0, 2], scaffale: [0, 1], rastrelliera: [0, 1], camino: [0, 1], armadio: [0, 1], specchio: [0, 1], alberoSecco: [1, 3], tomba: [0, 1], lapidi: [0, 0], casaStrega: [0, 2], calderone: [0, 1], sfera: [0, 1], gatto: [0, 0] };
 // La mappa com'è quando il villaggio è a quel livello. livelli: cambia a ognuno, fino a quello. tappe: cambia solo a quelli elencati
-function mappaDi(nome, livello, sede = 0) {
-  const m = MAPPE[nome], n = m.tappe ? Math.max(...m.tappe.filter(t => t <= livello)) : Math.min(livello, m.livelli || 1), ora = v => v.filter(o => (o.da || 1) <= n && n <= (o.fino || Infinity) && (!o.sede || o.sede.includes(sede)));
+// tornati: chi si è riportato a casa. torna: c'è solo con quella persona; senza: c'è finché non torna
+function mappaDi(nome, livello, sede = 0, tornati = []) {
+  const m = MAPPE[nome], n = m.tappe ? Math.max(...m.tappe.filter(t => t <= livello)) : Math.min(livello, m.livelli || 1), ora = v => v.filter(o => (o.da || 1) <= n && n <= (o.fino || Infinity) && (!o.sede || o.sede.includes(sede)) && (!o.torna || tornati.includes(o.torna)) && !tornati.includes(o.senza));
   return { ...m, livello: n, oggetti: ora(m.oggetti), gente: ora(m.gente), azioni: ora(m.azioni), porte: ora(m.porte), luci: ora(m.luci) };
 }
 // Il nome dei disegni: mappa-borgo, poi mappa-borgo-2...

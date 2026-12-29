@@ -92,7 +92,7 @@ class Legenda extends Mattoni {
     const tutte = uno ? this.vociDi(uno, dentro) : presenti.map(s => this.voce(s, dentro));
     this.pagine = this.impagina(tutte, Math.max(alto - A.bordo * 2, ...tutte.map(v => A.voce(v.righe.length))));   // una voce più lunga di una pagina la allunga: capita solo nel foglio di uno solo
     // Accanto al pulsante ci sono il favore del pubblico, le leggi o la moneta del Pozzo: lì il nome non ci sta, resta l'icona
-    const nome = R.conPubblico(p.stato) || p.leggi || p.pozzo ? '' : p.t('grafica.legenda.nome'), l = nome ? this.larga(nome) + 27 : A.tasto;
+    const nome = R.conPubblico(p.stato) || p.leggi || p.pozzo || p.bivio ? '' : p.t('grafica.legenda.nome'), l = nome ? this.larga(nome) + 27 : A.tasto;
     this.scheda(x, y, l, A.tasto, C.scheda, aperta ? C.oro : C.bordo);
     this.icona(x + 5, y + Math.floor((A.tasto - 13) / 2), 'legenda');
     this.testo(x + 22, y + 6, nome, aperta ? C.oro : C.testo);
