@@ -283,7 +283,7 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `titolo.js` | Il disegno animato della schermata del titolo |
 | `dintorni.js` | Ciò che sta attorno al paese nella schermata del titolo: gilda, cimitero, casa della strega, campi e boschi |
 | `torre.js` | La torre accanto alla scelta della zona |
-| `glossario.js` | Parole sottolineate e loro spiegazione; quali sono lo dice `glossario` in `testi.js` |
+| `glossario.js` | Parole sottolineate e loro spiegazione; quali sono lo dice `glossario` in `testi.js`. "Energia" e "ulti" parlano di chi si sta leggendo: chi scrive un testo passa `chi` a `Glossario.segna`, o alla `carta`, e i numeri vengono da `R.valoriEnergia`. Un modo nuovo di caricare una ulti va aggiunto lì e tra le frasi di `energia` |
 | `vita.js` | Ciò che si muove da solo nel borgo: acqua, fumo, lucciole, foglie |
 | `introduzione.js` | La scena del primo ingresso in una zona |
 | `parata.js` | La barra con cui l'Assassino para i colpi, e con cui chiunque si difende da un contrattacco |

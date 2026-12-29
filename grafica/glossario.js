@@ -1,6 +1,10 @@
 /* GLOSSARIO: le parole che hanno bisogno di una spiegazione si vedono sottolineate, e toccandole si legge.
-   Parole e spiegazioni sono in TESTI.grafica.glossario; i numeri arrivano da DATI, le mosse si descrivono da sole. */
+   Parole e spiegazioni sono in TESTI.grafica.glossario; i numeri arrivano da DATI, le mosse si descrivono da sole.
+   "Energia" e "ulti" parlano di chi si sta leggendo: segna riceve chi (un personaggio, 'coppia' o una ulti, oppure { energia, ulti } se sono diversi) e la voce diventa "energia@pietra" oppure "energia@scossa". */
 const SEGNO = '\u0002', FINE_SEGNO = '\u0003', BASE_SEGNO = 0xE000, SPAZIO_FERMO = '\u00A0';
+
+const DI_CHI = ['energia', 'ulti'];          // le voci che cambiano con il personaggio di cui si legge
+const BUFF_DI_TUTTI = ['cambioGuardia', 'chiavePesante', 'conduttore'];   // i buff che danno energia a chiunque; tutti gli altri la danno a John e Jane
 
 const Glossario = {
   // Le parole di una lingua, dalla più lunga: "Freccia gelida" prima di "Freccia". mosse: anche i nomi delle mosse
@@ -10,8 +14,9 @@ const Glossario = {
     return voci.sort((a, b) => b[0].length - a[0].length);
   },
   // Mette un segno invisibile intorno alla prima volta che ogni parola compare. tranne: il titolo, che si spiega già da solo
-  segna(testo, lingua, { mosse = false, tranne = '', visti = new Set() } = {}) {
-    const voci = this.voci(lingua, mosse), protetto = p => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), ids = [];
+  segna(testo, lingua, { mosse = false, tranne = '', visti = new Set(), chi = null } = {}) {
+    const di = id => DI_CHI.includes(id) && (chi && typeof chi === 'object' ? chi[id] : chi);
+    const voci = this.voci(lingua, mosse).map(([p, id]) => [p, di(id) ? `${id}@${di(id)}` : id]), protetto = p => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), ids = [];
     for (const [p, id] of voci) if (tranne === p) visti.add(id);
     const cerca = new RegExp(`(?<![\\p{L}])(${voci.map(([p]) => protetto(p)).join('|')})(?![\\p{L}])`, 'gu');
     return { ids, testo: testo.replace(cerca, parola => {
@@ -70,10 +75,37 @@ const Glossario = {
         ...this.delTribunale(p), ...this.delPozzo(), ...this.dellaPrefica(p),
         percentoTenacia: percento(1 - G.tenacia.resta), percentoMorale: percento(G.morale.danno), massimoCerone: G.cerone.massimo, percentoCerone: percento(G.cerone.parte), curaCerone: G.cerone.cura, percentoContro: percento(G.contrattacco.blocco), ...this.braci(p), ...this.parata(p), massimoFavore: G.favore.massimo, percentoFavore: percento(G.favore.danno), percentoFavoreNemici: percento(G.favore.nemici), puntiOvazione: G.favore.ovazione.punti, energiaOvazione: G.favore.ovazione.energia, turniSfida: D.azioniNemici.sfida.turni, percentoVetro: percento(G.corazza.subiti), percentoSchegge: percento(G.corazza.rimbalzo), moltEsposto: G.corazza.esposto, percentoSotto: percento(G.rinascita.sotto), percentoFino: percento(G.rinascita.a), percentoMaledetto: R.valoriTratto('pattoSangue').difesa, percentoSchiena: percento(1 - D.ulti.schiena.parte), turniMaledetto: D.tratti.pattoSangue.turni };
   },
+  // Che cosa passare a segna per il testo di una mossa o di un buff. La ulti nominata da una skill di solito è quella di un altro, tranne per chi con le skill carica la sua
+  diMossa(id, eroe) { return D.ulti[id] ? id : { energia: eroe, ulti: D.skill[id]?.carica ? eroe : null }; },
+  delBuff(id, lingua) { return { energia: BUFF_DI_TUTTI.includes(id) ? null : 'coppia', ulti: TESTI[lingua].buff[id].testo?.includes('{lui}') ? 'coppia' : null }; },
+  // Di chi è l'energia: 'coppia' per John e Jane, altrimenti ogni compagno che paga. chi: un personaggio, 'coppia' o una ulti. Restituisce { chi, ulti }: ulti c'è solo se si sta leggendo proprio quella
+  diChi(chi) {
+    const k = D.ulti[chi];
+    if (!k) return [{ chi: D.personaggi[chi] && D.personaggi[chi].ruolo !== 'protagonista' ? chi : 'coppia' }];
+    return k.con ? [k.di, k.con].map(x => ({ chi: x })) : [{ chi: k.di || 'coppia', ulti: chi }];
+  },
+  // La run in cui leggere i numeri di qualcuno: quella in corso se c'è, altrimenti una di prova con ciò che ha adesso
+  runDi(chi, p) {
+    const corrente = R.inCorso(p.stato) && (chi === 'coppia' ? R.coppia(p.stato).length > 1 : p.stato.eroi.some(e => e.id === chi)) ? p.stato : null;
+    return corrente || (chi === 'coppia' ? R.nuovaRun(0, p.progressi) : R.runDiProva(p.progressi, chi));
+  },
+  // "energia" e "ulti" di uno solo: la sua ulti, quanta energia serve e che cosa gliela dà
+  comeSiCarica(id, { chi, ulti }, p) {
+    const T = TESTI[p.lingua], s = this.runDi(chi, p), v = R.valoriEnergia(s, ulti || (chi === 'coppia' ? s.ulti : R.ultiScelta(R.unita(s, chi)))), k = D.ulti[v.ulti], dice = (che, altro) => p.t('grafica.glossario.energia.' + che, { ...v, ...altro });
+    const due = v.come === 'coppia', guida = p.nomeEroe(s.guida ?? p.progressi.guida ?? 'lei'), nomi = { chi: due ? '' : p.nomeEroe(chi), ulti: T.ulti[v.ulti].nome };
+    const base = !due ? v.base : v.base.lui === v.base.lei ? v.base.lui : dice('divisa', { perLui: v.base.lui, perLei: v.base.lei });
+    const frasi = [dice(v.come, { ...nomi, base, mosse: v.forti?.map(x => T.skill[x].nome).join(dice('oppure')) })];
+    if (v.come === 'conto') frasi.push(dice(v.massimo ? 'cresce' : 'senzaTetto', nomi)); else if (v.massimo) frasi.push(dice('cresce', nomi));
+    if (v.ferite) frasi.push(dice('ferite'));
+    if (v.votiva) frasi.push(dice('votiva'));
+    if (id === 'ulti') frasi.unshift(p.t('grafica.glossario.ulti.' + (due ? 'coppia' : 'sua'), { ...nomi, quando: p.t('grafica.promessa.' + (k.suoTurno ? 'quando' : 'sempre'), { chi: guida }) }));
+    return frasi.join(' ');
+  },
   minuscola(frase) { return frase[0].toLowerCase() + frase.slice(1).replace(/\.$/, ''); },
   // { nome, testo } di una parola
-  spiega(id, p) {
-    const [gruppo, mossa] = id.split('.'), T = TESTI[p.lingua];
+  spiega(voce, p) {
+    const [id, chiLegge] = voce.split('@'), [gruppo, mossa] = id.split('.'), T = TESTI[p.lingua];
+    if (chiLegge) return { nome: T.grafica.glossario[id].nome, testo: this.diChi(chiLegge).map(u => this.comeSiCarica(id, u, p)).join('\n') + (id === 'energia' ? ' ' + p.t('grafica.glossario.energia.resta') : '') };
     if (!mossa) {
       const adesso = id === 'leggi' && p.leggi ? [['leggeAdesso', p.leggi.attive], ['leggeDopo', p.leggi.prossime]].map(([k, l]) => `${p.t('ui.' + k)}: ${l.map(x => `${p.t(`leggi.${x}.nome`)} (${this.minuscola(p.t(`leggi.${x}.testo`))})`).join(', ') || p.t('ui.nessunaLegge')}\n`).join('') : '';   // davanti alla targa, prima quelle in vigore
       return { nome: T.grafica.glossario[id].nome, testo: adesso + ['testo', ...(T.grafica.glossario[id].conPrefica && p.progressi.reclute.includes('prefica') ? ['conPrefica'] : [])].map(k => p.t(`grafica.glossario.${id}.${k}`, this.valori(p))).join(' ') };   // conPrefica: quello che si legge solo da quando lei c'è

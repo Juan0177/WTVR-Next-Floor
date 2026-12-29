@@ -45,7 +45,7 @@ Object.assign(Schermate.prototype, {
   misuraBuff(f, p, id, l, massimo = ASPETTO.buff.combinati) {
     const { stato } = p, { riquadro } = ASPETTO.buff, dentro = l - 20, nome = p.t(`buff.${id}.nome`), nomi = f.aCapo(nome, dentro - riquadro - 8);
     const forte = (stato.stampede && !!D.buff[id].potenziato) || undefined;   // nella Stampede arrivano già potenziati
-    const { testo, ids } = Glossario.segna(p.t(`buff.${id}.testo`, R.valoriBuff(stato, id, forte)), p.lingua, { mosse: true, tranne: nome, visti: f.visti }), righe = f.aCapo(testo, dentro).map(r => Glossario.leggi(r, ids));
+    const { testo, ids } = Glossario.segna(p.t(`buff.${id}.testo`, R.valoriBuff(stato, id, forte)), p.lingua, { mosse: true, tranne: nome, visti: f.visti, chi: Glossario.delBuff(id, p.lingua) }), righe = f.aCapo(testo, dentro).map(r => Glossario.leggi(r, ids));
     // I buff già presi con cui si combina: icona e nome, uno di fianco all'altro finché ci stanno. Senza buff presi non c'è niente da dire
     const con = R.combinati(stato, id), pezzi = con.slice(0, massimo).map(x => ({ icona: ASPETTO.buff.icone[x], testo: p.t(`buff.${x}.nome`) })), resto = con.length - pezzi.length;
     const file = [[]], quanto = v => 17 + f.larga(v.testo) + (v.piu ? 6 + f.larga(v.piu) : 0), somma = r => r.reduce((t, v) => t + quanto(v) + 10, 0);

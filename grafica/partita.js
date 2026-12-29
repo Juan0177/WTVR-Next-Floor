@@ -504,6 +504,8 @@ class Partita {
     this.riproduci(this.incassa(D.ulti[mossa] ? R.lanciaUlti(this.stato, mossa, id) : R.esegui(this.stato, mossa, id)));
   }
   toccaUlti() { this.toccaPropria(this.ulti); }
+  // Perché una ulti non si può usare. di: di quale si parla, così toccando "energia" si legge come si carica quella
+  nonAncora(id, motivo) { return Object.assign(() => `${this.t('ui.bloccata', { mossa: this.nomeMossa(id), motivo: this.motivo(motivo, id) })}\n${this.testoMossa(id)}`, { di: id }); }
   // Le ulti si possono toccare sempre: durante un'animazione restano prenotate. Queste chiedono un bersaglio: un secondo tocco colpisce chi è già indicato, o toglie la prenotazione
   toccaMirata(id) {
     if (this.scelta === id || this.ultiChiesta === id) {
@@ -512,7 +514,7 @@ class Partita {
       return this.pannello.disegna();
     }
     const motivo = R.bloccoUlti(this.stato, id);
-    if (motivo) return this.dico(() => `${this.t('ui.bloccata', { mossa: this.nomeMossa(id), motivo: this.motivo(motivo, id) })}\n${this.testoMossa(id)}`);
+    if (motivo) return this.dico(this.nonAncora(id, motivo));
     if (this.occupato) { this.ultiChiesta = id; return this.pannello.disegna(); }
     this.miraUlti(id);
   }
@@ -524,10 +526,10 @@ class Partita {
     if (this.conMira(id)) return this.toccaMirata(id);
     if (this.ultiChiesta === id) { this.ultiChiesta = null; this.dico(() => ''); return; }
     const motivo = R.bloccoUlti(this.stato, id);
-    if (motivo) return this.dico(() => `${this.t('ui.bloccata', { mossa: this.nomeMossa(id), motivo: this.motivo(motivo, id) })}\n${this.testoMossa(id)}`);
+    if (motivo) return this.dico(this.nonAncora(id, motivo));
     if (this.occupato) {
       this.ultiChiesta = id;
-      return this.dico(() => this.t('ui.ultiPrenotata', { mossa: this.nomeMossa(id) }) + '\n' + this.testoMossa(id));
+      return this.dico(Object.assign(() => this.t('ui.ultiPrenotata', { mossa: this.nomeMossa(id) }) + '\n' + this.testoMossa(id), { di: id }));
     }
     if (this.scelta === id) return this.lanciaPropria(id);
     this.scelta = id;
