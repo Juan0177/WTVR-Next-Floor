@@ -68,7 +68,7 @@ for (const [largo, alto] of FORMATI) for (const lingua of lingue) for (const [ca
           const T = TESTI[lingua].grafica.scheda, q = riga.find(q => q.t === T[nome] || q.t === T.corti[nome]), dopo = riga.filter(k => k.y === q.y && k.x > q.x).sort((a, b) => a.x - b.x)[0];
           assert.ok(dopo.x - q.x - q.l >= 7, `${id}: "${q.t}" e "${dopo.t}" troppo vicini, ${dopo.x - q.x - q.l}`);
         }
-        assert.ok(testo.includes(String(R.statistiche(p.progressi, id).attacco)));
+        assert.ok(testo.includes(p.cifra(R.statistiche(p.progressi, id).attacco)));
       }
       cE(apri('abilita'), ...d.skill.map(k => `skill.${k}.nome`), `passive.${d.passiva}.nome`);
       const alte = f.schede.filter(q => q.l > 150), righe = new Map(alte.map(q => [q.y, q.a]));
@@ -207,7 +207,7 @@ test('gear: chi ha un pezzo solo non ha niente da aprire', () => {
 test('statistiche: il verde è ciò che si perde restando senza gear, nodi e tempra', () => {
   const S = scheda('it', 640, 360), pr = S.partita.progressi, da = () => Object.fromEntries(S.valoriScheda('lui').map(v => [v.nome, v]));
   assert.equal(da().velocita.piu, '');
-  const { vita, attacco } = da(), base = (v, k) => assert.equal(Number(v.valore) - Number(v.piu), R.statistiche({ ...pr, equip: { lui: {} }, nodi: [], tempra: {} }, 'lui')[k]);
+  const { vita, attacco } = da(), numero = t => Number(t.replaceAll('.', '')), base = (v, k) => assert.equal(numero(v.valore) - numero(v.piu), R.statistiche({ ...pr, equip: { lui: {} }, nodi: [], tempra: {} }, 'lui')[k]);
   base(vita, 'vita'); base(attacco, 'attacco');
   const zero = scheda('it', 640, 360, { pieno: false });
   for (const v of zero.valoriScheda('lui')) assert.equal(v.piu, '');

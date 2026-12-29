@@ -259,7 +259,7 @@ class Partita {
     return traduci(this.lingua, chiave, { ...Object.fromEntries(Object.keys(D.personaggi).map(id => [id, this.nomeEroe(id)])), ...valori });
   }
   // Da diecimila in su un numero si scrive corto: 22528 diventa 22.5 K. Per difetto, così non promette mai più di quello che c'è. Lo spazio è fisso: a capo ci va tutto intero
-  cifra(n) { return n.toLocaleString(this.lingua); }   // un prezzo che va letto per intero
+  cifra(n) { return traduci(this.lingua, 'numero', { n: Math.round(n * 100) / 100 }); }   // scritto per intero, con le migliaia separate: ogni numero che può passare diecimila va scritto così, o con t()
   breve(n) {
     const [quanto, lettera] = n >= 1e6 ? [1e6, 'M'] : [1e3, 'K'];
     return n < 1e4 ? String(n) : (Math.floor(n / quanto * 10) / 10).toLocaleString(this.lingua, { useGrouping: false }) + '\u00a0' + lettera;
@@ -341,18 +341,18 @@ class Partita {
     const mossa = (this.mioTurno || this.staMirando) && this.mostrata;
     if (!mossa) return new Map();
     const pena = R.vietata(this.stato, mossa).length ? this.pena(mossa) : [];   // una mossa vietata costa vita a chi la fa: si vede prima di ogni altra cosa
-    if (pena.length) return new Map([...R.previstoAlleati(this.stato, mossa).map(x => [x.id, { mirabile: mossaDi(mossa).bersaglio === 'alleato', testo: '' }]), ...pena.map(x => [x.id, { mirabile: false, male: true, testo: this.t('ui.pena', x), breve: `−${x.danno}` }])]);
+    if (pena.length) return new Map([...R.previstoAlleati(this.stato, mossa).map(x => [x.id, { mirabile: mossaDi(mossa).bersaglio === 'alleato', testo: '' }]), ...pena.map(x => [x.id, { mirabile: false, male: true, testo: this.t('ui.pena', x), breve: '−' + this.cifra(x.danno) }])]);
     const mirabile = this.suUnAlleato(mossa), validi = R.bersagliValidi(this.stato, mossa), schegge = [...R.rimbalzo(this.stato, mossa, validi), ...R.riverberoPrevisto(this.stato, mossa, validi)], paga = R.costoVita(this.stato, mossa);
     if (schegge.length) return new Map(schegge.map(x => [x.id, { mirabile: false, male: true, testo: this.t('ui.schegge', x) }]));   // il vetro le rimanda a chi colpisce, uno scudo di luce a tutti
     const scotta = !validi.some(n => n.lato === 'nemici' && R.restituisceOra(n)) && 'grafica.pozzo.brucia';   // quel che torna viene solo dalla bruciatura
     const contro = R.controPrevisto(this.stato, mossa, validi), torna = R.ritornoPrevisto(this.stato, mossa, validi);   // chi è in posa risponde a chi lo colpisce; una mossa troppo forte torna in parte indietro
     if (contro.length + torna.length) {                // tutte e due insieme: un numero solo, quanto si rischia in tutto
       const tutto = new Map([...torna.map(x => [x.id, { ...x, voce: scotta || 'ui.ritorno' }]), ...contro.map(x => [x.id, { ...x, danno: x.danno + (torna.find(y => y.id === x.id)?.danno || 0), voce: 'ui.controPrevisto' }])]);
-      return new Map([...tutto].map(([id, x]) => [id, { mirabile: false, male: true, testo: this.t(x.voce, x), breve: `−${x.danno}` }]));
+      return new Map([...tutto].map(([id, x]) => [id, { mirabile: false, male: true, testo: this.t(x.voce, x), breve: '−' + this.cifra(x.danno) }]));
     }
     return new Map([...(paga ? [[this.stato.attore, { mirabile: false, male: true, testo: this.t('ui.schegge', { danno: paga }) }]] : []), ...R.previstoAlleati(this.stato, mossa).map(x => [x.id, { mirabile,
       testo: mossaDi(mossa).copre && this.salverebbe(x.id) ? this.t('grafica.pozzo.salva', { numero: this.salverebbe(x.id) }) : x.percento ? this.t('ui.benedice', x) : this.vitaNascosta(x.id) ? '' : x.cura || x.scudo ? this.t(!x.scudo ? 'ui.soloCura' : x.cura ? 'ui.curaScudo' : 'ui.soloScudo', x) : '',
-      breve: x.percento ? `+${x.percento}%` : this.vitaNascosta(x.id) ? '' : x.cura && x.scudo ? `+${x.cura} +${x.scudo}` : '' }])]);   // per le schede strette: il testo intero è sopra al personaggio
+      breve: x.percento ? `+${x.percento}%` : this.vitaNascosta(x.id) ? '' : x.cura && x.scudo ? `+${this.cifra(x.cura)} +${this.cifra(x.scudo)}` : '' }])]);   // per le schede strette: il testo intero è sopra al personaggio
   }
 
   // Il Pozzo. Come si vedono adesso la moneta e i debiti: durante un'animazione le regole sono già oltre
@@ -793,7 +793,7 @@ class Partita {
     this.stanza.impatto(b, { ...this.colpo, forte: this.colpo.forte || ev.critico, critico: ev.critico && !this.mancano,
       spinge: !(ev.fuoco || ev.scotta || ev.ferita || ev.eco || ev.cerone) });
     if (ev.assorbito && !ev.valore) this.pannello.numero(b, this.t('ui.scudoPerso', ev), c.scudo);
-    else this.pannello.numero(b, `−${ev.valore}${ev.critico ? '!' : ''}`, ev.critico ? c.oro : ev.vero ? c.intesa : ev.riflesso || ev.eco ? c.scudo : ev.fuoco || ev.scotta || ev.esplosione || ev.ferita || ev.cerone || ev.condanna ? c.marchio : c.testo, ev.critico || this.colpo.forte);
+    else this.pannello.numero(b, `−${this.cifra(ev.valore)}${ev.critico ? '!' : ''}`, ev.critico ? c.oro : ev.vero ? c.intesa : ev.riflesso || ev.eco ? c.scudo : ev.fuoco || ev.scotta || ev.esplosione || ev.ferita || ev.cerone || ev.condanna ? c.marchio : c.testo, ev.critico || this.colpo.forte);
     if (ev.somma) this.pannello.totale.segna(ev.somma);
     this.pannello.disegna();
     if (this.mancano > 0) this.mancano--;
@@ -824,7 +824,7 @@ class Partita {
     const b = this.attore(ev.id);
     if (!b.vivo) b.rialza();
     this.stanza.segni('cura', b);
-    this.pannello.numero(b, `+${ev.valore}`, ASPETTO.colori.bene);
+    this.pannello.numero(b, '+' + this.cifra(ev.valore), ASPETTO.colori.bene);
     this.pannello.disegna();
     if (this.mancano > 0) this.mancano--;
     return this.stanza.pausa(D.tempi.stato);
@@ -901,7 +901,7 @@ class Partita {
     this.stanza.luci.lampo(b.x, b.petto.y, ASPETTO.luci.ulti, 'calda', 700);
     this.stanza.effetto('scudoSu', b.x, b.petto.y);
     this.stanza.segni('cura', b);
-    this.pannello.numero(b, `+${ev.valore}`, ASPETTO.colori.bene, true);
+    this.pannello.numero(b, '+' + this.cifra(ev.valore), ASPETTO.colori.bene, true);
     this.pannello.disegna();
     return this.stanza.pausa(D.tempi.azione * 2.5);
   }

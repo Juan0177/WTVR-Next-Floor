@@ -70,19 +70,19 @@ class Legenda extends Mattoni {
   // Tutto su uno solo: [icona, nome, testo] per ogni voce
   vociDi(u, largo) {
     const { pannello: q } = this, { partita: p } = q, eroe = u.lato === 'eroi', T = k => p.t('grafica.scontro.foglio.' + k), voci = [];
-    voci.push(['cura', p.nome(u.id), p.vitaNascosta(u.id) ? p.t('ui.vitaNascosta') : `${u.pv}/${u.pvMax}`]);
-    const scudo = eroe && u.scudo > 0 ? [this.voce(['scena', 'scudo'], largo, '+' + u.scudo)] : [];   // subito dopo la vita
+    voci.push(['cura', p.nome(u.id), p.vitaNascosta(u.id) ? p.t('ui.vitaNascosta') : `${p.cifra(u.pv)}/${p.cifra(u.pvMax)}`]);
+    const scudo = eroe && u.scudo > 0 ? [this.voce(['scena', 'scudo'], largo, '+' + p.cifra(u.scudo))] : [];   // subito dopo la vita
     if (eroe) {
       const e = p.stato.eroi.find(x => x.id === u.id), id = e && (q.ultiDi(e) || (q.insieme() && R.coppia(p.stato).includes(e) && p.ulti)), { passiva } = D.personaggi[u.id];
       const arriva = q.inArrivo(u.id);
-      if (arriva) voci.push(['mischia', T('arriva'), `−${arriva}`]);
+      if (arriva) voci.push(['mischia', T('arriva'), '−' + p.cifra(arriva)]);
       if (id) voci.push([ASPETTO.mosse[id].icona, p.nomeMossa(id), p.testoMossa(id)]);
       if (passiva) voci.push(['stella', TESTI[p.lingua].passive[passiva].nome, Glossario.spiega('passive.' + passiva, p).testo]);
     } else if (!p.occupato) for (const { i, coperta } of p.intenti(u.id)) voci.push([coperta ? 'altro' : q.iconaIntento(i, u), T('fara'), coperta ? '?' : q.righeIntento(i, p.stato.nemici.find(n => n.id === u.id), false).map(r => r[0]).join(', ')]);
     const scritte = voci.map(([icona, nome, testo]) => ({ icona, nome: nome + ':', righe: this.aCapo(`${nome}: ${testo}`, largo) }));
     const suoi = eroe ? Stati.eroe(u, q.sfidato(u.id), p.vista, p.spinta) : Stati.nemico(u, p.vista);
     // Il numero accanto al nome, come sotto ai suoi piedi
-    return [scritte[0], ...scudo, ...scritte.slice(1), ...suoi.map(([id, n]) => this.voce([eroe ? 'eroi' : 'nemici', id], largo, eroe && !(n > 1 || ASPETTO.stati.eroi[id].conta) ? '' : String(n)))];
+    return [scritte[0], ...scudo, ...scritte.slice(1), ...suoi.map(([id, n]) => this.voce([eroe ? 'eroi' : 'nemici', id], largo, eroe && !(n > 1 || ASPETTO.stati.eroi[id].conta) ? '' : /^\d+$/.test(n) ? p.cifra(+n) : String(n)))];
   }
   // Le voci divise in pagine che stanno nello spazio che c'è
   impagina(voci, alto) {

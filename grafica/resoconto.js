@@ -41,7 +41,7 @@ Object.assign(Schermate.prototype, {
       f.y += 8;
       if (forte) {
         const di = forte.da.map(id => p.nomeEroe(id)).join(' + ');
-        f.paragrafo(`${t('forte')}: ${Math.round(forte.totale)}`, C.oro, true);
+        f.paragrafo(`${t('forte')}: ${p.cifra(Math.round(forte.totale))}`, C.oro, true);
         f.paragrafo(`${this.nomeAttacco(forte)}${di ? ', ' + di : ''}`, C.testo, true);
       }
       f.y += 4;

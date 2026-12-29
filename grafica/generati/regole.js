@@ -2053,7 +2053,7 @@ for (const { nodi, rami } of [{ nodi: DATI.nodi, rami: DATI.albero.rami }, DATI.
 const LINGUA_INIZIALE = 'en';
 const TESTI = {
   en: {
-    sigla: 'EN', decimale: '.',
+    sigla: 'EN', decimale: '.', migliaia: '\u00a0', numero: '{n}',
     personaggi: { lui: { nome: 'John' }, lei: { nome: 'Jane' }, chierica: { nome: 'Clara', classe: 'Priestess' }, pietra: { nome: 'Rocco', classe: 'Stone Guardian' }, gladiatrice: { nome: 'Livia', classe: 'Gladiatrix' }, fuochista: { nome: 'Brando', classe: 'Stoker' }, assassino: { nome: 'Elio', classe: 'Assassin' } },
     // La sede della gilda nel borgo
     sede: {
@@ -2809,7 +2809,7 @@ const TESTI = {
       azzeraTitolo: 'Reset all progress?', azzeraTesto: 'You lose gold, essence, gear, skill tree and saved buffs for good. Names and language stay.', azzeraSi: 'Erase everything',
       nessuno: 'none',
       livello: 'Level {livello}/{massimo}', ora: 'Now: {effetti}', prossimo: 'Next: {effetti}', risultato: '{chi}: {prima} → {dopo}',
-      compra: 'Buy for {prezzo} gold', scontato: 'Older level: {percento}% off', manca: '{prezzo} gold, you need {manca} more', preso: 'Complete', posseduto: 'Owned', daMettere: 'Replaces the {base}. Put it on under Equipment.',
+      compra: 'Buy for {prezzo} gold', scontato: 'Older level: {percento}% off', manca: '{prezzo} gold, {manca} to go', preso: 'Complete', posseduto: 'Owned', daMettere: 'Replaces the {base}. Put it on under Equipment.',
       unici: '{capo} drops {numero} unique pieces that are not for sale. Found: {trovati}/{numero}.',
       breve: 'health {vita}, attack {attacco}', attributi: 'Health {vita}, attack {attacco}, speed {velocita}', indossato: 'Equipped', lvBreve: 'lv. {livello}',
       sblocca: 'Unlock for {costo} essence', mancaEssenza: '{costo} essence, you need {manca} more', sbloccato: 'Unlocked', richiede: 'Requires {nodo}', richiedeRegione: 'Opens when you finish {regione}',
@@ -2891,7 +2891,7 @@ const TESTI = {
   },
 
   it: {
-    sigla: 'IT', decimale: ',',
+    sigla: 'IT', decimale: ',', migliaia: '.', numero: '{n}',
     personaggi: { lui: { nome: 'John' }, lei: { nome: 'Jane' }, chierica: { nome: 'Clara', classe: 'Sacerdotessa' }, pietra: { nome: 'Rocco', classe: 'Guardiano di pietra' }, gladiatrice: { nome: 'Livia', classe: 'Gladiatrice' }, fuochista: { nome: 'Brando', classe: 'Fuochista' }, assassino: { nome: 'Elio', classe: 'Assassino' } },
     // La sede della gilda nel borgo
     sede: {
@@ -3735,12 +3735,15 @@ for (const testi of Object.values(TESTI)) for (const [nodi, scritti] of [[DATI.n
 
 // traduci('it', 'skill.affondo.testo', { danno: 34, moltMarchiato: 2 })
 // {lui}, {lei}, {chierica}, {pietra}, {gladiatrice} e {fuochista} sono i nomi dei personaggi: quelli predefiniti, se chi chiama non ne passa altri
+// I numeri con la virgola della lingua, e da diecimila in su con le migliaia separate: 1000000 non deve sembrare 100000.
+// In inglese con uno spazio fisso, perché lì il punto è quello dei decimali: 29.7K e 29.700 si confonderebbero
 function traduci(lingua, chiave, valori) {
   const nomi = Object.entries({ ...TESTI[lingua].personaggi, ...TESTI[lingua].gilda.personaggi }).map(([id, p]) => [id, p.nome]);
   valori = { ...Object.fromEntries(nomi), ...valori };
   const testo = chiave.split('.').reduce((o, k) => o[k], TESTI[lingua]);
-  return testo.replace(/\{(\w+)\}/g, (_, k) =>
-    typeof valori[k] === 'number' ? String(valori[k]).replace('.', TESTI[lingua].decimale) : valori[k]);
+  const { decimale, migliaia } = TESTI[lingua];
+  const cifre = n => { const [intero, resto] = String(n).split('.'); return (/\d{5}/.test(intero) ? intero.replace(/\B(?=(\d{3})+$)/g, migliaia) : intero) + (resto ? decimale + resto : ''); };
+  return testo.replace(/\{(\w+)\}/g, (_, k) => (typeof valori[k] === 'number' ? cifre(valori[k]) : valori[k]));
 }
 
 /* =====================================================================
