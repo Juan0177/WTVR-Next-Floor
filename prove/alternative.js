@@ -74,10 +74,10 @@ test('in campo c\'è solo quella scelta, e chi riparte dal guardiano ritrova la 
 test('un salvataggio della versione 37 si legge, ognuno con la sua prima ulti', () => {
   const p = progressi(), s = R.iniziaRun(p, 3), v = JSON.parse(R.scriviSalvataggio(p, {}, s));
   v.versione = 37; delete v.progressi.proprie;
-  for (const e of v.run.eroi) for (const k of ['ulti', 'vigila', 'cova', 'promessa']) delete e[k];
+  for (const e of v.run.eroi) for (const k of ['ulti', 'vigila', 'cova']) delete e[k];
   const letto = R.leggiSalvataggio(JSON.stringify(v));
   assert.deepEqual(letto.progressi.proprie, {});
-  for (const e of letto.run.eroi) assert.deepEqual([R.ultiScelta(e), e.vigila, e.cova, e.promessa], [R.ultiDi(e.id), 0, 0, 0], e.id);
+  for (const e of letto.run.eroi) assert.deepEqual([R.ultiScelta(e), e.vigila, e.cova, e.attira, e.unione, 'promessa' in e], [R.ultiDi(e.id), 0, 0, 0, null, false], e.id);
 });
 
 test('Botta e risposta: sei colpi, un nemico alla volta, e la metà caduta non ferma gli altri', () => {
@@ -89,22 +89,6 @@ test('Tutto o niente: ogni punto abilità la rende più forte, e li consuma tutt
   const con = punti => { const { s, n } = scontro([], {}, { ulti: 'tuttoONiente' }); s.punti = punti; const d = danni(lancia(s, 'tuttoONiente', n)); assert.equal(s.punti, 0); return d; }, { molt, perPunto } = DATI.ulti.tuttoONiente;
   vicino(con(3) / con(0) * 100, (molt + 3 * perPunto) / molt * 100);
 });
-test('Promessa da bambini: cura i due, e una volta sola chi cadrebbe resta in piedi', () => {
-  const { s, lui, lei, chierica, n } = scontro(['chierica'], {}, { ulti: 'promessa' }), { curaCoppia, salva } = DATI.ulti.promessa;
-  lui.pv = lei.pv = 100;
-  lancia(s, 'promessa');
-  for (const e of [lui, lei]) assert.equal(e.pv, 100 + 1000 * curaCoppia);
-  s.energia = DATI.ulti.promessa.energia;
-  assert.equal(R.bloccoUlti(s, 'promessa'), 'attivo', 'non si promette due volte');
-  Object.assign(chierica, { pv: 10, scudo: 0 }); Object.assign(n, { mira: 'chierica', attacco: 5000 });
-  assert.equal(agisce(s, n).filter(e => e.tipo === 'promessa').length, 1);
-  assert.equal(chierica.pv, 1000 * salva);
-  assert.ok(s.eroi.every(e => !e.promessa), 'vale per tutti insieme');
-  Object.assign(n, { mira: 'chierica' });
-  agisce(s, n);
-  assert.equal(chierica.pv, 0);
-});
-
 test('Clara: Vespro dà uno scudo a tutti, Litania benedice tutti e dà punti', () => {
   let x = scontro(['chierica'], { chierica: 'vespro' });
   lancia(x.s, 'vespro');
