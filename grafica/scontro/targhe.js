@@ -27,6 +27,7 @@ Object.assign(Pannello.prototype, {
     return presi[0]?.id ?? sopra;
   },
   disegnaTarghe() {
+    this.postiStati.clear();
     const p = this.partita, inGioco = ['avanza', 'azione', 'parata'].includes(p.stato.fase), posti = [], presi = [], mirando = !!p.mostrata && (p.mioTurno || p.staMirando);
     for (const n of [...p.stato.nemici, ...p.stato.eroi]) {
       const u = p.vista.get(n.id), attore = this.scena.attori.get(n.id), t = this.targa(n.id), visibile = !!attore && u.pv > 0 && inGioco;
@@ -190,6 +191,7 @@ Object.assign(Pannello.prototype, {
     if (!voci.length && !altri) return;
     const giu = Math.min(8, iy + scena - 19 - attore.casa.y), X = attore.casa.x;   // non finisce sotto al messaggio
     let x = Math.max(da, Math.min(fino - l, X - Math.floor(l / 2))) - X;         // e non esce dallo schermo
+    this.postiStati.set(u.id, [X + x, attore.casa.y + giu, l, 17]);
     this.scheda(x, giu, l, 17, C.fondo, this.puntato === u.id ? C.testo : C.bordo, g);
     x += 2;
     for (const { icona, numero, l: li } of voci) {
