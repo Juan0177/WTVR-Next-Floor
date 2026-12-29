@@ -63,6 +63,11 @@ for (const [largo, alto] of FORMATI) for (const lingua of lingue) for (const [ca
         if (g) metti(S, g);
         const testo = apri('gear', { slotAperto: slot }), dove = ['statistiche', 'gear'].map(k => f.scritte.find(q => q.t === TESTI[lingua].grafica.scheda[k]).y);
         assert.ok(dove[0] < dove[1]);         // nell'ordine chiesto da Juan
+        const riga = f.scritte.filter(q => q.y > dove[0] + 8 && q.y < dove[1] - 20);   // tra il nome di una statistica e il suo numero resta aria
+        for (const nome of ['vita', 'attacco', 'velocita', 'critico', 'dannoCritico']) {
+          const T = TESTI[lingua].grafica.scheda, q = riga.find(q => q.t === T[nome] || q.t === T.corti[nome]), dopo = riga.filter(k => k.y === q.y && k.x > q.x).sort((a, b) => a.x - b.x)[0];
+          assert.ok(dopo.x - q.x - q.l >= 7, `${id}: "${q.t}" e "${dopo.t}" troppo vicini, ${dopo.x - q.x - q.l}`);
+        }
         assert.ok(testo.includes(String(R.statistiche(p.progressi, id).attacco)));
       }
       cE(apri('abilita'), ...d.skill.map(k => `skill.${k}.nome`), `passive.${d.passiva}.nome`);

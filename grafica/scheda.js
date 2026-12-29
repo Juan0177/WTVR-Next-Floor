@@ -150,16 +150,16 @@ Object.assign(Schermate.prototype, {
   schedaStatistiche(f, id, pr = this.partita.progressi) {
     const { partita: p } = this, C = ASPETTO.colori, { icone, riga } = ASPETTO.scheda, voci = this.valoriScheda(id, pr), effetto = R.effettoDi(pr, id);
     this.sezione(f, this.s('statistiche'), voci.some(v => v.piu) ? this.s('daDove') : '');
-    const mette = (icona, nome, valore, piu, colore = C.testo) => () => {
-      const { x, y, largo } = f, fine = x + largo - 5, verde = piu ? f.larga(piu) + 5 : 0;
+    const mette = (icona, nome, valore, piu, colore = C.testo, corto = '') => () => {   // corto: il nome dove il posto è poco
+      const { x, y, largo } = f, fine = x + largo - 5, verde = piu ? f.larga(piu) + 5 : 0, posto = fine - verde - f.larga(valore) - 8 - x - 20;
       f.scheda(x, y, largo, riga, C.scheda, C.bordo, f.fondo);
       f.icona(x + 4, y + 5, icona);
-      f.testo(x + 20, y + 6, nome, C.tenue);
+      f.testo(x + 20, y + 6, f.larga(nome) > posto && corto || nome, C.tenue);
       f.testo(fine - verde - f.larga(valore), y + 6, valore, colore);
       if (piu) f.testo(fine - verde + 5, y + 6, piu, piu[0] === '+' ? C.bene : C.male);
       f.y += riga + 4;
     };
-    const righe = voci.map(({ nome, valore, piu }) => mette(icone[nome], this.s(nome), valore, piu));
+    const righe = voci.map(({ nome, valore, piu }) => mette(icone[nome], this.s(nome), valore, piu, undefined, TESTI[p.lingua].grafica.scheda.corti[nome]));
     if (effetto) righe.push(mette(effetto, this.s('effetto'), p.t(`effettiCritici.${effetto}.nome`), '', C.oro));
     f.colonne(righe, 168);
     const tutte = R.statistiche(pr, id);
