@@ -16,7 +16,7 @@ function progressi(finite, { meno = 0, livello = 1, compagni = ['chierica'] } = 
 const vita = s => s.nemici.reduce((t, n) => t + n.pvMax, 0), attacco = s => s.nemici.reduce((t, n) => t + n.attacco, 0);
 
 test('la prima volta i nemici hanno i numeri della zona, dalla seconda seguono la squadra', () => {
-  for (const [i, zona] of ZONE.entries()) if (!R.conMete(zona)) {
+  for (const [i, zona] of ZONE.entries()) if (DATI.adatta.zone[zona] && !R.conMete(zona)) {
     const prima = R.nuovaRun(3, progressi(i), false, zona), dopo = R.nuovaRun(3, progressi(i + 1), false, zona);
     assert.equal(prima.adatta, null, zona);
     assert.ok(dopo.adatta.vita > 0 && dopo.adatta.danno > 0, zona);
@@ -61,12 +61,20 @@ test('la squadra della gilda ha la sua misura, e nelle zone a due squadre ognuna
   }
 });
 
+test('danni e cure fissi dei buff: la prima volta seguono i livelli, poi i nemici', () => {
+  const con = p => R.nuovaRun(3, p, false, 'fucina'), prima = con(progressi(1)), dopo = con(progressi(8, { livello: 20 }));
+  const buff = Object.keys(R.dati.buff).find(id => DATI.buff[id]?.danno), danno = DATI.buff[buff].danno, { fissi, livelloMassimo } = DATI.regioni.fucina;
+  assert.equal(R.valoriDi(prima, buff).danno, danno * fissi);
+  const crescita = R.valoriDi(con(progressi(1, { livello: livelloMassimo })), buff).danno / (danno * fissi);
+  assert.ok(Math.abs(R.valoriDi(dopo, buff).danno / (danno * fissi * crescita * dopo.adatta.vita) - 1) < 0.05);
+});
+
 test('chi riparte dal guardiano trova nemici sulla squadra di adesso', () => {
-  const p = progressi(4), q = progressi(4, { livello: 10 }), ripartenza = { regione: 'cripta', piano: 6, ulti: p.ulti, compagni: ['chierica'], buff: [], energia: 0, energie: {}, roundPrecedenti: 0 };
+  const p = progressi(4), q = progressi(4, { livello: 10 }), ripartenza = { regione: 'cripta', piano: 6, ulti: p.ulti, compagni: ['chierica'], buff: [], energia: 0, energie: {}, proprie: {}, roundPrecedenti: 0 };
   assert.ok(R.iniziaRun({ ...q, ripartenza }, 3, true).adatta.vita > R.iniziaRun({ ...p, ripartenza }, 3, true).adatta.vita);
 });
 
-test('si salva e si riprende; una misura rovinata no; una run della versione 37 finisce con i nemici di prima', () => {
+test('si salva e si riprende; una misura rovinata no; una run della versione 40 finisce con i nemici di prima', () => {
   for (const [p, zona] of [[progressi(4), 'cripta'], [progressi(9), 'pozzo']]) {
     const s = R.iniziaRun(p, 5, false, zona);
     if (s.schiera) R.entraMeta(s);
@@ -74,7 +82,7 @@ test('si salva e si riprende; una misura rovinata no; una run della versione 37 
     const testo = R.scriviSalvataggio(p, {}, s), rifatto = f => { const v = JSON.parse(testo); f(v); return R.leggiSalvataggio(JSON.stringify(v)); };
     assert.deepEqual(R.leggiSalvataggio(testo).run, copia(s), zona);
     assert.equal(rifatto(v => { v.run.adatta.vita = -1; }).run, null);
-    const vecchio = rifatto(v => { v.versione = 37; for (const x of [v.run, ...(v.run.schiera ? [v.run.schiera.altra] : [])]) delete x.adatta; });
+    const vecchio = rifatto(v => { v.versione = 40; for (const x of [v.run, ...(v.run.schiera ? [v.run.schiera.altra] : [])]) delete x.adatta; });
     assert.ok(vecchio.run, zona);
     assert.equal(vecchio.run.adatta, null);
     assert.equal(vecchio.run.nemici[0].pvMax, s.nemici[0].pvMax);

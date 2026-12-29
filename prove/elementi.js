@@ -34,18 +34,18 @@ test('la squadra della gilda parte senza John e Jane e non più grande del massi
   assert.equal(R.iniziaGilda(p, 1, 'fucina', ['vera']), null, 'da soli solo nelle zone già finite');
 });
 
-test('chi arriva dalla gilda ha il livello più basso tra John e Jane, e le skill allo stesso passo', () => {
+test('chi non si è ancora assunto si prova al livello 1, qualunque sia quello di John e Jane', () => {
   const p = progressi();
   Object.assign(p.livelli, { lui: 12, lei: 9 });
   for (const id of [...DATI.personaggi.lui.skill, ...DATI.personaggi.lei.skill]) p.livelliSkill[id] = 4;
   p.livelliSkill.marchio = 3;
   const s = R.iniziaGilda(p, 1, 'cripta', ['vera', 'marina']);
-  for (const e of s.eroi) assert.equal(e.livello, 9);
-  for (const e of s.eroi) for (const id of G.personaggi[e.id].skill) assert.equal(s.livelliSkill[id], 3);
+  for (const e of s.eroi) assert.equal(e.livello, 1);
+  for (const e of s.eroi) for (const id of G.personaggi[e.id].skill) assert.equal(s.livelliSkill[id] ?? 1, 1);
 });
 
 test('una run intera in automatico in ogni zona finisce, senza numeri rotti', () => {
-  for (const regione of Object.keys(DATI.regioni).filter(id => !R.conMete(id))) for (const ids of [['vera'], ['vera', 'marina']]) for (let seme = 1; seme <= 4; seme++) {
+  for (const regione of Object.keys(DATI.regioni).filter(id => !R.conMete(id) && !R.conBravura(id))) for (const ids of [['vera'], ['vera', 'marina']]) for (let seme = 1; seme <= 4; seme++) {
     const s = R.iniziaGilda(progressi(), seme, regione, ids);
     for (const e of s.eroi) Object.assign(e, { pv: 5e4, pvMax: 5e4, attacco: 4000 });
     let mosse = 0;
@@ -80,7 +80,7 @@ test('le ulti di John e Jane non si possono lanciare', () => {
 
 test('i progressi della prima squadra restano com\'erano, e il salvataggio si rilegge', () => {
   const p = progressi();
-  p.ripartenza = { regione: 'cripta', piano: 6, ulti: 'fuocoIncrociato', compagni: [], buff: [], energia: 0, energie: {}, roundPrecedenti: 3 };
+  p.ripartenza = { regione: 'cripta', piano: 6, ulti: 'fuocoIncrociato', compagni: [], proprie: {}, buff: [], energia: 0, energie: {}, roundPrecedenti: 3 };
   const prima = copia(p), s = R.iniziaGilda(p, 2, 'cripta', ['vera', 'marina']);
   for (const e of s.eroi) Object.assign(e, { pv: 1e5, pvMax: 1e5, attacco: 1e5 });
   while (R.inCorso(s)) {

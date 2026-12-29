@@ -12,7 +12,7 @@ function pagina(lingua, largo, alto, { finite = regioni.length, quanti = n => n,
   for (const id of Object.keys(pr.vinti)) pr.vinti[id] = +(regioni.indexOf(R.postoCapo(id).regione) < finite);
   for (const id of regioni.slice(0, finite)) { const suoi = R.uniciDi(id); suoi.slice(0, quanti(suoi.length)).forEach(g => { pr.gear[g] = 1; }); }
   for (let id; (id = R.reclutaInArrivo(pr));) R.accogli(pr, id);
-  if (salvata) pr.ripartenza = { regione: salvata, piano: 6, ulti: pr.ulti, compagni: R.squadra(pr).slice(2), buff: Object.keys(DATI.buff).slice(0, 6), energia: 0, energie: {}, roundPrecedenti: 0, offerta: null };
+  if (salvata) pr.ripartenza = { regione: salvata, piano: 6, ulti: pr.ulti, compagni: R.squadra(pr).slice(2), buff: Object.keys(DATI.buff).slice(0, 6), energia: 0, energie: {}, proprie: {}, roundPrecedenti: 0, offerta: null };
   S.rifai();
   return S;
 }
@@ -43,6 +43,7 @@ test('drop: il numero e i nomi di quelli trovati, mai il nome di quelli che manc
     const S = pagina(lingua, 640, 360, { quanti, nomi: {} }), { corpo: f, partita: p } = S;
     for (const zona of regioni) {
       S.scegliZona(zona);
+      if (R.conBravura(zona)) { assert.ok(f.scritte.some(q => q.t === `0/${R.riportabili.length}`), zona); continue; }   // lì si riportano persone
       const suoi = R.uniciDi(zona), n = quanti(suoi.length);
       assert.ok(f.scritte.some(q => q.t === `${n}/${suoi.length}`), `${zona}: manca ${n}/${suoi.length}`);
       suoi.forEach((id, i) => assert.equal(f.scritte.some(q => q.t === p.t('gear.' + id)), i < n, id));

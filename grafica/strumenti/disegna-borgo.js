@@ -492,6 +492,10 @@ const GENTE = {
   // Arrivano con la città ricca. liuto e flauto si vedono solo da davanti
   liutaia:      { pelle: '#c98a5e', capelli: '#2c2430', luce: '#54466a', veste: '#7a5fe0', ombra: '#4e3a9a', gambe: '#4e3a9a', cinta: '#ffd27a', lunghi: true, gonna: true, strumento: 'liuto' },
   flautista:    { pelle: '#f0c49c', capelli: '#b8742e', luce: '#dca050', veste: '#3f8a58', ombra: '#285c3a', gambe: '#3b3a50', cinta: '#ffd27a', cappello: '#3f8a58', strumento: 'flauto' },
+  // Chi si riporta a casa dalla zona 10. bacchette e tamburo si vedono solo da davanti
+  fratello:     { pelle: '#f0c49c', capelli: '#c8742e', luce: '#e89a50', veste: '#5f8ac0', ombra: '#3c5f8c', gambe: '#4a3a30', cinta: '#e0c070' },
+  tamburina:    { pelle: '#a8704a', capelli: '#2c2430', luce: '#4c4054', veste: '#c04a4a', ombra: '#84303a', gambe: '#3b3a50', cinta: '#ffd27a', lunghi: true, fascia: '#ffd27a', strumento: 'tamburo' },
+  scalzo:       { pelle: '#d8a884', capelli: '#8a8d9e', luce: '#b3b8c8', veste: '#2f6a72', ombra: '#1f4a52', gambe: '#d8a884', cinta: '#ffd27a', scarpe: '#d8a884', barba: '#8a8d9e' },
   // Ha scavato una tomba per ogni boss
   becchino:     { pelle: '#d8c4b4', capelli: '#8a8d9e', luce: '#b3b8c8', veste: '#4a4660', ombra: '#312e44', gambe: '#2c2a3a', cinta: '#a4774a', baffi: '#8a8d9e', cappello: '#38344a', strumento: 'pala' },
   // Abita in fondo al cimitero
@@ -560,6 +564,7 @@ function passante(s, lato, passo) {
   if (s.cappuccio) t.pezzo(NERO, q => { q.rett(4, h - 1, 8, 3, s.cappuccio); q.rett(2, h + 1, fianco ? 5 : 2, 10, s.cappuccio); if (!fianco) q.rett(12, h + 1, 2, 10, s.cappuccio); if (dietro) q.rett(3, h, 10, 11, s.cappuccio); });
   if (s.strumento === 'liuto' && !dietro) t.pezzo(NERO, q => { q.ellisse(7, b + 4, 3, 2, '#c98f4a'); q.rett(10, b + 1, 4, 1, '#7a5638'); });
   if (s.strumento === 'flauto' && !dietro) t.pezzo(NERO, q => q.rett(fianco ? 11 : 8, h + 9, fianco ? 4 : 7, 1, '#e8dcc0'));
+  if (s.strumento === 'tamburo' && !dietro) t.pezzo(NERO, q => { q.rett(5, b + 2, 7, 5, '#a83a30'); q.rett(5, b + 1, 7, 2, '#f0e6cc'); q.rett(5, b + 6, 7, 1, '#ffd27a'); });
   if (s.strumento === 'pala') t.pezzo(NERO, q => { const x = fianco ? 12 : dietro ? 1 : 13; q.rett(x, h + 6, 1, 13, '#a4774a'); q.rett(x - 1, h + 18, 3, 4, '#b4bbcb'); });
   if (s.berretto) t.pezzo(NERO, q => { q.rett(4, h - 1, 8, 4, s.berretto); q.rett(5, h - 1, 5, 1, '#ff9a80'); if (!dietro) q.rett(fianco ? 9 : 3, h + 3, fianco ? 6 : 10, 1, '#ffffff'); });
   return t;

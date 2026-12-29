@@ -1,6 +1,6 @@
 // Gli animali che si mischiano ai nemici di ogni regione: node --test prove/animali.js
 const test = require('node:test'), assert = require('node:assert/strict');
-const { DATI, TESTI, creaRegole } = require('./carica')({ animali: true }), regole = creaRegole(DATI), A = DATI.animali, ids = Object.keys(DATI.regioni);
+const { DATI, TESTI, creaRegole } = require('./carica')({ animali: true }), regole = creaRegole(DATI), A = DATI.animali, ids = Object.keys(DATI.regioni), selvatiche = ids.filter(id => !regole.conBravura(id));   // nella Casa i gruppi sono fissi
 
 function progressi(regione, squadra = ['chierica', 'pietra']) {
   const R = regole, p = R.nuoviProgressi();
@@ -34,14 +34,14 @@ function turnoDi(R, s, n) {
 const animale = n => A.tipi.includes(n.tipo), copia = x => JSON.parse(JSON.stringify(x));
 const alPiano = (regione, piano, seme, R = regole) => {
   const p = progressi(regione, ids.indexOf(regione) > 1 ? ['chierica', 'pietra'] : ids.indexOf(regione) ? ['chierica'] : []);
-  p.ripartenza = { regione, piano, ulti: 'fuocoIncrociato', compagni: [], buff: [], energia: 0, energie: {}, roundPrecedenti: 0 };
+  p.ripartenza = { regione, piano, ulti: 'fuocoIncrociato', compagni: [], buff: [], energia: 0, energie: {}, proprie: {}, roundPrecedenti: 0 };
   const s = R.nuovaRun(seme, p, piano > 1, regione);
   if (s.fase === 'percorso') R.scegliStrada(s, 0);   // dove ci sono le strade si riparte scegliendone una
   if (s.fase === 'schieramento') R.entraMeta(s);     // e dove ci sono due metà si entra nella prima
   return { p: { ...p, ripartenza: null }, s };
 };
 
-for (const regione of ids) test(`${regione}: escono in ogni piano normale quanto dicono i dati, mai al 5 e al 10`, () => {
+for (const regione of selvatiche) test(`${regione}: escono in ogni piano normale quanto dicono i dati, mai al 5 e al 10`, () => {
   for (const [i, piano] of DATI.regioni[regione].piani.entries()) {
     let animali = 0, tutti = 0;
     for (let seme = 1; seme <= 250; seme++) {
@@ -68,7 +68,7 @@ test('nei Sotterranei escono dalla prima ondata, ma mai accanto al miniboss', ()
   assert.ok(prima > 40);
 });
 
-for (const regione of ids) test(`${regione}: un animale ha la vita e l'attacco medi del suo gruppo, vale altrettanto oro, e la run si riprende`, () => {
+for (const regione of selvatiche) test(`${regione}: un animale ha la vita e l'attacco medi del suo gruppo, vale altrettanto oro, e la run si riprende`, () => {
   const N = DATI.nemici, media = (lista, f) => lista.reduce((t, x) => t + f(x), 0) / lista.length;
   let provati = 0;
   for (let seme = 1; seme <= 60; seme++) {
@@ -91,7 +91,7 @@ for (const regione of ids) test(`${regione}: un animale ha la vita e l'attacco m
   assert.ok(provati > 5);
 });
 
-for (const regione of ids) test(`${regione}: in run intere piene di animali l'Auto non sbaglia mosse, e ogni colpo toglie quanto annunciato`, () => {
+for (const regione of selvatiche) test(`${regione}: in run intere piene di animali l'Auto non sbaglia mosse, e ogni colpo toglie quanto annunciato`, () => {
   const R = creaRegole({ ...DATI, animali: { ...A, probabilita: 0.6 } }), conta = { esatti: 0, nascosti: 0 };
   for (let seme = 1; seme <= 12; seme++) {
     const s = R.nuovaRun(seme, progressi(regione, ids.indexOf(regione) > 1 ? ['chierica', 'pietra'] : ids.indexOf(regione) ? ['chierica'] : []), false, regione);

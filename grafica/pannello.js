@@ -17,9 +17,9 @@ class Pannello extends Mattoni {
     this.pulsa = true;
     scena.time.addEvent({ delay: 380, loop: true, callback: () => { this.pulsa = !this.pulsa; if (this.partita?.stato && this.vivo()) this.disegna(); } });
   }
-  vivo() { return this.partita.bersagli().length || this.ultiPronta() || this.compagni().some(e => !R.bloccoUlti(this.partita.stato, R.ultiDi(e.id))) || this.partita.mioTurno; }
+  vivo() { return this.partita.bersagli().length || this.ultiPronta() || this.compagni().some(e => !R.bloccoUlti(this.partita.stato, R.ultiScelta(e))) || this.partita.mioTurno; }
   // Chi ha una ulti sua, e dove stanno i pulsanti: quelli piccoli tolgono spazio a quello di John e Jane, di lato se è largo e sotto se è alto
-  compagni() { return this.partita.stato?.eroi.filter(e => R.ultiDi(e.id)) || []; }
+  compagni() { return this.partita.stato?.eroi.filter(e => R.ultiScelta(e)) || []; }
   postiUlti() {
     const [x, y, l, a] = this.comandi().ulti, n = this.compagni().length, largo = n > 3 ? 52 : 62, alto = 28;
     if (!this.insieme()) {                   // la seconda squadra non ha una ulti insieme: i riquadri prendono tutto il posto
@@ -33,7 +33,7 @@ class Pannello extends Mattoni {
   }
   insieme() { return !this.partita.stato || R.coppia(this.partita.stato).length > 0; }   // ci sono John e Jane
   // Le ulti che si possono toccare, nell'ordine dei tasti
-  listaUlti() { return [...(this.insieme() ? [{ id: this.partita.ulti, zona: this.zonaUlti }] : []), ...this.compagni().map((e, i) => ({ id: R.ultiDi(e.id), zona: this.zoneProprie[i] }))]; }
+  listaUlti() { return [...(this.insieme() ? [{ id: this.partita.ulti, zona: this.zonaUlti }] : []), ...this.compagni().map((e, i) => ({ id: R.ultiScelta(e), zona: this.zoneProprie[i] }))]; }
   ultiPronta() { return this.insieme() && this.partita.energia >= D.ulti[this.partita.ulti].energia; }
 
   zona(x, y, l, a, tocca, sopra) {
@@ -54,7 +54,7 @@ class Pannello extends Mattoni {
       return this.zona(0, 0, 10, 10, () => id() && p.toccaPosto(i, id()), dentro => p.mioTurno && p.guardaSkill(dentro ? id() : null));
     });
     this.zonaUlti = this.zona(0, 0, 10, 10, () => p.toccaUlti());
-    this.zoneProprie = [0, 1, 2, 3, 4, 5].map(i => this.zona(0, 0, 10, 10, () => { const e = this.compagni()[i]; if (e) p.toccaPropria(R.ultiDi(e.id)); }));
+    this.zoneProprie = [0, 1, 2, 3, 4, 5].map(i => this.zona(0, 0, 10, 10, () => { const e = this.compagni()[i]; if (e) p.toccaPropria(R.ultiScelta(e)); }));
     this.zonaBuff = this.zona(0, 0, 10, 10, () => {}).on('pointerup', () => p.apriBuff());
     this.zonaPausa = this.zona(0, 0, 10, 10, () => {}).on('pointerup', () => p.apriPausa());
     this.zoneEroi = [0, 1, 2, 3, 4, 5].map(i => this.zona(0, 0, 10, 10, () => p.stato?.eroi[i] && p.toccaEroe(p.stato.eroi[i].id)));
@@ -459,7 +459,7 @@ class Pannello extends Mattoni {
   }
   // Il volto dice di chi è; il riquadro si riempie con la sua energia
   disegnaPropria(chi, x, y, l, a) {
-    const p = this.partita, C = ASPETTO.colori, id = R.ultiDi(chi), u = p.vista.get(chi), { parte, danno, minimo } = R.caricaPropria(u, p.stato.nodi), piena = parte >= (minimo || 1), pronta = !R.bloccoUlti(p.stato, id);
+    const p = this.partita, C = ASPETTO.colori, id = R.ultiScelta(R.unita(p.stato, chi)), u = p.vista.get(chi), { parte, danno, minimo } = R.caricaPropria(u, p.stato.nodi), piena = parte >= (minimo || 1), pronta = !R.bloccoUlti(p.stato, id);
     const scelta = p.scelta === id || p.ultiChiesta === id, su = y + Math.floor((a - 20) / 2), solo = l < 40, vx = solo ? x + Math.floor((l - 20) / 2) : x + 4;   // solo: c'è posto soltanto per il volto
     this.scheda(x, y, l, a, C.spento, this.bordoUlti(id, scelta, pronta), this.fondo, scelta || pronta ? 2 : 1);
     this.fondo.fillStyle(piena ? C.energiaPiena : C.energia); this.fondo.fillRect(x + 2, y + 2, Math.round((l - 4) * parte), a - 4);

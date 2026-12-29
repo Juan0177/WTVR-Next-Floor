@@ -7,35 +7,36 @@ const { DATI, SEGUE, GIOCATORI, creaRegole, para, truccatore } = require('./simu
 const R = creaRegole(DATI), D = R.dati, ZONE = Object.keys(DATI.regioni), r = Math.random, scegli = l => l[Math.floor(r() * l.length)], tra = (a, b) => a + r() * (b - a);
 const ERRORI = { perfetto: 0, auto: 0, bravo: 0.1, attento: 0.25, medio: 0.5 };
 
-// Chi ha finito le zone fino a "fino". cura: da 0 a 1, quanto ha comprato di quello che c'è
-function progressi(fino, cura, chi) {
+// Chi ha finito le zone fino a "fino". cura: da 0 a 1, quanto ha comprato di quello che c'è. cresciuta: lo stesso per la gilda, che arriva al livello 1 e senza niente
+function progressi(fino, cura, chi, cresciuta = 1) {
   const p = R.nuoviProgressi(), fatte = ZONE.slice(0, fino + 1);
   for (const id of fatte) { p.completate[id] = 1; p.scalati[id] = 10; }
   for (const id of Object.keys(p.vinti)) p.vinti[id] = fatte.includes(R.postoCapo(id)?.regione) ? 1 : 0;
-  const massimo = R.massimoEroi(p), livello = Math.max(1, Math.round(massimo * (0.6 + 0.4 * cura))), gilda = p.completate.tribunale > 0;
-  const nodi = Object.keys(D.nodi).filter(id => R.nodoAperto(p, id));
-  for (const id of Object.keys(p.livelli)) { p.livelli[id] = livello; for (const k of D.personaggi[id].skill) p.livelliSkill[k] = Math.max(1, Math.round(R.massimoSkill(livello) * (0.6 + 0.4 * cura))); }
+  const massimo = R.massimoEroi(p), pari = Math.max(1, Math.round(massimo * (0.6 + 0.4 * cura))), gilda = p.completate.tribunale > 0;
   if (gilda) { p.quest = 3; Object.assign(p, R.tuttaLaGilda({ ...p, gilda: [] })); }
+  const nuovo = id => Object.hasOwn(DATI.gilda.personaggi, id), quanta = id => (nuovo(id) ? cura * cresciuta : cura);
+  for (const id of Object.keys(p.livelli)) { const livello = nuovo(id) ? Math.max(1, Math.round(massimo * cresciuta * (0.6 + 0.4 * cura))) : pari; p.livelli[id] = livello; for (const k of D.personaggi[id].skill) p.livelliSkill[k] = Math.max(1, Math.round(R.massimoSkill(livello) * (0.6 + 0.4 * cura))); }
   for (const id of Object.keys(D.gear)) {                   // di quelli che non si hanno dall'inizio se ne porta qualcuno; almeno un pezzo unico per zona c'è sempre
-    const g = D.gear[id], massimo = R.livelloMassimo(p, id), primo = g.unico && fatte.includes(g.unico) && R.uniciDi(g.unico)[0] === id;
-    if (g.iniziale || primo || ((g.unico ? fatte.includes(g.unico) : massimo > 0) && r() < cura / 2)) p.gear[id] = Math.max(g.iniziale ? 0 : 1, massimo - (r() > cura ? 1 : 0));
+    const g = D.gear[id], sua = quanta(g.per), massimo = Math.round(R.livelloMassimo(p, id) * (nuovo(g.per) ? cresciuta : 1)), primo = g.unico && fatte.includes(g.unico) && R.uniciDi(g.unico)[0] === id;
+    if (g.iniziale || primo || ((g.unico ? fatte.includes(g.unico) : massimo > 0) && r() < sua / 2)) p.gear[id] = Math.max(g.iniziale ? 0 : 1, massimo - (r() > cura ? 1 : 0));
     if (p.gear[id] && !g.iniziale && p.equip[g.per] && r() < 0.3) R.equipaggia(p, id);
   }
-  if (R.forgiaAperta(p)) for (const id of Object.keys(p.tempra)) p.tempra[id] = Math.round(3 * cura);
+  if (R.forgiaAperta(p)) for (const id of Object.keys(p.tempra)) p.tempra[id] = Math.round(3 * quanta(id));
   if (R.forgiaAperta(p) && cura > 0.9) p.sovratempra = Object.keys(DATI.personaggi);
-  p.nodi = nodi.filter(() => r() < cura);
+  p.nodi = Object.keys(D.nodi).filter(id => R.nodoAperto(p, id) && r() < quanta(D.nodi[id].ramo));
   const svegli = Math.min(3, Math.max(0, p.completate.castello + p.completate.tribunale + p.completate.pozzo)) * cura;
   p.tratti = Object.keys(DATI.personaggi).flatMap(id => R.trattiDi(id).slice(0, Math.round(svegli)));
   for (let id; (id = R.reclutaInArrivo(p));) R.accogli(p, id);
   for (const id of p.reclute) R.lasciaRecluta(p, id);
   const posti = R.postiCompagni(p), quanti = chi === 'pochi' ? Math.floor(r() * posti) : posti;
   for (const id of [...p.reclute].sort(() => r() - 0.5).slice(0, quanti)) R.scegliRecluta(p, id);
+  for (const id of Object.keys(DATI.personaggi).concat(p.gilda || [])) { const sue = R.ultiAperteDi(p, id); if (sue.length > 1 && r() < 0.4) R.scegliPropria(p, id, scegli(sue)); }
   return p;
 }
 // Un caso: da dove viene la squadra e chi c'è
 function casoCaso(zona) {
   const z = ZONE.indexOf(zona), fino = z + Math.floor(r() * (ZONE.length - z)), due = R.conMete(zona), cura = scegli([1, 1, tra(0.5, 1), tra(0.3, 1)]);
-  const chi = !due && fino >= ZONE.indexOf('tribunale') && r() < 0.35 ? 'gilda' : !due && r() < 0.15 ? 'pochi' : 'storia', p = progressi(fino, cura, chi);
+  const chi = !due && fino >= ZONE.indexOf('tribunale') && r() < 0.35 ? 'gilda' : !due && r() < 0.15 ? 'pochi' : 'storia', p = progressi(fino, cura, chi, scegli(due ? [1, 1, tra(0.7, 1)] : [1, 1, 0, tra(0, 1)]));
   const ids = chi === 'gilda' ? [...p.gilda].sort(() => r() - 0.5).slice(0, r() < 0.6 ? 6 : 3 + Math.floor(r() * 3)) : null;
   return { zona, fino: ZONE[fino], cura, chi, p, ids };
 }

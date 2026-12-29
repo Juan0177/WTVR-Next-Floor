@@ -204,6 +204,9 @@ class Stanza extends Phaser.Scene {
     this.inquadra();
   }
 
+  // Quando la squadra cresce a metà scontro ognuno prende il suo posto nella fila nuova
+  riordinaEroi() { for (const a of this.attori.values()) if (a.posto.gruppo === 'eroi') a.spostaCasa(this.puntoDi(a)); }
+
   // Cambia tra orizzontale e verticale, anche a scontro in corso
   cambiaFormato(formato) {
     if (formato === this.formato) return;
@@ -478,6 +481,14 @@ class Stanza extends Phaser.Scene {
     await scena(tavola);
     G.muto = false;
     G.resta(ASPETTO.regia.dopo);
+  }
+  // Il cuore di Promessa da bambini batte una volta sopra a chi non cade
+  promessa(b) {
+    const { x, y } = b.petto, G = this.regia;
+    Effetti.fai('sblocca');
+    G.metti('davanti', 760, (g, k) => cuore(g, x, y - 30, 17 * comparsa(k, 0.16, 0.8) * (1 + 0.12 * Math.sin(k * 24)), 0xd8432c, 0x3a6fd0));
+    G.onda(b.x, b.y, 70, [0xffffff, 0xffd45a], { dura: 460, spesso: 7 });
+    G.pulviscolo(b.x, b.y, { colori: [...C.rosso, ...C.blu], quanti: 12, alto: 60, dura: 800 });
   }
   // Big Bang: un punto di luce in mezzo ai nemici, un attimo di silenzio, poi tre anelli pieni che si allargano su tutti
   async bigBang(bersagli) {

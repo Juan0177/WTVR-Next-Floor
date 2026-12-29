@@ -2,7 +2,7 @@
 // Il giocatore è quello attento: segue Auto e una volta su quattro sbaglia. Obiettivi: guardiani circa 97% in 5 round, boss circa 60%, come per la squadra della storia.
 // Ogni colonna è una tappa: regione appena finita, parte dello skill tree comprata, quanti della gilda. In ogni casella: vinte e round.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
-const { DATI, creaRegole } = require('./carica')({ animali: true });
+const { gildaCresciuta } = require('./carica'), { DATI, creaRegole } = require('./carica')({ animali: true });
 const REGIONI = Object.keys(DATI.regioni), SEI = Object.keys(DATI.gilda.personaggi), seme = () => Math.floor(Math.random() * 2 ** 31), scegli = l => l[Math.floor(Math.random() * l.length)];
 const TAPPE = [['tribunale', 0, 6], ['tribunale', 0.5, 6], ['tribunale', 1, 6], ['giardino', 1, 6], ['pozzo', 1, 6], ['tribunale', 0, 5], ['tribunale', 1, 5], ['tribunale', 1, 4], ['tribunale', 0, 3], ['tribunale', 1, 2], ['pozzo', 1, 5]], SBAGLIA = 0.25;
 
@@ -14,8 +14,8 @@ function progressi(R, [regione, nodi, quanti]) {
   const livello = Math.max(...fatte.map(id => DATI.regioni[id].livelloMassimo || 1));
   for (const id of ['lui', 'lei']) p.livelli[id] = livello;
   R.costruisciGilda(p);
-  for (const id of SEI) R.arruola(p, id);     // con il gear, la tempra e il livello di chi è appena arrivato
-  for (const id of SEI) for (const k of DATI.gilda.personaggi[id].skill) p.livelliSkill[k] = R.massimoSkill(livello);
+  for (const id of SEI) R.arruola(p, id);
+  if (process.env.APPENA !== '1') gildaCresciuta(R, p);     // al passo di John e Jane. APPENA=1: come sono appena assunti
   const elenco = SEI.map(id => Object.keys(DATI.gilda.nodi).filter(n => DATI.gilda.nodi[n].ramo === id));
   p.nodi = elenco.flatMap(l => l.slice(0, Math.round(l.length * nodi)));
   return { p, ids: quanti === 6 ? SEI : Array.from({ length: quanti }, (_, i) => ['vera', 'selva', 'tullio', 'marina', 'nerina'][i]) };

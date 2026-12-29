@@ -1,6 +1,6 @@
 # Next Floor in Phaser
 
-Tutto il gioco del prototipo in pixel art: un borgo visto dall'alto in cui si cammina, con negozio, casa, skill tree e abitanti, scelta del protagonista, nove zone da 10 piani (Cripta, Fucina, Arena, Castello di vetro, Osservatorio, Teatro, Tribunale, Giardino d'inverno e Pozzo) con buff, riposo, guardiano e boss, la Sacerdotessa, il Guardiano di pietra, la Gladiatrice, il Fuochista e l'Assassino. Si apre `index.html` con un doppio clic, senza server.
+Tutto il gioco del prototipo in pixel art: un borgo visto dall'alto in cui si cammina, con negozio, casa, skill tree e abitanti, scelta del protagonista, dieci zone da 10 piani (Cripta, Fucina, Arena, Castello di vetro, Osservatorio, Teatro, Tribunale, Giardino d'inverno, Pozzo e Casa) con buff, riposo, guardiano e boss, la Sacerdotessa, il Guardiano di pietra, la Gladiatrice, il Fuochista e l'Assassino. Si apre `index.html` con un doppio clic, senza server.
 
 Numeri, testi e regole arrivano da `prototipo/index.html`, senza differenze.
 
@@ -104,7 +104,7 @@ Misure, tempi e scatti sono in `qte`, dentro `aspetto.js`; il posto è in `forma
 
 Ogni ulti si apre con la presentazione a tutto schermo di chi la lancia, poi il resto della stanza sparisce dietro un fondale e la scena si svolge lì; i danni compaiono alla fine, e il fondale si chiude quando sono arrivati tutti.
 
-- Una scena nuova è una voce in `ULTI` di `coreografie.js`, con lo stesso nome che la ulti ha in `DATI`: `fondale` dice che cosa si vede dietro, `scena` che cosa succede. Una ulti senza la sua voce usa `comune`, che prende luce, segno e scossa da `ASPETTO.mosse`: funziona da sola, e la scena si può fare dopo.
+- Una scena nuova è una voce in `ULTI` di `coreografie.js` (o di `coreografie-alternative.js` se la ulti è una di quelle a scelta), con lo stesso nome che la ulti ha in `DATI`: `fondale` dice che cosa si vede dietro, `scena` che cosa succede. Una ulti senza la sua voce usa `comune`, che prende luce, segno e scossa da `ASPETTO.mosse`: funziona da sola, e la scena si può fare dopo.
 - Dentro una scena si usano solo gli attrezzi di `regia.js` (`G`): così chi esce a metà non lascia niente in giro, x2 vale anche lì e chi ha chiesto meno movimento non vede lampi.
 - Le forme sono piene, senza trasparenze: per sparire si assottigliano. Una prova lo controlla.
 - Durate e colori stanno in `ASPETTO.regia`. Una scena dura al massimo 2,2 secondi, presentazione esclusa.
@@ -173,7 +173,7 @@ Mentre si gioca, accanto a ogni pulsante c'è il tasto che lo preme (`suggerimen
 Alla porta della torre, quando c'è qualcosa da scegliere. A sinistra c'è la torre, con un piano per ogni zona aperta, dal basso; sopra continua, buia. A destra c'è solo ciò che serve per scegliere, e il resto si apre toccando. Si entra solo con il pulsante in basso.
 
 - In vista, dall'alto: una riga su che cosa rende diversa la zona, da che piano si parte se c'è una run salvata, i drop del boss già trovati, la squadra con la ulti. Tutto chiuso, sta in una schermata anche a 640x360: lo controlla `prove/zona.js`.
-- A richiesta: "Come funziona" apre lì le regole intere (`regoleZona`); la squadra apre una pagina sua (`squadraTorre`), dove si cambiano compagni e ulti o, ripartendo dal guardiano, si rileggono i buff salvati.
+- A richiesta: "Come funziona" apre lì le regole intere (`regoleZona`); la squadra apre una pagina sua (`squadraTorre`), dove si cambiano compagni e ulti (toccando la carta di un compagno si passa alla sua ulti dopo) o, ripartendo dal guardiano, si rileggono i buff salvati.
 - Dei drop si leggono il numero e i nomi di quelli trovati (`dropZona`). Di quelli che mancano solo quanti sono: possono essere di un compagno che non si è ancora unito. Nei Sotterranei, al loro posto, c'è quanto rende la prima ondata.
 - Un piano si sceglie con un tocco, con il mouse, con i due pulsanti a freccia che salgono e scendono di un piano, o con le frecce della tastiera; Invio entra. I pulsanti stanno accanto alla torre, o sopra all'ultimo piano aperto se di lato non c'è posto.
 - All'inizio è scelta la zona del guardiano da cui si può ripartire, altrimenti la più alta. Ripartendo dal guardiano, compagni e ulti sono quelli di quella run.
@@ -188,6 +188,8 @@ Nell'Osservatorio, dopo ogni piano, si sceglie da dove passare per il prossimo (
 Nel Teatro chi è in posa sta sotto a un riflettore (`inPosa` in `stanza.js`), e prima di toccarlo si legge il danno del contrattacco sopra a chi colpirebbe. Il camerino è una finestra (`camerino` in `schermate.js`) che si apre dai buff e dal riposo prima dei piani 4, 7 e 10; la stessa scelta degli effetti dei critici è dal fabbro. Finito il Teatro il villaggio sale ancora di un livello (`mappa-borgo-5.png`).
 
 Il Pozzo è di notte: `ambienti.pozzo` e `ambienti.pozzoFondo` in `aspetto.js` hanno solo le luci delle candele e dell'oro, e `senzaFiamma` toglie la torcia dove nessun muro la regge.
+
+La Casa sta in `casa.js`: le pagine dei due lati, delle porte, di ciò che si dimentica, delle armi e di chi si riporta a casa, e la targa del Bivio in alto. Gli sfondi `casa1`, `casa2` e `casa3` sono gli stessi con una parte delle finestre spente: quale si vede lo decide `arreda` in `partita.js`. Chi si riporta a casa ricompare al villaggio con `torna` in `mappe.js`, e chi lo aspettava ha frasi nuove in `dopo`, in `testi.js`. Lì le ombre non hanno niente di strano: è la copia di un villaggio perfetto.
 
 Nel Tribunale le ombre vanno verso le finestre, non dalla parte opposta: è un indizio della trama, disegnato negli sfondi, e non va corretto. Lo stesso vale per lo schienale con la targhetta vuota. Due effetti cadono sui bersagli come `cipria`: `dito` e `sigillo`, da usare come `segno` in `mosse`.
 
@@ -231,6 +233,7 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `mosse.js` | Le scene delle skill in `MOSSE`, e quelle di ogni modo di attaccare in `MODI` |
 | `quest.js` | Il capogilda in bancarotta che ferma alla zona 8 chi non ha la gilda, e la quest di Juan nel borgo: l'annuncio con la sagoma, l'indizio del capogilda, il passante e la moneta. Aggiunto a `Borgo`, va caricato dopo `borgo.js` |
 | `coreografie-gilda.js` | Le ulti e le skill dei sei della gilda, aggiunte a `ULTI` e `MOSSE`. Va caricato dopo `mosse.js` |
+| `coreografie-alternative.js` | Le ulti che si aprono dopo, di tutti, aggiunte a `ULTI`, con i loro fondali. Va caricato dopo `coreografie-gilda.js` |
 | `luci.js` | La mappa delle luci a gradini |
 | `stanza.js` | Sfondo, personaggi, animazioni, effetti |
 | `mattoni.js` | Scritte, riquadri, icone e barre, usati da pannello e schermate |
