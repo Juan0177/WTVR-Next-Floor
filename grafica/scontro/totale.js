@@ -1,6 +1,7 @@
 /* TOTALE: in alto a destra, quanto ha fatto l'attacco in corso. Sale a ogni colpo che arriva e resta un momento dopo l'ultimo.
    Che cosa entra nella somma lo decide R.conta: qui arriva il numero già fatto (ev.somma). Tempi in ASPETTO.totale. */
 const LATO_TOTALE = 11;                       // lo spazio tra le scritte e il bordo
+const STACCO_TOTALE = 11;                     // da ciò che ha sopra
 class Totale extends Mattoni {
   constructor(pannello) {
     super(pannello.scena, PIANI.pannello + 6);
@@ -16,7 +17,7 @@ class Totale extends Mattoni {
   togli() { this.fine?.remove(); this.fine = null; this.pulisci(); }
   // Dove sta: sotto ai pulsanti, con il bordo destro in fila con l'ultimo. In verticale lì arrivano le targhe della zona, e si mette sotto anche a quelle
   posto(l, a) {
-    const F = this.scena.formato, su = F.cima ? F.cima + 6 + this.pannello.inVista().length * PASSO_ETICHETTE : F.tasti + 28 + 8;
+    const F = this.scena.formato, su = F.cima ? F.cima + STACCO_TOTALE + this.pannello.inVista().length * PASSO_ETICHETTE : F.tasti + 28 + 7 + STACCO_TOTALE;   // 7: quanto sporgono sotto ai pulsanti le lettere dei tasti (suggerimenti.js)
     return [F.largo - 4 - l, su, l, a];
   }
   disegna(numero) {
