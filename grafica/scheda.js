@@ -6,7 +6,7 @@ Object.assign(Schermate.prototype, {
     const C = ASPETTO.colori, F = p.stanza.formato, c = this.cornice, prima = !p.squadra.scelta, verticale = F.alto > F.largo, { lato } = ASPETTO.scheda, cima = 41 + this.altoTab();
     const area = verticale ? undefined : { x: lato, y: cima, l: F.largo - lato, a: F.alto - cima };
     if (prima) this.ramo = p.squadra.protagonista;
-    this.paginaTab(prima ? p.t('ui.chiSei') : this.v('personaggi'), { scegli: id => { this.ramo = id; this.slotAperto = null; if (prima && D.personaggi[id].ruolo === 'protagonista') { p.squadra.protagonista = id; p.salva(); } } }, id => {
+    this.paginaTab(prima ? p.t('ui.chiSei') : this.v('personaggi'), { scegli: id => { this.ramo = id; this.slotAperto = null; if (prima && D.personaggi[id].ruolo === 'protagonista') { p.guida(id); p.salva(); } } }, id => {
       if (verticale) this.schedaChi(f, id);
       else {
         Object.assign(c, { x: 8, y: cima + 8, largo: lato - 12 });
@@ -53,7 +53,8 @@ Object.assign(Schermate.prototype, {
     if (!squadra.scelta || (D.personaggi[id].ruolo === 'protagonista' && id !== squadra.protagonista)) {
       f.bottone(f.x, f.y, f.largo, 32, p.t(`grafica.squadra.${squadra.scelta ? 'gioca' : 'entra'}`, { chi: p.nomeEroe(id) }), () => {
         const prima = !squadra.scelta;
-        Object.assign(squadra, { protagonista: id, scelta: true });
+        squadra.scelta = true;
+        p.guida(id);
         p.salva();
         prima ? p.entra(false) : this.rifai();
       }, { vivo: true });

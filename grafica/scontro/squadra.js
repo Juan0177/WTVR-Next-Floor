@@ -34,7 +34,7 @@ Object.assign(Pannello.prototype, {
     const cheSta = (scritte, largo) => scritte.find(t => this.larga(t) <= largo + 1) ?? '', cifra = n => { const b = p.breve(n).replace(/\s/, ''); return [String(n), b, b.replace(/[.,]\d/, '')]; };   // dal più preciso al più corto
     // Chi è a terra lo dice al posto della vita, chi è stato preso anche
     if (!vivo) {
-      const come = u.panca ? [p.t('grafica.panca.turni', { turni: [...p.vista.values()].find(e => e.unione?.con === u.id)?.unione.turni ?? '' }), p.t('grafica.panca.breve')] : u.preso ? [p.t('grafica.legenda.nemici.preso.0')] : u.rialzato ? [p.t('stati.nonSiRialza'), p.t('stati.nonSiRialzaBreve')] : [p.t('stati.aTerra')];
+      const come = u.preso ? [p.t('grafica.legenda.nemici.preso.0')] : u.rialzato ? [p.t('stati.nonSiRialza'), p.t('stati.nonSiRialzaBreve')] : [p.t('stati.aTerra')];
       const accanto = cheSta(come, spazio);
       if (accanto) this.testo(X, giu + 8, accanto, C.male);
       this.testo(x + 4, giu + 33, accanto ? this.corto(p.nome(u.id), l - 7) : cheSta(come, l - 5) || come.at(-1), accanto ? C.tenue : C.male);
@@ -94,8 +94,10 @@ Object.assign(Pannello.prototype, {
     this.testo(Math.max(x + 3, dx), su, detto, spenta ? C.tenue : C.testo);
   },
   disegnaInsieme(id, x, y, l, a) {
-    const p = this.partita, serve = D.ulti[id].energia, parte = Math.min(1, p.energia / serve);
-    this.strisciaUlti(id, x, y, l, a, { parte, piena: parte >= 1, danno: String(R.valoriUlti(p.stato, id).danno || '') });   // Ora o mai più non colpisce nessuno
+    // Promessa da bambini e quella che la segue si lanciano solo nel turno della guida: fino ad allora la striscia è piena ma non dorata, e dice di chi si aspetta il turno
+    const p = this.partita, serve = D.ulti[id].energia, parte = serve ? Math.min(1, p.energia / serve) : 1, blocco = parte >= 1 && R.bloccoUlti(p.stato, id), aspetta = ['prossimo', 'suoTurno'].includes(blocco) && !(p.occupato && p.mioTurno);
+    const numero = aspetta ? [p.t('grafica.promessa.' + blocco, { chi: p.nomeEroe(p.stato.guida) }), p.t('grafica.promessa.dopo'), p.t('grafica.promessa.breve')].find(t => this.larga(t) <= l - 26) : undefined;
+    this.strisciaUlti(id, x, y, l, a, { parte, piena: parte >= 1 && !aspetta, numero, danno: aspetta ? '' : String(R.valoriUlti(p.stato, id).danno || '') });   // Ora o mai più non colpisce nessuno
   },
   disegnaPropria(di, id, x, y, l, a) {
     const p = this.partita, u = p.vista.get(di), { parte, danno, minimo } = R.caricaPropria(u, p.stato.nodi);

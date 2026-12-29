@@ -18,7 +18,7 @@ John e Jane condividono la ulti: all'inizio è Fuoco incrociato, poi nello skill
 
 Anche i compagni hanno ulti in due, undici in tutto, sempre tra due della stessa squadra: ognuno ne ha due, con due compagni diversi. Non si scelgono: quando tutti e due sono in campo e hanno pronta la propria, compare anche quella insieme, e ognuno paga il costo della sua. Quelle della squadra della storia e della gilda si aprono finendo le zone.
 
-Con Promessa da bambini si sceglie chi resta tra John e Jane: l'altro va in panchina per 3 turni di chi resta, che intanto somma metà delle sue statistiche, attira i prossimi 5 colpi singoli e ha sei mosse, le sue e quelle dell'altro. Se chi resta cade, l'altro rientra subito.
+Promessa da bambini costa 150 di energia e si lancia solo nel turno del protagonista scelto da chi gioca: per 3 suoi turni lui ha in più metà delle statistiche dell'altro, attira i prossimi 5 colpi singoli e ha sei mosse, le sue e quelle dell'altro, che resta in campo. Al suo posto arriva Promessa mantenuta: è pronta dal turno dopo del protagonista, non costa energia e resta finché non la si usa, poi torna Promessa. È il colpo più forte del gioco se l'Intesa è al massimo e il nemico è marchiato, altrimenti vale la metà. L'energia di John e Jane si carica più in fretta quanta più vita manca a loro due, solo con questa ulti.
 
 ## Come avviarlo
 

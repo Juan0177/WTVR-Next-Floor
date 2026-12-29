@@ -116,7 +116,7 @@ test('le ulti di un personaggio costano tutte diverse, e John e Jane si caricano
   for (const id of [...STORIA, ...TUTTI]) { const costi = R.ultiPer(id).map(u => D.ulti[u].energia); assert.equal(new Set(costi).size, costi.length, id); }
   const insieme = Object.values(D.ulti).filter(u => !u.di).map(u => u.energia);
   assert.equal(new Set(insieme).size, insieme.length);
-  for (const id of Object.keys(D.ulti).filter(id => !D.ulti[id].di)) { const { s } = scontro([]); s.ulti = id; assert.equal(R.energiaMassima(s), D.ulti[id].energia); }
+  for (const id of Object.keys(D.ulti).filter(id => !D.ulti[id].di)) { const { s } = scontro([]); s.ulti = id; assert.equal(R.energiaMassima(s), D.ulti[D.ulti[id].torna ?? id].energia); }
   const { s } = scontro([]); s.ulti = 'adesso'; s.energia = D.ulti.adesso.energia - 1;
   const { skill, bersaglio } = R.sceltaAutomatica(s);
   R.esegui(s, skill, bersaglio);
