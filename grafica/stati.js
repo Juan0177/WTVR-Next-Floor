@@ -3,7 +3,7 @@
 // Alla seconda fase di solito ci si infuria; chi cambia stagione invece no: è solo l'altra stagione
 const furioso = u => !!u.faseDue && !Object.values(D.regioni).some(z => z.stagioni && z.capo === u.tipo);
 // Com'è fatto un nemico, e resta così per tutto lo scontro: sotto ai suoi piedi cede il posto a ciò che cambia
-const FISSI = ['oscuro', 'sacro', 'difesa', 'tenace', 'barra', 'fase2', 'rinasce', 'dirige', 'duro', 'scorta'];
+const FISSI = ['oscuro', 'sacro', 'difesa', 'tenace', 'barra', 'fase2', 'rinasce', 'dirige', 'duro', 'scorta', 'nascosto', 'acaso'];
 const Stati = {
   fisso: id => FISSI.includes(id) || /^(resiste|teme)/.test(id),
   // Per quanti turni ancora: il morale può finire con un pezzo di turno, e se ne legge un decimale solo
@@ -12,7 +12,7 @@ const Stati = {
   indole(u, vista) { return [...vista.values()].some(v => v.lato === 'eroi' && v.ulti === 'bloodCurse') ? R.indole(u) : ''; },
   // [stato, numero accanto all'icona]. vista: tutti quelli in scena, per sapere se il boss ha ancora chi lo protegge
   nemico(u, vista) {
-    const gilda = [...vista.values()].some(v => D.personaggi[v.tipo]?.elemento), { barre, rinasce, rubaTurni, tettoColpo, riduzioneConEvocati } = D.nemici[u.tipo], percento = x => Math.round(Math.abs(x) * 100) + '%', difesa = R.difesa(u), fuoco = R.resisteFuoco(u), ritardo = R.resisteRitardo(u), piu = n => (n > 1 ? String(n) : ''), rovente = u.calore && R.rovente(u), indole = this.indole(u, vista);
+    const gilda = [...vista.values()].some(v => D.personaggi[v.tipo]?.elemento), { barre, rinasce, rubaTurni, tettoColpo, riduzioneConEvocati, mira, estrae } = D.nemici[u.tipo], percento = x => Math.round(Math.abs(x) * 100) + '%', difesa = R.difesa(u), fuoco = R.resisteFuoco(u), ritardo = R.resisteRitardo(u), piu = n => (n > 1 ? String(n) : ''), rovente = u.calore && R.rovente(u), indole = this.indole(u, vista);
     return [
       ['preso', u.chi, ''], ['guscio', u.guscio, ''], ...D.generali.immunita.giro.map(e => ['immune' + e[0].toUpperCase() + e.slice(1), u.immune === e, '']), ['legame', u.legame, u.legame],   // cambiano durante lo scontro: per primi
       ['difesa', difesa > 0, percento(difesa)], ['resisteFuoco', fuoco > 0, percento(fuoco)], ['temeFuoco', fuoco < 0, percento(fuoco)], ['tenace', ritardo > 0, percento(ritardo)],
@@ -25,6 +25,7 @@ const Stati = {
       ...['acqua', 'fulmine', 'natura'].map(e => [e[0].toUpperCase() + e.slice(1), gilda ? R.resiste(u, e) : 0]).flatMap(([E, n]) => [['resiste' + E, n > 0, percento(n)], ['teme' + E, n < 0, percento(n)]]),
       ['rogo', u.rogo, u.rogoTurni], ['spore', u.spore, u.spore], ['corroso', u.corroso, u.corroso],
       ['spaccato', u.spaccato, u.spaccato], ['oscuro', indole === 'oscuro', ''], ['sacro', indole === 'sacro', ''],
+      ['nascosto', mira === 'nascosta', ''], ['acaso', estrae, ''],   // gli animali
     ].filter(([, c]) => c).map(([id, , numero]) => [id, String(numero)]);
   },
   // Ciò che si vede altrove sullo schermo e non addosso a qualcuno: le schede, la barra del pubblico, la targa delle leggi. Sta solo nella legenda

@@ -898,7 +898,7 @@ class Schermate extends Phaser.Scene {
   clausole(f, p) {
     const { progressi } = p, C = ASPETTO.colori;
     this.pagina(this.v('clausoleTitolo'), () => {
-      f.paragrafo(this.v('clausoleTesto'));
+      f.paragrafo(this.v('clausoleTesto') + (R.regioneAperta(progressi, 'casa') ? ' ' + this.v('clausoleCasa') : ''));
       f.colonne(Object.keys(D.clausole.lista).map(id => () => {
         const scelta = progressi.clausole.includes(id), valori = R.valoriClausola(id);
         f.carta({ titolo: p.t(`clausole.${id}.nome`), icona: 'clausola', righe: [p.t(`clausole.${id}.testo`, valori), { testo: this.v('clausoleOro', valori), colore: C.oro, piana: true }], scelta,

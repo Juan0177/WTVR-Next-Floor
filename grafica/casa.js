@@ -83,7 +83,7 @@ Object.assign(Schermate.prototype, {
       f.colonne(tutte.map(cosa => () => {
         const libera = cose.includes(cosa), gia = stato.dimenticati.find(x => x.cosa === cosa);
         f.carta({ titolo: t(cosa), icona: libera ? icone[cosa] : 'oblio', minimo: p.stanza.formato.largo > 400 ? 92 : 0, spenta: !libera,
-          righe: [{ testo: t(cosa === 'buff' && !quanti && libera ? 'buffTesto0' : cosa + 'Testo', { ulti: p.nomeMossa(stato.ulti), numero: quanti, percento: Math.round(D.generali.ricordi.buff * quanti * 100) }), colore: libera ? C.testo : C.tenue, piana: true }],
+          righe: [{ testo: t(cosa === 'buff' && !quanti && libera ? 'buffTesto0' : cosa + 'Testo', { ulti: p.nomeMossa(stato.ulti), numero: quanti, percento: Math.round(D.generali.ricordi.buff * quanti * 100), riposo: Math.round(D.azioniNemici.siRiposa.curaSe * 100) }), colore: libera ? C.testo : C.tenue, piana: true }],
           stato: gia ? t('gia', { elenco: this.ricordo(gia) }) : '', azione: () => (cosa === 'compagno' ? this.vai('dimenticaChi') : this.dimenticato(p, cosa)) });
       }), 200);
       f.paragrafo(`${numero}/${D.regioni[stato.regione].dimentica.length}`, C.oro, true);
