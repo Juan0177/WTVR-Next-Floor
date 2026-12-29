@@ -292,7 +292,7 @@ class Partita {
   }
   motivo(m, ulti) {
     const { di, con } = D.ulti[ulti] || {}, manca = e => (m === 'preso' ? e.preso : e.pv <= 0);
-    const caduto = di ? [di, con].filter(Boolean).map(id => R.unita(this.stato, id)).find((e, i, l) => l.length < 2 || (e && manca(e))) : R.coppia(this.stato).find(e => (m === 'preso' ? e.preso : e.pv <= 0));
+    const caduto = di ? [di, con].filter(Boolean).map(id => R.unita(this.stato, id)).find((e, i, l) => l.length < 2 || (e && manca(e))) : R.coppia(this.stato).find(e => (m === 'preso' ? e.preso : e.pv <= 0 && !e.panca));
     return this.t(`motivi.${m}`, { chi: ['suoTurno', 'prossimo'].includes(m) ? this.nomeEroe(this.stato.guida) : caduto && this.nome(caduto.id) });
   }
   // Il messaggio si conserva come funzione, così si può ridire in un'altra lingua
@@ -801,7 +801,23 @@ class Partita {
     return this.stanza.pausa(D.tempi.danno * this.fretta);
   }
   get fretta() { return this.mancano > 0 ? 0.35 : 1; }   // una ulti contro tutti arriva quasi nello stesso momento
-  // Promessa da bambini: la guida ha addosso anche la forza dell'altro, e dal suo turno dopo c'è una ulti nuova
+  // Promessa da bambini: l'altro va in panchina, la guida ha addosso anche la sua forza, e dal suo turno dopo c'è una ulti nuova
+  ev_panchina(ev) {
+    const a = this.attore(ev.id);
+    a.sparisci();
+    a.sprite.setAlpha(1);                     // la scena l'ha fatto svanire
+    this.turni = this.turni.filter(t => t.id !== ev.id);
+    this.pannello.disegna();
+  }
+  async ev_rientra(ev) {
+    const a = this.attore(ev.id);
+    a.rialza();
+    a.sprite.setPosition(a.casa.x - 60, a.casa.y);
+    this.pannello.disegna();
+    await a.vai(a.casa.x, a.casa.y, this.stanza.fermi.matches ? 1 : 320);
+    this.stanza.regia.onda(a.casa.x, a.casa.y, 38, ASPETTO.regia.colori.oro, { dura: 420 });
+    return this.sposta(ev, 'grafica.promessa.rientra');
+  }
   ev_unione(ev) {
     const a = this.attore(ev.id), k = R.comeUlti(this.stato, 'promessa');
     this.stanza.promessa(a);
