@@ -1,42 +1,63 @@
 /* SCHIERAMENTO: la pagina prima di ogni piano con due metà. Fa vedere chi c'è in ognuna, con vita, difesa e resistenze, e lascia scegliere
-   quale squadra ci va. Le regole (R.mete, R.scambiaMete, R.entraMeta) sono in prototipo/index.html. */
+   quale squadra ci va. Le regole (R.mete, R.scambiaMete, R.entraMeta) sono in prototipo/index.html.
+   Qui c'è anche la pagina della moneta del Pozzo, dove le metà si pagano i debiti a vicenda. */
+const SEGNI = ['perfora', 'lento', 'scotta'], ICONE_DESIDERI = { punti: 'punto', cura: 'cura', energia: 'fulmine' };   // che cosa fanno i nemici del Pozzo, e che cosa si può chiedere
 Object.assign(Schermate.prototype, {
   meta(chiave, valori) { return this.partita.t('grafica.schieramento.' + chiave, valori); },
+  nelPozzo(chiave, valori) { return this.partita.t('grafica.pozzo.' + chiave, valori); },
   nomeSquadra(quale) { return this.partita.t(quale === 'gilda' ? 'sede.squadra' : 'sede.storia'); },
   // Con due squadre, chi sta scegliendo un buff o come riposare
   chiSceglie(f, p, chiave) { if (p.stato.schiera) f.paragrafo(this.meta(chiave, { squadra: this.nomeSquadra(p.stato.gilda ? 'gilda' : 'storia') }), ASPETTO.colori.testo, true); },
   schieramento(f, p) {
-    const { stato } = p, due = R.mete(stato), { meta } = stato.schiera, qui = due[meta], puo = !meta;
+    const { stato } = p, due = R.mete(stato), { meta } = stato.schiera, qui = due[meta], puo = !meta, barre = due.length > 2, dati = { piano: stato.piano, numero: meta, totale: due.length, squadra: this.nomeSquadra(qui.squadra) };
     const cambia = () => { if (R.scambiaMete(stato)) { Effetti.fai('tocco'); p.incassa([]); this.rifai(); } };
     this.finestra(() => {
-      f.titolo(this.meta('titolo', { piano: stato.piano }));
-      f.paragrafo(this.meta(puo ? 'testo' : 'poi', { squadra: this.nomeSquadra(qui.squadra) }), undefined, true);
-      f.colonne(due.map((m, i) => () => this.cartaMeta(f, p, m, i, i === meta, puo ? cambia : null)), 150);
-      f.fila([puo && { testo: this.meta('scambia'), azione: cambia }, { testo: this.meta('entra'), vivo: true, azione: () => { if (R.entraMeta(stato)) { Effetti.fai('porta'); p.incassa([]); p.piano(); } } }], 36);
+      f.titolo(barre ? this.nelPozzo('titoloBarre', dati) : this.meta('titolo', dati));
+      f.paragrafo(barre ? this.nelPozzo(puo ? 'testoBarre' : 'poiBarre', dati) : stato.schiera.debiti && puo ? this.nelPozzo('testoMeta') : this.meta(puo ? 'testo' : 'poi', dati), undefined, true);
+      f.colonne(due.map((m, i) => () => this.cartaMeta(f, p, m, i, i === meta, puo ? cambia : null, barre)), barre ? 130 : 150);
+      this.segniNemici(f, p, due);
+      f.fila([puo && { testo: this.meta('scambia'), azione: cambia }, { testo: this.meta('entra'), vivo: true, azione: () => { if (R.entraMeta(stato)) { Effetti.fai('porta'); p.incassa([]); p.piano(); } } }], stato.schiera.debiti ? 30 : 36);
     });
   },
   // Una metà: la stagione, la squadra che ci va, e i nemici uno sotto all'altro
-  cartaMeta(f, p, { stagione, squadra, fatta, nemici }, i, qui, azione) {
+  cartaMeta(f, p, { stagione, squadra, fatta, debiti, nemici }, i, qui, azione, barre) {
     const C = ASPETTO.colori, { x, y, largo: l } = f, A = ASPETTO.stagioni[stagione], altri = p.stato.schiera.altra.eroi, eroi = (squadra === 'gilda') === !!p.stato.gilda ? p.stato.eroi : altri, passo = Math.min(28, Math.floor((l - 16 - 26) / (eroi.length - 1)));
     const pezzi = [], scrivi = (X, Y, t, c) => pezzi.push(() => f.testo(X, Y, t, c)), dentro = l - 16;
     let Y = y + 8;
-    scrivi(x + 26, Y, this.meta(`stagioni.${stagione}`), A.colore);
-    if (fatta) scrivi(x + l - 8 - f.larga(this.meta('superata')), Y, this.meta('superata'), C.bene);
+    scrivi(x + 26, Y, barre ? this.nelPozzo('barra', { numero: i + 1 }) : this.meta(`stagioni.${stagione}`), A.colore);
+    const nel = !!p.stato.schiera.debiti, titolo = f.larga(barre ? this.nelPozzo('barra', { numero: i + 1 }) : this.meta(`stagioni.${stagione}`)), nome = barre ? this.nelPozzo(squadra) : this.nomeSquadra(squadra), ciSta = t => 26 + titolo + 8 + f.larga(t) <= l - 8, vinta = this.meta('superata');   // nel Pozzo c'è di più da leggere: due cose stanno sulla stessa riga, quando ci stanno
+    if (fatta) scrivi(x + l - 8 - f.larga(vinta), Y + (ciSta(vinta) ? 0 : 16), vinta, C.bene);
+    if (nel && !fatta && ciSta(nome)) scrivi(x + l - 8 - f.larga(nome), Y, nome, C.testo);
     Y += 16;
-    for (const r of f.aCapo(this.nomeSquadra(squadra), dentro)) { scrivi(x + 8, Y, r, C.testo); Y += 14; }
+    if (!nel || fatta || !ciSta(nome)) for (const r of f.aCapo(nome, dentro)) { scrivi(x + 8, Y, r, C.testo); Y += 14; }
     const facce = Y; Y += 32;
+    // I debiti si vedono prima di entrare: contano per chi ci va adesso
+    if (debiti) {
+      const Y0 = Y, righe = f.aCapo(this.nelPozzo('nemici', { percento: p.pesoDebiti(debiti, squadra) }), dentro - 18);
+      pezzi.push(() => f.icona(x + 8, Y0 - 2, 'moneta'));
+      righe.forEach((r, k) => scrivi(x + 26, Y0 + k * 13, r, C.male));
+      Y += righe.length * 13 + 4;
+    }
     for (const n of nemici) {
       const X = x + 36, su = Y, vita = `${p.breve(n.pv)}${n.barre > 1 ? ' x' + n.barre : ''}`;
       pezzi.push(() => { f.scheda(x + 7, su, 24, 24, C.spento, C.bordo); f.ritratto(x + 9, su + 2, { ...n, lato: 'nemici' }); });
       for (const r of f.aCapo(p.t(`nemici.${n.tipo}.nome`), l - 44)) { scrivi(X, Y, r, C.testo); Y += 14; }
-      pezzi.push(((Y0) => () => { f.icona(X, Y0 - 2, 'cura'); f.testo(X + 16, Y0, vita, C.testo); if (n.difesa) { const D0 = X + 16 + f.larga(vita) + 8; f.icona(D0, Y0 - 2, 'corazza'); f.testo(D0 + 16, Y0, Math.round(n.difesa * 100) + '%', C.testo); } })(Y));
-      Y += 16;
+      const difesa = n.difesa ? Math.round(n.difesa * 100) + '%' : '', segni = SEGNI.filter(k => n[k]), D0 = X + 16 + f.larga(vita) + 8, S0 = x + l - 6 - segni.length * 16, accanto = S0 >= (difesa ? D0 + 16 + f.larga(difesa) : D0 - 8) + 4;
+      pezzi.push((Y0 => () => {
+        f.icona(X, Y0 - 2, 'cura'); f.testo(X + 16, Y0, vita, C.testo);
+        if (difesa) { f.icona(D0, Y0 - 2, 'corazza'); f.testo(D0 + 16, Y0, difesa, C.testo); }
+        segni.forEach((k, j) => f.icona((accanto ? S0 : X) + j * 16, Y0 - 2 + (accanto ? 0 : 16), k));
+      })(Y));
+      Y += accanto ? 16 : 32;
       // Prima ciò che teme, che è quello che serve per scegliere
+      let dopo = 0;                           // dove finisce ciò che teme: ciò a cui resiste può seguire
       for (const [chiave, colore, quali] of [['teme', C.bene, e => e < 0], ['resiste', C.male, e => e > 0]]) {
         const voci = Object.entries(n.resiste).filter(([, v]) => quali(v));
         if (!voci.length) continue;
         const nome = this.meta(chiave);
-        let q = x + 8;
+        const tutte = f.larga(nome) + 6 + voci.reduce((t, [, v]) => t + 22 + f.larga(Math.round(Math.abs(v) * 100) + '%'), -7), segue = nel && dopo && dopo + 8 + tutte <= x + l - 8;
+        if (segue) Y -= 15;
+        let q = segue ? dopo + 8 : x + 8;
         scrivi(q, Y, nome, colore);
         q += f.larga(nome) + 6;
         for (const [e, v] of voci) {
@@ -46,9 +67,10 @@ Object.assign(Schermate.prototype, {
           pezzi.push(() => { f.icona(X0, Y0 - 2, ASPETTO.elementi[e]); f.testo(X0 + 15, Y0, numero, C.testo); });
           q += serve + 7;
         }
+        dopo = q - 7;
         Y += 15;
       }
-      Y += 5;
+      Y += nel ? 3 : 5;
     }
     const a = Y - y + 2;
     f.scheda(x, y, l, a, fatta ? C.fatta : qui ? C.scheda : C.spento, qui ? A.colore : C.bordo, f.fondo, qui ? 2 : 1);
@@ -62,5 +84,75 @@ Object.assign(Schermate.prototype, {
     for (const fai of pezzi) fai();
     if (azione) f.tocchi.push({ x, y, l, a, azione });
     f.y += a + 6;
+  },
+  // Che cosa vogliono dire i segni accanto alla vita: solo quelli che ci sono, e toccandoli si legge tutto
+  segniNemici(f, p, mete) {
+    const ci = SEGNI.filter(k => mete.some(m => m.nemici.some(n => n[k])));
+    this.parole(f, p, ci.map(k => ({ icona: k, testo: this.nelPozzo('segni.' + k) })));
+  },
+  // Voci in fila, a capo e centrate, ognuna con la sua icona. Le parole del glossario si possono toccare
+  parole(f, p, voci) {
+    const righe = [[]], larga = v => 17 + f.larga(v.testo), somma = r => r.reduce((t, v) => t + larga(v) + 14, -14);
+    for (const v of voci) { if (righe.at(-1).length && somma([...righe.at(-1), v]) > f.largo) righe.push([]); righe.at(-1).push(v); }
+    for (const r of righe.filter(r => r.length)) {
+      let X = f.x + Math.floor((f.largo - somma(r)) / 2);
+      for (const v of r) {
+        f.icona(X, f.y - 1, v.icona);
+        this.spiegabile(f, p, X + 17, f.y + 1, v.testo, v.colore);
+        X += larga(v) + 14;
+      }
+      f.y += 20;
+    }
+  },
+  spiegabile(f, p, x, y, testo, colore = ASPETTO.colori.tenue) {
+    const s = Glossario.segna(testo, p.lingua, { visti: f.visti }), { pulita, parole } = Glossario.leggi(s.testo, s.ids);
+    f.testo(x, y, pulita, colore);
+    f.sottolinea(x, y, parole, (zona, id) => f.tocchi.push({ ...zona, parola: id, azione: () => this.spiegazione.apri(id, p) }));
+  },
+
+  // La moneta nel pozzo: quale desiderio, che cosa darebbe adesso e chi ne paga il conto. Si apre durante lo scontro, che intanto resta fermo
+  desiderio(f, p) {
+    const { stato } = p, C = ASPETTO.colori, m = R.monetaDi(stato), paga = R.chiPaga(stato), { debiti, pagati } = stato.schiera, qui = stato.gilda ? 'gilda' : 'storia';
+    const blocchi = Object.fromEntries(Object.keys(m.desideri).map(k => [k, R.bloccoDesiderio(stato, k)])), [primo] = Object.values(blocchi), tutti = primo && Object.values(blocchi).every(b => b === primo) && primo;
+    const motivo = b => (['gia', 'debito', 'inutile'].includes(b) ? p.t('desideri.' + b) : this.nelPozzo('adesso'));
+    this.finestra(() => {
+      f.titolo(this.nelPozzo('titolo'));
+      const testo = this.nelPozzo(paga ? 'testo' : 'testoSubito', { squadra: paga && this.nomeSquadra(paga), percento: p.pesoDebiti(1, paga || qui) }), s = Glossario.segna(testo, p.lingua, { visti: f.visti });
+      for (const r of f.aCapo(s.testo, f.largo)) {
+        const { pulita, parole } = Glossario.leggi(r, s.ids), X = f.x + Math.floor((f.largo - f.larga(pulita)) / 2);
+        f.testo(X, f.y, pulita, C.testo);
+        f.sottolinea(X, f.y, parole, (zona, id) => f.tocchi.push({ ...zona, parola: id, azione: () => this.spiegazione.apri(id, p) }));
+        f.y += 14;
+      }
+      f.y += 5;
+      // I debiti di tutti: in oro chi paga questo
+      const voci = Object.keys(debiti).map(k => ({ nome: this.nomeSquadra(k), quanti: debiti[k], tinta: k === paga ? C.oro : C.tenue })), larga = v => f.larga(v.nome) + 5 + m.massimo * 6, somma = voci.reduce((t, v) => t + larga(v) + 16, -16), insieme = somma <= f.largo;
+      let X = f.x + Math.floor((f.largo - somma) / 2);
+      for (const v of voci) {
+        if (!insieme) X = f.x + Math.floor((f.largo - larga(v)) / 2);
+        f.testo(X, f.y, v.nome, v.tinta);
+        f.tacche(X + f.larga(v.nome) + 5, f.y, v.quanti, m.massimo);
+        X += larga(v) + 16;
+        if (!insieme) f.y += 15;
+      }
+      f.y += insieme ? 19 : 4;
+      if (pagati) f.paragrafo(this.nelPozzo('pagate', { percento: p.pesoDebiti(pagati, qui) }), C.male, true);
+      if (tutti) f.paragrafo(motivo(tutti), C.male, true);
+      const valori = { punti: R.resaDesiderio(stato, 'punti'), energia: R.resaDesiderio(stato, 'energia'), cura: Math.round(R.resaDesiderio(stato, 'cura') * 100), percento: Math.round(R.resaDesiderio(stato, 'cura') * 100), danno: Math.round(m.danno * 100), massimo: m.massimo };
+      f.colonne(Object.keys(m.desideri).map(k => () => f.carta({ titolo: p.t('desideri.' + k, { ...valori, valore: valori[k] }), icona: ICONE_DESIDERI[k], spenta: !!blocchi[k], minimo: p.stanza.formato.largo > 400 ? 90 : 0,
+        righe: this.effettoDesiderio(f, p, k).map(testo => ({ testo, colore: blocchi[k] ? C.tenue : C.testo, piana: true })), stato: blocchi[k] && !tutti ? motivo(blocchi[k]) : '', azione: () => p.desidera(k) })), 170);
+      f.fila([{ testo: p.t('grafica.nonOra'), azione: () => this.chiudi(), vivo: true }]);
+    });
+    this.indietro = () => this.chiudi();
+  },
+  // Quello che cambierebbe davvero, provato su una copia: "10 → 40" per ognuno che riceve qualcosa
+  effettoDesiderio(f, p, quale) {
+    const { stato } = p, copia = JSON.parse(JSON.stringify(stato));
+    if (!R.desidera(copia, quale)) return [];
+    const ora = (chi, prima, dopo) => this.nelPozzo('ora', { chi, prima, dopo }).trim().replaceAll(' ', SPAZIO_FERMO), eroi = stato.eroi.map((e, i) => [e, copia.eroi[i]]).filter(([e]) => e.pv > 0);
+    const cambia = campo => eroi.filter(([e, d]) => e[campo] !== d[campo]).map(([e, d]) => ora(p.nomeEroe(e.id), e[campo], d[campo]));
+    if (quale === 'punti') return [ora('', stato.punti, copia.punti)];
+    const voci = quale === 'cura' ? cambia('pv') : [...(copia.energia !== stato.energia && R.coppia(stato).length ? [ora(p.t('grafica.pozzo.insieme'), stato.energia, copia.energia)] : []), ...cambia('energia')], liberi = eroi.filter(([e, d]) => (e.lento || e.scotta) && !d.lento && !d.scotta).map(([e]) => p.nomeEroe(e.id));
+    return [voci.join(', '), ...(quale === 'cura' && liberi.length ? [this.nelPozzo('libera', { chi: liberi.join(', ') })] : [])].filter(Boolean);
   },
 });

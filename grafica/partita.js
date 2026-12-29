@@ -16,7 +16,7 @@ const segno = n => (n < 0 ? `−${-n}` : n > 0 ? `+${n}` : '0');
 class Partita {
   constructor(stanza, pannello) {
     Object.assign(this, { stanza, pannello, stato: null, vista: new Map(), scelta: null, anteprima: null, ultiChiesta: null,
-                          occupato: false, auto: false, veloce: false, giro: 0, turni: [], previsioni: {}, inPericolo: new Set(), detto: () => '' });
+                          occupato: false, auto: false, veloce: false, giro: 0, turni: [], previsioni: {}, inPericolo: new Set(), pozzo: null, monetaChiesta: false, detto: () => '' });
     this.lingua = LINGUA_INIZIALE;
     this.progressi = R.nuoviProgressi();
     this.squadra = this.squadraNuova();
@@ -180,7 +180,7 @@ class Partita {
     this.stanza.qte.togli();
     this.stanza.regia.togli();
     this.scelta = this.anteprima = this.diTurno = null;
-    this.ultiChiesta = null; this.occupato = false;
+    this.ultiChiesta = null; this.monetaChiesta = this.occupato = false;
   }
   // La stanza del piano. Dove ci sono due stagioni, è quella della metà in cui si è
   arreda() {
@@ -287,14 +287,50 @@ class Partita {
     if (pena.length) return new Map([...R.previstoAlleati(this.stato, mossa).map(x => [x.id, { mirabile: mossaDi(mossa).bersaglio === 'alleato', testo: '' }]), ...pena.map(x => [x.id, { mirabile: false, male: true, testo: this.t('ui.pena', x), breve: `−${x.danno}` }])]);
     const mirabile = mossaDi(mossa).bersaglio === 'alleato', validi = R.bersagliValidi(this.stato, mossa), schegge = [...R.rimbalzo(this.stato, mossa, validi), ...R.riverberoPrevisto(this.stato, mossa, validi)], paga = R.costoVita(this.stato, mossa);
     if (schegge.length) return new Map(schegge.map(x => [x.id, { mirabile: false, male: true, testo: this.t('ui.schegge', x) }]));   // il vetro le rimanda a chi colpisce, uno scudo di luce a tutti
+    const scotta = !validi.some(n => n.lato === 'nemici' && R.restituisceOra(n)) && 'grafica.pozzo.brucia';   // quel che torna viene solo dalla bruciatura
     const contro = R.controPrevisto(this.stato, mossa, validi), torna = R.ritornoPrevisto(this.stato, mossa, validi);   // chi è in posa risponde a chi lo colpisce; una mossa troppo forte torna in parte indietro
     if (contro.length + torna.length) {                // tutte e due insieme: un numero solo, quanto si rischia in tutto
-      const tutto = new Map([...torna.map(x => [x.id, { ...x, voce: 'ui.ritorno' }]), ...contro.map(x => [x.id, { ...x, danno: x.danno + (torna.find(y => y.id === x.id)?.danno || 0), voce: 'ui.controPrevisto' }])]);
+      const tutto = new Map([...torna.map(x => [x.id, { ...x, voce: scotta || 'ui.ritorno' }]), ...contro.map(x => [x.id, { ...x, danno: x.danno + (torna.find(y => y.id === x.id)?.danno || 0), voce: 'ui.controPrevisto' }])]);
       return new Map([...tutto].map(([id, x]) => [id, { mirabile: false, male: true, testo: this.t(x.voce, x), breve: `−${x.danno}` }]));
     }
     return new Map([...(paga ? [[this.stato.attore, { mirabile: false, male: true, testo: this.t('ui.schegge', { danno: paga }) }]] : []), ...R.previstoAlleati(this.stato, mossa).map(x => [x.id, { mirabile,
-      testo: x.percento ? this.t('ui.benedice', x) : this.vitaNascosta(x.id) ? '' : x.cura || x.scudo ? this.t(!x.scudo ? 'ui.soloCura' : x.cura ? 'ui.curaScudo' : 'ui.soloScudo', x) : '',
+      testo: mossaDi(mossa).copre && this.salverebbe(x.id) ? this.t('grafica.pozzo.salva', { numero: this.salverebbe(x.id) }) : x.percento ? this.t('ui.benedice', x) : this.vitaNascosta(x.id) ? '' : x.cura || x.scudo ? this.t(!x.scudo ? 'ui.soloCura' : x.cura ? 'ui.curaScudo' : 'ui.soloScudo', x) : '',
       breve: x.percento ? `+${x.percento}%` : this.vitaNascosta(x.id) ? '' : x.cura && x.scudo ? `+${x.cura} +${x.scudo}` : '' }])]);   // per le schede strette: il testo intero è sopra al personaggio
+  }
+
+  // Il Pozzo. Come si vedono adesso la moneta e i debiti: durante un'animazione le regole sono già oltre
+  vistaPozzo() {
+    const { stato } = this;
+    if (!R.monetaDi(stato)) return null;
+    const { debiti, pagati, lancio } = stato.schiera;
+    return { debiti: { ...debiti }, pagati, usata: lancio === R.round(stato), paga: R.chiPaga(stato) };
+  }
+  // Di quanto salgono i nemici con quei debiti addosso a una squadra, in percentuale
+  pesoDebiti(debiti, squadra) { return Math.round((R.conDebiti(this.stato, debiti, squadra) - 1) * 100); }
+  // Quanto fanno in tutto a uno i prossimi colpi che attraversano la fila
+  trafitto(id) { return Object.values(this.previsioni).filter(i => i.perfora).flatMap(i => i.colpi).reduce((t, c) => t + (c.id === id ? c.danno : 0), 0); }
+  // Quanti ne salverebbe una parata davanti a lui da un colpo che attraversa: lui e chi gli sta dietro, se è sulla linea del colpo
+  salverebbe(id) {
+    const fila = R.fila(this.stato).filter(e => e.pv > 0).map(e => e.id), posto = x => fila.indexOf(x), elio = R.parante(this.stato)?.id;
+    return Math.max(0, ...Object.values(this.previsioni).filter(i => i.perfora).map(({ colpi, para, alPostoDi }) => {
+      const inizio = alPostoDi ? posto(alPostoDi) : Math.min(...colpi.map(c => c.id).filter(x => !para || x !== elio || para === elio).map(posto));   // con una parata in vista Elio è tra i colpiti anche se sta davanti
+      const da = alPostoDi && id === 'lui' ? inizio : posto(id);
+      return da >= inizio ? fila.length - da : 0;
+    }));
+  }
+  apriMoneta() {
+    if (!this.pozzo || !['avanza', 'azione', 'parata'].includes(this.stato.fase)) return;
+    Effetti.fai(this.auto ? 'no' : 'tocco', { storto: 0 });
+    if (this.auto) return this.dico(() => this.t('grafica.pozzo.auto'));
+    if (!this.occupato) return this.schermate.vai('desiderio');
+    this.monetaChiesta = !this.monetaChiesta;   // durante una mossa resta prenotata; un secondo tocco ci ripensa
+    this.dico(() => this.t(this.monetaChiesta ? 'grafica.pozzo.prenotata' : 'grafica.pozzo.ripensata'));
+  }
+  desidera(quale) {
+    const eventi = this.incassa(R.desidera(this.stato, quale));
+    if (!eventi) return Effetti.fai('no', { storto: 0 });
+    this.schermate.chiudi();
+    this.riproduci(eventi);
   }
 
   // Le leggi che la mossa infrange su quel bersaglio, e che cosa toccherebbe a chi la fa
@@ -440,6 +476,7 @@ class Partita {
   }
   cambiaAuto() {
     this.auto = !this.auto;
+    this.monetaChiesta = false;
     this.pannello.disegna();
     if (!this.occupato && (this.stato.fase === 'azione' || this.stato.fase === 'avanza')) this.ciclo();
   }
@@ -482,6 +519,8 @@ class Partita {
         await stanza.pausa(D.tempi.autoPausa);
         if (giro !== this.giro) return;
         if (!this.auto) continue;             // può essere stato spento durante la pausa
+        const quale = R.desiderioAutomatico(stato);
+        if (quale) { this.occupato = false; return this.riproduci(this.incassa(R.desidera(stato, quale))); }
         if (!u && R.coperte(stato)) {
           const [{ skill }] = this.incassa(R.giraCarta(stato, R.cartaAutomatica(stato)));
           this.dico(() => this.nomeMossa(skill));
@@ -496,7 +535,11 @@ class Partita {
       this.allinea();
     }
     this.occupato = false;
-    if (stato.fase === 'azione') return this.invita();
+    if (stato.fase === 'azione') {
+      this.invita();
+      if (this.monetaChiesta) { this.monetaChiesta = false; this.schermate.vai('desiderio'); }
+      return;
+    }
     await stanza.pausa(stato.fase === 'riposo' ? 300 : 700);
     if (giro !== this.giro) return;
     this.dico(() => '');
@@ -515,6 +558,7 @@ class Partita {
   allinea(muto) {
     for (const u of [...this.stato.eroi, ...this.stato.nemici]) this.vista.set(u.id, { ...u });
     this.punti = this.stato.punti; this.energia = this.stato.energia; this.intesa = this.stato.intesa; this.favore = this.stato.favore; this.leggi = this.stato.leggi && { ...this.stato.leggi, prossime: R.leggiProssime(this.stato) };
+    this.pozzo = this.vistaPozzo();
     this.nascosti = this.stato.eroi.filter(e => R.vitaNascosta(this.stato, e.id)).map(e => e.id);   // di chi non si legge la vita, finché le carte sono coperte
     // Mentre si anima un'azione le regole sono già oltre: la barra dei turni resta quella di prima
     const { fase } = this.stato;
@@ -523,6 +567,7 @@ class Partita {
     this.furia = R.furia(this.stato);
     this.previsioni = fase === 'azione' || fase === 'avanza' ? R.previsioni(this.stato) : {};
     this.inPericolo = new Set(R.inPericolo(this.previsioni));
+    for (const e of this.stato.eroi) this.vista.get(e.id).trafitto = this.trafitto(e.id);
     this.scaldano();
     if (!muto) this.pannello.disegna();
   }
@@ -579,6 +624,8 @@ class Partita {
       this.dico(() => this.t('ui.siMetteDavanti', { chi: this.nome(ev.bersagli[0]), altro: this.nome(ev.alPostoDi) }));
       const altro = this.attore(ev.alPostoDi);
       await this.attore(ev.bersagli[0]).vai(altro.x + 32, altro.y + 1, 200);
+    } else if (D.azioniNemici[ev.azione].perfora && ev.bersagli.length > 1) {   // attraversa la fila: i nomi stanno nell'ordine in cui li colpisce
+      this.dico(() => this.t('grafica.pozzo.passa', { chi: this.nome(ev.id), mossa: this.nomeAzione(ev.azione), bersagli: ev.bersagli.map(id => this.nome(id)).join(' > ') }));
     } else this.dico(() => this.t(ev.bersagli.length ? 'ui.azioneSu' : 'ui.azione',
       { chi: this.nome(ev.id), mossa: this.nomeAzione(ev.azione, ev.chi, ev.curato), bersagli: this.elenco(ev.bersagli) }));
     if (ev.curato) return this.assalto(ev.id, [ev.curato], 'cura');
@@ -640,15 +687,17 @@ class Partita {
   }
   ev_danno(ev) {
     const b = this.attore(ev.id), c = ASPETTO.colori;
+    this.vista.get(ev.id).trafitto = 0;       // quel colpo è arrivato
     if (ev.riflesso || ev.schegge) this.colpo = { luce: 'fredda' };
     if (ev.cerone) { this.colpo = { luce: 'rossa' }; this.stanza.effetto('cipria', b.x, b.y - 30); }
     if (ev.condanna) this.colpo = { luce: 'rossa', forte: true };
     if (ev.ferita || ev.eco) this.colpo = { luce: ev.eco ? 'fredda' : 'rossa' };
-    if (ev.fuoco) { this.colpo = { luce: 'rossa' }; this.stanza.effetto('fiammella', b.x, b.y - 18); }
+    if (ev.scotta) this.dico(() => this.t('grafica.pozzo.bruciato', { chi: this.nome(ev.id) }));
+    if (ev.fuoco || ev.scotta) { this.colpo = { luce: 'rossa' }; this.stanza.effetto('fiammella', b.x, b.y - 18); }
     this.stanza.impatto(b, { ...this.colpo, forte: this.colpo.forte || ev.critico, critico: ev.critico && !this.mancano,
-      spinge: !(ev.fuoco || ev.ferita || ev.eco || ev.cerone) });
+      spinge: !(ev.fuoco || ev.scotta || ev.ferita || ev.eco || ev.cerone) });
     if (ev.assorbito && !ev.valore) this.pannello.numero(b, this.t('ui.scudoPerso', ev), c.scudo);
-    else this.pannello.numero(b, `−${ev.valore}${ev.critico ? '!' : ''}`, ev.critico ? c.oro : ev.vero ? c.intesa : ev.riflesso || ev.eco ? c.scudo : ev.fuoco || ev.esplosione || ev.ferita || ev.cerone || ev.condanna ? c.marchio : c.testo, ev.critico || this.colpo.forte);
+    else this.pannello.numero(b, `−${ev.valore}${ev.critico ? '!' : ''}`, ev.critico ? c.oro : ev.vero ? c.intesa : ev.riflesso || ev.eco ? c.scudo : ev.fuoco || ev.scotta || ev.esplosione || ev.ferita || ev.cerone || ev.condanna ? c.marchio : c.testo, ev.critico || this.colpo.forte);
     this.pannello.disegna();
     if (this.mancano > 0) this.mancano--;
     return this.stanza.pausa(D.tempi.danno * this.fretta);
@@ -901,6 +950,35 @@ class Partita {
     if (this.vista.get(ev.id).lato === 'eroi') this.dico(() => this.t('ui.cade', { chi: this.nome(ev.id) }));
     this.pannello.disegna();
     return this.stanza.pausa(D.tempi.morte * 1.6);
+  }
+  // --- Il Pozzo
+  async ev_desiderio(ev) {
+    const { paga, gratis, squadra } = ev, prima = this.pozzo, { debiti, pagati } = prima;
+    this.pozzo = { ...prima, usata: true, debiti: { ...debiti, ...(paga && !gratis && { [paga]: debiti[paga] + 1 }) }, pagati: pagati + (!paga && !gratis ? 1 : 0) };
+    this.pagava = this.pesoDebiti(pagati, squadra);
+    this.dico(() => gratis ? this.t('grafica.pozzo.cadeGratis') : paga ? this.t('grafica.pozzo.cade', { squadra: this.schermate.nomeSquadra(paga) }) : this.t('grafica.pozzo.cadeSubito'));
+    await this.stanza.moneta();
+    return this.stanza.pausa(D.tempi.azione);
+  }
+  // Il conto che arriva subito: uno per nemico, ma si dice una volta
+  ev_debito(ev) {
+    const n = this.attore(ev.id), percento = this.pesoDebiti(this.pozzo.pagati);
+    this.dico(() => this.t('grafica.pozzo.conto', { percento }));
+    this.stanza.luci.lampo(n.x, n.petto.y, ASPETTO.luci.colpoForte, 'rossa', 500);
+    this.pannello.numero(n, `+${percento - this.pagava}%`, ASPETTO.colori.male);
+    return this.stanza.pausa(D.tempi.stato * 2);
+  }
+  // Rallentati e scottati. Una cura toglie tutto
+  ev_debuff(ev) {
+    const b = this.attore(ev.id), c = ASPETTO.colori, stati = [['lento', c.scudo], ['scotta', c.marchio]].filter(([k]) => ev[k]), nome = k => this.t('grafica.pozzo.preso' + k[0].toUpperCase() + k.slice(1));
+    this.dico(() => ev.via ? this.t('grafica.pozzo.via', { chi: this.nome(ev.id) }) : this.t('grafica.pozzo.turni', { chi: this.nome(ev.id), stato: stati.map(([k]) => nome(k).toLowerCase()).join(', '), turni: Math.max(...stati.map(([k]) => ev.cambi[k])) }));
+    if (!ev.via) {
+      if (ev.scotta) this.stanza.effetto('fiammella', b.x, b.y - 18);
+      if (ev.lento) this.stanza.regia.onda(b.x, b.y, 34, C.acqua, { dura: 480 });
+      this.pannello.numero(b, nome(stati[0][0]), stati[0][1]);
+    }
+    this.pannello.disegna();
+    return this.stanza.pausa(D.tempi.stato * (ev.via ? 1 : 2));
   }
   ev_stato() { this.scaldano(); this.pannello.disegna(); return this.stanza.pausa(D.tempi.stato * this.fretta); }
   // Il morale cambia per tutti insieme: si dice una volta sola. Quando cala di un turno si aggiorna solo l'icona

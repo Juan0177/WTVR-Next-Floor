@@ -278,7 +278,7 @@ const ASPETTO = {
         return {
           largo, alto, inquadra: [-Math.floor((largo - 640) / 2), -piu],
           posti: { eroi: { lui: [236, 226], lei: [156, 210], chierica: [84, 224], quinto: [32, 208], pietra: [304, 214] },
-                   sei: { lui: [249, 228], lei: [194, 208], chierica: [140, 226], quinto: [86, 208], sesto: [32, 226], pietra: [304, 214] },   // in sei si stringono
+                   sei: [[304, 214], [249, 228], [194, 208], [140, 226], [86, 208], [32, 226]],   // in sei si stringono, e stanno come li mette in fila la regola: da davanti a dietro
                    nemici: [[[470, 222]], [[420, 226], [552, 212]], [[384, 228], [488, 206], [586, 226]], [[366, 230], [442, 204], [518, 230], [594, 204]]],
                    capo: [486, 210], coppia: [[442, 208], [594, 204]], trono: [592, 197], evocati: [[380, 228], [586, 228]], traCapi: [[518, 230], [366, 230]] },
           cima: 0, scena: 249 + piu,          // la stanza si vede tra queste due altezze
@@ -311,7 +311,7 @@ const ASPETTO = {
         return {
           largo, alto, inquadra: [140 - Math.floor((largo - 360) / 2), giu - piu - 40],
           posti: { eroi: { lui: [312, 362], lei: [240, 352], chierica: [182, 366], quinto: [452, 368], pietra: [386, 370] },
-                   sei: { lui: [344, 354], lei: [290, 370], chierica: [236, 354], quinto: [452, 356], sesto: [182, 370], pietra: [398, 370] },
+                   sei: [[452, 356], [398, 370], [344, 354], [290, 370], [236, 354], [182, 370]],
                    nemici: [[[370, 262]], [[284, 262], [426, 240]], [[238, 252], [340, 270], [446, 248]], [[190, 270], [278, 238], [366, 270], [454, 238]]],
                    capo: [372, 246], coppia: [[278, 246], [454, 242]], trono: [452, 226], evocati: [[214, 264], [454, 278]], traCapi: [[366, 270], [190, 270]] },
           cima: 76, scena: 424 + piu,
@@ -625,7 +625,8 @@ const ASPETTO = {
       resisteAcqua: { icona: 'resisteAcqua', colore: 0x3a6fd0 }, temeAcqua: { icona: 'temeAcqua', colore: 0xf0603c }, resisteFulmine: { icona: 'resisteFulmine', colore: 0x9a7a2a }, temeFulmine: { icona: 'temeFulmine', colore: 0xf0603c }, resisteNatura: { icona: 'resisteNatura', colore: 0x5a9a58 }, temeNatura: { icona: 'temeNatura', colore: 0xf0603c },
       radunato: { icona: 'raduno', colore: 0x9a5a2a }, spaccato: { icona: 'breccia', colore: 0x4a4f66 },
     },
-    eroi: Object.fromEntries(Object.entries({ cerone: 'cerone', reati: 'reato', assolto: 'assolto', sconforto: 'sconforto', rialzato: 'rialzato', guardia: 'scudo', copertura: 'tiro', benedetto: 'benedizione', provoca: 'provoca', granito: 'granito', protetto: 'parata', filo: 'filo', schiena: 'schiena', ancora: 'turno', certo: 'stella', fuoriTurno: 'lame', agguato: 'agguato', raffica: 'raffica', germogli: 'germogli', tuono: 'fulmine', sovraccarico: 'sovraccarico', impeto: 'stendardo', sfidato: 'sfida', votiva: 'votiva' }).map(([id, icona]) => [id, { icona }])),
+    eroi: Object.fromEntries(Object.entries({ cerone: 'cerone', reati: 'reato', assolto: 'assolto', sconforto: 'sconforto', rialzato: 'rialzato', guardia: 'scudo', copertura: 'tiro', benedetto: 'benedizione', provoca: 'provoca', granito: 'granito', protetto: 'parata', filo: 'filo', schiena: 'schiena', ancora: 'turno', certo: 'stella', fuoriTurno: 'lame', agguato: 'agguato', raffica: 'raffica', germogli: 'germogli', tuono: 'fulmine', sovraccarico: 'sovraccarico', impeto: 'stendardo', sfidato: 'sfida', votiva: 'votiva',
+                                              lento: 'lento', scotta: 'scotta', trafitto: 'perfora' }).map(([id, icona]) => [id, { icona, conta: ['lento', 'scotta', 'trafitto'].includes(id) }])),   // conta: il numero si legge anche quando è 1
     scena: { scudo: { icona: 'barraScudo' }, carte: { icona: 'carteCoperte' }, pubblico: { icona: 'pubblico' } },   // ciò che si vede altrove sullo schermo: solo nella legenda, con le leggi qui sotto
   },
   // L'icona di ogni legge del Tribunale, sulla targa in alto e nella legenda
@@ -638,12 +639,12 @@ const ASPETTO = {
   // diversi: su Nintendo A sta a destra. marche: come si riconoscono dal nome. levetta: quanto va spinta; ripete: millisecondi prima di ripetere una direzione, e tra una volta e l'altra;
   // scorre: pixel per fotogramma con la levetta destra; attesa: quanto si aspetta un pulsante nuovo; avviso: quanto resta un messaggio; quiete: appena si apre una pagina la conferma non vale per un momento
   controller: {
-    predefiniti: { conferma: 0, annulla: 1, ulti: 2, spiega: 3, prima: 4, dopo: 5, veloce: 6, auto: 7, legenda: 8, menu: 9, buff: 10, su: 12, giu: 13, sinistra: 14, destra: 15 },
+    predefiniti: { conferma: 0, annulla: 1, ulti: 2, spiega: 3, prima: 4, dopo: 5, veloce: 6, auto: 7, legenda: 8, menu: 9, buff: 10, desiderio: 11, su: 12, giu: 13, sinistra: 14, destra: 15 },
     diversi: { nintendo: { conferma: 1, annulla: 0 } },
     marche: { playstation: /054c|dualshock|dualsense|playstation/i, nintendo: /057e|nintendo|switch|joy-con|pro controller/i },
     levetta: 0.5, ripete: [380, 130], scorre: 6, attesa: 8000, avviso: 6000, quiete: 400,
     // Lo scontro da tastiera: le mosse da sinistra a destra, le ulti a partire da quella di John e Jane, e un tasto per ogni altra azione
-    tastiera: { mosse: '123', ulti: 'qwerty', azioni: { ArrowUp: 'su', ArrowDown: 'giu', ArrowLeft: 'sinistra', ArrowRight: 'destra', Enter: 'conferma', ' ': 'conferma', Escape: 'annulla', x: 'veloce', a: 'auto', b: 'buff', p: 'menu', i: 'spiega', l: 'legenda' } },
+    tastiera: { mosse: '123', ulti: 'qwerty', azioni: { ArrowUp: 'su', ArrowDown: 'giu', ArrowLeft: 'sinistra', ArrowRight: 'destra', Enter: 'conferma', ' ': 'conferma', Escape: 'annulla', x: 'veloce', a: 'auto', b: 'buff', d: 'desiderio', p: 'menu', i: 'spiega', l: 'legenda' } },
     // I tasti che su un controller sono un disegno e non una lettera
     segni: { playstation: {
       0: ['#.......#', '##.....##', '.##...##.', '..##.##..', '...###...', '..##.##..', '.##...##.', '##.....##', '#.......#'],

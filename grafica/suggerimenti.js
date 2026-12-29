@@ -42,6 +42,7 @@ const Suggerimenti = {
     sopra(this.quale('auto', 'A'), tasto(2));
     const { legenda: g } = q, conNome = g.tasto.width > ASPETTO.legenda.tasto * 2;
     metti(this.quale('legenda', 'L'), g.tasto.x + g.tasto.width / (conNome ? 1 : 2), g.tasto.y + (conNome ? 0 : 18));   // nell'angolo, per non coprire la barra dei turni né il favore del pubblico
+    if (q.zonaMoneta.input.enabled) metti(this.quale('desiderio', 'D'), q.zonaMoneta.x + 11, q.zonaMoneta.y + 21);   // sotto alla moneta
 
     const mira = Controller.attivo && Controller.riquadro(), scelgo = Controller.mirabili().length, fuoco = mira && !scelgo && Controller.comando();
     const dentro = (che, c) => metti(che, c.x + c.l - 13, c.y + 20);   // nelle mosse il posto libero è a destra, tra il nome e i danni

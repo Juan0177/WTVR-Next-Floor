@@ -7,6 +7,12 @@ function postoEroe(posti, tipo, presenti) {
   const liberi = Object.keys(posti).reverse().filter(id => !presenti.includes(id) && (id !== 'quinto' || presenti.length > 4));
   return posti[tipo] || posti[liberi[presenti.filter(id => !posti[id]).indexOf(tipo)]];
 }
+// In sei, e nel Pozzo, ognuno sta dove lo mette la fila delle regole, da davanti a dietro: così si vede chi sta dietro a chi, quando un colpo attraversa
+const inFilaPer = stato => stato.eroi.length > 5 || !!D.regioni[stato.regione]?.moneta;
+function postoInFila({ eroi, sei }, tipo, stato) {
+  const posti = stato.eroi.length > 5 ? sei : Object.values(eroi).sort((a, b) => b[0] - a[0]);
+  return posti[R.fila(stato).findIndex(e => e.id === tipo)];
+}
 const aspettoDi = tipo => ASPETTO.unita[tipo] || ASPETTO.unita.scheletro;   // chi non ha ancora uno sprite ne prende uno in prestito
 
 // Un personaggio in scena
@@ -337,7 +343,7 @@ class Stanza extends Phaser.Scene {
   }
   puntoDi({ tipo, posto: { gruppo, indice } }) {
     const p = this.formato.posti;
-    if (gruppo === 'eroi') { const chi = this.partita.stato.eroi.map(e => e.id); return postoEroe(chi.length > 5 ? p.sei : p.eroi, tipo, chi); }
+    if (gruppo === 'eroi') { const { stato } = this.partita; return inFilaPer(stato) ? postoInFila(p, tipo, stato) : postoEroe(p.eroi, tipo, stato.eroi.map(e => e.id)); }
     if (gruppo === 'capo' || gruppo === 'trono') return p[gruppo];
     const lista = p[gruppo] || p.nemici[gruppo - 1];   // coppia, evocati, traCapi
     return lista[indice % lista.length];
@@ -388,6 +394,14 @@ class Stanza extends Phaser.Scene {
     this.regia.onda(b.x, b.y, 70, [0xffffff, 0xe03a3c], { dura: 420 });
     this.regia.mirino(b, [0xe03a3c, 0xffffff], { dura: 620, a: b.a.fianco + 6 });
     this.scossa(4);
+  }
+  // Una moneta cade nel pozzo, tra le due file: gira, tocca il fondo e fa un cerchio nell'acqua
+  async moneta() {
+    const { inquadra: [vx], largo, cima, posti } = this.formato, x = vx + Math.floor(largo / 2), y = cima ? Math.round((posti.capo[1] + posti.eroi.lei[1]) / 2) : posti.capo[1] + 8;
+    if (!this.fermi.matches) await this.regia.moneta(x, y - 130, y - 6);
+    this.regia.onda(x, y, 54, C.acqua, { dura: 620 });
+    this.regia.sprizza(x, y - 4, { quanti: 16, colori: C.acqua, forza: 120, apertura: 100, dura: 560, suolo: y + 4 });
+    this.luci.lampo(x, y - 20, ASPETTO.luci.colpo, 'fredda', 420);
   }
   // Una manciata di petali: addosso a qualcuno, oppure su tutta la pista
   petali(chi) {

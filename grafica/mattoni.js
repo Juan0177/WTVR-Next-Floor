@@ -67,6 +67,13 @@ class Mattoni {
     g.fillStyle(bordo); g.fillRect(x + 1, y, l - 2, a); g.fillRect(x, y + 1, l, a - 2);
     g.fillStyle(fondo); g.fillRect(x + spesso, y + spesso, l - spesso * 2, a - spesso * 2);
   }
+  // I debiti di una squadra nel Pozzo: una tacca per ognuno che può avere, piene quelle che ha
+  tacche(x, y, piene, quante) {
+    for (let i = 0; i < quante; i++) {
+      this.fondo.fillStyle(ASPETTO.colori.bordo); this.fondo.fillRect(x + i * 6, y, 5, 10);
+      this.fondo.fillStyle(i < piene ? ASPETTO.colori.oro : ASPETTO.colori.spento); this.fondo.fillRect(x + i * 6 + 1, y + 1, 3, 8);
+    }
+  }
   // Il dorso di una carta: tinta piena, un filo d'oro e una maschera
   dorso(x, y, l, a, viva = true, maschera = true) {
     const D = ASPETTO.carte.dorso, g = this.fondo;

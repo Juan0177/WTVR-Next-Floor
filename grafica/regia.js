@@ -235,6 +235,16 @@ class Regia {
   bagliore(x, y, r, colori, { dura = 200, punte = 4, dopo = 0 } = {}) {
     return this.metti('davanti', dura, (g, k) => Forme.stella(g, x, y, r * (k < 0.35 ? frena(k / 0.35) : 1 - (k - 0.35) / 0.65), colori, k * 0.5, punte), dopo);
   }
+  // Una moneta che gira su sé stessa mentre cade, tutta a tinte piene. Vista di taglio è una striscia
+  moneta(x, su, giu, { dura = 620, giri = 3 } = {}) {
+    const { nero, bordo, oro } = ASPETTO.borgo.moneta.colori, r = 9;
+    return this.metti('davanti', dura, (g, k) => {
+      const y = Math.round(tra(su, giu, k * k)), m = Math.max(2, Math.round(r * Math.abs(Math.cos(k * giri * Math.PI)))), disco = (l, a, c) => { g.fillStyle(c); g.fillRect(x - l, y - a + 2, l * 2, a * 2 - 4); if (l > 3) g.fillRect(x - l + 2, y - a, l * 2 - 4, a * 2); };
+      disco(m + 1, r + 1, nero);
+      disco(m, r, bordo);
+      if (m > 3) { disco(m - 2, r - 2, oro); g.fillStyle(bordo); g.fillRect(x - 1, y - 4, 2, 8); }
+    });
+  }
   // Quadretti che volano via. verso e apertura in gradi: 0 è a destra, -90 in su
   sprizza(x, y, { quanti = 14, colori, forza = 130, peso = 260, verso = -90, apertura = 360, dura = 520, misura = 3, suolo = Infinity, sparsi = 0, dopo = 0, strato = 'davanti' }) {
     if (this.fermi) quanti = Math.ceil(quanti / 3);
