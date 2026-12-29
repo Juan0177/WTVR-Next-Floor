@@ -55,10 +55,10 @@ for (const id of ids) test(`${id}: la prima ondata è il piano 1, poi i nemici c
   }
 });
 
-test('uscendo si incassa il bottino, raddoppiato alla seconda ondata e triplicato dalla terza, e niente essenza', () => {
+test('uscendo si incassa il bottino, raddoppiato a ogni ondata e triplicato da quelle con un miniboss, e niente essenza', () => {
   const p = progressi('fucina'), s = R.iniziaOndate(p, 3), { oroOndata, materiali: M } = DATI.regioni.fucina;
   assert.equal(R.esciOndate(s), null);
-  for (const volte of [1, 2, 6, 18]) {
+  for (const volte of [1, 2, 4, 8, 24, 48]) {
     if (volte > 1) R.rilancia(s);
     vinci(s);
     R.incassa(p, s);
@@ -67,7 +67,7 @@ test('uscendo si incassa il bottino, raddoppiato alla seconda ondata e triplicat
   }
   assert.ok(R.esciOndate(s));
   R.incassa(p, s); R.incassa(p, s);
-  assert.deepEqual([s.fase, p.oro, p.essenza, p.materiali], ['uscita', oroOndata * 18, 0, { medaglie: M.medaglie * 18, pergamene: M.pergamene * 18 }]);
+  assert.deepEqual([s.fase, p.oro, p.essenza, p.materiali], ['uscita', oroOndata * 48, 0, { medaglie: M.medaglie * 48, pergamene: M.pergamene * 48 }]);
   assert.equal(R.inCorso(s), false);
   assert.equal(R.rilancia(s), false);
 });
@@ -84,7 +84,7 @@ test('chi cade perde tutto il bottino, e nient\'altro', () => {
 });
 
 test('i Sotterranei danno medaglie e pergamene ogni volta, tranne che nella Cripta', () => {
-  assert.deepEqual(R.bottino({ regione: 'cripta', ondata: 3, fase: 'bivio' }), { oro: DATI.regioni.cripta.oroOndata * 6, medaglie: 0, pergamene: 0 });
+  assert.deepEqual(R.bottino({ regione: 'cripta', ondata: 3, fase: 'bivio' }), { oro: DATI.regioni.cripta.oroOndata * 4, medaglie: 0, pergamene: 0 });
   const p = progressi('fucina'), { medaglie } = DATI.regioni.fucina.materiali;
   for (let volta = 1; volta <= 3; volta++) {
     const s = R.iniziaOndate(p, volta);
@@ -187,7 +187,7 @@ test('se il prossimo miniboss non è caduto nella torre si può solo uscire, con
   assert.deepEqual([s.fase, s.ondata], ['bivio', ultima]);
   assert.ok(R.leggiSalvataggio(R.scriviSalvataggio(p, {}, s)).run);
   R.esciOndate(s); R.incassa(p, s);
-  assert.equal(p.oro, DATI.regioni.arena.oroOndata * 2 * 3 ** (ultima - 2));
+  assert.equal(p.oro, DATI.regioni.arena.oroOndata * 3 * 2 ** (ultima - 2));
 });
 
 test('ogni miniboss si combatte in ogni regione, e la run si riprende a metà', () => {
@@ -212,6 +212,6 @@ test('ogni miniboss si combatte in ogni regione, e la run si riprende a metà', 
 });
 
 test('il messaggio tra le ondate ha un nome per ogni moltiplicatore, in ogni lingua', () => {
-  assert.deepEqual([2, 3, 4, 10].map(R.rilancioOndata), [2, 3, 3, 3]);
-  for (const [lingua, { ondate }] of Object.entries(TESTI)) for (const ondata of [2, 3, 4]) assert.ok(ondate['rilancia' + R.rilancioOndata(ondata)], `${lingua}, ondata ${ondata}`);
+  assert.deepEqual([2, 3, 4, 5, 6, 9, 10, 15].map(R.rilancioOndata), [2, 2, 2, 3, 2, 2, 3, 3]);
+  for (const [lingua, { ondate }] of Object.entries(TESTI)) for (const ondata of [2, 5]) assert.ok(ondate['rilancia' + R.rilancioOndata(ondata)], `${lingua}, ondata ${ondata}`);
 });
