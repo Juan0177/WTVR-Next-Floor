@@ -1198,9 +1198,9 @@ const DATI = {
       giostra:      { slot: 'arma',     per: 'juan', iniziale: true, livelli: [{ prezzo: 60, attacco: 2, critico: 3 }, { prezzo: 130, attacco: 4, critico: 6 }, { prezzo: 160, attacco: 26, critico: 10, dopo: 'cripta' }, { prezzo: 240, attacco: 74, critico: 14, dopo: 'fucina' }, { prezzo: 340, attacco: 184, critico: 18, dopo: 'castello' }, { prezzo: 460, attacco: 424, critico: 23, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 975, critico: 30, dopo: 'teatro' }, { prezzo: 3000, attacco: 2242, critico: 35, dopo: 'tribunale' }, { prezzo: 6000, attacco: 5157, critico: 40, dopo: 'giardino' }] },
       bardatura:    { slot: 'armatura', per: 'juan', iniziale: true, livelli: [{ prezzo: 50, vita: 7, critico: 2 }, { prezzo: 110, vita: 18, critico: 4 }, { prezzo: 130, vita: 24, critico: 6, dopo: 'cripta' }, { prezzo: 200, vita: 78, critico: 9, dopo: 'fucina' }, { prezzo: 280, vita: 104, critico: 12, dopo: 'castello' }, { prezzo: 380, vita: 137, critico: 15, dopo: 'osservatorio' }, { prezzo: 1200, vita: 182, critico: 20, dopo: 'teatro' }, { prezzo: 2400, vita: 242, critico: 25, dopo: 'tribunale' }, { prezzo: 4800, vita: 322, critico: 30, dopo: 'giardino' }] },
       acciarino:      { slot: 'arma',     per: 'vera', dopoGilda: true, livelli: [{ prezzo: 1500, attacco: 1000, piuReazioni: 35, piuPropri: -30 }, { prezzo: 3000, attacco: 2300, piuReazioni: 35, piuPropri: -30 }, { prezzo: 6000, attacco: 5290, piuReazioni: 35, piuPropri: -30, dopo: 'giardino' }] },
-      ancora:         { slot: 'arma',     per: 'marina', dopoGilda: true, livelli: [{ prezzo: 1500, attacco: 596, piuScudi: 20, piuVelocita: -12 }, { prezzo: 3000, attacco: 1371, piuScudi: 20, piuVelocita: -12 }, { prezzo: 6000, attacco: 3153, piuScudi: 20, piuVelocita: -12, dopo: 'giardino' }] },
-      annaffiatoio:   { slot: 'arma',     per: 'selva', dopoGilda: true, livelli: [{ prezzo: 1500, attacco: 635, moltAttacco: 0.6, piuCure: 25 }, { prezzo: 3000, attacco: 1460, moltAttacco: 0.6, piuCure: 25 }, { prezzo: 6000, attacco: 3358, moltAttacco: 0.6, piuCure: 25, dopo: 'giardino' }] },
-      parafulmine:    { slot: 'arma',     per: 'tullio', dopoGilda: true, livelli: [{ prezzo: 1500, attacco: 851, piuVelocita: 15, moltVita: 0.75 }, { prezzo: 3000, attacco: 1957, piuVelocita: 15, moltVita: 0.75 }, { prezzo: 6000, attacco: 4501, piuVelocita: 15, moltVita: 0.75, dopo: 'giardino' }] },
+      ancora:         { slot: 'arma',     per: 'marina', dopoGilda: true, livelli: [{ prezzo: 1500, attacco: 596, piuScudi: 12, piuVelocita: -12 }, { prezzo: 3000, attacco: 1371, piuScudi: 12, piuVelocita: -12 }, { prezzo: 6000, attacco: 3153, piuScudi: 12, piuVelocita: -12, dopo: 'giardino' }] },
+      annaffiatoio:   { slot: 'arma',     per: 'selva', dopoGilda: true, livelli: [{ prezzo: 1500, attacco: 635, moltAttacco: 0.6, piuCure: 18 }, { prezzo: 3000, attacco: 1460, moltAttacco: 0.6, piuCure: 18 }, { prezzo: 6000, attacco: 3358, moltAttacco: 0.6, piuCure: 18, dopo: 'giardino' }] },
+      parafulmine:    { slot: 'arma',     per: 'tullio', dopoGilda: true, livelli: [{ prezzo: 1500, attacco: 851, piuVelocita: 12, moltVita: 0.75 }, { prezzo: 3000, attacco: 1957, piuVelocita: 12, moltVita: 0.75 }, { prezzo: 6000, attacco: 4501, piuVelocita: 12, moltVita: 0.75, dopo: 'giardino' }] },
       falceRaccolto:  { slot: 'arma',     per: 'nerina', dopoGilda: true, livelli: [{ prezzo: 1500, attacco: 582, colpiForti: 40, piuSpore: -40 }, { prezzo: 3000, attacco: 1339, colpiForti: 40, piuSpore: -40 }, { prezzo: 6000, attacco: 3080, colpiForti: 40, piuSpore: -40, dopo: 'giardino' }] },
       lanciaSpezzata: { slot: 'arma',     per: 'juan', dopoGilda: true, livelli: [{ prezzo: 1500, attacco: 975, critico: 10, critDanno: 80 }, { prezzo: 3000, attacco: 2242, critico: 15, critDanno: 80 }, { prezzo: 6000, attacco: 5157, critico: 20, critDanno: 80, dopo: 'giardino' }] },
     },
@@ -3816,7 +3816,7 @@ function creaRegole(DATI) {
       const basi = statisticheBase(p, id), livello = livelloEroe(p, id), { vita, ...resto } = alLivello(basi, livello);
       return { id, tipo: id, lato: 'eroi', livello, esperienza: p.esperienza[id], effetto: effettoDi(p, id), energia: 0, energiaMassima: energiaPropriaMassima(p.nodi, id), pv: vita, pvMax: vita, basi, rialzato: 0, ...pulito(s), ...resto };   // rialzato: Alba lo ha già rimesso in piedi in questo scontro, e resta anche se ricade
     });
-    if (tomba) s.misura = tomba === PROVA ? misuraProva(s) : misuraOmbra(s, tomba);
+    if (tomba) s.misura = tomba === PROVA ? misuraProva(s, p) : misuraOmbra(s, tomba, p);
     if (conMete(regione) && !ondata && !tomba && !gilda) {   // la seconda squadra aspetta il suo turno
       const altra = nuovaRun(s.seme ^ 0x5bd1e995, { ...p, ripartenza: null }, false, regione, 0, null, p.gilda);
       s.schiera = { meta: 0, gruppi: [0, 0], prima: 'storia', altra: Object.fromEntries(SUOI.filter(k => k in altra).map(k => [k, altra[k]])), ...(D.regioni[regione].moneta && { debiti: { storia: 0, gilda: 0 }, pagati: 0, lancio: 0, espressi: 0 }) };
@@ -4021,16 +4021,18 @@ function creaRegole(DATI) {
   // Di quanto moltiplicare i numeri del boss perché sia alla pari con questa squadra: quanto colpisce, contando i critici, e quanta vita ha in media
   // Quanta essenza è stata spesa nei rami della squadra, da 0 a 1: 1 è "quanta". I nodi piccoli non contano: si vedono già nell'attacco e nella vita
   const parteNodi = (s, quanta = D.cimitero.quanta) => Math.min(1, s.nodi.filter(id => !D.nodi[id].piccolo && (D.nodi[id].ramo === 'coppia' || s.eroi.some(e => e.id === D.nodi[id].ramo))).reduce((t, id) => t + D.nodi[id].costo * (D.cimitero.pesi[D.nodi[id].regione] ?? 1), 0) / quanta);
-  function misuraOmbra(s, tipo, { ombre: { [tipo]: ombra }, ...comuni } = D.cimitero) {
-    const colpi = s.eroi.reduce((t, e) => t + e.attacco * piuMosse(s, e) * (1 + Math.min(1, probCritico(s, e)) * (moltCritico(s, e) - 1)), 0), vita = s.eroi.reduce((t, e) => t + e.pvMax, 0) / s.eroi.length;
+  // Quello che un'arma alternativa toglie non conta: altrimenti l'ombra si adeguerebbe solo ai suoi difetti e diventerebbe più facile
+  const senzaDifetto = (p, eroe, molt) => { const id = p.equip[eroe]?.arma; return D.gear[id]?.dopoGilda ? 1 / Math.min(1, D.gear[id].livelli[p.gear[id] - 1]?.[molt] ?? 1) : 1; };
+  function misuraOmbra(s, tipo, p, { ombre: { [tipo]: ombra }, ...comuni } = D.cimitero) {
+    const colpi = s.eroi.reduce((t, e) => t + e.attacco * senzaDifetto(p, e.id, 'moltAttacco') * piuMosse(s, e) * (1 + Math.min(1, probCritico(s, e)) * (moltCritico(s, e) - 1)), 0), vita = s.eroi.reduce((t, e) => t + e.pvMax * senzaDifetto(p, e.id, 'moltVita'), 0) / s.eroi.length;
     const o = { ...comuni, ...ombra }, d = D.nemici[tipo], suoi = s.eroi.flatMap(e => trattiDi(e.id)), tanti = s.eroi.length > G.partyMassimo ? 1 + o.quinto : 1, svegli = suoi.length && suoi.filter(id => s.tratti.includes(id)).length / suoi.length;   // chi è della gilda non ne ha
     const { quest: { chi }, massimo } = DATI.gilda, sua = o.gilda && (s.eroi.some(e => e.id === chi) ? o.gilda : o.gilda.senza);
     const perGilda = k => (s.gilda ? sua[k] * (s.eroi.length / massimo) ** o.pochi[k] : 1), piu = k => o[k] * (1 + o.tratti[k] * svegli) * (1 + o.nodi[k] * parteNodi(s, o.quanta)) * perGilda(k);
     return { vita: piu('vita') * colpi / d.vita * passaInMedia(tipo), danno: piu('danno') * tanti * vita / d.attacco };
   }
-  function misuraProva(s) {
+  function misuraProva(s, p) {
     const { capi, livelli, ...misure } = D.strega.prova, { vita, danno, nodi } = livelli[s.prove], parte = parteNodi(s, nodi.quanta);
-    return Object.fromEntries(capi.map(c => { const m = misuraOmbra(s, c, misure); return [c, { vita: m.vita * vita * (1 + nodi.vita * parte), danno: m.danno * danno * (1 + nodi.danno * parte) }]; }));
+    return Object.fromEntries(capi.map(c => { const m = misuraOmbra(s, c, p, misure); return [c, { vita: m.vita * vita * (1 + nodi.vita * parte), danno: m.danno * danno * (1 + nodi.danno * parte) }]; }));
   }
   const curaNemico = (s, a) => Math.round(a.cura * (s.misura?.vita ?? 1));
   const cimiteroAperto = p => p.completate[D.cimitero.dopo] > 0;

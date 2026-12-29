@@ -74,6 +74,12 @@ test('Acciarino: le reazioni di Vera fanno più danni, i suoi colpi meno', () =>
   assert.ok(Math.abs(colpoDopo / colpo - 0.7) < 0.02, `${colpo} -> ${colpoDopo}`);
   assert.ok(Math.abs(reazioneDopo / reazione - 1.35) < 0.02, `${reazione} -> ${reazioneDopo}`);
 });
+test('le ombre del cimitero non si adeguano ai difetti di queste armi', () => {
+  const misura = id => { const p = finita(), s = q => R.iniziaOmbra(q, 1, 'custode', D.personaggi[id] && SEI.includes(id) ? SEI : undefined).misura; return [s(p), s(conArma(p, id))]; };
+  for (const id of ['selva', 'pietra', 'lei']) { const [a, b] = misura(id); assert.ok(b.vita > a.vita * 0.97, `${id}: ${a.vita} -> ${b.vita}`); }
+  const [a, b] = misura('tullio');
+  assert.ok(Math.abs(b.danno / a.danno - 1) < 0.01, `${a.danno} -> ${b.danno}`);
+});
 test('i salvataggi di prima si aprono, anche con una run in corso e con la gilda', () => {
   const p = finita(), s = R.iniziaRun(p, 3, false, 'giardino'), testo = JSON.parse(R.scriviSalvataggio(p, {}, s));
   testo.versione = 34;
