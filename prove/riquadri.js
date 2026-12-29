@@ -25,6 +25,7 @@ for (const [formato, misure] of [['orizzontale', [[640, 360], [720, 400], [851, 
       for (const lingua of Object.keys(TESTI)) for (const aiuto of AIUTI(lingua)) for (const scudo of [0, 92, 1320]) for (const arriva of [0, 224, 13413]) for (const [pv, preso] of [[0, 0], [0, 1], [570, 0], [3490, 0], [12001, 0]]) {
         const P = pannello(lingua, aiuto), caso = `${l}x${a} ${lingua} ${pv} +${scudo} −${arriva} ${aiuto?.testo ?? ''}`;
         if (arriva) P.partita.previsioni = { n1: { tipo: 'colpo', colpi: [{ id: 'lui', danno: arriva }] } };
+        P.partita.stato = { eroi: [{ pvMax: Math.max(pv, 1) }] };
         P.disegnaEroe({ id: 'lui', tipo: 'lui', pv, pvMax: Math.max(pv, 1), scudo, preso }, 0, 0, l, a);
         const testi = P.pezziSegnati.map(q => q.t);
         if (pv) { assert.ok(testi.some(t => t.startsWith(P.partita.breve(pv).slice(0, 2))), `${caso}: la vita si legge sempre`); if (arriva && !aiuto) assert.ok(testi.some(t => t.startsWith('−')), `${caso}: manca il danno in arrivo`); }
