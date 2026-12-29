@@ -109,32 +109,27 @@ Object.assign(Schermate.prototype, {
     return !!progressi.gilda?.length && (dove === 'ondate' || R.tombe.includes(dove) || (progressi.completate[dove] > 0 && !R.conMete(dove)));
   },
   seconda(zona) { return !!this.conGilda && this.puoSeconda(zona); },
-  scegliTeam(f, p, zona) {
+  // cambia: la pagina che si apre toccando quella già scelta
+  scegliTeam(f, p, zona, cambia) {
     if (!this.puoSeconda(zona)) return;
     const { progressi } = p, totale = Object.keys(DATI.gilda.personaggi).length;
-    f.colonne([false, true].map(gilda => () => f.carta({ titolo: this.sede(gilda ? 'squadra' : 'storia'), conto: gilda ? `${p.squadraGilda.length}/${totale}` : '', squadra: gilda ? p.squadraGilda : R.squadra(progressi), scelta: this.seconda(zona) === gilda,
-      azione: () => { this.conGilda = gilda; this.rifai(); } })), 184);
+    f.carte([false, true].map(gilda => {
+      const scelta = this.seconda(zona) === gilda, apre = scelta && cambia;
+      return { titolo: this.sede(gilda ? 'squadra' : 'storia'), conto: gilda ? `${p.squadraGilda.length}/${totale}` : '', squadra: gilda ? p.squadraGilda : R.squadra(progressi), scelta, stato: apre ? p.t('grafica.zona.cambia') : '',
+        azione: () => { if (apre) return this.vai(cambia); this.conGilda = gilda; this.rifai(); } };
+    }), 184);
   },
   // La carta che dice chi della gilda viene, e apre la pagina per cambiarlo
   squadraSeconda(f, p) { f.carta({ titolo: this.sede('scegli'), squadra: p.squadraGilda, stato: p.t('grafica.zona.cambia'), azione: () => this.vai('squadraTorre') }); },
-  // Chi della gilda viene e chi resta nella sede. Almeno uno deve venire
-  scegliGilda(f, p) {
-    const { gilda } = p.progressi, squadra = p.squadraGilda;
-    this.scegliTra(f, p, { tutti: gilda, squadra, posti: Object.keys(DATI.gilda.personaggi).length, testo: this.sede('chi'), chiuso: id => squadra.length === 1 && squadra[0] === id, avviso: this.sede('almenoUno'),
-      cambia: (id, viene) => { p.riserve = viene ? [...p.riserve, id] : p.riserve.filter(x => x !== id); } });
-    f.y += 6;
-    this.ultiCompagni(f, squadra);
-  },
   // Si cambia posto nel borgo senza che valga come un ritorno dalla torre
   porta(luogo, dove) { const { borgo } = this.partita, { rientrati } = borgo; borgo.arriva(luogo, dove); borgo.rientrati = rientrati; },
   // Dalla sede: si sceglie la squadra e si va a provarla
   squadraGilda(f, p) {
     const sospesa = R.inCorso(p.stato), con = azione => () => { this.conGilda = true; azione(); };
-    this.pagina(this.sede('squadra'), () => {
-      this.scegliGilda(f, p);
+    this.paginaSquadra({ ...this.diGilda(), sotto: () => {
       f.paragrafo(this.sede(sospesa ? 'sospesa' : 'dove'), sospesa ? ASPETTO.colori.male : undefined);
       f.fila([{ testo: this.sede('allaTorre'), icona: 'mischia', vivo: !sospesa, spento: sospesa, azione: con(() => { this.porta('borgo', 'torre'); this.regioneScelta = R.regioniAperte(p.progressi).findLast(id => this.puoSeconda(id)) || null; this.vai('torre'); }) },
         R.cimiteroAperto(p.progressi) && (p.scene.includes('cimitero') || R.stampedeArrivata(p.progressi)) && { testo: this.sede('alCimitero'), icona: 'essenza', spento: sospesa, azione: con(() => { this.porta('cimitero', 'porta'); this.vai('villaggio'); }) }], 36);
-    }, 'gilda');
+    } }, 'gilda');
   },
 });

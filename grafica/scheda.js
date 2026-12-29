@@ -58,9 +58,9 @@ Object.assign(Schermate.prototype, {
   },
   s(chiave, valori) { return this.partita.t('grafica.scheda.' + chiave, valori); },
   // Il nome di una parte della scheda, con una riga che arriva fino in fondo. nota: due parole a destra
-  sezione(f, testo, nota = '') {
+  sezione(f, testo, nota = '', tinta = ASPETTO.colori.oro) {
     const C = ASPETTO.colori, da = f.x + f.larga(testo) + 8, a = f.x + f.largo - (nota ? f.larga(nota) + 8 : 0);
-    f.testo(f.x, f.y, testo, C.oro);
+    f.testo(f.x, f.y, testo, tinta);
     f.fondo.fillStyle(C.bordo); f.fondo.fillRect(da, f.y + 5, a - da, 1);
     if (nota) f.testo(a + 8, f.y, nota, C.tenue);
     f.y += 20;
@@ -321,16 +321,5 @@ Object.assign(Schermate.prototype, {
     this.velocita = 0;
     this.rifai();
     this.seguiScelta();
-  },
-  // Davanti alla torre: chi viene, con la ulti che porta. Toccando la carta si passa a quella dopo
-  ultiCompagni(f, ids) {
-    const { partita: p } = this, { progressi } = p, chi = ids.filter(id => R.ultiDi(id) && R.ultiAperteDi(progressi, id).length > 1);
-    if (!chi.length) return;
-    f.paragrafo(this.s('ultiCompagni'));
-    f.colonne(chi.map(id => () => {
-      const { aperte, sua, scegli } = this.ultiAScelta(id, progressi), prova = R.runDiProva(progressi, id), i = aperte.indexOf(sua);
-      f.carta({ titolo: p.nomeEroe(id), icona: ASPETTO.mosse[sua].icona, righe: [{ testo: p.nomeMossa(sua), colore: ASPETTO.colori.oro }, p.descrivi(prova, 'ulti', sua, R.valoriUlti(prova, sua))],
-        stato: this.s('ultiCambia', { numero: i + 1, totale: aperte.length }), azione: () => { scegli(aperte[(i + 1) % aperte.length]); p.salva(); this.rifai(); } });
-    }), 190);
   },
 });
