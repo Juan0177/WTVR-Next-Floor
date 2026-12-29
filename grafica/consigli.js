@@ -34,7 +34,7 @@ const VOCI_CONSIGLI = (() => {
     { id: 'ovazione', zona: 'arena', lezione: 'pubblico', c: p => R.conPubblico(p.stato) && p.favore === D.generali.favore.massimo - 1, mostra: () => 'favore' },
     { id: 'guscio', zona: 'giardino', lezione: 'gusci', c: p => nemico(p, n => n.guscio), mostra: stati, quale: (_, p) => (p.stato.gilda ? 'testo' : 'senza') },
     { id: 'immuni', zona: 'giardino', lezione: 'gusci', c: p => nemico(p, n => n.immune), mostra: stati },
-    { id: 'legame', zona: 'giardino', lezione: 'gusci', c: p => nemico(p, n => n.legame > 0), mostra: stati },
+    { id: 'legame', zona: 'giardino', lezione: 'link', c: p => nemico(p, n => n.legame > 0), mostra: stati },
     { id: 'perfora', zona: 'pozzo', lezione: 'perforanti', c: p => prossima(p, i => i.perfora), mostra: sopra, valori: (n, p) => ({ ...ilNemico(n, p), assassino: p.nomeEroe('assassino') }), quale: (_, p) => (R.parante(p.stato)?.id === 'assassino' ? 'para' : 'testo') },
     { id: 'moneta', zona: 'pozzo', c: p => p.pozzo && !p.pozzo.usata, mostra: () => 'moneta' },
     { id: 'cerone', zona: 'teatro', lezione: 'teatro', c: p => eroe(p, e => e.cerone > 1), mostra: scheda, valori: (e, p) => ({ ...ilSuo(e, p), strati: e.cerone }), quale: (_, p) => (attivo(p, 'chierica') ? 'testo' : 'senza') },
