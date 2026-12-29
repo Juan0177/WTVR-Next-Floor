@@ -4,7 +4,7 @@ const { DATI, TESTI, creaRegole, traduci } = require('./carica')(), leggi = f =>
 for (const f of ['testi.js', 'testi-scuola.js']) new Function('TESTI', leggi(f))(TESTI);
 const R = creaRegole(DATI), D = R.dati, { lezioni } = DATI.scuola;
 const larghe = Object.fromEntries(JSON.parse(leggi('lib/carattere.json'))), larga = t => [...t].reduce((n, l) => n + (larghe[l.charCodeAt(0)] ?? larghe[l] ?? 0), 0);
-const tutto = () => { const p = R.nuoviProgressi(); for (const id in p.completate) p.completate[id] = 1; return p; };   // chi ha finito ogni zona: tutte le lezioni sono aperte
+const tutto = () => { const p = R.nuoviProgressi(); for (const id in p.completate) p.completate[id] = 1; p.reclute = Object.keys(D.personaggi).filter(id => D.personaggi[id].arrivo); return p; };   // chi ha finito ogni zona e ha tutti i compagni: tutte le lezioni sono aperte
 // Una mossa a caso ma sensata, tra quelle permesse
 const daFare = s => {
   const { fai } = R.passoLezione(s) || {}, chiesta = fai?.find(id => (D.ulti[id] ? R.bloccoUlti(s, id) : R.blocco(s, id)) === null), auto = R.sceltaAutomatica(s);

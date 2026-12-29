@@ -19,14 +19,16 @@ class Guida extends Foglio {
   get lezione() {
     const { partita: p } = this.pannello, passo = p?.stato && R.passoLezione(p.stato);
     if (!passo || !['avanza', 'azione', 'parata'].includes(p.stato.fase)) return null;
-    const { id, passo: i } = p.stato.scuola, t = (k, v) => p.t('grafica.scuola.' + k, v);
-    return { titolo: t('passo', { nome: t(`lezioni.${id}.nome`), passo: i + 1, passi: D.scuola.lezioni[id].passi.length }), testo: p.t(`grafica.scuola.lezioni.${id}.passi.${i}`, Glossario.valori(p)), ferma: passo.leggi, mostra: passo.mostra,
+    const { id, passo: i } = p.stato.scuola, comeNuovo = Object.create(p, { progressi: { value: R.nuoviProgressi() } }), t = (k, v) => p.t('grafica.scuola.' + k, v);
+    // comeNuovo: in una lezione non valgono né nodi né livelli, e i numeri che si leggono sono quelli di chi comincia
+    return { titolo: t('passo', { nome: t(`lezioni.${id}.nome`), passo: i + 1, passi: D.scuola.lezioni[id].passi.length }), testo: p.t(`grafica.scuola.lezioni.${id}.passi.${i}`, Glossario.valori(comeNuovo)), ferma: passo.leggi, mostra: passo.mostra,
              coda: passo.fai && p.mioTurno && R.intantoLibero(p.stato) ? t('intanto') : '' };
   }
   get voce() { return this.consiglio || this.lezione; }
   get attende() { return !!this.fine; }
   // Aspetta che chi gioca abbia letto. ferma() di Partita la interrompe
   aspetta() {
+    this.pannello.totale.togli();             // starebbe sopra alle intenzioni dei nemici, di cui spesso si parla
     this.velo.input.enabled = true;
     const letto = new Promise(fine => { this.fine = fine; this.da = performance.now(); });
     this.pannello.disegna();
@@ -94,13 +96,13 @@ class Guida extends Foglio {
     if (tipo === 'mosse') { const { posti, largo, alto } = P.skill; return [...posti[0], posti[2][0] + largo - posti[0][0], alto]; }
     if (tipo === 'mossa') { const i = q.mosse().indexOf(id); return i >= 0 && [...P.skill.posti[i], P.skill.largo, P.skill.alto]; }
     if (tipo === 'ulti') return q.listaUlti().find(u => u.id === id)?.posto;
-    if (tipo === 'scheda') return P.schede[s.eroi.findIndex(e => e.id === id)];
+    if (tipo === 'scheda') { const r = P.schede[s.eroi.findIndex(e => e.id === id)]; return r && [r[0], r[1], r[2], r[3] - POSTI.ulti]; }   // senza la striscia della ulti, che ha un posto suo
     if (['favore', 'leggi'].includes(tipo)) return q.etichette.find(e => e.id === tipo)?.posto;
-    const u = tipo === 'eroe' ? s.eroi.find(e => e.id === id) : s.nemici[+id], attore = u?.pv > 0 && p.attore(u.id), [ix, iy] = F.inquadra;
+    const u = tipo === 'eroe' ? s.eroi.find(e => e.id === id) : s.nemici[+id], attore = u?.pv > 0 && p.attore(u.id), [vx, iy] = F.inquadra, ix = vx + Math.round(this.scena.sguardo.x);   // sguardo: la stanza si sposta un po' verso chi agisce
     if (!attore) return null;
-    if (tipo === 'intenzione') { const r = q.postiIntento.get(u.id); return r && [r[0] - ix, r[1] - iy, r[2], r[3]]; }
+    if (['intenzione', 'stati'].includes(tipo)) { const r = (tipo === 'stati' ? q.postiStati : q.postiIntento).get(u.id); return r && [r[0] - ix, r[1] - iy, r[2], r[3]]; }
     const { x, y } = attore.casa, { fianco, piedi } = attore.a;
-    return tipo === 'stati' ? [x - ix - 46, y - iy, 92, 18] : [x - ix - fianco - 4, y - iy - piedi[1] - 2, fianco * 2 + 8, piedi[1] + 6];
+    return [x - ix - fianco - 4, y - iy - piedi[1] - 2, fianco * 2 + 8, piedi[1] + 6];
   }
 }
 

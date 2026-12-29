@@ -2164,7 +2164,7 @@ const DATI = {
   },
 
   /* Il piano terra della torre: scontri guidati che insegnano le meccaniche una alla volta. Non danno niente, nessuno può cadere e non si salvano.
-     dopo: la regione da finire perché la lezione si apra; senza, c'è da subito. regione: la stanza, con il suo pubblico o le sue stagioni. squadra: chi c'è, sempre al livello 1. ulti: quella di John e Jane, proprie: quelle dei compagni.
+     dopo: la regione da finire perché la lezione si apra; senza, c'è da subito. Si aspetta anche che tutti quelli in squadra si siano uniti. completate: le regioni che nella lezione contano come finite, per ciò che si apre finendole. regione: la stanza, con il suo pubblico o le sue stagioni. squadra: chi c'è, sempre al livello 1. ulti: quella di John e Jane, proprie: quelle dei compagni.
      nemici, vita, danno: come in un gruppo della torre. leggi, regola ('immuni' o 'link'), guscio: le regole di un piano che non dipendono dai nemici.
      passi: che cosa succede, in ordine. I loro testi sono in TESTI.grafica.scuola.lezioni, nello stesso ordine. Ogni passo è di un tipo:
        { leggi: true }                 si legge e si va avanti
@@ -2172,7 +2172,8 @@ const DATI = {
        { finche: { tipo, ... }, solo } si gioca finché non capita quell'evento (o uno di un elenco) con quei campi; lato: 'eroi' o 'nemici'. solo: le mosse permesse nel frattempo
        { libero: true }                si vince lo scontro. Prima di allora l'ultimo nemico non cade, a meno che il passo non dica cadono: true
      volte: quante volte va fatto, per "fai" e "finche". mostra: che cosa si accende sullo schermo (scuola.js nella versione Phaser).
-     dai: come si comincia il passo. { punti, energia, intesa, favore, eroi: { id: { pv: parte della vita, ...campi } }, nemici: [{ ...campi }], tocca: chi fa il prossimo turno } */
+     dai: come si comincia il passo. { punti, energia, intesa, favore, eroi: { id: { pv: parte della vita, ...campi } }, nemici: [{ ...campi }], tocca: chi fa il prossimo turno, un personaggio o un nemico (n1, n2...). Vale se in quel momento non è di turno nessuno, cioè subito dopo una mossa }
+     Un passo che chiede la mossa di qualcuno dopo quella di un altro ha bisogno di "tocca". Se in mezzo c'è un passo da leggere, "tocca" va su quello. */
   scuola: {
     seme: 7,
     lezioni: {
@@ -2184,6 +2185,92 @@ const DATI = {
         { fai: ['affondo'], su: 0, mostra: 'mossa:affondo' },
         { leggi: true, mostra: 'punti' },
         { leggi: true, mostra: 'nemico:1' },
+        { libero: true },
+      ] },
+      combo: { regione: 'cripta', squadra: ['lui', 'lei'], nemici: ['bruto', 'bruto'], vita: 2.6, danno: 0.5, passi: [
+        { fai: ['marchio'], su: 0, mostra: 'mossa:marchio', dai: { punti: 3, tocca: 'lei' } },
+        { fai: ['affondo'], su: 0, mostra: 'mossa:affondo', dai: { tocca: 'lui' } },
+        { leggi: true, mostra: 'intesa', dai: { tocca: 'lui' } },
+        { fai: ['spazzata'], mostra: 'mossa:spazzata' },
+        { leggi: true, mostra: ['stati:0', 'stati:1'], dai: { tocca: 'lui' } },
+        { fai: ['fendente'], su: 0, mostra: 'mossa:fendente' },
+        { fai: ['freccia'], su: 0, mostra: 'mossa:freccia', dai: { tocca: 'lei' } },
+        { leggi: true, mostra: ['intesa', 'stati:0', 'stati:1'] },
+        { libero: true },
+      ] },
+      ulti: { regione: 'cripta', squadra: ['lui', 'lei'], nemici: ['bruto', 'scheletro'], vita: 3.4, danno: 0.5, passi: [
+        { leggi: true, mostra: 'ulti:fuocoIncrociato', dai: { energia: 65, tocca: 'lei' } },
+        { fai: ['marchio'], su: 0, mostra: 'mossa:marchio' },
+        { fai: ['fendente'], su: 0, mostra: ['mossa:fendente', 'ulti:fuocoIncrociato'], dai: { tocca: 'lui' } },
+        { fai: ['fuocoIncrociato'], su: 0, mostra: 'ulti:fuocoIncrociato', dai: { tocca: 'lei' } },
+        { leggi: true, mostra: 'turni' },
+        { fai: ['frecciaGelida'], su: 1, mostra: ['mossa:frecciaGelida', 'turni'] },
+        { leggi: true, mostra: ['turni', 'stati:1'] },
+        { libero: true },
+      ] },
+      chierica: { dopo: 'cripta', regione: 'cripta', squadra: ['lui', 'lei', 'chierica'], nemici: ['scheletro', 'scheletro'], vita: 2.6, danno: 0.9, passi: [
+        { fai: ['cura'], su: 'lui', mostra: ['mossa:cura', 'scheda:lui'], dai: { punti: 4, eroi: { lui: { pv: 0.25 }, lei: { pv: 0.95 } }, tocca: 'chierica' } },
+        { fai: ['cura'], su: 'lei', mostra: ['mossa:cura', 'scheda:lei'], dai: { tocca: 'chierica' } },
+        { leggi: true, mostra: 'scheda:lei', dai: { tocca: 'chierica' } },
+        { fai: ['benedizione'], su: 'lui', mostra: 'mossa:benedizione' },
+        { fai: ['affondo'], su: 0, mostra: 'mossa:affondo', dai: { tocca: 'lui' } },
+        { fai: ['luce'], su: 0, mostra: ['mossa:luce', 'ulti:alba'], dai: { eroi: { chierica: { energia: 135 } }, tocca: 'chierica' } },
+        { fai: ['alba'], mostra: 'ulti:alba', dai: { tocca: 'lui' } },
+        { libero: true },
+      ] },
+      calore: { dopo: 'cripta', regione: 'fucina', squadra: ['lui', 'lei'], nemici: ['fornace'], vita: 4.5, danno: 1.5, passi: [
+        { leggi: true, mostra: 'stati:0', dai: { nemici: [{ calore: 3, turni: 1 }] } },
+        { finche: { tipo: 'azioneNemico' }, solo: ['fendente', 'freccia'], mostra: ['stati:0', 'intenzione:0'] },
+        { leggi: true, mostra: ['stati:0', 'intenzione:0'], dai: { tocca: 'lui' } },
+        { fai: ['affondo'], su: 0, mostra: 'mossa:affondo' },
+        { fai: ['frecciaGelida'], su: 0, mostra: ['mossa:frecciaGelida', 'intenzione:0'], dai: { tocca: 'lei' } },
+        { leggi: true, mostra: ['stati:0', 'intenzione:0'] },
+        { libero: true },
+      ] },
+      braci: { dopo: 'fucina', regione: 'cripta', squadra: ['lui', 'lei', 'fuochista'], nemici: ['scheletro', 'scheletro'], vita: 3, danno: 2, passi: [
+        { fai: ['spargiBraci'], mostra: 'mossa:spargiBraci', dai: { tocca: 'fuochista' } },
+        { finche: { tipo: 'danno', lato: 'nemici', fuoco: true }, mostra: ['stati:0', 'stati:1'] },
+        { fai: ['spargiBraci'], mostra: 'mossa:spargiBraci', dai: { punti: 4, tocca: 'fuochista' } },
+        { leggi: true, mostra: ['intenzione:0', 'intenzione:1'], dai: { tocca: 'fuochista' } },
+        { fai: ['fiammata'], su: 0, mostra: ['mossa:fiammata', 'stati:0'] },
+        { leggi: true, mostra: 'stati:0' },
+        { libero: true },
+      ] },
+      pietra: { dopo: 'fucina', regione: 'cripta', squadra: ['lui', 'lei', 'pietra'], nemici: ['scheletro', 'arciere'], vita: 3, danno: 1.6, passi: [
+        { fai: ['granito'], mostra: 'mossa:granito', dai: { tocca: 'pietra' } },
+        { leggi: true, mostra: ['intenzione:0', 'intenzione:1'], dai: { tocca: 'pietra' } },
+        { fai: ['provocazione'], mostra: 'mossa:provocazione' },
+        { leggi: true, mostra: ['intenzione:0', 'intenzione:1'] },
+        { finche: { tipo: 'danno', lato: 'nemici', riflesso: true }, volte: 2, solo: ['fendente', 'freccia'], mostra: 'eroe:pietra' },
+        { leggi: true, mostra: 'ulti:frana', dai: { eroi: { pietra: { energia: 120 } } } },
+        { fai: ['frana'], mostra: 'ulti:frana' },
+        { libero: true },
+      ] },
+      pubblico: { dopo: 'fucina', regione: 'arena', squadra: ['lui', 'lei'], nemici: ['gladiatore', 'gladiatore'], vita: 0.7, danno: 0.3, passi: [
+        { leggi: true, mostra: 'favore' },
+        { fai: ['marchio'], su: 0, mostra: 'mossa:marchio', dai: { punti: 3, tocca: 'lei' } },
+        { fai: ['affondo'], su: 0, mostra: ['mossa:affondo', 'favore'], dai: { tocca: 'lui' } },
+        { leggi: true, mostra: 'favore', dai: { tocca: 'lui' } },
+        { fai: ['affondo'], su: 1, mostra: ['mossa:affondo', 'favore'] },
+        { leggi: true, mostra: 'favore', dai: { tocca: 'lei' } },
+        { fai: ['freccia'], su: 0, mostra: ['mossa:freccia', 'nemico:0'], dai: { favore: 2, nemici: [{ pv: 5 }] } },
+        { leggi: true, mostra: ['favore', 'punti'] },
+        { libero: true },
+      ] },
+      fuoriTurno: { dopo: 'arena', regione: 'cripta', squadra: ['lui', 'lei', 'pietra', 'gladiatrice'], nemici: ['scheletro', 'scheletro'], vita: 3.4, danno: 1.5, passi: [
+        { fai: ['provocazione'], mostra: 'mossa:provocazione', dai: { tocca: 'pietra' } },
+        { finche: { tipo: 'risposta', risposta: 'fuoriTurno' }, mostra: 'eroe:gladiatrice' },
+        { leggi: true, mostra: 'eroe:gladiatrice', dai: { punti: 5, tocca: 'gladiatrice' } },
+        { fai: ['agguato'], mostra: 'mossa:agguato' },
+        { fai: ['provocazione'], mostra: 'mossa:provocazione', dai: { tocca: 'pietra' } },
+        { finche: { tipo: 'risposta', risposta: 'fuoriTurno' }, volte: 2, mostra: 'eroe:gladiatrice' },
+        { libero: true },
+      ] },
+      inDue: { dopo: 'arena', completate: ['arena'], regione: 'cripta', squadra: ['lui', 'lei', 'chierica', 'fuochista'], nemici: ['scheletro', 'scheletro', 'scheletro'], vita: 3, danno: 0.8, passi: [
+        { leggi: true, mostra: ['ulti:divampa', 'ulti:alba'], dai: { eroi: { chierica: { energia: 130 }, fuochista: { energia: 110 }, lui: { pv: 0.4 }, lei: { pv: 0.6 } }, tocca: 'chierica' } },
+        { fai: ['cura'], su: 'lui', mostra: ['mossa:cura', 'ulti:alba'] },
+        { fai: ['fuocoSacro'], mostra: 'ulti:fuocoSacro', dai: { tocca: 'lui' } },
+        { leggi: true, mostra: ['ulti:divampa', 'ulti:alba'] },
         { libero: true },
       ] },
     },
@@ -8328,11 +8415,12 @@ function creaRegole(DATI) {
   const lezioni = Object.keys(D.scuola.lezioni);
   const lezioneDi = s => D.scuola.lezioni[s.scuola.id];
   const passoLezione = s => (s.scuola && lezioneDi(s).passi[s.scuola.passo]) || null;
-  const lezioneAperta = (p, id) => { const { dopo } = D.scuola.lezioni[id]; return !dopo || p.completate[dopo] > 0; };
+  const lezioneAperta = (p, id) => { const { dopo, squadra } = D.scuola.lezioni[id]; return (!dopo || p.completate[dopo] > 0) && squadra.every(x => !idReclute.includes(x) || p.reclute.includes(x)); };
   // Sono tutti com'è chi comincia: conta la meccanica, non quanto si è forti. I progressi di chi gioca non si toccano
   function iniziaLezione(p, id, seme = D.scuola.seme) {
     if (!lezioni.includes(id) || !lezioneAperta(p, id)) return null;
-    const { regione, squadra: chi, ulti, proprie = {} } = D.scuola.lezioni[id], nuovi = { ...nuoviProgressi(), guida: p.guida, proprie };
+    const { regione, squadra: chi, ulti, proprie = {}, completate = [] } = D.scuola.lezioni[id], nuovi = { ...nuoviProgressi(), guida: p.guida, proprie };
+    for (const x of completate) nuovi.completate[x] = 1;
     const s = nuovaRun(seme, chi.some(dellaGilda) ? { ...tuttaLaGilda({ ...nuovi, gilda: [] }), proprie } : nuovi, false, regione, 0, null, chi);
     Object.assign(s, { scuola: { id, passo: 0, fatte: 0 }, adatta: null, contatore: 0, energia: 0, ...(ulti && { ulti }) });
     iniziaPiano(s, 1);
