@@ -187,7 +187,9 @@ class Partita {
   // La stanza del piano. Dove ci sono due stagioni, è quella della metà in cui si è
   arreda() {
     const { stato } = this, altra = ASPETTO.stagioni[R.stagioneDi(stato)]?.stanza?.[stato.regione];
-    this.stanza.ambiente(altra || stato.regione, stato.piano, !!stato.tomba);
+    // Se dimenticando si spengono le case, lo sfondo è quello con quante cose si sono già dimenticate
+    const spente = stato.dimenticati?.length && stato.regione + stato.dimenticati.length;
+    this.stanza.ambiente(altra || (ASPETTO.ambienti[spente] ? spente : stato.regione), stato.piano, !!stato.tomba);
   }
   // Mette in scena il piano attuale, dall'inizio o dal punto in cui la run era stata salvata
   piano() {
