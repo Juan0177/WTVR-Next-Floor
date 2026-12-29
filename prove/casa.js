@@ -112,6 +112,14 @@ test('quello che si legge prima di scegliere è quello che si vede sopra ai nemi
   }
   assert.ok(danni > 20, danni);
 });
+test('il gear che arriva dopo la vittoria non conta dentro: Casa resta uguale per tutti', () => {
+  const p = progressi(), q = progressi();
+  q.completate.casa = 1;
+  for (const id in q.gear) q.gear[id] = DATI.gear[id].livelli.length;
+  assert.ok(Object.values(DATI.gear).every(g => g.livelli.at(-1).dopo === 'casa'));
+  const forza = x => R.iniziaRun(x, 1, false, 'casa').eroi.map(e => [e.id, e.attacco, e.pvMax]);
+  assert.deepEqual(forza(q), forza(p));
+});
 test('i colpi forti si fermano a mano anche senza Elio', () => {
   let perfette = 0, fallite = 0;
   for (let seme = 1; seme <= 25; seme++) for (const esito of ['perfetta', 'fallita']) {

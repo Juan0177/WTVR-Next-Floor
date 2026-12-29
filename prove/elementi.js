@@ -80,7 +80,7 @@ test('le ulti di John e Jane non si possono lanciare', () => {
 
 test('i progressi della prima squadra restano com\'erano, e il salvataggio si rilegge', () => {
   const p = progressi();
-  p.ripartenza = { regione: 'cripta', piano: 6, ulti: 'fuocoIncrociato', compagni: [], buff: [], energia: 0, energie: {}, roundPrecedenti: 3 };
+  p.ripartenza = { regione: 'cripta', piano: 6, ulti: 'fuocoIncrociato', compagni: [], proprie: {}, buff: [], energia: 0, energie: {}, roundPrecedenti: 3 };
   const prima = copia(p), s = R.iniziaGilda(p, 2, 'cripta', ['vera', 'marina']);
   for (const e of s.eroi) Object.assign(e, { pv: 1e5, pvMax: 1e5, attacco: 1e5 });
   while (R.inCorso(s)) {

@@ -34,7 +34,7 @@ function turnoDi(R, s, n) {
 const animale = n => A.tipi.includes(n.tipo), copia = x => JSON.parse(JSON.stringify(x));
 const alPiano = (regione, piano, seme, R = regole) => {
   const p = progressi(regione, ids.indexOf(regione) > 1 ? ['chierica', 'pietra'] : ids.indexOf(regione) ? ['chierica'] : []);
-  p.ripartenza = { regione, piano, ulti: 'fuocoIncrociato', compagni: [], buff: [], energia: 0, energie: {}, roundPrecedenti: 0 };
+  p.ripartenza = { regione, piano, ulti: 'fuocoIncrociato', compagni: [], buff: [], energia: 0, energie: {}, proprie: {}, roundPrecedenti: 0 };
   const s = R.nuovaRun(seme, p, piano > 1, regione);
   if (s.fase === 'percorso') R.scegliStrada(s, 0);   // dove ci sono le strade si riparte scegliendone una
   if (s.fase === 'schieramento') R.entraMeta(s);     // e dove ci sono due metà si entra nella prima

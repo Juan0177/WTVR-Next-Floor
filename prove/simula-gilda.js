@@ -23,8 +23,8 @@ function mossaACaso(s) {
   const { skill } = DATI.gilda.personaggi[s.attore] || DATI.personaggi[s.attore], id = scegli(skill.filter(k => !R.blocco(s, k)));
   return { skill: id, bersaglio: scegli(R.bersagliValidi(s, id)).id };
 }
-function gioca(regione, ids, caso, nodi) {
-  const p = Object.assign(progressi(regione, ids), { nodi }), seme = Math.floor(r() * 1e9), s = ids.length ? R.iniziaGilda(p, seme, regione, ids) : R.iniziaRun(p, seme, false, regione);
+function gioca(regione, ids, caso, nodi, proprie = {}) {   // proprie: le ulti scelte
+  const p = Object.assign(progressi(regione, ids), { nodi, proprie }), seme = Math.floor(r() * 1e9), s = ids.length ? R.iniziaGilda(p, seme, regione, ids) : R.iniziaRun(p, seme, false, regione);
   const piani = DATI.regioni[regione].piani, tot = { guardiano: [0, 0], boss: [0, 0], scontri: 0, reazioni: 0, danno: 0, daReazioni: 0, round: 0, inPiedi: 0 }, conta = ev => {
     for (const e of ev || []) {
       if (e.tipo === 'reazione') tot.reazioni++;
@@ -53,6 +53,8 @@ function gioca(regione, ids, caso, nodi) {
   tot.inPiedi = R.vivi(s.eroi).length / s.eroi.length * tot.boss[0];
   return tot;
 }
+module.exports = { gioca };
+if (require.main !== module) return;
 const grandi = Object.keys(DATI.gilda.nodi).filter(id => !DATI.gilda.nodi[id].piccolo), parte = (a, b) => (b ? Math.round(a / b * 100) + '%' : '-').padStart(5);
 const ids = squadra ? squadra.split(',') : Object.keys(DATI.gilda.personaggi);
 for (const regione of regioni.split(',')) for (const [chi, eroi, nodi] of [['storia', [], []], ['gilda', ids, []], ['grandi', ids, grandi], ['alberi', ids, Object.keys(DATI.gilda.nodi)]]) for (const [giocatore, caso] of [['medio', 0.5], ['auto', 0]]) {

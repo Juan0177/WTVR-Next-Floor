@@ -204,7 +204,7 @@ test('ogni piano si gioca fino in fondo con ogni squadra, e ogni colpo nemico to
   let colpi = 0, troni = 0;
   for (const compagni of [['chierica', 'pietra'], ['chierica', 'gladiatrice'], ['pietra', 'fuochista'], ['gladiatrice', 'fuochista']]) for (const piano of [1, 4, 5, 8, 10]) for (let seme = 0; seme < 4; seme++) {
     const p = progressi({ compagni, nodi: seme % 2 ? Object.keys(DATI.nodi) : [] });
-    p.ripartenza = { regione: 'osservatorio', piano, ulti: 'fuocoIncrociato', compagni, buff: [], energia: 50, energie: Object.fromEntries(compagni.map(id => [id, 50])), roundPrecedenti: 0 };
+    p.ripartenza = { regione: 'osservatorio', piano, ulti: 'fuocoIncrociato', compagni, buff: [], energia: 50, energie: Object.fromEntries(compagni.map(id => [id, 50])), proprie: {}, roundPrecedenti: 0 };
     const s = R.nuovaRun(seme, p, true);
     for (const e of s.eroi) e.pv = e.pvMax *= 40;
     for (let i = 0; s.piano === piano && ['avanza', 'azione'].includes(s.fase); i++) {

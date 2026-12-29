@@ -274,7 +274,7 @@ class Partita {
 
   // --- Comandi ---------------------------------------------------------
   get mioTurno() { return this.stato.fase === 'azione' && !this.occupato && !this.auto; }
-  get ulti() { return this.stato.ulti; }      // quella di John e Jane in questa run; i compagni hanno la loro (R.ultiDi)
+  get ulti() { return this.stato.ulti; }      // quella di John e Jane in questa run; i compagni hanno la loro (R.ultiScelta)
   conMira(id) { return R.suUno(this.stato, id); }   // Fuoco incrociato e la Carica di Juan chiedono un bersaglio
   get staMirando() { return !this.occupato && !this.auto && this.conMira(this.scelta); }
   get mostrata() { return this.anteprima && !R.blocco(this.stato, this.anteprima) ? this.anteprima : this.scelta; }
@@ -705,7 +705,7 @@ class Partita {
     this.dico(() => ev.id && suUno ? this.t('ui.azioneSu', { chi: this.nome(ev.id), mossa: this.nomeMossa(ev.ulti), bersagli: this.elenco(ev.bersagli) }) : suUno ? this.t('ui.ulti', { mossa: this.nomeMossa(ev.ulti), bersagli: this.elenco(ev.bersagli) })
       : ev.id ? this.t('ui.azione', { chi: this.nome(ev.id), mossa: this.nomeMossa(ev.ulti) }) : this.t('ui.ultiInsieme', { mossa: this.nomeMossa(ev.ulti) }));
     this.colpo = { ...(suUno && { luce: 'ulti', forte: true }), ...ASPETTO.mosse[ev.ulti] };
-    if (D.ulti[ev.ulti].bersaglio !== 'coppia') this.mancano = ev.bersagli.length;
+    if (D.ulti[ev.ulti].bersaglio !== 'coppia') this.mancano = D.ulti[ev.ulti].colpi || ev.bersagli.length;
     return this.stanza.ulti(ev.ulti, chi.map(id => this.attore(id)), chi, ev.bersagli.map(b => this.attore(b)), mossa.toUpperCase(), this.colpo);
   }
   ev_danno(ev) {
@@ -726,6 +726,14 @@ class Partita {
     return this.stanza.pausa(D.tempi.danno * this.fretta);
   }
   get fretta() { return this.mancano > 0 ? 0.35 : 1; }   // una ulti contro tutti arriva quasi nello stesso momento
+  // Promessa da bambini: chi stava per cadere resta in piedi
+  ev_promessa(ev) {
+    const b = this.attore(ev.id);
+    this.dico(() => this.t('grafica.promessa', { chi: this.nome(ev.id) }));
+    this.stanza.promessa(b);
+    this.pannello.disegna();
+    return this.stanza.pausa(D.tempi.stato);
+  }
   ev_cura(ev) {
     const b = this.attore(ev.id);
     if (!b.vivo) b.rialza();

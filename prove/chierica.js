@@ -218,7 +218,7 @@ test('gear della Sacerdotessa: ogni livello cambia i numeri e una mossa', () => 
     lui.pv = 50; R.esegui(s, 'luce', n.id);
     assert.equal(lui.pv, 50 + luce.cura + (l.curaLuce || 0));
     lui.pv = lui.pvMax;
-    for (let k = 0; k < 8; k++) { tocca(s, 'chierica'); s.punti = 3; R.esegui(s, 'cura', 'lui'); }
+    for (let k = 0; k < 12; k++) { tocca(s, 'chierica'); s.punti = 3; R.esegui(s, 'cura', 'lui'); }
     assert.equal(lui.scudo, GRAZIA + (l.scudoMassimo || 0));
   });
 });
@@ -381,7 +381,7 @@ test('salvataggio della versione 1: convertito senza perdere nulla', () => {
   assert.equal(letto.progressi.oro, vecchio.progressi.oro);
   assert.deepEqual([letto.progressi.nodi, letto.progressi.essenza - vecchio.progressi.essenza], [[], R.valoreNodi(vecchio.progressi)], 'l\'essenza spesa torna');
   assert.deepEqual(letto.progressi.vinti, { ...R.nuoviProgressi().vinti, ...vecchio.progressi.vinti });
-  assert.deepEqual(letto.progressi.ripartenza, { regione: 'cripta', energie: {}, ulti: 'fuocoIncrociato', compagni: [], ...vecchio.progressi.ripartenza });
+  assert.deepEqual(letto.progressi.ripartenza, { regione: 'cripta', energie: {}, proprie: {}, ulti: 'fuocoIncrociato', compagni: [], ...vecchio.progressi.ripartenza });
   assert.deepEqual(letto.progressi.completate, { ...R.nuoviProgressi().completate, cripta: 1 });
   for (const [id, l] of Object.entries(vecchio.progressi.gear)) assert.equal(letto.progressi.gear[id], l);
   for (const e of ['lui', 'lei']) assert.deepEqual(letto.progressi.equip[e], vecchio.progressi.equip[e]);

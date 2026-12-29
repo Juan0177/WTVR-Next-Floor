@@ -875,7 +875,7 @@ class Schermate extends Phaser.Scene {
     }, 'torre');
   }
   // La squadra si vede quando c'è qualcosa da scegliere, o quando è quella di una run salvata
-  squadraDaVedere() { const { progressi } = this.partita; return this.riparte() || progressi.reclute.length > R.postiCompagni(progressi) || R.ultiAperte(progressi).length > 1; }
+  squadraDaVedere() { const { progressi } = this.partita; return this.riparte() || progressi.reclute.length > R.postiCompagni(progressi) || R.ultiAperte(progressi).length > 1 || this.squadraDiZona().some(id => R.ultiDi(id) && R.ultiAperteDi(progressi, id).length > 1); }
   squadraDiZona() { const { progressi } = this.partita; return this.riparte() ? [...R.squadra(progressi).filter(id => D.personaggi[id].ruolo === 'protagonista'), ...R.compagniRipartenza(progressi)] : R.squadra(progressi); }
   squadraZona(f, p) {
     const { progressi } = p, C = ASPETTO.colori, riparte = this.riparte(), libero = !riparte && progressi.reclute.length > R.postiCompagni(progressi) && R.postoLibero(progressi);
@@ -893,6 +893,8 @@ class Schermate extends Phaser.Scene {
       f.ritratti(f.x, f.y, this.squadraDiZona());
       f.y += 32;
       f.carta({ titolo: p.nomeMossa(da.ulti), icona: ASPETTO.mosse[da.ulti].icona, righe: [p.descrivi(prova, 'ulti', da.ulti, R.valoriUlti(prova, da.ulti))] });
+      const portate = Object.entries(da.proprie);
+      if (portate.length) f.paragrafo(portate.map(([id, ulti]) => `${p.nomeEroe(id)}: ${p.nomeMossa(ulti)}`).join(', ') + '.');
       if (da.offerta) f.paragrafo(this.v('daGuardianoOfferta'), C.oro);
       f.colonne(da.buff.map(id => () => this.cartaBuff(f, prova, id)), 180);
       if (!da.buffGilda?.length) return;
@@ -913,6 +915,7 @@ class Schermate extends Phaser.Scene {
       f.fila(ulti.map(id => ({ testo: p.nomeMossa(id), icona: ASPETTO.mosse[id].icona, vivo: id === progressi.ulti, azione: () => { R.scegliUlti(progressi, id); p.salva(); this.rifai(); } })), 32);
       f.paragrafo(p.descrivi(prova, 'ulti', prova.ulti, R.valoriUlti(prova, prova.ulti)), C.testo);
     }
+    this.ultiCompagni(f, [...R.squadra(progressi), ...(gruppo === 'villaggio' && D.regioni[this.regioneScelta] && R.conMete(this.regioneScelta) ? progressi.gilda || [] : [])]);
   }
   // Davanti a una tomba aperta: chi c'è dentro, che cosa dà e con chi lo si affronta. Il pulsante resta in basso, come alla torre
   tomba(f, p) {
