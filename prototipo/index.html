@@ -9375,7 +9375,7 @@ const Interfaccia = (() => {
     if (furia > 1) dovequando.append(' ', crea('b', 'furia', t('ui.furiaBreve', { molt: furia })));
     $('dove').replaceChildren(stato.tomba ? tOmbra(stato.tomba, 'breve') : stato.ondata ? t('ondate.ondata', stato) : t('ui.piano', { piano: stato.piano, totale: Regole.pianiDi(stato.regione).length }), dovequando);
     disegnaLeggi();
-    $('contaBuff').textContent = stato.tomba ? tOmbra(stato.tomba, 'inPalio', { essenza: Regole.premioOmbra(progressi, stato.tomba) }) : stato.ondata ? t('ondate.bottino') : t('ui.buff', { numero: stato.buff.length });
+    $('contaBuff').textContent = stato.tomba ? tOmbra(stato.tomba, 'inPalio', { essenza: Regole.premioOmbra(progressi, stato.tomba, undefined, stato.volte) }) : stato.ondata ? t('ondate.bottino') : t('ui.buff', { numero: stato.buff.length });
     $('elencoBuff').replaceChildren(...vociBuff());
     $('auto').setAttribute('aria-pressed', auto);
     $('veloce').setAttribute('aria-pressed', veloce);

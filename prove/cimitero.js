@@ -121,7 +121,7 @@ test('più volte insieme: chi rinasce chiede lo stesso colpo di sempre, e il lim
 });
 
 test('più volte insieme: la Furia aspetta, come se le altre volte fossero già finite', () => {
-  const { round, fine } = DATI.generali.furia, p = progressi(regioni.length, p => { R.accogli(p, 'chierica'); }), s = R.iniziaOmbra(p, 3, 'guardiano', null, 3), una = R.iniziaOmbra(p, 3, 'guardiano'), a = r => r * DATI.generali.durataRound;
+  const { round, fine } = DATI.generali.furia, p = progressi(regioni.length, p => { p.reclute = ['chierica']; p.healer = 'chierica'; }), s = R.iniziaOmbra(p, 3, 'guardiano', null, 3), una = R.iniziaOmbra(p, 3, 'guardiano'), a = r => r * DATI.generali.durataRound;
   assert.equal(R.furia(una, a(round - 1)), 1); assert.ok(R.furia(una, a(round)) > 1);
   assert.equal(R.furia(s, a(fine * 2 + round - 1)), 1); assert.equal(R.furia(s, a(fine * 2 + round)), R.furia(una, a(round)));
   s.tempo = a(fine * 3) - 1; for (const n of s.nemici) n.attesa = 1e6; for (const e of s.eroi) e.attesa = 50;

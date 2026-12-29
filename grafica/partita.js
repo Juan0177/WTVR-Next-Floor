@@ -129,9 +129,9 @@ class Partita {
     this.salva();
     this.piano();
   }
-  // Al cimitero: l'ombra di un boss già battuto
-  sfida(tipo, seconda = false) {
-    this.stato = R.iniziaOmbra(this.progressi, parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31), tipo, seconda ? this.squadraGilda : null);
+  // Al cimitero: l'ombra di un boss già battuto. volte: quante volte insieme
+  sfida(tipo, seconda = false, volte = 1) {
+    this.stato = R.iniziaOmbra(this.progressi, parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31), tipo, seconda ? this.squadraGilda : null, volte);
     this.salva();
     this.piano();
   }
@@ -280,6 +280,9 @@ class Partita {
   // Le scritte dello scontro, di una tomba o della prova della strega: quella che si sta facendo, o la prossima
   tProva(k, x, livello = R.numeroProva(this.progressi, this.stato)) { const { livelli } = D.strega.prova; return this.t('strega.prova.' + k, { livello, totale: livelli.length, quale: this.t('strega.prova.quali.' + livello), zona: livelli[livello - 1].regione, ...x }); }
   tOmbra(tomba, k, x) { return tomba === R.STAMPEDE ? this.t('stampede.' + k, { piano: R.pianoMiniboss, ...x }) : tomba === R.PROVA ? this.tProva(k, x) : this.t('cimitero.' + k, x); }
+  // Chi si affronta al cimitero, e quante volte insieme se sono più di una: di una run, o di un salvataggio
+  nomeSfidato({ tomba, volte }) { return this.nomeCapo(tomba) + this.perVolte(volte); }
+  perVolte(volte) { return volte > 1 ? ' x' + volte : ''; }
   nomeRegione(id = this.stato.regione) { return this.t(`regioni.${id}.nome`); }
   nomeMossa(id) { return this.t(`${D.ulti[id] ? 'ulti' : 'skill'}.${id}.nome`); }
   nomeAzione(azione, chi, curato) {
@@ -1010,7 +1013,7 @@ class Partita {
     return this.stanza.pausa(D.tempi.stato);
   }
   ev_furia(ev) { this.furia = ev.molt; this.round = R.round(this.stato); this.stanza.scossa(5); this.dico(() => this.t('ui.furia', { ...ev, regione: this.nomeRegione() })); return this.stanza.pausa(D.tempi.azione * 4); }
-  ev_crollo() { this.stanza.scossa(9); this.dico(() => this.t('ui.crollo', { ...D.generali.furia, regione: this.nomeRegione() })); return this.stanza.pausa(D.tempi.azione * 4); }
+  ev_crollo(ev) { this.stanza.scossa(9); this.dico(() => this.t('ui.crollo', { ...ev, regione: this.nomeRegione() })); return this.stanza.pausa(D.tempi.azione * 4); }
   // Punto di rottura: il nemico si incrina tutto e resta esposto
   ev_infranto(ev) {
     const b = this.attore(ev.id);
