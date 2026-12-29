@@ -83,7 +83,7 @@ test('la seconda squadra gioca nelle zone già finite, con chi si ha', () => {
 });
 test('ciò che guadagna la seconda squadra resta, e la ripartenza di John e Jane non si tocca', () => {
   const p = progressi({ comprati: SEI });
-  p.ripartenza = { regione: 'cripta', piano: 6, ulti: 'fuocoIncrociato', compagni: [], buff: [], energia: 0, energie: {}, roundPrecedenti: 0 };
+  p.ripartenza = { regione: 'cripta', piano: 6, ulti: 'fuocoIncrociato', compagni: [], buff: [], energia: 0, energie: {}, proprie: {}, roundPrecedenti: 0 };
   const prima = JSON.stringify(p.ripartenza), s = R.iniziaSeconda(p, 1, 'teatro');
   s.guadagni.oroNemici = 70; s.guadagni.esperienza = 3;
   R.incassa(p, s);

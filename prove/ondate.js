@@ -73,7 +73,7 @@ test('uscendo si incassa il bottino, raddoppiato alla seconda ondata e triplicat
 });
 
 test('chi cade perde tutto il bottino, e nient\'altro', () => {
-  const ripartenza = { regione: 'cripta', piano: 6, ulti: 'fuocoIncrociato', compagni: [], buff: ['marchioDoppio'].filter(b => DATI.buff[b]), energia: 0, energie: {}, roundPrecedenti: 0 };
+  const ripartenza = { regione: 'cripta', piano: 6, ulti: 'fuocoIncrociato', compagni: [], buff: ['marchioDoppio'].filter(b => DATI.buff[b]), energia: 0, energie: {}, proprie: {}, roundPrecedenti: 0 };
   const p = progressi('fucina', q => { q.oro = 50; q.materiali.medaglie = 3; q.ripartenza = ripartenza; }), prima = JSON.parse(JSON.stringify(p)), s = R.iniziaOndate(p, 3);
   vinci(s);
   R.rilancia(s);
@@ -135,7 +135,7 @@ test('i piani dopo il guardiano sono rinforzati nella torre, non nei Sotterranei
     assert.ok(DATI.regioni[regione].piani[i - 1].raro || i > 5, `${regione}: solo dopo il guardiano`);
     assert.ok(!raro && torre.vita >= 1 && torre.danno >= 1);
     const p = progressi(regione);
-    p.ripartenza = { regione, piano: i + 1, ulti: 'fuocoIncrociato', compagni: [], buff: [], energia: 0, energie: {}, roundPrecedenti: 0 };
+    p.ripartenza = { regione, piano: i + 1, ulti: 'fuocoIncrociato', compagni: [], buff: [], energia: 0, energie: {}, proprie: {}, roundPrecedenti: 0 };
     const s = R.nuovaRun(4, p, true, regione), g = gruppi[s.gruppo], forza = DATI.regioni[regione].forza || { vita: 1, danno: 1 };
     assert.equal(s.piano, i + 1);
     for (const n of s.nemici) {

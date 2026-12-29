@@ -3,7 +3,7 @@
    Un segno in più accanto al nome è una voce di SEGNI_SCHEDA: (u, p) => null oppure { testo, colore, icona }. Una zona può averne di suoi: SEGNI_SCHEDA.push(...) dal suo file. */
 const SEGNI_SCHEDA = [];
 Object.assign(Pannello.prototype, {
-  ultiDi(e) { return R.ultiDi(e.id); },       // la ulti che ha portato con sé
+  ultiDi(e) { return R.ultiScelta(e); },       // la ulti che ha portato con sé
   // Tutte quelle che si possono toccare, da sinistra: { id, di: chi la lancia, posto, zona }. L'ordine è anche quello dei tasti
   listaUlti() {
     const { stato } = this.partita, P = this.comandi();

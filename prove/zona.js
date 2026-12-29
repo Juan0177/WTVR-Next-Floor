@@ -12,7 +12,7 @@ function pagina(lingua, largo, alto, { finite = regioni.length, quanti = n => n,
   for (const id of Object.keys(pr.vinti)) pr.vinti[id] = +(regioni.indexOf(R.postoCapo(id).regione) < finite);
   for (const id of regioni.slice(0, finite)) { const suoi = R.uniciDi(id); suoi.slice(0, quanti(suoi.length)).forEach(g => { pr.gear[g] = 1; }); }
   for (let id; (id = R.reclutaInArrivo(pr));) R.accogli(pr, id);
-  if (salvata) pr.ripartenza = { regione: salvata, piano: 6, ulti: pr.ulti, compagni: R.squadra(pr).slice(2), buff: Object.keys(DATI.buff).slice(0, 6), energia: 0, energie: {}, roundPrecedenti: 0, offerta: null };
+  if (salvata) pr.ripartenza = { regione: salvata, piano: 6, ulti: pr.ulti, compagni: R.squadra(pr).slice(2), buff: Object.keys(DATI.buff).slice(0, 6), energia: 0, energie: {}, proprie: {}, roundPrecedenti: 0, offerta: null };
   S.rifai();
   return S;
 }

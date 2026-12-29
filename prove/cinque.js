@@ -47,7 +47,7 @@ test('salvataggio: in cinque si rilegge uguale, ma non per chi non ha finito il 
 
 test('chi riparte dal guardiano porta anche il quinto, se quella run era in quattro', () => {
   const p = progressi(['pietra', 'gladiatrice', 'assassino']);
-  p.ripartenza = { regione: 'osservatorio', piano: 6, ulti: 'fuocoIncrociato', compagni: ['chierica', 'pietra'], buff: [], energia: 0, energie: { chierica: 10, pietra: 20 }, roundPrecedenti: 9 };
+  p.ripartenza = { regione: 'osservatorio', piano: 6, ulti: 'fuocoIncrociato', compagni: ['chierica', 'pietra'], buff: [], energia: 0, energie: { chierica: 10, pietra: 20 }, proprie: {}, roundPrecedenti: 9 };
   assert.deepEqual(R.compagniRipartenza(p), ['chierica', 'pietra', 'gladiatrice'], 'nell\'ordine della squadra, e gli altri restano quelli di allora');
   const letto = R.leggiSalvataggio(R.scriviSalvataggio(p)).progressi, s = R.iniziaRun(letto, 1, true);
   assert.deepEqual(s.eroi.map(e => [e.id, e.energia]), [['lui', 0], ['lei', 0], ['chierica', 10], ['pietra', 20], ['gladiatrice', 0]]);

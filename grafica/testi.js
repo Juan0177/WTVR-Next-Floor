@@ -12,12 +12,14 @@ TESTI.en.grafica = {
   },
   // La scheda di un personaggio
   scheda: { statistiche: 'Stats', gear: 'Gear', abilita: 'Abilities', daDove: 'in green: gear, skill tree, temper', vita: 'Health', attacco: 'Attack', velocita: 'Speed', critico: 'Crit rate', dannoCritico: 'Crit dmg', effetto: 'Crit effect',
-            cambia: 'Change ({altri} more)', chiudi: 'Close', scegli: '{slot}: choose what to wear.', base: 'Basic attack, points +{guadagno}', skill: 'Skill, points −{costo}', ulti: 'Ultimate, {energia} energy', insieme: 'Ultimate together, {energia} energy', tratto: 'Hidden trait' },
+            cambia: 'Change ({altri} more)', chiudi: 'Close', scegli: '{slot}: choose what to wear.', base: 'Basic attack, points +{guadagno}', skill: 'Skill, points −{costo}', ulti: 'Ultimate, {energia} energy', insieme: 'Ultimate together, {energia} energy', tratto: 'Hidden trait',
+            ultiSezione: 'Ultimate', scegliUlti: 'Pick the one for the next run. All of them cost nothing.', ultiSua: 'Chosen', ultiChiusa: '{ulti}: finish {regione} to unlock this ultimate.', ultiCompagni: 'Everyone\'s ulti. Tap to switch.', ultiCambia: 'Change ({numero}/{totale})' },
   // Il negozio
   bottega: { arma: 'Weapons', armatura: 'Armor', livello: 'Lv. {livello}/{massimo}', massimo: 'Max', sale: 'Level {livello} → {nuovo}', nuovo: 'New', sconto: 'Discount: {percento}%', conLivello: 'With level {livello}:', alPosto: 'Instead of: {pezzo}', indossa: 'Equip',
              unici: 'Unique boss pieces', nonTrovato: 'Not found yet', uniciDa: 'Not for sale. It can drop from: {capo} ({regione}).', uniciTutti: 'You have found them all.' },
   squadra: { chi: 'Who comes with you? {posti} companions at most.', porta: 'Bring {chi}', lascia: 'Leave {chi} home', piena: 'No room left: leave someone else home first.', gioca: 'Play as {chi}', entra: 'Enter as {chi}' },
   entraTorre: 'Go in, floor {piano}',
+  promessa: 'They promised: {chi} stays up.',
   // Davanti alla torre. regole: una riga per zona, il resto si apre toccandola; chi non c'è ha già un testo corto in "regioni"
   zona: {
     regole: {
@@ -135,6 +137,9 @@ TESTI.en.grafica = {
       fuoriTurno: ['Out of Turn', '{gladiatrice} answers hits on her ally.'],
       agguato: ['Ambush', 'her next answers are sure crits.'],
       raffica: ['My Turn', 'strikes along with the others.'],
+      vigila: ['Hold the Line', 'answers hits on anyone.'],
+      cova: ['Embers stay', 'embers do not go out.'],
+      promessa: ['Promise', 'who would fall stays up.'],
       germogli: ['Sprouts', 'heals each turn. Number: turns.'],
       tuono: ['Thunder', 'strikes after an ally\'s reaction.'],
       sovraccarico: ['Overload', 'the next Thunders hit harder.'],
@@ -439,11 +444,13 @@ TESTI.it.grafica = {
   },
   // La scheda di un personaggio
   scheda: { statistiche: 'Statistiche', gear: 'Gear', abilita: 'Abilità', daDove: 'in verde: gear, skill tree, tempra', vita: 'Vita', attacco: 'Attacco', velocita: 'Velocità', critico: 'Critico', dannoCritico: 'Danno crit', effetto: 'Effetto crit',
-            cambia: 'Cambia (altri: {altri})', chiudi: 'Chiudi', scegli: '{slot}: scegli cosa indossare.', base: 'Attacco base, punti +{guadagno}', skill: 'Abilità, punti −{costo}', ulti: 'Ulti, {energia} energia', insieme: 'Ulti insieme, {energia} energia', tratto: 'Tratto nascosto' },
+            cambia: 'Cambia (altri: {altri})', chiudi: 'Chiudi', scegli: '{slot}: scegli cosa indossare.', base: 'Attacco base, punti +{guadagno}', skill: 'Abilità, punti −{costo}', ulti: 'Ulti, {energia} energia', insieme: 'Ulti insieme, {energia} energia', tratto: 'Tratto nascosto',
+            ultiSezione: 'Ulti', scegliUlti: 'Scegli quella per la prossima run. Cambiarla non costa niente.', ultiSua: 'Scelta', ultiChiusa: '{ulti}: finisci {regione} per sbloccare questa ulti.', ultiCompagni: 'La ulti di ognuno. Tocca per cambiarla.', ultiCambia: 'Cambia ({numero}/{totale})' },
   bottega: { arma: 'Armi', armatura: 'Armature', livello: 'Liv. {livello}/{massimo}', massimo: 'Max', sale: 'Livello {livello} → {nuovo}', nuovo: 'Nuovo', sconto: 'Sconto: {percento}%', conLivello: 'Con il livello {livello}:', alPosto: 'Al posto di: {pezzo}', indossa: 'Indossa',
              unici: 'Pezzi unici dei boss', nonTrovato: 'Non trovato', uniciDa: 'Non è in vendita. Può lasciarlo: {capo} ({regione}).', uniciTutti: 'Li hai trovati tutti.' },
   squadra: { chi: 'Chi viene con voi? Al massimo {posti} compagni.', porta: 'Porta {chi}', lascia: 'Lascia a casa {chi}', piena: 'Non c\'è più posto: prima lascia a casa qualcun altro.', gioca: 'Gioca con {chi}', entra: 'Entra come {chi}' },
   entraTorre: 'Entra, piano {piano}',
+  promessa: 'L\'hanno promesso: {chi} resta in piedi.',
   zona: {
     regole: {
       fucina: 'Le macchine si scaldano e colpiscono sempre più forte.', arena: 'Il pubblico aiuta chi dà spettacolo.', castello: 'Solo i critici rompono il vetro dei nemici.',
@@ -558,6 +565,9 @@ TESTI.it.grafica = {
       fuoriTurno: ['Fuori turno', '{gladiatrice} risponde per l\'alleato.'],
       agguato: ['Agguato', 'le sue risposte sono critici.'],
       raffica: ['Tocca a me', 'colpisce insieme agli altri.'],
+      vigila: ['Nessuno passa', 'risponde per chiunque.'],
+      cova: ['Braci tenute', 'le braci non si spengono.'],
+      promessa: ['Promessa', 'chi cade resta in piedi.'],
       germogli: ['Germogli', 'si cura a turno. Numero: turni.'],
       tuono: ['Tuono', 'colpisce dopo la reazione altrui.'],
       sovraccarico: ['Sovraccarico', 'i prossimi Tuoni più forti.'],

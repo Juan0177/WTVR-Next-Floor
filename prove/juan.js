@@ -177,8 +177,8 @@ test('la ulti colpisce un nemico solo, o tutti con Raduno; senza bersaglio non p
   ev = lancia(s, n2);
   assert.ok(s.nemici.every(x => danni(ev, x.id) > 0));
 });
-test('la ulti è il colpo singolo più forte della gilda', () => {
-  for (const [id, k] of Object.entries(G.ulti)) if (id !== 'carica') assert.ok(carica.molt >= (k.molt || 0) * 2.5, id);
+test('la sua prima ulti è il colpo singolo più forte della gilda', () => {
+  for (const [id, k] of Object.entries(G.ulti)) if (id !== 'carica') assert.ok(carica.molt >= (k.molt || 0) * (k.di === 'juan' ? 1.7 : 1.6), id);
 });
 test('dopo la ulti gli altri fanno il 30% in più, e ogni azione ne toglie il 5%', () => {
   const { s, n, n2, vera, juan } = scontro(2), colpo = () => { n2.traccia = ''; vera.energia = 0; return danni(usa(s, 'vera', 'dardo', n2), 'p1'); };
@@ -272,6 +272,21 @@ test('la sfida: tre piani, solo John e Jane, e non dà altro', () => {
   assert.equal(s.fase, 'uscita');
   R.incassa(p, s);
   assert.deepEqual(p, { ...prima, quest: 3 });
+});
+test('i nemici della sfida si adeguano a John e Jane: gear più forte, nemici più forti in proporzione', () => {
+  const prova = livello => {
+    const p = pronti(); p.quest = 2;
+    for (const id of ['spada', 'arco', 'corazza', 'mantello']) p.gear[id] = livello;
+    const s = R.iniziaSfida(p, 4), attacco = s.eroi.reduce((t, e) => t + e.attacco, 0), vita = s.eroi.reduce((t, e) => t + e.pvMax, 0);
+    for (const n of s.nemici) assert.equal(n.pvMax, Math.round(D.nemici[n.tipo].vita * s.misura[n.tipo].vita), 'in campo valgono quei numeri');
+    return Object.entries(s.misura).map(([tipo, m]) => ({ tipo, ...m, suAttacco: m.vita / attacco, suVita: m.danno / vita }));
+  };
+  const prima = prova(6), dopo = prova(8), quasi = (a, b) => assert.ok(Math.abs(a / b - 1) < 0.02, `${a} ${b}`);
+  assert.deepEqual(prima.map(x => x.tipo), Q.piani.flatMap(x => x.gruppi[0].nemici));
+  dopo.forEach((x, i) => {
+    assert.ok(x.vita > prima[i].vita * 2 && x.danno > prima[i].danno, 'più forti');
+    quasi(x.suAttacco, prima[i].suAttacco); quasi(x.suVita, prima[i].suVita);
+  });
 });
 test('persa la sfida il passante resta, e non si è perso niente', () => {
   const p = pronti(); p.quest = 2;
