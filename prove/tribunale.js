@@ -46,8 +46,7 @@ test('si apre finendo il Teatro: livelli fino al 25, gear di livello 7, un pezzo
   assert.equal(R.iniziaRun(p, 1, false, 'tribunale'), null);
   p.completate.teatro = 1;
   assert.equal(R.iniziaRun(p, 1, false, 'tribunale').eroi.length, 5);
-  assert.equal(DATI.generali.livelli.costi.length + 1, DATI.regioni.tribunale.livelloMassimo);
-  for (const [id, g] of Object.entries(DATI.gear)) if (g.iniziale) assert.deepEqual([g.livelli.length, g.livelli.at(-1).dopo], [7, 'teatro'], id);
+  for (const [id, g] of Object.entries(DATI.gear)) if (g.iniziale) assert.equal(g.livelli[6].dopo, 'teatro', id);
   assert.deepEqual(R.uniciDi('tribunale').map(id => DATI.gear[id].per).sort(), [...COMPAGNI, 'lei', 'lui'].sort());
 });
 

@@ -34,6 +34,12 @@ test('si entra solo finito il Tribunale e con la gilda al completo', () => {
   assert.equal(nuova(1, progressi({ gilda: SEI.slice(1) })).s, null);
   assert.ok(nuova().s);
 });
+test('livelli fino al 30, gear di livello 8 finito il Tribunale, un pezzo unico a testa', () => {
+  assert.equal(DATI.generali.livelli.costi.length + 1, Z.livelloMassimo); assert.equal(DATI.generali.livelli.soglie.length + 1, Z.livelloMassimo);
+  assert.equal(DATI.generali.livelliSkill.costi.length + 1, R.massimoSkill(Z.livelloMassimo));
+  for (const [id, g] of Object.entries(DATI.gear)) if (g.iniziale) assert.equal(g.livelli[7].dopo, 'tribunale', id);
+  assert.deepEqual(R.uniciDi('giardino').map(id => DATI.gear[id].per).sort(), ['assassino', 'chierica', 'fuochista', 'gladiatrice', 'lei', 'lui', 'pietra']);
+});
 test('prima di ogni piano si vedono i nemici delle due metà, con vita e resistenze, e sono proprio quelli', () => {
   const { s } = nuova(5);
   assert.equal(s.fase, 'schieramento'); assert.ok(R.inCorso(s)); assert.equal(s.nemici.length, 0);
@@ -188,4 +194,88 @@ test('ogni piano ha un gruppo di 2 o 3 nemici per metà, tranne capi e riposo', 
     assert.equal(piano.mete.length, 2);
     for (const gruppi of piano.mete) for (const g of gruppi) assert.ok([4, 9].includes(i) ? g.nemici.length === 1 : g.nemici.length >= 2 && g.nemici.length <= 3);
   });
+});
+
+// --- Buff e skill tree della zona ---
+const colpo = (s, chi, skill) => { const n = s.nemici[0]; Object.assign(s, { fase: 'azione', attore: chi }); return R.dannoPrevisto(s, skill, n); };
+// Quanto prenderebbe il Guardiano di pietra se restasse da solo
+const subito = s => {
+  const x = structuredClone(s);
+  for (const e of x.eroi) if (e.id !== 'pietra') e.pv = 0;
+  return Object.values(R.previsioni(x)).find(i => i.danno > 0).danno;
+};
+test('Solleone e Lana grossa valgono solo nella loro metà, per tutte e due le squadre', () => {
+  const misura = (buff, meta, squadra) => {
+    const { s } = nuova(4);
+    if ((squadra === 'gilda') !== (meta === 1)) R.scambiaMete(s);
+    if (meta) { R.entraMeta(s); vinci(s); }
+    R.entraMeta(s);
+    const [lui, skill] = squadra === 'gilda' ? ['vera', 'dardo'] : ['lui', 'fendente'], prima = [colpo(s, lui, skill), squadra === 'gilda' ? 1 : subito(s)];
+    s.buff.push(buff);
+    return [colpo(s, lui, skill) / prima[0], squadra === 'gilda' ? 1 : subito(s) / prima[1]];
+  };
+  const vicino = (a, b) => assert.ok(Math.abs(a - b) < 0.01, `${a} ${b}`), { solleone, lanaGrossa } = DATI.buff;
+  for (const squadra of ['storia', 'gilda']) { vicino(misura('solleone', 0, squadra)[0], 1 + solleone.bonus); vicino(misura('solleone', 1, squadra)[0], 1); }
+  vicino(misura('lanaGrossa', 1, 'storia')[1], lanaGrossa.subiti); vicino(misura('lanaGrossa', 0, 'storia')[1], 1);
+});
+test('Cambio della guardia dà energia a chi entra per secondo, Equinozio punti a ogni metà', () => {
+  const { s } = nuova(4);
+  R.entraMeta(s); vinci(s);
+  const { altra } = s.schiera, prima = altra.eroi.map(e => e.energia);
+  altra.buff.push('cambioGuardia', 'equinozio');
+  R.entraMeta(s);
+  assert.deepEqual(chi(s).sort(), [...SEI].sort());
+  s.eroi.forEach((e, i) => e.id === 'juan' || assert.equal(e.energia, Math.min(e.energiaMassima, prima[i] + DATI.buff.cambioGuardia.energia)));
+  assert.equal(s.punti, Math.min(R.puntiMassimi(s), DATI.generali.puntiIniziali + DATI.buff.equinozio.punti));
+});
+test('i buff della zona escono per tutte e due le squadre', () => {
+  const visti = { storia: new Set(), gilda: new Set() };
+  for (let seme = 1; seme < 12; seme++) {
+    const { s } = nuova(seme);
+    vinciPiano(s);
+    while (s.fase === 'buff') { for (const id of s.offerta) if (DATI.buff[id]?.regione === 'giardino') visti[s.gilda ? 'gilda' : 'storia'].add(id); R.scegliBuff(s, s.offerta[0]); }
+  }
+  for (const v of Object.values(visti)) assert.ok(v.size >= 3, [...v].join());
+});
+test('skill tree: un nodo di statistiche e uno per le due metà a ogni personaggio, dopo aver finito la zona', () => {
+  const nodi = Object.entries(DATI.nodi).filter(([, n]) => n.regione === 'giardino' && !n.piccolo);
+  for (const ramo of ['lui', 'lei', 'chierica', 'pietra', 'gladiatrice', 'fuochista', 'assassino']) assert.deepEqual(nodi.filter(([, n]) => n.ramo === ramo).map(([, n]) => 'stat' in n), [true, false], ramo);
+  assert.equal(DATI.albero.costo.length, Object.keys(DATI.regioni).length + 2, 'ogni anello ha il suo costo');
+  const conNodo = (id, meta) => {
+    const p = progressi(); p.nodi.push(id);
+    const { s } = nuova(4, p);
+    if (meta) { R.scambiaMete(s); R.entraMeta(s); vinci(s); }
+    R.entraMeta(s);
+    return s;
+  };
+  const senza = meta => { const p = progressi(), { s } = nuova(4, p); if (meta) { R.scambiaMete(s); R.entraMeta(s); vinci(s); } R.entraMeta(s); return s; };
+  const vicino = (a, b) => assert.ok(Math.abs(a - b) < 0.01, `${a} ${b}`);
+  vicino(colpo(conNodo('mietitura', 0), 'lui', 'fendente') / colpo(senza(0), 'lui', 'fendente'), 1 + DATI.nodi.mietitura.danno);
+  vicino(colpo(conNodo('mietitura', 1), 'lui', 'fendente') / colpo(senza(1), 'lui', 'fendente'), 1);
+  vicino(colpo(conNodo('miraBrina', 1), 'lei', 'freccia') / colpo(senza(1), 'lei', 'freccia'), 1 + DATI.nodi.miraBrina.danno);
+  vicino(subito(conNodo('scorza', 0)) / subito(senza(0)), 1 - DATI.nodi.scorza.parte);
+  const energia = (s, id) => s.eroi.find(e => e.id === id).energia;
+  assert.equal(energia(conNodo('tisana', 1), 'chierica') - energia(senza(1), 'chierica'), DATI.nodi.tisana.energia);
+  assert.equal(conNodo('staffetta', 1).energia - senza(1).energia, DATI.nodi.staffetta.energia);
+  assert.equal(conNodo('staffetta', 0).energia, senza(0).energia);
+});
+test('una run intera in automatico finisce, senza numeri rotti e con sempre un buff da scegliere', () => {
+  for (let seme = 1; seme <= 4; seme++) {
+    const { s } = nuova(seme);
+    for (const e of R.tutti(s)) { e.basi.attacco *= 4; e.attacco *= 4; }
+    let mosse = 0;
+    while (R.inCorso(s) && mosse++ < 6000) {
+      const u = ['azione', 'avanza'].includes(s.fase) && R.ultiAutomatica(s);
+      for (const n of s.nemici) n.attacco = 100;
+      if (s.fase === 'schieramento') { if (seme % 2) R.scambiaMete(s); R.entraMeta(s); }
+      else if (u) assert.ok(R.lanciaUlti(s, u.ulti, u.bersaglio));
+      else if (s.fase === 'avanza') R.avanza(s);
+      else if (s.fase === 'azione') { const m = R.sceltaAutomatica(s); assert.ok(R.esegui(s, m.skill, m.bersaglio)); }
+      else if (s.fase === 'parata') R.risolviParata(s, R.parataAutomatica(s).esito);
+      else if (s.fase === 'riposo') R.riposa(s, 'cura');
+      else { assert.ok(s.offerta.length); R.scegliBuff(s, s.offerta[0]); }
+      assert.doesNotMatch(JSON.stringify(s), /"(pv|pvMax|attacco|scudo|attesa|energia|rogo)":null/, `${seme}`);
+    }
+    assert.equal(s.fase, 'vittoria');
+  }
 });

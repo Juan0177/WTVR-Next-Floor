@@ -2,7 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, creaRegole } = require('./carica')();
 DATI.generali.critProbabilita = 0;            // niente critici: i danni sono esatti
-const R = creaRegole(DATI), G = DATI.generali, L = G.livelli, REGIONI = Object.keys(DATI.regioni);
+const R = creaRegole(DATI), G = DATI.generali, L = G.livelli, REGIONI = Object.keys(DATI.regioni), MASSIMO = Math.max(...REGIONI.map(id => DATI.regioni[id].livelloMassimo || 1));
 const V5 = '{"versione":5,"progressi":{"oro":95,"essenza":20,"nodi":["marchioDoppio"],"ripartenza":null,"reclute":["chierica","pietra"],"healer":"chierica","tank":"pietra","vinti":{"guardiano":0,"re":1,"capomastro":0,"colosso":1,"beniamino":0,"campionessa":0},"completate":{"cripta":2,"fucina":1,"arena":0},"gear":{"spada":3,"corazza":2,"arco":3,"mantello":1,"bastone":2,"veste":2,"pugni":1,"lastra":0,"cannone":0,"zannaRe":1,"veloRe":0,"arcoOttone":0,"piastra":1,"vesteBrace":0,"lamaCampionessa":0,"mantoApplausi":0,"scettroTrionfo":0,"cuoreMarmo":0},"equip":{"lui":{"arma":"spada","armatura":"piastra"},"lei":{"arma":"arco","armatura":"mantello"},"chierica":{"arma":"bastone","armatura":"veste"},"pietra":{"arma":"pugni","armatura":"lastra"}}},"run":{"seme":-2087330590,"regione":"arena","piano":2,"gruppo":0,"buff":["giaPronto"],"potenziati":[],"offerta":[],"ripartenza":null,"roundPrecedenti":3,"contatore":5,"nemici":[{"id":"n3","tipo":"gladiatore","lato":"nemici","evocato":false,"lettera":null,"pv":55,"pvMax":160,"attacco":24,"velocita":90,"marchiato":1,"sbilanciato":0,"fuoco":0,"calore":0,"inCarica":false,"faseDue":false,"turni":1,"mira":"lei","sfida":0,"attesa":55.55555555555557},{"id":"n4","tipo":"reziario","lato":"nemici","evocato":false,"lettera":null,"pv":119,"pvMax":132,"attacco":19.200000000000003,"velocita":105,"marchiato":0,"sbilanciato":0,"fuoco":0,"calore":0,"inCarica":false,"faseDue":false,"turni":1,"mira":"chierica","sfida":0,"attesa":23.809523809523824},{"id":"n5","tipo":"araldo","lato":"nemici","evocato":false,"lettera":null,"pv":68,"pvMax":84,"attacco":14.4,"velocita":100,"marchiato":0,"sbilanciato":0,"fuoco":0,"calore":0,"inCarica":false,"faseDue":false,"turni":1,"mira":"lei","sfida":0,"attesa":33.33333333333334}],"punti":2,"energia":100,"intesa":2,"basePotenziata":false,"tempo":166.66666666666666,"attore":"lei","fase":"azione","favore":0,"reazione":0,"noia":0,"bis":false,"nodi":["marchioDoppio"],"vinti":{"guardiano":0,"re":1,"capomastro":0,"colosso":1,"beniamino":0,"campionessa":0},"completate":{"cripta":2,"fucina":1,"arena":0},"uniciPresi":["zannaRe","piastra"],"guadagni":{"oroNemici":10,"oroPiani":12,"oroUnici":0,"essenzaCapi":0,"essenzaBuff":0,"pezzo":null},"incassato":{"oro":0,"essenza":0},"eroi":[{"id":"lui","tipo":"lui","lato":"eroi","pv":104,"pvMax":150,"guardia":1,"copertura":0,"scudo":0,"benedetto":0,"provoca":0,"granito":0,"ultima":"affondo","attacco":26,"velocita":100,"energiaBase":0,"intesaIniziale":1,"curaLuce":0,"scudoMassimo":0,"riflesso":0,"attesa":68.33333333333334,"pvPrima":75},{"id":"lei","tipo":"lei","lato":"eroi","pv":62,"pvMax":88,"guardia":0,"copertura":1,"scudo":0,"benedetto":0,"provoca":0,"granito":0,"ultima":"marchio","attacco":21,"velocita":120,"energiaBase":0,"intesaIniziale":0,"curaLuce":0,"scudoMassimo":0,"riflesso":0,"attesa":0,"pvPrima":88},{"id":"chierica","tipo":"chierica","lato":"eroi","pv":95,"pvMax":95,"guardia":0,"copertura":0,"scudo":0,"benedetto":0,"provoca":0,"granito":0,"ultima":"luce","attacco":13,"velocita":105,"energiaBase":0,"intesaIniziale":0,"curaLuce":3,"scudoMassimo":8,"riflesso":0,"attesa":23.809523809523824,"pvPrima":95},{"id":"pietra","tipo":"pietra","lato":"eroi","pv":130,"pvMax":130,"guardia":0,"copertura":0,"scudo":0,"benedetto":0,"provoca":0,"granito":2,"ultima":"pugno","attacco":10,"velocita":85,"energiaBase":0,"intesaIniziale":0,"curaLuce":0,"scudoMassimo":0,"riflesso":5,"attesa":68.62745098039215,"pvPrima":130}],"secondaVitaUsata":false}}';
 
 // Progressi di chi ha finito le prime regioni
@@ -72,7 +72,7 @@ test('livelli: ognuno il suo, si paga in medaglie e ci si ferma al massimo delle
   assert.deepEqual([p.livelli.lui, R.prossimoLivelloEroe(p, 'lui').blocco], [5, 'fucina']);
   const q = progressi(REGIONI.length, ricco);
   while (R.alzaEroe(q, 'lui'));
-  assert.deepEqual([q.livelli.lui, R.prossimoLivelloEroe(q, 'lui')], [25, null]);
+  assert.deepEqual([q.livelli.lui, R.prossimoLivelloEroe(q, 'lui')], [MASSIMO, null]);
   assert.equal(R.alzaEroe(q, 'pietra'), false, 'chi non si è ancora unito non sale');
 });
 
@@ -83,10 +83,10 @@ test('livelli delle skill: si pagano in pergamene, al massimo metà del livello 
   while (R.alzaSkill(p, 'lui', 'fendente'));
   assert.deepEqual([R.livelloSkill(p, 'lui', 'fendente'), R.livelloSkill(p, 'lui', 'affondo')], [4, 1]);
   assert.equal(p.materiali.pergamene, 99999 - G.livelliSkill.costi.slice(0, 3).reduce((a, b) => a + b));
-  p.materiali.pergamene = 0; p.livelli.lui = 25;
+  p.materiali.pergamene = 0; p.livelli.lui = MASSIMO;
   assert.equal(R.prossimoLivelloSkill(p, 'lui', 'fendente').blocco, 'materiali');
-  ricco(p); alLivello(p, 25);
-  for (const [id, k] of SKILL) { while (R.alzaSkill(p, id, k)); assert.equal(R.livelloSkill(p, id, k), 12, k); assert.equal(R.prossimoLivelloSkill(p, id, k), null); }
+  ricco(p); alLivello(p, MASSIMO);
+  for (const [id, k] of SKILL) { while (R.alzaSkill(p, id, k)); assert.equal(R.livelloSkill(p, id, k), R.massimoSkill(MASSIMO), k); assert.equal(R.prossimoLivelloSkill(p, id, k), null); }
   assert.deepEqual([R.livelloSkill(p, 'lui', 'guardia'), R.prossimoLivelloSkill(p, 'lui', 'fuocoIncrociato'), R.prossimoLivelloSkill(p, 'lui', 'freccia')], [1, null, null]);
 });
 
@@ -115,7 +115,7 @@ test('chi si unisce arriva al livello più basso tra John e Jane', () => {
 test('salvataggio: livelli e materiali restano, quelli impossibili si rifiutano', () => {
   const p = progressi(2, q => { ricco(q); q.livelli.lui = 6; q.livelliSkill.affondo = 3; q.scalati.arena = 4; }), run = R.iniziaRun(p, 1, false, 'arena'), testo = R.scriviSalvataggio(p, {}, run), letto = R.leggiSalvataggio(testo);
   assert.deepEqual([letto.progressi, letto.run], [p, run]);
-  for (const rovina of [v => { v.livelli.lui = 26; }, v => { v.livelliSkill.affondo = 4; }, v => { v.materiali.medaglie = -1; }, v => { v.scalati.arena = 11; }]) {
+  for (const rovina of [v => { v.livelli.lui = MASSIMO + 1; }, v => { v.livelliSkill.affondo = 4; }, v => { v.materiali.medaglie = -1; }, v => { v.scalati.arena = 11; }]) {
     const rotto = JSON.parse(testo);
     rovina(rotto.progressi);
     assert.equal(R.leggiSalvataggio(JSON.stringify(rotto)), null);

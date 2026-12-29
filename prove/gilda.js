@@ -169,7 +169,7 @@ test('il gear della gilda: due pezzi a testa, e arrivano con quelli dell\'ultima
 });
 
 test('la squadra da sei finisce run intere in automatico in ogni zona', () => {
-  for (const regione of Object.keys(DATI.regioni)) for (let seme = 1; seme <= 3; seme++) {
+  for (const regione of Object.keys(DATI.regioni).filter(id => !R.conMete(id))) for (let seme = 1; seme <= 3; seme++) {
     const s = R.iniziaGilda(progressi(), seme, regione, TUTTI);
     for (const e of s.eroi) Object.assign(e, { pv: e.pvMax * 4, pvMax: e.pvMax * 4, attacco: e.attacco * 3 });
     let mosse = 0;

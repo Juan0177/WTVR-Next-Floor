@@ -1,7 +1,7 @@
 // I Sotterranei: node --test prove/ondate.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, traduci, creaRegole } = require('./carica')(), R = creaRegole(DATI), O = DATI.ondate, ids = Object.keys(DATI.regioni);
-const guardiani = ids.map(id => DATI.regioni[id].piani.find(p => p.raro).gruppi[0].nemici[0]), tuttiBattuti = p => { for (const g of guardiani) p.vinti[g] = 1; };
+const guardiani = ids.map(id => DATI.regioni[id].piani.find(p => p.raro)).flatMap(p => (p.gruppi || p.mete.flat()).map(g => g.nemici[0])), tuttiBattuti = p => { for (const g of guardiani) p.vinti[g] = 1; };
 
 const progressi = (regione = 'fucina', cambia = () => {}) => {
   const p = R.nuoviProgressi();
@@ -39,7 +39,7 @@ test('aprono dopo il guardiano, con i nemici dell\'ultima regione esplorata', ()
 });
 
 for (const id of ids) test(`${id}: la prima ondata è il piano 1, poi i nemici crescono sempre`, () => {
-  const s = R.iniziaOndate(progressi(id, tuttiBattuti), 7, id), gruppi = DATI.regioni[id].piani[0].gruppi, g = gruppi[s.gruppo], forza = DATI.regioni[id].forza?.vita ?? 1;
+  const s = R.iniziaOndate(progressi(id, tuttiBattuti), 7, id), gruppi = DATI.regioni[id].piani[0].gruppi || DATI.regioni[id].piani[0].mete.flat(), g = gruppi[s.gruppo], forza = DATI.regioni[id].forza?.vita ?? 1;
   assert.equal(s.piano, 1);
   assert.deepEqual(s.nemici.map(n => n.tipo), g.nemici);
   s.nemici.forEach(n => assert.equal(n.pvMax, Math.round(DATI.nemici[n.tipo].vita * (g.vita * forza))));
