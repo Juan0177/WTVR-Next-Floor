@@ -33,6 +33,7 @@ function controlla(S, caso, interi = true) {
   for (const l of [f.scritte, c.scritte]) l.forEach((q, i) => { for (const k of l.slice(i + 1)) if (q.t && k.t) assert.ok(!copre(q, k), `${caso}: "${q.t}" e "${k.t}" si coprono`); });
   for (const b of c.pulsanti) for (const q of c.scritte) if (copre(b, q)) assert.ok(q.x >= b.x + 8 && q.x + q.l <= b.x + b.l - 8, `${caso}: "${q.t}" è troppo vicina al bordo del pulsante`);
   if (!interi) return;
+  if (S.parte === 'ulti') for (const g of S.formata.gruppi) for (const id of g.ids) if (R.ultiDi(id)) assert.ok(f.scritte.some(q => q.t === S.partita.nomeEroe(id)), `${caso}: il nome di ${id} non si legge intero`);
   for (const t of caselle(S)) {
     const detto = chiaro(f.scritte.filter(q => dentro(q, t)).map(q => q.t).join(' '));
     if (S.parte === 'ulti') assert.equal(detto, S.partita.nomeMossa(t.elenco[1]), caso);
