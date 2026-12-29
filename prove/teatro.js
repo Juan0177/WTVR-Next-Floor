@@ -279,6 +279,39 @@ test('nodi della zona: dalla balconata, bordi larghi, cova sotto la cenere, ulti
   assert.ok(danno(['ultimoAtto'], 3) > danno([], 3));
 });
 
+test('la barra dei contrattacchi è più veloce e ha il giallo più stretto; quella con cui para Elio non cambia', () => {
+  const G = DATI.generali, C = G.contrattacco.barra, tra = (v, [da, a]) => v >= da && v <= a;
+  assert.ok(C.velocita[0] >= G.parata.velocita[1] && C.velocita[1] > C.velocita[0] && C.bordo < G.parata.bordo);
+  assert.ok(C.auto.perfetta < G.parata.auto.perfetta && C.auto.blocco < G.parata.auto.blocco);
+  for (const tipo of ['schermidore', 'suggeritore', 'impresario'])
+    for (let i = 0; i < 40; i++) {
+      const { s, n } = scontro(tipo);
+      s.seme = i * 7919 + 1;
+      n.posa = 1;
+      agisci(s, 'lui', 'fendente');
+      assert.ok(s.contro && tra(s.parata.velocita, C.velocita), tipo);
+      assert.deepEqual([s.parata.bordo, s.parata.centro], [C.bordo, G.parata.centro]);
+      const { esito, ms } = R.parataAutomatica(s);
+      assert.equal(R.esitoParata(s.parata, ms), esito);
+    }
+});
+
+test('un colpo solo non toglie all\'Impresario più della sua parte di barra, e l\'anteprima lo dice', () => {
+  const parte = DATI.nemici.impresario.tettoColpo, pv = 10000, massimo = pv * parte, toglie = (tipo, fai) => {
+    const c = scontro(tipo, { pv }); fai(c); return [pv - c.n.pv, c];
+  };
+  assert.ok(parte > 0 && parte < 1);
+  const forte = c => { c.lui.attacco = c.lei.attacco = 1e6; c.n.marchiato = 1; };
+  const ulti = c => { forte(c); tocca(c.s, 'lui'); assert.equal(R.dannoPrevisto(c.s, 'fuocoIncrociato', c.n), massimo); lancia(c.s, 'fuocoIncrociato', c.n.id); };
+  const [tolto, { n }] = toglie('impresario', ulti);
+  assert.equal(tolto, massimo);
+  assert.equal(n.barra, 1);
+  assert.equal(toglie('impresario', c => { forte(c); agisci(c.s, 'lui', 'fendente'); })[0], massimo);
+  assert.equal(toglie('impresario', c => agisci(c.s, 'lui', 'fendente'))[0] < massimo, true);
+  const [, altro] = toglie('suggeritore', c => { forte(c); agisci(c.s, 'lui', 'fendente'); });
+  assert.equal(altro.n.barra, 2);            // gli altri non hanno limite: la barra cade tutta
+});
+
 test('salvataggio: a metà di un contrattacco si rilegge uguale; quelli di prima si aggiornano', () => {
   const { s, n } = scontro('schermidore'), p = progressi({ effetti: { lei: 'eco' } });
   const run = R.nuovaRun(4, p, false, 'teatro'), schermitore = run.nemici[0];

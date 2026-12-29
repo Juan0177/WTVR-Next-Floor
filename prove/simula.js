@@ -99,8 +99,21 @@ const conPremio = (...ordine) => (R, s) => { const p = ordine.find(x => s.strade
 const aCasoConBuff = (R, s) => { const buone = s.strade.flatMap((x, i) => (x.premio === 'oro' ? [] : [i])); return buone.length ? scegli(buone) : 0; };
 const medioOro = { ...medio, strada: conPremio('oro') }, medioStelle = { ...medio, strada: conPremio('stelle', 'forza') };
 // Parate: con che probabilità ognuno fa una parata perfetta o un blocco. Chi non è qui para come l'Auto
-const PARATE = { caso: [0.05, 0.25], medio: [0.1, 0.55], medioLecito: [0.1, 0.55], medioIgnoraLeggi: [0.1, 0.55], medioIgnora: [0.1, 0.55], medioOro: [0.1, 0.55], medioStelle: [0.1, 0.55], ...Object.fromEntries(['attento', 'ritardiAnticipi', 'ritardiAnticipiAttento', 'soloRitardi', 'soloAnticipi', 'ritardoGiusto'].map(x => [x, [0.16, 0.66]])), bravo: [0.28, 0.69], noParate: [0, 0], medioFallisce: [0, 0] };
+const PARATE = { caso: [0.05, 0.25], medio: [0.1, 0.55], medioLecito: [0.1, 0.55], medioIgnoraLeggi: [0.1, 0.55], medioIgnora: [0.1, 0.55], medioOro: [0.1, 0.55], medioStelle: [0.1, 0.55], ...Object.fromEntries(['attento', 'ritardiAnticipi', 'ritardiAnticipiAttento', 'soloRitardi', 'soloAnticipi', 'ritardoGiusto'].map(x => [x, [0.16, 0.66]])), bravo: [0.28, 0.69], perfetto: [0.4, 0.59], noParate: [0, 0], medioFallisce: [0, 0] };
+// Contrattacchi: di quanti millisecondi sbaglia ognuno mirando al verde. Sono quelli che con la barra dell'Assassino e i nodi che la allargano danno le percentuali di qui sopra
+const MIRA = { medio: 196, attento: 125, bravo: 80, perfetto: 53 }, miraDi = nome => (nome.startsWith('medio') ? MIRA.medio : PARATE[nome][0] === PARATE.attento[0] ? MIRA.attento : MIRA[nome]);
+const gauss = () => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
+function difendi(R, b, sbaglio) {
+  let giusto = 0, vicino = Infinity;
+  for (let ms = 0; ms < 5000; ms += 8) {
+    const x = R.posizioneParata(b, ms), d = x === null ? Infinity : Math.abs(x - b.mezzo);
+    if (x === null || (vicino < 0.02 && d > 0.05)) break;      // il primo passaggio sul verde; prima il segno può allontanarsi
+    if (d < vicino) [vicino, giusto] = [d, ms];
+  }
+  return R.esitoParata(b, Math.max(0, giusto + gauss() * sbaglio));
+}
 function para(R, s, nome) {
+  if (s.contro && PARATE[nome] && miraDi(nome) && nome !== 'medioFallisce') return difendi(R, s.parata, miraDi(nome));
   if (!PARATE[nome]) return R.parataAutomatica(s).esito;
   const x = r(), [perfetta, blocco] = PARATE[nome];
   return x < perfetta ? 'perfetta' : x < perfetta + blocco ? 'blocco' : 'fallita';
@@ -116,7 +129,7 @@ const lecito = {
 };
 const aMetà = (a, b) => ({ mossa: (R, s) => (r() < 0.5 ? a : b).mossa(R, s), ulti: (R, s) => (r() < 0.5 ? a : b).ulti(R, s) });
 const medioLecito = aMetà(lecito, auto), medioIgnoraLeggi = aMetà(caso, ignoraLeggi);
-const GIOCATORI = { ignoraLeggi, medioLecito, medioIgnoraLeggi, ritardiAnticipi, ritardiAnticipiAttento: conErrori(ritardiAnticipi, 0.25), soloRitardi, soloAnticipi, ritardoGiusto, bravo: auto, noParate: auto, medioFallisce: medio, noAssassino: soloBase('parata'), caso, auto, gelo, medio, attento, muro, cieco, ignora, medioIgnora, medioOro, medioStelle, noHealer: soloBase('healer'), noTank: soloBase('tank'), noSpalla: soloBase('spalla'), noDot: soloBase('dot'), noUlti: { ...auto, ulti: ultiSenza(() => true) } };   // noUlti: solo Fuoco incrociato
+const GIOCATORI = { ignoraLeggi, medioLecito, medioIgnoraLeggi, ritardiAnticipi, ritardiAnticipiAttento: conErrori(ritardiAnticipi, 0.25), soloRitardi, soloAnticipi, ritardoGiusto, bravo: auto, perfetto: auto, noParate: auto, medioFallisce: medio, noAssassino: soloBase('parata'), caso, auto, gelo, medio, attento, muro, cieco, ignora, medioIgnora, medioOro, medioStelle, noHealer: soloBase('healer'), noTank: soloBase('tank'), noSpalla: soloBase('spalla'), noDot: soloBase('dot'), noUlti: { ...auto, ulti: ultiSenza(() => true) } };   // noUlti: solo Fuoco incrociato
 
 // Gli effetti dei critici, dove ci sono: Eco e Ferita contro i gruppi, Struccante e Ferita contro il boss che trucca. Si cambiano nel camerino
 function truccatore(R, s) {
