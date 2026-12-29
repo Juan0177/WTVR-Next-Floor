@@ -5,7 +5,7 @@ const COMUNI = ['attacco', 'tiro'];          // le mosse che non fanno altro che
 Object.assign(Pannello.prototype, {
   // Un colpo che attraversa si legge uno per uno, da chi lo prende per primo a chi sta in fondo. Dove c'è poco posto, o in tanti, due per riga
   righeColpi({ colpi }, stretti) {
-    const { partita: p } = this, fila = R.fila(p.stato).map(e => e.id), per = stretti || colpi.length > 3 ? 2 : 1, voci = [...colpi].sort((a, b) => fila.indexOf(a.id) - fila.indexOf(b.id)).map(c => `−${c.danno} ${p.nome(c.id)}`);
+    const { partita: p } = this, fila = R.fila(p.stato).map(e => e.id), per = stretti || colpi.length > 3 ? 2 : 1, voci = [...colpi].sort((a, b) => fila.indexOf(a.id) - fila.indexOf(b.id)).map(c => `−${p.cifra(c.danno)} ${p.nome(c.id)}`);
     return Array.from({ length: Math.ceil(voci.length / per) }, (_, r) => voci.slice(r * per, r * per + per).join(', ') + (r * per + per < voci.length ? ' >' : ''));
   },
   // Le righe di un'intenzione: [testo, colore, spostamento sulla barra dei turni, volti, icona che la sostituisce quando i nemici sono tanti]
@@ -14,13 +14,13 @@ Object.assign(Pannello.prototype, {
     const danni = (i.colpi || []).map(c => c.danno), minimo = Math.min(...danni), massimo = Math.max(...danni);
     const a = chi => p.t('ui.aChi', { chi: p.nome(chi) }), righe = [[p.nomeAzione(i.azione, i.chi, i.tipo === 'cura' && i.bersaglio) + (i.perfora && i.colpi.length > 1 ? ', ' + p.t('grafica.pozzo.attraversa') : ''), C.testo]];
     if (i.perfora) righe.push(...this.righeColpi(i, stretti).map(t => [t, C.male]));
-    else if (i.tipo === 'colpo') righe.push([i.nascosta ? `−${massimo} ${p.t('ui.aChissa')}` : i.tutti ? `−${minimo === massimo ? massimo : `${minimo}/${massimo}`} ${p.t('ui.aTutti')}`   // dal colpo più leggero al più forte
-      : `−${i.danno} ${a(i.bersaglio)}${i.assorbito && !stretti ? ' ' + p.t('ui.scudo', { assorbito: i.assorbito }) : ''}`, C.male]);
-    else if (i.tipo === 'carica') righe.push([`${p.t('ui.poi')} −${i.dannoDopo} ${i.tutti ? p.t('ui.aTutti') : a(i.bersaglio)}`, C.male]);
+    else if (i.tipo === 'colpo') righe.push([i.nascosta ? `−${p.cifra(massimo)} ${p.t('ui.aChissa')}` : i.tutti ? `−${minimo === massimo ? p.cifra(massimo) : `${p.cifra(minimo)}/${p.cifra(massimo)}`} ${p.t('ui.aTutti')}`   // dal colpo più leggero al più forte
+      : `−${p.cifra(i.danno)} ${a(i.bersaglio)}${i.assorbito && !stretti ? ' ' + p.t('ui.scudo', { assorbito: i.assorbito }) : ''}`, C.male]);
+    else if (i.tipo === 'carica') righe.push([`${p.t('ui.poi')} −${p.cifra(i.dannoDopo)} ${i.tutti ? p.t('ui.aTutti') : a(i.bersaglio)}`, C.male]);
     else if (i.tipo === 'scalda') righe.push([p.t('ui.calorePiu', { livelli: i.scalda }), C.calore]);
     else if (i.tipo === 'salda') righe.push(i.cupola ? [p.t(i.tutti ? 'ui.alzaTutti' : 'ui.alzaSe'), C.oro] : [p.t(i.tutti ? 'ui.saldaTutti' : 'ui.saldaSe', { lastre: i.lastre }), C.scudo]);
-    else if (i.tipo === 'cura') righe.push([`+${i.cura}`, C.bene]);
-    else if (i.tipo === 'ozia') righe.push(i.regala ? [p.t('ui.punto', { punti: i.regala }), C.bene] : [i.cura ? `+${i.cura}` : p.t('ui.innocuo'), C.bene]);
+    else if (i.tipo === 'cura') righe.push(['+' + p.cifra(i.cura), C.bene]);
+    else if (i.tipo === 'ozia') righe.push(i.regala ? [p.t('ui.punto', { punti: i.regala }), C.bene] : [i.cura ? '+' + p.cifra(i.cura) : p.t('ui.innocuo'), C.bene]);
     else if (i.tipo === 'acclama') righe.push([p.t('ui.favoreMeno', { favore: segno(i.favore) }), C.calore]);
     else if (i.tipo === 'sfida') righe.push([a(i.bersaglio), C.male]);
     else if (i.tipo === 'prende') righe.push([p.t('grafica.presi.chi', { chi: i.presi.map(id => p.nome(id)).join(', ') }), C.male]);
@@ -58,14 +58,14 @@ Object.assign(Pannello.prototype, {
   },
   righeCorte(i, n, stretti) {
     const p = this.partita, [nome, ...altre] = this.righeIntento({ ...i, alPostoDi: null }, n, stretti), uno = i.bersaglio && !i.tutti && !i.nascosta && !i.perfora;
-    if (uno && i.tipo === 'colpo') altre[0] = [`−${i.danno}`, altre[0][1], null, [i.bersaglio]];
-    else if (uno && i.tipo === 'carica') altre[0] = [`${p.t('ui.poi')} −${i.dannoDopo}`, altre[0][1], null, [i.bersaglio]];
+    if (uno && i.tipo === 'colpo') altre[0] = ['−' + p.cifra(i.danno), altre[0][1], null, [i.bersaglio]];
+    else if (uno && i.tipo === 'carica') altre[0] = [`${p.t('ui.poi')} −${p.cifra(i.dannoDopo)}`, altre[0][1], null, [i.bersaglio]];
     else if (i.tipo === 'sfida') altre[0] = ['', altre[0][1], null, [i.bersaglio]];
     // Un colpo che attraversa: dal primo che lo prende all'ultimo, con tutti i volti in fila. Quanto fa a ognuno si legge sulle schede e nel foglio
     if (i.perfora && i.colpi.length) {
       const fila = R.fila(p.stato).map(e => e.id), colpi = [...i.colpi].sort((a, b) => fila.indexOf(a.id) - fila.indexOf(b.id)), [primo, ultimo] = [colpi[0], colpi.at(-1)].map(c => c.danno);
       const dopo = altre.slice(this.righeColpi(i, stretti).length);
-      return [[p.nomeAzione(i.azione, i.chi), nome[1]], [`−${primo}${ultimo === primo ? '' : '/' + ultimo}`, ASPETTO.colori.male, null, colpi.map(c => c.id)], ...dopo];
+      return [[p.nomeAzione(i.azione, i.chi), nome[1]], [`−${p.cifra(primo)}${ultimo === primo ? '' : '/' + p.cifra(ultimo)}`, ASPETTO.colori.male, null, colpi.map(c => c.id)], ...dopo];
     }
     if (['posa', 'riscrive'].includes(i.tipo)) return [nome];   // lo dice già il nome
     return COMUNI.includes(i.azione) && altre.length ? altre : [nome, ...altre];

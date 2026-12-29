@@ -3,7 +3,7 @@ const test = require('node:test'), assert = require('node:assert/strict'), fs = 
 const { ASPETTO, DATI, TESTI, R, Partita, schermata, dentro } = require('./schermata');
 const { MAPPE, mappaDi, caselleChiuse, CASELLA, TOMBE } = require('../grafica/mappe.js'), leggi = f => fs.readFileSync(path.join(__dirname, '../grafica', f), 'utf8');
 const Borgo = new Function('ASPETTO', 'DATI', 'D', 'R', 'TESTI', 'MAPPE', 'mappaDi', 'CASELLA', 'TOMBE', 'Phaser', 'Effetti', leggi('borgo.js') + leggi('quest.js') + '; return Borgo;')(ASPETTO, DATI, R.dati, R, TESTI, MAPPE, mappaDi, CASELLA, TOMBE, { Scene: class {} }, { fai() {} });
-const LINGUE = Object.keys(TESTI), ALTRI = Object.keys(DATI.gilda.personaggi).filter(id => id !== 'juan'), Q = DATI.gilda.quest;
+const { traduci } = require('./carica')(), LINGUE = Object.keys(TESTI), ALTRI = Object.keys(DATI.gilda.personaggi).filter(id => id !== 'juan'), Q = DATI.gilda.quest;
 function progressi({ quest = 0, assunti = [], costruita = true } = {}) {
   const p = R.nuoviProgressi();
   for (const m of [p.completate, p.vinti]) for (const id in m) m[id] = 1;
@@ -88,7 +88,7 @@ test('la moneta: due volte persa, poi tutto o niente ed è vinta, e il prezzo sc
     const scelte = b.detto.filter(d => d.scelte), due = b.lanci.map(l => l === risponde);
     assert.deepEqual(due, [false, false, true], 'qualunque faccia si scelga');
     assert.equal(scelte.length, 3);
-    const t = tutto(b), dove = x => t.indexOf(x.toLocaleString(lingua));
+    const t = tutto(b), dove = x => t.indexOf(traduci(lingua, 'numero', { n: x }));
     const cifre = [DATI.gilda.personaggi.juan.prezzo, ...Q.rilanci, Q.prezzo].map(dove);
     assert.ok(cifre.every(i => i >= 0), cifre.join());
     assert.deepEqual([...cifre].sort((a, c) => a - c), cifre, 'in ordine');
@@ -134,7 +134,7 @@ test('nella gilda Juan è una sagoma senza nome e senza pulsanti, finché non lo
 test('trovato, si vede il prezzo intero e si assume per quello', () => {
   for (const lingua of LINGUE) for (const [largo, alto] of FORMATI) {
     const pr = progressi({ quest: 3, assunti: ALTRI }), S = pagina(pr, 'juan', lingua, largo, alto);
-    assert.match(scritte(S), new RegExp((12690).toLocaleString(lingua).replace('.', '\\.')));
+    assert.ok(scritte(S).includes(traduci(lingua, 'numero', { n: 12690 })));
     assert.match(scritte(S), /Juan/);
   }
 });

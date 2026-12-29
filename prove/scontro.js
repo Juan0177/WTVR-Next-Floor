@@ -165,7 +165,7 @@ test('nel foglio di un nemico ci sono la vita, che cosa farà e tutti i suoi sta
     Object.assign(P.legenda, { larga });
     const largo = F.legenda.foglio[2] - A.bordo * 2 - A.icona, voci = P.legenda.vociDi(u, largo), testo = voci.map(v => v.righe.join(' ')).join(' ');
     assert.equal(voci.length, 2 + Stati.nemico(u, p.vista).length);
-    assert.ok(testo.includes(p.nome(n.id)) && testo.includes(`${u.pv}/${u.pvMax}`) && testo.includes('14247'), testo);
+    assert.ok(testo.includes(p.nome(n.id)) && testo.includes(`${u.pv}/${u.pvMax}`) && testo.includes(p.cifra(14247)), testo);
     for (const v of voci) { assert.ok(ASPETTO.icone.nomi.includes(v.icona), v.nome); for (const r of v.righe) assert.ok(larga(r) <= largo, r); }
     for (const g of P.legenda.impagina(voci, F.legenda.foglio[3] - A.bordo * 2)) assert.ok(g.alto <= F.legenda.foglio[3] - A.bordo * 2, 'una voce non sta nella pagina');
   }
@@ -328,4 +328,29 @@ test('la legenda spiega lo scudo in prima pagina e nel foglio di chi ce l\'ha, e
   }
   const { stato } = scontro({ gilda: true, regione: 'teatro' }), fonti = Stati.fontiScudo(stato);
   assert.ok(fonti.length && fonti.every(([, come]) => !come.includes('grazia')), JSON.stringify(fonti));
+});
+test('nello scontro ogni numero da diecimila in su ha le migliaia separate, e la vita di un nemico sta sulla sua barra', () => {
+  for (const lingua of LINGUE) for (const [l, a] of MISURE) {
+    const { P, p, F, stato } = scontro({ lingua, l, a }), n = stato.nemici[0], A = ASPETTO.legenda, tutto = [], grande = 1234567;
+    P.legenda.larga = larga;
+    for (const u of [n, p.vista.get(n.id)]) Object.assign(u, { pv: grande, pvMax: grande, ferita: 14247, guscio: 0 });
+    for (const e of stato.eroi) for (const u of [e, p.vista.get(e.id)]) Object.assign(u, { pv: 12345, pvMax: 23456, scudo: 34567 });
+    const colpo = { tipo: 'colpo', azione: 'mannaia', bersaglio: 'lui', danno: 45678, colpi: [{ id: 'lui', danno: 45678 }, { id: 'lei', danno: 56789 }] };
+    for (const i of [colpo, { ...colpo, tutti: true }, { ...colpo, perfora: true }, { ...colpo, nascosta: true }, { tipo: 'carica', azione: 'mannaia', bersaglio: 'lui', dannoDopo: 45678 }, { tipo: 'cura', azione: 'mannaia', bersaglio: n.id, cura: 45678 }])
+      tutto.push(...P.righeIntento(i, n, false).map(r => r[0]), ...P.righeBrevi(i, n, false).map(r => r[0]));
+    p.previsioni = { [n.id]: colpo };
+    P.disegnaSquadra();
+    tutto.push(...P.scritte.map(q => q.t), ...[n, stato.eroi[0]].flatMap(u => P.legenda.vociDi(p.vista.get(u.id), F.legenda.foglio[2] - A.bordo * 2 - A.icona)).flatMap(v => v.righe));
+    assert.ok(tutto.length > 20);
+    for (const t of tutto) assert.doesNotMatch(String(t), /\d{5}/, `${lingua} ${l}x${a}: "${t}"`);
+    assert.ok(larga(p.cifra(9999999)) <= 72);
+  }
+});
+test('sulla barra un milione è ben più largo di centomila, ed è centrato', () => {
+  for (const lingua of LINGUE) {
+    const { P } = scontro({ lingua }), misura = vita => { const q = []; P.vitaSuBarra((x, y, t, c) => { if (c === ASPETTO.colori.testo) q.push([x, x + larga(t), t]); }, 0, vita); return { q, da: q[0][0], a: q.at(-1)[1] - 1, t: q.map(x => x[2]).join('') }; };
+    const [cento, uno, tanti] = [100000, 1000000, 99999999].map(misura);
+    assert.equal(cento.t.replace(/\D/, ''), '100000'); assert.ok(uno.a - uno.da >= cento.a - cento.da + 8);
+    for (const m of [cento, uno, tanti]) { assert.ok(Math.abs(m.da + m.a) <= 2 && m.a - m.da <= 74, JSON.stringify(m)); for (let i = 1; i < m.q.length; i++) assert.ok(m.q[i][0] >= m.q[i - 1][1]); }
+  }
 });
