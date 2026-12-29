@@ -1909,8 +1909,8 @@ const DATI = {
     sovratempra: { prezzo: 300, cambio: 1 },
     // Tempra votiva: solo per quel personaggio, una volta sola. ricarica: energia in più per la sua ulti, moltiplicata per la parte di vita che manca adesso a tutta la squadra. Chi è a terra conta per intero
     votiva: { per: 'chierica', prezzo: 300, ricarica: 1 },
-    // Conto in rosso: solo per quel personaggio, una volta sola. Per Il conto la difesa di ogni nemico vale -difesa, qualunque abbia: il danno puro la salta già, e così ne fa altrettanto in più
-    inRosso: { per: 'assassino', prezzo: 1690000, difesa: 0.6 },
+    // Conto in rosso: solo per quel personaggio, una volta sola. Per Il conto la difesa di ogni nemico vale -difesa, qualunque abbia: il danno puro la salta già, e così ne fa altrettanto in più. conta: quante volte vale la vita persa dalla squadra, per caricarlo
+    inRosso: { per: 'assassino', prezzo: 1690000, difesa: 0.6, conta: 2 },
   },
 
   // Effetti dei critici, uno per personaggio: si scelgono gratis dal fabbro, e nel camerino durante la run. Valgono per i colpi di chi lo porta, non per la ulti di John e Jane.
@@ -3013,7 +3013,7 @@ const TESTI = {
       fabbroNota: 'Temper stays with the character, whatever weapon they hold. When {lui} and {lei} strike together with their ultimate, it uses their average.', fabbroAperto: 'The blacksmith is back: temper the party to land more critical hits.',
       sovratempra: 'Overtemper', sovratempraTesto: 'Every 1% of critical chance over 100% becomes +{percento}% critical damage. Buffs and bonuses you get in the tower count too.', sovratempraPrima: 'Max out Temper first',
       votiva: 'Votive Temper', votivaTesto: '{chierica} charges her ultimate faster when the team is hurt: +{percento}% energy for every 1% of health the whole team is missing right now. Fallen allies count in full.',
-      inRosso: 'In the Red', inRossoTesto: 'When {assassino} uses The Bill, for that hit every enemy\'s defense counts as −{percento}%, whatever it was: they all take {percento}% more damage.',
+      inRosso: 'In the Red', inRossoTesto: 'For The Bill, health the team loses counts x{conta}. And when {assassino} uses it, for that hit every enemy\'s defense counts as −{percento}%, whatever it was: they all take {percento}% more damage.',
       perdiBuff: 'Start from floor {piano}?', perdiBuffTesto: 'You lose these saved buffs for good: {elenco}. Gold, essence, gear and skills stay.', perdiBuffSi: 'Start from floor {piano}',
       azzeraTitolo: 'Reset all progress?', azzeraTesto: 'You lose gold, essence, gear, skill tree and saved buffs for good. Names and language stay.', azzeraSi: 'Erase everything',
       nessuno: 'none',
@@ -3899,7 +3899,7 @@ const TESTI = {
       fabbroNota: 'La tempra resta al personaggio, qualunque arma impugni. Quando {lui} e {lei} colpiscono insieme con la ulti, vale la media dei due.', fabbroAperto: 'Il fabbro ha riaperto: tempra il party per fare più critici.',
       sovratempra: 'Sovratempra', sovratempraTesto: 'Ogni 1% di critico oltre il 100% diventa +{percento}% di danno critico. Contano anche i buff e i bonus presi nella torre.', sovratempraPrima: 'Prima porta la Tempra al massimo',
       votiva: 'Tempra votiva', votivaTesto: '{chierica} carica la ulti più in fretta quando la squadra è ferita: +{percento}% energia per ogni 1% di vita che manca in quel momento a tutta la squadra. Chi è a terra conta per intero.',
-      inRosso: 'Conto in rosso', inRossoTesto: 'Quando {assassino} usa Il conto, per quel colpo la difesa di ogni nemico vale −{percento}%, qualunque fosse: tutti subiscono il {percento}% di danni in più.',
+      inRosso: 'Conto in rosso', inRossoTesto: 'Per Il conto, la vita persa dalla squadra vale x{conta}. E quando {assassino} lo usa, per quel colpo la difesa di ogni nemico vale −{percento}%, qualunque fosse: tutti subiscono il {percento}% di danni in più.',
       perdiBuff: 'Partire dal piano {piano}?', perdiBuffTesto: 'Perdi per sempre questi buff salvati: {elenco}. Oro, essenza, gear e skill restano.', perdiBuffSi: 'Parti dal piano {piano}',
       azzeraTitolo: 'Azzerare tutti i progressi?', azzeraTesto: 'Perdi per sempre oro, essenza, gear, skill tree e buff salvati. Nomi e lingua restano.', azzeraSi: 'Cancella tutto',
       nessuno: 'nessuno',
@@ -4407,6 +4407,7 @@ function creaRegole(DATI) {
   }
 
   // Quanto moltiplicano Il conto, dal minimo al massimo, le armi e Conto in rosso
+  const contaConto = eroe => (eroe.inRosso ? D.forgia.inRosso.conta : 1);   // quante volte vale la vita persa
   const forzaConto = eroe => eroe.moltConto * (1 + eroe.inRosso);
   // Il conto: i danni che farebbe a ogni nemico adesso
   const contoDi = (eroe, nodi) => Math.round(Math.min(contoAperto(nodi) ? Infinity : D.ulti.ilConto.tetto, eroe.energia * perPunto(nodi)) * forzaConto(eroe));
@@ -5923,7 +5924,7 @@ function creaRegole(DATI) {
     const prima = b.pv, puro = puroSu(b, danno, extra.reazione), { assorbito, perso, pv } = extra.vero ? { assorbito: 0, perso: puro, pv: Math.max(0, b.pv - puro) } : colpito(s, b, danno, extra.critico || passa, sotto, !!extra.reazione);
     cambia(ev, b, assorbito ? { pv, scudo: b.scudo - assorbito } : { pv }, 'danno', { valore: perso, assorbito, ...extra });
     if (b.lato === 'nemici') lega(s, ev, b, prima - b.pv);
-    if (b.lato === 'eroi' && parante(s)) cambiaEnergiaPropria(s, ev, parante(s), Math.round((prima - b.pv) / b.pvMax * 100), true);
+    if (b.lato === 'eroi' && parante(s)) cambiaEnergiaPropria(s, ev, parante(s), Math.round((prima - b.pv) / b.pvMax * 100) * contaConto(parante(s)), true);
     if (assorbito && b.lato === 'nemici' && !b.scudo && b.pv > 0) scudoCeduto(s, ev, b);
     if (b.pv > 0) return controllaFase(s, b, ev);
     if (b.lato === 'nemici' && b.barra < barreDi(b) && !(s.schiera && gruppo(s).barra)) return D.nemici[b.tipo].trono ? siSiede(s, ev, b) : barraDopo(s, ev, b, 'nuovaBarra');
@@ -7814,7 +7815,7 @@ function creaRegole(DATI) {
   function valoriUlti(s, id) {
     const k = conNodi(s, id);
     if (k.difesa) return { colpi: k.difesa, percento: Math.round((1 - k.parte) * 100), danno: coppia(s).reduce((t, e) => t + Math.round(dannoInsieme(s, e)), 0) };
-    if (k.conto) return { danno: dannoConto(s), minimo: minimoConto(s), tetto: Math.round(k.tetto * forzaConto(unita(s, k.di))), perPunto: Math.round(perPunto(s.nodi) * forzaConto(unita(s, k.di)) * 10) / 10 };
+    if (k.conto) return { danno: dannoConto(s), minimo: minimoConto(s), tetto: Math.round(k.tetto * forzaConto(unita(s, k.di))), perPunto: Math.round(perPunto(s.nodi) * forzaConto(unita(s, k.di)) * contaConto(unita(s, k.di)) * 10) / 10 };
     if (k.unisce) return { turni: k.unisce, percento: Math.round(k.somma * 100), colpi: k.attira, compagno: s.guida };
     if (k.massimo) return { danno: Math.round(dannoSkill(s, unita(s, k.di), id)), energia: k.energia, massimo: k.massimo, mira: k.mira, percentoImpeto: Math.round(k.impeto * k.spinta * 100), percentoSpinta: Math.round(k.spinta * 100) };
     if (k.raffica) return { colpi: k.raffica, danno: Math.round(dannoFuoriTurno(s, unita(s, k.di), k.moltRaffica)) };
@@ -8084,7 +8085,7 @@ function creaRegole(DATI) {
     return true;
   }
   const bloccoVotiva = p => bloccoSuo(p, 'votiva'), votiva = p => compraSuo(p, 'votiva'), bloccoInRosso = p => bloccoSuo(p, 'inRosso'), inRosso = p => compraSuo(p, 'inRosso');
-  const valoriInRosso = () => ({ prezzo: D.forgia.inRosso.prezzo, percento: Math.round(D.forgia.inRosso.difesa * 100) });
+  const valoriInRosso = () => ({ prezzo: D.forgia.inRosso.prezzo, percento: Math.round(D.forgia.inRosso.difesa * 100), conta: D.forgia.inRosso.conta });
   // Per l'interfaccia: quelli di quel personaggio, con il nome che hanno nei testi
   const temprePersonali = eroe => [{ id: 'votiva', blocco: bloccoVotiva, compra: votiva, valori: valoriVotiva }, { id: 'inRosso', blocco: bloccoInRosso, compra: inRosso, valori: valoriInRosso }].filter(({ id }) => D.forgia[id].per === eroe);
   const valoriVotiva = () => ({ prezzo: D.forgia.votiva.prezzo, percento: D.forgia.votiva.ricarica });

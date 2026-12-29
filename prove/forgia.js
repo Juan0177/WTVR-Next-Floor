@@ -280,13 +280,29 @@ test('conto in rosso: Il conto fa il 60% in più a ogni nemico, qualunque difesa
   assert.equal(inRosso.difesa, 0.6);
 });
 
-test('conto in rosso: non cambia quanta vita bisogna perdere per lanciarlo, con ogni arma', () => {
+test('conto in rosso: la carica per lanciarlo resta quella, con ogni arma', () => {
   const { conto, minimo } = DATI.ulti.ilConto, serve = minimo / conto;
   for (let l = 1; l <= DATI.gear.stiletti.livelli.length; l++) {
     const p = conElio(true, { stiletti: l });
     assert.equal(salda(p, serve - 1).blocco, 'conto', `livello ${l}`);
     assert.equal(salda(p, serve).blocco, null, `livello ${l}`);
   }
+});
+
+test('conto in rosso: la vita persa conta il doppio, e la descrizione lo dice', () => {
+  const conta = (preso, nodi = []) => {
+    const s = R.iniziaRun(Object.assign(conElio(preso), { nodi }), 5, false, 'castello'), elio = R.unita(s, 'assassino'), ev = [];
+    for (const [id, parte] of [['lui', 0.25], ['assassino', 0.1]]) { const e = R.unita(s, id); Object.assign(e, { pvMax: 1000, pv: 1000, scudo: 0 }); R.ferisci(s, e, 1000 * parte, ev, { vero: true }); }
+    const presa = elio.energia;
+    for (let i = 0; i < 40; i++) { const e = R.unita(s, 'lui'); e.pv = 1000; R.ferisci(s, e, 500, ev, { vero: true }); }
+    return { presa, piena: elio.energia, massima: elio.energiaMassima, perPunto: R.valoriUlti(s, 'ilConto').perPunto };
+  };
+  const senza = conta(false), con = conta(true), aperto = conta(true, ['contoAperto']);
+  assert.equal(inRosso.conta, 2);
+  assert.deepEqual([senza.presa, con.presa], [35, 35 * inRosso.conta]);
+  assert.equal(con.perPunto, senza.perPunto * inRosso.conta * (1 + inRosso.difesa));
+  assert.deepEqual([con.piena, con.massima], [senza.massima, senza.massima], 'il massimo resta quello');
+  assert.equal(aperto.piena, 70 + 40 * 50 * inRosso.conta, 'con Conto aperto non si ferma');
 });
 
 test('conto in rosso: vale solo per Il conto, e la difesa degli altri colpi resta quella', () => {
