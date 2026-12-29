@@ -646,7 +646,7 @@ for (const [nome, s] of Object.entries(GENTE)) salva(`passo-${nome}`, foglioPass
 for (const [id, { passi }] of Object.entries(ASPETTO.gear)) for (const [pezzo, fogli] of Object.entries(passi)) fogli.forEach((foglio, livello) => {
   const nome = path.basename(ASPETTO.borgo.passi[id], '.png').slice(6), base = GENTE[nome], v = VESTITI[nome][pezzo][livello], cotta = v.veste && { veste: v.veste, ombra: v.vesteOmbra };
   salva(foglio.replace(/^segnaposto\/|\.png$/g, ''), foglioPassi({ ...base, ...cotta, spalla: v.spalla, petto: v.petto, gemma: v.gemma || v.grata || v.orologio?.[0] || v.medaglia?.[0], vera: v.vera, risacca: v.risacca, balza: v.balza, stola: v.stola,
-    ...(v.grembiule && { grembiule: v.grembiule[0] }), ...(v.cinta && { cinta: v.cinta }), ...(v.velo && { velo: v.velo }), ...(v.gonna && { gambe: v.gonna }), ...(v.pelle && { pelle: v.pelle }),
+    ...(v.grembiule && { grembiule: v.grembiule[0] }), ...(v.cinta && { cinta: v.cinta }), ...(v.velo && { velo: v.velo }), ...(v.crisantemo && { fiore: v.crisantemo[0] }), ...(v.gonna && { gambe: v.gonna }), ...(v.pelle && { pelle: v.pelle }),
     mantello: v.manto && [v.manto, v.mantoOmbra, v.bordoManto, v.mantoLungo || 1], ...(!v.manto && v.bordoManto && { mantello: [base.ombra, base.gambe, v.bordoManto, 1] }) }));
 });
 

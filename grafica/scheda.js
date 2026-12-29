@@ -135,16 +135,24 @@ Object.assign(Schermate.prototype, {
     });
   },
   conSegno(n) { return (n < 0 ? '−' : '+') + this.partita.cifra(Math.abs(n)); },
-  // Che cosa cambia mettendosi quel pezzo, con tutto il resto addosso: una riga verde per ciò che sale e una rossa per ciò che scende
+  // Che cosa cambia mettendosi quel pezzo, con tutto il resto addosso: una riga verde per ciò che sale e una rossa per ciò che scende.
+  // Ciò che si guadagna o si perde per una ulti ha una riga sua (ulti: true): non è un numero che sale, è un'altra ulti
   confrontoGear(id, g) {
-    const pr = this.partita.progressi, dopo = structuredClone(pr);
+    const pr = this.partita.progressi, dopo = structuredClone(pr), suo = pr.equip[id][D.gear[g].slot], { bene, male, tenue } = ASPETTO.colori;
     R.equipaggia(dopo, g);
     const [a, b] = [pr, dopo].map(x => this.statisticheDi(x, id));
     const voci = [], cambia = k => Math.round((b[k] - a[k]) * 100) / 100;
     for (const k of ['vita', 'attacco', 'velocita', 'critico', 'dannoCritico']) voci.push([cambia(k), n => `${this.s(k)} ${this.conSegno(n)}${k === 'critico' ? '%' : ''}`]);
-    for (const k of this.altriEffetti(a)) voci.push([cambia(k), n => this.partita.t(`effettiGear.${k}`, { valore: Math.abs(n) }).replace(/^\+/, n < 0 ? '−' : '+')]);
-    return [[1, 'bene'], [-1, 'male']].map(([verso, colore]) => ({ testo: voci.filter(([n]) => n * verso > 0).map(([n, scrive]) => scrive(n)).join(', '), colore: ASPETTO.colori[colore] })).filter(q => q.testo);
+    for (const k of this.altriEffetti(a)) voci.push([cambia(k), () => this.cambioGear(k, a[k], b[k])]);
+    const numeri = (verso, colore) => ({ testo: voci.filter(([n]) => n * verso > 0).map(([n, scrive]) => scrive(n)).join(', '), colore }), ulti = (testo, colore) => ({ testo: this.maiuscola(testo), colore, ulti: true });
+    return [numeri(1, bene), ...(suo === g ? [] : [ulti(this.effettoUlti(g), this.ultiNonPortata(g) ? tenue : bene)]), numeri(-1, male), ...(suo === g ? [] : [ulti(this.effettoUlti(suo, { perso: true }), male)])].filter(q => q.testo);
   },
+  // Quanto cambia uno di quegli effetti: "+3 energia", "−3 energia". Quelli che moltiplicano dicono da quanto a quanto: "Il conto x1 → x1.25"
+  cambioGear(k, da, a) {
+    const due = n => Math.round(n * 100) / 100, n = due(a - da);
+    return k.startsWith('molt') ? `${this.effettoGear(k, due(da))} → x${due(a)}` : this.partita.t(`effettiGear.${k}`, { valore: Math.abs(n) }).replace(/^\+/, n < 0 ? '−' : '+');
+  },
+  maiuscola(testo) { return testo.replace(/^./, l => l.toUpperCase()); },
   // Ciò che il gear dà oltre ai numeri in cima alla scheda: energia, scudo, cure...
   altriEffetti(statistiche) { return Object.keys(statistiche).filter(k => !['vita', 'attacco', 'velocita', 'critico', 'critDanno', 'dannoCritico'].includes(k)); },
   schedaStatistiche(f, id, pr = this.partita.progressi) {
@@ -164,7 +172,8 @@ Object.assign(Schermate.prototype, {
     f.colonne(righe, 168);
     const tutte = R.statistiche(pr, id);
     const testi = this.altriEffetti(tutte).filter(k => tutte[k] !== (k.startsWith('molt') ? 1 : 0)).map(k => this.effettoGear(k, tutte[k]));
-    if (testi.length) { f.y += 2; f.paragrafo(testi.join(', ').replace(/^./, l => l.toUpperCase()) + '.', C.bene); }
+    testi.push(...Object.values(pr.equip[id]).filter(g => R.possiede(pr, g) && R.serveAdesso(pr, g)).map(g => this.effettoUlti(g)).filter(Boolean));   // solo quelli della ulti che porta
+    if (testi.length) { f.y += 2; f.paragrafo(this.maiuscola(testi.join(', ')) + '.', C.bene); }
     f.y += 4;
   },
 
@@ -179,17 +188,19 @@ Object.assign(Schermate.prototype, {
     this.sezione(f, this.s('gear'));
     f.carte(Object.entries(addosso).map(([slot, g]) => {
       const altri = suoi(slot).length - 1, aperto = altri > 0 && this.slotAperto === slot;
-      return { titolo: nome(g), quadro: quadro(g, true), righe: [{ testo: p.t('slot.' + slot), colore: C.oro }, this.effetti(g, pr.gear[g])], scelta: aperto,
+      return { titolo: nome(g), quadro: quadro(g, true), righe: [{ testo: p.t('slot.' + slot), colore: C.oro }, ...this.righeGear(g)], scelta: aperto,
         stato: aperto ? this.s('chiudi') : altri > 0 ? this.s('cambia', { altri }) : '', azione: altri > 0 && (() => this.apriSlot(aperto ? false : slot)) };
     }), 200);
     const slot = this.slotAperto, altri = addosso[slot] ? suoi(slot).filter(g => g !== addosso[slot]) : [];
     if (altri.length) {
       f.y += 4;
       f.paragrafo(this.s('scegli', { slot: p.t('slot.' + slot) }), C.testo);
-      f.carte(altri.map(g => ({ titolo: nome(g), quadro: quadro(g), righe: [this.effetti(g, pr.gear[g]), ...this.confrontoGear(id, g)], azione: () => { if (R.equipaggia(pr, g)) { Effetti.fai('buff'); p.salva(); this.rifai(); } } })), 200);
+      f.carte(altri.map(g => ({ titolo: nome(g), quadro: quadro(g), righe: [...this.righeGear(g), ...this.confrontoGear(id, g)], azione: () => { if (R.equipaggia(pr, g)) { Effetti.fai('buff'); p.salva(); this.rifai(); } } })), 200);
     }
     f.y += 4;
   },
+  // Che cosa fa un pezzo, e se adesso alla sua ulti non serve perché
+  righeGear(g) { return [this.effetti(g, this.partita.progressi.gear[g]), this.ultiNonPortata(g)].filter(Boolean); },
   // L'elenco si apre sotto: se non ci sta, la pagina scorre fino a ciò che indossa
   apriSlot(slot) {
     this.slotAperto = slot;
@@ -269,6 +280,11 @@ Object.assign(Schermate.prototype, {
     const apri = () => { this.ultiVista = u; this.rifai(); };
     f.tocchi.push({ x, y, l, a: alta, azione: apri, primo: vista, sopra: apri, conferma: conferma || (() => Effetti.fai('no')) });   // con il controller basta passarci sopra per leggerla
   },
+  // I pezzi che ha e che rinforzano quella ulti, addosso o no. Quella che si sblocca lanciandone un'altra sta con lei
+  rinforzi(pr, u) {
+    const { di, con } = D.ulti[u], suoi = g => { const { ulti, inDue, per } = D.gear[g]; return con ? inDue && [di, con].includes(per) : ulti && (D.ulti[ulti].torna ?? ulti) === u; };
+    return Object.keys(D.gear).filter(g => suoi(g) && R.possiede(pr, g)).map(g => ({ g, addosso: pr.equip[D.gear[g].per]?.[D.gear[g].slot] === g }));
+  },
   dettaglioUlti(c, id, pr, { u, sua, con, chiusa, scelta, nodo }, { x, y, l, a }) {
     const { partita: p } = this, C = ASPETTO.colori, { tasto, palco: [minimo, massimo] } = ASPETTO.scheda.dettaglio, righe = [], ulti = p.nomeMossa(u), basso = l > a;
     const scrivi = (frase, colore) => {        // con le parole da spiegare sottolineate
@@ -288,6 +304,8 @@ Object.assign(Schermate.prototype, {
       const prova = con ? R.runInDue(pr, u) : R.runDiProva(dopo, id);
       scrivi(p.descrivi(prova, 'ulti', u, R.valoriUlti(prova, u)), C.testo);
     }
+    const rinforzi = this.rinforzi(pr, u);
+    if (rinforzi.length) { righe.push(null); scrivi(this.s('rinforzata', { pezzi: rinforzi.map(({ g, addosso }) => addosso ? this.s('pezzoAddosso', { pezzo: p.t('gear.' + g) }) : p.t('gear.' + g)).join(', ') }), rinforzi.some(r => r.addosso) ? C.bene : C.tenue); }
     if (con) { righe.push(null); scrivi(this.s('inDueTesto'), C.tenue); }
     const alte = r => r.reduce((t, q) => t + (q ? 14 : 6), 0), note = scelta ? c.aCapo(this.s('scegliUlti'), l) : [], nome = c.aCapo(ulti, l - 20), { icona } = ASPETTO.mosse[u];
     // Di lato, se c'è posto, l'icona è grande in un riquadro suo; altrimenti sta accanto al nome

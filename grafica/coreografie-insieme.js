@@ -235,8 +235,8 @@ Object.assign(ULTI, {
   /* Danza di lame: Livia da una parte ed Elio dall'altra, si passano davanti a ogni colpo, sempre più in fretta. Alla fine si girano le spalle, e solo allora si aprono i tagli */
   danzaDiLame: {
     fondale: G => FONDALI.diviso(G, [0x241c44, 0x32285c, 0x3e3272, 0x140f28, 0xb09aff], [0x10203a, 0x182e52, 0x203a66, 0x0a1426, 0x9fd8ff]),
-    async scena({ G, S, tutti: [livia, elio], bersagli }) {
-      const colpi = D.ulti.danzaDiLame.colpi, segni = [], m = centro(bersagli);
+    async scena({ G, S, tutti: [livia, elio], bersagli, k: { colpi } }) {
+      const segni = [], m = centro(bersagli);
       for (let i = 0; i < colpi; i++) {
         const b = bersagli[i % bersagli.length], chi = i % 2 ? elio : livia, tinta = i % 2 ? C.ghiaccio : C.viola, lato = (i >> 1) % 2 ? 1 : -1, x = G.dentro(b.x + lato * (i % 2 ? -1 : 1) * (b.a.fianco + 26)), ms = Math.max(38, 88 - i * 6), gradi = [32, -36, 68, -12, 8, -62, 50, -28, 78, -4][i % 10];
         chi.volta(x > b.x); chi.anima('attacco');

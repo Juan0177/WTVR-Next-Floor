@@ -41,7 +41,7 @@ test('si apre finito il Giardino d\'inverno, con livello 35 e gear di livello 9'
   assert.equal(DATI.generali.livelli.costi.length + 1, Z.livelloMassimo); assert.equal(DATI.generali.livelli.soglie.length + 1, Z.livelloMassimo);
   assert.equal(DATI.generali.livelliSkill.costi.length + 1, R.massimoSkill(Z.livelloMassimo));
   for (const [id, g] of Object.entries({ ...DATI.gear, ...G.gear })) if (g.iniziale) assert.equal(g.livelli[8].dopo, 'giardino', id);
-  assert.deepEqual(R.uniciDi('pozzo').map(id => DATI.gear[id].per).sort(), ['assassino', 'chierica', 'fuochista', 'gladiatrice', 'lei', 'lui', 'pietra']);
+  assert.deepEqual(R.uniciDi('pozzo').map(id => DATI.gear[id].per).sort(), ['assassino', 'chierica', 'fuochista', 'gladiatrice', 'lei', 'lui', 'pietra', 'prefica']);
 });
 test('una moneta a round: punti, cure o energia, e il debito passa all\'altra squadra', () => {
   const { s } = nuova(2);

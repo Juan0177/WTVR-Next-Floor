@@ -791,7 +791,8 @@ class Partita {
     this.dico(() => ev.id && suUno ? this.t('ui.azioneSu', { chi: this.nome(ev.id), mossa: this.nomeMossa(ev.ulti), bersagli: this.elenco(ev.bersagli) }) : suUno ? this.t('ui.ulti', { mossa: this.nomeMossa(ev.ulti), bersagli: this.elenco(ev.bersagli) })
       : con ? this.t('ui.ultiInDue', { uno: this.nome(ev.id), due: this.nome(con), mossa: this.nomeMossa(ev.ulti) }) : ev.id ? this.t('ui.azione', { chi: this.nome(ev.id), mossa: this.nomeMossa(ev.ulti) }) : this.t('ui.ultiInsieme', { mossa: this.nomeMossa(ev.ulti) }));
     this.colpo = { ...(suUno && { luce: 'ulti', forte: true }), ...ASPETTO.mosse[ev.ulti] };
-    if (D.ulti[ev.ulti].bersaglio !== 'coppia') this.mancano = D.ulti[ev.ulti].colpi || ev.bersagli.length * (con && D.ulti[ev.ulti].molt ? 2 : 1);
+    const k = R.comeUlti(this.stato, ev.ulti);   // con il gear: può dare altri colpi
+    if (k.bersaglio !== 'coppia') this.mancano = k.colpi || ev.bersagli.length * (con && k.molt ? 2 : 1);
     return this.stanza.ulti(ev.ulti, chi.map(id => this.attore(id)), chi, ev.bersagli.map(b => this.attore(b)), mossa.toUpperCase(), this.colpo);
   }
   ev_danno(ev) {
@@ -816,10 +817,10 @@ class Partita {
   get fretta() { return this.mancano > 0 ? 0.35 : 1; }   // una ulti contro tutti arriva quasi nello stesso momento
   // Promessa da bambini: la guida ha addosso anche la forza dell'altro, e dal suo turno dopo c'è una ulti nuova
   ev_unione(ev) {
-    const a = this.attore(ev.id);
+    const a = this.attore(ev.id), k = R.comeUlti(this.stato, 'promessa');
     this.stanza.promessa(a);
-    this.pannello.numero(a, `+${Math.round(D.ulti.promessa.somma * 100)}%`, ASPETTO.colori.oro);
-    this.dico(() => this.t('grafica.promessa.unione', { chi: this.nome(ev.id), altro: this.nome(ev.con), turni: D.ulti.promessa.unisce }));
+    this.pannello.numero(a, `+${Math.round(k.somma * 100)}%`, ASPETTO.colori.oro);
+    this.dico(() => this.t('grafica.promessa.unione', { chi: this.nome(ev.id), altro: this.nome(ev.con), turni: k.unisce }));
     this.pannello.disegna();
     return this.stanza.pausa(D.tempi.azione);
   }

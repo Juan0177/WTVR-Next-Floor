@@ -17,7 +17,7 @@ TESTI.en.grafica = {
   scheda: { parti: { gear: 'Stats & gear', statistiche: 'Stats', abilita: 'Abilities', ulti: 'Ultimates', membri: 'Members', insieme: 'Combos' }, altre: 'Traits and synergies', scegliQuesta: 'Choose this one', bloccata: 'Locked', alNodo: 'Go to the skill tree', nelNodo: 'Opens in the skill tree, {tab} tab, for {costo} essence.', primaZona: 'First finish {regione}.', primaNodo: 'It needs the node {nodo}.', primaEssenza: 'You have {essenza} essence.', nodoPronto: 'You can open it now.', energia: '{energia} energy', corti: { attacco: 'Atk', dannoCritico: 'Cr. dmg' },
             statistiche: 'Stats', gear: 'Gear', daDove: 'in green: gear, skill tree, temper', vita: 'Health', attacco: 'Attack', velocita: 'Speed', critico: 'Crit rate', dannoCritico: 'Crit dmg', effetto: 'Crit effect',
             cambia: 'Change ({altri} more)', chiudi: 'Close', scegli: '{slot}: choose what to wear.', base: 'Basic attack, points +{guadagno}', skill: 'Skill, points −{costo}', ulti: 'Ultimate, {energia} energy', insieme: 'Ultimate together, {energia} energy', tratto: 'Hidden trait',
-            ultiSezione: 'Ultimate', scegliUlti: 'Pick the one for the next run. Switching is free.', ultiSua: 'Chosen', ultiChiusa: '{ulti}: finish {regione} to unlock this ultimate.',
+            ultiSezione: 'Ultimate', scegliUlti: 'Pick the one for the next run. Switching is free.', ultiSua: 'Chosen', rinforzata: 'Gear that boosts it: {pezzi}.', pezzoAddosso: '{pezzo} (equipped)', ultiChiusa: '{ulti}: finish {regione} to unlock this ultimate.',
             inDueSezione: 'Paired ultimates', inDueTesto: 'With both on the field and both ultimates charged, they can go together. Each pays the cost of their own.', inDueCon: 'With {chi}', inDueChiusa: '{ulti}, with {chi}: finish {regione} to unlock it.' },
   // Il negozio
   bottega: { arma: 'Weapons', armatura: 'Armor', livello: 'Lv. {livello}/{massimo}', massimo: 'Max', sale: 'Level {livello} → {nuovo}', nuovo: 'New', sconto: 'Discount: {percento}%', conLivello: 'With level {livello}:', alPosto: 'Instead of: {pezzo}', indossa: 'Equip',
@@ -40,7 +40,7 @@ TESTI.en.grafica = {
       osservatorio: 'Each shield must fall to a single move.', teatro: 'Greasepaint drains health every turn. Poses strike back.', tribunale: 'Each round a law forbids one kind of move.', giardino: 'Two halves, two teams: pick who fights where.', pozzo: 'Two halves, one coin a round: the other team pays.', casa: 'Everyone is equally strong here. No Auto, no luck: one side a round.', ondate: 'Triple or nothing: stronger waves, no buffs. If you fall, you lose the loot.',
     },
     regoleTitolo: 'How it works', chiudi: 'Close', piano: 'Floor {piano}', buff: 'Buffs: {numero}', senzaBuff: 'No buffs',
-    drop: 'Boss drops', dropNessuno: 'None found yet.', dropManca: '1 still to find.', dropMancano: '{numero} still to find.', dropTutti: 'You have them all: now the boss leaves {oro} gold.',
+    drop: 'Boss drops', dropNessuno: 'None found yet.', dropManca: '1 still to find.', dropMancano: '{numero} still to find.', dropTutti: 'Now it leaves {oro} gold.',
     primaOndata: 'First wave', rilancia: 'Then x{ondate} every wave, x{miniboss} with a miniboss.', squadra: 'Party', ulti: 'Ultimate: {ulti}', cambia: 'Change', vedi: 'See the saved run', salvata: 'Saved run',
   },
   // Lo scontro. suChi: chi colpisce una mossa, sul suo pulsante; ancora: che cosa succede scegliendola di nuovo; foglio: tutto su uno solo
@@ -525,7 +525,7 @@ TESTI.it.grafica = {
   scheda: { parti: { gear: 'Stat e gear', statistiche: 'Statistiche', abilita: 'Abilità', ulti: 'Ulti', membri: 'Membri', insieme: 'Combinazioni' }, altre: 'Tratti e sinergie', scegliQuesta: 'Scegli questa', bloccata: 'Bloccata', alNodo: 'Vai allo skill tree', nelNodo: 'Si apre nello skill tree, tab {tab}, con {costo} essenza.', primaZona: 'Prima finisci {regione}.', primaNodo: 'Serve il nodo {nodo}.', primaEssenza: 'Hai {essenza} essenza.', nodoPronto: 'Puoi aprirla adesso.', energia: '{energia} energia', corti: { attacco: 'Att.', dannoCritico: 'Dan. crit' },
             statistiche: 'Statistiche', gear: 'Gear', daDove: 'in verde: gear, skill tree, tempra', vita: 'Vita', attacco: 'Attacco', velocita: 'Velocità', critico: 'Critico', dannoCritico: 'Danno crit', effetto: 'Effetto crit',
             cambia: 'Cambia (altri: {altri})', chiudi: 'Chiudi', scegli: '{slot}: scegli cosa indossare.', base: 'Attacco base, punti +{guadagno}', skill: 'Abilità, punti −{costo}', ulti: 'Ulti, {energia} energia', insieme: 'Ulti insieme, {energia} energia', tratto: 'Tratto nascosto',
-            ultiSezione: 'Ulti', scegliUlti: 'Scegli quella per la prossima run. Cambiarla non costa niente.', ultiSua: 'Scelta', ultiChiusa: '{ulti}: finisci {regione} per sbloccare questa ulti.',
+            ultiSezione: 'Ulti', scegliUlti: 'Scegli quella per la prossima run. Cambiarla non costa niente.', ultiSua: 'Scelta', rinforzata: 'Gear che la rinforza: {pezzi}.', pezzoAddosso: '{pezzo} (addosso)', ultiChiusa: '{ulti}: finisci {regione} per sbloccare questa ulti.',
             inDueSezione: 'Ulti in coppia', inDueTesto: 'Con tutti e due in campo e tutte e due le ulti cariche, possono partire insieme. Ognuno paga il costo della sua.', inDueCon: 'Con {chi}', inDueChiusa: '{ulti}, con {chi}: finisci {regione} per sbloccarla.' },
   bottega: { arma: 'Armi', armatura: 'Armature', livello: 'Liv. {livello}/{massimo}', massimo: 'Max', sale: 'Livello {livello} → {nuovo}', nuovo: 'Nuovo', sconto: 'Sconto: {percento}%', conLivello: 'Con il livello {livello}:', alPosto: 'Al posto di: {pezzo}', indossa: 'Indossa',
              unici: 'Pezzi unici dei boss', nonTrovato: 'Non trovato', uniciDa: 'Non è in vendita. Può lasciarlo: {capo} ({regione}).', uniciTutti: 'Li hai trovati tutti.' },
@@ -545,7 +545,7 @@ TESTI.it.grafica = {
       osservatorio: 'Ogni scudo va tolto con una mossa sola.', teatro: 'Il cerone toglie vita a ogni turno. Le pose contrattaccano.', tribunale: 'A ogni round una legge vieta un tipo di mossa.', giardino: 'Due metà, due squadre: scegli chi va dove.', pozzo: 'Due metà, una moneta a round: paga l\'altra squadra.', casa: 'Qui siete tutti forti uguale. Niente Auto e niente fortuna: un lato a round.', ondate: 'Triplica o niente: ondate più forti, senza buff. Chi cade perde il bottino.',
     },
     regoleTitolo: 'Come funziona', chiudi: 'Chiudi', piano: 'Piano {piano}', buff: 'Con {numero} buff', senzaBuff: 'Senza buff',
-    drop: 'Drop del boss', dropNessuno: 'Ancora nessuno.', dropManca: 'Ne manca 1.', dropMancano: 'Ne mancano {numero}.', dropTutti: 'Li hai tutti: ora il boss lascia {oro} oro.',
+    drop: 'Drop del boss', dropNessuno: 'Ancora nessuno.', dropManca: 'Ne manca 1.', dropMancano: 'Ne mancano {numero}.', dropTutti: 'Ora lascia {oro} oro.',
     primaOndata: 'Prima ondata', rilancia: 'Poi x{ondate} a ogni ondata, x{miniboss} con un miniboss.', squadra: 'Squadra', ulti: 'Ulti: {ulti}', cambia: 'Cambia', vedi: 'Vedi la run salvata', salvata: 'Run salvata',
   },
   scontro: {

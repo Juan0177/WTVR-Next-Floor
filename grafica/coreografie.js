@@ -1,7 +1,7 @@
 /* COREOGRAFIE: la scena di ogni ulti, montata con i pezzi di regia.js. Quelle delle altre mosse sono in mosse.js.
    FONDALI: che cosa si vede al posto della stanza. ULTI: una voce per id di DATI. Chi non ce l'ha usa "comune", con luce e segno presi da ASPETTO.mosse:
    una ulti nuova quindi funziona anche senza una voce qui.
-   Ogni funzione riceve { G: la regia, S: la stanza, chi, tutti: chi la lancia, uno o due, b: il primo bersaglio, bersagli, m: la voce di ASPETTO.mosse }
+   Ogni funzione riceve { G: la regia, S: la stanza, chi, tutti: chi la lancia, uno o due, b: il primo bersaglio, bersagli, m: la voce di ASPETTO.mosse, k: i numeri della ulti con il gear addosso }
    e finisce nell'istante in cui il colpo arriva: i numeri dei danni partono da lì. */
 const C = ASPETTO.regia.colori;
 const medio = lista => lista.reduce((t, v) => t + v, 0) / lista.length;
@@ -302,11 +302,11 @@ const ULTI = {
       await G.pausa(120);
     },
   },
-  /* Tocca a me: un riflettore su Livia, quattro colpi nel vuoto, e quattro lame che restano sospese sopra di lei: una per ogni volta che entrerà */
+  /* Tocca a me: un riflettore su Livia, un colpo nel vuoto e una lama che resta sospesa sopra di lei per ogni volta che entrerà */
   toccaAMe: {
     fondale: (G, { chi }) => FONDALI.riflettore(G, [0x1e1238, 0x4a2e78, 0x120a24, 0xb09aff], chi.x, chi.y),
-    async scena({ G, S, chi }) {
-      const p = chi.petto, quante = D.ulti.toccaAMe.raffica, posto = i => { const a = (-150 + 120 * (quante > 1 ? i / (quante - 1) : 0.5)) * Math.PI / 180; return [chi.x + Math.cos(a) * 58, p.y + Math.sin(a) * 58, a]; };
+    async scena({ G, S, chi, k: { raffica: quante } }) {
+      const p = chi.petto, posto = i => { const a = (-150 + 120 * (quante > 1 ? i / (quante - 1) : 0.5)) * Math.PI / 180; return [chi.x + Math.cos(a) * 58, p.y + Math.sin(a) * 58, a]; };
       const lame = { n: 0, via: 0 };
       G.metti('davanti', 1300, (g, k, ms) => {
         for (let i = 0; i < lame.n; i++) {

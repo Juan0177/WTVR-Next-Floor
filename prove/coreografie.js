@@ -44,7 +44,7 @@ function stanza({ fermi = false, nemici = 3, formato = ASPETTO.formati.orizzonta
   return { S, eroi, contro, gioca };
 }
 const bersagliDi = (id, eroi, contro) => ({ nemico: contro.slice(0, 1), tutti: contro, party: Object.values(eroi), coppia: [eroi.lui, eroi.lei], guida: [eroi.lui], se: [eroi[DATI.ulti[id].di]] })[DATI.ulti[id].bersaglio];
-const tavola = (id, { S, eroi, contro }) => { const { di, con } = DATI.ulti[id], tutti = di ? [di, con].filter(Boolean).map(x => eroi[x]) : [eroi.lui, eroi.lei], bersagli = bersagliDi(id, eroi, contro); return { G: S.regia, S, chi: tutti[0], tutti, b: bersagli[0], bersagli, m: { luce: 'calda', ...ASPETTO.mosse[id] } }; };
+const tavola = (id, { S, eroi, contro }, numeri = id => DATI.ulti[id]) => { const { di, con } = DATI.ulti[id], tutti = di ? [di, con].filter(Boolean).map(x => eroi[x]) : [eroi.lui, eroi.lei], bersagli = bersagliDi(id, eroi, contro); return { G: S.regia, S, chi: tutti[0], tutti, b: bersagli[0], bersagli, m: { luce: 'calda', ...ASPETTO.mosse[id] }, k: numeri(id) }; };
 
 test('ogni ulti ha una scena sua, e chi la lancia ha i suoi colori nella presentazione', () => {
   for (const id of Object.keys(DATI.ulti)) assert.ok(ULTI[id], id);
@@ -71,6 +71,21 @@ for (const formato of ['orizzontale', 'verticale']) for (const nemici of [1, 4])
     for (const suono of suoni) assert.ok(RUMORI[suono], suono);
     assert.ok(t.tutti.every(a => a.x > t.G.vista.x && a.x < t.G.vista.destra), 'nessuno finisce fuori dallo schermo');
   });
+// Il gear dà altri colpi, lame o Tuoni: la scena ne mostra di più, e non dura troppo
+const PIU = Object.values({ ...STORIA.gear, ...STORIA.gilda.gear }).filter(g => ['colpi', 'attira', 'raffica', 'tuoni', 'vigila'].some(k => g.piu?.[k]));
+for (const { ulti, piu } of PIU) test(`${ulti}: con il suo gear la scena finisce in tempo e segue i numeri veri`, async () => {
+  const [voce] = Object.keys(piu).filter(k => ['colpi', 'attira', 'raffica', 'tuoni', 'vigila'].includes(k)), letti = [];
+  for (const inPiu of [0, piu[voce]]) for (const nemici of [1, 4]) {
+    const s = stanza({ nemici }), k = { ...DATI.ulti[ulti], [voce]: DATI.ulti[ulti][voce] + inPiu }, t = tavola(ulti, s, () => new Proxy(k, { get: (o, v) => { letti.push(v); return o[v]; } }));
+    s.S.regia.apri(ULTI[ulti].fondale(t.G, t));
+    const durata = await s.gioca(ULTI[ulti].scena(t));
+    assert.ok(durata < 2200, `dura ${durata} ms`);
+  }
+  assert.ok(letti.includes(voce));
+});
+test('le scene non leggono i numeri da DATI: con il gear sarebbero sbagliati', () => {
+  for (const f of ['coreografie', 'coreografie-gilda', 'coreografie-alternative', 'coreografie-insieme', 'mosse', 'partita']) for (const [, voce] of leggi(f + '.js').matchAll(/D\.ulti(?:\.\w+|\[[^\]]+\])\.(\w+)/g)) assert.ok(['di', 'con', 'bersaglio', 'torna'].includes(voce), `${f}: ${voce}`);
+});
 // Le mosse: ogni skill, ogni modo di attaccare e ogni voce di ASPETTO.mosse, da tutte e due le parti
 const mossa = (id, s, chi, bersagli) => { const m = { luce: 'calda', ...ASPETTO.mosse[id] }, modo = m.modo || chi.a.modo; return (MOSSE[id] || MODI[modo === 'mischia' && bersagli.length > 1 ? 'spazzata' : modo])({ G: s.S.regia, S: s.S, chi, b: bersagli[0], bersagli, m, tinte: tinteDi(chi, m) }); };
 for (const formato of ['orizzontale', 'verticale']) test(`le skill finiscono in fretta e nessuno esce dallo schermo, in ${formato}`, async () => {

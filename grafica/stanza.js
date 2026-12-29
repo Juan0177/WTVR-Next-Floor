@@ -481,7 +481,7 @@ class Stanza extends Phaser.Scene {
   /* Una ulti: chi la lancia si presenta a tutto schermo, la stanza lascia il posto a un fondale e la scena è quella di coreografie.js.
      Finisce nell'istante del colpo; il fondale resta ancora un momento, così i danni si vedono lì sopra */
   async ulti(id, tutti, ids, bersagli, nome, m) {
-    const G = this.regia, { fondale, scena } = ULTI[id] || ULTI.comune, tavola = { G, S: this, chi: tutti[0], tutti, b: bersagli[0], bersagli, m };
+    const G = this.regia, { fondale, scena } = ULTI[id] || ULTI.comune, tavola = { G, S: this, chi: tutti[0], tutti, b: bersagli[0], bersagli, m, k: R.comeUlti(this.partita.stato, id) };   // k: i suoi numeri, con il gear di chi c'è
     this.guarda('centro');
     G.muto = true;
     await G.presenta(nome, ids, () => fondale(G, tavola));

@@ -179,7 +179,7 @@ test('gear: ogni livello è migliore del precedente, anche nel prezzo', () => {
 // Compra un nodo e prima quelli che chiede
 const sale = (p, id) => { if (!id || p.nodi.includes(id)) return; sale(p, R.nodoPrecedente(id)); assert.ok(R.sblocca(p, id), id); };
 test('skill tree: ordine nel ramo e rimborso completo', () => {
-  const p = con([], p => { p.essenza = 9000; });
+  const p = con([], p => { p.essenza = 12000; });
   assert.equal(R.sblocca(p, 'guardiaDoppia'), false);
   assert.equal(R.sblocca(p, 'curaPunto'), false, 'il ramo della Sacerdotessa si apre con lei');
   p.vinti.re = p.gear.zannaRe = 1;
@@ -204,7 +204,7 @@ test('skill tree: ordine nel ramo e rimborso completo', () => {
   assert.equal(p.nodi.length, Object.keys(DATI.nodi).length);
   assert.equal(R.sblocca(p, 'affondoLetale'), false);
   R.rimborsa(p);
-  assert.equal(p.essenza, 9000);
+  assert.equal(p.essenza, 12000);
   assert.deepEqual(p.nodi, []);
 });
 
