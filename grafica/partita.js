@@ -24,7 +24,7 @@ class Partita {
     this.squadra = this.squadraNuova();
     this.scoperte = [];                       // le regioni in cui si è entrati almeno una volta
     this.riserve = [];                        // chi della gilda, per scelta, resta nella sede
-    this.scene = [];                          // quelle già viste: chiavi di ASPETTO.borgo.scene, e di ASPETTO.introduzioni per le zone
+    this.scene = [];                          // quelle già viste: chiavi di ASPETTO.borgo.scene, di ASPETTO.introduzioni per le zone, o una di ASPETTO.borgo.segnate
     pannello.collega(this);
   }
 
@@ -41,7 +41,7 @@ class Partita {
     schermate.avviso = avviso || null;
     if (nota) this.salva();
     if (Prova.attiva) {
-      Object.assign(this, { progressi: Prova.progressi(), scene: [...Object.keys(ASPETTO.borgo.scene), ...Object.keys(ASPETTO.introduzioni)] });
+      Object.assign(this, { progressi: Prova.progressi(), scene: [...Object.keys(ASPETTO.borgo.scene), ...Object.keys(ASPETTO.introduzioni), ...ASPETTO.borgo.segnate] });
       this.squadra.scelta = true;
       return this.entra(false, 'castello');
     }
@@ -86,7 +86,9 @@ class Partita {
     this.scoperte = Object.keys(D.regioni).filter(id => (Array.isArray(scoperte) && scoperte.includes(id)) || this.stato?.regione === id || vinta(id));
     const { riserve } = letto.altro, { gilda } = this.progressi;
     this.riserve = Array.isArray(riserve) && gilda?.some(id => !riserve.includes(id)) ? gilda.filter(id => riserve.includes(id)) : [];   // almeno uno viene
-    this.scene = Array.isArray(letto.altro.scene) ? letto.altro.scene.filter(s => s in ASPETTO.borgo.scene || s in ASPETTO.introduzioni) : [];
+    this.scene = Array.isArray(letto.altro.scene) ? letto.altro.scene.filter(s => s in ASPETTO.borgo.scene || s in ASPETTO.introduzioni || ASPETTO.borgo.segnate.includes(s)) : [];
+    // Fino al 29 dicembre 2026 "moneta" si perdeva a ogni ricarica: chi ha già assunto Juan il lancio l'ha visto
+    if (gilda?.includes(DATI.gilda.quest.chi) && !this.scene.includes('moneta')) this.scene.push('moneta');
     this.squadra.scelta = !!q?.scelta;
     for (const id of Object.keys(this.squadra.nomi)) this.squadra.nomi[id] = String(q?.nomi?.[id] ?? '').slice(0, 10);
     this.vesti();
