@@ -26,8 +26,8 @@ function lancia(s, id, b) { const e = s.eroi.find(x => x.id === D.ulti[id].di); 
 const danni = (ev, id) => ev.filter(e => e.tipo === 'danno' && (!id || e.id === id)).reduce((t, e) => t + e.valore, 0);
 const agisce = (s, u) => { for (const x of [...s.eroi, ...s.nemici]) x.attesa = 500; u.attesa = 1; s.fase = 'avanza'; s.attore = null; return R.avanza(s); };
 
-test('ogni compagno ha almeno due alternative, John e Jane sette ulti insieme', () => {
-  for (const id of Object.keys(D.personaggi)) assert.ok(D.personaggi[id].ruolo === 'protagonista' ? R.ultiPer(id).length === 0 : R.ultiPer(id).length >= 3, id);
+test('ogni compagno ha almeno due alternative, la Prefica una, John e Jane sette ulti insieme', () => {
+  for (const id of Object.keys(D.personaggi)) assert.ok(D.personaggi[id].ruolo === 'protagonista' ? R.ultiPer(id).length === 0 : R.ultiPer(id).length >= (id === 'prefica' ? 2 : 3), id);   // la Prefica: Requiem e Blood Curse, come chiesto da Juan
   assert.equal(Object.values(D.ulti).filter(u => !u.di && !u.torna).length, 7);
   for (const id of Object.keys(D.ulti)) if (!D.ulti[id].di && !D.ulti[id].torna && id !== 'fuocoIncrociato') assert.ok(Object.values(DATI.nodi).some(n => n.ulti === id), id);
   for (const [l, T] of Object.entries(TESTI)) for (const id of Object.keys(D.ulti)) assert.ok((T.ulti[id] || T.gilda.ulti[id]).testo, `${l} ${id}`);
@@ -196,9 +196,9 @@ test('Juan: Mandria travolge tutti, Nitrito dà impeto anche a lui', () => {
 
 test('Auto sa usare ogni ulti senza bloccarsi', () => {
   for (const chi of ['storia', 'gilda']) for (const giro of [1, 2]) {
-    const p = progressi(), usate = new Set(), voluti = chi === 'gilda' ? TUTTI : STORIA;
+    const p = progressi(), usate = new Set(), voluti = (chi === 'gilda' ? TUTTI : STORIA).filter(id => R.ultiPer(id)[giro]);
     for (const id of voluti) assert.ok(R.scegliPropria(p, id, R.ultiPer(id)[giro]));
-    for (const squadra of chi === 'gilda' ? [TUTTI] : [['lui', 'lei', 'chierica', 'pietra', 'fuochista'], ['lui', 'lei', 'gladiatrice', 'assassino']]) for (const seme of [1, 2, 3]) {
+    for (const squadra of chi === 'gilda' ? [TUTTI] : [['lui', 'lei', 'chierica', 'pietra', 'fuochista'], ['lui', 'lei', 'gladiatrice', 'assassino'], ['lui', 'lei', 'prefica', 'pietra']]) for (const seme of [1, 2, 3]) {
       const s = chi === 'gilda' ? R.iniziaGilda(p, seme, 'tribunale', squadra) : R.nuovaRun(seme, p, false, 'tribunale', 0, null, squadra);
       for (const id of R.ultiInDue) if (D.ulti[id].dopo) s.completate[D.ulti[id].dopo] = 0;   // quelle in due ruberebbero l'energia: si provano in insieme.js
       for (const e of s.eroi) Object.assign(e, { pv: 9000, pvMax: 9000, energia: Math.min(e.energiaMassima, 1000) });

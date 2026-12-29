@@ -70,7 +70,7 @@ test('il sesto posto arriva con la zona, anche senza la gilda', () => {
   p.reclute = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo);
   for (const id of p.reclute) R.scegliRecluta(p, id);
   assert.equal(R.squadra(p).length, 6);
-  assert.equal(p.reclute.length, 5, 'uno resta fuori');
+  assert.equal(p.reclute.length, 6, 'due restano fuori');
   assert.equal(R.puntiMassimi(R.iniziaRun(p, 1)), 7);
   p.completate.teatro = 0;
   assert.equal(R.postiCompagni(p), 3);

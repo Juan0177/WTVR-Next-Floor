@@ -41,7 +41,7 @@ test('si apre finito il Giardino d\'inverno, con livello 35 e gear di livello 9'
   assert.equal(DATI.generali.livelli.costi.length + 1, Z.livelloMassimo); assert.equal(DATI.generali.livelli.soglie.length + 1, Z.livelloMassimo);
   assert.equal(DATI.generali.livelliSkill.costi.length + 1, R.massimoSkill(Z.livelloMassimo));
   for (const [id, g] of Object.entries({ ...DATI.gear, ...G.gear })) if (g.iniziale) assert.equal(g.livelli[8].dopo, 'giardino', id);
-  assert.deepEqual(R.uniciDi('pozzo').map(id => DATI.gear[id].per).sort(), ['assassino', 'chierica', 'fuochista', 'gladiatrice', 'lei', 'lui', 'pietra']);
+  assert.deepEqual(R.uniciDi('pozzo').map(id => DATI.gear[id].per).sort(), ['assassino', 'chierica', 'fuochista', 'gladiatrice', 'lei', 'lui', 'pietra', 'prefica']);
 });
 const BARRE = { secchio: 2, rospo: 2, anguilla: 2, annegato: 3 };
 test('i nemici normali hanno più barre di vita: ce n\'è uno in quasi ogni gruppo, e finita una si riparte pieni, con lo scudo', () => {
@@ -70,7 +70,7 @@ test('salvataggio: chi era già in campo nel Pozzo prima delle barre finisce lo 
   const { s, p } = nuova(3);
   s.schiera.gruppi[0] = 3; R.entraMeta(s); alTurno(s);
   const testo = JSON.parse(R.scriviSalvataggio(p, {}, s));
-  testo.versione = 46;
+  testo.versione = 47;
   const { run } = R.leggiSalvataggio(JSON.stringify(testo));
   assert.deepEqual(run.nemici.map(n => [n.tipo, n.barra, n.pvMax]), s.nemici.map(n => [n.tipo, 2, n.pvMax]));
 });

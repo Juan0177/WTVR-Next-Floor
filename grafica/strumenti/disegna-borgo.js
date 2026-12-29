@@ -500,6 +500,7 @@ const GENTE = {
   gladiatrice: { pelle: '#c98a5e', capelli: '#2a2444', luce: '#5a4c86', veste: '#7a4f9a', ombra: '#4f3068', gambe: '#5a3a2e', cinta: '#e8bd62', scarpe: '#8a5a34', lunghi: true, fascia: '#d8463c' },
   fuochista: { pelle: '#d39a72', capelli: '#8c3a22', luce: '#c8623a', veste: '#d07a2a', ombra: '#8a4a14', gambe: '#41394a', cinta: '#3a2c2a', scarpe: '#2f2830', barba: '#d0582e', fascia: '#c8a050', grembiule: '#5a4238' },
   assassino: { pelle: '#d8a884', capelli: '#1f2438', luce: '#46527a', veste: '#34507f', ombra: '#1e3052', gambe: '#262c42', cinta: '#c9a04c', scarpe: '#1c2032', cappuccio: '#34507f', barba: '#a83a44' },   // barba: il bavaglio
+  prefica:   { pelle: '#eae2ea', capelli: '#b9b0c4', luce: '#f0eaf6', veste: '#5a2a4a', ombra: '#2e1630', gambe: '#2e1630', cinta: '#a8527e', scarpe: '#1c1424', gonna: true, velo: ['#30283c', '#1e1828', '#7a688c', '#a8527e'], fiore: '#f0e4ec' },   // velo: da lutto, fino ai fianchi
   // La gilda
   vera:   { pelle: '#d89a70', capelli: '#e0562b', luce: '#ffb35c', veste: '#8e2c26', ombra: '#5c1a1e', gambe: '#33242e', cinta: '#ffb347', scarpe: '#5a3230', lunghi: true, fascia: '#d19a48' },
   marina: { pelle: '#b87a56', capelli: '#173a5c', luce: '#4a8ab8', veste: '#2f6f9f', ombra: '#1c466c', gambe: '#24405c', cinta: '#f0d8a8', scarpe: '#8ca4bc', lunghi: true, fascia: '#f0d8a8', spalla: ['#f0d8c4', '#b88a80', '#ffffff'] },
@@ -593,6 +594,15 @@ function passante(s, lato, passo) {
   if (s.cappello) t.pezzo(NERO, q => { q.rett(4, h - 2, 8, 4, s.cappello); q.rett(1, h + 2, 14, 2, s.cappello); q.rett(4, h + 1, 8, 1, '#b8553a'); });
   if (s.punta) t.pezzo(NERO, q => { const [c, luce, fascia] = s.punta; q.rett(5, h - 2, 6, 4, c); q.rett(6, h - 4, 4, 2, c); q.rett(fianco ? 5 : 8, h - 5, 3, 2, c); q.rett(5, h - 1, 1, 2, luce); q.rett(0, h + 2, 16, 2, c); q.rett(1, h + 2, 5, 1, luce); q.rett(4, h + 1, 8, 1, fascia); });
   if (s.cappuccio) t.pezzo(NERO, q => { q.rett(4, h - 1, 8, 3, s.cappuccio); q.rett(2, h + 1, fianco ? 5 : 2, 10, s.cappuccio); if (!fianco) q.rett(12, h + 1, 2, 10, s.cappuccio); if (dietro) q.rett(3, h, 10, 11, s.cappuccio); });
+  if (s.velo) t.pezzo(NERO, q => {
+    const [c, ombra, luce, orlo] = s.velo;
+    q.rett(4, h - 1, 8, 3, c); q.rett(5, h - 1, 5, 1, luce);
+    if (dietro) { q.rett(3, h, 10, 15, c); q.rett(2, h + 6, 12, 9, c); q.rett(2, h + 6, 2, 9, ombra); q.rett(6, h + 2, 1, 11, luce); q.rett(2, h + 15, 12, 1, orlo); }
+    else if (fianco) { q.rett(2, h + 1, 5, 7, c); q.rett(1, h + 7, 5, 8, c); q.rett(1, h + 7, 1, 8, ombra); q.rett(6, h + 2, 1, 6, orlo); q.rett(1, h + 15, 5, 1, orlo); }
+    else { for (const x of [2, 12]) { q.rett(x, h + 1, 2, 13, c); q.rett(x, h + 13, 2, 1, orlo); } q.rett(4, h + 2, 8, 1, orlo); }
+  });
+  if (s.velo && !fianco && !dietro) { t.rett(4, h + 5, 8, 4, s.pelle); for (const x of [6, 9]) { t.rett(x, h + 5, 1, 3, NERO); t.rett(x, h + 8, 1, 2, s.ombra); } }   // il velo stringe il viso: gli occhi si avvicinano, con il trucco colato
+  if (s.fiore) t.rett(fianco ? 4 : dietro ? 10 : 3, h, 3, 3, s.fiore);
   if (s.strumento === 'liuto' && !dietro) t.pezzo(NERO, q => { q.ellisse(7, b + 4, 3, 2, '#c98f4a'); q.rett(10, b + 1, 4, 1, '#7a5638'); });
   if (s.strumento === 'flauto' && !dietro) t.pezzo(NERO, q => q.rett(fianco ? 11 : 8, h + 9, fianco ? 4 : 7, 1, '#e8dcc0'));
   if (s.strumento === 'tamburo' && !dietro) t.pezzo(NERO, q => { q.rett(5, b + 2, 7, 5, '#a83a30'); q.rett(5, b + 1, 7, 2, '#f0e6cc'); q.rett(5, b + 6, 7, 1, '#ffd27a'); });
@@ -636,7 +646,7 @@ for (const [nome, s] of Object.entries(GENTE)) salva(`passo-${nome}`, foglioPass
 for (const [id, { passi }] of Object.entries(ASPETTO.gear)) for (const [pezzo, fogli] of Object.entries(passi)) fogli.forEach((foglio, livello) => {
   const nome = path.basename(ASPETTO.borgo.passi[id], '.png').slice(6), base = GENTE[nome], v = VESTITI[nome][pezzo][livello], cotta = v.veste && { veste: v.veste, ombra: v.vesteOmbra };
   salva(foglio.replace(/^segnaposto\/|\.png$/g, ''), foglioPassi({ ...base, ...cotta, spalla: v.spalla, petto: v.petto, gemma: v.gemma || v.grata || v.orologio?.[0] || v.medaglia?.[0], vera: v.vera, risacca: v.risacca, balza: v.balza, stola: v.stola,
-    ...(v.grembiule && { grembiule: v.grembiule[0] }), ...(v.cinta && { cinta: v.cinta }), ...(v.gonna && { gambe: v.gonna }), ...(v.pelle && { pelle: v.pelle }),
+    ...(v.grembiule && { grembiule: v.grembiule[0] }), ...(v.cinta && { cinta: v.cinta }), ...(v.velo && { velo: v.velo }), ...(v.crisantemo && { fiore: v.crisantemo[0] }), ...(v.gonna && { gambe: v.gonna }), ...(v.pelle && { pelle: v.pelle }),
     mantello: v.manto && [v.manto, v.mantoOmbra, v.bordoManto, v.mantoLungo || 1], ...(!v.manto && v.bordoManto && { mantello: [base.ombra, base.gambe, v.bordoManto, 1] }) }));
 });
 

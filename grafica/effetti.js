@@ -98,7 +98,7 @@ const EVENTI = {
   legge: 'legge', condanna: 'condanna', assoluzione: 'assoluzione',
   desiderio: 'moneta', debito: 'debito',
   lato: 'giro', buffPorta: 'buff', ricordi: 'rabbia', ritrovato: 'cura',
-  immune: 'regge', link: 'rabbia', preso: 'maledici', liberato: 'scioglie',
+  immune: 'regge', link: 'rabbia', preso: 'maledici', liberato: 'scioglie', nonMorto: 'maledici', tornaVivo: 'cura',
 };
 
 if (typeof module !== 'undefined') module.exports = { PERCUSSIONI, RUMORI, EVENTI };
