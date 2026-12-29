@@ -2,7 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const { DATI, creaRegole } = require('./carica')(), leggi = f => fs.readFileSync(path.join(__dirname, '../grafica', f), 'utf8');
 const ASPETTO = require('../grafica/aspetto.js'), R = creaRegole(DATI);
-const Pannello = new Function('ASPETTO', 'DATI', 'D', 'R', leggi('mattoni.js') + leggi('pannello.js') + '; return Pannello;')(ASPETTO, DATI, DATI, R);
+const Pannello = new Function('ASPETTO', 'DATI', 'D', 'R', leggi('mattoni.js') + require('./pannello') + '; return Pannello;')(ASPETTO, DATI, DATI, R);
 
 // Il Re, il Colosso e uno Scheletro proprio davanti al Re. Solo i due boss sono marchiati
 function scena(scelta, { formato = ASPETTO.formati.orizzontale.disponi(640, 360), marchiati = ['re', 'colosso'] } = {}) {

@@ -2,7 +2,10 @@
    così un'icona vuol dire la stessa cosa dappertutto. Icone e colori sono in ASPETTO.stati, le parole in grafica.legenda di TESTI. */
 // Alla seconda fase di solito ci si infuria; chi cambia stagione invece no: è solo l'altra stagione
 const furioso = u => !!u.faseDue && !Object.values(D.regioni).some(z => z.stagioni && z.capo === u.tipo);
+// Com'è fatto un nemico, e resta così per tutto lo scontro: sotto ai suoi piedi cede il posto a ciò che cambia
+const FISSI = ['difesa', 'tenace', 'barra', 'fase2', 'rinasce', 'dirige', 'duro', 'scorta'];
 const Stati = {
+  fisso: id => FISSI.includes(id) || /^(resiste|teme)/.test(id),
   // [stato, numero accanto all'icona]. vista: tutti quelli in scena, per sapere se il boss ha ancora chi lo protegge
   nemico(u, vista) {
     const gilda = [...vista.values()].some(v => D.personaggi[v.tipo]?.elemento), { barre, rinasce, rubaTurni, tettoColpo, riduzioneConEvocati } = D.nemici[u.tipo], percento = x => Math.round(Math.abs(x) * 100) + '%', difesa = R.difesa(u), fuoco = R.resisteFuoco(u), ritardo = R.resisteRitardo(u), piu = n => (n > 1 ? String(n) : ''), rovente = u.calore && R.rovente(u);

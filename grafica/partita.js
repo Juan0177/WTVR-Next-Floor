@@ -282,6 +282,22 @@ class Partita {
     return (this.mioTurno || this.staMirando) && this.mostrata ? R.bersagliValidi(this.stato, this.mostrata).map(n => n.id) : [];
   }
 
+  // Chi si può colpire o aiutare con la mossa scelta, da sinistra a destra. Vuoto se non c'è da scegliere nessuno
+  mirabili() {
+    if (!this.scelta || !(this.mioTurno || this.staMirando) || mossaDi(this.scelta).soloSe || (D.ulti[this.scelta] && !this.conMira(this.scelta))) return [];
+    const x = id => this.attore(id)?.casa.x ?? 0;
+    return R.bersagliValidi(this.stato, this.scelta).map(n => n.id).sort((a, b) => x(a) - x(b));
+  }
+  // Chi prende la mossa se la si sceglie di nuovo: l'ultimo indicato o colpito, e se non c'è più quello a cui manca meno per cadere. Mai, se si può, uno immune o che una legge vieta di colpire
+  indicato(ids = this.mirabili()) {
+    if (ids.length < 2 || ids.includes(this.mirato)) return ids.includes(this.mirato) ? this.mirato : ids[0];
+    const costa = id => { const u = this.vista.get(id); return (this.infrange(this.scelta, id).length || (u.lato !== 'eroi' && R.esitoColpo(this.stato, this.scelta, R.unita(this.stato, id)) === 'immune') ? 1e9 : 0) + (this.vitaNascosta(id) ? 0 : u.lato === 'eroi' ? u.pv / u.pvMax : u.pv + (u.scudo || 0)); };
+    return ids.reduce((a, b) => (costa(b) < costa(a) ? b : a));
+  }
+  indica(id) { if (this.mirabili().includes(id)) this.mirato = id; }
+  // Che cosa farà un nemico al suo turno. Di solito una cosa sola: chi ne ha di più ne mette più d'una (scontro/intenzioni.js)
+  intenti(id) { const i = this.previsioni[id]; return i ? [{ i }] : []; }
+
   // Patto di sangue: chi verrebbe maledetto dalla mossa scelta
   get maledira() { const mossa = this.mioTurno && this.mostrata; return mossa && R.costoVita(this.stato, mossa) ? R.daMaledire(this.stato)?.id : null; }
 
@@ -371,7 +387,7 @@ class Partita {
   copertaIn(posto) { return this.mescolate && !this.mazzo.aperte.includes(posto); }
   // Una carta coperta si gira; se quella mossa si può usare è la scelta di questo turno
   toccaPosto(posto, id) {
-    if (!this.mioTurno || !R.coperte(this.stato)) return this.toccaSkill(id);
+    if (!this.mioTurno || !R.coperte(this.stato) || this.scelta === id) return this.toccaSkill(id);
     const ev = this.incassa(R.giraCarta(this.stato, posto));
     if (!ev) return Effetti.fai('no', { storto: 0 });
     const [{ skill, buona }] = ev;
@@ -397,14 +413,22 @@ class Partita {
     const motivo = R.blocco(this.stato, id);
     Effetti.fai(motivo ? 'no' : 'tocco', { storto: 0 });
     if (motivo) return this.dico(() => this.t('ui.bloccata', { mossa: this.nomeMossa(id), motivo: this.motivo(motivo) }));
-    this.anteprima = null;
-    const soloSe = mossaDi(id).soloSe;
-    if (soloSe && this.scelta === id) return this.usa(id, this.stato.attore);   // vale solo per chi la usa: il secondo tocco conferma
-    this.scelta = this.scelta === id ? null : id;       // un secondo tocco annulla
-    if (!this.scelta) return this.invita();
-    const invito = soloSe ? 'grafica.soloSe' : R.colpisceTutti(this.stato, id) ? 'grafica.colpisciTutti' : mossaDi(id).bersaglio === 'alleato' ? 'ui.scegliAlleato' : 'ui.scegliBersaglio';
-    const chi = this.stato.attore;
-    this.dico(() => this.t(invito, { mossa: this.nomeMossa(id), chi: this.nome(chi) }) + '\n' + this.testoMossa(id));
+    this.anteprima = this.dettagli = null;
+    // Il secondo tocco la usa: su chi la fa, o su chi è già indicato
+    if (this.scelta === id) return mossaDi(id).soloSe ? this.usa(id, this.stato.attore) : this.toccaUnita(this.indicato());
+    this.scelta = id;
+    this.dico(this.invito(id));
+  }
+  prendeTutti(id) { return !!D.skill[id] && R.colpisceTutti(this.stato, id); }
+  // Che cosa fare dopo aver scelto una mossa: si rilegge a ogni disegno, perché chi è indicato può cambiare
+  invito(id) {
+    const attore = this.stato.attore, { soloSe, bersaglio } = mossaDi(id);
+    const chi = () => (this.scelta === id ? this.indicato() : null), breve = () => (!soloSe && chi() && !this.prendeTutti(id) ? this.t('grafica.scontro.ancora.breve' + (bersaglio === 'alleato' ? 'Alleato' : '') + (this.mirabili().length > 1 ? 'Altri' : ''), { chi: this.nome(chi()) }) : '');
+    return Object.assign(() => {
+      const ids = this.scelta === id ? this.mirabili() : [], chi = soloSe ? attore : this.indicato(ids), quanti = ids.length > 1 ? 'Altri' : '';
+      const frase = soloSe ? 'grafica.soloSe' : !chi ? (bersaglio === 'alleato' ? 'ui.scegliAlleato' : 'ui.scegliBersaglio') : this.prendeTutti(id) ? 'grafica.scontro.ancora.tutti' : 'grafica.scontro.ancora.' + (bersaglio === 'alleato' ? 'alleato' : 'nemico') + quanti;
+      return this.t(frase, { mossa: this.nomeMossa(id), chi: chi && this.nome(chi) }) + '\n' + this.testoMossa(id);
+    }, { breve });                            // breve: dove il messaggio non ci sta tutto
   }
   guardaSkill(id) {
     if (this.mazzo && id !== this.mazzo.scelta) id = null;   // passarci sopra non dice che carta è
@@ -412,30 +436,44 @@ class Partita {
     this.anteprima = id;
     this.pannello.disegna();
   }
+  // Che cosa fa una ulti, con il mouse sopra alla sua striscia
+  guardaUlti(id) {
+    if ((this.lettura || null) === (id || null)) return;
+    this.lettura = id || null;
+    this.pannello.disegna();
+  }
+  // Tutto su uno solo, nel foglio della legenda. Un secondo tocco lo chiude
+  esamina(id) {
+    this.dettagli = this.dettagli === id ? null : id;
+    this.pannello.legenda && (this.pannello.legenda.pagina = 0);
+    Effetti.fai('tocco', { storto: 0 });
+    this.pannello.disegna();
+  }
   toccaUnita(id) { return this.vista.get(id).lato === 'eroi' ? this.toccaEroe(id) : this.toccaNemico(id); }
   toccaEroe(id) {
-    if (!this.mioTurno || !this.scelta || !['alleato', 'party'].includes(mossaDi(this.scelta).bersaglio)) return;
+    if (!this.scelta) return this.esamina(id);
+    if (!this.mioTurno || !['alleato', 'party'].includes(mossaDi(this.scelta).bersaglio)) return;
     this.usa(this.scelta, id, 'ui.nonAlleato');
   }
   toccaNemico(id) {
+    if (!this.scelta) { if (this.mioTurno) this.dico(() => this.t('ui.primaMossa')); return this.esamina(id); }
     if (!this.mioTurno && !this.staMirando) return;
-    if (!this.scelta) return this.dico(() => this.t('ui.primaMossa'));
     this.usa(this.scelta, id, ['alleato', 'party', 'coppia'].includes(mossaDi(this.scelta).bersaglio) ? 'ui.nonNemico' : 'ui.nonMarchiato');
   }
   usa(mossa, id, rifiuto) {
     if (!R.bersagliValidi(this.stato, mossa).some(n => n.id === id)) return this.dico(() => this.t(rifiuto, { mossa: this.nomeMossa(mossa) }));
     if (!this.confermata(mossa, id)) return;
+    if (id !== this.stato.attore) this.mirato = id;
+    this.dettagli = null;
     this.riproduci(this.incassa(D.ulti[mossa] ? R.lanciaUlti(this.stato, mossa, id) : R.esegui(this.stato, mossa, id)));
   }
   toccaUlti() { this.toccaPropria(this.ulti); }
-  // Le ulti si possono toccare sempre: durante un'animazione restano prenotate. Queste chiedono un bersaglio, e un secondo tocco le annulla
+  // Le ulti si possono toccare sempre: durante un'animazione restano prenotate. Queste chiedono un bersaglio: un secondo tocco colpisce chi è già indicato, o toglie la prenotazione
   toccaMirata(id) {
     if (this.scelta === id || this.ultiChiesta === id) {
-      const mirava = this.staMirando;
+      if (this.staMirando) return this.toccaUnita(this.indicato());
       this.ultiChiesta = null;
-      if (!mirava) return this.pannello.disegna();
-      this.scelta = null;
-      return this.ciclo();
+      return this.pannello.disegna();
     }
     const motivo = R.bloccoUlti(this.stato, id);
     if (motivo) return this.dico(() => `${this.t('ui.bloccata', { mossa: this.nomeMossa(id), motivo: this.motivo(motivo, D.ulti[id].di) })}\n${this.testoMossa(id)}`);
@@ -460,9 +498,10 @@ class Partita {
     this.dico(() => this.t('grafica.ultiPropria', { mossa: this.nomeMossa(id) }) + '\n' + this.testoMossa(id));
   }
   // Lascia perdere la mossa scelta o la ulti prenotata
-  get daAnnullare() { return this.staMirando || !!this.ultiChiesta || !!(this.mioTurno && this.scelta); }
+  get daAnnullare() { return this.staMirando || !!this.ultiChiesta || !!(this.mioTurno && this.scelta) || !!this.dettagli; }
   annulla() {
-    if (this.staMirando) return this.toccaPropria(this.scelta);
+    if (this.dettagli) { this.dettagli = null; return this.pannello.disegna(); }
+    if (this.staMirando) { this.scelta = this.ultiChiesta = null; return this.ciclo(); }
     if (this.ultiChiesta) { this.ultiChiesta = null; return this.dico(() => ''); }
     if (this.mioTurno && this.scelta) { this.scelta = null; this.invita(); }
   }
@@ -472,7 +511,8 @@ class Partita {
   }
   miraUlti(id) {
     this.scelta = id;
-    this.dico(() => this.t('ui.scegliBersaglio', { mossa: this.nomeMossa(id) }) + '\n' + this.testoMossa(id));
+    this.dettagli = null;
+    this.dico(this.invito(id));
   }
   cambiaLingua() {
     const lingue = Object.keys(TESTI);

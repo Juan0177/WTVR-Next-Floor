@@ -33,7 +33,8 @@ test('la pagina del mancante sta nello schermo e usa tutta la larghezza in orizz
   for (const t of S.corpo.scritte) assert.ok(t.x + t.l <= S.partita.stanza.formato.largo - ASPETTO.scheda.lato - 8, t.t);
 });
 
-const D = R.dati, Pannello = new Function('ASPETTO', 'DATI', 'D', 'R', 'TESTI', 'aspettoDi', leggi('mattoni.js') + leggi('stati.js') + leggi('pannello.js') + '; return Pannello;')(ASPETTO, D, D, R, TESTI, id => ASPETTO.unita[id]);
+const mossaDi = id => R.dati.skill[id] || R.dati.ulti[id];
+const D = R.dati, Pannello = new Function('ASPETTO', 'DATI', 'D', 'R', 'TESTI', 'aspettoDi', 'mossaDi', 'Controller', 'Phaser', leggi('mattoni.js') + leggi('stati.js') + require('./pannello') + '; return Pannello;')(ASPETTO, D, D, R, TESTI, id => ASPETTO.unita[id], mossaDi, { modo: 'tasti' }, { TintModes: {} });
 const FORMATI = [['orizzontale', [[640, 360], [720, 400], [851, 424], [1280, 720]]], ['verticale', [[360, 640], [412, 915]]]];
 for (const [formato, misure] of FORMATI) for (const [largo, alto] of misure) test(`nomi delle mosse in sei, ${largo}x${alto}`, () => {
   const F = ASPETTO.formati[formato].disponi(largo, alto), pr = finita(R.nuoviProgressi()), stato = R.iniziaGilda(pr, 7, 'arena', SEI);
@@ -50,14 +51,20 @@ for (const [formato, misure] of FORMATI) for (const [largo, alto] of misure) tes
     }
   }
 });
-test('la tacca del minimo non passa sopra al numero', () => {
+test('nella striscia di una ulti niente esce, e la tacca del minimo non passa sopra al numero', () => {
   const pr = finita(R.nuoviProgressi()), stato = R.iniziaGilda(pr, 7, 'arena', SEI), juan = stato.eroi.find(e => e.id === 'juan');
-  for (const l of [34, 48, 56, 62, 80, 120]) for (const energia of [0, 40, 60]) {
-    const scritte = [], tacche = [], niente = () => {}, p = Object.assign(Object.create(Partita.prototype), { lingua: 'it', progressi: pr, stato, scelta: null, vista: new Map([['juan', { ...juan, energia }]]) });
-    const P = Object.assign(Object.create(Pannello.prototype), { partita: p, fondo: { fillStyle: niente, fillRect: (x, y, w, h) => { if (h === 5) tacche.push({ x, y, h }); } }, scheda: niente, icona: niente, ritratto: niente, colore: niente, bordoUlti: niente, larga,
-      testo(x, y, t) { scritte.push({ x, y, l: larga(t) }); } });
-    P.disegnaPropria('juan', 0, 0, l, 36);
+  stato.fase = 'azione';
+  for (const lingua of LINGUE) for (const l of [53, 56, 64, 85, 104, 174]) for (const energia of [0, 7, 40, 60, 100]) {
+    const scritte = [], tacche = [], niente = () => {}, p = Object.assign(Object.create(Partita.prototype), { lingua, auto: false, progressi: pr, stato, scelta: null, vista: new Map([['juan', { ...juan, energia }]]) });
+    juan.energia = energia; p.squadra = p.squadraNuova();
+    const P = Object.assign(Object.create(Pannello.prototype), { partita: p, fondo: { fillStyle: niente, fillRect: (x, y, w, h) => { if (h === 5) tacche.push({ x, y, h }); } }, scheda: niente, bordoUlti: niente, larga,
+      icona: (x, y) => { scritte.push({ x, y, l: 13, a: 13 }); const o = { setTint: () => o, setTintMode: () => o, setAlpha: () => o }; return o; }, testo(x, y, t) { if (t) scritte.push({ x, y, l: larga(t), a: 11, t }); } });
+    P.disegnaPropria('juan', 'carica', 0, 0, l, 27);
     assert.equal(tacche.length, 1);
-    for (const q of scritte) for (const t of tacche) assert.ok(t.x < q.x || t.x >= q.x + q.l || t.y + t.h <= q.y || t.y >= q.y + 11, `largo ${l}, energia ${energia}`);
+    for (const q of scritte) {
+      assert.ok(q.x >= 2 && q.x + q.l <= l - (R.bloccoUlti(stato, 'carica') ? 2 : 16), `${lingua} largo ${l}, energia ${energia}: "${q.t}" esce`);
+      for (const t of tacche) assert.ok(t.x < q.x || t.x >= q.x + q.l || t.y + t.h <= q.y || t.y >= q.y + q.a, `largo ${l}, energia ${energia}`);
+      for (const k of scritte) if (k !== q) assert.ok(k.x + k.l <= q.x + 1 || q.x + q.l <= k.x + 1, `largo ${l}, energia ${energia}: si toccano`);
+    }
   }
 });
