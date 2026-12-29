@@ -173,6 +173,11 @@ class Partita {
     this.scelta = this.anteprima = this.diTurno = null;
     this.ultiChiesta = null; this.occupato = false;
   }
+  // La stanza del piano. Dove ci sono due stagioni, è quella della metà in cui si è
+  arreda() {
+    const { stato } = this, altra = ASPETTO.stagioni[R.stagioneDi(stato)]?.stanza?.[stato.regione];
+    this.stanza.ambiente(altra || stato.regione, stato.piano, !!stato.tomba);
+  }
   // Mette in scena il piano attuale, dall'inizio o dal punto in cui la run era stata salvata
   piano() {
     this.ferma();
@@ -180,7 +185,7 @@ class Partita {
     const { stato, stanza } = this;
     this.vista.clear();
     stanza.svuota();
-    stanza.ambiente(stato.regione, stato.piano, !!stato.tomba);
+    this.arreda();
     for (const u of [...stato.eroi, ...stato.nemici]) this.vista.set(u.id, { ...u });
     for (const u of stato.eroi) stanza.entra(u, 'eroi');
     if (stato.trono) { this.vista.set(stato.trono.id, { ...stato.trono, pv: 0 }); stanza.siedi(stato.trono); }
@@ -747,6 +752,7 @@ class Partita {
     const b = this.attore(ev.id);
     this.dico(() => this.t('ui.fase2', { chi: this.nome(ev.id) }));
     b.infuriato();
+    this.arreda();
     b.colpito();
     this.stanza.luci.lampo(b.x, b.petto.y, ASPETTO.luci.ulti, 'rossa', 900);
     this.stanza.effetto('onda', b.x, b.y);

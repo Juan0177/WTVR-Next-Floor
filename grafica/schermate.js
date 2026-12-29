@@ -1024,7 +1024,7 @@ class Schermate extends Phaser.Scene {
       f.colonne(stato.offerta.map(id => () => f.carta({ mosse: true, titolo: p.t(`buff.${id}.nome`), icona: 'buff', righe: [{ testo: p.t(`buff.${id}.testo`, R.valoriBuff(stato, id)), colore: ASPETTO.colori.testo }], minimo: p.stanza.formato.largo > 400 ? 104 : 62,
         azione: () => { if (R.scegliBuff(stato, id)) { Effetti.fai('buff'); p.incassa([]); ['percorso', 'buff'].includes(stato.fase) ? this.vai(stato.fase) : p.piano(); } } })), 160 + (p.stanza.formato.largo < 400) * 100);
       this.portaCamerino(f, p, 'buff');
-      f.paragrafo(p.t('ui.recupero', { elenco: stato.eroi.map(e => `${p.nome(e.id)} ${e.pvPrima} → ${e.pv}`).join(', ') }), undefined, true);
+      f.paragrafo(p.t('ui.recupero', { elenco: stato.eroi.map(e => `${p.nomeEroe(e.id)} ${e.pvPrima} → ${e.pv}`).join(', ') }), undefined, true);
       f.paragrafo(this.v('finora', R.totaleGuadagni(stato)), undefined, true);
     });
   }
@@ -1048,7 +1048,7 @@ class Schermate extends Phaser.Scene {
         f.paragrafo(nemici.length ? p.t('ui.percorsoCapo', { capo: p.nomeCapo(nemici[0].tipo) }) : p.t('ui.percorsoRiposo'), C.testo, true);
         f.fila([{ testo: p.t('ui.percorsoVai'), vivo: true, azione: () => vai(0) }], 40);
       }
-      if (oro) f.paragrafo(p.t('ui.recupero', { elenco: stato.eroi.map(e => `${p.nome(e.id)} ${e.pvPrima} → ${e.pv}`).join(', ') }), undefined, true);
+      if (oro) f.paragrafo(p.t('ui.recupero', { elenco: stato.eroi.map(e => `${p.nomeEroe(e.id)} ${e.pvPrima} → ${e.pv}`).join(', ') }), undefined, true);
       f.paragrafo(this.v('finora', R.totaleGuadagni(stato)), undefined, true);
     });
   }
@@ -1058,7 +1058,7 @@ class Schermate extends Phaser.Scene {
     this.finestra(() => {
       f.titolo(p.t('ui.riposo', { piano: stato.piano }));
       this.chiSceglie(f, p, 'riposo');
-      f.paragrafo(p.t('ui.riposoTesto', { elenco: stato.eroi.map(e => `${p.nome(e.id)} ${e.pv}/${e.pvMax}`).join(', ') }), undefined, true);
+      f.paragrafo(p.t('ui.riposoTesto', { elenco: stato.eroi.map(e => `${p.nomeEroe(e.id)} ${e.pv}/${e.pvMax}`).join(', ') }), undefined, true);
       f.colonne([
         () => f.carta({ titolo: p.t('ui.cura'), icona: 'cura', righe: [p.t('ui.curaTesto', { percento })], minimo: 62, azione: () => fatto('cura') }),
         () => f.carta({ titolo: p.t('ui.potenzia'), icona: 'buff', righe: [p.t(scelte.length ? 'ui.potenziaTesto' : 'ui.potenziaNo')], minimo: 62, spenta: !scelte.length, azione: () => this.vai('potenzia') })]);
@@ -1106,7 +1106,7 @@ class Schermate extends Phaser.Scene {
         ...(inFondo ? [] : [() => f.carta({ titolo: rilancio, icona: 'altro', righe: [{ testo: p.t('ondate.rilanciaTesto', { ondata: prossima, bottino: p.testoBottino(R.bottino(stato, prossima)) }), colore: C.testo },
           p.t('ondate.piuForti', R.aumentoOndata()), ...(capo ? [{ testo: p.t('ondate.miniboss', { capo: p.nomeCapo(capo) }), colore: C.oro }] : []), { testo: p.t('ondate.rischio'), colore: C.male }], minimo: 118,
           azione: () => { if (R.rilancia(stato)) { Effetti.fai('carica'); p.incassa([]); p.piano(); } } })])]);
-      f.paragrafo(p.t('ui.recupero', { elenco: stato.eroi.map(e => `${p.nome(e.id)} ${e.pvPrima} → ${e.pv}`).join(', ') }), undefined, true);
+      f.paragrafo(p.t('ui.recupero', { elenco: stato.eroi.map(e => `${p.nomeEroe(e.id)} ${e.pvPrima} → ${e.pv}`).join(', ') }), undefined, true);
     });
   }
   // Fuori dai Sotterranei, con il bottino o senza

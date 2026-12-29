@@ -8,8 +8,15 @@ function progressi(regione, squadra = ['chierica', 'pietra']) {
   for (const id of ids.slice(0, ids.indexOf(regione))) p.completate[id] = 1;
   p.reclute = squadra;
   for (const id of squadra) R.scegliRecluta(p, id);
+  if (R.conMete(regione)) {                    // due squadre: serve la gilda al completo
+    Object.assign(p, { oro: 1e6, quest: 3 });
+    R.costruisciGilda(p);
+    for (const id of Object.keys(DATI.gilda.personaggi)) assert.ok(R.arruola(p, id), id);
+  }
   return p;
 }
+// I gruppi di un piano, anche dove sono divisi in due metà
+const gruppiDi = (regione, i) => regole.pianiDi(regione)[i].gruppi;
 // Uno scontro con questo animale da solo
 function scontro(tipo) {
   const R = creaRegole({ ...DATI, animali: { ...A, tipi: [tipo], probabilita: 1 } }), s = R.iniziaOndate(progressi('arena'), 5, 'arena'), [n] = s.nemici;
@@ -30,6 +37,7 @@ const alPiano = (regione, piano, seme, R = regole) => {
   p.ripartenza = { regione, piano, ulti: 'fuocoIncrociato', compagni: [], buff: [], energia: 0, energie: {}, roundPrecedenti: 0 };
   const s = R.nuovaRun(seme, p, piano > 1, regione);
   if (s.fase === 'percorso') R.scegliStrada(s, 0);   // dove ci sono le strade si riparte scegliendone una
+  if (s.fase === 'schieramento') R.entraMeta(s);     // e dove ci sono due metà si entra nella prima
   return { p: { ...p, ripartenza: null }, s };
 };
 
@@ -64,7 +72,7 @@ for (const regione of ids) test(`${regione}: un animale ha la vita e l'attacco m
   const N = DATI.nemici, media = (lista, f) => lista.reduce((t, x) => t + f(x), 0) / lista.length;
   let provati = 0;
   for (let seme = 1; seme <= 60; seme++) {
-    const { p, s } = alPiano(regione, 1, seme), g = DATI.regioni[regione].piani[0].gruppi[s.gruppo % DATI.regioni[regione].piani[0].gruppi.length];
+    const { p, s } = alPiano(regione, 1, seme), g = gruppiDi(regione, 0)[s.gruppo % gruppiDi(regione, 0).length];
     assert.deepEqual(regole.leggiSalvataggio(regole.scriviSalvataggio(p, {}, s)).run, copia(s));
     const forza = DATI.regioni[regione].forza?.danno ?? 1;
     for (const [i, n] of s.nemici.entries()) {
@@ -92,6 +100,7 @@ for (const regione of ids) test(`${regione}: in run intere piene di animali l'Au
       if (s.fase === 'buff') { assert.ok(R.scegliBuff(s, s.offerta[0])); for (const e of s.eroi) e.pv = e.pvMax; continue; }
       if (s.fase === 'riposo') { R.riposa(s, 'cura'); continue; }
       if (s.fase === 'percorso') { assert.ok(R.scegliStrada(s, 0)); continue; }
+      if (s.fase === 'schieramento') { assert.ok(R.entraMeta(s)); continue; }
       const u = R.ultiAutomatica(s);
       if (u) { assert.ok(R.lanciaUlti(s, u.ulti, u.bersaglio)); continue; }
       if (s.fase === 'azione') { const m = R.sceltaAutomatica(s); assert.ok(R.esegui(s, m.skill, m.bersaglio), m.skill); continue; }

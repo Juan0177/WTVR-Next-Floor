@@ -119,7 +119,7 @@ test('livelli: il pulsante alza il personaggio, la carta la sua skill, e chi non
   assert.ok(scritto(c).includes('ne hai 0') && !scritto(f).includes('Alza:'));
   pr.livelli.lui = 3; S.rifai();
   assert.ok(scritto(f).includes('Prima alza John'));
-  pr.livelli.lui = 25; S.rifai();
+  pr.livelli.lui = livelli.costi.length + 1; S.rifai();
   assert.ok(scritto(c).includes('Livello più alto'));
   const zero = scheda('it', 640, 360, { pieno: false });
   assert.ok(!scritto(zero.cornice).includes('Livello'), 'prima della Fucina non se ne parla');

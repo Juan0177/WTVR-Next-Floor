@@ -34,13 +34,13 @@ const inPiu = f => ({ in5: f(5), in6: f(6) });
 const ASPETTO = {
   // Chi non è qui, o indossa un pezzo che qui non c'è, resta com'è in "unita" e in "passi". I disegni li fa strumenti/vestiti.js
   gear: {
-    lui: gearDi({ spada: 8, cannone: 1, zannaRe: 1, lamaCampionessa: 1, lamaVetro: 1, lamaMeridiana: 1, lamaSipario: 1, lamaVerdetto: 1 }, { corazza: 8, piastra: 1 }),
-    lei: gearDi({ arco: 8, arcoOttone: 1, arcoCristallo: 1, arcoMeteora: 1, arcoRibalta: 1, arcoEditto: 1 }, { mantello: 8, veloRe: 1, mantoApplausi: 1 }),
-    chierica: gearDi({ bastone: 8, scettroTrionfo: 1 }, { veste: 8, vesteBrace: 1, vesteRosone: 1, mantoStellato: 1, abitoScena: 1, togaBianca: 1 }),
-    pietra: gearDi({ pugni: 8, pugniSpecchio: 1 }, { lastra: 8, cuoreMarmo: 1, quadrante: 1, mascheraGesso: 1, corazzaColonna: 1 }),
-    gladiatrice: gearDi({ gemelle: 8, gemelleSchegge: 1, lancette: 1, doppioFioretto: 1, spadeEditto: 1 }, { cuoio: 8 }),
-    fuochista: gearDi({ pala: 8, palaCristallo: 1, palaCometa: 1, lanternaMagica: 1, palaCeralacca: 1 }, { grembiule: 8 }),
-    assassino: gearDi({ stiletti: 8, mezzanotte: 1, ultimaBattuta: 1, pennaVerdetto: 1 }, { mantoNotte: 8 }),
+    lui: gearDi({ spada: 9, cannone: 1, zannaRe: 1, lamaCampionessa: 1, lamaVetro: 1, lamaMeridiana: 1, lamaSipario: 1, lamaVerdetto: 1, lamaBrina: 1 }, { corazza: 9, piastra: 1 }),
+    lei: gearDi({ arco: 9, arcoOttone: 1, arcoCristallo: 1, arcoMeteora: 1, arcoRibalta: 1, arcoEditto: 1, arcoRovo: 1 }, { mantello: 9, veloRe: 1, mantoApplausi: 1 }),
+    chierica: gearDi({ bastone: 9, scettroTrionfo: 1 }, { veste: 9, vesteBrace: 1, vesteRosone: 1, mantoStellato: 1, abitoScena: 1, togaBianca: 1, mantoPetali: 1 }),
+    pietra: gearDi({ pugni: 9, pugniSpecchio: 1 }, { lastra: 9, cuoreMarmo: 1, quadrante: 1, mascheraGesso: 1, corazzaColonna: 1, corazzaCorteccia: 1 }),
+    gladiatrice: gearDi({ gemelle: 9, gemelleSchegge: 1, lancette: 1, doppioFioretto: 1, spadeEditto: 1, cesoieGemelle: 1 }, { cuoio: 9 }),
+    fuochista: gearDi({ pala: 9, palaCristallo: 1, palaCometa: 1, lanternaMagica: 1, palaCeralacca: 1, palaTorba: 1 }, { grembiule: 9 }),
+    assassino: gearDi({ stiletti: 9, mezzanotte: 1, ultimaBattuta: 1, pennaVerdetto: 1, spinaGelo: 1 }, { mantoNotte: 9 }),
   },
 
   // Le chiavi sono gli id di DATI.personaggi e DATI.nemici. modo: come attacca di solito. icona: quella dei suoi attacchi, se non è quella del modo
@@ -217,7 +217,7 @@ const ASPETTO = {
     obiezione:     { modo: 'schegge', luce: 'rossa', forte: true, segno: 'dito', suono: 'soffio' },
     sentenza:      { modo: 'schegge', luce: 'calda', forte: true, segno: 'sigillo', suono: 'posa' },
     condannaFinale: { modo: 'boato', luce: 'rossa', forte: true },
-    spine:         { modo: 'schegge', luce: 'verde', segno: 'petali', suono: 'soffio' },
+    spine:         { modo: 'schegge', luce: 'verde', segno: 'spine', suono: 'posa' },
     canicola:      { modo: 'vampata', luce: 'calda', forte: true },
     pallaNeve:     { luce: 'fredda' },
     grandine:      { modo: 'schegge', luce: 'fredda' },
@@ -386,7 +386,7 @@ const ASPETTO = {
     osservatorio: { voci: ['lei', 'lui', 'targa', 'pietra', 'lui', 'chierica', 'lei'], sagoma: { prima: 5, mossa: 'fermo', luce: 'calda', scossa: 2 } },
     teatro: { voci: ['lui', 'lei', 'manifesto', 'lui', 'assassino', 'lei', 'lui'], sagoma: { prima: 5, mossa: 'fermo', luce: 'rossa', scossa: 3, petali: true } },
     tribunale: { voci: ['lui', 'lei', 'manifesto', 'lui', 'chierica', 'lei', 'lui'], sagoma: { prima: 5, mossa: 'attacco', luce: 'fredda', scossa: 7 } },
-    giardino: { voci: ['lei', 'lui', 'targa', 'lui', 'vera', 'lei', 'lui'], sagoma: { prima: 5, mossa: 'fermo', luce: 'calda', scossa: 3 } },
+    giardino: { voci: ['lei', 'lui', 'targa', 'lui', 'lei', 'lui', 'lei'], sagoma: { prima: 5, mossa: 'fermo', luce: 'calda', scossa: 3 } },
   },
 
   // Tre strati, con x contato dal bordo della stanza: più "segue" è alto, più lo strato si sposta quando l'inquadratura si muove
@@ -544,6 +544,7 @@ const ASPETTO = {
     sigillo:  { foglio: 'segnaposto/sigillo.png',  largo: 48,  alto: 64,  fps: 13 },
     fischio:  { foglio: 'segnaposto/fischio.png',  largo: 64,  alto: 64,  fps: 13 },
     tizzoni:  { foglio: 'segnaposto/tizzoni.png',  largo: 48,  alto: 64,  fps: 13 },
+    spine:    { foglio: 'segnaposto/spine.png',    largo: 48,  alto: 64,  fps: 13 },
     fiammella: { foglio: 'segnaposto/fiammella.png', largo: 32, alto: 40, fps: 12 },
     scintille: { foglio: 'segnaposto/scintille.png', largo: 64, alto: 64, fps: 14 },
     saldo:    { foglio: 'segnaposto/saldo.png',    largo: 80,  alto: 80,  fps: 11 },
@@ -605,8 +606,7 @@ const ASPETTO = {
 
   // L'icona del premio di ogni strada, quando si sceglie da dove passare per il prossimo piano
   // I piani a due metà: come si riconosce ogni stagione, e l'icona di ogni elemento
-  stagioni: { estate: { icona: 'sole', colore: 0xffb05c }, inverno: { icona: 'neve', colore: 0x9fd8ff } },
-  metaFredda: { giardino: 'giardinoInverno' },   // la stanza della seconda metà, tra gli sfondi e gli ambienti
+  stagioni: { estate: { icona: 'sole', colore: 0xffb05c }, inverno: { icona: 'neve', colore: 0x9fd8ff, stanza: { giardino: 'giardinoInverno' } } },   // stanza: quale sfondo e quale ambiente prende una zona in quella stagione
   elementi: { fuoco: 'tracciaFuoco', acqua: 'tracciaAcqua', fulmine: 'tracciaFulmine', natura: 'tracciaNatura' },
   strade: { forza: 'mischia', fuoco: 'braci', difesa: 'scudo', energia: 'punto', stelle: 'stella', oro: 'oro' },
 

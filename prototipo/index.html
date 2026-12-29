@@ -3441,6 +3441,7 @@ function creaRegole(DATI) {
   function stagioneDi(s) {
     const { stagioni } = D.regioni[s.regione], { mete: due, gruppi } = pianoAttuale(s);
     if (!stagioni || s.sfida) return null;
+    if (s.nemici.some(n => n.faseDue)) return stagioni[1];            // l'ombra della Giardiniera cambia stagione da sola
     return stagioni[s.schiera ? s.schiera.meta : due ? +(s.gruppo % gruppi.length >= due[0].length) : 0];
   }
   function scambiaMete(s) {

@@ -455,7 +455,7 @@ salva('albero-secco', alberoSecco(false));
 salva('albero-ombre', alberoSecco(true));
 salva('tomba-chiusa', tomba(false));
 salva('tomba-chiusa-boss', tomba(true));
-FILE_TOMBE.forEach(([guardiano, boss], i) => { const regione = Object.keys(PIETRE)[i]; salva('tomba-' + guardiano, tomba(false, guardiano, regione)); salva('tomba-' + boss, tomba(true, boss, regione)); });
+FILE_TOMBE.forEach(([guardiano, boss, , altro], i) => { const regione = Object.keys(PIETRE)[i]; for (const id of [guardiano, altro]) if (id) salva('tomba-' + id, tomba(false, id, regione)); salva('tomba-' + boss, tomba(true, boss, regione)); });
 
 /* --- Chi cammina: 16x24, tre righe (giù, su, di lato verso destra) per tre passi (fermo, un piede, l'altro) --- */
 const GENTE = {

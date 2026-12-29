@@ -115,7 +115,7 @@ const MODI = {
   },
   // Il vetro, le stelle, la cipria o un sacco di sabbia cadono su ogni bersaglio, uno dopo l'altro
   async schegge({ G, S, chi, bersagli, m }) {
-    const { forte, segno = 'schegge', suono = 'schegge' } = m, stella = segno === 'stelle', tinte = stella ? C.oro : segno === 'tizzoni' ? C.fuoco : C.ghiaccio;
+    const { forte, segno = 'schegge', suono = 'schegge' } = m, stella = segno === 'stelle', tinte = stella ? C.oro : segno === 'tizzoni' ? C.fuoco : segno === 'spine' ? C.verde : C.ghiaccio;
     G.bagliore(bocca(chi).x, bocca(chi).y, 24, tinte, { dura: 340, punte: stella ? 5 : 4 });
     await G.attacca(chi);
     Effetti.fai(suono);
@@ -124,6 +124,7 @@ const MODI = {
       S.effetto(segno, b.x, b.y - 30);
       if (segno === 'cipria') G.polvere(b.x, b.petto.y + 10, 24, [0xe88a9c, 0xffd8dc], { quanti: 6 });
       else if (segno === 'sacco') G.polvere(b.x, b.y + 2, 40, C.polvere, { quanti: 9 });
+      else if (segno === 'spine') G.polvere(b.x, b.y + 2, 28, C.polvere, { quanti: 6 });
       else for (let i = 0; i < (forte ? 5 : 3); i++) cade(G, b.x + caso(-18, 18), b.y - caso(0, 22), tinte, { dopo: i * 34, stella: stella && i % 2 === 0 });
       await G.pausa(forte ? 110 : 80);
     }

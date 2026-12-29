@@ -328,7 +328,6 @@ const DATI = {
                          [['austerita', 'silenzio'], ['ozio', 'omerta'], ['omerta', 'silenzio'], ['ozio', 'puntualita'], ['ozio', 'silenzio']],
                          [['ozio', 'omerta', 'silenzio'], ['ozio', 'silenzio', 'puntualita'], ['omerta', 'silenzio', 'puntualita'], ['ozio', 'omerta', 'puntualita']]] },
 
-<<<<<<< HEAD
     // Il Giardino d'inverno. Ognuno teme un elemento e resiste ad altri. Chi ha molta difesa e poche resistenze è adatto alla gilda, chi il contrario alla squadra della storia.
     // fase2.resiste: le resistenze della seconda stagione. Con due squadre la Giardiniera non cambia da sola: ogni metà del piano è una stagione
     girasole:  { vita: 225000, attacco: 2780, velocita: 85, difesa: 0.6, resiste: { fuoco: 0.25, acqua: -0.5 }, mira: 'caso', colore: '#c8962a',
@@ -350,10 +349,7 @@ const DATI = {
     giardiniera: { vita: 7200000, attacco: 4600, velocita: 116, difesa: 0.2, resiste: { fuoco: 0.5, natura: 0.5, fulmine: 0.25 }, mira: 'caso', colore: '#6f8f3a', capo: true,
                  schema: ['mazzata', 'semina', 'canicola'],
                  fase2: { soglia: 0.5, velocita: 108, difesa: 0.6, resiste: { acqua: 0.25, fuoco: -0.5 }, schema: ['gelata', 'mazzata', 'carica', 'potatura'] } },
-    // Il branco dei Sotterranei: contano solo le proporzioni tra loro, la forza la dà l'ondata (vedi "branchi" in ondate)
-=======
     // Gli animali, che si mischiano ai nemici di ogni regione: qui contano velocità, mosse e difesa, la vita e l'attacco li prendono da chi sostituiscono (vedi "animali")
->>>>>>> origin/main
     randagio:  { vita: 270, attacco: 44, velocita: 125, resiste: { fuoco: -0.5 }, mira: 'nascosta', colore: '#6a5a4a',
                  schema: ['morso'] },
     caprone:   { vita: 300, attacco: 48, velocita: 90, difesa: 0.25, mira: 'caso', estrae: true, colore: '#7a6f5a',
@@ -892,7 +888,7 @@ const DATI = {
             { nemici: ['pupazzo', 'pupazzo', 'ghiacciolo'], vita: 0.95, danno: 0.95 },
             { nemici: ['lupo', 'pupazzo', 'lupo'], vita: 0.95, danno: 0.95 },
           ]] },
-        { raro: true, mete: [[{ nemici: ['spaventapasseri'], vita: 0.82, danno: 0.83 }], [{ nemici: ['orso'], vita: 1.1, danno: 1.1 }]] },
+        { raro: true, mete: [[{ nemici: ['spaventapasseri'], vita: 0.84, danno: 0.86 }], [{ nemici: ['orso'], vita: 1.25, danno: 1.3 }]] },
         { mete: [[
             { nemici: ['girasole', 'vespa', 'rovo'], vita: 1.05, danno: 1.05 },
             { nemici: ['vespa', 'vespa', 'rovo'], vita: 1.05, danno: 1.05 },
@@ -927,7 +923,7 @@ const DATI = {
             { nemici: ['lupo', 'pupazzo', 'lupo'], vita: 1.2, danno: 1.2 },
           ]] },
         { riposo: true },
-        { mete: [[{ nemici: ['giardiniera'], vita: 1.1, danno: 1.15 }], [{ nemici: ['giardiniera'], vita: 0.88, danno: 0.83, faseDue: true }]] },
+        { mete: [[{ nemici: ['giardiniera'], vita: 1.25, danno: 1.32 }], [{ nemici: ['giardiniera'], vita: 0.9, danno: 0.88, faseDue: true }]] },
       ],
     },
   },
@@ -1228,15 +1224,9 @@ const DATI = {
                  paggio: 5, lanciere: 6, specchiera: 5, vetraia: 5, armatura: 7, mastro: 45, regina: 75,
                  apprendista: 6, cometa: 6, guardastelle: 7, lustralenti: 6, astrolabio: 9, orologiaio: 55, astronoma: 90,
                  comparsa: 7, maschera: 9, truccatrice: 8, macchinista: 10, schermidore: 10, suggeritore: 75, impresario: 130,
-<<<<<<< HEAD
                  giurato: 34, usciere: 44, testimone: 40, scrivano: 42, boia: 50, avvocato: 320, giudice: 600,
-                 girasole: 70, vespa: 60, rovo: 62, pupazzo: 70, ghiacciolo: 64, lupo: 66, spaventapasseri: 260, orso: 260, giardiniera: 1000,
-                 randagio: 5, caprone: 5, gazza: 5 },   // gli evocati non ne danno
+                 girasole: 70, vespa: 60, rovo: 62, pupazzo: 70, ghiacciolo: 64, lupo: 66, spaventapasseri: 260, orso: 260, giardiniera: 1000 },   // gli evocati non ne danno
     essenzaCapi: { guardiano: 40, re: 60, capomastro: 50, colosso: 80, beniamino: 60, campionessa: 100, mastro: 70, regina: 120, orologiaio: 80, astronoma: 140, suggeritore: 100, impresario: 170, avvocato: 120, giudice: 200, spaventapasseri: 70, orso: 70, giardiniera: 240 },          // alla prima vittoria
-=======
-                 giurato: 34, usciere: 44, testimone: 40, scrivano: 42, boia: 50, avvocato: 320, giudice: 600 },   // gli evocati non ne danno
-    essenzaCapi: { guardiano: 40, re: 60, capomastro: 50, colosso: 80, beniamino: 60, campionessa: 100, mastro: 70, regina: 120, orologiaio: 80, astronoma: 140, suggeritore: 100, impresario: 170, avvocato: 120, giudice: 200 },          // alla prima vittoria
->>>>>>> origin/main
     parteRipetuta: 0.2,                              // parte dell'essenza dalla seconda vittoria in poi
     essenzaBuff: { normale: 2, raro: 6 },            // vendita automatica, solo battendo il boss
     oroSenzaUnici: 60,                               // dal boss, quando i suoi pezzi unici sono finiti
@@ -3420,10 +3410,17 @@ function creaRegole(DATI) {
   const mete = s => s.schiera.gruppi.map((g, meta) => {
     const quale = gruppo({ ...s, gruppo: g });
     return { stagione: D.regioni[s.regione].stagioni[meta], squadra: chiVa(s, meta), fatta: meta < s.schiera.meta, nemici: quale.nemici.map(tipo => {
-      const d = D.nemici[tipo], n = { tipo, faseDue: !!quale.faseDue };
-      return { ...n, pv: Math.round(d.vita * quale.vita), attacco: Math.round(d.attacco * quale.danno), velocita: n.faseDue ? d.fase2.velocita : d.velocita, difesa: difesaDi(n), barre: d.barre || 1, resiste: { ...resistenze(n) } };
+      const d = D.nemici[tipo], n = { tipo, faseDue: !!quale.faseDue }, { vita, danno } = gruppo({ ...s, gruppo: g }, tipo);
+      return { ...n, pv: Math.round(d.vita * vita), attacco: Math.round(d.attacco * danno), velocita: n.faseDue ? d.fase2.velocita : d.velocita, difesa: difesaDi(n), barre: d.barre || 1, resiste: { ...resistenze(n) } };
     }) };
   });
+  // In quale stagione si combatte, dove i piani hanno due metà. Con una squadra sola lo dice il gruppo che si affronta
+  function stagioneDi(s) {
+    const { stagioni } = D.regioni[s.regione], { mete: due, gruppi } = pianoAttuale(s);
+    if (!stagioni || s.sfida) return null;
+    if (s.nemici.some(n => n.faseDue)) return stagioni[1];            // l'ombra della Giardiniera cambia stagione da sola
+    return stagioni[s.schiera ? s.schiera.meta : due ? +(s.gruppo % gruppi.length >= due[0].length) : 0];
+  }
   function scambiaMete(s) {
     if (s.fase !== 'schieramento' || s.schiera.meta) return false;
     s.schiera.prima = altraSquadra(s.schiera.prima);
@@ -3524,11 +3521,11 @@ function creaRegole(DATI) {
     }
     if (s.schiera) {                          // prima di entrare si vede chi c'è nelle due metà
       const { mete: [prima, poi] } = pianoAttuale(s);
-      Object.assign(s.schiera, { meta: 0, gruppi: [Math.floor(casuale(s) * prima.length), prima.length + Math.floor(casuale(s) * poi.length)] });
+      Object.assign(s.schiera, { meta: 0, gruppi: [[0, prima], [prima.length, poi]].map(([da, g]) => conAnimali(s, numero, da + Math.floor(casuale(s) * g.length))) });
       s.fase = 'schieramento';
       return;
     }
-    s.gruppo = strada?.gruppo ?? estraiGruppo(s);
+    s.gruppo = strada?.gruppo ?? conAnimali(s, numero, Math.floor(casuale(s) * pianoAttuale(s).gruppi.length));
     if (s.tomba && s.tomba !== PROVA) s.gruppo = pianoAttuale(s).gruppi.findIndex(g => g.nemici.includes(s.tomba));
     apreScontro(s);
   }
@@ -3543,18 +3540,8 @@ function creaRegole(DATI) {
     Object.assign(s, { favore: 0, reazione: 0, noia: 0, bis: false, trono: null, allineati: ha(s, 'allineamento') });   // allineati: la prossima ulti di John e Jane è quella più forte
     s.intesa = Math.min(intesaMassima(s), (ha(s, 'intesaIniziale') ? valore(s, 'intesaIniziale').livelli : 0) +
       s.eroi.reduce((t, e) => t + e.intesaIniziale, 0));
-<<<<<<< HEAD
   }
   function apreScontro(s) {
-=======
-    s.offerta = [];
-    if (pianoAttuale(s).riposo) {
-      if (s.clausole.some(id => D.clausole.lista[id].senzaRiposo)) return iniziaPiano(s, numero + 1);
-      s.fase = 'riposo';
-      return;
-    }
-    s.gruppo = strada?.gruppo ?? conAnimali(s, numero, Math.floor(casuale(s) * pianoAttuale(s).gruppi.length));
->>>>>>> origin/main
     s.fase = 'avanza';
     if (conPubblico(s)) s.favore = limitaFavore((gruppo(s).favore || 0) + (ha(s, 'beniamini') ? valore(s, 'beniamini').livelli : 0));
     for (const e of s.eroi) {
@@ -4010,13 +3997,8 @@ function creaRegole(DATI) {
     const { oroNemici, essenzaCapi, parteRipetuta } = D.guadagni, { nemico, capo } = G.livelli.esperienza, quanta = essenzaCapi[n.tipo] ? capo : nemico;
     if (s.schiera && !s.schiera.meta && D.nemici[n.tipo].fase2) return;   // è solo a metà: il premio arriva battendo anche l'altra stagione
     s.guadagni.esperienza += quanta;
-<<<<<<< HEAD
     for (const e of tutti(s)) e.esperienza += quanta;
-    s.guadagni.oroNemici += oroNemici[n.tipo];
-=======
-    for (const e of s.eroi) e.esperienza += quanta;
     s.guadagni.oroNemici += oroNemici[n.tipo] ?? Math.round(inMedia(gruppo(s).originali ?? gruppo(s).nemici, x => oroNemici[x]));   // un animale vale quanto chi sostituisce
->>>>>>> origin/main
     if (!essenzaCapi[n.tipo]) return;
     s.guadagni.essenzaCapi += Math.round(essenzaCapi[n.tipo] * (s.vinti[n.tipo] ? parteRipetuta : 1));
     s.vinti[n.tipo]++;
@@ -6174,7 +6156,7 @@ function creaRegole(DATI) {
   function validaSchiera(s, modello, simile, noti) {
     const { meta, gruppi, prima, altra } = s.schiera, sua = modello.schiera.altra, { mete: due } = pianoAttuale(s), quanti = due ? due[0].length : 0;
     const tocca2 = ['avanza', 'azione', 'parata'].includes(s.fase);
-    return [0, 1].includes(meta) && ['storia', 'gilda'].includes(prima) && (!due || (gruppi.length === 2 && gruppi[0] >= 0 && gruppi[0] < quanti && gruppi[1] >= quanti && gruppi[1] < quanti + due[1].length)) &&
+    return [0, 1].includes(meta) && ['storia', 'gilda'].includes(prima) && (!due || (gruppi.length === 2 && gruppi.every((g, i) => g >= 0 && !!gruppoDi(pianoAttuale(s).gruppi, g) && (g % pianoAttuale(s).gruppi.length >= quanti) === !!i))) &&
       (s.fase !== 'schieramento' || !!due) && (!tocca2 || (s.gruppo === gruppi[meta] && tocca(s) === chiVa(s, meta))) &&
       simile(altra, sua, []) && noti(altra.buff, D.buff) && noti(altra.potenziati, D.buff) && noti(altra.nodi, D.nodi) && noti(altra.tratti, D.tratti) && simile(altra.livelliSkill, sua.livelliSkill, []) &&
       altra.eroi.length === sua.eroi.length && altra.eroi.every((e, i) => e.id === sua.eroi[i].id && e.livello >= 1 && e.esperienza >= 0 && simile(e, sua.eroi[i], []));
@@ -6210,13 +6192,8 @@ function creaRegole(DATI) {
         ultiCondivise.includes(s.ulti) && noti(s.buff, D.buff) && noti(s.potenziati, D.buff) && noti(s.offerta, D.buff) && noti(s.nodi, D.nodi) && noti(s.tratti, D.tratti) &&
         simile(s.guadagni, modello.guadagni, ['pezzo']) && s.guadagni.pezzo === null && simile(s.incassato, modello.incassato, []) && simile(s.vinti, modello.vinti, []) && simile(s.completate, modello.completate, []) &&
         s.eroi.length === modello.eroi.length && simile(s.livelliSkill, modello.livelliSkill, []) && simile(s.scalati, modello.scalati, []) && s.eroi.every((e, i) => e.id === modello.eroi[i].id && e.livello >= 1 && e.esperienza >= 0 && simile(e, modello.eroi[i], [])) &&
-<<<<<<< HEAD
         [...(due && !lotta ? [] : s.nemici), ...(s.trono ? [s.trono] : [])].every(n => Object.hasOwn(D.nemici, n.tipo) && simile(n, uno, ['lettera']) && modello.eroi.some(e => e.id === n.mira)) &&
-        (s.fase === 'percorso') === s.strade.length > 0 && s.strade.every(x => (x.premio === null || premi.includes(x.premio)) && (x.gruppo === null || !!pianiDi(s.regione)[s.piano]?.gruppi?.[x.gruppo])) && (s.premio === null || premi.includes(s.premio)) &&
-=======
-        [...s.nemici, ...(s.trono ? [s.trono] : [])].every(n => Object.hasOwn(D.nemici, n.tipo) && simile(n, modello.nemici[0], ['lettera']) && modello.eroi.some(e => e.id === n.mira)) &&
         (s.fase === 'percorso') === s.strade.length > 0 && s.strade.every(x => (x.premio === null || premi.includes(x.premio)) && (x.gruppo === null || !!(pianiDi(s.regione)[s.piano]?.gruppi && gruppoDi(pianiDi(s.regione)[s.piano].gruppi, x.gruppo)))) && (s.premio === null || premi.includes(s.premio)) &&
->>>>>>> origin/main
         (s.fase === 'riposo') === !!piano.riposo && (s.fase !== 'buff' || s.offerta.length > 0) &&
         (!lotta || (!!(piano.gruppi && gruppoDi(piano.gruppi, s.gruppo)) && vivi(s.eroi).length > 0 && vivi(s.nemici).length > 0)) &&
         (s.fase === 'azione' ? vivi(s.eroi).some(e => e.id === s.attore) : true) &&
@@ -6441,7 +6418,7 @@ function creaRegole(DATI) {
            PROVA, sfidabile, tombe, postoCapo, cimiteroAperto, tombaAperta, premioOmbra, iniziaOmbra,
            iniziaGilda, dellaGilda, gildaAperta, costruisciGilda, arruola, iniziaSeconda, iniziaSaggio, tuttaLaGilda, dati: D, colpitiCon, reazioniPreviste, valoriReazione,
            regioneOndate, iniziaOndate, bottino, aumentoOndata, minibossOndata, inFondo, rilancioOndata, rilancia, esciOndate, iniziaRun, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, qualeTesto, valoriNodo, unici, uniciDi, uniciPresi,
-           pianiDi, pianiRun, pianoAttuale, difesa, intervallo, suUno, radunati, passante, nellaGilda, prezzoGilda, iniziaSfida, mete, scambiaMete, entraMeta, conMete, mancaGilda, tutti, tocca, regioneAperta, regioniAperte,
+           pianiDi, pianiRun, pianoAttuale, difesa, intervallo, suUno, radunati, passante, nellaGilda, prezzoGilda, iniziaSfida, mete, stagioneDi, scambiaMete, entraMeta, conMete, mancaGilda, tutti, tocca, regioneAperta, regioniAperte,
            nuovaRun, stradeAperte, scegliStrada, oroTrovato, categoriaDi, riposa, potenziabili, intesaMassima, avanza, risolviParata, caricaPropria, posizioneParata, esitoParata, parataAutomatica, valoriParata, parante, esegui, lanciaUlti, bloccoUlti, ultiDi, ultiAperte, scegliUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, barraTurni, intenzione, blocco,
            gruppo,
            bersagliValidi, colpisceTutti, dannoPrevisto, spostamentiPrevisti, rimbalzo, riverberoPrevisto, rovente, puntiMassimi, conPubblico, annoia, round, furia, roundTotali,

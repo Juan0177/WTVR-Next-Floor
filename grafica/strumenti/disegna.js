@@ -2683,6 +2683,16 @@ striscia('tizzoni', 48, 64, [0, 1, 2, 3, 4].map(i => t => {
     t.rett(x, y - m / 2, m, m, '#d9542b'); t.rett(x, y - m / 2, m - 1, m - 1, '#ff9a3c'); t.rett(x + 1, y - m / 2 + 1, 2, 2, i === 4 ? '#ff9a3c' : '#fff0a8');
   });
 }));
+// Spine: i rovi escono da terra sotto ai bersagli, e poi rientrano
+striscia('spine', 48, 64, [0.35, 0.8, 1, 1, 0.45].map((q, i) => t => {
+  for (const [x, h, piega] of [[6, 22, -5], [15, 38, -3], [24, 50, 2], [33, 36, 4], [42, 20, 6]]) {
+    const a = Math.round(h * q), X = x + Math.round(piega * q), y = 60;
+    t.pezzo(NERO, g => { g.poligono([[x - 3, y], [X, y - a], [x + 3, y]], '#4f7a3a'); });
+    t.linea(x + 1, y - 2, X, y - a + 3, '#a8d070');
+    if (q > 0.7) for (const [k, s] of [[0.35, -1], [0.6, 1]]) { const Y = Math.round(y - a * k), c = Math.round(x + (X - x) * k); t.linea(c, Y, c + s * 4, Y - 3, '#ffe0b8'); }
+  }
+  if (i > 0 && i < 4) for (const [x, y] of [[4, 34], [40, 30], [11, 16], [36, 12]]) t.rett(x + i, y - i * 3, 2, 2, '#ff8468');
+}));
 striscia('fiammella', 32, 40, [9, 17, 24, 19, 10].map((h, i) => t => {
   for (const [x, k] of [[8, 0.7], [16, 1], [24, 0.6]]) for (const [c, r, q] of [['#d9542b', 5, 1], ['#ff9a3c', 3, 0.7], ['#fff0a8', 1, 0.4]]) {
     const a = h * k * q, s = (i + x / 8) % 2 ? 1 : -1, y = 38 - (i > 2 ? (i - 2) * 6 : 0);

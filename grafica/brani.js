@@ -216,6 +216,22 @@ const BRANI = {
         voce: 'eb5/3 ab5 c6/3 bb5 | bb5/2 f5/2 d5/4 | g5/3 bb5 eb5/2 g5/2 | g5/3 f5 eb5/2 c5/2 | c5/3 f5 ab5/2 c6/2 | c6/2 g5/2 eb5/4 | f5/3 ab5 db6/3 c6 | b5/4 g5/2 d5/2' },
     } },
 
+  // La serra: d'estate un flauto in maggiore, poi la stessa melodia gela, in minore e su un carillon
+  giardino: { tempo: 112, misura: 6, forma: 'A A2 B B2',
+    strumenti: { voce: { suono: 'flauto' }, gelo: { suono: 'carillon', volume: 1.1 }, contro: { suono: 'violino', volume: 0.8 }, liuto: { suono: 'liuto', da: 'g3' }, gocce: { suono: 'gocce', da: 'g4', volume: 0.9 }, archi: { suono: 'tappeto', da: 'g3', volume: 0.8 }, basso: { suono: 'basso', da: 'e2', volume: 0.85 } },
+    parti: {
+      A: { accordi: 'G | C | Am | D | G | Em | C | D', liuto: '1 5 8 0 8 5', basso: '1/4 5/2', colpi: { tamburo: 'x...o...o...', rullante: '....o...o.oo' },
+        voce: 'd5/2 g5/2 b5/2 | c6/3 b5 g5/2 | a5/2 e5/2 c5/2 | f#5/4 a5/2 | b5/3 a5 g5/2 | e5/2 g5/2 b5/2 | c6/2 b5/2 a5/2 | f#5/3 e5 d5/2' },
+      A2: { accordi: 'G | C | Am | D | G | Em | Am,D | G', liuto: '1 5 8 0 8 5', basso: '1/4 5/2', colpi: { tamburo: 'x...o...o...', rullante: '....o...o.oo' },
+        contro: 'b4/6 | e5/6 | c5/6 | a4/6 | d5/6 | g4/4 b4/2 | c5/3 d5/3 | b4/6',
+        voce: 'd5/2 g5/2 b5/2 | c6/3 b5 g5/2 | a5/2 e5/2 c5/2 | f#5/4 a5/2 | b5/3 a5 g5/2 | e5/2 g5/2 b5/2 | c6 b5 a5 f#5 e5 d5 | g5/6' },
+      B: { accordi: 'Gm | Cm | Am | D | Gm | Eb | Cm | D', gocce: '1 5 8 0 8 5', archi: '135/6', basso: '1/6', colpi: { ticchettio: 'x...o...o...' },
+        gelo: 'd5/2 g5/2 bb5/2 | c6/3 bb5 g5/2 | a5/2 e5/2 c5/2 | f#5/4 a5/2 | bb5/3 a5 g5/2 | eb5/2 g5/2 bb5/2 | c6/2 bb5/2 a5/2 | f#5/3 eb5 d5/2' },
+      B2: { accordi: 'Gm | Cm | F | Bb | Eb | Cm | D | D7', gocce: '1 5 8 0 8 5', archi: '135/6', basso: '1/4 5/2', colpi: { ticchettio: 'x...o...o...', tamburo: 'x...........' },
+        contro: 'g4/6 | eb5/6 | c5/6 | d5/6 | bb4/6 | c5/6 | a4/6 | f#4/4 a4/2',
+        gelo: 'g5/4 bb5/2 | eb6/3 d6 c6/2 | a5/2 c6/2 f6/2 | d6/4 bb5/2 | g5/2 bb5/2 eb6/2 | c6/3 bb5 g5/2 | f#5/2 a5/2 d6/2 | c6/2 a5/2 f#5/2' },
+    } },
+
   // Il tema dei guardiani è uno solo: ogni zona lo suona a modo suo
   guardiano: { tempo: 150, misura: 8, forma: 'A A B', daCapo: true,
     strumenti: { voce: { suono: 'lama', volume: 1.1 }, sotto: { suono: 'corno', da: 'g3', volume: 0.5 }, basso: { suono: 'bassoDuro', da: 'e2', volume: 1.1 } },
@@ -232,6 +248,7 @@ const BRANI = {
       osservatorio: { trasponi: -2, strumenti: { voce: { suono: 'quadra', volume: 1.1 }, sotto: { suono: 'gocce', da: 'g4', volume: 1 } }, colpi: { ticchettio: 'x.o.x.o.x.o.x.o.' } },
       teatro: { trasponi: 3, tempo: 158, strumenti: { voce: { suono: 'corno', volume: 1.1 }, sotto: { suono: 'pizzico', da: 'g3', volume: 1 } }, colpi: { mani: '....x.......x...' } },
       tribunale: { trasponi: -5, tempo: 136, strumenti: { voce: { suono: 'tromba', volume: 1 }, sotto: { suono: 'organo', da: 'g3', volume: 0.9 } }, colpi: { martelletto: 'x...........x...' } },
+      giardino: { trasponi: 4, tempo: 146, strumenti: { voce: { suono: 'lama', volume: 1 }, sotto: { suono: 'liuto', da: 'g3', volume: 1.1 } }, colpi: { tamburo: 'x.....x.x...o...' } },
     } },
 
   bossCripta: { tempo: 156, misura: 8, forma: 'A A B', daCapo: true,
@@ -333,6 +350,21 @@ const BRANI = {
         voce: 'a5/4 f5/2 d5/2 | c5/4 e5/4 | d5/2 f5/2 bb5/4 | a5/6 f5/2 | g5/2 bb5/2 d5/4 | f5/4 a5/4 | bb5/2 a5/2 g5/2 f5/2 | g5/8' },
     } },
 
+  // La Giardiniera: A è l'estate, veloce e in maggiore a metà; B l'inverno, con la melodia che rallenta sul carillon; C le due stagioni insieme
+  bossGiardino: { tempo: 144, misura: 8, forma: 'A A2 B C', daCapo: true,
+    strumenti: { voce: { suono: 'violino', volume: 1.9 }, gelo: { suono: 'carillon', volume: 1.3 }, liuto: { suono: 'liuto', da: 'g3', volume: 1.1 }, archi: { suono: 'organo', da: 'g3', volume: 0.4 }, corni: { suono: 'corno', da: 'g3', volume: 0.45 }, basso: { suono: 'bassoDuro', da: 'e2', volume: 1.1 } },
+    parti: {
+      A: { accordi: 'Em | Em | C | D | Em | G | Am | B7', liuto: '1 5 8 5 0 5 8 5', basso: '1 1 8 1 1 8 1 5', colpi: { cassa: 'x...x...x...x...', rullante: '....x.......x..o', piatto: 'x.o.o.o.o.o.o.o.' },
+        voce: 'e5 g5 b5/2 a5 g5 f#5/2 | g5/3 f#5 e5/4 | c5 e5 g5/2 c6/2 b5/2 | a5/3 g5 f#5/4 | e5 g5 b5/2 e6/2 d6/2 | b5/3 a5 g5/2 d5/2 | c6/2 a5/2 e5/2 a5/2 | b5/2 a5/2 f#5/2 d#5/2' },
+      A2: { accordi: 'Em | Em | C | D | G | D | C | B7', liuto: '1 5 8 5 0 5 8 5', corni: '135/2 . 135 135/2 135/2', basso: '1 1 8 1 1 8 1 5', colpi: { cassa: 'x...x...x...x...', rullante: '....x..o....x.oo', piatto: 'x.o.o.o.x.o.o.o.' },
+        voce: 'e5 g5 b5/2 a5 g5 f#5/2 | g5/3 f#5 e5/4 | c5 e5 g5/2 c6/2 b5/2 | a5/3 g5 f#5/4 | b5/2 d6/2 g5/2 b5/2 | a5/3 f#5 d5/2 a5/2 | g5/2 e5/2 c6/2 b5/2 | b5/4 d#5/4' },
+      B: { accordi: 'Em | C | Am | Em | F | C | F#dim | B7', archi: '135/8', basso: '1/4 5/4', colpi: { cassa: 'x.......x.......', ticchettio: 'x...o...x...o...', rullante: '............o...' },
+        gelo: 'b5/4 g5/4 | e6/4 d6/2 c6/2 | c6/2 b5/2 a5/4 | g5/4 e5/4 | a5/4 c6/4 | g5/2 c6/2 e6/4 | c6/2 a5/2 f#5/4 | a5/2 f#5/2 d#5/4' },
+      C: { accordi: 'Em | C | Am | B7 | Em | C | F | B7', liuto: '1 5 8 5 0 5 8 5', corni: '135/4 135/4', basso: '1 1 8 1 5 1 8 1', colpi: { cassa: 'x...x...x.x.x...', rullante: '....x..o....x.xx', piatto: 'x.o.o.o.o.o.o.o.' },
+        gelo: 'b5/4 e6/4 | g5/4 c6/4 | e5/4 a5/4 | f#5/4 d#5/4 | b5/4 e6/4 | e6/4 c6/4 | c6/4 a5/4 | f#5/4 b5/4',
+        voce: 'g5/2 b5/2 e6/2 b5/2 | e5/2 g5/2 c6/2 g5/2 | c5/2 e5/2 a5/2 c6/2 | b5/3 a5 f#5/2 d#5/2 | g5/2 b5/2 e6/3 d6 | c6/3 b5 g5/2 e5/2 | f5/2 a5/2 c6/2 f6/2 | d#6/2 b5/2 a5/2 f#5/2' },
+    } },
+
   vittoria: { tempo: 116, misura: 8, forma: 'A B', daCapo: true,
     strumenti: { voce: { suono: 'tromba' }, dolce: { suono: 'flauto', volume: 0.7 }, liuto: { suono: 'liuto', da: 'a3', volume: 0.7 }, archi: { suono: 'tappeto', da: 'a3' }, basso: { suono: 'basso', da: 'e2', volume: 0.7 } },
     parti: {
@@ -357,6 +389,7 @@ const SCALETTA = {
     cripta: { scontro: 'cripta', boss: 'bossCripta' }, fucina: { scontro: 'fucina', boss: 'bossFucina' }, arena: { scontro: 'arena', boss: 'bossArena' },
     castello: { scontro: 'castello', boss: 'bossCastello' }, osservatorio: { scontro: 'osservatorio', boss: 'bossOsservatorio' },
     teatro: { scontro: 'teatro', boss: 'bossTeatro' }, tribunale: { scontro: 'tribunale', boss: 'bossTribunale' },
+    giardino: { scontro: 'giardino', boss: 'bossGiardino' },
   },
   ondate: 'ondate',                          // i Sotterranei, da qualunque zona arrivino i nemici
   attutite: ['schieramento', 'buff', 'percorso', 'camerino', 'buffPresi', 'pausa', 'bivio'],          // si sente ancora lo scontro, come da dietro una porta

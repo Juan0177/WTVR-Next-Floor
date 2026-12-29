@@ -27,7 +27,7 @@ Object.assign(Schermate.prototype, {
     const facce = Y; Y += 32;
     for (const n of nemici) {
       const X = x + 36, su = Y, vita = `${p.breve(n.pv)}${n.barre > 1 ? ' x' + n.barre : ''}`;
-      pezzi.push(() => { f.scheda(x + 7, su, 24, 24, C.spento, C.bordo); f.ritratto(x + 9, su + 2, { tipo: n.tipo, lato: 'nemici' }); });
+      pezzi.push(() => { f.scheda(x + 7, su, 24, 24, C.spento, C.bordo); f.ritratto(x + 9, su + 2, { ...n, lato: 'nemici' }); });
       for (const r of f.aCapo(p.t(`nemici.${n.tipo}.nome`), l - 44)) { scrivi(X, Y, r, C.testo); Y += 14; }
       pezzi.push(((Y0) => () => { f.icona(X, Y0 - 2, 'cura'); f.testo(X + 16, Y0, vita, C.testo); if (n.difesa) { const D0 = X + 16 + f.larga(vita) + 8; f.icona(D0, Y0 - 2, 'corazza'); f.testo(D0 + 16, Y0, Math.round(n.difesa * 100) + '%', C.testo); } })(Y));
       Y += 16;
