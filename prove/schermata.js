@@ -20,7 +20,7 @@ class Segnato extends Foglio {
 }
 // disegna(S): che cosa si rifà a ogni tocco. nomi: quelli scelti da chi gioca
 function schermata(lingua, largo, alto, disegna, nomi = {}, tocca = true) {
-  const p = Object.assign(Object.create(Partita.prototype), { lingua, progressi: R.nuoviProgressi(), salvati: 0, salva() { this.salvati++; }, borgo: { tocca },
+  const p = Object.assign(Object.create(Partita.prototype), { lingua, progressi: R.nuoviProgressi(), riserve: [], scene: [], salvati: 0, salva() { this.salvati++; }, borgo: { tocca },
     stanza: { formato: ASPETTO.formati[alto > largo ? 'verticale' : 'orizzontale'].disponi(largo, alto) } });
   p.squadra = p.squadraNuova();
   Object.assign(p.squadra.nomi, nomi);

@@ -21,6 +21,7 @@ class Partita {
     this.progressi = R.nuoviProgressi();
     this.squadra = this.squadraNuova();
     this.scoperte = [];                       // le regioni in cui si è entrati almeno una volta
+    this.riserve = [];                        // chi della gilda, per scelta, resta nella sede
     this.scene = [];                          // quelle già viste: chiavi di ASPETTO.borgo.scene, e di ASPETTO.introduzioni per le zone
     pannello.collega(this);
   }
@@ -53,7 +54,7 @@ class Partita {
   continua() { if (R.inCorso(this.stato)) this.piano(); else this.schermate.vai('villaggio'); }
   nuova() {
     this.autosave.scollega();                 // prima di salvare: quello su Drive non si copre
-    Object.assign(this, { progressi: R.nuoviProgressi(), stato: null, squadra: this.squadraNuova(), scene: [], scoperte: [] });
+    Object.assign(this, { progressi: R.nuoviProgressi(), stato: null, squadra: this.squadraNuova(), scene: [], scoperte: [], riserve: [] });
     this.schermate.avviso = null;
     this.salva();
     this.borgo.ricomincia();
@@ -61,7 +62,7 @@ class Partita {
   }
 
   // --- Progressi e salvataggio -----------------------------------------
-  testoSalvataggio() { return R.scriviSalvataggio(this.progressi, { lingua: this.lingua, squadra: this.squadra, scene: this.scene, scoperte: this.scoperte }, this.stato); }
+  testoSalvataggio() { return R.scriviSalvataggio(this.progressi, { lingua: this.lingua, squadra: this.squadra, scene: this.scene, scoperte: this.scoperte, riserve: this.riserve }, this.stato); }
   // Il gear addosso si vede sui personaggi, ovunque siano
   vesti() { Vestiti.aggiorna(this.stanza.textures, this.progressi); }
   salva() {
@@ -81,6 +82,8 @@ class Partita {
     // I salvataggi di prima non dicono dove si è entrati: lo si capisce da chi è già caduto e dalla run in corso
     const { scoperte } = letto.altro, vinta = id => ASPETTO.titolo.torreCapi.some(c => c.regione === id && this.progressi.vinti[c.capo] > 0);
     this.scoperte = Object.keys(D.regioni).filter(id => (Array.isArray(scoperte) && scoperte.includes(id)) || this.stato?.regione === id || vinta(id));
+    const { riserve } = letto.altro, { gilda } = this.progressi;
+    this.riserve = Array.isArray(riserve) && gilda?.some(id => !riserve.includes(id)) ? gilda.filter(id => riserve.includes(id)) : [];   // almeno uno viene
     this.scene = Array.isArray(letto.altro.scene) ? letto.altro.scene.filter(s => s in ASPETTO.borgo.scene || s in ASPETTO.introduzioni) : [];
     this.squadra.scelta = !!q?.scelta;
     for (const id of Object.keys(this.squadra.nomi)) this.squadra.nomi[id] = String(q?.nomi?.[id] ?? '').slice(0, 10);
@@ -95,10 +98,12 @@ class Partita {
   }
 
   // --- Dentro e fuori dalla torre --------------------------------------
+  // Chi della gilda va in squadra: tutti quelli assunti, meno chi si è lasciato nella sede
+  get squadraGilda() { return (this.progressi.gilda || []).filter(id => !this.riserve.includes(id)); }
   // seconda: va la squadra della gilda, che non tocca la run salvata al guardiano
   entra(daGuardiano, regione, seconda = false) {
     const seme = parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31);
-    const nuovo = seconda ? R.iniziaSeconda(this.progressi, seme, regione) : R.iniziaRun(this.progressi, seme, daGuardiano, regione);
+    const nuovo = seconda ? R.iniziaSeconda(this.progressi, seme, regione, this.squadraGilda) : R.iniziaRun(this.progressi, seme, daGuardiano, regione);
     if (!nuovo) return;                       // lì non si può entrare
     this.stato = nuovo;
     if (!this.scoperte.includes(this.stato.regione)) this.scoperte.push(this.stato.regione);
@@ -108,14 +113,14 @@ class Partita {
   }
   // Nei Sotterranei: i nemici vengono dall'ultima zona in cui si è entrati
   get sotterranei() { return R.regioneOndate(this.progressi, this.scoperte); }
-  scendi() {
-    this.stato = R.iniziaOndate(this.progressi, parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31), this.sotterranei);
+  scendi(seconda = false) {
+    this.stato = R.iniziaOndate(this.progressi, parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31), this.sotterranei, seconda ? this.squadraGilda : null);
     this.salva();
     this.piano();
   }
   // Al cimitero: l'ombra di un boss già battuto
-  sfida(tipo) {
-    this.stato = R.iniziaOmbra(this.progressi, parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31), tipo);
+  sfida(tipo, seconda = false) {
+    this.stato = R.iniziaOmbra(this.progressi, parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31), tipo, seconda ? this.squadraGilda : null);
     this.salva();
     this.piano();
   }

@@ -16,7 +16,7 @@ class QuadroTorre extends Mattoni {
     if (x + l <= largo) return [1, -1].map((passo, i) => ({ passo, x, y: Math.floor(fondo / 2) - a - stacco / 2 + i * (a + stacco), l, a }));
     return [1, -1].map((passo, i) => ({ passo, x: centro - l - stacco / 2 + i * (l + stacco), y: Math.max(4, cima(quanti - 1) - su - a - stacco), l, a }));
   }
-  // piani: dal basso, { id, nome, foglio, stendardo, scelto }. sotto: i Sotterranei, { id, nome, scelto }, se sono aperti: si scelgono sul piano terra. gruppo: chi aspetta davanti alla porta.
+  // piani: dal basso, { id, nome, foglio, stendardo, scelto, cantiere }. cantiere: la zona non c'è ancora, davanti ha un'impalcatura. sotto: i Sotterranei, { id, nome, scelto }, se sono aperti: si scelgono sul piano terra. gruppo: chi aspetta davanti alla porta.
   // Restituisce i riquadri da toccare, contati dall'angolo del disegno: { id, x, y, l, a }. Per primi quelli delle frecce, che portano al posto sopra o sotto a quello scelto
   mostra(inquadra, largo, alto, piani, sotto, gruppo, livello) {
     this.pulisci();
@@ -33,6 +33,7 @@ class QuadroTorre extends Mattoni {
     for (let i = 0; i === 0 || cima(i - 1) > su; i++) {
       const p = piani[i];
       this.pezzo(p?.foglio || 'piano', centro, cima(i), 0.5);
+      if (p?.cantiere) this.impalcatura(centro, cima(i));
       if (p?.stendardo) this.pezzo(p.stendardo, centro, cima(i) + 3, 0.5);
       if (p?.stendardo || p?.scelto) for (const dx of M.finestre) this.pezzo('finestra', centro + dx, cima(i) + 14);
     }
@@ -43,7 +44,7 @@ class QuadroTorre extends Mattoni {
     });
 
     const l = M.targa;
-    posti.forEach(({ nome, scelto, da, a, targa, cantina }) => {
+    posti.forEach(({ nome, scelto, da, a, targa, cantina, cantiere }) => {
       if (cantina) this.cantina(centro, da, largo);
       const g = this.tela(), x = centro - Math.floor(l / 2), y = da + targa;
       if (scelto) for (const [bordo, colore] of [[0, 0x14111c], [1, C.bordoVivo]]) {
@@ -51,13 +52,21 @@ class QuadroTorre extends Mattoni {
         g.fillStyle(colore).fillRect(X, Y, L, s).fillRect(X, Y + A - s, L, s).fillRect(X, Y, s, A).fillRect(X + L - s, Y, s, A);
       }
       this.scheda(x, y, l, 16, scelto ? C.scelta : C.scheda, scelto ? C.bordoVivo : 0x8a93bd, g);
-      this.testo(centro - Math.floor(this.larga(nome) / 2), y + 3, nome, scelto ? C.oro : C.testo);
+      this.testo(centro - Math.floor(this.larga(nome) / 2), y + 3, nome, scelto ? C.oro : cantiere ? C.tenue : C.testo);
     });
     const scale = [...(sotto ? [sotto] : []), ...piani], qui = scale.findIndex(p => p.scelto);   // dal basso, nell'ordine in cui si sale
     const frecce = scale.length < 2 ? [] : QuadroTorre.frecce(largo, misure, piani.length).map(f => ({ ...f, id: scale[qui + f.passo]?.id }));
     for (const f of frecce) this.freccia(f.x, su + f.y, f);
     // Di un piano che finisce dietro ai Sotterranei si tocca solo la parte che si vede
     return [...frecce.filter(f => f.id), ...posti.map(({ id, da, a, cantina }) => ({ id, x: centro - 56, y: da - su, l: 112, a: cantina ? a : Math.min(a, fondo + su - da) })).filter(z => z.a > 0)];
+  }
+  // Pali, assi e una traversa a gradini davanti a un piano ancora da fare
+  impalcatura(centro, y) {
+    const { palo, asse } = ASPETTO.torre.cantiere, g = this.tela(), a = ASPETTO.torre.piano;
+    g.fillStyle(palo);
+    for (const dx of [-46, -2, 42]) g.fillRect(centro + dx, y + 2, 3, a - 2);
+    for (let i = 0; i < 20; i++) g.fillRect(centro - 43 + i * 2, y + 33 - i, 3, 2).fillRect(centro + 40 - i * 2, y + 33 - i, 3, 2);
+    g.fillStyle(asse).fillRect(centro - 50, y + 10, 100, 4).fillRect(centro - 50, y + 33, 100, 4);
   }
   // Un pulsante con un triangolo a gradini. Spento quando da quella parte non c'è più niente
   freccia(x, y, { passo, l, a, id }) {
