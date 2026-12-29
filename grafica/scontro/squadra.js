@@ -24,11 +24,11 @@ Object.assign(Pannello.prototype, {
   // La parte di sopra della scheda. l: da 53 (in sei nella finestra più piccola) in su
   disegnaEroe(u, x, y, l, a) {
     const p = this.partita, C = ASPETTO.colori, vivo = u.pv > 0, attivo = p.diTurno === u.id, parte = u.pv / u.pvMax, nascosta = p.vitaNascosta(u.id) && vivo, rischia = vivo && !nascosta && p.inPericolo.has(u.id);
-    const aiuto = p.aiuti().get(u.id), X = x + (l < 56 ? 23 : 25), spazio = x + l - 1 - X, giu = y + a - 47;       // giu: l'altezza di sempre, anche quando la scheda sporge
+    const aiuto = p.aiuti().get(u.id), m = l < 56 ? 2 : l < 64 ? 3 : 5, X = x + m + (m < 5 ? 21 : 24), spazio = x + l - (m < 3 ? 1 : m) - X, giu = y + a - 47;       // m: il margine ai lati, più piccolo quando si è in tanti; giu: l'altezza di sempre, anche quando la scheda sporge
     const bordo = aiuto?.mirabile && this.pulsa ? C.bene : rischia && this.pulsa ? C.male : this.puntato === u.id ? C.testo : attivo ? C.bordoVivo : C.bordo;
     this.scheda(x, y, l, a + 1, vivo ? C.scheda : C.spento, bordo, this.fondo, attivo || rischia || aiuto?.mirabile ? 2 : 1);
-    this.fondo.fillStyle(this.colore(u)); this.fondo.fillRect(x + 2, giu + 2, 20, 20);
-    const volto = this.ritratto(x + 2, giu + 2, u);
+    this.fondo.fillStyle(this.colore(u)); this.fondo.fillRect(x + m, giu + 3, 20, 20);
+    const volto = this.ritratto(x + m, giu + 3, u);
     if (!vivo) volto?.setAlpha(0.4);
 
     const cheSta = (scritte, largo) => scritte.find(t => this.larga(t) <= largo + 1) ?? '', cifra = n => { const b = p.breve(n).replace(/\s/, ''); return [String(n), b, b.replace(/[.,]\d/, '')]; };   // dal più preciso al più corto
@@ -37,7 +37,7 @@ Object.assign(Pannello.prototype, {
       const come = u.preso ? [p.t('grafica.legenda.nemici.preso.0')] : u.rialzato ? [p.t('stati.nonSiRialza'), p.t('stati.nonSiRialzaBreve')] : [p.t('stati.aTerra')];
       const accanto = cheSta(come, spazio);
       if (accanto) this.testo(X, giu + 8, accanto, C.male);
-      this.testo(x + 4, giu + 33, accanto ? this.corto(p.nome(u.id), l - 7) : cheSta(come, l - 5) || come.at(-1), accanto ? C.tenue : C.male);
+      this.testo(x + m + 1, giu + 33, accanto ? this.corto(p.nome(u.id), l - m * 2) : cheSta(come, l - m * 2 + 1) || come.at(-1), accanto ? C.tenue : C.male);
       return;
     }
     // La vita massima si legge solo se ci sta per tutti
@@ -49,17 +49,17 @@ Object.assign(Pannello.prototype, {
       const t = cheSta(perde, spazio);
       this.testo(X, giu + 14, t, C.male);
       const dopo = X + this.larga(t) + 4;
-      this.testo(dopo, giu + 14, cheSta(scudo, x + l - 1 - dopo), C.scudo);
+      this.testo(dopo, giu + 14, cheSta(scudo, x + l - m - dopo), C.scudo);
     } else this.testo(X, giu + 14, cheSta(scudo, spazio), C.scudo);
     // La barra: la parte in arrivo lampeggia, lo scudo la copre per metà
-    const bl = l - 6, piena = Math.round(bl * parte), via = Math.min(piena, Math.round(bl * arriva / u.pvMax));
-    if (nascosta) this.barra(this.fondo, x + 3, giu + 26, bl, 5, 1, ASPETTO.carte.dorso.fondo);   // piena per tutti: non dice niente
+    const bl = l - m * 2, piena = Math.round(bl * parte), via = Math.min(piena, Math.round(bl * arriva / u.pvMax));
+    if (nascosta) this.barra(this.fondo, x + m, giu + 26, bl, 5, 1, ASPETTO.carte.dorso.fondo);   // piena per tutti: non dice niente
     else {
-      this.barra(this.fondo, x + 3, giu + 26, bl, 5, parte, parte > 0.3 ? C.vita : C.vitaBassa);
-      if (via) { this.fondo.fillStyle(this.pulsa ? C.vitaVuota : C.vitaBassa); this.fondo.fillRect(x + 3 + piena - via, giu + 26, via, 5); }
-      if (u.scudo) { this.fondo.fillStyle(C.scudo); this.fondo.fillRect(x + 3, giu + 26, Math.min(bl, Math.round(bl * u.scudo / u.pvMax)), 2); }
+      this.barra(this.fondo, x + m, giu + 26, bl, 5, parte, parte > 0.3 ? C.vita : C.vitaBassa);
+      if (via) { this.fondo.fillStyle(this.pulsa ? C.vitaVuota : C.vitaBassa); this.fondo.fillRect(x + m + piena - via, giu + 26, via, 5); }
+      if (u.scudo) { this.fondo.fillStyle(C.scudo); this.fondo.fillRect(x + m, giu + 26, Math.min(bl, Math.round(bl * u.scudo / u.pvMax)), 2); }
     }
-    let fine = x + l - 3;
+    let fine = x + l - m;
     for (const s of SEGNI_SCHEDA.map(f => f(u, p)).filter(Boolean)) {
       const ls = (s.icona ? 14 : 0) + this.larga(s.testo || '');
       fine -= ls;
@@ -67,7 +67,7 @@ Object.assign(Pannello.prototype, {
       this.testo(fine + (s.icona ? 14 : 0), giu + 33, s.testo || '', s.colore ?? C.testo);
       fine -= 3;
     }
-    this.testo(x + 4, giu + 33, this.corto(p.nome(u.id), fine - x - 4), attivo ? C.oro : C.testo);
+    this.testo(x + m + 1, giu + 33, this.corto(p.nome(u.id), fine - x - m), attivo ? C.oro : C.testo);
   },
   // Un nome che non ci sta finisce con un punto; senza posto nemmeno per l'iniziale non si scrive
   corto(nome, largo) { let n = nome; while (this.larga(n) > largo && n.length > 2) n = n.slice(0, -2) + '.'; return this.larga(n) > largo ? '' : n; },
@@ -84,8 +84,8 @@ Object.assign(Pannello.prototype, {
     this.scheda(x, y, l, a, C.spento, this.bordoUlti(id, scelta, pronta), this.fondo, scelta || pronta ? 2 : 1);
     if (!spenta) { this.fondo.fillStyle(piena ? C.energiaPiena : C.energia); this.fondo.fillRect(x + 2, y + 2, Math.round((l - 4) * parte), a - 4); }
     if (minimo) { this.fondo.fillStyle(C.bordoVivo); this.fondo.fillRect(x + 2 + Math.round((l - 4) * minimo), y + 1, 2, 5); }   // una tacca in cima, lontana dal numero
-    const detto = numero ?? (piena ? p.t('grafica.scontro.pronta') : Math.floor(parte * 100) + '%'), fine = x + l - 4 - tasto, dx = fine - this.larga(detto), su = y + Math.floor((a - 11) / 2) + (minimo ? 2 : 0);
-    const conIcona = dx - x >= 18, icona = conIcona && this.icona(x + 4, y + Math.floor((a - 13) / 2) + (minimo ? 1 : 0), ASPETTO.mosse[id].icona);
+    const detto = numero ?? (piena ? p.t('grafica.scontro.pronta') : Math.floor(parte * 100) + '%'), fine = x + l - 4 - tasto, dx = fine - this.larga(detto), su = y + Math.floor((a - 11) / 2);
+    const conIcona = dx - x >= 18, icona = conIcona && this.icona(x + 4, y + Math.floor((a - 13) / 2), ASPETTO.mosse[id].icona);
     if (icona && piena) icona.setTint(C.testo).setTintMode(Phaser.TintModes.FILL);
     else if (icona) icona.setAlpha(spenta ? 0.3 : 0.7);
     // Dove c'è posto anche il nome e i danni

@@ -1,5 +1,7 @@
 /* TOTALE: in alto a destra, quanto ha fatto l'attacco in corso. Sale a ogni colpo che arriva e resta un momento dopo l'ultimo.
    Che cosa entra nella somma lo decide R.conta: qui arriva il numero già fatto (ev.somma). Tempi in ASPETTO.totale. */
+const LATO_TOTALE = 11;                       // lo spazio tra le scritte e il bordo
+const STACCO_TOTALE = 11;                     // da ciò che ha sopra
 class Totale extends Mattoni {
   constructor(pannello) {
     super(pannello.scena, PIANI.pannello + 6);
@@ -13,16 +15,16 @@ class Totale extends Mattoni {
     this.fine = this.scena.time.delayedCall(ASPETTO.totale.resta, () => this.togli());
   }
   togli() { this.fine?.remove(); this.fine = null; this.pulisci(); }
-  // Dove sta: sotto ai pulsanti, attaccato al bordo. In verticale lì arrivano le targhe della zona, e si mette sotto anche a quelle
+  // Dove sta: sotto ai pulsanti, con il bordo destro in fila con l'ultimo. In verticale lì arrivano le targhe della zona, e si mette sotto anche a quelle
   posto(l, a) {
-    const F = this.scena.formato, su = F.cima ? F.cima + 5 + this.pannello.inVista().length * PASSO_ETICHETTE : F.tasti + 34;
+    const F = this.scena.formato, su = F.cima ? F.cima + STACCO_TOTALE + this.pannello.inVista().length * PASSO_ETICHETTE : F.tasti + 28 + 7 + STACCO_TOTALE;   // 7: quanto sporgono sotto ai pulsanti le lettere dei tasti (suggerimenti.js)
     return [F.largo - 4 - l, su, l, a];
   }
   disegna(numero) {
-    const C = ASPETTO.colori, nome = this.pannello.partita.t('grafica.scontro.totale'), l = Math.max(this.larga(nome), this.larga(numero) * 2) + 14, [x, y] = this.posto(l, 42);
+    const C = ASPETTO.colori, nome = this.pannello.partita.t('grafica.scontro.totale'), l = Math.max(this.larga(nome) - 1, this.larga(numero) * 2 - 2) + LATO_TOTALE * 2, [x, y] = this.posto(l, 49), fine = x + l - LATO_TOTALE;   // l'ultima lettera ha un punto vuoto a destra, il doppio nel numero
     this.pulisci();
-    this.scheda(x, y, l, 42, C.fondo, C.bordoVivo);
-    this.testo(x + l - 7 - this.larga(nome), y + 3, nome, C.tenue);
-    this.testo(x + l - 6 - this.larga(numero) * 2, y + 16, numero, C.oro, 2);
+    this.scheda(x, y, l, 49, C.fondo, C.bordoVivo);
+    this.testo(fine + 1 - this.larga(nome), y + 6, nome, C.tenue);
+    this.testo(fine + 2 - this.larga(numero) * 2, y + 20, numero, C.oro, 2);
   }
 }

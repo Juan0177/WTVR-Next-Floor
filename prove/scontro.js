@@ -3,8 +3,8 @@ const test = require('node:test'), assert = require('node:assert/strict'), fs = 
 const { ASPETTO, TESTI, R, Partita } = require('./schermata'), leggi = f => fs.readFileSync(path.join(__dirname, '../grafica', f), 'utf8');
 const D = R.dati, LINGUE = Object.keys(TESTI), avanza = new Map(JSON.parse(leggi('lib/carattere.json'))), mossaDi = id => D.skill[id] || D.ulti[id];
 const larga = testo => [...testo].reduce((t, l) => t + (avanza.get(l.charCodeAt(0)) || 0), 0), niente = () => {};
-const { Pannello, Legenda, Stati, postiScontro, ETICHETTE, TASTI_SCONTRO, SEGNI_SCHEDA, POSTI } = new Function('ASPETTO', 'DATI', 'D', 'R', 'TESTI', 'mossaDi', 'segno', 'Controller', 'document', 'aspettoDi', 'Effetti', 'Phaser',
-  ['mattoni.js', 'stati.js', 'glossario.js', 'legenda.js'].map(leggi).join('\n') + require('./pannello') + '; return { Pannello, Legenda, Stati, postiScontro, ETICHETTE, TASTI_SCONTRO, SEGNI_SCHEDA, POSTI };')(
+const { Pannello, Legenda, Stati, postiScontro, ETICHETTE, TASTI_SCONTRO, SEGNI_SCHEDA, POSTI, Totale } = new Function('ASPETTO', 'DATI', 'D', 'R', 'TESTI', 'mossaDi', 'segno', 'Controller', 'document', 'aspettoDi', 'Effetti', 'Phaser',
+  ['mattoni.js', 'stati.js', 'glossario.js', 'legenda.js'].map(leggi).join('\n') + require('./pannello') + '; return { Pannello, Legenda, Stati, postiScontro, ETICHETTE, TASTI_SCONTRO, SEGNI_SCHEDA, POSTI, Totale };')(
   ASPETTO, D, D, R, TESTI, mossaDi, n => (n > 0 ? '+' : '') + n, { modo: null }, { fullscreenEnabled: true }, id => ASPETTO.unita[id], { fai: niente, tocco: f => f() }, { TintModes: { FILL: 1 } });
 const MISURE = [[640, 360], [851, 424], [1276, 636], [1440, 760], [360, 640], [360, 653], [412, 915], [1080, 1080]];
 const formato = (l, a) => ASPETTO.formati[a > l ? 'verticale' : 'orizzontale'].disponi(l, a);
@@ -213,12 +213,12 @@ test('una targa nuova trova posto da sola e si può toccare; un pulsante che non
     const [x, y] = P.inVista().map(e => e.posto);
     assert.ok(separati(x, y)); assert.ok(P.etichette[2].zona.input.enabled && !P.etichette[1].zona.input.enabled);
     P.disponiTasti();
-    const prima = P.TASTI.map(t => t.x), buff = P.postoBuff()[0];
+    const prima = P.TASTI.map(t => t.x), buff = P.postoBuff()[0], via = P.TASTI[2].l + 4;
     P.TASTI[2].c = () => false;
     P.disponiTasti();
     const dopo = P.TASTI.map(t => t.x);
-    assert.equal(dopo[2], null); assert.equal(dopo[3], prima[3]); assert.equal(dopo[1], prima[2]); assert.ok(!P.TASTI[2].zona.input.enabled);
-    assert.equal(P.postoBuff()[0], buff + (F.cima ? 0 : 44)); assert.ok(P.postoBuff()[0] + P.postoBuff()[2] <= dopo[0] || F.cima);
+    assert.equal(dopo[2], null); assert.equal(dopo[3], prima[3]); assert.equal(dopo[1], prima[1] + via); assert.ok(!P.TASTI[2].zona.input.enabled);
+    assert.equal(P.postoBuff()[0], buff + (F.cima ? 0 : via)); assert.ok(P.postoBuff()[0] + P.postoBuff()[2] <= dopo[0] || F.cima);
   }
 });
 test('un segno in più sulla scheda sta accanto al nome, che si accorcia', () => {
@@ -242,4 +242,30 @@ test('in tre o più gli effetti di un colpo sono icone accanto al danno, e il fo
   assert.equal(tanti(3).length, 2);
   assert.equal(tanti(1).length, 4, 'da solo si legge per esteso');
   assert.equal(P.righeIntento(i, n, false).length, 5);
+});
+
+test('i pulsanti in alto hanno lo stesso spazio ai lati della scritta e tra uno e l\'altro, in ogni lingua e misura', () => {
+  for (const lingua of LINGUE) for (const [l, a] of MISURE) {
+    const { P, p, F } = scontro({ lingua, l, a }), riquadri = [];
+    P.scheda = (x, y, w, h) => riquadri.push([x, y, w, h]);
+    P.disponiTasti(); P.disegnaTasti(); P.disegnaPausa();
+    assert.equal(P.scritte.length, 4);
+    for (const { x, l: w, t } of P.scritte) {
+      const [X, , W] = riquadri.find(([X, , W]) => x >= X && x + w <= X + W), sinistra = x - X, destra = X + W - (x + w - 1);
+      assert.ok(sinistra >= 8 && Math.abs(sinistra - destra) <= 1, `${lingua} ${l}x${a} "${t}": ${sinistra} e ${destra}`);
+    }
+    const tutti = [...riquadri, P.postoBuff()], [tx, ty] = F.turni, barra = [tx, ty, P.postoTurno(D.generali.azioniInBarra + 1) - 3, 36];
+    for (const q of tutti) { assert.ok(q[0] + q[2] <= l - 4); assert.ok(separati(q, barra), `${lingua} ${l}x${a}: ${q} sulla barra dei turni`); for (const r of tutti) if (q !== r) assert.ok(separati(q, r) && (q[1] !== r[1] || Math.max(q[0] - r[0] - r[2], r[0] - q[0] - q[2]) >= 4)); }
+  }
+});
+test('il danno totale non tocca i bordi del suo riquadro, sta sotto ai pulsanti e in fila con loro', () => {
+  for (const lingua of LINGUE) for (const [l, a] of MISURE) for (const n of ['7', '43070', '1234567']) {
+    const { P, F } = scontro({ lingua, l, a }), T = Object.assign(Object.create(Totale.prototype), { pannello: P, scena: { formato: F }, larga, pulisci() {} }), scritte = [];
+    let box;
+    T.scheda = (...q) => { box = q; }; T.testo = (x, y, t, c, scala = 1) => scritte.push({ x, y, l: (larga(t) - 1) * scala, a: 11 * scala });
+    T.disegna(n);
+    assert.equal(box[0] + box[2], l - 4);
+    assert.ok(box[1] >= (F.cima || F.tasti + 28 + 7) + 10, 'staccato anche dalle lettere dei tasti');
+    for (const s of scritte) { assert.ok(s.x - box[0] >= 10 && s.y - box[1] >= 5 && box[1] + box[3] - s.y - s.a >= 5, `${lingua} ${n}: ${JSON.stringify([box, s])}`); assert.equal(box[0] + box[2] - s.x - s.l, 11); }
+  }
 });

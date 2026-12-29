@@ -137,6 +137,7 @@ class Pannello extends Mattoni {
     this.pulisci();
     if (F.cima) { g.fillStyle(C.fondo); g.fillRect(0, 0, F.largo, F.cima); g.fillStyle(C.bordo); g.fillRect(0, F.cima, F.largo, 1); }
     this.disegnaTurni();
+    this.disponiTasti();                      // a ogni disegno: cambiando lingua cambiano larghezza
     this.disegnaPiano();
     this.disegnaPausa();
     this.disegnaTasti();

@@ -38,7 +38,7 @@ const Suggerimenti = {
     const sotto = ([x, y, l, a]) => ({ x, y: F.cima ? y : 0, l, a: F.cima ? a : y + a });
     sopra(this.quale('buff', 'B'), sotto(q.postoBuff()));
     sopra(this.quale('menu', 'P'), sotto(q.postoPausa()));
-    for (const t of q.TASTI) if (t.azione && t.x !== null) sopra(this.quale(t.azione, t.lettera), { x: t.x, y: F.tasti, l: 40, a: 28 });
+    for (const t of q.TASTI) if (t.azione && t.x !== null) sopra(this.quale(t.azione, t.lettera), { x: t.x, y: F.tasti, l: t.l, a: 28 });
     const { legenda: g } = q, conNome = g.tasto.width > ASPETTO.legenda.tasto * 2;
     metti(this.quale('legenda', 'L'), g.tasto.x + g.tasto.width / (conNome ? 1 : 2), g.tasto.y + (conNome ? 0 : 18));   // nell'angolo, per non coprire la barra dei turni né il favore del pubblico
     for (const { azione, lettera, posto: [x, y] } of q.inVista()) if (azione) metti(this.quale(azione, lettera), x + 11, y + 18);   // sotto alla sua icona
