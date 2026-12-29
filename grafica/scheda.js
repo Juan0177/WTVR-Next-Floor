@@ -1,23 +1,60 @@
-/* SCHEDA: tutto ciò che c'è da sapere di un personaggio, in una pagina sola: statistiche, poi gear, poi abilità.
-   È una delle schermate, con le stesse tab. Di lato in orizzontale, in cima in verticale, chi è: disegno, nome e livello. */
+/* SCHEDA: tutto ciò che c'è da sapere di un personaggio, diviso in parti: statistiche e gear, abilità, ulti. Se ne vede una per volta.
+   È una delle schermate, con le stesse tab. Di lato in orizzontale, in cima alla prima parte in verticale, chi è: disegno, nome e livello. */
 Object.assign(Schermate.prototype, {
   // La prima volta serve a scegliere chi si vuole essere: la tab aperta è già la scelta, e il pulsante entra nella torre
   eroi(f, p) {
-    const C = ASPETTO.colori, F = p.stanza.formato, c = this.cornice, prima = !p.squadra.scelta, verticale = F.alto > F.largo, { lato } = ASPETTO.scheda, cima = 41 + this.altoTab();
-    const area = verticale ? undefined : { x: lato, y: cima, l: F.largo - lato, a: F.alto - cima };
+    const prima = !p.squadra.scelta;
     if (prima) this.ramo = p.squadra.protagonista;
-    this.paginaTab(prima ? p.t('ui.chiSei') : this.v('personaggi'), { scegli: id => { this.ramo = id; this.slotAperto = null; if (prima && D.personaggi[id].ruolo === 'protagonista') { p.squadra.protagonista = id; p.salva(); } } }, id => {
-      if (verticale) this.schedaChi(f, id);
-      else {
-        Object.assign(c, { x: 8, y: cima + 8, largo: lato - 12 });
-        this.schedaChi(c, id);
-        f.largo = area.l - 16;
-      }
+    this.paginaParti(prima ? p.t('ui.chiSei') : this.v('personaggi'), { scegli: id => { this.ramo = id; this.slotAperto = null; if (prima && D.personaggi[id].ruolo === 'protagonista') { p.guida(id); p.salva(); } } }, () => ['gear', 'abilita', 'ulti'], (id, { parte, chi, posto }) => {
+      if (chi === this.cornice || parte === 'gear' || prima) this.schedaChi(chi, id);
+      if (parte === 'abilita') return this.schedaAbilita(f, id);
+      if (parte === 'ulti') return this.schedaUlti(f, id, posto);
       if (prima) f.paragrafo(p.t('ui.chiSeiTesto'));
       this.schedaStatistiche(f, id);
       this.schedaGear(f, id);
-      this.schedaAbilita(f, id);
+    });
+  },
+
+  // --- Le parti ------------------------------------------------------------
+  // Una pagina con le tab dei personaggi, e sotto una seconda fila con le parti in cui è divisa la scheda. parti(id): quali sono, nessuna se di lui non si sa niente.
+  // La parte aperta resta la stessa passando da un personaggio all'altro. riempi riceve anche { parte, chi: il foglio su cui va chi è, posto: il riquadro fermo della ulti che si legge }
+  paginaParti(titolo, tab, parti, riempi) {
+    const F = this.partita.stanza.formato, c = this.cornice, verticale = F.alto > F.largo, { lato, parti: { stacco, alta }, dettaglio } = ASPETTO.scheda, eroi = tab.eroi || this.presenti();
+    if (!eroi.includes(this.ramo)) this.ramo = eroi[0];
+    const quali = parti(this.ramo), cima = 41 + this.altoTab(), x = verticale ? 0 : lato, y = cima + (quali.length ? stacco + alta : 0), area = { x, y, l: F.largo - x, a: F.alto - y };
+    if (quali.length && !quali.includes(this.parte)) [this.parte] = quali;
+    const parte = quali.length ? this.parte : null;
+    let posto = null;
+    if (parte === 'ulti') {
+      const l = verticale ? area.l : dettaglio.lato(area.l), a = verticale ? dettaglio.sotto : area.a;
+      posto = { x: F.largo - l, y: F.alto - a, l, a };
+      if (verticale) area.a -= a; else area.l -= l;
+    }
+    this.paginaTab(titolo, tab, id => {
+      if (parte) this.disegnaParti(quali, { x: x + 8, y: cima + stacco, l: F.largo - x - 16, a: alta });
+      if (!verticale) { Object.assign(c, { x: 8, y: cima + 8, largo: lato - 12 }); this.corpo.largo = area.l - 16; }
+      riempi(id, { parte, chi: verticale ? this.corpo : c, posto });
     }, area);
+  },
+  // Più basse delle tab dei personaggi e senza riquadro: quella aperta ha una riga d'oro sotto. Da tastiera hanno un numero ognuna
+  disegnaParti(quali, { x, y, l, a }) {
+    const c = this.cornice, C = ASPETTO.colori, { massima, icone } = ASPETTO.scheda.parti, tra = 4, largo = Math.min(massima, Math.floor((l - tra * (quali.length - 1)) / quali.length)), qui = quali.indexOf(this.parte);
+    const conIcona = quali.every(k => c.larga(this.s('parti.' + k)) + 18 + 16 <= largo), apri = k => { this.parte = k; this.slotAperto = null; this.scorre = this.velocita = 0; this.rifai(); };
+    this.apriParte = i => quali[i] && i !== qui && Effetti.tocco(() => apri(quali[i]));
+    this.passaParte = passo => this.apriParte(qui + passo);
+    c.fondo.fillStyle(C.bordo); c.fondo.fillRect(x, y + a - 1, l, 1);
+    quali.forEach((k, i) => {
+      const X = x + i * (largo + tra), aperta = i === qui, nome = this.s('parti.' + k), da = X + Math.floor((largo - c.larga(nome) - (conIcona ? 18 : 0)) / 2);
+      c.fondo.fillStyle(aperta ? C.scelta : C.spento); c.fondo.fillRect(X, y, largo, a - 1);
+      if (aperta) { c.fondo.fillStyle(C.bordoVivo); c.fondo.fillRect(X, y + a - 3, largo, 3); }
+      if (conIcona) c.icona(da, y + Math.floor((a - 13) / 2) - 1, icone[k]).setAlpha(aperta ? 1 : 0.6);
+      c.testo(da + (conIcona ? 18 : 0), y + Math.floor((a - 11) / 2) - 1, nome, aperta ? C.oro : C.tenue);
+      c.tocchi.push({ x: X, y, l: largo, a, aperta, tasto: [{ [qui - 1]: 'veloce', [qui + 1]: 'auto' }[i], i === qui ? null : String(i + 1)], azione: () => apri(k) });
+    });
+  },
+  tastoParti(e) {
+    if (!this.apriParte || this.campo || this.spiegazione.aperta || this.tasto === e || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/^[1-9]$/.test(e.key)) { this.tasto = e; this.apriParte(e.key - 1); }
   },
   s(chiave, valori) { return this.partita.t('grafica.scheda.' + chiave, valori); },
   // Il nome di una parte della scheda, con una riga che arriva fino in fondo. nota: due parole a destra
@@ -53,7 +90,8 @@ Object.assign(Schermate.prototype, {
     if (!squadra.scelta || (D.personaggi[id].ruolo === 'protagonista' && id !== squadra.protagonista)) {
       f.bottone(f.x, f.y, f.largo, 32, p.t(`grafica.squadra.${squadra.scelta ? 'gioca' : 'entra'}`, { chi: p.nomeEroe(id) }), () => {
         const prima = !squadra.scelta;
-        Object.assign(squadra, { protagonista: id, scelta: true });
+        squadra.scelta = true;
+        p.guida(id);
         p.salva();
         prima ? p.entra(false) : this.rifai();
       }, { vivo: true });
@@ -112,104 +150,177 @@ Object.assign(Schermate.prototype, {
   schedaStatistiche(f, id, pr = this.partita.progressi) {
     const { partita: p } = this, C = ASPETTO.colori, { icone, riga } = ASPETTO.scheda, voci = this.valoriScheda(id, pr), effetto = R.effettoDi(pr, id);
     this.sezione(f, this.s('statistiche'), voci.some(v => v.piu) ? this.s('daDove') : '');
-    const mette = (icona, nome, valore, piu, colore = C.testo) => () => {
-      const { x, y, largo } = f, fine = x + largo - 5, verde = piu ? f.larga(piu) + 5 : 0;
+    const mette = (icona, nome, valore, piu, colore = C.testo, corto = '') => () => {   // corto: il nome dove il posto è poco
+      const { x, y, largo } = f, fine = x + largo - 5, verde = piu ? f.larga(piu) + 5 : 0, posto = fine - verde - f.larga(valore) - 8 - x - 20;
       f.scheda(x, y, largo, riga, C.scheda, C.bordo, f.fondo);
       f.icona(x + 4, y + 5, icona);
-      f.testo(x + 20, y + 6, nome, C.tenue);
+      f.testo(x + 20, y + 6, f.larga(nome) > posto && corto || nome, C.tenue);
       f.testo(fine - verde - f.larga(valore), y + 6, valore, colore);
       if (piu) f.testo(fine - verde + 5, y + 6, piu, piu[0] === '+' ? C.bene : C.male);
       f.y += riga + 4;
     };
-    const righe = voci.map(({ nome, valore, piu }) => mette(icone[nome], this.s(nome), valore, piu));
+    const righe = voci.map(({ nome, valore, piu }) => mette(icone[nome], this.s(nome), valore, piu, undefined, TESTI[p.lingua].grafica.scheda.corti[nome]));
     if (effetto) righe.push(mette(effetto, this.s('effetto'), p.t(`effettiCritici.${effetto}.nome`), '', C.oro));
     f.colonne(righe, 168);
     const tutte = R.statistiche(pr, id);
     const testi = this.altriEffetti(tutte).filter(k => tutte[k] !== (k.startsWith('molt') ? 1 : 0)).map(k => this.effettoGear(k, tutte[k]));
-    if (testi.length) { f.y += 2; f.paragrafo(testi.join(', ') + '.', C.bene); }
+    if (testi.length) { f.y += 2; f.paragrafo(testi.join(', ').replace(/^./, l => l.toUpperCase()) + '.', C.bene); }
     f.y += 4;
   },
 
   // --- Gear ---------------------------------------------------------------
   // Ciò che indossa. Se ha altro da mettersi, toccando un pezzo si apre l'elenco, con il risultato vero di ogni cambio
   schedaGear(f, id) {
-    const { partita: p } = this, pr = p.progressi, C = ASPETTO.colori, addosso = pr.equip[id];
+    const { partita: p } = this, pr = p.progressi, C = ASPETTO.colori, F = p.stanza.formato, addosso = pr.equip[id];
     const suoi = slot => Object.keys(D.gear).filter(g => D.gear[g].per === id && D.gear[g].slot === slot && R.possiede(pr, g));
-    const nome = g => p.t('gear.' + g) + (D.gear[g].livelli.length > 1 ? ' ' + this.v('lvBreve', { livello: pr.gear[g] }) : '');
+    const nome = g => p.t('gear.' + g) + (D.gear[g].livelli.length > 1 ? ' ' + this.v('lvBreve', { livello: pr.gear[g] }) : ''), quadro = (g, su) => ({ disegna: (x, y) => this.disegnoPezzo(f, g, x, y), bordo: su ? C.bene : C.bordo });
+    if (this.slotAperto === null && F.largo > F.alto && F.alto >= ASPETTO.scheda.apri) this.slotAperto = suoi('arma').length > 1 ? 'arma' : 'armatura';   // null: non si è ancora toccato niente; false: chiuso
+    this.inizioGear = f.y - 6;
     this.sezione(f, this.s('gear'));
-    f.colonne(Object.entries(addosso).map(([slot, g]) => () => {
+    f.carte(Object.entries(addosso).map(([slot, g]) => {
       const altri = suoi(slot).length - 1, aperto = altri > 0 && this.slotAperto === slot;
-      f.carta({ titolo: nome(g), icona: slot === 'arma' ? aspettoDi(id).icona || aspettoDi(id).modo : 'scudo', righe: [{ testo: p.t('slot.' + slot), colore: C.oro }, this.effetti(g, pr.gear[g])], scelta: aperto,
-        stato: aperto ? this.s('chiudi') : altri > 0 ? this.s('cambia', { altri }) : '', azione: altri > 0 && (() => { this.slotAperto = aperto ? null : slot; this.rifai(); }) });
-    }), 150);
-    const slot = this.slotAperto, scelte = addosso[slot] ? suoi(slot) : [];
-    if (scelte.length > 1) {
+      return { titolo: nome(g), quadro: quadro(g, true), righe: [{ testo: p.t('slot.' + slot), colore: C.oro }, this.effetti(g, pr.gear[g])], scelta: aperto,
+        stato: aperto ? this.s('chiudi') : altri > 0 ? this.s('cambia', { altri }) : '', azione: altri > 0 && (() => this.apriSlot(aperto ? false : slot)) };
+    }), 200);
+    const slot = this.slotAperto, altri = addosso[slot] ? suoi(slot).filter(g => g !== addosso[slot]) : [];
+    if (altri.length) {
+      f.y += 4;
       f.paragrafo(this.s('scegli', { slot: p.t('slot.' + slot) }), C.testo);
-      f.colonne(scelte.map(g => () => {
-        const su = addosso[slot] === g;
-        f.carta({ titolo: nome(g), righe: [this.effetti(g, pr.gear[g]), ...(su ? [] : this.confrontoGear(id, g))], scelta: su, stato: su ? this.v('indossato') : '',
-          azione: () => { if (!su && R.equipaggia(pr, g)) { Effetti.fai('buff'); p.salva(); this.rifai(); } } });
-      }), 190);
+      f.carte(altri.map(g => ({ titolo: nome(g), quadro: quadro(g), righe: [this.effetti(g, pr.gear[g]), ...this.confrontoGear(id, g)], azione: () => { if (R.equipaggia(pr, g)) { Effetti.fai('buff'); p.salva(); this.rifai(); } } })), 200);
     }
     f.y += 4;
+  },
+  // L'elenco si apre sotto: se non ci sta, la pagina scorre fino a ciò che indossa
+  apriSlot(slot) {
+    this.slotAperto = slot;
+    this.rifai();
+    if (slot) this.vaiA(Math.max(this.scorre, this.inizioGear));
   },
 
   // --- Abilità --------------------------------------------------------------
   // sale: se da qui si alzano i livelli
   schedaAbilita(f, id, pr = this.partita.progressi, sale = this.siSale()) {
-    const { partita: p } = this, C = ASPETTO.colori, d = D.personaggi[id], prova = R.runDiProva(pr, id);   // stato di partenza: serve solo a calcolare i numeri dei kit
+    const { partita: p } = this, d = D.personaggi[id], prova = R.runDiProva(pr, id);   // stato di partenza: serve solo a calcolare i numeri dei kit
     const voci = d.skill.map(k => ({ gruppo: 'skill', id: k, icona: iconaSkill(id, k), tipo: this.s(D.skill[k].guadagno ? 'base' : 'skill', { guadagno: D.skill[k].guadagno, costo: R.costoDi(prova, k) }), valori: R.valoriSkill(prova, id, k) }));
     voci.push({ gruppo: 'passive', id: d.passiva, icona: 'buff', tipo: p.t('ui.passiva'), valori: R.valoriPassiva(prova, id, d.passiva) });
-    const { aperte } = this.ultiAScelta(id, pr);
-    if (aperte.length < 2) voci.push({ ...this.voceUlti(prova, id), valori: R.valoriUlti(prova, aperte[0]) });
-    this.sezione(f, this.s('abilita'));
-    if (sale) { f.paragrafo(this.m('tutti', pr.materiali), C.oro); f.y -= 4; f.paragrafo(this.m('testo')); }
-    f.colonne([...voci.map(v => () => this.cartaAbilita(f, id, { ...v, ferma: !sale, nome: p.t(`${v.gruppo}.${v.id}.nome`), testo: p.descrivi(prova, v.gruppo, v.id, v.valori) })),
-      ...R.trattiDi(id).filter(t => pr.tratti.includes(t)).map(t => () => this.cartaAbilita(f, id, { gruppo: 'tratti', id: t, icona: 'stella', tipo: this.s('tratto'), nome: p.t(`tratti.${t}.nome`), testo: p.t(`tratti.${t}.testo`, R.valoriTratto(t)) })),
-      ...R.sinergieDi(this.presenti()).filter(k => D.sinergie[k].tra.includes(id)).map(k => () => this.cartaAbilita(f, id, { gruppo: 'sinergie', id: k, icona: 'buff', nome: p.t(`sinergie.${k}.nome`), testo: p.t(`sinergie.${k}.testo`, R.valoriSinergia(k)),
-        tipo: p.t('ui.sinergia', { altro: p.nomeEroe(D.sinergie[k].tra.find(e => e !== id)) }) }))], 190);
+    f.carte(voci.map(v => this.cartaAbilita(id, { ...v, ferma: !sale, nome: p.t(`${v.gruppo}.${v.id}.nome`), testo: p.descrivi(prova, v.gruppo, v.id, v.valori) })), 190);
+    const altre = [...R.trattiDi(id).filter(t => pr.tratti.includes(t)).map(t => ({ icona: 'stella', tipo: this.s('tratto'), nome: p.t(`tratti.${t}.nome`), testo: p.t(`tratti.${t}.testo`, R.valoriTratto(t)) })),
+      ...R.sinergieDi(this.presenti()).filter(k => D.sinergie[k].tra.includes(id)).map(k => ({ icona: 'buff', nome: p.t(`sinergie.${k}.nome`), testo: p.t(`sinergie.${k}.testo`, R.valoriSinergia(k)), tipo: p.t('ui.sinergia', { altro: p.nomeEroe(D.sinergie[k].tra.find(e => e !== id)) }) }))];
+    if (altre.length) {
+      f.y += 4;
+      this.sezione(f, this.s('altre'));
+      f.carte(altre.map(v => this.cartaAbilita(id, v)), 190);
+    }
     f.y += 4;
-    this.schedaUlti(f, id, pr);
+    if (sale) f.paragrafo(this.m('testo'));
   },
+  // Una mossa, una passiva, un tratto o una sinergia. gruppo e id dicono quale. Le skill hanno un livello: toccando la carta si alza
+  cartaAbilita(eroe, { gruppo, id, icona, tipo, nome, testo, ferma }) {
+    const pr = this.partita.progressi, sale = gruppo === 'skill' && !ferma && this.siSale(), prossimo = sale && R.prossimoLivelloSkill(pr, eroe, id), pronto = prossimo && !prossimo.blocco;
+    return { titolo: nome, icona, righe: [{ testo: tipo, colore: ASPETTO.colori.oro }, ...(sale ? [{ testo: this.m('livello', { livello: R.livelloSkill(pr, eroe, id) }), colore: ASPETTO.colori.testo }] : []), testo],
+      ...(sale && { stato: this.scriveLivello(eroe, prossimo) }), ...(pronto && { azione: () => this.alza(() => R.alzaSkill(pr, eroe, id)) }) };
+  },
+
+  // --- Ulti -----------------------------------------------------------------
   // Le ulti tra cui può scegliere, quella che porta e come si cambia. John e Jane ne hanno una in due
   ultiAScelta(id, pr) {
     if (!R.ultiDi(id)) return { aperte: R.ultiAperte(pr), sua: pr.ulti, scegli: u => R.scegliUlti(pr, u), chiuse: [] };
     const aperte = R.ultiAperteDi(pr, id);
     return { aperte, sua: R.propriaDi(pr, id), scegli: u => R.scegliPropria(pr, id, u), chiuse: R.ultiPer(id).filter(u => !aperte.includes(u)) };
   },
-  voceUlti(prova, id, ulti = R.ultiScelta(R.unita(prova, id)) ?? prova.ulti) {
-    const { partita: p } = this;
-    return { gruppo: 'ulti', id: ulti, icona: ASPETTO.mosse[ulti].icona, tipo: !D.ulti[ulti].energia ? p.t('ui.propria') : this.s(D.ulti[ulti].di ? 'ulti' : 'insieme', D.ulti[ulti]) };
+  // Quelle insieme a un altro compagno non si scelgono: partono quando sono carichi tutti e due. Solo con chi si conosce già: il sesto della gilda resta segreto
+  vociUlti(id, pr) {
+    const { progressi } = this.partita, { aperte, sua, chiuse } = this.ultiAScelta(id, pr), altro = u => (D.ulti[u].di === id ? D.ulti[u].con : D.ulti[u].di);
+    const inDue = R.inDuePer(id).filter(u => (R.dellaGilda(id) ? R.nellaGilda(progressi, altro(u)) : R.disponibile(pr, altro(u))));
+    return [...aperte.map(u => ({ u, sua: u === sua, scelta: aperte.length > 1 })), ...chiuse.map(u => ({ u, chiusa: true })), ...inDue.map(u => ({ u, con: altro(u), chiusa: !R.inDueAperta(pr, u) }))];
   },
-  // Una carta per ognuna: si tocca quella che si vuole portare nella prossima run. pr può essere una copia, come per chi della gilda è solo in prova: la scelta va nei progressi veri
-  schedaUlti(f, id, pr) {
-    const { partita: p } = this, C = ASPETTO.colori, { aperte, sua, chiuse } = this.ultiAScelta(id, pr);
-    if (aperte.length > 1) {
-      this.sezione(f, this.s('ultiSezione'));
-      f.paragrafo(this.s('scegliUlti'));
-      f.colonne(aperte.map(u => () => {
-        const dopo = structuredClone(pr);
-        this.ultiAScelta(id, dopo).scegli(u);
-        const prova = R.runDiProva(dopo, id), { icona, tipo } = this.voceUlti(prova, id, u);
-        f.carta({ titolo: p.nomeMossa(u), icona, scelta: u === sua, righe: [{ testo: tipo, colore: C.oro }, p.descrivi(prova, 'ulti', u, R.valoriUlti(prova, u))], stato: u === sua ? this.s('ultiSua') : '',
-          azione: () => { if (u !== sua && this.ultiAScelta(id, p.progressi).scegli(u)) { Effetti.fai('buff'); p.salva(); this.rifai(); } } });
-      }), 190);
+  // Caselle uguali per tutte, e in un riquadro fermo che cosa fa quella che si guarda: da lì si sceglie. posto: il riquadro.
+  // pr può essere una copia, come per chi della gilda è solo in prova: la scelta va nei progressi veri
+  schedaUlti(f, id, posto, pr = this.partita.progressi) {
+    const { partita: p, cornice: c } = this, C = ASPETTO.colori, voci = this.vociUlti(id, pr), verticale = posto.l === p.stanza.formato.largo;
+    if (!voci.some(v => v.u === this.ultiVista)) this.ultiVista = voci.find(v => v.sua).u;
+    const vista = voci.find(v => v.u === this.ultiVista), prendi = u => { if (this.ultiAScelta(id, p.progressi).scegli(u)) { Effetti.fai('buff'); p.salva(); Controller.fuoco = null; this.rifai(); } };   // il pulsante sparisce: il cursore del controller torna sulla ulti
+    this.elencoUlti = voci.map(v => v.u);
+    this.prendiUlti = vista.scelta && !vista.sua ? () => prendi(vista.u) : null;
+    for (const [titolo, sue] of [['ultiSezione', voci.filter(v => !v.con)], ['inDueSezione', voci.filter(v => v.con)]]) {
+      if (!sue.length) continue;
+      this.sezione(f, this.s(titolo));
+      this.scaffale(f, sue, v => this.casellaUlti(f, v, v === vista, v.scelta && !v.sua && (() => prendi(v.u))), ASPETTO.scheda.casella);
     }
-    for (const u of chiuse) f.paragrafo(this.s('ultiChiusa', { ulti: p.nomeMossa(u), regione: p.nomeRegione(D.ulti[u].dopo) }));
-    this.schedaInDue(f, id, pr);
+    c.fondo.fillStyle(C.spento); c.fondo.fillRect(posto.x, posto.y, posto.l, posto.a);
+    c.fondo.fillStyle(C.bordo); c.fondo.fillRect(posto.x, posto.y, verticale ? posto.l : 1, verticale ? 1 : posto.a);
+    this.dettaglioUlti(c, id, pr, vista, { x: posto.x + 10, y: posto.y + 10, l: posto.l - 20, a: posto.a - 18 });
   },
-  // Le ulti insieme a un altro compagno: non si scelgono, partono quando sono carichi tutti e due. Solo con chi si conosce già: il sesto della gilda resta segreto
-  schedaInDue(f, id, pr) {
-    const { partita: p } = this, C = ASPETTO.colori, altro = u => (D.ulti[u].di === id ? D.ulti[u].con : D.ulti[u].di), sue = R.inDuePer(id).filter(u => (R.dellaGilda(id) ? R.nellaGilda(p.progressi, altro(u)) : R.disponibile(pr, altro(u))));
-    if (!sue.length) return;
-    const aperte = sue.filter(u => R.inDueAperta(pr, u));
-    this.sezione(f, this.s('inDueSezione'));
-    f.paragrafo(this.s('inDueTesto'));
-    f.colonne(aperte.map(u => () => {
-      const prova = R.runInDue(pr, u);
-      f.carta({ titolo: p.nomeMossa(u), icona: ASPETTO.mosse[u].icona, righe: [{ testo: this.s('inDueCon', { chi: p.nomeEroe(altro(u)) }), colore: C.oro }, p.descrivi(prova, 'ulti', u, R.valoriUlti(prova, u))] });
-    }), 190);
-    for (const u of sue.filter(u => !aperte.includes(u))) f.paragrafo(this.s('inDueChiusa', { ulti: p.nomeMossa(u), chi: p.nomeEroe(altro(u)), regione: p.nomeRegione(D.ulti[u].dopo) }));
+  costoUlti(u) { return D.ulti[u].energia ? this.s('energia', D.ulti[u]) : this.partita.t('ui.propria'); },
+  casellaUlti(f, { u, sua, con, chiusa }, vista, conferma) {
+    const { partita: p } = this, C = ASPETTO.colori, { alta } = ASPETTO.scheda.casella, { x, y, largo: l } = f, X = x + 38, posto = l - 38 - 8, detto = sua ? this.s('ultiSua') : '';
+    const taglia = (t, quanto) => { while (f.larga(t) > quanto) t = t.slice(0, -1); return t; };   // solo con i nomi più larghi
+    f.scheda(x, y, l, alta, vista ? C.scelta : chiusa ? C.spento : C.scheda, vista ? C.bordoVivo : C.bordo, f.fondo, vista ? 2 : 1);
+    f.scheda(x + 6, y + Math.floor((alta - 25) / 2), 25, 25, C.fondo, sua ? C.bene : C.bordo);   // cornice verde: è quella che porta
+    f.icona(x + 12, y + Math.floor((alta - 25) / 2) + 6, ASPETTO.mosse[u].icona).setAlpha(chiusa ? 0.45 : 1);
+    f.testo(X, y + 6, taglia(p.nomeMossa(u), posto), chiusa ? C.tenue : C.testo);
+    f.testo(X, y + 21, taglia(con ? this.s('inDueCon', { chi: p.nomeEroe(con) }) : chiusa ? this.s('bloccata') : this.costoUlti(u), posto - (detto ? f.larga(detto) + 8 : 0)), C.tenue);
+    if (detto) f.testo(x + l - 8 - f.larga(detto), y + 21, detto, C.bene);
+    const apri = () => { this.ultiVista = u; this.rifai(); };
+    f.tocchi.push({ x, y, l, a: alta, azione: apri, primo: vista, sopra: apri, conferma: conferma || (() => Effetti.fai('no')) });   // con il controller basta passarci sopra per leggerla
+  },
+  dettaglioUlti(c, id, pr, { u, sua, con, chiusa, scelta }, { x, y, l, a }) {
+    const { partita: p } = this, C = ASPETTO.colori, { tasto, palco: [minimo, massimo] } = ASPETTO.scheda.dettaglio, righe = [], ulti = p.nomeMossa(u), basso = l > a;
+    const scrivi = (frase, colore) => {        // con le parole da spiegare sottolineate
+      const { testo, ids } = Glossario.segna(frase, p.lingua, { tranne: ulti, visti: c.visti });
+      for (const r of c.aCapo(testo, l)) { const { pulita, parole } = Glossario.leggi(r, ids); righe.push([pulita, colore, parole]); }
+    };
+    let fondo = y + a;
+    if (scelta && !sua) { fondo -= tasto; c.bottone(x, fondo, l, tasto, this.s('scegliQuesta'), this.prendiUlti, { vivo: true, tasto: 'sblocca' }); fondo -= 14; }   // il nome del tasto sta a cavallo del bordo
+    const chi = con && p.nomeEroe(con), regione = chiusa && p.nomeRegione(D.ulti[u].dopo);
+    scrivi(con ? this.s('inDueCon', { chi }) : chiusa ? this.s('bloccata') : !D.ulti[u].energia ? this.costoUlti(u) : this.s(D.ulti[u].di ? 'ulti' : 'insieme', D.ulti[u]), C.tenue);
+    righe.push(null);
+    if (chiusa) scrivi(this.s(con ? 'inDueChiusa' : 'ultiChiusa', { ulti, chi, regione }), C.testo);
+    else {
+      const dopo = structuredClone(pr);
+      if (!con) this.ultiAScelta(id, dopo).scegli(u);
+      const prova = con ? R.runInDue(pr, u) : R.runDiProva(dopo, id);
+      scrivi(p.descrivi(prova, 'ulti', u, R.valoriUlti(prova, u)), C.testo);
+    }
+    if (con) { righe.push(null); scrivi(this.s('inDueTesto'), C.tenue); }
+    const alte = r => r.reduce((t, q) => t + (q ? 14 : 6), 0), note = scelta ? c.aCapo(this.s('scegliUlti'), l) : [], nome = c.aCapo(ulti, l - 20), { icona } = ASPETTO.mosse[u];
+    // Di lato, se c'è posto, l'icona è grande in un riquadro suo; altrimenti sta accanto al nome
+    const resta = fondo - y - alte(righe) - nome.length * 14 - 4 - (note.length ? note.length * 14 + 8 : 0), grande = !basso && resta >= minimo + 10, h = Math.min(massimo, resta - 10);
+    let Y = y;
+    if (grande) {
+      const scala = Math.min(4, Math.floor((h - 20) / 13)), { terra } = ASPETTO.negozio;
+      c.scheda(x, Y, l, h, C.scheda, sua ? C.bene : C.bordo);
+      c.fondo.fillStyle(C.fondo); c.fondo.fillRect(x + 1, Y + h - terra, l - 2, terra - 1);
+      c.fondo.fillStyle(c.colore({ tipo: id })); c.fondo.fillRect(x + 1, Y + h - terra - 2, l - 2, 2);
+      c.icona(x + Math.floor((l - 13 * scala) / 2), Y + Math.floor((h - 13 * scala) / 2), icona, scala).setAlpha(chiusa ? 0.45 : 1);
+      Y += h + 10;
+    } else if (basso) {
+      c.scheda(x, Y, 34, 34, C.fondo, sua ? C.bene : C.bordo);
+      c.icona(x + 4, Y + 4, icona, 2).setAlpha(chiusa ? 0.45 : 1);
+      Y += 3;
+    } else c.icona(x, Y - 1, icona).setAlpha(chiusa ? 0.45 : 1);
+    const accanto = grande ? 0 : basso ? 44 : 19;
+    nome.forEach(r => { c.testo(x + accanto, Y, r, C.oro); Y += 14; });
+    if (sua && scelta) { const t = this.s('ultiSua'), da = l - c.larga(t); c.testo(x + da, Y - (accanto + c.larga(nome.at(-1)) + 8 <= da ? 14 : 0), t, C.bene); }   // accanto al nome, o sotto se è lungo
+    for (const [i, q] of righe.entries()) {
+      if (!q) { Y += basso ? 9 : 6; continue; }
+      const [testo, colore, parole] = q, X = x + (basso && !i ? accanto : 0);   // in basso la prima riga sta ancora accanto all'icona
+      c.testo(X, Y, testo, colore);
+      c.sottolinea(X, Y, parole, (zona, parola) => c.tocchi.push({ ...zona, parola, azione: () => this.spiegazione.apri(parola, p) }));
+      Y += 14;
+    }
+    if (note.length && Y + 8 + note.length * 14 <= fondo) note.forEach((r, i) => c.testo(x, fondo - (note.length - i) * 14, r, C.tenue));
+  },
+  // Su e giù passano alla ulti prima o dopo, e l'elenco la segue
+  tastoUlti(e) {
+    if (!this.elencoUlti || this.campo || this.spiegazione.aperta || this.tasto === e || e.ctrlKey || e.metaKey || e.altKey) return;
+    const passo = { ArrowUp: -1, w: -1, W: -1, ArrowDown: 1, s: 1, S: 1 }[e.key], u = passo && this.elencoUlti[this.elencoUlti.indexOf(this.ultiVista) + passo];
+    if (!u) return;
+    this.tasto = e;
+    this.ultiVista = u;
+    this.velocita = 0;
+    this.rifai();
+    this.seguiScelta();
   },
   // Davanti alla torre: chi viene, con la ulti che porta. Toccando la carta si passa a quella dopo
   ultiCompagni(f, ids) {
@@ -221,11 +332,5 @@ Object.assign(Schermate.prototype, {
       f.carta({ titolo: p.nomeEroe(id), icona: ASPETTO.mosse[sua].icona, righe: [{ testo: p.nomeMossa(sua), colore: ASPETTO.colori.oro }, p.descrivi(prova, 'ulti', sua, R.valoriUlti(prova, sua))],
         stato: this.s('ultiCambia', { numero: i + 1, totale: aperte.length }), azione: () => { scegli(aperte[(i + 1) % aperte.length]); p.salva(); this.rifai(); } });
     }), 190);
-  },
-  // Una mossa, una passiva, un tratto o una sinergia. gruppo e id dicono quale. Le skill hanno un livello: toccando la carta si alza
-  cartaAbilita(f, eroe, { gruppo, id, icona, tipo, nome, testo, ferma }) {
-    const pr = this.partita.progressi, sale = gruppo === 'skill' && !ferma && this.siSale(), prossimo = sale && R.prossimoLivelloSkill(pr, eroe, id), pronto = prossimo && !prossimo.blocco;
-    f.carta({ titolo: nome, icona, righe: [{ testo: tipo, colore: ASPETTO.colori.oro }, ...(sale ? [{ testo: this.m('livello', { livello: R.livelloSkill(pr, eroe, id) }), colore: ASPETTO.colori.testo }] : []), testo],
-      ...(sale && { stato: this.scriveLivello(eroe, prossimo) }), ...(pronto && { azione: () => this.alza(() => R.alzaSkill(pr, eroe, id)) }) });
   },
 });

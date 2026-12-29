@@ -29,6 +29,11 @@ class Partita {
   }
 
   // Scelte fatte prima della partita; un nome vuoto vale quello predefinito. scelta: ha già detto chi vuole essere
+  // Chi si è scelto di essere: lo devono sapere anche le regole, perché Promessa da bambini va a lui
+  guida(id) {
+    this.squadra.protagonista = id;
+    for (const x of [this.progressi, this.stato]) R.scegliGuida(x, id);
+  }
   squadraNuova() { return { protagonista: 'lui', scelta: false, nomi: Object.fromEntries(Object.keys(D.personaggi).map(id => [id, ''])) }; }
 
   avvia(schermate) {
@@ -90,6 +95,7 @@ class Partita {
     // Fino al 29 dicembre 2026 "moneta" si perdeva a ogni ricarica: chi ha già assunto Juan il lancio l'ha visto
     if (gilda?.includes(DATI.gilda.quest.chi) && !this.scene.includes('moneta')) this.scene.push('moneta');
     this.squadra.scelta = !!q?.scelta;
+    this.guida(this.squadra.protagonista);
     for (const id of Object.keys(this.squadra.nomi)) this.squadra.nomi[id] = String(q?.nomi?.[id] ?? '').slice(0, 10);
     this.vesti();
   }
@@ -172,7 +178,8 @@ class Partita {
       this.borgo.arriva('borgo', 'passante');
       return this.schermate.vai('villaggio');
     }
-    if (this.stato?.tomba) this.stato.tomba === R.PROVA ? this.borgo.arriva('casaStrega', 'porta') : this.borgo.arriva('cimitero', this.stato.tomba);
+    if (this.stato?.stampede && this.stato.fase !== 'sconfitta') this.borgo.arriva('cimitero', 'fossa');
+    else if (this.stato?.tomba && !this.stato.stampede) this.stato.tomba === R.PROVA ? this.borgo.arriva('casaStrega', 'porta') : this.borgo.arriva('cimitero', this.stato.tomba);
     else if (this.stato?.fase === 'sconfitta') this.borgo.arriva('casa', 'letto'); else this.borgo.arriva('borgo', 'torre');
     this.schermate.vai('villaggio');
   }
@@ -187,11 +194,13 @@ class Partita {
     this.scelta = this.anteprima = this.diTurno = null;
     this.ultiChiesta = null; this.monetaChiesta = this.occupato = false;
   }
-  // Dove conta solo la bravura Auto non c'è
-  get senzaAuto() { return !!this.stato?.conti; }
+  // Dove conta solo la bravura Auto non c'è. Nella torre, finché la zona non è stata finita una volta, c'è solo per chi ha sincronizzato con Drive
+  get senzaAuto() { return !!this.stato && (!!this.stato.conti || (!this.autosave?.sincronizzato && R.primoGiro(this.stato))); }
   // La stanza del piano. Dove ci sono due stagioni, è quella della metà in cui si è
   arreda() {
-    const { stato } = this, altra = ASPETTO.stagioni[R.stagioneDi(stato)]?.stanza?.[stato.regione];
+    const { stato } = this;
+    if (stato.stampede) return this.stanza.ambiente('cimitero', stato.piano);   // non sono ombre: sono proprio loro
+    const altra = ASPETTO.stagioni[R.stagioneDi(stato)]?.stanza?.[stato.regione];
     // Se dimenticando si spengono le case, lo sfondo è quello con quante cose si sono già dimenticate
     const spente = stato.dimenticati?.length && stato.regione + stato.dimenticati.length;
     this.stanza.ambiente(altra || (ASPETTO.ambienti[spente] ? spente : stato.regione), stato.piano, !!stato.tomba);
@@ -200,8 +209,15 @@ class Partita {
   piano() {
     this.ferma();
     this.schermate.chiudi();
+    this.prepara();
+    const { stato } = this;
+    if (stato.regione === 'arena' && !stato.tomba && !this.scene.includes('bimbo')) this.saluta(); else this.ciclo();
+  }
+  // La stanza con chi c'è adesso, ferma
+  prepara() {
     const { stato, stanza } = this;
     this.vista.clear();
+    this.pannello.scudiInteri?.clear();
     if (this.senzaAuto) this.auto = false;
     this.inScena = stato.piano;
     stanza.svuota();
@@ -214,7 +230,6 @@ class Partita {
     this.detto = () => '';
     this.allinea(true);
     this.pannello.disponi();
-    if (stato.regione === 'arena' && !stato.tomba && !this.scene.includes('bimbo')) this.saluta(); else this.ciclo();
   }
   // La prima volta nell'Arena un bambino li chiama dalla prima fila
   async saluta() {
@@ -230,6 +245,7 @@ class Partita {
   }
   // primi: chi c'è dall'inizio. Accanto a un miniboss gli altri nemici stanno dove di solito stanno gli evocati
   gruppoDi(n, primi = []) {
+    if (this.stato.stampede) return !D.nemici[n.tipo].capo ? 'risorti' : R.nemiciOndata(this.stato).length > 2 ? 'stampedeTre' : 'stampede';
     const capi = primi.filter(x => D.nemici[x.tipo].capo).length;
     if (n.evocato && this.stato.tomba === R.PROVA) return 'traCapi';
     if (D.nemici[n.tipo].capo) return n.evocato ? 'richiamato' : capi > 1 ? 'coppia' : 'capo';
@@ -249,14 +265,21 @@ class Partita {
     const [quanto, lettera] = n >= 1e6 ? [1e6, 'M'] : [1e3, 'K'];
     return n < 1e4 ? String(n) : (Math.floor(n / quanto * 10) / 10).toLocaleString(this.lingua, { useGrouping: false }) + '\u00a0' + lettera;
   }
+  // Una scritta per ogni valuta. come: 'valute' ("Oro 12") o 'quante' ("12 oro")
+  elencoValute(quante, come) { return Object.entries(quante).map(([k, n]) => this.t(`grafica.${come}.${k}`, { numero: this.breve(n) })); }
+  // Oro ed essenza si dicono sempre, medaglie e pergamene solo se se ne sono trovate
+  finora() {
+    const { oro, essenza, ...altre } = R.totaleGuadagni(this.stato), trovate = R.MATERIALI.filter(k => altre[k] > 0);
+    return this.t('grafica.finora', { elenco: this.elencoValute({ oro, essenza, ...Object.fromEntries(trovate.map(k => [k, altre[k]])) }, 'quante').join(', ') });
+  }
   nome(id) {
     const u = this.vista.get(id);
     return u.lato === 'eroi' ? this.nomeEroe(u.tipo) : u.chi ? this.nomeEroe(u.chi) : this.t(`nemici.${u.tipo}.nome`) + (u.lettera ? ' ' + u.lettera : '');
   }
-  nomeCapo(id) { const [primo, secondo] = D.strega.prova.capi; return id === R.PROVA ? this.t('strega.prova.capi', { primo: this.nomeCapo(primo), secondo: this.nomeCapo(secondo) }) : this.t(`nemici.${id}.nome`); }
+  nomeCapo(id) { if (id === R.STAMPEDE) return this.t('stampede.nome'); const [primo, secondo] = D.strega.prova.capi; return id === R.PROVA ? this.t('strega.prova.capi', { primo: this.nomeCapo(primo), secondo: this.nomeCapo(secondo) }) : this.t(`nemici.${id}.nome`); }
   // Le scritte dello scontro, di una tomba o della prova della strega: quella che si sta facendo, o la prossima
   tProva(k, x, livello = R.numeroProva(this.progressi, this.stato)) { const { livelli } = D.strega.prova; return this.t('strega.prova.' + k, { livello, totale: livelli.length, quale: this.t('strega.prova.quali.' + livello), zona: livelli[livello - 1].regione, ...x }); }
-  tOmbra(tomba, k, x) { return tomba === R.PROVA ? this.tProva(k, x) : this.t('cimitero.' + k, x); }
+  tOmbra(tomba, k, x) { return tomba === R.STAMPEDE ? this.t('stampede.' + k, { piano: R.pianoMiniboss, ...x }) : tomba === R.PROVA ? this.tProva(k, x) : this.t('cimitero.' + k, x); }
   nomeRegione(id = this.stato.regione) { return this.t(`regioni.${id}.nome`); }
   nomeMossa(id) { return this.t(`${D.ulti[id] ? 'ulti' : 'skill'}.${id}.nome`); }
   nomeAzione(azione, chi, curato) {
@@ -271,15 +294,18 @@ class Partita {
   motivo(m, ulti) {
     const { di, con } = D.ulti[ulti] || {}, manca = e => (m === 'preso' ? e.preso : e.pv <= 0);
     const caduto = di ? [di, con].filter(Boolean).map(id => R.unita(this.stato, id)).find((e, i, l) => l.length < 2 || (e && manca(e))) : R.coppia(this.stato).find(e => (m === 'preso' ? e.preso : e.pv <= 0));
-    return this.t(`motivi.${m}`, { chi: caduto && this.nome(caduto.id) });
+    return this.t(`motivi.${m}`, { chi: ['suoTurno', 'prossimo'].includes(m) ? this.nomeEroe(this.stato.guida) : caduto && this.nome(caduto.id) });
   }
   // Il messaggio si conserva come funzione, così si può ridire in un'altra lingua
   dico(testo) { this.detto = testo; this.pannello.disegna(); }
 
   // --- Comandi ---------------------------------------------------------
-  suUnAlleato(id) { const k = mossaDi(id); return k.bersaglio === 'alleato' || !!k.resta; }   // si sceglie un personaggio e non un nemico
+  suUnAlleato(id) { return mossaDi(id).bersaglio === 'alleato'; }   // si sceglie un personaggio e non un nemico
   get mioTurno() { return this.stato.fase === 'azione' && !this.occupato && !this.auto; }
-  get ulti() { return this.stato.ulti; }      // quella di John e Jane in questa run; i compagni hanno la loro (R.ultiScelta)
+  // Quella di John e Jane in questa run; i compagni hanno la loro (R.ultiScelta). Promessa mantenuta prende il posto di Promessa da bambini quando finisce la scena, non prima
+  get ulti() { return this.ultiVista && this.occupato ? this.ultiVista : this.stato.ulti; }
+  // Quanta energia in più, in percento, danno adesso le ferite di John e Jane
+  get spinta() { return this.stato ? Math.round(R.ricaricaCoppia({ ulti: this.stato.ulti, eroi: [...this.vista.values()].filter(u => u.lato === 'eroi') }) * 100) : 0; }
   conMira(id) { return R.suUno(this.stato, id); }   // Fuoco incrociato e la Carica di Juan chiedono un bersaglio
   get staMirando() { return !this.occupato && !this.auto && this.conMira(this.scelta); }
   get mostrata() { return this.anteprima && !R.blocco(this.stato, this.anteprima) ? this.anteprima : this.scelta; }
@@ -427,11 +453,11 @@ class Partita {
   prendeTutti(id) { return !!D.skill[id] && R.colpisceTutti(this.stato, id); }
   // Che cosa fare dopo aver scelto una mossa: si rilegge a ogni disegno, perché chi è indicato può cambiare
   invito(id) {
-    const attore = this.stato.attore, { soloSe, resta } = mossaDi(id), alleato = this.suUnAlleato(id);
-    const chi = () => (this.scelta === id ? this.indicato() : null), breve = () => (!soloSe && chi() && !this.prendeTutti(id) ? this.t('grafica.scontro.ancora.breve' + (resta ? 'Resta' : (alleato ? 'Alleato' : '') + (this.mirabili().length > 1 ? 'Altri' : '')), { chi: this.nome(chi()) }) : '');
+    const attore = this.stato.attore, { soloSe } = mossaDi(id), alleato = this.suUnAlleato(id);
+    const chi = () => (this.scelta === id ? this.indicato() : null), breve = () => (!soloSe && chi() && !this.prendeTutti(id) ? this.t('grafica.scontro.ancora.breve' + (alleato ? 'Alleato' : '') + (this.mirabili().length > 1 ? 'Altri' : ''), { chi: this.nome(chi()) }) : '');
     return Object.assign(() => {
       const ids = this.scelta === id ? this.mirabili() : [], chi = soloSe ? attore : this.indicato(ids), quanti = ids.length > 1 ? 'Altri' : '';
-      const frase = soloSe ? 'grafica.soloSe' : !chi ? (resta ? 'ui.scegliChiResta' : alleato ? 'ui.scegliAlleato' : 'ui.scegliBersaglio') : resta ? 'grafica.scontro.ancora.resta' : this.prendeTutti(id) ? 'grafica.scontro.ancora.tutti' : 'grafica.scontro.ancora.' + (alleato ? 'alleato' : 'nemico') + quanti;
+      const frase = soloSe ? 'grafica.soloSe' : !chi ? (alleato ? 'ui.scegliAlleato' : 'ui.scegliBersaglio') : this.prendeTutti(id) ? 'grafica.scontro.ancora.tutti' : 'grafica.scontro.ancora.' + (alleato ? 'alleato' : 'nemico') + quanti;
       return this.t(frase, { mossa: this.nomeMossa(id), chi: chi && this.nome(chi) }) + '\n' + this.testoMossa(id);
     }, { breve });                            // breve: dove il messaggio non ci sta tutto
   }
@@ -532,7 +558,7 @@ class Partita {
     this.pannello.disegna();
   }
   cambiaAuto() {
-    if (this.senzaAuto) { Effetti.fai('no', { storto: 0 }); return this.dico(() => this.t('grafica.casa.senzaAuto')); }
+    if (this.senzaAuto) { Effetti.fai('no', { storto: 0 }); return this.dico(() => this.t(this.stato.conti ? 'grafica.casa.senzaAuto' : this.autosave?.drive ? 'grafica.primoGiro.conDrive' : 'grafica.primoGiro.senzaDrive')); }
     this.auto = !this.auto;
     this.monetaChiesta = false;
     this.pannello.disegna();
@@ -625,6 +651,7 @@ class Partita {
   // Ciò che si vede torna uguale allo stato delle regole
   allinea(muto) {
     for (const u of [...this.stato.eroi, ...this.stato.nemici]) this.vista.set(u.id, { ...u });
+    this.ultiVista = this.stato.ulti;
     this.punti = this.stato.punti; this.energia = this.stato.energia; this.intesa = this.stato.intesa; this.favore = this.stato.favore; this.leggi = this.stato.leggi && { ...this.stato.leggi, prossime: R.leggiProssime(this.stato) };
     this.pozzo = this.vistaPozzo();
     this.bivio = this.vistaBivio();
@@ -774,30 +801,25 @@ class Partita {
     return this.stanza.pausa(D.tempi.danno * this.fretta);
   }
   get fretta() { return this.mancano > 0 ? 0.35 : 1; }   // una ulti contro tutti arriva quasi nello stesso momento
-  // Promessa da bambini: uno esce, e chi resta ha addosso anche la sua forza
-  async ev_panchina(ev) {
-    if (this.diTurno === ev.id) this.diTurno = ev.resta;
-    this.dico(() => this.t('grafica.panca.esce', { chi: this.nome(ev.id), resta: this.nome(ev.resta) }));
-    const a = this.attore(ev.id);
-    a.sparisci();
-    a.sprite.setAlpha(1);                     // la scena l'ha fatto svanire
-    this.pannello.disegna();
-  }
-  ev_assorbe(ev) {
+  // Promessa da bambini: la guida ha addosso anche la forza dell'altro, e dal suo turno dopo c'è una ulti nuova
+  ev_unione(ev) {
     const a = this.attore(ev.id);
     this.stanza.promessa(a);
     this.pannello.numero(a, `+${Math.round(D.ulti.promessa.somma * 100)}%`, ASPETTO.colori.oro);
+    this.dico(() => this.t('grafica.promessa.unione', { chi: this.nome(ev.id), altro: this.nome(ev.con), turni: D.ulti.promessa.unisce }));
     this.pannello.disegna();
     return this.stanza.pausa(D.tempi.azione);
   }
-  async ev_rientra(ev) {
+  ev_divisi(ev) {
     const a = this.attore(ev.id);
-    a.rialza();
-    a.sprite.setPosition(a.casa.x - 60, a.casa.y);
+    this.dico(() => this.t('grafica.promessa.divisi', { chi: this.nome(ev.id) }));
+    if (a.vivo) this.stanza.regia.onda(a.x, a.y, 38, ASPETTO.regia.colori.oro, { dura: 420 });
     this.pannello.disegna();
-    await a.vai(a.casa.x, a.casa.y, this.stanza.fermi.matches ? 1 : 320);
-    this.stanza.regia.onda(a.casa.x, a.casa.y, 38, ASPETTO.regia.colori.oro, { dura: 420 });
-    return this.sposta(ev, 'grafica.panca.rientra');
+  }
+  ev_cambiaUlti(ev) {
+    this.ultiVista = ev.ulti;
+    if (D.ulti[ev.ulti].torna) Effetti.fai('sblocca');
+    this.pannello.disegna();
   }
   ev_cura(ev) {
     const b = this.attore(ev.id);

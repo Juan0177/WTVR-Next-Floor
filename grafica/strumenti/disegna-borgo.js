@@ -193,7 +193,7 @@ const OGGETTI = {
     t.rett(x + 15, y - 28, 1, 16, '#e8dcc0'); t.rett(x + 13, y - 15, 5, 4, '#7a5638');
   },
   // Al posto del pozzo: i due protagonisti di pietra, con l'acqua ai piedi
-  fontana(t, x, y) {
+  fontana(t, x, y, teste) {
     const c = x + 15.5, P = '#b8bdd0', O = '#8a90a8';
     t.pezzo(NERO, q => { q.ellisse(c, y - 8, 17, 7, '#c4c9da'); q.rett(x - 1, y - 8, 34, 5, '#9298b0'); q.ellisse(c, y - 3, 17, 3, '#9298b0'); });
     t.ellisse(c, y - 8, 14, 5, '#4b86b4');
@@ -203,6 +203,11 @@ const OGGETTI = {
     t.pezzo(NERO, q => { q.linea(x + 26, y - 40, x + 29, y - 33, '#e0b050', 1); q.linea(x + 29, y - 33, x + 26, y - 26, '#e0b050', 1); });   // l'arco di Jane
     for (const [dx, lunghi] of [[8, false], [18, true]]) {
       t.pezzo(NERO, q => { q.rett(x + dx + 1, y - 26, 2, 5, O); q.rett(x + dx + 4, y - 26, 2, 5, O); q.rett(x + dx - 1, y - 33, 9, 7, P); q.rett(x + dx - 1, y - 33, 2, 7, O); q.rett(x + dx, y - 28, 7, 1, O); });
+      if (!teste) {                           // il collo, spezzato di netto, e quello che ne è colato
+        t.pezzo(NERO, q => { q.rett(x + dx + 1, y - 35, 5, 2, '#d4d8e6'); q.rett(x + dx + 1, y - 36, 1, 1, '#d4d8e6'); q.rett(x + dx + 4, y - 36, 1, 1, '#d4d8e6'); });
+        t.rett(x + dx + 2, y - 34, 3, 1, '#8a1c26'); t.rett(x + dx + 3, y - 33, 1, 6, '#8a1c26');
+        continue;
+      }
       t.pezzo(NERO, q => { q.rett(x + dx, y - 42, 7, 8, '#d4d8e6'); q.rett(x + dx, y - 42, 7, 2, O); q.rett(x + dx, y - 42, 1, lunghi ? 10 : 5, O); if (lunghi) q.rett(x + dx + 6, y - 42, 1, 10, O); });
       t.rett(x + dx + 2, y - 38, 1, 2, NERO); t.rett(x + dx + 5, y - 38, 1, 2, NERO);
     }
@@ -344,7 +349,8 @@ for (const nome of Object.keys(MAPPE)) for (const livello of tappeDi(nome)) {
 
 /* --- Ciò che cambia durante la partita: disegni a parte, prima e dopo. La base sta in fondo, al centro ------ */
 // Secco finché non si parla con il becchino, poi del colore delle ombre
-function alberoSecco(fiorito) {
+// sangue: come lo si ritrova quando il becchino non c'è più
+function alberoSecco(fiorito, sangue) {
   const t = new Tela(64, 72), c = 31.5, y = 71, [scuro, medio, chiaro] = fiorito ? ['#4f6fc4', '#86a8f4', '#d4e4ff'] : ['#574c4a', '#6f625c', '#857870'], legno = fiorito ? '#8d95bc' : '#6a5f66', luce = fiorito ? '#c4cdf0' : '#8a7e84';
   t.pezzo(NERO, q => {
     q.poligono([[c - 5, y - 1], [c - 3, y - 22], [c - 15, y - 38], [c - 11, y - 40], [c, y - 28], [c + 12, y - 42], [c + 16, y - 39], [c + 4, y - 20], [c + 6, y - 1]], legno);
@@ -356,13 +362,32 @@ function alberoSecco(fiorito) {
   for (const [dx, dy, r] of [[-18, -45, 6], [16, -48, 7], [-4, -59, 9], [10, -60, 5]]) t.ellisse(c + dx, y + dy, r, r * 0.55, medio);
   for (const [dx, dy] of [[-22, -46], [-15, -49], [-8, -62], [1, -60], [13, -51], [21, -47], [-2, -47], [9, -44], [-12, -38], [18, -38]]) t.rett(c + dx, y + dy, fiorito ? 3 : 2, 2, chiaro);
   if (fiorito) for (const [dx, dy] of [[-14, -2], [12, -1], [-20, 0], [18, -3]]) t.rett(c + dx, y + dy, 2, 1, chiaro);
+  if (sangue) {                               // una mano sul tronco, che scivola giù, e la pozza ai piedi
+    const [R, RS] = ['#b01c28', '#6e101c'];
+    t.rett(c - 3, y - 19, 6, 5, R); for (const [dx, h] of [[-4, 3], [-2, 5], [0, 5], [2, 4]]) t.rett(c + dx, y - 19 - h, 1, h, R);
+    for (const [dx, da, h] of [[-3, 14, 8], [-1, 14, 11], [1, 14, 6], [2, 14, 12]]) t.rett(c + dx, y - da, 1, h, R);
+    t.rett(c - 1, y - 17, 3, 2, RS);
+    t.ellisse(c + 2, y - 1, 12, 2, RS); t.ellisse(c + 1, y - 1, 8, 1, R);
+    for (const [dx, dy] of [[-14, -1], [16, -2], [-8, -4], [12, -5]]) t.rett(c + dx, y + dy, 2, 1, R);
+  }
+  return t;
+}
+// All'ingresso del cimitero, quando le tombe si aprono da sole: una buca troppo grande per una persona, e gli attrezzi del becchino lasciati lì
+function fossaAperta() {
+  const t = new Tela(64, 48), c = 32, y = 47, [T, TL, TS] = ['#6a4e40', '#8a6a54', '#46322c'];
+  t.pezzo(NERO, q => { q.ellisse(c, y - 10, 29, 9, T); for (let k = 0; k < 18; k++) { const a = k * 0.349; q.ellisse(c + Math.cos(a) * 26, y - 10 + Math.sin(a) * 7, 4 + k % 3, 2 + k % 2, k % 3 ? T : TL); } });
+  t.ellisse(c, y - 11, 21, 6, TS); t.ellisse(c, y - 10, 19, 4.5, '#0a0b16');
+  for (const [dx, dy] of [[-12, -11], [-5, -9], [3, -12], [10, -10]]) { t.rett(c + dx, y + dy, 2, 1, '#dce8ff'); t.rett(c + dx + 3, y + dy, 2, 1, '#dce8ff'); }   // qualcuno guarda in su
+  t.pezzo(NERO, q => { q.linea(c + 20, y - 42, c + 23, y - 16, '#a4774a', 2); q.rett(c + 16, y - 44, 9, 3, '#c98f62'); q.poligono([[c + 19, y - 18], [c + 28, y - 19], [c + 28, y - 11], [c + 24, y - 7], [c + 20, y - 10]], '#b4bbcb'); });
+  t.rett(c + 22, y - 16, 4, 3, '#b01c28'); t.rett(c + 24, y - 13, 1, 3, '#b01c28');
+  t.pezzo(NERO, q => { q.rett(c - 29, y - 9, 10, 4, '#4a4458'); q.rett(c - 27, y - 13, 7, 5, '#4a4458'); q.rett(c - 27, y - 10, 7, 1, '#7a6a86'); });   // il suo cappello
   return t;
 }
 // La gilda: prima il cantiere, poi la sede. Cinque caselle di fronte, la porta in mezzo
-function cantiereGilda() {
+function cantiereGilda(sterrato = true) {
   const t = new Tela(96, 80), x = 8, y = 79;
-  t.rett(x, y - 28, 80, 28, '#94784f');
-  for (let i = 0; i < 26; i++) t.rett(x + (i * 29) % 76, y - 2 - (i * 11) % 25, 3, 1, i % 2 ? '#b0936a' : '#7a5f3e');
+  if (sterrato) t.rett(x, y - 28, 80, 28, '#94784f');
+  for (let i = 0; sterrato && i < 26; i++) t.rett(x + (i * 29) % 76, y - 2 - (i * 11) % 25, 3, 1, i % 2 ? '#b0936a' : '#7a5f3e');
   t.pezzo(NERO, q => { muroSassi(q, x + 8, y - 24, 64, 14, ['#8e93ae', '#7d829e', '#a9aec6'], '#5d617c'); });                    // le fondamenta, con il vano della porta
   t.rett(x + 32, y - 25, 16, 16, '#5a4636');
   for (const dx of [10, 26, 52, 68]) t.pezzo(NERO, q => { q.rett(x + dx, y - 54, 3, 34, '#b48c5e'); q.rett(x + dx, y - 54, 1, 34, '#d8b484'); });   // i pali del ponteggio
@@ -404,6 +429,10 @@ function sedeGilda() {
 }
 salva('cantiere-gilda', cantiereGilda());
 salva('sede-gilda', sedeGilda());
+// Le stesse case, viste dal titolo: lì hanno le luci accese
+salva('titolo-cantiere', cantiereGilda(false));
+salva('titolo-gilda-accesa', sedeGilda());
+{ const t = new Tela(84, 92); OGGETTI.casaStrega(t, 10, 91, 4); salva('titolo-strega-accesa', t); }
 // Sulle lapidi c'è chi vi è sepolto; pietra: colore, ombra e luce, uno stile per zona
 const PIETRE = { cripta: ['#8e93b4', '#646988', '#c0c5e0'], fucina: ['#6b5a62', '#47393f', '#a4848a'], arena: ['#c8a874', '#94784c', '#ecd6a4'], castello: ['#8fc4d4', '#5a8ea6', '#d8f4fa'], osservatorio: ['#5a68a8', '#3a4478', '#9aacec'], teatro: ['#a83a4a', '#741f30', '#f08a94'], tribunale: ['#4e485e', '#2e2a3a', '#fbf4e4'], giardino: ['#6f9a68', '#46704a', '#b4d89a'], pozzo: ['#4a7a9a', '#2c4e6c', '#9cd4e8'] };
 const STEMMI = {
@@ -456,6 +485,8 @@ function tomba(boss, capo, regione) {
 }
 salva('albero-secco', alberoSecco(false));
 salva('albero-ombre', alberoSecco(true));
+salva('albero-sangue', alberoSecco(true, true));
+salva('fossa-aperta', fossaAperta());
 salva('tomba-chiusa', tomba(false));
 salva('tomba-chiusa-boss', tomba(true));
 FILE_TOMBE.forEach(([guardiano, boss, , altro], i) => { const regione = Object.keys(PIETRE)[i]; for (const id of [guardiano, altro]) if (id) salva('tomba-' + id, tomba(false, id, regione)); salva('tomba-' + boss, tomba(true, boss, regione)); });
@@ -608,3 +639,8 @@ for (const [id, { passi }] of Object.entries(ASPETTO.gear)) for (const [pezzo, f
     ...(v.grembiule && { grembiule: v.grembiule[0] }), ...(v.cinta && { cinta: v.cinta }), ...(v.gonna && { gambe: v.gonna }), ...(v.pelle && { pelle: v.pelle }),
     mantello: v.manto && [v.manto, v.mantoOmbra, v.bordoManto, v.mantoLungo || 1], ...(!v.manto && v.bordoManto && { mantello: [base.ombra, base.gambe, v.bordoManto, 1] }) }));
 });
+
+// La fontana con John e Jane di pietra. Poi, una mattina, senza teste: quelle non si trovano
+function fontana(teste) { const t = new Tela(40, 56); OGGETTI.fontana(t, 4, 56, teste); return t; }
+salva('fontana-coppia', fontana(true));
+salva('fontana-senza-teste', fontana(false));

@@ -4,6 +4,9 @@
 // Gli indizi non li commenta nessuno: il vecchio cambia nome, i figli della mamma passano da due a uno. Le persone dimenticate
 // si scoprono molto più avanti. John e Jane si nascondono il vero desiderio, che non è ancora deciso: qui sviano soltanto.
 TESTI.en.grafica = {
+  // Le valute: con il nome davanti per l'elenco di un salvataggio, con il numero davanti dentro una frase
+  valute: { oro: 'Gold {numero}', essenza: 'Essence {numero}', medaglie: 'Medals {numero}', pergamene: 'Scrolls {numero}', lacrime: 'Tears {numero}' },
+  quante: { oro: '{numero} gold', essenza: '{numero} essence', medaglie: '{numero} medals', pergamene: '{numero} scrolls' }, finora: 'This run so far: {elenco}.',
   titolo: 'Next Floor',
   iniziale: {
     logo: ['NEXT', 'FLOOR'], continua: 'Continue', nuova: 'New game', impostazioni: 'Settings', alPiano: '{regione}, floor {piano}', alVillaggio: 'At the village', torna: 'Back to title screen',
@@ -11,7 +14,8 @@ TESTI.en.grafica = {
     nuovaDrive: 'The save on Google Drive stays where it is. The game stops saving there until you connect it again.', nuovaSi: 'Erase and start',
   },
   // La scheda di un personaggio
-  scheda: { statistiche: 'Stats', gear: 'Gear', abilita: 'Abilities', daDove: 'in green: gear, skill tree, temper', vita: 'Health', attacco: 'Attack', velocita: 'Speed', critico: 'Crit rate', dannoCritico: 'Crit dmg', effetto: 'Crit effect',
+  scheda: { parti: { gear: 'Stats & gear', statistiche: 'Stats', abilita: 'Abilities', ulti: 'Ultimates' }, altre: 'Traits and synergies', scegliQuesta: 'Choose this one', bloccata: 'Locked', energia: '{energia} energy', corti: { attacco: 'Atk', dannoCritico: 'Cr. dmg' },
+            statistiche: 'Stats', gear: 'Gear', daDove: 'in green: gear, skill tree, temper', vita: 'Health', attacco: 'Attack', velocita: 'Speed', critico: 'Crit rate', dannoCritico: 'Crit dmg', effetto: 'Crit effect',
             cambia: 'Change ({altri} more)', chiudi: 'Close', scegli: '{slot}: choose what to wear.', base: 'Basic attack, points +{guadagno}', skill: 'Skill, points −{costo}', ulti: 'Ultimate, {energia} energy', insieme: 'Ultimate together, {energia} energy', tratto: 'Hidden trait',
             ultiSezione: 'Ultimate', scegliUlti: 'Pick the one for the next run. Switching is free.', ultiSua: 'Chosen', ultiChiusa: '{ulti}: finish {regione} to unlock this ultimate.', ultiCompagni: 'Everyone\'s ulti. Tap to switch.', ultiCambia: 'Change ({numero}/{totale})',
             inDueSezione: 'Paired ultimates', inDueTesto: 'With both on the field and both ultimates charged, they can go together. Each pays the cost of their own.', inDueCon: 'With {chi}', inDueChiusa: '{ulti}, with {chi}: finish {regione} to unlock it.' },
@@ -20,9 +24,10 @@ TESTI.en.grafica = {
              unici: 'Unique boss pieces', nonTrovato: 'Not found yet', uniciDa: 'Not for sale. It can drop from: {capo} ({regione}).', uniciTutti: 'You have found them all.' },
   squadra: { chi: 'Who comes with you? {posti} companions at most.', porta: 'Bring {chi}', lascia: 'Leave {chi} home', piena: 'No room left: leave someone else home first.', gioca: 'Play as {chi}', entra: 'Enter as {chi}' },
   entraTorre: 'Go in, floor {piano}',
-  panca: { esce: '{chi} sits out. {resta} fights for two.', rientra: '{chi} is back.', turni: 'Bench {turni}', breve: 'Bench' },
+  promessa: { unione: '{chi} takes on {altro}\'s strength for {turni} turns.', divisi: '{chi}\'s promise is over.', prossimo: '{chi}\'s next turn', suoTurno: '{chi}\'s turn', dopo: 'Next turn', breve: 'Wait', sempre: 'at any time', quando: 'only on {chi}\'s turn' },
   // Davanti alla torre. regole: una riga per zona, il resto si apre toccandola; chi non c'è ha già un testo corto in "regioni"
   zona: {
+    torre: 'Tower',
     regole: {
       fucina: 'Machines heat up and hit harder every turn.', arena: 'The crowd helps whoever puts on a show.', castello: 'Only critical hits break the enemies\' glass.',
       osservatorio: 'Each shield must fall to a single move.', teatro: 'Greasepaint drains health every turn. Poses strike back.', tribunale: 'Each round a law forbids one kind of move.', giardino: 'Two halves, two teams: pick who fights where.', pozzo: 'Two halves, one coin a round: the other team pays.', casa: 'Everyone is equally strong here. No Auto, no luck: one side a round.', ondate: 'Triple or nothing: stronger waves, no buffs. If you fall, you lose the loot.',
@@ -35,7 +40,7 @@ TESTI.en.grafica = {
   scontro: {
     pronta: 'Ult', danno: '−{danno}', schegge: '−{danno}, shards!', ko: '−{danno} KO',
     suChi: { nemico: '1 enemy', tutti: 'All', alleato: '1 ally', se: 'Self' },
-    ancora: { resta: '{mossa}: {chi} stays. Pick it again to go, or choose the other.', breveResta: '{chi} stays. Again to go, or choose the other.', breve: 'Again to hit {chi}.', breveAltri: 'Again to hit {chi}, or choose another.', breveAlleato: 'Again to use it on {chi}.', breveAlleatoAltri: 'Again for {chi}, or choose another.', nemico: '{mossa}: pick it again to hit {chi}.', nemicoAltri: '{mossa}: pick it again to hit {chi}, or choose another enemy.', tutti: '{mossa}: pick it again to hit them all.', alleato: '{mossa}: pick it again to use it on {chi}.', alleatoAltri: '{mossa}: pick it again to use it on {chi}, or choose another ally.' },
+    ancora: { breve: 'Again to hit {chi}.', breveAltri: 'Again to hit {chi}, or choose another.', breveAlleato: 'Again to use it on {chi}.', breveAlleatoAltri: 'Again for {chi}, or choose another.', nemico: '{mossa}: pick it again to hit {chi}.', nemicoAltri: '{mossa}: pick it again to hit {chi}, or choose another enemy.', tutti: '{mossa}: pick it again to hit them all.', alleato: '{mossa}: pick it again to use it on {chi}.', alleatoAltri: '{mossa}: pick it again to use it on {chi}, or choose another ally.' },
     foglio: { arriva: 'Incoming damage', fara: 'Next' }, totale: 'Total damage',
   },
   resoconto: {
@@ -44,6 +49,7 @@ TESTI.en.grafica = {
   },
   soloSe: '{mossa}: choose it again to use it on {chi}.', ultiPropria: '{mossa}: choose it again to use it.', riflette: 'Gets back {danno}', annoia: '{favore} favor', vietata: 'Forbidden',
   buffPresi: 'Your buffs', continua: 'Back to the fight',
+  buff: { raro: 'Rare', gilda: 'Elements', aiuta: 'Helps', combina: 'Combines with', nonCombina: 'No combo yet', altri: '+{numero}', presi: 'Your buffs ({numero})', scegli: 'Back to the choice' },
   copiati: 'Your progress from the previous version of the game is here too.',
   cambiaNome: 'Rename',
   suono: { musica: 'Music', effetti: 'Sound effects', tasto: 'The M key turns all sound on and off.', livelli: ['Off', 'Low', 'Medium', 'High'] },
@@ -146,6 +152,7 @@ TESTI.en.grafica = {
       cova: ['Embers stay', 'embers do not go out.'],
       attira: ['Draws hits', 'the next single-target ones.'],
       unione: ['Promise', 'two in one, turns left.'],
+      spinta: ['For You', 'bonus energy, in percent.'],
       germogli: ['Sprouts', 'heals each turn. Number: turns.'],
       tuono: ['Thunder', 'strikes after an ally\'s reaction.'],
       sovraccarico: ['Overload', 'the next Thunders hit harder.'],
@@ -178,7 +185,7 @@ TESTI.en.grafica = {
     fuoco: { nome: 'Burning', parole: ['ignite', 'Burning', 'burning'], testo: 'Burning enemies take {fuocoDanno} damage at the start of their turn, for {fuocoDurata} turns.' },
     calore: { nome: 'Heat', parole: ['heat', 'cools'], testo: 'Each level gives an enemy +{percentoCalore}% damage, up to {caloreMassimo}. {lei}\'s Frost Arrow removes {raffredda}. At full heat it takes x{incandescente} damage.' },
     energia: { nome: 'Energy', parole: ['energy'], testo: 'It charges {ulti}, which needs {costoUlti}. It comes from {lui} and {lei}\'s moves, the hits they take and combos. It carries over between floors. The other companions each charge their own.' },
-    ulti: { nome: 'Ultimate', parole: ['ultimates', 'ultimate'], testo: '{ulti}, the move {lui} and {lei} share. It costs {costoUlti} energy instead of points, and you can use it at any time. The big tree opens new ones, and you pick one before each run. The other companions each have their own.' },
+    ulti: { nome: 'Ultimate', parole: ['ultimates', 'ultimate'], testo: '{ulti}, the move {lui} and {lei} share. It costs {costoUlti} energy instead of points, and you can use it {quandoUlti}. The big tree opens new ones, and you pick one before each run. The other companions each have their own.' },
     scudo: { nome: 'Shield', parole: ['shield'], testo: 'Takes damage before health does. It lasts until the end of the fight.' },
     benedetto: { nome: 'Blessed', parole: ['blessed'], testo: 'The Priestess\'s Blessing gives the ally\'s next move or ultimate +{percentoBenedetto}% damage.' },
     carica: { nome: 'Charging', parole: ['charging'], testo: 'The enemy skips a hit now to land a much stronger one on its next turn.' },
@@ -222,6 +229,7 @@ TESTI.en.grafica = {
   // Il Pozzo: la moneta e i debiti, i colpi che attraversano, chi rallenta e chi scotta
   presi: { chi: 'takes {chi}', preso: '{da} takes {chi}. Beat {chi} to get them back.', libero: '{chi} is back with you.', link: 'What {chi} loses makes the others stronger.', brucia: 'The Link burns {chi}: scorched, turns: {turni}.' },
   // Home. Two sides a round, two doors a floor, and something to forget
+  primoGiro: { conDrive: 'No Auto until you finish this zone once, or sync with Google Drive from the Menu in the village.', senzaDrive: 'No Auto until you finish this zone once.' },
   casa: {
     sinistra: 'Left', destra: 'Right', titolo: 'Round {round}: which side?', testo: 'One side, for every enemy. The one you leave grows by {percento}%, until you pick it. Never past +{massimo}%.',
     adesso: 'Round {round}: {lato}', leggi: 'Next round. You will pick a side when it starts.', lascia: 'If left: +{percento}%', piena: 'Fully grown: it spills over onto everyone', crescita: '+{percento}%',
@@ -257,7 +265,7 @@ TESTI.en.grafica = {
     aiuto: 'How to play', avviso: 'Note', porta: 'The tower', torre: 'Sign', borgo: 'Sign', rovina: 'Sign', sbarrata: 'Boarded-up house', pozzo: 'Well', botte: 'Barrel', cassa: 'Crate',
     strada: 'The road', pozioni: 'Shelf', libri: 'Books', armi: 'Weapon rack', letto: 'Bed', camino: 'Fireplace', piatti: 'Table', lettoRosa: 'Bed', lettoVuoto: 'Bed', armadio: 'Wardrobe', giochi: 'Toys',
     borgoVisitato: 'Sign', locanda: 'Sign', completo: 'The inn', bancarella: 'Souvenir stall', panchina: 'Bench', cappelli: 'Hats', manichino: 'Dummy',
-    bimbo: 'A kid in the front row', lapide: 'A gravestone', ordine: 'A sheet pinned to the wall', targa: 'A brass plate', suonatori: 'An empty stool', suonatoreSolo: 'An empty stool', fontana: 'The fountain', reclami: 'Complaints box', manifesto: 'A poster', alberoSecco: 'A withered tree', cimitero: 'Sign', lapidi: 'Two small stones',
+    bimbo: 'A kid in the front row', lapide: 'A gravestone', ordine: 'A sheet pinned to the wall', targa: 'A brass plate', suonatori: 'An empty stool', suonatoreSolo: 'An empty stool', fontana: 'The fountain', fontanaRotta: 'The fountain', sangue: 'The withered tree', reclami: 'Complaints box', manifesto: 'A poster', alberoSecco: 'A withered tree', cimitero: 'Sign', lapidi: 'Two small stones',
     calderone: 'Cauldron', sfera: 'Crystal ball', gatto: 'A black cat', barattoli: 'Jars', libriStrega: 'Books', specchioStrega: 'A mirror', bacheca: 'Notice board', libriGilda: 'Books', armiGilda: 'Weapon rack',
   },
   cartelli: {
@@ -271,6 +279,8 @@ TESTI.en.grafica = {
     panchina: 'A new bench. The brass plate says "In memory of", and then nothing.',
     cappelli: 'Hats. The sign says "As worn in the tower". Nobody in the tower wears a hat.',
     manichino: 'A dummy in shiny armour. It stands up very straight. {lui} is standing up straighter too, now.',
+    fontanaRotta: 'The two of you, in stone, from the shoulders down. The cut is clean. The water is still running.',
+    sangue: 'A hand, in blood, at the height of a man\'s chest. Then five lines, down to the roots. The gravedigger is not here.',
     fontana: 'A fountain, where the well used to be. On top, the two of you in stone. {lui} is standing up very straight.',
     reclami: 'COMPLAINTS. The box is empty. Somebody has painted over the slot, very neatly.',
     suonatori: 'Three stools, two musicians. On the third there is a pair of drumsticks. The tune stops for a moment, now and then, right where a drum would go.',
@@ -464,6 +474,8 @@ TESTI.en.grafica = {
     strega: ['A light has come on in the graveyard, at the end of the first path. It wasn\'t there yesterday. Somebody is stirring soup.'],
     incontro: ['Mind the step.', 'What step?', 'There isn\'t one. But everybody lifts their foot. It tells me a lot.', 'This house wasn\'t here yesterday.', 'It was. You two never had a reason to look. I wake up the things people hide. Everyone has three they\'ve never told anybody.', 'Like what?', 'Your Priestess, so kind, would bleed to see a monster suffer. And you two are hiding the same one. At the top of the stairs. I don\'t touch that one.', 'She means the boots.', 'I don\'t want gold. I want tears. The shades out there cry them when they fall. Each one cries for whoever it brought you.', 'And who cries for us?', 'The Glass Queen, last night. Here: a couple each, for one thing each. After these, you make her cry yourselves.', 'So, shall we wake someone up?', 'Not yet. First I want to see what you\'re hiding when it hurts. Two old friends are waiting in the back. Together.', 'Together. Of course.'],
     promossi: ['Good. The cat counted right, for once.', 'Counted what?', 'Never mind. Come, let\'s wake somebody up.'],
+    risorti: ['The gravedigger isn\'t at his tree.', 'He\'ll be at lunch.', 'There\'s blood on the trunk, {lui}. It goes all the way down.', '...Have you seen the fountain?', 'I was hoping you hadn\'t.', 'They only took the heads. Only ours.', 'Listen. Under the graveyard. Does that sound like digging to you?', 'Yes. But from the wrong side.', 'A pit has opened in the graveyard, just past the withered tree.'],
+    quiete: ['It\'s quiet.', 'He hasn\'t come back for his shovel.', 'No.', '...We should fill that hole in.', 'You do it. I\'m not going near it.'],
     cimitero: ['There you are. The two who keep me working overtime.', 'Us?', 'Nobody ever dies in this village. Quiet job. Then guardians started coming down from the tower. Kings. A colossus! Have you ever dug a hole for a colossus?', 'Where did you even put them all?', 'In the graveyard, past the withered tree. One grave each, very tidy. But at night their shades get up, and they ask for you two.', 'To say hello?', 'To hit you. Look, the tree has woken up. Touch the trunk and it will let you through.'],
     cresciuto: ['The village has grown! The shop is bigger, and its new gear is the strongest yet.'],
     ricco: ['The village is a little city now! Paved streets, a band, and a fountain with two faces you know.'],
@@ -472,6 +484,8 @@ TESTI.en.grafica = {
   },
 };
 TESTI.it.grafica = {
+  valute: { oro: 'Oro {numero}', essenza: 'Essenza {numero}', medaglie: 'Medaglie {numero}', pergamene: 'Pergamene {numero}', lacrime: 'Lacrime {numero}' },
+  quante: { oro: '{numero} oro', essenza: '{numero} essenza', medaglie: '{numero} medaglie', pergamene: '{numero} pergamene' }, finora: 'Finora in questa run: {elenco}.',
   titolo: 'Next Floor',
   iniziale: {
     logo: ['NEXT', 'FLOOR'], continua: 'Continua', nuova: 'Nuova partita', impostazioni: 'Impostazioni', alPiano: '{regione}, piano {piano}', alVillaggio: 'Al villaggio', torna: 'Torna al titolo',
@@ -479,7 +493,8 @@ TESTI.it.grafica = {
     nuovaDrive: 'Il salvataggio su Google Drive resta dov\'è. Il gioco smette di salvare lì finché non lo ricolleghi.', nuovaSi: 'Cancella e comincia',
   },
   // La scheda di un personaggio
-  scheda: { statistiche: 'Statistiche', gear: 'Gear', abilita: 'Abilità', daDove: 'in verde: gear, skill tree, tempra', vita: 'Vita', attacco: 'Attacco', velocita: 'Velocità', critico: 'Critico', dannoCritico: 'Danno crit', effetto: 'Effetto crit',
+  scheda: { parti: { gear: 'Stat e gear', statistiche: 'Statistiche', abilita: 'Abilità', ulti: 'Ulti' }, altre: 'Tratti e sinergie', scegliQuesta: 'Scegli questa', bloccata: 'Bloccata', energia: '{energia} energia', corti: { attacco: 'Att.', dannoCritico: 'Dan. crit' },
+            statistiche: 'Statistiche', gear: 'Gear', daDove: 'in verde: gear, skill tree, tempra', vita: 'Vita', attacco: 'Attacco', velocita: 'Velocità', critico: 'Critico', dannoCritico: 'Danno crit', effetto: 'Effetto crit',
             cambia: 'Cambia (altri: {altri})', chiudi: 'Chiudi', scegli: '{slot}: scegli cosa indossare.', base: 'Attacco base, punti +{guadagno}', skill: 'Abilità, punti −{costo}', ulti: 'Ulti, {energia} energia', insieme: 'Ulti insieme, {energia} energia', tratto: 'Tratto nascosto',
             ultiSezione: 'Ulti', scegliUlti: 'Scegli quella per la prossima run. Cambiarla non costa niente.', ultiSua: 'Scelta', ultiChiusa: '{ulti}: finisci {regione} per sbloccare questa ulti.', ultiCompagni: 'La ulti di ognuno. Tocca per cambiarla.', ultiCambia: 'Cambia ({numero}/{totale})',
             inDueSezione: 'Ulti in coppia', inDueTesto: 'Con tutti e due in campo e tutte e due le ulti cariche, possono partire insieme. Ognuno paga il costo della sua.', inDueCon: 'Con {chi}', inDueChiusa: '{ulti}, con {chi}: finisci {regione} per sbloccarla.' },
@@ -487,8 +502,9 @@ TESTI.it.grafica = {
              unici: 'Pezzi unici dei boss', nonTrovato: 'Non trovato', uniciDa: 'Non è in vendita. Può lasciarlo: {capo} ({regione}).', uniciTutti: 'Li hai trovati tutti.' },
   squadra: { chi: 'Chi viene con voi? Al massimo {posti} compagni.', porta: 'Porta {chi}', lascia: 'Lascia a casa {chi}', piena: 'Non c\'è più posto: prima lascia a casa qualcun altro.', gioca: 'Gioca con {chi}', entra: 'Entra come {chi}' },
   entraTorre: 'Entra, piano {piano}',
-  panca: { esce: '{chi} va in panchina. {resta} combatte per due.', rientra: '{chi} è di nuovo in campo.', turni: 'Panca {turni}', breve: 'Panca' },
+  promessa: { unione: '{chi} prende la forza di {altro} per {turni} turni.', divisi: 'La promessa di {chi} è finita.', prossimo: 'Prossimo turno di {chi}', suoTurno: 'Turno di {chi}', dopo: 'Turno dopo', breve: 'Attendi', sempre: 'in qualsiasi momento', quando: 'solo nel turno di {chi}' },
   zona: {
+    torre: 'Torre',
     regole: {
       fucina: 'Le macchine si scaldano e colpiscono sempre più forte.', arena: 'Il pubblico aiuta chi dà spettacolo.', castello: 'Solo i critici rompono il vetro dei nemici.',
       osservatorio: 'Ogni scudo va tolto con una mossa sola.', teatro: 'Il cerone toglie vita a ogni turno. Le pose contrattaccano.', tribunale: 'A ogni round una legge vieta un tipo di mossa.', giardino: 'Due metà, due squadre: scegli chi va dove.', pozzo: 'Due metà, una moneta a round: paga l\'altra squadra.', casa: 'Qui siete tutti forti uguale. Niente Auto e niente fortuna: un lato a round.', ondate: 'Triplica o niente: ondate più forti, senza buff. Chi cade perde il bottino.',
@@ -500,7 +516,7 @@ TESTI.it.grafica = {
   scontro: {
     pronta: 'Ulti', danno: '−{danno}', schegge: '−{danno}, schegge!', ko: '−{danno} KO',
     suChi: { nemico: '1 nemico', tutti: 'Tutti', alleato: '1 alleato', se: 'Su di sé' },
-    ancora: { resta: '{mossa}: resta {chi}. Sceglila di nuovo per partire, o scegli l\'altro.', breveResta: 'Resta {chi}. Di nuovo per partire, o scegli l\'altro.', breve: 'Di nuovo per colpire {chi}.', breveAltri: 'Di nuovo per colpire {chi}, o scegline un altro.', breveAlleato: 'Di nuovo per usarla su {chi}.', breveAlleatoAltri: 'Di nuovo per {chi}, o scegline un altro.', nemico: '{mossa}: sceglila di nuovo per colpire {chi}.', nemicoAltri: '{mossa}: sceglila di nuovo per colpire {chi}, o scegli un altro nemico.', tutti: '{mossa}: sceglila di nuovo per colpirli tutti.', alleato: '{mossa}: sceglila di nuovo per usarla su {chi}.', alleatoAltri: '{mossa}: sceglila di nuovo per usarla su {chi}, o scegli un altro alleato.' },
+    ancora: { breve: 'Di nuovo per colpire {chi}.', breveAltri: 'Di nuovo per colpire {chi}, o scegline un altro.', breveAlleato: 'Di nuovo per usarla su {chi}.', breveAlleatoAltri: 'Di nuovo per {chi}, o scegline un altro.', nemico: '{mossa}: sceglila di nuovo per colpire {chi}.', nemicoAltri: '{mossa}: sceglila di nuovo per colpire {chi}, o scegli un altro nemico.', tutti: '{mossa}: sceglila di nuovo per colpirli tutti.', alleato: '{mossa}: sceglila di nuovo per usarla su {chi}.', alleatoAltri: '{mossa}: sceglila di nuovo per usarla su {chi}, o scegli un altro alleato.' },
     foglio: { arriva: 'Danno in arrivo', fara: 'Al suo turno' }, totale: 'Danno totale',
   },
   resoconto: {
@@ -509,6 +525,7 @@ TESTI.it.grafica = {
   },
   soloSe: '{mossa}: sceglila di nuovo per usarla su {chi}.', ultiPropria: '{mossa}: sceglila di nuovo per usarla.', riflette: 'Gliene tornano {danno}', annoia: '{favore} favore', vietata: 'Vietata',
   buffPresi: 'I tuoi buff', continua: 'Torna allo scontro',
+  buff: { raro: 'Raro', gilda: 'Elementi', aiuta: 'Aiuta', combina: 'Si combina con', nonCombina: 'Ancora nessuna combo', altri: '+{numero}', presi: 'I tuoi buff ({numero})', scegli: 'Torna alla scelta' },
   copiati: 'Qui ci sono anche i progressi della versione precedente del gioco.',
   cambiaNome: 'Cambia nome',
   suono: { musica: 'Musica', effetti: 'Effetti sonori', tasto: 'Il tasto M spegne e riaccende tutto.', livelli: ['No', 'Basso', 'Medio', 'Alto'] },
@@ -610,6 +627,7 @@ TESTI.it.grafica = {
       cova: ['Braci tenute', 'le braci non si spengono.'],
       attira: ['Attira', 'i prossimi colpi a uno solo.'],
       unione: ['Promessa', 'due in uno, turni che restano.'],
+      spinta: ['Per te', 'più energia, in percento.'],
       germogli: ['Germogli', 'si cura a turno. Numero: turni.'],
       tuono: ['Tuono', 'colpisce dopo la reazione altrui.'],
       sovraccarico: ['Sovraccarico', 'i prossimi Tuoni più forti.'],
@@ -641,7 +659,7 @@ TESTI.it.grafica = {
     fuoco: { nome: 'In fiamme', parole: ['incendiano', 'in fiamme'], testo: 'Chi è in fiamme subisce {fuocoDanno} danni all\'inizio del suo turno, per {fuocoDurata} turni.' },
     calore: { nome: 'Calore', parole: ['calore', 'raffredda'], testo: 'Ogni livello dà a un nemico +{percentoCalore}% danni, fino a {caloreMassimo}. Freccia gelida di {lei} ne toglie {raffredda}. Al massimo subisce danni x{incandescente}.' },
     energia: { nome: 'Energia', parole: ['energia'], testo: 'Carica {ulti}, che ne richiede {costoUlti}. Arriva dalle mosse di {lui} e {lei}, dai colpi che subiscono e dalle combo. Resta da un piano all\'altro. Gli altri compagni caricano ognuno la propria.' },
-    ulti: { nome: 'Ulti', parole: ['ulti'], testo: '{ulti}, la mossa che {lui} e {lei} fanno insieme. Costa {costoUlti} energia invece dei punti, e si può usare in qualsiasi momento. Il grande albero ne apre altre, e prima di ogni run se ne sceglie una. Gli altri compagni hanno ognuno la propria.' },
+    ulti: { nome: 'Ulti', parole: ['ulti'], testo: '{ulti}, la mossa che {lui} e {lei} fanno insieme. Costa {costoUlti} energia invece dei punti, e si può usare {quandoUlti}. Il grande albero ne apre altre, e prima di ogni run se ne sceglie una. Gli altri compagni hanno ognuno la propria.' },
     scudo: { nome: 'Scudo', parole: ['scudo'], testo: 'Assorbe i danni prima della vita. Dura fino alla fine dello scontro.' },
     benedetto: { nome: 'Benedetto', parole: ['benedetta', 'benedetto'], testo: 'La Benedizione della Sacerdotessa dà +{percentoBenedetto}% danni alla prossima mossa o ulti dell\'alleato.' },
     carica: { nome: 'Si carica', parole: ['caricando'], testo: 'Il nemico salta un colpo adesso per darne uno molto più forte al turno dopo.' },
@@ -684,6 +702,7 @@ TESTI.it.grafica = {
   },
   presi: { chi: 'prende {chi}', preso: '{da} prende {chi}. Per riaverlo, battetelo.', libero: '{chi} torna con voi.', link: 'Quello che perde {chi} rinforza gli altri.', brucia: 'Il Link brucia {chi}: scottato, turni: {turni}.' },
   // Casa. Due lati a round, due porte a piano, e qualcosa da dimenticare
+  primoGiro: { conDrive: 'Niente Auto finché non finite questa zona una volta, o non sincronizzate con Google Drive dal Menu del villaggio.', senzaDrive: 'Niente Auto finché non finite questa zona una volta.' },
   casa: {
     sinistra: 'Sinistra', destra: 'Destra', titolo: 'Round {round}: da che parte?', testo: 'Un lato solo, per tutti i nemici. Quello che lasci cresce del {percento}%, finché non lo scegli. Mai oltre +{massimo}%.',
     adesso: 'Round {round}: {lato}', leggi: 'Il prossimo round. Il lato lo scegli quando comincia.', lascia: 'Se lo lasci: +{percento}%', piena: 'Cresciuto del tutto: trabocca su tutta la squadra', crescita: '+{percento}%',
@@ -719,7 +738,7 @@ TESTI.it.grafica = {
     aiuto: 'Come si gioca', avviso: 'Nota', porta: 'La torre', torre: 'Cartello', borgo: 'Cartello', rovina: 'Cartello', sbarrata: 'Casa sbarrata', pozzo: 'Pozzo', botte: 'Botte', cassa: 'Cassa',
     strada: 'La strada', pozioni: 'Scaffale', libri: 'Libri', armi: 'Rastrelliera', letto: 'Letto', camino: 'Camino', piatti: 'Tavola', lettoRosa: 'Letto', lettoVuoto: 'Letto', armadio: 'Armadio', giochi: 'Giocattoli',
     borgoVisitato: 'Cartello', locanda: 'Cartello', completo: 'La locanda', bancarella: 'Bancarella', panchina: 'Panchina', cappelli: 'Cappelli', manichino: 'Manichino',
-    bimbo: 'Un bambino in prima fila', lapide: 'Una lapide', ordine: 'Un foglio appeso al muro', targa: 'Una targa d\'ottone', suonatori: 'Uno sgabello vuoto', suonatoreSolo: 'Uno sgabello vuoto', fontana: 'La fontana', reclami: 'Cassetta dei reclami', manifesto: 'Un manifesto', alberoSecco: 'Un albero spento', cimitero: 'Cartello', lapidi: 'Due pietre piccole',
+    bimbo: 'Un bambino in prima fila', lapide: 'Una lapide', ordine: 'Un foglio appeso al muro', targa: 'Una targa d\'ottone', suonatori: 'Uno sgabello vuoto', suonatoreSolo: 'Uno sgabello vuoto', fontana: 'La fontana', fontanaRotta: 'La fontana', sangue: 'L\'albero spento', reclami: 'Cassetta dei reclami', manifesto: 'Un manifesto', alberoSecco: 'Un albero spento', cimitero: 'Cartello', lapidi: 'Due pietre piccole',
     calderone: 'Calderone', sfera: 'Sfera di cristallo', gatto: 'Un gatto nero', barattoli: 'Barattoli', libriStrega: 'Libri', specchioStrega: 'Uno specchio', bacheca: 'Bacheca', libriGilda: 'Libri', armiGilda: 'Rastrelliera',
   },
   cartelli: {
@@ -733,6 +752,8 @@ TESTI.it.grafica = {
     panchina: 'Una panchina nuova. Sulla targa c\'è scritto "In ricordo di", e poi niente.',
     cappelli: 'Cappelli. Il cartello dice "Come quelli usati nella torre". Nella torre nessuno ha un cappello.',
     manichino: 'Un manichino con un\'armatura lucida. Sta molto dritto. Adesso anche {lui} sta più dritto.',
+    fontanaRotta: 'Voi due, di pietra, dalle spalle in giù. Il taglio è netto. L\'acqua scorre ancora.',
+    sangue: 'Una mano, nel sangue, all\'altezza del petto. Poi cinque righe, fino alle radici. Il becchino non c\'è.',
     fontana: 'Una fontana, dove prima c\'era il pozzo. In cima ci siete voi due, di pietra. {lui} sta molto dritto.',
     reclami: 'RECLAMI. La cassetta è vuota. Qualcuno ha verniciato sopra alla fessura, con molta cura.',
     suonatori: 'Tre sgabelli, due musicisti. Sul terzo ci sono due bacchette. Ogni tanto la musica si ferma un attimo, proprio dove andrebbe un tamburo.',
@@ -925,6 +946,8 @@ TESTI.it.grafica = {
     strega: ['Nel cimitero si è accesa una luce, in fondo al primo vialetto. Ieri non c\'era. Qualcuno sta mescolando una zuppa.'],
     incontro: ['Attenti al gradino.', 'Quale gradino?', 'Non c\'è. Però il piede lo alzano tutti. Dice molto.', 'Questa casa ieri non c\'era.', 'C\'era. Voi due non avevate motivo di guardare. Io sveglio quello che la gente nasconde. Ognuno ha tre cose che non ha mai detto a nessuno.', 'Tipo?', 'La vostra Sacerdotessa, così gentile, si farebbe sanguinare pur di veder soffrire un mostro. E voi due nascondete la stessa cosa. In cima alle scale. Quella io non la tocco.', 'Parla degli stivali.', 'Oro non ne voglio. Voglio lacrime. Le ombre qui fuori le piangono quando cadono. Ognuna piange per chi vi ha portato.', 'E per noi chi piange?', 'La Regina di vetro, stanotte. Tenete: un paio a testa, per una cosa a testa. Dopo queste, la fate piangere voi.', 'Allora, svegliamo qualcuno?', 'Non ancora. Prima voglio vedere che cosa nascondete quando fa male. Nel retro vi aspettano due vecchi amici. Insieme.', 'Insieme. Ovvio.'],
     promossi: ['Bene. Il gatto ha contato giusto, per una volta.', 'Contato che cosa?', 'Lasciate stare. Venite, svegliamo qualcuno.'],
+    risorti: ['Il becchino non è al suo albero.', 'Sarà a pranzo.', 'C\'è del sangue sul tronco, {lui}. Arriva fino a terra.', '...Hai visto la fontana?', 'Speravo che tu non l\'avessi vista.', 'Hanno preso solo le teste. Solo le nostre.', 'Ascolta. Sotto al cimitero. Anche a te sembra qualcuno che scava?', 'Sì. Ma dalla parte sbagliata.', 'Nel cimitero si è aperta una fossa, subito dopo l\'albero spento.'],
+    quiete: ['Non si sente più niente.', 'Non è tornato a prendersi la pala.', 'No.', '...Dovremmo riempire quella buca.', 'Fallo tu. Io là vicino non ci vado.'],
     cimitero: ['Ah, eccovi. I due che mi fanno fare gli straordinari.', 'Noi?', 'Nel villaggio non muore mai nessuno. Un lavoro tranquillo. Poi dalla torre sono cominciati ad arrivare guardiani. Re. Un colosso! Avete mai scavato una buca per un colosso?', 'Ma dove li ha messi tutti?', 'Al cimitero, oltre l\'albero spento. Una tomba per uno, tutto in ordine. Solo che di notte le loro ombre si alzano, e chiedono di voi due.', 'Per salutarci?', 'Per picchiarvi. Guardate, l\'albero si è svegliato. Toccate il tronco e vi fa passare.'],
     cresciuto: ['Il villaggio è cresciuto! Il negozio si è allargato e il gear nuovo è il più forte di sempre.'],
     ricco: ['Il villaggio adesso è una piccola città! Strade lastricate, musica dal vivo e una fontana con due facce che conoscete.'],

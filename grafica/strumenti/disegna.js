@@ -3324,6 +3324,79 @@ for (const spente of [0, 1, 2, 3]) {
   }
 }
 
+/* ------------------------------------------------------------------------
+   Sfondi della Stampede: il cimitero di notte, dopo che le tombe si sono aperte. La luna è rossa, il cancello è sfondato e in fondo c'è la torre
+   --------------------------------------------------------------------- */
+{
+  const CIELO = '#1a1c3c', PIETRA = ['#6a7090', '#8c94b4', '#484c6a'], TERRA_MOSSA = ['#4a3a3c', '#6a5450', '#2e2430'], SPETTRO = ['#8fb4ff', '#d4e4ff'];
+  // Un abete, solo la sagoma
+  const abete = (t, x, y, h, c) => { for (let k = 0; k < 4; k++) { const Y = y - h + k * h / 4.6, l = h * (0.12 + k * 0.075); t.poligono([[x, Y - 6], [x + l, Y + h / 3.6], [x - l, Y + h / 3.6]], c); } t.rett(x - 2, y - h * 0.1, 4, h * 0.1 + 2, c); };
+  { // 1. Lontano: la luna rossa dietro alla torre, le nubi e la linea degli abeti
+    const t = new Scena(LARGO, ALTO);
+    t.rett(SINISTRA, -SOPRA, TUTTA, ALTO + SOPRA, CIELO);
+    for (let k = 0; k < 90; k++) t.rett(SINISTRA + dado(k, 3) / 100 * TUTTA + dado(k, 4) / 9, -SOPRA + dado(k, 5) / 100 * (SOPRA + 40), 1 + k % 5 % 2, 1 + k % 5 % 2, k % 3 ? '#5c6494' : '#a8b0d8');
+    const LX = 210, LY = -40;
+    t.ellisse(LX, LY, 62, 62, '#3a2140'); t.ellisse(LX, LY, 52, 52, '#c8483c'); for (const [a, b, r] of [[-20, -12, 11], [16, 8, 15], [-8, 24, 8], [22, -22, 7], [-30, 14, 5]]) t.ellisse(LX + a, LY + b, r, r * 0.9, '#9c3438');
+    for (const [x, y, l] of [[-120, -90, 120], [150, -58, 150], [270, -20, 110], [470, -110, 140], [640, -60, 160], [20, -150, 110], [820, -130, 130], [-240, -30, 120]]) { t.rett(x, y, l, 5, '#2a2a52'); t.rett(x + 14, y - 5, l - 40, 5, '#2a2a52'); t.rett(x + 8, y + 5, l - 26, 3, '#2a2a52'); }
+    // la torre, che arriva più in alto di dove si vede
+    t.pezzo('#0e1026', q => { q.rett(440, -SOPRA, 74, SOPRA + 130, '#20234a'); q.rett(440, -SOPRA, 12, SOPRA + 130, '#181a3a'); for (let y = -SOPRA + 8; y < 120; y += 44) { q.rett(434, y, 86, 7, '#2a2e5c'); q.rett(434, y + 6, 86, 1, '#14163a'); } });
+    for (let y = -SOPRA + 24, k = 0; y < 100; y += 44, k++) for (const a of [18, 46]) { t.rett(440 + a, y, 9, 15, '#0e1026'); if (dado(k, a) < 30) { t.rett(441 + a, y + 1, 7, 13, '#c8862c'); t.rett(444 + a, y + 1, 1, 13, '#0e1026'); } }
+    const colle = (c, base, alto, passo, n) => { for (let x = SINISTRA; x < LARGO + LATO_STANZA; x++) { const y = base - alto * (0.5 + 0.5 * Math.sin(x / passo + n)); t.rett(x, Math.round(y), 1, ALTO - y, c); } };
+    colle('#171935', 112, 24, 88, 2);
+    for (let x = SINISTRA, k = 0; x < LARGO + LATO_STANZA; x += 19, k++) abete(t, x, 150, 52 + dado(k, 8) / 3, '#12142c');
+    colle('#0f1126', 158, 8, 50, 1);
+    salva('sfondo-lontano-cimitero', t);
+  }
+  { // 2. Medio: la cancellata, le lapidi dei boss spaccate e le fosse da cui sono usciti
+    const t = new Scena(LARGO, FONDO), [E1, E2, E3, E4] = ['#33453f', '#425850', '#263531', '#1d2826'];
+    for (let x = SINISTRA; x < LARGO + LATO_STANZA; x += 13) {       // le punte della cancellata: qualcuna è piegata, qualcuna manca
+      const k = Math.round((x - SINISTRA) / 13), n = dado(k, 31), storta = n < 12 ? 7 : n < 20 ? -6 : 0;
+      if (n > 92) continue;
+      t.pezzo(NERO, q => { q.linea(x + storta, 98, x, 182, '#2c3150', 3); q.poligono([[x + storta - 4, 98], [x + storta, 88], [x + storta + 4, 98]], '#3c4268'); });
+    }
+    for (const y of [112, 164]) { t.rett(SINISTRA, y, TUTTA, 4, '#3c4268'); t.rett(SINISTRA, y + 3, TUTTA, 1, NERO); }
+    for (const x of [-300, -96, 108, 380, 640, 872]) t.pezzo(NERO, q => { const [P, L, S] = PIETRA; q.rett(x, 92, 26, 90, P); q.rett(x, 92, 5, 90, S); q.rett(x + 22, 92, 4, 90, L); q.rett(x - 4, 86, 34, 8, L); q.rett(x - 4, 92, 34, 2, S); for (const y of [112, 134, 158]) q.rett(x, y, 26, 1, S); q.ellisse(x + 13, 78, 8, 8, P); q.ellisse(x + 11, 76, 4, 4, L); });
+    t.rett(SINISTRA, 180, TUTTA, FONDO - 180, E1); t.rett(SINISTRA, 180, TUTTA, 3, E2);
+    for (let k = 0; k < 620; k++) { const x = SINISTRA + dado(k, 11) / 100 * TUTTA + dado(k, 12) / 7, d = dado(k, 13), y = 185 + (d + dado(k, 14) / 100) / 100 * (FONDO - 190), g = 1 + (y - 180) / 70; t.rett(x, y, Math.round(3 * g), 1, k % 3 ? E3 : E2); if (k % 4 === 0) { t.rett(x, y - 2 * g, 1, Math.round(2 * g), E2); t.rett(x + 3, y - 3 * g, 1, Math.round(3 * g), E2); } }
+    // Una lapide grande: intera, spaccata a metà o rovesciata, con davanti la fossa aperta. Sulla pietra resta un segno di luce fredda
+    const lapide = (x, y, g, rotta) => {
+      const [P, L, S] = PIETRA, l = 17 * g, h = 50 * g;
+      t.pezzo(NERO, q => {
+        if (rotta) q.poligono([[x - l, y], [x - l, y - h * 0.62], [x - l * 0.3, y - h * 0.44], [x + l * 0.2, y - h * 0.66], [x + l, y - h * 0.38], [x + l, y]], P);
+        else { q.rett(x - l, y - h * 0.78, l * 2, h * 0.78, P); q.ellisse(x, y - h * 0.78, l, l * 0.8, P); }
+        q.rett(x - l, y - h * (rotta ? 0.6 : 0.78), 4 * g, h * (rotta ? 0.6 : 0.78), S); if (!rotta) q.rett(x + l - 3 * g, y - h * 0.7, 2 * g, h * 0.7, L);
+        q.rett(x - l - 4 * g, y - 6 * g, l * 2 + 8 * g, 6 * g, L); q.rett(x - l - 4 * g, y - 2 * g, l * 2 + 8 * g, 2 * g, S);
+      });
+      if (rotta) t.pezzo(NERO, q => { q.poligono([[x + l + 7 * g, y + 1], [x + l + 12 * g, y - 13 * g], [x + l + 30 * g, y - 7 * g], [x + l + 28 * g, y + 2]], P); q.linea(x + l + 13 * g, y - 12 * g, x + l + 29 * g, y - 7 * g, L); });
+      else { t.rett(x - 1.5 * g, y - h * 0.8, 3 * g, 18 * g, S); t.rett(x - 6 * g, y - h * 0.68, 12 * g, 3 * g, S); }
+      t.linea(x - l * 0.5, y - h * 0.4, x + 2, y - h * 0.24, S); t.linea(x + 2, y - h * 0.24, x - 4, y - 7 * g, S);
+    };
+    const fossa = (x, y, l, h) => {
+      const [T, TL, TS] = TERRA_MOSSA;
+      t.pezzo(NERO, q => { q.ellisse(x, y, l + 9, h + 5, T); for (let k = 0; k < 16; k++) { const a = k * 0.4, X = x + Math.cos(a) * (l + 6), Y = y + Math.sin(a) * (h + 3); q.ellisse(X, Y, 5 + dado(k, x) / 25, 3 + dado(k, y) / 40, k % 3 ? T : TL); } });
+      t.ellisse(x, y, l, h, TS); t.ellisse(x, y + 2, l - 4, h - 2, '#120f1c');
+      for (let k = 0; k < 5; k++) { const X = x - l * 0.6 + k * l * 0.3; t.rett(X, y - h * 0.2 + k % 2 * 2, 3, 2, SPETTRO[k % 2]); }
+    };
+    for (const [x, y, g, r] of [[-262, 194, 1, 1], [-150, 190, 0.9, 0], [-24, 196, 1, 0], [62, 192, 0.8, 1], [196, 194, 1, 1], [300, 190, 0.8, 0], [470, 192, 1.05, 0], [570, 196, 0.9, 1], [716, 192, 1, 0], [806, 196, 0.9, 1], [934, 192, 1, 0]]) { fossa(x, y + 13 * g, 25 * g, 7 * g); lapide(x, y, g, r); }
+    // la vanga del becchino, piantata lì
+    t.pezzo(NERO, q => { q.linea(388, 146, 394, 196, '#8a6444', 3); q.rett(380, 143, 16, 4, '#a87c54'); q.poligono([[386, 192], [402, 190], [402, 206], [395, 212], [388, 207]], '#8c94b4'); });
+    t.rett(390, 196, 8, 3, '#8c2430'); t.rett(393, 199, 3, 6, '#8c2430');
+    // due lampade fredde ancora accese
+    for (const x of [-66, 416, 660]) t.pezzo(NERO, q => { q.rett(x - 2, 128, 4, 66, '#343c5c'); q.rett(x - 2, 128, 1, 66, '#6c7ca4'); q.rett(x - 6, 189, 12, 5, '#343c5c'); q.rett(x - 7, 110, 14, 18, SPETTRO[0]); q.rett(x - 3, 113, 6, 11, SPETTRO[1]); q.rett(x - 9, 106, 18, 4, '#343c5c'); q.rett(x - 8, 127, 16, 3, '#343c5c'); });
+    // terra smossa e impronte grandi che vengono avanti
+    for (const [x, y, l] of [[60, 236, 44], [250, 262, 60], [500, 246, 52], [700, 274, 70], [-160, 256, 60], [400, 330, 80], [120, 350, 90], [620, 372, 90]]) { t.ellisse(x, y, l, l / 7, E4); for (let k = 0; k < 9; k++) t.rett(x - l * 0.8 + k * l * 0.19, y - 2 + dado(k, x) / 30, 5, 2, TERRA_MOSSA[k % 2]); }
+    salva('sfondo-medio-cimitero', t);
+  }
+  { // 3. Vicino: due lapidi storte e i rami secchi
+    const t = new Scena(LARGO + 20, ALTO, 0), [Q, QL] = ['#15162e', '#2a2c50'], F = LARGO + 19;
+    t.poligono([[0, 262], [0, 196], [12, 188], [30, 192], [36, 262]], Q); t.linea(12, 188, 30, 192, QL, 2); t.linea(30, 193, 36, 262, QL); t.rett(10, 208, 16, 2, QL); t.rett(12, 214, 12, 2, QL);
+    t.poligono([[F, 262], [F, 206], [F - 20, 200], [F - 36, 208], [F - 40, 262]], Q); t.linea(F - 36, 208, F - 20, 200, QL, 2); t.linea(F, 206, F - 20, 200, QL, 2); t.rett(F - 28, 220, 18, 2, QL);
+    const ramo = (x, y, a, l, s) => { if (l < 8) return; const X = x + Math.cos(a) * l, Y = y + Math.sin(a) * l; t.linea(x, y, X, Y, Q, s); ramo(X, Y, a - 0.5, l * 0.68, Math.max(1, s - 2)); ramo(X, Y, a + 0.42, l * 0.72, Math.max(1, s - 2)); };
+    ramo(0, 26, -0.35, 44, 7); ramo(0, -60, 0.1, 38, 6); ramo(F, 10, Math.PI + 0.3, 46, 7); ramo(F, -80, Math.PI - 0.1, 40, 6);
+    salva('sfondo-vicino-cimitero', t);
+  }
+}
+
 // Uno scudo di luce che va in pezzi, e uno che si richiude. Stelle: cadono sui bersagli
 const ORO = ['#ffffff', '#fff0b0', '#ffd45a', '#f0a83c'];
 striscia('scudoRotto', 96, 96, [16, 28, 38, 44, 47].map((r, i) => t => {
@@ -3509,8 +3582,14 @@ const ICONE = [
   ['.............', '.............', 'wwwwwwwwwwwww', 'wgwwwwwwwwwgw', 'wwgwwwwwwwgww', 'wwwgwwwwwgwww', 'wwwwgwwwgwwww', 'wwwgwgrgwgwww', 'wwgwwrrrwwgww', 'wgwwwwrwwwwgw', 'wwwwwwwwwwwww', '.............', '.............'],
   /* colpoContato: quattro tacche e una stella, il conto fino al prossimo critico */
   ['.............', 'w..w..w......', 'w..w..w...y..', 'w..w..w...y..', 'w..w..w..yyy.', 'w..w..w.yywyy', 'w..w..w..yyy.', 'w..w..w.yy.yy', 'w..w..w.o...o', 'w..w..w......', 'w..w..w......', 'g..g..g......', '.............'],
-  /* attira: una calamita, i colpi vanno a chi resta con Promessa da bambini */
+  /* attira: una calamita, i colpi vanno a chi ha ricevuto Promessa da bambini */
   ['.............', '.www.....www.', '.www.....www.', '.rrr.....rrr.', '.rrr.....rrr.', '.rrr.....rrr.', '.rrr.....rrr.', '.rrrr...rrrr.', '..rrrrrrrrr..', '...rrrrrrr...', '....rrrrr....', '.............', '.............'],
+  /* spinta: un cuore spaccato con un fulmine in mezzo, le ferite che caricano Promessa da bambini */
+  ['.............', '.rrr..yy.rrr.', 'rrrrryy.rrrrr', 'rwrryyy.rrrrr', 'rwrryy.rrrrrr', 'rrryyyyyrrrrr', '.rr..yyy.rrr.', '..rr.yy.rrr..', '...ryy.rrr...', '....y.rrr....', '...y..rr.....', '......r......', '.............'],
+  /* mantenuta: una stella che esce dal cuore in due colori */
+  ['......y......', '.rr...y...bb.', 'rrrr.yyy.bbbb', 'rrrr.ywy.bbbb', 'rryyyywyyyybb', 'yyywwwwwwwyyy', 'rryyyywyyyybb', '.rrr.ywy.bbb.', '..rr.yyy.bb..', '...rr.y.bb...', '....r.y.b....', '......y......', '.............'],
+  /* medaglia: di bronzo, con il nastro rosso */ ['..rrr...rrr..', '..rrr...rrr..', '...rrr.rrr...', '...rrr.rrr...', '....rrrrr....', '....mmmmm....', '...mooooom...', '..mooywooom..', '..moywyooom..', '..moowyooom..', '..moooooomm..', '...mooomm....', '....mmmm.....'],
+  /* pergamena: srotolata, con due righe scritte */ ['.............', '.mmmmmmmmmmm.', 'mwwwwwwwwwwwm', '.mmmmmmmmmmm.', '..ywwwwwwwy..', '..ywdddddwy..', '..ywwwwwwwy..', '..ywddddwwy..', '..ywwwwwwwy..', '.mmmmmmmmmmm.', 'mwwwwwwwwwwwm', '.mmmmmmmmmmm.', '.............'],
 ];
 // Scintille: due lame che si toccano, quando una parata è perfetta. Saldo: tre tagli rossi e la barra finale, quando arriva il conto
 striscia('scintille', 64, 64, [6, 14, 22, 27, 30].map((r, i) => t => {

@@ -10,6 +10,7 @@ function tutto(p) {                           // ogni pezzo, nodo e tratto che c
   Object.assign(p, { nodi: Object.keys(DATI.nodi), tratti: Object.keys(DATI.tratti), materiali: { medaglie: 9999, pergamene: 9999 }, reclute: eroi.filter(id => DATI.personaggi[id].ruolo !== 'protagonista') });
   for (const id of eroi) p.livelli[id] = 10;
 }
+function assumi(p) { Object.assign(p, { oro: 1e6, quest: 3 }); R.costruisciGilda(p); for (const id of Object.keys(DATI.gilda.personaggi)) assert.ok(R.arruola(p, id)); }
 function scheda(lingua, largo, alto, { pieno = true, scelta = true, nomi } = {}) {
   const S = schermata(lingua, largo, alto, S => S.eroi(S.corpo, S.partita), nomi), p = S.partita;
   if (pieno) tutto(p.progressi);
@@ -21,32 +22,121 @@ const scritto = f => f.scritte.map(q => q.t).join(' ');
 const tocca = (f, t) => { const q = f.scritte.find(q => q.t === t); assert.ok(q, `manca "${t}"`); f.tocca(q.x, q.y).azione(); };
 const metti = (S, g) => assert.ok(R.equipaggia(S.partita.progressi, g), g);
 
-for (const [largo, alto] of [[640, 360], [851, 424], [1440, 760], [360, 640], [412, 915]]) for (const lingua of lingue) for (const [caso, come] of [['tutto', {}], ['nomi larghi', { nomi: larghi }], ['da zero', { pieno: false }], ['prima volta', { pieno: false, scelta: false }]])
+const PARTI = ['gear', 'abilita', 'ulti'], FORMATI = [[640, 360], [851, 424], [1276, 636], [1440, 760], [360, 640], [412, 915], [541, 981]];
+const siToccano = (scritte, caso) => { for (const [i, q] of scritte.entries()) for (const k of scritte.slice(i + 1)) if (Math.abs(k.y - q.y) < 10) assert.ok(k.x + k.l <= q.x + 1 || q.x + q.l <= k.x + 1, `${caso}: "${q.t}" e "${k.t}" si toccano`); };
+// Ogni cosa nel suo spazio. pagina: quella aperta, della storia o della gilda
+function inOrdine(S, caso) {
+  const { corpo: f, cornice: c } = S, { largo, alto } = S.partita.stanza.formato, verticale = alto > largo, { lato, parti: { stacco, alta }, dettaglio } = ASPETTO.scheda, fine = f.x + f.largo, cima = 41 + S.altoTab(), da = cima + stacco + alta;
+  for (const q of [...f.schede, ...f.scritte]) assert.ok(q.x >= 8 && q.x + q.l <= fine, `${caso}: "${q.t ?? 'un riquadro'}" va da ${q.x} a ${q.x + q.l} su ${fine}`);
+  siToccano(f.scritte, caso); siToccano(c.scritte, caso);
+  const x = verticale ? 0 : lato, posto = S.parte === 'ulti' && (verticale ? { x: 0, y: alto - dettaglio.sotto, l: largo, a: dettaglio.sotto } : { x: largo - dettaglio.lato(largo - lato), y: da, l: dettaglio.lato(largo - lato), a: alto - da });
+  for (const q of [...c.scritte, ...c.schede].filter(q => q.y > cima + 4)) {
+    const suo = !verticale && q.x < lato ? { x: 8, y: 0, l: lato - 12, a: alto } : q.y < da ? { x: x + 8, y: cima + stacco, l: largo - x - 16, a: alta } : { x: posto.x + 8, y: posto.y + 8, l: posto.l - 16, a: posto.a - 14 };
+    assert.ok(dentro(q, suo), `${caso}: "${q.t ?? 'un riquadro'}" esce dal suo spazio: ${JSON.stringify(q)} ${JSON.stringify(suo)}`);
+  }
+  const testo = scritto(f) + ' ' + scritto(c);
+  assert.ok(!/undefined|NaN|\{\w+\}|grafica\./.test(testo), testo);
+  return testo;
+}
+// Tutte le ulti dell'elenco, una per volta: il nome intero nella casella e la descrizione intera nel riquadro
+function ognuna(S, caso, nomiSuoi = true) {
+  for (const u of [...S.elencoUlti]) {
+    S.ultiVista = u; S.rifai();
+    const qui = `${caso} ${u}`, testo = inOrdine(S, qui), nome = S.partita.nomeMossa(u);
+    if (nomiSuoi) assert.ok(S.corpo.scritte.some(q => q.t === nome), `${qui}: il nome è tagliato`);
+    assert.ok(S.cornice.scritte.some(q => q.t === nome), qui);
+    const pulsante = S.cornice.pulsanti.find(q => q.t === S.s('scegliQuesta'));
+    if (pulsante) for (const q of S.cornice.scritte) if (q.t !== pulsante.t && q.x + q.l > pulsante.x && q.x < pulsante.x + pulsante.l) assert.ok(q.y + 13 <= pulsante.y - 7 || q.y > pulsante.y, `${qui}: "${q.t}" finisce sotto al tasto`);
+    assert.equal(!!pulsante, !!S.prendiUlti);
+    assert.ok(testo.length);
+  }
+}
+
+for (const [largo, alto] of FORMATI) for (const lingua of lingue) for (const [caso, come] of [['tutto', {}], ['nomi larghi', { nomi: larghi }], ['da zero', { pieno: false }], ['prima volta', { pieno: false, scelta: false }]])
   test(`scheda ${largo}x${alto} ${lingua}, ${caso}`, () => {
-    const S = scheda(lingua, largo, alto, come), { corpo: f, cornice: c, partita: p } = S, verticale = alto > largo, { lato } = ASPETTO.scheda;
-    for (const id of S.presenti()) for (const slot of [null, 'arma', 'armatura']) for (const g of slot ? Object.keys(DATI.gear).filter(g => DATI.gear[g].per === id && DATI.gear[g].slot === slot && R.possiede(p.progressi, g)) : [null]) {
-      if (g) metti(S, g);
-      Object.assign(S, { ramo: id, slotAperto: slot });
-      if (!p.squadra.scelta) p.squadra.protagonista = id;
-      S.rifai();
-      const caso = `${id} ${g ?? ''}`, fine = f.x + f.largo;
-      assert.equal(S.ramo, id);
-      for (const q of [...f.schede, ...f.scritte]) assert.ok(q.x >= 8 && q.x + q.l <= fine, `${caso}: "${q.t ?? 'un riquadro'}" va da ${q.x} a ${q.x + q.l} su ${fine}`);
-      for (const [i, q] of f.scritte.entries()) for (const k of f.scritte.slice(i + 1)) if (Math.abs(k.y - q.y) < 10) assert.ok(k.x + k.l <= q.x + 1 || q.x + q.l <= k.x + 1, `${caso}: "${q.t}" e "${k.t}" si toccano`);
-      if (!verticale) for (const q of [...c.scritte, ...c.schede].filter(q => q.y > 41 + S.altoTab() + 4)) assert.ok(dentro(q, { x: 8, y: 0, l: lato - 12, a: alto }), `${caso}: "${q.t ?? 'un riquadro'}" esce di lato o in basso: ${JSON.stringify(q)}`);
-      // Nell'ordine chiesto da Juan
-      const dove = ['statistiche', 'gear', 'abilita'].map(k => f.scritte.find(q => q.t === TESTI[lingua].grafica.scheda[k]).y);
-      assert.deepEqual(dove, [...dove].sort((a, b) => a - b));
-      const testo = scritto(f), d = DATI.personaggi[id];
-      for (const k of [...d.skill.map(k => 'skill.' + k), 'passive.' + d.passiva, 'ulti.' + (R.ultiDi(id) ?? p.progressi.ulti)]) assert.ok(testo.includes(p.t(k + '.nome')), `${caso}: manca ${k}`);
-      assert.ok(testo.includes(String(R.statistiche(p.progressi, id).attacco)));
-      assert.ok(!/undefined|NaN|\{\w+\}|grafica\./.test(testo), testo);
+    const S = scheda(lingua, largo, alto, come), { corpo: f, partita: p } = S;
+    if (caso === 'tutto') assumi(p.progressi);   // chi è della gilda, una volta assunto, sta anche qui
+    for (const id of S.presenti()) {
+      const apri = (parte, altro = {}) => { Object.assign(S, { ramo: id, parte, slotAperto: null, ultiVista: null }, altro); if (!p.squadra.scelta) p.squadra.protagonista = id; S.rifai(); assert.deepEqual([S.ramo, S.parte], [id, parte]); return inOrdine(S, `${id} ${parte}`); };
+      const d = R.dati.personaggi[id], cE = (testo, ...chiavi) => { for (const k of chiavi) assert.ok(testo.includes(p.t(k)), `${id}: manca ${k}`); };
+      for (const slot of [null, 'arma', 'armatura']) for (const g of slot ? Object.keys(R.dati.gear).filter(g => R.dati.gear[g].per === id && R.dati.gear[g].slot === slot && R.possiede(p.progressi, g)) : [null]) {
+        if (g) metti(S, g);
+        const testo = apri('gear', { slotAperto: slot }), dove = ['statistiche', 'gear'].map(k => f.scritte.find(q => q.t === TESTI[lingua].grafica.scheda[k]).y);
+        assert.ok(dove[0] < dove[1]);         // nell'ordine chiesto da Juan
+        const riga = f.scritte.filter(q => q.y > dove[0] + 8 && q.y < dove[1] - 20);   // tra il nome di una statistica e il suo numero resta aria
+        for (const nome of ['vita', 'attacco', 'velocita', 'critico', 'dannoCritico']) {
+          const T = TESTI[lingua].grafica.scheda, q = riga.find(q => q.t === T[nome] || q.t === T.corti[nome]), dopo = riga.filter(k => k.y === q.y && k.x > q.x).sort((a, b) => a.x - b.x)[0];
+          assert.ok(dopo.x - q.x - q.l >= 7, `${id}: "${q.t}" e "${dopo.t}" troppo vicini, ${dopo.x - q.x - q.l}`);
+        }
+        assert.ok(testo.includes(String(R.statistiche(p.progressi, id).attacco)));
+      }
+      cE(apri('abilita'), ...d.skill.map(k => `skill.${k}.nome`), `passive.${d.passiva}.nome`);
+      const alte = f.schede.filter(q => q.l > 150), righe = new Map(alte.map(q => [q.y, q.a]));
+      if (p.squadra.scelta) for (const q of alte) assert.equal(q.a, righe.get(q.y), `${id}: carte di altezza diversa sulla stessa riga`);
+      cE(apri('ulti'), `ulti.${R.ultiDi(id) ?? p.progressi.ulti}.nome`);
+      ognuna(S, id);
     }
   });
 
+for (const [largo, alto] of FORMATI) for (const lingua of lingue) test(`gilda ${largo}x${alto} ${lingua}: le stesse parti, anche per chi non è ancora assunto`, () => {
+  const S = schermata(lingua, largo, alto, S => S.gilda(S.corpo, S.partita)), p = S.partita, pr = p.progressi;
+  tutto(pr);
+  Object.assign(pr, { oro: 1e6, quest: 3 });
+  R.costruisciGilda(pr);
+  for (const assunti of [false, true]) for (const id of Object.keys(DATI.gilda.personaggi)) {
+    if (assunti && !pr.gilda.includes(id)) assert.ok(R.arruola(pr, id));
+    for (const parte of ['statistiche', 'abilita', 'ulti']) {
+      Object.assign(S, { ramo: id, parte, ultiVista: null }); S.rifai();
+      assert.equal(S.parte, parte);
+      inOrdine(S, `${id} ${parte}`);
+    }
+    ognuna(S, id);
+  }
+  Object.assign(pr, { quest: 0, gilda: [] });
+  S.ramo = 'juan'; S.rifai();
+  assert.equal(S.apriParte, null, 'di chi non si conosce non ci sono parti');
+});
+
+test('le parti: si aprono con un tocco o con il numero, e restano aperte passando a un altro', () => {
+  const S = scheda('it', 640, 360), { cornice: c } = S;
+  assert.equal(S.parte, 'gear');
+  tocca(c, 'Abilità');
+  assert.equal(S.parte, 'abilita');
+  S.cambiaTab(1);
+  assert.deepEqual([S.ramo, S.parte], ['lei', 'abilita']);
+  for (const [key, parte] of [['3', 'ulti'], ['1', 'gear'], ['4', 'gear'], ['x', 'gear'], ['2', 'abilita']]) { S.tastoParti({ key }); assert.equal(S.parte, parte, key); }
+  S.passaParte(1); S.passaParte(1);
+  assert.equal(S.parte, 'ulti');
+  for (const fermo of [{ campo: {} }, { spiegazione: { aperta: 'x' } }]) { const prima = { campo: S.campo, spiegazione: S.spiegazione }; Object.assign(S, fermo); S.tastoParti({ key: '1' }); assert.equal(S.parte, 'ulti'); Object.assign(S, prima); }
+});
+
+test('ulti: guardarla non la cambia, il pulsante sì, e i tasti fanno lo stesso', () => {
+  const S = scheda('it', 640, 360), { corpo: f, cornice: c, partita: p } = S, pr = p.progressi, prima = pr.ulti;
+  S.apriParte(2);
+  assert.deepEqual([S.ultiVista, S.prendiUlti], [prima, null]);
+  tocca(f, p.nomeMossa('tempesta'));
+  assert.deepEqual([S.ultiVista, pr.ulti, p.salvati], ['tempesta', prima, 0]);
+  tocca(c, 'Scegli questa');
+  assert.deepEqual([pr.ulti, p.salvati, S.prendiUlti], ['tempesta', 1, null]);
+  S.tastoUlti({ key: 'ArrowDown' });
+  assert.equal(S.ultiVista, S.elencoUlti[S.elencoUlti.indexOf('tempesta') + 1]);
+  for (let i = 0; i < 30; i++) S.tastoUlti({ key: 'ArrowDown' });
+  assert.equal(S.ultiVista, S.elencoUlti.at(-1));
+  const t = f.tocchi.find(t => t.primo);
+  assert.ok(t.y >= S.scorre && t.y + t.a <= S.scorre + S.taglio.height, 'l\'elenco la segue');
+  S.prendiUlti();
+  assert.equal(pr.ulti, S.elencoUlti.at(-1));
+  Object.assign(S, { ramo: 'pietra', ultiVista: 'scossa' }); S.rifai();
+  tocca(c, 'Scegli questa');
+  assert.equal(R.propriaDi(pr, 'pietra'), 'scossa');
+  S.ultiVista = 'santuario'; S.rifai();
+  assert.equal(S.prendiUlti, null, 'quelle in coppia non si scelgono');
+});
+
 test('le ulti insieme: si vedono con chi si conosce già, e quelle chiuse dicono quale zona manca', () => {
   for (const lingua of lingue) {
-    const S = scheda(lingua, 640, 360), { corpo: f, partita: p } = S, T = TESTI[lingua].grafica.scheda;
+    const S = scheda(lingua, 640, 360), { corpo: f, cornice: c, partita: p } = S, T = TESTI[lingua].grafica.scheda;
+    S.apriParte(2);
     for (const id of S.presenti()) {
       S.ramo = id;
       S.rifai();
@@ -54,10 +144,10 @@ test('le ulti insieme: si vedono con chi si conosce già, e quelle chiuse dicono
       assert.equal(testo.includes(T.inDueSezione), sue.length > 0, id);
       for (const u of sue) { const { di, con } = R.dati.ulti[u]; assert.ok(testo.includes(p.nomeMossa(u)) && testo.includes(p.nomeEroe(di === id ? con : di)), `${id} ${u}`); }
     }
-    S.ramo = 'chierica';
+    S.ramo = 'chierica'; S.ultiVista = 'santuario';
     p.progressi.completate.arena = 0;
     S.rifai();
-    assert.ok(scritto(f).replace(/\s+/g, ' ').includes(p.t('grafica.scheda.inDueChiusa', { ulti: p.nomeMossa('santuario'), chi: p.nomeEroe('pietra'), regione: p.nomeRegione('arena') })));
+    assert.ok(scritto(c).replace(/\s+/g, ' ').includes(p.t('grafica.scheda.inDueChiusa', { ulti: p.nomeMossa('santuario'), chi: p.nomeEroe('pietra'), regione: p.nomeRegione('arena') })));
     p.progressi.reclute = ['chierica'];
     S.rifai();
     assert.ok(!scritto(f).includes(T.inDueSezione), 'da soli non si vede');
@@ -74,6 +164,15 @@ test('gear: un tocco apre gli altri pezzi, un altro indossa e resta salvato', ()
   assert.deepEqual([pr.equip.lui.arma, p.salvati], [altra, salvati + 1]);
   S.cambiaTab(1);                             // chi si guarda dopo parte chiuso
   assert.equal(S.slotAperto, null);
+});
+
+test('gear: su uno schermo alto le altre armi si vedono subito, e chiuse restano chiuse', () => {
+  const S = scheda('it', 1276, 636), { partita: p, corpo: f } = S;
+  assert.equal(S.slotAperto, 'arma');
+  tocca(f, 'Chiudi');
+  assert.equal(S.slotAperto, false);
+  S.rifai();
+  assert.ok(!scritto(f).includes(p.t('grafica.scheda.scegli', { slot: p.t('slot.arma') })));
 });
 
 test('gear: chi ha un pezzo solo non ha niente da aprire', () => {
@@ -133,6 +232,7 @@ test('livelli: il pulsante alza il personaggio, la carta la sua skill, e chi non
   S.ramo = 'lui'; S.rifai();
   tocca(c, `Alza: ${livelli.costi[9]} medaglie`);
   assert.deepEqual([pr.livelli.lui, pr.livelli.lei, p.salvati], [11, 10, 1]);
+  S.apriParte(1);
   const primo = `Alza: ${livelliSkill.costi[0]} pergamene`;
   tocca(f, primo);
   assert.deepEqual(pr.livelliSkill, { fendente: 2 });

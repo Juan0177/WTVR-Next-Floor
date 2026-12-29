@@ -32,6 +32,8 @@ I piani di una zona prendono i suoi colori la prima volta che ci si entra: prima
 
 Una regione nuova vuole i suoi due capi in `torreCapi` e il suo piano in `pianiRegione`.
 
+Attorno al paese c'è ciò che disegna `dintorni.js`, nello spazio che resta ai lati di torre e case. Mulino, pozzo, orto e rovina ci sono da subito; la gilda compare quando le regole la aprono, prima come cantiere e poi con la sede e i suoi attorno al fuoco; cimitero e casa della strega quando sono aperti e se ne è vista la scena nel borgo. Dove manca spazio i posti restano fuori, cominciando dal meno importante: l'ordine è quello di `posti`, in `titolo.dintorni` dentro `aspetto.js`. Un posto nuovo vuole una voce in `posti`, la sua condizione in `noti`, un metodo con il suo nome in `Attorno` e i disegni in `fogli`. Una zona nuova vuole la sua lapide: il boss in `lapidi` e il punto sul colle in `file`.
+
 ## Il borgo
 
 Si cammina con la croce sullo schermo, toccando il punto in cui si vuole andare, o con le frecce della tastiera (WASD va bene lo stesso). A, Spazio o Invio parlano e usano le cose; Esc apre il menu. La croce e il pulsante A ci sono solo dove si gioca con le dita: da PC non si vedono. Dopo qualche passo di fila si corre. I compagni della squadra seguono il protagonista scelto; chi per questa run resta fuori aspetta vicino alla torre (`riserve` in `mappe.js`) e ci si può parlare.
@@ -47,6 +49,8 @@ Le mappe sono lettere in `mappe.js`, una per casella. Le frasi degli abitanti so
 Il villaggio cresce ogni due regioni finite (`generali.regioniPerVillaggio` in `DATI`). Dopo la Fucina arrivano i turisti, i tetti sono riparati, la casa sbarrata diventa una locanda e il negozio diventa un emporio che vende il gear di livello 3. In `mappe.js` una cosa con `da: 2` c'è solo da quella tappa in poi, una con `fino: 1` solo fino a quella; ogni tappa ha il suo disegno, `mappa-borgo.png`, `mappa-borgo-2.png` e `mappa-borgo-3.png`.
 
 Dopo la Fucina, vicino a un albero spento, arriva il becchino. Parlandoci la prima volta (scena `cimitero`) l'albero diventa blu e porta al cimitero: un viale con una fila di tombe per zona, a sinistra il guardiano e a destra il boss. Tombe e alberi stanno in `cose` di `aspetto.js`, prima e dopo, e nella mappa hanno `cambia`. Una zona nuova vuole la sua fila in `FILE_TOMBE` (`mappe.js`), i numeri in `cimitero.ombre` di `DATI`, e in `strumenti/disegna-borgo.js` i colori in `PIETRE` e i due disegni in `STEMMI`. Contro le ombre la stanza è quella del boss con la luce di `ambienteOmbre`.
+
+Dopo il Giardino d'inverno arriva la Stampede (`stampede` in `DATI`, pagine e scene in `stampede.js`). Da lì in poi, anche dopo averla vinta, il villaggio è in stato `risorti` (`mappaDi` in `mappe.js`): il becchino non c'è, l'albero ha il sangue, la statua della fontana è senza teste e nel cimitero si apre `fossaComune`, da cui si entra. Negli scontri i posti sono `stampede` con due boss, `stampedeTre` con tre e `risorti` per chi viene chiamato. Chi arriva dalle tombe entra con `risorgono`. In `stampede.senzaRegole` stanno i guardiani che da soli non fanno ciò che è tipico della loro zona: con loro i buff di quella zona non vengono offerti.
 
 Dopo il Castello di vetro, in fondo al primo vialetto del cimitero, c'è la casa della strega (`strega` in `DATI`). In `mappe.js` il cimitero ha `tappe: [1, 4]`: un disegno solo per ognuna di quelle, `mappa-cimitero.png` e `mappa-cimitero-4.png`, e le cose della casa hanno `da: 4`. La prima volta la strega si presenta (scena `incontro`) e regala le lacrime per i primi due tratti; poi parlarle apre la pagina della prova (la stessa delle tombe, con `R.PROVA` al posto del boss) finché non si vince la prima difficoltà. Le altre due si raggiungono dal pulsante nella pagina `strega`, quando la loro regione è finita (`strega.prova.livelli` in `DATI`). I due boss stanno nei posti `coppia` di `formati`. Vinta la prima (scena `promossi`), parlarle apre la pagina `strega` di `schermate.js`, una tab per personaggio. In cima c'è il riepilogo delle lacrime (`lacrime`): una casella per ombra, con quante ce ne sono e per chi. Nel cimitero, da quando la strega ha aperto, lo dicono anche la pagina di ogni tomba e la targa che compare standole davanti. Un personaggio nuovo vuole tre voci in `tratti` e i loro testi.
 
@@ -64,13 +68,25 @@ Arma e armatura si vedono su chi le porta: nello scontro, nel borgo, nei ritratt
 
 ## La scheda dei personaggi
 
-Una pagina per ognuno (`scheda.js`): statistiche, poi gear, poi abilità. Di lato, o in cima in verticale, ci sono il personaggio, il nome che si può cambiare e il livello.
+Una pagina per ognuno (`scheda.js`), divisa in tre parti con le loro tab sotto a quelle dei personaggi: statistiche e gear, abilità, ulti. Se ne vede una per volta, e resta la stessa passando da un personaggio all'altro. Di lato, o in cima alla prima parte in verticale, ci sono il personaggio, il nome che si può cambiare e il livello. La pagina della gilda è fatta allo stesso modo.
 
 - Il numero verde accanto a una statistica è quanto viene da gear, skill tree e tempra.
-- Toccando l'arma o l'armatura si apre l'elenco degli altri pezzi posseduti, con ciò che sale e ciò che scende.
+- Toccando l'arma o l'armatura si apre l'elenco degli altri pezzi posseduti, con ciò che sale e ciò che scende. Su uno schermo alto le altre armi si vedono subito.
+- Le ulti sono caselle uguali, anche quelle bloccate e quelle in coppia. Toccarne una fa leggere che cosa fa, in un riquadro fermo; si sceglie col pulsante.
+- Tasti: 1, 2 e 3 cambiano parte, su e giù la ulti, Spazio la sceglie. Con il controller i due grilletti cambiano parte e la conferma sceglie.
+- Una parte nuova è una voce nell'elenco passato a `paginaParti`, un nome in `parti` dentro `testi.js` e un'icona in `parti` dentro `aspetto.js`.
 - Tra le abilità ci sono anche i tratti svegliati dalla strega e le sinergie con i compagni che si hanno.
 - La prima volta la stessa pagina serve a scegliere chi essere, e il pulsante entra nella torre.
-- Il livello e il pulsante per alzarlo si disegnano solo in `schedaLivello`, ogni mossa solo in `cartaAbilita`: toccando la carta di una skill si alza il suo livello. Misure e icone sono in `scheda`, dentro `aspetto.js`.
+- Il livello e il pulsante per alzarlo si disegnano solo in `schedaLivello`, ogni mossa solo in `cartaAbilita`, ogni ulti in `casellaUlti` e `dettaglioUlti`: toccando la carta di una skill si alza il suo livello. Misure e icone sono in `scheda`, dentro `aspetto.js`.
+
+## Le valute
+
+In cima a ogni pagina e nel borgo si vedono solo le valute che lì servono (`valute.js`): oro dal negozio, essenza nello skill tree, medaglie e pergamene nei personaggi, dalla strega le lacrime di chi è aperto, davanti alla torre ciò che dà la zona scelta. All'aperto nel borgo ci sono tutte, e le lacrime sono la somma di tutte le ombre. Quelle che chi gioca non ha ancora scoperto non compaiono.
+
+- Una pagina nuova è una voce in `PAGINE`, un posto nuovo del borgo una in `LUOGHI`: finché manca le mostra tutte, e `node --test prove/valute.js` lo dice.
+- Una valuta nuova vuole una voce in `Valute.tutte`, una in `valute` dentro `aspetto.js` (icona e colore) e una in `valute` dentro `testi.js`.
+- Un titolo lungo può averne uno corto: `pagina` prende il primo che ci sta accanto alle valute.
+- Negli scontri dei Sotterranei e con le ombre il riquadro accanto a Menu mostra tutto ciò che si vince (`vociBuff` in `scontro/testata.js`); dove non c'è spazio solo la prima voce, e nei Sotterranei toccandolo si legge tutto il bottino.
 
 ## L'ingresso in una zona
 
@@ -139,7 +155,7 @@ L'elenco completo di uno solo si apre toccandolo, o tenendoci sopra il mouse un 
 | Una mossa di un nemico da mostrare in un altro modo | `righeIntento` e `COMUNI` (`intenzioni.js`); più intenzioni per lo stesso nemico: `partita.intenti` |
 
 - I posti di schede, ulti, punti e mosse li calcola `postiScontro` (`posti.js`) con qualsiasi squadra, da due a sei: `formati` dà solo lo spazio.
-- Le mosse di solito sono tre. Con Promessa da bambini chi resta ne ha sei (`R.mosseEroe`): `postiScontro` le mette su due file nello stesso spazio, e `mossaBassa` in `comandi.js` le disegna senza il bersaglio, con il colore di chi le ha portate. Chi è in panchina resta in `stato.eroi` con `panca`, ma non in scena.
+- Le mosse di solito sono tre. Con Promessa da bambini il protagonista ne ha sei (`R.mosseEroe`): `postiScontro` le mette su due file nello stesso spazio, e `mossaBassa` in `comandi.js` le disegna senza il bersaglio, con il colore di chi le ha portate. Chi è il protagonista lo sanno anche le regole (`guida` nei progressi e nella run, scritta da `Partita.guida`). Finché si aspetta il suo turno la striscia di Promessa è piena ma non dorata: lo decide `disegnaInsieme` in `squadra.js`.
 - C'è sempre un nemico indicato, con gli angoli dorati: l'ultimo colpito o quello a cui resta meno vita (`indicato` in `partita.js`). Scegliere di nuovo la stessa mossa lo colpisce; mouse e frecce cambiano chi è.
 - In alto a destra c'è il danno totale dell'attacco in corso (`totale.js`), e a fine scontro si apre il riepilogo (`resoconto.js`): danni fatti, cure e danni presi da ognuno, e il totale più alto visto in quell'angolo. I conti li fa `R.conta`, nelle regole, leggendo gli eventi: una mossa, una ulti o una risposta è un attacco, e vale per tutti i bersagli con ciò che si porta dietro; i danni nel tempo vanno a chi li ha messi. Una mossa nuova conta da sola, un danno a inizio turno con uno stato nuovo va aggiunto a `NEL_TEMPO`: `prove/conto.js` gioca in ogni zona e dice se un danno resta senza autore.
 - Nel messaggio la descrizione di una mossa non si taglia mai: una prova le controlla tutte nelle due lingue, alla misura più piccola.
@@ -200,6 +216,15 @@ Alla porta della torre, quando c'è qualcosa da scegliere. A sinistra c'è la to
 - Finestre accese e stendardo segnano i boss battuti. Davanti alla porta c'è la squadra che sta per entrare.
 - I pezzi sono quelli della schermata del titolo. Una zona nuova compare da sola: le servono `breve` nei testi della regione, una riga in `zona.regole` di `testi.js`, il suo piano in `pianiRegione` e lo stendardo in `torreCapi`. Le misure sono in `torre`, dentro `aspetto.js`.
 
+## La scelta del buff
+
+Dopo quasi ogni piano (`buff.js`). Ogni carta dice che cosa fa il buff, di che categoria è, chi aiuta nella squadra (gli altri ritratti sono spenti) e con quali buff già presi si combina. Sotto ci sono la vita recuperata da ognuno e il pulsante per rileggere i buff che si hanno, che poi riporta alla scelta.
+
+- Chi aiuta e che cosa si combina stanno in `legamiBuff`, dentro `DATI`, e li leggono `R.aiutati` e `R.combinati`: non cambiano niente nello scontro. Un buff nuovo che non c'è aiuta il personaggio del suo `per`, o tutti, e non si combina con niente.
+- Un buff nuovo vuole la sua icona in `buff.icone`, dentro `aspetto.js`. Due che possono capitare nella stessa run non devono avere la stessa: lo dice `node --test prove/buff.js`, che controlla anche che ogni testo stia nella sua carta.
+- Per scegliere un buff in un altro momento basta `sceltaBuff(f, p, ids, scegli)`, che disegna le carte di un elenco qualsiasi.
+- Alla misura più piccola in orizzontale, se la pagina non ci sta, si stringe da sola: un solo buff combinato per carta, poi "+2".
+
 ## La scelta della strada
 
 Nell'Osservatorio, dopo ogni piano, si sceglie da dove passare per il prossimo (`percorso` in `schermate.js`): sulla carta ci sono il premio e i nemici che aspettano. Prima di guardiano e riposo la strada è una sola, e la schermata compare solo se il piano appena vinto dava oro. Le icone dei premi sono in `strade`, dentro `aspetto.js`; il resto lo decidono le regole (`strade` in `DATI`), quindi un'altra zona può averle senza toccare la grafica.
@@ -239,6 +264,7 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `mappe.js` | Borgo, negozio, emporio e case: terreno, oggetti, abitanti, porte e luci |
 | `borgo.js` | Camminare, parlare, entrare nelle case |
 | `titolo.js` | Il disegno animato della schermata del titolo |
+| `dintorni.js` | Ciò che sta attorno al paese nella schermata del titolo: gilda, cimitero, casa della strega, campi e boschi |
 | `torre.js` | La torre accanto alla scelta della zona |
 | `glossario.js` | Parole sottolineate e loro spiegazione; quali sono lo dice `glossario` in `testi.js` |
 | `vita.js` | Ciò che si muove da solo nel borgo: acqua, fumo, lucciole, foglie |
@@ -261,7 +287,7 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `scontro/` | I suoi pezzi, aggiunti a `Pannello`: `posti`, `turni`, `testata`, `etichette`, `squadra`, `comandi`, `insieme` (le targhe delle ulti di due compagni), `intenzioni`, `targhe`; `totale` è il danno in alto a destra |
 | `resoconto.js` | Il riepilogo a fine scontro |
 | `schermate.js` | Pulsanti del titolo, menu, negozio, skill tree, buff e le altre pagine |
-| `scheda.js` | La scheda di un personaggio: statistiche, gear e abilità |
+| `scheda.js` | La scheda di un personaggio: statistiche e gear, abilità, ulti |
 | `brani.js` | Le note di ogni brano, gli strumenti e dove va ogni brano |
 | `effetti.js` | Percussioni ed effetti sonori, e quale suona a ogni evento |
 | `sintesi.js` | Dalle note al suono, senza toccare la pagina |

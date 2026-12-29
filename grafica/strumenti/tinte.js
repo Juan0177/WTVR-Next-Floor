@@ -6,11 +6,11 @@ const TINTE = {
   mappa:  { sat: 0.6, luce: 0.86, tinta: [0.95, 0.95, 1.05], rosso: 0.75 },
   titolo: { sat: 0.6, luce: 0.75, tinta: [0.95, 0.94, 1.05], rosso: 0.8 },
 };
-// Quale tinta prende un disegno, dal suo nome. Luna, finestre e case accese del titolo restano le uniche luci
+// Quale tinta prende un disegno, dal suo nome. Luna, finestre e case accese del titolo restano le uniche luci; monti lontani, veli e pipistrelli sono bianchi, e il colore lo dà il cielo
 function tintaDi(nome) {
   if (/^sfondo-/.test(nome)) return TINTE.sfondo;
-  if (/^(mappa|sede|cantiere|albero|tomba)-/.test(nome)) return TINTE.mappa;
-  return /^titolo-/.test(nome) && !/^titolo-(luna|finestra|turista|.*accesa)/.test(nome) ? TINTE.titolo : null;
+  if (/^(mappa|sede|cantiere|albero|tomba|fontana|fossa)-/.test(nome)) return TINTE.mappa;
+  return /^titolo-/.test(nome) && !/^titolo-(luna|finestra|turista|monti-lontani|velo|pipistrello|.*accesa)/.test(nome) ? TINTE.titolo : null;
 }
 function spegni(colore, { sat, luce, tinta, rosso }) {
   const [r, g, b] = [1, 3, 5].map(i => parseInt(colore.slice(i, i + 2), 16)), grigio = r * 0.3 + g * 0.59 + b * 0.11;

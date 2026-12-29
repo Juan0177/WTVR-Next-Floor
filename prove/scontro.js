@@ -3,9 +3,9 @@ const test = require('node:test'), assert = require('node:assert/strict'), fs = 
 const { ASPETTO, TESTI, R, Partita } = require('./schermata'), leggi = f => fs.readFileSync(path.join(__dirname, '../grafica', f), 'utf8');
 const D = R.dati, LINGUE = Object.keys(TESTI), avanza = new Map(JSON.parse(leggi('lib/carattere.json'))), mossaDi = id => D.skill[id] || D.ulti[id];
 const larga = testo => [...testo].reduce((t, l) => t + (avanza.get(l.charCodeAt(0)) || 0), 0), niente = () => {};
-const { Pannello, Legenda, Stati, postiScontro, ETICHETTE, TASTI_SCONTRO, SEGNI_SCHEDA, POSTI, Totale } = new Function('ASPETTO', 'DATI', 'D', 'R', 'TESTI', 'mossaDi', 'segno', 'Controller', 'document', 'aspettoDi', 'Effetti',
+const { Pannello, Legenda, Stati, postiScontro, ETICHETTE, TASTI_SCONTRO, SEGNI_SCHEDA, POSTI, Totale } = new Function('ASPETTO', 'DATI', 'D', 'R', 'TESTI', 'mossaDi', 'segno', 'Controller', 'document', 'aspettoDi', 'Effetti', 'Phaser',
   ['mattoni.js', 'stati.js', 'glossario.js', 'legenda.js'].map(leggi).join('\n') + require('./pannello') + '; return { Pannello, Legenda, Stati, postiScontro, ETICHETTE, TASTI_SCONTRO, SEGNI_SCHEDA, POSTI, Totale };')(
-  ASPETTO, D, D, R, TESTI, mossaDi, n => (n > 0 ? '+' : '') + n, { modo: null }, { fullscreenEnabled: true }, id => ASPETTO.unita[id], { fai: niente, tocco: f => f() });
+  ASPETTO, D, D, R, TESTI, mossaDi, n => (n > 0 ? '+' : '') + n, { modo: null }, { fullscreenEnabled: true }, id => ASPETTO.unita[id], { fai: niente, tocco: f => f() }, { TintModes: { FILL: 1 } });
 const MISURE = [[640, 360], [851, 424], [1276, 636], [1440, 760], [360, 640], [360, 653], [412, 915], [1080, 1080]];
 const formato = (l, a) => ASPETTO.formati[a > l ? 'verticale' : 'orizzontale'].disponi(l, a);
 const separati = (p, q) => p[0] + p[2] <= q[0] || q[0] + q[2] <= p[0] || p[1] + p[3] <= q[1] || q[1] + q[3] <= p[1];
@@ -86,7 +86,7 @@ test('con Promessa da bambini le mosse sono sei, su due file, e non si toccano',
   }
   for (const lingua of LINGUE) for (const [l, a] of MISURE) {
     const { p, P, stato } = scontro({ lingua, l, a, attore: 'lui' }), lui = stato.eroi.find(e => e.id === 'lui'), lei = stato.eroi.find(e => e.id === 'lei');
-    lui.unione = { con: 'lei', turni: 3 }; lei.panca = true;
+    lui.unione = { con: 'lei', turni: 3 };
     p.vista.set('lui', { ...lui }).set('lei', { ...lei });
     P.disegnaSkill();
     const { posti, largo, alto } = P.comandi().skill;
@@ -101,6 +101,27 @@ test('con Promessa da bambini le mosse sono sei, su due file, e non si toccano',
   }
 });
 
+test('la striscia di Promessa dice di chi si aspetta il turno, ed è pronta solo in quello della guida', () => {
+  for (const lingua of LINGUE) for (const [l, a] of MISURE) for (const guida of ['lui', 'lei']) {
+    const altro = guida === 'lui' ? 'lei' : 'lui', { p, P, stato } = scontro({ lingua, l, a, attore: altro }), pronta = TESTI[lingua].grafica.scontro.pronta, [x, y, w, h] = P.comandi().insieme, caso = `${lingua} ${l}x${a} ${guida}`;
+    const legge = () => { P.scritte.length = 0; p.occupato = false; P.disegnaInsieme(p.ulti, x, y, w, h); for (const q of P.scritte) assert.ok(q.x >= x && q.x + q.l <= x + w && q.y >= y, `${caso}: "${q.t}" esce`); return P.scritte.map(q => q.t); };
+    p.guida(guida);
+    assert.equal(stato.guida, guida);
+    Object.assign(stato, { ulti: 'promessa', energia: 150 }); p.energia = 150;
+    assert.ok(legge().some(t => t.includes(p.nomeEroe(guida))), `${caso}: ${legge()}`);
+    p.toccaUlti();
+    assert.ok(p.detto().includes(p.nomeEroe(guida)), 'e chi la tocca lo legge');
+    stato.attore = guida;
+    assert.ok(legge().includes(pronta), caso);
+    stato.eroi.forEach(e => Object.assign(e, { pv: e.pvMax }));
+    assert.ok(R.lanciaUlti(stato, 'promessa', null));
+    p.allinea();
+    assert.equal(p.ulti, 'mantenuta');
+    assert.ok(!legge().includes(pronta), `${caso}: non nello stesso turno`);
+    stato.eroi.find(e => e.id === guida).unione.turni--;
+    assert.ok(legge().includes(pronta), `${caso}: dal turno dopo, senza energia`);
+  }
+});
 test('la mossa scelta di nuovo colpisce chi è indicato, e con il mouse o le frecce si cambia', () => {
   const { p, fatte, stato } = scontro(), vivi = stato.nemici.filter(n => n.pv > 0);
   assert.ok(vivi.length > 1);
@@ -204,7 +225,7 @@ test('un segno in più sulla scheda sta accanto al nome, che si accorcia', () =>
   const { P, p } = scontro();
   SEGNI_SCHEDA.push(u => (u.id === 'lui' ? { testo: '110%', icona: 'stella' } : null));
   try {
-    P.disegnaEroe(p.vista.get('lui'), 0, 0, 53, 47);
+    P.disegnaEroe(p.vista.get('lui'), 0, 0, 53, 52);
     const riga = P.scritte.filter(q => q.y >= 30).sort((a, b) => a.x - b.x);
     assert.equal(riga.at(-1).t, '110%'); assert.ok(riga.at(-1).x + riga.at(-1).l <= 52);
     if (riga.length > 1) assert.ok(riga[0].x + riga[0].l <= riga[1].x - 14);
@@ -237,6 +258,22 @@ test('i pulsanti in alto hanno lo stesso spazio ai lati della scritta e tra uno 
     for (const q of tutti) { assert.ok(q[0] + q[2] <= l - 4); assert.ok(separati(q, barra), `${lingua} ${l}x${a}: ${q} sulla barra dei turni`); for (const r of tutti) if (q !== r) assert.ok(separati(q, r) && (q[1] !== r[1] || Math.max(q[0] - r[0] - r[2], r[0] - q[0] - q[2]) >= 4)); }
   }
 });
+test('nei Sotterranei e contro un\'ombra si vede tutto ciò che si vince, dove c\'è spazio, e non tocca niente', () => {
+  for (const lingua of LINGUE) for (const [l, a] of MISURE) for (const [caso, ondata, tomba, quante] of [...[1, 6, 12, 18].map(n => ['ondata ' + n, n, null, 3]), ['ombra', 0, 're', 2], ['prova', 0, R.PROVA, 1]]) {
+    const { P, p, F, stato } = scontro({ lingua, l, a }), chi = `${lingua} ${l}x${a} ${caso}`;
+    Object.assign(stato, { ondata, tomba });
+    assert.equal(P.vociBuff().length, quante, chi);
+    P.disponiTasti(); P.disegnaPiano(); P.disegnaPausa();
+    const [x, y, w, h] = P.postoBuff(), suoi = P.icone.filter(i => i.x >= x && i.x < x + w && i.y >= y && i.y < y + h), [tx, ty] = F.turni;
+    assert.ok([1, quante].includes(suoi.length), chi);
+    if (l >= 851) assert.equal(suoi.length, quante, `${chi}: c'è spazio per tutte`);
+    for (const q of P.scritte.filter(q => q.x >= x && q.y === y + 8)) assert.ok(q.x + q.l <= x + w - 8, `${chi}: "${q.t}" troppo vicina al bordo`);
+    assert.ok(suoi[0].x - x >= 8, chi);
+    assert.ok(P.postoPausa()[0] + P.postoPausa()[2] + 4 <= x, chi);
+    for (const q of [P.postoBuff(), P.postoPausa()]) assert.ok(separati(q, [tx, ty, P.postoTurno(D.generali.azioniInBarra + 1) - 3, 36]), `${chi}: sulla barra dei turni`);
+    for (const q of P.scritte.filter(q => q.x >= F.round[0] && q.x < P.postoPausa()[0] && q.y < 30 && P.postoPausa()[1] < 30)) assert.ok(q.x + q.l <= P.postoPausa()[0] - 2, `${chi}: "${q.t}" sotto al Menu`);
+  }
+});
 test('il danno totale non tocca i bordi del suo riquadro, sta sotto ai pulsanti e in fila con loro', () => {
   for (const lingua of LINGUE) for (const [l, a] of MISURE) for (const n of ['7', '43070', '1234567']) {
     const { P, F } = scontro({ lingua, l, a }), T = Object.assign(Object.create(Totale.prototype), { pannello: P, scena: { formato: F }, larga, pulisci() {} }), scritte = [];
@@ -246,5 +283,29 @@ test('il danno totale non tocca i bordi del suo riquadro, sta sotto ai pulsanti 
     assert.equal(box[0] + box[2], l - 4);
     assert.ok(box[1] >= (F.cima || F.tasti + 28 + 7) + 10, 'staccato anche dalle lettere dei tasti');
     for (const s of scritte) { assert.ok(s.x - box[0] >= 10 && s.y - box[1] >= 5 && box[1] + box[3] - s.y - s.a >= 5, `${lingua} ${n}: ${JSON.stringify([box, s])}`); assert.equal(box[0] + box[2] - s.x - s.l, 11); }
+  }
+});
+test('lo scudo di un nemico ha una barra sua, piena, attaccata sotto alla vita e sopra alla sua testa', () => {
+  const { P, p, stato } = scontro({ regione: 'osservatorio' }), n = stato.nemici.find(n => n.scudo), u = p.vista.get(n.id), alta = 40, C = ASPETTO.colori, pezzi = [];
+  let colore; const g = { fillStyle: c => { colore = c; }, fillRect: (x, y, l, a) => pezzi.push({ x, y, l, a, colore }) };
+  const vita = -alta - 11, spazio = P.barraScudo(g, -36, vita, 72, 1), [bordo] = pezzi, piena = pezzi.find(q => q.colore === C.scudo);
+  assert.equal(piena.l, 72, 'intero: tutta piena'); assert.ok(piena.a >= 5 && piena.y >= vita + 2);
+  assert.ok(bordo.x <= piena.x - 2 && bordo.x + bordo.l >= piena.x + 74 && bordo.y + bordo.a >= piena.y + piena.a + 2, 'un bordo scuro da due punti');
+  assert.ok(vita + spazio <= -alta, 'non copre la testa');
+  pezzi.length = 0; P.barraScudo(g, -36, vita, 72, 0.5);
+  assert.equal(pezzi.find(q => q.colore === C.scudo).l, 36);
+});
+test('anche lo scudo di un personaggio ha una barra sua sotto alla vita: piena quando lo riceve, cala con i colpi e sparisce', () => {
+  for (const [l, a] of MISURE) for (const gilda of [false, true]) {
+    const { P, p, stato } = scontro({ l, a, gilda, regione: 'teatro' }), C = ASPETTO.colori, pezzi = [], vite = [], [x, y, largo, alta] = P.comandi().schede[0], a2 = alta - POSTI.ulti;
+    let colore; P.fondo = { fillStyle: c => { colore = c; }, fillRect: (x, y, l, a) => pezzi.push({ x, y, l, a, colore }) };
+    P.barra = (g, x, y, l, a) => vite.push({ x, y, l, a });
+    const u = p.vista.get(stato.eroi[0].id), disegna = scudo => { pezzi.length = vite.length = P.scritte.length = 0; u.scudo = scudo; P.disegnaEroe(u, x, y, largo, a2); return pezzi.find(q => q.colore === C.scudo); };
+    const intera = disegna(400), [vita] = vite, fuori = pezzi[pezzi.indexOf(intera) - 2], nome = P.scritte.at(-1);
+    assert.equal(intera.l, vita.l, 'appena ricevuto è intero'); assert.ok(fuori.y >= vita.y + vita.a && intera.y >= fuori.y + 2);
+    assert.ok(fuori.x >= x && fuori.x + fuori.l <= x + largo && nome.y + 1 >= fuori.y + fuori.a - 1, 'sta nella scheda, sopra al nome');
+    assert.equal(disegna(100).l, Math.round(vita.l / 4));
+    assert.equal(disegna(600).l, vita.l, 'uno più grande torna intero');
+    assert.equal(disegna(0), undefined); assert.equal(disegna(100).l, vita.l, 'uno nuovo riparte da pieno');
   }
 });

@@ -80,12 +80,12 @@ class Pannello extends Mattoni {
     this.metti(this.zonaMessaggio, [M.x, M.y - 3, M.largo, M.righe * 14 + 6]);
     this.disponiMosse();
     this.disponiUlti(ulti);
-    this.zoneEroi.forEach((z, i) => this.metti(z, schede[i] && [schede[i][0], schede[i][1] - 3, schede[i][2], schede[i][3] - POSTI.ulti + 3]));
+    this.zoneEroi.forEach((z, i) => this.metti(z, schede[i] && [schede[i][0], schede[i][1] - 3, schede[i][2], schede[i][3] - POSTI.ulti]));
     this.disponiTasti();
     this.disegna();
   }
   disponiMosse() { if (!this.partita.stato) return; const { posti, largo, alto } = this.comandi().skill, quante = this.mosse().length; this.zoneSkill?.forEach((z, i) => this.metti(z, i < quante && posti[i] && [...posti[i], largo, alto])); }   // a ogni disegno: con Promessa da bambini sono sei
-  disponiUlti(ulti = this.listaUlti()) { this.zoneUlti?.forEach((z, i) => this.metti(z, ulti[i]?.posto)); }   // a ogni disegno: quelle in due vanno e vengono
+  disponiUlti(ulti = this.listaUlti()) { this.zoneUlti?.forEach((z, i) => this.metti(z, ulti[i] && (ulti[i].con ? ulti[i].posto : largaPerIlDito(ulti[i].posto)))); }   // a ogni disegno: quelle in due vanno e vengono
   // Durante l'introduzione di una zona c'è solo la stanza
   nascondi(si) {
     for (const o of [this.fondo, this.pezzi, this.gettoni]) o.setVisible(!si);
@@ -114,14 +114,19 @@ class Pannello extends Mattoni {
     return u && u.pv > 0 ? u : null;
   }
 
-  coppia() { return this.partita.stato ? R.coppia(this.partita.stato).map(e => this.partita.stato.eroi.indexOf(e)).filter(i => i >= 0) : [0, 1]; }
+  coppia() { const { stato } = this.partita; if (stato?.stampede && !['lui', 'lei'].every(id => stato.eroi.some(e => e.id === id))) return [];   // divisi in due squadre
+    return stato ? R.coppia(this.partita.stato).map(e => this.partita.stato.eroi.indexOf(e)).filter(i => i >= 0) : [0, 1]; }
   insieme() { return this.coppia().length > 0; }   // ci sono John e Jane
   comandi() { return postiScontro(this.scena.formato, this.partita.stato?.eroi.length || 2, this.coppia(), this.partita.stato ? this.mosse().length : 3); }
+  // Di chi sono le mosse sui pulsanti: chi è di turno, o l'ultimo che ha agito, che può essere rimasto al villaggio
+  chiMostra() {
+    const { stato } = this.partita, id = stato.fase === 'azione' ? stato.attore : this.ultimoEroe, { eroi } = stato;
+    return eroi.find(e => e.id === id) || eroi.find(e => e.id === 'lei') || eroi[0];
+  }
   mosse() {
-    const { stato, mazzo } = this.partita;
+    const { mazzo } = this.partita;
     if (mazzo) return this.partita.mescolate ? mazzo.ordine : mazzo.prima;   // coperte o no, ognuna al suo posto
-    const id = stato.fase === 'azione' ? stato.attore : this.ultimoEroe, { eroi } = stato, eroe = eroi.find(e => e.id === id) || eroi.find(e => e.id === 'lei') || eroi[0];   // l'ultimo che ha agito può essere rimasto al villaggio
-    return R.mosseEroe(eroe.panca ? eroi.find(e => e.unione) : eroe);
+    return R.mosseEroe(this.chiMostra());
   }
 
   // --- Disegno ---------------------------------------------------------

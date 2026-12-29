@@ -42,7 +42,7 @@ class Attore {
     this.tingi();
     if (furioso(u)) this.infuriato();
     if (u.pv <= 0) this.muori(true);
-    if (u.preso || u.panca) this.sparisci();
+    if (u.preso) this.sparisci();
   }
   get x() { return this.sprite.x; }
   get y() { return this.sprite.y; }
@@ -214,7 +214,7 @@ class Stanza extends Phaser.Scene {
     this.luci.misura(formato);
     this.inquadra();
     for (const a of this.attori.values()) a.spostaCasa(this.puntoDi(a));
-    this.trono?.setPosition(...formato.posti.trono);
+    this.trono?.setPosition(...this.postoTrono());
     this.pannello.disponi();
     this.introduzione.disponi();
     this.parata.disegna();
@@ -319,9 +319,11 @@ class Stanza extends Phaser.Scene {
     this.trono?.destroy();
     this.trono = null;
   }
+  // Nella Stampede sta tra i due che escono dalle tombe
+  postoTrono() { const { posti } = this.formato; return this.partita.stato?.stampede ? posti.stampede[2] : posti.trono; }
   // Il trono di un boss che si fa sostituire: compare vuoto, poi ci si siede. Resta lì anche quando si rialza
   mettiTrono(tipo) {
-    const a = aspettoDi(aspettoDi(tipo).trono), [x, y] = this.formato.posti.trono;
+    const a = aspettoDi(aspettoDi(tipo).trono), [x, y] = this.postoTrono();
     this.trono ??= this.add.image(x, y, a.foglio, a.animazioni.morte.da + 1).setFlipX(true).setOrigin((a.largo - a.piedi[0]) / a.largo, a.piedi[1] / a.alto).setDepth(PIANI.unita + y - 1);
     return { x, y };
   }
@@ -335,7 +337,7 @@ class Stanza extends Phaser.Scene {
     this.attori.get(u.id)?.distruggi();
     this.attori.delete(u.id);
     this.trono?.setVisible(true);
-    const a = this.entra(u, 'capo');
+    const a = this.entra(u, this.partita.stato.stampede ? 'stampede' : 'capo');
     if (this.trono) a.sprite.setPosition(this.trono.x - 20, this.trono.y + 1);
     return a;
   }
@@ -367,7 +369,8 @@ class Stanza extends Phaser.Scene {
   puntoDi({ tipo, posto: { gruppo, indice } }) {
     const p = this.formato.posti;
     if (gruppo === 'eroi') { const { stato } = this.partita; return inFilaPer(stato) ? postoInFila(p, tipo, stato) : postoEroe(p.eroi, tipo, stato.eroi.map(e => e.id)); }
-    if (gruppo === 'capo' || gruppo === 'trono') return p[gruppo];
+    if (gruppo === 'trono') return this.postoTrono();
+    if (gruppo === 'capo') return p.capo;
     const lista = p[gruppo] || p.nemici[gruppo - 1];   // coppia, evocati, branco, traCapi
     return lista[indice % lista.length];
   }
@@ -460,7 +463,7 @@ class Stanza extends Phaser.Scene {
   }
   // Chi cade: i nemici si sfaldano, un boss si porta dietro tutta la stanza
   cade(a) {
-    const G = this.regia, R = ASPETTO.regia.caduta, p = a.petto, capo = !a.eroe && ['capo', 'coppia'].includes(a.posto.gruppo), colori = a.eroe ? C.neutro : R.colori;
+    const G = this.regia, R = ASPETTO.regia.caduta, p = a.petto, capo = !a.eroe && ['capo', 'coppia', 'stampede', 'stampedeTre'].includes(a.posto.gruppo), colori = a.eroe ? C.neutro : R.colori;
     a.muori();
     G.sprizza(p.x, p.y, { quanti: capo ? 60 : a.eroe ? 8 : 22, colori, forza: capo ? 260 : 130, peso: -40, dura: capo ? 1200 : 800, misura: capo ? 5 : 3, sparsi: a.a.fianco });
     G.pausa(ASPETTO.regia.caduta.terra).then(() => G.polvere(a.x, a.y + 2, a.a.fianco * 1.8, C.polvere, { misura: capo ? 1.2 : 0.7, dura: 440, quanti: 8 }));
@@ -482,7 +485,7 @@ class Stanza extends Phaser.Scene {
     G.muto = false;
     G.resta(ASPETTO.regia.dopo);
   }
-  // Il cuore di Promessa da bambini batte una volta sopra a chi resta
+  // Il cuore di Promessa da bambini batte una volta sopra alla guida
   promessa(b) {
     const { x, y } = b.petto, G = this.regia;
     Effetti.fai('sblocca');

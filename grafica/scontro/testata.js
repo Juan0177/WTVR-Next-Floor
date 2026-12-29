@@ -1,4 +1,4 @@
-/* TESTATA: piano e round, Menu, Buff e i pulsanti in alto a destra.
+/* TESTATA: piano e round, Menu, Buff (o ciò che si vince, nei Sotterranei e nel cimitero) e i pulsanti in alto a destra.
    Un pulsante nuovo è una voce di TASTI_SCONTRO: si mettono da soli in fila, da destra, e chi non c'è non lascia un buco. Ognuno è largo quanto la sua scritta, con lo stesso spazio ai lati.
    nome o icona: che cosa c'è scritto; tocca: che cosa fa; acceso: quando è dorato; c: quando compare (senza, sempre); azione e lettera: il tasto da mostrare con tastiera o controller. */
 const TASTI_SCONTRO = [
@@ -23,13 +23,37 @@ Object.assign(Pannello.prototype, {
     const prendi = l => { x -= l + TASTO.stacco; return x + TASTO.stacco; };
     this.TASTI.forEach(t => { t.x = null; t.zona.input.enabled = false; });
     for (const t of [...vivi].reverse()) { t.l = t.icona ? TASTO.minimo : largo(t.nome(p)); t.x = prendi(t.l); this.metti(t.zona, [t.x - 2, F.tasti - 4, t.l + 4, 36]); }
-    if (F.pausa[1] !== F.tasti) x = F.buff[0] + F.buff[2];
+    const accanto = F.pausa[1] === F.tasti;
+    if (!accanto) x = F.buff[0] + F.buff[2];
     const [, by, bl, ba] = F.buff, [, y, , a] = F.pausa, l = largo(p.t('grafica.menu'));
-    this.buff = [prendi(bl), by, bl, ba];
+    // Il riquadro si allarga per tutte le valute in palio, se restano liberi i turni o il piano; altrimenti c'è solo la prima, e nei Sotterranei toccandolo si legge tutto il bottino
+    const voci = this.vociBuff(), serve = this.largoVoci(voci) + TASTO.lato * 2, limite = accanto ? F.round[0] + this.larga(this.nomePiano()) + 14 : F.turni[0] + this.postoTurno(D.generali.azioniInBarra + 1) - 1;
+    this.tutteLeVoci = voci.length > 1 && x - Math.max(bl, serve) - TASTO.stacco - l >= limite;
+    const largoBuff = this.tutteLeVoci ? Math.max(bl, serve) : bl;
+    this.buff = [prendi(largoBuff), by, largoBuff, ba];
     this.pausa = [prendi(l), y, l, a];
     this.metti(this.zonaBuff, this.postoBuff());
     this.metti(this.zonaPausa, [this.pausa[0] - 2, y - 4, l + 4, 36]);
   },
+  nomePiano() {
+    const p = this.partita, { regione, ondata, tomba, piano, sfida } = p.stato || {};
+    return !p.stato ? '' : p.stato.stampede ? p.tOmbra(tomba, 'ondata', { ondata: p.stato.stampede.ondata + 1, totale: R.ondateStampede }) : tomba ? p.tOmbra(tomba, 'breve') : ondata ? p.t('ondate.ondata', { ondata }) : `${sfida ? p.t('grafica.quest.breve') : p.t(`regioni.${regione}.breve`)} ${piano}/${R.pianiRun(p.stato).length}`;
+  },
+  // Che cosa c'è nel riquadro dei buff: quanti sono o, dove non se ne prendono, tutto ciò che si vince. minimo: nei Sotterranei crescono, e il posto si tiene da subito
+  vociBuff() {
+    const p = this.partita, { regione, ondata, tomba, buff, guadagni } = p.stato || {};
+    if (!p.stato) return [];
+    if (tomba === R.PROVA) return [{ icona: 'stella', testo: p.tOmbra(tomba, 'inPalio') }];
+    if (p.stato.stampede) return [{ icona: 'essenza', testo: `+${guadagni.essenzaOmbre || R.premioStampede(p.stato.stampede.vinte)}` }];
+    if (tomba) {
+      const lacrime = guadagni.lacrime || R.lacrimeOmbra(p.progressi, tomba);
+      return [{ icona: 'essenza', testo: `+${guadagni.essenzaOmbre || R.premioOmbra(p.progressi, tomba)}` }, ...(lacrime ? [{ icona: 'lacrima', testo: `+${lacrime}` }] : [])];
+    }
+    if (!ondata) return [{ icona: 'buff', testo: p.t('ui.buff', { numero: buff.length }) }];
+    const bottino = R.bottino(p.stato), { materiali = {} } = D.regioni[regione];
+    return ['oro', ...R.MATERIALI.filter(k => materiali[k] > 0)].map(k => ({ icona: ASPETTO.valute[k].icona, testo: p.breve(bottino[k]), minimo: this.larga('8888') }));
+  },
+  largoVoci(voci) { return voci.reduce((t, v) => t + 18 + Math.max(v.minimo || 0, this.larga(v.testo)) + 8, -8); },
   postoBuff() { return this.buff || this.scena.formato.buff; },
   postoPausa() { return this.pausa || this.scena.formato.pausa; },
   disegnaTasti() {
@@ -42,8 +66,8 @@ Object.assign(Pannello.prototype, {
     }
   },
   disegnaPiano() {
-    const p = this.partita, C = ASPETTO.colori, F = this.scena.formato, [x, y] = F.round, { piano, buff } = p.stato, pausa = this.postoPausa();
-    const { regione, ondata, tomba } = p.stato, piani = R.pianiRun(p.stato).length, testi = [[tomba ? p.tOmbra(tomba, 'breve') : ondata ? p.t('ondate.ondata', { ondata }) : `${p.stato.sfida ? p.t('grafica.quest.breve') : p.t(`regioni.${regione}.breve`)} ${piano}/${piani}`, C.testo]];
+    const p = this.partita, C = ASPETTO.colori, F = this.scena.formato, [x, y] = F.round, { piano } = p.stato, pausa = this.postoPausa();
+    const { ondata, tomba } = p.stato, piani = R.pianiRun(p.stato).length, testi = [[this.nomePiano(), C.testo]];
     if (p.turni.length) testi.push(p.furia > 1 ? [`${p.round}: ${p.t('ui.furiaBreve', { molt: p.furia })}`, C.male] : [p.t('ui.round', { round: p.round }), C.tenue]);
     // Non deve finire sotto ai pulsanti: se su una riga non ci sta va su due, dove c'è posto, e se non basta si toglie il nome della zona
     const accanto = pausa[1] < y + 20, dopo = accanto ? pausa[0] : this.TASTI.find(t => t.x !== null).x, fila = () => testi.reduce((t, [s]) => t + this.larga(s) + 8, 4), colonna = () => Math.max(...testi.map(([s]) => this.larga(s))) + 12;
@@ -56,10 +80,9 @@ Object.assign(Pannello.prototype, {
       this.scheda(x, y, fila(), 20, C.fondo, C.bordo);
       testi.reduce((xx, [s, c]) => { this.testo(xx, y + 4, s, c); return xx + this.larga(s) + 8; }, x + 6);
     }
-    const [bx, by, bl, ba] = this.postoBuff(), nome = tomba === R.PROVA ? p.tOmbra(tomba, 'inPalio') : tomba ? `+${p.stato.guadagni.essenzaOmbre || R.premioOmbra(p.progressi, tomba)}` : ondata ? p.breve(R.bottino(p.stato).oro) : p.t('ui.buff', { numero: buff.length }), l = this.larga(nome) + 18;
+    const [bx, by, bl, ba] = this.postoBuff(), voci = this.vociBuff().slice(0, this.tutteLeVoci ? undefined : 1).map(v => ({ ...v, minimo: 0 }));
     this.scheda(bx, by, bl, ba, C.scheda, C.bordo);
-    this.icona(bx + Math.floor((bl - l) / 2), by + 7, tomba === R.PROVA ? 'stella' : tomba ? 'essenza' : ondata ? 'oro' : 'buff');
-    this.testo(bx + Math.floor((bl - l) / 2) + 18, by + 8, nome);
+    voci.reduce((xx, v) => { this.icona(xx, by + 7, v.icona); this.testo(xx + 18, by + 8, v.testo); return xx + 26 + this.larga(v.testo); }, bx + Math.floor((bl - this.largoVoci(voci)) / 2));
   },
   disegnaPausa() {
     const C = ASPETTO.colori, [x, y, l, a] = this.postoPausa(), nome = this.partita.t('grafica.menu');

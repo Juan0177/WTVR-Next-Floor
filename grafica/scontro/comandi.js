@@ -71,7 +71,7 @@ Object.assign(Pannello.prototype, {
       const r = { x: posti[i][0], y: posti[i][1], l: largo, a: alto }, k = D.skill[id], libera = p.mioTurno && !R.blocco(p.stato, id), scelta = p.mioTurno && p.scelta === id, vietata = libera && R.vietata(p.stato, id).length > 0;
       this.scheda(r.x, r.y, r.l, r.a, scelta ? 0x5a4020 : libera ? C.scheda : C.spento, vietata ? C.male : scelta ? C.bordoVivo : libera ? 0x8a93bd : C.bordo, this.fondo, scelta ? 2 : 1);
       if (p.copertaIn(i)) return this.dorso(r.x, r.y, r.l, r.a, R.coperte(p.stato) && p.mioTurno);
-      const tinta = libera ? C.testo : C.tenue, giu = r.y + r.a - 17, eroe = p.stato.eroi.find(e => !e.panca && R.mosseEroe(e).includes(id)).id, di = Object.keys(D.personaggi).find(e => D.personaggi[e].skill.includes(id));
+      const tinta = libera ? C.testo : C.tenue, giu = r.y + r.a - 17, eroe = this.chiMostra().id, di = Object.keys(D.personaggi).find(e => D.personaggi[e].skill.includes(id));
       if (r.a < 40) { this.mossaBassa(r, id, { libera, scelta, vietata, tinta, eroe, di }); return; }
       const nome = p.nomeMossa(id), righe = this.larga(nome) <= r.l - 9 ? [nome] : this.aCapo(nome, r.l - 6), due = righe.length > 1;   // un nome lungo va su due righe
       righe.forEach((t, i) => this.testo(r.x + Math.min(6, Math.floor((r.l - this.larga(t)) / 2)), r.y + (due ? 2 + i * 11 : 6), t, scelta ? C.oro : tinta));

@@ -340,3 +340,123 @@ for (const [n, [capelli, veste, calzoni, cappello]] of [['#6e4630', '#4f8fa8', '
   for (let x = 9; x < 106; x += 13) { t.rett(x, 45, 6, 1, '#ffffff'); t.rett(x + 8, 42, 1, 4, '#fbf4e4'); t.rett(x + 8, 41, 1, 1, '#ffb347'); }
   salva('piano-casa', t);
 }
+
+/* --- Attorno al paese: ciò che riempie i lati della scena (dintorni.js) ----- */
+// Bianchi: il colore lo dà il cielo di quel momento, in ASPETTO.titolo.cieli
+{
+  const t = new Tela(620, 190);
+  for (const [x, a, m] of [[60, 118, 96], [190, 176, 130], [300, 104, 90], [410, 150, 118], [545, 188, 140]])
+    for (const k of [-620, 0, 620]) t.poligono([[x + k, 190 - a], [x + k + 7, 190 - a + 5], [x + k + m, 191], [x + k - m, 191], [x + k - 9, 190 - a + 8]], '#ffffff');
+  t.rett(0, 170, 620, 20, '#ffffff');
+  salva('monti-lontani', t);
+  const v = new Tela(170, 9);
+  for (const [x, y, l] of [[34, 0, 70], [12, 2, 124], [0, 4, 158], [26, 6, 144], [70, 8, 60]]) v.rett(x, y, l, y === 8 ? 1 : 2, '#ffffff');
+  salva('velo', v);
+}
+for (const [n, righe] of [['h.....h', 'hh.h.hh', '.hhhhh.', '...h...'], ['...h...', '.hhhhh.', 'hh.h.hh', 'h.....h']].entries()) { const t = new Tela(7, 4); t.scritta(0, 0, righe, { h: '#ffffff' }); salva('pipistrello-' + n, t); }
+
+// Il mulino: la torretta è una, le pale tre disegni, che bastano per un quarto di giro
+{
+  const t = new Tela(50, 78), y = 77, c = 24.5;
+  t.pezzo(NERO, q => { q.poligono([[c - 14, 20], [c + 14, 20], [c + 21, y], [c - 21, y]], '#8d8078'); q.poligono([[c - 14, 20], [c - 9, 20], [c - 14, y], [c - 21, y]], '#6a5f5c'); });
+  for (const [x, Y] of [[20, 34], [28, 42], [14, 58], [32, 62], [24, 70], [31, 28]]) t.rett(x, Y, 6, 1, '#6a5f5c');
+  t.pezzo(NERO, q => { q.poligono([[c, 3], [c + 19, 21], [c - 19, 21]], '#77508a'); q.rett(c - 18, 20, 37, 2, '#5b3c6c'); q.linea(c - 1, 5, c - 15, 18, '#9a6fae'); });
+  t.pezzo(NERO, q => { q.rett(c - 5, y - 17, 11, 17, '#6e4630'); q.rett(c - 5, y - 17, 11, 1, '#93683f'); });
+  t.pezzo(NERO, q => q.rett(c - 4, 36, 9, 9, '#262a45'));
+  salva('mulino', t);
+  const luce = new Tela(9, 9);
+  luce.rett(0, 0, 9, 9, '#ffc766'); luce.rett(0, 0, 9, 2, '#fff0a8'); luce.rett(4, 0, 1, 9, NERO); luce.rett(0, 4, 9, 1, NERO);
+  salva('mulino-accesa', luce);
+  for (let n = 0; n < 3; n++) {
+    const p = new Tela(79, 79), m = 39;
+    for (let k = 0; k < 4; k++) {
+      const a = (k * 90 + n * 30 + 10) * Math.PI / 180, su = (r, lato) => [m + Math.cos(a) * r - Math.sin(a) * lato, m + Math.sin(a) * r + Math.cos(a) * lato];
+      p.pezzo(NERO, q => {
+        q.poligono([su(11, 1), su(36, 1), su(k === 2 ? 26 : 36, 10), su(11, 10)], '#c4b49a');      // una pala è strappata
+        for (const r of [17, 23, 29]) q.linea(...su(r, 1), ...su(r, k === 2 && r > 25 ? 5 : 9), '#94846a');
+        q.linea(m, m, ...su(37, 0), '#7a5638', 2);
+      });
+    }
+    p.pezzo(NERO, q => q.ellisse(m, m, 3, 3, '#a4774a'));
+    salva('pale-' + n, p);
+  }
+}
+// Il pozzo del paese, con il secchio appeso
+{
+  const t = new Tela(40, 46), y = 45;
+  t.pezzo(NERO, q => { q.rett(5, 13, 3, 24, '#7a5638'); q.rett(32, 13, 3, 24, '#7a5638'); });
+  t.pezzo(NERO, q => { q.poligono([[11, 3], [28, 3], [38, 14], [1, 14]], '#8a5a3a'); q.rett(11, 3, 18, 1, '#b8845a'); q.linea(6, 10, 33, 10, '#6e4630'); });
+  t.rett(19, 15, 1, 8, '#d8c4a0'); t.pezzo(NERO, q => { q.rett(16, 22, 8, 7, '#a4774a'); q.rett(16, 24, 8, 1, '#6a6e89'); });
+  t.pezzo(NERO, q => { q.rett(3, y - 13, 34, 13, '#7d829e'); q.rett(3, y - 13, 34, 3, '#a9aec6'); for (const [x, Y] of [[8, 35], [19, 35], [30, 35], [13, 39], [25, 39], [7, 43], [20, 43]]) q.rett(x, Y, 6, 1, '#5d617c'); });
+  salva('pozzo', t);
+}
+// L'orto: tre file di cavoli, la staccionata e lo spaventapasseri con un corvo sul braccio
+{
+  const t = new Tela(112, 56), y = 55;
+  for (let r = 0; r < 3; r++) { const Y = y - 14 + r * 6; t.rett(4 + r, Y, 104 - r * 2, 4, '#4a3a34'); for (let x = 10 + r * 4; x < 102; x += 13) t.pezzo(NERO, q => { q.ellisse(x, Y - 1, 4, 3, '#5a8a50'); q.rett(x - 2, Y - 3, 3, 1, '#8ab86a'); }); }
+  t.pezzo(NERO, q => { q.rett(56, 18, 2, 30, '#7a5638'); q.rett(42, 24, 30, 2, '#7a5638'); });
+  t.pezzo(NERO, q => { q.poligono([[48, 23], [66, 23], [64, 39], [60, 36], [57, 41], [53, 36], [50, 40]], '#7a4a5a'); q.rett(42, 23, 7, 4, '#7a4a5a'); q.rett(65, 23, 7, 4, '#7a4a5a'); });
+  t.pezzo(NERO, q => { q.ellisse(56.5, 16, 5, 5, '#d8b884'); q.rett(49, 11, 16, 2, '#5a4636'); q.rett(52, 6, 10, 5, '#5a4636'); });
+  t.rett(54, 15, 1, 2, NERO); t.rett(58, 15, 1, 2, NERO); t.rett(54, 19, 5, 1, NERO);
+  t.pezzo(null, q => { q.rett(68, 18, 5, 4, NERO); q.rett(72, 16, 3, 3, NERO); q.punto(75, 17, '#d8a848'); q.punto(73, 17, '#ffffff'); q.linea(66, 23, 69, 20, NERO); });
+  for (let x = 2; x < 110; x += 15) t.pezzo(NERO, q => { const giu = x === 77 ? 5 : 0; q.rett(x, y - 12 + giu, 3, 12 - giu, '#8a6040'); if (x < 100 && x !== 77) q.rett(x + 3, y - 9, 12, 2, '#a4774a'); });
+  salva('orto', t);
+}
+// Ciò che resta di una casa: un muro alto, uno basso e le travi in aria
+{
+  const t = new Tela(66, 50), y = 49;
+  t.pezzo(NERO, q => { q.poligono([[4, y], [4, 14], [10, 11], [14, 18], [20, 16], [24, 27], [32, 30], [36, 38], [48, 36], [52, 42], [61, 41], [61, y]], '#7a7078'); });
+  for (const [x, Y] of [[8, 22], [16, 28], [7, 34], [20, 38], [34, 42], [44, 45], [12, 44], [54, 46]]) t.rett(x, Y, 7, 1, '#544c58');
+  t.pezzo(NERO, q => q.rett(9, 25, 8, 10, '#1c1a28'));
+  t.pezzo(NERO, q => { q.linea(20, 20, 46, 6, '#5a4038', 3); q.linea(44, 7, 50, 36, '#5a4038', 3); });
+  for (const [x, Y, a] of [[24, 28, 8], [26, 30, 5], [40, 38, 6], [5, 15, 7], [58, 42, 5]]) t.rett(x, Y, 2, a, '#4f7a55');
+  salva('rovina', t);
+}
+// Il colle del cimitero, con il cancello. Le lapidi sono a parte, perché cambiano quando cade il boss
+{
+  const t = new Tela(210, 46), y = 45, alta = x => Math.round(40 * Math.sin(Math.PI * Math.min(1, Math.max(0, x / 209))) ** 0.7);
+  for (let x = 0; x < 210; x++) { const h = alta(x) + (x * 7 % 3 === 0 ? 1 : 0); t.rett(x, y - h, 1, h + 1, ERBA); t.punto(x, y - h, CHIARA); }
+  for (let i = 0; i < 26; i++) { const x = caso(200) + 4, h = alta(x); if (h > 10) { const Y = y - 3 - caso(h - 8); t.punto(x, Y, SCURA); t.punto(x + 1, Y + 1, SCURA); t.punto(x + 2, Y, SCURA); } }
+  salva('colle', t);
+  const f = new Tela(210, 28);
+  for (let x = 4; x < 206; x += 6) if (x < 84 || x > 118) { f.rett(x, 10, 1, 17, '#3a3e58'); f.rett(x - 1, 11, 3, 1, '#5b6086'); }
+  f.rett(4, 14, 80, 1, '#4a4e6c'); f.rett(4, 24, 80, 1, '#4a4e6c'); f.rett(119, 14, 84, 1, '#4a4e6c'); f.rett(119, 24, 84, 1, '#4a4e6c');
+  for (const x of [84, 116]) f.pezzo(NERO, q => { q.rett(x, 8, 7, 19, '#6c7089'); q.rett(x - 1, 6, 9, 3, '#8a8fa8'); });
+  f.pezzo(NERO, q => { for (const [a, b] of [[91, 5], [97, 2], [103, 1], [109, 2]]) q.rett(a, b, 7, 2, '#4a4e6c'); });
+  salva('cancello', f);
+}
+for (const vinta of [false, true]) {
+  const t = new Tela(14, 18), [pietra, ombra, luce] = vinta ? ['#a4b4e4', '#6c7cb4', '#e4ecff'] : ['#6c7089', '#4d516b', '#8a8fa8'];
+  t.pezzo(NERO, q => { q.ellisse(6.5, 6, 5, 5, pietra); q.rett(2, 6, 10, 11, pietra); q.rett(2, 6, 1, 11, luce); q.rett(10, 6, 2, 11, ombra); });
+  t.rett(5, 6, 4, 1, ombra); t.rett(6, 5, 2, 6, ombra);
+  salva(vinta ? 'lapide-vinta' : 'lapide', t);
+}
+for (const [n, righe] of [['..b..', '.bb..', '.bcb.', 'bcwcb', '.bwb.'], ['..b..', '..bb.', '.bcb.', 'bcwcb', '.bwb.']].entries()) { const t = new Tela(5, 5); t.scritta(0, 0, righe, { b: '#4f7fe0', c: '#86b0ff', w: '#eaf2ff' }); salva('fatuo-accesa-' + n, t); }
+// Il fuoco del bivacco, davanti alla gilda
+for (let n = 0; n < 2; n++) {
+  const t = new Tela(26, 26), y = 25, k = n ? 1 : -1;
+  t.pezzo(NERO, q => { q.linea(4, y - 1, 20, y - 6, '#7a5638', 3); q.linea(21, y - 1, 5, y - 6, '#93683f', 3); });
+  t.pezzo(NERO, q => { q.poligono([[6, y - 5], [8, y - 13], [11, y - 9], [12.5 + k * 2, y - 22], [16, y - 10], [18, y - 14 - k], [19, y - 5]], '#e0702a'); });
+  t.poligono([[9, y - 5], [12 + k, y - 15], [16, y - 5]], '#ffc04a'); t.poligono([[11, y - 5], [12.5, y - 10], [14, y - 5]], '#fff0a8');
+  salva('falo-accesa-' + n, t);
+}
+// Per i vuoti: alberi, un ceppo, una staccionata caduta, e ciò che spunta dal prato
+{
+  const pino = new Tela(40, 72);
+  pino.pezzo(NERO, q => { q.rett(17, 60, 5, 11, '#5a4038'); for (const [Y, m] of [[2, 9], [16, 13], [32, 18]]) q.poligono([[19.5, Y], [19.5 + m, Y + 28], [19.5 - m, Y + 28]], '#2f6258'); });
+  for (const [Y, m] of [[4, 7], [18, 10], [34, 14]]) pino.linea(18, Y + 2, 19 - m, Y + 23, '#437d6e');
+  salva('pino', pino);
+  const secco = new Tela(50, 64), y = 63;
+  secco.pezzo(NERO, q => { for (const [a, b, c, d, s] of [[24, y, 24, 30, 5], [24, 40, 10, 22, 3], [24, 32, 36, 14, 3], [12, 25, 4, 22, 2], [13, 25, 12, 10, 2], [34, 18, 44, 14, 2], [33, 20, 32, 5, 2], [24, 32, 21, 14, 2]]) q.linea(a, b, c, d, '#5f5258', s); });
+  secco.linea(22, y - 4, 22, 34, '#857880');
+  salva('secco', secco);
+  const ceppo = new Tela(20, 14);
+  ceppo.pezzo(NERO, q => { q.rett(4, 5, 11, 8, '#6a4a3c'); q.ellisse(9.5, 5, 6, 3, '#a4825e'); }); ceppo.ellisse(9.5, 5, 3, 1, '#7a5a44');
+  salva('ceppo', ceppo);
+  const steccato = new Tela(46, 18);
+  steccato.pezzo(NERO, q => { for (const [x, h] of [[3, 13], [17, 15], [31, 10], [41, 14]]) q.rett(x, 17 - h, 3, h, '#8a6040'); q.rett(5, 7, 14, 2, '#a4774a'); q.linea(19, 7, 32, 15, '#a4774a', 2); });
+  salva('steccato', steccato);
+  for (const [nome, righe, colori] of [['ciuffo', ['.a...a..', '.a.b.a.b', 'ab.b.abb', '.bab.ab.'], { a: '#427063', b: '#38655a' }], ['fiori', ['.w...r..', '.a.w.a.w', '.a.a.a.a', '..a.a.a.'], { a: '#427063', w: '#c8c4dc', r: '#c8707a' }], ['sassi', ['..cc....', '.cddd.c.', 'dddddcdd'], { c: '#8a8fa8', d: '#5d617c' }]]) {
+    const t = new Tela(8, righe.length); t.scritta(0, 0, righe, colori); salva(nome, t);
+  }
+}
