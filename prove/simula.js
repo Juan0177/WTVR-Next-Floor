@@ -112,6 +112,8 @@ function difendi(R, b, sbaglio) {
   }
   return R.esitoParata(b, Math.max(0, giusto + gauss() * sbaglio));
 }
+// Carte coperte: quante volte ognuno ritrova quella che voleva. Chi non è qui le segue come l'Auto
+const SEGUE = { caso: 1 / 3, medio: 0.6, attento: 0.8, bravo: 0.9, perfetto: 0.97 };
 function para(R, s, nome) {
   if (s.contro && PARATE[nome] && miraDi(nome) && nome !== 'medioFallisce') return difendi(R, s.parata, miraDi(nome));
   if (!PARATE[nome]) return R.parataAutomatica(s).esito;
@@ -169,6 +171,7 @@ function gioca(R, s, nome, conta = () => {}, durata = () => {}) {
       const u = g.ulti(R, s);
       if (u && R.lanciaUlti(s, u.ulti, u.bersaglio)) continue;
       if (s.fase === 'avanza') { R.avanza(s); continue; }
+      if (R.coperte(s)) { R.giraCarta(s, R.cartaAutomatica(s, SEGUE[nome])); continue; }
       const m = g.mossa(R, s);
       if (!R.esegui(s, m.skill, m.bersaglio)) throw new Error('mossa rifiutata: ' + m.skill);
     }
@@ -350,7 +353,7 @@ function carriera(R, nome) {
   return tappe;
 }
 
-module.exports = { DATI, creaRegole, gioca, para, misura, progressi, conCompagni, SQUADRE, carriera, CASI, GIOCATORI, NORMALE, META };
+module.exports = { SEGUE, DATI, creaRegole, gioca, para, misura, progressi, conCompagni, SQUADRE, carriera, CASI, GIOCATORI, NORMALE, META };
 
 const pc = x => (Number.isNaN(x) ? '-' : Math.round(x * 100) + '%').padStart(5);
 function riga({ caso, squadra, nome, n, regione, ulti }) {
