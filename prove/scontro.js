@@ -175,3 +175,12 @@ test('un segno in più sulla scheda sta accanto al nome, che si accorcia', () =>
 test('ogni mossa dice su chi va', () => {
   for (const lingua of LINGUE) { const { P } = scontro({ lingua }); for (const id of ['freccia', 'spazzata', 'cura', 'granito']) assert.ok(!P.suChi(id).includes('.'), id); }
 });
+
+test('in tre o più gli effetti di un colpo sono icone accanto al danno, e il foglio li scrive tutti', () => {
+  const { p, P, stato } = scontro(), n = stato.nemici[0], i = { tipo: 'colpo', azione: 'mannaia', bersaglio: 'lui', danno: 163, scotta: 1, lento: 2, riflesso: 900, colpi: [{ id: 'lui', danno: 163 }] };
+  const tanti = quanti => { stato.nemici = Array.from({ length: quanti }, (_, k) => ({ ...n, id: 'n' + k, pv: 10 })); return P.righeBrevi(i, n, false); };
+  assert.deepEqual(tanti(3).map(r => r[5]).filter(Boolean), [['lento', 'scotta']]);
+  assert.equal(tanti(3).length, 2);
+  assert.equal(tanti(1).length, 4, 'da solo si legge per esteso');
+  assert.equal(P.righeIntento(i, n, false).length, 5);
+});

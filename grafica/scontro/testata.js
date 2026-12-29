@@ -4,7 +4,7 @@
 const TASTI_SCONTRO = [
   { nome: p => TESTI[p.lingua].sigla, tocca: p => p.cambiaLingua() },
   { nome: () => 'x' + D.tempi.moltiplicatoreVeloce, acceso: p => p.veloce, tocca: p => p.cambiaVeloce(), azione: 'veloce', lettera: 'X' },
-  { nome: p => p.t('ui.auto'), acceso: p => p.auto, tocca: p => p.cambiaAuto(), azione: 'auto', lettera: 'A', c: p => !D.regioni[p.stato?.regione]?.senzaAuto },
+  { nome: p => p.t('ui.auto'), acceso: p => p.auto, tocca: p => p.cambiaAuto(), azione: 'auto', lettera: 'A', c: p => !p.senzaAuto },
   { icona: 'schermo', c: () => !!document.fullscreenEnabled, tocca: () => {}, rilascio: () => schermoIntero() },   // il browser concede lo schermo intero solo al rilascio del dito
 ];
 const PASSO_TASTO = 44;

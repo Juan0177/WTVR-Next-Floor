@@ -8,7 +8,7 @@ Object.assign(Pannello.prototype, {
     const { partita: p } = this, fila = R.fila(p.stato).map(e => e.id), per = stretti || colpi.length > 3 ? 2 : 1, voci = [...colpi].sort((a, b) => fila.indexOf(a.id) - fila.indexOf(b.id)).map(c => `−${c.danno} ${p.nome(c.id)}`);
     return Array.from({ length: Math.ceil(voci.length / per) }, (_, r) => voci.slice(r * per, r * per + per).join(', ') + (r * per + per < voci.length ? ' >' : ''));
   },
-  // Le righe di un'intenzione: [testo, colore, spostamento sulla barra dei turni]
+  // Le righe di un'intenzione: [testo, colore, spostamento sulla barra dei turni, volti, icona che la sostituisce quando i nemici sono tanti]
   righeIntento(i, n, stretti) {
     const p = this.partita, C = ASPETTO.colori;
     const danni = (i.colpi || []).map(c => c.danno), minimo = Math.min(...danni), massimo = Math.max(...danni);
@@ -38,9 +38,9 @@ Object.assign(Pannello.prototype, {
     if (i.rotte) righe.push([p.t('ui.rotteDecidono'), C.scudo]);
     if (i.scaldaSe) righe.push([p.t('ui.calorePiu', { livelli: i.scaldaSe }), C.calore]);
     if (i.sfoga) righe.push([p.t('ui.sfoga'), C.calore]);
-    if (i.riflesso && !stretti) righe.push([p.t('grafica.riflette', { danno: i.riflesso }), C.scudo]);
-    if (i.lento) righe.push([p.t('grafica.pozzo.lento', { turni: i.lento }), C.scudo]);
-    if (i.scotta) righe.push([p.t('grafica.pozzo.scotta', { turni: i.scotta }), C.marchio]);
+    if (i.riflesso && !stretti) righe.push([p.t('grafica.riflette', { danno: i.riflesso }), C.scudo, null, null, 'rimanda']);
+    if (i.lento) righe.push([p.t('grafica.pozzo.lento', { turni: i.lento }), C.scudo, null, null, 'lento']);
+    if (i.scotta) righe.push([p.t('grafica.pozzo.scotta', { turni: i.scotta }), C.marchio, null, null, 'scotta']);
     if (i.para) righe.push([p.t('ui.para', { chi: p.nome(R.parante(p.stato).id) }) + (i.perfora ? ', ' + p.t('grafica.pozzo.salva', { numero: p.salverebbe(i.para) }) : ''), C.intesa]);
     if (i.alPostoDi && !stretti && !(i.perfora && i.colpi.length > 3)) righe.push([p.t('ui.protegge', { chi: p.nome(i.alPostoDi) }), C.tenue]);
     return righe;
@@ -50,6 +50,13 @@ Object.assign(Pannello.prototype, {
   },
   // Le stesse righe in breve: al posto di "a John" c'è il suo volto (la quarta voce, un elenco), e il nome della mossa si salta se è un attacco e basta
   righeBrevi(i, n, stretti) {
+    const righe = this.righeCorte(i, n, stretti).filter(r => r[4] !== 'rimanda'), colpo = righe.find(r => r[1] === ASPETTO.colori.male), tanti = R.vivi(this.partita.stato.nemici).length > 2;
+    if (!tanti || !colpo) return righe;       // in tre o più gli effetti diventano icone accanto al danno, o i riquadri si coprirebbero
+    const effetti = righe.filter(r => r[4]);
+    colpo[5] = effetti.map(r => r[4]);
+    return righe.filter(r => !effetti.includes(r));
+  },
+  righeCorte(i, n, stretti) {
     const p = this.partita, [nome, ...altre] = this.righeIntento({ ...i, alPostoDi: null }, n, stretti), uno = i.bersaglio && !i.tutti && !i.nascosta && !i.perfora;
     if (uno && i.tipo === 'colpo') altre[0] = [`−${i.danno}`, altre[0][1], null, [i.bersaglio]];
     else if (uno && i.tipo === 'carica') altre[0] = [`${p.t('ui.poi')} −${i.dannoDopo}`, altre[0][1], null, [i.bersaglio]];
@@ -68,7 +75,7 @@ Object.assign(Pannello.prototype, {
     const p = this.partita;
     return p.intenti(n.id).map(({ i, spento, coperta, segno }) => {
       const righe = coperta ? [['?', ASPETTO.colori.testo]] : this.righeBrevi(i, n, stretti);
-      const larga = r => this.larga(r[0]) + (r[2] ? this.largaFreccia(r[2]) + 5 : 0) + (r[3] ? 3 + r[3].length * 21 : 0);
+      const larga = r => this.larga(r[0]) + (r[2] ? this.largaFreccia(r[2]) + 5 : 0) + (r[3] ? 3 + r[3].length * 21 : 0) + (r[5]?.length || 0) * 17;
       return { righe, spento, segno, icona: coperta ? 'altro' : this.iconaIntento(i, n), cade: !coperta && i.cade && (i.tutti ? !p.nascosti?.length : !p.vitaNascosta(i.bersaglio)),
                l: Math.max(...righe.map(larga)) + 26 + (segno ? 16 : 0), h: righe.reduce((t, r) => t + this.altaRiga(r), 5) };
     });
@@ -109,7 +116,7 @@ Object.assign(Pannello.prototype, {
       if (q.segno) disegna(q.segno, x + l - 18);
       let yy = su2 + 3;
       for (const r of q.righe) {
-        const [testo, colore, mosso, volti] = r, tinta = q.spento ? C.tenue : colore, X = x + 21;
+        const [testo, colore, mosso, volti, , effetti] = r, tinta = q.spento ? C.tenue : colore, X = x + 21;
         su(X, yy + (volti ? 5 : 1), testo, tinta);
         if (mosso) this.freccia(g, su, X + 5 + this.larga(testo), yy + 1, mosso);
         (volti || []).forEach((id, k) => {
@@ -117,6 +124,11 @@ Object.assign(Pannello.prototype, {
           g.fillStyle(this.colore(u)); g.fillRect(vx, yy, 20, 20);
           const o = this.ritratto(vx, yy, u);
           this.pezzi.remove(o); pezzi.add(o);
+          if (q.spento) o.setAlpha(0.4);
+        });
+        (effetti || []).forEach((nome, k) => {
+          const o = this.scena.add.image(X + this.larga(testo) + 4 + (volti ? volti.length * 21 + (testo ? 3 : 0) : 0) + k * 17, yy + (volti ? 4 : 0), ASPETTO.icone.foglio, ASPETTO.icone.nomi.indexOf(nome)).setOrigin(0);
+          pezzi.add(o);
           if (q.spento) o.setAlpha(0.4);
         });
         yy += this.altaRiga(r);

@@ -219,27 +219,21 @@ if (typeof Pannello !== 'undefined') {
     const p = this.partita, C = ASPETTO.colori;
     if (i.tipo === 'bivio') return i.lati.map((azione, lato) => [`${lato ? '>' : '<'} ${i.coperto === lato ? '?' : p.nomeAzione(azione)}`, i.imposto === null || i.imposto === lato ? C.testo : C.tenue]);
     const righe = righeIntento.call(this, i, n, stretti);
-    if (i.mano) righe.push([p.t('grafica.casa.mano'), C.intesa]);
-    if (D.azioniNemici[i.azione]?.rubaPunti) righe.push([p.t('grafica.casa.ruba', { punti: D.azioniNemici[i.azione].rubaPunti }), C.scudo]);
+    if (i.mano) righe.push([p.t('grafica.casa.mano'), C.intesa, null, null, 'parata']);
+    if (D.azioniNemici[i.azione]?.rubaPunti) righe.push([p.t('grafica.casa.ruba', { punti: D.azioniNemici[i.azione].rubaPunti }), C.scudo, null, null, 'puntoVuoto']);
     return righe;
   };
-  // La targa del Bivio, al posto di quella del pubblico: quanto è cresciuto ogni lato e quale vale adesso. Un tocco apre la pagina
-  const { disegnaMoneta } = Pannello.prototype;
-  Pannello.prototype.disegnaMoneta = function () {
-    disegnaMoneta.call(this);
-    const p = this.partita, b = p.bivio, C = ASPETTO.colori, F = this.scena.formato, [x, y] = F.favore, a = 22;
-    this.zonaBivio ??= this.zona(0, 0, 10, 10, () => {}).on('pointerup', () => p.apriLato());
-    this.zonaBivio.input.enabled = !!b;
-    if (!b) return;
-    const voci = b.crescita.map(n => `+${n}%`), meta = 24 + Math.max(...voci.map(v => this.larga(v))) + 6, l = meta * 2;
-    this.scheda(x, y, l, a, C.fondo, b.scegli ? C.bordoVivo : C.bordo, this.fondo, b.scegli ? 2 : 1);
+  // La targa del Bivio: quanto è cresciuto ogni lato e quale vale adesso. Un tocco apre la pagina
+  ETICHETTE.push({ id: 'bivio', c: p => !!p.bivio, tocca: q => q.partita.apriLato(), parole: [], azione: 'desiderio', lettera: 'D', disegna(q, x, y) {
+    const b = q.partita.bivio, C = ASPETTO.colori, a = ALTA_ETICHETTA;
+    const voci = b.crescita.map(n => `+${n}%`), meta = 24 + Math.max(...voci.map(v => q.larga(v))) + 6, l = meta * 2;
+    q.scheda(x, y, l, a, C.fondo, b.scegli ? C.bordoVivo : C.bordo, q.fondo, b.scegli ? 2 : 1);
     voci.forEach((voce, lato) => {
       const X = x + lato * meta, scelto = b.lato === lato;
-      if (scelto) { this.fondo.fillStyle(C.scelta); this.fondo.fillRect(X + 2, y + 2, meta - 4, a - 4); }
-      this.icona(X + 5, y + 4, LATI_CASA[lato]).setAlpha(scelto || b.lato === null || b.scegli ? 1 : 0.5);
-      this.testo(X + 22, y + 5, voce, scelto ? C.testo : b.crescita[lato] ? C.oro : C.tenue);
+      if (scelto) { q.fondo.fillStyle(C.scelta); q.fondo.fillRect(X + 2, y + 2, meta - 4, a - 4); }
+      q.icona(X + 5, y + 4, LATI_CASA[lato]).setAlpha(scelto || b.lato === null || b.scegli ? 1 : 0.5);
+      q.testo(X + 22, y + 5, voce, scelto ? C.testo : b.crescita[lato] ? C.oro : C.tenue);
     });
-    if (!F.cima) this.occupa = [x, y, l, a];
-    this.zonaBivio.setPosition(x, y - 3).setSize(l, 28);
-  };
+    return l;
+  } });
 }
