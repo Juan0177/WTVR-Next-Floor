@@ -484,7 +484,7 @@ class Pannello extends Mattoni {
     }
     // Prima vita e stati di tutti, poi le intenzioni: ognuna cerca un posto libero sopra al suo nemico, i boss per primi perché le loro sono le più grandi, cominciando da quello contro il bordo
     const presi = posti.map(q => this.targaNemico(q, mirando));
-    if (this.occupa) { const [x, y, l, a] = this.occupa, [ix, iy] = this.scena.formato.inquadra, { nemici } = ASPETTO.inquadratura; presi.push([x + ix + nemici, y + iy, l, a]); }
+    for (const r of [this.occupa, !this.scena.formato.legenda.inBasso && this.legenda.riquadro]) if (r) { const [x, y, l, a] = r, [ix, iy] = this.scena.formato.inquadra, { nemici } = ASPETTO.inquadratura; presi.push([x + ix + nemici, y + iy, l, a]); }
     if (!p.occupato) for (const q of posti.sort((a, b) => !!D.nemici[b.u.tipo].capo - !!D.nemici[a.u.tipo].capo || (D.nemici[a.u.tipo].capo ? b.attore.casa.x - a.attore.casa.x : b.attore.casa.y - a.attore.casa.y))) if (q.n.pv > 0) this.intento(q, presi);
     for (const [id, t] of this.targhe) if (!R.unita(p.stato, id)) { t.c.setVisible(false); t.z.setActive(false).setVisible(false); if (t.z.input) t.z.input.enabled = false; }   // chi si è seduto a guardare
     for (const id of [...this.targhe.keys()]) if (!p.vista.has(id)) {
@@ -564,7 +564,7 @@ class Pannello extends Mattoni {
     // Stati, sotto ai piedi: un'icona e il suo numero, su più righe se sono tanti. Che cosa vogliono dire si legge nella legenda
     const vivi = R.vivi(p.stato.nemici), capi = vivi.filter(x => D.nemici[x.tipo].capo).length, inAlto = this.scena.formato.cima, scritto = x => (inAlto ? x.replace('%', '') : x).replace('.', TESTI[p.lingua].decimale);   // in verticale senza il segno di percento: una fila in più finirebbe sugli stati dei personaggi
     const stati = Stati.nemico(u, p.vista).map(([id, x]) => [id, scritto(x)]).map(([id, numero]) => ({ ...ASPETTO.stati.nemici[id], numero, l: 17 + (numero ? this.larga(numero) + 4 : 0) }));
-    const massimo = vivi.length > 3 || (vivi.length > 2 && capi > 1) ? (inAlto ? 100 : 78) : vivi.length > 2 ? (inAlto && !capi ? 132 : 104) : inAlto ? 132 : D.nemici[u.tipo].capo ? 250 : 116;   // in tanti, solo lo spazio fino al vicino: di più in verticale, dove sono sfalsati e una fila in meno lascia posto agli stati dei personaggi
+    const massimo = vivi.length > 3 || (vivi.length > 2 && capi > 1) ? (inAlto ? 100 : 78) : vivi.length > 2 ? (inAlto && !capi ? 132 : 104) : inAlto || capi > 1 ? 132 : D.nemici[u.tipo].capo ? 250 : 116;   // in tanti, solo lo spazio fino al vicino: di più in verticale, dove sono sfalsati e una fila in meno lascia posto agli stati dei personaggi
     const righe = [[]], somma = r => r.reduce((k, s) => k + s.l + 2, -2);
     for (const s of stati) { if (righe.at(-1).length && somma([...righe.at(-1), s]) > massimo) righe.push([]); righe.at(-1).push(s); }
     const { inquadra: [, iy], scena } = this.scena.formato, giu = Math.min(8, iy + scena - 1 - attore.casa.y - (stati.length ? righe.length * 18 : 0));   // gli stati non finiscono sotto al messaggio

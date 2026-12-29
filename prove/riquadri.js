@@ -54,6 +54,6 @@ for (const [formato, largo, alto] of [['orizzontale', 640, 360], ['orizzontale',
   if (F.legenda.inBasso) assert.ok(fy >= F.scena, 'la legenda copre gli stati');
   if (formato === 'orizzontale') for (const [id, [x, y]] of Object.entries(eroi)) {
     const su = y - iy - (ASPETTO.unita[id] || ASPETTO.unita.assassino).piedi[1] - 21;
-    assert.ok(x - ix - ASPETTO.strisciaStati / 2 >= fx + fl || su >= fy + fa, `la legenda copre gli stati di ${id}: ${su}`);
+    assert.ok(x - ix - ASPETTO.strisciaStati / 2 >= fx + fl + ASPETTO.legenda.giro || su >= fy + fa, `la legenda copre gli stati di ${id}: ${su}`);
   }
 });

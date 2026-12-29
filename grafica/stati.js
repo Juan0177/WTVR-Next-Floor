@@ -19,6 +19,10 @@ const Stati = {
       ['radunato', u.radunato, ''], ['spaccato', u.spaccato, u.spaccato],
     ].filter(([, c]) => c).map(([id, , numero]) => [id, String(numero)]);
   },
+  // Ciò che si vede altrove sullo schermo e non addosso a qualcuno: le schede, la barra del pubblico, la targa delle leggi. Sta solo nella legenda
+  scena(p) {
+    return [...['attive', 'prossime'].flatMap(k => p.leggi?.[k] || []), p.nascosti?.length && 'carte', R.conPubblico(p.stato) && 'pubblico', [...p.vista.values()].some(u => u.lato === 'eroi' && u.pv > 0 && u.scudo > 0) && 'scudo'].filter(Boolean);
+  },
   // [stato, quante volte]. Per primi quelli che contano di più: il cerone fa male, il morale basso toglie danni, e chi è già stato rialzato non si rialza più
   // vista: tutti quelli in scena, per sapere quanta vita manca alla squadra
   eroe(u, sfidato, vista) {
