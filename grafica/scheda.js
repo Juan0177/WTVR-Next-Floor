@@ -158,15 +158,55 @@ Object.assign(Schermate.prototype, {
   // sale: se da qui si alzano i livelli
   schedaAbilita(f, id, pr = this.partita.progressi, sale = this.siSale()) {
     const { partita: p } = this, C = ASPETTO.colori, d = D.personaggi[id], prova = R.runDiProva(pr, id);   // stato di partenza: serve solo a calcolare i numeri dei kit
-    const ulti = R.ultiDi(id) ?? prova.ulti, voci = d.skill.map(k => ({ gruppo: 'skill', id: k, icona: iconaSkill(id, k), tipo: this.s(D.skill[k].guadagno ? 'base' : 'skill', { guadagno: D.skill[k].guadagno, costo: R.costoDi(prova, k) }), valori: R.valoriSkill(prova, id, k) }));
+    const voci = d.skill.map(k => ({ gruppo: 'skill', id: k, icona: iconaSkill(id, k), tipo: this.s(D.skill[k].guadagno ? 'base' : 'skill', { guadagno: D.skill[k].guadagno, costo: R.costoDi(prova, k) }), valori: R.valoriSkill(prova, id, k) }));
     voci.push({ gruppo: 'passive', id: d.passiva, icona: 'buff', tipo: p.t('ui.passiva'), valori: R.valoriPassiva(prova, id, d.passiva) });
-    voci.push({ gruppo: 'ulti', id: ulti, icona: ASPETTO.mosse[ulti].icona, tipo: !D.ulti[ulti].energia ? p.t('ui.propria') : this.s(R.ultiDi(id) ? 'ulti' : 'insieme', D.ulti[ulti]), valori: R.valoriUlti(prova, ulti) });
+    const { aperte } = this.ultiAScelta(id, pr);
+    if (aperte.length < 2) voci.push({ ...this.voceUlti(prova, id), valori: R.valoriUlti(prova, aperte[0]) });
     this.sezione(f, this.s('abilita'));
     if (sale) { f.paragrafo(this.m('tutti', pr.materiali), C.oro); f.y -= 4; f.paragrafo(this.m('testo')); }
     f.colonne([...voci.map(v => () => this.cartaAbilita(f, id, { ...v, ferma: !sale, nome: p.t(`${v.gruppo}.${v.id}.nome`), testo: p.descrivi(prova, v.gruppo, v.id, v.valori) })),
       ...R.trattiDi(id).filter(t => pr.tratti.includes(t)).map(t => () => this.cartaAbilita(f, id, { gruppo: 'tratti', id: t, icona: 'stella', tipo: this.s('tratto'), nome: p.t(`tratti.${t}.nome`), testo: p.t(`tratti.${t}.testo`, R.valoriTratto(t)) })),
       ...R.sinergieDi(this.presenti()).filter(k => D.sinergie[k].tra.includes(id)).map(k => () => this.cartaAbilita(f, id, { gruppo: 'sinergie', id: k, icona: 'buff', nome: p.t(`sinergie.${k}.nome`), testo: p.t(`sinergie.${k}.testo`, R.valoriSinergia(k)),
         tipo: p.t('ui.sinergia', { altro: p.nomeEroe(D.sinergie[k].tra.find(e => e !== id)) }) }))], 190);
+    f.y += 4;
+    this.schedaUlti(f, id, pr);
+  },
+  // Le ulti tra cui può scegliere, quella che porta e come si cambia. John e Jane ne hanno una in due
+  ultiAScelta(id, pr) {
+    if (!R.ultiDi(id)) return { aperte: R.ultiAperte(pr), sua: pr.ulti, scegli: u => R.scegliUlti(pr, u), chiuse: [] };
+    const aperte = R.ultiAperteDi(pr, id);
+    return { aperte, sua: R.propriaDi(pr, id), scegli: u => R.scegliPropria(pr, id, u), chiuse: R.ultiPer(id).filter(u => !aperte.includes(u)) };
+  },
+  voceUlti(prova, id, ulti = R.ultiScelta(R.unita(prova, id)) ?? prova.ulti) {
+    const { partita: p } = this;
+    return { gruppo: 'ulti', id: ulti, icona: ASPETTO.mosse[ulti].icona, tipo: !D.ulti[ulti].energia ? p.t('ui.propria') : this.s(D.ulti[ulti].di ? 'ulti' : 'insieme', D.ulti[ulti]) };
+  },
+  // Una carta per ognuna: si tocca quella che si vuole portare nella prossima run. pr può essere una copia, come per chi della gilda è solo in prova: la scelta va nei progressi veri
+  schedaUlti(f, id, pr) {
+    const { partita: p } = this, C = ASPETTO.colori, { aperte, sua, chiuse } = this.ultiAScelta(id, pr);
+    if (aperte.length > 1) {
+      this.sezione(f, this.s('ultiSezione'));
+      f.paragrafo(this.s('scegliUlti'));
+      f.colonne(aperte.map(u => () => {
+        const dopo = structuredClone(pr);
+        this.ultiAScelta(id, dopo).scegli(u);
+        const prova = R.runDiProva(dopo, id), { icona, tipo } = this.voceUlti(prova, id, u);
+        f.carta({ titolo: p.nomeMossa(u), icona, scelta: u === sua, righe: [{ testo: tipo, colore: C.oro }, p.descrivi(prova, 'ulti', u, R.valoriUlti(prova, u))], stato: u === sua ? this.s('ultiSua') : '',
+          azione: () => { if (u !== sua && this.ultiAScelta(id, p.progressi).scegli(u)) { Effetti.fai('buff'); p.salva(); this.rifai(); } } });
+      }), 190);
+    }
+    for (const u of chiuse) f.paragrafo(this.s('ultiChiusa', { ulti: p.nomeMossa(u), regione: p.nomeRegione(D.ulti[u].dopo) }));
+  },
+  // Davanti alla torre: chi viene, con la ulti che porta. Toccando la carta si passa a quella dopo
+  ultiCompagni(f, ids) {
+    const { partita: p } = this, { progressi } = p, chi = ids.filter(id => R.ultiDi(id) && R.ultiAperteDi(progressi, id).length > 1);
+    if (!chi.length) return;
+    f.paragrafo(this.s('ultiCompagni'));
+    f.colonne(chi.map(id => () => {
+      const { aperte, sua, scegli } = this.ultiAScelta(id, progressi), prova = R.runDiProva(progressi, id), i = aperte.indexOf(sua);
+      f.carta({ titolo: p.nomeEroe(id), icona: ASPETTO.mosse[sua].icona, righe: [{ testo: p.nomeMossa(sua), colore: ASPETTO.colori.oro }, p.descrivi(prova, 'ulti', sua, R.valoriUlti(prova, sua))],
+        stato: this.s('ultiCambia', { numero: i + 1, totale: aperte.length }), azione: () => { scegli(aperte[(i + 1) % aperte.length]); p.salva(); this.rifai(); } });
+    }), 190);
   },
   // Una mossa, una passiva, un tratto o una sinergia. gruppo e id dicono quale. Le skill hanno un livello: toccando la carta si alza
   cartaAbilita(f, eroe, { gruppo, id, icona, tipo, nome, testo, ferma }) {
