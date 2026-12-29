@@ -722,6 +722,29 @@ const ASPETTO = {
   elementi: { fuoco: 'tracciaFuoco', acqua: 'tracciaAcqua', fulmine: 'tracciaFulmine', natura: 'tracciaNatura' },
   strade: { forza: 'mischia', fuoco: 'braci', difesa: 'scudo', energia: 'punto', stelle: 'stella', oro: 'oro' },
 
+  // La scelta del buff (buff.js). colori: il riquadro dell'icona, una tinta per categoria; stella: chi non ne ha una. spenti: quanto si vedono i personaggi che un buff non aiuta. combinati: quanti se ne leggono al massimo, poi "+2"
+  // icone: una per buff. Due che possono capitare nella stessa run non hanno la stessa: lo controlla prove/buff.js
+  buff: {
+    riquadro: 34, spenti: 0.22, combinati: 2,
+    colori: { forza: 0xf06a55, fuoco: 0xf0903c, difesa: 0x6aa2f0, energia: 0xe0b83c, stelle: 0xad92f5, gilda: 0x74b872, raro: 0xffe08a },
+    icone: {
+      incendio: 'tracciaFuoco', esplosione: 'rogo', doppioMarchio: 'marchio', puntoMarchiato: 'maledetto', baseTotale: 'raduno', geloCarica: 'neve', contrattacco: 'sfida', curaCombinata: 'cura', piuCritico: 'agguato', piuPunti: 'punto', baluardo: 'scudo',
+      frecceFuoco: 'tiro', spazzataForte: 'falcetto', criticoEnergia: 'fulmine', ultiEco: 'eco', cenere: 'cenere', intesaIniziale: 'musica', comboCura: 'promessa', scudoSpine: 'benedizione', scudoForza: 'corazza', benedizioneEnergia: 'votiva',
+      schegge: 'granito', calamita: 'attira', giaPronto: 'tenace', lameLarghe: 'lame', tiCopro: 'casa', tempismo: 'rinasce', propagazione: 'braci', carboneBuono: 'carica', tiraggio: 'calore', puntoParata: 'parata', fiducia: 'filo', rimpallo: 'raffica',
+      chocTermico: 'rovente', fusione: 'infiammabile', tempra: 'ignifugo', scorie: 'scotta', vapore: 'lacrima',
+      beniamini: 'pubblico', colpoDiScena: 'stella', facciaTosta: 'sconforto', bis: 'stendardo', fioriInCampo: 'germogli',
+      crepa: 'breccia', pioggiaSchegge: 'vetro', puntoDebole: 'esposto', luceRiflessa: 'sole', vetroSoffiato: 'barraScudo', taglioNetto: 'mischia', vetroRovente: 'rovente', taglioDiamante: 'lancia',
+      lente: 'cupola', eclissi: 'sole', stellaCadente: 'stella', costellazione: 'sovraccarico', occhialiScuri: 'leggeParita', lunaPiena: 'luna', meridiana: 'perfora', gemelli: 'carteCoperte', codaCometa: 'infiammabile', controluce: 'esposto',
+      cremaFredda: 'struccante', occhioAllenato: 'barre', applausoPunto: 'pubblico', cambioScena: 'dirige', copioneNuovo: 'conto', lattePulito: 'cerone', facciaGesso: 'posa', quinta: 'carteCoperte', luciRibalta: 'sole', inchino: 'schiena',
+      cauzioneLieve: 'oro', appello: 'clausola', buonaCondotta: 'assolto', giurisprudenza: 'legge', multa: 'conto', confessione: 'lacrima', caproEspiatorio: 'reato', scorta: 'cancello', carteAccese: 'torcia', testimoneMuto: 'leggeOmerta',
+      solleone: 'sole', lanaGrossa: 'guscio', cambioGuardia: 'turno', innesto: 'germogli',
+      monetaLucida: 'moneta', buonCuore: 'pubblico', pozzoBasso: 'orlo', testaOCroce: 'oro',
+      sassolini: 'destra', chiavePesante: 'porta', manoSicura: 'pubblico', primoColpo: 'stella',
+      ultiTotale: 'ferita', vetro: 'essenza', intesaAlta: 'carico', intesaResta: 'legame', secondaVita: 'rialzato', cuoreArdente: 'torcia', granFinale: 'sovraccarico', cattedrale: 'fase', chiamata: 'provoca', amnistia: 'rende', equinozio: 'schiena', desiderioLibero: 'stella', allineamento: 'buff',
+      catalizzatore: 'alambicco', ariaCarica: 'sovraccarico', accordo: 'dirige', crescendo: 'carico', linfa: 'tracciaNatura', conduttore: 'tracciaFulmine', cassaArmonica: 'musica',
+    },
+  },
+
   // La scheda di un personaggio. lato: spazio per chi è, in orizzontale; palco, terra e piedi: altezza del suo riquadro, del pavimento, e dove poggia; riga: altezza di una statistica
   scheda: { lato: 184, palco: 122, terra: 22, piedi: 110, riga: 24, icone: { vita: 'cura', attacco: 'mischia', velocita: 'turno', critico: 'marchio', dannoCritico: 'carica' } },
 

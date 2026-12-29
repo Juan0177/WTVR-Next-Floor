@@ -200,6 +200,15 @@ Alla porta della torre, quando c'è qualcosa da scegliere. A sinistra c'è la to
 - Finestre accese e stendardo segnano i boss battuti. Davanti alla porta c'è la squadra che sta per entrare.
 - I pezzi sono quelli della schermata del titolo. Una zona nuova compare da sola: le servono `breve` nei testi della regione, una riga in `zona.regole` di `testi.js`, il suo piano in `pianiRegione` e lo stendardo in `torreCapi`. Le misure sono in `torre`, dentro `aspetto.js`.
 
+## La scelta del buff
+
+Dopo quasi ogni piano (`buff.js`). Ogni carta dice che cosa fa il buff, di che categoria è, chi aiuta nella squadra (gli altri ritratti sono spenti) e con quali buff già presi si combina. Sotto ci sono la vita recuperata da ognuno e il pulsante per rileggere i buff che si hanno, che poi riporta alla scelta.
+
+- Chi aiuta e che cosa si combina stanno in `legamiBuff`, dentro `DATI`, e li leggono `R.aiutati` e `R.combinati`: non cambiano niente nello scontro. Un buff nuovo che non c'è aiuta il personaggio del suo `per`, o tutti, e non si combina con niente.
+- Un buff nuovo vuole la sua icona in `buff.icone`, dentro `aspetto.js`. Due che possono capitare nella stessa run non devono avere la stessa: lo dice `node --test prove/buff.js`, che controlla anche che ogni testo stia nella sua carta.
+- Per scegliere un buff in un altro momento basta `sceltaBuff(f, p, ids, scegli)`, che disegna le carte di un elenco qualsiasi.
+- Alla misura più piccola in orizzontale, se la pagina non ci sta, si stringe da sola: un solo buff combinato per carta, poi "+2".
+
 ## La scelta della strada
 
 Nell'Osservatorio, dopo ogni piano, si sceglie da dove passare per il prossimo (`percorso` in `schermate.js`): sulla carta ci sono il premio e i nemici che aspettano. Prima di guardiano e riposo la strada è una sola, e la schermata compare solo se il piano appena vinto dava oro. Le icone dei premi sono in `strade`, dentro `aspetto.js`; il resto lo decidono le regole (`strade` in `DATI`), quindi un'altra zona può averle senza toccare la grafica.
