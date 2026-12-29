@@ -222,17 +222,18 @@ Object.assign(Schermate.prototype, {
   },
 
   // --- Ulti -----------------------------------------------------------------
-  // Le ulti tra cui può scegliere, quella che porta e come si cambia. John e Jane ne hanno una in due
+  // Le ulti tra cui può scegliere, quella che porta, come si cambia e quelle ancora bloccate. John e Jane ne hanno una in due, e le altre si aprono con un nodo dello skill tree
   ultiAScelta(id, pr) {
-    if (!R.ultiDi(id)) return { aperte: R.ultiAperte(pr), sua: pr.ulti, scegli: u => R.scegliUlti(pr, u), chiuse: [] };
+    if (!R.ultiDi(id)) return { aperte: R.ultiAperte(pr), sua: pr.ulti, scegli: u => R.scegliUlti(pr, u), chiuse: this.nodiUlti().filter(n => !pr.nodi.includes(n)).map(n => D.nodi[n].ulti) };
     const aperte = R.ultiAperteDi(pr, id);
     return { aperte, sua: R.propriaDi(pr, id), scegli: u => R.scegliPropria(pr, id, u), chiuse: R.ultiPer(id).filter(u => !aperte.includes(u)) };
   },
+  nodiUlti() { return R.ramo('coppia').filter(n => D.nodi[n].ulti); },
   // Quelle insieme a un altro compagno non si scelgono: partono quando sono carichi tutti e due. Solo con chi si conosce già: il sesto della gilda resta segreto
   vociUlti(id, pr) {
     const { progressi } = this.partita, { aperte, sua, chiuse } = this.ultiAScelta(id, pr), altro = u => (D.ulti[u].di === id ? D.ulti[u].con : D.ulti[u].di);
     const inDue = R.inDuePer(id).filter(u => (R.dellaGilda(id) ? R.nellaGilda(progressi, altro(u)) : R.disponibile(pr, altro(u))));
-    return [...aperte.map(u => ({ u, sua: u === sua, scelta: aperte.length > 1 })), ...chiuse.map(u => ({ u, chiusa: true })), ...inDue.map(u => ({ u, con: altro(u), chiusa: !R.inDueAperta(pr, u) }))];
+    return [...aperte.map(u => ({ u, sua: u === sua, scelta: aperte.length > 1 })), ...chiuse.map(u => ({ u, chiusa: true, nodo: !R.ultiDi(id) && this.nodiUlti().find(n => D.nodi[n].ulti === u) })), ...inDue.map(u => ({ u, con: altro(u), chiusa: !R.inDueAperta(pr, u) }))];
   },
   // Caselle uguali per tutte, e in un riquadro fermo che cosa fa quella che si guarda: da lì si sceglie. posto: il riquadro.
   // pr può essere una copia, come per chi della gilda è solo in prova: la scelta va nei progressi veri
@@ -241,41 +242,45 @@ Object.assign(Schermate.prototype, {
     if (!voci.some(v => v.u === this.ultiVista)) this.ultiVista = voci.find(v => v.sua).u;
     const vista = voci.find(v => v.u === this.ultiVista), prendi = u => { if (this.ultiAScelta(id, p.progressi).scegli(u)) { Effetti.fai('buff'); p.salva(); Controller.fuoco = null; this.rifai(); } };   // il pulsante sparisce: il cursore del controller torna sulla ulti
     this.elencoUlti = voci.map(v => v.u);
-    this.prendiUlti = vista.scelta && !vista.sua ? () => prendi(vista.u) : null;
+    // Che cosa fa il pulsante: la sceglie, o porta al nodo che la apre da quando nello skill tree si vede
+    const fa = v => (v.scelta && !v.sua ? () => prendi(v.u) : v.nodo && p.squadra.scelta && R.nodiVisibili(pr, 'coppia').includes(v.nodo) ? () => { Object.assign(this, { ramo: 'coppia', nodo: v.nodo }); this.vai('albero'); } : null);
+    this.prendiUlti = fa(vista);
     for (const [titolo, sue] of [['ultiSezione', voci.filter(v => !v.con)], ['inDueSezione', voci.filter(v => v.con)]]) {
       if (!sue.length) continue;
       this.sezione(f, this.s(titolo));
-      this.scaffale(f, sue, v => this.casellaUlti(f, v, v === vista, v.scelta && !v.sua && (() => prendi(v.u))), ASPETTO.scheda.casella);
+      this.scaffale(f, sue, v => this.casellaUlti(f, v, v === vista, fa(v)), ASPETTO.scheda.casella);
     }
     c.fondo.fillStyle(C.spento); c.fondo.fillRect(posto.x, posto.y, posto.l, posto.a);
     c.fondo.fillStyle(C.bordo); c.fondo.fillRect(posto.x, posto.y, verticale ? posto.l : 1, verticale ? 1 : posto.a);
     this.dettaglioUlti(c, id, pr, vista, { x: posto.x + 10, y: posto.y + 10, l: posto.l - 20, a: posto.a - 18 });
   },
   costoUlti(u) { return D.ulti[u].energia ? this.s('energia', D.ulti[u]) : this.partita.t('ui.propria'); },
-  casellaUlti(f, { u, sua, con, chiusa }, vista, conferma) {
-    const { partita: p } = this, C = ASPETTO.colori, { alta } = ASPETTO.scheda.casella, { x, y, largo: l } = f, X = x + 38, posto = l - 38 - 8, detto = sua ? this.s('ultiSua') : '';
+  casellaUlti(f, { u, sua, con, chiusa, nodo }, vista, conferma) {
+    const { partita: p } = this, C = ASPETTO.colori, { alta } = ASPETTO.scheda.casella, { x, y, largo: l } = f, X = x + 38, posto = l - 38 - 8, detto = sua ? this.s('ultiSua') : nodo ? String(D.nodi[nodo].costo) : '';   // a destra quella che porta, o quanta essenza costa
     const taglia = (t, quanto) => { while (f.larga(t) > quanto) t = t.slice(0, -1); return t; };   // solo con i nomi più larghi
     f.scheda(x, y, l, alta, vista ? C.scelta : chiusa ? C.spento : C.scheda, vista ? C.bordoVivo : C.bordo, f.fondo, vista ? 2 : 1);
     f.scheda(x + 6, y + Math.floor((alta - 25) / 2), 25, 25, C.fondo, sua ? C.bene : C.bordo);   // cornice verde: è quella che porta
     f.icona(x + 12, y + Math.floor((alta - 25) / 2) + 6, ASPETTO.mosse[u].icona).setAlpha(chiusa ? 0.45 : 1);
     f.testo(X, y + 6, taglia(p.nomeMossa(u), posto), chiusa ? C.tenue : C.testo);
     f.testo(X, y + 21, taglia(con ? this.s('inDueCon', { chi: p.nomeEroe(con) }) : chiusa ? this.s('bloccata') : this.costoUlti(u), posto - (detto ? f.larga(detto) + 8 : 0)), C.tenue);
-    if (detto) f.testo(x + l - 8 - f.larga(detto), y + 21, detto, C.bene);
+    if (detto) f.testo(x + l - 8 - f.larga(detto), y + 21, detto, sua ? C.bene : C.essenza);
+    if (nodo) f.icona(x + l - 8 - f.larga(detto) - 16, y + 19, 'essenza');
     const apri = () => { this.ultiVista = u; this.rifai(); };
     f.tocchi.push({ x, y, l, a: alta, azione: apri, primo: vista, sopra: apri, conferma: conferma || (() => Effetti.fai('no')) });   // con il controller basta passarci sopra per leggerla
   },
-  dettaglioUlti(c, id, pr, { u, sua, con, chiusa, scelta }, { x, y, l, a }) {
+  dettaglioUlti(c, id, pr, { u, sua, con, chiusa, scelta, nodo }, { x, y, l, a }) {
     const { partita: p } = this, C = ASPETTO.colori, { tasto, palco: [minimo, massimo] } = ASPETTO.scheda.dettaglio, righe = [], ulti = p.nomeMossa(u), basso = l > a;
     const scrivi = (frase, colore) => {        // con le parole da spiegare sottolineate
       const { testo, ids } = Glossario.segna(frase, p.lingua, { tranne: ulti, visti: c.visti });
       for (const r of c.aCapo(testo, l)) { const { pulita, parole } = Glossario.leggi(r, ids); righe.push([pulita, colore, parole]); }
     };
     let fondo = y + a;
-    if (scelta && !sua) { fondo -= tasto; c.bottone(x, fondo, l, tasto, this.s('scegliQuesta'), this.prendiUlti, { vivo: true, tasto: 'sblocca' }); fondo -= 14; }   // il nome del tasto sta a cavallo del bordo
-    const chi = con && p.nomeEroe(con), regione = chiusa && p.nomeRegione(D.ulti[u].dopo);
+    if (this.prendiUlti) { fondo -= tasto; c.bottone(x, fondo, l, tasto, this.s(nodo ? 'alNodo' : 'scegliQuesta'), this.prendiUlti, { vivo: true, tasto: 'sblocca' }); fondo -= 14; }   // il nome del tasto sta a cavallo del bordo
+    const chi = con && p.nomeEroe(con), regione = chiusa && !nodo && p.nomeRegione(D.ulti[u].dopo);
     scrivi(con ? this.s('inDueCon', { chi }) : chiusa ? this.s('bloccata') : !D.ulti[u].energia ? this.costoUlti(u) : this.s(D.ulti[u].di ? 'ulti' : 'insieme', D.ulti[u]), C.tenue);
     righe.push(null);
-    if (chiusa) scrivi(this.s(con ? 'inDueChiusa' : 'ultiChiusa', { ulti, chi, regione }), C.testo);
+    if (nodo) this.doveSiApre(pr, nodo).forEach(([frase, colore], i) => { if (i) righe.push(null); scrivi(frase, colore); });
+    else if (chiusa) scrivi(this.s(con ? 'inDueChiusa' : 'ultiChiusa', { ulti, chi, regione }), C.testo);
     else {
       const dopo = structuredClone(pr);
       if (!con) this.ultiAScelta(id, dopo).scegli(u);
@@ -310,6 +315,12 @@ Object.assign(Schermate.prototype, {
       Y += 14;
     }
     if (note.length && Y + 8 + note.length * 14 <= fondo) note.forEach((r, i) => c.testo(x, fondo - (note.length - i) * 14, r, C.tenue));
+  },
+  // Per una ulti di John e Jane: dove sta il nodo, quanto costa e che cosa manca ancora
+  doveSiApre(pr, nodo) {
+    const { partita: p } = this, C = ASPETTO.colori, { costo, regione } = D.nodi[nodo], prima = R.nodoPrecedente(nodo), { essenza } = pr;
+    const manca = [!R.nodoAperto(pr, nodo) && this.s('primaZona', { regione: p.nomeRegione(regione) }), prima && !pr.nodi.includes(prima) && this.s('primaNodo', { nodo: p.t(`nodi.${prima}.nome`) }), essenza < costo && this.s('primaEssenza', { essenza: p.breve(essenza) })].filter(Boolean);
+    return [[this.s('nelNodo', { tab: p.t('rami.coppia'), costo }), C.testo], manca.length ? [manca.join(' '), C.oro] : [this.s('nodoPronto'), C.bene]];
   },
   // Su e giù passano alla ulti prima o dopo, e l'elenco la segue
   tastoUlti(e) {

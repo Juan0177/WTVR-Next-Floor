@@ -1,5 +1,5 @@
 /* LEGENDA: che cosa vogliono dire le icone degli stati. Un pulsante in un angolo la apre e la chiude, e la scelta resta anche dopo aver chiuso il gioco.
-   Mostra solo quelli che si vedono in quel momento: prima i nemici, poi i personaggi, poi il resto. Se non ce ne sono, resta soltanto il pulsante.
+   Mostra solo quelli che si vedono in quel momento: prima lo scudo della squadra, che si vede sulle schede senza un'icona, poi i nemici, i personaggi e il resto. Se non ce ne sono, resta soltanto il pulsante.
    Quando si tocca qualcuno, o ci si ferma sopra con il mouse, lo stesso foglio parla solo di lui: la vita, che cosa farà, la sua ulti e tutti i suoi stati. Anche se la legenda è chiusa. */
 class Legenda extends Mattoni {
   constructor(pannello) {
@@ -49,22 +49,29 @@ class Legenda extends Mattoni {
   // Ciò che c'è in scena, ognuno una volta sola: [gruppo, stato]
   presenti() {
     const { partita: p } = this.pannello, visti = new Map(), segna = (gruppo, id) => { const chiave = gruppo + Legenda.icona([gruppo, id]); if (!visti.has(chiave)) visti.set(chiave, [gruppo, id]); };
+    const scena = Stati.scena(p);
+    if (scena.includes('scudo')) segna('scena', 'scudo');   // in fondo finiva sull'ultima pagina, e non lo trovava nessuno
     for (const gruppo of ['nemici', 'eroi']) for (const u of p.vista.values())
       if (u.pv > 0 && (u.lato === 'eroi') === (gruppo === 'eroi')) for (const [id] of gruppo === 'eroi' ? Stati.eroe(u, this.pannello.sfidato(u.id), p.vista, p.spinta) : Stati.nemico(u, p.vista)) segna(gruppo, id);
-    for (const id of Stati.scena(p)) segna('scena', id);
+    for (const id of scena) segna('scena', id);
     return [...visti.values()];
+  }
+  // Da dove viene lo scudo: chi lo può dare, e come
+  daChi() {
+    const { partita: p } = this.pannello, T = (k, v) => p.t('grafica.scontro.scudo.' + k, v);
+    return Stati.fontiScudo(p.stato).map(([id, come]) => ' ' + T('da', { chi: p.nomeEroe(id), come: come.map(c => (c === 'grazia' ? T(c) : D.nodi[c] ? T('nodo', { nodo: p.t(`nodi.${c}.nome`) }) : p.nomeMossa(c))).join(', ') })).join('');
   }
   // Una voce: l'icona e le sue righe. La prima comincia con il nome
   voce([gruppo, id], largo, numero = '') {
     const { partita: p } = this.pannello, legge = gruppo === 'scena' && ASPETTO.leggi[id], nome = p.t(legge ? `leggi.${id}.nome` : `grafica.legenda.${gruppo}.${id}.0`) + (numero && ' ' + numero) + ':';
-    const testo = legge ? Glossario.minuscola(p.t(`leggi.${id}.testo`)) + '.' : p.t(`grafica.legenda.${gruppo}.${id}.1`, Glossario.valori(p));
+    const testo = legge ? Glossario.minuscola(p.t(`leggi.${id}.testo`)) + '.' : p.t(`grafica.legenda.${gruppo}.${id}.1`, Glossario.valori(p)) + (gruppo === 'scena' && id === 'scudo' ? this.daChi() : '');
     return { icona: Legenda.icona([gruppo, id]), nome, righe: this.aCapo(`${nome} ${testo}`, largo) };
   }
   // Tutto su uno solo: [icona, nome, testo] per ogni voce
   vociDi(u, largo) {
     const { pannello: q } = this, { partita: p } = q, eroe = u.lato === 'eroi', T = k => p.t('grafica.scontro.foglio.' + k), voci = [];
-    const scudo = u.scudo ? ', ' + p.t('ui.scudoPreso', { scudo: u.scudo }).toLowerCase() : '';
-    voci.push(['cura', p.nome(u.id), p.vitaNascosta(u.id) ? p.t('ui.vitaNascosta') : `${u.pv}/${u.pvMax}${scudo}`]);
+    voci.push(['cura', p.nome(u.id), p.vitaNascosta(u.id) ? p.t('ui.vitaNascosta') : `${u.pv}/${u.pvMax}`]);
+    const scudo = eroe && u.scudo > 0 ? [this.voce(['scena', 'scudo'], largo, '+' + u.scudo)] : [];   // subito dopo la vita
     if (eroe) {
       const e = p.stato.eroi.find(x => x.id === u.id), id = e && (q.ultiDi(e) || (q.insieme() && R.coppia(p.stato).includes(e) && p.ulti)), { passiva } = D.personaggi[u.id];
       const arriva = q.inArrivo(u.id);
@@ -75,7 +82,7 @@ class Legenda extends Mattoni {
     const scritte = voci.map(([icona, nome, testo]) => ({ icona, nome: nome + ':', righe: this.aCapo(`${nome}: ${testo}`, largo) }));
     const suoi = eroe ? Stati.eroe(u, q.sfidato(u.id), p.vista, p.spinta) : Stati.nemico(u, p.vista);
     // Il numero accanto al nome, come sotto ai suoi piedi
-    return [...scritte, ...suoi.map(([id, n]) => this.voce([eroe ? 'eroi' : 'nemici', id], largo, eroe && !(n > 1 || ASPETTO.stati.eroi[id].conta) ? '' : String(n)))];
+    return [scritte[0], ...scudo, ...scritte.slice(1), ...suoi.map(([id, n]) => this.voce([eroe ? 'eroi' : 'nemici', id], largo, eroe && !(n > 1 || ASPETTO.stati.eroi[id].conta) ? '' : String(n)))];
   }
   // Le voci divise in pagine che stanno nello spazio che c'è
   impagina(voci, alto) {
