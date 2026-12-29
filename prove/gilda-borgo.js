@@ -30,8 +30,8 @@ test('si costruisce solo finita la sua zona e pagando tutto', () => {
   assert.ok(!R.costruisciGilda(p), 'una volta sola');
   assert.equal(p.oro, 1e6);
 });
-test('i prezzi decisi da Juan: 80.000 la gilda, 10.000 a personaggio', () => {
-  assert.equal(G.costo, 80000);
+test('i prezzi decisi da Juan: 42.000 la gilda, 10.000 a personaggio', () => {
+  assert.equal(G.costo, 42000);
   assert.equal(G.prezzo, 10000);
 });
 test('un personaggio si compra solo a gilda costruita, una volta, con tutto l\'oro', () => {
