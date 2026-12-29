@@ -38,3 +38,10 @@ for (const [id, { equip }] of Object.entries(DATI.personaggi).map(([id]) => [id,
   const [prima, dopo] = [ASPETTO.borgo.passi[id], suo.passi[armatura][0]].map(f => fs.readFileSync(path.join(grafica, f)));
   assert.ok(prima.equals(dopo), 'passi');
 });
+
+// Il ritratto è un ritaglio del disegno: con troppo vuoto sopra la testa, il viso finisce in basso e tagliato
+for (const id of [...Object.keys(DATI.personaggi), ...Object.keys(DATI.gilda.personaggi)]) test(`${id}: il viso riempie il ritratto`, () => {
+  const { foglio, testa: [x, y, l, a] } = ASPETTO.unita[id], disegno = leggi(foglio), riga = r => Array.from({ length: l }, (_, i) => disegno.punto(x + i, y + r) & 255).some(Boolean);
+  assert.deepEqual([l, a], [20, 20], 'tutti i ritratti alla stessa grandezza');
+  assert.ok([0, 1, 2, 3, 4].some(riga), 'troppo vuoto sopra la testa');
+});

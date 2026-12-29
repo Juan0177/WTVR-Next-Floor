@@ -1,7 +1,7 @@
 /* CONTROLLER: giocare con un gamepad. Legge i tasti a ogni fotogramma e li passa a ciò che è aperto: una pagina, il borgo, una scena, lo scontro, la parata.
    Le pagine non devono sapere che esiste: il cursore si sposta tra i riquadri da toccare che ognuna disegna già (tocchi).
    Tasti: quale pulsante fa che cosa, senza toccare la pagina. Controller: che cosa succede. Cursore: ciò che si vede. */
-const DURANTE_LA_RUN = ['schieramento', 'buff', 'percorso', 'riposo', 'potenzia', 'bivio', 'camerino', 'buffPresi', 'riepilogo', 'desiderio', 'lato', 'dimentica', 'dimenticaChi', 'riporta'];
+const DURANTE_LA_RUN = ['schieramento', 'buff', 'percorso', 'riposo', 'potenzia', 'bivio', 'camerino', 'buffPresi', 'riepilogo', 'resoconto', 'desiderio', 'lato', 'dimentica', 'dimenticaChi', 'riporta'];
 const LATI = { su: [0, -1], giu: [0, 1], sinistra: [-1, 0], destra: [1, 0] };
 
 const Tasti = {
