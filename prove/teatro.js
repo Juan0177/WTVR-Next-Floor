@@ -585,3 +585,29 @@ test('nemici, azioni, buff, nodi, effetti, pezzi unici e regione hanno i testi i
     assert.ok(T.regioni.teatro.testo && T.stati.cerone && T.stati.posa && T.stati.ferita && T.stati.dirige && T.effettiGear.moltConto);
   }
 });
+
+// --- Le carte coperte nella versione grafica ---
+const { Partita } = require('./schermata');
+const p0 = () => ({ squadra: Partita.prototype.squadraNuova.call({ progressi: R.nuoviProgressi() }) });
+function alTavolo() {
+  const { s } = alleCarte(), detto = [];
+  turnoDi(s, 'lui'); s.punti = 0;
+  const p = Object.assign(Object.create(Partita.prototype), { stato: s, lingua: 'it', squadra: p0().squadra, vistoMazzo: s.carte.mazzo, anteprima: null, pannello: { disegna() {} },
+    incassa: ev => ev, dico(f) { detto.push(f()); }, nome: id => id, nomeMossa: id => id, toccaSkill(id) { this.scelta = id; } });
+  Object.defineProperty(p, 'mioTurno', { value: true });
+  return { s, p, detto };
+}
+test('carte coperte nella grafica: si tocca il posto e non la mossa, e passarci sopra non dice che carta è', () => {
+  const cara = DATI.personaggi.lui.skill.find(id => DATI.skill[id].costo > 0), { s, p, detto } = alTavolo();
+  const posto = doveSta(s, cara), giusto = doveSta(s, 'fendente');
+  p.guardaSkill(cara); assert.equal(p.anteprima, null);
+  assert.deepEqual(DATI.personaggi.lui.skill.map((_, i) => p.copertaIn(i)), DATI.personaggi.lui.skill.map(() => true));
+  p.toccaPosto(posto, cara);
+  assert.deepEqual([p.scelta, p.copertaIn(posto), p.copertaIn(giusto)], [undefined, false, true]);
+  assert.match(detto.at(-1), new RegExp(cara));
+  p.toccaPosto(posto, cara); assert.equal(p.scelta, undefined, 'già scoperta: non succede niente');
+  p.toccaPosto(giusto, 'fendente');
+  assert.equal(p.scelta, 'fendente');
+  p.guardaSkill('fendente'); assert.equal(p.anteprima, 'fendente');
+  p.vistoMazzo = null; assert.equal(p.copertaIn(posto), false, 'prima che si girino si vedono');
+});

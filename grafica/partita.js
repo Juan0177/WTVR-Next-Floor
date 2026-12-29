@@ -168,6 +168,8 @@ class Partita {
     this.giro++;                              // chi aspettava nello scontro di prima si ferma
     this.pannello.interrompiTurni();
     this.stanza.parata.chiudi();
+    this.stanza.carte.chiudi();
+    this.vistoMazzo = null;
     this.stanza.qte.togli();
     this.stanza.regia.togli();
     this.scelta = this.anteprima = this.diTurno = null;
@@ -273,11 +275,14 @@ class Partita {
     if (pena.length) return new Map([...R.previstoAlleati(this.stato, mossa).map(x => [x.id, { mirabile: mossaDi(mossa).bersaglio === 'alleato', testo: '' }]), ...pena.map(x => [x.id, { mirabile: false, male: true, testo: this.t('ui.pena', x), breve: `−${x.danno}` }])]);
     const mirabile = mossaDi(mossa).bersaglio === 'alleato', validi = R.bersagliValidi(this.stato, mossa), schegge = [...R.rimbalzo(this.stato, mossa, validi), ...R.riverberoPrevisto(this.stato, mossa, validi)], paga = R.costoVita(this.stato, mossa);
     if (schegge.length) return new Map(schegge.map(x => [x.id, { mirabile: false, male: true, testo: this.t('ui.schegge', x) }]));   // il vetro le rimanda a chi colpisce, uno scudo di luce a tutti
-    const contro = R.controPrevisto(this.stato, mossa, validi);   // chi è in posa risponde a chi lo colpisce
-    if (contro.length) return new Map(contro.map(x => [x.id, { mirabile: false, male: true, testo: this.t('ui.controPrevisto', x), breve: `−${x.danno}` }]));
+    const contro = R.controPrevisto(this.stato, mossa, validi), torna = R.ritornoPrevisto(this.stato, mossa, validi);   // chi è in posa risponde a chi lo colpisce; una mossa troppo forte torna in parte indietro
+    if (contro.length + torna.length) {                // tutte e due insieme: un numero solo, quanto si rischia in tutto
+      const tutto = new Map([...torna.map(x => [x.id, { ...x, voce: 'ui.ritorno' }]), ...contro.map(x => [x.id, { ...x, danno: x.danno + (torna.find(y => y.id === x.id)?.danno || 0), voce: 'ui.controPrevisto' }])]);
+      return new Map([...tutto].map(([id, x]) => [id, { mirabile: false, male: true, testo: this.t(x.voce, x), breve: `−${x.danno}` }]));
+    }
     return new Map([...(paga ? [[this.stato.attore, { mirabile: false, male: true, testo: this.t('ui.schegge', { danno: paga }) }]] : []), ...R.previstoAlleati(this.stato, mossa).map(x => [x.id, { mirabile,
-      testo: x.percento ? this.t('ui.benedice', x) : x.cura || x.scudo ? this.t(!x.scudo ? 'ui.soloCura' : x.cura ? 'ui.curaScudo' : 'ui.soloScudo', x) : '',
-      breve: x.percento ? `+${x.percento}%` : x.cura && x.scudo ? `+${x.cura} +${x.scudo}` : '' }])]);   // per le schede strette: il testo intero è sopra al personaggio
+      testo: x.percento ? this.t('ui.benedice', x) : this.nascosta ? '' : x.cura || x.scudo ? this.t(!x.scudo ? 'ui.soloCura' : x.cura ? 'ui.curaScudo' : 'ui.soloScudo', x) : '',
+      breve: x.percento ? `+${x.percento}%` : this.nascosta ? '' : x.cura && x.scudo ? `+${x.cura} +${x.scudo}` : '' }])]);   // per le schede strette: il testo intero è sopra al personaggio
   }
 
   // Le leggi che la mossa infrange su quel bersaglio, e che cosa toccherebbe a chi la fa
@@ -299,9 +304,32 @@ class Partita {
     return false;
   }
 
+  // --- Carte coperte ---
+  get mazzo() { return (this.stato?.fase === 'azione' && this.stato.carte?.mazzo) || null; }
+  get mescolate() { return !!this.mazzo && this.vistoMazzo === this.mazzo; }   // si sono già viste girare
+  copertaIn(posto) { return this.mescolate && !this.mazzo.aperte.includes(posto); }
+  // Una carta coperta si gira; se quella mossa si può usare è la scelta di questo turno
+  toccaPosto(posto, id) {
+    if (!this.mioTurno || !R.coperte(this.stato)) return this.toccaSkill(id);
+    const ev = this.incassa(R.giraCarta(this.stato, posto));
+    if (!ev) return Effetti.fai('no', { storto: 0 });
+    const [{ skill, buona }] = ev;
+    if (buona) return this.toccaSkill(skill);
+    Effetti.fai('no', { storto: 0 });
+    this.dico(() => this.t('ui.cartaCara', { mossa: this.nomeMossa(skill) }));
+  }
+  async mescola() {
+    const { giro, mazzo } = this;
+    this.dico(() => this.t('ui.mescola'));
+    await this.stanza.carte.gioca(mazzo, this);
+    if (giro !== this.giro) return true;
+    this.vistoMazzo = mazzo;
+    this.pannello.disegna();
+  }
+
   invita() {
     const id = this.stato.attore;
-    this.dico(() => this.t('ui.scegliMossa', { chi: this.nome(id) }));
+    this.dico(() => this.t(R.coperte(this.stato) ? 'ui.scegliCarta' : 'ui.scegliMossa', { chi: this.nome(id) }));
   }
   toccaSkill(id) {
     if (!this.mioTurno) return;
@@ -318,6 +346,7 @@ class Partita {
     this.dico(() => this.t(invito, { mossa: this.nomeMossa(id), chi: this.nome(chi) }) + '\n' + this.testoMossa(id));
   }
   guardaSkill(id) {
+    if (this.mazzo && id !== this.mazzo.scelta) id = null;   // passarci sopra non dice che carta è
     if (this.anteprima === id) return;
     this.anteprima = id;
     this.pannello.disegna();
@@ -422,6 +451,9 @@ class Partita {
     this.scelta = null;
     this.allinea();
     while (['avanza', 'azione', 'parata'].includes(stato.fase)) {
+      if (this.mazzo && !this.mescolate) {    // anche quando si riprende una partita salvata a metà. Chi ne ha già girata una le ritrova com'erano
+        if (this.mazzo.aperte.length) this.vistoMazzo = this.mazzo; else if (await this.mescola()) return;
+      }
       if (stato.fase === 'parata') {
         if (await this.para()) return;
         this.allinea();
@@ -437,6 +469,11 @@ class Partita {
         await stanza.pausa(D.tempi.autoPausa);
         if (giro !== this.giro) return;
         if (!this.auto) continue;             // può essere stato spento durante la pausa
+        if (!u && R.coperte(stato)) {
+          const [{ skill }] = this.incassa(R.giraCarta(stato, R.cartaAutomatica(stato)));
+          this.dico(() => this.nomeMossa(skill));
+          continue;
+        }
         const c = u || R.sceltaAutomatica(stato);
         this.occupato = false;
         return this.riproduci(this.incassa(u ? R.lanciaUlti(stato, c.ulti, c.bersaglio) : R.esegui(stato, c.skill, c.bersaglio)));
@@ -465,6 +502,7 @@ class Partita {
   allinea(muto) {
     for (const u of [...this.stato.eroi, ...this.stato.nemici]) this.vista.set(u.id, { ...u });
     this.punti = this.stato.punti; this.energia = this.stato.energia; this.intesa = this.stato.intesa; this.favore = this.stato.favore; this.leggi = this.stato.leggi && { ...this.stato.leggi, prossime: R.leggiProssime(this.stato) };
+    this.nascosta = !!this.stato.carte;       // la vita del party, finché le carte sono coperte
     // Mentre si anima un'azione le regole sono già oltre: la barra dei turni resta quella di prima
     const { fase } = this.stato;
     this.turni = fase === 'azione' || fase === 'avanza' || fase === 'parata' ? R.barraTurni(this.stato) : [];
@@ -651,6 +689,26 @@ class Partita {
     this.pannello.disegna();
     return this.stanza.pausa(D.tempi.stato);
   }
+  // L'Impresario restituisce una parte del colpo: un taglio rosso da lui a chi lo ha dato
+  async ev_restituito(ev) {
+    const n = this.attore(ev.id);
+    this.dico(() => this.t('ui.restituito', { chi: this.nome(ev.id) }));
+    await this.stanza.rientrano();
+    this.stanza.luci.lampo(n.x, n.petto.y, ASPETTO.luci.colpoForte, 'rossa', 500);
+    this.stanza.effetto('fischio', n.x, n.petto.y);
+    await this.stanza.pausa(D.tempi.stato);
+    for (const id of ev.chi) { const b = this.attore(id); this.stanza.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpoForte, 'rossa', 500); fendi(this.stanza.regia, b, C.rosso, { r: 34, spesso: 12 }); }
+    this.stanza.scossa(5);
+  }
+  ev_carte(ev) {
+    const n = this.attore(ev.id);
+    this.nascosta = true;
+    this.dico(() => this.t('ui.carte', { chi: this.nome(ev.id), turni: ev.turni }));
+    this.stanza.luci.lampo(n.x, n.petto.y, ASPETTO.luci.ulti, 'rossa', 900);
+    this.stanza.effetto('fischio', n.x, n.petto.y);
+    return this.stanza.pausa(D.tempi.azione * 2.5);
+  }
+  ev_carteFinite() { this.nascosta = false; this.dico(() => this.t('ui.carteFinite')); return this.stanza.pausa(D.tempi.azione * 1.5); }
   ev_riverbero(ev) {
     this.dico(() => this.t('ui.tornaLuce', { chi: this.elenco(ev.bersagli) }));
     for (const id of ev.bersagli) { const b = this.attore(id); this.stanza.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpoForte, 'calda', 500); this.stanza.effetto('scudoRotto', b.x, b.petto.y); }

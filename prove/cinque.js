@@ -87,7 +87,7 @@ test('con ogni squadra da cinque: l\'Auto non sbaglia mosse e ogni colpo nemico 
       if (s.fase === 'parata') { R.risolviParata(s, R.parataAutomatica(s).esito); continue; }
       const u = R.ultiAutomatica(s);
       if (u) { assert.ok(R.lanciaUlti(s, u.ulti, u.bersaglio)); continue; }
-      if (s.fase === 'azione') { const m = R.sceltaAutomatica(s); assert.ok(R.esegui(s, m.skill, m.bersaglio), m.skill); continue; }
+      if (s.fase === 'azione') { if (R.coperte(s)) R.giraCarta(s, R.cartaAutomatica(s)); const m = R.sceltaAutomatica(s); assert.ok(R.esegui(s, m.skill, m.bersaglio), m.skill); continue; }
       const previste = R.previsioni(s), ev = R.avanza(s), azione = ev.find(e => e.tipo === 'azioneNemico');
       if (s.fase === 'parata' || !azione?.bersagli.length) continue;
       const dopo = ev.slice(ev.indexOf(azione));
