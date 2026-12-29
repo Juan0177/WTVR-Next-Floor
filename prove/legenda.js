@@ -13,7 +13,7 @@ const tutti = [...Object.entries(ASPETTO.stati).flatMap(([gruppo, voci]) => Obje
 function legenda(lingua, largo, alto, vista = [], nomi = NOMI) {
   const pezzi = [], schede = [], niente = () => {}, zona = () => ({ input: { enabled: true }, x: 0, y: 0, setPosition(x, y) { Object.assign(this, { x, y }); return this; }, setSize(l, a) { Object.assign(this, { l, a }); return this; } });
   const F = ASPETTO.formati[alto > largo ? 'verticale' : 'orizzontale'].disponi(largo, alto);
-  const partita = { lingua, progressi, stato, vista: new Map(vista.map((u, i) => [i, u])), t: (k, v) => traduci(lingua, k, { ...nomi, ...v }) };
+  const partita = { lingua, progressi, stato, vista: new Map(vista.map((u, i) => [i, u])), nomeEroe: id => nomi[id], t: (k, v) => traduci(lingua, k, { ...nomi, ...v }) };
   const L = Object.assign(Object.create(Legenda.prototype), { scena: { formato: F }, pagina: 0, voluta: true, tasto: zona(), foglio: zona(), F, pezziSegnati: pezzi, schede, fondo: { setVisible: niente, fillStyle: niente, fillRect: niente }, pezzi: { setVisible: niente },
     pulisci() { pezzi.length = schede.length = 0; }, scheda(x, y, l, a) { schede.push({ x, y, l, a }); }, larga: t => [...t].reduce((k, c) => k + (avanza.get(c.charCodeAt(0)) || 0), 0),
     testo(x, y, t) { if (t) pezzi.push({ x, y, l: this.larga(t), a: 11, t }); }, icona(x, y, t) { pezzi.push({ x, y, l: 13, a: 13, t }); } });
@@ -40,6 +40,7 @@ test('ogni nemico e ogni eroe trovano le loro icone', () => {
   for (const [id, n] of Stati.eroe(eroePieno, true, feriti)) { assert.ok(ASPETTO.stati.eroi[id], id); assert.ok(n > 0); }
   assert.deepEqual(Stati.nemico({ tipo: 'scheletro' }, new Map()), []);
   assert.deepEqual(Stati.eroe({}, false, feriti), []);
+  assert.deepEqual(['lui', 'lei', 'chierica'].map(id => Stati.eroe({ id, pv: 1 }, false, feriti, 40)), [[['spinta', 40]], [['spinta', 40]], []], 'le ferite caricano Promessa solo per John e Jane');
 });
 for (const [largo, alto] of [[640, 360], [851, 424], [1440, 760], [360, 640], [360, 653], [412, 915]]) for (const lingua of Object.keys(TESTI)) test(`legenda ${largo}x${alto} ${lingua}: niente esce, e nessuno stato si perde tra le pagine`, () => {
   const L = legenda(lingua, largo, alto, [...nemici.map(tipo => ({ tipo, lato: 'nemici', pv: 1, ...carico })), ...eroi.map(tipo => ({ tipo, lato: 'eroi', pv: 1, ...eroePieno }))]), viste = [];

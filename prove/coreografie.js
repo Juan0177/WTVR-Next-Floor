@@ -43,7 +43,7 @@ function stanza({ fermi = false, nemici = 3, formato = ASPETTO.formati.orizzonta
   };
   return { S, eroi, contro, gioca };
 }
-const bersagliDi = (id, eroi, contro) => ({ nemico: contro.slice(0, 1), tutti: contro, party: Object.values(eroi), coppia: [eroi.lui, eroi.lei], se: [eroi[DATI.ulti[id].di]] })[DATI.ulti[id].bersaglio];
+const bersagliDi = (id, eroi, contro) => ({ nemico: contro.slice(0, 1), tutti: contro, party: Object.values(eroi), coppia: [eroi.lui, eroi.lei], guida: [eroi.lui], se: [eroi[DATI.ulti[id].di]] })[DATI.ulti[id].bersaglio];
 const tavola = (id, { S, eroi, contro }) => { const { di, con } = DATI.ulti[id], tutti = di ? [di, con].filter(Boolean).map(x => eroi[x]) : [eroi.lui, eroi.lei], bersagli = bersagliDi(id, eroi, contro); return { G: S.regia, S, chi: tutti[0], tutti, b: bersagli[0], bersagli, m: { luce: 'calda', ...ASPETTO.mosse[id] } }; };
 
 test('ogni ulti ha una scena sua, e chi la lancia ha i suoi colori nella presentazione', () => {
