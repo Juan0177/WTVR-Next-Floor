@@ -12,8 +12,10 @@ TESTI.en.grafica = {
   },
   // La scheda di un personaggio
   scheda: { statistiche: 'Stats', gear: 'Gear', abilita: 'Abilities', daDove: 'in green: gear, skill tree, temper', vita: 'Health', attacco: 'Attack', velocita: 'Speed', critico: 'Crit rate', dannoCritico: 'Crit dmg', effetto: 'Crit effect',
-            cambia: 'Change ({altri} more)', chiudi: 'Close', scegli: '{slot}: choose what to wear.', base: 'Basic attack, points +{guadagno}', skill: 'Skill, points −{costo}', ulti: 'Ultimate, {energia} energy', insieme: 'Ultimate together, {energia} energy', tratto: 'Hidden trait',
-            daMettere: 'Replaces the {base}. Put it on under Characters.' },
+            cambia: 'Change ({altri} more)', chiudi: 'Close', scegli: '{slot}: choose what to wear.', base: 'Basic attack, points +{guadagno}', skill: 'Skill, points −{costo}', ulti: 'Ultimate, {energia} energy', insieme: 'Ultimate together, {energia} energy', tratto: 'Hidden trait' },
+  // Il negozio
+  bottega: { arma: 'Weapons', armatura: 'Armor', livello: 'Lv. {livello}/{massimo}', massimo: 'Max', sale: 'Level {livello} → {nuovo}', nuovo: 'New', sconto: 'Discount: {percento}%', conLivello: 'With level {livello}:', alPosto: 'Instead of: {pezzo}', indossa: 'Equip',
+             unici: 'Unique boss pieces', uniciDa: 'Not for sale. Still held by: {capi}.', uniciTutti: 'You have found them all.' },
   squadra: { chi: 'Who comes with you? {posti} companions at most.', porta: 'Bring {chi}', lascia: 'Leave {chi} home', piena: 'No room left: leave someone else home first.', gioca: 'Play as {chi}', entra: 'Enter as {chi}' },
   entraTorre: 'Go in, floor {piano}',
   // Davanti alla torre. regole: una riga per zona, il resto si apre toccandola; chi non c'è ha già un testo corto in "regioni"
@@ -431,8 +433,9 @@ TESTI.it.grafica = {
   },
   // La scheda di un personaggio
   scheda: { statistiche: 'Statistiche', gear: 'Gear', abilita: 'Abilità', daDove: 'in verde: gear, skill tree, tempra', vita: 'Vita', attacco: 'Attacco', velocita: 'Velocità', critico: 'Critico', dannoCritico: 'Danno crit', effetto: 'Effetto crit',
-            cambia: 'Cambia (altri: {altri})', chiudi: 'Chiudi', scegli: '{slot}: scegli cosa indossare.', base: 'Attacco base, punti +{guadagno}', skill: 'Abilità, punti −{costo}', ulti: 'Ulti, {energia} energia', insieme: 'Ulti insieme, {energia} energia', tratto: 'Tratto nascosto',
-            daMettere: 'Prende il posto di: {base}. Si mette in Personaggi.' },
+            cambia: 'Cambia (altri: {altri})', chiudi: 'Chiudi', scegli: '{slot}: scegli cosa indossare.', base: 'Attacco base, punti +{guadagno}', skill: 'Abilità, punti −{costo}', ulti: 'Ulti, {energia} energia', insieme: 'Ulti insieme, {energia} energia', tratto: 'Tratto nascosto' },
+  bottega: { arma: 'Armi', armatura: 'Armature', livello: 'Liv. {livello}/{massimo}', massimo: 'Max', sale: 'Livello {livello} → {nuovo}', nuovo: 'Nuovo', sconto: 'Sconto: {percento}%', conLivello: 'Con il livello {livello}:', alPosto: 'Al posto di: {pezzo}', indossa: 'Indossa',
+             unici: 'Pezzi unici dei boss', uniciDa: 'Non sono in vendita. Ne hanno ancora: {capi}.', uniciTutti: 'Li hai trovati tutti.' },
   squadra: { chi: 'Chi viene con voi? Al massimo {posti} compagni.', porta: 'Porta {chi}', lascia: 'Lascia a casa {chi}', piena: 'Non c\'è più posto: prima lascia a casa qualcun altro.', gioca: 'Gioca con {chi}', entra: 'Entra come {chi}' },
   entraTorre: 'Entra, piano {piano}',
   zona: {
