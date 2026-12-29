@@ -74,12 +74,18 @@ const Glossario = {
     return { percentoLuce: luce, percentoNero: nero, percentoBenedetto: ci.includes('prefica') && !ci.includes('chierica') ? nero : luce, percentoTolta: percento(D.ulti.requiem.nonMorto), percentoFiacca: percento(cordoglio.fiacca),
              turniMorale: morale.turni, percentoLungo: percento(morale.nonMorto), strati: rivali.strati, percentoSangue: percento(parte), turniSangue: dura };
   },
+  // Il favore che cambia da solo e con i colpi forti, la luce che torna dagli scudi, gli animali
+  delleZone() {
+    const percento = x => Math.round(x * 100), { favore } = D.generali, { azioniNemici: A, nemici: N } = D;
+    return { favoreCaduta: -favore.caduta, restaFavore: favore.ovazione.resta, percentoBordata: percento(A.bordata.pubblico), percentoVerdetto: percento(A.verdetto.pubblico), percentoLuceTorna: percento(N.apprendista.riverbero), percentoAstronoma: percento(N.astronoma.riverbero),
+             curaVeglia: D.skill.veglia.strati, percentoCarezza: percento(A.carezza.perfora), percentoBruca: percento(A.bruca.curaSe), puntiGazza: A.luccichio.regala };
+  },
   // Tutti i numeri che una spiegazione può nominare
   valori(p) {
     const T = TESTI[p.lingua], G = D.generali, percento = x => Math.round(x * 100), x = R.inCorso(p.stato) ? p.stato : p.progressi, ulti = D.ulti[x.ulti].torna ?? x.ulti, volte = x.volte || 1;   // volte: un'ombra affrontata più volte insieme ha più vita, e la stessa soglia ne è una parte più piccola
     return { ...G, fuocoDanno: R.fuocoDanno(R.inCorso(p.stato) ? p.stato : { ...R.nuovaRun(0, p.progressi), adatta: null }), fuoco: T.ulti.fuocoIncrociato.nome, ulti: T.ulti[ulti].nome, costoUlti: D.ulti[ulti].energia, quandoUlti: p.t('grafica.promessa.' + (D.ulti[ulti].suoTurno ? 'quando' : 'sempre'), { chi: p.nomeEroe(x.guida) }), guadagno: D.skill.fendente.guadagno,
         moltMarchiato: D.skill.affondo.moltMarchiato, usiAgguato: D.skill.agguato.apposta, percentoIntesa: percento(G.intesaDanno), percentoUlti: percento(G.intesaUlti), percentoCritico: percento(G.critProbabilita), percentoCalore: percento(G.caloreDanno), raffredda: D.skill.frecciaGelida.raffredda,
-        ...this.delTribunale(p), ...this.delPozzo(), ...this.dellaPrefica(p), ...this.dellaSquadra(p),
+        ...this.delTribunale(p), ...this.delPozzo(), ...this.dellaPrefica(p), ...this.dellaSquadra(p), ...this.delleZone(),
         percentoTenacia: percento(1 - G.tenacia.resta), percentoMorale: percento(G.morale.danno), massimoCerone: G.cerone.massimo, percentoCerone: percento(G.cerone.parte), curaCerone: G.cerone.cura, percentoContro: percento(G.contrattacco.blocco), ...this.braci(p), ...this.parata(p), massimoFavore: G.favore.massimo, percentoFavore: percento(G.favore.danno), percentoFavoreNemici: percento(G.favore.nemici), puntiOvazione: G.favore.ovazione.punti, energiaOvazione: G.favore.ovazione.energia, turniSfida: D.azioniNemici.sfida.turni, percentoVetro: percento(G.corazza.subiti), percentoSchegge: percento(G.corazza.rimbalzo), moltEsposto: G.corazza.esposto, percentoSotto: percento(G.rinascita.sotto / volte), percentoFino: percento(G.rinascita.a / volte), percentoMaledetto: R.valoriTratto('pattoSangue').difesa, percentoSchiena: percento(1 - D.ulti.schiena.parte), turniMaledetto: D.tratti.pattoSangue.turni };
   },
   // Che cosa passare a segna per il testo di una mossa o di un buff. La ulti nominata da una skill di solito è quella di un altro, tranne per chi con le skill carica la sua
@@ -115,7 +121,7 @@ const Glossario = {
     if (chiLegge) return { nome: T.grafica.glossario[id].nome, testo: this.diChi(chiLegge).map(u => this.comeSiCarica(id, u, p)).join('\n') + (id === 'energia' ? ' ' + p.t('grafica.glossario.energia.resta') : '') };
     if (!mossa) {
       const adesso = id === 'leggi' && p.leggi ? [['leggeAdesso', p.leggi.attive], ['leggeDopo', p.leggi.prossime]].map(([k, l]) => `${p.t('ui.' + k)}: ${l.map(x => `${p.t(`leggi.${x}.nome`)} (${this.minuscola(p.t(`leggi.${x}.testo`))})`).join(', ') || p.t('ui.nessunaLegge')}\n`).join('') : '';   // davanti alla targa, prima quelle in vigore
-      return { nome: T.grafica.glossario[id].nome, testo: adesso + ['testo', ...(T.grafica.glossario[id].conPrefica && p.progressi.reclute.includes('prefica') ? ['conPrefica'] : [])].map(k => p.t(`grafica.glossario.${id}.${k}`, this.valori(p))).join(' ') };   // conPrefica: quello che si legge solo da quando lei c'è
+      return { nome: T.grafica.glossario[id].nome, testo: adesso + ['testo', ...(T.grafica.glossario[id].conPrefica && p.progressi.reclute.includes('prefica') ? ['conPrefica'] : []), ...(T.grafica.glossario[id].conCasa && R.regioneAperta(p.progressi, 'casa') ? ['conCasa'] : [])].map(k => p.t(`grafica.glossario.${id}.${k}`, this.valori(p))).join(' ') };   // conPrefica: quello che si legge solo da quando lei c'è. conCasa: da quando si può entrare in Casa
     }
     const chi = D.ulti[mossa]?.di ?? Object.keys(D.personaggi).find(e => D.personaggi[e].skill.includes(mossa) || D.personaggi[e].passiva === mossa);
     const nome = T[gruppo][mossa].nome, corrente = R.inCorso(p.stato) ? p.stato : null;
