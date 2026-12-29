@@ -339,6 +339,7 @@ const Controller = {
     if (zona && s.luogo === 'albero') { this.fuoco = null; return s.zooma(azione === 'auto' ? ASPETTO.albero.zoom.passo : 1 / ASPETTO.albero.zoom.passo); }
     if (azione === 'ulti' && s.luogo === 'negozio') return Effetti.tocco(() => s.indossaPezzo(s.pezzo));
     if (zona && s.passaParte) { this.fuoco = null; return s.passaParte(azione === 'auto' ? 1 : -1); }
+    if (zona && s.luogo === 'tomba') return Effetti.tocco(() => s.cambiaVolte(azione === 'auto' ? 1 : -1));   // quante volte insieme
     if (zona) return s.tastoTorre({ key: zona });   // vale solo davanti alla torre
     if (passo && s.cambiaTab) { this.fuoco = null; s.cambiaTab(passo); }
   },

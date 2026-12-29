@@ -56,6 +56,11 @@ TESTI.en.grafica = {
     tempo: 'Damage over time', riflesso: 'Blow sent back', parata: 'Parry',
   },
   soloSe: '{mossa}: choose it again to use it on {chi}.', ultiPropria: '{mossa}: choose it again to use it.', riflette: 'Gets back {danno}', annoia: '{favore} favor', vietata: 'Forbidden',
+  // Un'ombra del cimitero affrontata più volte insieme
+  volte: {
+    una: '1 time', tante: '{volte} times', breve: 'Shade x{volte}', avviso: 'Each health bar has {volte} times the health. If you fall, you bring nothing home.',
+    essenza: 'If you win: {essenza} essence in all.', essenzaPrima: 'If you win: {essenza} essence in all, first win included.', lacrime: 'And {lacrime} tears for the witch, to wake the traits of {chi}.', uscita: 'It leaves {lacrime} tears too: the witch can use them for {chi}.',
+  },
   buffPresi: 'Your buffs', continua: 'Back to the fight',
   buff: { raro: 'Rare', gilda: 'Elements', aiuta: 'Helps', combina: 'Combines with', nonCombina: 'No combo yet', altri: '+{numero}', presi: 'Your buffs ({numero})', scegli: 'Back to the choice' },
   combinazioni: {
@@ -569,6 +574,10 @@ TESTI.it.grafica = {
     tempo: 'Danni nel tempo', riflesso: 'Colpo rimandato', parata: 'Parata',
   },
   soloSe: '{mossa}: sceglila di nuovo per usarla su {chi}.', ultiPropria: '{mossa}: sceglila di nuovo per usarla.', riflette: 'Gliene tornano {danno}', annoia: '{favore} favore', vietata: 'Vietata',
+  volte: {
+    una: '1 volta', tante: '{volte} volte', breve: 'Ombra x{volte}', avviso: 'Ogni barra ha {volte} volte la vita. Se cadete, non portate a casa niente.',
+    essenza: 'Se vincete: {essenza} essenza in tutto.', essenzaPrima: 'Se vincete: {essenza} essenza in tutto, compresa la prima vittoria.', lacrime: 'E {lacrime} lacrime per la strega, che sveglia i tratti di {chi}.', uscita: 'Lascia anche {lacrime} lacrime: la strega può usarle per {chi}.',
+  },
   buffPresi: 'I tuoi buff', continua: 'Torna allo scontro',
   buff: { raro: 'Raro', gilda: 'Elementi', aiuta: 'Aiuta', combina: 'Si combina con', nonCombina: 'Ancora nessuna combo', altri: '+{numero}', presi: 'I tuoi buff ({numero})', scegli: 'Torna alla scelta' },
   combinazioni: {
