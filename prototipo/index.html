@@ -112,8 +112,9 @@ const DATI = {
     // Torna su per tutti appena qualcuno viene rialzato. Restano interi braci, fuoco e i danni puri
     morale: { danno: 0.3, turni: 3, massimo: 3 },
     // Chi è in posa contrattacca la prima mossa che gli fa danno, con "molt" x attacco (o con "contro" del nemico). Chi l'ha usata si difende con la barra della parata:
-    // sul verde niente, sul giallo "blocco" del colpo, che non fa mai cadere, sul rosso tutto. Al nemico non torna niente
-    contrattacco: { molt: 2, blocco: 0.25 },
+    // sul verde niente, sul giallo "blocco" del colpo, che non fa mai cadere, sul rosso tutto. Al nemico non torna niente.
+    // barra: ciò che cambia rispetto a quella con cui para l'Assassino: il segno è più veloce e il giallo più stretto
+    contrattacco: { molt: 2, blocco: 0.25, barra: { velocita: [1.1, 1.6], bordo: 0.08, auto: { perfetta: 0.1, blocco: 0.36 } } },
     // ovazione: al massimo il party riceve punti ed energia, poi il favore torna a "resta"
     favore: { massimo: 3, danno: 0.06, nemici: 0.08, combo: 1, uccisione: 1, ulti: 2, ultiPropria: 1, ripete: -1, acclama: -1, caduta: -2,
               ovazione: { punti: 1, energia: 20, resta: 1 } },
@@ -323,7 +324,7 @@ const DATI = {
                  schema: ['inPosa', 'attacco'] },
     suggeritore: { vita: 160000, attacco: 1500, velocita: 118, difesa: 0.4, mira: 'caso', colore: '#6a5a3a', barre: 2,
                  schema: ['mazzata', 'riflettore', 'saccoSabbia'], atti: [['mazzata', 'riflettore', 'saccoSabbia'], ['inPosa', 'mazzata', 'riflettore', 'saccoSabbia']], capo: true },
-    impresario: { vita: 92000, attacco: 1390, velocita: 117, difesa: 0.4, resiste: { ritardo: 1 }, mira: 'caso', colore: '#a8332f', barre: 3, rubaTurni: true,
+    impresario: { vita: 92000, attacco: 1390, velocita: 117, difesa: 0.4, resiste: { ritardo: 1 }, mira: 'caso', colore: '#a8332f', barre: 3, rubaTurni: true, tettoColpo: 0.25,
                  schema: ['posaTrucco', 'ritocco', 'colpoTruccato'], capo: true,
                  atti: [['posaTrucco', 'ritocco', 'colpoTruccato'], ['posaTrucco', 'riflettore', 'saccoSabbia', 'colpoTruccato'], ['posaTrucco', 'ritocco', 'scenaMadre']] },
 
@@ -1168,7 +1169,7 @@ const DATI = {
       orologiaio:  { vita: 3.57, danno: 0.512, nodi: { vita: 1.438, danno: 2.188 }, tratti: { vita: 0.2, danno: 0.3 } },
       astronoma:   { vita: 1.52, danno: 0.174, nodi: { vita: 1.563, danno: 2.563 }, tratti: { vita: 0.45, danno: 0.6 } },
       suggeritore: { vita: 3.4, danno: 0.59, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.15, danno: 0.35 } },
-      impresario:  { vita: 6.06, danno: 0.377, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.55 } },
+      impresario:  { vita: 4.5, danno: 0.31, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.55 } },
       avvocato:    { vita: 2.88, danno: 0.37, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.15, danno: 0.35 } },
       giudice:     { vita: 4.8, danno: 0.32, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.55 } },
     },
@@ -2152,7 +2153,7 @@ const TESTI = {
       cauzione: { nome: 'Bail', testo: 'Maximum skill points −{punti}.' },
       senzaAppello: { nome: 'No Appeal', testo: 'No rest before the boss.' },
     },
-    stati: { reati: 'Offenses {reati}', assolto: 'Acquitted', sconforto: 'Low morale {turni}', protetto: 'Protected', certo: 'Sure crit', cerone: 'Greasepaint {cerone}', posa: 'Posing', dirige: 'Runs the show', ferita: 'Bleeding {ferita}', filo: 'Edge {filo}', cupola: 'Shield {scudo}', rinasce: 'Heals under {percento}%', barra: 'Health bar {barra}/{barre}', aTerra: 'Down', nonSiRialza: 'Cannot revive', nonSiRialzaBreve: 'Out', rialzato: 'Revive used', guardia: 'Guard', copertura: 'Cover', benedetto: 'Blessed', provoca: 'Taunting', vetro: 'Glass {lastre}', esposto: 'Exposed', maledetto: 'Cursed {turni}', granito: 'Granite', agguato: 'Ambush', raffica: 'My Turn', fuoriTurno: 'Out of Turn', schiena: 'Back to Back', ancora: 'Acts again', rischio: 'May fall!', marchiato: 'Marked', sbilanciato: 'Staggered', fuoco: 'Burning {turni}', braci: 'Embers {braci}', calore: 'Heat {livello}', incandescente: 'White-hot', carico: 'Charged', fase2: 'Phase 2', tu: 'You', sfidato: 'Challenged',
+    stati: { reati: 'Offenses {reati}', assolto: 'Acquitted', sconforto: 'Low morale {turni}', protetto: 'Protected', certo: 'Sure crit', cerone: 'Greasepaint {cerone}', posa: 'Posing', dirige: 'Runs the show', duro: 'At most {percento}% per hit', ferita: 'Bleeding {ferita}', filo: 'Edge {filo}', cupola: 'Shield {scudo}', rinasce: 'Heals under {percento}%', barra: 'Health bar {barra}/{barre}', aTerra: 'Down', nonSiRialza: 'Cannot revive', nonSiRialzaBreve: 'Out', rialzato: 'Revive used', guardia: 'Guard', copertura: 'Cover', benedetto: 'Blessed', provoca: 'Taunting', vetro: 'Glass {lastre}', esposto: 'Exposed', maledetto: 'Cursed {turni}', granito: 'Granite', agguato: 'Ambush', raffica: 'My Turn', fuoriTurno: 'Out of Turn', schiena: 'Back to Back', ancora: 'Acts again', rischio: 'May fall!', marchiato: 'Marked', sbilanciato: 'Staggered', fuoco: 'Burning {turni}', braci: 'Embers {braci}', calore: 'Heat {livello}', incandescente: 'White-hot', carico: 'Charged', fase2: 'Phase 2', tu: 'You', sfidato: 'Challenged',
              riduzione: 'Damage taken x{molt}', difesa: 'Defense {percento}%', resisteFuoco: 'Fire -{percento}%', temeFuoco: 'Fire +{percento}%', tenace: 'Delays -{percento}%' },
     ui: {
       titolo: 'Combat prototype', gioco: 'Next Floor',
@@ -2844,7 +2845,7 @@ const TESTI = {
       cauzione: { nome: 'Cauzione', testo: 'Punti abilità massimi −{punti}.' },
       senzaAppello: { nome: 'Senza appello', testo: 'Niente riposo prima del boss.' },
     },
-    stati: { reati: 'Reati {reati}', assolto: 'Assolto', sconforto: 'Morale basso {turni}', protetto: 'Protetto', certo: 'Critico sicuro', cerone: 'Cerone {cerone}', posa: 'In posa', dirige: 'Dirige lui', ferita: 'Sanguina {ferita}', filo: 'Filo {filo}', cupola: 'Scudo {scudo}', rinasce: 'Si cura sotto il {percento}%', barra: 'Barra di vita {barra}/{barre}', aTerra: 'A terra', nonSiRialza: 'Non si rialza', nonSiRialzaBreve: 'Fuori', rialzato: 'Rialzo usato', guardia: 'Guardia', copertura: 'Copertura', benedetto: 'Benedizione', provoca: 'Provoca', vetro: 'Vetro {lastre}', esposto: 'Esposto', maledetto: 'Maledetto {turni}', granito: 'Granito', agguato: 'Agguato', raffica: 'Tocca a me', fuoriTurno: 'Fuori turno', schiena: 'Schiena', ancora: 'Agisce ancora', rischio: 'Può cadere!', marchiato: 'Marchiato', sbilanciato: 'Sbilanciato', fuoco: 'In fiamme {turni}', braci: 'Braci {braci}', calore: 'Calore {livello}', incandescente: 'Incandescente', carico: 'Carico', fase2: 'Fase 2', tu: 'Tu', sfidato: 'In sfida',
+    stati: { reati: 'Reati {reati}', assolto: 'Assolto', sconforto: 'Morale basso {turni}', protetto: 'Protetto', certo: 'Critico sicuro', cerone: 'Cerone {cerone}', posa: 'In posa', dirige: 'Dirige lui', duro: 'Al massimo {percento}% a colpo', ferita: 'Sanguina {ferita}', filo: 'Filo {filo}', cupola: 'Scudo {scudo}', rinasce: 'Si cura sotto il {percento}%', barra: 'Barra di vita {barra}/{barre}', aTerra: 'A terra', nonSiRialza: 'Non si rialza', nonSiRialzaBreve: 'Fuori', rialzato: 'Rialzo usato', guardia: 'Guardia', copertura: 'Copertura', benedetto: 'Benedizione', provoca: 'Provoca', vetro: 'Vetro {lastre}', esposto: 'Esposto', maledetto: 'Maledetto {turni}', granito: 'Granito', agguato: 'Agguato', raffica: 'Tocca a me', fuoriTurno: 'Fuori turno', schiena: 'Schiena', ancora: 'Agisce ancora', rischio: 'Può cadere!', marchiato: 'Marchiato', sbilanciato: 'Sbilanciato', fuoco: 'In fiamme {turni}', braci: 'Braci {braci}', calore: 'Calore {livello}', incandescente: 'Incandescente', carico: 'Carico', fase2: 'Fase 2', tu: 'Tu', sfidato: 'In sfida',
              riduzione: 'Danni subiti x{molt}', difesa: 'Difesa {percento}%', resisteFuoco: 'Fuoco -{percento}%', temeFuoco: 'Fuoco +{percento}%', tenace: 'Ritardi -{percento}%' },
     ui: {
       titolo: 'Prototipo di combattimento', gioco: 'Next Floor',
@@ -3831,17 +3832,19 @@ function creaRegole(DATI) {
   const scoraggia = (s, ev) => morale(ev, vivi(s.eroi), e => Math.min(G.morale.massimo, e.sconforto + G.morale.turni));
   const rincuora = (s, ev) => morale(ev, s.eroi.filter(e => e.sconforto), () => 0);
 
+  // Quanta vita può perdere al massimo quel nemico in un colpo solo
+  const tettoColpo = b => (b.lato === 'nemici' && D.nemici[b.tipo].tettoColpo ? Math.round(b.pvMax * D.nemici[b.tipo].tettoColpo) : Infinity);
   // Lo scudo assorbe il danno prima della vita. sotto: la parte del danno che non ferma, da 0 a 1 (true è tutta)
   function colpito(s, b, danno, libero = false, sotto = false) {
-    const totale = Math.max(1, Math.round(danno * riduzione(s, b, libero))), assorbito = Math.min(b.scudo || 0, totale - Math.round(totale * sotto));
-    return { assorbito, perso: totale - assorbito, pv: Math.max(0, b.pv - totale + assorbito) };
+    const totale = Math.max(1, Math.round(danno * riduzione(s, b, libero))), assorbito = Math.min(b.scudo || 0, totale - Math.round(totale * sotto)), perso = Math.min(totale - assorbito, tettoColpo(b));
+    return { assorbito, perso, pv: Math.max(0, b.pv - perso) };
   }
 
   // passa: la parte che il vetro non ferma, come se fosse un critico, ma senza romperlo. sotto: la parte che lo scudo di un nemico non ferma. vero: è danno puro, niente lo riduce e niente lo aumenta,
   // e passa anche sotto agli scudi. Quello che avanza oltre la fine di una barra di vita va perso
   function infliggi(s, b, danno, ev, { passa = false, sotto = false, ...extra } = {}) {
     if (b.pv <= 0) return;
-    const prima = b.pv, puro = Math.max(1, Math.round(danno)), { assorbito, perso, pv } = extra.vero ? { assorbito: 0, perso: puro, pv: Math.max(0, b.pv - puro) } : colpito(s, b, danno, extra.critico || passa, sotto);
+    const prima = b.pv, puro = Math.min(Math.max(1, Math.round(danno)), tettoColpo(b)), { assorbito, perso, pv } = extra.vero ? { assorbito: 0, perso: puro, pv: Math.max(0, b.pv - puro) } : colpito(s, b, danno, extra.critico || passa, sotto);
     cambia(ev, b, assorbito ? { pv, scudo: b.scudo - assorbito } : { pv }, 'danno', { valore: perso, assorbito, ...extra });
     if (b.lato === 'eroi' && parante(s)) cambiaEnergiaPropria(ev, parante(s), Math.round((prima - b.pv) / b.pvMax * 100), true);
     if (assorbito && b.lato === 'nemici' && !b.scudo && b.pv > 0) scudoCeduto(s, ev, b);
@@ -3943,10 +3946,10 @@ function creaRegole(DATI) {
     return danno;
   }
   function dannoPrevisto(s, idSkill, b) {
-    if (mossa(idSkill).conto) return dannoConto(s);
+    if (mossa(idSkill).conto) return Math.min(dannoConto(s), b ? tettoColpo(b) : Infinity);
     const eroe = unita(s, D.ulti[idSkill]?.di ?? s.attore);
     b = sfondato(conNodi(s, idSkill), b);
-    return Math.round(dannoSkill(s, eroe, idSkill, b) * riduzione(s, b, parteRovente(s, eroe, idSkill, b)));
+    return Math.min(Math.round(dannoSkill(s, eroe, idSkill, b) * riduzione(s, b, parteRovente(s, eroe, idSkill, b))), (b.scudo || 0) + tettoColpo(b));
   }
 
   // --- Elementi e reazioni ----------------------------------------------
@@ -4784,8 +4787,9 @@ function creaRegole(DATI) {
     if (a.tipo !== 'colpo') return null;
     return colpitiDa(s, a, miraAttuale(s, n)).difeso?.id ?? null;
   }
+  const regoleBarra = s => (s.contro ? { ...PA, ...G.contrattacco.barra } : PA);
   function nuovaBarra(s) {
-    const tra = (da, a) => da + casuale(s) * (a - da), centro = PA.centro + nodo(s, 'manoFerma', 'largo', 0) + (ha(s, 'occhioAllenato') ? valore(s, 'occhioAllenato').largo : 0), bordo = PA.bordo + nodo(s, 'bordiLarghi', 'largo', 0), lato = centro / 2 + bordo + PA.margine;
+    const PA = regoleBarra(s), tra = (da, a) => da + casuale(s) * (a - da), centro = PA.centro + nodo(s, 'manoFerma', 'largo', 0) + (ha(s, 'occhioAllenato') ? valore(s, 'occhioAllenato').largo : 0), bordo = PA.bordo + nodo(s, 'bordiLarghi', 'largo', 0), lato = centro / 2 + bordo + PA.margine;
     const barra = { inizio: 0, verso: casuale(s) < 0.5 ? -1 : 1, mezzo: tra(lato, 1 - lato), centro, bordo, velocita: tra(...PA.velocita), onda: PA.onda, ritmo: tra(...PA.ritmo), fase: tra(0, 2 * Math.PI) };
     do barra.inizio = casuale(s); while (Math.abs(barra.mezzo - barra.inizio) < PA.lontano);   // si ripete la partenza e non il verde: per lei c'è sempre posto, anche con il giallo più largo
     return barra;
@@ -4804,7 +4808,7 @@ function creaRegole(DATI) {
   }
   // Auto non ha riflessi: l'esito è a caso, e questo è il momento in cui tocca per ottenerlo (null: non tocca)
   function parataAutomatica(s) {
-    const x = casuale(s), { perfetta, blocco } = PA.auto, esito = x < perfetta ? 'perfetta' : x < perfetta + blocco ? 'blocco' : 'fallita';
+    const x = casuale(s), { perfetta, blocco } = regoleBarra(s).auto, esito = x < perfetta ? 'perfetta' : x < perfetta + blocco ? 'blocco' : 'fallita';
     let ms = null;
     if (esito !== 'fallita') for (ms = 0; esitoParata(s.parata, ms) !== esito;) ms += 4;
     return { esito, ms };
@@ -6666,6 +6670,7 @@ const Interfaccia = (() => {
       if (u.posa) stati.push(['posa', t('stati.posa')]);
       if (u.ferita) stati.push(['fuoco', t('stati.ferita', { ferita: u.ferita })]);
       if (dati(u).rubaTurni) stati.push(['', t('stati.dirige')]);
+      if (dati(u).tettoColpo) stati.push(['', t('stati.duro', { percento: Math.round(dati(u).tettoColpo * 100) })]);
       if (dati(u).rinasce) stati.push(['', t('stati.rinasce', { percento: Math.round(DATI.generali.rinascita.sotto * 100) })]);
       if (u.inCarica) stati.push(['carica', t('stati.carico')]);
       if (u.faseDue) stati.push(['', t('stati.fase2')]);
