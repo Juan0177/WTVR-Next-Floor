@@ -32,6 +32,8 @@ I piani di una zona prendono i suoi colori la prima volta che ci si entra: prima
 
 Una regione nuova vuole i suoi due capi in `torreCapi` e il suo piano in `pianiRegione`.
 
+Attorno al paese c'è ciò che disegna `dintorni.js`, nello spazio che resta ai lati di torre e case. Mulino, pozzo, orto e rovina ci sono da subito; la gilda compare quando le regole la aprono, prima come cantiere e poi con la sede e i suoi attorno al fuoco; cimitero e casa della strega quando sono aperti e se ne è vista la scena nel borgo. Dove manca spazio i posti restano fuori, cominciando dal meno importante: l'ordine è quello di `posti`, in `titolo.dintorni` dentro `aspetto.js`. Un posto nuovo vuole una voce in `posti`, la sua condizione in `noti`, un metodo con il suo nome in `Attorno` e i disegni in `fogli`. Una zona nuova vuole la sua lapide: il boss in `lapidi` e il punto sul colle in `file`.
+
 ## Il borgo
 
 Si cammina con la croce sullo schermo, toccando il punto in cui si vuole andare, o con le frecce della tastiera (WASD va bene lo stesso). A, Spazio o Invio parlano e usano le cose; Esc apre il menu. La croce e il pulsante A ci sono solo dove si gioca con le dita: da PC non si vedono. Dopo qualche passo di fila si corre. I compagni della squadra seguono il protagonista scelto; chi per questa run resta fuori aspetta vicino alla torre (`riserve` in `mappe.js`) e ci si può parlare.
@@ -257,6 +259,7 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `mappe.js` | Borgo, negozio, emporio e case: terreno, oggetti, abitanti, porte e luci |
 | `borgo.js` | Camminare, parlare, entrare nelle case |
 | `titolo.js` | Il disegno animato della schermata del titolo |
+| `dintorni.js` | Ciò che sta attorno al paese nella schermata del titolo: gilda, cimitero, casa della strega, campi e boschi |
 | `torre.js` | La torre accanto alla scelta della zona |
 | `glossario.js` | Parole sottolineate e loro spiegazione; quali sono lo dice `glossario` in `testi.js` |
 | `vita.js` | Ciò che si muove da solo nel borgo: acqua, fumo, lucciole, foglie |
