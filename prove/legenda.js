@@ -8,13 +8,13 @@ const { Stati, Legenda, Glossario } = new Function('ASPETTO', 'DATI', 'D', 'R', 
   ['mattoni.js', 'glossario.js', 'stati.js', 'legenda.js'].map(leggi).join('\n') + '; return { Stati, Legenda, Glossario };')(ASPETTO, DATI, DATI, R, TESTI, {}, { tocco: f => f() }, localStorage, { attesa: p => p.ulti || null });
 const NOMI = { lui: 'Bartolomeo', lei: 'Maddalenaa', chierica: 'Maddalenaa', gladiatrice: 'Maddalenaa', assassino: 'Bartolomeo' }, eroi = Object.keys(DATI.personaggi), nemici = Object.keys(DATI.nemici);
 const progressi = R.nuoviProgressi(), stato = R.iniziaRun(progressi, 1, false);
-const tutti = Object.entries(ASPETTO.stati).flatMap(([gruppo, voci]) => Object.keys(voci).map(id => [gruppo, id]));
+const tutti = [...Object.entries(ASPETTO.stati).flatMap(([gruppo, voci]) => Object.keys(voci).map(id => [gruppo, id])), ...Object.keys(ASPETTO.leggi).map(id => ['scena', id])];
 
 function legenda(lingua, largo, alto, vista = [], nomi = NOMI) {
   const pezzi = [], schede = [], niente = () => {}, zona = () => ({ input: { enabled: true }, x: 0, y: 0, setPosition(x, y) { Object.assign(this, { x, y }); return this; }, setSize(l, a) { Object.assign(this, { l, a }); return this; } });
   const F = ASPETTO.formati[alto > largo ? 'verticale' : 'orizzontale'].disponi(largo, alto);
   const partita = { lingua, progressi, stato, vista: new Map(vista.map((u, i) => [i, u])), t: (k, v) => traduci(lingua, k, { ...nomi, ...v }) };
-  const L = Object.assign(Object.create(Legenda.prototype), { scena: { formato: F }, pagina: 0, voluta: true, tasto: zona(), foglio: zona(), F, pezziSegnati: pezzi, schede, fondo: { setVisible: niente }, pezzi: { setVisible: niente },
+  const L = Object.assign(Object.create(Legenda.prototype), { scena: { formato: F }, pagina: 0, voluta: true, tasto: zona(), foglio: zona(), F, pezziSegnati: pezzi, schede, fondo: { setVisible: niente, fillStyle: niente, fillRect: niente }, pezzi: { setVisible: niente },
     pulisci() { pezzi.length = schede.length = 0; }, scheda(x, y, l, a) { schede.push({ x, y, l, a }); }, larga: t => [...t].reduce((k, c) => k + (avanza.get(c.charCodeAt(0)) || 0), 0),
     testo(x, y, t) { if (t) pezzi.push({ x, y, l: this.larga(t), a: 11, t }); }, icona(x, y, t) { pezzi.push({ x, y, l: 13, a: 13, t }); } });
   L.pannello = { partita, sfidato: () => vista.some(u => u.sfida), disegna: () => L.disegna() };
@@ -26,14 +26,14 @@ const eroePieno = Object.fromEntries(Object.keys(ASPETTO.stati.eroi).map(id => [
 
 test('ogni stato ha un\'icona che esiste e una spiegazione in tutte le lingue, con i suoi numeri', () => {
   for (const [gruppo, id] of tutti) {
-    assert.ok(ASPETTO.icone.nomi.includes(ASPETTO.stati[gruppo][id].icona), id);
+    assert.ok(ASPETTO.icone.nomi.includes(Legenda.icona([gruppo, id])), id);
     for (const lingua of Object.keys(TESTI)) { const L = legenda(lingua, 640, 360), { righe } = L.voce([gruppo, id], 260); assert.doesNotMatch(righe.join(' '), /undefined|NaN|\{|\}/, `${lingua}: ${id}`); }
   }
-  for (const lingua of Object.keys(TESTI)) for (const gruppo of ['nemici', 'eroi']) assert.deepEqual(Object.keys(TESTI[lingua].grafica.legenda[gruppo]), Object.keys(ASPETTO.stati[gruppo]));
+  for (const lingua of Object.keys(TESTI)) for (const gruppo of ['nemici', 'eroi', 'scena']) assert.deepEqual(Object.keys(TESTI[lingua].grafica.legenda[gruppo]), Object.keys(ASPETTO.stati[gruppo]));
 });
 test('la stessa icona non vuol dire due cose diverse', () => {
   const usate = new Map();
-  for (const [gruppo, id] of tutti) { const { icona } = ASPETTO.stati[gruppo][id], prima = usate.get(icona); assert.ok(!prima || icona === 'scudo', `${icona}: ${prima} e ${id}`); usate.set(icona, id); }
+  for (const [gruppo, id] of tutti) { const icona = Legenda.icona([gruppo, id]), prima = usate.get(icona); assert.ok(!prima || icona === 'scudo', `${icona}: ${prima} e ${id}`); usate.set(icona, id); }
 });
 test('ogni nemico e ogni eroe trovano le loro icone', () => {
   for (const tipo of nemici) for (const [id, numero] of Stati.nemico({ tipo, ...carico }, new Map([[1, { evocato: true, pv: 1 }]]))) { assert.ok(ASPETTO.stati.nemici[id], id); assert.equal(typeof numero, 'string'); }
@@ -46,17 +46,66 @@ for (const [largo, alto] of [[640, 360], [851, 424], [1440, 760], [360, 640], [3
   L.disegna();
   const [px, py, massimo, alta] = L.F.legenda.foglio;
   for (let i = 0; i < 40; i++) {
-    const [, foglio] = L.schede;
+    const [bottone, foglio, giro] = L.schede;
     assert.ok(foglio.x >= px && foglio.x + foglio.l <= px + massimo && foglio.y >= py && foglio.y + foglio.a <= py + alta, JSON.stringify(foglio));
-    const [bottone] = L.schede;
-    for (const q of L.pezziSegnati) assert.ok([bottone, foglio].some(r => q.x >= r.x && q.x + q.l <= r.x + r.l && q.y >= r.y && q.y + q.a <= r.y + r.a), `"${q.t}" esce`);
-    viste.push(...L.pagine[L.pagina].voci.map(v => v.icona));
-    const ultima = L.pagina === L.pagine.length - 1;
-    L.avanti();
-    if (ultima) break;
+    assert.ok(giro.x + giro.l <= largo && giro.a === foglio.a && L.foglio.x + L.foglio.l >= giro.x + giro.l, 'la colonna che cambia pagina si vede e si tocca');
+    for (const q of L.pezziSegnati) assert.ok([bottone, foglio, giro].some(r => q.x >= r.x && q.x + q.l <= r.x + r.l && q.y >= r.y && q.y + q.a <= r.y + r.a), `"${q.t}" esce`);
+    assert.ok(L.pezziSegnati.some(q => q.t === `${i + 1}/${L.pagine.length}`));
+    viste.push(...L.pagine[L.mostrata].voci.map(v => v.icona));
+    L.gira();
+    if (!L.mostrata) break;
   }
-  assert.equal(L.aperta, false, 'dopo l\'ultima pagina si chiude');
-  assert.deepEqual(viste, L.presenti().map(([g, id]) => ASPETTO.stati[g][id].icona));
+  assert.equal(L.aperta, true, 'dopo l\'ultima pagina torna la prima');
+  assert.deepEqual(viste, L.presenti().map(Legenda.icona));
+});
+test('il tasto apre, passa le pagine e chiude; il pulsante apre e chiude soltanto', () => {
+  const L = legenda('it', 640, 360, [{ tipo: nemici[0], lato: 'nemici', pv: 1, ...carico }]);
+  L.disegna();
+  for (let i = 1; i < L.pagine.length; i++) { L.avanti(); assert.equal(L.mostrata, i); }
+  L.avanti(); assert.equal(L.aperta, false);
+  L.avanti(); assert.equal(L.aperta, true); assert.equal(L.mostrata, 0);
+  L.cambia(); assert.equal(L.aperta, false);
+});
+test('la pagina scelta non si perde quando per un momento il foglio si toglie o ha meno voci', () => {
+  const L = legenda('it', 640, 360, [{ tipo: nemici[0], lato: 'nemici', pv: 1, ...carico }]), u = L.pannello.partita.vista.get(0), prima = { ...u };
+  L.disegna(); L.gira(); assert.equal(L.mostrata, 1);
+  L.pannello.partita.ulti = 'fuocoIncrociato'; L.disegna(); L.pannello.partita.ulti = null; L.disegna(); assert.equal(L.mostrata, 1);
+  for (const k of Object.keys(carico)) delete u[k];
+  L.disegna(); assert.equal(L.mostrata, 0);
+  Object.assign(u, prima); L.disegna(); assert.equal(L.mostrata, 1);
+});
+test('leggi, pubblico, carte coperte e scudo hanno la loro voce finché si vedono', () => {
+  const L = legenda('it', 640, 360, [{ tipo: 'lui', lato: 'eroi', pv: 1, scudo: 5 }]), { partita } = L.pannello;
+  Object.assign(partita, { leggi: { attive: ['ozio'], prossime: ['parita', 'ozio'] }, nascosti: ['lui'], stato: R.iniziaRun({ ...progressi, completate: { ...progressi.completate, cripta: 1, fucina: 1 } }, 1, false, 'arena') });
+  assert.deepEqual(L.presenti().map(([, id]) => id), ['ozio', 'parita', 'carte', 'pubblico', 'scudo']);
+  assert.deepEqual(legenda('it', 640, 360, [{ tipo: 'lui', lato: 'eroi', pv: 1, scudo: 0 }]).presenti(), []);
+});
+// Ciò che le regole scrivono su chi combatte e non è uno stato da spiegare: chi è, i suoi numeri, il turno, a chi mira. Tutto il resto deve avere un'icona
+const NON_STATI = new Set(['id', 'tipo', 'lato', 'livello', 'esperienza', 'effetto', 'energia', 'energiaMassima', 'pv', 'pvMax', 'pvPrima', 'basi', 'ultima', 'attacco', 'velocita', 'energiaBase', 'intesaIniziale', 'curaLuce', 'curaPiu', 'scudoMassimo', 'riflesso', 'colpiForti', 'moltConto', 'critico', 'critDanno', 'eccesso', 'attesa',
+  'evocato', 'lettera', 'turni', 'mira', 'azione', 'aperto', 'rogoTurni', 'tipoCura', 'schema']);
+const ALTRO_NOME = { scudo: { eroi: 'scudo', nemici: 'cupola' }, inCarica: 'carico', faseDue: 'fase2', lastre: 'vetro', tenacia: 'tenace', sfida: 'sfidato', traccia: 'tracciaFuoco' };
+test('ogni stato che le regole mettono addosso a qualcuno è nella legenda', () => {
+  const senza = new Set(), A = creaRegole(DATI), regioni = Object.keys(DATI.regioni), noti = new Set(tutti.map(([, id]) => id));
+  for (const regione of regioni) for (const gilda of [false, true]) for (const seme of [1, 2]) {
+    const p = A.nuoviProgressi();
+    for (const id of regioni) p.completate[id] = 1;
+    p.reclute = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo);
+    p.nodi = [...Object.keys(DATI.nodi), ...Object.keys(DATI.gilda.nodi)];
+    for (const id of p.reclute.slice(seme, seme + 3)) A.scegliRecluta(p, id);
+    const s = gilda ? A.iniziaGilda(p, seme, regione, Object.keys(DATI.gilda.personaggi)) : A.iniziaRun(p, seme, false, regione);
+    for (let n = 0; A.inCorso(s) && n < 400; n++) {
+      for (const u of [...s.eroi, ...s.nemici]) for (const [k, v] of Object.entries(u)) if (v && !NON_STATI.has(k)) { const nome = ALTRO_NOME[k]?.[u.lato] || ALTRO_NOME[k] || k; if (!noti.has(nome)) senza.add(k); }
+      const u = ['avanza', 'azione'].includes(s.fase) && A.ultiAutomatica(s);
+      if (u) A.lanciaUlti(s, u.ulti, u.bersaglio);
+      else if (s.fase === 'avanza') A.avanza(s);
+      else if (s.fase === 'azione') { const m = A.sceltaAutomatica(s); A.esegui(s, m.skill, m.bersaglio); }
+      else if (s.fase === 'parata') A.risolviParata(s, A.parataAutomatica(s).esito);
+      else if (s.fase === 'percorso') A.scegliStrada(s, 0);
+      else if (s.fase === 'riposo') A.riposa(s, 'cura');
+      else A.scegliBuff(s, s.offerta[0]);
+    }
+  }
+  assert.deepEqual([...senza], []);
 });
 test('aperta e chiusa si ricordano, e senza stati resta solo il pulsante', () => {
   memoria.clear();
@@ -81,10 +130,10 @@ test('con il richiamo di una ulti il foglio si toglie, poi torna, e il tasto non
 });
 test('le spiegazioni sono corte: con i nomi di partenza poche vanno a capo, e mai oltre due righe', () => {
   for (const lingua of Object.keys(TESTI)) {
-    const stretta = legenda(lingua, 640, 360, [], {}), L = legenda(lingua, 792, 360, [], {}), righe = (L, s) => L.voce(s, L.F.legenda.foglio[2] - 28).righe;   // 792x360: il telefono di Juan, di lato
-    for (const s of tutti) assert.ok(righe(stretta, s).length < 3, `${lingua}: ${s[1]}`);
-    const lunghe = tutti.filter(s => righe(L, s).length > 1).map(([, id]) => id);
-    assert.ok(lunghe.length <= 4, `${lingua}: ${lunghe}`);
+    const L = legenda(lingua, 640, 360, [], {}), righe = s => L.voce(s, L.F.legenda.foglio[2] - ASPETTO.legenda.bordo * 2 - ASPETTO.legenda.icona).righe;   // 640x360 è anche 1920x1080, a schermo intero
+    for (const s of tutti) assert.ok(righe(s).length < 3, `${lingua}: ${s[1]}`);
+    const lunghe = tutti.filter(s => righe(s).length > 1).map(([, id]) => id);
+    assert.ok(lunghe.length <= 7, `${lingua}: ${lunghe}`);
   }
 });
 test('lo stesso disegno su un nemico e su un personaggio ha due voci', () => {

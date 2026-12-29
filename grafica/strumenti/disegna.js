@@ -2805,6 +2805,8 @@ const ICONE = [
   /* duro: una barra di vita, un colpo ne toglie solo uno spicchio */ ['.............', '....y...y....', '.....y.y.....', '......y......', '.kkkkkkkkkkk.', '.krrrwvvvvvk.', '.krrrwvvvvvk.', '.krrrwvvvvvk.', '.krrrwvvvvvk.', '.kkkkkkkkkkk.', '.............', '.............', '.............'],
   /* rende: una freccia che torna indietro */ ['.............', '...r.........', '..rr.........', '.rrrrrrrr....', '..rr....rr...', '...r.....rr..', '..........rr.', '..........rr.', '.........rr..', '..yyyyyyrr...', '..yyyyyyy....', '.............', '.............'],
   /* votiva: un lumino acceso */ ['......y......', '.....yy......', '.....yoy.....', '....yyoy.....', '....yooy.....', '.....yy......', '......k......', '...wwwwwww...', '...rwwwwwr...', '...rrrrrrr...', '...rrrrrrr...', '....rrrrr....', '.............'],
+  /* barraScudo: una barra di vita con lo scudo sopra, come nelle schede */ ['.............', '.............', '.............', 'kkkkkkkkkkkkk', 'kbbbbbbbbvvvk', 'kbbbbbbbbvvvk', 'kbbbbbbbbvvvk', 'kvvvvvvvvvvvk', 'kvvvvvvvvvvvk', 'kkkkkkkkkkkkk', '.............', '.............', '.............'],
+  /* carteCoperte: due carte girate */ ['.............', '.yyyyyyy.....', '.yrrrrry.....', '.yryryry.....', '.yrryyyyyyy..', '.yryyrrrrry..', '.yrryryryry..', '.yryyrryrry..', '.yrryryryry..', '.yyyyrryrry..', '....yrrrrry..', '....yyyyyyy..', '.............'],
 ];
 // Scintille: due lame che si toccano, quando una parata è perfetta. Saldo: tre tagli rossi e la barra finale, quando arriva il conto
 striscia('scintille', 64, 64, [6, 14, 22, 27, 30].map((r, i) => t => {
