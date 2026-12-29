@@ -123,6 +123,8 @@ Object.assign(Schermate.prototype, {
     const { gilda } = p.progressi, squadra = p.squadraGilda;
     this.scegliTra(f, p, { tutti: gilda, squadra, posti: Object.keys(DATI.gilda.personaggi).length, testo: this.sede('chi'), chiuso: id => squadra.length === 1 && squadra[0] === id, avviso: this.sede('almenoUno'),
       cambia: (id, viene) => { p.riserve = viene ? [...p.riserve, id] : p.riserve.filter(x => x !== id); } });
+    f.y += 6;
+    this.ultiCompagni(f, squadra);
   },
   // Si cambia posto nel borgo senza che valga come un ritorno dalla torre
   porta(luogo, dove) { const { borgo } = this.partita, { rientrati } = borgo; borgo.arriva(luogo, dove); borgo.rientrati = rientrati; },

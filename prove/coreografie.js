@@ -6,7 +6,7 @@ const { RUMORI } = require('../grafica/effetti.js');
 const DATI = { ...STORIA, ...Object.fromEntries(['personaggi', 'skill', 'ulti'].map(k => [k, { ...STORIA[k], ...STORIA.gilda[k] }])) };
 
 const suoni = [], Phaser = { TintModes: { FILL: 1, MULTIPLY: 0 } };
-const { Regia, ULTI, MOSSE, MODI, tinteDi } = new Function('ASPETTO', 'DATI', 'D', 'PIANI', 'Effetti', 'Phaser', leggi('regia.js') + leggi('coreografie.js') + leggi('mosse.js') + leggi('coreografie-gilda.js') + '; return { Regia, ULTI, MOSSE, MODI, tinteDi };')(
+const { Regia, ULTI, MOSSE, MODI, tinteDi } = new Function('ASPETTO', 'DATI', 'D', 'PIANI', 'Effetti', 'Phaser', leggi('regia.js') + leggi('coreografie.js') + leggi('mosse.js') + leggi('coreografie-gilda.js') + leggi('coreografie-alternative.js') + '; return { Regia, ULTI, MOSSE, MODI, tinteDi };')(
   ASPETTO, DATI, DATI, { ombre: 5, unita: 10, sopraLuci: 600, scritte: 700 }, { fai: s => suoni.push(s) }, Phaser);
 
 // Una stanza finta: il tempo lo fa scorrere la prova, e chi disegna controlla che ogni numero sia un numero

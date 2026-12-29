@@ -186,8 +186,8 @@ test('la ulti colpisce un nemico solo, o tutti con Raduno; senza bersaglio non p
   ev = lancia(s, n2);
   assert.ok(s.nemici.every(x => danni(ev, x.id) > 0));
 });
-test('la ulti è il colpo singolo più forte della gilda', () => {
-  for (const [id, k] of Object.entries(G.ulti)) if (id !== 'carica') assert.ok(carica.molt >= (k.molt || 0) * 2.5, id);
+test('la sua prima ulti è il colpo singolo più forte della gilda', () => {
+  for (const [id, k] of Object.entries(G.ulti)) if (id !== 'carica') assert.ok(carica.molt >= (k.molt || 0) * (k.di === 'juan' ? 1.7 : 1.6), id);
 });
 test('dopo la ulti gli altri fanno il 30% in più, e ogni azione ne toglie il 5%', () => {
   const { s, n, n2, vera, juan } = scontro(2), colpo = () => { n2.traccia = ''; vera.energia = 0; return danni(usa(s, 'vera', 'dardo', n2), 'p1'); };
