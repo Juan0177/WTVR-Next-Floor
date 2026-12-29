@@ -82,7 +82,7 @@ class Legenda extends Mattoni {
     const scritte = voci.map(([icona, nome, testo]) => ({ icona, nome: nome + ':', righe: this.aCapo(`${nome}: ${testo}`, largo) }));
     const suoi = eroe ? Stati.eroe(u, q.sfidato(u.id), p.vista, p.spinta) : Stati.nemico(u, p.vista);
     // Il numero accanto al nome, come sotto ai suoi piedi
-    return [scritte[0], ...scudo, ...scritte.slice(1), ...suoi.map(([id, n]) => this.voce([eroe ? 'eroi' : 'nemici', id], largo, eroe && !(n > 1 || ASPETTO.stati.eroi[id].conta) ? '' : /^\d+$/.test(n) ? p.cifra(+n) : String(n)))];
+    return [scritte[0], ...scudo, ...scritte.slice(1), ...suoi.map(([id, n]) => this.voce([eroe ? 'eroi' : 'nemici', id], largo, eroe && !(n > 1 || n % 1 || ASPETTO.stati.eroi[id].conta) ? '' : /^[\d.]+$/.test(n) ? p.cifra(+n) : String(n)))];
   }
   // Le voci divise in pagine che stanno nello spazio che c'è
   impagina(voci, alto) {

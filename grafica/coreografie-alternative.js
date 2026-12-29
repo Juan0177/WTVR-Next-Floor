@@ -26,6 +26,40 @@ const cordone = (g, a, b, alto, fino, largo, colori, nodo) => {
 };
 
 Object.assign(FONDALI, {
+  // Il camposanto di Fosca: una luna d'osso, i cipressi, le croci storte. notte.tocco: millisecondi dall'ultimo rintocco, quando la luna fa un cerchio
+  camposanto(G, notte) {
+    const y = G.orizzonte, croci = Array.from({ length: 13 }, (_, i) => ({ u: (i + caso(0.15, 0.85)) / 13, h: caso(16, 34), s: caso(-0.16, 0.16), croce: i % 3 !== 1 })), alberi = [0.03, 0.12, 0.3, 0.74, 0.9, 0.98].map(u => ({ u, h: caso(70, 128) }));
+    return (g, ms, v) => {
+      const cx = v.x + v.l * 0.62, cy = v.y + v.a * 0.3, R = Math.min(52, v.a * 0.15), eco = Math.max(0, 1 - (ms - notte.tocco) / 420);
+      riempi(g, v, 0x4a2844);
+      if (eco > 0) Forme.disco(g, cx, cy, R + 14 + 60 * (1 - eco), 0x5e3456);
+      Forme.disco(g, cx, cy, R + 14, 0x6a3c60); Forme.disco(g, cx, cy, R, 0xe4d6c0);
+      for (const [dx, dy, r] of [[-0.3, -0.2, 0.2], [0.3, 0.25, 0.26], [0.1, -0.5, 0.12]]) Forme.disco(g, cx + dx * R, cy + dy * R, r * R, 0xc4b2a0);
+      for (const a of alberi) { const x = v.x + a.u * v.l; Forme.poli(g, [[x - 13, y + 2], [x - 10, y - a.h * 0.4], [x, y - a.h], [x + 10, y - a.h * 0.4], [x + 13, y + 2]], 0x2c1428); }
+      for (const c of croci) {
+        const x = v.x + c.u * v.l, p = (a, b) => [x + a - c.s * b, y + 2 + b];
+        if (c.croce) { Forme.poli(g, [p(-2, 0), p(2, 0), p(2, -c.h), p(-2, -c.h)], 0x1e0e1c); Forme.poli(g, [p(-8, -c.h * 0.6), p(8, -c.h * 0.6), p(8, -c.h * 0.6 - 4), p(-8, -c.h * 0.6 - 4)], 0x1e0e1c); }
+        else { Forme.poli(g, [p(-9, 0), p(9, 0), p(9, -c.h * 0.7), p(5, -c.h * 0.9), p(-5, -c.h * 0.9), p(-9, -c.h * 0.7)], 0x1e0e1c); }
+      }
+      suolo(g, v, y, 0x2e1a2c, 0xa04a78);
+      g.fillStyle(0x3a2238);
+      for (let i = 0; i < 7; i++) { const l = v.l * 0.34; g.fillRect(Math.round(v.x - l + (((i * 0.37 + ms / 14000 * (1 + i % 3)) % 1) * (v.l + l))), Math.round(tra(y + 12, v.sotto - 8, i / 6)), Math.round(l), 4); }   // la nebbia bassa
+    };
+  },
+  // La luna si copre, e il cielo cola. eclissi.su: da 0, intera, a 1
+  eclissi(G, eclissi) {
+    const y = G.orizzonte, colate = Array.from({ length: 20 }, (_, i) => ({ u: (i + caso(0.1, 0.9)) / 20, h: caso(0.12, 0.5), l: Math.round(caso(3, 8)), da: caso(0, 0.4) }));
+    return (g, ms, v) => {
+      const cx = v.cx, cy = v.y + v.a * 0.27, R = Math.min(50, v.a * 0.15), su = eclissi.su, piena = su >= 1;
+      riempi(g, v, piena ? 0x5a1020 : 0x3a0c1a);
+      if (piena) Forme.raggi(g, cx, cy, 16, ms / 3000, v.l + v.a, 0x6c1626);
+      for (const c of colate) { const h = c.h * (y - v.y) * frena(Math.max(0, Math.min(1, (su - c.da) / 0.6))) + (piena ? Math.min(26, (ms - eclissi.da) / 40) : 0), x = Math.round(v.x + c.u * v.l); if (h < 3) continue; g.fillStyle(0x8a1428); g.fillRect(x - c.l / 2, v.y, c.l, Math.round(h)); Forme.disco(g, x, v.y + h, c.l * 0.8 + 1, 0x8a1428, 1.2); }
+      Forme.disco(g, cx, cy, R + 16, piena ? 0xa81c30 : 0x561226); Forme.disco(g, cx, cy, R + 5, piena ? 0xff8468 : 0x8a1428);
+      Forme.disco(g, cx, cy, R, 0xe4d6c0);
+      Forme.disco(g, cx + (1 - su) * R * 2.1, cy - (1 - su) * R * 0.5, R + (piena ? 1 : 0), piena ? 0x12050a : 0x3a0c1a);
+      suolo(g, v, y, 0x22080f, 0xc02038);
+    };
+  },
   // Il villaggio dove sono cresciuti, di notte: i tetti neri, poche finestre accese e le stelle. cielo.buio spegne tutto, cielo.alba lo fa svegliare: il sole, i raggi e una luce in ogni casa
   villaggio(G, cielo = {}) {
     const y = G.orizzonte, stelle = Array.from({ length: 40 }, () => [Math.random(), Math.random(), caso(0, 6)]), case_ = Array.from({ length: 11 }, (_, i) => ({ u: i / 10, l: caso(34, 58), h: caso(26, 54), t: caso(16, 30), luce: i % 3 === 1 }));
@@ -866,6 +900,121 @@ Object.assign(ULTI, {
       Effetti.fai('buff');
       await G.fermo(70);
       await G.pausa(340);
+    },
+  },
+  /* Requiem: la campana a morto dà tre colpi. Al primo escono le lapidi, al secondo si aprono le fosse e ne sale di che curare i vivi,
+     al terzo chi era a terra è di nuovo in piedi, pallido, e i nemici hanno sentito anche loro */
+  requiem: {
+    fondale: (G, scena) => FONDALI.camposanto(G, scena.notte = { tocco: -999 }),
+    async scena({ G, S, chi, bersagli, notte }) {
+      const v = G.vista, nemici = nemiciIn(S), [scuro, medio, osso] = C.lutto, passo = Math.min(45, 220 / bersagli.length), H = Math.min(78, v.a * 0.24), mezzo = 330, x0 = v.x + v.l * 0.36, inizio = [...G.pezzi].find(p => p === G.sfondo);
+      const tocca = forte => {
+        Effetti.fai('regge'); Effetti.fai('posa');
+        S.scossa(forte);
+        notte.tocco = inizio?.passati ?? 0;
+        G.onda(x0, v.y + H + 34, v.l * 0.6, [osso, medio], { dura: 460, spesso: 9, schiaccia: 1 });
+      };
+      chi.anima('attacco');
+      // La campana, appesa in cima: a ogni mezzo giro un colpo
+      G.metti('davanti', 1420, (g, k, ms) => { const giu = Math.min(1, ms / 150), via = ms > 1240 ? (ms - 1240) / 180 : 0, y = v.y + 40 - (H + 60) * (1 - frena(giu)) - (H + 60) * spinge(via); g.fillStyle(medio); g.fillRect(Math.round(x0) - 2, v.y, 4, Math.max(0, Math.round(y - v.y) + 2)); campana(g, x0, y, H, Math.sin((ms - 165) / mezzo * Math.PI + Math.PI / 2) * 0.42 * giu); });
+      await G.pausa(165);
+      tocca(3);
+      // Le lapidi salgono dietro a ognuno, storte
+      bersagli.forEach((b, i) => {
+        const storta = (i % 2 ? 1 : -1) * 0.1, X = b.casa.x - 9, Y = b.casa.y - 3;
+        G.metti('terra', 1250, (g, k) => {
+          const h = 62 * (k < 0.14 ? frena(k / 0.14) : k > 0.88 ? (1 - k) / 0.12 : 1), p = (a, q) => [X + a - storta * q, Y + Math.min(0, q + 62 - h)], forma = m => [p(-19 - m, 0), p(19 + m, 0), p(19 + m, -46 - m), p(11 + m, -58 - m), p(-11 - m, -58 - m), p(-19 - m, -46 - m)];
+          if (h < 4) return;
+          Forme.poli(g, forma(2), scuro); Forme.poli(g, forma(0), 0x8a7488); Forme.poli(g, [p(8, 0), p(19, 0), p(19, -46), p(11, -58), p(8, -58)], 0x64506a);
+          if (h > 50) { Forme.poli(g, [p(-6, -30), p(-2, -30), p(-2, -52), p(-6, -52)], scuro); Forme.poli(g, [p(-12, -41), p(4, -41), p(4, -45), p(-12, -45)], scuro); }
+        }, i * passo);
+        G.polvere(b.casa.x, b.casa.y, 26, [0x4a3448, 0x7a5a74], { quanti: 6, misura: 0.7, dura: 380 });
+      });
+      await G.pausa(mezzo);
+      tocca(5);
+      Effetti.fai('evoca');
+      bersagli.forEach((b, i) => {
+        const { x, y } = b.casa, dopo = i * passo, giace = !b.vivo && b.sprite.visible;
+        G.metti('terra', 800, (g, k) => { const s = k < 0.2 ? frena(k / 0.2) : k > 0.85 ? (1 - k) / 0.15 : 1; Forme.disco(g, x, y + 2, 35 * s, osso, 0.36); Forme.disco(g, x, y + 2, 32 * s, medio, 0.36); Forme.disco(g, x, y + 2, 28 * s, 0x0a040a, 0.36); }, dopo);
+        // Le anime: una testa tonda e una coda che ondeggia, girano attorno e salgono
+        G.metti('davanti', 760, (g, k, ms) => { for (let n = 0; n < 3; n++) { const q = k * 1.35 - n * 0.16; if (q <= 0 || q >= 1) continue; const dove = u => { const a = u * 7 + n * giro / 3; return [x + Math.cos(a) * 25, y - 72 * u + Math.sin(a) * 6]; }, r = 5 * Math.min(1, (1 - q) * 4); for (let j = 6; j >= 0; j--) { const [X, Y] = dove(Math.max(0, q - j * 0.03)); Forme.disco(g, X, Y, r * (1 - j / 8) + 1, medio); } for (let j = 5; j >= 0; j--) { const [X, Y] = dove(Math.max(0, q - j * 0.03)); Forme.disco(g, X, Y, r * (1 - j / 7), j ? osso : 0xffffff); } } }, dopo + 60);
+        if (giace) {                          // chi era a terra: prima le mani, poi si alza al contrario di come è caduto
+          for (const lato of [-1, 1]) G.metti('davanti', 620, (g, k) => mano(g, x + lato * 24, y + 6, 40 * comparsa(k, 0.25, 0.75), -lato * 6, C.lutto, k), dopo);
+          poi(G, S, dopo + 130, () => { b.gelido?.(true); b.sprite.setTint(osso).setTintMode(Phaser.TintModes.FILL); b.sorgi(); });
+        }
+      });
+      await G.pausa(mezzo);
+      Effetti.fai('soffio');
+      await G.pausa(mezzo - 40);
+      tocca(9);
+      Effetti.fai('schianto'); Effetti.fai('cura');
+      G.negativo(osso, 0x2e1a2c, 110);
+      G.onda(chi.x, chi.casa.y, v.l * 0.9, [osso, medio], { dura: 620, spesso: 16 });
+      for (const b of bersagli) G.pulviscolo(b.casa.x, b.casa.y, { colori: [osso, medio], quanti: 10, alto: 64, dura: 760, segno: 'croce' });
+      // Su ogni nemico cade un velo
+      nemici.forEach(n => {
+        n.colpito();
+        const { x, y } = n.casa, l = n.a.fianco + 12, alto = n.a.piedi[1] + 16;
+        G.metti('davanti', 460, (g, k) => { const giu = frena(Math.min(1, k / 0.35)), via = spinge(Math.max(0, (k - 0.5) / 0.5)), cima = y - alto * (1 - via); for (let i = 0; i < 5; i++) { const X = x + (i - 2) * l * 0.42, h = alto * giu * (1 - via) * (i % 2 ? 0.84 : 1), w = l * 0.24; if (h < 3) continue; for (const [c, m] of [[medio, 1.5], [scuro, 0]]) Forme.poli(g, [[X - w * 0.7 - m, cima - m], [X + w * 0.7 + m, cima - m], [X + w + m, cima + h], [X, cima + h + 7 + m], [X - w - m, cima + h]], c); } });
+        G.onda(x, y, 54, [osso, medio], { dura: 420, spesso: 7 });
+      });
+      await G.fermo(90);
+      await G.pausa(260);
+      for (const b of bersagli) if (!b.vivo && b.sprite.active) b.tingi();
+    },
+  },
+  /* Blood Curse: la luna si copre. Dalla campana cade il sangue, per terra si chiude un cerchio, e su ognuno dei suoi scende un segno: gli entra nell'arma, e da lì cola */
+  bloodCurse: {
+    fondale: (G, scena) => FONDALI.eclissi(G, scena.eclissi = { su: 0, da: 0 }),
+    async scena({ G, S, chi, bersagli, eclissi }) {
+      const v = G.vista, m = centro(bersagli), [scuro, medio, chiaro] = C.maleficio, R = Math.min(v.l * 0.45, Math.max(96, ...bersagli.map(b => Math.abs(b.casa.x - m.x) + 40))), passo = Math.min(70, 300 / bersagli.length), da = bocca(chi), y = m.terra + 4, sfondo = G.sfondo;
+      Effetti.fai('evoca'); Effetti.fai('regge');
+      chi.anima('attacco');
+      G.metti('davanti', 520, (_, k) => { eclissi.su = Math.min(0.99, k); }).then(() => { eclissi.da = sfondo?.passati ?? 0; eclissi.su = 1; });
+      // Tre gocce, una dopo l'altra
+      for (let i = 0; i < 3; i++) {
+        G.metti('davanti', 150, (g, k) => { const Y = tra(da.y, chi.casa.y, spinge(k)); for (const [c, r] of [[scuro, 7], [medio, 5]]) { Forme.disco(g, da.x, Y, r, c); Forme.poli(g, [[da.x - r * 0.9, Y - r * 0.4], [da.x, Y - r * 2.6], [da.x + r * 0.9, Y - r * 0.4]], c); } }, 120 + i * 100);
+        G.onda(da.x, chi.casa.y, 26 + i * 10, [chiaro, medio], { dura: 260, spesso: 4, dopo: 270 + i * 100 });
+        poi(G, S, 270 + i * 100, () => Effetti.fai('ritardo'));
+      }
+      await G.pausa(420);
+      // Il cerchio: si allarga, e dentro si tira una stella a sette punte, una riga alla volta
+      Effetti.fai('fiamma');
+      S.scossa(4);
+      const dura = 760 + bersagli.length * passo, nodo = i => { const a = i * giro / 7 - 1.2; return [m.x + Math.cos(a) * R * 0.88, y + Math.sin(a) * R * 0.88 * 0.32]; };
+      G.metti('terra', dura, (g, k, ms) => {
+        const s = frena(Math.min(1, ms / 260)), via = k > 0.86 ? (1 - k) / 0.14 : 1;
+        Forme.disco(g, m.x, y, R * s, scuro, 0.32);
+        Forme.anello(g, m.x, y, R * s, 9 * via, medio, 0.32); Forme.anello(g, m.x, y, R * s - 3, 3 * via, chiaro, 0.32);
+        const righe = Math.max(0, (ms - 140) / 45);
+        for (let i = 0; i < Math.min(7, righe); i++) { const [x0, y0] = nodo(i * 3 % 7), [x1, y1] = nodo((i * 3 + 3) % 7), q = Math.min(1, righe - i), l = Math.hypot(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / l * 2 * via, ny = (x1 - x0) / l * 2 * via; Forme.poli(g, [[x0 + nx, y0 + ny], [tra(x0, x1, q) + nx, tra(y0, y1, q) + ny], [tra(x0, x1, q) - nx, tra(y0, y1, q) - ny], [x0 - nx, y0 - ny]], medio); }
+      });
+      await G.pausa(230);
+      // Il segno: una goccia con un occhio chiuso. Cade, si ferma sopra alla testa, e va nell'arma
+      const goccia = (g, x, Y, r) => { if (r < 2) return; for (const [c, n] of [[0x12050a, r + 3], [medio, r], [scuro, r * 0.62]]) { Forme.disco(g, x, Y, n, c); Forme.poli(g, [[x - n * 0.94, Y - n * 0.34], [x, Y - n * 2.3], [x + n * 0.94, Y - n * 0.34]], c); } Forme.lama(g, x - r * 0.55, Y, x + r * 0.55, Y, r * 0.5, [chiaro]); };
+      bersagli.forEach((b, i) => {
+        const testa = b.casa.y - b.a.piedi[1] - 16, x = b.casa.x, arma = bocca(b), dopo = i * passo;
+        G.metti('davanti', 400, (g, k) => {
+          const giu = Math.min(1, k / 0.35), entra = spinge(Math.max(0, (k - 0.68) / 0.32)), X = tra(x, arma.x, entra), Y = tra(tra(v.y + v.a * 0.27, testa, frena(giu)), arma.y, entra);
+          if (giu < 1) Forme.lama(g, x, Math.max(v.y, Y - 90), x, Y, 9, C.maleficio);
+          goccia(g, X, Y, 11 * (1 - entra * 0.6));
+        }, dopo);
+        poi(G, S, dopo + 400, () => {
+          Effetti.fai('maledici'); b.colpito(); S.scossa(3);
+          G.bagliore(arma.x, arma.y, 32, C.maleficio, { dura: 300, punte: 6 });
+          G.taglio(arma.x, arma.y - 14, arma.x, b.casa.y + 2, 7, C.maleficio, { dura: 360 });
+          G.sprizza(arma.x, arma.y, { quanti: 9, colori: [medio, chiaro, medio], forza: 110, peso: 520, dura: 620, misura: 4, suolo: b.casa.y + 3 });
+        });
+      });
+      await G.pausa(bersagli.length * passo + 390);
+      Effetti.fai('schianto'); Effetti.fai('rabbia');
+      G.negativo(0xc02038, 0x12050a, 120);
+      S.scossa(11);
+      G.onda(m.x, y, R * 1.5, [chiaro, medio], { dura: 520, spesso: 15 });
+      for (let i = 0; i < 7; i++) { const [x, Y] = nodo(i); G.punte(x, Y, { quante: 3, largo: 16, alte: 40, dura: 460, colori: [scuro, medio, chiaro] }); }
+      G.sprizza(m.x, y, { quanti: 34, colori: [medio, chiaro, 0x8a1428], forza: 280, peso: -60, verso: -90, apertura: 120, dura: 900, misura: 5, sparsi: R * 0.8 });
+      await G.fermo(100);
+      await G.pausa(150);
     },
   },
 });

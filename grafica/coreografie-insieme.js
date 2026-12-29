@@ -33,6 +33,21 @@ const barile = (g, x, y, s, miccia, ms) => {
 };
 
 Object.assign(FONDALI, {
+  // Un funerale sotto la pioggia: due drappi ai lati e una fila di ombrelli in fondo. pianto.buio spegne tutto
+  pianto(G, pianto) {
+    const y = G.orizzonte, gocce = Array.from({ length: 54 }, () => [Math.random(), Math.random(), caso(0.7, 1.4)]), gente = Array.from({ length: 12 }, (_, i) => ({ u: (i + caso(0.2, 0.8)) / 12, h: caso(26, 40), l: caso(15, 21) }));
+    return (g, ms, v) => {
+      const b = pianto.buio;
+      riempi(g, v, b ? 0x0c060c : 0x54384e);
+      if (!b) {
+        for (const p of gente) { const x = v.x + p.u * v.l, cima = y - p.h; g.fillStyle(0x3a2236); g.fillRect(Math.round(x - 5), Math.round(cima + 12), 10, Math.round(p.h - 10)); Forme.disco(g, x, cima + 9, 5, 0x3a2236); g.fillRect(Math.round(x + 6), Math.round(cima - 6), 2, 24); Forme.poli(g, [[x + 7 - p.l, cima], [x + 7 - p.l * 0.7, cima - 9], [x + 7, cima - 15], [x + 7 + p.l * 0.7, cima - 9], [x + 7 + p.l, cima]], 0x3a2236); }
+        g.fillStyle(0x7a586e);
+        for (const [u, w, s] of gocce) g.fillRect(Math.round(v.x + u * v.l), Math.round(v.y + ((w + ms * s / 700) % 1) * (y - v.y - 14)), 2, 13);
+      }
+      for (const lato of [0, 1]) for (let i = 0; i < 4; i++) { const l = v.l * 0.045, x = lato ? v.destra - (i + 1) * l : v.x + i * l, h = (y - v.y) * (1.02 - i * 0.16); g.fillStyle(b ? [0x1c0e1a, 0x140a14][i % 2] : [0x2e1629, 0x3e1e36][i % 2]); g.fillRect(Math.round(x), v.y, Math.ceil(l) + 1, Math.round(h)); Forme.disco(g, x + l / 2, v.y + h, l / 2, b ? [0x1c0e1a, 0x140a14][i % 2] : [0x2e1629, 0x3e1e36][i % 2], 0.7); }
+      suolo(g, v, y, b ? 0x140a14 : 0x32202e, b ? 0x5a2a48 : 0xc4a8a8);
+    };
+  },
   // Metà di uno e metà dell'altro, divise di traverso come quella di John e Jane. Ognuna: base, riga scura, riga chiara, terra, bordo
   diviso(G, uno, due) {
     const righe = correnti(30), y = G.orizzonte;
@@ -483,6 +498,64 @@ Object.assign(ULTI, {
       Effetti.fai('cura');
       await G.fermo(100);
       await G.pausa(140);
+    },
+  },
+  /* Ultimo saluto: Fosca piange e suona, e il pianto arriva su tutti. Poi non si vede più niente. Nel buio passa Elio, un colpo a testa; al secondo rintocco si aprono */
+  ultimoSaluto: {
+    fondale: (G, scena) => FONDALI.pianto(G, scena.pianto = { buio: false }),
+    async scena({ G, S, tutti: [fosca, elio], bersagli, pianto }) {
+      const v = G.vista, m = centro(bersagli), [, medio, osso] = C.lutto, amici = eroiIn(S), da = bocca(fosca), lontano = Math.max(...bersagli.map(b => Math.hypot(b.petto.x - da.x, b.petto.y - da.y)));
+      // Le lacrime cadono dal velo e fanno un cerchio per terra
+      for (let i = 0; i < 4; i++) {
+        const x = fosca.x + 3 + (i % 2) * 7, su = fosca.y - fosca.a.piedi[1] + 20, giu = fosca.casa.y + 2;
+        G.metti('davanti', 200, (g, k) => { const Y = tra(su, giu, spinge(k)); for (const [c, r] of [[0x2a1424, 5], [osso, 3.4]]) { Forme.disco(g, x, Y, r, c); Forme.poli(g, [[x - r * 0.9, Y - r * 0.3], [x, Y - r * 2.6], [x + r * 0.9, Y - r * 0.3]], c); } }, i * 75);
+        G.onda(x, giu, 20, [osso], { dura: 240, spesso: 3, dopo: 200 + i * 75 });
+      }
+      await G.pausa(150);
+      await G.attacca(fosca);
+      Effetti.fai('regge'); Effetti.fai('evoca');
+      S.scossa(3);
+      const corre = 240;
+      G.metti('davanti', 520, (g, k) => campana(g, da.x, da.y - 44, 40 * comparsa(k, 0.15, 0.8), Math.sin(k * 10) * 0.5));
+      for (let i = 0; i < 3; i++) G.onda(da.x, da.y, lontano + 70, i === 1 ? [osso, medio] : [medio, 0x1a0c18], { dura: 460, spesso: 13 - i * 3, schiaccia: 0.8, dopo: i * 70 });
+      for (const b of bersagli) poi(G, S, Math.hypot(b.petto.x - da.x, b.petto.y - da.y) / lontano * corre, () => { b.colpito(); Effetti.fai('colpo'); G.bagliore(b.petto.x, b.petto.y, 38, C.lutto, { dura: 260, punte: 6 }); G.sprizza(b.petto.x, b.petto.y, { quanti: 10, colori: [osso, medio], forza: 200, dura: 480, suolo: b.y }); });
+      await G.pausa(corre + 110);
+      // Il buio: restano le sagome
+      Effetti.fai('soffio');
+      pianto.buio = true;
+      const sagome = [...S.attori.values()].filter(a => a !== elio && a.vivo);
+      for (const a of sagome) a.sprite.setTint(a.eroe ? 0x3a2236 : 0x7a3c60).setTintMode(Phaser.TintModes.FILL);
+      G.polvere(elio.x, elio.y, 26, [0x2a1828, 0x5a3450], { dura: 320, quanti: 7 });
+      elio.sprite.setAlpha(0); elio.ombra.setAlpha(0);
+      await G.pausa(150);
+      const passo = Math.min(130, 420 / bersagli.length), segni = [];
+      for (const [i, b] of bersagli.entries()) {
+        const lato = i % 2 ? 1 : -1, gradi = [-34, 28, -18, 44][i % 4], p = { ...b.petto }, r = gradi * Math.PI / 180, l = 74;
+        elio.sprite.setPosition(G.dentro(b.x + lato * (b.a.fianco + 22)), b.casa.y + 2); elio.volta(lato > 0); elio.anima('attacco');
+        G.sagoma(elio, [osso, 0x9fd8ff, medio, 0x3a2236], 260);
+        Effetti.fai('fendente');
+        G.sfregio(p.x, p.y, gradi, 210, 9, C.ghiaccio, { dura: 200 });
+        segni.push([p.x - Math.cos(r) * l, p.y - Math.sin(r) * l, p.x + Math.cos(r) * l, p.y + Math.sin(r) * l]);
+        await G.pausa(passo);
+      }
+      // Torna, di spalle, dietro a tutti. I tagli sono già lì, chiusi
+      const fili = { via: false };
+      G.metti('davanti', 700, g => { if (!fili.via) for (const s of segni) Forme.lama(g, ...s, 4, [0xe8f0ff]); });
+      elio.volta(false);
+      elio.sprite.setPosition(G.dentro(Math.max(...bersagli.map(b => b.x + b.a.fianco)) + 34), m.terra + 2).setAlpha(1); elio.ombra.setAlpha(1);
+      elio.anima('fermo');
+      fosca.anima('attacco');
+      await G.pausa(210);
+      fili.via = true; pianto.buio = false;
+      for (const a of sagome) if (a.sprite.active) a.tingi();
+      Effetti.fai('regge'); Effetti.fai('schianto'); Effetti.fai('critico');
+      G.negativo(0xc02038, 0x12050a, 130);
+      S.scossa(14);
+      for (const s of segni) G.taglio(...s.map((q, i) => q + (q - (i % 2 ? (s[1] + s[3]) : (s[0] + s[2])) / 2) * 0.9), 26, C.maleficio, { dura: 460 });
+      for (const b of bersagli) { b.colpito(); G.onda(b.x, b.casa.y, 92, [osso, 0xc02038], { dura: 460, spesso: 10 }); G.sprizza(b.petto.x, b.petto.y, { quanti: 20, colori: [...C.maleficio.slice(1), osso], forza: 320, dura: 760, misura: 4, suolo: b.casa.y }); }
+      for (const a of amici) G.pulviscolo(a.casa.x, a.casa.y, { colori: [osso, medio], quanti: 9, alto: 60, dura: 760, segno: 'croce' });
+      await G.fermo(110);
+      await G.pausa(100);
     },
   },
 });

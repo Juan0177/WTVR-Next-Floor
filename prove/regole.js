@@ -194,6 +194,10 @@ test('skill tree: ordine nel ramo e rimborso completo', () => {
   assert.equal(R.sblocca(p, 'manoFerma'), false, 'e quello dell\'Assassino con lui');
   p.vinti.astronoma = p.gear.lamaMeridiana = 1;
   assert.ok(R.accogli(p, 'assassino'));
+  p.vinti.giardiniera = 1; p.stampede.vinte = 1;
+  for (const id of Object.keys(DATI.gear)) if (DATI.gear[id].unico === 'giardino') p.gear[id] = 1;
+  assert.equal(R.sblocca(p, 'vegliaPunto'), false, 'e quello della Prefica con lei');
+  assert.ok(R.accogli(p, 'prefica'));
   for (const id of Object.keys(DATI.nodi)) if (DATI.nodi[id].regione) assert.equal(R.sblocca(p, id), false, 'i nodi di una regione si aprono finendola');
   for (const r of Object.keys(p.completate)) p.completate[r] = 1;
   for (const r of R.rami(p)) for (const id of R.ramo(r)) sale(p, id);

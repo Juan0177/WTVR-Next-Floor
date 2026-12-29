@@ -25,8 +25,9 @@ function scontro(chi, { quanti = 3, proprie = {}, regole = R, finite } = {}) {
 const per = id => (dellaGilda(id) ? 'gilda' : [D.ulti[id].di, D.ulti[id].con]);
 const danni = (ev, id) => ev.filter(e => e.tipo === 'danno' && (!id || e.id === id)).reduce((t, e) => t + e.valore, 0);
 
-test('ogni compagno è in due coppie, sempre con uno della sua squadra, e la ulti insieme c\'è solo con tutti e due', () => {
-  for (const id of [...STORIA, ...TUTTI]) assert.equal(R.inDuePer(id).length, 2, id);
+test('ogni compagno è in due coppie, la Prefica solo in quella con Elio, sempre con uno della sua squadra, e la ulti insieme c\'è solo con tutti e due', () => {
+  const COPPIE = { prefica: 1, assassino: 3 };   // chiesto da Juan: lei ha una sola ulti in due, ed è con Elio
+  for (const id of [...STORIA, ...TUTTI]) assert.equal(R.inDuePer(id).length, COPPIE[id] ?? 2, id);
   for (const id of R.ultiInDue) {
     const { di, con } = D.ulti[id];
     assert.equal(STORIA.includes(di), STORIA.includes(con), id);

@@ -80,7 +80,7 @@ Object.assign(Pannello.prototype, {
     const righe = [[]], larga = r => r.reduce((t, i) => t + i.l, 4);
     for (const [id, n] of Stati.eroe(u, this.sfidato(u.id), p.vista, p.spinta)) {
       if (id === 'trafitto' && this.scena.formato.cima && (aiuto || p.inPericolo.has(u.id))) continue;   // in verticale lo spazio sopra alla testa è poco: basta sapere che può cadere, o che cosa cambia la mossa scelta
-      const { icona, conta } = ASPETTO.stati.eroi[id], i = { icona, numero: n > 1 || conta ? String(n) : '' };
+      const { icona, conta } = ASPETTO.stati.eroi[id], i = { icona, numero: n % 1 ? p.cifra(n) : n > 1 || conta ? String(n) : '' };
       i.l = 14 + (i.numero ? this.larga(i.numero) + 1 : 0);
       if (righe.at(-1).length && larga([...righe.at(-1), i]) > ASPETTO.strisciaStati) righe.push([]);
       righe.at(-1).push(i);

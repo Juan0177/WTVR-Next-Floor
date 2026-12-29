@@ -247,6 +247,14 @@ Object.assign(STILI, {
   },
 });
 
+// La versione oscura della Sacerdotessa, dopo la prima Stampede. velo: da lutto, dalla testa ai fianchi [colore, ombra, luce, orlo]; crisantemo: il fiore sul velo [petali, cuore]; pianto: il trucco colato sotto agli occhi
+Object.assign(STILI, {
+  prefica: {
+    k: 1, lato: 64, dx: 8, pelle: '#eae2ea', pelleOmbra: '#a896ac', capelli: '#b9b0c4', capelliLuce: '#f0eaf6', veste: '#5a2a4a', vesteOmbra: '#2e1630', vesteLuce: '#a05a84', gambe: '#2e1630', stivali: '#1c1424', bracci: '#eae2ea', cinta: '#a8527e',
+    snella: true, tunica: true, velo: ['#30283c', '#1e1828', '#7a688c', '#a8527e'], crisantemo: ['#f0e4ec', '#d09a4a'], pianto: '#4a2440', arma: 'campanella', legno: '#6a4438', ferro: '#8f8a9e', ferroLuce: '#e4e0ec', scia: '#e0a4c8',
+  },
+});
+
 // Il Tribunale: toghe nere, avorio, ceralacca e ottone. parrucca: a riccioli [colore, ombra, luce], lunga se arriva al petto; anonimo: niente occhi né bocca; buioViso: il viso è solo ombra [colore, occhi];
 // benda: sugli occhi, con le code al vento; lucerna: il cappello a due punte dell'Usciere; cappa: il cappuccio chiuso del Boia; lisci: capelli all'indietro; ghigno: un sorriso troppo largo; naso: a punta; pizzetto;
 // tavole: le due strisce bianche al collo; tracolla: la fascia di traverso; gorgiera: il colletto a pieghe; numero: quello del giurato; pergamena: esce dalla mano dietro e striscia per terra; fascicolo: fogli a ventaglio nella mano dietro
@@ -393,9 +401,9 @@ function spada(t, mano, gradi, s) {
 function asta(t, mano, gradi, s, acceso) {
   const r = gradi * Math.PI / 180, dx = Math.cos(r), dy = -Math.sin(r), [x, y] = mano, mazza = ['mazza', 'mannaia', 'martelletto'].includes(s.arma), cima = mazza ? 13 : s.arma === 'torta' || s.arma === 'boccale' ? 4 : s.arma === 'canna' || s.arma === 'soffio' ? 10 : 15;
   const P = (d, f = 0) => [x + dx * d - dy * f, y + dy * d + dx * f];
-  if (s.gocce) t.pezzo(NERO, p => gocce(p, s.arma === 'pala' ? [[P(15, 4)[0], P(15, 4)[1] + 4], [P(20)[0], P(20)[1] + 5]] : [[P(cima - 3, -4)[0], P(cima - 3)[1] + 3], [P(cima - 3, 4)[0], P(cima - 3)[1] + 5]], s));
+  if (s.gocce) t.pezzo(NERO, p => gocce(p, s.arma === 'pala' ? [[P(15, 4)[0], P(15, 4)[1] + 4], [P(20)[0], P(20)[1] + 5]] : s.arma === 'campanella' ? [[P(14, -5)[0], P(14, -5)[1] + 3], [P(14, 5)[0], P(14, 5)[1] + 4]] : [[P(cima - 3, -4)[0], P(cima - 3)[1] + 3], [P(cima - 3, 4)[0], P(cima - 3)[1] + 5]], s));
   t.pezzo(NERO, p => {
-    if (!['torta', 'boccale', 'buste', 'ago'].includes(s.arma)) p.linea(...P(mazza ? -4 : -13), ...P(cima), s.legno, mazza ? 3 : 2);
+    if (!['torta', 'boccale', 'buste', 'ago', 'campanella', 'turibolo'].includes(s.arma)) p.linea(...P(mazza ? -4 : -13), ...P(cima), s.legno, mazza ? 3 : 2);
     if (s.arma === 'mannaia') {                // la lama larga quasi quanto chi la porta, con il foro per appenderla
       p.poligono([P(6, -1), P(8, 10), P(14, 12), P(20, 11), P(21, -1)], s.ferro);
       p.linea(...P(8, 9), ...P(14, 11), s.ferroLuce, 2); p.linea(...P(14, 11), ...P(20, 10), s.ferroLuce, 2); p.linea(...P(7, 0), ...P(20, 0), '#6c7084', 2);
@@ -429,6 +437,22 @@ function asta(t, mano, gradi, s, acceso) {
       const caldo = acceso === false ? s.ferro : s.filo;
       p.linea(...P(-13), ...P(9), s.legno, 2); p.linea(...P(-13, -2), ...P(-13, 2), s.anello, 2); p.linea(...P(8), ...P(15), s.ferro, 2);
       p.linea(...P(15), ...P(23), caldo, 3); p.linea(...P(16), ...P(18, 6), caldo, 2); p.linea(...P(18, 6), ...P(14, 7), caldo, 2); p.linea(...P(17), ...P(22), s.ferroLuce, 1);
+    } else if (s.arma === 'campanella') {      // la campanella dei funerali, tenuta per il manico con la bocca in fuori. acceso: suona. fiocco: il nastro sul manico
+      p.linea(...P(-3), ...P(4), s.legno, 3); if (s.pomo) p.rett(P(-4)[0] - 0.5, P(-4)[1] - 0.5, 2, 2, s.pomo);
+      if (s.fiocco) { const [a, b] = P(1); p.linea(a - 1, b, a - 5, b + 5, s.fiocco, 2); p.linea(a - 1, b, a - 2, b + 7, s.fiocco, 1); }
+      p.poligono([P(4, -2), P(6, -4), P(11, -4), P(14, -6), P(14, 6), P(11, 4), P(6, 4), P(4, 2)], s.ferro);
+      p.linea(...P(6, -2), ...P(11, -2), s.ferroLuce, 1); p.linea(...P(7, 3), ...P(12, 4), s.ferroOmbra || '#5a5068', 1);
+      p.linea(...P(14, -6), ...P(14, 6), s.anello || s.ferroLuce, 1); if (s.anello) p.linea(...P(9, -4), ...P(9, 4), s.anello, 1);
+      if (s.gemma) p.rett(P(11)[0] - 1, P(11)[1] - 1, 2, 2, s.gemma);
+      if (s.moneta) moneta(p, ...P(9), 2.6, s.moneta);
+      if (s.alghe) for (const [f, h] of [[-4, 8], [0, 4], [3, 6]]) { const [a, b] = P(6, f); p.rett(a, b, 2, h, s.alghe[0]); p.rett(a, b + h - 1, 1, 1, s.alghe[1]); }
+      p.ellisse(...P(16), 1.5, 1.5, s.battaglio || s.ferroLuce);
+    } else if (s.arma === 'turibolo') {        // un incensiere appeso a tre catene: oscilla, e il fumo sale comunque sia girato
+      const catena = dy < -0.5 ? 11 : 15, [a, b] = P(catena), n = acceso ? 6 : 3;   // in alto è più corta, per non uscire dal fotogramma
+      for (let i = 0; i < n; i++) { const m = [3, 3, 2, 4, 3, 2][i]; p.rett(a - 1 + [0, 3, -2, -5, 5, 1][i], b - 9 - [0, 4, 8, 5, 9, 13][i], m, m, s.fumo[i % 2]); }
+      p.linea(...P(-1, -2), ...P(-1, 2), s.legno, 2); for (const f of [-3, 0, 3]) p.linea(...P(0), ...P(catena - 4, f), f ? s.catena : s.ferroLuce, 1);
+      p.ellisse(a, b, 5, 4, s.ferro); p.poligono([[a - 4, b - 2], [a, b - 7], [a + 4, b - 2]], s.ferro); p.rett(a - 5, b - 1, 11, 1, s.anello); p.rett(a - 3, b - 4, 2, 2, s.ferroLuce);
+      for (const d of [-3, 0, 3]) p.rett(a + d, b + 1, 1, 2, s.brace); p.rett(a - 2, b + 4, 5, 2, s.anello);
     } else if (s.arma === 'torta') {           // una torta su un piatto, sempre dritta come se la stesse portando in tavola
       const [a, b] = P(5), [c, ombra, crema, ciliegia] = s.torta;
       p.rett(a - 8, b + 2, 17, 2, s.ferro); p.rett(a - 5, b + 4, 11, 1, '#8c8898'); p.rett(a - 6, b - 4, 13, 6, c); p.rett(a - 6, b, 13, 2, ombra); p.rett(a - 6, b - 5, 13, 2, crema);
@@ -905,6 +929,17 @@ function testa(t, x, y, s, chiusi) {
     p.linea(x - 7, y + 7, x - 7, y - 3, s.vesteOmbra, 2);
     p.linea(x - 3, y - 8, x + 4, y - 7, s.vesteLuce);
   });
+  if (s.pianto && !chiusi) t.pezzo(null, p => { p.rett(x + 1, y + 3, 1, 2, s.pianto); p.rett(x + 4, y + 3, 1, 3, s.pianto); });
+  if (s.velo) t.pezzo(NERO, p => {            // cade dietro, fino ai fianchi, e davanti lascia scoperto solo il viso
+    const [c, ombra, luce, orlo] = s.velo;
+    p.poligono([[x + 6, y - 5], [x + 3, y - 9], [x - 3, y - 10], [x - 8, y - 6], [x - 10, y + 2], [x - 12, y + 13], [x - 15, y + 24], [x - 9, y + 22], [x - 6, y + 25], [x - 4, y + 10], [x - 4, y - 1], [x, y - 4]], c);
+    p.poligono([[x - 8, y - 5], [x - 10, y + 2], [x - 12, y + 13], [x - 15, y + 24], [x - 12, y + 23], [x - 9, y + 12], [x - 7, y + 2]], ombra);
+    p.linea(x - 3, y - 9, x + 3, y - 8, luce); p.linea(x - 5, y + 3, x - 7, y + 20, luce);
+    p.linea(x - 15, y + 24, x - 9, y + 22, orlo); p.linea(x - 9, y + 22, x - 6, y + 25, orlo); p.linea(x - 4, y - 1, x, y - 4, orlo); p.linea(x, y - 4, x + 6, y - 5, orlo); p.linea(x - 4, y, x - 4, y + 8, orlo);
+    if (s.stelle) for (const [a, b] of [[-7, 0], [-9, 8], [-8, 15], [-11, 19]]) p.punto(x + a, y + b, s.stelle);
+    if (s.risacca) for (const [i, a] of [-14, -11, -8].entries()) { p.rett(x + a, y + 21 + i % 2, 3, 3, s.risacca[0]); p.rett(x + a, y + 20 + i % 2, 2, 1, s.risacca[1]); }
+  });
+  if (s.crisantemo) t.pezzo(NERO, p => { const [a, b] = [x - 5, y - 6], [c, cuore] = s.crisantemo; p.rett(a - 1, b - 2, 3, 5, c); p.rett(a - 2, b - 1, 5, 3, c); p.punto(a, b, cuore); });
   if (s.falda) faldaLarga(t, x, y, s);
   if (s.tetto) tettoia(t, x, y, s, chiusi);
   if (s.cappello) t.pezzo(NERO, p => {
@@ -1153,7 +1188,7 @@ function figura(nome, posa) {
     if (s.funghi) t.pezzo(NERO, q => { for (const [a, h, r] of [[-5, -3, 3], [-8, 1, 2]]) { q.rett(sx + a, sy + h, 2, 3, s.funghi[1]); q.poligono([[sx + a - r + 1, sy + h], [sx + a + 1, sy + h - r], [sx + a + r + 1, sy + h]], s.funghi[0]); q.punto(sx + a + 1, sy + h - 1, s.funghi[1]); } });
   });
 
-  const lama = s.arma === 'spada' || s.gemella, lunga = ['mazza', 'attizzatoio', 'tridente', 'tromba', 'lancia', 'soffio', 'canna', 'pala', 'pendolo', 'cannocchiale', 'sacco', 'penna', 'paletta', 'alabarda', 'mannaia', 'rotolo', 'martelletto', 'cesoie', 'retino', 'torta', 'boccale', 'buste', 'ago', 'mestolo', 'lampione'].includes(s.arma), bastone = ['bastone', 'specchio', 'piumino', 'torcia', 'falcetto', 'diapason', 'alambicco'].includes(s.arma);
+  const lama = s.arma === 'spada' || s.gemella, lunga = ['mazza', 'attizzatoio', 'tridente', 'tromba', 'lancia', 'soffio', 'canna', 'pala', 'pendolo', 'cannocchiale', 'sacco', 'penna', 'paletta', 'alabarda', 'mannaia', 'rotolo', 'martelletto', 'cesoie', 'retino', 'torta', 'boccale', 'buste', 'ago', 'mestolo', 'lampione', 'campanella', 'turibolo'].includes(s.arma), bastone = ['bastone', 'specchio', 'piumino', 'torcia', 'falcetto', 'diapason', 'alambicco'].includes(s.arma);
   su(3, () => {
     if (s.arma === 'giostra') giostra(t, p.mano, p.arma, s);
     else if (lama) spada(t, p.mano, p.arma, s);
@@ -1304,6 +1339,17 @@ const conBastone = (nome, basso = STILI[nome].basso || 0) => ({
     figura(nome, { x: 1, giu: 1, busto: 2, mano: [33, 26], dietro: [12, 28], piedi: [16, 29], arma: 48, acceso: true }),
     figura(nome, { x: 1, giu: 1, busto: 2, mano: [33, 27], dietro: [12, 29], piedi: [16, 29], arma: 44, acceso: true }),
     figura(nome, { mano: [32, 30], dietro: [14, 31], arma: 75 })],
+});
+// La campanella pende dalla mano alzata. Quando attacca la porta indietro sopra alla testa e la fa suonare in faccia a chi ha davanti
+const conCampana = nome => ({
+  fermo: [0, 1, 1, 0].map((g, i) => figura(nome, { giu: g, testa: [0, i === 2 ? 1 : 0], mano: [36, 25 + g], dietro: [15, 32 + g], arma: -84 + [0, 5, 9, 5][i] })),
+  attacco: [
+    figura(nome, { x: -1, busto: -1, mano: [33, 21], dietro: [14, 30], arma: -66 }),
+    figura(nome, { x: -1, busto: -2, testa: [-1, 0], mano: [33, 19], dietro: [12, 28], piedi: [16, 27], arma: 96 }),
+    figura(nome, { x: -1, giu: 1, busto: -2, testa: [-1, 0], mano: [32, 19], dietro: [12, 27], piedi: [15, 27], arma: 106 }),
+    figura(nome, { x: 2, giu: 1, busto: 3, testa: [1, 1], mano: [36, 25], dietro: [12, 27], piedi: [15, 30], arma: -14, acceso: true, scia: [2, 80, 23] }),
+    figura(nome, { x: 2, giu: 1, busto: 3, testa: [1, 1], mano: [36, 26], dietro: [12, 28], piedi: [15, 30], arma: -30, acceso: true }),
+    figura(nome, { mano: [35, 26], dietro: [14, 31], arma: -96 })],
 });
 // Riempie la pala in basso, poi la rovescia davanti a sé. acceso false: la pala è vuota
 const conPala = nome => ({
@@ -2047,7 +2093,7 @@ Object.assign(STILI, {
   },
 });
 
-const MODI = { torta: conSpada, boccale: conSpada, buste: inGuardia([33, 34], 4), ago: inGuardia([34, 32], 40), mestolo: inGuardia([34, 32], 62), lampione: conSpada, giostra: inCarica, torcia: conBastone, falcetto: conBastone, diapason: conBastone, alambicco: conBastone, paletta: conSpada, alabarda: inGuardia([35, 33], 76), mannaia: inGuardia([34, 33], 58), rotolo: inGuardia([33, 32], 46), cesoie: inGuardia([33, 32], 58), retino: conRetino, martelletto: conMartelletto, dito: conDito, sacco: conSpada, penna: conSpada, piumino: conBastone, pendolo: conSpada, cannocchiale: conSpada, lancia: conSpada, canna: conSpada, soffio: conTromba, specchio: conBastone, tridente: conSpada, tromba: conTromba, spada: conSpada, mazza: conSpada, arco: conArco, bastone: conBastone, artigli: conArtigli, pugni: conPugni, gemelle: conGemelle, pala: conPala };
+const MODI = { campanella: conCampana, torta: conSpada, boccale: conSpada, buste: inGuardia([33, 34], 4), ago: inGuardia([34, 32], 40), mestolo: inGuardia([34, 32], 62), lampione: conSpada, giostra: inCarica, torcia: conBastone, falcetto: conBastone, diapason: conBastone, alambicco: conBastone, paletta: conSpada, alabarda: inGuardia([35, 33], 76), mannaia: inGuardia([34, 33], 58), rotolo: inGuardia([33, 32], 46), cesoie: inGuardia([33, 32], 58), retino: conRetino, martelletto: conMartelletto, dito: conDito, sacco: conSpada, penna: conSpada, piumino: conBastone, pendolo: conSpada, cannocchiale: conSpada, lancia: conSpada, canna: conSpada, soffio: conTromba, specchio: conBastone, tridente: conSpada, tromba: conTromba, spada: conSpada, mazza: conSpada, arco: conArco, bastone: conBastone, artigli: conArtigli, pugni: conPugni, gemelle: conGemelle, pala: conPala };
 
 function unisci(lato, anim) {
   const foglio = new Tela(lato * 6, lato * 4);
@@ -3590,6 +3636,17 @@ const ICONE = [
   ['......y......', '.rr...y...bb.', 'rrrr.yyy.bbbb', 'rrrr.ywy.bbbb', 'rryyyywyyyybb', 'yyywwwwwwwyyy', 'rryyyywyyyybb', '.rrr.ywy.bbb.', '..rr.yyy.bb..', '...rr.y.bb...', '....r.y.b....', '......y......', '.............'],
   /* medaglia: di bronzo, con il nastro rosso */ ['..rrr...rrr..', '..rrr...rrr..', '...rrr.rrr...', '...rrr.rrr...', '....rrrrr....', '....mmmmm....', '...mooooom...', '..mooywooom..', '..moywyooom..', '..moowyooom..', '..moooooomm..', '...mooomm....', '....mmmm.....'],
   /* pergamena: srotolata, con due righe scritte */ ['.............', '.mmmmmmmmmmm.', 'mwwwwwwwwwwwm', '.mmmmmmmmmmm.', '..ywwwwwwwy..', '..ywdddddwy..', '..ywwwwwwwy..', '..ywddddwwy..', '..ywwwwwwwy..', '.mmmmmmmmmmm.', 'mwwwwwwwwwwwm', '.mmmmmmmmmmm.', '.............'],
+  /* non morto: una mano che esce dalla terra */ ['....e...e....', '....e.e.e.e..', '....e.e.e.e..', '..e.e.e.e.e..', '..e.eeeeeee..', '..eeewwweee..', '...eeeeeeeh..', '....eeeeeh...', '.....eeeh....', '.....eeeh....', '..mm.eeeh.mm.', '.mmmmmmmmmmm.', 'mmkmmmmkmmmmm'],
+  /* pallore: un cuore che si svuota dall'alto */ ['.............', '..www...www..', '.wkkkw.wkkkw.', 'wkkkkkwkkkkkw', 'wkkkkkkkkkkkw', 'wkkkkkkkkkkkw', 'wqkkqqkkqqkkw', '.wqqqqqqqqqw.', '..wqqqqqqqw..', '...wqqqqqw...', '....wqqqw....', '.....wqw.....', '......w......'],
+  /* demoralizzato: due frecce in giù, il contrario di "carico" */ ['.lll.....lll.', '.lppl...lppl.', '..lppl.lppl..', '...lppppppl..', '....lppppl...', '.....lppl....', '.lll..ll.lll.', '.lppl...lppl.', '..lppl.lppl..', '...lpppppl...', '....lpppl....', '.....lpl.....', '......l......'],
+  /* maleficio: un occhio che piange sangue */ ['.............', '....rrrrr....', '..rrwwwwwrr..', '.rwwwzzzwwwr.', 'rwwwzzkzzwwwr', '.rwwwzzzwwwr.', '..rrwwwwwrr..', '....rrrrr....', '...z..z......', '...z..z..z...', '..zzz.z..z...', '..zzz....z...', '...z....zzz..'],
+  /* sangue: una goccia con dentro un teschio */ ['......z......', '......z......', '.....zrz.....', '.....zzz.....', '....zrzzz....', '...zrzzzzz...', '..zrwwwwwzz..', '..zwwwwwwwz..', '.zzwkkwkkwzz.', '.zzwkkwkkwzz.', '..zzwwwwwzz..', '..zzwkwkwzz..', '....zzzzz....'],
+  /* oscuro: un sole nero */ ['......q......', '......q......', '..q..nnn..q..', '...qnnnnnq...', '...nnkkknn...', '..nnkkkkknn..', 'qqnnkkkkknnqq', '..nnkkkkknn..', '...nnkkknn...', '...qnnnnnq...', '..q..nnn..q..', '......q......', '......q......'],
+  /* sacro: due ali sotto a un'aureola */ ['....yyyyy....', '...y.....y...', '....yyyyy....', '.............', 'w.....y.....w', 'ww...yyy...ww', 'www..yyy..www', 'gwwwwyyywwwwg', '.gwwwyyywwwg.', '..gwwyyywwg..', '...g.yyy.g...', '......y......', '.............'],
+  /* campana: quella dei funerali */ ['......m......', '.....mmm.....', '......m......', '....ggggg....', '...gwggggd...', '...gwggggd...', '...gwggggd...', '...gwggggd...', '..gwggggggd..', '.gwggggggggd.', '.nnnnnnnnnnn.', '.....qqq.....', '......q......'],
+  /* candela: quella della veglia */ ['......r......', '.....ror.....', '.....oyo.....', '.....oyo.....', '......o......', '......k......', '....wwwww....', '....wwwwg....', '....wgwwg....', '....wgwwg....', '....wwwwg....', '..nnnnnnnnn..', '...qqqqqqq...'],
+  /* fossa: una lapide sopra alla terra smossa */ ['.....ggg.....', '...gggggggd..', '...gwwgwwgd..', '...ggggggd...', '...gwwwwgd...', '...ggggggd...', '...gwwwggd...', '...ggggggd...', '...ggggggd...', '..mmmgmmmmm..', '.mmkmmmmkmmm.', 'mmmmmmkmmmmmm', '.............'],
+  /* osso */ ['........ww...', '.......wwww..', '.......wwwwww', '........wwwww', '.......wwwww.', '......www.w..', '.....www.....', '..w.www......', '.wwwww.......', 'wwwww........', 'wwwwww.......', '..wwww.......', '...ww........'],
 ];
 // Scintille: due lame che si toccano, quando una parata è perfetta. Saldo: tre tagli rossi e la barra finale, quando arriva il conto
 striscia('scintille', 64, 64, [6, 14, 22, 27, 30].map((r, i) => t => {
@@ -3659,5 +3716,5 @@ striscia('sigillo', 48, 64, [0, 1, 2, 3, 4].map(i => t => {
   t.rett(24, y - 4, 1, 8, L); t.rett(18, y - 3, 13, 1, L); for (const d of [18, 30]) { t.rett(d - 2, y + 1, 5, 1, L); t.rett(d, y - 2, 1, 3, L); } t.rett(22, y + 4, 5, 1, L);
 }));
 
-Object.assign(COLORI, { p: '#7a5fe0', l: '#c4b4ff', t: '#7fe0d0', a: '#3f9c9c' });
+Object.assign(COLORI, { p: '#7a5fe0', l: '#c4b4ff', t: '#7fe0d0', a: '#3f9c9c', n: '#7c3a60', q: '#d090b8', z: '#a81c34', e: '#a4c49c', h: '#64805f' });
 striscia('icone', 13, 13, ICONE.map(r => t => t.scritta(0, 0, r, COLORI)));

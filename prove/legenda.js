@@ -83,11 +83,11 @@ test('leggi, pubblico, carte coperte e scudo hanno la loro voce finché si vedon
 });
 // Ciò che le regole scrivono su chi combatte e non è uno stato da spiegare: chi è, i suoi numeri, il turno, a chi mira. Tutto il resto deve avere un'icona
 const NON_STATI = new Set(['id', 'tipo', 'lato', 'livello', 'esperienza', 'effetto', 'energia', 'energiaMassima', 'pv', 'pvMax', 'ulti', 'pvPrima', 'basi', 'ultima', 'attacco', 'velocita', 'energiaBase', 'intesaIniziale', 'curaLuce', 'curaPiu', 'scudoMassimo', 'riflesso', 'colpiForti', 'moltConto', 'critico', 'critDanno', 'eccesso', 'attesa',
-  'evocato', 'lettera', 'turni', 'mira', 'azione', 'aperto', 'rogoTurni', 'tipoCura', 'schema', 'scala', 'cupola', 'tolto', 'rinato', 'chiamati', 'giro', 'lati', 'coperto', 'storia', 'scartate', 'ricordi']);
+  'evocato', 'lettera', 'turni', 'mira', 'azione', 'aperto', 'rogoTurni', 'tipoCura', 'schema', 'scala', 'cupola', 'tolto', 'rinato', 'chiamati', 'giro', 'lati', 'coperto', 'storia', 'scartate', 'ricordi', 'vitaTolta']);   // vitaTolta: quanta vita massima torna a fine scontro a chi è non morto o pallido
 const ALTRO_NOME = { scudo: { eroi: 'scudo', nemici: 'cupola' }, inCarica: 'carico', faseDue: 'fase2', lastre: 'vetro', tenacia: 'tenace', sfida: 'sfidato', traccia: 'tracciaFuoco', immune: 'immuneFisico' };
 test('ogni stato che le regole mettono addosso a qualcuno è nella legenda', () => {
   const senza = new Set(), A = creaRegole(DATI), regioni = Object.keys(DATI.regioni), noti = new Set(tutti.map(([, id]) => id));
-  for (const regione of regioni) for (const gilda of [false, true]) for (const seme of [1, 2]) {
+  for (const regione of regioni) for (const gilda of [false, true]) for (const seme of [1, 2, 3]) {
     const p = A.nuoviProgressi();
     for (const id of regioni) p.completate[id] = 1;
     p.reclute = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo);
@@ -110,6 +110,32 @@ test('ogni stato che le regole mettono addosso a qualcuno è nella legenda', () 
     }
   }
   assert.deepEqual([...senza], []);
+});
+test('oscuri e sacri si vedono solo se in squadra c\'è chi porta Blood Curse', () => {
+  const prefica = ulti => new Map([[1, { id: 'prefica', tipo: 'prefica', lato: 'eroi', pv: 1, ulti }]]), indole = (tipo, ulti) => Stati.nemico({ tipo }, prefica(ulti)).map(([id]) => id).filter(id => ['oscuro', 'sacro'].includes(id));
+  const visti = new Set();
+  for (const tipo of nemici) {
+    assert.deepEqual(indole(tipo, 'requiem'), []);
+    assert.deepEqual(indole(tipo, 'bloodCurse'), DATI.nemici[tipo].indole ? [DATI.nemici[tipo].indole] : [], tipo);
+    visti.add(DATI.nemici[tipo].indole);
+  }
+  assert.ok(visti.has('oscuro') && visti.has('sacro') && visti.has(undefined));
+});
+test('il sangue maledetto dice quanto toglie al prossimo turno, e radunato vale anche nella storia', () => {
+  const stati = u => new Map(Stati.nemico({ tipo: 'scheletro', ...u }, new Map([[1, { tipo: 'lui', lato: 'eroi', pv: 1 }]])));
+  assert.equal(stati({ sangue: [31, 12, 5, 5] }).get('sangue'), '31');
+  assert.ok(!stati({ sangue: [] }).has('sangue'));
+  assert.ok(stati({ radunato: 2 }).has('radunato') && !stati({ radunato: 0 }).has('radunato'));
+});
+test('un morale che finisce con un pezzo di turno si legge con un decimale solo, scritto come nella sua lingua', () => {
+  const n = x => Object.fromEntries(Stati.eroe({ id: 'lui', pv: 1, sconforto: x }, false, feriti)).sconforto;
+  assert.deepEqual([3, 3.45, 2.45, 0.45, 0.02, 0].map(n), [3, 3.5, 2.5, 0.5, 0.1, undefined]);
+  for (const [lingua, scritto] of [['it', '3,5'], ['en', '3.5']]) {
+    const L = legenda(lingua, 640, 360, [], {}), u = { id: 'lui', tipo: 'lui', lato: 'eroi', pv: 9, pvMax: 9, sconforto: 3.45 }, p = L.pannello.partita;
+    Object.assign(p, { vista: new Map([['lui', u]]), nome: () => 'John', vitaNascosta: () => false, nomeMossa: () => '', descrivi: () => '', testoMossa: () => '', spinta: 0, cifra: x => traduci(lingua, 'numero', { n: Math.round(x * 100) / 100 }) });
+    Object.assign(L.pannello, { ultiDi: () => null, insieme: () => false, inArrivo: () => 0 });
+    assert.ok(L.vociDi(u, 260).some(v => v.nome.endsWith(` ${scritto}:`)), lingua);
+  }
 });
 test('aperta e chiusa si ricordano, e senza stati resta solo il pulsante', () => {
   memoria.clear();

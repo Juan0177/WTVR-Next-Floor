@@ -1,9 +1,10 @@
 /* VESTITI: come ogni pezzo di gear cambia chi lo porta. Sono ritocchi agli stili di disegna.js: ciò che non è scritto resta com'è.
    Un elenco ha una voce per livello, da 0 (non ancora rinforzato, uguale a prima); i pezzi unici ne hanno una sola, valida per tutti i livelli.
    Livello 1 e 2 sono di ferro e acciaio, poi ognuno prende il colore della zona che lo porta in negozio: 3 Cripta, 4 Fucina, 5 Castello, 6 Osservatorio, 7 Tribunale, 8 Giardino d'inverno, 9 Pozzo, 10 Casa.
-   Un pezzo nuovo vuole una voce qui e una in "gear", dentro aspetto.js. Tra le armi, "arma" cambia tutta la forma: la mazza della Sacerdotessa e l'attizzatoio del Fuochista.
+   Un pezzo nuovo vuole una voce qui e una in "gear", dentro aspetto.js. Tra le armi, "arma" cambia tutta la forma: la mazza della Sacerdotessa, l'attizzatoio del Fuochista e il turibolo della Prefica.
    Armi: lungaLama, altoArco, lama, lamaOmbra, guardia, cuore, larga, pomo, disco, denti, legno, punte, punteLunghe, filo, impugnatura, corda, dardo, globo, anello, corna, ferro, nocche, scia, moneta, soldo, acqua, gocce, goccia, carrucole, fune, mota
-   Armature: spalla [colore, ombra, luce, raggio], petto [colore, ombra, luce], gemma, grata, venature, manto, mantoLungo, bordoManto, orloManto, bavero, balza, stola, grembiule, borchie, tavole, scanalature [solchi, fasce], conci, medaglia, risacca [acqua, spuma], cascata, vera */
+   Armature: spalla [colore, ombra, luce, raggio], petto [colore, ombra, luce], gemma, grata, venature, manto, mantoLungo, bordoManto, orloManto, bavero, balza, stola, grembiule, borchie, tavole, scanalature [solchi, fasce], conci, medaglia, risacca [acqua, spuma], cascata, vera, velo [colore, ombra, luce, orlo]
+   La campanella della Prefica ha anche: ferroOmbra, battaglio, fiocco, alghe; il turibolo: catena, fumo, brace */
 const [FERRO, ACCIAIO, CRIPTA, RAME, ORO, NOTTE, TOGA] = [['#9aa0b2', '#646a80', '#ccd2e0'], ['#bcc4d6', '#747c94', '#f4f8ff'], ['#7c8ed4', '#485496', '#bccaff'], ['#d47c3e', '#8c4624', '#ffb870'], ['#f2ca5c', '#a87a2c', '#fff4c0'], ['#4a5cc0', '#2a3478', '#ffe08a'], ['#3a3448', '#1a1722', '#fbf4e4']];
 const [SERRA, PETALO, BRINA] = [['#5f9a5a', '#2f5a3c', '#b8e08c'], '#ff8468', '#c8ecfa'];   // foglie, fiori e gelo: i colori del Giardino d'inverno
 const [VERA, SOLDO, GOCCIA] = [['#4f94a8', '#24505f', '#b4eef0'], ['#f6c83c', '#a86a20', '#fff4b4'], '#7fdcf0'];   // pietra bagnata, monete e acqua: i colori del Pozzo
@@ -183,5 +184,27 @@ module.exports = {
       { manto: '#24482f', mantoOmbra: '#142a20', bordoManto: SERRA[2], orloManto: PETALO, spalla: spalla(SERRA, 3.5) },
       { manto: '#1f4a5a', mantoOmbra: '#122c38', bordoManto: SOLDO[0], risacca: [GOCCIA, '#ffffff'], stelle: SOLDO[0], spalla: [...VERA, 3.5, SOLDO] },
       { manto: '#432c58', mantoOmbra: '#241834', bordoManto: FINESTRA, orloManto: TEGOLA, stelle: FINESTRA, spalla: [TEGOLA, '#74283c', '#f08a78', 3.5] }],
+  },
+  prefica: {
+    campanella: [{}, { fiocco: '#1e1828', anello: FERRO[2] }, { fiocco: '#a8527e', anello: ORO[0], pomo: ORO[0] },
+      { ferro: CRIPTA[0], ferroOmbra: CRIPTA[1], ferroLuce: CRIPTA[2], anello: ACCIAIO[2], pomo: ACCIAIO[0], scia: '#bccaff' },
+      { ferro: RAME[0], ferroOmbra: RAME[1], ferroLuce: RAME[2], legno: '#5a4238', battaglio: '#ff8a3c', gemma: '#ffe08a', scia: '#ff9a4a' },
+      { ferro: '#a8dcec', ferroOmbra: '#5fa8cc', ferroLuce: '#ffffff', legno: '#f0e4c8', anello: ORO[0], pomo: ORO[0], battaglio: '#e0607c', scia: '#d4f6ff' },
+      { ferro: '#4a5cc0', ferroOmbra: '#2a3478', ferroLuce: '#c8d0ff', legno: '#33407c', anello: '#ffe08a', pomo: '#ffe08a', gemma: '#fff6d0', battaglio: '#ffe08a', scia: '#a4b0f4' },
+      { ferro: '#5a5470', ferroOmbra: '#2e2a3a', ferroLuce: '#fbf4e4', legno: '#3a3448', anello: OTTONE, pomo: CERA, fiocco: CERA, battaglio: CERA, scia: '#ffb4a8' },
+      { ferro: SERRA[0], ferroOmbra: SERRA[1], ferroLuce: SERRA[2], legno: '#6a4a34', anello: PETALO, pomo: PETALO, battaglio: '#f0fff0', scia: SERRA[2] },
+      { ferro: VERA[0], ferroOmbra: VERA[1], ferroLuce: VERA[2], legno: '#3c6a7a', anello: SOLDO[0], moneta: SOLDO, battaglio: SOLDO[0], gocce: GOCCIA, scia: GOCCIA },
+      { ferro: TEGOLA, ferroOmbra: '#74283c', ferroLuce: '#f08a78', legno: '#5c3c64', anello: FINESTRA, pomo: FINESTRA, battaglio: '#fff6d8', scia: MURO[2] }],
+    campanaSommersa: [{ ferro: '#5f8a78', ferroOmbra: '#2c4a48', ferroLuce: '#a8d8b8', legno: '#4a4038', anello: '#c08a4a', battaglio: '#bfeaf6', alghe: ['#5f9040', '#a4d060'], gocce: GOCCIA, scia: '#7fdcf0' }],
+    turiboloNero: [{ arma: 'turibolo', legno: '#c8a050', catena: '#a89cb4', ferro: '#3a3044', ferroLuce: '#a898b8', anello: '#c8a050', brace: '#ff7a5c', fumo: ['#a8527e', '#6d4468'], scia: '#d07aa8' }],
+    veloLutto: [{}, { velo: ['#30283c', '#1e1828', '#7a688c', FERRO[2]], balza: ['#30283c', FERRO[2]] }, { velo: ['#30283c', '#1e1828', '#7a688c', ORO[0]], balza: ['#30283c', ORO[0]], stola: ['#30283c', ORO[0]] },
+      { velo: ['#363c6a', '#20244a', CRIPTA[0], CRIPTA[2]], balza: ['#363c6a', CRIPTA[2]], stola: ['#363c6a', CRIPTA[2]], spalla: spalla(CRIPTA, 2.5), cinta: CRIPTA[2] },
+      { velo: ['#4e2622', '#2e1618', RAME[0], RAME[2]], balza: [RAME[1], RAME[2]], stola: ['#4e2622', RAME[2]], spalla: spalla(RAME, 2.5), cinta: '#ff8a3c' },
+      { velo: ['#4c4468', '#2c2844', '#9fe6f6', ORO[0]], balza: ['#ffffff', ORO[0]], stola: ['#d4ecf4', ORO[0]], spalla: spalla(ORO, 3), cinta: ORO[0] },
+      { velo: ['#262f68', '#161c44', '#6a7ce0', '#ffe08a'], stelle: '#ffe08a', balza: ['#262f68', '#ffe08a'], stola: ['#262f68', '#ffe08a'], spalla: spalla(NOTTE, 3), cinta: '#ffe08a' },
+      { velo: ['#2c2838', '#1a1722', '#fbf4e4', CERA], balza: ['#1a1722', '#fbf4e4'], stola: ['#fbf4e4', CERA], spalla: spalla(TOGA, 3), cinta: CERA },
+      { velo: ['#24482f', '#142a20', SERRA[2], PETALO], stelle: '#ffd8c8', balza: ['#24482f', SERRA[2]], stola: ['#3f7a48', '#f6ecd8'], spalla: spalla(SERRA, 3), cinta: PETALO },
+      { velo: ['#1f4a5a', '#122c38', VERA[2], SOLDO[0]], risacca: [GOCCIA, '#ffffff'], balza: ['#2f6c80', VERA[2]], stola: ['#2f6c80', SOLDO[0]], spalla: [...VERA, 3.5, SOLDO], cinta: SOLDO[0] },
+      { velo: ['#432c58', '#241834', TEGOLA, FINESTRA], stelle: FINESTRA, balza: [TEGOLA, FINESTRA], stola: ['#432c58', FINESTRA], spalla: [TEGOLA, '#74283c', '#f08a78', 3.5], cinta: FINESTRA }],
   },
 };
