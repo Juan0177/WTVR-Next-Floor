@@ -1,7 +1,7 @@
 /* SQUADRA: chi viene, che cosa fanno insieme e con quali ulti. Una pagina sola per la squadra della storia, quella della gilda, tutte e due dove ne servono due, e le due miste della Stampede.
    Tre parti, come nella scheda di un personaggio: i membri con ruolo e statistiche, le combinazioni, le ulti di tutti. A sinistra (in alto in verticale) l'elenco, e in un riquadro fermo quello che si guarda: toccare serve a leggere, si cambia con il pulsante.
    Che cosa si può fare lo dice "formazione": { titolo, gruppi: [{ nome, ids, posti, tinta, fissa }], fuori: { nome, ids }, noti, mossa(id), conChi(id), scambia(a, b), nota, avviso, sotto(f) }.
-   mossa(id): il pulsante di quel personaggio, { testo, azione, spento, perche }. conChi(id): al posto di chi può andare. Le combinazioni le trovano le regole (R.combinazioni), i testi sono in grafica.squadra e grafica.combinazioni. */
+   mossa(id): il pulsante di quel personaggio, { testo(nome), azione, spento, perche }. conChi(id): al posto di chi può andare. Le combinazioni le trovano le regole (R.combinazioni), i testi sono in grafica.squadra e grafica.combinazioni. */
 Object.assign(Schermate.prototype, {
   sq(chiave, valori) { return this.partita.t('grafica.squadra.' + chiave, valori); },
 
@@ -14,8 +14,8 @@ Object.assign(Schermate.prototype, {
       titolo: this.sq(conGilda ? 'due' : 'titolo'), noti: [[...squadra, ...fuori], gilda],
       gruppi: [{ nome: conGilda ? this.sede('storia') : this.sq('viene'), ids: squadra, posti: R.postiCompagni(pr) + 2 }, ...(gilda.length ? [{ nome: this.sede('squadra'), ids: gilda, posti: gilda.length, tinta: ASPETTO.colori.essenza }] : [])],
       fuori: { nome: this.sq('casa'), ids: fuori },
-      mossa: id => (gilda.includes(id) ? { perche: this.sq('tuttaGilda') } : protagonista(id) ? { perche: this.sq('sempre') } : squadra.includes(id) ? { testo: this.sq('lascia', { chi: p.nomeEroe(id) }), azione: fatto(() => R.lasciaRecluta(pr, id)) }
-        : { testo: this.sq('porta', { chi: p.nomeEroe(id) }), vivo: true, azione: R.squadraPiena(pr) ? () => this.cominciaScambio(id) : fatto(() => R.scegliRecluta(pr, id)) }),
+      mossa: id => (gilda.includes(id) ? { perche: this.sq('tuttaGilda') } : protagonista(id) ? { perche: this.sq('sempre') } : squadra.includes(id) ? { testo: chi => this.sq('lascia', { chi }), azione: fatto(() => R.lasciaRecluta(pr, id)) }
+        : { testo: chi => this.sq('porta', { chi }), vivo: true, azione: R.squadraPiena(pr) ? () => this.cominciaScambio(id) : fatto(() => R.scegliRecluta(pr, id)) }),
       conChi: () => squadra.filter(id => !protagonista(id)),
       scambia: (id, via) => { R.lasciaRecluta(pr, via); R.scegliRecluta(pr, id); },
       nota: this.sq('piena'),
@@ -25,8 +25,8 @@ Object.assign(Schermate.prototype, {
     const { partita: p } = this, { gilda } = p.progressi, squadra = p.squadraGilda, fatto = azione => () => { azione(); Effetti.fai('buff'); p.salva(); this.rifai(); };
     return {
       titolo: this.sede('squadra'), noti: [gilda], gruppi: [{ nome: this.sq('viene'), ids: squadra, posti: gilda.length }], fuori: { nome: this.sq('sede'), ids: p.riserve },
-      mossa: id => (!squadra.includes(id) ? { testo: this.sq('porta', { chi: p.nomeEroe(id) }), vivo: true, azione: fatto(() => { p.riserve = p.riserve.filter(x => x !== id); }) }
-        : squadra.length === 1 ? { perche: this.sede('almenoUno') } : { testo: this.sq('lasciaSede', { chi: p.nomeEroe(id) }), azione: fatto(() => { p.riserve = [...p.riserve, id]; }) }),
+      mossa: id => (!squadra.includes(id) ? { testo: chi => this.sq('porta', { chi }), vivo: true, azione: fatto(() => { p.riserve = p.riserve.filter(x => x !== id); }) }
+        : squadra.length === 1 ? { perche: this.sede('almenoUno') } : { testo: chi => this.sq('lasciaSede', { chi }), azione: fatto(() => { p.riserve = [...p.riserve, id]; }) }),
     };
   },
   // Le due della Stampede restano sempre da sei: si può solo scambiare qualcuno
@@ -34,7 +34,7 @@ Object.assign(Schermate.prototype, {
     const { partita: p } = this, pr = p.progressi, squadre = R.squadreProposte(pr), ci = R.perStampede(pr), fuori = ci.filter(id => !squadre.flat().includes(id)), tinte = [ASPETTO.colori.oro, ASPETTO.colori.essenza];
     return {
       titolo: this.sq('due'), noti: [ci], gruppi: squadre.map((ids, i) => ({ nome: this.st('squadra', { numero: i + 1 }), ids, posti: ids.length, tinta: tinte[i] })), fuori: { nome: this.st('fuori'), ids: fuori },
-      mossa: id => ({ testo: this.sq('scambia'), vivo: true, azione: () => this.cominciaScambio(id) }),
+      mossa: id => ({ testo: () => this.sq('scambia'), vivo: true, azione: () => this.cominciaScambio(id) }),
       conChi: id => ci.filter(x => !(squadre.find(l => l.includes(id)) || fuori).includes(x)),
       scambia: (a, b) => { pr.stampede.squadre = squadre.map(l => l.map(x => (x === a ? b : x === b ? a : x))); },
       nota: this.sq('conChi'), avviso: this.insiemeStampede(squadre) ? '' : this.st('divisi'),
@@ -51,6 +51,7 @@ Object.assign(Schermate.prototype, {
   },
   paginaSquadra(M, indietro) {
     const { partita: p, corpo: f, cornice: c } = this, C = ASPETTO.colori, F = p.stanza.formato, verticale = F.alto > F.largo, { parti: { stacco, alta }, dettaglio } = ASPETTO.scheda, quali = ['membri', 'insieme', 'ulti'], cima = 37 + stacco + alta;
+    this.formata = M;                         // quella che si sta guardando
     if (!quali.includes(this.parte)) [this.parte] = quali;
     const l = verticale ? F.largo : ASPETTO.squadra.dettaglio(F.largo), a = verticale ? dettaglio.sotto : F.alto - cima, posto = { x: F.largo - l, y: F.alto - a, l, a }, area = verticale ? { x: 0, y: cima, l, a: F.alto - cima - a } : { x: 0, y: cima, l: F.largo - l, a };
     if (this.daScambiare && !(this.parte === 'membri' && M.conChi?.(this.daScambiare).length)) this.daScambiare = null;
@@ -96,7 +97,7 @@ Object.assign(Schermate.prototype, {
   parteMembri(f, M, posto) {
     const { partita: p } = this, C = ASPETTO.colori, { carta: misure, icone } = ASPETTO.squadra, tutti = [...M.gruppi.flatMap(g => g.ids), ...M.fuori.ids], da = this.daScambiare, bersagli = da ? M.conChi(da) : null;
     if (!(bersagli || tutti).includes(this.chiVisto)) [this.chiVisto] = bersagli || tutti;
-    const id = this.chiVisto, letto = da || id, legati = this.legamiDi(M, letto).filter(k => k.attiva).flatMap(k => k.chi), mossa = da ? { testo: this.sq('alPosto', { chi: p.nomeEroe(id) }), vivo: true, azione: () => this.fineScambio(M, id) } : M.mossa(id);
+    const id = this.chiVisto, letto = da || id, legati = this.legamiDi(M, letto).filter(k => k.attiva).flatMap(k => k.chi), mossa = da ? { testo: chi => this.sq('alPosto', { chi }), chi: id, vivo: true, azione: () => this.fineScambio(M, id) } : M.mossa(id);
     this.prendiUlti = mossa.azione || null;   // Spazio o Invio
     if (da) f.paragrafo(M.nota, C.oro);
     else if (M.avviso) f.paragrafo(M.avviso, C.oro);
@@ -163,8 +164,11 @@ Object.assign(Schermate.prototype, {
     if (mossa.testo) {
       const annulla = this.daScambiare ? c.larga(this.v('annulla')) + 20 : 0;
       fondo -= tasto;
+      const posto = l - (annulla && annulla + 6);
+      let nome = p.nomeEroe(mossa.chi || id);
+      while (nome && c.larga(mossa.testo(nome)) > posto - 20) nome = nome.slice(0, -1);   // solo con i nomi più larghi
       if (annulla) c.bottone(x, fondo, annulla, tasto, this.v('annulla'), () => this.lasciaScambio());
-      c.bottone(x + (annulla && annulla + 6), fondo, l - (annulla && annulla + 6), tasto, mossa.testo, mossa.azione, { vivo: mossa.vivo, tasto: 'sblocca' });
+      c.bottone(x + l - posto, fondo, posto, tasto, mossa.testo(nome), mossa.azione, { vivo: mossa.vivo, tasto: 'sblocca' });
       fondo -= 12;                            // il nome del tasto sta a cavallo del bordo
     } else for (const r of c.aCapo(mossa.perche, l).reverse()) { fondo -= 14; c.testo(x, fondo, r, C.tenue); }
     this.faccia(c, x, y, id, C.bene);
@@ -213,22 +217,23 @@ Object.assign(Schermate.prototype, {
     if (altre.length) { this.sezione(f, this.sq('mancano')); mostra(altre); }
     this.dettaglioInsieme(this.cornice, tutte.find(k => k.dove === this.comboVista), posto);
   },
-  // Davanti al nome chi la fa, o i due elementi di una reazione
-  segniInsieme(f, { tra, elementi, fuori }, x, y) {
-    const C = ASPETTO.colori, passo = !elementi && tra.length > 2 ? 14 : 21;
+  // Davanti al nome chi la fa, o i due elementi di una reazione. passo: da un ritratto all'altro
+  segniInsieme(f, { tra, elementi, fuori }, x, y, passo) {
+    const C = ASPETTO.colori;
     (elementi || tra).forEach((e, i) => {
       const X = x + i * passo, spento = elementi ? tra.every(id => D.personaggi[id].elemento !== e || fuori.includes(id)) : fuori.includes(e);
       f.fondo.fillStyle(C.spento); f.fondo.fillRect(X - 1, y - 1, 22, 22);
       f.fondo.fillStyle(elementi || spento ? C.fondo : f.colore({ tipo: e })); f.fondo.fillRect(X, y, 20, 20);
       (elementi ? f.icona(X + 3, y + 3, ASPETTO.elementi[e]) : f.ritratto(X, y, { tipo: e, lato: 'eroi' })).setAlpha(spento ? 0.45 : 1);
     });
-    return ((elementi || tra).length - 1) * passo + 20;
   },
   casellaInsieme(f, k) {
     const C = ASPETTO.colori, { alta } = ASPETTO.squadra.insieme, { x, y, largo: l } = f, vista = k.dove === this.comboVista;
     f.scheda(x, y, l, alta, vista ? C.scelta : k.attiva ? C.scheda : C.spento, vista ? C.bordoVivo : C.bordo, f.fondo, vista ? 2 : 1);
-    const X = x + 6 + this.segniInsieme(f, k, x + 6, y + 9) + 6, posto = x + l - 4 - X;
-    f.testo(X, y + 6, this.accorcia(f, this.nomeCombinazione(k), posto), k.attiva ? C.testo : C.tenue);
+    // Con i nomi lunghi i ritratti si sovrappongono un po', così il nome si legge intero
+    const nome = this.nomeCombinazione(k), quanti = (k.elementi || k.tra).length - 1, passo = Math.max(11, Math.min(quanti > 1 ? 14 : 21, Math.floor((l - 42 - f.larga(nome)) / quanti))), X = x + 34 + quanti * passo, posto = x + l - 8 - X;
+    this.segniInsieme(f, k, x + 8, y + 9, passo);
+    f.testo(X, y + 6, this.accorcia(f, nome, posto), k.attiva ? C.testo : C.tenue);
     f.testo(X, y + 21, this.accorcia(f, k.chiusa ? this.s('bloccata') : k.manca.length ? this.sq('manca', { chi: k.tipo === 'reazione' ? this.partita.t('gilda.elementi.' + D.personaggi[k.manca[0]].elemento) : this.elencoNomi(k.manca, 'e') }) : this.sq('tipi.' + k.tipo), posto), C.tenue);
     this.daLeggere(f, 'comboVista', k.dove, l, alta);
   },
@@ -272,8 +277,8 @@ Object.assign(Schermate.prototype, {
     const righe = M.gruppi.map(g => { const due = ['lui', 'lei'].every(id => g.ids.includes(id)); return { g, chi: [...(due ? [['lui', 'lei']] : []), ...g.ids.filter(id => R.ultiDi(id)).map(id => [id])].map(ids => ({ ids, ulti: this.vociUlti(ids[0], pr).filter(v => !v.con) })) }; });
     for (const { chi } of righe) for (const { ids, ulti } of chi) voci.push(...ulti.map(v => ({ ...v, di: ids[0] })));
     if (!voci.some(v => v.u === this.ultiVista)) this.ultiVista = voci.find(v => v.sua).u;
-    const vista = voci.find(v => v.u === this.ultiVista), prendi = v => () => { if (this.ultiAScelta(v.di, pr).scegli(v.u)) { Effetti.fai('buff'); p.salva(); this.ultiVista = v.u; this.rifai(); } };
-    this.prendiUlti = vista.scelta && !vista.sua ? prendi(vista) : null;
+    const vista = voci.find(v => v.u === this.ultiVista), fa = v => (v.scelta && !v.sua ? () => { if (this.ultiAScelta(v.di, pr).scegli(v.u)) { Effetti.fai('buff'); p.salva(); this.ultiVista = v.u; this.rifai(); } } : this.versoNodo(v, pr));
+    this.prendiUlti = fa(vista);
     // Il nome sta di lato se accanto ci stanno tre caselle, altrimenti sopra
     const { x, largo } = f, dentro = largo - lato, affianco = Math.floor((dentro - tra * 2) / 3) >= minima, posti = affianco ? dentro : largo, quante = Math.max(3, Math.floor((posti + tra) / (Math.min(massima, 130) + tra))), l = Math.min(massima, Math.floor((posti - (quante - 1) * tra) / quante));
     for (const { g, chi } of righe) {
@@ -282,7 +287,7 @@ Object.assign(Schermate.prototype, {
         const { y } = f, nome = this.accorcia(f, ids.map(id => p.nomeEroe(id)).join(', '), affianco && ids.length < 2 ? lato - 4 : largo - 60), su = affianco ? 0 : 26, X = x + (affianco ? lato : 0);
         ids.forEach((id, i) => { f.fondo.fillStyle(f.colore({ tipo: id })); f.fondo.fillRect(x + i * 22, y, 20, 20); f.ritratto(x + i * 22, y, { tipo: id, lato: 'eroi' }); });
         if (affianco) { if (ids.length < 2) f.testo(x, y + 23, nome, C.testo); } else f.testo(x + ids.length * 22 + 6, y + 5, nome, C.testo);
-        ulti.forEach((v, i) => { Object.assign(f, { x: X + i % quante * (l + tra), y: y + su + Math.floor(i / quante) * (alta + tra), largo: l }); this.casellina(f, v, v === vista || v.u === vista.u, v.scelta && !v.sua && prendi({ ...v, di: ids[0] })); });
+        ulti.forEach((v, i) => { Object.assign(f, { x: X + i % quante * (l + tra), y: y + su + Math.floor(i / quante) * (alta + tra), largo: l }); this.casellina(f, v, v.u === vista.u, fa({ ...v, di: ids[0] })); });
         Object.assign(f, { x, largo, y: y + su + Math.ceil(ulti.length / quante) * (alta + tra) + (affianco ? 4 : 8) });
       }
       f.y += 4;
