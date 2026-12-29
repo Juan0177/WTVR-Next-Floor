@@ -1,6 +1,6 @@
 # Next Floor in Phaser
 
-Tutto il gioco del prototipo in pixel art: un borgo visto dall'alto in cui si cammina, con negozio, casa, skill tree e abitanti, scelta del protagonista, sette zone da 10 piani (Cripta, Fucina, Arena, Castello di vetro, Osservatorio, Teatro e Tribunale) con buff, riposo, guardiano e boss, la Sacerdotessa, il Guardiano di pietra, la Gladiatrice, il Fuochista e l'Assassino. Si apre `index.html` con un doppio clic, senza server.
+Tutto il gioco del prototipo in pixel art: un borgo visto dall'alto in cui si cammina, con negozio, casa, skill tree e abitanti, scelta del protagonista, nove zone da 10 piani (Cripta, Fucina, Arena, Castello di vetro, Osservatorio, Teatro, Tribunale, Giardino d'inverno e Pozzo) con buff, riposo, guardiano e boss, la Sacerdotessa, il Guardiano di pietra, la Gladiatrice, il Fuochista e l'Assassino. Si apre `index.html` con un doppio clic, senza server.
 
 Numeri, testi e regole arrivano da `prototipo/index.html`, senza differenze.
 
@@ -186,6 +186,8 @@ Alla porta della torre, quando c'è qualcosa da scegliere. A sinistra c'è la to
 Nell'Osservatorio, dopo ogni piano, si sceglie da dove passare per il prossimo (`percorso` in `schermate.js`): sulla carta ci sono il premio e i nemici che aspettano. Prima di guardiano e riposo la strada è una sola, e la schermata compare solo se il piano appena vinto dava oro. Le icone dei premi sono in `strade`, dentro `aspetto.js`; il resto lo decidono le regole (`strade` in `DATI`), quindi un'altra zona può averle senza toccare la grafica.
 
 Nel Teatro chi è in posa sta sotto a un riflettore (`inPosa` in `stanza.js`), e prima di toccarlo si legge il danno del contrattacco sopra a chi colpirebbe. Il camerino è una finestra (`camerino` in `schermate.js`) che si apre dai buff e dal riposo prima dei piani 4, 7 e 10; la stessa scelta degli effetti dei critici è dal fabbro. Finito il Teatro il villaggio sale ancora di un livello (`mappa-borgo-5.png`).
+
+Il Pozzo è di notte: `ambienti.pozzo` e `ambienti.pozzoFondo` in `aspetto.js` hanno solo le luci delle candele e dell'oro, e `senzaFiamma` toglie la torcia dove nessun muro la regge.
 
 Nel Tribunale le ombre vanno verso le finestre, non dalla parte opposta: è un indizio della trama, disegnato negli sfondi, e non va corretto. Lo stesso vale per lo schienale con la targhetta vuota. Due effetti cadono sui bersagli come `cipria`: `dito` e `sigillo`, da usare come `segno` in `mosse`.
 

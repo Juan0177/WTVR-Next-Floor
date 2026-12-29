@@ -347,6 +347,16 @@ const CASI = (R, regione = 'cripta') => ({
       'tutto + tratti': progressi(R, 8, aperti('giardino'), tutti(conArmi(8, 30, skill(30)), temprati(3), sovra, conTratti(R, 3))),
     };
   },
+  // Lo stesso, dopo il Pozzo
+  pozzo: () => {
+    const nodi = metàNodi('pozzo', 'granitoTriplo'), armi = p => { for (const id of NORMALE) if (DATI.gear[id].slot === 'arma') p.gear[id] = 9; }, skill = livello => R.massimoSkill(livello);
+    return {
+      'metà': progressi(R, 8, nodi, tutti(conArmi(9, 33, skill(33)), armi, temprati(3), conTratti(R, 1))),
+      'tutto': progressi(R, 9, aperti('pozzo'), tutti(conArmi(9, 35, skill(35)), temprati(3), sovra, conTratti(R, 1))),
+      'tutto + 2 tratti': progressi(R, 9, aperti('pozzo'), tutti(conArmi(9, 35, skill(35)), temprati(3), sovra, conTratti(R, 2))),
+      'tutto + tratti': progressi(R, 9, aperti('pozzo'), tutti(conArmi(9, 35, skill(35)), temprati(3), sovra, conTratti(R, 3))),
+    };
+  },
 })[regione]();
 
 // Una carriera intera: compra appena può la cosa meno cara, riparte sempre dal 6 quando si può

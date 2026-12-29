@@ -174,7 +174,7 @@ test('offerte: i buff della Fucina escono solo lì e più spesso degli altri', (
 // Prima di ogni azione nemica, l'intenzione mostrata deve essere quello che succede a ogni bersaglio
 test('intenzioni esatte in run intere nella Fucina', () => {
   let colpi = 0, aTutti = 0, cadute = 0, caldi = 0, scudi = 0;
-  for (let seme = 0; seme < 300; seme++) {
+  for (let seme = 0; seme < 330; seme++) {
     const p = progressi({ nodi: seme % 2 ? Object.keys(DATI.nodi) : [], gear: { spada: 3, corazza: 3, arco: 3, mantello: 3, bastone: 3, veste: 3 } });
     for (const id of Object.keys(p.livelli)) p.livelli[id] = 3;
     const s = R.nuovaRun(seme, p, false, 'fucina');

@@ -14,7 +14,8 @@ const TAPPE = [['arena', 'arrivo', 'C+R'], ['arena', 'metà', 'C+B'], ['arena', 
                ['teatro', 'metà', 'C+R+L'], ['teatro', 'tutto', 'C+L+B'], ['teatro', 'tutto', 'R+L+E'], ['teatro', 'tutto', 'C+B+E'], ['teatro', 'tutto', 'C+R+L'],
                ['teatro', 'metà + 1 tratto', 'C+R+E'], ['teatro', 'tutto + tratti', 'C+R+E'], ['teatro', 'tutto + tratti', 'R+L+B'], ['teatro', 'tutto + tratti', 'C+L+B'],
                ['tribunale', 'metà', 'C+R+L'], ['tribunale', 'tutto', 'C+L+B'], ['tribunale', 'tutto', 'R+L+E'], ['tribunale', 'tutto', 'C+R+E'], ['tribunale', 'tutto + tratti', 'C+R+E'], ['tribunale', 'tutto + tratti', 'R+L+B'], ['tribunale', 'tutto + tratti', 'C+L+B'],
-               ['giardino', 'metà', 'C+R+L+B'], ['giardino', 'tutto', 'C+R+L+B'], ['giardino', 'tutto', 'C+R+L+E'], ['giardino', 'tutto', 'R+L+B+E'], ['giardino', 'tutto + 2 tratti', 'C+R+L+E'], ['giardino', 'tutto + tratti', 'C+R+L+B'], ['giardino', 'tutto + tratti', 'C+R+B+E']];
+               ['giardino', 'metà', 'C+R+L+B'], ['giardino', 'tutto', 'C+R+L+B'], ['giardino', 'tutto', 'C+R+L+E'], ['giardino', 'tutto', 'R+L+B+E'], ['giardino', 'tutto + 2 tratti', 'C+R+L+E'], ['giardino', 'tutto + tratti', 'C+R+L+B'], ['giardino', 'tutto + tratti', 'C+R+B+E'],
+               ['pozzo', 'metà', 'C+R+L+B'], ['pozzo', 'tutto', 'C+R+L+B'], ['pozzo', 'tutto', 'C+R+L+E'], ['pozzo', 'tutto', 'R+L+B+E'], ['pozzo', 'tutto + 2 tratti', 'C+R+L+E'], ['pozzo', 'tutto + tratti', 'C+R+L+B'], ['pozzo', 'tutto + tratti', 'C+R+B+E']];
 
 function party(R, [regione, caso, squadra], finita = false) {
   const p = conCompagni(CASI(R, regione)[caso], squadra), fino = REGIONI.indexOf(regione) + finita;
@@ -38,7 +39,7 @@ function sfida(R, p, tipo, nome) {
   throw new Error('sfida infinita');
 }
 // Una squadra incontra solo le ombre delle regioni finite; quelle dall'Osservatorio in poi, mentre ci si è, le vede solo chi ha tutto
-const incontra = (R, tipo, [regione, caso]) => (tipo === R.PROVA ? regione === 'osservatorio' : REGIONI.indexOf(R.postoCapo(tipo).regione) < REGIONI.indexOf(regione) + (['osservatorio', 'teatro', 'tribunale', 'giardino'].includes(regione) && caso.startsWith('tutto')));
+const incontra = (R, tipo, [regione, caso]) => (tipo === R.PROVA ? regione === 'osservatorio' : REGIONI.indexOf(R.postoCapo(tipo).regione) < REGIONI.indexOf(regione) + (['osservatorio', 'teatro', 'tribunale', 'giardino', 'pozzo'].includes(regione) && caso.startsWith('tutto')));
 function misura({ tipo, nome, tappa, n }) {
   const R = creaRegole(DATI), p = party(R, tappa, tappa[1].startsWith('tutto')), esiti = Array.from({ length: n }, () => sfida(R, p, tipo, nome));
   const vinte = esiti.filter(e => e.vinta).length / n, round = esiti.reduce((t, e) => t + e.round, 0) / n, turni = esiti.reduce((t, e) => t + e.turni, 0) / n;
@@ -58,7 +59,8 @@ else if (require.main === module) {
   const n = Number(process.argv[2]) || 300, R = creaRegole(DATI), ombre = process.argv[3] && process.argv[3] !== 'tutte' ? process.argv[3].split(',') : [...R.tombe, R.PROVA], giocatori = process.argv[4]?.split(',') || ['medio', 'attento', 'auto'], lavori = [];
   for (const nome of giocatori) {
     for (const tipo of ombre) TAPPE.forEach((tappa, i) => { if (incontra(R, tipo, tappa)) lavori.push({ tipo, nome, tappa, i, n }); });
-    TAPPE.forEach((tappa, i) => lavori.push({ nome, tappa, i, n: Math.ceil(n / 5) }));
+    // La torre di una regione a due squadre si misura con simula-giardino.js
+    TAPPE.forEach((tappa, i) => !DATI.regioni[tappa[0]].stagioni && lavori.push({ nome, tappa, i, n: Math.ceil(n / 5) }));
   }
   const pc = e => (e ? Math.round(e.vinte * 100) + '%' : '-').padStart(6);
   let prossimo = 0, finiti = 0;
@@ -67,7 +69,7 @@ else if (require.main === module) {
     for (const nome of giocatori) for (const tipo of [...ombre, undefined]) {
       const riga = TAPPE.map((_, i) => lavori.find(l => l.nome === nome && l.tipo === tipo && l.i === i)?.esito);
       const media = f => { const x = riga.filter(Boolean).map(f); return x.reduce((a, b) => a + b, 0) / x.length; };
-      console.log((tipo || 'torre').padEnd(13) + nome.padEnd(9) + riga.map(e => (tipo ? pc(e) : String(Math.round(e.essenza)).padStart(6)) + '  ').join('') + (tipo ? ` media ${Math.round(media(e => e.vinte) * 100)}%  round ${media(e => e.round).toFixed(1)}` : '') + (tipo ? `  turni nemici ogni 10 round ${(media(e => e.turni) / media(e => e.round) * 10).toFixed(1)}` : '') + `  essenza ogni 100 round ${media(e => e.essenza).toFixed(0)}`);
+      console.log((tipo || 'torre').padEnd(13) + nome.padEnd(9) + riga.map(e => (tipo ? pc(e) : (e ? String(Math.round(e.essenza)) : '-').padStart(6)) + '  ').join('') + (tipo ? ` media ${Math.round(media(e => e.vinte) * 100)}%  round ${media(e => e.round).toFixed(1)}` : '') + (tipo ? `  turni nemici ogni 10 round ${(media(e => e.turni) / media(e => e.round) * 10).toFixed(1)}` : '') + `  essenza ogni 100 round ${media(e => e.essenza).toFixed(0)}`);
     }
   };
   for (let i = 0; i < Math.min(require('node:os').availableParallelism(), lavori.length); i++) {

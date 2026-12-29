@@ -16,6 +16,8 @@ const SUONI = {
   liuto:     { onda: 'impulso', attacco: 0.004, cala: 0.32, tiene: 0, lascia: 0.1, volume: 0.13, filtro: 2400, eco: 0.2, lato: 0.3 },
   carillon:  { onda: 'campana', attacco: 0.002, cala: 0.9, tiene: 0, lascia: 0.4, volume: 0.2, eco: 0.45, lato: 0.15 },
   gocce:     { onda: 'campana', attacco: 0.002, cala: 0.35, tiene: 0, lascia: 0.2, volume: 0.12, eco: 0.5, lato: -0.3 },
+  ocarina:   { onda: 'quadra', attacco: 0.025, cala: 0.15, tiene: 0.75, lascia: 0.16, volume: 0.24, filtro: 1000, vibrato: 5, eco: 0.5 },
+  pozzo:     { onda: 'triangolo', attacco: 0.012, cala: 0.4, tiene: 0.25, lascia: 0.45, volume: 0.22, filtro: 1300, eco: 0.8, lato: -0.45 },
   tappeto:   { onda: 'sega', attacco: 0.35, cala: 0.3, tiene: 0.8, lascia: 0.5, volume: 0.045, filtro: 900, doppia: 9, eco: 0.3 },
   organo:    { onda: 'organo', attacco: 0.02, cala: 0.1, tiene: 0.9, lascia: 0.12, volume: 0.1, eco: 0.3 },
   tromba:    { onda: 'sega', attacco: 0.025, cala: 0.12, tiene: 0.75, lascia: 0.09, volume: 0.24, filtro: 2300, vibrato: 4, doppia: 5, eco: 0.25 },
@@ -232,6 +234,27 @@ const BRANI = {
         gelo: 'g5/4 bb5/2 | eb6/3 d6 c6/2 | a5/2 c6/2 f6/2 | d6/4 bb5/2 | g5/2 bb5/2 eb6/2 | c6/3 bb5 g5/2 | f#5/2 a5/2 d6/2 | c6/2 a5/2 f#5/2' },
     } },
 
+  // Il pozzo: un'ocarina ci canta dentro e l'acqua risponde. La moneta salta di un'ottava e poi scende, un gradino più giù ogni due battute.
+  // A è l'orlo, con le corde e il secchio; B il fondo, dove l'eco ripete ogni frase più in basso
+  pozzo: { tempo: 128, misura: 8, forma: 'A A2 B B2',
+    strumenti: { voce: { suono: 'ocarina' }, eco2: { suono: 'pozzo', volume: 1.2 }, contro: { suono: 'violino', volume: 0.9 }, corda: { suono: 'liuto', da: 'f3', volume: 0.9 }, gocce: { suono: 'gocce', da: 'f4' }, archi: { suono: 'tappeto', da: 'f3' }, basso: { suono: 'basso', da: 'e2' } },
+    parti: {
+      A: { accordi: 'Bbm | Ebm | Ab | Db | Gb | Cdim | F7 | Bbm', corda: '8 5 3 8 5 3 8 5', basso: '1/3 5/3 1/2', colpi: { cassa: 'x.....x.....x...', rullante: '....x.......x..o', moneta: '..x.............................', goccia: '........................x...o...' },
+        voce: 'f5 f6/3 db6/2 bb5/2 | gb5/3 bb5/3 ./2 | eb5 eb6/3 c6/2 ab5/2 | f5/3 ab5/3 ./2 | db5 db6/3 bb5/2 gb5/2 | eb5/3 gb5/3 ./2 | c5 c6/3 a5/2 eb5/2 | db5/2 c5/2 bb4/4',
+        eco2: './8 | ./4 gb4/2 bb4/2 | ./8 | ./4 f4/2 ab4/2 | ./8 | ./4 eb4/2 gb4/2 | ./8 | ./4 f4/2 bb3/2' },
+      A2: { accordi: 'Bbm | Ebm | Ab | Db | Gb | Cdim | F7 | Bbm', corda: '8 5 3 8 5 3 8 5', archi: '135/8', basso: '1/3 5/3 1 5', colpi: { cassa: 'x.....x.....x...', rullante: '....x..o....x.oo', piatto: 'x.o.o.o.x.o.o.o.', moneta: '..x.............................', goccia: '........................x...o...' },
+        contro: 'db5/8 | bb4/8 | c5/8 | ab4/8 | bb4/8 | gb4/8 | a4/4 c5/4 | bb4/8',
+        voce: 'f5 f6/3 db6/2 bb5/2 | gb5/3 bb5 eb6/2 bb5/2 | eb5 eb6/3 c6/2 ab5/2 | f5/3 ab5 db6/2 ab5/2 | db5 db6/3 bb5/2 gb5/2 | eb5 gb5 c6/2 eb6/2 c6/2 | a5 c6 eb6 c6 a5/2 f5/2 | bb5/6 ./2',
+        eco2: './8 | ./8 | ./8 | ./8 | ./8 | ./8 | ./8 | ./4 f4/2 bb3/2' },
+      B: { accordi: 'Gb | Ab | Fm | Bbm | Ebm | Bbm | Cdim | F7', gocce: '0 . . 8 . . 5 .', archi: '135/8', basso: '1/3 1/3 5/2', colpi: { cassa: 'x.....x.........', ticchettio: '....x.......x...', goccia: 'x.........o.....' },
+        voce: 'bb5 db6 bb5/2 ./4 | ab5 c6 ab5/2 ./4 | c6 ab5 f5/2 ./4 | db6 bb5 f5/2 ./4 | gb5/3 bb5 eb6/4 | db6/3 bb5 f5/4 | eb5/2 gb5/2 c6/4 | a5/2 c6/2 f5/4',
+        eco2: './4 bb4 db5 bb4/2 | ./4 ab4 c5 ab4/2 | ./4 c5 ab4 f4/2 | ./4 db5 bb4 f4/2 | ./8 | ./4 f4/2 bb4/2 | ./8 | ./4 a4/2 c5/2' },
+      B2: { accordi: 'Gb | Ab | Fm | Bbm | Ebm | Bbm | C7 | F7', gocce: '0 . . 8 . . 5 .', corda: '1 5 8 1 5 8 1 5', archi: '135/8', basso: '1/3 1/3 5 1', colpi: { cassa: 'x.....x...x.....', rullante: '....x.......x.oo', piatto: 'o...o...o...o...', goccia: 'x.........o.....' },
+        contro: './8 | ./8 | ./8 | ./8 | bb4/8 | db5/8 | c5/4 bb4/4 | a4/4 c5/4',
+        voce: 'bb5 db6 bb5/2 ./4 | ab5 c6 ab5/2 ./4 | c6 ab5 f5/2 ./4 | db6 bb5 f5/2 ./4 | gb5 bb5 eb6 gb6 eb6/4 | f6/3 db6 bb5/4 | e5 g5 bb5/2 c6/2 g5/2 | a5/2 c6/2 eb6/4',
+        eco2: './4 bb4 db5 bb4/2 | ./4 ab4 c5 ab4/2 | ./4 c5 ab4 f4/2 | ./4 db5 bb4 f4/2 | ./8 | ./8 | ./8 | ./4 c5 a4 f4/2' },
+    } },
+
   // Il tema dei guardiani è uno solo: ogni zona lo suona a modo suo
   guardiano: { tempo: 150, misura: 8, forma: 'A A B', daCapo: true,
     strumenti: { voce: { suono: 'lama', volume: 1.1 }, sotto: { suono: 'corno', da: 'g3', volume: 0.5 }, basso: { suono: 'bassoDuro', da: 'e2', volume: 1.1 } },
@@ -249,6 +272,7 @@ const BRANI = {
       teatro: { trasponi: 3, tempo: 158, strumenti: { voce: { suono: 'corno', volume: 1.1 }, sotto: { suono: 'pizzico', da: 'g3', volume: 1 } }, colpi: { mani: '....x.......x...' } },
       tribunale: { trasponi: -5, tempo: 136, strumenti: { voce: { suono: 'tromba', volume: 1 }, sotto: { suono: 'organo', da: 'g3', volume: 0.9 } }, colpi: { martelletto: 'x...........x...' } },
       giardino: { trasponi: 4, tempo: 146, strumenti: { voce: { suono: 'lama', volume: 1 }, sotto: { suono: 'liuto', da: 'g3', volume: 1.1 } }, colpi: { tamburo: 'x.....x.x...o...' } },
+      pozzo: { trasponi: -1, tempo: 148, strumenti: { voce: { suono: 'ocarina', volume: 1.1 }, sotto: { suono: 'pozzo', da: 'g3', volume: 0.9 } }, colpi: { goccia: '......x.......o.', moneta: 'x...............' } },
     } },
 
   bossCripta: { tempo: 156, misura: 8, forma: 'A A B', daCapo: true,
@@ -365,6 +389,24 @@ const BRANI = {
         voce: 'g5/2 b5/2 e6/2 b5/2 | e5/2 g5/2 c6/2 g5/2 | c5/2 e5/2 a5/2 c6/2 | b5/3 a5 f#5/2 d#5/2 | g5/2 b5/2 e6/3 d6 | c6/3 b5 g5/2 e5/2 | f5/2 a5/2 c6/2 f6/2 | d#6/2 b5/2 a5/2 f#5/2' },
     } },
 
+  // La Custode conta: una moneta a battuta nella prima parte, poi due, tre, quattro, come le sue barre di vita.
+  // A e A2 sono l'acqua, tre note uguali e poi la frase; B e B2 la pietra, una nota lunga e la catena che scende. In B2 si sentono insieme
+  bossPozzo: { tempo: 152, misura: 8, forma: 'A B A2 B2', daCapo: true,
+    strumenti: { voce: { suono: 'ocarina', volume: 1.1 }, pietra: { suono: 'corno', volume: 2.1 }, eco2: { suono: 'pozzo' }, contro: { suono: 'violino' }, gocce: { suono: 'gocce', da: 'd#4' }, canne: { suono: 'organo', da: 'd#3', volume: 0.7 }, basso: { suono: 'bassoDuro', da: 'e2', volume: 1.1 } },
+    parti: {
+      A: { accordi: 'G#m | E | B | F# | C#m | G#m | A#dim | D#7', gocce: '8 5 3 8 5 3 8 5', basso: '1/2 8 1 5/2 1/2', colpi: { cassa: 'x.....x.x.......', rullante: '....x.......x...', goccia: '..........x...o.', moneta: 'x...............' },
+        voce: 'd#5 d#5 d#5/2 g#5/3 a#5 | b5/3 g#5 e5/4 | d#5 d#5 d#5/2 f#5/3 g#5 | a#5/3 f#5 c#5/4 | e5 e5 e5/2 g#5/2 c#6/2 | b5/3 a#5 g#5/2 d#5/2 | e5 e5 e5/2 a#5/2 c#6/2 | a#5/2 g5/2 d#5/4',
+        eco2: './8 | ./4 b4 g#4 e4/2 | ./8 | ./4 a#4 f#4 c#4/2 | ./8 | ./4 b4 g#4 d#4/2 | ./8 | ./4 a#4 g4 d#4/2' },
+      B: { accordi: 'G#m | G#m | E | D#7 | C#m | G#m | A | D#7', canne: '135/2 . 135/2 . 135/2', basso: '1 1 8 1 1 1 5 1', colpi: { cassa: 'x...x...x...x...', rullante: '....x.......x..o', tamburo: 'x.....x.....x...', moneta: 'x.......x.......' },
+        pietra: 'd#5/4 b4 a#4 g#4/2 | d#4 g#4 a#4 b4 g#4/4 | e5/4 c#5 b4 g#4/2 | a#4 g4 a#4 c#5 d#5/4 | e5/4 e5 c#5 g#4/2 | d#5 b4 g#4 b4 d#5/4 | c#5/4 c#5 a4 e4/2 | d#4 g4 a#4 c#5 d#5/4' },
+      A2: { accordi: 'G#m | E | B | F# | C#m | G#m | A#dim | D#7', gocce: '8 5 3 8 5 3 8 5', canne: '135/8', basso: '1 1 8 1 5/2 1 5', colpi: { cassa: 'x.....x.x.....x.', rullante: '....x..o....x.oo', piatto: 'x.o.o.o.x.o.o.o.', moneta: 'x...x...x.......' },
+        contro: 'b4/8 | b4/8 | f#4/8 | a#4/8 | g#4/8 | b4/8 | c#5/8 | a#4/4 g4/4',
+        voce: 'd#5 d#5 d#5/2 g#5/2 b5/2 | e6/3 b5 g#5/4 | d#5 d#5 d#5/2 f#5/2 b5/2 | c#6/3 a#5 f#5/4 | e5 e5 e5/2 g#5/2 c#6/2 | d#6/3 b5 g#5/2 d#5/2 | e5 e5 e5/2 a#5/2 e6/2 | d#6/2 a#5/2 g5/4' },
+      B2: { accordi: 'G#m | G#m | E | D#7 | C#m | G#m | A | D#7', canne: '135/2 . 135/2 . 135/2', gocce: '8 . 5 . 3 . 5 .', basso: '1 1 8 1 1 1 5 1', colpi: { cassa: 'x...x...x...x...', rullante: '....x..o....x.xx', tamburo: 'x.....x.....x...', piatto: 'x.o.o.o.x.o.o.o.', moneta: 'x...x...x...x...' },
+        pietra: 'd#5/4 b4 a#4 g#4/2 | d#4 g#4 a#4 b4 g#4/4 | e5/4 c#5 b4 g#4/2 | a#4 g4 a#4 c#5 d#5/4 | e5/4 e5 c#5 g#4/2 | d#5 b4 g#4 b4 d#5/4 | c#5/4 c#5 a4 e4/2 | d#4 g4 a#4 c#5 d#5/4',
+        voce: 'g#5 g#5 g#5/2 d#6/4 | d#5/3 g#5 b5/4 | g#5 g#5 g#5/2 e6/4 | a#5/3 g5 d#5/4 | g#5 g#5 g#5/2 e6/2 c#6/2 | b5/3 g#5 d#6/4 | a5 a5 a5/2 c#6/2 e6/2 | d#6/2 c#6 a#5 g5/4' },
+    } },
+
   vittoria: { tempo: 116, misura: 8, forma: 'A B', daCapo: true,
     strumenti: { voce: { suono: 'tromba' }, dolce: { suono: 'flauto', volume: 0.7 }, liuto: { suono: 'liuto', da: 'a3', volume: 0.7 }, archi: { suono: 'tappeto', da: 'a3' }, basso: { suono: 'basso', da: 'e2', volume: 0.7 } },
     parti: {
@@ -390,6 +432,7 @@ const SCALETTA = {
     castello: { scontro: 'castello', boss: 'bossCastello' }, osservatorio: { scontro: 'osservatorio', boss: 'bossOsservatorio' },
     teatro: { scontro: 'teatro', boss: 'bossTeatro' }, tribunale: { scontro: 'tribunale', boss: 'bossTribunale' },
     giardino: { scontro: 'giardino', boss: 'bossGiardino' },
+    pozzo: { scontro: 'pozzo', boss: 'bossPozzo' },
   },
   ondate: 'ondate',                          // i Sotterranei, da qualunque zona arrivino i nemici
   attutite: ['schieramento', 'buff', 'percorso', 'camerino', 'buffPresi', 'pausa', 'bivio'],          // si sente ancora lo scontro, come da dietro una porta

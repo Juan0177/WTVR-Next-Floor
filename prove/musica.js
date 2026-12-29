@@ -5,7 +5,7 @@ const fs = require('fs'), path = require('path');
 const { SUONI, BRANI, SCALETTA } = Object.assign(global, require('../grafica/brani.js'));
 const { PERCUSSIONI, RUMORI, EVENTI } = Object.assign(global, require('../grafica/effetti.js'));
 const { Partitura, creaSintesi } = Object.assign(global, require('../grafica/sintesi.js'));
-const { Suono, Musica } = require('../grafica/musica.js');
+const { Suono, Musica, Effetti } = require('../grafica/musica.js');
 new Function('TESTI', fs.readFileSync(path.join(__dirname, '../grafica/testi.js'), 'utf8'))(TESTI);
 Object.assign(global, { D: DATI, R: creaRegole(DATI) });
 
@@ -60,6 +60,20 @@ test('la musica giusta al posto giusto', () => {
 test('il borgo perde uno strumento ogni due regioni', () => {
   const quanti = v => { const { note, colpi } = Partitura.leggi('borgo', v); return new Set([...note.map(n => n.suono), ...colpi.map(c => c.tipo)]).size; };
   assert.deepEqual([1, 2, 3, 4].map(quanti), [5, 4, 3, 2]);
+});
+test('la Custode conta: una moneta a battuta in più a ogni parte, come le sue barre', () => {
+  const { forma, parti } = BRANI.bossPozzo;
+  assert.deepEqual(forma.split(' ').map(p => parti[p].colpi.moneta.replaceAll('.', '').length), [1, 2, 3, 4]);
+});
+test('i suoni del pozzo: moneta, debito, rallentamento, bruciatura e la cura che li toglie', () => {
+  const vero = Effetti.fai, sentiti = [];
+  Effetti.fai = nome => sentiti.push(nome);
+  try {
+    for (const ev of [{ tipo: 'desiderio', quale: 'cura', paga: 'gilda', gratis: false }, { tipo: 'debito', cambi: {} }, { tipo: 'debuff', cambi: {}, lento: 2 }, { tipo: 'debuff', cambi: {}, scotta: 1 },
+      { tipo: 'debuff', cambi: {}, via: true }, { tipo: 'danno', valore: 5, scotta: true }, { tipo: 'danno', valore: 0, assorbito: 5, scotta: true }]) Effetti.evento(ev);
+  } finally { Effetti.fai = vero; }
+  assert.deepEqual(sentiti, ['moneta', 'debito', 'lento', 'scotta', 'scioglie', 'scotta', 'parato']);
+  for (const nome of sentiti) assert.ok(RUMORI[nome], nome);
 });
 test('i testi del volume ci sono in ogni lingua', () => {
   for (const { grafica } of Object.values(TESTI)) assert.equal(grafica.suono.livelli.length, Suono.LIVELLI.length);
