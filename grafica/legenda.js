@@ -36,7 +36,7 @@ class Legenda extends Mattoni {
   presenti() {
     const { partita: p } = this.pannello, visti = new Map(), segna = (gruppo, id) => { const { icona } = ASPETTO.stati[gruppo][id]; const chiave = gruppo + icona; if (!visti.has(chiave)) visti.set(chiave, [gruppo, id]); };
     for (const gruppo of ['nemici', 'eroi']) for (const u of p.vista.values())
-      if (u.pv > 0 && (u.lato === 'eroi') === (gruppo === 'eroi')) for (const [id] of gruppo === 'eroi' ? Stati.eroe(u, this.pannello.sfidato(u.id)) : Stati.nemico(u, p.vista)) segna(gruppo, id);
+      if (u.pv > 0 && (u.lato === 'eroi') === (gruppo === 'eroi')) for (const [id] of gruppo === 'eroi' ? Stati.eroe(u, this.pannello.sfidato(u.id), p.vista) : Stati.nemico(u, p.vista)) segna(gruppo, id);
     return [...visti.values()];
   }
   // Una voce: l'icona e le sue righe. La prima comincia con il nome

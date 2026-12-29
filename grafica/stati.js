@@ -17,7 +17,8 @@ const Stati = {
     ].filter(([, c]) => c).map(([id, , numero]) => [id, String(numero)]);
   },
   // [stato, quante volte]. Per primi quelli che contano di più: il cerone fa male, il morale basso toglie danni, e chi è già stato rialzato non si rialza più
-  eroe(u, sfidato) {
-    return [...['cerone', 'reati', 'sconforto', 'rialzato', 'guardia', 'copertura', 'assolto', 'benedetto', 'provoca', 'granito', 'protetto', 'filo', 'schiena', 'ancora', 'certo', 'fuoriTurno', 'agguato', 'raffica', 'germogli', 'tuono', 'sovraccarico', 'impeto'].map(id => [id, u[id]]), ['sfidato', sfidato ? 1 : 0]].filter(([, n]) => n);
+  // vista: tutti quelli in scena, per sapere quanta vita manca alla squadra
+  eroe(u, sfidato, vista) {
+    return [...['cerone', 'reati', 'sconforto', 'rialzato', 'guardia', 'copertura', 'assolto', 'benedetto', 'provoca', 'granito', 'protetto', 'filo', 'schiena', 'ancora', 'certo', 'fuoriTurno', 'agguato', 'raffica', 'germogli', 'tuono', 'sovraccarico', 'impeto'].map(id => [id, u[id]]), ['sfidato', sfidato ? 1 : 0], ['votiva', u.votiva ? Math.round(R.ricarica([...vista.values()].filter(v => v.lato === 'eroi'), u) * 100) : 0]].filter(([, n]) => n);
   },
 };

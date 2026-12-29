@@ -21,6 +21,7 @@ function legenda(lingua, largo, alto, vista = [], nomi = NOMI) {
   return L;
 }
 const carico = { marchiato: 2, sbilanciato: 1, fuoco: 2, braci: 6, calore: 1, lastre: 2, scudo: 12000, esposto: 1, posa: 1, ferita: 900, maledetto: 2, tenacia: 2, inCarica: true, faseDue: true, barra: 1, sfida: 1 };
+const feriti = new Map([[1, { lato: 'eroi', pv: 1, pvMax: 2 }]]);
 const eroePieno = Object.fromEntries(Object.keys(ASPETTO.stati.eroi).map(id => [id, 2]));
 
 test('ogni stato ha un\'icona che esiste e una spiegazione in tutte le lingue, con i suoi numeri', () => {
@@ -36,9 +37,9 @@ test('la stessa icona non vuol dire due cose diverse', () => {
 });
 test('ogni nemico e ogni eroe trovano le loro icone', () => {
   for (const tipo of nemici) for (const [id, numero] of Stati.nemico({ tipo, ...carico }, new Map([[1, { evocato: true, pv: 1 }]]))) { assert.ok(ASPETTO.stati.nemici[id], id); assert.equal(typeof numero, 'string'); }
-  for (const [id, n] of Stati.eroe(eroePieno, true)) { assert.ok(ASPETTO.stati.eroi[id], id); assert.ok(n > 0); }
+  for (const [id, n] of Stati.eroe(eroePieno, true, feriti)) { assert.ok(ASPETTO.stati.eroi[id], id); assert.ok(n > 0); }
   assert.deepEqual(Stati.nemico({ tipo: 'scheletro' }, new Map()), []);
-  assert.deepEqual(Stati.eroe({}, false), []);
+  assert.deepEqual(Stati.eroe({}, false, feriti), []);
 });
 for (const [largo, alto] of [[640, 360], [851, 424], [1440, 760], [360, 640], [360, 653], [412, 915]]) for (const lingua of Object.keys(TESTI)) test(`legenda ${largo}x${alto} ${lingua}: niente esce, e nessuno stato si perde tra le pagine`, () => {
   const L = legenda(lingua, largo, alto, [...nemici.map(tipo => ({ tipo, lato: 'nemici', pv: 1, ...carico })), ...eroi.map(tipo => ({ tipo, lato: 'eroi', pv: 1, ...eroePieno }))]), viste = [];
