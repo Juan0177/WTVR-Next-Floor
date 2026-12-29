@@ -281,7 +281,7 @@ test('salvataggio della versione 3: non si perde nulla, la run riprende in tre e
   assert.ok(letto.convertito && run);
   assert.deepEqual([p.nodi, p.essenza], [[], vecchio.progressi.essenza + R.valoreNodi(vecchio.progressi)]);
   for (const k of ['oro', 'reclute', 'healer']) assert.deepEqual(p[k], vecchio.progressi[k]);
-  assert.deepEqual(p.ripartenza, { energie: {}, ulti: 'fuocoIncrociato', compagni: ['chierica'], proprie: {}, ...vecchio.progressi.ripartenza });
+  assert.deepEqual(p.ripartenza, { energie: {}, ulti: 'fuocoIncrociato', compagni: ['chierica'], proprie: {}, ...vecchio.progressi.ripartenza, energia: DATI.ulti.fuocoIncrociato.energia }, 'era carica e lo resta, con il costo nuovo');
   for (const k of ['vinti', 'completate']) assert.deepEqual(p[k], { ...R.nuoviProgressi()[k], ...vecchio.progressi[k] });
   for (const [id, l] of Object.entries(vecchio.progressi.gear)) assert.equal(p.gear[id], l);
   for (const [e, equip] of Object.entries(vecchio.progressi.equip)) assert.deepEqual(p.equip[e], equip);

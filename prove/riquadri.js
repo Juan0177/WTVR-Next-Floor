@@ -51,7 +51,7 @@ function strisce(F, X, stati, sfidato = false) {
 for (const [formato, largo, alto] of [['orizzontale', 640, 360], ['orizzontale', 1440, 760], ['verticale', 360, 640], ['verticale', 412, 915]]) test(`stati sopra ai personaggi ${largo}x${alto}`, () => {
   const F = ASPETTO.formati[formato].disponi(largo, alto), { eroi } = F.posti;
   for (const [X] of Object.values(eroi)) for (let quanti = 0; quanti <= chi.length; quanti++) {
-    const { schede, pezzi, bordi: [da, fino] } = strisce(F, X, Object.fromEntries(chi.slice(0, quanti).map((id, i) => [id, 1 + i % 3])));
+    const { schede, pezzi, bordi: [da, fino] } = strisce(F, X, Object.fromEntries(chi.slice(0, quanti).map((id, i) => [id, id === 'unione' ? { con: 'lei', turni: 1 + i % 3 } : 1 + i % 3])));
     assert.equal(pezzi.filter(q => q.a === 13).length, quanti, 'ogni stato ha la sua icona');
     for (const s of schede) assert.ok(s.x >= da && s.x + s.l <= fino && s.l <= ASPETTO.strisciaStati && s.y + s.a < -47, JSON.stringify(s));
     for (const q of pezzi) assert.ok(schede.some(s => q.x > s.x && q.x + q.l < s.x + s.l && q.y > s.y && q.y + q.a < s.y + s.a), 'un\'icona esce dalla sua striscia');

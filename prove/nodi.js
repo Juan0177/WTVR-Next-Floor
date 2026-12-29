@@ -231,7 +231,7 @@ test('Castello: chi è benedetto fa più critici, di quanto dice il nodo', () =>
   } finally { b.probabilita = prima; }
 });
 
-const lancia = (s, id, n) => { Object.assign(s, { energia: 100, fase: 'avanza', attore: null, ulti: id }); n.marchiato = 1; return R.lanciaUlti(s, id, n.id); };
+const lancia = (s, id, n) => { Object.assign(s, { energia: DATI.ulti[id].energia, fase: 'avanza', attore: null, ulti: id }); n.marchiato = 1; return R.lanciaUlti(s, id, n.id); };
 test('Punto di rottura: la ulti di John e Jane fa sempre critico, rompe il vetro e lascia esposto chi non ne ha', () => {
   for (const con of [false, true]) {
     const { s, n } = scontro(con ? ['ultiCritica'] : []);

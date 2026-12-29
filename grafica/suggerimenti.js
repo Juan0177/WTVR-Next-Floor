@@ -44,7 +44,7 @@ const Suggerimenti = {
     for (const { azione, lettera, posto: [x, y] } of q.inVista()) if (azione) metti(this.quale(azione, lettera), x + 11, y + 18);   // sotto alla sua icona
 
     const mira = Controller.attivo && Controller.riquadro(), scelgo = Controller.mirabili().length, fuoco = mira && !scelgo && Controller.comando();
-    const dentro = (che, c) => metti(che, c.x + c.l - 13, c.y + 20);   // nelle mosse il posto libero è a destra, tra il nome e i danni
+    const dentro = (che, c) => (c.a < 40 ? metti(che, c.x + c.l - 10, c.y + c.a - ALTO_TASTO - 1) : metti(che, c.x + c.l - 13, c.y + 20));   // nelle mosse il posto libero è a destra, tra il nome e i danni; in quelle basse in fondo, dopo i danni
     const inFondo = (che, c) => metti(che, c.x + c.l - 10, c.y + Math.floor((c.a - ALTO_TASTO) / 2));   // nelle ulti in fondo alla striscia, che gli lascia il posto
     const comandi = Controller.comandi();
     for (const c of comandi) {

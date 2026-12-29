@@ -73,9 +73,10 @@ const Glossario = {
     }
     const chi = D.ulti[mossa]?.di ?? Object.keys(D.personaggi).find(e => D.personaggi[e].skill.includes(mossa) || D.personaggi[e].passiva === mossa);
     const nome = T[gruppo][mossa].nome, corrente = R.inCorso(p.stato) ? p.stato : null;
-    const stato = corrente && (!chi || corrente.eroi.some(e => e.id === chi)) ? corrente : chi ? R.runDiProva(p.progressi, chi) : R.nuovaRun(0, p.progressi);
+    const con = D.ulti[mossa]?.con, tutti = [chi, con].filter(Boolean);
+    const stato = corrente && tutti.every(x => corrente.eroi.some(e => e.id === x)) ? corrente : con ? R.runInDue(p.progressi, mossa) : chi ? R.runDiProva(p.progressi, chi) : R.nuovaRun(0, p.progressi);
     const valori = gruppo === 'skill' ? R.valoriSkill(stato, chi, mossa) : gruppo === 'passive' ? R.valoriPassiva(stato, chi, mossa) : R.valoriUlti(stato, mossa);
-    return { nome: chi ? `${nome} (${p.nomeEroe(chi)})` : nome, testo: p.descrivi(stato, gruppo, mossa, valori) };
+    return { nome: chi ? `${nome} (${tutti.map(x => p.nomeEroe(x)).join(' + ')})` : nome, testo: p.descrivi(stato, gruppo, mossa, valori) };
   },
 };
 

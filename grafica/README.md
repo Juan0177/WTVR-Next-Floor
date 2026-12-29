@@ -139,6 +139,7 @@ L'elenco completo di uno solo si apre toccandolo, o tenendoci sopra il mouse un 
 | Una mossa di un nemico da mostrare in un altro modo | `righeIntento` e `COMUNI` (`intenzioni.js`); più intenzioni per lo stesso nemico: `partita.intenti` |
 
 - I posti di schede, ulti, punti e mosse li calcola `postiScontro` (`posti.js`) con qualsiasi squadra, da due a sei: `formati` dà solo lo spazio.
+- Le mosse di solito sono tre. Con Promessa da bambini chi resta ne ha sei (`R.mosseEroe`): `postiScontro` le mette su due file nello stesso spazio, e `mossaBassa` in `comandi.js` le disegna senza il bersaglio, con il colore di chi le ha portate. Chi è in panchina resta in `stato.eroi` con `panca`, ma non in scena.
 - C'è sempre un nemico indicato, con gli angoli dorati: l'ultimo colpito o quello a cui resta meno vita (`indicato` in `partita.js`). Scegliere di nuovo la stessa mossa lo colpisce; mouse e frecce cambiano chi è.
 - In alto a destra c'è il danno totale dell'attacco in corso (`totale.js`), e a fine scontro si apre il riepilogo (`resoconto.js`): danni fatti, cure e danni presi da ognuno, e il totale più alto visto in quell'angolo. I conti li fa `R.conta`, nelle regole, leggendo gli eventi: una mossa, una ulti o una risposta è un attacco, e vale per tutti i bersagli con ciò che si porta dietro; i danni nel tempo vanno a chi li ha messi. Una mossa nuova conta da sola, un danno a inizio turno con uno stato nuovo va aggiunto a `NEL_TEMPO`: `prove/conto.js` gioca in ogni zona e dice se un danno resta senza autore.
 - Nel messaggio la descrizione di una mossa non si taglia mai: una prova le controlla tutte nelle due lingue, alla misura più piccola.
@@ -175,8 +176,8 @@ Mentre si gioca, accanto a ogni pulsante c'è il tasto che lo preme (`suggerimen
 
 | Tastiera nello scontro | Che cosa fa |
 | --- | --- |
-| 1, 2, 3 | Le mosse; una seconda volta colpisce chi è già indicato |
-| Q, W, E, R | Le ulti: quella di John e Jane, poi quelle dei compagni |
+| 1, 2, 3 (fino a 6 con Promessa da bambini) | Le mosse; una seconda volta colpisce chi è già indicato |
+| Q, W, E, R | Le ulti: quella di John e Jane, poi quelle dei compagni e quelle in due |
 | Frecce, Invio o Spazio | Scelgono il bersaglio e confermano |
 | Esc, I | Annulla, o apre la pausa se non c'è niente da annullare; spiega le parole |
 | X, A, B, P | x2, Auto, buff presi, pausa |
@@ -252,11 +253,12 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `quest.js` | Il capogilda in bancarotta che ferma alla zona 8 chi non ha la gilda, e la quest di Juan nel borgo: l'annuncio con la sagoma, l'indizio del capogilda, il passante e la moneta. Aggiunto a `Borgo`, va caricato dopo `borgo.js` |
 | `coreografie-gilda.js` | Le ulti e le skill dei sei della gilda, aggiunte a `ULTI` e `MOSSE`. Va caricato dopo `mosse.js` |
 | `coreografie-alternative.js` | Le ulti che si aprono dopo, di tutti, aggiunte a `ULTI`, con i loro fondali. Va caricato dopo `coreografie-gilda.js` |
+| `coreografie-insieme.js` | Le ulti di due compagni, aggiunte a `ULTI`: la scena riceve tutti e due. Va caricato dopo `coreografie-alternative.js` |
 | `luci.js` | La mappa delle luci a gradini |
 | `stanza.js` | Sfondo, personaggi, animazioni, effetti |
 | `mattoni.js` | Scritte, riquadri, icone e barre, usati da pannello e schermate |
 | `pannello.js` | Interfaccia dello scontro: le zone che si toccano e l'ordine in cui si disegna |
-| `scontro/` | I suoi pezzi, aggiunti a `Pannello`: `posti`, `turni`, `testata`, `etichette`, `squadra`, `comandi`, `intenzioni`, `targhe`; `totale` è il danno in alto a destra |
+| `scontro/` | I suoi pezzi, aggiunti a `Pannello`: `posti`, `turni`, `testata`, `etichette`, `squadra`, `comandi`, `insieme` (le targhe delle ulti di due compagni), `intenzioni`, `targhe`; `totale` è il danno in alto a destra |
 | `resoconto.js` | Il riepilogo a fine scontro |
 | `schermate.js` | Pulsanti del titolo, menu, negozio, skill tree, buff e le altre pagine |
 | `scheda.js` | La scheda di un personaggio: statistiche, gear e abilità |

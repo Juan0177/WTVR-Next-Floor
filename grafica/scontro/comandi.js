@@ -1,4 +1,4 @@
-/* COMANDI: il messaggio, i punti abilità con l'Intesa, le tre mosse e il pulsante che annulla. Dove stanno lo dice scontro/posti.js. */
+/* COMANDI: il messaggio, i punti abilità con l'Intesa, le mosse di chi è di turno (tre, o sei con Promessa da bambini) e il pulsante che annulla. Dove stanno lo dice scontro/posti.js. */
 Object.assign(Pannello.prototype, {
   disegnaMessaggio() {
     const p = this.partita, C = ASPETTO.colori, M = this.scena.formato.messaggio;
@@ -50,13 +50,29 @@ Object.assign(Pannello.prototype, {
     const { stato } = this.partita, k = mossaDi(id);
     return this.partita.t('grafica.scontro.suChi.' + (k.soloSe ? 'se' : k.bersaglio === 'alleato' ? 'alleato' : R.colpisceTutti(stato, id) ? 'tutti' : 'nemico'));
   },
+  // Il numero di una mossa: il danno, la cura, lo scudo o quante volte vale
+  quantoFa(id, eroe) {
+    const k = D.skill[id], v = R.valoriSkill(this.partita.stato, eroe, id);
+    return k.benedice ? `+${v.percento}%` : k.molt ? String(v.danno) : k.para || k.apposta ? `x${v.colpi}` : k.provoca || k.copre ? '' : k.braci ? `x${v.accende}` : v.cura ? `+${v.cura}` : v.scudo ? `+${v.scudo}` : '';
+  },
+  // Quando sono sei: nome e costo sulla prima riga, il numero sotto. Una riga di colore a sinistra dice di chi è la mossa
+  mossaBassa(r, id, { libera, scelta, vietata, tinta, eroe, di }) {
+    const p = this.partita, C = ASPETTO.colori, k = D.skill[id], nome = p.nomeMossa(id), costo = k.guadagno ? `+${k.guadagno}` : `−${R.costoDi(p.stato, id)}`, poco = !k.guadagno && R.costoDi(p.stato, id) > p.punti;
+    this.fondo.fillStyle(libera ? this.colore(p.vista.get(di)) : C.bordo); this.fondo.fillRect(r.x + 3, r.y + 4, 3, r.a - 8);
+    const giu = r.y + r.a - 13, danno = this.quantoFa(id, eroe);
+    this.testo(r.x + 9, r.y + 3, this.corto(nome, r.l - 12), vietata ? C.male : scelta ? C.oro : tinta);
+    this.testo(r.x + 9, giu, costo, poco ? C.male : k.guadagno ? C.bene : tinta);
+    this.icona(r.x + 10 + this.larga(costo), giu - 2, poco ? 'puntoVuoto' : 'punto');
+    this.testo(r.x + r.l - 5 - (Controller.modo ? 15 : 0) - this.larga(danno), giu, danno, tinta);   // a destra resta il posto del tasto
+  },
   disegnaSkill() {
     const p = this.partita, C = ASPETTO.colori, { posti, largo, alto } = this.comandi().skill;
     this.mosse().slice(0, posti.length).forEach((id, i) => {
       const r = { x: posti[i][0], y: posti[i][1], l: largo, a: alto }, k = D.skill[id], libera = p.mioTurno && !R.blocco(p.stato, id), scelta = p.mioTurno && p.scelta === id, vietata = libera && R.vietata(p.stato, id).length > 0;
       this.scheda(r.x, r.y, r.l, r.a, scelta ? 0x5a4020 : libera ? C.scheda : C.spento, vietata ? C.male : scelta ? C.bordoVivo : libera ? 0x8a93bd : C.bordo, this.fondo, scelta ? 2 : 1);
       if (p.copertaIn(i)) return this.dorso(r.x, r.y, r.l, r.a, R.coperte(p.stato) && p.mioTurno);
-      const tinta = libera ? C.testo : C.tenue, giu = r.y + r.a - 17, eroe = p.stato.eroi.find(e => D.personaggi[e.id].skill.includes(id)).id;
+      const tinta = libera ? C.testo : C.tenue, giu = r.y + r.a - 17, eroe = p.stato.eroi.find(e => !e.panca && R.mosseEroe(e).includes(id)).id, di = Object.keys(D.personaggi).find(e => D.personaggi[e].skill.includes(id));
+      if (r.a < 40) { this.mossaBassa(r, id, { libera, scelta, vietata, tinta, eroe, di }); return; }
       const nome = p.nomeMossa(id), righe = this.larga(nome) <= r.l - 9 ? [nome] : this.aCapo(nome, r.l - 6), due = righe.length > 1;   // un nome lungo va su due righe
       righe.forEach((t, i) => this.testo(r.x + Math.min(6, Math.floor((r.l - this.larga(t)) / 2)), r.y + (due ? 2 + i * 11 : 6), t, scelta ? C.oro : tinta));
       // Su chi va, oppure perché conviene pensarci due volte
@@ -65,10 +81,9 @@ Object.assign(Pannello.prototype, {
       const costo = k.guadagno ? `+${k.guadagno}` : `−${R.costoDi(p.stato, id)}`, poco = !k.guadagno && R.costoDi(p.stato, id) > p.punti;
       this.testo(r.x + 6, giu + 2, costo, poco ? C.male : k.guadagno ? C.bene : tinta);
       this.icona(r.x + 7 + this.larga(costo), giu, poco ? 'puntoVuoto' : 'punto');
-      const v = R.valoriSkill(p.stato, eroe, id);
-      const danno = k.benedice ? `+${v.percento}%` : k.molt ? String(v.danno) : k.para || k.apposta ? `x${v.colpi}` : k.provoca || k.copre ? '' : k.braci ? `x${v.accende}` : v.cura ? `+${v.cura}` : v.scudo ? `+${v.scudo}` : '';
+      const danno = this.quantoFa(id, eroe);
       this.testo(r.x + r.l - 6 - this.larga(danno), giu + 2, danno, tinta);
-      this.icona(r.x + r.l - 21 - this.larga(danno), giu, iconaSkill(eroe, id));
+      this.icona(r.x + r.l - 21 - this.larga(danno), giu, iconaSkill(di, id));
     });
   },
   // Compare solo quando c'è qualcosa da lasciar perdere. Sta in basso nella scena, dalla parte dove non ci sono le targhe dei nemici

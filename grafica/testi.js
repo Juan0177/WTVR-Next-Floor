@@ -13,13 +13,14 @@ TESTI.en.grafica = {
   // La scheda di un personaggio
   scheda: { statistiche: 'Stats', gear: 'Gear', abilita: 'Abilities', daDove: 'in green: gear, skill tree, temper', vita: 'Health', attacco: 'Attack', velocita: 'Speed', critico: 'Crit rate', dannoCritico: 'Crit dmg', effetto: 'Crit effect',
             cambia: 'Change ({altri} more)', chiudi: 'Close', scegli: '{slot}: choose what to wear.', base: 'Basic attack, points +{guadagno}', skill: 'Skill, points −{costo}', ulti: 'Ultimate, {energia} energy', insieme: 'Ultimate together, {energia} energy', tratto: 'Hidden trait',
-            ultiSezione: 'Ultimate', scegliUlti: 'Pick the one for the next run. All of them cost nothing.', ultiSua: 'Chosen', ultiChiusa: '{ulti}: finish {regione} to unlock this ultimate.', ultiCompagni: 'Everyone\'s ulti. Tap to switch.', ultiCambia: 'Change ({numero}/{totale})' },
+            ultiSezione: 'Ultimate', scegliUlti: 'Pick the one for the next run. Switching is free.', ultiSua: 'Chosen', ultiChiusa: '{ulti}: finish {regione} to unlock this ultimate.', ultiCompagni: 'Everyone\'s ulti. Tap to switch.', ultiCambia: 'Change ({numero}/{totale})',
+            inDueSezione: 'Paired ultimates', inDueTesto: 'With both on the field and both ultimates charged, they can go together. Each pays the cost of their own.', inDueCon: 'With {chi}', inDueChiusa: '{ulti}, with {chi}: finish {regione} to unlock it.' },
   // Il negozio
   bottega: { arma: 'Weapons', armatura: 'Armor', livello: 'Lv. {livello}/{massimo}', massimo: 'Max', sale: 'Level {livello} → {nuovo}', nuovo: 'New', sconto: 'Discount: {percento}%', conLivello: 'With level {livello}:', alPosto: 'Instead of: {pezzo}', indossa: 'Equip',
              unici: 'Unique boss pieces', nonTrovato: 'Not found yet', uniciDa: 'Not for sale. It can drop from: {capo} ({regione}).', uniciTutti: 'You have found them all.' },
   squadra: { chi: 'Who comes with you? {posti} companions at most.', porta: 'Bring {chi}', lascia: 'Leave {chi} home', piena: 'No room left: leave someone else home first.', gioca: 'Play as {chi}', entra: 'Enter as {chi}' },
   entraTorre: 'Go in, floor {piano}',
-  promessa: 'They promised: {chi} stays up.',
+  panca: { esce: '{chi} sits out. {resta} fights for two.', rientra: '{chi} is back.', turni: 'Bench {turni}', breve: 'Bench' },
   // Davanti alla torre. regole: una riga per zona, il resto si apre toccandola; chi non c'è ha già un testo corto in "regioni"
   zona: {
     regole: {
@@ -34,7 +35,7 @@ TESTI.en.grafica = {
   scontro: {
     pronta: 'Ult', danno: '−{danno}', schegge: '−{danno}, shards!', ko: '−{danno} KO',
     suChi: { nemico: '1 enemy', tutti: 'All', alleato: '1 ally', se: 'Self' },
-    ancora: { breve: 'Again to hit {chi}.', breveAltri: 'Again to hit {chi}, or choose another.', breveAlleato: 'Again to use it on {chi}.', breveAlleatoAltri: 'Again for {chi}, or choose another.', nemico: '{mossa}: pick it again to hit {chi}.', nemicoAltri: '{mossa}: pick it again to hit {chi}, or choose another enemy.', tutti: '{mossa}: pick it again to hit them all.', alleato: '{mossa}: pick it again to use it on {chi}.', alleatoAltri: '{mossa}: pick it again to use it on {chi}, or choose another ally.' },
+    ancora: { resta: '{mossa}: {chi} stays. Pick it again to go, or choose the other.', breveResta: '{chi} stays. Again to go, or choose the other.', breve: 'Again to hit {chi}.', breveAltri: 'Again to hit {chi}, or choose another.', breveAlleato: 'Again to use it on {chi}.', breveAlleatoAltri: 'Again for {chi}, or choose another.', nemico: '{mossa}: pick it again to hit {chi}.', nemicoAltri: '{mossa}: pick it again to hit {chi}, or choose another enemy.', tutti: '{mossa}: pick it again to hit them all.', alleato: '{mossa}: pick it again to use it on {chi}.', alleatoAltri: '{mossa}: pick it again to use it on {chi}, or choose another ally.' },
     foglio: { arriva: 'Incoming damage', fara: 'Next' }, totale: 'Total damage',
   },
   resoconto: {
@@ -143,7 +144,8 @@ TESTI.en.grafica = {
       raffica: ['My Turn', 'strikes along with the others.'],
       vigila: ['Hold the Line', 'answers hits on anyone.'],
       cova: ['Embers stay', 'embers do not go out.'],
-      promessa: ['Promise', 'who would fall stays up.'],
+      attira: ['Draws hits', 'the next single-target ones.'],
+      unione: ['Promise', 'two in one, turns left.'],
       germogli: ['Sprouts', 'heals each turn. Number: turns.'],
       tuono: ['Thunder', 'strikes after an ally\'s reaction.'],
       sovraccarico: ['Overload', 'the next Thunders hit harder.'],
@@ -479,12 +481,13 @@ TESTI.it.grafica = {
   // La scheda di un personaggio
   scheda: { statistiche: 'Statistiche', gear: 'Gear', abilita: 'Abilità', daDove: 'in verde: gear, skill tree, tempra', vita: 'Vita', attacco: 'Attacco', velocita: 'Velocità', critico: 'Critico', dannoCritico: 'Danno crit', effetto: 'Effetto crit',
             cambia: 'Cambia (altri: {altri})', chiudi: 'Chiudi', scegli: '{slot}: scegli cosa indossare.', base: 'Attacco base, punti +{guadagno}', skill: 'Abilità, punti −{costo}', ulti: 'Ulti, {energia} energia', insieme: 'Ulti insieme, {energia} energia', tratto: 'Tratto nascosto',
-            ultiSezione: 'Ulti', scegliUlti: 'Scegli quella per la prossima run. Cambiarla non costa niente.', ultiSua: 'Scelta', ultiChiusa: '{ulti}: finisci {regione} per sbloccare questa ulti.', ultiCompagni: 'La ulti di ognuno. Tocca per cambiarla.', ultiCambia: 'Cambia ({numero}/{totale})' },
+            ultiSezione: 'Ulti', scegliUlti: 'Scegli quella per la prossima run. Cambiarla non costa niente.', ultiSua: 'Scelta', ultiChiusa: '{ulti}: finisci {regione} per sbloccare questa ulti.', ultiCompagni: 'La ulti di ognuno. Tocca per cambiarla.', ultiCambia: 'Cambia ({numero}/{totale})',
+            inDueSezione: 'Ulti in coppia', inDueTesto: 'Con tutti e due in campo e tutte e due le ulti cariche, possono partire insieme. Ognuno paga il costo della sua.', inDueCon: 'Con {chi}', inDueChiusa: '{ulti}, con {chi}: finisci {regione} per sbloccarla.' },
   bottega: { arma: 'Armi', armatura: 'Armature', livello: 'Liv. {livello}/{massimo}', massimo: 'Max', sale: 'Livello {livello} → {nuovo}', nuovo: 'Nuovo', sconto: 'Sconto: {percento}%', conLivello: 'Con il livello {livello}:', alPosto: 'Al posto di: {pezzo}', indossa: 'Indossa',
              unici: 'Pezzi unici dei boss', nonTrovato: 'Non trovato', uniciDa: 'Non è in vendita. Può lasciarlo: {capo} ({regione}).', uniciTutti: 'Li hai trovati tutti.' },
   squadra: { chi: 'Chi viene con voi? Al massimo {posti} compagni.', porta: 'Porta {chi}', lascia: 'Lascia a casa {chi}', piena: 'Non c\'è più posto: prima lascia a casa qualcun altro.', gioca: 'Gioca con {chi}', entra: 'Entra come {chi}' },
   entraTorre: 'Entra, piano {piano}',
-  promessa: 'L\'hanno promesso: {chi} resta in piedi.',
+  panca: { esce: '{chi} va in panchina. {resta} combatte per due.', rientra: '{chi} è di nuovo in campo.', turni: 'Panca {turni}', breve: 'Panca' },
   zona: {
     regole: {
       fucina: 'Le macchine si scaldano e colpiscono sempre più forte.', arena: 'Il pubblico aiuta chi dà spettacolo.', castello: 'Solo i critici rompono il vetro dei nemici.',
@@ -497,7 +500,7 @@ TESTI.it.grafica = {
   scontro: {
     pronta: 'Ulti', danno: '−{danno}', schegge: '−{danno}, schegge!', ko: '−{danno} KO',
     suChi: { nemico: '1 nemico', tutti: 'Tutti', alleato: '1 alleato', se: 'Su di sé' },
-    ancora: { breve: 'Di nuovo per colpire {chi}.', breveAltri: 'Di nuovo per colpire {chi}, o scegline un altro.', breveAlleato: 'Di nuovo per usarla su {chi}.', breveAlleatoAltri: 'Di nuovo per {chi}, o scegline un altro.', nemico: '{mossa}: sceglila di nuovo per colpire {chi}.', nemicoAltri: '{mossa}: sceglila di nuovo per colpire {chi}, o scegli un altro nemico.', tutti: '{mossa}: sceglila di nuovo per colpirli tutti.', alleato: '{mossa}: sceglila di nuovo per usarla su {chi}.', alleatoAltri: '{mossa}: sceglila di nuovo per usarla su {chi}, o scegli un altro alleato.' },
+    ancora: { resta: '{mossa}: resta {chi}. Sceglila di nuovo per partire, o scegli l\'altro.', breveResta: 'Resta {chi}. Di nuovo per partire, o scegli l\'altro.', breve: 'Di nuovo per colpire {chi}.', breveAltri: 'Di nuovo per colpire {chi}, o scegline un altro.', breveAlleato: 'Di nuovo per usarla su {chi}.', breveAlleatoAltri: 'Di nuovo per {chi}, o scegline un altro.', nemico: '{mossa}: sceglila di nuovo per colpire {chi}.', nemicoAltri: '{mossa}: sceglila di nuovo per colpire {chi}, o scegli un altro nemico.', tutti: '{mossa}: sceglila di nuovo per colpirli tutti.', alleato: '{mossa}: sceglila di nuovo per usarla su {chi}.', alleatoAltri: '{mossa}: sceglila di nuovo per usarla su {chi}, o scegli un altro alleato.' },
     foglio: { arriva: 'Danno in arrivo', fara: 'Al suo turno' }, totale: 'Danno totale',
   },
   resoconto: {
@@ -605,7 +608,8 @@ TESTI.it.grafica = {
       raffica: ['Tocca a me', 'colpisce insieme agli altri.'],
       vigila: ['Nessuno passa', 'risponde per chiunque.'],
       cova: ['Braci tenute', 'le braci non si spengono.'],
-      promessa: ['Promessa', 'chi cade resta in piedi.'],
+      attira: ['Attira', 'i prossimi colpi a uno solo.'],
+      unione: ['Promessa', 'due in uno, turni che restano.'],
       germogli: ['Germogli', 'si cura a turno. Numero: turni.'],
       tuono: ['Tuono', 'colpisce dopo la reazione altrui.'],
       sovraccarico: ['Sovraccarico', 'i prossimi Tuoni più forti.'],

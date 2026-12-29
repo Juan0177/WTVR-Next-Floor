@@ -291,7 +291,7 @@ test('Vera, Miccia corta: solo le sue reazioni fanno più danni', () => {
 
 test('la ulti di Vera colpisce tutti e reagisce con le tracce che trova', () => {
   const { s, vera, n, n2 } = scontro(3), id = R.ultiDi('vera');
-  n2.traccia = 'acqua'; vera.energia = 100; tocca(s, 'marina');
+  n2.traccia = 'acqua'; vera.energia = DATI.gilda.ulti[id].energia; tocca(s, 'marina');
   const ev = R.lanciaUlti(s, id);
   assert.deepEqual(reazioni(ev), ['vapore']);
   assert.equal(n.traccia, 'fuoco');
@@ -338,7 +338,7 @@ test('Marina non consuma le tracce degli altri quando la colpiscono', () => {
 
 test('la ulti di Marina colpisce tutti e fa scudo a tutti', () => {
   const { s, vera, marina, n, n3 } = scontro(3), id = R.ultiDi('marina');
-  marina.energia = 100; tocca(s, 'vera');
+  marina.energia = DATI.gilda.ulti[id].energia; tocca(s, 'vera');
   R.lanciaUlti(s, id);
   assert.ok(vera.scudo > 0 && marina.scudo > 0);
   assert.deepEqual([n.traccia, n3.traccia], ['acqua', 'acqua']);

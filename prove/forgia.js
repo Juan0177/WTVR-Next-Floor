@@ -86,8 +86,8 @@ test('le ulti: quella di John e Jane usa la media dei due, quella di Rocco la su
     for (let i = 0; i < n; i++) {
       const s = R.iniziaRun(p, i, false, 'arena');
       for (const x of s.nemici) Object.assign(x, { pv: 1e6, pvMax: 1e6, marchiato: 1 });
-      s.energia = 100;
-      for (const e of s.eroi) e.energia = 100;
+      s.energia = DATI.ulti.fuocoIncrociato.energia;
+      for (const e of s.eroi) e.energia = e.energiaMassima;
       const danni = R.lanciaUlti(s, id, s.nemici[0].id).filter(e => e.tipo === 'danno' && e.id !== 'pietra');
       critici += danni.filter(d => d.critico).length; tutti += danni.length;
     }

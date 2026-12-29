@@ -45,12 +45,12 @@ class Pannello extends Mattoni {
   // --- Zone che si toccano: restano ferme, cambia solo il disegno --------
   collega(partita) {
     const p = this.partita = partita, sei = [0, 1, 2, 3, 4, 5];
-    this.zoneSkill = [0, 1, 2].map(i => {
+    this.zoneSkill = sei.map(i => {
       const id = () => this.mosse()[i];
       return this.zona(0, 0, 10, 10, () => id() && this.unTocco('mossa ' + i) && p.toccaPosto(i, id()), dentro => p.mioTurno && p.guardaSkill(dentro ? id() : null));
     });
     this.zoneEroi = sei.map(i => this.zona(0, 0, 10, 10, () => p.stato?.eroi[i] && p.toccaEroe(p.stato.eroi[i].id), dentro => this.punta(dentro ? p.stato?.eroi[i]?.id : null)));
-    this.zoneUlti = [...sei, 6].map(i => {
+    this.zoneUlti = Array.from({ length: 13 }, (_, i) => {   // John e Jane, una a testa e quelle in due
       const id = () => this.listaUlti()[i]?.id;
       return this.zona(0, 0, 10, 10, () => id() && this.unTocco('ulti ' + i) && p.toccaPropria(id()), dentro => p.guardaUlti(dentro ? id() : null));
     });
@@ -78,12 +78,14 @@ class Pannello extends Mattoni {
     this.velo.setSize(F.largo, F.alto);
     this.metti(this.zonaTurni, [...F.turni, this.postoTurno(D.generali.azioniInBarra + 1) - 3, ALTO_TURNO]);
     this.metti(this.zonaMessaggio, [M.x, M.y - 3, M.largo, M.righe * 14 + 6]);
-    this.zoneSkill.forEach((z, i) => this.metti(z, [...posti[i], largo, alto]));
-    this.zoneUlti.forEach((z, i) => this.metti(z, ulti[i]?.posto));
+    this.disponiMosse();
+    this.disponiUlti(ulti);
     this.zoneEroi.forEach((z, i) => this.metti(z, schede[i] && [schede[i][0], schede[i][1] - 3, schede[i][2], schede[i][3] - POSTI.ulti + 3]));
     this.disponiTasti();
     this.disegna();
   }
+  disponiMosse() { if (!this.partita.stato) return; const { posti, largo, alto } = this.comandi().skill, quante = this.mosse().length; this.zoneSkill?.forEach((z, i) => this.metti(z, i < quante && posti[i] && [...posti[i], largo, alto])); }   // a ogni disegno: con Promessa da bambini sono sei
+  disponiUlti(ulti = this.listaUlti()) { this.zoneUlti?.forEach((z, i) => this.metti(z, ulti[i]?.posto)); }   // a ogni disegno: quelle in due vanno e vengono
   // Durante l'introduzione di una zona c'è solo la stanza
   nascondi(si) {
     for (const o of [this.fondo, this.pezzi, this.gettoni]) o.setVisible(!si);
@@ -114,12 +116,12 @@ class Pannello extends Mattoni {
 
   coppia() { return this.partita.stato ? R.coppia(this.partita.stato).map(e => this.partita.stato.eroi.indexOf(e)).filter(i => i >= 0) : [0, 1]; }
   insieme() { return this.coppia().length > 0; }   // ci sono John e Jane
-  comandi() { return postiScontro(this.scena.formato, this.partita.stato?.eroi.length || 2, this.coppia()); }
+  comandi() { return postiScontro(this.scena.formato, this.partita.stato?.eroi.length || 2, this.coppia(), this.partita.stato ? this.mosse().length : 3); }
   mosse() {
     const { stato, mazzo } = this.partita;
     if (mazzo) return this.partita.mescolate ? mazzo.ordine : mazzo.prima;   // coperte o no, ognuna al suo posto
-    const id = stato.fase === 'azione' ? stato.attore : this.ultimoEroe;
-    return D.personaggi[stato.eroi.some(e => e.id === id) ? id : stato.eroi.some(e => e.id === 'lei') ? 'lei' : stato.eroi[0].id].skill;   // l'ultimo che ha agito può essere rimasto al villaggio
+    const id = stato.fase === 'azione' ? stato.attore : this.ultimoEroe, { eroi } = stato, eroe = eroi.find(e => e.id === id) || eroi.find(e => e.id === 'lei') || eroi[0];   // l'ultimo che ha agito può essere rimasto al villaggio
+    return R.mosseEroe(eroe.panca ? eroi.find(e => e.unione) : eroe);
   }
 
   // --- Disegno ---------------------------------------------------------
@@ -135,6 +137,8 @@ class Pannello extends Mattoni {
     this.disegnaPausa();
     this.disegnaTasti();
     this.disegnaEtichette();
+    this.disponiMosse();
+    this.disponiUlti();
 
     g.fillStyle(C.fondo); g.fillRect(0, F.scena + 1, F.largo, F.alto - F.scena - 1);
     g.fillStyle(C.bordo); g.fillRect(0, F.scena, F.largo, 1);

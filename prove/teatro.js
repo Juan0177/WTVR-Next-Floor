@@ -27,7 +27,7 @@ function scontro(tipo = 'schermidore', { pv = 1e6, buff = [], potenziati = [], .
 }
 const agisci = (s, chi, skill, bersaglio) => { tocca(s, chi); const ev = R.esegui(s, skill, bersaglio ?? s.nemici[0].id); assert.ok(ev, skill); return ev; };
 const nemico = (s, n) => { n.attesa = 0; s.fase = 'avanza'; s.attore = null; return R.avanza(s); };
-const lancia = (s, id, bersaglio) => { if (!DATI.ulti[id].di) s.ulti = id; s.energia = 1000; for (const e of s.eroi) e.energia = 1000; tocca(s, 'lui'); const ev = R.lanciaUlti(s, id, bersaglio); assert.ok(ev, id); return ev; };
+const lancia = (s, id, bersaglio) => { if (!DATI.ulti[id].di) s.ulti = id; s.energia = DATI.ulti[s.ulti].energia; for (const e of s.eroi) e.energia = 1000; tocca(s, 'lui'); const ev = R.lanciaUlti(s, id, bersaglio); assert.ok(ev, id); return ev; };
 const cè = (ev, tipo) => ev.some(e => e.tipo === tipo);
 const critici = (s, chi) => { const e = s.eroi.find(x => x.id === chi); e.critico = 1; return e; };
 

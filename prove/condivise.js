@@ -16,7 +16,7 @@ const conPrecedenti = nodi => [...new Set(nodi.flatMap(function catena(id) { con
 function scontro(ulti, { nodi, buff = [] } = {}) {
   const s = R.nuovaRun(1, progressi(ulti, nodi));
   while (s.nemici.length < 2) s.nemici.push({ ...s.nemici[0], id: 'altro' });
-  Object.assign(s, { buff, punti: 3, intesa: 0, energia: 100, fase: 'azione', attore: 'lui' });
+  Object.assign(s, { buff, punti: 3, intesa: 0, energia: DATI.ulti[ulti].energia, fase: 'azione', attore: 'lui' });
   for (const n of s.nemici) Object.assign(n, { tipo: 'scheletro', attacco: 10, mira: 'lei', turni: 0, pv: 5000, pvMax: 5000, attesa: 5000 });
   const [lui, lei] = s.eroi;
   return { s, lui, lei, n: s.nemici[0], altri: s.nemici.slice(1) };
@@ -42,7 +42,7 @@ test('scelta: si parte con Fuoco incrociato, le altre si aprono con un nodo e il
 
 test('nella run ce n\'è una sola, e chi riparte dal guardiano ritrova la sua', () => {
   const p = progressi('tempesta'), s = R.iniziaRun(p, 3);
-  Object.assign(s, { energia: 100, piano: 4, fase: 'buff', offerta: ['piuPunti'] });
+  Object.assign(s, { energia: tempesta.energia, piano: 4, fase: 'buff', offerta: ['piuPunti'] });
   R.scegliBuff(s, 'piuPunti');
   assert.equal(R.bloccoUlti(s, 'tempesta'), null);
   for (const id of ['fuocoIncrociato', 'schiena', 'adesso']) assert.equal(R.bloccoUlti(s, id), 'adesso');
@@ -72,7 +72,7 @@ test('Schiena contro schiena: i colpi previsti sono quelli veri, e rispondono in
   const pieno = R.intenzione(s, n).danno, { danno: mostrato, colpi, percento } = R.valoriUlti(s, 'schiena');
   assert.deepEqual([colpi, percento], [schiena.difesa, Math.round((1 - schiena.parte) * 100)]);
   R.lanciaUlti(s, 'schiena');
-  assert.equal(R.bloccoUlti(Object.assign(s, { energia: 100 }), 'schiena'), 'attivo');
+  assert.equal(R.bloccoUlti(Object.assign(s, { energia: schiena.energia }), 'schiena'), 'attivo');
   for (let i = 1; i <= schiena.difesa; i++) {
     lui.guardia = 0;
     assert.equal(R.intenzione(s, n).danno, Math.round(pieno * schiena.parte));
@@ -84,7 +84,7 @@ test('Schiena contro schiena: i colpi previsti sono quelli veri, e rispondono in
   }
   lui.guardia = 0;
   assert.equal(R.intenzione(s, n).danno, pieno);
-  assert.equal(R.bloccoUlti(Object.assign(s, { energia: 100 }), 'schiena'), null);
+  assert.equal(R.bloccoUlti(Object.assign(s, { energia: schiena.energia }), 'schiena'), null);
 });
 
 test('Schiena contro schiena: protegge anche i compagni, e un colpo contro tutti conta come un attacco solo', () => {
@@ -92,7 +92,7 @@ test('Schiena contro schiena: protegge anche i compagni, e un colpo contro tutti
   p.vinti.re = true; p.reclute = ['chierica']; p.healer = 'chierica';
   const s = R.nuovaRun(1, p), n = s.nemici[0], lei = s.eroi[1], clara = s.eroi.find(e => e.id === 'chierica');
   s.nemici = [n];
-  Object.assign(s, { buff: [], energia: 100, fase: 'azione', attore: 'lui', intesa: 0 });
+  Object.assign(s, { buff: [], energia: schiena.energia, fase: 'azione', attore: 'lui', intesa: 0 });
   Object.assign(n, { tipo: 'scheletro', attacco: 10, mira: 'chierica', turni: 0, pv: 5000, pvMax: 5000, attesa: 50 });
   const pieno = R.intenzione(s, n).danno;
   R.lanciaUlti(s, 'schiena');
