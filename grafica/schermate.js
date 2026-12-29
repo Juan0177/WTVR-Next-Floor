@@ -44,32 +44,38 @@ class Foglio extends Mattoni {
   // Un riquadro da toccare. righe: testi o { testo, colore }. stato: la riga in fondo, di solito il prezzo
   // mosse: nelle righe si possono toccare anche i nomi delle mosse, per rileggere che cosa fanno
   // teste: i nemici da mostrare in fila sul fondo. squadra: gli eroi, in fila sotto al titolo. conto: ciò che si legge a destra del titolo
-  // Una riga può avere anche la sua icona. piana: senza parole da spiegare
-  carta({ titolo, conto = '', righe = [], teste = [], squadra = [], stato, colore, icona, azione, spenta, fatta, scelta, minimo = 0, mosse = false }) {
-    const C = ASPETTO.colori, { x, y, largo: l } = this, dentro = l - 16;
-    const { partita } = this.scena;
+  // Una riga può avere anche la sua icona. piana: senza parole da spiegare. quadro: { disegna(x, y), bordo }, a sinistra di tutto un disegno grande come nel negozio
+  carta(voce) {
+    const { conto = '', teste = [], squadra = [], colore, icona, azione, spenta, fatta, scelta, quadro } = voce, C = ASPETTO.colori, { x, y, largo: l } = this, { partita } = this.scena;
+    const { elenco, coda, n, fila, a, rientro } = this.misura(voce), X = x + 8 + rientro;
+    this.scheda(x, y, l, a, scelta ? C.scelta : fatta ? C.fatta : spenta ? C.spento : C.scheda, scelta ? C.bordoVivo : fatta ? C.bene : spenta ? C.bordo : 0x8a93bd, this.fondo, scelta ? 2 : 1);
+    if (quadro) { const [vl, va] = ASPETTO.negozio.vetrina; this.scheda(x + 7, y + 7, vl + 2, va + 2, C.fondo, quadro.bordo); quadro.disegna(x + 8, y + 8); }
+    if (icona) this.icona(X - 1, y + 6, icona);
+    if (conto) this.testo(x + l - 8 - this.larga(conto), y + 8, conto, C.oro);
+    if (squadra.length) this.ritratti(X, y + 10 + n * 14, squadra);
+    elenco.forEach(([t, c, parole = [], segno, prima], i) => {
+      const Y = y + 8 + i * 14 + (i < n ? 0 : fila);
+      if (segno && prima) this.icona(X - 1, Y - 2, segno);
+      this.testo(X + ((i < n ? icona : segno) ? 18 : 0), Y, t, c);
+      this.sottolinea(X, Y, parole, (zona, id) => this.tocchi.push({ ...zona, parola: id, azione: () => this.scena.spiegazione.apri(id, partita) }));
+    });
+    coda.forEach((t, i) => this.testo(X, y + a - 6 - (coda.length - i) * 14, t, colore ?? (fatta ? C.bene : spenta ? C.male : C.oro)));
+    teste.forEach((tipo, i) => this.ritratto(X + i * 24, y + a - 28, { tipo, lato: 'nemici' }));
+    if (azione) this.tocchi.push({ x, y, l, a, azione, ferma: !!(spenta || fatta) });   // ferma: ci passa solo il cursore del controller, per leggerla
+    this.y += a + 6;
+  }
+  // Le righe di una carta larga quanto la colonna, e quanto è alta. rientro: lo spazio per il quadro
+  misura({ titolo, conto = '', righe = [], teste = [], squadra = [], stato, icona, spenta, quadro, minimo = 0, mosse = false }) {
+    const C = ASPETTO.colori, [vl, va] = ASPETTO.negozio.vetrina, rientro = quadro ? vl + 8 : 0, dentro = this.largo - 16 - rientro;
     const elenco = this.aCapo(titolo, dentro - (icona ? 18 : 0) - (conto ? this.larga(conto) + 8 : 0)).map(t => [t, spenta ? C.tenue : C.testo]);
     const n = elenco.length, fila = squadra.length ? 32 : righe[0]?.icona ? 4 : 0;   // lo spazio tra il titolo e il resto
     for (const r of righe) {
       if (r.piana || r.icona) { this.aCapo(r.testo, dentro - (r.icona ? 18 : 0)).forEach((t, i) => elenco.push([t, r.colore ?? C.tenue, [], r.icona, !i])); continue; }
-      const { testo, ids } = Glossario.segna(r.testo ?? r, partita.lingua, { mosse, tranne: titolo, visti: this.visti });
+      const { testo, ids } = Glossario.segna(r.testo ?? r, this.scena.partita.lingua, { mosse, tranne: titolo, visti: this.visti });
       for (const t of this.aCapo(testo, dentro)) { const { pulita, parole } = Glossario.leggi(t, ids); elenco.push([pulita, r.colore ?? C.tenue, parole]); }
     }
-    const coda = stato ? this.aCapo(stato, dentro) : [], a = Math.max(minimo, (elenco.length + coda.length) * 14 + 14 + (coda.length ? 4 : 0) + (teste.length ? 24 : 0) + fila);
-    this.scheda(x, y, l, a, scelta ? C.scelta : fatta ? C.fatta : spenta ? C.spento : C.scheda, scelta ? C.bordoVivo : fatta ? C.bene : spenta ? C.bordo : 0x8a93bd, this.fondo, scelta ? 2 : 1);
-    if (icona) this.icona(x + 7, y + 6, icona);
-    if (conto) this.testo(x + l - 8 - this.larga(conto), y + 8, conto, C.oro);
-    if (squadra.length) this.ritratti(x + 8, y + 10 + n * 14, squadra);
-    elenco.forEach(([t, c, parole = [], segno, prima], i) => {
-      const Y = y + 8 + i * 14 + (i < n ? 0 : fila);
-      if (segno && prima) this.icona(x + 7, Y - 2, segno);
-      this.testo(x + 8 + ((i < n ? icona : segno) ? 18 : 0), Y, t, c);
-      this.sottolinea(x + 8, Y, parole, (zona, id) => this.tocchi.push({ ...zona, parola: id, azione: () => this.scena.spiegazione.apri(id, partita) }));
-    });
-    coda.forEach((t, i) => this.testo(x + 8, y + a - 6 - (coda.length - i) * 14, t, colore ?? (fatta ? C.bene : spenta ? C.male : C.oro)));
-    teste.forEach((tipo, i) => this.ritratto(x + 8 + i * 24, y + a - 28, { tipo, lato: 'nemici' }));
-    if (azione) this.tocchi.push({ x, y, l, a, azione, ferma: !!(spenta || fatta) });   // ferma: ci passa solo il cursore del controller, per leggerla
-    this.y += a + 6;
+    const coda = stato ? this.aCapo(stato, dentro) : [], a = Math.max(minimo, quadro ? va + 16 : 0, (elenco.length + coda.length) * 14 + 14 + (coda.length ? 4 : 0) + (teste.length ? 24 : 0) + fila);
+    return { elenco, coda, n, fila, a, rientro };
   }
   // Gli eroi uno accanto all'altro, con un posto vuoto per ognuno che manca
   ritratti(x, y, squadra, posti = squadra.length, ombra = () => false) {   // ombra: di chi si vede solo la sagoma
@@ -101,9 +107,24 @@ class Foglio extends Mattoni {
       this.y += a + 6;
     }
   }
+  // Quante colonne larghe almeno minimo ci stanno, e quanto è larga ognuna
+  inColonne(voci, minimo) { const quante = Math.max(1, Math.min(voci, Math.floor((this.largo + 8) / (minimo + 8)))); return [quante, Math.floor((this.largo - (quante - 1) * 8) / quante)]; }
+  // Carte affiancate, alte uguali in ogni riga
+  carte(voci, minimo) {
+    const [quante, l] = this.inColonne(voci.length, minimo), { largo } = this;
+    for (let i = 0; i < voci.length; i += quante) {
+      const riga = voci.slice(i, i + quante), visti = new Set(this.visti);
+      this.largo = l;
+      const alta = Math.max(...riga.map(v => this.misura(v).a));
+      Object.assign(this, { largo, visti });   // misurandole si sono già segnate le parole da spiegare
+      const { x, y } = this;
+      riga.forEach((v, k) => { Object.assign(this, { x: x + k * (l + 8), y, largo: l }); this.carta({ ...v, minimo: alta }); });
+      Object.assign(this, { x, largo });
+    }
+  }
   // Ogni funzione riempie una colonna. Se non ci stanno tutte affiancate vanno a capo
   colonne(funzioni, minimo = 146) {
-    const { x, largo } = this, quante = Math.max(1, Math.min(funzioni.length, Math.floor((largo + 8) / (minimo + 8)))), l = Math.floor((largo - (quante - 1) * 8) / quante);
+    const { x, largo } = this, [quante, l] = this.inColonne(funzioni.length, minimo);
     for (let i = 0; i < funzioni.length; i += quante) {
       const y = this.y;
       let fondo = y;
@@ -194,7 +215,7 @@ class Schermate extends Phaser.Scene {
       this.zooma(Math.exp(-Math.max(-150, Math.min(150, quanto)) * 0.0015), p);
     });
     this.input.keyboard?.on('keydown-ESC', e => { if (!this.indietro && !this.spiegazione.aperta || this.tasto === e) return; this.tasto = e; this.spiegazione.aperta ? this.spiegazione.chiudi() : this.indietro(); });
-    this.input.keyboard?.on('keydown', e => { this.tastoTitolo(e); this.tastoTorre(e); this.tastoTomba(e); this.tastoTab(e); this.tastoZoom(e); this.tastoNegozio(e); });
+    this.input.keyboard?.on('keydown', e => { this.tastoTitolo(e); this.tastoTorre(e); this.tastoTomba(e); this.tastoTab(e); this.tastoZoom(e); this.tastoNegozio(e); this.tastoParti(e); this.tastoUlti(e); });
   }
   // Sul titolo si sceglie anche con le frecce e Invio
   indica(i) { if (i !== undefined && i !== this.voce) { this.voce = i; this.rifai(); } }
@@ -280,6 +301,7 @@ class Schermate extends Phaser.Scene {
     this.zoom = 1;
     this.vista = null;
     this.slotAperto = null;                   // nella scheda di un personaggio: di quale pezzo si vede cos'altro può mettersi
+    this.parte = this.ultiVista = null;       // sempre lì: quale parte è aperta, e di quale ulti si legge
     this.scorre = 0;
     this.regoleAperte = false;                // davanti alla torre: se si legge tutto quello che c'è da sapere della zona
     this.rifai();
@@ -288,7 +310,7 @@ class Schermate extends Phaser.Scene {
   // Ridisegna la schermata aperta senza perdere la posizione: dopo un acquisto, un cambio di lingua o di formato
   rifai() {
     const nelBorgo = this.luogo === 'villaggio', aperta = !!this.luogo && !nelBorgo, F = this.partita.stanza.formato;   // al villaggio si cammina: ci pensa la scena del borgo
-    this.indietro = this.cambiaTab = null;
+    this.indietro = this.cambiaTab = this.apriParte = this.passaParte = this.elencoUlti = this.prendiUlti = null;
     this.daRifare = false;
     this.spiegazione.chiudi();
     if (nelBorgo) { this.base = 'villaggio'; this.regioneScelta = null; }   // davanti alla torre si riparte dalla zona più utile

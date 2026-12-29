@@ -25,8 +25,8 @@ Object.assign(Schermate.prototype, {
   b(chiave, valori) { return this.partita.t('grafica.bottega.' + chiave, valori); },
 
   // Caselle tutte uguali, in righe. Le colonne sono le stesse per armi e armature
-  scaffale(f, voci, disegna) {
-    const { casella: { minima, massima, alta } } = ASPETTO.negozio, { x, largo } = f, quante = Math.floor((largo + 6) / (minima + 6)), l = Math.min(massima, Math.floor((largo - (quante - 1) * 6) / quante)), { y } = f;
+  scaffale(f, voci, disegna, { minima, massima, alta } = ASPETTO.negozio.casella) {
+    const { x, largo } = f, quante = Math.floor((largo + 6) / (minima + 6)), l = Math.min(massima, Math.floor((largo - (quante - 1) * 6) / quante)), { y } = f;
     voci.forEach((id, i) => { Object.assign(f, { x: x + i % quante * (l + 6), y: y + Math.floor(i / quante) * (alta + 6), largo: l }); disegna(id); });
     Object.assign(f, { x, largo, y: y + Math.ceil(voci.length / quante) * (alta + 6) + 6 });
   },
@@ -163,6 +163,10 @@ Object.assign(Schermate.prototype, {
     this.pezzo = id;
     this.velocita = 0;
     this.rifai();
+    this.seguiScelta();
+  },
+  // La casella scelta deve vedersi per intero, con il titolo della sua sezione
+  seguiScelta() {
     const t = this.corpo.tocchi.find(t => t.primo), { height } = this.taglio;
     if (t.y < this.scorre + 28) this.vaiA(t.y - 28); else if (t.y + t.a > this.scorre + height - 8) this.vaiA(t.y + t.a + 8 - height);
   },
