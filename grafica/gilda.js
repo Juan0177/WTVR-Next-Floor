@@ -4,13 +4,13 @@ Object.assign(Schermate.prototype, {
   sede(chiave, valori) { return this.partita.t('sede.' + chiave, valori); },
   gilda(f, p) {
     if (!p.progressi.gilda) return this.cantiere(f, p);
-    const vero = p.progressi, { gilda } = vero, G = DATI.gilda, C = ASPETTO.colori, F = p.stanza.formato, c = this.cornice, verticale = F.alto > F.largo, { lato } = ASPETTO.scheda, cima = 41 + this.altoTab();
-    const sei = Object.keys(G.personaggi), pr = R.tuttaLaGilda(vero), segreto = id => !R.nellaGilda(vero, id), area = verticale ? undefined : { x: lato, y: cima, l: F.largo - lato, a: F.alto - cima };
-    this.paginaTab(this.sede('nome'), { eroi: sei, segno: C.oro, segreto, pronta: id => !segreto(id) && !gilda.includes(id) && vero.oro >= R.prezzoGilda(vero, id), viene: id => gilda.includes(id) }, id => {
-      if (!verticale) Object.assign(c, { x: 8, y: cima + 8, largo: lato - 12 });
-      if (!verticale) f.largo = area.l - 16;
-      if (segreto(id)) return this.schedaSegreto(verticale ? f : c, id, f);
-      this.schedaAssumi(verticale ? f : c, id);
+    const vero = p.progressi, { gilda } = vero, G = DATI.gilda, C = ASPETTO.colori;
+    const sei = Object.keys(G.personaggi), pr = R.tuttaLaGilda(vero), segreto = id => !R.nellaGilda(vero, id);
+    this.paginaParti(this.sede('nome'), { eroi: sei, segno: C.oro, segreto, pronta: id => !segreto(id) && !gilda.includes(id) && vero.oro >= R.prezzoGilda(vero, id), viene: id => gilda.includes(id) }, id => (segreto(id) ? [] : ['statistiche', 'abilita', 'ulti']), (id, { parte, chi, posto }) => {
+      if (segreto(id)) return this.schedaSegreto(chi, id, f);
+      if (chi === this.cornice || parte === 'statistiche') this.schedaAssumi(chi, id);
+      if (parte === 'abilita') return this.schedaAbilita(f, id, pr, false);
+      if (parte === 'ulti') return this.schedaUlti(f, id, posto, pr);
       const [primo, secondo] = G.prova[id].map(x => p.nomeEroe(x));
       if (gilda.includes(id)) {
         f.paragrafo(this.sede('dove'));
@@ -22,9 +22,8 @@ Object.assign(Schermate.prototype, {
         f.paragrafo(R.inCorso(p.stato) ? this.sede('sospesa') : this.sede('provaTesto', { chi: p.nomeEroe(id), primo, secondo }), R.inCorso(p.stato) ? C.male : undefined);
       }
       this.schedaStatistiche(f, id, pr);
-      this.schedaAbilita(f, id, pr, false);
       this.schedaReazioni(f, G.personaggi[id].elemento);
-    }, area);
+    });
   },
   // Il sesto finché non lo si è trovato: solo la sagoma, e chi è se lo chiedono anche John e Jane
   schedaSegreto(f, id, lungo) {   // lungo: dove vanno le frasi. In orizzontale di fianco alla sagoma
@@ -58,7 +57,7 @@ Object.assign(Schermate.prototype, {
     const { partita: p } = this, C = ASPETTO.colori, nome = e => p.t('gilda.elementi.' + e);
     this.sezione(f, this.sede('reazioni'));
     f.paragrafo(p.t('gilda.traccia.testo'));
-    f.colonne(Object.entries(D.elementi.reazioni).filter(([, r]) => r.tra.includes(elemento)).map(([id, { tra }]) => () => f.carta({ titolo: p.t(`gilda.reazioni.${id}.nome`),
+    f.carte(Object.entries(D.elementi.reazioni).filter(([, r]) => r.tra.includes(elemento)).map(([id, { tra }]) => ({ titolo: p.t(`gilda.reazioni.${id}.nome`),
       righe: [{ testo: tra.map(nome).join(' + '), colore: C.oro, piana: true }, { testo: p.t(`gilda.reazioni.${id}.testo`, R.valoriReazione(id)), piana: true }] })), 190);
   },
   // Prima della sede: che cosa ci sarà e quanto costa

@@ -384,10 +384,10 @@ function fossaAperta() {
   return t;
 }
 // La gilda: prima il cantiere, poi la sede. Cinque caselle di fronte, la porta in mezzo
-function cantiereGilda() {
+function cantiereGilda(sterrato = true) {
   const t = new Tela(96, 80), x = 8, y = 79;
-  t.rett(x, y - 28, 80, 28, '#94784f');
-  for (let i = 0; i < 26; i++) t.rett(x + (i * 29) % 76, y - 2 - (i * 11) % 25, 3, 1, i % 2 ? '#b0936a' : '#7a5f3e');
+  if (sterrato) t.rett(x, y - 28, 80, 28, '#94784f');
+  for (let i = 0; sterrato && i < 26; i++) t.rett(x + (i * 29) % 76, y - 2 - (i * 11) % 25, 3, 1, i % 2 ? '#b0936a' : '#7a5f3e');
   t.pezzo(NERO, q => { muroSassi(q, x + 8, y - 24, 64, 14, ['#8e93ae', '#7d829e', '#a9aec6'], '#5d617c'); });                    // le fondamenta, con il vano della porta
   t.rett(x + 32, y - 25, 16, 16, '#5a4636');
   for (const dx of [10, 26, 52, 68]) t.pezzo(NERO, q => { q.rett(x + dx, y - 54, 3, 34, '#b48c5e'); q.rett(x + dx, y - 54, 1, 34, '#d8b484'); });   // i pali del ponteggio
@@ -429,6 +429,10 @@ function sedeGilda() {
 }
 salva('cantiere-gilda', cantiereGilda());
 salva('sede-gilda', sedeGilda());
+// Le stesse case, viste dal titolo: lì hanno le luci accese
+salva('titolo-cantiere', cantiereGilda(false));
+salva('titolo-gilda-accesa', sedeGilda());
+{ const t = new Tela(84, 92); OGGETTI.casaStrega(t, 10, 91, 4); salva('titolo-strega-accesa', t); }
 // Sulle lapidi c'è chi vi è sepolto; pietra: colore, ombra e luce, uno stile per zona
 const PIETRE = { cripta: ['#8e93b4', '#646988', '#c0c5e0'], fucina: ['#6b5a62', '#47393f', '#a4848a'], arena: ['#c8a874', '#94784c', '#ecd6a4'], castello: ['#8fc4d4', '#5a8ea6', '#d8f4fa'], osservatorio: ['#5a68a8', '#3a4478', '#9aacec'], teatro: ['#a83a4a', '#741f30', '#f08a94'], tribunale: ['#4e485e', '#2e2a3a', '#fbf4e4'], giardino: ['#6f9a68', '#46704a', '#b4d89a'], pozzo: ['#4a7a9a', '#2c4e6c', '#9cd4e8'] };
 const STEMMI = {

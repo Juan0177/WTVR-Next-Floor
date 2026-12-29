@@ -3,6 +3,7 @@
    Uno stato nuovo va in stati.js, non qui. Sopra ai personaggi, i loro. */
 const ESITI = { rompe: 'scudoRompe', critico: 'scudoCritico', regge: 'scudoRegge', cade: 'cadeColpo', rinasce: 'siCurera', immune: 'immune' };   // come si dice R.esitoColpo
 const BARRA_NEMICO = 13;                      // altezza della barra dei nemici: ci sta dentro il numero
+const SCUDO = { alta: 5, bordo: 2 };   // la barra dello scudo, attaccata sotto a quella della vita: ha un bordo più spesso, perché si stacchi dallo sfondo
 Object.assign(Pannello.prototype, {
   // --- Targhe: intenzione, vita e stati, attaccati allo sprite ----------
   targa(id) {
@@ -113,7 +114,7 @@ Object.assign(Pannello.prototype, {
     const { barre, rinasce } = D.nemici[u.tipo], stretti = R.vivi(p.stato.nemici).length > 1;   // con altri accanto le scritte sopra alla vita sono più corte
     let y = -alta - 11 - BARRA_NEMICO;
     this.barra(g, -36, y, 72, BARRA_NEMICO, u.pv / u.pvMax, furioso(u) ? C.vitaBassa : C.vita);
-    if (u.scudo) { g.fillStyle(C.scudo); g.fillRect(-36, y, Math.min(72, Math.max(2, Math.round(72 * u.scudo / u.pvMax))), 3); }   // lo scudo la copre in cima, come sulle schede dei personaggi
+    const sotto = u.scudo ? this.barraScudo(g, -36, y + BARRA_NEMICO, 72, u.scudo / Math.max(u.scudo, R.scudoMassimo(p.stato, u))) : 0;
     if (mirato) {                             // la parte di vita che si perderebbe
       const dopo = Math.max(0, u.pv - perde) / u.pvMax, da = Math.round(72 * dopo), a = Math.round(72 * u.pv / u.pvMax);
       g.fillStyle(this.pulsa ? C.vitaVuota : C.vitaBassa); g.fillRect(-36 + da, y, a - da, BARRA_NEMICO);
@@ -134,12 +135,20 @@ Object.assign(Pannello.prototype, {
     g.fillStyle(infrange || breve?.cade ? C.pericolo : muore ? C.fatta : C.fondo); g.fillRect(xv, y, lv, 14);
     su(xv + 4, y + 2, vita, ['regge', 'rinasce', 'immune'].includes(esito) ? C.male : muore ? C.bene : mirato || p.maledira === n.id ? C.oro : breve && !breve.cade ? C.male : C.testo);
     if (mosso) this.freccia(g, su, xv + lt, y + 2, mosso);
-    if (mirato || this.puntato === n.id) this.angoli(g, alta, attore.a.fianco, scelto);
+    if (mirato || this.puntato === n.id) this.angoli(g, alta - (sotto && 5), attore.a.fianco, scelto);   // gli angoli cominciano sotto allo scudo
     c.setAlpha(mirando && !mirato && p.maledira !== n.id ? 0.45 : 1);
 
     this.statiNemico(u, { g, pezzi }, su, attore, [da, fino]);
     const x = Math.min(xv, -38);
-    return [attore.casa.x + x, attore.casa.y + y, Math.max(xv + lv, 38) - x, 18 + BARRA_NEMICO];
+    return [attore.casa.x + x, attore.casa.y + y, Math.max(xv + lv, 38) - x, 18 + BARRA_NEMICO + sotto];
+  },
+  // La barra dello scudo, di un nemico o di un personaggio, piena quando è intero. su: dove finisce la barra della vita. lato: il bordo ai lati, più sottile dove la scheda è stretta. Restituisce quanto spazio prende
+  barraScudo(g, x, su, l, parte, lato = SCUDO.bordo) {
+    const { alta, bordo } = SCUDO, tutta = alta + bordo * 2;
+    g.fillStyle(0x14111c); g.fillRect(x - Math.min(lato, bordo), su, l + Math.min(lato, bordo) * 2, tutta);
+    g.fillStyle(ASPETTO.colori.spento); g.fillRect(x, su + bordo, l, alta);
+    g.fillStyle(ASPETTO.colori.scudo); g.fillRect(x, su + bordo, Math.max(2, Math.round(l * parte)), alta);
+    return tutta;
   },
   // Che cosa farebbe la mossa scelta a questo nemico, più corto se ne ha altri accanto
   danno(n, { esito, previsto, passa, breve, muore }) {

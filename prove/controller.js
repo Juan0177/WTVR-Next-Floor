@@ -85,3 +85,12 @@ test('nello scontro ogni lettera della tastiera fa una cosa sola, e M resta alla
   assert.equal(new Set(usati).size, usati.length);
   for (const a of Object.values(azioni)) assert.ok(a in ASPETTO.controller.predefiniti, a);
 });
+test('nella scheda di un personaggio il cursore non finisce su Indietro, e i grilletti cambiano parte', () => {
+  const { Controller } = nuovo(), v = (foglio, t) => ({ foglio, t, visibile: true }), indietro = v('cornice', { bottone: true }), chiusa = v('cornice', { aperta: false }), aperta = v('cornice', { aperta: true });
+  assert.equal(Controller.iniziale([indietro, chiusa, aperta]), aperta);
+  assert.equal(Controller.iniziale([indietro, chiusa]), indietro);
+  const passi = [];
+  Controller.partita = { schermate: { luogo: 'eroi', spiegazione: { aperta: null }, passaParte: n => passi.push(n) } };
+  Controller.pagina('auto'); Controller.pagina('veloce');
+  assert.deepEqual(passi, [1, -1]);
+});

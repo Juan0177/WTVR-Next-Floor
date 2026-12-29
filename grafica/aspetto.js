@@ -331,7 +331,7 @@ const ASPETTO = {
      qte: l'angolo in alto a sinistra del richiamo delle ulti e quanto può essere largo, per non finire sotto alle intenzioni di un boss.
      legenda: il pulsante, e il foglio: x, y, larghezza e altezza massime. inBasso: in verticale, se sopra ai nemici non c'è posto, copre il messaggio e le schede dei personaggi, così le icone restano in vista. Con il pubblico il favore si sposta di lato al pulsante
      titolo: terra è dove comincia il prato, torre il centro della porta; eroi: quanto distano da lì; borgo: le case, l'albero e i festoni, sempre contati dalla porta;
-             logo: centro e cima; menu: i pulsanti
+             dintorni: dove finiscono villaggio ed eroi a sinistra e a destra della porta, e comincia lo spazio di dintorni.js; clessidra: il centro della costellazione, null se non ci sta; logo: centro e cima; menu: i pulsanti
      borgo: vista è la parte di schermo con la mappa; croce e a: centro e misura dei comandi; pannello: dove non c'è mappa */
   formati: {
     orizzontale: {
@@ -353,6 +353,7 @@ const ASPETTO = {
           finestra: 600,
           titolo: { terra: alto - 74, torre: Math.floor(largo * 0.72), luna: [Math.floor(largo * 0.53), 62], eroi: { lui: [-112, 36], lei: [-160, 46], chierica: [118, 40], pietra: [158, 50], gladiatrice: [-206, 38], fuochista: [-72, 54], assassino: [-246, 50] },
                     borgo: { blu: -166, rosso: 76, verde: 140, albero: -118, lampioni: [-94, 204], festoni: [[-68, -166], [66, 204]], locanda: 108, turisti: [90, 104, -76, 206] },
+                    dintorni: [-264, 226], clessidra: largo < 900 || alto < 460 ? null : [Math.floor(largo * 0.53), Math.floor(alto * 0.41)],
                     logo: [Math.floor(largo * 0.29), Math.floor(alto * 0.09)], menu: { x: Math.floor(largo * 0.29) - 110, y: Math.floor(alto * 0.09) + 134, largo: 220 } },
           borgo: { vista: [0, 0, largo, alto], croce: [74, 286 + piu, 32], a: [largo - 62, 292 + piu, 27], dialogo: { x: Math.floor((largo - 480) / 2), y: 270 + piu, largo: 480, righe: 3 } },
         };
@@ -378,7 +379,7 @@ const ASPETTO = {
           finestra: Math.min(600, largo - 12),
           titolo: { terra: alto - 236, torre: Math.floor(largo / 2) + 104, luna: [Math.floor(largo / 2) - 116, 214 + Math.floor(piu / 6)], eroi: { lui: [-100, 34], lei: [-146, 42], chierica: [-194, 36], pietra: [50, 44], gladiatrice: [-240, 46], fuochista: [-54, 48], assassino: [4, 54] },
                     borgo: { verde: -282, blu: -214, rosso: -146, albero: -178, lampioni: [-82, -222], festoni: [[-68, -284]], locanda: -248, turisti: [-250, -236, -272, -68] },
-                    logo: [Math.floor(largo / 2) - 72, 38 + Math.floor(piu / 6)], menu: { x: Math.floor(largo / 2) - 130, y: alto - 184, largo: 260 } },
+                    dintorni: [-300, 84], logo: [Math.floor(largo / 2) - 72, 38 + Math.floor(piu / 6)], menu: { x: Math.floor(largo / 2) - 130, y: alto - 184, largo: 260 } },
           borgo: { vista: [0, 0, largo, 430 + piu], croce: [croce, 536 + piu, 38], a: [largo - croce + 18, 536 + piu, 36],
                    dialogo: { x: s + 6, y: 326 + piu, largo: l - 12, righe: 4 }, pannello: [0, 430 + piu, largo, 210] },
         };
@@ -389,12 +390,14 @@ const ASPETTO = {
   // logo: misura delle lettere, spessore in basso e contorno. I fogli li disegna strumenti/disegna-titolo.js
   titolo: {
     fogli: Object.fromEntries(['piano', 'finestra', 'base', 'luna', 'monti', 'bosco-lontano', 'bosco-vicino', 'nube', 'prato', 'piano-fucina', 'piano-arena', 'piano-castello', 'piano-osservatorio', 'piano-teatro', 'piano-tribunale', 'piano-giardino', 'piano-pozzo', 'piano-casa', 'stendardo-cripta', 'stendardo-fucina', 'stendardo-arena', 'stendardo-castello', 'stendardo-osservatorio', 'stendardo-teatro', 'stendardo-tribunale', 'stendardo-giardino', 'stendardo-pozzo', 'stendardo-casa', 'albero', 'albero-fiorito', 'lampione', 'locanda', 'turista-0', 'turista-1', 'turista-2',
-                               ...['verde', 'blu', 'rosso'].flatMap(c => ['casa-' + c, `casa-${c}-accesa`])].map(n => [n, `segnaposto/titolo-${n}.png`])),
+                               'monti-lontani', 'velo', 'pipistrello-0', 'pipistrello-1', 'gilda-accesa', 'cantiere', 'strega-accesa', 'colle', 'cancello', 'lapide', 'lapide-vinta', 'fatuo-accesa-0', 'fatuo-accesa-1', 'falo-accesa-0', 'falo-accesa-1',
+                               'mulino', 'mulino-accesa', 'pale-0', 'pale-1', 'pale-2', 'pozzo', 'orto', 'rovina', 'pino', 'secco', 'ceppo', 'steccato', 'ciuffo', 'fiori', 'sassi',
+                               ...['verde', 'blu', 'rosso'].flatMap(c => ['casa-' + c, `casa-${c}-accesa`])].map(n => [n, `segnaposto/titolo-${n}.png`]).concat([['ombre', 'segnaposto/albero-ombre.png']])),
     // Un cielo per ogni livello del villaggio, sempre di notte: più la torre dà, più il cielo si fa rosso
-    cieli: [{ fondo: 0x15172c, alone: 0x20233e, stella: 0xb0b2d0, spenta: 0x42446a, ogni: 2600 },
-            { fondo: 0x201a30, alone: 0x302640, stella: 0xb8a8bc, spenta: 0x54445c, ogni: 6000 },
-            { fondo: 0x2c1824, alone: 0x44222c, stella: 0xc09c94, spenta: 0x6a4044, ogni: 9000 }],   // ogni: una stella ogni tanti pixel
-    prato: 0x23403f, sentiero: 0x504a50, luce: 0x8e6a48,
+    cieli: [{ fondo: 0x15172c, alone: 0x20233e, stella: 0xb0b2d0, spenta: 0x42446a, lontano: 0x1a1d38, velo: 0x1f2240, ogni: 2600 },
+            { fondo: 0x201a30, alone: 0x302640, stella: 0xb8a8bc, spenta: 0x54445c, lontano: 0x261f3a, velo: 0x2d243e, ogni: 6000 },
+            { fondo: 0x2c1824, alone: 0x44222c, stella: 0xc09c94, spenta: 0x6a4044, lontano: 0x2b1c30, velo: 0x3a2030, ogni: 5000 }],   // ogni: una stella ogni tanti pixel; lontano e velo: i monti in fondo e le nuvole sottili
+    prato: 0x29393d, sentiero: 0x504a50, strada: 0x3a4246, luce: 0x8e6a48,
     ogni: 110, piano: 7, nubi: [[0.1, 0.2, 5], [0.62, 0.36, 3], [0.85, 0.12, 4]],   // nubi: x e y in parti di schermo, scatti per pixel
     // I progressi si vedono qui. torre: dal basso, un piano per ogni capo; quando cade restano accese tutte e due le finestre, e se è un boss
     // si appende il suo stendardo. I piani di una regione si colorano la prima volta che ci si entra: prima sono pietra come gli altri.
@@ -414,6 +417,22 @@ const ASPETTO = {
     borgo: { blu: 0, verde: 1, rosso: 1, albero: 2, lampioni: 0 },
     paese: { locanda: 2, turisti: 2, festoni: 2, fuochi: 3 },
     festoni: { filo: 0x14111c, luci: [0xffd27a, 0xff8468, 0x8fe08a, 0xc4b4ff], fumo: 0x4b5287 },
+    // Ciò che sta attorno al paese, dove c'è spazio (dintorni.js). posti: dal più importante, quello che resta fuori per ultimo; largo: quanto occupa; ordine: da sinistra a destra
+    dintorni: {
+      bordo: 6, stacco: 8, menuAlto: 132,     // menuAlto: quanto scende il menu con tutte le voci
+      posti: { gilda: { largo: 244, ordine: 6 }, cimitero: { largo: 200, ordine: 1 }, strega: { largo: 84, ordine: 2 }, mulino: { largo: 74, ordine: 3 }, pozzo: { largo: 60, ordine: 5 }, orto: { largo: 112, ordine: 4 }, rovina: { largo: 66, ordine: 0 } },
+      // Dove stanno i sei della gilda attorno al fuoco, contando dal centro. Senza la casa: quanto spazio ci vuole almeno, e quanto più giù stanno per non finire sotto al menu
+      bivacco: { fuoco: 52, minimo: 150, giu: 14, attorno: { vera: [-36, 40], marina: [-70, 52], selva: [36, 38], tullio: [66, 54], nerina: [-104, 40], juan: [104, 42] } },
+      lapidi: ['re', 'colosso', 'campionessa', 'regina', 'astronoma', 'impresario', 'giudice', 'giardiniera', 'custode'],
+      file: [[-74, 12], [-56, 21], [-38, 13], [-32, 30], [-14, 19], [34, 18], [42, 29], [60, 13], [76, 10]],   // dove, contando dal centro e dai piedi del colle
+      riempitivi: ['pino', 'secco', 'steccato', 'pino', 'ceppo', 'secco'], passo: 52,
+      prato: { ogni: 1100, cose: ['ciuffo', 'ciuffo', 'sassi', 'ciuffo', 'fiori'] },
+      occhi: { ogni: 190, colore: 0xd8b04a },
+      veli: [[0.02, 0.34, 4], [0.4, 0.5, 6], [0.62, 0.16, 5], [0.86, 0.42, 4], [0.2, 0.62, 7]],   // x e y in parti di cielo, scatti per pixel
+      stormo: { ogni: 420, anticipo: 40, colore: 0x0e0b14, posti: [[0, 0], [-13, 7], [-22, -6], [-34, 3], [-41, 12], [-52, -2]] },
+      cadente: { ogni: 130, lunga: 14 },
+      stelle: { punti: [[-26, -40], [26, -40], [0, 0], [-26, 40], [26, 40]], linee: [[0, 1], [0, 2], [1, 2], [2, 3], [2, 4], [3, 4]] },
+    },
     logo: { scala: 5, spesso: 5, contorno: 3, colore: 0xffe08a, lato: 0xb8662f },
   },
 
@@ -751,8 +770,11 @@ const ASPETTO = {
     },
   },
 
-  // La scheda di un personaggio. lato: spazio per chi è, in orizzontale; palco, terra e piedi: altezza del suo riquadro, del pavimento, e dove poggia; riga: altezza di una statistica
-  scheda: { lato: 184, palco: 122, terra: 22, piedi: 110, riga: 24, icone: { vita: 'cura', attacco: 'mischia', velocita: 'turno', critico: 'marchio', dannoCritico: 'carica' } },
+  // La scheda di un personaggio. lato: spazio per chi è, in orizzontale; palco, terra e piedi: altezza del suo riquadro, del pavimento, e dove poggia; riga: altezza di una statistica;
+  // parti: le tab sotto a quelle dei personaggi, con lo spazio sopra, l'altezza e la larghezza massima; casella: una ulti nell'elenco; dettaglio: il riquadro di quella che si legge, di lato (dipende da quanto spazio c'è) o in basso, il suo pulsante, e altezza minima e massima dell'icona grande; apri: in orizzontale, quanto deve essere alto lo schermo perché le altre armi si vedano subito
+  scheda: { lato: 184, palco: 122, terra: 22, piedi: 110, riga: 24, icone: { vita: 'cura', attacco: 'mischia', velocita: 'turno', critico: 'marchio', dannoCritico: 'carica' },
+    parti: { stacco: 8, alta: 32, massima: 160, icone: { gear: 'corazza', statistiche: 'mischia', abilita: 'stella', ulti: 'carica' } },
+    casella: { minima: 204, massima: 344, alta: 38 }, dettaglio: { lato: largo => Math.max(236, Math.min(340, Math.floor(largo * 0.4))), sotto: 200, tasto: 34, palco: [60, 110] }, apri: 560 },
 
   // Il negozio. lato e sotto: spazio per il pezzo scelto, in orizzontale (dipende da quanto è largo lo schermo) e in verticale; casella: larghezza minima e massima di un pezzo, e altezza; vetrina: il riquadro del suo disegno;
   // palco: altezza minima e massima del personaggio che lo prova; terra e piedi: altezza del pavimento, e quanto sopra al bordo poggia; tasti: altezza di compra e di indossa; grigio: la sagoma di un pezzo non ancora trovato
