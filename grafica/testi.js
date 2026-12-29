@@ -104,6 +104,7 @@ TESTI.en.grafica = {
       immuneAcqua: ['Immune to Water', 'changes every round.'],
       immuneFulmine: ['Immune to Lightning', 'until next round.'],
       immuneNatura: ['Immune to Nature', 'changes every round.'],
+      guscio: ['Husk', 'ignores {percentoGuscio}%, not reactions.'],
       legame: ['Linked', '+{percentoLink}% attack and defense each.'],
     },
     eroi: {
@@ -133,7 +134,7 @@ TESTI.en.grafica = {
       votiva: ['Votive Temper', 'bonus energy, in percent.'],
       lento: ['Slowed', 'waits {percentoLento}% longer. Number: turns.'],
       scotta: ['Scorched', 'attacking hurts. Number: turns.'],
-      trafitto: ['In the line', 'damage from hits that go through.'],
+      trafitto: ['In the line', 'damage from hits going through.'],
       preso: ['Taken', 'hits you, until healed.'],
     },
     scena: {
@@ -192,6 +193,7 @@ TESTI.en.grafica = {
     debito: { nome: 'Debt', parole: ['debts', 'debt'], testo: 'Each debt gives the enemies +{percentoDebito}% attack in the next half of the team that owes it. Then it\'s settled. A team can have up to {massimoDebiti}. Against the last health bar of the boss there is nobody left to owe it: you pay on the spot.' },
     perfora: { nome: 'Goes through the line', parole: ['goes through the line'], testo: 'The hit passes its target and carries on to whoever stands behind, in the order your line is standing. Each one takes {percentoPerfora}% of what the one before took. Those in front of the target are safe. If {assassino} parries it, it stops there: everyone behind is saved.' },
     immuni: { nome: 'Immunities', parole: ['Immunities'], testo: 'In the first half of a floor every enemy ignores one kind of hit, and its shield does too. The kinds are weapons, Fire, Water, Lightning and Nature, and every round each enemy moves to the next one. Whoever has no element hits with weapons, and so do the two of you together. Delays, marks and staggers still work.' },
+    guscio: { nome: 'Husk', parole: ['Husk'], testo: 'An enemy with a husk ignores {percentoGuscio}% of all damage, and so does its shield. Elemental reactions get through in full, Burn included. In exchange it has less health than usual. In the first half of a floor every enemy has one, but guardians and bosses never do.' },
     link: { nome: 'Link', parole: ['Link'], testo: 'Each time an enemy loses {percentoLinkParte}% of its health, all the others get +{percentoLink}% attack and +{percentoLink}% defense, up to {massimoLink} times. What the shield stops doesn\'t count. In the second half of a floor every enemy is linked, and guardians and bosses are linked to whoever they call.' },
     presi: { nome: 'Taken', parole: ['takes one of you'], testo: 'A guardian or a boss takes one of you, or two, and on their turn they hit the team. It lasts {turniPreso} of their turns. Any healing sets them free, and so does beating who took them. Whoever heals is never taken.' },
     lento: { nome: 'Slowed', parole: ['Slowed', 'slowed', 'slows'], testo: 'Waits {percentoLento}% longer between turns. The number is how many of their turns it lasts. Any healing removes it.' },
@@ -261,7 +263,7 @@ TESTI.en.grafica = {
     giochi: 'A crate of toys. On top, a wooden sword.',
   },
   schieramento: { titolo: 'Floor {piano}, two halves', testo: 'Fears: takes more damage. Resists: takes less. Touch a half to swap the teams.', poi: 'First half cleared. Now it\'s the turn of: {squadra}.',
-    stagioni: { estate: 'Summer', inverno: 'Winter', orlo: 'Rim', fondo: 'Bottom' }, regole: { immuni: 'Immunities', link: 'Link' }, teme: 'Fears', resiste: 'Resists', superata: 'Cleared', scambia: 'Swap teams', entra: 'Go in', mancaTitolo: 'Two teams needed', manca: 'Guild fighters still to hire: {numero}. The guild is in the village.', buff: 'Choosing now: {squadra}.', riposo: 'Resting now: {squadra}.' },
+    stagioni: { estate: 'Summer', inverno: 'Winter', orlo: 'Rim', fondo: 'Bottom' }, regole: { immuni: 'Immunities', link: 'Link', guscio: 'Husk' }, teme: 'Fears', resiste: 'Resists', superata: 'Cleared', scambia: 'Swap teams', entra: 'Go in', mancaTitolo: 'Two teams needed', manca: 'Guild fighters still to hire: {numero}. The guild is in the village.', buff: 'Choosing now: {squadra}.', riposo: 'Resting now: {squadra}.' },
   quest: {
     dove: ['The captain? First the Champion, then the Colossus. With nobody healing.', 'The Champion is done. Now the Colossus, still with nobody healing.', 'There\'s a stranger by the tower, asking about you two.'],
     proposta: 'So? Three floors, only {lui} and {lei}. If you lose, you lose nothing and you can try again.', ancora: 'The bet still stands. Three floors, only {lui} and {lei}. Losing costs nothing.', accetta: 'We\'re in',
@@ -519,6 +521,7 @@ TESTI.it.grafica = {
       immuneAcqua: ['Immune all\'Acqua', 'cambia a ogni round.'],
       immuneFulmine: ['Immune al Fulmine', 'cambia a ogni round.'],
       immuneNatura: ['Immune alla Natura', 'cambia a ogni round.'],
+      guscio: ['Guscio', 'ignora il {percentoGuscio}%, non le reazioni.'],
       legame: ['Legato', '+{percentoLink}% attacco e difesa l\'uno.'],
     },
     eroi: {
@@ -606,6 +609,7 @@ TESTI.it.grafica = {
     debito: { nome: 'Debito', parole: ['debiti', 'debito'], testo: 'Ogni debito dà ai nemici +{percentoDebito}% di attacco nella prossima metà della squadra che lo deve pagare. Poi è saldato. Una squadra può averne al massimo {massimoDebiti}. Contro l\'ultima barra di vita del boss non resta nessuno a cui lasciarlo: pagate voi, subito.' },
     perfora: { nome: 'Attraversa la fila', parole: ['attraversa la fila'], testo: 'Il colpo passa il bersaglio e prosegue su chi gli sta dietro, nell\'ordine in cui siete in fila. Ognuno prende il {percentoPerfora}% di quello che ha preso chi ha davanti. Chi sta davanti al bersaglio non rischia niente. Se {assassino} lo para, il colpo si ferma lì: chi sta dietro è salvo.' },
     immuni: { nome: 'Immunità', parole: ['Immunità'], testo: 'Nella prima metà di un piano ogni nemico non sente un tipo di colpo, e neanche il suo scudo. I tipi sono armi, Fuoco, Acqua, Fulmine e Natura, e a ogni round ognuno passa al prossimo. Chi non ha un elemento colpisce con le armi, e anche voi due insieme. Ritardi, marchi e sbilanciamenti funzionano lo stesso.' },
+    guscio: { nome: 'Guscio', parole: ['Guscio'], testo: 'Un nemico con il guscio ignora il {percentoGuscio}% di ogni danno, e così il suo scudo. Le reazioni elementali passano intere, Rogo compreso. In cambio ha meno vita del solito. Nella prima metà di un piano ce l\'hanno tutti, guardiani e boss mai.' },
     link: { nome: 'Link', parole: ['Link'], testo: 'Ogni volta che un nemico perde il {percentoLinkParte}% della sua vita, tutti gli altri prendono +{percentoLink}% di attacco e +{percentoLink}% di difesa, fino a {massimoLink} volte. Quello che ferma lo scudo non conta. Nella seconda metà di un piano sono legati tutti, e guardiani e boss sono legati a chi chiamano.' },
     presi: { nome: 'Presi', parole: ['prende uno di voi'], testo: 'Un guardiano o un boss prende uno di voi, o due, e al suo turno chi è preso colpisce la squadra. Dura {turniPreso} dei suoi turni. Qualsiasi cura lo libera, e anche battere chi l\'ha preso. Chi cura non viene mai preso.' },
     lento: { nome: 'Rallentato', parole: ['Rallentato', 'rallentato', 'rallenta'], testo: 'Tra un suo turno e l\'altro aspetta il {percentoLento}% in più. Il numero dice per quanti dei suoi turni. Qualsiasi cura lo toglie.' },
@@ -674,7 +678,7 @@ TESTI.it.grafica = {
     giochi: 'Una cassa di giocattoli. In cima c\'è una spada di legno.',
   },
   schieramento: { titolo: 'Piano {piano}, due metà', testo: 'Teme: subisce più danni. Resiste: meno. Toccate una metà per scambiare le squadre.', poi: 'Prima metà superata. Adesso tocca a: {squadra}.',
-    stagioni: { estate: 'Estate', inverno: 'Inverno', orlo: 'Orlo', fondo: 'Fondo' }, regole: { immuni: 'Immunità', link: 'Link' }, teme: 'Teme', resiste: 'Resiste', superata: 'Superata', scambia: 'Scambia le squadre', entra: 'Entrate', mancaTitolo: 'Servono due squadre', manca: 'Combattenti della gilda ancora da assumere: {numero}. La gilda è nel villaggio.', buff: 'Adesso sceglie: {squadra}.', riposo: 'Adesso riposa: {squadra}.' },
+    stagioni: { estate: 'Estate', inverno: 'Inverno', orlo: 'Orlo', fondo: 'Fondo' }, regole: { immuni: 'Immunità', link: 'Link', guscio: 'Guscio' }, teme: 'Teme', resiste: 'Resiste', superata: 'Superata', scambia: 'Scambia le squadre', entra: 'Entrate', mancaTitolo: 'Servono due squadre', manca: 'Combattenti della gilda ancora da assumere: {numero}. La gilda è nel villaggio.', buff: 'Adesso sceglie: {squadra}.', riposo: 'Adesso riposa: {squadra}.' },
   quest: {
     dove: ['Il capitano? Prima la Campionessa, poi il Colosso. Senza nessuno che cura.', 'La Campionessa è fatta. Adesso il Colosso, sempre senza nessuno che cura.', 'Davanti alla torre c\'è uno sconosciuto che chiede di voi due.'],
     proposta: 'Allora? Tre piani, solo {lui} e {lei}. Se perdete non perdete niente, e potete riprovare.', ancora: 'La scommessa vale ancora. Tre piani, solo {lui} e {lei}. A perdere non si perde niente.', accetta: 'Ci stiamo',

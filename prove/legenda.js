@@ -20,7 +20,7 @@ function legenda(lingua, largo, alto, vista = [], nomi = NOMI) {
   L.pannello = { partita, sfidato: () => vista.some(u => u.sfida), disegna: () => L.disegna() };
   return L;
 }
-const carico = { marchiato: 2, sbilanciato: 1, fuoco: 2, braci: 6, calore: 1, lastre: 2, scudo: 12000, esposto: 1, posa: 1, ferita: 900, maledetto: 2, tenacia: 2, inCarica: true, faseDue: true, barra: 1, sfida: 1 };
+const carico = { guscio: true, legame: 3, marchiato: 2, sbilanciato: 1, fuoco: 2, braci: 6, calore: 1, lastre: 2, scudo: 12000, esposto: 1, posa: 1, ferita: 900, maledetto: 2, tenacia: 2, inCarica: true, faseDue: true, barra: 1, sfida: 1 };
 const feriti = new Map([[1, { lato: 'eroi', pv: 1, pvMax: 2 }]]);
 const eroePieno = Object.fromEntries(Object.keys(ASPETTO.stati.eroi).map(id => [id, 2]));
 

@@ -44,7 +44,7 @@ test('ha uno scudo anche l\'animale che prende il posto di un nemico: grande com
   for (const zona of ZONE) DATI.animali.tipi.forEach((tipo, i) => {
     const { gruppi } = { gruppi: DATI.regioni[zona].piani[0].mete.flat() }, numero = (i + 1) * gruppi.length;
     const s = dentro(zona, 1, 0, R, 7, numero), n = s.nemici.find(x => x.tipo === tipo), m = dentro(zona, 1, 0, senza, 7, numero).nemici.find(x => x.tipo === tipo);
-    const media = gruppi[0].nemici.reduce((t, x) => t + DATI.nemici[x].cupola / passa(x), 0) / gruppi[0].nemici.length * passa(tipo) * gruppi[0].vita;
+    const media = gruppi[0].nemici.reduce((t, x) => t + DATI.nemici[x].cupola / passa(x), 0) / gruppi[0].nemici.length * passa(tipo) * gruppi[0].vita * DATI.generali.guscio.vita;   // nella prima metà c'è il guscio
     assert.ok(Math.abs(n.scudo / media - 1) < 0.001, `${zona} ${tipo} ${n.scudo} ${media}`);
     assert.equal(n.scudo, R.scudoMassimo(s, n));
     assert.equal(n.pvMax, m.pvMax);
