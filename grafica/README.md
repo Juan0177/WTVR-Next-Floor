@@ -134,7 +134,7 @@ L'elenco completo di uno solo si apre toccandolo, o tenendoci sopra il mouse un 
 | Per aggiungere | Dove |
 | --- | --- |
 | Una targa sotto alla barra dei turni, come la moneta del Pozzo | una voce in `ETICHETTE` (`etichette.js`): posto, tocco e controller vengono da soli |
-| Un pulsante in alto | una voce in `TASTI_SCONTRO` (`testata.js`) |
+| Un pulsante in alto | una voce in `TASTI_SCONTRO` (`testata.js`): la larghezza viene dalla scritta, con lo stesso spazio ai lati |
 | Un segno accanto al nome di un personaggio | una funzione in `SEGNI_SCHEDA` (`squadra.js`) |
 | Una mossa di un nemico da mostrare in un altro modo | `righeIntento` e `COMUNI` (`intenzioni.js`); più intenzioni per lo stesso nemico: `partita.intenti` |
 
