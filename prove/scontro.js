@@ -310,6 +310,41 @@ test('anche lo scudo di un personaggio ha una barra sua sotto alla vita, lunga q
     assert.ok(disegna(1).l >= 3, 'l\'ultimo punto si vede ancora'); assert.equal(disegna(0), undefined);
   }
 });
+test('la vita massima persa resta nella barra, in grigio: verde, vuoto e grigio fanno la barra intera', () => {
+  for (const [l, a] of MISURE) {
+    const { P, p, stato } = scontro({ l, a, regione: 'teatro', squadra: ['lui', 'lei', 'prefica', 'pietra'] }), C = ASPETTO.colori, pezzi = [], [x, y, largo, alta] = P.comandi().schede[0];
+    let colore; P.fondo = { fillStyle: c => { colore = c; }, fillRect: (x, y, l, a) => pezzi.push({ x, y, l, a, colore }) };
+    delete P.barra;   // quella vera, non quella finta delle altre prove
+    const u = p.vista.get(stato.eroi[0].id), intera = u.pvMax, pezzo = c => pezzi.find(q => q.colore === c);
+    const disegna = (tolta, pv, scudo = 0) => { pezzi.length = 0; Object.assign(u, { vitaTolta: tolta, pvMax: intera - tolta, pv, scudo }); P.disegnaEroe(u, x, y, largo, alta - POSTI.ulti); };
+    disegna(0, intera);
+    const tutta = pezzo(C.vita);
+    assert.equal(pezzo(C.vitaPersa), undefined, 'senza niente di perso non c\'è grigio');
+    const un = Math.round(intera * 0.2);
+    disegna(un, intera - un, intera * 3);
+    const verde = pezzo(C.vita), grigia = pezzo(C.vitaPersa);
+    assert.ok(Math.abs(grigia.l - tutta.l * 0.2) <= 1, 'il 20% della barra');
+    assert.deepEqual([verde.x, verde.x + verde.l, grigia.x + grigia.l, grigia.y, grigia.a], [tutta.x, grigia.x, tutta.x + tutta.l, tutta.y, tutta.a], 'a vita piena il verde arriva al grigio');
+    assert.equal(pezzo(C.scudo).l, verde.l, 'lo scudo non va sotto alla parte persa');
+    disegna(un, Math.round((intera - un) / 2));
+    assert.ok(Math.abs(pezzo(C.vita).l - verde.l / 2) <= 1);
+    disegna(1, intera - 1); assert.ok(pezzo(C.vitaPersa).l >= 1, 'anche il 2% di una cura si vede');
+    disegna(intera - 1, 1); assert.ok(pezzi.some(q => [C.vita, C.vitaBassa].includes(q.colore) && q.l >= 1), 'chi è vivo ha sempre un po\' di barra');
+  }
+});
+test('la vita di chi è in piedi si legge sempre, anche con le cifre più larghe, e non esce dalla scheda', () => {
+  for (const lingua of LINGUE) for (const [l, a] of MISURE) for (const gilda of [false, true]) {
+    const { P, p, stato } = scontro({ lingua, l, a, gilda, regione: 'teatro' }), [x, y, largo, alta] = P.comandi().schede[0], u = p.vista.get(stato.eroi[0].id);
+    for (const pv of [7, 970, 2392, 8888, 9999, 22392]) {
+      P.scritte.length = 0; Object.assign(u, { pv, pvMax: Math.max(u.pvMax, pv), scudo: 0 });
+      P.disegnaEroe(u, x, y, largo, alta - POSTI.ulti);
+      const vita = P.scritte.find(s => /^\d/.test(s.t));
+      assert.ok(vita, `${lingua} ${l}x${a}, scheda da ${largo}: ${pv} non si legge`);
+      assert.ok(vita.x + vita.l - 1 <= x + largo - 1, `${vita.t} esce`);
+      if (largo >= 64 && pv < 1e4) assert.equal(vita.t.split('/')[0].replace(/\D/g, ''), String(pv), 'per intero');
+    }
+  }
+});
 test('la legenda spiega lo scudo in prima pagina e nel foglio di chi ce l\'ha, e dice da chi viene', () => {
   for (const lingua of LINGUE) for (const [l, a] of MISURE) {
     const { P, p, F, stato } = scontro({ lingua, l, a, regione: 'teatro', squadra: ['lui', 'lei', 'chierica', 'pietra'] }), A = ASPETTO.legenda, largo = F.legenda.foglio[2] - A.bordo * 2 - A.icona, T = TESTI[lingua], nome = T.grafica.legenda.scena.scudo[0];
