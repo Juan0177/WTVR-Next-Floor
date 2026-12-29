@@ -206,7 +206,9 @@ const Controller = {
     const { partita: p } = this, { mosse, ulti, azioni } = ASPETTO.controller.tastiera, k = e.key.length === 1 ? e.key.toLowerCase() : e.key, [dove] = this.dove().split(' '), m = k ? mosse.indexOf(k) : -1, u = k ? ulti.indexOf(k) : -1;
     if (dove === 'pagina') {
       if ((s.luogo === 'pausa' && azioni[k] === 'menu') || (s.luogo === 'desiderio' && azioni[k] === 'desiderio')) { s.tasto = e; return s.indietro(); }   // lo stesso tasto apre e chiude
-      if (!DURANTE_LA_RUN.includes(s.luogo) || s.spiegazione.aperta || performance.now() < this.quieta) return;
+      if (s.spiegazione.aperta || performance.now() < this.quieta) return;
+      if (s.luogo === 'albero' && azioni[k] === 'conferma') { s.tasto = e; return Effetti.tocco(() => s.sbloccaNodo(s.nodo)); }   // Spazio o Invio: il nodo scelto
+      if (!DURANTE_LA_RUN.includes(s.luogo)) return;
       const v = k === 'Enter' ? this.voci().find(v => v.t.bottone && v.t.vivo) : this.numerate()[parseInt(k, 10) - 1];
       if (!v) return;
       s.tasto = e;

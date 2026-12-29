@@ -2555,7 +2555,9 @@ const TESTI = {
       breve: 'health {vita}, attack {attacco}', attributi: 'Health {vita}, attack {attacco}, speed {velocita}', indossato: 'Equipped', lvBreve: 'lv. {livello}',
       sblocca: 'Unlock for {costo} essence', mancaEssenza: '{costo} essence, you need {manca} more', sbloccato: 'Unlocked', richiede: 'Requires {nodo}', richiedeRegione: 'Opens when you finish {regione}',
       rimborsato: 'The skill tree is new: you got back all {essenza} essence you had spent.', nodoZona: '{regione} ring', nodoSempre: 'Open from the start',
-      rimborsa: 'Refund everything (+{essenza} essence)', rimborsaTesto: 'Refunds are full and free, whenever you want.',
+      rimborsa: 'Refund everything (+{essenza} essence)', rimborsaMedio: 'Refund all (+{essenza})', rimborsaCorto: 'Refund all',
+      rimborsaRamo: 'Refund {chi} (+{essenza} essence)', rimborsaRamoMedio: 'Refund {chi} (+{essenza})', rimborsaRamoCorto: 'Refund {chi}', rimborsaRamoSolo: 'Refund', maxa: 'Max {chi} (−{essenza} essence)', maxaMedio: 'Max {chi} (−{essenza})', maxaCorto: 'Max {chi}', maxaSolo: 'Max',
+      rimborsaTesto: 'Refunds are full and free, whenever you want.',
       clausoleTitolo: 'Clauses', clausoleTesto: 'Harder runs, more gold. They count only in the tower, in regions you have already finished.', clausoleOro: '+{oro}% gold', clausoleAperte: 'Clauses are open: before a run you can accept harder terms for more gold.', clausoleAccettate: 'Clauses: {elenco} (+{oro}% gold).', clausoleNessuna: 'No clauses accepted.', clausolaAccetta: 'Accept', clausolaTogli: 'Remove',
       guadagni: 'You bring back', oroNemici: 'Gold from enemies', oroPiani: 'Gold from cleared floors', essenzaCapi: 'Essence from guardian and boss', essenzaBuff: 'Essence from selling buffs', essenzaOmbre: 'Essence from the shade', oroUnici: 'Gold from the boss', oroClausole: 'Gold from the clauses',
       totale: 'Total', pezzo: 'New unique piece: {pezzo}', niente: 'Nothing this time.', finora: 'This run so far: {oro} gold, {essenza} essence.',
@@ -3321,7 +3323,9 @@ const TESTI = {
       breve: 'vita {vita}, attacco {attacco}', attributi: 'Vita {vita}, attacco {attacco}, velocità {velocita}', indossato: 'Indossato', lvBreve: 'liv. {livello}',
       sblocca: 'Sblocca per {costo} essenza', mancaEssenza: '{costo} essenza, te ne mancano {manca}', sbloccato: 'Sbloccato', richiede: 'Richiede {nodo}', richiedeRegione: 'Si apre finendo {regione}',
       rimborsato: 'Lo skill tree è nuovo: ti sono tornate tutte le {essenza} essenze che avevi speso.', nodoZona: 'Anello: {regione}', nodoSempre: 'Aperto da subito',
-      rimborsa: 'Rimborsa tutto (+{essenza} essenza)', rimborsaTesto: 'Il rimborso è completo e gratuito, quando vuoi.',
+      rimborsa: 'Rimborsa tutto (+{essenza} essenza)', rimborsaMedio: 'Rimborsa tutto (+{essenza})', rimborsaCorto: 'Rimborsa tutto',
+      rimborsaRamo: 'Rimborsa {chi} (+{essenza} essenza)', rimborsaRamoMedio: 'Rimborsa {chi} (+{essenza})', rimborsaRamoCorto: 'Rimborsa {chi}', rimborsaRamoSolo: 'Rimborsa', maxa: 'Maxa {chi} (−{essenza} essenza)', maxaMedio: 'Maxa {chi} (−{essenza})', maxaCorto: 'Maxa {chi}', maxaSolo: 'Maxa',
+      rimborsaTesto: 'Il rimborso è completo e gratuito, quando vuoi.',
       clausoleTitolo: 'Clausole', clausoleTesto: 'Run più difficili, più oro. Valgono solo nella torre, nelle regioni che avete già finito.', clausoleOro: '+{oro}% oro', clausoleAperte: 'Si aprono le clausole: prima di una run potete accettare condizioni più dure in cambio di più oro.', clausoleAccettate: 'Clausole: {elenco} (+{oro}% oro).', clausoleNessuna: 'Nessuna clausola accettata.', clausolaAccetta: 'Accetta', clausolaTogli: 'Togli',
       guadagni: 'Riportate a casa', oroNemici: 'Oro dai nemici', oroPiani: 'Oro dai piani superati', essenzaCapi: 'Essenza da guardiano e boss', essenzaBuff: 'Essenza dalla vendita dei buff', essenzaOmbre: 'Essenza dall\'ombra', oroUnici: 'Oro dal boss', oroClausole: 'Oro dalle clausole',
       totale: 'Totale', pezzo: 'Nuovo pezzo unico: {pezzo}', niente: 'Niente, questa volta.', finora: 'Finora in questa run: {oro} oro, {essenza} essenza.',
@@ -6662,11 +6666,24 @@ function creaRegole(DATI) {
     p.rimborso = 0;
     return true;
   }
-  const valoreNodi = p => p.nodi.reduce((t, id) => t + D.nodi[id].costo, 0);
-  function rimborsa(p) {
-    p.essenza += valoreNodi(p);
-    p.nodi = [];
-    p.ulti = ultiCondivise[0];
+  // Tutto ciò che si può sbloccare adesso in un ramo, con l'essenza che c'è: dal centro verso l'esterno, saltando ciò che costa troppo
+  function sbloccabili(p, nome) {
+    const prova = { ...p, nodi: [...p.nodi] }, suoi = ramo(nome), presi = [];
+    for (let id; (id = suoi.find(id => sbloccabile(prova, id))); presi.push(id)) sblocca(prova, id);
+    return presi;
+  }
+  function sbloccaRamo(p, nome) {
+    const presi = sbloccabili(p, nome);
+    presi.forEach(id => sblocca(p, id));
+    return presi.length > 0;
+  }
+  const costoNodi = ids => ids.reduce((t, id) => t + D.nodi[id].costo, 0);
+  // Quanta essenza torna indietro: con il nome di un ramo conta solo quello
+  const valoreNodi = (p, nome) => costoNodi(p.nodi.filter(id => !nome || D.nodi[id].ramo === nome));
+  function rimborsa(p, nome) {
+    p.essenza += valoreNodi(p, nome);
+    p.nodi = nome ? p.nodi.filter(id => D.nodi[id].ramo !== nome) : [];
+    if (!ultiAperte(p).includes(p.ulti)) p.ulti = ultiCondivise[0];
   }
 
   // --- La strega: i tratti nascosti ---
@@ -7104,7 +7121,7 @@ function creaRegole(DATI) {
   return { ferisci: infliggi, dannoNemico, dannoPreso, rinasceAncora, spinta, infrante, vietata, leggiProssime, condannaPrevista, valoriLeggi, serieAssolta, clausoleAperte, clausoleRun, cambiaClausola, valoriClausola, oroClausole,
            versoLivello, MATERIALI, numeroProva, provaAperta, livelloEroe, livelloSkill, massimoEroi, massimoSkill, prossimoLivelloEroe, prossimoLivelloSkill, alzaEroe, alzaSkill, materialiPiano, piuSkill, piuMosse,
            inNegozio, bloccoSovratempra, sovratempra, valoriSovratempra, bloccoVotiva, votiva, valoriVotiva, ricarica,
-           resiste, resisteFuoco, resisteRitardo, ritardabile, ladro, effettiAperti, effettoDi, scegliEffetto, camerinoAperto, cambiaEffetto, valoriEffetto, dannoCerone, toglieCura, dannoContro, controPrevisto, sinergieDi, valoriSinergia, nuoviProgressi, squadra, squadraPiena, postiCompagni, postoLibero, compagniRipartenza, disponibile, reclutaInArrivo, accogli, scegliRecluta, lasciaRecluta, runDiProva, compagno, coppia, previsioni, inPericolo, costoDi, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, portaGear, lastreMassime, scudoMassimo, barreDi, esitoColpo, dannoIntero, passaSotto, livelloMassimo, livelloInVendita, prossimoLivello, forgiaAperta, criticoDi, prossimaTempra, tempra, compra, equipaggia, rami, ramo, nodiVisibili, nodoPrecedente, nodoAperto, sbloccabile, sblocca, valoreNodi, rimborsa, haTratto, stregaAperta, trattiDi, prezzoTratto, prossimoTratto, bloccoTratto, svegliaTratto, valoreTratti, rimborsaTratti, fonte, lacrimePer, lacrimeOmbra, donoStrega, valoriTratto, daMaledire, costoVita,
+           resiste, resisteFuoco, resisteRitardo, ritardabile, ladro, effettiAperti, effettoDi, scegliEffetto, camerinoAperto, cambiaEffetto, valoriEffetto, dannoCerone, toglieCura, dannoContro, controPrevisto, sinergieDi, valoriSinergia, nuoviProgressi, squadra, squadraPiena, postiCompagni, postoLibero, compagniRipartenza, disponibile, reclutaInArrivo, accogli, scegliRecluta, lasciaRecluta, runDiProva, compagno, coppia, previsioni, inPericolo, costoDi, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, portaGear, lastreMassime, scudoMassimo, barreDi, esitoColpo, dannoIntero, passaSotto, livelloMassimo, livelloInVendita, prossimoLivello, forgiaAperta, criticoDi, prossimaTempra, tempra, compra, equipaggia, rami, ramo, nodiVisibili, nodoPrecedente, nodoAperto, sbloccabile, sblocca, sbloccabili, sbloccaRamo, costoNodi, valoreNodi, rimborsa, haTratto, stregaAperta, trattiDi, prezzoTratto, prossimoTratto, bloccoTratto, svegliaTratto, valoreTratti, rimborsaTratti, fonte, lacrimePer, lacrimeOmbra, donoStrega, valoriTratto, daMaledire, costoVita,
            PROVA, sfidabile, tombe, postoCapo, cimiteroAperto, tombaAperta, premioOmbra, iniziaOmbra,
            iniziaGilda, dellaGilda, gildaAperta, costruisciGilda, arruola, iniziaSeconda, iniziaSaggio, tuttaLaGilda, dati: D, colpitiCon, reazioniPreviste, valoriReazione,
            regioneOndate, iniziaOndate, bottino, aumentoOndata, minibossOndata, inFondo, rilancioOndata, rilancia, esciOndate, iniziaRun, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, qualeTesto, valoriNodo, unici, uniciDi, uniciPresi,
@@ -8777,6 +8794,9 @@ const Interfaccia = (() => {
       }
       const fila = crea('div', 'fila');
       if (progressi.rimborso) schede.prepend(crea('p', '', v('rimborsato', { essenza: progressi.rimborso })));
+      const chi = t('rami.' + ramoAperto), daPrendere = Regole.sbloccabili(progressi, ramoAperto), suoi = Regole.valoreNodi(progressi, ramoAperto);
+      if (daPrendere.length) fila.append(pulsante('maxa', v('maxa', { chi, essenza: Regole.costoNodi(daPrendere) }), () => { Regole.sbloccaRamo(progressi, ramoAperto); salva(); aggiornaLuogo('indietro'); }));
+      if (suoi) fila.append(pulsante('rimborsa-ramo', v('rimborsaRamo', { chi, essenza: suoi }), () => { Regole.rimborsa(progressi, ramoAperto); salva(); aggiornaLuogo('indietro'); }));
       if (progressi.nodi.length) fila.append(pulsante('rimborsa', v('rimborsa', { essenza: Regole.valoreNodi(progressi) }),
         () => { Regole.rimborsa(progressi); salva(); aggiornaLuogo('indietro'); }));
       apriLuogo(v('albero'), valute(), schede, tronco, crea('p', '', v('rimborsaTesto')), fila, tornaIndietro());

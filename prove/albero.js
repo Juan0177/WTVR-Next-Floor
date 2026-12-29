@@ -1,6 +1,6 @@
 // Il ventaglio dello skill tree: in ogni formato i nodi stanno nel loro spazio e non si toccano mai. node --test prove/albero.js
 const test = require('node:test'), assert = require('node:assert/strict');
-const { ASPETTO, DATI, schermata } = require('./schermata'), { ventaglio, vicini, sotto, lato, tab, statistiche, icone } = ASPETTO.albero;
+const { ASPETTO, DATI, R, schermata } = require('./schermata'), { ventaglio, vicini, sotto, lato, tab, statistiche, icone } = ASPETTO.albero;
 const rami = [...new Set(Object.values(DATI.nodi).map(n => n.ramo))], anelli = Math.max(...Object.values(DATI.nodi).map(n => n.posto[0])) + 1;
 const nodi = (ramo, quanti) => Object.values(DATI.nodi).filter(n => n.ramo === ramo && n.posto[0] < quanti).map(n => ({ anello: n.posto[0], casella: n.posto[1], piccolo: !!n.piccolo }));
 // Lo spazio dell'albero negli schermi più comuni, come lo calcola la schermata. avviso: con le due righe del rimborso
@@ -26,8 +26,8 @@ test('ogni nodo ha la sua icona', () => {
 });
 
 // La pagina intera, con la scheda che scorre grande quanto dice lei
-function pagina(largo, alto, ramo = 'lui') {
-  const S = schermata('it', largo, alto, S => S.albero(S.corpo, S.partita)), p = S.partita.progressi;
+function pagina(largo, alto, ramo = 'lui', lingua = 'it', nomi = {}) {
+  const S = schermata(lingua, largo, alto, S => S.albero(S.corpo, S.partita), nomi), p = S.partita.progressi;
   S.taglio.setViewport = (x, y, width, height) => Object.assign(S.taglio, { x, y, width, height });
   Object.assign(p, { essenza: 99, reclute: Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].ruolo !== 'protagonista') });
   for (const id of Object.keys(DATI.regioni)) p.completate[id] = 1;
@@ -66,4 +66,38 @@ test('zoom: il punto sotto al dito resta sotto al dito, e quel nodo si tocca lì
   assert.deepEqual([S.scorre, S.scorreX], [0, S.massimoX], 'non si esce dai bordi');
   zooma(S, 0.01);
   assert.deepEqual([S.scorreX, S.massimoX], [0, 0]);
+});
+
+test('maxa, rimborsa uno e rimborsa tutto: stanno nello schermo, non coprono niente e le scritte non sono tagliate', () => {
+  for (const lingua of ['it', 'en']) for (const [l, a] of [[360, 640], [640, 360], [412, 915], [1440, 760]]) for (const nomi of [{}, { lui: 'Wwwwwwwwww' }]) for (const ramo of nomi.lui ? ['lui'] : rami) for (const pieno of [false, true]) {
+    const S = pagina(l, a, ramo, lingua, nomi), p = S.partita.progressi, dove = `${lingua} ${l}x${a} ${ramo} ${pieno}`;
+    p.essenza = 99999;
+    if (pieno) for (const r of rami) R.sbloccaRamo(p, r);
+    for (const nodo of Math.min(l, a) === 360 ? R.ramo(ramo).filter(id => !DATI.nodi[id].piccolo) : R.ramo(ramo).slice(-1)) {   // le spiegazioni lunghe contano solo negli schermi più stretti
+      S.nodo = nodo; S.rifai();
+      const c = S.cornice, tre = c.pulsanti.slice(pieno ? -3 : -1), sopra = c.schede.filter(q => q.y > 41 + S.altoTab() && !tre.some(t => t.x === q.x && t.y === q.y));
+      for (const t of tre) {
+        assert.ok(t.x >= 0 && t.y >= 0 && t.x + t.l <= l && t.y + t.a <= a, dove);
+        assert.ok(c.larga(t.t) <= t.l - 6 && /[a-z]$|\)$/.test(t.t), `${dove}: "${t.t}"`);
+        for (const q of [...sopra, ...tre.filter(q => q !== t)]) assert.ok(q.x >= t.x + t.l || t.x >= q.x + q.l || q.y >= t.y + t.a || t.y >= q.y + q.a, `${dove} ${nodo}: si coprono`);
+      }
+      for (const q of c.scritte) assert.ok(q.x >= 0 && q.x + q.l <= l && q.y + q.a <= a, `${dove}: "${q.t}" esce`);
+    }
+  }
+});
+test('i pulsanti agiscono solo sulla tab aperta, e senza niente da fare sono spenti', () => {
+  const S = pagina(640, 360, 'lei'), p = S.partita.progressi, premi = testo => { const i = S.cornice.pulsanti.findIndex(b => b.t.startsWith(testo)), b = S.cornice.pulsanti[i]; S.cornice.tocchi.find(t => t.bottone && t.x === b.x && t.y === b.y).azione(); };
+  p.essenza = 99999;
+  R.sblocca(p, R.ramo('lui')[0]);
+  S.rifai();
+  premi('Maxa');
+  assert.ok(R.ramo('lei').every(id => p.nodi.includes(id)));
+  assert.equal(p.nodi.length, R.ramo('lei').length + 1);
+  assert.ok(S.cornice.pulsanti.find(b => b.t.startsWith('Maxa')).spento);
+  premi('Rimborsa Jane');
+  assert.deepEqual(p.nodi, [R.ramo('lui')[0]]);
+  assert.ok(S.cornice.pulsanti.find(b => b.t.startsWith('Rimborsa Jane')).spento);
+  premi('Rimborsa tutto');
+  assert.deepEqual([p.nodi, p.essenza], [[], 99999]);
+  assert.equal(S.partita.salvati, 3);
 });
