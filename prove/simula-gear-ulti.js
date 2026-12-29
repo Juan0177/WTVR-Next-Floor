@@ -1,4 +1,4 @@
-// Bilanciamento del gear per le ulti: node prove/simula-gear-ulti.js [run per riga, predefinito 200] [solo questi personaggi, separati da virgole, oppure "insieme"] [regione, predefinita tribunale] [giocatore, predefinito medio]
+// Bilanciamento del gear per le ulti: node prove/simula-gear-ulti.js [run per riga, predefinito 200] [solo questi personaggi o questi pezzi, separati da virgole, oppure "insieme"] [regione, predefinita tribunale] [giocatore, predefinito medio]
 // Per ogni pezzo la stessa squadra con la ulti a cui serve, tre volte: con il gear normale, con il pezzo di un boss (per la gilda l'arma alternativa) e con il pezzo per la ulti. Deve valere più del normale, e circa quanto quello del boss.
 // "insieme": tutta la squadra con pezzi normali, dei boss o per le ulti. Per ogni caso: guardiano / boss battuti.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
@@ -25,7 +25,7 @@ function caso({ chi, ulti, squadra, pezzi, nome, quante, regione }) {
 }
 function lavoriDi(solo, regione, comuni) {
   const righe = [], finite = idRegioni.slice(0, idRegioni.indexOf(regione)), pronto = g => finite.includes(D.gear[g].da) || dellaGilda(D.gear[g].per) && D.gear[g].da === regione;
-  for (const g of PEZZI.filter(g => pronto(g) && (!solo || solo.includes(D.gear[g].per)))) {
+  for (const g of PEZZI.filter(g => pronto(g) && (!solo || solo.includes(D.gear[g].per) || solo.includes(g)))) {
     const { per, slot, ulti } = D.gear[g], sua = ulti && (D.ulti[ulti].torna ?? ulti), porta = ulti ? { [D.ulti[sua].di || 'coppia']: sua } : {};
     const altro = slot === 'arma' && dellaGilda(per) ? alternativa(per) : delBoss(per, slot, regione);
     for (const squadra of dellaGilda(per) ? [null] : CON[per]) righe.push({ nome: `${per.padEnd(12)}${g.padEnd(21)}${(ulti || 'in due').padEnd(16)}${(squadra || 'gilda').padEnd(6)}`, casi: [[], altro && [altro], [g]].map(pezzi => pezzi && { ulti: porta, squadra, pezzi, ...comuni }) });
