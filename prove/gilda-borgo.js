@@ -85,7 +85,7 @@ test('la seconda squadra gioca nelle zone già finite, con chi si ha', () => {
 });
 test('ciò che guadagna la seconda squadra resta, e la ripartenza di John e Jane non si tocca', () => {
   const p = progressi({ comprati: SEI });
-  p.ripartenza = { regione: 'cripta', piano: 6, ulti: 'fuocoIncrociato', compagni: [], buff: [], energia: 0, energie: {}, roundPrecedenti: 0 };
+  p.ripartenza = { regione: 'cripta', piano: 6, ulti: 'fuocoIncrociato', compagni: [], buff: [], energia: 0, energie: {}, proprie: {}, roundPrecedenti: 0 };
   const prima = JSON.stringify(p.ripartenza), s = R.iniziaSeconda(p, 1, 'teatro');
   s.guadagni.oroNemici = 70; s.guadagni.esperienza = 3;
   R.incassa(p, s);
@@ -113,12 +113,12 @@ test('salvataggio: da una versione di prima la gilda è da costruire', () => {
   const letto = R.leggiSalvataggio(JSON.stringify({ ...v, versione: 30 }));
   assert.equal(letto.progressi.gilda, null);
 });
-test('salvataggio: dalla versione 37 chi è nella gilda resta, ma riparte da zero e senza rimborso', () => {
+test('salvataggio: dalla versione 38 chi è nella gilda resta, ma riparte da zero e senza rimborso', () => {
   const p = progressi({ comprati: ['vera', 'juan'], oro: 500 }), nodo = Object.keys(G.nodi).find(id => G.nodi[id].ramo === 'vera' && !G.nodi[id].dopo), suo = Object.keys(DATI.nodi).find(id => DATI.nodi[id].ramo === 'lui' && !DATI.nodi[id].dopo);
   Object.assign(p.livelli, { vera: 20, juan: 18 }); p.esperienza.vera = 5; p.livelliSkill.dardo = 6; p.livelliSkill[DATI.personaggi.lui.skill[0]] = 3;
   Object.assign(p.gear, { torcia: 7, acciarino: 2, spadone: 1 }); p.tempra.vera = 3; p.sovratempra = ['lui', 'vera']; p.equip.vera.arma = 'acciarino'; p.essenza = 40; p.nodi = [suo, nodo];
   p.ripartenza = { regione: 'cripta', piano: 6, ulti: 'fuocoIncrociato', compagni: [], buff: [], energia: 0, energie: { vera: 90 }, roundPrecedenti: 0 };
-  const vecchio = run => JSON.stringify({ ...JSON.parse(R.scriviSalvataggio(p, {}, run)), versione: 37 }), { progressi: q } = R.leggiSalvataggio(vecchio(null));
+  const vecchio = run => JSON.stringify({ ...JSON.parse(R.scriviSalvataggio(p, {}, run)), versione: 38 }), { progressi: q } = R.leggiSalvataggio(vecchio(null));
   assert.deepEqual([q.gilda, q.oro, q.essenza, q.rimborso, q.quest], [['vera', 'juan'], 500, 40, 0, 3]);
   const nuovi = progressi({ comprati: ['vera', 'juan'] });
   for (const id of q.gilda) for (const k of ['livelli', 'esperienza', 'tempra', 'equip']) assert.deepEqual(q[k][id], nuovi[k][id], `${k} ${id}`);

@@ -31,7 +31,7 @@ function finisci(p, s, ondate = 3) {
 test('Sotterranei: ci va la gilda, in ogni zona, e porta a casa il bottino', () => {
   for (const regione of REGIONI) {
     const p = tutto(R.nuoviProgressi()), oro = p.oro;
-    p.ripartenza = { regione: 'cripta', piano: 6, ulti: 'fuocoIncrociato', compagni: [], buff: ['tempra'], energia: 0, energie: {}, roundPrecedenti: 0 };
+    p.ripartenza = { regione: 'cripta', piano: 6, ulti: 'fuocoIncrociato', compagni: [], buff: ['tempra'], energia: 0, energie: {}, proprie: {}, roundPrecedenti: 0 };
     const prima = JSON.stringify(p.ripartenza);
     let s = R.iniziaOndate(p, 11, regione, SEI);
     assert.deepEqual([s.eroi.map(e => e.id), s.gilda, s.ondata, s.schiera], [SEI, true, 1, null]);

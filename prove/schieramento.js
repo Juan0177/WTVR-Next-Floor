@@ -119,7 +119,7 @@ test('nel Giardino la gilda non va da sola, nemmeno se era stata scelta in un\'a
   assert.ok(S.partita.stato.schiera);
 });
 test('ripartendo dal guardiano si vedono i buff di tutte e due le squadre', () => {
-  const S = porta('it', 640, 360, p => { p.vinti.spaventapasseri = p.vinti.orso = 1; p.ripartenza = { regione: 'giardino', piano: 6, ulti: 'fuocoIncrociato', compagni: ['chierica'], buff: ['tempra'], buffGilda: ['incendio'], energia: 0, energie: {}, roundPrecedenti: 0 }; }), p = S.partita;
+  const S = porta('it', 640, 360, p => { p.vinti.spaventapasseri = p.vinti.orso = 1; p.ripartenza = { regione: 'giardino', piano: 6, ulti: 'fuocoIncrociato', compagni: ['chierica'], buff: ['tempra'], buffGilda: ['incendio'], energia: 0, energie: {}, proprie: {}, roundPrecedenti: 0 }; }), p = S.partita;
   S.dalGuardiano = true; S.rifai();
   assert.ok(testi(S).includes(p.t('grafica.zona.buff', { numero: 2 })));
   S.corpo.ripulisci(8, 45, 624); S.squadraTorre(S.corpo, p);
