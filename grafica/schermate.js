@@ -872,14 +872,14 @@ class Schermate extends Phaser.Scene {
     const ferma = this.manca() > 0 && !this.cacciati();
     c.bottone(x + via + stacco, F.alto - M.piede + 6, l - via - stacco, M.piede - 12, chiusa ? p.t('prossime.stato') : zona === 'ondate' ? p.t('ondate.entra') : p.t('grafica.entraTorre', { piano: riparte ? da.piano : primo }), () => this.entraNellaTorre(), { vivo: !chiusa && !ferma, spento: chiusa || ferma, tasto: 'entra' });
   }
-  // Una riga su che cosa rende diversa la zona; toccandola, tutto il resto
+  // Una riga su che cosa rende diversa la zona; toccandola, tutto il resto. Dove c'è una run salvata lo spazio è poco: che i nemici si adattano si legge solo lì
   regoleZona(f, p, zona) {
     const t = k => p.t('grafica.zona.' + k), { regole } = TESTI[p.lingua].grafica.zona, sotterranei = zona === 'ondate', C = ASPETTO.colori;
     const breve = regole[zona] ? t('regole.' + zona) : p.t(`regioni.${zona}.testo`), aperte = regole[zona] && this.regoleAperte;
     const tutte = () => (sotterranei ? [p.t('ondate.testo'), { testo: p.t('ondate.da', { regione: p.nomeRegione(p.sotterranei) }), colore: C.testo }, p.t('ondate.regola', D.ondate.rilancio), p.t('ondate.minibossRegola', D.ondate.miniboss), p.t('ondate.senzaEssenza'), { testo: p.t('ondate.premi') + ':', colore: C.testo, piana: true },
       ...[1, 2, 3, 4, 5].map(ondata => ({ testo: `${ondata}: ${p.testoBottino(R.bottino({ regione: p.sotterranei }, ondata))}`, colore: C.oro, piana: true }))] : [p.t(`regioni.${zona}.testo`), ...(D.regioni[zona].livelloMassimo ? [{ testo: p.t('materiali.capZona', { livello: D.regioni[zona].livelloMassimo }), colore: C.oro, piana: true }] : [])]);
     const titolo = sotterranei ? p.t('ondate.nome') : p.nomeRegione(zona), tasto = regole[zona] ? t(aperte ? 'chiudi' : 'regoleTitolo') : '', accanto = f.larga(titolo + tasto) + 40 <= f.largo;   // se non ci sta accanto al titolo va in fondo
-    f.carta({ titolo, conto: accanto ? tasto : '', stato: accanto ? '' : tasto, mosse: !sotterranei, righe: aperte ? tutte() : [{ testo: breve, piana: true }],
+    f.carta({ titolo, conto: accanto ? tasto : '', stato: accanto ? '' : tasto, mosse: !sotterranei, righe: [...(aperte ? tutte() : [{ testo: breve, piana: true }]), ...(!sotterranei && R.siAdatta(p.progressi, zona) && (aperte || !regole[zona] || p.progressi.ripartenza?.regione !== zona) ? [{ testo: this.v(aperte ? 'adatta' : 'adattaBreve'), colore: C.oro, piana: true }] : [])],
       azione: regole[zona] && (() => { this.regoleAperte = !aperte; this.rifai(); }) });
   }
   // I pezzi unici che il boss ha già lasciato. Di quelli che mancano si dice solo quanti sono: possono essere di chi non si è ancora unito
@@ -1156,6 +1156,7 @@ class Schermate extends Phaser.Scene {
       if (stato.saliti.length) f.paragrafo(p.testoSaliti(stato.saliti), C.oro, true);
       if (nuova === D.stampede.chiude && p.progressi.stampede.blocca) f.paragrafo(this.st('torreTesto', { regione: p.nomeRegione(nuova) }), C.oro, true);
       else if (nuova) f.paragrafo(this.v('nuovaRegione', { regione: p.nomeRegione(nuova) }) + (R.portaGear(stato.regione) ? ' ' + this.v('gearNuovo') : ''), C.bene, true);
+      if (vinto && stato.completate[stato.regione] === 1 && R.siAdatta(stato, stato.regione)) f.paragrafo(this.v('adattaPrima'), undefined, true);
       if (vinto && stato.regione === D.clausole.dopo && stato.completate[stato.regione] === 1) f.paragrafo(this.v('clausoleAperte'), C.bene, true);
       if (stato.ripartenza) f.paragrafo(this.v('salvatiBuff', { piano: stato.ripartenza.piano }), C.testo, true);
       if (g.pezzo) f.paragrafo(this.v('pezzo', { pezzo: `${p.t('gear.' + g.pezzo)} (${this.effetti(g.pezzo, 1)})` }), C.bene, true);

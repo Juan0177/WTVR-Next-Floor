@@ -145,6 +145,7 @@ test('livelli: crescono cure, scudi, fuoco e buff', () => {
   for (const [skill, k] of [['cura', 'cura'], ['cura', 'curaGrave'], ['luce', 'cura']]) assert.equal(R.valoriSkill(alto, 'chierica', skill)[k], cresciuto(R.valoriSkill(s, 'chierica', skill)[k], 5));
   assert.equal(R.valoriPassiva(alto, 'chierica', 'grazia').massimo, cresciuto(DATI.passive.grazia.massimo, 5));
   const { fissi } = DATI.regioni.fucina;
+  p.completate.cripta = 0;                  // con i numeri della zona
   assert.deepEqual([R.fuocoDanno(R.nuovaRun(1, p)), R.fuocoDanno(s), R.fuocoDanno(alto)], [G.fuocoDanno, G.fuocoDanno * fissi, cresciuto(G.fuocoDanno * fissi, 5)]);
   assert.equal(R.valoriBuff(alto, 'scorie').danno, cresciuto(DATI.buff.scorie.danno * fissi, 5));
 });
