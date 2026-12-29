@@ -3586,7 +3586,7 @@ function creaRegole(DATI) {
     cambiaEnergia(s, [], guardia + nodiMeta(s, 'coppia', 'energia'));
     for (const e of s.eroi) {
       e.stagione = nodiMeta(s, e.id, 'danno');
-      cambiaEnergiaPropria([], e, guardia + nodiMeta(s, e.id, 'energia'));
+      cambiaEnergiaPropria(s, [], e, guardia + nodiMeta(s, e.id, 'energia'));
     }
   }
 
