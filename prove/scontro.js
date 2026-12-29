@@ -285,3 +285,13 @@ test('il danno totale non tocca i bordi del suo riquadro, sta sotto ai pulsanti 
     for (const s of scritte) { assert.ok(s.x - box[0] >= 10 && s.y - box[1] >= 5 && box[1] + box[3] - s.y - s.a >= 5, `${lingua} ${n}: ${JSON.stringify([box, s])}`); assert.equal(box[0] + box[2] - s.x - s.l, 11); }
   }
 });
+test('lo scudo di un nemico ha una barra sua, piena, attaccata sotto alla vita e sopra alla sua testa', () => {
+  const { P, p, stato } = scontro({ regione: 'osservatorio' }), n = stato.nemici.find(n => n.scudo), u = p.vista.get(n.id), alta = 40, C = ASPETTO.colori, pezzi = [];
+  let colore; const g = { fillStyle: c => { colore = c; }, fillRect: (x, y, l, a) => pezzi.push({ x, y, l, a, colore }) };
+  const vita = -alta - 11, spazio = P.barraScudo(g, u, vita), [bordo] = pezzi, piena = pezzi.find(q => q.colore === C.scudo);
+  assert.equal(piena.l, 72, 'intero: tutta piena'); assert.ok(piena.a >= 5 && piena.y >= vita + 2);
+  assert.ok(bordo.x <= piena.x - 2 && bordo.x + bordo.l >= piena.x + 74 && bordo.y + bordo.a >= piena.y + piena.a + 2, 'un bordo scuro da due punti');
+  assert.ok(vita + spazio <= -alta, 'non copre la testa');
+  pezzi.length = 0; P.barraScudo(g, { ...u, scudo: n.scudo / 2 }, vita);
+  assert.equal(pezzi.find(q => q.colore === C.scudo).l, 36);
+});
