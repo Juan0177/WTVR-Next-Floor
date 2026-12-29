@@ -5,7 +5,7 @@
 // round: durata media degli scontri contro guardiano e boss, durata massima di uno scontro, quanti superano i 20.
 // persa: parte della vita del party persa in media in ogni piano normale vinto.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
-const { DATI, creaRegole } = require('./carica')();
+const { DATI, creaRegole } = require('./carica')({ animali: true });
 const r = Math.random, scegli = l => l[Math.floor(r() * l.length)];
 
 // --- Giocatori: mossa e ulti, { ulti, bersaglio } (null = non lanciarne adesso) -------------

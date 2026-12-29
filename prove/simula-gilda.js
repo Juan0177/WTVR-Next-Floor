@@ -2,7 +2,7 @@
 // La confronta con la squadra della storia nello stesso momento: livelli e gear di chi ha appena finito quella regione, senza skill tree, tempra e tratti per nessuno.
 // "alberi" è la gilda con tutto il suo skill tree, "grandi" con i soli nodi che cambiano le mosse.
 // Per ogni riga: guardiano e boss battuti (vinti / iniziati), run finite, round contro il boss, reazioni a scontro e che parte del danno fanno, chi è in piedi alla fine.
-const { DATI, creaRegole } = require('./carica')();
+const { DATI, creaRegole } = require('./carica')({ animali: true });
 const R = creaRegole(DATI), [quante = 100, regioni = 'fucina,arena,castello,osservatorio,teatro', squadra] = process.argv.slice(2), idRegioni = Object.keys(DATI.regioni);
 const r = Math.random, scegli = l => l[Math.floor(r() * l.length)];
 

@@ -54,6 +54,34 @@ test('prima di ogni piano si vedono i nemici delle due metà, con vita e resiste
   R.entraMeta(s);
   assert.deepEqual(s.nemici.map(n => [n.tipo, n.pvMax]), mete[1].nemici.map(n => [n.tipo, n.pv]));
 });
+test('anche gli animali si vedono prima, con la vita che avranno, e la run salvata si riapre', () => {
+  const { DATI: V, creaRegole: crea } = require('./carica')({ animali: true }), Q = crea(V);
+  V.animali.probabilita = 0.6;
+  let visti = 0;
+  for (let seme = 1; seme <= 12; seme++) {
+    const p = progressi(), s = Q.iniziaRun(p, seme, false, 'giardino'), mete = Q.mete(s);
+    visti += mete.flatMap(m => m.nemici).filter(n => V.animali.tipi.includes(n.tipo)).length;
+    assert.ok(Q.leggiSalvataggio(Q.scriviSalvataggio(p, {}, s)).run, 'prima di entrare');
+    for (const m of mete) {
+      Q.entraMeta(s);
+      assert.deepEqual(s.nemici.map(n => [n.tipo, n.pvMax]), m.nemici.map(n => [n.tipo, n.pv]));
+      Q.avanza(s);
+      assert.ok(Q.leggiSalvataggio(Q.scriviSalvataggio(p, {}, s)).run, 'nello scontro');
+      vinci(s);
+    }
+  }
+  assert.ok(visti > 5);
+});
+test('stagioneDi dice in quale metà si è, anche quando si affronta un solo gruppo', () => {
+  const { s, p } = nuova(5);
+  assert.equal(R.stagioneDi(s), 'estate');
+  R.entraMeta(s); vinci(s); R.entraMeta(s);
+  assert.equal(R.stagioneDi(s), 'inverno');
+  p.vinti.spaventapasseri = p.vinti.orso = 1;
+  assert.equal(R.stagioneDi(R.iniziaOmbra(p, 3, 'orso')), 'inverno');
+  assert.equal(R.stagioneDi(R.iniziaOmbra(p, 3, 'spaventapasseri')), 'estate');
+  assert.equal(R.stagioneDi(R.iniziaRun(p, 1, false, 'cripta')), null);
+});
 test('ogni squadra gioca la sua metà, e prima di entrare si possono scambiare', () => {
   const { s } = nuova(2), storia = chi(s);
   assert.ok(storia.includes('lui')); assert.equal(storia.length, 6);
