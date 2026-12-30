@@ -1,10 +1,16 @@
 /* PROVA: aprendo la pagina con ?prova si entra subito nel Castello con l'Assassino e tutto comprato, anche se la regione che lo fa arrivare non c'è ancora.
    ?prova=fuochista sceglie uno degli altri compagni, anche la Prefica (?prova=prefica, al posto della Sacerdotessa). &ulti=bloodCurse gli dà un'altra delle sue ulti.
    ?prova=stampede apre invece la fossa con tutti, gilda compresa: lì la Prefica e la Sacerdotessa si possono mettere insieme.
+   ?prova=becchino comincia la quest del becchino, dal villaggio.
    Vive solo in memoria: non legge, non scrive e non copia i salvataggi veri. */
 const Prova = {
   attiva: new URLSearchParams(location.search).has('prova'),
   get fossa() { return new URLSearchParams(location.search).get('prova') === R.STAMPEDE; },
+  // Le scene si danno tutte per viste, tranne quelle che si vogliono provare
+  scene() {
+    const { borgo, introduzioni } = ASPETTO, viste = [...Object.keys(borgo.scene), ...Object.keys(introduzioni), ...borgo.segnate];
+    return new URLSearchParams(location.search).get('prova') !== 'becchino' ? viste : viste.filter(s => !(s in borgo.indizi) && !['pista', 'sepolti', 'pietra'].includes(s));
+  },
   progressi() {
     const p = R.nuoviProgressi(), chiesto = new URLSearchParams(location.search), altro = chiesto.get('prova');
     for (const id of Object.keys(D.regioni)) p.completate[id] = 1;

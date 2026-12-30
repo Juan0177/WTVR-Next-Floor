@@ -48,7 +48,7 @@ class Partita {
     schermate.avviso = avviso || null;
     if (nota) this.salva();
     if (Prova.attiva) {
-      Object.assign(this, { progressi: Prova.progressi(), scene: [...Object.keys(ASPETTO.borgo.scene), ...Object.keys(ASPETTO.introduzioni), ...ASPETTO.borgo.segnate] });
+      Object.assign(this, { progressi: Prova.progressi(), scene: Prova.scene() });
       this.squadra.scelta = true;
       return Prova.fossa ? schermate.vai('stampede') : this.entra(false, 'castello');
     }
