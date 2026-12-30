@@ -78,8 +78,8 @@ const Glossario = {
   },
   // La gilda e la crescita di tutti: Risonanza, Tuoni, spore, livelli. Tuoni e spore contano i nodi che ci sono già
   dellaGilda(p) {
-    const percento = x => Math.round(x * 100), { risonanza } = R.dati.elementi, { livelli, livelliSkill } = D.generali, passiva = (chi, id) => R.valoriPassiva(R.runDiProva(p.progressi, chi), chi, id);
-    return { tullio: p.nomeEroe('tullio'), massimoRisonanza: risonanza.massimo, moltRisonanza: risonanza.molt, colpiTuono: passiva('tullio', 'tuono').colpi, massimoSpore: passiva('nerina', 'sporeVive').massimo,
+    const percento = x => Math.round(x * 100), { risonanza } = R.dati.elementi, { livelli, livelliSkill } = D.generali, passiva = (chi, id) => R.valoriPassiva(R.runDiProva(p.progressi, chi), chi, id), spore = passiva('nerina', 'sporeVive');
+    return { tullio: p.nomeEroe('tullio'), massimoRisonanza: risonanza.massimo, moltRisonanza: risonanza.molt, colpiTuono: passiva('tullio', 'tuono').colpi, massimoSpore: spore.massimo, contaSpore: spore.conta, fiaccaSpore: spore.fiacca, fiaccaSporeTutti: spore.fiaccaTutti, fiaccaSporeForti: spore.fiaccaForti,
              percentoLivello: percento(livelli.crescita), percentoSkill: percento(livelliSkill.crescita), ogniSkill: livelliSkill.ogni };
   },
   // Il favore che cambia da solo e con i colpi forti, la luce che torna dagli scudi, gli animali
@@ -105,6 +105,9 @@ const Glossario = {
     if (!k) return [{ chi: D.personaggi[chi] && D.personaggi[chi].ruolo !== 'protagonista' ? chi : 'coppia' }];
     return k.con ? [k.di, k.con].map(x => ({ chi: x })) : [{ chi: k.di || 'coppia', ulti: chi }];
   },
+  // Quanta energia deve avere ognuno dei due per una ulti insieme, e la stessa cosa scritta
+  serveInDue(stato, id) { const { serveUno, serveDue } = R.valoriUlti(stato, id); return { serveUno, serveDue }; },
+  energieInDue(stato, id, p, altro) { return p.t(altro ? 'grafica.ultiInDue' : 'grafica.scheda.inDueServe', { ...altro, uno: p.nomeEroe(D.ulti[id].di), due: p.nomeEroe(D.ulti[id].con), ...this.serveInDue(stato, id) }); },
   // La run in cui leggere i numeri di qualcuno: quella in corso se c'è, altrimenti una di prova con ciò che ha adesso
   runDi(chi, p) {
     const corrente = R.inCorso(p.stato) && (chi === 'coppia' ? R.coppia(p.stato).length > 1 : p.stato.eroi.some(e => e.id === chi)) ? p.stato : null;
@@ -159,7 +162,7 @@ const Glossario = {
     const con = D.ulti[mossa]?.con, tutti = [chi, con].filter(Boolean);
     const stato = corrente && tutti.every(x => corrente.eroi.some(e => e.id === x)) ? corrente : con ? R.runInDue(p.progressi, mossa) : chi ? R.runDiProva(p.progressi, chi) : R.nuovaRun(0, p.progressi);
     const valori = gruppo === 'skill' ? R.valoriSkill(stato, chi, mossa) : gruppo === 'passive' ? R.valoriPassiva(stato, chi, mossa) : R.valoriUlti(stato, mossa);
-    return { nome: chi ? `${nome} (${tutti.map(x => p.nomeEroe(x)).join(' + ')})` : nome, testo: p.descrivi(stato, gruppo, mossa, valori) };
+    return { nome: chi ? `${nome} (${tutti.map(x => p.nomeEroe(x)).join(' + ')})` : nome, testo: p.descrivi(stato, gruppo, mossa, valori) + (con ? '\n' + this.energieInDue(stato, mossa, p) : '') };
   },
 };
 

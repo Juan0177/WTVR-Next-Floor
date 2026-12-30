@@ -167,6 +167,12 @@ test('le ulti insieme: si vedono con chi si conosce già, e quelle chiuse dicono
       assert.equal(testo.includes(T.inDueSezione), sue.length > 0, id);
       for (const u of sue) { const { di, con } = R.dati.ulti[u]; assert.ok(testo.includes(p.nomeMossa(u)) && testo.includes(p.nomeEroe(di === id ? con : di)), `${id} ${u}`); }
     }
+    // Quella che si guarda dice quanta energia serve a testa: il costo della ulti che porta ognuno, o la parte scritta nei dati
+    for (const id of S.presenti()) for (const u of R.inDuePer(id)) {
+      Object.assign(S, { ramo: id, ultiVista: u }); S.rifai();
+      const { di, con } = R.dati.ulti[u], v = R.valoriUlti(R.runInDue(p.progressi, u), u);
+      assert.ok(scritto(c).replace(/\s+/g, ' ').includes(p.t('grafica.scheda.inDueServe', { ...v, uno: p.nomeEroe(di), due: p.nomeEroe(con) })), `${lingua} ${u}: ${scritto(c)}`);
+    }
     S.ramo = 'chierica'; S.ultiVista = 'santuario';
     p.progressi.completate.arena = 0;
     S.rifai();

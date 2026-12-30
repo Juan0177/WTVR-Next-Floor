@@ -1,6 +1,6 @@
 // Selva, Tullio, Nerina, il gear della gilda e la squadra da sei. Elementi, reazioni, Vera e Marina stanno in elementi.js, Juan in juan.js
 const test = require('node:test'), assert = require('node:assert/strict');
-const { DATI, creaRegole } = require('./carica')();
+const { DATI, traduci, creaRegole } = require('./carica')();
 const R = creaRegole(DATI), G = DATI.gilda, { reazioni: REA } = DATI.elementi, TUTTI = Object.keys(G.personaggi);
 const vicino = (a, b, detto) => assert.ok(Math.abs(a - b) <= 1, `${detto ?? ''} ${a} contro ${b}`), copia = x => JSON.parse(JSON.stringify(x));
 function progressi() {
@@ -140,6 +140,98 @@ test('chi cade per le spore non colpisce, e la previsione lo sa', () => {
   assert.equal(R.previsioni(s)[n.id].cade, false);
   agisce(s, n);
   assert.deepEqual([n.pv, vera.pv], [0, 5]);
+});
+
+// Quanto toglie un colpo di quel nemico, previsto e vero. cambia: che cosa ha addosso. Per le braci c'è anche Brando, come in una squadra mista della Stampede
+function colpoDi(cambia, azione) {
+  const { s, n, vera } = scontro(1), dati = R.dati.nemici.scheletro, prima = dati.schema;
+  s.eroi.push(Object.assign(copia(R.nuovaRun(7, Object.assign(progressi(), { reclute: ['fuochista'] }), false, 'cripta', 0, null, ['lui', 'lei', 'fuochista']).eroi.find(e => e.id === 'fuochista')), { critico: -1, attacco: 100 }));
+  Object.assign(n, { pv: 1e6, attacco: 300 }, cambia); n.mira = 'vera';
+  for (const e of s.eroi) Object.assign(e, { pv: 1e5, pvMax: 1e5 });
+  if (azione) dati.schema = [azione];
+  try {
+    for (const u of [...s.eroi, n]) u.attesa = 500; n.attesa = 1;
+    const previsto = R.previsioni(s)[n.id].danno, resta = vera.pv;
+    s.fase = 'avanza'; s.attore = null; const ev = R.avanza(s);
+    return { previsto, vero: resta - s.eroi.find(e => e.id === 'vera').pv, ev, n };
+  } finally { dati.schema = prima; }
+}
+const B = DATI.generali.braci;
+test('Nerina, Spore vive: chi le ha addosso colpisce più piano, come con le braci, e il colpo previsto è quello vero', () => {
+  const pieno = colpoDi({}).vero, uno = B.fiacca * P.sporeVive.fiacca;
+  assert.ok(pieno > 100);
+  for (const spore of [1, 2, 4, 6]) {        // una si stacca prima che colpisca
+    const { previsto, vero, n } = colpoDi({ spore });
+    assert.equal(previsto, vero, `${spore} spore`); assert.equal(n.spore, spore - 1);
+    vicino(vero, pieno * (1 - (spore - 1) * uno), `${spore} spore`);
+  }
+  vicino(colpoDi({ spore: 4 }).vero, colpoDi({ braci: 4 }).vero, 'tre spore come tre braci');
+});
+test('Nerina, Spore vive: con otto spore contano le prime sei', () => {
+  const pieno = colpoDi({}).vero, massimo = P.sporeVive.fiaccaMassimo, dieci = colpoDi({ spore: massimo + 3 }), otto = colpoDi({ spore: massimo + 1 });
+  assert.equal(massimo, 6);
+  for (const x of [dieci, otto]) assert.equal(x.previsto, x.vero);
+  assert.equal(dieci.vero, otto.vero);
+  vicino(otto.vero, pieno * (1 - massimo * B.fiacca * P.sporeVive.fiacca));
+});
+test('spore e braci insieme si moltiplicano, non si sommano', () => {
+  const pieno = colpoDi({}).vero, tutte = { spore: 5, braci: 5 }, { previsto, vero } = colpoDi(tutte), resta = 1 - 4 * B.fiacca;
+  assert.equal(previsto, vero);
+  vicino(vero, pieno * resta * (1 - 4 * B.fiacca * P.sporeVive.fiacca));
+  assert.ok(vero > pieno * (1 - 4 * B.fiacca * (1 + P.sporeVive.fiacca)) + 1);
+});
+test('spore: i colpi contro tutti e quelli forti hanno le loro percentuali, come con le braci', () => {
+  const A = Object.entries(R.dati.azioniNemici), tutti = 'vampata' in R.dati.azioniNemici && R.dati.azioniNemici.vampata.tutti ? 'vampata' : A.find(([, a]) => a.tipo === 'colpo' && a.tutti)[0], forte = A.find(([, a]) => a.tipo === 'colpo' && !a.tutti && !a.perfora && a.molt >= B.colpoForte)[0];
+  for (const azione of [tutti, forte]) {
+    const a = colpoDi({ spore: 5 }, azione), b = colpoDi({ braci: 5 }, azione);
+    assert.equal(a.previsto, a.vero, azione); vicino(a.vero, b.vero, azione);
+  }
+  const senza = colpoDi({}, forte).vero; assert.equal(colpoDi({ spore: 5 }, forte).vero, senza, 'con Marina in piedi i colpi forti restano interi');
+});
+test('i testi delle spore dicono quanto indeboliscono, con i numeri dei dati', () => {
+  const v = R.valoriPassiva(scontro().s, 'nerina', 'sporeVive'), cento = x => Math.round(x * P.sporeVive.fiacca * 100);
+  assert.deepEqual([v.conta, v.fiacca, v.fiaccaTutti, v.fiaccaForti], [P.sporeVive.fiaccaMassimo, cento(B.fiacca), cento(B.fiaccaTutti), cento(B.fiaccaForti)]);
+  for (const l of ['it', 'en']) assert.match(traduci(l, 'gilda.passive.sporeVive.testo', v), new RegExp(`${v.conta}\\b.*${v.fiacca}%`));
+});
+test('Tullio, Catena: solo il bersaglio perde turno, non chi prende il salto; con Raduno tutti', () => {
+  for (const raduno of [false, true]) {
+    const { s, n, n2, n3 } = scontro(3);
+    if (raduno) usa(s, 'juan', 'raduno');
+    n3.traccia = 'natura';
+    tocca(s, 'tullio');
+    const tutti = [n, n2, n3], prima = tutti.map(x => x.attesa), visti = R.spostamentiPrevisti(s, 'catena').map(x => x.id);
+    assert.ok(visti.includes(n.id));
+    const ev = R.esegui(s, 'catena', n.id), mossi = tutti.map((x, i) => x.attesa - prima[i]);
+    assert.ok(danni(ev, n3.id).length);
+    assert.deepEqual(mossi.map(x => x > 0), [true, raduno, raduno]);
+    assert.deepEqual(ev.filter(e => e.tipo === 'ritardo').map(e => e.id), raduno ? tutti.map(x => x.id) : [n.id]);
+    assert.deepEqual(tutti.map(x => x.tenacia), [1, +raduno, +raduno], 'chi non perde turno non diventa più tenace');
+  }
+  const { s } = scontro(1), v = R.valoriSkill(s, 'tullio', 'catena');
+  for (const l of ['it', 'en']) assert.match(traduci(l, 'gilda.skill.catena.testo', v), new RegExp(`${Math.round(S.catena.stordisce * 100)}%`));
+});
+test('Puntualità vieta ogni mossa che sposta i turni, anche quelle che fanno perdere turno', () => {
+  const { s, n } = scontro(2);
+  s.leggi = { attive: ['puntualita'], prossime: [], infranta: false, serie: 0, pulito: false, conta: {}, ultimi: [], appelli: 0 };
+  for (const [chi, id, vietata] of [['tullio', 'catena', true], ['tullio', 'scarica', false], ['juan', 'sfondamento', true], ['juan', 'raduno', false], ['nerina', 'nube', false]]) {
+    tocca(s, chi);
+    assert.deepEqual(R.infrante(s, id, n), vietata ? ['puntualita'] : [], id);
+  }
+  s.nodi = ['radunoStretto'];
+  tocca(s, 'juan');
+  assert.deepEqual(R.infrante(s, 'raduno', n), ['puntualita'], 'con il nodo Raduno fa perdere turno');
+  s.nodi = [];
+  tocca(s, 'tullio');
+  assert.notEqual(R.sceltaAutomatica(s).skill, 'catena', 'Auto non si fa condannare se ha di meglio');
+});
+test('Catena dopo Raduno: se il primo cade, gli altri prendono comunque il colpo pieno promesso', () => {
+  const { s, n, n2 } = scontro(2);
+  n.pv = 1; n.radunato = 1; n2.radunato = 0;
+  tocca(s, 'tullio');
+  const atteso = R.dannoPrevisto(s, 'catena', n2), ev = R.esegui(s, 'catena', n.id);
+  assert.equal(n.pv, 0);
+  assert.equal(danni(ev, n2.id)[0].valore, atteso);
+  assert.ok(ev.some(e => e.tipo === 'ritardo' && e.id === n2.id));
 });
 
 test('Nerina, Raccolto: consuma le spore, e ognuna vale danno in più', () => {

@@ -98,10 +98,10 @@ test('Manto dello strozzino: il conto vale di più', () => {
 });
 test('ulti in due: chi ha l\'armatura si tiene una parte dell\'energia, l\'altro no', () => {
   for (const ulti of Object.keys(D.ulti).filter(id => D.ulti[id].con)) {
-    const { di: uno, con } = D.ulti[ulti], suo = di(uno).find(g => D.gear[g].inDue);
+    const { di: uno, con } = D.ulti[ulti], suo = di(uno).find(g => D.gear[g].inDue), quota = D.ulti[ulti].quota ?? 1;
     const resta = p => { const s = pronta(p, ulti); lancia(s, ulti); return [uno, con].map(id => R.unita(s, id).energia / R.costoPropria(s, R.unita(s, id))); };
     const [a, b] = [finita(), mette(finita(), suo)].map(resta);
-    assert.ok(b[0] >= a[0] + 0.25, `${ulti}: ${a} -> ${b}`);
+    assert.ok(Math.abs(b[0] - a[0] - D.gear[suo].inDue * quota) < 0.05, `${ulti}: ${a} -> ${b}`);   // di quello che paga: con la quota è di meno
     assert.ok(b[1] < a[1] + 0.05, `${ulti}: ${a} -> ${b}`);
   }
 });

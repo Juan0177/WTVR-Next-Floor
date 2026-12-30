@@ -97,10 +97,10 @@ TESTI.en.grafica.scuola = {
       'Now finish the fight. {pietra} calls them over, {gladiatrice} answers.',
     ] },
     inDue: { nome: 'Paired ultimates', cosa: 'Two companions, one ultimate.', passi: [
-      'Some companions know an ultimate together. {fuochista} and {chierica} do. They must both have their own charged.',
-      '{fuochista} is ready, {chierica} is nearly there. Every move of hers gives some energy: use Heal on {lui}.',
+      'Some companions know an ultimate together. {fuochista} and {chierica} do. It takes energy from both.',
+      '{fuochista} already has his share. Every move of {chierica}\'s gives her some energy: use Heal on {lui}.',
       'Two faces side by side: Sacred Fire is ready. Like every ultimate, at any moment and without using a turn. Choose it twice.',
-      'It hit everyone, lit embers and healed the party. The price: both their energies are spent. Either one ultimate together, or one each.',
+      'It hit everyone, lit embers and healed the party. The price: each spent energy that would charge their own ultimate. You decide every time.',
       'Now finish the fight. When the two faces come back, you decide again.',
     ] },
     vetro: { nome: 'Glass', cosa: 'Glass eats half the blow. A crit goes through.', passi: [
@@ -290,10 +290,10 @@ TESTI.it.grafica.scuola = {
       'Ora finisci lo scontro. {pietra} li chiama, {gladiatrice} risponde.',
     ] },
     inDue: { nome: 'Ulti in coppia', cosa: 'Due compagni, una ulti sola.', passi: [
-      'Certi compagni sanno fare una ulti insieme. {fuochista} e {chierica} sono tra questi. Devono avere carica la propria tutti e due.',
-      '{fuochista} è pronto, a {chierica} manca poco. Ogni sua mossa le dà un po\' di energia: usa Cura su {lui}.',
+      'Certi compagni sanno fare una ulti insieme. {fuochista} e {chierica} sono tra questi. Serve l\'energia di tutti e due.',
+      '{fuochista} ha già la sua parte. Ogni mossa di {chierica} le dà un po\' di energia: usa Cura su {lui}.',
       'Due volti vicini: Fuoco sacro è pronto. Come ogni ulti, in qualsiasi momento e senza consumare il turno. Sceglilo due volte.',
-      'Ha colpito tutti, acceso braci e curato la squadra. Il prezzo: l\'energia di tutti e due è spesa. O una ulti insieme, o una a testa.',
+      'Ha colpito tutti, acceso braci e curato la squadra. Il prezzo: ognuno ha speso energia che serve anche alla sua ulti. Si sceglie ogni volta.',
       'Ora finisci lo scontro. Quando i due volti tornano, si sceglie di nuovo.',
     ] },
     vetro: { nome: 'Il vetro', cosa: 'Il vetro si mangia metà del colpo. Un critico passa.', passi: [

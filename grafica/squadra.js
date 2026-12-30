@@ -271,7 +271,7 @@ Object.assign(Schermate.prototype, {
     scrivi(this.testoCombinazione(k), C.testo);
     const serve = this.perAverla(k);
     if (serve) { righe.push(null); scrivi(serve, C.oro); }
-    if (k.tipo === 'insieme') { righe.push(null); scrivi(this.s('inDueTesto'), C.tenue); }
+    if (k.tipo === 'insieme') { righe.push(null); scrivi(Glossario.energieInDue(R.runInDue(this.formata.pr, k.id), k.id, p), C.testo); scrivi(this.s('inDueTesto'), C.tenue); }
     if (k.tipo === 'reazione') { righe.push(null); scrivi(p.t('gilda.traccia.testo'), C.tenue); }
     for (const q of righe) {
       if (!q) { Y += 6; continue; }

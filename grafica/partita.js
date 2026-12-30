@@ -332,13 +332,13 @@ class Partita {
   // Chi si può colpire o aiutare con la mossa scelta, da sinistra a destra. Vuoto se non c'è da scegliere nessuno
   mirabili() {
     if (!this.scelta || !(this.mioTurno || this.staMirando) || mossaDi(this.scelta).soloSe || (D.ulti[this.scelta] && !this.conMira(this.scelta))) return [];
-    const x = id => this.attore(id)?.casa.x ?? 0;
-    return R.bersagliValidi(this.stato, this.scelta).map(n => n.id).sort((a, b) => x(a) - x(b));
+    return this.daSinistra(R.bersagliValidi(this.stato, this.scelta).map(n => n.id));
   }
+  daSinistra(ids) { const x = id => this.attore(id)?.casa.x ?? 0; return ids.sort((a, b) => x(a) - x(b)); }
   // Chi prende la mossa se la si sceglie di nuovo: l'ultimo indicato o colpito, e se non c'è più quello a cui manca meno per cadere. Mai, se si può, uno immune o che una legge vieta di colpire
-  indicato(ids = this.mirabili()) {
+  indicato(ids = this.mirabili(), mossa = this.scelta) {
     if (ids.length < 2 || ids.includes(this.mirato)) return ids.includes(this.mirato) ? this.mirato : ids[0];
-    const costa = id => { const u = this.vista.get(id); return (this.infrange(this.scelta, id).length || (u.lato !== 'eroi' && R.esitoColpo(this.stato, this.scelta, R.unita(this.stato, id)) === 'immune') ? 1e9 : 0) + (this.vitaNascosta(id) ? 0 : u.lato === 'eroi' ? u.pv / u.pvMax : u.pv + (u.scudo || 0)); };
+    const costa = id => { const u = this.vista.get(id); return (this.infrange(mossa, id).length || (u.lato !== 'eroi' && R.esitoColpo(this.stato, mossa, R.unita(this.stato, id)) === 'immune') ? 1e9 : 0) + (this.vitaNascosta(id) ? 0 : u.lato === 'eroi' ? u.pv / u.pvMax : u.pv + (u.scudo || 0)); };
     return ids.reduce((a, b) => (costa(b) < costa(a) ? b : a));
   }
   indica(id) { if (this.mirabili().includes(id)) this.mirato = id; }
@@ -348,10 +348,11 @@ class Partita {
   // Patto di sangue: chi verrebbe maledetto dalla mossa scelta
   get maledira() { const mossa = this.mioTurno && this.mostrata; return mossa && R.costoVita(this.stato, mossa) ? R.daMaledire(this.stato)?.id : null; }
 
-  // Di quanti posti la mossa scelta sposterebbe ognuno sulla barra dei turni: id -> { verso, posti }
+  // Di quanti posti la mossa scelta sposterebbe ognuno sulla barra dei turni: id -> { verso, posti }. Una mossa che salta su altri sposta solo il bersaglio: si vede solo su chi è indicato
   spostamenti() {
     const mossa = (this.mioTurno || this.staMirando) && this.mostrata;
-    return new Map(mossa ? R.spostamentiPrevisti(this.stato, mossa).map(x => [x.id, x]) : []);
+    const tutti = mossa ? R.spostamentiPrevisti(this.stato, mossa) : [], uno = tutti.length && D.skill[mossa]?.salta && !this.prendeTutti(mossa) && this.indicato(this.daSinistra(this.bersagli()), mossa);
+    return new Map(tutti.filter(x => !uno || x.id === uno).map(x => [x.id, x]));
   }
   // Che cosa darebbe la mossa scelta a ogni alleato: id -> { testo, mirabile }
   aiuti() {
@@ -550,7 +551,9 @@ class Partita {
     }
     if (this.scelta === id) return this.lanciaPropria(id);
     this.scelta = id;
-    this.dico(() => this.t('grafica.ultiPropria', { mossa: this.nomeMossa(id) }) + '\n' + this.testoMossa(id));
+    const invito = () => this.t('grafica.ultiPropria', { mossa: this.nomeMossa(id) });
+    if (!D.ulti[id].con) return this.dico(() => invito() + '\n' + this.testoMossa(id));
+    this.dico(Object.assign(() => Glossario.energieInDue(this.stato, id, this, { mossa: this.nomeMossa(id) }) + '\n' + this.testoMossa(id), { breve: invito }));   // in due si legge anche quanta energia serve a testa, se ci sta
   }
   // Lascia perdere la mossa scelta o la ulti prenotata
   get daAnnullare() { return this.staMirando || !!this.ultiChiesta || !!(this.mioTurno && this.scelta) || !!this.dettagli; }

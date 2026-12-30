@@ -254,7 +254,7 @@ Object.assign(Schermate.prototype, {
     return { aperte, sua: R.propriaDi(pr, id), scegli: u => R.scegliPropria(pr, id, u), chiuse: R.ultiPer(id).filter(u => !aperte.includes(u)) };
   },
   nodiUlti() { return R.ramo('coppia').filter(n => D.nodi[n].ulti); },
-  // Quelle insieme a un altro compagno non si scelgono: partono quando sono carichi tutti e due. Solo con chi si conosce già: il sesto della gilda resta segreto
+  // Quelle insieme a un altro compagno non si scelgono: partono quando hanno tutti e due l'energia che serve. Solo con chi si conosce già: il sesto della gilda resta segreto
   vociUlti(id, pr) {
     const { progressi } = this.partita, { aperte, sua, chiuse } = this.ultiAScelta(id, pr), altro = u => (D.ulti[u].di === id ? D.ulti[u].con : D.ulti[u].di);
     const inDue = R.inDuePer(id).filter(u => (R.dellaGilda(id) ? R.nellaGilda(progressi, altro(u)) : R.disponibile(pr, altro(u))));
@@ -321,7 +321,7 @@ Object.assign(Schermate.prototype, {
     }
     const rinforzi = this.rinforzi(pr, u);
     if (rinforzi.length) { righe.push(null); scrivi(this.s('rinforzata', { pezzi: rinforzi.map(({ g, addosso }) => addosso ? this.s('pezzoAddosso', { pezzo: p.t('gear.' + g) }) : p.t('gear.' + g)).join(', ') }), rinforzi.some(r => r.addosso) ? C.bene : C.tenue); }
-    if (con) { righe.push(null); scrivi(this.s('inDueTesto'), C.tenue); }
+    if (con) { righe.push(null); scrivi(Glossario.energieInDue(R.runInDue(pr, u), u, p), C.testo); scrivi(this.s('inDueTesto'), C.tenue); }
     const alte = r => r.reduce((t, q) => t + (q ? 14 : 6), 0), note = scelta ? c.aCapo(this.s('scegliUlti'), l) : [], nome = c.aCapo(ulti, l - 20), { icona } = ASPETTO.mosse[u];
     // Di lato, se c'è posto, l'icona è grande in un riquadro suo; altrimenti sta accanto al nome
     const resta = fondo - y - alte(righe) - nome.length * 14 - 4 - (note.length ? note.length * 14 + 8 : 0), grande = !basso && resta >= minimo + 10, h = Math.min(massimo, resta - 10);

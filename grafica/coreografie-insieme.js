@@ -1,4 +1,4 @@
-/* COREOGRAFIE DELLE ULTI IN DUE: quelle che due compagni lanciano insieme quando sono carichi tutti e due. Stesse regole di coreografie.js: ogni scena finisce
+/* COREOGRAFIE DELLE ULTI IN DUE: quelle che due compagni lanciano insieme quando hanno tutti e due l'energia che serve. Stesse regole di coreografie.js: ogni scena finisce
    nell'istante in cui il colpo arriva, e tutto è a tinte piene. In ognuna si vede il gesto di uno, poi quello dell'altro, e infine che cosa diventano insieme.
    tutti: i due, nell'ordine di "di" e "con" nei DATI. Usa i pezzi di coreografie-gilda.js e coreografie-alternative.js. */
 const nemiciIn = S => inPiedi(S).filter(a => !a.eroe);

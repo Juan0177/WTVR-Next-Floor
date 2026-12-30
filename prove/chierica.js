@@ -293,7 +293,7 @@ test('buff di coppia: curano John e Jane, non la Sacerdotessa; Anima di vetro no
   R.lanciaUlti(s, 'fuocoIncrociato', n.id);
   assert.deepEqual([lui.pv, lei.pv, chierica.pv], [61, 61, 30]);
   assert.equal(colpisci(s, n, 'chierica', 10).prevista.danno, 10);
-  assert.equal(colpisci(s, n, 'lui', 10).prevista.danno, 15);
+  assert.equal(colpisci(s, n, 'lui', 10).prevista.danno, Math.round(10 * R.dati.buff.vetro.subiti));
 });
 
 test('avviso: più colpi insieme, scudo e cura contati; chi brucia prima di colpire non conta', () => {
