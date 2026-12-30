@@ -14,18 +14,23 @@ TESTI.en.grafica = {
     nuovaDrive: 'The save on Google Drive stays where it is. The game stops saving there until you connect it again.', nuovaSi: 'Erase and start',
   },
   // La scheda di un personaggio
-  scheda: { parti: { gear: 'Stats & gear', statistiche: 'Stats', abilita: 'Abilities', ulti: 'Ultimates', membri: 'Members', insieme: 'Combos' }, altre: 'Traits and synergies', scegliQuesta: 'Choose this one', bloccata: 'Locked', alNodo: 'Go to the skill tree', nelNodo: 'Opens in the skill tree, {tab} tab, for {costo} essence.', primaZona: 'First finish {regione}.', primaNodo: 'It needs the node {nodo}.', primaEssenza: 'You have {essenza} essence.', nodoPronto: 'You can open it now.', energia: '{energia} energy', corti: { attacco: 'Atk', dannoCritico: 'Cr. dmg' },
+  scheda: { parti: { gear: 'Stats & gear', statistiche: 'Stats', abilita: 'Abilities', ulti: 'Ultimates', membri: 'Members', insieme: 'Combos', salvate: 'Saved' }, altre: 'Traits and synergies', scegliQuesta: 'Choose this one', bloccata: 'Locked', alNodo: 'Go to the skill tree', nelNodo: 'Opens in the skill tree, {tab} tab, for {costo} essence.', primaZona: 'First finish {regione}.', primaNodo: 'It needs the node {nodo}.', primaEssenza: 'You have {essenza} essence.', nodoPronto: 'You can open it now.', energia: '{energia} energy', corti: { attacco: 'Atk', dannoCritico: 'Cr. dmg' },
             statistiche: 'Stats', gear: 'Gear', daDove: 'in green: gear, skill tree, temper', menoCure: 'Receives {percento}% less healing.', vita: 'Health', attacco: 'Attack', velocita: 'Speed', critico: 'Crit rate', dannoCritico: 'Crit dmg', effetto: 'Crit effect',
             cambia: 'Change ({altri} more)', chiudi: 'Close', scegli: '{slot}: choose what to wear.', base: 'Basic attack, points +{guadagno}', skill: 'Skill, points −{costo}', ulti: 'Ultimate, {energia} energy', insieme: 'Ultimate together, {energia} energy', tratto: 'Hidden trait',
             ultiSezione: 'Ultimate', scegliUlti: 'Pick the one for the next run. Switching is free.', ultiSua: 'Chosen', rinforzata: 'Gear that boosts it: {pezzi}.', pezzoAddosso: '{pezzo} (equipped)', ultiChiusa: '{ulti}: finish {regione} to unlock this ultimate.',
             inDueSezione: 'Paired ultimates', inDueTesto: 'With both on the field and both ultimates charged, they can go together. Each pays the cost of their own.', inDueCon: 'With {chi}', inDueChiusa: '{ulti}, with {chi}: finish {regione} to unlock it.' },
   // Il negozio
-  bottega: { arma: 'Weapons', armatura: 'Armor', livello: 'Lv. {livello}/{massimo}', massimo: 'Max', sale: 'Level {livello} → {nuovo}', nuovo: 'New', sconto: 'Discount: {percento}%', conLivello: 'With level {livello}:', alPosto: 'Instead of: {pezzo}', indossa: 'Equip', peggiore: 'It\'s worse: spend {prezzo} gold?', incerto: 'Not a sure gain: {prezzo} gold?',
+  bottega: { arma: 'Weapons', armatura: 'Armor', livello: 'Lv. {livello}/{massimo}', massimo: 'Max', sale: 'Level {livello} → {nuovo}', nuovo: 'New', sconto: 'Discount: {percento}%', conLivello: 'With level {livello}:', alPosto: 'Instead of: {pezzo}', indossa: 'Equip', peggiore: 'It\'s worse: spend {prezzo} gold?', incerto: 'Not a sure gain: {prezzo} gold?', peggioreMax: 'It\'s worse: Lv. {livello} for {prezzo} gold?', incertoMax: 'Not sure: Lv. {livello} for {prezzo} gold?',
              unici: 'Unique boss pieces', nonTrovato: 'Not found yet', uniciDa: 'Not for sale. It can drop from: {capo} ({regione}).', uniciTutti: 'You have found them all.' },
+  // Più livelli insieme, nel negozio e nella scheda di un personaggio. Sotto c'è quanto costa
+  livelli: { max: 'Max: Lv. {livello}', alza: 'Level up' },
   // La pagina della squadra. ruoli: una parola accanto al nome, e una riga nel riquadro
   squadra: { titolo: 'Party', due: 'Two teams', viene: 'In the party', casa: 'At home', sede: 'At the guild hall', libero: 'Free spot', porta: 'Bring {chi}', lascia: 'Leave {chi} home', lasciaSede: 'Leave {chi} at the hall', alPosto: 'Replace {chi}', stessoRuolo: 'Same role: {chi} takes the place of {altro}.', scambia: 'Swap', gioca: 'Play as {chi}', entra: 'Enter as {chi}',
              sempre: 'Always in the party.', tuttaGilda: 'This place takes all six.', piena: 'The party is full. Who stays home?', conChi: 'Swap with whom?', conCombina: 'Works with', altre: '+{numero} more', attive: 'Active combos: {numero}', senza: { healer: 'no healer', tank: 'no tank', healertank: 'no healer, no tank' },
              adesso: 'Active now', mancano: 'With someone else', nessuna: 'No combos with this party.', manca: 'Missing {chi}', serve: 'Bring {chi} too.', serveUno: 'Bring one of these: {chi}.', finisci: 'Finish {regione} to unlock it.', e: 'and', o: 'or',
+             salvate: { nome: 'Party {numero}', nomeDue: 'Pair {numero}', adesso: 'Right now', nuova: 'Not saved yet', elenco: 'Saved', vuoto: 'Nothing saved yet.', salva: 'Save', usa: 'Use this one', inCampo: 'In use', nonVa: 'Not possible', pieno: 'List full',
+                        sovrascrivi: 'Overwrite', elimina: 'Delete', conferma: 'Confirm?', testo: 'This saves who comes and their ultimates. Gear stays on whoever is wearing it.', pienoTesto: 'You already have {numero}. Overwrite one, or delete it to make room.',
+                        manca: { assenti: 'Not with you: {chi}.', doppi: 'In both teams: {chi}.', ruoli: 'Same role: {chi}.', posti: 'Companions: {serve}. Spots: {posti}.', ulti: 'Ultimates still locked: {ulti}.', incompleta: 'Someone is missing.' } },
              tipi: { mosse: 'Skills', sinergia: 'Synergy', insieme: 'Paired ultimate', reazione: 'Reaction' },
              ruoli: { protagonista: { nome: 'Lead', testo: 'Combos, Sync and a shared ultimate.' }, healer: { nome: 'Healer', testo: 'Keeps the party on its feet.' }, tank: { nome: 'Tank', testo: 'Draws the hits and takes them for everyone.' }, spalla: { nome: 'Follow-up', testo: 'Strikes outside of their turn, answering the others.' }, dot: { nome: 'DoT', testo: 'Leaves damage over time, every enemy turn.' },
                       parata: { nome: 'Parry', testo: 'Takes hits meant for others and tries to parry them.' }, assalto: { nome: 'Attack', testo: 'Hits hard and sets off reactions.' }, capitano: { nome: 'Nuke', testo: 'Herds the enemies and runs them all over in one blow.' } } },
@@ -55,6 +60,11 @@ TESTI.en.grafica = {
   resoconto: {
     titolo: 'How the fight went', danni: 'Damage', cure: 'Healing', subiti: 'Taken', forte: 'Strongest hit', avanti: 'Go on',
     tempo: 'Damage over time', riflesso: 'Blow sent back', parata: 'Parry',
+  },
+  // La fine della run. dove: a che piano o ondata è arrivato il colpo più forte
+  fine: {
+    ripeti: 'Repeat', ripetiDa: 'Repeat from floor {piano}', novita: 'There is news at the village.', danni: 'Damage in the whole run', buff: 'Buffs you took',
+    dove: '{regione}, floor {piano} of {totale}', doveOndata: '{nome}, wave {ondata}', piano: 'floor {dove}', ondata: 'wave {dove}', su: 'target: {chi}', suTanti: '{numero} enemies hit',
   },
   soloSe: '{mossa}: choose it again to use it on {chi}.', ultiPropria: '{mossa}: choose it again to use it.', riflette: 'Gets back {danno}', annoia: '{favore} favor', vietata: 'Forbidden',
   // Un'ombra del cimitero affrontata più volte insieme
@@ -87,7 +97,7 @@ TESTI.en.grafica = {
     premi: 'Press a button...', ripristina: 'Reset buttons', numero: 'Button {numero}',
     collegato: 'Controller connected. To change its buttons: open the menu ({menu}), then Controller.', scollegato: 'Controller disconnected.',
     serveTocco: 'Your browser only allows this with a click, a tap or a key.', chiudi: '{tasto} to close',
-    azioni: { conferma: 'Confirm, talk, parry', annulla: 'Back, cancel', ulti: 'Fight: next ultimate', spiega: 'Explain underlined words', prima: 'Previous tab', dopo: 'Next tab', veloce: 'Double speed, zone below, zoom out', auto: 'Auto, zone above, zoom in', legenda: 'Fight: legend', menu: 'Menu, skip scene', buff: 'Fight: buffs taken', desiderio: 'Fight: coin in the well', su: 'Up', giu: 'Down', sinistra: 'Left', destra: 'Right' },
+    azioni: { conferma: 'Confirm, talk, parry', annulla: 'Back, cancel', ulti: 'Fight: next ultimate', spiega: 'Explain underlined words', prima: 'Previous tab', dopo: 'Next tab', veloce: 'Double speed, zone below, zoom out', auto: 'Auto, zone above, zoom in', legenda: 'Fight: legend. Levels: Max', menu: 'Menu, skip scene', buff: 'Fight: buffs taken', desiderio: 'Fight: coin in the well', su: 'Up', giu: 'Down', sinistra: 'Left', destra: 'Right' },
     tasti: {
       croce: ['D-pad up', 'D-pad down', 'D-pad left', 'D-pad right'],
       xbox: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'Left stick click', 'Right stick click'],
@@ -100,6 +110,19 @@ TESTI.en.grafica = {
     aiuti: { spiega: 'Explain', annulla: 'Cancel' },
   },
   // Le icone degli stati: nome e spiegazione corta, solo quello che serve durante uno scontro
+  // Il bestiario. particolari: una riga per ogni campo di "nemici" che non ha già un'icona nella legenda; fasi: quando fa quelle mosse
+  bestiario: {
+    titolo: 'Bestiary', testo: 'Every enemy you have met, and what it does.', ovunque: 'Everywhere', dappertutto: 'It turns up in every zone',
+    ranghi: { guardiano: 'Guardian', boss: 'Boss' }, indoli: { oscuro: 'Dark', sacro: 'Holy', neutro: 'Neither dark nor holy' },
+    battuto: 'Times beaten: {volte}', battutoAlmeno: 'Times beaten: at least {volte}', maiBattuto: 'Not beaten yet', maiVisto: 'You have not met this one yet.', daBattere: 'Beat it once to read its health, its moves and how it defends itself.',
+    vitaBarra: 'Health per bar', neiPiani: 'From its easiest floor to its hardest.', primaVolta: 'These are its first-time numbers: in a zone you have already finished, enemies follow your party.', sempreUguali: 'The numbers stay like this even after you finish the zone.', comeSostituito: 'It takes the place of an enemy of the zone: health and attack are those of the one it replaces.',
+    particolarita: 'Traits', mosse: 'Moves', lati: 'Each round it holds a move on either side, and you pick the side.', fasi: { barra: 'Moves: health bar {numero}', inizio: 'Moves: at first', sotto: 'Moves: under {percento}% health', primaMeta: 'Moves: first half', secondaMeta: 'Moves: second half' },
+    colpo: '{percento}% of its attack', cura: 'heals the one who is hurt most', unAltro: 'an ally', ruba: 'skill points −{punti}', curaSe: 'heals itself by {percento}%', sfida: 'for {turni} turns it only attacks the one it challenged', unaVolta: 'only once', finoA: 'up to {massimo} at a time',
+    particolari: {
+      contraria: 'Each round it forbids the kind of move you used the most in the one before.', leggi: 'It sets the laws: one with the first health bar, then two or three at once.', trono: 'When its first health bar is gone it sits down, and {chi} fights in its place.', carte: 'With its last health bar your moves turn into face-down cards.',
+      tracima: 'If you leave a side until it is full, its blow spills over onto everyone.', memoria: 'From health bar {barra}, one of the two sides is the one you left two rounds before, and you can\'t see it.', comanda: 'With health bar {barra} you no longer pick the sides: they are the ones you left at the start.', ricorda: 'From health bar {barra} it uses what the house made you forget.',
+    },
+  },
   legenda: {
     nome: 'Legend',
     senzaPosto: 'No room for the legend here. Tap a character or an enemy to read about them.',
@@ -554,16 +577,20 @@ TESTI.it.grafica = {
     nuovaDrive: 'Il salvataggio su Google Drive resta dov\'è. Il gioco smette di salvare lì finché non lo ricolleghi.', nuovaSi: 'Cancella e comincia',
   },
   // La scheda di un personaggio
-  scheda: { parti: { gear: 'Stat e gear', statistiche: 'Statistiche', abilita: 'Abilità', ulti: 'Ulti', membri: 'Membri', insieme: 'Combinazioni' }, altre: 'Tratti e sinergie', scegliQuesta: 'Scegli questa', bloccata: 'Bloccata', alNodo: 'Vai allo skill tree', nelNodo: 'Si apre nello skill tree, tab {tab}, con {costo} essenza.', primaZona: 'Prima finisci {regione}.', primaNodo: 'Serve il nodo {nodo}.', primaEssenza: 'Hai {essenza} essenza.', nodoPronto: 'Puoi aprirla adesso.', energia: '{energia} energia', corti: { attacco: 'Att.', dannoCritico: 'Dan. crit' },
+  scheda: { parti: { gear: 'Stat e gear', statistiche: 'Statistiche', abilita: 'Abilità', ulti: 'Ulti', membri: 'Membri', insieme: 'Combinazioni', salvate: 'Salvate' }, altre: 'Tratti e sinergie', scegliQuesta: 'Scegli questa', bloccata: 'Bloccata', alNodo: 'Vai allo skill tree', nelNodo: 'Si apre nello skill tree, tab {tab}, con {costo} essenza.', primaZona: 'Prima finisci {regione}.', primaNodo: 'Serve il nodo {nodo}.', primaEssenza: 'Hai {essenza} essenza.', nodoPronto: 'Puoi aprirla adesso.', energia: '{energia} energia', corti: { attacco: 'Att.', dannoCritico: 'Dan. crit' },
             statistiche: 'Statistiche', gear: 'Gear', daDove: 'in verde: gear, skill tree, tempra', menoCure: 'Riceve il {percento}% di cure in meno.', vita: 'Vita', attacco: 'Attacco', velocita: 'Velocità', critico: 'Critico', dannoCritico: 'Danno crit', effetto: 'Effetto crit',
             cambia: 'Cambia (altri: {altri})', chiudi: 'Chiudi', scegli: '{slot}: scegli cosa indossare.', base: 'Attacco base, punti +{guadagno}', skill: 'Abilità, punti −{costo}', ulti: 'Ulti, {energia} energia', insieme: 'Ulti insieme, {energia} energia', tratto: 'Tratto nascosto',
             ultiSezione: 'Ulti', scegliUlti: 'Scegli quella per la prossima run. Cambiarla non costa niente.', ultiSua: 'Scelta', rinforzata: 'Gear che la rinforza: {pezzi}.', pezzoAddosso: '{pezzo} (addosso)', ultiChiusa: '{ulti}: finisci {regione} per sbloccare questa ulti.',
             inDueSezione: 'Ulti in coppia', inDueTesto: 'Con tutti e due in campo e tutte e due le ulti cariche, possono partire insieme. Ognuno paga il costo della sua.', inDueCon: 'Con {chi}', inDueChiusa: '{ulti}, con {chi}: finisci {regione} per sbloccarla.' },
-  bottega: { arma: 'Armi', armatura: 'Armature', livello: 'Liv. {livello}/{massimo}', massimo: 'Max', sale: 'Livello {livello} → {nuovo}', nuovo: 'Nuovo', sconto: 'Sconto: {percento}%', conLivello: 'Con il livello {livello}:', alPosto: 'Al posto di: {pezzo}', indossa: 'Indossa', peggiore: 'Peggiore: spendi {prezzo} oro?', incerto: 'Vantaggio incerto: {prezzo} oro?',
+  bottega: { arma: 'Armi', armatura: 'Armature', livello: 'Liv. {livello}/{massimo}', massimo: 'Max', sale: 'Livello {livello} → {nuovo}', nuovo: 'Nuovo', sconto: 'Sconto: {percento}%', conLivello: 'Con il livello {livello}:', alPosto: 'Al posto di: {pezzo}', indossa: 'Indossa', peggiore: 'Peggiore: spendi {prezzo} oro?', incerto: 'Vantaggio incerto: {prezzo} oro?', peggioreMax: 'Peggiore: liv. {livello} per {prezzo} oro?', incertoMax: 'Incerto: liv. {livello} per {prezzo} oro?',
              unici: 'Pezzi unici dei boss', nonTrovato: 'Non trovato', uniciDa: 'Non è in vendita. Può lasciarlo: {capo} ({regione}).', uniciTutti: 'Li hai trovati tutti.' },
+  livelli: { max: 'Max: liv. {livello}', alza: 'Alza' },
   squadra: { titolo: 'Squadra', due: 'Due squadre', viene: 'In squadra', casa: 'A casa', sede: 'Nella sede', libero: 'Posto libero', porta: 'Porta {chi}', lascia: 'Lascia a casa {chi}', lasciaSede: 'Lascia nella sede {chi}', alPosto: 'Al posto di {chi}', stessoRuolo: 'Stesso ruolo: {chi} prende il posto di {altro}.', scambia: 'Scambia', gioca: 'Gioca con {chi}', entra: 'Entra come {chi}',
              sempre: 'Sempre in squadra.', tuttaGilda: 'Qui vengono tutti e sei.', piena: 'La squadra è piena. Chi resta a casa?', conChi: 'Con chi lo scambi?', conCombina: 'Si combina con', altre: '+{numero} altre', attive: 'Combinazioni attive: {numero}', senza: { healer: 'senza healer', tank: 'senza tank', healertank: 'senza healer e tank' },
              adesso: 'Attive adesso', mancano: 'Con qualcun altro', nessuna: 'Nessuna combinazione con questa squadra.', manca: 'Manca {chi}', serve: 'Porta anche {chi}.', serveUno: 'Porta uno tra {chi}.', finisci: 'Finisci {regione} per sbloccarla.', e: 'e', o: 'o',
+             salvate: { nome: 'Squadra {numero}', nomeDue: 'Coppia {numero}', adesso: 'Adesso', nuova: 'Non ancora salvata', elenco: 'Salvate', vuoto: 'Non ce n\'è ancora nessuna.', salva: 'Salva', usa: 'Metti in campo', inCampo: 'In campo', nonVa: 'Non si può', pieno: 'Elenco pieno',
+                        sovrascrivi: 'Sovrascrivi', elimina: 'Elimina', conferma: 'Confermi?', testo: 'Si salva chi viene, con le ulti. Il gear resta quello che ognuno ha addosso.', pienoTesto: 'Ne hai già {numero}. Sovrascrivine una, o eliminala per fare posto.',
+                        manca: { assenti: 'Non è con voi: {chi}.', doppi: 'In tutte e due le squadre: {chi}.', ruoli: 'Stesso ruolo: {chi}.', posti: 'Compagni: {serve}. Posti: {posti}.', ulti: 'Ulti ancora bloccate: {ulti}.', incompleta: 'Manca qualcuno.' } },
              tipi: { mosse: 'Mosse', sinergia: 'Sinergia', insieme: 'Ulti in coppia', reazione: 'Reazione' },
              ruoli: { protagonista: { nome: 'Protagonista', testo: 'Combo, Intesa e una ulti in due.' }, healer: { nome: 'Healer', testo: 'Tiene in piedi la squadra.' }, tank: { nome: 'Tank', testo: 'Attira i colpi e li regge per tutti.' }, spalla: { nome: 'Follow-up', testo: 'Colpisce fuori turno, in risposta agli altri.' }, dot: { nome: 'DoT', testo: 'Lascia danni nel tempo, a ogni turno nemico.' },
                       parata: { nome: 'Parata', testo: 'Prende i colpi degli altri e prova a pararli.' }, assalto: { nome: 'Attacco', testo: 'Colpisce forte e innesca le reazioni.' }, capitano: { nome: 'Nuke', testo: 'Raduna i nemici e li travolge tutti in un colpo.' } } },
@@ -591,6 +618,10 @@ TESTI.it.grafica = {
   resoconto: {
     titolo: 'Com\'è andato lo scontro', danni: 'Danni fatti', cure: 'Cure', subiti: 'Danni presi', forte: 'Colpo più forte', avanti: 'Avanti',
     tempo: 'Danni nel tempo', riflesso: 'Colpo rimandato', parata: 'Parata',
+  },
+  fine: {
+    ripeti: 'Ripeti', ripetiDa: 'Ripeti dal piano {piano}', novita: 'Al villaggio ci sono novità.', danni: 'Danni in tutta la run', buff: 'Buff presi',
+    dove: '{regione}, piano {piano} di {totale}', doveOndata: '{nome}, ondata {ondata}', piano: 'piano {dove}', ondata: 'ondata {dove}', su: 'bersaglio: {chi}', suTanti: '{numero} nemici colpiti',
   },
   soloSe: '{mossa}: sceglila di nuovo per usarla su {chi}.', ultiPropria: '{mossa}: sceglila di nuovo per usarla.', riflette: 'Gliene tornano {danno}', annoia: '{favore} favore', vietata: 'Vietata',
   volte: {
@@ -622,7 +653,7 @@ TESTI.it.grafica = {
     premi: 'Premi un tasto...', ripristina: 'Tasti di partenza', numero: 'Tasto {numero}',
     collegato: 'Controller collegato. Per cambiare i tasti: apri il menu ({menu}), poi Controller.', scollegato: 'Controller scollegato.',
     serveTocco: 'Il browser lo permette solo con un clic, un tocco o un tasto della tastiera.', chiudi: '{tasto} per chiudere',
-    azioni: { conferma: 'Conferma, parla, para', annulla: 'Indietro, annulla', ulti: 'Scontro: prossima ulti', spiega: 'Spiega le parole sottolineate', prima: 'Tab prima', dopo: 'Tab dopo', veloce: 'Velocità doppia, zona sotto, zoom meno', auto: 'Auto, zona sopra, zoom più', legenda: 'Scontro: legenda', menu: 'Menu, salta scena', buff: 'Scontro: buff presi', desiderio: 'Scontro: moneta nel pozzo', su: 'Su', giu: 'Giù', sinistra: 'Sinistra', destra: 'Destra' },
+    azioni: { conferma: 'Conferma, parla, para', annulla: 'Indietro, annulla', ulti: 'Scontro: prossima ulti', spiega: 'Spiega le parole sottolineate', prima: 'Tab prima', dopo: 'Tab dopo', veloce: 'Velocità doppia, zona sotto, zoom meno', auto: 'Auto, zona sopra, zoom più', legenda: 'Scontro: legenda. Livelli: Max', menu: 'Menu, salta scena', buff: 'Scontro: buff presi', desiderio: 'Scontro: moneta nel pozzo', su: 'Su', giu: 'Giù', sinistra: 'Sinistra', destra: 'Destra' },
     tasti: {
       croce: ['Freccia su', 'Freccia giù', 'Freccia sinistra', 'Freccia destra'],
       xbox: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'Visualizza', 'Menu', 'Clic levetta sinistra', 'Clic levetta destra'],
@@ -634,6 +665,18 @@ TESTI.it.grafica = {
     aiuti: { spiega: 'Spiega', annulla: 'Annulla' },
   },
   // Le icone degli stati: nome e spiegazione corta, solo quello che serve durante uno scontro
+  bestiario: {
+    titolo: 'Bestiario', testo: 'I nemici che hai incontrato, e che cosa fanno.', ovunque: 'Ovunque', dappertutto: 'Si trova in ogni zona',
+    ranghi: { guardiano: 'Guardiano', boss: 'Boss' }, indoli: { oscuro: 'Oscuro', sacro: 'Sacro', neutro: 'Né oscuro né sacro' },
+    battuto: 'Vittorie: {volte}', battutoAlmeno: 'Vittorie: almeno {volte}', maiBattuto: 'Nessuna vittoria', maiVisto: 'Ancora nessun incontro.', daBattere: 'Serve una vittoria per leggere quanta vita ha, che mosse fa e come si difende.',
+    vitaBarra: 'Vita per barra', neiPiani: 'Dal suo piano più facile al più difficile.', primaVolta: 'Sono i numeri della prima volta: nelle zone già finite i nemici seguono la tua squadra.', sempreUguali: 'I numeri restano questi anche dopo aver finito la zona.', comeSostituito: 'Prende il posto di un nemico della zona: vita e attacco sono quelli di chi sostituisce.',
+    particolarita: 'Particolarità', mosse: 'Mosse', lati: 'A ogni round ha una mossa per lato, e il lato lo scegli tu.', fasi: { barra: 'Mosse: barra {numero}', inizio: 'Mosse: all\'inizio', sotto: 'Mosse: sotto il {percento}% di vita', primaMeta: 'Mosse: prima metà', secondaMeta: 'Mosse: seconda metà' },
+    colpo: '{percento}% del suo attacco', cura: 'cura chi è messo peggio', unAltro: 'un compagno', ruba: 'punti abilità −{punti}', curaSe: 'si cura del {percento}%', sfida: 'per {turni} turni attacca solo chi ha sfidato', unaVolta: 'una volta sola', finoA: 'fino a {massimo} insieme',
+    particolari: {
+      contraria: 'A ogni round vieta il tipo di mossa che hai usato di più in quello prima.', leggi: 'Decide le leggi: una con la prima barra di vita, poi due o tre insieme.', trono: 'Finita la prima barra di vita si siede, e al suo posto combatte {chi}.', carte: 'Con l\'ultima barra di vita le tue mosse diventano carte coperte.',
+      tracima: 'Se lasci un lato finché è pieno, il suo colpo cade su tutti.', memoria: 'Dalla barra {barra} uno dei due lati è quello lasciato due round prima, e non si vede.', comanda: 'Con la barra {barra} i lati non li scegli più tu: sono quelli che hai lasciato all\'inizio.', ricorda: 'Dalla barra {barra} usa ciò che la casa ti ha fatto dimenticare.',
+    },
+  },
   legenda: {
     nome: 'Legenda',
     senzaPosto: 'Qui la legenda non ci sta. Tocca un personaggio o un nemico per leggere di lui.',

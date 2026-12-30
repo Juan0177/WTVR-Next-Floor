@@ -735,6 +735,9 @@ const ASPETTO = {
   nonMorto: { tinta: 0x2c4c80, onda: [0x2c1428, 0x86a4dc] },   // chi si è rialzato da non morto: la tinta piena che lo schiarisce e lo raffredda, e i colori dell'onda quando si alza
   strisciaStati: 50,   // quanto è larga al massimo una striscia di stati sopra a un personaggio: i posti più vicini distano 52
   sopraEroi: { striscia: 17, scritta: 16 },   // quanto è alta ognuna di quelle strisce, e la scritta che dice che cosa sta per succedergli. Le usa anche la legenda, che finisce prima
+  // La fine della run (fine.js). largo: del riquadro, al massimo; due: da quanto spazio in poi le colonne sono due, con lo stacco in mezzo; riquadro: quello dell'icona del colpo più forte; cella: il posto di ognuno, con il suo danno sotto
+  // buff: quanto è alto il nome di uno; sopra: tra la riga e i pulsanti, da cui sporge il tasto da premere. icone: del colpo più forte, quando non è una mossa
+  fine: { largo: 624, due: 480, stacco: 20, riquadro: 38, cella: [44, 42], buff: 20, sopra: 11, pulsante: 30, icone: { risposta: 'mischia', parata: 'parata', riflesso: 'granito', tempo: 'braci' } },
   // La legenda degli stati. tasto: lato del pulsante; riga: altezza di una riga; icona: spazio per l'icona; giro: larghezza della colonna che cambia pagina, attaccata a destra del foglio. Dove sta, e quanto può essere grande, è in "formati"
   legenda: { tasto: 22, riga: 13, bordo: 4, icona: 18, giro: 28, attesa: 350, voce: righe => righe * 13 + 3 },
 
@@ -791,11 +794,18 @@ const ASPETTO = {
   // La scheda di un personaggio. lato: spazio per chi è, in orizzontale; palco, terra e piedi: altezza del suo riquadro, del pavimento, e dove poggia; riga: altezza di una statistica;
   // parti: le tab sotto a quelle dei personaggi, con lo spazio sopra, l'altezza e la larghezza massima; casella: una ulti nell'elenco; dettaglio: il riquadro di quella che si legge, di lato (dipende da quanto spazio c'è) o in basso, il suo pulsante, e altezza minima e massima dell'icona grande; apri: in orizzontale, quanto deve essere alto lo schermo perché le altre armi si vedano subito
   scheda: { lato: 184, palco: 122, terra: 22, piedi: 110, riga: 24, icone: { vita: 'cura', attacco: 'mischia', velocita: 'turno', critico: 'marchio', dannoCritico: 'carica' },
-    parti: { stacco: 8, alta: 32, massima: 160, icone: { gear: 'corazza', statistiche: 'mischia', abilita: 'stella', ulti: 'carica', membri: 'stendardo', insieme: 'legame' } },
+    parti: { stacco: 8, alta: 32, massima: 160, icone: { gear: 'corazza', statistiche: 'mischia', abilita: 'stella', ulti: 'carica', membri: 'stendardo', insieme: 'legame', salvate: 'legenda' } },
     casella: { minima: 204, massima: 344, alta: 38 }, dettaglio: { lato: largo => Math.max(236, Math.min(340, Math.floor(largo * 0.4))), sotto: 200, tasto: 34, palco: [60, 110] }, apri: 560 },
 
-  // La squadra. dettaglio: quanto è largo di lato il riquadro fermo; carta: larghezza minima e massima di un membro, e altezza; riga: altezza quando ne sta uno solo per riga e si legge tutto di fila; insieme: di una combinazione; ulti: di una ulti nella riga di chi la porta, e quanto spazio c'è tra una e l'altra; lato: dove stanno ritratto e nome di quella riga
-  squadra: { dettaglio: largo => Math.max(232, Math.min(340, Math.floor(largo * 0.36))), carta: { minima: 176, massima: 300, alta: 38 }, riga: 26, insieme: { minima: 168, massima: 300, alta: 38 }, ulti: { minima: 110, massima: 170, alta: 34, tra: 4 }, lato: 54, icone: { vita: 'cura', attacco: 'mischia', velocita: 'turno' } },
+  // La squadra. dettaglio: quanto è largo di lato il riquadro fermo; carta: larghezza minima e massima di un membro, e altezza; riga: altezza quando ne sta uno solo per riga e si legge tutto di fila; insieme: di una combinazione; ulti: di una ulti nella riga di chi la porta, e quanto spazio c'è tra una e l'altra; salvata: di una squadra salvata, con quanto è alta ogni riga di ritratti e il pulsante; lato: dove stanno ritratto e nome di quella riga
+  squadra: { dettaglio: largo => Math.max(232, Math.min(340, Math.floor(largo * 0.36))), carta: { minima: 176, massima: 300, alta: 38 }, riga: 26, insieme: { minima: 168, massima: 300, alta: 38 }, ulti: { minima: 110, massima: 170, alta: 34, tra: 4 }, salvata: { minima: 276, massima: 392, riga: 22, tasto: 28 }, lato: 54, icone: { vita: 'cura', attacco: 'mischia', velocita: 'turno' } },
+
+  // I pulsanti che alzano più livelli insieme. passo: tra l'icona della valuta e il numero; alta: altezza di quelli in due righe nella scheda di un personaggio; piede: di quello in fondo alla carta di una skill
+  livelli: { passo: 16, alta: 36, piede: 28 },
+
+  // Il bestiario. lato: quanto è largo in orizzontale il riquadro di chi è scelto; casella e capo: larghezza minima e altezza della casella di un nemico comune, e di un guardiano o di un boss; sottoFigura: quanto sopra al bordo della casella poggia i piedi;
+  // ranghi e icone: il colore e il segno di guardiani e boss; alte: quanto è alto davvero il disegno, per chi ha qualcosa che sporge sopra la testa; palco: altezza minima e massima del disegno in grande; terra e piedi: altezza del pavimento, e quanto sopra al bordo poggia
+  bestiario: { lato: largo => Math.max(300, Math.min(520, Math.floor(largo * 0.48))), casella: { minima: 92, alta: 78 }, capo: { minima: 92, alta: 106 }, sottoFigura: 18, ranghi: { guardiano: 0x9fd8ff, boss: 0xf0b45c }, icone: { guardiano: 'stendardo', boss: 'stella' }, alte: { giardiniera: 105, custode: 104 }, palco: [108, 230], terra: 18, piedi: 10 },
 
   // Il negozio. lato e sotto: spazio per il pezzo scelto, in orizzontale (dipende da quanto è largo lo schermo) e in verticale; casella: larghezza minima e massima di un pezzo, e altezza; vetrina: il riquadro del suo disegno;
   // palco: altezza minima e massima del personaggio che lo prova; terra e piedi: altezza del pavimento, e quanto sopra al bordo poggia; tasti: altezza di compra e di indossa; grigio: la sagoma di un pezzo non ancora trovato; inDue: l'icona del gear per le ulti in due

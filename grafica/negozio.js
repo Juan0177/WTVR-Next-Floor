@@ -102,8 +102,9 @@ Object.assign(Schermate.prototype, {
   // --- Il pezzo scelto ----------------------------------------------------
   // Che cosa cambia con il livello che si compra, o indossandolo se è già completo. Il confronto è con ciò che ha addosso adesso.
   // esito: 'meglio' se qualcosa sale e niente scende, ulti comprese; 'peggiore' se scende e basta; 'incerto' se è uno scambio, o se adesso non cambia niente
-  confrontoPezzo(id) {
-    const pr = this.partita.progressi, { per, slot } = D.gear[id], livello = R.livelloInVendita(pr, id) || pr.gear[id], dopo = structuredClone(pr);
+  // livello: a quale lo si guarda, se non è il prossimo
+  confrontoPezzo(id, livello = R.livelloInVendita(this.partita.progressi, id) || this.partita.progressi.gear[id]) {
+    const pr = this.partita.progressi, { per, slot } = D.gear[id], dopo = structuredClone(pr);
     dopo.gear[id] = livello;
     R.equipaggia(dopo, id);
     const [a, b] = [pr, dopo].map(x => this.statisticheDi(x, per)), cambia = k => Math.round((b[k] - a[k]) * 100) / 100;
@@ -115,16 +116,25 @@ Object.assign(Schermate.prototype, {
   },
   dettaglio(c, id, { x, y, l, a }, verticale) {
     const { partita: p } = this, pr = p.progressi, C = ASPETTO.colori, { per, slot } = D.gear[id], prossimo = R.prossimoLivello(pr, id), massimo = R.livelloMassimo(pr, id), adesso = pr.gear[id];
-    const suo = pr.equip[per][slot], addosso = suo === id, q = this.confrontoPezzo(id), manca = prossimo ? prossimo.prezzo - pr.oro : 0, siMette = !addosso && R.possiede(pr, id), domanda = this.daConfermare === id && !addosso && q.esito !== 'meglio';
+    const max = this.finoMaxPezzo(id), chiede = this.daConfermare === id && this.chiede(id, this.tuttiInsieme ? max?.livello : undefined), tutti = chiede && this.tuttiInsieme;   // tutti: la domanda è sul Max
+    const suo = pr.equip[per][slot], addosso = suo === id, q = this.confrontoPezzo(id, tutti ? max.livello : undefined), manca = prossimo ? prossimo.prezzo - pr.oro : 0, siMette = !addosso && R.possiede(pr, id);
     // In basso, sempre nello stesso posto: compra e indossa
-    const { palco, tasti: [alto, basso] } = ASPETTO.negozio, voci = [prossimo && { testo: manca > 0 ? this.v('manca', { prezzo: prossimo.prezzo, manca }) : domanda ? this.b(q.esito, prossimo) : this.v('compra', prossimo), azione: () => this.compraPezzo(id), come: { icona: manca > 0 ? undefined : 'oro', vivo: manca <= 0, spento: manca > 0, tasto: 'sblocca' } },
+    const { palco, tasti: [alto, basso] } = ASPETTO.negozio, voci = [prossimo && { testo: manca > 0 ? this.v('manca', { prezzo: prossimo.prezzo, manca }) : tutti ? this.b(q.esito + 'Max', { livello: max.livello, prezzo: max.costo.oro }) : chiede ? this.b(q.esito, prossimo) : this.v('compra', prossimo), azione: () => this.compraPezzo(id, tutti), come: { icona: manca > 0 ? undefined : 'oro', vivo: manca <= 0, spento: manca > 0, tasto: tutti ? 'massimo' : 'sblocca' } },
       siMette && { testo: this.b('indossa'), azione: () => this.indossaPezzo(id), come: { tasto: 'indossa', vivo: !prossimo } }].filter(Boolean);
+    const affianca = max && !chiede;          // il Max sta accanto a compra. Quando il pulsante fa la domanda si prende tutta la riga, e resta solo quella
+    const mette = (v, X, l, h) => {
+      if (v !== voci[0] || !affianca) return c.bottone(X, fondo, l, h, v.testo, v.azione, v.come);
+      const testo = this.l('max', max), largo = c.largoLivelli(testo, max.costo), resta = l - largo - 6;
+      c.bottone(X, fondo, resta, h, v.testo, v.azione, { ...v.come, icona: c.larga(v.testo) + 18 + 16 <= resta ? 'oro' : undefined });
+      c.bottoneLivelli(X + resta + 6, fondo, largo, h, testo, max.costo, max.azione, { tasto: 'massimo' });
+    };
+    if (max) this.prendiMax = max.azione;
     let fondo = y + a;
     if (verticale) {
-      const stretto = 104, largo = voci.length > 1 ? [l - stretto - 6, stretto] : [l];
+      const stretto = affianca ? 84 : 104, largo = voci.length > 1 ? [l - stretto - 6, stretto] : [l];
       if (voci.length) fondo -= alto;
-      voci.forEach((v, i) => c.bottone(x + (i ? l - stretto : 0), fondo, largo[i], alto, v.testo, v.azione, v.come));
-    } else [...voci].reverse().forEach(v => { const h = v.come.tasto === 'sblocca' ? alto : basso; fondo -= h; c.bottone(x, fondo, l, h, v.testo, v.azione, v.come); fondo -= 6; });
+      voci.forEach((v, i) => mette(v, x + (i ? l - stretto : 0), largo[i], alto));
+    } else [...voci].reverse().forEach(v => { const h = v.come.tasto === 'indossa' ? basso : alto; fondo -= h; mette(v, x, l, h); fondo -= 6; });
     // Le righe si contano prima: al personaggio va lo spazio che resta, meno quello del nome del tasto che sporge dal pulsante
     const righe = [], scrivi = (frase, colore) => {   // con le parole da spiegare sottolineate
       const { testo, ids } = Glossario.segna(frase, p.lingua, { mosse: false, tranne: p.t('gear.' + id), visti: c.visti, chi: D.gear[id].per });
@@ -144,8 +154,8 @@ Object.assign(Schermate.prototype, {
     this.indossoProva(c, id, q.livello, x, y, largo, h);
     // Accanto: che cos'è e a che livello sta
     const X = x + largo + 8, L = l - largo - 8, nome = c.aCapo(p.t('gear.' + id), L);
-    const perUlti = this.perUlti(c, id, L), accanto = [...nome.map(r => [r, C.oro]), ...(perUlti ? c.aCapo(perUlti, L).map(r => [r, C.testo]) : [[p.t('slot.' + slot), C.tenue]]), prossimo && (adesso || D.gear[id].iniziale) ? [this.b('sale', { livello: adesso, nuovo: q.livello }), C.testo] : prossimo ? [this.b('nuovo'), C.testo] : [this.v(massimo > 1 ? 'preso' : 'posseduto'), C.bene],
-      addosso && [this.v('indossato'), C.bene], prossimo?.sconto && [this.b('sconto', { percento: Math.round(prossimo.sconto * 100) }), C.bene]].filter(Boolean);
+    const perUlti = this.perUlti(c, id, L), accanto = [...nome.map(r => [r, C.oro]), ...(perUlti ? c.aCapo(perUlti, L).map(r => [r, C.testo]) : [[p.t('slot.' + slot), C.tenue]]), prossimo && (adesso || D.gear[id].iniziale || tutti) ? [this.b('sale', { livello: adesso, nuovo: q.livello }), C.testo] : prossimo ? [this.b('nuovo'), C.testo] : [this.v(massimo > 1 ? 'preso' : 'posseduto'), C.bene],
+      addosso && [this.v('indossato'), C.bene], prossimo?.sconto && !tutti && [this.b('sconto', { percento: Math.round(prossimo.sconto * 100) }), C.bene]].filter(Boolean);
     accanto.forEach(([t, colore], i) => c.testo(X, y + 2 + i * 14, t, colore));
     righe.forEach((r, i) => {
       const Y = y + h + 8 + i * 14;
@@ -177,17 +187,29 @@ Object.assign(Schermate.prototype, {
     const alto = u.piedi[1] - u.testa[1] + 4, scala = Math.max(1, Math.min(3, Math.floor((a - piedi) / alto), Math.floor(l / 40))), figura = ASPETTO.gear[per] && Vestiti.prova(this.textures, per, equip, gear);
     c.pezzi.add(this.add.image(x + Math.floor(l / 2), y + a - piedi, figura || u.foglio, figura ? undefined : 0).setOrigin(u.piedi[0] / u.largo, u.piedi[1] / u.alto).setScale(scala));
   },
-  // Ciò che indossa e ciò che migliora si comprano subito. Per il resto il primo tocco fa solo la domanda, sullo stesso pulsante, e il secondo compra
-  compraPezzo(id) {
-    const pr = this.partita.progressi, { per, slot } = D.gear[id];
-    if (R.prossimoLivello(pr, id)?.prezzo <= pr.oro && this.daConfermare !== id && pr.equip[per][slot] !== id && this.confrontoPezzo(id).esito !== 'meglio') {
-      Object.assign(this, { pezzo: id, daConfermare: id });
+  // Ciò che indossa e ciò che migliora si comprano subito. Per il resto il primo tocco fa solo la domanda, sullo stesso pulsante, e il secondo compra.
+  // tutti: tutti i livelli che si possono pagare. Conta com'è il pezzo all'ultimo di quelli, e la domanda per uno non vale per l'altro
+  compraPezzo(id, tutti = false) {
+    const pr = this.partita.progressi, max = tutti && this.finoMaxPezzo(id);
+    if (tutti && !max) return Effetti.fai('no');
+    if (R.prossimoLivello(pr, id)?.prezzo <= pr.oro && !(this.daConfermare === id && this.tuttiInsieme === tutti) && this.chiede(id, max?.livello)) {
+      Object.assign(this, { pezzo: id, daConfermare: id, tuttiInsieme: tutti });
       Effetti.fai('no', { storto: 0 });
-      return this.rifai();
+      this.rifai();
+      return this.cursoreSu(tutti ? 'massimo' : 'sblocca');
     }
     this.daConfermare = null;
-    if (!R.compra(pr, id)) return Effetti.fai('no');
+    if (!(tutti ? R.compraMax(pr, id) : R.compra(pr, id))) return Effetti.fai('no');
     Effetti.fai('compra'); this.partita.salva(); this.rifai();
+  },
+  // Quel pezzo, a quel livello, chiede conferma prima di spendere?
+  chiede(id, livello) { const { per, slot } = D.gear[id]; return this.partita.progressi.equip[per][slot] !== id && this.confrontoPezzo(id, livello).esito !== 'meglio'; },
+  // Come finoMax di scheda.js, ma passa da compraPezzo, che può fare la domanda
+  finoMaxPezzo(id) { const fino = R.finoGear(this.partita.progressi, id); return fino?.quanti > 1 ? { ...fino, azione: () => this.compraPezzo(id, true) } : null; },
+  // La domanda allarga il pulsante: il cursore del controller, se era lì, lo segue invece di finire su quello accanto
+  cursoreSu(tasto) {
+    const t = Controller.fuoco?.foglio === 'cornice' && this.cornice.tocchi.find(t => t.tasto === tasto);
+    if (t) Object.assign(Controller.fuoco, { x: t.x, y: t.y });
   },
   indossaPezzo(id) {
     const pr = this.partita.progressi, { per, slot } = D.gear[id];

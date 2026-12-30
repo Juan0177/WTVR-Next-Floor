@@ -51,6 +51,7 @@ Si cammina con la croce sullo schermo, toccando il punto in cui si vuole andare,
 
 - Negozio: la casa rossa, parlando con il mercante (`negozio.js`). Una tab per ogni personaggio nel party; il quadretto dorato su una tab dice che c'è qualcosa che si può comprare subito. Armi e armature sono separate, in caselle tutte uguali: disegno, nome, livello e prezzo, d'oro se bastano i soldi; la cornice verde attorno al disegno dice che il pezzo è indossato. Toccare una casella la sceglie e basta: il riquadro fermo, di lato o in basso, mostra il personaggio che la prova, che cosa cambia rispetto a ciò che indossa, e i pulsanti per comprarla (Spazio) e indossarla (R, o X sul controller). Entrando o cambiando tab è scelto ciò che si indossa se si può potenziare, poi un pezzo che migliora, se no l'arma addosso (`daScegliere`); un tocco compra solo ciò che si indossa o che migliora senza togliere niente; per il resto (`esito` di `confrontoPezzo`) il pulsante chiede un secondo tocco, e scegliere altro annulla. Freccia su e giù cambiano pezzo. In fondo, i pezzi unici non ancora trovati delle zone aperte sono sagome grigie con "???", come il sesto della gilda: si legge solo quale boss può lasciarli. I disegni vengono dagli strati di `gear` (`Vestiti.vetrina` e `Vestiti.prova`): un pezzo nuovo non vuole altro. Un pezzo che rinforza una ulti ha in un angolo del disegno l'icona di quella, la stessa della scheda, spenta se chi lo porta ne ha scelta un'altra; due anelli vogliono dire ulti in coppia. Il riquadro dice per quale ulti è, che cosa le fa, se adesso è spento e che cosa si perde togliendosi quello di prima. Le frasi sono in `gearUlti` di `TESTI`, e le compongono solo `effettoUlti` e `ultiNonPortata` in `schermate.js`. Misure in `negozio`, dentro `aspetto.js`.
 - Skill tree: il grande albero. Una tab per ogni personaggio nel party e una per le skill combinate di John e Jane; il quadretto viola su una tab dice che c'è un nodo da sbloccare. Si ingrandisce fino a tre volte con la rotella, due dita, i pulsanti + e - in alto, gli stessi tasti o i grilletti del controller, e poi si sposta trascinando o con la levetta destra. Spazio (o Invio) sblocca il nodo scelto. In basso ci sono tre pulsanti: Maxa prende tutto ciò che l'essenza permette nella tab aperta, anello per anello dal centro (`sbloccaRamo` nelle regole), Rimborsa restituisce solo quella tab, Rimborsa tutto l'albero intero. Icone e misure in `albero`, dentro `aspetto.js`.
+- Più livelli insieme: nel negozio, nella scheda di un personaggio e in fondo alla carta di ogni skill c'è un pulsante Max, che dice a che livello si arriva e quanto costa in tutto. Compare solo se si possono prendere almeno due livelli. X, o il tasto della legenda sul controller, preme quello del pezzo scelto o del personaggio (`prendiMax`). Nel negozio conta com'è il pezzo al livello di arrivo: se non migliora chiede conferma, e la domanda per un livello non vale per il Max. Nelle regole `finoGear`, `finoEroe` e `finoSkill` dicono fin dove si arriva, `compraMax`, `alzaEroeMax` e `alzaSkillMax` lo comprano: ripetono l'acquisto di un livello finché si può, quindi sconti e blocchi sono gli stessi. Il pulsante è `bottoneLivelli` in `schermate.js`, le misure in `livelli` dentro `aspetto.js`.
 - Ogni menù che elenca i personaggi ha una tab per ognuno: negozio, skill tree, casa della strega, fabbro, scheda dei personaggi e camerino. Sono sempre le stesse (`paginaTab` e `disegnaTab` in `schermate.js`): un menù nuovo passa da lì. Fa eccezione la squadra, dove si confrontano tutti insieme. Q ed E, o le frecce di lato della tastiera, passano alla tab prima e a quella dopo. Quando i personaggi sono troppi per starci tutti, ai lati compaiono due frecce da toccare; il quadretto su una freccia dice che da quella parte c'è una tab che ce l'ha.
 - Scheda dei personaggi e salvataggi: armadio o specchio, e diario, nella casa blu, oppure il pulsante Menu.
 - Torre: basta salire sulla soglia. Quando i compagni sono più di due, qui si sceglie chi viene. Chi viene sconfitto si risveglia nella casa blu.
@@ -260,6 +261,12 @@ Una pagina sola (`squadra.js`) per la squadra della storia, per quella della gil
 - Le combinazioni le trova `R.combinazioni`: ulti in coppia, sinergie e reazioni da sole, quelle tra mosse da `combinazioni` in `DATI`. Una nuova tra mosse vuole la sua voce lì e nome e testo in `grafica.combinazioni`, dentro `testi.js`. Un ruolo nuovo vuole i suoi in `squadra.ruoli`.
 - `node --test prove/squadra.js` apre ogni parte per ogni squadra, in sette misure e due lingue: un nome troppo lungo per la sua casella la fa fallire.
 
+### Le squadre salvate
+
+La quarta parte della pagina (`salvate.js`). Si tengono pronte fino a 6 squadre per elenco (`squadreSalvate` in `DATI`), con elenchi separati per la storia, la gilda e la Stampede. Una squadra salvata tiene chi c'è e con quali ulti; il gear no, perché è addosso alle persone. Ogni casella ha il suo pulsante, quindi una squadra va in campo con un tocco solo; toccando il resto si leggono le ulti di ognuno, e da lì si cambia nome, si sovrascrive e si elimina, con un secondo tocco di conferma. Quella uguale alla squadra di adesso è segnata "In campo".
+
+Le regole (`squadraAdesso`, `salvaSquadra`, `mancaSalvata`, `richiamaSquadra`) mettono in campo una squadra intera o non cambiano niente, e dicono perché: qualcuno che non c'è, posti che non bastano, due con lo stesso ruolo, uno in tutte e due le squadre, una ulti bloccata. Stanno in `progressi.salvate`: una voce rovinata si butta senza perdere il resto. Prove: `prove/salvate.js`.
+
 ## La scelta del buff
 
 Dopo quasi ogni piano (`buff.js`). Ogni carta dice che cosa fa il buff, di che categoria è, chi aiuta nella squadra (gli altri ritratti sono spenti) e con quali buff già presi si combina. Sotto ci sono la vita recuperata da ognuno e il pulsante per rileggere i buff che si hanno, che poi riporta alla scelta.
@@ -280,6 +287,16 @@ Il Pozzo è di notte: `ambienti.pozzo` e `ambienti.pozzoFondo` in `aspetto.js` h
 La Casa sta in `casa.js`: le pagine dei due lati, delle porte, di ciò che si dimentica, delle armi e di chi si riporta a casa, e la targa del Bivio in alto. Gli sfondi `casa1`, `casa2` e `casa3` sono gli stessi con una parte delle finestre spente: quale si vede lo decide `arreda` in `partita.js`. Chi si riporta a casa ricompare al villaggio con `torna` in `mappe.js`, e chi lo aspettava ha frasi nuove in `dopo`, in `testi.js`. Lì le ombre non hanno niente di strano: è la copia di un villaggio perfetto.
 
 Nel Tribunale le ombre vanno verso le finestre, non dalla parte opposta: è un indizio della trama, disegnato negli sfondi, e non va corretto. Lo stesso vale per lo schienale con la targhetta vuota. Due effetti cadono sui bersagli come `cipria`: `dito` e `sigillo`, da usare come `segno` in `mosse`.
+
+## La fine della run
+
+Torre, Sotterranei e ombre hanno la stessa pagina (`fine.js`): com'è andata, il colpo più forte di tutta la run, i danni di ognuno, i buff presi e che cosa si riporta a casa. Colpo, danni e livelli li tiene `R.conta` in `stato.primato`, che resta nel salvataggio e, se è rovinato, si butta senza perdere la run. «Ripeti» (R, o il pulsante dell'ulti) ricomincia la stessa cosa dalla porta di sempre: dal guardiano, se lo si è superato, altrimenti dal piano 1. Non c'è se il villaggio ha novità, dopo una prima vittoria o se in Casa c'è qualcuno da riportare. Saggio, sfida, lezioni e Stampede hanno la loro pagina. Misure in `ASPETTO.fine`, testi in `grafica.fine`, prove in `prove/fine.js`.
+
+## Il bestiario
+
+Dal Menu del villaggio, o dal menu di pausa di uno scontro, si apre l'elenco di tutti i nemici (`bestiario.js`): una tab per ogni zona aperta e una per gli animali che stanno ovunque. Chi non si è mai incontrato è una sagoma grigia. Di chi si è incontrato si leggono nome, tipo e zona; dopo averlo battuto una volta anche vita, attacco, velocità, difesa, resistenze, particolarità e tutte le mosse, divise per fase o barra di vita. I numeri sono quelli della prima volta: nelle zone già finite i nemici seguono la squadra.
+
+Contano torre, Sotterranei, cimitero, prova della strega e Stampede; lezioni, saggio e sfida no. Chi viene evocato si incontra, ma batterlo non conta. Il conto sta in `progressi.bestiario` e nella run: `volte` per ogni tipo, `almeno` per chi si è battuto prima che il bestiario ci fosse. Numeri e parole vengono da `DATI` e dai testi dello scontro, quindi un nemico nuovo ci entra da solo; se ha una regola che non sta nella legenda serve una riga in `grafica.bestiario.particolari`. Prove: `prove/bestiario.js`.
 
 ## Musica ed effetti
 
@@ -330,9 +347,12 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `pannello.js` | Interfaccia dello scontro: le zone che si toccano e l'ordine in cui si disegna |
 | `scontro/` | I suoi pezzi, aggiunti a `Pannello`: `posti`, `turni`, `testata`, `etichette`, `squadra`, `comandi`, `insieme` (le targhe delle ulti di due compagni), `intenzioni`, `targhe`; `totale` è il danno in alto a destra |
 | `resoconto.js` | Il riepilogo a fine scontro |
+| `fine.js` | La fine della run e «Ripeti» |
+| `bestiario.js` | Il bestiario |
 | `schermate.js` | Pulsanti del titolo, menu, negozio, skill tree, buff e le altre pagine |
 | `scheda.js` | La scheda di un personaggio: statistiche e gear, abilità, ulti |
 | `squadra.js` | La squadra: membri, combinazioni e ulti di tutti |
+| `salvate.js` | Le squadre salvate |
 | `brani.js` | Le note di ogni brano, gli strumenti e dove va ogni brano |
 | `effetti.js` | Percussioni ed effetti sonori, e quale suona a ogni evento |
 | `sintesi.js` | Dalle note al suono, senza toccare la pagina |

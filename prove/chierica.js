@@ -414,10 +414,10 @@ test('run in corso: quella della versione 1 riprende in due, anche dopo l\'arriv
   for (const n of vecchio.run.nemici) delete n.calore;
   for (const e of vecchio.run.eroi) for (const k of ['scudo', 'benedetto', 'curaLuce', 'scudoMassimo']) delete e[k];
   const letto = R.leggiSalvataggio(JSON.stringify(vecchio));
-  assert.deepEqual(letto.run, s);
+  assert.deepEqual(letto.run, { ...s, bestiario: letto.run.bestiario });   // il bestiario lo controlla bestiario.js
   assert.ok(R.accogli(letto.progressi, 'chierica'));
   const dopo = R.leggiSalvataggio(R.scriviSalvataggio(letto.progressi, {}, letto.run));
-  assert.deepEqual(dopo.run, s);
+  assert.deepEqual(dopo.run, letto.run);
   assert.equal(R.iniziaRun(dopo.progressi, 1).eroi.length, 3);
   const rovinato = JSON.parse(JSON.stringify(vecchio)); rovinato.run.eroi = 5;
   assert.equal(R.leggiSalvataggio(JSON.stringify(rovinato)).run, null, 'una run rovinata non porta via i progressi');
