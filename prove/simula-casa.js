@@ -1,5 +1,6 @@
 // Bilanciamento di Casa, la zona 10: node prove/simula-casa.js [run per riga, predefinito 400] [giocatori] [casi] [scelte] [squadre]
 // Giocatori: medio fa a caso metà delle mosse e dei lati, e sbaglia spesso la barra; bravo sbaglia una mossa su cinque e sceglie il lato che fa meno male adesso; perfetto guarda anche i round dopo e sbaglia poco.
+// ignora: come bravo, ma non conosce la regola della Padrona: guarda la mossa scritta su un lato, non quanto è cresciuta né che cosa succede a riprenderlo o a lasciarlo troppo indietro.
 // Casi: tutto ha comprato tutto quello che c'è fino al Pozzo, metà è molto più indietro. In Casa devono venire uguali: conta solo come si gioca.
 // Scelte, cioè che cosa si dimentica dopo i piani 3, 5 e 8: acaso, oppure tre lettere tra C (un compagno), U (le ulti), B (i buff), R (il riposo).
 // Squadre: chi resta fuori dei cinque compagni: elio, livia, brando, bruno, clara.
@@ -9,8 +10,8 @@ const { DATI, creaRegole } = require('./carica')({ animali: true });
 // Per tarare senza toccare i dati: MOLT='{"padrona":[1.5,1.2]}' moltiplica vita e attacco di quei nemici
 for (const [id, [vita, attacco]] of Object.entries(JSON.parse(process.env.MOLT || '{}'))) { DATI.nemici[id].vita *= vita; DATI.nemici[id].attacco *= attacco; }
 const R = creaRegole(DATI), D = R.dati, r = Math.random, scegli = l => l[Math.floor(r() * l.length)], Z = DATI.regioni.casa, somma = (l, f) => l.reduce((t, x) => t + f(x), 0);
-const MIRA = { medio: 196, bravo: 80, perfetto: 53 }, FUORI = { elio: 'assassino', livia: 'gladiatrice', brando: 'fuochista', bruno: 'pietra', clara: 'chierica' };
-const CASO = { medio: 0.5, bravo: 0.2, perfetto: 0 };   // quante mosse sono a caso
+const MIRA = { medio: 196, bravo: 80, ignora: 80, perfetto: 53 }, FUORI = { elio: 'assassino', livia: 'gladiatrice', brando: 'fuochista', bruno: 'pietra', clara: 'chierica' };
+const CASO = { medio: 0.5, bravo: 0.2, ignora: 0.2, perfetto: 0 };   // quante mosse sono a caso
 const COSE = { C: 'compagno', U: 'ulti', B: 'buff', R: 'riposo' };
 
 function progressi(caso, fuori) {
@@ -32,7 +33,7 @@ function difendi(b, sbaglio) {
   }
   return R.esitoParata(b, Math.max(0, giusto + gauss() * sbaglio));
 }
-const passa = { medio: 0.65, bravo: 0.3, perfetto: 0.15 };   // quanto di un colpo da fermare a mano arriva in media
+const passa = { medio: 0.65, bravo: 0.3, ignora: 0.3, perfetto: 0.15 };   // quanto di un colpo da fermare a mano arriva in media
 // Quanto pesa una mossa con quella crescita, in parti della vita media di uno della squadra
 function peso(s, n, id, cresciuto, chi) {
   const a = D.azioniNemici[id], eroi = R.vivi(s.eroi), vita = somma(eroi, e => e.pvMax) / eroi.length, piu = R.piuLato(s, cresciuto);
@@ -57,10 +58,17 @@ function avanti(s, pesi, giri, chi, quanti) {
     return costo + 0.8 * avanti(s, lato ? [Math.min(4, pesi[0] + 1), 0] : [0, Math.min(4, pesi[1] + 1)], giri + 1, chi, quanti - 1);
   }));
 }
+const REGOLA = { riprende: 2, lascia: 1 };   // quanto preferisce il lato appena lasciato indietro, e quanto evita di lasciarne uno fino a farlo pretendere
 function lato(s, chi) {
   if (r() < CASO[chi]) return scegli([0, 1]);
+  if (chi === 'ignora') s = { ...s, bivio: { ...s.bivio, peso: [0, 0] } };
   const costi = [0, 1].map(l => {
     let costo = adesso(s, l, chi);
+    const capo = chi !== 'ignora' && R.vivi(s.nemici).find(n => D.nemici[n.tipo].regola?.id === 'lati');
+    if (capo) {
+      if (s.bivio.peso[l]) costo -= REGOLA.riprende;
+      if (s.bivio.peso[1 - l] + 1 >= D.nemici[capo.tipo].regola.pretende) costo += REGOLA.lascia;
+    }
     if (chi === 'perfetto') {
       const [a, b] = s.bivio.peso;
       costo += 0.8 * avanti(s, l ? [Math.min(4, a + 1), 0] : [0, Math.min(4, b + 1)], 1, chi, 3);
@@ -79,8 +87,9 @@ function lascia(s, scelta, chi) {
   const utili = ['fuochista', 'assassino', 'gladiatrice', 'chierica', 'pietra'].filter(id => via.includes(id));
   if (!R.dimentica(s, cosa, chi === 'medio' ? scegli(via) : process.env.VIA || utili[0])) throw new Error('non si dimentica ' + cosa);
 }
-function gioca({ giocatore: chi, caso, scelta, fuori }, t) {
-  const s = R.iniziaRun(progressi(caso, fuori), Math.floor(r() * 1e9), false, 'casa'), caso2 = CASO[chi], vita = () => somma(s.eroi, e => Math.max(0, e.pv) / e.pvMax) / s.eroi.length;
+function gioca({ giocatore: chi, caso, scelta, fuori }, t, s = null) {   // s: una partita già cominciata, da cui riprendere
+  s ??= R.iniziaRun(progressi(caso, fuori), Math.floor(r() * 1e9), false, 'casa');
+  const caso2 = CASO[chi], vita = () => somma(s.eroi, e => Math.max(0, e.pv) / e.pvMax) / s.eroi.length;
   let piano = 0, prima = 0, round = 0;
   for (let i = 0; R.inCorso(s); i++) {
     if (i > 20000) throw new Error('run infinita');
@@ -117,4 +126,4 @@ else if (require.main === module) {
     console.log(`    round ${Object.entries(t.round).map(([k, [a, b]]) => `${k}:${(a / b).toFixed(1)}`).join(' ')}; cade ${Object.entries(t.cade).map(([k, n]) => `${k}:${n}`).join(' ')}; barra ${Object.entries(t.barra).map(([k, n]) => `${k} ${Math.round(n / tocchi * 100)}%`).join(' ')}`);
   }));
 }
-module.exports = { progressi, gioca, lato, difendi, nuovo };
+module.exports = { R, progressi, gioca, lato, difendi, nuovo };
