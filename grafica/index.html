@@ -8,14 +8,99 @@
   html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0e16; }
   #gioco { position: fixed; inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
   canvas { position: absolute; image-rendering: pixelated; touch-action: none; }
+  /* La barra di caricamento, con i colori di ASPETTO.colori (che a questo punto non è ancora arrivato). Avanza a scatti di una tacca: larga 60 tacche */
+  #carica { --t: 4px; position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #0d0e16; touch-action: manipulation; }
+  #carica div { width: calc(60 * var(--t)); height: calc(4 * var(--t)); border: var(--t) solid #4b5273; background: #1d2032; }
+  #carica i { display: block; width: 0; height: 100%; background: #ffe08a; }
+  #carica svg { visibility: hidden; width: calc(13 * var(--t)); height: calc(13 * var(--t)); margin-top: calc(6 * var(--t)); fill: #f4f1e6; }
+  #carica.guasto { cursor: pointer; }
+  #carica.guasto i { background: #ff8468; }
+  #carica.guasto svg { visibility: visible; }
+  @media (min-width: 900px) and (min-height: 600px) { #carica { --t: 8px; } }
   #campo { position: fixed; box-sizing: border-box; margin: 0; padding: 0 6px; border: 2px solid #ffe08a; border-radius: 0; outline: 0; background: #171926; color: #f4f1e6; font-family: Pixel, sans-serif; }
 </style>
 </head>
 <body>
 <div id="gioco"></div>
+<div id="carica" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div><i></i></div>
+  <svg viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 1h4v2h-4zM2 2h2v2h-2zM1 4h2v5h-2zM2 9h2v2h-2zM4 10h5v2h-5zM9 9h2v2h-2zM10 7h2v2h-2zM8 2h1v2h-1zM12 0v6h-6v-1h1v-1h1v-1h1v-1h1v-1h1v-1z"/></svg></div>
+<script data-file="">
+/* CARICAMENTO: la barra che si vede finché non c'è il titolo. Sta qui, prima di ogni altro script, così compare subito.
+   Ogni script vale quanto pesa compresso, e conta appena è arrivato: lo dice il browser, anche se arrivano in un altro ordine. Dove non lo dice (aperto con un
+   doppio clic, o con tutto in un file solo) conta quando la pagina passa allo script dopo. I disegni, che sono più di metà, contano un pezzo alla volta.
+   Poi avvio.js segna i disegni aperti e chiama fine() quando il titolo è sullo schermo. */
+const Caricamento = (() => {
+  // KB compressi di ogni script; lungo: quanto è lungo quello dei disegni prima di essere compresso. Li controlla prove/avvio.js
+  const PESI = { 'generati/immagini.js': 1720, 'lib/phaser.min.js': 404, 'generati/regole.js': 227, 'testi.js': 64 }, ALTRO = 6, SCRIPT = 2790, lungo = 2440;
+  const APERTI = 100, TUTTO = SCRIPT + APERTI, ATTESA = 60000;          // APERTI: quanto vale aprire i disegni. ATTESA: millisecondi senza che arrivi niente
+  const posto = document.getElementById('carica'), piena = posto.querySelector('i');
+  let fatti = 0, ultimo = null, rotto = false, orologio;
+  const segna = guasto => { posto.classList.toggle('guasto', guasto); if (guasto) posto.setAttribute('aria-label', 'Reload / Ricarica'); else posto.removeAttribute('aria-label'); };
+  function avanti(peso) {
+    if (rotto) return;                                // resta ferma dove si è rotta
+    fatti = Math.min(TUTTO, fatti + peso);
+    piena.style.width = `calc(${Math.floor(fatti / TUTTO * 60)} * var(--t))`;
+    posto.setAttribute('aria-valuenow', Math.floor(fatti / TUTTO * 100));
+    segna(false);
+    clearTimeout(orologio);
+    orologio = setTimeout(segna, ATTESA, true);       // la rete si è fermata: si può riprovare, ma se riparte la barra continua
+  }
+  const guasto = () => { rotto = true; segna(true); };
+  const pesa = nome => PESI[nome] ?? ALTRO, contati = new Set(), arrivato = nome => {
+    if (!nome || contati.has(nome)) return;
+    contati.add(nome);
+    avanti(pesa(nome));
+  };
+  const arrivi = [
+    new MutationObserver(giunte => {
+      for (const { addedNodes } of giunte) for (const s of addedNodes) if (s.tagName === 'SCRIPT') { arrivato(ultimo); ultimo = s.dataset.file ?? s.getAttribute('src'); }
+    }),
+    new PerformanceObserver(elenco => { for (const { name, initiatorType } of elenco.getEntries()) if (initiatorType === 'script') arrivato(name.replace(new URL('.', location).href, '')); }),
+  ];
+  // Lo script dei disegni, scaricato un pezzo alla volta per vedere quanto manca. Senza server non si può: lo carica la pagina, come gli altri
+  let disegni = null;
+  async function scarica(file) {
+    const r = await fetch(file), pezzi = [], pagina = r.body.getReader();
+    if (!r.ok) throw new Error(`${file}: ${r.status}`);
+    contati.add(file);
+    let resta = pesa(file);
+    for (let p; !(p = await pagina.read()).done;) {
+      const peso = Math.min(resta, pesa(file) * p.value.length / 1024 / lungo);
+      pezzi.push(p.value); resta -= peso; avanti(peso);
+    }
+    avanti(resta);
+    document.head.append(Object.assign(document.createElement('script'), { textContent: await new Blob(pezzi).text() }));
+  }
+  const errore = e => { if (e.target.tagName === 'SCRIPT' || e.error) guasto(); };      // un file che non arriva, o uno script che si ferma
+  const riprova = () => { if (!posto.classList.contains('guasto')) return; stop(); location.reload(); };      // stop: le richieste rimaste appese terrebbero occupata la rete
+  arrivi[0].observe(document.body, { childList: true });
+  arrivi[1].observe({ type: 'resource', buffered: true });
+  addEventListener('error', errore, true);
+  posto.addEventListener('click', riprova);
+  addEventListener('keydown', riprova);
+  avanti(0);
+  return {
+    guasto,
+    disegni(file) {
+      if (/^http/.test(location.protocol)) (disegni = scarica(file)).catch(guasto);
+      else document.write(`<script src="${file}"><\/script>`);
+    },
+    arrivati: () => disegni,                          // da aspettare prima di usare IMMAGINI, CARATTERE e PASSI
+    aperto: quanti => avanti(APERTI / quanti),        // aperto uno dei disegni
+    fine() {
+      if (rotto) return;
+      clearTimeout(orologio);
+      for (const a of arrivi) a.disconnect();
+      removeEventListener('error', errore, true);
+      removeEventListener('keydown', riprova);
+      posto.remove();
+    },
+  };
+})();
+</script>
+<script>Caricamento.disegni('generati/immagini.js')</script>
 <script src="lib/phaser.min.js"></script>
 <script src="generati/regole.js"></script>
-<script src="generati/immagini.js"></script>
 <script src="testi.js"></script>
 <script src="testi-scuola.js"></script>
 <script src="testi-consigli.js"></script>

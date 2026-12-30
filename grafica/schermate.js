@@ -305,6 +305,7 @@ class Schermate extends Phaser.Scene {
     this.zoom = 1;
     this.vista = null;
     this.slotAperto = null;                   // nella scheda di un personaggio: di quale pezzo si vede cos'altro può mettersi
+    this.pezzo = this.daConfermare = null;    // nel negozio: quale pezzo si legge, e quale aspetta il secondo tocco per essere comprato
     this.parte = this.ultiVista = null;       // sempre lì: quale parte è aperta, e di quale ulti si legge
     this.chiVisto = this.comboVista = this.daScambiare = null;   // nella pagina della squadra: di chi e di quale combinazione si legge, e chi sta per prendere il posto di un altro
     this.scorre = 0;
@@ -488,7 +489,7 @@ class Schermate extends Phaser.Scene {
     this.pagina(t('titolo'), () => {
       f.paragrafo(t(Controller.collegato ? 'pronto' : 'nessuno'), Controller.collegato ? ASPETTO.colori.bene : ASPETTO.colori.oro);
       f.paragrafo(t('testo'));
-      f.colonne(Tasti.AZIONI.map(azione => () => f.carta({ titolo: t('azioni.' + azione), scelta: azione === attesa, stato: azione === attesa ? t('premi') : Controller.nome(azione),
+      f.colonne(Tasti.AZIONI.map(azione => () => f.carta({ titolo: t('azioni.' + azione), scelta: azione === attesa, stato: azione === attesa ? t('premi') : Controller.nomeTasto(Tasti.tutti[azione]),   // non Controller.nome: con mouse e tastiera cercherebbe i tasti della tastiera, e qui si legge del controller
         azione: () => { Controller.ascolta = azione === attesa ? null : { azione, finoA: performance.now() + ASPETTO.controller.attesa }; this.rifai(); } })), 190);
       f.fila([{ testo: t('ripristina'), spento: !Tasti.cambiati, azione: () => { Tasti.ripristina(); this.rifai(); } }]);
     }, 'menu');

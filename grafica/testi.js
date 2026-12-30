@@ -20,7 +20,7 @@ TESTI.en.grafica = {
             ultiSezione: 'Ultimate', scegliUlti: 'Pick the one for the next run. Switching is free.', ultiSua: 'Chosen', rinforzata: 'Gear that boosts it: {pezzi}.', pezzoAddosso: '{pezzo} (equipped)', ultiChiusa: '{ulti}: finish {regione} to unlock this ultimate.',
             inDueSezione: 'Paired ultimates', inDueTesto: 'With both on the field and both ultimates charged, they can go together. Each pays the cost of their own.', inDueCon: 'With {chi}', inDueChiusa: '{ulti}, with {chi}: finish {regione} to unlock it.' },
   // Il negozio
-  bottega: { arma: 'Weapons', armatura: 'Armor', livello: 'Lv. {livello}/{massimo}', massimo: 'Max', sale: 'Level {livello} → {nuovo}', nuovo: 'New', sconto: 'Discount: {percento}%', conLivello: 'With level {livello}:', alPosto: 'Instead of: {pezzo}', indossa: 'Equip',
+  bottega: { arma: 'Weapons', armatura: 'Armor', livello: 'Lv. {livello}/{massimo}', massimo: 'Max', sale: 'Level {livello} → {nuovo}', nuovo: 'New', sconto: 'Discount: {percento}%', conLivello: 'With level {livello}:', alPosto: 'Instead of: {pezzo}', indossa: 'Equip', peggiore: 'It\'s worse: spend {prezzo} gold?', incerto: 'Not a sure gain: {prezzo} gold?',
              unici: 'Unique boss pieces', nonTrovato: 'Not found yet', uniciDa: 'Not for sale. It can drop from: {capo} ({regione}).', uniciTutti: 'You have found them all.' },
   // La pagina della squadra. ruoli: una parola accanto al nome, e una riga nel riquadro
   squadra: { titolo: 'Party', due: 'Two teams', viene: 'In the party', casa: 'At home', sede: 'At the guild hall', libero: 'Free spot', porta: 'Bring {chi}', lascia: 'Leave {chi} home', lasciaSede: 'Leave {chi} at the hall', alPosto: 'Replace {chi}', stessoRuolo: 'Same role: {chi} takes the place of {altro}.', scambia: 'Swap', gioca: 'Play as {chi}', entra: 'Enter as {chi}',
@@ -102,6 +102,7 @@ TESTI.en.grafica = {
   // Le icone degli stati: nome e spiegazione corta, solo quello che serve durante uno scontro
   legenda: {
     nome: 'Legend',
+    senzaPosto: 'No room for the legend here. Tap a character or an enemy to read about them.',
     nemici: {
       marchiato: ['Marked', 'Lunge deals x{moltMarchiato}. {fuoco} needs it.'],
       sbilanciato: ['Staggered', 'no defense, {lei} hits for x{moltSbilanciato}.'],
@@ -558,7 +559,7 @@ TESTI.it.grafica = {
             cambia: 'Cambia (altri: {altri})', chiudi: 'Chiudi', scegli: '{slot}: scegli cosa indossare.', base: 'Attacco base, punti +{guadagno}', skill: 'Abilità, punti −{costo}', ulti: 'Ulti, {energia} energia', insieme: 'Ulti insieme, {energia} energia', tratto: 'Tratto nascosto',
             ultiSezione: 'Ulti', scegliUlti: 'Scegli quella per la prossima run. Cambiarla non costa niente.', ultiSua: 'Scelta', rinforzata: 'Gear che la rinforza: {pezzi}.', pezzoAddosso: '{pezzo} (addosso)', ultiChiusa: '{ulti}: finisci {regione} per sbloccare questa ulti.',
             inDueSezione: 'Ulti in coppia', inDueTesto: 'Con tutti e due in campo e tutte e due le ulti cariche, possono partire insieme. Ognuno paga il costo della sua.', inDueCon: 'Con {chi}', inDueChiusa: '{ulti}, con {chi}: finisci {regione} per sbloccarla.' },
-  bottega: { arma: 'Armi', armatura: 'Armature', livello: 'Liv. {livello}/{massimo}', massimo: 'Max', sale: 'Livello {livello} → {nuovo}', nuovo: 'Nuovo', sconto: 'Sconto: {percento}%', conLivello: 'Con il livello {livello}:', alPosto: 'Al posto di: {pezzo}', indossa: 'Indossa',
+  bottega: { arma: 'Armi', armatura: 'Armature', livello: 'Liv. {livello}/{massimo}', massimo: 'Max', sale: 'Livello {livello} → {nuovo}', nuovo: 'Nuovo', sconto: 'Sconto: {percento}%', conLivello: 'Con il livello {livello}:', alPosto: 'Al posto di: {pezzo}', indossa: 'Indossa', peggiore: 'Peggiore: spendi {prezzo} oro?', incerto: 'Vantaggio incerto: {prezzo} oro?',
              unici: 'Pezzi unici dei boss', nonTrovato: 'Non trovato', uniciDa: 'Non è in vendita. Può lasciarlo: {capo} ({regione}).', uniciTutti: 'Li hai trovati tutti.' },
   squadra: { titolo: 'Squadra', due: 'Due squadre', viene: 'In squadra', casa: 'A casa', sede: 'Nella sede', libero: 'Posto libero', porta: 'Porta {chi}', lascia: 'Lascia a casa {chi}', lasciaSede: 'Lascia nella sede {chi}', alPosto: 'Al posto di {chi}', stessoRuolo: 'Stesso ruolo: {chi} prende il posto di {altro}.', scambia: 'Scambia', gioca: 'Gioca con {chi}', entra: 'Entra come {chi}',
              sempre: 'Sempre in squadra.', tuttaGilda: 'Qui vengono tutti e sei.', piena: 'La squadra è piena. Chi resta a casa?', conChi: 'Con chi lo scambi?', conCombina: 'Si combina con', altre: '+{numero} altre', attive: 'Combinazioni attive: {numero}', senza: { healer: 'senza healer', tank: 'senza tank', healertank: 'senza healer e tank' },
@@ -635,6 +636,7 @@ TESTI.it.grafica = {
   // Le icone degli stati: nome e spiegazione corta, solo quello che serve durante uno scontro
   legenda: {
     nome: 'Legenda',
+    senzaPosto: 'Qui la legenda non ci sta. Tocca un personaggio o un nemico per leggere di lui.',
     nemici: {
       marchiato: ['Marchiato', 'per Affondo e {fuoco}.'],
       sbilanciato: ['Sbilanciato', 'niente difesa, {lei} gli fa x{moltSbilanciato}.'],

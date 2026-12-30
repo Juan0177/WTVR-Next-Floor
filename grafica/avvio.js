@@ -1,13 +1,20 @@
 /* AVVIO: carica carattere e immagini, crea il gioco e lo adatta alla finestra. */
 (async () => {
+  await Caricamento.arrivati();
   const carattere = new FontFace('Pixel', `url(${CARATTERE})`);
   document.fonts.add(await carattere.load());
-  const pronte = await Promise.all(Object.entries(IMMAGINI).map(async ([nome, dati]) => {
+  // Una voce di IMMAGINI è un disegno intero, oppure [quello che sta sotto, ciò che cambia]: come nascono è in strumenti/genera.js
+  const nomi = Object.keys(IMMAGINI), aperte = new Map(await Promise.all(nomi.map(async nome => {
+    const voce = IMMAGINI[nome], dati = Array.isArray(voce) ? voce[1] : voce;
+    if (!dati) return [nome, null];           // uguale a quello sotto
     const i = new Image();
     i.src = dati;
     await i.decode();
+    Caricamento.aperto(nomi.length);
     return [nome, i];
-  }));
+  })));
+  const strati = nome => [...Array.isArray(IMMAGINI[nome]) ? strati(IMMAGINI[nome][0]) : [], aperte.get(nome)].filter(Boolean);
+  const pronte = nomi.map(nome => [nome, strati(nome)]);
 
   /* Lo spazio si conta in pixel veri dello schermo. Moltiplicare innerWidth per devicePixelRatio non basta: sui telefoni con
      rapporto 2,625 dà 1079 invece di 1080, e per un pixel il gioco restava a 2x. Dove si può, la misura la dà il browser. */
@@ -40,9 +47,9 @@
         }
         for (const e of [...Object.values(ASPETTO.effetti), ASPETTO.icone]) fogli[e.foglio] = e;
         for (const f of Object.values(ASPETTO.borgo.passi)) fogli[f] = ASPETTO.borgo.grandi[f] || { largo: 16, alto: 24 };
-        for (const [nome, i] of pronte) {
-          const f = fogli[nome];
-          if (Vestiti.suoi.has(nome)) Vestiti.immagini.set(nome, i);          // non serve da sola: si sovrappone al foglio di chi la porta
+        for (const [nome, pezzi] of pronte) {
+          const f = fogli[nome], i = pezzi.length > 1 && !Vestiti.suoi.has(nome) ? Vestiti.tela(...pezzi) : pezzi[0];
+          if (Vestiti.suoi.has(nome)) Vestiti.immagini.set(nome, pezzi);      // non serve da sola: si sovrappone al foglio di chi la porta
           else if (f) g.textures.addSpriteSheet(nome, Vestiti.fogli.has(nome) ? Vestiti.tela(i) : i, { frameWidth: f.largo, frameHeight: f.alto });
           else g.textures.addImage(nome, i);
         }
@@ -54,6 +61,9 @@
   gioco.scene.add('titolo', Titolo, true);
   gioco.scene.add('schermate', Schermate, true);          // sopra a tutto
   gioco.scene.add('cursore', Cursore, true);              // tranne il cursore del controller
+  // Il primo quadro disegnato con il gioco pronto: sotto alla barra c'è il titolo
+  const visto = () => { if (!gioco.scene.getScene('schermate').partita) return; gioco.events.off('postrender', visto); Caricamento.fine(); };
+  gioco.events.on('postrender', visto);
   Controller.avvia(gioco);
   // La musica segue ciò che si vede: nessuna schermata deve ricordarsi di cambiarla
   Suono.avvia();
@@ -81,4 +91,4 @@
   addEventListener('campochiuso', adatta);
   Scala.cambiata = adatta;
   window.gioco = gioco;                       // comodo per le prove dalla console
-})();
+})().catch(e => { Caricamento.guasto(); throw e; });

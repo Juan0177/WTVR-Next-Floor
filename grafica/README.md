@@ -8,6 +8,17 @@ Riempie lo schermo, in orizzontale e in verticale: il formato si sceglie dalla f
 
 Nelle Impostazioni e nel Menu si può fissare una scala più piccola (`scala.js`): Auto è la più grande che ci sta, le altre vanno solo per numeri interi e solo finché lo schermo resta pieno. Dove ne va bene una sola non c'è scelta. Nel borgo cambiano solo comandi e scritte, perché il mondo si ingrandisce di conseguenza; negli scontri rimpiccioliscono anche i personaggi e si vede più stanza. La scelta resta nel browser, fuori dal salvataggio. Le misure le controlla `prove/scala.js`.
 
+## L'avvio
+
+Finché non c'è il titolo si vede una barra. È scritta in `index.html` (stile, `#carica` e lo script `Caricamento`), prima di ogni altro script, così compare subito; i colori sono quelli di `colori` in `aspetto.js`, copiati perché a quel punto non è ancora arrivato.
+
+- Avanza davvero: ogni script conta quanto pesa compresso, appena arriva. I disegni (`generati/immagini.js`), che sono più di metà, contano un pezzo alla volta: dal sito li scarica `Caricamento.disegni`, e `avvio.js` li aspetta con `Caricamento.arrivati()`. Per questo `IMMAGINI`, `CARATTERE` e `PASSI` esistono solo da lì in poi, non mentre si caricano gli altri script. Con un doppio clic, o con tutto in un file solo, quello script si carica come gli altri.
+- I pesi sono in `PESI`, `ALTRO`, `SCRIPT` e `lungo`, in KB. Bastano vicini al vero: se si allontanano lo dice `prove/avvio.js`.
+- Se un file non arriva, o uno script si ferma, la barra diventa rossa e compare il segno per ricaricare: basta un tocco o un tasto. Lo stesso segno compare dopo un minuto senza che arrivi niente, ma se la rete riparte la barra continua.
+- Niente parole, perché i testi non sono ancora arrivati.
+
+`node --test prove/avvio.js` controlla la barra in una pagina vera (vuole Playwright, altrimenti quelle prove si saltano), che tutto resti sotto i 3000 KB compressi e che i disegni in `generati/` siano identici ai PNG di partenza.
+
 ## La schermata del titolo
 
 È la prima cosa che si vede. I pulsanti si scelgono con un tocco, con il mouse o con le frecce e Invio.
@@ -38,7 +49,7 @@ Attorno al paese c'è ciò che disegna `dintorni.js`, nello spazio che resta ai 
 
 Si cammina con la croce sullo schermo, toccando il punto in cui si vuole andare, o con le frecce della tastiera (WASD va bene lo stesso). A, Spazio o Invio parlano e usano le cose; Esc apre il menu. La croce e il pulsante A ci sono solo dove si gioca con le dita: da PC non si vedono. Dopo qualche passo di fila si corre. I compagni della squadra seguono il protagonista scelto; chi per questa run resta fuori aspetta vicino alla torre (`riserve` in `mappe.js`) e ci si può parlare.
 
-- Negozio: la casa rossa, parlando con il mercante (`negozio.js`). Una tab per ogni personaggio nel party; il quadretto dorato su una tab dice che c'è qualcosa che si può comprare subito. Armi e armature sono separate, in caselle tutte uguali: disegno, nome, livello e prezzo, d'oro se bastano i soldi; la cornice verde attorno al disegno dice che il pezzo è indossato. Toccare una casella la sceglie e basta: il riquadro fermo, di lato o in basso, mostra il personaggio che la prova, che cosa cambia rispetto a ciò che indossa, e i pulsanti per comprarla (Spazio) e indossarla (R, o X sul controller). Freccia su e giù cambiano pezzo. In fondo, i pezzi unici non ancora trovati delle zone aperte sono sagome grigie con "???", come il sesto della gilda: si legge solo quale boss può lasciarli. I disegni vengono dagli strati di `gear` (`Vestiti.vetrina` e `Vestiti.prova`): un pezzo nuovo non vuole altro. Un pezzo che rinforza una ulti ha in un angolo del disegno l'icona di quella, la stessa della scheda, spenta se chi lo porta ne ha scelta un'altra; due anelli vogliono dire ulti in coppia. Il riquadro dice per quale ulti è, che cosa le fa, se adesso è spento e che cosa si perde togliendosi quello di prima. Le frasi sono in `gearUlti` di `TESTI`, e le compongono solo `effettoUlti` e `ultiNonPortata` in `schermate.js`. Misure in `negozio`, dentro `aspetto.js`.
+- Negozio: la casa rossa, parlando con il mercante (`negozio.js`). Una tab per ogni personaggio nel party; il quadretto dorato su una tab dice che c'è qualcosa che si può comprare subito. Armi e armature sono separate, in caselle tutte uguali: disegno, nome, livello e prezzo, d'oro se bastano i soldi; la cornice verde attorno al disegno dice che il pezzo è indossato. Toccare una casella la sceglie e basta: il riquadro fermo, di lato o in basso, mostra il personaggio che la prova, che cosa cambia rispetto a ciò che indossa, e i pulsanti per comprarla (Spazio) e indossarla (R, o X sul controller). Entrando o cambiando tab è scelto ciò che si indossa se si può potenziare, poi un pezzo che migliora, se no l'arma addosso (`daScegliere`); un tocco compra solo ciò che si indossa o che migliora senza togliere niente; per il resto (`esito` di `confrontoPezzo`) il pulsante chiede un secondo tocco, e scegliere altro annulla. Freccia su e giù cambiano pezzo. In fondo, i pezzi unici non ancora trovati delle zone aperte sono sagome grigie con "???", come il sesto della gilda: si legge solo quale boss può lasciarli. I disegni vengono dagli strati di `gear` (`Vestiti.vetrina` e `Vestiti.prova`): un pezzo nuovo non vuole altro. Un pezzo che rinforza una ulti ha in un angolo del disegno l'icona di quella, la stessa della scheda, spenta se chi lo porta ne ha scelta un'altra; due anelli vogliono dire ulti in coppia. Il riquadro dice per quale ulti è, che cosa le fa, se adesso è spento e che cosa si perde togliendosi quello di prima. Le frasi sono in `gearUlti` di `TESTI`, e le compongono solo `effettoUlti` e `ultiNonPortata` in `schermate.js`. Misure in `negozio`, dentro `aspetto.js`.
 - Skill tree: il grande albero. Una tab per ogni personaggio nel party e una per le skill combinate di John e Jane; il quadretto viola su una tab dice che c'è un nodo da sbloccare. Si ingrandisce fino a tre volte con la rotella, due dita, i pulsanti + e - in alto, gli stessi tasti o i grilletti del controller, e poi si sposta trascinando o con la levetta destra. Spazio (o Invio) sblocca il nodo scelto. In basso ci sono tre pulsanti: Maxa prende tutto ciò che l'essenza permette nella tab aperta, anello per anello dal centro (`sbloccaRamo` nelle regole), Rimborsa restituisce solo quella tab, Rimborsa tutto l'albero intero. Icone e misure in `albero`, dentro `aspetto.js`.
 - Ogni menù che elenca i personaggi ha una tab per ognuno: negozio, skill tree, casa della strega, fabbro, scheda dei personaggi e camerino. Sono sempre le stesse (`paginaTab` e `disegnaTab` in `schermate.js`): un menù nuovo passa da lì. Fa eccezione la squadra, dove si confrontano tutti insieme. Q ed E, o le frecce di lato della tastiera, passano alla tab prima e a quella dopo. Quando i personaggi sono troppi per starci tutti, ai lati compaiono due frecce da toccare; il quadretto su una freccia dice che da quella parte c'è una tab che ce l'ha.
 - Scheda dei personaggi e salvataggi: armadio o specchio, e diario, nella casa blu, oppure il pulsante Menu.
@@ -147,7 +158,7 @@ Lo scudo dei personaggi non ha un'icona in scena: è la barra azzurra sulla sche
 
 - Chi ha addosso che cosa lo dice `stati.js`; icone e colori sono in `stati`, dentro `aspetto.js`, nomi e spiegazioni in `legenda`, dentro `testi.js`. Uno stato nuovo vuole una voce in tutti e tre: una prova gioca delle run in ogni zona e dice se le regole mettono addosso a qualcuno qualcosa che qui manca. Se non cambia mai durante lo scontro va anche in `FISSI`.
 - Le spiegazioni devono stare quasi tutte su una riga: `node --test prove/legenda.js` dice quali no, e se manca qualcosa.
-- Il foglio della legenda e il suo pulsante sono in `formati`. In orizzontale finisce prima delle icone dei personaggi, e le intenzioni dei nemici si scansano. In verticale, dove sopra ai nemici non c'è posto, copre il messaggio e le schede dei personaggi: lì parte chiusa. Altrove sta dove compare il richiamo delle ulti: finché c'è quello, il foglio si toglie.
+- Il foglio della legenda e il suo pulsante sono in `formati`. In orizzontale finisce prima di ciò che sta sopra ai personaggi, stati e scritte come «Può cadere!» (`cimaEroi` in `targhe.js`, che conta il posto della scritta anche quando non c'è): con meno spazio ha più pagine, e se non ci sta nemmeno una riga resta il pulsante. Il foglio di uno solo resta intero. Le intenzioni dei nemici si scansano. In verticale, dove sopra ai nemici non c'è posto, copre il messaggio e le schede dei personaggi: lì parte chiusa. Altrove sta dove compare il richiamo delle ulti: finché c'è quello, il foglio si toglie.
 
 ## L'interfaccia dello scontro
 
@@ -333,8 +344,9 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `prova.js` | `?prova`: entrare subito nel Castello con l'Assassino, senza toccare i salvataggi |
 | `drive.js` | Autosave su Google Drive: quando salvare e quale salvataggio tenere |
 | `partita.js` | Passa i comandi alle regole e ne mostra gli eventi |
-| `avvio.js` | Carica le immagini, avvia Phaser, adatta il gioco alla finestra |
-| `generati/` | Copia automatica di regole e immagini: non si modifica a mano |
+| `index.html` | L'ordine degli script e la barra di caricamento |
+| `avvio.js` | Apre le immagini, avvia Phaser, adatta il gioco alla finestra |
+| `generati/` | Copia automatica di regole e immagini: non si modifica a mano. `impronte.json` serve solo a `genera.js` |
 
 ## Dopo una modifica
 
@@ -345,6 +357,10 @@ node grafica/strumenti/genera.js
 node grafica/strumenti/genera.js --controlla         # dice solo se manca un aggiornamento
 node grafica/strumenti/genera.js --unico gioco.html  # tutto in un file, comodo da mandare al telefono
 ```
+
+In `generati/immagini.js` i PNG non sono quelli di `segnaposto/` e `asset/` così come sono: `genera.js` li riscrive a tavolozza (`strumenti/png.js`), con gli stessi identici pixel e metà del peso. I livelli di un pezzo di gear e le tappe di una mappa si somigliano, quindi di molti c'è solo ciò che cambia, da disegnare sopra a un altro: la voce è `[quello sotto, ritocco]` invece di una stringa sola, e `Vestiti.immagini` tiene per ogni pezzo l'elenco di immagini da sovrapporre. Un PNG che non è RGBA a 8 bit, o con più di 256 colori, resta com'è.
+
+Riscriverli tutti prende mezzo minuto, ma `genera.js` rifà solo quelli cambiati: li riconosce da `generati/impronte.json`. Se unendo due rami c'è un conflitto in `generati/`, si tiene una versione qualsiasi e si rilancia `genera.js`.
 
 Un compagno nuovo vuole lo sprite in `unita`, il suo gear in `gear`, quello del borgo in `passi`, il posto nel titolo in `eroi` e le sue frasi in `compagni` dentro `testi.js`. Nella stanza non serve un posto: prende quello di chi non è venuto. Al villaggio gli serve un posto in più in `riserve`, dentro `mappe.js`, per quando resta a casa.
 

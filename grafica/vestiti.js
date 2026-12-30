@@ -1,15 +1,15 @@
 /* VESTITI: ridisegna i fogli dei personaggi con il gear che hanno addosso. Chi li usa (stanza, borgo, ritratti, titolo) non se ne accorge:
    il foglio tiene il suo nome e cambia solo il contenuto. Quali immagini servono lo dice ASPETTO.gear. */
 const Vestiti = {
-  immagini: new Map(),                        // i pezzi, già decodificati: nome del file -> immagine
+  immagini: new Map(),                        // i pezzi, già decodificati: nome del file -> immagini da disegnare una sull'altra
   addosso: new Map(),                         // foglio -> ciò che c'è disegnato adesso
   suoi: new Set(Object.values(ASPETTO.gear).flatMap(g => Object.values(g).flatMap(pezzi => Object.values(pezzi).flat()))),
   fogli: new Set(Object.keys(ASPETTO.gear).flatMap(id => [ASPETTO.unita[id].foglio, ASPETTO.borgo.passi[id]])),
 
   // Una copia su tela, che si può ridisegnare
-  tela(immagine) {
-    const t = Object.assign(document.createElement('canvas'), { width: immagine.width, height: immagine.height });
-    t.getContext('2d').drawImage(immagine, 0, 0);
+  tela(...immagini) {
+    const [{ width, height }] = immagini, t = Object.assign(document.createElement('canvas'), { width, height }), c = t.getContext('2d');
+    for (const i of immagini) c.drawImage(i, 0, 0);
     return t;
   },
   // Il disegno di un pezzo al suo livello, o niente se non ce l'ha
@@ -54,7 +54,7 @@ const Vestiti = {
   },
   // Il primo fotogramma, uno strato sopra all'altro
   strati(c, nomi, { largo, alto }) {
-    for (let i = 0; i < 3; i++) for (const n of nomi) { const im = this.immagini.get(n); c.drawImage(im, i * im.width / 3, 0, largo, alto, 0, 0, largo, alto); }
+    for (let i = 0; i < 3; i++) for (const n of nomi) for (const im of this.immagini.get(n)) c.drawImage(im, i * im.width / 3, 0, largo, alto, 0, 0, largo, alto);
   },
   // Gli strati di ogni immagine stanno uno accanto all'altro e si alternano, dal fondo
   disegna(textures, foglio, nomi, strati) {
@@ -62,7 +62,7 @@ const Vestiti = {
     if (this.addosso.get(foglio) === chiave) return;
     const { source: [sorgente] } = textures.get(foglio), { width: l, height: a } = sorgente.image, c = sorgente.image.getContext('2d');
     c.clearRect(0, 0, l, a);
-    for (let i = 0; i < strati; i++) for (const n of nomi) c.drawImage(this.immagini.get(n), i * l, 0, l, a, 0, 0, l, a);
+    for (let i = 0; i < strati; i++) for (const n of nomi) for (const im of this.immagini.get(n)) c.drawImage(im, i * l, 0, l, a, 0, 0, l, a);
     sorgente.update();
     this.addosso.set(foglio, chiave);
   },
