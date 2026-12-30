@@ -111,8 +111,9 @@ const DATI = {
     // perde "vita" della sua vita massima, senza mai cadere, ed "energia", e prende un reato, fino a "reati". Certi colpi nemici fanno più male a chi ne ha.
     // Dopo "serie" round di fila senza infrazioni la squadra è assolta: il prossimo attacco di ognuno fa "assolto" di danno in più. Chi non ha neanche una mossa permessa può sempre usare il suo attacco base.
     // elenco: che cosa vieta ognuna. costo: le mosse che costano punti. base: gli attacchi base. alleati: quello che non colpisce un nemico. ulti: tutte le ulti.
+    // tetto: davanti a chi porta le leggi con sé, quante condanne per round tolgono vita. parteReato, nei colpi: parte della vita massima per ogni reato
     // turni: ciò che sposta i turni. stesso: colpire chi è già stato colpito dalla mossa prima, se i nemici sono almeno due
-    leggi: { condanna: { vita: 0.4, energia: 15 }, reati: 3, serie: 3, assolto: 1,
+    leggi: { condanna: { vita: 0.4, energia: 15 }, tetto: 1, reati: 3, serie: 3, assolto: 1,
              elenco: { silenzio: { ulti: true }, puntualita: { turni: true }, parita: { stesso: true }, omerta: { alleati: true }, ozio: { base: true }, austerita: { costo: true } } },
     // Cerone: danni nel tempo sul party. A inizio turno chi lo porta perde "parte" della vita massima per ogni strato, poi uno si stacca. Lo scudo di Grazia lo assorbe.
     // cura: strati tolti da Cura; la ulti di Clara li toglie tutti
@@ -309,6 +310,19 @@ const DATI = {
   // cupola: lo scudo che ha addosso, da rompere con una mossa sola. riverbero: parte della vita massima che la luce toglie a tutto il party se una mossa forte non lo rompe. rinasce: si cura se resta con poca vita, 'una' una volta sola per ogni barra di vita. link: con chi gli sta accanto si rinforzano a vicenda
   // barre: quante barre di vita ha; il danno che avanza da una non passa alla prossima. trono: finita una barra si siede e lascia combattere "chi", con quella parte della sua vita. Dalla seconda barra vale fase2, se non ha una soglia
   // indole: 'oscuro' o 'sacro', senza è neutro. Chi è oscuro è immune a Blood Curse, sacri e neutri la prendono per intero
+  // regola: quello che un boss chiede alla squadra, e in piccolo il suo guardiano. Chi la rispetta ha un premio, chi la ignora paga sempre di più fino a un tetto, e il primo errore da solo non fa cadere.
+  //   id: quale regola è, come nei testi. premio, per chi la rispetta: "parte" della vita di una barra che perde lui, "esposto" i turni in cui subisce di più, "cura" la vita che riprende la squadra
+  //   pena: vita massima tolta in più da ogni suo colpo per ogni errore, "parte" a uno solo e "tutti" quando colpisce tutti, fino a "massimo" errori. errore: quanto costa il primo ("da"), quanto in più ogni altro ("passo"), dove si ferma ("tetto")
+  //   peso e uguali: parte della vita massima di chi viene colpito che si somma al suo attacco, o che ne prende il posto. pieno: l'attacco senza "peso", per ombre e zone già finite, che seguono già la vita della squadra
+  //   corte: finché ha aiutanti accanto è coperto (riduzioneConEvocati) e colpisce con la pena; caduto l'ultimo c'è il premio
+  //   calore: da "da" livelli in su colpisce con la pena; raffreddarlo lì dà il premio. scorza: quanto passa dei colpi finché non è incrinato
+  //   pubblico: ogni mossa ripetuta annoia, ogni livello contrario è un errore, l'Ovazione è il premio. passa: quanto passa dei colpi con il favore da -3 a +3
+  //   vetro: un colpo forte sul vetro è un errore; il vetro caduto senza errori è il premio. luce: lo stesso per lo scudo che regge e per quello rotto
+  //   posa: dura fino al suo prossimo turno. Risponde al primo colpo, "lieve" se è un attacco base, e a ogni colpo forte, che è un errore e trucca tutti di "trucca" strati; finita senza errori c'è il premio
+  //   leggi: toga è quanto può perdere al massimo con un colpo finché la squadra non è assolta; l'assoluzione è il premio, e cancella i reati
+  //   presi: ogni turno di chi è preso toglie a tutti "linfa" per ogni turno passato, fino a "massimo". Ripreso entro "entro" turni suoi c'è il premio, al massimo "volte" per scontro. apre: gli cade anche lo scudo. vita: quella di chi è preso, al posto di quella in "presi"
+  //   debiti: quanto fa più male per ogni debito, quanta vita toglie ognuno a ogni suo turno ("interessi"), quanto colpisce più piano se non ce ne sono ("calma"). auto: come nella moneta
+  //   lati: "pretende" è dopo quante volte di fila un lato lasciato indietro arriva da solo, e su tutti (tracima). Ogni lato ripreso di fila vale un premio in più, fino a "massimo"
   nemici: {
     scheletro: { indole: 'oscuro', vita: 60, attacco: 13, velocita: 90, mira: 'caso', colore: '#77786c',
                  schema: ['attacco'] },
@@ -321,10 +335,12 @@ const DATI = {
     negromante: { indole: 'oscuro', vita: 55, attacco: 10, velocita: 80, resiste: { fuoco: -0.5 }, mira: 'caso', colore: '#6b4fa3',
                  schema: ['cura', 'attacco'] },
     guardiano: { indole: 'oscuro', vita: 312, attacco: 34, velocita: 85, difesa: 0.35, mira: 'caso', colore: '#3f629c',
-                 schema: ['mazzata', 'mazzata', 'evoca'], capo: true, riduzioneConEvocati: 0.5 },
+                 schema: ['mazzata', 'mazzata', 'evoca'], capo: true,
+                 regola: { id: 'corte', premio: { esposto: 1 }, pena: { parte: 0.1, tutti: 0.05, massimo: 2 } }, riduzioneConEvocati: 0.5 },
     // fase2: sotto la soglia di vita cambia schema e velocità
     re:        { indole: 'oscuro', vita: 540, attacco: 34, velocita: 90, difesa: 0.4, mira: 'caso', colore: '#8c2f4b',
-                 schema: ['mazzata', 'evoca', 'mazzata'], capo: true, riduzioneConEvocati: 0.5,
+                 schema: ['evocaDue', 'mazzata', 'mazzata'], capo: true,
+                 regola: { id: 'corte', premio: { esposto: 1 }, pena: { parte: 0.3, tutti: 0.15, massimo: 3 } }, riduzioneConEvocati: 0.25,
                  fase2: { soglia: 0.5, velocita: 100, schema: ['evocaNegromante', 'carica', 'colpoCaricato', 'mazzata'] } },
 
     automa:    { vita: 59, attacco: 20, velocita: 90, difesa: 0.4, resiste: { fuoco: 0.5 }, mira: 'caso', colore: '#6f6257', scalda: 1,
@@ -338,9 +354,11 @@ const DATI = {
     fornace:   { vita: 71, attacco: 23, velocita: 80, difesa: 0.5, resiste: { fuoco: 0.75 }, mira: 'caso', colore: '#8c3a26', scalda: 1,
                  schema: ['attacco', 'attizza', 'vampata'] },
     capomastro: { vita: 1500, attacco: 81, velocita: 90, difesa: 0.35, resiste: { fuoco: 0.4 }, mira: 'caso', colore: '#80560f', scalda: 1,
-                 schema: ['mazzata', 'attizza', 'vampata'], capo: true },
-    colosso:   { vita: 2800, attacco: 99, velocita: 90, difesa: 0.5, resiste: { fuoco: 0.6 }, mira: 'caso', colore: '#7a3030', scalda: 1,
+                 schema: ['mazzata', 'attizza', 'vampata'], capo: true,
+                 regola: { id: 'calore', da: 2, premio: { parte: 0.02 }, pena: { parte: 0.05, tutti: 0.05, massimo: 2 } } },
+    colosso:   { vita: 2800, attacco: 60, velocita: 90, difesa: 0.5, resiste: { fuoco: 0.6 }, mira: 'caso', colore: '#7a3030', scalda: 1,
                  schema: ['mazzata', 'attizza', 'evocaAutoma', 'vampata'], capo: true,
+                 regola: { id: 'calore', da: 2, premio: { parte: 0.1, esposto: 1 }, scorza: 0.8, peso: 0.4, pieno: 99, pena: { parte: 0.1, tutti: 0.05, massimo: 3 } },
                  fase2: { soglia: 0.5, velocita: 100, schema: ['attizza', 'carica', 'eruzione', 'mazzata'] } },
 
     gladiatore: { vita: 270, attacco: 52, velocita: 90, difesa: 0.25, mira: 'caso', colore: '#8a6a3a',
@@ -354,9 +372,11 @@ const DATI = {
     mirmillone: { vita: 324, attacco: 58, velocita: 80, difesa: 0.6, mira: 'caso', colore: '#5a6a8a',
                  schema: ['attacco'] },
     beniamino: { vita: 5100, attacco: 493, velocita: 95, difesa: 0.35, mira: 'healer', colore: '#b8862a',
-                 schema: ['mazzata', 'acclama', 'mazzata', 'bordata'], capo: true },
-    campionessa: { vita: 16400, attacco: 352, velocita: 100, difesa: 0.4, mira: 'caso', colore: '#a8323a',
+                 schema: ['mazzata', 'acclama', 'mazzata', 'bordata'], capo: true,
+                 regola: { id: 'pubblico', premio: { parte: 0.03 }, pena: { parte: 0.05, tutti: 0.05, massimo: 3 } } },
+    campionessa: { vita: 16400, attacco: 140, velocita: 100, difesa: 0.4, mira: 'caso', colore: '#a8323a',
                  schema: ['sfida', 'duello', 'duello', 'bordata'], capo: true,
+                 regola: { id: 'pubblico', premio: { parte: 0.12 }, passa: [0.12, 0.12, 0.12, 0.12, 0.28, 0.44, 0.6], peso: 0.6, pieno: 352, pena: { parte: 0.3, tutti: 0.2, massimo: 3 } },
                  fase2: { soglia: 0.5, velocita: 110, schema: ['sfida', 'duello', 'annuncio', 'verdetto'] } },
 
     paggio:    { vita: 330, attacco: 50, velocita: 105, mira: 'caso', colore: '#4f7f9f', lastre: 1,
@@ -370,11 +390,11 @@ const DATI = {
     armatura:  { indole: 'oscuro', vita: 190, attacco: 74, velocita: 75, difesa: 0.5, mira: 'caso', colore: '#4a5f78', lastre: 3,
                  schema: ['carica', 'colpoCaricato'] },
     mastro:    { vita: 20600, attacco: 560, velocita: 95, difesa: 0.4, resiste: { fuoco: 0.4 }, mira: 'caso', colore: '#a05a24', lastre: 4,
-                 schema: ['mazzata', 'lancioSchegge', 'mazzata', 'rifonde'], capo: true },
+                 schema: ['mazzata', 'lancioSchegge', 'mazzata', 'rifonde'], capo: true, regola: { id: 'vetro', errore: { da: 0.15, passo: 0.05, tetto: 0.3 }, premio: { parte: 0.1 } } },
     // fase2.lastre: torna intera, con più vetro di prima
-    regina:    { vita: 29700, attacco: 428, velocita: 100, difesa: 0.4, mira: 'caso', colore: '#3f7fae', lastre: 5,
-                 schema: ['mazzata', 'pioggiaVetro', 'rifonde', 'mazzata'], capo: true,
-                 fase2: { soglia: 0.5, velocita: 110, lastre: 6, schema: ['pioggiaVetro', 'carica', 'colpoRegina', 'rifonde'] } },
+    regina:    { vita: 29700, attacco: 428, velocita: 100, difesa: 0.4, mira: 'caso', colore: '#3f7fae', lastre: 9,
+                 schema: ['mazzata', 'pioggiaVetro', 'rifonde', 'mazzata'], capo: true, regola: { id: 'vetro', errore: { da: 0.2, passo: 0.1, tetto: 0.5 }, premio: { parte: 0.16, cura: 0.15 } },
+                 fase2: { soglia: 0.5, velocita: 110, lastre: 11, schema: ['pioggiaVetro', 'carica', 'colpoRegina', 'rifonde'] } },
 
     apprendista: { vita: 1000, attacco: 118, velocita: 105, mira: 'caso', colore: '#a8862a', cupola: 700, riverbero: 0.15,
                  schema: ['attacco'] },
@@ -388,9 +408,9 @@ const DATI = {
                  schema: ['carica', 'colpoCaricato'] },
     orologiaio: { vita: 28500, attacco: 800, velocita: 95, difesa: 0.5, mira: 'caso', colore: '#8a6a2a', rinasce: true,
                  schema: ['mazzata', 'rintocco', 'mazzata'], capo: true },
-    astronoma: { indole: 'sacro', vita: 11600, attacco: 215, velocita: 118, difesa: 0.4, mira: 'caso', colore: '#4a4f9a', cupola: 6100, riverbero: 0.6,
+    astronoma: { indole: 'sacro', vita: 11600, attacco: 215, velocita: 118, difesa: 0.4, mira: 'caso', colore: '#4a4f9a', cupola: 8000, riverbero: 0.6, regola: { id: 'luce', errore: { da: 0.3, passo: 0.15, tetto: 0.6 }, premio: { parte: 0.2 } },
                  schema: ['rialzaSe'], capo: true, barre: 2, trono: { chi: 'orologiaio', vita: 0.7 },
-                 fase2: { velocita: 125, cupola: 6500, schema: ['rialzaSe', 'rialzaSe', 'pioggiaStelle'] } },
+                 fase2: { velocita: 125, cupola: 8500, schema: ['rialzaSe', 'rialzaSe', 'pioggiaStelle'] } },
 
     // atti: uno schema per ogni barra di vita, al posto di "schema". contro: quanto colpisce il suo contrattacco
     comparsa:  { vita: 11700, attacco: 552, velocita: 105, resiste: { fuoco: -0.5 }, mira: 'caso', colore: '#a0622a',
@@ -404,8 +424,8 @@ const DATI = {
     schermidore: { vita: 7020, attacco: 576, velocita: 115, difesa: 0.4, mira: 'caso', colore: '#3f6f8a', barre: 2, contro: 1.5,
                  schema: ['inPosa', 'attacco'] },
     suggeritore: { vita: 160000, attacco: 1500, velocita: 118, difesa: 0.4, mira: 'caso', colore: '#6a5a3a', barre: 2,
-                 schema: ['mazzata', 'riflettore', 'saccoSabbia'], atti: [['mazzata', 'riflettore', 'saccoSabbia'], ['inPosa', 'mazzata', 'riflettore', 'saccoSabbia']], capo: true },
-    impresario: { vita: 92000, attacco: 1250, velocita: 117, difesa: 0.4, resiste: { ritardo: 1 }, mira: 'caso', colore: '#a8332f', barre: 3, rubaTurni: true, tettoColpo: 0.25, rende: { da: 2, sopra: 0.15, parte: 0.05 }, carte: { da: 3, turni: 3, scambi: 5, nascosti: 2 },
+                 schema: ['mazzata', 'riflettore', 'saccoSabbia'], atti: [['mazzata', 'riflettore', 'saccoSabbia'], ['inPosa', 'mazzata', 'riflettore', 'saccoSabbia']], capo: true, regola: { id: 'posa', errore: { da: 0.2, passo: 0.2, tetto: 1 }, lieve: 0.2, trucca: 1, premio: { parte: 0.1 } } },
+    impresario: { vita: 92000, attacco: 1250, velocita: 117, difesa: 0.4, resiste: { ritardo: 1 }, mira: 'caso', colore: '#a8332f', barre: 3, regola: { id: 'posa', errore: { da: 0.2, passo: 0.4, tetto: 2 }, lieve: 0.2, trucca: 3, premio: { parte: 0.15 } }, rubaTurni: true, tettoColpo: 0.25, rende: { da: 2, sopra: 0.15, parte: 0.05 }, carte: { da: 3, turni: 3, scambi: 5, nascosti: 2 },
                  schema: ['posaTrucco', 'ritocco', 'colpoTruccato'], capo: true,
                  atti: [['posaTrucco', 'ritocco', 'colpoTruccato'], ['posaTrucco', 'riflettore', 'saccoSabbia', 'colpoTruccato'], ['posaTrucco', 'ritocco', 'scenaMadre']] },
 
@@ -422,7 +442,7 @@ const DATI = {
                  schema: ['carica', 'mannaia'] },
     avvocato:  { vita: 520000, attacco: 1600, velocita: 118, difesa: 0.4, mira: 'caso', colore: '#3a4458', barre: 2, contraria: true,
                  schema: ['mazzata', 'accusa', 'arringa'], atti: [['mazzata', 'accusa', 'arringa'], ['accusa', 'mazzata', 'obiezione', 'arringa']], capo: true },
-    giudice:   { indole: 'sacro', vita: 315000, attacco: 2060, velocita: 116, difesa: 0.4, mira: 'caso', colore: '#8c1f2a', barre: 3,
+    giudice:   { indole: 'sacro', vita: 315000, attacco: 2060, regola: { id: 'leggi', uguali: 1.15, toga: 0.04, premio: { parte: 0.4 } }, velocita: 116, difesa: 0.4, mira: 'caso', colore: '#8c1f2a', barre: 3,
                  schema: ['mazzata', 'accusa', 'sentenza'], capo: true,
                  atti: [['mazzata', 'accusa', 'sentenza'], ['accusa', 'mazzata', 'accusa', 'sentenza'], ['mazzata', 'accusaTutti', 'carica', 'condannaFinale']],
                  leggi: [[['austerita'], ['ozio'], ['omerta'], ['silenzio']],
@@ -444,12 +464,12 @@ const DATI = {
     lupo:      { vita: 241000, attacco: 2040, velocita: 115, difesa: 0.3, resiste: { acqua: 0.5, natura: -0.5 }, mira: 'ferito', colore: '#5f6f8f', cupola: 76000, riverbero: 0.15,
                  schema: ['attacco'] },
     spaventapasseri: { vita: 1872000, attacco: 2440, velocita: 112, difesa: 0.6, resiste: { natura: 0.25, fuoco: -0.5 }, mira: 'caso', colore: '#a8742c', cupola: 182000, riverbero: 0.15, rinasce: 'una', link: true, barre: 2,
-                 schema: ['mazzata', 'prende', 'evocaVespa', 'spine'], atti: [['mazzata', 'prende', 'evocaVespa', 'spine'], ['leonesse', 'mazzata', 'carica', 'falciata', 'prende']], capo: true },
+                 schema: ['mazzata', 'prende', 'evocaVespa', 'spine'], atti: [['mazzata', 'prende', 'evocaVespa', 'spine'], ['leonesse', 'mazzata', 'carica', 'falciata', 'prende']], regola: { id: 'presi', linfa: 0.05, massimo: 3, premio: { parte: 0.1 }, volte: 1, entro: 1 }, capo: true },
     orso:      { vita: 1041000, attacco: 2150, velocita: 105, difesa: 0.2, resiste: { acqua: 0.5, natura: 0.5, fuoco: 0.25 }, mira: 'caso', colore: '#8fa8c0', cupola: 196000, riverbero: 0.15, rinasce: 'una', link: true, barre: 2,
-                 schema: ['mazzata', 'gelata', 'prende'], atti: [['mazzata', 'gelata', 'prende'], ['leonesse', 'gelata', 'carica', 'falciata', 'prende']], capo: true },
+                 schema: ['mazzata', 'gelata', 'prende'], atti: [['mazzata', 'gelata', 'prende'], ['leonesse', 'gelata', 'carica', 'falciata', 'prende']], regola: { id: 'presi', linfa: 0.05, massimo: 3, premio: { parte: 0.1 }, volte: 1, entro: 1 }, capo: true },
     giardiniera: { vita: 3815000, attacco: 2990, velocita: 116, difesa: 0.2, resiste: { fuoco: 0.5, natura: 0.5, fulmine: 0.25 }, mira: 'caso', colore: '#6f8f3a', cupola: 255000, riverbero: 0.15, rinasce: 'una', link: true, capo: true,
-                 schema: ['rialzaSe', 'semina', 'prende', 'canicola'],
-                 fase2: { soglia: 0.5, velocita: 108, difesa: 0.6, resiste: { acqua: 0.25, fuoco: -0.5 }, schema: ['richiamaSpaventapasseri', 'gelata', 'prendeDue', 'rialzaSe', 'carica', 'potatura'] } },
+                 schema: ['prende', 'rialzaSe', 'semina', 'canicola'], regola: { id: 'presi', linfa: 0.15, massimo: 4, vita: 0.07, premio: { parte: 0.25 }, volte: 2, entro: 1, apre: true },
+                 fase2: { soglia: 0.5, velocita: 108, difesa: 0.6, resiste: { acqua: 0.25, fuoco: -0.5 }, schema: ['prendeDue', 'richiamaSpaventapasseri', 'gelata', 'rialzaSe', 'carica', 'potatura'] } },
 
     // Il Pozzo. Come nel Giardino: molta difesa e un elemento che teme per la gilda, il contrario per la squadra della storia.
     // Secchio, Rospo, Annegato e Anguilla hanno più barre di vita, come i capi: ognuna ricomincia piena e con lo scudo
@@ -470,7 +490,7 @@ const DATI = {
                  schema: ['gancio', 'strattone', 'prende', 'spruzzo'], atti: [['gancio', 'strattone', 'prende', 'spruzzo'], ['leonessePozzo', 'strattone', 'carica', 'falciata', 'prende', 'gancio']], capo: true },
     riflesso:  { indole: 'oscuro', vita: 4090000, attacco: 4280, velocita: 114, difesa: 0.2, resiste: { acqua: 0.5, natura: 0.5, fulmine: 0.25 }, mira: 'caso', colore: '#6fa8c0', cupola: 525000, riverbero: 0.15, rinasce: 'una', link: true, barre: 2, rende: { da: 2, sopra: 0.15, parte: 0.05 },
                  schema: ['mazzata', 'riverbero', 'prende'], atti: [['mazzata', 'riverbero', 'prende'], ['leonessePozzo', 'mazzata', 'carica', 'falciata', 'prende', 'riverbero']], capo: true },
-    custode:   { vita: 6293000, attacco: 4120, velocita: 116, difesa: 0.1, resiste: { acqua: 0.6, natura: 0.6, fuoco: 0.4, fulmine: 0.25 }, mira: 'caso', colore: '#3f6f9f', cupola: 562000, riverbero: 0.15, rinasce: 'una', link: true, barre: 4, capo: true,
+    custode:   { regola: { id: 'debiti', danno: 0.2, interessi: 0.1, calma: 0.3, auto: 0.25 }, vita: 6293000, attacco: 4120, velocita: 116, difesa: 0.1, resiste: { acqua: 0.6, natura: 0.6, fuoco: 0.4, fulmine: 0.25 }, mira: 'caso', colore: '#3f6f9f', cupola: 562000, riverbero: 0.15, rinasce: 'una', link: true, barre: 4, capo: true,
                  facce: [{ difesa: 0.1, resiste: { acqua: 0.6, natura: 0.6, fuoco: 0.4, fulmine: 0.25 } }, { difesa: 0.7, resiste: { acqua: 0.25, fulmine: -0.5 } }],
                  schema: ['rialzaSe', 'gorgo', 'prende', 'evocaMonete'],
                  atti: [['rialzaSe', 'gorgo', 'prende', 'evocaMonete'], ['pioggiaMonete', 'prende', 'arpione', 'rialzaSe'], ['richiamaRiflesso', 'prendeDue', 'rialzaSe', 'carica', 'falciata'], ['richiamaVerricello', 'pioggiaMonete', 'prendeDue', 'rialzaSe', 'carica', 'piena']] },
@@ -487,12 +507,12 @@ const DATI = {
                  lati: [['offreLui', 'contoSalato'], ['contoSalato', 'brindisi'], ['brindisi', 'offreLui']] },
     sarta:     { vita: 1400000, attacco: 8800, velocita: 100, difesa: 0.1, mira: 'giro', colore: '#7a5a8a', schema: ['saluto'],
                  lati: [['agoFilo', 'prendeMisure'], ['prendeMisure', 'agoFilo']] },
-    postino:   { vita: 19500000, attacco: 28500, velocita: 100, difesa: 0.4, mira: 'giro', colore: '#4a5f8a', barre: 2, capo: true, tracima: 0.6, memoria: 2, schema: ['saluto'],
+    postino:   { vita: 19500000, attacco: 28500, velocita: 100, difesa: 0.4, mira: 'giro', colore: '#4a5f8a', barre: 2, capo: true, tracima: 0.6, memoria: 2, regola: { id: 'lati', pretende: 3, premio: { parte: 0.01 }, massimo: 4 }, schema: ['saluto'],
                  lati: [[['raccomandata', 'cartoline'], ['avvisoMora', 'pacco'], ['cartoline', 'letteraNera']],
                         [['pacco', 'cartoline'], ['letteraNera', 'raccomandata'], ['avvisoMora', 'cartoline']]] },
-    padrona:   { indole: 'oscuro', vita: 12200000, attacco: 18000, velocita: 100, difesa: 0.4, mira: 'giro', colore: '#8a4a5a', barre: 3, capo: true, comanda: 3, ricorda: 2, forze: [1, 1.1, 1.2], schema: ['saluto'],
-                 lati: [[['mestolo', 'zuppa'], ['sediaVuota', 'coltelloTorta'], ['brindisi', 'mestolo'], ['zuppa', 'carezza']],
-                        [['coltelloTorta', 'brindisi'], ['zuppa', 'carezza'], ['mestolo', 'sediaVuota'], ['carezza', 'coltelloTorta']],
+    padrona:   { indole: 'oscuro', vita: 12200000, attacco: 18000, velocita: 100, difesa: 0.4, mira: 'giro', colore: '#8a4a5a', barre: 3, capo: true, comanda: 3, ricorda: 2, forze: [1, 1.1, 1.2], tracima: 1.3, regola: { id: 'lati', pretende: 2, premio: { parte: 0.18 }, massimo: 4 }, schema: ['saluto'],
+                 lati: [[['mestolo', 'zuppa'], ['coltelloTorta', 'brindisi'], ['sediaVuota', 'carezza'], ['mestolo', 'brindisi']],
+                        [['coltelloTorta', 'zuppa'], ['sediaVuota', 'brindisi'], ['mestolo', 'carezza'], ['coltelloTorta', 'zuppa']],
                         [['mestolo', 'zuppa']]] },
     // Uno della squadra preso da un boss: vita, attacco e velocità arrivano da "presi" e da chi è
     preso:     { vita: 1, attacco: 1, velocita: 100, mira: 'caso', colore: '#7a5ac8',
@@ -525,8 +545,8 @@ const DATI = {
     mannaia:       { tipo: 'colpo', molt: 1.7, perReato: 0.5 },
     arringa:       { tipo: 'colpo', molt: 0.2, tutti: true, perReato: 0.6 },
     obiezione:     { tipo: 'colpo', molt: 0.8, rubaPunti: 1 },
-    sentenza:      { tipo: 'colpo', molt: 0.2, tutti: true, perReato: 0.8 },
-    condannaFinale: { tipo: 'colpo', molt: 0.3, tutti: true, perReato: 1 },
+    sentenza:      { tipo: 'colpo', molt: 0.2, tutti: true, parteReato: 0.3 },
+    condannaFinale: { tipo: 'colpo', molt: 0.3, tutti: true, parteReato: 0.3 },
     riscrive:      { tipo: 'riscrive' },
     // prende: usa contro la squadra "quanti" dei suoi, mai chi cura
     // quanti: al massimo quanti ne tiene insieme, contando chi ha già preso
@@ -571,6 +591,7 @@ const DATI = {
     // riserva: azione usata quando quella prevista non serve (nessun ferito da curare, troppi evocati in campo)
     cura:          { tipo: 'cura', cura: 25, riserva: 'attacco' },
     evoca:         { tipo: 'evoca', chi: 'scheletro', massimo: 2, riserva: 'mazzata' },
+    evocaDue:      { tipo: 'evoca', chi: 'scheletro', massimo: 2, quanti: 2, vita: 1.3, riserva: 'mazzata' },
     evocaNegromante: { tipo: 'evoca', chi: 'negromante', massimo: 2, riserva: 'mazzata' },
     soffio:        { tipo: 'scalda', scalda: 2, riserva: 'attacco' },
     attizza:       { tipo: 'colpo', molt: 0.6, scaldaSe: 1 },
@@ -2706,7 +2727,7 @@ const TESTI = {
       gazza: { nome: 'Magpie', breve: 'Magpie' },
     },
     azioniNemici: { attacco: 'Attack', tiro: 'Shot', carica: 'Charges up', colpoCaricato: 'Crushing blow',
-                    mazzata: 'Smash', evoca: 'Summons {chi}', evocaNegromante: 'Summons {chi}', furto: 'Steals 1 point', cura: 'Heals {chi}',
+                    mazzata: 'Smash', evoca: 'Summons {chi}', evocaDue: 'Summons {chi} ×2', evocaNegromante: 'Summons {chi}', furto: 'Steals 1 point', cura: 'Heals {chi}',
                     soffio: 'Stokes the others', attizza: 'Stoking blow', vampata: 'Flare', eruzione: 'Eruption', evocaAutoma: 'Summons {chi}',
                     acclama: 'Plays to the crowd', aizza: 'Turns the crowd', rete: 'Net throw', balzo: 'Pounce', bordata: 'Showstopper', sfida: 'Challenge', duello: 'Duel', annuncio: 'Calls for the verdict', verdetto: 'Verdict',
                     affondoVetro: 'Glass lance', lancioSchegge: 'Flying shards', salda: 'Mends the glass', rifonde: 'Recasts the glass', pioggiaVetro: 'Rain of glass', colpoRegina: 'Royal blow',
@@ -3594,7 +3615,7 @@ const TESTI = {
       gazza: { nome: 'Gazza ladra', breve: 'Gazza' },
     },
     azioniNemici: { attacco: 'Attacco', tiro: 'Tiro', carica: 'Si carica', colpoCaricato: 'Colpo devastante',
-                    mazzata: 'Mazzata', evoca: 'Evoca {chi}', evocaNegromante: 'Evoca {chi}', furto: 'Ruba 1 punto', cura: 'Cura {chi}',
+                    mazzata: 'Mazzata', evoca: 'Evoca {chi}', evocaDue: 'Evoca {chi} ×2', evocaNegromante: 'Evoca {chi}', furto: 'Ruba 1 punto', cura: 'Cura {chi}',
                     soffio: 'Attizza gli altri', attizza: 'Colpo rovente', vampata: 'Vampata', eruzione: 'Eruzione', evocaAutoma: 'Evoca {chi}',
                     acclama: 'Si fa acclamare', aizza: 'Aizza il pubblico', rete: 'Lancio della rete', balzo: 'Balzo', bordata: 'Gran colpo', sfida: 'Sfida', duello: 'Duello', annuncio: 'Chiede il verdetto', verdetto: 'Verdetto',
                     affondoVetro: 'Lancia di vetro', lancioSchegge: 'Lancio di schegge', salda: 'Salda il vetro', rifonde: 'Rifonde il vetro', pioggiaVetro: 'Pioggia di vetro', colpoRegina: 'Colpo regale',
@@ -4630,12 +4651,13 @@ function creaRegole(DATI) {
   }
   // --- Favore del pubblico ---
   // Le cose che piacciono o no si sommano durante l'azione; il pubblico reagisce alla fine, una volta sola
+  const regolaDel = n => D.nemici[n.tipo]?.regola || {}, segue = (n, id) => regolaDel(n).id === id;
   const F = G.favore, conPubblico = s => (s.stampede ? regioniDi(s) : [s.regione]).some(id => D.regioni[id].pubblico);
   const limitaFavore = f => Math.max(-F.massimo, Math.min(F.massimo, f));
   const tifo = s => (1 + F.danno * Math.max(0, s.favore)) * (1 + buffMeta(s, 'solleone', 'bonus', 0));                 // sul danno di tutto il party
   const applaudi = (s, quanto) => { if (conPubblico(s)) s.reazione += quanto; };
-  // Rifare la mossa del turno precedente annoia, ma il pubblico lo dice una volta per round
-  const annoia = (s, idSkill) => conPubblico(s) && unita(s, s.attore)?.ultima === idSkill && s.noia !== round(s);
+  // Rifare la mossa del turno precedente annoia, ma il pubblico lo dice una volta per round. Davanti a chi ne fa la sua regola, ogni volta
+  const annoia = (s, idSkill) => conPubblico(s) && unita(s, s.attore)?.ultima === idSkill && (vivi(s.nemici).some(n => segue(n, 'pubblico')) || s.noia !== round(s));
   function reagisce(s, ev) {
     const prima = s.favore;
     s.favore = limitaFavore(prima + s.reazione);
@@ -4647,6 +4669,7 @@ function creaRegole(DATI) {
     if (s.favore < F.massimo) return;
     s.favore = F.ovazione.resta;
     ev.push({ tipo: 'ovazione', favore: s.favore, punti: F.ovazione.punti, energia: F.ovazione.energia });
+    for (const n of vivi(s.nemici)) if (segue(n, 'pubblico')) premia(s, ev, n);   // l'Ovazione è per voi, non per lei
     cambiaPunti(s, ev, F.ovazione.punti);
     cambiaEnergia(s, ev, F.ovazione.energia);
     if (ha(s, 'bis')) s.basePotenziata = s.bis = true;
@@ -4731,12 +4754,19 @@ function creaRegole(DATI) {
   // --- La moneta nel pozzo ----------------------------------------------
   const monetaDi = s => (s.schiera?.debiti ? D.regioni[s.regione].moneta : null);
   const pagati = s => s.schiera?.pagati || 0;
+  // Contro chi ha i debiti come regola i conti sono i suoi
+  const pattiDi = s => { const m = monetaDi(s); return m && s.piano === pianiDi(s.regione).length ? { ...m, ...D.nemici[D.regioni[s.regione].capo].regola } : m; };
+  // Non fa mai cadere nessuno
+  function riscuote(s, ev) {
+    const parte = pagati(s) * (pattiDi(s)?.interessi || 0);
+    if (parte) for (const e of vivi(s.eroi)) infliggi(s, e, Math.min(Math.round(e.pvMax * parte), e.pv + e.scudo - 1), ev, { schegge: true, conto: true });
+  }
   // Di quanto fanno più male i nemici a una squadra con quei debiti
   function conDebiti(s, debiti, squadra = tocca(s)) {
-    if (!debiti) return 1;
+    if (!debiti) return 1 - (pattiDi(s)?.calma || 0);
     const { buff, nodi, potenziati } = squadra === tocca(s) ? s : s.schiera.altra, k = D.buff.pozzoBasso;
     const togli = nodi.reduce((x, id) => x + (D.nodi[id].peso || 0), 0), molt = buff.includes('pozzoBasso') ? (potenziati.includes('pozzoBasso') ? k.potenziato.peso : k.peso) : 1;
-    return 1 + debiti * (D.regioni[s.regione].moneta.danno - togli) * molt;
+    return 1 + debiti * (pattiDi(s).danno - togli) * molt;
   }
   // Chi paga un desiderio espresso adesso: l'altra squadra, o null se non le restano scontri e il debito cade subito su chi c'è
   const chiPaga = s => (s.schiera.meta < s.schiera.gruppi.length - 1 || s.piano < pianiDi(s.regione).length ? altraSquadra(tocca(s)) : null);
@@ -4785,7 +4815,7 @@ function creaRegole(DATI) {
   const pesoSu = (s, b) => 1 - pagati(s) * s.nodi.reduce((x, id) => x + (D.nodi[id].ramo === b.id && D.nodi[id].parteDebito || 0), 0);   // quanto dei colpi arriva a chi ha il nodo dei debiti
   // Auto chiede solo cure, quando la squadra è messa male e l'altra non ha già troppo da pagare
   function desiderioAutomatico(s) {
-    const m = monetaDi(s);
+    const m = pattiDi(s);
     if (!m || bloccoDesiderio(s, 'cura') || debitiDi(s, chiPaga(s)) > m.massimo / 2) return null;
     return s.eroi.reduce((x, e) => x + Math.max(0, e.pv), 0) / s.eroi.reduce((x, e) => x + e.pvMax, 0) < m.auto ? 'cura' : null;
   }
@@ -4839,6 +4869,8 @@ function creaRegole(DATI) {
       return { lati: [...primi[(prima - 1) % primi.length]], imposto: lato, coperto: null };
     }
     const lati = [...tra[(giro - 1) % tra.length]];
+    const { pretende = Infinity } = regolaDel(n);
+    if (Math.max(...s.bivio.peso) >= pretende) return { lati, imposto: s.bivio.peso.findIndex(x => x >= pretende), coperto: null };   // lasciato indietro troppe volte, quel lato non aspetta più
     if (d.memoria !== n.barra || n.scartate.length < 2) return { lati, imposto: null, coperto: null };
     const coperto = giro % 2;
     lati[coperto] = n.scartate.at(-2);
@@ -4854,6 +4886,10 @@ function creaRegole(DATI) {
       cambia(ev, n, { giro: n.giro + 1, lati: m.lati, coperto: m.coperto });
       if (m.imposto !== null) imposto = m.imposto;
     }
+    // La prima volta che un lato viene preteso, in ogni scontro, non fa cadere nessuno
+    const preteso = imposto !== null && vivi(s.nemici).some(n => segue(n, 'lati') && !comanda(n));
+    B.pretese = (B.pretese || 0) + preteso;
+    B.grazia = preteso && B.pretese === 1;
     B.lato = null;
     ev.push({ tipo: 'bivio', round: Math.round(B.fino / G.durataRound), imposto });
     if (imposto !== null) return prendeLato(s, ev, imposto, true);
@@ -4865,9 +4901,17 @@ function creaRegole(DATI) {
     for (const n of vivi(s.nemici)) if (n.lati) {
       const d = D.nemici[n.tipo];
       if (d.memoria) n.scartate = [...n.scartate, n.lati[altro]];
-      if (d.comanda && n.barra === 1) n.storia = [...n.storia, { giro: n.giro, lato: altro }];
+      if (d.comanda && n.barra === 1) n.storia = [...n.storia, { giro: n.giro, lato: altro, peso: B.peso[altro] }];
     }
+    // Quando comanda lei, i lati tornano forti com'erano: cresciuti solo se erano rimasti indietro fino a farli pretendere
+    const capo = vivi(s.nemici).find(n => segue(n, 'lati') && comanda(n));
+    if (capo) { const { peso } = capo.storia[(capo.giro - 1) % capo.storia.length]; Object.assign(B, { forza: peso >= regolaDel(capo).pretende ? peso : 0, peso: [0, 0] }); }
     ev.push({ tipo: 'lato', lato, forza: B.forza, peso: [...B.peso], imposto });
+    // Un lato per volta: ogni volta che si prende quello appena lasciato indietro, chi ha questa regola perde un po' più di quella barra, fino a "massimo" volte di fila, senza mai finirla così
+    for (const n of vivi(s.nemici)) if (segue(n, 'lati')) {
+      if (!comanda(n)) B.serie = !imposto && B.forza ? Math.min(regolaDel(n).massimo, (B.serie || 0) + 1) : 0;
+      if (!imposto && B.serie > 1) premia(s, ev, n, { volte: B.serie - 1, lascia: 1 });
+    }
     if (!imposto && B.forza && ha(s, 'chiavePesante')) {
       cambiaEnergia(s, ev, valore(s, 'chiavePesante').energia * B.forza);
       for (const e of vivi(s.eroi)) cambiaEnergiaPropria(s, ev, e, valore(s, 'chiavePesante').energia * B.forza);
@@ -5604,11 +5648,18 @@ function creaRegole(DATI) {
   // --- Contrattacco di chi è in posa -------------------------------------
   // Dopo una mossa o una ulti che ha fatto danno: se chi era in posa è ancora lì, tocca a chi l'ha usata difendersi. Una barra sola, anche se in posa erano in due.
   // Finire una barra di vita la rompe, la posa: niente contrattacco
-  function contrattacca(s, ev, bersagli, chi) {
+  // Con una regola la posa dura fino al suo prossimo turno: risponde al primo colpo e poi a ogni colpo forte, sempre più duro
+  const replica = (n, colpoForte) => !!n.posa && (!segue(n, 'posa') || !n.risposto || colpoForte);
+  function contrattacca(s, ev, bersagli, chi, colpoForte = false) {
     if (!['avanza', 'azione'].includes(s.fase)) return;   // lo scontro è già finito
-    const pronti = bersagli.filter(n => n.pv > 0 && n.posa), vittime = vivi(chi);
+    const pronti = bersagli.filter(n => n.pv > 0 && replica(n, colpoForte)), vittime = vivi(chi);
     if (!pronti.length || !vittime.length) return;
-    for (const n of pronti) cambia(ev, n, { posa: 0 });
+    for (const n of pronti) {
+      const k = regolaDel(n);
+      if (k.id !== 'posa') { cambia(ev, n, { posa: 0 }); continue; }
+      if (colpoForte) for (const e of vivi(s.eroi)) { const cerone = truccato(s, e, k.trucca); if (cerone !== e.cerone) cambia(ev, e, { cerone }); }
+      cambia(ev, n, colpoForte ? { risposto: true, sporco: true, risposta: costa(n), errori: (n.errori || 0) + 1 } : { risposto: true, risposta: k.lieve });
+    }
     s.contro = { da: pronti.map(n => n.id), chi: vittime.map(e => e.id), dopo: s.fase };
     s.parata = nuovaBarra(s);
     s.fase = 'parata';
@@ -5695,7 +5746,7 @@ function creaRegole(DATI) {
     return libere.includes(vuole) && casuale(s) < segue ? vuole : libere[Math.floor(casuale(s) * libere.length)];
   }
 
-  const azioneContro = n => ({ tipo: 'colpo', molt: D.nemici[n.tipo].contro || G.contrattacco.molt });
+  const azioneContro = n => ({ tipo: 'colpo', molt: (D.nemici[n.tipo].contro || G.contrattacco.molt) * (n.risposta ?? 1) });
   // Il colpo intero, prima della barra
   const dannoContro = (s, n, e) => Math.round(dannoNemico(s, n, azioneContro(n), e, false, s.tempo) * (e.id === 'lui' ? nodo(s, 'spallaTonda', 'molt', 1) : 1));
   // Quello che arriva a ognuno: [{ b, danno }]. Chi è protetto dall'Assassino lascia il colpo a lui
@@ -5708,7 +5759,7 @@ function creaRegole(DATI) {
   function controPrevisto(s, idSkill, bersagli) {
     const k = conNodi(s, idSkill);
     if ((!k.molt && !k.conto) || nodo(s, 'tiroFurtivo', 'mossa', null) === idSkill) return [];
-    const pronti = bersagli.filter(n => n.posa && n.pv > dannoPrevisto(s, idSkill, n)), chi = autoriDi(s, idSkill);
+    const pronti = bersagli.filter(n => replica(n, forte(k) || !!D.ulti[idSkill]) && n.pv > dannoPrevisto(s, idSkill, n)), chi = autoriDi(s, idSkill);
     return !pronti.length ? [] : vivi(chi).map(e => ({ id: e.id, danno: pronti.reduce((t, n) => t + impatto(s, e, dannoContro(s, n, e)).danno, 0) }));
   }
   function finisciContro(s, esito) {
@@ -5737,7 +5788,11 @@ function creaRegole(DATI) {
       const [e] = vivi(difesi).filter(x => x !== attore);
       if (e) { e.attesa = 0; spostato(s, ev, 'anticipo', e); }
     }
-    if (!vivi(s.eroi).length) {
+    crollano(s, ev);
+    if (vivi(s.eroi).length && !vivi(s.nemici).length) {
+      s.attore = null;
+      fineScontro(s, ev);
+    } else if (!vivi(s.eroi).length) {
       perde(s, ev);
     } else if (dopo === 'azione' && attore.pv <= 0) {   // una ulti nel suo turno, e il contrattacco l'ha fatto cadere: il turno è perso
       finisceCarte(s, ev);
@@ -5930,7 +5985,8 @@ function creaRegole(DATI) {
   function riduzione(s, bersaglio, libero = false, reazione = false) {
     if (bersaglio.lato !== 'nemici') return 1;
     const { riduzioneConEvocati: r } = D.nemici[bersaglio.tipo], caldo = ha(s, 'fusione') ? valore(s, 'fusione').subiti : G.incandescente;
-    return (r && evocatiVivi(s) > 0 ? r : 1) * (rovente(bersaglio) ? caldo : 1) * (1 - difesa(bersaglio)) * conGuscio(bersaglio, reazione) * vetro(s, bersaglio, libero) * (bersaglio.scudo > 0 && ha(s, 'lente') ? 1 + valore(s, 'lente').bonus : 1);
+    const { scorza, passa } = regolaDel(bersaglio);
+    return (scorza && !bersaglio.esposto ? scorza : 1) * (passa ? passa[s.favore + F.massimo] : 1) * (r && evocatiVivi(s) > 0 ? r : 1) * (rovente(bersaglio) ? caldo : 1) * (1 - difesa(bersaglio)) * conGuscio(bersaglio, reazione) * vetro(s, bersaglio, libero) * (bersaglio.scudo > 0 && ha(s, 'lente') ? 1 + valore(s, 'lente').bonus : 1);
   }
 
   // --- Scudi dei nemici ---
@@ -5945,7 +6001,7 @@ function creaRegole(DATI) {
       if (n.scudo > 0 && n.scudo < pieno) {
         const forte = colpoForte && (!mirati || mirati.includes(n));
         cambia(ev, n, { scudo: pieno }, 'scudoRegge', { forte });
-        if (forte) torna = Math.max(torna, D.nemici[n.tipo].riverbero || 0);
+        if (forte) { torna = Math.max(torna, costa(n, D.nemici[n.tipo].riverbero || 0)); if (segue(n, 'luce')) cambia(ev, n, { errori: (n.errori || 0) + 1 }); }
       }
       if (rinasceAncora(n) && n.pv < n.pvMax * sogliaRinascita(n)) {
         const pv = Math.round(unaVita(n) * a);
@@ -5955,11 +6011,13 @@ function creaRegole(DATI) {
     const colpi = torna ? riverbero(s, torna) : [];
     if (colpi.length) ev.push({ tipo: 'riverbero', bersagli: colpi.map(x => x.id) });
     for (const { id, danno } of colpi) infliggi(s, unita(s, id), danno, ev, { schegge: true });
+    crollano(s, ev);
   }
   // Quanto fa male la luce che torna indietro, a ognuno del party
   const riverbero = (s, parte) => vivi(s.eroi).map(e => ({ id: e.id, danno: Math.min(Math.round(e.pvMax * parte * (ha(s, 'occhialiScuri') ? valore(s, 'occhialiScuri').molt : 1)), e.pv + e.scudo - 1) })).filter(x => x.danno > 0);
   function scudoCeduto(s, ev, n) {
     cambia(ev, n, { esposto: 1 }, 'scudoRotto');
+    if (segue(n, 'luce')) n.crolla = true;
     if (ha(s, 'eclissi')) cambiaPunti(s, ev, valore(s, 'eclissi').punti);
     if (ha(s, 'costellazione')) cambiaEnergia(s, ev, valore(s, 'costellazione').energia);
     if (ha(s, 'stellaCadente')) for (const x of vivi(s.nemici)) if (x !== n) infliggi(s, x, valore(s, 'stellaCadente').danno, ev, { esplosione: true });
@@ -5976,7 +6034,7 @@ function creaRegole(DATI) {
   // Finita una barra di vita, comincia la prossima, piena: il danno in più si perde. Quello che aveva addosso sparisce
   function barraDopo(s, ev, n, tipo) {
     const f = D.nemici[n.tipo].fase2;
-    cambia(ev, n, { pv: n.pvMax, barra: n.barra + 1, turni: 0, inCarica: false, marchiato: 0, sbilanciato: 0, fuoco: 0, braci: ha(s, 'luciRibalta') ? n.braci : Math.min(n.braci, nodo(s, 'braceCova', 'braci', 0)), esposto: 0, posa: 0, ferita: 0, sangue: [], maledetto: 0, ...(n.rinato && { rinato: false }), ...(n.chiamati && { chiamati: false }), ...(s.gilda && senzaTracce), ...(f && !f.soglia && { faseDue: true, velocita: f.velocita }) }, tipo);
+    cambia(ev, n, { pv: n.pvMax, barra: n.barra + 1, turni: 0, inCarica: false, marchiato: 0, sbilanciato: 0, fuoco: 0, braci: ha(s, 'luciRibalta') ? n.braci : Math.min(n.braci, nodo(s, 'braceCova', 'braci', 0)), esposto: 0, posa: 0, ...(n.risposto && { risposto: false, sporco: false }), ferita: 0, sangue: [], maledetto: 0, ...(n.rinato && { rinato: false }), ...(n.chiamati && { chiamati: false }), ...(s.gilda && senzaTracce), ...(f && !f.soglia && { faseDue: true, velocita: f.velocita }) }, tipo);
     if (scudoMassimo(s, n)) cambia(ev, n, { scudo: scudoMassimo(s, n) }, 'scudoRialzato');
     copreCarte(s, ev, n);
     if (n.lati) {                             // le mosse di questo round restano, dal prossimo cambia giro
@@ -6030,7 +6088,8 @@ function creaRegole(DATI) {
   const rincuora = (s, ev) => morale(ev, s.eroi.filter(e => e.sconforto), () => 0);
 
   // Quanta vita può perdere al massimo quel nemico in un colpo solo
-  const tettoColpo = b => (b.lato === 'nemici' && D.nemici[b.tipo].tettoColpo ? Math.round(unaVita(b) * D.nemici[b.tipo].tettoColpo) : Infinity);
+  const parteColpo = n => D.nemici[n.tipo].tettoColpo || (!n.scoperto && regolaDel(n).toga) || 0;   // in parti di una barra; 0 è senza limite
+  const tettoColpo = b => (b.lato === 'nemici' && parteColpo(b) ? Math.round(unaVita(b) * parteColpo(b)) : Infinity);
   // Lo scudo assorbe il danno prima della vita. sotto: la parte del danno che non ferma, da 0 a 1 (true è tutta)
   function colpito(s, b, danno, libero = false, sotto = false, reazione = false) {
     const totale = Math.max(danno > 0 ? 1 : 0, Math.round(danno * riduzione(s, b, libero, reazione))), assorbito = Math.min(b.scudo || 0, totale - Math.round(totale * sotto)), perso = Math.min(totale - assorbito, tettoColpo(b));
@@ -6051,8 +6110,8 @@ function creaRegole(DATI) {
     const cambi = { ...pulito(s), pv: 0, preso: 1 };
     Object.assign(e, cambi);                  // da qui chi sceglie un bersaglio non lo vede più
     if (D.personaggi[e.id].ruolo === 'parata') for (const x of s.eroi) if (x.protetto) cambia(ev, x, { protetto: 0 });
-    const u = creaNemico(s, 'preso', true), pv = Math.round(unaVita(n) * forza.vita);
-    Object.assign(u, { chi: e.id, lettera: null, pv, pvMax: pv, attacco: n.attacco * forza.attacco, velocita: e.velocita });
+    const u = creaNemico(s, 'preso', true), pv = Math.round(unaVita(n) * (regolaDel(n).vita ?? forza.vita));
+    Object.assign(u, { chi: e.id, da: n.id, lettera: null, pv, pvMax: pv, attacco: n.attacco * forza.attacco, velocita: e.velocita });
     u.attesa = intervallo(u);
     cambia(ev, e, cambi, 'preso', { da: n.id, unita: { ...u } });
   }
@@ -6061,6 +6120,25 @@ function creaRegole(DATI) {
     const cambi = { preso: 0, pv: Math.round(e.pvMax * G.presi.torna), attesa: intervallo(e) };   // aspetta un turno intero, come chi si rialza
     Object.assign(e, cambi);
     cambia(ev, e, cambi, 'liberato', { turni: barraTurni(s) });
+  }
+  // Libera chi era preso: chi lo teneva perde le radici, e se si è fatto presto c'è il premio
+  function strappa(s, ev, u) {
+    const n = unita(s, u.da), { volte, entro, apre } = n ? regolaDel(n) : {};
+    if (!(n?.pv > 0) || !segue(n, 'presi')) return;
+    if (n.radici && !vivi(s.nemici).some(x => x.chi && x.da === n.id)) cambia(ev, n, { radici: 0 });
+    if (u.turni > entro) return;
+    if (apre && n.scudo) { cambia(ev, n, { scudo: 0 }); scudoCeduto(s, ev, n); }
+    if ((n.strappi || 0) >= volte) return;
+    n.strappi = (n.strappi || 0) + 1;
+    premia(s, ev, n, { lascia: 1 });
+  }
+  // A ogni turno di chi è preso chi lo tiene mette una radice, e tutte tolgono vita alla squadra, senza far cadere nessuno
+  function mettonoRadici(s, ev, u) {
+    const n = unita(s, u.da);
+    if (!(n?.pv > 0) || !segue(n, 'presi')) return;
+    const { linfa, massimo } = regolaDel(n), radici = Math.min(massimo, (n.radici || 0) + 1);
+    if (radici !== n.radici) cambia(ev, n, { radici });
+    for (const e of vivi(s.eroi)) infliggi(s, e, Math.min(Math.round(e.pvMax * linfa * radici), e.pv + e.scudo - 1), ev, { schegge: true, radici: true });
   }
   // Battuto chi li ha presi, tornano tutti
   function libera(s, ev) {
@@ -6127,7 +6205,7 @@ function creaRegole(DATI) {
   function infliggi(s, b, danno, ev, { passa = false, sotto = false, ...extra } = {}) {
     if (b.pv <= 0) return;
     if (danno <= 0 && b.immune) return void ev.push({ tipo: 'immune', id: b.id });
-    const prima = b.pv, puro = puroSu(b, danno, extra.reazione), { assorbito, perso, pv: resta } = extra.vero ? { assorbito: 0, perso: puro, pv: Math.max(0, b.pv - puro) } : colpito(s, b, danno, extra.critico || passa, sotto, !!extra.reazione), pv = s.scuola ? Math.max(resta, tieneInPiedi(s, b)) : resta;
+    const prima = b.pv, puro = puroSu(b, danno, extra.reazione), { assorbito, perso, pv: resta } = extra.vero ? { assorbito: 0, perso: puro, pv: Math.max(0, b.pv - puro) } : colpito(s, b, danno, extra.critico || passa, sotto, !!extra.reazione), pv = s.scuola ? Math.max(resta, tieneInPiedi(s, b)) : s.bivio?.grazia && b.lato === 'eroi' ? Math.max(resta, 1) : resta;
     cambia(ev, b, assorbito ? { pv, scudo: b.scudo - assorbito } : { pv }, 'danno', { valore: perso, assorbito, ...extra });
     if (b.lato === 'nemici') lega(s, ev, b, prima - b.pv);
     if (b.lato === 'eroi' && parante(s)) cambiaEnergiaPropria(s, ev, parante(s), Math.round((prima - b.pv) / b.pvMax * 100) * contaConto(parante(s)), true);
@@ -6150,7 +6228,8 @@ function creaRegole(DATI) {
       return;
     }
     ev.push({ tipo: 'morte', id: b.id });
-    if (b.chi) torna(s, ev, unita(s, b.chi));
+    if (b.evocato && !evocatiVivi(s)) for (const n of vivi(s.nemici)) if (segue(n, 'corte')) premia(s, ev, n);
+    if (b.chi) { torna(s, ev, unita(s, b.chi)); strappa(s, ev, b); }
     if (!vivi(s.nemici).some(n => D.nemici[n.tipo].capo && (!s.stampede || faTipo(n.tipo, 'prende')))) libera(s, ev);   // nella Stampede l'altro boss può essere uno che non prende nessuno
     premioNemico(s, b);
     if (!b.evocato) applaudi(s, F.uccisione);
@@ -6457,11 +6536,26 @@ function creaRegole(DATI) {
     }
   }
 
+  // Quanto costa il prossimo errore a chi non rispetta la regola. solita: quanto costerebbe contro chi non ne ha una
+  const costa = (n, solita = 1) => { const e = regolaDel(n).errore; return e ? Math.min(e.tetto, e.da + e.passo * (n.errori || 0)) : solita; };
+  // Il premio di chi rispetta la regola. volte: quanto vale di più. lascia: la vita che gli resta di sicuro
+  function premia(s, ev, n, { volte = 1, lascia = 0 } = {}) {
+    const { premio: { parte = 0, esposto = 0, cura: riprende = 0 }, pena } = regolaDel(n), cambi = { ...(pena && n.errori && { errori: 0 }), ...(esposto && { esposto }) };
+    ev.push({ tipo: 'premioRegola', id: n.id, regola: regolaDel(n).id });
+    if (Object.keys(cambi).length) cambia(ev, n, cambi);
+    if (riprende) for (const e of vivi(s.eroi)) cura(ev, e, Math.round(e.pvMax * riprende));
+    if (parte) infliggi(s, n, Math.min(n.pv - lascia, Math.round(unaVita(n) * parte * volte)), ev, { vero: true, premio: true });
+  }
+  // Il vetro o lo scudo caduti senza errori: il premio arriva a mossa finita
+  function crollano(s, ev) {
+    for (const n of vivi(s.nemici)) if (n.crolla) { n.crolla = false; premia(s, ev, n); }
+  }
   // Rompe il vetro di un nemico. Senza più vetro resta esposto
   function rompi(s, ev, n, quante) {
     const rotte = Math.min(n.lastre, quante);
     if (!rotte || n.pv <= 0) return;
     const lastre = n.lastre - rotte;
+    if (!lastre && segue(n, 'vetro')) { n.crolla = !n.sporco; n.sporco = false; }
     cambia(ev, n, { lastre, ...(!lastre && { esposto: ha(s, 'puntoDebole') ? valore(s, 'puntoDebole').turni : 1 }) }, 'vetroRotto', { rotte });
     if (!lastre && conPassiva(s, 'soffiaFuoco')) accendi(s, ev, n, nodo(s, 'crepaCalda', 'piu', 0));
     if (ha(s, 'luceRiflessa')) cambiaEnergia(s, ev, rotte * valore(s, 'luceRiflessa').energia);
@@ -6476,15 +6570,17 @@ function creaRegole(DATI) {
   function rimbalzo(s, idSkill, bersagli) {
     const k = conNodi(s, idSkill), ulti = !!D.ulti[idSkill];
     if (!k.molt || !(ulti || costoDi(s, idSkill)) || (ulti && !k.di && ha(s, 'cattedrale')) || !bersagli.some(b => b.lastre && b.pv > 0)) return [];
-    return vivi(autoriDi(s, idSkill)).map(e => ({ id: e.id, danno: Math.min(Math.round(e.pvMax * G.corazza.rimbalzo), e.pv + e.scudo - 1) })).filter(x => x.danno > 0);
+    const parte = Math.max(...bersagli.filter(b => b.lastre && b.pv > 0).map(b => costa(b, G.corazza.rimbalzo)));
+    return vivi(autoriDi(s, idSkill)).map(e => ({ id: e.id, danno: Math.min(Math.round(e.pvMax * parte), e.pv + e.scudo - 1) })).filter(x => x.danno > 0);
   }
   // Chi si brucerebbe, e quanto, se la mossa non rompe lo scudo di uno di questi nemici
   function riverberoPrevisto(s, idSkill, bersagli) {
     if (!forte(mossa(idSkill))) return [];
-    return riverbero(s, Math.max(0, ...bersagli.filter(b => ['regge', 'critico'].includes(esitoColpo(s, idSkill, b))).map(b => D.nemici[b.tipo].riverbero || 0)));
+    return riverbero(s, Math.max(0, ...bersagli.filter(b => ['regge', 'critico'].includes(esitoColpo(s, idSkill, b))).map(b => costa(b, D.nemici[b.tipo].riverbero || 0))));
   }
   function rimbalza(s, ev, colpi) {
     if (colpi.length) ev.push({ tipo: 'rimbalzo', bersagli: colpi.map(x => x.id) });
+    if (colpi.length) for (const n of vivi(s.nemici)) if (segue(n, 'vetro')) cambia(ev, n, { errori: (n.errori || 0) + 1, sporco: n.lastre > 0, crolla: false });
     for (const { id, danno } of colpi) infliggi(s, unita(s, id), danno, ev, { schegge: true });
   }
 
@@ -6640,10 +6736,13 @@ function creaRegole(DATI) {
       if (leggi.pulito && ha(s, 'multa')) cambiaEnergia(s, ev, valore(s, 'multa').energia);
     }
     leggi.infranta = false;
+    leggi.condannati = 0;
+    for (const n of vivi(s.nemici)) if (segue(n, 'leggi')) cambia(ev, n, { scoperto: +(leggi.serie >= serieAssolta(s)) });
     if (leggi.serie >= serieAssolta(s)) {
       leggi.serie = 0;
       ev.push({ tipo: 'assoluzione', chi: vivi(s.eroi).map(e => e.id) });
-      for (const e of vivi(s.eroi)) cambia(ev, e, { assolto: ha(s, 'amnistia') ? valore(s, 'amnistia').colpi : 1 });
+      for (const e of vivi(s.eroi)) cambia(ev, e, { assolto: ha(s, 'amnistia') ? valore(s, 'amnistia').colpi : 1, ...(vivi(s.nemici).some(n => segue(n, 'leggi')) && { reati: 0 }) });
+      for (const n of vivi(s.nemici)) if (segue(n, 'leggi')) premia(s, ev, n, { lascia: 1 });
     }
     promulga(s, ev);
   }
@@ -6674,7 +6773,7 @@ function creaRegole(DATI) {
   function condannaPrevista(s, colpevoli) {
     const parte = L.condanna.vita * (ha(s, 'cauzioneLieve') ? valore(s, 'cauzioneLieve').molt : 1), spalle = haNodo(s, 'spalleLarghe') && conPassiva(s, 'spigoli'), tolti = new Map();
     const toglie = (e, quanto) => tolti.set(e, (tolti.get(e) || 0) + quanto);
-    if (s.leggi.appelli) return [];
+    if (s.leggi.appelli || (legislatore(s) && L.tetto && s.leggi.condannati >= L.tetto)) return [];   // in un round davanti al Giudice solo le prime condanne tolgono vita
     for (const e of vivi(colpevoli)) {
       const sua = spalle && spalle !== e && spalle.pv > 0 ? D.nodi.spalleLarghe.parte : 0;
       toglie(e, e.pvMax * parte * (1 - sua));
@@ -6692,6 +6791,7 @@ function creaRegole(DATI) {
     }
     const colpi = condannaPrevista(s, chi);
     s.leggi.infranta = true;
+    s.leggi.condannati = (s.leggi.condannati || 0) + 1;
     ev.push({ tipo: 'condanna', chi: chi.map(e => e.id), leggi });
     for (const { id, danno } of colpi) infliggi(s, unita(s, id), danno, ev, { vero: true, condanna: true });
     for (const e of chi) {
@@ -6710,7 +6810,7 @@ function creaRegole(DATI) {
   function consumaAssoluzione(ev, eroi) {
     for (const e of eroi) if (e.assolto) cambia(ev, e, { assolto: e.assolto - 1 });
   }
-  const reatiDopo = (b, a) => (a.accusa ? Math.min(L.reati, b.reati + a.accusa) : a.perReato ? 0 : b.reati);
+  const reatiDopo = (b, a) => (a.accusa ? Math.min(L.reati, b.reati + a.accusa) : a.perReato || a.parteReato ? 0 : b.reati);
   const reo = s => [...s.eroi].sort((a, b) => (b.pv > 0) - (a.pv > 0) || b.reati - a.reati || a.pv / a.pvMax - b.pv / b.pvMax)[0];
   const valoriLeggi = s => ({ percento: Math.round(L.condanna.vita * (s && ha(s, 'cauzioneLieve') ? valore(s, 'cauzioneLieve').molt : 1) * 100), energia: L.condanna.energia, reati: L.reati, serie: s ? serieAssolta(s) : L.serie, percentoAssolto: Math.round((L.assolto + (s ? nodo(s, 'assoluzionePiena', 'danno', 0) : 0)) * 100) });
 
@@ -6951,7 +7051,9 @@ function creaRegole(DATI) {
       if (eraIntero && idSkill === 'marchio') cambiaEnergia(s, ev, nodo(s, 'marchioPieno', 'energia', 0));
       if (k.raffredda && b.calore) {
         const tolto = Math.min(b.calore, raffredda(s, k)), [ferito] = piuFeriti(s);
+        const caldo = segue(b, 'calore') && b.calore >= regolaDel(b).da;
         cambia(ev, b, { calore: b.calore - tolto });
+        if (caldo) premia(s, ev, b);
         if (ha(s, 'vapore') && ferito) curaConGrazia(s, ev, ferito, tolto * valore(s, 'vapore').cura);
       }
       ritarda(s, ev, idSkill, b);
@@ -7003,7 +7105,7 @@ function creaRegole(DATI) {
     firma(ev, 0, [eroe]);
     scotta(s, ev, [eroe]);
     fineTurno(s, eroe, ev, forte(k));
-    if (k.molt && nodo(s, 'tiroFurtivo', 'mossa', null) !== idSkill) contrattacca(s, ev, bersagli, [eroe]);
+    if (k.molt && nodo(s, 'tiroFurtivo', 'mossa', null) !== idSkill) contrattacca(s, ev, bersagli, [eroe], forte(k));
     return ev;
   }
 
@@ -7059,7 +7161,7 @@ function creaRegole(DATI) {
     firma(ev, 0, coppia(s));
     scotta(s, ev, coppia(s));
     dopoUlti(s, ev, forte(k), ha(s, 'ultiTotale') ? null : bersagli);
-    if (k.molt) contrattacca(s, ev, bersagli, coppia(s));
+    if (k.molt) contrattacca(s, ev, bersagli, coppia(s), true);
     return ev;
   }
   function dopoUlti(s, ev, colpoForte, mirati) {
@@ -7159,7 +7261,7 @@ function creaRegole(DATI) {
     firma(ev, 0, autori);
     scotta(s, ev, autori);
     dopoUlti(s, ev, forte(k));
-    if (k.molt || k.conto) contrattacca(s, ev, bersagli, autori);
+    if (k.molt || k.conto) contrattacca(s, ev, bersagli, autori, true);
     return ev;
   }
 
@@ -7225,7 +7327,7 @@ function creaRegole(DATI) {
   function azioneDi(s, n, turno = n.turni) {
     if (n.lati && s.bivio) {                  // il lato scelto dalla squadra. Lasciato crescere fino in fondo, chi "tracima" colpisce tutti
       const { tracima } = D.nemici[n.tipo], id = n.lati[s.bivio.lato ?? 0], a = D.azioniNemici[id], scelta = a.tipo === 'cura' && !piuFerito(s) ? a.riserva : id, x = { id: scelta, ...D.azioniNemici[scelta] };
-      return tracima && s.bivio.forza >= massimoPeso() && x.tipo === 'colpo' && !x.tutti ? { ...x, tutti: true, molt: x.molt * tracima, tracima: true } : x;
+      return tracima && s.bivio.forza >= (regolaDel(n).pretende || massimoPeso()) && x.tipo === 'colpo' && !x.tutti ? { ...x, tutti: true, molt: x.molt * tracima, tracima: true } : x;
     }
     const d = D.nemici[n.tipo], schema = d.atti ? d.atti[n.barra - 1] : n.faseDue ? d.fase2.schema : d.schema;
     const id = schema[turno % schema.length], a = D.azioniNemici[id];
@@ -7248,9 +7350,31 @@ function creaRegole(DATI) {
   // Quanto è cresciuto il lato scelto, la barra a cui è, e i buff che la squadra ha dimenticato
   const conRicordi = (s, n) => (n.lati && s.bivio ? piuLato(s) * (D.nemici[n.tipo].forze?.[n.barra - 1] ?? 1) * (1 + n.ricordi * G.ricordi.buff) : 1);
   // tempo: quando arriverà il colpo
-  const dannoNemico = (s, n, a, b, protegge, tempo) =>
-    Math.round(n.attacco * spinta(n) * conRicordi(s, n) * (a.molt + (a.perStrato || 0) * b.cerone + (a.perReato || 0) * b.reati) * (1 + (a.rotte || 0) * (lastreMassime(n) - n.lastre)) * umore(s, a) * furia(s, tempo) * (1 - fiacca(s, n, a)) * (n.maledetto ? 1 - Math.max(tratto(s, 'malocchio', 'danno', 0), conPassiva(s, 'cordoglio')?.pv > 0 ? D.passive.cordoglio.fiacca : 0) : 1) * conPallore(b) * (b.nonMorto ? tratto(s, 'pelleFredda', 'subiti', 1) : 1) * (1 + n.calore * G.caloreDanno * (ha(s, 'tempra') ? valore(s, 'tempra').molt : 1)) * (protegge && ha(s, 'baluardo') ? valore(s, 'baluardo').molt : 1) *
-      (ha(s, 'vetro') && protagonista(b) ? valore(s, 'vetro').subiti : 1) * buffMeta(s, 'lanaGrossa', 'subiti', 1) * (1 - nodiMeta(s, b.id, 'parte')) * pesoSu(s, b));
+  // Con quanti errori sulle spalle della squadra partirebbe adesso un suo colpo: quelli in cui la regola non è rispettata si contano, il primo in cui lo è li azzera
+  function errori(s, n) {
+    const { id, pena, da } = regolaDel(n);
+    if (!pena) return 0;
+    if (id === 'pubblico') return Math.min(pena.massimo, Math.max(0, -s.favore));
+    return (id === 'corte' ? evocatiVivi(s) > 0 : n.calore >= da) ? Math.min(pena.massimo, (n.errori || 0) + 1) : 0;
+  }
+  // regolare: il danno senza la pena. senzaErrore: quello che farebbe anche contro chi rispetta la regola
+  function conPena(s, n, a, b, regolare, senzaErrore) {
+    const quanti = errori(s, n);
+    if (!quanti) return regolare;
+    const { pena } = regolaDel(n), piu = Math.round(b.pvMax * quanti * (a.tutti ? pena.tutti : pena.parte));
+    return quanti > 1 ? regolare + piu : Math.min(regolare + piu, Math.max(senzaErrore(), b.pv + (b.scudo || 0) - 1));
+  }
+  const dannoNemico = (s, n, a, b, protegge, tempo) => conPena(s, n, a, b, dannoRegolare(s, n, a, b, protegge, tempo), () => dannoRegolare(s, n.calore ? { ...n, calore: 0 } : n, a, b, protegge, tempo));
+  // Le ombre e le zone già finite seguono già la vita della squadra: lì vale il suo attacco pieno
+  function forzaSu(s, n, b) {
+    const { peso, uguali, pieno } = regolaDel(n);
+    if (s.misura || (s.adatta && !pieno)) return n.attacco;
+    if (s.adatta) return n.attacco * pieno / D.nemici[n.tipo].attacco;
+    return uguali ? b.pvMax * uguali : n.attacco + b.pvMax * (peso || 0);
+  }
+  const dannoRegolare = (s, n, a, b, protegge, tempo) =>
+    Math.round(forzaSu(s, n, b) * spinta(n) * conRicordi(s, n) * (a.molt + (a.perStrato || 0) * b.cerone + (a.perReato || 0) * b.reati) * (1 + (a.rotte || 0) * (lastreMassime(n) - n.lastre)) * umore(s, a) * furia(s, tempo) * (1 - fiacca(s, n, a)) * (n.maledetto ? 1 - Math.max(tratto(s, 'malocchio', 'danno', 0), conPassiva(s, 'cordoglio')?.pv > 0 ? D.passive.cordoglio.fiacca : 0) : 1) * conPallore(b) * (b.nonMorto ? tratto(s, 'pelleFredda', 'subiti', 1) : 1) * (1 + n.calore * G.caloreDanno * (ha(s, 'tempra') ? valore(s, 'tempra').molt : 1)) * (protegge && ha(s, 'baluardo') ? valore(s, 'baluardo').molt : 1) *
+      (ha(s, 'vetro') && protagonista(b) ? valore(s, 'vetro').subiti : 1) * buffMeta(s, 'lanaGrossa', 'subiti', 1) * (1 - nodiMeta(s, b.id, 'parte')) * pesoSu(s, b)) + Math.round(b.pvMax * (a.parteReato || 0) * b.reati);
 
   // Un colpo contro chi ha Granito si divide: una parte la subisce, il resto torna a chi attacca. Senza Granito riflette solo Spigoli
   const paraGranito = s => difende(s, 'granito', D.skill.granito.para), riduceProvocando = (s, id = 'provocazione') => difende(s, id, D.skill[id].riduce);
@@ -7518,7 +7642,7 @@ function creaRegole(DATI) {
         const caduti = colpi.filter(c => c.cade).length, muore = bruciato || (riflesso && torna.pv <= 0);
         if (conPubblico(s)) finto.favore = limitaFavore(finto.favore + caduti * F.caduta + (muore && !n.evocato ? F.uccisione : 0));
         esiti[n.id] = riassumi(colpi, { tipo: 'colpo', azione: a.id, tutti: !!a.tutti, alPostoDi: protegge ? mira.id : null, riflesso: riflesso && torna.perso,
-                                        ritarda: !!a.ritarda, perfora: !!a.perfora, ...debuffDi(a), pubblico: !!a.pubblico, trucca: a.trucca || 0, perStrato: !!a.perStrato, accusa: a.accusa || 0, perReato: !!a.perReato,
+                                        ritarda: !!a.ritarda, perfora: !!a.perfora, ...debuffDi(a), pubblico: !!a.pubblico, trucca: a.trucca || 0, perStrato: !!a.perStrato, accusa: a.accusa || 0, perReato: !!(a.perReato || a.parteReato),
                                         scaldaSe: a.scaldaSe || 0, sfoga: !!a.sfoga, rotte: !!a.rotte, para: difeso?.id ?? null, ...(s.conti && aMano(s, a) && !difeso && { mano: true }), ...(a.tracima && { tracima: true }) });
         if (difeso && !a.tutti) Object.assign(esiti[n.id], { bersaglio: difeso.id, danno: pieno, assorbito: 0 });   // il colpo intero, com'è prima della parata
       }
@@ -7537,6 +7661,8 @@ function creaRegole(DATI) {
   }
 
   function azioneNemico(s, n, ev, esito = null) {   // esito: com'è andata la parata, se qualcuno è coperto
+    const finePosa = !!n.posa && segue(n, 'posa'), pulita = finePosa && !n.sporco;
+    if (finePosa) cambia(ev, n, { posa: 0, risposto: false, sporco: false });
     const a = azioneDi(s, n), calore = caloreDopo(n, a);
     n.turni++;
     decide(s, n);
@@ -7546,6 +7672,9 @@ function creaRegole(DATI) {
     if (n.corroso && n.pv > 0) cambia(ev, n, { corroso: n.corroso - 1 });
     if (n.tenacia && n.pv > 0) cambia(ev, n, { tenacia: n.tenacia - 1 });
     if (n.pv > 0) cambiaCalore(s, ev, n, calore);
+    if (pulita && n.pv > 0) premia(s, ev, n);
+    if (n.chi && n.pv > 0) mettonoRadici(s, ev, n);
+    if (n.pv > 0 && segue(n, 'debiti')) riscuote(s, ev);
   }
   // Il cerone di un colpo: prima lo consuma chi ne approfitta, poi se ne prende altro
   // Lo stesso per i reati: un'accusa ne aggiunge, un colpo che ne approfitta li toglie
@@ -7628,6 +7757,7 @@ function creaRegole(DATI) {
     ev.push({ tipo: 'azioneNemico', id: n.id, azione: a.id, bersagli: colpiti.map(b => b.id), alPostoDi: protegge ? mira.id : null, ...(difeso && { para: parante(s).id }) });
     for (const e of s.eroi) if (e.schiena) cambia(ev, e, { schiena: e.schiena - 1 });
     if (n.inCarica) cambia(ev, n, { inCarica: false });
+    const sbagli = errori(s, n);
     if (protegge) cambia(ev, lui, { guardia: lui.guardia - 1 });
     const roccia = a.tutti && difeso && esito !== 'fallita' ? sinergia(s, 'dietroRoccia') : null, fermato = aMano(s, a) && esito && !difeso ? { perfetta: 0, blocco: G.contrattacco.blocco, fallita: 1 }[esito] : 1, parte = fermato * (!roccia ? 1 : esito === 'perfetta' ? 0 : roccia.blocco);   // quanto del colpo arriva agli altri
     const intero = b => Math.round(dannoNemico(s, n, a, b, protegge, s.tempo) * meno * quota(b)), passa = !difeso || para(s, ev, n, difeso, intero(difeso), esito, !!roccia);   // una parata riuscita ferma anche gli altri effetti del colpo
@@ -7683,6 +7813,7 @@ function creaRegole(DATI) {
       cambia(ev, spalla, dopoRisposta(spalla));
       attaccaFuoriTurno(s, ev, spalla, n, D.passive.fuoriTurno.molt, 'fuoriTurno');
     }
+    if (n.pv > 0 && sbagli !== (n.errori || 0) && regolaDel(n).pena && !segue(n, 'pubblico')) cambia(ev, n, { errori: sbagli });
     if (n.sfida) cambia(ev, n, { sfida: unita(s, n.mira).pv > 0 ? n.sfida - 1 : 0 });
     if (!n.sfida) scegliMira(s, n);
   }
@@ -7790,7 +7921,11 @@ function creaRegole(DATI) {
   const sprecata = (s, id, n) => aVuoto(s, id, n) || delicato(n) && !abbatte(s, id, n) &&
     (n.scudo > 0 ? dannoAtteso(s, id, n) < n.scudo : n.pv - dannoAtteso(s, id, n) < n.pvMax * sogliaRinascita(n));
   // Una ulti contro chi rinasce si tiene per finirlo, a meno che sia ancora quasi intero
-  const daTenere = (s, id, n) => sprecata(s, id, n) || (rinasceAncora(n) && !abbatte(s, id, n) && n.pv <= unaVita(n) * 0.7);
+  const inGuardia = (s, id, n) => !!n.posa && segue(n, 'posa') && !!mossa(id).molt && !abbatte(s, id, n);   // in posa: lì si va di attacco base
+  const daTenere = (s, id, n) => inGuardia(s, id, n) || sprecata(s, id, n) || (rinasceAncora(n) && !abbatte(s, id, n) && n.pv <= unaVita(n) * 0.7);
+  // Il boss che si fa coprire dagli aiutanti: prima cadono loro. Quello troppo caldo: prima il gelo
+  const riparato = (s, n) => segue(n, 'corte') && !n.evocato && evocatiVivi(s) > 0;
+  const daRaffreddare = s => vivi(s.nemici).find(n => segue(n, 'calore') && n.calore >= regolaDel(n).da);
   function sceltaMigliore(s) {
     const eroe = unita(s, s.attore), nemici = vivi(s.nemici);
     const puo = id => !blocco(s, id);
@@ -7801,7 +7936,7 @@ function creaRegole(DATI) {
     const piuForte = [...nemici].sort((a, b) =>
       b.pv * riduzione(s, b) - a.pv * riduzione(s, a))[0];
     const usa = (skill, b) => ({ skill, bersaglio: b ? b.id : null });
-    const taglia = (id, ...b) => rimbalzo(s, id, b).length > 0 || (!mossa(id).leggera && b.every(n => sprecata(s, id, n)));   // il vetro rimanderebbe le schegge, lo scudo reggerebbe: lì si va di attacco base
+    const taglia = (id, ...b) => rimbalzo(s, id, b).length > 0 || b.some(n => inGuardia(s, id, n)) || (!mossa(id).leggera && b.every(n => sprecata(s, id, n)));   // il vetro rimanderebbe le schegge, lo scudo reggerebbe: lì si va di attacco base
     const conclude = id => bersagliValidi(s, id).filter(n => abbatte(s, id, n))
       .sort((a, b) => b.pv - a.pv)[0];
     const marchiati = nemici.filter(n => n.marchiato).sort((a, b) => b.pv - a.pv);
@@ -7839,6 +7974,7 @@ function creaRegole(DATI) {
 
     if (eroe.unione) return sceltaUnita();
     if (conclude(base)) return usa(base, conclude(base));
+    if (eroe.id === 'lui' && s.punti === 1 && daRaffreddare(s) && unita(s, 'lei')?.pv > 0) return usa(base, piuDebole);   // l'ultimo punto è per Freccia gelida
 
     // Spalla: Agguato se stanno per colpire chi segue, altrimenti Uno-due quando avanzano punti
     if (D.personaggi[eroe.id].ruolo === 'spalla') {
@@ -7893,7 +8029,8 @@ function creaRegole(DATI) {
       return D.skill[altro.skill].guadagno ? usa(fendente, piuDebole) : altro;
     }
     function sceltaLui() {
-      const scoperto = marchiati.find(n => !taglia('affondo', n));
+      const scoperto = marchiati.find(n => !taglia('affondo', n) && !riparato(s, n));
+      if (puo('affondo') && nemici.some(n => riparato(s, n)) && conclude('affondo')) return usa('affondo', conclude('affondo'));
       if (puo('affondo') && scoperto) return usa('affondo', scoperto);
       if (puo('affondo') && conclude('affondo')) return usa('affondo', conclude('affondo'));
       if (puo('spazzata') && (nemici.length >= 2 || difesa(nemici[0]) >= G.difesaAlta) && !nemici.some(n => n.sbilanciato) && !taglia('spazzata', ...nemici)) return usa('spazzata');
@@ -7903,6 +8040,7 @@ function creaRegole(DATI) {
       const carico = nemici.find(n => n.inCarica && n.attesa < intervallo(eroe));
       if (carico && puo('frecciaGelida') && !taglia('frecciaGelida', carico)) return usa('frecciaGelida', carico);
       const caldo = nemici.filter(n => n.calore >= 3).sort((a, b) => b.calore - a.calore)[0];
+      if (daRaffreddare(s) && puo('frecciaGelida')) return usa('frecciaGelida', daRaffreddare(s));
       if (caldo && s.punti >= 2 && puo('frecciaGelida')) return usa('frecciaGelida', caldo);
       if (!marchiati.length && puo('marchio') && piuForte.pv > eroe.attacco * 2 && !taglia('marchio', piuForte)) return usa('marchio', piuForte);
       return usa(base, nemici.find(n => n.sbilanciato && !aVuoto(s, base, n)) || piuDebole);
@@ -7987,7 +8125,7 @@ function creaRegole(DATI) {
       }
       if (D.ulti[id].perPunto && s.punti < Math.min(3, puntiMassimi(s))) continue;   // cresce con i punti: con pochi si aspetta
       if (D.ulti[id].pieno && s.energia < energiaMassima(s) && !inPericolo(previsioni(s)).some(x => protagonista(unita(s, x))) && !(s.intesa >= intesaMassima(s) && vivi(s.nemici).some(n => n.marchiato))) continue;   // si aspetta che valga il doppio, se nessuno dei due sta per cadere e non è già pronta la prossima Promessa
-      const b = bersagliValidi(s, id).filter(n => !daTenere(s, id, n)).sort((x, y) => dannoPrevisto(s, id, y) - dannoPrevisto(s, id, x) || y.pv - x.pv)[0];
+      const b = bersagliValidi(s, id).filter(n => !daTenere(s, id, n) && !riparato(s, n)).sort((x, y) => dannoPrevisto(s, id, y) - dannoPrevisto(s, id, x) || y.pv - x.pv)[0];
       if (b && b.pv + b.scudo > dannoSkill(s, unita(s, 'lui'), 'affondo', b) * riduzione(s, b)) return { ulti: id, bersaglio: b.id };
     }
     return null;
