@@ -103,10 +103,10 @@ test('Freccia gelida raffredda; incandescente subisce di più, e il danno mostra
 test('vampata: colpisce tutti col calore accumulato, poi lo azzera; Guardia non la ferma', () => {
   const { s, n, lui, lei, chierica } = scontro('capomastro');
   Object.assign(n, { turni: 2, calore: 4 });
-  const danno = Math.round(20 * 0.7 * (1 + 4 * G.caloreDanno)), i = R.intenzione(s, n);
+  const { pena } = DATI.nemici.capomastro.regola, danno = e => Math.round(20 * 0.7 * (1 + 4 * G.caloreDanno)) + Math.round(e.pvMax * pena.tutti), i = R.intenzione(s, n);   // così caldo c'è anche la sua pena, al primo errore
   assert.ok(i.tutti && i.sfoga && i.colpi.length === 3);
   R.avanza(s);
-  assert.deepEqual([lui, lei, chierica].map(e => e.pvMax - e.pv), [danno, danno, danno]);
+  assert.deepEqual([lui, lei, chierica].map(e => e.pvMax - e.pv), [lui, lei, chierica].map(danno));
   assert.deepEqual([n.calore, lui.guardia], [0, 1]);
 });
 
@@ -174,7 +174,7 @@ test('offerte: i buff della Fucina escono solo lì e più spesso degli altri', (
 // Prima di ogni azione nemica, l'intenzione mostrata deve essere quello che succede a ogni bersaglio
 test('intenzioni esatte in run intere nella Fucina', () => {
   let colpi = 0, aTutti = 0, cadute = 0, caldi = 0, scudi = 0;
-  for (let seme = 0; seme < 330; seme++) {
+  for (let seme = 0; seme < 420; seme++) {
     const p = progressi({ nodi: seme % 2 ? Object.keys(DATI.nodi) : [], gear: { spada: 3, corazza: 3, arco: 3, mantello: 3, bastone: 3, veste: 3 } });
     for (const id of Object.keys(p.livelli)) p.livelli[id] = 3;
     const s = R.nuovaRun(seme, p, false, 'fucina');
