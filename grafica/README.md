@@ -147,7 +147,7 @@ Lo scudo dei personaggi non ha un'icona in scena: è la barra azzurra sulla sche
 
 - Chi ha addosso che cosa lo dice `stati.js`; icone e colori sono in `stati`, dentro `aspetto.js`, nomi e spiegazioni in `legenda`, dentro `testi.js`. Uno stato nuovo vuole una voce in tutti e tre: una prova gioca delle run in ogni zona e dice se le regole mettono addosso a qualcuno qualcosa che qui manca. Se non cambia mai durante lo scontro va anche in `FISSI`.
 - Le spiegazioni devono stare quasi tutte su una riga: `node --test prove/legenda.js` dice quali no, e se manca qualcosa.
-- Il foglio della legenda e il suo pulsante sono in `formati`. In orizzontale finisce prima delle icone dei personaggi, e le intenzioni dei nemici si scansano. In verticale, dove sopra ai nemici non c'è posto, copre il messaggio e le schede dei personaggi: lì parte chiusa. Altrove sta dove compare il richiamo delle ulti: finché c'è quello, il foglio si toglie.
+- Il foglio della legenda e il suo pulsante sono in `formati`. In orizzontale finisce prima di ciò che sta sopra ai personaggi, stati e scritte come «Può cadere!» (`cimaEroi` in `targhe.js`, che conta il posto della scritta anche quando non c'è): con meno spazio ha più pagine, e se non ci sta nemmeno una riga resta il pulsante. Il foglio di uno solo resta intero. Le intenzioni dei nemici si scansano. In verticale, dove sopra ai nemici non c'è posto, copre il messaggio e le schede dei personaggi: lì parte chiusa. Altrove sta dove compare il richiamo delle ulti: finché c'è quello, il foglio si toglie.
 
 ## L'interfaccia dello scontro
 
