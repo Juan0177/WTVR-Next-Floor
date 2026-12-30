@@ -519,21 +519,25 @@ const DATI = {
                         [['coltelloTorta', 'zuppa'], ['sediaVuota', 'brindisi'], ['mestolo', 'carezza'], ['coltelloTorta', 'zuppa']],
                         [['mestolo', 'zuppa']]] },
     // La cima: i colpi a bersaglio singolo vanno a chi paga, "mira" conta solo se chi paga è caduto. regola "quote": cresce e tetto come in "generali". premio: la parte di barra che perde quando paga chi deve,
-    // tante volte quanti sono i round giusti di fila, fino a "massimo". barre: in quanti si paga in ogni barra di vita; soli: possono pagare solo John e Jane
-    stivaliVuoti: { vita: 2600000, attacco: 9000, velocita: 145, mira: 'giro', colore: '#7a5a42',
+    // tante volte quanti sono i round giusti di fila, fino a "massimo". barre: in quanti si paga in ogni barra di vita; soli: possono pagare solo John e Jane.
+    // uguali: come nelle regole dei boss, ogni colpo è una parte della vita massima di chi lo prende, e prende il posto dell'attacco: il conto pesa uguale per tutti. Il Portinaio e la Torre agiscono tre volte a round, e "atti" si legge a tre a tre
+    stivaliVuoti: { vita: 4600000, attacco: 1500, uguali: 0.25, velocita: 145, mira: 'giro', colore: '#7a5a42',
                  schema: ['calcio', 'calcio', 'pestone'] },
-    cappotto:  { indole: 'oscuro', vita: 2600000, attacco: 11500, velocita: 105, difesa: 0.2, mira: 'giro', colore: '#4a4458', barre: 2,
+    cappotto:  { indole: 'oscuro', vita: 3500000, attacco: 2400, uguali: 0.4, velocita: 105, difesa: 0.2, mira: 'giro', colore: '#4a4458', barre: 2,
                  schema: ['manicaLunga', 'abbraccioVuoto'] },
-    valigia:   { vita: 3000000, attacco: 10500, velocita: 85, difesa: 0.4, mira: 'giro', colore: '#8a6238', barre: 2,
+    valigia:   { vita: 3300000, attacco: 2400, uguali: 0.4, velocita: 85, difesa: 0.4, mira: 'giro', colore: '#8a6238', barre: 2,
                  schema: ['carica', 'valigiata', 'chiudeCerniera'] },
-    portinaio: { vita: 24000000, attacco: 15000, velocita: 100, difesa: 0.3, mira: 'giro', colore: '#3f5f56', barre: 2, capo: true,
-                 regola: { id: 'quote', cresce: 0.25, tetto: 3, premio: { parte: 0.015 }, massimo: 3, barre: [{ quanti: 1 }, { quanti: 1 }] },
-                 schema: ['mazzoChiavi', 'presentaConto', 'suonaCampanello', 'carica', 'chiudePorta'],
-                 atti: [['mazzoChiavi', 'presentaConto', 'suonaCampanello', 'carica', 'chiudePorta'], ['presentaConto', 'mazzoChiavi', 'carica', 'chiudePorta', 'suonaCampanello']] },
-    torre:     { indole: 'oscuro', vita: 26000000, attacco: 17000, velocita: 100, difesa: 0.3, resiste: { ritardo: 0.5 }, mira: 'giro', colore: '#6a5a6e', barre: 3, capo: true,
-                 regola: { id: 'quote', cresce: 0.4, tetto: 4, premio: { parte: 0.02 }, massimo: 4, barre: [{ quanti: 1 }, { quanti: 2, parti: 0.65 }, { quanti: 1, soli: true }] },
-                 schema: ['scalino', 'crolloPietre', 'scalino', 'carica', 'ultimoPiano'],
-                 atti: [['scalino', 'crolloPietre', 'scalino', 'carica', 'ultimoPiano', 'finestraAccesa'], ['scalino', 'finestraAccesa', 'carica', 'ultimoPiano', 'scalino', 'crolloPietre'], ['scalino', 'carica', 'desiderio', 'scalino', 'crolloPietre']] },
+    portinaio: { vita: 36000000, attacco: 4500, velocita: 300, difesa: 0.3, mira: 'giro', colore: '#3f5f56', barre: 2, capo: true,
+                 regola: { id: 'quote', uguali: 0.75, cresce: 0.32, tetto: 6, premio: { parte: 0.08 }, massimo: 3, barre: [{ quanti: 1 }, { quanti: 1 }] },
+                 schema: ['mazzoChiavi', 'suonaCampanello', 'presentaConto'],
+                 atti: [['mazzoChiavi', 'suonaCampanello', 'presentaConto', 'mazzoChiavi', 'carica', 'chiudePorta'],
+                        ['presentaConto', 'mazzoChiavi', 'suonaCampanello', 'carica', 'chiudePorta', 'mazzoChiavi']] },
+    torre:     { indole: 'oscuro', vita: 38000000, attacco: 5200, velocita: 300, difesa: 0.3, resiste: { ritardo: 0.5 }, mira: 'giro', colore: '#6a5a6e', barre: 3, capo: true,
+                 regola: { id: 'quote', uguali: 0.85, cresce: 0.38, tetto: 7, premio: { parte: 0.1 }, massimo: 3, barre: [{ quanti: 1 }, { quanti: 2, parti: 0.65 }, { quanti: 1, soli: true }] },
+                 schema: ['scalino', 'crolloPietre', 'scalino'],
+                 atti: [['scalino', 'crolloPietre', 'scalino', 'carica', 'ultimoPiano', 'scalino', 'scalino', 'finestraAccesa', 'scalino'],
+                        ['scalino', 'crolloPietre', 'scalino', 'carica', 'ultimoPiano', 'scalino', 'finestraAccesa', 'scalino', 'scalino'],
+                        ['scalino', 'scalino', 'crolloPietre', 'scalino', 'carica', 'desiderio']] },
     // Uno della squadra preso da un boss: vita, attacco e velocità arrivano da "presi" e da chi è
     preso:     { vita: 1, attacco: 1, velocita: 100, mira: 'caso', colore: '#7a5ac8',
                  schema: ['attacco'] },
@@ -672,17 +676,17 @@ const DATI = {
     pestone:       { tipo: 'colpo', molt: 0.8, ritarda: 30 },
     manicaLunga:   { tipo: 'colpo', molt: 1.0 },
     abbraccioVuoto: { tipo: 'colpo', molt: 1.3, lento: 1 },
-    valigiata:     { tipo: 'colpo', molt: 2.6 },
+    valigiata:     { tipo: 'colpo', molt: 1.9 },
     chiudeCerniera: { tipo: 'colpo', molt: 0.35, tutti: true },
     mazzoChiavi:   { tipo: 'colpo', molt: 1.1 },
     presentaConto: { tipo: 'colpo', molt: 0.8, rubaPunti: 1 },
     suonaCampanello: { tipo: 'colpo', molt: 0.35, tutti: true },
-    chiudePorta:   { tipo: 'colpo', molt: 2.4 },
+    chiudePorta:   { tipo: 'colpo', molt: 1.4 },
     scalino:       { tipo: 'colpo', molt: 1.0 },
     crolloPietre:  { tipo: 'colpo', molt: 0.35, tutti: true },
     finestraAccesa: { tipo: 'cura', parte: 0.05, riserva: 'scalino' },
-    ultimoPiano:   { tipo: 'colpo', molt: 2.2 },
-    desiderio:     { tipo: 'colpo', molt: 2.8 },
+    ultimoPiano:   { tipo: 'colpo', molt: 1.3 },
+    desiderio:     { tipo: 'colpo', molt: 1.4 },
     // tipo 'ozia': non fa male a nessuno. curaSe: parte della sua vita massima che si cura. regala: punti abilità al party
     morso:         { tipo: 'colpo', molt: 1.0 },
     beccata:       { tipo: 'colpo', molt: 1.0 },
@@ -3370,7 +3374,7 @@ const TESTI = {
     quote: {
       nome: 'Fair Shares', testo: 'Every blow aimed at one person goes to whoever pays this round. Take turns: whoever pays out of turn makes those blows heavier.',
       titolo: 'Round {round}: who pays?', titoloDue: 'Round {round}: which two pay?', titoloSoli: 'Round {round}: one of you, or the other', scegliDue: 'Two pay together: each one takes {parti}% of every blow. Choose the first.', scegliSecondo: '{chi} pays. Who else?', cambia: 'Choose again',
-      volte: 'Paid so far: {volte}', giusto: 'It\'s their turn', avanzo: 'Out of turn by {avanzo}: +{percento}% damage', prende: 'Takes {danno} this round', cade: 'Would fall', grazia: 'First mistake: nobody falls this round',
+      volte: 'Paid so far: {volte}', giusto: 'It\'s their turn', avanzo: 'Out of turn by {avanzo}: +{percento}% damage', prende: 'Takes {danno} from the first blows', cade: 'Would fall', arriva: 'Coming this round: {elenco}', mossa: '{chi}: {mosse}', tutti: '{mossa} (everyone)', grazia: 'First mistake: nobody falls this round',
       paga: '{chi} pays this round.', pagaMale: '{chi} pays again: single blows hit harder, +{percento}%.', imposto: 'Nobody else can pay: {chi} pays, and it doesn\'t count.', serie: 'Right rounds in a row: {serie}', premio: '{chi} takes the money and loses a piece of the bar.', deciso: 'on whoever pays',
     },
     // I finali. nome e una riga su come va a finire: le scene stanno nella grafica
@@ -4283,14 +4287,14 @@ const TESTI = {
     quote: {
       nome: 'Un po\' per uno', testo: 'Ogni colpo diretto a uno solo va a chi paga questo round. Fate a turno: chi paga fuori turno rende quei colpi più pesanti.',
       titolo: 'Round {round}: chi paga?', titoloDue: 'Round {round}: quali due pagano?', titoloSoli: 'Round {round}: o tu o l\'altro', scegliDue: 'Si paga in due: ognuno prende il {parti}% di ogni colpo. Scegliete il primo.', scegliSecondo: 'Paga {chi}. E poi?', cambia: 'Scegli di nuovo',
-      volte: 'Ha già pagato: {volte}', giusto: 'È il suo turno', avanzo: 'Fuori turno di {avanzo}: +{percento}% danni', prende: 'Questo round prende {danno}', cade: 'Cadrebbe', grazia: 'Primo errore: in questo round non cade nessuno',
+      volte: 'Ha già pagato: {volte}', giusto: 'È il suo turno', avanzo: 'Fuori turno di {avanzo}: +{percento}% danni', prende: 'Prende {danno} dai primi colpi', cade: 'Cadrebbe', arriva: 'In arrivo questo round: {elenco}', mossa: '{chi}: {mosse}', tutti: '{mossa} (tutti)', grazia: 'Primo errore: in questo round non cade nessuno',
       paga: 'Questo round paga {chi}.', pagaMale: 'Paga ancora {chi}: i colpi singoli fanno più male, +{percento}%.', imposto: 'Non può pagare nessun altro: paga {chi}, e non conta.', serie: 'Round giusti di fila: {serie}', premio: '{chi} prende i soldi e perde un pezzo di barra.', deciso: 'a chi paga',
     },
     // I finali. nome e una riga su come va a finire: le scene stanno nella grafica
     finali: {
       titolo: 'Un desiderio solo', testo: 'La Torre è in ginocchio, e i debiti li paga sempre. Avete un desiderio, e sanno tutti chi è il prezzo.', scegli: 'Esprimete il desiderio', aperto: 'La Torre aspetta ancora il vostro desiderio.', ultimo: 'Che cosa avete chiesto: {nome}',
       pagoIo: { nome: 'Pago io', testo: '{chi} resta lassù. Chi la Torre aveva preso torna a casa. In tavola c\'è un piatto solo.' },
-      tetto: { nome: 'Un tetto e un paio di stivali', testo: 'Chiedete la cosa su cui scherzate da sempre, e la avete. Il tetto smette di perdere. La mattina dopo qualcun altro comincia a salire, e il conto è suo.' },
+      tetto: { nome: 'Un tetto e un paio di stivali', testo: 'Chiedete la cosa su cui scherzate da sempre, e la ottenete. Il tetto smette di perdere. La mattina dopo qualcun altro comincia a salire, e il conto è suo.' },
       meta: { nome: 'A metà', testo: 'Restituite le due monete che avete buttato da bambini. Il conto è pagato per intero e la Torre si spegne. Da adesso, quando cadete, non vi riporta a casa nessuno.' },
     },
     stati: { paga: 'Paga', resto: 'Resto giusto', reati: 'Reati {reati}', assolto: 'Assolto', sconforto: 'Morale basso {turni}', lento: 'Rallentato {turni}', scotta: 'Scottato {turni}', protetto: 'Protetto', certo: 'Critico sicuro', cerone: 'Cerone {cerone}', posa: 'In posa', dirige: 'Dirige lui', duro: 'Al massimo {percento}% a colpo', rende: 'Resto', ferita: 'Sanguina {ferita}', filo: 'Filo {filo}', cupola: 'Scudo {scudo}', rinasce: 'Si cura sotto il {percento}%', barra: 'Barra di vita {barra}/{barre}', aTerra: 'A terra', nonSiRialza: 'Non si rialza', nonSiRialzaBreve: 'Fuori', rialzato: 'Rialzo usato', guardia: 'Guardia', copertura: 'Copertura', benedetto: 'Benedizione', provoca: 'Provoca', vetro: 'Vetro {lastre}', esposto: 'Esposto', maledetto: 'Maledetto {turni}', granito: 'Granito', agguato: 'Agguato', raffica: 'Tocca a me', vigila: 'Nessuno passa {vigila}', cova: 'Braci tenute {cova}', nonMorto: 'Non morto', pallore: 'Pallore {pallore}', demoralizzato: 'Demoralizzato {demoralizzato}', radunato: 'Radunato', oscuro: 'Oscuro', sacro: 'Sacro', maleficio: 'Blood Curse {turni}', sangue: 'Sangue maledetto {sangue}', fuoriTurno: 'Fuori turno', schiena: 'Schiena', promessa: 'Promessa {promessa}', ancora: 'Agisce ancora', rischio: 'Può cadere!', marchiato: 'Marchiato', sbilanciato: 'Sbilanciato', fuoco: 'In fiamme {turni}', braci: 'Braci {braci}', calore: 'Calore {livello}', incandescente: 'Incandescente', carico: 'Carico', fase2: 'Fase 2', tu: 'Tu', sfidato: 'In sfida',
@@ -5137,6 +5141,12 @@ function creaRegole(DATI) {
     const { cresce, tetto } = numeriQuote(s, chiRiscuote(s) || s.nemici[0]), { conti, serie, errori, quanti, possono, fino } = s.quote;
     return { round: Math.round(fino / G.durataRound), quanti, possono: [...possono], conti: { ...conti }, serie, tetto, grazia: !errori, soli: !!barraQuote(s).soli, parti: barraParti(s), costa: avanzo => cresce * Math.min(tetto, Math.max(0, avanzo)) };
   }
+  // Che cosa farà ogni nemico da qui alla fine del round, turno per turno: { id: [azione] }. Serve a scegliere chi paga: previsioni() dice solo la prima mossa di ognuno. Un turno ritardato o anticipato cambia i conti
+  const azioniRound = s => (!s.quote ? {} : Object.fromEntries(vivi(s.nemici).map(n => {
+    const mosse = [];
+    for (let k = 0; s.tempo + n.attesa + k * intervallo(n) <= s.quote.fino + EPS; k++) mosse.push(azioneDi(s, n, n.turni + k));
+    return [n.id, mosse];
+  })));
   const previsioniPaga = (s, ids) => previsioni(conPaga(s, ids));
   // Il turno di quel nemico arriva quando si sarà già scelto di nuovo
   const oltreQuote = (s, attesa) => !!s.quote && (s.fase === 'paga' || s.tempo + attesa > s.quote.fino + EPS);
@@ -5145,11 +5155,11 @@ function creaRegole(DATI) {
   // Auto rispetta i turni. Tra chi deve pagare manda chi ci perde di meno rispetto a un round qualunque: così i round leggeri vanno ai fragili e quelli pesanti a chi li regge. Sbaglia turno solo se così salva qualcuno
   function pagaAutomatica(s) {
     if (s.fase !== 'paga') return null;
-    const { spavento, fuori } = G.quote.auto, base = vivi(s.nemici).reduce((t, n) => t + n.attacco, 0);
+    const { spavento, fuori } = G.quote.auto, base = e => vivi(s.nemici).reduce((t, n) => t + forzaSu(s, n, e), 0);
     const costo = ids => {
       const x = conPaga(s, ids), previste = Object.values(previsioni(x)), colpi = previste.flatMap(i => (i.quota ? [] : i.colpi || []));
       const perde = colpi.reduce((t, c) => t + c.danno / unita(x, c.id).pvMax, 0), cade = new Set(colpi.filter(c => c.cade).map(c => c.id)).size;
-      const solito = ids.reduce((t, id) => { const e = unita(x, id); return t + base * barraParti(s) / e.pvMax; }, 0), resta = Math.min(...ids.map(id => { const e = unita(x, id); return e.pv / e.pvMax; }));
+      const solito = ids.reduce((t, id) => { const e = unita(x, id); return t + base(e) * barraParti(s) / e.pvMax; }, 0), resta = Math.min(...ids.map(id => { const e = unita(x, id); return e.pv / e.pvMax; }));
       return perde - solito + (1 - resta) * 0.5 + cade * spavento + (x.quote.avanzo ? fuori : 0);
     };
     return paganti(s).map(ids => ({ ids, costo: costo(ids) })).reduce((a, b) => (b.costo < a.costo - EPS ? b : a)).ids;
@@ -6535,11 +6545,11 @@ function creaRegole(DATI) {
 
   // Il primo lato preteso in uno scontro lascia tutti in piedi, e così la prima volta che paga chi non doveva
   const graziato = (s, b, pv) => ((s.bivio?.grazia || s.quote?.grazia) && b.lato === 'eroi' ? Math.max(pv, 1) : pv);
-  const puroSu = (b, danno, reazione) => Math.min(Math.max(1, Math.round(danno * conGuscio(b, reazione))), tettoColpo(b));
+  const puroSu = (b, danno, reazione, premio) => Math.min(Math.max(1, Math.round(danno * conGuscio(b, reazione))), premio ? Infinity : tettoColpo(b));   // il premio di una regola non è un colpo: passa intero
   function infliggi(s, b, danno, ev, { passa = false, sotto = false, ...extra } = {}) {
     if (b.pv <= 0) return;
     if (danno <= 0 && b.immune) return void ev.push({ tipo: 'immune', id: b.id });
-    const prima = b.pv, puro = puroSu(b, danno, extra.reazione), { assorbito, perso, pv: resta } = extra.vero ? { assorbito: 0, perso: puro, pv: Math.max(0, b.pv - puro) } : colpito(s, b, danno, extra.critico || passa, sotto, !!extra.reazione), pv = s.scuola ? Math.max(resta, tieneInPiedi(s, b)) : graziato(s, b, resta);
+    const prima = b.pv, puro = puroSu(b, danno, extra.reazione, extra.premio), { assorbito, perso, pv: resta } = extra.vero ? { assorbito: 0, perso: puro, pv: Math.max(0, b.pv - puro) } : colpito(s, b, danno, extra.critico || passa, sotto, !!extra.reazione), pv = s.scuola ? Math.max(resta, tieneInPiedi(s, b)) : graziato(s, b, resta);
     cambia(ev, b, assorbito ? { pv, scudo: b.scudo - assorbito } : { pv }, 'danno', { valore: perso, assorbito, ...extra });
     if (b.lato === 'nemici') lega(s, ev, b, prima - b.pv);
     if (b.lato === 'eroi' && parante(s)) cambiaEnergiaPropria(s, ev, parante(s), Math.round((prima - b.pv) / b.pvMax * 100) * contaConto(parante(s)), true);
@@ -7772,7 +7782,7 @@ function creaRegole(DATI) {
   const dannoNemico = (s, n, a, b, protegge, tempo) => conPena(s, n, a, b, dannoRegolare(s, n, a, b, protegge, tempo), () => dannoRegolare(s, n.calore ? { ...n, calore: 0 } : n, a, b, protegge, tempo));
   // Le ombre e le zone già finite seguono già la vita della squadra, e nei Sotterranei un miniboss segue la sua ondata: lì vale il suo attacco pieno
   function forzaSu(s, n, b) {
-    const { peso, uguali, pieno } = regolaDel(n), segue = s.adatta || s.ondata;
+    const { peso, uguali = D.nemici[n.tipo]?.uguali, pieno } = regolaDel(n), segue = s.adatta || s.ondata;
     if (s.misura || (segue && !pieno)) return n.attacco;
     if (segue) return n.attacco * pieno / D.nemici[n.tipo].attacco;
     return uguali ? b.pvMax * uguali : n.attacco + b.pvMax * (peso || 0);
@@ -9771,7 +9781,7 @@ function creaRegole(DATI) {
   }
 
   const conScotta = f => (s, ...altro) => { const ev = f(s, ...altro); return ev && scottaLink(s, ev); };
-  return { effettiUlti, serveAdesso, comeUlti: conNodi, mosseEroe, conBravura, saraCritico, contoCritico, probCritico, scegliLato, conLato, previsioniLato, conQuote, soloStoria, scegliPaga, conPaga, previsioniPaga, regolaPaga, avanzoDi, avanzoCon, paganti, pagaAutomatica, finaleAperto, scegliFinale, mosseDi, cresce, piuLato, scordato, daDimenticare, dimentica, prestati, perCorredo, corredoDi, scegliCorredo, allaPari, daRiportare, riporta, riportabili, daDifendere,
+  return { effettiUlti, serveAdesso, comeUlti: conNodi, mosseEroe, conBravura, saraCritico, contoCritico, probCritico, scegliLato, conLato, previsioniLato, conQuote, soloStoria, scegliPaga, conPaga, previsioniPaga, regolaPaga, azioniRound, avanzoDi, avanzoCon, paganti, pagaAutomatica, finaleAperto, scegliFinale, mosseDi, cresce, piuLato, scordato, daDimenticare, dimentica, prestati, perCorredo, corredoDi, scegliCorredo, allaPari, daRiportare, riporta, riportabili, daDifendere,
            ferisci: infliggi, dannoNemico, rinasceAncora, spinta, infrante, vietata, leggiProssime, condannaPrevista, valoriLeggi, serieAssolta, clausoleAperte, clausoleRun, cambiaClausola, valoriClausola, oroClausole,
            versoLivello, MATERIALI, numeroProva, provaAperta, livelloEroe, livelloSkill, massimoEroi, massimoSkill, prossimoLivelloEroe, prossimoLivelloSkill, alzaEroe, alzaSkill, finoEroe, finoSkill, finoGear, alzaEroeMax, alzaSkillMax, compraMax, materialiPiano, piuSkill, piuMosse,
            inNegozio, bloccoSovratempra, sovratempra, valoriSovratempra, bloccoVotiva, votiva, valoriVotiva, bloccoInRosso, inRosso, valoriInRosso, temprePersonali, ricarica, ricaricaCoppia,
@@ -11006,6 +11016,7 @@ const Interfaccia = (() => {
   // La cima: chi paga questo round. In due se ne sceglie uno alla volta, e i conti si vedono sul secondo
   function schermataPaga(primo = null) {
     const { round, quanti, possono, soli, parti, costa, serie, grazia } = Regole.regolaPaga(stato), carte = crea('div', 'carte'), secondo = quanti > 1 && !primo;
+    const elenco = Object.entries(Regole.azioniRound(stato)).filter(([, mosse]) => mosse.length).map(([id, mosse]) => t('quote.mossa', { chi: nome(id), mosse: mosse.map(a => (a.tutti ? t('quote.tutti', { mossa: nomeAzione(a.id) }) : nomeAzione(a.id))).join(', ') })).join('. ');
     const scegli = ids => { const ev = Regole.scegliPaga(stato, ids); if (!ev) return; $('velo').hidden = true; riproduci(incassa(ev)); };
     for (const id of possono.filter(x => x !== primo)) {
       const ids = primo ? [primo, id] : [id], testi = [t('quote.volte', { volte: stato.quote.conti[id] })];
@@ -11021,7 +11032,7 @@ const Interfaccia = (() => {
       carte.append(c);
     }
     apri(t(soli ? 'quote.titoloSoli' : quanti > 1 ? 'quote.titoloDue' : 'quote.titolo', { round }), crea('p', '', t('quote.testo')), ...(quanti > 1 ? [crea('p', '', primo ? t('quote.scegliSecondo', { chi: nome(primo) }) : t('quote.scegliDue', { parti: Math.round(parti * 100) }))] : []),
-      ...(serie ? [crea('p', 'premio', t('quote.serie', { serie }))] : []), carte, ...(primo ? [pulsante('cambia-paga', t('quote.cambia'), () => schermataPaga(), 'avanti')] : []));
+      crea('p', '', t('quote.arriva', { elenco })), ...(serie ? [crea('p', 'premio', t('quote.serie', { serie }))] : []), carte, ...(primo ? [pulsante('cambia-paga', t('quote.cambia'), () => schermataPaga(), 'avanti')] : []));
   }
 
   // Quale effetto hanno i critici di un personaggio: dal fabbro vale per sempre, nel camerino per questa run
