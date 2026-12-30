@@ -507,6 +507,13 @@ test('ogni boss dice la sua regola: targa, legenda, foglio e spiegazione, in tut
     const { nome, testo } = Glossario.spiega('regola', p), largo = Math.min(F.largo - 32, testo.length > 420 && F.largo > F.alto ? 430 : 330), alto = P.aCapo(testo, largo - 28).length * 15 + 56;
     assert.doesNotMatch(nome + testo, /[{}]|undefined|NaN/, `${dove}: ${testo}`);
     assert.ok(alto <= F.scena - 4, `${dove}: alta ${alto} su ${F.scena}`);
+    if (n.regola.id === 'leggi') {           // la toga ce l'ha solo il Giudice: dell'Avvocato non se ne parla mai, e i numeri sono i suoi
+      const { toga, condanna = D.generali.leggi.condanna.vita, premio } = D.nemici[n.tipo].regola, tutto = [nome, testo, Glossario.regola(n, p, 'breve'), Glossario.regola(n, p, 'premio', { chi: '' })].join(' ');
+      assert.equal(/toga|robe/i.test(tutto), !!toga, `${dove}: ${tutto}`);
+      assert.equal(Stati.nemico(n, p.vista).some(([id]) => id === 'toga' || id === 'togaGiu'), !!toga, dove);
+      for (const x of [condanna, premio.parte]) assert.ok(testo.includes(Math.round(x * 100) + '%'), `${dove}: ${testo}`);
+      for (const [a, x] of Object.entries(D.azioniNemici).filter(([, x]) => x.parteReato)) assert.equal(testo.includes(TESTI[lingua].azioniNemici[a]) && testo.includes(Math.round(x.parteReato * 100) + '%'), JSON.stringify(D.nemici[n.tipo].atti).includes(`"${a}"`), `${dove}: ${a}`);
+    }
     Object.assign(P.legenda, { larga });
     const breve = P.legenda.voce(['nemici', 'regola'], F.legenda.foglio[2] - 26);
     if (breve.righe.length > 1) lunghe.add(`${lingua} ${n.regola.id}: ${breve.righe.join(' | ')}`);

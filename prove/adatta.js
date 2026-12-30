@@ -39,13 +39,14 @@ test('una zona che non è nell\'elenco tiene i suoi numeri', () => {
   try { assert.equal(R.nuovaRun(3, progressi(4), false, 'cripta').adatta, null); } finally { DATI.adatta.zone = { cripta, ...DATI.adatta.zone }; }
 });
 
-test('il boss ha un numero suo: vale solo all\'ultimo piano, e la gilda ha il proprio', () => {
+test('il boss e il guardiano hanno un numero loro: vale solo al loro piano, e la gilda ha il proprio', () => {
   const p = progressi(9);
   for (const [zona, numeri] of Object.entries(DATI.adatta.zone)) if (!R.conMete(zona)) for (const gilda of [false, true]) {
-    const { boss = 0, saleBoss = 0 } = gilda ? numeri.gilda : numeri, s = gilda ? R.iniziaSeconda(copia(p), 3, zona) : R.nuovaRun(3, p, false, zona), { vita, danno } = s.adatta;
+    const { boss = 0, saleBoss = 0, guardiano = 0 } = gilda ? numeri.gilda : numeri, s = gilda ? R.iniziaSeconda(copia(p), 3, zona) : R.nuovaRun(3, p, false, zona), { vita, danno } = s.adatta;
     const visto = piano => { const { gruppi: [g], torre } = DATI.regioni[zona].piani[piano - 1], forza = DATI.regioni[zona].forza || { vita: 1, danno: 1 }, qui = R.gruppo({ ...s, piano, gruppo: 0 }); return [qui.vita / (g.vita * forza.vita * (torre?.vita ?? 1) * vita), qui.danno / (g.danno * forza.danno * (torre?.danno ?? 1) * danno)]; };
     const atteso = Math.exp(boss) * vita ** saleBoss;
-    for (const x of visto(5)) assert.ok(Math.abs(x - 1) < 1e-9, zona);
+    for (const piano of [1, 4, 6]) if (DATI.regioni[zona].piani[piano - 1].gruppi) for (const x of visto(piano)) assert.ok(Math.abs(x - 1) < 1e-9, `${zona} ${piano}`);
+    for (const x of visto(5)) assert.ok(Math.abs(x / Math.exp(guardiano) - 1) < 1e-9, zona);
     for (const x of visto(10)) assert.ok(Math.abs(x / atteso - 1) < 1e-9, `${zona} ${x} ${atteso}`);
   }
   // Con due squadre si legge già il numero di chi ci andrà, anche se adesso tocca all'altra

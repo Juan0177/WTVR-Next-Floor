@@ -744,12 +744,13 @@ class Partita {
   // La regola è rispettata: oro pieno addosso a lui, e ciò che gli costa arriva subito dopo
   ev_premioRegola(ev) {
     const b = this.attore(ev.id), { regia } = this.stanza, fredda = ['calore', 'vetro'].includes(ev.regola);
-    this.dico(() => this.t(`grafica.regole.${ev.regola}.premio`, { chi: this.nome(ev.id) }));
+    const { tipo } = this.vista.get(ev.id);
+    this.dico(() => this.t(Glossario.voceRegola(tipo, ev.regola, 'premio', this.lingua), { chi: this.nome(ev.id) }));
     this.stanza.luci.lampo(b.x, b.petto.y, ASPETTO.luci.ulti, 'calda', 800);
     regia.onda(b.x, b.y, 70, ASPETTO.regia.colori.oro, { dura: 520, spesso: 10 });
     regia.bagliore(b.x, b.petto.y, 60, ASPETTO.regia.colori.oro, { dura: 420, punte: 8 });
     if (fredda) { regia.crepe(b.x, b.y + 2, 60, { quante: 8, dura: 900, colori: [0x14111c, 0xc4e6f4] }); this.stanza.effetto('frantumi', b.x, b.petto.y); }   // il metallo e il vetro si incrinano
-    if (ev.regola === 'leggi') regia.pulviscolo(b.x, b.y, { colori: [0x2f2a4a, 0x6a708a, 0xffffff], quanti: 18, largo: 34, alto: 60, dura: 900, giu: true });   // la toga che cade
+    if (D.nemici[tipo].regola.toga) regia.pulviscolo(b.x, b.y, { colori: [0x2f2a4a, 0x6a708a, 0xffffff], quanti: 18, largo: 34, alto: 60, dura: 900, giu: true });   // la toga che cade
     this.stanza.scossa(4);
     this.pannello.numero(b, this.t('grafica.regole.premio'), ASPETTO.colori.oro, true, -30);
     this.pannello.disegna();

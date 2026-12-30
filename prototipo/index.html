@@ -111,7 +111,7 @@ const DATI = {
     // perde "vita" della sua vita massima, senza mai cadere, ed "energia", e prende un reato, fino a "reati". Certi colpi nemici fanno più male a chi ne ha.
     // Dopo "serie" round di fila senza infrazioni la squadra è assolta: il prossimo attacco di ognuno fa "assolto" di danno in più. Chi non ha neanche una mossa permessa può sempre usare il suo attacco base.
     // elenco: che cosa vieta ognuna. costo: le mosse che costano punti. base: gli attacchi base. alleati: quello che non colpisce un nemico. ulti: tutte le ulti.
-    // tetto: davanti a chi porta le leggi con sé, quante condanne per round tolgono vita. parteReato, nei colpi: parte della vita massima per ogni reato
+    // tetto: davanti a chi ne fa la sua regola, quante condanne per round tolgono vita. parteReato, nei colpi: parte della vita massima per ogni reato
     // turni: ciò che sposta i turni. stesso: colpire chi è già stato colpito dalla mossa prima, se i nemici sono almeno due
     leggi: { condanna: { vita: 0.4, energia: 15 }, tetto: 1, reati: 3, serie: 3, assolto: 1,
              elenco: { silenzio: { ulti: true }, puntualita: { turni: true }, parita: { stesso: true }, omerta: { alleati: true }, ozio: { base: true }, austerita: { costo: true } } },
@@ -313,13 +313,13 @@ const DATI = {
   // regola: quello che un boss chiede alla squadra, e in piccolo il suo guardiano. Chi la rispetta ha un premio, chi la ignora paga sempre di più fino a un tetto, e il primo errore da solo non fa cadere.
   //   id: quale regola è, come nei testi. premio, per chi la rispetta: "parte" della vita di una barra che perde lui, "esposto" i turni in cui subisce di più, "cura" la vita che riprende la squadra
   //   pena: vita massima tolta in più da ogni suo colpo per ogni errore, "parte" a uno solo e "tutti" quando colpisce tutti, fino a "massimo" errori. errore: quanto costa il primo ("da"), quanto in più ogni altro ("passo"), dove si ferma ("tetto")
-  //   peso e uguali: parte della vita massima di chi viene colpito che si somma al suo attacco, o che ne prende il posto. pieno: l'attacco senza "peso", per ombre e zone già finite, che seguono già la vita della squadra
+  //   peso e uguali: parte della vita massima di chi viene colpito che si somma al suo attacco, o che ne prende il posto. pieno: l'attacco che vale al posto loro dove i colpi seguono già la vita della squadra, nelle zone già finite, o la forza di un'ondata, nei Sotterranei
   //   corte: finché ha aiutanti accanto è coperto (riduzioneConEvocati) e colpisce con la pena; caduto l'ultimo c'è il premio
   //   calore: da "da" livelli in su colpisce con la pena; raffreddarlo lì dà il premio. scorza: quanto passa dei colpi finché non è incrinato
   //   pubblico: ogni mossa ripetuta annoia, ogni livello contrario è un errore, l'Ovazione è il premio. passa: quanto passa dei colpi con il favore da -3 a +3
   //   vetro: un colpo forte sul vetro è un errore; il vetro caduto senza errori è il premio. luce: lo stesso per lo scudo che regge e per quello rotto
   //   posa: dura fino al suo prossimo turno. Risponde al primo colpo, "lieve" se è un attacco base, e a ogni colpo forte, che è un errore e trucca tutti di "trucca" strati; finita senza errori c'è il premio
-  //   leggi: toga è quanto può perdere al massimo con un colpo finché la squadra non è assolta; l'assoluzione è il premio, e cancella i reati
+  //   leggi: l'assoluzione è il premio, e cancella i reati. toga, per chi ce l'ha: quanto può perdere al massimo con un colpo finché la squadra non è assolta. condanna: la vita massima che toglie una mossa vietata davanti a lui, al posto di quella in "leggi"
   //   presi: ogni turno di chi è preso toglie a tutti "linfa" per ogni turno passato, fino a "massimo". Ripreso entro "entro" turni suoi c'è il premio, al massimo "volte" per scontro. apre: gli cade anche lo scudo. vita: quella di chi è preso, al posto di quella in "presi"
   //   debiti: quanto fa più male per ogni debito, quanta vita toglie ognuno a ogni suo turno ("interessi"), quanto colpisce più piano se non ce ne sono ("calma"). auto: come nella moneta
   //   lati: "pretende" è dopo quante volte di fila un lato lasciato indietro arriva da solo, e su tutti (tracima). Ogni lato ripreso di fila vale un premio in più, fino a "massimo"
@@ -440,7 +440,7 @@ const DATI = {
                  schema: ['attacco', 'riscrive'] },
     boia:      { indole: 'oscuro', vita: 24000, attacco: 1100, velocita: 80, difesa: 0.5, mira: 'reo', colore: '#4a3a3a', barre: 2,
                  schema: ['carica', 'mannaia'] },
-    avvocato:  { vita: 520000, attacco: 1600, velocita: 118, difesa: 0.4, mira: 'caso', colore: '#3a4458', barre: 2, contraria: true,
+    avvocato:  { vita: 520000, attacco: 1600, velocita: 118, difesa: 0.4, mira: 'caso', colore: '#3a4458', barre: 2, contraria: true, regola: { id: 'leggi', uguali: 1.1, pieno: 1900, condanna: 0.2, premio: { parte: 0.1 } },
                  schema: ['mazzata', 'accusa', 'arringa'], atti: [['mazzata', 'accusa', 'arringa'], ['accusa', 'mazzata', 'obiezione', 'arringa']], capo: true },
     giudice:   { indole: 'sacro', vita: 315000, attacco: 2060, regola: { id: 'leggi', uguali: 1.15, toga: 0.04, premio: { parte: 0.4 } }, velocita: 116, difesa: 0.4, mira: 'caso', colore: '#8c1f2a', barre: 3,
                  schema: ['mazzata', 'accusa', 'sentenza'], capo: true,
@@ -543,7 +543,7 @@ const DATI = {
     accusaTutti:   { tipo: 'colpo', molt: 0.3, tutti: true, accusa: 1 },
     richiamoOrdine: { tipo: 'colpo', molt: 1.0, perReato: 0.25 },
     mannaia:       { tipo: 'colpo', molt: 1.7, perReato: 0.5 },
-    arringa:       { tipo: 'colpo', molt: 0.2, tutti: true, perReato: 0.6 },
+    arringa:       { tipo: 'colpo', molt: 0.3, tutti: true, parteReato: 0.2 },
     obiezione:     { tipo: 'colpo', molt: 0.8, rubaPunti: 1 },
     sentenza:      { tipo: 'colpo', molt: 0.2, tutti: true, parteReato: 0.3 },
     condannaFinale: { tipo: 'colpo', molt: 0.3, tutti: true, parteReato: 0.3 },
@@ -1739,7 +1739,7 @@ const DATI = {
       astronoma:   { vita: 1.52, danno: 0.174, nodi: { vita: 1.563, danno: 2.563 }, tratti: { vita: 0.45, danno: 0.6 }, gilda: { vita: 1.43, danno: 1.52, senza: { vita: 0.94, danno: 0.69 } } },
       suggeritore: { vita: 3.4, danno: 0.59, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.15, danno: 0.35 }, gilda: { vita: 1.35, danno: 0.78, senza: { vita: 1.25, danno: 0.65 } } },
       impresario:  { vita: 5.7, danno: 0.3, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.5, danno: 0.8 }, gilda: { vita: 0.57, danno: 1.08, senza: { vita: 0.78, danno: 1.43 } } },
-      avvocato:    { vita: 2.88, danno: 0.37, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.15, danno: 0.35 }, gilda: { vita: 2.4, danno: 0.74, senza: { vita: 1.6, danno: 0.42 } } },
+      avvocato:    { vita: 2.88, danno: 0.45, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.15, danno: 0.35 }, gilda: { vita: 2.4, danno: 0.74, senza: { vita: 1.6, danno: 0.42 } } },
       giudice:     { vita: 2.2, danno: 0.38, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.55 }, gilda: { vita: 0.58, danno: 1.2, senza: { vita: 0.8, danno: 0.305 } } },
       spaventapasseri: { vita: 1.6, danno: 0.52, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.7 }, gilda: { vita: 1.56, danno: 1, senza: { vita: 1.63, danno: 0.73 } } },
       orso:        { vita: 1.4, danno: 0.41, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.7 }, gilda: { vita: 1.52, danno: 0.86, senza: { vita: 1.36, danno: 0.75 } } },
@@ -1754,7 +1754,7 @@ const DATI = {
   // Una zona che non è in questo elenco tiene sempre i numeri suoi. vita e danno: di quanto dividere l'attacco di tutta la squadra e la sua vita media per avere la vita e i colpi dei nemici.
   // Gli altri numeri sono logaritmi, dicono quello che attacco e vita da soli non dicono: 0,1 fa i nemici più forti di circa il 10%, -0,1 più deboli. Li trova prove/simula-adatta.js
   adatta: {
-    // boss: quanto cambia ancora chi c'è all'ultimo piano, dove la regola del boss pesa di più o di meno a seconda di chi la affronta; saleBoss: quanto cresce in più con squadre molto più forti della zona. gilda: gli stessi numeri per la squadra della gilda. sale: quanto cresce ancora con squadre molto più forti della zona. eroi: quanto conta qui ognuno che c'è, oltre a quello che conta ovunque
+    // boss: quanto cambia ancora chi c'è all'ultimo piano, dove la regola del boss pesa di più o di meno a seconda di chi la affronta; saleBoss: quanto cresce in più con squadre molto più forti della zona. guardiano: come boss, al piano del guardiano. gilda: gli stessi numeri per la squadra della gilda. sale: quanto cresce ancora con squadre molto più forti della zona. eroi: quanto conta qui ognuno che c'è, oltre a quello che conta ovunque
     zone: {
       cripta: { vita: 43.7, danno: 58.3, boss: -0.25, gilda: { vita: 40.0, danno: 53.2, boss: -0.1 }, sale: -0.012, eroi: { chierica: -0.02, pietra: 0.03, gladiatrice: -0.02, fuochista: -0.08, assassino: -0.07 } },
       fucina: { vita: 220, danno: 196, boss: 0.06, saleBoss: 0.024, gilda: { vita: 206, danno: 184, boss: -0.05 }, sale: -0.02, eroi: { chierica: -0.03, pietra: -0.02, gladiatrice: 0.04, assassino: -0.07 } },
@@ -1762,7 +1762,7 @@ const DATI = {
       castello: { vita: 7760, danno: 2050, boss: -0.07, gilda: { vita: 3130, danno: 826, boss: -0.13 }, sale: -0.003, eroi: { chierica: 0.13, pietra: 0.39, gladiatrice: 0.28, fuochista: 0.29, assassino: 0.14 } },
       osservatorio: { vita: 11500, danno: 1530, boss: -0.08, gilda: { vita: 12000, danno: 1590, boss: -0.04 }, sale: -0.043, eroi: { chierica: 0.12, pietra: -0.08, gladiatrice: -0.13, fuochista: -0.16, assassino: -0.06 } },
       teatro: { vita: 79600, danno: 5150, boss: 0.13, gilda: { vita: 53600, danno: 3460, boss: -0.36 }, sale: -0.045, eroi: { chierica: 0.06, pietra: -0.11, fuochista: 0.06, assassino: 0.05 } },
-      tribunale: { vita: 164000, danno: 5190, boss: 0.08, gilda: { vita: 163000, danno: 5140 }, sale: -0.013, eroi: { chierica: -0.08, pietra: 0.15, gladiatrice: 0.09, fuochista: -0.07, assassino: -0.1 } },
+      tribunale: { vita: 164000, danno: 5190, boss: 0.08, gilda: { vita: 163000, danno: 5140, guardiano: 0.08 }, sale: -0.013, eroi: { chierica: -0.08, pietra: 0.15, gladiatrice: 0.09, fuochista: -0.07, assassino: -0.1 } },
       giardino: { vita: 876000, danno: 14800, boss: -0.45, gilda: { vita: 2180000, danno: 13900, boss: -0.45 }, sale: -0.036, eroi: { chierica: 0.14, pietra: -0.03, gladiatrice: 0.03, fuochista: -0.12, assassino: -0.02 } },
       pozzo: { vita: 1810000, danno: 30400, boss: -0.05, gilda: { vita: 4470000, danno: 28200, boss: -0.05 }, sale: -0.021, eroi: { chierica: 0.1, pietra: -0.15, assassino: 0.02 } },
     },
@@ -1788,7 +1788,7 @@ const DATI = {
     ombre: {
       guardiano: { vita: 5.8, danno: 0.63 }, re: { vita: 16.7, danno: 0.39 }, capomastro: { vita: 6.16, danno: 0.536 }, colosso: { vita: 21.5, danno: 0.69 }, beniamino: { vita: 3.7, danno: 0.52 }, campionessa: { vita: 8.4, danno: 0.33 },
       mastro: { vita: 7.12, danno: 0.813 }, regina: { vita: 19.2, danno: 0.585 }, orologiaio: { vita: 3.57, danno: 0.512 }, astronoma: { vita: 1.64, danno: 0.195 }, suggeritore: { vita: 3.4, danno: 0.59 }, impresario: { vita: 3.23, danno: 0.285 },
-      avvocato: { vita: 2.74, danno: 0.344 }, giudice: { vita: 4.65, danno: 0.31 }, spaventapasseri: { vita: 1.49, danno: 0.478 }, orso: { vita: 1.23, danno: 0.34 }, giardiniera: { vita: 5.2, danno: 0.265 },
+      avvocato: { vita: 2.74, danno: 0.42 }, giudice: { vita: 4.65, danno: 0.31 }, spaventapasseri: { vita: 1.49, danno: 0.478 }, orso: { vita: 1.23, danno: 0.34 }, giardiniera: { vita: 5.2, danno: 0.265 },
     },
   },
 
@@ -5454,7 +5454,7 @@ function creaRegole(DATI) {
   // Una zona già finita segue la squadra: di quanto moltiplicare vita e danno dei suoi nemici
   const metroZona = s => { const zona = D.adatta.zone[s.regione]; return (s.gilda && zona?.gilda) || zona; };
   function conBoss(s) {
-    const { boss = 0, saleBoss = 0 } = (s.piano === pianiDi(s.regione).length && metroZona(s)) || {}, molt = Math.exp(boss) * s.adatta.vita ** saleBoss;
+    const { boss = 0, saleBoss = 0, guardiano = 0 } = metroZona(s) || {}, molt = s.piano === pianiDi(s.regione).length ? Math.exp(boss) * s.adatta.vita ** saleBoss : pianoAttuale(s).raro ? Math.exp(guardiano) : 1;
     return { vita: s.adatta.vita * molt, danno: s.adatta.danno * molt };
   }
   const siAdatta = (p, regione) => p.completate[regione] > 0 && !!D.adatta.zone[regione];
@@ -6842,6 +6842,13 @@ function creaRegole(DATI) {
   const L = G.leggi;
   const contraria = s => vivi(s.nemici).some(n => D.nemici[n.tipo].contraria);
   const legislatore = s => vivi(s.nemici).find(n => D.nemici[n.tipo].leggi);
+  // Chi fa delle leggi la sua regola: davanti a lui quante condanne per round tolgono vita ha un tetto, e quanta ne tolgono lo dice lui
+  const conRegolaLeggi = s => vivi(s.nemici).filter(n => segue(n, 'leggi'));
+  function parteCondanna(s) {
+    const sue = conRegolaLeggi(s).map(n => regolaDel(n).condanna ?? L.condanna.vita);
+    return sue.length ? Math.max(...sue) : L.condanna.vita;
+  }
+  const moltCondanna = s => (ha(s, 'cauzioneLieve') ? valore(s, 'cauzioneLieve').molt : 1);
   const conLeggi = s => !!pianoAttuale(s).leggi || contraria(s) || !!legislatore(s);
   const serieAssolta = s => (ha(s, 'buonaCondotta') ? valore(s, 'buonaCondotta').round : L.serie);
   // Il tipo di una mossa, con il nome della legge che la vieterebbe
@@ -6884,7 +6891,7 @@ function creaRegole(DATI) {
     }
     leggi.infranta = false;
     leggi.condannati = 0;
-    for (const n of vivi(s.nemici)) if (segue(n, 'leggi')) cambia(ev, n, { scoperto: +(leggi.serie >= serieAssolta(s)) });
+    for (const n of vivi(s.nemici)) if (segue(n, 'leggi') && regolaDel(n).toga) cambia(ev, n, { scoperto: +(leggi.serie >= serieAssolta(s)) });
     if (leggi.serie >= serieAssolta(s)) {
       leggi.serie = 0;
       ev.push({ tipo: 'assoluzione', chi: vivi(s.eroi).map(e => e.id) });
@@ -6918,9 +6925,9 @@ function creaRegole(DATI) {
   }
   // Quanta vita perderebbe ognuno per una condanna: [{ id, danno }]. Non fa mai cadere
   function condannaPrevista(s, colpevoli) {
-    const parte = L.condanna.vita * (ha(s, 'cauzioneLieve') ? valore(s, 'cauzioneLieve').molt : 1), spalle = haNodo(s, 'spalleLarghe') && conPassiva(s, 'spigoli'), tolti = new Map();
+    const parte = parteCondanna(s) * moltCondanna(s), spalle = haNodo(s, 'spalleLarghe') && conPassiva(s, 'spigoli'), tolti = new Map();
     const toglie = (e, quanto) => tolti.set(e, (tolti.get(e) || 0) + quanto);
-    if (s.leggi.appelli || (legislatore(s) && L.tetto && s.leggi.condannati >= L.tetto)) return [];   // in un round davanti al Giudice solo le prime condanne tolgono vita
+    if (s.leggi.appelli || (L.tetto && s.leggi.condannati >= L.tetto && conRegolaLeggi(s).length)) return [];   // in un round davanti a chi ne fa la sua regola solo le prime condanne tolgono vita
     for (const e of vivi(colpevoli)) {
       const sua = spalle && spalle !== e && spalle.pv > 0 ? D.nodi.spalleLarghe.parte : 0;
       toglie(e, e.pvMax * parte * (1 - sua));
@@ -6959,7 +6966,7 @@ function creaRegole(DATI) {
   }
   const reatiDopo = (b, a) => (a.accusa ? Math.min(L.reati, b.reati + a.accusa) : a.perReato || a.parteReato ? 0 : b.reati);
   const reo = s => [...s.eroi].sort((a, b) => (b.pv > 0) - (a.pv > 0) || b.reati - a.reati || a.pv / a.pvMax - b.pv / b.pvMax)[0];
-  const valoriLeggi = s => ({ percento: Math.round(L.condanna.vita * (s && ha(s, 'cauzioneLieve') ? valore(s, 'cauzioneLieve').molt : 1) * 100), energia: L.condanna.energia, reati: L.reati, serie: s ? serieAssolta(s) : L.serie, percentoAssolto: Math.round((L.assolto + (s ? nodo(s, 'assoluzionePiena', 'danno', 0) : 0)) * 100) });
+  const valoriLeggi = s => ({ percento: Math.round((s ? parteCondanna(s) * moltCondanna(s) : L.condanna.vita) * 100), energia: L.condanna.energia, reati: L.reati, serie: s ? serieAssolta(s) : L.serie, percentoAssolto: Math.round((L.assolto + (s ? nodo(s, 'assoluzionePiena', 'danno', 0) : 0)) * 100) });
 
   // --- Azioni del party --------------------------------------------------
   // Restituisce il motivo per cui la skill non si può usare (una chiave di TESTI.motivi), oppure null
@@ -7512,11 +7519,11 @@ function creaRegole(DATI) {
     return quanti > 1 ? regolare + piu : Math.min(regolare + piu, Math.max(senzaErrore(), b.pv + (b.scudo || 0) - 1));
   }
   const dannoNemico = (s, n, a, b, protegge, tempo) => conPena(s, n, a, b, dannoRegolare(s, n, a, b, protegge, tempo), () => dannoRegolare(s, n.calore ? { ...n, calore: 0 } : n, a, b, protegge, tempo));
-  // Le ombre e le zone già finite seguono già la vita della squadra: lì vale il suo attacco pieno
+  // Le ombre e le zone già finite seguono già la vita della squadra, e nei Sotterranei un miniboss segue la sua ondata: lì vale il suo attacco pieno
   function forzaSu(s, n, b) {
-    const { peso, uguali, pieno } = regolaDel(n);
-    if (s.misura || (s.adatta && !pieno)) return n.attacco;
-    if (s.adatta) return n.attacco * pieno / D.nemici[n.tipo].attacco;
+    const { peso, uguali, pieno } = regolaDel(n), segue = s.adatta || s.ondata;
+    if (s.misura || (segue && !pieno)) return n.attacco;
+    if (segue) return n.attacco * pieno / D.nemici[n.tipo].attacco;
     return uguali ? b.pvMax * uguali : n.attacco + b.pvMax * (peso || 0);
   }
   const dannoRegolare = (s, n, a, b, protegge, tempo) =>
