@@ -1,6 +1,6 @@
 // Gli animali che si mischiano ai nemici di ogni regione: node --test prove/animali.js
 const test = require('node:test'), assert = require('node:assert/strict');
-const { DATI, TESTI, creaRegole } = require('./carica')({ animali: true }), regole = creaRegole(DATI), A = DATI.animali, ids = Object.keys(DATI.regioni), selvatiche = ids.filter(id => !regole.conBravura(id));   // nella Casa i gruppi sono fissi
+const { DATI, TESTI, creaRegole } = require('./carica')({ animali: true }), regole = creaRegole(DATI), A = DATI.animali, ids = Object.keys(DATI.regioni), selvatiche = ids.filter(id => !regole.soloStoria(id));   // nella Casa e nella cima i gruppi sono fissi
 
 function progressi(regione, squadra = ['chierica', 'pietra']) {
   const R = regole, p = R.nuoviProgressi();

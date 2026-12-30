@@ -38,7 +38,7 @@ function gioca(s, guarda, massimo = 900) {
 test('in ogni zona ogni danno a un nemico ha un autore, e i conti di tutti fanno il totale', () => {
   const orfani = {}, visti = {};
   let tutto = 0, persi = 0;
-  for (const regione of Object.keys(D.regioni)) for (const gilda of [false, true]) if (!gilda || !(R.conMete(regione) || R.conBravura(regione))) for (const [seme, coppia] of [['chierica', 'pietra'], ['fuochista', 'assassino'], ['gladiatrice', 'pietra']].entries()) {
+  for (const regione of Object.keys(D.regioni)) for (const gilda of [false, true]) if (!gilda || !(R.conMete(regione) || R.soloStoria(regione))) for (const [seme, coppia] of [['chierica', 'pietra'], ['fuochista', 'assassino'], ['gladiatrice', 'pietra']].entries()) {
     const p = progressi();
     for (const r of new Set(Object.values(D.personaggi).map(x => x.ruolo))) if (r !== 'protagonista' && r in p) p[r] = null;
     for (const id of coppia) R.scegliRecluta(p, id);

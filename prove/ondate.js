@@ -1,6 +1,6 @@
 // I Sotterranei: node --test prove/ondate.js
 const test = require('node:test'), assert = require('node:assert/strict');
-const { DATI, TESTI, traduci, creaRegole } = require('./carica')(), R = creaRegole(DATI), O = DATI.ondate, ids = Object.keys(DATI.regioni).filter(id => !R.conBravura(id));
+const { DATI, TESTI, traduci, creaRegole } = require('./carica')(), R = creaRegole(DATI), O = DATI.ondate, ids = Object.keys(DATI.regioni).filter(id => !R.soloStoria(id));
 const guardiani = ids.map(id => DATI.regioni[id].piani.find(p => p.raro)).flatMap(p => (p.gruppi || p.mete.flat()).map(g => g.nemici[0])), tuttiBattuti = p => { for (const g of guardiani) p.vinti[g] = 1; };
 
 const progressi = (regione = 'fucina', cambia = () => {}) => {

@@ -2222,7 +2222,7 @@ const DATI = {
   },
 
   // Com'è fatto l'albero di ogni ramo: "nodi" qui sopra dice i nodi grandi, il resto lo riempiono da soli quelli piccoli, che danno solo statistiche.
-  // Un anello per ogni regione, dopo due che sono aperti da subito. Ogni anello ha tre raggi (a sinistra, al centro, a destra) e accanto a ognuno un nodo di lato.
+  // Un anello per ogni regione tranne quella "finale", dopo due che sono aperti da subito. Ogni anello ha tre raggi (a sinistra, al centro, a destra) e accanto a ognuno un nodo di lato.
   // Un raggio si sale un anello alla volta; il nodo di lato chiede solo quello del suo raggio.
   // costo: dei nodi piccoli, per anello. valori: quanto danno, dal primo anello in cui valgono in poi. misto: le statistiche del ramo, prese a giro. lati: false se accanto ai raggi non ci sono nodi piccoli
   albero: {
@@ -2466,11 +2466,11 @@ const DATI = {
 // Un nodo piccolo si chiama ramo_anello_casella: chi aggiunge un nodo grande in un anello che c'è già toglie il posto a uno piccolo, e deve pensare ai salvataggi
 for (const { nodi, rami } of [{ nodi: DATI.nodi, rami: DATI.albero.rami }, DATI.gilda]) (function pianta({ regioni, albero }) {
   const lato = (raggio, anello) => raggio * 1.5 || (anello % 2 ? -1 : 1);   // al centro si alternano
-  const anelli = [null, null, ...Object.keys(regioni)];
+  const zone = Object.keys(regioni).filter(id => !regioni[id].finale), anelli = [null, null, ...zone];   // dopo l'ultima zona non c'è più niente da comprare
   for (const [ramo, { misto, lati = true }] of Object.entries(rami)) {
     const suoi = Object.keys(nodi).filter(id => nodi[id].ramo === ramo), griglia = anelli.map(() => ({}));
     suoi.filter(id => !nodi[id].regione).forEach((id, i) => { griglia[Math.floor(i / 3)][[0, -2, 2][i < 3 ? i : 5 - i]] = id; });   // il quarto sta sopra al terzo
-    Object.keys(regioni).forEach((regione, z) => {
+    zone.forEach((regione, z) => {
       const raggio = [0, -2, 2][z % 3];
       suoi.filter(id => nodi[id].regione === regione).forEach((id, i) => { griglia[z + 2][i ? lato(raggio, z + 2) : raggio] = id; });
     });
@@ -9045,7 +9045,7 @@ function creaRegole(DATI) {
   const portaGear = regione => Object.values(D.gear).some(g => g.livelli.some(l => l.dopo === regione));
 
   // Il villaggio parte dal livello 1 e cresce ogni tante regioni finite
-  const livelloVillaggio = p => 1 + Math.floor(idRegioni.filter(id => p.completate[id] > 0).length / G.regioniPerVillaggio);
+  const livelloVillaggio = p => 1 + Math.floor(idRegioni.filter(id => p.completate[id] > 0 && !D.regioni[id].finale).length / G.regioniPerVillaggio);   // l'ultima zona non lo fa crescere: lo cambia il finale
   // Fino a che livello si può comprare adesso
   const livelloMassimo = (p, id) => Math.max(p.gear[id] || 0, D.gear[id].dopoGilda && !p.gilda ? 0 : D.gear[id].livelli.filter(l => !l.dopo || p.completate[l.dopo] > 0).length);
   // Il livello che si compra adesso, o 0: sempre quello dopo, uno alla volta. Un pezzo unico va prima trovato

@@ -268,7 +268,7 @@ test('i buff della zona escono per tutte e due le squadre', () => {
 test('skill tree: un nodo di statistiche e uno per le due metà a ogni personaggio, dopo aver finito la zona', () => {
   const nodi = Object.entries(DATI.nodi).filter(([, n]) => n.regione === 'giardino' && !n.piccolo);
   for (const ramo of ['lui', 'lei', 'chierica', 'pietra', 'gladiatrice', 'fuochista', 'assassino']) assert.deepEqual(nodi.filter(([, n]) => n.ramo === ramo).map(([, n]) => 'stat' in n), [true, false], ramo);
-  assert.equal(DATI.albero.costo.length, Object.keys(DATI.regioni).filter(id => !R.conBravura(id)).length + 2, 'ogni anello ha il suo costo');
+  assert.equal(DATI.albero.costo.length, Object.keys(DATI.regioni).filter(id => !R.soloStoria(id)).length + 2, 'ogni anello ha il suo costo');
   const conNodo = (id, meta) => {
     const p = progressi(); p.nodi.push(id);
     const { s } = nuova(4, p);
