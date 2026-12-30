@@ -166,7 +166,8 @@ test('nell\'ultima barra non c\'è più nessuno che paghi: il debito cade subito
   s.punti = 0;
   const ev = R.desidera(s, 'punti');
   assert.ok(ev.some(e => e.tipo === 'desiderio' && e.paga === null));
-  vicino(s.nemici[0].attacco / attacco, 1 + M.danno);
+  const { danno, calma } = DATI.nemici.custode.regola;   // con lei i conti sono i suoi: senza debiti è più calma
+  vicino(s.nemici[0].attacco / attacco, (1 + danno) / (1 - calma));
   assert.deepEqual(s.schiera.debiti, { storia: 0, gilda: 0 }); assert.equal(s.schiera.pagati, 1);
 });
 test('nel cimitero la Custode si affronta con una squadra sola, tutte e quattro le barre', () => {

@@ -124,7 +124,7 @@ test('Regina: la Pioggia di vetro è più forte per ogni vetro che le manca, com
     nemico(s, n);
     return { previsto: i.danno, fatto: Math.max(...s.eroi.map((e, k) => prima[k] - e.pv - e.scudo)) };
   };
-  const intera = con(5), rotta = con(0);
+  const intera = con(R.lastreMassime({ tipo: 'regina' })), rotta = con(0);
   assert.ok(rotta.fatto > intera.fatto * 1.5);
   assert.ok(rotta.previsto > intera.previsto * 1.5);
 });

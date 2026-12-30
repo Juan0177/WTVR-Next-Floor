@@ -324,8 +324,10 @@ test('intenzioni esatte in run intere, in due e in tre', () => {
   for (let seme = 0; seme < 240; seme++) {
     const nodi = seme % 2 ? Object.keys(DATI.nodi).filter(id => !DATI.nodi[id].piccolo && (seme % 3 || DATI.nodi[id].ramo !== 'chierica')) : [];   // senza i piccoli gli scontri arrivano fino alla Furia
     const s = R.nuovaRun(seme, progressi({ nodi, sola: seme % 3 === 0 }));
+    let piano = 0;
     for (let i = 0; s.fase !== 'sconfitta' && s.fase !== 'vittoria'; i++) {
       assert.ok(i < 5000);
+      if (piano !== s.piano) { piano = s.piano; if (seme % 8 === 1) s.tempo += (DATI.generali.furia.round - 2) * DATI.generali.durataRound; }   // una run su otto combatte già vicino alla Furia
       if (s.fase === 'buff') { R.scegliBuff(s, s.offerta[seme % s.offerta.length]); continue; }
       if (s.fase === 'riposo') { R.riposa(s, 'cura'); continue; }
       const u = R.ultiAutomatica(s);
