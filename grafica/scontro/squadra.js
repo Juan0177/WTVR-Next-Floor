@@ -31,7 +31,7 @@ Object.assign(Pannello.prototype, {
     const volto = this.ritratto(x + m, giu + 3, u);
     if (!vivo) volto?.setAlpha(0.4);
 
-    const cheSta = (scritte, largo) => scritte.find(t => this.larga(t) <= largo + 1) ?? '', cifra = n => { const b = p.breve(n).replace(/\s/, ''); return [p.cifra(n), b, b.replace(/[.,]\d/, '')]; };   // dal più preciso al più corto
+    const cheSta = (scritte, largo) => scritte.find(t => this.larga(t) <= largo + 1) ?? '', cifra = n => { const b = p.breve(n).replace(/\s/, ''), mila = n >= 1e3 && n < 1e4 ? (Math.floor(n / 100) / 10).toLocaleString(p.lingua) + 'K' : b; return [p.cifra(n), b, mila, mila.replace(/[.,]\d/, '')]; };   // dal più preciso al più corto: 2392, 2,3K, 2K
     // Chi è a terra lo dice al posto della vita, chi è stato preso o sta in panchina anche
     if (!vivo) {
       const come = u.panca ? [p.t('grafica.promessa.panca', { turni: [...p.vista.values()].find(e => e.unione?.con === u.id)?.unione.turni ?? '' }).trim(), p.t('grafica.promessa.pancaBreve')] : u.preso ? [p.t('grafica.legenda.nemici.preso.0')] : u.rialzato ? [p.t('stati.nonSiRialza'), p.t('stati.nonSiRialzaBreve')] : [p.t('stati.aTerra')];
@@ -41,8 +41,8 @@ Object.assign(Pannello.prototype, {
       this.testo(x + m + 1, giu + 38, accanto ? this.corto(p.nome(u.id), l - m * 2) : cheSta(come, l - m * 2 + 1) || come.at(-1), accanto ? C.tenue : tinta);
       return;
     }
-    // La vita massima si legge solo se ci sta per tutti
-    this.testo(X, giu + 2, cheSta(nascosta ? [p.t('ui.vitaNascosta')] : [...(p.stato.eroi.every(e => this.larga(`${p.cifra(e.pvMax)}/${p.cifra(e.pvMax)}`) <= spazio - 3) ? [`${p.cifra(u.pv)}/${p.cifra(u.pvMax)}`] : []), ...cifra(u.pv)], spazio), nascosta || parte > 0.3 ? C.testo : C.male);
+    // La vita massima si legge solo se ci sta per tutti. Il numero può entrare un po' nel margine: quattro cifre larghe, come 2392, altrimenti non ci starebbero
+    this.testo(X, giu + 2, cheSta(nascosta ? [p.t('ui.vitaNascosta')] : [...(p.stato.eroi.every(e => this.larga(`${p.cifra(e.pvMax)}/${p.cifra(e.pvMax)}`) <= spazio - 3) ? [`${p.cifra(u.pv)}/${p.cifra(u.pvMax)}`] : []), ...cifra(u.pv)], spazio + Math.max(0, m - 2)), nascosta || parte > 0.3 ? C.testo : C.male);
     // Sotto alla vita, ciò che conta di più adesso: che cosa farebbe la mossa scelta, poi il danno in arrivo, poi lo scudo
     const arriva = aiuto ? 0 : this.inArrivo(u.id), scudo = u.scudo ? cifra(u.scudo).map(n => '+' + n) : [], perde = arriva ? cifra(arriva).map(n => '−' + n) : [];
     if (aiuto?.testo) this.testo(X, giu + 13, cheSta([aiuto.testo, aiuto.breve || '', (aiuto.breve || '').split(' ')[0]].filter(Boolean), spazio), aiuto.male ? C.male : C.bene);
@@ -52,14 +52,16 @@ Object.assign(Pannello.prototype, {
       const dopo = X + this.larga(t) + 4;
       this.testo(dopo, giu + 13, cheSta(scudo, x + l - m - dopo), C.scudo);
     } else this.testo(X, giu + 13, cheSta(scudo, spazio), C.scudo);
-    // La barra: la parte in arrivo lampeggia. Subito sotto lo scudo, lungo quanto la vita che protegge: uno piccolo si vede piccolo, e il suo riquadro finisce con lui
-    const bl = l - m * 2, piena = Math.round(bl * parte), via = Math.min(piena, Math.round(bl * arriva / u.pvMax));
+    // La barra: la parte in arrivo lampeggia. In fondo, in grigio, la vita massima persa fino a fine scontro (Requiem e le cure della Prefica): la barra intera è quella di partenza, e il resto si misura su quella.
+    // Subito sotto lo scudo, lungo quanto la vita che protegge: uno piccolo si vede piccolo, e il suo riquadro finisce con lui
+    const bl = l - m * 2, intera = u.pvMax + (u.vitaTolta || 0), persa = u.vitaTolta ? Math.min(bl - 1, Math.max(1, Math.round(bl * u.vitaTolta / intera))) : 0, resta = bl - persa, piena = Math.round(resta * parte), via = Math.min(piena, Math.round(resta * arriva / u.pvMax));
     if (nascosta) this.barra(this.fondo, x + m, giu + 25, bl, 5, 1, ASPETTO.carte.dorso.fondo);   // piena per tutti: non dice niente
     else {
-      this.barra(this.fondo, x + m, giu + 25, bl, 5, parte, parte > 0.3 ? C.vita : C.vitaBassa);
+      this.barra(this.fondo, x + m, giu + 25, bl, 5, parte * resta / bl, parte > 0.3 ? C.vita : C.vitaBassa);
+      if (persa) { this.fondo.fillStyle(C.vitaPersa); this.fondo.fillRect(x + m + resta, giu + 25, persa, 5); }
       if (via) { this.fondo.fillStyle(this.pulsa ? C.vitaVuota : C.vitaBassa); this.fondo.fillRect(x + m + piena - via, giu + 25, via, 5); }
     }
-    if (u.scudo) this.barraScudo(this.fondo, x + m, giu + 30, Math.max(3, Math.min(bl, Math.round(bl * u.scudo / u.pvMax))), 1, m - 1);
+    if (u.scudo) this.barraScudo(this.fondo, x + m, giu + 30, Math.max(3, Math.min(resta, Math.round(bl * u.scudo / intera))), 1, m - 1);
     let fine = x + l - m;
     for (const s of SEGNI_SCHEDA.map(f => f(u, p)).filter(Boolean)) {
       const ls = (s.icona ? 14 : 0) + this.larga(s.testo || '');
