@@ -1013,7 +1013,7 @@ class Partita {
   riparte(ev, testo) {
     const b = this.attore(ev.id), u = this.vista.get(ev.id);
     this.dico(() => this.t(testo, { chi: this.nome(ev.id) }));
-    if (aspettoDi(u.tipo).pietra) b.diventa(inScena(u));
+    if (aspettoDi(u.tipo).pietra || aspettoDi(u.tipo).barre) b.diventa(inScena(u));
     if (furioso(u)) b.infuriato();
     this.stanza.luci.lampo(b.x, b.petto.y, ASPETTO.luci.ulti, 'rossa', 900);
     this.stanza.effetto('onda', b.x, b.y);
