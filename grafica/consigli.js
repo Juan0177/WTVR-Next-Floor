@@ -11,7 +11,9 @@ const VOCI_CONSIGLI = (() => {
   // Il nemico la cui prossima mossa è così
   const prossima = (p, f) => nemico(p, n => p.previsioni[n.id] && f(p.previsioni[n.id])), puo = (p, id) => R.blocco(p.stato, id) === null, in2 = p => attivo(p, 'lui') && attivo(p, 'lei');
   const minaccia = (n, p) => p.previsioni[n.id].colpi.find(c => c.cade).id, tocca = (p, id) => p.stato.attore === id;
+  const conRegola = (p, n) => R.regolaAttiva(p.stato, n), TARGHE = { pubblico: 'favore', leggi: 'leggi', debiti: 'moneta' };   // dove si legge la regola di un boss: le altre hanno una targa loro
   return [
+    { id: 'regola', c: p => nemico(p, n => conRegola(p, n)), mostra: (n, p) => [TARGHE[conRegola(p, n).id] || 'regola', stati(n, p)], valori: (n, p) => ({ ...ilNemico(n, p), regola: p.t(`grafica.regole.${conRegola(p, n).id}.nome`) }) },
     { id: 'pericolo', zona: 'cripta', lezione: 'basi', c: p => prossima(p, i => i.colpi?.some(c => c.cade)), mostra: (n, p) => [sopra(n, p), 'scheda:' + minaccia(n, p)], valori: (n, p) => ({ ...ilNemico(n, p), chi: p.nome(minaccia(n, p)) }),
       quale: (n, p) => (attivo(p, 'lei') && R.ritardabile(n) ? 'testo' : 'senza') },
     { id: 'ulti', zona: 'cripta', lezione: 'ulti', c: p => R.coppia(p.stato).length > 1 && in2(p) && (b => b === null || (b === 'marchio' && p.energia >= D.ulti[p.stato.ulti].energia))(R.bloccoUlti(p.stato, p.stato.ulti)), mostra: (_, p) => 'ulti:' + p.stato.ulti,
@@ -26,7 +28,7 @@ const VOCI_CONSIGLI = (() => {
     { id: 'morale', c: p => eroe(p, e => e.sconforto > 0), mostra: scheda },
     { id: 'furia', c: p => { const { stato: s } = p, manca = tempo => R.furia(s, s.tempo + tempo * D.generali.durataRound); return !s.stampede && manca(0) <= 1 && [1, 2, 3].find(n => manca(n) > 1); }, mostra: () => 'turni',
       valori: (n, p) => ({ roundFuria: R.round(p.stato) + n, moltFuria: R.furia(p.stato, p.stato.tempo + n * D.generali.durataRound) }) },
-    { id: 'posa', zona: 'teatro', lezione: 'teatro', c: p => nemico(p, n => n.posa), mostra: stati, valori: ilNemico },
+    { id: 'posa', zona: 'teatro', lezione: 'teatro', c: p => nemico(p, n => n.posa && !conRegola(p, n)), mostra: stati, valori: ilNemico },
     { id: 'scudoLuce', zona: 'osservatorio', lezione: 'scudi', c: p => nemico(p, n => n.scudo > 0 && !n.immune && !n.guscio), mostra: stati },
     { id: 'vetro', zona: 'castello', lezione: 'vetro', c: p => nemico(p, n => n.lastre > 0), mostra: stati },
     { id: 'leggi', zona: 'tribunale', lezione: 'leggi', c: p => p.leggi?.attive.length > 0, mostra: () => 'leggi' },
@@ -40,7 +42,7 @@ const VOCI_CONSIGLI = (() => {
     { id: 'cerone', zona: 'teatro', lezione: 'teatro', c: p => eroe(p, e => e.cerone > 1), mostra: scheda, valori: (e, p) => ({ ...ilSuo(e, p), strati: e.cerone }), quale: (_, p) => (attivo(p, 'chierica') ? 'testo' : 'senza') },
     { id: 'barre', zona: 'teatro', lezione: 'teatro', c: p => nemico(p, n => R.barreDi(n) > 1 && n.barra < R.barreDi(n)), mostra: stati, valori: ilNemico },
     { id: 'tracce', zona: 'giardino', lezione: 'elementi', c: p => p.stato.gilda && nemico(p, n => n.traccia), mostra: stati, valori: ilNemico },
-    { id: 'calore', zona: 'fucina', lezione: 'calore', c: p => attivo(p, 'lei') && nemico(p, n => n.calore > 2), mostra: stati, valori: ilNemico },
+    { id: 'calore', zona: 'fucina', lezione: 'calore', c: p => attivo(p, 'lei') && nemico(p, n => n.calore > 2 && !conRegola(p, n)), mostra: stati, valori: ilNemico },
     { id: 'braci', zona: 'castello', lezione: 'braci', c: p => attivo(p, 'fuochista') && nemico(p, n => n.braci > 0), mostra: stati, valori: ilNemico },
     { id: 'scudo', zona: 'fucina', lezione: 'chierica', c: p => attivo(p, 'chierica') && eroe(p, e => e.scudo > 0), mostra: scheda, valori: ilSuo },
     { id: 'gazza', c: p => p.punti > 0 && nemico(p, n => n.tipo === 'gazza'), mostra: (n, p) => [sopra(n, p), 'punti'] },

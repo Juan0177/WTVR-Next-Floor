@@ -3709,6 +3709,10 @@ const ICONE = [
   /* candela: quella della veglia */ ['......r......', '.....ror.....', '.....oyo.....', '.....oyo.....', '......o......', '......k......', '....wwwww....', '....wwwwg....', '....wgwwg....', '....wgwwg....', '....wwwwg....', '..nnnnnnnnn..', '...qqqqqqq...'],
   /* fossa: una lapide sopra alla terra smossa */ ['.....ggg.....', '...gggggggd..', '...gwwgwwgd..', '...ggggggd...', '...gwwwwgd...', '...ggggggd...', '...gwwwggd...', '...ggggggd...', '...ggggggd...', '..mmmgmmmmm..', '.mmkmmmmkmmm.', 'mmmmmmkmmmmmm', '.............'],
   /* osso */ ['........ww...', '.......wwww..', '.......wwwwww', '........wwwww', '.......wwwww.', '......www.w..', '.....www.....', '..w.www......', '.wwwww.......', 'wwwww........', 'wwwwww.......', '..wwww.......', '...ww........'],
+  /* regola: una corona sopra a un cartello scritto */ ['y.....y.....y', 'yy...yoy...yy', 'yoy.yooy.yoyy', 'yooyooooooyoy', 'yoooooooooooy', '.yyyyyyyyyyy.', '.............', '.wwwwwwwwwww.', '.wddddddddww.', '.wwwwwwwwwww.', '.wdddddwwwww.', '.wwwwwwwwwww.', '.ggggggggggg.'],
+  /* toga: quella del Giudice, con il colletto bianco */ ['....ddddd....', '...ddwwwdd...', '..dkdwwwdkd..', '.dkkkdwdkkkd.', '.dkkkkwkkkkd.', 'dkkkdkwkdkkkd', 'dkkkdkkkdkkkd', 'dkkddkkkddkkd', 'ddd.dkkkd.ddd', '...dkkkkkd...', '...dkkkkkd...', '..dkkkkkkkd..', '..ddddddddd..'],
+  /* toga a terra: un mucchio di stoffa, e una freccia in giù */ ['......r......', '......r......', '......r......', '...r..r..r...', '....r.r.r....', '.....rrr.....', '......r......', '.............', '....wwww.....', '..ddwwwwddd..', '.dkkkddkkkkd.', 'dkkddkkkddkkd', 'ddddddddddddd'],
+  /* radici: scendono da terra e si dividono */ ['.....vvv.....', '....v.v.v....', 'mmmmmmmmmmmmm', '....mmmmm....', '..mmm.m.mmm..', '.mm...m...mm.', 'mm...mm....mm', 'm...mm.mm...m', 'm..mm...mm..m', '...m.....m...', '..mm.....mm..', '..m.......m..', '.m.........m.'],
 ];
 // Scintille: due lame che si toccano, quando una parata è perfetta. Saldo: tre tagli rossi e la barra finale, quando arriva il conto
 striscia('scintille', 64, 64, [6, 14, 22, 27, 30].map((r, i) => t => {

@@ -39,6 +39,28 @@ test('una zona che non è nell\'elenco tiene i suoi numeri', () => {
   try { assert.equal(R.nuovaRun(3, progressi(4), false, 'cripta').adatta, null); } finally { DATI.adatta.zone = { cripta, ...DATI.adatta.zone }; }
 });
 
+test('il boss ha un numero suo: vale solo all\'ultimo piano, e la gilda ha il proprio', () => {
+  const p = progressi(9);
+  for (const [zona, numeri] of Object.entries(DATI.adatta.zone)) if (!R.conMete(zona)) for (const gilda of [false, true]) {
+    const { boss = 0, saleBoss = 0 } = gilda ? numeri.gilda : numeri, s = gilda ? R.iniziaSeconda(copia(p), 3, zona) : R.nuovaRun(3, p, false, zona), { vita, danno } = s.adatta;
+    const visto = piano => { const { gruppi: [g], torre } = DATI.regioni[zona].piani[piano - 1], forza = DATI.regioni[zona].forza || { vita: 1, danno: 1 }, qui = R.gruppo({ ...s, piano, gruppo: 0 }); return [qui.vita / (g.vita * forza.vita * (torre?.vita ?? 1) * vita), qui.danno / (g.danno * forza.danno * (torre?.danno ?? 1) * danno)]; };
+    const atteso = Math.exp(boss) * vita ** saleBoss;
+    for (const x of visto(5)) assert.ok(Math.abs(x - 1) < 1e-9, zona);
+    for (const x of visto(10)) assert.ok(Math.abs(x / atteso - 1) < 1e-9, `${zona} ${x} ${atteso}`);
+  }
+  // Con due squadre si legge già il numero di chi ci andrà, anche se adesso tocca all'altra
+  const { giardino } = DATI.adatta.zone, prima = giardino.gilda;
+  giardino.gilda = { ...prima, boss: giardino.boss + 1 };
+  try {
+    const s = R.iniziaRun(copia(p), 3, false, 'giardino'), pv = {};
+    Object.assign(s, { piano: 10 }); s.schiera.gruppi = [0, 0];
+    for (const m of R.mete(s)) pv[m.squadra] = m.nemici[0].pv;
+    const sue = { storia: s, gilda: s.schiera.altra };
+    assert.ok(!s.gilda);
+    assert.ok(Math.abs(pv.gilda / pv.storia / (sue.gilda.adatta.vita / sue.storia.adatta.vita) - Math.E) < 1e-3);
+  } finally { giardino.gilda = prima; }
+});
+
 test('Sotterranei, cimitero, sfida e prova di un personaggio non cambiano', () => {
   const p = progressi(9);
   for (const s of [R.iniziaOndate(p, 3), R.iniziaOmbra(p, 3, 're'), R.iniziaSaggio(p, 3, 'vera')]) assert.equal(s.adatta, null);

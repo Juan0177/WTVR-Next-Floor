@@ -39,16 +39,16 @@ Object.assign(Schermate.prototype, {
   // Si apre a ogni round, sopra allo scontro fermo. Aperta in un altro momento si può solo leggere
   lato(f, p) {
     const { stato } = p, C = ASPETTO.colori, t = (k, v) => this.inCasa(k, v), { bivio: B } = stato, sceglie = stato.fase === 'lato', stretto = p.stanza.formato.largo < 400;
-    const nemici = R.vivi(stato.nemici).filter(n => n.lati), padrona = nemici.find(n => n.storia.length), round = R.round(stato), cresce = Math.round(R.cresce(stato) * 100), massimo = D.generali.bivio.massimo;
+    const nemici = R.vivi(stato.nemici).filter(n => n.lati), padrona = nemici.find(n => n.storia.length), round = R.round(stato), cresce = Math.round(R.cresce(stato) * 100), massimo = D.generali.bivio.massimo, volte = Math.min(Infinity, ...nemici.map(n => R.regolaAttiva(stato, n)?.tetto || Infinity));   // volte: dopo quante di fila un lato lasciato arriva da solo, se è la regola di chi c\'è
     const viste = LATI_CASA.map((_, i) => (sceglie ? R.previsioniLato(stato, i) : {})), prossime = nemici.map(n => (sceglie ? n : { ...n, ...R.mosseDi(stato, n, n.giro + 1) })), imposto = !sceglie && prossime.find(n => n.imposto !== null)?.imposto;
     this.finestra(() => {
       f.titolo(sceglie ? t('titolo', { round }) : t('adesso', { round, lato: t(LATI_CASA[B.lato ?? 0]) }));
-      f.paragrafo(sceglie ? t('testo', { percento: cresce, massimo: cresce * massimo }) : t('leggi'), undefined, true);
+      f.paragrafo(sceglie ? t(volte < Infinity ? 'testoRegola' : 'testo', { percento: cresce, massimo: cresce * massimo, volte }) : t('leggi'), undefined, true);
       f.colonne(LATI_CASA.map((nome, i) => () => {
-        const peso = B.peso[i], forza = quantoPiu(R.piuLato(stato, peso)), dopo = Math.min(massimo, peso + 1), piena = peso === massimo && nemici.some(n => D.nemici[n.tipo].tracima);
+        const peso = B.peso[i], forza = quantoPiu(R.piuLato(stato, peso)), dopo = Math.min(massimo, peso + 1), piena = peso >= Math.min(massimo, volte) && nemici.some(n => D.nemici[n.tipo].tracima);
         f.carta({ titolo: t(nome), icona: nome, conto: forza ? t('crescita', { percento: forza }) : '', minimo: stretto ? 0 : 96, scelta: imposto === i, spenta: false,
           righe: [...prossime.flatMap(n => this.mossaLato(p, n, i, viste[i][n.id])), ...(piena ? [{ testo: t('piena'), piana: true, colore: C.oro }] : [])],
-          stato: sceglie ? t('lascia', { percento: quantoPiu(R.piuLato(stato, dopo)) }) : '', azione: sceglie ? () => p.prendeLato(i) : undefined });
+          stato: sceglie ? t(dopo >= volte ? 'pretende' : 'lascia', { percento: quantoPiu(R.piuLato(stato, dopo)) }) : '', azione: sceglie ? () => p.prendeLato(i) : undefined });
       }), stretto ? 120 : 200);
       if (padrona) this.registroLati(f, p, padrona);
       f.fila([{ testo: sceglie ? t('guarda') : p.t('ui.indietro'), azione: () => this.chiudi(), vivo: !sceglie }]);

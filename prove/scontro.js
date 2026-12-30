@@ -15,7 +15,9 @@ function scontro({ regione = 'castello', piano = 3, lingua = 'it', l = 640, a = 
   const pr = R.nuoviProgressi();
   for (const m of [pr.completate, pr.vinti]) for (const id in m) m[id] = 1;
   pr.reclute = Object.keys(D.personaggi).filter(id => D.personaggi[id].ruolo !== 'protagonista' && !R.dellaGilda(id));
-  const stato = squadra ? R.nuovaRun(7, pr, false, regione, 0, null, squadra) : gilda ? R.iniziaGilda(pr, 7, regione, Object.keys(R.dati.gilda.personaggi)) : R.nuovaRun(7, pr, false, regione);
+  const stato = D.regioni[regione].stagioni && !squadra ? (s => (R.entraMeta(s), s))(R.iniziaRun(R.tuttaLaGilda(pr), 7, false, regione)) : squadra ? R.nuovaRun(7, pr, false, regione, 0, null, squadra) : gilda ? R.iniziaGilda(pr, 7, regione, Object.keys(R.dati.gilda.personaggi)) : R.nuovaRun(7, pr, false, regione);
+  if (stato.fase === 'percorso') R.scegliStrada(stato, 0);   // Casa: prima la porta, poi il lato
+  if (stato.fase === 'lato') R.scegliLato(stato, 0);
   Object.assign(stato, { fase: 'azione', attore: gilda ? stato.eroi[0].id : attore, punti: 5 });
   const p = Object.create(Partita.prototype), fatte = [];
   Object.assign(p, { lingua, progressi: pr, stato, occupato: false, auto: false, scelta: null, anteprima: null, ultiChiesta: null, vista: new Map([...stato.eroi, ...stato.nemici].map(u => [u.id, { ...u }])), nascosti: [], turni: [], energia: 0, punti: 5, favore: 0, intesa: 0,
@@ -476,6 +478,67 @@ test('la spiegazione di energia e ulti ci sta sullo schermo più piccolo', () =>
   }
 });
 
+// La regola dei boss: ognuno, e in piccolo il suo guardiano, la mostra in una targa e la spiega. Un boss messo al posto del primo nemico di una run vera, con tanti errori quanti si vuole
+const CON_REGOLA = Object.keys(D.nemici).filter(tipo => D.nemici[tipo].regola).map(tipo => { const regione = Object.keys(D.regioni).find(z => D.regioni[z].capo === tipo || JSON.stringify(R.pianiDi(z)).includes(`"${tipo}"`)), piani = R.pianiDi(regione); return [regione, tipo, 1 + piani.findIndex((x, i) => (D.regioni[regione].capo === tipo ? i === piani.length - 1 : JSON.stringify(x).includes(`"${tipo}"`)))]; });
+function colBoss([regione, tipo, piano], altro, segni = {}) {
+  const x = scontro({ regione, ...altro }), { stato: s, p } = x, n = s.nemici[0];
+  s.piano = piano;
+  Object.assign(n, { tipo, barra: 1, pv: 9000, pvMax: 9000, scudo: 0, lastre: 0, calore: 0, ...segni });
+  p.vista = new Map([...s.eroi, ...s.nemici].map(u => [u.id, { ...u, regola: u.lato === 'nemici' ? R.regolaAttiva(s, u) : null }]));
+  p.pozzo = regione === 'pozzo' ? { debiti: { storia: 1, gilda: 0 }, paga: 'gilda', pagati: 0 } : null;
+  p.favore = s.favore || 0;
+  p.previsioni = {};                        // quelle di chi c'era prima di lui
+  return { ...x, n: p.vista.get(n.id) };
+}
+const CON_TARGA = ['corte', 'calore', 'vetro', 'luce', 'posa', 'presi', 'lati'];
+test('ogni boss dice la sua regola: targa, legenda, foglio e spiegazione, in tutte le lingue e misure', () => {
+  assert.equal(CON_REGOLA.length, 18, String(CON_REGOLA.map(c => c.join(' '))));
+  assert.deepEqual([...new Set(CON_REGOLA.map(([, t]) => D.nemici[t].regola.id))].sort(), Object.keys(TESTI.it.grafica.regole).filter(k => TESTI.it.grafica.regole[k].breve).sort());
+  const voce = ETICHETTE.find(e => e.id === 'regola'), lunghe = new Set();
+  for (const caso of CON_REGOLA) for (const lingua of LINGUE) for (const [l, a] of MISURE) for (const errori of [0, 2]) {
+    const { p, P, F, n } = colBoss(caso, { lingua, l, a }, { errori, radici: errori, calore: errori * 2, lastre: 3 }), dove = `${caso} ${lingua} ${l}x${a}`;
+    assert.ok(n.regola, dove);
+    assert.equal(voce.c(p), CON_TARGA.includes(n.regola.id), dove);
+    if (voce.c(p)) {
+      const [x, y] = F.favore, larghezza = voce.disegna(P, x, y, F.largo - 4 - x), T = TESTI[lingua].grafica.regole[n.regola.id];
+      assert.ok(x + larghezza <= F.largo - 4 && P.scritte[0].t === T.nome && P.scritte.length === 2, `${dove}: ${P.scritte.map(q => q.t)}`);
+      for (const q of P.scritte) { assert.ok(q.x + q.l <= x + larghezza - 4, dove); assert.doesNotMatch(q.t, /[{}]|undefined|NaN/, dove); }
+    }
+    const { nome, testo } = Glossario.spiega('regola', p), largo = Math.min(F.largo - 32, testo.length > 420 && F.largo > F.alto ? 430 : 330), alto = P.aCapo(testo, largo - 28).length * 15 + 56;
+    assert.doesNotMatch(nome + testo, /[{}]|undefined|NaN/, `${dove}: ${testo}`);
+    assert.ok(alto <= F.scena - 4, `${dove}: alta ${alto} su ${F.scena}`);
+    Object.assign(P.legenda, { larga });
+    const breve = P.legenda.voce(['nemici', 'regola'], F.legenda.foglio[2] - 26);
+    if (breve.righe.length > 1) lunghe.add(`${lingua} ${n.regola.id}: ${breve.righe.join(' | ')}`);
+    P.daLeggere = () => n;
+    const foglio = P.legenda.vociDi(n, F.legenda.foglio[2] - 26);
+    assert.equal(foglio.filter(v => v.icona === 'regola').length, 1, dove);
+    for (const v of foglio) assert.doesNotMatch(v.righe.join(' '), /[{}]|undefined|NaN/, dove);
+  }
+  assert.deepEqual([...lunghe], [], 'nella legenda ogni regola sta in una riga');
+});
+test('la moneta contro la Custode: senza debiti colpisce più piano, con i debiti si legge quanto costano', () => {
+  const voce = ETICHETTE.find(e => e.id === 'moneta');
+  for (const lingua of LINGUE) for (const [l, a] of MISURE) for (const pagati of [0, 1, 4]) {
+    const x = colBoss(['pozzo', 'custode', 10], { lingua, l, a }), { p, P, F, stato } = x, [X, y] = F.favore;
+    stato.schiera.pagati = pagati;
+    for (const u of p.vista.values()) if (u.regola) u.regola = R.regolaAttiva(stato, u);
+    p.pozzo.pagati = pagati;
+    const larghezza = voce.disegna(P, X, y, F.largo - 4 - X), detto = P.scritte.map(q => q.t).join(' ');
+    assert.ok(detto.includes(pagati ? '+' + pagati * 20 + '%' : '−30%'), detto);
+    assert.ok(X + larghezza <= F.largo - 4, `${lingua} ${l}x${a}: ${larghezza}, "${detto}"`);
+  }
+});
+test('davanti alla Campionessa e alla Custode la targa che c\'era già dice anche la regola', () => {
+  for (const lingua of LINGUE) for (const [l, a] of MISURE) for (const favore of [-3, 0, 2]) {
+    const { p, P, F, stato } = colBoss(['arena', 'campionessa', 10], { lingua, l, a }), [x, y] = F.favore;
+    stato.favore = p.favore = favore;
+    for (const u of p.vista.values()) if (u.regola) u.regola = R.regolaAttiva(stato, u);
+    const larghezza = P.disegnaFavore(x, y, F.largo - 4 - x), detto = P.scritte.map(q => q.t).join(' '), passa = Math.round(D.nemici.campionessa.regola.passa[favore + 3] * 100);
+    assert.ok((favore < 0 && l < 640 || detto.includes(passa + '%')) && (favore >= 0 || detto.includes(-favore * 30 + '%')), detto);
+    assert.ok(x + larghezza <= F.largo - 4, `${lingua} ${l}x${a}: ${larghezza}, "${detto}"`);
+  }
+});
 // --- In verticale gli stati dei nemici e quelli della squadra non si coprono mai ---
 const IN_PIEDI = MISURE.filter(([l, a]) => a > l), tocca = (r, q) => !separati(r, q);
 // Tutti in scena dove li vuole il formato, con addosso tutto ciò che si può avere

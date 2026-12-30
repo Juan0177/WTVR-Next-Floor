@@ -12,14 +12,15 @@ const Stati = {
   indole(u, vista) { return [...vista.values()].some(v => v.lato === 'eroi' && v.ulti === 'bloodCurse') ? R.indole(u) : ''; },
   // [stato, numero accanto all'icona]. vista: tutti quelli in scena, per sapere se il boss ha ancora chi lo protegge
   nemico(u, vista) {
-    const gilda = [...vista.values()].some(v => D.personaggi[v.tipo]?.elemento), { barre, rinasce, rubaTurni, tettoColpo, riduzioneConEvocati, mira, estrae } = D.nemici[u.tipo], percento = x => Math.round(Math.abs(x) * 100) + '%', difesa = R.difesa(u), fuoco = R.resisteFuoco(u), ritardo = R.resisteRitardo(u), piu = n => (n > 1 ? String(n) : ''), rovente = u.calore && R.rovente(u), indole = this.indole(u, vista);
+    const gilda = [...vista.values()].some(v => D.personaggi[v.tipo]?.elemento), { barre, rinasce, rubaTurni, riduzioneConEvocati, mira, estrae } = D.nemici[u.tipo], { regola } = u, tetto = R.parteColpo(u), tiene = u.chi && vista.get(u.da)?.regola, percento = x => Math.round(Math.abs(x) * 100) + '%', difesa = R.difesa(u), fuoco = R.resisteFuoco(u), ritardo = R.resisteRitardo(u), piu = n => (n > 1 ? String(n) : ''), rovente = u.calore && R.rovente(u), indole = this.indole(u, vista);
     return [
+      ['regola', regola, regola?.tetto ? `${regola.errori}/${regola.tetto}` : ''], ['toga', regola?.id === 'leggi' && tetto, percento(tetto / (u.volte || 1))], ['togaGiu', regola?.assolti, ''], ['radici', tiene?.id === 'presi', `${tiene?.costa}%`],
       ['preso', u.chi, ''], ['guscio', u.guscio, ''], ...D.generali.immunita.giro.map(e => ['immune' + e[0].toUpperCase() + e.slice(1), u.immune === e, '']), ['legame', u.legame, u.legame],   // cambiano durante lo scontro: per primi
       ['difesa', difesa > 0, percento(difesa)], ['resisteFuoco', fuoco > 0, percento(fuoco)], ['temeFuoco', fuoco < 0, percento(fuoco)], ['tenace', ritardo > 0, percento(ritardo)],
       ['marchiato', u.marchiato, piu(u.marchiato)], ['sbilanciato', u.sbilanciato, piu(u.sbilanciato)], ['fuoco', u.fuoco, u.fuoco], ['braci', u.braci, u.braci],
       ['incandescente', rovente, ''], ['calore', u.calore && !rovente, u.calore], ['vetro', u.lastre, u.lastre], ['cupola', u.scudo, u.scudo], ['esposto', u.esposto, ''], ['posa', u.posa, ''],
       ['ferita', u.ferita, u.ferita], ['sangue', u.sangue?.[0], u.sangue?.[0]], ['maledetto', u.maledetto, u.maledetto], ['radunato', u.radunato, ''], ['carico', u.inCarica, ''], ['barra', barre, `${u.barra}/${barre}`], ['fase2', furioso(u) && !barre, ''],
-      ['rinasce', rinasce && R.rinasceAncora(u), percento(R.sogliaRinascita(u))], ['dirige', rubaTurni, ''], ['duro', tettoColpo, percento(tettoColpo / (u.volte || 1))], ['rende', R.restituisceOra(u), ''],
+      ['rinasce', rinasce && R.rinasceAncora(u), percento(R.sogliaRinascita(u))], ['dirige', rubaTurni, ''], ['duro', regola?.id !== 'leggi' && tetto, percento(tetto / (u.volte || 1))], ['rende', R.restituisceOra(u), ''],
       ['scorta', riduzioneConEvocati && [...vista.values()].some(v => v.evocato && v.pv > 0), 'x' + riduzioneConEvocati],
       ...['fuoco', 'acqua', 'fulmine', 'natura'].map(e => ['traccia' + e[0].toUpperCase() + e.slice(1), u.traccia === e, '']),   // solo con la squadra della gilda, come quelli qui sotto
       ...['acqua', 'fulmine', 'natura'].map(e => [e[0].toUpperCase() + e.slice(1), gilda ? R.resiste(u, e) : 0]).flatMap(([E, n]) => [['resiste' + E, n > 0, percento(n)], ['teme' + E, n < 0, percento(n)]]),

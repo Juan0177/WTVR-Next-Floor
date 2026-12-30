@@ -275,7 +275,8 @@ test('la prova mette in campo i due boss, scalati sulla squadra, e chi evocano s
     if (s.fase === 'azione') R.esegui(s, DATI.personaggi[s.attore].skill[0], s.nemici[0].id); else R.avanza(s);
   }
   const evocato = s.nemici.find(n => n.evocato), di = evocato.tipo === 'automa' ? 'colosso' : 're';
-  assert.equal(evocato.pvMax, Math.round(DATI.nemici[evocato.tipo].vita * s.misura[di].vita));
+  const { vita: robusto = 1 } = DATI.nemici[di].schema.map(id => DATI.azioniNemici[id]).find(a => a.chi === evocato.tipo);   // quanto è più forte del solito chi viene chiamato
+  assert.equal(evocato.pvMax, Math.round(DATI.nemici[evocato.tipo].vita * robusto * s.misura[di].vita));
 });
 test('vinta apre i tratti e non dà altro, persa non toglie nulla, e una volta basta', () => {
   const p = senzaProva(), prima = copia(p), persa = R.iniziaOmbra(p, 1, R.PROVA);

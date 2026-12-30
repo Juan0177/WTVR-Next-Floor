@@ -30,6 +30,7 @@ function scontro(tipo = 'gladiatore', { buff = [], potenziati = [], nodi = [], r
 const agisci = (s, chi, skill, bersaglio) => { tocca(s, chi); const ev = R.esegui(s, skill, bersaglio ?? s.nemici[0].id); assert.ok(ev, skill); return ev; };
 const nemico = (s, n, turni = n.turni) => { Object.assign(n, { attesa: 0, turni }); s.fase = 'avanza'; s.attore = null; return R.avanza(s); };
 const perso = e => e.pvMax - e.pv;
+const forza = (n, e) => n.attacco + e.pvMax * (DATI.nemici[n.tipo].regola?.peso || 0);   // la Campionessa colpisce anche in base alla vita di chi ha davanti
 function vinci(s) {
   for (let i = 0; s.fase === 'avanza' || s.fase === 'azione'; i++) {
     assert.ok(i < 2000);
@@ -153,9 +154,9 @@ test('Campionessa: sfida uno, il Duello va a lui, la Provocazione se lo prende',
   assert.equal(ev.find(e => e.tipo === 'azioneNemico').sfidato, 'chierica');
   assert.ok(n.sfida > 0);
   assert.deepEqual([R.intenzione(s, n).azione, R.intenzione(s, n).bersaglio], ['duello', 'chierica']);
-  chierica.pv = chierica.pvMax = 1000;
+  chierica.pv = 10 * (chierica.pvMax = 1000);
   nemico(s, n); nemico(s, n);
-  assert.equal(perso(chierica), 2 * Math.round(20 * DATI.azioniNemici.duello.molt));
+  assert.equal(10000 - chierica.pv, 2 * Math.round(forza(n, chierica) * DATI.azioniNemici.duello.molt));
   assert.equal(n.sfida, 0, 'dopo due Duelli la sfida finisce');
   ({ s, n, chierica, pietra } = scontro('campionessa'));
   R.avanza(s);
@@ -178,10 +179,11 @@ test('Gran colpo e Verdetto: colpiscono tutti, più deboli se il pubblico è con
     for (const favore of [-2, 0, 2]) {
       const { s, n, chierica, lei } = scontro(tipo);
       Object.assign(n, { turni, faseDue, attacco: 60 }); s.favore = favore;
-      const danno = Math.round(60 * a.molt * (1 - a.pubblico * favore)), i = R.intenzione(s, n);
+      const { pena } = DATI.nemici[tipo].regola, danno = e => Math.round(forza(n, e) * a.molt * (1 - a.pubblico * favore)) + Math.round(e.pvMax * pena.tutti * Math.max(0, -favore)), i = R.intenzione(s, n);
       assert.ok(i.tutti && i.pubblico && i.colpi.length === 4);
+      for (const e of s.eroi) e.pv = e.pvMax * 10;
       R.avanza(s);
-      assert.deepEqual([perso(chierica), perso(lei)], [danno, danno]);
+      assert.deepEqual([chierica, lei].map(e => e.pvMax * 10 - e.pv), [chierica, lei].map(danno), `${tipo} ${favore}`);
     }
   }
 });

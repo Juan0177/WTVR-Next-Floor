@@ -176,13 +176,14 @@ test('dopo il guardiano si riparte dal piano 6, e ciò che si è dimenticato res
 test('la Padrona ripete nell\'ultima barra, nello stesso ordine, i lati scartati nella prima', () => {
   const s = alPiano(10, 3);
   let giri = 0;
-  const lei = x => x.nemici.find(n => n.tipo === 'padrona'), scelti = [], imposti = [];
-  finoA(s, x => { const n = lei(x); n.pv = (n.barra === 1 && giri < 5) || n.barra === 3 ? n.pvMax : Math.min(n.pv, 1000); return n.barra === 3; }, { lato: x => { const l = [0, 1, 1, 0, 1][giri++ % 5]; if (lei(x).barra === 1) scelti.push(l); return l; } });
+  const lei = x => x.nemici.find(n => n.tipo === 'padrona'), scelti = [];
+  const ev = finoA(s, x => { const n = lei(x); n.pv = (n.barra === 1 && giri < 5) || n.barra === 3 ? n.pvMax : Math.min(n.pv, 1000); return n.barra === 3; }, { lato: x => [0, 1, 1, 0, 1][giri++ % 5] });
   const storia = lei(s).storia.map(x => x.lato);
+  for (const e of [...s.visti.slice(s.visti.findLastIndex(e => e.tipo === 'bivio')), ...ev]) if (e.tipo === 'lato') scelti.push(e.lato);   // anche i lati che lei pretende
   assert.ok(storia.length >= 4, storia.length);
   assert.deepEqual(storia, scelti.slice(0, storia.length).map(l => 1 - l), 'si segna gli scartati');
   let ripetuti = 0;
-  for (let i = 0; i < 3000 && lei(s).giro <= storia.length * 2; i++) {
+  for (let i = 0; i < 3000 && lei(s).giro <= storia.length + 2; i++) {
     lei(s).pv = lei(s).pvMax; sana(s);
     for (const e of passo(s) || []) if (e.tipo === 'bivio' && e.imposto !== null) { assert.equal(e.imposto, storia[(lei(s).giro - 1) % storia.length], `giro ${lei(s).giro}`); ripetuti++; }
   }

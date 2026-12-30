@@ -18,6 +18,9 @@ function scontro(tipo, chi = 'lui', compagni = [], nodi = []) {
 const tocca = (s, chi) => { s.fase = 'azione'; s.attore = chi; s.punti = 3; };
 const turnoDi = (s, n) => { s.fase = 'avanza'; s.attore = null; n.attesa = 0; for (const e of s.eroi) { e.attesa = 50; e.pv = e.pvMax = 9999; } return R.avanza(s); };
 
+// Quanto passa dei colpi per la regola di un boss, qui che il Colosso non è incrinato e il pubblico non è di nessuno
+const passa = tipo => { const { scorza = 1, passa: p } = DATI.nemici[tipo].regola || {}; return scorza * (p ? p[G.favore.massimo] : 1); };
+
 test('i numeri hanno senso: difesa tra 0 e 70%, resistenze che si leggono', () => {
   for (const [id, { difesa = 0, resiste = {} }] of Object.entries(DATI.nemici)) {
     assert.ok(difesa >= 0 && difesa <= 0.7, id);
@@ -29,7 +32,7 @@ test('i numeri hanno senso: difesa tra 0 e 70%, resistenze che si leggono', () =
 test('la difesa ferma la sua parte, e il danno mostrato è quello vero', () => {
   for (const tipo of tipi) {
     const { s, n, lui } = scontro(tipo), previsto = R.dannoPrevisto(s, 'fendente', n);
-    assert.equal(previsto, Math.round(lui.attacco * (1 - (DATI.nemici[tipo].difesa || 0))), tipo);
+    assert.equal(previsto, Math.round(lui.attacco * (1 - (DATI.nemici[tipo].difesa || 0)) * passa(tipo)), tipo);
     R.esegui(s, 'fendente', n.id);
     assert.equal(5000 - n.pv, previsto, tipo);
   }
@@ -55,7 +58,7 @@ test('la maledizione toglie difesa, anche sotto zero', () => {
     const { s, n, lui } = scontro(tipo);
     n.maledetto = 1;
     assert.ok(Math.abs(R.difesa(n) - ((DATI.nemici[tipo].difesa || 0) - meno)) < 1e-9, tipo);
-    assert.equal(R.dannoPrevisto(s, 'fendente', n), Math.round(lui.attacco * (1 - R.difesa(n))));
+    assert.equal(R.dannoPrevisto(s, 'fendente', n), Math.round(lui.attacco * (1 - R.difesa(n)) * passa(tipo)));
   }
 });
 

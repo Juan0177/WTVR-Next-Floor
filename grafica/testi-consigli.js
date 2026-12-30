@@ -5,6 +5,7 @@
 TESTI.en.grafica.consigli = {
   titolo: 'Tip: {nome}', avanti: 'Got it', basta: 'No more tips', lezione: 'There is a lesson on the ground floor.', si: 'Tips: on', no: 'Tips: off',
   voci: {
+    regola: { nome: 'the rule of a boss', testo: '{nemico} has a rule: {regola}. Respect it and you are rewarded. Each mistake makes the next one cost more: the sign at the top keeps count.' },
     pericolo: { nome: 'red border', testo: '{chi} may fall to the next blow of {nemico}. Beat that enemy first, or push its turn back with {lei}\'s Frost Arrow.',
       senza: '{chi} may fall to the next blow of {nemico}. Beat that enemy first, or let whoever can heal or protect act now.' },
     ulti: { nome: 'the ultimate is ready', testo: '{ulti} is charged. It can be used {quandoUlti}: choose it twice. No rush, the energy stays with you on the next floor too.',
@@ -51,6 +52,7 @@ TESTI.en.grafica.consigli = {
 TESTI.it.grafica.consigli = {
   titolo: 'Consiglio: {nome}', avanti: 'Ho capito', basta: 'Non mostrarne più', lezione: 'C\'è una lezione al piano terra.', si: 'Consigli: sì', no: 'Consigli: no',
   voci: {
+    regola: { nome: 'la regola dei boss', testo: '{nemico} ha una regola: {regola}. Chi la rispetta ci guadagna, e a ogni errore il prossimo costa di più. La targa in alto tiene il conto.' },
     pericolo: { nome: 'bordo rosso', testo: '{chi} può cadere al prossimo colpo di {nemico}. Fai cadere prima quel nemico, o rallentalo con Freccia gelida di {lei}.',
       senza: '{chi} può cadere al prossimo colpo di {nemico}. Fai cadere prima quel nemico, o fai agire chi sa curare o proteggere.' },
     ulti: { nome: 'la ulti è carica', testo: '{ulti} è carica. Si può usare {quandoUlti}: sceglila due volte. Non c\'è fretta, l\'energia vi resta anche al piano dopo.',
