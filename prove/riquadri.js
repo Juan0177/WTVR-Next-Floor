@@ -45,14 +45,17 @@ function strisce(F, X, stati, sfidato = false) {
   Object.assign(P, { scheda: (x, y, l, a) => schede.push({ x: X + x, y, l, a }), sfidato: () => sfidato, angoli: niente,
     scena: { formato: F, add: { image: (x, y, foglio, n) => { assert.ok(n >= 0); const o = { x: X + x, y, l: 13, a: 13, setOrigin: () => o }; return o; } } } });
   Object.assign(P.partita, { spinta: stati.spinta, stato: { eroi: [1, 2, 3, 4, 5] }, spostamenti: () => new Map(), vista: new Map() });
-  P.targaEroe({ id: 'lui', pv: 1, ...stati }, { g: {}, pezzi: { add: o => pezzi.push(o) } }, (x, y, t) => { if (t) pezzi.push({ x: X + x, y, l: P.larga(t), a: 11 }); }, 47, X);
+  P.targaEroe({ id: 'lui', pv: 1, ...stati }, { g: {}, pezzi: { add: o => pezzi.push(o) } }, (x, y, t) => { if (t) pezzi.push({ x: X + x, y, l: P.larga(t), a: 11, testo: t }); }, 47, X);
   return { schede, pezzi, bordi: P.bordi() };
 }
 for (const [formato, largo, alto] of [['orizzontale', 640, 360], ['orizzontale', 1440, 760], ['verticale', 360, 640], ['verticale', 412, 915]]) test(`stati sopra ai personaggi ${largo}x${alto}`, () => {
   const F = ASPETTO.formati[formato].disponi(largo, alto), { eroi } = F.posti;
   for (const [X] of Object.values(eroi)) for (let quanti = 0; quanti <= chi.length; quanti++) {
     const { schede, pezzi, bordi: [da, fino] } = strisce(F, X, Object.fromEntries(chi.slice(0, quanti).map((id, i) => [id, id === 'unione' ? { con: 'lei', turni: 1 + i % 3 } : 1 + i % 3])));
-    assert.equal(pezzi.filter(q => q.a === 13).length, quanti, 'ogni stato ha la sua icona');
+    // In verticale sopra ci sono i nemici: due strisce e basta, e chi non ci sta è contato dal "+3"
+    const icone = pezzi.filter(q => q.a === 13).length, conto = +(pezzi.map(q => /^\+(\d+)$/.exec(q.testo)).find(Boolean)?.[1] || 0);
+    assert.equal(icone + conto, quanti, 'ogni stato ha la sua icona, o è contato');
+    if (formato === 'orizzontale') assert.equal(conto, 0); else assert.ok(schede.length <= 2, `${schede.length} strisce`);
     for (const s of schede) assert.ok(s.x >= da && s.x + s.l <= fino && s.l <= ASPETTO.strisciaStati && s.y + s.a < -47, JSON.stringify(s));
     for (const q of pezzi) assert.ok(schede.some(s => q.x > s.x && q.x + q.l < s.x + s.l && q.y > s.y && q.y + q.a < s.y + s.a), 'un\'icona esce dalla sua striscia');
   }
