@@ -127,7 +127,7 @@ Object.assign(Pannello.prototype, {
   // Restituisce il riquadro occupato da nome e vita, in punti della stanza
   targaNemico({ n, u, t: { c, g, pezzi }, su, attore, alta }, mirando) {
     const p = this.partita, C = ASPETTO.colori, mirato = p.bersagli().includes(n.id), esito = mirato && R.esitoColpo(p.stato, p.mostrata, n);
-    const previsto = !mirato ? 0 : R[esito ? 'dannoIntero' : 'dannoPrevisto'](p.stato, p.mostrata, n), passa = esito ? R.passaSotto(p.stato, p.mostrata, n) : 0, perde = passa || (['regge', 'critico', 'immune'].includes(esito) ? 0 : Math.max(0, previsto - (n.scudo || 0)));   // contro uno scudo conta tutta la mossa, o quello che ci passa sotto
+    const previsto = !mirato ? 0 : R[esito ? 'dannoIntero' : 'dannoPrevisto'](p.stato, p.mostrata, n), passa = esito ? R.passaSotto(p.stato, p.mostrata, n) : 0, premi = mirato ? R.premioPrevisto(p.stato, p.mostrata, p.prendeTutti(p.mostrata) || !['nemico', undefined].includes(D.ulti[p.mostrata]?.bersaglio) ? R.vivi(p.stato.nemici) : [n]) : [], premio = premi.find(x => x.id === n.id), perde = (passa || (['regge', 'critico', 'immune'].includes(esito) ? 0 : Math.max(0, previsto - (n.scudo || 0)))) + (premio?.danno || 0);   // premi: rispettare la regola di un boss gli toglie altra vita. contro uno scudo conta tutta la mossa, o quello che ci passa sotto
     const { barre, rinasce } = D.nemici[u.tipo], stretti = R.vivi(p.stato.nemici).length > 1;   // con altri accanto le scritte sopra alla vita sono più corte
     let y = -alta - 11 - BARRA_NEMICO;
     this.barra(g, -36, y, 72, BARRA_NEMICO, u.pv / u.pvMax, furioso(u) ? C.vitaBassa : C.vita);
@@ -142,15 +142,16 @@ Object.assign(Pannello.prototype, {
     for (let i = 0; i < dopo; i++) this.barra(g, -36 + i * (lungo + 3), y, i < dopo - 1 ? lungo : 72 - i * (lungo + 3), 2, 1, C.vita);
     this.vitaSuBarra(su, dopo ? y + 4 : y, u.pv);
     const breve = !mirato && !p.occupato && p.maledira !== n.id && this.inBreve(n);
-    const muore = mirato && !esito && perde >= u.pv && !dopo && !(rinasce && R.rinasceAncora(u));   // questa mossa lo finisce
+    const muore = mirato && (premio?.cade || !esito && perde >= u.pv && !dopo) && !(rinasce && R.rinasceAncora(u));   // questa mossa lo finisce
     const vita = mirato ? this.danno(n, { esito, previsto, passa, breve: stretti, muore }) : p.maledira === n.id ? p.t('ui.saraMaledetto') : breve ? breve.testo : p.nome(n.id);
-    const mosso = p.spostamenti().get(n.id), lt = this.larga(vita) + 8, lv = lt + (mosso ? this.largaFreccia(mosso) + 3 : 0), [da, fino] = this.bordi(), scelto = mirato && p.indicato() === n.id;
+    const mosso = p.spostamenti().get(n.id), lt = this.larga(vita) + 8 + (premi.length ? 15 : 0), lv = lt + (mosso ? this.largaFreccia(mosso) + 3 : 0), [da, fino] = this.bordi(), scelto = mirato && p.indicato() === n.id;
     const infrange = mirato && p.infrange(p.mostrata, n.id).length > 0;   // colpire proprio lui è vietato
     const xv = Math.max(da, Math.min(fino - lv, attore.casa.x - Math.ceil(lv / 2))) - attore.casa.x;   // il nome non esce mai dallo schermo
     y -= 16;
     if (scelto) { g.fillStyle(C.bordoVivo); g.fillRect(xv - 1, y - 1, lv + 2, 16); }
     g.fillStyle(infrange || breve?.cade ? C.pericolo : muore ? C.fatta : C.fondo); g.fillRect(xv, y, lv, 14);
     su(xv + 4, y + 2, vita, ['regge', 'rinasce', 'immune'].includes(esito) ? C.male : muore ? C.bene : mirato || p.maledira === n.id ? C.oro : breve && !breve.cade ? C.male : C.testo);
+    if (premi.length) pezzi.add(this.scena.add.image(xv + lt - 17, y, ASPETTO.icone.foglio, ASPETTO.icone.nomi.indexOf('regola')).setOrigin(0));   // la corona: così si prende il premio della regola
     if (mosso) this.freccia(g, su, xv + lt, y + 2, mosso);
     if (mirato || this.puntato === n.id) this.angoli(g, alta - (sotto && 5), attore.a.fianco, scelto);   // gli angoli cominciano sotto allo scudo
     c.setAlpha(mirando && !mirato && p.maledira !== n.id ? 0.45 : 1);
@@ -188,6 +189,7 @@ Object.assign(Pannello.prototype, {
     const vivi = R.vivi(this.partita.stato.nemici), capi = vivi.filter(x => D.nemici[x.tipo].capo).length, inAlto = this.scena.formato.cima;
     if (this.affollato(u) && !inAlto) return 56;
     if (vivi.length > 3 || (vivi.length > 2 && capi > 1)) return inAlto ? 86 : 74;
+    if (vivi.length === 2 && capi === 1 && !inAlto) return 104;   // un boss e chi gli resta accanto: stanno vicini quanto in tre
     return vivi.length > 2 ? (inAlto ? 104 : 100) : inAlto || capi > 1 ? 132 : D.nemici[u.tipo].capo ? 200 : 126;
   },
   // Quali stati si scrivono in quello spazio: prima ciò che è cambiato durante lo scontro, poi com'è fatto lui. { voci, altri: quanti restano fuori }

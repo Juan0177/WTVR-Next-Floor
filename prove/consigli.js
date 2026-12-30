@@ -24,6 +24,7 @@ function comincia(regione, squadra = [], attore = 'lui', gilda = false) {
 }
 // SITUAZIONI: per ogni consiglio [zona, compagni, chi agisce, che cosa succede, con la gilda]. Il resto è una run vera
 const SITUAZIONI = {
+  regola: ['cripta', [], 'lui', s => { s.nemici[0].tipo = 'guardiano'; }],
   pericolo: ['cripta', [], 'lui', s => s.eroi.forEach(e => { e.pv = 1; })],
   ulti: ['cripta', [], 'lui', s => { s.energia = 999; }],
   marchiato: ['cripta', [], 'lui', s => { s.nemici[0].marchiato = 1; }],
@@ -89,7 +90,7 @@ for (const lingua of ['en', 'it']) test('i testi ci sono, non hanno buchi e stan
     assert.ok(T.voci[id].nome && T.voci[id].testo, id);
     assert.deepEqual(Object.keys(T.voci[id]), Object.keys(TESTI.en.grafica.consigli.voci[id]), id);
     for (const quale of Object.keys(T.voci[id]).slice(1)) {
-      const suoi = { chi: 'Fosca', uno: 'Clara', due: 'Rocco', nemico: 'Guardastelle B', quale: 'Benedizione', strati: 3, punti: 5, roundFuria: 15, moltFuria: 2 };
+      const suoi = { chi: 'Fosca', uno: 'Clara', due: 'Rocco', nemico: 'Guardastelle B', quale: 'Benedizione', strati: 3, punti: 5, regola: 'Una volta per parte', roundFuria: 15, moltFuria: 2 };
       const testo = Consigli.testo(p, id, quale, suoi), righe = [''];
       assert.doesNotMatch(testo, /[{}]|undefined/, id);
       assert.doesNotMatch(T.voci[id][quale], /[—→]|\btocca (il|la|lo|i|un)\b|\btap\b/i, id);
@@ -106,7 +107,7 @@ for (const { id } of VOCI_CONSIGLI) test(`${id}: scatta nella sua situazione, si
   assert.equal(await x.aspetta(), id);
   assert.ok(g.attende && p.occupato && p.salvati && p.consigliVisti.includes(id));
   assert.match(g.voce.testo, /^.{40,}$/); assert.doesNotMatch(g.voce.testo + g.voce.titolo, /[{}]|undefined|null/);
-  assert.ok([g.voce.mostra].flat().every(m => /^(punti|turni|mosse|favore|leggi|moneta|insieme|(mossa|ulti|scheda|nemico|intenzione|stati):\w+)$/.test(m)), [g.voce.mostra].join());
+  assert.ok([g.voce.mostra].flat().every(m => /^(punti|turni|mosse|favore|leggi|moneta|regola|insieme|(mossa|ulti|scheda|nemico|intenzione|stati):\w+)$/.test(m)), [g.voce.mostra].join());
   await x.letto();
   assert.ok(!p.occupato && !g.attende);
   p.consigliQui = { round: 0, quanti: 0 };

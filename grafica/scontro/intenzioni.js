@@ -25,8 +25,11 @@ Object.assign(Pannello.prototype, {
     else if (i.tipo === 'sfida') righe.push([a(i.bersaglio), C.male]);
     else if (i.tipo === 'prende') righe.push([p.t('grafica.presi.chi', { chi: i.presi.map(id => p.nome(id)).join(', ') }), C.male]);
     else if (i.tipo === 'riscrive' && !stretti) righe.push([p.t('ui.riscrive'), C.oro]);
-    else if (i.tipo === 'posa' && !stretti) righe.push([p.t('ui.simettePosa'), C.oro]);
+    else if (i.tipo === 'posa' && !stretti) righe.push([p.t(R.regolaAttiva(p.stato, n)?.id === 'posa' ? 'grafica.regole.posa.dura' : 'ui.simettePosa'), C.oro]);
     if (i.trucca && !stretti) righe.push([p.t('ui.trucca', { strati: i.trucca }), C.trucco]);
+    // Che cosa succede oltre al colpo: le radici di chi è preso, il conto dei debiti, la posa finita senza che nessuno l'abbia colpito forte
+    for (const [che, icona] of [['radici', 'radici'], ['interessi', 'moneta']]) if (i[che]) righe.push([p.t('grafica.regole.' + che, { danno: Math.max(...i[che].colpi.map(c => c.danno + c.assorbito)) }), C.male, null, null, icona]);
+    if (i.premio) righe.push([p.t('grafica.regole.posa.finisce', { parte: R.regolaAttiva(p.stato, n)?.premio.parte }), C.bene, null, null, 'regola']);
     if (i.perStrato) righe.push([p.t('ui.perStrato'), C.trucco]);
     if (i.accusa) righe.push([p.t('ui.accusa', { reati: i.accusa }), C.male]);
     if (i.perReato && !stretti) righe.push([p.t('ui.perReato'), C.male]);

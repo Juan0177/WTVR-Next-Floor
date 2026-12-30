@@ -3,6 +3,7 @@
    c: quando c'è; disegna(q, x, y, spazio): la disegna alta 22 e dice quanto è larga; tocca: che cosa fa (null: non si tocca); parole: le voci del glossario che spiega;
    azione e lettera: il tasto che la usa (il controller ne ha uno per tutte, "desiderio"). Una zona ne può avere di sue: ETICHETTE.push({ ... }) dal suo file. */
 const ETICHETTE = [
+  { id: 'regola', c: p => !!p.regolaDi?.(true), disegna: (q, ...posto) => q.disegnaRegola(...posto), tocca: q => q.spiega('regola'), parole: ['regola'] },
   { id: 'favore', c: p => R.conPubblico(p.stato), disegna: (q, ...posto) => q.disegnaFavore(...posto), tocca: q => q.spiega('favore'), parole: ['favore'] },
   { id: 'leggi', c: p => !!p.leggi, disegna: (q, ...posto) => q.disegnaLeggi(...posto), tocca: q => q.spiega('leggi'), parole: ['leggi'] },
   { id: 'risonanza', c: p => !!R.risonanzaDi(p.stato), disegna: (q, ...posto) => q.disegnaRisonanza(...posto), tocca: q => q.spiega('risonanza'), parole: ['risonanza'] },
@@ -22,12 +23,29 @@ Object.assign(Pannello.prototype, {
       this.metti(e.zona, e.posto && e.tocca !== null && [x, e.posto[1] - 3, e.posto[2], ALTA_ETICHETTA + 6]);
     }
   },
+  // La regola del boss, o del suo guardiano: come si chiama, una tacca per ogni errore e quanto costa il prossimo. Rossa finché si sbaglia, verde quando c'è il premio. Pubblico, leggi e debiti la dicono nelle loro targhe
+  disegnaRegola(x, y, spazio) {
+    const p = this.partita, C = ASPETTO.colori, u = p.regolaDi(true), { regola: r } = u, sbaglia = r.pulito === undefined ? r.errori > 0 : !r.pulito, tinta = sbaglia ? C.male : u.esposto ? C.bene : C.testo, passo = 6;
+    const nome = p.t(`grafica.regole.${r.id}.nome`), costo = Glossario.regola(u, p, 'costo'), largo = v => 22 + v.reduce((t, s) => t + (s ? this.larga(s) + 6 : 0), 0) + r.tetto * passo + 5;
+    const [n, c] = [[nome, costo], [nome, ''], ['', costo]].find(v => largo(v) <= spazio) || ['', ''], l = largo([n, c]);
+    this.scheda(x, y, l, ALTA_ETICHETTA, C.fondo, sbaglia ? C.male : u.esposto ? C.bene : C.bordo, this.fondo, sbaglia ? 2 : 1);
+    this.icona(x + 5, y + 4, 'regola');
+    let X = x + 22;
+    if (n) { this.testo(X, y + 5, n, tinta); X += this.larga(n) + 6; }
+    for (let i = 0; i < r.tetto; i++) {
+      this.fondo.fillStyle(C.bordo); this.fondo.fillRect(X + i * passo, y + 6, 5, 10);
+      this.fondo.fillStyle(i < r.errori ? C.male : C.spento); this.fondo.fillRect(X + 1 + i * passo, y + 7, 3, 8);
+    }
+    if (c) this.testo(X + r.tetto * passo + 5, y + 5, c, r.errori ? C.male : C.tenue);
+    return l;
+  },
   inVista() { return (this.etichette || []).filter(e => e.posto); },
   // Da che parte sta il pubblico: tacche da −3 a +3, che si riempiono dal centro
-  disegnaFavore(x, y) {
+  disegnaFavore(x, y, spazio = Infinity) {
     const p = this.partita, C = ASPETTO.colori, { massimo, danno, nemici } = D.generali.favore, f = p.favore;
-    const nome = p.t('ui.favore', { favore: segno(f) }), tinta = f > 0 ? C.bene : f < 0 ? C.male : C.testo;
-    const effetto = f ? p.t(f > 0 ? 'ui.favoreParty' : 'ui.favoreNemici', { percento: Math.round(Math.abs(f) * (f > 0 ? danno : nemici) * 100) }) : '';
+    const nome = p.t('ui.favore', { favore: segno(f) }), tinta = f > 0 ? C.bene : f < 0 ? C.male : C.testo, suo = Glossario.chiHaRegola(p, 'favore');   // suo: davanti a chi ne fa la sua regola conta di più quello che passa dei colpi, e quanto costa sbagliare
+    const suoi = suo ? [suo.regola.passa < 100 && Glossario.regola(suo, p, 'quanto'), f < 0 && Glossario.regola(suo, p, 'ora')].filter(Boolean) : [], ciSta = t => 28 + this.larga(nome) + (massimo * 2 + 1) * 9 + 3 + this.larga(t) + 6 <= spazio;
+    const effetto = suoi.length ? [suoi.join(', '), suoi.at(-1)].find(ciSta) ?? '' : f ? p.t(f > 0 ? 'ui.favoreParty' : 'ui.favoreNemici', { percento: Math.round(Math.abs(f) * (f > 0 ? danno : nemici) * 100) }) : '';
     const tacche = x + 28 + this.larga(nome), fine = tacche + (massimo * 2 + 1) * 9 + 3, l = fine - x + (effetto ? this.larga(effetto) + 6 : 0);
     this.scheda(x, y, l, 22, C.fondo, f ? tinta : C.bordo);
     this.icona(x + 5, y + 4, 'pubblico');
@@ -80,9 +98,11 @@ Object.assign(Pannello.prototype, {
     const p = this.partita, C = ASPETTO.colori, z = p.pozzo, m = R.monetaDi(p.stato), a = ALTA_ETICHETTA;
     const libera = !z.usata && !p.auto, tacca = 6, passo = 5, nome = `${p.t('grafica.pozzo.tasto')} ${z.usata ? 0 : 1}/1`;
     const squadre = Object.keys(z.debiti).map(k => ({ k, paga: z.paga === k, nome: p.t('grafica.pozzo.' + k), debiti: z.debiti[k] }));
-    const peso = z.pagati ? `+${p.pesoDebiti(z.pagati)}%` : '';
+    const suo = Glossario.chiHaRegola(p, 'debito'), pesi = suo ? [Glossario.regola(suo, p, suo.regola.errori ? 'ora' : 'quanto'), `${p.pesoDebiti(z.pagati) > 0 ? '+' : '−'}${Math.abs(p.pesoDebiti(z.pagati))}%`] : [z.pagati ? `+${p.pesoDebiti(z.pagati)}%` : ''];   // suo: con la Custode si legge anche che cosa vale non avere debiti
     // Se non ci sta tutto si toglie prima la parola accanto a chi paga: resta il nome dorato
+    let [peso] = pesi;
     const larghezza = parola => 24 + this.larga(nome) + squadre.reduce((t, q) => t + 10 + (parola && q.paga ? this.larga(p.t('grafica.pozzo.paga')) + 4 : 0) + this.larga(q.nome) + 4 + m.massimo * tacca, 0) + (peso ? 10 + 15 + this.larga(peso) : 0) + passo;
+    if (larghezza(false) > spazio) peso = pesi.at(-1);
     const parola = larghezza(true) <= spazio, l = larghezza(parola), g = this.fondo;
     this.scheda(x, y, l, a, C.fondo, p.monetaChiesta || (p.mioTurno && libera) ? C.bordoVivo : C.bordo, g, p.monetaChiesta ? 2 : 1);
     const o = this.icona(x + 5, y + 4, 'moneta');
@@ -98,7 +118,7 @@ Object.assign(Pannello.prototype, {
       this.tacche(X, y + 6, q.debiti, m.massimo);
       X += m.massimo * tacca;
     }
-    if (peso) { filo(); this.icona(X - 1, y + 4, 'mischia'); this.testo(X + 15, y + 5, peso, C.male); }
+    if (peso) { filo(); this.icona(X - 1, y + 4, 'mischia'); this.testo(X + 15, y + 5, peso, z.pagati ? C.male : C.bene); }
     return l;
   },
   sfidato(id) { return [...this.partita.vista.values()].some(n => n.sfida && n.pv > 0 && n.mira === id); },
