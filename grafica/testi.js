@@ -102,6 +102,7 @@ TESTI.en.grafica = {
   // Le icone degli stati: nome e spiegazione corta, solo quello che serve durante uno scontro
   legenda: {
     nome: 'Legend',
+    senzaPosto: 'No room for the legend here. Tap a character or an enemy to read about them.',
     nemici: {
       marchiato: ['Marked', 'Lunge deals x{moltMarchiato}. {fuoco} needs it.'],
       sbilanciato: ['Staggered', 'no defense, {lei} hits for x{moltSbilanciato}.'],
@@ -635,6 +636,7 @@ TESTI.it.grafica = {
   // Le icone degli stati: nome e spiegazione corta, solo quello che serve durante uno scontro
   legenda: {
     nome: 'Legenda',
+    senzaPosto: 'Qui la legenda non ci sta. Tocca un personaggio o un nemico per leggere di lui.',
     nemici: {
       marchiato: ['Marchiato', 'per Affondo e {fuoco}.'],
       sbilanciato: ['Sbilanciato', 'niente difesa, {lei} gli fa x{moltSbilanciato}.'],

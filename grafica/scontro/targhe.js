@@ -4,6 +4,7 @@
 const ESITI = { rompe: 'scudoRompe', critico: 'scudoCritico', regge: 'scudoRegge', cade: 'cadeColpo', rinasce: 'siCurera', immune: 'immune' };   // come si dice R.esitoColpo
 const BARRA_NEMICO = 13;                      // altezza della barra dei nemici: ci sta dentro il numero
 const SCUDO = { alta: 5, bordo: 2 };   // la barra dello scudo, attaccata sotto a quella della vita: ha un bordo più spesso, perché si stacchi dallo sfondo
+const { striscia: STRISCIA, scritta: SCRITTA } = ASPETTO.sopraEroi;
 Object.assign(Pannello.prototype, {
   // --- Targhe: intenzione, vita e stati, attaccati allo sprite ----------
   targa(id) {
@@ -75,33 +76,47 @@ Object.assign(Pannello.prototype, {
     for (const [dx, dy, l, a] of [[0, 3, 5, 3], [5, 0, 1, 9], [6, 1, 1, 7], [7, 2, 1, 5], [8, 3, 1, 3], [9, 4, 1, 1]]) g.fillRect(verso > 0 ? x + dx : x + 10 - dx - l, y + dy, l, a);
     su(x + 12, y, String(posti), colore);
   },
+  // Gli stati sopra alla testa di un personaggio, in strisce non più larghe dello spazio fino al vicino: [[{ icona, numero, l }]]. Il numero solo se è più di uno
+  strisceEroe(u, senzaColpo = false) {
+    const p = this.partita, righe = [];
+    let l = Infinity;
+    for (const [id, n] of Stati.eroe(u, this.sfidato(u.id), p.vista, p.spinta)) {
+      if (id === 'trafitto' && senzaColpo) continue;
+      const { icona, conta } = ASPETTO.stati.eroi[id], i = { icona, numero: n % 1 ? p.cifra(n) : n > 1 || conta ? String(n) : '' };
+      i.l = 14 + (i.numero ? this.larga(i.numero) + 1 : 0);
+      if (l + i.l > ASPETTO.strisciaStati) { righe.push([]); l = 4; }
+      righe.at(-1).push(i);
+      l += i.l;
+    }
+    return righe;
+  },
+  // Fin dove può scendere il foglio della legenda: dove comincia la scritta più alta sopra a un personaggio, contando il suo posto anche quando non c'è.
+  // Così il foglio cambia misura solo quando cambiano gli stati, e non a ogni passaggio del mouse su una mossa
+  cimaEroi() {
+    const alti = [...this.partita.vista.values()].filter(u => u.lato === 'eroi' && u.pv > 0 && this.scena.attori.has(u.id)).map(u => {
+      const { casa, a } = this.scena.attori.get(u.id);
+      return casa.y - a.piedi[1] - 6 - this.strisceEroe(u).length * STRISCIA - SCRITTA;
+    });
+    return Math.min(...alti) - this.scena.formato.inquadra[1];
+  },
   targaEroe(u, { g, pezzi }, su, alta, X) {   // X: dove sta, perché la targa non esca dallo schermo
     const p = this.partita, C = ASPETTO.colori, aiuto = p.aiuti().get(u.id), mosso = p.spostamenti().get(u.id), [da, fino] = this.bordi();
     if (aiuto?.mirabile || this.puntato === u.id) this.angoli(g, alta, 17, p.indicato?.() === u.id);
-    // Gli stati sopra alla testa, in strisce non più larghe dello spazio fino al vicino. Il numero solo se è più di uno
-    const righe = [[]], larga = r => r.reduce((t, i) => t + i.l, 4);
-    for (const [id, n] of Stati.eroe(u, this.sfidato(u.id), p.vista, p.spinta)) {
-      if (id === 'trafitto' && this.scena.formato.cima && (aiuto || p.inPericolo.has(u.id))) continue;   // in verticale lo spazio sopra alla testa è poco: basta sapere che può cadere, o che cosa cambia la mossa scelta
-      const { icona, conta } = ASPETTO.stati.eroi[id], i = { icona, numero: n % 1 ? p.cifra(n) : n > 1 || conta ? String(n) : '' };
-      i.l = 14 + (i.numero ? this.larga(i.numero) + 1 : 0);
-      if (righe.at(-1).length && larga([...righe.at(-1), i]) > ASPETTO.strisciaStati) righe.push([]);
-      righe.at(-1).push(i);
-    }
-    const strisce = righe[0].length ? righe : [];
+    const strisce = this.strisceEroe(u, this.scena.formato.cima && (aiuto || p.inPericolo.has(u.id)));   // in verticale lo spazio sopra alla testa è poco: basta sapere che può cadere, o che cosa cambia la mossa scelta
     strisce.forEach((r, k) => {               // la prima in alto, l'ultima attaccata alla testa
-      const l = larga(r), y = -alta - 4 - (strisce.length - k) * 17;
+      const l = r.reduce((t, i) => t + i.l, 4), y = -alta - 4 - (strisce.length - k) * STRISCIA;
       let x = Math.max(da, Math.min(fino - l, X - Math.ceil(l / 2))) - X;
-      this.scheda(x, y, l, 17, C.fondo, C.bordo, g);
+      this.scheda(x, y, l, STRISCIA, C.fondo, C.bordo, g);
       for (const { icona, numero, l: li } of r) { pezzi.add(this.scena.add.image(x + 2, y + 2, ASPETTO.icone.foglio, ASPETTO.icone.nomi.indexOf(icona)).setOrigin(0)); su(x + 16, y + 4, numero, C.testo); x += li; }
     });
-    const cima = -alta - 6 - strisce.length * 17;   // dove finisce la targa con ciò che sta per succedergli
+    const cima = -alta - 6 - strisce.length * STRISCIA;   // dove finisce la targa con ciò che sta per succedergli
     const testo = (p.stato.eroi.length > 4 && aiuto?.breve) || aiuto?.testo || (mosso || this.scena.formato.cima ? '' : p.inPericolo.has(u.id) && !p.occupato ? p.t('stati.rischio') : '');   // in verticale qui sopra ci sono gli stati dei nemici: che può cadere lo dice la sua scheda, che lampeggia
     if (!testo && !mosso) return [];
     const lt = testo ? this.larga(testo) : 0, stacco = testo && mosso ? 5 : 0, l = lt + stacco + (mosso ? this.largaFreccia(mosso) : 0) + 10, x = Math.max(da, Math.min(fino - l, X - Math.ceil(l / 2))) - X, buono = mosso || (aiuto && !aiuto.male);
-    this.scheda(x, cima - 16, l, 16, buono ? C.fatta : C.pericolo, buono ? C.bene : C.male, g);
+    this.scheda(x, cima - SCRITTA, l, SCRITTA, buono ? C.fatta : C.pericolo, buono ? C.bene : C.male, g);
     if (testo) su(x + 5, cima - 13, testo, buono ? C.bene : C.testo);
     if (mosso) this.freccia(g, su, x + 5 + lt + stacco, cima - 13, mosso);
-    return [[X + x, cima - 16, l, 16]];       // dove sta la scritta, contando dai piedi: nel Pozzo, in verticale, le intenzioni la lasciano libera
+    return [[X + x, cima - SCRITTA, l, SCRITTA]];       // dove sta la scritta, contando dai piedi: nel Pozzo, in verticale, le intenzioni la lasciano libera
   },
   // Attorno a un boss con quattro aiutanti non c'è posto per tutti i riquadri: chi colpisce uno solo lo dice al posto del nome
   inBreve(n) {

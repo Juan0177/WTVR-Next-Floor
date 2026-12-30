@@ -25,6 +25,8 @@ class Legenda extends Mattoni {
     this.pagina = 0;
     try { localStorage.setItem(Legenda.CHIAVE, this.voluta ? 'si' : 'no'); } catch { /* vale finché la pagina è aperta */ }
     this.pannello.disegna();
+    const { partita: p } = this.pannello;
+    if (this.senzaPosto && !p.scelta && !p.occupato) p.dico(() => p.t('grafica.legenda.senzaPosto'));   // aperta, ma non si vede: si dice perché, senza togliere la descrizione di una mossa scelta
   }
   get mostrata() { return Math.min(this.pagina, this.pagine.length - 1); }
   // Un tocco sul foglio: la pagina dopo, e dopo l'ultima di nuovo la prima. Il pulsante invece apre e chiude soltanto
@@ -84,6 +86,12 @@ class Legenda extends Mattoni {
     // Il numero accanto al nome, come sotto ai suoi piedi
     return [scritte[0], ...scudo, ...scritte.slice(1), ...suoi.map(([id, n]) => this.voce([eroe ? 'eroi' : 'nemici', id], largo, eroe && !(n > 1 || n % 1 || ASPETTO.stati.eroi[id].conta) ? '' : /^[\d.]+$/.test(n) ? p.cifra(+n) : String(n)))];
   }
+  // Una voce più alta dello spazio continua nella pagina dopo, con la stessa icona
+  spezza(voce, alto) {
+    let n = voce.righe.length;
+    while (n > 1 && ASPETTO.legenda.voce(n) > alto) n--;
+    return Array.from({ length: Math.ceil(voce.righe.length / n) }, (_, i) => ({ icona: voce.icona, nome: i ? '' : voce.nome, righe: voce.righe.slice(i * n, i * n + n) }));
+  }
   // Le voci divise in pagine che stanno nello spazio che c'è
   impagina(voci, alto) {
     const pagine = [[]], misura = v => v.reduce((t, { righe }) => t + ASPETTO.legenda.voce(righe.length), 0);
@@ -94,10 +102,14 @@ class Legenda extends Mattoni {
     this.pulisci();
     this.riquadro = null;                     // quanto spazio prende il foglio: le intenzioni dei nemici si scansano
     const { partita: p } = this.pannello, C = ASPETTO.colori, F = this.scena.formato, A = ASPETTO.legenda, L = F.legenda, [x, y] = L.tasto, { aperta } = this;
-    const uno = !this.occupata && this.pannello.daLeggere?.(), presenti = uno ? [uno] : aperta && !this.occupata ? this.presenti() : [], [px, cimaFoglio, largo, tutto] = L.foglio, targhe = this.pannello.inVista?.().length || 0, giu = L.inBasso || targhe < 2 ? 0 : (targhe - 1) * PASSO_ETICHETTE, py = cimaFoglio + giu, alto = tutto - giu, dentro = largo - A.bordo * 2 - A.icona;
+    const uno = !this.occupata && this.pannello.daLeggere?.(), [px, cimaFoglio, largo, tutto] = L.foglio, targhe = this.pannello.inVista?.().length || 0, giu = L.inBasso || targhe < 2 ? 0 : (targhe - 1) * PASSO_ETICHETTE, py = cimaFoglio + giu, dentro = largo - A.bordo * 2 - A.icona;
+    // In orizzontale finisce prima di ciò che c'è sopra ai personaggi. Il foglio di uno solo no: resta finché si guarda lui, e ha voci più lunghe
+    const alto = Math.min(tutto - giu, uno || F.cima ? Infinity : this.pannello.cimaEroi() - py) - A.bordo * 2, apre = !uno && aperta && !this.occupata;
+    this.senzaPosto = apre && alto < A.voce(1);   // nemmeno una riga: resta il pulsante, e di ognuno si legge toccandolo
+    const presenti = uno ? [uno] : apre && !this.senzaPosto ? this.presenti() : [];
     if (this.uno !== uno?.id) { this.uno = uno?.id; if (uno) this.pagina = 0; }
-    const tutte = uno ? this.vociDi(uno, dentro) : presenti.map(s => this.voce(s, dentro));
-    this.pagine = this.impagina(tutte, Math.max(alto - A.bordo * 2, ...tutte.map(v => A.voce(v.righe.length))));   // una voce più lunga di una pagina la allunga: capita solo nel foglio di uno solo
+    const tutte = uno ? this.vociDi(uno, dentro) : presenti.flatMap(s => this.spezza(this.voce(s, dentro), alto));
+    this.pagine = this.impagina(tutte, Math.max(alto, ...tutte.map(v => A.voce(v.righe.length))));   // una voce più lunga di una pagina la allunga: capita solo nel foglio di uno solo
     // Accanto al pulsante ci sono il favore del pubblico, le leggi, la moneta del Pozzo o le ulti di due compagni: lì il nome non ci sta, resta l'icona. Con due targhe una sotto all'altra il foglio scende
     const nome = R.conPubblico(p.stato) || p.leggi || p.pozzo || p.bivio || targhe ? '' : p.t('grafica.legenda.nome'), l = nome ? this.larga(nome) + 27 : A.tasto;
     this.scheda(x, y, l, A.tasto, C.scheda, aperta ? C.oro : C.bordo);
@@ -109,14 +121,14 @@ class Legenda extends Mattoni {
     const { voci, alto: pieno } = this.pagine[this.mostrata], tante = this.pagine.length > 1, a = pieno + A.bordo * 2;
     const lf = Math.max(...voci.flatMap(v => v.righe.map(r => this.larga(r)))) + A.bordo * 2 + A.icona;
     this.scheda(px, py, lf, a, C.fondo, uno ? C.bordoVivo : C.bordo);
-    const conto = `${this.mostrata + 1}/${this.pagine.length}`, giro = Math.max(A.giro, this.larga(conto) + 8);
+    const conto = `${this.mostrata + 1}/${this.pagine.length}`, lc = this.larga(conto), basso = !F.cima && a < 26, giro = Math.max(A.giro, lc + (basso ? 17 : 8));   // basso: con una riga sola la freccia sta accanto al numero, non sotto
     this.foglio.setPosition(px, py).setSize(lf + (tante ? giro : 0), a);   // dove toccare per la pagina dopo: il foglio e la sua colonna
     if (tante) {                              // a che pagina si è, e una freccia
-      const gx = px + lf - 1, su = py + Math.floor((a - 23) / 2);
+      const gx = px + lf - 1, su = py + Math.floor((a - (basso ? 11 : 23)) / 2), cx = gx + Math.floor((giro - lc - (basso ? 9 : 0)) / 2), [fx, fy] = basso ? [cx + lc + 4, su + 1] : [gx + Math.floor(giro / 2) - 2, su + 14];
       this.scheda(gx, py, giro, a, C.scheda, C.oro);
-      this.testo(gx + Math.floor((giro - this.larga(conto)) / 2), su, conto, C.oro);
+      this.testo(cx, su, conto, C.oro);
       this.fondo.fillStyle(C.oro);
-      for (let i = 0; i < 5; i++) this.fondo.fillRect(gx + Math.floor(giro / 2) - 2 + i, su + 14 + i, 1, 9 - i * 2);
+      for (let i = 0; i < 5; i++) this.fondo.fillRect(fx + i, fy + i, 1, 9 - i * 2);
     }
     this.riquadro = [px, py, lf + (tante ? giro : 0), a];
     let yy = py + A.bordo;
