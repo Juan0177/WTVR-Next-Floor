@@ -154,8 +154,8 @@ const ASPETTO = {
     cappotto:  { ...SEGNAPOSTO, foglio: 'segnaposto/cappotto.png',  modo: 'mischia', scia: 'lutto', largo: 96, alto: 96, piedi: [45, 89], testa: [34, 12, 24, 24], fianco: 26 },
     valigia:   { ...SEGNAPOSTO, foglio: 'segnaposto/valigia.png',   modo: 'mischia', largo: 104, alto: 104, piedi: [51, 95], testa: [52, 40, 24, 24], fianco: 32 },
     portinaio: { ...SEGNAPOSTO, foglio: 'segnaposto/portinaio.png', modo: 'mischia', scia: 'oro', largo: 128, alto: 128, piedi: [57, 105], testa: [47, 31, 24, 24], fianco: 34 },
-    torre:     { ...SEGNAPOSTO, foglio: 'segnaposto/torre.png',     modo: 'mischia', scia: 'roccia', bocca: [146, 112], largo: 184, alto: 184, piedi: [84, 171], testa: [70, 26, 28, 28], fianco: 48, barre: { 2: 'torreDue', 3: 'torreTre' } },
-    ...Object.fromEntries([['torreDue', 2], ['torreTre', 3]].map(([id, n]) => [id, { ...SEGNAPOSTO, foglio: `segnaposto/torre-${n}.png`, modo: 'mischia', scia: 'roccia', bocca: [146, 112], largo: 184, alto: 184, piedi: [84, 171], testa: [70, 26, 28, 28], fianco: 48 }])),
+    torre:     { ...SEGNAPOSTO, foglio: 'segnaposto/torre.png',     modo: 'mischia', scia: 'roccia', bocca: [146, 99], largo: 184, alto: 145, piedi: [84, 132], testa: [70, 19, 28, 28], fianco: 48, barre: { 2: 'torreDue', 3: 'torreTre' } },
+    ...Object.fromEntries([['torreDue', 2], ['torreTre', 3]].map(([id, n]) => [id, { ...SEGNAPOSTO, foglio: `segnaposto/torre-${n}.png`, modo: 'mischia', scia: 'roccia', bocca: [146, 99], largo: 184, alto: 145, piedi: [84, 132], testa: [70, 19, 28, 28], fianco: 48 }])),
 
     // Il branco dei Sotterranei
     randagio:  { ...SEGNAPOSTO, foglio: 'segnaposto/randagio.png',  modo: 'mischia', testa: [22, 13, 20, 20], fianco: 21 },
@@ -865,7 +865,7 @@ const ASPETTO = {
 
   // Il bestiario. lato: quanto è largo in orizzontale il riquadro di chi è scelto; casella e capo: larghezza minima e altezza della casella di un nemico comune, e di un guardiano o di un boss; sottoFigura: quanto sopra al bordo della casella poggia i piedi;
   // ranghi e icone: il colore e il segno di guardiani e boss; alte: quanto è alto davvero il disegno, per chi ha qualcosa che sporge sopra la testa; palco: altezza minima e massima del disegno in grande; terra e piedi: altezza del pavimento, e quanto sopra al bordo poggia
-  bestiario: { lato: largo => Math.max(300, Math.min(520, Math.floor(largo * 0.48))), casella: { minima: 92, alta: 78 }, capo: { minima: 92, alta: 106 }, sottoFigura: 18, ranghi: { guardiano: 0x9fd8ff, boss: 0xf0b45c }, icone: { guardiano: 'stendardo', boss: 'stella' }, alte: { giardiniera: 105, custode: 104, torre: 166 }, palco: [108, 230], terra: 18, piedi: 10 },
+  bestiario: { lato: largo => Math.max(300, Math.min(520, Math.floor(largo * 0.48))), casella: { minima: 92, alta: 78 }, capo: { minima: 92, alta: 106 }, sottoFigura: 18, ranghi: { guardiano: 0x9fd8ff, boss: 0xf0b45c }, icone: { guardiano: 'stendardo', boss: 'stella' }, alte: { giardiniera: 105, custode: 104, torre: 127 }, palco: [108, 230], terra: 18, piedi: 10 },
 
   // Il negozio. lato e sotto: spazio per il pezzo scelto, in orizzontale (dipende da quanto è largo lo schermo) e in verticale; casella: larghezza minima e massima di un pezzo, e altezza; vetrina: il riquadro del suo disegno;
   // palco: altezza minima e massima del personaggio che lo prova; terra e piedi: altezza del pavimento, e quanto sopra al bordo poggia; tasti: altezza di compra e di indossa; grigio: la sagoma di un pezzo non ancora trovato; inDue: l'icona del gear per le ulti in due

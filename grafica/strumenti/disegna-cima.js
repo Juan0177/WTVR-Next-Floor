@@ -158,8 +158,9 @@ module.exports = ({ Tela, Scena, STILI, figura, salva, salvaFoglio, dado, NERO, 
 
   /* --- La Torre: mattoni sotto a un mantello. barra: quale barra di vita, e quante finestre si sono già spente ------------- */
   const PIETRA = [['#737aa8', '#8f96c2'], ['#6a709c', '#858cb8'], ['#7d84b2', '#9aa1cc']], GIUNTO = '#3e4264', ORO = ['#e0b050', '#94641f', '#fff0b0'], STOFFA = ['#6a2e54', '#401a38', '#9a4c78'];
-  const torre = barra => ({ x = 0, giu = 0, mano = [146, 112], palmo = true, dietro = [30, 122], capo = [0, 0], chiusi, onda = 0, spenta, pugno }) => {
-    const L = 184, t = new Tela(L, L), a = 84 + x, y0 = giu, T = 170, luce = n => !spenta && n <= [0, 9, 4, 0][barra];
+  const ALTA = 152, SU = 7;                   // quanto è alto un suo disegno, e quante righe vuote se ne tolgono in cima al foglio: in orizzontale tra lei e i pulsanti ci devono stare il nome e la vita
+  const torre = barra => ({ x = 0, giu = 0, mano = [146, 106], palmo = true, dietro = [30, 108], capo = [0, 0], chiusi, onda = 0, spenta, pugno }) => {
+    const L = 184, t = new Tela(L, L), a = 84 + x, y0 = giu, T = ALTA - 14, luce = n => !spenta && n <= [0, 9, 4, 0][barra];
     const vetro = (q, u, v, l, h, acceso, occhio) => {
       q.pezzo(NERO, z => { z.rett(u - 2, v - 1, l + 4, h + 3, '#a9b0d6'); z.ellisse(u + l / 2 - 0.5, v, l / 2 + 2, 4, '#a9b0d6'); });
       const [c, su] = acceso ? ['#ffb347', '#ffe08a'] : ['#1a1c34', '#262a45']; q.rett(u, v, l, h, c); q.ellisse(u + l / 2 - 0.5, v, l / 2 - 0.5, 3, su); q.rett(u, v, l, 3, su);
@@ -183,7 +184,7 @@ module.exports = ({ Tela, Scena, STILI, figura, salva, salvaFoglio, dado, NERO, 
     // il mantello, dietro a tutto
     t.pezzo(NERO, q => {
       const z = T, o = onda, strappi = barra > 2 ? 7 : barra > 1 ? 5 : 3, orlo = []; for (let i = 0; i <= 14; i++) orlo.push([a + 62 - i * 9 + o * (1 - Math.abs(i - 7) / 9), z - (i % 2 ? strappi + dado(i, barra) % 4 : 0)]);
-      q.poligono([[a - 36, 66 + y0], [a - 28, 34 + y0], [a - 16, 20 + y0], [a + 16, 20 + y0], [a + 29, 34 + y0], [a + 36, 66 + y0], [a + 50, 104 + y0], ...orlo, [a - 50, 104 + y0]], STOFFA[1]);
+      q.poligono([[a - 36, 66 + y0], [a - 28, 34 + y0], [a - 16, 20 + y0], [a + 16, 20 + y0], [a + 29, 34 + y0], [a + 36, 66 + y0], [a + 50, 92 + y0], ...orlo, [a - 50, 92 + y0]], STOFFA[1]);
       q.linea(a - 30, 74 + y0, a - 46 + o, T - 14, STOFFA[0], 3); q.linea(a + 34, 74 + y0, a + 48 + o, T - 14, STOFFA[0], 3);
       for (let i = 0; i < orlo.length - 1; i++) q.linea(orlo[i][0], orlo[i][1] - 2, orlo[i + 1][0], orlo[i + 1][1] - 2, ORO[0], 2);
     });
@@ -191,11 +192,11 @@ module.exports = ({ Tela, Scena, STILI, figura, salva, salvaFoglio, dado, NERO, 
     // il corpo: una torre che si allarga verso terra
     mura(t, q => q.poligono([[a - 27, 58 + y0], [a + 27, 58 + y0], [a + 33, T], [a - 33, T]], '#ffffff'), PIETRA, GIUNTO, { ox: a, oy: y0, alto: 7, largo: 14 });
     for (let y = 60 + y0; y < T; y++) { const m = 27 + (y - 58 - y0) * 6 / (T - 58 - y0); for (let k = 0; k < 6; k++) if (t.leggi(a - m + k, y) !== GIUNTO) t.punto(a - m + k, y, '#525780'); for (let k = 0; k < 3; k++) t.punto(a + m - k, y, '#a9b0d6'); }
-    t.pezzo(NERO, q => { q.rett(a - 31, 110 + y0, 62, 6, '#8f96c2'); q.rett(a - 31, 110 + y0, 62, 2, '#b4bbe0'); q.rett(a - 31, 114 + y0, 62, 2, '#525780'); });
-    [[-19, 76], [9, 76], [-19, 94], [9, 94]].forEach(([u, v], i) => vetro(t, a + u, v + y0, 10, 12, luce([2, 1, 3, 5][i])));
+    t.pezzo(NERO, q => { q.rett(a - 31, 100 + y0, 62, 6, '#8f96c2'); q.rett(a - 31, 100 + y0, 62, 2, '#b4bbe0'); q.rett(a - 31, 104 + y0, 62, 2, '#525780'); });
+    [[-19, 74], [9, 74], [-19, 88], [9, 88]].forEach(([u, v], i) => vetro(t, a + u, v + y0, 10, 9, luce([2, 1, 3, 5][i])));
     // la porta, con i gradini che scendono come una lingua
-    t.pezzo(NERO, q => { q.ellisse(a - 0.5, 134 + y0, 16, 14, '#a9b0d6'); q.rett(a - 16, 134 + y0, 32, T - 134 - y0, '#a9b0d6'); });
-    t.pezzo(NERO, q => { q.ellisse(a - 0.5, 135 + y0, 12, 11, '#5c3a30'); q.rett(a - 12, 135 + y0, 24, T - 135 - y0, '#5c3a30'); for (const d of [-7, -1, 5]) q.rett(a + d, 126 + y0, 1, T - 126 - y0, '#38221f'); for (const d of [138, 152]) q.rett(a - 12, d + y0, 24, 2, '#a8aebe'); q.ellisse(a + 7, 147 + y0, 2, 2, ORO[0]); });
+    t.pezzo(NERO, q => { q.ellisse(a - 0.5, 118 + y0, 16, 13, '#a9b0d6'); q.rett(a - 16, 118 + y0, 32, T - 118 - y0, '#a9b0d6'); });
+    t.pezzo(NERO, q => { q.ellisse(a - 0.5, 119 + y0, 12, 10, '#5c3a30'); q.rett(a - 12, 119 + y0, 24, T - 119 - y0, '#5c3a30'); for (const d of [-7, -1, 5]) q.rett(a + d, 111 + y0, 1, T - 111 - y0, '#38221f'); q.rett(a - 12, 116 + y0, 24, 2, '#a8aebe'); q.ellisse(a + 7, 122 + y0, 2, 2, ORO[0]); });
     [[14, 5, 4], [18, 10, 4], [22, 14, 4]].forEach(([m, su], i) => t.pezzo(NERO, q => { q.rett(a - m, T - 10 + i * 4, m * 2, 4, '#8f96c2'); q.rett(a - m, T - 10 + i * 4, m * 2, 1, '#cdd2f0'); }));
     // la testa: finestre per occhi, una grata per bocca, e la corona di merli
     const h = a + capo[0], k = y0 + capo[1];
@@ -211,22 +212,22 @@ module.exports = ({ Tela, Scena, STILI, figura, salva, salvaFoglio, dado, NERO, 
     });
     // il cappuccio e le falde davanti, chiuse da due monete
     t.pezzo(NERO, q => {
-      q.poligono([[a - 26, 36 + y0], [a - 36, 66 + y0], [a - 52, 108 + y0], [a - 60 + onda, T - 6], [a - 40 + onda, T - 2], [a - 32, 112 + y0], [a - 22, 70 + y0], [a - 5, 68 + y0], [a - 20, 58 + y0]], STOFFA[0]);
-      q.poligono([[a - 26, 36 + y0], [a - 36, 66 + y0], [a - 52, 108 + y0], [a - 60 + onda, T - 6], [a - 52 + onda, T - 4], [a - 42, 108 + y0], [a - 30, 68 + y0]], STOFFA[1]); q.linea(a - 24, 62 + y0, a - 33, 104 + y0, STOFFA[2]); q.linea(a - 33, 104 + y0, a - 41 + onda, T - 6, STOFFA[2]);
+      q.poligono([[a - 26, 36 + y0], [a - 36, 66 + y0], [a - 52, 96 + y0], [a - 60 + onda, T - 6], [a - 40 + onda, T - 2], [a - 32, 98 + y0], [a - 22, 70 + y0], [a - 5, 68 + y0], [a - 20, 58 + y0]], STOFFA[0]);
+      q.poligono([[a - 26, 36 + y0], [a - 36, 66 + y0], [a - 52, 96 + y0], [a - 60 + onda, T - 6], [a - 52 + onda, T - 4], [a - 42, 96 + y0], [a - 30, 68 + y0]], STOFFA[1]); q.linea(a - 24, 62 + y0, a - 33, 94 + y0, STOFFA[2]); q.linea(a - 33, 94 + y0, a - 41 + onda, T - 6, STOFFA[2]);
       q.poligono([[a + 26, 36 + y0], [a + 36, 66 + y0], [a + 44, 84 + y0], [a + 30, 92 + y0], [a + 22, 70 + y0], [a + 5, 68 + y0], [a + 20, 58 + y0]], STOFFA[0]); q.linea(a + 27, 42 + y0, a + 35, 66 + y0, STOFFA[2]); q.linea(a + 31, 90 + y0, a + 43, 83 + y0, ORO[0], 2);
       q.linea(a - 5, 67 + y0, a - 22, 69 + y0, ORO[0]); q.linea(a + 5, 67 + y0, a + 22, 69 + y0, ORO[0]);
     });
     for (const d of [-5, 6]) t.pezzo(NERO, q => { q.ellisse(a + d, 68 + y0, 5, 5, ORO[1]); q.ellisse(a + d - 0.5, 67.5 + y0, 4, 4, ORO[0]); q.rett(a + d - 3, 65 + y0, 3, 1, ORO[2]); q.rett(a + d - 1, 66 + y0, 2, 4, ORO[1]); });
     if (barra > 1) { t.linea(a - 8, 84 + y0, a - 2, 92 + y0, NERO, 2); t.linea(a - 2, 92 + y0, a - 6, 100 + y0, NERO, 2); t.linea(a - 6, 100 + y0, a, 108 + y0, NERO); t.linea(h + 14, 50 + k, h + 20, 58 + k, NERO); }
-    if (barra > 2) { t.linea(a + 6, 116 + y0, a + 20, 128 + y0, NERO, 2); t.linea(a + 20, 128 + y0, a + 24, 142 + y0, NERO, 2); t.linea(a - 24, 118 + y0, a - 18, 134 + y0, NERO, 2); t.linea(h - 3, 32 + k, h + 2, 40 + k, NERO, 2); t.linea(h + 2, 40 + k, h - 1, 52 + k, NERO); t.pezzo(NERO, q => q.rett(a - 25, 146 + y0, 8, 6, '#1a1c34')); }
+    if (barra > 2) { t.linea(a + 6, 102 + y0, a + 20, 110 + y0, NERO, 2); t.linea(a + 20, 110 + y0, a + 24, 122 + y0, NERO, 2); t.linea(a - 24, 104 + y0, a - 19, 117 + y0, NERO, 2); t.linea(h - 3, 32 + k, h + 2, 40 + k, NERO, 2); t.linea(h + 2, 40 + k, h - 1, 52 + k, NERO); t.pezzo(NERO, q => q.rett(a - 26, 122 + y0, 7, 6, '#1a1c34')); }
     braccio([a + 32, 80 + y0], mano, true);
     if (pugno === 2) for (const [u, v, l] of [[-22, 4, 8], [16, 2, 9], [-15, -5, 5], [22, -7, 5]]) { t.pezzo(NERO, q => { q.rett(mano[0] + u, Math.min(T - 7, mano[1] + 12 + v), l, 6, PIETRA[0][0]); q.rett(mano[0] + u, Math.min(T - 7, mano[1] + 12 + v), l, 1, PIETRA[0][1]); }); }
     return t;
   };
   // Cade come cadono le torri: si spezza a metà, poi resta un mucchio, con il mantello sopra e la porta ancora in piedi
   const macerie = resta => {
-    const t = new Tela(184, 184), T = 170, sasso = (u, v, l, h, c) => t.pezzo(NERO, q => { q.rett(u, v, l, h, PIETRA[c % 3][0]); q.rett(u, v, l, 2, PIETRA[c % 3][1]); q.rett(u, v + h - 2, l, 2, '#525780'); });
-    if (resta) { const g = torre(3)({ spenta: true, giu: 26, capo: [-6, 8], mano: [136, 152], palmo: false, dietro: [28, 152] }); t.incolla(posato(g.ruotata(-10, 84, 170), T, -8)); }
+    const t = new Tela(184, 184), T = ALTA - 14, sasso = (u, v, l, h, c) => t.pezzo(NERO, q => { q.rett(u, v, l, h, PIETRA[c % 3][0]); q.rett(u, v, l, 2, PIETRA[c % 3][1]); q.rett(u, v + h - 2, l, 2, '#525780'); });
+    if (resta) { const g = torre(3)({ spenta: true, giu: 24, capo: [-6, 8], mano: [136, 122], palmo: false, dietro: [28, 122] }); t.incolla(posato(g.ruotata(-10, 84, T), T, -8)); }
     else {
       t.pezzo(NERO, q => { q.poligono([[14, T], [24, T - 12], [44, T - 20], [62, T - 34], [88, T - 38], [112, T - 26], [136, T - 16], [152, T]], '#525780'); });
       for (const [u, v, l, h] of [[18, 10, 18, 9], [38, 18, 16, 9], [58, 30, 18, 9], [122, 14, 18, 9], [104, 24, 16, 9], [136, 7, 14, 7], [28, 5, 16, 5], [60, 20, 14, 9]]) sasso(u, T - v, l, h, u);
@@ -236,16 +237,18 @@ module.exports = ({ Tela, Scena, STILI, figura, salva, salvaFoglio, dado, NERO, 
     }
     return t;
   };
-  const polvere = (t, n) => { for (const [u, v, r] of [[30, 164, 12], [150, 162, 13], [60, 156, 10], [124, 154, 11], [92, 166, 14], [16, 168, 7], [168, 168, 7]].slice(0, n)) { t.ellisse(u, v, r, r * 0.7, '#8f96ac'); t.ellisse(u - 2, v - 2, r * 0.6, r * 0.4, '#b4bbcb'); } return t; };
+  const polvere = (t, n) => { for (const [u, v, r] of [[30, 132, 12], [150, 130, 13], [60, 124, 10], [124, 122, 11], [92, 134, 14], [16, 136, 7], [168, 136, 7]].slice(0, n)) { t.ellisse(u, v, r, r * 0.7, '#8f96ac'); t.ellisse(u - 2, v - 2, r * 0.6, r * 0.4, '#b4bbcb'); } return t; };
   for (const barra of [1, 2, 3]) {
-    const f = torre(barra), male = { chiusi: true, mano: [132, 96], palmo: false, dietro: [24, 104] };
-    salvaFoglio('torre' + ['', '', '-2', '-3'][barra], 184, {
-      fermo: [{}, { giu: 1, onda: 1, mano: [146, 113] }, { giu: 2, onda: 2, mano: [146, 115], capo: [0, 1], dietro: [30, 124] }, { giu: 1, onda: 1, mano: [146, 114] }].map(f),
-      attacco: [{ x: -3, onda: 2, palmo: false, mano: [128, 84], dietro: [26, 116] }, { x: -6, giu: 1, onda: 3, palmo: false, pugno: 1, mano: [110, 34], dietro: [22, 112], capo: [-3, 0] }, { x: 0, onda: -2, palmo: false, pugno: 1, mano: [142, 40], dietro: [28, 112], capo: [3, 0] },
-        { x: 6, giu: 5, onda: -5, palmo: false, pugno: 2, mano: [156, 150], dietro: [34, 120], capo: [5, 3] }, { x: 6, giu: 5, onda: -4, palmo: false, pugno: 2, mano: [156, 152], dietro: [34, 121], capo: [5, 3] }, { x: 2, giu: 2, palmo: false, mano: [148, 128], dietro: [31, 121] }].map(f),
-      colpito: [{ x: -5, onda: 4, capo: [-4, 1], ...male }, { x: -2, onda: 2, capo: [-2, 0], ...male, mano: [138, 104] }].map(f),
-      morte: [f({ x: -4, spenta: true, capo: [-3, 1], ...male }), polvere(f({ x: -2, giu: 8, spenta: true, capo: [-7, 4], mano: [134, 140], palmo: false, dietro: [26, 140] }), 3), polvere(macerie(true), 5), polvere(macerie(false), 7), polvere(macerie(false), 2), macerie(false)],
-    });
+    const f = torre(barra), male = { chiusi: true, mano: [132, 92], palmo: false, dietro: [24, 98] };
+    const pose = {
+      fermo: [{}, { giu: 1, onda: 1, mano: [146, 107] }, { giu: 2, onda: 2, mano: [146, 109], capo: [0, 1], dietro: [30, 110] }, { giu: 1, onda: 1, mano: [146, 108] }].map(f),
+      attacco: [{ x: -3, onda: 2, palmo: false, mano: [128, 84], dietro: [26, 104] }, { x: -6, giu: 1, onda: 3, palmo: false, pugno: 1, mano: [110, 34], dietro: [22, 100], capo: [-3, 0] }, { x: 0, onda: -2, palmo: false, pugno: 1, mano: [142, 40], dietro: [28, 102], capo: [3, 0] },
+        { x: 6, giu: 5, onda: -5, palmo: false, pugno: 2, mano: [156, 118], dietro: [34, 107], capo: [5, 3] }, { x: 6, giu: 5, onda: -4, palmo: false, pugno: 2, mano: [156, 120], dietro: [34, 108], capo: [5, 3] }, { x: 2, giu: 2, palmo: false, mano: [148, 114], dietro: [31, 107] }].map(f),
+      colpito: [{ x: -5, onda: 4, capo: [-4, 1], ...male }, { x: -2, onda: 2, capo: [-2, 0], ...male, mano: [138, 98] }].map(f),
+      morte: [f({ x: -4, spenta: true, capo: [-3, 1], ...male }), polvere(f({ x: -2, giu: 8, spenta: true, capo: [-7, 4], mano: [134, 114], palmo: false, dietro: [26, 114] }), 3), polvere(macerie(true), 5), polvere(macerie(false), 7), polvere(macerie(false), 2), macerie(false)],
+    }, foglio = new Tela(184 * 6, (ALTA - SU) * 4);
+    Object.values(pose).forEach((fila, r) => fila.forEach((q, c) => { for (let y = SU; y < ALTA; y++) for (let x = 0; x < 184; x++) { const k = q.leggi(x, y); if (k) foglio.punto(c * 184 + x, r * (ALTA - SU) + y - SU, k); } }));      // largo più che alto: sopra ai merli non resta vuoto, e il nome ci sta
+    salva('torre' + ['', '', '-2', '-3'][barra], foglio);
   }
 
   require('./disegna-cima-sfondi.js')({ Tela, Scena, STILI, figura, salva, dado, mura, NERO, LARGO, ALTO, FONDO, PAVIMENTO, SOPRA, SINISTRA, DESTRA, TUTTA, LATO_STANZA });

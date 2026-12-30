@@ -108,7 +108,7 @@ for (const { id } of VOCI_CONSIGLI) test(`${id}: scatta nella sua situazione, si
   assert.equal(await x.aspetta(), id);
   assert.ok(g.attende && p.occupato && p.salvati && p.consigliVisti.includes(id));
   assert.match(g.voce.testo, /^.{40,}$/); assert.doesNotMatch(g.voce.testo + g.voce.titolo, /[{}]|undefined|null/);
-  assert.ok([g.voce.mostra].flat().every(m => /^(punti|turni|mosse|favore|leggi|moneta|regola|insieme|(mossa|ulti|scheda|nemico|intenzione|stati):\w+)$/.test(m)), [g.voce.mostra].join());
+  assert.ok([g.voce.mostra].flat().every(m => /^(punti|turni|mosse|favore|leggi|moneta|quote|regola|insieme|(mossa|ulti|scheda|nemico|intenzione|stati):\w+)$/.test(m)), [g.voce.mostra].join());
   await x.letto();
   assert.ok(!p.occupato && !g.attende);
   p.consigliQui = { round: 0, quanti: 0 };
