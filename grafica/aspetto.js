@@ -494,13 +494,13 @@ const ASPETTO = {
     cripta: { voci: ['lui', 'lei', 'lapide', 'lui', 'lei', 'lui', 'lei'], sagoma: { prima: 5, mossa: 'morte', contrario: true, luce: 'spettrale', scossa: 3 } },
     fucina: { voci: ['lui', 'lei', 'ordine', 'lui', 'chierica', 'lui', 'lei'], sagoma: { prima: 5, mossa: 'fermo', luce: 'rossa', scossa: 9 } },
     arena:  { voci: ['lui', 'pietra', 'manifesto', 'lei', 'lui', 'lei', 'lui'], sagoma: { prima: 5, mossa: 'attacco', luce: 'calda', scossa: 4, petali: true } },
-    castello: { voci: ['lei', 'lui', 'targa', 'pietra', 'lui', 'chierica', 'lei'], sagoma: { prima: 5, mossa: 'fermo', luce: 'fredda', scossa: 2 } },
-    osservatorio: { voci: ['lei', 'lui', 'targa', 'pietra', 'lui', 'chierica', 'lei'], sagoma: { prima: 5, mossa: 'fermo', luce: 'calda', scossa: 2 } },
+    castello: { voci: ['lei', 'lui', 'targa', 'pietra', 'lui', 'chierica', 'lui', 'lei'], sagoma: { prima: 5, mossa: 'fermo', luce: 'fredda', scossa: 2 } },
+    osservatorio: { voci: ['lei', 'lui', 'targa', 'pietra', 'lui', 'chierica', 'lei', 'lui'], sagoma: { prima: 5, mossa: 'fermo', luce: 'calda', scossa: 2 } },
     teatro: { voci: ['lui', 'lei', 'manifesto', 'lui', 'assassino', 'lei', 'lui'], sagoma: { prima: 5, mossa: 'fermo', luce: 'rossa', scossa: 3, petali: true } },
-    tribunale: { voci: ['lui', 'lei', 'manifesto', 'lui', 'chierica', 'lei', 'lui'], sagoma: { prima: 5, mossa: 'attacco', luce: 'fredda', scossa: 7 } },
-    giardino: { voci: ['lei', 'lui', 'targa', 'lui', 'lei', 'lui', 'lei'], sagoma: { prima: 5, mossa: 'fermo', luce: 'calda', scossa: 3 } },
+    tribunale: { voci: ['lui', 'lei', 'manifesto', 'manifesto', 'lui', 'chierica', 'lei', 'lui'], sagoma: { prima: 6, mossa: 'attacco', luce: 'fredda', scossa: 7 } },
+    giardino: { voci: ['lei', 'lui', 'targa', 'lui', 'lei', 'lui', 'lei', 'lui'], sagoma: { prima: 5, mossa: 'fermo', luce: 'calda', scossa: 3 } },
     pozzo: { voci: ['lui', 'lei', 'targa', 'lui', 'lei', 'lui', 'lei'], sagoma: { prima: 5, mossa: 'fermo', luce: 'fredda', scossa: 2 } },
-    casa: { voci: ['lui', 'lei', 'targa', 'lui', 'lei', 'lui', 'lei'], sagoma: { prima: 5, mossa: 'fermo', luce: 'calda', scossa: 0 } },
+    casa: { voci: ['lui', 'lei', 'targa', 'targa', 'lui', 'lei', 'lui', 'lei'], sagoma: { prima: 6, mossa: 'fermo', luce: 'calda', scossa: 0 } },
   },
 
   // Tre strati, con x contato dal bordo della stanza: più "segue" è alto, più lo strato si sposta quando l'inquadratura si muove

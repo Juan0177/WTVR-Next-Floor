@@ -11,3 +11,16 @@ for (const [regione, { voci, sagoma }] of Object.entries(ASPETTO.introduzioni)) 
     for (const v of voci) assert.ok(DATI.personaggi[v] || grafica.cose[v], `${lingua}: manca il nome di ${v}`);
   }
 });
+
+// Con i nomi più lunghi, da scontro a schermo più piccolo: le stesse misure di Introduzione.disponi
+test('ogni frase sta nel suo riquadro, in orizzontale e in verticale', () => {
+  const avanza = new Map(JSON.parse(fs.readFileSync(path.join(__dirname, '../grafica/lib/carattere.json'), 'utf8'))), larga = t => [...t].reduce((k, c) => k + (avanza.get(c.charCodeAt(0)) || 0), 0);
+  const { Mattoni } = new Function('Phaser', 'ASPETTO', fs.readFileSync(path.join(__dirname, '../grafica/mattoni.js'), 'utf8') + '; return { Mattoni };')({}, ASPETTO), fuori = [];
+  for (const [lingua, { grafica }] of Object.entries(TESTI)) for (const [regione, { voci }] of Object.entries(ASPETTO.introduzioni)) voci.forEach((v, i) => {
+    for (const frase of [grafica.introduzioni[regione][i], grafica.introduzioniSenza[regione]?.[i]]) for (const [largo, righe] of [[640, 3], [360, 4]]) if (frase) {
+      const scritte = Mattoni.prototype.aCapo.call({ larga }, frase.replace(/\{lui\}|\{lei\}/g, 'Bartolomeo'), Math.min(largo - 12, 520) - 28 - (DATI.personaggi[v] ? 62 : 0));
+      if (scritte.length > righe) fuori.push(`${lingua} ${regione} ${i} a ${largo}: ${scritte.length} righe`);
+    }
+  });
+  assert.deepEqual(fuori, []);
+});
