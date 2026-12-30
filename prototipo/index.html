@@ -2388,7 +2388,7 @@ const DATI = {
   },
 
   // Da alzare quando cambia la forma del salvataggio, aggiungendo il passaggio in "conversioni" (nelle REGOLE)
-  versioneSalvataggio: 49,
+  versioneSalvataggio: 50,
 
   // Tempi delle animazioni in millisecondi (con x2 si dimezzano)
   tempi: { turno: 260, azione: 420, danno: 380, stato: 200, spostamento: 520, morte: 320, autoPausa: 350, moltiplicatoreVeloce: 2 },
@@ -4762,11 +4762,11 @@ function creaRegole(DATI) {
     if (parte) for (const e of vivi(s.eroi)) infliggi(s, e, senzaCadere(e, parte), ev, { schegge: true, conto: true });
   }
   // Di quanto fanno più male i nemici a una squadra con quei debiti
-  function conDebiti(s, debiti, squadra = tocca(s)) {
-    if (!debiti) return 1 - (pattiDi(s)?.calma || 0);
+  function conDebiti(s, debiti, squadra = tocca(s), patti = pattiDi(s)) {
+    if (!debiti) return 1 - (patti?.calma || 0);
     const { buff, nodi, potenziati } = squadra === tocca(s) ? s : s.schiera.altra, k = D.buff.pozzoBasso;
     const togli = nodi.reduce((x, id) => x + (D.nodi[id].peso || 0), 0), molt = buff.includes('pozzoBasso') ? (potenziati.includes('pozzoBasso') ? k.potenziato.peso : k.peso) : 1;
-    return 1 + debiti * (pattiDi(s).danno - togli) * molt;
+    return 1 + debiti * (patti.danno - togli) * molt;
   }
   // Chi paga un desiderio espresso adesso: l'altra squadra, o null se non le restano scontri e il debito cade subito su chi c'è
   const chiPaga = s => (s.schiera.meta < s.schiera.gruppi.length - 1 || s.piano < pianiDi(s.regione).length ? altraSquadra(tocca(s)) : null);
@@ -8885,7 +8885,7 @@ function creaRegole(DATI) {
     if (![turni, scambi].every(x => Number.isInteger(x) && x > 0 && x < 20)) return false;
     if (!Array.isArray(nascosti) || new Set(nascosti).size !== nascosti.length || !nascosti.every(id => s.eroi.some(e => e.id === id))) return false;
     if (m === null) return s.fase !== 'azione' || s.nemici.some(n => D.nemici[n.tipo].carte);
-    const sue = D.personaggi[s.attore]?.skill, uguali = l => Array.isArray(l) && !!sue && l.length === sue.length && sue.every(id => l.includes(id));
+    const chi = s.eroi.find(e => e.id === s.attore), sue = chi && mosseEroe(chi), uguali = l => Array.isArray(l) && !!sue && l.length === sue.length && sue.every(id => l.includes(id));
     return (s.fase !== 'azione' || (uguali(m.prima) && uguali(m.ordine))) && posti(m.aperte) && Array.isArray(m.scambi) && m.scambi.every(posti) && (m.scelta === null || m.aperte.some(i => m.ordine[i] === m.scelta));
   }
   const FASI_IN_CORSO = ['schieramento', 'avanza', 'azione', 'parata', 'buff', 'percorso', 'riposo', 'bivio', 'lato', 'dimentica'];
@@ -9061,12 +9061,25 @@ function creaRegole(DATI) {
     46: v => ({ ...v, equip: { ...v.equip, prefica: nuoviProgressi().equip.prefica } }),   // la 47 aggiunge la Prefica
     47: v => ({ ...v, inRosso: false }),      // la 48 aggiunge Conto in rosso, del fabbro
     48: v => v,                               // la 49 dà più barre di vita ai nemici del Pozzo
+    49: v => v,                               // la 50 cambia solo la run: la regola dei boss
   };
   // Con i costi della 41: chi aveva più energia di quella che serve adesso tiene quella che serve
   const caricheNuove = (nodi, { ulti, energia, energie, proprie }) => ({ energia: Math.min(energia, D.ulti[ulti]?.energia ?? 0),
     energie: Object.fromEntries(Object.entries(energie || {}).map(([id, n]) => [id, Math.min(n, energiaPropriaMassima(nodi, proprie?.[id] || ultiDi(id) || ''))])) });
   // Dalla 28 i nemici hanno una difesa, e vita e scudi sono scesi di altrettanto. Il Mirmillone l'aveva già
   const vitaRimasta = tipo => (1 - (D.nemici[tipo].difesa || 0)) / (tipo === 'mirmillone' ? 0.5 : 1);
+  // Dalla 50 i boss hanno una regola. Chi era già in campo resta con la vita che ha, e passa ai numeri nuovi
+  const VETRI_IN_PIU = { regina: [4, 5] };    // nella prima e nella seconda fase
+  function conRegola(s, n) {
+    const { attacco, regola: { peso, pieno } = {} } = D.nemici[n.tipo], piu = VETRI_IN_PIU[n.tipo]?.[+n.faseDue], cambi = {};
+    if (peso && !s.misura) cambi.attacco = n.attacco * attacco / pieno;   // il resto adesso viene dalla vita di chi colpisce. Le ombre l'attacco ce l'hanno già giusto
+    if (piu && n.lastre) cambi.lastre = n.lastre + piu;
+    if (n.storia?.length) cambi.storia = n.storia.map(x => ({ peso: 0, ...x }));
+    if (n.chi) cambi.da = s.nemici.find(x => x.pv > 0 && D.nemici[x.tipo].regola?.id === 'presi')?.id;
+    const moneta = s.schiera?.debiti && s.piano === pianiDi(s.regione).length && D.regioni[s.regione].moneta;
+    if (moneta) cambi.attacco = n.attacco * conDebiti(s, pagati(s)) / conDebiti(s, pagati(s), tocca(s), moneta);   // i conti con la Custode sono i suoi
+    return { ...n, ...cambi };
+  }
   const conversioniRun = {
     1: s => ({ ...s, eroi: s.eroi.map(e => ({ scudo: 0, benedetto: 0, curaLuce: 0, scudoMassimo: 0, ...e })) }),
     2: s => ({ ...s, regione: 'cripta', completate: { ...nuoviProgressi().completate, cripta: s.uniciPresi.length ? 1 : 0 },
@@ -9084,7 +9097,7 @@ function creaRegole(DATI) {
         }),
         nemici: s.nemici.map(n => {
           const d = D.nemici[n.tipo], pvMax = Math.round(d.vita * g.vita / vitaRimasta(n.tipo));
-          return { ...n, pvMax, pv: parte(n, pvMax), attacco: d.attacco * g.danno };
+          return { ...n, pvMax, pv: parte(n, pvMax), attacco: (d.regola?.pieno || d.attacco) * g.danno };
         }) };
     },
     6: s => ({ ...s, eroi: s.eroi.map(e => ({ energia: 0, ...e })) }),
@@ -9181,6 +9194,7 @@ function creaRegole(DATI) {
       return { ...s, eroi: eroi(s.eroi), ...(s.schiera && { schiera: altra(s.schiera) }), stampede: altra(s.stampede), dimenticati: s.dimenticati.map(x => (x.eroe ? { ...x, eroe: eroi([x.eroe])[0] } : x)) };
     },
     48: s => ({ ...s, nemici: s.nemici.map(n => (['secchio', 'rospo', 'annegato', 'anguilla'].includes(n.tipo) ? { ...n, barra: D.nemici[n.tipo].barre } : n)) }),   // chi era già in campo aveva tutta la vita in una barra sola: è all'ultima
+    49: s => ({ ...s, nemici: s.nemici.map(n => conRegola(s, n)) }),
   };
   // Restituisce { progressi, altro, run }, oppure null se il testo è rovinato o di una versione sconosciuta.
   // run è la run in corso, o null se non c'è o non si può riprendere: i progressi restano validi.
