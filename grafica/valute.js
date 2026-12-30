@@ -28,7 +28,7 @@ Valute.PAGINE = {
   tomba: (p, S) => (S.tombaScelta === R.PROVA ? {} : { essenza: p.essenza, ...(R.lacrimePer(p, S.tombaScelta).length && Valute.diUna(p, S.tombaScelta)) }),
   stampede: Valute.solo('essenza'),
   // Qui non si spende e non si guadagna niente
-  ...Object.fromEntries(['nuova', 'menu', 'controlli', 'clausole', 'squadraTorre', 'squadraGilda', 'squadraTomba', 'squadraStampede', 'corredo', 'daUno', 'abbandona', 'azzera', 'sostituisci', 'scegliDrive'].map(luogo => [luogo, NESSUNA])),
+  ...Object.fromEntries(['nuova', 'menu', 'bestiario', 'controlli', 'clausole', 'squadraTorre', 'squadraGilda', 'squadraTomba', 'squadraStampede', 'corredo', 'daUno', 'abbandona', 'azzera', 'sostituisci', 'scegliDrive'].map(luogo => [luogo, NESSUNA])),
 };
 Valute.LUOGHI = {
   negozio: Valute.solo('oro'), emporio: Valute.solo('oro'), gilda: Valute.solo('oro'), casa: Valute.solo('medaglie', 'pergamene'), casetta: NESSUNA,

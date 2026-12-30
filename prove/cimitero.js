@@ -77,7 +77,7 @@ test('vinta: metà dell\'essenza la prima volta, un quinto poi, e niente altro c
     assert.equal(p.essenza - e, atteso);
   }
   assert.equal(p.ombre.colosso, 3);
-  assert.deepEqual({ ...p, essenza: 0, ombre: 0 }, { ...prima, essenza: 0, ombre: 0 });
+  assert.deepEqual({ ...p, essenza: 0, ombre: 0 }, { ...prima, essenza: 0, ombre: 0, bestiario: { volte: { colosso: 3 }, almeno: [] } });
 });
 
 const PIENO = progressi();
@@ -166,7 +166,7 @@ test('persa: non si perde e non si guadagna nulla', () => {
   const p = progressi(3), prima = copia(p), s = R.iniziaOmbra(p, 5, 're');
   finisci(s, false);
   R.incassa(p, s);
-  assert.deepEqual(p, prima);
+  assert.deepEqual(p, { ...prima, bestiario: p.bestiario });   // il bestiario lo controlla bestiario.js
 });
 
 test('i buff salvati al guardiano restano dove sono', () => {

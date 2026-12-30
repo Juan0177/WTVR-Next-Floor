@@ -2348,7 +2348,7 @@ const DATI = {
   },
 
   // Da alzare quando cambia la forma del salvataggio, aggiungendo il passaggio in "conversioni" (nelle REGOLE)
-  versioneSalvataggio: 49,
+  versioneSalvataggio: 50,
 
   // Tempi delle animazioni in millisecondi (con x2 si dimezzano)
   tempi: { turno: 260, azione: 420, danno: 380, stato: 200, spostamento: 520, morte: 320, autoPausa: 350, moltiplicatoreVeloce: 2 },
@@ -4920,6 +4920,7 @@ function creaRegole(DATI) {
                 nemici: [], punti: 0, energia: 0, intesa: 0, basePotenziata: false, tempo: 0, attore: null, fase: 'avanza', parata: null, contro: null,
                 favore: 0, reazione: 0, noia: 0, bis: false, trono: null, allineati: false, prove: p.prove, quest: p.quest, ulti: p.ulti, guida: p.guida, leggi: null, clausole: ondata || tomba || gilda ? [] : clausoleRun(p, daGuardiano && p.ripartenza ? p.ripartenza.regione : regione),
                 nodi: q.nodi.filter(id => rami.includes(D.nodi[id].ramo)), tratti: q.tratti.filter(id => !gilda || gilda.includes(D.tratti[id].per)), livelliSkill: Object.fromEntries((gilda || idStoria).flatMap(id => D.personaggi[id].skill.map(k => [k, livelloSkill(q, id, k)]))), scalati: { ...p.scalati }, trovati: null, saliti: [], vinti: { ...p.vinti }, completate: { ...p.completate }, ombre: { ...p.ombre }, uniciPresi: uniciPresi(p),
+                bestiario: copia(p.bestiario),
                 bivio: null, conti: null, dimenticati: [], porta: null, scontro: 0, stampede: null,
                 guadagni: { oroNemici: 0, oroPiani: 0, oroUnici: 0, oroOndate: 0, essenzaCapi: 0, essenzaBuff: 0, essenzaOmbre: 0, lacrime: 0, medaglie: 0, pergamene: 0, esperienza: 0, pezzo: null }, incassato: { esperienza: 0, oro: 0, essenza: 0, lacrime: 0, medaglie: 0, pergamene: 0 } };
     if (gilda?.some(dellaGilda)) Object.assign(s, { gilda: true, risonanza: 0, ultimaReazione: '', ripartenza: p.ripartenza && copia(p.ripartenza) });   // la ripartenza è di John e Jane: torna com'era
@@ -5428,6 +5429,7 @@ function creaRegole(DATI) {
     scegliMira(s, n);
     decide(s, n);
     s.nemici.push(n);
+    incontra(s, tipo);
     return n;
   }
 
@@ -5838,16 +5840,64 @@ function creaRegole(DATI) {
     if (restano.length) s.guadagni.pezzo = restano[Math.floor(casuale(s) * restano.length)];
     else s.guadagni.oroUnici += D.guadagni.oroSenzaUnici;
   }
+  // Con due squadre un guardiano o un boss sta in più metà: questa non è ancora l'ultima
+  const tornaDopo = (s, n) => !!s.schiera && !!D.guadagni.essenzaCapi[n.tipo] && s.schiera.gruppi.slice(s.schiera.meta + 1).some(g => gruppo({ ...s, gruppo: g }).nemici.includes(n.tipo));
   function premioNemico(s, n) {
     if (n.evocato || s.ondata || s.tomba || s.saggio || s.scuola || s.sfida) return;   // nei Sotterranei conta solo il bottino, nel cimitero il premio dell'ombra
     const { oroNemici, essenzaCapi, parteRipetuta } = D.guadagni, { nemico, capo } = G.livelli.esperienza, quanta = essenzaCapi[n.tipo] ? capo : nemico;
-    if (s.schiera && s.schiera.gruppi.slice(s.schiera.meta + 1).some(g => essenzaCapi[n.tipo] && gruppo({ ...s, gruppo: g }).nemici.includes(n.tipo))) return;   // è solo a metà: il premio arriva battendo anche il resto
+    if (tornaDopo(s, n)) return;              // è solo a metà: il premio arriva battendo anche il resto
     s.guadagni.esperienza += quanta;
     for (const e of tutti(s)) e.esperienza += quanta;
     s.guadagni.oroNemici += oroNemici[n.tipo] ?? Math.round(inMedia(gruppo(s).originali ?? gruppo(s).nemici, x => oroNemici[x]));   // un animale vale quanto chi sostituisce
     if (!essenzaCapi[n.tipo]) return;
     s.guadagni.essenzaCapi += Math.round(essenzaCapi[n.tipo] * (s.vinti[n.tipo] ? parteRipetuta : 1));
     s.vinti[n.tipo]++;
+  }
+
+  // --- Bestiario: chi si è incontrato, e quante volte lo si è battuto ----
+  // volte: tipo -> quante volte battuto. Chi c'è con 0 si è solo incontrato. almeno: chi si era già battuto quando ancora non si contava, e quindi il suo numero è un minimo
+  // Come "vinti" la run ne ha una copia sua, che "incassa" rimette nei progressi: così un salvataggio ripreso non conta due volte, e lezioni, saggio e sfida non contano
+  const nelBestiario = tipo => Object.hasOwn(D.nemici, tipo) && tipo !== 'preso';   // chi è preso da un boss è uno della squadra
+  function incontra(s, tipo) { if (nelBestiario(tipo)) s.bestiario.volte[tipo] ??= 0; }
+  // Chi viene evocato si incontra soltanto, come non dà né oro né esperienza: altrimenti basterebbe lasciar fare un Negromante. Chi torna in vita o ha più barre conta una volta, quando cade davvero
+  function segnaBattuto(s, n) {
+    if (!n.evocato && nelBestiario(n.tipo) && !tornaDopo(s, n)) s.bestiario.volte[n.tipo] = (s.bestiario.volte[n.tipo] || 0) + (n.volte || 1);
+  }
+  const boss = regione => pianiDi(regione).at(-1).gruppi.flatMap(g => g.nemici).filter(t => D.nemici[t].capo);
+  // 'boss', 'guardiano' o null
+  const rango = tipo => (!D.nemici[tipo].capo ? null : boss(postoCapo(tipo).regione).includes(tipo) ? 'boss' : 'guardiano');
+  // Chi si incontra in una regione, nell'ordine dei piani, con guardiani e boss in fondo
+  const nemiciDi = regione => [...new Set(pianiDi(regione).flatMap(x => (x.gruppi || []).flatMap(g => g.nemici)))].sort((a, b) => !!D.nemici[a].capo - !!D.nemici[b].capo);
+  const zoneBestiario = p => [...regioniAperte(p).map(id => ({ regione: id, nemici: nemiciDi(id) })), { regione: null, nemici: D.animali.tipi }];   // senza regione: gli animali, che stanno ovunque
+  // Che cosa si sa di un nemico: null se non si è mai incontrato
+  const conosciuto = (p, tipo) => (tipo in p.bestiario.volte ? { battuto: p.bestiario.volte[tipo] > 0, volte: p.bestiario.volte[tipo], almeno: p.bestiario.almeno.includes(tipo) } : null);
+  // Vita, scudo e attacco la prima volta che si finisce la sua zona, dal meno forte al più forte dei suoi piani. Gli animali non ne hanno di loro: li prendono da chi sostituiscono
+  function misureDi(tipo) {
+    if (D.animali.tipi.includes(tipo)) return null;
+    const { regione } = postoCapo(tipo), r = D.regioni[regione], forza = r.forza || { vita: 1, danno: 1 }, viste = [];
+    for (const { gruppi, mete: due, torre = { vita: 1, danno: 1 } } of pianiDi(regione)) for (const [i, g] of (gruppi || []).entries()) {
+      if (!g.nemici.includes(tipo)) continue;
+      const meta = due ? due.findIndex((_, k) => i < due.slice(0, k + 1).flat().length) : 0, normale = !g.nemici.some(t => D.nemici[t].capo);
+      const suo = { ...g, vita: g.vita * forza.vita * torre.vita, danno: g.danno * forza.danno * torre.danno };
+      viste.push(schedaNemico(tipo, suo, suo, due && normale && r.gusciMete?.includes(meta % 2) ? G.guscio.vita : 1));
+    }
+    return Object.fromEntries(['pv', 'scudo', 'attacco'].map(k => [k, [Math.min(...viste.map(x => x[k])), Math.max(...viste.map(x => x[k]))]]));
+  }
+  // Chi giocava prima del bestiario: i nemici dei piani superati si danno per battuti. Di guardiani e boss si sa anche quante volte, degli altri no
+  function bestiarioPassato({ scalati, completate, vinti, ombre, stampede }) {
+    const b = { volte: {}, almeno: [] };
+    for (const id of idRegioni) for (const x of pianiDi(id).slice(0, completate[id] > 0 ? undefined : scalati[id] ?? 0)) for (const t of (x.gruppi || []).flatMap(g => g.nemici)) b.volte[t] = 0;
+    for (const t of Object.keys(D.guadagni.essenzaCapi)) {
+      const n = (vinti[t] ?? 0) + (ombre[t] ?? 0) + (capiStampede.includes(t) ? stampede?.vinte ?? 0 : 0);
+      if (n) b.volte[t] = n;
+    }
+    for (const t of Object.keys(b.volte)) if (!b.volte[t]) { b.volte[t] = 1; b.almeno.push(t); }
+    return b;
+  }
+  // Una voce rovinata si butta e basta: è solo un ricordo, non vale la partita
+  function leggiBestiario(v) {
+    const volte = Object.fromEntries(Object.entries(v?.volte || {}).filter(([t, n]) => nelBestiario(t) && Number.isSafeInteger(n) && n >= 0));
+    return { volte, almeno: Array.isArray(v?.almeno) ? [...new Set(v.almeno)].filter(t => typeof t === 'string' && volte[t] > 0) : [] };
   }
 
   const roundTotali = s =>
@@ -6130,6 +6180,7 @@ function creaRegole(DATI) {
     if (b.chi) torna(s, ev, unita(s, b.chi));
     if (!vivi(s.nemici).some(n => D.nemici[n.tipo].capo && (!s.stampede || faTipo(n.tipo, 'prende')))) libera(s, ev);   // nella Stampede l'altro boss può essere uno che non prende nessuno
     premioNemico(s, b);
+    segnaBattuto(s, b);
     if (!b.evocato) applaudi(s, F.uccisione);
     if (b.marchiato && ha(s, 'puntoMarchiato')) cambiaPunti(s, ev, valore(s, 'puntoMarchiato').punti);
     const erede = b.marchiato && haNodo(s, 'marchioEredita') && vivi(s.nemici).filter(n => !n.marchiato).sort((x, y) => y.pv - x.pv)[0];
@@ -8050,6 +8101,7 @@ function creaRegole(DATI) {
       scalati: Object.fromEntries(idRegioni.map(id => [id, 0])),       // il piano più alto superato in ogni regione: fin lì medaglie e pergamene sono già state prese
       effetti: {},   // effetti dei critici scelti, per personaggio: chi manca ha quello di base
       quest: 0,      // a che punto è la quest di Juan
+      bestiario: { volte: {}, almeno: [] },   // i nemici incontrati e battuti
       corredo: {},   // che cosa indossa ognuno in Casa, dove il gear è uguale per tutti: chi manca ha quello di sempre
       tornati: [],   // chi si è riportato a casa, in ordine
       // vinte: quante volte si è superata la Stampede. blocca: tiene chiusa la regione dopo finché non la si vince. persa: prima va ribattuto il boss. buff: quelli che le due squadre avevano al piano del suo guardiano. squadre: le ultime due formate
@@ -8572,6 +8624,7 @@ function creaRegole(DATI) {
     segnaStampede(p, s);
     p.completate = { ...s.completate };
     p.ombre = { ...s.ombre };
+    p.bestiario = copia(s.bestiario);
     p.prove = s.prove;
     p.ripartenza = s.ripartenza && copia(s.ripartenza);
   }
@@ -8652,6 +8705,7 @@ function creaRegole(DATI) {
       const ids = s.gilda && !due && !mista ? s.eroi.map(e => e.id) : null;   // la seconda squadra
       if (ids && !ids.every(id => dellaGilda(id) && p.gilda?.includes(id))) return null;
       if (!idRegioni.includes(s.regione) || !regioneAperta(p, s.regione)) return null;
+      s.bestiario = leggiBestiario(s.bestiario);
       const modello = mista ? modelloStampede(s, p) : nuovaRun(0, { ...p, ...compagni }, false, s.regione, !due && conMete(s.regione) ? 1 : 0, null, ids), piano = pianiDi(s.regione)[casa0(s) ? 0 : s.piano - 1];
       const casa = conBravura(s.regione);
       if (casa) scegliStrada(modello, 0);     // si comincia dalle porte: dietro ci sono i nemici
@@ -8776,6 +8830,7 @@ function creaRegole(DATI) {
     46: v => ({ ...v, equip: { ...v.equip, prefica: nuoviProgressi().equip.prefica } }),   // la 47 aggiunge la Prefica
     47: v => ({ ...v, inRosso: false }),      // la 48 aggiunge Conto in rosso, del fabbro
     48: v => v,                               // la 49 dà più barre di vita ai nemici del Pozzo
+    49: v => ({ ...v, bestiario: bestiarioPassato(v) }),   // la 50 aggiunge il bestiario
   };
   // Con i costi della 41: chi aveva più energia di quella che serve adesso tiene quella che serve
   const caricheNuove = (nodi, { ulti, energia, energie, proprie }) => ({ energia: Math.min(energia, D.ulti[ulti]?.energia ?? 0),
@@ -8896,6 +8951,7 @@ function creaRegole(DATI) {
       return { ...s, eroi: eroi(s.eroi), ...(s.schiera && { schiera: altra(s.schiera) }), stampede: altra(s.stampede), dimenticati: s.dimenticati.map(x => (x.eroe ? { ...x, eroe: eroi([x.eroe])[0] } : x)) };
     },
     48: s => ({ ...s, nemici: s.nemici.map(n => (['secchio', 'rospo', 'annegato', 'anguilla'].includes(n.tipo) ? { ...n, barra: D.nemici[n.tipo].barre } : n)) }),   // chi era già in campo aveva tutta la vita in una barra sola: è all'ultima
+    49: (s, p) => { const x = { ...s, bestiario: copia(p.bestiario) }; for (const n of [...s.nemici, ...(s.trono ? [s.trono] : [])]) incontra(x, n.tipo); return x; },   // chi è in campo lo si è già incontrato
   };
   // Restituisce { progressi, altro, run }, oppure null se il testo è rovinato o di una versione sconosciuta.
   // run è la run in corso, o null se non c'è o non si può riprendere: i progressi restano validi.
@@ -8954,6 +9010,7 @@ function creaRegole(DATI) {
       for (const id of Object.keys(p.vinti)) p.vinti[id] = intero(v.vinti[id] ?? 0);
       for (const id of idRegioni) p.completate[id] = intero(v.completate[id] ?? 0);
       for (const id of tombe) p.ombre[id] = intero(v.ombre[id] ?? 0);
+      p.bestiario = leggiBestiario(v.bestiario);
       for (const [e, id] of Object.entries(v.proprie)) if (Object.hasOwn(D.personaggi, e)) scegliPropria(p, e, id);
       for (const e of Object.keys(p.equip)) for (const slot of Object.keys(p.equip[e])) {
         const id = (dellaGilda(e) ? v.equip[e] || p.equip[e] : v.equip[e])[slot];
@@ -8999,6 +9056,7 @@ function creaRegole(DATI) {
            inNegozio, bloccoSovratempra, sovratempra, valoriSovratempra, bloccoVotiva, votiva, valoriVotiva, bloccoInRosso, inRosso, valoriInRosso, temprePersonali, ricarica, ricaricaCoppia,
            resiste, resisteFuoco, resisteRitardo, ritardabile, ladro, effettiAperti, effettoDi, scegliEffetto, camerinoAperto, cambiaEffetto, valoriEffetto, dannoCerone, toglieCura, dannoContro, controPrevisto, sinergieDi, valoriSinergia, combinazioni, valoriCombinazione, nuoviProgressi, squadra, squadraPiena, postiCompagni, postoLibero, compagniRipartenza, disponibile, reclutaInArrivo, accogli, scegliRecluta, lasciaRecluta, runDiProva, compagno, coppia, previsioni, inPericolo, costoDi, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, portaGear, lastreMassime, scudoMassimo, barreDi, esitoColpo, dannoIntero, passaSotto, livelloMassimo, livelloInVendita, prossimoLivello, forgiaAperta, criticoDi, prossimaTempra, tempra, compra, equipaggia, rami, ramo, nodiVisibili, nodoPrecedente, nodoAperto, sbloccabile, sblocca, sbloccabili, sbloccaRamo, costoNodi, valoreNodi, rimborsa, haTratto, stregaAperta, trattiDi, prezzoTratto, prossimoTratto, bloccoTratto, svegliaTratto, valoreTratti, rimborsaTratti, fonte, lacrimePer, lacrimeOmbra, donoStrega, valoriTratto, daMaledire, costoVita,
            rivali, guadagno, indole, STAMPEDE, stampedeArrivata, stampedeAperta, perStampede, squadreValide, squadreProposte, iniziaStampede, ondataStampede, ondateStampede, scambiaOndata, entraOndata, lasciaStampede, premioStampede, daMiniboss, pianoMiniboss, buffMiniboss, capiStampede, nemiciOndata: s => coppiaDi(s),
+           nemiciDi, zoneBestiario, conosciuto, rango, misureDi,
            PROVA, sfidabile, tombe, postoCapo, cimiteroAperto, tombaAperta, premioOmbra, volteMassime, sogliaRinascita, unaVita, iniziaOmbra,
            lezioni, lezioneAperta, iniziaLezione, passoLezione, avantiLezione, seguiLezione, intantoLibero,
            iniziaGilda, dellaGilda, gildaAperta, costruisciGilda, arruola, iniziaSeconda, iniziaSaggio, tuttaLaGilda, dati: D, colpitiCon, reazioniPreviste, valoriReazione, risonanzaDi,

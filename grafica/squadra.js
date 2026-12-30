@@ -80,16 +80,18 @@ Object.assign(Schermate.prototype, {
   // Con le frecce si passa alla casella più vicina da quella parte, e l'elenco la segue
   tastoElenco(e) {
     if (this.campo || this.spiegazione.aperta || this.tasto === e || e.ctrlKey || e.metaKey || e.altKey) return;
-    const voci = this.luogo ? this.corpo.tocchi.filter(t => t.elenco) : [], qui = voci.find(t => t.primo), [dx, dy] = { ArrowUp: [0, -1], w: [0, -1], W: [0, -1], ArrowDown: [0, 1], s: [0, 1], S: [0, 1], ArrowLeft: [-1, 0], a: [-1, 0], A: [-1, 0], ArrowRight: [1, 0], d: [1, 0], D: [1, 0] }[e.key] || [];
+    const voci = this.luogo ? [...this.corpo.tocchi, ...this.cornice.tocchi].filter(t => t.elenco) : [], ferme = this.luogo === 'bestiario', qui = voci.find(t => t.primo), [dx, dy] = { ArrowUp: [0, -1], w: [0, -1], W: [0, -1], ArrowDown: [0, 1], s: [0, 1], S: [0, 1], ArrowLeft: [-1, 0], a: [-1, 0], A: [-1, 0], ArrowRight: [1, 0], d: [1, 0], D: [1, 0] }[e.key] || [];
     if (!qui || dx === undefined) return;
     const avanti = t => (dx ? (t.x - qui.x) * dx : (t.y - qui.y) * dy), storto = t => (dx ? Math.abs(t.y - qui.y) * 8 : Math.abs(t.x + t.l / 2 - qui.x - qui.l / 2) / 4);
     const [poi] = voci.filter(t => avanti(t) > 4).sort((a, b) => avanti(a) + storto(a) - avanti(b) - storto(b));
+    if (!poi && ferme && dy) { this.tasto = e; return this.vaiA(this.scorre + dy * 42); }   // oltre le caselle si scorre il riquadro
     if (!poi) return;
     this.tasto = e;
     this[poi.elenco[0]] = poi.elenco[1];
     this.velocita = 0;
+    if (ferme) this.scorre = 0;
     this.rifai();
-    this.seguiScelta();
+    if (!ferme) this.seguiScelta();
   },
   // Ritratto nel suo riquadro da 26
   faccia(f, x, y, id, bordo = ASPETTO.colori.bordo) {
