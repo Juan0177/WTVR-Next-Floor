@@ -6,10 +6,11 @@
 const Prova = {
   attiva: new URLSearchParams(location.search).has('prova'),
   get fossa() { return new URLSearchParams(location.search).get('prova') === R.STAMPEDE; },
+  get becchino() { return new URLSearchParams(location.search).get('prova') === 'becchino'; },
   // Le scene si danno tutte per viste, tranne quelle che si vogliono provare
   scene() {
     const { borgo, introduzioni } = ASPETTO, viste = [...Object.keys(borgo.scene), ...Object.keys(introduzioni), ...borgo.segnate];
-    return new URLSearchParams(location.search).get('prova') !== 'becchino' ? viste : viste.filter(s => !(s in borgo.indizi) && !['pista', 'sepolti', 'pietra'].includes(s));
+    return !this.becchino ? viste : viste.filter(s => !(s in borgo.indizi) && !['pista', 'sepolti', 'pietra'].includes(s));
   },
   progressi() {
     const p = R.nuoviProgressi(), chiesto = new URLSearchParams(location.search), altro = chiesto.get('prova');

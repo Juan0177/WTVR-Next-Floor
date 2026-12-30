@@ -153,7 +153,7 @@ class Borgo extends Phaser.Scene {
     if (this.nome === 'cimitero') for (const { capo, x, y, l } of TOMBE) if (R.tombaAperta(this.partita.progressi, capo)) this.luci.accendi({ x: x * CASELLA + l * CASELLA / 2, y: y * CASELLA + 6 }, [l * 14 + 8, l * 10 + 4, 0], 'ombre');
   }
   // Quale dei suoi disegni ha adesso: 0 com'era, 1 com'è diventato, e per l'albero 2 dopo che il becchino è sparito, finché non si sa dov'è. Una cosa della quest ha un disegno solo
-  cambiata(o) { const { fase } = this.indagine; return o.fase ? 0 : o.tipo === 'fossaComune' ? fase > 0 : o.tipo === 'fontana' ? this.risorti && fase < 2 : o.tipo === 'alberoSecco' && this.risorti && fase < 2 && this.nome === 'borgo' ? 2 : o.tipo === 'sedeGilda' ? this.sede > 1 : o.capo ? R.tombaAperta(this.partita.progressi, o.capo) : this.nome === 'cimitero' || this.partita.scene.includes('cimitero'); }
+  cambiata(o) { const { fase } = this.indagine; return o.fase ? 0 : o.tipo === 'fossaComune' ? fase > 0 : o.tipo === 'fontana' ? this.risorti && fase < 2 : o.tipo === 'alberoSecco' && this.risorti && fase < 2 && this.nome === 'borgo' ? 2 : o.tipo === 'sedeGilda' ? this.sede > 1 : o.capo ? R.tombaAperta(this.partita.progressi, o.capo) : this.nome === 'cimitero' || fase > 1 || this.partita.scene.includes('cimitero'); }
   // Davanti il protagonista scelto, dietro gli altri. Chi segue parte dalla stessa casella ed esce al primo passo
   formaGruppo(dove) {
     const { progressi, squadra } = this.partita, capo = squadra.protagonista;
@@ -350,7 +350,7 @@ class Borgo extends Phaser.Scene {
     if (this.bloccato || !this.capo.fermo) return;
     const { persona, azione, compagno } = this.davanti || {};
     if (persona) return this.scena(() => this.parlaCon(persona));
-    if (compagno) return this.scena(async () => { compagno.guarda(this.capo); if (this.suggerisce(compagno.id)) return this.dice(this.eroe(compagno.id), this.dove()); await this.dice(this.eroe(compagno.id), this.frase('compagni', compagno.id)); });
+    if (compagno && !azione?.indizio) return this.scena(async () => { compagno.guarda(this.capo); if (this.suggerisce(compagno.id)) return this.dice(this.eroe(compagno.id), this.dove()); await this.dice(this.eroe(compagno.id), this.frase('compagni', compagno.id)); });
     if (!azione) return;
     if (azione.parla) return this.scena(() => this.parlaCon(this.gente.find(g => g.id === azione.parla)));
     if (azione.tomba) return this.allaTomba(azione.tomba);

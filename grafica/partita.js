@@ -50,7 +50,7 @@ class Partita {
     if (Prova.attiva) {
       Object.assign(this, { progressi: Prova.progressi(), scene: Prova.scene() });
       this.squadra.scelta = true;
-      return Prova.fossa ? schermate.vai('stampede') : this.entra(false, 'castello');
+      return Prova.fossa ? schermate.vai('stampede') : Prova.becchino ? schermate.vai('villaggio') : this.entra(false, 'castello');
     }
     schermate.vai('titolo', nota ? { chiave: nota } : null);
   }
