@@ -111,7 +111,7 @@ const DATI = {
     // perde "vita" della sua vita massima, senza mai cadere, ed "energia", e prende un reato, fino a "reati". Certi colpi nemici fanno più male a chi ne ha.
     // Dopo "serie" round di fila senza infrazioni la squadra è assolta: il prossimo attacco di ognuno fa "assolto" di danno in più. Chi non ha neanche una mossa permessa può sempre usare il suo attacco base.
     // elenco: che cosa vieta ognuna. costo: le mosse che costano punti. base: gli attacchi base. alleati: quello che non colpisce un nemico. ulti: tutte le ulti.
-    // tetto: davanti a chi porta le leggi con sé, quante condanne per round tolgono vita. parteReato, nei colpi: parte della vita massima per ogni reato
+    // tetto: davanti a chi ne fa la sua regola, quante condanne per round tolgono vita. parteReato, nei colpi: parte della vita massima per ogni reato
     // turni: ciò che sposta i turni. stesso: colpire chi è già stato colpito dalla mossa prima, se i nemici sono almeno due
     leggi: { condanna: { vita: 0.4, energia: 15 }, tetto: 1, reati: 3, serie: 3, assolto: 1,
              elenco: { silenzio: { ulti: true }, puntualita: { turni: true }, parita: { stesso: true }, omerta: { alleati: true }, ozio: { base: true }, austerita: { costo: true } } },
@@ -319,7 +319,7 @@ const DATI = {
   //   pubblico: ogni mossa ripetuta annoia, ogni livello contrario è un errore, l'Ovazione è il premio. passa: quanto passa dei colpi con il favore da -3 a +3
   //   vetro: un colpo forte sul vetro è un errore; il vetro caduto senza errori è il premio. luce: lo stesso per lo scudo che regge e per quello rotto
   //   posa: dura fino al suo prossimo turno. Risponde al primo colpo, "lieve" se è un attacco base, e a ogni colpo forte, che è un errore e trucca tutti di "trucca" strati; finita senza errori c'è il premio
-  //   leggi: toga è quanto può perdere al massimo con un colpo finché la squadra non è assolta; l'assoluzione è il premio, e cancella i reati
+  //   leggi: l'assoluzione è il premio, e cancella i reati. toga, per chi ce l'ha: quanto può perdere al massimo con un colpo finché la squadra non è assolta. condanna: la vita massima che toglie una mossa vietata davanti a lui, al posto di quella in "leggi"
   //   presi: ogni turno di chi è preso toglie a tutti "linfa" per ogni turno passato, fino a "massimo". Ripreso entro "entro" turni suoi c'è il premio, al massimo "volte" per scontro. apre: gli cade anche lo scudo. vita: quella di chi è preso, al posto di quella in "presi"
   //   debiti: quanto fa più male per ogni debito, quanta vita toglie ognuno a ogni suo turno ("interessi"), quanto colpisce più piano se non ce ne sono ("calma"). auto: come nella moneta
   //   lati: "pretende" è dopo quante volte di fila un lato lasciato indietro arriva da solo, e su tutti (tracima). Ogni lato ripreso di fila vale un premio in più, fino a "massimo"
@@ -440,7 +440,7 @@ const DATI = {
                  schema: ['attacco', 'riscrive'] },
     boia:      { indole: 'oscuro', vita: 24000, attacco: 1100, velocita: 80, difesa: 0.5, mira: 'reo', colore: '#4a3a3a', barre: 2,
                  schema: ['carica', 'mannaia'] },
-    avvocato:  { vita: 520000, attacco: 1600, velocita: 118, difesa: 0.4, mira: 'caso', colore: '#3a4458', barre: 2, contraria: true,
+    avvocato:  { vita: 520000, attacco: 1600, velocita: 118, difesa: 0.4, mira: 'caso', colore: '#3a4458', barre: 2, contraria: true, regola: { id: 'leggi', uguali: 1.1, condanna: 0.2, premio: { parte: 0.1 } },
                  schema: ['mazzata', 'accusa', 'arringa'], atti: [['mazzata', 'accusa', 'arringa'], ['accusa', 'mazzata', 'obiezione', 'arringa']], capo: true },
     giudice:   { indole: 'sacro', vita: 315000, attacco: 2060, regola: { id: 'leggi', uguali: 1.15, toga: 0.04, premio: { parte: 0.4 } }, velocita: 116, difesa: 0.4, mira: 'caso', colore: '#8c1f2a', barre: 3,
                  schema: ['mazzata', 'accusa', 'sentenza'], capo: true,
@@ -543,7 +543,7 @@ const DATI = {
     accusaTutti:   { tipo: 'colpo', molt: 0.3, tutti: true, accusa: 1 },
     richiamoOrdine: { tipo: 'colpo', molt: 1.0, perReato: 0.25 },
     mannaia:       { tipo: 'colpo', molt: 1.7, perReato: 0.5 },
-    arringa:       { tipo: 'colpo', molt: 0.2, tutti: true, perReato: 0.6 },
+    arringa:       { tipo: 'colpo', molt: 0.3, tutti: true, parteReato: 0.2 },
     obiezione:     { tipo: 'colpo', molt: 0.8, rubaPunti: 1 },
     sentenza:      { tipo: 'colpo', molt: 0.2, tutti: true, parteReato: 0.3 },
     condannaFinale: { tipo: 'colpo', molt: 0.3, tutti: true, parteReato: 0.3 },
@@ -6839,6 +6839,13 @@ function creaRegole(DATI) {
   const L = G.leggi;
   const contraria = s => vivi(s.nemici).some(n => D.nemici[n.tipo].contraria);
   const legislatore = s => vivi(s.nemici).find(n => D.nemici[n.tipo].leggi);
+  // Chi fa delle leggi la sua regola: davanti a lui quante condanne per round tolgono vita ha un tetto, e quanta ne tolgono lo dice lui
+  const conRegolaLeggi = s => vivi(s.nemici).filter(n => segue(n, 'leggi'));
+  function parteCondanna(s) {
+    const sue = conRegolaLeggi(s).map(n => regolaDel(n).condanna ?? L.condanna.vita);
+    return sue.length ? Math.max(...sue) : L.condanna.vita;
+  }
+  const moltCondanna = s => (ha(s, 'cauzioneLieve') ? valore(s, 'cauzioneLieve').molt : 1);
   const conLeggi = s => !!pianoAttuale(s).leggi || contraria(s) || !!legislatore(s);
   const serieAssolta = s => (ha(s, 'buonaCondotta') ? valore(s, 'buonaCondotta').round : L.serie);
   // Il tipo di una mossa, con il nome della legge che la vieterebbe
@@ -6881,7 +6888,7 @@ function creaRegole(DATI) {
     }
     leggi.infranta = false;
     leggi.condannati = 0;
-    for (const n of vivi(s.nemici)) if (segue(n, 'leggi')) cambia(ev, n, { scoperto: +(leggi.serie >= serieAssolta(s)) });
+    for (const n of vivi(s.nemici)) if (segue(n, 'leggi') && regolaDel(n).toga) cambia(ev, n, { scoperto: +(leggi.serie >= serieAssolta(s)) });
     if (leggi.serie >= serieAssolta(s)) {
       leggi.serie = 0;
       ev.push({ tipo: 'assoluzione', chi: vivi(s.eroi).map(e => e.id) });
@@ -6915,9 +6922,9 @@ function creaRegole(DATI) {
   }
   // Quanta vita perderebbe ognuno per una condanna: [{ id, danno }]. Non fa mai cadere
   function condannaPrevista(s, colpevoli) {
-    const parte = L.condanna.vita * (ha(s, 'cauzioneLieve') ? valore(s, 'cauzioneLieve').molt : 1), spalle = haNodo(s, 'spalleLarghe') && conPassiva(s, 'spigoli'), tolti = new Map();
+    const parte = parteCondanna(s) * moltCondanna(s), spalle = haNodo(s, 'spalleLarghe') && conPassiva(s, 'spigoli'), tolti = new Map();
     const toglie = (e, quanto) => tolti.set(e, (tolti.get(e) || 0) + quanto);
-    if (s.leggi.appelli || (legislatore(s) && L.tetto && s.leggi.condannati >= L.tetto)) return [];   // in un round davanti al Giudice solo le prime condanne tolgono vita
+    if (s.leggi.appelli || (L.tetto && s.leggi.condannati >= L.tetto && conRegolaLeggi(s).length)) return [];   // in un round davanti a chi ne fa la sua regola solo le prime condanne tolgono vita
     for (const e of vivi(colpevoli)) {
       const sua = spalle && spalle !== e && spalle.pv > 0 ? D.nodi.spalleLarghe.parte : 0;
       toglie(e, e.pvMax * parte * (1 - sua));
@@ -6956,7 +6963,7 @@ function creaRegole(DATI) {
   }
   const reatiDopo = (b, a) => (a.accusa ? Math.min(L.reati, b.reati + a.accusa) : a.perReato || a.parteReato ? 0 : b.reati);
   const reo = s => [...s.eroi].sort((a, b) => (b.pv > 0) - (a.pv > 0) || b.reati - a.reati || a.pv / a.pvMax - b.pv / b.pvMax)[0];
-  const valoriLeggi = s => ({ percento: Math.round(L.condanna.vita * (s && ha(s, 'cauzioneLieve') ? valore(s, 'cauzioneLieve').molt : 1) * 100), energia: L.condanna.energia, reati: L.reati, serie: s ? serieAssolta(s) : L.serie, percentoAssolto: Math.round((L.assolto + (s ? nodo(s, 'assoluzionePiena', 'danno', 0) : 0)) * 100) });
+  const valoriLeggi = s => ({ percento: Math.round((s ? parteCondanna(s) * moltCondanna(s) : L.condanna.vita) * 100), energia: L.condanna.energia, reati: L.reati, serie: s ? serieAssolta(s) : L.serie, percentoAssolto: Math.round((L.assolto + (s ? nodo(s, 'assoluzionePiena', 'danno', 0) : 0)) * 100) });
 
   // --- Azioni del party --------------------------------------------------
   // Restituisce il motivo per cui la skill non si può usare (una chiave di TESTI.motivi), oppure null

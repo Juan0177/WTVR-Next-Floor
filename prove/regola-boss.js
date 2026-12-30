@@ -27,7 +27,7 @@ function alBoss(tipo, { finite = false, seme = 1, p = progressi(BOSS[tipo], fini
   assert.ok(n, `${tipo}: ${s.piano} ${s.fase}`);
   return { p, s, n };
 }
-const ombra = (tipo, volte = 1) => { const s = R.iniziaOmbra(progressi(BOSS[tipo], true), 1, tipo, null, volte); return { s, n: s.nemici[0] }; };
+const ombra = (tipo, volte = 1) => { const s = R.iniziaOmbra(progressi(BOSS[tipo] || 'cripta', true), 1, tipo, null, volte); return { s, n: s.nemici[0] }; };
 const intero = s => { for (const e of s.eroi) if (!e.preso && !e.panca) e.pv = e.pvMax; };
 const tocca = (s, chi) => { s.fase = 'azione'; s.attore = chi; s.punti = 3; for (const e of s.eroi) e.ultima = ''; };
 const usa = (s, chi, skill, b) => { tocca(s, chi); const ev = R.esegui(s, skill, b.id); assert.ok(ev, skill); return ev; };
@@ -261,6 +261,97 @@ test('Giudice: ogni reato fa più male, fino a tre; assolti c\'è il premio, la 
   assert.ok(s.eroi.every(e => e.reati === 0 || e.pv <= 0));
 });
 
+// --- Avvocato: la regola del Giudice in piccolo, senza la toga ---
+// Il guardiano di quella zona, appena entrati, con la squadra al completo
+function alGuardiano(tipo, zona, opzioni) {
+  const s = R.iniziaRun(progressi(zona), opzioni?.seme || 1, false, zona);
+  Object.assign(s, { piano: 4, fase: 'riposo', strade: [], buff: [], conto: undefined });
+  while (s.fase === 'riposo') R.riposa(s, 'cura');
+  const n = s.nemici.find(x => x.tipo === tipo);
+  assert.ok(n, `${tipo}: ${s.piano} ${s.fase}`);
+  return { s, n };
+}
+// Si va avanti senza infrangere niente fino a quell'evento, con la squadra sempre in piedi
+function finoA(s, n, tipo, ognuno = () => {}) {
+  for (let i = 0; i < 400; i++) {
+    intero(s); ognuno(); s.leggi.infranta = false; n.pv = Math.max(n.pv, 2);
+    const ev = s.fase === 'avanza' ? R.avanza(s) : s.fase === 'parata' ? R.risolviParata(s, 'perfetta') : (s.leggi.attive = ['silenzio'], R.esegui(s, DATI.personaggi[s.attore].skill[0], n.id));
+    if (ev.some(e => e.tipo === tipo)) return ev;
+  }
+  assert.fail(tipo);
+}
+test('Avvocato: in un round toglie vita una condanna sola, più leggera di quella del Giudice; senza di lui valgono sempre tutte', () => {
+  const { s, n } = alGuardiano('avvocato', 'tribunale'), k = regola(n), boss = regola('giudice'), L = DATI.generali.leggi, [lui, lei] = s.eroi;
+  assert.ok(k.condanna < L.condanna.vita && k.uguali < boss.uguali && k.premio.parte < boss.premio.parte && !k.toga);
+  assert.equal(R.regolaAttiva(s, n).costa, k.condanna * 100);
+  const vieta = () => { Object.assign(s.leggi, { attive: ['austerita'], condannati: 0, appelli: 0 }); intero(s); for (const e of s.eroi) { e.attacco = 10; e.reati = 0; } };
+  vieta(); tocca(s, 'lui');
+  assert.deepEqual(R.condannaPrevista(s, [lui]), [{ id: 'lui', danno: Math.round(lui.pvMax * k.condanna) }]);
+  R.esegui(s, 'affondo', n.id);
+  assert.equal(lui.pvMax - lui.pv, Math.round(lui.pvMax * k.condanna)); assert.equal(lui.reati, 1);
+  tocca(s, 'lei'); R.esegui(s, 'frecciaGelida', n.id);
+  assert.deepEqual([lei.pv, lei.reati], [lei.pvMax, 1], 'la seconda nel round dà solo il reato');
+  assert.equal(R.regolaAttiva(s, n).errori, 1);
+  lui.pv = 5; s.leggi.condannati = 0; tocca(s, 'lui'); R.esegui(s, 'affondo', n.id);
+  assert.equal(lui.pv, 1, 'una condanna non fa cadere');
+  Object.assign(n, { tipo: 'giurato' });      // i nemici normali del Tribunale restano come prima
+  vieta();
+  for (const [e, skill] of [[lui, 'affondo'], [lei, 'frecciaGelida']]) { tocca(s, e.id); R.esegui(s, skill, n.id); assert.equal(e.pvMax - e.pv, Math.round(e.pvMax * L.condanna.vita), e.id); }
+});
+test('Avvocato: con l\'Arringa ogni reato fa più male, fino a tre, e il primo da solo non fa cadere', () => {
+  const { s, n } = alGuardiano('avvocato', 'tribunale'), k = regola(n), a = DATI.azioniNemici.arringa, sentenza = DATI.azioniNemici.sentenza;
+  assert.ok(a.parteReato < sentenza.parteReato);
+  const misura = (reati, vita = 10) => { for (const e of s.eroi) { e.pv = vita * e.pvMax; e.reati = reati; } const { ev, previsto } = colpo(s, n, 'arringa'); return Object.fromEntries(danni(ev).filter(d => previsto.colpi.some(c => c.id === d.id)).map(d => { assert.equal(previsto.colpi.find(c => c.id === d.id).danno, d.valore, d.id); return [d.id, d.valore]; })); };
+  const presi = [0, 1, 2, 3].map(q => misura(q));
+  for (const e of s.eroi) presi.forEach((x, i) => assert.ok(Math.abs(x[e.id] - presi[0][e.id] - Math.round(e.pvMax * a.parteReato) * i) <= i, `${e.id}, ${i} reati`));
+  for (const e of s.eroi) assert.ok(presi[1][e.id] + k.condanna * e.pvMax < e.pvMax, `${e.id}: condanna e Arringa insieme, da vita piena, non fanno cadere`);
+  misura(3); assert.ok(s.eroi.every(e => e.reati === 0), 'chi l\'ha presa ha pagato');
+});
+test('Avvocato: assolti perde una parte della barra e i reati spariscono, senza finire la barra; e la toga non c\'è mai', () => {
+  const { s, n } = alGuardiano('avvocato', 'tribunale'), k = regola(n);
+  for (let volta = 0; volta < 2; volta++) {
+    const ev = finoA(s, n, 'assoluzione', () => { n.pv = n.pvMax; for (const e of s.eroi) e.reati = 2; });
+    assert.equal(premi(ev, n), 1); assert.equal(tolto(ev, n), Math.round(n.pvMax * k.premio.parte));
+    assert.ok(s.eroi.every(e => e.reati === 0 || ev.some(x => x.tipo === 'azioneNemico')));
+    const punto = R.regolaAttiva(s, n);
+    assert.deepEqual([R.parteColpo(n), punto.colpo, punto.assolti, punto.puliti], [0, 0, false, 0]);
+  }
+  // Resta con poca vita quando arriva il round che vi assolve
+  for (const x of [...s.eroi, n]) x.attesa = 500;
+  for (const e of s.eroi) Object.assign(e, { guardia: 0, copertura: 0, granito: 0, provoca: 0, fuoriTurno: 0, attacco: 0 });
+  Object.assign(s.leggi, { attive: ['ozio'], infranta: false, serie: R.serieAssolta(s) - 1 }); Object.assign(n, { pv: 5, attesa: DATI.generali.durataRound }); s.fase = 'avanza'; s.attore = null; s.parata = s.contro = null;
+  const { barra } = n, ev = R.avanza(s);
+  assert.deepEqual([premi(ev, n), tolto(ev, n), n.pv, n.barra], [1, 4, 1, barra], 'il premio da solo non finisce la barra');
+});
+test('Avvocato: se il round che comincia prima del suo turno vi assolve, l\'Arringa è prevista senza reati', () => {
+  for (const infranta of [false, true]) {
+    const { s, n } = alGuardiano('avvocato', 'tribunale'), G = DATI.generali;
+    for (const x of [...s.eroi, n]) x.attesa = 500;
+    for (const e of s.eroi) Object.assign(e, { reati: 2, pv: 10 * e.pvMax, copertura: 0, guardia: 0, granito: 0, scudo: 0 });
+    Object.assign(s.leggi, { attive: ['ozio'], serie: R.serieAssolta(s) - 1, infranta });
+    Object.assign(n, { attesa: 2 * G.durataRound, turni: DATI.nemici.avvocato.atti[0].indexOf('arringa') }); s.fase = 'avanza'; s.attore = null; s.parata = s.contro = null;
+    const previsto = R.previsioni(s)[n.id], ev = R.avanza(s);
+    assert.equal(previsto.azione, 'arringa');
+    assert.equal(ev.some(e => e.tipo === 'assoluzione'), !infranta);
+    for (const c of previsto.colpi) assert.equal(danni(ev).find(d => d.id === c.id).valore, c.danno, `infranta ${infranta}: ${c.id}`);
+  }
+});
+test('Avvocato: una run lasciata prima della sua regola si riapre com\'era, senza conversioni, e in ogni momento', () => {
+  const p = progressi('tribunale'), { s, n } = alGuardiano('avvocato', 'tribunale'), attacco = n.attacco;
+  let letti = 0;
+  for (let i = 0; i < 90 && R.inCorso(s) && s.piano === 5; i++) {
+    intero(s);
+    const letto = R.leggiSalvataggio(R.scriviSalvataggio(p, {}, s));
+    assert.ok(letto?.run && !letto.convertito, `${s.fase} ${i}`); letti++;
+    assert.deepEqual(letto.run.nemici, copia(s.nemici));
+    assert.equal(letto.run.nemici[0].attacco, attacco);
+    assert.ok(s.nemici.every(x => !('scoperto' in x) && !x.errori), 'sul nemico la regola non lascia niente di nuovo');
+    if (s.fase === 'avanza') R.avanza(s); else if (s.fase === 'parata') R.risolviParata(s, 'blocco'); else { const m = R.sceltaAutomatica(s); R.esegui(s, m.skill, m.bersaglio); }
+    finiti([s.nemici, s.eroi], 'avvocato');
+  }
+  assert.ok(letti > 5);
+});
+
 // --- Giardiniera ---
 function conPreso(tipo = 'giardiniera') {
   const { p, s, n } = alBoss(tipo);
@@ -438,7 +529,7 @@ test('nella Stampede, con due boss insieme, i conti tornano e ognuno ha i suoi e
 });
 test('nel cimitero, anche affrontate tre volte insieme, le ombre dei boss tengono la loro regola', () => {
   const visti = {};
-  for (const tipo of Object.keys(BOSS).filter(b => BOSS[b] !== 'casa')) for (const volte of [1, 3]) {
+  for (const tipo of [...Object.keys(BOSS).filter(b => BOSS[b] !== 'casa'), 'avvocato']) for (const volte of [1, 3]) {
     const { s, n } = ombra(tipo, volte);
     if (tipo !== 'custode') assert.equal(R.regolaAttiva(s, n).id, regola(n).id);
     controlla(s, 160, visti, `${tipo} x${volte}`);

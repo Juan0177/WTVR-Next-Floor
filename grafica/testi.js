@@ -234,9 +234,9 @@ TESTI.en.grafica = {
   // Parole sottolineate: come compaiono nei testi, titolo e spiegazione
   parata: { perfetta: 'Perfect!', blocco: 'Blocked', fallita: 'Missed', difenditi: 'Defend!', punta: '{chi} goes for {altro}. He sees it coming!' },
   // Every boss has a rule, and their guardian has a small version of it. nome: on the tag. breve: in the key. testo and the other pieces: in full, each only for those who have it.
-  // costo: the next mistake. ora and quanto: for those shown on a tag that was already there. premio: when it pays off
+  // costo: the next mistake. ora and quanto: for those shown on a tag that was already there. premio: when it pays off. ...SenzaToga: in its place, for whoever sets the laws without wearing the robe
   regole: {
-    titolo: '{chi}. {nome}', punto: '{conto} {errori}/{tetto}. The next one: {costo}.', errore: 'Mistake {errori}/{tetto}', radice: 'Roots {errori}/{tetto}', premio: 'Reward!',
+    titolo: '{chi}. {nome}', punto: '{conto} {errori}/{tetto}. The next one: {costo}.', e: ' and ', errore: 'Mistake {errori}/{tetto}', radice: 'Roots {errori}/{tetto}', premio: 'Reward!',
     radici: 'roots −{danno}', interessi: 'bill −{danno} to all', stringono: 'The roots tighten: whoever is left loses health.', riscuote: 'The Keeper collects: every debt takes health.',
     corte: { nome: 'His own first', breve: 'with helpers, {coperto}% of hits land.', conto: 'Mistakes', costo: 'his hits −{costa}% health', premio: '{chi} has nobody left beside him: he\'s wide open!',
       testo: 'His helpers first. While he has one, only {coperto}% of your damage gets through, and his hits take an extra {primo}% of your max health ({primoTutti}% if they hit everyone), more every time, up to {tetto} times as much.', esposto: 'When the last one falls he is exposed: x{moltEsposto} damage until his turn.' },
@@ -251,7 +251,10 @@ TESTI.en.grafica = {
     posa: { nome: 'Posing: go easy', breve: 'while posing, basic attacks only.', conto: 'Mistakes', costo: 'answer at {costa}%', premio: 'Nobody ruined the pose: {chi} loses balance!', dura: 'answers hard hits', finisce: 'end of the pose: −{parte}%',
       testo: 'The pose lasts until his next turn. He answers the first hit, gently if it\'s a basic attack: {lieve}%. After that, only moves that cost points and ultimates: {primo}%, {passo}% more with every mistake, up to {costaMassima}%. Plus greasepaint, {trucca} each. If nobody hits him hard, he loses {premio}% of a health bar when the pose ends.' },
     leggi: { nome: 'The robe', breve: '{servono} clean rounds and the robe is off.', conto: 'Offenses', costo: 'verdict −{costa}% health', premio: 'Acquitted: {chi} takes off the robe!',
-      testo: 'A forbidden move costs {condanna}% of max health, which never kills, {energiaCondanna} energy and an offense. Only the first one in a round takes health. For every offense, Sentence and Final verdict take {reato}% more. While he wears the robe, one hit takes at most {toga}% of a health bar. After {servono} clean rounds in a row the robe is off for a round, he loses {premio}% of a health bar and your offenses are gone.' },
+      nomeSenzaToga: 'No offenses', breveSenzaToga: '{servono} clean rounds: acquitted.', premioSenzaToga: 'Acquitted: {chi} has nothing left to say!',
+      testo: 'A forbidden move costs {condanna}% of max health, which never kills, {energiaCondanna} energy and an offense. Only the first one in a round takes health. With {colpi}, every offense takes another {reato}%.',
+      toga: 'While he wears the robe, one hit takes at most {toga}% of a health bar. After {servono} clean rounds in a row the robe is off for a round, he loses {premio}% of a health bar and your offenses are gone.',
+      senzaToga: 'After {servono} clean rounds in a row you are acquitted: the enemy loses {premio}% of a health bar and your offenses are gone.' },
     presi: { nome: 'Take them back', breve: 'free whoever is taken right away.', conto: 'Roots', costo: 'roots −{costa}% health', premio: 'Torn away in time: the roots of {chi} give way!',
       testo: 'If one of you is taken, take them back at once. On every turn of whoever is taken, the roots take {primo}% of max health from the whole party, more every time, up to {costaMassima}%. They never knock anyone out, and they\'re gone once you free them. Freeing someone before their second turn also takes {premio}% of a health bar: it works {volte} times.', apre: 'And it brings the shield down.' },
     debiti: { nome: 'No debts', breve: 'without debts, she hits softer.', conto: 'Debts', costo: 'each turn −{costa}% health', ora: '+{danno}%, −{interessi}% health', quanto: '−{calma}%', premio: '',
@@ -818,9 +821,9 @@ TESTI.it.grafica = {
   camerinoPorte: 'Dodici porte, dodici nomi grattati via. Sulla tredicesima la vernice è ancora fresca.',
   parata: { perfetta: 'Perfetta!', blocco: 'Bloccato', fallita: 'Mancata', difenditi: 'Difenditi!', punta: '{chi} punta {altro}. Lui se ne accorge!' },
   // La regola di ogni boss, che il suo guardiano ha in piccolo. nome: sulla targa. breve: nella legenda. testo e gli altri pezzi: per intero, ognuno solo per chi ce l'ha.
-  // costo: il prossimo errore. ora e quanto: per chi la mostra in una targa che c'era già. premio: quando scatta
+  // costo: il prossimo errore. ora e quanto: per chi la mostra in una targa che c'era già. premio: quando scatta. ...SenzaToga: al suo posto, per chi ha le leggi ma non la toga
   regole: {
-    titolo: '{chi}. {nome}', punto: '{conto} {errori}/{tetto}. Il prossimo: {costo}.', errore: 'Errore {errori}/{tetto}', radice: 'Radici {errori}/{tetto}', premio: 'Premio!',
+    titolo: '{chi}. {nome}', punto: '{conto} {errori}/{tetto}. Il prossimo: {costo}.', e: ' e ', errore: 'Errore {errori}/{tetto}', radice: 'Radici {errori}/{tetto}', premio: 'Premio!',
     radici: 'radici −{danno}', interessi: 'conto −{danno} a tutti', stringono: 'Le radici stringono: chi è rimasto perde vita.', riscuote: 'La Custode riscuote: ogni debito toglie vita.',
     corte: { nome: 'Prima i suoi', breve: 'con aiutanti passa il {coperto}% dei colpi.', conto: 'Errori', costo: 'suoi colpi −{costa}% vita', premio: '{chi} non ha più nessuno accanto: adesso è scoperto!',
       testo: 'Prima i suoi aiutanti. Finché ne ha uno passa solo il {coperto}% dei vostri colpi, e i suoi vi tolgono in più il {primo}% della vita massima ({primoTutti}% quelli su tutti), ogni volta di più, fino a {tetto} volte tanto.', esposto: 'Caduto l\'ultimo resta esposto: danni x{moltEsposto} fino al suo turno.' },
@@ -835,7 +838,10 @@ TESTI.it.grafica = {
     posa: { nome: 'In posa: piano', breve: 'in posa, solo attacchi base.', conto: 'Errori', costo: 'risposta al {costa}%', premio: 'Nessuno ha rovinato la posa: {chi} perde l\'equilibrio!', dura: 'risponde ai colpi forti', finisce: 'fine della posa: −{parte}%',
       testo: 'La posa dura fino al suo prossimo turno. Risponde al primo colpo, e se è un attacco base piano: {lieve}%. Poi solo alle mosse che costano punti e alle ulti: {primo}%, e a ogni errore il {passo}% in più, fino al {costaMassima}%. In più il cerone, {trucca} a testa. Se nessuno lo colpisce forte, a fine posa perde il {premio}% di una barra di vita.' },
     leggi: { nome: 'La toga', breve: '{servono} round puliti e la toga cade.', conto: 'Reati', costo: 'condanna −{costa}% vita', premio: 'Assolti: {chi} si toglie la toga!',
-      testo: 'Una mossa vietata costa il {condanna}% della vita massima, che non uccide mai, {energiaCondanna} energia e un reato. In un round toglie vita solo la prima. Per ogni reato Sentenza e Condanna finale tolgono il {reato}% in più. Finché porta la toga un colpo gli toglie al massimo il {toga}% di una barra di vita. Dopo {servono} round puliti di fila la toga cade per un round, lui perde il {premio}% di una barra e i reati spariscono.' },
+      nomeSenzaToga: 'Niente reati', breveSenzaToga: '{servono} round puliti e siete assolti.', premioSenzaToga: 'Assolti: {chi} resta senza parole!',
+      testo: 'Una mossa vietata costa il {condanna}% della vita massima, che non uccide mai, {energiaCondanna} energia e un reato. In un round toglie vita solo la prima. Con {colpi} ogni reato toglie un altro {reato}%.',
+      toga: 'Finché porta la toga un colpo gli toglie al massimo il {toga}% di una barra di vita. Dopo {servono} round puliti di fila la toga cade per un round, lui perde il {premio}% di una barra e i reati spariscono.',
+      senzaToga: 'Dopo {servono} round puliti di fila siete assolti: il nemico perde il {premio}% di una barra di vita e i reati spariscono.' },
     presi: { nome: 'Riprendetevelo', breve: 'chi è preso va liberato subito.', conto: 'Radici', costo: 'radici −{costa}% vita', premio: 'Strappato in tempo: le radici di {chi} cedono!',
       testo: 'Se prende uno di voi, riprendetevelo subito. A ogni turno di chi è preso le radici tolgono a tutta la squadra il {primo}% della vita massima, ogni volta di più, fino al {costaMassima}%. Non fanno cadere nessuno, e quando li liberate spariscono. Chi torna prima del suo secondo turno strappa al nemico il {premio}% di una barra di vita: vale {volte} volte.', apre: 'E butta giù il suo scudo.' },
     debiti: { nome: 'Niente debiti', breve: 'senza debiti colpisce più piano.', conto: 'Debiti', costo: 'a turno −{costa}% vita', ora: '+{danno}%, −{interessi}% vita', quanto: '−{calma}%', premio: '',
