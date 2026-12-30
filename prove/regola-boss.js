@@ -18,9 +18,9 @@ function progressi(zona, finite = false) {
   return p;
 }
 // Il boss al suo piano, appena entrati, con la squadra al completo
-function alBoss(tipo, { finite = false, seme = 1, p = progressi(BOSS[tipo], finite) } = {}) {
-  const s = R.iniziaRun(p, seme, false, BOSS[tipo]);
-  Object.assign(s, { piano: R.pianiDi(s.regione).length - 1, fase: 'riposo', strade: [], buff: [], conto: undefined });
+function alBoss(tipo, { finite = false, seme = 1, zona = BOSS[tipo], p = progressi(zona, finite), piano = R.pianiDi(zona).length } = {}) {
+  const s = R.iniziaRun(p, seme, false, zona);
+  Object.assign(s, { piano: piano - 1, fase: 'riposo', strade: [], buff: [], conto: undefined });
   while (s.fase === 'riposo') R.riposa(s, 'cura');
   if (s.fase === 'schieramento') R.entraMeta(s);
   const n = s.nemici.find(x => x.tipo === tipo);
@@ -189,8 +189,9 @@ test('Regina: ogni colpo forte sul vetro costa di più fino al tetto e non fa ca
     for (const e of s.eroi) assert.equal(e.pv, sporco ? 1 : 1 + Math.round(e.pvMax * regola(n).premio.cura), e.id);
   }
 });
-test('Astronoma: la luce che torna costa di più a ogni colpo forte retto, fino al tetto; rotto lo scudo c\'è il premio, e ogni volta', () => {
-  const { s, n } = alBoss('astronoma'), { da, passo, tetto } = regola(n).errore, pieno = n.scudo;
+const alGuardiano = (tipo, zona, altro) => alBoss(tipo, { zona, piano: 5, ...altro }), orologiaio = altro => alGuardiano('orologiaio', 'osservatorio', altro);
+for (const [chi, entra] of [['Astronoma', () => alBoss('astronoma')], ['Orologiaio', orologiaio]]) test(`${chi}: la luce che torna costa di più a ogni colpo forte retto, fino al tetto; rotto lo scudo c'è il premio, e ogni volta`, () => {
+  const { s, n } = entra(), { da, passo, tetto } = regola(n).errore, pieno = n.scudo;
   for (let i = 0; i < 5; i++) {
     intero(s); n.scudo = pieno; for (const e of s.eroi) e.scudo = 0;
     const previsto = R.riverberoPrevisto((tocca(s, 'lui'), s), 'affondo', [n]), ev = usa(s, 'lui', 'affondo', n);
@@ -200,6 +201,67 @@ test('Astronoma: la luce che torna costa di più a ogni colpo forte retto, fino 
   usa(s, 'lui', 'affondo', n);
   assert.ok(s.eroi.every(e => e.pv >= 1), 'la luce lascia sempre almeno un punto vita');
   for (let i = 0; i < 2; i++) { n.scudo = 1; n.pv = n.pvMax; const ev = usa(s, 'lui', 'affondo', n); assert.equal(premi(ev, n), 1); assert.equal(tolto(ev, n), Math.round(n.pvMax * regola(n).premio.parte)); }
+});
+
+test('Orologiaio: la regola dell\'Astronoma in piccolo, scudo compreso, e sul trono non ce l\'ha', () => {
+  const { s, n } = orologiaio(), k = regola('orologiaio'), boss = regola('astronoma'), D = DATI.nemici;
+  assert.equal(k.id, boss.id);
+  assert.ok(k.errore.da < boss.errore.da && k.errore.passo < boss.errore.passo && k.errore.tetto < boss.errore.tetto && k.premio.parte < boss.premio.parte && D.orologiaio.cupola < D.astronoma.cupola);
+  const punto = R.regolaAttiva(s, n);
+  assert.deepEqual([punto.id, punto.errori, punto.costa, punto.costaMassima, punto.premio.parte, punto.scudo, punto.massimo], ['luce', 0, k.errore.da * 100, k.errore.tetto * 100, k.premio.parte * 100, n.scudo, R.scudoMassimo(s, n)]);
+  assert.equal(n.pvMax, Math.round(D.orologiaio.vita * D.orologiaio.conScudo * DATI.regioni.osservatorio.forza.vita), 'lo scudo se lo paga con un po\' di vita');
+  assert.deepEqual(R.misureDi('orologiaio').pv, [n.pvMax, n.pvMax], 'e il bestiario dice la stessa vita');
+  for (const [dove, x] of [['torre', alBoss('astronoma')], ['zona finita', alBoss('astronoma', { finite: true })], ['ombra', ombra('astronoma')], ['tre ombre', ombra('astronoma', 3)]]) {
+    const intera = Math.round(D.orologiaio.vita * R.gruppo(x.s, 'orologiaio').vita);
+    Object.assign(x.n, { scudo: 0, pv: 1 }); usa(x.s, 'lui', 'fendente', x.n);
+    const [g] = x.s.nemici;
+    assert.deepEqual([g.tipo, g.scudo, R.scudoMassimo(x.s, g), R.regolaAttiva(x.s, g)], ['orologiaio', 0, 0, null], dove);
+    assert.equal(g.pvMax, Math.round(intera * D.astronoma.trono.vita) * (x.s.volte || 1), `${dove}: la vita è quella di sempre`);
+    for (let turno = 0; turno < 4; turno++) { g.turni = turno; assert.notEqual(R.intenzione(x.s, g).tipo, 'salda', `${dove}: non rialza niente`); }
+    const prima = x.s.eroi.map(e => e.pv), ev = usa(x.s, 'lui', 'affondo', g);
+    assert.ok(!ev.some(e => ['riverbero', 'premioRegola'].includes(e.tipo)) && !g.errori, dove);
+    assert.deepEqual(x.s.eroi.map(e => e.pv), prima, dove);
+  }
+});
+test('Orologiaio: con lo scudo su non lo rialza e non si cura; rotto quando ha poca vita si cura prima del premio, e l\'anteprima lo dice', () => {
+  const { s, n } = orologiaio(), { sotto, a } = G.rinascita, premio = Math.round(n.pvMax * regola(n).premio.parte);
+  n.scudo = 0;
+  const { previsto, ev: rialza } = colpo(s, n, 'rialzaSe');
+  assert.deepEqual([previsto.tipo, previsto.cupola, n.scudo], ['salda', true, R.scudoMassimo(s, n)]);
+  assert.ok(rialza.some(e => e.tipo === 'scudoRialzato'));
+  assert.equal(colpo(s, n, 'rialzaSe').previsto.tipo, 'colpo', 'con lo scudo su attacca');
+  n.pv = Math.round(n.pvMax * sotto) + 1; intero(s);
+  assert.ok(!usa(s, 'lui', 'affondo', n).some(e => e.tipo === 'rinasce'), 'il colpo che regge non lo fa curare');
+  // pv: quanta vita gli lascia il colpo che rompe lo scudo
+  const rompi = resta => {
+    Object.assign(n, { scudo: 1, errori: 0, pv: n.pvMax, esposto: 0, marchiato: 0 }); tocca(s, 'lui');
+    n.pv = R.dannoPrevisto(s, 'fendente', n) - 1 + resta;
+    const [detto] = R.premioPrevisto(s, 'fendente', [n]), ev = usa(s, 'lui', 'fendente', n);
+    assert.equal(premi(ev, n), 1); assert.equal(tolto(ev, n), detto.danno, `resta ${resta}`);
+    return { detto, curato: ev.some(e => e.tipo === 'rinasce') };
+  };
+  const poca = rompi(Math.round(premio / 2));
+  assert.deepEqual([poca.curato, poca.detto.cura, poca.detto.cade, n.pv], [true, true, false, Math.round(n.pvMax * a) - premio]);
+  const tanta = rompi(Math.round(n.pvMax * 0.5));
+  assert.deepEqual([tanta.curato, tanta.detto.cura, tanta.detto.cade, n.pv], [false, undefined, false, Math.round(n.pvMax * 0.5) - premio]);
+  // Una mossa che toglie scudo e vita insieme lo finisce: la cura non lo salva
+  n.scudo = 1; tocca(s, 'lui'); n.pv = R.dannoPrevisto(s, 'fendente', n) - 1;
+  assert.equal(R.esitoColpo(s, 'fendente', n), 'rompe');
+  usa(s, 'lui', 'fendente', n);
+  assert.equal(n.pv, 0);
+});
+test('Orologiaio: scudo e cura insieme non allungano lo scontro oltre la Furia, neanche con chi si cura sempre e tira solo attacchi base', () => {
+  for (let seme = 1; seme <= 4; seme++) {
+    const { s } = orologiaio({ seme });
+    for (let i = 0; i < 3000 && s.piano === 5 && ['avanza', 'azione', 'parata'].includes(s.fase); i++) {
+      if (s.fase === 'avanza') { R.avanza(s); continue; }
+      if (s.fase === 'parata') { R.risolviParata(s, 'perfetta'); continue; }
+      const io = s.eroi.find(e => e.id === s.attore), cura = io.id === 'chierica' && !R.blocco(s, 'cura');
+      R.esegui(s, cura ? 'cura' : DATI.personaggi[io.id].skill[0], cura ? [...s.eroi].filter(e => e.pv > 0).sort((x, y) => x.pv / x.pvMax - y.pv / y.pvMax)[0].id : s.nemici[0].id);
+    }
+    assert.ok(!['avanza', 'azione', 'parata'].includes(s.fase), `seme ${seme}: finisce`);
+    if (s.fase === 'sconfitta') assert.ok(R.round(s) <= G.furia.fine + 5, `seme ${seme}: ${R.round(s)} round`);
+  }
 });
 
 // --- Impresario ---

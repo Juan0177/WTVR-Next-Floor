@@ -307,7 +307,7 @@ const DATI = {
   // difesa: parte di ogni danno che non passa, tranne da quello puro. Chi è sbilanciato non ne ha, chi è maledetto ne ha meno (pattoSangue) e può finire sotto zero, cioè subire di più
   // resiste: quanto toglie a un effetto, da 0 a 1; sotto zero lo subisce di più. fuoco: fiamme, braci e i colpi di Fuoco della gilda; acqua, fulmine e natura: i colpi di quell'elemento. ritardo: di quanto le mosse allontanano il suo turno, vedi "tenacia" in generali
   // lastre: il vetro che ha addosso. Finché ne resta subisce meno danni, e solo un critico ne rompe una
-  // cupola: lo scudo che ha addosso, da rompere con una mossa sola. riverbero: parte della vita massima che la luce toglie a tutto il party se una mossa forte non lo rompe. rinasce: si cura se resta con poca vita, 'una' una volta sola per ogni barra di vita. link: con chi gli sta accanto si rinforzano a vicenda
+  // cupola: lo scudo che ha addosso, da rompere con una mossa sola. riverbero: parte della vita massima che la luce toglie a tutto il party se una mossa forte non lo rompe. conScudo: la parte di "vita" che ha, in cambio dello scudo; intera quando torna sul trono del boss, dove scudo e regola non ci sono. rinasce: si cura se resta con poca vita, 'una' una volta sola per ogni barra di vita. link: con chi gli sta accanto si rinforzano a vicenda
   // barre: quante barre di vita ha; il danno che avanza da una non passa alla prossima. trono: finita una barra si siede e lascia combattere "chi", con quella parte della sua vita. Dalla seconda barra vale fase2, se non ha una soglia
   // indole: 'oscuro' o 'sacro', senza è neutro. Chi è oscuro è immune a Blood Curse, sacri e neutri la prendono per intero
   // regola: quello che un boss chiede alla squadra, e in piccolo il suo guardiano. Chi la rispetta ha un premio, chi la ignora paga sempre di più fino a un tetto, e il primo errore da solo non fa cadere.
@@ -406,8 +406,8 @@ const DATI = {
                  schema: ['rialza', 'attacco'] },
     astrolabio: { vita: 950, attacco: 150, velocita: 75, difesa: 0.5, mira: 'caso', colore: '#7a6a3a', cupola: 1150, riverbero: 0.15,
                  schema: ['carica', 'colpoCaricato'] },
-    orologiaio: { vita: 28500, attacco: 800, velocita: 95, difesa: 0.5, mira: 'caso', colore: '#8a6a2a', rinasce: true,
-                 schema: ['mazzata', 'rintocco', 'mazzata'], capo: true },
+    orologiaio: { vita: 28500, attacco: 800, velocita: 95, difesa: 0.5, mira: 'caso', colore: '#8a6a2a', rinasce: true, cupola: 5000, conScudo: 0.825, riverbero: 0.15,
+                 schema: ['mazzata', 'rintocco', 'rialzaSe'], capo: true, regola: { id: 'luce', errore: { da: 0.15, passo: 0.05, tetto: 0.3 }, premio: { parte: 0.1 } } },
     astronoma: { indole: 'sacro', vita: 11600, attacco: 215, velocita: 118, difesa: 0.4, mira: 'caso', colore: '#4a4f9a', cupola: 8000, riverbero: 0.6, regola: { id: 'luce', errore: { da: 0.3, passo: 0.15, tetto: 0.6 }, premio: { parte: 0.2 } },
                  schema: ['rialzaSe'], capo: true, barre: 2, trono: { chi: 'orologiaio', vita: 0.7 },
                  fase2: { velocita: 125, cupola: 8500, schema: ['rialzaSe', 'rialzaSe', 'pioggiaStelle'] } },
@@ -1777,13 +1777,13 @@ const DATI = {
 
   // Stampede: finita la regione "dopo", i boss e i guardiani battuti fin lì escono tutti insieme dalle tombe. Due squadre da "quanti", con chi si vuole della storia e della gilda, e uno scontro a testa per ogni ondata:
   // ogni boss ha accanto un guardiano a caso, e quello che avanza sta con uno dei boss in "conTre", che da soli chiamano pochi aiutanti. Prima di ogni scontro la gilda offre "buff" buff, e ne vale uno solo per quello scontro, già potenziato. "senza": quelli che qui non servirebbero.
-  // senzaRegole: i guardiani che da soli non fanno ciò che è tipico della loro regione, scudi e cerone: con loro non escono i suoi buff.
+  // senzaRegole: i guardiani che da soli non fanno ciò che è tipico della loro regione, il cerone: con loro non escono i suoi buff.
   // chiude: la regione che resta chiusa finché non si vince. Vale per chi finisce "dopo" da qui in avanti: chi l'aveva già aperta la tiene. Se cade una delle due squadre bisogna ribattere il boss di "dopo", ripartendo dal suo guardiano con "restano" buff a squadra.
   // recupero e ritorno: parte della vita massima che riprende dopo ogni scontro chi è in piedi e chi è caduto.
   // I numeri di ogni nemico si leggono come nel cimitero, ma sono solo di qui. insieme: per quanto si moltiplicano quando sono in due o in tre. gilda: quanto cambiano contro sei della gilda; con meno, in proporzione
   stampede: {
     dopo: 'giardino', chiude: 'pozzo', quanti: 6, buff: 3, restano: 4, recupero: 0.25, ritorno: 0.25, premio: { prima: 0.5, poi: 0.2 }, senza: ['solleone', 'lanaGrossa', 'cambioGuardia', 'innesto', 'equinozio'],
-    conTre: ['campionessa', 'regina', 'impresario', 'giudice'], senzaRegole: ['orologiaio', 'suggeritore'], insieme: { 2: { vita: 0.41, danno: 0.49 }, 3: { vita: 0.29, danno: 0.38 } },
+    conTre: ['campionessa', 'regina', 'impresario', 'giudice'], senzaRegole: ['suggeritore'], insieme: { 2: { vita: 0.41, danno: 0.49 }, 3: { vita: 0.29, danno: 0.38 } },
     quanta: 3000, nodi: { vita: 0.8, danno: 1.4 }, tratti: { vita: 0.3, danno: 0.5 }, quinto: 0.3, gilda: { vita: 1.6, danno: 0.95 },
     ombre: {
       guardiano: { vita: 5.8, danno: 0.63 }, re: { vita: 16.7, danno: 0.39 }, capomastro: { vita: 6.16, danno: 0.536 }, colosso: { vita: 21.5, danno: 0.69 }, beniamino: { vita: 3.7, danno: 0.52 }, campionessa: { vita: 8.4, danno: 0.33 },
@@ -4380,9 +4380,12 @@ function creaRegole(DATI) {
     const qui = { ...g, vita: g.vita * vita * segue.vita * (piu ? piu.vita : 1), danno: g.danno * danno * segue.danno * (piu ? piu.danno : 1) };
     return s.ondata ? conMiniboss(s, qui, tipo) : qui;
   }
+  // Il guardiano che combatte mentre il boss è seduto ("trono") non ha né lo scudo né la regola: lì vale solo quella del boss
+  const supplenti = Object.values(D.nemici).flatMap(d => (d.trono ? [d.trono.chi] : [])), alPostoDi = n => !!n.evocato && supplenti.includes(n.tipo);
+  const vitaDi = n => D.nemici[n.tipo].vita * (alPostoDi(n) ? 1 : D.nemici[n.tipo].conScudo || 1);   // la vita base di una barra
   // Quanto regge lo scudo di un nemico, in unità di vita base. g: il suo gruppo, che lo dice per gli animali con lo scudo
-  const cupolaDi = (n, g) => g.senzaScudi ? 0 : n.cupola || (n.faseDue && D.nemici[n.tipo].fase2?.cupola) || D.nemici[n.tipo].cupola || g.cupola || 0;
-  const vitaPiena = t => (D.nemici[t].vita + (D.nemici[t].cupola || 0)) * (D.nemici[t].barre || 1) / passaInMedia(t);
+  const cupolaDi = (n, g) => g.senzaScudi || alPostoDi(n) ? 0 : n.cupola || (n.faseDue && D.nemici[n.tipo].fase2?.cupola) || D.nemici[n.tipo].cupola || g.cupola || 0;
+  const vitaPiena = t => (vitaDi({ tipo: t }) + (D.nemici[t].cupola || 0)) * (D.nemici[t].barre || 1) / passaInMedia(t);
   const inMedia = (lista, f) => lista.reduce((t, x) => t + f(x), 0) / lista.length;
   // Il numero di un gruppo dice anche quali nemici sono stati sostituiti: il resto della divisione per quanti gruppi ha il piano è il gruppo,
   // il quoziente ha una cifra per nemico, 0 se è rimasto lui o la posizione dell'animale in "tipi". originali: i nemici di prima. tipo: di chi si vogliono vita e danno
@@ -4655,7 +4658,7 @@ function creaRegole(DATI) {
   }
   // --- Favore del pubblico ---
   // Le cose che piacciono o no si sommano durante l'azione; il pubblico reagisce alla fine, una volta sola
-  const regolaDel = n => D.nemici[n.tipo]?.regola || {}, segue = (n, id) => regolaDel(n).id === id;
+  const regolaDel = n => (!alPostoDi(n) && D.nemici[n.tipo]?.regola) || {}, segue = (n, id) => regolaDel(n).id === id;
   const F = G.favore, conPubblico = s => (s.stampede ? regioniDi(s) : [s.regione]).some(id => D.regioni[id].pubblico);
   const limitaFavore = f => Math.max(-F.massimo, Math.min(F.massimo, f));
   const tifo = s => (1 + F.danno * Math.max(0, s.favore)) * (1 + buffMeta(s, 'solleone', 'bonus', 0));                 // sul danno di tutto il party
@@ -4714,7 +4717,7 @@ function creaRegole(DATI) {
   // Quello che di un nemico si vede prima di affrontarlo. quale: il gruppo, suo: la sua misura
   function schedaNemico(tipo, quale, suo, corpo = 1, pesa = 1) {
     const d = D.nemici[tipo], n = { tipo, faseDue: !!quale.faseDue, barra: quale.barra || 1 }, { vita, danno } = suo;
-    return { ...n, pv: Math.round(d.vita * vita * corpo), scudo: Math.round(cupolaDi(n, suo) * vita * corpo), attacco: Math.round(d.attacco * danno * pesa), velocita: n.faseDue ? d.fase2.velocita : d.velocita, difesa: difesaDi(n), barre: quale.barra ? 1 : d.barre || 1, prende: (quale.barra ? d.atti[quale.barra - 1] : d.schema).some(x => D.azioniNemici[x].tipo === 'prende'), perfora: faDi(tipo, quale.barra, 'perfora'), lento: faDi(tipo, quale.barra, 'lento'), scotta: faDi(tipo, quale.barra, 'scotta'), resiste: { ...resistenze(n) } };
+    return { ...n, pv: Math.round(vitaDi(n) * vita * corpo), scudo: Math.round(cupolaDi(n, suo) * vita * corpo), attacco: Math.round(d.attacco * danno * pesa), velocita: n.faseDue ? d.fase2.velocita : d.velocita, difesa: difesaDi(n), barre: quale.barra ? 1 : d.barre || 1, prende: (quale.barra ? d.atti[quale.barra - 1] : d.schema).some(x => D.azioniNemici[x].tipo === 'prende'), perfora: faDi(tipo, quale.barra, 'perfora'), lento: faDi(tipo, quale.barra, 'lento'), scotta: faDi(tipo, quale.barra, 'scotta'), resiste: { ...resistenze(n) } };
   }
   // In quale stagione si combatte, dove i piani hanno due metà. Con una squadra sola lo dice il gruppo che si affronta
   function metaDi(s) {
@@ -5504,7 +5507,7 @@ function creaRegole(DATI) {
     const d = D.nemici[tipo], p = gruppo(s, tipo);
     const numeroUguali = s.nemici.filter(n => n.tipo === tipo).length;
     const ripetuto = (evocato && !d.capo) || p.nemici.filter(t => t === tipo).length > 1;
-    const guscio = guscioDi(s, metaDi(s)), pv = Math.round(d.vita * p.vita * vita * (guscio ? G.guscio.vita : 1));
+    const guscio = guscioDi(s, metaDi(s)), pv = Math.round(vitaDi({ tipo, evocato }) * p.vita * vita * (guscio ? G.guscio.vita : 1));
     const n = {
       id: 'n' + (++s.contatore), tipo, lato: 'nemici', evocato,
       lettera: ripetuto ? String.fromCharCode(65 + numeroUguali % 26) : null,   // distingue i nemici uguali
@@ -6673,7 +6676,7 @@ function creaRegole(DATI) {
       return { errori: indietro, tetto: k.pretende, costa: cento(piuLato(s, k.pretende) - 1), lato: indietro ? peso.indexOf(indietro) : null, comanda: comanda(n), grazia: !pretese, serie, premio: { parte: volte(Math.min(k.massimo, serie + 1) - 1), massimo: volte(k.massimo - 1), cura: 0, esposto: 0 } };
     },
   };
-  // I premi che quella mossa farebbe scattare di sicuro: [{ id, regola, danno, cade }]. danno: quanto toglie in più a chi ha la regola. cade: con la mossa e il premio non gli resta altro
+  // I premi che quella mossa farebbe scattare di sicuro: [{ id, regola, danno, cade, cura }]. danno: quanto toglie in più a chi ha la regola. cade: con la mossa e il premio non gli resta altro. cura: rotto lo scudo resta con poca vita, e prima del premio si cura
   function premioPrevisto(s, idSkill, bersagli) {
     const k = conNodi(s, idSkill), muore = b => bersagli.includes(b) && dannoPrevisto(s, idSkill, b) >= b.pv + (b.scudo || 0), certo = !!k.molt && mossaCerta(s, idSkill);
     const scatta = {
@@ -6685,8 +6688,8 @@ function creaRegole(DATI) {
     };
     if (!k.molt && !k.conto) return [];
     return vivi(s.nemici).filter(n => scatta[regolaDel(n).id]?.(n, regolaDel(n))).map(n => {
-      const { id: regola, premio: { parte = 0 } } = regolaDel(n), tolto = bersagli.includes(n) ? Math.max(0, dannoPrevisto(s, idSkill, n) - (n.scudo || 0)) : 0, danno = Math.min(n.pv - tolto - (regola === 'presi'), Math.round(unaVita(n) * parte), tettoColpo(n));
-      return { id: n.id, regola, parte, danno: Math.max(0, danno), cade: tolto + danno >= n.pv && !altraBarra(s, n) };
+      const { id: regola, premio: { parte = 0 } } = regolaDel(n), tolto = bersagli.includes(n) ? Math.max(0, dannoPrevisto(s, idSkill, n) - (n.scudo || 0)) : 0, resta = n.pv - tolto, cura = regola === 'luce' && resta > 0 && resta < n.pvMax * sogliaRinascita(n) && rinasceAncora(n), danno = Math.min((cura ? unaVita(n) * G.rinascita.a : resta) - (regola === 'presi'), Math.round(unaVita(n) * parte), tettoColpo(n));
+      return { id: n.id, regola, parte, danno: Math.max(0, danno), cade: !cura && tolto + danno >= n.pv && !altraBarra(s, n), ...(cura && { cura }) };
     }).filter(x => x.danno || !x.parte).map(({ parte, ...x }) => x);
   }
   // Il vetro o lo scudo caduti senza errori: il premio arriva a mossa finita

@@ -173,12 +173,15 @@ test('tra uno scontro e l\'altro, senza nemici in campo, le schede dei personagg
 
 test('la gilda non offre buff contro ciò che quei nemici non fanno, né Fiducia cieca a chi non ha John e Jane insieme', () => {
   const contro = regione => Object.keys(R.dati.buff).filter(id => R.dati.buff[id].regione === regione), visti = new Set();
+  let conOrologiaio = 0;
   for (let seme = 0; seme < 400; seme++) {
     const p = pronti(), s = R.iniziaStampede(p, seme, R.squadreProposte(p)), [boss, ...altri] = s.stampede.coppie[0];
     R.entraOndata(s);
     for (const id of s.offerta) visti.add(id);
-    if (altri.includes('orologiaio') && boss !== 'astronoma') assert.ok(!s.offerta.some(id => contro('osservatorio').includes(id)), s.offerta.join());
+    if (altri.includes('orologiaio') && boss !== 'astronoma' && s.offerta.some(id => contro('osservatorio').includes(id))) conOrologiaio++;
+    if (![boss, ...altri].some(x => ['orologiaio', 'astronoma'].includes(x))) assert.ok(!s.offerta.some(id => contro('osservatorio').includes(id)), s.offerta.join());
     if (altri.includes('suggeritore') && boss !== 'impresario') assert.ok(!s.offerta.some(id => contro('teatro').includes(id)), s.offerta.join());
   }
   assert.ok(contro('osservatorio').some(id => visti.has(id)), 'con l\'Astronoma escono ancora');
+  assert.ok(conOrologiaio > 0, 'anche l\'Orologiaio da solo ha lo scudo: contro di lui i buff degli scudi servono');
 });
