@@ -49,9 +49,9 @@ const soloBase = ruolo => ({ ulti: ultiSenza(x => x === ruolo), mossa(R, s) {
   const m = auto.mossa(R, s), base = DATI.personaggi[s.attore].skill[0];
   return DATI.personaggi[s.attore].ruolo !== ruolo || m.skill === base ? m : { skill: base, bersaglio: R.vivi(s.nemici).sort((a, b) => a.pv - b.pv)[0].id };
 } });
-// Gioca bene tutto il resto ma non guarda il vetro: sceglie come l'auto di un gioco in cui le schegge non tornano indietro
+// Gioca bene tutto il resto ma non guarda il vetro: sceglie come l'auto di un gioco in cui le schegge non tornano indietro e i boss non hanno una regola
 let distratto;
-const senzaSchegge = () => (distratto ??= creaRegole({ ...DATI, generali: { ...DATI.generali, corazza: { ...DATI.generali.corazza, rimbalzo: 0 } } }));
+const senzaSchegge = () => (distratto ??= creaRegole({ ...DATI, generali: { ...DATI.generali, corazza: { ...DATI.generali.corazza, rimbalzo: 0 } }, nemici: Object.fromEntries(Object.entries(DATI.nemici).map(([id, n]) => [id, { ...n, regola: undefined }])) }));
 const cieco = { mossa: (R, s) => senzaSchegge().sceltaAutomatica(s), ulti: (R, s) => senzaSchegge().ultiAutomatica(s) };
 // Gioca bene tutto il resto ma non guarda gli scudi né chi rinasce: sceglie come l'auto di un gioco in cui non ci sono
 let ingenuo;
@@ -98,10 +98,24 @@ const medioIgnora = { mossa: (R, s) => (r() < 0.5 ? caso : ignora).mossa(R, s), 
 const conPremio = (...ordine) => (R, s) => { const p = ordine.find(x => s.strade.some(y => y.premio === x)); return p ? s.strade.findIndex(y => y.premio === p) : aCasoConBuff(R, s); };
 const aCasoConBuff = (R, s) => { const buone = s.strade.flatMap((x, i) => (x.premio === 'oro' ? [] : [i])); return buone.length ? scegli(buone) : 0; };
 const medioOro = { ...medio, strada: conPremio('oro') }, medioStelle = { ...medio, strada: conPremio('stelle', 'forza') };
+// Chi ignora la regola di un boss e nel resto è bravo, anche a parare e a seguire le carte. cieco: il vetro, ignora: gli scudi di luce, ignoraLeggi: le leggi. Gli altri sono qui sotto. Con 10 in fondo la ignora solo al piano 10, e fin lì gioca come bravo
+const IGNARI = ['cieco', 'ignora', 'ignoraLeggi', 'dritto', 'ignoraCalore', 'ignoraPubblico', 'ignoraPosa'], CHI_IGNORA = IGNARI.flatMap(x => [x, x + '10']);
+const finge = cambia => ({ mossa: (R, s) => R.sceltaAutomatica(cambia(s)), ulti: (R, s) => R.ultiAutomatica(cambia(s)) }), neiNemici = f => s => ({ ...s, nemici: s.nemici.map(f) });
+// Re: i colpi di John e Jane vanno sempre al capo, chiunque abbia accanto
+const soloCapo = s => { const capo = s.nemici.find(n => n.pv > 0 && DATI.nemici[n.tipo].capo && !n.evocato); return capo ? { ...s, nemici: [capo] } : s; };
+const dritto = finge(soloCapo); dritto.mossa = (R, s) => R.sceltaAutomatica(['lui', 'lei'].includes(s.attore) ? soloCapo(s) : s);
+// Colosso: Jane non guarda il calore, e nessuno lo guarda per le ulti
+const freddi = neiNemici(n => ({ ...n, calore: 0 })), ignoraCalore = finge(freddi);
+ignoraCalore.mossa = (R, s) => R.sceltaAutomatica(s.attore === 'lei' ? freddi(s) : s);
+// Campionessa: ripete le mosse quando conviene, senza badare al pubblico
+const ignoraPubblico = { ...auto, mossa: finge(s => ({ ...s, eroi: s.eroi.map(e => ({ ...e, ultima: '' })) })).mossa };
+// Impresario: colpisce chi è in posa come se non lo fosse
+const ignoraPosa = finge(neiNemici(n => (n.posa ? { ...n, posa: 0 } : n)));
+const soloAlBoss = g => ({ mossa: (R, s) => (s.piano === 10 ? g : auto).mossa(R, s), ulti: (R, s) => (s.piano === 10 ? g : auto).ulti(R, s) });
 // Parate: con che probabilità ognuno fa una parata perfetta o un blocco. Chi non è qui para come l'Auto
-const PARATE = { caso: [0.05, 0.25], medio: [0.1, 0.55], medioLecito: [0.1, 0.55], medioIgnoraLeggi: [0.1, 0.55], medioIgnora: [0.1, 0.55], medioOro: [0.1, 0.55], medioStelle: [0.1, 0.55], ...Object.fromEntries(['attento', 'ritardiAnticipi', 'ritardiAnticipiAttento', 'soloRitardi', 'soloAnticipi', 'ritardoGiusto'].map(x => [x, [0.16, 0.66]])), bravo: [0.28, 0.69], perfetto: [0.4, 0.59], noParate: [0, 0], medioFallisce: [0, 0] };
+const PARATE = { caso: [0.05, 0.25], medio: [0.1, 0.55], medioLecito: [0.1, 0.55], medioIgnoraLeggi: [0.1, 0.55], medioIgnora: [0.1, 0.55], medioOro: [0.1, 0.55], medioStelle: [0.1, 0.55], ...Object.fromEntries(['attento', 'ritardiAnticipi', 'ritardiAnticipiAttento', 'soloRitardi', 'soloAnticipi', 'ritardoGiusto'].map(x => [x, [0.16, 0.66]])), bravo: [0.28, 0.69], ...Object.fromEntries(CHI_IGNORA.map(x => [x, [0.28, 0.69]])), perfetto: [0.4, 0.59], noParate: [0, 0], medioFallisce: [0, 0] };
 // Contrattacchi: di quanti millisecondi sbaglia ognuno mirando al verde. Sono quelli che con la barra dell'Assassino e i nodi che la allargano danno le percentuali di qui sopra
-const MIRA = { medio: 196, attento: 125, bravo: 80, perfetto: 53 }, miraDi = nome => (nome.startsWith('medio') ? MIRA.medio : PARATE[nome][0] === PARATE.attento[0] ? MIRA.attento : MIRA[nome]);
+const MIRA = { medio: 196, attento: 125, bravo: 80, ...Object.fromEntries(CHI_IGNORA.map(x => [x, 80])), perfetto: 53 }, miraDi = nome => (nome.startsWith('medio') ? MIRA.medio : PARATE[nome][0] === PARATE.attento[0] ? MIRA.attento : MIRA[nome]);
 const gauss = () => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
 function difendi(R, b, sbaglio) {
   let giusto = 0, vicino = Infinity;
@@ -113,7 +127,7 @@ function difendi(R, b, sbaglio) {
   return R.esitoParata(b, Math.max(0, giusto + gauss() * sbaglio));
 }
 // Carte coperte: quante volte ognuno ritrova quella che voleva. Chi non è qui le segue come l'Auto
-const SEGUE = { caso: 1 / 3, medio: 0.6, attento: 0.8, bravo: 0.9, perfetto: 0.97 };
+const SEGUE = { caso: 1 / 3, medio: 0.6, attento: 0.8, bravo: 0.9, ...Object.fromEntries(CHI_IGNORA.map(x => [x, 0.9])), perfetto: 0.97 };
 function para(R, s, nome) {
   if (s.contro && PARATE[nome] && miraDi(nome) && nome !== 'medioFallisce') return difendi(R, s.parata, miraDi(nome));
   if (!PARATE[nome]) return R.parataAutomatica(s).esito;
@@ -131,7 +145,8 @@ const lecito = {
 };
 const aMetà = (a, b) => ({ mossa: (R, s) => (r() < 0.5 ? a : b).mossa(R, s), ulti: (R, s) => (r() < 0.5 ? a : b).ulti(R, s) });
 const medioLecito = aMetà(lecito, auto), medioIgnoraLeggi = aMetà(caso, ignoraLeggi);
-const GIOCATORI = { ignoraLeggi, medioLecito, medioIgnoraLeggi, ritardiAnticipi, ritardiAnticipiAttento: conErrori(ritardiAnticipi, 0.25), soloRitardi, soloAnticipi, ritardoGiusto, bravo: auto, perfetto: auto, noParate: auto, medioFallisce: medio, noAssassino: soloBase('parata'), caso, auto, gelo, medio, attento, muro, cieco, ignora, medioIgnora, medioOro, medioStelle, noHealer: soloBase('healer'), noTank: soloBase('tank'), noSpalla: soloBase('spalla'), noDot: soloBase('dot'), noUlti: { ...auto, ulti: ultiSenza(() => true) } };   // noUlti: solo Fuoco incrociato
+const GIOCATORI = { dritto, ignoraCalore, ignoraPubblico, ignoraPosa, ignoraLeggi, medioLecito, medioIgnoraLeggi, ritardiAnticipi, ritardiAnticipiAttento: conErrori(ritardiAnticipi, 0.25), soloRitardi, soloAnticipi, ritardoGiusto, bravo: auto, perfetto: auto, noParate: auto, medioFallisce: medio, noAssassino: soloBase('parata'), caso, auto, gelo, medio, attento, muro, cieco, ignora, medioIgnora, medioOro, medioStelle, noHealer: soloBase('healer'), noTank: soloBase('tank'), noSpalla: soloBase('spalla'), noDot: soloBase('dot'), noUlti: { ...auto, ulti: ultiSenza(() => true) } };   // noUlti: solo Fuoco incrociato
+for (const x of IGNARI) GIOCATORI[x + '10'] = soloAlBoss(GIOCATORI[x]);
 
 // Gli effetti dei critici, dove ci sono: Eco e Ferita contro i gruppi, Struccante e Ferita contro il boss che trucca. Si cambiano nel camerino
 function truccatore(R, s) {
@@ -383,7 +398,7 @@ function carriera(R, nome) {
   return tappe;
 }
 
-module.exports = { SEGUE, DATI, creaRegole, gioca, para, truccatore, misura, progressi, conCompagni, SQUADRE, carriera, CASI, GIOCATORI, NORMALE, META };
+module.exports = { PARATE, MIRA, SEGUE, DATI, creaRegole, gioca, para, truccatore, misura, progressi, conCompagni, SQUADRE, carriera, CASI, GIOCATORI, NORMALE, META };
 
 const pc = x => (Number.isNaN(x) ? '-' : Math.round(x * 100) + '%').padStart(5);
 function riga({ caso, squadra, nome, n, regione, ulti }) {

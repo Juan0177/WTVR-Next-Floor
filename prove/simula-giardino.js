@@ -3,7 +3,8 @@
 // dueTratti e tratti ne hanno due e tre a testa: il secondo si apre finito il Tribunale;
 // metà ha metà dei nodi, il gear di prima e un livello di mezzo; senza alberi è una gilda mai allenata nello skill tree.
 // Dopo il caso si possono mettere armi alternative, al massimo e in mano a chi le usa: tutto+spadone+ancora; tutto+armi le mette a tutti.
-// Giocatori: medio fa a caso metà delle mosse, auto gioca sempre la mossa scelta dal gioco. Scelte: storia o gilda sempre nella prima metà, acaso, giusta (la gilda dove i nemici hanno il guscio, se no chi soffre meno le resistenze di quella metà), sbagliata.
+// Giocatori: medio fa a caso metà delle mosse, auto gioca sempre la mossa scelta dal gioco. bravo è l'auto che para come il bravo di simula.js; ignora e spende sono come lui, ma il primo non guarda mai chi è stato preso (la Giardiniera) e il secondo
+// esprime un desiderio a round come se non costasse niente (la Custode); mai non ne esprime. Scelte: storia o gilda sempre nella prima metà, acaso, giusta (la gilda dove i nemici hanno il guscio, se no chi soffre meno le resistenze di quella metà), sbagliata.
 // Per ogni riga: guardiani e boss battuti (vinti / iniziati), run finite, oro a run, vita persa in media in un piano normale da ogni squadra, chi cade e dove, round contro guardiani e boss.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
 const { DATI, creaRegole } = require('./carica')({ animali: true });
@@ -36,6 +37,19 @@ function mossaACaso(s) {
   const id = scegli(G.personaggi[s.attore].skill.filter(k => !R.blocco(s, k)));
   return { skill: id, bersaglio: scegli(R.bersagliValidi(s, id)).id };
 }
+// Chi non guarda i presi colpisce sempre qualcun altro: li prende solo con le mosse su tutti
+function senzaPresi(f, s) { const m = f(s), b = m && s.nemici.find(n => n.id === m.bersaglio); return b?.chi ? f({ ...s, nemici: s.nemici.filter(n => !n.chi) }) : m; }
+// Il desiderio che serve di più adesso, senza pensare a chi lo paga
+function gratis(s) {
+  const puo = q => !R.bloccoDesiderio(s, q), chi = s.eroi.filter(e => !e.preso), vita = chi.reduce((t, e) => t + Math.max(0, e.pv) / e.pvMax, 0) / chi.length;
+  if (!R.monetaDi(s)) return null;
+  if (vita < 0.7 && puo('cura')) return 'cura';
+  if (s.punti <= R.puntiMassimi(s) - 2 && puo('punti')) return 'punti';
+  return puo('energia') ? 'energia' : vita < 0.9 && puo('cura') ? 'cura' : null;
+}
+const auto = { mossa: s => R.sceltaAutomatica(s), ulti: s => R.ultiAutomatica(s), desiderio: s => R.desiderioAutomatico(s), parata: s => R.parataAutomatica(s).esito };
+const bravo = { ...auto, parata: () => { const x = r(), [perfetta, blocco] = [0.28, 0.69]; return x < perfetta ? 'perfetta' : x < perfetta + blocco ? 'blocco' : 'fallita'; } };
+const GIOCATORI = { auto, medio: auto, bravo, ignora: { ...bravo, mossa: s => senzaPresi(auto.mossa, s), ulti: s => senzaPresi(auto.ulti, s) }, spende: { ...bravo, desiderio: gratis }, mai: { ...bravo, desiderio: () => null } };
 // Quanto una squadra soffre le resistenze di una metà: la media delle resistenze agli elementi, che contano solo per la gilda
 function peso(meta) { const l = meta.nemici; return l.reduce((t, n) => t + ['acqua', 'fulmine', 'natura', 'fuoco'].reduce((x, k) => x + (n.resiste?.[k] || 0), 0) - (n.difesa || 0) * 2, 0) / l.length; }
 function schiera(s, scelta) {
@@ -43,7 +57,7 @@ function schiera(s, scelta) {
   if (s.schiera.meta === 0 && s.schiera.prima !== prima) R.scambiaMete(s);
 }
 function gioca({ regione, caso, giocatore, scelta }, t) {
-  const p = progressi(regione, caso), s = R.iniziaRun(p, Math.floor(r() * 1e9), false, regione), quanto = giocatore === 'medio' ? 0.5 : 0, piani = DATI.regioni[regione].piani;
+  const p = progressi(regione, caso), s = R.iniziaRun(p, Math.floor(r() * 1e9), false, regione), g = GIOCATORI[giocatore], quanto = giocatore === 'medio' ? 0.5 : 0, piani = DATI.regioni[regione].piani;
   const vita = () => s.eroi.reduce((x, e) => x + Math.max(0, e.pv) / e.pvMax, 0) / s.eroi.length;
   let dove = null, prima = 0, round = 0;
   while (R.inCorso(s)) {
@@ -54,11 +68,11 @@ function gioca({ regione, caso, giocatore, scelta }, t) {
       if (tipo !== 'normale' && !dove.meta) t[tipo][1]++;
       continue;
     }
-    const chi = s.eroi, u = ['avanza', 'azione'].includes(s.fase) && r() >= quanto && R.ultiAutomatica(s);
+    const chi = s.eroi, u = ['avanza', 'azione'].includes(s.fase) && r() >= quanto && g.ulti(s);
     if (u) R.lanciaUlti(s, u.ulti, u.bersaglio);
     else if (s.fase === 'avanza') R.avanza(s);
-    else if (s.fase === 'azione') { const d = MONETA && R.desiderioAutomatico(s); if (d) { R.desidera(s, d); t.monete++; } const m = r() < quanto ? mossaACaso(s) : R.sceltaAutomatica(s); R.esegui(s, m.skill, m.bersaglio); }
-    else if (s.fase === 'parata') R.risolviParata(s, R.parataAutomatica(s).esito);
+    else if (s.fase === 'azione') { const d = MONETA && g.desiderio(s); if (d) { R.desidera(s, d); t.monete++; } const m = r() < quanto ? mossaACaso(s) : g.mossa(s); R.esegui(s, m.skill, m.bersaglio); }
+    else if (s.fase === 'parata') R.risolviParata(s, g.parata(s));
     else if (s.fase === 'riposo') R.riposa(s, 'cura');
     else R.scegliBuff(s, scegli(s.offerta));
     if (dove && !['avanza', 'azione', 'parata'].includes(s.fase)) {
