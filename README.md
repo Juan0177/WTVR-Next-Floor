@@ -88,7 +88,7 @@ Sono tutti nell'oggetto `DATI`, all'inizio di `prototipo/index.html`:
 | Effetti dei critici: Ferita, Eco e Struccante, e prima di quali piani c'è il camerino | `effettiCritici`; `camerino` in `regioni` |
 | Valori dei buff, dei buff rari e dei potenziamenti | `buff` |
 | Sotterranei: da quando aprono, di quanto crescono i nemici a ogni ondata, ogni quante c'è un miniboss e quanto è forte rispetto a loro, bottino | `ondate`; l'oro della prima ondata è `oroOndata` in `regioni` |
-| Zone già finite: quanto sono forti rispetto alla squadra, e quanto conta ogni cosa che porta | `adatta` |
+| Zone già finite: quanto sono forti rispetto alla squadra, quanto lo è in più o in meno il boss, e quanto conta ogni cosa che porta | `adatta` |
 | Cimitero: da quando apre, quanto dà ogni ombra, quanto è forte rispetto alla squadra, e quanto cambia contro quella della gilda | `cimitero`; `gilda` in ogni ombra, `senza` se non c'è Juan, `pochi` se non sono in sei |
 | Combinazioni tra le mosse di due o più personaggi, mostrate nella pagina della squadra | `combinazioni` |
 | Stampede: dopo quale zona arriva, ondate, forza dei boss insieme, cura tra gli scontri, buff offerti, essenza | `stampede` |

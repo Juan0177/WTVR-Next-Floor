@@ -4702,7 +4702,7 @@ function creaRegole(DATI) {
   // Se tra le sue mosse ce n'è una che attraversa la fila, rallenta o brucia. barra: solo quelle di quella barra di vita
   const faDi = (tipo, barra, cosa) => { const { schema, atti } = D.nemici[tipo]; return (barra ? atti[barra - 1] : atti ? atti.flat() : schema).some(a => D.azioniNemici[a][cosa]); };
   const mete = s => s.schiera.gruppi.map((g, meta) => {
-    const squadra = chiVa(s, meta), visto = { ...s, gruppo: g, adatta: (squadra === tocca(s) ? s : s.schiera.altra).adatta }, quale = gruppo(visto), guscio = guscioDi({ ...s, gruppo: g }, meta), corpo = guscio ? G.guscio.vita : 1, debiti = s.schiera.debiti && meta >= s.schiera.meta && meta < s.schiera.meta + 2 ? s.schiera.debiti[squadra] : 0, pesa = conDebiti(s, debiti, squadra);
+    const squadra = chiVa(s, meta), visto = { ...s, gruppo: g, gilda: squadra === 'gilda', adatta: (squadra === tocca(s) ? s : s.schiera.altra).adatta }, quale = gruppo(visto), guscio = guscioDi({ ...s, gruppo: g }, meta), corpo = guscio ? G.guscio.vita : 1, debiti = s.schiera.debiti && meta >= s.schiera.meta && meta < s.schiera.meta + 2 ? s.schiera.debiti[squadra] : 0, pesa = conDebiti(s, debiti, squadra);
     return { regola: regolaDi({ ...s, gruppo: g }, meta), guscio, stagione: D.regioni[s.regione].stagioni[meta % 2], squadra, fatta: meta < s.schiera.meta, debiti, nemici: quale.nemici.map(tipo => {
       return schedaNemico(tipo, quale, gruppo(visto, tipo), corpo, pesa);
     }) };
