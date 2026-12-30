@@ -705,7 +705,7 @@ const ASPETTO = {
                   'resisteAcqua', 'temeAcqua', 'resisteFulmine', 'temeFulmine', 'resisteNatura', 'temeNatura', 'sole', 'neve', 'duro', 'rende', 'votiva', 'barraScudo', 'carteCoperte',
                   'orlo', 'fondo', 'lento', 'scotta', 'perfora', 'moneta', 'immuneFisico', 'immuneFuoco', 'immuneAcqua', 'immuneFulmine', 'immuneNatura', 'legame', 'guscio', 'preso', 'promessa', 'luna', 'polliceGiu', 'cancello', 'cenere',
                   'sinistra', 'destra', 'coperto', 'porta', 'oblio', 'casa', 'busta', 'colpoContato', 'attira', 'spinta', 'mantenuta', 'medaglia', 'pergamena',
-                  'nonMorto', 'pallore', 'demoralizzato', 'maleficio', 'sangue', 'oscuro', 'sacro', 'campana', 'candela', 'fossa', 'osso'] },
+                  'nonMorto', 'pallore', 'demoralizzato', 'maleficio', 'sangue', 'oscuro', 'sacro', 'campana', 'candela', 'fossa', 'osso', 'regola', 'toga', 'togaGiu', 'radici'] },
 
   // In cima alle pagine e nel borgo. Quali si vedono, e dove, lo dice valute.js
   valute: { oro: { icona: 'oro', colore: 0xffd27a }, essenza: { icona: 'essenza', colore: 0xc4b4ff }, medaglie: { icona: 'medaglia', colore: 0xffa07a }, pergamene: { icona: 'pergamena', colore: 0xeadfc0 }, lacrime: { icona: 'lacrima', colore: 0x7fe0d0 } },
@@ -713,6 +713,7 @@ const ASPETTO = {
   // Le icone degli stati, sotto ai nemici, sopra ai personaggi e nella legenda. colore: il bordo della targhetta. Quali ci sono in quel momento lo dice stati.js
   stati: {
     nemici: {
+      regola: { icona: 'regola', colore: 0xffd27a }, toga: { icona: 'toga', colore: 0x8a90a8 }, togaGiu: { icona: 'togaGiu', colore: 0x5a9a58 }, radici: { icona: 'radici', colore: 0xa4683a },
       marchiato: { icona: 'marchio', colore: 0xc0473a }, sbilanciato: { icona: 'sbilanciato', colore: 0x4a86d8 }, fuoco: { icona: 'carica', colore: 0xd9702b }, braci: { icona: 'braci', colore: 0xb85424 },
       calore: { icona: 'calore', colore: 0x9a5a2a }, incandescente: { icona: 'rovente', colore: 0xf0603c }, vetro: { icona: 'vetro', colore: 0x4f9ab8 }, cupola: { icona: 'cupola', colore: 0xc8963a },
       esposto: { icona: 'esposto', colore: 0xd05a7a }, posa: { icona: 'posa', colore: 0xd0902a }, ferita: { icona: 'ferita', colore: 0xc0404a }, maledetto: { icona: 'maledetto', colore: 0x8a5fc0 },

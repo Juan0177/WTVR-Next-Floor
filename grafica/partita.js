@@ -699,6 +699,7 @@ class Partita {
     this.previsioni = fase === 'azione' || fase === 'avanza' ? R.previsioni(this.stato) : {};
     this.inPericolo = new Set(R.inPericolo(this.previsioni));
     for (const e of this.stato.eroi) { this.vista.get(e.id).trafitto = this.trafitto(e.id); this.attore(e.id)?.gelido(!!e.nonMorto); }
+    for (const n of this.stato.nemici) this.vista.get(n.id).regola = R.regolaAttiva(this.stato, n);
     this.scaldano();
     if (!muto) this.pannello.disegna();
   }
@@ -716,7 +717,9 @@ class Partita {
     this.mancano = 0;                         // quanti bersagli di una ulti devono ancora vedere il loro danno: fino ad allora si corre, e il fondale resta
     for (const ev of eventi) {
       if (this.mancano > 0) this.stanza.regia.resta(ASPETTO.regia.dopo);
+      if (ev.cambi) this.segnaErrore(ev, this.vista.get(ev.id));
       if (ev.cambi) Object.assign(this.vista.get(ev.id), ev.cambi);
+      if (this.vista.get(ev.id)?.regola) this.vista.get(ev.id).regola = R.regolaAttiva(this.stato, this.vista.get(ev.id));
       Effetti.evento(ev, { colpo: this.colpo, lato: this.vista.get(ev.id)?.lato });
       const scena = this['ev_' + ev.tipo];    // un evento sconosciuto non ferma il gioco: lo stato si riallinea dopo
       if (scena) await scena.call(this, ev);
@@ -726,6 +729,32 @@ class Partita {
     return giro !== this.giro;
   }
   attore(id) { return this.stanza.attori.get(id); }
+  // Un errore in più contro la regola di un boss, o una radice: si vede su di lui, prima di ciò che costa
+  segnaErrore({ id, cambi }, u) {
+    const quanti = cambi.radici ?? cambi.errori, prima = (cambi.radici === undefined ? u?.errori : u?.radici) || 0;
+    if (!u?.regola || !(quanti > prima) || quanti > u.regola.tetto) return;
+    Effetti.fai('fallita');
+    this.pannello.numero(this.attore(id), this.t(cambi.radici === undefined ? 'grafica.regole.errore' : 'grafica.regole.radice', { errori: quanti, tetto: u.regola.tetto }), ASPETTO.colori.male, false, -24);
+  }
+  // Chi ha la regola da leggere nella targa: chi è indicato, se ne ha una, altrimenti il primo. targa: solo quelle che non ne hanno già una loro
+  regolaDi(targa) {
+    const chi = [...this.vista.values()].filter(u => u.regola && u.pv > 0 && !(targa && ['pubblico', 'leggi', 'debiti'].includes(u.regola.id)));
+    return chi.find(u => u.id === this.pannello?.puntato) || chi[0];
+  }
+  // La regola è rispettata: oro pieno addosso a lui, e ciò che gli costa arriva subito dopo
+  ev_premioRegola(ev) {
+    const b = this.attore(ev.id), { regia } = this.stanza, fredda = ['calore', 'vetro'].includes(ev.regola);
+    this.dico(() => this.t(`grafica.regole.${ev.regola}.premio`, { chi: this.nome(ev.id) }));
+    this.stanza.luci.lampo(b.x, b.petto.y, ASPETTO.luci.ulti, 'calda', 800);
+    regia.onda(b.x, b.y, 70, ASPETTO.regia.colori.oro, { dura: 520, spesso: 10 });
+    regia.bagliore(b.x, b.petto.y, 60, ASPETTO.regia.colori.oro, { dura: 420, punte: 8 });
+    if (fredda) { regia.crepe(b.x, b.y + 2, 60, { quante: 8, dura: 900, colori: [0x14111c, 0xc4e6f4] }); this.stanza.effetto('frantumi', b.x, b.petto.y); }   // il metallo e il vetro si incrinano
+    if (ev.regola === 'leggi') regia.pulviscolo(b.x, b.y, { colori: [0x2f2a4a, 0x6a708a, 0xffffff], quanti: 18, largo: 34, alto: 60, dura: 900, giu: true });   // la toga che cade
+    this.stanza.scossa(4);
+    this.pannello.numero(b, this.t('grafica.regole.premio'), ASPETTO.colori.oro, true, -30);
+    this.pannello.disegna();
+    return this.stanza.pausa(D.tempi.azione * 1.5);
+  }
   elenco(ids) { return ids.map(id => this.nome(id)).join(', '); }
 
   // Chi attacca, come e con che luce: lo decide ASPETTO
@@ -826,11 +855,13 @@ class Partita {
     if (ev.sangue) this.stanza.segni('maledizione', b);
     if (ev.ferita || ev.eco || ev.sangue) this.colpo = { luce: ev.eco ? 'fredda' : 'rossa' };
     if (ev.scotta) this.dico(() => this.t('grafica.pozzo.bruciato', { chi: this.nome(ev.id) }));
+    if (ev.premio) this.colpo = { luce: 'calda', forte: true };
+    if (ev.radici || ev.conto) { this.colpo = { luce: ev.radici ? 'verde' : 'rossa' }; this.dico(() => this.t(ev.radici ? 'grafica.regole.stringono' : 'grafica.regole.riscuote')); }
     if (ev.fuoco || ev.scotta) { this.colpo = { luce: 'rossa' }; this.stanza.effetto('fiammella', b.x, b.y - 18); }
     this.stanza.impatto(b, { ...this.colpo, forte: this.colpo.forte || ev.critico, critico: ev.critico && !this.mancano,
-      spinge: !(ev.fuoco || ev.scotta || ev.ferita || ev.sangue || ev.eco || ev.cerone) });
+      spinge: !(ev.radici || ev.conto || ev.fuoco || ev.scotta || ev.ferita || ev.sangue || ev.eco || ev.cerone) });
     if (ev.assorbito && !ev.valore) this.pannello.numero(b, this.t('ui.scudoPerso', ev), c.scudo);
-    else this.pannello.numero(b, `−${this.cifra(ev.valore)}${ev.critico ? '!' : ''}`, ev.critico ? c.oro : ev.sangue ? c.marchio : ev.vero ? c.intesa : ev.riflesso || ev.eco ? c.scudo : ev.fuoco || ev.scotta || ev.esplosione || ev.ferita || ev.cerone || ev.condanna ? c.marchio : c.testo, ev.critico || this.colpo.forte);
+    else this.pannello.numero(b, `−${this.cifra(ev.valore)}${ev.critico ? '!' : ''}`, ev.critico ? c.oro : ev.premio ? c.bene : ev.radici || ev.conto ? c.marchio : ev.sangue ? c.marchio : ev.vero ? c.intesa : ev.riflesso || ev.eco ? c.scudo : ev.fuoco || ev.scotta || ev.esplosione || ev.ferita || ev.cerone || ev.condanna ? c.marchio : c.testo, ev.critico || this.colpo.forte);
     if (ev.somma) this.pannello.totale.segna(ev.somma);
     this.pannello.disegna();
     if (this.mancano > 0) this.mancano--;

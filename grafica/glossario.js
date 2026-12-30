@@ -4,6 +4,8 @@
 const SEGNO = '\u0002', FINE_SEGNO = '\u0003', BASE_SEGNO = 0xE000, SPAZIO_FERMO = '\u00A0';
 
 const DI_CHI = ['energia', 'ulti'];          // le voci che cambiano con il personaggio di cui si legge
+// Le parole che, davanti a un boss con quella regola, spiegano la sua
+const DI_REGOLA = { favore: 'pubblico', leggi: 'leggi', debito: 'debiti', vetro: 'vetro', posa: 'posa', scudoLuce: 'luce', presi: 'presi', calore: 'calore' };
 const BUFF_DI_TUTTI = ['cambioGuardia', 'chiavePesante', 'conduttore'];   // i buff che danno energia a chiunque; tutti gli altri la danno a John e Jane
 
 const Glossario = {
@@ -83,7 +85,7 @@ const Glossario = {
   // Il favore che cambia da solo e con i colpi forti, la luce che torna dagli scudi, gli animali
   delleZone() {
     const percento = x => Math.round(x * 100), { favore } = D.generali, { azioniNemici: A, nemici: N } = D;
-    return { favoreCaduta: -favore.caduta, restaFavore: favore.ovazione.resta, percentoBordata: percento(A.bordata.pubblico), percentoVerdetto: percento(A.verdetto.pubblico), percentoLuceTorna: percento(N.apprendista.riverbero), percentoAstronoma: percento(N.astronoma.riverbero),
+    return { favoreCaduta: -favore.caduta, restaFavore: favore.ovazione.resta, percentoBordata: percento(A.bordata.pubblico), percentoVerdetto: percento(A.verdetto.pubblico), percentoLuceTorna: percento(N.apprendista.riverbero), percentoAstronoma: percento(N.astronoma.regola.errore.da), massimoAstronoma: percento(N.astronoma.regola.errore.tetto), percentoRegina: percento(N.regina.regola.errore.da), massimoRegina: percento(N.regina.regola.errore.tetto), percentoCustode: percento(N.custode.regola.danno),
              curaVeglia: D.skill.veglia.strati, percentoCarezza: percento(A.carezza.perfora), percentoBruca: percento(A.bruca.curaSe), puntiGazza: A.luccichio.regala };
   },
   // Tutti i numeri che una spiegazione può nominare
@@ -120,13 +122,33 @@ const Glossario = {
     if (id === 'ulti') frasi.unshift(p.t('grafica.glossario.ulti.' + (due ? 'coppia' : 'sua'), { ...nomi, quando: p.t('grafica.promessa.' + (k.suoTurno ? 'quando' : 'sempre'), { chi: guida }) }));
     return frasi.join(' ');
   },
+  // La regola di un boss o del suo guardiano. u: chi ce l'ha, in vista: in "regola" c'è a che punto è (R.regolaAttiva). di: quali parti del testo valgono per lui
+  // primo: quanto costa il primo errore, passo: quanto in più ogni altro
+  valoriRegola(u) {
+    const { regola: r } = u, { regola: k, riduzioneConEvocati } = D.nemici[u.tipo], cento = x => Math.round((x || 0) * 100), { condanna } = D.generali.leggi, passo = r.premio.passo ?? 0;
+    return { ...r, primo: cento(k.pena?.parte ?? k.errore?.da ?? k.linfa), primoTutti: cento(k.pena?.tutti), passo: cento(k.errore?.passo), adesso: cento(k.pena?.parte) * r.errori, premio: r.premio.parte, cura: r.premio.cura, passoPremio: passo, massimoPremio: r.premio.massimo,
+             moltEsposto: D.generali.corazza.esposto, coperto: cento(riduzioneConEvocati), scorza: cento(k.scorza), passaPoco: cento(k.passa?.[0]), passaTanto: cento(k.passa?.at(-1)), toga: cento(k.toga), reato: cento(D.azioniNemici.sentenza.parteReato), condanna: cento(condanna.vita), energiaCondanna: condanna.energia, perDebito: cento(k.danno), ognuno: cento(k.interessi), calma: cento(k.calma), percentoVetro: cento(D.generali.corazza.subiti) };
+  },
+  regola(u, p, quale, altro) { return p.t(`grafica.regole.${u.regola.id}.${quale}`, { ...this.valoriRegola(u), ...altro }); },
+  // Tutta la regola, e a che punto è: per la targa in alto e per la parola che la riguarda
+  dellaRegola(u, p) {
+    const { regola: r } = u, { regola: k } = D.nemici[u.tipo], in2 = r.premio.esposto > 0;
+    const parti = { esposto: in2, scorza: k.scorza, passa: k.passa, cura: r.premio.cura > 0, apre: k.apre, comanda: r.comanda }, T = TESTI[p.lingua].grafica.regole[r.id];
+    return { nome: p.t('grafica.regole.titolo', { chi: p.nome(u.id), nome: T.nome }), testo: ['testo', ...Object.keys(parti).filter(x => parti[x] && T[x])].map(x => this.regola(u, p, x)).join(' ') + '\n' + this.puntoRegola(u, p) };
+  },
+  puntoRegola(u, p) { return p.t('grafica.regole.punto', { ...u.regola, conto: this.regola(u, p, 'conto'), costo: this.regola(u, p, 'costo') }); },
+  // Chi ha in scena la regola di cui parla quella parola: davanti a lui valgono i suoi numeri
+  chiHaRegola(p, parola) { return [...(p.vista?.values() || [])].find(u => u.regola && (parola === 'regola' || DI_REGOLA[parola] === u.regola.id)); },
   minuscola(frase) { return frase[0].toLowerCase() + frase.slice(1).replace(/\.$/, ''); },
   // { nome, testo } di una parola
   spiega(voce, p) {
     const [id, chiLegge] = voce.split('@'), [gruppo, mossa] = id.split('.'), T = TESTI[p.lingua];
     if (chiLegge) return { nome: T.grafica.glossario[id].nome, testo: this.diChi(chiLegge).map(u => this.comeSiCarica(id, u, p)).join('\n') + (id === 'energia' ? ' ' + p.t('grafica.glossario.energia.resta') : '') };
     if (!mossa) {
+      const chi = this.chiHaRegola(p, id), sua = chi && this.dellaRegola((id === 'regola' && p.regolaDi?.(true)) || chi, p);
+      if (sua && id !== 'leggi') return sua;
       const adesso = id === 'leggi' && p.leggi ? [['leggeAdesso', p.leggi.attive], ['leggeDopo', p.leggi.prossime]].map(([k, l]) => `${p.t('ui.' + k)}: ${l.map(x => `${p.t(`leggi.${x}.nome`)} (${this.minuscola(p.t(`leggi.${x}.testo`))})`).join(', ') || p.t('ui.nessunaLegge')}\n`).join('') : '';   // davanti alla targa, prima quelle in vigore
+      if (sua) return { nome: sua.nome, testo: adesso + sua.testo };
       return { nome: T.grafica.glossario[id].nome, testo: adesso + ['testo', ...(T.grafica.glossario[id].conPrefica && p.progressi.reclute.includes('prefica') ? ['conPrefica'] : []), ...(T.grafica.glossario[id].conCasa && R.regioneAperta(p.progressi, 'casa') ? ['conCasa'] : [])].map(k => p.t(`grafica.glossario.${id}.${k}`, this.valori(p))).join(' ') };   // conPrefica: quello che si legge solo da quando lei c'è. conCasa: da quando si può entrare in Casa
     }
     const chi = D.ulti[mossa]?.di ?? Object.keys(D.personaggi).find(e => D.personaggi[e].skill.includes(mossa) || D.personaggi[e].passiva === mossa);
