@@ -130,20 +130,19 @@ Object.assign(Schermate.prototype, {
 
   // La moneta nel pozzo: quale desiderio, che cosa darebbe adesso e chi ne paga il conto. Si apre durante lo scontro, che intanto resta fermo
   desiderio(f, p) {
-    const { stato } = p, C = ASPETTO.colori, m = R.monetaDi(stato), paga = R.chiPaga(stato), { debiti, pagati } = stato.schiera, qui = stato.gilda ? 'gilda' : 'storia';
+    const { stato } = p, C = ASPETTO.colori, m = R.monetaDi(stato), paga = R.chiPaga(stato), poi = R.pattiPoi(stato), { debiti, pagati } = stato.schiera, qui = stato.gilda ? 'gilda' : 'storia';
     const blocchi = Object.fromEntries(Object.keys(m.desideri).map(k => [k, R.bloccoDesiderio(stato, k)])), [primo] = Object.values(blocchi), tutti = primo && Object.values(blocchi).every(b => b === primo) && primo;
     const motivo = b => (['gia', 'debito', 'inutile'].includes(b) ? p.t('desideri.' + b) : this.nelPozzo('adesso'));
     this.finestra(() => {
       f.titolo(this.nelPozzo('titolo'));
-      const testo = this.nelPozzo(paga ? 'testo' : 'testoSubito', { squadra: paga && this.nomeSquadra(paga), percento: p.pesoDebiti(1, paga || qui) }), s = Glossario.segna(testo, p.lingua, { visti: f.visti });
+      const testo = this.nelPozzo(paga ? 'testo' : 'testoSubito', { squadra: paga && this.nomeSquadra(paga), percento: p.pesoDebiti(1, paga || qui, poi) }), s = Glossario.segna(testo, p.lingua, { visti: f.visti });
       for (const r of f.aCapo(s.testo, f.largo)) {
         const { pulita, parole } = Glossario.leggi(r, s.ids), X = f.x + Math.floor((f.largo - f.larga(pulita)) / 2);
         f.testo(X, f.y, pulita, C.testo);
         f.sottolinea(X, f.y, parole, (zona, id) => f.tocchi.push({ ...zona, parola: id, azione: () => this.spiegazione.apri(id, p) }));
         f.y += 14;
       }
-      const conRegola = R.vivi(stato.nemici).map(n => R.regolaAttiva(stato, n)).find(x => x?.id === 'debiti');
-      if (conRegola) f.paragrafo(this.nelPozzo('custode', { ognuno: Math.round(conRegola.costaMassima / conRegola.tetto), calma: conRegola.calma }), C.intesa, true);
+      if (poi.chi) f.paragrafo(this.nelPozzo('riscuote', { chi: p.t(`nemici.${poi.chi}.nome`), ognuno: Math.round(poi.interessi * 100), calma: Math.round(poi.calma * 100) }), C.intesa, true);   // chi riscuoterà questo debito
       f.y += 5;
       // I debiti di tutti: in oro chi paga questo
       const voci = Object.keys(debiti).map(k => ({ nome: this.nomeSquadra(k), quanti: debiti[k], tinta: k === paga ? C.oro : C.tenue })), larga = v => f.larga(v.nome) + 5 + m.massimo * 6, somma = voci.reduce((t, v) => t + larga(v) + 16, -16), insieme = somma <= f.largo;

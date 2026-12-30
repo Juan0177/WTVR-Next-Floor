@@ -325,7 +325,7 @@ test('Giudice: ogni reato fa più male, fino a tre; assolti c\'è il premio, la 
 
 // --- Avvocato: la regola del Giudice in piccolo, senza la toga ---
 // Il guardiano di quella zona, appena entrati, con la squadra al completo
-function alGuardiano(tipo, zona, opzioni) {
+function davantiA(tipo, zona, opzioni) {
   const s = R.iniziaRun(progressi(zona), opzioni?.seme || 1, false, zona);
   Object.assign(s, { piano: 4, fase: 'riposo', strade: [], buff: [], conto: undefined });
   while (s.fase === 'riposo') R.riposa(s, 'cura');
@@ -343,7 +343,7 @@ function finoA(s, n, tipo, ognuno = () => {}) {
   assert.fail(tipo);
 }
 test('Avvocato: in un round toglie vita una condanna sola, più leggera di quella del Giudice; senza di lui valgono sempre tutte', () => {
-  const { s, n } = alGuardiano('avvocato', 'tribunale'), k = regola(n), boss = regola('giudice'), L = DATI.generali.leggi, [lui, lei] = s.eroi;
+  const { s, n } = davantiA('avvocato', 'tribunale'), k = regola(n), boss = regola('giudice'), L = DATI.generali.leggi, [lui, lei] = s.eroi;
   assert.ok(k.condanna < L.condanna.vita && k.uguali < boss.uguali && k.premio.parte < boss.premio.parte && !k.toga);
   assert.equal(R.regolaAttiva(s, n).costa, k.condanna * 100);
   const vieta = () => { Object.assign(s.leggi, { attive: ['austerita'], condannati: 0, appelli: 0 }); intero(s); for (const e of s.eroi) { e.attacco = 10; e.reati = 0; } };
@@ -361,7 +361,7 @@ test('Avvocato: in un round toglie vita una condanna sola, più leggera di quell
   for (const [e, skill] of [[lui, 'affondo'], [lei, 'frecciaGelida']]) { tocca(s, e.id); R.esegui(s, skill, n.id); assert.equal(e.pvMax - e.pv, Math.round(e.pvMax * L.condanna.vita), e.id); }
 });
 test('Avvocato: nella torre un colpo si misura sulla vita di chi lo prende, dove i nemici seguono già la squadra sul suo attacco', () => {
-  const k = regola('avvocato'), a = { tipo: 'colpo', molt: 1 }, d = DATI.nemici.avvocato, { s, n } = alGuardiano('avvocato', 'tribunale');
+  const k = regola('avvocato'), a = { tipo: 'colpo', molt: 1 }, d = DATI.nemici.avvocato, { s, n } = davantiA('avvocato', 'tribunale');
   const uno = (s, n, e) => { const nudo = { ...s, buff: [], nodi: [], tratti: [], eroi: s.eroi.map(x => ({ ...x, unione: null })) }; return R.dannoNemico(nudo, n, a, { ...e, reati: 0, cerone: 0 }, false, 0); };
   for (const e of s.eroi) assert.equal(uno(s, { ...n, attacco: 1 }, e), Math.round(e.pvMax * k.uguali), e.id);
   for (const dove of [{ adatta: { vita: 1, danno: 1 } }, { ondata: 35 }]) for (const e of s.eroi) assert.equal(uno({ ...s, ...dove }, n, e), Math.round(n.attacco * k.pieno / d.attacco), JSON.stringify(dove));
@@ -370,7 +370,7 @@ test('Avvocato: nella torre un colpo si misura sulla vita di chi lo prende, dove
   for (const e of o.s.eroi) assert.equal(uno(o.s, o.n, e), Math.round(o.n.attacco), 'nel cimitero vale la sua misura');
 });
 test('Avvocato: con l\'Arringa ogni reato fa più male, fino a tre, e il primo da solo non fa cadere', () => {
-  const { s, n } = alGuardiano('avvocato', 'tribunale'), k = regola(n), a = DATI.azioniNemici.arringa, sentenza = DATI.azioniNemici.sentenza;
+  const { s, n } = davantiA('avvocato', 'tribunale'), k = regola(n), a = DATI.azioniNemici.arringa, sentenza = DATI.azioniNemici.sentenza;
   assert.ok(a.parteReato < sentenza.parteReato);
   const misura = (reati, vita = 10) => { for (const e of s.eroi) { e.pv = vita * e.pvMax; e.reati = reati; } const { ev, previsto } = colpo(s, n, 'arringa'); return Object.fromEntries(danni(ev).filter(d => previsto.colpi.some(c => c.id === d.id)).map(d => { assert.equal(previsto.colpi.find(c => c.id === d.id).danno, d.valore, d.id); return [d.id, d.valore]; })); };
   const presi = [0, 1, 2, 3].map(q => misura(q));
@@ -379,7 +379,7 @@ test('Avvocato: con l\'Arringa ogni reato fa più male, fino a tre, e il primo d
   misura(3); assert.ok(s.eroi.every(e => e.reati === 0), 'chi l\'ha presa ha pagato');
 });
 test('Avvocato: assolti perde una parte della barra e i reati spariscono, senza finire la barra; e la toga non c\'è mai', () => {
-  const { s, n } = alGuardiano('avvocato', 'tribunale'), k = regola(n);
+  const { s, n } = davantiA('avvocato', 'tribunale'), k = regola(n);
   for (let volta = 0; volta < 2; volta++) {
     const ev = finoA(s, n, 'assoluzione', () => { n.pv = n.pvMax; for (const e of s.eroi) e.reati = 2; });
     assert.equal(premi(ev, n), 1); assert.equal(tolto(ev, n), Math.round(n.pvMax * k.premio.parte));
@@ -396,7 +396,7 @@ test('Avvocato: assolti perde una parte della barra e i reati spariscono, senza 
 });
 test('Avvocato: se il round che comincia prima del suo turno vi assolve, l\'Arringa è prevista senza reati', () => {
   for (const infranta of [false, true]) {
-    const { s, n } = alGuardiano('avvocato', 'tribunale'), G = DATI.generali;
+    const { s, n } = davantiA('avvocato', 'tribunale'), G = DATI.generali;
     for (const x of [...s.eroi, n]) x.attesa = 500;
     for (const e of s.eroi) Object.assign(e, { reati: 2, pv: 10 * e.pvMax, copertura: 0, guardia: 0, granito: 0, scudo: 0 });
     Object.assign(s.leggi, { attive: ['ozio'], serie: R.serieAssolta(s) - 1, infranta });
@@ -408,7 +408,7 @@ test('Avvocato: se il round che comincia prima del suo turno vi assolve, l\'Arri
   }
 });
 test('Avvocato: una run lasciata prima della sua regola si riapre com\'era, senza conversioni, e in ogni momento', () => {
-  const p = progressi('tribunale'), { s, n } = alGuardiano('avvocato', 'tribunale'), attacco = n.attacco;
+  const p = progressi('tribunale'), { s, n } = davantiA('avvocato', 'tribunale'), attacco = n.attacco;
   let letti = 0;
   for (let i = 0; i < 90 && R.inCorso(s) && s.piano === 5; i++) {
     intero(s);
@@ -492,6 +492,113 @@ test('Custode: i conti valgono solo al suo piano, e nel cimitero non ce ne sono'
   R.entraMeta(run);
   assert.equal(R.conDebiti(run, 0), 1);
   assert.equal(R.conDebiti(run, 1), 1 + DATI.regioni.pozzo.moneta.danno);
+});
+
+// --- Verricello e Riflesso: la regola della Custode, in piccolo ---
+const POZZO = DATI.regioni.pozzo, MONETA = POZZO.moneta, METE = ['verricello', 'riflesso'];
+// Una run nel Pozzo a quel piano, prima di entrare. debiti: [storia, gilda], lasciati prima. Nella prima metà va la storia
+function alPozzo(piano, debiti = [0, 0], p = progressi('pozzo')) {
+  const s = R.iniziaRun(p, 1, false, 'pozzo'), { mete } = POZZO.piani[piano - 1];
+  Object.assign(s, { piano, conto: undefined }); s.buff = []; s.schiera.altra.buff = [];
+  Object.assign(s.schiera, { meta: 0, gruppi: mete.map((m, i) => mete.slice(0, i).reduce((x, g) => x + g.length, 0)), debiti: { storia: debiti[0], gilda: debiti[1] } });
+  return { p, s };
+}
+const chiede = s => { Object.assign(s, { fase: 'azione', attore: s.eroi[0].id, punti: 0 }); s.schiera.lancio = -1; const ev = R.desidera(s, 'punti'); assert.ok(ev, R.bloccoDesiderio(s, 'punti')); return ev.find(e => e.tipo === 'desiderio').paga; };
+const superata = s => { for (let i = 0; i < 900 && ['avanza', 'azione', 'parata'].includes(s.fase); i++) { intero(s); for (const n of s.nemici) Object.assign(n, { attacco: 1, scudo: 0, pv: Math.min(n.pv, 1) }); if (s.fase === 'avanza') R.avanza(s); else if (s.fase === 'parata') R.risolviParata(s, 'perfetta'); else { const m = R.sceltaAutomatica(s); R.esegui(s, m.skill, m.bersaglio); } } };
+const vicini = (a, b, dove) => assert.ok(Math.abs(a / b - 1) < 1e-9, `${dove}: ${a} ${b}`);
+test('Verricello e Riflesso hanno la regola della Custode con numeri più piccoli, e lo stesso peso per debito nelle due metà', () => {
+  const boss = regola('custode');
+  for (const tipo of METE) { const k = regola(tipo); assert.equal(k.id, boss.id); for (const x of ['danno', 'interessi', 'calma']) assert.ok(k[x] > 0 && k[x] < boss[x], `${tipo} ${x}`); }
+  assert.equal(regola('verricello').danno, regola('riflesso').danno);
+  assert.ok(regola('riflesso').danno > MONETA.danno, 'un debito pesa più che contro i nemici normali');
+});
+test('Verricello e Riflesso: senza debiti colpiscono più piano, con i debiti più forte, e a ogni loro turno tolgono vita senza far cadere', () => {
+  for (const [meta, tipo] of METE.entries()) for (let q = 0; q <= MONETA.massimo; q++) {
+    const { s } = alPozzo(5, meta ? [0, q] : [q, 0]), k = regola(tipo);
+    if (meta) { R.entraMeta(s); superata(s); }
+    const scheda = R.mete(s)[meta].nemici[0].attacco;
+    R.entraMeta(s);
+    const [n] = s.nemici, forza = q ? 1 + k.danno * q : 1 - k.calma, punto = R.regolaAttiva(s, n);
+    assert.equal(n.tipo, tipo);
+    vicini(n.attacco, DATI.nemici[tipo].attacco * forza, `${tipo} ${q}`);
+    assert.equal(scheda, Math.round(n.attacco), 'si vede prima di entrare');
+    assert.deepEqual([punto.id, punto.errori, punto.tetto, punto.dopo], ['debiti', q, MONETA.massimo, true]);
+    assert.ok(Math.abs(punto.danno - 100 * (forza - 1)) < 0.06 && Math.abs(punto.interessi - 100 * k.interessi * q) < 0.06);
+    for (const e of s.eroi) e.pv = 20 * e.pvMax;
+    const { previsto, ev } = colpo(s, n, 'mazzata'), conto = ev.filter(e => e.tipo === 'danno' && e.conto);
+    assert.equal(conto.length, q ? s.eroi.length : 0, `${tipo} ${q}`);
+    for (const d of conto) assert.equal(d.valore, Math.round(s.eroi.find(e => e.id === d.id).pvMax * k.interessi * q));
+    if (q) assert.deepEqual(previsto.interessi.colpi.map(c => c.danno), previsto.interessi.colpi.map(c => conto.find(d => d.id === c.id).valore));
+    n.attacco = 0; for (const e of s.eroi) Object.assign(e, { pv: 1, scudo: 0 });
+    colpo(s, n, 'mazzata');
+    assert.ok(s.eroi.every(e => e.pv >= 1), 'il conto non fa cadere nessuno');
+  }
+});
+test('Verricello e Riflesso, chi paga: la prima metà lascia i debiti alla seconda, la seconda al piano 6, dove valgono i conti di sempre', () => {
+  const { s } = alPozzo(5, [2, 0]);
+  R.entraMeta(s);
+  assert.equal(s.schiera.pagati, 2, 'i debiti lasciati al piano 4');
+  const [verricello] = s.nemici, { attacco } = verricello;
+  assert.equal(chiede(s), 'gilda');
+  assert.equal(verricello.attacco, attacco, 'chi chiede non paga');
+  assert.equal(R.pattiPoi(s).chi, 'riflesso');
+  superata(s); R.entraMeta(s);
+  assert.equal(s.schiera.pagati, 1);
+  assert.equal(R.regolaAttiva(s, s.nemici[0]).errori, 1);
+  assert.equal(chiede(s), 'storia');
+  assert.deepEqual([R.pattiPoi(s).chi, R.pattiPoi(s).danno], [undefined, MONETA.danno]);
+  superata(s);
+  while (s.fase === 'buff') R.scegliBuff(s, s.offerta[0]);
+  assert.equal(s.piano, 6);
+  s.buff = []; s.schiera.altra.buff = [];
+  const meta = R.mete(s).find(m => m.debiti);
+  assert.deepEqual([meta.squadra, meta.debiti], ['storia', 1]);
+  assert.equal(R.conDebiti(s, 1), 1 + MONETA.danno); assert.equal(R.conDebiti(s, 0), 1);
+});
+test('nel Pozzo i piani normali hanno i conti di sempre, e un desiderio dice quanto peserà dove si paga', () => {
+  for (const piano of [1, 2, 3, 4, 6, 7, 8]) for (const q of [0, 2]) {
+    const { s } = alPozzo(piano, [q, 0]);
+    R.entraMeta(s);
+    for (const n of s.nemici) { assert.equal(R.regolaAttiva(s, n), null); vicini(n.attacco, DATI.nemici[n.tipo].attacco * R.gruppo(s, n.tipo).danno * (1 + MONETA.danno * q), `${piano} ${n.tipo}`); }
+    assert.ok(!Object.values(R.previsioni(s)).some(i => i.interessi));
+    superata(s); assert.ok(R.entraMeta(s));
+    assert.equal(R.pattiPoi(s).chi, { 4: 'verricello', 8: 'custode' }[piano], `piano ${piano}`);
+  }
+});
+test('Auto contro i guardiani del Pozzo chiede la cura solo quando la squadra è messa peggio che ai piani normali', () => {
+  const quando = piano => { const { s } = alPozzo(piano); R.entraMeta(s); Object.assign(s, { fase: 'azione', attore: 'lui' }); return parte => { for (const e of s.eroi) e.pv = Math.round(e.pvMax * parte); return R.desiderioAutomatico(s); }; };
+  const { auto } = regola('verricello'), normale = quando(4), guardiano = quando(5);
+  assert.ok(auto < MONETA.auto && auto === regola('riflesso').auto);
+  assert.deepEqual([normale(MONETA.auto - 0.05), guardiano(MONETA.auto - 0.05), guardiano(auto - 0.05)], ['cura', null, 'cura']);
+});
+test('Verricello e Riflesso richiamati dalla Custode non riscuotono: contano solo i conti di lei', () => {
+  const k = regola('custode');
+  for (const [meta, azione, tipo] of [[2, 'richiamaRiflesso', 'riflesso'], [3, 'richiamaVerricello', 'verricello']]) for (const q of [0, 2]) {
+    const { s } = alPozzo(10);
+    s.schiera.meta = meta; s.schiera.debiti[meta % 2 ? 'gilda' : 'storia'] = q;
+    R.entraMeta(s);
+    const custode = s.nemici.find(n => n.tipo === 'custode');
+    colpo(s, custode, azione);
+    const n = s.nemici.find(x => x.tipo === tipo);
+    assert.ok(n?.evocato, azione);
+    assert.equal(R.regolaAttiva(s, n), null); assert.equal(R.regolaAttiva(s, custode).errori, q);
+    vicini(n.attacco, DATI.nemici[tipo].attacco * R.gruppo(s, tipo).danno * DATI.azioniNemici[azione].danno * (q ? 1 + k.danno * q : 1 - k.calma), `${azione} ${q}`);
+    const { previsto, ev } = colpo(s, n, 'mazzata');
+    assert.ok(!previsto.interessi && !ev.some(e => e.conto));
+  }
+});
+test('fuori dal Pozzo Verricello e Riflesso non hanno monete né regola: cimitero, Stampede e Sotterranei', () => {
+  const senza = (s, dove) => { for (const n of s.nemici) if (METE.includes(n.tipo)) { assert.equal(R.regolaAttiva(s, n), null, dove); intero(s); assert.ok(!colpo(s, n, 'mazzata').ev.some(e => e.conto), dove); } };
+  for (const tipo of METE) for (const volte of [1, 3]) { const { s, n } = (() => { const x = R.iniziaOmbra(progressi('pozzo', true), 1, tipo, null, volte); return { s: x, n: x.nemici[0] }; })(); assert.equal(n.tipo, tipo); senza(s, `ombra di ${tipo} x${volte}`); }
+  const p = progressi('pozzo', true), visti = new Set();
+  for (let seme = 1; seme <= 4; seme++) {
+    const s = R.iniziaOndate(p, seme, 'pozzo');
+    s.nemici[0].tipo = METE[seme % 2]; senza(s, 'Sotterranei'); visti.add(s.nemici[0].tipo);
+  }
+  const altri = require('./simula-stampede').progressi(R, 'casa'), s = R.iniziaStampede(altri, 1, [['lui', 'lei', 'chierica', 'marina', 'tullio', 'vera'], ['pietra', 'fuochista', 'gladiatrice', 'selva', 'nerina', 'juan']]);
+  R.entraOndata(s); if (s.fase === 'buff') R.scegliBuff(s, s.offerta[0]);
+  for (const tipo of METE) { s.nemici[0].tipo = tipo; senza(s, 'Stampede'); }
+  assert.equal(visti.size, 2);
 });
 
 // --- Padrona ---
@@ -621,4 +728,22 @@ test('nel cimitero, anche affrontate tre volte insieme, le ombre dei boss tengon
     controlla(s, 160, visti, `${tipo} x${volte}`);
   }
   assert.ok(Object.keys(visti).length >= 5, JSON.stringify(visti));
+});
+test('una run della versione 51 contro gli ultimi guardiani passa ai conti nuovi: l\'attacco nel Pozzo, la vita dell\'Orologiaio', () => {
+  const riapre = (p, s) => { const testo = JSON.parse(R.scriviSalvataggio(p, {}, s)); testo.versione = 51; const letto = R.leggiSalvataggio(JSON.stringify(testo)); assert.ok(letto?.run && letto.convertito); return letto.run; };
+  for (const [piano, debiti, molt] of [[3, 2, 1], [5, 0, 1 - regola('verricello').calma], [5, 3, (1 + 3 * regola('verricello').danno) / (1 + 3 * MONETA.danno)]]) {
+    const { p, s } = alPozzo(piano, [debiti, 0]); R.entraMeta(s);
+    const { attacco, pv } = s.nemici[0];
+    assert.equal(s.schiera.pagati, debiti);
+    const [n] = riapre(p, s).nemici;
+    assert.ok(Math.abs(n.attacco / attacco - molt) < 1e-9, `piano ${piano}, ${debiti} debiti: ${n.attacco / attacco}`);
+    assert.equal(n.pv, pv);
+  }
+  const { p, s, n } = orologiaio(), k = DATI.nemici.orologiaio.conScudo;
+  Object.assign(n, { pv: n.pvMax / 2 | 0 });
+  const [m] = riapre(p, s).nemici;
+  assert.deepEqual([m.pv, m.pvMax], [Math.round(n.pv * k), Math.round(n.pvMax * k)]);
+  // Un'ombra non ha né moneta né strade, e si riapre lo stesso
+  const q = progressi('fucina', true), o = R.iniziaOmbra(q, 1, 'colosso');
+  assert.equal(riapre(q, o).nemici[0].attacco, o.nemici[0].attacco);
 });
