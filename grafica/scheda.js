@@ -39,12 +39,14 @@ Object.assign(Schermate.prototype, {
   // Più basse delle tab dei personaggi e senza riquadro: quella aperta ha una riga d'oro sotto. Da tastiera hanno un numero ognuna
   disegnaParti(quali, { x, y, l, a }) {
     const c = this.cornice, C = ASPETTO.colori, { massima, icone } = ASPETTO.scheda.parti, tra = 4, largo = Math.min(massima, Math.floor((l - tra * (quali.length - 1)) / quali.length)), qui = quali.indexOf(this.parte);
+    // Se il nome più lungo non sta nella sua parte, ognuna è larga quanto il suo, più lo stesso margine
+    const nomi = quali.map(k => c.larga(this.s('parti.' + k))), stretto = Math.max(...nomi) + 16 > largo, margine = Math.floor((l - tra * (quali.length - 1) - nomi.reduce((t, n) => t + n, 0)) / quali.length), larghe = nomi.map(n => (stretto ? n + margine : largo)), inizi = larghe.map((_, i) => x + larghe.slice(0, i).reduce((t, n) => t + n + tra, 0));
     const conIcona = quali.every(k => c.larga(this.s('parti.' + k)) + 18 + 16 <= largo), apri = k => { this.parte = k; this.slotAperto = null; this.scorre = this.velocita = 0; this.rifai(); };
     this.apriParte = i => quali[i] && i !== qui && Effetti.tocco(() => apri(quali[i]));
     this.passaParte = passo => this.apriParte(qui + passo);
     c.fondo.fillStyle(C.bordo); c.fondo.fillRect(x, y + a - 1, l, 1);
     quali.forEach((k, i) => {
-      const X = x + i * (largo + tra), aperta = i === qui, nome = this.s('parti.' + k), da = X + Math.floor((largo - c.larga(nome) - (conIcona ? 18 : 0)) / 2);
+      const X = inizi[i], largo = larghe[i], aperta = i === qui, nome = this.s('parti.' + k), da = X + Math.floor((largo - c.larga(nome) - (conIcona ? 18 : 0)) / 2);
       c.fondo.fillStyle(aperta ? C.scelta : C.spento); c.fondo.fillRect(X, y, largo, a - 1);
       if (aperta) { c.fondo.fillStyle(C.bordoVivo); c.fondo.fillRect(X, y + a - 3, largo, 3); }
       if (conIcona) c.icona(da, y + Math.floor((a - 13) / 2) - 1, icone[k]).setAlpha(aperta ? 1 : 0.6);
