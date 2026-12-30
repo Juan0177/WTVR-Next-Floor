@@ -675,9 +675,9 @@ const ASPETTO = {
   },
 
   // I quadri dei finali (finale.js), tutti grandi uguali. fuoco: il punto da tenere al centro dello schermo; quieto: da che altezza in giù, contando dal fuoco, non succede niente e si può scrivere
-  // pagoIo: lui, è rimasto su John e a tavola c'è Jane; lei, il contrario; vuoto, la sedia senza nessuno
+  // pagoIo: lui, è rimasto su John e a tavola c'è Jane; lei, il contrario
   finali: { largo: 1480, alto: 858, fuoco: [740, 500], quieto: 84,
-    pagoIo: { vuoto: 'segnaposto/finale-pagoIo.png', lui: 'segnaposto/finale-pagoIo-lui.png', lei: 'segnaposto/finale-pagoIo-lei.png' }, tetto: 'segnaposto/finale-tetto.png', meta: 'segnaposto/finale-meta.png' },
+    pagoIo: { lui: 'segnaposto/finale-pagoIo-lui.png', lei: 'segnaposto/finale-pagoIo-lei.png' }, tetto: 'segnaposto/finale-tetto.png', meta: 'segnaposto/finale-meta.png' },
 
   // Contro le ombre del cimitero, in qualunque stanza: notte, luce fredda, e il colore che prendono i nemici
   ambienteOmbre: { buio: '#3c4680', giorno: false, luci: [], torcia: 'spettrale', evoca: 'spettrale', grani: [0x86a8f4, 0xd4e4ff], nemici: 0x9db8ff },
