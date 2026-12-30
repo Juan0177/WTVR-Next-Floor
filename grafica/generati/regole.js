@@ -8216,6 +8216,24 @@ function creaRegole(DATI) {
     p.livelliSkill[id] = l.livello;
     return true;
   }
+  // Più livelli insieme. Dicono fin dove si arriva con quello che si ha: { livello, quanti, costo }, o null se non se ne può prendere nemmeno uno.
+  // Non c'è una seconda regola: si compra un livello alla volta su una copia finché si può, e si somma quanto costa
+  function finDove(p, prossimo, sale) {
+    const q = { ...p, gear: { ...p.gear }, materiali: { ...p.materiali }, livelli: { ...p.livelli }, livelliSkill: { ...p.livelliSkill } }, costo = {};
+    let quanti = 0, livello = 0;
+    for (let l = prossimo(q); sale(q); l = prossimo(q)) {
+      quanti++;
+      livello = l.livello;
+      for (const [k, n] of Object.entries(l.costo)) costo[k] = (costo[k] || 0) + n;
+    }
+    return quanti ? { livello, quanti, costo } : null;
+  }
+  const finoEroe = (p, eroe) => finDove(p, q => prossimoLivelloEroe(q, eroe), q => alzaEroe(q, eroe));
+  const finoSkill = (p, eroe, id) => finDove(p, q => prossimoLivelloSkill(q, eroe, id), q => alzaSkill(q, eroe, id));
+  const finoGear = (p, id) => finDove(p, q => { const l = prossimoLivello(q, id); return l && { livello: livelloInVendita(q, id), costo: { oro: l.prezzo } }; }, q => compra(q, id));
+  // E questi li comprano davvero. Restituiscono quanti ne sono saliti
+  const finchePuo = sale => { let quanti = 0; while (sale()) quanti++; return quanti; };
+  const alzaEroeMax = (p, eroe) => finchePuo(() => alzaEroe(p, eroe)), alzaSkillMax = (p, eroe, id) => finchePuo(() => alzaSkill(p, eroe, id)), compraMax = (p, id) => finchePuo(() => compra(p, id));
   const CRESCONO = ['vita', 'attacco', 'curaLuce', 'curaPiu', 'scudoMassimo'];
   const alLivello = (basi, livello) => ({ ...basi, ...Object.fromEntries(CRESCONO.map(k => [k, Math.round(basi[k] * forza(livello))])) });
   const statistiche = (p, eroe, livello = livelloEroe(p, eroe)) => alLivello(statisticheBase(p, eroe), livello);
@@ -8995,7 +9013,7 @@ function creaRegole(DATI) {
   const conScotta = f => (s, ...altro) => { const ev = f(s, ...altro); return ev && scottaLink(s, ev); };
   return { effettiUlti, serveAdesso, comeUlti: conNodi, mosseEroe, conBravura, saraCritico, contoCritico, probCritico, scegliLato, conLato, previsioniLato, mosseDi, cresce, piuLato, scordato, daDimenticare, dimentica, prestati, perCorredo, corredoDi, scegliCorredo, allaPari, daRiportare, riporta, riportabili, daDifendere,
            ferisci: infliggi, dannoNemico, rinasceAncora, spinta, infrante, vietata, leggiProssime, condannaPrevista, valoriLeggi, serieAssolta, clausoleAperte, clausoleRun, cambiaClausola, valoriClausola, oroClausole,
-           versoLivello, MATERIALI, numeroProva, provaAperta, livelloEroe, livelloSkill, massimoEroi, massimoSkill, prossimoLivelloEroe, prossimoLivelloSkill, alzaEroe, alzaSkill, materialiPiano, piuSkill, piuMosse,
+           versoLivello, MATERIALI, numeroProva, provaAperta, livelloEroe, livelloSkill, massimoEroi, massimoSkill, prossimoLivelloEroe, prossimoLivelloSkill, alzaEroe, alzaSkill, finoEroe, finoSkill, finoGear, alzaEroeMax, alzaSkillMax, compraMax, materialiPiano, piuSkill, piuMosse,
            inNegozio, bloccoSovratempra, sovratempra, valoriSovratempra, bloccoVotiva, votiva, valoriVotiva, bloccoInRosso, inRosso, valoriInRosso, temprePersonali, ricarica, ricaricaCoppia,
            resiste, resisteFuoco, resisteRitardo, ritardabile, ladro, effettiAperti, effettoDi, scegliEffetto, camerinoAperto, cambiaEffetto, valoriEffetto, dannoCerone, toglieCura, dannoContro, controPrevisto, sinergieDi, valoriSinergia, combinazioni, valoriCombinazione, nuoviProgressi, squadra, squadraPiena, postiCompagni, postoLibero, compagniRipartenza, disponibile, reclutaInArrivo, accogli, scegliRecluta, lasciaRecluta, runDiProva, compagno, coppia, previsioni, inPericolo, costoDi, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, portaGear, lastreMassime, scudoMassimo, barreDi, esitoColpo, dannoIntero, passaSotto, livelloMassimo, livelloInVendita, prossimoLivello, forgiaAperta, criticoDi, prossimaTempra, tempra, compra, equipaggia, rami, ramo, nodiVisibili, nodoPrecedente, nodoAperto, sbloccabile, sblocca, sbloccabili, sbloccaRamo, costoNodi, valoreNodi, rimborsa, haTratto, stregaAperta, trattiDi, prezzoTratto, prossimoTratto, bloccoTratto, svegliaTratto, valoreTratti, rimborsaTratti, fonte, lacrimePer, lacrimeOmbra, donoStrega, valoriTratto, daMaledire, costoVita,
            rivali, guadagno, indole, STAMPEDE, stampedeArrivata, stampedeAperta, perStampede, squadreValide, squadreProposte, iniziaStampede, ondataStampede, ondateStampede, scambiaOndata, entraOndata, lasciaStampede, premioStampede, daMiniboss, pianoMiniboss, buffMiniboss, capiStampede, nemiciOndata: s => coppiaDi(s),

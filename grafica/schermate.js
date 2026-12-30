@@ -44,10 +44,11 @@ class Foglio extends Mattoni {
   // Un riquadro da toccare. righe: testi o { testo, colore }. stato: la riga in fondo, di solito il prezzo
   // mosse: nelle righe si possono toccare anche i nomi delle mosse, per rileggere che cosa fanno
   // teste: i nemici da mostrare in fila sul fondo. squadra: gli eroi, in fila sotto al titolo. conto: ciò che si legge a destra del titolo
+  // piede: { testo, costo, azione }, un pulsante suo in fondo alla carta, per esempio per più livelli insieme
   // Una riga può avere anche la sua icona. piana: senza parole da spiegare. quadro: { disegna(x, y), bordo }, a sinistra di tutto un disegno grande come nel negozio
   carta(voce) {
-    const { conto = '', teste = [], squadra = [], colore, icona, azione, spenta, fatta, scelta, quadro } = voce, C = ASPETTO.colori, { x, y, largo: l } = this, { partita } = this.scena;
-    const { elenco, coda, n, fila, a, rientro } = this.misura(voce), X = x + 8 + rientro;
+    const { conto = '', teste = [], squadra = [], colore, icona, azione, spenta, fatta, scelta, quadro, piede } = voce, C = ASPETTO.colori, { x, y, largo: l } = this, { partita } = this.scena;
+    const { elenco, coda, n, fila, a, rientro, sotto } = this.misura(voce), X = x + 8 + rientro;
     this.scheda(x, y, l, a, scelta ? C.scelta : fatta ? C.fatta : spenta ? C.spento : C.scheda, scelta ? C.bordoVivo : fatta ? C.bene : spenta ? C.bordo : 0x8a93bd, this.fondo, scelta ? 2 : 1);
     if (quadro) { const [vl, va] = ASPETTO.negozio.vetrina; this.scheda(x + 7, y + 7, vl + 2, va + 2, C.fondo, quadro.bordo); quadro.disegna(x + 8, y + 8); }
     if (icona) this.icona(X - 1, y + 6, icona);
@@ -59,13 +60,14 @@ class Foglio extends Mattoni {
       this.testo(X + ((i < n ? icona : segno) ? 18 : 0), Y, t, c);
       this.sottolinea(X, Y, parole, (zona, id) => this.tocchi.push({ ...zona, parola: id, azione: () => this.scena.spiegazione.apri(id, partita) }));
     });
-    coda.forEach((t, i) => this.testo(X, y + a - 6 - (coda.length - i) * 14, t, colore ?? (fatta ? C.bene : spenta ? C.male : C.oro)));
+    coda.forEach((t, i) => this.testo(X, y + a - sotto - 6 - (coda.length - i) * 14, t, colore ?? (fatta ? C.bene : spenta ? C.male : C.oro)));
     teste.forEach((tipo, i) => this.ritratto(X + i * 24, y + a - 28, { tipo, lato: 'nemici' }));
-    if (azione) this.tocchi.push({ x, y, l, a, azione, ferma: !!(spenta || fatta) });   // ferma: ci passa solo il cursore del controller, per leggerla
+    if (azione) this.tocchi.push({ x, y, l, a: a - sotto, azione, ferma: !!(spenta || fatta) });   // ferma: ci passa solo il cursore del controller, per leggerla. Il piede resta fuori: sono due cose diverse da scegliere
+    if (piede) this.bottoneLivelli(x + 6, y + a - 6 - ASPETTO.livelli.piede, l - 12, ASPETTO.livelli.piede, piede.testo, piede.costo, piede.azione, { inFila: true });
     this.y += a + 6;
   }
   // Le righe di una carta larga quanto la colonna, e quanto è alta. rientro: lo spazio per il quadro
-  misura({ titolo, conto = '', righe = [], teste = [], squadra = [], stato, icona, spenta, quadro, minimo = 0, mosse = false, chi = null }) {   // chi: di chi parla, per spiegare energia e ulti
+  misura({ titolo, conto = '', righe = [], teste = [], squadra = [], stato, icona, spenta, quadro, piede, minimo = 0, mosse = false, chi = null }) {   // chi: di chi parla, per spiegare energia e ulti
     const C = ASPETTO.colori, [vl, va] = ASPETTO.negozio.vetrina, rientro = quadro ? vl + 8 : 0, dentro = this.largo - 16 - rientro;
     const elenco = this.aCapo(titolo, dentro - (icona ? 18 : 0) - (conto ? this.larga(conto) + 8 : 0)).map(t => [t, spenta ? C.tenue : C.testo]);
     const n = elenco.length, fila = squadra.length ? 32 : righe[0]?.icona ? 4 : 0;   // lo spazio tra il titolo e il resto
@@ -74,8 +76,8 @@ class Foglio extends Mattoni {
       const { testo, ids } = Glossario.segna(r.testo ?? r, this.scena.partita.lingua, { mosse, tranne: titolo, visti: this.visti, chi });
       for (const t of this.aCapo(testo, dentro)) { const { pulita, parole } = Glossario.leggi(t, ids); elenco.push([pulita, r.colore ?? C.tenue, parole]); }
     }
-    const coda = stato ? this.aCapo(stato, dentro) : [], a = Math.max(minimo, quadro ? va + 16 : 0, (elenco.length + coda.length) * 14 + 14 + (coda.length ? 4 : 0) + (teste.length ? 24 : 0) + fila);
-    return { elenco, coda, n, fila, a, rientro };
+    const coda = stato ? this.aCapo(stato, dentro) : [], sotto = piede ? ASPETTO.livelli.piede + 8 : 0, a = Math.max(minimo, quadro ? va + 16 : 0, sotto + (elenco.length + coda.length) * 14 + 14 + (coda.length ? 4 : 0) + (teste.length ? 24 : 0) + fila);
+    return { elenco, coda, n, fila, a, rientro, sotto };
   }
   // Gli eroi uno accanto all'altro, con un posto vuoto per ognuno che manca
   ritratti(x, y, squadra, posti = squadra.length, ombra = () => false) {   // ombra: di chi si vede solo la sagoma
@@ -97,6 +99,17 @@ class Foglio extends Mattoni {
     if (testo) this.testo(X + (icona ? 18 : 0), y + Math.floor(a / 2) - 5, testo, spento ? C.tenue : C.testo);
     this.tocchi.push({ x, y, l, a, azione, bottone: true, vivo, tasto, ferma: !!spento });
   }
+  // Un pulsante che alza dei livelli: che cosa fa, e sotto quanto costa con la sua icona. costo: { valuta: numero }. in fila: tutto su una riga, dove il pulsante è largo e basso
+  bottoneLivelli(x, y, l, a, testo, costo, azione, come = {}) {
+    const C = ASPETTO.colori, [[valuta, numero]] = Object.entries(costo), quanto = this.scena.partita.cifra(numero), { icona, colore } = ASPETTO.valute[valuta], { passo } = ASPETTO.livelli, detto = this.larga(testo), prezzo = passo + this.larga(quanto);
+    this.bottone(x, y, l, a, '', azione, come);
+    const inFila = come.inFila, X = x + Math.floor((l - (inFila ? detto + 10 + prezzo : detto)) / 2), PX = inFila ? X + detto + 10 : x + Math.floor((l - prezzo) / 2), Y = inFila ? y + Math.floor((a - 11) / 2) : y + a - 29, PY = inFila ? Y : Y + 15;   // in due righe le scritte stanno in basso: sul bordo di sopra c'è il nome del tasto
+    this.testo(X, Y, testo, come.spento ? C.tenue : C.testo);
+    this.icona(PX, PY - (inFila ? 2 : 1), icona).setAlpha(come.spento ? 0.45 : 1);
+    this.testo(PX + passo, PY, quanto, come.spento ? C.tenue : colore);
+  }
+  // Quanto deve essere largo in due righe, con 8 punti di margine
+  largoLivelli(testo, costo) { return Math.max(this.larga(testo), ASPETTO.livelli.passo + this.larga(this.scena.partita.cifra(Object.values(costo)[0]))) + 16; }
   // Pulsanti in fila, a capo quando non ci stanno, centrati
   fila(voci, a = 34) {
     const righe = [[]], largo = v => Math.max(76, this.larga(v.testo) + (v.icona ? 18 : 0) + 20), somma = r => r.reduce((t, v) => t + largo(v) + 6, -6);
@@ -317,7 +330,7 @@ class Schermate extends Phaser.Scene {
   // Ridisegna la schermata aperta senza perdere la posizione: dopo un acquisto, un cambio di lingua o di formato
   rifai() {
     const nelBorgo = this.luogo === 'villaggio', aperta = !!this.luogo && !nelBorgo, F = this.partita.stanza.formato;   // al villaggio si cammina: ci pensa la scena del borgo
-    this.indietro = this.cambiaTab = this.apriParte = this.passaParte = this.elencoUlti = this.prendiUlti = null;
+    this.indietro = this.cambiaTab = this.apriParte = this.passaParte = this.elencoUlti = this.prendiUlti = this.prendiMax = null;
     this.daRifare = false;
     this.spiegazione.chiudi();
     if (nelBorgo) { this.base = 'villaggio'; this.regioneScelta = null; }   // davanti alla torre si riparte dalla zona più utile

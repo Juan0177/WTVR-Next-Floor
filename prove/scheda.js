@@ -257,12 +257,15 @@ test('gear: ogni differenza tra due pezzi si legge prima di cambiare, in verde o
 test('livelli: il pulsante alza il personaggio, la carta la sua skill, e chi non può legge perché', () => {
   const S = scheda('it', 640, 360), { corpo: f, cornice: c, partita: p } = S, pr = p.progressi, { livelli, livelliSkill } = DATI.generali;
   S.ramo = 'lui'; S.rifai();
-  tocca(c, `Alza: ${livelli.costi[9]} medaglie`);
+  tocca(c, 'Alza');                           // con medaglie per più livelli sta in due righe, accanto al Max (prove/max.js)
   assert.deepEqual([pr.livelli.lui, pr.livelli.lei, p.salvati], [11, 10, 1]);
   S.apriParte(1);
   const primo = `Alza: ${livelliSkill.costi[0]} pergamene`;
   tocca(f, primo);
   assert.deepEqual(pr.livelliSkill, { fendente: 2 });
+  pr.materiali.medaglie = livelli.costi[10]; S.rifai();
+  tocca(c, `Alza: ${livelli.costi[10]} medaglie`);   // per uno solo c'è il pulsante di sempre
+  assert.equal(pr.livelli.lui, 12);
   pr.materiali = { medaglie: 0, pergamene: 0 }; S.rifai();
   assert.ok(scritto(c).includes('ne hai 0') && !scritto(f).includes('Alza:'));
   pr.livelli.lui = 3; S.rifai();

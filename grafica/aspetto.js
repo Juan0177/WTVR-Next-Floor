@@ -797,6 +797,9 @@ const ASPETTO = {
   // La squadra. dettaglio: quanto è largo di lato il riquadro fermo; carta: larghezza minima e massima di un membro, e altezza; riga: altezza quando ne sta uno solo per riga e si legge tutto di fila; insieme: di una combinazione; ulti: di una ulti nella riga di chi la porta, e quanto spazio c'è tra una e l'altra; lato: dove stanno ritratto e nome di quella riga
   squadra: { dettaglio: largo => Math.max(232, Math.min(340, Math.floor(largo * 0.36))), carta: { minima: 176, massima: 300, alta: 38 }, riga: 26, insieme: { minima: 168, massima: 300, alta: 38 }, ulti: { minima: 110, massima: 170, alta: 34, tra: 4 }, lato: 54, icone: { vita: 'cura', attacco: 'mischia', velocita: 'turno' } },
 
+  // I pulsanti che alzano più livelli insieme. passo: tra l'icona della valuta e il numero; alta: altezza di quelli in due righe nella scheda di un personaggio; piede: di quello in fondo alla carta di una skill
+  livelli: { passo: 16, alta: 36, piede: 28 },
+
   // Il negozio. lato e sotto: spazio per il pezzo scelto, in orizzontale (dipende da quanto è largo lo schermo) e in verticale; casella: larghezza minima e massima di un pezzo, e altezza; vetrina: il riquadro del suo disegno;
   // palco: altezza minima e massima del personaggio che lo prova; terra e piedi: altezza del pavimento, e quanto sopra al bordo poggia; tasti: altezza di compra e di indossa; grigio: la sagoma di un pezzo non ancora trovato; inDue: l'icona del gear per le ulti in due
   negozio: { lato: largo => Math.max(260, Math.min(340, Math.floor(largo * 0.32))), sotto: 236, casella: { minima: 168, massima: 240, alta: 52 }, vetrina: [38, 38], palco: [66, 160], terra: 18, piedi: 10, tasti: [36, 30], grigio: 0x6c7184, inDue: 'legame' },

@@ -108,9 +108,20 @@ Object.assign(Schermate.prototype, {
     if (verso) { f.y -= 6; f.paragrafo(this.m('esperienza', verso), C.testo, true); }
     f.y -= 4;
     if (!prossimo || !['materiali', null].includes(prossimo.blocco)) return f.paragrafo(this.scriveLivello(id, prossimo), C.tenue, true);
-    f.bottone(f.x, f.y, f.largo, 30, this.scriveLivello(id, prossimo), () => this.alza(() => R.alzaEroe(pr, id)), { spento: !!prossimo.blocco });
+    const uno = () => this.alza(() => R.alzaEroe(pr, id)), scritto = this.scriveLivello(id, prossimo), max = this.finoMax(R.finoEroe(pr, id), () => R.alzaEroeMax(pr, id));
+    if (max) {                                // accanto, perché sotto non c'è posto. Il pulsante di sempre resta com'è se ci sta, altrimenti dice le stesse cose in due righe
+      const l = f.largoLivelli(max.testo, max.costo), resta = f.largo - l - 6, { alta } = ASPETTO.livelli;
+      f.y += 5;                               // il nome del tasto sporge in alto
+      if (f.larga(scritto) + 16 <= resta) f.bottone(f.x, f.y, resta, alta, scritto, uno); else f.bottoneLivelli(f.x, f.y, resta, alta, this.l('alza'), prossimo.costo, uno);
+      f.bottoneLivelli(f.x + resta + 6, f.y, l, alta, max.testo, max.costo, max.azione, { tasto: 'massimo' });
+      this.prendiMax = max.azione;
+      f.y += alta - 30;
+    } else f.bottone(f.x, f.y, f.largo, 30, scritto, uno, { spento: !!prossimo.blocco });
     f.y += 36;
   },
+  // Più livelli insieme: fin dove si arriva, quanto costa e come si prende. Solo se sono almeno due: uno lo prende già il pulsante di sempre
+  finoMax(fino, alza) { return fino?.quanti > 1 ? { testo: this.l('max', fino), costo: fino.costo, azione: () => this.alza(alza) } : null; },
+  l(chiave, valori) { return this.partita.t('grafica.livelli.' + chiave, valori); },
   m(chiave, valori) { return this.partita.t('materiali.' + chiave, valori); },
   siSale() { return R.massimoEroi(this.partita.progressi) > 1; },
   // Che cosa serve per il prossimo livello: quanto costa, o perché non si può
@@ -226,11 +237,11 @@ Object.assign(Schermate.prototype, {
     f.y += 4;
     if (sale) f.carta({ titolo: this.m('titolo'), righe: [this.m('testo', D.generali.livelliSkill)] });   // una carta: nelle carte le parole si toccano
   },
-  // Una mossa, una passiva, un tratto o una sinergia. gruppo e id dicono quale. Le skill hanno un livello: toccando la carta si alza
+  // Una mossa, una passiva, un tratto o una sinergia. gruppo e id dicono quale. Le skill hanno un livello: toccando la carta si alza, e il pulsante in fondo ne prende più di uno
   cartaAbilita(eroe, { gruppo, id, icona, tipo, nome, testo, ferma }) {
-    const pr = this.partita.progressi, sale = gruppo === 'skill' && !ferma && this.siSale(), prossimo = sale && R.prossimoLivelloSkill(pr, eroe, id), pronto = prossimo && !prossimo.blocco;
+    const pr = this.partita.progressi, sale = gruppo === 'skill' && !ferma && this.siSale(), prossimo = sale && R.prossimoLivelloSkill(pr, eroe, id), pronto = prossimo && !prossimo.blocco, piede = pronto && this.finoMax(R.finoSkill(pr, eroe, id), () => R.alzaSkillMax(pr, eroe, id));
     return { titolo: nome, icona, chi: Glossario.diMossa(id, eroe), righe: [{ testo: tipo, colore: ASPETTO.colori.oro }, ...(sale ? [{ testo: this.m('livello', { livello: R.livelloSkill(pr, eroe, id) }), colore: ASPETTO.colori.testo }] : []), testo],
-      ...(sale && { stato: this.scriveLivello(eroe, prossimo) }), ...(pronto && { azione: () => this.alza(() => R.alzaSkill(pr, eroe, id)) }) };
+      ...(sale && { stato: this.scriveLivello(eroe, prossimo) }), ...(pronto && { azione: () => this.alza(() => R.alzaSkill(pr, eroe, id)) }), ...(piede && { piede }) };
   },
 
   // --- Ulti -----------------------------------------------------------------
