@@ -1754,17 +1754,17 @@ const DATI = {
   // Una zona che non è in questo elenco tiene sempre i numeri suoi. vita e danno: di quanto dividere l'attacco di tutta la squadra e la sua vita media per avere la vita e i colpi dei nemici.
   // Gli altri numeri sono logaritmi, dicono quello che attacco e vita da soli non dicono: 0,1 fa i nemici più forti di circa il 10%, -0,1 più deboli. Li trova prove/simula-adatta.js
   adatta: {
-    // gilda: gli stessi numeri per la squadra della gilda. sale: quanto cresce ancora con squadre molto più forti della zona. eroi: quanto conta qui ognuno che c'è, oltre a quello che conta ovunque
+    // boss: quanto cambia ancora chi c'è all'ultimo piano, dove la regola del boss pesa di più o di meno a seconda di chi la affronta; saleBoss: quanto cresce in più con squadre molto più forti della zona. gilda: gli stessi numeri per la squadra della gilda. sale: quanto cresce ancora con squadre molto più forti della zona. eroi: quanto conta qui ognuno che c'è, oltre a quello che conta ovunque
     zone: {
-      cripta: { vita: 43.7, danno: 58.3, gilda: { vita: 40.0, danno: 53.2 }, sale: -0.012, eroi: { chierica: -0.02, pietra: 0.03, gladiatrice: -0.02, fuochista: -0.08, assassino: -0.07 } },
-      fucina: { vita: 220, danno: 196, gilda: { vita: 206, danno: 184 }, sale: -0.02, eroi: { chierica: -0.03, pietra: -0.02, gladiatrice: 0.04, assassino: -0.07 } },
-      arena: { vita: 1570, danno: 832, gilda: { vita: 923, danno: 486 }, sale: -0.009, eroi: { chierica: 0.07, pietra: 0.26, gladiatrice: 0.13, fuochista: 0.07 } },
-      castello: { vita: 7760, danno: 2050, gilda: { vita: 3130, danno: 826 }, sale: -0.003, eroi: { chierica: 0.13, pietra: 0.39, gladiatrice: 0.28, fuochista: 0.29, assassino: 0.14 } },
-      osservatorio: { vita: 11500, danno: 1530, gilda: { vita: 12000, danno: 1590 }, sale: -0.043, eroi: { chierica: 0.12, pietra: -0.08, gladiatrice: -0.13, fuochista: -0.16, assassino: -0.06 } },
-      teatro: { vita: 79600, danno: 5150, gilda: { vita: 53600, danno: 3460 }, sale: -0.045, eroi: { chierica: 0.06, pietra: -0.11, fuochista: 0.06, assassino: 0.05 } },
-      tribunale: { vita: 164000, danno: 5190, gilda: { vita: 163000, danno: 5140 }, sale: -0.013, eroi: { chierica: -0.08, pietra: 0.15, gladiatrice: 0.09, fuochista: -0.07, assassino: -0.1 } },
-      giardino: { vita: 876000, danno: 14800, gilda: { vita: 2180000, danno: 13900 }, sale: -0.036, eroi: { chierica: 0.14, pietra: -0.03, gladiatrice: 0.03, fuochista: -0.12, assassino: -0.02 } },
-      pozzo: { vita: 1810000, danno: 30400, gilda: { vita: 4470000, danno: 28200 }, sale: -0.021, eroi: { chierica: 0.1, pietra: -0.15, assassino: 0.02 } },
+      cripta: { vita: 43.7, danno: 58.3, boss: -0.25, gilda: { vita: 40.0, danno: 53.2, boss: -0.1 }, sale: -0.012, eroi: { chierica: -0.02, pietra: 0.03, gladiatrice: -0.02, fuochista: -0.08, assassino: -0.07 } },
+      fucina: { vita: 220, danno: 196, boss: 0.06, saleBoss: 0.024, gilda: { vita: 206, danno: 184, boss: -0.05 }, sale: -0.02, eroi: { chierica: -0.03, pietra: -0.02, gladiatrice: 0.04, assassino: -0.07 } },
+      arena: { vita: 1570, danno: 832, boss: -0.47, saleBoss: 0.138, gilda: { vita: 923, danno: 486, boss: -1.4 }, sale: -0.009, eroi: { chierica: 0.07, pietra: 0.26, gladiatrice: 0.13, fuochista: 0.07 } },
+      castello: { vita: 7760, danno: 2050, boss: -0.07, gilda: { vita: 3130, danno: 826, boss: -0.13 }, sale: -0.003, eroi: { chierica: 0.13, pietra: 0.39, gladiatrice: 0.28, fuochista: 0.29, assassino: 0.14 } },
+      osservatorio: { vita: 11500, danno: 1530, boss: -0.08, gilda: { vita: 12000, danno: 1590, boss: -0.04 }, sale: -0.043, eroi: { chierica: 0.12, pietra: -0.08, gladiatrice: -0.13, fuochista: -0.16, assassino: -0.06 } },
+      teatro: { vita: 79600, danno: 5150, boss: 0.13, gilda: { vita: 53600, danno: 3460, boss: -0.36 }, sale: -0.045, eroi: { chierica: 0.06, pietra: -0.11, fuochista: 0.06, assassino: 0.05 } },
+      tribunale: { vita: 164000, danno: 5190, boss: 0.08, gilda: { vita: 163000, danno: 5140 }, sale: -0.013, eroi: { chierica: -0.08, pietra: 0.15, gladiatrice: 0.09, fuochista: -0.07, assassino: -0.1 } },
+      giardino: { vita: 876000, danno: 14800, boss: -0.45, gilda: { vita: 2180000, danno: 13900, boss: -0.45 }, sale: -0.036, eroi: { chierica: 0.14, pietra: -0.03, gladiatrice: 0.03, fuochista: -0.12, assassino: -0.02 } },
+      pozzo: { vita: 1810000, danno: 30400, boss: -0.05, gilda: { vita: 4470000, danno: 28200, boss: -0.05 }, sale: -0.021, eroi: { chierica: 0.1, pietra: -0.15, assassino: 0.02 } },
     },
     vetro: 0.35,   // quanto conta l'attacco in più delle armi che tolgono vita, come per le ombre del cimitero
     // tanti: per quanti sono, rispetto a quattro. nodi: con lo skill tree tutto comprato. livello: per ogni livello medio. eroi e tratti: per ognuno che c'è e per ognuno sveglio
@@ -1786,9 +1786,9 @@ const DATI = {
     conTre: ['campionessa', 'regina', 'impresario', 'giudice'], senzaRegole: ['orologiaio', 'suggeritore'], insieme: { 2: { vita: 0.41, danno: 0.49 }, 3: { vita: 0.29, danno: 0.38 } },
     quanta: 3000, nodi: { vita: 0.8, danno: 1.4 }, tratti: { vita: 0.3, danno: 0.5 }, quinto: 0.3, gilda: { vita: 1.6, danno: 0.95 },
     ombre: {
-      guardiano: { vita: 6.34, danno: 0.693 }, re: { vita: 20.2, danno: 0.473 }, capomastro: { vita: 6.16, danno: 0.536 }, colosso: { vita: 19.1, danno: 0.615 }, beniamino: { vita: 5.71, danno: 0.631 }, campionessa: { vita: 24.8, danno: 0.375 },
-      mastro: { vita: 7.12, danno: 0.813 }, regina: { vita: 19.7, danno: 0.599 }, orologiaio: { vita: 3.57, danno: 0.512 }, astronoma: { vita: 1.52, danno: 0.181 }, suggeritore: { vita: 3.4, danno: 0.59 }, impresario: { vita: 3.23, danno: 0.285 },
-      avvocato: { vita: 2.74, danno: 0.344 }, giudice: { vita: 4.56, danno: 0.294 }, spaventapasseri: { vita: 1.49, danno: 0.478 }, orso: { vita: 1.26, danno: 0.348 }, giardiniera: { vita: 6.3, danno: 0.324 },
+      guardiano: { vita: 5.8, danno: 0.63 }, re: { vita: 16.7, danno: 0.39 }, capomastro: { vita: 6.16, danno: 0.536 }, colosso: { vita: 21.5, danno: 0.69 }, beniamino: { vita: 3.7, danno: 0.52 }, campionessa: { vita: 8.4, danno: 0.33 },
+      mastro: { vita: 7.12, danno: 0.813 }, regina: { vita: 19.2, danno: 0.585 }, orologiaio: { vita: 3.57, danno: 0.512 }, astronoma: { vita: 1.64, danno: 0.195 }, suggeritore: { vita: 3.4, danno: 0.59 }, impresario: { vita: 3.23, danno: 0.285 },
+      avvocato: { vita: 2.74, danno: 0.344 }, giudice: { vita: 4.65, danno: 0.31 }, spaventapasseri: { vita: 1.49, danno: 0.478 }, orso: { vita: 1.23, danno: 0.34 }, giardiniera: { vita: 5.2, danno: 0.265 },
     },
   },
 
@@ -4373,7 +4373,7 @@ function creaRegole(DATI) {
     if (s.tomba) return { ...g, ...s.misura };
     if (s.sfida) return { ...g, ...s.misura[tipo] };
     if (s.scuola) return g;
-    const { vita, danno } = conClausole(s), segue = s.adatta || { vita: 1, danno: 1 }, piu = !s.ondata ? torre : giri > 0 && { vita: D.ondate.vita ** giri, danno: D.ondate.danno ** giri };
+    const { vita, danno } = conClausole(s), segue = s.adatta ? conBoss(s) : { vita: 1, danno: 1 }, piu = !s.ondata ? torre : giri > 0 && { vita: D.ondate.vita ** giri, danno: D.ondate.danno ** giri };
     const qui = { ...g, vita: g.vita * vita * segue.vita * (piu ? piu.vita : 1), danno: g.danno * danno * segue.danno * (piu ? piu.danno : 1) };
     return s.ondata ? conMiniboss(s, qui, tipo) : qui;
   }
@@ -4703,7 +4703,7 @@ function creaRegole(DATI) {
   // Se tra le sue mosse ce n'è una che attraversa la fila, rallenta o brucia. barra: solo quelle di quella barra di vita
   const faDi = (tipo, barra, cosa) => { const { schema, atti } = D.nemici[tipo]; return (barra ? atti[barra - 1] : atti ? atti.flat() : schema).some(a => D.azioniNemici[a][cosa]); };
   const mete = s => s.schiera.gruppi.map((g, meta) => {
-    const squadra = chiVa(s, meta), visto = { ...s, gruppo: g, adatta: (squadra === tocca(s) ? s : s.schiera.altra).adatta }, quale = gruppo(visto), guscio = guscioDi({ ...s, gruppo: g }, meta), corpo = guscio ? G.guscio.vita : 1, debiti = s.schiera.debiti && meta >= s.schiera.meta && meta < s.schiera.meta + 2 ? s.schiera.debiti[squadra] : 0, pesa = conDebiti(s, debiti, squadra);
+    const squadra = chiVa(s, meta), visto = { ...s, gruppo: g, gilda: squadra === 'gilda', adatta: (squadra === tocca(s) ? s : s.schiera.altra).adatta }, quale = gruppo(visto), guscio = guscioDi({ ...s, gruppo: g }, meta), corpo = guscio ? G.guscio.vita : 1, debiti = s.schiera.debiti && meta >= s.schiera.meta && meta < s.schiera.meta + 2 ? s.schiera.debiti[squadra] : 0, pesa = conDebiti(s, debiti, squadra);
     return { regola: regolaDi({ ...s, gruppo: g }, meta), guscio, stagione: D.regioni[s.regione].stagioni[meta % 2], squadra, fatta: meta < s.schiera.meta, debiti, nemici: quale.nemici.map(tipo => {
       return schedaNemico(tipo, quale, gruppo(visto, tipo), corpo, pesa);
     }) };
@@ -5428,9 +5428,14 @@ function creaRegole(DATI) {
     return { vita: piu('vita') * colpi / d.vita * passaInMedia(tipo), danno: piu('danno') * tanti * vita / d.attacco };
   }
   // Una zona già finita segue la squadra: di quanto moltiplicare vita e danno dei suoi nemici
+  const metroZona = s => { const zona = D.adatta.zone[s.regione]; return (s.gilda && zona?.gilda) || zona; };
+  function conBoss(s) {
+    const { boss = 0, saleBoss = 0 } = (s.piano === pianiDi(s.regione).length && metroZona(s)) || {}, molt = Math.exp(boss) * s.adatta.vita ** saleBoss;
+    return { vita: s.adatta.vita * molt, danno: s.adatta.danno * molt };
+  }
   const siAdatta = (p, regione) => p.completate[regione] > 0 && !!D.adatta.zone[regione];
   function misuraZona(s, p) {
-    const { colpi, vita } = quantoVale(s, p, D.adatta.vetro), zona = D.adatta.zone[s.regione], metro = (s.gilda && zona.gilda) || zona, pesi = D.adatta.pesi[s.gilda ? 'gilda' : 'storia'];
+    const { colpi, vita } = quantoVale(s, p, D.adatta.vetro), zona = D.adatta.zone[s.regione], metro = metroZona(s), pesi = D.adatta.pesi[s.gilda ? 'gilda' : 'storia'];
     const somma = (pesi, ids) => ids.reduce((t, id) => t + (pesi?.[id] || 0), 0), chi = s.eroi.map(e => e.id);
     const piu = Math.exp(pesi.tanti * Math.log(chi.length / G.partyMassimo) + pesi.nodi * parteNodi(s) + pesi.livello * s.eroi.reduce((t, e) => t + e.livello, 0) / chi.length
       + somma(pesi.eroi, chi) + somma(zona.eroi, chi) + somma(pesi.tratti, s.tratti.filter(id => chi.includes(D.tratti[id].per))) + zona.sale * Math.log(colpi / metro.vita) + (zona.piu || 0));
