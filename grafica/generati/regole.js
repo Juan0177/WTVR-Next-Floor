@@ -235,8 +235,8 @@ const DATI = {
   // di: la ulti è solo di quel personaggio, che la paga con la sua energia. La prima di ognuno c'è da subito, le altre da quando si finisce la regione "dopo" (senza, appena arriva lui): prima della run se ne sceglie una.
   // scudoParte: scudo a ognuno, in parti della sua vita massima. benediceTutti: come Benedizione, ma su tutta la squadra. punti: punti abilità che dà. granitoTutti: colpi di Granito a ognuno.
   // stordisce: parte di un turno che i nemici perdono, meno quello che resistono ai ritardi. esegue: molt in più su chi ha meno vita di "sotto". vigila: a tanti attacchi nemici risponde lei, chiunque colpiscano, con Agguato.
-  // con: la ulti è di due compagni insieme, "di" e "con". Non si sceglie: quando sono in campo tutti e due e finita la regione "dopo", si può lanciare appena sono cariche tutte e due le loro.
-  // Ognuno paga quanto costa la sua, e colpiscono tutti e due, prima "di" e poi "con", ognuno con il suo attacco; con "colpi" si danno il cambio.
+  // con: la ulti è di due compagni insieme, "di" e "con". Non si sceglie: quando sono in campo tutti e due e finita la regione "dopo", si può lanciare appena hanno tutti e due l'energia che serve.
+  // Ognuno deve avere, e paga, il costo della sua; con "quota" solo quella parte. Colpiscono tutti e due, prima "di" e poi "con", ognuno con il suo attacco; con "colpi" si danno il cambio.
   // perBrace: molt in più per ogni brace accesa in campo, che poi si spengono tutte. cova: per tanti suoi turni nessuna brace si spegne da sola. certo: ha critCerto di probabilità di critico in più. filoPieno: il Filo va al massimo
   ulti: {
     fuocoIncrociato: { energia: 90, bersaglio: 'nemico', combinata: true, molt: 3.2,
@@ -279,7 +279,7 @@ const DATI = {
     // sangue: per tanti suoi turni ogni colpo della squadra lascia sul nemico una maledizione in più: "parte" del danno del colpo, puro, diviso in "dura" turni del nemico. Ogni colpo ne lascia una nuova e si sommano. Finisce se lei cade
     requiem:      { di: 'prefica', energia: 140, bersaglio: 'party', curaParte: 0.25, rialza: 0.5, sempre: true, nonMorto: 0.2, maledice: 2 },
     bloodCurse:   { di: 'prefica', dopo: 'giardino', energia: 90, bersaglio: 'party', sangue: { turni: 3, parte: 0.4, dura: 4 } },
-    ultimoSaluto: { di: 'prefica', con: 'assassino', dopo: 'giardino', bersaglio: 'tutti', molt: 2, certo: true, stordisce: 0.5, risana: 0.15, filoPieno: true, maledice: 2 },
+    ultimoSaluto: { di: 'prefica', con: 'assassino', quota: 0.5, dopo: 'giardino', bersaglio: 'tutti', molt: 2, certo: true, stordisce: 0.5, risana: 0.15, filoPieno: true, maledice: 2 },
   },
 
   // schema: azioni ripetute in ordine, una per turno. estrae: invece ogni volta ne esce una a caso, più spesso quelle scritte più volte; si vede appena ha deciso
@@ -1330,7 +1330,7 @@ const DATI = {
       linfaViva: { costo: 1, bersaglio: 'alleato', rimargina: 0.28 },
 
       scarica:      { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.9 },
-      catena:       { costo: 1, bersaglio: 'nemico', molt: 1.3, salta: 0.6 },
+      catena:       { costo: 1, bersaglio: 'nemico', molt: 1.3, salta: 0.6, stordisce: 0.5 },   // stordisce solo il primo, non quelli su cui salta
       sovraccarico: { costo: 1, bersaglio: 'alleato', soloSe: true, sovraccarica: 3, piu: 0.6 },
 
       ago:      { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.7, spore: 1 },
@@ -1348,7 +1348,9 @@ const DATI = {
       spruzzi: { traccia: true },    // chi la colpisce si prende la sua traccia, se non ne ha già una
       radici:  { fioritura: 0.5 },   // cura in più della Fioritura, di chiunque sia
       tuono:   { molt: 0.6, colpi: 3 },   // colpisce subito dopo una reazione degli altri. Si ricarica al suo turno
-      sporeVive: { massimo: 6, molt: 0.2 },   // danno di ogni spora a inizio turno del nemico, poi se ne stacca una. Lasciano la sua traccia a chi non ne ha
+      // danno di ogni spora a inizio turno del nemico, poi se ne stacca una. Lasciano la sua traccia a chi non ne ha.
+      // fiacca: quanto indebolisce chi la ha addosso rispetto a una brace (1 è uguale), fino a "fiaccaMassimo" spore. Con le braci non si somma: vale su quello che resta del colpo
+      sporeVive: { massimo: 6, molt: 0.2, fiacca: 1, fiaccaMassimo: 6 },
       supercritico: { eccesso: 2 },   // danno critico per ogni punto di critico sopra il 100%. Si somma alla Sovratempra
     },
     ulti: {
@@ -1375,12 +1377,12 @@ const DATI = {
       mandria:     { di: 'juan', energia: 50, massimo: 75, mira: 5, bersaglio: 'tutti', molt: 4.2, impeto: 5, spinta: 0.05 },
       nitrito:     { di: 'juan', dopo: 'giardino', energia: 30, mira: 5, bersaglio: 'tutti', stordisce: 0.5, impeto: 8, ancheSe: true, spinta: 0.05 },
       // Di due insieme. Con riaccende la traccia del primo resta, e il secondo ci reagisce sempre
-      bancoDiNebbia:   { di: 'marina', con: 'vera', bersaglio: 'tutti', molt: 1.8, riaccende: true, stordisce: 0.3 },
-      sottoterra:      { di: 'nerina', con: 'selva', bersaglio: 'tutti', molt: 1.6, spore: 4, corrode: 2, rigenera: 4 },
-      caricaDelTuono:  { di: 'tullio', con: 'juan', bersaglio: 'tutti', molt: 2, tuoni: 3, impeto: 6, ancheSe: true },
-      mareInTempesta:  { di: 'marina', con: 'tullio', dopo: 'giardino', bersaglio: 'tutti', molt: 1.8, riaccende: true, scuda: 0.25 },
-      polveriera:      { di: 'nerina', con: 'vera', dopo: 'giardino', bersaglio: 'tutti', molt: 1.6, raccoglie: 0.5, riaccende: true },
-      zoccoliERadici:  { di: 'selva', con: 'juan', dopo: 'giardino', bersaglio: 'tutti', molt: 1.8, riaccende: true, risana: 0.15 },
+      bancoDiNebbia:   { di: 'marina', con: 'vera', quota: 0.5, bersaglio: 'tutti', molt: 1.8, riaccende: true, stordisce: 0.3 },
+      sottoterra:      { di: 'nerina', con: 'selva', quota: 0.5, bersaglio: 'tutti', molt: 1.6, spore: 4, corrode: 2, rigenera: 4 },
+      caricaDelTuono:  { di: 'tullio', con: 'juan', quota: 0.5, bersaglio: 'tutti', molt: 2, tuoni: 3, impeto: 6, ancheSe: true },
+      mareInTempesta:  { di: 'marina', con: 'tullio', quota: 0.5, dopo: 'giardino', bersaglio: 'tutti', molt: 1.8, riaccende: true, scuda: 0.25 },
+      polveriera:      { di: 'nerina', con: 'vera', quota: 0.5, dopo: 'giardino', bersaglio: 'tutti', molt: 1.6, raccoglie: 0.5, riaccende: true },
+      zoccoliERadici:  { di: 'selva', con: 'juan', quota: 0.5, dopo: 'giardino', bersaglio: 'tutti', molt: 1.8, riaccende: true, risana: 0.15 },
     },
     // Due pezzi a testa, che chi arriva ha senza nessun livello comprato, come John e Jane a inizio gioco, e l'arma alternativa
     gear: {
@@ -1592,7 +1594,7 @@ const DATI = {
     primoColpo:     { regione: 'casa' },
 
     ultiTotale:     { raro: true, ulti: ['fuocoIncrociato'], molt: 0.5, potenziato: { molt: 1 } },
-    vetro:          { raro: true, inflitti: 1.5, subiti: 1.5, potenziato: { inflitti: 1.8 } },
+    vetro:          { raro: true, inflitti: 1.5, subiti: 1.25, potenziato: { inflitti: 1.8 } },
     intesaAlta:     { raro: true, massimo: 8, potenziato: { massimo: 10 } },
     intesaResta:    { raro: true, ulti: ['fuocoIncrociato', 'tempesta', 'bottaERisposta', 'tuttoONiente', 'mantenuta'], livelli: 3, potenziato: { livelli: 5 } },
     secondaVita:    { raro: true, vita: 0.4, potenziato: { vita: 0.8 } },
@@ -2445,7 +2447,7 @@ const TESTI = {
         germogli:  { nome: 'Sprouts', testo: 'Everyone heals {percento}% of their health at the start of their next {rigenera} turns.' },
         linfaViva: { nome: 'Living Sap', testo: 'Heals an ally for {percento}% of their health.' },
         scarica:   { nome: 'Spark', testo: '{danno} damage.' },
-        catena:    { nome: 'Chain Lightning', testo: '{danno} damage, and {salto} to every other enemy with a trace.' },
+        catena:    { nome: 'Chain Lightning', testo: '{danno} damage, and {salto} to every other enemy with a trace. The target loses {percentoStordisce}% of a turn.' },
         sovraccarico: { nome: 'Overload', testo: 'His next {sovraccarica} Thunderclaps deal +{percento}% damage.' },
         ago:       { nome: 'Needle', testo: '{danno} damage and {spore} spore.' },
         nube:      { nome: 'Spore Cloud', testo: '{spore} spores on every enemy.' },
@@ -2460,7 +2462,7 @@ const TESTI = {
         spruzzi: { nome: 'Sea Spray', testo: 'Whoever hits her gets a Water trace, unless they already have a trace.' },
         radici:  { nome: 'Deep Roots', testo: 'Bloom heals {percento}% more, whoever triggers it.' },
         tuono:   { nome: 'Thunderclap', testo: 'After an ally\'s reaction, he strikes right away: {danno} damage. Up to {colpi} times, recharges on his turn.' },
-        sporeVive: { nome: 'Living Spores', testo: 'Each spore deals {danno} damage at the start of the enemy\'s turn, then one falls off. Up to {massimo}. When they deal damage, they leave a Nature trace on enemies without one.' },
+        sporeVive: { nome: 'Living Spores', testo: 'Each spore deals {danno} damage at the start of the enemy\'s turn, then one falls off. Up to {massimo}. The first {conta} also take {fiacca}% each off its hits. When they deal damage, they leave a Nature trace on enemies without one.' },
         supercritico: { nome: 'Super Crit', testo: 'Every 1% of crit chance above 100% becomes +{eccesso}% crit damage.' },
       },
       ulti: {
@@ -3258,7 +3260,7 @@ const TESTI = {
       nelFile: 'In the file', adesso: 'Now', contenuto: '{valute}. Skills {nodi}/{nodiTotali}, unique pieces {unici}/{uniciTotali}. Saved buffs: {buff}.', contenutoRun: 'Run in progress on floor {piano}.',
     },
     motivi: { dimenticata: 'You have forgotten it', coperta: 'Only the card you turn over', turno: 'Not their turn', punti: 'Not enough points', adesso: 'Not available right now', aTerra: '{chi} is down', preso: '{chi} is on their side',
-              conto: 'The team hasn\'t lost enough health yet', energia: 'Not charged yet', cariche: 'Both their ultimates must be charged', marchio: 'No marked enemy', alleato: 'Everyone is blessed', attivo: 'Already active', suoTurno: 'Only on {chi}\'s turn', prossimo: 'Ready on {chi}\'s next turn', legge: 'Forbidden by the law', lezione: 'Follow the lesson first', riposo: 'Used last turn, ready again on the next one' },
+              conto: 'The team hasn\'t lost enough health yet', energia: 'Not charged yet', cariche: 'They don\'t both have the energy it takes', marchio: 'No marked enemy', alleato: 'Everyone is blessed', attivo: 'Already active', suoTurno: 'Only on {chi}\'s turn', prossimo: 'Ready on {chi}\'s next turn', legge: 'Forbidden by the law', lezione: 'Follow the lesson first', riposo: 'Used last turn, ready again on the next one' },
     leggi: {
       silenzio: { nome: 'Silence', testo: 'No ultimates.' },
       puntualita: { nome: 'Punctuality', testo: 'No moves that shift turns.' },
@@ -3334,7 +3336,7 @@ const TESTI = {
         germogli:  { nome: 'Germogli', testo: 'Ognuno si cura del {percento}% della sua vita all\'inizio dei prossimi {rigenera} turni.' },
         linfaViva: { nome: 'Linfa viva', testo: 'Cura un alleato del {percento}% della sua vita.' },
         scarica:   { nome: 'Scarica', testo: '{danno} danni.' },
-        catena:    { nome: 'Catena di fulmini', testo: '{danno} danni, e {salto} a ogni altro nemico con una traccia.' },
+        catena:    { nome: 'Catena di fulmini', testo: '{danno} danni, e {salto} a ogni altro nemico con una traccia. Il bersaglio perde il {percentoStordisce}% di un turno.' },
         sovraccarico: { nome: 'Sovraccarico', testo: 'I suoi prossimi {sovraccarica} Tuoni fanno +{percento}% danni.' },
         ago:       { nome: 'Ago', testo: '{danno} danni e {spore} spora.' },
         nube:      { nome: 'Nube di spore', testo: '{spore} spore su ogni nemico.' },
@@ -3349,7 +3351,7 @@ const TESTI = {
         spruzzi: { nome: 'Spruzzi', testo: 'Chi la colpisce si prende una traccia di Acqua, se non ne ha già una.' },
         radici:  { nome: 'Radici profonde', testo: 'La Fioritura cura il {percento}% in più, chiunque la inneschi.' },
         tuono:   { nome: 'Tuono', testo: 'Dopo la reazione di un alleato colpisce subito: {danno} danni. Fino a {colpi} volte, si ricarica al suo turno.' },
-        sporeVive: { nome: 'Spore vive', testo: 'Ogni spora fa {danno} danni all\'inizio del turno del nemico, poi se ne stacca una. Fino a {massimo}. Quando fanno danno lasciano una traccia di Natura a chi non ne ha.' },
+        sporeVive: { nome: 'Spore vive', testo: 'Ogni spora fa {danno} danni all\'inizio del turno del nemico, poi se ne stacca una. Fino a {massimo}. Le prime {conta} tolgono anche il {fiacca}% l\'una ai suoi colpi. Quando fanno danno lasciano una traccia di Natura a chi non ne ha.' },
         supercritico: { nome: 'Super critico', testo: 'Ogni 1% di critico sopra il 100% diventa +{eccesso}% di danno critico.' },
       },
       ulti: {
@@ -4144,7 +4146,7 @@ const TESTI = {
       nelFile: 'Nel file', adesso: 'Adesso', contenuto: '{valute}. Skill {nodi}/{nodiTotali}, pezzi unici {unici}/{uniciTotali}. Buff salvati: {buff}.', contenutoRun: 'Run in corso al piano {piano}.',
     },
     motivi: { dimenticata: 'L\'avete dimenticata', coperta: 'Solo la carta che giri', turno: 'Non è il suo turno', punti: 'Punti insufficienti', adesso: 'Non si può usare adesso', aTerra: '{chi} è a terra', preso: '{chi} è dalla loro parte',
-              conto: 'La squadra ha perso ancora poca vita', energia: 'Energia non ancora carica', cariche: 'Servono cariche le ulti di tutti e due', marchio: 'Nessun nemico marchiato', alleato: 'Già tutti benedetti', attivo: 'Già attivo', suoTurno: 'Solo nel turno di {chi}', prossimo: 'Pronta dal prossimo turno di {chi}', legge: 'Vietata dalla legge', lezione: 'Prima segui la lezione', riposo: 'Usata nel turno prima, torna al prossimo' },
+              conto: 'La squadra ha perso ancora poca vita', energia: 'Energia non ancora carica', cariche: 'Non hanno tutti e due l\'energia che serve', marchio: 'Nessun nemico marchiato', alleato: 'Già tutti benedetti', attivo: 'Già attivo', suoTurno: 'Solo nel turno di {chi}', prossimo: 'Pronta dal prossimo turno di {chi}', legge: 'Vietata dalla legge', lezione: 'Prima segui la lezione', riposo: 'Usata nel turno prima, torna al prossimo' },
     leggi: {
       silenzio: { nome: 'Silenzio', testo: 'Niente ulti.' },
       puntualita: { nome: 'Puntualità', testo: 'Niente mosse che spostano i turni.' },
@@ -4302,7 +4304,8 @@ function creaRegole(DATI) {
     if (D.ulti[id]) for (const e of s.eroi) for (const g of e.perUlti) if (D.gear[g].ulti === id && D.gear[g].piu) k = somma(k, D.gear[g].piu);
     return k;
   };
-  const pagaInDue = (s, e) => Math.round(costoPropria(s, e) * (1 - e.perUlti.reduce((t, g) => t + (D.gear[g].inDue || 0), 0)));   // quanto gli costa davvero una ulti in due
+  const quotaInDue = (s, e, id) => Math.ceil(costoPropria(s, e) * (D.ulti[id].quota ?? 1));   // quanta energia deve avere per lanciare quella ulti in due
+  const pagaInDue = (s, e, id) => Math.round(quotaInDue(s, e, id) * (1 - e.perUlti.reduce((t, g) => t + (D.gear[g].inDue || 0), 0)));   // quanto gli costa davvero una ulti in due
   const protagonista = u => D.personaggi[u.id]?.ruolo === 'protagonista';
   const coppia = s => s.eroi.filter(protagonista);                 // John e Jane: Intesa, combo e la ulti insieme sono solo loro
   const diRuolo = (s, ruolo) => s.eroi.find(u => D.personaggi[u.id].ruolo === ruolo);
@@ -6875,7 +6878,7 @@ function creaRegole(DATI) {
     if (x.base) return !!k.guadagno;
     if (x.ulti) return eUlti;
     if (x.alleati) return ['alleato', 'party', 'coppia', 'se'].includes(k.bersaglio);
-    if (x.turni) return (!k.guadagno && ritardoDi(s, idSkill) > 0) || (eUlti && !!k.stordisce) || !!k.subito || (!!k.benedice && haNodo(s, 'primaTu'));
+    if (x.turni) return (!k.guadagno && ritardoDi(s, idSkill) > 0) || !!k.stordisce || !!k.subito || (!!k.benedice && haNodo(s, 'primaTu'));
     const nemici = vivi(s.nemici), presi = k.bersaglio === 'tutti' || (!eUlti && colpisceTutti(s, idSkill)) ? nemici : [b];
     return nemici.length > 1 && attacca(k) && presi.some(n => n && s.leggi.ultimi.includes(n.id));
   }
@@ -6961,7 +6964,7 @@ function creaRegole(DATI) {
     if (s.fase !== 'azione' && s.fase !== 'avanza') return 'adesso';
     if (k.con) {
       const due = autoriDi(s, id);
-      return !ultiInsieme(s).includes(id) ? 'adesso' : due.some(e => e.preso) ? 'preso' : due.some(e => e.pv <= 0) ? 'aTerra' : due.some(e => e.energia < costoPropria(s, e)) ? 'cariche' : null;
+      return !ultiInsieme(s).includes(id) ? 'adesso' : due.some(e => e.preso) ? 'preso' : due.some(e => e.pv <= 0) ? 'aTerra' : due.some(e => e.energia < quotaInDue(s, e, id)) ? 'cariche' : null;
     }
     if (k.di) {
       const eroe = unita(s, k.di);
@@ -7177,7 +7180,7 @@ function creaRegole(DATI) {
         if (caldo) premia(s, ev, b);
         if (ha(s, 'vapore') && ferito) curaConGrazia(s, ev, ferito, tolto * valore(s, 'vapore').cura);
       }
-      ritarda(s, ev, idSkill, b);
+      if (parteDi(s, k, b, bersagli) === 1) ritarda(s, ev, idSkill, b);   // chi prende solo il salto della Catena non perde turno
     }
     if (k.maledice) affattura(s, ev, eroe, bersagli, k.maledice);
     if (k.raduna && ha(s, 'campanaMorto') && eroe.id === D.buff.campanaMorto.per) cambiaEnergia(s, ev, valore(s, 'campanaMorto').energia);
@@ -7304,7 +7307,7 @@ function creaRegole(DATI) {
     const daRestituire = k.conto && dannoConto(s), rotte = infrante(s, id, bersagli[0]), prima = primaDi(s);
     if (s.leggi) segnaMossa(s, id, bersagli);
     const diLoro = ruolo => (k.con ? autori.find(e => D.personaggi[e.id].ruolo === ruolo) : eroe);   // in due, a chi dei due tocca
-    if (k.con) for (const e of autori) cambiaEnergiaPropria(s, ev, e, -pagaInDue(s, e));
+    if (k.con) for (const e of autori) cambiaEnergiaPropria(s, ev, e, -pagaInDue(s, e, id));
     else if (!k.massimo) cambiaEnergiaPropria(s, ev, eroe, -(k.energia ?? eroe.energia));
     if (!k.mira && bersagli[0].lato === 'nemici') presiDiMira(s, ev);
     if (k.curaParte) for (const b of bersagli) strucca(ev, b, G.cerone.massimo);
@@ -7463,10 +7466,11 @@ function creaRegole(DATI) {
     const sotto = Math.max(0, -s.favore) * (ha(s, 'facciaTosta') ? valore(s, 'facciaTosta').molt : 1);
     return a.pubblico ? 1 + a.pubblico * (sotto - Math.max(0, s.favore)) : 1 + F.nemici * sotto;
   }
-  // Quanto le braci indeboliscono un colpo. Con un tank in piedi quelli forti restano interi: tocca a lui prenderli
+  // Quanto braci e spore indeboliscono un colpo. Con un tank in piedi quelli forti restano interi: tocca a lui prenderli
   function fiacca(s, n, a) {
-    const B = G.braci, forte = a.molt >= B.colpoForte;
-    return n.braci * (a.tutti ? (sinergia(s, 'pietraRovente') || B).fiaccaTutti : !forte ? B.fiacca : s.eroi.some(e => e.pv > 0 && D.personaggi[e.id].ruolo === 'tank') ? 0 : B.fiaccaForti);
+    const B = G.braci, forte = a.molt >= B.colpoForte, { fiacca: come, fiaccaMassimo } = D.passive.sporeVive;
+    const una = tutti => (a.tutti ? tutti : !forte ? B.fiacca : s.eroi.some(e => e.pv > 0 && D.personaggi[e.id].ruolo === 'tank') ? 0 : B.fiaccaForti);
+    return 1 - (1 - n.braci * una((sinergia(s, 'pietraRovente') || B).fiaccaTutti)) * (1 - Math.min(n.spore || 0, fiaccaMassimo) * come * una(B.fiaccaTutti));
   }
   // Quanto è cresciuto il lato scelto, la barra a cui è, e i buff che la squadra ha dimenticato
   const conRicordi = (s, n) => (n.lati && s.bivio ? piuLato(s) * (D.nemici[n.tipo].forze?.[n.barra - 1] ?? 1) * (1 + n.ricordi * G.ricordi.buff) : 1);
@@ -7731,7 +7735,7 @@ function creaRegole(DATI) {
         esiti[n.id] = { tipo: 'bivio', danno: 0, lati: m.lati, coperto: m.coperto, imposto: m.imposto };
         continue;
       }
-      const resta = braciRestano({ ...s, eroi: s.eroi.map(e => ({ ...e, cova: unita(finto, e.id).cova })) }, n);   // una brace si spegne prima della sua mossa
+      const resta = braciRestano({ ...s, eroi: s.eroi.map(e => ({ ...e, cova: unita(finto, e.id).cova })) }, n), restano = { braci: resta, spore: Math.max(0, (n.spore || 0) - 1) };   // una brace si spegne prima della sua mossa, e una spora si stacca
       const a = azioneDi(finto, n), mira = miraAttuale(finto, n), inPiedi = vivi(finto.eroi);
       const tutti = inPiedi.length ? inPiedi : [mira];       // i colpi prima possono averli già fatti cadere tutti
       calore[n.id] = caloreDopo(n, a);
@@ -7748,7 +7752,7 @@ function creaRegole(DATI) {
         esiti[n.id] = { tipo: 'ozia', azione: a.id, danno: 0, cura: Math.min(n.pvMax - n.pv, Math.round(unaVita(n) * (a.curaSe || 0))), regala: a.regala || 0 };
       } else if (a.tipo === 'colpo' && !a.tutti && nascosta(finto, n)) {   // un esito per ognuno che può essere colpito, e chi agisce dopo non sa ancora com'è andata
         const prende = b => {
-          const { protegge, colpiti, difeso } = colpitiDa(finto, a, b), chi = colpiti[0], pieno = Math.round(dannoNemico(finto, { ...n, braci: resta }, a, chi, protegge, s.tempo + n.attesa) * smorzato(finto, colpiti));
+          const { protegge, colpiti, difeso } = colpitiDa(finto, a, b), chi = colpiti[0], pieno = Math.round(dannoNemico(finto, { ...n, ...restano }, a, chi, protegge, s.tempo + n.attesa) * smorzato(finto, colpiti));
           return difeso ? dopoParata(finto, difeso, pieno, 'fallita') : [{ b: chi, danno: impatto(s, chi, pieno).danno }];
         };
         const peggio = new Map();
@@ -7773,7 +7777,7 @@ function creaRegole(DATI) {
         const dopo = azioneDi(finto, n, n.turni + 1), quando = s.tempo + n.attesa + intervallo(n);
         const provoca = provocatore(finto), ancora = provoca && (provoca.provoca ? n.attesa + intervallo(n) < provoca.attesa - EPS : provoca.unione.turni > 1);   // il colpo arriva prima che smetta di provocare
         const colpi = (dopo.tutti ? tutti : [miraAttuale(finto, n, ancora ? provoca : null, dopo)]).map(b => {
-          const intero = Math.round(dannoNemico(finto, { ...n, calore: calore[n.id], braci: braciRestano(s, { braci: resta }) }, dopo, b, false, quando) * difesaTra(s, n, n.attesa + intervallo(n)));
+          const intero = Math.round(dannoNemico(finto, { ...n, calore: calore[n.id], braci: braciRestano(s, { braci: resta }), spore: Math.max(0, (n.spore || 0) - 2) }, dopo, b, false, quando) * difesaTra(s, n, n.attesa + intervallo(n)));
           const { danno } = coperto(finto, b) ? { danno: Math.round(intero * (b === parante(finto) ? PA.fallita.solo : PA.fallita.protetto) * tratto(finto, 'parolaData', 'resta', 1)) } : impatto(s, ancora ? b : { ...b, provoca: 0 }, intero);   // coperto: se la parata fallisce
           return { id: b.id, danno, assorbito: 0, cade: !salvo() && danno >= b.pv + b.scudo };
         });
@@ -7782,7 +7786,7 @@ function creaRegole(DATI) {
       } else {
         const { protegge, difeso, quota, ...presi } = colpitiDa(finto, a, mira), colpiti = a.tutti ? tutti : presi.colpiti, spalla = !bruciato && risponde(finto, colpiti) && conPassiva(finto, 'fuoriTurno'), meno = smorzato(finto, colpiti);
         const fila = a.ritarda && !bruciato && filaAlTurnoDi(finto, n.id);
-        const intero = b => Math.round(dannoNemico(finto, { ...n, braci: resta }, a, b, protegge, s.tempo + n.attesa) * meno * quota(b)), pieno = difeso && intero(difeso);
+        const intero = b => Math.round(dannoNemico(finto, { ...n, ...restano }, a, b, protegge, s.tempo + n.attesa) * meno * quota(b)), pieno = difeso && intero(difeso);
         // Chi è coperto si conta come se la parata fallisse: è il peggio che può succedere
         const parati = difeso ? dopoParata(finto, difeso, pieno, 'fallita') : [], scoperti = colpiti.filter(b => b !== difeso);
         const daPrendere = [...scoperti.map(b => { const x = parati.find(y => y.b === b); return { b, piu: x ? x.danno : 0, ...impatto(s, b, intero(b)) }; }),
@@ -8051,7 +8055,7 @@ function creaRegole(DATI) {
       // Vale quanto gli altri faranno in più prima del suo prossimo turno, o quanta difesa cade e per quanto resta fermo
       if (k.raduna) v += (nemici.length - 1) * 1.1 * Math.min(4, eroi.length - 1) * 0.6;
       if (k.spacca) v += D.nemici[bersagli[0].tipo].capo ? 0.6 + 4 * Math.max(0, difesa({ ...bersagli[0], sbilanciato: 0 })) : 0.3;
-      if (k.stordisce) v += bersagli.reduce((t, n) => t + (1 - resisteRitardo(n)) * k.stordisce, 0) * 0.5;
+      if (k.stordisce) v += bersagli.reduce((t, n) => t + (parteDi(s, k, n, bersagli) === 1 ? (1 - resisteRitardo(n)) * k.stordisce : 0), 0) * 0.5;
       if (k.scuda) v += eroi.reduce((t, e) => t + Math.max(0, quantoScuda(s, eroe, id) - e.scudo) / e.pvMax * (rischia.includes(e.id) ? 8 : 3), 0);
       if (k.rigenera) v += eroi.reduce((t, e) => t + (e.germogli ? 0 : Math.min((e.pvMax - e.pv) / e.pvMax, k.parte * k.rigenera)), 0) * 3;
       if (k.rimargina) v += Math.min(1 - bersagli[0].pv / bersagli[0].pvMax, k.rimargina) * (rischia.includes(bersagli[0].id) || grave(bersagli[0]) ? 10 : 4);
@@ -8340,7 +8344,7 @@ function creaRegole(DATI) {
   const valoriNodo = id => (id ? { ...D.nodi[id], percentoCerto, ...(D.nodi[id].ritocca && valoriRitocco(D.nodi[id].ritocca)), percento: Math.round((D.nodi[id].danno || D.nodi[id].parte || D.nodi[id].perDebito || D.nodi[id].parteDebito || D.nodi[id].peso || Object.values(D.nodi[id].stat || {})[0] || 0) * 100), massimo: D.nodi[id].massimo ?? Math.round((D.nodi[id].danno || 0) * (D.nodi[id].volte || 0) * 100), percentoProbabilita: Math.round((D.nodi[id].probabilita || 0) * 100), percentoMolt: Math.round((D.nodi[id].molt || 0) * 100), percentoSmorza: Math.round((D.nodi[id].smorza || 0) * 100), percentoAgguato: Math.round(D.skill.agguato.smorza * 100), percentoSoglia: Math.round(D.skill.cura.soglia * 100) } : {});
   const valoriPassiva = (s, idEroe, id) => ({ ...(id === 'supercritico' && conNodi(s, id)), ...valoriNodo(nodoDi(s, id)), danno: Math.round(unita(s, idEroe).attacco * (D.passive[id].molt || 0) * moltDanno(s) * tifo(s) * grinta(unita(s, idEroe))), ...(id === 'soffiaFuoco' && { braci: D.passive[id].braci }), ...(id === 'sangueFreddo' && { ...valoriFilo(s), ...D.passive[id] , massimo: filoMassimo(s) }), ...(id === 'grazia' && { massimo: massimoScudo(s) }), ...(id === 'cordoglio' && { percento: Math.round(benedice(s) * 100), fiacca: Math.round(D.passive[id].fiacca * 100), pallore: Math.round(D.passive[id].pallore * 100), colpi: usiBenedizione(s) }), ...(id === 'spigoli' && { percento: percentoSpigoli(unita(s, idEroe)) }),
     ...(id === 'radici' && { percento: Math.round(conNodi(s, id).fioritura * 100) }), ...(id === 'tuono' && { danno: Math.round(dannoFuoriTurno(s, unita(s, idEroe), D.passive[id].molt)), colpi: usiPassiva(s, id) }),
-    ...(id === 'sporeVive' && { danno: Math.round(dannoSpore(s, { tipo: s.nemici[0]?.tipo, spore: 1 })), massimo: conNodi(s, id).massimo }),
+    ...(id === 'sporeVive' && { danno: Math.round(dannoSpore(s, { tipo: s.nemici[0]?.tipo, spore: 1 })), massimo: conNodi(s, id).massimo, conta: D.passive[id].fiaccaMassimo, ...Object.fromEntries(['fiacca', 'fiaccaTutti', 'fiaccaForti'].map(k => [k, Math.round(G.braci[k] * D.passive[id].fiacca * 100)])) }),
     ...(id === 'miccia' && { percento: Math.round(conNodi(s, id).danno * 100) }),
     ...(id === 'fuoriTurno' && { danno: Math.round(dannoFuoriTurno(s, unita(s, idEroe), D.passive[id].molt)), colpi: usiPassiva(s, id), compagno: compagno(s).id }) });
   function valoriUlti(s, id) {
@@ -8356,7 +8360,7 @@ function creaRegole(DATI) {
                     ...(k.stordisce && { percentoStordisce: percento(k.stordisce) }), ...(k.esegue && { percentoSotto: percento(k.esegue.sotto), volte: k.esegue.molt }), ...(k.vigila && { colpi: k.vigila, percentoSmorza: percento(smorza(s)), [k.con ? 'risposta' : 'danno']: Math.round(dannoFuoriTurno(s, spalla, D.passive.fuoriTurno.molt)) }), ...(k.cova && { ...valoriBraci(s), turni: k.cova }), ...(k.sangue && { turni: k.sangue.turni, dura: k.sangue.dura, percentoSangue: percento(k.sangue.parte) }),
                     ...(k.filoPieno && { filo: filoMassimo(s) }), ...(k.rogo && { brucia: dannoRogo(s, eroe, k, null), turni: k.rogo.turni }), ...(k.corrode && { [k.con ? 'turniCorrode' : 'turni']: k.corrode, percentoCorrode: percento(REAZIONI.corrosione.difesa) }), ...(k.rigenera && { turni: k.rigenera, percentoTurno: Math.round(D.skill.germogli.parte * conArma(eroe, 'piuCure') * piuSkill(s, 'germogli') * 100) }),
                     ...(k.tuoni && { colpi: k.tuoni, percentoTuono: percento(D.skill.sovraccarico.piu * piuSkill(s, 'sovraccarico')) }), ...(k.raccoglie && { ognuna: Math.round(dannoSkill(s, eroe, id) * k.raccoglie / k.molt) }), ...(k.risana && { percentoRisana: percento(k.risana) }), ...(k.mira && { mira: k.mira, energia: k.energia }), ...(k.impeto && { percentoImpeto: percento(k.impeto * D.ulti.carica.spinta), percentoSpinta: percento(D.ulti.carica.spinta) }) };
-    return { ...(k.scuda && { scudo: quantoScuda(s, unita(s, k.di), id) }), ...(k.spore && { spore: k.spore }), ...(k.soffia && valoriBraci(s, k)), ...(k.provoca && { percentoRiduce: percentoRiduce(s) }), percento: Math.round((k.curaParte || 0) * 100), percentoRialza: Math.round((k.rialza || 0) * 100), ...valoriNodo(nodoDi(s, id)), danno: k.di ? autori.reduce((t, e) => t + Math.round(dannoSkill(s, e, id)), 0) : Math.round(dannoSkill(s, null, id)), ...(k.con && { uno: Math.round(dannoSkill(s, eroe, id)), due: Math.round(dannoSkill(s, autori[1], id)), braci: k.braci || 0, costo: autori.reduce((t, e) => t + pagaInDue(s, e), 0) }), ...altri };
+    return { ...(k.scuda && { scudo: quantoScuda(s, unita(s, k.di), id) }), ...(k.spore && { spore: k.spore }), ...(k.soffia && valoriBraci(s, k)), ...(k.provoca && { percentoRiduce: percentoRiduce(s) }), percento: Math.round((k.curaParte || 0) * 100), percentoRialza: Math.round((k.rialza || 0) * 100), ...valoriNodo(nodoDi(s, id)), danno: k.di ? autori.reduce((t, e) => t + Math.round(dannoSkill(s, e, id)), 0) : Math.round(dannoSkill(s, null, id)), ...(k.con && { uno: Math.round(dannoSkill(s, eroe, id)), due: Math.round(dannoSkill(s, autori[1], id)), braci: k.braci || 0, costo: autori.reduce((t, e) => t + pagaInDue(s, e, id), 0), serveUno: quotaInDue(s, eroe, id), serveDue: quotaInDue(s, autori[1], id) }), ...altri };
   }
   function valoriBuff(s, id, conPotenziamento = potenziato(s, id)) {
     const v = { ...G, percentoCerto, fuocoDanno: fuocoDanno(s), ...valoriDi(s, id, conPotenziamento) };

@@ -195,12 +195,16 @@ test('Juan: Mandria travolge tutti, Nitrito dà impeto anche a lui', () => {
 });
 
 test('Auto sa usare ogni ulti senza bloccarsi', () => {
+  // Quelle in due ruberebbero l'energia, tanto più se ne chiedono metà: qui si chiudono tutte, anche quelle aperte da subito. Auto le prova in insieme.js
+  const dati = copia(DATI);
+  for (const u of [...Object.values(dati.ulti), ...Object.values(dati.gilda.ulti)]) if (u.con) u.dopo ??= 'giardino';
+  const R = creaRegole(dati), D = R.dati;
   for (const chi of ['storia', 'gilda']) for (const giro of [1, 2]) {
     const p = progressi(), usate = new Set(), voluti = (chi === 'gilda' ? TUTTI : STORIA).filter(id => R.ultiPer(id)[giro]);
     for (const id of voluti) assert.ok(R.scegliPropria(p, id, R.ultiPer(id)[giro]));
     for (const squadra of chi === 'gilda' ? [TUTTI] : [['lui', 'lei', 'chierica', 'pietra', 'fuochista'], ['lui', 'lei', 'gladiatrice', 'assassino'], ['lui', 'lei', 'prefica', 'pietra']]) for (const seme of [1, 2, 3]) {
       const s = chi === 'gilda' ? R.iniziaGilda(p, seme, 'tribunale', squadra) : R.nuovaRun(seme, p, false, 'tribunale', 0, null, squadra);
-      for (const id of R.ultiInDue) if (D.ulti[id].dopo) s.completate[D.ulti[id].dopo] = 0;   // quelle in due ruberebbero l'energia: si provano in insieme.js
+      for (const id of R.ultiInDue) if (D.ulti[id].dopo) s.completate[D.ulti[id].dopo] = 0;
       for (const e of s.eroi) Object.assign(e, { pv: 9000, pvMax: 9000, energia: Math.min(e.energiaMassima, 1000) });
       for (let i = 0; i < 1500 && R.inCorso(s); i++) {
         const u = ['avanza', 'azione'].includes(s.fase) && R.ultiAutomatica(s);

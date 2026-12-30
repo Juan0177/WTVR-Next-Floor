@@ -468,6 +468,78 @@ test('nello scontro ogni messaggio parla di chi si sta leggendo: la ulti toccata
     assert.ok(ids.includes(`energia@${u}`), `${u}: ${ids}`);
   }
 });
+// La freccia sulla barra dei turni della Catena di fulmini: solo chi è indicato perde turno, non chi prende il salto
+const conTre = come => { const x = scontro({ gilda: true, regione: 'arena', ...come }), { p, stato } = x, [primo] = stato.nemici; stato.nemici = [0, 1, 2].map(i => ({ ...structuredClone(primo), id: 't' + i, pv: 1e6 + i, pvMax: 2e6, scudo: 0, lastre: 0, traccia: 'natura', attesa: 20 + i })); p.vista = new Map([...stato.eroi, ...stato.nemici].map(u => [u.id, { ...u }])); p.previsioni = R.previsioni(stato); return x; };
+test('Catena di fulmini: la freccia del ritardo è solo sul bersaglio, con Raduno su tutti', () => {
+  const { p, stato } = conTre(), frecce = () => [...p.spostamenti().keys()];
+  stato.attore = 'tullio';
+  p.anteprima = 'catena';
+  assert.deepEqual(frecce(), ['t0'], 'anche solo passandoci sopra: su chi sarà indicato');
+  p.anteprima = null; p.toccaSkill('catena');
+  assert.deepEqual(frecce(), [p.indicato()]);
+  p.indica('t2');
+  assert.deepEqual(frecce(), ['t2'], 'segue chi si indica');
+  for (const n of stato.nemici) n.radunato = 1;
+  assert.deepEqual(frecce(), ['t0', 't1', 't2']);
+});
+test('Catena di fulmini: i ritardi in mezzo ai colpi si vedono uno dopo l\'altro senza fermare la scena', async () => {
+  for (const raduno of [0, 1]) {
+    const { p, stato } = conTre(), scene = [], io = new Proxy(function () {}, { get: (o, k) => (k === 'then' ? undefined : k === Symbol.toPrimitive ? () => 0 : io), apply: () => io });
+    stato.attore = 'tullio';
+    for (const n of stato.nemici) n.radunato = raduno;
+    p.turni = R.barraTurni(stato);
+    const eventi = R.esegui(stato, 'catena', 't1');
+    assert.equal(eventi.filter(e => e.tipo === 'ritardo').length, raduno ? 3 : 1);
+    Object.assign(p, { stanza: new Proxy({}, { get: (o, k) => (k === 'mossa' ? async (id, chi, bersagli) => { scene.push([id, bersagli.length]); } : k === 'pausa' || k === 'rientrano' ? async () => {} : io) }), attore: () => io,
+      pannello: { disegna: niente, numero: niente, totale: { segna: niente }, preparaTurni: (prima, ev) => { assert.ok(prima.length && ev.turni.length); scene.push(['ritardo', ev.id]); }, scorriTurni: async () => {} } });
+    await p.mostra(eventi);
+    assert.equal(scene.filter(([id]) => id === 'catena').length, 1, 'una scena sola, prima dei ritardi'); assert.equal(scene[0][0], 'catena');
+    assert.deepEqual(scene.filter(([id]) => id === 'ritardo').map(x => x[1]), raduno ? ['t0', 't1', 't2'] : ['t1']);
+    for (const n of stato.nemici) assert.equal(p.vista.get(n.id).pv, n.pv, 'a scena finita la vista è quella vera');
+  }
+});
+// Le ulti di due compagni: la targa con i due volti c'è quando la mossa si può lanciare, qualunque parte di energia chieda
+test('la targa delle ulti in due compare appena basta l\'energia, e le barre dicono sempre quanto manca alla propria', () => {
+  for (const id of R.ultiInDue) for (const quota of [0.5, undefined]) {
+    const prima = D.ulti[id].quota, { di, con } = D.ulti[id];
+    D.ulti[id].quota = quota;
+    try {
+      for (const lingua of LINGUE) for (const [l, a] of [[640, 360], [360, 640]]) {
+        const { p, P, stato, fatte } = scontro({ lingua, l, a, regione: 'arena', squadra: R.dellaGilda(di) ? null : ['lui', 'lei', di, con], gilda: R.dellaGilda(di) }), due = [di, con].map(x => R.unita(stato, x)), caso = `${lingua} ${l}x${a} ${id} ${quota}`;
+        const vedi = () => { for (const e of stato.eroi) p.vista.get(e.id).energia = e.energia; return P.coppiePronte().map(c => c.id); };
+        for (const e of stato.eroi) e.energia = 0;
+        const { serveUno, serveDue } = R.valoriUlti(stato, id), serve = [serveUno, serveDue];
+        due.forEach((e, i) => { e.energia = serve[i]; });
+        assert.ok(vedi().includes(id), caso); assert.equal(R.bloccoUlti(stato, id), null);
+        due.forEach((e, i) => {                // la barra di ognuno è quella della sua ulti: a metà resta a metà, e non si dice pronta
+          const sua = R.ultiScelta(e), pronta = !R.bloccoUlti(stato, sua), fatta = [];
+          P.strisciaUlti = (x, ...r) => fatta.push(r.at(-1)); P.disegnaPropria(e.id, sua, 0, 0, 100, 16); delete P.strisciaUlti;
+          assert.equal(fatta[0].piena, pronta, `${caso}: ${sua}`);
+          if (quota) assert.ok(!pronta && fatta[0].parte < 0.75, `${caso}: ${sua} ${fatta[0].parte}`);
+        });
+        p.toccaPropria(id);
+        assert.equal(p.scelta, id, 'il primo tocco la sceglie, e fa entrare il richiamo');
+        const { testo } = { testo: p.detto() };
+        for (const [i, e] of due.entries()) assert.ok(testo.includes(`${p.nomeEroe(e.id)} ${serve[i]}`), `${caso}: ${testo}`);
+        P.scritte.length = 0; P.disegnaMessaggio();
+        const scritto = P.scritte.map(q => q.t).join(' ').replace(/\s+/g, ' ');
+        assert.ok(scritto.includes(p.testoMossa(id).split(' ').slice(-2).join(' ')), `${caso}: manca la fine, "${scritto}"`);
+        p.toccaPropria(id);
+        assert.equal(fatte.length, 1, 'il secondo la lancia'); assert.ok(!vedi().includes(id), `${caso}: spesa l'energia se ne va`);
+        due.forEach((e, i) => { e.energia = serve[i] - (i ? 0 : 1); });
+        assert.ok(!vedi().includes(id), `${caso}: a uno dei due manca poco`);
+      }
+    } finally { if (prima === undefined) delete D.ulti[id].quota; else D.ulti[id].quota = prima; }
+  }
+});
+test('le spiegazioni di spore, ulti in coppia e di ognuna di loro ci stanno, con l\'energia che serve a testa', () => {
+  for (const lingua of LINGUE) for (const [l, a] of MISURE) for (const voce of ['spore', 'inDue', ...R.ultiInDue.map(u => 'ulti.' + u)]) {
+    const u = voce.split('.')[1], { p, P, F } = scontro({ lingua, l, a, regione: 'arena', gilda: !u || R.dellaGilda(D.ulti[u].di), squadra: u && !R.dellaGilda(D.ulti[u].di) ? ['lui', 'lei', D.ulti[u].di, D.ulti[u].con] : null }), { testo } = Glossario.spiega(voce, p), largo = Math.min(F.largo - 32, testo.length > 420 && F.largo > F.alto ? 430 : 330), alto = P.aCapo(testo, largo - 28).length * 15 + 56;
+    assert.ok(alto <= F.scena - 4, `${lingua} ${l}x${a} ${voce}: ${alto} su ${F.scena}`);
+    assert.doesNotMatch(testo, /[{}]|undefined|NaN/, voce);
+    if (u) { const v = R.valoriUlti(p.stato, u); assert.ok(testo.endsWith(`${p.nomeEroe(D.ulti[u].di)} ${v.serveUno}, ${p.nomeEroe(D.ulti[u].con)} ${v.serveDue}.`), testo); }
+  }
+});
 test('la spiegazione di energia e ulti ci sta sullo schermo più piccolo', () => {
   for (const lingua of LINGUE) for (const [l, a] of MISURE) for (const u of Object.keys(D.ulti).filter(u => D.ulti[u].energia !== 0)) {
     const gilda = D.ulti[u].di && R.dellaGilda(D.ulti[u].di), { p, P, F } = scontro({ lingua, l, a, gilda, regione: 'arena' });

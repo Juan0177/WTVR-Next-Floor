@@ -1,4 +1,4 @@
-/* INSIEME: le ulti di due compagni. Quando sono carichi tutti e due compare la loro targa, sotto alle altre: i due volti e il nome.
+/* INSIEME: le ulti di due compagni. Quando hanno tutti e due l'energia che serve (lo dice R.bloccoUlti, e può bastare meno di quella della propria) compare la loro targa, sotto alle altre: i due volti e il nome.
    Se sono tante restano solo i volti. I tasti e il controller le trovano in listaUlti, dopo quelle di ognuno. */
 const coppiePronte = p => (p.auto || !p.stato ? [] : R.ultiInsieme(p.stato).filter(id => !R.bloccoUlti(p.stato, id)));
 ETICHETTE.push({ id: 'insieme', c: p => coppiePronte(p).length > 0, tocca: null, disegna: q => q.disegnaCoppie(), parole: [] });   // non si tocca lei: si toccano le sue

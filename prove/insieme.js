@@ -39,16 +39,18 @@ test('ogni compagno è in due coppie, la Prefica solo in quella con Elio, sempre
   }
   for (const [l, T] of Object.entries(TESTI)) for (const id of R.ultiInDue) assert.ok((T.ulti[id] || T.gilda.ulti[id]).testo, `${l} ${id}`);
 });
-test('serve la carica di tutti e due, in piedi, e ognuno paga il costo della sua', () => {
+// Quanta energia chiede a ognuno: il costo della sua, o solo la parte scritta in quota. Quali ce l'hanno lo dicono i dati
+const serveA = (s, e, id, d = D) => Math.ceil(R.costoPropria(s, e) * (d.ulti[id].quota ?? 1));
+test('serve l\'energia di tutti e due, in piedi, e ognuno paga il costo della sua o la parte che dice quota', () => {
   for (const id of R.ultiInDue) for (const manca of ['di', 'con']) {
-    const { s } = scontro(per(id)), e = R.unita(s, D.ulti[id][manca]), costo = R.costoPropria(s, e);
+    const { s } = scontro(per(id)), e = R.unita(s, D.ulti[id][manca]), costo = serveA(s, e, id);
     e.energia = costo - 1;
     assert.equal(R.bloccoUlti(s, id), 'cariche', id);
     e.energia = costo; e.pv = 0;
     assert.equal(R.bloccoUlti(s, id), 'aTerra');
     e.pv = 1000;
     assert.equal(R.bloccoUlti(s, id), null);
-    const altro = R.unita(s, D.ulti[id][manca === 'di' ? 'con' : 'di']), prima = altro.energia, suo = R.costoPropria(s, altro), ev = R.lanciaUlti(s, id);
+    const altro = R.unita(s, D.ulti[id][manca === 'di' ? 'con' : 'di']), prima = altro.energia, suo = serveA(s, altro, id), ev = R.lanciaUlti(s, id);
     assert.ok(ev);
     // chi si carica quando gli altri attaccano può averne già ripresa un po'
     const ripresa = x => (R.ultiScelta(x) && D.ulti[R.ultiScelta(x)].mira && D.ulti[id].bersaglio === 'tutti' ? D.ulti[R.ultiScelta(x)].mira : 0);
@@ -58,8 +60,48 @@ test('serve la carica di tutti e due, in piedi, e ognuno paga il costo della sua
 test('Il conto ci mette il minimo e tiene il resto', () => {
   const { s, assassino } = scontro(['fuochista', 'assassino']);
   assassino.energia = 250;
+  assert.equal(R.costoPropria(s, assassino), 100);
   assert.ok(R.lanciaUlti(s, 'fumoECenere'));
-  assert.equal(assassino.energia, 150);
+  assert.equal(assassino.energia, 250 - 100 * (D.ulti.fumoECenere.quota ?? 1));
+});
+// Le stesse regole con la quota scelta qui, così la prova non dipende da quali ulti ce l'hanno adesso
+function conQuota(id, quota) { const dati = copia(DATI), k = dati.ulti[id] || dati.gilda.ulti[id]; if (quota) k.quota = quota; else delete k.quota; return creaRegole(dati); }
+test('con metà quota basta metà dell\'energia a testa, e si paga metà; senza quota ci vuole e si paga tutta', () => {
+  for (const id of R.ultiInDue) for (const quota of [0.5, 0]) {
+    const regole = conQuota(id, quota), { s } = scontro(per(id), { regole }), due = [D.ulti[id].di, D.ulti[id].con].map(x => regole.unita(s, x)), serve = due.map(e => Math.ceil(regole.costoPropria(s, e) * (quota || 1)));
+    const { serveUno, serveDue, costo } = regole.valoriUlti(s, id);
+    assert.deepEqual([serveUno, serveDue], serve, `${id}: i numeri che si leggono`); assert.equal(costo, serve[0] + serve[1], id);
+    due.forEach((e, i) => { e.energia = serve[i]; });
+    assert.equal(regole.bloccoUlti(s, id), null, id);
+    due.forEach((e, i) => { e.energia = serve[i] - 1; assert.equal(regole.bloccoUlti(s, id), 'cariche', `${id}: a ${e.id} manca poco`); e.energia = serve[i]; });
+    due.forEach(e => { e.energia = e.energiaMassima; });
+    const ev = regole.lanciaUlti(s, id), speso = due.map(e => e.energiaMassima - ev.find(x => x.id === e.id && x.tipo === 'energiaPropria').cambi.energia);
+    assert.deepEqual(speso, serve, `${id}: quanto pagano`);
+  }
+});
+test('Il conto chiede metà del suo minimo, e Juan metà di quello da cui parte', () => {
+  let x = scontro(['prefica', 'assassino'], { regole: conQuota('ultimoSaluto', 0.5) }), regole = conQuota('ultimoSaluto', 0.5);
+  x.assassino.energia = 49; assert.equal(regole.bloccoUlti(x.s, 'ultimoSaluto'), 'cariche');
+  x.assassino.energia = 50; assert.equal(regole.bloccoUlti(x.s, 'ultimoSaluto'), null);
+  assert.ok(regole.lanciaUlti(x.s, 'ultimoSaluto')); assert.equal(x.assassino.energia, 0);
+  regole = conQuota('zoccoliERadici', 0.5);
+  for (const propria of R.ultiPer('juan')) {
+    x = scontro('gilda', { regole, proprie: { juan: propria } });
+    const serve = Math.ceil(D.ulti[propria].energia / 2);
+    x.juan.energia = serve - 1; assert.equal(regole.bloccoUlti(x.s, 'zoccoliERadici'), 'cariche', propria);
+    x.juan.energia = serve + 7; assert.equal(regole.bloccoUlti(x.s, 'zoccoliERadici'), null, propria);
+    const ev = regole.lanciaUlti(x.s, 'zoccoliERadici');
+    assert.equal(ev.find(e => e.id === 'juan' && e.tipo === 'energiaPropria').cambi.energia, 7, `${propria}: paga metà, il resto gli rimane`);
+  }
+});
+test('l\'armatura per le ulti in due toglie dalla metà che si paga, non da quella che serve', () => {
+  for (const id of ['ultimoSaluto', 'bancoDiNebbia']) {
+    const regole = conQuota(id, 0.5), { s } = scontro(per(id), { regole }), e = regole.unita(s, D.ulti[id].con), pezzo = Object.keys(D.gear).find(g => D.gear[g].per === e.id && D.gear[g].inDue), serve = Math.ceil(regole.costoPropria(s, e) / 2);
+    e.perUlti = [pezzo];
+    e.energia = serve - 1; assert.equal(regole.bloccoUlti(s, id), 'cariche');
+    e.energia = serve; assert.ok(regole.lanciaUlti(s, id));
+    assert.equal(e.energia, serve - Math.round(serve * (1 - D.gear[pezzo].inDue)), id);
+  }
 });
 test('l\'anteprima dice i danni giusti, a uno e a più nemici', () => {
   for (const id of R.ultiInDue.filter(id => D.ulti[id].molt)) for (const quanti of [1, 2, 3]) {

@@ -22,7 +22,7 @@ const VOCI_CONSIGLI = (() => {
     { id: 'sbilanciato', zona: 'cripta', lezione: 'combo', c: p => in2(p) && tocca(p, 'lei') && nemico(p, n => n.sbilanciato), mostra: (n, p) => ['mosse', stati(n, p)], valori: ilNemico },
     { id: 'puntiPersi', zona: 'cripta', lezione: 'basi', c: p => p.punti >= R.puntiMassimi(p.stato) && p.pannello.mosse().some(id => R.costoDi(p.stato, id) > 0 && puo(p, id)), mostra: () => ['punti', 'mosse'], valori: (_, p) => ({ punti: p.punti }) },
     { id: 'carica', zona: 'cripta', c: p => nemico(p, n => n.inCarica && p.previsioni[n.id]?.colpi), mostra: sopra, valori: ilNemico },
-    { id: 'inDue', zona: 'osservatorio', lezione: 'inDue', c: p => coppiePronte(p)[0], mostra: () => 'insieme', valori: (id, p) => ({ uno: p.nomeEroe(D.ulti[id].di), due: p.nomeEroe(D.ulti[id].con), quale: p.nomeMossa(id) }) },
+    { id: 'inDue', zona: 'osservatorio', lezione: 'inDue', c: p => coppiePronte(p)[0], mostra: () => 'insieme', valori: (id, p) => ({ uno: p.nomeEroe(D.ulti[id].di), due: p.nomeEroe(D.ulti[id].con), quale: p.nomeMossa(id), ...Glossario.serveInDue(p.stato, id) }) },
     { id: 'ultiPropria', zona: 'fucina', lezione: 'chierica', c: p => eroe(p, e => D.personaggi[e.id].ruolo !== 'protagonista' && R.ultiScelta(e) && !R.bloccoUlti(p.stato, R.ultiScelta(e))), mostra: e => ['ulti:' + R.ultiScelta(e), scheda(e)], valori: (e, p) => ({ ...ilSuo(e, p), quale: p.nomeMossa(R.ultiScelta(e)) }) },
     { id: 'parata', zona: 'tribunale', lezione: 'parata', c: p => prossima(p, i => i.para), mostra: (n, p) => [sopra(n, p), 'scheda:' + p.previsioni[n.id].para], valori: (n, p) => ({ ...ilNemico(n, p), chi: p.nome(p.previsioni[n.id].para) }) },
     { id: 'morale', c: p => eroe(p, e => e.sconforto > 0), mostra: scheda },
