@@ -89,4 +89,4 @@ function crc(b) {
   return ~c >>> 0;
 }
 
-module.exports = Tela;
+module.exports = Object.assign(Tela, { crc });

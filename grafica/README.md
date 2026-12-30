@@ -8,6 +8,17 @@ Riempie lo schermo, in orizzontale e in verticale: il formato si sceglie dalla f
 
 Nelle Impostazioni e nel Menu si può fissare una scala più piccola (`scala.js`): Auto è la più grande che ci sta, le altre vanno solo per numeri interi e solo finché lo schermo resta pieno. Dove ne va bene una sola non c'è scelta. Nel borgo cambiano solo comandi e scritte, perché il mondo si ingrandisce di conseguenza; negli scontri rimpiccioliscono anche i personaggi e si vede più stanza. La scelta resta nel browser, fuori dal salvataggio. Le misure le controlla `prove/scala.js`.
 
+## L'avvio
+
+Finché non c'è il titolo si vede una barra. È scritta in `index.html` (stile, `#carica` e lo script `Caricamento`), prima di ogni altro script, così compare subito; i colori sono quelli di `colori` in `aspetto.js`, copiati perché a quel punto non è ancora arrivato.
+
+- Avanza davvero: ogni script conta quanto pesa compresso, appena arriva. I disegni (`generati/immagini.js`), che sono più di metà, contano un pezzo alla volta: dal sito li scarica `Caricamento.disegni`, e `avvio.js` li aspetta con `Caricamento.arrivati()`. Per questo `IMMAGINI`, `CARATTERE` e `PASSI` esistono solo da lì in poi, non mentre si caricano gli altri script. Con un doppio clic, o con tutto in un file solo, quello script si carica come gli altri.
+- I pesi sono in `PESI`, `ALTRO`, `SCRIPT` e `lungo`, in KB. Bastano vicini al vero: se si allontanano lo dice `prove/avvio.js`.
+- Se un file non arriva, o uno script si ferma, la barra diventa rossa e compare il segno per ricaricare: basta un tocco o un tasto. Lo stesso segno compare dopo un minuto senza che arrivi niente, ma se la rete riparte la barra continua.
+- Niente parole, perché i testi non sono ancora arrivati.
+
+`node --test prove/avvio.js` controlla la barra in una pagina vera (vuole Playwright, altrimenti quelle prove si saltano), che tutto resti sotto i 3000 KB compressi e che i disegni in `generati/` siano identici ai PNG di partenza.
+
 ## La schermata del titolo
 
 È la prima cosa che si vede. I pulsanti si scelgono con un tocco, con il mouse o con le frecce e Invio.
@@ -333,8 +344,9 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `prova.js` | `?prova`: entrare subito nel Castello con l'Assassino, senza toccare i salvataggi |
 | `drive.js` | Autosave su Google Drive: quando salvare e quale salvataggio tenere |
 | `partita.js` | Passa i comandi alle regole e ne mostra gli eventi |
-| `avvio.js` | Carica le immagini, avvia Phaser, adatta il gioco alla finestra |
-| `generati/` | Copia automatica di regole e immagini: non si modifica a mano |
+| `index.html` | L'ordine degli script e la barra di caricamento |
+| `avvio.js` | Apre le immagini, avvia Phaser, adatta il gioco alla finestra |
+| `generati/` | Copia automatica di regole e immagini: non si modifica a mano. `impronte.json` serve solo a `genera.js` |
 
 ## Dopo una modifica
 
@@ -345,6 +357,10 @@ node grafica/strumenti/genera.js
 node grafica/strumenti/genera.js --controlla         # dice solo se manca un aggiornamento
 node grafica/strumenti/genera.js --unico gioco.html  # tutto in un file, comodo da mandare al telefono
 ```
+
+In `generati/immagini.js` i PNG non sono quelli di `segnaposto/` e `asset/` così come sono: `genera.js` li riscrive a tavolozza (`strumenti/png.js`), con gli stessi identici pixel e metà del peso. I livelli di un pezzo di gear e le tappe di una mappa si somigliano, quindi di molti c'è solo ciò che cambia, da disegnare sopra a un altro: la voce è `[quello sotto, ritocco]` invece di una stringa sola, e `Vestiti.immagini` tiene per ogni pezzo l'elenco di immagini da sovrapporre. Un PNG che non è RGBA a 8 bit, o con più di 256 colori, resta com'è.
+
+Riscriverli tutti prende mezzo minuto, ma `genera.js` rifà solo quelli cambiati: li riconosce da `generati/impronte.json`. Se unendo due rami c'è un conflitto in `generati/`, si tiene una versione qualsiasi e si rilancia `genera.js`.
 
 Un compagno nuovo vuole lo sprite in `unita`, il suo gear in `gear`, quello del borgo in `passi`, il posto nel titolo in `eroi` e le sue frasi in `compagni` dentro `testi.js`. Nella stanza non serve un posto: prende quello di chi non è venuto. Al villaggio gli serve un posto in più in `riserve`, dentro `mappe.js`, per quando resta a casa.
 
