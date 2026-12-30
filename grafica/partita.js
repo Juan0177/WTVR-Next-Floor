@@ -332,9 +332,9 @@ class Partita {
   // Chi si può colpire o aiutare con la mossa scelta, da sinistra a destra. Vuoto se non c'è da scegliere nessuno
   mirabili() {
     if (!this.scelta || !(this.mioTurno || this.staMirando) || mossaDi(this.scelta).soloSe || (D.ulti[this.scelta] && !this.conMira(this.scelta))) return [];
-    const x = id => this.attore(id)?.casa.x ?? 0;
-    return R.bersagliValidi(this.stato, this.scelta).map(n => n.id).sort((a, b) => x(a) - x(b));
+    return this.daSinistra(R.bersagliValidi(this.stato, this.scelta).map(n => n.id));
   }
+  daSinistra(ids) { const x = id => this.attore(id)?.casa.x ?? 0; return ids.sort((a, b) => x(a) - x(b)); }
   // Chi prende la mossa se la si sceglie di nuovo: l'ultimo indicato o colpito, e se non c'è più quello a cui manca meno per cadere. Mai, se si può, uno immune o che una legge vieta di colpire
   indicato(ids = this.mirabili(), mossa = this.scelta) {
     if (ids.length < 2 || ids.includes(this.mirato)) return ids.includes(this.mirato) ? this.mirato : ids[0];
@@ -351,7 +351,7 @@ class Partita {
   // Di quanti posti la mossa scelta sposterebbe ognuno sulla barra dei turni: id -> { verso, posti }. Una mossa che salta su altri sposta solo il bersaglio: si vede solo su chi è indicato
   spostamenti() {
     const mossa = (this.mioTurno || this.staMirando) && this.mostrata;
-    const tutti = mossa ? R.spostamentiPrevisti(this.stato, mossa) : [], uno = tutti.length && D.skill[mossa]?.salta && !this.prendeTutti(mossa) && this.indicato(this.bersagli(), mossa);
+    const tutti = mossa ? R.spostamentiPrevisti(this.stato, mossa) : [], uno = tutti.length && D.skill[mossa]?.salta && !this.prendeTutti(mossa) && this.indicato(this.daSinistra(this.bersagli()), mossa);
     return new Map(tutti.filter(x => !uno || x.id === uno).map(x => [x.id, x]));
   }
   // Che cosa darebbe la mossa scelta a ogni alleato: id -> { testo, mirabile }

@@ -1711,25 +1711,25 @@ const DATI = {
     dopo: 'fucina', volte: 10, premio: { prima: 0.5, poi: 0.2 }, quanta: 3000, pesi: { teatro: 0.25, tribunale: 0.25, giardino: 0.25, pozzo: 0.25 }, pochi: { vita: 0.3, danno: 0.5 }, quinto: 0.3,   // quinto: danno in più contro chi entra in cinque, dove i colpi si dividono su più persone
     ombre: {
       guardiano:   { vita: 6.04, danno: 0.642, nodi: { vita: 0.5, danno: 1.188 }, tratti: { vita: 0.2, danno: 0.45 }, gilda: { vita: 2.05, danno: 0.91, senza: { vita: 1.6, danno: 0.78 } } },
-      re:          { vita: 18.2, danno: 0.23, nodi: { vita: 1.02, danno: 3.42 }, tratti: { vita: 0.15, danno: 0.5 }, gilda: { vita: 1.25, danno: 1.75, senza: { vita: 0.85, danno: 0.62 } } },
+      re:          { vita: 18.2, danno: 0.23, nodi: { vita: 1.02, danno: 3.42 }, tratti: { vita: 0.15, danno: 0.5 }, gilda: { vita: 1.5, danno: 2.8, senza: { vita: 0.85, danno: 0.62 } } },
       capomastro:  { vita: 6.16, danno: 0.536, nodi: { vita: 0.625, danno: 1.5 }, tratti: { vita: 0.2, danno: 0.45 }, gilda: { vita: 2.5, danno: 0.7, senza: { vita: 1.6, danno: 0.65 } } },
-      colosso:     { vita: 23.5, danno: 0.665, nodi: { vita: 0.813, danno: 1.813 }, tratti: { vita: 0.3, danno: 0.45 }, gilda: { vita: 1.12, danno: 0.875, senza: { vita: 0.88, danno: 0.47 } } },
+      colosso:     { vita: 23.5, danno: 0.665, nodi: { vita: 0.813, danno: 1.813 }, tratti: { vita: 0.3, danno: 0.45 }, gilda: { vita: 1.14, danno: 0.89, senza: { vita: 0.98, danno: 0.57 } } },
       beniamino:   { vita: 5.6, danno: 0.607, nodi: { vita: 1.375, danno: 2.188 }, tratti: { vita: 0.45, danno: 0.9 }, gilda: { vita: 2.19, danno: 1.45, senza: { vita: 1.15, danno: 0.36 } } },
       campionessa: { vita: 48, danno: 0.33, nodi: { vita: 4, danno: 4.4 }, tratti: { vita: 0.25, danno: 0.75 }, gilda: { vita: 0.054, danno: 1.05, senza: { vita: 0.035, danno: 0.21 } } },
       mastro:      { vita: 7.12, danno: 0.893, nodi: { vita: 0.875, danno: 1.25 }, tratti: { vita: 0.3, danno: 0.45 }, gilda: { vita: 2.05, danno: 0.93, senza: { vita: 0.8, danno: 0.72 } } },
-      regina:      { vita: 20.7, danno: 0.665, nodi: { vita: 1.063, danno: 1.75 }, tratti: { vita: 0.3, danno: 0.45 }, gilda: { vita: 1.4, danno: 0.74, senza: { vita: 0.98, danno: 0.61 } } },
+      regina:      { vita: 20.7, danno: 0.665, nodi: { vita: 1.063, danno: 1.75 }, tratti: { vita: 0.3, danno: 0.45 }, gilda: { vita: 1.42, danno: 0.77, senza: { vita: 1.06, danno: 0.7 } } },
       orologiaio:  { vita: 4.3, danno: 0.512, nodi: { vita: 1.438, danno: 2.188 }, tratti: { vita: 0.2, danno: 0.3 }, gilda: { vita: 1.9, danno: 0.66, senza: { vita: 1.04, danno: 0.45 } } },
-      astronoma:   { vita: 1.52, danno: 0.174, nodi: { vita: 1.563, danno: 2.563 }, tratti: { vita: 0.45, danno: 0.6 }, gilda: { vita: 1.43, danno: 1.52, senza: { vita: 0.94, danno: 0.69 } } },
+      astronoma:   { vita: 1.52, danno: 0.174, nodi: { vita: 1.563, danno: 2.563 }, tratti: { vita: 0.45, danno: 0.6 }, gilda: { vita: 1.47, danno: 1.57, senza: { vita: 0.94, danno: 0.69 } } },
       suggeritore: { vita: 3.4, danno: 0.59, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.15, danno: 0.35 }, gilda: { vita: 1.35, danno: 0.78, senza: { vita: 1.25, danno: 0.65 } } },
       impresario:  { vita: 5.7, danno: 0.3, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.5, danno: 0.8 }, gilda: { vita: 0.57, danno: 1.08, senza: { vita: 0.78, danno: 1.43 } } },
       avvocato:    { vita: 2.88, danno: 0.45, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.15, danno: 0.35 }, gilda: { vita: 2.4, danno: 0.74, senza: { vita: 1.6, danno: 0.42 } } },
-      giudice:     { vita: 2.2, danno: 0.38, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.55 }, gilda: { vita: 0.58, danno: 1.2, senza: { vita: 0.8, danno: 0.305 } } },
+      giudice:     { vita: 2.2, danno: 0.38, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.55 }, gilda: { vita: 0.69, danno: 1.54, senza: { vita: 1.2, danno: 0.7 } } },
       spaventapasseri: { vita: 1.6, danno: 0.52, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.7 }, gilda: { vita: 1.56, danno: 1, senza: { vita: 1.63, danno: 0.73 } } },
       orso:        { vita: 1.4, danno: 0.41, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.7 }, gilda: { vita: 1.52, danno: 0.86, senza: { vita: 1.36, danno: 0.75 } } },
-      giardiniera: { vita: 5.4, danno: 0.2, nodi: { vita: 2.2, danno: 0.4 }, tratti: { vita: 0.4, danno: 0.2 }, gilda: { vita: 2.3, danno: 1.45, senza: { vita: 1.21, danno: 0.38 } } },
+      giardiniera: { vita: 5.4, danno: 0.2, nodi: { vita: 2.2, danno: 0.4 }, tratti: { vita: 0.4, danno: 0.2 }, gilda: { vita: 2.95, danno: 2.05, senza: { vita: 1.55, danno: 0.6 } } },
       verricello:  { vita: 1.35, danno: 0.36, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.7 }, gilda: { vita: 2.52, danno: 0.97, senza: { vita: 1.63, danno: 0.75 } } },
       riflesso:    { vita: 1.5, danno: 0.39, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.7 }, gilda: { vita: 1.73, danno: 0.9, senza: { vita: 1.7, danno: 0.74 } } },
-      custode:     { vita: 1.55, danno: 0.315, nodi: { vita: 0.8, danno: 1.6 }, tratti: { vita: 1.1, danno: 1.2 }, gilda: { vita: 2.68, danno: 1.27, senza: { vita: 1.53, danno: 0.64 } } },
+      custode:     { vita: 1.55, danno: 0.315, nodi: { vita: 0.8, danno: 1.6 }, tratti: { vita: 1.1, danno: 1.2 }, gilda: { vita: 2.68, danno: 1.27, senza: { vita: 1.72, danno: 0.74 } } },
     },
   },
 
@@ -6899,7 +6899,7 @@ function creaRegole(DATI) {
     if (x.base) return !!k.guadagno;
     if (x.ulti) return eUlti;
     if (x.alleati) return ['alleato', 'party', 'coppia', 'se'].includes(k.bersaglio);
-    if (x.turni) return (!k.guadagno && ritardoDi(s, idSkill) > 0) || !!k.stordisce || !!k.subito || (!!k.benedice && haNodo(s, 'primaTu'));
+    if (x.turni) return (!k.guadagno && ritardoDi(s, idSkill) > 0) || !!conNodi(s, idSkill).stordisce || !!k.subito || (!!k.benedice && haNodo(s, 'primaTu'));
     const nemici = vivi(s.nemici), presi = k.bersaglio === 'tutti' || (!eUlti && colpisceTutti(s, idSkill)) ? nemici : [b];
     return nemici.length > 1 && attacca(k) && presi.some(n => n && s.leggi.ultimi.includes(n.id));
   }
@@ -7161,12 +7161,13 @@ function creaRegole(DATI) {
     let puntoFreccia = false;
     const folla = vivi(s.nemici).length;     // si conta prima che qualcuno cada
     const tornano = rimbalzo(s, idSkill, bersagli), vetri = vetriDi(bersagli), certo = k.molt && eroe.certo, sicuro = mossaCerta(s, idSkill), reazioni = reazioniDi(s, eroe, idSkill, bersagli);
+    const parti = new Map(bersagli.map(b => [b, parteDi(s, k, b, bersagli)]));   // prima che qualcuno cada: chi era radunato conta fino in fondo
     for (const b of bersagli) {
       if (b.pv <= 0) continue;                // può essere già morto per un'esplosione
       const sfruttaMarchio = b.marchiato && k.consumaMarchio, sfruttaSbilanciato = b.sbilanciato && conMani(eroe, 'lei', idSkill), eraIntero = b.pv >= b.pvMax, { barra } = b;
       if (k.spacca) sfonda(s, ev, b, k);
       if (k.raduna) cambia(ev, b, { radunato: k.raduna });
-      if (k.molt) colpoEroe(s, eroe, b, dannoSkill(s, eroe, idSkill, b, folla) * parteDi(s, k, b, bersagli), ev, false, sicuro, idSkill);
+      if (k.molt) colpoEroe(s, eroe, b, dannoSkill(s, eroe, idSkill, b, folla) * parti.get(b), ev, false, sicuro, idSkill);
       if (certo) infrangi(s, ev, b);
       if (s.gilda && k.molt) segna(ev, eroe, k, b, reazioni, barra);
       if (k.raccoglie && b.spore) cambia(ev, b, { spore: Math.min(b.spore, k.lascia || 0) });
@@ -7201,7 +7202,7 @@ function creaRegole(DATI) {
         if (caldo) premia(s, ev, b);
         if (ha(s, 'vapore') && ferito) curaConGrazia(s, ev, ferito, tolto * valore(s, 'vapore').cura);
       }
-      if (parteDi(s, k, b, bersagli) === 1) ritarda(s, ev, idSkill, b);   // chi prende solo il salto della Catena non perde turno
+      if (parti.get(b) === 1) ritarda(s, ev, idSkill, b);   // chi prende solo il salto della Catena non perde turno
     }
     if (k.maledice) affattura(s, ev, eroe, bersagli, k.maledice);
     if (k.raduna && ha(s, 'campanaMorto') && eroe.id === D.buff.campanaMorto.per) cambiaEnergia(s, ev, valore(s, 'campanaMorto').energia);
@@ -8063,7 +8064,7 @@ function creaRegole(DATI) {
     const arrivano = Object.entries(previsioni(s)).filter(([id, i]) => i.tipo === 'colpo' && !i.tutti && unita(s, id).attesa < intervallo(eroe) + 20).map(([, i]) => i);
     function voto(id, bersagli) {
       const k = conNodi(s, id);
-      let v = (k.guadagno ? (s.punti < puntiMassimi(s) ? 0.35 : 0) : -0.35 * costoDi(s, id)) - (annoia(s, id) ? 0.4 : 0);
+      let v = (k.guadagno ? (s.punti < puntiMassimi(s) ? 0.35 : 0) : -0.35 * costoDi(s, id)) - (annoia(s, id) ? 0.4 : 0), chiude = false;
       if (k.molt) {
         const reazioni = reazioniPreviste(s, id, bersagli), totale = new Map(bersagli.map(n => [n.id, Math.round(dannoPrevisto(s, id, n) * parteDi(s, k, n, bersagli))]));
         for (const r of reazioni) {
@@ -8072,7 +8073,9 @@ function creaRegole(DATI) {
         }
         for (const [chi, danno] of totale) v += vale(unita(s, chi), danno, k);
         v += 0.1 * bersagli.filter(n => !n.traccia).length;
+        if ([...totale].filter(([chi, danno]) => danno >= unita(s, chi).pv + (unita(s, chi).scudo || 0) && unita(s, chi).barra === barreDi(unita(s, chi))).length === nemici.length) chiude = true;
       }
+      if (!chiude && infrante(s, id, bersagli[0]).length) v -= 2;   // una condanna costa vita a chi la fa: solo se salva qualcuno, o se lo scontro finisce lì
       // Vale quanto gli altri faranno in più prima del suo prossimo turno, o quanta difesa cade e per quanto resta fermo
       if (k.raduna) v += (nemici.length - 1) * 1.1 * Math.min(4, eroi.length - 1) * 0.6;
       if (k.spacca) v += D.nemici[bersagli[0].tipo].capo ? 0.6 + 4 * Math.max(0, difesa({ ...bersagli[0], sbilanciato: 0 })) : 0.3;

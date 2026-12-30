@@ -217,6 +217,21 @@ test('Puntualità vieta ogni mossa che sposta i turni, anche quelle che fanno pe
     tocca(s, chi);
     assert.deepEqual(R.infrante(s, id, n), vietata ? ['puntualita'] : [], id);
   }
+  s.nodi = ['radunoStretto'];
+  tocca(s, 'juan');
+  assert.deepEqual(R.infrante(s, 'raduno', n), ['puntualita'], 'con il nodo Raduno fa perdere turno');
+  s.nodi = [];
+  tocca(s, 'tullio');
+  assert.notEqual(R.sceltaAutomatica(s).skill, 'catena', 'Auto non si fa condannare se ha di meglio');
+});
+test('Catena dopo Raduno: se il primo cade, gli altri prendono comunque il colpo pieno promesso', () => {
+  const { s, n, n2 } = scontro(2);
+  n.pv = 1; n.radunato = 1; n2.radunato = 0;
+  tocca(s, 'tullio');
+  const atteso = R.dannoPrevisto(s, 'catena', n2), ev = R.esegui(s, 'catena', n.id);
+  assert.equal(n.pv, 0);
+  assert.equal(danni(ev, n2.id)[0].valore, atteso);
+  assert.ok(ev.some(e => e.tipo === 'ritardo' && e.id === n2.id));
 });
 
 test('Nerina, Raccolto: consuma le spore, e ognuna vale danno in più', () => {
