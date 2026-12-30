@@ -348,8 +348,8 @@ for (const [n, [capelli, veste, calzoni, cappello]] of [['#6e4630', '#4f8fa8', '
   for (let r = 0; r < 6; r++) for (let k = -1; k < 7; k++) { const da = Math.max(6, 6 + k * 18 + (r % 2) * 9), fino = Math.min(106, 6 + k * 18 + (r % 2) * 9 + 17); if (fino > da) { const [c, l] = PIETRA[(k * 5 + r * 7 + 7) % 3]; t.rett(da, r * 8, fino - da, 7, c); t.rett(da, r * 8, fino - da, 1, l); } }
   for (const [x, v] of [[32, 1], [68, -1]]) {       // gli occhi: finestre accese, con la palpebra di pietra che pende verso il centro
     t.pezzo(NERO, q => { q.rett(x - 3, 10, 18, 25, '#8e96be'); });
-    t.rett(x, 13, 12, 19, NERO); t.rett(x + 1, 14, 10, 17, ORO); t.rett(x + 5, 14, 2, 17, NERO); t.rett(x + 1, 22, 10, 1, NERO); t.rett(x + 1, 28, 10, 3, '#e8842c');
-    t.pezzo(NERO, q => q.poligono(v > 0 ? [[x - 4, 6], [x + 16, 12], [x + 16, 17], [x - 4, 11]] : [[x - 4, 12], [x + 16, 6], [x + 16, 11], [x - 4, 17]], '#5a628a'));
+    t.rett(x - 1, 13, 14, 22, NERO); t.incolla(finestra, x, 14);       // allo stesso posto delle altre, perché titolo.js ci accende sopra le sue
+    t.pezzo(NERO, q => q.poligono(v > 0 ? [[x - 5, 2], [x + 16, 9], [x + 16, 14], [x - 5, 7]] : [[x - 5, 9], [x + 16, 2], [x + 16, 7], [x - 5, 14]], '#5a628a'));
   }
   for (const [a, b, c, d] of [[6, 22, 14, 26], [106, 90, 98, 86]]) { t.pezzo(NERO, q => { q.poligono([[a, 0], [b, 0], [c, 24], [d - (a < 50 ? 6 : -6), 45], [a, 45]], MANTO); q.linea((a + b) / 2, 0, (a + c) / 2 + (a < 50 ? 1 : -1), 44, MANTOS, 3); }); }
   t.rett(5, 0, 1, 56, NERO); t.rett(106, 0, 1, 56, NERO);
