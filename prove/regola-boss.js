@@ -466,6 +466,21 @@ test('una run della versione 50 contro ognuno dei dieci boss si riapre, passa ai
   const p = progressi('fucina', true), s = R.iniziaOmbra(p, 1, 'colosso'), testo = JSON.parse(R.scriviSalvataggio(p, {}, s)); testo.versione = 50;
   assert.equal(R.leggiSalvataggio(JSON.stringify(testo)).run.nemici[0].attacco, s.nemici[0].attacco);
 });
+test('una run lasciata contro l\'Orologiaio, anche di quando non aveva lo scudo, si riapre in ogni momento e va avanti', () => {
+  for (const finite of [false, true]) for (const vecchia of [false, true]) {
+    const { p, s, n } = orologiaio({ finite });
+    if (vecchia) { const intera = Math.round(n.pvMax / DATI.nemici.orologiaio.conScudo); Object.assign(n, { scudo: 0, pv: intera, pvMax: intera }); for (const k of ['errori', 'crolla']) delete n[k]; }
+    let suTutto = false;
+    for (let i = 0; i < 60 && R.inCorso(s) && s.piano === 5; i++) {
+      intero(s); n.pv = n.pvMax;
+      const letto = R.leggiSalvataggio(R.scriviSalvataggio(p, {}, s));
+      assert.deepEqual(letto?.run?.nemici, copia(s.nemici), `${s.fase} ${i}`);
+      if (s.fase === 'avanza') R.avanza(s); else if (s.fase === 'parata') R.risolviParata(s, 'blocco'); else { const m = R.sceltaAutomatica(s); R.esegui(s, m.skill, m.bersaglio); }
+      finiti([s.nemici, s.eroi, R.regolaAttiva(s, n)], 'orologiaio'); suTutto ||= n.scudo === R.scudoMassimo(s, n);
+    }
+    assert.ok(suTutto, 'lo scudo prima o poi c\'è');
+  }
+});
 // Gioca da solo, con la squadra sempre in piedi, e a ogni passo guarda che i conti tornino
 const CON_ERRORI = ['corte', 'calore', 'vetro', 'luce', 'posa'];
 function controlla(s, passi, visti, dove) {
