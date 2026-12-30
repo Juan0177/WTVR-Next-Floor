@@ -15,7 +15,7 @@ const nomi = q => Object.keys(q);
 
 test('ogni pagina dice quali valute mostra', () => {
   const pagine = new Set();
-  for (const f of ['schermate.js', 'scheda.js', 'squadra.js', 'negozio.js', 'gilda.js', 'casa.js', 'schieramento.js', 'resoconto.js', 'stampede.js']) {
+  for (const f of ['schermate.js', 'scheda.js', 'squadra.js', 'negozio.js', 'gilda.js', 'casa.js', 'schieramento.js', 'resoconto.js', 'fine.js', 'stampede.js']) {
     let luogo = null;
     for (const riga of leggi(f).split('\n')) {
       luogo = riga.match(/^  (\w+)\(.*\) \{/)?.[1] || luogo;

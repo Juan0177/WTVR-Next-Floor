@@ -4973,7 +4973,7 @@ function creaRegole(DATI) {
     const { piano, offerta, energie, compagni: _, proprie: _proprie, buffGilda, ...salvati } = copia(p.ripartenza);
     if (s.schiera) s.schiera.altra.buff = buffGilda || [];
     for (const e of tutti(s)) e.energia = energie[e.id] ?? 0;
-    Object.assign(s, salvati, { ripartenza: copia(p.ripartenza) });
+    Object.assign(s, salvati, { ripartenza: copia(p.ripartenza), daGuardiano: true });   // daGuardiano: per ripetere la run dallo stesso punto
     for (const x of s.dimenticati) if (x.chi) x.eroe = creaEroe(s, p, q, x.chi);
     if (offerta) {                            // il gioco era stato chiuso prima di scegliere il buff raro
       Object.assign(s, { piano: piano - 1, offerta, fase: 'buff' });
@@ -5049,12 +5049,18 @@ function creaRegole(DATI) {
      Ognuno riparte da zero; i danni nel tempo sono un attacco a turno di chi li subisce, e vanno a chi li ha messi. Conta il danno fatto, anche quello fermato da uno scudo.
      A ogni danno preso da un nemico aggiunge "somma", il totale dell'attacco fin lì, e "da", di chi è il merito. In due, metà a testa. */
   const NEL_TEMPO = ['sangue', 'ferita', 'fuoco', 'braci', 'rogo', 'spore', 'germogli'];
-  const contoNuovo = s => ({ scontro: s.scontro || 0, eroi: {}, attacco: null, forte: null, messi: {}, roccia: [], colpito: null });
+  const chiDove = s => ({ dove: s.ondata || s.piano, nemici: Object.fromEntries(s.nemici.map(n => [n.id, n.chi || n.tipo])) });   // a che piano, o a che ondata, e chi c'è: finito lo scontro, lo stato può essere già a quello dopo
+  const contoNuovo = s => ({ scontro: s.scontro || 0, eroi: {}, attacco: null, forte: null, messi: {}, roccia: [], colpito: null, ...chiDove(s) });
+  /* Il primato è di tutta la run, e non riparte: il colpo più forte, con il piano o l'ondata (dove) e chi l'ha preso (su), quanto danno ha fatto ognuno e a che livello è salito chi è salito.
+     Una run cominciata prima che ci fosse lo tiene da quando si riprende */
+  const primatoNuovo = () => ({ forte: null, danni: {}, livelli: {} });
   function conta(s, eventi) {
-    const c = s.conto ||= contoNuovo(s), diSquadra = id => Object.hasOwn(D.personaggi, id);   // non s.eroi: finita la seconda metà di un piano, lì c'è già l'altra squadra
+    const P = s.primato ||= primatoNuovo(), c = s.conto ||= contoNuovo(s), diSquadra = id => Object.hasOwn(D.personaggi, id);   // non s.eroi: finita la seconda metà di un piano, lì c'è già l'altra squadra
     const voce = id => (c.eroi[id] ||= { danni: 0, cure: 0, subiti: 0 }), dividi = (chi, campo, quanto) => { for (const id of chi) voce(id)[campo] += quanto / chi.length; };
-    const apre = (tipo, da, id = null) => { c.attacco = { tipo, da: da.filter(diSquadra), id, totale: 0 }; };
+    const apre = (tipo, da, id = null) => { c.attacco = { tipo, da: da.filter(diSquadra), id, totale: 0, su: [] }; };
+    if (c.scontro === (s.scontro || 0)) { const { dove, nemici } = chiDove(s); Object.assign(c, { dove, nemici: { ...c.nemici, ...nemici } }); }   // anche chi è appena arrivato
     for (const ev of eventi) {
+      if (ev.tipo === 'livello') for (const { id, livello } of ev.saliti) P.livelli[id] = livello;
       if (ev.tipo === 'azione') apre('mossa', [ev.id], ev.skill);
       else if (ev.tipo === 'ulti') apre('mossa', D.ulti[ev.ulti].con ? [D.ulti[ev.ulti].di, D.ulti[ev.ulti].con] : ev.id ? [ev.id] : coppia(s).map(e => e.id), ev.ulti);
       else if (ev.tipo === 'risposta') apre('risposta', [ev.id], ev.risposta);
@@ -5083,20 +5089,31 @@ function creaRegole(DATI) {
       const a = c.attacco;
       ev.da = da || a.da;
       dividi(ev.da, 'danni', quanto);
+      for (const id of ev.da) P.danni[id] = (P.danni[id] || 0) + quanto / ev.da.length;
       ev.somma = a.totale += quanto;
+      if (!(a.su ||= []).includes(ev.id)) a.su.push(ev.id);
       if (a.totale > (c.forte?.totale || 0)) c.forte = { totale: a.totale, tipo: a.tipo, da: a.da, id: a.id };
+      if (a.totale > (P.forte?.totale || 0)) P.forte = { totale: a.totale, tipo: a.tipo, da: a.da, id: a.id, dove: c.dove ?? null, su: a.su.map(id => c.nemici?.[id]).filter(Boolean) };
     }
     // Se intanto è cominciato un altro scontro, quello appena finito resta da leggere
     if (c.scontro !== (s.scontro || 0)) Object.assign(s, { contoPrima: c, conto: contoNuovo(s) });
   }
 
   // Un conto che non torna si butta, la run no
+  const numeri = o => Object.values(o).every(n => Number.isFinite(n) && n >= 0), deiNostri = id => Object.hasOwn(D.personaggi, id), inLista = l => Array.isArray(l) && l.every(id => deiNostri(id) || Object.hasOwn(D.nemici, id));
+  const attaccoValido = a => a === null || (Array.isArray(a.da) && a.da.every(deiNostri) && Number.isFinite(a.totale) &&
+    (a.tipo === 'mossa' ? Object.hasOwn(D.skill, a.id) || Object.hasOwn(D.ulti, a.id) : a.tipo === 'risposta' ? typeof a.id === 'string' : ['parata', 'riflesso', 'tempo'].includes(a.tipo)));
   function contoValido({ conto: c, scontro }) {
-    const numeri = o => Object.values(o).every(n => Number.isFinite(n) && n >= 0), attacco = a => a === null || (Array.isArray(a.da) && a.da.every(id => Object.hasOwn(D.personaggi, id)) && Number.isFinite(a.totale) &&
-      (a.tipo === 'mossa' ? Object.hasOwn(D.skill, a.id) || Object.hasOwn(D.ulti, a.id) : ['risposta', 'parata', 'riflesso', 'tempo'].includes(a.tipo)));
+    const attacco = a => attaccoValido(a) && (!a?.su || Array.isArray(a.su));
     try {
       return c.scontro === scontro && Object.entries(c.eroi).every(([id, voce]) => Object.hasOwn(D.personaggi, id) && ['danni', 'cure', 'subiti'].every(k => k in voce) && numeri(voce)) && attacco(c.attacco) && attacco(c.forte) &&
-        Object.values(c.messi).every(m => Object.values(m).every(Array.isArray)) && Array.isArray(c.roccia);
+        Object.values(c.messi).every(m => Object.values(m).every(Array.isArray)) && Array.isArray(c.roccia) && inLista(Object.values(c.nemici ?? {}));
+    } catch { return false; }
+  }
+  function primatoValido({ primato: P }) {
+    try {
+      return [P.danni, P.livelli].every(o => !!o && typeof o === 'object' && Object.keys(o).every(deiNostri) && numeri(o)) &&
+        attaccoValido(P.forte) && (!P.forte || ((P.forte.dove === null || Number.isInteger(P.forte.dove)) && inLista(P.forte.su)));
     } catch { return false; }
   }
   // Ogni scontro comincia da capo: punti, Intesa, favore
@@ -8736,6 +8753,8 @@ function creaRegole(DATI) {
       s.scontro ??= 0;                        // non c'era prima del conto dello scontro: si comincia a contare da qui
       if (!contoValido(s)) delete s.conto;
       delete s.contoPrima;
+      if (!primatoValido(s)) delete s.primato;
+      if (s.daGuardiano !== true) delete s.daGuardiano;
       return s;
     } catch {
       return null;

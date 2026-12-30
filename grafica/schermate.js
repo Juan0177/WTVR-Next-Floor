@@ -1,4 +1,4 @@
-/* SCHERMATE: menu, skill tree, riposo e riepilogo. La scheda dei personaggi è in scheda.js, il negozio in negozio.js, la scelta del buff in buff.js.
+/* SCHERMATE: menu, skill tree e riposo. La scheda dei personaggi è in scheda.js, il negozio in negozio.js, la scelta del buff in buff.js, la fine della run in fine.js.
    Una scena sopra alla stanza e al borgo. Ogni schermata descrive il suo contenuto dall'alto in basso; qui si pensa
    a disporlo nei due formati, a farlo scorrere e a capire che cosa si è toccato. */
 class Foglio extends Mattoni {
@@ -91,13 +91,13 @@ class Foglio extends Mattoni {
       if (ombra(tipo)) o.setTint(ASPETTO.borgo.vetrina.nera).setTintMode(Phaser.TintModes?.FILL);
     }
   }
-  bottone(x, y, l, a, testo, azione, { pericolo, vivo, icona, spento, tasto } = {}) {
+  bottone(x, y, l, a, testo, azione, { pericolo, vivo, icona, spento, tasto, senzaNumero } = {}) {
     while (testo && this.larga(testo) + (icona ? 18 : 0) > l - 6) testo = testo.slice(0, -1);   // solo con i nomi più larghi
     const C = ASPETTO.colori, w = (testo ? this.larga(testo) : 0) + (icona ? (testo ? 18 : 13) : 0), X = x + Math.floor((l - w) / 2);
     this.scheda(x, y, l, a, pericolo ? C.pericolo : spento ? C.spento : C.scheda, vivo ? C.bordoVivo : pericolo ? C.male : 0x8a93bd, this.fondo, vivo ? 2 : 1);
     if (icona) this.icona(X, y + Math.floor(a / 2) - 6, icona);
     if (testo) this.testo(X + (icona ? 18 : 0), y + Math.floor(a / 2) - 5, testo, spento ? C.tenue : C.testo);
-    this.tocchi.push({ x, y, l, a, azione, bottone: true, vivo, tasto, ferma: !!spento });
+    this.tocchi.push({ x, y, l, a, azione, bottone: true, vivo, tasto, senzaNumero, ferma: !!spento });
   }
   // Un pulsante che alza dei livelli: che cosa fa, e sotto quanto costa con la sua icona. costo: { valuta: numero }. in fila: tutto su una riga, dove il pulsante è largo e basso
   bottoneLivelli(x, y, l, a, testo, costo, azione, come = {}) {
@@ -111,13 +111,18 @@ class Foglio extends Mattoni {
   // Quanto deve essere largo in due righe, con 8 punti di margine
   largoLivelli(testo, costo) { return Math.max(this.larga(testo), ASPETTO.livelli.passo + this.larga(this.scena.partita.cifra(Object.values(costo)[0]))) + 16; }
   // Pulsanti in fila, a capo quando non ci stanno, centrati
-  fila(voci, a = 34) {
-    const righe = [[]], largo = v => Math.max(76, this.larga(v.testo) + (v.icona ? 18 : 0) + 20), somma = r => r.reduce((t, v) => t + largo(v) + 6, -6);
-    for (const v of voci.filter(Boolean)) { if (righe.at(-1).length && somma([...righe.at(-1), v]) > this.largo) righe.push([]); righe.at(-1).push(v); }
-    for (const r of righe) {
-      let x = this.x + Math.floor((this.largo - somma(r)) / 2);
-      for (const v of r) { this.bottone(x, this.y, largo(v), a, v.testo, v.azione, v); x += largo(v) + 6; }
-      this.y += a + 6;
+  largoPulsante(v) { return Math.max(76, this.larga(v.testo) + (v.icona ? 18 : 0) + 20); }
+  largaFila(r) { return r.reduce((t, v) => t + this.largoPulsante(v) + 6, -6); }
+  inFile(voci) {
+    const righe = [[]];
+    for (const v of voci.filter(Boolean)) { if (righe.at(-1).length && this.largaFila([...righe.at(-1), v]) > this.largo) righe.push([]); righe.at(-1).push(v); }
+    return righe;
+  }
+  fila(voci, a = 34, stacco = 6) {            // stacco: tra una riga e l'altra
+    for (const r of this.inFile(voci)) {
+      let x = this.x + Math.floor((this.largo - this.largaFila(r)) / 2);
+      for (const v of r) { const l = this.largoPulsante(v); this.bottone(x, this.y, l, a, v.testo, v.azione, v); x += l + 6; }
+      this.y += a + stacco;
     }
   }
   // Quante colonne larghe almeno minimo ci stanno, e quanto è larga ognuna
@@ -319,6 +324,7 @@ class Schermate extends Phaser.Scene {
     this.vista = null;
     this.slotAperto = null;                   // nella scheda di un personaggio: di quale pezzo si vede cos'altro può mettersi
     this.pezzo = this.daConfermare = null;    // nel negozio: quale pezzo si legge, e quale aspetta il secondo tocco per essere comprato
+    this.buffLetto = null;                    // alla fine della run: di quale buff si legge che cosa fa
     this.parte = this.ultiVista = null;       // sempre lì: quale parte è aperta, e di quale ulti si legge
     this.chiVisto = this.comboVista = this.daScambiare = null;   // nella pagina della squadra: di chi e di quale combinazione si legge, e chi sta per prendere il posto di un altro
     this.scorre = 0;
@@ -1145,9 +1151,10 @@ class Schermate extends Phaser.Scene {
     });
     this.indietro = () => this.vai('riposo');
   }
-  cartaBuff(f, stato, id) {
+  cartaBuff(f, stato, id) { f.carta(this.voceBuff(stato, id)); }
+  voceBuff(stato, id) {
     const { partita: p } = this;
-    f.carta({ mosse: true, chi: Glossario.delBuff(id, p.lingua), titolo: p.t(`buff.${id}.nome`) + (stato.potenziati.includes(id) ? ' +' : ''), icona: ASPETTO.buff.icone[id], righe: [p.t(`buff.${id}.testo`, R.valoriBuff(stato, id))] });
+    return { mosse: true, chi: Glossario.delBuff(id, p.lingua), titolo: p.t(`buff.${id}.nome`) + (stato.potenziati.includes(id) ? ' +' : ''), icona: ASPETTO.buff.icone[id], righe: [p.t(`buff.${id}.testo`, R.valoriBuff(stato, id))] };
   }
   buffPresi(f, p) {
     const { stato } = p, scegliendo = stato.fase === 'buff', torna = () => (scegliendo ? this.vai('buff') : this.chiudi());   // si apre anche dalla scelta del buff
@@ -1178,59 +1185,5 @@ class Schermate extends Phaser.Scene {
       f.paragrafo(p.t('ui.recupero', { elenco: stato.eroi.map(e => `${p.nomeEroe(e.id)} ${p.cifra(e.pvPrima)} → ${p.cifra(e.pv)}`).join(', ') }), undefined, true);
     });
   }
-  // Fuori dai Sotterranei, con il bottino o senza
-  fineOndate(f, p) {
-    const { stato } = p, C = ASPETTO.colori, uscita = stato.fase === 'uscita', perso = R.bottino(stato);
-    this.finestra(() => {
-      f.titolo(p.t(uscita ? 'ondate.uscita' : 'ondate.sconfitta', stato), uscita ? C.oro : C.male);
-      f.paragrafo(uscita ? p.t('ondate.esciTesto', { bottino: p.testoBottino({ ...stato.guadagni, oro: stato.guadagni.oroOndate }) }) : perso.oro ? p.t('ondate.perso', { bottino: p.testoBottino(perso) }) : this.v('niente'), C.testo, true);
-      f.fila([{ testo: this.v('indietro'), vivo: true, azione: () => p.esci() }], 40);
-    });
-  }
   tornando(stato) { return stato.scuola ? this.scuola('torna') : stato.sfida ? this.partita.t('grafica.quest.torna') : stato.saggio ? this.partita.t('sede.torna') : stato.tomba ? this.partita.tOmbra(stato.tomba, 'ritorna') : this.v('indietro'); }
-  // Com'è andata con un'ombra
-  fineOmbra(f, p) {
-    const { stato } = p, C = ASPETTO.colori, vinta = stato.fase === 'uscita', capo = p.nomeSfidato(stato);
-    this.finestra(() => {
-      f.titolo(p.tOmbra(stato.tomba, vinta ? 'uscita' : 'sconfitta'), vinta ? C.oro : C.male);
-      f.paragrafo(p.tOmbra(stato.tomba, 'ombra', { capo }), undefined, true);
-      f.paragrafo(vinta ? p.tOmbra(stato.tomba, 'uscitaTesto', { essenza: stato.guadagni.essenzaOmbre }) : p.tOmbra(stato.tomba, 'sconfittaTesto'), vinta ? C.essenza : C.testo, true);
-      if (stato.guadagni.lacrime) f.paragrafo(p.t(stato.volte > 1 ? 'grafica.volte.uscita' : 'strega.uscita', { ...stato.guadagni, chi: this.perChi(stato.tomba) }), C.lacrima, true);
-      if (vinta) f.paragrafo(p.t('ui.riepilogo', { round: R.roundTotali(stato) }), undefined, true);
-      f.fila([{ testo: this.tornando(stato), vivo: true, azione: () => p.esci() }], 40);
-    });
-  }
-  riepilogo(f, p) {
-    if (p.stato.scuola) return this.fineLezione(f, p);
-    if (p.stato.saggio) return this.fineSaggio(f, p);
-    if (p.stato.sfida) return this.fineSfida(f, p);
-    if (p.stato.stampede) return this.fineStampede(f, p);
-    if (p.stato.tomba) return this.fineOmbra(f, p);
-    if (p.stato.ondata) return this.fineOndate(f, p);
-    const { stato } = p, C = ASPETTO.colori, vinto = stato.fase === 'vittoria', g = stato.guadagni, tot = R.totaleGuadagni(stato);
-    // la prima volta che si finisce una regione si apre quella dopo
-    const nuova = vinto && stato.completate[stato.regione] === 1 && Object.keys(D.regioni).find(id => D.regioni[id].dopo === stato.regione);
-    this.finestra(() => {
-      f.titolo(vinto ? p.t(`regioni.${stato.regione}.vittoria`) : p.t('ui.sconfitta', { piano: stato.piano }), vinto ? C.oro : C.male);
-      if (vinto) f.paragrafo(p.t('ui.riepilogo', { round: R.roundTotali(stato) }), undefined, true);
-      if (vinto && stato.trovati) f.paragrafo(p.t('materiali.primaVolta', stato.trovati), C.oro, true);
-      if (stato.saliti.length) f.paragrafo(p.testoSaliti(stato.saliti), C.oro, true);
-      if (nuova === D.stampede.chiude && p.progressi.stampede.blocca) f.paragrafo(this.st('torreTesto', { regione: p.nomeRegione(nuova) }), C.oro, true);
-      else if (nuova) f.paragrafo(this.v('nuovaRegione', { regione: p.nomeRegione(nuova) }) + (R.portaGear(stato.regione) ? ' ' + this.v('gearNuovo') : ''), C.bene, true);
-      if (vinto && stato.completate[stato.regione] === 1 && R.siAdatta(stato, stato.regione)) f.paragrafo(this.v('adattaPrima'), undefined, true);
-      if (vinto && stato.regione === D.clausole.dopo && stato.completate[stato.regione] === 1) f.paragrafo(this.v('clausoleAperte'), C.bene, true);
-      if (stato.ripartenza) f.carta({ titolo: p.t('grafica.zona.salvata'), righe: [this.v('salvatiBuff', { piano: stato.ripartenza.piano })] });   // una carta: nelle carte le parole si spiegano
-      if (g.pezzo) f.paragrafo(this.v('pezzo', { pezzo: `${p.t('gear.' + g.pezzo)} (${this.effetti(g.pezzo, 1)})` }), C.bene, true);
-      f.paragrafo(this.v(tot.oro || tot.essenza ? 'guadagni' : 'niente'), undefined, true);
-      const largo = Math.min(300, f.largo), x = f.x + Math.floor((f.largo - largo) / 2);
-      const riga = (testo, valore, colore) => { f.testo(x, f.y, testo, colore); f.testo(x + largo - f.larga(valore), f.y, valore, colore); f.y += 15; };
-      for (const voce of ['oroNemici', 'oroPiani', 'oroUnici', 'essenzaCapi', 'essenzaBuff']) if (g[voce]) riga(this.v(voce), '+' + p.cifra(g[voce]), C.tenue);
-      if (R.oroClausole(stato)) riga(this.v('oroClausole'), '+' + p.cifra(R.oroClausole(stato)), C.tenue);
-      for (const k of R.MATERIALI) if (g[k]) riga(p.t('materiali.' + k), '+' + p.cifra(g[k]), C.tenue);
-      if (tot.oro || tot.essenza) riga(this.v('totale'), this.v('valute', tot), C.testo);
-      f.y += 8;
-      const torna = vinto && D.regioni[stato.regione].riportabili && R.daRiportare(p.progressi).length > 0;
-      f.fila([torna ? { testo: this.inCasa('riporta.titolo'), vivo: true, icona: 'casa', azione: () => this.vai('riporta') } : { testo: this.v('indietro'), vivo: true, azione: () => p.esci() }], 40);
-    });
-  }
 }
