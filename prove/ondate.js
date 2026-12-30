@@ -79,7 +79,7 @@ test('chi cade perde tutto il bottino, e nient\'altro', () => {
   R.rilancia(s);
   perdi(s);
   R.incassa(p, s);
-  assert.deepEqual(p, prima);                 // anche la ripartenza dal guardiano resta
+  assert.deepEqual(p, { ...prima, bestiario: p.bestiario });                 // anche la ripartenza dal guardiano resta
   assert.equal(R.bottino(s).oro, DATI.regioni.fucina.oroOndata);   // quello perso, da mostrare
 });
 

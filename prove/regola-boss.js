@@ -379,7 +379,7 @@ test('una run lasciata contro ognuno dei dieci boss si riapre uguale in ogni mom
     assert.ok(letti > 5, tipo);
   }
 });
-test('una run della versione 49 contro ognuno dei dieci boss si riapre, passa ai numeri nuovi e va avanti', () => {
+test('una run della versione 50 contro ognuno dei dieci boss si riapre, passa ai numeri nuovi e va avanti', () => {
   const NUOVI = ['errori', 'sporco', 'crolla', 'risposto', 'risposta', 'scoperto', 'radici', 'strappi', 'da'], PRIMA = { colosso: 99, campionessa: 352 }, VETRI = { regina: 5 };
   for (const finite of [false, true]) for (const tipo of Object.keys(BOSS)) {
     const { p, s, n } = alBoss(tipo, { finite }), d = DATI.nemici[tipo], attacco = n.attacco, vecchio = copia(s);
@@ -390,7 +390,7 @@ test('una run della versione 49 contro ognuno dei dieci boss si riapre, passa ai
       if (tipo === 'custode') x.attacco /= 1 - d.regola.calma;
       if (tipo === 'padrona') x.storia = [{ giro: 1, lato: 0 }];
     }
-    const testo = JSON.parse(R.scriviSalvataggio(p, {}, vecchio)); testo.versione = 49;
+    const testo = JSON.parse(R.scriviSalvataggio(p, {}, vecchio)); testo.versione = 50;
     const letto = R.leggiSalvataggio(JSON.stringify(testo)), run = letto?.run, m = run?.nemici.find(x => x.tipo === tipo);
     assert.ok(run, `${tipo}, zona ${finite ? 'già finita' : 'nuova'}`);
     assert.ok(letto.convertito);
@@ -401,7 +401,7 @@ test('una run della versione 49 contro ognuno dei dieci boss si riapre, passa ai
     for (let i = 0; i < 40 && ['avanza', 'azione'].includes(run.fase); i++) { intero(run); if (run.fase === 'avanza') R.avanza(run); else { const x = R.sceltaAutomatica(run); assert.ok(R.esegui(run, x.skill, x.bersaglio)); } finiti([run.nemici, run.eroi], tipo); }
   }
   // Le ombre l'attacco ce l'hanno già giusto: la loro misura segue la vita della squadra
-  const p = progressi('fucina', true), s = R.iniziaOmbra(p, 1, 'colosso'), testo = JSON.parse(R.scriviSalvataggio(p, {}, s)); testo.versione = 49;
+  const p = progressi('fucina', true), s = R.iniziaOmbra(p, 1, 'colosso'), testo = JSON.parse(R.scriviSalvataggio(p, {}, s)); testo.versione = 50;
   assert.equal(R.leggiSalvataggio(JSON.stringify(testo)).run.nemici[0].attacco, s.nemici[0].attacco);
 });
 // Gioca da solo, con la squadra sempre in piedi, e a ogni passo guarda che i conti tornino

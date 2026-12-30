@@ -5,7 +5,7 @@ const ALTO_TASTO = 13;
 
 const Suggerimenti = {
   // Azione del controller e tasto della tastiera di ogni "tasto" scritto su un pulsante. Chi manca non si vede: le frecce della torre, il più e il meno (dello skill tree e di una tomba) sono già disegnati sul pulsante
-  PULSANTI: { annulla: ['annulla', 'Esc'], prima: ['prima', 'Q'], dopo: ['dopo', 'E'], meno: ['veloce'], piu: ['auto'], sotto: ['veloce'], sopra: ['auto'], entra: [null, 'conferma'], sblocca: [null, 'parla'], indossa: ['ulti', 'R'], menu: ['menu', 'annulla'] },
+  PULSANTI: { annulla: ['annulla', 'Esc'], prima: ['prima', 'Q'], dopo: ['dopo', 'E'], meno: ['veloce'], piu: ['auto'], sotto: ['veloce'], sopra: ['auto'], entra: [null, 'conferma'], sblocca: [null, 'parla'], indossa: ['ulti', 'R'], massimo: ['legenda', 'X'], ripeti: ['ulti', 'R'], rinomina: [null, 'N'], sovrascrivi: [null, 'R'], elimina: [null, 'X'], menu: ['menu', 'annulla'] },
 
   // { segno } se è un disegno, { nome } se è una scritta. pad: un'azione; tasto: una lettera, o una voce di "tastiera" nei testi
   quale(pad, tasto) {
@@ -74,6 +74,7 @@ const Suggerimenti = {
       if (mio) { if (!t.ferma) sopra(this.quale('conferma'), v); if (this.parole(v)) metti(this.quale('spiega'), v.x + v.l - 18, Math.min(v.y + v.a, y + height) - 7); }
       else if (n >= 0) sopra(this.quale(null, String(n + 1)), v);
       else if (!pad && ((DURANTE_LA_RUN.includes(s.luogo) && t.bottone && t.vivo) || (t.voce !== undefined && t.voce === s.voce))) sopra(this.quale(null, 'conferma'), v);
+      else if (t.tasto === 'annulla' && v.y < 12 && Controller.voci().some(w => w.t.tasto === 'prima' && Math.abs(w.x + w.l / 2 - v.x - v.l / 2) < 26)) metti(this.quale(...this.PULSANTI.annulla), v.x + v.l - 4, v.y + v.a - 7);   // nell'angolo: sotto al centro c'è il tasto della tab prima
       else if (t.tasto) sopra(this.quale(...(this.PULSANTI[t.tasto] || t.tasto)), v);
     }
   },

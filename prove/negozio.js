@@ -42,7 +42,7 @@ for (const [largo, alto] of [[640, 360], [851, 424], [1276, 636], [360, 640], [4
       assert.ok(dentro(t, q), `${chi}: "${t.t}" esce dal riquadro`);
       for (const o of [...scritte.filter(o => o !== t), ...tasti.filter(b => !dentro(t, b))]) assert.ok(!(o.x < t.x + t.l && t.x < o.x + o.l && o.y < t.y + t.a && t.y < o.y + o.a), `${chi}: "${t.t}" sopra a "${o.t}"`);
     }
-    for (const b of tasti) assert.ok(dentro(b, q) && [S.v('manca', { prezzo: R.prossimoLivello(pr, pezzo)?.prezzo, manca: R.prossimoLivello(pr, pezzo)?.prezzo - pr.oro }), S.v('compra', R.prossimoLivello(pr, pezzo) || {}), S.b('indossa')].includes(b.t), `${chi}: pulsante "${b.t}"`);
+    for (const b of tasti) assert.ok(dentro(b, q) && [S.v('manca', { prezzo: R.prossimoLivello(pr, pezzo)?.prezzo, manca: R.prossimoLivello(pr, pezzo)?.prezzo - pr.oro }), S.v('compra', R.prossimoLivello(pr, pezzo) || {}), S.b('indossa'), ...(S.prendiMax ? [''] : [])].includes(b.t), `${chi}: pulsante "${b.t}"`);   // vuoto: il Max, che scrive da sé le sue due righe
     for (const b of tasti) assert.ok(c.larga(b.t) + (b.t === S.b('indossa') ? 0 : 18) <= b.l - 6, `${chi}: "${b.t}" non ci sta nel pulsante`);
     const tutte = [...scritte, ...f.scritte].map(t => t.t).join(' ');
     assert.ok(!/undefined|\{|\+-|\+−|NaN/.test(tutte), `${chi}: ${tutte}`);

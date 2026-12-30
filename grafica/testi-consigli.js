@@ -46,7 +46,7 @@ TESTI.en.grafica.consigli = {
   },
   pagine: {
     albero: { nome: 'Skill tree', testo: 'Here you spend essence, and what you unlock is yours forever. The tabs at the top are one per character, plus one for {lui} and {lei} together. You climb from the bottom: each node wants the one below it, and the higher zones open when you finish them in the tower. Refunds are free, so try things out.' },
-    squadraTorre: { nome: 'Party', testo: 'Here you decide who climbs with {lui} and {lei}. Choose someone to read about them, then use the button to bring them or leave them home. Combos shows what certain characters do better together, Ultimates which one each of them brings. You can change everything for free, before every run.' },
+    squadraTorre: { nome: 'Party', testo: 'Here you decide who climbs with {lui} and {lei}. Choose someone to read about them, then use the button to bring them or leave them home. Combos shows what certain characters do better together, Ultimates which one each of them brings, Saved the parties you keep ready. You can change everything for free, before every run.' },
   },
 };
 TESTI.it.grafica.consigli = {
@@ -93,6 +93,6 @@ TESTI.it.grafica.consigli = {
   },
   pagine: {
     albero: { nome: 'Skill tree', testo: 'Qui si spende l\'essenza, e ciò che si sblocca resta per sempre. In alto c\'è una tab per ogni personaggio, più una per {lui} e {lei} insieme. Si sale dal basso: ogni nodo vuole quello sotto, e le zone più in alto si aprono quando le finite nella torre. Il rimborso è gratis: provate pure.' },
-    squadraTorre: { nome: 'Squadra', testo: 'Qui si decide chi sale con {lui} e {lei}. Scegli qualcuno per leggere che cosa fa, poi il pulsante per portarlo o lasciarlo a casa. In Combinazioni c\'è che cosa certi personaggi fanno meglio insieme, in Ulti con quale parte ognuno. Si cambia tutto gratis, prima di ogni run.' },
+    squadraTorre: { nome: 'Squadra', testo: 'Qui si decide chi sale con {lui} e {lei}. Scegli qualcuno per leggere che cosa fa, poi il pulsante per portarlo o lasciarlo a casa. In Combinazioni c\'è che cosa certi personaggi fanno meglio insieme, in Ulti con quale parte ognuno, in Salvate le squadre tenute pronte. Si cambia tutto gratis, prima di ogni run.' },
   },
 };

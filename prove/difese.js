@@ -140,7 +140,7 @@ test('una run salvata prima della 28 riprende, con la stessa parte di vita', () 
   carica.primaDelleDifese(v.run, DATI);
   const letto = R.leggiSalvataggio(JSON.stringify(v));
   assert.ok(letto.convertito);
-  assert.deepEqual(letto.run, s);
+  assert.deepEqual(letto.run, { ...s, bestiario: letto.run.bestiario });   // il bestiario lo controlla bestiario.js
 });
 
 test('le parole ci sono in tutte e due le lingue', () => {

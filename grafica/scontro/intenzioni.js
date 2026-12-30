@@ -2,6 +2,13 @@
    Con tutte le parole si legge nel foglio della legenda (legenda.js), passando sul nemico o toccandolo: lo scrive righeIntento.
    Un nemico può averne più di una: partita.intenti(id) restituisce un elenco di { i: la previsione, spento, coperta, segno }. spento: quella che non farà; coperta: si vede solo "?"; segno: un'icona in più. */
 const COMUNI = ['attacco', 'tiro'];          // le mosse che non fanno altro che danno
+// Gli ordini in cui far scegliere il posto alle intenzioni: quello dato, poi, se sono poche, tutti gli altri
+function* ordini(lista) {
+  yield lista;
+  if (lista.length > 4) { yield [...lista].sort((a, b) => b.l - a.l); yield [...lista].reverse(); return; }
+  const giri = l => l.length < 2 ? [l] : l.flatMap((x, i) => giri(l.filter((_, k) => k !== i)).map(r => [x, ...r]));
+  yield* giri(lista).slice(1);
+}
 Object.assign(Pannello.prototype, {
   // Un colpo che attraversa si legge uno per uno, da chi lo prende per primo a chi sta in fondo. Dove c'è poco posto, o in tanti, due per riga
   righeColpi({ colpi }, stretti) {
@@ -84,12 +91,27 @@ Object.assign(Pannello.prototype, {
     });
   },
   altaRiga(r) { return r[3] ? 21 : 13; },
-  // Che cosa farà al suo turno. Lo stato delle regole è già avanti mentre si anima: si mostra solo quando sono allineati
-  intento({ n, t: { g, pezzi }, su, attore, alta, targa }, presi) {
-    const p = this.partita, C = ASPETTO.colori, F = this.scena.formato;
-    if (!p.intenti(n.id).length || this.inBreve(n)) return;
+  // Che cosa faranno al loro turno. Lo stato delle regole è già avanti mentre si anima: si mostra solo quando sono allineati.
+  // Ognuna cerca posto dopo le altre: se in quest'ordine una ne copre un'altra, si prova a cominciare da un'altra
+  disponiIntenti(posti, presi) {
+    const nuovi = posti.filter(({ n }) => this.partita.intenti(n.id).length && !this.inBreve(n)).map(q => ({ ...q, ...this.misureIntento(q.n) }));
+    let migliore = null;
+    for (const ordine of ordini(nuovi)) {
+      const occupati = [...presi], messi = ordine.map(q => { const r = this.postoIntento(q, occupati); occupati.push(r.posto); return { q, ...r }; }), coperti = messi.filter(m => m.copre).length;
+      if (!migliore || coperti < migliore.coperti) migliore = { messi, coperti };
+      if (!coperti) break;
+    }
+    for (const { q, posto } of migliore?.messi || []) { presi.push(posto); this.postiIntento.set(q.n.id, posto); this.intento(q, posto); }
+  },
+  misureIntento(n) {
+    const p = this.partita, F = this.scena.formato;
     const vivi = R.vivi(p.stato.nemici), stretti = vivi.length > 3 || (vivi.length > 2 && F.largo < 380) || vivi.filter(x => D.nemici[x.tipo].capo).length > 1 || (vivi.length > 2 && vivi.some(x => p.previsioni[x.id]?.perfora && p.previsioni[x.id].colpi.length > 3));   // con quattro nemici, tre su uno schermo stretto o insieme a un colpo che ne attraversa tanti, o due boss, solo l'essenziale: altrimenti un'intenzione copre l'altra
-    const riquadri = this.riquadriIntento(n, stretti), l = Math.max(...riquadri.map(q => q.l)), h = riquadri.reduce((t, q) => t + q.h + 2, -2);
+    const riquadri = this.riquadriIntento(n, stretti);
+    return { riquadri, l: Math.max(...riquadri.map(q => q.l)), h: riquadri.reduce((t, q) => t + q.h + 2, -2) };
+  },
+  // { posto, copre }: dove va un'intenzione, e se lì copre qualcosa perché di libero non c'era niente
+  postoIntento({ attore, targa, l, h }, presi) {
+    const F = this.scena.formato;
     const [sinistra, destra] = this.bordi(), { x: cx, y: cy } = attore.casa, cima = F.inquadra[1] + F.cima + (F.cima ? 4 + this.inVista().length * 26 : 38);
     const libero = (r, m) => presi.every(q => r[0] + r[2] + m <= q[0] || q[0] + q[2] + m <= r[0] || r[1] + r[3] + m <= q[1] || q[1] + q[3] + m <= r[1]);
     const base = targa[1] - h - 3;
@@ -107,9 +129,10 @@ Object.assign(Pannello.prototype, {
       const r = [Math.round(x), y, l, h];
       if (x >= sinistra && x + l <= destra && libero(r, 1)) { posto = r; break; }
     }
-    posto ??= [Math.max(sinistra, Math.min(destra - l, Math.round(cx - l / 2))), Math.max(cima, base), l, h];
-    presi.push(posto);
-    this.postiIntento.set(n.id, posto);
+    return posto ? { posto, copre: false } : { posto: [Math.max(sinistra, Math.min(destra - l, Math.round(cx - l / 2))), Math.max(cima, base), l, h], copre: true };
+  },
+  intento({ t: { g, pezzi }, su, attore, targa, riquadri, l, h }, posto) {
+    const p = this.partita, C = ASPETTO.colori, { x: cx, y: cy } = attore.casa;
     const x = posto[0] - cx, y = posto[1] - cy, sotto = targa[1] - cy;
     if (sotto - (y + h) > 4) { g.fillStyle(C.bordo); g.fillRect(Math.max(x + 4, Math.min(x + l - 6, 0)), y + h, 2, sotto - y - h); }   // filo che lo lega al nemico
     let su2 = y;

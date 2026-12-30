@@ -282,11 +282,12 @@ test('vinta apre i tratti e non dà altro, persa non toglie nulla, e una volta b
   const p = senzaProva(), prima = copia(p), persa = R.iniziaOmbra(p, 1, R.PROVA);
   assert.equal(finisci(persa, false), 'sconfitta');
   R.incassa(p, persa);
-  assert.deepEqual(p, prima);
+  assert.deepEqual(p, { ...prima, bestiario: p.bestiario });
   const s = R.iniziaOmbra(p, 1, R.PROVA);
   assert.equal(finisci(s, true), 'uscita');
   R.incassa(p, s);
-  assert.deepEqual(p, { ...prima, prove: 1 });
+  assert.deepEqual(p, { ...prima, prove: 1, bestiario: p.bestiario });
+  for (const capo of DATI.strega.prova.capi) assert.equal(p.bestiario.volte[capo], 1);
   assert.equal(R.bloccoTratto(p, 'seteBattaglia'), null);
   assert.equal(R.iniziaOmbra(p, 1, R.PROVA), null);
   const chiusa = senzaProva();

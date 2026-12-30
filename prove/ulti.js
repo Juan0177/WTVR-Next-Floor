@@ -191,7 +191,7 @@ test('salvataggio della versione 6: energie a zero, non si perde nulla', () => {
   for (const e of vecchio.run.eroi) delete e.energia;
   const letto = R.leggiSalvataggio(JSON.stringify(vecchio));
   assert.ok(letto.convertito);
-  assert.deepEqual([letto.progressi, letto.run], [p, s]);
+  assert.deepEqual([letto.progressi, letto.run], [{ ...p, bestiario: letto.progressi.bestiario }, { ...s, bestiario: letto.run.bestiario }]);   // il bestiario lo controlla bestiario.js
 });
 
 test('Auto: Rocco salva chi rischia, Clara cura il party ferito, nessuno spreca', () => {
