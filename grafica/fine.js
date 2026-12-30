@@ -45,7 +45,7 @@ Object.assign(Schermate.prototype, {
   },
 
   // --- Ricominciare ---
-  // Il pulsante per rifare la stessa cosa, con la stessa squadra e dallo stesso punto: rimette le scelte com'erano nelle pagine da cui si parte, e parte da lì.
+  // Il pulsante per rifare la stessa cosa, con la stessa squadra e dallo stesso punto, o dal guardiano se lo si è superato: rimette le scelte com'erano nelle pagine da cui si parte, e parte da lì.
   // null se non si può più entrare, o se prima c'è da passare al villaggio: qualcuno che arriva, qualcosa che si apre, i tratti da svegliare
   ripeti() {
     const { partita: p } = this, { stato: s, progressi: pr } = p, bene = s.fase !== 'sconfitta', zona = s.tomba || (s.ondata ? 'ondate' : s.regione);
@@ -59,7 +59,8 @@ Object.assign(Schermate.prototype, {
       Object.assign(this, { tombaScelta: s.tomba, volteScelte: { tomba: s.tomba, volte: s.volte } });
       return voce(this.fine('ripeti'), () => this.sfidaTomba());
     }
-    Object.assign(this, { regioneScelta: zona, dalGuardiano: !!s.daGuardiano });
+    // Superato il guardiano si riparte da lui, anche se si era partiti dal piano 1: da capo si perderebbero i buff salvati
+    Object.assign(this, { regioneScelta: zona, dalGuardiano: !!s.daGuardiano || (!s.gilda && pr.ripartenza?.regione === zona) });
     if (s.ondata) return p.sotterranei ? voce(this.fine('ripeti'), () => this.entraNellaTorre()) : null;
     if ((bene && s.completate[zona] === 1) || !R.regioneAperta(pr, zona) || this.manca()) return null;
     return voce(this.fine('ripetiDa', { piano: this.riparte() ? pr.ripartenza.piano : R.daMiniboss(pr, zona) ? R.pianoMiniboss : 1 }), () => this.entraNellaTorre());

@@ -178,14 +178,16 @@ test('Ripeti ricomincia la stessa cosa con la stessa squadra, e il pulsante acce
   }
   const due = riparte(finita(torre({ perde: 2 }, 'giardino'))); assert.ok(due.schiera && !due.daGuardiano);
 });
-test('partiti dal guardiano si riparte da lì finché c\'è; partiti dal piano 1 con una run salvata, prima si chiede', () => {
+test('superato il guardiano si riparte da lì, anche partiti dal piano 1; senza run salvata dal piano 1', () => {
   const S = finita(torre({ perde: 7 })), p = S.partita;
-  assert.ok(ripeti(S).azione && scritte(S).includes(S.fine('ripetiDa', { piano: 1 })));
-  ripeti(S).azione(); assert.equal(S.luogo, 'daUno'); assert.ok(p.progressi.ripartenza); assert.equal(p.partenze, 0);
-  const salvata = copia(p.progressi), G = finita(pr => gioca(R.iniziaRun(pr, 5, true), { perde: 7 }), { pr: salvata });
+  const salvata = copia(p.progressi), uno = finita(torre({ perde: 2 }));
+  assert.ok(scritte(uno).includes(uno.fine('ripetiDa', { piano: 1 }))); assert.equal(riparte(uno).piano, 1);
+  assert.ok(scritte(S).includes(S.fine('ripetiDa', { piano: 6 })));
+  const dopo = riparte(S); assert.ok(dopo.daGuardiano && dopo.piano === 6 && dopo.buff.length && p.progressi.ripartenza); assert.equal(p.partenze, 1);
+  const G = finita(pr => gioca(R.iniziaRun(pr, 5, true), { perde: 7 }), { pr: copia(salvata) });
   assert.ok(scritte(G).includes(G.fine('ripetiDa', { piano: 6 })));
   const s = riparte(G); assert.ok(s.daGuardiano && s.piano === 6 && s.buff.length); assert.equal(G.partita.partenze, 1);
-  const V = finita(pr => gioca(R.iniziaRun(pr, 5, true)), { pr: copia(p.progressi) }); assert.equal(V.partita.progressi.ripartenza, null);
+  const V = finita(pr => gioca(R.iniziaRun(pr, 5, true)), { pr: copia(salvata) }); assert.equal(V.partita.progressi.ripartenza, null);
   assert.ok(scritte(V).includes(V.fine('ripetiDa', { piano: 1 }))); assert.equal(riparte(V).piano, 1);
 });
 test('non c\'è quando prima serve il villaggio, e la pagina lo dice', () => {
