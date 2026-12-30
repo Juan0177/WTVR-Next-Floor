@@ -213,7 +213,8 @@ const Controller = {
       if (s.luogo === 'negozio' && (azioni[k] === 'conferma' || k === 'r')) { s.tasto = e; return Effetti.tocco(() => (k === 'r' ? s.indossaPezzo(s.pezzo) : s.compraPezzo(s.pezzo))); }   // Spazio o Invio compra il pezzo scelto, R lo indossa
       if (s.prendiUlti && azioni[k] === 'conferma') { s.tasto = e; return Effetti.tocco(s.prendiUlti); }   // nella scheda di un personaggio, la ulti che si legge
       if (!DURANTE_LA_RUN.includes(s.luogo)) return;
-      const v = k === 'Enter' ? this.voci().find(v => v.t.bottone && v.t.vivo) : this.numerate()[parseInt(k, 10) - 1];
+      if (s.luogo === 'riepilogo' && ['su', 'giu'].includes(azioni[k])) return s.vaiA(s.scorre + (azioni[k] === 'giu' ? 42 : -42));   // qui c'è da leggere più di quanto ci sta
+      const v = k === 'Enter' ? this.voci().find(v => v.t.bottone && v.t.vivo) : k === 'r' ? this.daRipetere() : this.numerate()[parseInt(k, 10) - 1];
       if (!v) return;
       s.tasto = e;
       return Effetti.tocco(v.t.azione);
@@ -236,7 +237,8 @@ const Controller = {
     if (!LATI[azioni[k]] && azioni[k] !== 'conferma') this.attivo = prima;   // il cursore compare solo a chi sceglie con le frecce
   },
   // Tra un piano e l'altro si sceglie anche con i numeri, nell'ordine in cui si legge. Il pulsante acceso ha Invio
-  numerate() { return this.voci().filter(v => !v.t.ferma && !(v.t.bottone && v.t.vivo)).slice(0, 9); },
+  numerate() { return this.voci().filter(v => !v.t.ferma && !v.t.senzaNumero && !(v.t.bottone && v.t.vivo)).slice(0, 9); },
+  daRipetere() { return this.voci().find(v => v.t.tasto === 'ripeti'); },   // alla fine della run
   mostraCursore(dove) { if (dove === 'scontro') this.guarda(); },
 
   // --- Parole sottolineate: una per volta, e dopo l'ultima si chiude -----------
@@ -339,6 +341,7 @@ const Controller = {
     if (azione === 'buff' && s.luogo === 'buff' && this.partita.stato.buff.length) return s.vai('buffPresi');
     const passo = { prima: -1, dopo: 1 }[azione], zona = { veloce: 'ArrowDown', auto: 'ArrowUp' }[azione];
     if (zona && s.luogo === 'albero') { this.fuoco = null; return s.zooma(azione === 'auto' ? ASPETTO.albero.zoom.passo : 1 / ASPETTO.albero.zoom.passo); }
+    if (azione === 'ulti' && this.daRipetere()) return Effetti.tocco(this.daRipetere().t.azione);
     if (azione === 'ulti' && s.luogo === 'negozio') return Effetti.tocco(() => s.indossaPezzo(s.pezzo));
     if (zona && s.passaParte) { this.fuoco = null; return s.passaParte(azione === 'auto' ? 1 : -1); }
     if (zona && s.luogo === 'tomba') return Effetti.tocco(() => s.cambiaVolte(azione === 'auto' ? 1 : -1));   // quante volte insieme

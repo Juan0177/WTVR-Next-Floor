@@ -56,6 +56,11 @@ TESTI.en.grafica = {
     titolo: 'How the fight went', danni: 'Damage', cure: 'Healing', subiti: 'Taken', forte: 'Strongest hit', avanti: 'Go on',
     tempo: 'Damage over time', riflesso: 'Blow sent back', parata: 'Parry',
   },
+  // La fine della run. dove: a che piano o ondata è arrivato il colpo più forte
+  fine: {
+    ripeti: 'Repeat', ripetiDa: 'Repeat from floor {piano}', novita: 'There is news at the village.', danni: 'Damage in the whole run', buff: 'Buffs you took',
+    dove: '{regione}, floor {piano} of {totale}', doveOndata: '{nome}, wave {ondata}', piano: 'floor {dove}', ondata: 'wave {dove}', su: 'target: {chi}', suTanti: '{numero} enemies hit',
+  },
   soloSe: '{mossa}: choose it again to use it on {chi}.', ultiPropria: '{mossa}: choose it again to use it.', riflette: 'Gets back {danno}', annoia: '{favore} favor', vietata: 'Forbidden',
   // Un'ombra del cimitero affrontata più volte insieme
   volte: {
@@ -591,6 +596,10 @@ TESTI.it.grafica = {
   resoconto: {
     titolo: 'Com\'è andato lo scontro', danni: 'Danni fatti', cure: 'Cure', subiti: 'Danni presi', forte: 'Colpo più forte', avanti: 'Avanti',
     tempo: 'Danni nel tempo', riflesso: 'Colpo rimandato', parata: 'Parata',
+  },
+  fine: {
+    ripeti: 'Ripeti', ripetiDa: 'Ripeti dal piano {piano}', novita: 'Al villaggio ci sono novità.', danni: 'Danni in tutta la run', buff: 'Buff presi',
+    dove: '{regione}, piano {piano} di {totale}', doveOndata: '{nome}, ondata {ondata}', piano: 'piano {dove}', ondata: 'ondata {dove}', su: 'bersaglio: {chi}', suTanti: '{numero} nemici colpiti',
   },
   soloSe: '{mossa}: sceglila di nuovo per usarla su {chi}.', ultiPropria: '{mossa}: sceglila di nuovo per usarla.', riflette: 'Gliene tornano {danno}', annoia: '{favore} favore', vietata: 'Vietata',
   volte: {

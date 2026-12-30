@@ -480,16 +480,31 @@ class Borgo extends Phaser.Scene {
       if (progressi.stampede.vinte && !scene.includes('quiete')) return this.duetto('quiete');
       if (!this.rientrati) return;
       this.rientrati = false;
-      const nuova = progressi.completate.casa > 0 ? 'padrona' : progressi.completate.pozzo > 0 ? 'custode' : progressi.completate.giardino > 0 ? 'giardiniera' : progressi.completate.tribunale > 0 ? 'giudice' : progressi.completate.teatro > 0 ? 'impresario' : progressi.completate.osservatorio > 0 ? 'astronoma' : progressi.completate.castello > 0 ? 'regina' : progressi.completate.arena > 0 ? 'campionessa' : this.livello > 1 ? 'colosso' : progressi.vinti.re ? 're' : progressi.vinti.guardiano ? 'guardiano' : null;
+      const nuova = this.vinto;
       if (nuova && !scene.includes(nuova)) await this.duetto(nuova);
       await this.cresciuto();
       if (this.risorti) await this.duetto('risorti');
     } finally { this.raccontando = false; }
   }
+  // L'ultimo boss battuto, di cui John e Jane parlano tornando
+  get vinto() {
+    const { progressi } = this.partita;
+    return progressi.completate.casa > 0 ? 'padrona' : progressi.completate.pozzo > 0 ? 'custode' : progressi.completate.giardino > 0 ? 'giardiniera' : progressi.completate.tribunale > 0 ? 'giudice' : progressi.completate.teatro > 0 ? 'impresario' : progressi.completate.osservatorio > 0 ? 'astronoma' : progressi.completate.castello > 0 ? 'regina' : progressi.completate.arena > 0 ? 'campionessa' : this.livello > 1 ? 'colosso' : progressi.vinti.re ? 're' : progressi.vinti.guardiano ? 'guardiano' : null;
+  }
+  // C'è qualcosa da vedere o da ascoltare al ritorno: tutto ciò che racconta() farebbe partire, e il passante che non si è ancora incontrato. Finché c'è, alla fine di una run non si può ripeterla: prima si passa di qui
+  get novita() {
+    const { progressi, scene } = this.partita, manca = nome => !scene.includes(nome);
+    return !!R.reclutaInArrivo(progressi) || (R.nellaGilda(progressi, DATI.gilda.quest.chi) && manca('moneta')) || (progressi.stampede.vinte > 0 && manca('quiete')) || (!!this.vinto && manca(this.vinto)) ||
+      this.daDire().length > 0 || (this.risorti && manca('risorti')) || (R.passante(progressi) && manca('passante'));
+  }
   // Il villaggio è cresciuto, ha riaperto il fabbro, c'è posto per un compagno in più, c'è la gilda o si è accesa la luce della strega: lo si dice una volta, perché ci sono cose nuove da fare
+  daDire() {
+    const { partita: p } = this;
+    return [['cresciuto', this.livello > 1], ['forgia', R.forgiaAperta(p.progressi)], ['ricco', this.livello > 3], ['squadra', p.progressi.completate[D.generali.squadraGrande.dopo] > 0], ['sesto', p.progressi.completate[D.generali.squadraPiena.dopo] > 0], ['cantiere', this.sede > 0], ['sede', this.sede > 1], ['strega', R.stregaAperta(p.progressi)]].filter(([s, vale]) => vale && !p.scene.includes(s)).map(([s]) => s);
+  }
   async cresciuto() {
-    const { partita: p } = this, nuove = [['cresciuto', this.livello > 1], ['forgia', R.forgiaAperta(p.progressi)], ['ricco', this.livello > 3], ['squadra', p.progressi.completate[D.generali.squadraGrande.dopo] > 0], ['sesto', p.progressi.completate[D.generali.squadraPiena.dopo] > 0], ['cantiere', this.sede > 0], ['sede', this.sede > 1], ['strega', R.stregaAperta(p.progressi)]].filter(([s, vale]) => vale && !p.scene.includes(s));
-    for (const [nuova] of nuove) {
+    const { partita: p } = this;
+    for (const nuova of this.daDire()) {
       await this.battute(nuova);
       p.scene.push(nuova);
       p.salva();

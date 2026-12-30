@@ -735,6 +735,9 @@ const ASPETTO = {
   nonMorto: { tinta: 0x2c4c80, onda: [0x2c1428, 0x86a4dc] },   // chi si è rialzato da non morto: la tinta piena che lo schiarisce e lo raffredda, e i colori dell'onda quando si alza
   strisciaStati: 50,   // quanto è larga al massimo una striscia di stati sopra a un personaggio: i posti più vicini distano 52
   sopraEroi: { striscia: 17, scritta: 16 },   // quanto è alta ognuna di quelle strisce, e la scritta che dice che cosa sta per succedergli. Le usa anche la legenda, che finisce prima
+  // La fine della run (fine.js). largo: del riquadro, al massimo; due: da quanto spazio in poi le colonne sono due, con lo stacco in mezzo; riquadro: quello dell'icona del colpo più forte; cella: il posto di ognuno, con il suo danno sotto
+  // buff: quanto è alto il nome di uno; sopra: tra la riga e i pulsanti, da cui sporge il tasto da premere. icone: del colpo più forte, quando non è una mossa
+  fine: { largo: 624, due: 480, stacco: 20, riquadro: 38, cella: [44, 42], buff: 20, sopra: 11, pulsante: 30, icone: { risposta: 'mischia', parata: 'parata', riflesso: 'granito', tempo: 'braci' } },
   // La legenda degli stati. tasto: lato del pulsante; riga: altezza di una riga; icona: spazio per l'icona; giro: larghezza della colonna che cambia pagina, attaccata a destra del foglio. Dove sta, e quanto può essere grande, è in "formati"
   legenda: { tasto: 22, riga: 13, bordo: 4, icona: 18, giro: 28, attesa: 350, voce: righe => righe * 13 + 3 },
 
