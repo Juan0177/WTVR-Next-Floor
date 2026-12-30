@@ -3,8 +3,8 @@ const test = require('node:test'), assert = require('node:assert/strict'), fs = 
 const { ASPETTO, TESTI, R, Partita } = require('./schermata'), leggi = f => fs.readFileSync(path.join(__dirname, '../grafica', f), 'utf8');
 const D = R.dati, LINGUE = Object.keys(TESTI), avanza = new Map(JSON.parse(leggi('lib/carattere.json'))), mossaDi = id => D.skill[id] || D.ulti[id];
 const larga = testo => [...testo].reduce((t, l) => t + (avanza.get(l.charCodeAt(0)) || 0), 0), niente = () => {};
-const { Pannello, Legenda, Stati, postiScontro, ETICHETTE, TASTI_SCONTRO, SEGNI_SCHEDA, POSTI, Totale, Glossario } = new Function('ASPETTO', 'DATI', 'D', 'R', 'TESTI', 'mossaDi', 'segno', 'Controller', 'document', 'aspettoDi', 'Effetti', 'Phaser',
-  ['mattoni.js', 'stati.js', 'glossario.js', 'legenda.js'].map(leggi).join('\n') + require('./pannello') + '; return { Pannello, Legenda, Stati, postiScontro, ETICHETTE, TASTI_SCONTRO, SEGNI_SCHEDA, POSTI, Totale, Glossario };')(
+const { Pannello, Legenda, Stati, postiScontro, ETICHETTE, TASTI_SCONTRO, SEGNI_SCHEDA, POSTI, Totale, Glossario, scostaNomi } = new Function('ASPETTO', 'DATI', 'D', 'R', 'TESTI', 'mossaDi', 'segno', 'Controller', 'document', 'aspettoDi', 'Effetti', 'Phaser',
+  ['mattoni.js', 'stati.js', 'glossario.js', 'legenda.js'].map(leggi).join('\n') + require('./pannello') + '; return { Pannello, Legenda, Stati, postiScontro, ETICHETTE, TASTI_SCONTRO, SEGNI_SCHEDA, POSTI, Totale, Glossario, scostaNomi };')(
   ASPETTO, D, D, R, TESTI, mossaDi, n => (n > 0 ? '+' : '') + n, { modo: null }, { fullscreenEnabled: true }, id => ASPETTO.unita[id], { fai: niente, tocco: f => f() }, { TintModes: { FILL: 1 } });
 const MISURE = [[640, 360], [851, 424], [1276, 636], [1440, 760], [360, 640], [360, 653], [412, 915], [1080, 1080]];
 const formato = (l, a) => ASPETTO.formati[a > l ? 'verticale' : 'orizzontale'].disponi(l, a);
@@ -474,4 +474,57 @@ test('la spiegazione di energia e ulti ci sta sullo schermo più piccolo', () =>
       assert.ok(alto <= F.scena - 4, `${lingua} ${l}x${a} ${voce} ${u}: ${alto} su ${F.scena}`);
     }
   }
+});
+
+// --- In verticale gli stati dei nemici e quelli della squadra non si coprono mai ---
+const IN_PIEDI = MISURE.filter(([l, a]) => a > l), tocca = (r, q) => !separati(r, q);
+// Tutti in scena dove li vuole il formato, con addosso tutto ciò che si può avere
+function inScena({ l, a, eroi, nemici, tipi }) {
+  const { P, p, F } = scontro({ l, a, regione: 'arena' }), unita = id => ASPETTO.unita[id];
+  p.stato = { ...p.stato, eroi: eroi.map(([id]) => ({ id, tipo: id, lato: 'eroi', pv: 1, pvMax: 1 })), nemici: nemici.map((_, i) => ({ ...p.stato.nemici[0], id: 'n' + i, tipo: tipi[i % tipi.length], pv: 1, pvMax: 1, marchiato: 2, sbilanciato: 2, fuoco: 3, braci: 5, ferita: 4 })) };
+  p.vista = new Map([...p.stato.eroi, ...p.stato.nemici].map(u => [u.id, { ...u }]));
+  P.scena.attori = new Map([...eroi, ...nemici.map((q, i) => ['n' + i, q])].map(([id, [x, y]]) => [id, { casa: { x, y }, a: unita(p.vista.get(id).tipo) }]));
+  P.postiStati = new Map(); P.statiNemico = niente;
+  const posti = p.stato.nemici.map(n => { const attore = P.scena.attori.get(n.id), alta = attore.a.piedi[1]; return { n, u: p.vista.get(n.id), attore, targa: [attore.casa.x - 50, attore.casa.y - alta - 40, 100, 31] }; });
+  const nomi = posti.map(q => q.targa);   // una striscia sopra al nome allarga la targa: qui serve solo il nome
+  P.disponiStati(posti);
+  return { P, F, nomi };
+}
+test('in verticale gli stati dei nemici stanno sempre lontani dalla squadra e dagli altri nemici, in ogni disposizione', () => {
+  const guai = [];
+  for (const [l, a] of IN_PIEDI) {
+    const { posti: Q } = formato(l, a), squadre = [...[2, 3, 4, 5].map(n => Object.entries(Q.eroi).slice(0, n)), ['vera', 'marina', 'selva', 'tullio', 'nerina', 'juan'].map((id, i) => [id, Q.sei[i]])].map(s => s.map(([id, q]) => [id === 'quinto' ? 'assassino' : id, q]));
+    const gruppi = { ...Object.fromEntries(Q.nemici.map((g, i) => ['nemici' + (i + 1), g])), capo: [Q.capo], coppia: Q.coppia, evocati: [Q.capo, ...Q.evocati], branco: [Q.capo, ...Q.branco], traCapi: [...Q.coppia, ...Q.traCapi], stampede: Q.stampede, stampedeTre: Q.stampedeTre };
+    for (const eroi of squadre) for (const [nome, g] of Object.entries(gruppi)) {
+      const { P, nomi } = inScena({ l, a, eroi, nemici: g, tipi: ['evocati', 'branco'].includes(nome) ? ['re', ...Array(6).fill('scheletro')] : ['scheletro'] }), squadra = P.postiEroi(), strisce = [...P.postiStati.values()], [da, fino] = P.bordi(), caso = `${l}x${a} ${nome}, in ${eroi.length}`;
+      assert.equal(strisce.length, g.length, caso);
+      strisce.forEach((r, i) => {
+        if (r[0] < da || r[0] + r[2] > fino) guai.push(`${caso}: ${r} esce`);
+        if (squadra.some(e => tocca(r, e))) guai.push(`${caso}: ${i} sopra alla squadra`);
+        if (strisce.some((q, k) => k !== i && tocca(r, q))) guai.push(`${caso}: ${i} sopra a un'altra`);
+        if (nomi.some(q => tocca(r, q))) guai.push(`${caso}: ${i} su un nome`);
+      });
+    }
+  }
+  assert.deepEqual(guai, []);
+});
+
+test('due nomi lunghi e vicini si scostano, e nessuno esce dallo schermo', () => {
+  // Come a Casa: Kind Neighbor, Generous Innkeeper e Lamplighter, su un telefono stretto
+  const nomi = [{ x: 190, y: 153, l: 96 }, { x: 272, y: 159, l: 136 }, { x: 407, y: 149, l: 84 }], messi = q => scostaNomi(q, 149, 491).map((s, i) => [q[i].x + s, q[i].y, q[i].l, 14]);
+  const r = messi(nomi);
+  r.forEach((a, i) => { assert.ok(a[0] >= 149 && a[0] + a[2] <= 491, `${a}`); r.forEach((b, k) => assert.ok(i === k || separati(a, b), `${a} e ${b}`)); });
+  assert.deepEqual(scostaNomi([{ x: 160, y: 200, l: 80 }, { x: 200, y: 230, l: 80 }], 149, 491), [0, 0]);   // a righe diverse restano dove sono
+});
+test('un\'intenzione che ne coprirebbe un\'altra cerca posto in un altro ordine', () => {
+  const { P } = scontro({ l: 360, a: 653 }), q = (id, x, y, l, h, nome) => ({ n: { id }, attore: { casa: { x, y }, a: { fianco: 15 } }, targa: nome, l, h });
+  // Le misure della schermata di Casa, con la targa dei lati in alto
+  const tre = [q('b', 340, 256, 134, 39, [266, 159, 139, 31]), q('a', 238, 238, 128, 39, [167, 153, 109, 31]), q('c', 446, 234, 204, 31, [407, 149, 84, 31])], disegnate = [];
+  Object.assign(P, { inVista: () => [{}], inBreve: () => null, misureIntento: () => ({}), intento: (x, posto) => disegnate.push(posto), postiIntento: new Map() });
+  P.partita.intenti = () => [1];
+  const presi = tre.map(x => x.targa), soli = tre.reduce((l, x) => { const r = P.postoIntento(x, l); l.push(r.posto); l.copre ||= r.copre; return l; }, [...presi]);
+  assert.ok(soli.copre, 'nel primo ordine una copre l\'altra');
+  P.disponiIntenti(tre, [...presi]);
+  assert.equal(disegnate.length, 3);
+  disegnate.forEach((a, i) => disegnate.forEach((b, k) => assert.ok(i === k || separati(a, b), `${a} e ${b}`)));
 });
