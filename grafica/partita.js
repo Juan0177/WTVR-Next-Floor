@@ -379,8 +379,9 @@ class Partita {
     const { debiti, pagati, lancio } = stato.schiera;
     return { debiti: { ...debiti }, pagati, usata: lancio === R.round(stato), paga: R.chiPaga(stato) };
   }
-  // Di quanto salgono i nemici con quei debiti addosso a una squadra, in percentuale
-  pesoDebiti(debiti, squadra) { return Math.round((R.conDebiti(this.stato, debiti, squadra) - 1) * 100); }
+  // Di quanto salgono i nemici con quei debiti addosso a una squadra, in percentuale. patti: i conti di dove si pagano, se non è qui
+  pesoDebiti(debiti, squadra, patti) { return Math.round((R.conDebiti(this.stato, debiti, squadra, patti) - 1) * 100); }
+  chiRiscuote() { const u = [...this.vista.values()].find(x => x.regola?.id === 'debiti'); return u ? this.nome(u.id) : ''; }
   // Quanto fanno in tutto a uno i prossimi colpi che attraversano la fila
   trafitto(id) { return Object.values(this.previsioni).filter(i => i.perfora).flatMap(i => i.colpi).reduce((t, c) => t + (c.id === id ? c.danno : 0), 0); }
   // Quanti ne salverebbe una parata davanti a lui da un colpo che attraversa: lui e chi gli sta dietro, se è sulla linea del colpo
@@ -856,7 +857,7 @@ class Partita {
     if (ev.ferita || ev.eco || ev.sangue) this.colpo = { luce: ev.eco ? 'fredda' : 'rossa' };
     if (ev.scotta) this.dico(() => this.t('grafica.pozzo.bruciato', { chi: this.nome(ev.id) }));
     if (ev.premio) this.colpo = { luce: 'calda', forte: true };
-    if (ev.radici || ev.conto) { this.colpo = { luce: ev.radici ? 'verde' : 'rossa' }; this.dico(() => this.t(ev.radici ? 'grafica.regole.stringono' : 'grafica.regole.riscuote')); }
+    if (ev.radici || ev.conto) { this.colpo = { luce: ev.radici ? 'verde' : 'rossa' }; this.dico(() => this.t(ev.radici ? 'grafica.regole.stringono' : 'grafica.regole.riscuote', { chi: this.chiRiscuote() })); }
     if (ev.fuoco || ev.scotta) { this.colpo = { luce: 'rossa' }; this.stanza.effetto('fiammella', b.x, b.y - 18); }
     this.stanza.impatto(b, { ...this.colpo, forte: this.colpo.forte || ev.critico, critico: ev.critico && !this.mancano,
       spinge: !(ev.radici || ev.conto || ev.fuoco || ev.scotta || ev.ferita || ev.sangue || ev.eco || ev.cerone) });

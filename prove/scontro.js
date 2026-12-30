@@ -483,6 +483,7 @@ const CON_REGOLA = Object.keys(D.nemici).filter(tipo => D.nemici[tipo].regola).m
 function colBoss([regione, tipo, piano], altro, segni = {}) {
   const x = scontro({ regione, ...altro }), { stato: s, p } = x, n = s.nemici[0];
   s.piano = piano;
+  if (s.schiera) s.schiera.meta = Math.max(0, R.pianoAttuale(s).mete?.findIndex(m => m[0].nemici.includes(tipo)) ?? 0);   // dove ci sono due metà, quella in cui sta lui
   Object.assign(n, { tipo, barra: 1, pv: 9000, pvMax: 9000, scudo: 0, lastre: 0, calore: 0, ...segni });
   p.vista = new Map([...s.eroi, ...s.nemici].map(u => [u.id, { ...u, regola: u.lato === 'nemici' ? R.regolaAttiva(s, u) : null }]));
   p.pozzo = regione === 'pozzo' ? { debiti: { storia: 1, gilda: 0 }, paga: 'gilda', pagati: 0 } : null;
@@ -492,7 +493,7 @@ function colBoss([regione, tipo, piano], altro, segni = {}) {
 }
 const CON_TARGA = ['corte', 'calore', 'vetro', 'luce', 'posa', 'presi', 'lati'];
 test('ogni boss dice la sua regola: targa, legenda, foglio e spiegazione, in tutte le lingue e misure', () => {
-  assert.equal(CON_REGOLA.length, 18, String(CON_REGOLA.map(c => c.join(' '))));
+  assert.equal(CON_REGOLA.length, 20, String(CON_REGOLA.map(c => c.join(' '))));
   assert.deepEqual([...new Set(CON_REGOLA.map(([, t]) => D.nemici[t].regola.id))].sort(), Object.keys(TESTI.it.grafica.regole).filter(k => TESTI.it.grafica.regole[k].breve).sort());
   const voce = ETICHETTE.find(e => e.id === 'regola'), lunghe = new Set();
   for (const caso of CON_REGOLA) for (const lingua of LINGUE) for (const [l, a] of MISURE) for (const errori of [0, 2]) {
@@ -517,15 +518,16 @@ test('ogni boss dice la sua regola: targa, legenda, foglio e spiegazione, in tut
   }
   assert.deepEqual([...lunghe], [], 'nella legenda ogni regola sta in una riga');
 });
-test('la moneta contro la Custode: senza debiti colpisce più piano, con i debiti si legge quanto costano', () => {
+test('la moneta contro la Custode e i suoi guardiani: senza debiti colpiscono più piano, con i debiti si legge quanto costano', () => {
   const voce = ETICHETTE.find(e => e.id === 'moneta');
-  for (const lingua of LINGUE) for (const [l, a] of MISURE) for (const pagati of [0, 1, 4]) {
-    const x = colBoss(['pozzo', 'custode', 10], { lingua, l, a }), { p, P, F, stato } = x, [X, y] = F.favore;
+  for (const [tipo, piano] of [['custode', 10], ['verricello', 5], ['riflesso', 5]]) for (const lingua of LINGUE) for (const [l, a] of MISURE) for (const pagati of [0, 1, 4]) {
+    const x = colBoss(['pozzo', tipo, piano], { lingua, l, a }), { p, P, F, stato } = x, [X, y] = F.favore, k = D.nemici[tipo].regola, cento = v => Math.round(v * 100) + '%';
     stato.schiera.pagati = pagati;
     for (const u of p.vista.values()) if (u.regola) u.regola = R.regolaAttiva(stato, u);
     p.pozzo.pagati = pagati;
     const larghezza = voce.disegna(P, X, y, F.largo - 4 - X), detto = P.scritte.map(q => q.t).join(' ');
-    assert.ok(detto.includes(pagati ? '+' + pagati * 20 + '%' : '−30%'), detto);
+    assert.ok(detto.includes(pagati ? '+' + cento(pagati * k.danno) : '−' + cento(k.calma)), detto);
+    if (pagati && l >= 640) assert.ok(detto.includes('−' + cento(pagati * k.interessi)), detto);
     assert.ok(X + larghezza <= F.largo - 4, `${lingua} ${l}x${a}: ${larghezza}, "${detto}"`);
   }
 });

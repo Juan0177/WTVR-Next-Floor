@@ -145,6 +145,20 @@ test('la moneta ha un tasto anche sulla tastiera e sul controller, e la pagina s
   assert.ok(DURANTE_LA_RUN.includes('desiderio'));
 });
 
+// Chi riscuote dove si paga il debito: i guardiani al piano 5, la Custode al 10, nessuno negli altri
+test('la pagina del desiderio dice quanto pesa il debito dove si pagherà, e che cosa toglie chi lo riscuote', () => {
+  const casi = [[3, 1, null], [4, 0, null], [4, 1, 'verricello'], [5, 0, 'riflesso'], [5, 1, null], [8, 1, 'custode'], [10, 0, 'custode'], [10, 3, 'custode']];
+  for (const [largo, alto] of MISURE) for (const lingua of lingue) for (const [piano, meta, chi] of casi) {
+    const S = pagina('desiderio', lingua, largo, alto, s => { alPiano(piano, meta, [2, 2])(s); inScontro(x => { x.punti = 0; for (const e of x.eroi) if (e.pv > 0) e.pv = Math.round(e.pvMax / 2); })(s); }), p = S.partita, dove = `piano ${piano} meta ${meta} ${lingua} ${largo}x${alto}`;
+    const k = chi && DATI.nemici[chi].regola, cento = x => Math.round(x * 100), detto = tutto(S);
+    assert.doesNotMatch(detto, /[{}]|undefined|NaN/, dove);
+    assert.ok(detto.includes(`+${cento(k ? k.danno : M.danno)}%`), `${dove}: ${detto}`);
+    for (const tipo of ['verricello', 'riflesso', 'custode']) assert.equal(detto.includes(p.t(`nemici.${tipo}.nome`)), tipo === chi, `${dove}: ${tipo}`);
+    if (k) for (const x of [k.interessi, k.calma]) assert.ok(detto.includes(cento(x) + '%'), `${dove}: ${detto}`);
+    ordinata(S, dove);
+  }
+});
+
 // --- Schieramento ---
 test('i debiti di ogni metà si leggono prima di entrare', () => {
   for (const lingua of lingue) {
