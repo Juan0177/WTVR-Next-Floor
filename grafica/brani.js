@@ -276,7 +276,7 @@ const BRANI = {
       giardino: { trasponi: 4, tempo: 146, strumenti: { voce: { suono: 'lama', volume: 1 }, sotto: { suono: 'liuto', da: 'g3', volume: 1.1 } }, colpi: { tamburo: 'x.....x.x...o...' } },
       pozzo: { trasponi: -1, tempo: 148, strumenti: { voce: { suono: 'ocarina', volume: 1.1 }, sotto: { suono: 'pozzo', da: 'g3', volume: 0.9 } }, colpi: { goccia: '......x.......o.', moneta: 'x...............' } },
       casa: { trasponi: -4, tempo: 140, strumenti: { voce: { suono: 'carillon', volume: 1.4 } }, colpi: { tamburo: 'x.....o.x...o...' } },
-      cima: { trasponi: -6, tempo: 132, strumenti: { voce: { suono: 'organo', volume: 1.5 }, sotto: { suono: 'corno', da: 'd3', volume: 0.6 } }, colpi: { moneta: 'x...............' } },
+      cima: { trasponi: -6, tempo: 132, strumenti: { voce: { suono: 'organo', volume: 1.15 }, sotto: { suono: 'corno', da: 'd3', volume: 0.45 } }, colpi: { moneta: 'x...............' } },
     } },
 
   bossCripta: { tempo: 156, misura: 8, forma: 'A A B', daCapo: true,
@@ -458,7 +458,7 @@ BRANI.cima = { tempo: 104, misura: 8, forma: 'A A B',
   } };
 // La Torre. In T presenta il conto con il suo tema, tutto d'organo. In A i due si passano il turno, in B le rispondono insieme
 BRANI.bossCima = { tempo: 152, misura: 8, forma: 'T A A B', daCapo: true,
-  strumenti: { torre: { suono: 'organo', volume: 1.6 }, lei: { suono: 'violino', volume: 1.5 }, lui: { suono: 'corno', volume: 0.95 }, canne: { suono: 'organo', da: 'd3', volume: 0.6 }, clave: { suono: 'pizzico', da: 'd4', volume: 0.7 }, basso: { suono: 'bassoDuro', da: 'd2', volume: 1.1 } },
+  strumenti: { torre: { suono: 'organo', volume: 1.3 }, lei: { suono: 'violino', volume: 1.5 }, lui: { suono: 'corno', volume: 0.95 }, canne: { suono: 'organo', da: 'd3', volume: 0.45 }, clave: { suono: 'pizzico', da: 'd4', volume: 0.7 }, basso: { suono: 'bassoDuro', da: 'd2', volume: 1.1 } },
   parti: {
     T: { accordi: 'Dm | Bb | Gm | A | Dm | F | Edim | A', canne: '135/6 ./2', basso: '1/2 1 1 1/2 5/2', colpi: { cassa: 'x.......x.......', rullante: '............x.xx', piatto: 'x...............', moneta: '........x.......' },
       torre: 'a4/2 d5/2 e5/2 f5/2 | f5/3 e5 d5/4 | bb4/2 d5/2 e5/2 g5/2 | g5/3 f5 e5/4 | a4/2 d5/2 e5/2 f5/2 | c6/3 a5 f5/4 | bb5/2 a5/2 g5/2 e5/2 | c#5/4 a5/4' },
@@ -471,7 +471,7 @@ BRANI.bossCima = { tempo: 152, misura: 8, forma: 'T A A B', daCapo: true,
   } };
 // I finali: un carillon e una chitarra. Il tema della torre si ferma sempre alla terza nota, e trova la quarta solo in fondo
 BRANI.finale = { tempo: 58, misura: 8, forma: 'A B', daCapo: true,
-  strumenti: { voce: { suono: 'carillon', volume: 1.2 }, chitarra: { suono: 'chitarra', da: 'd3', volume: 0.8 }, archi: { suono: 'tappeto', da: 'a3', volume: 0.6 } },
+  strumenti: { voce: { suono: 'carillon', volume: 0.75 }, chitarra: { suono: 'chitarra', da: 'd3', volume: 0.5 }, archi: { suono: 'tappeto', da: 'a3', volume: 0.45 } },
   parti: {
     A: { accordi: 'Dm | Bb | Gm | A | Dm | F | Gm | A', chitarra: '1/2 5/2 8/2 5/2', archi: '135/8',
       voce: 'a4/2 d5/2 e5/4 | ./8 | g4/2 bb4/2 d5/4 | c#5/6 ./2 | a4/2 d5/2 e5/4 | c5/4 a4/4 | bb4/3 a4 g4/4 | e4/6 ./2' },

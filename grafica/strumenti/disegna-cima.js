@@ -183,7 +183,7 @@ module.exports = ({ Tela, Scena, STILI, figura, salva, salvaFoglio, dado, NERO, 
     };
     // il mantello, dietro a tutto
     t.pezzo(NERO, q => {
-      const z = T, o = onda, strappi = barra > 2 ? 7 : barra > 1 ? 5 : 3, orlo = []; for (let i = 0; i <= 14; i++) orlo.push([a + 62 - i * 9 + o * (1 - Math.abs(i - 7) / 9), z - (i % 2 ? strappi + dado(i, barra) % 4 : 0)]);
+      const z = T, o = onda, strappi = barra > 2 ? 7 : barra > 1 ? 5 : 3, orlo = []; for (let i = 0; i <= 14; i++) orlo.push([a + 62 - i * 9 + o * (1 - Math.abs(i - 7) / 9), z - (i % 2 ? strappi + dado(i, 1) % 4 : 0)]);
       q.poligono([[a - 36, 66 + y0], [a - 28, 34 + y0], [a - 16, 20 + y0], [a + 16, 20 + y0], [a + 29, 34 + y0], [a + 36, 66 + y0], [a + 50, 92 + y0], ...orlo, [a - 50, 92 + y0]], STOFFA[1]);
       q.linea(a - 30, 74 + y0, a - 46 + o, T - 14, STOFFA[0], 3); q.linea(a + 34, 74 + y0, a + 48 + o, T - 14, STOFFA[0], 3);
       for (let i = 0; i < orlo.length - 1; i++) q.linea(orlo[i][0], orlo[i][1] - 2, orlo[i + 1][0], orlo[i + 1][1] - 2, ORO[0], 2);

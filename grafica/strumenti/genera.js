@@ -18,9 +18,9 @@ function regole() {
 }
 
 // Immagini e carattere scritti dentro a uno script: aperti da file, WebGL non li accetterebbe. Le immagini si riscrivono leggere (png.js), con gli stessi
-// identici pixel; i livelli di un pezzo di gear, e le tappe di una mappa, si somigliano, quindi di quasi tutti basta il ritocco da disegnare sopra a un altro.
+// identici pixel; i livelli di un pezzo di gear, le tappe di una mappa e le barre della Torre si somigliano, quindi di quasi tutti basta il ritocco da disegnare sopra a un altro.
 // Una voce è l'immagine intera, oppure [nome di quella sotto, ritocco] (il ritocco manca se sono uguali): le rimette insieme avvio.js.
-const A_STRATI = /\/(gear\/|mappa-)/, SCRITTO = 'generati/immagini.js', IMPRONTE = 'generati/impronte.json';
+const A_STRATI = /\/(gear\/|mappa-|finale-pagoIo|torre(?=[-.]))/, SCRITTO = 'generati/immagini.js', IMPRONTE = 'generati/impronte.json';
 const impronta = (...cose) => { const h = crypto.createHash('sha256'); for (const c of cose.map(c => Buffer.from(c))) h.update(c.length + ' ').update(c); return h.digest('hex').slice(0, 16); };
 const testo = f => leggi(f).toString().replace(/\r\n/g, '\n');          // su Windows git può cambiare gli a capo
 const ASPETTO = require('../aspetto.js');

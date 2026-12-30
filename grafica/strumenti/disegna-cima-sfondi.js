@@ -202,9 +202,9 @@ module.exports = ({ Tela, Scena, STILI, figura, salva, dado, mura, NERO, LARGO, 
     for (const [x, y] of [[354, 172], [366, 172], [358, 166], [370, 166], [362, 160]]) t.pezzo(NERO, q => { q.rett(x, y, 12, 5, '#8a4c34'); q.rett(x, y, 12, 1, '#c47c54'); });
     for (const [x, w, h] of [[90, 70, 70], [-60, 90, 84], [-220, 80, 74], [620, 90, 80], [780, 80, 66], [930, 90, 86]]) { t.pezzo('#0d1022', q => { q.rett(x, 178 - h * 0.55, w, h * 0.55, '#23284a'); q.poligono([[x - 9, 178 - h * 0.52], [x + 12, 178 - h], [x + w - 12, 178 - h], [x + w + 9, 178 - h * 0.52]], '#2c2440'); }); t.rett(x + 14, 178 - h * 0.4, 11, 12, '#12152a'); t.rett(x + w - 28, 178 - h * 0.4, 11, 12, x === -60 || x === 780 ? '#c88438' : '#12152a'); }
     // la pioggia. Sulle tegole e per terra rimbalza
-    for (let k = 0; k < 1500; k++) { const x = SINISTRA + dado(k, 101) * 14.9 + dado(k, 102) / 6, y = -SOPRA + dado(k, 103) * 8.6 + dado(k, 104) / 11, l = 6 + k % 5; if (y + l > 446) continue; t.linea(x, y, x - 2, y + l, k % 4 ? '#3c4a78' : '#6c7cae'); }
+    for (let k = 0; k < 900; k++) { const x = SINISTRA + dado(k, 101) * 14.9 + dado(k, 102) / 6, y = -SOPRA + dado(k, 103) * 8.6 + dado(k, 104) / 11, l = 6 + k % 5; if (y + l > 446) continue; t.linea(x, y, x - 2, y + l, k % 4 ? '#3c4a78' : '#6c7cae'); }
     for (let k = 0; k < 26; k++) { const x = 216 + k * 4.4 + dado(k, 111) / 40; t.punto(x, 29 - k % 3, '#8c9ccc'); t.punto(x + 2, 30, '#8c9ccc'); }
-    for (let k = 0; k < 120; k++) { const x = SINISTRA + dado(k, 121) * 14.8, y = 186 + dado(k, 122) * 2.5; t.rett(x, y, 5, 1, '#5a6a98'); t.punto(x - 1, y - 2, '#8c9ccc'); t.punto(x + 5, y - 2, '#8c9ccc'); }
+    for (let k = 0; k < 80; k++) { const x = SINISTRA + dado(k, 121) * 14.8, y = 186 + dado(k, 122) * 2.5; t.rett(x, y, 5, 1, '#5a6a98'); t.punto(x - 1, y - 2, '#8c9ccc'); t.punto(x + 5, y - 2, '#8c9ccc'); }
     salva('finale-tetto', t);
   }
 
