@@ -4,7 +4,7 @@
 // metà ha metà dei nodi, il gear di prima e un livello di mezzo; senza alberi è una gilda mai allenata nello skill tree.
 // Dopo il caso si possono mettere armi alternative, al massimo e in mano a chi le usa: tutto+spadone+ancora; tutto+armi le mette a tutti.
 // Giocatori: medio fa a caso metà delle mosse, auto gioca sempre la mossa scelta dal gioco. bravo è l'auto che para come il bravo di simula.js; ignora e spende sono come lui, ma il primo non guarda mai chi è stato preso (la Giardiniera) e il secondo
-// esprime un desiderio a round come se non costasse niente (la Custode); mai non ne esprime. Scelte: storia o gilda sempre nella prima metà, acaso, giusta (la gilda dove i nemici hanno il guscio, se no chi soffre meno le resistenze di quella metà), sbagliata.
+// esprime un desiderio a round come se non costasse niente (la Custode e i suoi guardiani); mai non ne esprime. Scelte: storia o gilda sempre nella prima metà, acaso, giusta (la gilda dove i nemici hanno il guscio, se no chi soffre meno le resistenze di quella metà), sbagliata.
 // Per ogni riga: guardiani e boss battuti (vinti / iniziati), run finite, oro a run, vita persa in media in un piano normale da ogni squadra, chi cade e dove, round contro guardiani e boss.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
 const { DATI, creaRegole } = require('./carica')({ animali: true });

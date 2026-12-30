@@ -379,8 +379,9 @@ class Partita {
     const { debiti, pagati, lancio } = stato.schiera;
     return { debiti: { ...debiti }, pagati, usata: lancio === R.round(stato), paga: R.chiPaga(stato) };
   }
-  // Di quanto salgono i nemici con quei debiti addosso a una squadra, in percentuale
-  pesoDebiti(debiti, squadra) { return Math.round((R.conDebiti(this.stato, debiti, squadra) - 1) * 100); }
+  // Di quanto salgono i nemici con quei debiti addosso a una squadra, in percentuale. patti: i conti di dove si pagano, se non è qui
+  pesoDebiti(debiti, squadra, patti) { return Math.round((R.conDebiti(this.stato, debiti, squadra, patti) - 1) * 100); }
+  chiRiscuote() { const u = [...this.vista.values()].find(x => x.regola?.id === 'debiti'); return u ? this.nome(u.id) : ''; }
   // Quanto fanno in tutto a uno i prossimi colpi che attraversano la fila
   trafitto(id) { return Object.values(this.previsioni).filter(i => i.perfora).flatMap(i => i.colpi).reduce((t, c) => t + (c.id === id ? c.danno : 0), 0); }
   // Quanti ne salverebbe una parata davanti a lui da un colpo che attraversa: lui e chi gli sta dietro, se è sulla linea del colpo
@@ -744,12 +745,13 @@ class Partita {
   // La regola è rispettata: oro pieno addosso a lui, e ciò che gli costa arriva subito dopo
   ev_premioRegola(ev) {
     const b = this.attore(ev.id), { regia } = this.stanza, fredda = ['calore', 'vetro'].includes(ev.regola);
-    this.dico(() => this.t(`grafica.regole.${ev.regola}.premio`, { chi: this.nome(ev.id) }));
+    const { tipo } = this.vista.get(ev.id);
+    this.dico(() => this.t(Glossario.voceRegola(tipo, ev.regola, 'premio', this.lingua), { chi: this.nome(ev.id) }));
     this.stanza.luci.lampo(b.x, b.petto.y, ASPETTO.luci.ulti, 'calda', 800);
     regia.onda(b.x, b.y, 70, ASPETTO.regia.colori.oro, { dura: 520, spesso: 10 });
     regia.bagliore(b.x, b.petto.y, 60, ASPETTO.regia.colori.oro, { dura: 420, punte: 8 });
     if (fredda) { regia.crepe(b.x, b.y + 2, 60, { quante: 8, dura: 900, colori: [0x14111c, 0xc4e6f4] }); this.stanza.effetto('frantumi', b.x, b.petto.y); }   // il metallo e il vetro si incrinano
-    if (ev.regola === 'leggi') regia.pulviscolo(b.x, b.y, { colori: [0x2f2a4a, 0x6a708a, 0xffffff], quanti: 18, largo: 34, alto: 60, dura: 900, giu: true });   // la toga che cade
+    if (D.nemici[tipo].regola.toga) regia.pulviscolo(b.x, b.y, { colori: [0x2f2a4a, 0x6a708a, 0xffffff], quanti: 18, largo: 34, alto: 60, dura: 900, giu: true });   // la toga che cade
     this.stanza.scossa(4);
     this.pannello.numero(b, this.t('grafica.regole.premio'), ASPETTO.colori.oro, true, -30);
     this.pannello.disegna();
@@ -856,7 +858,7 @@ class Partita {
     if (ev.ferita || ev.eco || ev.sangue) this.colpo = { luce: ev.eco ? 'fredda' : 'rossa' };
     if (ev.scotta) this.dico(() => this.t('grafica.pozzo.bruciato', { chi: this.nome(ev.id) }));
     if (ev.premio) this.colpo = { luce: 'calda', forte: true };
-    if (ev.radici || ev.conto) { this.colpo = { luce: ev.radici ? 'verde' : 'rossa' }; this.dico(() => this.t(ev.radici ? 'grafica.regole.stringono' : 'grafica.regole.riscuote')); }
+    if (ev.radici || ev.conto) { this.colpo = { luce: ev.radici ? 'verde' : 'rossa' }; this.dico(() => this.t(ev.radici ? 'grafica.regole.stringono' : 'grafica.regole.riscuote', { chi: this.chiRiscuote() })); }
     if (ev.fuoco || ev.scotta) { this.colpo = { luce: 'rossa' }; this.stanza.effetto('fiammella', b.x, b.y - 18); }
     this.stanza.impatto(b, { ...this.colpo, forte: this.colpo.forte || ev.critico, critico: ev.critico && !this.mancano,
       spinge: !(ev.radici || ev.conto || ev.fuoco || ev.scotta || ev.ferita || ev.sangue || ev.eco || ev.cerone) });

@@ -111,7 +111,7 @@ const DATI = {
     // perde "vita" della sua vita massima, senza mai cadere, ed "energia", e prende un reato, fino a "reati". Certi colpi nemici fanno più male a chi ne ha.
     // Dopo "serie" round di fila senza infrazioni la squadra è assolta: il prossimo attacco di ognuno fa "assolto" di danno in più. Chi non ha neanche una mossa permessa può sempre usare il suo attacco base.
     // elenco: che cosa vieta ognuna. costo: le mosse che costano punti. base: gli attacchi base. alleati: quello che non colpisce un nemico. ulti: tutte le ulti.
-    // tetto: davanti a chi porta le leggi con sé, quante condanne per round tolgono vita. parteReato, nei colpi: parte della vita massima per ogni reato
+    // tetto: davanti a chi ne fa la sua regola, quante condanne per round tolgono vita. parteReato, nei colpi: parte della vita massima per ogni reato
     // turni: ciò che sposta i turni. stesso: colpire chi è già stato colpito dalla mossa prima, se i nemici sono almeno due
     leggi: { condanna: { vita: 0.4, energia: 15 }, tetto: 1, reati: 3, serie: 3, assolto: 1,
              elenco: { silenzio: { ulti: true }, puntualita: { turni: true }, parita: { stesso: true }, omerta: { alleati: true }, ozio: { base: true }, austerita: { costo: true } } },
@@ -307,21 +307,21 @@ const DATI = {
   // difesa: parte di ogni danno che non passa, tranne da quello puro. Chi è sbilanciato non ne ha, chi è maledetto ne ha meno (pattoSangue) e può finire sotto zero, cioè subire di più
   // resiste: quanto toglie a un effetto, da 0 a 1; sotto zero lo subisce di più. fuoco: fiamme, braci e i colpi di Fuoco della gilda; acqua, fulmine e natura: i colpi di quell'elemento. ritardo: di quanto le mosse allontanano il suo turno, vedi "tenacia" in generali
   // lastre: il vetro che ha addosso. Finché ne resta subisce meno danni, e solo un critico ne rompe una
-  // cupola: lo scudo che ha addosso, da rompere con una mossa sola. riverbero: parte della vita massima che la luce toglie a tutto il party se una mossa forte non lo rompe. rinasce: si cura se resta con poca vita, 'una' una volta sola per ogni barra di vita. link: con chi gli sta accanto si rinforzano a vicenda
+  // cupola: lo scudo che ha addosso, da rompere con una mossa sola. riverbero: parte della vita massima che la luce toglie a tutto il party se una mossa forte non lo rompe. conScudo: la parte di "vita" che ha, in cambio dello scudo; intera quando torna sul trono del boss, dove scudo e regola non ci sono. rinasce: si cura se resta con poca vita, 'una' una volta sola per ogni barra di vita. link: con chi gli sta accanto si rinforzano a vicenda
   // barre: quante barre di vita ha; il danno che avanza da una non passa alla prossima. trono: finita una barra si siede e lascia combattere "chi", con quella parte della sua vita. Dalla seconda barra vale fase2, se non ha una soglia
   // indole: 'oscuro' o 'sacro', senza è neutro. Chi è oscuro è immune a Blood Curse, sacri e neutri la prendono per intero
   // regola: quello che un boss chiede alla squadra, e in piccolo il suo guardiano. Chi la rispetta ha un premio, chi la ignora paga sempre di più fino a un tetto, e il primo errore da solo non fa cadere.
   //   id: quale regola è, come nei testi. premio, per chi la rispetta: "parte" della vita di una barra che perde lui, "esposto" i turni in cui subisce di più, "cura" la vita che riprende la squadra
   //   pena: vita massima tolta in più da ogni suo colpo per ogni errore, "parte" a uno solo e "tutti" quando colpisce tutti, fino a "massimo" errori. errore: quanto costa il primo ("da"), quanto in più ogni altro ("passo"), dove si ferma ("tetto")
-  //   peso e uguali: parte della vita massima di chi viene colpito che si somma al suo attacco, o che ne prende il posto. pieno: l'attacco senza "peso", per ombre e zone già finite, che seguono già la vita della squadra
+  //   peso e uguali: parte della vita massima di chi viene colpito che si somma al suo attacco, o che ne prende il posto. pieno: l'attacco che vale al posto loro dove i colpi seguono già la vita della squadra, nelle zone già finite, o la forza di un'ondata, nei Sotterranei
   //   corte: finché ha aiutanti accanto è coperto (riduzioneConEvocati) e colpisce con la pena; caduto l'ultimo c'è il premio
   //   calore: da "da" livelli in su colpisce con la pena; raffreddarlo lì dà il premio. scorza: quanto passa dei colpi finché non è incrinato
   //   pubblico: ogni mossa ripetuta annoia, ogni livello contrario è un errore, l'Ovazione è il premio. passa: quanto passa dei colpi con il favore da -3 a +3
   //   vetro: un colpo forte sul vetro è un errore; il vetro caduto senza errori è il premio. luce: lo stesso per lo scudo che regge e per quello rotto
   //   posa: dura fino al suo prossimo turno. Risponde al primo colpo, "lieve" se è un attacco base, e a ogni colpo forte, che è un errore e trucca tutti di "trucca" strati; finita senza errori c'è il premio
-  //   leggi: toga è quanto può perdere al massimo con un colpo finché la squadra non è assolta; l'assoluzione è il premio, e cancella i reati
+  //   leggi: l'assoluzione è il premio, e cancella i reati. toga, per chi ce l'ha: quanto può perdere al massimo con un colpo finché la squadra non è assolta. condanna: la vita massima che toglie una mossa vietata davanti a lui, al posto di quella in "leggi"
   //   presi: ogni turno di chi è preso toglie a tutti "linfa" per ogni turno passato, fino a "massimo". Ripreso entro "entro" turni suoi c'è il premio, al massimo "volte" per scontro. apre: gli cade anche lo scudo. vita: quella di chi è preso, al posto di quella in "presi"
-  //   debiti: quanto fa più male per ogni debito, quanta vita toglie ognuno a ogni suo turno ("interessi"), quanto colpisce più piano se non ce ne sono ("calma"). auto: come nella moneta
+  //   debiti: quanto fa più male per ogni debito, quanta vita toglie ognuno a ogni suo turno ("interessi"), quanto colpisce più piano se non ce ne sono ("calma"). auto: come nella moneta. Vale solo nella torre, dove c'è la moneta, e per chi sta al suo piano: un guardiano richiamato dal boss non riscuote. "danno" è uguale nelle due metà, perché chi paga può giocare l'una o l'altra
   //   lati: "pretende" è dopo quante volte di fila un lato lasciato indietro arriva da solo, e su tutti (tracima). Ogni lato ripreso di fila vale un premio in più, fino a "massimo"
   nemici: {
     scheletro: { indole: 'oscuro', vita: 60, attacco: 13, velocita: 90, mira: 'caso', colore: '#77786c',
@@ -406,8 +406,8 @@ const DATI = {
                  schema: ['rialza', 'attacco'] },
     astrolabio: { vita: 950, attacco: 150, velocita: 75, difesa: 0.5, mira: 'caso', colore: '#7a6a3a', cupola: 1150, riverbero: 0.15,
                  schema: ['carica', 'colpoCaricato'] },
-    orologiaio: { vita: 28500, attacco: 800, velocita: 95, difesa: 0.5, mira: 'caso', colore: '#8a6a2a', rinasce: true,
-                 schema: ['mazzata', 'rintocco', 'mazzata'], capo: true },
+    orologiaio: { vita: 28500, attacco: 800, velocita: 95, difesa: 0.5, mira: 'caso', colore: '#8a6a2a', rinasce: true, cupola: 5000, conScudo: 0.825, riverbero: 0.15,
+                 schema: ['mazzata', 'rintocco', 'rialzaSe'], capo: true, regola: { id: 'luce', errore: { da: 0.15, passo: 0.05, tetto: 0.3 }, premio: { parte: 0.1 } } },
     astronoma: { indole: 'sacro', vita: 11600, attacco: 215, velocita: 118, difesa: 0.4, mira: 'caso', colore: '#4a4f9a', cupola: 8000, riverbero: 0.6, regola: { id: 'luce', errore: { da: 0.3, passo: 0.15, tetto: 0.6 }, premio: { parte: 0.2 } },
                  schema: ['rialzaSe'], capo: true, barre: 2, trono: { chi: 'orologiaio', vita: 0.7 },
                  fase2: { velocita: 125, cupola: 8500, schema: ['rialzaSe', 'rialzaSe', 'pioggiaStelle'] } },
@@ -440,7 +440,7 @@ const DATI = {
                  schema: ['attacco', 'riscrive'] },
     boia:      { indole: 'oscuro', vita: 24000, attacco: 1100, velocita: 80, difesa: 0.5, mira: 'reo', colore: '#4a3a3a', barre: 2,
                  schema: ['carica', 'mannaia'] },
-    avvocato:  { vita: 520000, attacco: 1600, velocita: 118, difesa: 0.4, mira: 'caso', colore: '#3a4458', barre: 2, contraria: true,
+    avvocato:  { vita: 520000, attacco: 1600, velocita: 118, difesa: 0.4, mira: 'caso', colore: '#3a4458', barre: 2, contraria: true, regola: { id: 'leggi', uguali: 1.1, pieno: 1900, condanna: 0.2, premio: { parte: 0.1 } },
                  schema: ['mazzata', 'accusa', 'arringa'], atti: [['mazzata', 'accusa', 'arringa'], ['accusa', 'mazzata', 'obiezione', 'arringa']], capo: true },
     giudice:   { indole: 'sacro', vita: 315000, attacco: 2060, regola: { id: 'leggi', uguali: 1.15, toga: 0.04, premio: { parte: 0.4 } }, velocita: 116, difesa: 0.4, mira: 'caso', colore: '#8c1f2a', barre: 3,
                  schema: ['mazzata', 'accusa', 'sentenza'], capo: true,
@@ -486,9 +486,9 @@ const DATI = {
                  schema: ['monetaRovente', 'attacco'] },
     anguilla:  { vita: 186000, attacco: 1710, velocita: 112, difesa: 0.3, resiste: { fulmine: 0.5, fuoco: -0.5 }, mira: 'ferito', colore: '#3f5f8f', cupola: 186000, riverbero: 0.15, barre: 2,
                  schema: ['attacco', 'morsoCieco'] },
-    verricello: { vita: 3912000, attacco: 2680, velocita: 108, difesa: 0.7, resiste: { acqua: 0.25, fulmine: -0.5 }, mira: 'caso', colore: '#7a5a3c', cupola: 490000, riverbero: 0.15, rinasce: 'una', link: true, barre: 2,
+    verricello: { regola: { id: 'debiti', danno: 0.15, interessi: 0.08, calma: 0.05, auto: 0.25 }, vita: 3912000, attacco: 2680, velocita: 108, difesa: 0.7, resiste: { acqua: 0.25, fulmine: -0.5 }, mira: 'caso', colore: '#7a5a3c', cupola: 490000, riverbero: 0.15, rinasce: 'una', link: true, barre: 2,
                  schema: ['gancio', 'strattone', 'prende', 'spruzzo'], atti: [['gancio', 'strattone', 'prende', 'spruzzo'], ['leonessePozzo', 'strattone', 'carica', 'falciata', 'prende', 'gancio']], capo: true },
-    riflesso:  { indole: 'oscuro', vita: 4090000, attacco: 4280, velocita: 114, difesa: 0.2, resiste: { acqua: 0.5, natura: 0.5, fulmine: 0.25 }, mira: 'caso', colore: '#6fa8c0', cupola: 525000, riverbero: 0.15, rinasce: 'una', link: true, barre: 2, rende: { da: 2, sopra: 0.15, parte: 0.05 },
+    riflesso:  { regola: { id: 'debiti', danno: 0.15, interessi: 0.08, calma: 0.1, auto: 0.25 }, indole: 'oscuro', vita: 4090000, attacco: 4280, velocita: 114, difesa: 0.2, resiste: { acqua: 0.5, natura: 0.5, fulmine: 0.25 }, mira: 'caso', colore: '#6fa8c0', cupola: 525000, riverbero: 0.15, rinasce: 'una', link: true, barre: 2, rende: { da: 2, sopra: 0.15, parte: 0.05 },
                  schema: ['mazzata', 'riverbero', 'prende'], atti: [['mazzata', 'riverbero', 'prende'], ['leonessePozzo', 'mazzata', 'carica', 'falciata', 'prende', 'riverbero']], capo: true },
     custode:   { regola: { id: 'debiti', danno: 0.2, interessi: 0.1, calma: 0.3, auto: 0.25 }, vita: 6293000, attacco: 4120, velocita: 116, difesa: 0.1, resiste: { acqua: 0.6, natura: 0.6, fuoco: 0.4, fulmine: 0.25 }, mira: 'caso', colore: '#3f6f9f', cupola: 562000, riverbero: 0.15, rinasce: 'una', link: true, barre: 4, capo: true,
                  facce: [{ difesa: 0.1, resiste: { acqua: 0.6, natura: 0.6, fuoco: 0.4, fulmine: 0.25 } }, { difesa: 0.7, resiste: { acqua: 0.25, fulmine: -0.5 } }],
@@ -543,7 +543,7 @@ const DATI = {
     accusaTutti:   { tipo: 'colpo', molt: 0.3, tutti: true, accusa: 1 },
     richiamoOrdine: { tipo: 'colpo', molt: 1.0, perReato: 0.25 },
     mannaia:       { tipo: 'colpo', molt: 1.7, perReato: 0.5 },
-    arringa:       { tipo: 'colpo', molt: 0.2, tutti: true, perReato: 0.6 },
+    arringa:       { tipo: 'colpo', molt: 0.3, tutti: true, parteReato: 0.2 },
     obiezione:     { tipo: 'colpo', molt: 0.8, rubaPunti: 1 },
     sentenza:      { tipo: 'colpo', molt: 0.2, tutti: true, parteReato: 0.3 },
     condannaFinale: { tipo: 'colpo', molt: 0.3, tutti: true, parteReato: 0.3 },
@@ -1149,7 +1149,7 @@ const DATI = {
       ],
     },
     // Le due squadre si pagano i desideri a vicenda. moneta: una a round. desideri: quanti punti, che parte della vita a tutti, quanta energia a tutti.
-    // danno: quanto fa più male chi si affronta nella propria metà, per ogni debito. massimo: di debiti a testa.
+    // danno: quanto fa più male chi si affronta nella propria metà, per ogni debito, dove chi si affronta non ha i suoi conti (la "regola" dei due guardiani e della Custode). massimo: di debiti a testa.
     // barra: contro il boss ogni metà è una sua barra di vita, e le squadre si alternano
     pozzo: {
       dopo: 'giardino', capo: 'custode', stagioni: ['orlo', 'fondo'], regoleMete: ['immuni', 'link'], gusciMete: [0], livelloMassimo: 35, materiali: { medaglie: 420, pergamene: 520 }, fissi: 180, colore: '#4a7a9a', oroOndata: 40, oroPiani: [330, 350, 375, 420, 830, 460, 505, 560, 0, 1650],
@@ -1735,11 +1735,11 @@ const DATI = {
       campionessa: { vita: 48, danno: 0.33, nodi: { vita: 4, danno: 4.4 }, tratti: { vita: 0.25, danno: 0.75 }, gilda: { vita: 0.054, danno: 1.05, senza: { vita: 0.035, danno: 0.21 } } },
       mastro:      { vita: 7.12, danno: 0.893, nodi: { vita: 0.875, danno: 1.25 }, tratti: { vita: 0.3, danno: 0.45 }, gilda: { vita: 2.05, danno: 0.93, senza: { vita: 0.8, danno: 0.72 } } },
       regina:      { vita: 20.7, danno: 0.665, nodi: { vita: 1.063, danno: 1.75 }, tratti: { vita: 0.3, danno: 0.45 }, gilda: { vita: 1.4, danno: 0.74, senza: { vita: 0.98, danno: 0.61 } } },
-      orologiaio:  { vita: 3.57, danno: 0.512, nodi: { vita: 1.438, danno: 2.188 }, tratti: { vita: 0.2, danno: 0.3 }, gilda: { vita: 1.9, danno: 0.66, senza: { vita: 1.04, danno: 0.45 } } },
+      orologiaio:  { vita: 4.3, danno: 0.512, nodi: { vita: 1.438, danno: 2.188 }, tratti: { vita: 0.2, danno: 0.3 }, gilda: { vita: 1.9, danno: 0.66, senza: { vita: 1.04, danno: 0.45 } } },
       astronoma:   { vita: 1.52, danno: 0.174, nodi: { vita: 1.563, danno: 2.563 }, tratti: { vita: 0.45, danno: 0.6 }, gilda: { vita: 1.43, danno: 1.52, senza: { vita: 0.94, danno: 0.69 } } },
       suggeritore: { vita: 3.4, danno: 0.59, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.15, danno: 0.35 }, gilda: { vita: 1.35, danno: 0.78, senza: { vita: 1.25, danno: 0.65 } } },
       impresario:  { vita: 5.7, danno: 0.3, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.5, danno: 0.8 }, gilda: { vita: 0.57, danno: 1.08, senza: { vita: 0.78, danno: 1.43 } } },
-      avvocato:    { vita: 2.88, danno: 0.37, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.15, danno: 0.35 }, gilda: { vita: 2.4, danno: 0.74, senza: { vita: 1.6, danno: 0.42 } } },
+      avvocato:    { vita: 2.88, danno: 0.45, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.15, danno: 0.35 }, gilda: { vita: 2.4, danno: 0.74, senza: { vita: 1.6, danno: 0.42 } } },
       giudice:     { vita: 2.2, danno: 0.38, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.55 }, gilda: { vita: 0.58, danno: 1.2, senza: { vita: 0.8, danno: 0.305 } } },
       spaventapasseri: { vita: 1.6, danno: 0.52, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.7 }, gilda: { vita: 1.56, danno: 1, senza: { vita: 1.63, danno: 0.73 } } },
       orso:        { vita: 1.4, danno: 0.41, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.7 }, gilda: { vita: 1.52, danno: 0.86, senza: { vita: 1.36, danno: 0.75 } } },
@@ -1754,7 +1754,7 @@ const DATI = {
   // Una zona che non è in questo elenco tiene sempre i numeri suoi. vita e danno: di quanto dividere l'attacco di tutta la squadra e la sua vita media per avere la vita e i colpi dei nemici.
   // Gli altri numeri sono logaritmi, dicono quello che attacco e vita da soli non dicono: 0,1 fa i nemici più forti di circa il 10%, -0,1 più deboli. Li trova prove/simula-adatta.js
   adatta: {
-    // boss: quanto cambia ancora chi c'è all'ultimo piano, dove la regola del boss pesa di più o di meno a seconda di chi la affronta; saleBoss: quanto cresce in più con squadre molto più forti della zona. gilda: gli stessi numeri per la squadra della gilda. sale: quanto cresce ancora con squadre molto più forti della zona. eroi: quanto conta qui ognuno che c'è, oltre a quello che conta ovunque
+    // boss: quanto cambia ancora chi c'è all'ultimo piano, dove la regola del boss pesa di più o di meno a seconda di chi la affronta; saleBoss: quanto cresce in più con squadre molto più forti della zona. guardiano: come boss, al piano del guardiano. gilda: gli stessi numeri per la squadra della gilda. sale: quanto cresce ancora con squadre molto più forti della zona. eroi: quanto conta qui ognuno che c'è, oltre a quello che conta ovunque
     zone: {
       cripta: { vita: 43.7, danno: 58.3, boss: -0.25, gilda: { vita: 40.0, danno: 53.2, boss: -0.1 }, sale: -0.012, eroi: { chierica: -0.02, pietra: 0.03, gladiatrice: -0.02, fuochista: -0.08, assassino: -0.07 } },
       fucina: { vita: 220, danno: 196, boss: 0.06, saleBoss: 0.024, gilda: { vita: 206, danno: 184, boss: -0.05 }, sale: -0.02, eroi: { chierica: -0.03, pietra: -0.02, gladiatrice: 0.04, assassino: -0.07 } },
@@ -1762,7 +1762,7 @@ const DATI = {
       castello: { vita: 7760, danno: 2050, boss: -0.07, gilda: { vita: 3130, danno: 826, boss: -0.13 }, sale: -0.003, eroi: { chierica: 0.13, pietra: 0.39, gladiatrice: 0.28, fuochista: 0.29, assassino: 0.14 } },
       osservatorio: { vita: 11500, danno: 1530, boss: -0.08, gilda: { vita: 12000, danno: 1590, boss: -0.04 }, sale: -0.043, eroi: { chierica: 0.12, pietra: -0.08, gladiatrice: -0.13, fuochista: -0.16, assassino: -0.06 } },
       teatro: { vita: 79600, danno: 5150, boss: 0.13, gilda: { vita: 53600, danno: 3460, boss: -0.36 }, sale: -0.045, eroi: { chierica: 0.06, pietra: -0.11, fuochista: 0.06, assassino: 0.05 } },
-      tribunale: { vita: 164000, danno: 5190, boss: 0.08, gilda: { vita: 163000, danno: 5140 }, sale: -0.013, eroi: { chierica: -0.08, pietra: 0.15, gladiatrice: 0.09, fuochista: -0.07, assassino: -0.1 } },
+      tribunale: { vita: 164000, danno: 5190, boss: 0.08, gilda: { vita: 163000, danno: 5140, guardiano: 0.08 }, sale: -0.013, eroi: { chierica: -0.08, pietra: 0.15, gladiatrice: 0.09, fuochista: -0.07, assassino: -0.1 } },
       giardino: { vita: 876000, danno: 14800, boss: -0.45, gilda: { vita: 2180000, danno: 13900, boss: -0.45 }, sale: -0.036, eroi: { chierica: 0.14, pietra: -0.03, gladiatrice: 0.03, fuochista: -0.12, assassino: -0.02 } },
       pozzo: { vita: 1810000, danno: 30400, boss: -0.05, gilda: { vita: 4470000, danno: 28200, boss: -0.05 }, sale: -0.021, eroi: { chierica: 0.1, pietra: -0.15, assassino: 0.02 } },
     },
@@ -1777,18 +1777,18 @@ const DATI = {
 
   // Stampede: finita la regione "dopo", i boss e i guardiani battuti fin lì escono tutti insieme dalle tombe. Due squadre da "quanti", con chi si vuole della storia e della gilda, e uno scontro a testa per ogni ondata:
   // ogni boss ha accanto un guardiano a caso, e quello che avanza sta con uno dei boss in "conTre", che da soli chiamano pochi aiutanti. Prima di ogni scontro la gilda offre "buff" buff, e ne vale uno solo per quello scontro, già potenziato. "senza": quelli che qui non servirebbero.
-  // senzaRegole: i guardiani che da soli non fanno ciò che è tipico della loro regione, scudi e cerone: con loro non escono i suoi buff.
+  // senzaRegole: i guardiani che da soli non fanno ciò che è tipico della loro regione, il cerone: con loro non escono i suoi buff.
   // chiude: la regione che resta chiusa finché non si vince. Vale per chi finisce "dopo" da qui in avanti: chi l'aveva già aperta la tiene. Se cade una delle due squadre bisogna ribattere il boss di "dopo", ripartendo dal suo guardiano con "restano" buff a squadra.
   // recupero e ritorno: parte della vita massima che riprende dopo ogni scontro chi è in piedi e chi è caduto.
   // I numeri di ogni nemico si leggono come nel cimitero, ma sono solo di qui. insieme: per quanto si moltiplicano quando sono in due o in tre. gilda: quanto cambiano contro sei della gilda; con meno, in proporzione
   stampede: {
     dopo: 'giardino', chiude: 'pozzo', quanti: 6, buff: 3, restano: 4, recupero: 0.25, ritorno: 0.25, premio: { prima: 0.5, poi: 0.2 }, senza: ['solleone', 'lanaGrossa', 'cambioGuardia', 'innesto', 'equinozio'],
-    conTre: ['campionessa', 'regina', 'impresario', 'giudice'], senzaRegole: ['orologiaio', 'suggeritore'], insieme: { 2: { vita: 0.41, danno: 0.49 }, 3: { vita: 0.29, danno: 0.38 } },
+    conTre: ['campionessa', 'regina', 'impresario', 'giudice'], senzaRegole: ['suggeritore'], insieme: { 2: { vita: 0.41, danno: 0.49 }, 3: { vita: 0.29, danno: 0.38 } },
     quanta: 3000, nodi: { vita: 0.8, danno: 1.4 }, tratti: { vita: 0.3, danno: 0.5 }, quinto: 0.3, gilda: { vita: 1.6, danno: 0.95 },
     ombre: {
       guardiano: { vita: 5.8, danno: 0.63 }, re: { vita: 16.7, danno: 0.39 }, capomastro: { vita: 6.16, danno: 0.536 }, colosso: { vita: 21.5, danno: 0.69 }, beniamino: { vita: 3.7, danno: 0.52 }, campionessa: { vita: 8.4, danno: 0.33 },
       mastro: { vita: 7.12, danno: 0.813 }, regina: { vita: 19.2, danno: 0.585 }, orologiaio: { vita: 3.57, danno: 0.512 }, astronoma: { vita: 1.64, danno: 0.195 }, suggeritore: { vita: 3.4, danno: 0.59 }, impresario: { vita: 3.23, danno: 0.285 },
-      avvocato: { vita: 2.74, danno: 0.344 }, giudice: { vita: 4.65, danno: 0.31 }, spaventapasseri: { vita: 1.49, danno: 0.478 }, orso: { vita: 1.23, danno: 0.34 }, giardiniera: { vita: 5.2, danno: 0.265 },
+      avvocato: { vita: 2.74, danno: 0.42 }, giudice: { vita: 4.65, danno: 0.31 }, spaventapasseri: { vita: 1.49, danno: 0.478 }, orso: { vita: 1.23, danno: 0.34 }, giardiniera: { vita: 5.2, danno: 0.265 },
     },
   },
 
@@ -2392,7 +2392,7 @@ const DATI = {
   squadreSalvate: { massimo: 6, lettere: 10 },
 
   // Da alzare quando cambia la forma del salvataggio, aggiungendo il passaggio in "conversioni" (nelle REGOLE)
-  versioneSalvataggio: 51,
+  versioneSalvataggio: 52,
 
   // Tempi delle animazioni in millisecondi (con x2 si dimezzano)
   tempi: { turno: 260, azione: 420, danno: 380, stato: 200, spostamento: 520, morte: 320, autoPausa: 350, moltiplicatoreVeloce: 2 },
@@ -2862,7 +2862,7 @@ const TESTI = {
       casa: { nome: 'Home', breve: 'Home', capo: 'The Lady of the House', vittoria: 'Somebody comes home',
               testo: 'Behind the door is your village: every window lit, nobody missing, nobody real. Only skill counts here. Levels, gear and skill tree are the same for everyone, as if you had bought everything up to the Well. Crits are not random: the chance adds up hit after hit, and at 100 it is a crit. There is no Auto. Every enemy shows two moves, left and right: at the start of each round you choose one side for all of them. The side you leave behind gets stronger each time, until you choose it. With the Postman and the Lady it does not wait: left behind too many times in a row it comes by itself, on everyone. Strong hits are stopped by hand with the bar, even without {assassino}; with him, hits on everyone too. Every floor has two doors: you see who is behind them and which buff they give, and the other stays closed. After floors 3, 5 and 8 the house asks you to forget something: a companion, your ultimates, your buffs or the rest. Whatever you forget will be waiting for you at the Lady\'s table.' },
       pozzo: { nome: 'The Well', breve: 'Well', capo: 'The Well Keeper', vittoria: 'The Well goes quiet',
-               testo: 'The bottom of a wishing well. Every floor has two halves and you need two teams of six, as in the Winter Garden. Once a round you can drop a coin and make a wish: skill points, healing or energy. The debt goes to the other team, which will face stronger enemies in its next half, one step for each debt. Shields, immunities and husks in the first half and links in the second work as in the Garden: what a linked enemy loses makes the others stronger. Some enemies strike through a whole line, front to back, getting weaker each time, and a parry by {assassino} stops the blow right there. Others slow you down or scorch whoever attacks, and any healing takes it all away. The Well Keeper has four health bars, and the teams swap at each one. At the last there is nobody left to pay: a wish weighs on whoever makes it. She hits softer when you owe nothing, and drains your health every turn when you do.' },
+               testo: 'The bottom of a wishing well. Every floor has two halves and you need two teams of six, as in the Winter Garden. Once a round you can drop a coin and make a wish: skill points, healing or energy. The debt goes to the other team, which will face stronger enemies in its next half, one step for each debt. Shields, immunities and husks in the first half and links in the second work as in the Garden: what a linked enemy loses makes the others stronger. Some enemies strike through a whole line, front to back, getting weaker each time, and a parry by {assassino} stops the blow right there. Others slow you down or scorch whoever attacks, and any healing takes it all away. The Well Keeper has four health bars, and the teams swap at each one. At the last there is nobody left to pay: a wish weighs on whoever makes it. She hits softer when you owe nothing, and drains your health every turn when you do. Her two guardians do the same, on a smaller scale.' },
       cripta:   { nome: 'The Crypt', breve: 'Crypt', capo: 'The Crypt King', testo: 'Bones, blades and a King who does not stay down. His own first, then him.', vittoria: 'The Crypt is cleared' },
       fucina:   { nome: 'The Forge', breve: 'Forge', capo: 'The Iron Colossus', vittoria: 'The Forge is cleared',
                   testo: 'Machines heat up every turn and hit harder and harder. Take them down fast, or cool them with {lei}\'s Frost Arrow. At full heat they also take more damage. Fire hurts them less. Don\'t let the Colossus heat up: every blow of his costs you more, and the cold cracks him.' },
@@ -3750,7 +3750,7 @@ const TESTI = {
       casa: { nome: 'Casa', breve: 'Casa', capo: 'La Padrona di casa', vittoria: 'Qualcuno torna a casa',
               testo: 'Dietro la porta c\'è il vostro villaggio: tutte le finestre accese, non manca nessuno, non c\'è nessuno. Qui conta solo la bravura. Livelli, gear e skill tree sono uguali per tutti, come se aveste comprato tutto fino al Pozzo. I critici non sono a caso: la probabilità si somma colpo dopo colpo, e a 100 è critico. Non c\'è Auto. Ogni nemico mostra due mosse, a sinistra e a destra: all\'inizio di ogni round scegliete un lato, che vale per tutti. Il lato lasciato indietro diventa ogni volta più forte, finché non lo scegliete. Con il Postino e con la Padrona non aspetta: lasciato indietro troppe volte di fila arriva da solo, su tutti. I colpi forti si fermano a mano con la barra, anche senza {assassino}; con lui anche quelli su tutti. Ogni piano ha due porte: si vede chi c\'è dietro e quale buff danno, e l\'altra resta chiusa. Dopo i piani 3, 5 e 8 la casa vi chiede di dimenticare qualcosa: un compagno, le ulti, i buff o il riposo. Quello che dimenticate vi aspetta alla tavola della Padrona.' },
       pozzo: { nome: 'Il Pozzo', breve: 'Pozzo', capo: 'La Custode del Pozzo', vittoria: 'Il Pozzo torna in silenzio',
-               testo: 'Il fondo di un pozzo dei desideri. Ogni piano ha due metà e servono due squadre da sei, come nel Giardino d\'inverno. Una volta a round potete lanciare una moneta ed esprimere un desiderio: punti abilità, cure o energia. Il debito lo paga l\'altra squadra, che nella sua prossima metà troverà nemici più forti, uno scatto per ogni debito. Scudi, immunità e gusci nella prima metà e link nella seconda sono quelli del Giardino: quello che perde un nemico legato rinforza gli altri. Certi nemici attraversano tutta la fila, da davanti a dietro, con un colpo sempre più debole, e una parata di {assassino} lo ferma in quel punto. Altri rallentano, o scottano chi attacca, e qualsiasi cura toglie tutto. La Custode ha quattro barre di vita, e a ognuna le squadre si danno il cambio. All\'ultima non resta più nessuno che paghi: il desiderio pesa su chi lo esprime. Chi non ha debiti lei lo colpisce più piano, a chi ne ha toglie vita a ogni suo turno.' },
+               testo: 'Il fondo di un pozzo dei desideri. Ogni piano ha due metà e servono due squadre da sei, come nel Giardino d\'inverno. Una volta a round potete lanciare una moneta ed esprimere un desiderio: punti abilità, cure o energia. Il debito lo paga l\'altra squadra, che nella sua prossima metà troverà nemici più forti, uno scatto per ogni debito. Scudi, immunità e gusci nella prima metà e link nella seconda sono quelli del Giardino: quello che perde un nemico legato rinforza gli altri. Certi nemici attraversano tutta la fila, da davanti a dietro, con un colpo sempre più debole, e una parata di {assassino} lo ferma in quel punto. Altri rallentano, o scottano chi attacca, e qualsiasi cura toglie tutto. La Custode ha quattro barre di vita, e a ognuna le squadre si danno il cambio. All\'ultima non resta più nessuno che paghi: il desiderio pesa su chi lo esprime. Chi non ha debiti lei lo colpisce più piano, a chi ne ha toglie vita a ogni suo turno. I due guardiani fanno lo stesso, in piccolo.' },
       cripta:   { nome: 'La Cripta', breve: 'Cripta', capo: 'Il Re della Cripta', testo: 'Ossa, lame e un Re che non resta a terra. Prima i suoi, poi lui.', vittoria: 'La Cripta è superata' },
       fucina:   { nome: 'La Fucina', breve: 'Fucina', capo: 'Il Colosso di ferro', vittoria: 'La Fucina è superata',
                   testo: 'Le macchine si scaldano a ogni turno e colpiscono sempre più forte. Abbattile in fretta o raffreddale con la Freccia gelida di {lei}. Al massimo del calore subiscono anche più danni. Il fuoco gli fa meno. Il Colosso non va lasciato scaldare: ogni suo colpo vi costa di più, e il freddo lo incrina.' },
@@ -4380,9 +4380,12 @@ function creaRegole(DATI) {
     const qui = { ...g, vita: g.vita * vita * segue.vita * (piu ? piu.vita : 1), danno: g.danno * danno * segue.danno * (piu ? piu.danno : 1) };
     return s.ondata ? conMiniboss(s, qui, tipo) : qui;
   }
+  // Il guardiano che combatte mentre il boss è seduto ("trono") non ha né lo scudo né la regola: lì vale solo quella del boss
+  const supplenti = Object.values(D.nemici).flatMap(d => (d.trono ? [d.trono.chi] : [])), alPostoDi = n => !!n.evocato && supplenti.includes(n.tipo);
+  const vitaDi = n => D.nemici[n.tipo].vita * (alPostoDi(n) ? 1 : D.nemici[n.tipo].conScudo || 1);   // la vita base di una barra
   // Quanto regge lo scudo di un nemico, in unità di vita base. g: il suo gruppo, che lo dice per gli animali con lo scudo
-  const cupolaDi = (n, g) => g.senzaScudi ? 0 : n.cupola || (n.faseDue && D.nemici[n.tipo].fase2?.cupola) || D.nemici[n.tipo].cupola || g.cupola || 0;
-  const vitaPiena = t => (D.nemici[t].vita + (D.nemici[t].cupola || 0)) * (D.nemici[t].barre || 1) / passaInMedia(t);
+  const cupolaDi = (n, g) => g.senzaScudi || alPostoDi(n) ? 0 : n.cupola || (n.faseDue && D.nemici[n.tipo].fase2?.cupola) || D.nemici[n.tipo].cupola || g.cupola || 0;
+  const vitaPiena = t => (vitaDi({ tipo: t }) + (D.nemici[t].cupola || 0)) * (D.nemici[t].barre || 1) / passaInMedia(t);
   const inMedia = (lista, f) => lista.reduce((t, x) => t + f(x), 0) / lista.length;
   // Il numero di un gruppo dice anche quali nemici sono stati sostituiti: il resto della divisione per quanti gruppi ha il piano è il gruppo,
   // il quoziente ha una cifra per nemico, 0 se è rimasto lui o la posizione dell'animale in "tipi". originali: i nemici di prima. tipo: di chi si vogliono vita e danno
@@ -4655,7 +4658,7 @@ function creaRegole(DATI) {
   }
   // --- Favore del pubblico ---
   // Le cose che piacciono o no si sommano durante l'azione; il pubblico reagisce alla fine, una volta sola
-  const regolaDel = n => D.nemici[n.tipo]?.regola || {}, segue = (n, id) => regolaDel(n).id === id;
+  const regolaDel = n => (!alPostoDi(n) && D.nemici[n.tipo]?.regola) || {}, segue = (n, id) => regolaDel(n).id === id;
   const F = G.favore, conPubblico = s => (s.stampede ? regioniDi(s) : [s.regione]).some(id => D.regioni[id].pubblico);
   const limitaFavore = f => Math.max(-F.massimo, Math.min(F.massimo, f));
   const tifo = s => (1 + F.danno * Math.max(0, s.favore)) * (1 + buffMeta(s, 'solleone', 'bonus', 0));                 // sul danno di tutto il party
@@ -4706,7 +4709,7 @@ function creaRegole(DATI) {
   // Se tra le sue mosse ce n'è una che attraversa la fila, rallenta o brucia. barra: solo quelle di quella barra di vita
   const faDi = (tipo, barra, cosa) => { const { schema, atti } = D.nemici[tipo]; return (barra ? atti[barra - 1] : atti ? atti.flat() : schema).some(a => D.azioniNemici[a][cosa]); };
   const mete = s => s.schiera.gruppi.map((g, meta) => {
-    const squadra = chiVa(s, meta), visto = { ...s, gruppo: g, gilda: squadra === 'gilda', adatta: (squadra === tocca(s) ? s : s.schiera.altra).adatta }, quale = gruppo(visto), guscio = guscioDi({ ...s, gruppo: g }, meta), corpo = guscio ? G.guscio.vita : 1, debiti = s.schiera.debiti && meta >= s.schiera.meta && meta < s.schiera.meta + 2 ? s.schiera.debiti[squadra] : 0, pesa = conDebiti(s, debiti, squadra);
+    const squadra = chiVa(s, meta), visto = { ...s, gruppo: g, gilda: squadra === 'gilda', adatta: (squadra === tocca(s) ? s : s.schiera.altra).adatta }, quale = gruppo(visto), guscio = guscioDi({ ...s, gruppo: g }, meta), corpo = guscio ? G.guscio.vita : 1, debiti = s.schiera.debiti && meta >= s.schiera.meta && meta < s.schiera.meta + 2 ? s.schiera.debiti[squadra] : 0, pesa = conDebiti(s, debiti, squadra, pattiDi(s, meta));
     return { regola: regolaDi({ ...s, gruppo: g }, meta), guscio, stagione: D.regioni[s.regione].stagioni[meta % 2], squadra, fatta: meta < s.schiera.meta, debiti, nemici: quale.nemici.map(tipo => {
       return schedaNemico(tipo, quale, gruppo(visto, tipo), corpo, pesa);
     }) };
@@ -4714,7 +4717,7 @@ function creaRegole(DATI) {
   // Quello che di un nemico si vede prima di affrontarlo. quale: il gruppo, suo: la sua misura
   function schedaNemico(tipo, quale, suo, corpo = 1, pesa = 1) {
     const d = D.nemici[tipo], n = { tipo, faseDue: !!quale.faseDue, barra: quale.barra || 1 }, { vita, danno } = suo;
-    return { ...n, pv: Math.round(d.vita * vita * corpo), scudo: Math.round(cupolaDi(n, suo) * vita * corpo), attacco: Math.round(d.attacco * danno * pesa), velocita: n.faseDue ? d.fase2.velocita : d.velocita, difesa: difesaDi(n), barre: quale.barra ? 1 : d.barre || 1, prende: (quale.barra ? d.atti[quale.barra - 1] : d.schema).some(x => D.azioniNemici[x].tipo === 'prende'), perfora: faDi(tipo, quale.barra, 'perfora'), lento: faDi(tipo, quale.barra, 'lento'), scotta: faDi(tipo, quale.barra, 'scotta'), resiste: { ...resistenze(n) } };
+    return { ...n, pv: Math.round(vitaDi(n) * vita * corpo), scudo: Math.round(cupolaDi(n, suo) * vita * corpo), attacco: Math.round(d.attacco * danno * pesa), velocita: n.faseDue ? d.fase2.velocita : d.velocita, difesa: difesaDi(n), barre: quale.barra ? 1 : d.barre || 1, prende: (quale.barra ? d.atti[quale.barra - 1] : d.schema).some(x => D.azioniNemici[x].tipo === 'prende'), perfora: faDi(tipo, quale.barra, 'perfora'), lento: faDi(tipo, quale.barra, 'lento'), scotta: faDi(tipo, quale.barra, 'scotta'), resiste: { ...resistenze(n) } };
   }
   // In quale stagione si combatte, dove i piani hanno due metà. Con una squadra sola lo dice il gruppo che si affronta
   function metaDi(s) {
@@ -4758,8 +4761,18 @@ function creaRegole(DATI) {
   // --- La moneta nel pozzo ----------------------------------------------
   const monetaDi = s => (s.schiera?.debiti ? D.regioni[s.regione].moneta : null);
   const pagati = s => s.schiera?.pagati || 0;
-  // Contro chi ha i debiti come regola i conti sono i suoi
-  const pattiDi = s => { const m = monetaDi(s); return m && s.piano === pianiDi(s.regione).length ? { ...m, ...D.nemici[D.regioni[s.regione].capo].regola } : m; };
+  // Chi in quella metà ha i debiti come regola: la Custode e i suoi guardiani, ognuno solo al suo piano. Un guardiano richiamato da lei non riscuote niente
+  const riscuoteLi = (s, meta = s.schiera.meta) => pianoAttuale(s).mete?.[meta]?.[0].nemici.find(t => D.nemici[t].regola?.id === 'debiti');
+  // Contro di loro i conti sono i loro
+  const pattiDi = (s, meta) => { const m = monetaDi(s), chi = m && riscuoteLi(s, meta); return chi ? { ...m, ...D.nemici[chi].regola, chi } : m; };
+  // I conti di dove si pagherà un desiderio espresso adesso: qui, nella metà dopo o al prossimo piano in cui si combatte
+  function pattiPoi(s) {
+    if (!chiPaga(s)) return pattiDi(s);
+    if (s.schiera.meta < s.schiera.gruppi.length - 1) return pattiDi(s, s.schiera.meta + 1);
+    const dopo = pianiDi(s.regione).findIndex((x, i) => i >= s.piano && !x.riposo);
+    return pattiDi({ ...s, piano: dopo + 1 }, +(chiVa(s, 0) !== chiPaga(s)));
+  }
+  const riscuoteQui = (s, n) => !!monetaDi(s) && riscuoteLi(s) === n.tipo;
   const senzaCadere = (e, parte) => Math.min(Math.round(e.pvMax * parte), e.pv + e.scudo - 1);   // quello che una regola toglie a tutti non fa mai cadere nessuno
   function riscuote(s, ev) {
     const parte = pagati(s) * (pattiDi(s)?.interessi || 0);
@@ -5451,7 +5464,7 @@ function creaRegole(DATI) {
   // Una zona già finita segue la squadra: di quanto moltiplicare vita e danno dei suoi nemici
   const metroZona = s => { const zona = D.adatta.zone[s.regione]; return (s.gilda && zona?.gilda) || zona; };
   function conBoss(s) {
-    const { boss = 0, saleBoss = 0 } = (s.piano === pianiDi(s.regione).length && metroZona(s)) || {}, molt = Math.exp(boss) * s.adatta.vita ** saleBoss;
+    const { boss = 0, saleBoss = 0, guardiano = 0 } = metroZona(s) || {}, molt = s.piano === pianiDi(s.regione).length ? Math.exp(boss) * s.adatta.vita ** saleBoss : pianoAttuale(s).raro ? Math.exp(guardiano) : 1;
     return { vita: s.adatta.vita * molt, danno: s.adatta.danno * molt };
   }
   const siAdatta = (p, regione) => p.completate[regione] > 0 && !!D.adatta.zone[regione];
@@ -5504,7 +5517,7 @@ function creaRegole(DATI) {
     const d = D.nemici[tipo], p = gruppo(s, tipo);
     const numeroUguali = s.nemici.filter(n => n.tipo === tipo).length;
     const ripetuto = (evocato && !d.capo) || p.nemici.filter(t => t === tipo).length > 1;
-    const guscio = guscioDi(s, metaDi(s)), pv = Math.round(d.vita * p.vita * vita * (guscio ? G.guscio.vita : 1));
+    const guscio = guscioDi(s, metaDi(s)), pv = Math.round(vitaDi({ tipo, evocato }) * p.vita * vita * (guscio ? G.guscio.vita : 1));
     const n = {
       id: 'n' + (++s.contatore), tipo, lato: 'nemici', evocato,
       lettera: ripetuto ? String.fromCharCode(65 + numeroUguali % 26) : null,   // distingue i nemici uguali
@@ -6664,8 +6677,9 @@ function creaRegole(DATI) {
     presi: (s, n, k) => ({ errori: n.radici || 0, tetto: k.massimo, costa: cento(k.linfa * Math.min(k.massimo, (n.radici || 0) + 1)), costaMassima: cento(k.linfa * k.massimo), entro: k.entro, strappi: n.strappi || 0, volte: k.volte,
       presi: vivi(s.nemici).filter(x => x.chi && x.da === n.id).map(x => ({ id: x.id, chi: x.chi, presto: x.turni <= k.entro })) }),
     debiti: (s, n, k) => {
-      const m = pattiDi(s), q = pagati(s), forza = m && conDebiti(s, q);
-      return m?.id !== 'debiti' ? null : { errori: q, tetto: m.massimo, costa: cento(k.interessi * Math.min(m.massimo, q + 1)), costaMassima: cento(k.interessi * m.massimo), interessi: cento(k.interessi * q), danno: cento(forza - 1), calma: cento(k.calma) };
+      if (!riscuoteQui(s, n)) return null;
+      const m = pattiDi(s), q = pagati(s), forza = conDebiti(s, q);
+      return { errori: q, tetto: m.massimo, costa: cento(k.interessi * Math.min(m.massimo, q + 1)), costaMassima: cento(k.interessi * m.massimo), interessi: cento(k.interessi * q), danno: cento(forza - 1), calma: cento(k.calma), dopo: s.piano < pianiDi(s.regione).length };
     },
     lati: (s, n, k) => {
       if (!s.bivio || !n.lati) return null;
@@ -6673,7 +6687,7 @@ function creaRegole(DATI) {
       return { errori: indietro, tetto: k.pretende, costa: cento(piuLato(s, k.pretende) - 1), lato: indietro ? peso.indexOf(indietro) : null, comanda: comanda(n), grazia: !pretese, serie, premio: { parte: volte(Math.min(k.massimo, serie + 1) - 1), massimo: volte(k.massimo - 1), cura: 0, esposto: 0 } };
     },
   };
-  // I premi che quella mossa farebbe scattare di sicuro: [{ id, regola, danno, cade }]. danno: quanto toglie in più a chi ha la regola. cade: con la mossa e il premio non gli resta altro
+  // I premi che quella mossa farebbe scattare di sicuro: [{ id, regola, danno, cade, cura }]. danno: quanto toglie in più a chi ha la regola. cade: con la mossa e il premio non gli resta altro. cura: rotto lo scudo resta con poca vita, e prima del premio si cura
   function premioPrevisto(s, idSkill, bersagli) {
     const k = conNodi(s, idSkill), muore = b => bersagli.includes(b) && dannoPrevisto(s, idSkill, b) >= b.pv + (b.scudo || 0), certo = !!k.molt && mossaCerta(s, idSkill);
     const scatta = {
@@ -6685,8 +6699,8 @@ function creaRegole(DATI) {
     };
     if (!k.molt && !k.conto) return [];
     return vivi(s.nemici).filter(n => scatta[regolaDel(n).id]?.(n, regolaDel(n))).map(n => {
-      const { id: regola, premio: { parte = 0 } } = regolaDel(n), tolto = bersagli.includes(n) ? Math.max(0, dannoPrevisto(s, idSkill, n) - (n.scudo || 0)) : 0, danno = Math.min(n.pv - tolto - (regola === 'presi'), Math.round(unaVita(n) * parte), tettoColpo(n));
-      return { id: n.id, regola, parte, danno: Math.max(0, danno), cade: tolto + danno >= n.pv && !altraBarra(s, n) };
+      const { id: regola, premio: { parte = 0 } } = regolaDel(n), tolto = bersagli.includes(n) ? Math.max(0, dannoPrevisto(s, idSkill, n) - (n.scudo || 0)) : 0, resta = n.pv - tolto, cura = regola === 'luce' && resta > 0 && resta < n.pvMax * sogliaRinascita(n) && rinasceAncora(n), danno = Math.min((cura ? unaVita(n) * G.rinascita.a : resta) - (regola === 'presi'), Math.round(unaVita(n) * parte), tettoColpo(n));
+      return { id: n.id, regola, parte, danno: Math.max(0, danno), cade: !cura && tolto + danno >= n.pv && !altraBarra(s, n), ...(cura && { cura }) };
     }).filter(x => x.danno || !x.parte).map(({ parte, ...x }) => x);
   }
   // Il vetro o lo scudo caduti senza errori: il premio arriva a mossa finita
@@ -6839,6 +6853,13 @@ function creaRegole(DATI) {
   const L = G.leggi;
   const contraria = s => vivi(s.nemici).some(n => D.nemici[n.tipo].contraria);
   const legislatore = s => vivi(s.nemici).find(n => D.nemici[n.tipo].leggi);
+  // Chi fa delle leggi la sua regola: davanti a lui quante condanne per round tolgono vita ha un tetto, e quanta ne tolgono lo dice lui
+  const conRegolaLeggi = s => vivi(s.nemici).filter(n => segue(n, 'leggi'));
+  function parteCondanna(s) {
+    const sue = conRegolaLeggi(s).map(n => regolaDel(n).condanna ?? L.condanna.vita);
+    return sue.length ? Math.max(...sue) : L.condanna.vita;
+  }
+  const moltCondanna = s => (ha(s, 'cauzioneLieve') ? valore(s, 'cauzioneLieve').molt : 1);
   const conLeggi = s => !!pianoAttuale(s).leggi || contraria(s) || !!legislatore(s);
   const serieAssolta = s => (ha(s, 'buonaCondotta') ? valore(s, 'buonaCondotta').round : L.serie);
   // Il tipo di una mossa, con il nome della legge che la vieterebbe
@@ -6881,7 +6902,7 @@ function creaRegole(DATI) {
     }
     leggi.infranta = false;
     leggi.condannati = 0;
-    for (const n of vivi(s.nemici)) if (segue(n, 'leggi')) cambia(ev, n, { scoperto: +(leggi.serie >= serieAssolta(s)) });
+    for (const n of vivi(s.nemici)) if (segue(n, 'leggi') && regolaDel(n).toga) cambia(ev, n, { scoperto: +(leggi.serie >= serieAssolta(s)) });
     if (leggi.serie >= serieAssolta(s)) {
       leggi.serie = 0;
       ev.push({ tipo: 'assoluzione', chi: vivi(s.eroi).map(e => e.id) });
@@ -6915,9 +6936,9 @@ function creaRegole(DATI) {
   }
   // Quanta vita perderebbe ognuno per una condanna: [{ id, danno }]. Non fa mai cadere
   function condannaPrevista(s, colpevoli) {
-    const parte = L.condanna.vita * (ha(s, 'cauzioneLieve') ? valore(s, 'cauzioneLieve').molt : 1), spalle = haNodo(s, 'spalleLarghe') && conPassiva(s, 'spigoli'), tolti = new Map();
+    const parte = parteCondanna(s) * moltCondanna(s), spalle = haNodo(s, 'spalleLarghe') && conPassiva(s, 'spigoli'), tolti = new Map();
     const toglie = (e, quanto) => tolti.set(e, (tolti.get(e) || 0) + quanto);
-    if (s.leggi.appelli || (legislatore(s) && L.tetto && s.leggi.condannati >= L.tetto)) return [];   // in un round davanti al Giudice solo le prime condanne tolgono vita
+    if (s.leggi.appelli || (L.tetto && s.leggi.condannati >= L.tetto && conRegolaLeggi(s).length)) return [];   // in un round davanti a chi ne fa la sua regola solo le prime condanne tolgono vita
     for (const e of vivi(colpevoli)) {
       const sua = spalle && spalle !== e && spalle.pv > 0 ? D.nodi.spalleLarghe.parte : 0;
       toglie(e, e.pvMax * parte * (1 - sua));
@@ -6956,7 +6977,7 @@ function creaRegole(DATI) {
   }
   const reatiDopo = (b, a) => (a.accusa ? Math.min(L.reati, b.reati + a.accusa) : a.perReato || a.parteReato ? 0 : b.reati);
   const reo = s => [...s.eroi].sort((a, b) => (b.pv > 0) - (a.pv > 0) || b.reati - a.reati || a.pv / a.pvMax - b.pv / b.pvMax)[0];
-  const valoriLeggi = s => ({ percento: Math.round(L.condanna.vita * (s && ha(s, 'cauzioneLieve') ? valore(s, 'cauzioneLieve').molt : 1) * 100), energia: L.condanna.energia, reati: L.reati, serie: s ? serieAssolta(s) : L.serie, percentoAssolto: Math.round((L.assolto + (s ? nodo(s, 'assoluzionePiena', 'danno', 0) : 0)) * 100) });
+  const valoriLeggi = s => ({ percento: Math.round((s ? parteCondanna(s) * moltCondanna(s) : L.condanna.vita) * 100), energia: L.condanna.energia, reati: L.reati, serie: s ? serieAssolta(s) : L.serie, percentoAssolto: Math.round((L.assolto + (s ? nodo(s, 'assoluzionePiena', 'danno', 0) : 0)) * 100) });
 
   // --- Azioni del party --------------------------------------------------
   // Restituisce il motivo per cui la skill non si può usare (una chiave di TESTI.motivi), oppure null
@@ -7509,11 +7530,11 @@ function creaRegole(DATI) {
     return quanti > 1 ? regolare + piu : Math.min(regolare + piu, Math.max(senzaErrore(), b.pv + (b.scudo || 0) - 1));
   }
   const dannoNemico = (s, n, a, b, protegge, tempo) => conPena(s, n, a, b, dannoRegolare(s, n, a, b, protegge, tempo), () => dannoRegolare(s, n.calore ? { ...n, calore: 0 } : n, a, b, protegge, tempo));
-  // Le ombre e le zone già finite seguono già la vita della squadra: lì vale il suo attacco pieno
+  // Le ombre e le zone già finite seguono già la vita della squadra, e nei Sotterranei un miniboss segue la sua ondata: lì vale il suo attacco pieno
   function forzaSu(s, n, b) {
-    const { peso, uguali, pieno } = regolaDel(n);
-    if (s.misura || (s.adatta && !pieno)) return n.attacco;
-    if (s.adatta) return n.attacco * pieno / D.nemici[n.tipo].attacco;
+    const { peso, uguali, pieno } = regolaDel(n), segue = s.adatta || s.ondata;
+    if (s.misura || (segue && !pieno)) return n.attacco;
+    if (segue) return n.attacco * pieno / D.nemici[n.tipo].attacco;
     return uguali ? b.pvMax * uguali : n.attacco + b.pvMax * (peso || 0);
   }
   const dannoRegolare = (s, n, a, b, protegge, tempo) =>
@@ -7845,7 +7866,7 @@ function creaRegole(DATI) {
         const { linfa, massimo } = regolaDel(chi), quante = chi.radici = Math.min(massimo, (chi.radici || 0) + 1), colpi = toglieTutti(linfa * quante);
         if (colpi.length) esiti[n.id].radici = { da: chi.id, quante, colpi };
       }
-      const interessi = segue(n, 'debiti') && pagati(s) ? toglieTutti(pagati(s) * (pattiDi(s).interessi || 0)) : [];
+      const interessi = riscuoteQui(s, n) && pagati(s) ? toglieTutti(pagati(s) * (pattiDi(s).interessi || 0)) : [];
       if (interessi.length) esiti[n.id].interessi = { debiti: pagati(s), colpi: interessi };
     }
     return esiti;
@@ -7875,7 +7896,7 @@ function creaRegole(DATI) {
     if (n.pv > 0) cambiaCalore(s, ev, n, calore);
     if (pulita && n.pv > 0) premia(s, ev, n);
     if (n.chi && n.pv > 0) mettonoRadici(s, ev, n);
-    if (n.pv > 0 && segue(n, 'debiti')) riscuote(s, ev);
+    if (n.pv > 0 && riscuoteQui(s, n)) riscuote(s, ev);
   }
   // Il cerone di un colpo: prima lo consuma chi ne approfitta, poi se ne prende altro
   // Lo stesso per i reati: un'accusa ne aggiunge, un colpo che ne approfitta li toglie
@@ -9231,12 +9252,20 @@ function creaRegole(DATI) {
     48: v => v,                               // la 49 dà più barre di vita ai nemici del Pozzo
     49: v => ({ ...v, salvate: nuoviProgressi().salvate, bestiario: bestiarioPassato(v) }),   // la 50 aggiunge le squadre salvate e il bestiario
     50: v => v,                               // la 51 cambia solo la run: la regola dei boss
+    51: v => v,                               // la 52 cambia solo la run: la regola dei guardiani
   };
   // Con i costi della 41: chi aveva più energia di quella che serve adesso tiene quella che serve
   const caricheNuove = (nodi, { ulti, energia, energie, proprie }) => ({ energia: Math.min(energia, D.ulti[ulti]?.energia ?? 0),
     energie: Object.fromEntries(Object.entries(energie || {}).map(([id, n]) => [id, Math.min(n, energiaPropriaMassima(nodi, proprie?.[id] || ultiDi(id) || ''))])) });
   // Dalla 28 i nemici hanno una difesa, e vita e scudi sono scesi di altrettanto. Il Mirmillone l'aveva già
   const vitaRimasta = tipo => (1 - (D.nemici[tipo].difesa || 0)) / (tipo === 'mirmillone' ? 0.5 : 1);
+  // Dalla 52 la regola ce l'hanno anche gli ultimi guardiani. Verricello e Riflesso, al loro piano, riscuotono i debiti: il loro attacco passa ai conti nuovi. L'Orologiaio ha uno scudo, e in cambio un po' meno vita
+  function conGuardiani(s) {
+    const moneta = monetaDi(s), suo = moneta && s.piano < pianiDi(s.regione).length && riscuoteLi(s), meno = D.nemici.orologiaio.conScudo;
+    const molt = suo ? conDebiti(s, pagati(s)) / conDebiti(s, pagati(s), tocca(s), moneta) : 1;   // prima erano quelli di tutta la zona
+    const conScudo = n => (n.tipo !== 'orologiaio' || n.evocato ? n : { ...n, pv: n.pv && Math.max(1, Math.round(n.pv * meno)), pvMax: Math.round(n.pvMax * meno) });
+    return { ...s, nemici: s.nemici.map(n => ({ ...conScudo(n), attacco: n.attacco * molt })) };
+  }
   // Dalla 51 i boss hanno una regola. Chi era già in campo resta con la vita che ha, e passa ai numeri nuovi
   const VETRI_IN_PIU = { regina: [4, 5] };    // nella prima e nella seconda fase
   function conRegola(s, n) {
@@ -9365,6 +9394,7 @@ function creaRegole(DATI) {
     48: s => ({ ...s, nemici: s.nemici.map(n => (['secchio', 'rospo', 'annegato', 'anguilla'].includes(n.tipo) ? { ...n, barra: D.nemici[n.tipo].barre } : n)) }),   // chi era già in campo aveva tutta la vita in una barra sola: è all'ultima
     49: (s, p) => { const x = { ...s, bestiario: copia(p.bestiario) }; for (const n of [...s.nemici, ...(s.trono ? [s.trono] : [])]) incontra(x, n.tipo); return x; },   // chi è in campo lo si è già incontrato
     50: s => ({ ...s, nemici: s.nemici.map(n => conRegola(s, n)) }),
+    51: conGuardiani,
   };
   // Restituisce { progressi, altro, run }, oppure null se il testo è rovinato o di una versione sconosciuta.
   // run è la run in corso, o null se non c'è o non si può riprendere: i progressi restano validi.
@@ -9476,7 +9506,7 @@ function creaRegole(DATI) {
            lezioni, lezioneAperta, iniziaLezione, passoLezione, avantiLezione, seguiLezione, intantoLibero,
            iniziaGilda, dellaGilda, gildaAperta, costruisciGilda, arruola, iniziaSeconda, iniziaSaggio, tuttaLaGilda, dati: D, colpitiCon, reazioniPreviste, valoriReazione, risonanzaDi,
            regioneOndate, iniziaOndate, bottino, aumentoOndata, minibossOndata, inFondo, rilancioOndata, parteNodi, siAdatta, valoriDi, rilancia, esciOndate, iniziaRun, scegliGuida, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, qualeTesto, valoriNodo, unici, uniciDi, uniciPresi,
-           fila, pianiDi, pianiRun, pianoAttuale, difesa, intervallo, suUno, radunati, passante, nellaGilda, prezzoGilda, iniziaSfida, mete, stagioneDi, scambiaMete, entraMeta, conMete, mancaGilda, tutti, tocca, monetaDi, desidera, bloccoDesiderio, desiderioAutomatico, chiPaga, resaDesiderio: resa, conDebiti, regioneAperta, regioniAperte, regioniProssime,
+           fila, pianiDi, pianiRun, pianoAttuale, difesa, intervallo, suUno, radunati, passante, nellaGilda, prezzoGilda, iniziaSfida, mete, stagioneDi, scambiaMete, entraMeta, conMete, mancaGilda, tutti, tocca, monetaDi, desidera, bloccoDesiderio, desiderioAutomatico, chiPaga, resaDesiderio: resa, conDebiti, pattiPoi, regioneAperta, regioniAperte, regioniProssime,
            nuovaRun, primoGiro, stradeAperte, scegliStrada, oroTrovato, categoriaDi, aiutati, siCombinano, combinati, riposa, potenziabili, intesaMassima, avanza: conScotta(avanza), conta, risolviParata: conScotta(risolviParata), caricaPropria, valoriEnergia, posizioneParata, esitoParata, parataAutomatica, valoriParata, parante, esegui: conScotta(esegui), lanciaUlti: conScotta(lanciaUlti), bloccoUlti, ultiDi, ultiScelta, ultiInsieme, ultiInDue, inDuePer, inDueAperta, costoPropria, energiaMassima, autoriDi, runInDue, ultiPer, ultiAperteDi, propriaDi, scegliPropria, ultiAperte, scegliUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, barraTurni, intenzione, blocco,
            gruppo,
            restituisceOra: n => !!rendeOra(n), regolaAttiva, premioPrevisto, parteColpo, coperte, vitaNascosta, giraCarta, cartaAutomatica, ritornoPrevisto, bersagliValidi, colpisceTutti, dannoPrevisto, spostamentiPrevisti, rimbalzo, riverberoPrevisto, rovente, puntiMassimi, conPubblico, annoia, round, furia, roundTotali,
