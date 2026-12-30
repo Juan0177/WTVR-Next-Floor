@@ -4,34 +4,44 @@ Object.assign(Schermate.prototype, {
   inCima(chiave, valori) { return this.partita.t('grafica.cima.' + chiave, valori); },
 
   // I nemici che in questo round lo colpirebbero, e quanto gli toglierebbero
-  contoDi(viste, id) { return Object.entries(viste).flatMap(([da, i]) => (i.colpi || []).filter(c => c.id === id && c.danno).map(c => ({ da, danno: c.danno, cade: c.cade && !i.para }))); },
+  contoDi(viste, id) { return Object.entries(viste).flatMap(([da, i]) => (i.quota ? [] : i.colpi || []).filter(c => c.id === id && c.danno).map(c => ({ da, danno: c.danno, cade: c.cade && !i.para }))); },
   // Se si paga in due, con chi si legge l'anteprima di ognuno: con chi è già scelto, altrimenti con chi ha pagato di meno tra gli altri
-  compagnoDi(s, id) { return this.primoPaga ?? [...s.quote.possono].filter(x => x !== id).sort((a, b) => R.avanzoDi(s, a) - R.avanzoDi(s, b))[0]; },
+  compagnoDi({ quote: { possono, conti } }, id) { return (this.primoPaga !== id && this.primoPaga) || possono.filter(x => x !== id).sort((a, b) => conti[a] - conti[b])[0]; },
   // Si apre a ogni round, sopra allo scontro fermo. Aperta in un altro momento si può solo leggere
   paga(f, p) {
-    const { stato: s } = p, { quote: q } = s, C = ASPETTO.colori, t = (k, v) => this.inCima(k, v), sceglie = s.fase === 'paga', round = R.round(s), due = q.quanti > 1, boss = p.regolaDi()?.regola?.id === 'quote' && p.regolaDi(), v = p.numeriQuote();
+    const { stato: s } = p, { quote: q } = s, k = R.regolaPaga(s), C = ASPETTO.colori, t = (c, v) => this.inCima(c, v), sceglie = s.fase === 'paga', due = q.quanti > 1, percento = n => Math.round(k.costa(n) * 100);
+    const boss = [...p.vista.values()].find(u => u.pv > 0 && u.regola?.id === 'quote');
     if (!sceglie || !q.possono.includes(this.primoPaga)) this.primoPaga = null;
     this.finestra(() => {
-      f.titolo(sceglie ? t(due ? 'titoloDue' : 'titolo', { round }) : t('adesso', { round, chi: p.insiemeDi(q.paga) }));
-      f.paragrafo(sceglie ? [t('testo', v), due ? t('testoDue') : '', p.soliDue() ? t('testoSoli') : ''].filter(Boolean).join(' ') : t('leggi'), undefined, true);
-      const voci = q.possono.map(id => {
-        const volte = q.conti[id] || 0, avanzo = R.avanzoDi(s, id), scelto = sceglie ? this.primoPaga === id : q.paga.includes(id), con = due && sceglie ? this.compagnoDi(s, id) : null, ids = con && con !== id ? [id, con] : [id];
-        const colpi = sceglie && (!due || ids.length > 1) ? this.contoDi(R.previsioniPaga(s, ids), id) : [], righe = [];
-        if (sceglie || !scelto) righe.push(avanzo ? { testo: t('fuori', { percento: Math.round(v.cresce * Math.min(v.volte, avanzo)) }), piana: true, colore: C.male } : { testo: t('turno'), piana: true, colore: C.oro });
-        if (sceglie && !avanzo && boss && boss.regola.premio?.parte) righe.push({ testo: t('premio', { chi: p.nome(boss.id), percento: boss.regola.premio.parte }), piana: true, colore: C.bene });
-        for (const { da, danno } of colpi) righe.push({ testo: t('danno', { danno: p.cifra(danno), chi: p.nome(da) }), piana: true, colore: C.testo });
-        if (colpi.some(c => c.cade)) righe.push({ testo: t('cade'), piana: true, colore: C.male });
-        if (sceglie && !colpi.length && ids.length > (due ? 1 : 0)) righe.push({ testo: t('niente'), piana: true });
-        return { titolo: p.nomeEroe(id), conto: t('conto', { numero: volte }), scelta: scelto, righe, quadro: this.voltoPaga(f, id, avanzo ? C.bordo : C.oro), azione: sceglie ? () => this.sceglieChiPaga(id) : undefined,
-                 stato: scelto && sceglie ? t('scelto') : due && sceglie && con ? t('con', { chi: p.nomeEroe(con) }) : '' };
-      });
-      f.carte(voci, 172);
+      f.titolo(sceglie ? t(due ? 'titoloDue' : 'titolo', k) : t('adesso', { round: k.round, chi: p.insiemeDi(q.paga) }));
+      f.paragrafo(sceglie ? [t('testo', { cresce: percento(1), tetto: percento(k.tetto) }), due && t('testoDue', { parti: Math.round(k.parti * 100) }), k.soli && t('testoSoli')].filter(Boolean).join(' ') : t('leggi'), undefined, true);
+      f.carte(q.possono.map(id => {
+        const scelto = sceglie ? this.primoPaga === id : q.paga.includes(id), con = due ? this.compagnoDi(s, id) : null, ids = con ? [id, con] : [id], avanzo = sceglie ? R.avanzoCon(s, ids) : scelto ? q.avanzo : R.avanzoDi(s, id), righe = [];
+        righe.push(avanzo ? { testo: t('fuori', { percento: percento(avanzo) }), piana: true, colore: C.male } : { testo: t('turno'), piana: true, colore: C.oro });
+        if (sceglie) {
+          const colpi = this.contoDi(R.previsioniPaga(s, ids), id);
+          for (const { da, danno } of colpi) righe.push({ testo: t('danno', { danno: p.cifra(danno), chi: this.nemicoCorto(p, da) }), piana: true, colore: C.testo });
+          if (!colpi.length) righe.push({ testo: t('niente'), piana: true });
+          if (colpi.some(c => c.cade)) righe.push({ testo: t('cade'), piana: true, colore: C.male });
+          else if (avanzo && k.grazia) righe.push({ testo: t('grazia'), piana: true });
+          if (!avanzo && boss) righe.push({ testo: t('premio', { chi: p.nome(boss.id), percento: boss.regola.premio.parte }), piana: true, colore: C.bene });
+        }
+        return { titolo: p.nomeEroe(id), conto: t('conto', { numero: q.conti[id] }), scelta: scelto, righe, quadro: this.voltoPaga(f, id, avanzo ? C.bordo : C.oro), azione: sceglie ? () => this.sceglieChiPaga(id) : undefined,
+                 stato: !sceglie || !due ? '' : scelto ? t('scelto') : t('con', { chi: p.nomeEroe(con) }) };
+      }), 172);
       f.fila([{ testo: sceglie ? t('guarda') : p.t('ui.indietro'), azione: () => this.chiudi(), vivo: !sceglie }]);
     });
     this.indietro = () => { if (this.primoPaga) { this.primoPaga = null; return this.rifai(); } this.chiudi(); };
   },
+  nemicoCorto(p, id) { const { tipo, lettera } = p.vista.get(id); return (TESTI[p.lingua].nemici[tipo].breve || p.nomeCapo(tipo)) + (lettera ? ' ' + lettera : ''); },
+  // Il volto grande il doppio, tagliato dove finisce il riquadro
   voltoPaga(f, id, bordo) {
-    return { bordo, disegna: (x, y) => { const [l, a] = ASPETTO.negozio.vetrina; f.fondo.fillStyle(f.colore({ tipo: id })); f.fondo.fillRect(x, y, l, a); f.ritratto(x, y, { tipo: id, lato: 'eroi' }, l); } };
+    return { bordo, disegna: (x, y) => {
+      const [l, a] = ASPETTO.negozio.vetrina;
+      f.fondo.fillStyle(f.colore({ tipo: id })); f.fondo.fillRect(x, y, l, a);
+      const o = f.ritratto(x, y, { tipo: id, lato: 'eroi' }, l).setScale(2), { width, height } = o;
+      o.setCrop((width - l / 2) / 2, (height - a / 2) / 2, l / 2, a / 2);
+    } };
   },
   // Quando si paga in due il primo tocco ne segna uno, il secondo su un altro conferma; di nuovo sul primo ci si ripensa
   sceglieChiPaga(id) {
@@ -47,13 +57,8 @@ Object.assign(Schermate.prototype, {
 
 // --- Durante lo scontro -------------------------------------------------
 Object.assign(Partita.prototype, {
-  // Di quanto cresce un colpo, in percento, e per quante volte al massimo: i numeri del boss se la regola è sua
-  numeriQuote() {
-    const boss = R.vivi(this.stato.nemici).map(n => D.nemici[n.tipo].regola).find(r => r?.id === 'quote'), { cresce, tetto } = { ...D.generali.quote, ...boss }, percento = Math.round(cresce * 100);
-    return { cresce: percento, volte: tetto, tetto: percento * tetto };
-  },
-  // Possono pagare solo John e Jane, anche se c'è qualcun altro in piedi
-  soliDue() { const { stato: s } = this, { possono } = s.quote; return possono.every(id => D.personaggi[id].ruolo === 'protagonista') && R.vivi(s.eroi).some(e => !possono.includes(e.id)); },
+  // Sulla targa della regola le tacche dicono di quante volte si è fuori turno adesso, non quanti errori ci sono stati finora
+  contoRegola(r) { return r?.id === 'quote' ? { ...r, errori: Math.min(r.tetto, r.avanzo), finora: r.errori } : r; },
   insiemeDi(ids) { const nomi = ids.map(id => this.nomeEroe(id)); return nomi.length > 1 ? this.t('grafica.cima.e', { uno: nomi.slice(0, -1).join(', '), altro: nomi.at(-1) }) : nomi[0] || ''; },
   // Come si vede adesso: chi paga, quante volte ha pagato ognuno, di quanto sono cresciuti i colpi
   vistaQuote() {
@@ -95,14 +100,11 @@ Object.assign(Partita.prototype, {
   ev_quote(ev) {
     if (this.quote) Object.assign(this.quote, { paga: [], avanzo: 0, deve: new Set() });
     this.pannello.disegna();
-    if (!ev.imposto) return;
-    this.dico(() => this.t('grafica.cima.imposto', { chi: this.insiemeDi(this.stato.quote.paga) }));
-    return this.stanza.pausa(D.tempi.azione);
   },
   ev_paga(ev) {
     this.quote = { ...this.vistaQuote(), paga: [...ev.ids], conti: { ...ev.conti }, avanzo: ev.avanzo, scegli: false };
-    const { cresce, volte } = this.numeriQuote();
-    if (!ev.imposto) this.dico(() => this.t(ev.avanzo ? 'grafica.cima.presoFuori' : 'grafica.cima.preso', { chi: this.insiemeDi(ev.ids), percento: cresce * Math.min(volte, ev.avanzo) }));
+    const percento = Math.round(R.regolaPaga(this.stato).costa(ev.avanzo) * 100);
+    this.dico(() => this.t('grafica.cima.' + (ev.imposto ? 'imposto' : ev.avanzo ? 'presoFuori' : 'preso'), { chi: this.insiemeDi(ev.ids), percento }));
     for (const id of ev.ids) { const e = this.attore(id); this.stanza.luci.lampo(e.x, e.petto.y, ASPETTO.luci.colpo, ev.avanzo ? 'rossa' : 'calda', 420); }
     this.pannello.disegna();
     return this.stanza.pausa(D.tempi.azione);
@@ -110,13 +112,15 @@ Object.assign(Partita.prototype, {
 });
 
 if (typeof Pannello !== 'undefined') {
-  // Chi agisce dopo la prossima scelta: la mossa si sa, su chi cade lo si decide
-  const { righeIntento, targaEroe } = Pannello.prototype;
+  // Chi agisce dopo la prossima scelta: la mossa si sa, su chi cade lo si decide. Lo stesso per un colpo caricato adesso che arriverà nel round dopo
+  const { righeIntento, righeCorte, iconaIntento, targaEroe } = Pannello.prototype;
   Pannello.prototype.righeIntento = function (i, n, stretti) {
-    const p = this.partita, C = ASPETTO.colori;
-    if (i.tipo !== 'quota') return righeIntento.call(this, i, n, stretti);
-    return [...(i.azione ? [[p.nomeAzione(i.azione), C.testo]] : []), [p.t('grafica.cima.aChiPaga'), C.oro]];
+    const p = this.partita, C = ASPETTO.colori, nome = [p.nomeAzione(i.azione, null, i.bersaglio), C.testo];
+    if (i.tipo === 'quota') return [nome, ...(i.tutti || i.singolo ? [[p.t(i.tutti ? 'ui.aTutti' : 'grafica.cima.aChiPaga'), i.tutti ? C.male : C.oro]] : [])];
+    return i.quota ? [nome, [`${p.t('ui.poi')} −${p.cifra(i.dannoDopo)} ${p.t('grafica.cima.aChiPaga')}`, C.male]] : righeIntento.call(this, i, n, stretti);
   };
+  Pannello.prototype.righeCorte = function (i, n, stretti) { return righeCorte.call(this, i.quota ? { ...i, bersaglio: null } : i, n, stretti); };
+  Pannello.prototype.iconaIntento = function (i, n) { return i.tipo === 'quota' ? (i.singolo ? 'moneta' : 'altro') : iconaIntento.call(this, i, n); };
   // In campo: una targa d'oro ai piedi di chi paga
   Pannello.prototype.targaEroe = function (u, t, su, alta, X) {
     const p = this.partita, C = ASPETTO.colori;
@@ -128,8 +132,8 @@ if (typeof Pannello !== 'undefined') {
     }
     return targaEroe.call(this, u, t, su, alta, X);
   };
-  // Sulla scheda di ognuno: quante volte ha pagato, in oro se è il suo turno
-  SEGNI_SCHEDA.push((u, p) => (p.quote && u.id in p.quote.conti ? { testo: String(p.quote.conti[u.id]), icona: 'moneta', colore: p.quote.deve.has(u.id) ? ASPETTO.colori.oro : ASPETTO.colori.tenue } : null));
+  // Sulla scheda di ognuno: quante volte ha pagato, in oro se è il suo turno. In tanti le schede sono strette: resta il numero, così il nome si legge
+  SEGNI_SCHEDA.push((u, p) => (p.quote && u.id in p.quote.conti ? { testo: String(p.quote.conti[u.id]), icona: p.pannello.comandi().schede[0][2] > 64 ? 'moneta' : null, colore: p.quote.deve.has(u.id) ? ASPETTO.colori.oro : ASPETTO.colori.tenue } : null));
   // La targa in alto: chi paga adesso, o che è ora di sceglierlo. Un tocco apre la pagina
   ETICHETTE.push({ id: 'quote', c: p => !!p.quote, tocca: q => q.partita.apriPaga(), parole: ['quote'], azione: 'desiderio', lettera: 'D', disegna(q, x, y, spazio) {
     const p = q.partita, b = p.quote, C = ASPETTO.colori, fuori = b.avanzo > 0 && !b.scegli, voce = b.scegli || !b.paga.length ? p.t('grafica.cima.scegli') : [p.t('grafica.cima.paga') + ': ' + p.insiemeDi(b.paga), p.insiemeDi(b.paga)].find(v => q.larga(v) + 28 <= spazio) ?? '', l = 28 + q.larga(voce);

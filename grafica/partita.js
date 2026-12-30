@@ -707,7 +707,7 @@ class Partita {
     this.previsioni = fase === 'azione' || fase === 'avanza' ? R.previsioni(this.stato) : {};
     this.inPericolo = new Set(R.inPericolo(this.previsioni));
     for (const e of this.stato.eroi) { this.vista.get(e.id).trafitto = this.trafitto(e.id); this.attore(e.id)?.gelido(!!e.nonMorto); }
-    for (const n of this.stato.nemici) this.vista.get(n.id).regola = R.regolaAttiva(this.stato, n);
+    for (const n of this.stato.nemici) this.vista.get(n.id).regola = this.contoRegola(R.regolaAttiva(this.stato, n));
     this.scaldano();
     if (!muto) this.pannello.disegna();
   }

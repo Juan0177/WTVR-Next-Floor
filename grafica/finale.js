@@ -3,11 +3,11 @@
 Object.assign(Partita.prototype, {
   tFinale(chiave, valori) { return this.t('grafica.finale.' + chiave, valori); },
   // La Torre è caduta e non le si è ancora risposto
-  get attendeFinale() { return !!R.finaleAperto?.(this.progressi) && !R.inCorso(this.stato); },
+  attendeFinale() { return !!R.finaleAperto?.(this.progressi) && !R.inCorso(this.stato); },
   // Prima di aprire una pagina: c'è una scena che viene prima? La fa partire e dice di sì
   daRaccontare(luogo) {
     if (luogo === 'riposo' && this.stato?.regione === 'cima' && !this.scene.includes('pianerottolo')) { this.pianerottolo(); return true; }
-    if (luogo === 'villaggio' && this.attendeFinale) { this.offerta(); return true; }
+    if (luogo === 'villaggio' && this.attendeFinale()) { this.offerta(); return true; }
     return false;
   },
   // Una scena sopra alla stanza. Restituisce false se nel frattempo si è andati altrove. chi: chi si vede in piedi
@@ -41,9 +41,9 @@ Object.assign(Partita.prototype, {
     if (await this.scenaCima({ voci: ASPETTO.finale.voci[quale], chiave: 'grafica.finale.' + quale, titolo: torre, nomi: { torre }, sagoma: { prima: 0, mossa: 'fermo', luce: 'calda', scossa: 6 } }, chi)) this.schermate.vai('finale');
   },
   // Chi resta quassù, in "Pago io", è chi si è scelto di essere
-  get chiPaga() { return this.progressi.guida === 'lei' ? 'lei' : 'lui'; },
+  chiPaga() { return this.progressi.guida === 'lei' ? 'lei' : 'lui'; },
   async raccontaFinale(id, dopo = 'titoli') {
-    const { voci, quadri } = ASPETTO.finale, chi = this.chiPaga, altro = chi === 'lui' ? 'lei' : 'lui';
+    const { voci, quadri } = ASPETTO.finale, chi = this.chiPaga(), altro = chi === 'lui' ? 'lei' : 'lui';
     this.schermate.finaleVisto = id;
     const letta = await this.scenaCima({ voci: voci[id], chiave: `grafica.finale.${id}` + (id === 'pagoIo' ? '.' + chi : ''), titolo: () => '', quadro: quadri[id](chi), nomi: { chi, altro, torre: () => this.tFinale('torre'), narra: () => '' } });
     if (letta) this.schermate.vai(dopo);
@@ -61,7 +61,7 @@ Object.assign(Schermate.prototype, {
     const C = ASPETTO.colori, t = (k, v) => p.tFinale(k, v), { finali } = p.progressi;
     this.finestra(() => {
       f.titolo(t('scegli'));
-      f.carte(DATI.finali.map(id => ({ titolo: t('nomi.' + id), icona: ASPETTO.finale.icone[id], righe: [{ testo: t('scelte.' + id, { chi: p.nomeEroe(p.chiPaga) }), piana: true, colore: C.testo }], stato: finali.includes(id) ? t('visto') : '', minimo: 96, azione: () => p.rispondi(id) })), 170);
+      f.carte(DATI.finali.map(id => ({ titolo: t('nomi.' + id), icona: ASPETTO.finale.icone[id], righe: [{ testo: t('scelte.' + id, { chi: p.nomeEroe(p.chiPaga()) }), piana: true, colore: C.testo }], stato: finali.includes(id) ? t('visto') : '', minimo: 96, azione: () => p.rispondi(id) })), 170);
       f.paragrafo(t('chiede'), undefined, true);
     });
   },
@@ -78,7 +78,7 @@ Object.assign(Schermate.prototype, {
     for (const r of nomi) { c.centrata(x, y, l, r, C.testo); y += 15; }
     y += 14;
     c.centrata(x, y, l, t('conto'), C.tenue); y += 16;
-    c.centrata(x, y, l, t('paganti.' + id, { chi: p.nomeEroe(p.chiPaga) }), C.testo); y += 28;
+    c.centrata(x, y, l, t('paganti.' + id, { chi: p.nomeEroe(p.chiPaga()) }), C.testo); y += 28;
     c.centrata(x, y, l, t('grazie'), C.oro); y += 24;
     const largo = c.larga(t('torna')) + 40;
     c.bottone(Math.floor((F.largo - largo) / 2), y, largo, 34, t('torna'), () => { p.borgo.arriva('borgo', 'torre'); this.vai('villaggio'); }, { vivo: true });
@@ -91,7 +91,7 @@ Object.assign(Schermate.prototype, {
       f.paragrafo(t('testo'));
       f.colonne(DATI.finali.map(id => () => {
         const visto = p.progressi.finali.includes(id);
-        f.carta({ titolo: t(visto ? 'nomi.' + id : 'mai'), icona: visto ? ASPETTO.finale.icone[id] : 'coperto', righe: [{ testo: visto ? t('scelte.' + id, { chi: p.nomeEroe(p.chiPaga) }) : t('maiTesto'), piana: true }], stato: visto ? t('rivedi') : '', minimo: 96, spenta: !visto, scelta: p.progressi.finale === id, azione: visto ? () => p.raccontaFinale(id, 'finali') : undefined });
+        f.carta({ titolo: t(visto ? 'nomi.' + id : 'mai'), icona: visto ? ASPETTO.finale.icone[id] : 'coperto', righe: [{ testo: visto ? t('scelte.' + id, { chi: p.nomeEroe(p.chiPaga()) }) : t('maiTesto'), piana: true }], stato: visto ? t('rivedi') : '', minimo: 96, spenta: !visto, scelta: p.progressi.finale === id, azione: visto ? () => p.raccontaFinale(id, 'finali') : undefined });
       }), 190);
     }, 'menu');
   },

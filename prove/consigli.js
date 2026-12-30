@@ -5,9 +5,9 @@ for (const f of ['testi.js', 'testi-scuola.js', 'testi-consigli.js']) new Functi
 const ASPETTO = require('../grafica/aspetto.js'), larghe = Object.fromEntries(JSON.parse(leggi('lib/carattere.json'))), larga = t => [...t].reduce((n, l) => n + (larghe[l.charCodeAt(0)] ?? 0), 0);
 const memoria = new Map(), localStorage = { getItem: k => memoria.get(k) ?? null, setItem: (k, v) => memoria.set(k, v) };
 const finto = () => new Proxy({ input: {} }, { get: (o, k, io) => o[k] ?? (() => io) });
-const { Partita, Guida, VOCI_CONSIGLI, Consigli, Controller, R } = new Function('ASPETTO', 'DATI', 'TESTI', 'traduci', 'creaRegole', 'Phaser', 'Effetti', 'PIANI', 'location', 'Vestiti', 'Salvataggio', 'localStorage', 'Schermate', 'Pannello', 'ETICHETTE',
+const { Partita, Guida, VOCI_CONSIGLI, Consigli, Controller, R } = new Function('ASPETTO', 'DATI', 'TESTI', 'traduci', 'creaRegole', 'Phaser', 'Effetti', 'PIANI', 'location', 'Vestiti', 'Salvataggio', 'localStorage', 'Schermate', 'Pannello', 'ETICHETTE', 'SEGNI_SCHEDA',
   ['mattoni.js', 'glossario.js'].map(leggi).join('\n') + leggi('schermate.js').match(/^class Foglio[\s\S]*?^}/m)[0] + ['partita.js', 'scontro/insieme.js', 'scuola.js', 'consigli.js', 'casa.js', 'cima.js', 'finale.js', 'controller.js'].map(leggi).join('\n') + '; return { Partita, Guida, VOCI_CONSIGLI, Consigli, Controller, R };')(
-  ASPETTO, DATI, TESTI, traduci, creaRegole, { Scene: class {} }, { fai() {}, tocco: f => f() }, { pannello: 0 }, { search: '' }, { aggiorna() {} }, { salva: () => true }, localStorage, class {}, class {}, []);
+  ASPETTO, DATI, TESTI, traduci, creaRegole, { Scene: class {} }, { fai() {}, tocco: f => f() }, { pannello: 0 }, { search: '' }, { aggiorna() {} }, { salva: () => true }, localStorage, class {}, class {}, [], []);
 const D = R.dati, ZONE = Object.keys(DATI.regioni);
 
 // Una run vera in quella zona, con le zone prima già finite, e tocca a chi si vuole
@@ -47,6 +47,7 @@ const SITUAZIONI = {
   legame: ['castello', [], 'lui', s => { s.nemici[0].legame = 2; }],
   perfora: ['pozzo', [], 'lui', (s, D) => { const n = s.nemici[0], a = Object.keys(D.azioniNemici).find(a => D.azioniNemici[a].perfora && !D.azioniNemici[a].tutti && Object.values(D.nemici).some(x => x.schema.includes(a))); n.tipo = Object.keys(D.nemici).find(t => D.nemici[t].schema.includes(a)); n.turni = D.nemici[n.tipo].schema.indexOf(a); }],
   moneta: ['pozzo', [], 'lui', () => {}],
+  quote: ['cima', [], 'lui', s => { s.quote.paga = ['lui']; }],
   cerone: ['teatro', [], 'lui', s => { s.eroi[0].cerone = 2; }],
   barre: ['teatro', [], 'lui', s => { s.nemici[0].tipo = 'maschera'; }],
   tracce: ['cripta', [], '', s => { s.nemici[0].traccia = 'fuoco'; }, true],

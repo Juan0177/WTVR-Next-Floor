@@ -128,7 +128,7 @@ class Guida extends Foglio {
     if (tipo === 'mossa') { const i = q.mosse().indexOf(id); return i >= 0 && [...P.skill.posti[i], P.skill.largo, P.skill.alto]; }
     if (tipo === 'ulti') return q.listaUlti().find(u => u.id === id)?.posto;
     if (tipo === 'scheda') { const r = P.schede[s.eroi.findIndex(e => e.id === id)]; return r && [r[0], r[1], r[2], r[3] - POSTI.ulti]; }   // senza la striscia della ulti, che ha un posto suo
-    if (['regola', 'favore', 'leggi', 'moneta', 'insieme'].includes(tipo)) return q.etichette.find(e => e.id === tipo)?.posto;
+    if (['regola', 'favore', 'leggi', 'moneta', 'quote', 'insieme'].includes(tipo)) return q.etichette.find(e => e.id === tipo)?.posto;
     const u = tipo === 'eroe' ? s.eroi.find(e => e.id === id) : s.nemici[+id], attore = u?.pv > 0 && p.attore(u.id), [vx, iy] = F.inquadra, ix = vx + Math.round(this.scena.sguardo.x);   // sguardo: la stanza si sposta un po' verso chi agisce
     if (!attore) return null;
     if (['intenzione', 'stati'].includes(tipo)) { const r = (tipo === 'stati' ? q.postiStati : q.postiIntento).get(u.id); return r && [r[0] - ix, r[1] - iy, r[2], r[3]]; }

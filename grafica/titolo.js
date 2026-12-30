@@ -13,9 +13,9 @@ class Titolo extends Phaser.Scene {
     this.attivo = true;
     this.scene.setVisible(true);
     this.scene.get('stanza').scene.setVisible(false);   // coperta del tutto: inutile disegnarla
-    const { progressi, scoperte, scene } = this.scene.get('stanza').partita, noti = Dintorni.noti(progressi, scene), come = JSON.stringify([this.gruppo(), progressi.vinti, scoperte, R.livelloVillaggio(progressi), noti, progressi.gilda]);
+    const { progressi, scoperte, scene } = this.scene.get('stanza').partita, noti = Dintorni.noti(progressi, scene), come = JSON.stringify([this.gruppo(), progressi.vinti, scoperte, R.livelloVillaggio(progressi), noti, progressi.gilda, progressi.finale]);
     if (this.formato === formato && this.come === come) return;   // è cambiata solo la lingua o la voce scelta
-    Object.assign(this, { formato, come, progressi, scoperte, noti });
+    Object.assign(this, { formato, come, progressi, scoperte, noti, spenta: progressi.finale === 'meta' });   // spenta: le due monete sono state ridate, e nella torre non c'è più nessuna luce
     this.costruisci();
   }
   nascondi() { this.attivo = false; this.scene.setVisible(false); }
@@ -80,7 +80,7 @@ class Titolo extends Phaser.Scene {
     for (let y = base; y < alto; y++) {       // il sentiero si allarga verso chi guarda; davanti alla porta c'è luce
       const m = 20 + Math.floor((y - base) / 3) + (y * 7 % 5 >> 1), l = 17 - Math.floor((y - base) / 3);
       p.fillStyle(T.sentiero).fillRect(torre - m, y, m * 2, 1);
-      if (l > 0) p.fillStyle(T.luce).fillRect(torre - l, y, l * 2, 1);
+      if (l > 0 && !this.spenta) p.fillStyle(T.luce).fillRect(torre - l, y, l * 2, 1);
     }
     for (const id of this.gruppo()) this.eroe(id, torre + eroi[id][0], terra + eroi[id][1], eroi[id][0] < 0);
     this.attorno = new Attorno(this, this.noti);
@@ -155,7 +155,7 @@ class Titolo extends Phaser.Scene {
   scatto() {
     const T = ASPETTO.titolo, n = this.battito++, quanti = this.finestre.length / 2, a = Math.floor(n / T.piano) % (quanti + 3);
     // Dove si è già vinto la luce resta; più su qualcuno sale, arriva in cima, si aspetta un poco e si ricomincia
-    for (const f of this.finestre) f.o.setVisible(f.vinto || (f.sale && f.piano <= a));
+    for (const f of this.finestre) f.o.setVisible(!this.spenta && (f.vinto || (f.sale && f.piano <= a)));
     if (this.flash) this.flash.setVisible(n % 34 === 0 || n % 34 === 3);   // qualcuno fotografa la torre
     if (n % 6 === 0) for (const [x, y] of this.camini) this.fumo.push({ o: this.metti(this.add.rectangle(x, y, 3, 3, T.festoni.fumo).setOrigin(0), 9.5), scatti: 14 });
     this.fumo = this.fumo.filter(f => {
