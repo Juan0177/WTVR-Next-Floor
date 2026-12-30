@@ -267,7 +267,7 @@ class Schermate extends Phaser.Scene {
   tastoTab(e) {
     if (!this.luogo || !this.cambiaTab || this.campo || this.spiegazione.aperta || this.tasto === e || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     const passo = { q: -1, Q: -1, ArrowLeft: -1, e: 1, E: 1, ArrowRight: 1 }[e.key];
-    if (!passo) return;
+    if (!passo || (this.luogo === 'bestiario' && e.key.startsWith('Arrow'))) return;   // lì le frecce passano da una casella all'altra
     this.tasto = e;
     this.cambiaTab(passo);
   }
@@ -326,6 +326,8 @@ class Schermate extends Phaser.Scene {
     this.pezzo = this.daConfermare = null;    // nel negozio: quale pezzo si legge, e quale aspetta il secondo tocco per essere comprato
     this.buffLetto = null;                    // alla fine della run: di quale buff si legge che cosa fa
     this.parte = this.ultiVista = null;       // sempre lì: quale parte è aperta, e di quale ulti si legge
+    if (luogo !== 'bestiario') this.dallaPausa = false;   // aperto dalla pausa, il bestiario ci torna
+    this.bestiaVista = this.zonaBestie = this.valoriLegenda = null;   // nel bestiario: chi si legge, e in quale zona
     this.chiVisto = this.comboVista = this.salvataVista = this.daScambiare = null;   // nella pagina della squadra: di chi, di quale combinazione e di quale salvata si legge, e chi sta per prendere il posto di un altro
     this.scorre = 0;
     this.regoleAperte = false;                // davanti alla torre: se si legge tutto quello che c'è da sapere della zona
@@ -340,7 +342,7 @@ class Schermate extends Phaser.Scene {
     this.daRifare = false;
     this.spiegazione.chiudi();
     if (nelBorgo) { this.base = 'villaggio'; this.regioneScelta = null; }   // davanti alla torre si riparte dalla zona più utile
-    this.scene[this.luogo === 'pausa' ? 'pause' : 'resume']('stanza');   // anche con Auto, o a metà di un colpo
+    this.scene[this.luogo === 'pausa' || (this.luogo === 'bestiario' && this.dallaPausa) ? 'pause' : 'resume']('stanza');   // anche con Auto, o a metà di un colpo
     this.torreVista.setVisible(this.luogo === 'torre');
     this.scene.get('titolo')[this.luogo === 'titolo' ? 'mostra' : 'nascondi'](F);
     this.partita.borgo[nelBorgo ? 'mostra' : 'nascondi']();
@@ -445,6 +447,7 @@ class Schermate extends Phaser.Scene {
       if (this.nota) f.paragrafo(p.t(this.nota.chiave, this.nota.valori), this.nota.male ? C.male : C.bene, true);
       if (!dalTitolo) f.colonne([
         () => f.carta({ titolo: this.v('personaggi'), righe: [p.t('grafica.personaggiTesto')], minimo: 58, azione: () => this.vai('eroi') }),
+        () => f.carta({ titolo: p.t('grafica.bestiario.titolo'), righe: [p.t('grafica.bestiario.testo')], minimo: 58, azione: () => this.apriBestiario() }),
         ...(inCorso ? [() => f.carta({ titolo: this.v('abbandona'), righe: [this.testoRun(p.stato)], minimo: 58, azione: () => this.vai('abbandona') })] : [])], 200);
       f.y += 4;
       this.volumi(f, p);
@@ -488,6 +491,7 @@ class Schermate extends Phaser.Scene {
       f.y += 4;
       f.fila([{ testo: TESTI[p.lingua].sigla, azione: () => p.cambiaLingua() },
         document.fullscreenEnabled && { testo: p.t('grafica.schermoIntero'), icona: 'schermo', azione: schermoIntero }, this.tastoConsigli(p),
+        { testo: p.t('grafica.bestiario.titolo'), azione: () => this.apriBestiario(true) },
         { testo: this.tornando(p.stato), azione: () => p.esci() }]);
       f.paragrafo(p.stato.scuola ? this.scuola('pausa') : p.stato.sfida ? p.t('grafica.quest.testo') : p.stato.saggio ? this.testoSaggio(p.stato.saggio) : p.t('grafica.pausaSalvata'), undefined, true);
     });
@@ -707,14 +711,15 @@ class Schermate extends Phaser.Scene {
   // Le tab dei personaggi, una per ramo. aperta: quale si vede. pronta(ramo): mette il quadretto, del colore di segno. viene(ramo): è in squadra, e si vede verde. scegli(ramo): al tocco.
   // Stanno in cima allo schermo; se c'è f vanno invece in mezzo al contenuto di quel foglio, e aprirne una non fa tornare in cima.
   // Quando non ci stanno tutte se ne vedono alcune, con quella aperta al centro, e due frecce ai lati passano a quella prima e a quella dopo, come Q ed E
-  disegnaTab(rami, alto, { aperta: scelta, segno, pronta = () => false, viene = () => false, segreto = () => false, scegli, f }) {   // segreto: chi non si conosce ancora è una sagoma
+  // nome, facce, ombra e lato: per le tab che non sono di un personaggio, che cosa c'è scritto, chi si vede, chi è solo una sagoma e di che colore, e da che parte guarda
+  disegnaTab(rami, alto, { aperta: scelta, segno, pronta = () => false, viene = () => false, segreto = () => false, scegli, f, nome: nomeDi = ramo => (segreto(ramo) ? '???' : this.partita.t('rami.' + ramo)), facce, ombra = segreto, lato = 'eroi', tinta = ASPETTO.borgo.vetrina.nera }) {   // segreto: chi non si conosce ancora è una sagoma
     const { partita: p } = this, c = f || this.cornice, C = ASPETTO.colori, { x: bordo, y, largo } = f || { x: 4, y: 41, largo: p.stanza.formato.largo - 8 };
     const { minima, freccia } = ASPETTO.albero.tab, impilata = alto > 36, tra = impilata ? 2 : 4, qui = rami.indexOf(scelta);
     const apri = ramo => { scegli(ramo); this.velocita = 0; if (!f) this.scorre = 0; this.rifai(); };
     this.cambiaTab = passo => rami[qui + passo] && Effetti.tocco(() => apri(rami[qui + passo]));
     const quadretto = (x, l) => { c.fondo.fillStyle(segno); c.fondo.fillRect(x + l - 9, y + 4, 5, 5); };   // c'è qualcosa da sbloccare o da comprare
     // Ognuna è larga quanto serve al suo nome, che in verticale sta sotto il ritratto e in orizzontale accanto
-    const giuste = rami.map(ramo => { const visi = ramo === 'coppia' ? 42 : 20, nome = c.larga(segreto(ramo) ? '???' : p.t('rami.' + ramo)); return impilata ? Math.max(visi, nome, minima) + 4 : visi + 14 + nome; });
+    const giuste = rami.map(ramo => { const visi = ramo === 'coppia' ? 42 : 20, nome = c.larga(nomeDi(ramo)); return impilata ? Math.max(visi, nome, minima) + 4 : visi + 14 + nome; });
     const serve = (da, fino) => giuste.slice(da, fino).reduce((t, l) => t + l + tra, -tra);
     let da = 0, fino = rami.length, sinistra = bordo, posto = largo;
     if (serve(da, fino) > posto) {
@@ -736,14 +741,14 @@ class Schermate extends Phaser.Scene {
     }
     const visibili = rami.slice(da, fino), avanza = posto - serve(da, fino);
     visibili.forEach((ramo, i) => {
-      const x = sinistra, l = giuste[da + i] + Math.floor(avanza * (i + 1) / visibili.length) - Math.floor(avanza * i / visibili.length), aperta = ramo === scelta, chi = D.personaggi[ramo] ? [ramo] : Object.keys(D.personaggi).filter(id => D.personaggi[id].ruolo === 'protagonista');
+      const x = sinistra, l = giuste[da + i] + Math.floor(avanza * (i + 1) / visibili.length) - Math.floor(avanza * i / visibili.length), aperta = ramo === scelta, chi = facce ? facce(ramo) : D.personaggi[ramo] ? [ramo] : Object.keys(D.personaggi).filter(id => D.personaggi[id].ruolo === 'protagonista');
       sinistra += l + tra;
-      const visi = chi.length * 22 - 2, nome = segreto(ramo) ? '???' : p.t('rami.' + ramo), X = x + Math.floor((l - (impilata ? visi : visi + 6 + c.larga(nome))) / 2);
+      const visi = chi.length * 22 - 2, nome = nomeDi(ramo), X = x + Math.floor((l - (impilata ? visi : visi + 6 + c.larga(nome))) / 2);
       c.scheda(x, y, l, alto, viene(ramo) ? C.fatta : aperta ? C.scelta : C.spento, aperta ? C.bordoVivo : viene(ramo) ? C.bene : C.bordo, c.fondo, aperta ? 2 : 1);
       chi.forEach((id, k) => {
-        c.fondo.fillStyle(segreto(id) ? C.bordo : c.colore({ tipo: id })); c.fondo.fillRect(X + k * 22, y + 6, 20, 20);
-        const o = c.ritratto(X + k * 22, y + 6, { tipo: id, lato: 'eroi' });
-        if (segreto(id)) o.setTint(ASPETTO.borgo.vetrina.nera).setTintMode(Phaser.TintModes?.FILL);
+        c.fondo.fillStyle(ombra(id) ? C.bordo : c.colore({ tipo: id })); c.fondo.fillRect(X + k * 22, y + 6, 20, 20);
+        const o = c.ritratto(X + k * 22, y + 6, { tipo: id, lato });
+        if (ombra(id)) o.setTint(tinta).setTintMode(Phaser.TintModes?.FILL);
       });
       if (impilata) c.centrata(x, y + 31, l, nome, aperta ? C.oro : C.tenue); else c.testo(X + visi + 6, y + 11, nome, aperta ? C.oro : C.tenue);
       if (pronta(ramo)) quadretto(x, l);

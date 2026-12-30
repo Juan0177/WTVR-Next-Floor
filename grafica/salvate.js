@@ -26,8 +26,8 @@ Object.assign(Schermate.prototype, {
     this.sezione(f, this.sv('elenco'), `${lista.length}/${massimo}`);
     if (lista.length) mostra(voci); else f.paragrafo(this.sv('vuoto'));
     // Sovrascrivere serve solo se quella di adesso non è già salvata; tutti e due chiedono un secondo tocco
-    this.tastiSalvate = i < 0 ? null : { n: campo => this.rinominaSalvata(quale, i, campo), ...(adesso && { r: () => this.chiede(vista.id, 'sovrascrivi', () => { R.salvaSquadra(pr, quale, p.squadraGilda, i); this.cambiata(); }) }),
-      x: () => this.chiede(vista.id, 'elimina', () => { R.eliminaSquadra(pr, quale, i); this.salvataVista = null; this.cambiata(); }) };
+    this.tastiSalvate = i < 0 ? null : { n: campo => this.rinominaSalvata(quale, i, campo), ...(adesso && { r: () => this.chiedeSalvata(vista.id, 'sovrascrivi', () => { R.salvaSquadra(pr, quale, p.squadraGilda, i); this.cambiata(); }) }),
+      x: () => this.chiedeSalvata(vista.id, 'elimina', () => { R.eliminaSquadra(pr, quale, i); this.salvataVista = null; this.cambiata(); }) };
     this.dettaglioSalvata(this.cornice, vista, tinte, posto);
   },
   salvaAdesso(quale) {
@@ -44,7 +44,7 @@ Object.assign(Schermate.prototype, {
     this.cambiata();
   },
   // Il primo tocco cambia la scritta del pulsante, il secondo lo fa
-  chiede(id, cosa, fai) {
+  chiedeSalvata(id, cosa, fai) {
     if (this.daConfermare?.id === id && this.daConfermare.cosa === cosa) { this.daConfermare = null; return fai(); }
     this.daConfermare = { id, cosa };
     this.rifai();

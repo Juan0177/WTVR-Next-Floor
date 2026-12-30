@@ -110,6 +110,19 @@ TESTI.en.grafica = {
     aiuti: { spiega: 'Explain', annulla: 'Cancel' },
   },
   // Le icone degli stati: nome e spiegazione corta, solo quello che serve durante uno scontro
+  // Il bestiario. particolari: una riga per ogni campo di "nemici" che non ha già un'icona nella legenda; fasi: quando fa quelle mosse
+  bestiario: {
+    titolo: 'Bestiary', testo: 'Every enemy you have met, and what it does.', ovunque: 'Everywhere', dappertutto: 'It turns up in every zone',
+    ranghi: { guardiano: 'Guardian', boss: 'Boss' }, indoli: { oscuro: 'Dark', sacro: 'Holy', neutro: 'Neither dark nor holy' },
+    battuto: 'Times beaten: {volte}', battutoAlmeno: 'Times beaten: at least {volte}', maiBattuto: 'Not beaten yet', maiVisto: 'You have not met this one yet.', daBattere: 'Beat it once to read its health, its moves and how it defends itself.',
+    vitaBarra: 'Health per bar', neiPiani: 'From its easiest floor to its hardest.', primaVolta: 'These are its first-time numbers: in a zone you have already finished, enemies follow your party.', sempreUguali: 'The numbers stay like this even after you finish the zone.', comeSostituito: 'It takes the place of an enemy of the zone: health and attack are those of the one it replaces.',
+    particolarita: 'Traits', mosse: 'Moves', lati: 'Each round it holds a move on either side, and you pick the side.', fasi: { barra: 'Moves: health bar {numero}', inizio: 'Moves: at first', sotto: 'Moves: under {percento}% health', primaMeta: 'Moves: first half', secondaMeta: 'Moves: second half' },
+    colpo: '{percento}% of its attack', cura: 'heals the one who is hurt most', unAltro: 'an ally', ruba: 'skill points −{punti}', curaSe: 'heals itself by {percento}%', sfida: 'for {turni} turns it only attacks the one it challenged', unaVolta: 'only once', finoA: 'up to {massimo} at a time',
+    particolari: {
+      contraria: 'Each round it forbids the kind of move you used the most in the one before.', leggi: 'It sets the laws: one with the first health bar, then two or three at once.', trono: 'When its first health bar is gone it sits down, and {chi} fights in its place.', carte: 'With its last health bar your moves turn into face-down cards.',
+      tracima: 'If you leave a side until it is full, its blow spills over onto everyone.', memoria: 'From health bar {barra}, one of the two sides is the one you left two rounds before, and you can\'t see it.', comanda: 'With health bar {barra} you no longer pick the sides: they are the ones you left at the start.', ricorda: 'From health bar {barra} it uses what the house made you forget.',
+    },
+  },
   legenda: {
     nome: 'Legend',
     senzaPosto: 'No room for the legend here. Tap a character or an enemy to read about them.',
@@ -652,6 +665,18 @@ TESTI.it.grafica = {
     aiuti: { spiega: 'Spiega', annulla: 'Annulla' },
   },
   // Le icone degli stati: nome e spiegazione corta, solo quello che serve durante uno scontro
+  bestiario: {
+    titolo: 'Bestiario', testo: 'I nemici che hai incontrato, e che cosa fanno.', ovunque: 'Ovunque', dappertutto: 'Si trova in ogni zona',
+    ranghi: { guardiano: 'Guardiano', boss: 'Boss' }, indoli: { oscuro: 'Oscuro', sacro: 'Sacro', neutro: 'Né oscuro né sacro' },
+    battuto: 'Vittorie: {volte}', battutoAlmeno: 'Vittorie: almeno {volte}', maiBattuto: 'Nessuna vittoria', maiVisto: 'Ancora nessun incontro.', daBattere: 'Serve una vittoria per leggere quanta vita ha, che mosse fa e come si difende.',
+    vitaBarra: 'Vita per barra', neiPiani: 'Dal suo piano più facile al più difficile.', primaVolta: 'Sono i numeri della prima volta: nelle zone già finite i nemici seguono la tua squadra.', sempreUguali: 'I numeri restano questi anche dopo aver finito la zona.', comeSostituito: 'Prende il posto di un nemico della zona: vita e attacco sono quelli di chi sostituisce.',
+    particolarita: 'Particolarità', mosse: 'Mosse', lati: 'A ogni round ha una mossa per lato, e il lato lo scegli tu.', fasi: { barra: 'Mosse: barra {numero}', inizio: 'Mosse: all\'inizio', sotto: 'Mosse: sotto il {percento}% di vita', primaMeta: 'Mosse: prima metà', secondaMeta: 'Mosse: seconda metà' },
+    colpo: '{percento}% del suo attacco', cura: 'cura chi è messo peggio', unAltro: 'un compagno', ruba: 'punti abilità −{punti}', curaSe: 'si cura del {percento}%', sfida: 'per {turni} turni attacca solo chi ha sfidato', unaVolta: 'una volta sola', finoA: 'fino a {massimo} insieme',
+    particolari: {
+      contraria: 'A ogni round vieta il tipo di mossa che hai usato di più in quello prima.', leggi: 'Decide le leggi: una con la prima barra di vita, poi due o tre insieme.', trono: 'Finita la prima barra di vita si siede, e al suo posto combatte {chi}.', carte: 'Con l\'ultima barra di vita le tue mosse diventano carte coperte.',
+      tracima: 'Se lasci un lato finché è pieno, il suo colpo cade su tutti.', memoria: 'Dalla barra {barra} uno dei due lati è quello lasciato due round prima, e non si vede.', comanda: 'Con la barra {barra} i lati non li scegli più tu: sono quelli che hai lasciato all\'inizio.', ricorda: 'Dalla barra {barra} usa ciò che la casa ti ha fatto dimenticare.',
+    },
+  },
   legenda: {
     nome: 'Legenda',
     senzaPosto: 'Qui la legenda non ci sta. Tocca un personaggio o un nemico per leggere di lui.',

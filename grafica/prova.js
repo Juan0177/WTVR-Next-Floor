@@ -17,6 +17,7 @@ const Prova = {
     Object.assign(p, { oro: 2000, essenza: 1500, materiali: { medaglie: 200, pergamene: 200 }, reclute: Object.keys(D.personaggi).filter(id => D.personaggi[id].ruolo !== 'protagonista' && !R.dellaGilda(id)) });
     for (const id of Object.keys(p.lacrime)) p.lacrime[id] = 20;
     p.prove = 1;
+    p.bestiario.volte = Object.fromEntries([...Object.keys(D.regioni).flatMap(R.nemiciDi), ...D.animali.tipi].map(id => [id, 1]));
     p.stampede.vinte = 1;
     for (const id of Object.keys(p.livelli)) p.livelli[id] = D.regioni.castello.livelloMassimo;
     for (const id of ['assassino', ...(p.reclute.includes(altro) ? [altro] : []), 'chierica', 'pietra']) R.scegliRecluta(p, id, false);   // i primi tre che ci stanno. Chi c'è già non lascia il posto a chi ha il suo stesso ruolo
