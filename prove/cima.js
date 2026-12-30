@@ -193,7 +193,7 @@ test('prima di scegliere non si sa dove cadono i colpi, e provando una scelta sÃ
 });
 test('le previsioni sono uguali a quello che poi succede', () => {
   let giusti = 0;
-  for (const seme of [1, 2, 3, 4, 5, 6]) for (const fuori of ['assassino', 'pietra']) {
+  for (const seme of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) for (const fuori of ['assassino', 'pietra']) {
     const s = nuova(seme, progressi({ fuori }));
     for (let i = 0; i < 900 && R.inCorso(s); i++) {
       if (s.fase !== 'avanza') { passo(s); if (i % 3 === 0) sana(s); continue; }
