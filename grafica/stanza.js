@@ -372,7 +372,7 @@ class Stanza extends Phaser.Scene {
   presoDi(id) { return [...this.attori.values()].find(a => a.chi === id && a.vivo) || [...this.attori.values()].reverse().find(a => a.chi === id); }
   puntoDi({ tipo, posto: { gruppo, indice } }) {
     const p = this.formato.posti;
-    if (gruppo === 'eroi') { const { stato } = this.partita; return inFilaPer(stato) ? postoInFila(p, tipo, stato) : postoEroe(p.eroi, tipo, stato.eroi.map(e => e.id)); }
+    if (gruppo === 'eroi') { const stato = this.comparsa || this.partita.stato; return inFilaPer(stato) ? postoInFila(p, tipo, stato) : postoEroe(p.eroi, tipo, stato.eroi.map(e => e.id)); }
     if (gruppo === 'trono') return this.postoTrono();
     if (gruppo === 'capo') return p.capo;
     const lista = p[gruppo] || p.nemici[gruppo - 1];   // coppia, evocati, branco, traCapi

@@ -17,13 +17,14 @@ class Introduzione extends Foglio {
     stanza.time.addEvent({ delay: ASPETTO.borgo.lettera, loop: true, callback: () => this.scrivi() });
   }
 
-  // Finisce quando si è letto tutto o si è saltata. chiave: dove sono le frasi; titolo: la targa in alto; quadro: il disegno a tutto schermo; nomi: chi c'è dietro a una voce che non è un personaggio
+  // Finisce quando si è letto tutto o si è saltata. chiave: dove sono le frasi; titolo: la targa in alto; quadro: il disegno a tutto schermo, che arriva con la prima frase detta da nessuno; nomi: chi c'è dietro a una voce che non è un personaggio
   async mostra(regione, partita, { voci, sagoma = {}, chiave = 'grafica.introduzioni.' + regione, titolo = () => partita.nomeRegione(regione), quadro = null, nomi = {} } = ASPETTO.introduzioni[regione]) {
-    Object.assign(this, { regione, partita, chiave, targa: titolo, quadro, nomi, battuta: null, saltata: false });
+    Object.assign(this, { regione, partita, chiave, targa: titolo, quadro: null, nomi, battuta: null, saltata: false });
     this.velo.input.enabled = true;
     this.disponi();
     await this.attesa(700);
     for (let i = 0; i < voci.length && !this.saltata; i++) {
+      if (quadro && voci[i] === 'narra') this.quadro = quadro;
       if (i === sagoma.prima) await this.compare(sagoma);
       if (this.saltata) break;
       await new Promise(fine => { this.battuta = { i, chi: this.chiParla(voci[i]), lettere: 0, fine }; this.disponi(); });
@@ -57,10 +58,10 @@ class Introduzione extends Foglio {
   }
 
   // --- La sagoma del boss: tutta nera, con una luce alle spalle ---
-  async compare({ mossa, contrario, luce, scossa, petali }) {
-    const { stanza } = this, tipo = D.regioni[this.regione].capo, a = ASPETTO.unita[tipo], gira = a.guarda === 'destra', [x, y] = stanza.formato.posti.capo;
+  async compare({ mossa, contrario, luce, scossa, petali, vero }) {   // vero: non una sagoma, proprio lui, con quel disegno
+    const { stanza } = this, tipo = vero || D.regioni[this.regione].capo, a = ASPETTO.unita[tipo], gira = a.guarda === 'destra', [x, y] = stanza.formato.posti.capo;
     this.capo = stanza.add.sprite(x, y, a.foglio).setFlipX(gira).setOrigin((gira ? a.largo - a.piedi[0] : a.piedi[0]) / a.largo, a.piedi[1] / a.alto).setDepth(PIANI.unita + y);
-    this.capo.setTint(0x14111c).setTintMode(Phaser.TintModes.FILL);
+    if (!vero) this.capo.setTint(0x14111c).setTintMode(Phaser.TintModes.FILL);
     this.capo[contrario ? 'playReverse' : 'play'](chiaveAnim(tipo, mossa)).once('animationcomplete', () => this.capo?.play(chiaveAnim(tipo, 'fermo')));
     this.luce = stanza.luci.accendi(this.capo, ASPETTO.luci.colpoForte, luce, -Math.round(a.piedi[1] / 2));
     stanza.scossa(scossa);
@@ -108,13 +109,13 @@ class Introduzione extends Foglio {
     b.finita = false;
     this.scrivi(0);
   }
-  // Il quadro copre tutto lo schermo a pixel interi: ciò che avanza esce dai bordi
+  // Il quadro copre tutto lo schermo a pixel interi: il suo fuoco sta al centro e ciò che avanza esce dai bordi
   dipingi(F) {
     this.dipinto?.destroy();
     this.dipinto = null;
     if (!this.quadro || !this.stanza.textures.exists(this.quadro)) return;
-    const { width: l, height: a } = this.stanza.textures.getFrame(this.quadro), scala = Math.max(1, Math.ceil(Math.max(F.largo / l, F.alto / a))), [gx, gy] = ASPETTO.finale.guarda;
-    this.dipinto = this.stanza.add.image(Math.round((F.largo - l * scala) * gx), Math.round((F.alto - a * scala) * gy), this.quadro).setOrigin(0).setScale(scala).setScrollFactor(0).setDepth(PIANI.pannello + 29);
+    const { largo, alto, fuoco: [x, y] } = ASPETTO.finali, scala = Math.max(1, Math.ceil(Math.max(F.largo / largo, F.alto / alto))), qui = (schermo, lato, punto) => Math.max(schermo - lato * scala, Math.min(0, Math.round(schermo / 2 - punto * scala)));
+    this.dipinto = this.stanza.add.image(qui(F.largo, largo, x), qui(F.alto, alto, y), this.quadro).setOrigin(0).setScale(scala).setScrollFactor(0).setDepth(PIANI.pannello + 29);
   }
   scrivi(quante = 1) {
     const b = this.battuta;

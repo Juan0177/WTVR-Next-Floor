@@ -19,12 +19,14 @@ Object.assign(Schermate.prototype, {
         const scelto = sceglie ? this.primoPaga === id : q.paga.includes(id), con = due ? this.compagnoDi(s, id) : null, ids = con ? [id, con] : [id], avanzo = sceglie ? R.avanzoCon(s, ids) : scelto ? q.avanzo : R.avanzoDi(s, id), righe = [];
         righe.push(avanzo ? { testo: t('fuori', { percento: percento(avanzo) }), piana: true, colore: C.male } : { testo: t('turno'), piana: true, colore: C.oro });
         if (sceglie) {
-          const colpi = this.contoDi(R.previsioniPaga(s, ids), id);
+          const viste = R.previsioniPaga(s, ids), colpi = this.contoDi(viste, id);
           for (const { da, danno } of colpi) righe.push({ testo: t('danno', { danno: p.cifra(danno), chi: this.nemicoCorto(p, da) }), piana: true, colore: C.testo });
-          if (!colpi.length) righe.push({ testo: t('niente'), piana: true });
+          const coperti = Object.values(viste).filter(i => !i.quota && i.alPostoDi === id && !i.tutti && i.colpi?.length);
+          for (const { colpi: [c] } of coperti) righe.push({ testo: t('coperto', { altro: p.nomeEroe(c.id), danno: p.cifra(c.danno) }), piana: true, colore: c.cade ? C.male : C.testo });
+          if (!colpi.length && !coperti.length) righe.push({ testo: t('niente'), piana: true });
           if (colpi.some(c => c.cade)) righe.push({ testo: t('cade'), piana: true, colore: C.male });
           else if (avanzo && k.grazia) righe.push({ testo: t('grazia'), piana: true });
-          if (!avanzo && boss) righe.push({ testo: t('premio', { chi: p.nome(boss.id), percento: boss.regola.premio.parte }), piana: true, colore: C.bene });
+          if (!avanzo && boss) righe.push({ testo: t('premio', { chi: this.nemicoCorto(p, boss.id), percento: boss.regola.premio.parte }), piana: true, colore: C.bene });
         }
         return { titolo: p.nomeEroe(id), conto: t('conto', { numero: q.conti[id] }), scelta: scelto, righe, quadro: this.voltoPaga(f, id, avanzo ? C.bordo : C.oro), azione: sceglie ? () => this.sceglieChiPaga(id) : undefined,
                  stato: !sceglie || !due ? '' : scelto ? t('scelto') : t('con', { chi: p.nomeEroe(con) }) };

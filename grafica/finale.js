@@ -11,15 +11,17 @@ Object.assign(Partita.prototype, {
     return false;
   },
   // Una scena sopra alla stanza. Restituisce false se nel frattempo si è andati altrove. chi: chi si vede in piedi
-  async scenaCima(scena, chi = []) {
+  async scenaCima(scena, chi = [], piano = D.regioni.cima.piani.length) {
     this.ferma();
     this.occupato = true;
     const { stanza, pannello, schermate, giro } = this;
     schermate.chiudi();
     this.vista.clear();
     stanza.svuota();
-    stanza.ambiente('cima', D.regioni.cima.piani.length);
+    stanza.ambiente('cima', piano);
+    stanza.comparsa = { regione: 'cima', eroi: chi };   // fuori da una run non c'è una squadra in campo: il posto lo dà chi è in scena
     for (const u of chi) stanza.entra(u, 'eroi');
+    stanza.comparsa = null;
     pannello.nascondi(true);
     await stanza.introduzione.mostra('cima', this, scena);
     pannello.nascondi(false);
@@ -30,22 +32,25 @@ Object.assign(Partita.prototype, {
   // Si siedono in due, prima dell'ultimo riposo. Gli altri li lasciano parlare
   async pianerottolo() {
     const chi = this.stato.eroi.filter(e => ['lui', 'lei'].includes(e.id));
-    if (!await this.scenaCima({ voci: ASPETTO.borgo.scene.pianerottolo, chiave: 'grafica.scene.pianerottolo' }, chi)) return;
+    if (!await this.scenaCima({ voci: ASPETTO.borgo.scene.pianerottolo, chiave: 'grafica.scene.pianerottolo', titolo: () => '' }, chi, this.stato.piano)) return;
     this.scene.push('pianerottolo');
     this.salva();
     this.prepara();
     this.schermate.vai('riposo');
   },
+  inDue() { return R.nuovaRun(0, this.progressi).eroi.filter(e => ['lui', 'lei'].includes(e.id)); },
   async offerta() {
-    const quale = this.progressi.finali.length ? 'ancora' : 'offerta', chi = R.nuovaRun(0, this.progressi).eroi.filter(e => ['lui', 'lei'].includes(e.id)), torre = () => this.tFinale('torre');
-    if (await this.scenaCima({ voci: ASPETTO.finale.voci[quale], chiave: 'grafica.finale.' + quale, titolo: torre, nomi: { torre }, sagoma: { prima: 0, mossa: 'fermo', luce: 'calda', scossa: 6 } }, chi)) this.schermate.vai('finale');
+    const quale = this.progressi.finali.length ? 'ancora' : 'offerta', torre = () => this.tFinale('torre');
+    if (!await this.scenaCima({ voci: ASPETTO.finale.voci[quale], chiave: 'grafica.finale.' + quale, titolo: torre, nomi: { torre }, sagoma: ASPETTO.finale.sagoma }, this.inDue())) return;
+    this.pannello.nascondi(true);           // dietro alla scelta non c'è più uno scontro
+    this.schermate.vai('finale');
   },
   // Chi resta quassù, in "Pago io", è chi si è scelto di essere
   chiPaga() { return this.progressi.guida === 'lei' ? 'lei' : 'lui'; },
-  async raccontaFinale(id, dopo = 'titoli') {
-    const { voci, quadri } = ASPETTO.finale, chi = this.chiPaga(), altro = chi === 'lui' ? 'lei' : 'lui';
+  async raccontaFinale(id, dopo = 'titoli') {   // si parla ancora lassù; il quadro arriva quando non parla più nessuno
+    const { voci } = ASPETTO.finale, quadro = ASPETTO.finali[id], chi = this.chiPaga(), altro = chi === 'lui' ? 'lei' : 'lui';
     this.schermate.finaleVisto = id;
-    const letta = await this.scenaCima({ voci: voci[id], chiave: `grafica.finale.${id}` + (id === 'pagoIo' ? '.' + chi : ''), titolo: () => '', quadro: quadri[id](chi), nomi: { chi, altro, torre: () => this.tFinale('torre'), narra: () => '' } });
+    const letta = await this.scenaCima({ voci: voci[id], chiave: `grafica.finale.${id}` + (id === 'pagoIo' ? '.' + chi : ''), titolo: () => '', quadro: quadro[chi] || quadro, nomi: { chi, altro, torre: () => this.tFinale('torre'), narra: () => '' }, sagoma: { ...ASPETTO.finale.sagoma, scossa: 0 } }, this.inDue());
     if (letta) this.schermate.vai(dopo);
   },
   rispondi(id) {

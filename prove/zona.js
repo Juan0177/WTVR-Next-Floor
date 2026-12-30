@@ -45,6 +45,7 @@ test('drop: il numero e i nomi di quelli trovati, mai il nome di quelli che manc
       S.scegliZona(zona);
       if (R.conBravura(zona)) { assert.ok(f.scritte.some(q => q.t === `0/${R.riportabili.length}`), zona); continue; }   // lì si riportano persone
       const suoi = R.uniciDi(zona), n = quanti(suoi.length);
+      if (!suoi.length) { assert.ok(!f.scritte.some(q => /^\d+\/0$/.test(q.t)), zona); continue; }   // la cima non lascia pezzi
       assert.ok(f.scritte.some(q => q.t === `${n}/${suoi.length}`), `${zona}: manca ${n}/${suoi.length}`);
       suoi.forEach((id, i) => assert.equal(f.scritte.some(q => q.t === p.t('gear.' + id)), i < n, id));
     }

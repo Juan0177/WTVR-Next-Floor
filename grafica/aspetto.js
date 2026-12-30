@@ -534,11 +534,11 @@ const ASPETTO = {
   },
 
   // La fine (finale.js). voci: chi dice ogni frase di grafica.finale. chi: chi resta quassù, altro: chi torna a casa; torre: la Torre; narra: nessuno, è solo quello che succede
-  // quadri: il disegno a tutto schermo di ognuno, con la parte che deve restare in vista (0 in alto o a sinistra, 1 in basso o a destra). notte: il fondo dietro ai titoli
+  // I quadri a tutto schermo sono più sotto, in "finali". notte: il fondo dietro ai titoli
   finale: {
     voci: { offerta: ['torre', 'torre', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'torre'], ancora: ['torre'],
-            pagoIo: ['chi', 'altro', 'chi', 'torre', 'narra', 'narra', 'narra'], tetto: ['lui', 'lei', 'torre', 'lui', 'torre', 'lei', 'narra', 'narra', 'lui', 'lei'], meta: ['lei', 'torre', 'lui', 'lei', 'lui', 'lei', 'torre', 'narra', 'lei', 'lui'] },
-    quadri: { pagoIo: chi => 'finale-pagoIo-' + chi, tetto: () => 'finale-tetto', meta: () => 'finale-meta' }, guarda: [0.5, 0.5],
+            pagoIo: ['chi', 'altro', 'chi', 'torre', 'narra', 'narra', 'narra'], tetto: ['lui', 'lei', 'torre', 'lui', 'torre', 'lei', 'narra', 'narra', 'lui', 'lei'], meta: ['lei', 'torre', 'lui', 'lei', 'lui', 'lei', 'torre', 'lei', 'lui', 'narra', 'narra'] },
+    sagoma: { prima: 0, mossa: 'fermo', luce: 'calda', scossa: 6, vero: 'torreTre' },   // la Torre, già a pezzi, mentre fa l'offerta e aspetta la risposta
     icone: { pagoIo: 'moneta', tetto: 'casa', meta: 'mantenuta' }, notte: 0x14111c,
     // Un dettaglio del borgo per l'ultimo finale scelto (borgo.js), in rettangoli [x, y, largo, alto, colore]. sotto: ci si passa davanti; sopra: sta sui tetti e sulla torre. spegne: quale luce della mappa si spegne, con le sue x e y
     borgo: {
