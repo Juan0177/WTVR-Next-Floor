@@ -94,3 +94,24 @@ test('nella scheda di un personaggio il cursore non finisce su Indietro, e i gri
   Controller.pagina('auto'); Controller.pagina('veloce');
   assert.deepEqual(passi, [1, -1]);
 });
+// La pagina Controller vera, sopra a un foglio che segna le scritte. Su PC il modo è "tasti" anche solo muovendo il mouse: i nomi devono restare quelli del controller
+test('nella pagina Controller ogni azione ha il nome del suo tasto, con il dito, con mouse e tastiera e con il controller', () => {
+  memoria.clear();
+  const { schermata, Controller: finto, dentro } = require('./schermata');
+  for (const [largo, alto] of [[640, 360], [1276, 636], [360, 640], [412, 747]]) for (const lingua of Object.keys(TESTI)) for (const marca of ['xbox', 'playstation', 'nintendo']) for (const modo of [null, 'tasti', 'pad']) {
+    const { Tasti, Controller } = nuovo(), S = schermata(lingua, largo, alto, S => S.controlli(S.corpo, S.partita));
+    Tasti.marca = marca;
+    Object.assign(Controller, { partita: S.partita, modo, collegato: modo === 'pad' ? marca : null });
+    Object.setPrototypeOf(finto, Controller);
+    Object.assign(finto, { partita: S.partita, modo, collegato: Controller.collegato, ascolta: null });
+    globalThis.Tasti = Tasti;
+    S.luogo = 'controlli';
+    S.rifai();
+    const { scritte, schede } = S.corpo, dove = `${largo}x${alto} ${lingua} ${marca} ${modo}`, tutte = scritte.map(q => q.t).join(' ');
+    assert.ok(!/grafica\.|undefined|\{/.test(tutte), `${dove}: ${tutte.match(/\S*(grafica\.|undefined|\{)\S*/)?.[0]}`);
+    for (const a of Tasti.AZIONI) assert.ok(tutte.includes(Controller.nomeTasto(Tasti.tutti[a])), `${dove}: ${a}`);
+    for (const q of scritte) { const sua = schede.find(r => q.x >= r.x && q.x < r.x + r.l && q.y >= r.y && q.y < r.y + r.a); assert.ok(sua ? dentro(q, sua) : q.x >= 0 && q.x + q.l <= largo, `${dove}: "${q.t}" esce`); }
+  }
+  delete globalThis.Tasti;
+  Object.setPrototypeOf(finto, Object.prototype);
+});

@@ -489,7 +489,7 @@ class Schermate extends Phaser.Scene {
     this.pagina(t('titolo'), () => {
       f.paragrafo(t(Controller.collegato ? 'pronto' : 'nessuno'), Controller.collegato ? ASPETTO.colori.bene : ASPETTO.colori.oro);
       f.paragrafo(t('testo'));
-      f.colonne(Tasti.AZIONI.map(azione => () => f.carta({ titolo: t('azioni.' + azione), scelta: azione === attesa, stato: azione === attesa ? t('premi') : Controller.nome(azione),
+      f.colonne(Tasti.AZIONI.map(azione => () => f.carta({ titolo: t('azioni.' + azione), scelta: azione === attesa, stato: azione === attesa ? t('premi') : Controller.nomeTasto(Tasti.tutti[azione]),   // non Controller.nome: con mouse e tastiera cercherebbe i tasti della tastiera, e qui si legge del controller
         azione: () => { Controller.ascolta = azione === attesa ? null : { azione, finoA: performance.now() + ASPETTO.controller.attesa }; this.rifai(); } })), 190);
       f.fila([{ testo: t('ripristina'), spento: !Tasti.cambiati, azione: () => { Tasti.ripristina(); this.rifai(); } }]);
     }, 'menu');
