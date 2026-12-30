@@ -1,7 +1,7 @@
 /* CONTROLLER: giocare con un gamepad. Legge i tasti a ogni fotogramma e li passa a ciò che è aperto: una pagina, il borgo, una scena, lo scontro, la parata.
    Le pagine non devono sapere che esiste: il cursore si sposta tra i riquadri da toccare che ognuna disegna già (tocchi).
    Tasti: quale pulsante fa che cosa, senza toccare la pagina. Controller: che cosa succede. Cursore: ciò che si vede. */
-const DURANTE_LA_RUN = ['schieramento', 'buff', 'percorso', 'riposo', 'potenzia', 'bivio', 'camerino', 'buffPresi', 'riepilogo', 'resoconto', 'desiderio', 'lato', 'dimentica', 'dimenticaChi', 'riporta'];
+const DURANTE_LA_RUN = ['schieramento', 'buff', 'percorso', 'riposo', 'potenzia', 'bivio', 'camerino', 'buffPresi', 'riepilogo', 'resoconto', 'desiderio', 'lato', 'paga', 'dimentica', 'dimenticaChi', 'riporta', 'finale', 'titoli'];
 const LATI = { su: [0, -1], giu: [0, 1], sinistra: [-1, 0], destra: [1, 0] };
 
 const Tasti = {
@@ -207,7 +207,7 @@ const Controller = {
     if (!s || s.tasto === e || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.tagName === 'INPUT') return;
     const { partita: p } = this, { mosse, ulti, azioni } = ASPETTO.controller.tastiera, k = e.key.length === 1 ? e.key.toLowerCase() : e.key, [dove] = this.dove().split(' '), m = k ? mosse.indexOf(k) : -1, u = k ? ulti.indexOf(k) : -1;
     if (dove === 'pagina') {
-      if ((s.luogo === 'pausa' && azioni[k] === 'menu') || (['desiderio', 'lato'].includes(s.luogo) && azioni[k] === 'desiderio')) { s.tasto = e; return s.indietro(); }   // lo stesso tasto apre e chiude
+      if ((s.luogo === 'pausa' && azioni[k] === 'menu') || (['desiderio', 'lato', 'paga'].includes(s.luogo) && azioni[k] === 'desiderio')) { s.tasto = e; return s.indietro(); }   // lo stesso tasto apre e chiude
       if (s.spiegazione.aperta || performance.now() < this.quieta) return;
       if (s.luogo === 'albero' && azioni[k] === 'conferma') { s.tasto = e; return Effetti.tocco(() => s.sbloccaNodo(s.nodo)); }   // Spazio o Invio: il nodo scelto
       if (s.luogo === 'negozio' && (azioni[k] === 'conferma' || k === 'r')) { s.tasto = e; return Effetti.tocco(() => (k === 'r' ? s.indossaPezzo(s.pezzo) : s.compraPezzo(s.pezzo))); }   // Spazio o Invio compra il pezzo scelto, R lo indossa
@@ -338,7 +338,7 @@ const Controller = {
       return Effetti.tocco(v.t.conferma || v.t.azione);
     }
     if (azione === 'menu' && s.luogo === 'titolo') return s.vai('menu');
-    if (azione === 'annulla' || (azione === 'menu' && ['menu', 'pausa', 'controlli'].includes(s.luogo)) || (azione === 'buff' && s.luogo === 'buffPresi') || (azione === 'desiderio' && ['desiderio', 'lato'].includes(s.luogo))) return s.indietro?.();
+    if (azione === 'annulla' || (azione === 'menu' && ['menu', 'pausa', 'controlli'].includes(s.luogo)) || (azione === 'buff' && s.luogo === 'buffPresi') || (azione === 'desiderio' && ['desiderio', 'lato', 'paga'].includes(s.luogo))) return s.indietro?.();
     if (azione === 'buff' && s.luogo === 'buff' && this.partita.stato.buff.length) return s.vai('buffPresi');
     const passo = { prima: -1, dopo: 1 }[azione], zona = { veloce: 'ArrowDown', auto: 'ArrowUp' }[azione];
     if (zona && s.luogo === 'albero') { this.fuoco = null; return s.zooma(azione === 'auto' ? ASPETTO.albero.zoom.passo : 1 / ASPETTO.albero.zoom.passo); }

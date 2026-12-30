@@ -316,6 +316,7 @@ class Schermate extends Phaser.Scene {
 
   // --- Apertura --------------------------------------------------------
   vai(luogo, nota = null) {
+    if (this.partita.daRaccontare?.(luogo)) return;   // l'ultimo pianerottolo e l'offerta della torre vengono prima
     this.nota = nota;
     this.voce = 0;
     this.luogo = luogo;
@@ -448,6 +449,7 @@ class Schermate extends Phaser.Scene {
       if (!dalTitolo) f.colonne([
         () => f.carta({ titolo: this.v('personaggi'), righe: [p.t('grafica.personaggiTesto')], minimo: 58, azione: () => this.vai('eroi') }),
         () => f.carta({ titolo: p.t('grafica.bestiario.titolo'), righe: [p.t('grafica.bestiario.testo')], minimo: 58, azione: () => this.apriBestiario() }),
+        ...(p.progressi.finali?.length ? [() => f.carta({ titolo: p.t('grafica.finale.voce'), righe: [p.t('grafica.finale.testo')], minimo: 58, azione: () => this.vai('finali') })] : []),
         ...(inCorso ? [() => f.carta({ titolo: this.v('abbandona'), righe: [this.testoRun(p.stato)], minimo: 58, azione: () => this.vai('abbandona') })] : [])], 200);
       f.y += 4;
       this.volumi(f, p);

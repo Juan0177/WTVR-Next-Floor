@@ -396,6 +396,7 @@ class Partita {
   }
   apriMoneta() {
     if (this.bivio) return this.apriLato();   // lo stesso tasto: nella Casa apre i due lati
+    if (this.quote) return this.apriPaga();
     if (!this.pozzo || !['avanza', 'azione', 'parata'].includes(this.stato.fase)) return;
     Effetti.fai(this.auto ? 'no' : 'tocco', { storto: 0 });
     if (this.auto) return this.dico(() => this.t('grafica.pozzo.auto'));
@@ -589,7 +590,7 @@ class Partita {
     this.auto = !this.auto;
     this.monetaChiesta = false;
     this.pannello.disegna();
-    if (!this.occupato && (this.stato.fase === 'azione' || this.stato.fase === 'avanza')) this.ciclo();
+    if (!this.occupato && ['azione', 'avanza', 'paga'].includes(this.stato.fase)) this.ciclo();
   }
 
   apriBuff() { if (R.inCorso(this.stato)) { Effetti.fai('tocco'); this.schermate.vai('buffPresi'); } }
@@ -626,6 +627,7 @@ class Partita {
       if (giro !== this.giro) return;
     }
     if (stato.fase === 'lato') { this.occupato = false; return this.schermate.vai('lato'); }   // il round comincia da lì
+    if (stato.fase === 'paga') return this.chiedePaga();
     while (['avanza', 'azione', 'parata'].includes(stato.fase)) {
       if (this.mazzo && !this.mescolate) {    // anche quando si riprende una partita salvata a metà. Chi ne ha già girata una le ritrova com'erano
         if (this.mazzo.aperte.length) this.vistoMazzo = this.mazzo; else if (await this.mescola()) return;
@@ -667,6 +669,7 @@ class Partita {
       if (this.monetaChiesta) { this.monetaChiesta = false; this.schermate.vai('desiderio'); }
       return;
     }
+    if (stato.fase === 'paga') { this.occupato = true; return this.chiedePaga(); }
     if (stato.fase !== 'lato') await stanza.pausa(stato.fase === 'riposo' ? 300 : 700);
     if (giro !== this.giro) return;
     this.dico(() => '');
@@ -693,6 +696,7 @@ class Partita {
     this.risonanza = this.stato.risonanza;
     this.pozzo = this.vistaPozzo();
     this.bivio = this.vistaBivio();
+    this.quote = this.vistaQuote();
     for (const e of this.stato.conti ? this.stato.eroi : []) Object.assign(this.vista.get(e.id), { certo: +R.saraCritico(this.stato, e), conto: R.saraCritico(this.stato, e) ? 0 : R.contoCritico(this.stato, e) });
     this.nascosti = this.stato.eroi.filter(e => R.vitaNascosta(this.stato, e.id)).map(e => e.id);   // di chi non si legge la vita, finché le carte sono coperte
     // Mentre si anima un'azione le regole sono già oltre: la barra dei turni resta quella di prima
