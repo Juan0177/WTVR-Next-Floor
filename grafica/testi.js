@@ -214,7 +214,7 @@ TESTI.en.grafica = {
   // costo: the next mistake. ora and quanto: for those shown on a tag that was already there. premio: when it pays off
   regole: {
     titolo: '{chi}. {nome}', punto: '{conto} {errori}/{tetto}. The next one: {costo}.', errore: 'Mistake {errori}/{tetto}', radice: 'Roots {errori}/{tetto}', premio: 'Reward!',
-    radici: 'roots −{danno} to all', interessi: 'bill −{danno} to all', stringono: 'The roots tighten: whoever is left loses health.', riscuote: 'The Keeper collects: every debt takes health.',
+    radici: 'roots −{danno}', interessi: 'bill −{danno} to all', stringono: 'The roots tighten: whoever is left loses health.', riscuote: 'The Keeper collects: every debt takes health.',
     corte: { nome: 'His own first', breve: 'with helpers, {coperto}% of hits land.', conto: 'Mistakes', costo: 'his hits −{costa}% health', premio: '{chi} has nobody left beside him: he\'s wide open!',
       testo: 'His helpers first. While he has one, only {coperto}% of your damage gets through, and his hits take an extra {primo}% of your max health ({primoTutti}% if they hit everyone), more every time, up to {tetto} times as much.', esposto: 'When the last one falls he is exposed: x{moltEsposto} damage until his turn.' },
     calore: { nome: 'Cool it down', breve: 'from {da} heat on, cool it down.', conto: 'Mistakes', costo: 'its hits −{costa}% health', premio: 'The cold cracks {chi}!',
@@ -778,7 +778,7 @@ TESTI.it.grafica = {
   // costo: il prossimo errore. ora e quanto: per chi la mostra in una targa che c'era già. premio: quando scatta
   regole: {
     titolo: '{chi}. {nome}', punto: '{conto} {errori}/{tetto}. Il prossimo: {costo}.', errore: 'Errore {errori}/{tetto}', radice: 'Radici {errori}/{tetto}', premio: 'Premio!',
-    radici: 'radici −{danno} a tutti', interessi: 'conto −{danno} a tutti', stringono: 'Le radici stringono: chi è rimasto perde vita.', riscuote: 'La Custode riscuote: ogni debito toglie vita.',
+    radici: 'radici −{danno}', interessi: 'conto −{danno} a tutti', stringono: 'Le radici stringono: chi è rimasto perde vita.', riscuote: 'La Custode riscuote: ogni debito toglie vita.',
     corte: { nome: 'Prima i suoi', breve: 'con aiutanti passa il {coperto}% dei colpi.', conto: 'Errori', costo: 'suoi colpi −{costa}% vita', premio: '{chi} non ha più nessuno accanto: adesso è scoperto!',
       testo: 'Prima i suoi aiutanti. Finché ne ha uno passa solo il {coperto}% dei vostri colpi, e i suoi vi tolgono in più il {primo}% della vita massima ({primoTutti}% quelli su tutti), ogni volta di più, fino a {tetto} volte tanto.', esposto: 'Caduto l\'ultimo resta esposto: danni x{moltEsposto} fino al suo turno.' },
     calore: { nome: 'Raffreddatelo', breve: 'da {da} di calore va raffreddato.', conto: 'Errori', costo: 'suoi colpi −{costa}% vita', premio: 'Il freddo incrina {chi}!',
