@@ -2,7 +2,7 @@
 //   node grafica/strumenti/genera.js              aggiorna grafica/generati/
 //   node grafica/strumenti/genera.js --controlla  dice se grafica/generati/ è rimasto indietro (esce con 1)
 //   node grafica/strumenti/genera.js --unico F    scrive anche tutto il gioco in un solo file HTML
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path'), crypto = require('crypto'), png = require('./png.js');
 const grafica = path.join(__dirname, '..'), leggi = f => fs.readFileSync(path.join(grafica, f));
 const AVVISO = da => `// File generato da ${da}: non modificarlo a mano. Si rifà con: node grafica/strumenti/genera.js\n`;
 
@@ -17,17 +17,52 @@ function regole() {
   }).join('\n');
 }
 
-// Immagini e carattere scritti dentro a uno script: aperti da file, WebGL non li accetterebbe
+// Immagini e carattere scritti dentro a uno script: aperti da file, WebGL non li accetterebbe. Le immagini si riscrivono leggere (png.js), con gli stessi
+// identici pixel; i livelli di un pezzo di gear, e le tappe di una mappa, si somigliano, quindi di quasi tutti basta il ritocco da disegnare sopra a un altro.
+// Una voce è l'immagine intera, oppure [nome di quella sotto, ritocco] (il ritocco manca se sono uguali): le rimette insieme avvio.js.
+const A_STRATI = /\/(gear\/|mappa-)/, SCRITTO = 'generati/immagini.js', IMPRONTE = 'generati/impronte.json';
+const impronta = (...cose) => { const h = crypto.createHash('sha256'); for (const c of cose.map(c => Buffer.from(c))) h.update(c.length + ' ').update(c); return h.digest('hex').slice(0, 16); };
+const testo = f => leggi(f).toString().replace(/\r\n/g, '\n');          // su Windows git può cambiare gli a capo
+const ASPETTO = require('../aspetto.js');
+
 function immagini() {
-  const ASPETTO = require('../aspetto.js'), nomi = new Set();
+  const nomi = new Set();
   JSON.stringify(ASPETTO, (k, v) => { if (typeof v === 'string' && v.endsWith('.png')) nomi.add(v); return v; });
-  const voci = [...nomi].sort().map(n => `  '${n}': 'data:image/png;base64,${leggi(n).toString('base64')}',\n`).join('');
-  return AVVISO('grafica/aspetto.js') + `const IMMAGINI = {\n${voci}};\n` +
+  const file = Object.fromEntries([...nomi].map(n => [n, leggi(n)])), modo = impronta(testo('strumenti/png.js'));
+  // Riscriverle tutte prende mezzo minuto: si riusa ciò che c'è già, se è rimasto com'era. impronte.json dice da quali disegni è nato, e il gioco non lo carica
+  let prima = { voci: {} }, pronte = {};
+  try {
+    const segno = JSON.parse(leggi(IMPRONTE));
+    if (segno.file === impronta(testo(SCRITTO))) prima = segno;
+  } catch { /* manca, o ha i segni di un conflitto: si rifà tutto */ }
+  const tutto = impronta(modo, testo('strumenti/genera.js'), ...[...nomi].flatMap(n => [n, file[n]]), leggi(ASPETTO.carattere.file), leggi(ASPETTO.carattere.passi));
+  if (prima.tutto === tutto) return Object.fromEntries([SCRITTO, IMPRONTE].map(f => [f, testo(f)]));
+  if (prima.tutto) for (const [, n, voce] of testo(SCRITTO).matchAll(/^  '(.+?)': (.+),$/gm)) pronte[n] = voce;
+
+  const viste = {}, voci = {}, chiavi = {}, dati = b => `'data:image/png;base64,${b.toString('base64')}'`;
+  for (const n of nomi) {                     // nell'ordine di aspetto.js, dove i livelli sono in fila
+    let sotto = null, meno = Infinity;
+    const disegno = A_STRATI.test(n) ? png.leggi(file[n]) : null;
+    if (disegno) {
+      const simili = viste[[disegno.l, disegno.a, n.match(A_STRATI)[0]]] ??= [];
+      for (const s of simili.slice().reverse()) { const d = png.diversi(disegno.px, s.disegno.px, meno); if (d < meno) { sotto = s; meno = d; } }
+      simili.push({ n, disegno });
+    }
+    chiavi[n] = impronta(modo, file[n], sotto ? sotto.n : '', sotto ? file[sotto.n] : '');
+    if (prima.voci[n] === chiavi[n] && pronte[n]) { voci[n] = pronte[n]; continue; }
+    const letto = disegno || png.leggi(file[n]), riscritto = letto && png.scrivi(letto), intera = riscritto && riscritto.length < file[n].length ? riscritto : file[n];
+    const sopra = sotto && meno ? png.scrivi(png.ritocco(disegno, sotto.disegno)) : null;
+    voci[n] = sotto && !meno ? `['${sotto.n}']` : sopra && sopra.length < intera.length ? `['${sotto.n}', ${dati(sopra)}]` : dati(intera);
+  }
+
+  const scritto = AVVISO('grafica/aspetto.js') + `const IMMAGINI = {\n${[...nomi].sort().map(n => `  '${n}': ${voci[n]},\n`).join('')}};\n` +
     `const CARATTERE = 'data:font/woff2;base64,${leggi(ASPETTO.carattere.file).toString('base64')}';\n` +
     `const PASSI = ${leggi(ASPETTO.carattere.passi).toString().trim()};\n`;
+  const segno = { tutto, file: impronta(scritto), voci: Object.fromEntries([...nomi].sort().map(n => [n, chiavi[n]])) };
+  return { [SCRITTO]: scritto, [IMPRONTE]: JSON.stringify(segno, null, 1) + '\n' };
 }
 
-const FILE = { 'generati/regole.js': regole(), 'generati/immagini.js': immagini() };
+const FILE = { 'generati/regole.js': regole(), ...immagini() };
 const indietro = Object.keys(FILE).filter(f => !fs.existsSync(path.join(grafica, f)) || leggi(f).toString() !== FILE[f]);
 
 if (process.argv.includes('--controlla')) {
@@ -39,8 +74,8 @@ console.log(indietro.length ? 'Aggiornati: ' + indietro.join(', ') : 'Era già t
 
 const unico = process.argv.indexOf('--unico');
 if (unico > 0) {
-  const pagina = leggi('index.html').toString().replace(/<script src="([^"]+)"><\/script>/g,
-    (_, f) => `<script>\n${leggi(f).toString().replace(/<\/script/g, '<\\/script')}\n</script>`);
+  const pagina = leggi('index.html').toString().replace(/<script(?: src="|>Caricamento\.disegni\(')([^"']+)(?:">|'\))<\/script>/g,
+    (_, f) => `<script data-file="${f}">\n${leggi(f).toString().replace(/<\/script/g, '<\\/script')}\n</script>`);
   fs.writeFileSync(process.argv[unico + 1], pagina);
   console.log('Scritto ' + process.argv[unico + 1]);
 }
