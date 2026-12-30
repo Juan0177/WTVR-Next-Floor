@@ -58,10 +58,10 @@ class Titolo extends Phaser.Scene {
     const tutti = T.torreCapi.map(c => ({ ...c, vinto: this.progressi.vinti[c.capo] > 0 })), capi = tutti.slice(salta);
     for (let i = 0; i < quanti; i++) {
       const c = capi[i], y = base - 84 - i * 56;
-      this.immagine(c && this.scoperte.includes(c.regione) && T.pianiRegione[c.regione] || 'piano', torre, y, 7, 0.5, 1);
+      this.immagine(this.spenta ? T.spenta.piano : c && this.scoperte.includes(c.regione) && T.pianiRegione[c.regione] || 'piano', torre, y, 7, 0.5, 1);
       if (c?.vinto && c.stendardo) this.immagine(c.stendardo, torre, y - 46, 9, 0.5, 0);
     }
-    this.immagine('base', torre, base, 8, 0.5, 1);
+    this.immagine(this.spenta ? T.spenta.base : 'base', torre, base, 8, 0.5, 1);
     this.finestre = Array.from({ length: quanti * 2 }, (_, i) => {
       const piano = i >> 1, lato = (piano + i) % 2, o =
         this.immagine('finestra', torre - 56 + (lato ? 68 : 32), base - 84 - piano * 56 - 42, 9);   // una volta a sinistra e una a destra, come salendo una scala
