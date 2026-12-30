@@ -492,7 +492,7 @@ function colBoss([regione, tipo, piano], altro, segni = {}) {
 }
 const CON_TARGA = ['corte', 'calore', 'vetro', 'luce', 'posa', 'presi', 'lati'];
 test('ogni boss dice la sua regola: targa, legenda, foglio e spiegazione, in tutte le lingue e misure', () => {
-  assert.equal(CON_REGOLA.length, 18, String(CON_REGOLA.map(c => c.join(' '))));
+  assert.equal(CON_REGOLA.length, 19, String(CON_REGOLA.map(c => c.join(' '))));
   assert.deepEqual([...new Set(CON_REGOLA.map(([, t]) => D.nemici[t].regola.id))].sort(), Object.keys(TESTI.it.grafica.regole).filter(k => TESTI.it.grafica.regole[k].breve).sort());
   const voce = ETICHETTE.find(e => e.id === 'regola'), lunghe = new Set();
   for (const caso of CON_REGOLA) for (const lingua of LINGUE) for (const [l, a] of MISURE) for (const errori of [0, 2]) {
@@ -516,6 +516,16 @@ test('ogni boss dice la sua regola: targa, legenda, foglio e spiegazione, in tut
     for (const v of foglio) assert.doesNotMatch(v.righe.join(' '), /[{}]|undefined|NaN/, dove);
   }
   assert.deepEqual([...lunghe], [], 'nella legenda ogni regola sta in una riga');
+});
+test('l\'Orologiaio al posto dell\'Astronoma non mostra né la regola né lo scudo, da guardiano tutti e due', () => {
+  const voce = ETICHETTE.find(e => e.id === 'regola');
+  for (const lingua of LINGUE) for (const evocato of [false, true]) {
+    const { p, P, F, n } = colBoss(['osservatorio', 'orologiaio', evocato ? 10 : 5], { lingua }, { evocato, scudo: evocato ? 0 : 1000 });
+    Object.assign(P.legenda, { larga }); P.daLeggere = () => n;
+    const icone = P.legenda.vociDi(n, F.legenda.foglio[2] - 26).map(v => v.icona);
+    assert.equal(!!voce.c(p), !evocato);
+    assert.deepEqual(['regola', 'cupola', 'rinasce'].map(x => icone.includes(ASPETTO.stati.nemici[x]?.icona ?? x)), [!evocato, !evocato, true], `${lingua} ${evocato}: ${icone}`);
+  }
 });
 test('la moneta contro la Custode: senza debiti colpisce più piano, con i debiti si legge quanto costano', () => {
   const voce = ETICHETTE.find(e => e.id === 'moneta');
