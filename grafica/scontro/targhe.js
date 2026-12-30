@@ -188,6 +188,7 @@ Object.assign(Pannello.prototype, {
     const vivi = R.vivi(this.partita.stato.nemici), capi = vivi.filter(x => D.nemici[x.tipo].capo).length, inAlto = this.scena.formato.cima;
     if (this.affollato(u) && !inAlto) return 56;
     if (vivi.length > 3 || (vivi.length > 2 && capi > 1)) return inAlto ? 86 : 74;
+    if (vivi.length === 2 && capi === 1 && !inAlto) return 104;   // un boss e chi gli resta accanto: stanno vicini quanto in tre
     return vivi.length > 2 ? (inAlto ? 104 : 100) : inAlto || capi > 1 ? 132 : D.nemici[u.tipo].capo ? 200 : 126;
   },
   // Quali stati si scrivono in quello spazio: prima ciò che è cambiato durante lo scontro, poi com'è fatto lui. { voci, altri: quanti restano fuori }

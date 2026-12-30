@@ -142,6 +142,8 @@ Object.assign(Schermate.prototype, {
         f.sottolinea(X, f.y, parole, (zona, id) => f.tocchi.push({ ...zona, parola: id, azione: () => this.spiegazione.apri(id, p) }));
         f.y += 14;
       }
+      const conRegola = R.vivi(stato.nemici).map(n => R.regolaAttiva(stato, n)).find(x => x?.id === 'debiti');
+      if (conRegola) f.paragrafo(this.nelPozzo('custode', { ognuno: Math.round(conRegola.costaMassima / conRegola.tetto), calma: conRegola.calma }), C.intesa, true);
       f.y += 5;
       // I debiti di tutti: in oro chi paga questo
       const voci = Object.keys(debiti).map(k => ({ nome: this.nomeSquadra(k), quanti: debiti[k], tinta: k === paga ? C.oro : C.tenue })), larga = v => f.larga(v.nome) + 5 + m.massimo * 6, somma = voci.reduce((t, v) => t + larga(v) + 16, -16), insieme = somma <= f.largo;
