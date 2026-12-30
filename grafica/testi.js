@@ -54,7 +54,7 @@ TESTI.en.grafica = {
   },
   resoconto: {
     titolo: 'How the fight went', danni: 'Damage', cure: 'Healing', subiti: 'Taken', forte: 'Strongest hit', avanti: 'Go on',
-    tempo: 'Damage over time', riflesso: 'Blow sent back', parata: 'Parry',
+    tempo: 'Damage over time', riflesso: 'Blow sent back', premio: 'Rule reward', parata: 'Parry',
   },
   soloSe: '{mossa}: choose it again to use it on {chi}.', ultiPropria: '{mossa}: choose it again to use it.', riflette: 'Gets back {danno}', annoia: '{favore} favor', vietata: 'Forbidden',
   // Un'ombra del cimitero affrontata più volte insieme
@@ -227,7 +227,7 @@ TESTI.en.grafica = {
       testo: 'The shield only gives way to a move that takes all of it. A hard hit that isn\'t enough sends the light back at you: {primo}% of max health to everyone, {passo}% more with every mistake, up to {costaMassima}%. Set up the blow, and hold it until it\'s enough. When the shield breaks it also takes {premio}% of a health bar, and leaves her exposed.' },
     posa: { nome: 'Posing: go easy', breve: 'while posing, basic attacks only.', conto: 'Mistakes', costo: 'answer at {costa}%', premio: 'Nobody ruined the pose: {chi} loses balance!', dura: 'answers hard hits', finisce: 'end of the pose: −{parte}%',
       testo: 'The pose lasts until his next turn. He answers the first hit, gently if it\'s a basic attack: {lieve}%. After that, only moves that cost points and ultimates: {primo}%, {passo}% more with every mistake, up to {costaMassima}%. Plus greasepaint, {trucca} each. If nobody hits him hard, he loses {premio}% of a health bar when the pose ends.' },
-    leggi: { nome: 'The robe', breve: '{servono} clean rounds and the robe is off.', conto: 'Offenses', costo: 'guilty: −{costa}% health', premio: 'Acquitted: {chi} takes off the robe!',
+    leggi: { nome: 'The robe', breve: '{servono} clean rounds and the robe is off.', conto: 'Offenses', costo: 'verdict −{costa}% health', premio: 'Acquitted: {chi} takes off the robe!',
       testo: 'A forbidden move costs {condanna}% of max health, which never kills, {energiaCondanna} energy and an offense. Only the first one in a round takes health. For every offense, Sentence and Final verdict take {reato}% more. While he wears the robe, one hit takes at most {toga}% of a health bar. After {servono} clean rounds in a row the robe is off for a round, he loses {premio}% of a health bar and your offenses are gone.' },
     presi: { nome: 'Take them back', breve: 'free whoever is taken right away.', conto: 'Roots', costo: 'roots −{costa}% health', premio: 'Torn away in time: the roots of {chi} give way!',
       testo: 'If one of you is taken, take them back at once. On every turn of whoever is taken, the roots take {primo}% of max health from the whole party, more every time, up to {costaMassima}%. They never knock anyone out, and they\'re gone once you free them. Freeing someone before their second turn also takes {premio}% of a health bar: it works {volte} times.', apre: 'And it brings the shield down.' },
@@ -621,7 +621,7 @@ TESTI.it.grafica = {
   },
   resoconto: {
     titolo: 'Com\'è andato lo scontro', danni: 'Danni fatti', cure: 'Cure', subiti: 'Danni presi', forte: 'Colpo più forte', avanti: 'Avanti',
-    tempo: 'Danni nel tempo', riflesso: 'Colpo rimandato', parata: 'Parata',
+    tempo: 'Danni nel tempo', riflesso: 'Colpo rimandato', premio: 'Premio della regola', parata: 'Parata',
   },
   soloSe: '{mossa}: sceglila di nuovo per usarla su {chi}.', ultiPropria: '{mossa}: sceglila di nuovo per usarla.', riflette: 'Gliene tornano {danno}', annoia: '{favore} favore', vietata: 'Vietata',
   volte: {

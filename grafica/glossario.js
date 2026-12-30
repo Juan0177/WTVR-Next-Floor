@@ -125,7 +125,7 @@ const Glossario = {
   // La regola di un boss o del suo guardiano. u: chi ce l'ha, in vista: in "regola" c'è a che punto è (R.regolaAttiva). di: quali parti del testo valgono per lui
   // primo: quanto costa il primo errore, passo: quanto in più ogni altro
   valoriRegola(u) {
-    const { regola: r } = u, { regola: k, riduzioneConEvocati } = D.nemici[u.tipo], cento = x => Math.round((x || 0) * 100), { condanna } = D.generali.leggi, passo = r.premio.passo ?? 0;
+    const { regola: r } = u, { regola: k, riduzioneConEvocati } = D.nemici[u.tipo], cento = x => Math.round((x || 0) * 100), { condanna } = D.generali.leggi, passo = cento(k.premio?.parte) / (u.volte || 1);
     return { ...r, primo: cento(k.pena?.parte ?? k.errore?.da ?? k.linfa), primoTutti: cento(k.pena?.tutti), passo: cento(k.errore?.passo), adesso: cento(k.pena?.parte) * r.errori, premio: r.premio.parte, cura: r.premio.cura, passoPremio: passo, massimoPremio: r.premio.massimo,
              moltEsposto: D.generali.corazza.esposto, coperto: cento(riduzioneConEvocati), scorza: cento(k.scorza), passaPoco: cento(k.passa?.[0]), passaTanto: cento(k.passa?.at(-1)), toga: cento(k.toga), reato: cento(D.azioniNemici.sentenza.parteReato), condanna: cento(condanna.vita), energiaCondanna: condanna.energia, perDebito: cento(k.danno), ognuno: cento(k.interessi), calma: cento(k.calma), percentoVetro: cento(D.generali.corazza.subiti) };
   },
