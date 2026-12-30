@@ -6546,6 +6546,41 @@ function creaRegole(DATI) {
     if (riprende) for (const e of vivi(s.eroi)) cura(ev, e, Math.round(e.pvMax * riprende));
     if (parte) infliggi(s, n, Math.min(n.pv - lascia, Math.round(unaVita(n) * parte * volte)), ev, { vero: true, premio: true });
   }
+  // Per l'interfaccia: la regola che quel nemico ha in questo scontro e a che punto è, o null se qui non vale. Le parti sono già percentuali
+  // errori: quelli che pesano adesso, 0 se la regola è rispettata. tetto: con quanti smette di crescere. costa: quanto toglie il prossimo. premio: { parte, cura, esposto }, 0 quello che non c'è. Il resto cambia da regola a regola
+  const cento = x => Math.round(x * 1000) / 10;
+  function regolaAttiva(s, n) {
+    const k = regolaDel(n), punto = n.pv > 0 && k.id && PUNTO[k.id](s, n, k);
+    if (!punto) return null;
+    const { parte = 0, cura = 0, esposto = 0 } = k.premio || {};
+    return { id: k.id, ...contoErrori(n, k), premio: { parte: cento(parte / (n.volte || 1)), cura: cento(cura), esposto }, ...punto };
+  }
+  // Dove gli errori si contano sul nemico
+  function contoErrori(n, { pena, errore: e }, prossimo = (n.errori || 0) + 1) {
+    if (pena) return { tetto: pena.massimo, costa: cento(pena.parte * Math.min(pena.massimo, prossimo)), costaTutti: cento(pena.tutti * Math.min(pena.massimo, prossimo)) };
+    const tetto = e ? Math.ceil((e.tetto - e.da) / e.passo - EPS) + 1 : 0;
+    return e ? { errori: Math.min(tetto, n.errori || 0), tetto, costa: cento(costa(n)), costaMassima: cento(e.tetto) } : {};
+  }
+  const PUNTO = {
+    corte: (s, n) => ({ errori: errori(s, n), aiutanti: evocatiVivi(s), passa: cento(evocatiVivi(s) ? D.nemici[n.tipo].riduzioneConEvocati : 1) }),
+    calore: (s, n, k) => ({ errori: errori(s, n), calore: n.calore, da: k.da, massimo: G.caloreMassimo, passa: cento(n.esposto ? 1 : k.scorza || 1) }),
+    pubblico: (s, n, k) => (!conPubblico(s) ? null : { errori: errori(s, n), ...contoErrori(n, k, Math.max(1, -s.favore)), favore: s.favore, massimo: F.massimo, passa: cento(k.passa ? k.passa[s.favore + F.massimo] : 1) }),
+    vetro: (s, n) => ({ lastre: n.lastre, massimo: lastreMassime(n), pulito: !n.sporco }),
+    luce: (s, n) => ({ scudo: n.scudo, massimo: scudoMassimo(s, n) }),
+    posa: (s, n, k) => ({ posa: !!n.posa, risposto: !!n.risposto, pulito: !n.sporco, lieve: cento(k.lieve), trucca: k.trucca }),
+    leggi: (s, n) => s.leggi && { errori: Math.max(0, ...vivi(s.eroi).map(e => e.reati)), tetto: L.reati, costa: valoriLeggi(s).percento, puliti: s.leggi.serie, servono: serieAssolta(s), infranta: s.leggi.infranta, assolti: !!n.scoperto, colpo: cento(parteColpo(n) / (n.volte || 1)) },
+    presi: (s, n, k) => ({ errori: n.radici || 0, tetto: k.massimo, costa: cento(k.linfa * Math.min(k.massimo, (n.radici || 0) + 1)), costaMassima: cento(k.linfa * k.massimo), entro: k.entro, strappi: n.strappi || 0, volte: k.volte,
+      presi: vivi(s.nemici).filter(x => x.chi && x.da === n.id).map(x => ({ id: x.id, chi: x.chi, presto: x.turni <= k.entro })) }),
+    debiti: (s, n, k) => {
+      const m = pattiDi(s), q = pagati(s), forza = m && conDebiti(s, q);
+      return m?.id !== 'debiti' ? null : { errori: q, tetto: m.massimo, costa: cento(k.interessi * Math.min(m.massimo, q + 1)), costaMassima: cento(k.interessi * m.massimo), interessi: cento(k.interessi * q), danno: cento(forza - 1), calma: cento(k.calma) };
+    },
+    lati: (s, n, k) => {
+      if (!s.bivio || !n.lati) return null;
+      const { peso, serie = 0, pretese } = s.bivio, indietro = Math.max(...peso), volte = x => cento(k.premio.parte * x);
+      return { errori: indietro, tetto: k.pretende, costa: cento(piuLato(s, k.pretende) - 1), lato: indietro ? peso.indexOf(indietro) : null, comanda: comanda(n), grazia: !pretese, serie, premio: { parte: volte(Math.min(k.massimo, serie + 1) - 1), massimo: volte(k.massimo - 1), cura: 0, esposto: 0 } };
+    },
+  };
   // Il vetro o lo scudo caduti senza errori: il premio arriva a mossa finita
   function crollano(s, ev) {
     for (const n of vivi(s.nemici)) if (n.crolla) { n.crolla = false; premia(s, ev, n); }
@@ -9167,7 +9202,7 @@ function creaRegole(DATI) {
            fila, pianiDi, pianiRun, pianoAttuale, difesa, intervallo, suUno, radunati, passante, nellaGilda, prezzoGilda, iniziaSfida, mete, stagioneDi, scambiaMete, entraMeta, conMete, mancaGilda, tutti, tocca, monetaDi, desidera, bloccoDesiderio, desiderioAutomatico, chiPaga, resaDesiderio: resa, conDebiti, regioneAperta, regioniAperte, regioniProssime,
            nuovaRun, primoGiro, stradeAperte, scegliStrada, oroTrovato, categoriaDi, aiutati, siCombinano, combinati, riposa, potenziabili, intesaMassima, avanza: conScotta(avanza), conta, risolviParata: conScotta(risolviParata), caricaPropria, valoriEnergia, posizioneParata, esitoParata, parataAutomatica, valoriParata, parante, esegui: conScotta(esegui), lanciaUlti: conScotta(lanciaUlti), bloccoUlti, ultiDi, ultiScelta, ultiInsieme, ultiInDue, inDuePer, inDueAperta, costoPropria, energiaMassima, autoriDi, runInDue, ultiPer, ultiAperteDi, propriaDi, scegliPropria, ultiAperte, scegliUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, barraTurni, intenzione, blocco,
            gruppo,
-           restituisceOra: n => !!rendeOra(n), coperte, vitaNascosta, giraCarta, cartaAutomatica, ritornoPrevisto, bersagliValidi, colpisceTutti, dannoPrevisto, spostamentiPrevisti, rimbalzo, riverberoPrevisto, rovente, puntiMassimi, conPubblico, annoia, round, furia, roundTotali,
+           restituisceOra: n => !!rendeOra(n), regolaAttiva, parteColpo, coperte, vitaNascosta, giraCarta, cartaAutomatica, ritornoPrevisto, bersagliValidi, colpisceTutti, dannoPrevisto, spostamentiPrevisti, rimbalzo, riverberoPrevisto, rovente, puntiMassimi, conPubblico, annoia, round, furia, roundTotali,
            valoriSkill, valoriPassiva, valoriUlti, valoriBuff, fuocoDanno, valoriBraci, braciDopo, dannoBraci, dannoBruciando, unita, vivi };
 }
 const Regole = creaRegole(DATI);
