@@ -19,7 +19,7 @@ class Pannello extends Mattoni {
     this.pulsa = true;
     scena.time.addEvent({ delay: 380, loop: true, callback: () => { this.pulsa = !this.pulsa; if (this.partita?.stato && this.vivo()) this.disegna(); } });
   }
-  vivo() { return this.partita.bersagli().length || this.partita.mioTurno || this.listaUlti().some(({ id }) => !R.bloccoUlti(this.partita.stato, id)); }
+  vivo() { return !!this.guida.voce || this.partita.bersagli().length || this.partita.mioTurno || this.listaUlti().some(({ id }) => !R.bloccoUlti(this.partita.stato, id)); }
 
   zona(x, y, l, a, tocca, sopra) {
     const z = this.scena.add.zone(x, y, l, a).setOrigin(0).setScrollFactor(0).setDepth(PIANI.pannello + 5).setInteractive({ useHandCursor: true });
@@ -66,6 +66,9 @@ class Pannello extends Mattoni {
     this.velo = this.zona(0, 0, 10, 10, () => this.chiudiNota()).setDepth(PIANI.pannello + 20);   // con una spiegazione aperta, un tocco ovunque la chiude
     this.velo.input.enabled = false;
     this.legenda = new Legenda(this);
+    this.postiIntento = new Map();            // dove si leggono le intenzioni, in punti della stanza: li mette intenzioni.js, li usa la Guida
+    this.postiStati = new Map();             // lo stesso per le strisce di stati sotto ai nemici: le mette targhe.js
+    this.guida = new Guida(this);
     this.creaTasti();
     this.creaEtichette();
     this.disponi();
@@ -90,6 +93,7 @@ class Pannello extends Mattoni {
   nascondi(si) {
     for (const o of [this.fondo, this.pezzi, this.gettoni]) o.setVisible(!si);
     this.legenda.nascondi(si);
+    if (si) this.guida.pulisci();
     this.totale.togli();
     if (si) for (const { c, z } of this.targhe.values()) { c.setVisible(false); z.input.enabled = false; }
   }
@@ -154,8 +158,10 @@ class Pannello extends Mattoni {
     this.disegnaPunti();
     this.disegnaSkill();
     this.disegnaAnnulla();
+    this.guida.disegna();
     this.legenda.disegna();
     this.disegnaTarghe();
+    this.guida.cornici();
   }
   sfidato(id) { return [...this.partita.vista.values()].some(n => n.sfida && n.pv > 0 && n.mira === id); }
   // Una scritta con un bordo scuro attorno, per quando passa sopra a una barra
@@ -166,7 +172,7 @@ class Pannello extends Mattoni {
 
   // Numeri che saltano fuori a ogni colpo
   numero(a, testo, colore, grande, giu = 0) {
-    const scala = grande ? 3 : 2, x = Math.round(a.x), y = Math.round(a.y - a.a.piedi[1] - (a.eroe ? 14 : 48)) + giu;
+    const scala = grande ? 3 : 2, bordo = Math.ceil(this.larga(testo) * scala / 2) + 3, x = Math.round(Math.max(bordo, Math.min(this.scena.formato.largo - bordo, a.x))), y = Math.round(a.y - a.a.piedi[1] - (a.eroe ? 14 : 48)) + giu;
     const c = this.scena.add.container(x, y).setDepth(PIANI.scritte + 5);
     for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1]]) c.add(this.scritta(dx * scala, dy * scala, testo, 0x14111c, scala).setOrigin(0.5));
     c.add(this.scritta(0, 0, testo, colore, scala).setOrigin(0.5));

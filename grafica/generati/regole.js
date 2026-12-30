@@ -2144,6 +2144,209 @@ const DATI = {
     },
   },
 
+  /* Il piano terra della torre: scontri guidati che insegnano le meccaniche una alla volta. Non danno niente, nessuno può cadere e non si salvano.
+     dopo: la regione da finire perché la lezione si apra; senza, c'è da subito. Si aspetta anche che tutti quelli in squadra si siano uniti. completate: le regioni che nella lezione contano come finite, per ciò che si apre finendole. regione: la stanza, con il suo pubblico o le sue stagioni. squadra: chi c'è, sempre al livello 1. ulti: quella di John e Jane, proprie: quelle dei compagni.
+     nemici, vita, danno: come in un gruppo della torre. senzaScudi: chi di solito ha lo scudo di luce qui ne fa a meno. leggi, regola ('immuni' o 'link'), guscio: le regole di un piano che non dipendono dai nemici.
+     passi: che cosa succede, in ordine. I loro testi sono in TESTI.grafica.scuola.lezioni, nello stesso ordine. Ogni passo è di un tipo:
+       { leggi: true }                 si legge e si va avanti
+       { fai: [mosse o ulti], su }     si può usare solo quella, se chi è di turno la sa usare adesso; se no intanto fa quello che vuole. su: su chi, il posto di un nemico (da 0) o un personaggio
+       { finche: { tipo, ... }, solo } si gioca finché non capita quell'evento (o uno di un elenco) con quei campi; lato: 'eroi' o 'nemici'. solo: le mosse permesse nel frattempo
+       { libero: true }                si vince lo scontro. Prima di allora l'ultimo nemico non cade, a meno che il passo non dica cadono: true
+     volte: quante volte va fatto, per "fai" e "finche". mostra: che cosa si accende sullo schermo (scuola.js nella versione Phaser).
+     dai: come si comincia il passo. { punti, energia, intesa, favore, guida, risonanza, leggi: { ...campi }, eroi: { id: { pv: parte della vita, ...campi } }, nemici: [{ pv: parte della vita, ...campi }], tocca: chi fa il prossimo turno }.
+       In "tocca" i nemici sono 'n1', 'n2'... Un campo utile dei nemici è "mira": chi colpiranno. Si applica appena finisce il passo prima: serve a far capitare subito quello di cui si parla
+       "tocca" vale se in quel momento non è di turno nessuno, cioè subito dopo una mossa. Un passo che chiede la mossa di qualcuno dopo quella di un altro ne ha bisogno; se in mezzo c'è un passo da leggere va su quello. */
+  scuola: {
+    seme: 7,
+    lezioni: {
+      basi: { regione: 'cripta', squadra: ['lui', 'lei'], nemici: ['scheletro', 'scheletro'], vita: 1.6, danno: 0.8, passi: [
+        { leggi: true, mostra: 'intenzione:0' },
+        { leggi: true, mostra: 'turni' },
+        { leggi: true, mostra: 'punti' },
+        { fai: ['freccia'], su: 0, mostra: 'mossa:freccia' },
+        { fai: ['affondo'], su: 0, mostra: 'mossa:affondo' },
+        { leggi: true, mostra: 'punti' },
+        { leggi: true, mostra: 'nemico:1' },
+        { libero: true },
+      ] },
+      combo: { regione: 'cripta', squadra: ['lui', 'lei'], nemici: ['bruto', 'bruto'], vita: 2.6, danno: 0.5, passi: [
+        { fai: ['marchio'], su: 0, mostra: 'mossa:marchio', dai: { punti: 3, tocca: 'lei' } },
+        { fai: ['affondo'], su: 0, mostra: 'mossa:affondo', dai: { tocca: 'lui' } },
+        { leggi: true, mostra: 'intesa', dai: { tocca: 'lui' } },
+        { fai: ['spazzata'], mostra: 'mossa:spazzata' },
+        { leggi: true, mostra: ['stati:0', 'stati:1'], dai: { tocca: 'lui' } },
+        { fai: ['fendente'], su: 0, mostra: 'mossa:fendente' },
+        { fai: ['freccia'], su: 0, mostra: 'mossa:freccia', dai: { tocca: 'lei' } },
+        { leggi: true, mostra: ['intesa', 'stati:0', 'stati:1'] },
+        { libero: true },
+      ] },
+      ulti: { regione: 'cripta', squadra: ['lui', 'lei'], nemici: ['bruto', 'scheletro'], vita: 3.4, danno: 0.5, passi: [
+        { leggi: true, mostra: 'ulti:fuocoIncrociato', dai: { energia: 65, tocca: 'lei' } },
+        { fai: ['marchio'], su: 0, mostra: 'mossa:marchio' },
+        { fai: ['fendente'], su: 0, mostra: ['mossa:fendente', 'ulti:fuocoIncrociato'], dai: { tocca: 'lui' } },
+        { fai: ['fuocoIncrociato'], su: 0, mostra: 'ulti:fuocoIncrociato', dai: { tocca: 'lei' } },
+        { leggi: true, mostra: 'turni' },
+        { fai: ['frecciaGelida'], su: 1, mostra: ['mossa:frecciaGelida', 'turni'] },
+        { leggi: true, mostra: ['turni', 'stati:1'] },
+        { libero: true },
+      ] },
+      chierica: { dopo: 'cripta', regione: 'cripta', squadra: ['lui', 'lei', 'chierica'], nemici: ['scheletro', 'scheletro'], vita: 2.6, danno: 0.9, passi: [
+        { fai: ['cura'], su: 'lui', mostra: ['mossa:cura', 'scheda:lui'], dai: { punti: 4, eroi: { lui: { pv: 0.25 }, lei: { pv: 0.95 } }, tocca: 'chierica' } },
+        { fai: ['cura'], su: 'lei', mostra: ['mossa:cura', 'scheda:lei'], dai: { tocca: 'chierica' } },
+        { leggi: true, mostra: 'scheda:lei', dai: { tocca: 'chierica' } },
+        { fai: ['benedizione'], su: 'lui', mostra: 'mossa:benedizione' },
+        { fai: ['affondo'], su: 0, mostra: 'mossa:affondo', dai: { tocca: 'lui' } },
+        { fai: ['luce'], su: 0, mostra: ['mossa:luce', 'ulti:alba'], dai: { eroi: { chierica: { energia: 135 } }, tocca: 'chierica' } },
+        { fai: ['alba'], mostra: 'ulti:alba', dai: { tocca: 'lui' } },
+        { libero: true },
+      ] },
+      calore: { dopo: 'cripta', regione: 'fucina', squadra: ['lui', 'lei'], nemici: ['fornace'], vita: 4.5, danno: 1.5, passi: [
+        { leggi: true, mostra: 'stati:0', dai: { nemici: [{ calore: 3, turni: 1 }] } },
+        { finche: { tipo: 'azioneNemico' }, solo: ['fendente', 'freccia'], mostra: ['stati:0', 'intenzione:0'] },
+        { leggi: true, mostra: ['stati:0', 'intenzione:0'], dai: { tocca: 'lui' } },
+        { fai: ['affondo'], su: 0, mostra: 'mossa:affondo' },
+        { fai: ['frecciaGelida'], su: 0, mostra: ['mossa:frecciaGelida', 'intenzione:0'], dai: { tocca: 'lei' } },
+        { leggi: true, mostra: ['stati:0', 'intenzione:0'] },
+        { libero: true },
+      ] },
+      braci: { dopo: 'fucina', regione: 'cripta', squadra: ['lui', 'lei', 'fuochista'], nemici: ['scheletro', 'scheletro'], vita: 3, danno: 2, passi: [
+        { fai: ['spargiBraci'], mostra: 'mossa:spargiBraci', dai: { tocca: 'fuochista' } },
+        { finche: { tipo: 'danno', lato: 'nemici', fuoco: true }, mostra: ['stati:0', 'stati:1'] },
+        { fai: ['spargiBraci'], mostra: 'mossa:spargiBraci', dai: { punti: 4, tocca: 'fuochista' } },
+        { leggi: true, mostra: ['intenzione:0', 'intenzione:1'], dai: { tocca: 'fuochista' } },
+        { fai: ['fiammata'], su: 0, mostra: ['mossa:fiammata', 'stati:0'] },
+        { leggi: true, mostra: 'stati:0' },
+        { libero: true },
+      ] },
+      pietra: { dopo: 'fucina', regione: 'cripta', squadra: ['lui', 'lei', 'pietra'], nemici: ['scheletro', 'arciere'], vita: 3, danno: 1.6, passi: [
+        { fai: ['granito'], mostra: 'mossa:granito', dai: { tocca: 'pietra' } },
+        { leggi: true, mostra: ['intenzione:0', 'intenzione:1'], dai: { tocca: 'pietra' } },
+        { fai: ['provocazione'], mostra: 'mossa:provocazione' },
+        { leggi: true, mostra: ['intenzione:0', 'intenzione:1'] },
+        { finche: { tipo: 'danno', lato: 'nemici', riflesso: true }, volte: 2, solo: ['fendente', 'freccia'], mostra: 'eroe:pietra' },
+        { leggi: true, mostra: 'ulti:frana', dai: { eroi: { pietra: { energia: 120 } } } },
+        { fai: ['frana'], mostra: 'ulti:frana' },
+        { libero: true },
+      ] },
+      pubblico: { dopo: 'fucina', regione: 'arena', squadra: ['lui', 'lei'], nemici: ['gladiatore', 'gladiatore'], vita: 0.7, danno: 0.3, passi: [
+        { leggi: true, mostra: 'favore' },
+        { fai: ['marchio'], su: 0, mostra: 'mossa:marchio', dai: { punti: 3, tocca: 'lei' } },
+        { fai: ['affondo'], su: 0, mostra: ['mossa:affondo', 'favore'], dai: { tocca: 'lui' } },
+        { leggi: true, mostra: 'favore', dai: { tocca: 'lui' } },
+        { fai: ['affondo'], su: 1, mostra: ['mossa:affondo', 'favore'] },
+        { leggi: true, mostra: 'favore', dai: { tocca: 'lei' } },
+        { fai: ['freccia'], su: 0, mostra: ['mossa:freccia', 'nemico:0'], dai: { favore: 2, nemici: [{ pv: 5 }] } },
+        { leggi: true, mostra: ['favore', 'punti'] },
+        { libero: true },
+      ] },
+      fuoriTurno: { dopo: 'arena', regione: 'cripta', squadra: ['lui', 'lei', 'pietra', 'gladiatrice'], nemici: ['scheletro', 'scheletro'], vita: 3.4, danno: 1.5, passi: [
+        { fai: ['provocazione'], mostra: 'mossa:provocazione', dai: { tocca: 'pietra' } },
+        { finche: { tipo: 'risposta', risposta: 'fuoriTurno' }, mostra: 'eroe:gladiatrice' },
+        { leggi: true, mostra: 'eroe:gladiatrice', dai: { punti: 5, tocca: 'gladiatrice' } },
+        { fai: ['agguato'], mostra: 'mossa:agguato' },
+        { fai: ['provocazione'], mostra: 'mossa:provocazione', dai: { tocca: 'pietra' } },
+        { finche: { tipo: 'risposta', risposta: 'fuoriTurno' }, volte: 2, mostra: 'eroe:gladiatrice' },
+        { libero: true },
+      ] },
+      inDue: { dopo: 'arena', completate: ['arena'], regione: 'cripta', squadra: ['lui', 'lei', 'chierica', 'fuochista'], nemici: ['scheletro', 'scheletro', 'scheletro'], vita: 3, danno: 0.8, passi: [
+        { leggi: true, mostra: ['ulti:divampa', 'ulti:alba'], dai: { eroi: { chierica: { energia: 130 }, fuochista: { energia: 110 }, lui: { pv: 0.4 }, lei: { pv: 0.6 } }, tocca: 'chierica' } },
+        { fai: ['cura'], su: 'lui', mostra: ['mossa:cura', 'ulti:alba'] },
+        { fai: ['fuocoSacro'], mostra: 'ulti:fuocoSacro', dai: { tocca: 'lui' } },
+        { leggi: true, mostra: ['ulti:divampa', 'ulti:alba'] },
+        { libero: true },
+      ] },
+      vetro: { dopo: 'arena', regione: 'castello', squadra: ['lui', 'lei', 'gladiatrice'], nemici: ['paggio', 'paggio'], vita: 0.35, danno: 0.3, passi: [
+        { leggi: true, mostra: 'stati:0', dai: { tocca: 'lui' } },
+        { fai: ['affondo'], su: 0, mostra: 'mossa:affondo' },
+        { leggi: true, mostra: 'scheda:lui', dai: { tocca: 'gladiatrice' } },
+        { fai: ['agguato'], mostra: 'mossa:agguato', dai: { punti: 2 } },
+        { finche: { tipo: 'vetroRotto' }, dai: { nemici: [{ mira: 'lui' }], tocca: 'n1' } },
+        { fai: ['affondo'], su: 0, mostra: ['mossa:affondo', 'stati:0'], dai: { punti: 2, tocca: 'lui' } },
+        { libero: true },
+      ] },
+      scudi: { dopo: 'castello', regione: 'osservatorio', squadra: ['lui', 'lei'], nemici: ['apprendista', 'apprendista'], vita: 0.086, danno: 0.1, passi: [
+        { leggi: true, mostra: 'stati:0', dai: { nemici: [null, { pv: 0.5 }], tocca: 'lui' } },
+        { fai: ['affondo'], su: 0, mostra: 'mossa:affondo' },
+        { leggi: true, mostra: ['scheda:lui', 'scheda:lei'], dai: { tocca: 'lei' } },
+        { fai: ['marchio'], su: 0, mostra: 'mossa:marchio', dai: { punti: 3 } },
+        { fai: ['affondo'], su: 0, mostra: 'mossa:affondo', dai: { tocca: 'lui' } },
+        { leggi: true, mostra: 'stati:0' },
+        { libero: true },
+      ] },
+      parata: { dopo: 'osservatorio', regione: 'teatro', squadra: ['lui', 'lei', 'assassino'], nemici: ['comparsa'], vita: 0.017, danno: 0.03, passi: [
+        { leggi: true, mostra: 'intenzione:0', dai: { nemici: [{ mira: 'lui' }], tocca: 'assassino' } },
+        { fai: ['parata'], su: 'lui', mostra: ['mossa:parata', 'eroe:lui'] },
+        { leggi: true, dai: { tocca: 'n1' } },
+        { finche: [{ tipo: 'esitoParata', esito: 'perfetta' }, { tipo: 'esitoParata', esito: 'blocco' }], solo: ['parata'], mostra: 'intenzione:0' },
+        { leggi: true, mostra: 'scheda:assassino', dai: { punti: 2, tocca: 'assassino' } },
+        { fai: ['colpoDiGrazia'], su: 0, mostra: 'mossa:colpoDiGrazia' },
+        { libero: true, mostra: 'intenzione:0' },
+      ] },
+      teatro: { dopo: 'osservatorio', regione: 'teatro', squadra: ['lui', 'lei', 'chierica'], nemici: ['schermidore', 'truccatrice'], vita: 0.009, danno: 0.02, passi: [
+        { leggi: true, mostra: 'stati:0', dai: { nemici: [{ posa: 1, turni: 1 }, { pv: 0.5 }], tocca: 'lei' } },
+        { fai: ['freccia'], su: 0, mostra: 'mossa:freccia' },
+        { finche: { tipo: 'esitoContro' } },
+        { leggi: true, mostra: 'stati:0', dai: { nemici: [{ posa: 1, pv: 0.25 }], tocca: 'lui' } },
+        { fai: ['affondo'], su: 0, mostra: 'mossa:affondo', dai: { punti: 2 } },
+        { finche: { tipo: 'azioneNemico', azione: 'cipria' }, dai: { nemici: [null, { mira: 'lui', turni: 0 }], tocca: 'n2' } },
+        { leggi: true, mostra: 'eroe:lui', dai: { punti: 2, tocca: 'chierica' } },
+        { fai: ['cura'], su: 'lui', mostra: 'mossa:cura' },
+        { libero: true },
+      ] },
+      leggi: { dopo: 'teatro', regione: 'tribunale', squadra: ['lui', 'lei'], nemici: ['giurato', 'giurato'], vita: 0.003, danno: 0.01, leggi: ['austerita', 'ozio'], passi: [
+        { leggi: true, mostra: 'leggi', dai: { leggi: { attive: ['austerita'], prossime: ['ozio'] }, tocca: 'lui' } },
+        { fai: ['fendente'], su: 0, mostra: 'mossa:fendente' },
+        { fai: ['marchio'], su: 0, mostra: ['mossa:marchio', 'messaggio'], dai: { tocca: 'lei' } },
+        { leggi: true, mostra: 'scheda:lei' },
+        { finche: { tipo: 'assoluzione' }, solo: ['fendente', 'freccia'], mostra: 'leggi', dai: { leggi: { attive: ['austerita'], prossime: ['ozio'], infranta: false, serie: 2 } } },
+        { fai: ['affondo', 'frecciaGelida'], mostra: ['mossa:affondo', 'mossa:frecciaGelida', 'leggi'], dai: { punti: 3 } },
+        { libero: true, mostra: 'leggi' },
+      ] },
+      promessa: { dopo: 'teatro', regione: 'teatro', squadra: ['lui', 'lei'], ulti: 'promessa', nemici: ['comparsa', 'comparsa'], vita: 0.04, danno: 0.03, passi: [
+        { leggi: true, mostra: 'ulti:promessa', dai: { guida: 'lui', energia: 150, nemici: [null, { pv: 0.2 }], tocca: 'lui' } },
+        { fai: ['promessa'], mostra: 'ulti:promessa' },
+        { leggi: true, mostra: 'mosse' },
+        { fai: ['marchio'], su: 0, mostra: ['mossa:marchio', 'intesa'], dai: { intesa: 5, punti: 3 } },
+        { fai: ['mantenuta'], su: 0, mostra: 'ulti:mantenuta', dai: { tocca: 'lui' } },
+        { leggi: true, mostra: 'intesa' },
+        { libero: true },
+      ] },
+      elementi: { dopo: 'tribunale', regione: 'tribunale', squadra: ['vera', 'marina', 'selva'], nemici: ['giurato', 'giurato'], vita: 0.0035, danno: 0.01, passi: [
+        { fai: ['dardo'], su: 0, mostra: 'mossa:dardo', dai: { nemici: [null, { pv: 0.6 }], tocca: 'vera' } },
+        { leggi: true, mostra: 'stati:0', dai: { tocca: 'marina' } },
+        { fai: ['onda'], su: 0, mostra: ['mossa:onda', 'stati:0'] },
+        { leggi: true },
+        { finche: { tipo: 'reazione', risonanza: 2 } },
+        { finche: { tipo: 'reazione', doppia: true }, dai: { risonanza: 4 } },
+        { libero: true },
+      ] },
+      gusci: { dopo: 'tribunale', regione: 'giardino', squadra: ['vera', 'marina', 'selva'], nemici: ['vespa', 'vespa'], vita: 0.0015, danno: 0.008, senzaScudi: true, regola: 'immuni', guscio: true, passi: [
+        { leggi: true, mostra: 'stati:0', dai: { nemici: [{ immune: 'natura' }, { immune: 'fulmine', pv: 0.5 }], tocca: 'marina' } },
+        { fai: ['onda'], su: 0, mostra: 'mossa:onda' },
+        { leggi: true, mostra: 'stati:0', dai: { tocca: 'vera' } },
+        { fai: ['dardo'], su: 0, mostra: ['mossa:dardo', 'stati:0'] },
+        { leggi: true, mostra: 'nemico:0' },
+        { libero: true },
+      ] },
+      link: { dopo: 'tribunale', regione: 'giardino', squadra: ['lui', 'lei', 'chierica'], nemici: ['lupo', 'lupo'], vita: 0.00035, danno: 0.006, senzaScudi: true, regola: 'link', passi: [
+        { leggi: true, mostra: ['nemico:0', 'nemico:1'], dai: { nemici: [null, { pv: 0.6 }], tocca: 'lui' } },
+        { fai: ['affondo'], su: 0, mostra: 'mossa:affondo' },
+        { leggi: true, mostra: 'stati:1' },
+        { leggi: true, mostra: 'scheda:lui', dai: { punti: 2, tocca: 'chierica' } },
+        { fai: ['cura'], su: 'lui', mostra: 'mossa:cura' },
+        { libero: true },
+      ] },
+      perforanti: { dopo: 'giardino', regione: 'pozzo', squadra: ['pietra', 'lui', 'lei', 'assassino'], nemici: ['rospo'], vita: 0.00042, danno: 0.008, senzaScudi: true, passi: [
+        { leggi: true, mostra: 'intenzione:0', dai: { eroi: { lui: { pv: 0.7 } }, tocca: 'assassino' } },
+        { leggi: true, mostra: 'eroe:pietra' },
+        { fai: ['parata'], su: 'lui', mostra: ['mossa:parata', 'eroe:lui'] },
+        { finche: [{ tipo: 'esitoParata', esito: 'perfetta' }, { tipo: 'esitoParata', esito: 'blocco' }], solo: ['parata'], dai: { tocca: 'n1' } },
+        { leggi: true, mostra: 'eroe:pietra', dai: { tocca: 'pietra' } },
+        { libero: true, mostra: 'intenzione:0' },
+      ] },
+    },
+  },
+
   // Da alzare quando cambia la forma del salvataggio, aggiungendo il passaggio in "conversioni" (nelle REGOLE)
   versioneSalvataggio: 49,
 
@@ -2199,7 +2402,7 @@ const TESTI = {
       costruisci: 'Build for {costo} gold', manca: 'You need {manca} more gold.', costruita: 'The guild is open!',
       assumi: 'Hire for {prezzo} gold', assunto: 'Hired', arrivo: 'Joins at level {livello}, with level 1 skills and starting gear: everything else you buy and level up.', elemento: 'Element: {elemento}',
       prova: 'Try one fight', provaTesto: 'One fight at level 1 with {chi}, {primo} and {secondo}. You win nothing and lose nothing.', vinta: 'Fight won', persa: 'Fight lost', torna: 'Back to the guild',
-      dove: 'The guild team plays in the zones you have finished, in the Undercroft and in the graveyard, even before there are six of them.',
+      dove: 'The guild team plays in the zones you have finished, in the Undercroft and in the graveyard, even before there are six of them. The Winter Garden and the Well need all six, alongside the story team.',
       scegli: 'Choose the team', chi: 'Who from the guild comes along? At least one.', almenoUno: 'Somebody has to come.', allaTorre: 'To the tower', alCimitero: 'To the graveyard', squadra: 'Guild team', storia: 'Story team',
       sospesa: 'Finish or abandon the run in progress first.', reazioni: 'Reactions', 
     },
@@ -2232,7 +2435,7 @@ const TESTI = {
         spruzzi: { nome: 'Sea Spray', testo: 'Whoever hits her gets a Water trace, unless they already have a trace.' },
         radici:  { nome: 'Deep Roots', testo: 'Bloom heals {percento}% more, whoever triggers it.' },
         tuono:   { nome: 'Thunderclap', testo: 'After an ally\'s reaction, he strikes right away: {danno} damage. Up to {colpi} times, recharges on his turn.' },
-        sporeVive: { nome: 'Living Spores', testo: 'Each spore deals {danno} damage at the start of the enemy\'s turn, then one falls off. Up to {massimo}. They leave a Nature trace.' },
+        sporeVive: { nome: 'Living Spores', testo: 'Each spore deals {danno} damage at the start of the enemy\'s turn, then one falls off. Up to {massimo}. When they deal damage, they leave a Nature trace on enemies without one.' },
         supercritico: { nome: 'Super Crit', testo: 'Every 1% of crit chance above 100% becomes +{eccesso}% crit damage.' },
       },
       ulti: {
@@ -2291,14 +2494,14 @@ const TESTI = {
         caricaTrascina: { nome: 'After Me!', testo: 'After Cavalry Charge the others start from +40% damage instead of +30%.' },
       },
       traccia: { nome: 'Trace', testo: 'A hit leaves its element on the enemy. A hit of another element uses it up and triggers a reaction.' },
-      risonanza: { nome: 'Resonance', testo: '+1 for each reaction different from the one before. Repeating one resets it. At {massimo}, the next reaction is worth x{molt}.' },
+      risonanza: { nome: 'Resonance', testo: '+1 for each reaction different from the one before. Repeating one resets it. At {massimo}, the next reaction is worth x{molt}, then it starts again from zero.' },
       reazioni: {
-        vapore:      { nome: 'Steam Burst', testo: '{percento}% of attack as damage to one enemy.' },
+        vapore:      { nome: 'Steam Burst', testo: '{percento}% of attack as damage to every enemy hit that had the trace.' },
         detonazione: { nome: 'Detonation', testo: '{percento}% of attack as damage to all enemies.' },
-        rogo:        { nome: 'Blaze', testo: '{percento}% of attack as damage at the start of the enemy\'s next {turni} turns.' },
+        rogo:        { nome: 'Blaze', testo: '{percento}% of attack as damage at the start of their next {turni} turns, for every enemy hit that had the trace.' },
         conduzione:  { nome: 'Conduction', testo: '{percento}% of attack as damage to the enemy hit and to every enemy with a trace.' },
         fioritura:   { nome: 'Bloom', testo: 'Heals everyone for {percento}% of their health.' },
-        corrosione:  { nome: 'Corrosion', testo: 'Takes {percento}% off the enemy\'s defense for {turni} turns, even below zero.' },
+        corrosione:  { nome: 'Corrosion', testo: 'Takes {percento}% defense off every enemy hit that had the trace, for {turni} turns, even below zero.' },
       },
       buff: {
         catalizzatore: { nome: 'Catalyst', testo: 'Reactions deal +{percentoBonus}% damage.' },
@@ -2382,10 +2585,10 @@ const TESTI = {
             bottaERisposta: { nome: 'Tit for Tat', testo: '{colpi} hits, one enemy after the other, healthiest first: {danno} damage each. On a lone enemy they all land. Uses all Sync.' },
             tuttoONiente: { nome: 'All In', testo: '{danno} damage to one enemy, no mark needed. Spends every skill point: {ognuno} damage each. Uses all Sync.' },
             promessa: { nome: 'Childhood Promise', breve: 'Promise', testo: 'For {turni} turns the other sits out, untouchable. {compagno} gains {percento}% of their stats, all their skills and draws {colpi} hits. Next turn: Promise Kept.' },
-            mantenuta: { nome: 'Promise Kept', breve: 'Kept', testo: '{danno} damage to one enemy, {pieno} if it is marked and Sync is full. +{percentoCerto}% critical hit chance.' },
+            mantenuta: { nome: 'Promise Kept', breve: 'Kept', testo: '{danno} damage to one enemy, {pieno} if it is marked and Sync is full. +{percentoCerto}% critical hit chance. Uses all Sync.' },
             vespro: { nome: 'Vespers', testo: 'Gives everyone a shield worth {percentoScudo}% of their health.' },
             litania: { nome: 'Litany', testo: 'Blesses the whole party: +{percentoBenedice}% on the next attack skill. Gives {punti} skill points.' },
-            pelleDiPietra: { nome: 'Stone Skin', testo: 'Everyone gets Granite: the next hit on each deals {percentoPara}% less, and the rest goes back to whoever struck.' },
+            pelleDiPietra: { nome: 'Stone Skin', testo: 'Everyone gets Granite: the next hit on each deals {percentoPara}% less, and that part goes back to whoever struck.' },
             scossa: { nome: 'Aftershock', testo: '{danno} damage to all enemies, and each loses {percentoStordisce}% of a turn.' },
             polliceVerso: { nome: 'Thumbs Down', testo: '{danno} damage to one enemy. Under {percentoSotto}% health, {volte} times that.' },
             nessunoPassa: { nome: 'Hold the Line', testo: 'She answers the next {colpi} enemy attacks, whoever they hit: {percentoSmorza}% less damage and {danno} back.' },
@@ -2393,7 +2596,7 @@ const TESTI = {
             terraBruciata: { nome: 'Scorched Earth', testo: 'All enemies get {massimoBraci} embers, and for {turni} of his turns embers don\'t go out.' },
             lamaNelBuio: { nome: 'Blade in the Dark', breve: 'Dark Blade', testo: '{danno} damage to one enemy, with +{percentoCerto}% critical hit chance.' },
             manoLesta: { nome: 'Quick Hands', testo: 'Edge goes up to {filo} and he acts right away.' },
-            santuario: { nome: 'Sanctuary', testo: 'Heals all for {percento}%, revives at {percentoRialza}%, once each per fight. Granite to all: next hit −{percentoPara}%, the rest goes back.' },
+            santuario: { nome: 'Sanctuary', testo: 'Heals all for {percento}%, revives at {percentoRialza}%, once each per fight. Granite to all: next hit −{percentoPara}%, and that part goes back.' },
             fuocoSacro: { nome: 'Sacred Fire', testo: '{danno} damage and {braci} embers to all enemies. Everyone recovers {percentoRisana}% health.' },
             testuggine: { nome: 'Testudo', testo: '{danno} damage to all, and staggers. {pietra} draws single hits until his turn; {gladiatrice} answers {colpi} attacks: −{percentoSmorza}%, {risposta} back.' },
             fumoECenere: { nome: 'Smoke and Ash', testo: 'All enemies get {braci} embers and lose {percentoStordisce}% of a turn. {assassino}\'s Edge goes up to {filo}, skill points +{punti}.' },
@@ -2604,7 +2807,7 @@ const TESTI = {
       granFinale:     { nome: 'Grand Finale', testo: '{lui} and {lei}\'s ultimate deals +{percentoBonus}% damage per level of favor, then favor goes back to 0.' },
       cattedrale:     { nome: 'Cathedral', testo: '{lui} and {lei}\'s ultimate breaks all the glass on whoever it hits, before the blow.' },
       allineamento: { nome: 'Alignment', testo: '{lui} and {lei}\'s first ultimate of every fight deals x{molt} damage.' },
-      chiamata: { nome: 'Curtain Call', testo: 'After a perfect defense against a counterattack, whoever was hit acts next.' },
+      chiamata: { nome: 'Curtain Call', testo: 'After stopping a counterattack on the green, whoever was hit acts next.' },
       amnistia: { nome: 'Amnesty', testo: 'When you are acquitted, the bonus lasts for {colpi} attacks each.' },
     },
     desideri: { punti: 'Points', cura: 'Healing', energia: 'Energy', gia: 'One wish a round.', inutile: 'It would change nothing.', debito: 'Too many debts.' },
@@ -2633,7 +2836,7 @@ const TESTI = {
     slot: { arma: 'Weapon', armatura: 'Armor' },
     effettiCritici: {
       ferita: { nome: 'Wound', testo: 'Critical hits make the enemy bleed: another {percentoParte}% of the damage at the start of its turn.' },
-      eco: { nome: 'Echo', testo: 'Critical hits also deal {percentoParte}% of their damage to the weakest of the other enemies.' },
+      eco: { nome: 'Echo', testo: 'Critical hits also deal {percentoParte}% of their damage to the weakest of the other enemies without a shield.' },
       struccante: { nome: 'Cleansing', testo: 'Critical hits wash off greasepaint, layers: {strati}, from whoever has the most, and heal them for {percentoCura}% of their health.' },
     },
     rami: { lui: '{lui}', lei: '{lei}', chierica: '{chierica}', pietra: '{pietra}', gladiatrice: '{gladiatrice}', fuochista: '{fuochista}', assassino: '{assassino}', prefica: '{prefica}', coppia: 'Combined' },
@@ -2937,7 +3140,7 @@ const TESTI = {
     },
     cimitero: {
       nome: 'The Graveyard', breve: 'Graveyard', forza: 'Strength', testo: 'One grave for every guardian and boss. Beat them in the tower and theirs opens: their shade is waiting inside.',
-      ombra: 'Shade: {capo}', regola: 'Same moves as in the tower, but its strength is measured on your party: gear, levels and skill tree included. Guardians are weaker.', senzaBuff: 'No buffs and no gold. If you fall, you lose nothing.',
+      ombra: 'Shade: {capo}', regola: 'Same moves as in the tower, but its strength is measured on your party: gear, levels, skill tree and traits included. Guardians are weaker.', senzaBuff: 'No buffs and no gold. If you fall, you lose nothing.',
       premioPrima: 'First win: {essenza} essence. After that, {poi} each time.', premio: 'Each win: {essenza} essence.', vinte: 'Times you beat this shade: {volte}.', sfida: 'Fight the shade',
       chiusa: 'Closed grave', chiusaTesto: 'Nobody in here yet. It opens when you beat its guest in the tower.', aperte: 'Open graves: {aperte} of {totale}.',
       uscita: 'The shade goes back to sleep', uscitaTesto: 'You bring back {essenza} essence.', sconfitta: 'The shade was stronger', sconfittaTesto: 'You lose nothing. It will be here whenever you want to try again.', ritorna: 'Back to the graveyard', inPalio: '{essenza} essence',
@@ -2946,7 +3149,7 @@ const TESTI = {
     // La Stampede: tutti i boss escono dalle tombe
     stampede: {
       nome: 'The Stampede', breve: 'Stampede', testo: 'Every guardian and boss you have buried, up to the Winter Garden, is climbing out of its grave. All together.',
-      regola: '{ondate} waves. In each one both teams fight once, against a boss and a guardian picked at random and as strong as you are. Bosses still call their helpers.', buff: 'Before every fight the guild offers {numero} buffs. Pick one: it only lasts for that fight.',
+      regola: '{ondate} waves. In each one both teams fight once, against a boss and a guardian picked at random and as strong as you are. In one of the fights there are two guardians. Bosses still call their helpers.', buff: 'Before every fight the guild offers {numero} buffs. Pick one: it only lasts for that fight.',
       rischio: 'If even one team falls, or you walk away, the Winter Garden has to be cleared again from floor {piano}.', premioPrima: 'First win: {essenza} essence. After that, {poi} each time.', premio: 'Each win: {essenza} essence.', apre: 'If you win, the way to {regione} opens.', vinte: 'Times you stopped it: {volte}.',
       come: 'How it works', premi: 'Reward and risk', forma: 'Two teams of {numero}, whoever you like.', squadra: 'Team {numero}', fuori: 'Stay behind', divisi: '{lui} and {lei} are apart: no shared ultimate and no Sync.', sfida: 'Into the pit',
       persa: 'They got past you, and the graves closed again. Clear the Winter Garden from floor {piano}, and they will be back.', mancano: 'Two teams of {numero} are needed. Fighters missing: {mancano}.',
@@ -2966,7 +3169,7 @@ const TESTI = {
     },
     materiali: {
       medaglie: 'Medals', pergamene: 'Scrolls', quanti: { medaglie: '{numero} medals', pergamene: '{numero} scrolls' }, tutti: '{medaglie} medals and {pergamene} scrolls',
-      titolo: 'Levels', testo: 'Characters level up by defeating enemies in the tower, up to the highest level of each region, or with medals. Scrolls raise one skill. The tower gives medals and scrolls only the first time you clear a floor, the Undercroft every time.',
+      titolo: 'Levels', testo: 'Characters level up by defeating enemies in the tower, up to the highest level of each region, or with medals. Scrolls raise one skill. The tower gives medals and scrolls only the first time you clear a floor, the Undercroft every time. Only who is in the party gains experience. A skill can go up once every {ogni} character levels.',
       primaVolta: 'First time on this floor: +{medaglie} medals, +{pergamene} scrolls.', trovati: 'Medals and scrolls, first time',
       esperienza: 'Experience {adesso}/{soglia}', saliti: 'Level up! {elenco}', salito: '{chi} {livello}', capZona: 'Highest level here: {livello}',
       livello: 'Level {livello}', alza: 'Level up: {costo}', manca: '{costo}, you have {numero}', massimo: 'Highest level',
@@ -2974,7 +3177,7 @@ const TESTI = {
     },
     ondate: {
       nome: 'The Undercroft', breve: 'Undercroft', testo: 'Wave after wave under the tower, with no buffs. The first is like floor 1, then the enemies get stronger every time.', da: '{regione}: the enemies come from the last area you explored.',
-      regola: 'Triple or nothing: win a wave and choose, leave with the loot or risk it on the next wave. Each win multiplies it by {ondate}, or by {miniboss} if there was a miniboss. If you fall, you lose all of it.', senzaEssenza: 'No essence down here.', premi: 'Loot, wave by wave', scegliCompagni: 'Who comes with you? {posti} at most: choose who stays in the village, then who takes their place.', scegliUlti: '{lui} and {lei}\'s ultimate. You bring only one.',
+      regola: 'Win a wave and choose: leave with the loot, or risk it on the next wave. Each win multiplies it by {ondate}, or by {miniboss} if there was a miniboss. If you fall, you lose all of it.', senzaEssenza: 'No essence down here.', premi: 'Loot, wave by wave', scegliCompagni: 'Who comes with you? {posti} at most: choose who stays in the village, then who takes their place.', scegliUlti: '{lui} and {lei}\'s ultimate. You bring only one.',
       oro: '{oro} gold', oroMateriali: '{oro} gold, {medaglie} medals and {pergamene} scrolls', entra: 'Go down, wave 1', ondata: 'Wave {ondata}', superata: 'Wave {ondata} cleared! {rilancio}?', adesso: 'Your loot: {bottino}.',
       esci: 'Leave', esciTesto: 'You take home {bottino}.', rilancia2: 'Double or nothing', rilancia3: 'Triple or nothing', rilanciaTesto: 'Win wave {ondata} and the loot becomes {bottino}.', rischio: 'If you fall, you lose everything.', piuForti: 'Compared to this wave, enemies get +{vita}% health and +{danno}% attack.', miniboss: 'Among them there is a miniboss: {capo}.', minibossRegola: 'Every {ogni} waves there is a miniboss among the enemies: the guardians of the tower, in order. If you haven\'t beaten the next one in the tower yet, the Undercroft ends there and you keep the loot.', finita: 'Wave {ondata} cleared: nowhere left to go!', fine: 'The next miniboss is a guardian you haven\'t beaten in the tower yet. Come back once you have.',
       inPalio: 'At stake: {bottino}.', nienteInPalio: 'No loot yet: win the first wave.', bottino: 'Loot', uscita: 'You leave with the loot', sconfitta: 'You fell on wave {ondata}', perso: 'You lost the loot: {bottino}.',
@@ -2990,7 +3193,7 @@ const TESTI = {
       daDove: 'Where do you start?', postoLibero: 'There is still room for one more.', daGuardiano: '{regione}, floor {piano}', daGuardianoTesto: 'With the buffs you saved: {elenco}.', daGuardianoOfferta: 'You still have to choose your rare buff.', daGuardianoUlti: '{lui} and {lei}\'s ultimate: {ulti}.', scegliUlti: '{lui} and {lei}\'s ultimate, from floor 1. You bring only one.', scegliCompagni: 'Who comes with you, from floor 1? {posti} at most: choose who stays in the village, then who takes their place.', daGuardianoCompagni: 'With you: {elenco}.', daUno: '{regione}, floor 1', daUnoTesto: 'Start with no buffs.', nuovaRegione: 'A new area is open: {regione}.', gearNuovo: 'The shop now sells much stronger weapons and armor.',
       fabbro: 'Blacksmith', fabbroTesto: 'Spend gold to make critical hits the norm.', tempra: 'Temper', critico: '{percento}% critical hit chance, x{molt} damage',
       fabbroNota: 'Temper stays with the character, whatever weapon they hold. When {lui} and {lei} strike together with their ultimate, it uses their average.', fabbroAperto: 'The blacksmith is back: temper the party to land more critical hits.',
-      sovratempra: 'Overtemper', sovratempraTesto: 'Every 1% of critical chance over 100% becomes +{percento}% critical damage. Buffs and bonuses you get in the tower count too.', sovratempraPrima: 'Max out Temper first',
+      sovratempra: 'Overtemper', sovratempraTesto: 'Every 1% of critical chance over 100% becomes +{percento}% critical damage. Buffs and bonuses you get in the tower count too. Temper alone stops at {massimo}%: under 100% this does nothing.', sovratempraPrima: 'Max out Temper first',
       votiva: 'Votive Temper', votivaTesto: '{chierica} charges her ultimate faster when the team is hurt: +{percento}% energy for every 1% of health the whole team is missing right now. Fallen allies count in full.',
       inRosso: 'In the Red', inRossoTesto: 'For The Bill, health the team loses counts x{conta}. And when {assassino} uses it, for that hit every enemy\'s defense counts as −{percento}%, whatever it was: they all take {percento}% more damage.',
       perdiBuff: 'Start from floor {piano}?', perdiBuffTesto: 'You lose these saved buffs for good: {elenco}. Gold, essence, gear and skills stay.', perdiBuffSi: 'Start from floor {piano}',
@@ -3005,8 +3208,8 @@ const TESTI = {
       rimborsa: 'Refund everything (+{essenza} essence)', rimborsaMedio: 'Refund all (+{essenza})', rimborsaCorto: 'Refund all',
       rimborsaRamo: 'Refund {chi} (+{essenza} essence)', rimborsaRamoMedio: 'Refund {chi} (+{essenza})', rimborsaRamoCorto: 'Refund {chi}', rimborsaRamoSolo: 'Refund', maxa: 'Max {chi} (−{essenza} essence)', maxaMedio: 'Max {chi} (−{essenza})', maxaCorto: 'Max {chi}', maxaSolo: 'Max',
       rimborsaTesto: 'Refunds are full and free, whenever you want.',
-      adatta: 'Already finished: enemies here now match the gear and characters you bring.', adattaBreve: 'Enemies match your team.', adattaPrima: 'From now on, enemies here will match the gear and characters you bring.',
-      clausoleTitolo: 'Clauses', clausoleTesto: 'Harder runs, more gold. They count only in the tower, in regions you have already finished.', clausoleOro: '+{oro}% gold', clausoleAperte: 'Clauses are open: before a run you can accept harder terms for more gold.', clausoleAccettate: 'Clauses: {elenco} (+{oro}% gold).', clausoleNessuna: 'No clauses accepted.', clausolaAccetta: 'Accept', clausolaTogli: 'Remove',
+      adatta: 'Already finished: enemies here now match your team: gear, levels, skill tree and traits.', adattaBreve: 'Enemies match your team.', adattaPrima: 'From now on, enemies here will match your team: gear, levels, skill tree and traits.',
+      clausoleTitolo: 'Clauses', clausoleTesto: 'Harder runs, more gold. They count only in the tower, in regions you have already finished.', clausoleCasa: 'They don\'t count in Home.', clausoleOro: '+{oro}% gold', clausoleAperte: 'Clauses are open: before a run you can accept harder terms for more gold.', clausoleAccettate: 'Clauses: {elenco} (+{oro}% gold).', clausoleNessuna: 'No clauses accepted.', clausolaAccetta: 'Accept', clausolaTogli: 'Remove',
       guadagni: 'You bring back', oroNemici: 'Gold from enemies', oroPiani: 'Gold from cleared floors', essenzaCapi: 'Essence from guardian and boss', essenzaBuff: 'Essence from selling buffs', essenzaOmbre: 'Essence from the shade', oroUnici: 'Gold from the boss', oroClausole: 'Gold from the clauses',
       totale: 'Total', pezzo: 'New unique piece: {pezzo}', niente: 'Nothing this time.', finora: 'This run so far: {oro} gold, {essenza} essence.',
       salvatiBuff: 'The buffs you had after the guardian are safe: you can start again from floor {piano}.',
@@ -3030,7 +3233,7 @@ const TESTI = {
       nelFile: 'In the file', adesso: 'Now', contenuto: '{valute}. Skills {nodi}/{nodiTotali}, unique pieces {unici}/{uniciTotali}. Saved buffs: {buff}.', contenutoRun: 'Run in progress on floor {piano}.',
     },
     motivi: { dimenticata: 'You have forgotten it', coperta: 'Only the card you turn over', turno: 'Not their turn', punti: 'Not enough points', adesso: 'Not available right now', aTerra: '{chi} is down', preso: '{chi} is on their side',
-              conto: 'The team hasn\'t lost enough health yet', energia: 'Not charged yet', cariche: 'Both their ultimates must be charged', marchio: 'No marked enemy', alleato: 'Everyone is blessed', attivo: 'Already active', suoTurno: 'Only on {chi}\'s turn', prossimo: 'Ready on {chi}\'s next turn', legge: 'Forbidden by the law', riposo: 'Used last turn, ready again on the next one' },
+              conto: 'The team hasn\'t lost enough health yet', energia: 'Not charged yet', cariche: 'Both their ultimates must be charged', marchio: 'No marked enemy', alleato: 'Everyone is blessed', attivo: 'Already active', suoTurno: 'Only on {chi}\'s turn', prossimo: 'Ready on {chi}\'s next turn', legge: 'Forbidden by the law', lezione: 'Follow the lesson first', riposo: 'Used last turn, ready again on the next one' },
     leggi: {
       silenzio: { nome: 'Silence', testo: 'No ultimates.' },
       puntualita: { nome: 'Punctuality', testo: 'No moves that shift turns.' },
@@ -3063,12 +3266,12 @@ const TESTI = {
       ritorno: 'returns {danno}', restituito: '{chi} throws part of the damage back!', carte: '{chi} turns your cards over and hides the health of {nomi}: turns left, {turni}.', mescola: 'Watch closely: the cards are being shuffled.', scegliCarta: '{chi}: pick a face-down card.',
       cartaCara: '{mossa} can\'t be used now: pick another card.', carteFinite: 'The cards are face up again, and so is everyone\'s health.', vitaNascosta: '???',
       contro: '{chi} counterattacks {altro}!', controTesto: 'Defend yourself: stop on the green', controPerfetta: 'Perfect defense! No damage.', controBlocco: 'You hold: only part of the blow gets through.', controFallita: 'The counterattack lands in full.', contrattacca: 'counters: {danno}', simettePosa: 'counters the next hit', trucca: 'greasepaint +{strati}', controPrevisto: 'counter: −{danno}', perStrato: 'worse with greasepaint',
-      camerino: 'Dressing room', camerinoTesto: 'The blacksmith is here: change critical effects for free, only for this run.', effettiTitolo: 'Critical effects', effettiTesto: 'What a critical hit does, one for each character. You can change it whenever you want, for free.', effettoAdesso: 'In use', effettoScegli: 'Use this', effettiAperti: 'The blacksmith has something new: critical hits can now do more.',
-      parata: 'Parry!', parataTesto: 'Stop the mark on the green', parataAuto: 'Auto parries by itself', para: '{chi} will try to parry it', siPara: '{chi} goes for {altro}: {assassino} steps in!', perfetta: 'Perfect parry! Nobody gets hurt.', bloccoParata: '{chi} blocks most of it.', perfettaTutti: 'Perfect parry! The whole party is safe behind {pietra}.', bloccoTutti: '{chi} blocks most of it. Behind {pietra}, the others take less.', fallita: 'Parry missed.', rabbia: '{chi} is furious and acts sooner!',
+      camerino: 'Dressing room', camerinoTesto: 'The blacksmith is here: change critical effects for free, only for this run.', effettiTitolo: 'Critical effects', effettiTesto: 'What a critical hit does, one for each character. You can change it whenever you want, for free. It doesn\'t apply to {lui} and {lei}\'s joint hits.', effettoAdesso: 'In use', effettoScegli: 'Use this', effettiAperti: 'The blacksmith has something new: critical hits can now do more.',
+      parata: 'Parry!', parataTesto: 'Stop the mark on the green', parataAuto: 'Auto parries by itself', para: '{chi} will try to parry it', siPara: '{chi} goes for {altro}: {assassino} steps in!', perfetta: 'Perfect parry! The hit goes right back.', bloccoParata: '{chi} blocks most of it.', perfettaTutti: 'Perfect parry! The whole party is safe behind {pietra}.', bloccoTutti: '{chi} blocks most of it. Behind {pietra}, the others take less.', fallita: 'Parry missed.', rabbia: '{chi} is furious and acts sooner!',
       siMetteDavanti: '{chi} protects {altro}.', risponde: '{chi}: {mossa} on {bersagli}.', rialzato: '{chi} is back up! Next time {chi} stays down.', ritardato: "{chi}'s turn is delayed.", anticipato: '{chi} acts next.', turnoRubato: '{chi} steals the turn!',
       esplode: '{chi} explodes!', cade: '{chi}: down.', sconforto: 'Morale drops: −{percento}% damage for whoever is still standing.', ripresa: 'Morale is back up!', nonMorto: '{chi} rises again, undead: −{tolta} max health.', rivali: '{uno} and {due} in the same team: no skill points, and {strati} stacks of demoralization on everyone, −{percento}% damage.', rivaliPrima: '{uno} and {due} can\'t work together: you gain no skill points and everyone deals −{percento}% damage for the whole fight.', furia: '{regione} rages: enemy damage x{molt}. After round {fine} everyone falls.', furiaBreve: 'fury x{molt}', crollo: 'Round {fine} is over. {regione} closes in on you.',
       pianoSuperato: 'Floor {piano} cleared: choose a buff', recupero: 'Health recovered: {elenco}.',
-      guardianoVinto: 'Guardian defeated: choose a rare buff', fase2: '{chi} rises again: phase 2!',
+      guardianoVinto: 'Guardian defeated: choose a rare buff', fase2: '{chi} gets serious: phase 2!',
       percorso: 'Floor {piano}: which way?', percorsoUnico: 'Floor {piano}: only one way', percorsoTesto: 'Each path has its own enemies and its own reward.', percorsoNemici: 'Enemies: {elenco}.',
       percorsoOro: 'You found {oro} extra gold.', percorsoCapo: 'The guardian: {capo}. If you win, you choose a rare buff.', percorsoRiposo: 'No enemies: you rest before the boss.', percorsoVai: 'Go on',
       riposo: 'Floor {piano}: rest', riposoTesto: '{elenco}. The boss is next: choose one.',
@@ -3088,7 +3291,7 @@ const TESTI = {
       costruisci: 'Costruisci per {costo} oro', manca: 'Mancano {manca} oro.', costruita: 'La gilda è aperta!',
       assumi: 'Assumi per {prezzo} oro', assunto: 'Nella gilda', arrivo: 'Arriva al livello {livello}, con le skill al livello 1 e il gear di partenza: il resto si compra e si livella.', elemento: 'Elemento: {elemento}',
       prova: 'Prova uno scontro', provaTesto: 'Uno scontro al livello 1 con {chi}, {primo} e {secondo}. Non si vince e non si perde niente.', vinta: 'Scontro vinto', persa: 'Scontro perso', torna: 'Torna alla gilda',
-      dove: 'La squadra della gilda gioca nelle zone già finite, nei Sotterranei e nel cimitero, anche prima di essere in sei.',
+      dove: 'La squadra della gilda gioca nelle zone già finite, nei Sotterranei e nel cimitero, anche prima di essere in sei. Il Giardino d\'inverno e il Pozzo li vogliono tutti e sei, insieme alla squadra della storia.',
       scegli: 'Scegli la squadra', chi: 'Chi della gilda viene? Almeno uno.', almenoUno: 'Qualcuno deve venire.', allaTorre: 'Alla torre', alCimitero: 'Al cimitero', squadra: 'Squadra della gilda', storia: 'Squadra della storia',
       sospesa: 'Prima finisci o abbandona la run in corso.', reazioni: 'Reazioni', 
     },
@@ -3121,7 +3324,7 @@ const TESTI = {
         spruzzi: { nome: 'Spruzzi', testo: 'Chi la colpisce si prende una traccia di Acqua, se non ne ha già una.' },
         radici:  { nome: 'Radici profonde', testo: 'La Fioritura cura il {percento}% in più, chiunque la inneschi.' },
         tuono:   { nome: 'Tuono', testo: 'Dopo la reazione di un alleato colpisce subito: {danno} danni. Fino a {colpi} volte, si ricarica al suo turno.' },
-        sporeVive: { nome: 'Spore vive', testo: 'Ogni spora fa {danno} danni all\'inizio del turno del nemico, poi se ne stacca una. Fino a {massimo}. Lasciano una traccia di Natura.' },
+        sporeVive: { nome: 'Spore vive', testo: 'Ogni spora fa {danno} danni all\'inizio del turno del nemico, poi se ne stacca una. Fino a {massimo}. Quando fanno danno lasciano una traccia di Natura a chi non ne ha.' },
         supercritico: { nome: 'Super critico', testo: 'Ogni 1% di critico sopra il 100% diventa +{eccesso}% di danno critico.' },
       },
       ulti: {
@@ -3180,14 +3383,14 @@ const TESTI = {
         caricaTrascina: { nome: 'Dietro di me!', testo: 'Dopo Carica gli altri partono da +40% danni invece di +30%.' },
       },
       traccia: { nome: 'Traccia', testo: 'Un colpo lascia il suo elemento sul nemico. Un colpo di un altro elemento la consuma e fa scattare una reazione.' },
-      risonanza: { nome: 'Risonanza', testo: '+1 per ogni reazione diversa da quella prima. Ripetendola si azzera. A {massimo}, la prossima reazione vale x{molt}.' },
+      risonanza: { nome: 'Risonanza', testo: '+1 per ogni reazione diversa da quella prima. Ripetendola si azzera. A {massimo}, la prossima reazione vale x{molt}, poi si riparte da zero.' },
       reazioni: {
-        vapore:      { nome: 'Vapore', testo: '{percento}% dell\'attacco in danni a un nemico.' },
+        vapore:      { nome: 'Vapore', testo: '{percento}% dell\'attacco in danni a ogni nemico colpito che aveva la traccia.' },
         detonazione: { nome: 'Detonazione', testo: '{percento}% dell\'attacco in danni a tutti i nemici.' },
-        rogo:        { nome: 'Rogo', testo: '{percento}% dell\'attacco in danni all\'inizio dei prossimi {turni} turni del nemico.' },
+        rogo:        { nome: 'Rogo', testo: '{percento}% dell\'attacco in danni all\'inizio dei prossimi {turni} turni di ogni nemico colpito che aveva la traccia.' },
         conduzione:  { nome: 'Conduzione', testo: '{percento}% dell\'attacco in danni al nemico colpito e a tutti quelli con una traccia.' },
         fioritura:   { nome: 'Fioritura', testo: 'Cura tutti del {percento}% della loro vita.' },
-        corrosione:  { nome: 'Corrosione', testo: 'Toglie al nemico il {percento}% di difesa per {turni} turni, anche sotto zero.' },
+        corrosione:  { nome: 'Corrosione', testo: 'Toglie il {percento}% di difesa per {turni} turni a ogni nemico colpito che aveva la traccia, anche sotto zero.' },
       },
       buff: {
         catalizzatore: { nome: 'Catalizzatore', testo: 'Le reazioni fanno +{percentoBonus}% danni.' },
@@ -3270,7 +3473,7 @@ const TESTI = {
             bottaERisposta: { nome: 'Botta e risposta', testo: '{colpi} colpi, un nemico dopo l\'altro dal più sano: {danno} danni ognuno. Se è solo li prende tutti. Consuma tutta l\'Intesa.' },
             tuttoONiente: { nome: 'Tutto o niente', testo: '{danno} danni a un nemico, senza marchio. Spende tutti i punti abilità: {ognuno} danni ognuno. Consuma tutta l\'Intesa.' },
             promessa: { nome: 'Promessa da bambini', breve: 'Promessa', testo: 'Per {turni} turni l\'altro è in panchina. {compagno} ha il {percento}% delle sue statistiche, le sue mosse e attira {colpi} colpi. Poi: Promessa mantenuta.' },
-            mantenuta: { nome: 'Promessa mantenuta', breve: 'Mantenuta', testo: '{danno} danni a un nemico, {pieno} se è marchiato e l\'Intesa è al massimo. +{percentoCerto}% di critico.' },
+            mantenuta: { nome: 'Promessa mantenuta', breve: 'Mantenuta', testo: '{danno} danni a un nemico, {pieno} se è marchiato e l\'Intesa è al massimo. +{percentoCerto}% di critico. Consuma tutta l\'Intesa.' },
             vespro: { nome: 'Vespro', testo: 'Dà a tutti uno scudo pari al {percentoScudo}% della loro vita.' },
             litania: { nome: 'Litania', testo: 'Benedice tutta la squadra: +{percentoBenedice}% alla prossima mossa d\'attacco. Dà {punti} punti abilità.' },
             pelleDiPietra: { nome: 'Pelle di pietra', testo: 'Tutti ricevono Granito: il prossimo colpo su ognuno fa il {percentoPara}% in meno, e quella parte torna a chi l\'ha dato.' },
@@ -3281,7 +3484,7 @@ const TESTI = {
             terraBruciata: { nome: 'Terra bruciata', testo: 'Tutti i nemici arrivano a {massimoBraci} braci, e per {turni} suoi turni le braci non si spengono.' },
             lamaNelBuio: { nome: 'Lama nel buio', breve: 'Lama', testo: '{danno} danni a un nemico, con +{percentoCerto}% di critico.' },
             manoLesta: { nome: 'Mano lesta', testo: 'Il Filo arriva a {filo} e agisce subito.' },
-            santuario: { nome: 'Santuario', testo: 'Cura tutti del {percento}%, rialza al {percentoRialza}%, una volta a testa per scontro. Granito a tutti: prossimo colpo −{percentoPara}%, il resto torna.' },
+            santuario: { nome: 'Santuario', testo: 'Cura tutti del {percento}%, rialza al {percentoRialza}%, una volta a testa per scontro. Granito a tutti: prossimo colpo −{percentoPara}%, e quella parte torna.' },
             fuocoSacro: { nome: 'Fuoco sacro', testo: '{danno} danni e {braci} braci a tutti i nemici. Tutti recuperano il {percentoRisana}% della vita.' },
             testuggine: { nome: 'Testuggine', testo: '{danno} danni a tutti, e sbilancia. {pietra} attira i colpi singoli fino al suo turno; {gladiatrice} risponde a {colpi} attacchi: −{percentoSmorza}%, {risposta} indietro.' },
             fumoECenere: { nome: 'Fumo e cenere', testo: 'Tutti i nemici prendono {braci} braci e perdono il {percentoStordisce}% di un turno. Il Filo di {assassino} arriva a {filo}, punti abilità +{punti}.' },
@@ -3492,7 +3695,7 @@ const TESTI = {
       granFinale:     { nome: 'Gran finale', testo: 'La ulti di {lui} e {lei} fa +{percentoBonus}% danni per livello di favore, poi il favore torna a 0.' },
       cattedrale:     { nome: 'Cattedrale', testo: 'La ulti di {lui} e {lei} rompe tutto il vetro di chi colpisce, prima del colpo.' },
       allineamento: { nome: 'Allineamento', testo: 'La prima ulti di {lui} e {lei} in ogni scontro fa danni x{molt}.' },
-      chiamata: { nome: 'Chiamata in scena', testo: 'Dopo una difesa perfetta da un contrattacco, chi si è difeso agisce subito dopo.' },
+      chiamata: { nome: 'Chiamata in scena', testo: 'Dopo aver fermato un contrattacco sul verde, chi si è difeso agisce subito dopo.' },
       amnistia: { nome: 'Amnistia', testo: 'Quando siete assolti, il bonus vale per {colpi} attacchi a testa.' },
     },
     desideri: { punti: 'Punti', cura: 'Cure', energia: 'Energia', gia: 'Un desiderio a round.', inutile: 'Non cambierebbe niente.', debito: 'Troppi debiti.' },
@@ -3521,7 +3724,7 @@ const TESTI = {
     slot: { arma: 'Arma', armatura: 'Armatura' },
     effettiCritici: {
       ferita: { nome: 'Ferita', testo: 'I critici fanno sanguinare il nemico: un altro {percentoParte}% del danno all\'inizio del suo turno.' },
-      eco: { nome: 'Eco', testo: 'I critici fanno anche il {percentoParte}% del danno al più debole degli altri nemici.' },
+      eco: { nome: 'Eco', testo: 'I critici fanno anche il {percentoParte}% del danno al più debole degli altri nemici senza scudo.' },
       struccante: { nome: 'Struccante', testo: 'I critici tolgono cerone, strati: {strati}, a chi ne ha di più, e lo curano del {percentoCura}% della vita.' },
     },
     rami: { lui: '{lui}', lei: '{lei}', chierica: '{chierica}', pietra: '{pietra}', gladiatrice: '{gladiatrice}', fuochista: '{fuochista}', assassino: '{assassino}', prefica: '{prefica}', coppia: 'Combinate' },
@@ -3823,7 +4026,7 @@ const TESTI = {
     },
     cimitero: {
       nome: 'Il cimitero', breve: 'Cimitero', forza: 'Forza', testo: 'Una tomba per ogni guardiano e boss. Batteteli nella torre e la loro si apre: dentro vi aspetta la loro ombra.',
-      ombra: 'Ombra: {capo}', regola: 'Stesse mosse che nella torre, ma la sua forza è misurata sul vostro party: contano gear, livelli e skill tree. I guardiani sono più deboli.', senzaBuff: 'Niente buff e niente oro. Se cadete non perdete nulla.',
+      ombra: 'Ombra: {capo}', regola: 'Stesse mosse che nella torre, ma la sua forza è misurata sul vostro party: contano gear, livelli, skill tree e tratti. I guardiani sono più deboli.', senzaBuff: 'Niente buff e niente oro. Se cadete non perdete nulla.',
       premioPrima: 'Prima vittoria: {essenza} essenza. Poi {poi} ogni volta.', premio: 'Ogni vittoria: {essenza} essenza.', vinte: 'Volte che avete battuto quest\'ombra: {volte}.', sfida: 'Affronta l\'ombra',
       chiusa: 'Tomba chiusa', chiusaTesto: 'Qui non c\'è ancora nessuno. Si apre quando battete il suo ospite nella torre.', aperte: 'Tombe aperte: {aperte} su {totale}.',
       uscita: 'L\'ombra torna a dormire', uscitaTesto: 'Riportate a casa {essenza} essenza.', sconfitta: 'L\'ombra era più forte', sconfittaTesto: 'Non perdete nulla. Quando volete riprovare è sempre qui.', ritorna: 'Torna al cimitero', inPalio: '{essenza} essenza',
@@ -3832,7 +4035,7 @@ const TESTI = {
     // La Stampede: tutti i boss escono dalle tombe
     stampede: {
       nome: 'La Stampede', breve: 'Stampede', testo: 'Tutti i guardiani e i boss che avete sepolto, fino al Giardino d\'inverno, stanno uscendo dalle tombe. Tutti insieme.',
-      regola: '{ondate} ondate. In ognuna le due squadre combattono una volta a testa, contro un boss e un guardiano a caso, forti quanto voi. I boss chiamano ancora i loro aiutanti.', buff: 'Prima di ogni scontro la gilda offre {numero} buff. Ne scegliete uno, e vale solo per quello scontro.',
+      regola: '{ondate} ondate. In ognuna le due squadre combattono una volta a testa, contro un boss e un guardiano a caso, forti quanto voi. In uno degli scontri i guardiani sono due. I boss chiamano ancora i loro aiutanti.', buff: 'Prima di ogni scontro la gilda offre {numero} buff. Ne scegliete uno, e vale solo per quello scontro.',
       rischio: 'Se cade anche una sola squadra, o ve ne andate, il Giardino d\'inverno va rifatto dal piano {piano}.', premioPrima: 'Prima vittoria: {essenza} essenza. Poi {poi} ogni volta.', premio: 'Ogni vittoria: {essenza} essenza.', apre: 'Se vincete si apre la strada per {regione}.', vinte: 'Volte che l\'avete fermata: {volte}.',
       come: 'Come funziona', premi: 'Premio e rischio', forma: 'Due squadre da {numero}, con chi volete.', squadra: 'Squadra {numero}', fuori: 'Resta fuori', divisi: '{lui} e {lei} sono divisi: niente ulti insieme e niente Intesa.', sfida: 'Giù nella fossa',
       persa: 'Vi hanno travolti, e le tombe si sono richiuse. Rifate il Giardino d\'inverno dal piano {piano}, e torneranno.', mancano: 'Servono due squadre da {numero}. Personaggi che mancano: {mancano}.',
@@ -3852,7 +4055,7 @@ const TESTI = {
     },
     materiali: {
       medaglie: 'Medaglie', pergamene: 'Pergamene', quanti: { medaglie: '{numero} medaglie', pergamene: '{numero} pergamene' }, tutti: '{medaglie} medaglie e {pergamene} pergamene',
-      titolo: 'Livelli', testo: 'I personaggi salgono sconfiggendo i nemici della torre, fino al livello massimo di ogni zona, oppure con le medaglie. Le pergamene alzano una skill. La torre dà medaglie e pergamene solo la prima volta che superi un piano, i Sotterranei ogni volta.',
+      titolo: 'Livelli', testo: 'I personaggi salgono sconfiggendo i nemici della torre, fino al livello massimo di ogni zona, oppure con le medaglie. Le pergamene alzano una skill. La torre dà medaglie e pergamene solo la prima volta che superi un piano, i Sotterranei ogni volta. L\'esperienza va solo a chi è in squadra. Una skill può salire ogni {ogni} livelli del personaggio.',
       primaVolta: 'Prima volta su questo piano: +{medaglie} medaglie, +{pergamene} pergamene.', trovati: 'Medaglie e pergamene, prima volta',
       esperienza: 'Esperienza {adesso}/{soglia}', saliti: 'Salgono di livello: {elenco}', salito: '{chi} {livello}', capZona: 'Livello massimo qui: {livello}',
       livello: 'Livello {livello}', alza: 'Alza: {costo}', manca: '{costo}, ne hai {numero}', massimo: 'Livello più alto',
@@ -3860,7 +4063,7 @@ const TESTI = {
     },
     ondate: {
       nome: 'I Sotterranei', breve: 'Sotterranei', testo: 'Un\'ondata dopo l\'altra sotto la torre, senza buff. La prima è come il piano 1, poi i nemici sono ogni volta più forti.', da: '{regione}: i nemici vengono dall\'ultima zona esplorata.',
-      regola: 'Triplica o niente: vinta un\'ondata si sceglie se uscire con il bottino o rischiarlo con la prossima. Vincerla lo moltiplica per {ondate}, o per {miniboss} se c\'era un miniboss. Se cadete lo perdete tutto.', senzaEssenza: 'Quaggiù non c\'è essenza.', premi: 'Bottino, ondata per ondata', scegliCompagni: 'Chi viene con voi? Al massimo {posti}: scegli chi resta al villaggio, poi chi prende il suo posto.', scegliUlti: 'La ulti di {lui} e {lei}. Se ne porta una sola.',
+      regola: 'Vinta un\'ondata si sceglie: uscire con il bottino, o rischiarlo con la prossima. Vincerla lo moltiplica per {ondate}, o per {miniboss} se c\'era un miniboss. Se cadete lo perdete tutto.', senzaEssenza: 'Quaggiù non c\'è essenza.', premi: 'Bottino, ondata per ondata', scegliCompagni: 'Chi viene con voi? Al massimo {posti}: scegli chi resta al villaggio, poi chi prende il suo posto.', scegliUlti: 'La ulti di {lui} e {lei}. Se ne porta una sola.',
       oro: '{oro} oro', oroMateriali: '{oro} oro, {medaglie} medaglie e {pergamene} pergamene', entra: 'Scendi, ondata 1', ondata: 'Ondata {ondata}', superata: 'Ondata {ondata} superata! {rilancio}?', adesso: 'Il vostro bottino: {bottino}.',
       esci: 'Esci', esciTesto: 'Portate a casa {bottino}.', rilancia2: 'Raddoppia o niente', rilancia3: 'Triplica o niente', rilanciaTesto: 'Vinta l\'ondata {ondata}, il bottino diventa {bottino}.', rischio: 'Se cadete perdete tutto.', piuForti: 'Rispetto a questa ondata, i nemici ricevono +{vita}% di vita e +{danno}% di attacco.', miniboss: 'Tra loro c\'è un miniboss: {capo}.', minibossRegola: 'Ogni {ogni} ondate tra i nemici c\'è un miniboss: i guardiani della torre, in ordine. Se il prossimo non l\'avete ancora battuto nella torre, i Sotterranei finiscono lì e il bottino è vostro.', finita: 'Ondata {ondata} superata: siete in fondo!', fine: 'Il prossimo miniboss è un guardiano che nella torre non avete ancora battuto. Tornate quando è caduto.',
       inPalio: 'In palio: {bottino}.', nienteInPalio: 'Ancora nessun bottino: vincete la prima ondata.', bottino: 'Bottino', uscita: 'Uscite con il bottino', sconfitta: 'Siete caduti all\'ondata {ondata}', perso: 'Avete perso il bottino: {bottino}.',
@@ -3876,7 +4079,7 @@ const TESTI = {
       daDove: 'Da dove parti?', postoLibero: 'C\'è ancora posto per un compagno.', daGuardiano: '{regione}, piano {piano}', daGuardianoTesto: 'Con i buff salvati: {elenco}.', daGuardianoOfferta: 'Devi ancora scegliere il buff raro.', daGuardianoUlti: 'Ulti di {lui} e {lei}: {ulti}.', scegliUlti: 'La ulti di {lui} e {lei}, dal piano 1. Se ne porta una sola.', scegliCompagni: 'Chi viene con voi, dal piano 1? Al massimo {posti}: scegli chi resta al villaggio, poi chi prende il suo posto.', daGuardianoCompagni: 'Con voi: {elenco}.', daUno: '{regione}, piano 1', daUnoTesto: 'Si parte senza buff.', nuovaRegione: 'Si apre una nuova zona: {regione}.', gearNuovo: 'Il negozio ora vende armi e armature molto più forti.',
       fabbro: 'Fabbro', fabbroTesto: 'Spendi l\'oro per rendere normali i critici.', tempra: 'Tempra', critico: '{percento}% di critico, danno x{molt}',
       fabbroNota: 'La tempra resta al personaggio, qualunque arma impugni. Quando {lui} e {lei} colpiscono insieme con la ulti, vale la media dei due.', fabbroAperto: 'Il fabbro ha riaperto: tempra il party per fare più critici.',
-      sovratempra: 'Sovratempra', sovratempraTesto: 'Ogni 1% di critico oltre il 100% diventa +{percento}% di danno critico. Contano anche i buff e i bonus presi nella torre.', sovratempraPrima: 'Prima porta la Tempra al massimo',
+      sovratempra: 'Sovratempra', sovratempraTesto: 'Ogni 1% di critico oltre il 100% diventa +{percento}% di danno critico. Contano anche i buff e i bonus presi nella torre. La sola Tempra arriva al {massimo}%: sotto il 100% non fa niente.', sovratempraPrima: 'Prima porta la Tempra al massimo',
       votiva: 'Tempra votiva', votivaTesto: '{chierica} carica la ulti più in fretta quando la squadra è ferita: +{percento}% energia per ogni 1% di vita che manca in quel momento a tutta la squadra. Chi è a terra conta per intero.',
       inRosso: 'Conto in rosso', inRossoTesto: 'Per Il conto, la vita persa dalla squadra vale x{conta}. E quando {assassino} lo usa, per quel colpo la difesa di ogni nemico vale −{percento}%, qualunque fosse: tutti subiscono il {percento}% di danni in più.',
       perdiBuff: 'Partire dal piano {piano}?', perdiBuffTesto: 'Perdi per sempre questi buff salvati: {elenco}. Oro, essenza, gear e skill restano.', perdiBuffSi: 'Parti dal piano {piano}',
@@ -3891,8 +4094,8 @@ const TESTI = {
       rimborsa: 'Rimborsa tutto (+{essenza} essenza)', rimborsaMedio: 'Rimborsa tutto (+{essenza})', rimborsaCorto: 'Rimborsa tutto',
       rimborsaRamo: 'Rimborsa {chi} (+{essenza} essenza)', rimborsaRamoMedio: 'Rimborsa {chi} (+{essenza})', rimborsaRamoCorto: 'Rimborsa {chi}', rimborsaRamoSolo: 'Rimborsa', maxa: 'Maxa {chi} (−{essenza} essenza)', maxaMedio: 'Maxa {chi} (−{essenza})', maxaCorto: 'Maxa {chi}', maxaSolo: 'Maxa',
       rimborsaTesto: 'Il rimborso è completo e gratuito, quando vuoi.',
-      adatta: 'Già finita: ora i nemici si adattano al gear e ai personaggi che porti.', adattaBreve: 'Nemici alla vostra altezza.', adattaPrima: 'Da adesso qui i nemici si adattano al gear e ai personaggi che porti.',
-      clausoleTitolo: 'Clausole', clausoleTesto: 'Run più difficili, più oro. Valgono solo nella torre, nelle regioni che avete già finito.', clausoleOro: '+{oro}% oro', clausoleAperte: 'Si aprono le clausole: prima di una run potete accettare condizioni più dure in cambio di più oro.', clausoleAccettate: 'Clausole: {elenco} (+{oro}% oro).', clausoleNessuna: 'Nessuna clausola accettata.', clausolaAccetta: 'Accetta', clausolaTogli: 'Togli',
+      adatta: 'Già finita: ora i nemici si adattano alla vostra squadra: gear, livelli, skill tree e tratti.', adattaBreve: 'Nemici alla vostra altezza.', adattaPrima: 'Da adesso qui i nemici si adattano alla vostra squadra: gear, livelli, skill tree e tratti.',
+      clausoleTitolo: 'Clausole', clausoleTesto: 'Run più difficili, più oro. Valgono solo nella torre, nelle regioni che avete già finito.', clausoleCasa: 'In Casa non valgono.', clausoleOro: '+{oro}% oro', clausoleAperte: 'Si aprono le clausole: prima di una run potete accettare condizioni più dure in cambio di più oro.', clausoleAccettate: 'Clausole: {elenco} (+{oro}% oro).', clausoleNessuna: 'Nessuna clausola accettata.', clausolaAccetta: 'Accetta', clausolaTogli: 'Togli',
       guadagni: 'Riportate a casa', oroNemici: 'Oro dai nemici', oroPiani: 'Oro dai piani superati', essenzaCapi: 'Essenza da guardiano e boss', essenzaBuff: 'Essenza dalla vendita dei buff', essenzaOmbre: 'Essenza dall\'ombra', oroUnici: 'Oro dal boss', oroClausole: 'Oro dalle clausole',
       totale: 'Totale', pezzo: 'Nuovo pezzo unico: {pezzo}', niente: 'Niente, questa volta.', finora: 'Finora in questa run: {oro} oro, {essenza} essenza.',
       salvatiBuff: 'I buff che avevate dopo il guardiano sono al sicuro: potete ripartire dal piano {piano}.',
@@ -3916,7 +4119,7 @@ const TESTI = {
       nelFile: 'Nel file', adesso: 'Adesso', contenuto: '{valute}. Skill {nodi}/{nodiTotali}, pezzi unici {unici}/{uniciTotali}. Buff salvati: {buff}.', contenutoRun: 'Run in corso al piano {piano}.',
     },
     motivi: { dimenticata: 'L\'avete dimenticata', coperta: 'Solo la carta che giri', turno: 'Non è il suo turno', punti: 'Punti insufficienti', adesso: 'Non si può usare adesso', aTerra: '{chi} è a terra', preso: '{chi} è dalla loro parte',
-              conto: 'La squadra ha perso ancora poca vita', energia: 'Energia non ancora carica', cariche: 'Servono cariche le ulti di tutti e due', marchio: 'Nessun nemico marchiato', alleato: 'Già tutti benedetti', attivo: 'Già attivo', suoTurno: 'Solo nel turno di {chi}', prossimo: 'Pronta dal prossimo turno di {chi}', legge: 'Vietata dalla legge', riposo: 'Usata nel turno prima, torna al prossimo' },
+              conto: 'La squadra ha perso ancora poca vita', energia: 'Energia non ancora carica', cariche: 'Servono cariche le ulti di tutti e due', marchio: 'Nessun nemico marchiato', alleato: 'Già tutti benedetti', attivo: 'Già attivo', suoTurno: 'Solo nel turno di {chi}', prossimo: 'Pronta dal prossimo turno di {chi}', legge: 'Vietata dalla legge', lezione: 'Prima segui la lezione', riposo: 'Usata nel turno prima, torna al prossimo' },
     leggi: {
       silenzio: { nome: 'Silenzio', testo: 'Niente ulti.' },
       puntualita: { nome: 'Puntualità', testo: 'Niente mosse che spostano i turni.' },
@@ -3949,12 +4152,12 @@ const TESTI = {
       ritorno: 'torna: {danno}', restituito: '{chi} restituisce una parte dei danni!', carte: '{chi} gira le vostre carte e nasconde la vita di {nomi}: turni rimasti, {turni}.', mescola: 'Occhio alle carte: si mescolano.', scegliCarta: 'Tocca a {chi}: scegli una carta coperta.',
       cartaCara: '{mossa} adesso non si può usare: scegli un\'altra carta.', carteFinite: 'Le carte tornano scoperte, e si rivede la vita di tutti.', vitaNascosta: '???',
       contro: '{chi} contrattacca {altro}!', controTesto: 'Difenditi: fermalo sul verde', controPerfetta: 'Difesa perfetta! Nessun danno.', controBlocco: 'Resisti: passa solo una parte del colpo.', controFallita: 'Il contrattacco arriva intero.', contrattacca: 'risponde: {danno}', simettePosa: 'risponderà a chi lo colpisce', trucca: 'cerone +{strati}', controPrevisto: 'risposta: −{danno}', perStrato: 'peggio con il cerone',
-      camerino: 'Camerino', camerinoTesto: 'C\'è il fabbro: cambia gratis gli effetti dei critici, solo per questa run.', effettiTitolo: 'Effetti dei critici', effettiTesto: 'Cosa fa un critico, uno per personaggio. Si cambia quando si vuole, gratis.', effettoAdesso: 'In uso', effettoScegli: 'Usa questo', effettiAperti: 'Il fabbro ha una novità: ora i critici possono fare di più.',
-      parata: 'Para!', parataTesto: 'Ferma il segno sul verde', parataAuto: 'In Auto para da solo', para: '{chi} proverà a pararlo', siPara: '{chi} punta {altro}: {assassino} si mette in mezzo!', perfetta: 'Parata perfetta! Nessuno si fa male.', bloccoParata: '{chi} blocca quasi tutto.', perfettaTutti: 'Parata perfetta! Dietro {pietra} siete tutti al riparo.', bloccoTutti: '{chi} blocca quasi tutto. Dietro {pietra} gli altri ne prendono meno.', fallita: 'Parata mancata.', rabbia: '{chi} è su tutte le furie e agisce prima!',
+      camerino: 'Camerino', camerinoTesto: 'C\'è il fabbro: cambia gratis gli effetti dei critici, solo per questa run.', effettiTitolo: 'Effetti dei critici', effettiTesto: 'Cosa fa un critico, uno per personaggio. Si cambia quando si vuole, gratis. Non vale per i colpi che {lui} e {lei} fanno insieme.', effettoAdesso: 'In uso', effettoScegli: 'Usa questo', effettiAperti: 'Il fabbro ha una novità: ora i critici possono fare di più.',
+      parata: 'Para!', parataTesto: 'Ferma il segno sul verde', parataAuto: 'In Auto para da solo', para: '{chi} proverà a pararlo', siPara: '{chi} punta {altro}: {assassino} si mette in mezzo!', perfetta: 'Parata perfetta! Il colpo torna indietro.', bloccoParata: '{chi} blocca quasi tutto.', perfettaTutti: 'Parata perfetta! Dietro {pietra} siete tutti al riparo.', bloccoTutti: '{chi} blocca quasi tutto. Dietro {pietra} gli altri ne prendono meno.', fallita: 'Parata mancata.', rabbia: '{chi} è su tutte le furie e agisce prima!',
       siMetteDavanti: '{chi} protegge {altro}.', risponde: '{chi}: {mossa} su {bersagli}.', rialzato: '{chi} torna in piedi! Se cade ancora non si rialza.', ritardato: 'Il turno di {chi} è ritardato.', anticipato: 'Adesso tocca a {chi}.', turnoRubato: '{chi} ruba il turno!',
       esplode: '{chi} esplode!', cade: '{chi} è a terra.', sconforto: 'Il morale crolla: −{percento}% danni per chi è ancora in piedi.', ripresa: 'Il morale torna su!', nonMorto: '{chi} si rialza da non morto: −{tolta} vita massima.', rivali: '{uno} e {due} nella stessa squadra: niente punti abilità e {strati} strati di demoralizzazione per tutti, −{percento}% danni.', rivaliPrima: '{uno} e {due} non possono stare insieme: non si guadagnano punti abilità e tutti fanno −{percento}% danni per tutto lo scontro.', furia: '{regione} si infuria: danno dei nemici x{molt}. Dopo il round {fine} cadono tutti.', furiaBreve: 'furia x{molt}', crollo: 'Il round {fine} è finito. {regione} si chiude su di voi.',
       pianoSuperato: 'Piano {piano} superato: scegli un buff', recupero: 'Vita recuperata: {elenco}.',
-      guardianoVinto: 'Guardiano sconfitto: scegli un buff raro', fase2: '{chi} si rialza: fase 2!',
+      guardianoVinto: 'Guardiano sconfitto: scegli un buff raro', fase2: '{chi} fa sul serio: fase 2!',
       percorso: 'Piano {piano}: da che parte?', percorsoUnico: 'Piano {piano}: una strada sola', percorsoTesto: 'Ogni strada ha i suoi nemici e il suo premio.', percorsoNemici: 'Nemici: {elenco}.',
       percorsoOro: 'Avete trovato {oro} oro in più.', percorsoCapo: 'Il guardiano: {capo}. Se vincete scegliete un buff raro.', percorsoRiposo: 'Niente nemici: vi riposate prima del boss.', percorsoVai: 'Avanti',
       riposo: 'Piano {piano}: riposo', riposoTesto: '{elenco}. Dopo c\'è il boss: scegli una cosa sola.',
@@ -4115,7 +4318,8 @@ function creaRegole(DATI) {
   const pianiDi = regione => pianiTutti[regione];
   const conBravura = regione => !!D.regioni[regione].bravura;
   const conMete = regione => pianiDi(regione).some(x => x.mete);
-  const pianiRun = s => (s.sfida ? DATI.gilda.quest.piani : pianiDi(s.regione));   // la sfida del passante ha piani suoi
+  const pianiRun = s => (s.sfida ? DATI.gilda.quest.piani : s.scuola ? pianiScuola[s.scuola.id] : pianiDi(s.regione));   // la sfida del passante e le lezioni hanno piani loro
+  const pianiScuola = Object.fromEntries(Object.entries(D.scuola.lezioni).map(([id, { nemici, vita, danno, senzaScudi, leggi }]) => [id, [{ gruppi: [{ nemici, vita, danno, senzaScudi }], ...(leggi && { leggi }) }]]));
   const pianoAttuale = s => pianiRun(s)[s.piano - 1];
   function gruppo(s, tipo = null) {                        // nella torre vale il rinforzo del piano, e quello della squadra se la zona è già finita; nei Sotterranei lo stesso gruppo è più forte a ogni ondata, nel cimitero segue la squadra
     if (s.stampede) return gruppoStampede(s, tipo);
@@ -4123,12 +4327,13 @@ function creaRegole(DATI) {
     if (s.tomba === PROVA) return { ...g, nemici: D.strega.prova.capi, ...s.misura[capoDi(tipo)] };
     if (s.tomba) return { ...g, ...s.misura };
     if (s.sfida) return { ...g, ...s.misura[tipo] };
+    if (s.scuola) return g;
     const { vita, danno } = conClausole(s), segue = s.adatta || { vita: 1, danno: 1 }, piu = !s.ondata ? torre : giri > 0 && { vita: D.ondate.vita ** giri, danno: D.ondate.danno ** giri };
     const qui = { ...g, vita: g.vita * vita * segue.vita * (piu ? piu.vita : 1), danno: g.danno * danno * segue.danno * (piu ? piu.danno : 1) };
     return s.ondata ? conMiniboss(s, qui, tipo) : qui;
   }
   // Quanto regge lo scudo di un nemico, in unità di vita base. g: il suo gruppo, che lo dice per gli animali con lo scudo
-  const cupolaDi = (n, g) => n.cupola || (n.faseDue && D.nemici[n.tipo].fase2?.cupola) || D.nemici[n.tipo].cupola || g.cupola || 0;
+  const cupolaDi = (n, g) => g.senzaScudi ? 0 : n.cupola || (n.faseDue && D.nemici[n.tipo].fase2?.cupola) || D.nemici[n.tipo].cupola || g.cupola || 0;
   const vitaPiena = t => (D.nemici[t].vita + (D.nemici[t].cupola || 0)) * (D.nemici[t].barre || 1) / passaInMedia(t);
   const inMedia = (lista, f) => lista.reduce((t, x) => t + f(x), 0) / lista.length;
   // Il numero di un gruppo dice anche quali nemici sono stati sostituiti: il resto della divisione per quanti gruppi ha il piano è il gruppo,
@@ -4149,7 +4354,7 @@ function creaRegole(DATI) {
   // Fa entrare gli animali in un gruppo di quel piano (da 1), e dà il suo numero
   function conAnimali(s, piano, gruppo) {
     const { tipi, probabilita } = D.animali, piani = pianiRun(s), { gruppi, raro } = piani[piano - 1];
-    if (!probabilita || raro || piano === piani.length || conBravura(s.regione) || s.sfida || s.saggio || minibossOndata(s.ondata)) return gruppo;
+    if (!probabilita || raro || piano === piani.length || conBravura(s.regione) || s.sfida || s.saggio || s.scuola || minibossOndata(s.ondata)) return gruppo;
     return gruppi[gruppo].nemici.reduce((t, _, i) => t + (casuale(s) < probabilita ? (1 + Math.floor(casuale(s) * tipi.length)) * (tipi.length + 1) ** i * gruppi.length : 0), gruppo);
   }
   // I salvataggi vecchi passano di qui prima di avere le clausole
@@ -4209,7 +4414,7 @@ function creaRegole(DATI) {
   const intesaMassima = s => ha(s, 'intesaAlta') ? valore(s, 'intesaAlta').massimo : G.intesaMassima;
   const round = (s, tempo = s.tempo) => Math.max(1, Math.ceil(tempo / G.durataRound - EPS));
   // Di quanto è moltiplicato il danno dei nemici in quel momento
-  const conFuria = s => !!s.gilda || s.eroi.length > idProtagonisti.length;   // anche due soli della gilda possono curarsi e proteggersi
+  const conFuria = s => !s.scuola && (!!s.gilda || s.eroi.length > idProtagonisti.length);   // anche due soli della gilda possono curarsi e proteggersi
   const rimandata = s => G.furia.fine * (s.volte - 1);   // contro un'ombra affrontata più volte insieme arriva più tardi, come se le altre fossero già cadute
   const furia = (s, tempo = s.tempo) => (conFuria(s) ? 1 + G.furia.crescita * Math.max(0, round(s, tempo) - rimandata(s) - G.furia.round + 1) : 1);
 
@@ -4468,13 +4673,14 @@ function creaRegole(DATI) {
   }
   // La regola di quella metà: 'immuni' o 'link', dove la regione ne ha. I piani di guardiano e boss non ne hanno, il link ce l'hanno loro
   function regolaDi(s, meta) {
+    if (s.scuola) return lezioneDi(s).regola || null;
     const { regoleMete } = D.regioni[s.regione];
     return regoleMete && pianoNormale(s) ? regoleMete[meta % 2] : null;
   }
   // Una run nella torre in una regione mai finita. Sotterranei, cimitero, sfida del passante e scontro di prova non contano
-  const primoGiro = s => !s.ondata && !s.tomba && !s.sfida && !s.saggio && !(s.completate[s.regione] > 0);
+  const primoGiro = s => !s.ondata && !s.tomba && !s.sfida && !s.saggio && !s.scuola && !(s.completate[s.regione] > 0);
   const pianoNormale = s => !s.sfida && !s.tomba && !gruppo(s).nemici.some(t => D.nemici[t].capo);
-  const guscioDi = (s, meta) => !!D.regioni[s.regione].gusciMete?.includes(meta % 2) && !s.ondata && pianoNormale(s);   // in quella metà i nemici ignorano quasi tutto, tranne le reazioni
+  const guscioDi = (s, meta) => (s.scuola ? !!lezioneDi(s).guscio : !!D.regioni[s.regione].gusciMete?.includes(meta % 2) && !s.ondata && pianoNormale(s));   // in quella metà i nemici ignorano quasi tutto, tranne le reazioni
   function stagioneDi(s) {
     const { stagioni } = D.regioni[s.regione];
     if (!stagioni || s.sfida) return null;
@@ -4789,7 +4995,7 @@ function creaRegole(DATI) {
     s.fase = 'sconfitta';
     delete s.carte;
     ev.push({ tipo: 'sconfitta' });
-    if (!s.ondata && !s.tomba && !s.saggio && !s.sfida) sali(s, ev);
+    if (!s.ondata && !s.tomba && !s.saggio && !s.scuola && !s.sfida) sali(s, ev);
   }
 
   // strada: quella scelta per arrivarci, se in quella regione ci sono
@@ -5557,7 +5763,7 @@ function creaRegole(DATI) {
       s.fase = 'uscita';
       return;
     }
-    if (s.saggio) { s.fase = 'uscita'; return; }
+    if (s.saggio || s.scuola) { s.fase = 'uscita'; return; }
     if (s.tomba) {
       s.guadagni.essenzaOmbre = premioOmbra(s, s.tomba, s.ombre[s.tomba], s.volte);
       s.guadagni.lacrime = lacrimeOmbra(s, s.tomba, s.volte);
@@ -5633,7 +5839,7 @@ function creaRegole(DATI) {
     else s.guadagni.oroUnici += D.guadagni.oroSenzaUnici;
   }
   function premioNemico(s, n) {
-    if (n.evocato || s.ondata || s.tomba || s.saggio || s.sfida) return;   // nei Sotterranei conta solo il bottino, nel cimitero il premio dell'ombra
+    if (n.evocato || s.ondata || s.tomba || s.saggio || s.scuola || s.sfida) return;   // nei Sotterranei conta solo il bottino, nel cimitero il premio dell'ombra
     const { oroNemici, essenzaCapi, parteRipetuta } = D.guadagni, { nemico, capo } = G.livelli.esperienza, quanta = essenzaCapi[n.tipo] ? capo : nemico;
     if (s.schiera && s.schiera.gruppi.slice(s.schiera.meta + 1).some(g => essenzaCapi[n.tipo] && gruppo({ ...s, gruppo: g }).nemici.includes(n.tipo))) return;   // è solo a metà: il premio arriva battendo anche il resto
     s.guadagni.esperienza += quanta;
@@ -5898,7 +6104,7 @@ function creaRegole(DATI) {
   function infliggi(s, b, danno, ev, { passa = false, sotto = false, ...extra } = {}) {
     if (b.pv <= 0) return;
     if (danno <= 0 && b.immune) return void ev.push({ tipo: 'immune', id: b.id });
-    const prima = b.pv, puro = puroSu(b, danno, extra.reazione), { assorbito, perso, pv } = extra.vero ? { assorbito: 0, perso: puro, pv: Math.max(0, b.pv - puro) } : colpito(s, b, danno, extra.critico || passa, sotto, !!extra.reazione);
+    const prima = b.pv, puro = puroSu(b, danno, extra.reazione), { assorbito, perso, pv: resta } = extra.vero ? { assorbito: 0, perso: puro, pv: Math.max(0, b.pv - puro) } : colpito(s, b, danno, extra.critico || passa, sotto, !!extra.reazione), pv = s.scuola ? Math.max(resta, tieneInPiedi(s, b)) : resta;
     cambia(ev, b, assorbito ? { pv, scudo: b.scudo - assorbito } : { pv }, 'danno', { valore: perso, assorbito, ...extra });
     if (b.lato === 'nemici') lega(s, ev, b, prima - b.pv);
     if (b.lato === 'eroi' && parante(s)) cambiaEnergiaPropria(s, ev, parante(s), Math.round((prima - b.pv) / b.pvMax * 100) * contaConto(parante(s)), true);
@@ -6053,7 +6259,7 @@ function creaRegole(DATI) {
     const forza = eroe.attacco * piuSkill(s, idSkill) * mediaCritici(s, eroe) * (1 + miccia + catalizza) * conArma(eroe, 'piuReazioni') * tifo(s) * grinta(eroe);
     let { risonanza, ultimaReazione } = s;
     return Object.entries(per).map(([id, su]) => {
-      const k = REAZIONI[id], doppia = risonanza >= RISONANZA.massimo, volte = !doppia ? 1 : ha(s, 'cassaArmonica') ? valore(s, 'cassaArmonica').molt : RISONANZA.molt;
+      const k = REAZIONI[id], doppia = risonanza >= RISONANZA.massimo, volte = doppia ? risonanzaDi(s).molt : 1;
       risonanza = doppia || id === ultimaReazione ? 0 : risonanza + 1;
       ultimaReazione = id;
       const presi = k.su === 'tutti' ? vivi(s.nemici) : k.su === 'tracce' ? vivi(s.nemici).filter(n => n.traccia || colpiti.includes(n)) : k.su ? su : [];
@@ -6061,6 +6267,8 @@ function creaRegole(DATI) {
       return { id, su, doppia, risonanza, colpi, turni: k.molt ? k.turni || 0 : (k.turni || 0) * volte, cura: (k.cura || 0) * volte * (1 + (s.eroi.some(e => e.pv > 0 && D.personaggi[e.id].passiva === 'radici') ? conNodi(s, 'radici').fioritura : 0)) };
     });
   }
+  // Per l'interfaccia, solo quando gioca la gilda: a che punto è la Risonanza e quanto vale la reazione che arriva quando è piena
+  const risonanzaDi = s => (s.gilda ? { livello: s.risonanza, massimo: RISONANZA.massimo, molt: ha(s, 'cassaArmonica') ? valore(s, 'cassaArmonica').molt : RISONANZA.molt } : null);
   // Tutte quelle di una mossa. Se la fanno in due, il secondo trova le tracce e la Risonanza che lascia il primo
   function reazioniMossa(s, idSkill, bersagli) {
     const [eroe, altro] = autoriDi(s, idSkill), prime = reazioniDi(s, eroe, idSkill, bersagli);
@@ -6490,7 +6698,8 @@ function creaRegole(DATI) {
   // soloLecite: quando Auto cerca una mossa che non infrange niente
   const blocco = (s, idSkill) => bloccoMossa(s, idSkill) ?? (s.soloLecite && vietata(s, idSkill).length ? 'legge' : null);
   const bloccoMossa = (s, idSkill) => motivoMossa(s, idSkill) ?? (s.carte?.mazzo && s.carte.mazzo.scelta !== idSkill ? 'coperta' : null);
-  function motivoMossa(s, idSkill) {
+  const motivoMossa = (s, idSkill) => motivoDaSolo(s, idSkill) ?? (permessa(s, idSkill) ? null : 'lezione');
+  function motivoDaSolo(s, idSkill) {
     const k = conNodi(s, idSkill), eroe = unita(s, s.attore);
     if (s.fase !== 'azione' || !mosseEroe(eroe).includes(idSkill)) return 'turno';
     if (k.pausa && eroe.ultima === idSkill) return 'riposo';
@@ -6501,7 +6710,8 @@ function creaRegole(DATI) {
   const giaSubito = (s, e) => (e.id === s.attore ? e.ancora > 0 : e.attesa <= EPS);   // tocca già a lui
   // Promessa mantenuta arriva subito, ma si lancia dal turno dopo della guida: in quello del lancio i turni della promessa sono ancora tutti
   const appenaUnita = s => coppia(s).some(e => e.unione?.turni === D.ulti[ultiPortata(s)].unisce);
-  function bloccoUlti(s, id) {
+  const bloccoUlti = (s, id) => bloccoUltiDaSolo(s, id) ?? (permessa(s, id) ? null : 'lezione');
+  function bloccoUltiDaSolo(s, id) {
     const k = conNodi(s, id);
     if (scordato(s, 'ulti')) return 'dimenticata';
     if (s.fase !== 'azione' && s.fase !== 'avanza') return 'adesso';
@@ -6545,7 +6755,12 @@ function creaRegole(DATI) {
     }
   }
 
+  // In una lezione, se il passo dice su chi, solo lui
   function bersagliValidi(s, idSkill) {
+    const validi = bersagliSuoi(s, idSkill), { fai, su } = passoLezione(s) || {}, lui = fai?.includes(idSkill) && su !== undefined && validi.find(u => u.id === (typeof su === 'number' ? s.nemici[su]?.id : su));
+    return lui ? [lui] : validi;
+  }
+  function bersagliSuoi(s, idSkill) {
     const k = conNodi(s, idSkill);
     if (k.rialza) return s.eroi.filter(e => e.pv > 0 || ((k.sempre || !e.rialzato) && !fuori(e)));
     if (k.bersaglio === 'party') return vivi(s.eroi);
@@ -8066,7 +8281,7 @@ function creaRegole(DATI) {
   // Per l'interfaccia: quelli di quel personaggio, con il nome che hanno nei testi
   const temprePersonali = eroe => [{ id: 'votiva', blocco: bloccoVotiva, compra: votiva, valori: valoriVotiva }, { id: 'inRosso', blocco: bloccoInRosso, compra: inRosso, valori: valoriInRosso }].filter(({ id }) => D.forgia[id].per === eroe);
   const valoriVotiva = () => ({ prezzo: D.forgia.votiva.prezzo, percento: D.forgia.votiva.ricarica });
-  const valoriSovratempra = () => ({ prezzo: D.forgia.sovratempra.prezzo, percento: D.forgia.sovratempra.cambio });
+  const valoriSovratempra = () => ({ prezzo: D.forgia.sovratempra.prezzo, percento: D.forgia.sovratempra.cambio, massimo: Math.round((G.critProbabilita + D.forgia.livelli.at(-1).critico) * 100) });   // massimo: dove arriva il critico con la sola Tempra
 
   // --- Effetti dei critici ---
   const EC = D.effettiCritici, effettiAperti = p => p.completate[EC.dopo] > 0;
@@ -8264,6 +8479,59 @@ function creaRegole(DATI) {
     iniziaPiano(s, 1);
     return s;
   }
+  // --- Le lezioni al piano terra ---
+  const lezioni = Object.keys(D.scuola.lezioni);
+  const lezioneDi = s => D.scuola.lezioni[s.scuola.id];
+  const passoLezione = s => (s.scuola && lezioneDi(s).passi[s.scuola.passo]) || null;
+  const lezioneAperta = (p, id) => { const { dopo, squadra } = D.scuola.lezioni[id]; return (!dopo || p.completate[dopo] > 0) && squadra.every(x => !idReclute.includes(x) || p.reclute.includes(x)); };
+  // Sono tutti com'è chi comincia: conta la meccanica, non quanto si è forti. I progressi di chi gioca non si toccano
+  function iniziaLezione(p, id, seme = D.scuola.seme) {
+    if (!lezioni.includes(id) || !lezioneAperta(p, id)) return null;
+    const { regione, squadra: chi, ulti, proprie = {}, completate = [] } = D.scuola.lezioni[id], nuovi = { ...nuoviProgressi(), guida: p.guida, proprie };
+    for (const x of completate) nuovi.completate[x] = 1;
+    const s = nuovaRun(seme, chi.some(dellaGilda) ? { ...tuttaLaGilda({ ...nuovi, gilda: [] }), proprie } : nuovi, false, regione, 0, null, chi);
+    Object.assign(s, { scuola: { id, passo: 0, fatte: 0 }, adatta: null, contatore: 0, energia: 0, ...(ulti && { ulti }) });
+    iniziaPiano(s, 1);
+    preparaPasso(s);
+    return s;
+  }
+  // Chi non può cadere: la squadra mai, l'ultimo nemico finché c'è ancora da imparare. Chi ha altre barre di vita le può perdere
+  const tieneInPiedi = (s, b) => { const passo = passoLezione(s); return b.lato === 'eroi' || (passo && !passo.libero && !passo.cadono && b.barra >= barreDi(b) && vivi(s.nemici).length === 1) ? 1 : 0; };
+  const possibile = (s, id) => (Object.hasOwn(D.ulti, id) ? bloccoUltiDaSolo(s, id) : motivoDaSolo(s, id)) === null;
+  function permessa(s, id) {
+    const passo = passoLezione(s), quali = passo?.fai || passo?.solo;
+    return !passo || (!passo.leggi && (!quali || quali.includes(id) || !quali.some(x => possibile(s, x))));
+  }
+  // Chi è di turno non può fare quello che il passo chiede: intanto si fa quel che si vuole
+  const intantoLibero = s => { const { fai } = passoLezione(s) || {}; return !!fai && s.fase === 'azione' && !fai.some(x => possibile(s, x)); };
+  function preparaPasso(s) {
+    const { dai } = passoLezione(s) || {};
+    if (!dai) return;
+    const { eroi = {}, nemici = [], leggi, tocca: prossimo, ...suoi } = dai, mette = (u, { pv, ...campi }) => Object.assign(u, campi, pv && { pv: Math.round(u.pvMax * pv) });
+    Object.assign(s, suoi);
+    if (leggi) Object.assign(s.leggi, copia(leggi));
+    for (const [id, campi] of Object.entries(eroi)) mette(unita(s, id), campi);
+    nemici.forEach((campi, i) => campi && s.nemici[i]?.pv > 0 && mette(s.nemici[i], campi));
+    if (prossimo) for (const u of [...vivi(s.eroi), ...vivi(s.nemici)]) if (u.id !== s.attore) u.attesa = u.id === prossimo ? 0 : Math.max(1, u.attesa);
+  }
+  // Il passo dopo. Finiti i passi la lezione è finita, anche se il nemico è ancora in piedi
+  function avantiLezione(s) {
+    if (!passoLezione(s)) return;
+    Object.assign(s.scuola, { passo: s.scuola.passo + 1, fatte: 0 });
+    if (passoLezione(s)) preparaPasso(s); else s.fase = 'uscita';
+  }
+  const capitato = (s, ev, { lato, ...campi }) => (!lato || unita(s, ev.id)?.lato === lato) && Object.entries(campi).every(([k, v]) => (v === true ? !!ev[k] : ev[k] === v));
+  // Dagli eventi di una mossa o di un turno si capisce se il passo è fatto. Restituisce se si è andati avanti
+  function seguiLezione(s, eventi) {
+    const prima = s.scuola?.passo;
+    for (const ev of s.scuola ? eventi || [] : []) {
+      const passo = passoLezione(s);
+      if (!passo || passo.leggi || passo.libero || s.fase === 'uscita') break;
+      const fatto = passo.fai ? passo.fai.includes(ev.tipo === 'azione' ? ev.skill : ev.tipo === 'ulti' && ev.ulti) : [passo.finche].flat().some(x => capitato(s, ev, x));
+      if (fatto && ++s.scuola.fatte >= (passo.volte || 1)) avantiLezione(s);
+    }
+    return s.scuola?.passo !== prima;
+  }
   // Come sopra: la run salvata al guardiano non si tocca
   const sfidabile = (p, tipo) => (tipo === STAMPEDE ? stampedeAperta(p) : tipo === PROVA ? provaAperta(p) : tombaAperta(p, tipo));
   // seconda: come nei Sotterranei. La prova della strega sveglia i tratti della squadra della storia, e la gioca solo lei
@@ -8286,7 +8554,7 @@ function creaRegole(DATI) {
   const valoriClausola = id => { const c = D.clausole.lista[id], percento = n => Math.round(n * 100); return { oro: percento(c.oro), vita: percento((c.vita || 1) - 1), danno: percento((c.danno || 1) - 1), punti: c.punti || 0 }; };
   const totaleGuadagni = s => ({ oro: s.guadagni.oroNemici + s.guadagni.oroPiani + s.guadagni.oroUnici + s.guadagni.oroOndate + oroClausole(s), essenza: s.guadagni.essenzaCapi + s.guadagni.essenzaBuff + s.guadagni.essenzaOmbre, lacrime: s.guadagni.lacrime, medaglie: s.guadagni.medaglie, pergamene: s.guadagni.pergamene, esperienza: s.guadagni.esperienza });
   function incassa(p, s) {
-    if (s.saggio) return;
+    if (s.saggio || s.scuola) return;
     p.quest = s.quest;
     if (s.sfida) return;
     const tot = totaleGuadagni(s);
@@ -8309,7 +8577,7 @@ function creaRegole(DATI) {
   }
 
   // --- Salvataggio: testo <-> progressi, senza sapere dove viene conservato
-  const scriviSalvataggio = (p, altro = {}, run = null) => JSON.stringify({ versione: D.versioneSalvataggio, ...altro, progressi: p, run: inCorso(run) && !run.saggio && !run.sfida ? run : null });
+  const scriviSalvataggio = (p, altro = {}, run = null) => JSON.stringify({ versione: D.versioneSalvataggio, ...altro, progressi: p, run: inCorso(run) && !run.saggio && !run.scuola && !run.sfida ? run : null });
   // Una run è riprendibile se ha la stessa forma di una nuova e conosce solo id esistenti; altrimenti null.
   // Resta con il party con cui era partita, anche se nel frattempo si è unita una recluta
   const leggiValide = (s, lotta) => lotta && [s.leggi.attive, s.leggi.prossime].every(l => Array.isArray(l) && l.every(id => Object.hasOwn(L.elenco, id))) && Array.isArray(s.leggi.ultimi) &&
@@ -8732,7 +9000,8 @@ function creaRegole(DATI) {
            resiste, resisteFuoco, resisteRitardo, ritardabile, ladro, effettiAperti, effettoDi, scegliEffetto, camerinoAperto, cambiaEffetto, valoriEffetto, dannoCerone, toglieCura, dannoContro, controPrevisto, sinergieDi, valoriSinergia, combinazioni, valoriCombinazione, nuoviProgressi, squadra, squadraPiena, postiCompagni, postoLibero, compagniRipartenza, disponibile, reclutaInArrivo, accogli, scegliRecluta, lasciaRecluta, runDiProva, compagno, coppia, previsioni, inPericolo, costoDi, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, portaGear, lastreMassime, scudoMassimo, barreDi, esitoColpo, dannoIntero, passaSotto, livelloMassimo, livelloInVendita, prossimoLivello, forgiaAperta, criticoDi, prossimaTempra, tempra, compra, equipaggia, rami, ramo, nodiVisibili, nodoPrecedente, nodoAperto, sbloccabile, sblocca, sbloccabili, sbloccaRamo, costoNodi, valoreNodi, rimborsa, haTratto, stregaAperta, trattiDi, prezzoTratto, prossimoTratto, bloccoTratto, svegliaTratto, valoreTratti, rimborsaTratti, fonte, lacrimePer, lacrimeOmbra, donoStrega, valoriTratto, daMaledire, costoVita,
            rivali, guadagno, indole, STAMPEDE, stampedeArrivata, stampedeAperta, perStampede, squadreValide, squadreProposte, iniziaStampede, ondataStampede, ondateStampede, scambiaOndata, entraOndata, lasciaStampede, premioStampede, daMiniboss, pianoMiniboss, buffMiniboss, capiStampede, nemiciOndata: s => coppiaDi(s),
            PROVA, sfidabile, tombe, postoCapo, cimiteroAperto, tombaAperta, premioOmbra, volteMassime, sogliaRinascita, unaVita, iniziaOmbra,
-           iniziaGilda, dellaGilda, gildaAperta, costruisciGilda, arruola, iniziaSeconda, iniziaSaggio, tuttaLaGilda, dati: D, colpitiCon, reazioniPreviste, valoriReazione,
+           lezioni, lezioneAperta, iniziaLezione, passoLezione, avantiLezione, seguiLezione, intantoLibero,
+           iniziaGilda, dellaGilda, gildaAperta, costruisciGilda, arruola, iniziaSeconda, iniziaSaggio, tuttaLaGilda, dati: D, colpitiCon, reazioniPreviste, valoriReazione, risonanzaDi,
            regioneOndate, iniziaOndate, bottino, aumentoOndata, minibossOndata, inFondo, rilancioOndata, parteNodi, siAdatta, valoriDi, rilancia, esciOndate, iniziaRun, scegliGuida, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, qualeTesto, valoriNodo, unici, uniciDi, uniciPresi,
            fila, pianiDi, pianiRun, pianoAttuale, difesa, intervallo, suUno, radunati, passante, nellaGilda, prezzoGilda, iniziaSfida, mete, stagioneDi, scambiaMete, entraMeta, conMete, mancaGilda, tutti, tocca, monetaDi, desidera, bloccoDesiderio, desiderioAutomatico, chiPaga, resaDesiderio: resa, conDebiti, regioneAperta, regioniAperte, regioniProssime,
            nuovaRun, primoGiro, stradeAperte, scegliStrada, oroTrovato, categoriaDi, aiutati, siCombinano, combinati, riposa, potenziabili, intesaMassima, avanza: conScotta(avanza), conta, risolviParata: conScotta(risolviParata), caricaPropria, valoriEnergia, posizioneParata, esitoParata, parataAutomatica, valoriParata, parante, esegui: conScotta(esegui), lanciaUlti: conScotta(lanciaUlti), bloccoUlti, ultiDi, ultiScelta, ultiInsieme, ultiInDue, inDuePer, inDueAperta, costoPropria, energiaMassima, autoriDi, runInDue, ultiPer, ultiAperteDi, propriaDi, scegliPropria, ultiAperte, scegliUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, barraTurni, intenzione, blocco,

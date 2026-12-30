@@ -213,14 +213,16 @@ test('statistiche: il verde è ciò che si perde restando senza gear, nodi e tem
   for (const v of zero.valoriScheda('lui')) assert.equal(v.piu, '');
 });
 
-test('la prima volta la tab sceglie chi si è, e il pulsante entra', () => {
+test('la prima volta la tab sceglie chi si è, e il pulsante porta alla torre', () => {
   const S = scheda('it', 640, 360, { pieno: false, scelta: false }), { partita: p, cornice: c } = S;
   let entrato = 0;
+  const pagine = [];
   p.entra = () => entrato++;
+  S.vai = nome => pagine.push(nome);
   S.cambiaTab(1);
   assert.deepEqual([p.squadra.protagonista, p.squadra.scelta], ['lei', false]);
   tocca(c, 'Entra come Jane');
-  assert.deepEqual([p.squadra.protagonista, p.squadra.scelta, entrato], ['lei', true, 1]);
+  assert.deepEqual([p.squadra.protagonista, p.squadra.scelta, entrato, pagine], ['lei', true, 0, ['torre']]);   // nella torre c'è già scelto il piano terra, con il tutorial
 });
 
 test('dopo, sfogliare le tab non cambia chi si è: lo fa solo il pulsante', () => {

@@ -100,12 +100,13 @@ Object.assign(Pannello.prototype, {
       }
     // Un capo altissimo, con il nome già in cima: si mette al suo fianco, tra lui e la squadra, dove non copre nessuno
     const { fianco } = attore.a;
-    for (let y = Math.max(cima, base); !posto && y + h < cy - 20; y += 4) for (const x of [cx - fianco - l - 4, cx + fianco + 4, cx - fianco - l - 24, cx + fianco + 24]) {
+    for (let y = Math.max(cima, base); !posto && y + h < cy - 20; y += 4) for (const x of [cx - fianco - l - 4, cx + fianco + 4, cx - fianco - l - 24, cx + fianco + 24, cx - fianco - l - 44]) {
       const r = [Math.round(x), y, l, h];
       if (x >= sinistra && x + l <= destra && libero(r, 1)) { posto = r; break; }
     }
     posto ??= [Math.max(sinistra, Math.min(destra - l, Math.round(cx - l / 2))), Math.max(cima, base), l, h];
     presi.push(posto);
+    this.postiIntento.set(n.id, posto);
     const x = posto[0] - cx, y = posto[1] - cy, sotto = targa[1] - cy;
     if (sotto - (y + h) > 4) { g.fillStyle(C.bordo); g.fillRect(Math.max(x + 4, Math.min(x + l - 6, 0)), y + h, 2, sotto - y - h); }   // filo che lo lega al nemico
     let su2 = y;

@@ -93,7 +93,7 @@ Object.assign(Schermate.prototype, {
         squadra.scelta = true;
         p.guida(id);
         p.salva();
-        prima ? p.entra(false) : this.rifai();
+        prima ? this.vai('torre') : this.rifai();
       }, { vivo: true });
       f.y += 38;
     }
@@ -174,6 +174,7 @@ Object.assign(Schermate.prototype, {
     const testi = this.altriEffetti(tutte).filter(k => tutte[k] !== (k.startsWith('molt') ? 1 : 0)).map(k => this.effettoGear(k, tutte[k]));
     testi.push(...Object.values(pr.equip[id]).filter(g => R.possiede(pr, g) && R.serveAdesso(pr, g)).map(g => this.effettoUlti(g)).filter(Boolean));   // solo quelli della ulti che porta
     if (testi.length) { f.y += 2; f.paragrafo(this.maiuscola(testi.join(', ')) + '.', C.bene); }
+    if (D.personaggi[id].cure) f.paragrafo(p.t('grafica.scheda.menoCure', { percento: Math.round((1 - D.personaggi[id].cure) * 100) }), C.male);
     f.y += 4;
   },
 
@@ -223,7 +224,7 @@ Object.assign(Schermate.prototype, {
       f.carte(altre.map(v => this.cartaAbilita(id, v)), 190);
     }
     f.y += 4;
-    if (sale) f.paragrafo(this.m('testo'));
+    if (sale) f.carta({ titolo: this.m('titolo'), righe: [this.m('testo', D.generali.livelliSkill)] });   // una carta: nelle carte le parole si toccano
   },
   // Una mossa, una passiva, un tratto o una sinergia. gruppo e id dicono quale. Le skill hanno un livello: toccando la carta si alza
   cartaAbilita(eroe, { gruppo, id, icona, tipo, nome, testo, ferma }) {

@@ -1,10 +1,11 @@
-/* ETICHETTE: le targhe sotto alla barra dei turni, accanto alla legenda: il pubblico, le leggi, la moneta del Pozzo.
+/* ETICHETTE: le targhe sotto alla barra dei turni, accanto alla legenda: il pubblico, le leggi, la Risonanza della gilda, la moneta del Pozzo.
    Una nuova è una voce di ETICHETTE: si mettono da sole una sotto all'altra, le intenzioni dei nemici si scansano e il controller le trova.
    c: quando c'è; disegna(q, x, y, spazio): la disegna alta 22 e dice quanto è larga; tocca: che cosa fa (null: non si tocca); parole: le voci del glossario che spiega;
    azione e lettera: il tasto che la usa (il controller ne ha uno per tutte, "desiderio"). Una zona ne può avere di sue: ETICHETTE.push({ ... }) dal suo file. */
 const ETICHETTE = [
   { id: 'favore', c: p => R.conPubblico(p.stato), disegna: (q, ...posto) => q.disegnaFavore(...posto), tocca: q => q.spiega('favore'), parole: ['favore'] },
   { id: 'leggi', c: p => !!p.leggi, disegna: (q, ...posto) => q.disegnaLeggi(...posto), tocca: q => q.spiega('leggi'), parole: ['leggi'] },
+  { id: 'risonanza', c: p => !!R.risonanzaDi(p.stato), disegna: (q, ...posto) => q.disegnaRisonanza(...posto), tocca: q => q.spiega('risonanza'), parole: ['risonanza'] },
   { id: 'moneta', c: p => !!(p.pozzo && R.monetaDi(p.stato)), disegna: (q, ...posto) => q.disegnaMoneta(...posto), tocca: q => q.partita.apriMoneta(), parole: ['desiderio', 'debito'], azione: 'desiderio', lettera: 'D' },
 ];
 const ALTA_ETICHETTA = 22, PASSO_ETICHETTE = 25;
@@ -60,6 +61,18 @@ Object.assign(Pannello.prototype, {
       this.fondo.fillStyle(C.bordo); this.fondo.fillRect(X + 5 + i * 8, y + 6, 6, 10);
       this.fondo.fillStyle(i < L.serie ? C.bene : C.spento); this.fondo.fillRect(X + 6 + i * 8, y + 7, 4, 8);
     }
+    return l;
+  },
+  // La gilda: quante reazioni diverse di fila mancano a quella che vale di più. Se non ci sta tutto si toglie il nome: restano l'icona, le tacche e quante ne mancano
+  disegnaRisonanza(x, y, spazio) {
+    const p = this.partita, C = ASPETTO.colori, { massimo, molt } = R.risonanzaDi(p.stato), livello = p.risonanza ?? p.stato.risonanza, piena = livello >= massimo;
+    const testo = chiave => p.t('grafica.scontro.risonanza.' + chiave, { numero: massimo - livello, molt }), effetto = testo(piena ? 'piena' : 'mancano');
+    const larghezza = nome => 22 + (nome ? this.larga(nome) + 6 : 0) + massimo * 6 + 5 + this.larga(effetto) + 6, nome = [testo('nome'), ''].find(n => larghezza(n) <= spazio) ?? '', l = larghezza(nome), X = x + 22 + (nome ? this.larga(nome) + 6 : 0);
+    this.scheda(x, y, l, ALTA_ETICHETTA, C.fondo, piena ? C.oro : C.bordo);
+    this.icona(x + 5, y + 4, 'musica');
+    if (nome) this.testo(x + 22, y + 5, nome);
+    this.tacche(X, y + 6, livello, massimo);
+    this.testo(X + massimo * 6 + 5, y + 5, effetto, piena ? C.oro : C.tenue);
     return l;
   },
   // Il Pozzo: la moneta di questo round, chi pagherebbe un desiderio e quanti debiti ha ogni squadra. In rosso, quello che si sta già pagando

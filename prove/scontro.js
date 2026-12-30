@@ -390,6 +390,33 @@ test('sulla barra un milione è ben più largo di centomila, ed è centrato', ()
   }
 });
 
+test('la Risonanza si vede solo con la gilda, sta nello schermo, dice quante ne mancano e si spiega', () => {
+  assert.equal(R.risonanzaDi(scontro().stato), null);
+  const { massimo, molt } = D.elementi.risonanza, voce = ETICHETTE.find(e => e.id === 'risonanza');
+  assert.ok(!voce.c(scontro().p));
+  for (const lingua of LINGUE) for (const [l, a] of MISURE) for (let livello = 0; livello <= massimo; livello++) {
+    const { p, P, F } = scontro({ lingua, l, a, gilda: true, regione: 'fucina' }), caso = `${lingua} ${l}x${a}, ${livello}`;
+    assert.ok(voce.c(p), caso);
+    p.risonanza = livello;
+    const [x, y] = F.favore, larghezza = voce.disegna(P, x, y, F.largo - 4 - x), detto = P.scritte.map(q => q.t).join(' ');
+    for (const q of P.scritte) assert.ok(q.x + q.l <= x + larghezza - 4, `${caso}: "${q.t}" esce dalla targa`);
+    assert.ok(x + larghezza <= F.largo - 4 && P.scritte[0].t === TESTI[lingua].grafica.scontro.risonanza.nome, `${caso}: troppo larga, o senza il nome`);
+    assert.ok(detto.includes(`x${molt}`) && (livello === massimo || detto.endsWith(String(massimo - livello))), `${caso}: "${detto}"`);
+    assert.ok(TESTI[lingua].grafica.glossario[voce.parole[0]]);
+  }
+});
+
+test('ogni reazione dice il suo nome, e la Risonanza che si vede è quella di quel momento', () => {
+  for (const lingua of LINGUE) for (const reazione of Object.keys(D.elementi.reazioni)) for (const doppia of [false, true]) {
+    const { p, stato } = scontro({ lingua, gilda: true, regione: 'fucina' }), saltati = [], nome = TESTI[lingua].gilda.reazioni[reazione].nome;
+    Object.assign(p, { stanza: { pausa: niente }, attore: id => id, dico(f) { this.detto = f; }, pannello: { numero: (a, t) => saltati.push([a, t]) } });
+    p.ev_reazione({ reazione, id: stato.eroi[0].id, bersagli: reazione === 'fioritura' ? [] : [stato.nemici[0].id], doppia, risonanza: doppia ? 0 : 2 });
+    assert.equal(p.risonanza, doppia ? 0 : 2);
+    assert.ok(p.detto().includes(nome) && !/[{}]|undefined/.test(p.detto()), p.detto());
+    assert.equal(p.detto().includes('x' + D.elementi.risonanza.molt), doppia);
+    assert.deepEqual(saltati, [[reazione === 'fioritura' ? stato.eroi[0].id : stato.nemici[0].id, doppia ? `${nome} x${D.elementi.risonanza.molt}` : nome]]);
+  }
+});
 // --- Energia e ulti si spiegano per il personaggio di cui si legge ---
 const TUTTI = Object.keys(D.personaggi), diChi = (id, u) => (D.ulti[u].di ? id : 'coppia');
 test('toccando "energia" si legge la ulti giusta: il suo nome, quanta ne serve e i suoi numeri, per ogni personaggio', () => {

@@ -27,6 +27,7 @@ Object.assign(Pannello.prototype, {
     return presi[0]?.id ?? sopra;
   },
   disegnaTarghe() {
+    this.postiStati.clear();
     const p = this.partita, inGioco = ['avanza', 'azione', 'parata'].includes(p.stato.fase), posti = [], presi = [], mirando = !!p.mostrata && (p.mioTurno || p.staMirando);
     for (const n of [...p.stato.nemici, ...p.stato.eroi]) {
       const u = p.vista.get(n.id), attore = this.scena.attori.get(n.id), t = this.targa(n.id), visibile = !!attore && u.pv > 0 && inGioco;
@@ -46,9 +47,10 @@ Object.assign(Pannello.prototype, {
     }
     // Prima vita e stati di tutti, poi le intenzioni: ognuna cerca un posto libero sopra al suo nemico, i boss per primi perché le loro sono le più grandi, cominciando da quello contro il bordo
     presi.push(...posti.map(q => (q.targa = this.targaNemico(q, mirando))));
-    for (const r of [...(this.scena.formato.cima ? [] : this.inVista().map(e => e.posto)), !this.scena.formato.legenda.inBasso && this.legenda.riquadro]) if (r) { const [x, y, l, a] = r, [ix, iy] = this.scena.formato.inquadra, { nemici } = ASPETTO.inquadratura; presi.push([x + ix + nemici, y + iy, l, a]); }
+    for (const r of [...(this.scena.formato.cima ? [] : this.inVista().map(e => e.posto)), !this.scena.formato.legenda.inBasso && this.legenda.riquadro, this.guida.riquadro]) if (r) { const [x, y, l, a] = r, [ix, iy] = this.scena.formato.inquadra, { nemici } = ASPETTO.inquadratura; presi.push([x + ix + nemici, y + iy, l, a]); }
     const lunga = q => p.previsioni[q.n.id]?.perfora && p.previsioni[q.n.id].colpi.length > 3;   // un colpo che ne attraversa tanti è il più largo da scrivere: sceglie per primo
-    if (!p.occupato) for (const q of posti.sort((a, b) => !!lunga(b) - !!lunga(a) || !!D.nemici[b.u.tipo].capo - !!D.nemici[a.u.tipo].capo || (D.nemici[a.u.tipo].capo ? b.attore.casa.x - a.attore.casa.x : b.attore.casa.y - a.attore.casa.y))) if (q.n.pv > 0) this.intento(q, presi);
+    this.postiIntento.clear();
+    if (!p.occupato || this.guida.attende) for (const q of posti.sort((a, b) => !!lunga(b) - !!lunga(a) || !!D.nemici[b.u.tipo].capo - !!D.nemici[a.u.tipo].capo || (D.nemici[a.u.tipo].capo ? b.attore.casa.x - a.attore.casa.x : b.attore.casa.y - a.attore.casa.y))) if (q.n.pv > 0) this.intento(q, presi);
     for (const [id, t] of this.targhe) if (!R.unita(p.stato, id)) { t.c.setVisible(false); t.z.setActive(false).setVisible(false); if (t.z.input) t.z.input.enabled = false; }   // chi si è seduto a guardare
     for (const id of [...this.targhe.keys()]) if (!p.vista.has(id)) {
       const t = this.targhe.get(id);
@@ -189,6 +191,7 @@ Object.assign(Pannello.prototype, {
     if (!voci.length && !altri) return;
     const giu = Math.min(8, iy + scena - 19 - attore.casa.y), X = attore.casa.x;   // non finisce sotto al messaggio
     let x = Math.max(da, Math.min(fino - l, X - Math.floor(l / 2))) - X;         // e non esce dallo schermo
+    this.postiStati.set(u.id, [X + x, attore.casa.y + giu, l, 17]);
     this.scheda(x, giu, l, 17, C.fondo, this.puntato === u.id ? C.testo : C.bordo, g);
     x += 2;
     for (const { icona, numero, l: li } of voci) {

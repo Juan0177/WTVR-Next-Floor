@@ -222,6 +222,18 @@ Alla porta della torre, quando c'è qualcosa da scegliere. A sinistra c'è la to
 - Finestre accese e stendardo segnano i boss battuti. Davanti alla porta c'è la squadra che sta per entrare.
 - I pezzi sono quelli della schermata del titolo. Una zona nuova compare da sola: le servono `breve` nei testi della regione, una riga in `zona.regole` di `testi.js`, il suo piano in `pianiRegione` e lo stendardo in `torreCapi`. Le misure sono in `torre`, dentro `aspetto.js`.
 
+## Il tutorial al piano terra
+
+Alla base della torre, nella pagina della scelta della zona, ci sono scontri guidati che insegnano una meccanica alla volta. È già scelto per chi non è mai salito, si può saltare e rifare quando si vuole. Nessuno può cadere, non si vince e non si perde niente, e lo scontro non si salva. Restano solo i nomi delle lezioni finite, in `altro.lezioni`.
+
+Una lezione nuova:
+
+1. una voce in `DATI.scuola.lezioni`: squadra, nemici e `passi`. Il commento lì sopra dice i tipi di passo e i campi;
+2. nome, una riga e il testo di ogni passo in `testi-scuola.js`, in inglese e in italiano, nello stesso ordine. I numeri mai a mano: passano da `Glossario.valori`;
+3. `node grafica/strumenti/genera.js`, poi `node --test prove/scuola.js`, che gioca ogni lezione fino in fondo e controlla che i testi ci stiano.
+
+`dopo` è la zona da finire perché si apra: una lezione non deve mai raccontare ciò che il giocatore non ha ancora incontrato. `mostra` accende un pezzo dello schermo: i nomi possibili sono in `Guida.posto`.
+
 ## La squadra
 
 Una pagina sola (`squadra.js`) per la squadra della storia, per quella della gilda, per tutte e due dove ne servono due e per quelle miste della Stampede. Si apre dalla torre, dal cimitero, dalla sede della gilda e dalla fossa, e ha tre parti.
@@ -316,6 +328,8 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `stati.js`, `legenda.js` | Che stati ha addosso ognuno, e la legenda delle loro icone |
 | `controller.js` | Giocare con un gamepad: lettura dei tasti, cursore, tasti da cambiare; lo scontro da tastiera |
 | `suggerimenti.js` | Il tasto da premere accanto a ogni pulsante |
+| `scuola.js`, `testi-scuola.js` | Il tutorial al piano terra della torre, e la Guida: il foglio che spiega durante uno scontro e accende ciò di cui parla |
+| `consigli.js`, `testi-consigli.js` | I consigli: la prima volta che una meccanica compare in uno scontro, la Guida la spiega. Uno nuovo è una voce di `VOCI_CONSIGLI` e una nei testi, e la sua situazione in `prove/consigli.js` |
 | `prova.js` | `?prova`: entrare subito nel Castello con l'Assassino, senza toccare i salvataggi |
 | `drive.js` | Autosave su Google Drive: quando salvare e quale salvataggio tenere |
 | `partita.js` | Passa i comandi alle regole e ne mostra gli eventi |

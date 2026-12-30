@@ -2,11 +2,11 @@
 const fs = require('fs'), path = require('path');
 const { DATI, TESTI, traduci, creaRegole } = require('./carica')(), leggi = f => fs.readFileSync(path.join(__dirname, '../grafica', f), 'utf8');
 const ASPETTO = require('../grafica/aspetto.js'), avanza = JSON.parse(leggi('lib/carattere.json'));
-new Function('TESTI', leggi('testi.js'))(TESTI);
+for (const f of ['testi.js', 'testi-scuola.js', 'testi-consigli.js']) new Function('TESTI', leggi(f))(TESTI);
 const Controller = { fuoco: null };          // finto: chi vuole quello vero ci collega il suo
 const Phaser = { Scene: class {}, Display: { Color: { HexStringToColor: () => ({ color: 0 }) } } };
 const { Schermate, Foglio, Partita, R, Valute } = new Function('ASPETTO', 'DATI', 'TESTI', 'traduci', 'creaRegole', 'Phaser', 'Effetti', 'Controller', 'location', 'Vestiti', 'aspettoDi',
-  ['mattoni.js', 'valute.js', 'glossario.js', 'partita.js', 'schermate.js', 'scheda.js', 'squadra.js', 'resoconto.js', 'negozio.js', 'buff.js', 'gilda.js', 'schieramento.js', 'stampede.js', 'casa.js'].map(leggi).join('\n') + '; return { Schermate, Foglio, Partita, R, Valute };')(ASPETTO, DATI, TESTI, traduci, creaRegole, Phaser, { tocco: f => f(), fai() {} }, Controller, { search: '' }, { pezzo: () => null, prova: () => null }, id => ASPETTO.unita[id]);
+  ['mattoni.js', 'valute.js', 'glossario.js', 'partita.js', 'schermate.js', 'scuola.js', 'consigli.js', 'scheda.js', 'squadra.js', 'resoconto.js', 'negozio.js', 'buff.js', 'gilda.js', 'schieramento.js', 'stampede.js', 'casa.js'].map(leggi).join('\n') + '; return { Schermate, Foglio, Partita, R, Valute };')(ASPETTO, DATI, TESTI, traduci, creaRegole, Phaser, { tocco: f => f(), fai() {} }, Controller, { search: '' }, { pezzo: () => null, prova: () => null }, id => ASPETTO.unita[id]);
 
 // Phaser che non disegna, e un foglio che segna dove finisce ogni pezzo
 const finto = type => new Proxy({ type }, { get: (o, k, io) => o[k] ?? (() => io) });
@@ -21,7 +21,7 @@ class Segnato extends Foglio {
 }
 // disegna(S): che cosa si rifà a ogni tocco. nomi: quelli scelti da chi gioca
 function schermata(lingua, largo, alto, disegna, nomi = {}, tocca = true) {
-  const p = Object.assign(Object.create(Partita.prototype), { lingua, progressi: R.nuoviProgressi(), riserve: [], scene: [], salvati: 0, salva() { this.salvati++; }, borgo: { tocca },
+  const p = Object.assign(Object.create(Partita.prototype), { lingua, progressi: R.nuoviProgressi(), riserve: [], scene: [], scoperte: [], lezioni: [], consigliVisti: [], salvati: 0, salva() { this.salvati++; }, borgo: { tocca },
     stanza: { formato: ASPETTO.formati[alto > largo ? 'verticale' : 'orizzontale'].disponi(largo, alto) } });
   p.squadra = p.squadraNuova();
   Object.assign(p.squadra.nomi, nomi);

@@ -23,6 +23,8 @@ class Partita {
     this.progressi = R.nuoviProgressi();
     this.squadra = this.squadraNuova();
     this.scoperte = [];                       // le regioni in cui si è entrati almeno una volta
+    this.lezioni = [];                        // quelle finite al piano terra
+    this.consigliVisti = [];                  // i loro id: ognuno si vede una volta (consigli.js)
     this.riserve = [];                        // chi della gilda, per scelta, resta nella sede
     this.scene = [];                          // quelle già viste: chiavi di ASPETTO.borgo.scene, di ASPETTO.introduzioni per le zone, o una di ASPETTO.borgo.segnate
     pannello.collega(this);
@@ -61,7 +63,7 @@ class Partita {
   continua() { if (R.inCorso(this.stato)) this.piano(); else this.schermate.vai('villaggio'); }
   nuova() {
     this.autosave.scollega();                 // prima di salvare: quello su Drive non si copre
-    Object.assign(this, { progressi: R.nuoviProgressi(), stato: null, squadra: this.squadraNuova(), scene: [], scoperte: [], riserve: [] });
+    Object.assign(this, { progressi: R.nuoviProgressi(), stato: null, squadra: this.squadraNuova(), scene: [], scoperte: [], riserve: [], lezioni: [], consigliVisti: [] });
     this.schermate.avviso = null;
     this.salva();
     this.borgo.ricomincia();
@@ -69,7 +71,7 @@ class Partita {
   }
 
   // --- Progressi e salvataggio -----------------------------------------
-  testoSalvataggio() { return R.scriviSalvataggio(this.progressi, { lingua: this.lingua, squadra: this.squadra, scene: this.scene, scoperte: this.scoperte, riserve: this.riserve }, this.stato); }
+  testoSalvataggio() { return R.scriviSalvataggio(this.progressi, { lingua: this.lingua, squadra: this.squadra, scene: this.scene, scoperte: this.scoperte, riserve: this.riserve, lezioni: this.lezioni, consigli: this.consigliVisti }, this.stato); }
   // Il gear addosso si vede sui personaggi, ovunque siano
   vesti() { Vestiti.aggiorna(this.stanza.textures, this.progressi); }
   salva() {
@@ -94,6 +96,8 @@ class Partita {
     this.scene = Array.isArray(letto.altro.scene) ? letto.altro.scene.filter(s => s in ASPETTO.borgo.scene || s in ASPETTO.introduzioni || ASPETTO.borgo.segnate.includes(s)) : [];
     // Fino al 29 dicembre 2026 "moneta" si perdeva a ogni ricarica: chi ha già assunto Juan il lancio l'ha visto
     if (gilda?.includes(DATI.gilda.quest.chi) && !this.scene.includes('moneta')) this.scene.push('moneta');
+    this.lezioni = Array.isArray(letto.altro.lezioni) ? R.lezioni.filter(id => letto.altro.lezioni.includes(id)) : [];
+    this.consigliVisti = letto.altro.consigli ? Consigli.letti(letto.altro.consigli) : [];
     this.squadra.scelta = !!q?.scelta;
     this.guida(this.squadra.protagonista);
     for (const id of Object.keys(this.squadra.nomi)) this.squadra.nomi[id] = String(q?.nomi?.[id] ?? '').slice(0, 10);
@@ -103,6 +107,7 @@ class Partita {
   incassa(eventi) {
     if (!eventi) return eventi;
     if (this.stato && Array.isArray(eventi)) R.conta(this.stato, eventi);
+    if (this.stato?.scuola) { R.seguiLezione(this.stato, eventi); return eventi; }   // qui non si guadagna e non si salva niente
     R.incassa(this.progressi, this.stato);
     this.salva();
     return eventi;
@@ -173,6 +178,12 @@ class Partita {
       this.borgo.arriva('gilda', 'porta');
       return this.schermate.vai('gilda');
     }
+    if (this.stato?.scuola) {
+      this.stato = null;
+      this.schermate.regioneScelta = 'scuola';
+      this.borgo.arriva('borgo', 'torre');
+      return this.schermate.vai('torre');
+    }
     if (this.stato?.sfida) {
       this.stato = null;
       this.borgo.arriva('borgo', 'passante');
@@ -186,6 +197,7 @@ class Partita {
   ferma() {
     this.giro++;                              // chi aspettava nello scontro di prima si ferma
     this.pannello.interrompiTurni();
+    this.pannello.guida?.togli();
     this.stanza.parata.chiudi();
     this.stanza.carte.chiudi();
     this.vistoMazzo = null;
@@ -195,7 +207,7 @@ class Partita {
     this.ultiChiesta = null; this.monetaChiesta = this.occupato = false;
   }
   // Dove conta solo la bravura Auto non c'è. Nella torre, finché la zona non è stata finita una volta, c'è solo per chi ha sincronizzato con Drive
-  get senzaAuto() { return !!this.stato && (!!this.stato.conti || (!this.autosave?.sincronizzato && R.primoGiro(this.stato))); }
+  get senzaAuto() { return !!this.stato && (!!this.stato.conti || !!this.stato.scuola || (!this.autosave?.sincronizzato && R.primoGiro(this.stato))); }
   // La stanza del piano. Dove ci sono due stagioni, è quella della metà in cui si è
   arreda() {
     const { stato } = this;
@@ -219,6 +231,7 @@ class Partita {
     this.vista.clear();
     if (this.senzaAuto) this.auto = false;
     this.inScena = stato.piano;
+    this.consigliQui = { round: 0, quanti: 0 };   // i consigli già dati in questo scontro
     stanza.svuota();
     this.arreda();
     for (const u of [...stato.eroi, ...stato.nemici]) this.vista.set(u.id, { ...u });
@@ -568,7 +581,7 @@ class Partita {
     this.pannello.disegna();
   }
   cambiaAuto() {
-    if (this.senzaAuto) { Effetti.fai('no', { storto: 0 }); return this.dico(() => this.t(this.stato.conti ? 'grafica.casa.senzaAuto' : this.autosave?.drive ? 'grafica.primoGiro.conDrive' : 'grafica.primoGiro.senzaDrive')); }
+    if (this.senzaAuto) { Effetti.fai('no', { storto: 0 }); return this.dico(() => this.t(this.stato.scuola ? 'grafica.scuola.senzaAuto' : this.stato.conti ? 'grafica.casa.senzaAuto' : this.autosave?.drive ? 'grafica.primoGiro.conDrive' : 'grafica.primoGiro.senzaDrive')); }
     this.auto = !this.auto;
     this.monetaChiesta = false;
     this.pannello.disegna();
@@ -613,6 +626,7 @@ class Partita {
       if (this.mazzo && !this.mescolate) {    // anche quando si riprende una partita salvata a metà. Chi ne ha già girata una le ritrova com'erano
         if (this.mazzo.aperte.length) this.vistoMazzo = this.mazzo; else if (await this.mescola()) return;
       }
+      if (stato.scuola) { if (await this.insegna()) return; if (stato.fase === 'uscita') break; }
       if (stato.fase === 'parata') {
         if (await this.para()) return;
         this.allinea();
@@ -639,7 +653,7 @@ class Partita {
         this.occupato = false;
         return this.riproduci(this.incassa(u ? R.lanciaUlti(stato, c.ulti, c.bersaglio) : R.esegui(stato, c.skill, c.bersaglio)));
       }
-      if (stato.fase === 'azione') break;
+      if (stato.fase === 'azione') { if (await this.consiglia?.()) return; break; }
       if (await this.mostra(this.incassa(R.avanza(stato)))) return;
       this.allinea();
     }
@@ -654,6 +668,7 @@ class Partita {
     this.dico(() => '');
     const dove = ['schieramento', 'buff', 'percorso', 'riposo', 'bivio', 'lato', 'dimentica'].includes(stato.fase) ? stato.fase : 'riepilogo';
     if (dove === 'lato') return this.schermate.vai(dove);
+    if (stato.scuola) { this.segnaLezione(); return this.schermate.vai(dove); }
     this.schermate.dopoScontro(stato.conto, () => this.schermate.vai(dove));
   }
 
@@ -669,7 +684,9 @@ class Partita {
   allinea(muto) {
     for (const u of [...this.stato.eroi, ...this.stato.nemici]) this.vista.set(u.id, { ...u });
     this.ultiVista = this.stato.ulti;
+    this.passoVisto = this.stato.scuola?.passo;
     this.punti = this.stato.punti; this.energia = this.stato.energia; this.intesa = this.stato.intesa; this.favore = this.stato.favore; this.leggi = this.stato.leggi && { ...this.stato.leggi, prossime: R.leggiProssime(this.stato) };
+    this.risonanza = this.stato.risonanza;
     this.pozzo = this.vistaPozzo();
     this.bivio = this.vistaBivio();
     for (const e of this.stato.conti ? this.stato.eroi : []) Object.assign(this.vista.get(e.id), { certo: +R.saraCritico(this.stato, e), conto: R.saraCritico(this.stato, e) ? 0 : R.contoCritico(this.stato, e) });
@@ -1256,6 +1273,14 @@ class Partita {
     this.dico(() => this.t('ui.assoluzione', { percento: R.valoriLeggi(this.stato).percentoAssolto }));
     for (const id of ev.chi) { const a = this.attore(id); if (a.vivo) this.stanza.luci.lampo(a.x, a.petto.y, ASPETTO.luci.colpoForte, 'calda', 700); }
     return this.stanza.pausa(D.tempi.azione * 2);
+  }
+  // Il nome della reazione: nel messaggio, e su chi la subisce (o su chi cura, per la Fioritura) sotto al numero del colpo. I danni arrivano subito dopo, da soli
+  ev_reazione(ev) {
+    this.risonanza = ev.risonanza;
+    const reazione = this.t(`gilda.reazioni.${ev.reazione}.nome`), { molt } = R.risonanzaDi(this.stato), a = this.attore(ev.bersagli[0] ?? ev.id);
+    this.dico(() => this.t('grafica.scontro.risonanza.' + (ev.doppia ? 'doppia' : 'scatta'), { chi: this.nome(ev.id), reazione, molt }));
+    this.pannello.numero(a, ev.doppia ? `${reazione} x${molt}` : reazione, ASPETTO.colori[ev.doppia ? 'oro' : 'essenza'], false, 24);
+    return this.stanza.pausa(D.tempi.stato * this.fretta);
   }
   ev_combo(ev) {
     this.intesa = ev.intesa;
