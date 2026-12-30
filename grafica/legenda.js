@@ -52,6 +52,7 @@ class Legenda extends Mattoni {
   presenti() {
     const { partita: p } = this.pannello, visti = new Map(), segna = (gruppo, id) => { const chiave = gruppo + Legenda.icona([gruppo, id]); if (!visti.has(chiave)) visti.set(chiave, [gruppo, id]); };
     const scena = Stati.scena(p);
+    if ([...p.vista.values()].some(u => u.pv > 0 && u.regola)) segna('nemici', 'regola');   // la regola del boss è la prima cosa da sapere
     if (scena.includes('scudo')) segna('scena', 'scudo');   // in fondo finiva sull'ultima pagina, e non lo trovava nessuno
     for (const gruppo of ['nemici', 'eroi']) for (const u of p.vista.values())
       if (u.pv > 0 && (u.lato === 'eroi') === (gruppo === 'eroi')) for (const [id] of gruppo === 'eroi' ? Stati.eroe(u, this.pannello.sfidato(u.id), p.vista, p.spinta) : Stati.nemico(u, p.vista)) segna(gruppo, id);
