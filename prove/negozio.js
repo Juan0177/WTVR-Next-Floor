@@ -1,5 +1,5 @@
 // Il negozio: armi e armature in caselle uguali, i dettagli solo del pezzo scelto, tutto dentro al suo riquadro: node --test prove/negozio.js
-const test = require('node:test'), assert = require('node:assert/strict');
+const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const { ASPETTO, DATI, TESTI, R, schermata, dentro } = require('./schermata'), D = R.dati, TUTTI = Object.keys(D.personaggi), REGIONI = Object.keys(DATI.regioni);
 // quante: regioni finite; livello(massimo): a che livello è ogni pezzo che si può avere; trovati: se i boss battuti hanno già lasciato i loro
 function progressi(quante, livello, oro, trovati = true) {
@@ -62,6 +62,139 @@ test('toccare una casella la sceglie senza comprare; il pulsante compra e un alt
   premi('indossa').azione();
   assert.equal(pr.equip.lui.arma, 'zannaRe');
   assert.ok(!premi('indossa'));
+});
+// --- Che cosa si trova scelto, e che cosa chiede conferma ---
+const GILDA = progressi(REGIONI.length, m => m, 1e6), CHI = TUTTI.filter(id => R.disponibile(GILDA, id)), FORMATI = [[640, 360], [1276, 636], [360, 640], [412, 747]];
+const semplici = (ramo, slot) => Object.keys(D.gear).filter(g => { const { per, ulti, inDue, livelli } = D.gear[g]; return per === ramo && D.gear[g].slot === slot && !ulti && !inDue && !D.gear[g].dopoGilda && !livelli[0].moltAttacco; });
+// Tutto finito, il pezzo più forte addosso e al massimo, gli altri mai rinforzati. oro: quanto ne resta
+function fineGioco(ramo, oro = 1e6) {
+  const p = progressi(REGIONI.length, () => 0, oro);
+  for (const slot of ['arma', 'armatura']) { const id = semplici(ramo, slot).at(-1); p.gear[id] = R.livelloMassimo(p, id); assert.ok(R.equipaggia(p, id)); }
+  return p;
+}
+function entra(pr, ramo, lingua = 'it', largo = 1276, alto = 636) { const S = apri(lingua, largo, alto, structuredClone(pr), ramo); S.vai('negozio'); return S; }
+const tasto = (S, t = 'sblocca') => S.cornice.tocchi.find(q => q.tasto === t), casellaDi = (S, id) => { const prima = S.pezzo; S.pezzo = id; S.rifai(); const i = S.corpo.tocchi.findIndex(t => t.primo); S.pezzo = prima; S.rifai(); return S.corpo.tocchi[i]; };
+const compra = (S, id) => { S.pezzo = id; S.rifai(); tasto(S).azione(); }, armato = (S, id) => ['peggiore', 'incerto'].some(k => S.cornice.pulsanti.some(b => b.t === S.b(k, R.prossimoLivello(S.partita.progressi, id))));
+
+test('a fine gioco si apre su ciò che si indossa, per tutti, e un tocco non spende niente', () => {
+  assert.equal(CHI.length, TUTTI.length);
+  for (const ramo of CHI) {
+    const pr = fineGioco(ramo), S = entra(pr, ramo);
+    assert.equal(S.pezzo, pr.equip[ramo].arma, ramo);
+    assert.ok(R.inNegozio(pr, ramo).some(id => R.prossimoLivello(pr, id)?.prezzo <= pr.oro), 'qualcosa in vendita c\'è');
+    tasto(S)?.azione(); S.compraPezzo(S.pezzo); S.compraPezzo(S.pezzo);
+    assert.equal(S.partita.progressi.oro, pr.oro, ramo);
+  }
+});
+test('si apre prima su ciò che si indossa e si può potenziare, poi su ciò che migliora, mai su altro', () => {
+  for (const ramo of CHI) {
+    const [arma, armatura] = ['arma', 'armatura'].map(s => semplici(ramo, s).at(-1)), pr = fineGioco(ramo), meno = id => { const p = structuredClone(pr); p.gear[id]--; return p; };
+    assert.equal(entra(meno(arma), ramo).pezzo, arma);
+    assert.equal(entra(meno(armatura), ramo).pezzo, armatura, 'anche l\'armatura');
+    assert.equal(entra({ ...meno(armatura), oro: 0 }, ramo).pezzo, arma, 'senza oro resta l\'arma');
+  }
+  // La prima arma addosso e ferma, un'altra che con il prossimo livello la supera
+  const p = fineGioco('lui'); p.equip.lui.arma = 'spada'; p.gear.spada = 10; p.gear.lamaSipario = 4;
+  const S = entra(p, 'lui');
+  assert.equal(S.pezzo, 'lamaSipario');
+  tasto(S).azione();
+  assert.equal(S.partita.progressi.gear.lamaSipario, 5, 'migliora: un tocco solo');
+  // A ogni punto del gioco, con ogni pezzo addosso
+  for (const quante of [0, 1, 3, 5, 7, REGIONI.length]) for (const livello of [() => 0, m => Math.floor(m / 2), m => m - 1, m => m]) for (const oro of [0, 200, 1e6]) {
+    const pr = progressi(quante, livello, oro);
+    for (const ramo of TUTTI.filter(id => R.disponibile(pr, id))) for (const suo of Object.keys(D.gear).filter(g => D.gear[g].per === ramo && R.possiede(pr, g))) {
+      const q = structuredClone(pr); R.equipaggia(q, suo);
+      const S = entra(q, ramo), id = S.pezzo;
+      assert.ok(R.inNegozio(q, ramo).includes(id), `${ramo} ${id}`);
+      if (!Object.values(q.equip[ramo]).includes(id)) { assert.equal(S.confrontoPezzo(id).esito, 'meglio', `${ramo} con ${suo}: ${id}`); assert.ok(R.prossimoLivello(q, id).prezzo <= oro); }
+    }
+  }
+});
+test('meglio è solo ciò che alza qualcosa e non toglie niente', () => {
+  const p = fineGioco('lui'), esito = (id, prima = () => {}) => { const q = structuredClone(p); prima(q); return entra(q, 'lui').confrontoPezzo(id).esito; };
+  assert.equal(esito('spada'), 'peggiore');
+  assert.equal(esito('cannone'), 'peggiore', 'al primo livello non ha niente di buono');
+  assert.equal(esito('cannone', q => { q.gear.cannone = 8; }), 'incerto', 'il doppio dell\'attacco, meno vita');
+  assert.equal(esito('lamaMeridiana', q => { q.gear.lamaMeridiana = 5; }), 'incerto', 'colpi forti al posto del danno critico');
+  const base = q => { q.nodi = Object.keys(DATI.nodi); q.equip.lui.arma = 'spada'; q.gear.spada = 10; q.gear.lamaCrocevia = R.livelloMassimo(q, 'lamaCrocevia') - 1; };
+  assert.equal(esito('lamaCrocevia', q => { base(q); assert.ok(R.scegliUlti(q, 'schiena')); }), 'incerto', 'stessi numeri, e la sua ulti non è quella che si porta');
+  assert.equal(esito('lamaCrocevia', q => { base(q); assert.ok(R.scegliUlti(q, 'fuocoIncrociato')); }), 'meglio', 'stessi numeri, e la ulti è più forte');
+  assert.equal(esito('spada', q => { base(q); q.gear.lamaCrocevia++; q.gear.spada = 9; R.equipaggia(q, 'lamaCrocevia'); }), 'peggiore', 'gli stessi numeri, e si perde la ulti');
+});
+test('un pezzo che non migliora vuole due tocchi, ogni volta; cambiando pezzo, tab o pagina si ricomincia', () => {
+  for (const ramo of CHI) {
+    const pr = fineGioco(ramo), S = entra(pr, ramo), q = S.partita.progressi, suo = q.equip[ramo].arma, passo = ramo === CHI[0] ? 1 : -1, altri = R.inNegozio(q, ramo).filter(id => !Object.values(q.equip[ramo]).includes(id) && R.prossimoLivello(q, id));
+    for (const id of altri) {
+      const oro = q.oro, livello = q.gear[id], { prezzo } = R.prossimoLivello(q, id), fermo = come => assert.deepEqual([q.oro, q.gear[id]], [oro, livello], `${ramo} ${id}: ${come}`);
+      compra(S, id); fermo('un tocco'); assert.ok(armato(S, id), 'il pulsante lo dice');
+      casellaDi(S, suo).azione(); assert.equal(S.pezzo, suo); casellaDi(S, id).azione(); assert.ok(!armato(S, id));
+      tasto(S).azione(); fermo('dopo un altro pezzo');
+      S.cambiaTab(passo); assert.notEqual(S.ramo, ramo); S.cambiaTab(-passo); assert.equal(S.ramo, ramo);
+      compra(S, id); fermo('dopo un\'altra tab');
+      S.vai('villaggio'); S.vai('negozio'); assert.equal(S.pezzo, suo, 'riaprendo si riparte da ciò che si indossa');
+      compra(S, id); fermo('dopo essere usciti');
+      S.rifai(); tasto(S).azione();           // ridisegnare la pagina non annulla
+      assert.deepEqual([q.oro, q.gear[id], armato(S, id)], [oro - prezzo, livello + 1, false], `${ramo} ${id}`);
+      if (R.prossimoLivello(q, id) && S.confrontoPezzo(id).esito !== 'meglio') { tasto(S).azione(); assert.deepEqual([q.oro, q.gear[id]], [oro - prezzo, livello + 1], 'il livello dopo chiede di nuovo'); }
+      q.gear[id] = livello; q.oro = oro; S.vai('negozio');
+    }
+  }
+});
+test('potenziare ciò che si indossa, e comprare ciò che migliora, è un tocco solo', () => {
+  for (const ramo of CHI) {
+    const pr = progressi(REGIONI.length, () => 0, 1e6), S = entra(pr, ramo), q = S.partita.progressi;
+    for (const id of Object.values(q.equip[ramo])) for (let n = q.gear[id]; n < R.livelloMassimo(q, id); n++) { compra(S, id); assert.equal(q.gear[id], n + 1, `${ramo} ${id}`); }
+  }
+  const S = entra(progressi(REGIONI.length, m => m - 1, 1e6), 'pietra'), q = S.partita.progressi;
+  q.gear.pugni = 0; S.rifai(); compra(S, 'pugniSpecchio'); assert.equal(q.gear.pugniSpecchio, R.livelloMassimo(q, 'pugniSpecchio'));
+});
+test('indossandolo mentre si aspetta la conferma, la domanda sparisce e si potenzia subito', () => {
+  const p = fineGioco('lui'), S = entra(p, 'lui'), q = S.partita.progressi;
+  compra(S, 'lamaSipario'); assert.ok(armato(S, 'lamaSipario'));
+  tasto(S, 'indossa').azione(); assert.ok(!armato(S, 'lamaSipario')); assert.equal(q.oro, p.oro);
+  tasto(S).azione(); assert.ok(q.oro < p.oro);
+});
+test('senza oro il pulsante non chiede niente', () => {
+  const S = entra(fineGioco('lui', 0), 'lui'); S.pezzo = 'spada'; S.rifai(); S.compraPezzo('spada');
+  assert.ok(!armato(S, 'spada'));
+});
+test('dalla tastiera e con il controller vale lo stesso', () => {
+  const vero = S => {
+    const sorgente = fs.readFileSync(path.join(__dirname, '../grafica/controller.js'), 'utf8'), io = new Function('ASPETTO', 'Phaser', 'Effetti', 'Suono', 'TESTI', 'R', 'localStorage', 'addEventListener', 'matchMedia', 'DATI', 'D', sorgente + '; return Controller;')(ASPETTO, { Scene: class {} }, { tocco: f => f(), fai() {} }, { sveglia() {} }, TESTI, R, { getItem: () => null, setItem() {}, removeItem() {} }, () => {}, () => ({ matches: false }), DATI, D);
+    Object.assign(S.partita.stanza, { introduzione: {}, parata: {} }); S.partita.schermate = S; S.disegnaCursore = () => {};
+    S.taglio.setViewport = (x, y, width, height) => Object.assign(S.taglio, { x, y, width, height });
+    return Object.assign(io, { partita: S.partita, fuoco: null, attivo: false, quieta: 0 });
+  };
+  for (const premi of [' ', 'Enter', 'pad']) for (const ramo of ['lui', 'vera']) {
+    const S = entra(fineGioco(ramo), ramo), io = vero(S), q = S.partita.progressi, id = D.gear.cannone.per === ramo ? 'cannone' : 'acciarino', altro = q.equip[ramo].arma;
+    const conferma = premi === 'pad' ? () => io.premi('conferma') : () => io.daTastiera({ key: premi, target: {} }), scegli = id => {
+      if (premi !== 'pad') { S.pezzo = id; return S.rifai(); }
+      io.attivo = true; const t = casellaDi(S, id); io.vaiSu(io.voci().find(v => v.t === t)); assert.equal(S.pezzo, id); if (!io.scelta().visibile) S.vaiA(t.y);
+    };
+    S.massimo = 1e4;
+    scegli(id); const oro = q.oro, livello = q.gear[id], { prezzo } = R.prossimoLivello(q, id);
+    conferma(); assert.equal(q.oro, oro, premi); assert.ok(armato(S, id));
+    scegli(altro); scegli(id); conferma(); assert.equal(q.oro, oro, 'cambiando pezzo si ricomincia');
+    conferma(); assert.deepEqual([q.oro, q.gear[id]], [oro - prezzo, livello + 1], `${premi} ${ramo}`);
+  }
+});
+for (const [largo, alto] of FORMATI) for (const lingua of Object.keys(TESTI)) test(`${largo}x${alto} ${lingua}: la domanda ci sta nel pulsante`, () => {
+  const viste = new Set();
+  for (const ramo of CHI) for (const meno of [0, 1]) {
+    const pr = fineGioco(ramo);
+    for (const id of R.inNegozio(pr, ramo)) if (!Object.values(pr.equip[ramo]).includes(id) && meno) pr.gear[id] = R.livelloMassimo(pr, id) - 1;   // il livello più caro
+    for (const id of R.inNegozio(pr, ramo).filter(id => R.prossimoLivello(pr, id))) {
+      const S = entra(pr, ramo, lingua, largo, alto), { esito } = S.confrontoPezzo(id);
+      if (esito === 'meglio') continue;
+      const testo = S.b(esito, R.prossimoLivello(pr, id));
+      compra(S, id);
+      const b = S.cornice.pulsanti.find(b => b.t === testo);
+      assert.ok(b, `${id}: ${testo}`); assert.ok(S.cornice.larga(testo) + 18 <= b.l - 6, testo);
+      assert.ok([...testo].every(l => S.cornice.larga(l) > 0), 'ogni lettera c\'è nel carattere');
+      viste.add(esito);
+    }
+  }
+  assert.deepEqual([...viste].sort(), ['incerto', 'peggiore']);
 });
 test('il confronto dice i numeri veri, e ciò che si perde', () => {
   const S = apri('it', 1276, 636, progressi(4, m => m - 1, 1e5), 'lui', 'spada'), pr = S.partita.progressi;
