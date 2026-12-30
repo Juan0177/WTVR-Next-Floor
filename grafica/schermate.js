@@ -305,6 +305,7 @@ class Schermate extends Phaser.Scene {
     this.zoom = 1;
     this.vista = null;
     this.slotAperto = null;                   // nella scheda di un personaggio: di quale pezzo si vede cos'altro può mettersi
+    this.pezzo = this.daConfermare = null;    // nel negozio: quale pezzo si legge, e quale aspetta il secondo tocco per essere comprato
     this.parte = this.ultiVista = null;       // sempre lì: quale parte è aperta, e di quale ulti si legge
     this.chiVisto = this.comboVista = this.daScambiare = null;   // nella pagina della squadra: di chi e di quale combinazione si legge, e chi sta per prendere il posto di un altro
     this.scorre = 0;
