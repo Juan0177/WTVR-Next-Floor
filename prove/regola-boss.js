@@ -298,6 +298,15 @@ test('Avvocato: in un round toglie vita una condanna sola, più leggera di quell
   vieta();
   for (const [e, skill] of [[lui, 'affondo'], [lei, 'frecciaGelida']]) { tocca(s, e.id); R.esegui(s, skill, n.id); assert.equal(e.pvMax - e.pv, Math.round(e.pvMax * L.condanna.vita), e.id); }
 });
+test('Avvocato: nella torre un colpo si misura sulla vita di chi lo prende, dove i nemici seguono già la squadra sul suo attacco', () => {
+  const k = regola('avvocato'), a = { tipo: 'colpo', molt: 1 }, d = DATI.nemici.avvocato, { s, n } = alGuardiano('avvocato', 'tribunale');
+  const uno = (s, n, e) => { const nudo = { ...s, buff: [], nodi: [], tratti: [], eroi: s.eroi.map(x => ({ ...x, unione: null })) }; return R.dannoNemico(nudo, n, a, { ...e, reati: 0, cerone: 0 }, false, 0); };
+  for (const e of s.eroi) assert.equal(uno(s, { ...n, attacco: 1 }, e), Math.round(e.pvMax * k.uguali), e.id);
+  for (const dove of [{ adatta: { vita: 1, danno: 1 } }, { ondata: 35 }]) for (const e of s.eroi) assert.equal(uno({ ...s, ...dove }, n, e), Math.round(n.attacco * k.pieno / d.attacco), JSON.stringify(dove));
+  const o = ombra('avvocato');
+  assert.equal(R.regolaAttiva(o.s, o.n).id, 'leggi');
+  for (const e of o.s.eroi) assert.equal(uno(o.s, o.n, e), Math.round(o.n.attacco), 'nel cimitero vale la sua misura');
+});
 test('Avvocato: con l\'Arringa ogni reato fa più male, fino a tre, e il primo da solo non fa cadere', () => {
   const { s, n } = alGuardiano('avvocato', 'tribunale'), k = regola(n), a = DATI.azioniNemici.arringa, sentenza = DATI.azioniNemici.sentenza;
   assert.ok(a.parteReato < sentenza.parteReato);
