@@ -233,7 +233,7 @@ class Schermate extends Phaser.Scene {
       this.zooma(Math.exp(-Math.max(-150, Math.min(150, quanto)) * 0.0015), p);
     });
     this.input.keyboard?.on('keydown-ESC', e => { if (!this.indietro && !this.spiegazione.aperta || this.tasto === e) return; this.tasto = e; this.spiegazione.aperta ? this.spiegazione.chiudi() : this.indietro(); });
-    this.input.keyboard?.on('keydown', e => { this.tastoTitolo(e); this.tastoTorre(e); this.tastoTomba(e); this.tastoTab(e); this.tastoZoom(e); this.tastoNegozio(e); this.tastoParti(e); this.tastoUlti(e); this.tastoElenco(e); });
+    this.input.keyboard?.on('keydown', e => { this.tastoTitolo(e); this.tastoTorre(e); this.tastoTomba(e); this.tastoTab(e); this.tastoZoom(e); this.tastoNegozio(e); this.tastoParti(e); this.tastoUlti(e); this.tastoElenco(e); this.tastoSalvate(e); });
   }
   // Sul titolo si sceglie anche con le frecce e Invio
   indica(i) { if (i !== undefined && i !== this.voce) { this.voce = i; this.rifai(); } }
@@ -326,7 +326,7 @@ class Schermate extends Phaser.Scene {
     this.pezzo = this.daConfermare = null;    // nel negozio: quale pezzo si legge, e quale aspetta il secondo tocco per essere comprato
     this.buffLetto = null;                    // alla fine della run: di quale buff si legge che cosa fa
     this.parte = this.ultiVista = null;       // sempre lì: quale parte è aperta, e di quale ulti si legge
-    this.chiVisto = this.comboVista = this.daScambiare = null;   // nella pagina della squadra: di chi e di quale combinazione si legge, e chi sta per prendere il posto di un altro
+    this.chiVisto = this.comboVista = this.salvataVista = this.daScambiare = null;   // nella pagina della squadra: di chi, di quale combinazione e di quale salvata si legge, e chi sta per prendere il posto di un altro
     this.scorre = 0;
     this.regoleAperte = false;                // davanti alla torre: se si legge tutto quello che c'è da sapere della zona
     this.rifai();
@@ -336,7 +336,7 @@ class Schermate extends Phaser.Scene {
   // Ridisegna la schermata aperta senza perdere la posizione: dopo un acquisto, un cambio di lingua o di formato
   rifai() {
     const nelBorgo = this.luogo === 'villaggio', aperta = !!this.luogo && !nelBorgo, F = this.partita.stanza.formato;   // al villaggio si cammina: ci pensa la scena del borgo
-    this.indietro = this.cambiaTab = this.apriParte = this.passaParte = this.elencoUlti = this.prendiUlti = this.prendiMax = null;
+    this.indietro = this.cambiaTab = this.apriParte = this.passaParte = this.elencoUlti = this.prendiUlti = this.prendiMax = this.tastiSalvate = null;
     this.daRifare = false;
     this.spiegazione.chiudi();
     if (nelBorgo) { this.base = 'villaggio'; this.regioneScelta = null; }   // davanti alla torre si riparte dalla zona più utile

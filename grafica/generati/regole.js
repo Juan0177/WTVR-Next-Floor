@@ -2347,8 +2347,11 @@ const DATI = {
     },
   },
 
+  // Le squadre salvate: quante per ogni elenco (storia, gilda, Stampede), e quante lettere ha al massimo il nome
+  squadreSalvate: { massimo: 6, lettere: 10 },
+
   // Da alzare quando cambia la forma del salvataggio, aggiungendo il passaggio in "conversioni" (nelle REGOLE)
-  versioneSalvataggio: 49,
+  versioneSalvataggio: 50,
 
   // Tempi delle animazioni in millisecondi (con x2 si dimezzano)
   tempi: { turno: 260, azione: 420, danno: 380, stato: 200, spostamento: 520, morte: 320, autoPausa: 350, moltiplicatoreVeloce: 2 },
@@ -8071,6 +8074,7 @@ function creaRegole(DATI) {
       tornati: [],   // chi si è riportato a casa, in ordine
       // vinte: quante volte si è superata la Stampede. blocca: tiene chiusa la regione dopo finché non la si vince. persa: prima va ribattuto il boss. buff: quelli che le due squadre avevano al piano del suo guardiano. squadre: le ultime due formate
       stampede: { vinte: 0, blocca: false, persa: false, buff: null, squadre: null },
+      salvate: { storia: [], gilda: [], [STAMPEDE]: [] },   // le squadre tenute pronte: { numero, nome, gruppi, ulti, proprie }, vedi "Squadre salvate"
       gilda: null,   // null finché la sede non c'è, poi chi si è comprato. Livelli, gear, tempra ed equip dei suoi si aggiungono agli altri comprandoli, e partono da zero
       equip: Object.fromEntries(idStoria.map(e => [e, { arma: gearIniziale(e, 'arma'), armatura: gearIniziale(e, 'armatura') }])),
     };
@@ -8130,6 +8134,73 @@ function creaRegole(DATI) {
   const runInDue = (p, id) => { const { di, con } = D.ulti[id]; return dellaGilda(di) ? nuovaRun(0, p, false, idRegioni[0], 0, null, [di, con]) : nuovaRun(0, { ...p, [D.personaggi[di].ruolo]: di, [D.personaggi[con].ruolo]: con }); };
   const runDiProva = (p, id) => dellaGilda(id) ? nuovaRun(0, p, false, idRegioni[0], 0, null, [id]) : nuovaRun(0, { ...p, ...Object.fromEntries(RUOLI.map(ruolo => [ruolo, p[ruolo] ?? p.reclute.find(x => D.personaggi[x].ruolo === ruolo) ?? null])),
                                              ...(idReclute.includes(id) && { [D.personaggi[id].ruolo]: id }) });
+
+  // --- Squadre salvate ---
+  // p.salvate: per ogni elenco, { numero: per il nome che ha da sola, nome: quello scelto o '', gruppi: chi c'è (due gruppi per la Stampede), ulti: di John e Jane, null se non sono nello stesso gruppo, proprie: quella di ognuno degli altri }.
+  // Il gear non c'è: è addosso alle persone. seconda: chi della gilda viene, che lo sa chi disegna
+  const inCoppia = gruppi => gruppi.some(l => idProtagonisti.every(id => l.includes(id)));
+  function squadraAdesso(p, quale, seconda = p.gilda || []) {
+    const gruppi = quale === STAMPEDE ? squadreProposte(p) : [quale === 'gilda' ? [...seconda] : squadra(p)];
+    return { gruppi, ulti: inCoppia(gruppi) ? p.ulti : null, proprie: Object.fromEntries(gruppi.flat().filter(ultiDi).map(id => [id, propriaDi(p, id)])) };
+  }
+  // Quale delle salvate è uguale a quella di adesso, o -1. L'ordine in cui stanno non conta
+  const formazione = ({ gruppi, ulti, proprie }) => JSON.stringify([gruppi.map(l => [...l].sort()), ulti, Object.entries(proprie).sort()]);
+  const salvataInCampo = (p, quale, seconda) => p.salvate[quale].map(formazione).indexOf(formazione(squadraAdesso(p, quale, seconda)));
+  // posto: quale sovrascrivere, che tiene il suo nome; senza, una nuova. Due uguali non servono
+  function salvaSquadra(p, quale, seconda, posto = null) {
+    const elenco = p.salvate[quale], adesso = copia(squadraAdesso(p, quale, seconda)), nuova = posto === null;
+    if (salvataInCampo(p, quale, seconda) >= 0 || (nuova ? elenco.length >= D.squadreSalvate.massimo : !elenco[posto])) return false;
+    if (nuova) elenco.push({ numero: numeroLibero(elenco), nome: '', ...adesso }); else Object.assign(elenco[posto], adesso);
+    return true;
+  }
+  const numeroLibero = elenco => { let n = 1; while (elenco.some(s => s.numero === n)) n++; return n; };
+  const eliminaSquadra = (p, quale, posto) => !!p.salvate[quale][posto] && p.salvate[quale].splice(posto, 1).length > 0;
+  function nominaSquadra(p, quale, posto, nome) {
+    if (!p.salvate[quale][posto]) return false;
+    p.salvate[quale][posto].nome = String(nome).trim().slice(0, D.squadreSalvate.lettere);
+    return true;
+  }
+  // Perché una salvata non può andare in campo: una voce per motivo, nessuna se può
+  function mancaSalvata(p, quale, { gruppi, ulti, proprie }) {
+    const tutti = gruppi.flat(), chi = [...new Set(tutti)], assenti = chi.filter(id => !disponibile(p, id)), doppi = chi.filter(id => tutti.indexOf(id) !== tutti.lastIndexOf(id)), motivi = [];
+    if (assenti.length) motivi.push({ tipo: 'assenti', chi: assenti });
+    if (doppi.length) motivi.push({ tipo: 'doppi', chi: doppi });
+    if (quale === 'storia') {
+      const suoi = chi.filter(id => !idProtagonisti.includes(id)), ruolo = id => D.personaggi[id].ruolo, stessi = suoi.filter(id => suoi.some(x => x !== id && ruolo(x) === ruolo(id)));
+      if (stessi.length) motivi.push({ tipo: 'ruoli', chi: stessi });
+      if (suoi.length > postiCompagni(p)) motivi.push({ tipo: 'posti', serve: suoi.length, posti: postiCompagni(p) });
+    }
+    if (!motivi.length && (quale === STAMPEDE ? !squadreValide(p, gruppi) : !chi.length)) motivi.push({ tipo: 'incompleta' });
+    if (ulti && !ultiAperte(p).includes(ulti)) motivi.push({ tipo: 'ulti', chi: [...idProtagonisti], ulti });
+    for (const [id, u] of Object.entries(proprie)) if (!ultiAperteDi(p, id).includes(u)) motivi.push({ tipo: 'ulti', chi: [id], ulti: u });
+    return motivi;
+  }
+  // O va in campo tutta o non cambia niente. Restituisce chi c'è: per la gilda, chi resta nella sede lo tiene chi disegna
+  function richiamaSquadra(p, quale, posto) {
+    const salvata = p.salvate[quale][posto];
+    if (!salvata || mancaSalvata(p, quale, salvata).length) return null;
+    const { gruppi, ulti, proprie } = copia(salvata);
+    if (quale === 'storia') {
+      for (const id of compagni(p)) lasciaRecluta(p, id);
+      for (const id of gruppi[0]) if (!idProtagonisti.includes(id)) scegliRecluta(p, id);
+    }
+    if (quale === STAMPEDE) p.stampede.squadre = gruppi.map(l => idTutti.filter(id => l.includes(id)));
+    if (ulti) scegliUlti(p, ulti);
+    for (const [id, u] of Object.entries(proprie)) scegliPropria(p, id, u);
+    return gruppi;
+  }
+  // Dal salvataggio. È una comodità: ciò che è rovinato, o di qualcuno che non c'è più, si butta senza perdere il resto
+  function leggiSalvate(v) {
+    const lette = nuoviProgressi().salvate, { massimo, lettere } = D.squadreSalvate, oggetto = x => (x && typeof x === 'object' ? x : {});
+    for (const [quale, elenco] of Object.entries(lette)) for (const s of Array.isArray(v?.[quale]) ? v[quale] : []) {
+      const di = quale === 'storia' ? idStoria : quale === 'gilda' ? idTutti.filter(dellaGilda) : idTutti, { gruppi, ulti, proprie, numero, nome } = oggetto(s), sue = oggetto(proprie);
+      const gruppo = l => Array.isArray(l) && l.length > 0 && l.length <= G.squadraPiena.massimo && new Set(l).size === l.length && l.every(id => di.includes(id));
+      if (elenco.length >= massimo || !Array.isArray(gruppi) || gruppi.length !== (quale === STAMPEDE ? 2 : 1) || !gruppi.every(gruppo) || (quale === 'storia' && !inCoppia(gruppi))) continue;
+      elenco.push({ numero: Number.isInteger(numero) && numero > 0 && numero <= massimo && !elenco.some(x => x.numero === numero) ? numero : numeroLibero(elenco), nome: typeof nome === 'string' ? nome.trim().slice(0, lettere) : '', gruppi: copia(gruppi),
+        ulti: inCoppia(gruppi) ? (ultiCondivise.includes(ulti) ? ulti : ultiCondivise[0]) : null, proprie: Object.fromEntries(gruppi.flat().filter(ultiDi).map(id => [id, ultiPer(id).includes(sue[id]) ? sue[id] : ultiDi(id)])) });
+    }
+    return lette;
+  }
 
   // --- La gilda ---
   // A che punto è la quest di Juan. 0 e 1: quale boss manca. 2: il passante è nel borgo. 3: sfida vinta, e lui si può assumere
@@ -8813,6 +8884,7 @@ function creaRegole(DATI) {
     46: v => ({ ...v, equip: { ...v.equip, prefica: nuoviProgressi().equip.prefica } }),   // la 47 aggiunge la Prefica
     47: v => ({ ...v, inRosso: false }),      // la 48 aggiunge Conto in rosso, del fabbro
     48: v => v,                               // la 49 dà più barre di vita ai nemici del Pozzo
+    49: v => ({ ...v, salvate: nuoviProgressi().salvate }),   // la 50 aggiunge le squadre salvate
   };
   // Con i costi della 41: chi aveva più energia di quella che serve adesso tiene quella che serve
   const caricheNuove = (nodi, { ulti, energia, energie, proprie }) => ({ energia: Math.min(energia, D.ulti[ulti]?.energia ?? 0),
@@ -8933,6 +9005,7 @@ function creaRegole(DATI) {
       return { ...s, eroi: eroi(s.eroi), ...(s.schiera && { schiera: altra(s.schiera) }), stampede: altra(s.stampede), dimenticati: s.dimenticati.map(x => (x.eroe ? { ...x, eroe: eroi([x.eroe])[0] } : x)) };
     },
     48: s => ({ ...s, nemici: s.nemici.map(n => (['secchio', 'rospo', 'annegato', 'anguilla'].includes(n.tipo) ? { ...n, barra: D.nemici[n.tipo].barre } : n)) }),   // chi era già in campo aveva tutta la vita in una barra sola: è all'ultima
+    49: s => s,                               // anche la 50: le squadre salvate stanno solo nei progressi
   };
   // Restituisce { progressi, altro, run }, oppure null se il testo è rovinato o di una versione sconosciuta.
   // run è la run in corso, o null se non c'è o non si può riprendere: i progressi restano validi.
@@ -9009,6 +9082,7 @@ function creaRegole(DATI) {
       p.stampede.persa = v.stampede.persa === true && stampedeArrivata(p);
       if (v.stampede.buff) p.stampede.buff = Object.fromEntries(['storia', 'gilda'].map(k => [k, noti(v.stampede.buff[k], D.buff)]));
       if (squadreValide(p, v.stampede.squadre)) p.stampede.squadre = copia(v.stampede.squadre);
+      p.salvate = leggiSalvate(v.salvate);
       const troppi = lista => lista.length > postiCompagni(p) || new Set(lista.map(id => D.personaggi[id].ruolo)).size !== lista.length;
       if (troppi(compagni(p))) throw new Error('squadra troppo grande');
       if (v.ripartenza && idRegioni.includes(v.ripartenza.regione)) {   // di una regione che non c'è più si perde solo la ripartenza
@@ -9035,6 +9109,7 @@ function creaRegole(DATI) {
            versoLivello, MATERIALI, numeroProva, provaAperta, livelloEroe, livelloSkill, massimoEroi, massimoSkill, prossimoLivelloEroe, prossimoLivelloSkill, alzaEroe, alzaSkill, finoEroe, finoSkill, finoGear, alzaEroeMax, alzaSkillMax, compraMax, materialiPiano, piuSkill, piuMosse,
            inNegozio, bloccoSovratempra, sovratempra, valoriSovratempra, bloccoVotiva, votiva, valoriVotiva, bloccoInRosso, inRosso, valoriInRosso, temprePersonali, ricarica, ricaricaCoppia,
            resiste, resisteFuoco, resisteRitardo, ritardabile, ladro, effettiAperti, effettoDi, scegliEffetto, camerinoAperto, cambiaEffetto, valoriEffetto, dannoCerone, toglieCura, dannoContro, controPrevisto, sinergieDi, valoriSinergia, combinazioni, valoriCombinazione, nuoviProgressi, squadra, squadraPiena, postiCompagni, postoLibero, compagniRipartenza, disponibile, reclutaInArrivo, accogli, scegliRecluta, lasciaRecluta, runDiProva, compagno, coppia, previsioni, inPericolo, costoDi, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, portaGear, lastreMassime, scudoMassimo, barreDi, esitoColpo, dannoIntero, passaSotto, livelloMassimo, livelloInVendita, prossimoLivello, forgiaAperta, criticoDi, prossimaTempra, tempra, compra, equipaggia, rami, ramo, nodiVisibili, nodoPrecedente, nodoAperto, sbloccabile, sblocca, sbloccabili, sbloccaRamo, costoNodi, valoreNodi, rimborsa, haTratto, stregaAperta, trattiDi, prezzoTratto, prossimoTratto, bloccoTratto, svegliaTratto, valoreTratti, rimborsaTratti, fonte, lacrimePer, lacrimeOmbra, donoStrega, valoriTratto, daMaledire, costoVita,
+           squadraAdesso, salvataInCampo, salvaSquadra, eliminaSquadra, nominaSquadra, mancaSalvata, richiamaSquadra,
            rivali, guadagno, indole, STAMPEDE, stampedeArrivata, stampedeAperta, perStampede, squadreValide, squadreProposte, iniziaStampede, ondataStampede, ondateStampede, scambiaOndata, entraOndata, lasciaStampede, premioStampede, daMiniboss, pianoMiniboss, buffMiniboss, capiStampede, nemiciOndata: s => coppiaDi(s),
            PROVA, sfidabile, tombe, postoCapo, cimiteroAperto, tombaAperta, premioOmbra, volteMassime, sogliaRinascita, unaVita, iniziaOmbra,
            lezioni, lezioneAperta, iniziaLezione, passoLezione, avantiLezione, seguiLezione, intantoLibero,
