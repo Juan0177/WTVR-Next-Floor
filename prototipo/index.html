@@ -1054,7 +1054,7 @@ const DATI = {
           { nemici: ['incudine', 'automa', 'fornace', 'oliatrice'], vita: 2.7, danno: 2.12 },
         ] },
         { riposo: true },
-        { torre: { vita: 1.35, danno: 1.35 }, gruppi: [
+        { torre: { vita: 1.43, danno: 1.43 }, gruppi: [
           { nemici: ['colosso'],                           vita: 1.0, danno: 1.0 },
         ] },
       ],
@@ -1164,7 +1164,7 @@ const DATI = {
           { nemici: ['lanciere', 'vetraia', 'specchiera', 'coppiera'], vita: 2.37, danno: 2.29 },
         ] },
         { riposo: true },
-        { torre: { vita: 1.42, danno: 1.42 }, gruppi: [
+        { torre: { vita: 1.46, danno: 1.46 }, gruppi: [
           { nemici: ['regina'],                                    vita: 1, danno: 1 },
         ] },
       ],
@@ -1275,7 +1275,7 @@ const DATI = {
           { nemici: ['buttafuori', 'maschera', 'truccatrice', 'prestigiatore', 'rammendatrice'], vita: 0.895, danno: 0.841 },
         ] },
         { riposo: true },
-        { torre: { vita: 1.95, danno: 1.95 }, gruppi: [
+        { torre: { vita: 2.01, danno: 2.01 }, gruppi: [
           { nemici: ['impresario'], vita: 1, danno: 1 },
         ] },
       ],
@@ -1420,7 +1420,7 @@ const DATI = {
             { nemici: ['pupazzo', 'lupo', 'lupo', 'civetta'], vita: 1.07, danno: 0.993 },
           ]] },
         { riposo: true },
-        { torre: { vita: 1.2, danno: 1.2 }, mete: [[{ nemici: ['giardiniera'], vita: 1.25, danno: 1.32 }], [{ nemici: ['giardiniera'], vita: 0.9, danno: 0.88, faseDue: true }]] },
+        { torre: { vita: 1.27, danno: 1.27 }, mete: [[{ nemici: ['giardiniera'], vita: 1.25, danno: 1.32 }], [{ nemici: ['giardiniera'], vita: 0.9, danno: 0.88, faseDue: true }]] },
       ],
     },
     // Le due squadre si pagano i desideri a vicenda. moneta: una a round. desideri: quanti punti, che parte della vita a tutti, quanta energia a tutti.
@@ -2207,15 +2207,15 @@ const DATI = {
   adatta: {
     // boss: quanto cambia ancora chi c'è all'ultimo piano, dove la regola del boss pesa di più o di meno a seconda di chi la affronta; saleBoss: quanto cresce in più con squadre molto più forti della zona. guardiano: come boss, al piano del guardiano. gilda: gli stessi numeri per la squadra della gilda. sale: quanto cresce ancora con squadre molto più forti della zona. eroi: quanto conta qui ognuno che c'è, oltre a quello che conta ovunque
     zone: {
-      cripta: { vita: 43.8, danno: 58.5, guardiano: -0.2, boss: -0.26, gilda: { vita: 37.3, danno: 49.6, guardiano: -0.2, boss: -0.11 }, sale: -0.012, eroi: { chierica: -0.02, pietra: 0.03, gladiatrice: -0.02, fuochista: -0.08, assassino: -0.07 } },
-      fucina: { vita: 320, danno: 286, guardiano: -0.34, boss: -0.11, saleBoss: 0.024, gilda: { vita: 236, danno: 211, guardiano: -0.34, boss: -0.22 }, sale: -0.02, eroi: { chierica: -0.03, pietra: -0.02, gladiatrice: 0.04, assassino: -0.07 } },
+      cripta: { vita: 40.3, danno: 53.8, guardiano: -0.2, boss: -0.26, gilda: { vita: 34.3, danno: 45.6, guardiano: -0.2, boss: -0.11 }, sale: -0.012, eroi: { chierica: -0.02, pietra: 0.03, gladiatrice: -0.02, fuochista: -0.08, assassino: -0.07 } },
+      fucina: { vita: 272, danno: 243, guardiano: -0.34, boss: -0.11, saleBoss: 0.024, gilda: { vita: 245, danno: 219, guardiano: -0.34, boss: -0.22 }, sale: -0.02, eroi: { chierica: -0.03, pietra: -0.02, gladiatrice: 0.04, assassino: -0.07 } },
       arena: { vita: 2750, danno: 1460, guardiano: -0.12, boss: -0.68, saleBoss: 0.138, gilda: { vita: 1470, danno: 775, guardiano: -0.12, boss: -1.61 }, sale: -0.009, eroi: { chierica: 0.07, pietra: 0.26, gladiatrice: 0.13, fuochista: 0.07 } },
-      castello: { vita: 8180, danno: 2160, guardiano: -0.12, boss: -0.44, gilda: { vita: 2940, danno: 779, guardiano: -0.12, boss: -0.5 }, sale: -0.003, eroi: { chierica: 0.13, pietra: 0.39, gladiatrice: 0.28, fuochista: 0.29, assassino: 0.14, carceriere: 0.35, macellaio: 0.2, cartomante: 0.22 } },
-      osservatorio: { vita: 17100, danno: 2290, guardiano: -0.05, boss: -0.63, gilda: { vita: 16000, danno: 2120, guardiano: -0.05, boss: -0.59 }, sale: -0.043, eroi: { chierica: 0.12, pietra: -0.08, gladiatrice: -0.13, fuochista: -0.16, assassino: -0.06 } },
-      teatro: { vita: 90100, danno: 5860, guardiano: -0.07, boss: -0.31, gilda: { vita: 72800, danno: 4700, guardiano: -0.07, boss: -0.8 }, sale: -0.045, eroi: { chierica: 0.06, pietra: -0.11, fuochista: 0.06, assassino: 0.05, carceriere: -0.07 } },
-      tribunale: { vita: 209000, danno: 6590, guardiano: -0.22, boss: -0.85, gilda: { vita: 164000, danno: 5170, boss: -0.93, guardiano: -0.14 }, sale: -0.013, eroi: { chierica: -0.08, pietra: 0.15, gladiatrice: 0.09, fuochista: -0.07, assassino: -0.1, carceriere: 0.08, cerusico: -0.06, macellaio: -0.03, cartomante: -0.05 } },
-      giardino: { vita: 976000, danno: 16600, guardiano: -0.03, boss: -0.71, gilda: { vita: 2440000, danno: 15500, guardiano: -0.03, boss: -0.71 }, sale: -0.036, eroi: { chierica: 0.14, pietra: -0.03, gladiatrice: 0.03, fuochista: -0.12, assassino: -0.02, carceriere: -0.1, cartomante: 0.05 } },
-      pozzo: { vita: 953000, danno: 16000, guardiano: -0.24, boss: -0.42, gilda: { vita: 2350000, danno: 14900, guardiano: -0.24, boss: -0.42 }, sale: -0.021, eroi: { chierica: 0.1, pietra: -0.15, assassino: 0.02 } },
+      castello: { vita: 7610, danno: 2010, guardiano: -0.12, boss: -0.44, gilda: { vita: 2790, danno: 740, guardiano: -0.12, boss: -0.5 }, sale: -0.003, eroi: { chierica: 0.13, pietra: 0.39, gladiatrice: 0.28, fuochista: 0.29, assassino: 0.14, carceriere: 0.35, macellaio: 0.2, cartomante: 0.22 } },
+      osservatorio: { vita: 15900, danno: 2130, guardiano: -0.05, boss: -0.63, gilda: { vita: 16800, danno: 2230, guardiano: -0.05, boss: -0.59 }, sale: -0.043, eroi: { chierica: 0.12, pietra: -0.08, gladiatrice: -0.13, fuochista: -0.16, assassino: -0.06 } },
+      teatro: { vita: 79300, danno: 5160, guardiano: -0.07, boss: -0.31, gilda: { vita: 69900, danno: 4510, guardiano: -0.07, boss: -0.8 }, sale: -0.045, eroi: { chierica: 0.06, pietra: -0.11, fuochista: 0.06, assassino: 0.05, carceriere: -0.07 } },
+      tribunale: { vita: 203000, danno: 6390, guardiano: -0.22, boss: -0.85, gilda: { vita: 164000, danno: 5170, boss: -0.93, guardiano: -0.14 }, sale: -0.013, eroi: { chierica: -0.08, pietra: 0.15, gladiatrice: 0.09, fuochista: -0.07, assassino: -0.1, carceriere: 0.08, cerusico: -0.06, macellaio: -0.03, cartomante: -0.05 } },
+      giardino: { vita: 888000, danno: 15100, guardiano: -0.03, boss: -0.71, gilda: { vita: 2220000, danno: 14100, guardiano: -0.03, boss: -0.71 }, sale: -0.036, eroi: { chierica: 0.14, pietra: -0.03, gladiatrice: 0.03, fuochista: -0.12, assassino: -0.02, carceriere: -0.1, cartomante: 0.05 } },
+      pozzo: { vita: 924000, danno: 15500, guardiano: -0.24, boss: -0.42, gilda: { vita: 2280000, danno: 14500, guardiano: -0.24, boss: -0.42 }, sale: -0.021, eroi: { chierica: 0.1, pietra: -0.15, assassino: 0.02 } },
     },
     vetro: 0.35,   // quanto conta l'attacco in più delle armi che tolgono vita, come per le ombre del cimitero
     // tanti: per quanti sono, rispetto a quattro. nodi: con lo skill tree tutto comprato. livello: per ogni livello medio. eroi e tratti: per ognuno che c'è e per ognuno sveglio
