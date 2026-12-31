@@ -12,7 +12,7 @@ const D = R.dati, ZONE = Object.keys(DATI.regioni);
 
 // Una run vera in quella zona, con le zone prima già finite, e tocca a chi si vuole
 function comincia(regione, squadra = [], attore = 'lui', gilda = false) {
-  let q = R.nuoviProgressi();
+  let q = require('./carica').tutteLeUlti(R, R.nuoviProgressi());
   for (const z of ZONE.slice(0, ZONE.indexOf(regione))) { q.completate[z] = 1; q.vinti[DATI.regioni[z].capo] = 1; }
   if (['giardino', 'pozzo'].includes(regione)) q = R.tuttaLaGilda(q);
   for (const id of squadra) { if (!q.reclute.includes(id)) q.reclute.push(id); R.scegliRecluta(q, id); }
