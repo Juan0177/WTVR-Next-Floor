@@ -148,8 +148,9 @@ const Musica = {
   },
   // Quanti suonatori restano al borgo: dopo la terza volta non se ne perdono altri. t: con il tamburo riportato a casa
   suonano(progressi) { const n = Math.min(4, R.livelloVillaggio(progressi)); return n > 2 && progressi.tornati.includes('tamburo') ? n + 't' : n; },
-  scontro({ regione, piano, ondata, vena, dimenticati = [] }) {
+  scontro({ regione, piano, ondata, tomba, vena, dimenticati = [] }) {
     if (vena) return { brano: SCALETTA.vena, variante: D.vena.piani.indexOf(piano) + 1 };
+    if (SCALETTA.tombe[tomba]) return { brano: SCALETTA.tombe[tomba] };
     if (ondata) return { brano: SCALETTA.ondate, variante: Math.min(ondata, 5) };
     const { piani } = D.regioni[regione], suoi = SCALETTA.zone[regione];
     if (piano === piani.length) return { brano: suoi?.boss || 'guardiano' };

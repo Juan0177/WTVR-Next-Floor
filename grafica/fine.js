@@ -60,7 +60,7 @@ Object.assign(Schermate.prototype, {
     this.conGilda = !!s.gilda && !s.schiera;
     if (this.conGilda !== this.seconda(zona) || (this.conGilda && !p.squadraGilda.length)) return null;
     if (s.tomba) {
-      if ((s.tomba === R.PROVA && bene) || !R.sfidabile(pr, s.tomba) || s.volte > R.volteMassime(s.tomba)) return null;
+      if (([R.PROVA, R.BECCHINO].includes(s.tomba) && bene) || !R.sfidabile(pr, s.tomba) || s.volte > R.volteMassime(s.tomba)) return null;
       Object.assign(this, { tombaScelta: s.tomba, volteScelte: { tomba: s.tomba, volte: s.volte } });
       return voce(this.fine('ripeti'), () => this.sfidaTomba());
     }

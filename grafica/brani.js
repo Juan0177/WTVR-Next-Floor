@@ -443,6 +443,15 @@ BRANI.bossVuoto = { tempo: 158, minore: 'g', trasponi: -4, misura: 8, forma: 'A 
       voce: 'd5/2 g5/2 a5/2 b5/2 | b5/3 a5 g5/4 | c5/2 e5/2 g5/2 c6/2 | b5/3 a5 g5/4 | d5/2 g5/2 a5/2 b5/2 | e6/3 d6 b5/4 | c6/2 b5/2 a5/2 g5/2 | f#5/4 a5/4' },
   } };
 
+// Il becchino balla lo stesso valzer del suo cimitero, ma adesso è l'organo a tenere il tempo, e in mezzo (V) si sente solo la vanga
+BRANI.bossCimitero = { tempo: 176, misura: 6, forma: 'A V B A V B', daCapo: true,
+  strumenti: { voce: { suono: 'carillon', volume: 1.5 }, tema: { suono: 'corno', volume: 0.8 }, archi: { suono: 'organo', da: 'a3', volume: 0.5 }, sotto: { suono: 'pizzico', da: 'a3', volume: 0.8 }, basso: { suono: 'bassoDuro', da: 'e2', volume: 1.1 } },
+  parti: {
+    ...Object.fromEntries(['A', 'B'].map(parte => [parte, { ...BRANI.cimitero.parti[parte], basso: '1/2 5/2 5/2', colpi: { cassa: 'x.......x...', rullante: '....x...x..o', piatto: 'x...o...o...' } }])),
+    V: { accordi: 'Am | Am | F | E | Am | Am | Dm | E', archi: '135/6', basso: '1 1 8 1 5 1', sotto: '1 3 5 8 5 3', colpi: { cassa: 'x.....x.....', incudine: 'x...........', rullante: '....x.....xx' },
+      tema: 'a4/4 c5/2 | e5/4 d5/2 | c5/3 a4 f4/2 | g#4/6 | a4/4 c5/2 | e5/4 a5/2 | f5/2 d5/2 a4/2 | g#4/4 b4/2' },
+  } };
+
 const SCALETTA = {
   luoghi: { borgo: 'borgo', negozio: 'negozio', emporio: 'negozio', casa: 'casa', casetta: 'casetta', cimitero: 'cimitero', casaStrega: 'strega', gilda: 'negozio' },
   pagine: { titolo: 'titolo', nuova: 'titolo', negozio: 'negozio', fabbro: 'fabbro', strega: 'strega', gilda: 'negozio', albero: 'albero', torre: 'porta', daUno: 'porta', vena: 'porta', paginaSubstat: 'fabbro', riposo: 'riposo', potenzia: 'riposo' },
@@ -454,6 +463,7 @@ const SCALETTA = {
     pozzo: { scontro: 'pozzo', boss: 'bossPozzo' },
     casa: { scontro: 'vuoto', boss: 'bossVuoto' },
   },
+  tombe: { becchino: 'bossCimitero' },       // le ombre suonano la musica della loro zona, tranne chi una zona non ce l'ha
   ondate: 'ondate',                          // i Sotterranei, da qualunque zona arrivino i nemici
   vena: 'ondate',                            // la Vena è lì sotto anche lei: a ogni scontro un po' più veloce
   attutite: ['schieramento', 'buff', 'percorso', 'camerino', 'buffPresi', 'pausa', 'bivio', 'dimentica', 'dimenticaChi'],          // si sente ancora lo scontro, come da dietro una porta
