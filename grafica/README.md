@@ -452,7 +452,9 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `drive.js` | Autosave su Google Drive: quando salvare e quale salvataggio tenere |
 | `partita.js` | Passa i comandi alle regole e ne mostra gli eventi |
 | `index.html` | L'ordine degli script e la barra di caricamento |
-| `avvio.js` | Apre le immagini, avvia Phaser, adatta il gioco alla finestra |
+| `avvio.js` | Avvia Phaser e adatta il gioco alla finestra |
+| `disegni.js` | Apre i disegni e li dà a Phaser; quelli degli scontri li scarica dopo il titolo |
+| `viaggio.js` | La squadra che cammina sopra alla barra quando si va da un posto all'altro |
 | `generati/` | Copia automatica di regole e immagini: non si modifica a mano. Le regole sono senza commenti, che peserebbero e basta. `impronte.json` serve solo a `genera.js` |
 
 ## Dopo una modifica
@@ -465,9 +467,9 @@ node grafica/strumenti/genera.js --controlla         # dice solo se manca un agg
 node grafica/strumenti/genera.js --unico gioco.html  # tutto in un file, comodo da mandare al telefono
 ```
 
-In `generati/immagini.js` i PNG non sono quelli di `segnaposto/` e `asset/` così come sono: `genera.js` li riscrive in WebP senza perdite (`strumenti/webp.js`), con gli stessi identici pixel e molto meno peso. I browser lo leggono tutti dal 2020 (Safari 14). I livelli di un pezzo di gear e le tappe di una mappa si somigliano, quindi di molti c'è solo ciò che cambia, da disegnare sopra a un altro: la voce è `[quello sotto, ritocco]` invece di una stringa sola, e `Vestiti.immagini` tiene per ogni pezzo l'elenco di immagini da sovrapporre. Un PNG che non è RGBA a 8 bit, o con più di 256 colori, resta com'è.
+In `generati/immagini.js` e `generati/immagini-torre.js` i PNG non sono quelli di `segnaposto/` e `asset/` così come sono: `genera.js` li riscrive in WebP senza perdite (`strumenti/webp.js`), con gli stessi identici pixel e molto meno peso. I browser lo leggono tutti dal 2020 (Safari 14). I livelli di un pezzo di gear e le tappe di una mappa si somigliano, quindi di molti c'è solo ciò che cambia, da disegnare sopra a un altro: la voce è `[quello sotto, ritocco]` invece di una stringa sola, e `Vestiti.immagini` tiene per ogni pezzo l'elenco di immagini da sovrapporre. Un PNG che non è RGBA a 8 bit, o con più di 256 colori, resta com'è.
 
-Riscriverli tutti prende due o tre minuti, ma `genera.js` rifà solo quelli cambiati: li riconosce da `generati/impronte.json`. Se unendo due rami c'è un conflitto in `generati/`, si tiene una versione qualsiasi e si rilancia `genera.js`.
+Riscriverli tutti prende due o tre minuti, ma `genera.js` rifà solo quelli cambiati: li riconosce da `generati/impronte.json`. Se unendo due rami c'è un conflitto in `generati/`, si tengono i due file di immagini e `impronte.json` dello stesso ramo e si rilancia `genera.js`.
 
 Un compagno nuovo vuole lo sprite in `unita`, il suo gear in `gear`, quello del borgo in `passi`, il posto nel titolo in `eroi` e le sue frasi in `compagni` dentro `testi.js`. Nella stanza non serve un posto: prende quello di chi non è venuto. Al villaggio gli serve un posto in più in `riserve`, dentro `mappe.js`, per quando resta a casa.
 
