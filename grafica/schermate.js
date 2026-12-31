@@ -893,7 +893,7 @@ class Schermate extends Phaser.Scene {
       f.largo = lato - 16;
       const t = (k, v) => p.t('grafica.zona.' + k, v), sotterranei = zona === 'ondate';
       if (zona === 'scuola') return this.pianoTerra(f, p);
-      if (senza) return f.carta({ titolo: p.nomeRegione(zona), righe: [{ testo: p.t('rapimento.chiusa', { chi: p.rapito }), colore: C.testo }], stato: p.t('rapimento.chiusaStato'), spenta: true });
+      if (senza) return f.carta({ titolo: p.nomeRegione(zona), righe: [{ testo: p.t('rapimento.chiusa', { chi: p.rapito }), colore: C.testo }], spenta: true });
       if (prossima) return f.carta({ titolo: p.t(`prossime.${zona}.nome`), righe: [{ testo: p.t('prossime.testo'), colore: C.testo }], stato: p.t('prossime.stato'), colore: C.oro });
       if (D.regioni[zona]?.riportabili && R.daRiportare(progressi).length) f.carta({ titolo: this.inCasa('riporta.pronto'), icona: 'casa', scelta: true, righe: [{ testo: this.inCasa('riporta.prontoTesto'), piana: true, colore: C.testo }], azione: () => this.vai('riporta') });
       if (zona === D.stampede.dopo) this.avvisoStampede(f, p);
