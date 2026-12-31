@@ -287,6 +287,14 @@ test('il danno totale non tocca i bordi del suo riquadro, sta sotto ai pulsanti 
     for (const s of scritte) { assert.ok(s.x - box[0] >= 10 && s.y - box[1] >= 5 && box[1] + box[3] - s.y - s.a >= 5, `${lingua} ${n}: ${JSON.stringify([box, s])}`); assert.equal(box[0] + box[2] - s.x - s.l, 11); }
   }
 });
+test('il danno totale: in cima non copre nome e vita di chi è più alto, negli altri scontri non si muove', () => {
+  const F = { largo: 640, tasti: 4, inquadra: [0, 0] }, targa = [448, 34, 76, 31], fa = (stato, nomiAdesso, inquadra = [0, 0]) => Object.assign(Object.create(Totale.prototype), { scena: { formato: { ...F, inquadra } }, larga: t => t.length * 6, pannello: { nomiAdesso, partita: { stato, cifra: n => n.toLocaleString('it') } } }).posto(91, 49);
+  const solito = fa({}, [targa]);
+  assert.deepEqual(fa({ quote: {} }, []), solito);
+  assert.deepEqual(fa({ quote: {} }, [[300, 34, 76, 31]]), solito, 'lontano: resta dov\'è');
+  assert.deepEqual(fa({ quote: {} }, [targa]), [solito[0], 34 + 31 + 3, 91, 49]);
+  assert.deepEqual(fa({ quote: {} }, [targa], [0, -30])[1], 64 + 31 + 3, 'dove la stanza è più in basso');
+});
 test('lo scudo di un nemico ha una barra sua, piena, attaccata sotto alla vita e sopra alla sua testa', () => {
   const { P, p, stato } = scontro({ regione: 'osservatorio' }), n = stato.nemici.find(n => n.scudo), u = p.vista.get(n.id), alta = 40, C = ASPETTO.colori, pezzi = [];
   let colore; const g = { fillStyle: c => { colore = c; }, fillRect: (x, y, l, a) => pezzi.push({ x, y, l, a, colore }) };

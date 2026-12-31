@@ -540,6 +540,13 @@ const ASPETTO = {
     voci: { offerta: ['torre', 'torre', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'torre'], ancora: ['torre'],
             pagoIo: ['chi', 'altro', 'chi', 'torre', 'narra', 'narra', 'narra'], tetto: ['lui', 'lei', 'torre', 'lui', 'torre', 'lei', 'narra', 'narra', 'lui', 'lei'], meta: ['lei', 'torre', 'lui', 'lei', 'lui', 'lei', 'torre', 'lei', 'lui', 'narra', 'narra'] },
     sagoma: { prima: 0, mossa: 'fermo', luce: 'calda', scossa: 6, vero: 'torreTre' },   // la Torre, già a pezzi, mentre fa l'offerta e aspetta la risposta
+    // La sezione in cui il Portinaio tiene da parte chi non è la guida: regione è il suo id, e questo è l'unico posto in cui sta scritto. Se non c'è, o non è ancora stata finita, le scene restano come sono senza.
+    // Le altre voci: chi dice le battute in più, secondo chi era stato preso. dopo: quante battute della scena vengono prima
+    trattenuto: { regione: 'trattenuto',
+                  portinaio: { dopo: 0, lui: ['portinaio', 'lui', 'lei', 'lui', 'portinaio', 'lei', 'portinaio'], lei: ['portinaio', 'lei', 'lui', 'lei', 'portinaio', 'lui', 'portinaio'] },
+                  pianerottolo: { dopo: 9, lui: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui'], lei: ['lei', 'lui', 'lei', 'lui', 'lei'] },
+                  pagoIo: { dopo: 3, lui: ['lui', 'lei'], lei: ['lei', 'lui'] },
+                  meta: { dopo: 4, lui: ['torre', 'lui', 'lei'], lei: ['torre', 'lui', 'lei'] } },
     icone: { pagoIo: 'moneta', tetto: 'casa', meta: 'mantenuta' }, notte: 0x14111c,
     // Un dettaglio del borgo per l'ultimo finale scelto (borgo.js), in rettangoli [x, y, largo, alto, colore]. sotto: ci si passa davanti; sopra: sta sui tetti e sulla torre. spegne: quale luce della mappa si spegne, con le sue x e y
     borgo: {

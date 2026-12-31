@@ -4,8 +4,24 @@ Object.assign(Partita.prototype, {
   tFinale(chiave, valori) { return this.t('grafica.finale.' + chiave, valori); },
   // La Torre è caduta e non le si è ancora risposto
   attendeFinale() { return !!R.finaleAperto?.(this.progressi) && !R.inCorso(this.stato); },
-  // Prima di aprire una pagina: c'è una scena che viene prima? La fa partire e dice di sì
+  // Chi il Portinaio aveva tenuto da parte: chi non è la guida, se quella sezione c'è ed è stata finita. Se un giorno lo si salva a parte, si legge qui
+  trattenuto() {
+    const { regione } = ASPETTO.finale.trattenuto;
+    return D.regioni[regione] && this.progressi.completate[regione] > 0 ? (this.chiPaga() === 'lui' ? 'lei' : 'lui') : null;
+  },
+  // Le voci di una scena, con in mezzo le battute in più se qualcuno era stato tenuto da parte
+  conTrattenuto(scena, voci = []) {
+    const preso = this.trattenuto(), { dopo, [preso]: altre = [] } = ASPETTO.finale.trattenuto[scena];
+    return [...voci.slice(0, dopo), ...altre.map((v, i) => [v, `grafica.finale.trattenuto.${scena}.${preso}.${i}`]), ...voci.slice(dopo)];
+  },
+  // Prima di aprire una pagina, o di cominciare il piano: c'è una scena che viene prima? La fa partire e dice di sì
   daRaccontare(luogo) {
+    if (luogo === 'portinaio') {
+      const { stato } = this, c = (chi, lato) => stato[lato].some(u => u.tipo === chi || u.id === chi);
+      if (stato.regione !== 'cima' || stato.tomba || this.scene.includes('portinaio') || !this.trattenuto() || !c('portinaio', 'nemici') || !c('lui', 'eroi') || !c('lei', 'eroi')) return false;
+      this.alPortinaio();
+      return true;
+    }
     if (luogo === 'riposo' && this.stato?.regione === 'cima' && !this.scene.includes('pianerottolo')) { this.pianerottolo(); return true; }
     if (luogo === 'villaggio' && this.attendeFinale()) { this.offerta(); return true; }
     return false;
@@ -29,10 +45,18 @@ Object.assign(Partita.prototype, {
     this.occupato = false;
     return true;
   },
+  // Riconosce chi ha tenuto da parte. In piena luce, prima dello scontro e una volta sola
+  async alPortinaio() {
+    const nome = () => this.nomeCapo('portinaio');
+    if (!await this.scenaCima({ voci: this.conTrattenuto('portinaio'), titolo: nome, nomi: { portinaio: nome }, sagoma: { prima: 0, mossa: 'fermo', luce: 'calda', scossa: 3, vero: 'portinaio' } }, this.stato.eroi, this.stato.piano)) return;
+    this.scene.push('portinaio');
+    this.salva();
+    this.piano();
+  },
   // Si siedono in due, prima dell'ultimo riposo. Gli altri li lasciano parlare
   async pianerottolo() {
     const chi = this.stato.eroi.filter(e => ['lui', 'lei'].includes(e.id));
-    if (!await this.scenaCima({ voci: ASPETTO.borgo.scene.pianerottolo, chiave: 'grafica.scene.pianerottolo', titolo: () => '' }, chi, this.stato.piano)) return;
+    if (!await this.scenaCima({ voci: this.conTrattenuto('pianerottolo', ASPETTO.borgo.scene.pianerottolo), chiave: 'grafica.scene.pianerottolo', titolo: () => '' }, chi, this.stato.piano)) return;
     this.scene.push('pianerottolo');
     this.salva();
     this.prepara();
@@ -50,7 +74,7 @@ Object.assign(Partita.prototype, {
   async raccontaFinale(id, dopo = 'titoli') {   // si parla ancora lassù; il quadro arriva quando non parla più nessuno
     const { voci } = ASPETTO.finale, quadro = ASPETTO.finali[id], chi = this.chiPaga(), altro = chi === 'lui' ? 'lei' : 'lui';
     this.schermate.finaleVisto = id;
-    const letta = await this.scenaCima({ voci: voci[id], chiave: `grafica.finale.${id}` + (id === 'pagoIo' ? '.' + chi : ''), titolo: () => '', quadro: quadro[chi] || quadro, nomi: { chi, altro, torre: () => this.tFinale('torre'), narra: () => '' }, sagoma: { ...ASPETTO.finale.sagoma, scossa: 0 } }, this.inDue());
+    const letta = await this.scenaCima({ voci: id in ASPETTO.finale.trattenuto ? this.conTrattenuto(id, voci[id]) : voci[id], chiave: `grafica.finale.${id}` + (id === 'pagoIo' ? '.' + chi : ''), titolo: () => '', quadro: quadro[chi] || quadro, nomi: { chi, altro, torre: () => this.tFinale('torre'), narra: () => '' }, sagoma: { ...ASPETTO.finale.sagoma, scossa: 0 } }, this.inDue());
     if (letta) this.schermate.vai(dopo);
   },
   rispondi(id) {

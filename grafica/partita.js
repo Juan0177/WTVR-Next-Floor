@@ -219,6 +219,7 @@ class Partita {
   }
   // Mette in scena il piano attuale, dall'inizio o dal punto in cui la run era stata salvata
   piano() {
+    if (this.daRaccontare('portinaio')) return;
     this.ferma();
     this.schermate.chiudi();
     this.prepara();

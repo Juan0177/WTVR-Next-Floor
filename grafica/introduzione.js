@@ -18,16 +18,19 @@ class Introduzione extends Foglio {
   }
 
   // Finisce quando si è letto tutto o si è saltata. chiave: dove sono le frasi; titolo: la targa in alto; quadro: il disegno a tutto schermo, che arriva con la prima frase detta da nessuno; nomi: chi c'è dietro a una voce che non è un personaggio
+  // Una voce può essere [chi, chiave]: la frase sta lì e non al suo posto nell'elenco, e le altre non cambiano numero
   async mostra(regione, partita, { voci, sagoma = {}, chiave = 'grafica.introduzioni.' + regione, titolo = () => partita.nomeRegione(regione), quadro = null, nomi = {} } = ASPETTO.introduzioni[regione]) {
-    Object.assign(this, { regione, partita, chiave, targa: titolo, quadro: null, nomi, battuta: null, saltata: false });
+    let detta = 0;
+    const frasi = voci.map(v => (Array.isArray(v) ? v : [v, `${chiave}.${detta++}`]));
+    Object.assign(this, { regione, partita, frasi, targa: titolo, quadro: null, nomi, battuta: null, saltata: false });
     this.velo.input.enabled = true;
     this.disponi();
     await this.attesa(700);
-    for (let i = 0; i < voci.length && !this.saltata; i++) {
-      if (quadro && voci[i] === 'narra') this.quadro = quadro;
+    for (let i = 0; i < frasi.length && !this.saltata; i++) {
+      if (quadro && frasi[i][0] === 'narra') this.quadro = quadro;
       if (i === sagoma.prima) await this.compare(sagoma);
       if (this.saltata) break;
-      await new Promise(fine => { this.battuta = { i, chi: this.chiParla(voci[i]), lettere: 0, fine }; this.disponi(); });
+      await new Promise(fine => { this.battuta = { i, chi: this.chiParla(frasi[i][0]), lettere: 0, fine }; this.disponi(); });
       this.battuta = null;
     }
     this.sparisce();
@@ -103,7 +106,7 @@ class Introduzione extends Foglio {
     const chi = b.chi.nome(), giu = chi ? 27 : 18;   // quando non parla nessuno le righe salgono
     if (chi) this.testo(x + 14 + lato, y + 9, chi, lato ? C.oro : C.tenue);
     const altra = b.chi.manca && TESTI[p.lingua].grafica.introduzioniSenza[this.regione]?.[b.i];
-    b.righe = this.aCapo(p.t(`${altra ? 'grafica.introduzioniSenza.' + this.regione : this.chiave}.${b.i}`), l - 28 - lato);
+    b.righe = this.aCapo(p.t(altra ? `grafica.introduzioniSenza.${this.regione}.${b.i}` : this.frasi[b.i][1]), l - 28 - lato);
     b.scritte = b.righe.map((r, i) => this.testo(x + 14 + lato, y + giu + i * 15, '', C.testo));
     b.segno = [x + l - 18, y + a - 12];
     b.finita = false;

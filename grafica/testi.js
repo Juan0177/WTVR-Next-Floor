@@ -394,9 +394,12 @@ TESTI.en.grafica = {
     turno: 'Their turn',
     fuori: 'Out of turn: +{percento}%',
     grazia: 'No fall this time',
-    niente: 'No single hits',
-    coperto: '{altro} covers: −{danno}',
-    danno: 'Takes {danno}',
+    niente: 'No hits',
+    coperto: '{altro} covers: {conto}',
+    colpo: '1 hit, {danno}',
+    colpi: '{colpi} hits, {danno}',
+    scudo: 'To the shield: {danno}',
+    arriva: 'Coming this round. {elenco}',
     cade: 'may fall',
     con: 'with {chi}',
     paga: 'Paying',
@@ -438,6 +441,25 @@ TESTI.en.grafica = {
     },
     tetto: ['A roof that doesn\'t leak.', 'And a pair of boots.', '"...That\'s all?"', 'Two roofs, if you\'re feeling generous.', '"It can be done. Somebody will have to pay for it."', 'Put it on the bill.', 'It rains all night, and not a drop comes in. The boots don\'t even pinch.', 'Before it gets light somebody they don\'t know sets off for the stairs, whistling. Nobody told them the bill is already theirs.', 'Should we tell them?', '...Come inside. It\'s dry in here.'],
     meta: ['Two coins. The ones from the well. We\'re giving them back.', '"What did you ask for?"', 'Not to take {lei}.', 'Not to take {lui}.', '...So every time I fell and woke up in my own bed...', 'That was me. And mine was you.', '"Half each. Nobody has ever paid me in full before."', 'If we fall now, nobody takes us home.', 'Then give me your hand. The light is going.', 'The windows go out behind them, one floor at a time.', 'In the morning the cupboard with the boots is empty.'],
+    // Solo se la regione di ASPETTO.finale.trattenuto è stata finita: battute in più, secondo chi era stato preso. Il pianerottolo, "Pago io" e "A metà" le mettono in mezzo alle loro
+    trattenuto: {
+      portinaio: {
+        lui: ['"You again. Good. I had your change to give you."', '...Those keys. I know that sound.', 'You told me you never saw a face.', 'I didn\'t. I heard pages turning.', '"Nothing personal. You weren\'t taken. You were put aside. It\'s all written down."', 'Written down as what?', '"Pending."'],
+        lei: ['"You again. Good. I had your change to give you."', '...Those keys. I know that sound.', 'You told me you never saw a face.', 'I didn\'t. I heard pages turning.', '"Nothing personal. You weren\'t taken. You were put aside. It\'s all written down."', 'Written down as what?', '"Pending."'],
+      },
+      pianerottolo: {
+        lui: ['Not arrows. Days. I started when you were gone, and I never stopped.', '...How many?', 'Enough. What was it like?', 'Quiet. There was one chair.', 'And?', 'And then you came.'],
+        lei: ['What about you? While I was gone.', 'I counted the days. Then I counted them again, in case there were fewer. ...What was it like?', 'Quiet. There was one chair.', 'And?', 'And then you came.'],
+      },
+      pagoIo: {
+        lui: ['I know what it\'s like up here. You wait.', 'I know. You\'ve done yours. It\'s my turn.'],
+        lei: ['I know what it\'s like up here. You wait.', 'I know. You\'ve done yours. It\'s my turn.'],
+      },
+      meta: {
+        lui: ['"And I didn\'t. I only put {lui} aside for a while. It isn\'t the same thing."', 'It looked the same from in there.', 'From out here too.'],
+        lei: ['"And I didn\'t. I only put {lei} aside for a while. It isn\'t the same thing."', 'It looked the same from out here.', 'From in there too.'],
+      },
+    },
     scale: 'On the stairs',
     conto: 'The bill was paid by',
     paganti: { pagoIo: '{chi}', tetto: 'somebody else', meta: '{lui} and {lei}, half each' },
@@ -1061,8 +1083,11 @@ TESTI.it.grafica = {
     fuori: 'Fuori turno: +{percento}%',
     grazia: 'Stavolta non cade',
     niente: 'Nessun colpo',
-    coperto: 'Copre {altro}: −{danno}',
-    danno: 'Prende {danno}',
+    coperto: '{altro} copre: {conto}',
+    colpo: '1 colpo, {danno}',
+    colpi: '{colpi} colpi, {danno}',
+    scudo: 'Allo scudo: {danno}',
+    arriva: 'In arrivo in questo round. {elenco}',
     cade: 'può cadere',
     con: 'con {chi}',
     paga: 'Paga',
@@ -1104,6 +1129,25 @@ TESTI.it.grafica = {
     },
     tetto: ['Un tetto che non perde.', 'E un paio di stivali.', '"...Tutto qui?"', 'Se avanza qualcosa, due tetti.', '"Si può fare. Però qualcuno lo deve pagare."', 'Segnalo sul conto.', 'Piove tutta la notte, e non entra una goccia. Gli stivali non fanno neanche male.', 'Prima che faccia giorno qualcuno che non conoscono si avvia alle scale, fischiettando. Nessuno gli ha detto che il conto è già suo.', 'Glielo diciamo?', '...Vieni dentro. Qui è asciutto.'],
     meta: ['Due monete. Quelle del pozzo. Te le ridiamo.', '"Che cosa avevate chiesto?"', 'Che non ti prendessi {lei}.', 'Che non ti prendessi {lui}.', '...Quindi tutte le volte che cadevo e mi svegliavo nel mio letto...', 'Ero io. E le mie eri tu.', '"Metà per uno. Non mi avevano mai pagato per intero."', 'Se adesso cadiamo, non ci riporta a casa nessuno.', 'Allora dammi la mano. Si sta spegnendo la luce.', 'Le finestre si spengono dietro di loro, un piano alla volta.', 'La mattina l\'armadio degli stivali è vuoto.'],
+    // Solo se la regione di ASPETTO.finale.trattenuto è stata finita: battute in più, secondo chi era stato preso. Il pianerottolo, "Pago io" e "A metà" le mettono in mezzo alle loro
+    trattenuto: {
+      portinaio: {
+        lui: ['"Ancora tu. Bene. Avevo il resto da darti."', '...Quelle chiavi. Lo conosco, quel rumore.', 'Mi avevi detto che non l\'avevi mai visto in faccia.', 'Infatti. Sentivo girare le pagine.', '"Niente di personale. Non ti ho preso. Ti ho tenuto da parte. È tutto segnato."', 'Segnato come?', '"In sospeso."'],
+        lei: ['"Ancora tu. Bene. Avevo il resto da darti."', '...Quelle chiavi. Lo conosco, quel rumore.', 'Mi avevi detto che non l\'avevi mai visto in faccia.', 'Infatti. Sentivo girare le pagine.', '"Niente di personale. Non ti ho presa. Ti ho tenuta da parte. È tutto segnato."', 'Segnato come?', '"In sospeso."'],
+      },
+      pianerottolo: {
+        lui: ['Non sono frecce. Sono giorni. Ho cominciato quando non c\'eri, e non ho più smesso.', '...Quanti?', 'Abbastanza. Com\'era?', 'Tranquillo. C\'era una sedia sola.', 'E poi?', 'E poi sei arrivata tu.'],
+        lei: ['E tu? Mentre non c\'ero.', 'Contavo i giorni. Poi li ricontavo, magari erano di meno. ...Com\'era?', 'Tranquillo. C\'era una sedia sola.', 'E poi?', 'E poi sei arrivato tu.'],
+      },
+      pagoIo: {
+        lui: ['So com\'è, quassù. Si aspetta.', 'Lo so. Tu hai già dato. Stavolta tocca a me.'],
+        lei: ['So com\'è, quassù. Si aspetta.', 'Lo so. Tu hai già dato. Stavolta tocca a me.'],
+      },
+      meta: {
+        lui: ['"E non l\'ho fatto. Ho solo tenuto da parte {lui}, per un po\'. Non è la stessa cosa."', 'Da dentro sembrava uguale.', 'Anche da fuori.'],
+        lei: ['"E non l\'ho fatto. Ho solo tenuto da parte {lei}, per un po\'. Non è la stessa cosa."', 'Da fuori sembrava uguale.', 'Anche da dentro.'],
+      },
+    },
     scale: 'Sulle scale',
     conto: 'Il conto l\'ha pagato',
     paganti: { pagoIo: '{chi}', tetto: 'qualcun altro', meta: '{lui} e {lei}, metà per uno' },
