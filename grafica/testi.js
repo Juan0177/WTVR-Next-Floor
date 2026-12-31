@@ -25,7 +25,7 @@ TESTI.en.grafica = {
   // Le substat del gear: la pagina, e i nomi delle stat e dei tre gradi di un tiro. sigle: nelle caselle della scelta, e dove il nome intero non ci sta. frasi: che cosa fa ognuna.
   // Il "%" in fondo a un nome distingue le due versioni della stessa stat: accanto al valore non si ripete
   substat: {
-    nome: 'Substats', riga: 'Substats: {elenco}.',
+    titolo: 'The dwarves\' shop', nome: 'Substats', riga: 'Substats: {elenco}.',
     voci: { vitaFissa: 'Flat health', vita: 'Health %', attaccoFisso: 'Flat attack', attacco: 'Attack %', difesaFissa: 'Flat defense', difesa: 'Defense %', critico: 'Crit rate', critDanno: 'Crit damage', ricarica: 'Energy', velocita: 'Speed',
             danniSkill: 'Skill damage', danniUlti: 'Ultimate damage', resistenza: 'Effect resistance', rottura: 'Break efficiency', cure: 'Healing bonus', cureRicevute: 'Incoming healing' },
     sigle: { vitaFissa: 'HP', vita: 'HP%', attaccoFisso: 'ATK', attacco: 'ATK%', difesaFissa: 'DEF', difesa: 'DEF%', critico: 'CRIT', critDanno: 'CRIT DMG', ricarica: 'ER', velocita: 'SPD', danniSkill: 'Skill DMG', danniUlti: 'Ulti DMG', resistenza: 'RES', rottura: 'Break', cure: 'Heal', cureRicevute: 'Heal in' },
@@ -49,7 +49,7 @@ TESTI.en.grafica = {
   },
   // La Vena, da dove vengono le rune
   vena: {
-    nome: 'The Vein', breve: 'Vein {scontro}/{scontri}', dove: 'The Vein, fight {scontro} of {scontri}', scontro: 'fight {scontro}', entra: 'Enter the Vein', torna: 'Back to substats', sospesa: 'Fight waiting',
+    nome: 'The Vein', breve: 'Vein {scontro}/{scontri}', dove: 'The Vein, fight {scontro} of {scontri}', scontro: 'fight {scontro}', entra: 'Enter the Vein', torna: 'Back to substats', tornaMiniera: 'Back to the mine', sospesa: 'Fight waiting',
     comeTitolo: 'How it works', come: '{scontri} fights in a row, no buffs. The enemies are as strong as the team you bring.', zone: 'They can come from: {elenco}.', premioTitolo: 'Prize', premio: 'Win: {rune} runes, one roll each.', perdi: 'Fall, and you get nothing.',
     inCorso: 'In the Vein, fight {scontro} of {scontri}.', riprendiTesto: 'You are in the Vein, fight {scontro} of {scontri}. What you buy now counts from the next run.', abbandonaTesto: 'You leave the Vein at fight {scontro} of {scontri}, without runes. Everything else stays.', inPalio: 'Fight {scontro} of {scontri}. Win them all and you get {rune} runes.',
     prima: 'You already have a run in progress. Finish it, or give it up.',
@@ -655,8 +655,8 @@ TESTI.en.grafica = {
   },
   // La sala d'armi: ciò che si legge quando apre una sua sezione. elenco: le sezioni nuove, in fila
   sala: { apre: 'Thuds by the turnips, always in pairs. A Training Hall has opened: it sells {elenco}.', nuovo: 'New at the Training Hall: {elenco}.', e: 'and',
-    sezioni: { ulti: 'shared ultimates', albero: 'a skill tree for ultimates', substat: 'extra substats for gear', gear: 'gear for one ultimate' },
-    titolo: 'Training Hall', parti: { ulti: 'Ultimates', albero: 'Skill tree', substat: 'Substats', gear: 'Gear' }, chiusa: 'Finish {regione} to open this section.', nessuna: 'Nothing for sale yet.', gearVuoto: 'Nobody has a piece for one ultimate yet.',
+    sezioni: { ulti: 'shared ultimates', albero: 'a skill tree for ultimates', gear: 'gear for one ultimate' },
+    titolo: 'Training Hall', parti: { ulti: 'Ultimates', albero: 'Skill tree', gear: 'Gear' }, chiusa: 'Finish {regione} to open this section.', nessuna: 'Nothing for sale yet.', gearVuoto: 'Nobody has a piece for one ultimate yet.',
     siCompra: 'On sale at the Training Hall for {prezzo} gold.', finisci: 'First finish {regione}.', finisciCorto: 'Finish {regione}', manca: 'Still missing: {chi}.', mancaCorto: 'Missing: {chi}', haiOro: 'You have {oro} gold.', puoi: 'You can buy it now.', daComprare: 'To buy', presa: 'Bought', tuaInDue: 'Yours: it\'s ready whenever both are on the field.', alla: 'Go to the Training Hall',
     nodoDi: 'Only for {ulti}', nodoTutte: 'For every ultimate of {lui} and {lei}', allaUlti: 'Buy its ultimate first', tutte: 'All of them' },
   schieramento: { titolo: 'Floor {piano}, two halves', testo: 'Fears: takes more damage. Resists: takes less. Touch a half to swap the teams.', testoFitto: 'Green: takes more damage. Red: takes less. Touch a half to swap the teams.', poi: 'First half cleared. Now it\'s the turn of: {squadra}.',
@@ -669,7 +669,7 @@ TESTI.en.grafica = {
     attese: { dopo: 'Nothing to do for now. It goes on further up the tower.', insieme: 'It takes both of you. It waits until you\'re together again.' },
     dove: { torre: 'The tower, at the far end of the village.', albero: 'The big tree, in the village.', negozio: 'The merchant, in the red house.', sala: 'Ottavia, among the training dummies by the turnips.', fabbro: 'The blacksmith, by the pond.', cantiere: 'The building site by the big tree.',
       gilda: 'The guild master, at the guild.', passante: 'The stranger, in front of the tower.', becchino: 'The gravedigger, by the dead tree.', cimitero: 'The graveyard, past the dead tree.', tomba: 'The graveyard. Grave: {capo}.', fossa: 'The pit in the graveyard, just past the dead tree.',
-      pietre: 'The two small stones, at the far end of the graveyard.', strega: 'The witch\'s house, in the graveyard.' },
+      pietre: 'The two small stones, at the far end of the graveyard.', strega: 'The witch\'s house, in the graveyard.', minatrice: 'Betta, with the dwarves, down in the mine. It\'s outside the village, to the left.', vena: 'The Vein, at the bottom of the mine outside the village, to the left.' },
     voci: {
       zona: { nome: '{zona}', testo: 'Climb it to the end. If you fall you wake up at home, and gold and essence stay with you.', premio: 'A piece of gear only its boss has, and the way up.',
         passi: { sede: 'Build the guild ({costo} gold)', persone: 'Have enough people at the guild for a second team', guardiano: 'Beat the guardian on floor {piano}', guardianoNoto: 'Floor {piano}: beat {chi}', boss: 'Beat the boss on floor {piano}', bossNoto: 'Floor {piano}: beat {chi}' } },
@@ -678,7 +678,8 @@ TESTI.en.grafica = {
       lezioni: { nome: 'Ground floor', testo: 'Guided fights, one thing at a time. Nobody falls. It\'s the only floor that can say so.', passi: { fai: 'Do the open lessons', altre: 'More lessons open as you climb' } },
       albero: { nome: 'The big tree', testo: 'It takes essence and gives back moves. Nobody in the village asks what it does with it.', passi: { primo: 'Unlock your first node', tutti: 'Unlock every open node', altri: 'New nodes grow with the next area' } },
       negozio: { nome: 'The shop', testo: 'Weapons and armor. Some of it used to belong to someone who also went up.', passi: { primo: 'Buy your first piece', massimo: 'Raise what you\'re all wearing as high as it goes', emporio: 'The shop grows into an emporium', altri: 'The next area opens higher levels' } },
-      sala: { nome: 'The Training Hall', testo: 'Ottavia sells ultimates, and everything that makes them worse for whoever is in front of you.', passi: { conosci: 'Meet Ottavia', prima: 'Buy your first shared ultimate', ulti: 'Buy every ultimate on sale', nodo: 'Unlock a node in the ultimates\' skill tree', substat: 'Change a substat with a rune', gear: 'Buy a piece of gear made for one ultimate' } },
+      sala: { nome: 'The Training Hall', testo: 'Ottavia sells ultimates, and everything that makes them worse for whoever is in front of you.', passi: { conosci: 'Meet Ottavia', prima: 'Buy your first shared ultimate', ulti: 'Buy every ultimate on sale', nodo: 'Unlock a node in the ultimates\' skill tree', gear: 'Buy a piece of gear made for one ultimate' } },
+      vena: { nome: 'The Vein', testo: 'Outside the village, to the left, there\'s a mine, and it has started to glow. The dwarves have stopped digging. Betta says it\'s a break.', premio: '{rune} runes every time you win.', passi: { conosci: 'Talk to Betta, in the mine', vinci: 'Win {scontri} fights in a row in the Vein', usa: 'Use a rune in the dwarves\' shop' } },
       fabbro: { nome: 'The blacksmith', testo: 'He\'s back by the pond. He makes critical hits a habit.', passi: { prima: 'Temper a weapon', tutti: 'Bring everyone\'s temper to the top', sovratempra: 'Buy everyone the Overtemper', votiva: 'Buy the Votive Temper for {chi}', inRosso: 'Buy In the Red for {chi}' } },
       gilda: { nome: 'A second team', testo: 'The guild has good people and an empty till. You have the opposite problem.', passi: { sede: 'Build the guild ({costo} gold)', assumi: 'Hire everyone looking for work', altri: 'More people will come asking' } },
       mancante: { nome: 'The captain: {nome}', ignoto: '???', testo: 'At the guild there\'s one more, standing in the dark. Four legs, no name. He went out one night over a bet, and he\'s still playing it.',
@@ -975,7 +976,7 @@ TESTI.it.grafica = {
   bottega: { arma: 'Armi', armatura: 'Armature', refine: 'Refine {refine}/{massimo}', massimo: 'Max', daComprare: 'Da comprare', nuovo: 'Nuovo', sconto: 'Sconto: {percento}%', conLivello: 'Con il livello {livello}:', alPosto: 'Al posto di: {pezzo}', aPari: 'Al liv. {livello}, al posto di: {pezzo}', conRefine: 'Refine {prima} → {refine}:', senzaPassiva: 'Non ha una passiva: sale solo {stat}.', compraRefine: 'Refine {refine}: {prezzo} oro', manca: 'Ti mancano {manca} oro', alza: 'Alza', indossa: 'Indossa', peggiore: 'Peggiore: spendi {prezzo} oro?', incerto: 'Vantaggio incerto: {prezzo} oro?', nonAddosso: 'Non è indossato: {prezzo} oro?',
              unici: 'Pezzi unici dei boss', nonTrovato: 'Non trovato', uniciDa: 'Non è in vendita. Può lasciarlo: {capo} ({regione}).', uniciTutti: 'Li hai trovati tutti.' },
   substat: {
-    nome: 'Substat', riga: 'Substat: {elenco}.',
+    titolo: 'La bottega dei nani', nome: 'Substat', riga: 'Substat: {elenco}.',
     voci: { vitaFissa: 'Vita fissa', vita: 'Vita %', attaccoFisso: 'Attacco fisso', attacco: 'Attacco %', difesaFissa: 'Difesa fissa', difesa: 'Difesa %', critico: 'Critico', critDanno: 'Danno critico', ricarica: 'Energia', velocita: 'Velocità',
             danniSkill: 'Danni skill', danniUlti: 'Danni ulti', resistenza: 'Resistenza effetti', rottura: 'Efficienza rottura', cure: 'Bonus cure', cureRicevute: 'Cure ricevute' },
     sigle: { vitaFissa: 'HP', vita: 'HP%', attaccoFisso: 'ATK', attacco: 'ATK%', difesaFissa: 'DEF', difesa: 'DEF%', critico: 'CRIT', critDanno: 'CRIT DMG', ricarica: 'ER', velocita: 'SPD', danniSkill: 'Skill DMG', danniUlti: 'Ulti DMG', resistenza: 'RES', rottura: 'Break', cure: 'Cure', cureRicevute: 'Cure ric.' },
@@ -997,7 +998,7 @@ TESTI.it.grafica = {
     prima: 'Cambia le substat prima di alzarlo. Una riga che sale resta bloccata finché non azzeri il pezzo.', daComprare: '{chi} non ha ancora questo pezzo.', compra: 'Vai al negozio', compraSala: 'Vai alla sala d\'armi',
   },
   vena: {
-    nome: 'La Vena', breve: 'Vena {scontro}/{scontri}', dove: 'La Vena, scontro {scontro} di {scontri}', scontro: 'scontro {scontro}', entra: 'Entra nella Vena', torna: 'Torna alle substat', sospesa: 'Scontro in sospeso',
+    nome: 'La Vena', breve: 'Vena {scontro}/{scontri}', dove: 'La Vena, scontro {scontro} di {scontri}', scontro: 'scontro {scontro}', entra: 'Entra nella Vena', torna: 'Torna alle substat', tornaMiniera: 'Torna nella miniera', sospesa: 'Scontro in sospeso',
     comeTitolo: 'Come funziona', come: '{scontri} scontri di fila, senza buff. I nemici sono forti quanto la squadra che entra.', zone: 'Possono venire da: {elenco}.', premioTitolo: 'Premio', premio: 'Se vincete: {rune} rune, un tiro l\'una.', perdi: 'Se cadete non prendete niente.',
     inCorso: 'Nella Vena, scontro {scontro} di {scontri}.', riprendiTesto: 'Siete nella Vena, scontro {scontro} di {scontri}. Quello che compri adesso vale dalla prossima run.', abbandonaTesto: 'Lasciate la Vena allo scontro {scontro} di {scontri}, senza rune. Tutto il resto rimane.', inPalio: 'Scontro {scontro} di {scontri}. Se li vincete tutti: {rune} rune.',
     prima: 'C\'è già una run in corso. Finiscila, o abbandonala.',
@@ -1589,8 +1590,8 @@ TESTI.it.grafica = {
     giochi: 'Una cassa di giocattoli. In cima c\'è una spada di legno.',
   },
   sala: { apre: 'Dall\'orto delle rape arrivano colpi, sempre due alla volta. Ha aperto una sala d\'armi, e vende {elenco}.', nuovo: 'Novità alla sala d\'armi: {elenco}.', e: 'e',
-    sezioni: { ulti: 'ulti condivise', albero: 'uno skill tree per le ulti', substat: 'substat in più per il gear', gear: 'gear fatto per una ulti sola' },
-    titolo: 'Sala d\'armi', parti: { ulti: 'Ulti', albero: 'Skill tree', substat: 'Substat', gear: 'Gear' }, chiusa: 'Finisci {regione} per aprire questa sezione.', nessuna: 'Ancora niente in vendita.', gearVuoto: 'Nessuno ha ancora un pezzo fatto per una ulti.',
+    sezioni: { ulti: 'ulti condivise', albero: 'uno skill tree per le ulti', gear: 'gear fatto per una ulti sola' },
+    titolo: 'Sala d\'armi', parti: { ulti: 'Ulti', albero: 'Skill tree', gear: 'Gear' }, chiusa: 'Finisci {regione} per aprire questa sezione.', nessuna: 'Ancora niente in vendita.', gearVuoto: 'Nessuno ha ancora un pezzo fatto per una ulti.',
     siCompra: 'Si compra nella sala d\'armi per {prezzo} oro.', finisci: 'Prima finisci {regione}.', finisciCorto: 'Finisci {regione}', manca: 'Manca ancora: {chi}.', mancaCorto: 'Manca: {chi}', haiOro: 'Hai {oro} oro.', puoi: 'Puoi comprarla adesso.', daComprare: 'Da comprare', presa: 'Comprata', tuaInDue: 'È vostra: si può usare quando sono in campo tutti e due.', alla: 'Vai alla sala d\'armi',
     nodoDi: 'Solo per {ulti}', nodoTutte: 'Per tutte le ulti di {lui} e {lei}', allaUlti: 'Prima compra la sua ulti', tutte: 'Per tutte' },
   schieramento: { titolo: 'Piano {piano}, due metà', testo: 'Teme: subisce più danni. Resiste: meno. Toccate una metà per scambiare le squadre.', testoFitto: 'In verde subisce più danni, in rosso meno. Toccate una metà per scambiare le squadre.', poi: 'Prima metà superata. Adesso tocca a: {squadra}.',
@@ -1602,7 +1603,7 @@ TESTI.it.grafica = {
     attese: { dopo: 'Per ora non c\'è altro da fare. Continua più su nella torre.', insieme: 'Bisogna essere in due. Aspetta che siate di nuovo insieme.' },
     dove: { torre: 'La torre, in fondo al villaggio.', albero: 'Il grande albero, nel villaggio.', negozio: 'Il mercante, nella casa rossa.', sala: 'Ottavia, tra i manichini vicino all\'orto.', fabbro: 'Il fabbro, vicino allo stagno.', cantiere: 'Il cantiere vicino al grande albero.',
       gilda: 'Il capogilda, nella sede della gilda.', passante: 'Lo sconosciuto davanti alla torre.', becchino: 'Il becchino, vicino all\'albero spento.', cimitero: 'Il cimitero, oltre l\'albero spento.', tomba: 'Il cimitero. Tomba: {capo}.', fossa: 'La fossa nel cimitero, subito dopo l\'albero spento.',
-      pietre: 'Le due pietre piccole, in fondo al cimitero.', strega: 'La casa della strega, nel cimitero.' },
+      pietre: 'Le due pietre piccole, in fondo al cimitero.', strega: 'La casa della strega, nel cimitero.', minatrice: 'Betta, dai nani, giù nella miniera. È fuori dal villaggio, a sinistra.', vena: 'La Vena, in fondo alla miniera fuori dal villaggio, a sinistra.' },
     voci: {
       zona: { nome: '{zona}', testo: 'Salitela fino in fondo. Se cadete vi risvegliate a casa, e oro ed essenza restano vostri.', premio: 'Un pezzo di gear che ha solo il suo boss, e la strada per salire.',
         passi: { sede: 'Costruite la gilda ({costo} oro)', persone: 'Abbiate alla gilda abbastanza persone per una seconda squadra', guardiano: 'Battete il guardiano al piano {piano}', guardianoNoto: 'Piano {piano}, da battere: {chi}', boss: 'Battete il boss al piano {piano}', bossNoto: 'Piano {piano}, da battere: {chi}' } },
@@ -1611,7 +1612,8 @@ TESTI.it.grafica = {
       lezioni: { nome: 'Piano terra', testo: 'Scontri guidati, una cosa alla volta. Non cade nessuno. È l\'unico piano che può dirlo.', passi: { fai: 'Fate le lezioni aperte', altre: 'Altre lezioni si aprono salendo' } },
       albero: { nome: 'Il grande albero', testo: 'Prende essenza e restituisce mosse. Che cosa se ne faccia, al villaggio non lo chiede nessuno.', passi: { primo: 'Sbloccate il primo nodo', tutti: 'Sbloccate tutti i nodi aperti', altri: 'Con la prossima zona crescono nodi nuovi' } },
       negozio: { nome: 'Il negozio', testo: 'Armi e armature. Qualcuna era di chi è salito prima di voi.', passi: { primo: 'Comprate il primo pezzo', massimo: 'Alzate ciò che indossate fin dove si può', emporio: 'Il negozio diventa un emporio', altri: 'Con la prossima zona si può salire ancora' } },
-      sala: { nome: 'La sala d\'armi', testo: 'Ottavia vende ulti, e tutto ciò che le rende peggiori per chi avete davanti.', passi: { conosci: 'Conoscete Ottavia', prima: 'Comprate la prima ulti condivisa', ulti: 'Comprate tutte le ulti in vendita', nodo: 'Sbloccate un nodo nello skill tree delle ulti', substat: 'Cambiate una substat con una runa', gear: 'Comprate un pezzo di gear fatto per una ulti' } },
+      sala: { nome: 'La sala d\'armi', testo: 'Ottavia vende ulti, e tutto ciò che le rende peggiori per chi avete davanti.', passi: { conosci: 'Conoscete Ottavia', prima: 'Comprate la prima ulti condivisa', ulti: 'Comprate tutte le ulti in vendita', nodo: 'Sbloccate un nodo nello skill tree delle ulti', gear: 'Comprate un pezzo di gear fatto per una ulti' } },
+      vena: { nome: 'La Vena', testo: 'Fuori dal villaggio, a sinistra, c\'è una miniera, e ha cominciato a fare luce. I nani hanno smesso di scavare. Betta dice che è una pausa.', premio: '{rune} rune ogni volta che vincete.', passi: { conosci: 'Parlate con Betta, nella miniera', vinci: 'Vincete {scontri} scontri di fila nella Vena', usa: 'Usate una runa nella bottega dei nani' } },
       fabbro: { nome: 'Il fabbro', testo: 'È tornato vicino allo stagno. Con lui i critici diventano un\'abitudine.', passi: { prima: 'Temprate un\'arma', tutti: 'Portate al massimo la tempra di tutti', sovratempra: 'Comprate la Sovratempra per tutti', votiva: 'Comprate la Tempra votiva per {chi}', inRosso: 'Comprate Conto in rosso per {chi}' } },
       gilda: { nome: 'Una seconda squadra', testo: 'La gilda ha brave persone e la cassa vuota. Voi avete il problema contrario.', passi: { sede: 'Costruite la gilda ({costo} oro)', assumi: 'Assumete chi cerca lavoro', altri: 'Verrà altra gente a chiedere' } },
       mancante: { nome: 'Il capitano: {nome}', ignoto: '???', testo: 'Alla gilda ce n\'è un altro, in piedi al buio. Quattro gambe, nessun nome. Una sera è uscito per una scommessa, e la sta ancora giocando.',

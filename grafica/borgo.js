@@ -578,10 +578,10 @@ class Borgo extends Phaser.Scene {
       p.salva();
     }
   }
-  // Le sezioni della sala d'armi aperte e non ancora annunciate. Quella delle substat si nomina solo se ha la sua pagina
+  // Le sezioni della sala d'armi aperte e non ancora annunciate.
   nuoveSezioni() {
     const { partita: p } = this;
-    return R.sezioniBottega(p.progressi).filter(({ id, aperta }) => aperta && !p.scene.includes(segnoSala(id)) && (id !== 'substat' || p.schermate?.substat)).map(({ id }) => id);
+    return R.sezioniBottega(p.progressi).filter(({ id, aperta }) => aperta && !p.scene.includes(segnoSala(id))).map(({ id }) => id);
   }
   // Un avviso solo, quante che siano: chi arriva da un salvataggio più avanti le legge tutte insieme
   annuncioSala() {

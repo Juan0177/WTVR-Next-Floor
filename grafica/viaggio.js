@@ -74,21 +74,21 @@ class Viaggio extends Phaser.Scene {
   // --- Disegno -----------------------------------------------------------
   disponi() {                                 // anche quando cambia il formato, a metà strada
     const F = this.formato = this.partita.stanza.formato, V = ASPETTO.viaggio, T = ASPETTO.titolo, s = this.scenario, { largo, alto } = F, { progressi } = this.partita;
-    const cielo = T.cieli[Math.min(R.livelloVillaggio(progressi), T.cieli.length) - 1], terra = this.terra = Math.floor(alto * V.terra), n = V.scala;
+    const sotto = V.mete[this.meta.dove]?.strisce && V.mete[this.meta.dove], cielo = sotto ? { fondo: sotto.fondo, stella: sotto.schegge } : T.cieli[Math.min(R.livelloVillaggio(progressi), T.cieli.length) - 1], terra = this.terra = Math.floor(alto * V.terra), n = V.scala;
     this.zona.setSize(largo, alto);
     this.cameras.main.setBackgroundColor(cielo.fondo);
     s.pulisci();
     s.fondo.fillStyle(cielo.stella);
     for (let i = 1; i * V.stelle < largo * terra; i++) s.fondo.fillRect(Math.floor(i * 0.61803 % 1 * largo), Math.floor(i * 0.75488 % 1 * terra), n, n);
-    this.pezzo('luna', Math.floor(largo * 0.2), 24);
+    if (!sotto) this.pezzo('luna', Math.floor(largo * 0.2), 24);
     // Le strisce in fondo scorrono piano, quelle vicine di più
-    this.strisce = V.strisce.map(({ nome, giu, corre }) => {
+    this.strisce = (sotto ? sotto.strisce : V.strisce).map(({ nome, giu, su, corre }) => {
       const { width: l, height: a } = this.textures.getFrame(T.fogli[nome]), quante = Math.ceil(largo / (l * n)) + 2;
-      return { corre, giro: l * n, pezzi: Array.from({ length: quante }, () => this.pezzo(nome, 0, terra - a * n + giu * n)) };
+      return { corre, giro: l * n, pezzi: Array.from({ length: quante }, () => this.pezzo(nome, 0, su ? 0 : terra - a * n + giu * n)) };
     });
     const suolo = this.add.graphics();
     s.pezzi.add(suolo);
-    suolo.fillStyle(T.prato).fillRect(0, terra, largo, alto - terra);
+    suolo.fillStyle(sotto ? sotto.suolo : T.prato).fillRect(0, terra, largo, alto - terra);
     this.barra = { x: V.margine, y: terra, l: largo - V.margine * 2 };
     this.arrivo(this.barra.x + this.barra.l, terra);
     this.chi = Fila.posti(this.squadre).map(({ id, x }) => { const o = this.add.sprite(0, terra, ASPETTO.borgo.passi[id], 6).setOrigin(0.5, 1).setScale(n); s.pezzi.add(o); return { o, x: x * n }; });
@@ -176,9 +176,10 @@ class Viaggio extends Phaser.Scene {
       if (stato.saggio) return { dove: 'gilda', nome: luogo('gilda') };
       if (stato.tomba === R.PROVA) return { dove: 'strega', nome: luogo('casaStrega') };
       if (stato.tomba) return { dove: 'cimitero', nome: luogo('cimitero') };
+      if (stato.vena) return { dove: 'vena', nome: torna ? luogo('vena') : () => this.tVena('nome') };
       if (torna) return { dove: 'borgo', nome: luogo('borgo') };
-      const nome = stato.scuola ? () => this.t('grafica.scuola.nome') : stato.sfida ? () => this.t('grafica.quest.titolo') : stato.vena ? () => this.tVena('nome') : stato.ondata ? () => this.t('ondate.nome') : () => this.nomeRegione(stato.regione);
-      return { dove: 'torre', nome, regione: !stato.scuola && !stato.sfida && !stato.vena && !stato.ondata && stato.regione };
+      const nome = stato.scuola ? () => this.t('grafica.scuola.nome') : stato.sfida ? () => this.t('grafica.quest.titolo') : stato.ondata ? () => this.t('ondate.nome') : () => this.nomeRegione(stato.regione);
+      return { dove: 'torre', nome, regione: !stato.scuola && !stato.sfida && !stato.ondata && stato.regione };
     },
     // Si parte: niente di ciò che c'era prima risponde più, e "dopo" succede all'arrivo
     parti(dopo = () => this.piano(), torna = false) {

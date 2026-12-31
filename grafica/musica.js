@@ -187,7 +187,7 @@ const Effetti = {
   tocco(azione) { const prima = this.fatti; azione(); if (this.fatti === prima) this.fai('tocco', { storto: 0 }); },
   // Chi parla ha la sua voce: sempre la stessa, ricavata dal nome
   parla(chi = '') { this.fai('lettera', { alto: 0.7 + [...chi].reduce((t, l) => (t * 7 + l.charCodeAt(0)) % 23, 0) / 23, storto: 0.06 }); },
-  passo(terreno, corre) { this.fai(':'.includes(terreno) ? 'pietra' : '_T'.includes(terreno) ? 'legno' : 'erba', { storto: 0.15, volume: corre ? 0.8 : 1 }); },
+  passo(terreno, corre) { this.fai(':siv'.includes(terreno) ? 'pietra' : '_T'.includes(terreno) ? 'legno' : 'erba', { storto: 0.15, volume: corre ? 0.8 : 1 }); },
   // Ciò che succede nello scontro
   evento(ev, { colpo = {}, lato } = {}) {
     if (ev.tipo === 'danno') return this.fai(ev.assorbito && !ev.valore ? 'parato' : ev.fuoco ? 'brucia' : ev.scotta ? 'scotta' : ev.cerone ? 'soffio' : ev.critico ? 'critico' : colpo.forte ? 'colpoForte' : 'colpo');

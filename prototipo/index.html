@@ -2396,14 +2396,14 @@ const DATI = {
   },
 
   // Substat: ogni pezzo di gear comprato o trovato ne ha cinque, fisse e deboli. Con le rune della Vena si cambiano una alla volta: prima si dice quale riga e quale stat si vuole, poi si tira.
-  // Da quale regione si può tirare lo dice "bottega". voci: quanto dà ognuna, in percento, con un tiro basso, medio e alto. Le "fisse" sono punti, che non crescono con il livello.
+  // dopo: la regione da finire perché si possa tirare, e scendere nella Vena. voci: quanto dà ognuna, in percento, con un tiro basso, medio e alto. Le "fisse" sono punti, che non crescono con il livello.
   // Tutti possono trovarle tutte, anche quelle che a loro servono poco o niente: è il motivo per cui si tira. difesaFissa: punti tolti a ogni colpo nemico. difesa: parte di ogni colpo che non arriva. resistenza: meno danni da bruciature e cerone.
   // rottura: danni in più a chi ha uno scudo. danniSkill e danniUlti: solo quelle mosse, non gli attacchi base. cure: quelle che dà. cureRicevute: quelle che riceve, da chiunque.
   // probabilita: quanto spesso esce la stat voluta. garanzia: entro quanti tiri sullo stesso pezzo esce di sicuro. garantito: il tiro più basso che può uscire allora (0 basso, 1 medio, 2 alto). gradi: quanto spesso escono basso, medio e alto.
   // Ritirando la stat che la riga ha già si sale sempre di almeno un grado.
   // base: le cinque di partenza, tutte basse, e a chi lo porta non servono tutte. Sono uguali per tutti i pezzi di un personaggio per quel posto, così un pezzo nuovo si giudica da quello che dà lui. altri: chi non ha un ruolo suo nell'elenco
   substat: {
-    probabilita: 0.1, garanzia: 8, garantito: 1, gradi: [0.3, 0.45, 0.25],
+    dopo: 'fucina', probabilita: 0.1, garanzia: 8, garantito: 1, gradi: [0.3, 0.45, 0.25],
     voci: { vitaFissa: [5, 10, 15], vita: [1, 3, 5], attaccoFisso: [1, 2, 3], attacco: [1, 2, 3], difesaFissa: [1, 2, 3], difesa: [1, 2, 3], critico: [1, 2, 3], critDanno: [2, 4, 7],
             ricarica: [2, 5, 8], velocita: [1, 2, 3], danniSkill: [2, 3, 5], danniUlti: [2, 4, 6], resistenza: [3, 6, 10], rottura: [2, 4, 6], cure: [2, 4, 6], cureRicevute: [2, 4, 6] },
     fisse: ['vitaFissa', 'attaccoFisso', 'difesaFissa'],
@@ -2688,7 +2688,7 @@ const DATI = {
   // prezzi: in oro, di una ulti condivisa per la regione che la mette in vendita; "senza" vale per quelle che non ne hanno una. Chi non è scritto qui o in "prezzo" costa come l'ultima
   // rami: gli alberi delle ulti condivise, con chi le fa. Non hanno nodi piccoli, e nel grande albero non ci sono
   bottega: {
-    sezioni: { ulti: 'cripta', albero: 'fucina', substat: 'fucina', gear: 'castello' },
+    sezioni: { ulti: 'cripta', albero: 'fucina', gear: 'castello' },
     prezzi: { cripta: 100, fucina: 150, arena: 200, castello: 250, osservatorio: 300, teatro: 450, senza: 2000, tribunale: 2000, giardino: 2500 },
     rami: { ultiCoppia: 'coppia', ultiStoria: 'storia', ultiGilda: 'gilda' },
   },
@@ -10822,7 +10822,7 @@ function creaRegole(DATI) {
   }
 
   // --- Substat ---
-  const SB = D.substat, substatAperte = p => sezioneAperta(p, 'substat');
+  const SB = D.substat, substatAperte = p => p.completate[SB.dopo] > 0;
   const vociSubstat = () => Object.keys(SB.voci), substatFissa = stat => SB.fisse.includes(stat);
   const substatBase = Object.fromEntries(Object.entries(D.gear).map(([id, { per, slot }]) => [id, (SB.base[D.personaggi[per]?.ruolo] || SB.base.altri)[slot].map(stat => [stat, 0])]));
   // Le righe di un pezzo, [stat, grado, poi un grado per ogni upgrade preso salendo di livello]. Chi non l'ha ancora comprato non ne ha, e nemmeno in Casa, dove il gear è uguale per tutti

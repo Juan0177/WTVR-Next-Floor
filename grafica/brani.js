@@ -514,9 +514,19 @@ BRANI.bossCimitero = { tempo: 176, misura: 6, forma: 'A V B A V B', daCapo: true
       tema: 'a4/4 c5/2 | e5/4 d5/2 | c5/3 a4 f4/2 | g#4/6 | a4/4 c5/2 | e5/4 a5/2 | f5/2 d5/2 a4/2 | g#4/4 b4/2' },
   } };
 
+// La miniera della Vena: un piccone lontano, che batte sempre un po' fuori tempo, e l'acqua. In B risponde il filone, e nell'ultima battuta restano solo il piccone e l'acqua
+BRANI.vena = { tempo: 60, misura: 8, forma: 'A B',
+  strumenti: { voce: { suono: 'corno', volume: 0.7 }, filone: { suono: 'carillon', volume: 0.9 }, eco2: { suono: 'pozzo', da: 'g3', volume: 0.6 }, archi: { suono: 'tappeto', da: 'c3', volume: 1.3 }, basso: { suono: 'basso', da: 'c2', volume: 0.9 } },
+  parti: {
+    A: { accordi: 'Cm | Cm | Ab | Fm | Cm | Eb | Db | G', archi: '135/8', basso: '1/8', eco2: './5 8 5 . | ./3 5 . 8 ./2', colpi: { incudine: 'o.....o.........................', goccia: '...........x....' },
+      voce: 'c4/4 eb4/2 d4/2 | c4/6 ./2 | ab3/4 c4/2 eb4/2 | f4/4 c4/4 | g4/4 eb4/2 c4/2 | bb3/4 g3/4 | ab3/4 f4/4 | d4/4 b3/2 ./2' },
+    B: { accordi: 'Ab | Eb | Fm | Cm | Ab | Bb | G | G', archi: '135/8 | 135/8 | 135/8 | 135/8 | 135/8 | 135/8 | 135/8 | ./8', basso: '1/8 | 1/8 | 1/8 | 1/8 | 1/8 | 1/8 | 1/8 | ./8', colpi: { incudine: '......o.........', goccia: '..x.............' },
+      filone: 'eb5/2 c5/2 ab4/4 | g4/6 bb4/2 | c5/2 ab4/2 f4/4 | eb4/6 ./2 | c5/2 eb5/2 g5/4 | f5/4 d5/4 | b4/2 d5/2 g4/4 | ./8' },
+  } };
+
 const SCALETTA = {
-  luoghi: { borgo: 'borgo', negozio: 'negozio', emporio: 'negozio', casa: 'casa', casetta: 'casetta', cimitero: 'cimitero', casaStrega: 'strega', gilda: 'negozio' },
-  pagine: { titolo: 'titolo', nuova: 'titolo', negozio: 'negozio', bottega: 'negozio', fabbro: 'fabbro', strega: 'strega', gilda: 'negozio', albero: 'albero', torre: 'porta', daUno: 'porta', vena: 'porta', riposo: 'riposo', potenzia: 'riposo', finale: 'finale', titoli: 'finale' },
+  luoghi: { borgo: 'borgo', negozio: 'negozio', emporio: 'negozio', casa: 'casa', casetta: 'casetta', cimitero: 'cimitero', casaStrega: 'strega', gilda: 'negozio', vena: 'vena' },
+  pagine: { titolo: 'titolo', nuova: 'titolo', negozio: 'negozio', bottega: 'negozio', fabbro: 'fabbro', strega: 'strega', gilda: 'negozio', albero: 'albero', torre: 'porta', daUno: 'porta', vena: 'vena', nani: 'vena', riposo: 'riposo', potenzia: 'riposo', finale: 'finale', titoli: 'finale' },
   zone: {
     cripta: { scontro: 'cripta', boss: 'bossCripta' }, fucina: { scontro: 'fucina', boss: 'bossFucina' }, arena: { scontro: 'arena', boss: 'bossArena' },
     castello: { scontro: 'castello', boss: 'bossCastello' }, osservatorio: { scontro: 'osservatorio', boss: 'bossOsservatorio' },
@@ -529,7 +539,7 @@ const SCALETTA = {
   },
   tombe: { becchino: 'bossCimitero' },       // le ombre suonano la musica della loro zona, tranne chi una zona non ce l'ha
   ondate: 'ondate',                          // i Sotterranei, da qualunque zona arrivino i nemici
-  vena: 'ondate',                            // la Vena è lì sotto anche lei: a ogni scontro un po' più veloce
+  vena: 'ondate',                            // gli scontri della Vena, che è lì sotto anche lei: a ogni scontro un po' più veloce
   attutite: ['schieramento', 'buff', 'percorso', 'camerino', 'buffPresi', 'pausa', 'bivio', 'dimentica', 'dimenticaChi'],          // si sente ancora lo scontro, come da dietro una porta
   sopra: ['lato', 'paga'],                   // si apre a ogni round: la musica non si muove
 };

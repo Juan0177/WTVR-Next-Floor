@@ -11,14 +11,14 @@ function progressi(quante = REGIONI.length, rune = 9) {
   p.rune = rune;
   return p;
 }
-function apri(pr, ramo = 'lui', [largo, alto] = [640, 360], lingua = 'it', luogo = 'bottega', nomi) {
+function apri(pr, ramo = 'lui', [largo, alto] = [640, 360], lingua = 'it', luogo = 'nani', nomi) {
   const S = schermata(lingua, largo, alto, S => S[S.luogo](S.corpo, S.partita), nomi);
   Object.assign(S.partita, { progressi: pr, stato: null }); S.partita.squadra.scelta = true;
   S.taglio.setViewport = (x, y, width, height) => Object.assign(S.taglio, { x, y, width, height });
   Object.assign(S, { ramo, luogo, disegnaCursore() {} });
   // Le scritte in grande occupano il doppio
   const c = S.cornice, scrive = c.testo; c.testo = (x, y, t, colore, scala = 1) => { const o = scrive.call(c, x, y, t, colore, scala), q = c.scritte.at(-1); q.l *= scala; q.a *= scala; q.scala = scala; return o; };
-  S.vai(luogo); if (luogo === 'bottega') { S.parte = 'substat'; S.rifai(); }
+  S.vai(luogo);
   return S;
 }
 const premi = (S, tasto) => S.cornice.tocchi.find(t => t.tasto === tasto), tutto = S => [...S.corpo.scritte, ...S.cornice.scritte].map(t => t.t).join(' ');
@@ -282,7 +282,7 @@ for (const formato of FORMATI) for (const lingua of Object.keys(TESTI)) test(`${
     assert.ok(S.cornice.tocchi.filter(t => t.stat).every(t => t.ferma), 'niente da scegliere');
     const runa = pr.rune, righe = structuredClone(R.substatDi(pr, id)); S.tiraStat(); S.sub.stat = altre[0]; S.tiraStat(); S.sub.stat = null; S.rifai(); assert.deepEqual([pr.rune, R.substatDi(pr, id)], [runa, righe]);
     premi(S, 'sblocca').azione(); assert.deepEqual([S.luogo, S.pezzoAperto.id], ['paginaPezzo', id]);
-    S.dalPezzo(); assert.deepEqual([S.luogo, S.parte, S.ramo, S.sub.id], ['bottega', 'substat', ramo, id]);
+    S.dalPezzo(); assert.deepEqual([S.luogo, S.ramo, S.sub.id], ['nani', ramo, id]);
     // Una non salita si tira ancora
     S.sub = { id, posto: 3, stat: null }; S.rifai(); assert.ok(!letto(S, S.su('salita')) && S.cornice.tocchi.some(t => t.stat && !t.ferma));
   }
@@ -307,7 +307,7 @@ for (const formato of FORMATI) for (const lingua of Object.keys(TESTI)) test(`la
       assert.ok(tutto(S).includes(p.tVena(fase === 'uscita' ? 'vinta' : 'persa')));
       assert.equal(tutto(S).includes(`+${D.vena.rune}`), fase === 'uscita');
       const ripeti = S.cornice.tocchi.find(t => t.tasto === 'ripeti'), prima = p.stato; assert.ok(ripeti); ripeti.azione(); assert.ok(p.stato !== prima && p.stato.vena, 'si ripete');
-      p.stato = prima; p.esci(); assert.equal(S.luogo, 'bottega');
+      p.stato = prima; S.venaDa = 'nani'; p.esci(); assert.equal(S.luogo, 'nani');
     }
   }
 });
@@ -319,9 +319,22 @@ test('nella Vena va anche la squadra della gilda, e si ripete con la stessa', ()
   p.stato.fase = 'sconfitta'; S.conGilda = false; S.vai('riepilogo');
   S.cornice.tocchi.find(t => t.tasto === 'ripeti').azione(); assert.ok(p.stato.gilda);
 });
+test('dalla Vena si torna da dove si era venuti: dai nani, o nella miniera se ci si era arrivati dal filone', () => {
+  for (const lingua of Object.keys(TESTI)) {
+    const S = apri(progressi(undefined, 0), 'lui', undefined, lingua), p = S.partita, t = TESTI[lingua].grafica, fine = () => { p.stato = { ...R.iniziaVena(p.progressi, 1), fase: 'sconfitta' }; const nome = S.tornando(p.stato); p.stato = null; return nome; };
+    assert.ok(tutto(S).includes(t.substat.titolo));
+    for (const apre of [() => premi(S, 'sblocca').azione(), () => { S.tasto = null; S.tastoSubstat({ key: 'v' }); }, () => S.corpo.tocchi[0].azione()]) {
+      S.apriSubstat(); apre(); assert.deepEqual([S.luogo, S.venaDa, fine()], ['vena', 'nani', t.vena.torna]);
+      S.indietro(); assert.equal(S.luogo, 'nani');
+    }
+    S.apriVena(); assert.deepEqual([S.luogo, S.venaDa, fine()], ['vena', null, t.vena.tornaMiniera]);
+    S.villaggio = () => null; S.vai('squadraVena'); S.vai('vena'); S.indietro(); assert.equal(S.luogo, 'villaggio', 'cambiare squadra non cambia da dove si viene');
+  }
+});
 test('chiuse finché non si finisce la zona giusta', () => {
-  const pr = progressi(1), S = apri(pr);
-  assert.notEqual(S.parte, 'substat'); assert.ok(!S.prendiSubstat); assert.equal(R.iniziaVena(pr, 1), null);
+  const pr = progressi(REGIONI.indexOf(SB.dopo)), S = apri(pr); S.sub.stat = R.vociSubstat().find(k => !R.substatDi(pr, S.sub.id).some(([s]) => s === k));
+  const prima = JSON.stringify(pr); S.tiraStat();
+  assert.ok(!R.substatAperte(pr)); assert.equal(JSON.stringify(pr), prima); assert.equal(R.iniziaVena(pr, 1), null);
 });
 test('se l\'ultimo nemico cade nel suo turno, la stanza del secondo scontro si rifà lo stesso', async () => {
   const p = progressi(3); let prima = null;

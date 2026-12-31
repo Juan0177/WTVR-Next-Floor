@@ -56,7 +56,7 @@ test('una zona va avanti battendo guardiano e boss, poi tocca a quella dopo', ()
   assert.equal(Quest.seguita(p).id, 'zona.fucina');
 });
 test('i posti che ha chiesto Juan ci sono tutti da quando aprono, non prima', () => {
-  const da = { albero: null, negozio: null, sala: 'cripta', cimitero: 'fucina', fabbro: 'arena', strega: 'castello', gilda: 'tribunale' };
+  const da = { albero: null, negozio: null, sala: 'cripta', vena: DATI.substat.dopo, cimitero: 'fucina', fabbro: 'arena', strega: 'castello', gilda: 'tribunale' };
   for (const [id, zona] of Object.entries(da)) {
     if (!zona) continue;
     const prima = ZONE[ZONE.indexOf(zona) - 1];
@@ -94,8 +94,8 @@ test('negozio: comprare un pezzo, poi alzare ciò che si indossa fin dove si pu�
   R.compraMax(q, 'spada'); assert.equal(una(p, 'negozio').passi[1].conta[0], 1);
   R.azzeraGear(q, 'spada'); assert.deepEqual([passi()[0], una(p, 'negozio').passi[1].conta[0]], [true, 0]);
 });
-test('sala d\'armi: gli upgrade di un pezzo che sale non sono un tiro; un tiro andato bene, male o in sospeso sì', () => {
-  const p = partita(q => { finite('fucina')(q); q.oro = 1e6; q.rune = 9; }), { progressi: q } = p, testo = TESTI.it.grafica.elencoQuest.voci.sala.passi.substat, fatto = () => una(p, 'sala').passi.find(x => x.testo === testo).fatto;
+test('usare una runa: gli upgrade di un pezzo che sale non sono un tiro; un tiro andato bene, male o in sospeso sì', () => {
+  const p = partita(q => { finite('fucina')(q); q.oro = 1e6; q.rune = 9; }), { progressi: q } = p, testo = TESTI.it.grafica.elencoQuest.voci.vena.passi.usa, fatto = () => una(p, 'vena').passi.find(x => x.testo === testo).fatto;
   assert.equal(fatto(), false);
   R.compraMax(q, 'spada'); assert.ok(R.upgradePresi(R.substatDi(q, 'spada')) > 0 && q.substat.spada);
   assert.equal(fatto(), false, 'sono saliti da soli');
@@ -107,6 +107,18 @@ test('sala d\'armi: gli upgrade di un pezzo che sale non sono un tiro; un tiro a
     if (!esito.voluta) { R.chiudiTiro(q, k % 2 === 0); assert.equal(fatto(), true, 'lasciata o tenuta, si è tirato'); }
   }
   assert.equal(visti.size, 2);
+});
+test('la Vena: si conosce Betta, si vince, si usa una runa; chi ci era già andato la trova al punto giusto', () => {
+  const fino = finite(DATI.substat.dopo), nuova = (prepara = () => {}, scene = []) => una(partita(q => { fino(q); prepara(q); }, { scene }), 'vena');
+  const usata = q => { q.oro = 1e6; q.rune = 1; R.compra(q, 'spada'); const stat = R.vociSubstat().find(k => !R.bloccoTiro(q, 'spada', 0, k)); if (!R.tiraSubstat(q, 'spada', 0, stat, 1).voluta) R.chiudiTiro(q, false); };
+  const passi = q => q.passi.map(x => x.fatto), B = ['minatrice'];
+  assert.deepEqual([passi(nuova()), nuova().meta], [[false, false, false], { chi: 'minatrice', luogo: 'minatrice' }]);
+  assert.deepEqual([passi(nuova(undefined, B)), nuova(undefined, B).meta], [[true, false, false], { apri: 'vena', luogo: 'vena' }]);
+  const vinta = q => { q.rune = DATI.vena.rune; };
+  assert.deepEqual([passi(nuova(vinta, B)), nuova(vinta, B).meta], [[true, true, false], { chi: 'minatrice', luogo: 'minatrice' }]);
+  assert.deepEqual([passi(nuova(usata, B)), nuova(usata, B).stato], [[true, true, true], 'finita'], 'finite le rune resta finita');
+  assert.deepEqual([passi(nuova(usata)), nuova(usata).meta.chi], [[false, true, true], 'minatrice'], 'chi ha già usato rune deve solo conoscerla');
+  assert.match(nuova().premio, new RegExp(DATI.vena.rune));
 });
 test('il capitano resta un segreto: né come trovarlo né come si chiama, finché non lo dicono loro', () => {
   const altri = R.primiGilda, testi = p => { const q = una(p, 'mancante'); return [q.nome, q.testo, ...q.passi.map(x => x.testo)].join('\n'); };

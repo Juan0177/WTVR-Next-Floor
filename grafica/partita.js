@@ -235,6 +235,7 @@ class Partita {
     const { stato } = this;
     if (stato.stampede) return this.stanza.ambiente('cimitero', stato.piano);   // non sono ombre: sono proprio loro
     if (stato.tomba === R.BECCHINO) return this.stanza.ambiente('cimitero', 'becchino');   // lui sì, e non ha mai lasciato il suo posto
+    if (stato.vena) return this.stanza.ambiente('vena', stato.piano);   // i nemici vengono da una zona, ma il posto è uno solo
     const altra = ASPETTO.stagioni[R.stagioneDi(stato)]?.stanza?.[stato.regione];
     // Se dimenticando si spengono le case, lo sfondo è quello con quante cose si sono già dimenticate
     const spente = stato.dimenticati?.length && stato.regione + stato.dimenticati.length;

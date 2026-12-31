@@ -18,7 +18,7 @@ function tutto(p) {
   for (const id of R.tombe) p.ombre[id] = 1;
   for (const { id } of Object.keys(D.personaggi).flatMap(id => R.temprePersonali(id))) p[id] = true;
 }
-const STATI = { inizio: [() => {}], metà: [metà, ['ottavia', 'cimitero', 'incontro', 'indizio']], rapito: [p => { metà(p); finite('giardino')(p); p.stampede.vinte = 1; p.rapito = 'lei'; }, ['pista', 'solchi']], cima: [p => { metà(p); finite('cima')(p); p.stampede.vinte = 1; p.liberato = 'lui'; p.finali = ['tetto']; p.quest = 2; }, ['pista', 'indizio']], tutto: [tutto, TUTTE_SCENE] };
+const STATI = { inizio: [() => {}], metà: [metà, ['ottavia', 'minatrice', 'cimitero', 'incontro', 'indizio']], rapito: [p => { metà(p); finite('giardino')(p); p.stampede.vinte = 1; p.rapito = 'lei'; }, ['pista', 'solchi']], cima: [p => { metà(p); finite('cima')(p); p.stampede.vinte = 1; p.liberato = 'lui'; p.finali = ['tetto']; p.quest = 2; }, ['pista', 'indizio']], tutto: [tutto, TUTTE_SCENE] };
 function apri(lingua, largo, alto, stato = 'inizio', { pausa = false, id = null } = {}) {
   const S = schermata(lingua, largo, alto, S => S[S.luogo]?.(S.corpo, S.partita)), p = S.partita, [prepara, scene = []] = STATI[stato];
   prepara(p.progressi);

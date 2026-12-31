@@ -10,9 +10,9 @@ const { Borgo, MAPPE, mappaDi, caselleChiuse } = new Function('ASPETTO', 'DATI',
 
 const ZONE = Object.keys(DATI.regioni), finite = quante => { const p = R.nuoviProgressi(); for (const id of ZONE.slice(0, quante)) { p.completate[id] = 1; p.vinti[DATI.regioni[id].boss] = 1; } p.vinti.guardiano = p.vinti.re = quante ? 1 : 0; return p; };
 const VECCHIE = [...Object.keys(ASPETTO.borgo.scene).filter(s => s !== 'ottavia'), 'moneta', 'sangue'];     // chi ha già visto tutto il resto
-function villaggio(progressi, { scene = [...VECCHIE], lingua = 'it', dove = 'inizio', substat = false } = {}) {
+function villaggio(progressi, { scene = [...VECCHIE], lingua = 'it', dove = 'inizio' } = {}) {
   const p = Object.assign(Object.create(Partita.prototype), { lingua, progressi, scene, scoperte: [], riserve: [], stato: null, salvati: 0, salva() { this.salvati++; } }), detto = [], fatto = [];
-  p.squadra = p.squadraNuova(); p.schermate = { vai(x) { fatto.push(x); }, ...(substat && { substat() {} }) };
+  p.squadra = p.squadraNuova(); p.schermate = { vai(x) { fatto.push(x); } };
   const b = Object.assign(Object.create(Borgo.prototype), { partita: p, detto, fatto, mondo: [], gente: [], gruppo: [], tasti: [], cose: new Map(), dette: {}, bloccato: 0, attivo: false, salutato: true, schermo: finto, luci: finto, vita: finto, time: { now: 0, delayedCall() {} }, scene: finto,
     add: { sprite: (x, y, f) => sprite(f), image: (x, y, f) => sprite(f), rectangle: () => sprite(), graphics: () => sprite() }, inquadra() {}, async pausa() {}, passa: f => f(), async dice(chi, testo) { detto.push(`${chi.nome()}: ${testo()}`); } });
   b.arriva('borgo', dove);
@@ -98,13 +98,13 @@ test('manichino e cartello si leggono; toccando la tettoia si va da Ottavia', as
   const b = villaggio(finite(1), { scene: [...VECCHIE, 'ottavia'] }); await va(b, 19, 17); assert.deepEqual(b.fatto, ['bottega']);
 });
 
-const SEGNI = ['salaUlti', 'salaAlbero', 'salaSubstat', 'salaGear'], sezione = (lingua, ...ids) => ids.map(id => TESTI[lingua].grafica.sala.sezioni[id]);
+const SEGNI = ['salaUlti', 'salaAlbero', 'salaGear'], sezione = (lingua, ...ids) => ids.map(id => TESTI[lingua].grafica.sala.sezioni[id]);
 const torna = async b => { b.detto.length = 0; b.rientrati = true; await b.racconta(); return b.detto; };
 test('ogni sezione che si apre si annuncia una volta sola, al ritorno dalla torre', async () => {
-  assert.deepEqual(DATI.bottega.sezioni, { ulti: 'cripta', albero: 'fucina', substat: 'fucina', gear: 'castello' });
-  for (const lingua of LINGUE) for (const substat of [false, true]) {
-    const b = villaggio(finite(0), { lingua, substat }), p = b.partita, { sala } = TESTI[lingua].grafica;
-    for (const [n, attese] of [[1, ['ulti']], [2, substat ? ['albero', 'substat'] : ['albero']], [3, []], [4, ['gear']], [5, []]]) {
+  assert.deepEqual(DATI.bottega.sezioni, { ulti: 'cripta', albero: 'fucina', gear: 'castello' });
+  for (const lingua of LINGUE) {
+    const b = villaggio(finite(0), { lingua }), p = b.partita, { sala } = TESTI[lingua].grafica;
+    for (const [n, attese] of [[1, ['ulti']], [2, ['albero']], [3, []], [4, ['gear']], [5, []]]) {
       p.progressi = finite(n);
       assert.equal(b.novita, attese.length > 0, `${n}: finché c'è da dirlo si passa dal borgo`);
       const detto = [...await torna(b)];
@@ -115,17 +115,14 @@ test('ogni sezione che si apre si annuncia una volta sola, al ritorno dalla torr
       assert.doesNotMatch(detto[0], /undefined|\{/);
       assert.equal(b.novita, false); assert.deepEqual(await torna(b), [], 'una volta sola');
     }
-    assert.deepEqual(SEGNI.filter(s => p.scene.includes(s)), SEGNI.filter(s => substat || s !== 'salaSubstat'));
+    assert.deepEqual(SEGNI.filter(s => p.scene.includes(s)), SEGNI);
   }
 });
 test('chi carica un salvataggio più avanti legge un avviso solo, con tutto dentro', async () => {
-  for (const lingua of LINGUE) for (const substat of [false, true]) {
-    const b = villaggio(finite(8), { lingua, substat }), detto = [...await torna(b)], elenco = sezione(lingua, ...(substat ? ['ulti', 'albero', 'substat', 'gear'] : ['ulti', 'albero', 'gear']));
+  for (const lingua of LINGUE) {
+    const b = villaggio(finite(8), { lingua }), detto = [...await torna(b)], elenco = sezione(lingua, 'ulti', 'albero', 'gear');
     const sala = detto.filter(t => elenco.some(e => t.includes(e)));
     assert.equal(sala.length, 1); assert.ok(sala[0].endsWith(`${elenco.slice(0, -1).join(', ')} ${TESTI[lingua].grafica.sala.e} ${elenco.at(-1)}.`), sala[0]);
-    assert.equal(sala[0].includes(sezione(lingua, 'substat')[0]), substat, 'le substat si nominano solo se c\'è la loro pagina');
-    // Se la pagina delle substat arriva dopo, manca solo quella
-    if (!substat) { b.partita.schermate.substat = () => {}; const poi = await torna(b); assert.equal(poi.length, 1); assert.ok(poi[0].endsWith(sezione(lingua, 'substat')[0] + '.')); }
     assert.deepEqual(await torna(b), []);
   }
 });
@@ -142,7 +139,7 @@ test('ogni frase sta nel riquadro, in una pagina sola, in tutte e due le lingue'
     g.scene.ottavia.forEach(t => sta(t, true)); g.gente.ottavia.frasi.flat().forEach(t => sta(t, true));
     for (const k of ['salaArmi', 'fantoccio']) sta(g.cartelli[k]);
     const elenco = v => (v.length > 1 ? `${v.slice(0, -1).join(', ')} ${g.sala.e} ${v.at(-1)}` : v[0]);
-    for (const [k, voci] of [['apre', [i[0]]], ['apre', i], ['nuovo', i.slice(1, 3)], ['nuovo', [i[3]]]]) sta(g.sala[k].replace('{elenco}', elenco(voci)));
+    for (const [k, voci] of [['apre', [i[0]]], ['apre', i], ['nuovo', [i[1]]], ['nuovo', [i[2]]]]) sta(g.sala[k].replace('{elenco}', elenco(voci)));
   }
 });
 test('i disegni di Ottavia e della sala ci sono, e si spengono come gli altri', () => {
