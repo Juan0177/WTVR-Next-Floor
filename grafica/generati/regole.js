@@ -311,10 +311,12 @@ const DATI = {
                  schema: ['tiro'] },
     bruto:     { indole: 'oscuro', vita: 82, attacco: 18, velocita: 75, difesa: 0.25, mira: 'caso', colore: '#7a4a70',
                  schema: ['carica', 'colpoCaricato'] },
-    spettro:   { indole: 'oscuro', vita: 48, attacco: 10, velocita: 105, mira: 'caso', colore: '#2f7f86',
+    spettro:   { indole: 'oscuro', vita: 48, attacco: 10, velocita: 105, ruolo: 'controllo', mira: 'caso', colore: '#2f7f86',
                  schema: ['furto'] },
-    negromante: { indole: 'oscuro', vita: 55, attacco: 10, velocita: 80, resiste: { fuoco: -0.5 }, mira: 'caso', colore: '#6b4fa3',
+    negromante: { indole: 'oscuro', vita: 55, attacco: 10, velocita: 80, resiste: { fuoco: -0.5 }, ruolo: 'healer', mira: 'caso', colore: '#6b4fa3',
                  schema: ['cura', 'attacco'] },
+    portabara: { indole: 'oscuro', vita: 90, attacco: 11, velocita: 78, difesa: 0.4, ruolo: 'tank', mira: 'caso', colore: '#5a4a3a',
+                 schema: ['provoca', 'attacco'] },
     guardiano: { indole: 'oscuro', vita: 312, attacco: 34, velocita: 85, difesa: 0.35, mira: 'caso', colore: '#3f629c',
                  schema: ['mazzata', 'mazzata', 'evoca'], capo: true,
                  regola: { id: 'corte', premio: { esposto: 1 }, pena: { parte: 0.1, tutti: 0.05, massimo: 2 } }, riduzioneConEvocati: 0.5 },
@@ -334,6 +336,13 @@ const DATI = {
                  schema: ['carica', 'colpoCaricato'] },
     fornace:   { vita: 71, attacco: 23, velocita: 80, difesa: 0.5, resiste: { fuoco: 0.75 }, mira: 'caso', colore: '#8c3a26', scalda: 1,
                  schema: ['attacco', 'attizza', 'vampata'] },
+    oliatrice: { vita: 60, attacco: 14, velocita: 95, resiste: { fuoco: -0.5 }, ruolo: 'healer', mira: 'caso', colore: '#7a7a3a', scalda: 0,
+                 schema: ['oliata', 'attacco'] },
+    incudine:  { vita: 74, attacco: 18, velocita: 78, difesa: 0.6, resiste: { fuoco: 0.75 }, ruolo: 'tank', mira: 'caso', colore: '#4a4a55', scalda: 1,
+                 schema: ['provoca', 'attacco'] },
+    // scoppia: se cade prima di esplodere da sola, i suoi perdono questa parte della loro vita
+    polveriera: { vita: 58, attacco: 20, velocita: 72, resiste: { fuoco: -0.5 }, mira: 'caso', colore: '#6a3a2a', scalda: 0, scoppia: 0.35,
+                 schema: ['miccia', 'scoppio'] },
     capomastro: { vita: 1500, attacco: 81, velocita: 90, difesa: 0.35, resiste: { fuoco: 0.4 }, mira: 'caso', colore: '#80560f', scalda: 1,
                  schema: ['mazzata', 'attizza', 'vampata'], capo: true,
                  regola: { id: 'calore', da: 2, premio: { parte: 0.02 }, pena: { parte: 0.05, tutti: 0.05, massimo: 2 } } },
@@ -344,14 +353,20 @@ const DATI = {
 
     gladiatore: { vita: 270, attacco: 52, velocita: 90, difesa: 0.25, mira: 'caso', colore: '#8a6a3a',
                  schema: ['attacco', 'attacco', 'acclama'] },
-    reziario:  { vita: 297, attacco: 41, velocita: 105, resiste: { fuoco: -0.5 }, mira: 'caso', colore: '#3f7f8f',
+    reziario:  { vita: 297, attacco: 41, velocita: 105, resiste: { fuoco: -0.5 }, ruolo: 'controllo', mira: 'caso', colore: '#3f7f8f',
                  schema: ['rete', 'attacco'] },
     leonessa:  { vita: 279, attacco: 44, velocita: 125, riverbero: 0.15, resiste: { fuoco: -0.5 }, mira: 'ferito', colore: '#b07a2a',
                  schema: ['balzo'] },
     araldo:    { indole: 'sacro', vita: 189, attacco: 30, velocita: 100, mira: 'caso', colore: '#a03f6a',
                  schema: ['aizza', 'attacco'] },
-    mirmillone: { vita: 324, attacco: 58, velocita: 80, difesa: 0.6, mira: 'caso', colore: '#5a6a8a',
-                 schema: ['attacco'] },
+    mirmillone: { vita: 324, attacco: 58, velocita: 80, difesa: 0.6, ruolo: 'tank', mira: 'caso', colore: '#5a6a8a',
+                 schema: ['provoca', 'attacco'] },
+    medica:    { indole: 'sacro', vita: 220, attacco: 30, velocita: 105, ruolo: 'healer', mira: 'caso', colore: '#b0a890',
+                 schema: ['fasciatura', 'attacco'] },
+    mangiafuoco: { vita: 280, attacco: 44, velocita: 95, resiste: { fuoco: 0.75 }, ruolo: 'dot', mira: 'caso', colore: '#a8481f',
+                 schema: ['fiatoFuoco', 'attacco'] },
+    scudiera:  { vita: 280, attacco: 38, velocita: 92, difesa: 0.4, ruolo: 'scudi', mira: 'caso', colore: '#4a6a7a',
+                 schema: ['copreTutti', 'attacco', 'attacco'] },
     beniamino: { vita: 5100, attacco: 493, velocita: 95, difesa: 0.35, mira: 'healer', colore: '#b8862a',
                  schema: ['mazzata', 'acclama', 'mazzata', 'bordata'], capo: true,
                  regola: { id: 'pubblico', premio: { parte: 0.03 }, pena: { parte: 0.05, tutti: 0.05, massimo: 3 } } },
@@ -364,12 +379,17 @@ const DATI = {
                  schema: ['attacco'] },
     lanciere:  { vita: 315, attacco: 60, velocita: 90, difesa: 0.25, mira: 'caso', colore: '#48689a', lastre: 2,
                  schema: ['attacco', 'affondoVetro'] },
-    specchiera: { vita: 300, attacco: 42, velocita: 115, mira: 'healer', colore: '#7a6aa8', lastre: 1,
+    specchiera: { vita: 300, attacco: 42, velocita: 115, ruolo: 'parata', mira: 'healer', colore: '#7a6aa8', lastre: 1, rende: { da: 1, sopra: 0.3, parte: 0.06 },
                  schema: ['attacco', 'lancioSchegge'] },
-    vetraia:   { vita: 280, attacco: 38, velocita: 95, resiste: { fuoco: 0.75 }, mira: 'caso', colore: '#a8602a', lastre: 1,
+    vetraia:   { vita: 280, attacco: 38, velocita: 95, resiste: { fuoco: 0.75 }, ruolo: 'scudi', mira: 'caso', colore: '#a8602a', lastre: 1,
                  schema: ['salda', 'attacco'] },
-    armatura:  { indole: 'oscuro', vita: 190, attacco: 74, velocita: 75, difesa: 0.5, mira: 'caso', colore: '#4a5f78', lastre: 3,
-                 schema: ['carica', 'colpoCaricato'] },
+    armatura:  { indole: 'oscuro', vita: 190, attacco: 74, velocita: 75, difesa: 0.5, ruolo: 'tank', mira: 'caso', colore: '#4a5f78', lastre: 3,
+                 schema: ['provoca', 'carica', 'colpoCaricato'] },
+    coppiera:  { vita: 260, attacco: 36, velocita: 105, ruolo: 'healer', mira: 'caso', colore: '#8a4a6a', lastre: 1,
+                 schema: ['calice', 'attacco'] },
+    // segue: la mossa con cui colpisce subito dopo un compagno, la stessa persona
+    damigella: { vita: 290, attacco: 50, velocita: 110, ruolo: 'spalla', mira: 'caso', colore: '#5f8f9f', lastre: 1, segue: 'stoccata',
+                 schema: ['attacco'] },
     mastro:    { vita: 20600, attacco: 560, velocita: 95, difesa: 0.4, resiste: { fuoco: 0.4 }, mira: 'caso', colore: '#a05a24', lastre: 4,
                  schema: ['mazzata', 'lancioSchegge', 'mazzata', 'rifonde'], capo: true, regola: { id: 'vetro', errore: { da: 0.15, passo: 0.05, tetto: 0.3 }, premio: { parte: 0.1 } } },
     // fase2.lastre: torna intera, con più vetro di prima
@@ -383,10 +403,14 @@ const DATI = {
                  schema: ['balzo'] },
     guardastelle: { indole: 'sacro', vita: 900, attacco: 105, velocita: 100, difesa: 0.25, mira: 'healer', colore: '#5a5fa0', cupola: 975, riverbero: 0.15,
                  schema: ['attacco', 'raggio'] },
-    lustralenti: { vita: 1100, attacco: 90, velocita: 90, mira: 'caso', colore: '#3f8f8a', cupola: 700, riverbero: 0.15,
+    lustralenti: { vita: 1100, attacco: 90, velocita: 90, ruolo: 'scudi', mira: 'caso', colore: '#3f8f8a', cupola: 700, riverbero: 0.15,
                  schema: ['rialza', 'attacco'] },
     astrolabio: { vita: 950, attacco: 150, velocita: 75, difesa: 0.5, mira: 'caso', colore: '#7a6a3a', cupola: 1150, riverbero: 0.15,
                  schema: ['carica', 'colpoCaricato'] },
+    lunaria:   { indole: 'sacro', vita: 900, attacco: 85, velocita: 100, ruolo: 'healer', mira: 'caso', colore: '#7f8fb8', cupola: 700, riverbero: 0.15,
+                 schema: ['chiaroDiLuna', 'attacco'] },
+    planetario: { vita: 1050, attacco: 110, velocita: 82, difesa: 0.5, ruolo: 'tank', mira: 'caso', colore: '#8a7030', cupola: 900, riverbero: 0.15, rubaTurni: true,
+                 schema: ['provoca', 'attacco'] },
     orologiaio: { vita: 28500, attacco: 800, velocita: 95, difesa: 0.5, mira: 'caso', colore: '#8a6a2a', rinasce: true, cupola: 5000, conScudo: 0.825, riverbero: 0.15,
                  schema: ['mazzata', 'rintocco', 'rialzaSe'], capo: true, regola: { id: 'luce', errore: { da: 0.15, passo: 0.05, tetto: 0.3 }, premio: { parte: 0.1 } } },
     astronoma: { indole: 'sacro', vita: 11600, attacco: 215, velocita: 118, difesa: 0.4, mira: 'caso', colore: '#4a4f9a', cupola: 8000, riverbero: 0.6, regola: { id: 'luce', errore: { da: 0.3, passo: 0.15, tetto: 0.6 }, premio: { parte: 0.2 } },
@@ -398,12 +422,18 @@ const DATI = {
                  schema: ['attacco'] },
     maschera:  { vita: 8100, attacco: 600, velocita: 100, difesa: 0.25, mira: 'ferito', colore: '#8a3f5a', barre: 2,
                  schema: ['attacco'], atti: [['attacco'], ['attacco', 'colpoTruccato']] },
-    truccatrice: { vita: 13500, attacco: 480, velocita: 110, resiste: { fuoco: -0.5 }, mira: 'healer', colore: '#b0506a',
+    truccatrice: { vita: 13500, attacco: 480, velocita: 110, resiste: { fuoco: -0.5 }, ruolo: 'dot', mira: 'healer', colore: '#b0506a',
                  schema: ['cipria', 'attacco'] },
     macchinista: { vita: 7570, attacco: 624, velocita: 80, difesa: 0.4, mira: 'caso', colore: '#5a6a4a', barre: 2,
                  schema: ['riflettore', 'saccoSabbia'] },
-    schermidore: { vita: 7020, attacco: 576, velocita: 115, difesa: 0.4, mira: 'caso', colore: '#3f6f8a', barre: 2, contro: 1.5,
+    schermidore: { vita: 7020, attacco: 576, velocita: 115, difesa: 0.4, ruolo: 'parata', mira: 'caso', colore: '#3f6f8a', barre: 2, contro: 1.5,
                  schema: ['inPosa', 'attacco'] },
+    rammendatrice: { vita: 10500, attacco: 430, velocita: 105, resiste: { fuoco: -0.5 }, ruolo: 'healer', mira: 'caso', colore: '#7a4f6a',
+                 schema: ['rammendo', 'attacco'] },
+    buttafuori: { vita: 12500, attacco: 560, velocita: 85, difesa: 0.5, ruolo: 'tank', mira: 'caso', colore: '#3f3f4f',
+                 schema: ['provoca', 'attacco'] },
+    prestigiatore: { vita: 9500, attacco: 520, velocita: 110, ruolo: 'controllo', mira: 'caso', colore: '#6a3f8a',
+                 schema: ['giocoCarte', 'attacco', 'attacco'] },
     suggeritore: { vita: 160000, attacco: 1500, velocita: 118, difesa: 0.4, mira: 'caso', colore: '#6a5a3a', barre: 2,
                  schema: ['mazzata', 'riflettore', 'saccoSabbia'], atti: [['mazzata', 'riflettore', 'saccoSabbia'], ['inPosa', 'mazzata', 'riflettore', 'saccoSabbia']], capo: true, regola: { id: 'posa', errore: { da: 0.2, passo: 0.2, tetto: 1 }, lieve: 0.2, trucca: 1, premio: { parte: 0.1 } } },
     impresario: { vita: 92000, attacco: 1250, velocita: 117, difesa: 0.4, resiste: { ritardo: 1 }, mira: 'caso', colore: '#a8332f', barre: 3, regola: { id: 'posa', errore: { da: 0.2, passo: 0.4, tetto: 2 }, lieve: 0.2, trucca: 3, premio: { parte: 0.15 } }, rubaTurni: true, tettoColpo: 0.25, rende: { da: 2, sopra: 0.15, parte: 0.05 }, carte: { da: 3, turni: 3, scambi: 5, nascosti: 2 },
@@ -421,6 +451,10 @@ const DATI = {
                  schema: ['attacco', 'riscrive'] },
     boia:      { indole: 'oscuro', vita: 24000, attacco: 1100, velocita: 80, difesa: 0.5, mira: 'reo', colore: '#4a3a3a', barre: 2,
                  schema: ['carica', 'mannaia'] },
+    garante:   { indole: 'sacro', vita: 28000, attacco: 800, velocita: 100, ruolo: 'healer', mira: 'caso', colore: '#6a7a5a',
+                 schema: ['cauzione', 'attacco', 'garanzia'] },
+    gendarme:  { indole: 'sacro', vita: 30000, attacco: 950, velocita: 85, difesa: 0.5, ruolo: 'tank', mira: 'caso', colore: '#3a4a6a',
+                 schema: ['provoca', 'attacco'] },
     avvocato:  { vita: 520000, attacco: 1600, velocita: 118, difesa: 0.4, mira: 'caso', colore: '#3a4458', barre: 2, contraria: true, regola: { id: 'leggi', uguali: 1.1, pieno: 1900, condanna: 0.2, premio: { parte: 0.1 } },
                  schema: ['mazzata', 'accusa', 'arringa'], atti: [['mazzata', 'accusa', 'arringa'], ['accusa', 'mazzata', 'obiezione', 'arringa']], capo: true },
     giudice:   { indole: 'sacro', vita: 315000, attacco: 2060, regola: { id: 'leggi', uguali: 1.15, toga: 0.04, premio: { parte: 0.4 } }, velocita: 116, difesa: 0.4, mira: 'caso', colore: '#8c1f2a', barre: 3,
@@ -438,12 +472,18 @@ const DATI = {
                  schema: ['balzo'] },
     rovo:      { vita: 160000, attacco: 1390, velocita: 100, difesa: 0.3, resiste: { acqua: 0.5, fulmine: -0.5 }, mira: 'caso', colore: '#5a7a34', cupola: 66000, riverbero: 0.15,
                  schema: ['attacco', 'spine'] },
-    pupazzo:   { vita: 209000, attacco: 1880, velocita: 90, difesa: 0.6, resiste: { acqua: 0.25, fuoco: -0.5 }, mira: 'caso', colore: '#7f9fb8', cupola: 60000, riverbero: 0.15,
-                 schema: ['pallaNeve', 'attacco'] },
+    nutrice:   { vita: 118000, attacco: 1200, velocita: 110, resiste: { natura: 0.5, fuoco: -0.5 }, ruolo: 'healer', mira: 'caso', colore: '#d0a040', cupola: 60000, riverbero: 0.15,
+                 schema: ['pappaReale', 'rialza', 'attacco'] },
+    zucca:     { vita: 140000, attacco: 1500, velocita: 80, difesa: 0.6, resiste: { natura: 0.25, fulmine: -0.5 }, ruolo: 'tank', mira: 'caso', colore: '#b0602a', cupola: 62000, riverbero: 0.15,
+                 schema: ['provoca', 'attacco'] },
+    pupazzo:   { vita: 209000, attacco: 1880, velocita: 90, difesa: 0.6, resiste: { acqua: 0.25, fuoco: -0.5 }, ruolo: 'tank', mira: 'caso', colore: '#7f9fb8', cupola: 60000, riverbero: 0.15,
+                 schema: ['provoca', 'pallaNeve', 'attacco'] },
     ghiacciolo: { vita: 212000, attacco: 1640, velocita: 105, resiste: { fulmine: 0.5, natura: 0.5, acqua: -0.5 }, mira: 'healer', colore: '#4f8fc0', cupola: 81000, riverbero: 0.15,
                  schema: ['attacco', 'grandine'] },
     lupo:      { vita: 241000, attacco: 2040, velocita: 115, difesa: 0.3, resiste: { acqua: 0.5, natura: -0.5 }, mira: 'ferito', colore: '#5f6f8f', cupola: 76000, riverbero: 0.15,
                  schema: ['attacco'] },
+    civetta:   { indole: 'sacro', vita: 180000, attacco: 1450, velocita: 112, resiste: { natura: 0.5, fulmine: -0.5 }, ruolo: 'healer', mira: 'caso', colore: '#a8b0c0', cupola: 66000, riverbero: 0.15,
+                 schema: ['piumino', 'rialza', 'attacco'] },
     spaventapasseri: { vita: 1872000, attacco: 2440, velocita: 112, difesa: 0.6, resiste: { natura: 0.25, fuoco: -0.5 }, mira: 'caso', colore: '#a8742c', cupola: 182000, riverbero: 0.15, rinasce: 'una', link: true, barre: 2,
                  schema: ['mazzata', 'prende', 'evocaVespa', 'spine'], atti: [['mazzata', 'prende', 'evocaVespa', 'spine'], ['leonesse', 'mazzata', 'carica', 'falciata', 'prende']], regola: { id: 'presi', linfa: 0.05, massimo: 3, premio: { parte: 0.1 }, volte: 1, entro: 1 }, capo: true },
     orso:      { vita: 1041000, attacco: 2150, velocita: 105, difesa: 0.2, resiste: { acqua: 0.5, natura: 0.5, fuoco: 0.25 }, mira: 'caso', colore: '#8fa8c0', cupola: 196000, riverbero: 0.15, rinasce: 'una', link: true, barre: 2,
@@ -455,18 +495,22 @@ const DATI = {
     // Il Pozzo. Come nel Giardino: molta difesa e un elemento che teme per la gilda, il contrario per la squadra della storia.
     // Secchio, Rospo, Annegato e Anguilla hanno più barre di vita, come i capi: ognuna ricomincia piena e con lo scudo
     // facce: difesa e resistenze di ogni barra di vita, a giro. Con due squadre ogni barra della Custode è una metà del piano
-    secchio:   { vita: 169000, attacco: 2360, velocita: 88, difesa: 0.7, resiste: { acqua: 0.25, fulmine: -0.5 }, mira: 'caso', colore: '#8a7a5c', cupola: 143000, riverbero: 0.15, barre: 2,
-                 schema: ['spruzzo', 'attacco'] },
-    corda:     { vita: 341000, attacco: 2540, velocita: 118, resiste: { acqua: 0.5, natura: 0.5, fuoco: -0.5 }, mira: 'healer', colore: '#b0905a', cupola: 234000, riverbero: 0.15,
+    secchio:   { vita: 169000, attacco: 2360, velocita: 88, difesa: 0.7, resiste: { acqua: 0.25, fulmine: -0.5 }, ruolo: 'tank', mira: 'caso', colore: '#8a7a5c', cupola: 143000, riverbero: 0.15, barre: 2,
+                 schema: ['provoca', 'spruzzo', 'attacco'] },
+    corda:     { vita: 341000, attacco: 2540, velocita: 118, resiste: { acqua: 0.5, natura: 0.5, fuoco: -0.5 }, ruolo: 'controllo', mira: 'healer', colore: '#b0905a', cupola: 234000, riverbero: 0.15,
                  schema: ['stretta', 'attacco'] },
     rospo:     { vita: 192000, attacco: 1960, velocita: 100, difesa: 0.3, resiste: { natura: 0.5, fulmine: -0.5 }, mira: 'ferito', colore: '#5f7f3f', cupola: 153000, riverbero: 0.15, barre: 2,
                  schema: ['lingua', 'attacco'] },
-    annegato:  { indole: 'oscuro', vita: 112000, attacco: 1480, velocita: 90, difesa: 0.7, resiste: { acqua: 0.25, natura: -0.5 }, mira: 'caso', colore: '#4f7f8f', cupola: 142000, riverbero: 0.15, barre: 3,
-                 schema: ['carica', 'colpoCaricato'] },
-    monetine:  { vita: 302000, attacco: 1890, velocita: 125, resiste: { fulmine: 0.5, fuoco: 0.5, natura: -0.5 }, mira: 'caso', colore: '#d0a030', cupola: 225000, riverbero: 0.15,
+    annegato:  { indole: 'oscuro', vita: 112000, attacco: 1480, velocita: 90, difesa: 0.7, resiste: { acqua: 0.25, natura: -0.5 }, ruolo: 'tank', mira: 'caso', colore: '#4f7f8f', cupola: 142000, riverbero: 0.15, barre: 3,
+                 schema: ['provoca', 'carica', 'colpoCaricato'] },
+    monetine:  { vita: 302000, attacco: 1890, velocita: 125, resiste: { fulmine: 0.5, fuoco: 0.5, natura: -0.5 }, ruolo: 'dot', mira: 'caso', colore: '#d0a030', cupola: 225000, riverbero: 0.15,
                  schema: ['monetaRovente', 'attacco'] },
     anguilla:  { vita: 186000, attacco: 1710, velocita: 112, difesa: 0.3, resiste: { fulmine: 0.5, fuoco: -0.5 }, mira: 'ferito', colore: '#3f5f8f', cupola: 186000, riverbero: 0.15, barre: 2,
                  schema: ['attacco', 'morsoCieco'] },
+    sanguisuga: { indole: 'oscuro', vita: 240000, attacco: 1900, velocita: 104, resiste: { acqua: 0.5, fuoco: -0.5 }, ruolo: 'healer', mira: 'caso', colore: '#6a3040', cupola: 170000, riverbero: 0.15,
+                 schema: ['suzione', 'attacco'] },
+    lanterna:  { indole: 'sacro', vita: 220000, attacco: 1500, velocita: 108, resiste: { fuoco: 0.5, natura: -0.5 }, ruolo: 'healer', mira: 'caso', colore: '#6f8f8a', cupola: 170000, riverbero: 0.15,
+                 schema: ['lume', 'attacco'] },
     verricello: { regola: { id: 'debiti', danno: 0.15, interessi: 0.08, calma: 0.05, auto: 0.25 }, vita: 3912000, attacco: 2680, velocita: 108, difesa: 0.7, resiste: { acqua: 0.25, fulmine: -0.5 }, mira: 'caso', colore: '#7a5a3c', cupola: 490000, riverbero: 0.15, rinasce: 'una', link: true, barre: 2,
                  schema: ['gancio', 'strattone', 'prende', 'spruzzo'], atti: [['gancio', 'strattone', 'prende', 'spruzzo'], ['leonessePozzo', 'strattone', 'carica', 'falciata', 'prende', 'gancio']], capo: true },
     riflesso:  { regola: { id: 'debiti', danno: 0.15, interessi: 0.08, calma: 0.1, auto: 0.25 }, indole: 'oscuro', vita: 4090000, attacco: 4280, velocita: 114, difesa: 0.2, resiste: { acqua: 0.5, natura: 0.5, fulmine: 0.25 }, mira: 'caso', colore: '#6fa8c0', cupola: 525000, riverbero: 0.15, rinasce: 'una', link: true, barre: 2, rende: { da: 2, sopra: 0.15, parte: 0.05 },
@@ -482,11 +526,11 @@ const DATI = {
                  lati: [['strettaMano', 'tortaCalda'], ['tortaCalda', 'strettaMano']] },
     lampionaio: { vita: 1560000, attacco: 8500, velocita: 100, difesa: 0.2, mira: 'giro', colore: '#c8a24a', schema: ['saluto'],
                  lati: [['lampioneAcceso', 'spegneLuce'], ['spegneLuce', 'lampioneAcceso']] },
-    fornaia:   { vita: 1640000, attacco: 8300, velocita: 100, difesa: 0.2, resiste: { fuoco: 0.4 }, mira: 'giro', colore: '#c08a5a', schema: ['saluto'],
+    fornaia:   { vita: 1640000, attacco: 8300, velocita: 100, difesa: 0.2, resiste: { fuoco: 0.4 }, ruolo: 'healer', mira: 'giro', colore: '#c08a5a', schema: ['saluto'],
                  lati: [['paneFresco', 'palaForno'], ['tortaCalda', 'paneFresco'], ['palaForno', 'tortaCalda']] },
     oste:      { vita: 2000000, attacco: 9000, velocita: 100, difesa: 0.4, mira: 'giro', colore: '#7a4a3a', schema: ['saluto'],
                  lati: [['offreLui', 'contoSalato'], ['contoSalato', 'brindisi'], ['brindisi', 'offreLui']] },
-    sarta:     { vita: 1400000, attacco: 8800, velocita: 100, difesa: 0.1, mira: 'giro', colore: '#7a5a8a', schema: ['saluto'],
+    sarta:     { vita: 1400000, attacco: 8800, velocita: 100, difesa: 0.1, ruolo: 'controllo', mira: 'giro', colore: '#7a5a8a', schema: ['saluto'],
                  lati: [['agoFilo', 'prendeMisure'], ['prendeMisure', 'agoFilo']] },
     postino:   { vita: 19500000, attacco: 28500, velocita: 100, difesa: 0.4, mira: 'giro', colore: '#4a5f8a', barre: 2, capo: true, tracima: 0.6, memoria: 2, regola: { id: 'lati', pretende: 3, premio: { parte: 0.01 }, massimo: 4 }, schema: ['saluto'],
                  lati: [[['raccomandata', 'cartoline'], ['avvisoMora', 'pacco'], ['cartoline', 'letteraNera']],
@@ -570,7 +614,28 @@ const DATI = {
     mazzata:       { tipo: 'colpo', molt: 1.0 },
     furto:         { tipo: 'colpo', molt: 1.0, rubaPunti: 1 },
     // riserva: azione usata quando quella prevista non serve (nessun ferito da curare, troppi evocati in campo)
-    cura:          { tipo: 'cura', cura: 25, riserva: 'attacco' },
+    // cura: quanto a un guardiano o a un boss. parte: quanta della sua vita agli altri
+    cura:          { tipo: 'cura', cura: 25, parte: 0.3, riserva: 'attacco' },
+    // Ruoli. provoca: fino al suo prossimo turno i colpi a bersaglio singolo vanno a lui. scuda: uno scudo che assorbe questa parte della vita, e basta. rianima: riporta in campo un caduto con questa parte di vita, una volta sola.
+    // mescola: copre le carte della squadra per "turni" turni, come fa l'Impresario. succhia: quanta vita ridà al più ferito dei suoi se il colpo arriva. muore: dopo il colpo cade
+    provoca:       { tipo: 'provoca', riserva: 'attacco' },
+    oliata:        { tipo: 'cura', parte: 0.3, riserva: 'attacco' },
+    miccia:        { tipo: 'carica' },
+    scoppio:       { tipo: 'colpo', molt: 1.3, tutti: true, muore: true },
+    fasciatura:    { tipo: 'cura', parte: 0.3, riserva: 'attacco' },
+    fiatoFuoco:    { tipo: 'colpo', molt: 0.35, tutti: true, scotta: 1 },
+    copreTutti:    { tipo: 'scuda', parte: 0.2, tutti: true, riserva: 'attacco' },
+    calice:        { tipo: 'cura', parte: 0.3, riserva: 'attacco' },
+    stoccata:      { tipo: 'colpo', molt: 0.6 },
+    chiaroDiLuna:  { tipo: 'cura', parte: 0.15, tutti: true, riserva: 'attacco' },
+    rammendo:      { tipo: 'cura', parte: 0.3, riserva: 'attacco' },
+    giocoCarte:    { tipo: 'mescola', turni: 2, scambi: 3, nascosti: 1, riserva: 'attacco' },
+    cauzione:      { tipo: 'rianima', vita: 0.4, riserva: 'garanzia' },
+    garanzia:      { tipo: 'cura', parte: 0.3, riserva: 'attacco' },
+    pappaReale:    { tipo: 'cura', parte: 0.25, riserva: 'attacco' },
+    piumino:       { tipo: 'cura', parte: 0.25, riserva: 'attacco' },
+    suzione:       { tipo: 'colpo', molt: 0.8, succhia: 0.2 },
+    lume:          { tipo: 'cura', parte: 0.12, tutti: true, riserva: 'attacco' },
     evoca:         { tipo: 'evoca', chi: 'scheletro', massimo: 2, riserva: 'mazzata' },
     evocaDue:      { tipo: 'evoca', chi: 'scheletro', massimo: 2, quanti: 2, vita: 1.3, riserva: 'mazzata' },
     evocaNegromante: { tipo: 'evoca', chi: 'negromante', massimo: 2, riserva: 'mazzata' },
@@ -642,7 +707,7 @@ const DATI = {
 
   // Una regione è una run di 10 piani. dopo: si apre completando quella regione. capo: il boss dell'ultimo piano.
   // oroPiani: oro a fine piano, dal piano 1 al 10. oroOndata: oro della prima ondata nei Sotterranei.
-  // A ogni piano esce a caso uno dei gruppi: 3 nemici al massimo, 4 dalla regione in cui si entra in cinque.
+  // A ogni piano esce a caso uno dei gruppi: da 2 a 4 nemici, 5 dalla regione in cui si entra in cinque. Quasi sempre ci sono chi cura e chi provoca.
   // forza: di quanto moltiplicare vita e danni di tutti i nemici di qui, sopra a quelli del loro gruppo.
   // livelloMassimo: fin dove si sale di livello, con le medaglie da quando è aperta e sconfiggendo i nemici di qui. materiali: quanti ne dà ogni piano la prima volta che lo si supera, e la prima ondata dei Sotterranei ogni volta. fissi: quanto valgono in più qui il fuoco, i danni e le cure dei buff, che le armi non rinforzano.
   // vita e danno moltiplicano i valori base di tutti i nemici del gruppo. torre: quanto in più valgono in quel piano salendo la torre, non nei Sotterranei. pubblico: c'è il favore, e un gruppo può dire da quanto parte
@@ -651,35 +716,35 @@ const DATI = {
       capo: 're', colore: '#3f629c', oroOndata: 12, oroPiani: [4, 5, 6, 7, 12, 8, 9, 10, 0, 25],
       piani: [
         { gruppi: [
-          { nemici: ['scheletro', 'scheletro'],            vita: 1.3, danno: 1.0 },
-          { nemici: ['scheletro', 'arciere'],              vita: 1.4, danno: 1.0 },
-          { nemici: ['arciere', 'arciere'],                vita: 1.6, danno: 0.8 },
-          { nemici: ['bruto'],                             vita: 2.2, danno: 0.8 },
-          { nemici: ['spettro', 'scheletro'],              vita: 1.4, danno: 1.0 },
+          { nemici: ['scheletro', 'scheletro'], vita: 1.37, danno: 0.875 },
+          { nemici: ['scheletro', 'arciere'], vita: 1.62, danno: 0.823 },
+          { nemici: ['arciere', 'arciere'], vita: 1.96, danno: 0.776 },
+          { nemici: ['bruto', 'arciere'], vita: 1.09, danno: 0.767 },
+          { nemici: ['spettro', 'scheletro'], vita: 1.53, danno: 0.923 },
         ] },
         { gruppi: [
-          { nemici: ['scheletro', 'scheletro', 'arciere'], vita: 1.2, danno: 1.0 },
-          { nemici: ['scheletro', 'scheletro', 'scheletro'], vita: 1.2, danno: 1.0 },
-          { nemici: ['bruto', 'scheletro'],                vita: 1.6, danno: 1.0 },
-          { nemici: ['arciere', 'scheletro', 'arciere'],   vita: 1.2, danno: 0.8 },
-          { nemici: ['scheletro', 'scheletro', 'negromante'], vita: 1.1, danno: 1.0 },
-          { nemici: ['spettro', 'arciere', 'spettro'],     vita: 1.2, danno: 0.7 },
+          { nemici: ['scheletro', 'scheletro', 'arciere'], vita: 1.37, danno: 0.915 },
+          { nemici: ['scheletro', 'arciere', 'negromante'], vita: 1.42, danno: 1.02 },
+          { nemici: ['bruto', 'scheletro', 'arciere'], vita: 1.05, danno: 0.872 },
+          { nemici: ['arciere', 'scheletro', 'arciere'], vita: 1.54, danno: 0.879 },
+          { nemici: ['scheletro', 'scheletro', 'negromante'], vita: 1.27, danno: 1.07 },
+          { nemici: ['spettro', 'arciere', 'spettro'], vita: 1.61, danno: 0.979 },
         ] },
         { gruppi: [
-          { nemici: ['bruto', 'arciere'],                  vita: 1.7, danno: 1.3 },
-          { nemici: ['bruto', 'bruto'],                    vita: 1.6, danno: 1.0 },
-          { nemici: ['scheletro', 'scheletro', 'scheletro'], vita: 1.4, danno: 1.1 },
-          { nemici: ['arciere', 'bruto', 'arciere'],       vita: 1.3, danno: 1.0 },
-          { nemici: ['bruto', 'negromante'],               vita: 2.0, danno: 1.3 },
-          { nemici: ['spettro', 'spettro', 'spettro'],     vita: 1.2, danno: 0.9 },
+          { nemici: ['bruto', 'arciere', 'negromante'], vita: 1.56, danno: 1.09 },
+          { nemici: ['portabara', 'arciere', 'scheletro'], vita: 1.28, danno: 1.13 },
+          { nemici: ['scheletro', 'scheletro', 'scheletro', 'arciere'], vita: 1.45, danno: 0.78 },
+          { nemici: ['arciere', 'bruto', 'arciere'], vita: 1.67, danno: 0.944 },
+          { nemici: ['portabara', 'bruto', 'negromante'], vita: 1.03, danno: 1.25 },
+          { nemici: ['spettro', 'spettro', 'scheletro'], vita: 2.07, danno: 1.15 },
         ] },
         { gruppi: [
-          { nemici: ['scheletro', 'bruto', 'arciere'],     vita: 1.2, danno: 1.0 },
-          { nemici: ['bruto', 'scheletro', 'bruto'],       vita: 1.0, danno: 1.0 },
-          { nemici: ['scheletro', 'bruto', 'scheletro'],   vita: 1.2, danno: 1.0 },
-          { nemici: ['bruto', 'bruto', 'arciere'],         vita: 1.0, danno: 1.0 },
-          { nemici: ['bruto', 'spettro', 'negromante'],    vita: 1.2, danno: 1.1 },
-          { nemici: ['scheletro', 'arciere', 'negromante'], vita: 1.4, danno: 1.1 },
+          { nemici: ['portabara', 'scheletro', 'arciere', 'negromante'], vita: 1.05, danno: 1.09 },
+          { nemici: ['bruto', 'scheletro', 'bruto'], vita: 1.15, danno: 1.17 },
+          { nemici: ['scheletro', 'bruto', 'scheletro', 'negromante'], vita: 1.13, danno: 1 },
+          { nemici: ['portabara', 'bruto', 'arciere'], vita: 1.07, danno: 1.28 },
+          { nemici: ['bruto', 'spettro', 'negromante'], vita: 1.51, danno: 1.41 },
+          { nemici: ['portabara', 'scheletro', 'arciere', 'arciere'], vita: 1.09, danno: 0.967 },
         ] },
         // raro: la ricompensa è un buff raro e da qui in poi si riparte dal piano 6.
         // recupero: parte della vita ripresa a fine piano, anche da chi è caduto (al posto dei valori in "generali")
@@ -687,22 +752,22 @@ const DATI = {
           { nemici: ['guardiano'],                         vita: 0.95, danno: 1.0 },
         ] },
         { torre: { vita: 1.2, danno: 1.15 }, gruppi: [
-          { nemici: ['scheletro', 'negromante', 'scheletro'], vita: 1.9, danno: 1.3 },
-          { nemici: ['bruto', 'scheletro', 'arciere'],     vita: 1.6, danno: 1.2 },
-          { nemici: ['spettro', 'bruto', 'spettro'],       vita: 1.6, danno: 1.2 },
-          { nemici: ['arciere', 'arciere', 'negromante'],  vita: 2.0, danno: 1.3 },
+          { nemici: ['portabara', 'scheletro', 'negromante', 'scheletro'], vita: 1.28, danno: 1.35 },
+          { nemici: ['bruto', 'scheletro', 'arciere', 'negromante'], vita: 1.56, danno: 1.17 },
+          { nemici: ['portabara', 'spettro', 'negromante', 'spettro'], vita: 1.38, danno: 1.44 },
+          { nemici: ['portabara', 'arciere', 'arciere', 'negromante'], vita: 1.44, danno: 1.26 },
         ] },
         { torre: { vita: 1.05, danno: 1.05 }, gruppi: [
-          { nemici: ['bruto', 'bruto', 'spettro'],         vita: 1.6, danno: 1.2 },
-          { nemici: ['bruto', 'negromante', 'arciere'],    vita: 1.9, danno: 1.3 },
-          { nemici: ['scheletro', 'scheletro', 'scheletro'], vita: 2.1, danno: 1.4 },
-          { nemici: ['spettro', 'negromante', 'spettro'],  vita: 2.1, danno: 1.3 },
+          { nemici: ['bruto', 'bruto', 'spettro', 'negromante'], vita: 1.53, danno: 1.22 },
+          { nemici: ['portabara', 'negromante', 'arciere', 'bruto'], vita: 1.38, danno: 1.28 },
+          { nemici: ['scheletro', 'scheletro', 'scheletro', 'negromante'], vita: 2.09, danno: 1.28 },
+          { nemici: ['portabara', 'spettro', 'negromante', 'spettro'], vita: 1.63, danno: 1.47 },
         ] },
         { torre: { vita: 1.05, danno: 1.05 }, gruppi: [
-          { nemici: ['bruto', 'negromante', 'bruto'],      vita: 1.7, danno: 1.3 },
-          { nemici: ['bruto', 'bruto', 'bruto'],           vita: 1.5, danno: 1.1 },
-          { nemici: ['spettro', 'bruto', 'arciere'],       vita: 2.0, danno: 1.4 },
-          { nemici: ['scheletro', 'negromante', 'spettro'], vita: 2.3, danno: 1.5 },
+          { nemici: ['portabara', 'bruto', 'negromante', 'bruto'], vita: 1.38, danno: 1.4 },
+          { nemici: ['bruto', 'bruto', 'negromante', 'spettro'], vita: 1.82, danno: 1.34 },
+          { nemici: ['portabara', 'spettro', 'bruto', 'arciere'], vita: 1.67, danno: 1.33 },
+          { nemici: ['portabara', 'scheletro', 'negromante', 'spettro'], vita: 1.87, danno: 1.57 },
         ] },
         { riposo: true },
         { gruppi: [
@@ -715,49 +780,49 @@ const DATI = {
       dopo: 'cripta', forza: { vita: 1.12, danno: 1.12 }, capo: 'colosso', livelloMassimo: 5, materiali: { medaglie: 4, pergamene: 2 }, fissi: 2, colore: '#8c3a26', oroOndata: 14, oroPiani: [8, 9, 10, 11, 20, 12, 13, 14, 0, 40],
       piani: [
         { gruppi: [
-          { nemici: ['automa', 'scintilla'],               vita: 1.84, danno: 1.5 },
-          { nemici: ['martello', 'automa'],                vita: 1.61, danno: 1.5 },
-          { nemici: ['scintilla', 'scintilla'],            vita: 2.18, danno: 1.38 },
-          { nemici: ['fornace', 'automa'],                 vita: 1.61, danno: 1.5 },
+          { nemici: ['automa', 'scintilla', 'automa'], vita: 1.58, danno: 1.2 },
+          { nemici: ['martello', 'automa', 'oliatrice'], vita: 1.3, danno: 1.23 },
+          { nemici: ['scintilla', 'scintilla', 'polveriera'], vita: 2.24, danno: 1.32 },
+          { nemici: ['fornace', 'automa', 'scintilla'], vita: 1.36, danno: 1.19 },
         ] },
         { gruppi: [
-          { nemici: ['automa', 'martello', 'scintilla'],   vita: 1.61, danno: 1.5 },
-          { nemici: ['fornace', 'scintilla'],              vita: 2.07, danno: 1.63 },
-          { nemici: ['automa', 'mantice', 'automa'],       vita: 1.84, danno: 1.5 },
-          { nemici: ['martello', 'martello'],              vita: 1.95, danno: 1.75 },
+          { nemici: ['incudine', 'martello', 'scintilla'], vita: 1.6, danno: 1.69 },
+          { nemici: ['fornace', 'scintilla', 'oliatrice'], vita: 2.45, danno: 1.78 },
+          { nemici: ['automa', 'mantice', 'automa', 'polveriera'], vita: 1.9, danno: 1.31 },
+          { nemici: ['martello', 'automa', 'oliatrice'], vita: 2.05, danno: 1.67 },
         ] },
         { gruppi: [
-          { nemici: ['fornace', 'martello'],               vita: 2.28, danno: 1.89 },
-          { nemici: ['scintilla', 'fornace', 'scintilla'], vita: 1.92, danno: 1.62 },
-          { nemici: ['martello', 'mantice', 'automa'],     vita: 1.92, danno: 1.76 },
-          { nemici: ['automa', 'automa', 'automa'],        vita: 2.16, danno: 1.62 },
+          { nemici: ['incudine', 'fornace', 'oliatrice'], vita: 2.01, danno: 2.22 },
+          { nemici: ['scintilla', 'fornace', 'scintilla', 'polveriera'], vita: 2.39, danno: 1.53 },
+          { nemici: ['martello', 'mantice', 'automa', 'oliatrice'], vita: 1.93, danno: 1.52 },
+          { nemici: ['incudine', 'automa', 'automa', 'scintilla'], vita: 1.75, danno: 1.52 },
         ] },
         { gruppi: [
-          { nemici: ['martello', 'fornace', 'automa'],     vita: 2.08, danno: 1.89 },
-          { nemici: ['scintilla', 'mantice', 'fornace'],   vita: 2.34, danno: 1.89 },
-          { nemici: ['fornace', 'fornace'],                vita: 2.73, danno: 2.03 },
-          { nemici: ['martello', 'scintilla', 'martello'], vita: 2.08, danno: 1.89 },
+          { nemici: ['incudine', 'martello', 'fornace', 'oliatrice'], vita: 1.76, danno: 1.75 },
+          { nemici: ['scintilla', 'mantice', 'fornace', 'polveriera'], vita: 2.75, danno: 1.78 },
+          { nemici: ['fornace', 'fornace', 'oliatrice'], vita: 2.79, danno: 2.31 },
+          { nemici: ['incudine', 'scintilla', 'martello', 'oliatrice'], vita: 2.06, danno: 1.8 },
         ] },
         { raro: true, recupero: 1, gruppi: [
           { nemici: ['capomastro'],                        vita: 1.0, danno: 1.0 },
         ] },
         { torre: { vita: 1.1, danno: 1.1 }, gruppi: [
-          { nemici: ['fornace', 'mantice', 'scintilla'],   vita: 2.97, danno: 2.17 },
-          { nemici: ['martello', 'automa', 'martello'],    vita: 2.56, danno: 2.17 },
-          { nemici: ['automa', 'scintilla', 'automa'],     vita: 3.24, danno: 2.17 },
-          { nemici: ['fornace', 'martello', 'scintilla'],  vita: 2.7, danno: 2.03 },
+          { nemici: ['incudine', 'fornace', 'mantice', 'oliatrice'], vita: 2.47, danno: 2.28 },
+          { nemici: ['martello', 'automa', 'polveriera', 'oliatrice'], vita: 3.13, danno: 2.11 },
+          { nemici: ['incudine', 'scintilla', 'automa', 'oliatrice'], vita: 2.88, danno: 2.24 },
+          { nemici: ['fornace', 'martello', 'scintilla', 'polveriera'], vita: 2.78, danno: 1.99 },
         ] },
         { torre: { vita: 1.05, danno: 1.05 }, gruppi: [
-          { nemici: ['martello', 'mantice', 'fornace'],    vita: 3.08, danno: 2.17 },
-          { nemici: ['scintilla', 'scintilla', 'scintilla'],vita: 3.78, danno: 2.17 },
-          { nemici: ['fornace', 'automa', 'fornace'],      vita: 2.94, danno: 2.17 },
-          { nemici: ['automa', 'mantice', 'scintilla'],    vita: 3.78, danno: 2.32 },
+          { nemici: ['incudine', 'martello', 'mantice', 'oliatrice'], vita: 2.53, danno: 2.2 },
+          { nemici: ['scintilla', 'scintilla', 'polveriera', 'oliatrice'], vita: 5.08, danno: 2.26 },
+          { nemici: ['incudine', 'fornace', 'automa', 'fornace'], vita: 2.19, danno: 2.01 },
+          { nemici: ['automa', 'mantice', 'polveriera', 'oliatrice'], vita: 4.09, danno: 2.27 },
         ] },
         { gruppi: [
-          { nemici: ['fornace', 'mantice', 'fornace'],     vita: 3.45, danno: 2.48 },
-          { nemici: ['martello', 'martello', 'mantice'],   vita: 3.45, danno: 2.48 },
-          { nemici: ['scintilla', 'fornace', 'martello'],  vita: 3.6, danno: 2.48 },
-          { nemici: ['automa', 'fornace', 'automa'],       vita: 3.75, danno: 2.48 },
+          { nemici: ['incudine', 'fornace', 'fornace', 'oliatrice'], vita: 3.1, danno: 2.53 },
+          { nemici: ['martello', 'martello', 'mantice', 'oliatrice'], vita: 3.54, danno: 2.34 },
+          { nemici: ['incudine', 'scintilla', 'polveriera', 'oliatrice'], vita: 4.48, danno: 2.77 },
+          { nemici: ['incudine', 'automa', 'fornace', 'oliatrice'], vita: 3.38, danno: 2.54 },
         ] },
         { riposo: true },
         { gruppi: [
@@ -770,49 +835,49 @@ const DATI = {
       dopo: 'fucina', forza: { vita: 1.13, danno: 1.13 }, capo: 'campionessa', livelloMassimo: 10, materiali: { medaglie: 12, pergamene: 12 }, fissi: 4, colore: '#a8752a', pubblico: true, oroOndata: 20, oroPiani: [12, 13, 14, 16, 30, 17, 18, 20, 0, 55],
       piani: [
         { gruppi: [
-          { nemici: ['gladiatore', 'araldo'],                           vita: 2.4, danno: 1.7 },
-          { nemici: ['reziario', 'gladiatore'],                         vita: 2.2, danno: 1.6 },
-          { nemici: ['leonessa', 'leonessa'],                           vita: 2.4, danno: 1.6 },
-          { nemici: ['mirmillone', 'araldo'],                           vita: 2.2, danno: 1.7 },
+          { nemici: ['gladiatore', 'araldo', 'reziario'], vita: 2.61, danno: 1.69 },
+          { nemici: ['reziario', 'gladiatore', 'medica'], vita: 2.51, danno: 1.67 },
+          { nemici: ['leonessa', 'leonessa', 'mangiafuoco'], vita: 2.63, danno: 1.34 },
+          { nemici: ['mirmillone', 'araldo', 'gladiatore'], vita: 1.62, danno: 1.65 },
         ] },
         { gruppi: [
-          { nemici: ['gladiatore', 'reziario', 'araldo'],               vita: 2.0, danno: 1.6 },
-          { nemici: ['mirmillone', 'leonessa'],                         vita: 2.2, danno: 1.7 },
-          { nemici: ['gladiatore', 'gladiatore', 'leonessa'],           vita: 1.9, danno: 1.5 },
-          { nemici: ['reziario', 'reziario', 'araldo'],                 vita: 2.2, danno: 1.6 },
+          { nemici: ['gladiatore', 'reziario', 'medica'], vita: 3.08, danno: 2.23 },
+          { nemici: ['mirmillone', 'leonessa', 'scudiera'], vita: 1.73, danno: 1.98 },
+          { nemici: ['gladiatore', 'gladiatore', 'leonessa'], vita: 2.7, danno: 1.82 },
+          { nemici: ['reziario', 'mangiafuoco', 'araldo', 'medica'], vita: 2.74, danno: 1.85 },
         ] },
         { gruppi: [
-          { nemici: ['mirmillone', 'reziario'],                         vita: 2.4, danno: 1.8 },
-          { nemici: ['gladiatore', 'leonessa', 'araldo'],               vita: 2.3, danno: 1.7 },
-          { nemici: ['mirmillone', 'gladiatore', 'araldo'],             vita: 2.1, danno: 1.7 },
-          { nemici: ['leonessa', 'reziario', 'leonessa'],               vita: 2.1, danno: 1.6 },
+          { nemici: ['mirmillone', 'reziario', 'medica'], vita: 2.43, danno: 2.43 },
+          { nemici: ['scudiera', 'leonessa', 'araldo', 'gladiatore'], vita: 2.49, danno: 1.76 },
+          { nemici: ['mirmillone', 'mangiafuoco', 'medica'], vita: 2.46, danno: 2.45 },
+          { nemici: ['leonessa', 'reziario', 'leonessa', 'scudiera'], vita: 2.44, danno: 1.56 },
         ] },
         { gruppi: [
-          { nemici: ['mirmillone', 'mirmillone'],                       vita: 2.4, danno: 1.9 },
-          { nemici: ['gladiatore', 'reziario', 'leonessa'],             vita: 2.3, danno: 1.8 },
-          { nemici: ['mirmillone', 'araldo', 'reziario'],               vita: 2.3, danno: 1.8 },
-          { nemici: ['gladiatore', 'araldo', 'gladiatore'],             vita: 2.4, danno: 1.8 },
+          { nemici: ['mirmillone', 'mangiafuoco', 'medica', 'araldo'], vita: 2.62, danno: 2.04 },
+          { nemici: ['gladiatore', 'reziario', 'leonessa', 'medica'], vita: 3.39, danno: 1.74 },
+          { nemici: ['mirmillone', 'scudiera', 'reziario', 'gladiatore'], vita: 2.03, danno: 1.79 },
+          { nemici: ['scudiera', 'gladiatore', 'araldo', 'medica'], vita: 3.17, danno: 2.14 },
         ] },
         { raro: true, recupero: 1, gruppi: [
           { nemici: ['beniamino'],                                      vita: 1.0, danno: 1.0, favore: -1 },
         ] },
         { torre: { vita: 1.4, danno: 1.4 }, gruppi: [
-          { nemici: ['mirmillone', 'leonessa', 'araldo'],               vita: 2.6, danno: 2.0 },
-          { nemici: ['gladiatore', 'reziario', 'gladiatore'],           vita: 2.5, danno: 1.9 },
-          { nemici: ['leonessa', 'leonessa', 'reziario'],               vita: 2.6, danno: 1.8 },
-          { nemici: ['mirmillone', 'gladiatore', 'reziario'],           vita: 2.4, danno: 1.9 },
+          { nemici: ['mirmillone', 'leonessa', 'araldo', 'medica'], vita: 2.32, danno: 1.95 },
+          { nemici: ['gladiatore', 'reziario', 'mangiafuoco', 'medica'], vita: 3.01, danno: 1.94 },
+          { nemici: ['scudiera', 'leonessa', 'leonessa', 'medica'], vita: 2.8, danno: 1.8 },
+          { nemici: ['mirmillone', 'gladiatore', 'scudiera', 'reziario'], vita: 1.8, danno: 1.85 },
         ] },
         { torre: { vita: 1.5, danno: 1.45 }, gruppi: [
-          { nemici: ['mirmillone', 'araldo', 'mirmillone'],             vita: 2.6, danno: 2.0 },
-          { nemici: ['leonessa', 'gladiatore', 'leonessa'],             vita: 2.7, danno: 1.9 },
-          { nemici: ['reziario', 'mirmillone', 'leonessa'],             vita: 2.6, danno: 2.0 },
-          { nemici: ['gladiatore', 'gladiatore', 'araldo'],             vita: 2.8, danno: 2.1 },
+          { nemici: ['mirmillone', 'araldo', 'mangiafuoco', 'medica'], vita: 2.67, danno: 2.19 },
+          { nemici: ['scudiera', 'leonessa', 'gladiatore', 'medica'], vita: 3.02, danno: 1.95 },
+          { nemici: ['mirmillone', 'reziario', 'leonessa', 'medica'], vita: 2.49, danno: 1.86 },
+          { nemici: ['gladiatore', 'gladiatore', 'araldo', 'scudiera'], vita: 2.91, danno: 2.07 },
         ] },
         { torre: { vita: 1.6, danno: 1.55 }, gruppi: [
-          { nemici: ['mirmillone', 'mirmillone', 'araldo'],             vita: 2.8, danno: 2.1 },
-          { nemici: ['gladiatore', 'leonessa', 'reziario'],             vita: 2.9, danno: 2.1 },
-          { nemici: ['leonessa', 'mirmillone', 'leonessa'],             vita: 2.8, danno: 2.0 },
-          { nemici: ['reziario', 'araldo', 'gladiatore'],               vita: 3.1, danno: 2.2 },
+          { nemici: ['mirmillone', 'scudiera', 'mangiafuoco', 'medica'], vita: 2.4, danno: 2.21 },
+          { nemici: ['mirmillone', 'gladiatore', 'leonessa', 'medica'], vita: 2.56, danno: 1.9 },
+          { nemici: ['scudiera', 'leonessa', 'leonessa', 'medica'], vita: 3.43, danno: 1.94 },
+          { nemici: ['mirmillone', 'reziario', 'mangiafuoco', 'medica'], vita: 2.66, danno: 2.1 },
         ] },
         { riposo: true },
         { gruppi: [
@@ -825,49 +890,49 @@ const DATI = {
       dopo: 'arena', forza: { vita: 1.18, danno: 1.18 }, capo: 'regina', livelloMassimo: 10, materiali: { medaglie: 16, pergamene: 16 }, fissi: 4, colore: '#3f7fae', oroOndata: 22, oroPiani: [16, 17, 18, 20, 40, 22, 23, 25, 0, 70],
       piani: [
         { gruppi: [
-          { nemici: ['paggio', 'paggio'],                          vita: 2.4, danno: 2.2 },
-          { nemici: ['lanciere', 'paggio'],                        vita: 2.2, danno: 2.2 },
-          { nemici: ['specchiera', 'lanciere'],                    vita: 2.2, danno: 2.1 },
-          { nemici: ['armatura'],                                  vita: 3.4, danno: 2.2 },
+          { nemici: ['paggio', 'paggio', 'coppiera'], vita: 2.32, danno: 1.97 },
+          { nemici: ['lanciere', 'paggio', 'damigella'], vita: 2.06, danno: 1.74 },
+          { nemici: ['specchiera', 'lanciere', 'paggio'], vita: 2.04, danno: 1.81 },
+          { nemici: ['armatura', 'paggio', 'coppiera'], vita: 2.2, danno: 1.93 },
         ] },
         { gruppi: [
-          { nemici: ['paggio', 'paggio', 'lanciere'],              vita: 2, danno: 2.1 },
-          { nemici: ['armatura', 'specchiera'],                    vita: 2.2, danno: 2.2 },
-          { nemici: ['lanciere', 'vetraia'],                       vita: 2.4, danno: 2.2 },
-          { nemici: ['paggio', 'specchiera', 'paggio'],            vita: 2.1, danno: 2 },
+          { nemici: ['paggio', 'paggio', 'lanciere', 'coppiera'], vita: 1.92, danno: 1.9 },
+          { nemici: ['armatura', 'specchiera', 'damigella'], vita: 2.65, danno: 2.35 },
+          { nemici: ['lanciere', 'vetraia', 'coppiera'], vita: 2.68, danno: 2.92 },
+          { nemici: ['paggio', 'specchiera', 'damigella'], vita: 2.8, danno: 2.4 },
         ] },
         { gruppi: [
-          { nemici: ['lanciere', 'lanciere'],                      vita: 2.4, danno: 2.3 },
-          { nemici: ['armatura', 'vetraia'],                       vita: 2.4, danno: 2.3 },
-          { nemici: ['paggio', 'lanciere', 'specchiera'],          vita: 2.2, danno: 2.2 },
-          { nemici: ['paggio', 'vetraia', 'paggio'],               vita: 2.4, danno: 2.2 },
+          { nemici: ['lanciere', 'lanciere', 'coppiera'], vita: 2.6, danno: 2.66 },
+          { nemici: ['armatura', 'vetraia', 'damigella'], vita: 3.01, danno: 2.65 },
+          { nemici: ['paggio', 'lanciere', 'specchiera', 'coppiera'], vita: 2.18, danno: 2.02 },
+          { nemici: ['armatura', 'paggio', 'coppiera'], vita: 2.95, danno: 2.66 },
         ] },
         { gruppi: [
-          { nemici: ['armatura', 'paggio', 'paggio'],              vita: 2.3, danno: 2.3 },
-          { nemici: ['lanciere', 'vetraia', 'paggio'],             vita: 2.3, danno: 2.3 },
-          { nemici: ['lanciere', 'specchiera', 'lanciere'],        vita: 2.2, danno: 2.2 },
-          { nemici: ['armatura', 'lanciere'],                      vita: 2.5, danno: 2.5 },
+          { nemici: ['armatura', 'paggio', 'damigella', 'coppiera'], vita: 2.57, danno: 2.29 },
+          { nemici: ['lanciere', 'vetraia', 'damigella', 'paggio'], vita: 2.46, danno: 2.33 },
+          { nemici: ['lanciere', 'specchiera', 'lanciere', 'coppiera'], vita: 2.32, danno: 2.37 },
+          { nemici: ['armatura', 'lanciere', 'vetraia'], vita: 3, danno: 3.16 },
         ] },
         { raro: true, gruppi: [
           { nemici: ['mastro'],                                    vita: 1, danno: 1 },
         ] },
         { torre: { vita: 1.8, danno: 1.8 }, gruppi: [
-          { nemici: ['armatura', 'vetraia', 'paggio'],             vita: 2.6, danno: 2.6 },
-          { nemici: ['lanciere', 'lanciere', 'specchiera'],        vita: 2.5, danno: 2.5 },
-          { nemici: ['paggio', 'paggio', 'armatura'],              vita: 2.6, danno: 2.5 },
-          { nemici: ['lanciere', 'vetraia', 'lanciere'],           vita: 2.5, danno: 2.5 },
+          { nemici: ['armatura', 'vetraia', 'paggio', 'coppiera'], vita: 2.62, danno: 2.52 },
+          { nemici: ['lanciere', 'lanciere', 'damigella', 'coppiera'], vita: 2.36, danno: 2.28 },
+          { nemici: ['armatura', 'specchiera', 'damigella', 'coppiera'], vita: 2.67, danno: 2.33 },
+          { nemici: ['lanciere', 'vetraia', 'lanciere', 'coppiera'], vita: 2.38, danno: 2.52 },
         ] },
         { torre: { vita: 2, danno: 1.9 }, gruppi: [
-          { nemici: ['armatura', 'armatura'],                      vita: 2.8, danno: 2.7 },
-          { nemici: ['lanciere', 'vetraia', 'armatura'],           vita: 2.6, danno: 2.6 },
-          { nemici: ['specchiera', 'lanciere', 'specchiera'],      vita: 2.7, danno: 2.5 },
-          { nemici: ['paggio', 'lanciere', 'lanciere'],            vita: 2.7, danno: 2.6 },
+          { nemici: ['armatura', 'lanciere', 'damigella', 'coppiera'], vita: 2.41, danno: 2.18 },
+          { nemici: ['armatura', 'vetraia', 'lanciere', 'coppiera'], vita: 2.43, danno: 2.41 },
+          { nemici: ['specchiera', 'lanciere', 'damigella', 'vetraia'], vita: 2.52, danno: 2.28 },
+          { nemici: ['paggio', 'lanciere', 'lanciere', 'coppiera'], vita: 2.28, danno: 2.23 },
         ] },
         { torre: { vita: 2.25, danno: 2.25 }, gruppi: [
-          { nemici: ['armatura', 'vetraia', 'armatura'],           vita: 2.7, danno: 2.7 },
-          { nemici: ['lanciere', 'lanciere', 'lanciere'],          vita: 2.7, danno: 2.6 },
-          { nemici: ['specchiera', 'armatura', 'paggio'],          vita: 2.8, danno: 2.7 },
-          { nemici: ['lanciere', 'vetraia', 'specchiera'],         vita: 2.9, danno: 2.7 },
+          { nemici: ['armatura', 'vetraia', 'damigella', 'coppiera'], vita: 2.96, danno: 2.63 },
+          { nemici: ['armatura', 'lanciere', 'lanciere', 'coppiera'], vita: 2.42, danno: 2.41 },
+          { nemici: ['armatura', 'specchiera', 'damigella', 'coppiera'], vita: 2.91, danno: 2.46 },
+          { nemici: ['lanciere', 'vetraia', 'specchiera', 'coppiera'], vita: 2.84, danno: 2.75 },
         ] },
         { riposo: true },
         { gruppi: [
@@ -880,49 +945,49 @@ const DATI = {
       dopo: 'castello', forza: { vita: 1.2, danno: 1.2 }, capo: 'astronoma', strade: true, livelloMassimo: 15, materiali: { medaglie: 40, pergamene: 40 }, fissi: 10, colore: '#b8862a', oroOndata: 36, oroPiani: [20, 21, 22, 25, 50, 27, 28, 31, 0, 85],
       piani: [
         { gruppi: [
-          { nemici: ['apprendista', 'apprendista', 'apprendista'],               vita: 1.7, danno: 1.9 },
-          { nemici: ['apprendista', 'cometa', 'apprendista'],                    vita: 1.7, danno: 1.9 },
-          { nemici: ['guardastelle', 'apprendista', 'apprendista'],              vita: 1.7, danno: 1.9 },
-          { nemici: ['astrolabio', 'apprendista'],                               vita: 1.8, danno: 2.0 },
+          { nemici: ['apprendista', 'apprendista', 'apprendista', 'lunaria'], vita: 1.81, danno: 1.83 },
+          { nemici: ['apprendista', 'cometa', 'apprendista', 'apprendista'], vita: 1.88, danno: 1.66 },
+          { nemici: ['guardastelle', 'apprendista', 'apprendista', 'lunaria'], vita: 1.62, danno: 1.91 },
+          { nemici: ['planetario', 'apprendista', 'apprendista', 'cometa'], vita: 1.41, danno: 1.78 },
         ] },
         { gruppi: [
-          { nemici: ['apprendista', 'apprendista', 'cometa', 'apprendista'],     vita: 1.7, danno: 1.9 },
-          { nemici: ['astrolabio', 'apprendista', 'apprendista'],                vita: 1.9, danno: 2.1 },
-          { nemici: ['guardastelle', 'lustralenti', 'apprendista'],              vita: 1.9, danno: 2.1 },
-          { nemici: ['apprendista', 'guardastelle', 'apprendista', 'cometa'],    vita: 1.7, danno: 1.9 },
+          { nemici: ['apprendista', 'apprendista', 'cometa', 'lunaria'], vita: 2.51, danno: 2.3 },
+          { nemici: ['astrolabio', 'apprendista', 'apprendista', 'lunaria'], vita: 1.74, danno: 2.4 },
+          { nemici: ['planetario', 'guardastelle', 'lustralenti', 'apprendista'], vita: 1.61, danno: 2.67 },
+          { nemici: ['apprendista', 'guardastelle', 'apprendista', 'cometa'], vita: 2.2, danno: 2.2 },
         ] },
         { gruppi: [
-          { nemici: ['guardastelle', 'apprendista', 'guardastelle'],             vita: 2.1, danno: 2.2 },
-          { nemici: ['astrolabio', 'lustralenti', 'apprendista'],                vita: 2.1, danno: 2.2 },
-          { nemici: ['apprendista', 'cometa', 'guardastelle', 'apprendista'],    vita: 1.8, danno: 2.0 },
-          { nemici: ['apprendista', 'lustralenti', 'cometa', 'apprendista'],     vita: 1.8, danno: 2.0 },
+          { nemici: ['guardastelle', 'apprendista', 'guardastelle', 'lunaria'], vita: 2.16, danno: 2.58 },
+          { nemici: ['planetario', 'astrolabio', 'lustralenti', 'apprendista'], vita: 1.54, danno: 2.65 },
+          { nemici: ['apprendista', 'cometa', 'guardastelle', 'apprendista', 'lunaria'], vita: 2.02, danno: 1.9 },
+          { nemici: ['planetario', 'lustralenti', 'cometa', 'apprendista'], vita: 2.05, danno: 2.53 },
         ] },
         { gruppi: [
-          { nemici: ['astrolabio', 'apprendista', 'cometa', 'apprendista'],      vita: 1.7, danno: 2.0 },
-          { nemici: ['guardastelle', 'lustralenti', 'apprendista', 'apprendista'], vita: 1.7, danno: 2.0 },
-          { nemici: ['guardastelle', 'cometa', 'guardastelle', 'apprendista'],   vita: 1.7, danno: 2.0 },
-          { nemici: ['astrolabio', 'guardastelle', 'apprendista'],               vita: 2.0, danno: 2.2 },
+          { nemici: ['planetario', 'apprendista', 'cometa', 'apprendista', 'lunaria'], vita: 1.86, danno: 2.07 },
+          { nemici: ['guardastelle', 'lustralenti', 'apprendista', 'apprendista', 'lunaria'], vita: 2.05, danno: 2.21 },
+          { nemici: ['planetario', 'cometa', 'guardastelle', 'apprendista'], vita: 2.02, danno: 2.55 },
+          { nemici: ['astrolabio', 'guardastelle', 'apprendista', 'cometa', 'lunaria'], vita: 1.68, danno: 2.06 },
         ] },
         { raro: true, gruppi: [
           { nemici: ['orologiaio'], vita: 1, danno: 1 },
         ] },
         { gruppi: [
-          { nemici: ['astrolabio', 'lustralenti', 'apprendista', 'apprendista'], vita: 2.2, danno: 2.3 },
-          { nemici: ['guardastelle', 'cometa', 'guardastelle', 'apprendista'],   vita: 2.2, danno: 2.3 },
-          { nemici: ['apprendista', 'cometa', 'astrolabio', 'apprendista'],      vita: 2.2, danno: 2.3 },
-          { nemici: ['guardastelle', 'lustralenti', 'apprendista', 'guardastelle'], vita: 2.2, danno: 2.3 },
+          { nemici: ['planetario', 'astrolabio', 'lustralenti', 'apprendista', 'lunaria'], vita: 1.75, danno: 2.54 },
+          { nemici: ['guardastelle', 'cometa', 'guardastelle', 'apprendista', 'lunaria'], vita: 2.39, danno: 2.27 },
+          { nemici: ['planetario', 'apprendista', 'cometa', 'astrolabio', 'lunaria'], vita: 1.81, danno: 2.3 },
+          { nemici: ['guardastelle', 'lustralenti', 'apprendista', 'guardastelle', 'lunaria'], vita: 2.28, danno: 2.5 },
         ] },
         { gruppi: [
-          { nemici: ['astrolabio', 'apprendista', 'astrolabio'],                 vita: 2.6, danno: 2.7 },
-          { nemici: ['guardastelle', 'lustralenti', 'astrolabio', 'apprendista'], vita: 2.2, danno: 2.4 },
-          { nemici: ['cometa', 'guardastelle', 'apprendista', 'cometa'],         vita: 2.2, danno: 2.4 },
-          { nemici: ['apprendista', 'guardastelle', 'guardastelle', 'apprendista'], vita: 2.2, danno: 2.4 },
+          { nemici: ['planetario', 'astrolabio', 'apprendista', 'apprendista', 'lunaria'], vita: 1.89, danno: 2.37 },
+          { nemici: ['guardastelle', 'lustralenti', 'astrolabio', 'apprendista', 'lunaria'], vita: 2.09, danno: 2.5 },
+          { nemici: ['planetario', 'cometa', 'guardastelle', 'cometa', 'lunaria'], vita: 2.31, danno: 2.34 },
+          { nemici: ['apprendista', 'guardastelle', 'guardastelle', 'apprendista', 'lunaria'], vita: 2.47, danno: 2.34 },
         ] },
         { gruppi: [
-          { nemici: ['astrolabio', 'lustralenti', 'apprendista', 'astrolabio'],  vita: 2.4, danno: 2.4 },
-          { nemici: ['guardastelle', 'guardastelle', 'guardastelle', 'guardastelle'], vita: 2.4, danno: 2.4 },
-          { nemici: ['cometa', 'astrolabio', 'guardastelle', 'apprendista'],     vita: 2.4, danno: 2.4 },
-          { nemici: ['guardastelle', 'lustralenti', 'cometa', 'guardastelle'],   vita: 2.4, danno: 2.4 },
+          { nemici: ['planetario', 'astrolabio', 'lustralenti', 'astrolabio', 'lunaria'], vita: 1.83, danno: 2.61 },
+          { nemici: ['planetario', 'guardastelle', 'guardastelle', 'guardastelle', 'lunaria'], vita: 2.2, danno: 2.56 },
+          { nemici: ['cometa', 'astrolabio', 'guardastelle', 'apprendista', 'lunaria'], vita: 2.52, danno: 2.25 },
+          { nemici: ['planetario', 'lustralenti', 'cometa', 'guardastelle', 'lunaria'], vita: 2.57, danno: 2.55 },
         ] },
         { riposo: true },
         { gruppi: [
@@ -936,49 +1001,49 @@ const DATI = {
       camerino: [4, 7, 10],
       piani: [
         { gruppi: [
-          { nemici: ['comparsa', 'comparsa', 'comparsa'], vita: 1, danno: 1 },
-          { nemici: ['comparsa', 'maschera'], vita: 1, danno: 1 },
-          { nemici: ['comparsa', 'truccatrice', 'comparsa'], vita: 0.9, danno: 0.9 },
-          { nemici: ['maschera', 'comparsa', 'comparsa'], vita: 0.9, danno: 0.9 },
+          { nemici: ['comparsa', 'comparsa', 'comparsa', 'rammendatrice'], vita: 1.01, danno: 0.893 },
+          { nemici: ['comparsa', 'maschera', 'comparsa', 'prestigiatore'], vita: 0.847, danno: 0.839 },
+          { nemici: ['buttafuori', 'comparsa', 'truccatrice', 'comparsa'], vita: 0.746, danno: 0.904 },
+          { nemici: ['maschera', 'comparsa', 'comparsa', 'rammendatrice'], vita: 0.832, danno: 0.885 },
         ] },
         { gruppi: [
-          { nemici: ['comparsa', 'truccatrice', 'comparsa'], vita: 0.85, danno: 0.85 },
-          { nemici: ['maschera', 'comparsa', 'comparsa'], vita: 0.85, danno: 0.85 },
-          { nemici: ['macchinista', 'comparsa', 'comparsa'], vita: 0.77, danno: 0.77 },
-          { nemici: ['comparsa', 'comparsa', 'comparsa', 'comparsa'], vita: 0.81, danno: 0.81 },
+          { nemici: ['buttafuori', 'comparsa', 'truccatrice', 'rammendatrice'], vita: 0.776, danno: 0.972 },
+          { nemici: ['maschera', 'comparsa', 'comparsa', 'prestigiatore'], vita: 0.865, danno: 0.848 },
+          { nemici: ['macchinista', 'comparsa', 'comparsa', 'rammendatrice'], vita: 0.797, danno: 0.937 },
+          { nemici: ['buttafuori', 'comparsa', 'comparsa', 'comparsa'], vita: 0.784, danno: 0.893 },
         ] },
         { gruppi: [
-          { nemici: ['schermidore', 'comparsa', 'comparsa'], vita: 0.85, danno: 0.85 },
-          { nemici: ['macchinista', 'truccatrice'], vita: 0.85, danno: 0.85 },
-          { nemici: ['schermidore', 'truccatrice'], vita: 0.85, danno: 0.85 },
-          { nemici: ['maschera', 'truccatrice', 'comparsa'], vita: 0.85, danno: 0.85 },
+          { nemici: ['schermidore', 'comparsa', 'comparsa', 'rammendatrice'], vita: 0.816, danno: 0.698 },
+          { nemici: ['buttafuori', 'macchinista', 'truccatrice', 'comparsa'], vita: 0.62, danno: 0.762 },
+          { nemici: ['schermidore', 'truccatrice', 'prestigiatore', 'comparsa'], vita: 0.805, danno: 0.678 },
+          { nemici: ['buttafuori', 'maschera', 'truccatrice', 'rammendatrice'], vita: 0.662, danno: 0.772 },
         ] },
         { gruppi: [
-          { nemici: ['schermidore', 'truccatrice', 'comparsa'], vita: 0.85, danno: 0.85 },
-          { nemici: ['maschera', 'macchinista', 'comparsa'], vita: 0.85, danno: 0.85 },
-          { nemici: ['schermidore', 'schermidore'], vita: 0.85, danno: 0.85 },
-          { nemici: ['comparsa', 'truccatrice', 'comparsa', 'comparsa'], vita: 0.85, danno: 0.85 },
+          { nemici: ['buttafuori', 'schermidore', 'truccatrice', 'comparsa', 'rammendatrice'], vita: 0.665, danno: 0.721 },
+          { nemici: ['maschera', 'macchinista', 'prestigiatore', 'rammendatrice'], vita: 0.837, danno: 0.916 },
+          { nemici: ['schermidore', 'schermidore', 'comparsa', 'rammendatrice'], vita: 0.811, danno: 0.826 },
+          { nemici: ['buttafuori', 'comparsa', 'truccatrice', 'comparsa', 'prestigiatore'], vita: 0.784, danno: 0.711 },
         ] },
         { raro: true, gruppi: [
           { nemici: ['suggeritore'], vita: 1, danno: 1 },
         ] },
         { gruppi: [
-          { nemici: ['maschera', 'maschera', 'truccatrice'], vita: 1.01, danno: 1.01 },
-          { nemici: ['schermidore', 'macchinista', 'comparsa'], vita: 1.01, danno: 1.01 },
-          { nemici: ['comparsa', 'comparsa', 'truccatrice', 'comparsa'], vita: 1.01, danno: 1.01 },
-          { nemici: ['schermidore', 'maschera', 'comparsa'], vita: 1.01, danno: 1.01 },
+          { nemici: ['buttafuori', 'maschera', 'maschera', 'truccatrice', 'rammendatrice'], vita: 0.731, danno: 0.865 },
+          { nemici: ['schermidore', 'macchinista', 'comparsa', 'prestigiatore', 'rammendatrice'], vita: 0.839, danno: 0.831 },
+          { nemici: ['buttafuori', 'comparsa', 'comparsa', 'truccatrice', 'rammendatrice'], vita: 0.93, danno: 0.878 },
+          { nemici: ['schermidore', 'maschera', 'comparsa', 'prestigiatore', 'rammendatrice'], vita: 0.878, danno: 0.801 },
         ] },
         { gruppi: [
-          { nemici: ['comparsa', 'comparsa', 'comparsa', 'truccatrice'], vita: 1.03, danno: 1.03 },
-          { nemici: ['schermidore', 'schermidore', 'truccatrice'], vita: 1.03, danno: 1.03 },
-          { nemici: ['macchinista', 'maschera', 'truccatrice'], vita: 1.03, danno: 1.03 },
-          { nemici: ['maschera', 'comparsa', 'schermidore', 'comparsa'], vita: 0.96, danno: 0.96 },
+          { nemici: ['buttafuori', 'comparsa', 'comparsa', 'truccatrice', 'prestigiatore'], vita: 1.01, danno: 0.904 },
+          { nemici: ['buttafuori', 'schermidore', 'schermidore', 'truccatrice', 'rammendatrice'], vita: 0.751, danno: 0.89 },
+          { nemici: ['macchinista', 'maschera', 'truccatrice', 'prestigiatore', 'rammendatrice'], vita: 0.896, danno: 0.933 },
+          { nemici: ['maschera', 'comparsa', 'schermidore', 'comparsa', 'rammendatrice'], vita: 0.912, danno: 0.861 },
         ] },
         { gruppi: [
-          { nemici: ['maschera', 'schermidore', 'truccatrice', 'comparsa'], vita: 1.02, danno: 1.02 },
-          { nemici: ['macchinista', 'maschera', 'macchinista'], vita: 1.02, danno: 1.02 },
-          { nemici: ['schermidore', 'truccatrice', 'schermidore', 'comparsa'], vita: 1.01, danno: 1.01 },
-          { nemici: ['maschera', 'maschera', 'truccatrice', 'comparsa'], vita: 1.01, danno: 1.01 },
+          { nemici: ['buttafuori', 'maschera', 'schermidore', 'truccatrice', 'rammendatrice'], vita: 0.916, danno: 0.975 },
+          { nemici: ['buttafuori', 'macchinista', 'maschera', 'prestigiatore', 'rammendatrice'], vita: 0.937, danno: 1.02 },
+          { nemici: ['schermidore', 'truccatrice', 'schermidore', 'prestigiatore', 'rammendatrice'], vita: 1.07, danno: 0.922 },
+          { nemici: ['buttafuori', 'maschera', 'truccatrice', 'prestigiatore', 'rammendatrice'], vita: 1.07, danno: 1.01 },
         ] },
         { riposo: true },
         { gruppi: [
@@ -991,49 +1056,49 @@ const DATI = {
       dopo: 'teatro', capo: 'giudice', livelloMassimo: 25, materiali: { medaglie: 160, pergamene: 200 }, fissi: 55, colore: '#8c1f2a', oroOndata: 40, oroPiani: [140, 150, 160, 180, 360, 200, 220, 240, 0, 700],
       piani: [
         { leggi: ['silenzio', 'puntualita', 'parita'], gruppi: [
-          { nemici: ['giurato', 'giurato', 'giurato'], vita: 1, danno: 1 },
-          { nemici: ['giurato', 'usciere'], vita: 1, danno: 1 },
-          { nemici: ['giurato', 'testimone', 'giurato'], vita: 1, danno: 1 },
-          { nemici: ['giurato', 'giurato', 'testimone'], vita: 1, danno: 1 },
+          { nemici: ['giurato', 'giurato', 'giurato', 'garante'], vita: 1.02, danno: 0.941 },
+          { nemici: ['giurato', 'usciere', 'giurato', 'testimone'], vita: 0.803, danno: 0.894 },
+          { nemici: ['gendarme', 'giurato', 'testimone', 'giurato'], vita: 0.879, danno: 0.957 },
+          { nemici: ['giurato', 'giurato', 'testimone', 'garante'], vita: 1.07, danno: 0.958 },
         ] },
         { leggi: ['silenzio', 'puntualita', 'parita'], gruppi: [
-          { nemici: ['giurato', 'testimone', 'giurato'], vita: 1, danno: 1 },
-          { nemici: ['usciere', 'giurato', 'giurato'], vita: 1, danno: 1 },
-          { nemici: ['testimone', 'usciere'], vita: 1, danno: 1 },
-          { nemici: ['giurato', 'giurato', 'giurato', 'giurato'], vita: 0.85, danno: 0.85 },
+          { nemici: ['gendarme', 'testimone', 'giurato', 'garante'], vita: 1.06, danno: 1.06 },
+          { nemici: ['usciere', 'giurato', 'giurato', 'garante'], vita: 0.925, danno: 0.971 },
+          { nemici: ['gendarme', 'testimone', 'usciere', 'giurato'], vita: 0.816, danno: 0.987 },
+          { nemici: ['giurato', 'giurato', 'giurato', 'scrivano'], vita: 1.05, danno: 0.988 },
         ] },
         { leggi: ['silenzio', 'parita', 'omerta', 'ozio'], gruppi: [
-          { nemici: ['usciere', 'testimone', 'giurato'], vita: 0.95, danno: 0.95 },
-          { nemici: ['scrivano', 'giurato', 'giurato'], vita: 0.95, danno: 0.95 },
-          { nemici: ['boia', 'giurato'], vita: 0.95, danno: 0.95 },
-          { nemici: ['testimone', 'testimone', 'usciere'], vita: 0.95, danno: 0.95 },
+          { nemici: ['gendarme', 'usciere', 'testimone', 'garante'], vita: 0.874, danno: 0.921 },
+          { nemici: ['scrivano', 'giurato', 'giurato', 'garante'], vita: 1.15, danno: 0.922 },
+          { nemici: ['gendarme', 'boia', 'giurato', 'giurato'], vita: 0.728, danno: 0.891 },
+          { nemici: ['testimone', 'testimone', 'usciere', 'garante'], vita: 0.992, danno: 0.88 },
         ] },
         { leggi: ['silenzio', 'parita', 'omerta', 'ozio'], gruppi: [
-          { nemici: ['boia', 'testimone'], vita: 0.95, danno: 0.95 },
-          { nemici: ['scrivano', 'usciere', 'giurato'], vita: 0.95, danno: 0.95 },
-          { nemici: ['usciere', 'usciere'], vita: 0.95, danno: 0.95 },
-          { nemici: ['giurato', 'testimone', 'giurato', 'giurato'], vita: 0.81, danno: 0.81 },
+          { nemici: ['gendarme', 'boia', 'testimone', 'garante'], vita: 0.822, danno: 0.929 },
+          { nemici: ['scrivano', 'usciere', 'giurato', 'garante'], vita: 0.963, danno: 0.872 },
+          { nemici: ['gendarme', 'usciere', 'giurato', 'testimone', 'garante'], vita: 0.742, danno: 0.683 },
+          { nemici: ['giurato', 'testimone', 'giurato', 'scrivano', 'garante'], vita: 0.955, danno: 0.694 },
         ] },
         { raro: true, gruppi: [
           { nemici: ['avvocato'], vita: 1, danno: 1 },
         ] },
         { leggi: ['parita', 'omerta', 'ozio', 'austerita'], gruppi: [
-          { nemici: ['usciere', 'usciere', 'testimone'], vita: 1.12, danno: 1.12 },
-          { nemici: ['boia', 'scrivano', 'giurato'], vita: 1.12, danno: 1.12 },
-          { nemici: ['giurato', 'giurato', 'testimone', 'giurato'], vita: 1.01, danno: 1.01 },
-          { nemici: ['scrivano', 'usciere', 'giurato'], vita: 1.12, danno: 1.12 },
+          { nemici: ['gendarme', 'usciere', 'usciere', 'testimone', 'garante'], vita: 0.817, danno: 0.881 },
+          { nemici: ['boia', 'scrivano', 'giurato', 'giurato', 'garante'], vita: 0.911, danno: 0.921 },
+          { nemici: ['gendarme', 'giurato', 'giurato', 'testimone', 'garante'], vita: 1.09, danno: 0.892 },
+          { nemici: ['gendarme', 'scrivano', 'usciere', 'giurato', 'garante'], vita: 0.917, danno: 0.929 },
         ] },
         { leggi: ['parita', 'omerta', 'ozio', 'austerita'], gruppi: [
-          { nemici: ['boia', 'testimone', 'usciere'], vita: 1.18, danno: 1.18 },
-          { nemici: ['boia', 'scrivano', 'giurato'], vita: 1.18, danno: 1.18 },
-          { nemici: ['usciere', 'testimone', 'giurato', 'giurato'], vita: 1.06, danno: 1.06 },
-          { nemici: ['usciere', 'usciere', 'scrivano'], vita: 1.18, danno: 1.18 },
+          { nemici: ['gendarme', 'boia', 'testimone', 'usciere', 'garante'], vita: 0.906, danno: 0.957 },
+          { nemici: ['boia', 'scrivano', 'giurato', 'testimone', 'garante'], vita: 1.11, danno: 0.973 },
+          { nemici: ['gendarme', 'usciere', 'testimone', 'giurato', 'garante'], vita: 1.1, danno: 0.922 },
+          { nemici: ['gendarme', 'usciere', 'scrivano', 'giurato', 'garante'], vita: 1.09, danno: 0.967 },
         ] },
         { leggi: ['parita', 'omerta', 'ozio', 'austerita'], gruppi: [
-          { nemici: ['boia', 'boia', 'testimone'], vita: 1.26, danno: 1.26 },
-          { nemici: ['usciere', 'boia', 'scrivano'], vita: 1.26, danno: 1.26 },
-          { nemici: ['usciere', 'usciere', 'testimone', 'giurato'], vita: 1.13, danno: 1.13 },
-          { nemici: ['boia', 'testimone', 'scrivano', 'giurato'], vita: 1.13, danno: 1.13 },
+          { nemici: ['gendarme', 'boia', 'boia', 'testimone', 'garante'], vita: 1.01, danno: 1.09 },
+          { nemici: ['gendarme', 'usciere', 'boia', 'scrivano', 'garante'], vita: 1.06, danno: 1.09 },
+          { nemici: ['usciere', 'usciere', 'testimone', 'giurato', 'garante'], vita: 1.22, danno: 0.948 },
+          { nemici: ['gendarme', 'boia', 'testimone', 'scrivano', 'garante'], vita: 1.22, danno: 1.12 },
         ] },
         { riposo: true },
         { gruppi: [
@@ -1046,84 +1111,84 @@ const DATI = {
       dopo: 'tribunale', capo: 'giardiniera', stagioni: ['estate', 'inverno'], regoleMete: ['immuni', 'link'], gusciMete: [0], livelloMassimo: 30, materiali: { medaglie: 320, pergamene: 400 }, fissi: 120, colore: '#4f8a5a', oroOndata: 40, oroPiani: [230, 245, 260, 290, 580, 320, 350, 390, 0, 1150],
       piani: [
         { mete: [[
-            { nemici: ['rovo', 'rovo'], vita: 1, danno: 1 },
-            { nemici: ['girasole', 'vespa'], vita: 1, danno: 1 },
-            { nemici: ['vespa', 'rovo'], vita: 1, danno: 1 },
-            { nemici: ['girasole', 'rovo'], vita: 1, danno: 1 },
+            { nemici: ['rovo', 'rovo', 'nutrice'], vita: 1.05, danno: 0.945 },
+            { nemici: ['girasole', 'vespa', 'rovo'], vita: 0.858, danno: 0.848 },
+            { nemici: ['zucca', 'vespa', 'rovo'], vita: 0.847, danno: 0.875 },
+            { nemici: ['girasole', 'rovo', 'nutrice'], vita: 0.872, danno: 0.956 },
           ], [
-            { nemici: ['lupo', 'lupo'], vita: 1, danno: 1 },
-            { nemici: ['pupazzo', 'ghiacciolo'], vita: 1, danno: 1 },
-            { nemici: ['ghiacciolo', 'lupo'], vita: 1, danno: 1 },
-            { nemici: ['pupazzo', 'lupo'], vita: 1, danno: 1 },
+            { nemici: ['lupo', 'lupo', 'civetta'], vita: 1.06, danno: 0.834 },
+            { nemici: ['pupazzo', 'ghiacciolo', 'lupo'], vita: 0.858, danno: 0.915 },
+            { nemici: ['ghiacciolo', 'lupo', 'civetta'], vita: 1.23, danno: 0.926 },
+            { nemici: ['pupazzo', 'lupo', 'ghiacciolo'], vita: 0.858, danno: 0.915 },
           ]] },
         { mete: [[
-            { nemici: ['rovo', 'rovo'], vita: 1.05, danno: 1.05 },
-            { nemici: ['girasole', 'vespa'], vita: 1.05, danno: 1.05 },
-            { nemici: ['vespa', 'rovo'], vita: 1.05, danno: 1.05 },
-            { nemici: ['girasole', 'rovo'], vita: 1.05, danno: 1.05 },
-            { nemici: ['girasole', 'vespa', 'rovo'], vita: 1.05, danno: 1.05 },
+            { nemici: ['rovo', 'rovo', 'nutrice'], vita: 1.22, danno: 1.1 },
+            { nemici: ['zucca', 'vespa', 'girasole'], vita: 0.842, danno: 1.03 },
+            { nemici: ['vespa', 'rovo', 'nutrice'], vita: 1.44, danno: 0.99 },
+            { nemici: ['zucca', 'rovo', 'vespa'], vita: 0.981, danno: 1.02 },
+            { nemici: ['zucca', 'girasole', 'nutrice'], vita: 0.854, danno: 1.17 },
           ], [
-            { nemici: ['lupo', 'lupo'], vita: 1, danno: 1 },
-            { nemici: ['pupazzo', 'ghiacciolo'], vita: 1, danno: 1 },
-            { nemici: ['ghiacciolo', 'lupo'], vita: 1, danno: 1 },
-            { nemici: ['pupazzo', 'lupo'], vita: 1, danno: 1 },
-            { nemici: ['pupazzo', 'ghiacciolo', 'lupo'], vita: 0.85, danno: 0.85 },
+            { nemici: ['lupo', 'lupo', 'civetta'], vita: 1.12, danno: 0.869 },
+            { nemici: ['pupazzo', 'ghiacciolo', 'civetta'], vita: 1.06, danno: 1.09 },
+            { nemici: ['ghiacciolo', 'lupo', 'lupo'], vita: 1.07, danno: 0.856 },
+            { nemici: ['pupazzo', 'lupo', 'civetta'], vita: 0.938, danno: 0.969 },
+            { nemici: ['pupazzo', 'ghiacciolo', 'lupo'], vita: 0.907, danno: 0.953 },
           ]] },
         { mete: [[
-            { nemici: ['girasole', 'vespa', 'rovo'], vita: 0.9, danno: 0.9 },
-            { nemici: ['vespa', 'vespa', 'rovo'], vita: 0.9, danno: 0.9 },
-            { nemici: ['girasole', 'girasole', 'vespa'], vita: 0.9, danno: 0.9 },
-            { nemici: ['rovo', 'girasole', 'rovo'], vita: 0.9, danno: 0.9 },
+            { nemici: ['zucca', 'girasole', 'vespa', 'nutrice'], vita: 0.863, danno: 0.938 },
+            { nemici: ['vespa', 'vespa', 'rovo', 'nutrice'], vita: 1.33, danno: 0.838 },
+            { nemici: ['zucca', 'girasole', 'girasole', 'vespa'], vita: 0.702, danno: 0.934 },
+            { nemici: ['zucca', 'rovo', 'girasole', 'nutrice'], vita: 0.789, danno: 1.02 },
           ], [
-            { nemici: ['pupazzo', 'ghiacciolo', 'lupo'], vita: 0.9, danno: 0.9 },
-            { nemici: ['ghiacciolo', 'ghiacciolo', 'lupo'], vita: 0.9, danno: 0.9 },
-            { nemici: ['pupazzo', 'pupazzo', 'ghiacciolo'], vita: 0.9, danno: 0.9 },
-            { nemici: ['lupo', 'pupazzo', 'lupo'], vita: 0.9, danno: 0.9 },
+            { nemici: ['pupazzo', 'ghiacciolo', 'lupo', 'civetta'], vita: 0.997, danno: 0.913 },
+            { nemici: ['ghiacciolo', 'ghiacciolo', 'lupo', 'civetta'], vita: 1.29, danno: 0.909 },
+            { nemici: ['pupazzo', 'ghiacciolo', 'ghiacciolo', 'lupo'], vita: 0.97, danno: 0.901 },
+            { nemici: ['pupazzo', 'lupo', 'lupo', 'civetta'], vita: 0.91, danno: 0.842 },
           ]] },
         { mete: [[
-            { nemici: ['girasole', 'vespa', 'rovo'], vita: 0.95, danno: 0.95 },
-            { nemici: ['vespa', 'vespa', 'rovo'], vita: 0.95, danno: 0.95 },
-            { nemici: ['girasole', 'girasole', 'vespa'], vita: 0.95, danno: 0.95 },
-            { nemici: ['rovo', 'girasole', 'rovo'], vita: 0.95, danno: 0.95 },
+            { nemici: ['zucca', 'girasole', 'vespa', 'nutrice'], vita: 0.91, danno: 0.99 },
+            { nemici: ['vespa', 'vespa', 'rovo', 'nutrice'], vita: 1.4, danno: 0.884 },
+            { nemici: ['zucca', 'girasole', 'girasole', 'vespa'], vita: 0.741, danno: 0.986 },
+            { nemici: ['zucca', 'rovo', 'girasole', 'nutrice'], vita: 0.833, danno: 1.07 },
           ], [
-            { nemici: ['pupazzo', 'ghiacciolo', 'lupo'], vita: 0.95, danno: 0.95 },
-            { nemici: ['ghiacciolo', 'ghiacciolo', 'lupo'], vita: 0.95, danno: 0.95 },
-            { nemici: ['pupazzo', 'pupazzo', 'ghiacciolo'], vita: 0.95, danno: 0.95 },
-            { nemici: ['lupo', 'pupazzo', 'lupo'], vita: 0.95, danno: 0.95 },
+            { nemici: ['pupazzo', 'ghiacciolo', 'lupo', 'civetta'], vita: 1.05, danno: 0.963 },
+            { nemici: ['ghiacciolo', 'ghiacciolo', 'lupo', 'civetta'], vita: 1.36, danno: 0.959 },
+            { nemici: ['pupazzo', 'ghiacciolo', 'ghiacciolo', 'lupo'], vita: 1.02, danno: 0.951 },
+            { nemici: ['pupazzo', 'lupo', 'lupo', 'civetta'], vita: 0.96, danno: 0.888 },
           ]] },
         { raro: true, mete: [[{ nemici: ['spaventapasseri'], vita: 0.84, danno: 0.86 }], [{ nemici: ['orso'], vita: 1.25, danno: 1.3 }]] },
         { mete: [[
-            { nemici: ['girasole', 'vespa', 'rovo'], vita: 1.05, danno: 1.05 },
-            { nemici: ['vespa', 'vespa', 'rovo'], vita: 1.05, danno: 1.05 },
-            { nemici: ['girasole', 'girasole', 'vespa'], vita: 1.05, danno: 1.05 },
-            { nemici: ['rovo', 'girasole', 'rovo'], vita: 1.05, danno: 1.05 },
+            { nemici: ['zucca', 'girasole', 'vespa', 'nutrice'], vita: 0.929, danno: 1.01 },
+            { nemici: ['vespa', 'vespa', 'rovo', 'nutrice'], vita: 1.43, danno: 0.902 },
+            { nemici: ['zucca', 'girasole', 'girasole', 'nutrice'], vita: 0.763, danno: 1.11 },
+            { nemici: ['zucca', 'rovo', 'girasole', 'nutrice'], vita: 0.85, danno: 1.1 },
           ], [
-            { nemici: ['pupazzo', 'ghiacciolo', 'lupo'], vita: 1.05, danno: 1.05 },
-            { nemici: ['ghiacciolo', 'ghiacciolo', 'lupo'], vita: 1.05, danno: 1.05 },
-            { nemici: ['pupazzo', 'pupazzo', 'ghiacciolo'], vita: 1.05, danno: 1.05 },
-            { nemici: ['lupo', 'pupazzo', 'lupo'], vita: 1.05, danno: 1.05 },
+            { nemici: ['pupazzo', 'ghiacciolo', 'lupo', 'civetta'], vita: 1.07, danno: 0.983 },
+            { nemici: ['ghiacciolo', 'ghiacciolo', 'lupo', 'civetta'], vita: 1.39, danno: 0.979 },
+            { nemici: ['pupazzo', 'ghiacciolo', 'ghiacciolo', 'civetta'], vita: 1.19, danno: 1.07 },
+            { nemici: ['pupazzo', 'lupo', 'lupo', 'civetta'], vita: 0.98, danno: 0.906 },
           ]] },
         { mete: [[
-            { nemici: ['girasole', 'vespa', 'rovo'], vita: 1.12, danno: 1.12 },
-            { nemici: ['vespa', 'vespa', 'rovo'], vita: 1.12, danno: 1.12 },
-            { nemici: ['girasole', 'girasole', 'vespa'], vita: 1.12, danno: 1.12 },
-            { nemici: ['rovo', 'girasole', 'rovo'], vita: 1.12, danno: 1.12 },
+            { nemici: ['zucca', 'girasole', 'vespa', 'nutrice'], vita: 0.991, danno: 1.08 },
+            { nemici: ['vespa', 'vespa', 'rovo', 'nutrice'], vita: 1.52, danno: 0.962 },
+            { nemici: ['zucca', 'girasole', 'girasole', 'nutrice'], vita: 0.814, danno: 1.18 },
+            { nemici: ['zucca', 'rovo', 'girasole', 'nutrice'], vita: 0.906, danno: 1.17 },
           ], [
-            { nemici: ['pupazzo', 'ghiacciolo', 'lupo'], vita: 1.12, danno: 1.12 },
-            { nemici: ['ghiacciolo', 'ghiacciolo', 'lupo'], vita: 1.12, danno: 1.12 },
-            { nemici: ['pupazzo', 'pupazzo', 'ghiacciolo'], vita: 1.12, danno: 1.12 },
-            { nemici: ['lupo', 'pupazzo', 'lupo'], vita: 1.12, danno: 1.12 },
+            { nemici: ['pupazzo', 'ghiacciolo', 'lupo', 'civetta'], vita: 1.15, danno: 1.05 },
+            { nemici: ['ghiacciolo', 'ghiacciolo', 'lupo', 'civetta'], vita: 1.48, danno: 1.04 },
+            { nemici: ['pupazzo', 'ghiacciolo', 'ghiacciolo', 'civetta'], vita: 1.27, danno: 1.15 },
+            { nemici: ['pupazzo', 'lupo', 'lupo', 'civetta'], vita: 1.04, danno: 0.967 },
           ]] },
         { mete: [[
-            { nemici: ['girasole', 'vespa', 'rovo'], vita: 1.2, danno: 1.2 },
-            { nemici: ['vespa', 'vespa', 'rovo'], vita: 1.2, danno: 1.2 },
-            { nemici: ['girasole', 'girasole', 'vespa'], vita: 1.2, danno: 1.2 },
-            { nemici: ['rovo', 'girasole', 'rovo'], vita: 1.2, danno: 1.2 },
+            { nemici: ['zucca', 'girasole', 'vespa', 'nutrice'], vita: 1.06, danno: 1.15 },
+            { nemici: ['vespa', 'vespa', 'rovo', 'nutrice'], vita: 1.63, danno: 1.03 },
+            { nemici: ['zucca', 'girasole', 'girasole', 'nutrice'], vita: 0.872, danno: 1.26 },
+            { nemici: ['zucca', 'rovo', 'girasole', 'nutrice'], vita: 0.971, danno: 1.25 },
           ], [
-            { nemici: ['pupazzo', 'ghiacciolo', 'lupo'], vita: 1.2, danno: 1.2 },
-            { nemici: ['ghiacciolo', 'ghiacciolo', 'lupo'], vita: 1.2, danno: 1.2 },
-            { nemici: ['pupazzo', 'pupazzo', 'ghiacciolo'], vita: 1.2, danno: 1.2 },
-            { nemici: ['lupo', 'pupazzo', 'lupo'], vita: 1.2, danno: 1.2 },
+            { nemici: ['pupazzo', 'ghiacciolo', 'lupo', 'civetta'], vita: 1.23, danno: 1.12 },
+            { nemici: ['ghiacciolo', 'ghiacciolo', 'lupo', 'civetta'], vita: 1.59, danno: 1.12 },
+            { nemici: ['pupazzo', 'ghiacciolo', 'ghiacciolo', 'civetta'], vita: 1.36, danno: 1.23 },
+            { nemici: ['pupazzo', 'lupo', 'lupo', 'civetta'], vita: 1.12, danno: 1.04 },
           ]] },
         { riposo: true },
         { mete: [[{ nemici: ['giardiniera'], vita: 1.25, danno: 1.32 }], [{ nemici: ['giardiniera'], vita: 0.9, danno: 0.88, faseDue: true }]] },
@@ -1137,84 +1202,84 @@ const DATI = {
       moneta: { desideri: { punti: 2, cura: 0.25, energia: 30 }, danno: 0.1, massimo: 4, auto: 0.45 },   // auto: sotto quale vita media Auto chiede una cura
       piani: [
         { mete: [[
-            { nemici: ['rospo', 'rospo'], vita: 1, danno: 1 },
-            { nemici: ['secchio', 'corda'], vita: 1, danno: 1 },
-            { nemici: ['corda', 'rospo'], vita: 1, danno: 1 },
-            { nemici: ['secchio', 'rospo'], vita: 1, danno: 1 },
+            { nemici: ['rospo', 'rospo', 'sanguisuga'], vita: 1.26, danno: 0.992 },
+            { nemici: ['secchio', 'corda', 'rospo'], vita: 0.826, danno: 0.831 },
+            { nemici: ['corda', 'rospo', 'sanguisuga'], vita: 1.53, danno: 0.843 },
+            { nemici: ['secchio', 'rospo', 'sanguisuga'], vita: 0.865, danno: 0.972 },
           ], [
-            { nemici: ['monetine', 'monetine'], vita: 0.95, danno: 0.88 },
-            { nemici: ['annegato', 'monetine'], vita: 0.95, danno: 0.88 },
-            { nemici: ['monetine', 'anguilla'], vita: 0.95, danno: 0.88 },
-            { nemici: ['annegato', 'anguilla'], vita: 0.95, danno: 0.88 },
+            { nemici: ['monetine', 'monetine', 'lanterna'], vita: 1.99, danno: 0.719 },
+            { nemici: ['annegato', 'monetine', 'anguilla'], vita: 0.696, danno: 0.813 },
+            { nemici: ['monetine', 'anguilla', 'lanterna'], vita: 1.45, danno: 0.773 },
+            { nemici: ['annegato', 'anguilla', 'lanterna'], vita: 0.72, danno: 0.937 },
           ]] },
         { mete: [[
-            { nemici: ['rospo', 'rospo'], vita: 1.05, danno: 1.05 },
-            { nemici: ['secchio', 'corda'], vita: 1.05, danno: 1.05 },
-            { nemici: ['corda', 'rospo'], vita: 1.05, danno: 1.05 },
-            { nemici: ['secchio', 'rospo'], vita: 1.05, danno: 1.05 },
-            { nemici: ['secchio', 'corda', 'rospo'], vita: 1.05, danno: 1.05 },
+            { nemici: ['rospo', 'rospo', 'sanguisuga'], vita: 1.48, danno: 1.16 },
+            { nemici: ['secchio', 'corda', 'rospo'], vita: 0.967, danno: 0.971 },
+            { nemici: ['corda', 'rospo', 'sanguisuga'], vita: 1.79, danno: 0.985 },
+            { nemici: ['secchio', 'rospo', 'sanguisuga'], vita: 1.01, danno: 1.14 },
+            { nemici: ['secchio', 'corda', 'sanguisuga'], vita: 1.15, danno: 0.969 },
           ], [
-            { nemici: ['monetine', 'monetine'], vita: 0.95, danno: 0.88 },
-            { nemici: ['annegato', 'monetine'], vita: 0.95, danno: 0.88 },
-            { nemici: ['monetine', 'anguilla'], vita: 0.95, danno: 0.88 },
-            { nemici: ['annegato', 'anguilla'], vita: 0.95, danno: 0.88 },
-            { nemici: ['annegato', 'monetine', 'anguilla'], vita: 0.81, danno: 0.75 },
+            { nemici: ['monetine', 'monetine', 'lanterna'], vita: 2.2, danno: 0.747 },
+            { nemici: ['annegato', 'monetine', 'anguilla'], vita: 0.768, danno: 0.845 },
+            { nemici: ['monetine', 'anguilla', 'lanterna'], vita: 1.6, danno: 0.804 },
+            { nemici: ['annegato', 'anguilla', 'lanterna'], vita: 0.794, danno: 0.974 },
+            { nemici: ['annegato', 'monetine', 'lanterna'], vita: 0.917, danno: 0.892 },
           ]] },
         { mete: [[
-            { nemici: ['secchio', 'corda', 'rospo'], vita: 0.9, danno: 0.9 },
-            { nemici: ['corda', 'corda', 'rospo'], vita: 0.9, danno: 0.9 },
-            { nemici: ['secchio', 'secchio', 'corda'], vita: 0.9, danno: 0.9 },
-            { nemici: ['rospo', 'secchio', 'rospo'], vita: 0.9, danno: 0.9 },
+            { nemici: ['secchio', 'corda', 'rospo', 'sanguisuga'], vita: 1.05, danno: 0.913 },
+            { nemici: ['corda', 'corda', 'rospo', 'sanguisuga'], vita: 1.67, danno: 0.829 },
+            { nemici: ['secchio', 'corda', 'corda', 'sanguisuga'], vita: 1.17, danno: 0.819 },
+            { nemici: ['secchio', 'rospo', 'rospo', 'sanguisuga'], vita: 0.955, danno: 1.03 },
           ], [
-            { nemici: ['annegato', 'monetine', 'anguilla'], vita: 0.86, danno: 0.79 },
-            { nemici: ['monetine', 'monetine', 'anguilla'], vita: 0.86, danno: 0.79 },
-            { nemici: ['annegato', 'annegato', 'monetine'], vita: 0.86, danno: 0.79 },
-            { nemici: ['anguilla', 'annegato', 'anguilla'], vita: 0.86, danno: 0.79 },
+            { nemici: ['annegato', 'monetine', 'anguilla', 'lanterna'], vita: 1.02, danno: 0.797 },
+            { nemici: ['monetine', 'monetine', 'anguilla', 'lanterna'], vita: 1.84, danno: 0.697 },
+            { nemici: ['annegato', 'monetine', 'monetine', 'lanterna'], vita: 1.16, danno: 0.75 },
+            { nemici: ['annegato', 'anguilla', 'anguilla', 'lanterna'], vita: 0.913, danno: 0.849 },
           ]] },
         { mete: [[
-            { nemici: ['secchio', 'corda', 'rospo'], vita: 0.95, danno: 0.95 },
-            { nemici: ['corda', 'corda', 'rospo'], vita: 0.95, danno: 0.95 },
-            { nemici: ['secchio', 'secchio', 'corda'], vita: 0.95, danno: 0.95 },
-            { nemici: ['rospo', 'secchio', 'rospo'], vita: 0.95, danno: 0.95 },
+            { nemici: ['secchio', 'corda', 'rospo', 'sanguisuga'], vita: 1.11, danno: 0.964 },
+            { nemici: ['corda', 'corda', 'rospo', 'sanguisuga'], vita: 1.77, danno: 0.875 },
+            { nemici: ['secchio', 'corda', 'corda', 'sanguisuga'], vita: 1.24, danno: 0.865 },
+            { nemici: ['secchio', 'rospo', 'rospo', 'sanguisuga'], vita: 1.01, danno: 1.09 },
           ], [
-            { nemici: ['annegato', 'monetine', 'anguilla'], vita: 0.9, danno: 0.84 },
-            { nemici: ['monetine', 'monetine', 'anguilla'], vita: 0.9, danno: 0.84 },
-            { nemici: ['annegato', 'annegato', 'monetine'], vita: 0.9, danno: 0.84 },
-            { nemici: ['anguilla', 'annegato', 'anguilla'], vita: 0.9, danno: 0.84 },
+            { nemici: ['annegato', 'monetine', 'anguilla', 'lanterna'], vita: 1.07, danno: 0.847 },
+            { nemici: ['monetine', 'monetine', 'anguilla', 'lanterna'], vita: 1.93, danno: 0.742 },
+            { nemici: ['annegato', 'monetine', 'monetine', 'lanterna'], vita: 1.21, danno: 0.798 },
+            { nemici: ['annegato', 'anguilla', 'anguilla', 'lanterna'], vita: 0.956, danno: 0.903 },
           ]] },
         { raro: true, mete: [[{ nemici: ['verricello'], vita: 1, danno: 1 }], [{ nemici: ['riflesso'], vita: 1, danno: 1 }]] },
         { mete: [[
-            { nemici: ['secchio', 'corda', 'rospo'], vita: 1.05, danno: 1.05 },
-            { nemici: ['corda', 'corda', 'rospo'], vita: 1.05, danno: 1.05 },
-            { nemici: ['secchio', 'secchio', 'corda'], vita: 1.05, danno: 1.05 },
-            { nemici: ['rospo', 'secchio', 'rospo'], vita: 1.05, danno: 1.05 },
+            { nemici: ['secchio', 'corda', 'rospo', 'sanguisuga'], vita: 1.13, danno: 0.984 },
+            { nemici: ['corda', 'corda', 'rospo', 'sanguisuga'], vita: 1.8, danno: 0.892 },
+            { nemici: ['secchio', 'corda', 'corda', 'sanguisuga'], vita: 1.26, danno: 0.882 },
+            { nemici: ['secchio', 'rospo', 'rospo', 'sanguisuga'], vita: 1.03, danno: 1.11 },
           ], [
-            { nemici: ['annegato', 'monetine', 'anguilla'], vita: 1, danno: 0.92 },
-            { nemici: ['monetine', 'monetine', 'anguilla'], vita: 1, danno: 0.92 },
-            { nemici: ['annegato', 'annegato', 'monetine'], vita: 1, danno: 0.92 },
-            { nemici: ['anguilla', 'annegato', 'anguilla'], vita: 1, danno: 0.92 },
+            { nemici: ['annegato', 'monetine', 'anguilla', 'lanterna'], vita: 1.1, danno: 0.857 },
+            { nemici: ['monetine', 'monetine', 'anguilla', 'lanterna'], vita: 1.98, danno: 0.75 },
+            { nemici: ['annegato', 'monetine', 'monetine', 'lanterna'], vita: 1.24, danno: 0.807 },
+            { nemici: ['annegato', 'anguilla', 'anguilla', 'lanterna'], vita: 0.98, danno: 0.913 },
           ]] },
         { mete: [[
-            { nemici: ['secchio', 'corda', 'rospo'], vita: 1.12, danno: 1.12 },
-            { nemici: ['corda', 'corda', 'rospo'], vita: 1.12, danno: 1.12 },
-            { nemici: ['secchio', 'secchio', 'corda'], vita: 1.12, danno: 1.12 },
-            { nemici: ['rospo', 'secchio', 'rospo'], vita: 1.12, danno: 1.12 },
+            { nemici: ['secchio', 'corda', 'rospo', 'sanguisuga'], vita: 1.21, danno: 1.05 },
+            { nemici: ['corda', 'corda', 'rospo', 'sanguisuga'], vita: 1.92, danno: 0.952 },
+            { nemici: ['secchio', 'corda', 'corda', 'sanguisuga'], vita: 1.34, danno: 0.941 },
+            { nemici: ['secchio', 'rospo', 'rospo', 'sanguisuga'], vita: 1.1, danno: 1.19 },
           ], [
-            { nemici: ['annegato', 'monetine', 'anguilla'], vita: 1.06, danno: 0.99 },
-            { nemici: ['monetine', 'monetine', 'anguilla'], vita: 1.06, danno: 0.99 },
-            { nemici: ['annegato', 'annegato', 'monetine'], vita: 1.06, danno: 0.99 },
-            { nemici: ['anguilla', 'annegato', 'anguilla'], vita: 1.06, danno: 0.99 },
+            { nemici: ['annegato', 'monetine', 'anguilla', 'lanterna'], vita: 1.16, danno: 0.922 },
+            { nemici: ['monetine', 'monetine', 'anguilla', 'lanterna'], vita: 2.1, danno: 0.807 },
+            { nemici: ['annegato', 'monetine', 'monetine', 'lanterna'], vita: 1.32, danno: 0.868 },
+            { nemici: ['annegato', 'anguilla', 'anguilla', 'lanterna'], vita: 1.04, danno: 0.983 },
           ]] },
         { mete: [[
-            { nemici: ['secchio', 'corda', 'rospo'], vita: 1.2, danno: 1.2 },
-            { nemici: ['corda', 'corda', 'rospo'], vita: 1.2, danno: 1.2 },
-            { nemici: ['secchio', 'secchio', 'corda'], vita: 1.2, danno: 1.2 },
-            { nemici: ['rospo', 'secchio', 'rospo'], vita: 1.2, danno: 1.2 },
+            { nemici: ['secchio', 'corda', 'rospo', 'sanguisuga'], vita: 1.29, danno: 1.12 },
+            { nemici: ['corda', 'corda', 'rospo', 'sanguisuga'], vita: 2.06, danno: 1.02 },
+            { nemici: ['secchio', 'corda', 'corda', 'sanguisuga'], vita: 1.44, danno: 1.01 },
+            { nemici: ['secchio', 'rospo', 'rospo', 'sanguisuga'], vita: 1.18, danno: 1.27 },
           ], [
-            { nemici: ['annegato', 'monetine', 'anguilla'], vita: 1.14, danno: 1.06 },
-            { nemici: ['monetine', 'monetine', 'anguilla'], vita: 1.14, danno: 1.06 },
-            { nemici: ['annegato', 'annegato', 'monetine'], vita: 1.14, danno: 1.06 },
-            { nemici: ['anguilla', 'annegato', 'anguilla'], vita: 1.14, danno: 1.06 },
+            { nemici: ['annegato', 'monetine', 'anguilla', 'lanterna'], vita: 1.25, danno: 0.987 },
+            { nemici: ['monetine', 'monetine', 'anguilla', 'lanterna'], vita: 2.25, danno: 0.864 },
+            { nemici: ['annegato', 'monetine', 'monetine', 'lanterna'], vita: 1.42, danno: 0.929 },
+            { nemici: ['annegato', 'anguilla', 'anguilla', 'lanterna'], vita: 1.12, danno: 1.05 },
           ]] },
         { riposo: true },
         { mete: [
@@ -1657,15 +1722,15 @@ const DATI = {
   // --- Progressione permanente -----------------------------------------
   // L'oro serve per il gear, l'essenza per lo skill tree. Restano sempre, anche morendo
   guadagni: {
-    oroNemici: { scheletro: 2, arciere: 2, spettro: 3, negromante: 3, bruto: 4, guardiano: 15, re: 30,
-                 automa: 3, scintilla: 3, mantice: 4, martello: 5, fornace: 5, capomastro: 25, colosso: 45,
-                 gladiatore: 5, reziario: 5, leonessa: 5, araldo: 4, mirmillone: 6, beniamino: 35, campionessa: 60,
-                 paggio: 5, lanciere: 6, specchiera: 5, vetraia: 5, armatura: 7, mastro: 45, regina: 75,
-                 apprendista: 6, cometa: 6, guardastelle: 7, lustralenti: 6, astrolabio: 9, orologiaio: 55, astronoma: 90,
-                 comparsa: 7, maschera: 9, truccatrice: 8, macchinista: 10, schermidore: 10, suggeritore: 75, impresario: 130,
-                 giurato: 34, usciere: 44, testimone: 40, scrivano: 42, boia: 50, avvocato: 320, giudice: 600,
-                 girasole: 70, vespa: 60, rovo: 62, pupazzo: 70, ghiacciolo: 64, lupo: 66, spaventapasseri: 260, orso: 260, giardiniera: 1000,
-                 secchio: 100, corda: 90, rospo: 94, annegato: 100, monetine: 90, anguilla: 98, verricello: 380, riflesso: 380, custode: 1450,
+    oroNemici: { scheletro: 2, arciere: 2, spettro: 3, negromante: 3, bruto: 4, portabara: 3, guardiano: 15, re: 30,
+                 automa: 3, scintilla: 3, mantice: 4, martello: 5, fornace: 5, oliatrice: 3, incudine: 4, polveriera: 3, capomastro: 25, colosso: 45,
+                 gladiatore: 5, reziario: 5, leonessa: 5, araldo: 4, mirmillone: 6, medica: 4, mangiafuoco: 5, scudiera: 5, beniamino: 35, campionessa: 60,
+                 paggio: 5, lanciere: 6, specchiera: 5, vetraia: 5, armatura: 7, coppiera: 4, damigella: 5, mastro: 45, regina: 75,
+                 apprendista: 6, cometa: 6, guardastelle: 7, lustralenti: 6, astrolabio: 9, lunaria: 6, planetario: 8, orologiaio: 55, astronoma: 90,
+                 comparsa: 7, maschera: 9, truccatrice: 8, macchinista: 10, schermidore: 10, rammendatrice: 7, buttafuori: 9, prestigiatore: 8, suggeritore: 75, impresario: 130,
+                 giurato: 34, usciere: 44, testimone: 40, scrivano: 42, boia: 50, garante: 36, gendarme: 42, avvocato: 320, giudice: 600,
+                 girasole: 70, vespa: 60, rovo: 62, pupazzo: 70, ghiacciolo: 64, lupo: 66, nutrice: 56, zucca: 66, civetta: 58, spaventapasseri: 260, orso: 260, giardiniera: 1000,
+                 secchio: 100, corda: 90, rospo: 94, annegato: 100, monetine: 90, anguilla: 98, sanguisuga: 88, lanterna: 86, verricello: 380, riflesso: 380, custode: 1450,
                  vicino: 130, lampionaio: 120, fornaia: 122, oste: 136, sarta: 118, postino: 900, padrona: 1900 },   // gli evocati non ne danno
     essenzaCapi: { guardiano: 40, re: 60, capomastro: 50, colosso: 80, beniamino: 60, campionessa: 100, mastro: 70, regina: 120, orologiaio: 80, astronoma: 140, suggeritore: 100, impresario: 170, avvocato: 120, giudice: 200, spaventapasseri: 70, orso: 70, giardiniera: 240, verricello: 80, riflesso: 80, custode: 280, postino: 180, padrona: 340 },          // alla prima vittoria
     parteRipetuta: 0.2,                              // parte dell'essenza dalla seconda vittoria in poi
@@ -2637,6 +2702,7 @@ const TESTI = {
       bruto:     { nome: 'Brute', breve: 'Brute' },
       spettro:   { nome: 'Wraith', breve: 'Wraith' },
       negromante: { nome: 'Necromancer', breve: 'Necro.' },
+      portabara: { nome: 'Pallbearer', breve: 'Pallb.' },
       guardiano: { nome: 'Crypt Guardian', breve: 'Guard.' },
       re:        { nome: 'Crypt King', breve: 'King' },
       automa: { nome: 'Automaton', breve: 'Autom.' },
@@ -2644,6 +2710,9 @@ const TESTI = {
       mantice: { nome: 'Bellows', breve: 'Bellows' },
       martello: { nome: 'Hammerer', breve: 'Hamm.' },
       fornace: { nome: 'Furnace', breve: 'Furn.' },
+      oliatrice: { nome: 'Oiler', breve: 'Oiler' },
+      incudine: { nome: 'Anvil', breve: 'Anvil' },
+      polveriera: { nome: 'Powder Keg', breve: 'Keg' },
       capomastro: { nome: 'Forgemaster', breve: 'Forgem.' },
       colosso: { nome: 'Iron Colossus', breve: 'Colos.' },
       gladiatore: { nome: 'Gladiator', breve: 'Glad.' },
@@ -2651,6 +2720,9 @@ const TESTI = {
       leonessa: { nome: 'Lioness', breve: 'Lioness' },
       araldo: { nome: 'Herald', breve: 'Herald' },
       mirmillone: { nome: 'Shield Bearer', breve: 'Shield' },
+      medica: { nome: 'Arena Medic', breve: 'Medic' },
+      mangiafuoco: { nome: 'Fire-Eater', breve: 'Fire-E.' },
+      scudiera: { nome: 'Phalanx Guard', breve: 'Phalanx' },
       beniamino: { nome: 'Crowd Favorite', breve: 'Favor.' },
       campionessa: { nome: 'The Champion', breve: 'Champ.' },
       paggio: { nome: 'Glass Page', breve: 'Page' },
@@ -2658,6 +2730,8 @@ const TESTI = {
       specchiera: { nome: 'Mirror Maid', breve: 'Mirror' },
       vetraia: { nome: 'Glassblower', breve: 'Blower' },
       armatura: { nome: 'Empty Armor', breve: 'Armor' },
+      coppiera: { nome: 'Cupbearer', breve: 'Cupb.' },
+      damigella: { nome: 'Lady-in-Waiting', breve: 'Lady-W.' },
       mastro: { nome: 'Master Glazier', breve: 'Glazier' },
       regina: { nome: 'The Glass Queen', breve: 'Queen' },
       apprendista: { nome: 'Apprentice', breve: 'Appr.' },
@@ -2665,6 +2739,8 @@ const TESTI = {
       guardastelle: { nome: 'Stargazer', breve: 'Starg.' },
       lustralenti: { nome: 'Lens Polisher', breve: 'Lens' },
       astrolabio: { nome: 'Astrolabe', breve: 'Astrol.' },
+      lunaria: { nome: 'Moonkeeper', breve: 'Moonk.' },
+      planetario: { nome: 'Orrery', breve: 'Orrery' },
       orologiaio: { nome: 'The Clockmaker', breve: 'Clock.' },
       astronoma: { nome: 'The Astronomer', breve: 'Astron.' },
       comparsa: { nome: 'Extra', breve: 'Extra' },
@@ -2672,6 +2748,9 @@ const TESTI = {
       truccatrice: { nome: 'Makeup Artist', breve: 'Makeup' },
       macchinista: { nome: 'Stagehand', breve: 'Stageh.' },
       schermidore: { nome: 'Stage Fencer', breve: 'Fencer' },
+      rammendatrice: { nome: 'Mender', breve: 'Mender' },
+      buttafuori: { nome: 'Bouncer', breve: 'Bouncer' },
+      prestigiatore: { nome: 'Conjurer', breve: 'Conjur.' },
       suggeritore: { nome: 'The Prompter', breve: 'Prompt.' },
       impresario: { nome: 'The Impresario', breve: 'Impres.' },
       giurato: { nome: 'Juror', breve: 'Juror' },
@@ -2679,14 +2758,19 @@ const TESTI = {
       testimone: { nome: 'Witness', breve: 'Witness' },
       scrivano: { nome: 'Scribe', breve: 'Scribe' },
       boia: { nome: 'Executioner', breve: 'Exec.' },
+      garante: { nome: 'Bondsman', breve: 'Bonds.' },
+      gendarme: { nome: 'Gendarme', breve: 'Gend.' },
       avvocato: { nome: 'The Advocate', breve: 'Advoc.' },
       giudice: { nome: 'The Judge', breve: 'Judge' },
       girasole: { nome: 'Scorching Sunflower', breve: 'Sunfl.' },
       vespa: { nome: 'Amber Wasp', breve: 'Wasp' },
       rovo: { nome: 'Living Bramble', breve: 'Bramble' },
+      nutrice: { nome: 'Nurse Bee', breve: 'Nurse' },
+      zucca: { nome: 'Pumpkin', breve: 'Pumpk.' },
       pupazzo: { nome: 'Snowman', breve: 'Snowm.' },
       ghiacciolo: { nome: 'Icicle', breve: 'Icicle' },
       lupo: { nome: 'Frost Wolf', breve: 'Wolf' },
+      civetta: { nome: 'Snow Owl', breve: 'Owl' },
       spaventapasseri: { nome: 'The Scarecrow', breve: 'Scarec.' },
       orso: { nome: 'The Winter Bear', breve: 'Bear' },
       giardiniera: { nome: 'The Gardener', breve: 'Garden.' },
@@ -2696,6 +2780,8 @@ const TESTI = {
       annegato: { nome: 'Drowned Wish', breve: 'Drowned' },
       monetine: { nome: 'Loose Change', breve: 'Change' },
       anguilla: { nome: 'Blind Eel', breve: 'Eel' },
+      sanguisuga: { nome: 'Leech', breve: 'Leech' },
+      lanterna: { nome: 'Drowned Lantern', breve: 'Lantern' },
       verricello: { nome: 'The Winch', breve: 'Winch' },
       riflesso: { nome: 'The Reflection', breve: 'Reflect.' },
       custode: { nome: 'The Well Keeper', breve: 'Keeper' },
@@ -2711,7 +2797,9 @@ const TESTI = {
       caprone: { nome: 'Mad Goat', breve: 'Goat' },
       gazza: { nome: 'Magpie', breve: 'Magpie' },
     },
-    azioniNemici: { attacco: 'Attack', tiro: 'Shot', carica: 'Charges up', colpoCaricato: 'Crushing blow',
+    azioniNemici: { provoca: 'Taunts', oliata: 'Oils the gears', miccia: 'Lights the fuse', scoppio: 'Blows up', fasciatura: 'Bandages', fiatoFuoco: 'Fire breath', copreTutti: 'Covers everyone', calice: 'Healing cup', stoccata: 'Follow-up',
+                    chiaroDiLuna: 'Moonlight', rammendo: 'Mending', giocoCarte: 'Card trick', cauzione: 'Bails out {chi}', garanzia: 'Surety', pappaReale: 'Royal jelly', piumino: 'Down blanket', suzione: 'Drain', lume: 'Guiding light',
+                    attacco: 'Attack', tiro: 'Shot', carica: 'Charges up', colpoCaricato: 'Crushing blow',
                     mazzata: 'Smash', evoca: 'Summons {chi}', evocaDue: 'Summons {chi} ×2', evocaNegromante: 'Summons {chi}', furto: 'Steals 1 point', cura: 'Heals {chi}',
                     soffio: 'Stokes the others', attizza: 'Stoking blow', vampata: 'Flare', eruzione: 'Eruption', evocaAutoma: 'Summons {chi}',
                     acclama: 'Plays to the crowd', aizza: 'Turns the crowd', rete: 'Net throw', balzo: 'Pounce', bordata: 'Showstopper', sfida: 'Challenge', duello: 'Duel', annuncio: 'Calls for the verdict', verdetto: 'Verdict',
@@ -3525,6 +3613,7 @@ const TESTI = {
       bruto:     { nome: 'Bruto', breve: 'Bruto' },
       spettro:   { nome: 'Spettro', breve: 'Spettro' },
       negromante: { nome: 'Negromante', breve: 'Negr.' },
+      portabara: { nome: 'Portabara', breve: 'Portab.' },
       guardiano: { nome: 'Guardiano della Cripta', breve: 'Guard.' },
       re:        { nome: 'Re della Cripta', breve: 'Re' },
       automa: { nome: 'Automa', breve: 'Automa' },
@@ -3532,6 +3621,9 @@ const TESTI = {
       mantice: { nome: 'Mantice', breve: 'Mantice' },
       martello: { nome: 'Martellatore', breve: 'Mart.' },
       fornace: { nome: 'Fornace', breve: 'Forn.' },
+      oliatrice: { nome: 'Oliatrice', breve: 'Oliat.' },
+      incudine: { nome: 'Incudine', breve: 'Incud.' },
+      polveriera: { nome: 'Polveriera', breve: 'Polver.' },
       capomastro: { nome: 'Capomastro', breve: 'Capom.' },
       colosso: { nome: 'Colosso di ferro', breve: 'Colosso' },
       gladiatore: { nome: 'Gladiatore', breve: 'Glad.' },
@@ -3539,6 +3631,9 @@ const TESTI = {
       leonessa: { nome: 'Leonessa', breve: 'Leon.' },
       araldo: { nome: 'Araldo', breve: 'Araldo' },
       mirmillone: { nome: 'Mirmillone', breve: 'Mirm.' },
+      medica: { nome: 'Medica dell\'arena', breve: 'Medica' },
+      mangiafuoco: { nome: 'Mangiafuoco', breve: 'Mangiaf.' },
+      scudiera: { nome: 'Scudiera', breve: 'Scud.' },
       beniamino: { nome: 'Beniamino', breve: 'Benia.' },
       campionessa: { nome: 'La Campionessa', breve: 'Camp.' },
       paggio: { nome: 'Paggio di vetro', breve: 'Paggio' },
@@ -3546,6 +3641,8 @@ const TESTI = {
       specchiera: { nome: 'Specchiera', breve: 'Specch.' },
       vetraia: { nome: 'Vetraia', breve: 'Vetraia' },
       armatura: { nome: 'Armatura vuota', breve: 'Armat.' },
+      coppiera: { nome: 'Coppiera', breve: 'Coppiera' },
+      damigella: { nome: 'Damigella', breve: 'Damig.' },
       mastro: { nome: 'Mastro Vetraio', breve: 'Mastro' },
       regina: { nome: 'La Regina di vetro', breve: 'Regina' },
       apprendista: { nome: 'Apprendista', breve: 'Appr.' },
@@ -3553,6 +3650,8 @@ const TESTI = {
       guardastelle: { nome: 'Guardastelle', breve: 'Guard.' },
       lustralenti: { nome: 'Lustralenti', breve: 'Lustra.' },
       astrolabio: { nome: 'Astrolabio', breve: 'Astrol.' },
+      lunaria: { nome: 'Lunaria', breve: 'Lunaria' },
+      planetario: { nome: 'Planetario', breve: 'Planet.' },
       orologiaio: { nome: 'L\'Orologiaio', breve: 'Orolog.' },
       astronoma: { nome: 'L\'Astronoma', breve: 'Astron.' },
       comparsa: { nome: 'Comparsa', breve: 'Compar.' },
@@ -3560,6 +3659,9 @@ const TESTI = {
       truccatrice: { nome: 'Truccatrice', breve: 'Trucc.' },
       macchinista: { nome: 'Macchinista', breve: 'Macch.' },
       schermidore: { nome: 'Schermidore', breve: 'Scherm.' },
+      rammendatrice: { nome: 'Rammendatrice', breve: 'Ramm.' },
+      buttafuori: { nome: 'Buttafuori', breve: 'Buttaf.' },
+      prestigiatore: { nome: 'Prestigiatore', breve: 'Prestig.' },
       suggeritore: { nome: 'Il Suggeritore', breve: 'Sugger.' },
       impresario: { nome: 'L\'Impresario', breve: 'Impres.' },
       giurato: { nome: 'Giurato', breve: 'Giurato' },
@@ -3567,14 +3669,19 @@ const TESTI = {
       testimone: { nome: 'Testimone', breve: 'Testim.' },
       scrivano: { nome: 'Scrivano', breve: 'Scriv.' },
       boia: { nome: 'Boia', breve: 'Boia' },
+      garante: { nome: 'Garante', breve: 'Garante' },
+      gendarme: { nome: 'Gendarme', breve: 'Gend.' },
       avvocato: { nome: 'L\'Avvocato', breve: 'Avvoc.' },
       giudice: { nome: 'Il Giudice', breve: 'Giudice' },
       girasole: { nome: 'Girasole Rovente', breve: 'Giras.' },
       vespa: { nome: 'Vespa d\'Ambra', breve: 'Vespa' },
       rovo: { nome: 'Rovo Vivo', breve: 'Rovo' },
+      nutrice: { nome: 'Ape nutrice', breve: 'Nutrice' },
+      zucca: { nome: 'Zucca', breve: 'Zucca' },
       pupazzo: { nome: 'Pupazzo di Neve', breve: 'Pupazzo' },
       ghiacciolo: { nome: 'Ghiacciolo', breve: 'Ghiacc.' },
       lupo: { nome: 'Lupo di Brina', breve: 'Lupo' },
+      civetta: { nome: 'Civetta delle nevi', breve: 'Civetta' },
       spaventapasseri: { nome: 'Lo Spaventapasseri', breve: 'Spavent.' },
       orso: { nome: 'L\'Orso d\'Inverno', breve: 'Orso' },
       giardiniera: { nome: 'La Giardiniera', breve: 'Giardin.' },
@@ -3584,6 +3691,8 @@ const TESTI = {
       annegato: { nome: 'Desiderio Annegato', breve: 'Annegato' },
       monetine: { nome: 'Monetine', breve: 'Monetine' },
       anguilla: { nome: 'Anguilla Cieca', breve: 'Anguilla' },
+      sanguisuga: { nome: 'Sanguisuga', breve: 'Sangui.' },
+      lanterna: { nome: 'Lanterna annegata', breve: 'Lanterna' },
       verricello: { nome: 'Il Verricello', breve: 'Verric.' },
       riflesso: { nome: 'Il Riflesso', breve: 'Riflesso' },
       custode: { nome: 'La Custode del Pozzo', breve: 'Custode' },
@@ -3599,7 +3708,9 @@ const TESTI = {
       caprone: { nome: 'Caprone', breve: 'Capr.' },
       gazza: { nome: 'Gazza ladra', breve: 'Gazza' },
     },
-    azioniNemici: { attacco: 'Attacco', tiro: 'Tiro', carica: 'Si carica', colpoCaricato: 'Colpo devastante',
+    azioniNemici: { provoca: 'Provoca', oliata: 'Oliata', miccia: 'Accende la miccia', scoppio: 'Scoppia', fasciatura: 'Fasciatura', fiatoFuoco: 'Fiato di fuoco', copreTutti: 'Copre tutti', calice: 'Calice', stoccata: 'Stoccata',
+                    chiaroDiLuna: 'Chiaro di luna', rammendo: 'Rammendo', giocoCarte: 'Gioco di carte', cauzione: 'Libera {chi}', garanzia: 'Garanzia', pappaReale: 'Pappa reale', piumino: 'Piumino', suzione: 'Suzione', lume: 'Lume',
+                    attacco: 'Attacco', tiro: 'Tiro', carica: 'Si carica', colpoCaricato: 'Colpo devastante',
                     mazzata: 'Mazzata', evoca: 'Evoca {chi}', evocaDue: 'Evoca {chi} ×2', evocaNegromante: 'Evoca {chi}', furto: 'Ruba 1 punto', cura: 'Cura {chi}',
                     soffio: 'Attizza gli altri', attizza: 'Colpo rovente', vampata: 'Vampata', eruzione: 'Eruzione', evocaAutoma: 'Evoca {chi}',
                     acclama: 'Si fa acclamare', aizza: 'Aizza il pubblico', rete: 'Lancio della rete', balzo: 'Balzo', bordata: 'Gran colpo', sfida: 'Sfida', duello: 'Duello', annuncio: 'Chiede il verdetto', verdetto: 'Verdetto',
@@ -5464,7 +5575,7 @@ function creaRegole(DATI) {
     const { piani, misura } = DATI.gilda.quest, tutti = piani.flatMap(x => x.gruppi).flatMap(({ nemici, vita, danno }) => nemici.map(tipo => [tipo, { vita, danno }]));
     return Object.fromEntries(tutti.map(([tipo, numeri]) => [tipo, misuraOmbra(s, tipo, p, { ...misura, ombre: { [tipo]: numeri } })]));
   }
-  const curaNemico = (s, a, b) => Math.round(a.parte ? unaVita(b) * a.parte * piuLato(s) : a.cura * ((s.misura || s.adatta)?.vita ?? 1));
+  const curaNemico = (s, a, b) => Math.round(a.parte && !(a.cura && D.nemici[b.tipo].capo) ? unaVita(b) * a.parte * (s.bivio ? piuLato(s) : 1) : a.cura * ((s.misura || s.adatta)?.vita ?? 1));
   const cimiteroAperto = p => p.completate[D.cimitero.dopo] > 0;
   const tombe = Object.keys(D.cimitero.ombre);
   const tombaAperta = (p, tipo) => cimiteroAperto(p) && tombe.includes(tipo) && p.vinti[tipo] > 0;
@@ -5502,7 +5613,7 @@ function creaRegole(DATI) {
       id: 'n' + (++s.contatore), tipo, lato: 'nemici', evocato,
       lettera: ripetuto ? String.fromCharCode(65 + numeroUguali % 26) : null,   // distingue i nemici uguali
       pv, pvMax: pv, attacco: d.attacco * p.danno * danno * conDebiti(s, pagati(s)), velocita: d.velocita,
-      marchiato: 0, sbilanciato: 0, fuoco: 0, braci: 0, calore: 0, inCarica: false, faseDue: false, turni: 0, mira: null, maledetto: 0, tenacia: 0, lastre: d.lastre || 0, scudo: 0, barra: 1, posa: 0, ferita: 0, sangue: [], esposto: 0, sfida: 0,   // sangue: quanto danno puro prende a ognuno dei prossimi turni, da Blood Curse. sfida: turni in cui attacca ancora solo la sua mira
+      marchiato: 0, sbilanciato: 0, fuoco: 0, braci: 0, calore: 0, inCarica: false, faseDue: false, turni: 0, mira: null, maledetto: 0, tenacia: 0, lastre: d.lastre || 0, scudo: 0, barra: 1, posa: 0, ferita: 0, sangue: [], esposto: 0, sfida: 0, provoca: 0, dono: 0,   // provoca: fino al suo prossimo turno i colpi a bersaglio singolo vanno a lui. dono: il suo scudo gliel'ha dato un compagno. sangue: quanto danno puro prende a ognuno dei prossimi turni, da Blood Curse. sfida: turni in cui attacca ancora solo la sua mira
     };
     if (p.faseDue && d.fase2) Object.assign(n, { faseDue: true, velocita: d.fase2.velocita });
     if (vita !== 1) Object.assign(n, { scala: vita, cupola });
@@ -5614,6 +5725,8 @@ function creaRegole(DATI) {
     }
 
     ev.push({ tipo: 'turno', id: u.id });
+    if (u.provoca) cambia(ev, u, { provoca: 0 });
+    u.seguito = false;                        // chi segue i compagni può farlo di nuovo
     if (u.rogo) {
       const { rogo, rogoTurni } = u;
       cambia(ev, u, { rogoTurni: rogoTurni - 1, rogo: rogoTurni > 1 ? rogo : 0 });
@@ -5730,11 +5843,11 @@ function creaRegole(DATI) {
   // Le carte partono in ordine ("prima") e si scambiano di posto a due a due: chi le segue con gli occhi sa dove sono finite
   const vitaNascosta = (s, id) => !!s.carte?.nascosti?.includes(id);   // chi ha salvato quando la vita spariva a tutti la rivede
   const coperte = s => !!s.carte?.mazzo && s.fase === 'azione' && !s.carte.mazzo.scelta;
-  function copreCarte(s, ev, n) {
-    const k = D.nemici[n.tipo].carte;
-    if (!k || n.barra !== k.da) return;
+  // Lo fa un boss arrivato alla barra "da", o chiunque con una mossa "mescola": in quel caso finiscono anche se cade chi le ha coperte
+  function copreCarte(s, ev, n, k = D.nemici[n.tipo].carte) {
+    if (!k || (k.da && n.barra !== k.da)) return;
     const nascosti = mescola(s, vivi(s.eroi).map(e => e.id)).slice(0, k.nascosti);
-    s.carte = { turni: k.turni, scambi: k.scambi, nascosti, mazzo: null };
+    s.carte = { turni: k.turni, scambi: k.scambi, nascosti, mazzo: null, ...(!k.da && { di: n.id }) };
     ev.push({ tipo: 'carte', id: n.id, turni: k.turni, nascosti });
   }
   function mescolaCarte(s, ev, e) {
@@ -5761,6 +5874,9 @@ function creaRegole(DATI) {
     if (!s.carte?.mazzo) return;
     s.carte.mazzo = null;
     if (--s.carte.turni > 0) return;
+    togliCarte(s, ev);
+  }
+  function togliCarte(s, ev) {
     delete s.carte;
     ev.push({ tipo: 'carteFinite' });
   }
@@ -6096,6 +6212,7 @@ function creaRegole(DATI) {
   // Quanto fa male la luce che torna indietro, a ognuno del party
   const riverbero = (s, parte) => vivi(s.eroi).map(e => ({ id: e.id, danno: Math.min(Math.round(e.pvMax * parte * (ha(s, 'occhialiScuri') ? valore(s, 'occhialiScuri').molt : 1)), e.pv + e.scudo - 1) })).filter(x => x.danno > 0);
   function scudoCeduto(s, ev, n) {
+    if (n.dono) return cambia(ev, n, { dono: 0 }, 'scudoRotto', { dono: true });   // quello regalato da un compagno assorbe e basta: finito lui non resta niente
     cambia(ev, n, { esposto: 1 }, 'scudoRotto');
     if (segue(n, 'luce')) n.crolla = true;
     if (ha(s, 'eclissi')) cambiaPunti(s, ev, valore(s, 'eclissi').punti);
@@ -6115,7 +6232,7 @@ function creaRegole(DATI) {
   // Finita una barra di vita, comincia la prossima, piena: il danno in più si perde. Quello che aveva addosso sparisce
   function barraDopo(s, ev, n, tipo) {
     const f = D.nemici[n.tipo].fase2;
-    cambia(ev, n, { pv: n.pvMax, barra: n.barra + 1, turni: 0, inCarica: false, marchiato: 0, sbilanciato: 0, fuoco: 0, braci: braciDopoBarra(s, n), esposto: 0, posa: 0, ...(n.risposto && { risposto: false, sporco: false }), ...(n.crolla && { crolla: false }), ferita: 0, sangue: [], maledetto: 0, ...(n.rinato && { rinato: false }), ...(n.chiamati && { chiamati: false }), ...(s.gilda && senzaTracce), ...(f && !f.soglia && { faseDue: true, velocita: f.velocita }) }, tipo);
+    cambia(ev, n, { pv: n.pvMax, barra: n.barra + 1, turni: 0, inCarica: false, marchiato: 0, sbilanciato: 0, fuoco: 0, braci: braciDopoBarra(s, n), esposto: 0, posa: 0, ...(n.risposto && { risposto: false, sporco: false }), ...(n.crolla && { crolla: false }), ferita: 0, sangue: [], maledetto: 0, ...(n.provoca && { provoca: 0 }), ...(n.dono && { dono: 0, scudo: 0 }), ...(n.rinato && { rinato: false }), ...(n.chiamati && { chiamati: false }), ...(s.gilda && senzaTracce), ...(f && !f.soglia && { faseDue: true, velocita: f.velocita }) }, tipo);
     if (scudoMassimo(s, n)) cambia(ev, n, { scudo: scudoMassimo(s, n) }, 'scudoRialzato');
     copreCarte(s, ev, n);
     if (n.lati) {                             // le mosse di questo round restano, dal prossimo cambia giro
@@ -6313,6 +6430,7 @@ function creaRegole(DATI) {
     ev.push({ tipo: 'morte', id: b.id });
     if (b.evocato && !evocatiVivi(s)) for (const n of vivi(s.nemici)) if (segue(n, 'corte')) premia(s, ev, n);
     if (b.chi) { torna(s, ev, unita(s, b.chi)); strappa(s, ev, b); }
+    if (s.carte?.di === b.id) togliCarte(s, ev);
     if (!vivi(s.nemici).some(n => D.nemici[n.tipo].capo && (!s.stampede || faTipo(n.tipo, 'prende')))) libera(s, ev);   // nella Stampede l'altro boss può essere uno che non prende nessuno
     premioNemico(s, b);
     segnaBattuto(s, b);
@@ -6328,6 +6446,11 @@ function creaRegole(DATI) {
     if (brucia(b) && ha(s, 'esplosione')) {
       ev.push({ tipo: 'esplosione', id: b.id });
       for (const n of vivi(s.nemici)) infliggi(s, n, valore(s, 'esplosione').danno, ev, { esplosione: true });
+    }
+    const { scoppia } = D.nemici[b.tipo];     // cade prima di esplodere da solo: la botta la prendono i suoi
+    if (scoppia) {
+      ev.push({ tipo: 'esplosione', id: b.id });
+      for (const n of vivi(s.nemici)) infliggi(s, n, unaVita(n) * scoppia, ev, { esplosione: true, vero: true });
     }
     if (b.calore && ha(s, 'scorie')) {
       ev.push({ tipo: 'esplosione', id: b.id });
@@ -6551,6 +6674,7 @@ function creaRegole(DATI) {
     const sicuro = mossaCerta(s, idSkill), pieno = dannoIntero(s, idSkill, b), certi = dannoFisso(s, idSkill, b), critico = (pieno - certi) * moltMossa(s, idSkill, b) + certi;
     if (pieno <= 0) return 'immune';
     if (passaSotto(s, idSkill, b) >= b.pv) return 'cade';
+    if (b.scudo > 0 && b.dono && !k.conto) return pieno >= b.scudo + b.pv ? 'cade' : pieno >= b.scudo ? 'rompe' : null;
     if (b.scudo > 0 && !k.conto) return pieno >= b.scudo || (critico >= b.scudo && sicuro) ? 'rompe' : critico >= b.scudo ? 'critico' : 'regge';
     if (!rinasceAncora(b)) return null;
     return pieno >= b.pv ? 'cade' : b.pv - pieno < b.pvMax * sogliaRinascita(b) ? 'rinasce' : null;
@@ -6726,7 +6850,7 @@ function creaRegole(DATI) {
   function primoCritico(s, ev, eroe, b) {
     const [id, stato] = { lui: ['criticoSbilancia', 'sbilanciato'], lei: ['criticoMarchia', 'marchiato'] }[eroe.id] || [], aperto = b.aperto || [];
     if (!id || !haNodo(s, id) || b.pv <= 0 || aperto.includes(eroe.id)) return;
-    cambia(ev, b, { aperto: [...aperto, eroe.id], [stato]: Math.max(b[stato], D.nodi[id][stato]) });
+    cambia(ev, b, { aperto: [...aperto, eroe.id], [stato]: Math.max(b[stato], D.nodi[id][stato]), ...(stato === 'sbilanciato' && b.provoca && { provoca: 0 }) });
   }
   const indole = n => D.nemici[n.tipo]?.indole || 'neutro';
   // Blood Curse: quello che un colpo lascia addosso, diviso nei prossimi turni del nemico. Ogni colpo è una maledizione a sé, che dura sempre tutti i suoi turni
@@ -6900,6 +7024,7 @@ function creaRegole(DATI) {
     if (x.ulti) return eUlti;
     if (x.alleati) return ['alleato', 'party', 'coppia', 'se'].includes(k.bersaglio);
     if (x.turni) return (!k.guadagno && ritardoDi(s, idSkill) > 0) || !!conNodi(s, idSkill).stordisce || !!k.subito || (!!k.benedice && haNodo(s, 'primaTu'));
+    if (!eUlti && b?.provoca) return false;   // non c'è altra scelta che colpire lui
     const nemici = vivi(s.nemici), presi = k.bersaglio === 'tutti' || (!eUlti && colpisceTutti(s, idSkill)) ? nemici : [b];
     return nemici.length > 1 && attacca(k) && presi.some(n => n && s.leggi.ultimi.includes(n.id));
   }
@@ -7003,6 +7128,9 @@ function creaRegole(DATI) {
     return null;
   }
 
+  // Chi provoca tra i nemici, se c'è: le mosse a bersaglio singolo possono colpire solo lui, le ulti no. Sbilanciarlo lo fa smettere
+  const chiProvoca = s => vivi(s.nemici).find(n => n.provoca);
+  const sbilancia = (ev, b, sbilanciato) => cambia(ev, b, { sbilanciato, ...(b.provoca && { provoca: 0 }) });
   const colpisceTutti = (s, idSkill) =>
     ['tutti', 'party'].includes(D.skill[idSkill].bersaglio) || (!!D.skill[idSkill].guadagno && s.basePotenziata) || (D.skill[idSkill].bersaglio === 'nemico' && radunati(s));
   const radunati = s => s.nemici.some(n => n.pv > 0 && n.radunato);   // Raduno di Juan, o Fossa comune della Prefica
@@ -7039,7 +7167,8 @@ function creaRegole(DATI) {
     if (k.copre) return vivi(s.eroi).filter(e => !e.protetto);
     if (k.bersaglio === 'alleato')
       return vivi(s.eroi).filter(e => (!k.altrui || e.id !== s.attore) && (!k.benedice || (!e.nonMorto && (e.benedetto < usiBenedizione(s) || haNodo(s, 'primaTu')))));
-    return vivi(s.nemici).filter(n => !k.soloMarchiati || n.marchiato);
+    const davanti = D.skill[idSkill] && k.bersaglio !== 'tutti' && !colpisceTutti(s, idSkill) && chiProvoca(s);
+    return davanti ? [davanti] : vivi(s.nemici).filter(n => !k.soloMarchiati || n.marchiato);
   }
 
   function copri(s, ev, b) {                  // protegge uno alla volta
@@ -7191,7 +7320,7 @@ function creaRegole(DATI) {
         continue;
       }
       if (sfruttaSbilanciato) cambia(ev, b, { sbilanciato: b.sbilanciato - 1 });
-      if (k.sbilancia) cambia(ev, b, { sbilanciato: usiSbilanciato(s) });
+      if (k.sbilancia) sbilancia(ev, b, usiSbilanciato(s));
       if (k.consumaMarchio && b.marchiato) cambia(ev, b, { marchiato: b.marchiato - 1 });
       if (k.marchia) cambia(ev, b, { marchiato: usiMarchio(s) });
       if (eraIntero && idSkill === 'marchio') cambiaEnergia(s, ev, nodo(s, 'marchioPieno', 'energia', 0));
@@ -7213,7 +7342,7 @@ function creaRegole(DATI) {
       if (b) {
         ev.push({ tipo: 'risposta', id: c.id, risposta: 'insieme', bersagli: [b.id] });
         colpoEroe(s, c, b, dannoInsiemeA(s), ev);
-        if (b.pv > 0 && haNodo(s, 'unoDueSbilancia')) cambia(ev, b, { sbilanciato: Math.max(b.sbilanciato, D.nodi.unoDueSbilancia.sbilanciato) });
+        if (b.pv > 0 && haNodo(s, 'unoDueSbilancia')) sbilancia(ev, b, Math.max(b.sbilanciato, D.nodi.unoDueSbilancia.sbilanciato));
       }
     }
     rimbalza(s, ev, tornano, vetri);
@@ -7366,7 +7495,7 @@ function creaRegole(DATI) {
           if (k.corrode && b.pv > 0 && b.barra === barra) cambia(ev, b, { corroso: Math.max(b.corroso, k.corrode) });
           if (k.spore) infesta(s, ev, k, b, barra);
           if (k.braci) accendi(s, ev, b, k.braci);
-          if (b.pv > 0 && k.sbilancia) cambia(ev, b, { sbilanciato: usiSbilanciato(s) });
+          if (b.pv > 0 && k.sbilancia) sbilancia(ev, b, usiSbilanciato(s));
         }
         reagiscono(s, ev, uno, reazioni);
       }
@@ -7470,16 +7599,29 @@ function creaRegole(DATI) {
   }
   // Rimettere il vetro o rialzare lo scudo
   const daSaldare = (s, n, a) => (a.tutti ? vivi(s.nemici) : [n]).filter(x => (a.cupola ? !x.scudo && scudoMassimo(s, x) : x.lastre < lastreMassime(x)));
+  // Chi riceve cure o scudi da un compagno. Uno scudo si dà solo a chi non ne ha, e mai a chi ha già il suo, che torna intero da solo
+  const daCurare = (s, a) => (a.tutti ? vivi(s.nemici).filter(n => n.pv < n.pvMax) : [piuFerito(s)].filter(Boolean));
+  function daScudare(s, a) {
+    const senza = vivi(s.nemici).filter(n => !n.scudo && !scudoMassimo(s, n)).sort((x, y) => x.pv / x.pvMax - y.pv / y.pvMax);
+    return a.tutti ? senza : senza.slice(0, 1);
+  }
+  const quantoDona = (a, n) => Math.round(unaVita(n) * a.parte);
+  // Chi si può riportare in campo: l'ultimo caduto di quelli che c'erano dall'inizio, mai un capo né chi sa farlo anche lui
+  const daRialzare = s => s.nemici.findLast(n => n.pv <= 0 && !n.evocato && !n.chi && !D.nemici[n.tipo].capo && !faTipo(n.tipo, 'rianima'));
+  function inutile(s, n, a) {
+    return (a.tipo === 'posa' && n.posa) || (a.tipo === 'riscrive' && !s.leggi) || (a.tipo === 'evoca' && (aiutanti(s) >= a.massimo || (a.unaVolta && n.chiamati))) || (a.tipo === 'prende' && !daPrendere(s, n, a).length) || (a.tipo === 'cura' && !piuFerito(s)) || (a.tipo === 'provoca' && !vivi(s.nemici).some(x => x.id !== n.id && !x.provoca)) || (a.tipo === 'scuda' && !daScudare(s, a).length) || (a.tipo === 'rianima' && (n.rianimato || !daRialzare(s))) || (a.tipo === 'mescola' && !!s.carte) || (a.tipo === 'acclama' && (!conPubblico(s) || s.favore <= -F.massimo)) ||
+      (a.tipo === 'salda' && !daSaldare(s, n, a).length) || (a.tipo === 'scalda' && !vivi(s.nemici).some(x => x.id !== n.id && !rovente(x)));
+  }
+  // Al posto di una mossa che adesso non serve si usa la sua riserva, che a sua volta può averne una
+  const serve = (s, n, id) => (D.azioniNemici[id].riserva && inutile(s, n, D.azioniNemici[id]) ? serve(s, n, D.azioniNemici[id].riserva) : id);
   function azioneDi(s, n, turno = n.turni) {
     if (n.lati && s.bivio) {                  // il lato scelto dalla squadra. Lasciato crescere fino in fondo, chi "tracima" colpisce tutti
       const { tracima } = D.nemici[n.tipo], id = n.lati[s.bivio.lato ?? 0], a = D.azioniNemici[id], scelta = a.tipo === 'cura' && !piuFerito(s) ? a.riserva : id, x = { id: scelta, ...D.azioniNemici[scelta] };
       return tracima && s.bivio.forza >= (regolaDel(n).pretende || massimoPeso()) && x.tipo === 'colpo' && !x.tutti ? { ...x, tutti: true, molt: x.molt * tracima, tracima: true } : x;
     }
     const d = D.nemici[n.tipo], schema = d.atti ? d.atti[n.barra - 1] : n.faseDue ? d.fase2.schema : d.schema;
-    const id = schema[turno % schema.length], a = D.azioniNemici[id];
-    const inutile = (a.tipo === 'posa' && n.posa) || (a.tipo === 'riscrive' && !s.leggi) || (a.tipo === 'evoca' && (aiutanti(s) >= a.massimo || (a.unaVolta && n.chiamati))) || (a.tipo === 'prende' && !daPrendere(s, n, a).length) || (a.tipo === 'cura' && !piuFerito(s)) || (a.tipo === 'acclama' && (!conPubblico(s) || s.favore <= -F.massimo)) ||
-      (a.tipo === 'salda' && !daSaldare(s, n, a).length) || (a.tipo === 'scalda' && !vivi(s.nemici).some(x => x.id !== n.id && !rovente(x)));
-    const scelta = inutile ? a.riserva : id;
+    const id = schema[turno % schema.length];
+    const scelta = serve(s, n, id);
     return { id: scelta, ...D.azioniNemici[scelta] };
   }
   const saldata = (s, n, a) => ({ ...(a.cupola ? { scudo: scudoMassimo(s, n) } : { lastre: Math.min(lastreMassime(n), n.lastre + a.lastre) }), esposto: 0 });
@@ -7794,7 +7936,19 @@ function creaRegole(DATI) {
         esiti[n.id] = { tipo: 'prende', azione: a.id, danno: 0, bersaglio: presi[0].id, presi: presi.map(e => e.id) };
         for (const e of presi) Object.assign(e, { preso: 1, pv: 0 });
         for (const e of presi) arriva(n, 'preso', { chi: e.id, da: n.id });
-      } else if (a.tipo === 'cura') esiti[n.id] = { tipo: 'cura', azione: a.id, bersaglio: piuFerito(s).id, cura: curaNemico(s, a, piuFerito(s)), danno: 0 };
+      } else if (a.tipo === 'cura') {
+        const [ferito] = daCurare(finto, a);
+        esiti[n.id] = { tipo: 'cura', azione: a.id, bersaglio: ferito.id, cura: curaNemico(s, a, ferito), tutti: !!a.tutti, danno: 0 };
+      } else if (a.tipo === 'provoca') esiti[n.id] = { tipo: 'provoca', azione: a.id, danno: 0 };
+      else if (a.tipo === 'scuda') {
+        const chi = daScudare(finto, a);
+        esiti[n.id] = { tipo: 'scuda', azione: a.id, bersaglio: chi[0].id, scudo: quantoDona(a, chi[0]), tutti: !!a.tutti, danno: 0 };
+        for (const x of chi) Object.assign(x, { scudo: quantoDona(a, x), dono: 1 });
+      } else if (a.tipo === 'rianima') {
+        const { id: bersaglio, tipo: chi } = daRialzare(finto);
+        esiti[n.id] = { tipo: 'rianima', azione: a.id, bersaglio, chi, danno: 0 };
+        if (!bruciato) arriva(n, chi);
+      } else if (a.tipo === 'mescola') esiti[n.id] = { tipo: 'mescola', azione: a.id, turni: a.turni, danno: 0 };
       else if (a.tipo === 'carica') {
         const dopo = azioneDi(finto, n, n.turni + 1), quando = s.tempo + n.attesa + intervallo(n);
         const provoca = provocatore(finto), ancora = provoca && (provoca.provoca ? n.attesa + intervallo(n) < provoca.attesa - EPS : provoca.unione.turni > 1);   // il colpo arriva prima che smetta di provocare
@@ -7826,6 +7980,14 @@ function creaRegole(DATI) {
           return colpo;
         };
         const dallaParata = x => !!(x.parato || x.piu), arrivati = new Map([...daPrendere].sort((x, y) => dallaParata(y) - dallaParata(x)).map(x => [x, arrivato(x)])), colpi = daPrendere.map(x => arrivati.get(x));   // la parata fallita arriva prima del resto
+        // Chi segue i compagni colpisce subito dopo la stessa persona: il suo danno si legge insieme a quello del primo colpo
+        const dietro = !bruciato && !a.tutti && chiSegue(finto, n), addosso = dietro && (difeso || colpiti[0]), suo = addosso && addosso.pv > 0 && colpi.find(c => c.id === addosso.id);
+        if (suo) {
+          const { assorbito, perso, pv: resta } = colpito(s, addosso, impatto(s, addosso, Math.round(dannoNemico(finto, dietro, azioneSegue(dietro), addosso, false, s.tempo + n.attesa))).danno), pv = tiene(resta);
+          Object.assign(suo, { danno: suo.danno + perso, assorbito: suo.assorbito + assorbito, cade: pv <= 0 && !salvo() });
+          Object.assign(addosso, { pv, scudo: addosso.scudo - assorbito, granito: Math.max(0, addosso.granito - 1) });
+          dietro.seguito = true;
+        }
         if (difeso && !bruciato) difeso.protetto = 0;
         if (!bruciato && !a.tutti && mira.attira && !mira.provoca) mira.attira--;
         if (protegge && !bruciato) lui.guardia--;
@@ -7833,12 +7995,12 @@ function creaRegole(DATI) {
         if (spalla && spalla.pv > 0) Object.assign(spalla, { ...dopoRisposta(spalla), agguato: Math.max(0, spalla.agguato - 1) });
         const riflesso = colpi.reduce((t, c) => t + c.riflesso, 0), torna = colpito(s, { ...n, esposto: Math.max(0, n.esposto - 1) }, riflesso, false, ha(s, 'meridiana'));   // al suo turno smette di essere esposto
         const caduti = colpi.filter(c => c.cade).length;
-        muore ||= !!riflesso && torna.pv <= 0 && !altraBarra(s, n);
+        muore ||= (!!riflesso && torna.pv <= 0 && !altraBarra(s, n)) || !!a.muore;
         if (riflesso && !bruciato) lega(finto, [], vero, n.pv - torna.pv);
         if (conPubblico(s)) finto.favore = limitaFavore(finto.favore + caduti * F.caduta + (muore && !n.evocato ? F.uccisione : 0));
         esiti[n.id] = riassumi(colpi, { tipo: 'colpo', azione: a.id, tutti: !!a.tutti, alPostoDi: protegge ? mira.id : null, riflesso: riflesso && torna.perso,
                                         ritarda: !!a.ritarda, perfora: !!a.perfora, ...debuffDi(a), pubblico: !!a.pubblico, trucca: a.trucca || 0, perStrato: !!a.perStrato, accusa: a.accusa || 0, perReato: !!(a.perReato || a.parteReato),
-                                        scaldaSe: a.scaldaSe || 0, sfoga: !!a.sfoga, rotte: !!a.rotte, para: difeso?.id ?? null, ...(s.conti && aMano(s, a) && !difeso && { mano: true }), ...(a.tracima && { tracima: true }) });
+                                        scaldaSe: a.scaldaSe || 0, sfoga: !!a.sfoga, rotte: !!a.rotte, ...(suo && { segue: dietro.id }), ...(a.succhia && { succhia: true }), ...(a.muore && { scoppia: true }), para: difeso?.id ?? null, ...(s.conti && aMano(s, a) && !difeso && { mano: true }), ...(a.tracima && { tracima: true }) });
         if (difeso && !a.tutti) Object.assign(esiti[n.id], { bersaglio: difeso.id, danno: pieno, assorbito: 0 });   // il colpo intero, com'è prima della parata
       }
       if (muore) { cadeNemico(vero); continue; }
@@ -7888,6 +8050,19 @@ function creaRegole(DATI) {
     if (b.pv <= 0 || !(a.trucca || a.perStrato)) return;
     const cerone = a.trucca ? truccato(s, b, a.trucca) : 0;
     if (cerone !== b.cerone) cambia(ev, b, { cerone });
+  }
+  // Chi segue i compagni: appena un altro colpisce uno solo, colpisce anche lui la stessa persona. Una volta tra un suo turno e l'altro, e non se il colpo è stato parato
+  const chiSegue = (s, n) => (D.nemici[n.tipo].segue ? null : vivi(s.nemici).find(x => x.id !== n.id && D.nemici[x.tipo].segue && !x.seguito));
+  const azioneSegue = x => ({ id: D.nemici[x.tipo].segue, ...D.azioniNemici[D.nemici[x.tipo].segue] });
+  function segueCompagno(s, ev, n, b) {
+    const x = chiSegue(s, n);
+    if (!x || b.pv <= 0) return;
+    const a = azioneSegue(x), { danno } = impatto(s, b, Math.round(dannoNemico(s, x, a, b, false, s.tempo)));
+    x.seguito = true;
+    ev.push({ tipo: 'azioneNemico', id: x.id, azione: a.id, bersagli: [b.id], segue: n.id });
+    if (b.granito) cambia(ev, b, { granito: b.granito - 1 });
+    infliggi(s, b, danno, ev);
+    cambiaEnergiaPropria(s, ev, b, G.energiaPropria.colpo);
   }
   function faiAzione(s, n, a, ev, esito) {
     if (a.tipo === 'scalda') {
@@ -7946,10 +8121,32 @@ function creaRegole(DATI) {
     }
 
     if (a.tipo === 'cura') {
-      const ferito = piuFerito(s);
-      ev.push({ tipo: 'azioneNemico', id: n.id, azione: a.id, curato: ferito.id, bersagli: [] });
-      cura(ev, ferito, curaNemico(s, a, ferito));
+      const feriti = daCurare(s, a);
+      ev.push({ tipo: 'azioneNemico', id: n.id, azione: a.id, curato: feriti[0].id, ...(a.tutti && { curati: feriti.map(x => x.id) }), bersagli: [] });
+      for (const x of feriti) cura(ev, x, curaNemico(s, a, x));
       return;
+    }
+    if (a.tipo === 'provoca') {
+      ev.push({ tipo: 'azioneNemico', id: n.id, azione: a.id, bersagli: [] });
+      return cambia(ev, n, { provoca: 1 });
+    }
+    if (a.tipo === 'scuda') {
+      const chi = daScudare(s, a);
+      ev.push({ tipo: 'azioneNemico', id: n.id, azione: a.id, scudati: chi.map(x => x.id), bersagli: [] });
+      for (const x of chi) cambia(ev, x, { scudo: quantoDona(a, x), dono: 1 }, 'scudoRialzato', { dono: true });
+      return;
+    }
+    if (a.tipo === 'rianima') {               // torna in campo un altro come lui, con meno vita: non dà premi, perché quelli sono già stati presi
+      const caduto = daRialzare(s);
+      ev.push({ tipo: 'azioneNemico', id: n.id, azione: a.id, chi: caduto.tipo, bersagli: [] });
+      cambia(ev, n, { rianimato: true });
+      const nuovo = creaNemico(s, caduto.tipo, true, { vita: a.vita });
+      ev.push({ tipo: 'evocato', id: nuovo.id, rialza: caduto.id, unita: { ...nuovo } });
+      return;
+    }
+    if (a.tipo === 'mescola') {
+      ev.push({ tipo: 'azioneNemico', id: n.id, azione: a.id, bersagli: [] });
+      return copreCarte(s, ev, n, a);
     }
 
     const mira = miraAttuale(s, n, provocatore(s), a), attirato = !a.tutti && !!(mira.provoca || mira.attira);
@@ -7990,6 +8187,12 @@ function creaRegole(DATI) {
       siArrabbia(s, ev, difeso);
     }
     if (a.rubaPunti && passa && fermato) cambiaPunti(s, ev, -a.rubaPunti);
+    if (a.succhia && passa && fermato && colpiti.length && piuFerito(s)) {
+      const ferito = piuFerito(s);
+      ev.push({ tipo: 'succhia', id: n.id, curato: ferito.id });
+      cura(ev, ferito, Math.round(unaVita(ferito) * a.succhia));
+    }
+    if (!a.tutti && passa && fermato) segueCompagno(s, ev, n, difeso || colpiti[0]);
     if (attirato && ha(s, 'calamita')) cambiaEnergia(s, ev, valore(s, 'calamita').energia);
 
     if (riflesso) {
@@ -8018,6 +8221,12 @@ function creaRegole(DATI) {
       attaccaFuoriTurno(s, ev, spalla, n, D.passive.fuoriTurno.molt, 'fuoriTurno');
     }
     if (n.pv > 0 && sbagli !== (n.errori || 0) && regolaDel(n).pena && !segue(n, 'pubblico')) cambia(ev, n, { errori: sbagli });
+    if (a.muore && n.pv > 0) {                // è esploso addosso alla squadra: i suoi non si fanno niente
+      cambia(ev, n, { pv: 0 }, 'morte');
+      premioNemico(s, n);
+      segnaBattuto(s, n);
+      return;
+    }
     if (n.sfida) cambia(ev, n, { sfida: unita(s, n.mira).pv > 0 ? n.sfida - 1 : 0 });
     if (!n.sfida) scegliMira(s, n);
   }
@@ -8060,7 +8269,7 @@ function creaRegole(DATI) {
   function sceltaGilda(s) {
     const eroe = unita(s, s.attore), nemici = vivi(s.nemici), eroi = vivi(s.eroi), rischia = inPericolo(previsioni(s));
     // Uno scudo che regge torna intero, e con una mossa forte rimanda la luce: lì il colpo è quasi sprecato
-    const vale = (n, danno, k) => (danno <= 0 ? 0 : n.scudo > danno ? (forte(k) && D.nemici[n.tipo].riverbero ? -1 : 0.05) : (Math.min(danno, n.pv + n.scudo) / eroe.attacco) * (danno >= n.pv + n.scudo ? 1.3 : 1) + (n.scudo ? 0.8 : 0));
+    const vale = (n, danno, k) => (danno <= 0 ? 0 : n.scudo > danno && !n.dono ? (forte(k) && D.nemici[n.tipo].riverbero ? -1 : 0.05) : (Math.min(danno, n.pv + n.scudo) / eroe.attacco) * (danno >= n.pv + n.scudo ? 1.3 : 1) + (n.scudo ? 0.8 : 0));
     const arrivano = Object.entries(previsioni(s)).filter(([id, i]) => i.tipo === 'colpo' && !i.tutti && unita(s, id).attesa < intervallo(eroe) + 20).map(([, i]) => i);
     function voto(id, bersagli) {
       const k = conNodi(s, id);
@@ -8121,11 +8330,11 @@ function creaRegole(DATI) {
     const eroe = mossa(id).combinata ? null : autoriDi(s, id)[0];
     return dannoIntero(s, id, n) * (mossaCerta(s, id) || (s.conti ? saraCritico(s, eroe, n) : probCritico(s, eroe, n) >= 0.5) ? moltMossa(s, id, n) : 1);
   }
-  const delicato = n => n.scudo > 0 || rinasceAncora(n);
-  const abbatte = (s, id, n) => (delicato(n) ? dannoAtteso(s, id, n) >= n.pv + n.scudo || passaSotto(s, id, n) >= n.pv : dannoPrevisto(s, id, n) >= n.pv);
+  const delicato = n => (n.scudo > 0 && !n.dono) || rinasceAncora(n);   // uno scudo regalato non torna intero: colpirlo non è mai sprecato
+  const abbatte = (s, id, n) => (delicato(n) || n.scudo > 0 ? dannoAtteso(s, id, n) >= n.pv + n.scudo || passaSotto(s, id, n) >= n.pv : dannoPrevisto(s, id, n) >= n.pv);
   const aVuoto = (s, id, n) => !!n.immune && !!mossa(id).molt && dannoPrevisto(s, id, n) <= 0;   // è immune a quel colpo
   const sprecata = (s, id, n) => aVuoto(s, id, n) || delicato(n) && !abbatte(s, id, n) &&
-    (n.scudo > 0 ? dannoAtteso(s, id, n) < n.scudo : n.pv - dannoAtteso(s, id, n) < n.pvMax * sogliaRinascita(n));
+    (n.scudo > 0 && !n.dono ? dannoAtteso(s, id, n) < n.scudo : n.pv - dannoAtteso(s, id, n) < n.pvMax * sogliaRinascita(n));
   // Una ulti contro chi rinasce si tiene per finirlo, a meno che sia ancora quasi intero
   const inGuardia = (s, id, n) => !!n.posa && segue(n, 'posa') && !!mossa(id).molt && !abbatte(s, id, n);   // in posa: lì si va di attacco base
   const daTenere = (s, id, n) => inGuardia(s, id, n) || sprecata(s, id, n) || (rinasceAncora(n) && !abbatte(s, id, n) && n.pv <= unaVita(n) * 0.7);
@@ -8137,11 +8346,11 @@ function creaRegole(DATI) {
     const puo = id => !blocco(s, id);
     const conviene = puo('benedizione') && !(haNodo(s, 'primaTu') && ladro(s));   // chi ruba i turni si prenderebbe il suo
     const base = D.personaggi[eroe.id].skill[0];
-    const fatica = n => (aVuoto(s, base, n) ? 1e12 : 0) + (sprecata(s, base, n) ? (n.marchiato ? 1e8 : 1e9) : 0) + n.pv / riduzione(s, n);
+    const fatica = n => (aVuoto(s, base, n) ? 1e12 : 0) + (sprecata(s, base, n) ? (n.marchiato ? 1e8 : 1e9) : 0) + (n.pv / riduzione(s, n)) * (D.nemici[n.tipo].ruolo === 'healer' ? 0.6 : 1);   // chi cura gli altri si toglie di mezzo prima
     const piuDebole = [...nemici].sort((a, b) => fatica(a) - fatica(b))[0];
     const piuForte = [...nemici].sort((a, b) =>
       b.pv * riduzione(s, b) - a.pv * riduzione(s, a))[0];
-    const usa = (skill, b) => ({ skill, bersaglio: b ? b.id : null });
+    const usa = (skill, b) => { const v = b?.lato === 'nemici' && bersagliValidi(s, skill), x = v && v.length && !v.includes(b) ? v[0] : b; return { skill, bersaglio: x ? x.id : null }; };   // se uno provoca si può colpire solo lui
     const taglia = (id, ...b) => rimbalzo(s, id, b).length > 0 || b.some(n => inGuardia(s, id, n)) || (!mossa(id).leggera && b.every(n => sprecata(s, id, n)));   // il vetro rimanderebbe le schegge, lo scudo reggerebbe: lì si va di attacco base
     const conclude = id => bersagliValidi(s, id).filter(n => abbatte(s, id, n))
       .sort((a, b) => b.pv - a.pv)[0];
@@ -8235,7 +8444,8 @@ function creaRegole(DATI) {
       return D.skill[altro.skill].guadagno ? usa(fendente, piuDebole) : altro;
     }
     function sceltaLui() {
-      const scoperto = marchiati.find(n => !taglia('affondo', n) && !riparato(s, n));
+      if (chiProvoca(s) && puo('spazzata') && nemici.length > 1 && !taglia('spazzata', ...nemici)) return usa('spazzata');   // sbilancia chi provoca, che smette
+      const scoperto = marchiati.find(n => !taglia('affondo', n) && !riparato(s, n) && bersagliValidi(s, 'affondo').includes(n));
       if (puo('affondo') && nemici.some(n => riparato(s, n)) && conclude('affondo')) return usa('affondo', conclude('affondo'));
       if (puo('affondo') && scoperto) return usa('affondo', scoperto);
       if (puo('affondo') && conclude('affondo')) return usa('affondo', conclude('affondo'));
@@ -9054,7 +9264,7 @@ function creaRegole(DATI) {
     const { turni, scambi, nascosti = [], mazzo: m } = s.carte, posti = l => Array.isArray(l) && l.every(x => Number.isInteger(x) && x >= 0 && x < m.prima.length);
     if (![turni, scambi].every(x => Number.isInteger(x) && x > 0 && x < 20)) return false;
     if (!Array.isArray(nascosti) || new Set(nascosti).size !== nascosti.length || !nascosti.every(id => s.eroi.some(e => e.id === id))) return false;
-    if (m === null) return s.fase !== 'azione' || s.nemici.some(n => D.nemici[n.tipo].carte);
+    if (m === null) return s.fase !== 'azione' || s.nemici.some(n => D.nemici[n.tipo].carte || faTipo(n.tipo, 'mescola'));
     const chi = s.eroi.find(e => e.id === s.attore), sue = chi && mosseEroe(chi), uguali = l => Array.isArray(l) && !!sue && l.length === sue.length && sue.every(id => l.includes(id));
     return (s.fase !== 'azione' || (uguali(m.prima) && uguali(m.ordine))) && posti(m.aperte) && Array.isArray(m.scambi) && m.scambi.every(posti) && (m.scelta === null || m.aperte.some(i => m.ordine[i] === m.scelta));
   }
@@ -9482,7 +9692,7 @@ function creaRegole(DATI) {
            ferisci: infliggi, dannoNemico, rinasceAncora, spinta, infrante, vietata, leggiProssime, condannaPrevista, valoriLeggi, serieAssolta, clausoleAperte, clausoleRun, cambiaClausola, valoriClausola, oroClausole,
            versoLivello, MATERIALI, numeroProva, provaAperta, livelloEroe, livelloSkill, massimoEroi, massimoSkill, prossimoLivelloEroe, prossimoLivelloSkill, alzaEroe, alzaSkill, finoEroe, finoSkill, finoGear, alzaEroeMax, alzaSkillMax, compraMax, materialiPiano, piuSkill, piuMosse,
            inNegozio, bloccoSovratempra, sovratempra, valoriSovratempra, bloccoVotiva, votiva, valoriVotiva, bloccoInRosso, inRosso, valoriInRosso, temprePersonali, ricarica, ricaricaCoppia,
-           resiste, resisteFuoco, resisteRitardo, ritardabile, ladro, effettiAperti, effettoDi, scegliEffetto, camerinoAperto, cambiaEffetto, valoriEffetto, dannoCerone, toglieCura, dannoContro, controPrevisto, sinergieDi, valoriSinergia, combinazioni, valoriCombinazione, nuoviProgressi, squadra, squadraPiena, postiCompagni, postoLibero, compagniRipartenza, disponibile, reclutaInArrivo, accogli, scegliRecluta, lasciaRecluta, runDiProva, compagno, coppia, previsioni, inPericolo, costoDi, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, portaGear, lastreMassime, scudoMassimo, barreDi, esitoColpo, dannoIntero, passaSotto, livelloMassimo, livelloInVendita, prossimoLivello, forgiaAperta, criticoDi, prossimaTempra, tempra, compra, equipaggia, rami, ramo, nodiVisibili, nodoPrecedente, nodoAperto, sbloccabile, sblocca, sbloccabili, sbloccaRamo, costoNodi, valoreNodi, rimborsa, haTratto, stregaAperta, trattiDi, prezzoTratto, prossimoTratto, bloccoTratto, svegliaTratto, valoreTratti, rimborsaTratti, fonte, lacrimePer, lacrimeOmbra, donoStrega, valoriTratto, daMaledire, costoVita,
+           resiste, resisteFuoco, resisteRitardo, ritardabile, ladro, chiProvoca, effettiAperti, effettoDi, scegliEffetto, camerinoAperto, cambiaEffetto, valoriEffetto, dannoCerone, toglieCura, dannoContro, controPrevisto, sinergieDi, valoriSinergia, combinazioni, valoriCombinazione, nuoviProgressi, squadra, squadraPiena, postiCompagni, postoLibero, compagniRipartenza, disponibile, reclutaInArrivo, accogli, scegliRecluta, lasciaRecluta, runDiProva, compagno, coppia, previsioni, inPericolo, costoDi, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, portaGear, lastreMassime, scudoMassimo, barreDi, esitoColpo, dannoIntero, passaSotto, livelloMassimo, livelloInVendita, prossimoLivello, forgiaAperta, criticoDi, prossimaTempra, tempra, compra, equipaggia, rami, ramo, nodiVisibili, nodoPrecedente, nodoAperto, sbloccabile, sblocca, sbloccabili, sbloccaRamo, costoNodi, valoreNodi, rimborsa, haTratto, stregaAperta, trattiDi, prezzoTratto, prossimoTratto, bloccoTratto, svegliaTratto, valoreTratti, rimborsaTratti, fonte, lacrimePer, lacrimeOmbra, donoStrega, valoriTratto, daMaledire, costoVita,
            squadraAdesso, salvataInCampo, salvaSquadra, eliminaSquadra, nominaSquadra, mancaSalvata, richiamaSquadra,
            rivali, guadagno, indole, STAMPEDE, stampedeArrivata, stampedeAperta, perStampede, squadreValide, squadreProposte, iniziaStampede, ondataStampede, ondateStampede, scambiaOndata, entraOndata, lasciaStampede, premioStampede, daMiniboss, pianoMiniboss, buffMiniboss, capiStampede, nemiciOndata: s => coppiaDi(s),
            nemiciDi, zoneBestiario, conosciuto, rango, misureDi,

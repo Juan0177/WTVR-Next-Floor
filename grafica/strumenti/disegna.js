@@ -4198,6 +4198,17 @@ const ICONE = [
   /* toga: quella del Giudice, con il colletto bianco */ ['....ddddd....', '...ddwwwdd...', '..dkdwwwdkd..', '.dkkkdwdkkkd.', '.dkkkkwkkkkd.', 'dkkkdkwkdkkkd', 'dkkkdkkkdkkkd', 'dkkddkkkddkkd', 'ddd.dkkkd.ddd', '...dkkkkkd...', '...dkkkkkd...', '..dkkkkkkkd..', '..ddddddddd..'],
   /* toga a terra: un mucchio di stoffa, e una freccia in giù */ ['......r......', '......r......', '......r......', '...r..r..r...', '....r.r.r....', '.....rrr.....', '......r......', '.............', '....wwww.....', '..ddwwwwddd..', '.dkkkddkkkkd.', 'dkkddkkkddkkd', 'ddddddddddddd'],
   /* radici: scendono da terra e si dividono */ ['.....vvv.....', '....v.v.v....', 'mmmmmmmmmmmmm', '....mmmmm....', '..mmm.m.mmm..', '.mm...m...mm.', 'mm...mm....mm', 'm...mm.mm...m', 'm..mm...mm..m', '...m.....m...', '..mm.....mm..', '..m.......m..', '.m.........m.'],
+  // Il ruolo di un nemico: una targhetta piena del suo colore, con il segno bianco. Poi chi provoca e lo scudo avuto da un compagno
+  /* ruoloHealer */ ['.iiiiiiiiiii.', 'iiiiiiiiiiiii', 'iiiiiwwwiiiii', 'iiiiiwwwiiiii', 'iiiiiwwwiiiii', 'iiwwwwwwwwwii', 'iiwwwwwwwwwii', 'iiwwwwwwwwwii', 'iiiiiwwwiiiii', 'iiiiiwwwiiiii', 'iiiiiwwwiiiii', 'iiiiiiiiiiiii', '.iiiiiiiiiii.'],
+  /* ruoloTank */ ['.ccccccccccc.', 'ccccccccccccc', 'ccwwwwwwwwwcc', 'ccwwwwwwwwwcc', 'ccwwwwwwwwwcc', 'ccwwwwwwwwwcc', 'ccwwwwwwwwwcc', 'cccwwwwwwwccc', 'cccwwwwwwwccc', 'ccccwwwwwcccc', 'cccccwwwccccc', 'ccccccwcccccc', '.ccccccccccc.'],
+  /* ruoloScudi */ ['.aaaaaaaaaaa.', 'aaaaaaaaaaaaa', 'aaaawwwwwaaaa', 'aaawaaaaawaaa', 'aawaaaaaaawaa', 'aawaaawaaawaa', 'awaaawwwaaawa', 'awaawwwwwaawa', 'awaaawwwaaawa', 'awaaawwwaaawa', 'awwwwwwwwwwwa', 'aaaaaaaaaaaaa', '.aaaaaaaaaaa.'],
+  /* ruoloSpalla */ ['.jjjjjjjjjjj.', 'jjjjjjjjjjjjj', 'jjwwjjjwwjjjj', 'jjjwwjjjwwjjj', 'jjjjwwjjjwwjj', 'jjjjjwwjjjwwj', 'jjjjjjwwjjjww', 'jjjjjwwjjjwwj', 'jjjjwwjjjwwjj', 'jjjwwjjjwwjjj', 'jjwwjjjwwjjjj', 'jjjjjjjjjjjjj', '.jjjjjjjjjjj.'],
+  /* ruoloDot */ ['.ppppppppppp.', 'ppppppwpppppp', 'ppppppwpppppp', 'pppppwwwppppp', 'pppppwwwppppp', 'ppppwwwwwpppp', 'pppwwwwwwwppp', 'pppwwwwwwwppp', 'pppwwpwwwwppp', 'pppwwppwwwppp', 'ppppwwwwwpppp', 'ppppppppppppp', '.ppppppppppp.'],
+  /* ruoloParata */ ['.ddddddddddd.', 'ddwdddddddwdd', 'ddwwdddddwwdd', 'dddwwdddwwddd', 'ddddwwdwwdddd', 'dddddwwwddddd', 'dddddwwwddddd', 'ddddwwdwwdddd', 'dwdwwdddwwdwd', 'ddwwdddddwwdd', 'ddwwdddddwwdd', 'dwddwdddwddwd', '.ddddddddddd.'],
+  /* ruoloControllo */ ['.nnnnnnnnnnn.', 'nnnnnnnnnnnnn', 'nnnnnnnnnnnnn', 'nnnnwwwwwnnnn', 'nnwwwnnnwwwnn', 'nwwnnwwwnnwwn', 'nwnnwwwwwnnwn', 'nwwnnwwwnnwwn', 'nnwwwnnnwwwnn', 'nnnnwwwwwnnnn', 'nnnnnnnnnnnnn', 'nnnnnnnnnnnnn', '.nnnnnnnnnnn.'],
+  /* provocaNemico */ ['r.....r.....r', '.r....r....r.', '..r..rrr..r..', '....rrrrr....', '...rrwwwrr...', '..rrrwwwrrr..', 'rrrrrwwwrrrrr', '..rrrwwwrrr..', '...rrrrrrr...', '....rwwwr....', '..r..www..r..', '.r...rrr...r.', 'r.....r.....r'],
+  /* scoppia */ ['.........yy..', '........m.oy.', '.......m...y.', '....DDDm.....', '...DDDDD.....', '..DDddDDD....', '.DDdwdDDDD...', '.DDddDDDDD...', '.DDDDDDDDD...', '.DDDDDDDDD...', '..DDDDDDD....', '...DDDDD.....', '.............'],
+  /* dono */ ['..oo.....oo..', '.o..o...o..o.', '.oo..ooo..oo.', '...ooooooo...', '.wwwwooowwww.', '.ccccooobbbw.', '.ccccooobbbw.', '.ooooooooooo.', '.ccccooobbbw.', '..cccooobbw..', '...ccooobw...', '....coooc....', '......o......'],
 ];
 // Scintille: due lame che si toccano, quando una parata è perfetta. Saldo: tre tagli rossi e la barra finale, quando arriva il conto
 striscia('scintille', 64, 64, [6, 14, 22, 27, 30].map((r, i) => t => {
@@ -4267,5 +4278,5 @@ striscia('sigillo', 48, 64, [0, 1, 2, 3, 4].map(i => t => {
   t.rett(24, y - 4, 1, 8, L); t.rett(18, y - 3, 13, 1, L); for (const d of [18, 30]) { t.rett(d - 2, y + 1, 5, 1, L); t.rett(d, y - 2, 1, 3, L); } t.rett(22, y + 4, 5, 1, L);
 }));
 
-Object.assign(COLORI, { p: '#7a5fe0', l: '#c4b4ff', t: '#7fe0d0', a: '#3f9c9c', n: '#7c3a60', q: '#d090b8', z: '#a81c34', e: '#a4c49c', h: '#64805f' });
+Object.assign(COLORI, { p: '#7a5fe0', l: '#c4b4ff', t: '#7fe0d0', a: '#3f9c9c', n: '#7c3a60', q: '#d090b8', z: '#a81c34', e: '#a4c49c', h: '#64805f', i: '#2f8a4a', j: '#c0661c', D: '#4a3f5c' });
 striscia('icone', 13, 13, ICONE.map(r => t => t.scritta(0, 0, r, COLORI)));

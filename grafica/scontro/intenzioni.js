@@ -26,7 +26,10 @@ Object.assign(Pannello.prototype, {
     else if (i.tipo === 'carica') righe.push([`${p.t('ui.poi')} −${p.cifra(i.dannoDopo)} ${i.tutti ? p.t('ui.aTutti') : a(i.bersaglio)}`, C.male]);
     else if (i.tipo === 'scalda') righe.push([p.t('ui.calorePiu', { livelli: i.scalda }), C.calore]);
     else if (i.tipo === 'salda') righe.push(i.cupola ? [p.t(i.tutti ? 'ui.alzaTutti' : 'ui.alzaSe'), C.oro] : [p.t(i.tutti ? 'ui.saldaTutti' : 'ui.saldaSe', { lastre: i.lastre }), C.scudo]);
-    else if (i.tipo === 'cura') righe.push(['+' + p.cifra(i.cura), C.bene]);
+    else if (i.tipo === 'cura') righe.push([`+${p.cifra(i.cura)}${i.tutti ? ' ' + p.t('ui.aTutti') : ''}`, C.bene]);
+    else if (i.tipo === 'scuda') righe.push([p.t('grafica.scontro.intenti.scudo', { scudo: p.cifra(i.scudo) }) + ' ' + (i.tutti ? p.t('ui.aTutti') : a(i.bersaglio)), C.scudo]);
+    else if (i.tipo === 'provoca' && !stretti) righe.push([p.t('grafica.scontro.intenti.provoca'), C.oro]);
+    else if (i.tipo === 'mescola' && !stretti) righe.push([p.t('grafica.scontro.intenti.mescola', { turni: i.turni }), C.male]);
     else if (i.tipo === 'ozia') righe.push(i.regala ? [p.t('ui.punto', { punti: i.regala }), C.bene] : [i.cura ? '+' + p.cifra(i.cura) : p.t('ui.innocuo'), C.bene]);
     else if (i.tipo === 'acclama') righe.push([p.t('ui.favoreMeno', { favore: segno(i.favore) }), C.calore]);
     else if (i.tipo === 'sfida') righe.push([a(i.bersaglio), C.male]);
@@ -51,20 +54,26 @@ Object.assign(Pannello.prototype, {
     if (i.riflesso && !stretti) righe.push([p.t('grafica.riflette', { danno: i.riflesso }), C.scudo, null, null, 'rimanda']);
     if (i.lento) righe.push([p.t('grafica.pozzo.lento', { turni: i.lento }), C.scudo, null, null, 'lento']);
     if (i.scotta) righe.push([p.t('grafica.pozzo.scotta', { turni: i.scotta }), C.marchio, null, null, 'scotta']);
+    // Chi colpisce subito dopo è già contato nel danno: qui si dice chi è
+    if (i.segue) righe.push([p.t('grafica.scontro.intenti.segue', { chi: p.nome(i.segue) }), C.male, null, null, 'ruoloSpalla']);
+    if (i.succhia) righe.push([p.t('grafica.scontro.intenti.succhia'), C.bene, null, null, 'cura']);
+    if (i.scoppia) righe.push([p.t('grafica.scontro.intenti.scoppia'), C.calore, null, null, 'scoppia']);
     if (i.para) righe.push([p.t('ui.para', { chi: p.nome(R.parante(p.stato).id) }) + (i.perfora ? ', ' + p.t('grafica.pozzo.salva', { numero: p.salverebbe(i.para) }) : ''), C.intesa]);
     if (i.alPostoDi && !stretti && !(i.perfora && i.colpi.length > 3)) righe.push([p.t('ui.protegge', { chi: p.nome(i.alPostoDi) }), C.tenue]);
     return righe;
   },
   iconaIntento(i, n) {
+    const dei = { provoca: 'provocaNemico', scuda: 'dono', rianima: 'rialzato', mescola: 'carteCoperte' }[i.tipo];   // chi ha un ruolo tra i nemici
+    if (dei || i.scoppia) return dei || 'scoppia';
     return i.tipo === 'prende' ? 'preso' : i.perfora ? 'perfora' : i.tipo === 'scalda' || i.sfoga ? 'calore' : i.tipo === 'colpo' ? aspettoDi(inScena(n)).icona || aspettoDi(inScena(n)).modo : i.tipo === 'cura' ? 'cura' : i.tipo === 'carica' ? 'carica' : i.tipo === 'acclama' ? 'pubblico' : i.tipo === 'sfida' ? 'sfida' : i.tipo === 'posa' ? 'posa' : i.tipo === 'riscrive' ? 'legge' : i.tipo === 'ozia' ? (i.regala ? 'punto' : 'cura') : i.tipo === 'salda' ? (i.cupola ? 'cupola' : 'vetro') : 'altro';
   },
   // Le stesse righe in breve: al posto di "a John" c'è il suo volto (la quarta voce, un elenco), e il nome della mossa si salta se è un attacco e basta
   righeBrevi(i, n, stretti) {
     const righe = this.righeCorte(i, n, stretti).filter(r => r[4] !== 'rimanda'), colpo = righe.find(r => r[1] === ASPETTO.colori.male), tanti = R.vivi(this.partita.stato.nemici).length > 2;
     if (!tanti || !colpo) return righe;       // in tre o più gli effetti diventano icone accanto al danno, o i riquadri si coprirebbero
-    const effetti = righe.filter(r => r[4]);
+    const effetti = righe.filter(r => r[4] && r !== colpo && r[4] !== this.iconaIntento(i, n));   // l'icona grande lo dice già
     colpo[5] = effetti.map(r => r[4]);
-    return righe.filter(r => !effetti.includes(r));
+    return righe.filter(r => r === colpo || !r[4]);
   },
   righeCorte(i, n, stretti) {
     const p = this.partita, [nome, ...altre] = this.righeIntento({ ...i, alPostoDi: null }, n, stretti), uno = i.bersaglio && !i.tutti && !i.nascosta && !i.perfora;
