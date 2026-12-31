@@ -209,7 +209,7 @@ function conSezione(c, fai) {
 const partita = (guida, volte, altro = {}) => { const p = Object.assign(Object.create(Partita.prototype), { progressi: progressi(), scene: [], lingua: 'it' }, altro); Object.assign(p.progressi, { guida }); if (volte === null) delete p.progressi.completate[TENUTI.regione]; else p.progressi.completate[TENUTI.regione] = volte; return p; };
 test('chi era stato preso: l\'id della sezione sta in un posto solo', () => {
   const fs = require('fs'), dove = require('path').join(__dirname, '../grafica');
-  const righe = fs.readdirSync(dove).filter(f => f.endsWith('.js')).flatMap(f => fs.readFileSync(`${dove}/${f}`, 'utf8').split('\n').filter(r => r.includes(`regione: '${TENUTI.regione}'`)));
+  const righe = fs.readdirSync(dove).filter(f => f.endsWith('.js')).flatMap(f => fs.readFileSync(`${dove}/${f}`, 'utf8').split('\n').filter(r => r.includes(`regione: '${TENUTI.regione}'`) && !r.includes('capo:')));   // gli stendardi del borgo hanno la loro riga per ogni zona
   assert.equal(righe.length, 1);
 });
 test('chi era stato preso: senza quella sezione, o se non è finita, la cima è quella di sempre', () => {

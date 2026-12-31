@@ -10,6 +10,7 @@ const { Worker, isMainThread, parentPort, workerData } = require('node:worker_th
 const { DATI, creaRegole } = require('./carica')({ animali: true });
 // Per tarare senza toccare i dati: MOLT='{"orso":[1.5,1.2,0.8]}' moltiplica vita, attacco e scudo di quei nemici
 for (const [id, [vita, attacco, cupola = 1]] of Object.entries(JSON.parse(process.env.MOLT || '{}'))) { DATI.nemici[id].vita *= vita; DATI.nemici[id].attacco *= attacco; DATI.nemici[id].cupola *= cupola; }
+// RAPITO=lei: Jane non c'è, come dopo la Stampede, e nella squadra della storia al suo posto c'è l'Assassino. LAVORATORI=2: quanti processi insieme, se no uno per core
 const MONETA = process.env.MONETA !== '0';   // MONETA=0: nel Pozzo nessuno esprime desideri
 const R = creaRegole(DATI), G = R.dati, idRegioni = Object.keys(DATI.regioni), r = Math.random, scegli = l => l[Math.floor(r() * l.length)];
 
@@ -31,6 +32,10 @@ function progressi(regione, casoArmi) {
   p.reclute = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo);
   for (const id of p.reclute.filter(id => id !== 'assassino' && id !== (HEALER === 'prefica' ? 'chierica' : 'prefica'))) R.scegliRecluta(p, id);
   if (ULTI) p.proprie[HEALER] = ULTI;
+  if (process.env.RAPITO) {                   // manca uno dei due, e il suo posto va all'Assassino
+    p.stampede.vinte = 1; p.guida = process.env.RAPITO === 'lui' ? 'lei' : 'lui';
+    if (R.rapisci(p) !== process.env.RAPITO || !R.scegliRecluta(p, 'assassino')) throw new Error('rapimento non riuscito');
+  }
   return p;
 }
 function mossaACaso(s) {
@@ -92,7 +97,7 @@ function unisci(a, b) { for (const k in b) if (typeof b[k] === 'object') a[k] = 
 if (isMainThread) {
   const [quante = 200, casi = 'tutto,arrivo,metà', giocatori = 'medio,auto', scelte = 'giusta', regione = 'giardino'] = process.argv.slice(2), righe = [];
   for (const caso of casi.split(',')) for (const giocatore of giocatori.split(',')) for (const scelta of scelte.split(',')) righe.push({ regione, caso, giocatore, scelta });
-  const quanti = require('node:os').cpus().length, pc = ([a, b]) => (b ? Math.round(a / b * 100) + '%' : '-').padStart(4);
+  const quanti = +process.env.LAVORATORI || require('node:os').cpus().length, pc = ([a, b]) => (b ? Math.round(a / b * 100) + '%' : '-').padStart(4);
   Promise.all(Array.from({ length: quanti }, () => new Promise((ok, no) => new Worker(__filename, { workerData: { righe, quante: Math.ceil(quante / quanti) } }).on('message', ok).on('error', no)))).then(tutti => righe.forEach((x, i) => {
     const t = tutti.reduce((a, b) => unisci(a, b[i]), nuovo());
     console.log(`${x.caso.padEnd(22)}${x.giocatore.padEnd(6)}${x.scelta.padEnd(10)}guardiani ${pc(t.guardiano)}  boss ${pc(t.boss)}  run ${pc([t.boss[0], t.run])}  oro ${Math.round(t.oro / t.run)}  monete ${(t.monete / t.run).toFixed(1)}  persa storia ${pc(t.persa.storia)} gilda ${pc(t.persa.gilda)}  cade ${JSON.stringify(t.cade)}`);

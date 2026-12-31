@@ -569,18 +569,18 @@ const DATI = {
     tagliando: { vita: 1900000, attacco: 1300, uguali: 0.18, velocita: 125, mira: 'giro', colore: '#c8b89a',
                  schema: ['strappaNumero', 'indietroFila', 'tagliaCarta'] },
     guardarobiera: { indole: 'sacro', vita: 23500000, attacco: 4200, velocita: 200, difesa: 0.3, mira: 'giro', colore: '#7a5668', barre: 2, capo: true,
-                 regola: { id: 'aperture', uguali: 0.66, colpo: 0.25, premio: { parte: 0.065 }, massimo: 3, cresce: 0.08, tetto: 3, forze: [1, 1.1], barre: [{ come: 'leggera', gira: true, tutti: true }, { come: 'forte', gira: true, tutti: true }] },
+                 regola: { id: 'aperture', uguali: 0.66, colpo: 0.25, premio: { parte: 0.09 }, massimo: 2, cresce: 0.1, tetto: 3, forze: [1, 1.1], barre: [{ come: 'leggera', gira: true, tutti: true }, { come: 'forte', gira: true, tutti: true }] },
                  schema: ['numeroSbagliato', 'grucciata', 'chiamaTagliando'],
                  atti: [['chiamaTagliando', 'grucciata', 'numeroSbagliato', 'grucciata'], ['chiamaTagliando', 'grucciata', 'carica', 'sportello', 'numeroSbagliato', 'grucciata']] },
     entita:    { indole: 'oscuro', vita: 38000000, attacco: 4800, velocita: 300, difesa: 0.3, resiste: { ritardo: 0.5 }, mira: 'giro', colore: '#1c1a22', barre: 3, capo: true,
-                 regola: { id: 'aperture', uguali: 0.9, colpo: 0.25, premio: { parte: 0.09 }, massimo: 3, cresce: 0.08, tetto: 4, forze: [1, 1.05, 1.15], aiuto: { parte: 0.1, piu: 0.5 }, barre: [{}, { gira: true, tutti: true }, { gira: true, tutti: true }] },
+                 regola: { id: 'aperture', uguali: 1, colpo: 0.25, premio: { parte: 0.15 }, massimo: 2, cresce: 0.15, tetto: 4, forze: [1, 1.05, 1.15], aiuto: { parte: 0.1, piu: 0.5 }, barre: [{}, { gira: true, tutti: true }, { gira: true, tutti: true }] },
                  schema: ['tieneDaParte', 'giroChiavi', 'segnaRegistro'],
                  atti: [['tieneDaParte', 'giroChiavi', 'tieneDaParte', 'segnaRegistro'],
                         ['portaTagliando', 'tieneDaParte', 'giroChiavi', 'carica', 'ultimoGancio', 'segnaRegistro'],
                         ['tieneDaParte', 'giroChiavi', 'tieneDaParte', 'carica', 'ultimoGancio', 'giroChiavi']] },
-    corrottoLui: { corrotto: 'lui', ginocchio: 2, torna: 0.5, vita: 11000000, attacco: 2600, uguali: 0.2, velocita: 100, difesa: 0.25, mira: 'giro', colore: '#6e3a34',
+    corrottoLui: { corrotto: 'lui', ginocchio: 2, torna: 0.5, vita: 11000000, attacco: 2600, uguali: 0.26, velocita: 100, difesa: 0.25, mira: 'giro', colore: '#6e3a34',
                  schema: ['fendenteStorto', 'spazzataVuota', 'fendenteStorto', 'carica', 'affondoCieco'] },
-    corrottoLei: { corrotto: 'lei', ginocchio: 2, torna: 0.5, vita: 9500000, attacco: 2400, uguali: 0.18, velocita: 120, difesa: 0.15, mira: 'giro', colore: '#6a5230',
+    corrottoLei: { corrotto: 'lei', ginocchio: 2, torna: 0.5, vita: 9500000, attacco: 2400, uguali: 0.23, velocita: 120, difesa: 0.15, mira: 'giro', colore: '#6a5230',
                  schema: ['frecciaStorta', 'marchioSuDiVoi', 'frecciaStorta', 'geloAddosso'] },
     // L'ombra del becchino, che si affronta una volta sola davanti alle due pietre piccole: vedi "becchino" in cimitero. Nella prima barra scrive un nome per volta, nella seconda due
     becchino:  { vita: 1000000, attacco: 20000, velocita: 112, difesa: 0.3, mira: 'caso', colore: '#5d6b58', barre: 2, capo: true, regola: { id: 'registro', premio: { parte: 0.12 }, pena: { parte: 0.5, tutti: 0.4, massimo: 3 } },
@@ -763,7 +763,7 @@ const DATI = {
     tieneDaParte:  { tipo: 'colpo', molt: 1.0 },
     giroChiavi:    { tipo: 'colpo', molt: 0.35, tutti: true },
     segnaRegistro: { tipo: 'colpo', molt: 0.8, lento: 1 },
-    ultimoGancio:  { tipo: 'colpo', molt: 1.6 },
+    ultimoGancio:  { tipo: 'colpo', molt: 1.9 },
     fendenteStorto: { tipo: 'colpo', molt: 1.0 },
     spazzataVuota: { tipo: 'colpo', molt: 0.35, tutti: true },
     affondoCieco:  { tipo: 'colpo', molt: 1.7 },
@@ -1895,6 +1895,8 @@ const DATI = {
   // volte: quante volte insieme si può affrontare un'ombra, al massimo. È uno scontro solo: le barre di vita restano quelle, ognuna con la vita di tutte le volte, e anche i premi si sommano
   cimitero: {
     dopo: 'fucina', volte: 10, premio: { prima: 0.5, poi: 0.2 }, lascito: 350, quanta: 3000, pesi: { teatro: 0.25, tribunale: 0.25, giardino: 0.25, pozzo: 0.25 }, pochi: { vita: 0.3, danno: 0.5 }, quinto: 0.3,   // quinto: danno in più contro chi entra in cinque, dove i colpi si dividono su più persone
+    // Chi non lascia un'ombra. Nella Casa non è morto nessuno, e nemmeno in cima. Il Mezzanino tiene da parte, non seppellisce: chi ci lavora torna al suo posto
+    senza: ['postino', 'padrona', 'guardarobiera', 'entita', 'portinaio', 'torre'],
     ombre: {
       guardiano:   { vita: 6.04, danno: 0.642, nodi: { vita: 0.5, danno: 1.188 }, tratti: { vita: 0.2, danno: 0.45 }, gilda: { vita: 2.05, danno: 0.91, senza: { vita: 1.6, danno: 0.78 } } },
       re:          { vita: 18.2, danno: 0.23, nodi: { vita: 1.02, danno: 3.42 }, tratti: { vita: 0.15, danno: 0.5 }, gilda: { vita: 1.5, danno: 2.8, senza: { vita: 0.85, danno: 0.62 } } },
@@ -10271,7 +10273,7 @@ function creaRegole(DATI) {
       for (const ruolo of RUOLI) if (!inSquadra.includes(p[ruolo])) p[ruolo] = null;
       if (v.ripartenza && idRegioni.includes(v.ripartenza.regione)) {   // di una regione che non c'è più si perde solo la ripartenza
         const suoi = ciStanno(noti(v.ripartenza.compagni, Object.fromEntries(p.reclute.map(id => [id, true]))));
-        const { regione, piano, ulti, proprie, buff, buffGilda, energia, energie, roundPrecedenti, offerta, restano, dimenticati } = v.ripartenza, sua = id => ([...ultiPer(id), ...ultiSole(id)].includes(proprie[id]) ? proprie[id] : ultiDi(id) ?? ''), conSue = [...idProtagonisti.filter(id => proprie[id]), ...p.reclute], due = conMete(regione);
+        const { regione, piano, ulti, proprie = {}, buff, buffGilda, energia, energie, roundPrecedenti, offerta, restano, dimenticati } = v.ripartenza, sua = id => ([...ultiPer(id), ...ultiSole(id)].includes(proprie[id]) ? proprie[id] : ultiDi(id) ?? ''), conSue = [...idProtagonisti.filter(id => proprie[id]), ...p.reclute], due = conMete(regione);
         if (![p, alCompleto(p)].some(x => regioneAperta(x, regione)) || !(pianiDi(regione)[piano - 2]?.raro || (regione === D.stampede.dopo && piano === pianoMiniboss)) || mancaGilda(p, regione)) throw new Error('piano non valido');
         if (!ultiCondivise.includes(ulti)) throw new Error('ulti sconosciuta');
         const via = conBravura(regione) && dimenticati.map(({ cosa, chi, buff }) => ({ cosa, ...(cosa === 'compagno' && { chi }), ...(cosa === 'buff' && { buff: noti(buff, D.buff) }) }));
