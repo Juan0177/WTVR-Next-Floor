@@ -292,7 +292,7 @@ I disegni sono in `strumenti/disegna-mezzanino.js` e `disegna-mezzanino-sfondi.j
 
 - Animazioni in più, oltre alle quattro di tutti: `prende` (`entita`: allunga il braccio, e `presa` è il punto del fotogramma in cui si chiude la mano), `chiama` (`guardarobiera`), e per `corrottoLui` e `corrottoLei` `inginocchia`, `inGinocchio` (si ripete), `siRialza`, `spezza` (finisce con i colori veri di chi è tornato) e `apre`.
 - Il segno di una mossa da finire è in `ASPETTO.aperture`: `forte` è uno scudo spaccato e rosso, `leggera` un cerchio aperto e celeste con una piuma. La forma basta anche senza colori. `effetto` è il segno grande sopra al nemico, `icona` il suo riquadro in `aperture-icone.png`.
-- Nella stanza i nemici sono girati: le cifre che hanno addosso si disegnano allo specchio.
+- Nella stanza i nemici sono girati, nel bestiario no: le cifre che hanno addosso si disegnano allo specchio, o si scelgono uguali da tutte e due le parti (88).
 - Contro l'Entità la musica è il tema a due voci della cima con una voce sola: dove dovrebbe rispondere l'altra c'è un vuoto, e non va riempito.
 
 ## La scelta della strada
@@ -417,9 +417,9 @@ node grafica/strumenti/genera.js --controlla         # dice solo se manca un agg
 node grafica/strumenti/genera.js --unico gioco.html  # tutto in un file, comodo da mandare al telefono
 ```
 
-In `generati/immagini.js` i PNG non sono quelli di `segnaposto/` e `asset/` così come sono: `genera.js` li riscrive a tavolozza (`strumenti/png.js`), con gli stessi identici pixel e metà del peso. I livelli di un pezzo di gear e le tappe di una mappa si somigliano, quindi di molti c'è solo ciò che cambia, da disegnare sopra a un altro: la voce è `[quello sotto, ritocco]` invece di una stringa sola, e `Vestiti.immagini` tiene per ogni pezzo l'elenco di immagini da sovrapporre. Un PNG che non è RGBA a 8 bit, o con più di 256 colori, resta com'è.
+In `generati/immagini.js` i PNG non sono quelli di `segnaposto/` e `asset/` così come sono: `genera.js` li riscrive in WebP senza perdite (`strumenti/webp.js`), con gli stessi identici pixel e molto meno peso. I browser lo leggono tutti dal 2020 (Safari 14). I livelli di un pezzo di gear e le tappe di una mappa si somigliano, quindi di molti c'è solo ciò che cambia, da disegnare sopra a un altro: la voce è `[quello sotto, ritocco]` invece di una stringa sola, e `Vestiti.immagini` tiene per ogni pezzo l'elenco di immagini da sovrapporre. Un PNG che non è RGBA a 8 bit, o con più di 256 colori, resta com'è.
 
-Riscriverli tutti prende mezzo minuto, ma `genera.js` rifà solo quelli cambiati: li riconosce da `generati/impronte.json`. Se unendo due rami c'è un conflitto in `generati/`, si tiene una versione qualsiasi e si rilancia `genera.js`.
+Riscriverli tutti prende due o tre minuti, ma `genera.js` rifà solo quelli cambiati: li riconosce da `generati/impronte.json`. Se unendo due rami c'è un conflitto in `generati/`, si tiene una versione qualsiasi e si rilancia `genera.js`.
 
 Un compagno nuovo vuole lo sprite in `unita`, il suo gear in `gear`, quello del borgo in `passi`, il posto nel titolo in `eroi` e le sue frasi in `compagni` dentro `testi.js`. Nella stanza non serve un posto: prende quello di chi non è venuto. Al villaggio gli serve un posto in più in `riserve`, dentro `mappe.js`, per quando resta a casa.
 
