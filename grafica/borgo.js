@@ -792,7 +792,7 @@ class Borgo extends Phaser.Scene {
       const g = this.premuto;
       if (!g || g.id !== p.id) return;
       this.premuto = null;
-      const pulsante = !this.nota.aperta && this.comandi.tocca(p.x, p.y);
+      const pulsante = !this.nota.aperta && !this.dialogo && this.comandi.tocca(p.x, p.y);   // durante un dialogo un tocco va avanti, ovunque sia
       if (pulsante) return Effetti.tocco(pulsante.azione);
       if (this.dialogo) { if (g.dialogo !== this.dialogo) return; const s = this.riquadro.tocca(p.x, p.y); if (this.nota.aperta) return this.nota.chiudi(); const { scelte, finita, pagina, pagine } = this.dialogo; return s ? s.azione() : scelte && finita && pagina === pagine - 1 ? undefined : this.avanti(); }
       const [x, y, l, a] = this.misure.vista;
