@@ -43,7 +43,7 @@ function gioca({ S, R, D }, s, nome) {
   const ultiACaso = () => { const pronte = Object.keys(D.ulti).filter(id => !R.bloccoUlti(s, id) && r() < 0.5), ulti = pronte.length && scegli(pronte); return ulti ? { ulti, bersaglio: scegli(R.bersagliValidi(s, ulti)).id } : null; };
   const chi = nome === 'ignoraPresi' ? { mossa: () => senzaPresi(R.sceltaAutomatica, s), ulti: () => senzaPresi(R.ultiAutomatica, s) } : sbaglia ? { mossa: () => R.sceltaAutomatica(s), ulti: () => R.ultiAutomatica(s) } : { mossa: () => G.mossa(R, s), ulti: () => G.ulti(R, s) };
   while (R.inCorso(s) && R.round(s) <= 60) {
-    esiti.piano = s.piano;
+    esiti.piano = s.piano; if ((s.piano === 5 || s.piano === 10) && ['avanza', 'azione', 'parata'].includes(s.fase)) esiti['r' + s.piano] = R.round(s);
     if (s.fase === 'schieramento') { schiera(R, s); R.entraMeta(s); continue; }
     if (s.fase === 'buff') { S.truccatore(R, s); R.scegliBuff(s, scegli(s.offerta)); continue; }
     if (s.fase === 'percorso') { const buone = s.strade.flatMap((x, i) => (x.premio === 'oro' ? [] : [i])); R.scegliStrada(s, buone.length ? scegli(buone) : 0); continue; }
@@ -64,7 +64,7 @@ function gioca({ S, R, D }, s, nome) {
     if (!R.esegui(s, m.skill, m.bersaglio) && !R.esegui(s, ...Object.values(mossaACaso()))) throw new Error('mossa rifiutata: ' + m.skill);
   }
   const vinta = s.fase === 'vittoria', cade = vinta ? 11 : esiti.piano;
-  return Object.fromEntries(TRATTI.map((t, i) => [t, cade < [1, 5, 6, 10][i] ? null : cade > [4, 5, 9, 10][i] ? 1 : 0]));
+  return { r5: esiti.r5, r10: esiti.r10, ...Object.fromEntries(TRATTI.map((t, i) => [t, cade < [1, 5, 6, 10][i] ? null : cade > [4, 5, 9, 10][i] ? 1 : 0])) };
 }
 function lavora({ zona, caso, nome, n, forze }) {
   const m = mondo(forze), esiti = [];
@@ -99,13 +99,13 @@ else if (require.main === module) {
   const esiti = lavori.map(() => null), pc = x => (Number.isFinite(x) ? Math.round(x * 100) + '%' : '-').padStart(6);
   let prossimo = 0, vivi = 0;
   const fine = () => {
-    console.log('zona         caso   giocatore      1-4     5   6-9    10  finite' + (conTara ? '   per quanto moltiplicare: 1-4, 5, 6-9, 10' : '   peggio / meglio con'));
+    console.log('zona         caso   giocatore      1-4     5   6-9    10  finite' + (conTara ? '   per quanto moltiplicare: 1-4, 5, 6-9, 10' : ' round: 5    10   peggio / meglio con'));
     for (const zona of zone) for (const caso of casi.split(',')) for (const g of giocatori.split(',')) {
       const l = lavori.flatMap((x, i) => (x.zona === zona && x.caso === caso && x.g === g ? esiti[i].map(e => ({ ...e, x: x.x })) : [])), quota = (l, t) => { const q = l.filter(e => e[t] !== null); return q.reduce((s, e) => s + e[t], 0) / q.length; };
       const finita = e => e[10] === 1, testa = zona.padEnd(13) + caso.padEnd(7) + g.padEnd(12);
       if (conTara) { const tare = TRATTI.map(t => dove(l.filter(e => e[t] !== null).map(e => ({ x: e.x, v: e[t] })), OBIETTIVI[t])); console.log(testa + tare.map(t => pc(t.qui)).join('') + pc(tare.reduce((a, t) => a * t.qui, 1)) + '    ' + tare.map(t => Math.exp(t.x).toFixed(2)).join('  ')); continue; }
       const nomi = [...new Set(l.flatMap(e => e.chi))], di = nomi.map(id => { const suoi = l.filter(e => e.chi.includes(id)); return [id, suoi.filter(finita).length / suoi.length, suoi.length]; }).filter(x => x[2] >= 15).sort((a, b) => a[1] - b[1]);
-      console.log(testa + TRATTI.map(t => pc(quota(l, t))).join('') + pc(l.filter(finita).length / l.length) + '   ' + (process.env.TUTTI ? di : di.length > 6 ? [...di.slice(0, 3), ...di.slice(-3)] : di).map(([id, x]) => id + pc(x)).join('  '));
+      console.log(testa + TRATTI.map(t => pc(quota(l, t))).join('') + pc(l.filter(finita).length / l.length) + ['5', '10'].map(k => { const q = l.filter(e => e[k] === 1); return (q.reduce((t, e) => t + e['r' + k], 0) / q.length || 0).toFixed(1).padStart(6); }).join('') + '   ' + (process.env.TUTTI ? di : di.length > 6 ? [...di.slice(0, 3), ...di.slice(-3)] : di).map(([id, x]) => id + pc(x)).join('  '));
     }
   };
   for (let i = 0; i < Math.min(Number(process.env.PROCESSI) || require('node:os').availableParallelism(), lavori.length); i++) {
