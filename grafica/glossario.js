@@ -86,7 +86,7 @@ const Glossario = {
   delleZone() {
     const percento = x => Math.round(x * 100), { favore } = D.generali, { azioniNemici: A, nemici: N } = D;
     return { favoreCaduta: -favore.caduta, restaFavore: favore.ovazione.resta, percentoBordata: percento(A.bordata.pubblico), percentoVerdetto: percento(A.verdetto.pubblico), percentoLuceTorna: percento(N.apprendista.riverbero), percentoAstronoma: percento(N.astronoma.regola.errore.da), massimoAstronoma: percento(N.astronoma.regola.errore.tetto), massimoOrologiaio: percento(N.orologiaio.regola.errore.tetto), percentoRegina: percento(N.regina.regola.errore.da), massimoRegina: percento(N.regina.regola.errore.tetto), percentoGuardiani: percento(N.verricello.regola.danno), percentoCustode: percento(N.custode.regola.danno),
-             curaVeglia: D.skill.veglia.strati, percentoCarezza: percento(A.carezza.perfora), percentoBruca: percento(A.bruca.curaSe), puntiGazza: A.luccichio.regala };
+             curaVeglia: D.skill.veglia.strati, percentoCarezza: percento(A.carezza.perfora), percentoBruca: percento(A.bruca.curaSe), puntiGazza: A.luccichio.regala, percentoScoppia: percento(Math.max(...Object.values(N).map(n => n.scoppia || 0))) };
   },
   // Tutti i numeri che una spiegazione può nominare
   valori(p) {

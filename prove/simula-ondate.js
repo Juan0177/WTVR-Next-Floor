@@ -1,7 +1,7 @@
 // Bilanciamento dei Sotterranei: node prove/simula-ondate.js [discese per caso, predefinito 1000] [regione, predefinite tutte] [solo questi giocatori, separati da virgole]
 // Chi gioca rilancia sempre. Per ogni ondata: quanti la vincono tra chi la comincia. Poi, fermandosi all'ondata che rende di più: quale, e quanto oro, medaglie e pergamene
 // porta in media ogni discesa e ogni 100 round, contando anche chi muore. torre: lo stesso party che fa una run dal piano 1, oro ogni 100 round: medaglie e pergamene lì arrivano solo la prima volta.
-const { DATI, creaRegole, gioca, para, conCompagni, CASI, GIOCATORI } = require('./simula');
+const { DATI, creaRegole, gioca, para, conCompagni, CASI, GIOCATORI, SEGUE } = require('./simula');
 const ULTIMA = 14, REGIONI = Object.keys(DATI.regioni), CASI_DI = { cripta: ['niente', 'metà', 'tutto'], castello: ['arrivo', 'metà', 'tutto'] };
 const seme = () => Math.floor(Math.random() * 2 ** 31), pc = x => (Number.isNaN(x) ? '-' : Math.round(x * 100) + '%').padStart(5);
 
@@ -19,6 +19,7 @@ function scende(R, p, nome, regione) {
       const u = g.ulti(R, s);
       if (u && R.lanciaUlti(s, u.ulti, u.bersaglio)) continue;
       if (s.fase === 'avanza') { R.avanza(s); continue; }
+      if (R.coperte(s)) { R.giraCarta(s, R.cartaAutomatica(s, SEGUE[nome])); continue; }
       const m = g.mossa(R, s);
       if (!R.esegui(s, m.skill, m.bersaglio)) throw new Error('mossa rifiutata: ' + m.skill);
     }

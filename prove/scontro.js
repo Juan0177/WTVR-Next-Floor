@@ -3,8 +3,8 @@ const test = require('node:test'), assert = require('node:assert/strict'), fs = 
 const { ASPETTO, TESTI, R, Partita } = require('./schermata'), leggi = f => fs.readFileSync(path.join(__dirname, '../grafica', f), 'utf8');
 const D = R.dati, LINGUE = Object.keys(TESTI), avanza = new Map(JSON.parse(leggi('lib/carattere.json'))), mossaDi = id => D.skill[id] || D.ulti[id];
 const larga = testo => [...testo].reduce((t, l) => t + (avanza.get(l.charCodeAt(0)) || 0), 0), niente = () => {};
-const { Pannello, Legenda, Stati, postiScontro, ETICHETTE, TASTI_SCONTRO, SEGNI_SCHEDA, POSTI, Totale, Glossario, scostaNomi } = new Function('ASPETTO', 'DATI', 'D', 'R', 'TESTI', 'mossaDi', 'segno', 'Controller', 'document', 'aspettoDi', 'Effetti', 'Phaser',
-  ['mattoni.js', 'stati.js', 'glossario.js', 'legenda.js'].map(leggi).join('\n') + require('./pannello') + '; return { Pannello, Legenda, Stati, postiScontro, ETICHETTE, TASTI_SCONTRO, SEGNI_SCHEDA, POSTI, Totale, Glossario, scostaNomi };')(
+const { Pannello, Legenda, Stati, postiScontro, ETICHETTE, TASTI_SCONTRO, SEGNI_SCHEDA, POSTI, Totale, Glossario, scostaNomi, alzaTarghe } = new Function('ASPETTO', 'DATI', 'D', 'R', 'TESTI', 'mossaDi', 'segno', 'Controller', 'document', 'aspettoDi', 'Effetti', 'Phaser',
+  ['mattoni.js', 'stati.js', 'glossario.js', 'legenda.js'].map(leggi).join('\n') + require('./pannello') + '; return { Pannello, Legenda, Stati, postiScontro, ETICHETTE, TASTI_SCONTRO, SEGNI_SCHEDA, POSTI, Totale, Glossario, scostaNomi, alzaTarghe };')(
   ASPETTO, D, D, R, TESTI, mossaDi, n => (n > 0 ? '+' : '') + n, { modo: null }, { fullscreenEnabled: true }, id => ASPETTO.unita[id], { fai: niente, tocco: f => f() }, { TintModes: { FILL: 1 } });
 const MISURE = [[640, 360], [851, 424], [1276, 636], [1440, 760], [360, 640], [360, 653], [412, 915], [1080, 1080]];
 const formato = (l, a) => ASPETTO.formati[a > l ? 'verticale' : 'orizzontale'].disponi(l, a);
@@ -296,13 +296,12 @@ test('il danno totale: in cima non copre nome e vita di chi è più alto, negli 
   assert.deepEqual(fa({ quote: {} }, [targa], [0, -30])[1], 64 + 31 + 3, 'dove la stanza è più in basso');
 });
 test('in cima, anche in quattro, nessun nome copre la vita di un altro; negli altri scontri le targhe restano dove sono', () => {
-  for (const lingua of LINGUE) for (const [l, a] of MISURE.filter(([l, a]) => l > a)) for (const tipi of [['stivaliVuoti', 'cappotto', 'stivaliVuoti', 'stivaliVuoti'], ['stivaliVuoti', 'cappotto', 'valigia', 'stivaliVuoti'], ['stivaliVuoti', 'cappotto', 'cappotto', 'stivaliVuoti'], ['valigia', 'cappotto', 'valigia']]) {
+  for (const lingua of LINGUE) for (const [l, a] of MISURE.filter(([l, a]) => l > a)) for (const tipi of [['stivaliVuoti', 'cappotto', 'stivaliVuoti', 'stivaliVuoti'], ['stivaliVuoti', 'cappotto', 'valigia', 'stivaliVuoti'], ['stivaliVuoti', 'cappotto', 'cappotto', 'stivaliVuoti'], ['cappotto', 'valigia', 'cappotto']]) {
     const { P, F } = scontro({ lingua, l, a }), nomi = Object.fromEntries(tipi.map((t, i) => ['n' + i, TESTI[lingua].nemici[t].nome + (tipi.filter(x => x === t).length > 1 ? ' A' : '')]));
     P.partita = { nome: id => nomi[id] };
-    const posti = tipi.map((t, i) => ({ n: { id: 'n' + i }, alta: ASPETTO.unita[t].piedi[1], attore: { casa: { x: F.posti.nemici[tipi.length - 1][i][0], y: F.posti.nemici[tipi.length - 1][i][1] } } }));
-    P.alzaTarghe(posti);
-    const r = posti.map(({ n, alta, alzata, attore: { casa } }) => { const l = Math.max(76, larga(nomi[n.id]) + 8); assert.ok(alzata >= 0); return [casa.x - l / 2, casa.y - alta - alzata, l]; });
-    for (let i = 0; i < r.length; i++) for (let k = i + 1; k < r.length; k++) { const [a, b] = [r[i], r[k]]; assert.ok(a[0] + a[2] <= b[0] + 1 || b[0] + b[2] <= a[0] + 1 || Math.abs(a[1] - b[1]) >= 24, `${lingua} ${tipi}: ${JSON.stringify([a, b])}`); }
+    const posti = tipi.map((t, i) => { const [x, y] = F.posti.nemici[tipi.length - 1][i]; return { n: { id: 'n' + i }, u: { tipo: t, barra: 1, scudo: 0 }, alta: ASPETTO.unita[t].piedi[1], attore: { casa: { x, y } } }; });
+    const r = posti.map(q => P.ingombro(q)), su = alzaTarghe(r);
+    r.forEach(({ nome: [x, y, l] }, i) => r.forEach(({ barra: [bx, by, bl, ba] }, k) => { const alto = y - su[i], cima = by - su[k]; if (i !== k && x < bx + bl && bx < x + l) assert.ok(cima >= alto + 14 || alto >= cima + ba - 1, `${lingua} ${l}x${a} ${tipi}: il nome di ${i} copre la vita di ${k}`); }));
   }
 });
 test('lo scudo di un nemico ha una barra sua, piena, attaccata sotto alla vita e sopra alla sua testa', () => {
