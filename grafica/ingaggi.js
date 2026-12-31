@@ -38,7 +38,7 @@ Object.assign(Schermate.prototype, {
   rigaCapitolo(f, id) {
     const C = ASPETTO.colori, { riga: alta, tra } = ASPETTO.ingaggi, { chi } = DATI.ingaggi.capitoli[id], { x, y, largo: l } = f, stato = this.statoCapitolo(id), vista = id === this.ingaggioVisto, X = x + 70, fine = x + l - 8;
     f.scheda(x, y, l, alta, vista ? C.scelta : stato === 'aperto' ? C.scheda : C.spento, vista ? C.bordoVivo : C.bordo, f.fondo, vista ? 2 : 1);
-    if (chi) this.facceCapitolo(f, x + 8, y + 8, chi, 29); else f.icona(x + 23, y + Math.floor((alta - 26) / 2), stato === 'chiuso' ? 'cancello' : 'stella', 2).setAlpha(stato === 'chiuso' ? 0.45 : 1);
+    if (chi) this.facceCapitolo(f, x + 8, y + 8, chi, 29); else f.icona(x + 23, y + Math.floor((alta - 26) / 2), stato === 'chiuso' ? 'cancello' : 'caporale', 2).setAlpha(stato === 'chiuso' ? 0.45 : 1);
     this.daLeggere(f, 'ingaggioVisto', id, l, alta, this.parteCapitolo(id));
     if (stato === 'fatto') this.segnoPasso(f, fine - 9, y + 8, 'fatto');
     f.testo(X, y + 7, this.tronca(f, this.nomeCapitolo(id), fine - X - 14), stato === 'chiuso' ? C.tenue : C.testo);
@@ -62,7 +62,7 @@ Object.assign(Schermate.prototype, {
     const scritto = (testo, colore, dopo = 6) => { const righe = c.aCapo(testo, l); pezzi.push({ a: righe.length * 14 + dopo, disegna: y => righe.forEach((r, i) => c.testo(x, y + i * 14, r, colore)) }); };
     const voce = (segno, nome, testo, colore) => pezzi.push({ a: c.aCapo(`${nome}: ${testo}`, l - 18).length * 14 + 5, disegna: y => { Object.assign(c, { x, y, largo: l }); this.rigaBestia(c, segno, nome + ': ', testo, colore); } });
     const titolo = (testo, conto = '') => pezzi.push({ a: 19, disegna: y => { Object.assign(c, { x, y, largo: l }); this.capitolo(c, testo, conto); } });
-    pezzi.push({ a: 22, disegna: y => { const detto = this.ing({ fatto: 'fatto', aperto: chi ? 'daTrovare' : 'aperto', chiuso: 'attesa' }[stato]); c.testo(x, y, this.tronca(c, this.nomeCapitolo(id), l - c.larga(detto) - 8), C.oro); c.testo(x + l - c.larga(detto), y, detto, stato === 'fatto' ? C.bene : stato === 'aperto' ? C.oro : C.tenue); } });
+    pezzi.push({ a: 22, disegna: y => { const detto = this.ing({ fatto: 'fatto', aperto: chi ? 'daTrovare' : 'aperto', chiuso: 'attesa' }[stato]); c.icona(x, y - 1, id); c.testo(x + 18, y, this.tronca(c, this.nomeCapitolo(id), l - c.larga(detto) - 26), C.oro); c.testo(x + l - c.larga(detto), y, detto, stato === 'fatto' ? C.bene : stato === 'aperto' ? C.oro : C.tenue); } });
     if (chiuso) return scritto(this.ing('bianca'), C.testo), pezzi;
     if (stretto < 2) scritto(this.ing(`capitoli.${id}.testo`), C.testo, 7);
     voce(I.dove, this.ing('dove'), this.luogoCapitolo(id) + '.', C.oro);
@@ -152,6 +152,8 @@ Object.assign(Partita.prototype, {
   vistaCottimo() { return R.regolaCottimo?.(this.stato) ?? null; },
   tCottimo(chiave, valori) { return this.t('grafica.ingaggi.' + chiave, valori); },
   capoCottimo() { const { capo } = this.cottimo || this.vistaCottimo() || {}; return this.vista.get(capo?.id ?? capo) || [...this.vista.values()].find(u => D.nemici[u.tipo]?.regola?.id === 'cottimo'); },
+  // Il cronometro in alto: scrive il numero, o assume qualcuno. Chi comanda una squadra sola non ce l'ha
+  chiamaCapo(b = this.attore(this.capoCottimo()?.id)) { if (b?.a?.animazioni.chiama) b.anima('chiama'); },
   // Ciò che si legge toccando la targa: la regola con i suoi numeri, e a che punto si è
   spiegaCottimo() {
     const { nome, testo } = Glossario.spiega('cottimo', this), k = this.cottimo;
@@ -161,6 +163,7 @@ Object.assign(Partita.prototype, {
     const u = this.capoCottimo(), b = u && this.attore(u.id);
     this.cottimo = { ...(this.vistaCottimo() || this.cottimo), errori: this.cottimo?.errori || 0, quota: ev.quota, fatti: 0 };
     if (!u) return;
+    this.chiamaCapo(b);
     this.dico(() => this.tCottimo('eventi.' + (ev.quota > 1 ? 'quota' : 'quotaUna'), { chi: this.nome(u.id), quota: ev.quota }));
     if (b) {
       this.stanza.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpo, 'calda', 500);
@@ -204,7 +207,7 @@ if (typeof ETICHETTE !== 'undefined') ETICHETTE.push({ id: 'cottimo', c: p => !!
   const nome = p.t('grafica.regole.cottimo.nome'), poi = k.prossima ? t('prossima') : '', larga = v => 22 + v.reduce((s, r) => s + (r ? q.larga(r) + 7 : 0), 0) + massimo * passo + 3;
   const v = [[nome, t(come), poi], ['', t(come), poi], ['', t('corto'), poi], ['', t('corto'), '']].find(v => larga(v) <= spazio) || ['', t('corto'), ''], l = larga(v);
   q.scheda(x, y, l, ALTA_ETICHETTA, C.fondo, come === 'conto' ? (errori ? C.male : C.bordo) : tinta, q.fondo, come === 'conto' ? 1 : 2);
-  q.icona(x + 5, y + 4, 'regola');
+  q.icona(x + 5, y + 4, errori < massimo ? 'cottimo' : 'cottimoSbagliato');
   let X = x + 22;
   v.forEach((r, i) => { if (!r) return; q.testo(X, y + 5, r, [errori ? C.male : C.testo, tinta, C.tenue][i]); X += q.larga(r) + 7; });
   for (let i = 0; i < massimo; i++) {

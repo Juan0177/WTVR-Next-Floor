@@ -4760,6 +4760,18 @@ const GEAR_NUOVO = {
 };
 Object.assign(COLORI, { J: '#6b4028', u: '#40449c', x: '#dccfb4', I: '#1f6b64' });   // j e i li usano già le icone dei ruoli dei nemici: qui diventano J e I
 ICONE.push(...[...Object.values(MOSSE_NUOVE), ...Object.values(GEAR_NUOVO)].map(s => punti(s).map(r => r.replace(/[ij]/g, l => l.toUpperCase()))));
+// La quest degli otto: il cartellino della voce nel menu, un'icona per capitolo, la regola del Caporale (i pezzi contati a tacche) e quando la si sbaglia
+const INGAGGI = {
+  cartellino: '......mm/.....m..m/....xxxxx/...xxkkxxx/..xxxxxxxxx/..xddddddxx/..xxxxxxxxx/..xddddxxxx/..xxxxxrrrx/..xxxxxrzrx/..xxxxxrrrx/..ggggggggg',
+  galera: 'ddddddddddddd/dccgccgyygyyd/dccgccgywgyyd/dccgccgyygyyd/dccgccgyygyyd/dccgccgccgccd/dccgccgccgccd/dccgccgccgccd/dccgccgccgccd/dccgccgccgccd/ddddddddddddd/ggggggggggggg',
+  banco: '.wwwwwwww/.wyywwwww/.wyywwwww/.wwwwwkkkkk/.wwwwkrrrrrk/.wwwkrrqrrrrk/.wwwkrqrrrrrk/.wwwkrrrrrrzk/.wwwwkrrrrzk/.wwwkwkzzzk/.wwkwwwkkk/..kwwkwk/...kkk',
+  bucato: '..bb.....bb/.bw.b...bw.b/.b..b...b..b/..bb.bb..bb/....bw.b/....b..b/...mmmmmmm/.mmoomoomoomm/mooxooxooxoom/mooxooxooxoom/mooooooooooom/.mmmmmmmmmmm',
+  botti: '..........y/.........yoy/..........y/.........m/....ggggm/b..gbbbbbbg/bbgbbbbbbbbg/.bbbcbbbbkbbg/.bbbcbbbbbbbg/bbgccccccccg/b..gcccccg',
+  caporale: '....zzzzz/...zrwzzzz/...zrzzzzz/....zzzzz/.....zzz/.....zzz/.mmmmmmmmmmm/.mooooooooom/.mmmmmmmmmmm/.rrrrrrrrrrr/./.zz.zzz.zz.z',
+  cottimo: '............./.ww.ww.ww...o/.ww.ww.ww.ooo/.ww.ww.w.ooo./.ww.ww..ooo../.ww.w.ooo..w./.ww..ooo..ww./.w.ooo..w.ww./..ooo..ww.ww./ooo..w.ww.ww./oo..ww.ww.ww./o.w.ww.ww.ww./.............',
+  cottimoSbagliato: 'r...........r/rrr.dd.dd.rrr/.rrr.d.d.rrr./..rrr...rrr../.d.rrr.rrr.d./.dd.rrrrr.dd./.dd..rrr..dd./.dd.rrrrr.dd./.d.rrr.rrr.d./..rrr...rrr../.rrr.d.d.rrr./rrr.dd.dd.rrr/r...........r',
+};
+ICONE.push(...Object.values(INGAGGI).map(punti));
 striscia('icone', 13, 13, ICONE.map(r => t => t.scritta(0, 0, r, COLORI)));
 
 // La cima. Macigni: pezzi della Torre che piovono addosso, con la polvere quando arrivano a terra
@@ -4778,3 +4790,5 @@ striscia('macigni', 48, 64, [0, 1, 2, 3, 4].map(i => t => {
 const cima = require('./disegna-cima.js')({ Tela, Scena, STILI, figura, salva, salvaFoglio, dado, NERO, LARGO, ALTO, FONDO, PAVIMENTO, SOPRA, SINISTRA, TUTTA, LATO_STANZA });
 // E dopo la cima il Mezzanino, che ne riusa il Portinaio
 require('./disegna-mezzanino.js')({ Tela, Scena, STILI, figura, salva, striscia, dado, NERO, LARGO, ALTO, FONDO, PAVIMENTO, SOPRA, SINISTRA, TUTTA, LATO_STANZA, cima });
+// Per ultima la quest degli otto: il Caporale, i suoi e il suo ufficio
+require('./disegna-quest.js')({ Tela, Scena, STILI, ARMI, ADDOSSO, figura, colpito, caduta, salva, salvaFoglio, striscia, dado, NERO, LARGO, ALTO, FONDO, PAVIMENTO, SOPRA, SINISTRA, TUTTA, LATO_STANZA });

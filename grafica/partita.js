@@ -1312,7 +1312,7 @@ class Partita {
       this.dico(() => this.t('grafica.scontro.ruoli.torna', { chi: this.nome(ev.id) }));
       this.stanza.regia.colonna(a.x, a.casa.y + 2, 42, C.verde, { dura: 620 });
     }
-    if (ev.assunto) this.dico(() => this.tCottimo('eventi.assunto', { chi: this.nome(this.capoCottimo().id) }));
+    if (ev.assunto) { this.chiamaCapo(); this.dico(() => this.tCottimo('eventi.assunto', { chi: this.nome(this.capoCottimo().id) })); }
     a.sorgi();
     this.stanza.regia.crepe(a.x, a.y + 2, 46, { quante: 6, dura: 700, colori: [0x14111c, 0x7c839c] });
     this.stanza.regia.pulviscolo(a.x, a.y, { colori: C.viola, quanti: 12, alto: 56, dura: 760 });
