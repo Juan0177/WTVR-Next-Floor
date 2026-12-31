@@ -57,6 +57,7 @@ Si cammina con la croce sullo schermo, toccando il punto in cui si vuole andare,
 - Ogni menù che elenca i personaggi ha una tab per ognuno: negozio, skill tree, sala d'armi, casa della strega, fabbro, scheda dei personaggi e camerino. Sono sempre le stesse (`paginaTab` e `disegnaTab` in `schermate.js`): un menù nuovo passa da lì. Fa eccezione la squadra, dove si confrontano tutti insieme. Q ed E, o le frecce di lato della tastiera, passano alla tab prima e a quella dopo. Quando i personaggi sono troppi per starci tutti, ai lati compaiono due frecce da toccare; il quadretto su una freccia dice che da quella parte c'è una tab che ce l'ha.
 - Scheda dei personaggi e salvataggi: armadio o specchio, e diario, nella casa blu, oppure il pulsante Menu.
 - Sala d'armi: il cortile con i manichini tra la panchina e l'orto, da quando si finisce la Cripta (`R.bottegaAperta`). Parlare con Ottavia apre la pagina `bottega`; la prima volta si presenta (scena `ottavia`). Non dipende dalla tappa della mappa: in `mappe.js` le sue cose hanno `bottega: true`.
+- Il carro della gilda: fermo sulla strada in fondo, da `R.ingaggiAperti`, cioè finito il Giardino con la sede costruita. La prima volta il capogilda racconta che cosa manca, poi si apre il registro delle consegne (`ingaggi`). È vuoto finché manca qualcuno degli otto. In `mappe.js` le sue cose hanno `carro: true`, e i posti di chi viene a parlare stanno in `MAPPE.borgo.ingaggi`.
 - Ogni sezione della sala d'armi che si apre si annuncia una volta sola, e se sono di più in un avviso solo (`nuoveSezioni` in `borgo.js`, frasi in `grafica.sala`): quelle già lette sono tra le `segnate` di `aspetto.js`. Una sezione nuova vuole la sua voce lì e in `sala.sezioni`.
 - La pagina della sala d'armi (`bottega.js`) ha una fila di sezioni sotto al titolo: ulti, skill tree, substat e gear. Ordine e zona che apre ognuna sono in `bottega.sezioni` dei dati. Una sezione chiusa si vede spenta con la zona da finire, e toccarla lo ripete senza aprirla. Il quadretto dice che lì c'è qualcosa da prendere subito. Da 1 a 4, o i grilletti, si passa da una all'altra.
   - Ulti: quelle condivise da comprare con l'oro, raggruppate (John e Jane, Compagni, Gilda). La casella dice chi la fa e il prezzo, o la zona da finire; il riquadro fermo che cosa fa, con i numeri veri, e ha il pulsante (Spazio). Quella di John e Jane, una volta comprata, si sceglie da lì. Caselle e riquadro sono quelli della scheda (`casellaUlti` e `dettaglioUlti`).
@@ -273,7 +274,7 @@ Una lezione nuova:
 
 ## La squadra
 
-Chi si può assumere sta nella sede della gilda (`gilda.js`): una bacheca con due gruppi, chi va con John e Jane e chi sta nella gilda, e una pagina per ognuno. Chi vende la bacheca lo dice `R.inVendita`; chi arriva più avanti (`dopo` in `personaggi`) è un posto chiuso con la sagoma, e l'avviso al villaggio è la scena `arrivi`.
+Chi si può assumere sta nella sede della gilda (`gilda.js`): una bacheca con due gruppi, chi va con John e Jane e chi sta nella gilda, e una pagina per ognuno. Chi vende la bacheca lo dice `R.inVendita`; chi arriva più avanti (`dopo` in `personaggi`) è un posto chiuso con la sagoma. Gli otto arrivati con il carro vuoto (`R.inAttesa`) sono sagome con scritto che si trovano dal carro, e toccandole si apre la loro pagina del registro.
 
 Una pagina sola (`squadra.js`) per la squadra della storia, per quella della gilda, per tutte e due dove ne servono due e per quelle miste della Stampede. Si apre dalla torre, dal cimitero, dalla sede della gilda e dalla fossa, e ha tre parti.
 
@@ -359,6 +360,12 @@ Nessuna quest ha uno stato suo: `elenco-quest.js` le ricava ogni volta dai progr
 
 Una quest nuova è una voce in `VOCI`, con i campi spiegati in cima al file, una icona in `ASPETTO.quest.icone` e le sue parole in `grafica.elencoQuest.voci` di `testi.js`, in inglese e in italiano. Se porta in un posto nuovo serve anche una riga in `grafica.elencoQuest.dove`. Una zona nuova della torre ci entra da sola. La pagina (`pagina-quest.js`) non va toccata: l'elenco scorre, e se nel riquadro non ci sta tutto prima si stringe la testata, poi i passi già fatti diventano una riga sola. Se una quest è troppo lunga anche così, lo dice la prova. Prove: `prove/elenco-quest.js` e `prove/pagina-quest.js`.
 
+## Gli otto da riprendere
+
+Il capogilda ha assunto otto persone, e il carro è arrivato senza. Dal registro (`ingaggi.js`) si va a riprenderle due alla volta, in qualunque ordine, e trovate tutte si affronta il Caporale con due di loro, tre se John o Jane non c'è. Quali capitoli ci sono, i piani e il premio stanno in `DATI.ingaggi`; chi parla nelle scene d'ingresso in `ASPETTO.ingaggi`; i dialoghi in `grafica.ingaggi.ingressi` e nelle scene `carro`, `trovati…`, `caporale` e `fineRapporto` di `testi.js`. Ogni scena in cui parlano John e Jane ha anche la versione per uno solo, in `sole.scene` o in `ingressiSoli`.
+
+La regola è il cottimo: a ogni round si vuole un numero esatto di mosse su chi comanda. La targa in alto dice quante ne ha avute, il numero del round dopo quando si può sapere, e una tacca rossa per ogni errore; toccandola si legge la regola con i suoi numeri. Mentre si anima la portano avanti `ev_cottimo`, `ev_consegnato` ed `ev_cottimoSbagliato`. Prove: `prove/ingaggi-pagine.js`; le regole in `prove/ingaggi.js`.
+
 ## Musica ed effetti
 
 Nessun file audio: brani ed effetti sono scritti a numeri e note, e il gioco li suona da solo in stile chiptune.
@@ -402,6 +409,8 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `mosse.js` | Le scene delle skill in `MOSSE`, e quelle di ogni modo di attaccare in `MODI` |
 | `quest.js` | Il capogilda in bancarotta che ferma alla zona 8 chi non ha la gilda, e la quest di Juan nel borgo: l'annuncio con la sagoma, l'indizio del capogilda, il passante e la moneta. Aggiunto a `Borgo`, va caricato dopo `borgo.js` |
 | `becchino.js` | La quest del becchino: indizi, scavo, la sua ombra e la sua pietra. Aggiunto a `Borgo`, va caricato dopo `borgo.js` |
+| `carro.js` | Il carro degli otto assunti: chi scende, chi torna e che cosa dicono. Aggiunto a `Borgo`, va caricato dopo `quest.js` |
+| `ingaggi.js` | Il registro delle consegne, le scene d'ingresso, la targa del cottimo e la fine. Aggiunto a `Schermate` e a `Partita` |
 | `segui-quest.js` | La quest seguita nel villaggio: il riquadro in alto, il punto esclamativo su dove si va, la freccia sul bordo, il pulsante Quest. Aggiunto a `Borgo`, va caricato dopo `becchino.js` |
 | `coreografie-gilda.js` | Le ulti e le skill dei sei della gilda, aggiunte a `ULTI` e `MOSSE`. Va caricato dopo `mosse.js` |
 | `coreografie-alternative.js` | Le ulti che si aprono dopo, di tutti, aggiunte a `ULTI`, con i loro fondali. Va caricato dopo `coreografie-gilda.js` |
@@ -468,6 +477,6 @@ I personaggi e gli sfondi li disegna `node grafica/strumenti/disegna.js`; il bor
 
 `index.html?seme=5` ripete sempre la stessa run, `index.html?lingua=it` parte in italiano.
 
-`index.html?prova` entra subito nel Castello di vetro con l'Assassino, la Sacerdotessa e tutto comprato; `?prova=pietra` porta il Guardiano di pietra, e così gli altri. `?prova=becchino` comincia dal villaggio con la sua quest da fare, e `?prova=becchino&ombra` davanti alle due pietre, con gli indizi già trovati. Resta solo in memoria: i salvataggi veri non vengono letti né toccati, e ricaricando si ricomincia.
+`index.html?prova` entra subito nel Castello di vetro con l'Assassino, la Sacerdotessa e tutto comprato; `?prova=pietra` porta il Guardiano di pietra, e così gli altri. `?prova=becchino` comincia dal villaggio con la sua quest da fare, e `?prova=becchino&ombra` davanti alle due pietre, con gli indizi già trovati. `?prova=ingaggi` comincia dal villaggio con il carro appena arrivato; con `&finale` mancano solo il colloquio e il Caporale, con `&solo` uno dei due è stato rapito. Resta solo in memoria: i salvataggi veri non vengono letti né toccati, e ricaricando si ricomincia.
 
 Le lettere sono già disegnate in `lib/carattere.png`, con quanto avanza ognuna in `lib/carattere.json`: così sono uguali su ogni sistema (disegnate all'avvio, su Windows uscivano più spesse e attaccate). Se cambia il carattere o serve una lettera nuova: `node grafica/strumenti/carattere.js`, poi `genera.js`.
