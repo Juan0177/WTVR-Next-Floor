@@ -69,10 +69,10 @@ class Borgo extends Phaser.Scene {
 
   // I boss sono usciti dalle tombe: il becchino non c'è più, e nel cimitero si è aperta una fossa
   get risorti() { return R.stampedeArrivata(this.partita.progressi); }
-  // La quest del becchino (becchino.js), che comincia vinta la prima Stampede. fase: 0 non è ancora ora, 1 si cerca, 2 si sa dov'è. trovati: gli indizi già presi
+  // La quest del becchino (becchino.js), che comincia vinta la prima Stampede. fase: 0 non è ancora ora, 1 si cerca, 2 la sua ombra è davanti alle due pietre, 3 riposa. trovati: gli indizi già presi
   get indagine() {
     const { progressi, scene } = this.partita;
-    return { fase: !this.risorti || !progressi.stampede.vinte ? 0 : scene.includes('sepolti') ? 2 : 1, trovati: Object.keys(ASPETTO.borgo.indizi).filter(id => scene.includes(id)) };
+    return { fase: !this.risorti || !progressi.stampede.vinte ? 0 : scene.includes('riposo') ? 3 : scene.includes('sepolti') ? 2 : 1, trovati: Object.keys(ASPETTO.borgo.indizi).filter(id => scene.includes(id)) };
   }
 
   // --- Entrare e uscire dalla scena --------------------------------------
@@ -129,6 +129,7 @@ class Borgo extends Phaser.Scene {
     this.luci.disegna();
     for (const g of [...m.gente, ...this.gentePassante(nome)]) {
       const p = new Passante(this, ASPETTO.borgo.passi[g.id], g.x, g.y, g.verso);
+      if (g.ombra) p.sprite.setTint(ASPETTO.ambienteOmbre.nemici);
       this.gente.push(Object.assign(p, { id: g.id, casa: g, prossimo: 1500 }));
     }
     this.vita = new Vita(this, m);
@@ -152,8 +153,8 @@ class Borgo extends Phaser.Scene {
     }
     if (this.nome === 'cimitero') for (const { capo, x, y, l } of TOMBE) if (R.tombaAperta(this.partita.progressi, capo)) this.luci.accendi({ x: x * CASELLA + l * CASELLA / 2, y: y * CASELLA + 6 }, [l * 14 + 8, l * 10 + 4, 0], 'ombre');
   }
-  // Quale dei suoi disegni ha adesso: 0 com'era, 1 com'è diventato, e per l'albero 2 dopo che il becchino è sparito, finché non si sa dov'è. Una cosa della quest ha un disegno solo
-  cambiata(o) { const { fase } = this.indagine; return o.fase ? 0 : o.tipo === 'fossaComune' ? fase > 0 : o.tipo === 'fontana' ? this.risorti && fase < 2 : o.tipo === 'alberoSecco' && this.risorti && fase < 2 && this.nome === 'borgo' ? 2 : o.tipo === 'sedeGilda' ? this.sede > 1 : o.capo ? R.tombaAperta(this.partita.progressi, o.capo) : this.nome === 'cimitero' || fase > 1 || this.partita.scene.includes('cimitero'); }
+  // Quale dei suoi disegni ha adesso: 0 com'era, 1 com'è diventato, e per l'albero 2 dopo che il becchino è sparito, finché non riposa. Una cosa della quest ha un disegno solo
+  cambiata(o) { const { fase } = this.indagine; return o.fase ? 0 : o.tipo === 'fossaComune' ? fase > 0 : o.tipo === 'fontana' ? this.risorti && fase < 3 : o.tipo === 'alberoSecco' && this.risorti && fase < 3 && this.nome === 'borgo' ? 2 : o.tipo === 'sedeGilda' ? this.sede > 1 : o.capo ? R.tombaAperta(this.partita.progressi, o.capo) : this.nome === 'cimitero' || fase > 2 || this.partita.scene.includes('cimitero'); }
   // Davanti il protagonista scelto, dietro gli altri. Chi segue parte dalla stessa casella ed esce al primo passo
   formaGruppo(dove) {
     const { progressi, squadra } = this.partita, capo = squadra.protagonista;
@@ -383,8 +384,8 @@ class Borgo extends Phaser.Scene {
   // Ognuno ha frasi diverse prima del guardiano, dopo il guardiano, dopo il Re e quando il villaggio cresce; ogni volta dice la successiva
   frase(gruppo, id) {
     // Un compagno con meno gruppi di frasi è arrivato più tardi: i suoi valgono per le ultime tappe
-    // Chi aspettava qualcuno che è stato riportato a casa parla di quello. Per chi conosceva il becchino vale lo stesso, quando si scopre dov'è
-    const torna = [...(this.indagine.fase > 1 ? ['becchino'] : []), ...this.partita.progressi.tornati].reverse().find(x => TESTI[this.partita.lingua].grafica[gruppo][id].dopo?.[x]);
+    // Chi aspettava qualcuno che è stato riportato a casa parla di quello. Per chi conosceva il becchino vale lo stesso, quando riposa
+    const torna = [...(this.indagine.fase > 2 ? ['becchino'] : []), ...this.partita.progressi.tornati].reverse().find(x => TESTI[this.partita.lingua].grafica[gruppo][id].dopo?.[x]);
     if (torna) {
       const chiave = [gruppo, id, torna].join('.'), n = this.dette?.[chiave] || 0;
       (this.dette ??= {})[chiave] = n + 1;
@@ -398,6 +399,7 @@ class Borgo extends Phaser.Scene {
     const prima = g.casa.verso, p = this.partita;
     g.guarda(this.capo);
     if (g.compagno) { await this.dice(this.eroe(g.id), this.frase('compagni', g.id)); g.verso = prima; return g.disegna(); }
+    if (g.casa.ombra) return this.davantiAllOmbra();
     if (g.id === 'passante') return this.proponeSfida();
     if (g.id === 'capogilda' && this.daCercare()) { await this.indizio(); g.metti(g.x, g.y, prima); return p.schermate.vai('gilda'); }
     if (g.id === 'mercante') g.metti(g.x, g.y, 'giu');
@@ -476,6 +478,7 @@ class Borgo extends Phaser.Scene {
     try {
       const { progressi, scene } = this.partita;
       if (!this.salutato) { this.salutato = true; await this.benvenuto(); }
+      if (this.nome === 'cimitero' && scene.includes('battuto') && !scene.includes('riposo')) return this.riposa();   // si è appena vinto
       if (this.cacciati) { this.cacciati = false; return this.permesso(); }
       if (R.nellaGilda(progressi, DATI.gilda.quest.chi) && !scene.includes('moneta')) { this.arriva('borgo', 'passante'); this.rientrati = false; return this.moneta(); }
       if (R.reclutaInArrivo(progressi)) {       // dopo la Fucina sono in due, uno dietro l'altro
@@ -590,7 +593,9 @@ class Borgo extends Phaser.Scene {
       const foglio = ASPETTO.borgo.passi[d.chi.volto], trama = this.textures.get(foglio), Y = y + Math.floor((a - 56) / 2);
       if (!trama.has('volto')) trama.add('volto', 0, ...(ASPETTO.borgo.volti[d.chi.volto] || [0, 0]), 16, 16);
       q.scheda(x + 10, Y, 56, 56, C.prato, C.oro, q.fondo, 2);
-      q.pezzi.add(this.add.image(x + 14, Y + 4, foglio, 'volto').setOrigin(0).setScale(3));
+      const volto = this.add.image(x + 14, Y + 4, foglio, 'volto').setOrigin(0).setScale(3);
+      if (this.gente.some(g => g.id === d.chi.volto && g.casa.ombra)) volto.setTint(ASPETTO.ambienteOmbre.nemici);   // chi è un'ombra lo è anche di faccia
+      q.pezzi.add(volto);
     }
     d.x = x + 14 + lato;
     q.testo(d.x, y + 9, d.chi.nome(), d.chi.volto ? C.oro : C.tenue);

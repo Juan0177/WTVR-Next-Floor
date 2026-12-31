@@ -1,9 +1,9 @@
-// La quest del becchino vista da chi gioca: gli indizi nel cimitero, lo scavo, la sua pietra e che cosa cambia dopo. Le regole della quest sono in grafica/becchino.js: node --test prove/becchino.js
+// La quest del becchino vista da chi gioca: gli indizi nel cimitero, lo scavo, la sua ombra, la sua pietra e che cosa cambia dopo. La quest è in grafica/becchino.js: node --test prove/becchino.js
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
-const { ASPETTO, DATI, TESTI, R, Partita } = require('./schermata'), { progressi: pronti } = require('./simula-stampede');
+const { ASPETTO, DATI, TESTI, R, Partita, schermata, dentro } = require('./schermata'), { progressi: pronti } = require('./simula-stampede');
 const D = R.dati, LINGUE = Object.keys(TESTI), { lascito } = DATI.cimitero, copia = x => JSON.parse(JSON.stringify(x));
 const grafica = path.join(__dirname, '../grafica'), leggi = f => fs.readFileSync(path.join(grafica, f), 'utf8'), fatti = {};
-const { indizi: INDIZI, scene: SCENE, cose: COSE } = ASPETTO.borgo, IDS = Object.keys(INDIZI), QUEST = ['pista', 'sepolti', 'pietra'];
+const { indizi: INDIZI, scene: SCENE, cose: COSE } = ASPETTO.borgo, IDS = Object.keys(INDIZI), QUEST = ['pista', 'sepolti', 'ombra', 'battuto', 'riposo', 'pietra'], PARLATE = QUEST.filter(s => s !== 'battuto');
 
 // Un borgo che non si vede ma in cui si cammina davvero, come in stampede-pagine.js
 const sprite = foglio => { const o = { foglio, visible: true, active: true, setVisible(v) { o.visible = v; return io; } }, io = new Proxy(o, { get: (q, k) => (k in q ? q[k] : () => io), set: (q, k, v) => { q[k] = v; return true; } }); return io; };
@@ -11,15 +11,15 @@ const finto = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimiti
 const { Borgo, MAPPE, SPORGE, mappaDi, tappeDi, caselleChiuse } = new Function('ASPETTO', 'DATI', 'D', 'R', 'TESTI', 'Phaser', 'Effetti', 'Controller', 'Luci', 'Vita', ['mappe.js', 'borgo.js', 'quest.js', 'becchino.js'].map(leggi).join('\n') + '; return { Borgo, MAPPE, SPORGE, mappaDi, tappeDi, caselleChiuse };')(ASPETTO, DATI, D, R, TESTI, { Scene: class {} }, { fai() {}, passo() {} }, { verso: null }, finto, finto);
 // Tutto ciò che si è già visto quando si vince la prima Stampede, tranne la quest
 const VISTE = [...Object.keys(SCENE), ...ASPETTO.borgo.segnate].filter(s => !QUEST.includes(s) && !IDS.includes(s)), senza = (...via) => VISTE.filter(s => !via.includes(s));
-// fase: 0 prima di vincere, 1 si cerca, 2 si sa. trovati: gli indizi già presi. risponde: quale scelta si tocca. letto: un salvataggio da cui ripartire
+// fase: 0 prima di vincere, 1 si cerca, 2 c'è la sua ombra, 3 riposa. trovati: gli indizi già presi. risponde: quale scelta si tocca. letto: un salvataggio da cui ripartire
 function villaggio({ tappa = 'giardino', fase = 1, trovati = fase > 1 ? IDS : [], scene = VISTE, nome = 'cimitero', dove = 'porta', lingua = 'it', risponde = 0, letto, capo = 'lui', cura } = {}) {
-  const p = Object.assign(Object.create(Partita.prototype), { lingua, progressi: copia(fatti[tappa] ??= pronti(R, tappa)), scene: [...scene, ...(fase ? ['pista'] : []), ...trovati, ...(fase > 1 ? ['sepolti', 'pietra'] : [])], scoperte: [], riserve: [], lezioni: [], consigliVisti: [], stato: null, salvataggi: [], vesti() {},
+  const p = Object.assign(Object.create(Partita.prototype), { lingua, progressi: copia(fatti[tappa] ??= pronti(R, tappa)), scene: [...scene, ...(fase ? ['pista'] : []), ...trovati, ...(fase > 1 ? ['sepolti', 'ombra'] : []), ...(fase > 2 ? ['battuto', 'riposo', 'pietra'] : [])], scoperte: [], riserve: [], lezioni: [], consigliVisti: [], stato: null, salvataggi: [], vesti() {},
     salva() { this.salvataggi.push(this.testoSalvataggio()); }, fatto: [] });
   p.progressi.stampede.vinte = +(fase > 0);
   if (cura) R.scegliRecluta(p.progressi, cura);
   p.squadra = p.squadraNuova(); p.squadra.protagonista = capo;
   if (letto) p.applica(R.leggiSalvataggio(letto));
-  p.schermate = { vai(x) { p.fatto.push(x); } };
+  p.schermate = { vai(x) { p.fatto.push(x); }, chiudi() {} };
   const b = Object.assign(Object.create(Borgo.prototype), { partita: p, detto: [], scelte: [], istanti: [], risponde, mondo: [], gente: [], gruppo: [], tasti: [], cose: new Map(), dette: {}, bloccato: 0, attivo: false, salutato: true, schermo: finto, luci: finto, vita: finto, cameras: finto, time: { now: 0, delayedCall() {} }, scene: finto,
     add: { sprite: (x, y, f) => sprite(f), image: (x, y, f) => sprite(f), rectangle: () => sprite(), graphics: () => sprite() }, inquadra() {}, async pausa() {}, passa: f => f(),
     async dice(chi, testo, scelte) { b.istanti.push(p.testoSalvataggio()); b.detto.push(`${chi.nome()}: ${testo()}`); if (scelte) b.scelte.push(scelte.map(f => f())); return scelte && b.risponde; } });
@@ -47,7 +47,7 @@ function raggiunte(b) {
   return viste;
 }
 // Ogni momento della quest: prima, con ogni gruppo di indizi già presi, e dopo
-const MOMENTI = [{ fase: 0 }, ...Array.from({ length: 16 }, (_, n) => ({ fase: 1, trovati: IDS.filter((_, i) => n >> i & 1) })), { fase: 2 }], detta = ({ fase, trovati = [] }) => `fase ${fase} [${trovati}]`;
+const MOMENTI = [{ fase: 0 }, ...Array.from({ length: 16 }, (_, n) => ({ fase: 1, trovati: IDS.filter((_, i) => n >> i & 1) })), { fase: 2 }, { fase: 3 }], detta = ({ fase, trovati = [] }) => `fase ${fase} [${trovati}]`;
 
 // --- Prima ---
 test('prima di vincere la Stampede non c\'è niente da cercare e niente cambia, anche con le zone 9 e 10 finite', async () => {
@@ -56,6 +56,7 @@ test('prima di vincere la Stampede non c\'è niente da cercare e niente cambia, 
     assert.equal(b.partita.progressi.stampede.vinte, 0); assert.equal(b.indagine.fase, 0, tappa); assert.equal(b.risorti, risorti);
     for (const q of [...oggetti, ...azioni, ...luci]) assert.ok(!q.indizio && (!q.fase || q.fase.includes(0)), `${tappa}: ${q.tipo || q.indizio}`);
     for (const x of ['solchi', 'vanga', 'registro', 'freccia', 'impronte', 'tombaBecchino', 'fossePiccole']) assert.ok(!b.cose.has(x), x);
+    assert.ok(!b.gente.length, 'nessuno fa la guardia');
     if (risorti) assert.equal(b.cose.get('fossaComune').foglio, COSE.fossaComune[0], 'la vanga è ancora nella fossa');
     assert.deepEqual(await va(b, 13, 3), [`${cosa('lapidi')}: ${testi('it').cartelli.lapidi}`]); assert.deepEqual(b.scelte, []);
     for (const id of ['lui', 'lei']) assert.ok(!b.suggerisce(id));
@@ -131,7 +132,8 @@ test('chi segue dice dove cercare solo nel cimitero e solo finché si cerca', as
       const compagno = b.gruppo.find(g => !['lui', 'lei'].includes(g.id)); await mai(b, compagno.id);
     }
     await mai(villaggio({ lingua, capo, nome: 'borgo', dove: 'torre' }), altro);
-    for (const fase of [0, 2]) await mai(villaggio({ lingua, capo, fase, dove: 'fossa' }), altro);
+    for (const fase of [0, 3]) await mai(villaggio({ lingua, capo, fase, dove: 'fossa' }), altro);
+    assert.equal(await chiede(villaggio({ lingua, capo, fase: 2, dove: 'fossa' }), altro), `${villaggio({ lingua }).partita.nomeEroe(altro)}: ${parole.becchino}`);
   }
 });
 
@@ -151,46 +153,84 @@ test('"Non ora" non cambia niente, e si può scavare dopo', async () => {
     b.risponde = 0; await va(b, ...dove('lapidi')); assert.equal(b.indagine.fase, 2);
   }
 });
-test('scavando c\'è la scena, poi si è davanti alla pietra del becchino con l\'essenza in tasca', async () => {
-  assert.ok(lascito > 0);
-  for (const lingua of LINGUE) for (const da of ARRIVI) {
-    const b = villaggio({ trovati: IDS, lingua, dove: da }), p = b.partita, { essenza } = p.progressi, t = testi(lingua), letto = await va(b, ...dove('lapidi'));
-    assert.equal(letto.length, 1 + SCENE.sepolti.length + SCENE.pietra.length, da); assert.equal(p.progressi.essenza, essenza + lascito);
-    assert.ok(letto.at(-1).includes(lascito)); assert.ok(letto.some(q => q.startsWith(t.becchino.nome + ': ')), 'adesso ha un nome');
-    for (const q of letto) assert.doesNotMatch(q, /undefined|\{|grafica\./);
-    assert.deepEqual([b.nome, b.capo.x, b.capo.y], ['cimitero', ...MAPPE.cimitero.arrivi.pietra.slice(0, 2)]); assert.equal(b.davanti?.azione?.indizio, 'pietra');
+test('scavando esce la sua ombra, parla, e si apre la pagina da cui la si sfida', async () => {
+  for (const lingua of LINGUE) for (const da of ARRIVI.filter(a => a !== 'becchino')) {
+    const b = villaggio({ trovati: IDS, lingua, dove: da }), p = b.partita, { essenza } = p.progressi, letto = await va(b, ...dove('lapidi'));
+    assert.equal(letto.length, 1 + SCENE.sepolti.length + SCENE.ombra.length, da); assert.equal(p.progressi.essenza, essenza, 'il premio è per chi vince');
+    for (const q of letto) assert.doesNotMatch(q, /undefined|\{|grafica\.|Egidio/, 'il nome lo dice solo alla fine');
+    assert.deepEqual([b.nome, b.capo.x, b.capo.y], ['cimitero', ...MAPPE.cimitero.arrivi.becchino.slice(0, 2)]); assert.equal(b.davanti?.persona?.id, 'becchino');
+    assert.deepEqual(p.fatto, ['tomba']); assert.equal(p.schermate.tombaScelta, R.BECCHINO); assert.equal(b.indagine.fase, 2);
+    assert.ok(b.cose.has('fossePiccole') && !b.cose.has('tombaBecchino')); for (const x of ['solchi', 'vanga', 'registro', 'freccia', 'impronte']) assert.ok(!b.cose.has(x), `${x} non c'è più`);
+  }
+});
+test('chi torna senza averla battuta la ritrova lì, che dice una cosa sola', async () => {
+  for (const lingua of LINGUE) {
+    const b = villaggio({ fase: 2, lingua, dove: 'becchino' }), t = testi(lingua), { ancora } = t.becchino;
+    for (const frase of [...ancora, ancora[0]]) { b.detto.length = 0; b.partita.fatto.length = 0; b.premiA(); await quieto(); assert.deepEqual(b.detto, [`${t.gente.becchino.nome[0]}: ${frase}`]); assert.deepEqual(b.partita.fatto, ['tomba']); }
+    b.detto.length = 0; await b.racconta(); assert.deepEqual(b.detto, [], 'tornando da una sconfitta non riparte niente');
+    assert.deepEqual(await va(b, 13, 3), [`${t.cose.lapidiVuote}: ${t.cartelli.lapidiVuote}`], 'le pietre si leggono lo stesso');
+  }
+});
+test('con una run in sospeso, prima si sceglie che cosa farne', async () => {
+  const b = villaggio({ fase: 2, dove: 'becchino', risponde: 2 }), p = b.partita;
+  p.stato = R.iniziaRun(copia(p.progressi), 1, false, 'cripta'); b.premiA(); await quieto();
+  assert.equal(b.detto.length, 2); assert.equal(b.scelte.length, 1); assert.deepEqual(p.fatto, []);
+});
+test('sulla sua pietra c\'è il nome, e a turno John e Jane dicono qualcosa', async () => {
+  for (const lingua of LINGUE) {
+    const b = villaggio({ fase: 3, lingua, dove: 'pietra' }), t = testi(lingua), { davanti } = t.becchino, { essenza } = b.partita.progressi;
+    for (const [i, frase] of [...davanti, davanti[0]].entries()) { b.detto.length = 0; b.premiA(); await quieto(); assert.deepEqual(b.detto, [`${t.cose.tombaBecchino}: ${t.cartelli.tombaBecchino}`, `${b.partita.nomeEroe(i % 2 ? 'lui' : 'lei')}: ${frase}`]); }
+    assert.equal(davanti.length % 2, 0, 'ognuno dice sempre le sue'); assert.equal(b.partita.progressi.essenza, essenza); assert.ok(!b.gente.length, 'non torna');
+  }
+});
+// Finisce lo scontro come farebbe la partita: vinto o perso, incassa e salva, poi si esce
+function combatte(b, vinta) {
+  const p = b.partita, s = p.stato = R.iniziaOmbra(p.progressi, 5, R.BECCHINO); assert.ok(s); p.borgo = b;
+  if (!vinta) s.fase = 'sconfitta';
+  else for (let i = 0; s.fase !== 'uscita' && i < 5000; i++) {
+    for (const n of s.nemici) n.pv = Math.min(n.pv, 1);
+    for (const e of s.eroi) e.pv = e.pvMax;
+    if (s.fase === 'parata') R.risolviParata(s, 'blocco'); else if (s.fase === 'avanza') R.avanza(s); else if (R.coperte(s)) R.giraCarta(s, R.cartaAutomatica(s)); else { const m = R.sceltaAutomatica(s); R.esegui(s, m.skill, m.bersaglio); }
+  }
+  assert.equal(s.fase, vinta ? 'uscita' : 'sconfitta');
+  p.incassa([]); p.incassa([]);
+}
+test('persa non cambia niente, vinta c\'è la fine della storia e poi la sua pietra', async () => {
+  for (const lingua of LINGUE) {
+    const b = villaggio({ fase: 2, lingua, dove: 'becchino' }), p = b.partita, { essenza } = p.progressi, t = testi(lingua);
+    p.ferma = () => {};
+    combatte(b, false); p.esci(); await b.racconta();
+    assert.deepEqual([b.nome, b.davanti?.persona?.id, b.indagine.fase], ['cimitero', 'becchino', 2]); assert.deepEqual(b.detto, []); assert.equal(p.progressi.essenza, essenza);
+    combatte(b, true); assert.ok(p.scene.includes('battuto')); assert.equal(p.progressi.essenza, essenza + lascito, 'una volta sola anche se si incassa due volte');
+    p.stato.fase = 'uscita'; p.esci(); p.stato = null; await b.racconta();
+    assert.equal(b.detto.length, SCENE.riposo.length + SCENE.pietra.length); for (const q of b.detto) assert.doesNotMatch(q, /undefined|\{|grafica\./);
+    assert.ok(b.detto.some(q => q.includes('Egidio'))); assert.equal(b.indagine.fase, 3); assert.equal(b.davanti?.azione?.indizio, 'pietra');
     for (const x of ['tombaBecchino', 'fossePiccole']) assert.equal(b.cose.get(x)?.foglio, COSE[x][0], x);
-    for (const x of ['solchi', 'vanga', 'registro', 'freccia', 'impronte']) assert.ok(!b.cose.has(x), `${x} non c'è più`);
+    assert.ok(!b.gente.length); b.detto.length = 0; await b.racconta(); assert.deepEqual(b.detto, []);
     assert.deepEqual(await va(b, 13, 3), [`${t.cose.lapidiVuote}: ${t.cartelli.lapidiVuote}`]);
   }
 });
-test('con la sua pietra si parla, e le frasi girano', async () => {
-  for (const lingua of LINGUE) {
-    const b = villaggio({ fase: 2, lingua, dove: 'pietra' }), { sotto, nome } = testi(lingua).becchino, { essenza } = b.partita.progressi, giro = [...sotto, sotto[0]];
-    for (const frase of giro) { b.detto.length = 0; b.premiA(); await quieto(); assert.deepEqual(b.detto, [`${nome}: ${frase}`]); }
-    assert.equal(new Set(sotto).size, sotto.length); assert.equal(b.partita.progressi.essenza, essenza);
-  }
-});
 test('l\'essenza si prende una volta sola, in qualunque momento si chiuda il gioco', async () => {
-  const intera = villaggio({ trovati: IDS }), { essenza } = intera.partita.progressi;
-  await va(intera, ...dove('lapidi'));
-  const chiusi = [...new Set([...intera.istanti, ...intera.partita.salvataggi])], casi = { 1: 0, 2: 0 };
-  for (const letto of chiusi) {
-    const b = villaggio({ letto }), p = b.partita, { fase } = b.indagine, aMetà = fase === 2 && !p.scene.includes('pietra'); casi[fase]++;
-    assert.equal(p.progressi.essenza, essenza + (fase > 1 ? lascito : 0), `riaprendo in fase ${fase}`);
-    const letto2 = await va(b, ...dove(fase > 1 ? 'pietra' : 'lapidi'));
-    if (aMetà) assert.equal(letto2.length, SCENE.pietra.length, 'la fine della storia si sente lo stesso');
-    assert.equal(p.progressi.essenza, essenza + lascito); assert.ok(QUEST.every(s => p.scene.includes(s)));
-    const dopo = villaggio({ letto: p.testoSalvataggio() }); await va(dopo, ...dove('pietra')); await va(dopo, 13, 3);
-    assert.equal(dopo.partita.progressi.essenza, essenza + lascito); assert.equal(dopo.detto.length, 1);
+  const intera = villaggio({ trovati: IDS }), p = intera.partita, { essenza } = p.progressi;
+  await va(intera, ...dove('lapidi')); const prima = [...intera.istanti, ...p.salvataggi]; intera.istanti.length = p.salvataggi.length = 0;
+  combatte(intera, true); p.stato = null; p.esci = Partita.prototype.esci; p.ferma = () => {}; intera.arriva('cimitero', 'becchino'); await intera.racconta();
+  const casi = {};
+  for (const [letto, vinta] of [...prima.map(x => [x, false]), ...intera.istanti.map(x => [x, true]), ...p.salvataggi.map(x => [x, true])]) {
+    const b = villaggio({ letto }), q = b.partita, { fase } = b.indagine; (casi[fase] ??= []).push(vinta);
+    assert.equal(q.scene.includes('battuto'), vinta, 'la vittoria e il premio stanno nello stesso salvataggio'); assert.equal(q.progressi.essenza, essenza + (vinta ? lascito : 0), `riaprendo in fase ${fase}`);
+    if (!vinta) { const scritte = await va(b, 13, fase > 1 ? 5 : 3); assert.ok(scritte.length); assert.deepEqual(q.fatto, ['tomba']); assert.equal(q.progressi.essenza, essenza); continue; }
+    if (fase < 3) { const scritte = await va(b, 13, 5); assert.equal(scritte.length, SCENE.riposo.length + SCENE.pietra.length, 'la fine della storia si sente lo stesso'); assert.deepEqual(q.fatto, [], 'non la si affronta di nuovo'); }
+    else await va(b, ...dove('pietra'));
+    assert.equal(q.progressi.essenza, essenza + lascito); assert.ok(QUEST.every(s => q.scene.includes(s)));
   }
-  assert.ok(casi[1] && casi[2] > 1, 'si è chiuso prima, tra le due scene e dopo');
+  assert.ok(casi[1] && casi[2].includes(true) && casi[2].includes(false) && casi[3], 'si è chiuso in ogni punto');
 });
 
 // --- Dopo ---
 test('dopo, la fontana ha di nuovo le teste e sull\'albero non c\'è più sangue, anche per chi non l\'aveva letto', async () => {
   for (const lingua of LINGUE) for (const scene of [VISTE, senza('sangue')]) {
-    const prima = villaggio({ nome: 'borgo', dove: 'torre', scene }), b = villaggio({ fase: 2, nome: 'borgo', dove: 'torre', scene, lingua }), t = testi(lingua);
+    const prima = villaggio({ nome: 'borgo', dove: 'torre', scene }), b = villaggio({ fase: 3, nome: 'borgo', dove: 'torre', scene, lingua }), t = testi(lingua);
+    const ombra = villaggio({ fase: 2, nome: 'borgo', dove: 'torre', scene }); assert.equal(ombra.cose.get('fontana').foglio, COSE.fontana[1], 'finché non riposa resta tutto com\'è'); assert.equal(ombra.cose.get('alberoSecco').foglio, COSE.alberoSecco[2]);
     assert.equal(prima.cose.get('fontana').foglio, COSE.fontana[1]); assert.equal(prima.cose.get('alberoSecco').foglio, COSE.alberoSecco[2]);
     assert.equal(b.cose.get('fontana').foglio, COSE.fontana[0]); assert.equal(b.cose.get('alberoSecco').foglio, COSE.alberoSecco[1]);
     assert.deepEqual(await va(b, ...FONTANA), [`${t.cose.fontanaRiparata}: ${b.t('cartelli.fontanaRiparata')}`]);
@@ -198,15 +238,15 @@ test('dopo, la fontana ha di nuovo le teste e sull\'albero non c\'è più sangue
   }
 });
 test('dopo, l\'albero è acceso anche per chi non ha mai parlato con il becchino', () => {
-  const b = villaggio({ fase: 2, nome: 'borgo', dove: 'torre', scene: senza('cimitero', 'sangue') });
+  const b = villaggio({ fase: 3, nome: 'borgo', dove: 'torre', scene: senza('cimitero', 'sangue') });
   assert.equal(b.cose.get('alberoSecco').foglio, COSE.alberoSecco[1], 'fa passare, quindi non può sembrare spento');
 });
-test('Fosca parla del becchino solo quando si sa che fine ha fatto', () => {
+test('Fosca parla del becchino solo quando riposa', () => {
   for (const lingua of LINGUE) {
     const { frasi, dopo } = testi(lingua).compagni.prefica, detta = b => b.frase('compagni', 'prefica')();
     for (const m of MOMENTI) {
-      const b = villaggio({ ...m, lingua }), lette = Array.from({ length: 3 }, () => detta(b)), attese = m.fase > 1 ? dopo.becchino : frasi.at(-1);
-      lette.forEach((t, i) => assert.equal(t, b.partita.t('grafica.compagni.prefica.' + (m.fase > 1 ? 'dopo.becchino.' : `frasi.${frasi.length - 1}.`) + i % attese.length), detta(b)));
+      const b = villaggio({ ...m, lingua }), lette = Array.from({ length: 3 }, () => detta(b)), attese = m.fase > 2 ? dopo.becchino : frasi.at(-1);
+      lette.forEach((t, i) => assert.equal(t, b.partita.t('grafica.compagni.prefica.' + (m.fase > 2 ? 'dopo.becchino.' : `frasi.${frasi.length - 1}.`) + i % attese.length), detta(b)));
     }
   }
 });
@@ -228,7 +268,7 @@ test('in ogni momento nessuna casella ha due cose o due azioni, e nessuna strada
   }
   const prima = raggiunte(villaggio({ fase: 0 }));
   for (const m of MOMENTI) {
-    const b = villaggio(m), adesso = raggiunte(b), nuovi = new Set(posti({ oggetti: b.mappa.oggetti.filter(o => o.fase) }));
+    const b = villaggio(m), adesso = raggiunte(b), nuovi = new Set([...posti({ oggetti: b.mappa.oggetti.filter(o => o.fase) }), ...b.gente.map(g => `${g.x},${g.y}`)]);
     for (const q of prima) assert.ok(adesso.has(q) !== nuovi.has(q), `${detta(m)}: ${q}`);
     for (const [nome, [x, y]] of Object.entries(MAPPE.cimitero.arrivi)) assert.ok(adesso.has(`${x},${y}`), `${detta(m)}: ${nome}`);
     for (const a of [...b.mappa.azioni, ...b.mappa.porte]) assert.ok([[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => adesso.has(`${a.x + i},${a.y + j}`)) || a.tomba, `${detta(m)}: ${a.x},${a.y} non si usa`);
@@ -255,14 +295,14 @@ test('durante e dopo la quest al ritorno non c\'è altro da raccontare', async (
 
 // --- Testi e disegni ---
 test('i testi sono uguali nelle due lingue per forma e segnaposto, con una frase per ogni voce', () => {
-  const forma = v => (typeof v === 'string' ? (assert.ok(v.trim()), [...new Set(v.match(/\{\w+\}/g) || [])].sort().join()) : Array.isArray(v) ? v.map(forma) : Object.fromEntries(Object.keys(v).sort().map(k => [k, forma(v[k])]))), CARTELLI = ['lapidiVuote', 'fontanaRiparata'];
-  const presi = lingua => { const { becchino, scene, cose, cartelli, compagni } = testi(lingua); return { becchino, scene: QUEST.map(s => scene[s]), cose: [...IDS, 'lapidi', ...CARTELLI].map(k => cose[k]), cartelli: CARTELLI.map(k => cartelli[k]), fosca: compagni.prefica.dopo }; };
+  const forma = v => (typeof v === 'string' ? (assert.ok(v.trim()), [...new Set(v.match(/\{\w+\}/g) || [])].sort().join()) : Array.isArray(v) ? v.map(forma) : Object.fromEntries(Object.keys(v).sort().map(k => [k, forma(v[k])]))), CARTELLI = ['lapidiVuote', 'fontanaRiparata', 'tombaBecchino'];
+  const presi = lingua => { const { becchino, scene, cose, cartelli, compagni } = testi(lingua); return { becchino, scene: PARLATE.map(s => scene[s]), cose: [...IDS, 'lapidi', ...CARTELLI].map(k => cose[k]), cartelli: CARTELLI.map(k => cartelli[k]), fosca: compagni.prefica.dopo }; };
   for (const lingua of LINGUE) {
     assert.deepEqual(forma(presi(lingua)), forma(presi('en')), lingua);
     const { becchino, scene } = testi(lingua);
-    assert.deepEqual(Object.keys(becchino.indizi), IDS); assert.deepEqual(Object.keys(becchino.dove), [...IDS, 'lapidi']); assert.equal(becchino.tutti.length, 2);
+    assert.deepEqual(Object.keys(becchino.indizi), IDS); assert.deepEqual(Object.keys(becchino.dove), [...IDS, 'lapidi', 'becchino']); assert.equal(becchino.tutti.length, 2);
     for (const id of IDS) assert.equal(becchino.indizi[id].length, INDIZI[id].length, `${lingua} ${id}`);
-    for (const s of QUEST) assert.equal(scene[s].length, SCENE[s].length, `${lingua} ${s}`);
+    for (const s of PARLATE) assert.equal(scene[s].length, SCENE[s].length, `${lingua} ${s}`);
   }
 });
 test('ogni cosa della quest ha il suo disegno, e il file c\'è', () => {
@@ -272,7 +312,26 @@ test('ogni cosa della quest ha il suo disegno, e il file c\'è', () => {
   for (const id of ['vanga', 'registro', 'freccia', 'tombaBecchino']) assert.ok(SPORGE[id], `${id} si tocca anche in alto`);
   for (const id of IDS) { assert.ok(ASPETTO.borgo.segnate.includes(id), `${id} si perderebbe ricaricando`); assert.ok(MAPPE.cimitero.azioni.some(a => a.indizio === id)); }
 });
+// La pagina da cui la si sfida, con la gilda al completo
+function pagina(lingua, l, a) {
+  const S = schermata(lingua, l, a, S => S.tomba(S.corpo, S.partita)), pr = S.partita.progressi;
+  for (const m of [pr.completate, pr.vinti]) for (const id in m) m[id] = 1;
+  pr.stampede.vinte = 1; pr.quest = 3; R.costruisciGilda(pr); for (const id of Object.keys(DATI.gilda.personaggi)) R.arruola(pr, id);
+  Object.assign(S, { tombaScelta: R.BECCHINO, luogo: 'tomba', conGilda: true });
+  S.partita.borgo = { arriva() {}, tocca: true };
+  S.rifai();
+  return S;
+}
+for (const [l, a] of [[640, 360], [1440, 760], [360, 640], [412, 915]]) for (const lingua of LINGUE) test(`la pagina da cui la si sfida, ${l}x${a} ${lingua}: la regola, il premio, una volta sola e con la squadra della storia`, () => {
+  const S = pagina(lingua, l, a), scritte = [...S.corpo.scritte, ...S.cornice.scritte].map(q => q.t).join(' ').replace(/\s+/g, ' '), t = testi(lingua).becchino.tomba;
+  for (const x of [t.chiede, t.sfida, t.comeFare.split(' ').slice(0, 3).join(' '), String(lascito)]) assert.ok(scritte.includes(x), x);
+  assert.doesNotMatch(scritte, /undefined|NaN|\{|grafica\.|cimitero\./); assert.ok(!S.puoSeconda(R.BECCHINO)); assert.equal(R.volteMassime(R.BECCHINO), 1); assert.equal(R.premioOmbra(S.partita.progressi, R.BECCHINO), lascito, 'è scritto in alto durante lo scontro');
+  assert.ok(!S.cornice.tocchi.some(q => ['meno', 'piu'].includes(q.tasto)), 'non si sceglie quante volte');
+  let fatto; S.partita.sfida = (...x) => { fatto = x; }; S.sfidaTomba(); assert.deepEqual(fatto, [R.BECCHINO, false, 1]);
+});
 test('?prova=becchino comincia dalla quest', () => {
   const prova = cerca => new Function('ASPETTO', 'DATI', 'D', 'R', 'location', leggi('prova.js') + '; return Prova;')(ASPETTO, DATI, D, R, { search: cerca }), scene = cerca => prova(cerca).scene();
   assert.deepEqual([...IDS, ...QUEST].filter(s => scene('?prova=becchino').includes(s)), []); assert.ok([...IDS, ...QUEST].every(s => scene('?prova').includes(s))); assert.ok(prova('?prova=becchino').progressi().stampede.vinte > 0);
+  assert.deepEqual([...IDS, ...QUEST].filter(s => scene('?prova=becchino&ombra').includes(s)), [...IDS, 'pista'], 'con &ombra manca solo di scavare');
+  assert.ok(prova('?prova=becchino&ombra').ombra && !prova('?prova=becchino').ombra);
 });

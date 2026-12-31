@@ -50,7 +50,7 @@ class Partita {
     if (Prova.attiva) {
       Object.assign(this, { progressi: Prova.progressi(), scene: Prova.scene() });
       this.squadra.scelta = true;
-      return Prova.fossa ? schermate.vai('stampede') : Prova.becchino ? schermate.vai('villaggio') : this.entra(false, 'castello');
+      return Prova.fossa ? schermate.vai('stampede') : Prova.becchino ? (Prova.ombra && this.borgo.arriva('cimitero', R.BECCHINO), schermate.vai('villaggio')) : this.entra(false, 'castello');
     }
     schermate.vai('titolo', nota ? { chiave: nota } : null);
   }
@@ -109,6 +109,7 @@ class Partita {
     if (this.stato && Array.isArray(eventi)) R.conta(this.stato, eventi);
     if (this.stato?.scuola) { R.seguiLezione(this.stato, eventi); return eventi; }   // qui non si guadagna e non si salva niente
     R.incassa(this.progressi, this.stato);
+    if (this.stato?.tomba === R.BECCHINO && this.stato.fase === 'uscita' && !this.scene.includes('battuto')) this.scene.push('battuto');   // nello stesso salvataggio del premio: così lo si prende una volta sola
     this.salva();
     return eventi;
   }
@@ -212,6 +213,7 @@ class Partita {
   arreda() {
     const { stato } = this;
     if (stato.stampede) return this.stanza.ambiente('cimitero', stato.piano);   // non sono ombre: sono proprio loro
+    if (stato.tomba === R.BECCHINO) return this.stanza.ambiente('cimitero', 'becchino');   // lui sì, e non ha mai lasciato il suo posto
     const altra = ASPETTO.stagioni[R.stagioneDi(stato)]?.stanza?.[stato.regione];
     // Se dimenticando si spengono le case, lo sfondo è quello con quante cose si sono già dimenticate
     const spente = stato.dimenticati?.length && stato.regione + stato.dimenticati.length;
@@ -292,7 +294,7 @@ class Partita {
   nomeCapo(id) { if (id === R.STAMPEDE) return this.t('stampede.nome'); const [primo, secondo] = D.strega.prova.capi; return id === R.PROVA ? this.t('strega.prova.capi', { primo: this.nomeCapo(primo), secondo: this.nomeCapo(secondo) }) : this.t(`nemici.${id}.nome`); }
   // Le scritte dello scontro, di una tomba o della prova della strega: quella che si sta facendo, o la prossima
   tProva(k, x, livello = R.numeroProva(this.progressi, this.stato)) { const { livelli } = D.strega.prova; return this.t('strega.prova.' + k, { livello, totale: livelli.length, quale: this.t('strega.prova.quali.' + livello), zona: livelli[livello - 1].regione, ...x }); }
-  tOmbra(tomba, k, x) { return tomba === R.STAMPEDE ? this.t('stampede.' + k, { piano: R.pianoMiniboss, ...x }) : tomba === R.PROVA ? this.tProva(k, x) : this.t('cimitero.' + k, x); }
+  tOmbra(tomba, k, x) { return tomba === R.STAMPEDE ? this.t('stampede.' + k, { piano: R.pianoMiniboss, ...x }) : tomba === R.PROVA ? this.tProva(k, x) : this.t((tomba === R.BECCHINO && k in TESTI[this.lingua].grafica.becchino.tomba ? 'grafica.becchino.tomba.' : 'cimitero.') + k, x); }
   // Chi si affronta al cimitero, e quante volte insieme se sono più di una: di una run, o di un salvataggio
   nomeSfidato({ tomba, volte }) { return this.nomeCapo(tomba) + this.perVolte(volte); }
   perVolte(volte) { return volte > 1 ? ' x' + volte : ''; }
@@ -765,7 +767,8 @@ class Partita {
   // Chi attacca, come e con che luce: lo decide ASPETTO
   // altro: ciò che la scena deve sapere oltre alla voce di ASPETTO
   assalto(id, bersagli, mossa, altro) {
-    this.colpo = { luce: 'calda', ...ASPETTO.mosse[mossa], ...altro };
+    const chi = this.vista.get(id), voce = ASPETTO.mosse[mossa];   // diChi: di un nemico che ha una mossa con lo stesso nome di una skill
+    this.colpo = { luce: 'calda', ...voce, ...voce?.diChi?.[chi?.tipo], ...altro };
     return this.stanza.mossa(mossa, this.attore(id), bersagli.map(b => this.attore(b)), this.colpo);
   }
 
@@ -827,6 +830,7 @@ class Partita {
       this.stanza.effetto('fischio', chi.x, chi.petto.y);
       return this.stanza.pausa(D.tempi.azione * 1.5);
     }
+    if (D.azioniNemici[ev.azione].tipo === 'scrive') return this.assalto(ev.id, ev.bersagli, ev.azione);   // chi ha scritto, e che cosa cambia, lo dicono gli eventi che seguono
     if (!ev.bersagli.length) {                // si carica: un lampo rosso e la stanza trema
       Effetti.fai('carica');
       const chi = this.attore(ev.id);
@@ -1296,6 +1300,45 @@ class Partita {
     return this.stanza.pausa(D.tempi.azione * 1.5);
   }
   ev_annuncioLegge(ev) { this.leggi = { ...this.leggi, attive: ev.attive, prossime: ev.prossime }; this.pannello.disegna(); }
+  // Il becchino ha scritto un nome: la pagina gli vola accanto, e sotto ai piedi si apre la fossa
+  async ev_scritto(ev) {
+    const n = this.attore(ev.id), { regia, luci } = this.stanza, { terra, carta } = ASPETTO.regia.colori, ms = 300, da = { x: n.x + n.verso * 62, y: n.y - 62 };   // dove il registro è rimasto aperto
+    this.dico(() => this.t('grafica.registro.scritto', { chi: this.nome(ev.id), eroi: this.elenco(ev.chi) }));
+    for (const id of ev.chi) {
+      const b = this.attore(id), x = b.casa.x - b.verso * (b.a.fianco + 5), y = b.casa.y - 6;
+      regia.metti('davanti', ms, (g, k) => { const X = Math.round(tra(da.x, x, k)), Y = Math.round(tra(da.y, y, k) - Math.sin(k * Math.PI) * 40), l = Math.max(2, Math.round(Math.abs(Math.cos(k * 9)) * 12)); g.fillStyle(0x14111c); g.fillRect(X - l / 2 - 1, Y - 9, l + 2, 18); g.fillStyle(carta[2]); g.fillRect(X - l / 2, Y - 8, l, 16); g.fillStyle(0xc83a34); g.fillRect(X - l / 2 + 1, Y - 2, Math.max(0, l - 2), 3); });
+    }
+    await this.stanza.pausa(ms);
+    this.pannello.disegna();
+    for (const id of ev.chi) {
+      const { x, y } = this.attore(id).casa;
+      luci.lampo(x, this.attore(id).petto.y, ASPETTO.luci.colpoForte, 'rossa', 500);
+      regia.sprizza(x, y, { quanti: 14, colori: terra, forza: 190, peso: 460, verso: -90, apertura: 120, dura: 520, misura: 4, suolo: y + 6, sparsi: 16 });
+      regia.polvere(x, y + 2, 30, ASPETTO.regia.colori.polvere, { misura: 0.7, dura: 380, quanti: 6 });
+    }
+    this.stanza.scossa(3);
+    return this.stanza.pausa(D.tempi.azione * 1.5);
+  }
+  // Chi era nel registro ha mosso. giusto: si è fatto sentire, e la pagina si strappa; altrimenti la fossa scende ancora, e solo dopo il nome se ne va
+  async ev_cancellato(ev) {
+    const b = this.attore(ev.chi), { regia, luci } = this.stanza, { terra, carta } = ASPETTO.regia.colori, { x, y } = b.casa, px = x - b.verso * (b.a.fianco + 5);
+    this.dico(() => this.t('grafica.registro.' + (ev.giusto ? 'cancellato' : 'affonda'), { chi: this.nome(ev.chi) }));
+    Effetti.fai(ev.giusto ? 'strappo' : 'affonda');
+    if (ev.giusto) {
+      regia.taglio(px - 14, y + 8, px + 14, y - 18, 6, [0xffd45a, 0xffffff], { dura: 260 });
+      regia.sprizza(px, y - 6, { quanti: 12, colori: [carta[2], carta[1]], forza: 170, peso: 240, verso: -90, apertura: 120, dura: 620, misura: 4, suolo: y + 6 });
+      luci.lampo(x, b.petto.y, ASPETTO.luci.colpo, 'calda', 420);
+      this.pannello.disegna();
+      return this.stanza.pausa(D.tempi.azione);
+    }
+    if (b.vivo) b.scritto(true, this.vista.get(ev.id)?.errori);
+    luci.lampo(x, b.petto.y, ASPETTO.luci.colpoForte, 'rossa', 500);
+    regia.onda(x, y, 52, [terra[1], terra[0]], { dura: 420 });
+    regia.sprizza(x, y, { quanti: 16, colori: terra, forza: 200, peso: 460, verso: -90, apertura: 130, dura: 560, misura: 4, suolo: y + 6, sparsi: 20 });
+    this.stanza.scossa(4);
+    await this.stanza.pausa(D.tempi.azione * 1.5);
+    this.pannello.disegna();
+  }
   ev_condanna(ev) {
     this.leggi = { ...this.leggi, serie: 0 };
     this.dico(() => this.t('ui.condanna', { chi: this.elenco(ev.chi), leggi: this.nomiLeggi(ev.leggi) }));
