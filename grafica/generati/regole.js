@@ -3353,7 +3353,7 @@ const TESTI = {
     quote: {
       nome: 'Fair Shares', testo: 'Every blow aimed at one person goes to whoever pays this round. Take turns: whoever pays out of turn makes those blows heavier.',
       titolo: 'Round {round}: who pays?', titoloDue: 'Round {round}: which two pay?', titoloSoli: 'Round {round}: one of you, or the other', scegliDue: 'Two pay together: each one takes {parti}% of every blow. Choose the first.', scegliSecondo: '{chi} pays. Who else?', cambia: 'Choose again',
-      volte: 'Paid so far: {volte}', giusto: 'It\'s their turn', avanzo: 'Out of turn by {avanzo}: +{percento}% damage', prende: 'Takes {danno} from the first blows', cade: 'Would fall', arriva: 'Coming this round: {elenco}', mossa: '{chi}: {mosse}', tutti: '{mossa} (everyone)', grazia: 'First mistake: nobody falls this round',
+      volte: 'Paid so far: {volte}', giusto: 'It\'s their turn', avanzo: 'Out of turn by {avanzo}: +{percento}% damage', prende: 'Takes {danno} this round', cade: 'Would fall', arriva: 'Coming this round: {elenco}', mossa: '{chi}: {mosse}', tutti: '{mossa} (everyone)', grazia: 'First mistake: nobody falls this round',
       paga: '{chi} pays this round.', pagaMale: '{chi} pays again: single blows hit harder, +{percento}%.', imposto: 'Nobody else can pay: {chi} pays, and it doesn\'t count.', serie: 'Right rounds in a row: {serie}', premio: '{chi} takes the money and loses a piece of the bar.', deciso: 'on whoever pays',
     },
     // I finali. nome e una riga su come va a finire: le scene stanno nella grafica
@@ -4266,7 +4266,7 @@ const TESTI = {
     quote: {
       nome: 'Un po\' per uno', testo: 'Ogni colpo diretto a uno solo va a chi paga questo round. Fate a turno: chi paga fuori turno rende quei colpi più pesanti.',
       titolo: 'Round {round}: chi paga?', titoloDue: 'Round {round}: quali due pagano?', titoloSoli: 'Round {round}: o tu o l\'altro', scegliDue: 'Si paga in due: ognuno prende il {parti}% di ogni colpo. Scegliete il primo.', scegliSecondo: 'Paga {chi}. E poi?', cambia: 'Scegli di nuovo',
-      volte: 'Ha già pagato: {volte}', giusto: 'È il suo turno', avanzo: 'Fuori turno di {avanzo}: +{percento}% danni', prende: 'Prende {danno} dai primi colpi', cade: 'Cadrebbe', arriva: 'In arrivo questo round: {elenco}', mossa: '{chi}: {mosse}', tutti: '{mossa} (tutti)', grazia: 'Primo errore: in questo round non cade nessuno',
+      volte: 'Ha già pagato: {volte}', giusto: 'È il suo turno', avanzo: 'Fuori turno di {avanzo}: +{percento}% danni', prende: 'Prende {danno} in questo round', cade: 'Cadrebbe', arriva: 'In arrivo questo round: {elenco}', mossa: '{chi}: {mosse}', tutti: '{mossa} (tutti)', grazia: 'Primo errore: in questo round non cade nessuno',
       paga: 'Questo round paga {chi}.', pagaMale: 'Paga ancora {chi}: i colpi singoli fanno più male, +{percento}%.', imposto: 'Non può pagare nessun altro: paga {chi}, e non conta.', serie: 'Round giusti di fila: {serie}', premio: '{chi} prende i soldi e perde un pezzo di barra.', deciso: 'a chi paga',
     },
     // I finali. nome e una riga su come va a finire: le scene stanno nella grafica
@@ -5125,19 +5125,35 @@ function creaRegole(DATI) {
     return [n.id, mosse];
   })));
   const previsioniPaga = (s, ids) => previsioni(conPaga(s, ids));
+  // Che cosa costa a ognuno TUTTO il round se pagano loro e gli eroi non fanno niente, sommando ogni mossa dei nemici: { id: { danno, assorbito, colpi, cade } }, solo per chi viene colpito, anche John al posto di Jane.
+  // Il round si gioca per intero su una copia. Una barra da fermare si conta come se andasse male: è il peggio che può succedere
+  function contoPaga(s, ids) {
+    const conto = {};
+    if (!puoPagare(s, ids)) return conto;
+    const x = structuredClone(s), { fino } = x.quote;
+    scegliPaga(x, ids);
+    for (const e of x.eroi) e.attesa += 2 * G.durataRound;   // nessuno di loro arriva al suo turno
+    while (x.fase === 'parata' || (x.fase === 'avanza' && x.tempo + primo([...vivi(x.eroi), ...vivi(x.nemici)]).attesa <= fino + EPS))
+      for (const e of x.fase === 'parata' ? risolviParata(x, 'fallita') : avanza(x)) {
+        if (e.tipo !== 'danno' || !unita(x, e.id) || unita(x, e.id).lato !== 'eroi') continue;
+        const c = conto[e.id] ??= { danno: 0, assorbito: 0, colpi: 0, cade: false };
+        c.danno += e.valore; c.assorbito += e.assorbito || 0; c.colpi++;
+      }
+    for (const id in conto) conto[id].cade = unita(x, id).pv <= 0;
+    return conto;
+  }
   // Il turno di quel nemico arriva quando si sarà già scelto di nuovo
   const oltreQuote = (s, attesa) => !!s.quote && (s.fase === 'paga' || s.tempo + attesa > s.quote.fino + EPS);
   // Le scelte possibili: uno a testa, o ogni coppia
   const paganti = ({ quote: { possono, quanti } }) => (quanti === 1 ? possono.map(id => [id]) : possono.flatMap((a, i) => possono.slice(i + 1).map(b => [a, b])));
-  // Auto rispetta i turni. Tra chi deve pagare manda chi ci perde di meno rispetto a un round qualunque: così i round leggeri vanno ai fragili e quelli pesanti a chi li regge. Sbaglia turno solo se così salva qualcuno
+  // Auto rispetta i turni. Tra chi deve pagare manda chi in tutto il round ci perde di meno e ha più vita. Sbaglia turno solo se così salva qualcuno
   function pagaAutomatica(s) {
     if (s.fase !== 'paga') return null;
-    const { spavento, fuori } = G.quote.auto, base = e => vivi(s.nemici).reduce((t, n) => t + forzaSu(s, n, e), 0);
+    const { spavento, fuori } = G.quote.auto;
     const costo = ids => {
-      const x = conPaga(s, ids), previste = Object.values(previsioni(x)), colpi = previste.flatMap(i => (i.quota ? [] : i.colpi || []));
-      const perde = colpi.reduce((t, c) => t + c.danno / unita(x, c.id).pvMax, 0), cade = new Set(colpi.filter(c => c.cade).map(c => c.id)).size;
-      const solito = ids.reduce((t, id) => { const e = unita(x, id); return t + base(e) * barraParti(s) / e.pvMax; }, 0), resta = Math.min(...ids.map(id => { const e = unita(x, id); return e.pv / e.pvMax; }));
-      return perde - solito + (1 - resta) * 0.5 + cade * spavento + (x.quote.avanzo ? fuori : 0);
+      const conto = Object.entries(contoPaga(s, ids)), perde = conto.reduce((t, [id, c]) => t + c.danno / unita(s, id).pvMax, 0), cade = conto.filter(([, c]) => c.cade).length;
+      const resta = Math.min(...ids.map(id => { const e = unita(s, id); return e.pv / e.pvMax; }));
+      return perde + (1 - resta) * 0.5 + cade * spavento + (avanzoCon(s, ids) ? fuori : 0);
     };
     return paganti(s).map(ids => ({ ids, costo: costo(ids) })).reduce((a, b) => (b.costo < a.costo - EPS ? b : a)).ids;
   }
@@ -5801,12 +5817,12 @@ function creaRegole(DATI) {
       apreBivio(s, ev, s.tempo + dt);
       return ev;
     }
-    if (s.quote && s.tempo + dt > s.quote.fino + EPS) {   // lo stesso per chi paga
+    const fine = G.furia.fine + rimandata(s), crolla = conFuria(s) && s.tempo + dt > fine * G.durataRound + EPS;
+    if (s.quote && !crolla && s.tempo + dt > s.quote.fino + EPS) {   // lo stesso per chi paga, ma non per un round che non ci sarà
       apreQuote(s, ev, s.tempo + dt);
       return ev;
     }
-    const fine = G.furia.fine + rimandata(s);
-    if (conFuria(s) && s.tempo + dt > fine * G.durataRound + EPS) {
+    if (crolla) {
       s.tempo = fine * G.durataRound;
       ev.push({ tipo: 'crollo', fine });
       for (const e of vivi(s.eroi)) cambia(ev, e, { ...pulito(s), pv: 0 }, 'morte');
@@ -9758,7 +9774,7 @@ function creaRegole(DATI) {
   }
 
   const conScotta = f => (s, ...altro) => { const ev = f(s, ...altro); return ev && scottaLink(s, ev); };
-  return { effettiUlti, serveAdesso, comeUlti: conNodi, mosseEroe, conBravura, saraCritico, contoCritico, probCritico, scegliLato, conLato, previsioniLato, conQuote, soloStoria, scegliPaga, conPaga, previsioniPaga, regolaPaga, azioniRound, avanzoDi, avanzoCon, paganti, pagaAutomatica, finaleAperto, scegliFinale, mosseDi, cresce, piuLato, scordato, daDimenticare, dimentica, prestati, perCorredo, corredoDi, scegliCorredo, allaPari, daRiportare, riporta, riportabili, daDifendere,
+  return { effettiUlti, serveAdesso, comeUlti: conNodi, mosseEroe, conBravura, saraCritico, contoCritico, probCritico, scegliLato, conLato, previsioniLato, conQuote, soloStoria, scegliPaga, conPaga, previsioniPaga, contoPaga, regolaPaga, azioniRound, avanzoDi, avanzoCon, paganti, pagaAutomatica, finaleAperto, scegliFinale, mosseDi, cresce, piuLato, scordato, daDimenticare, dimentica, prestati, perCorredo, corredoDi, scegliCorredo, allaPari, daRiportare, riporta, riportabili, daDifendere,
            ferisci: infliggi, dannoNemico, rinasceAncora, spinta, infrante, vietata, leggiProssime, condannaPrevista, valoriLeggi, serieAssolta, clausoleAperte, clausoleRun, cambiaClausola, valoriClausola, oroClausole,
            versoLivello, MATERIALI, numeroProva, provaAperta, livelloEroe, livelloSkill, massimoEroi, massimoSkill, prossimoLivelloEroe, prossimoLivelloSkill, alzaEroe, alzaSkill, finoEroe, finoSkill, finoGear, alzaEroeMax, alzaSkillMax, compraMax, materialiPiano, piuSkill, piuMosse,
            inNegozio, bloccoSovratempra, sovratempra, valoriSovratempra, bloccoVotiva, votiva, valoriVotiva, bloccoInRosso, inRosso, valoriInRosso, temprePersonali, ricarica, ricaricaCoppia,
