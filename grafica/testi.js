@@ -110,16 +110,16 @@ TESTI.en.grafica = {
   scala: { titolo: 'Interface size', auto: 'Auto', testo: 'Auto picks the largest size that fits.', unica: 'Only one size fits this screen.' },
   menu: 'Menu', pausa: 'Pause', pausaSalvata: 'The fight waits here. If you leave, it is saved and you can resume it later.', salta: 'Skip', schermoIntero: 'Full screen', personaggiTesto: 'Stats, gear and abilities of everyone.', nonOra: 'Not now',
   aiutoTocco: 'Walk with the pad, or tap where you want to go. A talks to people and uses things. The tower is up north. You can\'t miss it.',
-  aiutoTasti: 'Walk with the arrow keys, or click where you want to go. Space talks to people and uses things, Esc opens the menu. The tower is up north. You can\'t miss it.',
+  aiutoTasti: 'Walk with the arrow keys, or click where you want to go. Space talks to people and uses things, Esc opens the menu, Q the quests. The tower is up north. You can\'t miss it.',
   luoghi: { borgo: 'The village', negozio: 'Shop', casa: 'Home', casetta: 'Little house', emporio: 'Emporium', cimitero: 'The graveyard', casaStrega: 'The witch\'s house', gilda: 'The Guild' },
-  aiutoController: 'Walk with the left stick or the d-pad. {conferma} talks to people and uses things, {menu} opens the menu. The tower is up north. You can\'t miss it.',
+  aiutoController: 'Walk with the left stick or the d-pad. {conferma} talks to people and uses things, {menu} opens the menu, {quest} the quests. The tower is up north. You can\'t miss it.',
   controller: {
     titolo: 'Controller', pronto: 'Controller connected.', nessuno: 'No controller found. Connect it and press any of its buttons.',
     testo: 'Pick an action, then press the button you want. If that button was already taken, the two swap. The left stick always moves, the right stick scrolls pages.',
     premi: 'Press a button...', ripristina: 'Reset buttons', numero: 'Button {numero}',
     collegato: 'Controller connected. To change its buttons: open the menu ({menu}), then Controller.', scollegato: 'Controller disconnected.',
     serveTocco: 'Your browser only allows this with a click, a tap or a key.', chiudi: '{tasto} to close',
-    azioni: { conferma: 'Confirm, talk, parry', annulla: 'Back, cancel', ulti: 'Fight: next ultimate', spiega: 'Explain underlined words', prima: 'Previous tab', dopo: 'Next tab', veloce: 'Double speed, zone below, zoom out', auto: 'Auto, zone above, zoom in', legenda: 'Fight: legend. Levels: Max', menu: 'Menu, skip scene', buff: 'Fight: buffs taken', desiderio: 'Fight: coin in the well', su: 'Up', giu: 'Down', sinistra: 'Left', destra: 'Right' },
+    azioni: { conferma: 'Confirm, talk, parry', annulla: 'Back, cancel', ulti: 'Fight: next ultimate', spiega: 'Explain underlined words', prima: 'Previous tab', dopo: 'Next tab', veloce: 'Double speed, zone below, zoom out', auto: 'Auto, zone above, zoom in', legenda: 'Fight: legend. Village: quests. Levels: Max', menu: 'Menu, skip scene', buff: 'Fight: buffs taken', desiderio: 'Fight: coin in the well', su: 'Up', giu: 'Down', sinistra: 'Left', destra: 'Right' },
     tasti: {
       croce: ['D-pad up', 'D-pad down', 'D-pad left', 'D-pad right'],
       xbox: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'Left stick click', 'Right stick click'],
@@ -618,7 +618,7 @@ TESTI.en.grafica = {
   // L'elenco delle quest (elenco-quest.js). voci: una per quest, "zona" vale per tutte le zone. passi: gli id di Quest.VOCI; il conto, quando c'è, lo scrive la pagina
   elencoQuest: {
     titolo: 'Quests', testo: 'What there is to do, and where to go.', attive: 'To do', finite: 'Done', storia: 'Story', secondarie: 'Side quests', nessunaFinita: 'Nothing finished yet. It won\'t take long.', nessunaAttiva: 'Nothing left to do. Rest a little.',
-    segui: 'Follow', seguita: 'Following', smetti: 'Stop following', passi: 'Steps', premio: 'Reward', dovAndare: 'Where to go', altri: 'The rest you\'ll find out on the way.', nuova: 'New', completa: 'Done', ferma: 'On hold', e: ' and ',
+    segui: 'Follow', seguita: 'Following', smetti: 'Stop following', passi: 'Steps', premio: 'Reward', dovAndare: 'Where to go', altri: 'The rest you\'ll find out on the way.', fatti: '{numero} steps already done', gruppi: { storia: 'Story', secondarie: 'Side quest' }, nuova: 'New', completa: 'Done', ferma: 'On hold', e: ' and ',
     finisci: 'Finish {zona} first', avanti: 'Further up the tower',
     attese: { dopo: 'Nothing to do for now. It goes on further up the tower.', insieme: 'It takes both of you. It waits until you\'re together again.' },
     dove: { torre: 'The tower, at the far end of the village.', albero: 'The big tree, in the village.', negozio: 'The merchant, in the red house.', sala: 'Ottavia, among the training dummies by the turnips.', fabbro: 'The blacksmith, by the pond.', cantiere: 'The building site by the big tree.',
@@ -998,16 +998,16 @@ TESTI.it.grafica = {
   scala: { titolo: 'Scala dell\'interfaccia', auto: 'Auto', testo: 'Auto sceglie la più grande che ci sta.', unica: 'Su questo schermo ci sta una misura sola.' },
   menu: 'Menu', pausa: 'Pausa', pausaSalvata: 'Lo scontro resta fermo. Se esci è salvato, e puoi riprenderlo quando vuoi.', salta: 'Salta', schermoIntero: 'Schermo intero', personaggiTesto: 'Statistiche, gear e abilità di ognuno.', nonOra: 'Non ora',
   aiutoTocco: 'Cammina con la croce, oppure tocca il punto in cui vuoi andare. A serve a parlare e a usare le cose. La torre è a nord. Difficile non vederla.',
-  aiutoTasti: 'Cammina con le frecce, oppure clicca il punto in cui vuoi andare. Spazio serve a parlare e a usare le cose, Esc apre il menu. La torre è a nord. Difficile non vederla.',
+  aiutoTasti: 'Cammina con le frecce, oppure clicca il punto in cui vuoi andare. Spazio serve a parlare e a usare le cose, Esc apre il menu, Q le quest. La torre è a nord. Difficile non vederla.',
   luoghi: { borgo: 'Il villaggio', negozio: 'Negozio', casa: 'Casa', casetta: 'Casetta', emporio: 'Emporio', cimitero: 'Il cimitero', casaStrega: 'La casa della strega', gilda: 'La Gilda' },
-  aiutoController: 'Cammina con la levetta sinistra o con le frecce. {conferma} serve a parlare e a usare le cose, {menu} apre il menu. La torre è a nord. Difficile non vederla.',
+  aiutoController: 'Cammina con la levetta sinistra o con le frecce. {conferma} serve a parlare e a usare le cose, {menu} apre il menu, {quest} le quest. La torre è a nord. Difficile non vederla.',
   controller: {
     titolo: 'Controller', pronto: 'Controller collegato.', nessuno: 'Nessun controller trovato. Collegalo e premi un suo tasto qualsiasi.',
     testo: 'Scegli un\'azione, poi premi il tasto che vuoi. Se quel tasto era già occupato, i due si scambiano. La levetta sinistra muove sempre, la destra fa scorrere le pagine.',
     premi: 'Premi un tasto...', ripristina: 'Tasti di partenza', numero: 'Tasto {numero}',
     collegato: 'Controller collegato. Per cambiare i tasti: apri il menu ({menu}), poi Controller.', scollegato: 'Controller scollegato.',
     serveTocco: 'Il browser lo permette solo con un clic, un tocco o un tasto della tastiera.', chiudi: '{tasto} per chiudere',
-    azioni: { conferma: 'Conferma, parla, para', annulla: 'Indietro, annulla', ulti: 'Scontro: prossima ulti', spiega: 'Spiega le parole sottolineate', prima: 'Tab prima', dopo: 'Tab dopo', veloce: 'Velocità doppia, zona sotto, zoom meno', auto: 'Auto, zona sopra, zoom più', legenda: 'Scontro: legenda. Livelli: Max', menu: 'Menu, salta scena', buff: 'Scontro: buff presi', desiderio: 'Scontro: moneta nel pozzo', su: 'Su', giu: 'Giù', sinistra: 'Sinistra', destra: 'Destra' },
+    azioni: { conferma: 'Conferma, parla, para', annulla: 'Indietro, annulla', ulti: 'Scontro: prossima ulti', spiega: 'Spiega le parole sottolineate', prima: 'Tab prima', dopo: 'Tab dopo', veloce: 'Velocità doppia, zona sotto, zoom meno', auto: 'Auto, zona sopra, zoom più', legenda: 'Scontro: legenda. Villaggio: quest. Livelli: Max', menu: 'Menu, salta scena', buff: 'Scontro: buff presi', desiderio: 'Scontro: moneta nel pozzo', su: 'Su', giu: 'Giù', sinistra: 'Sinistra', destra: 'Destra' },
     tasti: {
       croce: ['Freccia su', 'Freccia giù', 'Freccia sinistra', 'Freccia destra'],
       xbox: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'Visualizza', 'Menu', 'Clic levetta sinistra', 'Clic levetta destra'],
@@ -1499,7 +1499,7 @@ TESTI.it.grafica = {
     stagioni: { estate: 'Estate', inverno: 'Inverno', orlo: 'Orlo', fondo: 'Fondo' }, regole: { immuni: 'Immunità', link: 'Link', guscio: 'Guscio' }, teme: 'Teme', resiste: 'Resiste', superata: 'Superata', scambia: 'Scambia le squadre', entra: 'Entrate', mancaTitolo: 'Servono due squadre', manca: 'Combattenti della gilda ancora da assumere: {numero}. La gilda è nel villaggio.', buff: 'Adesso sceglie: {squadra}.', riposo: 'Adesso riposa: {squadra}.' },
   elencoQuest: {
     titolo: 'Quest', testo: 'Che cosa c\'è da fare, e dove andare.', attive: 'Da fare', finite: 'Finite', storia: 'Storia', secondarie: 'Secondarie', nessunaFinita: 'Ancora nessuna finita. Ci vuole poco.', nessunaAttiva: 'Non resta niente da fare. Riposatevi un po\'.',
-    segui: 'Segui', seguita: 'La segui', smetti: 'Non seguire più', passi: 'Passi', premio: 'Premio', dovAndare: 'Dove andare', altri: 'Il resto si scopre andando avanti.', nuova: 'Nuova', completa: 'Finita', ferma: 'In attesa', e: ' e ',
+    segui: 'Segui', seguita: 'La segui', smetti: 'Non seguire più', passi: 'Passi', premio: 'Premio', dovAndare: 'Dove andare', altri: 'Il resto si scopre andando avanti.', fatti: '{numero} passi già fatti', gruppi: { storia: 'Storia', secondarie: 'Secondaria' }, nuova: 'Nuova', completa: 'Finita', ferma: 'In attesa', e: ' e ',
     finisci: 'Prima finite {zona}', avanti: 'Più su nella torre',
     attese: { dopo: 'Per ora non c\'è altro da fare. Continua più su nella torre.', insieme: 'Bisogna essere in due. Aspetta che siate di nuovo insieme.' },
     dove: { torre: 'La torre, in fondo al villaggio.', albero: 'Il grande albero, nel villaggio.', negozio: 'Il mercante, nella casa rossa.', sala: 'Ottavia, tra i manichini vicino all\'orto.', fabbro: 'Il fabbro, vicino allo stagno.', cantiere: 'Il cantiere vicino al grande albero.',

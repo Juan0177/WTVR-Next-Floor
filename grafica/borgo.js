@@ -56,6 +56,7 @@ class Borgo extends Phaser.Scene {
     this.cameras.main.ignore([this.comandi.fondo, this.comandi.pezzi, this.riquadro.fondo, this.riquadro.pezzi, this.nota.fondo, this.nota.pezzi, this.tenda]);
     this.cameras.main.setBackgroundColor(ASPETTO.borgo.vuoto);
     this.creaComandi();
+    this.creaSegui();
     this.scene.setVisible(false);
     this.attivo = this.input.enabled = false;
   }
@@ -118,13 +119,15 @@ class Borgo extends Phaser.Scene {
   async scena(f) {
     this.bloccato++;
     this.strada = null;
-    try { await f(); } finally { this.bloccato--; if (this.attivo) this.disegnaComandi(); }
+    try { await f(); } finally { this.bloccato--; if (this.attivo) { this.obiettivo = null; this.disegnaComandi(); } }
   }
 
+  // Una mappa com'è adesso, con quello che è successo fin qui
+  mappaOra(nome) { return mappaDi(nome, this.livello, this.sede, this.partita.progressi.tornati, this.risorti, this.indagine, this.salaAperta); }
   carica(nome, [x, y, verso]) {
     for (const o of this.mondo) o.destroy();
     this.mondo = []; this.gente = []; this.gruppo = []; this.strada = null;
-    const m = this.mappa = mappaDi(nome, this.livello, this.sede, this.partita.progressi.tornati, this.risorti, this.indagine, this.salaAperta), [sotto, sopra] = ASPETTO.borgo.mappe[disegnoDi(nome, m.livello)];
+    const m = this.mappa = this.mappaOra(nome), [sotto, sopra] = ASPETTO.borgo.mappe[disegnoDi(nome, m.livello)];
     this.nome = nome;
     this.chiuse = caselleChiuse(m);
     this.nelMondo(this.add.image(0, 0, sotto).setOrigin(0).setDepth(-1));
@@ -262,6 +265,7 @@ class Borgo extends Phaser.Scene {
     if (capo.fermo) this.diFila = 0;
     this.inquadra();
     this.segnala(ora);
+    this.segnaMeta(ora);
     const vivo = !!(capo.fermo && this.davanti);
     const tomba = (vivo && !this.bloccato && this.davanti.azione?.tomba) || null, letta = tomba && R.tombaAperta(this.partita.progressi, tomba) ? tomba : null;
     if (vivo !== this.vivo || letta !== this.lapide) { Object.assign(this, { vivo, lapide: letta }); this.disegnaComandi(); }
@@ -614,7 +618,7 @@ class Borgo extends Phaser.Scene {
   async benvenuto() {
     const { squadra } = this.partita;
     if (!squadra.scelta) await this.duetto('inizio');
-    if (!squadra.scelta) await this.dice(this.cosa('aiuto'), () => (Controller.modo === 'pad' ? this.t('aiutoController', { conferma: Controller.nome('conferma'), menu: Controller.nome('menu') }) : this.t(this.tocca ? 'aiutoTocco' : 'aiutoTasti')));
+    if (!squadra.scelta) await this.dice(this.cosa('aiuto'), () => (Controller.modo === 'pad' ? this.t('aiutoController', { conferma: Controller.nome('conferma'), menu: Controller.nome('menu'), quest: Controller.nome('legenda') }) : this.t(this.tocca ? 'aiutoTocco' : 'aiutoTasti')));
   }
   async allaTorre() {
     const { partita: p } = this, { schermate } = p, indietro = () => this.formaGruppo(this.mappa.arrivi.torre);
@@ -795,6 +799,7 @@ class Borgo extends Phaser.Scene {
       if (this.nota.aperta) return this.nota.chiudi();
       if (this.dialogo) { if (['ArrowUp', 'w'].includes(e.key)) this.cursore(-1); if (['ArrowDown', 's'].includes(e.key)) this.cursore(1); return; }
       if (e.key === 'Escape' && !this.bloccato) schermate.vai('menu');
+      if (['q', 'Q'].includes(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) this.alleQuest();
     });
   }
   get tocca() { return this.dito.matches; }
@@ -820,6 +825,7 @@ class Borgo extends Phaser.Scene {
     document.title = this.t('titolo');
     this.nota.chiudi();
     this.inquadra();
+    this.obiettivo = null;                    // da una pagina può essere cambiata, e così la lingua
     this.disegnaComandi();
     this.disegnaDialogo();
   }
@@ -835,23 +841,31 @@ class Borgo extends Phaser.Scene {
     const F = this.formato, B = this.misure, c = this.comandi, C = ASPETTO.colori, p = this.partita, S = p.schermate, g = c.fondo;
     c.ripulisci(0, 0, F.largo);
     if (B.pannello) { const [x, y, l, a] = B.pannello; g.fillStyle(C.spento); g.fillRect(x, y, l, a); g.fillStyle(C.bordo); g.fillRect(x, y, l, 2); }
-    const menu = this.t('menu'), l = c.larga(menu) + 24, tasti = l + (document.fullscreenEnabled ? 84 : 44);
+    if (this.obiettivo?.mappa !== this.mappa) this.leggiQuest();
+    // Da destra: menu, quest, lingua e schermo intero
+    const menu = this.t('menu'), l = c.larga(menu) + 24, conQuest = l + 4 + this.largoQuest(), tasti = conQuest + (document.fullscreenEnabled ? 84 : 44);
     // Quelle che servono dove si è, su più righe se arriverebbero ai pulsanti. Cartello e lapide vengono sotto
     const valute = c.righeValute(Valute.posto(this.nome, p.progressi), F.largo - tasti - 28), alte = valute.length ? 26 + (valute.length - 1) * PASSO_VALUTE.riga : 0, sotto = Math.max(42, 4 + alte + 6);
     if (alte) c.scheda(4, 4, Math.max(...valute.map(r => r.largo)) + 16, alte, C.fondo, C.bordo);
     c.valute(12, 11, valute);
     c.bottone(F.largo - l - 4, 4, l, 30, menu, () => { if (!this.bloccato) S.vai('menu'); }, { tasto: 'menu' });
-    c.bottone(F.largo - l - 44, 4, 36, 30, TESTI[p.lingua].sigla, () => p.cambiaLingua());
-    if (document.fullscreenEnabled) c.bottone(F.largo - l - 84, 4, 36, 30, '', schermoIntero, { icona: 'schermo' });
+    this.bottoneQuest(F.largo - l - 8);
+    c.bottone(F.largo - conQuest - 44, 4, 36, 30, TESTI[p.lingua].sigla, () => p.cambiaLingua());
+    if (document.fullscreenEnabled) c.bottone(F.largo - conQuest - 84, 4, 36, 30, '', schermoIntero, { icona: 'schermo' });
+    const segui = this.disegnaSegui(alte ? 4 + alte + 4 : 4, F.largo - tasti);
+    let detto = null;
     if (this.cartello) {
-      const nome = this.t('luoghi.' + this.nome), w = c.larga(nome) + 28, x = Math.floor((F.largo - w) / 2);
-      c.scheda(x, sotto, w, 26, C.scheda, C.bordoVivo, g, 2);
-      c.centrata(x, sotto + 8, w, nome, C.oro);
+      const nome = this.t('luoghi.' + this.nome), w = c.larga(nome) + 28, [x, y] = this.accantoASegui(w, 26, sotto, segui);
+      detto = { x, y, l: w, a: 26 };
+      c.scheda(x, y, w, 26, C.scheda, C.bordoVivo, g, 2);
+      c.centrata(x, y + 8, w, nome, C.oro);
     } else if (this.lapide && !this.dialogo) {   // davanti a una tomba aperta: di chi è, e a chi servono le sue lacrime
-      const righe = [[p.nomeCapo(this.lapide), C.oro], [S.serve(this.lapide), C.lacrima]].filter(([testo]) => testo), w = Math.max(...righe.map(([testo]) => c.larga(testo))) + 28, x = Math.floor((F.largo - w) / 2);
-      c.scheda(x, sotto, w, 10 + righe.length * 16, C.scheda, C.bordo, g, 2);
-      righe.forEach(([testo, colore], i) => c.centrata(x, sotto + 8 + i * 16, w, testo, colore));
+      const righe = [[p.nomeCapo(this.lapide), C.oro], [S.serve(this.lapide), C.lacrima]].filter(([testo]) => testo), w = Math.max(...righe.map(([testo]) => c.larga(testo))) + 28, a = 10 + righe.length * 16, [x, y] = this.accantoASegui(w, a, sotto, segui);
+      detto = { x, y, l: w, a };
+      c.scheda(x, y, w, a, C.scheda, C.bordo, g, 2);
+      righe.forEach(([testo, colore], i) => c.centrata(x, y + 8 + i * 16, w, testo, colore));
     }
+    this.occupati(segui, detto, { x: 4, y: 4, l: alte && Math.max(...valute.map(r => r.largo)) + 16, a: alte }, { x: F.largo - tasti, y: 4, l: tasti, a: 36 });
     if (!this.croceVisibile || (this.dialogo && !B.pannello)) return;
     const [cx, cy, b] = B.croce, m = Math.floor(b / 2), verso = this.croce?.verso;
     c.scheda(cx - m - b, cy - m, b * 2 + m * 2, m * 2, C.scheda, C.testo, g, 2);
