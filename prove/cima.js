@@ -389,7 +389,7 @@ test('un salvataggio di prima della cima si legge, con o senza una run in corso'
   assert.ok(DATI.versioneSalvataggio >= 55);
   const p = progressi(), s = R.iniziaRun(p, 5, false, 'cripta'); for (let i = 0; i < 12; i++) passo(s);
   const vecchio = JSON.parse(R.scriviSalvataggio(p, {}, s));
-  vecchio.versione = 54;
+  vecchio.versione = 56;
   for (const k of ['finali', 'finale', 'finaleAperto']) delete vecchio.progressi[k];
   for (const x of [vecchio.progressi.completate, vecchio.run.completate]) delete x.cima;
   for (const x of [vecchio.progressi, vecchio.run]) { for (const t of ['portinaio', 'torre']) { delete x.vinti[t]; delete x.ombre?.[t]; } if (x.scalati) delete x.scalati.cima; }

@@ -17,6 +17,8 @@ Object.assign(DATI.generali.quote, JSON.parse(process.env.GENERALI || '{}'));
 const R = creaRegole(DATI), D = R.dati, r = Math.random, scegli = l => l[Math.floor(r() * l.length)], idRegioni = Object.keys(DATI.regioni), REGIONE = 'cima', piani = DATI.regioni[REGIONE].piani;
 const LETTERE = { C: 'chierica', F: 'prefica', R: 'pietra', L: 'gladiatrice', B: 'fuochista', E: 'assassino' }, LOTTA = ['avanza', 'azione', 'parata', 'paga'], TENTATIVI = 5;
 
+// SUBSTAT=alte: tutte le substat al grado più alto, quelle che servono al ruolo. Senza, quelle che ogni pezzo ha da subito
+const SUBSTAT = { healer: ['ricarica', 'cure', 'vita'], tank: ['vita', 'ricarica', 'velocita'], altri: ['critico', 'critDanno', 'attacco'] };
 function progressi(caso, squadra) {
   const p = R.nuoviProgressi(), fatte = idRegioni.slice(0, idRegioni.indexOf(REGIONE)), metà = caso === 'metà', livello = DATI.regioni[REGIONE].livelloMassimo - (metà ? 2 : 0), aperto = x => !x || fatte.includes(x);
   for (const id of fatte) p.completate[id] = 1;
@@ -27,6 +29,7 @@ function progressi(caso, squadra) {
   p.tratti = Object.keys(DATI.personaggi).flatMap(id => R.trattiDi(id).slice(0, metà ? 1 : 3));
   p.reclute = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo);
   for (const x of squadra) R.scegliRecluta(p, LETTERE[x]);
+  if (process.env.SUBSTAT === 'alte') for (const id in p.equip) for (const g of Object.values(p.equip[id]).filter(g => p.gear[g] > 0)) p.substat[g] = { righe: (SUBSTAT[D.personaggi[id].ruolo] || SUBSTAT.altri).map(k => [k, D.substat.gradi.length - 1]), mancati: 0 };
   return p;
 }
 function paga(s, chi) {

@@ -520,7 +520,7 @@ test('Verricello e Riflesso: senza debiti colpiscono più piano, con i debiti pi
     R.entraMeta(s);
     const [n] = s.nemici, forza = q ? 1 + k.danno * q : 1 - k.calma, punto = R.regolaAttiva(s, n);
     assert.equal(n.tipo, tipo);
-    vicini(n.attacco, DATI.nemici[tipo].attacco * forza, `${tipo} ${q}`);
+    vicini(n.attacco, DATI.nemici[tipo].attacco * DATI.regioni.pozzo.torre.danno * forza, `${tipo} ${q}`);
     assert.equal(scheda, Math.round(n.attacco), 'si vede prima di entrare');
     assert.deepEqual([punto.id, punto.errori, punto.tetto, punto.dopo], ['debiti', q, MONETA.massimo, true]);
     assert.ok(Math.abs(punto.danno - 100 * (forza - 1)) < 0.06 && Math.abs(punto.interessi - 100 * k.interessi * q) < 0.06);
@@ -595,7 +595,7 @@ test('fuori dal Pozzo Verricello e Riflesso non hanno monete né regola: cimiter
     const s = R.iniziaOndate(p, seme, 'pozzo');
     s.nemici[0].tipo = METE[seme % 2]; senza(s, 'Sotterranei'); visti.add(s.nemici[0].tipo);
   }
-  const altri = require('./simula-stampede').progressi(R, 'casa'), s = R.iniziaStampede(altri, 1, [['lui', 'lei', 'chierica', 'marina', 'tullio', 'vera'], ['pietra', 'fuochista', 'gladiatrice', 'selva', 'nerina', 'juan']]);
+  const altri = require('./simula-stampede').progressi(R, 'casa'), s = R.iniziaStampede(altri, 1, [['lui', 'lei', 'chierica', 'vera'], ['pietra', 'fuochista', 'selva', 'juan']]);
   R.entraOndata(s); if (s.fase === 'buff') R.scegliBuff(s, s.offerta[0]);
   for (const tipo of METE) { s.nemici[0].tipo = tipo; senza(s, 'Stampede'); }
   assert.equal(visti.size, 2);
@@ -706,7 +706,7 @@ function controlla(s, passi, visti, dove) {
   }
 }
 test('nella Stampede, con due boss insieme, i conti tornano e ognuno ha i suoi errori', () => {
-  const visti = {}, p = require('./simula-stampede').progressi(R, 'casa'), squadre = [['lui', 'lei', 'chierica', 'marina', 'tullio', 'vera'], ['pietra', 'fuochista', 'gladiatrice', 'selva', 'nerina', 'juan']], incontrati = new Set();
+  const visti = {}, p = require('./simula-stampede').progressi(R, 'casa'), squadre = [['lui', 'lei', 'chierica', 'vera'], ['pietra', 'fuochista', 'selva', 'juan']], incontrati = new Set();
   for (let seme = 1; seme <= 6; seme++) {
     const s = R.iniziaStampede(p, seme, squadre);
     for (let i = 0; i < 12 && s.fase === 'schieramento'; i++) {

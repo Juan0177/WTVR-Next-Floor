@@ -13,7 +13,7 @@ function progressi() {
   for (const id in p.livelli) p.livelli[id] = 30;
   return p;
 }
-const conElio = () => { const p = progressi(); for (const k of ['spalla', 'dot']) p[k] = null; for (const id of ['fuochista', 'assassino']) R.scegliRecluta(p, id); return p; };   // sei posti: John, Jane e altri quattro
+const conElio = () => { const p = progressi(); p.scelte.storia[Z.posti] = ['pietra', 'assassino']; return p; };   // quattro posti: John, Jane e altri due
 const nuova = (seme = 1, p = progressi(), regione = 'pozzo') => ({ p, s: R.iniziaRun(p, seme, false, regione) });
 const chi = s => s.eroi.map(e => e.id);
 function vinci(s) {

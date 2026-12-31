@@ -279,11 +279,11 @@ test('un rapito che non torna con il resto si dimentica, senza perdere la partit
     assert.equal(rilegge(p).progressi.rapito, null);
   }
 });
-test('versione 57: i salvataggi di prima si leggono, con la run che avevano', () => {
-  assert.equal(DATI.versioneSalvataggio, 57);
+test('versione 58: i salvataggi di prima si leggono, con la run che avevano', () => {
+  assert.equal(DATI.versioneSalvataggio, 58);
   for (const zona of ['cripta', 'casa', 'cima']) {
     const p = partita({ finite: [...prima(ZONA), 'casa'] }), s = R.iniziaRun(p, 4, false, zona), testo = JSON.parse(R.scriviSalvataggio(p, {}, s));
-    testo.versione = 56;
+    testo.versione = 57;
     delete testo.progressi.rapito;
     for (const x of [testo.progressi, testo.run]) for (const k of ['completate', 'scalati']) delete x[k][ZONA];
     const x = R.leggiSalvataggio(JSON.stringify(testo));
@@ -364,12 +364,15 @@ test('la ripartenza salvata mentre manca porta di nuovo lui, senza chi manca', (
 // --- Il ritorno ---
 test('finito il Mezzanino torna, e se i posti non bastano l\'ultimo compagno resta a casa', () => {
   for (const guida of DUE) {
-    const p = riempi(rapita({ guida, finite: prima(ZONA) })), prima_ = R.squadra(p).slice(1), equip = copia(p.equip), nodi = [...p.nodi];
+    const p = riempi(rapita({ guida, finite: prima(ZONA) })), prima_ = R.squadra(p).slice(1), lì = R.squadra(p, ZONA).slice(1), equip = copia(p.equip), nodi = [...p.nodi];
     assert.equal(prima_.length, R.postiCompagni(p));
     const s = finisce(p, ZONA), via = altro(guida);
     assert.deepEqual([p.rapito, p.guida], [null, guida]);
-    assert.deepEqual(R.squadra(p), [...DUE, ...prima_.slice(0, R.postiCompagni(p))]);
-    assert.deepEqual(s.liberato, { chi: via, aCasa: prima_.slice(R.postiCompagni(p)) });
+    const { chi, aCasa } = s.liberato;
+    assert.equal(chi, via); assert.equal(aCasa.length, 1); assert.ok(lì.includes(aCasa[0]), 'uno di quelli che erano lì');
+    assert.deepEqual([lì.length, R.squadra(p, 'casa').length], [3, 4]);
+    assert.deepEqual(R.squadra(p, 'casa'), [...DUE, ...lì.filter(id => id !== aCasa[0])]);
+    assert.deepEqual(R.squadra(p), [...DUE, ...prima_.filter(id => id !== aCasa[0])], 'e nelle altre zone resta a casa la stessa persona');
     assert.deepEqual([p.equip, p.nodi], [equip, nodi], 'le sue cose sono dov\'erano');
     assert.deepEqual(rilegge(p).progressi, p);
     assert.equal(R.daRapire(p), false);
@@ -383,7 +386,7 @@ test('se i posti bastano non resta a casa nessuno, e anche la ripartenza si acco
   finoInFondo(s, { sana: true });
   s.ripartenza = { regione: 'pozzo', piano: 6, ulti: q.ulti, compagni: [...tutti], buff: [], buffGilda: [], energia: 0, energie: {}, proprie: {}, roundPrecedenti: 0 };
   R.incassa(q, s);
-  assert.deepEqual(q.ripartenza.compagni, tutti.slice(0, R.postiCompagni(q)));
+  assert.deepEqual(q.ripartenza.compagni, tutti.slice(0, R.postiCompagni(q, 'pozzo')));
 });
 test('perso il Mezzanino non torna nessuno', () => {
   const p = rapita({ finite: prima(ZONA) }), s = R.iniziaRun(p, 5, false, ZONA);

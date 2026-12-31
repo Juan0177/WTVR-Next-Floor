@@ -137,7 +137,7 @@ test('il messaggio dice quanto crescono i nemici rispetto all\'ondata appena vin
 
 test('i piani sono rinforzati nella torre, non nei Sotterranei', () => {
   for (const regione of ids) for (const [i, { torre, gruppi, raro }] of DATI.regioni[regione].piani.entries()) {
-    if (!torre) continue;
+    if (!torre || DATI.regioni[regione].posti) continue;   // dove i posti sono contati il rinforzo può anche togliere: la prova è in posti.js
     assert.ok(!raro && torre.vita >= 1 && torre.danno >= 1);
     const p = progressi(regione);
     if (i > 4) p.ripartenza = { regione, piano: i + 1, ulti: 'fuocoIncrociato', compagni: [], buff: [], energia: 0, energie: {}, proprie: {}, roundPrecedenti: 0 };

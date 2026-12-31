@@ -487,7 +487,7 @@ test('nelle zone a due squadre e nella Stampede, quando tocca all\'altra squadra
       else break;
     }
   }
-  const due = [['lui', 'lei', 'chierica', 'marina', 'tullio', 'vera'], ['pietra', 'fuochista', 'gladiatrice', 'selva', 'nerina', 'juan']];
+  const due = [['lui', 'lei', 'chierica', 'vera'], ['pietra', 'fuochista', 'selva', 'juan']];
   for (let seme = 1; seme <= 3; seme++) {
     const s = vero.iniziaStampede(p, seme, due);
     assert.ok(s);

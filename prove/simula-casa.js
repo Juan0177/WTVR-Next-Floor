@@ -3,22 +3,26 @@
 // ignora: come bravo, ma non conosce la regola della Padrona: guarda la mossa scritta su un lato, non quanto è cresciuta né che cosa succede a riprenderlo o a lasciarlo troppo indietro.
 // Casi: tutto ha comprato tutto quello che c'è fino al Pozzo, metà è molto più indietro. In Casa devono venire uguali: conta solo come si gioca.
 // Scelte, cioè che cosa si dimentica dopo i piani 3, 5 e 8: acaso, oppure tre lettere tra C (un compagno), U (le ulti), B (i buff), R (il riposo).
-// Squadre: chi resta fuori dei cinque compagni: elio, livia, brando, bruno, clara.
+// Squadre: i due compagni che vengono, con un più in mezzo: clara+bruno. Gli altri sono livia, brando, elio e fosca; tutte le prova tutte.
 // Per ogni riga: guardiano e boss battuti (vinti / iniziati, dal piano 1), run finite, dove si cade, round contro guardiano e boss, vita persa in media in un piano normale.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
 const { DATI, creaRegole } = require('./carica')({ animali: true });
 // Per tarare senza toccare i dati: MOLT='{"padrona":[1.5,1.2]}' moltiplica vita e attacco di quei nemici
 for (const [id, [vita, attacco]] of Object.entries(JSON.parse(process.env.MOLT || '{}'))) { DATI.nemici[id].vita *= vita; DATI.nemici[id].attacco *= attacco; }
+// TORRE='{"vita":0.6,"danno":0.9}' prova un altro rinforzo per tutta la zona, PIANI='{"5":{"vita":0.6,"danno":0.6}}' quello di un piano solo (si moltiplicano)
+if (process.env.TORRE) DATI.regioni.casa.torre = JSON.parse(process.env.TORRE);
+for (const [n, torre] of Object.entries(JSON.parse(process.env.PIANI || '{}'))) DATI.regioni.casa.piani[n - 1].torre = torre;
 const R = creaRegole(DATI), D = R.dati, r = Math.random, scegli = l => l[Math.floor(r() * l.length)], Z = DATI.regioni.casa, somma = (l, f) => l.reduce((t, x) => t + f(x), 0);
-const MIRA = { medio: 196, bravo: 80, ignora: 80, perfetto: 53 }, FUORI = { elio: 'assassino', livia: 'gladiatrice', brando: 'fuochista', bruno: 'pietra', clara: 'chierica' };
+const MIRA = { medio: 196, bravo: 80, ignora: 80, perfetto: 53 }, CHI = { clara: 'chierica', bruno: 'pietra', livia: 'gladiatrice', brando: 'fuochista', elio: 'assassino', fosca: 'prefica' };
+const TUTTE = Object.keys(CHI).flatMap((a, i, l) => l.slice(i + 1).map(b => [a, b])).filter(l => !(l.includes('clara') && l.includes('fosca'))).map(l => l.join('+'));
 const CASO = { medio: 0.5, bravo: 0.2, ignora: 0.2, perfetto: 0 };   // quante mosse sono a caso
 const COSE = { C: 'compagno', U: 'ulti', B: 'buff', R: 'riposo' };
 
-function progressi(caso, fuori) {
+function progressi(caso, squadra) {
   const p = R.nuoviProgressi(), idRegioni = Object.keys(DATI.regioni);
   for (const id of idRegioni.slice(0, idRegioni.indexOf('casa'))) p.completate[id] = 1;
   p.reclute = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo);
-  for (const id of p.reclute.filter(id => id !== FUORI[fuori])) R.scegliRecluta(p, id);
+  p.scelte.storia[Z.posti] = squadra.split('+').map(x => CHI[x]);
   if (caso === 'metà') return p;
   const q = R.allaPari(p, 'casa');
   return Object.assign(q, { gilda: null, completate: p.completate });
@@ -87,8 +91,8 @@ function lascia(s, scelta, chi) {
   const utili = ['fuochista', 'assassino', 'gladiatrice', 'chierica', 'pietra'].filter(id => via.includes(id));
   if (!R.dimentica(s, cosa, chi === 'medio' ? scegli(via) : process.env.VIA || utili[0])) throw new Error('non si dimentica ' + cosa);
 }
-function gioca({ giocatore: chi, caso, scelta, fuori }, t, s = null) {   // s: una partita già cominciata, da cui riprendere
-  s ??= R.iniziaRun(progressi(caso, fuori), Math.floor(r() * 1e9), false, 'casa');
+function gioca({ giocatore: chi, caso, scelta, squadra }, t, s = null) {   // s: una partita già cominciata, da cui riprendere
+  s ??= R.iniziaRun(progressi(caso, squadra), Math.floor(r() * 1e9), false, 'casa');
   const caso2 = CASO[chi], vita = () => somma(s.eroi, e => Math.max(0, e.pv) / e.pvMax) / s.eroi.length;
   let piano = 0, prima = 0, round = 0;
   for (let i = 0; R.inCorso(s); i++) {
@@ -117,12 +121,12 @@ const nuovo = () => ({ run: 0, piani: {}, round: {}, persa: [0, 0], cade: {}, ba
 function unisci(a, b) { for (const k in b) if (typeof b[k] === 'object') a[k] = unisci(a[k] || (Array.isArray(b[k]) ? [] : {}), b[k]); else a[k] = (a[k] || 0) + b[k]; return a; }
 if (!isMainThread) parentPort.postMessage(workerData.righe.map(x => { const t = nuovo(); for (let i = 0; i < workerData.quante; i++) gioca(x, t); return t; }));
 else if (require.main === module) {
-  const [quante = 400, giocatori = 'medio,bravo,perfetto', casi = 'tutto', scelte = 'acaso', squadre = 'elio'] = process.argv.slice(2), righe = [];
-  for (const giocatore of giocatori.split(',')) for (const caso of casi.split(',')) for (const scelta of scelte.split(',')) for (const fuori of squadre.split(',')) righe.push({ giocatore, caso, scelta, fuori });
+  const [quante = 400, giocatori = 'medio,bravo,perfetto', casi = 'tutto', scelte = 'acaso', squadre = 'clara+bruno'] = process.argv.slice(2), righe = [];
+  for (const giocatore of giocatori.split(',')) for (const caso of casi.split(',')) for (const scelta of scelte.split(',')) for (const squadra of squadre === 'tutte' ? TUTTE : squadre.split(',')) righe.push({ giocatore, caso, scelta, squadra });
   const quanti = require('node:os').cpus().length, pc = ([a, b] = [0, 0]) => (b ? Math.round(a / b * 100) + '%' : '-').padStart(4);
   Promise.all(Array.from({ length: quanti }, () => new Promise((ok, no) => new Worker(__filename, { workerData: { righe, quante: Math.ceil(quante / quanti) } }).on('message', ok).on('error', no)))).then(tutti => righe.forEach((x, i) => {
     const t = tutti.reduce((a, b) => unisci(a, b[i]), nuovo()), tocchi = somma(Object.values(t.barra), n => n) || 1;
-    console.log(`${x.giocatore.padEnd(9)}${x.caso.padEnd(6)}${x.scelta.padEnd(6)}senza ${x.fuori.padEnd(7)} guardiano ${pc(t.piani[5])}  boss ${pc(t.piani[10])}  run ${pc([t.piani[10]?.[0] || 0, t.run])}  piani ${[1, 2, 3, 4, 6, 7, 8].map(k => pc(t.piani[k]).trim()).join(' ')}  persa ${pc(t.persa)}`);
+    console.log(`${x.giocatore.padEnd(9)}${x.caso.padEnd(6)}${x.scelta.padEnd(6)}${x.squadra.padEnd(15)} guardiano ${pc(t.piani[5])}  boss ${pc(t.piani[10])}  run ${pc([t.piani[10]?.[0] || 0, t.run])}  piani ${[1, 2, 3, 4, 6, 7, 8].map(k => pc(t.piani[k]).trim()).join(' ')}  persa ${pc(t.persa)}`);
     console.log(`    round ${Object.entries(t.round).map(([k, [a, b]]) => `${k}:${(a / b).toFixed(1)}`).join(' ')}; cade ${Object.entries(t.cade).map(([k, n]) => `${k}:${n}`).join(' ')}; barra ${Object.entries(t.barra).map(([k, n]) => `${k} ${Math.round(n / tocchi * 100)}%`).join(' ')}`);
   }));
 }

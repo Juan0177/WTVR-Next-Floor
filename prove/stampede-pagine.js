@@ -43,12 +43,12 @@ function gioca(s, vince) {
 
 // --- Le squadre ---
 const squadre = S => R.squadreProposte(S.partita.progressi), fuoriDa = S => R.perStampede(S.partita.progressi).filter(id => !squadre(S).flat().includes(id));
-test('alla fossa si vedono le due squadre da sei, quante combinazioni hanno, e niente esce o si copre', () => ovunque((lingua, formato, caso) => {
+test('alla fossa si vedono le due squadre da quattro, quante combinazioni hanno, e niente esce o si copre', () => ovunque((lingua, formato, caso) => {
   for (const nomi of [undefined, ...LUNGHI]) {
     const S = pagina('stampede', lingua, formato, { nomi });
     assert.deepEqual(squadre(S).map(l => l.length), [T.quanti, T.quanti]);
     assert.deepEqual(S.corpo.facce.map(q => q.tipo), squadre(S).flat(), caso);
-    for (const t of [S.st('squadra', { numero: 1 }), S.st('squadra', { numero: 2 }), S.st('testo'), S.st('forma', { numero: 6 })]) legge(S, t);
+    for (const t of [S.st('squadra', { numero: 1 }), S.st('squadra', { numero: 2 }), S.st('testo'), S.st('forma', { numero: 4 })]) legge(S, t);
     for (const l of squadre(S)) legge(S, S.sq('attive', { numero: R.combinazioni(S.partita.progressi, l, R.perStampede(S.partita.progressi)).filter(k => k.attiva).length }));
     assert.ok(bottone(S, S.st('sfida')) && !bottone(S, S.st('sfida')).ferma); assert.ok(S.cornice.scritte.some(q => q.t === S.st('sfida')), 'il pulsante si legge intero');
     controlla(S, caso);
@@ -57,21 +57,22 @@ test('alla fossa si vedono le due squadre da sei, quante combinazioni hanno, e n
 // Nella pagina delle squadre: si guarda uno, si preme "Scambia" e si tocca con chi
 const tocca = (S, id) => { const t = S.corpo.tocchi.find(t => t.elenco?.[1] === id); if (t) t.azione(); return !!t; };
 const scambia = (S, a, b) => { tocca(S, a); premi(S, S.sq('scambia')); assert.equal(S.daScambiare, a); return tocca(S, b); };
-test('dalla fossa si aprono le squadre: ci sono tutti e quattordici, due fuori', () => {
+test('dalla fossa si aprono le squadre: ci sono tutti e quattordici, sei fuori', () => {
   const S = pagina('stampede');
   S.corpo.tocchi.find(t => !t.parola && !t.bottone).azione();
-  assert.equal(S.luogo, 'squadraStampede'); assert.equal(fuoriDa(S).length, 2); assert.equal(S.corpo.tocchi.filter(t => t.elenco).length, 14);
+  assert.equal(S.luogo, 'squadraStampede'); assert.equal(fuoriDa(S).length, 6); assert.equal(S.corpo.tocchi.filter(t => t.elenco).length, 14);
   assert.deepEqual(S.corpo.tocchi.filter(t => t.elenco).map(t => t.elenco[1]), [...squadre(S).flat(), ...fuoriDa(S)]);
+  legge(S, S.sq('posti.stampede', { posti: T.quanti }));
 });
 test('due si scambiano: tra le squadre e con chi resta fuori, e la scelta si salva', () => {
-  const S = pagina('squadraStampede'), p = S.partita, [[a], [b]] = squadre(S), [c, d] = fuoriDa(S), fuori = () => fuoriDa(S).sort();
+  const S = pagina('squadraStampede'), p = S.partita, [[a], [b]] = squadre(S), [c, ...altri] = fuoriDa(S), fuori = () => fuoriDa(S).sort();
   scambia(S, a, b);
   assert.equal(S.daScambiare, null); assert.equal(p.salvati, 1);
   assert.ok(squadre(S)[0].includes(b) && squadre(S)[1].includes(a));
   scambia(S, a, c);                           // prima chi è in squadra
-  assert.ok(squadre(S)[1].includes(c)); assert.deepEqual(fuori(), [a, d].sort());
+  assert.ok(squadre(S)[1].includes(c)); assert.deepEqual(fuori(), [a, ...altri].sort());
   scambia(S, a, b);                           // e prima chi è fuori
-  assert.ok(squadre(S)[0].includes(a)); assert.deepEqual(fuori(), [b, d].sort());
+  assert.ok(squadre(S)[0].includes(a)); assert.deepEqual(fuori(), [b, ...altri].sort());
   assert.deepEqual(R.leggiSalvataggio(R.scriviSalvataggio(p.progressi)).progressi.stampede.squadre, squadre(S));
 });
 test('non ci si scambia con chi è già nella stessa squadra, e annullando non cambia niente', () => {
@@ -80,7 +81,7 @@ test('non ci si scambia con chi è già nella stessa squadra, e annullando non c
   S.indietro(); assert.equal(S.daScambiare, null); assert.equal(S.luogo, 'squadraStampede');
   assert.deepEqual(squadre(S), prima); assert.equal(S.partita.salvati, 0);
 });
-test('comunque si scambi, le squadre restano due da sei e si può sempre partire', () => {
+test('comunque si scambi, le squadre restano due da quattro e si può sempre partire', () => {
   const S = pagina('squadraStampede', 'it', [360, 640]), { partita: p } = S, ci = R.perStampede(p.progressi);
   let cambi = 0;
   for (let i = 0, x = 7; i < 200; i++) {
@@ -89,7 +90,7 @@ test('comunque si scambi, le squadre restano due da sei e si può sempre partire
     tocca(S, ci[(x >> 8) % ci.length]);
     if (p.salvati > cambi) cambi = p.salvati;
     assert.ok(R.squadreValide(p.progressi, squadre(S)), `tocco ${i}`);
-    assert.deepEqual(S.corpo.tocchi.filter(t => t.elenco).map(t => t.elenco[1]).filter(id => squadre(S).flat().includes(id)).length > 5, true);
+    assert.deepEqual(S.corpo.tocchi.filter(t => t.elenco).map(t => t.elenco[1]).filter(id => squadre(S).flat().includes(id)).length >= T.quanti, true);
   }
   assert.ok(cambi > 30, `scambi: ${cambi}`);
   const due = squadre(S).map(l => [...l].sort());
@@ -99,7 +100,7 @@ test('comunque si scambi, le squadre restano due da sei e si può sempre partire
   assert.deepEqual([p.stato.eroi, p.stato.stampede.altra.eroi].map(l => l.map(e => e.id).sort()), due);
 });
 // Clara e Fosca insieme: si legge ovunque prima di partire, e partire chiede una conferma
-const insieme = p => { const [[...prima], [...seconda]] = R.squadreProposte(p.progressi), [uno, due] = D.generali.rivali.tra, altri = [...prima, ...seconda].filter(id => id !== uno && id !== due); p.progressi.stampede.squadre = [altri.slice(0, 6), [uno, due, ...altri.slice(6)].slice(0, 6)]; while (p.progressi.stampede.squadre[1].length < 6) p.progressi.stampede.squadre[1].push(R.perStampede(p.progressi).find(id => !p.progressi.stampede.squadre.flat().includes(id))); };
+const insieme = p => { const [uno, due] = D.generali.rivali.tra, altri = R.perStampede(p.progressi).filter(id => id !== uno && id !== due); p.progressi.stampede.squadre = [altri.slice(0, T.quanti), [uno, due, ...altri.slice(T.quanti, T.quanti * 2 - 2)]]; };
 test('due rivali nella stessa squadra: un avviso rosso alla fossa e tra le squadre, e una conferma prima di partire', () => ovunque((lingua, formato, caso) => {
   for (const nomi of [undefined, ...LUNGHI]) {
     const S = pagina('stampede', lingua, formato, { nomi, prepara: insieme }), p = S.partita, avviso = S.allarmeStampede(squadre(S));
@@ -120,7 +121,7 @@ test('senza rivali insieme nessun avviso e nessuna conferma: le squadre proposte
   S.vai('stampede'); premi(S, S.st('sfida')); assert.deepEqual(p.fatto, ['piano']);
 });
 test('dopo una sconfitta, o se manca qualcuno, la pagina dice perché e il pulsante è spento', () => ovunque((lingua, formato, caso) => {
-  for (const [come, prepara, testo] of [['persa', p => { p.progressi.stampede.persa = true; }, S => S.st('persa')], ['manca', p => { p.progressi.gilda = p.progressi.gilda.slice(0, 2); }, S => S.st('mancano', { numero: 6, mancano: 2 })]]) {
+  for (const [come, prepara, testo] of [['persa', p => { p.progressi.stampede.persa = true; }, S => S.st('persa')], ['manca', p => { p.progressi.gilda = p.progressi.gilda.slice(0, 2); p.progressi.reclute = p.progressi.reclute.slice(0, 2); }, S => S.st('mancano', { numero: 4, mancano: 2 })]]) {
     const S = pagina('stampede', lingua, formato, { prepara }), p = S.partita;
     controlla(S, `${caso} ${come}`); legge(S, testo(S)); assert.equal(S.corpo.facce.length, 0, 'non c\'è niente da scegliere');
     assert.ok(bottone(S, S.st('sfida')).ferma); assert.ok(S.cornice.pulsanti.at(-1).spento);

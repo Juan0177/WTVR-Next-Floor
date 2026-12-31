@@ -1,4 +1,4 @@
-// La Stampede dei boss: due squadre da sei miste contro tutti i boss e i guardiani delle prime otto zone. node --test prove/stampede.js
+// La Stampede dei boss: due squadre da quattro miste contro tutti i boss e i guardiani delle prime otto zone. node --test prove/stampede.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, creaRegole } = require('./carica')({ animali: true }), R = creaRegole(DATI), { progressi, squadre, scontro } = require('./simula-stampede');
 const T = DATI.stampede, copia = x => JSON.parse(JSON.stringify(x)), gilda = id => !!DATI.gilda.personaggi[id], MISTE = squadre(R, null, 'miste');
@@ -46,7 +46,7 @@ test('ci sono tutti i boss e i guardiani delle prime otto zone, una volta sola, 
   }
   assert.ok(viste.size > 50, 'le coppie cambiano ogni volta');
 });
-test('le squadre sono due da sei con chi si vuole, storia e gilda insieme; tutto il resto non va', () => {
+test('le squadre sono due da quattro con chi si vuole, storia e gilda insieme; tutto il resto non va', () => {
   const p = pronti(), [a, b] = MISTE;
   assert.ok(R.squadreValide(p, MISTE)); assert.ok(R.squadreValide(p, R.squadreProposte(p)));
   assert.ok(a.some(gilda) && a.some(id => !gilda(id)));

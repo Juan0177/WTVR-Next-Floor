@@ -939,7 +939,7 @@ class Schermate extends Phaser.Scene {
     const { titolo: T } = ASPETTO, capo = id => T.torreCapi.find(t => t.regione === id && t.stendardo && progressi.vinti[t.capo] > 0);
     const tocchi = this.quadro.mostra(this.torreVista, largo, alto, zone.map(({ id, senza, prossima }) => (prossima ? { id, nome: p.t(`prossime.${id}.breve`), cantiere: true, scelto: id === zona } : { id, nome: p.t(`regioni.${id}.breve`), foglio: p.scoperte.includes(id) && T.pianiRegione[id], stendardo: capo(id)?.stendardo, chiusa: senza, scelto: id === zona })),
       sotto && { id: 'ondate', nome: p.t('ondate.breve'), scelto: zona === 'ondate' }, { id: 'scuola', nome: this.scuola('breve'), scelto: zona === 'scuola' },
-      this.seconda(zona) ? p.squadraGilda : [...this.presenti().filter(id => D.personaggi[id].ruolo === 'protagonista'), ...(riparte ? R.compagniRipartenza(progressi) : R.squadra(progressi).filter(id => D.personaggi[id].ruolo !== 'protagonista'))], R.livelloVillaggio(progressi));
+      this.seconda(zona) ? p.squadraGilda : this.squadraDiZona(true), R.livelloVillaggio(progressi));
     for (const { id, x, y, l, a, passo } of tocchi) c.tocchi.push({ x, y: y + 37, l, a, tasto: passo && (passo < 0 ? 'sotto' : 'sopra'), azione: () => this.scegliZona(id) });
     c.fondo.fillStyle(C.bordo); c.fondo.fillRect(largo, 37, 1, alto); c.fondo.fillRect(largo, F.alto - M.piede, lato, 1);
     // Accanto al pulsante per entrare, le clausole: se è stretto resta l'icona, con quanto oro danno
@@ -986,15 +986,19 @@ class Schermate extends Phaser.Scene {
   }
   // La squadra si vede da quando c'è un compagno o una ulti da scegliere, o quando è quella di una run salvata
   squadraDaVedere() { const { progressi } = this.partita; return this.riparte() || progressi.reclute.length > 0 || R.ultiAperte(progressi).length > 1; }
-  squadraDiZona() { const { progressi } = this.partita; return this.riparte() ? [...R.squadra(progressi).filter(id => D.personaggi[id].ruolo === 'protagonista'), ...R.compagniRipartenza(progressi)] : R.squadra(progressi); }
+  // presenti: di John e Jane solo chi si è già visto
+  squadraDiZona(presenti = false) {
+    const { progressi } = this.partita, zona = this.regioneScelta, chi = this.riparte() ? [...R.protagonistiIn(progressi, zona), ...R.compagniRipartenza(progressi)] : R.squadra(progressi, D.regioni[zona] && zona);
+    return presenti ? chi.filter(id => D.personaggi[id].ruolo !== 'protagonista' || this.presenti().includes(id)) : chi;
+  }
   // La ulti con cui si parte: quella in due o, mentre uno dei due è rapito, quella di chi è rimasto
   ultiInCampo() {
     const { progressi: pr } = this.partita, { guida } = pr, salvata = this.riparte() ? pr.ripartenza : null, sua = salvata?.proprie?.[guida];
     return pr.rapito ? (D.ulti[sua]?.sola ? sua : R.portataDi(pr, guida, R.squadra(pr))) || pr.ulti : (salvata || pr).ulti;
   }
   squadraZona(f, p) {
-    const { progressi } = p, C = ASPETTO.colori, riparte = this.riparte(), libero = !riparte && progressi.reclute.length > R.postiCompagni(progressi) && R.postoLibero(progressi);
-    f.carta({ titolo: p.t('grafica.zona.squadra'), squadra: this.squadraDiZona(), righe: [{ testo: p.t('grafica.zona.ulti', { ulti: p.nomeMossa(this.ultiInCampo()) }), piana: true }, ...(libero ? [{ testo: this.v('postoLibero'), colore: C.oro, piana: true }] : [])],
+    const { progressi } = p, C = ASPETTO.colori, riparte = this.riparte(), zona = this.regioneScelta, { posti } = D.regioni[zona] || {}, libero = !riparte && progressi.reclute.length > R.postiCompagni(progressi, zona) && R.postoLibero(progressi, zona), gilda = posti && R.conMete(zona) && progressi.gilda?.length ? (riparte ? R.gildaRipartenza(progressi) : R.squadraGilda(progressi, zona)) : [];   // dove i posti sono contati si vede anche chi si è scelto della gilda
+    f.carta({ titolo: p.t('grafica.zona.squadra'), conto: posti ? p.t('grafica.zona.posti', { posti }) : '', squadra: this.squadraDiZona(), righe: [...(gilda.length ? [{ testo: `${this.sede('squadra')}: ${gilda.map(id => p.nomeEroe(id)).join(', ')}.`, piana: true }] : []), { testo: p.t('grafica.zona.ulti', { ulti: p.nomeMossa(this.ultiInCampo()) }), piana: true }, ...(libero ? [{ testo: this.v('postoLibero'), colore: C.oro, piana: true }] : [])],
       stato: p.t('grafica.zona.' + (riparte ? 'vedi' : 'cambia')), azione: () => this.vai('squadraTorre') });
   }
   // La pagina che si apre da lì: la squadra e la ulti da scegliere o, ripartendo dal guardiano, ciò che c'è nella run salvata
@@ -1002,7 +1006,7 @@ class Schermate extends Phaser.Scene {
   formazioneTorre(f, p) {
     const zona = this.regioneScelta, torre = zona !== 'ondate' && D.regioni[zona];
     if (this.seconda(zona)) return this.diGilda();
-    return { ...this.diStoria(torre && R.conMete(zona)), ...(torre && R.conBravura(zona) && { pr: R.allaPari(p.progressi, zona) }), sotto: torre && R.conBravura(zona) && (() => f.carta({ titolo: this.inCasa('corredo.apri'), icona: 'mischia', righe: [{ testo: this.inCasa('corredo.riga'), piana: true }], azione: () => this.vai('corredo') })) };
+    return { ...this.diStoria(torre ? zona : undefined), ...(torre && R.conBravura(zona) && { pr: R.allaPari(p.progressi, zona) }), sotto: torre && R.conBravura(zona) && (() => f.carta({ titolo: this.inCasa('corredo.apri'), icona: 'mischia', righe: [{ testo: this.inCasa('corredo.riga'), piana: true }], azione: () => this.vai('corredo') })) };
   }
   squadraTorre(f, p) {
     const { progressi } = p, { ripartenza: da } = progressi, C = ASPETTO.colori, riparte = this.riparte();

@@ -118,8 +118,8 @@ class Partita {
   }
 
   // --- Dentro e fuori dalla torre --------------------------------------
-  // Chi della gilda va in squadra: tutti quelli assunti, meno chi si è lasciato nella sede
-  get squadraGilda() { return (this.progressi.gilda || []).filter(id => !this.riserve.includes(id)); }
+  // Chi della gilda va in squadra: tutti quelli assunti, meno chi si è lasciato nella sede, finché ci stanno. Dove servono due squadre lo dicono le regole (R.squadraGilda)
+  get squadraGilda() { return (this.progressi.gilda || []).filter(id => !this.riserve.includes(id)).slice(0, DATI.gilda.massimo); }
   // seconda: va la squadra della gilda, che non tocca la run salvata al guardiano
   entra(daGuardiano, regione, seconda = false) {
     const seme = parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31);
