@@ -215,12 +215,12 @@ test('nei Sotterranei e contro le ombre il Giardino si gioca con una squadra sol
   assert.equal(R.iniziaSeconda(p, 3, 'giardino'), null, 'la gilda da sola qui non entra');
   assert.ok(!R.iniziaSaggio(p, 3, 'vera').schiera);
 });
-test('ogni piano ha un gruppo di 2 o 3 nemici per metà, tranne capi e riposo', () => {
+test('ogni piano ha un gruppo di 3 o 4 nemici per metà, tranne capi e riposo', () => {
   assert.equal(Z.piani.length, 10);
   Z.piani.forEach((piano, i) => {
     if (piano.riposo) return assert.equal(i, 8);
     assert.equal(piano.mete.length, 2);
-    for (const gruppi of piano.mete) for (const g of gruppi) assert.ok([4, 9].includes(i) ? g.nemici.length === 1 : g.nemici.length >= 2 && g.nemici.length <= 3);
+    for (const gruppi of piano.mete) for (const g of gruppi) assert.ok([4, 9].includes(i) ? g.nemici.length === 1 : g.nemici.length >= 3 && g.nemici.length <= 4);
   });
 });
 

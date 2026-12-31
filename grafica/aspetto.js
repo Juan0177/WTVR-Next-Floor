@@ -65,6 +65,7 @@ const ASPETTO = {
     negromante: { ...SEGNAPOSTO, foglio: 'segnaposto/negromante.png', modo: 'tiro', bocca: [44, 14], proiettile: 'globo', icona: 'benedizione', tinta: 0x9cf58a },
     guardiano: { ...SEGNAPOSTO, foglio: 'segnaposto/guardiano.png', modo: 'mischia', largo: 98, alto: 98, piedi: [46, 79], testa: [36, 14, 24, 24], fianco: 32 },
     re:        { ...SEGNAPOSTO, foglio: 'segnaposto/re.png',        modo: 'mischia', largo: 104, alto: 104, piedi: [49, 84], testa: [38, 8, 24, 24], fianco: 33 },
+    portabara: { ...SEGNAPOSTO, foglio: 'segnaposto/portabara.png', modo: 'mischia', largo: 76, alto: 76, piedi: [35, 59], testa: [27, 5, 24, 24], fianco: 28 },
 
     automa:    { ...SEGNAPOSTO, foglio: 'segnaposto/automa.png',    modo: 'mischia' },
     scintilla: { ...SEGNAPOSTO, foglio: 'segnaposto/scintilla.png', modo: 'tiro', testa: [14, 16, 20, 20], fianco: 15, bocca: [38, 30], proiettile: 'globo', tinta: 0xffb35c },
@@ -73,6 +74,9 @@ const ASPETTO = {
     fornace:   { ...SEGNAPOSTO, foglio: 'segnaposto/fornace.png',   modo: 'tiro', largo: 76, alto: 76, piedi: [35, 59], testa: [27, 15, 24, 24], fianco: 25, bocca: [50, 37], proiettile: 'globo', tinta: 0xffb35c },
     capomastro: { ...SEGNAPOSTO, foglio: 'segnaposto/capomastro.png', modo: 'mischia', largo: 98, alto: 98, piedi: [46, 79], testa: [36, 12, 24, 24], fianco: 32 },
     colosso:   { ...SEGNAPOSTO, foglio: 'segnaposto/colosso.png',   modo: 'mischia', largo: 104, alto: 104, piedi: [49, 84], testa: [38, 9, 24, 24], fianco: 33 },
+    oliatrice: { ...SEGNAPOSTO, foglio: 'segnaposto/oliatrice.png', modo: 'tiro', bocca: [44, 13], proiettile: 'globo', tinta: 0xffb02c, testa: [13, 1, 20, 20] },
+    incudine:  { ...SEGNAPOSTO, foglio: 'segnaposto/incudine.png', modo: 'mischia', largo: 76, alto: 76, piedi: [35, 59], testa: [26, 15, 24, 24], fianco: 28 },
+    polveriera: { ...SEGNAPOSTO, foglio: 'segnaposto/polveriera.png', modo: 'mischia', scia: 'fuoco', testa: [14, 12, 20, 20] },
 
     gladiatore: { ...SEGNAPOSTO, foglio: 'segnaposto/gladiatore.png', modo: 'mischia' },
     reziario:  { ...SEGNAPOSTO, foglio: 'segnaposto/reziario.png',  modo: 'mischia' },
@@ -81,6 +85,9 @@ const ASPETTO = {
     mirmillone: { ...SEGNAPOSTO, foglio: 'segnaposto/mirmillone.png', modo: 'mischia', largo: 76, alto: 76, piedi: [35, 59], testa: [27, 4, 24, 24], fianco: 24 },
     beniamino: { ...SEGNAPOSTO, foglio: 'segnaposto/beniamino.png', modo: 'mischia', largo: 98, alto: 98, piedi: [46, 79], testa: [36, 8, 24, 24], fianco: 32 },
     campionessa: { ...SEGNAPOSTO, foglio: 'segnaposto/campionessa.png', modo: 'mischia', largo: 104, alto: 104, piedi: [49, 84], testa: [38, 8, 24, 24], fianco: 33 },
+    medica:    { ...SEGNAPOSTO, foglio: 'segnaposto/medica.png', modo: 'tiro', bocca: [44, 21], proiettile: 'globo', tinta: 0x8cf0a4 },
+    mangiafuoco: { ...SEGNAPOSTO, foglio: 'segnaposto/mangiafuoco.png', modo: 'tiro', scia: 'fuoco', bocca: [45, 17], proiettile: 'globo', tinta: 0xff9a3c },
+    scudiera:  { ...SEGNAPOSTO, foglio: 'segnaposto/scudiera.png', modo: 'mischia', fianco: 20 },
 
     paggio:    { ...SEGNAPOSTO, foglio: 'segnaposto/paggio.png',    modo: 'mischia' },
     lanciere:  { ...SEGNAPOSTO, foglio: 'segnaposto/lanciere.png',  modo: 'mischia' },
@@ -89,6 +96,8 @@ const ASPETTO = {
     armatura:  { ...SEGNAPOSTO, foglio: 'segnaposto/armatura.png',  modo: 'mischia', largo: 76, alto: 76, piedi: [35, 59], testa: [27, 4, 24, 24], fianco: 24 },
     mastro:    { ...SEGNAPOSTO, foglio: 'segnaposto/mastro.png',    modo: 'mischia', largo: 98, alto: 98, piedi: [46, 79], testa: [36, 14, 24, 24], fianco: 32 },
     regina:    { ...SEGNAPOSTO, foglio: 'segnaposto/regina.png',    modo: 'mischia', largo: 104, alto: 104, piedi: [49, 84], testa: [38, 16, 24, 24], fianco: 33 },
+    coppiera:  { ...SEGNAPOSTO, foglio: 'segnaposto/coppiera.png', modo: 'tiro', bocca: [44, 15], proiettile: 'globo', tinta: 0xffb4c8 },
+    damigella: { ...SEGNAPOSTO, foglio: 'segnaposto/damigella.png', modo: 'mischia', testa: [11, 2, 20, 20] },
 
     apprendista: { ...SEGNAPOSTO, foglio: 'segnaposto/apprendista.png', modo: 'mischia' },
     cometa:    { ...SEGNAPOSTO, foglio: 'segnaposto/cometa.png',    modo: 'mischia', testa: [23, 12, 20, 20], fianco: 21 },
@@ -180,6 +189,20 @@ const ASPETTO = {
     randagio:  { ...SEGNAPOSTO, foglio: 'segnaposto/randagio.png',  modo: 'mischia', testa: [22, 13, 20, 20], fianco: 21 },
     caprone:   { ...SEGNAPOSTO, foglio: 'segnaposto/caprone.png',   modo: 'mischia', testa: [21, 9, 20, 20], fianco: 21 },
     gazza:     { ...SEGNAPOSTO, foglio: 'segnaposto/gazza.png',     modo: 'mischia', testa: [20, 12, 20, 20], fianco: 20 },
+
+    // Chi cura e chi fa da muro, dall'Osservatorio al Pozzo
+    lunaria:       { ...SEGNAPOSTO, foglio: 'segnaposto/lunaria.png', modo: 'tiro', bocca: [44, 14], proiettile: 'globo', tinta: 0xe4eaf8 },
+    planetario:    { ...SEGNAPOSTO, foglio: 'segnaposto/planetario.png', modo: 'mischia', largo: 76, alto: 76, piedi: [35, 59], testa: [24, 13, 24, 24], fianco: 27 },
+    rammendatrice: { ...SEGNAPOSTO, foglio: 'segnaposto/rammendatrice.png', modo: 'tiro', bocca: [44, 14], proiettile: 'globo', tinta: 0xf0909c },
+    buttafuori:    { ...SEGNAPOSTO, foglio: 'segnaposto/buttafuori.png', modo: 'mischia', largo: 76, alto: 76, piedi: [35, 59], testa: [24, 2, 24, 24], fianco: 27 },
+    prestigiatore: { ...SEGNAPOSTO, foglio: 'segnaposto/prestigiatore.png', modo: 'tiro', bocca: [46, 20], proiettile: 'globo', tinta: 0xfbf4e4, testa: [13, 0, 20, 20] },
+    garante:       { ...SEGNAPOSTO, foglio: 'segnaposto/garante.png', modo: 'tiro', bocca: [38, 18], proiettile: 'globo', tinta: 0xf0b83c },
+    gendarme:      { ...SEGNAPOSTO, foglio: 'segnaposto/gendarme.png', modo: 'mischia', largo: 76, alto: 76, piedi: [35, 59], testa: [24, 3, 24, 24], fianco: 27 },
+    nutrice:       { ...SEGNAPOSTO, foglio: 'segnaposto/nutrice.png', modo: 'tiro', bocca: [41, 30], proiettile: 'globo', tinta: 0xffd98a, testa: [20, 11, 20, 20], fianco: 20 },
+    zucca:         { ...SEGNAPOSTO, foglio: 'segnaposto/zucca.png', modo: 'mischia', scia: 'verde', largo: 76, alto: 76, piedi: [34, 59], testa: [29, 25, 24, 24], fianco: 28 },
+    civetta:       { ...SEGNAPOSTO, foglio: 'segnaposto/civetta.png', modo: 'tiro', bocca: [30, 30], proiettile: 'globo', tinta: 0xbfe8fa, testa: [12, 5, 20, 20] },
+    sanguisuga:    { ...SEGNAPOSTO, foglio: 'segnaposto/sanguisuga.png', modo: 'mischia', scia: 'rosso', bocca: [40, 24], testa: [19, 3, 20, 20], fianco: 20 },
+    lanterna:      { ...SEGNAPOSTO, foglio: 'segnaposto/lanterna.png', modo: 'tiro', bocca: [38, 28], proiettile: 'globo', tinta: 0x5ad4b4, scia: 'acqua', testa: [16, 21, 20, 20], fianco: 19 },
   },
 
   // Solo le mosse che si distinguono dal modo di chi le usa. luce: una delle tinte qui sotto.
@@ -393,6 +416,11 @@ const ASPETTO = {
     frecciaStorta: { luce: 'fredda' },
     marchioSuDiVoi: { luce: 'rossa' },
     geloAddosso:   { luce: 'fredda', tinta: 0x9fd8ff },
+    // Chi ha un ruolo tra i nemici
+    scoppio:       { luce: 'rossa', forte: true, scia: 'fuoco' },
+    fiatoFuoco:    { modo: 'vampata', luce: 'calda' },
+    stoccata:      { luce: 'fredda', scia: 'ghiaccio' },
+    suzione:       { luce: 'rossa', scia: 'rosso' },
     // La cima
     calcio:        { luce: 'calda' },
     pestone:       { luce: 'calda', forte: true, scossa: 4 },
@@ -415,7 +443,7 @@ const ASPETTO = {
      "minimo" è lo spazio che serve per farci stare tutto, "massimo" quello oltre il quale restano i bordi. In mezzo la schermata
      si allarga: "disponi" riceve lo spazio vero e dice dove sta ogni cosa.
      inquadra: quale punto della stanza finisce nell'angolo in alto a sinistra.
-     posti: dove poggiano i piedi, in punti della stanza e non dello schermo. nemici: le posizioni quando sono 1, 2, 3 o 4. branco: quando un boss ne chiama quattro per volta. traCapi: gli evocati quando i boss sono due, il primo in mezzo a loro. stampede, stampedeTre e risorti: per la Stampede, i boss quando sono due, quando sono tre, e quelli che chiamano. Un posto in più in branco ed evocati serve quando c'è anche uno della squadra, preso.
+     posti: dove poggiano i piedi, in punti della stanza e non dello schermo. nemici: le posizioni quando sono 1, 2, 3, 4 o 5, su due file; in cinque la fila dietro sta più in alto, così nomi e barre non si toccano. Chi viene rianimato prende il posto di chi era caduto. branco: quando un boss ne chiama quattro per volta. traCapi: gli evocati quando i boss sono due, il primo in mezzo a loro. stampede, stampedeTre e risorti: per la Stampede, i boss quando sono due, quando sono tre, e quelli che chiamano. Un posto in più in branco ed evocati serve quando c'è anche uno della squadra, preso.
        Un compagno che non è in "eroi" sta al posto di uno che non è venuto, cominciando dall'ultimo dell'elenco. "quinto" si usa solo in cinque
      comandi: lo spazio di schede dei personaggi, punti e mosse: chi sta dove lo decide scontro/posti.js, con qualsiasi squadra. inFila: le mosse stanno accanto alle schede e non sotto.
      qte: l'angolo in alto a sinistra del richiamo delle ulti e quanto può essere largo, per non finire sotto alle intenzioni di un boss.
@@ -432,7 +460,7 @@ const ASPETTO = {
           largo, alto, inquadra: [-Math.floor((largo - 640) / 2), -piu],
           posti: { eroi: { lui: [236, 226], lei: [156, 210], chierica: [84, 224], quinto: [32, 208], pietra: [304, 214] },
                    sei: [[304, 214], [249, 228], [194, 208], [140, 226], [86, 208], [32, 226]],   // in sei si stringono, e stanno come li mette in fila la regola: da davanti a dietro
-                   nemici: [[[470, 222]], [[420, 226], [552, 212]], [[384, 228], [488, 206], [586, 226]], [[366, 230], [442, 204], [518, 230], [594, 204]], [[366, 232], [423, 202], [480, 234], [537, 202], [594, 232]]],
+                   nemici: [[[470, 222]], [[420, 226], [552, 212]], [[384, 228], [488, 206], [586, 226]], [[366, 230], [442, 204], [518, 230], [594, 204]], [[362, 238], [424, 196], [480, 238], [538, 196], [592, 238]]],
                    capo: [486, 210], coppia: [[442, 208], [594, 204]], stampede: [[430, 208], [582, 204], [508, 196], [362, 204]], stampedeTre: [[410, 208], [586, 206], [498, 188], [350, 204]], risorti: [[366, 232], [470, 236], [560, 240], [620, 238], [420, 246], [520, 248]], trono: [592, 197], evocati: [[380, 228], [586, 228], [456, 242]], branco: [[422, 204], [532, 204], [350, 232], [604, 232], [438, 242]], traCapi: [[518, 230], [366, 230]] },
           cima: 0, scena: 249 + piu,          // la stanza si vede tra queste due altezze
           turni: [4, 4], favore: [30, 44], legenda: { tasto: [4, 44], foglio: [4, 67, 304 + Math.floor((largo - 640) / 2), 72 + piu] }, round: [221, 8], buff: [largo - 266, 4, 82, 28], pausa: [largo - 322, 4, 52, 28], tasti: 4,
@@ -458,7 +486,7 @@ const ASPETTO = {
           largo, alto, inquadra: [140 - Math.floor((largo - 360) / 2), giu - piu - 40],
           posti: { eroi: { lui: [312, 368], lei: [240, 358], chierica: [182, 372], quinto: [452, 374], pietra: [386, 376] },
                    sei: [[452, 362], [398, 376], [344, 360], [290, 376], [236, 360], [182, 376]],
-                   nemici: [[[370, 250]], [[284, 250], [426, 232]], [[238, 238], [340, 256], [446, 234]], [[190, 256], [278, 224], [366, 256], [454, 224]], [[184, 260], [252, 224], [320, 260], [388, 224], [456, 260]]],
+                   nemici: [[[370, 250]], [[284, 250], [426, 232]], [[238, 238], [340, 256], [446, 234]], [[190, 256], [278, 224], [366, 256], [454, 224]], [[188, 266], [256, 220], [322, 266], [390, 220], [456, 266]]],
                    capo: [372, 246], coppia: [[278, 240], [454, 236]], stampede: [[278, 246], [454, 242], [366, 226], [196, 238]], stampedeTre: [[240, 250], [458, 246], [350, 218], [206, 232]], risorti: [[214, 256], [330, 268], [420, 272], [460, 282], [270, 288], [180, 278]], trono: [452, 226], evocati: [[214, 250], [454, 264], [312, 280]], branco: [[232, 226], [460, 264], [170, 268], [296, 264], [378, 290]], traCapi: [[366, 258], [190, 258]] },
           cima: 76, scena: 424 + piu,
           turni: [4, 38], favore: [30, 81], legenda: { tasto: [4, 81], ...(piu - giu < 70 ? { foglio: [4, 427 + piu, Math.min(largo, 400) - 36, 108], inBasso: true } : { foglio: [4, 107, Math.min(largo, 400) - 36, 108] }) }, round: [4, 8], buff: [largo - 86, 42, 82, 28], pausa: [largo - 142, 42, 52, 28], tasti: 4,
@@ -870,7 +898,8 @@ const ASPETTO = {
                   'orlo', 'fondo', 'lento', 'scotta', 'perfora', 'moneta', 'immuneFisico', 'immuneFuoco', 'immuneAcqua', 'immuneFulmine', 'immuneNatura', 'legame', 'guscio', 'preso', 'promessa', 'luna', 'polliceGiu', 'cancello', 'cenere',
                   'sinistra', 'destra', 'coperto', 'porta', 'oblio', 'casa', 'busta', 'colpoContato', 'attira', 'spinta', 'mantenuta', 'medaglia', 'pergamena',
                   'nonMorto', 'pallore', 'demoralizzato', 'maleficio', 'sangue', 'oscuro', 'sacro', 'campana', 'candela', 'fossa', 'osso', 'regola', 'toga', 'togaGiu', 'radici',
-                  'paga', 'quote', 'spiccioliContati', 'offroIo', 'restoGiusto', 'mancia', 'stivale'] },
+                  'ruoloHealer', 'ruoloTank', 'ruoloScudi', 'ruoloSpalla', 'ruoloDot', 'ruoloParata', 'ruoloControllo', 'provocaNemico', 'scoppia', 'dono',
+                   'paga', 'quote', 'spiccioliContati', 'offroIo', 'restoGiusto', 'mancia', 'stivale'] },
 
   // In cima alle pagine e nel borgo. Quali si vedono, e dove, lo dice valute.js
   valute: { oro: { icona: 'oro', colore: 0xffd27a }, essenza: { icona: 'essenza', colore: 0xc4b4ff }, medaglie: { icona: 'medaglia', colore: 0xffa07a }, pergamene: { icona: 'pergamena', colore: 0xeadfc0 }, lacrime: { icona: 'lacrima', colore: 0x7fe0d0 } },
@@ -878,9 +907,9 @@ const ASPETTO = {
   // Le icone degli stati, sotto ai nemici, sopra ai personaggi e nella legenda. colore: il bordo della targhetta. Quali ci sono in quel momento lo dice stati.js
   stati: {
     nemici: {
-      regola: { icona: 'regola', colore: 0xffd27a }, toga: { icona: 'toga', colore: 0x8a90a8 }, togaGiu: { icona: 'togaGiu', colore: 0x5a9a58 }, radici: { icona: 'radici', colore: 0xa4683a },
+      provoca: { icona: 'provocaNemico', colore: 0xf0603c }, regola: { icona: 'regola', colore: 0xffd27a }, toga: { icona: 'toga', colore: 0x8a90a8 }, togaGiu: { icona: 'togaGiu', colore: 0x5a9a58 }, radici: { icona: 'radici', colore: 0xa4683a },
       marchiato: { icona: 'marchio', colore: 0xc0473a }, sbilanciato: { icona: 'sbilanciato', colore: 0x4a86d8 }, fuoco: { icona: 'carica', colore: 0xd9702b }, braci: { icona: 'braci', colore: 0xb85424 },
-      calore: { icona: 'calore', colore: 0x9a5a2a }, incandescente: { icona: 'rovente', colore: 0xf0603c }, vetro: { icona: 'vetro', colore: 0x4f9ab8 }, cupola: { icona: 'cupola', colore: 0xc8963a },
+      calore: { icona: 'calore', colore: 0x9a5a2a }, incandescente: { icona: 'rovente', colore: 0xf0603c }, vetro: { icona: 'vetro', colore: 0x4f9ab8 }, cupola: { icona: 'cupola', colore: 0xc8963a }, dono: { icona: 'dono', colore: 0x4a86d8 },
       esposto: { icona: 'esposto', colore: 0xd05a7a }, posa: { icona: 'posa', colore: 0xd0902a }, ferita: { icona: 'ferita', colore: 0xc0404a }, maledetto: { icona: 'maledetto', colore: 0x8a5fc0 },
       carico: { icona: 'carico', colore: 0xf0603c }, barra: { icona: 'barre', colore: 0x5a9a58 }, fase2: { icona: 'fase', colore: 0xc0473a }, rinasce: { icona: 'rinasce', colore: 0x4a9a70 },
       dirige: { icona: 'dirige', colore: 0x7a55b0 }, duro: { icona: 'duro', colore: 0xb04a3a }, rende: { icona: 'rende', colore: 0xd05a4a }, difesa: { icona: 'corazza', colore: 0x5a80a8 }, resisteFuoco: { icona: 'ignifugo', colore: 0x4a86d8 }, temeFuoco: { icona: 'infiammabile', colore: 0xf0603c }, tenace: { icona: 'tenace', colore: 0x8a90a8 }, scorta: { icona: 'scudo', colore: 0x5a80a8 },
@@ -889,7 +918,8 @@ const ASPETTO = {
       resisteAcqua: { icona: 'resisteAcqua', colore: 0x3a6fd0 }, temeAcqua: { icona: 'temeAcqua', colore: 0xf0603c }, resisteFulmine: { icona: 'resisteFulmine', colore: 0x9a7a2a }, temeFulmine: { icona: 'temeFulmine', colore: 0xf0603c }, resisteNatura: { icona: 'resisteNatura', colore: 0x5a9a58 }, temeNatura: { icona: 'temeNatura', colore: 0xf0603c },
       radunato: { icona: 'raduno', colore: 0x9a5a2a }, spaccato: { icona: 'breccia', colore: 0x4a4f66 },
       ...Object.fromEntries(['Fisico', 'Fuoco', 'Acqua', 'Fulmine', 'Natura'].map(e => ['immune' + e, { icona: 'immune' + e, colore: 0xd8dcea }])), guscio: { icona: 'guscio', colore: 0xa4683a }, legame: { icona: 'legame', colore: 0xe0902a }, preso: { icona: 'preso', colore: 0x9a7ae8 },
-      sangue: { icona: 'sangue', colore: 0x8a1a2a }, oscuro: { icona: 'oscuro', colore: 0x6d2f52 }, sacro: { icona: 'sacro', colore: 0xe0c050 }, nascosto: { icona: 'coperto', colore: 0x8a90a8 }, acaso: { icona: 'zoccolo', colore: 0x9a5a2a },
+      sangue: { icona: 'sangue', colore: 0x8a1a2a }, oscuro: { icona: 'oscuro', colore: 0x6d2f52 }, sacro: { icona: 'sacro', colore: 0xe0c050 }, nascosto: { icona: 'coperto', colore: 0x8a90a8 }, acaso: { icona: 'zoccolo', colore: 0x9a5a2a }, scoppia: { icona: 'scoppia', colore: 0xf0603c },
+      ...Object.fromEntries(Object.entries({ Healer: 0x2f8a4a, Tank: 0x3a6fd0, Scudi: 0x3f9c9c, Spalla: 0xc0661c, Dot: 0x7a5fe0, Parata: 0x6a708a, Controllo: 0x7c3a60 }).map(([r, colore]) => ['ruolo' + r, { icona: 'ruolo' + r, colore }])),   // il ruolo: sta sulla barra della vita, non nella striscia sotto ai piedi
     },
     eroi: Object.fromEntries(Object.entries({ cerone: 'cerone', reati: 'reato', assolto: 'assolto', sconforto: 'sconforto', demoralizzato: 'demoralizzato', nonMorto: 'nonMorto', pallore: 'pallore', maleficio: 'maleficio', rialzato: 'rialzato', guardia: 'scudo', copertura: 'tiro', benedetto: 'benedizione', provoca: 'provoca', granito: 'granito', protetto: 'parata', filo: 'filo', schiena: 'schiena', ancora: 'turno', certo: 'stella', resto: 'oro', fuoriTurno: 'lame', agguato: 'agguato', raffica: 'raffica', vigila: 'cancello', cova: 'cenere', attira: 'attira', unione: 'promessa', spinta: 'spinta', germogli: 'germogli', tuono: 'fulmine', sovraccarico: 'sovraccarico', impeto: 'stendardo', sfidato: 'sfida', votiva: 'votiva',
                                               lento: 'lento', scotta: 'scotta', trafitto: 'perfora', conto: 'colpoContato' }).map(([id, icona]) => [id, { icona, conta: ['lento', 'scotta', 'trafitto', 'conto', 'maleficio'].includes(id) }])),   // conta: il numero si legge anche quando è 1
@@ -898,6 +928,7 @@ const ASPETTO = {
   // L'icona di ogni legge del Tribunale, sulla targa in alto e nella legenda
   leggi: { silenzio: 'leggeSilenzio', puntualita: 'leggePuntualita', parita: 'leggeParita', omerta: 'leggeOmerta', ozio: 'leggeOzio', austerita: 'leggeAusterita' },
   totale: { resta: 1600 },   // il danno totale in alto a destra: millisecondi che resta dopo l'ultimo colpo
+  spento: 0x5a5a70,                           // la tinta dei nemici che adesso non si possono colpire, perché un altro provoca
   nonMorto: { tinta: 0x2c4c80, onda: [0x2c1428, 0x86a4dc] },   // chi si è rialzato da non morto: la tinta piena che lo schiarisce e lo raffredda, e i colori dell'onda quando si alza
   strisciaStati: 50,   // quanto è larga al massimo una striscia di stati sopra a un personaggio: i posti più vicini distano 52
   sopraEroi: { striscia: 17, scritta: 16 },   // quanto è alta ognuna di quelle strisce, e la scritta che dice che cosa sta per succedergli. Le usa anche la legenda, che finisce prima
@@ -973,7 +1004,7 @@ const ASPETTO = {
 
   // Il bestiario. lato: quanto è largo in orizzontale il riquadro di chi è scelto; casella e capo: larghezza minima e altezza della casella di un nemico comune, e di un guardiano o di un boss; sottoFigura: quanto sopra al bordo della casella poggia i piedi;
   // ranghi e icone: il colore e il segno di guardiani e boss; alte: quanto è alto davvero il disegno, per chi ha qualcosa che sporge sopra la testa; palco: altezza minima e massima del disegno in grande; terra e piedi: altezza del pavimento, e quanto sopra al bordo poggia
-  bestiario: { lato: largo => Math.max(300, Math.min(520, Math.floor(largo * 0.48))), casella: { minima: 92, stretta: 74, tanti: 7, alta: 78 }, capo: { minima: 92, alta: 106 }, sottoFigura: 18, ranghi: { guardiano: 0x9fd8ff, boss: 0xf0b45c }, icone: { guardiano: 'stendardo', boss: 'stella' }, alte: { giardiniera: 105, custode: 104, entita: 108, guardarobiera: 98, lucchetto: 80, manichino: 93, ombrello: 91, torre: 127 }, palco: [108, 230], terra: 18, piedi: 10 },
+  bestiario: { lato: largo => Math.max(296, Math.min(520, Math.floor(largo * 0.46))), casella: { minima: [92, 74, 56], alta: 78 }, capo: { minima: 92, alta: 106 }, sotto: 220, sottoFigura: 18, ranghi: { guardiano: 0x9fd8ff, boss: 0xf0b45c }, icone: { guardiano: 'stendardo', boss: 'stella' }, alte: { giardiniera: 105, custode: 104, entita: 108, guardarobiera: 98, lucchetto: 80, manichino: 93, ombrello: 91, torre: 127 }, palco: [108, 230], terra: 18, piedi: 10 },
 
   // Il negozio. lato e sotto: spazio per il pezzo scelto, in orizzontale (dipende da quanto è largo lo schermo) e in verticale; casella: larghezza minima e massima di un pezzo, e altezza; vetrina: il riquadro del suo disegno;
   // palco: altezza minima e massima del personaggio che lo prova; terra e piedi: altezza del pavimento, e quanto sopra al bordo poggia; tasti: altezza di compra e di indossa; grigio: la sagoma di un pezzo non ancora trovato; inDue: l'icona del gear per le ulti in due

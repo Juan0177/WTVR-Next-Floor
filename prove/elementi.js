@@ -53,7 +53,7 @@ test('una run intera in automatico in ogni zona finisce, senza numeri rotti', ()
       const u = R.ultiAutomatica(s);
       if (u && ['azione', 'avanza'].includes(s.fase)) assert.ok(R.lanciaUlti(s, u.ulti, u.bersaglio));
       else if (s.fase === 'avanza') R.avanza(s);
-      else if (s.fase === 'azione') { if (R.coperte(s)) R.giraCarta(s, R.cartaAutomatica(s)); const m = R.sceltaAutomatica(s); assert.ok(R.esegui(s, m.skill, m.bersaglio), `${m.skill} ${m.bersaglio}`); }
+      else if (s.fase === 'azione') { while (R.coperte(s)) R.giraCarta(s, R.cartaAutomatica(s)); const m = R.sceltaAutomatica(s); assert.ok(R.esegui(s, m.skill, m.bersaglio), `${m.skill} ${m.bersaglio}`); }
       else if (s.fase === 'parata') R.risolviParata(s, R.parataAutomatica(s).esito);
       else if (s.fase === 'buff') { assert.ok(s.offerta.length, 'c\'è sempre un buff da scegliere'); R.scegliBuff(s, s.offerta[0]); }
       else if (s.fase === 'percorso') R.scegliStrada(s, 0);
@@ -85,7 +85,7 @@ test('i progressi della prima squadra restano com\'erano, e il salvataggio si ri
   for (const e of s.eroi) Object.assign(e, { pv: 1e5, pvMax: 1e5, attacco: 1e5 });
   while (R.inCorso(s)) {
     if (s.fase === 'avanza') R.avanza(s);
-    else if (s.fase === 'azione') { if (R.coperte(s)) R.giraCarta(s, R.cartaAutomatica(s)); const m = R.sceltaAutomatica(s); R.esegui(s, m.skill, m.bersaglio); }
+    else if (s.fase === 'azione') { while (R.coperte(s)) R.giraCarta(s, R.cartaAutomatica(s)); const m = R.sceltaAutomatica(s); R.esegui(s, m.skill, m.bersaglio); }
     else if (s.fase === 'buff') R.scegliBuff(s, s.offerta[0]);
     else if (s.fase === 'riposo') R.riposa(s, 'cura');
     R.incassa(p, s);
@@ -366,7 +366,7 @@ test('i buff di questa squadra non escono per John e Jane, e quelli legati a lor
     while (['avanza', 'azione', 'parata'].includes(s.fase)) {
       if (s.fase === 'avanza') R.avanza(s);
       else if (s.fase === 'parata') R.risolviParata(s, 'perfetta');
-      else { const m = R.sceltaAutomatica(s); R.esegui(s, m.skill, m.bersaglio); }
+      else { while (R.coperte(s)) R.giraCarta(s, R.cartaAutomatica(s)); const m = R.sceltaAutomatica(s); R.esegui(s, m.skill, m.bersaglio); }
     }
     assert.equal(s.fase, 'buff');
     for (const id of s.offerta) if (s.gilda) { visti.add(id); assert.ok(id in G.buff || G.buffTorre.includes(id), id); } else assert.ok(id in DATI.buff, id);

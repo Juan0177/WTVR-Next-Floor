@@ -58,10 +58,10 @@ test('chi riparte dal guardiano porta anche il quinto, se quella run era in quat
 test('dopo il Castello i gruppi sono più numerosi di quelli del Castello, e nella stanza c\'è un posto per ognuno', () => {
   const normali = regione => DATI.regioni[regione].piani.map(p => (p.gruppi && !p.raro && p.gruppi[0].nemici[0] !== DATI.regioni[regione].capo ? p.gruppi.map(g => g.nemici.length) : null));
   const media = l => l.reduce((a, b) => a + b, 0) / l.length, castello = normali('castello'), dopo = normali('osservatorio');
-  dopo.forEach((n, i) => n && assert.ok(media(n) > media(castello[i]) && Math.max(...n) <= 4, `piano ${i + 1}`));
-  assert.ok(dopo.some(n => n?.includes(4)));
+  dopo.forEach((n, i) => n && assert.ok(media(n) > media(castello[i]) && Math.max(...n) <= 5, `piano ${i + 1}`));
+  assert.ok(dopo.some(n => n?.includes(4)) && dopo.some(n => n?.includes(5)));
   for (const f of Object.values(ASPETTO.formati)) f.disponi(...f.minimo).posti.nemici.forEach((l, i) => assert.equal(new Set(l.map(String)).size, i + 1));
-  for (const f of Object.values(ASPETTO.formati)) assert.equal(f.disponi(...f.minimo).posti.nemici.length, 5);   // in cinque solo nel Mezzanino
+  for (const f of Object.values(ASPETTO.formati)) assert.equal(f.disponi(...f.minimo).posti.nemici.length, 5);
 });
 
 const postiScontro = new Function(fs.readFileSync(path.join(__dirname, '../grafica/scontro/posti.js'), 'utf8') + '; return postiScontro;')();
@@ -88,7 +88,7 @@ test('con ogni squadra da cinque: l\'Auto non sbaglia mosse e ogni colpo nemico 
       if (s.fase === 'parata') { R.risolviParata(s, R.parataAutomatica(s).esito); continue; }
       const u = R.ultiAutomatica(s);
       if (u) { assert.ok(R.lanciaUlti(s, u.ulti, u.bersaglio)); continue; }
-      if (s.fase === 'azione') { if (R.coperte(s)) R.giraCarta(s, R.cartaAutomatica(s)); const m = R.sceltaAutomatica(s); assert.ok(R.esegui(s, m.skill, m.bersaglio), m.skill); continue; }
+      if (s.fase === 'azione') { while (R.coperte(s)) R.giraCarta(s, R.cartaAutomatica(s)); const m = R.sceltaAutomatica(s); assert.ok(R.esegui(s, m.skill, m.bersaglio), m.skill); continue; }
       const previste = R.previsioni(s), ev = R.avanza(s), azione = ev.find(e => e.tipo === 'azioneNemico');
       if (s.fase === 'parata' || !azione?.bersagli.length) continue;
       const dopo = ev.slice(ev.indexOf(azione));

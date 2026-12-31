@@ -19,7 +19,7 @@ function vinci(s) {
     for (const e of s.eroi) e.pv = e.pvMax;
     if (s.fase === 'avanza') R.avanza(s);
     else if (s.fase === 'parata') R.risolviParata(s, 'perfetta');
-    else R.esegui(s, DATI.personaggi[s.attore].skill[0], R.vivi(s.nemici)[0].id);
+    else R.esegui(s, DATI.personaggi[s.attore].skill[0], R.bersagliValidi(s, DATI.personaggi[s.attore].skill[0])[0].id);
   }
 }
 const quale = (s, premio) => s.strade.findIndex(x => x.premio === premio);

@@ -2,6 +2,7 @@
    quale squadra ci va. Le regole (R.mete, R.scambiaMete, R.entraMeta) sono in prototipo/index.html.
    Qui c'è anche la pagina della moneta del Pozzo, dove le metà si pagano i debiti a vicenda. */
 const SEGNI = ['prende', 'perfora', 'lento', 'scotta'], ICONE_SEGNI = { prende: 'preso' }, ICONE_REGOLE = { immuni: 'immuneFisico', link: 'legame', guscio: 'guscio' }, ICONE_DESIDERI = { punti: 'punto', cura: 'cura', energia: 'fulmine' };   // che cosa fanno i nemici del Pozzo, e che cosa si può chiedere
+const FITTI = 3;   // con più nemici di così in una metà, ognuno si scrive più stretto
 Object.assign(Schermate.prototype, {
   meta(chiave, valori) { return this.partita.t('grafica.schieramento.' + chiave, valori); },
   nelPozzo(chiave, valori) { return this.partita.t('grafica.pozzo.' + chiave, valori); },
@@ -14,7 +15,7 @@ Object.assign(Schermate.prototype, {
     const cambia = () => { if (R.scambiaMete(stato)) { Effetti.fai('tocco'); p.incassa([]); this.rifai(); } };
     this.finestra(() => {
       f.titolo(barre ? this.nelPozzo('titoloBarre', dati) : this.meta('titolo', dati));
-      f.paragrafo(barre ? this.nelPozzo(puo ? 'testoBarre' : 'poiBarre', dati) : this.meta(puo ? 'testo' : 'poi', dati), undefined, true);
+      f.paragrafo(barre ? this.nelPozzo(puo ? 'testoBarre' : 'poiBarre', dati) : this.meta(puo ? (due.some(m => m.nemici.length > FITTI) ? 'testoFitto' : 'testo') : 'poi', dati), undefined, true);
       f.colonne(due.map((m, i) => () => this.cartaMeta(f, p, m, i, i === meta, puo ? cambia : null, barre)), barre ? 130 : 150);
       this.segniNemici(f, p, due);
       f.fila([puo && { testo: this.meta('scambia'), azione: cambia }, { testo: this.meta('entra'), vivo: true, azione: () => { if (R.entraMeta(stato)) { Effetti.fai('porta'); p.incassa([]); p.piano(); } } }], 30);
@@ -52,10 +53,29 @@ Object.assign(Schermate.prototype, {
       righe.forEach((r, k) => scrivi(x + 26, Y0 + k * 13, r, C.male));
       Y += righe.length * 13 + 4;
     }
+    const fitto = nemici.length > FITTI;
     for (const n of nemici) {
-      const X = x + 36, su = Y, vita = `${p.breve(n.pv)}${n.barre > 1 ? ' x' + n.barre : ''}`;
+      const X = x + 36, su = Y, vita = `${p.breve(n.pv)}${n.barre > 1 ? ' x' + n.barre : ''}`, ruolo = D.nemici[n.tipo]?.ruolo, segnoRuolo = ruolo && ASPETTO.stati.nemici['ruolo' + ruolo[0].toUpperCase() + ruolo.slice(1)].icona;
       pezzi.push(() => { f.scheda(x + 7, su, 24, 24, C.spento, C.bordo); f.ritratto(x + 9, su + 2, { ...n, lato: 'nemici' }); });
-      for (const r of f.aCapo(p.t(`nemici.${n.tipo}.${barre ? 'breve' : 'nome'}`), l - 44)) { scrivi(X, Y, r, C.testo); Y += 14; }
+      // In tanti non c'è posto per una riga a testa di ogni cosa: tutto di seguito, e ciò che teme e ciò a cui resiste si riconosce dal colore
+      if (fitto) {
+        const nomi = f.aCapo(p.t(`nemici.${n.tipo}.nome`), l - 42), numero = v => Math.round(Math.abs(v) * 100) + '%', elementi = (quali, tinta) => Object.entries(n.resiste).filter(([, v]) => quali(v)).map(([e, v]) => [ASPETTO.elementi[e], numero(v), tinta]);
+        for (const r of nomi) { scrivi(X, Y, r, C.testo); Y += 15; }
+        Y -= 15;
+        let q = X + f.larga(nomi.at(-1)) + 6;
+        for (const [icona, testo, tinta = C.testo] of [segnoRuolo && [segnoRuolo], ['cura', vita], n.scudo && ['cupola', p.breve(n.scudo)], n.difesa && ['corazza', numero(n.difesa)], ...SEGNI.filter(k => n[k]).map(k => [ICONE_SEGNI[k] || k]), ...elementi(v => v < 0, C.bene), ...elementi(v => v > 0, C.male)].filter(Boolean)) {
+          const serve = testo ? 16 + f.larga(testo) : 14;
+          if (q + serve > x + l - 5) { Y += 15; q = Y > su + 25 ? x + 8 : X; }   // finito il ritratto, c'è posto anche sotto
+          const X0 = q, Y0 = Y;
+          pezzi.push(() => { f.icona(X0, Y0 - 2, icona); if (testo) f.testo(X0 + 16, Y0, testo, tinta); });
+          q += serve + 5;
+        }
+        Y = Math.max(Y + 15, su + 27) + 3;
+        continue;
+      }
+      const righeNome = f.aCapo(p.t(`nemici.${n.tipo}.${barre ? 'breve' : 'nome'}`), l - 44 - (segnoRuolo ? 18 : 0));
+      if (segnoRuolo) { const Y0 = Y; pezzi.push(() => f.icona(X + f.larga(righeNome[0]) + 5, Y0 - 2, segnoRuolo)); }
+      for (const r of righeNome) { scrivi(X, Y, r, C.testo); Y += 14; }
       // Vita, scudo, difesa e segni, uno accanto all'altro: chi non ci sta va a capo
       let q0 = X;
       for (const [icona, testo] of [['cura', vita], n.scudo && ['cupola', p.breve(n.scudo)], n.difesa && ['corazza', Math.round(n.difesa * 100) + '%'], ...SEGNI.filter(k => n[k]).map(k => [ICONE_SEGNI[k] || k, ''])].filter(Boolean)) {

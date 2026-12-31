@@ -221,7 +221,7 @@ test('chi non si è mai incontrato non ha nome, e le zone chiuse non si nominano
       assert.ok(!mosse, `${tipo}: si leggono già le mosse`);
     }
     const S = apri(lingua, 640, 360, copia(p), 'cripta', 'scheletro');
-    assert.ok(tutto(S).includes(T.grafica.bestiario.mosse) && tutto(S).includes('60 - 145'));
+    assert.ok(tutto(S).includes(T.grafica.bestiario.mosse) && tutto(S).includes(R.misureDi('scheletro').pv.join(' - ')));
     S.cornice.tocchi.find(t => t.elenco?.[1] === 'arciere').azione();
     assert.equal(S.bestiaVista, 'arciere');
   }

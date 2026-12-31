@@ -40,7 +40,10 @@ Object.assign(Schermate.prototype, {
     if (!nemici.includes(this.bestiaVista)) this.bestiaVista = nemici.find(sa) || nemici[0];
     const lato = verticale ? F.largo : M.lato(F.largo), largo = verticale ? F.largo : F.largo - lato, conto = `${tutti.filter(sa).length}/${tutti.length}`;
     // Le caselle, prima: in verticale da quanto sono alte dipende dove comincia il riquadro
-    const griglia = { x: 8, y: cima + 8, l: largo - 16 }, fondo = this.gabbie(c, nemici, griglia, sa, true);
+    // Se sono tanti le caselle si stringono, finché ci stanno tutte senza scorrere
+    const griglia = { x: 8, y: cima + 8, l: largo - 16 }, finisce = minima => this.gabbie(c, nemici, { ...griglia, minima }, sa, true), limite = F.alto - (verticale ? M.sotto : 6);
+    griglia.minima = M.casella.minima.find(m => finisce(m) <= limite) ?? M.casella.minima.at(-1);
+    const fondo = finisce(griglia.minima);
     const area = verticale ? { x: 0, y: fondo + 8, l: F.largo, a: F.alto - fondo - 8 } : { x: largo, y: cima, l: lato, a: F.alto - cima };
     this.pagina(`${this.be('titolo')} ${conto}`, () => {
       this.disegnaTab(zone.map(chiave), alto, { aperta: this.zonaBestie, scegli: z => { this.zonaBestie = z; this.bestiaVista = null; },
@@ -60,11 +63,11 @@ Object.assign(Schermate.prototype, {
 
   // --- Le caselle -----------------------------------------------------------
   // Prima i nemici comuni, poi in caselle più grandi guardiani e boss. misura: si vuole solo sapere dove finiscono
-  gabbie(c, nemici, { x, y, l }, sa, misura = false) {
-    const M = ASPETTO.bestiario, tra = 6;
-    for (const [voci, { minima: larga, stretta, tanti, alta }] of [[nemici.filter(t => !R.rango(t)), M.casella], [nemici.filter(t => R.rango(t)), M.capo]]) {
+  gabbie(c, nemici, { x, y, l, minima: stretta }, sa, misura = false) {
+    const M = ASPETTO.bestiario, tra = stretta === M.casella.minima.at(-1) ? 4 : 6;
+    for (const [voci, { minima, alta }] of [[nemici.filter(t => !R.rango(t)), { ...M.casella, minima: stretta }], [nemici.filter(t => R.rango(t)), M.capo]]) {
       if (!voci.length) continue;
-      const minima = voci.length > tanti ? stretta : larga, massimo = Math.max(1, Math.floor((l + tra) / (minima + tra))), righe = Math.ceil(voci.length / massimo), quante = Math.ceil(voci.length / righe), largo = Math.floor((l - (quante - 1) * tra) / quante);   // righe piene quanto si può, così non ne resta uno da solo
+      const massimo = Math.max(1, Math.floor((l + tra) / (minima + tra))), righe = Math.ceil(voci.length / massimo), quante = Math.ceil(voci.length / righe), largo = Math.floor((l - (quante - 1) * tra) / quante);   // righe piene quanto si può, così non ne resta uno da solo
       if (!misura) voci.forEach((t, i) => this.gabbia(c, t, { x: x + i % quante * (largo + tra), y: y + Math.floor(i / quante) * (alta + tra), l: largo, a: alta }, sa(t)));
       y += righe * (alta + tra);
     }
@@ -167,7 +170,7 @@ Object.assign(Schermate.prototype, {
     });
   },
   rigaMossa(f, tipo, azione, dopo) {
-    const p = this.partita, a = D.azioniNemici[azione], icona = this.partita.pannello?.iconaIntento?.(a, Bestie.finto(tipo)), nome = a.chi || a.tipo !== 'cura' ? p.nomeAzione(azione, a.chi) : p.t(`azioniNemici.${azione}`, { chi: this.be('unAltro') });
+    const p = this.partita, a = D.azioniNemici[azione], icona = this.partita.pannello?.iconaIntento?.(a, Bestie.finto(tipo)), nome = a.chi || !['cura', 'rianima'].includes(a.tipo) ? p.nomeAzione(azione, a.chi) : p.t(`azioniNemici.${azione}`, { chi: this.be('unAltro') });
     let fa = this.cheFa(a, dopo).filter(Boolean).join(', ');
     if (fa === Glossario.minuscola(nome)) fa = '';   // lo dice già il nome
     this.rigaBestia(f, icona, nome + (fa ? ': ' : ''), fa, ASPETTO.colori.testo);
@@ -176,10 +179,11 @@ Object.assign(Schermate.prototype, {
   cheFa(a, dopo) {
     const p = this.partita, t = (k, v) => p.t(k, v), percento = n => Math.round(n * 100);
     const base = { colpo: () => [this.be('colpo', { percento: percento(a.molt || 0) }) + (a.tutti ? ' ' + t('ui.aTutti') : ''), a.perfora && t('grafica.pozzo.segni.perfora')], carica: () => [`${t('ui.poi')} ${p.nomeAzione(dopo)}`], scalda: () => [`${t('ui.calorePiu', { livelli: a.scalda })} ${t('ui.aTutti')}`],
-      salda: () => [a.cupola ? t(a.tutti ? 'ui.alzaTutti' : 'ui.alzaSe') : t(a.tutti ? 'ui.saldaTutti' : 'ui.saldaSe', { lastre: a.lastre })], cura: () => [this.be('cura')], evoca: () => [a.unaVolta ? this.be('unaVolta') : a.massimo > 1 && this.be('finoA', { massimo: a.massimo })],
+      salda: () => [a.cupola ? t(a.tutti ? 'ui.alzaTutti' : 'ui.alzaSe') : t(a.tutti ? 'ui.saldaTutti' : 'ui.saldaSe', { lastre: a.lastre })], cura: () => [this.be(a.tutti ? 'curaTutti' : 'cura'), a.parte && this.be('curaParte', { percento: percento(a.parte) })], evoca: () => [a.unaVolta ? this.be('unaVolta') : a.massimo > 1 && this.be('finoA', { massimo: a.massimo })],
       ozia: () => [a.regala ? t('ui.punto', { punti: a.regala }) : this.be('curaSe', { percento: percento(a.curaSe) })], acclama: () => [t('ui.favoreMeno', { favore: segno(D.generali.favore.acclama) })], sfida: () => [this.be('sfida', { turni: a.turni })],
-      prende: () => [t('grafica.legenda.nemici.preso.1').replace(/\.$/, '')], riscrive: () => [t('ui.riscrive')], posa: () => [t('ui.simettePosa')] }[a.tipo]();
+      prende: () => [t('grafica.legenda.nemici.preso.1').replace(/\.$/, '')], riscrive: () => [t('ui.riscrive')], posa: () => [t('ui.simettePosa')],
+      provoca: () => [this.be('provoca')], scuda: () => [`${this.be('scuda', { percento: percento(a.parte) })}${a.tutti ? ' ' + this.be('aiSuoi') : ''}`], rianima: () => [this.be('rianima', { percento: percento(a.vita) }), this.be('unaVolta')], mescola: () => [this.be('mescola', { turni: a.turni })] }[a.tipo]();
     return [...base, a.trucca && t('ui.trucca', { strati: a.trucca }), a.perStrato && t('ui.perStrato'), a.accusa && t('ui.accusa', { reati: a.accusa }), a.perReato && t('ui.perReato'), a.rubaPunti && this.be('ruba', { punti: a.rubaPunti }), a.ritarda && t('ui.ritarda'),
-      a.pubblico && t('ui.pubblicoDecide'), a.rotte && t('ui.rotteDecidono'), a.scaldaSe && t('ui.calorePiu', { livelli: a.scaldaSe }), a.sfoga && t('ui.sfoga'), a.lento && t('grafica.pozzo.lento', { turni: a.lento }), a.scotta && t('grafica.pozzo.scotta', { turni: a.scotta }), a.mano && t('grafica.casa.mano')];
+      a.pubblico && t('ui.pubblicoDecide'), a.rotte && t('ui.rotteDecidono'), a.scaldaSe && t('ui.calorePiu', { livelli: a.scaldaSe }), a.sfoga && t('ui.sfoga'), a.lento && t('grafica.pozzo.lento', { turni: a.lento }), a.scotta && t('grafica.pozzo.scotta', { turni: a.scotta }), a.mano && t('grafica.casa.mano'), a.succhia && this.be('succhia', { percento: percento(a.succhia) }), a.muore && this.be('muore')];
   },
 });
