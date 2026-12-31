@@ -12,6 +12,7 @@ function progressi(p) {
   R.costruisciGilda(p);
   for (const id of SEI) assert.ok(R.arruola(p, id));
   for (const id of ['chierica', 'pietra', 'fuochista', 'assassino']) { p.reclute.push(id); R.scegliRecluta(p, id); }   // sei posti, con Elio
+  p.scelte.storia[D.regioni.pozzo.posti] = ['pietra', 'assassino'];   // nel Pozzo sono quattro: Elio viene, chi cura no
   return p;
 }
 // Le stesse Schermate del gioco, con una run nel Pozzo. disegna: che cosa si vede
@@ -242,14 +243,14 @@ test('chi rallenta e chi brucia lo dicono sull\'intenzione, con i turni', () => 
     assert.ok(righe(S).includes(S.partita.t('grafica.pozzo.' + k, { turni: DATI.azioniNemici[azione][k] })), k);
   }
 });
-test('in sei si sta in fila come nelle regole, da davanti a dietro, senza toccarsi', () => {
+test('in sei, e nel Pozzo, si sta in fila come nelle regole, da davanti a dietro, senza toccarsi', () => {
   for (const [v, l, a] of [['orizzontale', 640, 360], ['verticale', 360, 640]]) {
     const { posti: { sei }, inquadra: [da] } = ASPETTO.formati[v].disponi(l, a);
     assert.ok(Array.isArray(sei)); assert.equal(sei.length, 6);
     sei.slice(1).forEach((q, i) => assert.ok(sei[i][0] - q[0] >= ASPETTO.strisciaStati, `${v} ${i}`));
     assert.ok(sei[5][0] - da >= 26 && sei[0][0] - da < l);
   }
-  for (const quanti of [6, 5]) for (const meta of [0, 1]) {
+  for (const quanti of [4, 3]) for (const meta of [0, 1]) {
     const S = pagina('desiderio', 'it', 640, 360, s => { if (meta) s.schiera.prima = 'gilda'; inScontro()(s); s.eroi.length = quanti; }), { stato } = S.partita, F = S.partita.stanza.formato, xs = R.fila(stato).map(e => postoInFila(F.posti, e.id, stato)[0]);
     xs.slice(1).forEach((x, i) => assert.ok(x < xs[i], `${quanti} ${xs}`));
   }

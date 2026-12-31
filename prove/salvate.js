@@ -97,6 +97,7 @@ test('una salvata rovinata si butta, senza perdere le altre né il salvataggio',
 
 /* La pagina */
 const PAGINE = { storia: ['squadraTorre', S => { S.regioneScelta = 'teatro'; }], due: ['squadraTorre', S => { S.regioneScelta = 'giardino'; }], casa: ['squadraTorre', S => { S.regioneScelta = 'casa'; }], gilda: ['squadraGilda'], tomba: ['squadraTomba', S => { S.tombaScelta = R.tombe[0]; }], stampede: ['squadraStampede'] };
+const doveDi = quale => ({ due: 'giardino', casa: 'casa' }[quale]);   // dove i posti sono contati la squadra è un'altra
 const elencoDi = quale => (ELENCHI.includes(quale) ? quale : 'storia');
 function pagina(quale, lingua = 'it', [largo, alto] = [640, 360], { nomi, prepara = () => {} } = {}) {
   const S = schermata(lingua, largo, alto, S => S[S.luogo](S.corpo, S.partita), nomi), p = S.partita, [luogo, prima = () => {}] = PAGINE[quale];
@@ -124,7 +125,7 @@ function controlla(S, caso, interi) {
 function riempi(S, p, pr) {
   const via = () => { const [id] = fuoriDi(pr), x = R.squadra(pr).slice(2).find(e => e !== id && ruolo(e) !== ruolo(id)) ?? R.squadra(pr)[2]; R.lasciaRecluta(pr, x); R.scegliRecluta(pr, id); };
   const scambia = i => { const [a, b] = R.squadreProposte(pr); pr.stampede.squadre = [a.map((e, k) => (k === i ? b[i] : e)), b.map((e, k) => (k === i ? a[i] : e))]; };
-  for (let i = 0; i < 3; i++) { R.salvaSquadra(pr, 'storia'); via(); if (i === 1) R.scegliUlti(pr, R.ultiAperte(pr).at(-1)); p.riserve = pr.gilda.slice(0, i); R.salvaSquadra(pr, 'gilda', p.squadraGilda); R.salvaSquadra(pr, R.STAMPEDE); scambia(i + 2); }
+  for (let i = 0; i < 3; i++) { R.salvaSquadra(pr, 'storia'); via(); if (i === 1) R.scegliUlti(pr, R.ultiAperte(pr).at(-1)); p.riserve = pr.gilda.slice(0, i); R.salvaSquadra(pr, 'gilda', p.squadraGilda); R.salvaSquadra(pr, R.STAMPEDE); scambia((i + 2) % DATI.stampede.quanti); }
   p.riserve = pr.gilda.slice(3); for (const id of R.squadra(pr).slice(4)) R.lasciaRecluta(pr, id);
 }
 for (const lingua of Object.keys(TESTI)) test(`tutto dentro, in ogni formato, qualunque squadra si guardi (${lingua})`, () => {
@@ -136,7 +137,7 @@ for (const lingua of Object.keys(TESTI)) test(`tutto dentro, in ogni formato, qu
     for (const id of ids) for (const premuto of [null, 'x', 'r']) {
       S.salvataVista = id; S.daConfermare = null; S.rifai(); if (premuto) S.tastiSalvate?.[premuto]?.();
       controlla(S, `${dove} ${id} ${premuto}`, caso !== 'larghi');
-      const s = id === 'adesso' ? R.squadraAdesso(S.partita.progressi, elencoDi(quale), S.partita.squadraGilda) : S.partita.progressi.salvate[elencoDi(quale)].find(s => s.numero === id);
+      const s = id === 'adesso' ? R.squadraAdesso(S.partita.progressi, elencoDi(quale), S.partita.squadraGilda, doveDi(quale)) : S.partita.progressi.salvate[elencoDi(quale)].find(s => s.numero === id);
       if (['vuoto', 'pieno'].includes(caso)) for (const u of [s.ulti, ...Object.values(s.proprie)].filter(Boolean)) assert.ok(chiaro(S.cornice.scritte.map(q => q.t).join(' ')).includes(chiaro(S.partita.nomeMossa(u))), `${dove}: ${u} non si legge intera`);
     }
   }
@@ -151,10 +152,10 @@ test('ogni ulti dal nome lungo si legge intera, anche con le due squadre della S
 });
 test('un tocco solo salva e un tocco solo richiama; toccare la casella serve a leggere', () => {
   for (const quale of Object.keys(PAGINE)) {
-    const S = pagina(quale), p = S.partita, pr = p.progressi, q = elencoDi(quale), adesso = () => JSON.stringify(R.squadraAdesso(pr, q, p.squadraGilda)), prima = adesso(), v = k => S.sv(k);
+    const S = pagina(quale), p = S.partita, pr = p.progressi, q = elencoDi(quale), adesso = () => JSON.stringify(R.squadraAdesso(pr, q, p.squadraGilda, doveDi(quale))), prima = adesso(), v = k => S.sv(k);
     premi(S, 'corpo', v('salva')); assert.equal(pr.salvate[q].length, 1, quale); assert.equal(p.salvati, 1); assert.ok(testi(S).includes(v('inCampo'))); assert.ok(!casella(S, 'adesso'), 'già salvata');
     assert.equal(S.prendiUlti, null); assert.ok(!S.cornice.pulsanti.some(b => b.t === v('sovrascrivi')));
-    if (q === 'storia') R.lasciaRecluta(pr, R.squadra(pr)[2]); else if (q === 'gilda') p.riserve = pr.gilda.slice(2); else { const [a, b] = R.squadreProposte(pr); pr.stampede.squadre = [[b[0], ...a.slice(1)], [a[0], ...b.slice(1)]]; }
+    if (q === 'storia') R.lasciaRecluta(pr, R.squadra(pr, doveDi(quale))[2], doveDi(quale)); else if (q === 'gilda') p.riserve = pr.gilda.slice(2); else { const [a, b] = R.squadreProposte(pr); pr.stampede.squadre = [[b[0], ...a.slice(1)], [a[0], ...b.slice(1)]]; }
     S.salvataVista = null; S.rifai(); const dopo = adesso(); assert.notEqual(dopo, prima);
     casella(S, 1).azione(); assert.equal(adesso(), dopo, 'leggere non cambia niente'); assert.equal(p.salvati, 1);
     casella(S, 'adesso').azione(); premi(S, 'corpo', v('usa')); assert.equal(adesso(), prima, quale); assert.equal(p.salvati, 2); assert.equal(S.salvataVista, 1);

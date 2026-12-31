@@ -3,7 +3,7 @@ const test = require('node:test'), assert = require('node:assert/strict'), fs = 
 const D = R.dati, LINGUE = Object.keys(TESTI), FORMATI = [[640, 360], [851, 424], [1276, 636], [1440, 760], [360, 640], [412, 915], [541, 981]], PARTI = ['membri', 'insieme', 'ulti'], SEI = Object.keys(DATI.gilda.personaggi);
 const copre = (q, k) => q.x < k.x + k.l && k.x < q.x + q.l && q.y < k.y + k.a && k.y < q.y + q.a, chiaro = t => t.replace(/\s+/g, ' ').trim();
 const LARGHI = Object.fromEntries(Object.keys(D.personaggi).map(id => [id, 'WWWWWWWWWW']));
-const PAGINE = { storia: ['squadraTorre', S => { S.regioneScelta = 'teatro'; }], due: ['squadraTorre', S => { S.regioneScelta = 'giardino'; }], gilda: ['squadraGilda'], tomba: ['squadraTomba', S => { S.tombaScelta = R.tombe[0]; }], stampede: ['squadraStampede'] };
+const PAGINE = { storia: ['squadraTorre', S => { S.regioneScelta = 'teatro'; }], due: ['squadraTorre', S => { S.regioneScelta = 'giardino'; }], pozzo: ['squadraTorre', S => { S.regioneScelta = 'pozzo'; }], gilda: ['squadraGilda'], tomba: ['squadraTomba', S => { S.tombaScelta = R.tombe[0]; }], stampede: ['squadraStampede'] };
 
 // Tutto finito, o solo le prime "finite" zone
 function pagina(quale, lingua = 'it', [largo, alto] = [640, 360], { nomi, finite = 99, prepara = () => {} } = {}) {

@@ -595,7 +595,7 @@ test('fuori dal Pozzo Verricello e Riflesso non hanno monete né regola: cimiter
     const s = R.iniziaOndate(p, seme, 'pozzo');
     s.nemici[0].tipo = METE[seme % 2]; senza(s, 'Sotterranei'); visti.add(s.nemici[0].tipo);
   }
-  const altri = require('./simula-stampede').progressi(R, 'casa'), s = R.iniziaStampede(altri, 1, [['lui', 'lei', 'chierica', 'marina', 'tullio', 'vera'], ['pietra', 'fuochista', 'gladiatrice', 'selva', 'nerina', 'juan']]);
+  const altri = require('./simula-stampede').progressi(R, 'casa'), s = R.iniziaStampede(altri, 1, [['lui', 'lei', 'chierica', 'vera'], ['pietra', 'fuochista', 'selva', 'juan']]);
   R.entraOndata(s); if (s.fase === 'buff') R.scegliBuff(s, s.offerta[0]);
   for (const tipo of METE) { s.nemici[0].tipo = tipo; senza(s, 'Stampede'); }
   assert.equal(visti.size, 2);
@@ -706,7 +706,7 @@ function controlla(s, passi, visti, dove) {
   }
 }
 test('nella Stampede, con due boss insieme, i conti tornano e ognuno ha i suoi errori', () => {
-  const visti = {}, p = require('./simula-stampede').progressi(R, 'casa'), squadre = [['lui', 'lei', 'chierica', 'marina', 'tullio', 'vera'], ['pietra', 'fuochista', 'gladiatrice', 'selva', 'nerina', 'juan']], incontrati = new Set();
+  const visti = {}, p = require('./simula-stampede').progressi(R, 'casa'), squadre = [['lui', 'lei', 'chierica', 'vera'], ['pietra', 'fuochista', 'selva', 'juan']], incontrati = new Set();
   for (let seme = 1; seme <= 6; seme++) {
     const s = R.iniziaStampede(p, seme, squadre);
     for (let i = 0; i < 12 && s.fase === 'schieramento'; i++) {
