@@ -87,6 +87,8 @@ test('il saggio di prova: uno scontro a livello 1 con John e Jane, che non dà n
 
 test('Ceppi: una parte di ogni colpo sugli altri passa a Gualtiero, ridotta, anche quando il nemico colpisce tutti', () => {
   const { s, n, carceriere: g } = scontro();
+  assert.equal(g.ceppi, DATI.passive.pelleGalera.ceppi, 'comincia ogni scontro con i Ceppi già addosso');
+  g.ceppi = 0;
   usa(s, 'carceriere', 'ceppi');
   assert.equal(g.ceppi, 1);
   tocca(s, 'carceriere');
