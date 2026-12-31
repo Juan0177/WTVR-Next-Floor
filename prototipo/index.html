@@ -11291,7 +11291,8 @@ const Interfaccia = (() => {
     stato = letto.run;
     if (Object.hasOwn(DATI.personaggi, q?.protagonista)) squadra.protagonista = q.protagonista;
     squadra.scelta = !!q?.scelta;
-    for (const x of [progressi, stato]) Regole.scegliGuida(x, squadra.protagonista);
+    if (!Regole.scegliGuida(progressi, squadra.protagonista)) squadra.protagonista = progressi.guida;   // con l'altro rapito resta chi c'è
+    Regole.scegliGuida(stato, squadra.protagonista);
     for (const id of Object.keys(squadra.nomi)) squadra.nomi[id] = String(q?.nomi?.[id] ?? '').slice(0, 10);
   }
 
@@ -11720,6 +11721,8 @@ const Interfaccia = (() => {
       for (const id of Regole.regioniAperte(progressi).filter(id => !Regole.conMete(id)).reverse())   // le zone a due squadre si giocano solo nella versione grafica
         carte.append(cartaLuogo('da-uno-' + id, v('daUno', { regione: nomeRegione(id) }), [t(`regioni.${id}.testo`), ...(Regole.siAdatta(progressi, id) ? [v('adatta')] : []), v('daUnoTesto')], '',
           () => { regioneScelta = id; da ? vai('daUno') : entra(false, id); }));
+      const chiuse = Regole.chiusePerAssenza(progressi);   // mentre uno dei due è rapito
+      if (chiuse.length) scelte.push(crea('p', '', `${chiuse.map(nomeRegione).join(', ')}. ${t('rapimento.chiusa', { chi: nomeEroe(progressi.rapito) })}`));
       const sotto = Regole.regioneOndate(progressi);
       if (sotto) carte.append(cartaLuogo('ondate', t('ondate.nome'), [t('ondate.testo'), t('ondate.da', { regione: nomeRegione(sotto) }), t('ondate.regola', DATI.ondate.rilancio), t('ondate.minibossRegola', DATI.ondate.miniboss), t('ondate.senzaEssenza')], '', () => { stato = Regole.iniziaOndate(progressi, Math.floor(Math.random() * 2 ** 31), sotto); salva(); gioca(); }));
       apriLuogo(v('daDove'), ...scelte, carte, tornaIndietro());
@@ -11807,7 +11810,7 @@ const Interfaccia = (() => {
   function schermataRiepilogo() {
     const vinto = stato.fase === 'vittoria', g = stato.guadagni, tot = Regole.totaleGuadagni(stato), da = stato.ripartenza;
     // la prima volta che si finisce una regione si apre quella dopo
-    const nuova = vinto && stato.completate[stato.regione] === 1 && Object.keys(DATI.regioni).find(id => DATI.regioni[id].dopo === stato.regione);
+    const nuova = vinto && stato.completate[stato.regione] === 1 && Object.keys(DATI.regioni).find(id => DATI.regioni[id].dopo === stato.regione && (Regole.regioneAperta(progressi, id) || id === DATI.stampede.chiude));
     const conti = crea('table', 'conti');
     const riga = (testo, valore) => { const r = crea('tr'); r.append(crea('td', '', testo), crea('td', '', valore)); conti.append(r); };
     if (stato.tomba) {
@@ -11826,6 +11829,7 @@ const Interfaccia = (() => {
     if (tot.oro || tot.essenza) riga(v('totale'), v('valute', tot));
     apri(vinto ? t(`regioni.${stato.regione}.vittoria`) : t('ui.sconfitta', { piano: stato.piano }),
       ...(vinto ? [crea('p', '', t('ui.riepilogo', { round: Regole.roundTotali(stato) })), ...rigaTrovati()] : []), ...rigaSaliti(),
+      ...(stato.liberato?.aCasa.length ? [crea('p', '', t('rapimento.aCasa', { chi: nomeEroe(stato.liberato.chi), elenco: stato.liberato.aCasa.map(nomeEroe).join(', ') }))] : []),
       ...(da ? [crea('p', '', v('salvatiBuff', { piano: da.piano }))] : []),
       ...(g.pezzo ? [crea('p', 'premio', v('pezzo', { pezzo: `${t('gear.' + g.pezzo)} (${effetti(g.pezzo, 1)})` }))] : []),
       ...(nuova ? [crea('p', 'premio', v('nuovaRegione', { regione: nomeRegione(nuova) })), ...(Regole.portaGear(stato.regione) ? [crea('p', 'premio', v('gearNuovo'))] : [])] : []),
@@ -11873,7 +11877,7 @@ const Interfaccia = (() => {
       const d = DATI.personaggi[id], colonna = crea('div'), b = crea('button', 'eroe'), etichetta = crea('label', '', t('ui.nome')), campo = crea('input');
       b.dataset.eroe = id;
       b.style.setProperty('--c', d.colore);
-      b.addEventListener('click', () => { mostrato = id; if (d.ruolo === 'protagonista') { squadra.protagonista = id; Regole.scegliGuida(progressi, id); salva(); } aggiorna(); });
+      b.addEventListener('click', () => { mostrato = id; if (d.ruolo === 'protagonista' && Regole.scegliGuida(progressi, id)) { squadra.protagonista = id; salva(); } aggiorna(); });
       Object.assign(campo, { value: squadra.nomi[id], placeholder: TESTI[lingua].personaggi[id].nome, maxLength: 10, autocomplete: 'off' });
       campo.dataset.nome = id;
       campo.addEventListener('input', () => { squadra.nomi[id] = campo.value; salva(); aggiorna(); });
@@ -11886,7 +11890,9 @@ const Interfaccia = (() => {
   }
 
   function entra(daGuardiano, regione) {
-    stato = Regole.iniziaRun(progressi, Math.floor(Math.random() * 2 ** 31), daGuardiano, regione);
+    const nuova = Regole.iniziaRun(progressi, Math.floor(Math.random() * 2 ** 31), daGuardiano, regione);
+    if (!nuova) return;                        // lì non si può entrare
+    stato = nuova;
     salva();
     gioca();
   }
