@@ -111,10 +111,10 @@ const DATI = {
   skill: {
     fendente:  { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 1.0 },
     affondo:   { costo: 1, bersaglio: 'nemico', molt: 1.7, moltMarchiato: 2, consumaMarchio: true },
-    spazzata:  { costo: 2, bersaglio: 'tutti', molt: 1.2, sbilancia: true, leggera: true },
+    spazzata:  { costo: 2, bersaglio: 'tutti', molt: 1.2, folla: 0.08, sbilancia: true, leggera: true },
     freccia:       { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 1.0 },
     marchio:       { costo: 1, bersaglio: 'nemico', molt: 0.5, marchia: true, leggera: true },
-    frecciaGelida: { costo: 2, bersaglio: 'nemico', molt: 1.6, ritardo: 50, raffredda: 2, leggera: true },
+    frecciaGelida: { costo: 1, bersaglio: 'nemico', molt: 1.6, ritardo: 50, raffredda: 2, leggera: true },
     luce:        { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.6, cura: 3 },
     cura:        { costo: 1, bersaglio: 'alleato', cura: 18, soglia: 0.3, curaGrave: 28 },
     benedizione: { costo: 2, bersaglio: 'alleato', altrui: true, benedice: 0.65 },
@@ -2050,7 +2050,7 @@ const DATI = {
     neroDoppio:         { ramo: 'prefica', costo: 32, cambia: 'cordoglio', colpi: 2 },
     intesaEnergia:   { ramo: 'coppia', costo: 18, energia: 10 },
     attaccoLui:      { ramo: 'lui', regione: 'cripta', costo: 10, stat: { attacco: 0.06 } },
-    spazzataFolla:   { ramo: 'lui', regione: 'cripta', costo: 22, danno: 0.15 },
+    spazzataFolla:   { ramo: 'lui', regione: 'cripta', costo: 22, ritocca: { mossa: 'spazzata', folla: 0.16 } },
     attaccoLei:      { ramo: 'lei', regione: 'cripta', costo: 10, stat: { attacco: 0.06 } },
     marchioEredita:  { ramo: 'lei', regione: 'cripta', costo: 22, usi: 1 },
     uccisioneIntesa: { ramo: 'coppia', regione: 'cripta', costo: 26, livelli: 1 },
@@ -2784,8 +2784,8 @@ const TESTI = {
       fendente:      { nome: 'Slash', testo: '{danno} damage.' },
       affondo:       { nome: 'Lunge', testo: '{danno} damage, x{moltMarchiato} if marked. Uses 1 mark.',
                        testoNodo: '{danno} damage, x{moltMarchiato} using 1 mark. Kill: points +{punti}.' },
-      spazzata:      { nome: 'Sweep', testo: '{danno} damage to all enemies and staggers them: {lei}\'s next hit on each deals x{moltSbilanciato}.',
-                       testoNodo: '{danno} damage to all. {lei}\'s next {colpi} hits on each deal x{moltSbilanciato}.' },
+      spazzata:      { nome: 'Sweep', testo: '{danno} damage to all enemies, including +{percentoFolla}% for each one hit. Staggers them: {lei}\'s next hit on each deals x{moltSbilanciato}.',
+                       testoNodo: '{danno} damage to all, including +{percentoFolla}% for each enemy hit. {lei}\'s next {colpi} hits on each deal x{moltSbilanciato}.' },
       freccia:       { nome: 'Arrow', testo: '{danno} damage.', testoNodo: '{danno} damage. If staggered: points +{punti}.' },
       marchio:       { nome: 'Mark', testo: '{danno} damage and marks the target. If it dies, another enemy is marked.', testoNodo: '{danno} damage and marks the target {usi} times. If it dies, another enemy is marked.' },
       frecciaGelida: { nome: 'Frost Arrow', testo: '{danno} damage. Delays its turn and cools it.', testoNodo: '{danno} damage. Delays its turn a lot and cools it more.' },
@@ -3282,7 +3282,7 @@ const TESTI = {
       intesaEnergia:   { nome: 'On a Roll', testo: 'Combos made at full Sync give {energia} extra energy.' },
       ultiIntesa:      { nome: 'As One', testo: 'At full Sync, {lui} and {lei}\'s ultimate deals +{percento}% damage.' },
       attaccoLui:      { nome: 'ATK', testo: '+{percento}% attack for {lui}.' },
-      spazzataFolla:   { nome: 'Crowd Breaker', testo: 'Sweep deals +{percento}% damage for every enemy beyond the first.' },
+      spazzataFolla:   { nome: 'Crowd Breaker', testo: 'Sweep deals +{dopo}% damage for each enemy hit, instead of +{prima}%.' },
       attaccoLei:      { nome: 'ATK', testo: '+{percento}% attack for {lei}.' },
       marchioEredita:  { nome: 'Passed On', testo: 'When a marked enemy falls, the mark moves to the healthiest one left.' },
       uccisioneIntesa: { nome: 'One Less', testo: 'Every enemy {lui} or {lei} takes down gives +{livelli} Sync.' },
@@ -3910,8 +3910,8 @@ const TESTI = {
       fendente:      { nome: 'Fendente', testo: '{danno} danni.' },
       affondo:       { nome: 'Affondo', testo: '{danno} danni, x{moltMarchiato} se è marchiato. Consuma 1 marchio.',
                        testoNodo: '{danno} danni, x{moltMarchiato} con 1 marchio. Se uccide: punti +{punti}.' },
-      spazzata:      { nome: 'Spazzata', testo: '{danno} danni a tutti e li sbilancia: il prossimo colpo di {lei} su ognuno fa x{moltSbilanciato}.',
-                       testoNodo: '{danno} danni a tutti. I prossimi {colpi} colpi di {lei} su ognuno fanno x{moltSbilanciato}.' },
+      spazzata:      { nome: 'Spazzata', testo: '{danno} danni a tutti, compreso il +{percentoFolla}% per ogni nemico colpito. Li sbilancia: il prossimo colpo di {lei} su ognuno fa x{moltSbilanciato}.',
+                       testoNodo: '{danno} danni a tutti, compreso il +{percentoFolla}% per ogni nemico colpito. I prossimi {colpi} colpi di {lei} su ognuno fanno x{moltSbilanciato}.' },
       freccia:       { nome: 'Freccia', testo: '{danno} danni.', testoNodo: '{danno} danni. Se sbilanciato: punti +{punti}.' },
       marchio:       { nome: 'Marchio', testo: '{danno} danni e marchia il bersaglio. Se muore, marchia un altro nemico.', testoNodo: '{danno} danni e marchia il bersaglio {usi} volte. Se muore, marchia un altro nemico.' },
       frecciaGelida: { nome: 'Freccia gelida', testo: '{danno} danni. Ritarda il suo turno e lo raffredda.', testoNodo: '{danno} danni. Ritarda molto il suo turno e lo raffredda di più.' },
@@ -4407,7 +4407,7 @@ const TESTI = {
       intesaEnergia:   { nome: 'Sulla cresta', testo: 'Le combo fatte con Intesa al massimo danno {energia} energia in più.' },
       ultiIntesa:      { nome: 'Una cosa sola', testo: 'Con Intesa al massimo la ulti di {lui} e {lei} fa +{percento}% danni.' },
       attaccoLui:      { nome: 'Attacco', testo: '+{percento}% attacco per {lui}.' },
-      spazzataFolla:   { nome: 'Sfonda la folla', testo: 'Spazzata fa +{percento}% danni per ogni nemico oltre il primo.' },
+      spazzataFolla:   { nome: 'Sfonda la folla', testo: 'Spazzata fa +{dopo}% danni per ogni nemico colpito, invece di +{prima}%.' },
       attaccoLei:      { nome: 'Attacco', testo: '+{percento}% attacco per {lei}.' },
       marchioEredita:  { nome: 'Passaparola', testo: 'Quando cade un marchiato, il marchio passa al nemico rimasto con più vita.' },
       uccisioneIntesa: { nome: 'Uno di meno', testo: 'Ogni nemico abbattuto da {lui} o {lei} dà +{livelli} Intesa.' },
@@ -7288,8 +7288,8 @@ function creaRegole(DATI) {
       if (varia(eroe, idSkill)) danno *= 1 + nodo(s, 'varietaLui', 'danno', 0);
       danno *= 1 + nodo(s, 'colpevole', 'danno', 0) * eroe.reati;
       if (haNodo(s, 'sangueCaldo')) danno *= 1 + D.nodi.sangueCaldo.danno * Math.min(D.nodi.sangueCaldo.volte, round(s) - 1);
-      if (idSkill === 'spazzata') danno *= 1 + nodo(s, 'spazzataFolla', 'danno', 0) * Math.max(0, folla - 1);
     }
+    if (k.folla) danno *= 1 + k.folla * folla;
     danno *= rincorsa;
     if (k.mancante && bersaglio) danno *= 1 + k.mancante * (1 - bersaglio.pv / bersaglio.pvMax);
     if (k.raccoglie && bersaglio) danno *= 1 + bersaglio.spore * k.raccoglie / k.molt;
@@ -9638,7 +9638,7 @@ function creaRegole(DATI) {
              ...(k.arpiona && { colpi: k.arpiona, corda: Math.round(dannoRisposta(s, eroe, null, k.tira * piuSkill(s, idSkill))) }), ...(k.strappa && { strappo: Math.round(dannoSkill(s, eroe, idSkill) * (k.molt + k.strappa) / k.molt) }),
              ...(k.salta && { salto: Math.round(dannoSkill(s, eroe, idSkill) * k.salta) }), ...(k.sovraccarica && { percento: Math.round(k.piu * piuSkill(s, idSkill) * 100) }), ...(k.raccoglie && { ognuna: Math.round(dannoSkill(s, eroe, idSkill) * k.raccoglie / k.molt) }),
              ...(k.provoca && { percentoRiduce: percentoRiduce(s, idSkill) }), ...((k.braci || k.soffia) && { ...valoriBraci(s, k), accende: braciDi(s, idSkill) }),
-             ...(k.stordisce && { percentoStordisce: Math.round(k.stordisce * 100) }),
+             ...(k.stordisce && { percentoStordisce: Math.round(k.stordisce * 100) }), ...(k.folla && { percentoFolla: Math.round(k.folla * 100) }),
              ...(k.copre && { percento: Math.round(rimandaParata(s) * 100) }), ...(k.affila && valoriFilo(s)),
              ...(k.insieme && { compagno: compagno(s).id, dannoInsieme: Math.round(dannoInsiemeA(s)) }) };
   }
@@ -9659,7 +9659,7 @@ function creaRegole(DATI) {
   const nodoDi = (s, id) => s.nodi.findLast(n => D.nodi[n].cambia === id);
   const qualeTesto = (s, id) => (id === 'benedizione' && haTratto(s, 'pattoSangue') ? 'testoPatto' : nodoDi(s, id) ? D.nodi[nodoDi(s, id)].testo || 'testoNodo' : 'testo');
   const valoriRitocco = ({ mossa: id, ...nuovi }) => {
-    const [campo] = Object.keys(nuovi), quanto = x => (typeof x !== 'number' ? 0 : (['danno', 'molt', 'scuda', 'rimargina', 'fioritura', 'rialza', 'salta', 'passa', 'sugge', 'ricuce', 'risana', 'scudoParte', 'risposta', 'perPunto', 'somma', 'curaParte', 'raccoglie', 'mancante', 'arrota', 'fortuna', 'ispira', 'brucia', 'cura', 'strappa', 'grossa', ...(D.ulti[id] ? ['stordisce'] : [])].includes(campo) || id === 'pelleGalera') ? Math.round(x * 100) : x);
+    const [campo] = Object.keys(nuovi), quanto = x => (typeof x !== 'number' ? 0 : (['danno', 'molt', 'scuda', 'rimargina', 'fioritura', 'rialza', 'salta', 'passa', 'sugge', 'ricuce', 'risana', 'scudoParte', 'risposta', 'perPunto', 'somma', 'curaParte', 'raccoglie', 'mancante', 'arrota', 'fortuna', 'ispira', 'brucia', 'cura', 'strappa', 'grossa', 'folla', ...(D.ulti[id] ? ['stordisce'] : [])].includes(campo) || id === 'pelleGalera') ? Math.round(x * 100) : x);
     return { prima: quanto((mossa(id) || D.passive[id])[campo]), dopo: quanto(nuovi[campo]) };
   };
   const percentoCerto = Math.round(G.critCerto * 100);
