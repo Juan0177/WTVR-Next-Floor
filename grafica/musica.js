@@ -3,16 +3,19 @@
    Suono tiene i volumi, Musica sceglie e cambia il brano, Effetti suona i RUMORI. */
 const Suono = {
   CHIAVE: 'wtvr-next-floor-grafica-audio',    // non è un progresso: resta in questo browser, fuori dal salvataggio
-  LIVELLI: [0, 0.3, 0.6, 1],
-  livelli: { musica: 2, effetti: 2 }, muto: false,
+  DI_PARTENZA: 60, PASSO: 5,                  // i volumi vanno da 0 a 100, di 5 in 5
+  VECCHI: [0, 30, 60, 100],                   // prima si sceglieva tra quattro livelli, e si salvava quale
+  livelli: { musica: 60, effetti: 60 }, muto: false,
 
   avvia() {
     try {
-      const { musica, effetti, muto } = JSON.parse(localStorage.getItem(this.CHIAVE)) || {};
-      if (this.LIVELLI[musica] !== undefined) this.livelli.musica = musica;
-      if (this.LIVELLI[effetti] !== undefined) this.livelli.effetti = effetti;
+      const { volumi, muto, ...vecchi } = JSON.parse(localStorage.getItem(this.CHIAVE)) || {};
+      for (const chi of Object.keys(this.livelli)) {
+        const v = volumi ? volumi[chi] : this.VECCHI[vecchi[chi]];
+        if (Number.isFinite(v)) this.livelli[chi] = this.tondo(v);
+      }
       this.muto = muto === true;
-    } catch { /* resta il volume medio */ }
+    } catch { /* restano i volumi di partenza */ }
     // Il browser fa partire il suono solo dopo un tocco o un tasto; dopo una telefonata può volerne un altro
     const sveglia = () => this.sveglia();
     for (const e of ['pointerdown', 'pointerup', 'touchend', 'keydown']) addEventListener(e, sveglia, { capture: true, passive: true });
@@ -21,6 +24,7 @@ const Suono = {
   },
   get zitto() { return this.muto || !(this.livelli.musica || this.livelli.effetti); },
   livello(chi) { return this.muto ? 0 : this.livelli[chi]; },
+  tondo(v) { return Math.max(0, Math.min(100, Math.round(v / this.PASSO) * this.PASSO)); },
   get pronto() { return this.ctx?.state === 'running'; },
   sveglia() {
     const Contesto = window.AudioContext || window.webkitAudioContext;
@@ -30,25 +34,25 @@ const Suono = {
       const freno = c.createDynamicsCompressor();       // musica, colpi e ulti insieme non devono distorcere
       freno.threshold.value = -8; freno.ratio.value = 12; freno.attack.value = 0.002; freno.release.value = 0.12;
       freno.connect(c.destination);
-      this.uscite = Object.fromEntries(Object.keys(this.livelli).map(chi => { const g = c.createGain(); g.gain.value = this.LIVELLI[this.livello(chi)]; g.connect(freno); return [chi, g]; }));
+      this.uscite = Object.fromEntries(Object.keys(this.livelli).map(chi => { const g = c.createGain(); g.gain.value = this.livello(chi) / 100; g.connect(freno); return [chi, g]; }));
     }
     if (!this.pronto) this.ctx.resume().catch(() => {});   // non ancora: ci riprova il prossimo tocco
   },
 
   volume(chi, livello) {
     if (this.muto) { this.muto = false; this.livelli = { musica: 0, effetti: 0 }; }   // ciò che si vedeva spento resta spento
-    this.livelli[chi] = livello;
+    this.livelli[chi] = this.tondo(livello);
     this.applica();
   },
   // Tutto acceso o tutto spento
   commuta() {
-    if (this.muto) this.muto = false; else if (this.zitto) this.livelli = { musica: 2, effetti: 2 }; else this.muto = true;
+    if (this.muto) this.muto = false; else if (this.zitto) this.livelli = { musica: this.DI_PARTENZA, effetti: this.DI_PARTENZA }; else this.muto = true;
     this.applica();
   },
   applica() {
-    try { localStorage.setItem(this.CHIAVE, JSON.stringify({ ...this.livelli, muto: this.muto })); } catch { /* vale finché la pagina è aperta */ }
+    try { localStorage.setItem(this.CHIAVE, JSON.stringify({ volumi: this.livelli, muto: this.muto })); } catch { /* vale finché la pagina è aperta */ }
     this.sveglia();
-    if (this.ctx) for (const [chi, g] of Object.entries(this.uscite)) g.gain.setTargetAtTime(this.LIVELLI[this.livello(chi)], this.ctx.currentTime, 0.05);
+    if (this.ctx) for (const [chi, g] of Object.entries(this.uscite)) g.gain.setTargetAtTime(this.livello(chi) / 100, this.ctx.currentTime, 0.05);
     if (!this.livello('musica')) Musica.ferma(0.2);
   },
   nastro(canali, f) {

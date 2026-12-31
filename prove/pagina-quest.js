@@ -4,7 +4,7 @@ const { ASPETTO, DATI, TESTI, R, Quest, Partita, Controller, schermata, dentro }
 const FORMATI = [[640, 360], [851, 424], [960, 540], [1440, 760], [360, 640], [390, 844], [412, 747], [541, 981]], TUTTE_SCENE = [...Object.keys(ASPETTO.borgo.scene), ...ASPETTO.borgo.segnate], PERSI = Object.keys(D.personaggi).filter(id => D.personaggi[id].ruolo !== 'protagonista' && !R.dellaGilda(id));
 global.document = { fullscreenEnabled: true };
 global.schermoIntero = () => {};
-global.Suono = { LIVELLI: [0, 1, 2, 3], livello: () => 2, volume() {} };
+global.Suono = { PASSO: 5, livello: () => 60, volume() {} };
 
 const finite = fino => p => { for (const id of ZONE.slice(0, ZONE.indexOf(fino) + 1)) { p.completate[id] = 1; for (const c of Quest.capiDi(id)) { p.vinti[c] = 1; p.bestiario.volte[c] = 1; } } };
 // Chi comincia, chi è a metà, chi ha un rapito da riprendere, e chi ha fatto tutto quello che c'è

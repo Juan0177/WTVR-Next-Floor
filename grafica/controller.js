@@ -292,7 +292,7 @@ const Controller = {
   },
   iniziale(voci) {
     const corpo = voci.filter(v => v.foglio === 'corpo'), cornice = voci.filter(v => v.foglio === 'cornice'), libere = corpo.filter(v => !v.t.ferma);
-    const soloBottoni = corpo.every(v => v.t.bottone) && corpo.find(v => v.t.vivo);
+    const soloBottoni = corpo.every(v => v.t.bottone || v.t.passo) && corpo.find(v => v.t.vivo);
     return voci.find(v => v.t.primo) || cornice.find(v => v.t.vivo) || soloBottoni || libere.find(v => v.visibile) || corpo.find(v => v.visibile) || libere[0] || corpo[0] || cornice.find(v => v.t.voce !== undefined || v.t.aperta) || cornice[0];
   },
   // Appena si apre una pagina, si cambia tab o si compra qualcosa, ciò che è scelto deve vedersi per intero
@@ -318,6 +318,7 @@ const Controller = {
   muovi(verso) {
     const s = this.partita.schermate, voci = this.voci(), ora = this.scelta(voci), { x, y, width, height } = s.taglio, alto = !LATI[verso][0];
     if (!ora) return s.vaiA(s.scorre + LATI[verso][1] * 42);
+    if (ora.t.passo && ora.visibile && !alto) { this.fuoco = { foglio: ora.foglio, x: ora.t.x, y: ora.t.y, zoom: s.zoom }; return Effetti.tocco(() => ora.t.passo(LATI[verso][0])); }   // su una barra, di lato si cambia quanto vale
     // Scorsa via con l'altra levetta: si riparte dal bordo di ciò che si vede
     const da = ora.visibile ? ora : { foglio: 'corpo', x: ora.x, l: ora.l, a: 1, y: verso === 'su' ? y + height : y - 1 };
     const stessi = voci.filter(v => v !== ora && v.foglio === da.foglio && (ora.visibile || v.visibile)), altri = voci.filter(v => v.foglio !== da.foglio && v.visibile);

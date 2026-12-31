@@ -72,7 +72,7 @@ const Suggerimenti = {
     for (const v of Controller.voci()) {
       const { t } = v, mio = scelto && scelto.t === t, n = numeri.findIndex(x => x.t === t);
       if (!siVede(v) || (t.ferma && !mio)) continue;
-      if (mio) { if (!t.ferma) sopra(this.quale('conferma'), v); if (this.parole(v)) metti(this.quale('spiega'), v.x + v.l - 18, Math.min(v.y + v.a, y + height) - 7); }
+      if (mio) { if (!t.ferma && !t.passo) sopra(this.quale('conferma'), v); if (this.parole(v)) metti(this.quale('spiega'), v.x + v.l - 18, Math.min(v.y + v.a, y + height) - 7); }
       else if (n >= 0) sopra(this.quale(null, String(n + 1)), v);
       else if (!pad && ((DURANTE_LA_RUN.includes(s.luogo) && t.bottone && t.vivo) || (t.voce !== undefined && t.voce === s.voce))) sopra(this.quale(null, 'conferma'), v);
       else if (t.tasto === 'annulla' && v.y < 12 && Controller.voci().some(w => w.t.tasto === 'prima' && Math.abs(w.x + w.l / 2 - v.x - v.l / 2) < 26)) metti(this.quale(...this.PULSANTI.annulla), v.x + v.l - 4, v.y + v.a - 7);   // nell'angolo: sotto al centro c'è il tasto della tab prima

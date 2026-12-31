@@ -406,7 +406,7 @@ Nessun file audio: brani ed effetti sono scritti a numeri e note, e il gioco li 
 - Mentre si sceglie un buff lo scontro si sente ancora, attutito.
 - La musica del borgo perde uno strumento ogni due regioni finite, come dice il documento di design: `varianti` di `borgo`.
 - `minore` in un brano scritto in maggiore è la sua tonica: terza e sesta scendono di un semitono, in melodia e accordi, e il brano suona in minore.
-- Il volume di musica ed effetti è nelle Impostazioni e nel Menu. La nota sul titolo e nella pagina dei buff presi spegne tutto, come il tasto 0. La scelta resta nel browser, fuori dal salvataggio.
+- Il volume di musica ed effetti è nelle Impostazioni, nel Menu e nella pausa: una barra per uno da trascinare, da 0 a 100 di 5 in 5 (`Foglio.regolatore`, misure in `ASPETTO.regolatore`). Con il controller la cambiano sinistra e destra. La nota sul titolo e nella pagina dei buff presi spegne tutto, come il tasto 0. La scelta resta nel browser, fuori dal salvataggio.
 - Il browser fa partire il suono solo dopo il primo tocco o tasto.
 
 Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un effetto dentro `strati` in `sintesi.js`. Una zona nuova vuole la sua voce in `SCALETTA` con il brano degli scontri e quello del boss; un evento nuovo dello scontro vuole il suo effetto in `EVENTI`, dentro `effetti.js`.
