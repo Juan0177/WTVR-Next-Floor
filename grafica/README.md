@@ -38,7 +38,7 @@ Quando si parte per una zona della torre, i Sotterranei, la Vena, una lezione, u
 
 - Continua: c'è solo se si è già giocato. Riporta allo scontro lasciato a metà, altrimenti al villaggio.
 - Nuova partita: riparte da zero, tranne la lingua. Se ci sono progressi chiede conferma e propone di salvarli su file. Scollega Google Drive, così il salvataggio che sta lì non viene coperto.
-- Impostazioni: volumi, scala dell'interfaccia, file di salvataggio, Google Drive, lingua, schermo intero.
+- Impostazioni: lingua, schermo intero, volumi, scala dell'interfaccia, file di salvataggio, Google Drive.
 
 Dal Menu del villaggio si torna al titolo.
 
@@ -60,7 +60,7 @@ Attorno al paese c'è ciò che disegna `dintorni.js`, nello spazio che resta ai 
 
 ## Il borgo
 
-Si cammina con la croce sullo schermo, toccando il punto in cui si vuole andare, o con le frecce della tastiera (WASD va bene lo stesso). A, Spazio o Invio parlano e usano le cose; Esc apre il menu, Q le quest. La croce e il pulsante A ci sono solo dove si gioca con le dita: da PC non si vedono. Dopo qualche passo di fila si corre. I compagni della squadra seguono il protagonista scelto; chi per questa run resta fuori aspetta vicino alla torre (`riserve` in `mappe.js`) e ci si può parlare.
+Si cammina con la croce sullo schermo, toccando il punto in cui si vuole andare, o con le frecce della tastiera (WASD va bene lo stesso). A, Spazio o Invio parlano e usano le cose; Esc apre il menu, Q le quest, M la mappa. La croce e il pulsante A ci sono solo dove si gioca con le dita: da PC non si vedono. Dopo qualche passo di fila si corre. I compagni della squadra seguono il protagonista scelto; chi per questa run resta fuori aspetta vicino alla torre (`riserve` in `mappe.js`) e ci si può parlare.
 
 - Negozio: la casa rossa, parlando con il mercante (`negozio.js`). Una tab per ogni personaggio nel party; il quadretto dorato su una tab dice che c'è qualcosa che si può comprare subito. Armi e armature sono separate, in caselle tutte uguali: disegno, nome, livello e prezzo, d'oro se bastano i soldi; la cornice verde attorno al disegno dice che il pezzo è indossato. Toccare una casella la sceglie e basta: il riquadro fermo, di lato o in basso, mostra il personaggio che la prova, che cosa cambia rispetto a ciò che indossa, e i pulsanti per comprarla (Spazio) e indossarla (R, o X sul controller). Entrando o cambiando tab è scelto ciò che si indossa se si può potenziare, poi un pezzo che migliora, se no l'arma addosso (`daScegliere`); un tocco compra solo ciò che si indossa o che migliora senza togliere niente; per il resto (`esito` di `confrontoPezzo`) il pulsante chiede un secondo tocco, e scegliere altro annulla. Freccia su e giù cambiano pezzo. In fondo, i pezzi unici non ancora trovati delle zone aperte sono sagome grigie con "???", come il sesto della gilda: si legge solo quale boss può lasciarli. I disegni vengono dagli strati di `gear` (`Vestiti.vetrina` e `Vestiti.prova`): un pezzo nuovo non vuole altro. Il gear per le ulti non è qui ma nella sala d'armi, con la stessa pagina (`banco`, a cui si passa l'elenco dei pezzi). Un pezzo che rinforza una ulti ha in un angolo del disegno l'icona di quella, la stessa della scheda, spenta se chi lo porta ne ha scelta un'altra; due anelli vogliono dire ulti in coppia. Il riquadro dice per quale ulti è, che cosa le fa, se adesso è spento e che cosa si perde togliendosi quello di prima. Le frasi sono in `gearUlti` di `TESTI`, e le compongono solo `effettoUlti` e `ultiNonPortata` in `schermate.js`. Misure in `negozio`, dentro `aspetto.js`.
 - Skill tree: il grande albero. Una tab per ogni personaggio nel party e una per le skill combinate di John e Jane; gli alberi delle ulti condivise stanno nella sala d'armi. Il quadretto viola su una tab dice che c'è un nodo da sbloccare. Si ingrandisce fino a tre volte con la rotella, due dita, i pulsanti + e - in alto, gli stessi tasti o i grilletti del controller, e poi si sposta trascinando o con la levetta destra. Spazio (o Invio) sblocca il nodo scelto. In basso ci sono tre pulsanti: Maxa prende tutto ciò che l'essenza permette nella tab aperta, anello per anello dal centro (`sbloccaRamo` nelle regole), Rimborsa restituisce solo quella tab, Rimborsa tutto l'albero intero. Icone e misure in `albero`, dentro `aspetto.js`.
@@ -68,8 +68,9 @@ Si cammina con la croce sullo schermo, toccando il punto in cui si vuole andare,
 - La Vena: due scontri di fila da cui vengono le rune, dalla pagina delle substat. Pagina e ingresso in `substat.js`, fine in `fine.js` (`fineVena`), nome dello scontro in `scontro/testata.js`.
 - Più livelli insieme: nel negozio, nella scheda di un personaggio e in fondo alla carta di ogni skill c'è un pulsante Max, che dice a che livello si arriva e quanto costa in tutto. Compare solo se si possono prendere almeno due livelli. X, o il tasto della legenda sul controller, preme quello del pezzo scelto o del personaggio (`prendiMax`). Nel negozio conta com'è il pezzo al livello di arrivo: se non migliora chiede conferma, e la domanda per un livello non vale per il Max. Nelle regole `finoGear`, `finoEroe` e `finoSkill` dicono fin dove si arriva, `compraMax`, `alzaEroeMax` e `alzaSkillMax` lo comprano: ripetono l'acquisto di un livello finché si può, quindi sconti e blocchi sono gli stessi. Il pulsante è `bottoneLivelli` in `schermate.js`, le misure in `livelli` dentro `aspetto.js`.
 - Ogni menù che elenca i personaggi ha una tab per ognuno: negozio, skill tree, sala d'armi, casa della strega, fabbro, scheda dei personaggi e camerino. Sono sempre le stesse (`paginaTab` e `disegnaTab` in `schermate.js`): un menù nuovo passa da lì. Fa eccezione la squadra, dove si confrontano tutti insieme. Q ed E, o le frecce di lato della tastiera, passano alla tab prima e a quella dopo. Quando i personaggi sono troppi per starci tutti, ai lati compaiono due frecce da toccare; il quadretto su una freccia dice che da quella parte c'è una tab che ce l'ha.
-- Scheda dei personaggi e salvataggi: armadio o specchio, e diario, nella casa blu, oppure il pulsante Menu.
+- Scheda dei personaggi e salvataggi: armadio o specchio, e diario, nella casa blu, oppure il menu (l'ingranaggio in alto a destra).
 - Sala d'armi: il cortile con i manichini tra la panchina e l'orto, da quando si finisce la Cripta (`R.bottegaAperta`). Parlare con Ottavia apre la pagina `bottega`; la prima volta si presenta (scena `ottavia`). Non dipende dalla tappa della mappa: in `mappe.js` le sue cose hanno `bottega: true`.
+- Il carro della gilda: fermo sulla strada in fondo, da `R.ingaggiAperti`, cioè finito il Giardino con la sede costruita. La prima volta il capogilda racconta che cosa manca, poi si apre il registro delle consegne (`ingaggi`). È vuoto finché manca qualcuno degli otto. In `mappe.js` le sue cose hanno `carro: true`, e i posti di chi viene a parlare stanno in `MAPPE.borgo.ingaggi`.
 - Ogni sezione della sala d'armi che si apre si annuncia una volta sola, e se sono di più in un avviso solo (`nuoveSezioni` in `borgo.js`, frasi in `grafica.sala`): quelle già lette sono tra le `segnate` di `aspetto.js`. Una sezione nuova vuole la sua voce lì e in `sala.sezioni`.
 - La pagina della sala d'armi (`bottega.js`) ha una fila di sezioni sotto al titolo: ulti, skill tree, substat e gear. Ordine e zona che apre ognuna sono in `bottega.sezioni` dei dati. Una sezione chiusa si vede spenta con la zona da finire, e toccarla lo ripete senza aprirla. Il quadretto dice che lì c'è qualcosa da prendere subito. Da 1 a 4, o i grilletti, si passa da una all'altra.
   - Ulti: quelle condivise da comprare con l'oro, raggruppate (John e Jane, Compagni, Gilda). La casella dice chi la fa e il prezzo, o la zona da finire; il riquadro fermo che cosa fa, con i numeri veri, e ha il pulsante (Spazio). Quella di John e Jane, una volta comprata, si sceglie da lì. Caselle e riquadro sono quelli della scheda (`casellaUlti` e `dettaglioUlti`).
@@ -77,7 +78,13 @@ Si cammina con la croce sullo schermo, toccando il punto in cui si vuole andare,
   - Gear: i pezzi fatti per una ulti (`R.inBottega`), come nel negozio. Le tab sono solo di chi ne ha.
   - Una sezione nuova è una voce in `Schermate.SEZIONI_BOTTEGA` con il suo metodo, `metodo(f, p, cima)`: finché il metodo non c'è la sezione non si vede. `tabBottega` disegna le tab dei personaggi, `metodo + 'Pronta'` accende il quadretto, `Valute.BOTTEGA` dice le valute. Nome in `grafica.sala.parti`, icona e misure in `sala` dentro `aspetto.js`. Da altre pagine ci si arriva con `allaSala(ulti)`.
 - Torre: basta salire sulla soglia. Quando i compagni sono più di due, qui si sceglie chi viene. Chi viene sconfitto si risveglia nella casa blu.
-- Quest seguita (`segui-quest.js`): il riquadro sotto alle valute dice che cosa fare adesso, e toccandolo si apre la sua pagina. Nel villaggio un punto esclamativo d'oro sta sopra a dove si va; se è in un'altra mappa sta sulla porta che ci porta, se è fuori dalla vista c'è una freccia sul bordo. La meta la dice la quest (`meta` in `elenco-quest.js`), la strada si ricava da porte e azioni con `verso` in `mappe.js`: una casa nuova non vuole altro. Un passaggio ancora chiuso manda da chi lo apre (`apre` in `quest.segui`, dentro `aspetto.js`). Riquadro e segni non ci sono durante dialoghi e scene, o se non si segue niente. L'elenco si apre con il pulsante Quest accanto a Menu, con Q o con il tasto della legenda sul controller; il quadretto dorato dice che c'è una quest nuova o andata avanti. Prove: `node --test prove/segui-quest.js`.
+- Quest seguita (`segui-quest.js`): il riquadro sotto alle valute dice che cosa fare adesso, e toccandolo si apre la sua pagina. Nel villaggio un punto esclamativo d'oro sta sopra a dove si va; se è in un'altra mappa sta sulla porta che ci porta, se è fuori dalla vista c'è una freccia sul bordo. La meta la dice la quest (`meta` in `elenco-quest.js`), la strada si ricava da porte e azioni con `verso` in `mappe.js`: una casa nuova non vuole altro. Un passaggio ancora chiuso manda da chi lo apre (`apre` in `quest.segui`, dentro `aspetto.js`). Se non si segue niente al posto del riquadro resta un'iconcina, come per la legenda dello scontro, che apre l'elenco. Durante dialoghi e scene non c'è niente. L'elenco si apre anche dal menu, con Q o con il tasto della legenda sul controller; il quadretto dorato dice che c'è una quest nuova o andata avanti. Prove: `node --test prove/segui-quest.js`.
+- In alto a destra (`mappina.js`): nell'angolo la mappa in piccolo, e prima il menu, con il solo ingranaggio. La mappa ha un quadretto bianco per chi gioca e uno d'oro per la meta della quest, e toccandola si apre quella grande; dentro a una casa mostra fuori, sulla sua porta. È disegnata a colori pieni da terreno e oggetti di `mappe.js`: un oggetto nuovo si vede se il suo tipo ha un colore in `borgo.mappina`, dentro `aspetto.js`. Lingua e schermo intero stanno solo nel menu e nelle impostazioni del titolo, oltre che nello scontro.
+- Mappa: M, il riquadro nell'angolo in alto a destra o, sul controller, il tasto che spiega le parole. Mostra le aree all'aperto a cui si arriva (villaggio e cimitero) con i luoghi d'interesse, dove si è e dove manda la quest seguita. Da lì si sceglie un luogo e la squadra ci va a piedi, da un'area all'altra se serve; basta muoversi, toccare la mappa, A o Esc per fermarla. Un posto che non si è ancora aperto non compare.
+  - Che cosa c'è e dove sta lo dice `luoghi.js`, la pagina è `pagina-mappa.js`, le parole sono in `grafica.mappa` di `testi.js`, le misure in `mappa` dentro `aspetto.js`.
+  - Un luogo nuovo è una voce in `Luoghi.VOCI`, sotto alla sua area: un'icona e una meta come quelle delle quest, o `verso` per un passaggio. La casella si ricava da `mappe.js`, quindi spostare un posto non vuole altro.
+  - Un'area nuova è il suo nome in `Luoghi.AREE`, lo stesso che ha in `MAPPE`, e una voce in `Luoghi.VOCI`. Si vede da quando c'è un passaggio aperto che ci porta.
+  - Prove: `node --test prove/luoghi.js`.
 
 Le mappe sono lettere in `mappe.js`, una per casella. Le frasi degli abitanti sono in `testi.js` e cambiano dopo il guardiano, dopo il Re e quando il villaggio cresce.
 
@@ -286,7 +293,7 @@ Una lezione nuova:
 
 ## La squadra
 
-Chi si può assumere sta nella sede della gilda (`gilda.js`): una bacheca con due gruppi, chi va con John e Jane e chi sta nella gilda, e una pagina per ognuno. Chi vende la bacheca lo dice `R.inVendita`; chi arriva più avanti (`dopo` in `personaggi`) è un posto chiuso con la sagoma, e l'avviso al villaggio è la scena `arrivi`.
+Chi si può assumere sta nella sede della gilda (`gilda.js`): una bacheca con due gruppi, chi va con John e Jane e chi sta nella gilda, e una pagina per ognuno. Chi vende la bacheca lo dice `R.inVendita`; chi arriva più avanti (`dopo` in `personaggi`) è un posto chiuso con la sagoma. Gli otto arrivati con il carro vuoto (`R.inAttesa`) sono sagome con scritto che si trovano dal carro, e toccandole si apre la loro pagina del registro.
 
 Una pagina sola (`squadra.js`) per la squadra della storia, per quella della gilda, per tutte e due dove ne servono due e per quelle miste della Stampede. Si apre dalla torre, dal cimitero, dalla sede della gilda e dalla fossa, e ha tre parti.
 
@@ -381,6 +388,12 @@ Nessuna quest ha uno stato suo: `elenco-quest.js` le ricava ogni volta dai progr
 
 Una quest nuova è una voce in `VOCI`, con i campi spiegati in cima al file, una icona in `ASPETTO.quest.icone` e le sue parole in `grafica.elencoQuest.voci` di `testi.js`, in inglese e in italiano. Se porta in un posto nuovo serve anche una riga in `grafica.elencoQuest.dove`. Una zona nuova della torre ci entra da sola. La pagina (`pagina-quest.js`) non va toccata: l'elenco scorre, e se nel riquadro non ci sta tutto prima si stringe la testata, poi i passi già fatti diventano una riga sola. Se una quest è troppo lunga anche così, lo dice la prova. Prove: `prove/elenco-quest.js` e `prove/pagina-quest.js`.
 
+## Gli otto da riprendere
+
+Il capogilda ha assunto otto persone, e il carro è arrivato senza. Dal registro (`ingaggi.js`) si va a riprenderle due alla volta, in qualunque ordine, e trovate tutte si affronta il Caporale con due di loro, tre se John o Jane non c'è. Quali capitoli ci sono, i piani e il premio stanno in `DATI.ingaggi`; chi parla nelle scene d'ingresso in `ASPETTO.ingaggi`; i dialoghi in `grafica.ingaggi.ingressi` e nelle scene `carro`, `trovati…`, `caporale` e `fineRapporto` di `testi.js`. Ogni scena in cui parlano John e Jane ha anche la versione per uno solo, in `sole.scene` o in `ingressiSoli`.
+
+La regola è il cottimo: a ogni round si vuole un numero esatto di mosse su chi comanda. La targa in alto dice quante ne ha avute, il numero del round dopo quando si può sapere, e una tacca rossa per ogni errore; toccandola si legge la regola con i suoi numeri. Mentre si anima la portano avanti `ev_cottimo`, `ev_consegnato` ed `ev_cottimoSbagliato`. Prove: `prove/ingaggi-pagine.js`; le regole in `prove/ingaggi.js`.
+
 ## Musica ed effetti
 
 Nessun file audio: brani ed effetti sono scritti a numeri e note, e il gioco li suona da solo in stile chiptune.
@@ -389,7 +402,7 @@ Nessun file audio: brani ed effetti sono scritti a numeri e note, e il gioco li 
 - Mentre si sceglie un buff lo scontro si sente ancora, attutito.
 - La musica del borgo perde uno strumento ogni due regioni finite, come dice il documento di design: `varianti` di `borgo`.
 - `minore` in un brano scritto in maggiore è la sua tonica: terza e sesta scendono di un semitono, in melodia e accordi, e il brano suona in minore.
-- Il volume di musica ed effetti è nelle Impostazioni e nel Menu. La nota sul titolo e nella pagina dei buff presi spegne tutto, come il tasto M. La scelta resta nel browser, fuori dal salvataggio.
+- Il volume di musica ed effetti è nelle Impostazioni e nel Menu. La nota sul titolo e nella pagina dei buff presi spegne tutto, come il tasto 0. La scelta resta nel browser, fuori dal salvataggio.
 - Il browser fa partire il suono solo dopo il primo tocco o tasto.
 
 Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un effetto dentro `strati` in `sintesi.js`. Una zona nuova vuole la sua voce in `SCALETTA` con il brano degli scontri e quello del boss; un evento nuovo dello scontro vuole il suo effetto in `EVENTI`, dentro `effetti.js`.
@@ -424,7 +437,10 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `mosse.js` | Le scene delle skill in `MOSSE`, e quelle di ogni modo di attaccare in `MODI` |
 | `quest.js` | Il capogilda in bancarotta che ferma alla zona 8 chi non ha la gilda, e la quest di Juan nel borgo: l'annuncio con la sagoma, l'indizio del capogilda, il passante e la moneta. Aggiunto a `Borgo`, va caricato dopo `borgo.js` |
 | `becchino.js` | La quest del becchino: indizi, scavo, la sua ombra e la sua pietra. Aggiunto a `Borgo`, va caricato dopo `borgo.js` |
-| `segui-quest.js` | La quest seguita nel villaggio: il riquadro in alto, il punto esclamativo su dove si va, la freccia sul bordo, il pulsante Quest. Aggiunto a `Borgo`, va caricato dopo `becchino.js` |
+| `carro.js` | Il carro degli otto assunti: chi scende, chi torna e che cosa dicono. Aggiunto a `Borgo`, va caricato dopo `quest.js` |
+| `ingaggi.js` | Il registro delle consegne, le scene d'ingresso, la targa del cottimo e la fine. Aggiunto a `Schermate` e a `Partita` |
+| `segui-quest.js` | La quest seguita nel villaggio: il riquadro in alto, il punto esclamativo su dove si va, la freccia sul bordo, l'icona quando non se ne segue nessuna. Aggiunto a `Borgo`, va caricato dopo `becchino.js` |
+| `luoghi.js` | I luoghi d'interesse per la mappa: quali ci sono, dove stanno, dove si è, e la camminata fino a quello scelto. Aggiunto a `Borgo`, va caricato dopo `segui-quest.js` |
 | `coreografie-gilda.js` | Le ulti e le skill dei sei della gilda, aggiunte a `ULTI` e `MOSSE`. Va caricato dopo `mosse.js` |
 | `coreografie-alternative.js` | Le ulti che si aprono dopo, di tutti, aggiunte a `ULTI`, con i loro fondali. Va caricato dopo `coreografie-gilda.js` |
 | `coreografie-insieme.js` | Le ulti di due compagni, aggiunte a `ULTI`: la scena riceve tutti e due. Va caricato dopo `coreografie-alternative.js` |
@@ -442,6 +458,9 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `bestiario.js` | Il bestiario |
 | `elenco-quest.js` | Quali quest ci sono, a che punto si è, dove si va e quale si segue. Non disegna niente |
 | `pagina-quest.js` | La pagina delle quest: elenco, passi e il pulsante per seguirne una. Va caricato dopo `bestiario.js` |
+| `pagina-mappa.js` | La pagina della mappa che si apre con M: le aree, i luoghi e il pulsante per andarci |
+| `quadro-mappa.js` | Il disegno di un'area dentro a un riquadro: il disegno vero della mappa in piccolo, con i luoghi, chi gioca e la quest. Lo usa la pagina della mappa |
+| `mappina.js` | La mappa in piccolo nell'angolo del villaggio. Aggiunto a `Borgo`, va caricato dopo `luoghi.js` |
 | `schermate.js` | Pulsanti del titolo, menu, skill tree, tab dei personaggi e le altre pagine |
 | `negozio.js` | Il negozio: il gear di ognuno, con il pezzo scelto in un riquadro fermo |
 | `bottega.js` | La sala d'armi: le ulti condivise da comprare, il loro skill tree e il gear per le ulti. Va caricato dopo `negozio.js` |
@@ -493,6 +512,6 @@ I personaggi e gli sfondi li disegna `node grafica/strumenti/disegna.js`; il bor
 
 `index.html?seme=5` ripete sempre la stessa run, `index.html?lingua=it` parte in italiano.
 
-`index.html?prova` entra subito nel Castello di vetro con l'Assassino, la Sacerdotessa e tutto comprato; `?prova=pietra` porta il Guardiano di pietra, e così gli altri. `?prova=becchino` comincia dal villaggio con la sua quest da fare, e `?prova=becchino&ombra` davanti alle due pietre, con gli indizi già trovati. Resta solo in memoria: i salvataggi veri non vengono letti né toccati, e ricaricando si ricomincia.
+`index.html?prova` entra subito nel Castello di vetro con l'Assassino, la Sacerdotessa e tutto comprato; `?prova=pietra` porta il Guardiano di pietra, e così gli altri. `?prova=becchino` comincia dal villaggio con la sua quest da fare, e `?prova=becchino&ombra` davanti alle due pietre, con gli indizi già trovati. `?prova=ingaggi` comincia dal villaggio con il carro appena arrivato; con `&finale` mancano solo il colloquio e il Caporale, con `&solo` uno dei due è stato rapito. Resta solo in memoria: i salvataggi veri non vengono letti né toccati, e ricaricando si ricomincia.
 
 Le lettere sono già disegnate in `lib/carattere.png`, con quanto avanza ognuna in `lib/carattere.json`: così sono uguali su ogni sistema (disegnate all'avvio, su Windows uscivano più spesse e attaccate). Se cambia il carattere o serve una lettera nuova: `node grafica/strumenti/carattere.js`, poi `genera.js`.

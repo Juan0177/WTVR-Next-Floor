@@ -80,8 +80,8 @@ test('accanto ai pulsanti c\'è il tasto di ciò che si sta usando, anche se è 
     memoria.clear();
   }
 });
-test('nello scontro ogni lettera della tastiera fa una cosa sola, e M resta alla musica', () => {
-  const { mosse, ulti, azioni } = ASPETTO.controller.tastiera, usati = [...mosse, ...ulti, ...Object.keys(azioni), 'm'];
+test('nello scontro ogni lettera della tastiera fa una cosa sola, e 0 resta alla musica', () => {
+  const { mosse, ulti, azioni } = ASPETTO.controller.tastiera, usati = [...mosse, ...ulti, ...Object.keys(azioni), '0'];
   assert.equal(new Set(usati).size, usati.length);
   for (const a of Object.values(azioni)) assert.ok(a in ASPETTO.controller.predefiniti, a);
 });

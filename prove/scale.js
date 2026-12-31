@@ -1,4 +1,4 @@
-// Chi colpisce in base alla vita o alla difesa invece che all'attacco: quanto fa male, che cosa gli serve, la sua difesa e i salvataggi della 61. node --test prove/scale.js
+// Chi colpisce in base alla vita o alla difesa invece che all'attacco: quanto fa male, che cosa gli serve, la sua difesa e i salvataggi della 62. node --test prove/scale.js
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const { gildaCresciuta } = require('./carica'), { DATI, creaRegole } = require('./carica')({ difese: false }), R = creaRegole(DATI), D = R.dati, SB = DATI.substat, ALTO = SB.gradi.length - 1;
 const TUTTI = Object.keys(D.personaggi), CHI = TUTTI.filter(id => D.personaggi[id].scala), ALTRI = TUTTI.filter(id => !CHI.includes(id)), scala = id => D.personaggi[id].scala, ZONE = Object.keys(DATI.regioni);
@@ -137,14 +137,14 @@ test('in ogni tipo di run, a scuola e in prova, chi scala ha tutti i suoi numeri
   assert.deepEqual(CHI.filter(id => !visti.has(id)), []);
 });
 
-// --- Salvataggi della 61 ---
-const della61 = (p, s = null, cambia = () => {}) => {
+// --- Salvataggi della 62 ---
+const della62 = (p, s = null, cambia = () => {}) => {
   const v = JSON.parse(R.scriviSalvataggio(p, {}, s));
   if (v.run) for (const eroi of [v.run.eroi, v.run.schiera?.altra.eroi, v.run.stampede?.altra.eroi, v.run.dimenticati.map(x => x.eroe)]) for (const e of eroi || []) if (e) for (const x of [e, e.basi]) { for (const k of ['scala', 'resa', 'difesa', 'para']) delete x[k]; if (x === e.basi) x.attacco = e.attacco; }
-  cambia(v.progressi); v.versione = 61;
+  cambia(v.progressi); v.versione = 62;
   return R.leggiSalvataggio(JSON.stringify(v));
 };
-test('versione 61: le substat d\'attacco di chi scala passano alla sua statistica, senza righe doppie e senza perdere gradi e upgrade', () => {
+test('versione 62: le substat d\'attacco di chi scala passano alla sua statistica, senza righe doppie e senza perdere gradi e upgrade', () => {
   const p = finita(), gradi = righe => righe.map(r => r.slice(1));
   for (const id of TUTTI) for (const slot of ['arma', 'armatura']) for (const righe of [
     [['attacco', 2, 1, 0], ['critico', 0], ['attaccoFisso', 1, 2], ['velocita', 0], ['cure', 1]],
@@ -152,7 +152,7 @@ test('versione 61: le substat d\'attacco di chi scala passano alla sua statistic
     [['attaccoFisso', 2, 2, 1], ['vitaFissa', 1], ['difesaFissa', 1], ['cure', 0], ['critico', 0]],
     [['attacco', 1], ['vita', 2, 0], ['vitaFissa', 1], ['difesa', 2], ['difesaFissa', 0]],
   ]) {
-    const g = iniziale(id, slot), letto = della61(p, null, v => { v.substat = { [g]: { righe, mancati: 3 } }; }).progressi.substat[g], stat = letto.righe.map(r => r[0]), sue = { vita: ['vita', 'vitaFissa'], difesa: ['difesa', 'difesaFissa'] }[scala(id)], prima = righe.map(r => r[0]);
+    const g = iniziale(id, slot), letto = della62(p, null, v => { v.substat = { [g]: { righe, mancati: 3 } }; }).progressi.substat[g], stat = letto.righe.map(r => r[0]), sue = { vita: ['vita', 'vitaFissa'], difesa: ['difesa', 'difesaFissa'] }[scala(id)], prima = righe.map(r => r[0]);
     assert.deepEqual(gradi(letto.righe), gradi(righe), g); assert.equal(letto.mancati, 3);
     assert.equal(new Set(stat).size, stat.length, g);
     if (!sue) { assert.deepEqual(letto.righe, righe); continue; }
@@ -163,12 +163,12 @@ test('versione 61: le substat d\'attacco di chi scala passano alla sua statistic
   const { righe } = R.leggiSalvataggio(JSON.stringify(v)).progressi.substat.bastone;
   assert.deepEqual(righe.slice(0, 3).map(r => r.slice(0, 2)), [['vitaFissa', ALTO], ['critDanno', 1], ['vita', 0]]); assert.equal(new Set(righe.map(r => r[0])).size, 5); assert.ok(!righe.some(([k]) => k === 'attacco'));
   // Una riga rovinata fa perdere le substat di quel pezzo, non i progressi
-  for (const righe of [[null, null], 'x', [1, 2]]) { const letto = della61(p, null, v => { v.substat = { bastone: { righe, mancati: 0 } }; }); assert.ok(letto); assert.deepEqual(letto.progressi.substat, {}); }
+  for (const righe of [[null, null], 'x', [1, 2]]) { const letto = della62(p, null, v => { v.substat = { bastone: { righe, mancati: 0 } }; }); assert.ok(letto); assert.deepEqual(letto.progressi.substat, {}); }
 });
-test('versione 61: una run in corso si riprende con i numeri che aveva, in ogni forma, e si gioca', () => {
+test('versione 62: una run in corso si riprende con i numeri che aveva, in ogni forma, e si gioca', () => {
   const p = finita();
   for (const [nome, s] of Object.entries(forme(p))) {
-    const { run } = della61(nome === 'mercenari' ? { ...p, assalto: 'macellaio', tank: 'carceriere', spalla: null, dot: null } : p, s);
+    const { run } = della62(nome === 'mercenari' ? { ...p, assalto: 'macellaio', tank: 'carceriere', spalla: null, dot: null } : p, s);
     assert.ok(run, nome);
     const prima = eroiDi(s);
     eroiDi(run).forEach((e, i) => { assert.deepEqual([e.id, e.attacco, e.pvMax, e.resa, e.difesa, e.para], [prima[i].id, prima[i].attacco, prima[i].pvMax, 0, 0, 0], nome); assert.equal(e.basi.resa, 0); });

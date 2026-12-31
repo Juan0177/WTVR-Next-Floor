@@ -13,10 +13,10 @@ function progressi(fino = 'casa', { gilda = false, gear = (p, id) => R.livelloMa
   const p = R.nuoviProgressi();
   if (fino) for (const id of ZONE.slice(0, ZONE.indexOf(fino) + 1)) { p.completate[id] = 1; p.vinti[DATI.regioni[id].capo] = 1; }
   p.vinti.guardiano = 1;
-  p.reclute = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo || DATI.personaggi[id].comprabile);
+  p.reclute = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo || DATI.personaggi[id].comprabile); p.ingaggi = ['galera', 'banco'];   // chi si compra per la storia è già stato liberato
   for (const id of ['chierica', 'pietra']) R.scegliRecluta(p, id);
   for (const id of Object.keys(p.livelli)) p.livelli[id] = DATI.regioni[fino]?.livelloMassimo || 1;
-  if (gilda) { p.oro = 1e7; p.quest = 3; R.costruisciGilda(p); for (const id of Object.keys(DATI.gilda.personaggi)) assert.ok(R.arruola(p, id), id); gildaCresciuta(R, p); }
+  if (gilda) { p.oro = 1e7; p.quest = 3; p.ingaggi = R.capitoli.slice(0, 4); R.costruisciGilda(p); for (const id of Object.keys(DATI.gilda.personaggi)) assert.ok(R.arruola(p, id), id); gildaCresciuta(R, p); }
   for (const id of Object.keys(p.gear)) if (D.gear[id].iniziale) p.gear[id] = gear(p, id);
   p.oro = 1e8;
   return p;

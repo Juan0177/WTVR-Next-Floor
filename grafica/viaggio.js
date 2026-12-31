@@ -177,8 +177,8 @@ class Viaggio extends Phaser.Scene {
       if (stato.tomba === R.PROVA) return { dove: 'strega', nome: luogo('casaStrega') };
       if (stato.tomba) return { dove: 'cimitero', nome: luogo('cimitero') };
       if (torna) return { dove: 'borgo', nome: luogo('borgo') };
-      const nome = stato.scuola ? () => this.t('grafica.scuola.nome') : stato.sfida ? () => this.t('grafica.quest.titolo') : stato.vena ? () => this.tVena('nome') : stato.ondata ? () => this.t('ondate.nome') : () => this.nomeRegione(stato.regione);
-      return { dove: 'torre', nome, regione: !stato.scuola && !stato.sfida && !stato.vena && !stato.ondata && stato.regione };
+      const nome = stato.scuola ? () => this.t('grafica.scuola.nome') : stato.sfida ? () => this.t('grafica.quest.titolo') : stato.ingaggio ? () => this.schermate.nomeCapitolo(stato.ingaggio) : stato.vena ? () => this.tVena('nome') : stato.ondata ? () => this.t('ondate.nome') : () => this.nomeRegione(stato.regione);
+      return { dove: 'torre', nome, regione: !stato.scuola && !stato.sfida && !DATI.ingaggi.capitoli[stato.ingaggio]?.ambiente && !stato.vena && !stato.ondata && stato.regione };
     },
     // Si parte: niente di ciò che c'era prima risponde più, e "dopo" succede all'arrivo
     parti(dopo = () => this.piano(), torna = false) {
