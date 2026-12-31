@@ -354,7 +354,7 @@ test('Auto finisce run intere con i nuovi in ogni zona, e usa ogni loro mossa e 
       const u = ['azione', 'avanza'].includes(s.fase) && R.ultiAutomatica(s);
       if (u) { usate.add(u.ulti); assert.ok(R.lanciaUlti(s, u.ulti, u.bersaglio)); }
       else if (s.fase === 'avanza') { for (const x of Object.values(R.previsioni(s))) if ('danno' in x) assert.ok(Number.isFinite(x.danno)); R.avanza(s); }
-      else if (s.fase === 'azione') { if (R.coperte(s)) R.giraCarta(s, R.cartaAutomatica(s)); const m = R.sceltaAutomatica(s); usate.add(m.skill); assert.ok(R.esegui(s, m.skill, m.bersaglio), `${m.skill} ${m.bersaglio}`); }
+      else if (s.fase === 'azione') { while (R.coperte(s)) R.giraCarta(s, R.cartaAutomatica(s)); const m = R.sceltaAutomatica(s); usate.add(m.skill); assert.ok(R.esegui(s, m.skill, m.bersaglio), `${m.skill} ${m.bersaglio}`); }
       else if (s.fase === 'parata') R.risolviParata(s, R.parataAutomatica(s).esito);
       else if (s.fase === 'buff') R.scegliBuff(s, s.offerta[0]);
       else if (s.fase === 'percorso') R.scegliStrada(s, 0);
