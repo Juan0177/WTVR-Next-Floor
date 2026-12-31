@@ -124,7 +124,9 @@ test('anche rallentamenti e scottature si fermano, e chi è immune non apre la p
 });
 
 test('a fine scontro l\'immunità non usata finisce, e la run salvata la conserva', () => {
-  const p = R.nuoviProgressi(), s = R.iniziaRun(p, 7, false, 'cripta');
+  const p = R.nuoviProgressi();
+  p.completate.cripta = 1;
+  const s = R.iniziaRun(p, 7, false, 'fucina');
   s.piano = 4;
   vinci(s, ['lei']);
   const aperta = R.leggiSalvataggio(R.scriviSalvataggio(p, {}, s));

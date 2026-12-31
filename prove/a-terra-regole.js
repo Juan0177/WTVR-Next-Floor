@@ -104,10 +104,26 @@ test('nei Sotterranei si rialza solo dopo l\'ondata con il miniboss', () => {
 });
 
 test('una run salvata con qualcuno a terra a inizio scontro si riprende', () => {
-  const p = R.nuoviProgressi(), s = R.iniziaRun(p, 7, false, 'cripta');
+  const p = R.nuoviProgressi();
+  p.completate.cripta = 1;
+  const s = R.iniziaRun(p, 7, false, 'fucina');
   vinci(s, 'lei');
   R.scegliBuff(s, s.offerta[0]);
   const letto = R.leggiSalvataggio(R.scriviSalvataggio(p, {}, s));
   assert.ok(letto?.run);
   assert.equal(letto.run.eroi.find(e => e.id === 'lei').pv, 0);
+});
+
+test('nella prima zona si rialza dopo ogni scontro, con il 25%, e prima del guardiano non c\'è niente da scegliere', () => {
+  assert.deepEqual(ZONE.filter(id => DATI.regioni[id].siRialza), [ZONE[0]]);
+  for (const piano of [1, 4]) {
+    const s = inZona('cripta');
+    s.piano = piano;
+    vinci(s);
+    assert.equal(s.fase, 'buff');
+    assert.ok(Math.abs(quota(s.eroi[0]) - 0.25) < 0.01, `piano ${piano}: ${quota(s.eroi[0])}`);
+    assert.equal(R.puoRialzare(s), false);
+    R.scegliBuff(s, s.offerta[0]);
+    assert.ok(s.fase === 'avanza' && s.eroi.every(e => e.pv > 0 && !e.intoccabile));
+  }
 });

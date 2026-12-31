@@ -691,6 +691,7 @@ const DATI = {
   prossime: {},
   regioni: {
     cripta: {
+      siRialza: true,
       capo: 're', colore: '#3f629c', oroOndata: 12, oroPiani: [4, 5, 6, 7, 12, 8, 9, 10, 0, 25],
       piani: [
         { gruppi: [
@@ -1815,7 +1816,7 @@ const DATI = {
   oltre: { colpi: { velocita: 1, danniSkill: 0.6, danniUlti: 0.3, ricarica: 0.003 }, vita: { para: 1, difesaPiu: 1, velocita: 0.3, piuCure: 0.003, cureRicevute: 0.4, ricarica: 0.002 } },
   adatta: {
     zone: {
-      cripta: { vita: 47.1, danno: 62.9, guardiano: -0.2, boss: -0.26, gilda: { vita: 41.4, danno: 55.1, guardiano: -0.2, boss: -0.11 }, sale: -0.012, eroi: { chierica: -0.02, pietra: 0.03, gladiatrice: -0.02, fuochista: -0.08, assassino: -0.07 } },
+      cripta: { vita: 43.8, danno: 58.5, guardiano: -0.2, boss: -0.26, gilda: { vita: 37.3, danno: 49.6, guardiano: -0.2, boss: -0.11 }, sale: -0.012, eroi: { chierica: -0.02, pietra: 0.03, gladiatrice: -0.02, fuochista: -0.08, assassino: -0.07 } },
       fucina: { vita: 320, danno: 286, guardiano: -0.34, boss: -0.11, saleBoss: 0.024, gilda: { vita: 236, danno: 211, guardiano: -0.34, boss: -0.22 }, sale: -0.02, eroi: { chierica: -0.03, pietra: -0.02, gladiatrice: 0.04, assassino: -0.07 } },
       arena: { vita: 2750, danno: 1460, guardiano: -0.12, boss: -0.68, saleBoss: 0.138, gilda: { vita: 1470, danno: 775, guardiano: -0.12, boss: -1.61 }, sale: -0.009, eroi: { chierica: 0.07, pietra: 0.26, gladiatrice: 0.13, fuochista: 0.07 } },
       castello: { vita: 8180, danno: 2160, guardiano: -0.12, boss: -0.44, gilda: { vita: 2940, danno: 779, guardiano: -0.12, boss: -0.5 }, sale: -0.003, eroi: { chierica: 0.13, pietra: 0.39, gladiatrice: 0.28, fuochista: 0.29, assassino: 0.14, carceriere: 0.35, macellaio: 0.2, cartomante: 0.22 } },
@@ -6747,6 +6748,7 @@ function creaRegole(DATI) {
     }
     s.fase = 'avanza';
   }
+  const nellaTorre = s => !s.ondata && !s.sfida && !s.ingaggio && !s.vena;
   function fineScontro(s, ev) {
     ev.push({ tipo: 'scontroVinto' });
     libera(s, ev);
@@ -6788,7 +6790,7 @@ function creaRegole(DATI) {
       s.fase = 'uscita';
       return;
     }
-    if (!s.ondata && !s.sfida && !s.ingaggio && !s.vena) {
+    if (nellaTorre(s)) {
       s.guadagni.oroPiani += D.regioni[s.regione].oroPiani[s.piano - 1];
       trovaMateriali(s);
       sali(s, ev);
@@ -6798,7 +6800,7 @@ function creaRegole(DATI) {
       s.fase = 'vittoria';
       return;
     }
-    const { recupero = (s.ingaggio ? D.ingaggi : D.regioni[s.regione]).recupero, raro } = pianoAttuale(s), rialza = !!raro || !!minibossOndata(s.ondata);
+    const { recupero = (s.ingaggio ? D.ingaggi : D.regioni[s.regione]).recupero, raro } = pianoAttuale(s), rialza = !!raro || !!minibossOndata(s.ondata) || (nellaTorre(s) && !!D.regioni[s.regione].siRialza);
     const riprende = () => {
       for (const e of s.eroi) {
         const parte = e.pv > 0 || rialza ? (recupero ?? (e.pv > 0 ? G.recuperoTraPiani : G.ritornoCaduti)) + (ha(s, 'innesto') ? valore(s, 'innesto').parte : 0) : 0;
