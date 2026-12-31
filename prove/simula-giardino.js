@@ -45,7 +45,7 @@ function progressi(regione, casoArmi) {
   for (const id of fatte) p.completate[id] = 1;
   const livello = { arrivo: prima, metà: Math.round((prima + massimo) / 2) }[caso] || massimo;
   p.gilda = require('./carica').seiGilda(DATI);
-  for (const id of Object.keys(G.gear)) if (G.gear[id].iniziale) p.gear[id] = G.gear[id].livelli.filter(l => !l.dopo || p.completate[l.dopo]).length - (metà && G.gear[id].slot !== 'arma' ? 1 : 0);
+  for (const id of Object.keys(G.gear)) if (G.gear[id].iniziale) { const n = G.gear[id].livelli.filter(l => !l.dopo || p.completate[l.dopo]).length; p.gear[id] = metà && G.gear[id].slot !== 'arma' ? G.gear[id].prime.filter(x => x < n).at(-1) : n; }
   for (const id of [...Object.keys(DATI.personaggi), ...p.gilda]) { p.livelli[id] = livello; p.tempra[id] = 3; for (const k of G.personaggi[id].skill) p.livelliSkill[k] = R.massimoSkill(livello); }
   p.sovratempra = metà ? [] : Object.keys(DATI.personaggi);
   p.nodi = aperti.filter(id => (!metà || !G.nodi[id].piccolo || G.nodi[id].posto[1] % 2 === 0) && (caso !== 'senzaAlberi' || !DATI.gilda.nodi[id]));

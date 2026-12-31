@@ -1,6 +1,7 @@
 // La sala d'armi: le ulti condivise da comprare, i loro nodi e i salvataggi di prima. node --test prove/sala.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, traduci, creaRegole } = require('./carica')(), { tutteLeUlti, gildaCresciuta } = require('./carica');
+const { primaDeiLivelli } = require('./gear-vecchio');
 DATI.generali.critProbabilita = 0;            // niente critici: i danni sono esatti
 const R = creaRegole(DATI), D = R.dati, B = D.bottega;
 const copia = x => JSON.parse(JSON.stringify(x)), ZONE = Object.keys(DATI.regioni), SEI = Object.keys(DATI.gilda.personaggi), STORIA = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo || DATI.personaggi[id].comprabile);
@@ -256,7 +257,7 @@ const PRIMA = { tempesta: 'apreTempesta', schiena: 'apreSchiena', adesso: 'apreA
 // Com'era prima della sala d'armi: niente ultiComprate, e i nodi di allora
 function vecchio(p, run, nodi, versione = 52, inRun = nodi) {
   const v = scrive(p, run), altre = v.run ? [v.run, v.run.schiera?.altra, v.run.stampede?.altra].filter(Boolean) : [];
-  v.versione = versione; delete v.progressi.ultiComprate; v.progressi.nodi = [...nodi];
+  primaDeiLivelli(DATI, v).versione = versione; delete v.progressi.ultiComprate; v.progressi.nodi = [...nodi];
   for (const s of altre) { delete s.ultiComprate; s.nodi = [...inRun]; }
   return v;
 }

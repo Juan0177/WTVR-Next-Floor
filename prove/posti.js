@@ -1,5 +1,6 @@
 // In quanti si entra. Finché chi è stato rapito non torna: quattro per squadra nel Pozzo, nel Mezzanino e nella Stampede, con una scelta ricordata a parte da quella delle altre zone. Da quando è tornato: cinque nella squadra della storia e quattro nella gilda, ovunque. node --test prove/posti.js
 const test = require('node:test'), assert = require('node:assert/strict'), { DATI, TESTI, R, ASPETTO, schermata, dentro } = require('./schermata');
+const { primaDeiLivelli } = require('./gear-vecchio');
 const D = R.dati, ZONE = Object.keys(DATI.regioni), STRETTE = ZONE.filter(id => DATI.regioni[id].posti), LARGHE = ZONE.filter(id => !DATI.regioni[id].posti), GILDA = Object.keys(DATI.gilda.personaggi), LINGUE = Object.keys(TESTI), copia = x => JSON.parse(JSON.stringify(x));
 const ruolo = id => D.personaggi[id].ruolo, ids = s => s.eroi.map(e => e.id), rilegge = (p, s = null) => R.leggiSalvataggio(R.scriviSalvataggio(p, {}, s));
 // Tutto finito prima di "zona", con tutti i compagni e la gilda
@@ -139,7 +140,7 @@ test('chi in Casa si è dimenticato un compagno riparte senza, e nessuno ne pren
 test('un salvataggio di prima passa alla versione nuova; chi era già dentro in sei finisce in sei', () => {
   const larga = zona => { const { posti } = D.regioni[zona]; delete D.regioni[zona].posti; try { const p = tutto(zona); return { p, s: R.iniziaRun(p, 6, false, zona) }; } finally { D.regioni[zona].posti = posti; } };
   for (const zona of STRETTE.filter(id => id !== 'mezzanino')) {   // lì non c'è mai entrato nessuno in sei
-    const { p, s } = larga(zona), v = JSON.parse(R.scriviSalvataggio(p, {}, s)); delete v.progressi.scelte; v.versione = 52;
+    const { p, s } = larga(zona), v = JSON.parse(R.scriviSalvataggio(p, {}, s)); delete v.progressi.scelte; primaDeiLivelli(DATI, v).versione = 52;
     const letto = R.leggiSalvataggio(JSON.stringify(v));
     assert.ok(letto.convertito); assert.deepEqual(letto.progressi.scelte, { storia: {}, gilda: {} });
     assert.equal(letto.run?.eroi.length, 6, zona); if (s.schiera) assert.equal(letto.run.schiera.altra.eroi.length, 6);

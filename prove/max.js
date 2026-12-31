@@ -93,64 +93,47 @@ function inPulsante(f, t, attese, caso) {
   for (const q of sue) assert.ok(q.x >= t.x + 8 && q.x + q.l <= t.x + t.l - 7 && q.y > t.y && q.y + q.a < t.y + t.a, `${caso}: "${q.t}" esce dal pulsante`);
 }
 
-for (const [largo, alto] of FORMATI) for (const lingua of LINGUE) test(`negozio ${largo}x${alto} ${lingua}: Max dice livello e costo prima, e ci sta tutto`, () => {
+// Il gear si alza nella pagina del pezzo: il negozio vende il pezzo e i refine
+const daScheda = id => ({ pezzoAperto: { id, da: { luogo: 'eroi', parte: 'gear', scorre: 0, slotAperto: null } } }), apriPezzo = (id, lingua, largo, alto, pr) => apri('paginaPezzo', lingua, largo, alto, pr, daScheda(id));
+const maxPezzo = (S, fino) => S.partita.t('grafica.livelli.max', { livello: S.numeroLivello(fino.livello) });
+for (const [largo, alto] of FORMATI) for (const lingua of LINGUE) test(`pagina di un pezzo ${largo}x${alto} ${lingua}: Max dice livello e costo prima, e ci sta tutto`, () => {
   let visti = 0;
-  for (const [oro, gear] of [[1e6, () => 0], [1e6, m => m - 2], [1e6, m => m - 3], [3000, () => 1], [100, () => 0]]) {
+  for (const [oro, gear] of [[1e6, () => 1], [1e6, m => m - 2], [1e6, m => m - 3], [3000, () => 1], [100, () => 1]]) {
     const pr = progressi(REGIONI.length, { oro, gear });
-    for (const ramo of TUTTI) for (const pezzo of R.inNegozio(pr, ramo)) {
-      const S = apri('negozio', lingua, largo, alto, pr, { ramo, pezzo }), c = S.cornice, fino = R.finoGear(pr, pezzo), t = tasto(S), caso = `${pezzo}, ${oro} oro`;
+    for (const ramo of TUTTI) for (const pezzo of R.inNegozio(pr, ramo).filter(id => pr.gear[id] > 0)) {
+      const S = apriPezzo(pezzo, lingua, largo, alto, pr), c = S.cornice, fino = R.finoGear(pr, pezzo), t = tasto(S), caso = `${pezzo}, ${oro} oro`;
       assert.equal(!!t, fino?.quanti > 1, caso);
       assert.equal(!!S.prendiMax, !!t, caso);
       if (!t) continue;
       visti++;
-      inPulsante(c, t, [maxDi(S, fino), S.partita.cifra(fino.costo.oro)], caso);
-      const uno = c.pulsanti.find(b => b.t === S.v('compra', R.prossimoLivello(pr, pezzo)));
-      assert.ok(uno && c.larga(uno.t) + 16 <= uno.l, `${caso}: il pulsante di sempre c'è, intero`);
+      inPulsante(c, t, [maxPezzo(S, fino), S.partita.cifra(fino.costo.oro)], caso);
+      const uno = tasto(S, 'sblocca'), prossimo = R.prossimoLivello(pr, pezzo);
+      inPulsante(c, uno, [S.pz(prossimo.ascesa ? 'ascendi' : 'alza'), S.partita.cifra(prossimo.prezzo)], `${caso}: il pulsante di sempre c'è, intero`);
       for (const b of c.pulsanti) if (b.t) { const q = c.scritte.find(q => q.t === b.t && dentro(q, b)); assert.ok(q || b.t.length < 2, `${caso}: "${b.t}" è tagliato`); }
     }
   }
   assert.ok(visti > 50, String(visti));
 });
-test('negozio: ciò che si indossa sale fino in fondo con una scelta sola, e il pezzo resta scelto', () => {
-  const pr = progressi(REGIONI.length, { oro: 1e6 }), S = apri('negozio', 'it', 1276, 636, pr, { ramo: 'lui', pezzo: 'spada' }), q = S.partita.progressi, fino = R.finoGear(q, 'spada');
+test('pagina di un pezzo: ciò che si indossa sale fino in fondo con una scelta sola', () => {
+  const pr = progressi(REGIONI.length, { oro: 1e6, gear: () => 1 }), S = apriPezzo('spada', 'it', 1276, 636, pr), q = S.partita.progressi, fino = R.finoGear(q, 'spada');
   tasto(S).azione();
-  assert.deepEqual([q.gear.spada, q.oro, S.pezzo, S.partita.salvati], [R.livelloMassimo(q, 'spada'), 1e6 - fino.costo.oro, 'spada', 1]);
+  assert.deepEqual([q.gear.spada, q.oro, S.pezzoAperto.id, S.partita.salvati], [R.livelloMassimo(q, 'spada'), 1e6 - fino.costo.oro, 'spada', 1]);
   assert.ok(!tasto(S) && !S.prendiMax);
-  S.compraPezzo('spada', true);
+  S.alzaPezzo(true);
   assert.equal(S.partita.salvati, 1, 'non c\'è più niente da prendere');
 });
-test('negozio: ciò che all\'ultimo livello non migliora chiede conferma, e la domanda per uno non vale per l\'altro', () => {
-  const pr = progressi(REGIONI.length, { oro: 1e6 });
+test('pagina di un pezzo: anche ciò che non si indossa sale subito, senza domande, e ciò che si ha addosso resta', () => {
+  const pr = progressi(REGIONI.length, { oro: 1e6, gear: () => 1 });
   pr.gear.spada = R.livelloMassimo(pr, 'spada');
-  for (const [largo, alto] of FORMATI) for (const lingua of LINGUE) {
-    const S = apri('negozio', lingua, largo, alto, pr, { ramo: 'lui', pezzo: 'cannone' }), q = S.partita.progressi, c = S.cornice, fino = R.finoGear(q, 'cannone'), { esito } = S.confrontoPezzo('cannone', fino.livello), fermo = () => assert.deepEqual([q.gear.cannone, q.oro], [0, 1e6]);
-    const domanda = S.b(esito + 'Max', { livello: fino.livello, prezzo: fino.costo.oro }), una = S.b(S.confrontoPezzo('cannone').esito, R.prossimoLivello(q, 'cannone')), ce = t => c.pulsanti.some(b => b.t === t && c.scritte.some(q => q.t === t));
-    assert.notEqual(esito, 'meglio');
-    tasto(S).azione(); fermo();
-    assert.ok(ce(domanda), domanda);
-    const b = c.pulsanti.find(b => b.t === domanda);
-    assert.ok(c.larga(domanda) + 18 + 16 <= b.l, `${largo} ${lingua}: "${domanda}" sta stretta, ${c.larga(domanda) + 34} su ${b.l}`);
-    assert.ok(scritte(S).includes(S.b('sale', { livello: 0, nuovo: fino.livello })), 'i numeri sono quelli del livello di arrivo');
-    assert.ok(!tasto(S, 'sblocca'), 'resta una domanda sola');
-    S.compraPezzo('cannone'); fermo(); assert.ok(ce(una) && !ce(domanda), 'per un livello solo si chiede di nuovo');
-    S.compraPezzo('cannone', true); fermo(); assert.ok(ce(domanda));
-    S.pezzo = 'spada'; S.rifai(); S.pezzo = 'cannone'; S.rifai();
-    tasto(S).azione(); fermo(); assert.ok(ce(domanda), 'cambiando pezzo si ricomincia');
+  for (const ramo of TUTTI) for (const pezzo of R.inNegozio(pr, ramo).filter(id => R.finoGear(pr, id)?.quanti > 1 && !Object.values(pr.equip[ramo]).includes(id))) {
+    const S = apriPezzo(pezzo, 'it', 640, 360, pr), q = S.partita.progressi, fino = R.finoGear(q, pezzo), addosso = copia(q.equip);
     tasto(S).azione();
-    assert.deepEqual([q.gear.cannone, q.oro], [fino.livello, 1e6 - fino.costo.oro]);
+    assert.deepEqual([q.gear[pezzo], q.oro, q.equip], [fino.livello, 1e6 - fino.costo.oro, addosso], pezzo);
   }
 });
-test('negozio: conta com\'è il pezzo all\'ultimo livello che si prende', () => {
-  let subito = 0;
-  const pr = progressi(REGIONI.length, { oro: 1e6 }), veri = copia(pr);
-  for (const suoi of Object.values(veri.equip)) for (const id of Object.values(suoi)) veri.gear[id] = Math.floor(R.livelloMassimo(veri, id) / 2);   // addosso a metà strada, il resto da comprare
-  for (const p of [pr, veri]) for (const ramo of TUTTI) for (const pezzo of R.inNegozio(p, ramo).filter(id => R.finoGear(p, id)?.quanti > 1 && !Object.values(p.equip[ramo]).includes(id))) {
-    const S = apri('negozio', 'it', 640, 360, p, { ramo, pezzo }), q = S.partita.progressi, fino = R.finoGear(q, pezzo), meglio = S.confrontoPezzo(pezzo, fino.livello).esito === 'meglio';
-    if (meglio && S.confrontoPezzo(pezzo).esito !== 'meglio') subito++;
-    tasto(S).azione();
-    assert.equal(q.gear[pezzo], meglio ? fino.livello : p.gear[pezzo], pezzo);
-  }
-  assert.ok(subito > 0, 'c\'è un pezzo che peggiora con un livello e migliora con tutti');
+test('nel negozio non si alza niente: i livelli stanno nella pagina del pezzo', () => {
+  const pr = progressi(REGIONI.length, { oro: 1e6, gear: () => 1 });
+  for (const ramo of TUTTI) for (const pezzo of R.inNegozio(pr, ramo)) { const S = apri('negozio', 'it', 640, 360, pr, { ramo, pezzo }); assert.ok(!tasto(S) && !S.prendiMax, pezzo); }
 });
 
 for (const [largo, alto] of FORMATI) for (const lingua of LINGUE) test(`personaggi ${largo}x${alto} ${lingua}: Max del livello e di ogni skill`, () => {
@@ -206,34 +189,32 @@ function vero(S) {
   S.rifai();
   return Object.assign(io, { partita: S.partita, fuoco: null, attivo: false, quieta: 0 });
 }
-test('X dalla tastiera e il suo tasto sul controller premono Max, nel negozio e nella scheda; altrove niente', () => {
+test('X dalla tastiera e il suo tasto sul controller premono Max, nella pagina del pezzo e nella scheda; altrove niente', () => {
   for (const premi of ['x', 'X', 'pad']) {
     const pr = progressi(REGIONI.length, { livello: 8, oro: 1e6, medaglie: 9999 }), fai = io => (premi === 'pad' ? io.premi('legenda') : io.daTastiera({ key: premi, target: {} }));
-    pr.gear.spada = R.livelloMassimo(pr, 'spada');
-    const S = apri('negozio', 'it', 1276, 636, pr, { ramo: 'lui', pezzo: 'corazza' }), io = vero(S), q = S.partita.progressi;
-    fai(io); assert.equal(q.gear.corazza, R.livelloMassimo(q, 'corazza'));
+    pr.gear.corazza = 1;
+    const S = apriPezzo('corazza', 'it', 1276, 636, pr), io = vero(S), q = S.partita.progressi;
+    fai(io); assert.equal(q.gear.corazza, R.livelloMassimo(q, 'corazza')); assert.ok(q.oro < 1e6);
     const oro = q.oro; fai(io); assert.equal(q.oro, oro);
-    S.pezzo = 'cannone'; S.rifai(); fai(io); assert.equal(q.oro, oro, 'chiede conferma'); fai(io); assert.equal(q.gear.cannone, R.livelloMassimo(q, 'cannone'));
     const E = apri('eroi', 'it', 640, 360, pr, { ramo: 'lei', parte: 'ulti' }), ie = vero(E);
     fai(ie); assert.equal(E.partita.progressi.livelli.lei, R.massimoEroi(pr));
     assert.equal(E.prendiMax, null);
   }
 });
-test('controller: il cursore passa dalla carta al suo Max, e nel negozio segue la domanda invece di finire su Indossa', () => {
+test('controller: il cursore passa dalla carta al suo Max, e nella pagina del pezzo ci resta anche dopo un livello solo', () => {
   const E = apri('eroi', 'it', 360, 640, progressi(REGIONI.length, { livello: 8, pergamene: 9999 }), { ramo: 'lui', parte: 'abilita' }), ie = vero(E), v = () => ie.scelta().t;
   E.massimo = 1e4; ie.attivo = true; ie.vaiSu(ie.voci().find(v => v.foglio === 'corpo'));
   const carta = v(); ie.muovi('giu');
   assert.equal(v().a, ASPETTO.livelli.piede); assert.ok(v().y > carta.y + carta.a - 1);
   ie.muovi('su'); assert.deepEqual([v().x, v().y], [carta.x, carta.y]);
-  const pr = progressi(REGIONI.length, { oro: 1e6, gear: m => 1 });
-  pr.gear.spada = R.livelloMassimo(pr, 'spada');
+  const pr = progressi(REGIONI.length, { oro: 1e6, gear: () => 1 });
   for (const [largo, alto] of FORMATI) {
-    const S = apri('negozio', 'it', largo, alto, pr, { ramo: 'lui', pezzo: 'cannone' }), io = vero(S), q = S.partita.progressi;
+    const S = apriPezzo('cannone', 'it', largo, alto, pr), io = vero(S), q = S.partita.progressi;
     // Nelle prove il cursore delle pagine è un oggetto finto: gli si dà lo stesso posto di quello vero
     const finto = require('./schermata').Controller;
     io.attivo = true; io.vaiSu(io.voci().find(v => v.t.tasto === 'massimo')); finto.fuoco = io.fuoco;
-    S.compraPezzo('cannone', true);
-    assert.equal(q.gear.cannone, 1); assert.equal(io.scelta().t.tasto, 'massimo', `${largo}x${alto}`);
+    S.alzaPezzo();
+    assert.equal(q.gear.cannone, 2); assert.equal(io.scelta().t.tasto, 'massimo', `${largo}x${alto}`);
     finto.fuoco = null;
   }
 });
