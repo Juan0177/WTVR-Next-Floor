@@ -368,7 +368,7 @@ const ASPETTO = {
           fascia: { y: 104 + Math.floor(piu / 2), scala: 3, ritratto: 78 },
           qte: [0, 74 + Math.floor(piu / 2), 300],
           finestra: 600,
-          titolo: { terra: alto - 74, torre: Math.floor(largo * 0.72), luna: [Math.floor(largo * 0.53), 62], eroi: { lui: [-112, 36], lei: [-160, 46], chierica: [118, 40], pietra: [158, 50], gladiatrice: [-206, 38], fuochista: [-72, 54], assassino: [-246, 50], prefica: [78, 58], carceriere: [-290, 40], cerusico: [-134, 60], macellaio: [198, 58], cartomante: [-184, 60] },
+          titolo: { terra: alto - 74, torre: Math.floor(largo * 0.72), luna: [Math.floor(largo * 0.53), 62], eroi: { lui: [-112, 36], lei: [-160, 46], chierica: [118, 40], pietra: [158, 50], gladiatrice: [-206, 38], fuochista: [-72, 54], assassino: [-246, 50], prefica: [78, 58], carceriere: [-36, 60], cerusico: [-134, 60], macellaio: [138, 62], cartomante: [-184, 60] },
                     borgo: { blu: -166, rosso: 76, verde: 140, albero: -118, lampioni: [-94, 204], festoni: [[-68, -166], [66, 204]], locanda: 108, turisti: [90, 104, -76, 206] },
                     dintorni: [-264, 226], clessidra: largo < 900 || alto < 460 ? null : [Math.floor(largo * 0.53), Math.floor(alto * 0.41)],
                     logo: [Math.floor(largo * 0.29), Math.floor(alto * 0.09)], menu: { x: Math.floor(largo * 0.29) - 110, y: Math.floor(alto * 0.09) + 134, largo: 220 } },
@@ -394,7 +394,7 @@ const ASPETTO = {
           fascia: { y: 214 + Math.floor(piu / 2), scala: 2, ritratto: 38 },
           qte: [0, 112 + Math.floor(piu / 2), Math.floor(largo / 2) + 20],
           finestra: Math.min(600, largo - 12),
-          titolo: { terra: alto - 236, torre: Math.floor(largo / 2) + 104, luna: [Math.floor(largo / 2) - 116, 214 + Math.floor(piu / 6)], eroi: { lui: [-100, 34], lei: [-146, 42], chierica: [-194, 36], pietra: [54, 44], gladiatrice: [-240, 46], fuochista: [-64, 48], assassino: [10, 54], prefica: [-28, 36], carceriere: [-268, 54], cerusico: [-118, 58], macellaio: [30, 32], cartomante: [-170, 56] },
+          titolo: { terra: alto - 236, torre: Math.floor(largo / 2) + 104, luna: [Math.floor(largo / 2) - 116, 214 + Math.floor(piu / 6)], eroi: { lui: [-100, 34], lei: [-146, 42], chierica: [-194, 36], pietra: [54, 44], gladiatrice: [-240, 46], fuochista: [-64, 48], assassino: [10, 54], prefica: [-28, 36], carceriere: [-268, 54], cerusico: [-122, 51], macellaio: [30, 32], cartomante: [-172, 52] },
                     borgo: { verde: -282, blu: -214, rosso: -146, albero: -178, lampioni: [-82, -222], festoni: [[-68, -284]], locanda: -248, turisti: [-250, -236, -272, -68] },
                     dintorni: [-300, 84], logo: [Math.floor(largo / 2) - 72, 38 + Math.floor(piu / 6)], menu: { x: Math.floor(largo / 2) - 130, y: alto - 184, largo: 260 } },
           borgo: { vista: [0, 0, largo, 430 + piu], croce: [croce, 536 + piu, 38], a: [largo - croce + 18, 536 + piu, 36],
@@ -439,7 +439,7 @@ const ASPETTO = {
       bordo: 6, stacco: 8, menuAlto: 132,     // menuAlto: quanto scende il menu con tutte le voci
       posti: { gilda: { largo: 244, ordine: 6 }, cimitero: { largo: 200, ordine: 1 }, strega: { largo: 84, ordine: 2 }, mulino: { largo: 74, ordine: 3 }, pozzo: { largo: 60, ordine: 5 }, orto: { largo: 112, ordine: 4 }, rovina: { largo: 66, ordine: 0 } },
       // Dove stanno quelli della gilda attorno al fuoco, contando dal centro. Senza la casa: quanto spazio ci vuole almeno, e quanto più giù stanno per non finire sotto al menu
-      bivacco: { fuoco: 52, minimo: 150, giu: 14, attorno: { vera: [-36, 40], marina: [-70, 52], selva: [36, 38], tullio: [66, 54], nerina: [-104, 40], juan: [104, 42], cesira: [-46, 62], linda: [-92, 58], nilo: [44, 60], zeno: [88, 60] } },
+      bivacco: { fuoco: 52, minimo: 150, giu: 14, attorno: { vera: [-36, 40], marina: [-70, 52], selva: [36, 38], tullio: [66, 54], nerina: [-104, 40], juan: [104, 42], cesira: [98, 58], linda: [-42, 58], nilo: [36, 58], zeno: [-98, 58] } },
       lapidi: ['re', 'colosso', 'campionessa', 'regina', 'astronoma', 'impresario', 'giudice', 'giardiniera', 'custode'],
       file: [[-74, 12], [-56, 21], [-38, 13], [-32, 30], [-14, 19], [34, 18], [42, 29], [60, 13], [76, 10]],   // dove, contando dal centro e dai piedi del colle
       riempitivi: ['pino', 'secco', 'steccato', 'pino', 'ceppo', 'secco'], passo: 52,
