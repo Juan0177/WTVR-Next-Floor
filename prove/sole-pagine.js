@@ -14,7 +14,7 @@ function tutto(p, vinta = true) {
   p.stampede.vinte = vinta ? 1 : 0;
 }
 // John nella prima squadra e Jane nella seconda
-const dividi = p => { const tolti = [...DUE, 'chierica', 'prefica', 'pietra'], resto = R.perStampede(p).filter(id => !tolti.includes(id)); p.stampede.squadre = [['lui', 'chierica', 'pietra', ...resto.slice(0, 3)], ['lei', 'prefica', ...resto.slice(3, 7)]]; assert.deepEqual(R.squadreProposte(p), p.stampede.squadre); };
+const dividi = p => { const tolti = [...DUE, 'chierica', 'prefica', 'pietra'], resto = R.perStampede(p).filter(id => !tolti.includes(id)); p.stampede.squadre = [['lui', 'chierica', 'pietra', resto[0]], ['lei', 'prefica', ...resto.slice(1, 3)]]; assert.deepEqual(R.squadreProposte(p), p.stampede.squadre); };
 function pagina(luogo, { lingua = 'it', formato: [l, a] = [640, 360], vinta = true, nomi, divisi = true, altre = {} } = {}) {
   const S = schermata(lingua, l, a, s => { if (s[s.luogo]) s[s.luogo](s.corpo, s.partita); }, nomi), p = S.partita;
   tutto(p.progressi, vinta);
