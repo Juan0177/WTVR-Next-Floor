@@ -78,7 +78,7 @@ const MAPPE = {
       { tipo: 'forgia', x: 23, y: 22, l: 3, a: 2, da: 3 },
       { tipo: 'sedeGilda', x: 6, y: 23, l: 5, a: 2, cambia: true, sede: [1, 2] },
       { tipo: 'salaArmi', x: 18, y: 19, l: 3, a: 2, cambia: true, cortile: true, bottega: true },
-      { tipo: 'carro', x: 15, y: 24, l: 3, a: 1, cambia: true, carro: true },
+      { tipo: 'carro', x: 15, y: 24, l: 4, a: 1, cambia: true, carro: true },
       { tipo: 'cassettaReclami', x: 8, y: 9, l: 1, a: 1, da: 4 }, { tipo: 'sgabello', x: 24, y: 15, l: 1, a: 1, da: 4, senza: 'tamburo' },
       ...[[10, 10], [16, 10], [22, 14], [26, 14], [16, 21]].map(([x, y]) => ({ tipo: 'lampione', x, y, l: 1, a: 1, da: 4 })),
       ...[[4, 8], [6, 8], [23, 7], [8, 17], [10, 17]].map(([x, y]) => ({ tipo: 'vaso', x, y, l: 1, a: 1, da: 4 })),
@@ -111,7 +111,7 @@ const MAPPE = {
       { x: 8, y: 12, dico: 'botte' }, { x: 2, y: 12, dico: 'cassa' },
       ...[23, 24].map(x => ({ x, y: 22, parla: 'fabbro', da: 3 })),
       ...[6, 7, 8, 9, 10].map(x => ({ x, y: 23, apri: 'gilda', sede: [1] })),
-      ...[15, 16, 17].map(x => ({ x, y: 24, apri: 'ingaggi', carro: true })),
+      ...[15, 16, 17, 18].map(x => ({ x, y: 24, apri: 'ingaggi', carro: true })),
       { x: 18, y: 19, dico: 'fantoccio', bottega: true }, { x: 19, y: 19, parla: 'ottavia', bottega: true }, { x: 20, y: 19, dico: 'salaArmi', bottega: true },
     ],
     porte: [
@@ -126,7 +126,7 @@ const MAPPE = {
     passante: [10, 8, 'sinistra'],            // chi propone la sfida per il sesto della gilda, e la strada che fa Juan, alle spalle di chi gioca
     entraJuan: [[1, 9], [7, 9], [7, 8]],
     // Le scene del carro (carro.js), sulla strada davanti a chi è arrivato in "strada". di: accanto a chi gioca; capogilda e caporale: da dove vengono e dove si fermano; otto: i posti di chi è stato trovato, i primi due per la coppia
-    ingaggi: { di: [14, 21, 'giu'], capogilda: [[8, 24], [11, 22]], caporale: [[13, 26], [13, 23]], otto: [[12, 23], [14, 23], [13, 23], [15, 22], [12, 21], [15, 21], [16, 22], [12, 20]] },
+    ingaggi: { di: [14, 21, 'giu'], capogilda: [[8, 24], [11, 22]], caporale: [[13, 26], [13, 23]], otto: [[12, 23], [14, 23], [13, 23], [15, 22], [12, 21], [15, 21], [11, 20], [12, 20]] },
     recluta: [13, 11],                        // dove aspetta chi si unisce al gruppo
     riserve: [[11, 9, 'destra'], [15, 10, 'sinistra'], [11, 11, 'destra'], [12, 12, 'destra'], [14, 12, 'sinistra'], [11, 14, 'destra'], [9, 11, 'destra'], [19, 13, 'sinistra'], [9, 13, 'destra'], [15, 14, 'sinistra']],   // dove stanno i compagni che per questa run restano al villaggio
     luci: [
