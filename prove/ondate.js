@@ -10,6 +10,12 @@ const progressi = (regione = 'fucina', cambia = () => {}) => {
   cambia(p);
   return p;
 };
+// L'attacco base di chi è di turno su un bersaglio valido. A carte coperte si gira finché non ce n'è una buona, e si usa quella
+function base(s) {
+  while (R.coperte(s)) R.giraCarta(s, R.cartaAutomatica(s));
+  const skill = s.carte?.mazzo?.scelta ?? DATI.personaggi[s.attore].skill[0];
+  assert.ok(R.esegui(s, skill, R.bersagliValidi(s, skill)[0].id), skill);
+}
 // Vince l'ondata in corso: un colpo per nemico
 function vinci(s) {
   for (let i = 0; i < 500 && !['bivio', 'sconfitta'].includes(s.fase); i++) {
@@ -17,7 +23,7 @@ function vinci(s) {
     for (const n of s.nemici) { n.pv = Math.min(n.pv, 1); n.lastre = n.scudo = 0; }
     if (s.fase === 'avanza') R.avanza(s);
     else if (s.fase === 'parata') R.risolviParata(s, 'fallita');
-    else R.esegui(s, DATI.personaggi[s.attore].skill[0], R.vivi(s.nemici)[0].id);
+    else base(s);
   }
   assert.equal(s.fase, 'bivio');
 }
@@ -25,7 +31,7 @@ function perdi(s) {
   for (const e of s.eroi) { e.pv = 1; e.scudo = 0; }
   for (let i = 0; i < 500 && s.fase !== 'sconfitta'; i++) {
     for (const n of s.nemici) n.pv = n.pvMax = 1e6;
-    if (s.fase === 'avanza') R.avanza(s); else R.esegui(s, DATI.personaggi[s.attore].skill[0], R.vivi(s.nemici)[0].id);
+    if (s.fase === 'avanza') R.avanza(s); else base(s);
   }
   assert.equal(s.fase, 'sconfitta');
 }
@@ -129,14 +135,14 @@ test('il messaggio dice quanto crescono i nemici rispetto all\'ondata appena vin
   }
 });
 
-test('i piani dopo il guardiano sono rinforzati nella torre, non nei Sotterranei', () => {
+test('i piani sono rinforzati nella torre, non nei Sotterranei', () => {
   for (const regione of ids) for (const [i, { torre, gruppi, raro }] of DATI.regioni[regione].piani.entries()) {
     if (!torre) continue;
-    assert.ok(DATI.regioni[regione].piani[i - 1].raro || i > 5, `${regione}: solo dopo il guardiano`);
     assert.ok(!raro && torre.vita >= 1 && torre.danno >= 1);
     const p = progressi(regione);
-    p.ripartenza = { regione, piano: i + 1, ulti: 'fuocoIncrociato', compagni: [], buff: [], energia: 0, energie: {}, proprie: {}, roundPrecedenti: 0 };
-    const s = R.nuovaRun(4, p, true, regione), g = gruppi[s.gruppo], forza = DATI.regioni[regione].forza || { vita: 1, danno: 1 };
+    if (i > 4) p.ripartenza = { regione, piano: i + 1, ulti: 'fuocoIncrociato', compagni: [], buff: [], energia: 0, energie: {}, proprie: {}, roundPrecedenti: 0 };
+    const s = R.nuovaRun(4, p, i > 4, regione), g = gruppi[s.gruppo], forza = DATI.regioni[regione].forza || { vita: 1, danno: 1 };
+    if ((i > 0 && i < 5) || s.fase === 'percorso') continue;   // si comincia solo dal primo piano o da dopo il guardiano, e nell'Osservatorio lì c'è prima la scelta della strada
     assert.equal(s.piano, i + 1);
     for (const n of s.nemici) {
       assert.equal(n.pvMax, Math.round(DATI.nemici[n.tipo].vita * (g.vita * forza.vita * torre.vita)));
@@ -202,7 +208,7 @@ test('ogni miniboss si combatte in ogni regione, e la run si riprende a metà', 
         for (const e of s.eroi) if (!e.preso) e.pv = e.pvMax;   // chi infrange una legge perde parte della vita massima
         if (s.fase === 'parata') R.risolviParata(s, 'fallita');
         else if (s.fase === 'avanza') R.avanza(s);
-        else { R.previsioni?.(s); R.esegui(s, DATI.personaggi[s.attore].skill[0], R.vivi(s.nemici)[0].id); }
+        else { R.previsioni?.(s); base(s); }
         assert.ok(R.vivi(s.nemici).filter(n => !n.chi).length <= 1 + O.miniboss.compagni, 'chi evoca aspetta che ci sia posto');
         assert.equal(s.favore === 0 || !!DATI.regioni[regione].pubblico, true, 'il favore c\'è solo dove c\'è il pubblico');
       }

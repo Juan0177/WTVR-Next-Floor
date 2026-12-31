@@ -18,7 +18,7 @@ function vinci(s) {
   while (s.fase === 'avanza' || s.fase === 'azione') {
     for (const e of s.eroi) if (e.pv > 0) e.pv = e.pvMax;
     for (const n of R.vivi(s.nemici)) n.pv = 1;
-    eventi.push(...(s.fase === 'azione' ? R.esegui(s, DATI.personaggi[s.attore].skill[0], R.vivi(s.nemici)[0].id) : R.avanza(s)));
+    eventi.push(...(s.fase === 'azione' ? R.esegui(s, DATI.personaggi[s.attore].skill[0], R.bersagliValidi(s, DATI.personaggi[s.attore].skill[0])[0].id) : R.avanza(s)));
   }
   return eventi;
 }
@@ -207,10 +207,10 @@ test('salvataggio della versione 5: il vecchio livello 3 diventa il 4, chi ha fi
     assert.equal(run.eroi[i].attacco, R.statistiche(p, e.id).attacco);
     assert.ok(Math.abs(run.eroi[i].pv / run.eroi[i].pvMax - e.pv / e.pvMax) < 0.01);
   }
-  const { piani, forza } = DATI.regioni.arena, gruppo = piani[run.piano - 1].gruppi[run.gruppo];
+  const { piani, forza } = DATI.regioni.arena, { gruppi, torre = { vita: 1, danno: 1 } } = piani[run.piano - 1], gruppo = gruppi[run.gruppo];
   for (const [i, n] of run.nemici.entries()) {
-    assert.ok(Math.abs(n.pvMax - DATI.nemici[n.tipo].vita * gruppo.vita * forza.vita) <= 1);
-    assert.equal(n.attacco, DATI.nemici[n.tipo].attacco * (gruppo.danno * forza.danno));
+    assert.ok(Math.abs(n.pvMax - DATI.nemici[n.tipo].vita * gruppo.vita * forza.vita * torre.vita) <= 1);
+    assert.equal(n.attacco, DATI.nemici[n.tipo].attacco * (gruppo.danno * forza.danno * torre.danno));
     assert.ok(Math.abs(n.pv / n.pvMax - vecchio.run.nemici[i].pv / vecchio.run.nemici[i].pvMax) < 0.01);
   }
   assert.deepEqual(R.leggiSalvataggio(R.scriviSalvataggio(p, {}, run)).run, run);
@@ -256,7 +256,7 @@ test('esperienza: chi perde tiene quella dei nemici già sconfitti, e chi intant
   R.incassa(p, s);
   p.materiali.medaglie = L.costi[0];
   assert.ok(R.alzaEroe(p, 'lui'));
-  for (let i = 0; i < 500 && s.fase !== 'sconfitta'; i++) { for (const e of s.eroi) { e.pv = Math.min(e.pv, 1); e.scudo = 0; } if (s.fase === 'avanza') R.avanza(s); else R.esegui(s, DATI.personaggi[s.attore].skill[0], R.vivi(s.nemici)[0].id); }
+  for (let i = 0; i < 500 && s.fase !== 'sconfitta'; i++) { for (const e of s.eroi) { e.pv = Math.min(e.pv, 1); e.scudo = 0; } if (s.fase === 'avanza') R.avanza(s); else R.esegui(s, DATI.personaggi[s.attore].skill[0], R.bersagliValidi(s, DATI.personaggi[s.attore].skill[0])[0].id); }
   assert.equal(s.fase, 'sconfitta');
   R.incassa(p, s);
   assert.deepEqual([p.livelli.lui, p.livelli.lei, p.esperienza.lui], [2, 1, s.guadagni.esperienza]);

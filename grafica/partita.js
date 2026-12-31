@@ -262,6 +262,7 @@ class Partita {
   gruppoDi(n, primi = []) {
     if (this.stato.stampede) return !D.nemici[n.tipo].capo ? 'risorti' : R.nemiciOndata(this.stato).length > 2 ? 'stampedeTre' : 'stampede';
     const capi = primi.filter(x => D.nemici[x.tipo].capo).length;
+    if (n.evocato && !capi && this.stato.nemici.some(x => x.rianimato)) return primi.length || this.stato.nemici.filter(x => !x.evocato).length;   // chi è tornato in piedi sta in fila con gli altri, anche riprendendo una partita salvata
     if (n.evocato && this.stato.tomba === R.PROVA) return 'traCapi';
     if (D.nemici[n.tipo].capo) return n.evocato ? 'richiamato' : capi > 1 ? 'coppia' : 'capo';
     if (!n.evocato && !capi) return primi.length;
@@ -479,10 +480,10 @@ class Partita {
   // Che cosa fare dopo aver scelto una mossa: si rilegge a ogni disegno, perché chi è indicato può cambiare
   invito(id) {
     const attore = this.stato.attore, { soloSe } = mossaDi(id), alleato = this.suUnAlleato(id);
-    const chi = () => (this.scelta === id ? this.indicato() : null), breve = () => (!soloSe && chi() && !this.prendeTutti(id) ? this.t('grafica.scontro.ancora.breve' + (alleato ? 'Alleato' : '') + (this.mirabili().length > 1 ? 'Altri' : ''), { chi: this.nome(chi()) }) : '');
+    const chi = () => (this.scelta === id ? this.indicato() : null), breve = () => (chi() && this.provocato(id) ? this.t('grafica.scontro.ruoli.soloLuiBreve', { chi: this.nome(chi()) }) : !soloSe && chi() && !this.prendeTutti(id) ? this.t('grafica.scontro.ancora.breve' + (alleato ? 'Alleato' : '') + (this.mirabili().length > 1 ? 'Altri' : ''), { chi: this.nome(chi()) }) : '');
     return Object.assign(() => {
       const ids = this.scelta === id ? this.mirabili() : [], chi = soloSe ? attore : this.indicato(ids), quanti = ids.length > 1 ? 'Altri' : '';
-      const frase = soloSe ? 'grafica.soloSe' : !chi ? (alleato ? 'ui.scegliAlleato' : 'ui.scegliBersaglio') : this.prendeTutti(id) ? 'grafica.scontro.ancora.tutti' : 'grafica.scontro.ancora.' + (alleato ? 'alleato' : 'nemico') + quanti;
+      const frase = soloSe ? 'grafica.soloSe' : chi && this.provocato(id) ? 'grafica.scontro.ruoli.soloLui' : !chi ? (alleato ? 'ui.scegliAlleato' : 'ui.scegliBersaglio') : this.prendeTutti(id) ? 'grafica.scontro.ancora.tutti' : 'grafica.scontro.ancora.' + (alleato ? 'alleato' : 'nemico') + quanti;
       return this.t(frase, { mossa: this.nomeMossa(id), chi: chi && this.nome(chi) }) + '\n' + this.testoMossa(id);
     }, { breve });                            // breve: dove il messaggio non ci sta tutto
   }
@@ -511,9 +512,16 @@ class Partita {
     if (!(this.mioTurno || this.staMirando) || (mossaDi(this.scelta).bersaglio !== 'party' && !this.suUnAlleato(this.scelta))) return;
     this.usa(this.scelta, id, 'ui.nonAlleato');
   }
+  // Chi costringe questa mossa su di sé, perché provoca. Niente se la mossa non se ne cura o se non c'è nessun altro da colpire
+  provocato(mossa) {
+    const chi = D.skill[mossa] && R.chiProvoca(this.stato), validi = chi && R.vivi(this.stato.nemici).length > 1 ? R.bersagliValidi(this.stato, mossa) : [];
+    return validi.length === 1 && validi[0].id === chi.id && !this.prendeTutti(mossa) ? chi : null;
+  }
   toccaNemico(id) {
     if (!this.scelta) { if (this.mioTurno) this.dico(() => this.t('ui.primaMossa')); return this.esamina(id); }
     if (!this.mioTurno && !this.staMirando) return;
+    const provoca = this.provocato(this.scelta);
+    if (provoca && provoca.id !== id) return this.dico(() => this.t('grafica.scontro.ruoli.altri', { chi: this.nome(provoca.id) }));
     this.usa(this.scelta, id, ['alleato', 'party', 'coppia'].includes(mossaDi(this.scelta).bersaglio) ? 'ui.nonNemico' : 'ui.nonMarchiato');
   }
   usa(mossa, id, rifiuto) {
@@ -796,7 +804,18 @@ class Partita {
       this.dico(() => this.t('grafica.pozzo.passa', { chi: this.nome(ev.id), mossa: this.nomeAzione(ev.azione), bersagli: ev.bersagli.map(id => this.nome(id)).join(' > ') }));
     } else this.dico(() => this.t(ev.bersagli.length && D.azioniNemici[ev.azione].tipo !== 'prende' ? 'ui.azioneSu' : 'ui.azione',
       { chi: this.nome(ev.id), mossa: this.nomeAzione(ev.azione, ev.chi, ev.curato), bersagli: this.elenco(ev.bersagli) }));
-    if (ev.curato) return this.assalto(ev.id, [ev.curato], 'cura');
+    if (ev.curato) {
+      if (ev.curati) this.dico(() => this.t('grafica.scontro.ruoli.cura', { chi: this.nome(ev.id), mossa: this.nomeAzione(ev.azione) }));
+      return this.assalto(ev.id, ev.curati || [ev.curato], 'cura');
+    }
+    if (ev.segue) {                           // subito dietro al colpo di un compagno: un lampo dice da chi arriva
+      const chi = this.attore(ev.id);
+      this.dico(() => this.t('grafica.scontro.ruoli.segue', { chi: this.nome(ev.id), bersagli: this.elenco(ev.bersagli) }));
+      this.stanza.regia.bagliore(chi.x, chi.petto.y, 30, [0xc0661c, 0xffb347, 0xffffff], { dura: 220, punte: 4 });
+      Effetti.fai('prenota');
+      await this.attore(ev.segue)?.rientra();   // chi ha colpito per primo gli lascia il posto
+      return this.assalto(ev.id, ev.bersagli, ev.azione);
+    }
     if (ev.sfidato) {
       this.dico(() => this.t('ui.siSfida', { chi: this.nome(ev.id), bersaglio: this.nome(ev.sfidato) }));
       await this.stanza.sfida(this.attore(ev.id), this.attore(ev.sfidato));
@@ -806,7 +825,19 @@ class Partita {
       await this.stanza.acclama(this.attore(ev.id));
       return this.stanza.pausa(D.tempi.azione);
     }
-    if (D.azioniNemici[ev.azione].tipo === 'evoca') return this.stanza.evoca(this.attore(ev.id));
+    const { tipo } = D.azioniNemici[ev.azione];
+    if (tipo === 'provoca') {
+      this.dico(() => this.t('grafica.scontro.ruoli.provoca', { chi: this.nome(ev.id) }));
+      await this.assalto(ev.id, [ev.id], 'provocazione');
+      return this.stanza.pausa(D.tempi.stato);
+    }
+    if (tipo === 'scuda') {                   // gli scudi arrivano con gli eventi che seguono, uno per ognuno
+      this.dico(() => this.t('grafica.scontro.ruoli.scuda', { chi: this.nome(ev.id) }));
+      await this.attore(ev.id).attacca();
+      return this.stanza.pausa(D.tempi.stato);
+    }
+    if (tipo === 'mescola') return this.attore(ev.id).attacca();   // il resto lo dice l'evento delle carte
+    if (tipo === 'evoca' || tipo === 'rianima') return this.stanza.evoca(this.attore(ev.id));
     if (D.azioniNemici[ev.azione].tipo === 'scalda') {   // il mantice soffia sugli altri nemici
       const altri = R.vivi(this.stato.nemici).filter(n => n.id !== ev.id).map(n => this.attore(n.id)).filter(a => a?.vivo);
       await this.attore(ev.id).attacca();
@@ -962,6 +993,14 @@ class Partita {
   }
   ev_scudoRotto(ev) {
     const b = this.attore(ev.id);
+    if (ev.dono) {                            // era in prestito: si rompe e basta, non lascia nessuno scoperto
+      const p = b.petto, G = this.stanza.regia;
+      this.dico(() => this.t('grafica.scontro.ruoli.donoRotto', { chi: this.nome(ev.id) }));
+      G.onda(p.x, p.y, b.a.fianco + 18, [0xffffff, 0x7fc4ff], { schiaccia: 1, dura: 260, spesso: 5 });
+      G.sprizza(p.x, p.y, { quanti: 14, colori: C.ghiaccio, forza: 190, apertura: 360, dura: 520, misura: 4, suolo: b.y + 2 });
+      this.pannello.disegna();
+      return this.stanza.pausa(D.tempi.stato);
+    }
     this.dico(() => this.t('ui.rompeScudo', { chi: this.nome(ev.id) }));
     this.stanza.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpoForte, 'calda', 500);
     this.stanza.effetto('scudoRotto', b.x, b.petto.y);
@@ -971,7 +1010,14 @@ class Partita {
   }
   ev_scudoRialzato(ev) {
     const b = this.attore(ev.id);
-    this.dico(() => this.t('ui.rialzaScudo', { chi: this.nome(ev.id) }));
+    this.dico(() => this.t(ev.dono ? 'grafica.scontro.ruoli.dono' : 'ui.rialzaScudo', { chi: this.nome(ev.id) }));
+    if (ev.dono) {
+      this.stanza.regia.colonna(b.x, b.casa.y + 2, 38, C.ghiaccio, { dura: 380 });
+      this.stanza.regia.onda(b.x, b.y, 46, [0xffffff, 0x7fc4ff], { dura: 340, spesso: 5 });
+      this.pannello.numero(b, '+' + this.breve(ev.cambi.scudo), ASPETTO.colori.scudo);   // corto: spesso ne arrivano tanti insieme
+      this.pannello.disegna();
+      return this.stanza.pausa(D.tempi.stato);
+    }
     this.stanza.effetto('scudoSu', b.x, b.petto.y);
     this.pannello.disegna();
     return this.stanza.pausa(D.tempi.stato);
@@ -1089,8 +1135,18 @@ class Partita {
     this.colpo = { luce: 'calda', forte: true };
     return this.stanza.bigBang(ev.bersagli.map(id => this.attore(id)));
   }
+  // Chi cura i suoi con ciò che toglie: la cura vera è l'evento che segue
+  ev_succhia(ev) {
+    this.dico(() => this.t('grafica.scontro.ruoli.succhia', { chi: this.nome(ev.id), altro: this.nome(ev.curato) }));
+    return this.stanza.succhia(this.attore(ev.id), this.attore(ev.curato));
+  }
   ev_esplosione(ev) {
     const b = this.attore(ev.id);
+    if (D.nemici[this.vista.get(ev.id).tipo]?.scoppia) {   // abbattuta prima: la botta la prendono i suoi
+      this.dico(() => this.t('grafica.scontro.ruoli.esplode', { chi: this.nome(ev.id) }));
+      this.stanza.scoppia(b);
+      return this.stanza.pausa(D.tempi.azione * 1.4);
+    }
     this.dico(() => this.t('ui.esplode', { chi: this.nome(ev.id) }));
     this.stanza.luci.lampo(b.x, b.petto.y, ASPETTO.luci.ulti, 'calda', 500);
     this.stanza.effetto('onda', b.x, b.y);
@@ -1165,7 +1221,11 @@ class Partita {
   }
   ev_evocato(ev) {
     this.vista.set(ev.id, { ...ev.unita });
-    const a = this.stanza.entra(ev.unita, this.gruppoDi(ev.unita));
+    const caduto = ev.rialza && this.attore(ev.rialza)?.posto, a = caduto ? this.stanza.entra(ev.unita, caduto.gruppo, caduto.indice) : this.stanza.entra(ev.unita, this.gruppoDi(ev.unita));   // chi torna in piedi si rialza dov'era caduto
+    if (ev.rialza) {
+      this.dico(() => this.t('grafica.scontro.ruoli.torna', { chi: this.nome(ev.id) }));
+      this.stanza.regia.colonna(a.x, a.casa.y + 2, 42, C.verde, { dura: 620 });
+    }
     a.sorgi();
     this.stanza.regia.crepe(a.x, a.y + 2, 46, { quante: 6, dura: 700, colori: [0x14111c, 0x7c839c] });
     this.stanza.regia.pulviscolo(a.x, a.y, { colori: C.viola, quanti: 12, alto: 56, dura: 760 });

@@ -16,13 +16,13 @@ function gioca(s, guarda, massimo = 900) {
   let scontro = null;
   for (let mosse = 0; R.inCorso(s) && mosse < massimo; mosse++) {
     // forti quanto basta per arrivare in fondo a ogni zona e vedere scontri di qualche round
-    if (s.scontro !== scontro) { scontro = s.scontro; const vita = s.nemici.reduce((t, n) => t + n.pvMax, 0); for (const e of s.eroi) Object.assign(e, { attacco: vita / 25, pvMax: Math.max(e.pvMax, 20 * Math.max(...s.nemici.map(n => n.attacco))) }); }
+    if (s.scontro !== scontro) { scontro = s.scontro; const vita = s.nemici.reduce((t, n) => t + n.pvMax, 0); for (const e of s.eroi) Object.assign(e, { attacco: vita / 25, pvMax: Math.max(e.pvMax, 20 * Math.max(...s.nemici.map(n => n.attacco))) }), e.basi.vita = e.pvMax; }   // anche la vita di base, da cui si riparte salendo di livello
     for (const e of s.eroi) if (e.pv > 0) e.pv = Math.max(e.pv, Math.round(e.pvMax * 0.7));
     const u = ['azione', 'avanza'].includes(s.fase) && R.ultiAutomatica(s);
     let ev = [];
     if (u) ev = R.lanciaUlti(s, u.ulti, u.bersaglio);
     else if (s.fase === 'avanza') ev = R.avanza(s);
-    else if (s.fase === 'azione') { if (R.coperte(s)) R.giraCarta(s, R.cartaAutomatica(s)); const m = R.sceltaAutomatica(s); ev = R.esegui(s, m.skill, m.bersaglio); }
+    else if (s.fase === 'azione') { while (R.coperte(s)) R.giraCarta(s, R.cartaAutomatica(s)); const m = R.sceltaAutomatica(s); ev = R.esegui(s, m.skill, m.bersaglio); }
     else if (s.fase === 'parata') ev = R.risolviParata(s, R.parataAutomatica(s).esito);
     else if (s.fase === 'lato') ev = R.scegliLato(s, 0);
     else if (s.fase === 'buff') R.scegliBuff(s, s.offerta[0]);

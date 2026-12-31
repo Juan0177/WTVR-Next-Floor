@@ -190,7 +190,7 @@ test('buff del Guardiano di pietra: escono solo con lui, e funzionano anche pote
     for (let seme = 0; seme < 400; seme++) {
       const s = R.nuovaRun(seme, progressi({ senza }));
       for (const n of s.nemici) n.pv = 1;
-      while (s.fase !== 'buff') { if (s.fase === 'azione') R.esegui(s, DATI.personaggi[s.attore].skill[0], R.vivi(s.nemici)[0].id); else R.avanza(s); }
+      while (s.fase !== 'buff') { if (s.fase === 'azione') R.esegui(s, DATI.personaggi[s.attore].skill[0], R.bersagliValidi(s, DATI.personaggi[s.attore].skill[0])[0].id); else R.avanza(s); }
       s.offerta.forEach(id => usciti.add(id));
     }
     assert.equal(suoi.filter(id => usciti.has(id)).length, senza ? 0 : 3);

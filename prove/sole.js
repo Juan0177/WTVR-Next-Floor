@@ -174,7 +174,7 @@ test('Auto le usa tutte e sei', () => {
     for (let seme = 1; seme <= 12 && !usate; seme++) {
       const s = R.nuovaRun(seme, p, false, 'cripta', 0, null, [di, 'chierica', 'pietra']);
       for (const e of s.eroi) Object.assign(e, { pv: 9000, pvMax: 9000 });
-      for (const n of s.nemici) Object.assign(n, { pv: n.pv * 30, pvMax: n.pvMax * 30 });
+      for (const n of s.nemici) Object.assign(n, { pv: n.pv * 10, pvMax: n.pvMax * 10 });
       for (let i = 0; i < 600 && ['avanza', 'azione', 'parata'].includes(s.fase); i++) {
         const u = s.fase !== 'parata' && R.ultiAutomatica(s);
         if (u) { usate += u.ulti === id; assert.ok(R.lanciaUlti(s, u.ulti, u.bersaglio)); continue; }
