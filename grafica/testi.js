@@ -449,7 +449,7 @@ TESTI.en.grafica = {
     armadio: 'Children\'s clothes, mended many times.',
     giochi: 'A crate of toys. On top, a wooden sword.',
   },
-  schieramento: { titolo: 'Floor {piano}, two halves', testo: 'Fears: takes more damage. Resists: takes less. Touch a half to swap the teams.', poi: 'First half cleared. Now it\'s the turn of: {squadra}.',
+  schieramento: { titolo: 'Floor {piano}, two halves', testo: 'Fears: takes more damage. Resists: takes less. Touch a half to swap the teams.', testoFitto: 'Green: takes more damage. Red: takes less. Touch a half to swap the teams.', poi: 'First half cleared. Now it\'s the turn of: {squadra}.',
     stagioni: { estate: 'Summer', inverno: 'Winter', orlo: 'Rim', fondo: 'Bottom' }, regole: { immuni: 'Immunities', link: 'Link', guscio: 'Husk' }, teme: 'Fears', resiste: 'Resists', superata: 'Cleared', scambia: 'Swap teams', entra: 'Go in', mancaTitolo: 'Two teams needed', manca: 'Guild fighters still to hire: {numero}. The guild is in the village.', buff: 'Choosing now: {squadra}.', riposo: 'Resting now: {squadra}.' },
   quest: {
     dove: ['The captain? First the Champion, then the Colossus. With nobody healing.', 'The Champion is done. Now the Colossus, still with nobody healing.', 'There\'s a stranger by the tower, asking about you two.'],
@@ -1053,7 +1053,7 @@ TESTI.it.grafica = {
     armadio: 'Vestiti da bambini, rammendati molte volte.',
     giochi: 'Una cassa di giocattoli. In cima c\'è una spada di legno.',
   },
-  schieramento: { titolo: 'Piano {piano}, due metà', testo: 'Teme: subisce più danni. Resiste: meno. Toccate una metà per scambiare le squadre.', poi: 'Prima metà superata. Adesso tocca a: {squadra}.',
+  schieramento: { titolo: 'Piano {piano}, due metà', testo: 'Teme: subisce più danni. Resiste: meno. Toccate una metà per scambiare le squadre.', testoFitto: 'In verde subisce più danni, in rosso meno. Toccate una metà per scambiare le squadre.', poi: 'Prima metà superata. Adesso tocca a: {squadra}.',
     stagioni: { estate: 'Estate', inverno: 'Inverno', orlo: 'Orlo', fondo: 'Fondo' }, regole: { immuni: 'Immunità', link: 'Link', guscio: 'Guscio' }, teme: 'Teme', resiste: 'Resiste', superata: 'Superata', scambia: 'Scambia le squadre', entra: 'Entrate', mancaTitolo: 'Servono due squadre', manca: 'Combattenti della gilda ancora da assumere: {numero}. La gilda è nel villaggio.', buff: 'Adesso sceglie: {squadra}.', riposo: 'Adesso riposa: {squadra}.' },
   quest: {
     dove: ['Il capitano? Prima la Campionessa, poi il Colosso. Senza nessuno che cura.', 'La Campionessa è fatta. Adesso il Colosso, sempre senza nessuno che cura.', 'Davanti alla torre c\'è uno sconosciuto che chiede di voi due.'],
