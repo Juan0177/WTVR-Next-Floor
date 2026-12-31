@@ -130,7 +130,8 @@ if (typeof Pannello !== 'undefined') {
   const { righeIntento, righeCorte, iconaIntento, targaEroe } = Pannello.prototype;
   Pannello.prototype.righeIntento = function (i, n, stretti) {
     const p = this.partita, C = ASPETTO.colori, nome = [p.nomeAzione(i.azione, null, i.bersaglio), C.testo];
-    if (i.tipo === 'quota') return [nome, ...(i.tutti || i.singolo ? [[p.t(i.tutti ? 'ui.aTutti' : 'grafica.cima.aChiPaga'), i.tutti ? C.male : C.oro]] : [])];
+    // Dai tre nemici in su lo spazio è poco: che vada a chi paga lo dice già la moneta
+    if (i.tipo === 'quota') return [nome, ...(i.tutti || (i.singolo && R.vivi(p.stato.nemici).length < 3) ? [[p.t(i.tutti ? 'ui.aTutti' : 'grafica.cima.aChiPaga'), i.tutti ? C.male : C.oro]] : [])];
     return i.quota ? [nome, [`${p.t('ui.poi')} −${p.cifra(i.dannoDopo)} ${p.t('grafica.cima.aChiPaga')}`, C.male]] : righeIntento.call(this, i, n, stretti);
   };
   Pannello.prototype.righeCorte = function (i, n, stretti) { return righeCorte.call(this, i.quota ? { ...i, bersaglio: null } : i, n, stretti); };
