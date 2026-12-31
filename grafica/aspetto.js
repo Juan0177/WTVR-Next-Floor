@@ -514,7 +514,9 @@ const ASPETTO = {
     scene: { pianerottolo: Array.from({ length: 16 }, (_, i) => ['lui', 'lei'][i % 2]), torre: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'],
              strada: ['lui', 'lei'], risorti: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'avviso'], quiete: ['lei', 'lui', 'lei', 'lui', 'lei'], padrona: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], inizio: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], guardiano: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], re: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei'],
              colosso: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], campionessa: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], regina: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], astronoma: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], impresario: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], giudice: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], giardiniera: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], custode: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], bimbo: ['bimbo'], cimitero: ['becchino', 'lui', 'becchino', 'lei', 'becchino', 'lui', 'becchino'], cresciuto: ['avviso'], ricco: ['avviso'], squadra: ['avviso', 'avviso'], sesto: ['avviso'], cantiere: ['avviso'], permesso: ['avviso', 'capogilda', 'lui', 'capogilda', 'lei', 'capogilda', 'lui', 'capogilda', 'lui', 'capogilda', 'lei', 'capogilda'], sede: ['avviso', 'capogilda', 'lui', 'lei', 'capogilda', 'lei', 'capogilda'], indizio: ['capogilda', 'lui', 'capogilda', 'lei', 'capogilda'], passante: ['passante', 'lui', 'passante', 'lei', 'passante', 'lui', 'passante'], sfidaVinta: ['passante', 'lei', 'passante'], forgia: ['avviso'], strega: ['avviso'], incontro: ['strega', 'lui', 'strega', 'lei', 'strega', 'lui', 'strega', 'lei', 'strega', 'lui', 'strega', 'lei', 'strega', 'lui'], promossi: ['strega', 'lei', 'strega'], autografo: ['turista', 'lui', 'lei', 'lui', 'turista', 'lei', 'lui'] },   // chi parla, una voce per battuta
-    segnate: ['moneta', 'sangue'],                      // viste anche queste una volta sola, ma le frasi non sono tra quelle di "scene"
+    // Chi resta da solo dopo il rapimento: chi parla nelle versioni scritte per uno (grafica.sole.scene). resta: chi c'è ancora. Le altre scene tengono le voci di sempre, e le frasi di chi manca le dice chi resta
+    sole: { solo: ['resta', 'resta', 'avviso'], giardiniera: ['resta', 'resta', 'resta', 'resta'], custode: ['resta', 'resta', 'resta', 'resta', 'resta', 'resta'] },
+    segnate: ['moneta', 'sangue', 'solo', 'ritorno'],                      // viste anche queste una volta sola, ma le frasi non sono tra quelle di "scene"
     vita: { ogni: 110, acqua: 0xc4e6f4, frutto: 0xffffff, lucciola: 0xffef9a, fumo: 0xc4c6da, foglie: [0x9cc46a, 0x4a7550], ombra: [0x86a8f4, 0xd4e4ff], polvere: 0xd8c09a },
   },
 
@@ -530,8 +532,22 @@ const ASPETTO = {
     tribunale: { voci: ['lui', 'lei', 'manifesto', 'manifesto', 'lui', 'chierica', 'lei', 'lui'], sagoma: { prima: 6, mossa: 'attacco', luce: 'fredda', scossa: 7 } },
     giardino: { voci: ['lei', 'lui', 'targa', 'lui', 'lei', 'lui', 'lei', 'lui'], sagoma: { prima: 5, mossa: 'fermo', luce: 'calda', scossa: 3 } },
     pozzo: { voci: ['lui', 'lei', 'targa', 'lui', 'lei', 'lui', 'lei'], sagoma: { prima: 5, mossa: 'fermo', luce: 'fredda', scossa: 2 } },
+    // Ci si entra sempre in uno solo: le voci sono di John, e se resta Jane sono le sue (grafica.introduzioniSole). accanto: chi è stato rapito, di fianco al boss, con la mossa che non finisce
+    mezzanino: { voci: ['lui', 'lui', 'targa', 'lui', 'lui', 'lui', 'lui'], sagoma: { prima: 5, mossa: 'fermo', luce: 'fredda', scossa: 2, accanto: { lui: 'corrottoLui', lei: 'corrottoLei' } } },
     casa: { voci: ['lui', 'lei', 'targa', 'targa', 'lui', 'lei', 'lui', 'lei'], sagoma: { prima: 6, mossa: 'fermo', luce: 'calda', scossa: 0 } },
     cima: { voci: ['lui', 'lei', 'targa', 'lui', 'lei', 'lui', 'lei'], sagoma: { prima: 5, mossa: 'fermo', luce: 'calda', scossa: 8 } },
+  },
+
+  // Il rapimento e il ritorno (mezzanino.js), per ognuno dei due che può mancare. preso: chi manca; resta: l'altro; entita: qualcuno, senza nome e senza volto
+  // esce, afferra, giu, chiude: prima di quale battuta la buca si apre e lei sale, prende la mano, lo tira sotto, e la buca si richiude. sveglio: prima di quale chi era a terra si alza
+  // buca: larghezza e altezza, quanto sta dietro a chi è più indietro, e i colori dal bordo al fondo. presa: quanto stanno dal centro della buca chi viene preso e chi lo tiene
+  mezzanino: {
+    rapimento: { lui: { voci: ['preso', 'resta', 'preso', 'resta', 'entita', 'preso', 'entita', 'resta', 'entita', 'preso', 'entita', 'resta', 'resta'], esce: 4, afferra: 7, giu: 10, chiude: 11 },
+                 lei: { voci: ['resta', 'preso', 'resta', 'preso', 'entita', 'preso', 'entita', 'resta', 'entita', 'preso', 'entita', 'resta', 'resta'], esce: 4, afferra: 7, giu: 10, chiude: 11 } },
+    ritorno: { lui: { voci: ['resta', 'resta', 'preso', 'resta', 'preso', 'resta', 'preso', 'resta', 'preso', 'resta', 'preso'], sveglio: 10 },
+               lei: { voci: ['resta', 'resta', 'resta', 'preso', 'resta', 'preso', 'resta', 'preso', 'resta', 'preso'], sveglio: 8 } },
+    buca: { largo: 38, alto: 11, dietro: 70, bordo: 44, colori: [0x5a4438, 0x3a2c28, 0x0e0c16] }, presa: { preso: 34, resta: 62 },
+    tempi: { apre: 340, sale: 1100, trascina: 420, tira: 260, giu: 900, chiude: 380, silenzio: 1100 },
   },
 
   // La fine (finale.js). voci: chi dice ogni frase di grafica.finale. chi: chi resta quassù, altro: chi torna a casa; torre: la Torre; narra: nessuno, è solo quello che succede
@@ -787,7 +803,7 @@ const ASPETTO = {
     },
     eroi: Object.fromEntries(Object.entries({ cerone: 'cerone', reati: 'reato', assolto: 'assolto', sconforto: 'sconforto', demoralizzato: 'demoralizzato', nonMorto: 'nonMorto', pallore: 'pallore', maleficio: 'maleficio', rialzato: 'rialzato', guardia: 'scudo', copertura: 'tiro', benedetto: 'benedizione', provoca: 'provoca', granito: 'granito', protetto: 'parata', filo: 'filo', schiena: 'schiena', ancora: 'turno', certo: 'stella', resto: 'oro', fuoriTurno: 'lame', agguato: 'agguato', raffica: 'raffica', vigila: 'cancello', cova: 'cenere', attira: 'attira', unione: 'promessa', spinta: 'spinta', germogli: 'germogli', tuono: 'fulmine', sovraccarico: 'sovraccarico', impeto: 'stendardo', sfidato: 'sfida', votiva: 'votiva',
                                               lento: 'lento', scotta: 'scotta', trafitto: 'perfora', conto: 'colpoContato' }).map(([id, icona]) => [id, { icona, conta: ['lento', 'scotta', 'trafitto', 'conto', 'maleficio'].includes(id) }])),   // conta: il numero si legge anche quando è 1
-    scena: { paga: { icona: 'moneta' }, scudo: { icona: 'barraScudo' }, carte: { icona: 'carteCoperte' }, pubblico: { icona: 'pubblico' } },   // ciò che si vede altrove sullo schermo: solo nella legenda, con le leggi qui sotto
+    scena: { paga: { icona: 'moneta' }, aperturaForte: { icona: 'punto' }, aperturaLeggera: { icona: 'puntoVuoto' }, scudo: { icona: 'barraScudo' }, carte: { icona: 'carteCoperte' }, pubblico: { icona: 'pubblico' } },   // ciò che si vede altrove sullo schermo: solo nella legenda, con le leggi qui sotto
   },
   // L'icona di ogni legge del Tribunale, sulla targa in alto e nella legenda
   leggi: { silenzio: 'leggeSilenzio', puntualita: 'leggePuntualita', parita: 'leggeParita', omerta: 'leggeOmerta', ozio: 'leggeOzio', austerita: 'leggeAusterita' },

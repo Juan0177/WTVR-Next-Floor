@@ -226,6 +226,8 @@ TESTI.en.grafica = {
     },
     scena: {
       paga: ['Paid', 'times. Gold tag: pays now.'],
+      aperturaForte: ['Gold tag', 'finish it: costs points.'],
+      aperturaLeggera: ['Dark tag', 'finish it: basic attack.'],
       scudo: ['Shield', 'lost before health.'],
       carte: ['Hidden cards', 'shuffled moves, unseen health.'],
       pubblico: ['Crowd', 'its favorites deal more damage.'],
@@ -264,6 +266,7 @@ TESTI.en.grafica = {
     lati: { nome: 'One side at a time', breve: 'alternate the sides, one at a time.', conto: 'Left behind', costo: 'to everyone, +{costa}%', premio: 'One side at a time: {chi} loses patience!',
       testo: 'Alternate the sides. One left behind {tetto} times in a row comes on its own, stronger, and hits everyone. The first time, it leaves everybody standing. Taking the side you just left, from the second time in a row, takes {passoPremio}% of a health bar, then more, up to {massimoPremio}%.', comanda: 'Now she picks the sides, the ones you left. Only those left behind {tetto} times come back stronger.' },
     quote: { nome: 'Fair shares', breve: 'who has paid the least pays next.', conto: 'Out of turn', costo: 'hits +{costa}%', ora: 'hits +{danno}%', premio: 'Fair shares: {chi} pays too!', testo: 'Each round you pick who pays, and the single hits go to them. Whoever has paid the least is up next. Pay in turn and {chi} loses {passoPremio}% of a health bar, more every time, up to {massimoPremio}%. Pay when it isn\'t your turn and the hits grow by {costa}% for every time too many, up to {costaMassima}%. The first mistake never knocks anyone out, and the fallen don\'t count.' },
+    aperture: { nome: 'Finish the move', breve: 'finish the marked move within the round.', conto: 'Left open', costo: 'hits +{costa}%', ora: 'hits +{adesso}%', premio: 'The move is finished: {chi} loses a piece of health!', testo: 'Every round somebody starts a move on an enemy and stops halfway. {guida} has to finish it on that same enemy, before the round ends. Gold tag: a move that costs points. Dark tag: a basic attack. If {guida} is down, anyone can. That hit deals +{colpo}% damage and {chi} loses {passoPremio}% of a health bar, more every round in a row, up to {massimoPremio}%. Every move left open makes the enemies hit {costa}% harder, up to {costaMassima}%, until you finish one. The first one never knocks anybody out.' },
   },
   glossario: {
     regola: { nome: 'The boss rule', parole: [], testo: 'Every boss asks something of you, and their guardian teaches it on a smaller scale. Whoever respects the rule gets a reward, whoever ignores it pays more every time. The tag at the top keeps count of the mistakes.' },
@@ -341,6 +344,7 @@ TESTI.en.grafica = {
     guscio: { nome: 'Husk', parole: ['Husk'], testo: 'An enemy with a husk ignores {percentoGuscio}% of all damage, and so does its shield. Elemental reactions get through in full, Blaze included. In exchange it has less health than usual. In the first half of a floor every enemy has one, but guardians and bosses never do.' },
     link: { nome: 'Link', parole: ['Link'], testo: 'Each time an enemy loses {percentoLinkParte}% of its health, all the others get +{percentoLink}% attack and +{percentoLink}% defense, up to {massimoLink} times. Each Link given also leaves whoever attacked scorched for one more turn, up to {massimoScottaLink}. What the shield stops doesn\'t count. In the second half of a floor every enemy is linked, and guardians and bosses are linked to whoever they call.' },
     quote: { nome: 'Who pays', parole: [], testo: 'At the top, each round you pick who pays: every hit on a single target goes to them. It\'s the turn of whoever has paid the least among those standing. When it isn\'t their turn, hits grow by {percentoQuota}% for every time too many.' },
+    aperture: { nome: 'Open move', parole: ['open move', 'open moves', 'Open move', 'Open moves'], testo: 'On the Mezzanine, every round somebody starts a move on an enemy and leaves it there. Whoever you chose to be has to finish it on that enemy, before the round ends: with a move that costs points if the tag is gold, with a basic attack if it is dark. Finishing it takes health from the boss, more every time in a row. Leaving it open makes the enemies hit harder, until you finish one.' },
     presi: { nome: 'Taken', parole: ['takes one of you'], testo: 'A guardian or a boss takes one of you, or two, and from then on they stand among the enemies, with health of their own, and hit the team. Beat them, or whoever took them, and they come back with {tornaPreso}% of their health. While they are held, roots drain the whole team, more each time: free them right away. Whoever heals is never taken.' },
     lento: { nome: 'Slowed', parole: ['Slowed', 'slowed', 'slows'], testo: 'Waits {percentoLento}% longer between turns. The number is how many of their turns it lasts. Any healing removes it.' },
     scotta: { nome: 'Scorched', parole: ['Scorched', 'scorched', 'scorches'], testo: 'Whoever attacks while scorched loses {percentoScotta}% of the damage they dealt, up to {massimoScotta}% of their max health. It never knocks anyone out. The number is how many of their turns it lasts. Any healing removes it.' },
@@ -415,6 +419,34 @@ TESTI.en.grafica = {
     barra2: '"The bill doubles. Two at a time, please."',
     barra3: '"The others may sit down. You or the other one. You know how this works."',
   },
+  // Il Mezzanino: la mossa aperta, nella sua targa, sopra al nemico e nei messaggi. dove: dalla più lunga alla più corta, la prima che ci sta
+  aperture: {
+    dove: { forte: ['{chi} finishes on {bersaglio}: a move that costs points', 'Finish on {bersaglio}: costs points', '{bersaglio}: costs points'], leggera: ['{chi} finishes on {bersaglio}: a basic attack', 'Finish on {bersaglio}: basic attack', '{bersaglio}: basic attack'] },
+    chiunque: 'Anyone',
+    forte: 'COSTS POINTS',
+    leggera: 'BASIC ATTACK',
+    finita: 'Move finished',
+    finitaSerie: 'Move finished, {serie} in a row',
+    nessuna: 'No open move',
+    apre: '{da} starts a move on {bersaglio} and waits.',
+    chiama: '{da} calls a number. The ticket lights up on {bersaglio}.',
+    comeForte: 'Finish it with a move that costs points.',
+    comeLeggera: 'Finish it with a basic attack.',
+    chiusa: '{di} finishes the move!',
+    chiusaSerie: '{di} finishes the move! {serie} in a row.',
+    fatta: 'Finished!',
+    serie: '{serie} in a row!',
+    lasciata: 'Nobody finished the move: enemy hits +{percento}%.',
+    prima: 'Nobody falls this time.',
+    lasciataBreve: 'Left open {errori}/{tetto}',
+    sfuma: 'The move closed by itself. It doesn\'t count.',
+    inginocchia: '{chi} drops to one knee, for {turni} rounds.',
+    ginocchio: 'Kneeling: {turni}',
+    siRialza: '{chi} gets up, with half the health.',
+    spezza: '{chi} breaks the chain and leaves the enemies.',
+    libero: 'With you',
+    aiuto: '{chi} strikes {bersaglio}.',
+  },
   // La fine: l'offerta della torre, i tre finali e, nel borgo, che cosa si dice e che cosa si legge dopo ognuno
   finale: {
     torre: 'The Tower',
@@ -460,7 +492,7 @@ TESTI.en.grafica = {
     strada: 'The road', pozioni: 'Shelf', libri: 'Books', armi: 'Weapon rack', letto: 'Bed', camino: 'Fireplace', piatti: 'Table', lettoRosa: 'Bed', lettoVuoto: 'Bed', armadio: 'Wardrobe', giochi: 'Toys',
     borgoVisitato: 'Sign', locanda: 'Sign', completo: 'The inn', bancarella: 'Souvenir stall', panchina: 'Bench', cappelli: 'Hats', manichino: 'Dummy',
     bimbo: 'A kid in the front row', lapide: 'A gravestone', ordine: 'A sheet pinned to the wall', targa: 'A brass plate', suonatori: 'An empty stool', suonatoreSolo: 'An empty stool', fontana: 'The fountain', fontanaRotta: 'The fountain', sangue: 'The withered tree', reclami: 'Complaints box', manifesto: 'A poster', alberoSecco: 'A withered tree', cimitero: 'Sign', lapidi: 'Two small stones',
-    calderone: 'Cauldron', sfera: 'Crystal ball', gatto: 'A black cat', barattoli: 'Jars', libriStrega: 'Books', specchioStrega: 'A mirror', bacheca: 'Notice board', libriGilda: 'Books', armiGilda: 'Weapon rack',
+    calderone: 'Cauldron', sfera: 'Crystal ball', gatto: 'A black cat', barattoli: 'Jars', libriStrega: 'Books', specchioStrega: 'A mirror', entita: 'Somebody', bacheca: 'Notice board', libriGilda: 'Books', armiGilda: 'Weapon rack',
   },
   cartelli: {
     torre: 'THE TOWER. One wish at the top. Please wipe your feet on the way out.',
@@ -638,11 +670,69 @@ TESTI.en.grafica = {
     tribunale: ['Everybody is standing up. For us?', 'For the bench. Look up. Further up.', '"COURT IS IN SESSION. Every round, something is forbidden. Three rounds with no offense, and the Judge takes off the robe."', '"The charge: entering. The defense has been heard: it was brief. The jury may leave as soon as everybody agrees. Nobody has agreed yet."', 'What did we do?', 'The windows are over there. Then why do the shadows point at them?', 'Hush. Somebody is looking for our names on a list.', 'They\'re writing them down now. In pen.'],
     giardino: ['It\'s summer in here. And over there, behind the crack, it\'s snowing.', 'I\'m not dressed for either.', '"WINTER GARDEN. Please stay on your side. The gardener keeps everything exactly as it was. DO NOT PICK."', 'All of us at once don\'t fit through that crack.', 'Then we split up. We take one half, the guild takes the other. We meet at the door.', 'She\'s watering a flower. It\'s frozen, and she\'s watering it.', 'She cuts everything that grows. Look at the size of those shears.', 'What she takes, she keeps. If it\'s one of us, we take them back at once.'],
     pozzo: ['All those stairs, just to end up in a well.', 'It\'s full of coins. Leave them where they are.', '"WISHING WELL. One coin, one wish. Pay later. If it isn\'t you, it will be somebody else. NO CHANGE GIVEN."', 'Somebody else who?', 'Whoever is in the other half. We wish, they pay. And the other way round.', 'There\'s an old lady down there. She\'s counting the coins, one by one.', 'She\'s stopped. I think we\'ve just been counted.'],
+    mezzanino: ['I counted the steps twice. There shouldn\'t be a floor here.', 'Coats. Rows and rows. A number on every hook, and inside the coats... nothing. I checked. I\'ve stopped checking.', '"CLOAKROOM. Nothing is left here, only collected. NOTICE: one of the items in storage keeps starting the same move, then stops. If you know it, kindly finish it."', 'My ticket says forty-one. We\'re at six.', 'If you can hear me, {lei}, cough. An insult will do.', 'The one with the keys is down there. And next to it, somebody with a drawn bow. Not shooting. Waiting.', 'I know that shot. I come in right after it.'],
     casa: ['It\'s our village. Did we... come back?', 'No. Here the lamps all work. And there\'s nobody behind the windows.', '"WELCOME HOME. We serve one side at a time. What you leave behind twice comes for everyone."', '"Supper is ready, the door is open, nobody is missing. Please do not ask who is missing."', 'They all know our names. They\'re all smiling.', '{lui}. The lady with the apron, back home. How many children has she got? One, or two?', 'There\'s a table for the whole village. And a lady counting the chairs.', 'She didn\'t ask who we are. She asked who we left at home.'],
     cima: ['Is this it? No door. Just stairs, and a lot of boots.', 'All pointing up. I looked for one pair pointing down. ...Don\'t look.', '"THE TOP. One wish, one bill. We take it in turns: whoever has paid the least, pays next. Pay out of turn and it costs more."', 'I\'ll get this one.', 'You always say that. It says in turns, {lui}.', 'The wall at the end. It\'s wearing a crown.', 'That isn\'t a wall. It\'s the rest of the tower. It came down to see who\'s paying.'],
   },
   // Quando chi doveva dirla è rimasto al villaggio
   introduzioniSenza: { castello: { 3: 'I just stopped moving my arms.' }, osservatorio: { 3: 'The sun hasn\'t moved. I\'ve been watching it.' }, teatro: { 4: 'Don\'t look at the back rows. Something in there is looking at us.' } },
+  // Dopo il rapimento chi resta entra da solo: lui è quando resta John, lei quando resta Jane. In una zona che qui non c'è, le frasi di chi manca le dice chi resta
+  introduzioniSole: {
+    pozzo: { lui: ['All those stairs, just to end up in a well. ...This is where you usually answer.', 'It\'s full of coins. Leave them where they are, you\'d say. I\'m leaving them.', '"WISHING WELL. One coin, one wish. Pay later. If it isn\'t you, it will be somebody else. NO CHANGE GIVEN."', 'Somebody else who? ...Whoever is in the other half. We wish, they pay. And the other way round.', 'See, I can work it out on my own. It just takes longer.', 'There\'s an old lady down there. She\'s counting the coins, one by one.', 'She\'s stopped. She counted me, then looked to see if there was anyone else.'], lei: ['A well. After all those stairs. You\'d have made a joke by now.', 'It\'s full of coins. Don\'t touch any... Right. There\'s nobody here to touch them.', '"WISHING WELL. One coin, one wish. Pay later. If it isn\'t you, it will be somebody else. NO CHANGE GIVEN."', 'Somebody else who, you\'d ask. Whoever is in the other half. We wish, they pay.', 'And the other way round. Yes, {lui}, it\'s a swindle.', 'There\'s an old lady down there. She\'s counting the coins, one by one.', 'She\'s stopped. She counted one. Then she waited for the two.'] },
+    mezzanino: { lei: ['I counted the steps twice. There\'s no floor here. And yet I\'m standing on it.', 'Hooks, coats, keys. All very tidy. You\'d have knocked something over by now.', '"CLOAKROOM. Nothing is left here, only collected. NOTICE: one of the items in storage keeps starting the same move, then stops. If you know it, kindly finish it."', 'Forty-one, says my ticket. The numbers in here go up... and they don\'t stop.', '{lui}! ...Nothing. He usually answers even when he shouldn\'t.', 'The one with the keys is down there. And next to it, somebody with a raised sword. Not striking. Waiting.', 'I know that sweep. I come in right after it.'] },
+  },
+  // Il rapimento e il ritorno (mezzanino.js). lui: chi manca è John. Chi sia quello che viene a prenderlo non si dice mai
+  mezzanino: {
+    rapimento: {
+      lui: ['Found the shovel. I\'ll do it, you hold the light.', '{lui}. The pit. It was smaller before.', 'Pits don\'t grow, {lei}.', 'And the dead don\'t walk. We\'ve just put seventeen of them back.', 'Good evening. Forgive the hour. This will only take a minute.', '{lei}, get behind me.', 'No need. There\'s only one name in the register. His.', 'Give me your hand. The other one. {lui}, hold on!', 'I\'m not taking him. I\'m putting him aside.', 'It pulls harder than you do. ...Don\'t look at me like that. I\'ll be back for dinner.', 'Do keep the ticket. Nothing is returned without a ticket.', '...{lui}?', '{lui}. That\'s not funny.'],
+      lei: ['I\'ll fill it in. You count the arrows.', 'Counted. Two missing. {lui}, is that you digging?', 'I haven\'t picked up the shovel yet.', 'Then somebody\'s getting a head start.', 'Good evening. Forgive the hour. This will only take a minute.', 'Don\'t move, {lui}. It has a register. The ones with registers are the worst.', 'There\'s only one name tonight. The lady\'s.', 'I\'ve got you. I\'m not letting go.', 'I\'m not taking her. I\'m putting her aside.', '{lui}. You\'re breaking my wrist. ...No. Don\'t let go anyway.', 'Do keep the ticket. Nothing is returned without a ticket.', '...{lei}?', 'I didn\'t let go. {lei}, I didn\'t let go.'],
+    },
+    ritorno: {
+      lui: ['{lui}. Open your eyes. {lui}.', '...Forty-one?', 'Present.', 'Don\'t answer to that.', 'Sorry. Habit. How long was I gone?', 'A while. You missed dinner.', 'Was it turnip soup?', 'It was turnip soup.', 'Then you could have taken your time.', 'Get up. You\'ve still got the crease. Here, across the shoulders. Where the hook was.', 'It\'ll iron out. Let\'s go home. ...And leave the door open.'],
+      lei: ['{lei}. Wake up. My hands are cold, I know.', '...{lei}?', '...Forty-one?', 'Present.', 'Right. Don\'t ever do that again.', 'Do what? ...You\'re still holding my wrist.', 'I told you I wasn\'t letting go.', 'You told me while you were letting go.', 'How many arrows have you got?', 'All of them. Even the two that were missing. Let\'s go, before somebody counts us.'],
+    },
+  },
+  // Finché uno dei due manca. {manca}: chi non c'è, {resta}: chi resta. scene e arrivi: con un numero cambia solo quella frase; lui e lei sono la scena intera, per chi resta. Le altre si dicono al posto delle solite
+  sole: {
+    scene: {
+      solo: { lui: ['I dug until morning. There\'s dirt under there. Just dirt.', 'There\'s a ticket in my pocket. It has a number, and underneath: COLLECT ON THE UPPER FLOORS.', '{manca} is gone. For now, anyone can take that place in the party. {manca}\'s gear and nodes aren\'t going anywhere.'], lei: ['There\'s nothing in the pit. I looked. Twice, and then I looked with the shovel.', 'There\'s a ticket in my pocket. It has a number, and underneath: COLLECT ON THE UPPER FLOORS.', '{manca} is gone. For now, anyone can take that place in the party. {manca}\'s gear and nodes aren\'t going anywhere.'] },
+      giardiniera: { lui: ['The crack closed by itself. And then it was just autumn. Leaves everywhere.', 'Somebody wished for a flower to never wither. So she stopped the seasons.', 'The flower was already dry. She knew. She kept watering it.', 'I\'d keep a place for you in a book, {lei}. ...You\'d have hated that one.'], lei: ['The crack closed by itself. She swept up the leaves. She was humming.', 'Somebody wished for a flower to never wither. So she stopped the seasons.', 'The flower was already dry. She knew. That\'s why she kept watering it.', 'Don\'t laugh, {lui}. ...There. Exactly.'] },
+      custode: { lui: ['She emptied her pockets on the edge of the well. Coins, coins, a button.', 'The button was yours, {lei}. You were six. ...Ah. Right.', 'Somebody wished that every wish would come true. And they all did. The bill just went to someone else.', 'She kept two coins apart from the rest, in a handkerchief. Yours and mine, from the same night. She gave me both.', 'She asked where you were. I said you\'d stayed behind to count your arrows.', '"Boots", you\'d say. And I\'d say a roof. There, that\'s the whole conversation.'], lei: ['She emptied her pockets on the edge of the well. Coins, coins, a button.', 'The button was mine. I was six, it was all I had. You know this already, {lui}.', 'Somebody wished that every wish would come true. And they all did. The bill just went to someone else.', 'She kept two coins apart from the rest, in a handkerchief. Yours and mine. She said they fell in on the same night. She gave them back.', 'I put yours on your pillow. It\'s still there. You usually lose things within the hour.', 'What did you ask for, that night? ...A roof, of course. And I said boots. Out loud, on my own, in the middle of the square.'] },
+      incontro: { 4: 'It was. You never had a reason to look. I wake up the things people hide. Everyone has three they\'ve never told anybody.', 6: 'Your Priestess, so kind, would bleed to see a monster suffer. And you and {manca} are hiding the same one. At the top of the stairs. I don\'t touch that one.', 7: 'She means the boots. ...There. Somebody had to say it.' },
+      autografo: { 2: 'We usually sign together. I\'ll leave a space here.', 3: 'It\'s a very clear space.', 4: 'It\'s beautiful! There\'s a hole in the middle of the village!' },
+    },
+    arrivi: {
+      prefica: { 3: 'I\'m missing {manca}. Not dead. Just put aside, I\'m told.', 4: 'Then crying won\'t help. If it ever does, I can get people back on their feet. They come back a little smaller and a little colder. Nobody has ever complained. Not out loud.' },
+    },
+    gente: {
+      mercante: ['Just the one bag today? ...Sorry. Take your time. The shop isn\'t going anywhere.', 'I won\'t buy {manca}\'s gear back. Not even if you insist. It\'s still needed.'],
+      anziano: ['There were two of you when you left. I\'m not complaining. I\'m pointing it out.', 'I won\'t ask. Last time I asked, people smiled.'],
+      custode: ['The tree dropped a leaf last night. One. It isn\'t the season.', 'It grows when the two of you come home. Right now it\'s holding still. It\'s waiting too.'],
+      bambina: ['If {manca} is playing hide and seek, I can count to a hundred. Twice.', 'Somebody with keys was outside my window. I sleep upstairs. They were counting the houses.'],
+      madre: ['I set a place for {manca} too. It\'s getting cold, but I\'m not clearing it.', 'Eat something. For two, if you can manage.'],
+      contadino: ['One turnip missing from the field today. Just one. Usually there\'s one too many.'],
+      turista: ['Weren\'t there two of you? My guidebook says two.'],
+      guida: ['Stay close, please! There are ten of you! Nine. ...Fine, nine.'],
+      fabbro: ['I\'ve been looking after {manca}\'s things too. Metal sulks if you leave it lying.'],
+      strega: ['I can still hear what sleeps inside {manca}. Far off, and in line behind other things.', 'The cat counted one. First time it\'s ever been right.'],
+      capogilda: ['Two went out, one came back. I keep forty pairs of that story in the wardrobe.', 'I don\'t want {manca}\'s boots. Not yet. Don\'t bring them to me.'],
+    },
+    compagni: {
+      chierica: ['I\'ve put some bandages aside for {manca}. For later.', 'You can pray for someone who isn\'t dead. It\'s harder: you don\'t know where to look.'],
+      pietra: ['I know how to stand still and wait. I can teach you.', 'I stood guard by the pit. Nobody came out.'],
+      gladiatrice: ['In the Arena, when one was missing, you fought for two. It\'s less tiring than you\'d think.', 'Tell me who did it and I\'ll answer them myself.'],
+      fuochista: ['I\'m keeping a fire lit. You can see it from far away. Don\'t tell anyone.'],
+      assassino: ['I wait for a living. This time I don\'t like it.'],
+      prefica: ['I\'m not crying for {manca}. Don\'t take it as a compliment. It just isn\'t time.', 'I rang the bell once, softly. Nobody answered. That\'s a good sign, I think.'],
+    },
+    cartelli: {
+      letto: 'The bed. One half of it is cold.',
+      specchioStrega: 'A mirror. {resta} stands to one side in it, as if leaving room.',
+      piatti: 'The table is set for nine. One chair is already pulled out.',
+      manichino: { lei: 'A mannequin in shiny armor. It stands very straight. {lui} would have taken that as a challenge.' },
+    },
+    dove: 'There was a stranger asking for the two of you. I said you\'re one short. He said he\'ll wait.',
+  },
   scene: {
     strada: ['We could just leave.', 'And miss the stairs?'],
     inizio: ['There it is. As kids we used to count the people going in.', 'We never had to count the ones coming out.', 'One wish, at the top. What will you ask for?', 'A roof that doesn\'t leak. You?', 'Same. Two roofs.', 'You\'re a terrible liar, {lui}.', 'So are you. Shall we?'],
@@ -895,6 +985,8 @@ TESTI.it.grafica = {
     },
     scena: {
       paga: ['Ha pagato', 'volte. Targa d\'oro: paga ora.'],
+      aperturaForte: ['Targa d\'oro', 'da finire: costa punti.'],
+      aperturaLeggera: ['Targa scura', 'da finire: attacco base.'],
       scudo: ['Scudo', 'para i danni prima della vita.'],
       carte: ['Carte coperte', 'mosse e vita nascoste.'],
       pubblico: ['Pubblico', 'chi ha il suo favore fa più danni.'],
@@ -932,6 +1024,7 @@ TESTI.it.grafica = {
     lati: { nome: 'Una volta per parte', breve: 'alternate i lati, uno per volta.', conto: 'Lasciato indietro', costo: 'per tutti, +{costa}%', premio: 'Un lato per volta: {chi} perde la pazienza!',
       testo: 'Alternate i lati. Quello lasciato indietro {tetto} volte di fila arriva da solo, più forte, e colpisce tutti. La prima volta lascia tutti in piedi. Riprendere subito il lato lasciato, dalla seconda volta di fila, toglie al nemico il {passoPremio}% di una barra di vita, poi di più, fino al {massimoPremio}%.', comanda: 'Adesso i lati li sceglie lei, quelli che avete lasciato. Tornano più forti solo quelli rimasti indietro {tetto} volte.' },
     quote: { nome: 'Un po\' per uno', breve: 'tocca a chi ha pagato di meno.', conto: 'Fuori turno', costo: 'colpi +{costa}%', ora: 'colpi +{danno}%', premio: 'Un po\' per uno: paga anche {chi}!', testo: 'A ogni round scegliete chi paga, e i colpi singoli vanno a lui. Tocca a chi ha pagato di meno. Se il turno è giusto, {chi} perde il {passoPremio}% di una barra di vita, ogni volta di più, fino al {massimoPremio}%. Fuori turno i colpi crescono del {costa}% per ogni volta di troppo, fino al {costaMassima}%. Il primo errore non fa cadere nessuno, e chi è caduto non conta.' },
+    aperture: { nome: 'Finisci la mossa', breve: 'finite la mossa segnata entro il round.', conto: 'Lasciate lì', costo: 'colpi +{costa}%', ora: 'colpi +{adesso}%', premio: 'La mossa è finita: {chi} perde un pezzo di vita!', testo: 'A ogni round qualcuno comincia una mossa su un nemico e si ferma a metà. {guida} deve finirla su quello stesso nemico, prima che il round finisca. Targa d\'oro: una mossa che costa punti. Targa scura: un attacco base. Se {guida} è a terra può farlo chiunque. Quel colpo fa +{colpo}% di danno e {chi} perde il {passoPremio}% di una barra di vita, di più a ogni round di fila, fino al {massimoPremio}%. Ogni mossa lasciata lì rende i colpi nemici più forti del {costa}%, fino al {costaMassima}%, finché non ne finite una. La prima non fa cadere nessuno.' },
   },
   glossario: {
     regola: { nome: 'La regola dei boss', parole: [], testo: 'Ogni boss vi chiede una cosa, e il suo guardiano la insegna in piccolo. Chi rispetta la regola ha un premio, chi la ignora paga ogni volta di più. La targa in alto conta gli errori.' },
@@ -1008,6 +1101,7 @@ TESTI.it.grafica = {
     guscio: { nome: 'Guscio', parole: ['Guscio'], testo: 'Un nemico con il guscio ignora il {percentoGuscio}% di ogni danno, e così il suo scudo. Le reazioni elementali passano intere, Rogo compreso. In cambio ha meno vita del solito. Nella prima metà di un piano ce l\'hanno tutti, guardiani e boss mai.' },
     link: { nome: 'Link', parole: ['Link'], testo: 'Ogni volta che un nemico perde il {percentoLinkParte}% della sua vita, tutti gli altri prendono +{percentoLink}% di attacco e +{percentoLink}% di difesa, fino a {massimoLink} volte. Ogni Link dato lascia anche chi ha attaccato scottato per un turno in più, fino a {massimoScottaLink}. Quello che ferma lo scudo non conta. Nella seconda metà di un piano sono legati tutti, e guardiani e boss sono legati a chi chiamano.' },
     quote: { nome: 'Chi paga', parole: [], testo: 'In cima, a ogni round scegliete chi paga: tutti i colpi su un bersaglio solo vanno a lui. Tocca a chi ha pagato di meno tra quelli in piedi. Fuori turno i colpi crescono del {percentoQuota}% per ogni volta di troppo.' },
+    aperture: { nome: 'Mossa aperta', parole: ['mossa aperta', 'mosse aperte', 'Mossa aperta', 'Mosse aperte'], testo: 'Nel Mezzanino, a ogni round qualcuno comincia una mossa su un nemico e la lascia lì. Deve finirla chi avete scelto di essere, su quel nemico, prima che il round finisca: con una mossa che costa punti se la targa è d\'oro, con un attacco base se è scura. Finirla toglie vita al boss, di più ogni volta di fila. Lasciarla lì rende più forti i colpi dei nemici, finché non ne finite una.' },
     presi: { nome: 'Presi', parole: ['prende uno di voi'], testo: 'Un guardiano o un boss prende uno di voi, o due: da quel momento sta tra i nemici, con una vita sua, e colpisce la squadra. Battete lui, o chi l\'ha preso, e torna con il {tornaPreso}% della sua vita. Finché lo tengono le radici tolgono vita a tutta la squadra, ogni volta di più: liberatelo subito. Chi cura non viene mai preso.' },
     lento: { nome: 'Rallentato', parole: ['Rallentato', 'rallentato', 'rallenta'], testo: 'Tra un suo turno e l\'altro aspetta il {percentoLento}% in più. Il numero dice per quanti dei suoi turni. Qualsiasi cura lo toglie.' },
     scotta: { nome: 'Scottato', parole: ['Scottato', 'scottato', 'scotta'], testo: 'Chi attacca da scottato perde il {percentoScotta}% del danno che ha fatto, al massimo il {massimoScotta}% della sua vita massima. Non può andare a terra così. Il numero dice per quanti dei suoi turni. Qualsiasi cura lo toglie.' },
@@ -1081,6 +1175,34 @@ TESTI.it.grafica = {
     barra2: '"Il conto raddoppia. Due alla volta, prego."',
     barra3: '"Gli altri possono sedersi. O tu o l\'altro. Lo sapete già come funziona."',
   },
+  // Il Mezzanino: la mossa aperta, nella sua targa, sopra al nemico e nei messaggi. dove: dalla più lunga alla più corta, la prima che ci sta
+  aperture: {
+    dove: { forte: ['{chi} finisce su {bersaglio}: una mossa che costa punti', 'Finisci su {bersaglio}: costa punti', '{bersaglio}: costa punti'], leggera: ['{chi} finisce su {bersaglio}: un attacco base', 'Finisci su {bersaglio}: attacco base', '{bersaglio}: attacco base'] },
+    chiunque: 'Chiunque',
+    forte: 'COSTA PUNTI',
+    leggera: 'ATTACCO BASE',
+    finita: 'Mossa finita',
+    finitaSerie: 'Mossa finita, {serie} di fila',
+    nessuna: 'Nessuna mossa aperta',
+    apre: '{da} comincia una mossa su {bersaglio} e aspetta.',
+    chiama: '{da} chiama un numero. Il tagliando si accende su {bersaglio}.',
+    comeForte: 'Va finita con una mossa che costa punti.',
+    comeLeggera: 'Va finita con un attacco base.',
+    chiusa: '{di} finisce la mossa!',
+    chiusaSerie: '{di} finisce la mossa! {serie} di fila.',
+    fatta: 'Finita!',
+    serie: '{serie} di fila!',
+    lasciata: 'Nessuno ha finito la mossa: colpi nemici +{percento}%.',
+    prima: 'Stavolta non cade nessuno.',
+    lasciataBreve: 'Lasciata lì {errori}/{tetto}',
+    sfuma: 'La mossa si è chiusa da sola. Non conta.',
+    inginocchia: '{chi} va in ginocchio, per {turni} round.',
+    ginocchio: 'In ginocchio: {turni}',
+    siRialza: '{chi} si rialza, con metà della vita.',
+    spezza: '{chi} spezza la catena e lascia i nemici.',
+    libero: 'Con voi',
+    aiuto: '{chi} colpisce {bersaglio}.',
+  },
   // La fine: l'offerta della torre, i tre finali e, nel borgo, che cosa si dice e che cosa si legge dopo ognuno
   finale: {
     torre: 'La Torre',
@@ -1126,7 +1248,7 @@ TESTI.it.grafica = {
     strada: 'La strada', pozioni: 'Scaffale', libri: 'Libri', armi: 'Rastrelliera', letto: 'Letto', camino: 'Camino', piatti: 'Tavola', lettoRosa: 'Letto', lettoVuoto: 'Letto', armadio: 'Armadio', giochi: 'Giocattoli',
     borgoVisitato: 'Cartello', locanda: 'Cartello', completo: 'La locanda', bancarella: 'Bancarella', panchina: 'Panchina', cappelli: 'Cappelli', manichino: 'Manichino',
     bimbo: 'Un bambino in prima fila', lapide: 'Una lapide', ordine: 'Un foglio appeso al muro', targa: 'Una targa d\'ottone', suonatori: 'Uno sgabello vuoto', suonatoreSolo: 'Uno sgabello vuoto', fontana: 'La fontana', fontanaRotta: 'La fontana', sangue: 'L\'albero spento', reclami: 'Cassetta dei reclami', manifesto: 'Un manifesto', alberoSecco: 'Un albero spento', cimitero: 'Cartello', lapidi: 'Due pietre piccole',
-    calderone: 'Calderone', sfera: 'Sfera di cristallo', gatto: 'Un gatto nero', barattoli: 'Barattoli', libriStrega: 'Libri', specchioStrega: 'Uno specchio', bacheca: 'Bacheca', libriGilda: 'Libri', armiGilda: 'Rastrelliera',
+    calderone: 'Calderone', sfera: 'Sfera di cristallo', gatto: 'Un gatto nero', barattoli: 'Barattoli', libriStrega: 'Libri', specchioStrega: 'Uno specchio', entita: 'Qualcuno', bacheca: 'Bacheca', libriGilda: 'Libri', armiGilda: 'Rastrelliera',
   },
   cartelli: {
     torre: 'LA TORRE. In cima, un desiderio. Si prega di pulirsi i piedi all\'uscita.',
@@ -1303,11 +1425,69 @@ TESTI.it.grafica = {
     tribunale: ['Si alzano tutti in piedi. Per noi?', 'Per il banco. Guarda su. Più su.', '"LA CORTE È RIUNITA. A ogni round è vietato qualcosa. Tre round senza reati, e il Giudice si toglie la toga."', '"L\'accusa: essere entrati. La difesa è stata ascoltata: è stata breve. La giuria può andare a casa appena sono tutti d\'accordo. Non lo è ancora nessuno."', 'Ma che cosa abbiamo fatto?', 'Le finestre sono di là. Allora perché le ombre vanno verso le finestre?', 'Zitti. C\'è qualcuno che cerca i nostri nomi su un elenco.', 'Li stanno scrivendo adesso. A penna.'],
     giardino: ['Qui dentro è estate. E di là, dietro la crepa, nevica.', 'Non sono vestita per nessuna delle due.', '"GIARDINO D\'INVERNO. Restate dalla vostra parte. La giardiniera tiene tutto esattamente com\'era. NON COGLIERE."', 'Tutti insieme da quella crepa non ci passiamo.', 'Allora ci dividiamo. Una metà noi, l\'altra la gilda. Ci vediamo alla porta.', 'Sta innaffiando un fiore. È gelato, e lei lo innaffia.', 'Taglia tutto quello che cresce. Guarda che cesoie.', 'Quello che prende, se lo tiene. Se tocca a uno di noi, lo riprendiamo subito.'],
     pozzo: ['Tutte quelle scale per finire in un pozzo.', 'È pieno di monete. Lasciale dove sono.', '"POZZO DEI DESIDERI. Una moneta, un desiderio. Si paga dopo. Se non pagate voi, paga qualcun altro. NON SI DÀ RESTO."', 'Qualcun altro chi?', 'Chi sta nell\'altra metà. Noi chiediamo e pagano loro. E viceversa.', 'C\'è una vecchia signora, laggiù. Conta le monete, una per una.', 'Si è fermata. Mi sa che ha contato anche noi.'],
+    mezzanino: ['Ho contato gli scalini due volte. Qui non dovrebbe esserci un piano.', 'Cappotti. File e file. Su ogni gancio un numero, e dentro i cappotti... niente. Ho controllato. Ho smesso di controllare.', '"GUARDAROBA. Non si lascia niente, si ritira soltanto. AVVISO: uno dei capi in deposito comincia sempre la stessa mossa e poi si ferma. Chi la conosce è pregato di finirla."', 'Il mio tagliando dice quarantuno. Qui siamo al sei.', 'Se mi senti, {lei}, tossisci. Vale anche un insulto.', 'Laggiù c\'è quello con le chiavi. E accanto c\'è qualcuno con l\'arco teso. Non tira. Aspetta.', 'Quel tiro lo conosco. Dopo tocca a me.'],
     casa: ['È il nostro paese. Siamo... tornati?', 'No. Qui i lampioni funzionano tutti. E dietro alle finestre non c\'è nessuno.', '"BENTORNATI A CASA. Si serve una volta per parte. Quello che lasciate indietro due volte, arriva per tutti."', '"La cena è pronta, la porta è aperta, non manca nessuno. Si prega di non chiedere chi manca."', 'Ci chiamano tutti per nome. Sorridono tutti.', '{lui}. La signora con il grembiule, giù in paese. Quanti figli ha? Uno o due?', 'C\'è una tavola per tutto il paese. E una signora che conta le sedie.', 'Non ha chiesto chi siamo. Ha chiesto chi abbiamo lasciato a casa.'],
     cima: ['È qui? Niente porta. Solo scale, e un sacco di stivali.', 'Tutti con la punta in su. Ne ho cercato un paio che scendesse. ...Lascia stare.', '"LA CIMA. Un desiderio, un conto. Si paga un po\' per uno: tocca a chi ha pagato di meno. Chi paga fuori turno, paga di più."', 'Questo lo offro io.', 'Dici sempre così. C\'è scritto un po\' per uno, {lui}.', 'Il muro là in fondo. Ha una corona.', 'Non è un muro. È il resto della torre. È scesa a vedere chi paga.'],
   },
   // Quando chi doveva dirla è rimasto al villaggio
   introduzioniSenza: { castello: { 3: 'Ho appena smesso di muovere le braccia.' }, osservatorio: { 3: 'Il sole non si è mosso. Lo tengo d\'occhio.' }, teatro: { 4: 'Non guardare le ultime file. Là in fondo qualcosa guarda noi.' } },
+  // Dopo il rapimento chi resta entra da solo: lui è quando resta John, lei quando resta Jane. In una zona che qui non c'è, le frasi di chi manca le dice chi resta
+  introduzioniSole: {
+    pozzo: { lui: ['Tutte quelle scale per finire in un pozzo. ...Qui di solito mi rispondi.', 'È pieno di monete. Lasciale dove sono, mi diresti. Le lascio.', '"POZZO DEI DESIDERI. Una moneta, un desiderio. Si paga dopo. Se non pagate voi, paga qualcun altro. NON SI DÀ RESTO."', 'Qualcun altro chi? ...Chi sta nell\'altra metà. Noi chiediamo e pagano loro. E viceversa.', 'Vedi, ci arrivo anche da solo. Ci metto solo di più.', 'C\'è una vecchia signora, laggiù. Conta le monete, una per una.', 'Si è fermata. Mi ha contato, e ha guardato se c\'era qualcun altro.'], lei: ['Un pozzo. Dopo tutte quelle scale. Avresti già fatto una battuta.', 'È pieno di monete. Non toccare ni... Ecco. Non c\'è nessuno che le tocca.', '"POZZO DEI DESIDERI. Una moneta, un desiderio. Si paga dopo. Se non pagate voi, paga qualcun altro. NON SI DÀ RESTO."', 'Qualcun altro chi, chiederesti. Chi sta nell\'altra metà. Noi chiediamo e pagano loro.', 'E viceversa. Sì, {lui}, è una fregatura.', 'C\'è una vecchia signora, laggiù. Conta le monete, una per una.', 'Si è fermata. Ha contato uno. Poi ha aspettato il due.'] },
+    mezzanino: { lei: ['Ho contato gli scalini due volte. Qui un piano non c\'è. Eppure ci sono dentro.', 'Ganci, cappotti, chiavi. Tutto in ordine. Tu qui dentro avresti già fatto cadere qualcosa.', '"GUARDAROBA. Non si lascia niente, si ritira soltanto. AVVISO: uno dei capi in deposito comincia sempre la stessa mossa e poi si ferma. Chi la conosce è pregato di finirla."', 'Quarantuno, il mio tagliando. Qui i numeri vanno a salire... e non finiscono.', '{lui}! ...Niente. Di solito risponde anche quando non dovrebbe.', 'Laggiù c\'è quello con le chiavi. E accanto c\'è qualcuno con la spada alzata. Non colpisce. Aspetta.', 'Quella spazzata la conosco. Dopo tocca a me.'] },
+  },
+  // Il rapimento e il ritorno (mezzanino.js). lui: chi manca è John. Chi sia quello che viene a prenderlo non si dice mai
+  mezzanino: {
+    rapimento: {
+      lui: ['Ho trovato la pala. Lo faccio io, tu fammi luce.', '{lui}. La buca. Prima era più piccola.', 'Le buche non crescono, {lei}.', 'E i morti non camminano. Ne abbiamo appena rimessi giù diciassette.', 'Buonasera. Scusate l\'ora. È una cosa di un minuto.', '{lei}, stai dietro di me.', 'Non serve. Sul registro c\'è un nome solo. Il suo.', 'Dammi la mano. L\'altra. {lui}, stringi!', 'Non lo prendo. Lo tengo da parte.', 'Tira più forte di te. ...Non guardarmi così. Torno per cena.', 'Conservi il tagliando. Senza tagliando non si ritira niente.', '...{lui}?', '{lui}. Non fa ridere.'],
+      lei: ['La riempio io, la buca. Tu conta le frecce.', 'Contate. Ne mancano due. {lui}, sei tu che scavi?', 'Non ho ancora preso la pala.', 'Allora c\'è qualcuno che si porta avanti.', 'Buonasera. Scusate l\'ora. È una cosa di un minuto.', 'Non ti muovere, {lui}. Ha un registro. Quelli con il registro sono i peggiori.', 'Stasera c\'è un nome solo. Quello della signora.', 'Ti tengo. Di mollare non se ne parla.', 'Non la prendo. La tengo da parte.', '{lui}. Mi stai rompendo il polso. ...No. Non lasciare lo stesso.', 'Conservi il tagliando. Senza tagliando non si ritira niente.', '...{lei}?', 'Non ho mollato. {lei}, io non ho mollato.'],
+    },
+    ritorno: {
+      lui: ['{lui}. Apri gli occhi. {lui}.', '...Quarantuno?', 'Presente.', 'Non rispondere a quello.', 'Scusa. Abitudine. Quanto sono stato via?', 'Un pezzo. Hai perso la cena.', 'Era zuppa di rape?', 'Era zuppa di rape.', 'Allora potevi fare con calma.', 'Alzati. Ti è rimasta la piega. Qui, sulle spalle. Dove c\'era il gancio.', 'Si stira. Andiamo a casa. ...E la porta lasciala aperta.'],
+      lei: ['{lei}. Svegliati. Ho le mani fredde, lo so.', '...{lei}?', '...Quarantuno?', 'Presente.', 'Ecco, quello non farlo più.', 'Che cosa? ...Hai ancora il mio polso in mano.', 'Te l\'avevo detto che non mollavo.', 'Me l\'hai detto mentre mollavi.', 'Quante frecce hai?', 'Tutte. Anche le due che mancavano. Andiamo via, prima che qualcuno conti noi.'],
+    },
+  },
+  // Finché uno dei due manca. {manca}: chi non c'è, {resta}: chi resta. scene e arrivi: con un numero cambia solo quella frase; lui e lei sono la scena intera, per chi resta. Le altre si dicono al posto delle solite
+  sole: {
+    scene: {
+      solo: { lui: ['Ho scavato fino a mattina. Sotto c\'è terra. Solo terra.', 'In tasca ho un tagliando. C\'è un numero, e sotto: RITIRO AI PIANI SUPERIORI.', '{manca} non c\'è più, e per adesso il suo posto in squadra può prenderlo chiunque. Il suo gear e i suoi nodi restano dove sono.'], lei: ['Nella buca non c\'è niente. Ho guardato. Due volte, poi ho guardato con la pala.', 'In tasca ho un tagliando. C\'è un numero, e sotto: RITIRO AI PIANI SUPERIORI.', '{manca} non c\'è più, e per adesso il suo posto in squadra può prenderlo chiunque. Il suo gear e i suoi nodi restano dove sono.'] },
+      giardiniera: { lui: ['La crepa si è chiusa da sola. E poi è stato autunno, e basta. Foglie dappertutto.', 'Qualcuno ha chiesto che un fiore non appassisse mai. E lei ha fermato le stagioni.', 'Il fiore era già secco. Lei lo sapeva. Continuava a innaffiarlo.', 'Ti terrei un posto in un libro, {lei}. ...Questa l\'avresti odiata.'], lei: ['La crepa si è chiusa da sola. Le foglie le ha spazzate lei. Canticchiava.', 'Qualcuno ha chiesto che un fiore non appassisse mai. E lei ha fermato le stagioni.', 'Il fiore era già secco. Lo sapeva. Per questo continuava a innaffiarlo.', 'Non ridere, {lui}. ...Ecco. Appunto.'] },
+      custode: { lui: ['Ha svuotato le tasche sul bordo del pozzo. Monete, monete, un bottone.', 'Il bottone era tuo, {lei}. Avevi sei anni. ...Ah. Già.', 'Qualcuno ha chiesto che ogni desiderio si avverasse. E si avveravano tutti. Solo che il conto arrivava a un altro.', 'Due monete le teneva da parte, in un fazzoletto. La tua e la mia, cadute la stessa notte. Me le ha ridate tutte e due.', 'Ha chiesto dov\'eri. Ho detto che eri rimasta indietro a contare le frecce.', '"Stivali", diresti. E io direi un tetto. Ecco, la conversazione è fatta.'], lei: ['Ha svuotato le tasche sul bordo del pozzo. Monete, monete, un bottone.', 'Il bottone era mio. Avevo sei anni, non avevo altro. Questo tu lo sai già, {lui}.', 'Qualcuno ha chiesto che ogni desiderio si avverasse. E si avveravano tutti. Solo che il conto arrivava a un altro.', 'Due monete le teneva da parte, in un fazzoletto. La tua e la mia. Dice che sono cadute la stessa notte. Me le ha ridate.', 'Ho messo la tua sul tuo cuscino. È ancora lì. Di solito perdi tutto in un\'ora.', 'Che cosa avevi chiesto, quella notte? ...Un tetto, certo. E io ho risposto stivali. Ad alta voce, da sola, in mezzo alla piazza.'] },
+      incontro: { 4: 'C\'era. Solo che non avevi motivo di guardare. Io sveglio quello che la gente nasconde. Ognuno ha tre cose che non ha mai detto a nessuno.', 6: 'La vostra Sacerdotessa, così gentile, si farebbe sanguinare pur di veder soffrire un mostro. E tu e {manca} nascondete la stessa cosa. In cima alle scale. Quella io non la tocco.', 7: 'Parla degli stivali. ...Ecco. Qualcuno doveva dirlo.' },
+      autografo: { 2: 'Di solito firmiamo in due. Qui lascio lo spazio.', 3: 'È uno spazio molto chiaro.', 4: 'Bellissima! C\'è un buco in mezzo al villaggio!' },
+    },
+    arrivi: {
+      prefica: { 3: 'Mi manca {manca}. Non è fra i morti. È solo da parte, mi hanno detto.', 4: 'Allora piangere non serve. Se un giorno serve, so rimettere in piedi le persone. Tornano un po\' più piccole e un po\' più fredde. Non si è mai lamentato nessuno. Non ad alta voce.' },
+    },
+    gente: {
+      mercante: ['Una borsa sola, oggi? ...Scusa. Fai con calma. Il negozio non si muove.', 'Il gear di {manca} non lo ricompro. Nemmeno se insisti. Serve ancora.'],
+      anziano: ['Eravate in due, quando siete usciti. Non mi lamento. Lo faccio notare.', 'Non chiedo niente. L\'ultima volta che ho chiesto, la gente ha sorriso.'],
+      custode: ['L\'albero stanotte ha perso una foglia. Una. Non è stagione.', 'Cresce quando tornate a casa in due. Adesso sta fermo. Aspetta anche lui.'],
+      bambina: ['Se {manca} gioca a nascondino, io so contare fino a cento. Due volte.', 'Fuori dalla mia finestra c\'era qualcuno con le chiavi. Io dormo al piano di sopra. Contava le case.'],
+      madre: ['Ho apparecchiato anche per {manca}. Si fredda, ma il piatto non lo tolgo.', 'Mangia qualcosa. Per due, se ci riesci.'],
+      contadino: ['Oggi nel campo mancava una rapa. Una sola. Di solito ce n\'è una in più.'],
+      turista: ['Ma non eravate in due? La guida dice due.'],
+      guida: ['State vicini, per favore! Siete in dieci! Nove. ...Va bene, nove.'],
+      fabbro: ['Tengo in ordine anche le cose di {manca}. Il ferro, se sta fermo, si offende.'],
+      strega: ['Quello che dorme dentro {manca} lo sento ancora. Lontano, e in fila dietro ad altre cose.', 'Il gatto ha contato uno. È la prima volta che ci prende.'],
+      capogilda: ['Usciti in due, rientrati a metà. Di storie così nell\'armadio ne ho quaranta paia.', 'Gli stivali di {manca} non li voglio. Non ancora. Non portarmeli.'],
+    },
+    compagni: {
+      chierica: ['Ho messo via delle bende per {manca}. Per dopo.', 'Si può pregare anche per chi non è morto. È più difficile: non sai dove guardare.'],
+      pietra: ['Io so stare fermo e aspettare. Se vuoi te lo insegno.', 'Ho fatto la guardia alla buca. Non è uscito nessuno.'],
+      gladiatrice: ['Nell\'Arena, quando ne mancava uno, si combatteva per due. Stanca meno di quanto pensi.', 'Dimmi chi è stato, e gli rispondo io.'],
+      fuochista: ['Tengo un fuoco acceso. Si vede da lontano. Non dirlo a nessuno.'],
+      assassino: ['Io aspetto di mestiere. Stavolta non mi piace.'],
+      prefica: ['Per {manca} non piango. Non è un complimento. È che non è il momento.', 'La campanella l\'ho suonata una volta, piano. Non ha risposto nessuno. È un buon segno, credo.'],
+    },
+    cartelli: {
+      letto: 'Il letto. Una metà è fredda.',
+      specchioStrega: 'Uno specchio. {resta} si vede da una parte sola, come per lasciare posto.',
+      piatti: 'La tavola è apparecchiata per nove. Una sedia è già scostata.',
+      manichino: { lei: 'Un manichino con un\'armatura lucida. Sta molto dritto. {lui} l\'avrebbe presa come una sfida.' },
+    },
+    dove: 'C\'era uno sconosciuto che chiedeva di voi due. Gli ho detto che siete a metà. Ha detto che aspetta.',
+  },
   scene: {
     strada: ['Potremmo andarcene e basta.', 'E perderci le scale?'],
     inizio: ['Eccola. Da bambini contavamo quelli che entravano.', 'Quelli che uscivano, mai avuto bisogno di contarli.', 'Un desiderio, in cima. Tu cosa chiedi?', 'Un tetto che non perde. Tu?', 'Uguale. Due tetti.', 'Sei un pessimo bugiardo, {lui}.', 'Anche tu. Andiamo?'],
