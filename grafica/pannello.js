@@ -177,16 +177,22 @@ class Pannello extends Mattoni {
   // Numeri che saltano fuori a ogni colpo
   numero(a, testo, colore, grande, giu = 0) {
     const scala = grande ? 3 : 2, bordo = Math.ceil(this.larga(testo) * scala / 2) + 3, x = Math.round(Math.max(bordo, Math.min(this.scena.formato.largo - bordo, a.x))), y = Math.round(a.y - a.a.piedi[1] - (a.eroe ? 14 : 48)) + giu;
-    const libera = this.sottoAlFoglio(x, bordo, scala), ora = this.scena.time.now;
+    const libera = a.eroe ? -Infinity : this.liberaDa(a, x, y, bordo, scala), ora = this.scena.time.now;
     if (y >= libera) return this.scriviNumero(x, y, testo, colore, scala);
-    const sotto = ora < this.abbassata?.fino ? this.abbassata.y : libera;   // due scritte spinte giù insieme vanno una sotto all'altra
+    const sotto = ora < this.abbassata?.fino ? this.abbassata.y : libera, da = (!this.scena.formato.cima && this.totale?.dove?.[0]) || Infinity;   // due scritte spinte giù insieme vanno una sotto all'altra
     this.abbassata = { y: sotto + 11 * scala, fino: ora + 560 };
-    this.scriviNumero(x, sotto, testo, colore, scala);
+    this.scriviNumero(Math.max(bordo, Math.min(x, da + this.scena.formato.inquadra[0] - bordo)), sotto, testo, colore, scala);
   }
-  // In verticale il foglio della Legenda sta sopra ai nemici alti: una scritta che ci finirebbe dietro parte più in basso. 16: quanto sale
-  sottoAlFoglio(x, mezzo, scala) {
-    const { cima, legenda, inquadra: [ix, iy] = [0, 0] } = this.scena.formato, r = cima && !legenda?.inBasso && this.legenda?.riquadro;
-    return r && x - mezzo - ix < r[0] + r[2] ? r[1] + r[3] + iy + 16 + 7 * scala : -Infinity;
+  // Sopra ai nemici alti non c'è posto: in verticale c'è il foglio della Legenda, in orizzontale la testata. Una scritta che ci finirebbe dietro parte più in basso: sotto al foglio, o sotto alla vita. 16: quanto sale
+  liberaDa({ x: suo }, x, y, mezzo, scala) {
+    const { cima, tasti, legenda, inquadra: [ix, iy] = [0, 0] } = this.scena.formato, mezza = 16 + 7 * scala;
+    if (!cima) {
+      if (y - mezza >= iy + tasti + 28) return -Infinity;
+      const targa = (this.nomiAdesso || []).filter(([X, Y, l]) => suo >= X && suo <= X + l).sort((a, b) => a[1] - b[1])[0];
+      return targa ? targa[1] + targa[3] + 3 + mezza : -Infinity;
+    }
+    const r = !legenda?.inBasso && this.legenda?.riquadro;
+    return r && x - mezzo - ix < r[0] + r[2] ? r[1] + r[3] + iy + mezza : -Infinity;
   }
   scriviNumero(x, y, testo, colore, scala) {
     const c = this.scena.add.container(x, y).setDepth(PIANI.scritte + 5);

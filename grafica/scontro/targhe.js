@@ -190,7 +190,7 @@ Object.assign(Pannello.prototype, {
     const dopo = Math.max(0, ((!u.scala && barre) || 1) - u.barra), lungo = Math.floor((72 - 3 * (dopo - 1)) / dopo);   // quante barre ci sono dopo questa: un pezzo per ognuna. Un guardiano richiamato ha solo questa
     if (dopo) y -= 4;
     for (let i = 0; i < dopo; i++) this.barra(g, -36 + i * (lungo + 3), y, i < dopo - 1 ? lungo : 72 - i * (lungo + 3), 2, 1, C.vita);
-    this.vitaSuBarra(su, dopo ? y + 4 : y, u.pv, bx, bl);
+    this.vitaSuBarra(su, dopo ? y + 4 : y, u.pv, bx, bl, this.affollato(n));
     const breve = !mirato && !p.occupato && p.maledira !== n.id && this.inBreve(n);
     const muore = mirato && (premio?.cade || !esito && perde >= u.pv && !dopo) && !(rinasce && R.rinasceAncora(u));   // questa mossa lo finisce
     const vita = mirato ? this.danno(n, { esito: detto, previsto, passa, breve: stretti, muore }) : p.maledira === n.id ? p.t('ui.saraMaledetto') : breve ? breve.testo : p.nome(n.id);
@@ -217,8 +217,8 @@ Object.assign(Pannello.prototype, {
     for (const q of posti) q.targa = q.nome.disegna(scarti[nomi.indexOf(q.nome)]);
   },
   // La vita si legge sulla barra, con un bordo scuro che la stacca da ogni colore. Il bordo riempie i vuoti, quindi attorno al punto delle migliaia c'è un po' di spazio in più: 1.000.000 e 100.000 si distinguono a colpo d'occhio
-  vitaSuBarra(su, y, vita, da = -36, l = LARGA_NEMICO) {
-    const conta = t => { const pezzi = t.split(/(\D)/); return { pezzi, largo: pezzi.reduce((t, x) => t + this.larga(x), pezzi.length - 1) }; }, intera = conta(this.partita.cifra(vita)), { pezzi, largo } = intera.largo > l ? conta(this.partita.breve(vita)) : intera;   // l: quanto è lunga la barra. Dai cento milioni in su, contro un'ombra affrontata più volte insieme, si scrive corta
+  vitaSuBarra(su, y, vita, da = -36, l = LARGA_NEMICO, corta = false) {   // corta: in cinque le barre si coprono un po', e una cifra corta si legge lo stesso
+    const conta = t => { const pezzi = t.split(/(\D)/); return { pezzi, largo: pezzi.reduce((t, x) => t + this.larga(x), pezzi.length - 1) }; }, intera = conta(this.partita.cifra(vita)), { pezzi, largo } = corta || intera.largo > l ? conta(this.partita.breve(vita)) : intera;   // l: quanto è lunga la barra. Dai cento milioni in su, contro un'ombra affrontata più volte insieme, si scrive corta
     let x = da + Math.floor((l - largo) / 2);
     const messi = pezzi.map(t => { const q = [x, t]; x += this.larga(t) + 1; return q; });
     for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) for (const [X, t] of messi) su(X + dx, y + 1 + dy, t, 0x14111c);

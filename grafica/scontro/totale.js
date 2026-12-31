@@ -41,8 +41,9 @@ class Totale extends Mattoni {
   sottoTarghe(F, su, l, a) {
     const { stato } = this.pannello.partita;
     if (!stato?.quote && !stato?.apertura && !this.foglio(F, l)) return su;
-    const da = this.sinistra(F, l), [ix, iy] = F.inquadra, sopra = this.foglio(F, l) ? SOPRA_AL_NOME : 0;
-    return Math.max(su, ...(this.pannello.nomiAdesso || []).filter(([x, y, largo, alto]) => x - ix + largo > da && y - iy < su + a + sopra && y - iy + alto > su).map(([, y,, alto]) => y - iy + alto + 3));
+    const da = this.sinistra(F, l), [ix, iy] = F.inquadra, prima = su;
+    for (const [x, y, largo, alto] of [...(this.pannello.nomiAdesso || [])].sort((p, q) => p[1] - q[1])) if (x - ix + largo > da && y - iy < su + a + (su === prima && this.foglio(F, l) ? SOPRA_AL_NOME : 0) && y - iy + alto > su) su = y - iy + alto + 3;   // dal più in alto: scendendo può arrivare sul nome di un altro
+    return su;
   }
   disegna(numero) {
     if (this.pannello.guida?.riquadro && this.scena.formato.legenda.inBasso) return;   // in verticale lì c'è il foglio della Guida

@@ -323,6 +323,12 @@ test('le scritte dei colpi: in verticale non finiscono dietro alla Legenda, e du
   assert.deepEqual(messi.map(([y]) => y), [168, 201], 'sotto al foglio, che nella stanza finisce a 131, e una dopo l\'altra');
   messi.length = 0; P(null).numero(b, 'Uno', 0, true, -44);
   assert.deepEqual(messi, [[58, 3]], 'chiusa: dov\'era');
+  // In orizzontale, sopra a chi arriva alla testata: sotto alla sua vita, e di lato al danno totale
+  const lato = Object.assign(P(null), { nomiAdesso: [[212, 34, 76, 31]], totale: { dove: [280, 70, 91, 49] } }); Object.assign(lato.scena.formato, { cima: 0, tasti: 4, inquadra: [0, 0] });
+  let X; lato.scriviNumero = (x, y) => { X = [x, y]; };
+  lato.numero({ ...b, y: 190 }, 'Uno', 0, true); assert.deepEqual(X, [250, 34 + 31 + 3 + 16 + 21]);
+  lato.scena.time.now = 9000; lato.numero({ ...b, y: 190 }, 'Lungo', 0, true); assert.equal(X[0], 280 - 48);
+  lato.numero({ ...b, y: 260 }, 'Uno', 0, true); assert.deepEqual(X, [250, 112], 'chi è più basso non si muove');
 });
 test('in cima, anche in quattro, nessun nome copre la vita di un altro; negli altri scontri le targhe restano dove sono', () => {
   for (const lingua of LINGUE) for (const [l, a] of MISURE.filter(([l, a]) => l > a)) for (const tipi of [['stivaliVuoti', 'cappotto', 'stivaliVuoti', 'stivaliVuoti'], ['stivaliVuoti', 'cappotto', 'valigia', 'stivaliVuoti'], ['stivaliVuoti', 'cappotto', 'cappotto', 'stivaliVuoti'], ['cappotto', 'valigia', 'cappotto']]) {
