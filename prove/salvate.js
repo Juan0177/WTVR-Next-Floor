@@ -86,8 +86,9 @@ test('salvataggio: vanno e tornano uguali, con la run in corso; quello di prima 
 });
 test('una salvata rovinata si butta, senza perdere le altre né il salvataggio', () => {
   const p = tutto(); R.salvaSquadra(p, 'storia'); const buona = p.salvate.storia[0], v = JSON.parse(R.scriviSalvataggio(p)), leggi = s => { v.progressi.salvate = s; const l = R.leggiSalvataggio(JSON.stringify(v)); assert.ok(l, JSON.stringify(s)); return l.progressi.salvate; };
-  const rotte = [null, 3, 'x', [], {}, { ...buona, gruppi: null }, { ...buona, gruppi: [] }, { ...buona, gruppi: [null] }, { ...buona, gruppi: [['lui']] }, { ...buona, gruppi: [['lui', 'lei', 'nessuno']] }, { ...buona, gruppi: [['lui', 'lei', 'lei']] }, { ...buona, gruppi: [['lui', 'lei', SEI[0]]] }, { ...buona, gruppi: [['lui', 'lei', 'constructor']] }, { ...buona, gruppi: [Object.keys(D.personaggi)] }];
+  const rotte = [null, 3, 'x', [], {}, { ...buona, gruppi: null }, { ...buona, gruppi: [] }, { ...buona, gruppi: [null] }, { ...buona, gruppi: [['chierica']] }, { ...buona, gruppi: [['lui', 'lei', 'nessuno']] }, { ...buona, gruppi: [['lui', 'lei', 'lei']] }, { ...buona, gruppi: [['lui', 'lei', SEI[0]]] }, { ...buona, gruppi: [['lui', 'lei', 'constructor']] }, { ...buona, gruppi: [Object.keys(D.personaggi)] }];
   assert.deepEqual(leggi({ storia: [...rotte, buona] }), { storia: [buona], gilda: [], stampede: [] });
+  assert.equal(leggi({ storia: [{ ...buona, gruppi: [['lui']] }] }).storia.length, 1, 'uno dei due da solo si può salvare: l\'altro era rapito');
   for (const s of [undefined, null, 4, [], { storia: 'x', gilda: {}, stampede: null }]) assert.deepEqual(leggi(s), { storia: [], gilda: [], stampede: [] });
   assert.equal(leggi({ storia: Array(20).fill(buona) }).storia.length, massimo); assert.deepEqual(leggi({ storia: Array(20).fill(buona) }).storia.map(s => s.numero), Array.from({ length: massimo }, (_, i) => i + 1));
   const [s] = leggi({ storia: [{ ...buona, nome: 'x'.repeat(50), numero: -2, ulti: 'boh', proprie: { chierica: 'boh', altro: 1 } }] }).storia;

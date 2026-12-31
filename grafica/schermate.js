@@ -1054,7 +1054,7 @@ class Schermate extends Phaser.Scene {
     if (this.regioneScelta === 'ondate') return p.scendi(this.seconda('ondate'));
     if (this.regioneScelta === 'scuola') return p.addestra(this.lezione());
     if (this.cacciati()) return p.borgo.caccia();
-    if (this.manca() || !R.regioneAperta(p.progressi, this.regioneScelta)) return;   // manca qualcuno, o la zona è in lavorazione o chiusa finché l'altro non torna
+    if (this.manca() || !D.regioni[this.regioneScelta] || !R.regioneAperta(p.progressi, this.regioneScelta)) return;   // manca qualcuno, o la zona è in lavorazione o chiusa finché l'altro non torna
     if (this.seconda(this.regioneScelta)) return p.entra(false, this.regioneScelta, true);
     if (this.riparte()) p.entra(true); else p.progressi.ripartenza ? this.vai('daUno') : p.entra(false, this.regioneScelta);
   }
