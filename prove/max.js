@@ -8,7 +8,7 @@ function progressi(quante, { livello = 1, oro = 0, medaglie = 0, pergamene = 0, 
   const p = R.nuoviProgressi();
   p.reclute = TUTTI.filter(id => DATI.personaggi[id]?.arrivo || DATI.personaggi[id]?.comprabile);
   REGIONI.slice(0, quante).forEach(r => { p.completate[r] = 1; });
-  if (quante === REGIONI.length) { Object.assign(p, { quest: 3, oro: 1e9 }); R.costruisciGilda(p); for (const id of Object.keys(DATI.gilda.personaggi)) assert.ok(R.arruola(p, id)); }
+  if (quante === REGIONI.length) { Object.assign(p, { quest: 3, oro: 1e9, ingaggi: [...R.capitoli] }); R.costruisciGilda(p); for (const id of Object.keys(DATI.gilda.personaggi)) assert.ok(R.arruola(p, id)); }
   for (const id of Object.keys(p.gear)) p.gear[id] = Math.max(D.gear[id].unico && p.completate[D.gear[id].unico] ? 1 : 0, Math.min(R.livelloMassimo(p, id), gear(R.livelloMassimo(p, id))));
   for (const id of Object.keys(p.livelli)) p.livelli[id] = livello;
   return Object.assign(p, { oro, materiali: { medaglie, pergamene } });

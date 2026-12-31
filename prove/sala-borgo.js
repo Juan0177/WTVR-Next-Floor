@@ -5,7 +5,7 @@ const grafica = path.join(__dirname, '../grafica'), leggi = f => fs.readFileSync
 
 const sprite = foglio => { const o = { foglio, visible: true, active: true, setVisible(v) { o.visible = v; return io; }, setDepth(v) { o.depth = v; return io; } }, io = new Proxy(o, { get: (q, k) => (k in q ? q[k] : () => io), set: (q, k, v) => { q[k] = v; return true; } }); return io; };
 const finto = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : finto), set: () => true, apply: () => finto, construct: () => finto });
-const { Borgo, MAPPE, mappaDi, caselleChiuse } = new Function('ASPETTO', 'DATI', 'D', 'R', 'TESTI', 'Phaser', 'Effetti', 'Controller', 'Luci', 'Vita', ['mappe.js', 'borgo.js', 'quest.js'].map(leggi).join('\n') + '; return { Borgo, MAPPE, mappaDi, caselleChiuse };')(
+const { Borgo, MAPPE, mappaDi, caselleChiuse } = new Function('ASPETTO', 'DATI', 'D', 'R', 'TESTI', 'Phaser', 'Effetti', 'Controller', 'Luci', 'Vita', ['mappe.js', 'borgo.js', 'quest.js', 'carro.js'].map(leggi).join('\n') + '; return { Borgo, MAPPE, mappaDi, caselleChiuse };')(
   ASPETTO, DATI, D, R, TESTI, { Scene: class {} }, { fai() {}, passo() {} }, { verso: null }, finto, finto);
 
 const ZONE = Object.keys(DATI.regioni), finite = quante => { const p = R.nuoviProgressi(); for (const id of ZONE.slice(0, quante)) { p.completate[id] = 1; p.vinti[DATI.regioni[id].boss] = 1; } p.vinti.guardiano = p.vinti.re = quante ? 1 : 0; return p; };

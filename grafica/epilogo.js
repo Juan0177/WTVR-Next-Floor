@@ -208,7 +208,7 @@ class Epilogo extends Foglio {
   // Lo stesso titolo della pagina che viene dopo
   titoloSconfitta(p) {
     const { stato } = p, { schermate: s } = p;
-    return stato.saggio ? s.sede('persa') : stato.sfida ? p.t('grafica.quest.persaTitolo') : stato.stampede ? s.st('sconfitta') : (stato.tomba ? s.fineOmbra(p) : stato.vena ? s.fineVena(p) : stato.ondata ? s.fineOndate(p) : s.fineTorre(p)).titolo;
+    return stato.saggio ? s.sede('persa') : stato.sfida ? p.t('grafica.quest.persaTitolo') : stato.stampede ? s.st('sconfitta') : (stato.ingaggio ? s.fineIngaggio(p) : stato.tomba ? s.fineOmbra(p) : stato.vena ? s.fineVena(p) : stato.ondata ? s.fineOndate(p) : s.fineTorre(p)).titolo;
   }
   // Chi resta in piedi: il più grosso di quelli rimasti
   inPiedi(p) {

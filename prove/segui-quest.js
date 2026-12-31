@@ -7,7 +7,7 @@ const leggi = f => fs.readFileSync(path.join(__dirname, '../grafica', f), 'utf8'
 const sprite = foglio => { const o = { foglio, visible: true, active: true, setVisible(v) { o.visible = v; return io; } }, io = new Proxy(o, { get: (q, k) => (k in q ? q[k] : () => io), set: (q, k, v) => { q[k] = v; return true; } }); return io; };
 const finto = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : finto), set: () => true, apply: () => finto, construct: () => finto });
 const nomi = ['ASPETTO', 'DATI', 'D', 'R', 'TESTI', 'Quest', 'Valute', 'PASSO_VALUTE', 'Phaser', 'Effetti', 'Controller', 'Luci', 'Vita', 'document', 'schermoIntero'];
-const { Borgo, MAPPE, siToccano } = new Function(...nomi, ['mappe.js', 'borgo.js', 'quest.js', 'becchino.js', 'segui-quest.js'].map(leggi).join('\n') + '; return { Borgo, MAPPE, siToccano };')(ASPETTO, DATI, D, R, TESTI, Quest, Valute, PASSO_VALUTE, { Scene: class {} }, { fai() {}, passo() {} }, { verso: null }, finto, finto, { fullscreenEnabled: true }, () => {});
+const { Borgo, MAPPE, siToccano } = new Function(...nomi, ['mappe.js', 'borgo.js', 'quest.js', 'becchino.js', 'carro.js', 'segui-quest.js'].map(leggi).join('\n') + '; return { Borgo, MAPPE, siToccano };')(ASPETTO, DATI, D, R, TESTI, Quest, Valute, PASSO_VALUTE, { Scene: class {} }, { fai() {}, passo() {} }, { verso: null }, finto, finto, { fullscreenEnabled: true }, () => {});
 
 const INDIZI = Object.keys(ASPETTO.borgo.indizi), GILDA = Object.keys(DATI.gilda.personaggi), DOPO = ['pista', 'sepolti', 'ombra', 'battuto', 'riposo', 'pietra', ...INDIZI];
 const TUTTE_SCENE = [...Object.keys(ASPETTO.borgo.scene), ...ASPETTO.borgo.segnate].filter(s => !DOPO.includes(s));
