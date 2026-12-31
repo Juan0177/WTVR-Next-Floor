@@ -16,6 +16,32 @@ function creaEditor({ DATI, R }) {
 
   // --- Cambiare qualcosa a mano ----------------------------------------
   const conAntenati = id => { const prima = R.nodoPrecedente(id); return [...(prima ? conAntenati(prima) : []), id]; };
+  // Quante volte è finita una zona. Una finita ha anche i piani scalati e i suoi capi battuti; una mai finita no.
+  // Le zone si finiscono in fila: finendone una valgono anche quelle prima, togliendola se ne vanno quelle dopo. Con un buco in mezzo il gioco non disegna lo skill tree
+  function finisci(p, id, n) {
+    const era = p.completate[id] > 0, i = zone.indexOf(id), { rapimento: { zona: ritrovo }, stampede: { dopo, chiude } } = D;
+    p.completate[id] = n;
+    if (era !== n > 0) {
+      p.scalati[id] = n ? R.pianiDi(id).length : 0;
+      for (const c of Object.keys(p.vinti)) if (R.postoCapo(c).regione === id) { p.vinti[c] = n ? Math.max(1, p.vinti[c]) : 0; if (!n && c in p.ombre) p.ombre[c] = 0; }
+      // La Stampede e il rapimento stanno tra due zone
+      if (n && id === chiude) p.stampede.vinte = Math.max(1, p.stampede.vinte);
+      if (!n && id === dopo) Object.assign(p, { rapito: null, stampede: { ...p.stampede, vinte: 0, blocca: false, persa: false } });
+      if (!n && D.regioni[id].finale) Object.assign(p, { finali: [], finale: null, finaleAperto: false });
+      if (id === ritrovo) Object.assign(p, n ? { liberato: p.liberato ?? p.rapito ?? protagonisti.find(x => x !== p.guida), rapito: null } : { rapito: p.liberato, liberato: null });
+    }
+    for (const x of n ? zone.slice(0, i).filter(x => !p.completate[x]) : zone.slice(i + 1).filter(x => p.completate[x]).reverse()) finisci(p, x, n ? 1 : 0);
+  }
+  // Il livello di un pezzo. A 0 non c'è, e se ne vanno refine e substat; scendendo se ne vanno gli upgrade che a quel livello non c'erano
+  function pezzo(p, id, n) {
+    p.gear[id] = n;
+    if (!n) { for (const k of ['refine', 'spesa', 'substat']) delete p[k][id]; return; }
+    const righe = copia(R.substatDi(p, id));
+    if (R.upgradePresi(righe) > R.upgradeA(n)) p.substat[id] = { righe: accorcia(righe, R.upgradeA(n)), mancati: p.substat[id]?.mancati || 0 };
+  }
+  const accorcia = (righe, quanti) => { while (R.upgradePresi(righe) > quanti) righe.reduce((a, b) => (b.length > a.length ? b : a)).pop(); return righe; };
+  // Le substat che il pezzo aveva prima di ogni tiro, con gli upgrade di queste righe
+  const substatDiPartenza = (id, righe) => { const base = R.substatDi({ gear: { [id]: 1 }, substat: {} }, id); return righe.map(([, , ...su], i) => [...base[i], ...su]); };
   // Ciò che dipende da quello che non c'è più se ne va con lui, invece di rendere illeggibile il salvataggio
   function sistema(p) {
     for (let n = -1; n !== p.nodi.length;) { n = p.nodi.length; p.nodi = p.nodi.filter(id => !R.nodoPrecedente(id) || p.nodi.includes(R.nodoPrecedente(id))); }
@@ -23,7 +49,7 @@ function creaEditor({ DATI, R }) {
     if (p.gilda) p.gilda = p.gilda.filter(id => R.nellaGilda(p, id));
     if (!p.gilda || !p.completate[D.ingaggi.dopo]) p.ingaggi = [];
     p.sovratempra = p.sovratempra.filter(id => !R.dellaGilda(id) || p.gilda?.includes(id));
-    for (const [id, { righe }] of Object.entries(p.substat)) while (p.gear[id] > 0 && R.upgradePresi(righe) > R.upgradeA(p.gear[id])) righe.reduce((a, b) => (b.length > a.length ? b : a)).pop();
+    for (const [id, { righe }] of Object.entries(p.substat)) if (p.gear[id] > 0) accorcia(righe, R.upgradeA(p.gear[id]));
     for (const id of eroi) for (const k of D.personaggi[id].skill || []) if (p.livelliSkill[k]) p.livelliSkill[k] = Math.min(p.livelliSkill[k], R.massimoSkill(p.livelli[id] || 1));
     if (!R.ultiAperte(p).includes(p.ulti)) p.ulti = R.ultiAperte(p)[0];
     for (const ruolo of RUOLI) if (p[ruolo] && !p.reclute.includes(p[ruolo])) p[ruolo] = null;
@@ -39,6 +65,7 @@ function creaEditor({ DATI, R }) {
     const { progressi: p, altro, run } = copia(stato);
     if (fai(p, altro) === false) return null;
     try { sistema(p); } catch { return null; }
+    if (Array.isArray(altro?.scene)) altro.scene = altro.scene.filter(id => !(id in VISTE || zone.includes(id)) || vista(p, id) || !vista(stato.progressi, id));   // le scene di ciò che non c'è più si rivedono
     const tocca = run && DELLA_RUN.some(k => !uguali(p[k], stato.progressi[k])), prova = (p, run) => apri(scrivi({ progressi: p, altro, run }));
     let nuovo = prova(p, tocca ? null : run);
     const ripartenzaPersa = !nuovo && !!p.ripartenza;
@@ -134,9 +161,7 @@ function creaEditor({ DATI, R }) {
         if (!massimo && v.spesa[pezzo] && p.gear[pezzo]) p.spesa[pezzo] = v.spesa[pezzo]; else if (speso) p.spesa[pezzo] = speso; else delete p.spesa[pezzo];
         const sue = v.substat[pezzo];
         if (sue && p.gear[pezzo] && (!massimo || R.upgradePresi(sue.righe) >= R.upgradeA(p.gear[pezzo]))) {      // le stat trovate restano, gli upgrade solo quelli che il livello permette
-          const base = R.substatDi({ gear: { [pezzo]: 1 }, substat: {} }, pezzo), righe = R.substatAperte(p) ? copia(sue.righe) : sue.righe.map(([, , ...su], i) => [...base[i], ...su]);
-          while (R.upgradePresi(righe) > R.upgradeA(p.gear[pezzo])) righe.reduce((a, b) => (b.length > a.length ? b : a)).pop();
-          p.substat[pezzo] = { righe, mancati: sue.mancati };
+          p.substat[pezzo] = { righe: accorcia(R.substatAperte(p) ? copia(sue.righe) : substatDiPartenza(pezzo, sue.righe), R.upgradeA(p.gear[pezzo])), mancati: sue.mancati };
         }
       }
       for (const pezzo of Object.values(v.equip[id] || {})) if (D.gear[pezzo] && R.possiede(p, pezzo)) R.equipaggia(p, pezzo);
@@ -200,6 +225,6 @@ function creaEditor({ DATI, R }) {
 
   // Fin dove si può scrivere a mano: quello che il gioco sa leggere, anche se a quel punto non si potrebbe ancora avere
   const limiti = { livello: DATI.generali.livelli.costi.length + 1, skill: R.massimoSkill, tempra: D.forgia.livelli.length, refine: D.crescitaGear.refine.prezzi.length, gear: id => D.gear[id].livelli.length, prove: D.strega.prova.livelli.length, gradi: D.substat.gradi.length };
-  return { zone, eroi, reclute, protagonisti, ruoli: RUOLI, limiti, apri, scrivi, partenza, cambia, chiudiRun, conAntenati, finite, puntoDi, riporta, differenze };
+  return { zone, eroi, reclute, protagonisti, ruoli: RUOLI, limiti, apri, scrivi, partenza, cambia, chiudiRun, conAntenati, finisci, pezzo, substatDiPartenza, finite, puntoDi, riporta, differenze };
 }
 if (typeof module !== 'undefined') module.exports = creaEditor;

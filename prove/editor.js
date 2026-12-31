@@ -295,3 +295,70 @@ test('riporta: gli otto degli ingaggi e i loro capitoli vanno via prima del Giar
   assert.deepEqual(prima.ingaggi, []);
   for (const id of R.capitoli.flatMap(c => DATI.ingaggi.capitoli[c].chi || [])) assert.ok(!R.disponibile(prima, id), id);
 });
+
+// --- Le quest --------------------------------------------------------------
+const { Quest } = require('./schermata'), Q = require('../editor/quest.js')({ DATI, R, E, Quest, ASPETTO: A });
+const passo = (stato, id, chiave) => Q.passi(stato, id)?.find(x => x.chiave === chiave);
+// Salvataggi a ogni punto della storia, e quelli in cui una quest è a metà o non si può fare
+const QUEST = [...DOVE.map(zona => ['prima di ' + zona, E.riporta(FINITO, zona, { massimo: true })]), ['finito', FINITO], ['nuovo', E.partenza()],
+  ['Stampede persa', E.cambia(E.riporta(FINITO, D.stampede.chiude, { massimo: true }), p => { Object.assign(p.stampede, { vinte: 0, persa: true }); p.rapito = null; }).stato],
+  ['ingaggi da fare', E.cambia(FINITO, Q.fai('ingaggi', null, false)).stato],
+  ['cimitero', E.cambia(FINITO, (p, altro) => { altro.scene = ['quiete', 'pista']; }).stato], ['senza scene', E.cambia(FINITO, (p, altro) => { altro.scene = ['pista']; altro.lezioni = []; }).stato]];
+
+test('quest: ogni passo si può segnare e togliere, e il gioco lo vede', () => {
+  const viste = new Set();
+  for (const [nome, stato] of QUEST) for (const { id, passi } of Q.elenco(stato)) for (const { chiave, libero, fatto } of passi) {
+    if (!libero) continue;
+    const chi = `${nome}: ${id} ${chiave}`, prova = (da, si) => { const r = E.cambia(da, Q.fai(id, chiave, si)); assert.ok(r, chi + ' non si legge'); return r.stato; };
+    viste.add(id.split('.')[0] + ' ' + chiave.replace(/\d/, ''));
+    const dopo = prova(stato, !fatto), adesso = passo(dopo, id, chiave);
+    if (adesso) assert.equal(adesso.fatto, !fatto, chi); else assert.ok(!Q.passi(dopo, id) || chiave === 'giardino', chi + ' sparito');
+    if (adesso?.libero) assert.equal(passo(prova(dopo, fatto), id, chiave)?.fatto, fatto, chi + ' e ritorno');
+  }
+  const attese = Object.entries(Q.MOSSE).flatMap(([id, m]) => Object.keys(m).map(k => id + ' ' + k));
+  assert.deepEqual(attese.filter(x => !viste.has(x)), [], 'mosse mai provate');
+});
+test('quest: tutta finita o tutta da capo', () => {
+  for (const [nome, stato] of QUEST) for (const { id, passi } of Q.elenco(stato)) for (const si of [true, false]) {
+    const r = E.cambia(stato, Q.fai(id, null, si));
+    assert.ok(r, `${nome}: ${id}`);
+    for (const x of Q.passi(r.stato, id) || []) if (x.libero && passi.some(y => y.chiave === x.chiave && y.libero)) assert.equal(x.fatto, si, `${nome}: ${id} ${x.chiave}`);
+  }
+});
+test('quest: segnare un passo non tocca quelli delle altre zone, né livelli e soldi', () => {
+  const prima = E.riporta(FINITO, 'teatro'), dopo = E.cambia(prima, Q.fai('zona.teatro', 'guardiano', true)).stato;
+  assert.deepEqual(Object.keys(dopo.progressi).filter(k => testo(dopo.progressi[k]) !== testo(prima.progressi[k])), ['vinti', 'scalati']);
+  assert.equal(E.puntoDi(dopo), 'teatro');
+  assert.equal(passo(dopo, 'zona.teatro', 'boss').fatto, false);
+});
+test('quest: ogni quest del gioco ha le sue mosse, e i passi senza mossa sono solo quelli che seguono le zone', () => {
+  assert.deepEqual(Object.keys(Q.MOSSE).sort(), ['zona', ...Object.keys(Quest.VOCI)].sort());
+  const soli = new Set(QUEST.flatMap(([, stato]) => Q.elenco(stato).flatMap(q => q.passi.filter(x => !Q.MOSSE[q.id.split('.')[0]][x.chiave.replace(/\d/, '')]).map(x => q.id + ' ' + x.chiave))));
+  assert.deepEqual([...soli].sort(), ['albero altri', 'cimitero altre', 'gilda altri', 'gilda attesi', 'lezioni altre', 'negozio altri', 'negozio emporio']);
+});
+test('quest: quella seguita si sceglie, si spegne o si lascia al gioco', () => {
+  for (const id of ['negozio', false, null]) assert.equal(Q.scelta(E.cambia(FINITO, Q.segui(id)).stato.altro), id);
+});
+test('quest e zone: le zone si finiscono in fila, e con loro Stampede e rapimento', () => {
+  for (const stato of [FINITO, E.partenza()]) for (const [i, id] of ZONE.entries()) for (const n of [0, 2]) {
+    const { progressi: p } = E.cambia(stato, q => E.finisci(q, id, n)).stato, quante = E.finite(p).length;
+    assert.deepEqual(E.finite(p), ZONE.slice(0, quante), id);
+    assert.equal(quante, n ? Math.max(i + 1, E.finite(stato.progressi).length) : Math.min(i, E.finite(stato.progressi).length), `${id} ${n}`);
+    assert.equal(!!p.liberato, p.completate[D.rapimento.zona] > 0, id);
+    if (E.puntoDi({ progressi: p })) assert.deepEqual([p.finali, p.finale], [[], null], id);
+    assert.equal(p.stampede.vinte > 0, p.completate[D.stampede.dopo] > 0 && (p.completate[D.stampede.chiude] > 0 || stato.progressi.stampede.vinte > 0), id);
+    // Un nodo che si vede ha sempre davanti quelli prima: altrimenti la pagina dello skill tree si rompe
+    for (const ramo of R.rami(p)) { const visti = R.nodiVisibili(p, ramo); for (const x of visti) assert.ok(!R.nodoPrecedente(x) || visti.includes(R.nodoPrecedente(x)), `${id} ${n}: ${x}`); }
+  }
+});
+test('quest: rifacendo la gilda o gli ingaggi se ne vanno le persone, e le scene si rivedono', () => {
+  const pieno = E.riporta(FINITO, null, { massimo: true }), capitoli = R.capitoli.filter(c => DATI.ingaggi.capitoli[c].chi);
+  pieno.altro.scene = SCENE;
+  for (const id of ['gilda', 'ingaggi']) {
+    const { progressi: p, altro } = E.cambia(pieno, Q.fai(id, null, false)).stato;
+    assert.deepEqual(p.ingaggi, [], id);
+    for (const c of capitoli) for (const chi of DATI.ingaggi.capitoli[c].chi) assert.ok(!p.reclute.includes(chi) && !p.gilda?.includes(chi), `${id} ${chi}`);
+    for (const c of capitoli) assert.ok(!altro.scene.includes('trovati' + c[0].toUpperCase() + c.slice(1)), `${id} ${c}`);
+    assert.ok(!altro.scene.includes('fineRapporto') && altro.scene.includes('inizio'), id);
+  }
+});

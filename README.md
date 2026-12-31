@@ -148,6 +148,7 @@ https://juan0177.github.io/WTVR-Next-Floor/editor/ apre un file di salvataggio, 
 
 - `editor/logica.js` non ha regole sue. Per tornare indietro riparte da una partita nuova e ricompra con le `REGOLE` solo ciò che il salvataggio aveva e che a quel punto si poteva già avere; ogni risultato passa da `leggiSalvataggio`. Zone, personaggi e gear nuovi quindi non chiedono niente. Un campo nuovo nei progressi va invece copiato in `riporta`, e una scena nuova del villaggio va in `VISTE`: finché non c'è, tornando indietro la si rivede.
 - I soldi, i refine e Conto in rosso non hanno una zona da cui si possono avere: tornando indietro resta al massimo ciò che dà una run dell'ultima zona finita.
+- La sezione Quest usa `grafica/elenco-quest.js`: quest, passi e testi sono quelli del gioco. Nel salvataggio una quest non c'è, quindi `editor/quest.js` cambia ciò da cui il gioco la ricava. Una quest nuova, o un passo nuovo, vuole la sua mossa in `MOSSE`: `prove/editor.js` dice quale manca. Le zone si finiscono sempre in fila.
 - `editor/pagina.js` disegna, `editor/testi.js` ha i testi in inglese e italiano. Le prove sono in `prove/editor.js`.
 
 ## Prove e bilanciamento
