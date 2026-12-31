@@ -246,6 +246,13 @@ test('in tre o più gli effetti di un colpo sono icone accanto al danno, e il fo
   assert.equal(P.righeIntento(i, n, false).length, 5);
 });
 
+test('dove non c\'è posto un\'intenzione sta su una riga sola: il nome al posto del volto, e del turno ritardato la freccia', () => {
+  const { p, P, stato } = scontro(), n = stato.nemici[0], strette = i => { p.previsioni = { [n.id]: i }; return P.riquadriIntento(n, true, 2)[0]; };
+  p.intenti = id => [{ i: p.previsioni[id] }];
+  const q = strette({ tipo: 'colpo', azione: 'mannaia', bersaglio: 'lui', danno: 975, ritarda: 2, colpi: [{ id: 'lui', danno: 975, posti: 7 }] });
+  assert.deepEqual(q.righe.map(r => r[0]), ['−975 ' + p.nome('lui')]); assert.deepEqual(q.righe[0][2], { verso: 1, posti: 7 }); assert.ok(!q.righe[0][3]); assert.equal(q.h, 18);
+  assert.equal(P.riquadriIntento(n, true, 1)[0].righe.length, 2, 'prima si prova con il volto e la riga del ritardo');
+});
 test('i pulsanti in alto hanno lo stesso spazio ai lati della scritta e tra uno e l\'altro, in ogni lingua e misura', () => {
   for (const lingua of LINGUE) for (const [l, a] of MISURE) {
     const { P, p, F } = scontro({ lingua, l, a }), riquadri = [];
@@ -323,6 +330,10 @@ test('le scritte dei colpi: in verticale non finiscono dietro alla Legenda, e du
   assert.deepEqual(messi.map(([y]) => y), [168, 201], 'sotto al foglio, che nella stanza finisce a 131, e una dopo l\'altra');
   messi.length = 0; P(null).numero(b, 'Uno', 0, true, -44);
   assert.deepEqual(messi, [[58, 3]], 'chiusa: dov\'era');
+  // La stanza può cominciare prima o dopo lo schermo: contro il bordo una scritta resta intera, da tutti e due i lati
+  const bordo = P(null), dove = []; bordo.scena.formato.inquadra = [125, -20]; bordo.scriviNumero = x => dove.push(x);
+  for (const x of [130, 300, 512]) bordo.numero({ ...b, x, eroe: true }, 'Scudo', 0, false);
+  assert.deepEqual(dove, [125 + 33, 300, 125 + 390 - 33]);
   // In orizzontale, sopra a chi arriva alla testata: sotto alla sua vita, e di lato al danno totale
   const lato = Object.assign(P(null), { nomiAdesso: [[212, 34, 76, 31]], totale: { dove: null, sinistra: () => 280, posto: () => [280, 70, 91, 49] } }); Object.assign(lato.scena.formato, { cima: 0, tasti: 4, inquadra: [0, 0] });
   let X; lato.scriviNumero = (x, y) => { X = [x, y]; };

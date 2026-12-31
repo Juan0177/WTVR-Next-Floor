@@ -71,7 +71,7 @@ Object.assign(Pannello.prototype, {
       const su = (x, y, testo, colore) => { const o = this.scritta(x, y, testo, colore); t.pezzi.add(o); return o; };
       const alta = attore.a.piedi[1];
       t.z.setSize(attore.a.fianco * 2 + 40, alta + (attore.eroe ? 20 : 54 + BARRA_NEMICO));
-      if (attore.eroe) { const scritte = this.targaEroe(u, t, su, alta, attore.casa.x); if (p.pozzo) presi.push(...scritte.map(([x, y, l, a]) => [x, attore.casa.y + y, l, a])); }
+      if (attore.eroe) { const strisce = [], scritte = this.targaEroe(u, t, su, alta, attore.casa.x, strisce); presi.push(...[...(this.scena.formato.cima ? [] : strisce), ...(p.pozzo ? scritte : [])].map(([x, y, l, a]) => [x, attore.casa.y + y, l, a])); }
       else posti.push({ n, u, t, su, attore, alta });
     }
     // Prima vita e stati di tutti, poi le intenzioni: ognuna cerca un posto libero sopra al suo nemico, i boss per primi perché le loro sono le più grandi, cominciando da quello contro il bordo
@@ -139,13 +139,14 @@ Object.assign(Pannello.prototype, {
     });
     return Math.min(...alti) - this.scena.formato.inquadra[1];
   },
-  targaEroe(u, { g, pezzi }, su, alta, X) {   // X: dove sta, perché la targa non esca dallo schermo
+  targaEroe(u, { g, pezzi }, su, alta, X, posti = []) {   // X: dove sta, perché la targa non esca dallo schermo. posti: ci mette dove finiscono le strisce, perché in orizzontale le intenzioni le lascino libere
     const p = this.partita, C = ASPETTO.colori, aiuto = p.aiuti().get(u.id), mosso = p.spostamenti().get(u.id), [da, fino] = this.bordi();
     if (aiuto?.mirabile || this.puntato === u.id) this.angoli(g, alta, 17, p.indicato?.() === u.id);
     const strisce = this.strisceEroe(u, this.scena.formato.cima && (aiuto || p.inPericolo.has(u.id)), !this.scena.formato.cima ? Infinity : aiuto || mosso ? STRISCE_IN_PIEDI - 1 : STRISCE_IN_PIEDI);   // in verticale lo spazio sopra alla testa è poco: basta sapere che può cadere, o che cosa cambia la mossa scelta
     strisce.forEach((r, k) => {               // la prima in alto, l'ultima attaccata alla testa
       const l = r.reduce((t, i) => t + i.l, 4), y = -alta - 4 - (strisce.length - k) * STRISCIA;
       let x = Math.max(da, Math.min(fino - l, X - Math.ceil(l / 2))) - X;
+      posti.push([X + x, y, l, STRISCIA]);
       this.scheda(x, y, l, STRISCIA, C.fondo, C.bordo, g);
       for (const { icona, numero, l: li, altri } of r) if (altri) su(x + 4, y + 4, numero, C.oro); else { pezzi.add(this.scena.add.image(x + 2, y + 2, ASPETTO.icone.foglio, ASPETTO.icone.nomi.indexOf(icona)).setOrigin(0)); su(x + 16, y + 4, numero, C.testo); x += li; }
     });

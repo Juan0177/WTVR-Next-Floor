@@ -176,7 +176,7 @@ class Pannello extends Mattoni {
 
   // Numeri che saltano fuori a ogni colpo
   numero(a, testo, colore, grande, giu = 0) {
-    const scala = grande ? 3 : 2, bordo = Math.ceil(this.larga(testo) * scala / 2) + 3, x = Math.round(Math.max(bordo, Math.min(this.scena.formato.largo - bordo, a.x))), y = Math.round(a.y - a.a.piedi[1] - (a.eroe ? 14 : 48)) + giu;
+    const scala = grande ? 3 : 2, bordo = Math.ceil(this.larga(testo) * scala / 2) + 3, sx = this.scena.formato.inquadra[0] + bordo, x = Math.round(Math.max(sx, Math.min(sx + this.scena.formato.largo - bordo * 2, a.x))), y = Math.round(a.y - a.a.piedi[1] - (a.eroe ? 14 : 48)) + giu;
     const libera = a.eroe ? -Infinity : this.liberaDa(a, x, y, bordo, scala), ora = this.scena.time.now;
     if (y >= libera) return this.scriviNumero(x, y, testo, colore, scala);
     // In orizzontale sta a sinistra del danno totale, che compare nello stesso momento; se così si allontana troppo da chi è stato colpito resta su di lui, sotto a quella targa
@@ -188,7 +188,7 @@ class Pannello extends Mattoni {
       if (x - da > 44) { da = Infinity; sotto = Math.max(sotto, su + 49 + 3 + 16 + 7 * scala); }
     }
     this.abbassata = { y: sotto + 11 * scala, fino: ora + 560 };
-    this.scriviNumero(Math.max(bordo, Math.min(x, da)), sotto, testo, colore, scala);
+    this.scriviNumero(Math.max(sx, Math.min(x, da)), sotto, testo, colore, scala);
   }
   // Sopra ai nemici alti non c'è posto: in verticale c'è il foglio della Legenda, in orizzontale la testata. Una scritta che ci finirebbe dietro parte più in basso: sotto al foglio, o sotto alla vita. 16: quanto sale
   liberaDa({ x: suo }, x, y, mezzo, scala) {
