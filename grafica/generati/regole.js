@@ -2749,8 +2749,8 @@ const TESTI = {
                     testoNodo: 'When an enemy hits {compagno}, she strikes it right away: {danno} damage. Up to {colpi} times, recharges on her turn.' },
       soffiaFuoco: { nome: 'Stoke', testo: 'Every combo of {lui} and {lei}: +{braci} ember on the enemy hit.' },
       sangueFreddo: { nome: 'Cold Blood', testo: 'A perfect parry gives {perfetta} Edge, a block gives {blocco}. Up to {massimo}, until the fight ends.' },
-      cordoglio: { nome: 'The Wrong Path', testo: 'When she curses, the party is blessed: next attack +{percento}%. Cursed enemies deal −{fiacca}%. Each heal of hers: −{pallore}% max health, +{pallore}% attack and defense.',
-                     testoNodo: 'When she curses, the party is blessed: next {colpi} attacks +{percento}%. Cursed enemies deal −{fiacca}%. Each heal of hers: −{pallore}% max health, +{pallore}% attack and defense.' },
+      cordoglio: { nome: 'The Wrong Path', testo: 'When she curses, the party is blessed: next attack +{percento}%. Cursed enemies deal −{fiacca}%. Each heal of hers, for the whole run: −{pallore}% max health, +{pallore}% attack and defense.',
+                     testoNodo: 'When she curses, the party is blessed: next {colpi} attacks +{percento}%. Cursed enemies deal −{fiacca}%. Each heal of hers, for the whole run: −{pallore}% max health, +{pallore}% attack and defense.' },
       pelleGalera: { nome: 'Prison Hide', testo: 'The more health he is missing, the less damage he takes: up to −{percento}%. Starts every fight in Shackles, for {turni} turns.' },
       sangueBuono: { nome: 'Good Blood', testo: 'Healing from Incision beyond maximum health becomes energy for whoever gets it, up to {energia} per move.' },
       alChilo: { nome: 'Sold by Weight', testo: 'Each fallen enemy, or finished health bar, gives him +{percento}% damage until the end of the fight. Up to {massimo} times.' },
@@ -3853,8 +3853,8 @@ const TESTI = {
                     testoNodo: 'Quando un nemico colpisce {compagno}, lei lo colpisce subito: {danno} danni. Fino a {colpi} volte, si ricarica al suo turno.' },
       soffiaFuoco: { nome: 'Soffietto', testo: 'Ogni combo di {lui} e {lei}: +{braci} brace al nemico colpito.' },
       sangueFreddo: { nome: 'Sangue freddo', testo: 'Una parata perfetta dà {perfetta} Filo, un blocco {blocco}. Al massimo {massimo}, fino a fine scontro.' },
-      cordoglio: { nome: 'La via errata', testo: 'Quando maledice, la squadra è benedetta: prossimo attacco +{percento}%. I nemici maledetti fanno −{fiacca}% danni. Ogni sua cura: −{pallore}% vita massima, +{pallore}% attacco e difesa.',
-                     testoNodo: 'Quando maledice, la squadra è benedetta: prossimi {colpi} attacchi +{percento}%. I nemici maledetti fanno −{fiacca}% danni. Ogni sua cura: −{pallore}% vita massima, +{pallore}% attacco e difesa.' },
+      cordoglio: { nome: 'La via errata', testo: 'Quando maledice, la squadra è benedetta: prossimo attacco +{percento}%. I nemici maledetti fanno −{fiacca}% danni. Ogni sua cura, per tutta la run: −{pallore}% vita massima, +{pallore}% attacco e difesa.',
+                     testoNodo: 'Quando maledice, la squadra è benedetta: prossimi {colpi} attacchi +{percento}%. I nemici maledetti fanno −{fiacca}% danni. Ogni sua cura, per tutta la run: −{pallore}% vita massima, +{pallore}% attacco e difesa.' },
       pelleGalera: { nome: 'Pelle di galera', testo: 'Più vita gli manca, meno danni subisce: fino a −{percento}%. Comincia ogni scontro con i Ceppi addosso, per {turni} turni.' },
       sangueBuono: { nome: 'Sangue buono', testo: 'La cura di Incisione oltre la vita massima diventa energia per chi la riceve, fino a {energia} a mossa.' },
       alChilo: { nome: 'Un tanto al chilo', testo: 'Ogni nemico caduto, o barra di vita finita, gli dà +{percento}% danni fino a fine scontro. Al massimo {massimo} volte.' },
@@ -4946,7 +4946,7 @@ function creaRegole(DATI) {
     cambia(ev, u, { ...segni, pvMax, pv: Math.min(u.pv, pvMax), vitaTolta: u.vitaTolta + tolta }, tipo, { tolta });
   }
   function tornaVivo(ev, u) {
-    if (u.nonMorto || u.pallore || u.vitaTolta || u.demoralizzato) cambia(ev, u, { ...senzaSegni, pvMax: u.pvMax + u.vitaTolta }, 'tornaVivo');
+    if (u.nonMorto || u.demoralizzato) cambia(ev, u, { nonMorto: 0, demoralizzato: 0 }, 'tornaVivo');
   }
   const conPallore = (u, su) => (su ? 1 + D.passive.cordoglio.pallore * (u.pallore || 0) : (1 - D.passive.cordoglio.pallore) ** (u.pallore || 0));
   function cura(ev, u, quanto) {
@@ -4980,9 +4980,9 @@ function creaRegole(DATI) {
     return { cura: curato, scudo: Math.max(0, Math.min(massimoScudo(s, da) - u.scudo, quanto - curato)) };
   }
   function curaConGrazia(s, ev, u, quanto, da) {
-    const { scudo, cura: curato } = esitoCura(s, u, quanto, da), { pallore } = (da && D.passive[D.personaggi[da.id].passiva]) || {};
+    const { scudo } = esitoCura(s, u, quanto, da), { pallore } = (da && D.passive[D.personaggi[da.id].passiva]) || {};
     cura(ev, u, quanto);
-    if (curato > 0 && pallore) perdeVitaMassima(ev, u, pallore, { pallore: u.pallore + 1 }, 'pallore');
+    if (pallore) perdeVitaMassima(ev, u, pallore, { pallore: u.pallore + 1 }, 'pallore');
     if (scudo) cambia(ev, u, { scudo: u.scudo + scudo }, 'scudo', { valore: scudo });
   }
   const piuFeriti = s => vivi(s.eroi).sort((a, b) => a.pv / a.pvMax - b.pv / b.pvMax).slice(0, unita(s, 'chierica') ? nodo(s, 'luceDoppia', 'alleati', 1) : 1);
@@ -5672,7 +5672,8 @@ function creaRegole(DATI) {
       Object.assign(e, { livello, esperienza });
       if (!sale) continue;
       const { vita, ...resto } = alLivello(e.basi, livello);
-      Object.assign(e, resto, { pvMax: vita, pv: e.pv > 0 ? e.pv + vita - e.pvMax : 0 });
+      const vitaTolta = Math.round(vita * e.vitaTolta / (e.pvMax + e.vitaTolta)), pvMax = vita - vitaTolta;
+      Object.assign(e, resto, { pvMax, vitaTolta, pv: e.pv > 0 ? Math.max(1, e.pv + pvMax - e.pvMax) : 0 });
       s.saliti.push({ id: e.id, livello });
     }
     if (s.saliti.length) ev.push({ tipo: 'livello', saliti: copia(s.saliti) });
