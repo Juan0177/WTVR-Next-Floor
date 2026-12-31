@@ -36,7 +36,7 @@ function caso(regione, nomeCaso, squadra, nome, n) {
   else for (const id of REGIONI.slice(0, REGIONI.indexOf(regione) + (nomeCaso === 'tutto' ? 1 : 0))) p.vinti[DATI.regioni[id].piani.find(x => x.raro).gruppi[0].nemici[0]] = 1;   // con tutto comprato il guardiano di qui è già caduto
   p.vinti.guardiano = 1;
   if (gilda) { p.quest = 3; gildaCresciuta(R, p, seiGilda(DATI)); p.nodi.push(...Object.keys(DATI.gilda.nodi)); compraSala(R, p); }
-  liberati(p);
+  liberati(p); if (nomeCaso === 'tutto') require('./maxati').seServe(R, p);   // SUBSTAT=alte: pg maxati
   const discese = Array.from({ length: n }, () => scende(R, p, nome, regione, gilda ? R.squadraGilda(p) : null));
   const arrivati = k => discese.filter(d => d.vinte.length >= k).length;
   const ondate = Array.from({ length: ULTIMA }, (_, i) => (i ? arrivati(i) : n) >= 20 && !(i % DATI.ondate.miniboss.ogni === DATI.ondate.miniboss.ogni - 1 && !p.vinti[R.minibossOndata(i + 1)]) ? arrivati(i + 1) / (i ? arrivati(i) : n) : NaN);

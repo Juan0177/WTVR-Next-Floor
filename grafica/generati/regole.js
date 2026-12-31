@@ -1810,27 +1810,28 @@ const DATI = {
       riflesso:    { vita: 1.5, danno: 0.39, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.7 }, gilda: { vita: 1.73, danno: 0.9, senza: { vita: 1.7, danno: 0.74 } } },
       custode:     { vita: 1.55, danno: 0.315, nodi: { vita: 0.8, danno: 1.6 }, tratti: { vita: 1.1, danno: 1.2 }, gilda: { vita: 2.68, danno: 1.27, senza: { vita: 1.72, danno: 0.74 } } },
     },
-    becchino: { vita: 24, danno: 0.74, nodi: { vita: 0.8, danno: 2.9 }, tratti: { vita: 0.4, danno: 0.4 }, inUno: { vita: 0.65, danno: 0.5 } },
+    becchino: { vita: 22, danno: 0.67, nodi: { vita: 0.8, danno: 2.9 }, tratti: { vita: 0.4, danno: 0.4 }, inUno: { vita: 0.65, danno: 0.5 } },
   },
+  oltre: { colpi: { velocita: 1, danniSkill: 0.6, danniUlti: 0.3, ricarica: 0.003 }, vita: { para: 1, difesaPiu: 1, velocita: 0.3, piuCure: 0.003, cureRicevute: 0.4, ricarica: 0.002 } },
   adatta: {
     zone: {
-      cripta: { vita: 53.7, danno: 71.6, boss: -0.25, gilda: { vita: 44.2, danno: 58.8, boss: -0.1 }, sale: -0.012, eroi: { chierica: -0.02, pietra: 0.03, gladiatrice: -0.02, fuochista: -0.08, assassino: -0.07 } },
-      fucina: { vita: 280, danno: 250, boss: 0.06, saleBoss: 0.024, gilda: { vita: 207, danno: 185, boss: -0.05 }, sale: -0.02, eroi: { chierica: -0.03, pietra: -0.02, gladiatrice: 0.04, assassino: -0.07 } },
-      arena: { vita: 1880, danno: 995, boss: -0.47, saleBoss: 0.138, gilda: { vita: 1030, danno: 543, boss: -1.4 }, sale: -0.009, eroi: { chierica: 0.07, pietra: 0.26, gladiatrice: 0.13, fuochista: 0.07 } },
-      castello: { vita: 10400, danno: 2760, boss: -0.07, gilda: { vita: 3400, danno: 899, boss: -0.13 }, sale: -0.003, eroi: { chierica: 0.13, pietra: 0.39, gladiatrice: 0.28, fuochista: 0.29, assassino: 0.14, carceriere: 0.35, macellaio: 0.2, cartomante: 0.22 } },
-      osservatorio: { vita: 12500, danno: 1670, boss: -0.08, gilda: { vita: 12000, danno: 1590, boss: -0.04 }, sale: -0.043, eroi: { chierica: 0.12, pietra: -0.08, gladiatrice: -0.13, fuochista: -0.16, assassino: -0.06 } },
-      teatro: { vita: 80900, danno: 5240, boss: 0.13, gilda: { vita: 63400, danno: 4090, boss: -0.36 }, sale: -0.045, eroi: { chierica: 0.06, pietra: -0.11, fuochista: 0.06, assassino: 0.05, carceriere: -0.07 } },
-      tribunale: { vita: 198000, danno: 6230, boss: 0.08, gilda: { vita: 157000, danno: 4950, guardiano: 0.08 }, sale: -0.013, eroi: { chierica: -0.08, pietra: 0.15, gladiatrice: 0.09, fuochista: -0.07, assassino: -0.1, carceriere: 0.08, cerusico: -0.06, macellaio: -0.03, cartomante: -0.05 } },
-      giardino: { vita: 1060000, danno: 18000, boss: -0.45, gilda: { vita: 2650000, danno: 16800, boss: -0.45 }, sale: -0.036, eroi: { chierica: 0.14, pietra: -0.03, gladiatrice: 0.03, fuochista: -0.12, assassino: -0.02, carceriere: -0.1, cartomante: 0.05 } },
-      pozzo: { vita: 866000, danno: 14500, boss: -0.05, gilda: { vita: 2140000, danno: 13500, boss: -0.05 }, sale: -0.021, eroi: { chierica: 0.1, pietra: -0.15, assassino: 0.02 } },
+      cripta: { vita: 47.1, danno: 62.9, guardiano: -0.2, boss: -0.26, gilda: { vita: 41.4, danno: 55.1, guardiano: -0.2, boss: -0.11 }, sale: -0.012, eroi: { chierica: -0.02, pietra: 0.03, gladiatrice: -0.02, fuochista: -0.08, assassino: -0.07 } },
+      fucina: { vita: 320, danno: 286, guardiano: -0.34, boss: -0.11, saleBoss: 0.024, gilda: { vita: 236, danno: 211, guardiano: -0.34, boss: -0.22 }, sale: -0.02, eroi: { chierica: -0.03, pietra: -0.02, gladiatrice: 0.04, assassino: -0.07 } },
+      arena: { vita: 2750, danno: 1460, guardiano: -0.12, boss: -0.68, saleBoss: 0.138, gilda: { vita: 1470, danno: 775, guardiano: -0.12, boss: -1.61 }, sale: -0.009, eroi: { chierica: 0.07, pietra: 0.26, gladiatrice: 0.13, fuochista: 0.07 } },
+      castello: { vita: 8180, danno: 2160, guardiano: -0.12, boss: -0.44, gilda: { vita: 2940, danno: 779, guardiano: -0.12, boss: -0.5 }, sale: -0.003, eroi: { chierica: 0.13, pietra: 0.39, gladiatrice: 0.28, fuochista: 0.29, assassino: 0.14, carceriere: 0.35, macellaio: 0.2, cartomante: 0.22 } },
+      osservatorio: { vita: 17100, danno: 2290, guardiano: -0.05, boss: -0.63, gilda: { vita: 16000, danno: 2120, guardiano: -0.05, boss: -0.59 }, sale: -0.043, eroi: { chierica: 0.12, pietra: -0.08, gladiatrice: -0.13, fuochista: -0.16, assassino: -0.06 } },
+      teatro: { vita: 90100, danno: 5860, guardiano: -0.07, boss: -0.31, gilda: { vita: 72800, danno: 4700, guardiano: -0.07, boss: -0.8 }, sale: -0.045, eroi: { chierica: 0.06, pietra: -0.11, fuochista: 0.06, assassino: 0.05, carceriere: -0.07 } },
+      tribunale: { vita: 209000, danno: 6590, guardiano: -0.22, boss: -0.85, gilda: { vita: 164000, danno: 5170, boss: -0.93, guardiano: -0.14 }, sale: -0.013, eroi: { chierica: -0.08, pietra: 0.15, gladiatrice: 0.09, fuochista: -0.07, assassino: -0.1, carceriere: 0.08, cerusico: -0.06, macellaio: -0.03, cartomante: -0.05 } },
+      giardino: { vita: 976000, danno: 16600, guardiano: -0.03, boss: -0.71, gilda: { vita: 2440000, danno: 15500, guardiano: -0.03, boss: -0.71 }, sale: -0.036, eroi: { chierica: 0.14, pietra: -0.03, gladiatrice: 0.03, fuochista: -0.12, assassino: -0.02, carceriere: -0.1, cartomante: 0.05 } },
+      pozzo: { vita: 953000, danno: 16000, guardiano: -0.24, boss: -0.42, gilda: { vita: 2350000, danno: 14900, guardiano: -0.24, boss: -0.42 }, sale: -0.021, eroi: { chierica: 0.1, pietra: -0.15, assassino: 0.02 } },
     },
     vetro: 0.35,
     pesi: {
-      storia: { tanti: 0.41, nodi: 0.98, livello: 0, eroi: { chierica: 0.16, pietra: 0.11, fuochista: 0.16, assassino: 0.03, carceriere: 0.12, cerusico: 0.24, macellaio: 0.05, cartomante: 0.12 },
+      storia: { tanti: 0.41, nodi: 0.98, livello: 0, eroi: { chierica: 0.16, prefica: 0.48, pietra: 0.11, fuochista: 0.16, assassino: 0.03, carceriere: 0.12, cerusico: 0.24, macellaio: 0.05, cartomante: 0.12 },
         tratti: { albaNera: 0.06, braceViva: 0.02, caldoBuono: 0.02, copreDuro: -0.08, eco: 0.03, filoTeso: 0.04, malocchio: 0.1, nessunoSolo: 0.14, occhioFalco: 0.05, parolaData: -0.07, pattoSangue: 0.02, primoPasso: 0.26, seteBattaglia: 0.05, spalleMuro: -0.08 } },
       gilda: { tanti: 0.62, nodi: 0.58, livello: -0.004, eroi: { juan: 0.49, vera: 0.18, nilo: 0.25, linda: 0.05 } },
     },
-    ritrovati: { storia: { arena: -0.12, castello: 0.2, osservatorio: 0.14, teatro: 0.06, giardino: 0.13 }, gilda: { osservatorio: 0.18, giardino: 0.13 } },
+    ritrovati: { storia: { cripta: -0.18, fucina: -0.12, arena: -0.23, teatro: 0.06, tribunale: -0.24, giardino: 0.04, pozzo: -0.27 }, gilda: { cripta: 0.3, fucina: 0.3, arena: -0.15, castello: 0.09, teatro: 0.15, giardino: 0.1 } },
   },
   stampede: {
     dopo: 'giardino', chiude: 'pozzo', quanti: 4, buff: 3, restano: 4, recupero: 0.1, ritorno: 0.1, premio: { prima: 0.5, poi: 0.2 }, senza: ['solleone', 'lanaGrossa', 'cambioGuardia', 'innesto', 'equinozio'],
@@ -6240,7 +6241,8 @@ function creaRegole(DATI) {
   const senzaDifetto = (p, eroe, molt) => { const id = p.equip[eroe]?.arma; return D.gear[id]?.dopoGilda ? 1 / Math.min(1, D.gear[id].livelli[p.gear[id] - 1]?.[molt] ?? 1) : 1; };
   const senzaVetro = (p, eroe, vetro) => { const id = p.equip[eroe]?.arma, l = D.gear[id]?.livelli[p.gear[id] - 1]; return l?.moltVita < 1 ? Math.max(1, l.moltAttacco || 1) ** -vetro : 1; };
   const quantoAgisce = (s, e) => (inUno(s).includes(e) ? G.turnoUnico.velocita / 2 : 1);
-  const quantoVale = (s, p, vetro = 0) => ({ colpi: s.eroi.reduce((t, e) => t + quantoAgisce(s, e) * e.attacco * senzaDifetto(p, e.id, 'moltAttacco') * senzaVetro(p, e.id, vetro) * piuMosse(s, e) * (1 + Math.min(1, probCritico(s, e)) * (moltCritico(s, e) - 1)), 0), vita: s.eroi.reduce((t, e) => t + e.pvMax * senzaDifetto(p, e.id, 'moltVita'), 0) / s.eroi.length });
+  const oltre = (e, pesi) => 1 + Object.entries(pesi).reduce((t, [k, peso]) => t + peso * (k === 'velocita' ? e.velocita / D.personaggi[e.id].velocita - 1 : e[k] || 0), 0);
+  const quantoVale = (s, p, vetro = 0) => ({ colpi: s.eroi.reduce((t, e) => t + oltre(e, D.oltre.colpi) * quantoAgisce(s, e) * e.attacco * senzaDifetto(p, e.id, 'moltAttacco') * senzaVetro(p, e.id, vetro) * piuMosse(s, e) * (1 + Math.min(1, probCritico(s, e)) * (moltCritico(s, e) - 1)), 0), vita: s.eroi.reduce((t, e) => t + oltre(e, D.oltre.vita) * e.pvMax * senzaDifetto(p, e.id, 'moltVita'), 0) / s.eroi.length });
   function misuraOmbra(s, tipo, p, { ombre: { [tipo]: ombra }, ...comuni } = D.cimitero) {
     const { colpi, vita } = quantoVale(s, p, comuni.vetro);
     const o = { ...comuni, ...ombra }, d = D.nemici[tipo], suoi = s.eroi.flatMap(e => trattiDi(e.id)), tanti = s.eroi.length > G.partyMassimo ? 1 + o.quinto : 1, svegli = suoi.length && suoi.filter(id => s.tratti.includes(id)).length / suoi.length;
