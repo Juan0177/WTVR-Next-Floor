@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Next Floor</title>
+<link rel="icon" href="data:,">
+<style>
+  /* I colori sono quelli di ASPETTO.colori. Solo colori pieni e bordi netti */
+  html { scroll-padding-top: 150px; } :root { --fondo: #0d0e16; --pannello: #1d2032; --campo: #171926; --bordo: #4b5273; --oro: #ffe08a; --testo: #f4f1e6; --tenue: #aab0cc; --errore: #ff8468; color-scheme: dark; }
+  * { box-sizing: border-box; border-radius: 0; }
+  html { background: var(--fondo); -webkit-text-size-adjust: 100%; }
+  @media (min-width: 900px) { html { scrollbar-gutter: stable; } }
+  body { margin: 0; color: var(--testo); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-wrap: anywhere; }
+  #pagina { max-width: 920px; margin: 0 auto; padding: 12px max(12px, env(safe-area-inset-right)) 96px max(12px, env(safe-area-inset-left)); }
+  h1, h2, h3, .titolo { margin: 0; font-family: ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace; line-height: 1.25; }
+  h1 { font-size: 22px; } h2 { font-size: 20px; color: var(--oro); } h3 { margin: 20px 0 8px; font-size: 16px; color: var(--oro); }
+  p { margin: 8px 0; } .tenue { color: var(--tenue); } .errore { color: var(--errore); } .piccolo { font-size: 14px; }
+
+  button, input, select { min-height: 44px; margin: 0; border: 2px solid var(--bordo); background: var(--campo); color: var(--testo); font: inherit; }
+  button { padding: 6px 14px; background: var(--pannello); font-weight: 600; cursor: pointer; touch-action: manipulation; }
+  button.forte { border-color: var(--oro); background: var(--oro); color: var(--fondo); }
+  button:disabled, input:disabled, select:disabled { border-color: #2c3047; color: #737a99; background: var(--campo); cursor: default; }
+  @media (hover: hover) { button:hover:not(:disabled), select:hover:not(:disabled) { border-color: var(--testo); } }
+  :focus-visible { outline: 2px solid var(--testo); outline-offset: 2px; }
+  input[type=number], input[type=text], input[type=search] { width: 100%; padding: 6px 10px; appearance: none; }
+  input[type=number] { appearance: textfield; } input::-webkit-inner-spin-button { display: none; }
+  select { width: 100%; padding: 6px 34px 6px 10px; appearance: none; text-overflow: ellipsis; background: var(--campo) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' shape-rendering='crispEdges'%3E%3Cpath fill='%23ffe08a' d='M0 0h12v2h-2v2H8v2H4V4H2V2H0z'/%3E%3C/svg%3E") no-repeat right 11px center; }
+  input[type=checkbox] { flex: none; width: 26px; height: 26px; min-height: 0; padding: 4px; appearance: none; cursor: pointer; }
+  input[type=checkbox]:checked { border-color: var(--oro); background-color: var(--oro); background-clip: content-box; }
+  input[type=checkbox]:disabled:checked { border-color: var(--bordo); background-color: var(--bordo); }
+
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .lingue { display: flex; flex: none; } .lingue button + button { border-left: 0; } .lingue button { padding: 6px 12px; }
+  .lingue [aria-pressed=true] { border-color: var(--oro); background: var(--oro); color: var(--fondo); }
+  .riquadro { margin-bottom: 12px; padding: 14px; border: 2px solid var(--bordo); background: var(--pannello); }
+  .riquadro.primo { border-color: var(--oro); }
+  .riquadro button:not(.forte) { background: var(--campo); }
+  .scelte { display: grid; gap: 10px; margin-top: 14px; } .scelte button { min-height: 56px; }
+  .lascia { margin-top: 14px; padding: 20px; border: 2px dashed var(--bordo); color: var(--tenue); text-align: center; }
+  body.sopra .lascia { border-color: var(--oro); color: var(--oro); }
+
+  .barra { position: sticky; top: 0; z-index: 2; padding: 10px 14px; border-color: var(--testo); }
+  .barra .nome { overflow: hidden; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+  .barra .dove { color: var(--oro); }
+  .tasti { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .barra .tasti button { flex: 1 1 auto; }
+
+  .campi { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 12px; margin: 12px 0; align-items: end; }
+  .voce { display: block; min-width: 0; } .voce > span { display: block; margin-bottom: 4px; font-size: 14px; color: var(--tenue); }
+  .con { display: flex; gap: 8px; } .con > :first-child { flex: 1; min-width: 0; } .con button { flex: none; padding: 6px 10px; }
+  .spunta { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 0; cursor: pointer; }
+  .spunta small { display: block; font-size: 14px; color: var(--tenue); }
+  .spunta:has(input:disabled) { cursor: default; }
+  .elenco { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); column-gap: 20px; }
+
+  .cambi { margin: 14px 0; border: 2px solid var(--bordo); background: var(--campo); padding: 2px 14px 12px; }
+  .cambi h3 { margin: 14px 0 4px; }
+  .cambi dl { margin: 0; } .cambi dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; padding: 5px 0; border-top: 2px solid var(--pannello); }
+  .cambi dt { color: var(--tenue); } .cambi dd { margin: 0; text-align: right; } .cambi dd span { display: block; } .cambi .via { color: var(--errore); } .cambi .arriva { color: var(--oro); }
+  .cambi b { color: var(--oro); }
+
+  .applica { position: sticky; bottom: 0; width: 100%; min-height: 52px; }
+  .fatto { padding: 4px 14px 14px; border: 2px solid var(--oro); background: var(--campo); font-weight: 600; }
+
+  .sezione { padding: 0; } .sezione > button { display: flex; width: 100%; min-height: 54px; align-items: center; justify-content: space-between; gap: 12px; border: 0; padding: 8px 14px; background: var(--pannello); text-align: left; }
+  .sezione > div { padding: 2px 14px 14px; border-top: 2px solid var(--bordo); }
+  .sezione > button::after, .pezzo > button::after { content: '+'; color: var(--oro); font: 700 22px/1 ui-monospace, Menlo, Consolas, monospace; } .sezione > button[aria-expanded=true]::after, .pezzo > button[aria-expanded=true]::after { content: '\2212'; }
+  .sezione > button:focus-visible, .pezzo > button:focus-visible { outline-offset: -4px; }
+  .pezzo { margin-top: 8px; border: 2px solid var(--bordo); background: var(--campo); }
+  .pezzo > button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; border: 0; padding: 6px 12px; text-align: left; font-weight: 400; } .pezzo > button > span { flex: 1; min-width: 0; } .pezzo > button small { display: block; font-size: 14px; color: var(--tenue); }
+  .pezzo > div { padding: 0 12px 12px; border-top: 2px solid var(--bordo); }
+  .stat { padding: 10px 0; border-bottom: 2px solid var(--pannello); } .stat .campi { margin: 0 0 8px; }
+
+  #avviso { position: fixed; z-index: 3; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); max-width: 700px; margin: 0 auto; padding: 12px 14px; border: 2px solid var(--oro); background: var(--fondo); }
+  #avviso:empty { display: none; } #avviso.male { border-color: var(--errore); color: var(--errore); }
+</style>
+</head>
+<body>
+<main id="pagina"></main>
+<div id="avviso" role="status" aria-live="polite"></div>
+<noscript>JavaScript is needed. / Serve JavaScript.</noscript>
+<script src="../grafica/generati/regole.js"></script>
+<script src="../grafica/testi.js"></script>
+<script src="testi.js"></script>
+<script src="logica.js"></script>
+<script src="pagina.js"></script>
+</body>
+</html>
