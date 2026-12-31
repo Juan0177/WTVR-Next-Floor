@@ -701,10 +701,10 @@ class Partita {
     this.nascosti = this.stato.eroi.filter(e => R.vitaNascosta(this.stato, e.id)).map(e => e.id);   // di chi non si legge la vita, finché le carte sono coperte
     // Mentre si anima un'azione le regole sono già oltre: la barra dei turni resta quella di prima
     const { fase } = this.stato;
-    this.turni = fase === 'azione' || fase === 'avanza' || fase === 'parata' ? R.barraTurni(this.stato) : [];
+    this.turni = ['azione', 'avanza', 'parata', 'paga'].includes(fase) ? R.barraTurni(this.stato) : [];
     this.round = R.round(this.stato);
     this.furia = R.furia(this.stato);
-    this.previsioni = fase === 'azione' || fase === 'avanza' ? R.previsioni(this.stato) : {};
+    this.previsioni = ['azione', 'avanza', 'paga'].includes(fase) ? R.previsioni(this.stato) : {};
     this.inPericolo = new Set(R.inPericolo(this.previsioni));
     for (const e of this.stato.eroi) { this.vista.get(e.id).trafitto = this.trafitto(e.id); this.attore(e.id)?.gelido(!!e.nonMorto); }
     for (const n of this.stato.nemici) this.vista.get(n.id).regola = this.contoRegola(R.regolaAttiva(this.stato, n));
@@ -727,7 +727,7 @@ class Partita {
       if (this.mancano > 0) this.stanza.regia.resta(ASPETTO.regia.dopo);
       if (ev.cambi) this.segnaErrore(ev, this.vista.get(ev.id));
       if (ev.cambi) Object.assign(this.vista.get(ev.id), ev.cambi);
-      if (this.vista.get(ev.id)?.regola) this.vista.get(ev.id).regola = R.regolaAttiva(this.stato, this.vista.get(ev.id));
+      if (this.vista.get(ev.id)?.regola) this.vista.get(ev.id).regola = this.contoRegola(R.regolaAttiva(this.stato, this.vista.get(ev.id)));
       Effetti.evento(ev, { colpo: this.colpo, lato: this.vista.get(ev.id)?.lato });
       const scena = this['ev_' + ev.tipo];    // un evento sconosciuto non ferma il gioco: lo stato si riallinea dopo
       if (scena) await scena.call(this, ev);
