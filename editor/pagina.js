@@ -1,7 +1,7 @@
 /* PAGINA DELL'EDITOR DEI SALVATAGGI: apre il file, mostra che cosa cambia e lo ridà. Le modifiche le fa sempre logica.js (E), che restituisce ciò che il gioco leggerebbe davvero.
    A ogni modifica si ricostruisce tutta la pagina in memoria e si cambia solo ciò che è diverso (unisci), così restano dove sono lo scorrimento, il campo in uso e il tocco a metà.
    I salvataggi arrivano da fuori: ogni testo entra come testo, mai come HTML. */
-const R = creaRegole(DATI), D = R.dati, E = creaEditor({ DATI, R });
+const R = creaRegole(DATI), D = R.dati, E = creaEditor({ DATI, R }), Q = creaQuest({ DATI, R, E, Quest, ASPETTO });
 // I testi della gilda insieme agli altri, come in grafica/partita.js
 for (const t of Object.values(TESTI)) {
   for (const [k, voci] of Object.entries(t.gilda)) if (t[k]) Object.assign(t[k], voci);
@@ -15,7 +15,7 @@ const S = {
   stato: null, segno: null, passato: [], salvato: null, nome: '', origine: null,       // segno: per il nome del file. salvato: l'ultimo stato scaricato o rimesso
   letto: null, messo: false, conflitto: false,                                         // letto: che cosa c'è nel browser, per quanto ne sappiamo
   zona: '', massimo: false, fatto: null, aperte: new Set(),
-  chi: 'lui', gearDi: 'lui', cerca: '', pezzi: new Set(), ramo: 'lui',
+  chi: 'lui', gearDi: 'lui', cerca: '', pezzi: new Set(), quest: new Set(), ramo: 'lui',
 };
 
 // --- Parole ------------------------------------------------------------
@@ -103,7 +103,7 @@ function apri(testo, da) {
 function comincia(stato, { origine, nome: n, letto = null }) {
   if (!stato.altro || typeof stato.altro !== 'object') stato.altro = {};
   Object.assign(S, { stato, salvato: stato, segno: null, passato: [], origine, nome: n, letto, messo: false, conflitto: false, zona: '', massimo: false, fatto: null, chi: 'lui', gearDi: 'lui', ramo: 'lui', cerca: '' });
-  S.aperte.clear(); S.pezzi.clear();
+  S.aperte.clear(); S.pezzi.clear(); S.quest.clear();
   if (!S.linguaScelta && Object.hasOwn(TESTI, stato.altro.lingua)) S.lingua = stato.altro.lingua;
   avvisa('');
   disegna();
@@ -255,19 +255,24 @@ const SEZIONI = {
   },
 
   storia(p) {
-    // Una zona finita ha anche i piani scalati e i suoi capi battuti; una mai finita no
-    const finisci = (q, id, n) => {
-      const era = q.completate[id] > 0, capi = Object.keys(q.vinti).filter(c => R.postoCapo(c).regione === id);
-      q.completate[id] = n;
-      if (era === n > 0) return;
-      q.scalati[id] = n ? R.pianiDi(id).length : 0;
-      for (const c of capi) { q.vinti[c] = n ? Math.max(1, q.vinti[c]) : 0; if (!n && c in q.ombre) q.ombre[c] = 0; }
-    };
-    return [el('p', null, t('storia.cosa')), el('p', { class: 'tenue piccolo' }, t('storia.aiuto')), el('div', { class: 'campi' }, E.zone.map(id => numero('z-' + id, nomeZona(id), p.completate[id], (q, n) => finisci(q, id, n)))),
+    return [el('p', null, t('storia.cosa')), el('p', { class: 'tenue piccolo' }, t('storia.aiuto')), el('div', { class: 'campi' }, E.zone.map(id => numero('z-' + id, nomeZona(id), p.completate[id], (q, n) => E.finisci(q, id, n)))),
       el('h3', null, t('storia.altro')), el('div', { class: 'campi' }, numero('stampede', t('storia.stampede'), p.stampede.vinte, (q, n) => { q.stampede.vinte = n; if (n) Object.assign(q.stampede, { blocca: false, persa: false }); }),
-        scelta('prove', t('storia.prove'), p.prove, fino(E.limiti.prove), v => cambia(q => { q.prove = +v; })), scelta('quest', t('storia.quest'), p.quest, T().editor.storia.passi.map((x, i) => [i, x]), v => cambia(q => { q.quest = +v; }))),
-      el('h3', null, T().ingaggi.nome), el('p', { class: 'tenue piccolo' }, t(R.ingaggiAperti(p) ? 'storia.ingaggi' : 'storia.ingaggiChiusi', { zona: nomeZona(D.ingaggi.dopo) })), el('div', { class: 'elenco' }, R.capitoli.map(id => spunta('c-' + id, T().ingaggi.capitoli[id].nome, p.ingaggi.includes(id), v => cambia(q => { if (v) q.ingaggi.push(id); else q.ingaggi = senza(q.ingaggi, id); }), { disabled: !R.ingaggiAperti(p) }))),
+        scelta('prove', t('storia.prove'), p.prove, fino(E.limiti.prove), v => cambia(q => { q.prove = +v; }))),
       el('h3', null, t('storia.tombe')), el('div', { class: 'campi' }, R.tombe.map(id => numero('o-' + id, nome('nemici', id), p.ombre[id], (q, n) => { q.ombre[id] = n; })))];
+  },
+
+  // Quali sono, con quali passi e a che punto si è lo dice il gioco; che cosa cambia per ogni passo sta in quest.js
+  quest(p, altro) {
+    const G = 'grafica.elencoQuest.', testi = { t: leggi, nomeEroe, nomeRegione: nomeZona, nomeCapo: id => nome('nemici', id), cifra: n => traduci(S.lingua, 'numero', { n }) }, tutte = Q.elenco(S.stato, testi), segue = Q.scelta(altro), attive = tutte.filter(q => q.stato === 'attiva' || q.id === segue);
+    const una = q => {
+      const aperta = S.quest.has(q.id), fatti = q.passi.filter(x => x.fatto).length, stato = q.stato === 'finita' ? leggi(G + 'completa') : q.stato === 'ferma' ? leggi(G + 'ferma') : t('quest.punto', { fatti, tutti: q.passi.length }), liberi = q.passi.filter(x => x.libero);
+      return el('div', { class: 'pezzo', 'data-k': 'q-' + q.id }, bottone([el('span', null, q.nome, el('small', null, [stato, q.segue && leggi(G + 'seguita')].filter(Boolean).join(', ')))], apreChiude(S.quest, q.id), { 'aria-expanded': String(aperta) }),
+        aperta && el('div', null, el('p', { class: 'tenue' }, q.testo), q.passi.map(x => spunta('p-' + x.chiave, x.testo + (x.conta ? ` (${x.conta.join('/')})` : ''), x.fatto, v => cambia(Q.fai(q.id, x.chiave, v)), { nota: x.chiuso || (!x.libero && t('quest.daSola')), disabled: !x.libero })),
+          el('div', { class: 'tasti' }, bottone(t('quest.finisci'), () => cambia(Q.fai(q.id, null, true)), { disabled: liberi.every(x => x.fatto) }), bottone(t('quest.daCapo'), () => cambia(Q.fai(q.id, null, false)), { disabled: !liberi.some(x => x.fatto || x.conta?.[0]) }))));
+    };
+    return [el('p', null, t('quest.cosa')), el('p', { class: 'tenue piccolo' }, t('quest.daCapoCosa')),
+      el('div', { class: 'campi' }, scelta('segue', t('quest.segue'), segue ?? '', [['', t('quest.automatica')], [false, t('nessuno')], ...attive.map(q => [q.id, q.nome])], v => cambia(Q.segui(v === '' ? null : v === 'false' ? false : v)))),
+      ['storia', 'secondarie'].map(g => [el('h3', null, leggi(G + g)), ...tutte.filter(q => q.gruppo === g).map(una)]), el('p', { class: 'tenue piccolo' }, t('quest.altre'))];
   },
 
   personaggi(p, altro) {
@@ -318,7 +323,7 @@ const SEZIONI = {
     const vista = tutti.flatMap(id => (di && di !== id ? [] : Object.keys(p.gear).filter(g => D.gear[g].per === id))).filter(g => semplice(nome('gear', g)).includes(cerca));
     return [el('div', { class: 'campi' }, scelta('di', t('gear.chi'), di, [['', t('tutti')], ...tutti.map(id => [id, nomeEroe(id)])], v => { S.gearDi = v; disegna(); }), voce('cerca', t('gear.cerca'), el('input', { type: 'search', autocomplete: 'off', value: S.cerca, oninput: e => { S.cerca = e.target.value; disegna(); } }))),
       el('p', { class: 'tenue' }, vista.length ? t('gear.quanti', { numero: vista.length }) : t('gear.nessuno')),
-      el('div', { class: 'tasti' }, bottone(t('gear.tuttiMassimo'), () => cambia(q => { for (const g of vista) Pezzo.massimo(q, g); }), { disabled: !vista.length }), bottone(t('gear.tuttiVia'), () => cambia(q => { for (const g of vista) Pezzo.livello(q, g, 0); }), { disabled: !vista.some(g => p.gear[g]) })),
+      el('div', { class: 'tasti' }, bottone(t('gear.tuttiMassimo'), () => cambia(q => { for (const g of vista) Pezzo.massimo(q, g); }), { disabled: !vista.length }), bottone(t('gear.tuttiVia'), () => cambia(q => { for (const g of vista) E.pezzo(q, g, 0); }), { disabled: !vista.some(g => p.gear[g]) })),
       el('p', { class: 'tenue piccolo' }, t('gear.massimoCosa')), vista.map(g => Pezzo.riga(p, g, !di))];
   },
 
@@ -351,17 +356,9 @@ const SEZIONI = {
 // Un pezzo di gear: il livello, i refine e le cinque substat. Ogni riga di substat è [stat, grado, ...gradi degli upgrade]
 const Pezzo = {
   righe: (p, id) => structuredClone(R.substatDi(p, id)), scrivi(q, id, righe) { q.substat[id] = { righe, mancati: q.substat[id]?.mancati || 0 }; },
-  piuCorta: righe => righe.reduce((a, b) => (b.length < a.length ? b : a)), piuLunga: righe => righe.reduce((a, b) => (b.length > a.length ? b : a)),
-  livello(q, id, n) {
-    q.gear[id] = n;
-    if (!n) { for (const k of ['refine', 'spesa', 'substat']) delete q[k][id]; return; }
-    const righe = this.righe(q, id);
-    if (R.upgradePresi(righe) <= R.upgradeA(n)) return;
-    while (R.upgradePresi(righe) > R.upgradeA(n)) this.piuLunga(righe).pop();       // scendendo se ne vanno gli upgrade che a quel livello non c'erano
-    this.scrivi(q, id, righe);
-  },
+  piuCorta: righe => righe.reduce((a, b) => (b.length < a.length ? b : a)),
   massimo(q, id) {
-    this.livello(q, id, E.limiti.gear(id));
+    E.pezzo(q, id, E.limiti.gear(id));
     q.refine[id] = E.limiti.refine;
     const alto = E.limiti.gradi - 1, righe = this.righe(q, id).map(([stat, ...gradi]) => [stat, ...gradi.map(() => alto)]);
     while (R.upgradePresi(righe) < R.upgradeA(q.gear[id])) this.piuCorta(righe).push(alto);
@@ -370,7 +367,7 @@ const Pezzo = {
   riga(p, id, conChi) {
     const n = p.gear[id], { iniziale, per, slot } = D.gear[id], aperto = S.pezzi.has(id), refine = R.refineDi(p, id), come = x => (x ? t('gear.livelloN', { livello: livelloGear(x) }) : t(iniziale ? 'gear.base' : 'gear.manca'));
     return el('div', { class: 'pezzo', 'data-k': 'g-' + id }, bottone([el('span', null, nome('gear', id), el('small', null, [conChi && nomeEroe(per), T().slot[slot], come(n), refine > 0 && t('gear.refineN', { refine })].filter(Boolean).join(', ')))], apreChiude(S.pezzi, id), { 'aria-expanded': String(aperto) }),
-      aperto && el('div', null, el('div', { class: 'campi' }, scelta('livello', t('gear.livello'), n, fino(E.limiti.gear(id), come), v => cambia(q => this.livello(q, id, +v))), n > 0 && scelta('refine', t('gear.refine'), refine, fino(E.limiti.refine), v => cambia(q => { q.refine[id] = +v; }))),
+      aperto && el('div', null, el('div', { class: 'campi' }, scelta('livello', t('gear.livello'), n, fino(E.limiti.gear(id), come), v => cambia(q => E.pezzo(q, id, +v))), n > 0 && scelta('refine', t('gear.refine'), refine, fino(E.limiti.refine), v => cambia(q => { q.refine[id] = +v; }))),
         n > 0 && this.substat(p, id)));
   },
   substat(p, id) {
@@ -383,7 +380,7 @@ const Pezzo = {
   },
 };
 
-const aMano = () => [el('div', { class: 'riquadro', 'data-k': 'mano' }, el('h2', null, t('mano')), el('p', null, t('manoCosa'))), ...['valute', 'storia', 'personaggi', 'gear', 'albero', 'ulti', 'run'].map(id => {
+const aMano = () => [el('div', { class: 'riquadro', 'data-k': 'mano' }, el('h2', null, t('mano')), el('p', null, t('manoCosa'))), ...['valute', 'storia', 'quest', 'personaggi', 'gear', 'albero', 'ulti', 'run'].map(id => {
   const aperta = S.aperte.has(id);
   return el('section', { class: 'riquadro sezione', 'data-k': 'sez-' + id }, bottone(el('span', { class: 'titolo' }, t('sezioni.' + id)), apreChiude(S.aperte, id), { 'aria-expanded': String(aperta) }), aperta && el('div', null, SEZIONI[id](S.stato.progressi, S.stato.altro)));
 })];
