@@ -14,11 +14,19 @@ Object.assign(Schermate.prototype, {
     return stat && `${valore < 0 ? '−' : '+'}${this.partita.cifra(Math.abs(valore) * (R.substatFissa(stat) ? 1 : 100))}${R.substatFissa(stat) ? '' : '%'} ${this.senzaSegno(this.nomeStat(stat)).toLowerCase()}`;
   },
   senzaSegno(nome) { return nome.replace(/ ?%$/, ''); },
+  // La resa, in percento: quanta vita o difesa diventa attacco. Da cento in su il decimale non serve
+  tondaResa(n) { return Math.abs(n) < 100 ? Math.round(n * 10) / 10 : Math.round(n); },
+  scriveResa(n) { return this.partita.cifra(this.tondaResa(n)) + '%'; },
+  siglaResa(eroe) { return this.su('rese.' + { vita: 'resaVita', difesa: 'resaDifesa' }[D.personaggi[eroe].scala]); },
+  // Le stat che crescono con ogni livello di un pezzo: la principale, e la difesa delle armature di chi ci fa i danni
+  mainDi(id) { return [R.principale(id), ...(D.gear[id].livelli[0].difesa ? ['difesa'] : [])]; },
+  siglaStat(k) { return this.su(k.startsWith('resa') ? 'rese.' + k : `sigle.${k}Fiss${k === 'attacco' ? 'o' : 'a'}`); },
+  scriveMain(k, n) { return k.startsWith('resa') ? this.scriveResa(n) : this.partita.cifra(n); },
+  siglaMain(id) { return this.mainDi(id).map(k => this.siglaStat(k)).join(' & '); },
   // Quella principale di un pezzo, al livello e con i refine che ha: { sigla, valore }. I pezzi che non ne danno non l'hanno
-  siglaMain(id) { return this.su('sigle.' + (R.principale(id) === 'attacco' ? 'attaccoFisso' : 'vitaFissa')); },
   mainStat(id) {
-    const pr = this.partita.progressi, quanto = R.effettiGear(id, pr.gear[id], R.refineDi(pr, id))[R.principale(id)];
-    return quanto ? { sigla: this.siglaMain(id), valore: this.partita.cifra(quanto) } : null;
+    const pr = this.partita.progressi, k = R.principale(id), quanto = R.effettiGear(id, pr.gear[id], R.refineDi(pr, id))[k];
+    return quanto ? { sigla: this.siglaStat(k), valore: this.scriveMain(k, quanto) } : null;
   },
   // In grande: la sigla, e il valore d'oro. a destra: finisce lì invece di cominciare. Dove non ci sta il doppio, resta piccola
   scriviMain(c, id, x, y, l, aDestra) {
@@ -102,7 +110,7 @@ Object.assign(Schermate.prototype, {
     this.tastiPezzo = { l: alPezzo };
     const nome = p.t('gear.' + id), sotto = p.t('slot.' + slot), detto = addosso ? this.su('addosso', { slot: sotto }) : sotto, [vl, va] = ASPETTO.negozio.vetrina;
     if (verticale) {
-      const largo = l - largoAlza - 6, m = this.mainStat(id), sua = m ? c.larga(`${m.sigla} ${m.valore}`) * 2 : 0;   // la stat prende quanto le serve, il resto è del nome
+      const largo = l - largoAlza - 6, m = this.mainStat(id), una = m ? c.larga(`${m.sigla} ${m.valore}`) : 0, sua = una * (una * 2 <= largo / 2 ? 2 : 1);   // la stat prende quanto le serve, ma in grande al massimo metà: il resto è del nome
       c.testo(x, y, c.aCapo(nome, largo - sua - 4)[0], C.oro); c.testo(x, y + 14, detto, addosso ? C.bene : C.tenue);
       this.scriviMain(c, id, x + largo - sua, y + 2, sua, true);
       alza(x + l - largoAlza, y, 25);
@@ -175,8 +183,11 @@ Object.assign(Schermate.prototype, {
     let da = 0;
     return serve.map((s, i) => { const largo = i === n - 1 ? l - da : pari ? uguale : s + avanza, qui = { da, largo, icona: pari && Math.max(...serve) + con <= uguale }; da += largo + 4; return qui; });
   },
-  // Che cosa fa una stat, su due righe al massimo
-  fraseStat(c, stat, x, y, l) { c.aCapo(this.su('frasi.' + stat), l).forEach((r, i) => c.testo(x, y + i * 14, r)); },
+  // Che cosa fa una stat su quel pezzo, su due righe al massimo. A chi scala su vita o difesa quella dà anche attacco, e quelle d'attacco non fanno niente: in rosso
+  fraseStat(c, stat, x, y, l) {
+    const { scala, ruolo } = D.personaggi[D.gear[this.sub.id].per], sue = scala && TESTI[this.partita.lingua].grafica.substat.frasiScala[scala], inutile = sue && stat.startsWith('attacco'), cura = ruolo === 'healer' && sue?.[stat + 'Cura'] ? 'Cura' : '';
+    c.aCapo(this.su(sue?.[stat] ? `frasiScala.${scala}.${stat}${cura}` : 'frasi.' + stat), l).forEach((r, i) => c.testo(x, y + i * 14, r, inutile ? ASPETTO.colori.male : undefined));
+  },
   statCorta(c, stat, largo) { const nome = this.senzaSegno(this.nomeStat(stat)); return c.larga(nome) > largo ? this.senzaSegno(this.su('sigle.' + stat)) : nome; },
   // Icona, nome, valore e grado: il grado è un colore pieno, una parola e da uno a tre punti. Chi ha preso degli upgrade al suo posto ha quanti: conta il valore, che li somma tutti
   scriviStat(c, x, y, l, [stat, grado, ...presi], colore = ASPETTO.colori.testo) {

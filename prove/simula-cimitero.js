@@ -28,7 +28,8 @@ function party(R, [regione, caso, squadra], finita = false) {
   REGIONI.forEach((id, i) => { p.completate[id] = i < fino ? 1 : 0; });
   p.stampede.vinte = +(fino >= REGIONI.indexOf('pozzo'));
   if (LIBERATO) p.prove = 2;
-  return compraSala(R, liberati(p), haTutto(caso) ? 'tutto' : 'metà');
+  compraSala(R, liberati(p), haTutto(caso) ? 'tutto' : 'metà');
+  return haTutto(caso) ? require('./maxati').seServe(R, p) : p;   // SUBSTAT=alte: chi ha tutto ha anche le substat al massimo
 }
 function sfida(R, p, tipo, nome, volte = 1) {
   for (const id of Object.keys(p.ombre)) { p.vinti[id] = 1; p.ombre[id] = 1; }
@@ -66,7 +67,7 @@ module.exports = { TAPPE, party, sfida, incontra };
 if (!isMainThread && workerData?.cimitero) parentPort.on('message', l => parentPort.postMessage(l.tipo ? misura(l) : torre(l)));
 else if (require.main === module) {
   const n = Number(process.argv[2]) || 300, R = creaRegole(DATI), ombre = process.argv[3] && process.argv[3] !== 'tutte' ? process.argv[3].split(',') : [...R.tombe, R.PROVA, R.BECCHINO], giocatori = process.argv[4]?.split(',') || ['medio', 'attento', 'auto'], lavori = [];
-  const volte = (process.argv[5] || (LIBERATO && '1'))?.split(',').map(Number), quante = tipo => (volte || [1]).filter(v => v <= R.volteMassime(tipo));
+  const volte = (process.argv[5] || (LIBERATO ? '1' : undefined))?.split(',').map(Number), quante = tipo => (volte || [1]).filter(v => v <= R.volteMassime(tipo));
   if (volte?.some(v => !(Number.isInteger(v) && v >= 1 && v <= DATI.cimitero.volte))) throw new Error('volte: numeri interi da 1 a ' + DATI.cimitero.volte);
   for (const nome of giocatori) {
     for (const tipo of ombre) for (const v of quante(tipo)) TAPPE.forEach((tappa, i) => { if (incontra(R, tipo, tappa)) lavori.push({ tipo, nome, tappa, i, n, volte: v }); });

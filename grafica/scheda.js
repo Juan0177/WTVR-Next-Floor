@@ -141,12 +141,15 @@ Object.assign(Schermate.prototype, {
   alza(sale) { if (sale()) { Effetti.fai('livello'); this.partita.salva(); this.rifai(); } },
 
   // --- Statistiche --------------------------------------------------------
-  statisticheDi(pr, id) { const { percento, molt } = R.criticoDi(pr, id); return { ...R.statistiche(pr, id), critico: percento, dannoCritico: molt }; },
+  // In percento anche la resa: quanta vita o difesa diventa attacco, per chi scala su quelle
+  statisticheDi(pr, id) { const { percento, molt } = R.criticoDi(pr, id), s = R.statistiche(pr, id); return { ...s, resa: s.resa * 100, critico: percento, dannoCritico: molt }; },
+  // I numeri in cima alla scheda. La difesa ce l'ha solo chi ci fa i danni
+  principaliDi(id) { return ['vita', 'attacco', ...(D.personaggi[id].difesa ? ['difesa'] : []), 'velocita', 'critico', 'dannoCritico']; },
   // Quelle di adesso e, in verde, quanto viene da gear, skill tree e tempra
   valoriScheda(id, pr = this.partita.progressi) {
     const scrive = n => this.partita.cifra(n), nudo = { ...pr, equip: { ...pr.equip, [id]: {} }, nodi: [], tempra: {}, sovratempra: [], votiva: false };
     const [ora, senza] = [pr, nudo].map(x => this.statisticheDi(x, id));
-    return ['vita', 'attacco', 'velocita', 'critico', 'dannoCritico'].map(nome => {
+    return this.principaliDi(id).map(nome => {
       const [prima, dopo] = [nome === 'dannoCritico' ? 'x' : '', nome === 'critico' ? '%' : ''], piu = Math.round((ora[nome] - senza[nome]) * 100) / 100;
       return { nome, valore: prima + scrive(ora[nome]) + dopo, piu: piu ? this.conSegno(piu) + dopo : '' };
     });
@@ -159,7 +162,8 @@ Object.assign(Schermate.prototype, {
     R.equipaggia(dopo, g);
     const [a, b] = [pr, dopo].map(x => this.statisticheDi(x, id));
     const voci = [], cambia = k => Math.round((b[k] - a[k]) * 100) / 100;
-    for (const k of ['vita', 'attacco', 'velocita', 'critico', 'dannoCritico']) voci.push([cambia(k), n => `${this.s(k)} ${this.conSegno(n)}${k === 'critico' ? '%' : ''}`]);
+    for (const k of this.principaliDi(id)) voci.push([cambia(k), n => `${this.s(k)} ${this.conSegno(n)}${k === 'critico' ? '%' : ''}`]);
+    voci.push([cambia('resa'), n => `${this.siglaResa(id)} ${this.conSegno(this.tondaResa(n))}%`]);
     for (const k of this.altriEffetti(a)) voci.push([cambia(k), () => this.cambioGear(k, a[k], b[k])]);
     const numeri = (verso, colore) => ({ testo: voci.filter(([n]) => n * verso > 0).map(([n, scrive]) => scrive(n)).join(', '), colore }), ulti = (testo, colore) => ({ testo: this.maiuscola(testo), colore, ulti: true });
     return [numeri(1, bene), ...(suo === g ? [] : [ulti(this.effettoUlti(g), this.ultiNonPortata(g) ? tenue : bene)]), numeri(-1, male), ...(suo === g ? [] : [ulti(this.effettoUlti(suo, { perso: true }), male)])].filter(q => q.testo);
@@ -171,8 +175,10 @@ Object.assign(Schermate.prototype, {
     return k.startsWith('molt') ? `${this.effettoGear(k, due(da))} → x${due(a)}` : this.partita.t(`effettiGear.${k}`, { valore: Math.abs(n) }).replace(/^\+/, n < 0 ? '−' : '+');
   },
   maiuscola(testo) { return testo.replace(/^./, l => l.toUpperCase()); },
-  // Ciò che il gear dà oltre ai numeri in cima alla scheda: energia, scudo, cure... I punti fissi delle substat di vita e attacco sono già in quei numeri
-  altriEffetti(statistiche) { return Object.keys(statistiche).filter(k => !['vita', 'attacco', 'velocita', 'critico', 'critDanno', 'dannoCritico', 'vitaFissa', 'attaccoFisso'].includes(k)); },
+  // Ciò che il gear dà oltre ai numeri in cima alla scheda: energia, scudo, cure... I punti fissi delle substat di vita e attacco sono già in quei numeri, e quello che viene dalla scala lo dice daScala
+  altriEffetti(statistiche) { return Object.keys(statistiche).filter(k => !['vita', 'attacco', 'velocita', 'critico', 'critDanno', 'dannoCritico', 'vitaFissa', 'attaccoFisso', 'difesa', 'scala', 'resa', 'para'].includes(k)); },
+  // Da dove viene l'attacco di chi scala su vita o difesa. para: tutto ciò che la difesa toglie in percento ai colpi nemici, con la substat
+  daScala({ scala, resa, para, difesaPiu }) { return this.s('scala.' + scala, { percento: this.scriveResa(resa * 100), para: Math.round((para + difesaPiu) * 1000) / 10 }); },
   schedaStatistiche(f, id, pr = this.partita.progressi) {
     const { partita: p } = this, C = ASPETTO.colori, { icone, riga } = ASPETTO.scheda, voci = this.valoriScheda(id, pr), effetto = R.effettoDi(pr, id);
     this.sezione(f, this.s('statistiche'), voci.some(v => v.piu) ? this.s('daDove') : '');
@@ -191,6 +197,7 @@ Object.assign(Schermate.prototype, {
     f.colonne(righe, 168);
     if (inDue) { f.y += 2; f.paragrafo(`${inDue} ${this.sq('turnoInDue.scegli')}`, C.oro); }
     const tutte = R.statistiche(pr, id);
+    if (tutte.scala) { f.y += 2; f.paragrafo(this.daScala(tutte), C.testo); f.y -= 6; }
     const testi = this.altriEffetti(tutte).filter(k => tutte[k] !== (k.startsWith('molt') ? 1 : 0)).map(k => this.effettoSubstat(k, tutte[k]) || this.effettoGear(k, tutte[k]));
     testi.push(...Object.values(pr.equip[id]).filter(g => R.possiede(pr, g) && R.serveAdesso(pr, g)).map(g => this.effettoUlti(g)).filter(Boolean));   // solo quelli della ulti che porta
     if (testi.length) { f.y += 2; f.paragrafo(this.maiuscola(testi.join(', ')) + '.', C.bene); }

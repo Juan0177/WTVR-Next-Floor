@@ -137,20 +137,28 @@ test('il messaggio dice quanto crescono i nemici rispetto all\'ondata appena vin
 });
 
 test('i piani sono rinforzati nella torre, non nei Sotterranei', () => {
-  for (const regione of ids) for (const [i, { torre, gruppi, raro }] of DATI.regioni[regione].piani.entries()) {
-    if (!torre || DATI.regioni[regione].posti) continue;   // dove i posti sono contati il rinforzo può anche togliere: la prova è in posti.js
-    assert.ok(!raro && torre.vita >= 1 && torre.danno >= 1);
-    const p = progressi(regione);
+  for (const regione of ids) for (const [i, { torre, gruppi }] of R.pianiDi(regione).entries()) {
+    if (!torre || !gruppi) continue;
+    assert.ok(torre.vita > 0 && torre.danno > 0);   // sotto 1 il piano è alleggerito
+    const p = progressi(regione), g0 = gruppi[0], forza = DATI.regioni[regione].forza || { vita: 1, danno: 1 }, qui = R.gruppo({ ...R.nuovaRun(4, p, false, 'cripta'), adatta: null, regione, piano: i + 1, gruppo: 0 });
+    for (const k of ['vita', 'danno']) assert.ok(Math.abs(qui[k] / (g0[k] * forza[k] * torre[k]) - 1) < 1e-9, `${regione} ${i + 1}: ${k}`);   // ogni piano, anche quelli di guardiano e boss
+    if (DATI.regioni[regione].piani[i].mete) continue;   // con due squadre chi c'è dentro lo provano guscio.js, scudi.js e posti.js
     if (i > 4) p.ripartenza = { regione, piano: i + 1, ulti: 'fuocoIncrociato', compagni: [], buff: [], energia: 0, energie: {}, proprie: {}, roundPrecedenti: 0 };
-    const s = R.nuovaRun(4, p, i > 4, regione), g = gruppi[s.gruppo], forza = DATI.regioni[regione].forza || { vita: 1, danno: 1 };
+    const s = R.nuovaRun(4, p, i > 4, regione), g = gruppi[s.gruppo];
     if ((i > 0 && i < 5) || s.fase === 'percorso') continue;   // si comincia solo dal primo piano o da dopo il guardiano, e nell'Osservatorio lì c'è prima la scelta della strada
     assert.equal(s.piano, i + 1);
     for (const n of s.nemici) {
-      assert.equal(n.pvMax, Math.round(DATI.nemici[n.tipo].vita * (g.vita * forza.vita * torre.vita)));
+      const pv = DATI.nemici[n.tipo].vita * g.vita * forza.vita * torre.vita;
+      assert.ok(Math.abs(n.pvMax - pv) <= 1, `${regione} ${i + 1} ${n.tipo}: ${n.pvMax} ${pv}`);
       assert.ok(Math.abs(n.attacco - DATI.nemici[n.tipo].attacco * g.danno * forza.danno * torre.danno) < 1e-6);
     }
   }
   for (const regione of ['cripta', 'fucina', 'arena', 'castello']) assert.ok(DATI.regioni[regione].piani[5].torre, `${regione}: il piano 6 è rinforzato`);
+  const senza = require('./carica')(), dentro = (r, regione, seme) => r.iniziaOndate(progressi(regione), seme, regione)?.nemici.map(n => [n.tipo, n.pvMax, n.attacco]);
+  for (const r of Object.values(senza.DATI.regioni)) for (const x of r.piani) delete x.torre;
+  const S = creaRegole(senza.DATI), provate = ids.filter(regione => dentro(R, regione, 0));
+  assert.ok(provate.length > 1, String(provate));
+  for (const regione of provate) for (let seme = 0; seme < 12; seme++) assert.deepEqual(dentro(R, regione, seme), dentro(S, regione, seme), `${regione}: nei Sotterranei il rinforzo non c'è`);
 });
 
 test('ogni 5 ondate un guardiano tra i nemici, in ordine dalla prima regione e poi da capo', () => {

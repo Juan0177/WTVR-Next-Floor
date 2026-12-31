@@ -106,16 +106,19 @@ Object.assign(Schermate.prototype, {
   },
   // Che cosa dà il prossimo livello, a che punto si è, che cosa succede adesso; poi dove si cambia il resto, e la passiva
   crescitaPezzo(f, id) {
-    const { partita: p } = this, pr = p.progressi, C = ASPETTO.colori, M = ASPETTO.pezzo, { x, largo: l } = f, n = pr.gear[id], CG = R.dati.crescitaGear, prossimo = n > 0 && R.prossimoLivello(pr, id), refine = R.refineDi(pr, id), main = R.principale(id), sigla = this.siglaMain(id);
+    const { partita: p } = this, pr = p.progressi, C = ASPETTO.colori, M = ASPETTO.pezzo, { x, largo: l } = f, n = pr.gear[id], CG = R.dati.crescitaGear, prossimo = n > 0 && R.prossimoLivello(pr, id), refine = R.refineDi(pr, id), main = this.mainDi(id), sigla = this.siglaMain(id);
     this.sezione(f, this.pz(prossimo ? (prossimo.ascesa ? 'ascesa' : 'prossimo') : n === D.gear[id].livelli.length ? 'cima' : 'prossimo'), prossimo ? `${this.livelloPezzo(n)} → ${this.livelloPezzo(n + 1)}` : '');
     if (prossimo) {
-      const [ora, poi] = [n, n + 1].map(k => R.effettiGear(id, k, refine)), dopo = p.cifra(poi[main] || 0), prima = `${p.cifra(ora[main] || 0)} → `, X = x + l - 8 - f.larga(dopo);
-      f.scheda(x, f.y, l, M.salto, C.scheda, C.bordo);
-      f.testo(x + 8, f.y + 7, sigla, C.testo);
-      if (prossimo.sconto) f.testo(x + 8 + f.larga(sigla) + 14, f.y + 7, this.pz('scontato', { percento: Math.round(prossimo.sconto * 100) }), C.bene);
-      f.testo(X - f.larga(prima), f.y + 7, prima, C.tenue);
-      f.testo(X, f.y + 7, dopo, C.bene);
-      f.y += M.salto + 6;
+      const [ora, poi] = [n, n + 1].map(k => R.effettiGear(id, k, refine));
+      f.scheda(x, f.y, l, M.salto + (main.length - 1) * 14, C.scheda, C.bordo);
+      main.forEach((stat, i) => {
+        const dopo = this.scriveMain(stat, poi[stat] || 0), prima = `${this.scriveMain(stat, ora[stat] || 0)} → `, X = x + l - 8 - f.larga(dopo), Y = f.y + 7 + i * 14, nome = this.siglaStat(stat);
+        f.testo(x + 8, Y, nome, C.testo);
+        if (prossimo.sconto && !i) f.testo(x + 8 + f.larga(nome) + 14, Y, this.pz('scontato', { percento: Math.round(prossimo.sconto * 100) }), C.bene);
+        f.testo(X - f.larga(prima), Y, prima, C.tenue);
+        f.testo(X, Y, dopo, C.bene);
+      });
+      f.y += M.salto + (main.length - 1) * 14 + 6;
     }
     this.tappePezzo(f, n, CG);
     const [detto, colore, bordo] = this.dicePezzo(id, prossimo, sigla), righe = f.aCapo(detto, l - 16), a = Math.max(M.detto, righe.length) * 14 + 11;
@@ -127,7 +130,7 @@ Object.assign(Schermate.prototype, {
     const banco = this.bancoDi(id), substat = R.substatAperte(pr), voci = [banco && { testo: this.pz(banco), lettera: 'n', azione: () => this.alBancoDi(id), vivo: !R.bloccoRefine(pr, id) && this.conviene(id) }, substat && { testo: this.pz('cambia'), lettera: 'c', azione: () => this.alleSubstat(id) }].filter(Boolean), largo = Math.floor((l - (voci.length - 1) * 6) / voci.length);
     voci.forEach((v, i) => { f.bottone(x + i * (largo + 6), f.y, largo, M.tasto, v.testo, v.azione, { vivo: v.vivo, tasto: [null, v.lettera.toUpperCase()] }); this.tastiPezzo[v.lettera] = v.azione; });
     if (voci.length) f.y += M.tasto + 10;
-    const altri = [...this.vociGear(id, n, [main]), this.effettoUlti(id)].filter(Boolean).join(', '), spenta = this.ultiNonPortata(id), { base, passiva } = CG.refine, valori = { stat: sigla, base: Math.round(base * 100), passiva: Math.round(passiva * 100) };
+    const altri = [...this.vociGear(id, n, main), this.effettoUlti(id)].filter(Boolean).join(', '), spenta = this.ultiNonPortata(id), { base, passiva } = CG.refine, valori = { stat: sigla, base: Math.round(base * 100), passiva: Math.round(passiva * 100) };
     this.sezione(f, this.pz('passiva'), this.pz('refine', { refine, massimo: CG.refine.prezzi.length }));
     f.paragrafo(altri ? this.maiuscola(altri) + '.' : this.pz('nessuna', valori), altri ? C.testo : C.tenue);
     f.y -= 6;

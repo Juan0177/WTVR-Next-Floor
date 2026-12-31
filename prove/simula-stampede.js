@@ -26,7 +26,7 @@ function progressi(R, tappa) {
   p.reclute = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo);
   for (const id of p.reclute.filter(id => id !== 'assassino' && id !== (HEALER === 'prefica' ? 'chierica' : 'prefica'))) R.scegliRecluta(p, id);
   if (ULTI) p.proprie[HEALER] = ULTI;
-  return p;
+  return require('./maxati').seServe(R, p);   // SUBSTAT=alte: pg maxati
 }
 const MISTE = [['lui', 'chierica', 'pietra', 'vera'], ['lei', 'fuochista', 'selva', 'juan']], MISTE_DOPO = [['lui', 'lei', 'chierica', 'pietra', 'vera'], ['fuochista', 'selva', 'juan', 'marina']];
 function squadre(R, p, come) {

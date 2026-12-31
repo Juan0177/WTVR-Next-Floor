@@ -103,7 +103,7 @@ test('sotto al guscio c\'è meno vita e meno scudo, com\'è scritto prima di ent
     R.entraMeta(s);
     assert.deepEqual(s.nemici.map(n => [n.pvMax, n.scudo]), prima.nemici.map(n => [n.pv, n.scudo]));
     const g = DATI.regioni[zona].piani[0].mete[0][s.gruppo % DATI.regioni[zona].piani[0].mete.flat().length];
-    if (g.nemici.includes(s.nemici[0].tipo)) assert.equal(s.nemici[0].pvMax, Math.round(DATI.nemici[s.nemici[0].tipo].vita * g.vita * (DATI.regioni[zona].torre?.vita ?? 1) * DATI.generali.guscio.vita));
+    if (g.nemici.includes(s.nemici[0].tipo)) assert.equal(s.nemici[0].pvMax, Math.round(DATI.nemici[s.nemici[0].tipo].vita * g.vita * (R.pianiDi(zona)[0].torre?.vita ?? 1) * DATI.generali.guscio.vita));
   }
 });
 test('nei Sotterranei si scende con una squadra sola, e il guscio non c\'è', () => {

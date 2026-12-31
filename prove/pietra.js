@@ -5,6 +5,7 @@ const { tappa } = require('./gear-vecchio');
 DATI.generali.critProbabilita = 0;            // niente critici: i danni sono esatti
 const R = creaRegole(DATI);
 const { granito } = DATI.skill, SPIGOLI = DATI.passive.spigoli.percento / 100, ATTACCO = DATI.personaggi.pietra.attacco;
+const arriva = danno => Math.round(danno * (1 - DATI.scale.para));   // la sua difesa toglie una parte di ogni colpo, dopo Granito e prima dello scudo. Quello che riflette non cambia
 
 // soloGear: senza substat, che si provano in prove/substat.js
 function progressi({ nodi = [], gear = {}, senza = false, soloGear = false } = {}) {
@@ -102,7 +103,7 @@ test('Provocazione: subisce meno anche con Granito e dai colpi su tutti, ma rifl
       assert.equal(prevista.colpi.find(c => c.id === 'pietra').danno, 5000 - pietra.pv);
       return { subito: 5000 - pietra.pv, riflesso: prevista.riflesso };
     });
-    assert.equal(con.subito, Math.round(senza.subito * (1 - DATI.skill.provocazione.riduce)));
+    assert.ok(Math.abs(con.subito - senza.subito * (1 - DATI.skill.provocazione.riduce)) <= 1);   // tutti e due sono già arrotondati
     assert.equal(con.riflesso, senza.riflesso);
   }
 });
@@ -124,7 +125,7 @@ test('Spigoli e Granito: quanto subisce, quanto torna indietro, quanti colpi dur
   const { s, pietra, n } = scontro();
   s.nemici = [n];
   let r = colpisci(s, n, 'pietra', 30);
-  assert.deepEqual([pietra.pvMax - pietra.pv, 5000 - n.pv, r.prevista.riflesso], [30, Math.round(30 * SPIGOLI), Math.round(30 * SPIGOLI)]);
+  assert.deepEqual([pietra.pvMax - pietra.pv, 5000 - n.pv, r.prevista.riflesso], [arriva(30), Math.round(30 * SPIGOLI), Math.round(30 * SPIGOLI)]);
   tocca(s, 'pietra'); R.esegui(s, 'granito', 'pietra');
   assert.equal(pietra.granito, granito.colpi);
   tocca(s, 'pietra'); s.punti = 3;
@@ -133,7 +134,7 @@ test('Spigoli e Granito: quanto subisce, quanto torna indietro, quanti colpi dur
     pietra.pv = pietra.pvMax; n.pv = 5000;
     r = colpisci(s, n, 'pietra', 31);
     const subito = Math.round(31 * (1 - granito.para));
-    assert.deepEqual([r.prevista.danno, pietra.pvMax - pietra.pv, 5000 - n.pv, pietra.granito], [subito, subito, 31 - subito, i - 1]);
+    assert.deepEqual([r.prevista.danno, pietra.pvMax - pietra.pv, 5000 - n.pv, pietra.granito], [arriva(subito), arriva(subito), 31 - subito, i - 1]);
   }
   tocca(s, 'pietra');
   assert.equal(R.blocco(s, 'granito'), null);
@@ -146,7 +147,7 @@ test('Granito: prima dimezza, poi lo scudo assorbe; se cade non riflette; il rif
   s.nemici = [n];
   Object.assign(pietra, { granito: 1, scudo: 5 });
   const { prevista } = colpisci(s, n, 'pietra', 100), subito = Math.round(100 * (1 - granito.para));
-  assert.deepEqual([prevista.danno, prevista.assorbito, prevista.riflesso, 5000 - n.pv], [subito - 5, 5, 100 - subito, 100 - subito]);
+  assert.deepEqual([prevista.danno, prevista.assorbito, prevista.riflesso, 5000 - n.pv], [arriva(subito) - 5, 5, 100 - subito, 100 - subito]);
   n.pv = 5000; pietra.pv = 5;
   assert.equal(colpisci(s, n, 'pietra', 50).prevista.riflesso, 0);
   assert.deepEqual([pietra.pv, n.pv], [0, 5000]);
@@ -160,7 +161,9 @@ test('gear del Guardiano di pietra: ogni livello cambia i numeri', () => {
   for (const id of ['pugni', 'lastra']) DATI.gear[id].livelli.forEach((l, i) => {
     const { s, pietra, n } = scontro({ gear: { [id]: i + 1 }, soloGear: true }), base = DATI.personaggi.pietra;
     s.nemici = [n];
-    assert.deepEqual([pietra.pvMax, pietra.attacco], [base.vita + (l.vita || 0), base.attacco + (l.attacco || 0)]);
+    const difesa = base.difesa + (l.difesa || 0);
+    assert.deepEqual([pietra.pvMax, pietra.difesa, pietra.attacco], [base.vita + (l.vita || 0), difesa, Math.round(difesa * (base.attacco / base.difesa + (l.resaDifesa || 0) / 100))]);
+    assert.ok(id === 'pugni' ? l.resaDifesa > 0 : l.difesa > 0);
     const percento = DATI.passive.spigoli.percento + (l.riflesso || 0);
     assert.equal(R.valoriPassiva(s, 'pietra', 'spigoli').percento, percento);
     colpisci(s, n, 'pietra', 100);
@@ -224,7 +227,7 @@ test('la Sacerdotessa cura e benedice anche lui; ulti e buff di coppia no', () =
   tocca(s, 'chierica'); assert.ok(R.esegui(s, 'benedizione', 'pietra'));
   tocca(s, 'pietra'); R.esegui(s, 'pugno', n.id);
   assert.equal(5000 - n.pv, Math.round(ATTACCO * DATI.skill.pugno.molt * (1 + DATI.skill.benedizione.benedice)));
-  assert.equal(colpisci(s, n, 'pietra', 10).prevista.danno, 10);
+  assert.equal(colpisci(s, n, 'pietra', 10).prevista.danno, arriva(10));
   s.energia = 100; n.marchiato = 1; pietra.pv = 0;
   assert.equal(R.bloccoUlti(s, 'fuocoIncrociato'), null);
   assert.ok(lui.pv > 0);

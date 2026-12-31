@@ -1132,7 +1132,7 @@ const ASPETTO = {
 
   // La scheda di un personaggio. lato: spazio per chi è, in orizzontale; palco, terra e piedi: altezza del suo riquadro, del pavimento, e dove poggia; riga: altezza di una statistica;
   // parti: le tab sotto a quelle dei personaggi, con lo spazio sopra, l'altezza e la larghezza massima; casella: una ulti nell'elenco; dettaglio: il riquadro di quella che si legge, di lato (dipende da quanto spazio c'è) o in basso, il suo pulsante, e altezza minima e massima dell'icona grande; apri: in orizzontale, quanto deve essere alto lo schermo perché le altre armi si vedano subito
-  scheda: { lato: 184, palco: 122, terra: 22, piedi: 110, riga: 24, icone: { vita: 'cura', attacco: 'mischia', velocita: 'turno', critico: 'marchio', dannoCritico: 'carica' },
+  scheda: { lato: 184, palco: 122, terra: 22, piedi: 110, riga: 24, icone: { vita: 'cura', attacco: 'mischia', difesa: 'scudo', velocita: 'turno', critico: 'marchio', dannoCritico: 'carica' },
     parti: { stacco: 8, alta: 32, massima: 160, icone: { gear: 'corazza', statistiche: 'mischia', abilita: 'stella', ulti: 'carica', membri: 'stendardo', insieme: 'legame', salvate: 'legenda' } },
     casella: { minima: 204, massima: 344, alta: 38 }, dettaglio: { lato: largo => Math.max(236, Math.min(340, Math.floor(largo * 0.4))), sotto: 200, tasto: 34, palco: [60, 110] }, apri: 560,
     bacheca: { minimo: 146, alto: 52, viso: 24 } },   // nella sede della gilda, ognuno di quelli che si possono assumere: quanto è largo almeno e quanto alto, e la striscia con il viso
@@ -1160,8 +1160,8 @@ const ASPETTO = {
   bestiario: { lato: largo => Math.max(296, Math.min(520, Math.floor(largo * 0.46))), casella: { minima: [92, 74, 56], alta: 78 }, capo: { minima: 92, alta: 106 }, sotto: 220, sottoFigura: 18, ranghi: { guardiano: 0x9fd8ff, boss: 0xf0b45c }, icone: { guardiano: 'stendardo', boss: 'stella' }, alte: { giardiniera: 105, custode: 104, entita: 108, guardarobiera: 98, lucchetto: 80, caporale: 103, manichino: 93, ombrello: 91, torre: 127 }, palco: [108, 230], terra: 18, piedi: 10 },
 
   // Il negozio. lato e sotto: spazio per il pezzo scelto, in orizzontale (dipende da quanto è largo lo schermo) e in verticale; casella: larghezza minima e massima di un pezzo, e altezza; vetrina: il riquadro del suo disegno;
-  // palco: altezza minima e massima del personaggio che lo prova; terra e piedi: altezza del pavimento, e quanto sopra al bordo poggia; tasti: altezza di compra e di indossa; alza: larghezza di quello che porta alla pagina del pezzo; facile: un refine si segnala solo se costa al massimo questa parte dell'oro che si ha; grigio: la sagoma di un pezzo non ancora trovato; inDue: l'icona del gear per le ulti in due
-  negozio: { lato: largo => Math.max(260, Math.min(340, Math.floor(largo * 0.32))), sotto: 250, casella: { minima: 168, massima: 240, alta: 52 }, vetrina: [38, 38], palco: [62, 160], terra: 18, piedi: 10, tasti: [36, 30], alza: 64, facile: 0.2, grigio: 0x6c7184, inDue: 'legame' },
+  // palco: altezza minima e massima del personaggio che lo prova; stretto: la minima quando le righe sotto non ci starebbero; terra e piedi: altezza del pavimento, e quanto sopra al bordo poggia; tasti: altezza di compra e di indossa; alza: larghezza di quello che porta alla pagina del pezzo; facile: un refine si segnala solo se costa al massimo questa parte dell'oro che si ha; grigio: la sagoma di un pezzo non ancora trovato; inDue: l'icona del gear per le ulti in due
+  negozio: { lato: largo => Math.max(260, Math.min(340, Math.floor(largo * 0.32))), sotto: 250, casella: { minima: 168, massima: 240, alta: 52 }, vetrina: [38, 38], palco: [62, 160], stretto: 48, terra: 18, piedi: 10, tasti: [36, 30], alza: 64, facile: 0.2, grigio: 0x6c7184, inDue: 'legame' },
 
   // La sala d'armi. icone: di ogni sezione, e di quelle ancora chiuse; stacco e alta: la fila delle sezioni, sotto al titolo; ulti: larghezza minima e massima della casella di una ulti, e altezza; sotto: quanto è alto in verticale il riquadro di quella che si legge;
   // colonne: gli skill tree delle ulti condivise, una colonna per ulti. raggi: del cerchio di un nodo, dal più comodo al più stretto; piede: il lato del riquadro in fondo a una colonna, con l'icona della ulti; tra: lo spazio tra due cerchi della stessa colonna, minimo e massimo;
@@ -1186,7 +1186,7 @@ const ASPETTO = {
   // primo: a che punto del raggio sta il primo anello; tocco: quanto lontano dal centro di un nodo vale ancora un tocco; linea: il colore degli archi appena accennati; zoom: fin dove si ingrandisce, e quanto a ogni tocco di pulsante; statistiche e icone: l'icona dei nodi di sole statistiche e quella di ogni altro nodo
   albero: { tab: { verticale: 50, orizzontale: 32, minima: 36, freccia: 34 }, sotto: 146, lato: 256, riga: 34,
     raggi: [[18, 12], [16, 11], [14, 10], [12, 9]], vicini: 5, margine: 6, anelli: 4, angoli: [78, 38], stira: [0.75, 2.4], primo: [0.3, 0.36, 0.42, 0.24], tocco: 24, linea: 0x363c5a, zoom: { massimo: 3, passo: 1.5 },
-    statistiche: { attacco: 'mischia', vita: 'cura', critico: 'stella', dannoCritico: 'carica', cure: 'benedizione' }, icone: {
+    statistiche: { attacco: 'mischia', vita: 'cura', difesa: 'scudo', critico: 'stella', dannoCritico: 'carica', cure: 'benedizione' }, icone: {
     affondoLetale: 'mischia', guardiaDoppia: 'scudo', spazzataDoppia: 'mischia',
     marchioDoppio: 'marchio', frecciaPunto: 'tiro', coperturaDoppia: 'tiro',
     curaPunto: 'cura', luceDoppia: 'benedizione', benedizioneDoppia: 'buff', primaTu: 'turno',

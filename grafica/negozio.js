@@ -123,18 +123,18 @@ Object.assign(Schermate.prototype, {
     dopo.gear[id] = livello;
     R.equipaggia(dopo, id);
     const [a, b] = [pr, dopo].map(x => this.statisticheDi(x, per)), cambia = k => Math.round((b[k] - a[k]) * 100) / 100;
-    const scrive = (k, n) => (k === 'dannoCritico' ? 'x' : '') + this.partita.cifra(n) + (k === 'critico' ? '%' : '');
+    const scrive = (k, n) => (k === 'resa' ? this.scriveResa(n) : (k === 'dannoCritico' ? 'x' : '') + this.partita.cifra(n) + (k === 'critico' ? '%' : ''));
     const suo = pr.equip[per][slot], ulti = this.effettoUlti(id, { corto: true }), ultiPersa = suo === id ? '' : this.effettoUlti(suo, { perso: true, corto: true });
-    const principali = ['vita', 'attacco', 'velocita', 'critico', 'dannoCritico'], altri = this.altriEffetti(a), voci = [...principali, ...altri], sale = voci.some(k => cambia(k) > 0) || (suo !== id && !!ulti && R.serveAdesso(pr, id)), scende = voci.some(k => cambia(k) < 0) || !!ultiPersa;
-    return { livello, slot, esito: sale && !scende ? 'meglio' : scende && !sale && !ulti ? 'peggiore' : 'incerto', numeri: principali.filter(cambia).map(k => ({ nome: k, prima: scrive(k, a[k]), dopo: scrive(k, b[k]), sale: cambia(k) > 0 })),
-      speciali: this.vociGear(id, livello, ['attacco', 'vita']), ulti, ultiPersa, persi: altri.filter(k => cambia(k) < 0).map(k => this.cambioGear(k, a[k], b[k])) };
+    const principali = [...this.principaliDi(per), 'resa'], altri = this.altriEffetti(a), voci = [...principali, ...altri], sale = voci.some(k => cambia(k) > 0) || (suo !== id && !!ulti && R.serveAdesso(pr, id)), scende = voci.some(k => cambia(k) < 0) || !!ultiPersa;
+    return { livello, slot, esito: sale && !scende ? 'meglio' : scende && !sale && !ulti ? 'peggiore' : 'incerto', numeri: principali.filter(cambia).map(k => ({ nome: k, scritto: k === 'resa' ? this.siglaResa(per) : this.s(k), prima: scrive(k, a[k]), dopo: scrive(k, b[k]), sale: cambia(k) > 0 })),
+      speciali: this.vociGear(id, livello, ['attacco', ...this.mainDi(id)]), ulti, ultiPersa, persi: altri.filter(k => cambia(k) < 0).map(k => this.cambioGear(k, a[k], b[k])) };
   },
   livelloDiProva(id) { const { progressi: pr } = this.partita, { per, slot } = D.gear[id]; return pr.gear[id] || Math.max(1, Math.min(R.livelloMassimo(pr, id), pr.gear[pr.equip[per][slot]])); },
   dettaglio(c, id, { x, y, l, a }, verticale) {
     const { partita: p } = this, pr = p.progressi, C = ASPETTO.colori, { per, slot } = D.gear[id], vende = this.inVendita(id), n = pr.gear[id], refine = R.refineDi(pr, id), massimo = R.dati.crescitaGear.refine.prezzi.length;
     const chiede = this.daConfermare === id && this.chiede(id), suo = pr.equip[per][slot], addosso = suo === id, q = this.confrontoPezzo(id), manca = vende ? vende.prezzo - pr.oro : 0, siMette = !addosso && R.possiede(pr, id);
     // In basso, sempre nello stesso posto: compra, e se il pezzo c'è già la sua pagina e indossa. Quando il pulsante fa la domanda in verticale si prende tutta la riga
-    const { palco, tasti: [alto, basso], alza } = ASPETTO.negozio, prezzo = vende && p.cifra(vende.prezzo);
+    const { palco, stretto, tasti: [alto, basso], alza } = ASPETTO.negozio, prezzo = vende && p.cifra(vende.prezzo);
     const compra = vende && [chiede ? this.b(n ? 'nonAddosso' : q.esito, { prezzo }) : manca > 0 ? this.v('manca', { prezzo, manca: p.cifra(manca) }) : n ? this.b('compraRefine', { refine: vende.refine, prezzo }) : this.v('compra', { prezzo }), () => this.compraPezzo(id), { icona: manca > 0 ? undefined : 'oro', vivo: manca <= 0, spento: manca > 0, tasto: 'sblocca' }];
     const alPezzo = () => this.apriPezzo(id), altri = [n > 0 && [this.b('alza'), alPezzo, { tasto: [null, 'L'], vivo: addosso && this.siAlza(id) }], siMette && [this.b('indossa'), () => this.indossaPezzo(id), { tasto: 'indossa', vivo: !vende }]].filter(Boolean);
     if (n > 0) this.tastiPezzo = { l: alPezzo };
@@ -155,14 +155,17 @@ Object.assign(Schermate.prototype, {
       const { testo, ids } = Glossario.segna(frase, p.lingua, { mosse: false, tranne: p.t('gear.' + id), visti: c.visti, chi: D.gear[id].per });
       for (const r of c.aCapo(testo, l)) { const { pulita, parole } = Glossario.leggi(r, ids); righe.push([pulita, colore, parole]); }
     };
-    const main = R.principale(id), senza = addosso && n > 0;   // ce l'ha e lo indossa: conta solo che cosa cambia con il prossimo refine
+    const main = this.mainDi(id), senza = addosso && n > 0;   // ce l'ha e lo indossa: conta solo che cosa cambia con il prossimo refine
     if (n > 0 && vende) {
-      const [ora, poi] = [refine, refine + 1].map(k => R.effettiGear(id, n, k)[main] || 0), scrive = (quanto, k) => (ora < poi ? p.cifra(quanto) : `+${Math.round(k * R.dati.crescitaGear.refine.base * 100)}%`);   // ai primi livelli è troppo poco per vedersi nel numero: si dice la percentuale
       if (senza) righe.push([this.b('conRefine', { prima: refine, refine: refine + 1 }), C.tenue]);
-      righe.push({ nome: (senza ? '' : this.b('refine', { refine: refine + 1, massimo }) + ': ') + this.siglaMain(id), prima: scrive(ora, refine), dopo: scrive(poi, refine + 1), sale: true });
+      main.forEach((stat, i) => {
+        const [ora, poi] = [refine, refine + 1].map(k => R.effettiGear(id, n, k)[stat] || 0), scrive = (quanto, k) => (ora < poi ? this.scriveMain(stat, quanto) : `+${Math.round(k * R.dati.crescitaGear.refine.base * 100)}%`);   // ai primi livelli è troppo poco per vedersi nel numero: si dice la percentuale
+        const da = senza || i ? '' : this.b('refine', { refine: refine + 1, massimo }) + ': ', sigla = this.siglaStat(stat), prima = scrive(ora, refine), dopo = scrive(poi, refine + 1), stretta = c.larga(`${da}${sigla} ${prima} → ${dopo}`) > l;   // allora si dice solo che è attacco
+        righe.push({ scritto: da + (stretta ? this.siglaStat('attacco') : sigla), prima, dopo, sale: true });
+      });
     }
     if (senza) {                              // che cosa diventa la sua passiva, o che cosa fa se i refine sono finiti
-      const dopo = refine + (vende ? 1 : 0), sua = this.vociGear(id, n, [main], dopo).join(', '), perUlti = this.effettoUlti(id, { corto: true, refine: dopo });
+      const dopo = refine + (vende ? 1 : 0), sua = this.vociGear(id, n, main, dopo).join(', '), perUlti = this.effettoUlti(id, { corto: true, refine: dopo });
       Object.assign(q, { numeri: [], speciali: sua ? [sua] : [], ulti: perUlti });
       if (vende && !sua && !perUlti) righe.push(...c.aCapo(this.b('senzaPassiva', { stat: this.siglaMain(id) }), l).map(r => [r, C.tenue]));
     }
@@ -176,9 +179,10 @@ Object.assign(Schermate.prototype, {
       const posto = Math.floor((fondo - y - 12 - palco[0]) / 14) - righe.length, { ulti } = D.gear[suo];
       scrivi(this.maiuscola(!ulti || c.aCapo(q.ultiPersa, l).length <= posto ? q.ultiPersa : p.t('gearUlti.persoCorto', { ulti: this.nomeUltiCorto(ulti) })), C.male);
     }
-    const sub = c.aCapo(this.rigaSubstat(id), l);   // le sue substat, solo dove avanza spazio
-    if (sub[0] && righe.length + sub.length <= Math.floor((fondo - y - 18 - palco[0]) / 14)) righe.push(...sub.map(r => [r, C.tenue]));
-    const h = Math.max(palco[0], Math.min(palco[1], fondo - y - righe.length * 14 - 18)), largo = Math.floor(l * 0.4);
+    const posti = Math.floor((fondo - y - 18 - palco[0]) / 14), resa = righe.findIndex(r => r.nome === 'resa'), sub = c.aCapo(this.rigaSubstat(id), l);   // le sue substat, solo dove avanza spazio
+    if (righe.length > posti && resa >= 0) righe.splice(resa, 1);   // dove è stretto basta l'attacco, che la conta già
+    if (sub[0] && righe.length + sub.length <= posti) righe.push(...sub.map(r => [r, C.tenue]));
+    const h = Math.max(righe.length > posti ? stretto : palco[0], Math.min(palco[1], fondo - y - righe.length * 14 - 18)), largo = Math.floor(l * 0.4);
     this.indossoProva(c, id, q.livello, x, y, largo, h);
     // Accanto: che cos'è e a che livello sta
     const X = x + largo + 8, L = l - largo - 8, nome = c.aCapo(p.t('gear.' + id), L);
@@ -193,7 +197,7 @@ Object.assign(Schermate.prototype, {
         return c.sottolinea(x, Y, parole, (zona, parola) => c.tocchi.push({ ...zona, parola, azione: () => this.spiegazione.apri(parola, p) }));
       }
       const freccia = `${r.prima} → `, dopo = x + l - c.larga(r.dopo);
-      c.testo(x, Y, ['vita', 'attacco', 'velocita', 'critico', 'dannoCritico'].includes(r.nome) ? this.s(r.nome) : r.nome, C.testo);
+      c.testo(x, Y, r.scritto, C.testo);
       c.testo(dopo - c.larga(freccia), Y, freccia, C.tenue);
       c.testo(dopo, Y, r.dopo, r.sale ? C.bene : C.male);
     });

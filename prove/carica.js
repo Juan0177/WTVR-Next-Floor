@@ -4,10 +4,12 @@ const pagina = fs.readFileSync(path.join(__dirname, '../prototipo/index.html'), 
 const script = [...pagina.matchAll(/<script>([\s\S]*?)<\/script>/g)].slice(0, 3).map(m => m[1]).join('\n');
 // Gli animali restano fuori dai gruppi, così ogni prova sa quali nemici incontra. animali: true li fa entrare come nel gioco
 // difese: false toglie difesa e resistenza al fuoco ai nemici, per le prove che contano i danni di altro
-module.exports = ({ difese = true, animali = false } = {}) => {
+// torre: false toglie il rinforzo a piani e regioni, per le prove che contano quante volte succede una cosa: quanto dura uno scontro non dipende da come è tarata la torre
+module.exports = ({ difese = true, animali = false, torre = true } = {}) => {
   const gioco = new Function(script + '\nreturn { DATI, TESTI, traduci, creaRegole };')();
   if (!difese) for (const n of Object.values(gioco.DATI.nemici)) { delete n.difesa; delete n.resiste?.fuoco; }
   if (!animali) gioco.DATI.animali.probabilita = 0;
+  if (!torre) for (const r of Object.values(gioco.DATI.regioni)) for (const x of [r, ...r.piani]) delete x.torre;
   return gioco;
 };
 // Quanto toglie davvero un colpo nemico, [vita, scudo], da confrontare con quanto era previsto: se un compagno lo segue ci sono dentro tutti e due i colpi. dopo: gli eventi dal colpo in poi

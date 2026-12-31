@@ -368,3 +368,46 @@ test('gear per le ulti: nel riquadro di una ulti si legge chi la rinforza, solo 
     assert.ok(!apri('pietra', 'frana').includes(S.s('rinforzata', { pezzi: '' }).slice(0, -1)));
   }
 });
+
+// --- Chi fa i danni con la vita o con la difesa ---
+const SCALE = Object.keys(R.dati.personaggi).filter(id => R.dati.personaggi[id].scala), unaRiga = f => scritto(f).replace(/\s+/g, ' ');
+test('la riga Difesa c\'è solo per chi ci fa i danni, con il suo numero e quanto viene dal gear', () => {
+  assert.equal(SCALE.length, 9);
+  for (const lingua of lingue) for (const pieno of [false, true]) {
+    const S = scheda(lingua, 1276, 636, { pieno }), { partita: p } = S, pr = p.progressi; if (pieno) assumi(pr);
+    for (const id of S.presenti()) {
+      Object.assign(S, { ramo: id, parte: 'gear' }); S.rifai();
+      const { difesa } = R.statistiche(pr, id), voce = S.valoriScheda(id).find(v => v.nome === 'difesa'), nome = TESTI[lingua].grafica.scheda.difesa, corto = TESTI[lingua].grafica.scheda.corti.difesa, q = S.corpo.scritte.find(q => [nome, corto].includes(q.t));
+      assert.equal(!!voce, R.dati.personaggi[id].scala === 'difesa', id); assert.equal(!!q, !!voce, id);
+      if (!voce) { assert.equal(difesa, 0); continue; }
+      assert.equal(voce.valore, p.cifra(difesa));
+      assert.ok(S.corpo.scritte.some(k => k.y === q.y && k.t === voce.valore), `${id}: ${voce.valore}`);
+      if (pieno) assert.equal(voce.piu, '+' + p.cifra(difesa - R.statistiche({ ...pr, equip: { ...pr.equip, [id]: {} }, nodi: [], tempra: {}, sovratempra: [] }, id).difesa));
+    }
+  }
+});
+test('sotto alle statistiche si legge da dove viene l\'attacco, e la resa scritta dà davvero quell\'attacco', () => {
+  for (const lingua of lingue) for (const [largo, alto] of FORMATI) {
+    const S = scheda(lingua, largo, alto), { partita: p } = S, pr = p.progressi; assumi(pr);
+    for (const id of S.presenti()) {
+      Object.assign(S, { ramo: id, parte: 'gear' }); S.rifai();
+      const s = R.statistiche(pr, id), testo = unaRiga(S.corpo), { scala: frasi } = TESTI[lingua].grafica.scheda;
+      if (!s.scala) { for (const f of Object.values(frasi)) assert.ok(!testo.includes(f.split('{')[0].trim()), id); continue; }
+      assert.ok(testo.includes(S.daScala(s)), `${id}: ${S.daScala(s)} in ${testo}`);
+      const resa = Math.round(s.resa * 100); assert.ok(resa > 0 && S.daScala(s).includes(`${p.cifra(resa)}%`), `${id} ${resa}`);
+      assert.ok(Math.abs(s[s.scala] * resa / 100 - s.attacco) <= s[s.scala] / 200 + 1, `${id}: ${s[s.scala]} x ${resa}% e ${s.attacco}`);
+      if (s.scala === 'difesa') assert.ok(S.daScala(s).includes(p.cifra(Math.round((s.para + s.difesaPiu) * 1000) / 10) + '%'), id); else assert.equal(s.para, 0, id);
+    }
+  }
+});
+test('scala, resa, para e difesa non finiscono tra gli altri effetti, e nei confronti la resa è in percento', () => {
+  const S = scheda('it', 1276, 636), pr = S.partita.progressi; assumi(pr);
+  for (const id of SCALE) {
+    assert.ok(!S.altriEffetti(R.statistiche(pr, id)).some(k => ['scala', 'resa', 'para', 'difesa'].includes(k)), id);
+    const suoi = Object.keys(R.dati.gear).filter(g => R.dati.gear[g].per === id && R.possiede(pr, g)), arma = suoi.find(g => R.dati.gear[g].iniziale && R.dati.gear[g].slot === 'arma'), altra = suoi.find(g => g !== arma && R.dati.gear[g].slot === 'arma' && !R.dati.gear[g].livelli[0].moltAttacco);
+    metti(S, arma); pr.gear[altra] = 1;
+    const prima = R.statistiche(pr, id).resa, poi = structuredClone(pr); R.equipaggia(poi, altra);
+    const perde = S.confrontoGear(id, altra).map(q => q.testo).join(' '), cala = Math.round((prima - R.statistiche(poi, id).resa) * 1e4) / 100;
+    assert.ok(perde.includes(`${S.siglaResa(id)} −${S.scriveResa(cala)}`), `${id}: ${cala} in ${perde}`);
+  }
+});

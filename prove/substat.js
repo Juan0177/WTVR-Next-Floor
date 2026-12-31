@@ -193,9 +193,11 @@ test('le statistiche salgono di quanto dice ogni riga, e solo con i pezzi indoss
   const somma = R.sommaSubstat(p, 'chierica'), con = R.statistiche(p, 'chierica', 1), senza = R.statistiche({ ...p, substat: null }, 'chierica', 1), v = k => SB.voci[k][ALTO];
   for (const k of Object.values(righe).flat()) vicino(somma[k], v(k) / 100, k);
   assert.equal(somma.critDanno, 0);
-  for (const k of ['attacco', 'vita', 'velocita']) vicino(con[k], senza[k] * (1 + v(k) / 100), k, 1);
+  for (const k of ['vita', 'velocita']) vicino(con[k], senza[k] * (1 + v(k) / 100), k, 1);
+  // lei colpisce in base alla vita: la riga d'attacco non le serve, quella di vita alza anche i suoi colpi e parte delle sue cure
+  vicino(con.attacco, senza.attacco * (1 + v('vita') / 100), 'attacco', 2);
   vicino(con.critico - senza.critico, v('critico') / 100, 'critico'); assert.equal(con.critDanno, senza.critDanno);
-  vicino(con.piuCure - senza.piuCure, v('cure'), 'cure', 0.05); vicino(con.ricarica - senza.ricarica, v('ricarica'), 'ricarica', 0.05); assert.equal(senza.ricarica, 0);
+  vicino(con.piuCure - senza.piuCure, v('cure') + v('vita') * DATI.scale.cure, 'cure', 0.05); vicino(con.ricarica - senza.ricarica, v('ricarica'), 'ricarica', 0.05); assert.equal(senza.ricarica, 0);
   const altro = PEZZI.find(id => D.gear[id].per === 'chierica' && D.gear[id].slot === 'arma' && !Object.values(p.equip.chierica).includes(id));
   metti(p, altro, [['attacco', ALTO], ['critDanno', ALTO], ['vita', ALTO]]); p.gear[altro] = 1;
   assert.deepEqual(R.sommaSubstat(p, 'chierica'), somma);
@@ -206,8 +208,11 @@ test('le statistiche salgono di quanto dice ogni riga, e solo con i pezzi indoss
 });
 test('in campo si cura di più con le cure', () => {
   const p = progressi(), cura = p => R.valoriSkill(R.nuovaRun(1, p), 'chierica', 'cura').cura, senza = cura({ ...p, substat: null });
+  // le righe di vita dei suoi pezzi contano in parte anche per le cure: qui si toglie quella dell'arma, e si contano le due insieme
+  metti(p, p.equip.chierica.arma, [['critico', 0]]);
   metti(p, p.equip.chierica.armatura, [['vita', 0], ['critico', 0], ['cure', ALTO]]);
-  vicino(cura(p), senza * (1 + SB.voci.cure[ALTO] / 100), 'cura', 1);
+  const base = R.statistiche({ ...p, substat: null }, 'chierica').piuCure, piu = SB.voci.cure[ALTO] + SB.voci.vita[0] * DATI.scale.cure;
+  vicino(cura(p), senza * (1 + (base + piu) / 100) / (1 + base / 100), 'cura', 1);
 });
 // Quanta energia arriva con molti attacchi base di quel personaggio, senza mai riempirla
 function energia(p, chi, skill, di) {
