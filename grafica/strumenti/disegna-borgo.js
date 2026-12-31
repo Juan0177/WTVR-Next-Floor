@@ -547,6 +547,8 @@ const GENTE = {
   linda:      { pelle: '#ecbc98', capelli: '#7a4a30', luce: '#b07848', veste: '#7ea4c0', ombra: '#4c708e', gambe: '#4c708e', cinta: '#4c708e', lunghi: true, gonna: true, grembiule: '#e4ecee', balza: ['#5c86a8'], fazzoletto: ['#e8f0f4', '#94acbc', '#4c84b4'], secchio: ['#a87444', '#7c8ca4', '#b4ecfa'], asse: ['#b8804c', '#c8d4e0', '#7c8ca4'] },
   nilo:       { pelle: '#b88460', capelli: '#5c5450', luce: '#8c827a', veste: '#2f6a5c', ombra: '#1c443c', gambe: '#2a3a3c', cinta: '#c8a468', scarpe: '#4a3a34', barba: '#5c5450', corda: ['#d8b878', '#8c6a3c'], suovest: ['#2f6a5c', '#1c443c', '#7cc4a8'] },
   zeno:       { pelle: '#e4b494', capelli: '#3a2a48', luce: '#7a5c98', veste: '#c0343c', ombra: '#6a2c88', gambe: '#4a2c64', cinta: '#ffc84a', scarpe: '#241c2c', razzi: [['#e8483c', '#ffe08a'], ['#8a4cc8', '#ffffff'], ['#f0a83c', '#e8483c']], cilindrone: ['#3c3048', '#6c5880', '#c0343c', '#ff9a3c'] },
+  // Il Caporale quando viene di persona a riscuotere: il mazzo dei cartellini e la bombetta li mette ROBA
+  caporale:   { pelle: '#d8a080', capelli: '#2c2228', luce: '#5a4650', veste: '#b08a48', ombra: '#745628', gambe: '#3a3038', cinta: '#745628', scarpe: '#2a2028', gonna: true, calvo: true, spalla: ['#5c3c30', '#3c2620', '#8a6048'], assunti: ['#f6ecd0', '#b03038'], baffo: '#2c2228', bombetta: ['#3a2c34', '#6a5460', '#a83038', '#f6ecd0'] },
   signora:      { pelle: '#edbb92', capelli: '#d8d8dc', luce: '#ffffff', veste: '#c84a7a', ombra: '#8c2e54', gambe: '#8c2e54', cinta: '#ffe08a', lunghi: true, gonna: true, cappello: '#ffe08a' },
   // Insegna le ulti in due nella sala d'armi. secca: spalle strette; crocchia: i capelli raccolti, con lo spillone
   ottavia:      { pelle: '#c08a68', capelli: '#b4b8c4', luce: '#e4e8f0', veste: '#7a3038', ombra: '#4e1e2a', gambe: '#2f2c3c', cinta: '#d8c49a', scarpe: '#1f1c28', petto: ['#a8894e', '#745a30'], secca: true, crocchia: '#d8a83c', strumento: 'legno' },
@@ -579,6 +581,9 @@ const ROBA = {
       else if (fianco) { q.rett(4, b, 7, 4, c); q.poligono([[4, b], [7, b], [5, b + 8], [2, b + 8]], ombra); q.rett(2, b + 8, 4, 1, frangia); q.punto(8, b + 2, stella); }
       else { q.rett(2, b, 12, 3, c); q.rett(4, b + 3, 8, 1, c); q.rett(6, b + 4, 4, 1, c); q.rett(2, b + 3, 2, 1, frangia); q.rett(12, b + 3, 2, 1, frangia); q.rett(7, b + 5, 2, 1, frangia); q.punto(4, b + 1, stella); q.punto(11, b + 1, stella); }
     }); },
+    assunti(t, { b, fianco, dietro }, [c, timbro]) { if (!dietro) for (const [x, y] of fianco ? [[4, 4], [8, 5]] : [[3, 4], [10, 4], [6, 5]]) { t.pezzo(NERO, q => q.rett(x, b + y, 3, 4, c)); t.rett(x + 1, b + y + 2, 1, 1, timbro); } },
+    bombetta(t, { h, fianco, dietro }, [c, luce, nastro, carta]) { t.pezzo(NERO, q => { q.rett(5, h - 1, 6, 1, c); q.rett(4, h, 8, 3, c); q.rett(4, h + 2, 8, 1, nastro); q.rett(2, h + 3, 12, 1, c); q.rett(6, h - 1, 3, 1, luce); if (!dietro) q.rett(fianco ? 9 : 8, h - 1, 3, 4, carta); }); if (!dietro) t.rett(fianco ? 10 : 9, h + 1, 1, 1, nastro); },
+    baffo(t, { h, fianco, dietro }, c) { if (dietro) return; const x = fianco ? 9 : 5, l = fianco ? 4 : 6; t.rett(x, h + 8, l, 2, c); t.rett(x + l, h + 7, 1, 2, c); if (!fianco) t.rett(x - 1, h + 7, 1, 2, c); t.rett(x + 1, h + 10, l - 2, 1, '#ffffff'); },
     guance(t, { h, fianco, dietro }, c) { if (!dietro) for (const x of fianco ? [9] : [4, 10]) t.rett(x, h + 8, 2, 1, c); },
     cuffione(t, { h, dietro }, [c, ombra, luce]) { t.pezzo(NERO, q => { q.rett(3, h - 2, 10, 4, c); q.rett(3, h - 2, 3, 4, ombra); q.rett(6, h - 2, 4, 1, luce); q.rett(3, h + 2, 10, 2, luce); if (dietro) q.rett(3, h + 3, 10, 1, ombra); }); },
     forno(t, { b, fianco, dietro }, [c, ombra, luce, buio, brace, viva]) {
@@ -852,4 +857,24 @@ function tombaBecchino() {
   t.pezzo(NERO, q => { q.rett(1, 36, 16, 3, SUOLO); }); t.rett(2, 36, 5, 1, SUOLO_CHIARO); t.rett(10, 36, 3, 1, SUOLO_CHIARO); t.rett(4, 38, 9, 1, SUOLO_SCURO);
   return t;
 }
-for (const [nome, t] of [['solchi', solchi()], ['registro', registro()], ['vanga', vangaPiantata()], ['cartello-freccia', cartelloFreccia()], ['impronte', impronte()], ['fosse-piccole', fossePiccole()], ['tomba-becchino', tombaBecchino()]]) salvaIndizio(nome, t);
+// Il carro della gilda: dovevano scenderne in otto. Sopra c'è solo il registro delle consegne, aperto. pieno: quando sono arrivati tutti, con il pane, il sapone e i cartelloni
+function carro(pieno) {
+  const t = new Tela(64, 48), [L, LC, LS] = ['#a4774a', '#d0a068', '#6e4a30'], C = ['#f0e6cc', '#a8987c', '#5a4a48'];
+  const ruota = x => { t.pezzo(NERO, q => { q.ellisse(x, 38, 8, 8, LS); q.ellisse(x, 38, 6, 6, null); }); t.pezzo(null, q => { for (const [a, b] of [[6, 0], [0, 6], [4, 4], [4, -4]]) q.linea(x - a, 38 - b, x + a, 38 + b, L); q.ellisse(x, 38, 2, 2, '#8a8fa8'); q.rett(x - 4, 31, 5, 1, LC); }); };
+  t.pezzo(NERO, q => { q.linea(48, 30, 61, 44, LS, 2); q.linea(59, 45, 62, 43, LS, 2); });                      // le stanghe a terra: non c'è nessuno che lo tiri
+  t.pezzo(NERO, q => { for (const x of [3, 24, 46]) q.rett(x, 18, 3, 10, LS); q.rett(2, 18, 48, 3, L); q.rett(2, 18, 48, 1, LC); });     // la sponda di dietro
+  if (pieno) {
+    t.pezzo(NERO, q => { for (const [x, h, c] of [[33, 3, '#c8565a'], [37, 0, '#6a94b8'], [41, 5, '#d8a848']]) { q.rett(x, h, 4, 27 - h, C[0]); q.rett(x, h + 4, 4, 5, c); q.rett(x + 3, h, 1, 27 - h, C[1]); } });       // i cartelloni arrotolati
+    for (const [x, y] of [[8, 9], [4, 12], [12, 12]]) { t.pezzo(NERO, q => q.ellisse(x + 3, y + 1, 4, 3, '#d88a3c')); t.rett(x + 1, y - 1, 4, 1, '#ffcc7c'); for (const d of [1, 4]) t.rett(x + d, y, 1, 2, '#8a4a24'); } t.pezzo(NERO, q => { q.rett(3, 14, 16, 13, L); q.rett(3, 14, 16, 1, LC); q.rett(3, 20, 16, 1, LS); });   // il pane
+    t.pezzo(NERO, q => { for (const [x, y, c] of [[21, 13, '#a8d8c8'], [27, 13, '#f0c0cc'], [24, 9, '#f4f4e4']]) { q.rett(x, y, 5, 4, c); q.rett(x, y, 5, 1, '#ffffff'); } }); t.pezzo(NERO, q => { q.rett(20, 17, 13, 10, '#8c97a8'); q.rett(20, 17, 13, 1, '#c8d4e0'); q.rett(20, 22, 13, 1, '#5e6878'); });     // il sapone
+    t.pezzo(NERO, q => { q.rett(43, 9, 9, 18, C[0]); q.rett(43, 26, 9, 1, C[1]); }); t.rett(45, 11, 5, 5, '#c8565a'); for (const [a, b] of [[45, 11], [49, 11], [47, 13], [45, 15], [49, 15], [46, 12], [48, 12], [46, 14], [48, 14]]) t.rett(a, b, 1, 1, '#ffe08a'); for (const y of [18, 20, 22]) t.rett(45, y, y === 22 ? 3 : 5, 1, C[2]);                                           // e uno già srotolato
+  } else {
+    t.pezzo(NERO, q => { q.poligono([[15, 25], [18, 18], [27, 20], [36, 18], [39, 25]], SANGUE_SCURO); q.poligono([[16, 24], [19, 16], [26, 18], [26, 25]], C[0]); q.poligono([[28, 25], [28, 18], [35, 16], [38, 24]], C[0]); q.rett(27, 18, 1, 8, C[1]); });      // quattro pagine, due nomi a pagina
+    for (const [x, y] of [[20, 19], [19, 22], [30, 19], [30, 22]]) { t.rett(x, y, 5, 1, C[2]); t.rett(x, y + 1, 3, 1, '#c8323c'); } t.rett(36, 25, 2, 5, '#c8323c');
+    t.pezzo(NERO, q => { q.linea(8, 21, 6, 32, '#c8a468'); q.rett(5, 31, 3, 2, '#c8a468'); q.linea(44, 21, 47, 31, '#c8a468'); });     // due corde slacciate
+  }
+  t.pezzo(NERO, q => { q.rett(1, 27, 51, 6, L); q.rett(1, 27, 51, 1, LC); q.rett(1, 32, 51, 1, LS); }); for (const x of [13, 26, 39]) t.rett(x, 28, 1, 4, LS); for (const x of [3, 49]) t.rett(x, 29, 1, 2, '#c8ccd8');
+  ruota(12); ruota(40);
+  return t;
+}
+for (const [nome, t] of [['carro', carro()], ['carro-pieno', carro(true)], ['solchi', solchi()], ['registro', registro()], ['vanga', vangaPiantata()], ['cartello-freccia', cartelloFreccia()], ['impronte', impronte()], ['fosse-piccole', fossePiccole()], ['tomba-becchino', tombaBecchino()]]) salvaIndizio(nome, t);
