@@ -67,7 +67,7 @@ Object.assign(Schermate.prototype, {
         righe: [...nemici.flatMap(n => [{ testo: p.nomeCapo(n.tipo) + (n.quanti > 1 ? ` x${n.quanti}` : ''), piana: true, colore: C.testo }, { testo: mosse(n.tipo), piana: true }]),
           { testo: t('buff', { nome: p.t(`buff.${buff}.nome`) }), piana: true, colore: C.oro }, { testo: p.t(`buff.${buff}.testo`, R.valoriBuff(stato, buff)), colore: C.testo }] })), 180);
       if (stato.dimenticati.length) f.paragrafo(this.inCasa('dimentica.gia', { elenco: stato.dimenticati.map(x => this.ricordo(x)).join(', ') }), undefined, true);
-      if (stato.piano) f.paragrafo(p.t('ui.recupero', { elenco: stato.eroi.map(e => `${p.nomeEroe(e.id)} ${p.cifra(e.pvPrima)} → ${p.cifra(e.pv)}`).join(', ') }), undefined, true);
+      if (stato.piano) this.vitaDopo(f, p);
       this.portaCamerino(f, p, 'percorso');
     });
   },
