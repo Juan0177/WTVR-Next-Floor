@@ -1,6 +1,7 @@
 // Difesa e resistenze dei nemici: node --test prove/difese.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const carica = require('./carica'), { DATI, TESTI, creaRegole } = carica(), G = DATI.generali;
+const { primaDeiLivelli } = require('./gear-vecchio');
 const calmo = { ...DATI, generali: { ...G, critProbabilita: 0 } }, R = creaRegole(calmo);   // niente critici: i danni sono esatti
 const tipi = Object.keys(DATI.nemici), regioni = Object.keys(DATI.regioni).filter(id => !R.conMete(id));
 
@@ -137,7 +138,7 @@ test('una run salvata prima della 28 riprende, con la stessa parte di vita', () 
   for (const id of regioni) p.completate[id] = 1;
   const s = R.iniziaRun(p, 3, false, 'fucina'), v = JSON.parse(R.scriviSalvataggio(p, {}, s));
   s.nemici[0].pv = v.run.nemici[0].pv = 20;
-  v.versione = 27;
+  primaDeiLivelli(DATI, v).versione = 27;
   carica.primaDelleDifese(v.run, DATI);
   const letto = R.leggiSalvataggio(JSON.stringify(v));
   assert.ok(letto.convertito);

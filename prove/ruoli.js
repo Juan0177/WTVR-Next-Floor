@@ -1,6 +1,7 @@
 // I ruoli dei nemici: chi provoca, chi cura, chi dà scudi, chi rialza, chi segue i compagni, chi esplode, chi mescola le carte e chi succhia. node --test prove/ruoli.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, creaRegole } = require('./carica')(), { tolto } = require('./carica'), VERI = require('./carica')({ animali: true }).DATI;
+const { primaDeiLivelli } = require('./gear-vecchio');
 DATI.generali.critProbabilita = 0;            // niente critici: i danni sono esatti
 const R = creaRegole(DATI), D = R.dati, copia = x => structuredClone(x), A = DATI.azioniNemici;
 const COMPAGNI = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].ruolo !== 'protagonista');
@@ -462,7 +463,7 @@ test('ogni stato dei ruoli si salva a metà scontro e si rilegge uguale; una run
     siRilegge(p, s, nome);
   }
   const p = progressi(), s = R.nuovaRun(3, p, false, 'cripta'), v = JSON.parse(R.scriviSalvataggio(p, {}, s));
-  v.versione = 53;
+  primaDeiLivelli(DATI, v).versione = 53;
   for (const n of v.run.nemici) { delete n.provoca; delete n.dono; }
   const letto = R.leggiSalvataggio(JSON.stringify(v));
   assert.ok(letto.convertito);

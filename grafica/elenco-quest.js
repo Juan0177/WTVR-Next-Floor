@@ -18,6 +18,8 @@ const Quest = {
   // Chi si assume alla sede: quelli della gilda e, più avanti, chi viene con i due della storia. Il capitano no, ha una quest sua
   daAssumere: p => (p.progressi.gilda ? R.inVendita(p.progressi) : R.primiGilda).filter(id => id !== DATI.gilda.quest.chi),
   assunto: ({ progressi: q }, id) => !!(R.comprabile(id) ? q.reclute : q.gilda)?.includes(id),
+  // Le substat di un pezzo cambiano anche da sole, salendo di livello: qui conta solo se si è tirato, cioè se una riga non è più quella di partenza, o se un tiro è andato male
+  haTirato: q => !!q.tiro || Object.entries(q.substat || {}).some(([id, { righe, mancati }]) => { const nuove = R.substatDi({ ...q, substat: {} }, id); return mancati > 0 || righe.some(([stat, grado], i) => nuove[i] && (stat !== nuove[i][0] || grado !== nuove[i][1])); }),
   gilda: p => (p.progressi.gilda ? { chi: 'capogilda', luogo: 'gilda' } : { apri: 'gilda', luogo: 'cantiere' }),
 
   // Ogni zona della torre è una quest della storia
@@ -93,7 +95,7 @@ const Quest = {
         return [{ id: 'conosci', fatto: p.scene.includes('ottavia') }, ...passo('prima', 'ulti', { fatto: q.ultiComprate.length > 0 }),
           ...passo('ulti', 'ulti', { conta: [vendute.filter(u => u.blocco === 'presa').length, vendute.length] }),
           ...passo('nodo', 'albero', { fatto: Object.keys(D.bottega.rami).some(ramo => R.ramo(ramo).some(id => q.nodi.includes(id))) }),
-          ...passo('substat', 'substat', { fatto: Object.keys(q.substat || {}).length > 0 }), ...passo('gear', 'gear', { fatto: gear.some(id => q.gear[id] > 0) })];
+          ...passo('substat', 'substat', { fatto: Quest.haTirato(q) }), ...passo('gear', 'gear', { fatto: gear.some(id => q.gear[id] > 0) })];
       },
     },
     fabbro: {

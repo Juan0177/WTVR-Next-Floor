@@ -1,6 +1,7 @@
 // La gilda nel borgo e il sesto posto: costruirla, comprare i personaggi, provarli, salvare. node --test prove/gilda-borgo.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { gildaCresciuta } = require('./carica'), { DATI: VERI, TESTI, traduci, creaRegole } = require('./carica')();
+const { primaDeiLivelli, tappa } = require('./gear-vecchio');
 // Qui si apre finito il Teatro, qualunque sia la zona che la apre nel gioco
 const DATI = { ...VERI, generali: { ...VERI.generali, squadraPiena: { ...VERI.generali.squadraPiena, dopo: 'teatro' } }, gilda: { ...VERI.gilda, dopo: 'teatro' } };
 const R = creaRegole(DATI), G = DATI.gilda, SEI = require('./carica').seiGilda(DATI);
@@ -110,21 +111,21 @@ test('salvataggio: chi non è stato comprato o non esiste non entra', () => {
 test('salvataggio: da una versione di prima la gilda è da costruire', () => {
   const v = JSON.parse(R.scriviSalvataggio(progressi({ costruita: false })));
   delete v.progressi.gilda;
-  const letto = R.leggiSalvataggio(JSON.stringify({ ...v, versione: 30 }));
+  const letto = R.leggiSalvataggio(JSON.stringify({ ...primaDeiLivelli(DATI, v), versione: 30 }));
   assert.equal(letto.progressi.gilda, null);
 });
 test('salvataggio: dalla versione 39 chi è nella gilda resta, ma riparte da zero e senza rimborso', () => {
   const p = progressi({ comprati: ['vera', 'juan'], oro: 500 }), nodo = Object.keys(G.nodi).find(id => G.nodi[id].ramo === 'vera' && !G.nodi[id].dopo), suo = Object.keys(DATI.nodi).find(id => DATI.nodi[id].ramo === 'lui' && !DATI.nodi[id].dopo);
   Object.assign(p.livelli, { vera: 20, juan: 18 }); p.esperienza.vera = 5; p.livelliSkill.dardo = 6; p.livelliSkill[DATI.personaggi.lui.skill[0]] = 3;
-  Object.assign(p.gear, { torcia: 7, acciarino: 2, spadone: 1 }); p.tempra.vera = 3; p.sovratempra = ['lui', 'vera']; p.equip.vera.arma = 'acciarino'; p.essenza = 40; p.nodi = [suo, nodo];
+  Object.assign(p.gear, { torcia: tappa(DATI, 'torcia', 7), acciarino: tappa(DATI, 'acciarino', 2), spadone: tappa(DATI, 'spadone', 1) }); p.tempra.vera = 3; p.sovratempra = ['lui', 'vera']; p.equip.vera.arma = 'acciarino'; p.essenza = 40; p.nodi = [suo, nodo];
   p.ripartenza = { regione: 'cripta', piano: 6, ulti: 'fuocoIncrociato', compagni: [], buff: [], energia: 0, energie: { vera: 90 }, roundPrecedenti: 0 };
-  const vecchio = run => JSON.stringify({ ...JSON.parse(R.scriviSalvataggio(p, {}, run)), versione: 39 }), { progressi: q } = R.leggiSalvataggio(vecchio(null));
+  const vecchio = run => JSON.stringify({ ...primaDeiLivelli(DATI, JSON.parse(R.scriviSalvataggio(p, {}, run))), versione: 39 }), { progressi: q } = R.leggiSalvataggio(vecchio(null));
   assert.deepEqual([q.gilda, q.oro, q.essenza, q.rimborso, q.quest], [['vera', 'juan'], 500, 40, 0, 3]);
   const nuovi = progressi({ comprati: ['vera', 'juan'] });
   for (const id of q.gilda) for (const k of ['livelli', 'esperienza', 'tempra', 'equip']) assert.deepEqual(q[k][id], nuovi[k][id], `${k} ${id}`);
   for (const id of Object.keys(G.gear)) assert.equal(q.gear[id] || 0, 0, id);
   assert.deepEqual([q.nodi, q.sovratempra, q.livelliSkill], [[suo], ['lui'], { [DATI.personaggi.lui.skill[0]]: 3 }]);
-  assert.deepEqual([q.livelli.lui, q.gear.spadone, q.ripartenza.piano], [14, 1, 6], 'la squadra della storia non cambia');
+  assert.deepEqual([q.livelli.lui, q.gear.spadone, q.ripartenza.piano], [14, tappa(DATI, 'spadone', 1), 6], 'la squadra della storia non cambia');
   assert.equal(R.leggiSalvataggio(vecchio(R.iniziaSeconda(p, 3, 'arena'))).run, null, 'la run della gilda non si riprende');
   assert.ok(R.leggiSalvataggio(vecchio(R.iniziaRun(p, 3, false, 'arena'))).run, 'quella della storia sì');
 });
