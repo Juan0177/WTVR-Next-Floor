@@ -162,6 +162,20 @@ const ASPETTO = {
     randagio:  { ...SEGNAPOSTO, foglio: 'segnaposto/randagio.png',  modo: 'mischia', testa: [22, 13, 20, 20], fianco: 21 },
     caprone:   { ...SEGNAPOSTO, foglio: 'segnaposto/caprone.png',   modo: 'mischia', testa: [21, 9, 20, 20], fianco: 21 },
     gazza:     { ...SEGNAPOSTO, foglio: 'segnaposto/gazza.png',     modo: 'mischia', testa: [20, 12, 20, 20], fianco: 20 },
+
+    // Chi cura e chi fa da muro, dall'Osservatorio al Pozzo
+    lunaria:       { ...SEGNAPOSTO, foglio: 'segnaposto/lunaria.png', modo: 'tiro', bocca: [44, 14], proiettile: 'globo', tinta: 0xe4eaf8 },
+    planetario:    { ...SEGNAPOSTO, foglio: 'segnaposto/planetario.png', modo: 'mischia', largo: 76, alto: 76, piedi: [35, 59], testa: [24, 13, 24, 24], fianco: 27 },
+    rammendatrice: { ...SEGNAPOSTO, foglio: 'segnaposto/rammendatrice.png', modo: 'tiro', bocca: [44, 14], proiettile: 'globo', tinta: 0xf0909c },
+    buttafuori:    { ...SEGNAPOSTO, foglio: 'segnaposto/buttafuori.png', modo: 'mischia', largo: 76, alto: 76, piedi: [35, 59], testa: [24, 2, 24, 24], fianco: 27 },
+    prestigiatore: { ...SEGNAPOSTO, foglio: 'segnaposto/prestigiatore.png', modo: 'tiro', bocca: [46, 20], proiettile: 'globo', tinta: 0xfbf4e4, testa: [13, 0, 20, 20] },
+    garante:       { ...SEGNAPOSTO, foglio: 'segnaposto/garante.png', modo: 'tiro', bocca: [38, 18], proiettile: 'globo', tinta: 0xf0b83c },
+    gendarme:      { ...SEGNAPOSTO, foglio: 'segnaposto/gendarme.png', modo: 'mischia', largo: 76, alto: 76, piedi: [35, 59], testa: [24, 3, 24, 24], fianco: 27 },
+    nutrice:       { ...SEGNAPOSTO, foglio: 'segnaposto/nutrice.png', modo: 'tiro', bocca: [41, 30], proiettile: 'globo', tinta: 0xffd98a, testa: [20, 11, 20, 20], fianco: 20 },
+    zucca:         { ...SEGNAPOSTO, foglio: 'segnaposto/zucca.png', modo: 'mischia', scia: 'verde', largo: 76, alto: 76, piedi: [34, 59], testa: [29, 25, 24, 24], fianco: 28 },
+    civetta:       { ...SEGNAPOSTO, foglio: 'segnaposto/civetta.png', modo: 'tiro', bocca: [30, 30], proiettile: 'globo', tinta: 0xbfe8fa, testa: [12, 5, 20, 20] },
+    sanguisuga:    { ...SEGNAPOSTO, foglio: 'segnaposto/sanguisuga.png', modo: 'mischia', scia: 'rosso', bocca: [40, 24], testa: [19, 3, 20, 20], fianco: 20 },
+    lanterna:      { ...SEGNAPOSTO, foglio: 'segnaposto/lanterna.png', modo: 'tiro', bocca: [38, 28], proiettile: 'globo', tinta: 0x5ad4b4, scia: 'acqua', testa: [16, 21, 20, 20], fianco: 19 },
   },
 
   // Solo le mosse che si distinguono dal modo di chi le usa. luce: una delle tinte qui sotto.
