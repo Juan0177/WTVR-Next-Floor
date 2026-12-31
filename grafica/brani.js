@@ -489,7 +489,7 @@ BRANI.bossCimitero = { tempo: 176, misura: 6, forma: 'A V B A V B', daCapo: true
 
 const SCALETTA = {
   luoghi: { borgo: 'borgo', negozio: 'negozio', emporio: 'negozio', casa: 'casa', casetta: 'casetta', cimitero: 'cimitero', casaStrega: 'strega', gilda: 'negozio' },
-  pagine: { titolo: 'titolo', nuova: 'titolo', negozio: 'negozio', bottega: 'negozio', fabbro: 'fabbro', strega: 'strega', gilda: 'negozio', albero: 'albero', torre: 'porta', daUno: 'porta', riposo: 'riposo', potenzia: 'riposo', finale: 'finale', titoli: 'finale' },
+  pagine: { titolo: 'titolo', nuova: 'titolo', negozio: 'negozio', bottega: 'negozio', fabbro: 'fabbro', strega: 'strega', gilda: 'negozio', albero: 'albero', torre: 'porta', daUno: 'porta', vena: 'porta', riposo: 'riposo', potenzia: 'riposo', finale: 'finale', titoli: 'finale' },
   zone: {
     cripta: { scontro: 'cripta', boss: 'bossCripta' }, fucina: { scontro: 'fucina', boss: 'bossFucina' }, arena: { scontro: 'arena', boss: 'bossArena' },
     castello: { scontro: 'castello', boss: 'bossCastello' }, osservatorio: { scontro: 'osservatorio', boss: 'bossOsservatorio' },
@@ -501,6 +501,7 @@ const SCALETTA = {
   },
   tombe: { becchino: 'bossCimitero' },       // le ombre suonano la musica della loro zona, tranne chi una zona non ce l'ha
   ondate: 'ondate',                          // i Sotterranei, da qualunque zona arrivino i nemici
+  vena: 'ondate',                            // la Vena è lì sotto anche lei: a ogni scontro un po' più veloce
   attutite: ['schieramento', 'buff', 'percorso', 'camerino', 'buffPresi', 'pausa', 'bivio', 'dimentica', 'dimenticaChi'],          // si sente ancora lo scontro, come da dietro una porta
   sopra: ['lato', 'paga'],                   // si apre a ogni round: la musica non si muove
 };

@@ -6,6 +6,7 @@ const Valute = {
   tutte: p => ({
     oro: p.oro, essenza: p.essenza, ...(R.massimoEroi(p) > 1 && p.materiali),
     ...(R.stregaAperta(p) && { lacrime: Object.values(p.lacrime).reduce((t, n) => t + n, 0) }),
+    ...(R.substatAperte(p) && { rune: p.rune }),
   }),
   solo: (...nomi) => p => Object.fromEntries(Object.entries(Valute.tutte(p)).filter(([nome]) => nomi.includes(nome))),
   // Che cosa si può ancora portare via da una zona: medaglie e pergamene la torre le dà una volta sola per piano, i Sotterranei sempre
@@ -23,16 +24,16 @@ const Valute = {
   posto: (nome, p) => (Valute.LUOGHI[nome] || Valute.tutte)(p),
 };
 const NESSUNA = () => ({});
-Object.assign(Valute.BOTTEGA, { ulti: Valute.solo('oro'), albero: Valute.solo('essenza'), gear: Valute.solo('oro') });
+Object.assign(Valute.BOTTEGA, { ulti: Valute.solo('oro'), albero: Valute.solo('essenza'), substat: Valute.solo('rune'), gear: Valute.solo('oro') });
 Valute.PAGINE = {
   negozio: Valute.solo('oro'), fabbro: Valute.solo('oro'), gilda: Valute.solo('oro'), albero: Valute.solo('essenza'), eroi: Valute.solo('medaglie', 'pergamene'),
   strega: (p, S) => Valute.diUna(p, R.fonte(S.ramo)),
   torre: (p, S) => Valute.zona(p, S.regioneScelta),
   tomba: (p, S) => (S.tombaScelta === R.PROVA ? {} : { essenza: p.essenza, ...(R.lacrimePer(p, S.tombaScelta).length && Valute.diUna(p, S.tombaScelta)) }),
-  stampede: Valute.solo('essenza'),
+  stampede: Valute.solo('essenza'), vena: Valute.solo('rune'),
   bottega: (p, S) => (Valute.BOTTEGA[S.parte] || Valute.tutte)(p, S),
   // Qui non si spende e non si guadagna niente
-  ...Object.fromEntries(['nuova', 'menu', 'bestiario', 'controlli', 'clausole', 'squadraTorre', 'squadraGilda', 'squadraTomba', 'squadraStampede', 'corredo', 'finali', 'daUno', 'abbandona', 'azzera', 'sostituisci', 'scegliDrive'].map(luogo => [luogo, NESSUNA])),
+  ...Object.fromEntries(['nuova', 'menu', 'bestiario', 'controlli', 'clausole', 'squadraTorre', 'squadraGilda', 'squadraTomba', 'squadraStampede', 'squadraVena', 'corredo', 'finali', 'daUno', 'abbandona', 'azzera', 'sostituisci', 'scegliDrive'].map(luogo => [luogo, NESSUNA])),
 };
 Valute.LUOGHI = {
   negozio: Valute.solo('oro'), emporio: Valute.solo('oro'), gilda: Valute.solo('oro'), casa: Valute.solo('medaglie', 'pergamene'), casetta: NESSUNA,

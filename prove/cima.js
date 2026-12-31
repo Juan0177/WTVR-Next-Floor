@@ -386,10 +386,10 @@ test('una run con i conti sbagliati non si legge', () => {
   for (const guasta of [x => { x.quote = null; }, x => { x.quote.conti.lui = -1; }, x => { delete x.quote.conti.lei; }, x => { x.quote.possono = ['nessuno']; }, x => { x.quote.paga = ['lui']; }, x => { x.quote.quanti = 3; }, x => { x.restano = 0; }]) { const x = structuredClone(s); guasta(x); assert.equal(rilegge(p, x)?.run ?? null, null, String(guasta)); }
 });
 test('un salvataggio di prima della cima si legge, con o senza una run in corso', () => {
-  assert.equal(DATI.versioneSalvataggio, 55);
+  assert.equal(DATI.versioneSalvataggio, 56);
   const p = progressi(), s = R.iniziaRun(p, 5, false, 'cripta'); for (let i = 0; i < 12; i++) passo(s);
   const vecchio = JSON.parse(R.scriviSalvataggio(p, {}, s));
-  vecchio.versione = 54;
+  vecchio.versione = 55;
   for (const k of ['finali', 'finale', 'finaleAperto']) delete vecchio.progressi[k];
   for (const x of [vecchio.progressi.completate, vecchio.run.completate]) delete x.cima;
   for (const x of [vecchio.progressi, vecchio.run]) { for (const t of ['portinaio', 'torre']) { delete x.vinti[t]; delete x.ombre?.[t]; } if (x.scalati) delete x.scalati.cima; }

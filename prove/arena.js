@@ -231,8 +231,9 @@ test('offerte: i buff dell\'Arena escono solo lì', () => {
 
 test('Auto: non si ripete davanti al pubblico quando ha un\'alternativa', () => {
   let ripetute = 0, mosse = 0;
-  for (let seme = 0; seme < 60; seme++) {
-    const s = R.nuovaRun(seme, pronto(), false, 'arena');
+  const p = Object.assign(pronto(), { substat: null });   // la soglia è misurata senza substat
+  for (let seme = 0; seme < 600; seme++) {                // con poche run la quota balla di due punti in su e in giù
+    const s = R.nuovaRun(seme, p, false, 'arena');
     while (s.fase === 'avanza' || s.fase === 'azione') {
       if (s.fase !== 'azione') { R.avanza(s); continue; }
       const m = R.sceltaAutomatica(s);
