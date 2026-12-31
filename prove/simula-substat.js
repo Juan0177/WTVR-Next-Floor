@@ -13,7 +13,7 @@ const semina = (...cosa) => { stato = 2166136261; for (const c of cosa.join('|')
 const seme = () => Math.floor(Math.random() * 2 ** 31), scegli = l => l[Math.floor(Math.random() * l.length)];
 
 const [tabella = 'tiri', quante, righeSole, colonneSole, numeri] = isMainThread ? process.argv.slice(2) : workerData.argomenti;
-const { DATI, SEGUE, PARATE, creaRegole, gioca, para, conCompagni, CASI, SQUADRE } = require('./simula');
+const { DATI, SEGUE, creaRegole, gioca, para, conCompagni, CASI, SQUADRE } = require('./simula');
 const metti = (dove, cosa) => { for (const [k, v] of Object.entries(cosa)) if (v && typeof v === 'object' && !Array.isArray(v)) metti(dove[k], v); else { if (!(k in dove)) throw new Error('numero che non esiste: ' + k); dove[k] = v; } };
 if (numeri) metti(DATI, JSON.parse(numeri));
 const R = creaRegole(DATI), D = R.dati, ZONE = Object.keys(DATI.regioni);
@@ -120,15 +120,17 @@ function stampede({ tappa, colonna, giocatore, da, n }) {
 // --- Vena ------------------------------------------------------------------
 /* Quanto dura a schermo, a velocità normale e in millisecondi. Le attese sono quelle di grafica/partita.js: ogni evento aspetta un tanto di DATI.tempi.
    mossa: chi colpisce corre dal bersaglio (180) e il colpo arriva dopo 250; tornare al suo posto ne prende 170. ulti: la presentazione di ASPETTO.regia.presenta (entra 170, nome 90, resta 460, esce 150) e in media 1500 di scena.
+   ritardo e anticipo: chi si sposta nella barra dei turni, misurato. Provate nella pagina vera con Auto, il 31 dicembre 2026: le mosse stimate durano circa il 10% più del vero, le ulti il 10-20% in meno.
    parata: 550 di attesa, circa 900 perché il segno arrivi al verde, 420 fermo. inizio: l'entrata in ogni piano e il conto alla fine. pensa: quanto ci mette una persona a scegliere la mossa di un eroe */
 const T = DATI.tempi, SCHERMO = { mossa: 600, ulti: 2370, parata: 1870, inizio: 4000, pensa: 4000, ultiInsieme: 0.35 };
 const ATTESE = { turno: T.turno, danno: T.danno, immune: T.danno, cura: T.stato, scudo: T.stato * 2, vetroRotto: T.stato, scudoRegge: T.stato * 1.5, scudoRotto: T.azione, scudoRialzato: T.stato, rinasce: T.azione * 2.5, rimbalzo: T.azione, riverbero: T.azione, restituito: T.stato, nonMorto: T.azione * 2, unione: T.azione,
-  debuff: T.stato, stato: T.stato, reazione: T.stato, combo: T.azione, esplosione: T.stato, evocato: T.azione * 1.4, morte: T.morte * 1.6, turnoRubato: T.azione, sconforto: T.azione * 2, rabbia: T.azione, favore: T.azione, ovazione: T.azione * 2, legge: T.azione * 1.5, condanna: T.azione * 2, contro: T.stato, esitoContro: T.stato, esitoParata: T.stato, maledetto: T.stato, vetroSaldato: T.stato, infranto: T.azione, perTutti: T.azione, furia: T.azione * 4, crollo: T.azione * 4,
+  debuff: T.stato, stato: T.stato, reazione: T.stato, combo: T.azione, esplosione: T.stato, evocato: T.azione * 1.4, morte: T.morte * 1.6, turnoRubato: T.azione, ritardo: 790, anticipo: 790, rabbia: T.azione, favore: T.azione, ovazione: T.azione * 2, legge: T.azione * 1.5, condanna: T.azione * 2, contro: T.stato, esitoContro: T.stato, esitoParata: T.stato, maledetto: T.stato, vetroSaldato: T.stato, infranto: T.azione, perTutti: T.azione, furia: T.azione * 4, crollo: T.azione * 4,
   azione: SCHERMO.mossa, azioneNemico: SCHERMO.mossa, risposta: SCHERMO.mossa, ulti: SCHERMO.ulti, bigBang: SCHERMO.mossa * 2 };
 function durataEventi(eventi) {
   let ms = 0, insieme = 0;                    // insieme: i danni di una ulti contro tutti arrivano quasi nello stesso momento
   for (const e of eventi || []) {
     ms += (ATTESE[e.tipo] || 0) * (insieme > 0 && ['danno', 'immune', 'stato', 'vetroRotto', 'reazione'].includes(e.tipo) ? SCHERMO.ultiInsieme : 1);
+    if (e.tipo === 'sconforto' && e.ultimo) ms += T.azione * 2;   // la perdita di morale arriva per tutti insieme, e si aspetta una volta sola
     if (e.tipo === 'ulti') insieme = e.bersagli?.length || 0; else if (e.tipo === 'danno' && insieme) insieme--;
   }
   return ms;
@@ -168,7 +170,7 @@ function vena({ momento, chi, cura, colonna, giocatore, da, n }) {
   }
   return esiti;
 }
-module.exports = { durataEventi, SCHERMO, tira, vesti };
+module.exports = { ATTESE, durataEventi, SCHERMO, tira, vesti };
 
 const FA = { tiri: l => [tiri(l)], zone: zona, finite: zona, due: dueSquadre, cimitero: ombra, stampede, vena };
 if (!isMainThread && workerData.argomenti) parentPort.on('message', l => parentPort.postMessage(FA[l.fa || tabella](l)));
@@ -195,7 +197,7 @@ else if (require.main === module) {
   const uguali = (l, f) => { const t = {}; for (const x of l) t[f(x)] = (t[f(x)] || 0) + 1; return Object.entries(t).map(([k, v]) => `${k}: ${pc(v / l.length).trim()}`).join('  '); };
   const testo = {
     tiri: ([[e]]) => `volute su 6: ${media(e.volute).toFixed(1)} (p5 ${p(e.volute, 0.05)})  almeno medie ${media(e.gradi[1]).toFixed(1)} (p5 ${p(e.gradi[1], 0.05)})  alte ${media(e.gradi[2]).toFixed(1)}   un pezzo tutto medio: ${media(e.medio).toFixed(1)} tiri (p95 ${p(e.medio, 0.95)})  tutto alto: ${media(e.alto).toFixed(1)} (p95 ${p(e.alto, 0.95)})   quante volute  ${uguali(e.volute, x => x)}`,
-    vena: celle => celle.map(l => `vinte ${pc(media(l.map(e => +e.vinta)))}  round ${media(l.map(e => e.round)).toFixed(1).padStart(4)}/${String(p(l.map(e => e.round), 0.95)).padEnd(3)} turni eroi ${media(l.map(e => e.eroi)).toFixed(0).padStart(3)}/${String(p(l.map(e => e.eroi), 0.95)).padEnd(3)} nemici ${media(l.map(e => e.nemici)).toFixed(0).padStart(3)}/${String(p(l.map(e => e.nemici), 0.95)).padEnd(3)} minuti ${media(l.map(e => e.minuti)).toFixed(1)}/${p(l.map(e => e.minuti), 0.95).toFixed(1)}  ${process.env.DOVE ? [...new Set(l.map(e => e.regione))].map(z => { const q = l.filter(e => e.regione === z); return `${z} ${pc(media(q.map(e => +e.vinta))).trim()} ${media(q.map(e => e.minuti)).toFixed(1)}`; }).join(', ') : ''}`).join('   | '),
+    vena: celle => celle.map(l => `vinte ${pc(media(l.map(e => +e.vinta)))}  round ${media(l.map(e => e.round)).toFixed(1).padStart(4)}/${String(p(l.map(e => e.round), 0.95)).padEnd(3)} turni eroi ${media(l.map(e => e.eroi)).toFixed(0).padStart(3)}/${String(p(l.map(e => e.eroi), 0.95)).padEnd(3)} nemici ${media(l.map(e => e.nemici)).toFixed(0).padStart(3)}/${String(p(l.map(e => e.nemici), 0.95)).padEnd(3)} minuti ${media(l.map(e => e.minuti)).toFixed(1)}/${p(l.map(e => e.minuti), 0.95).toFixed(1)} (oltre 5: ${pc(media(l.map(e => +(e.minuti > 5)))).trim()})  ${process.env.DOVE ? [...new Set(l.map(e => e.regione))].map(z => { const q = l.filter(e => e.regione === z); return `${z} ${pc(media(q.map(e => +e.vinta))).trim()} ${media(q.map(e => e.minuti)).toFixed(1)}`; }).join(', ') : ''}`).join('   | '),
   };
   const comune = celle => celle.map(l => (l[0].guardiano ? pc(parte(l, 'guardiano')) + ' /' : '') + pc(parte(l, 'boss'))).map(x => x.padEnd(14)).join('') + `  rumore ±${['guardiano', 'boss'].filter(k => celle[0][0][k]).map(k => (rumore(celle[0], celle.at(-1), k) * 100).toFixed(1)).join(' / ±')}  [${celle[0].reduce((t, e) => t + e.boss[1], 0)}]`;
   const largo = Math.max(...righe.map(r => r.nome.length)) + 3;
