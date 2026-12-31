@@ -302,13 +302,13 @@ const DATI = {
     // sola: di John o di Jane quando è in squadra senza l'altro. Si aprono tutte insieme vincendo la prima Stampede, se ne porta una e la carica da solo, come i compagni. Con tutti e due in squadra non ci sono.
     // I nodi, i buff e l'energia che valgono per la ulti di John e Jane insieme valgono anche per queste, tranne l'Intesa, che da soli non c'è.
     // ferito: molt in più per la vita che gli manca, tutto questo quando è quasi a terra. suMarchiati: danno per tanto su un marchiato, e consuma un marchio. attira: quanti colpi a bersaglio singolo tira su di sé.
-    // prosegue: quante altre volte colpisce, una per ogni nemico che abbatte o a cui finisce una barra di vita: ogni volta tocca al più debole. sicuro: il suo prossimo colpo è un critico di certo
+    // prosegue: quante altre volte colpisce, una per ogni nemico che abbatte o a cui finisce una barra di vita: ogni volta tocca al più debole. forte: il suo prossimo attacco è un critico di certo e fa tanto danno in più
     fiancoVuoto:   { di: 'lui', sola: true, energia: 100, bersaglio: 'tutti', molt: 2.4, marchia: true },
     ancoraInPiedi: { di: 'lui', sola: true, energia: 90, bersaglio: 'nemico', molt: 3, ferito: 4 },
-    chiResta:      { di: 'lui', sola: true, energia: 90, bersaglio: 'party', scudoParte: 0.25, attira: 3 },
+    chiResta:      { di: 'lui', sola: true, energia: 70, bersaglio: 'party', scudoParte: 0.6, attira: 3 },
     frecciaPerDue: { di: 'lei', sola: true, energia: 100, bersaglio: 'nemico', molt: 3, suMarchiati: 2 },
-    unaDopoLaltra: { di: 'lei', sola: true, energia: 90, bersaglio: 'nemico', molt: 3, prosegue: 4 },
-    fiatoSospeso:  { di: 'lei', sola: true, energia: 70, bersaglio: 'se', subito: true, sicuro: true, punti: 2 },
+    unaDopoLaltra: { di: 'lei', sola: true, energia: 90, bersaglio: 'nemico', molt: 4.5, prosegue: 4 },
+    fiatoSospeso:  { di: 'lei', sola: true, energia: 70, bersaglio: 'se', subito: true, forte: 1, punti: 2 },
   },
 
   // schema: azioni ripetute in ordine, una per turno. estrae: invece ogni volta ne esce una a caso, più spesso quelle scritte più volte; si vede appena ha deciso
@@ -2676,7 +2676,7 @@ const TESTI = {
             chiResta: { nome: 'Whoever\'s Left', testo: 'Gives everyone a shield worth {percentoScudo}% of their health. The next {colpi} single hits go to {lui}.' },
             frecciaPerDue: { nome: 'One Arrow for Two', breve: 'Arrow for Two', testo: '{danno} damage to one enemy, {pieno} if it is marked. Uses 1 mark.' },
             unaDopoLaltra: { nome: 'One by One', testo: '{danno} damage to one enemy. If it falls, or loses a health bar, another arrow hits the weakest one. Up to {colpi} more.' },
-            fiatoSospeso: { nome: 'Held Breath', testo: '{lei} acts right away and her next attack is a sure crit. Gives {punti} skill points.' },
+            fiatoSospeso: { nome: 'Held Breath', testo: '{lei} acts right away and her next attack is a sure crit for +{piuForte}% damage. Gives {punti} skill points.' },
             manoLesta: { nome: 'Quick Hands', testo: 'Edge goes up to {filo} and he acts right away.' },
             santuario: { nome: 'Sanctuary', testo: 'Heals all for {percento}%, revives at {percentoRialza}%, once each per fight. Granite to all: next hit −{percentoPara}%, and that part goes back.' },
             fuocoSacro: { nome: 'Sacred Fire', testo: '{danno} damage and {braci} embers to all enemies. Everyone recovers {percentoRisana}% health.' },
@@ -3568,11 +3568,11 @@ const TESTI = {
             terraBruciata: { nome: 'Terra bruciata', testo: 'Tutti i nemici arrivano a {massimoBraci} braci, e per {turni} suoi turni le braci non si spengono.' },
             lamaNelBuio: { nome: 'Lama nel buio', breve: 'Lama', testo: '{danno} danni a un nemico, con +{percentoCerto}% di critico.' },
             fiancoVuoto: { nome: 'Il fianco vuoto', breve: 'Fianco vuoto', testo: '{danno} danni a tutti i nemici, e li marchia: senza nessuno accanto, {lui} si marchia i nemici da solo.' },
-            ancoraInPiedi: { nome: 'Ancora in piedi', testo: '{danno} danni a un nemico. Più vita ha perso {lui}, più fa male: fino a {pieno} quando è quasi a terra.' },
+            ancoraInPiedi: { nome: 'Ancora in piedi', breve: 'In piedi', testo: '{danno} danni a un nemico. Più vita ha perso {lui}, più fa male: fino a {pieno} quando è quasi a terra.' },
             chiResta: { nome: 'Chi resta', testo: 'Dà a tutti uno scudo pari al {percentoScudo}% della loro vita. I prossimi {colpi} colpi singoli vanno su {lui}.' },
             frecciaPerDue: { nome: 'Una freccia per due', breve: 'Freccia per due', testo: '{danno} danni a un nemico, {pieno} se è marchiato. Consuma 1 marchio.' },
             unaDopoLaltra: { nome: 'Una dopo l\'altra', testo: '{danno} danni a un nemico. Se cade, o perde una barra di vita, un\'altra freccia colpisce il più debole. Al massimo altre {colpi}.' },
-            fiatoSospeso: { nome: 'Fiato sospeso', testo: '{lei} agisce subito e il suo prossimo attacco è un critico sicuro. Dà {punti} punti abilità.' },
+            fiatoSospeso: { nome: 'Fiato sospeso', testo: '{lei} agisce subito e il suo prossimo attacco è un critico sicuro, con +{piuForte}% di danni. Dà {punti} punti abilità.' },
             manoLesta: { nome: 'Mano lesta', testo: 'Il Filo arriva a {filo} e agisce subito.' },
             santuario: { nome: 'Santuario', testo: 'Cura tutti del {percento}%, rialza al {percentoRialza}%, una volta a testa per scontro. Granito a tutti: prossimo colpo −{percentoPara}%, e quella parte torna.' },
             fuocoSacro: { nome: 'Fuoco sacro', testo: '{danno} danni e {braci} braci a tutti i nemici. Tutti recuperano il {percentoRisana}% della vita.' },
@@ -6472,6 +6472,7 @@ function creaRegole(DATI) {
     if (!k.guadagno) danno *= 1 + (k.combinata ? coppia(s).reduce((t, e) => t + e.colpiForti, 0) / coppia(s).length : eroe.colpiForti) / 100;
     if ((k.combinata || k.sola) && s.allineati) danno *= valore(s, 'allineamento').molt;
     if (D.skill[idSkill]) danno *= conArma(eroe, 'piuPropri');
+    if (D.skill[idSkill] && eroe.certo > 1 && eroe.id === s.attore) danno *= eroe.certo;
     if (idSkill === 'fiammata') danno *= 1 + nodo(s, 'fiammataForte', 'danno', 0);
     if (conMani(eroe, 'lui', idSkill)) {
       if (eroe.pv < eroe.pvMax * D.tratti.spalleMuro.soglia) danno *= 1 + tratto(s, 'spalleMuro', 'danno', 0);
@@ -7521,7 +7522,7 @@ function creaRegole(DATI) {
     if (k.tuoni) cambia(ev, eroe, { tuono: Math.max(eroe.tuono, k.tuoni), sovraccarico: Math.max(eroe.sovraccarico, k.tuoni) });
     if (k.punti) cambiaPunti(s, ev, k.punti);
     if (k.filoPieno) affila(s, ev, diLoro('parata'), filoMassimo(s));
-    if (k.sicuro) cambia(ev, eroe, { certo: 1 });
+    if (k.forte) cambia(ev, eroe, { certo: 1 + k.forte });   // certo: critico sicuro, e quante volte il danno
     if (k.attira) cambia(ev, eroe, { attira: Math.max(eroe.attira, k.attira) });
     if (k.subito) subitoA(s, ev, [eroe]);
     if (k.sola) {                             // finisce come quella insieme
@@ -7938,7 +7939,7 @@ function creaRegole(DATI) {
       } else if (a.tipo === 'cura') esiti[n.id] = { tipo: 'cura', azione: a.id, bersaglio: piuFerito(s).id, cura: curaNemico(s, a, piuFerito(s)), danno: 0 };
       else if (a.tipo === 'carica') {
         const dopo = azioneDi(finto, n, n.turni + 1), quando = s.tempo + n.attesa + intervallo(n);
-        const provoca = provocatore(finto), ancora = provoca && (provoca.provoca ? n.attesa + intervallo(n) < provoca.attesa - EPS : provoca.unione.turni > 1);   // il colpo arriva prima che smetta di provocare
+        const provoca = provocatore(finto), ancora = provoca && (provoca.provoca ? n.attesa + intervallo(n) < provoca.attesa - EPS : provoca.unione?.turni !== 1);   // il colpo arriva prima che smetta di provocare
         const colpi = (dopo.tutti ? tutti : [miraAttuale(finto, n, ancora ? provoca : null, dopo)]).map(b => {
           const intero = Math.round(dannoNemico(finto, { ...n, calore: calore[n.id], braci: braciRestano(s, { braci: resta }), spore: Math.max(0, (n.spore || 0) - 2) }, dopo, b, false, quando) * difesaTra(s, n, n.attesa + intervallo(n)));
           const { danno } = coperto(finto, b) ? { danno: Math.round(intero * (b === parante(finto) ? PA.fallita.solo : PA.fallita.protetto) * tratto(finto, 'parolaData', 'resta', 1)) } : impatto(s, ancora ? b : { ...b, provoca: 0 }, intero);   // coperto: se la parata fallisce
@@ -8538,7 +8539,7 @@ function creaRegole(DATI) {
     if (k.massimo) return { danno: Math.round(dannoSkill(s, unita(s, k.di), id)), energia: k.energia, massimo: k.massimo, mira: k.mira, percentoImpeto: Math.round(k.impeto * k.spinta * 100), percentoSpinta: Math.round(k.spinta * 100) };
     if (k.raffica) return { colpi: k.raffica, danno: Math.round(dannoFuoriTurno(s, unita(s, k.di), k.moltRaffica)) };
     const autori = k.di ? autoriDi(s, id) : [], [eroe] = autori, percento = x => Math.round(x * 100), spalla = k.con ? autori.find(e => D.personaggi[e.id].ruolo === 'spalla') : eroe;
-    const altri = { percentoCerto, ...(k.maledice && valoriMaledizione(s, k)), ...(k.nonMorto && { percentoTolta: percento(k.nonMorto) }), ...(k.pieno && { pieno: Math.round(dannoSkill(s, null, id) * k.pieno) }), ...(k.suMarchiati && { pieno: Math.round(dannoSkill(s, eroe, id) * k.suMarchiati) }), ...(k.ferito && { pieno: Math.round(dannoSkill(s, { ...eroe, pv: 0 }, id)) }), ...(k.prosegue && { colpi: k.prosegue }), ...(k.attira && { colpi: k.attira }), ...(k.colpi && { colpi: k.colpi }), ...(k.perPunto && { ognuno: Math.round(dannoSkill({ ...s, punti: 1 }, null, id) - dannoSkill({ ...s, punti: 0 }, null, id)) }), ...(k.perBrace && { ognuna: Math.round(eroe.attacco * k.perBrace * conArma(eroe, 'piuBraci') * grinta(eroe) * tifo(s)) }),
+    const altri = { percentoCerto, ...(k.maledice && valoriMaledizione(s, k)), ...(k.nonMorto && { percentoTolta: percento(k.nonMorto) }), ...(k.pieno && { pieno: Math.round(dannoSkill(s, null, id) * k.pieno) }), ...(k.suMarchiati && { pieno: Math.round(dannoSkill(s, eroe, id) * k.suMarchiati) }), ...(k.ferito && { pieno: Math.round(dannoSkill(s, { ...eroe, pv: 0 }, id)) }), ...(k.prosegue && { colpi: k.prosegue }), ...(k.forte && { piuForte: percento(k.forte) }), ...(k.attira && { colpi: k.attira }), ...(k.colpi && { colpi: k.colpi }), ...(k.perPunto && { ognuno: Math.round(dannoSkill({ ...s, punti: 1 }, null, id) - dannoSkill({ ...s, punti: 0 }, null, id)) }), ...(k.perBrace && { ognuna: Math.round(eroe.attacco * k.perBrace * conArma(eroe, 'piuBraci') * grinta(eroe) * tifo(s)) }),
                     ...(k.scudoParte && { percentoScudo: Math.round(piuCure(s, k.scudoParte * 1000) / 10) }), ...(k.benediceTutti && { percentoBenedice: percento(benedice(s)), usi: usiBenedizione(s) }), ...(k.punti && { punti: k.punti }), ...(k.granitoTutti && { colpi: k.granitoTutti, percentoPara: percento(paraGranito(s)) }),
                     ...(k.stordisce && { percentoStordisce: percento(k.stordisce) }), ...(k.esegue && { percentoSotto: percento(k.esegue.sotto), volte: k.esegue.molt }), ...(k.vigila && { colpi: k.vigila, percentoSmorza: percento(smorza(s)), [k.con ? 'risposta' : 'danno']: Math.round(dannoFuoriTurno(s, spalla, D.passive.fuoriTurno.molt)) }), ...(k.cova && { ...valoriBraci(s), turni: k.cova }), ...(k.sangue && { turni: k.sangue.turni, dura: k.sangue.dura, percentoSangue: percento(k.sangue.parte) }),
                     ...(k.filoPieno && { filo: filoMassimo(s) }), ...(k.rogo && { brucia: dannoRogo(s, eroe, k, null), turni: k.rogo.turni }), ...(k.corrode && { [k.con ? 'turniCorrode' : 'turni']: k.corrode, percentoCorrode: percento(REAZIONI.corrosione.difesa) }), ...(k.rigenera && { turni: k.rigenera, percentoTurno: Math.round(D.skill.germogli.parte * conArma(eroe, 'piuCure') * piuSkill(s, 'germogli') * 100) }),

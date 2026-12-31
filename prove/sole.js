@@ -82,6 +82,16 @@ test('Chi resta dà uno scudo a tutti e attira i colpi singoli', () => {
   assert.ok(danni(ev, 'lui') > 0 || ev.some(e => e.tipo === 'danno' && e.id === 'lui'), 'colpisce lui');
   assert.equal(io.attira, U.chiResta.attira - 1);
 });
+test('Chi resta e un nemico che carica: la previsione sa chi prenderà il colpo', () => {
+  const carica = a => DATI.azioniNemici[a]?.tipo === 'carica', caricano = Object.keys(DATI.nemici).filter(id => DATI.nemici[id].schema?.some(carica));
+  assert.ok(caricano.length);
+  for (const tipo of caricano) {
+    const { s, io } = scontro('chiResta', { quanti: 1 });
+    io.attira = 3;
+    Object.assign(s.nemici[0], { tipo, turni: DATI.nemici[tipo].schema.findIndex(carica), attesa: 1 });
+    assert.equal(R.previsioni(s).p0.bersaglio, 'lui', tipo);
+  }
+});
 test('anche senza un healer in squadra', () => {
   for (const id of Object.values(SOLE).flat()) for (const chi of [[], ['pietra', 'gladiatrice']]) {
     const { s, n, io } = scontro(id, { chi });
@@ -114,7 +124,17 @@ test('Una dopo l\'altra continua anche quando finisce una barra di vita', () => 
 test('Fiato sospeso: tocca subito a lei, con critico sicuro e punti in più', () => {
   const { s, io } = scontro('fiatoSospeso');
   lancia(s, 'fiatoSospeso');
-  assert.deepEqual([io.attesa, io.certo, s.punti], [0, 1, 1 + U.fiatoSospeso.punti]);
+  assert.deepEqual([io.attesa, io.certo, s.punti], [0, 1 + U.fiatoSospeso.forte, 1 + U.fiatoSospeso.punti]);
+});
+test('Fiato sospeso: il colpo dopo fa più danni, e solo quello', () => {
+  const [skill] = DATI.personaggi.lei.skill, colpo = certo => {
+    const { s, n, io } = scontro('fiatoSospeso');
+    Object.assign(s, { attore: 'lei' }); io.certo = certo;
+    const ev = R.esegui(s, skill, n.id);
+    assert.equal(io.certo, 0);
+    return danni(ev, n.id);
+  };
+  vicino(colpo(1 + U.fiatoSospeso.forte), colpo(1) * (1 + U.fiatoSospeso.forte));
 });
 test('si carica da sola come quella dei compagni, e ciò che dà energia ai due va a chi è rimasto', () => {
   const { s, n, io } = scontro('ancoraInPiedi', { buff: ['ultiEco'] }), P = DATI.generali.energiaPropria;
