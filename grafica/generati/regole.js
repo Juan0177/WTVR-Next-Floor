@@ -484,7 +484,7 @@ const DATI = {
                  schema: ['scrive', 'palata', 'badilata'], atti: [['scrive', 'palata', 'badilata'], ['scriveDue', 'palata', 'badilata', 'palata']] },
     caporale:  { vita: 1000, attacco: 100, velocita: 104, difesa: 0.3, mira: 'caso', colore: '#6b5138', barre: 2, capo: true, regola: { id: 'cottimo', premio: { parte: 0.07 }, punti: 1, pena: { parte: 0.09, tutti: 0.065, massimo: 3 }, quote: [[2, 3], [1, 3, 2]], annuncia: 2, aiuto: 'avventizio' },
                  schema: ['timbro', 'trattenuta', 'straordinari'], atti: [['timbro', 'trattenuta', 'straordinari'], ['penale', 'timbro', 'straordinari', 'strigliata']] },
-    caposquadra: { vita: 1000, attacco: 100, velocita: 100, difesa: 0.2, mira: 'caso', colore: '#8a6a3c', capo: true, regola: { id: 'cottimo', premio: { parte: 0.12 }, punti: 1, pena: { parte: 0.13, tutti: 0.09, massimo: 3 }, quote: [[2]], aiuto: 'avventizio' },
+    caposquadra: { vita: 1000, attacco: 100, velocita: 100, difesa: 0.2, mira: 'caso', colore: '#8a6a3c', capo: true, regola: { id: 'cottimo', premio: { parte: 0.12 }, punti: 1, pena: { parte: 0.19, tutti: 0.13, massimo: 3 }, quote: [[2]], aiuto: 'avventizio' },
                  schema: ['timbro', 'strigliata', 'straordinari'] },
     avventizio: { vita: 1000, attacco: 100, velocita: 92, mira: 'caso', colore: '#9a8f78',
                  schema: ['primoGiorno', 'inciampo'] },
@@ -2484,12 +2484,12 @@ const DATI = {
       galera: { chi: ['carceriere', 'cerusico'], regione: 'tribunale', solo: 0.06, piani: [
         { gruppi: [{ nemici: ['giurato', 'usciere', 'giurato'], vita: 2.6, danno: 0.25 }] },
         { gruppi: [{ nemici: ['boia', 'giurato', 'garante'], vita: 2.8, danno: 0.27 }] },
-        { gruppi: [{ nemici: ['caposquadra', 'usciere', 'giurato'], vita: 2, danno: 0.2, capo: { vita: 12.5, danno: 0.47 } }] },
+        { gruppi: [{ nemici: ['caposquadra', 'usciere', 'giurato'], vita: 2, danno: 0.2, capo: { vita: 16, danno: 0.5 } }] },
       ] },
       banco: { chi: ['macellaio', 'cartomante'], regione: 'teatro', solo: 0.15, piani: [
         { gruppi: [{ nemici: ['comparsa', 'macchinista', 'comparsa'], vita: 3.4, danno: 0.34 }] },
         { gruppi: [{ nemici: ['schermidore', 'maschera', 'rammendatrice'], vita: 3.6, danno: 0.36 }] },
-        { gruppi: [{ nemici: ['caposquadra', 'macchinista', 'comparsa'], vita: 2.4, danno: 0.24, capo: { vita: 15, danno: 0.61 } }] },
+        { gruppi: [{ nemici: ['caposquadra', 'macchinista', 'comparsa'], vita: 2.4, danno: 0.24, capo: { vita: 19.5, danno: 0.66 } }] },
       ] },
       bucato: { chi: ['cesira', 'linda'], regione: 'fucina', solo: -0.38, piani: [
         { gruppi: [{ nemici: ['scintilla', 'truccatrice', 'mantice'], vita: 2.8, danno: 0.28 }] },
