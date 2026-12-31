@@ -100,12 +100,12 @@ function zona({ regione, caso, squadra, colonna, giocatore, finita, da, n }) {
 let giardino;
 function dueSquadre({ regione, caso, colonna, giocatore, da, n }) {
   const fs = require('node:fs'), sorgente = () => {
-    const t = fs.readFileSync(require('node:path').join(__dirname, 'simula-giardino.js'), 'utf8'), [mio] = t.split('\nif (isMainThread) {'), legge = 'const p = progressi(regione, caso), s =';
+    const t = fs.readFileSync(require('node:path').join(__dirname, 'simula-giardino.js'), 'utf8'), [mio] = t.split('\nif (isMainThread) {'), legge = 'conSquadre(progressi(regione, caso), ';
     if (mio === t || !mio.includes(legge)) throw new Error('simula-giardino.js è cambiato: qui non lo si riconosce più');
-    return mio.replace(legge, 'const p = cambia(progressi(regione, caso)), s =');
+    return mio.replace(legge, 'conSquadre(cambia(progressi(regione, caso)), ');
   };
   giardino ??= new Function('require', 'cambia', sorgente() + '\nreturn { gioca, nuovo };');
-  const esiti = [], G = giardino(x => (x === './carica' ? () => ({ DATI, creaRegole }) : require(x)), p => vesti(p, [...Object.keys(DATI.personaggi), ...p.gilda], colonna));
+  const esiti = [], G = giardino(x => (x === './carica' ? Object.assign(() => ({ DATI, creaRegole }), require('./carica')) : require(x)), p => vesti(p, [...Object.keys(DATI.personaggi), ...p.gilda], colonna));
   for (let i = da; i < da + n; i++) { const t = G.nuovo(); semina('due', regione, caso, i); G.gioca({ regione, caso, giocatore, scelta: 'giusta' }, t); esiti.push({ guardiano: t.guardiano, boss: t.boss }); }
   return esiti;
 }
@@ -184,7 +184,7 @@ function vena({ momento, chi, cura, colonna, giocatore, da, n }) {
   }
   return esiti;
 }
-module.exports = { ATTESE, durataEventi, SCHERMO, tira, vesti };
+module.exports = { ATTESE, durataEventi, SCHERMO, tira, vesti, dueSquadre };
 
 const FA = { tiri: l => [tiri(l)], zone: zona, finite: zona, due: dueSquadre, cimitero: ombra, stampede, vena };
 if (!isMainThread && workerData.argomenti) parentPort.on('message', l => parentPort.postMessage(FA[l.fa || tabella](l)));
