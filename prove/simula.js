@@ -7,6 +7,7 @@
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
 const { tappa } = require('./gear-vecchio');
 const { DATI, creaRegole } = require('./carica')({ animali: true }), { compraSala } = require('./simula-sala');
+const premio = require('./premio');
 const r = Math.random, scegli = l => l[Math.floor(r() * l.length)];
 
 // --- Giocatori: mossa e ulti, { ulti, bersaglio } (null = non lanciarne adesso) -------------
@@ -173,7 +174,7 @@ function gioca(R, s, nome, conta = () => {}, durata = () => {}) {
     if (s.fase === 'vittoria') return s;
     if (s.fase === 'buff' || s.fase === 'riposo') truccatore(R, s);
     if (s.fase === 'buff') {
-      R.scegliBuff(s, scegli(s.offerta));
+      premio(R, s, scegli(s.offerta));
       s.salvata = s.ripartenza;               // resta anche dopo il boss, che azzera la ripartenza
       if (s.salvata) s.saputo ??= Object.fromEntries(s.eroi.map(({ id, livello, esperienza }) => [id, { livello, esperienza }]));
     } else if (s.fase === 'percorso') {

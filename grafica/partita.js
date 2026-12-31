@@ -1370,6 +1370,12 @@ class Partita {
     this.pannello.disegna();
     return this.stanza.pausa(D.tempi.danno * this.fretta);
   }
+  // Chi si è rialzato prima del guardiano: la prima mossa che lo colpisce non gli fa niente
+  ev_intoccato(ev) {
+    const a = this.attore(ev.id);
+    this.stanza.regia.onda(a.x, a.y, 34, ASPETTO.colori.scudo, { dura: 420 });
+    return this.ev_immune(ev);
+  }
   ev_link(ev) {
     this.dico(() => this.t('grafica.presi.link', { chi: this.nome(ev.id) }));
     for (const id of ev.bersagli) { const a = this.attore(id); this.stanza.regia.onda(a.x, a.y, 30, [0xe0902a, 0x8a4a1a], { dura: 420 }); }

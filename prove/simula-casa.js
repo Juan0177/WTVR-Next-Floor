@@ -7,6 +7,7 @@
 // Per ogni riga: guardiano e boss battuti (vinti / iniziati, dal piano 1), run finite, dove si cade, round contro guardiano e boss, vita persa in media in un piano normale.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
 const { DATI, creaRegole } = require('./carica')({ animali: true });
+const premio = require('./premio');
 // Per tarare senza toccare i dati: MOLT='{"padrona":[1.5,1.2]}' moltiplica vita e attacco di quei nemici
 for (const [id, [vita, attacco]] of Object.entries(JSON.parse(process.env.MOLT || '{}'))) { DATI.nemici[id].vita *= vita; DATI.nemici[id].attacco *= attacco; }
 // TORRE='{"vita":0.6,"danno":0.9}' prova un altro rinforzo per tutta la zona, PIANI='{"5":{"vita":0.6,"danno":0.6}}' quello di un piano solo (si moltiplicano)
@@ -106,7 +107,7 @@ function gioca({ giocatore: chi, caso, scelta, squadra }, t, s = null) {   // s:
     else if (s.fase === 'azione') { const m = r() < caso2 ? mossaACaso(s) : R.sceltaAutomatica(s); if (!R.esegui(s, m.skill, m.bersaglio)) throw new Error('mossa rifiutata ' + m.skill); }
     else if (s.fase === 'parata') { const e = difendi(s.parata, MIRA[chi]); t.barra[e] = (t.barra[e] || 0) + 1; R.risolviParata(s, e); }
     else if (s.fase === 'percorso') R.scegliStrada(s, scegli([0, 1]));
-    else if (s.fase === 'buff') R.scegliBuff(s, s.offerta.includes('secondaVita') && chi !== 'medio' ? 'secondaVita' : scegli(s.offerta));
+    else if (s.fase === 'buff') premio(R, s, s.offerta.includes('secondaVita') && chi !== 'medio' ? 'secondaVita' : scegli(s.offerta));
     else if (s.fase === 'dimentica') lascia(s, scelta, chi);
     else if (s.fase === 'riposo') R.riposa(s, 'cura');
     if (lotta && !['avanza', 'azione', 'parata', 'lato', 'sconfitta'].includes(s.fase)) {

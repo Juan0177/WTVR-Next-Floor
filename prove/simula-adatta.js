@@ -5,6 +5,7 @@
 // tara: node prove/simula-adatta.js tara [casi per zona] [zone] [file] cerca, per ogni caso, di quanto servirebbe moltiplicare i nemici per arrivare a 60, e lo scrive nel file; poi dice per quanto moltiplicare vita e danno di ogni zona. Quando cambiano personaggi o nemici basta tara tutto.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
 const { DATI, SEGUE, GIOCATORI, creaRegole, para, truccatore } = require('./simula'), { compraSala } = require('./simula-sala');
+const premio = require('./premio');
 const R = creaRegole(DATI), D = R.dati, ZONE = Object.keys(DATI.regioni), r = Math.random, scegli = l => l[Math.floor(r() * l.length)], tra = (a, b) => a + r() * (b - a);
 const ERRORI = { perfetto: 0, auto: 0, bravo: 0.1, attento: 0.25, medio: 0.5 };
 
@@ -80,7 +81,7 @@ function gioca(s, nome) {
   const sbaglia = ERRORI[nome];
   while (R.inCorso(s) && R.round(s) <= 60) {              // oltre i 60 round uno scontro non finisce più: conta come perso
     if (s.fase === 'schieramento') { schiera(s); R.entraMeta(s); continue; }
-    if (s.fase === 'buff') { truccatore(R, s); R.scegliBuff(s, scegli(s.offerta)); continue; }
+    if (s.fase === 'buff') { truccatore(R, s); premio(R, s, scegli(s.offerta)); continue; }
     if (s.fase === 'percorso') { const buone = s.strade.flatMap((x, i) => (x.premio === 'oro' ? [] : [i])); R.scegliStrada(s, buone.length ? scegli(buone) : 0); continue; }
     if (s.fase === 'riposo') {
       truccatore(R, s);

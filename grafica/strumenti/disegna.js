@@ -4775,6 +4775,8 @@ ICONE.push(...Object.values(INGAGGI).map(punti));
 ICONE.push(punti('./xxxx.....xxxx/xxxxoooooxrxr/xxxxoooooxxrx/xxbxoooooxrxr/xbbxogoooxxxx/xbxxoggooxxrx/xxxxoogooxrxx/xxrxooggorxxx/xxxrrororxxxx/xxxxoooooxxxx/xxxxoooooxxxx/....ooooo'));   // la mappa del villaggio
 // Il menu nel villaggio
 ICONE.push(punti('.....www/..w..www..w/.wwwwwwwwwww/..wwwwwwwww/..www...www/wwww.....wwww/wwww.....wwww/wwww.....wwww/..www...www/..wwwwwwwww/.wwwwwwwwwww/..w..www..w/.....www'));
+// Chi è immune alla prossima mossa nemica: una figura dentro a un cerchio
+ICONE.push(punti('.....yyy/...yy...yy/..y...w...y/.y...www...y/.y....w....y/y...wwwww...y/y..w.www.w..y/y....www....y/.y...w.w...y/.y...w.w...y/..y..w.w..y/...yy...yy/.....yyy'));
 striscia('icone', 13, 13, ICONE.map(r => t => t.scritta(0, 0, r, COLORI)));
 
 // La cima. Macigni: pezzi della Torre che piovono addosso, con la polvere quando arrivano a terra
