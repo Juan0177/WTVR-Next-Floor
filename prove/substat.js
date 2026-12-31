@@ -251,7 +251,7 @@ test('la gilda le ha anche lei, e salendo di livello a metà run restano', () =>
   assert.equal(R.iniziaSeconda(g, 1, 'arena').eroi.find(e => e.id === id).ricarica, R.statistiche(g, id).ricarica);
 });
 test('Promessa da bambini prende metà delle statistiche, substat comprese, e poi torna tutto com\'era', () => {
-  const p = progressi(); Object.assign(p, { ulti: 'promessa', nodi: Object.keys(DATI.nodi).filter(id => DATI.nodi[id].ramo === 'coppia') });
+  const p = progressi(); Object.assign(p, { ulti: 'promessa', ultiComprate: ['promessa'], nodi: Object.keys(DATI.nodi).filter(id => DATI.nodi[id].ramo === 'coppia') });
   metti(p, arma('lei'), [['attacco', ALTO], ['ricarica', ALTO], ['critico', ALTO]]);
   const s = R.nuovaRun(3, p), [lui, lei] = s.eroi, numeri = e => ['attacco', 'velocita', 'critico', 'critDanno', 'ricarica', 'pvMax'].map(k => e[k]), prima = [lui, lei].map(numeri);
   for (const n of s.nemici) Object.assign(n, { pv: 1e9, pvMax: 1e9, attacco: 0 });

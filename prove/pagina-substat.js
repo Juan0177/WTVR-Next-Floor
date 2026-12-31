@@ -16,7 +16,7 @@ function apri(pr, ramo = 'lui', [largo, alto] = [640, 360], lingua = 'it', luogo
   Object.assign(S.partita, { progressi: pr, stato: null }); S.partita.squadra.scelta = true;
   S.taglio.setViewport = (x, y, width, height) => Object.assign(S.taglio, { x, y, width, height });
   Object.assign(S, { ramo, luogo, disegnaCursore() {} });
-  S.vai(luogo);
+  S.vai(luogo); if (luogo === 'bottega') { S.parte = 'substat'; S.rifai(); }
   return S;
 }
 const premi = (S, tasto) => S.cornice.tocchi.find(t => t.tasto === tasto), tutto = S => [...S.corpo.scritte, ...S.cornice.scritte].map(t => t.t).join(' ');
@@ -214,5 +214,5 @@ test('nella Vena va anche la squadra della gilda, e si ripete con la stessa', ()
 });
 test('chiuse finché non si finisce la zona giusta', () => {
   const pr = progressi(1), S = apri(pr);
-  assert.ok(tutto(S).includes(S.partita.nomeRegione(DATI.bottega.sezioni.substat))); assert.ok(!premi(S, 'sblocca')); assert.equal(R.iniziaVena(pr, 1), null);
+  assert.notEqual(S.parte, 'substat'); assert.ok(!S.prendiSubstat); assert.equal(R.iniziaVena(pr, 1), null);
 });

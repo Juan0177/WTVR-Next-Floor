@@ -23,7 +23,6 @@ Object.assign(Schermate.prototype, {
   // Tutto lo spazio da "cima" in giù. Restituisce dove scorre l'elenco dei pezzi
   substat(f, p, cima) {
     const pr = p.progressi, C = ASPETTO.colori, F = p.stanza.formato, c = this.cornice, M = ASPETTO.substat, verticale = F.alto > F.largo, eroi = this.presenti();
-    if (!R.substatAperte(pr)) { Object.assign(f, { y: 12 }); f.paragrafo(this.su('chiusa', { regione: p.nomeRegione(D.bottega.sezioni.substat) }), C.testo); return { x: 0, y: cima, l: F.largo, a: F.alto - cima }; }
     // Appena si apre, un tiro in sospeso viene prima di tutto
     if (this.daDecidere !== false && pr.tiro) this.alSospeso();
     this.daDecidere = false;

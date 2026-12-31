@@ -24,12 +24,12 @@ TESTI.en.grafica = {
              unici: 'Unique boss pieces', nonTrovato: 'Not found yet', uniciDa: 'Not for sale. It can drop from: {capo} ({regione}).', uniciTutti: 'You have found them all.' },
   // Le substat del gear: la pagina, e i nomi delle stat e dei tre gradi di un tiro. corti: dove il nome intero non ci sta
   substat: {
-    nome: 'Substats', porta: 'Every piece of gear has three substats. Don\'t like one? Roll another.', riga: 'Substats: {elenco}.',
+    nome: 'Substats', riga: 'Substats: {elenco}.',
     voci: { attacco: 'Attack', vita: 'Health', critico: 'Crit rate', critDanno: 'Crit damage', ricarica: 'Energy', velocita: 'Speed', cure: 'Healing' }, corti: { critDanno: 'Crit dmg' }, gradi: ['low', 'mid', 'high'],
     addosso: '{slot}, equipped', punta: 'Aim for:', prima: 'Pick the line to change and the stat you want.', seEsce: 'If you get {stat}:', possibilita: '{percento}% to get {stat}.', entro: 'Guaranteed within {numero} rolls.', sicura: 'Guaranteed, at least {grado}.', sale: 'It goes up for sure: at least {grado}.', sceso: 'The line is already at its best.',
     doppia: 'On gear', alta: 'At its best', tira: 'Roll: 1 rune', scegliStat: 'Pick a stat', senzaRune: 'Get runes in the Vein',
     uscita: 'You got it!', cera: 'Before: {stat}', altra: 'Another stat came out', adesso: 'Now', nuova: 'New', volevi: 'You wanted {stat}. Pick which one stays.', decidi: 'Pick which one stays on the piece.', tieni: 'Keep the new one', lascia: 'Leave it as it was', sospeso: 'A roll is waiting', daDecidere: 'Roll waiting', vaiSospeso: 'Go to the waiting roll',
-    vuoto: '{chi} has no gear yet. Buy a piece at the shop, and its substats show up here.', negozio: 'Go to the shop', chiusa: 'Finish {regione} to change substats.', rune: 'Runes: {numero}',
+    vuoto: '{chi} has no gear yet. Buy a piece at the shop, and its substats show up here.', negozio: 'Go to the shop', rune: 'Runes: {numero}',
   },
   // La Vena, da dove vengono le rune
   vena: {
@@ -698,12 +698,12 @@ TESTI.it.grafica = {
   bottega: { arma: 'Armi', armatura: 'Armature', livello: 'Liv. {livello}/{massimo}', massimo: 'Max', sale: 'Livello {livello} → {nuovo}', nuovo: 'Nuovo', sconto: 'Sconto: {percento}%', conLivello: 'Con il livello {livello}:', alPosto: 'Al posto di: {pezzo}', indossa: 'Indossa', peggiore: 'Peggiore: spendi {prezzo} oro?', incerto: 'Vantaggio incerto: {prezzo} oro?', peggioreMax: 'Peggiore: liv. {livello} per {prezzo} oro?', incertoMax: 'Incerto: liv. {livello} per {prezzo} oro?',
              unici: 'Pezzi unici dei boss', nonTrovato: 'Non trovato', uniciDa: 'Non è in vendita. Può lasciarlo: {capo} ({regione}).', uniciTutti: 'Li hai trovati tutti.' },
   substat: {
-    nome: 'Substat', porta: 'Ogni pezzo di gear ha tre substat. Una non ti piace? Tirane un\'altra.', riga: 'Substat: {elenco}.',
+    nome: 'Substat', riga: 'Substat: {elenco}.',
     voci: { attacco: 'Attacco', vita: 'Vita', critico: 'Critico', critDanno: 'Danno critico', ricarica: 'Energia', velocita: 'Velocità', cure: 'Cure' }, corti: { critDanno: 'Danni crit.' }, gradi: ['basso', 'medio', 'alto'],
     addosso: '{slot}, indossata', punta: 'Punta a:', prima: 'Scegli la riga da cambiare e la stat che vuoi.', seEsce: 'Se esce {stat}:', possibilita: '{percento}% che esca {stat}.', entro: 'Garantita entro {numero} tiri.', sicura: 'Esce di sicuro, almeno {grado}.', sale: 'Sale di sicuro: almeno {grado}.', sceso: 'Questa riga è già al massimo.',
     doppia: 'C\'è già', alta: 'Al massimo', tira: 'Tira: 1 runa', scegliStat: 'Scegli una stat', senzaRune: 'Prendi rune nella Vena',
     uscita: 'È uscita!', cera: 'Prima: {stat}', altra: 'È uscita un\'altra stat', adesso: 'Adesso', nuova: 'Nuova', volevi: 'Volevi {stat}. Scegli quale resta.', decidi: 'Scegli quale resta sul pezzo.', tieni: 'Tieni quella nuova', lascia: 'Lascia com\'era', sospeso: 'C\'è un tiro in sospeso', daDecidere: 'Da decidere', vaiSospeso: 'Vai al tiro in sospeso',
-    vuoto: '{chi} non ha ancora gear. Compra un pezzo al negozio e qui vedrai le sue substat.', negozio: 'Vai al negozio', chiusa: 'Finisci {regione} per cambiare le substat.', rune: 'Rune: {numero}',
+    vuoto: '{chi} non ha ancora gear. Compra un pezzo al negozio e qui vedrai le sue substat.', negozio: 'Vai al negozio', rune: 'Rune: {numero}',
   },
   vena: {
     nome: 'La Vena', breve: 'Vena {scontro}/{scontri}', dove: 'La Vena, scontro {scontro} di {scontri}', scontro: 'scontro {scontro}', entra: 'Entra nella Vena', torna: 'Torna alle substat', sospesa: 'Scontro in sospeso',
