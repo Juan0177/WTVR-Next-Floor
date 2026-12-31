@@ -16,13 +16,13 @@ function stanza({ fermi = false, nemici = 3, formato = ASPETTO.formati.orizzonta
   const penna = { clear() {}, setDepth() { return penna; }, fillStyle(c, a) { colore(c); assert.equal(a, undefined, 'niente trasparenze'); }, fillRect: numeri, fillTriangle: numeri, fillEllipse: numeri, fillPoints: p => numeri(p) };
   const oggetto = () => { const o = { active: true, x: 0, y: 0, texture: {}, frame: {}, destroy() { o.active = false; }, setPosition(x, y) { numeri(x, y); Object.assign(o, { x, y }); return o; } }; for (const k of ['setRotation', 'setScale', 'play', 'setAlpha', 'setTint', 'setTintMode', 'setFlipX', 'setOrigin', 'setDepth', 'clearTint']) o[k] = () => o; return o; };
   const S = { formato, rapidita: 1, fermi: { matches: fermi }, scosse: 0, attori: new Map(), braci: [], grani: [], vicino: oggetto(), altroLato: oggetto(), fiamma: oggetto(), luci: { velo: oggetto(), lampo() {}, accendi: () => ({}), spegni() {} }, petali() {}, pannello: { legenda: { disegna() {} } },
-    add: { graphics: () => penna, sprite: oggetto }, anims: { pauseAll() {}, resumeAll() {} }, tweens: { pauseAll() {}, resumeAll() {} }, scossa() { S.scosse++; }, effetto: () => Promise.resolve(),
+    add: { graphics: () => penna, sprite: oggetto }, anims: { pauseAll() {}, resumeAll() {} }, tweens: { pauseAll() {}, resumeAll() {} }, scossa() { S.scosse++; }, scoppia() { S.scosse++; }, effetto: () => Promise.resolve(),
     pausa: ms => new Promise(r => attese.push({ ms, r })),
     muovi: (o, v, ms) => new Promise(r => attese.push({ ms, r: () => { for (const [k, w] of Object.entries(v)) if (typeof w === 'number') o[k] = w; v.onUpdate?.(); r(); } })) };
   S.regia = new Regia(S);
   const entra = (id, [x, y], eroe) => {
     const sprite = Object.assign(oggetto(), { x, y }), a = { id, eroe, sprite, ombra: oggetto(), a: { ...ASPETTO.unita[id] }, casa: { x, y }, quota: 0, vivo: true, get x() { return sprite.x; }, get y() { return sprite.y; }, get verso() { return eroe ? 1 : -1; },
-      get petto() { return { x: sprite.x, y: sprite.y - 20 }; }, anima() {}, volta() {}, tingi() {}, colpito() {}, vai: (X, Y, ms) => S.muovi(sprite, { x: X, y: Y }, ms), attacca: () => S.pausa(250) };
+      get petto() { return { x: sprite.x, y: sprite.y - 20 }; }, anima() {}, volta() {}, tingi() {}, svanisci() {}, colpito() {}, vai: (X, Y, ms) => S.muovi(sprite, { x: X, y: Y }, ms), attacca: () => S.pausa(250) };
     S.attori.set(id + S.attori.size, a);
     return a;
   };
