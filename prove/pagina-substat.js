@@ -216,3 +216,13 @@ test('chiuse finché non si finisce la zona giusta', () => {
   const pr = progressi(1), S = apri(pr);
   assert.notEqual(S.parte, 'substat'); assert.ok(!S.prendiSubstat); assert.equal(R.iniziaVena(pr, 1), null);
 });
+test('se l\'ultimo nemico cade nel suo turno, la stanza del secondo scontro si rifà lo stesso', async () => {
+  const p = progressi(3); let prima = null;
+  const passo = s => { if (s.fase === 'avanza') return R.avanza(s); if (s.fase === 'parata') return R.risolviParata(s, 'perfetta'); if (R.coperte(s)) return R.giraCarta(s, R.cartaAutomatica(s)); const u = R.ultiAutomatica(s); if (u) return R.lanciaUlti(s, u.ulti, u.bersaglio); const m = R.sceltaAutomatica(s); return R.esegui(s, m.skill, m.bersaglio); };
+  for (let k = 0; k < 600 && !prima; k++) for (const s = R.iniziaVena(p, k * 7919 + 3), piano = s.piano; R.inCorso(s) && s.piano === piano;) { const era = structuredClone(s); passo(s); if (era.fase === 'avanza' && s.piano !== piano && R.inCorso(s)) { prima = era; break; } }
+  assert.ok(prima, 'capita');
+  const P = schermata('it', 640, 360, () => {}).partita; let rifatta = 0;
+  Object.assign(P, { progressi: p, stato: prima, giro: 0, occupato: false, auto: false, inScena: prima.piano, incassa: e => e, mostra: async () => false, dico() {}, invita: () => assert.fail('la mano passa al giocatore senza la stanza nuova'),
+    allinea() { assert.equal(this.stato.piano, this.inScena, 'non si disegna chi non è ancora in scena'); }, piano() { rifatta++; }, stanza: { pausa: async () => {} }, schermate: { dopoScontro: (conto, poi) => poi(), chiudi() {}, vai() {} } });
+  await P.ciclo(); assert.equal(rifatta, 1);
+});

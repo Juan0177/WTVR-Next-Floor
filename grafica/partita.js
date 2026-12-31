@@ -627,16 +627,20 @@ class Partita {
     this.ciclo();
   }
 
+  // Un piano nuovo che comincia senza passare da nessuna pagina, come il guardiano della Casa e il secondo scontro della Vena: la stanza va rifatta.
+  // Può cominciare anche dentro a un turno, quando l'ultimo nemico cade da solo: chi arriva non ha ancora nessuno in scena
+  altraStanza() { return !!this.inScena && this.inScena !== this.stato.piano && this.stato.nemici.length > 0; }
+  async rifaiStanza() {
+    const { stanza, stato, giro } = this;
+    this.occupato = true;
+    await stanza.pausa(700);
+    if (giro === this.giro) this.schermate.dopoScontro(stato.contoPrima, () => { this.schermate.chiudi(); this.piano(); });
+  }
+
   async ciclo() {
     if (this.occupato) return;
     const { stanza, stato, giro } = this;
-    // Un piano nuovo che comincia senza passare da nessuna pagina, come il guardiano della Casa: la stanza va rifatta
-    if (this.inScena && this.inScena !== stato.piano && stato.nemici.length) {
-      this.occupato = true;
-      await stanza.pausa(700);
-      if (giro === this.giro) this.schermate.dopoScontro(stato.contoPrima, () => { this.schermate.chiudi(); this.piano(); });
-      return;
-    }
+    if (this.altraStanza()) return this.rifaiStanza();
     this.occupato = true;
     this.scelta = null;
     this.allinea();
@@ -655,6 +659,7 @@ class Partita {
       if (stato.scuola) { if (await this.insegna()) return; if (stato.fase === 'uscita') break; }
       if (stato.fase === 'parata') {
         if (await this.para()) return;
+        if (this.altraStanza()) return this.rifaiStanza();
         this.allinea();
         continue;
       }
@@ -681,6 +686,7 @@ class Partita {
       }
       if (stato.fase === 'azione') { if (await this.consiglia?.()) return; break; }
       if (await this.mostra(this.incassa(R.avanza(stato)))) return;
+      if (this.altraStanza()) return this.rifaiStanza();
       this.allinea();
     }
     this.occupato = false;
