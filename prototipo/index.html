@@ -222,23 +222,23 @@ const DATI = {
 
     luce:        { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.6, cura: 3 },              // cura chi ha meno vita in proporzione
     cura:        { costo: 1, bersaglio: 'alleato', cura: 18, soglia: 0.3, curaGrave: 28 },          // curaGrave: a chi è sotto la soglia di vita
-    benedizione: { costo: 2, bersaglio: 'alleato', altrui: true, benedice: 0.65 },                 // altrui: non su di sé
+    benedizione: { costo: 2, bersaglio: 'alleato', altrui: true, benedice: 0.7 },                 // altrui: non su di sé
 
     pugno:        { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.8 },
     provocazione: { costo: 1, bersaglio: 'alleato', soloSe: true, provoca: true, riduce: 0.5 },     // fino al suo prossimo turno i colpi a bersaglio singolo vanno su di lui, e ogni colpo gli fa questa parte di danno in meno
-    granito:      { costo: 2, bersaglio: 'alleato', soloSe: true, para: 0.8, colpi: 3 },            // para: parte del colpo che non subisce e che torna a chi attacca
+    granito:      { costo: 2, bersaglio: 'alleato', soloSe: true, para: 0.8, colpi: 4 },            // para: parte del colpo che non subisce e che torna a chi attacca
 
     doppiaLama:   { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 1 },
     unoDue:       { costo: 1, bersaglio: 'nemico', molt: 1.4, insieme: 1, insiemeSenza: 0.5 },      // insieme: subito dopo colpisce anche il tank, con questa parte del suo attacco base; senza tank lo fa John, con insiemeSenza
-    agguato:      { costo: 2, bersaglio: 'alleato', soloSe: true, apposta: 2, smorza: 0.6 },        // apposta: i suoi prossimi attacchi fuori turno hanno critCerto di probabilità di critico in più. smorza: parte tolta al colpo a cui risponde, per tutti quelli che lo prendono
+    agguato:      { costo: 2, bersaglio: 'alleato', soloSe: true, apposta: 2, smorza: 0.75 },        // apposta: i suoi prossimi attacchi fuori turno hanno critCerto di probabilità di critico in più. smorza: parte tolta al colpo a cui risponde, per tutti quelli che lo prendono
 
     palata:       { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.6, braci: 1 },              // braci: quante ne accende su ogni bersaglio
     spargiBraci:  { costo: 1, bersaglio: 'tutti', braci: 2 },                                       // non colpisce: il vetro non rimanda schegge
-    fiammata:     { costo: 2, bersaglio: 'nemico', molt: 0.7, soffia: 2 },                        // soffia: le braci bruciano subito, con il danno moltiplicato così, e non si spengono
+    fiammata:     { costo: 2, bersaglio: 'nemico', molt: 0.7, soffia: 2.2 },                        // soffia: le braci bruciano subito, con il danno moltiplicato così, e non si spengono
 
     stiletto:     { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 1.15 },
     parata:       { costo: 1, bersaglio: 'alleato', copre: true },                                  // copre: il prossimo colpo su chi si sceglie, anche sé stesso, tocca a lui pararlo. Uno alla volta
-    colpoDiGrazia: { costo: 2, bersaglio: 'nemico', molt: 2.1, affila: 0.7 },                       // affila: danno in più per ogni Filo. Li consuma tutti
+    colpoDiGrazia: { costo: 2, bersaglio: 'nemico', molt: 2.25, affila: 0.85 },                       // affila: danno in più per ogni Filo. Li consuma tutti
 
     rintocco:     { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.7, cura: 4, ritardo: 10 },  // come Luce: cura chi ha meno vita in proporzione
     veglia:       { costo: 1, bersaglio: 'party', curaTutti: 10, parteArma: 0.5, strati: 2 },       // curaTutti: a ognuno. parteArma: quanto conta il "curaPiu" del gear. strati: di cerone tolti a ognuno
@@ -249,19 +249,19 @@ const DATI = {
     // sfianca: quanti danni in meno fa il nemico, per "turni" suoi turni
     mazzaChiavi:  { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.8 },
     ceppi:        { costo: 1, bersaglio: 'party', incatena: 1, passa: 0.5, sconta: 0.6 },
-    giroChiave:   { costo: 2, bersaglio: 'nemico', molt: 1.3, ritardo: 30, sfianca: 0.36, turni: 2 },
+    giroChiave:   { costo: 2, bersaglio: 'nemico', molt: 1.5, ritardo: 30, sfianca: 0.42, turni: 2 },
 
     bisturi:      { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.9, rammenda: 0.14 },          // rammenda: cura chi ha meno vita in proporzione
     incisione:    { costo: 1, bersaglio: 'nemico', molt: 1.8, incide: 3, sugge: 0.06 },               // incide: per tanti turni del nemico chi lo colpisce con una mossa o una ulti recupera "sugge", una volta a mossa
-    sutura:       { costo: 2, bersaglio: 'alleato', ricuce: 0.36 },                                   // ricuce: cura, e toglie ogni effetto negativo
+    sutura:       { costo: 2, bersaglio: 'alleato', ricuce: 0.42 },                                   // ricuce: cura, e toglie ogni effetto negativo
 
     trancio:      { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 1.4 },
     taglioScelto: { costo: 1, bersaglio: 'nemico', molt: 2.5, mancante: 1 },                          // mancante: danno in più, in proporzione alla vita che manca al nemico nella barra che ha
-    affilare:     { costo: 2, bersaglio: 'alleato', soloSe: true, arrota: 1.5 },                      // arrota: danno in più della sua prossima mossa o ulti che colpisce, che ha anche critCerto di critico
+    affilare:     { costo: 2, bersaglio: 'alleato', soloSe: true, arrota: 1.7 },                      // arrota: danno in più della sua prossima mossa o ulti che colpisce, che ha anche critCerto di critico
 
     cartaTagliente: { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 1 },
     buonaSorte:   { costo: 1, bersaglio: 'alleato', altrui: true, fortuna: 0.5 },                     // come arrota, ma su un altro
-    malaugurio:   { costo: 2, bersaglio: 'nemico', molt: 1, leggera: true, iella: 2, piuSubiti: 0.5 },   // iella: per tanti suoi turni il nemico subisce "piuSubiti" in più, da chiunque
+    malaugurio:   { costo: 2, bersaglio: 'nemico', molt: 1.4, leggera: true, iella: 2, piuSubiti: 0.65 },   // iella: per tanti suoi turni il nemico subisce "piuSubiti" in più, da chiunque
   },
 
   // Guardia e Copertura scattano da sole una volta, poi si ricaricano all'inizio del turno di chi le possiede.
@@ -1054,7 +1054,7 @@ const DATI = {
           { nemici: ['incudine', 'automa', 'fornace', 'oliatrice'], vita: 2.7, danno: 2.12 },
         ] },
         { riposo: true },
-        { torre: { vita: 1.35, danno: 1.35 }, gruppi: [
+        { torre: { vita: 1.63, danno: 1.58 }, gruppi: [
           { nemici: ['colosso'],                           vita: 1.0, danno: 1.0 },
         ] },
       ],
@@ -1164,7 +1164,7 @@ const DATI = {
           { nemici: ['lanciere', 'vetraia', 'specchiera', 'coppiera'], vita: 2.37, danno: 2.29 },
         ] },
         { riposo: true },
-        { torre: { vita: 1.42, danno: 1.42 }, gruppi: [
+        { torre: { vita: 1.51, danno: 1.5 }, gruppi: [
           { nemici: ['regina'],                                    vita: 1, danno: 1 },
         ] },
       ],
@@ -1275,7 +1275,7 @@ const DATI = {
           { nemici: ['buttafuori', 'maschera', 'truccatrice', 'prestigiatore', 'rammendatrice'], vita: 0.895, danno: 0.841 },
         ] },
         { riposo: true },
-        { torre: { vita: 1.95, danno: 1.95 }, gruppi: [
+        { torre: { vita: 2.09, danno: 2.09 }, gruppi: [
           { nemici: ['impresario'], vita: 1, danno: 1 },
         ] },
       ],
@@ -1420,7 +1420,7 @@ const DATI = {
             { nemici: ['pupazzo', 'lupo', 'lupo', 'civetta'], vita: 1.07, danno: 0.993 },
           ]] },
         { riposo: true },
-        { torre: { vita: 1.2, danno: 1.2 }, mete: [[{ nemici: ['giardiniera'], vita: 1.25, danno: 1.32 }], [{ nemici: ['giardiniera'], vita: 0.9, danno: 0.88, faseDue: true }]] },
+        { torre: { vita: 1.27, danno: 1.27 }, mete: [[{ nemici: ['giardiniera'], vita: 1.25, danno: 1.32 }], [{ nemici: ['giardiniera'], vita: 0.9, danno: 0.88, faseDue: true }]] },
       ],
     },
     // Le due squadre si pagano i desideri a vicenda. moneta: una a round. desideri: quanti punti, che parte della vita a tutti, quanta energia a tutti.
@@ -1658,23 +1658,23 @@ const DATI = {
     skill: {
       dardo:    { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 1.0 },
       innesco:  { costo: 1, bersaglio: 'nemico', molt: 1.5, riaccende: true },
-      vampata:  { costo: 2, bersaglio: 'tutti', molt: 1 },
+      vampata:  { costo: 2, bersaglio: 'tutti', molt: 1.15 },
 
       onda:     { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.8 },
       marea:    { costo: 1, bersaglio: 'party', scuda: 0.08 },
-      richiamo: { costo: 2, bersaglio: 'alleato', soloSe: true, provoca: true, riduce: 0.5 },
+      richiamo: { costo: 2, bersaglio: 'alleato', soloSe: true, provoca: true, riduce: 0.65 },
 
       spina:     { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.7 },
       germogli:  { costo: 1, bersaglio: 'party', rigenera: 3, parte: 0.07 },
-      linfaViva: { costo: 2, bersaglio: 'alleato', rimargina: 0.34 },
+      linfaViva: { costo: 2, bersaglio: 'alleato', rimargina: 0.4 },
 
       scarica:      { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.9 },
       catena:       { costo: 1, bersaglio: 'nemico', molt: 1.3, salta: 0.6, stordisce: 0.5 },   // stordisce solo il primo, non quelli su cui salta
-      sovraccarico: { costo: 2, bersaglio: 'alleato', soloSe: true, sovraccarica: 3, piu: 0.75 },
+      sovraccarico: { costo: 2, bersaglio: 'alleato', soloSe: true, sovraccarica: 3, piu: 0.85 },
 
       ago:      { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.7, spore: 1 },
       nube:     { costo: 1, bersaglio: 'tutti', spore: 2 },
-      raccolto: { costo: 2, bersaglio: 'nemico', molt: 0.6, raccoglie: 0.55 },
+      raccolto: { costo: 2, bersaglio: 'nemico', molt: 0.85, raccoglie: 0.65 },
 
       // carica: energia in più per la sua ulti. raduna: fino al suo prossimo turno le mosse su un nemico solo li colpiscono tutti. pausa: non si usa due volte di fila.
       // spacca: per tante azioni di chiunque il nemico perde scudi, vetro, difesa e resistenze. stordisce: turni persi, meno quello che il nemico resiste ai ritardi
@@ -1685,22 +1685,22 @@ const DATI = {
       // brucia: chi la colpisce si prende la sua traccia e questo rogo, per tanti turni. afa: per tante loro azioni i nemici fanno meno danni, di quanto lo dice "smorza"
       palaCalda: { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 1 },
       crosta:   { costo: 1, bersaglio: 'alleato', soloSe: true, provoca: true, riduce: 0.55, brucia: 0.35, turni: 2 },
-      forno:    { costo: 2, bersaglio: 'tutti', molt: 1.1, smorza: 0.4, afa: 1 },
+      forno:    { costo: 2, bersaglio: 'tutti', molt: 1.3, smorza: 0.56, afa: 1 },
 
       // lava: toglie cerone, lentezza, scottature e sconforto. I reati no: quelli li toglie solo un giudice. ammolla: quanti effetti così scivolano via prima di attaccarsi
       secchiata:  { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.6 },
       risciacquo: { costo: 1, bersaglio: 'party', rimargina: 0.07, lava: true },
-      ammollo:    { costo: 2, bersaglio: 'alleato', rimargina: 0.4, ammolla: 1 },
+      ammollo:    { costo: 2, bersaglio: 'alleato', rimargina: 0.5, ammolla: 1 },
 
       // arpiona: per tante mosse degli altri che colpiscono chi è agganciato lui tira la corda, che fa danni per "tira". strappa: molt in più su chi è agganciato, che si stacca
       fiocina: { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 1.4 },
       allAmo: { costo: 1, bersaglio: 'nemico', molt: 1.8, arpiona: 3, tira: 0.6 },
-      strappo: { costo: 2, bersaglio: 'nemico', molt: 2.7, strappa: 1.4 },
+      strappo: { costo: 2, bersaglio: 'nemico', molt: 3.3, strappa: 1.7 },
 
       // accende: per tante sue mosse chi la riceve fa danni in più, di quanto lo dice "piu". risuona: di quanto sale la Risonanza
       petardo:     { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 1.1 },
       micciaLunga: { costo: 1, bersaglio: 'alleato', altrui: true, accende: 2, piu: 0.55 },
-      girandola:   { costo: 2, bersaglio: 'tutti', molt: 0.95, risuona: 1 },
+      girandola:   { costo: 2, bersaglio: 'tutti', molt: 1.1, risuona: 1 },
     },
     passive: {
       miccia:  { danno: 0.3 },       // danno in più delle reazioni che innesca lei
@@ -1840,7 +1840,7 @@ const DATI = {
     // lascia: spore che il Raccolto non consuma.
     nodi: {
       micciaRapida:      { ramo: 'vera', costo: 40, ritocca: { mossa: 'miccia', danno: 0.45 } },
-      vampataLarga:      { ramo: 'vera', costo: 50, ritocca: { mossa: 'vampata', molt: 1.15 } },
+      vampataLarga:      { ramo: 'vera', costo: 50, ritocca: { mossa: 'vampata', molt: 1.35 } },
       innescoForte:      { ramo: 'vera', costo: 60, ritocca: { mossa: 'innesco', molt: 1.8 } },
       soleFermo:         { ramo: 'vera', costo: 80, ritocca: { mossa: 'mezzogiorno', riaccende: true } },
       ondaPesante:       { ramo: 'marina', costo: 40, ritocca: { mossa: 'onda', molt: 1 } },
@@ -1848,7 +1848,7 @@ const DATI = {
       richiamoUmido:     { ramo: 'marina', costo: 60, ritocca: { mossa: 'richiamo', semina: true } },
       mareggiataPiena:   { ramo: 'marina', costo: 80, ritocca: { mossa: 'mareggiata', scuda: 0.28 } },
       germogliLunghi:    { ramo: 'selva', costo: 40, ritocca: { mossa: 'germogli', rigenera: 4 } },
-      linfaDoppia:       { ramo: 'selva', costo: 50, ritocca: { mossa: 'linfaViva', rimargina: 0.42 } },
+      linfaDoppia:       { ramo: 'selva', costo: 50, ritocca: { mossa: 'linfaViva', rimargina: 0.51 } },
       radiciLarghe:      { ramo: 'selva', costo: 60, ritocca: { mossa: 'radici', fioritura: 0.8 } },
       primaveraPiena:    { ramo: 'selva', costo: 80, ritocca: { mossa: 'primavera', rialza: 0.5 } },
       catenaLunga:       { ramo: 'tullio', costo: 40, ritocca: { mossa: 'catena', salta: 0.85 } },
@@ -1872,7 +1872,7 @@ const DATI = {
       correnteForte:     { ramo: 'linda', costo: 60, ritocca: { mossa: 'acquaCorrente', cura: 0.04 } },
       pienaAlta:         { ramo: 'linda', costo: 80, ritocca: { mossa: 'granPiena', rialza: 0.5 } },
       cordaLunga:        { ramo: 'nilo', costo: 40, ritocca: { mossa: 'allAmo', arpiona: 4 } },
-      strappoSecco:      { ramo: 'nilo', costo: 50, ritocca: { mossa: 'strappo', strappa: 1.9 } },
+      strappoSecco:      { ramo: 'nilo', costo: 50, ritocca: { mossa: 'strappo', strappa: 2.4 } },
       pescaPiuGrossa:    { ramo: 'nilo', costo: 60, ritocca: { mossa: 'pescaGrossa', grossa: 0.5 } },
       balenaPiuBianca:   { ramo: 'nilo', costo: 80, ritocca: { mossa: 'balena', molt: 4.8 } },
       micciaTripla:      { ramo: 'zeno', costo: 40, ritocca: { mossa: 'micciaLunga', accende: 3 } },
@@ -2207,15 +2207,15 @@ const DATI = {
   adatta: {
     // boss: quanto cambia ancora chi c'è all'ultimo piano, dove la regola del boss pesa di più o di meno a seconda di chi la affronta; saleBoss: quanto cresce in più con squadre molto più forti della zona. guardiano: come boss, al piano del guardiano. gilda: gli stessi numeri per la squadra della gilda. sale: quanto cresce ancora con squadre molto più forti della zona. eroi: quanto conta qui ognuno che c'è, oltre a quello che conta ovunque
     zone: {
-      cripta: { vita: 43.8, danno: 58.5, guardiano: -0.2, boss: -0.26, gilda: { vita: 37.3, danno: 49.6, guardiano: -0.2, boss: -0.11 }, sale: -0.012, eroi: { chierica: -0.02, pietra: 0.03, gladiatrice: -0.02, fuochista: -0.08, assassino: -0.07 } },
-      fucina: { vita: 320, danno: 286, guardiano: -0.34, boss: -0.11, saleBoss: 0.024, gilda: { vita: 236, danno: 211, guardiano: -0.34, boss: -0.22 }, sale: -0.02, eroi: { chierica: -0.03, pietra: -0.02, gladiatrice: 0.04, assassino: -0.07 } },
+      cripta: { vita: 40.3, danno: 53.8, guardiano: -0.2, boss: -0.26, gilda: { vita: 34.3, danno: 45.6, guardiano: -0.2, boss: -0.11 }, sale: -0.012, eroi: { chierica: -0.02, pietra: 0.03, gladiatrice: -0.02, fuochista: -0.08, assassino: -0.07 } },
+      fucina: { vita: 272, danno: 243, guardiano: -0.34, boss: -0.11, saleBoss: 0.024, gilda: { vita: 245, danno: 219, guardiano: -0.34, boss: -0.22 }, sale: -0.02, eroi: { chierica: -0.03, pietra: -0.02, gladiatrice: 0.04, assassino: -0.07 } },
       arena: { vita: 2750, danno: 1460, guardiano: -0.12, boss: -0.68, saleBoss: 0.138, gilda: { vita: 1470, danno: 775, guardiano: -0.12, boss: -1.61 }, sale: -0.009, eroi: { chierica: 0.07, pietra: 0.26, gladiatrice: 0.13, fuochista: 0.07 } },
-      castello: { vita: 8180, danno: 2160, guardiano: -0.12, boss: -0.44, gilda: { vita: 2940, danno: 779, guardiano: -0.12, boss: -0.5 }, sale: -0.003, eroi: { chierica: 0.13, pietra: 0.39, gladiatrice: 0.28, fuochista: 0.29, assassino: 0.14, carceriere: 0.35, macellaio: 0.2, cartomante: 0.22 } },
-      osservatorio: { vita: 17100, danno: 2290, guardiano: -0.05, boss: -0.63, gilda: { vita: 16000, danno: 2120, guardiano: -0.05, boss: -0.59 }, sale: -0.043, eroi: { chierica: 0.12, pietra: -0.08, gladiatrice: -0.13, fuochista: -0.16, assassino: -0.06 } },
-      teatro: { vita: 90100, danno: 5860, guardiano: -0.07, boss: -0.31, gilda: { vita: 72800, danno: 4700, guardiano: -0.07, boss: -0.8 }, sale: -0.045, eroi: { chierica: 0.06, pietra: -0.11, fuochista: 0.06, assassino: 0.05, carceriere: -0.07 } },
-      tribunale: { vita: 209000, danno: 6590, guardiano: -0.22, boss: -0.85, gilda: { vita: 164000, danno: 5170, boss: -0.93, guardiano: -0.14 }, sale: -0.013, eroi: { chierica: -0.08, pietra: 0.15, gladiatrice: 0.09, fuochista: -0.07, assassino: -0.1, carceriere: 0.08, cerusico: -0.06, macellaio: -0.03, cartomante: -0.05 } },
-      giardino: { vita: 976000, danno: 16600, guardiano: -0.03, boss: -0.71, gilda: { vita: 2440000, danno: 15500, guardiano: -0.03, boss: -0.71 }, sale: -0.036, eroi: { chierica: 0.14, pietra: -0.03, gladiatrice: 0.03, fuochista: -0.12, assassino: -0.02, carceriere: -0.1, cartomante: 0.05 } },
-      pozzo: { vita: 953000, danno: 16000, guardiano: -0.24, boss: -0.42, gilda: { vita: 2350000, danno: 14900, guardiano: -0.24, boss: -0.42 }, sale: -0.021, eroi: { chierica: 0.1, pietra: -0.15, assassino: 0.02 } },
+      castello: { vita: 7610, danno: 2010, guardiano: -0.12, boss: -0.44, gilda: { vita: 2790, danno: 740, guardiano: -0.12, boss: -0.5 }, sale: -0.003, eroi: { chierica: 0.13, pietra: 0.39, gladiatrice: 0.28, fuochista: 0.29, assassino: 0.14, carceriere: 0.35, macellaio: 0.2, cartomante: 0.22 } },
+      osservatorio: { vita: 15900, danno: 2130, guardiano: -0.05, boss: -0.63, gilda: { vita: 16800, danno: 2230, guardiano: -0.05, boss: -0.59 }, sale: -0.043, eroi: { chierica: 0.12, pietra: -0.08, gladiatrice: -0.13, fuochista: -0.16, assassino: -0.06 } },
+      teatro: { vita: 79300, danno: 5160, guardiano: -0.07, boss: -0.31, gilda: { vita: 69900, danno: 4510, guardiano: -0.07, boss: -0.8 }, sale: -0.045, eroi: { chierica: 0.06, pietra: -0.11, fuochista: 0.06, assassino: 0.05, carceriere: -0.07 } },
+      tribunale: { vita: 203000, danno: 6390, guardiano: -0.22, boss: -0.85, gilda: { vita: 164000, danno: 5170, boss: -0.93, guardiano: -0.14 }, sale: -0.013, eroi: { chierica: -0.08, pietra: 0.15, gladiatrice: 0.09, fuochista: -0.07, assassino: -0.1, carceriere: 0.08, cerusico: -0.06, macellaio: -0.03, cartomante: -0.05 } },
+      giardino: { vita: 888000, danno: 15100, guardiano: -0.03, boss: -0.71, gilda: { vita: 2220000, danno: 14100, guardiano: -0.03, boss: -0.71 }, sale: -0.036, eroi: { chierica: 0.14, pietra: -0.03, gladiatrice: 0.03, fuochista: -0.12, assassino: -0.02, carceriere: -0.1, cartomante: 0.05 } },
+      pozzo: { vita: 924000, danno: 15500, guardiano: -0.24, boss: -0.42, gilda: { vita: 2280000, danno: 14500, guardiano: -0.24, boss: -0.42 }, sale: -0.021, eroi: { chierica: 0.1, pietra: -0.15, assassino: 0.02 } },
     },
     vetro: 0.35,   // quanto conta l'attacco in più delle armi che tolgono vita, come per le ombre del cimitero
     // tanti: per quanti sono, rispetto a quattro. nodi: con lo skill tree tutto comprato. livello: per ogni livello medio. eroi e tratti: per ognuno che c'è e per ognuno sveglio
@@ -2485,11 +2485,11 @@ const DATI = {
     benedizioneDoppia: { ramo: 'chierica', costo: 28, cambia: 'benedizione', colpi: 2 },
     primaTu:           { ramo: 'chierica', costo: 32, cambia: 'benedizione', testo: 'testoAnticipo', anticipa: 1 },   // anticipa: parte del suo turno intero di cui l'alleato va avanti
     pugnoPesante:       { ramo: 'pietra', costo: 14, cambia: 'pugno', ritardo: 20 },
-    granitoTriplo:      { ramo: 'pietra', costo: 20, cambia: 'granito', colpi: 4 },
+    granitoTriplo:      { ramo: 'pietra', costo: 20, cambia: 'granito', colpi: 5 },
     provocazioneSolida: { ramo: 'pietra', costo: 28, cambia: 'provocazione', colpi: 1 },
     unoDueSbilancia:    { ramo: 'gladiatrice', costo: 14, cambia: 'unoDue', sbilanciato: 1 },
     terzaRisposta:      { ramo: 'gladiatrice', costo: 20, cambia: 'fuoriTurno', colpi: 3 },
-    spallaDura:         { ramo: 'gladiatrice', costo: 28, cambia: 'agguato', smorza: 0.8 },   // al posto di quello di Agguato, quando il compagno è il tank
+    spallaDura:         { ramo: 'gladiatrice', costo: 28, cambia: 'agguato', smorza: 0.9 },   // al posto di quello di Agguato, quando il compagno è il tank
     palataMarchio:      { ramo: 'fuochista', costo: 14, cambia: 'palata', piu: 1 },            // braci in più su chi è marchiato
     lettoBraci:         { ramo: 'fuochista', costo: 20, massimo: 2 },
     spargiTante:        { ramo: 'fuochista', costo: 28, cambia: 'spargiBraci', piu: 1 },
@@ -2634,14 +2634,14 @@ const DATI = {
     spiccioli:        { ramo: 'coppia', regione: 'pozzo', costo: 104, peso: 0.02 },
     // I quattro comprati in gilda. ritocca: come nei nodi della gilda, i valori che prendono il posto di quelli della mossa, della passiva o della ulti
     ceppiStretti:    { ramo: 'carceriere', costo: 40, ritocca: { mossa: 'ceppi', passa: 0.7 } },
-    giroPesante:     { ramo: 'carceriere', costo: 50, ritocca: { mossa: 'giroChiave', molt: 1.7 } },
+    giroPesante:     { ramo: 'carceriere', costo: 50, ritocca: { mossa: 'giroChiave', molt: 2 } },
     pelleDura:       { ramo: 'carceriere', costo: 60, ritocca: { mossa: 'pelleGalera', massimo: 0.5 } },
     portaBlindata:   { ramo: 'carceriere', costo: 80, ritocca: { mossa: 'portaChiusa', scudoParte: 0.3 } },
     taglioProfondo:  { ramo: 'cerusico', costo: 40, ritocca: { mossa: 'incisione', sugge: 0.08 } },
-    filoDoppio:      { ramo: 'cerusico', costo: 50, ritocca: { mossa: 'sutura', ricuce: 0.45 } },
+    filoDoppio:      { ramo: 'cerusico', costo: 50, ritocca: { mossa: 'sutura', ricuce: 0.54 } },
     donatore:        { ramo: 'cerusico', costo: 60, ritocca: { mossa: 'sangueBuono', energia: 12 } },
     cuoreGrande:     { ramo: 'cerusico', costo: 80, ritocca: { mossa: 'cuoreAperto', risana: 0.28 } },
-    filoLama:        { ramo: 'macellaio', costo: 40, ritocca: { mossa: 'affilare', arrota: 1.9 } },
+    filoLama:        { ramo: 'macellaio', costo: 40, ritocca: { mossa: 'affilare', arrota: 2.25 } },
     taglioPulito:    { ramo: 'macellaio', costo: 50, ritocca: { mossa: 'taglioScelto', mancante: 1.3 } },
     pesoMorto:       { ramo: 'macellaio', costo: 60, ritocca: { mossa: 'alChilo', massimo: 7 } },
     mattanzaLunga:   { ramo: 'macellaio', costo: 80, ritocca: { mossa: 'mattanza', molt: 5 } },

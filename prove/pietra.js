@@ -182,10 +182,10 @@ test('nodi del Guardiano di pietra: Mano pesante, Roccia viva, Irremovibile', ()
   R.esegui(s, 'provocazione', 'pietra');
   assert.equal(pietra.granito, 1);
   tocca(s, 'pietra'); R.esegui(s, 'granito', 'pietra');
-  assert.equal(pietra.granito, 4);
+  assert.equal(pietra.granito, DATI.nodi.granitoTriplo.colpi);
   tocca(s, 'pietra'); R.esegui(s, 'provocazione', 'pietra');
-  assert.equal(pietra.granito, 4, 'non supera il massimo');
-  assert.equal(R.valoriSkill(s, 'pietra', 'granito').colpi, 4);
+  assert.equal(pietra.granito, DATI.nodi.granitoTriplo.colpi, 'non supera il massimo');
+  assert.equal(R.valoriSkill(s, 'pietra', 'granito').colpi, DATI.nodi.granitoTriplo.colpi);
 });
 
 test('buff del Guardiano di pietra: escono solo con lui, e funzionano anche potenziati', () => {
