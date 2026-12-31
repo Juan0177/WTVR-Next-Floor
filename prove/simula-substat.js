@@ -19,7 +19,7 @@ if (numeri) metti(DATI, JSON.parse(numeri));
 const R = creaRegole(DATI), D = R.dati, ZONE = Object.keys(DATI.regioni);
 
 // --- Le substat di chi gioca -------------------------------------------
-const VOGLIE = { healer: ['ricarica', 'cure', 'vita'], tank: ['vita', 'ricarica', 'velocita'], altri: ['critico', 'critDanno', 'attacco'] }, vuole = id => VOGLIE[D.personaggi[id].ruolo] || VOGLIE.altri;
+const VOGLIE = { healer: ['ricarica', 'cure', 'vita', 'velocita', 'difesa'], tank: ['vita', 'ricarica', 'velocita', 'difesa', 'cureRicevute'], altri: ['critico', 'critDanno', 'attacco', 'velocita', 'danniSkill'] }, vuole = id => VOGLIE[D.personaggi[id].ruolo] || VOGLIE.altri;
 // Un tiro sensato: prima toglie le righe che non vuole, poi alza la più bassa. Quello che esce al posto della stat voluta lo tiene solo se serve o se è di grado più alto. Restituisce false se non c'è più niente da fare
 function tira(p, pezzo) {
   const righe = R.substatDi(p, pezzo), voglie = vuole(D.gear[pezzo].per), mancano = voglie.filter(k => !righe.some(([x]) => x === k)), alto = D.substat.gradi.length - 1;

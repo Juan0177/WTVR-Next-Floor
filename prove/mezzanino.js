@@ -455,7 +455,7 @@ test('i buff del Mezzanino escono solo qui, e fanno quello che dicono', () => {
   const senza = finita([]);
   assert.equal(finita(['aMemoria']).s.punti - senza.s.punti, DATI.buff.aMemoria.punti);
   const ferita = s => { for (const e of s.eroi) e.pv = Math.round(e.pvMax * 0.5); }, cura = finita(['tiReggoIo'], ferita).s, no = finita([], ferita).s;
-  for (const e of cura.eroi) vicini(e.pv - eroe(no, e.id).pv, e.pvMax * DATI.buff.tiReggoIo.parte, 2, e.id);
+  for (const e of cura.eroi) vicini(e.pv - eroe(no, e.id).pv, e.pvMax * DATI.buff.tiReggoIo.parte * (1 + e.cureRicevute), 2, e.id);
   vicini(finita(['puntoFermo']).danno / senza.danno, (1 + ENTITA.regola.colpo + DATI.buff.puntoFermo.bonus) / (1 + ENTITA.regola.colpo), 0.01);
   const s = davanti('lui'); s.buff = ['senzaRicevuta'];
   assert.equal(di(lascia(s, 'lui'), 'lasciata')[0].percento, Math.round(ENTITA.regola.cresce * DATI.buff.senzaRicevuta.molt * 1000) / 10);

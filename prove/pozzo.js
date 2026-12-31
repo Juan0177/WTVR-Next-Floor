@@ -87,7 +87,7 @@ test('una moneta a round: punti, cure o energia, e il debito passa all\'altra sq
   s.tempo += 100;
   for (const e of s.eroi) e.pv = Math.round(e.pvMax / 2);
   R.desidera(s, 'cura');
-  for (const e of s.eroi) assert.equal(e.pv, Math.round(e.pvMax / 2) + Math.round(e.pvMax * M.desideri.cura), e.id);
+  for (const e of s.eroi) assert.equal(e.pv, Math.round(e.pvMax / 2) + Math.round(Math.round(e.pvMax * M.desideri.cura) * (1 + e.cureRicevute)), e.id);
   s.tempo += 100;
   const prima = s.eroi.map(e => e.energia), comune = s.energia;
   R.desidera(s, 'energia');

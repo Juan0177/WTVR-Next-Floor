@@ -2181,20 +2181,23 @@ const DATI = {
     inRosso: { per: 'assassino', prezzo: 1690000, difesa: 0.6, conta: 2 },
   },
 
-  // Substat: ogni pezzo di gear comprato o trovato ne ha tre, fisse e deboli. Con le rune della Vena si cambiano una alla volta: prima si dice quale riga e quale stat si vuole, poi si tira.
-  // Da quale regione si può tirare lo dice "bottega". voci: quanto dà ognuna, in percento, con un tiro basso, medio e alto. per: solo per chi ha quel ruolo.
+  // Substat: ogni pezzo di gear comprato o trovato ne ha cinque, fisse e deboli. Con le rune della Vena si cambiano una alla volta: prima si dice quale riga e quale stat si vuole, poi si tira.
+  // Da quale regione si può tirare lo dice "bottega". voci: quanto dà ognuna, in percento, con un tiro basso, medio e alto. Le "fisse" sono punti, che non crescono con il livello.
+  // Tutti possono trovarle tutte, anche quelle che a loro servono poco o niente: è il motivo per cui si tira. difesaFissa: punti tolti a ogni colpo nemico. difesa: parte di ogni colpo che non arriva. resistenza: meno danni da bruciature e cerone.
+  // rottura: danni in più a chi ha uno scudo. danniSkill e danniUlti: solo quelle mosse, non gli attacchi base. cure: quelle che dà. cureRicevute: quelle che riceve, da chiunque.
   // probabilita: quanto spesso esce la stat voluta. garanzia: entro quanti tiri sullo stesso pezzo esce di sicuro. garantito: il tiro più basso che può uscire allora (0 basso, 1 medio, 2 alto). gradi: quanto spesso escono basso, medio e alto.
   // Ritirando la stat che la riga ha già si sale sempre di almeno un grado.
-  // base: le tre di partenza, tutte basse. Sono uguali per tutti i pezzi di un personaggio per quel posto, così un pezzo nuovo si giudica da quello che dà lui. altri: chi non ha un ruolo suo nell'elenco
+  // base: le cinque di partenza, tutte basse, e a chi lo porta non servono tutte. Sono uguali per tutti i pezzi di un personaggio per quel posto, così un pezzo nuovo si giudica da quello che dà lui. altri: chi non ha un ruolo suo nell'elenco
   substat: {
     probabilita: 0.1, garanzia: 8, garantito: 1, gradi: [0.3, 0.45, 0.25],
-    voci: { attacco: [1, 2, 3], vita: [1, 3, 5], critico: [1, 2, 3], critDanno: [2, 4, 7], ricarica: [2, 5, 8], velocita: [1, 2, 3], cure: [2, 4, 6] },
-    per: { cure: 'healer' },
+    voci: { vitaFissa: [5, 10, 15], vita: [1, 3, 5], attaccoFisso: [1, 2, 3], attacco: [1, 2, 3], difesaFissa: [1, 2, 3], difesa: [1, 2, 3], critico: [1, 2, 3], critDanno: [2, 4, 7],
+            ricarica: [2, 5, 8], velocita: [1, 2, 3], danniSkill: [2, 3, 5], danniUlti: [2, 4, 6], resistenza: [3, 6, 10], rottura: [2, 4, 6], cure: [2, 4, 6], cureRicevute: [2, 4, 6] },
+    fisse: ['vitaFissa', 'attaccoFisso', 'difesaFissa'],
     base: {
-      altri:  { arma: ['attacco', 'vita', 'ricarica'], armatura: ['vita', 'velocita', 'critDanno'] },
-      healer: { arma: ['attacco', 'critDanno', 'vita'], armatura: ['vita', 'critico', 'cure'] },
-      tank:   { arma: ['critico', 'velocita', 'vita'], armatura: ['vita', 'attacco', 'ricarica'] },
-      dot:    { arma: ['attacco', 'critDanno', 'vita'], armatura: ['vita', 'critico', 'ricarica'] },
+      altri:  { arma: ['attacco', 'vita', 'ricarica', 'difesaFissa', 'resistenza'], armatura: ['vita', 'velocita', 'critDanno', 'attaccoFisso', 'cureRicevute'] },
+      healer: { arma: ['attacco', 'critDanno', 'vita', 'difesaFissa', 'rottura'], armatura: ['vita', 'critico', 'cure', 'attaccoFisso', 'resistenza'] },
+      tank:   { arma: ['critico', 'velocita', 'vita', 'attaccoFisso', 'danniSkill'], armatura: ['vita', 'attacco', 'ricarica', 'cure', 'rottura'] },
+      dot:    { arma: ['attacco', 'critDanno', 'vita', 'difesaFissa', 'cure'], armatura: ['vita', 'critico', 'ricarica', 'attaccoFisso', 'rottura'] },
     },
   },
 
@@ -2690,7 +2693,7 @@ const DATI = {
   finali: ['pagoIo', 'tetto', 'meta'],
 
   // Da alzare quando cambia la forma del salvataggio, aggiungendo il passaggio in "conversioni" (nelle REGOLE)
-  versioneSalvataggio: 58,
+  versioneSalvataggio: 59,
 
   // Tempi delle animazioni in millisecondi (con x2 si dimezzano)
   tempi: { turno: 260, azione: 420, danno: 380, stato: 200, spostamento: 520, morte: 320, autoPausa: 350, moltiplicatoreVeloce: 2 },
@@ -5020,7 +5023,7 @@ function creaRegole(DATI) {
     ev.push({ tipo, id: u.id, cambi, ...extra });
   }
   // Juan riceve meno cure degli altri, da chiunque arrivino
-  const accolta = (u, quanto) => { const { cure } = D.personaggi[u.id] || {}; return cure ? Math.round(quanto * cure) : quanto; };
+  const accolta = (u, quanto) => { const { cure = 1 } = D.personaggi[u.id] || {}, quante = cure * (1 + (u.cureRicevute || 0)); return quante === 1 ? quanto : Math.round(quanto * quante); };
   // Rallentato: l'attesa che resta si allunga subito, e si riaccorcia quando passa
   const attesaCon = (u, lento) => (!u.lento === !lento ? u.attesa : lento ? u.attesa * (1 + G.debuff.lento) : u.attesa / (1 + G.debuff.lento));
   const debuffDi = a => ({ ...(a.lento && { lento: a.lento }), ...(a.scotta && { scotta: a.scotta }) });
@@ -5204,7 +5207,7 @@ function creaRegole(DATI) {
 
   // Quanto moltiplicano Il conto, dal minimo al massimo, le armi e Conto in rosso
   const contaConto = eroe => (eroe.inRosso ? D.forgia.inRosso.conta : 1);   // quante volte vale la vita persa
-  const forzaConto = eroe => eroe.moltConto * (1 + eroe.inRosso);
+  const forzaConto = eroe => eroe.moltConto * (1 + eroe.inRosso) * (1 + (eroe.danniUlti || 0));
   // Il conto: i danni che farebbe a ogni nemico adesso
   const contoDi = (eroe, nodi) => Math.round(Math.min(contoAperto(nodi) ? Infinity : D.ulti.ilConto.tetto, eroe.energia * perPunto(nodi)) * forzaConto(eroe));
   const dannoConto = s => contoDi(unita(s, D.ulti.ilConto.di), s.nodi);
@@ -6560,7 +6563,8 @@ function creaRegole(DATI) {
     }
   }
   // La bruciatura di chi attacca: { id, danno } per ognuno che ce l'ha. fatto: il danno della mossa, a metà se sono in due
-  const quantoScotta = (chi, fatto) => vivi(chi).filter(e => e.scotta).map(e => ({ id: e.id, danno: Math.min(Math.round(fatto / chi.length * G.debuff.scotta.parte), Math.round(e.pvMax * G.debuff.scotta.massimo), e.pv + e.scudo - 1) })).filter(x => x.danno > 0);
+  const resistendo = (e, danno) => Math.round(danno * (1 - (e.resistenza || 0)));   // la substat: vale per bruciature e cerone
+  const quantoScotta = (chi, fatto) => vivi(chi).filter(e => e.scotta).map(e => ({ id: e.id, danno: Math.min(resistendo(e, Math.min(Math.round(fatto / chi.length * G.debuff.scotta.parte), Math.round(e.pvMax * G.debuff.scotta.massimo))), e.pv + e.scudo - 1) })).filter(x => x.danno > 0);
   function scotta(s, ev, chi) {
     if (!chi.some(e => e.scotta)) return;
     const nemici = new Set(s.nemici.map(n => n.id)), fatto = ev.reduce((t, x) => t + (x.tipo === 'danno' && nemici.has(x.id) ? x.valore : 0), 0);
@@ -6981,7 +6985,7 @@ function creaRegole(DATI) {
     if (ha(s, 'stellaCadente')) for (const x of vivi(s.nemici)) if (x !== n) infliggi(s, x, valore(s, 'stellaCadente').danno, ev, { esplosione: true });
   }
   // Cerone: quanto toglie a inizio turno, e quanti strati ha dopo averne preso altro. Con facciaGesso a chi ha il ruolo di tank non si attacca
-  const dannoCerone = (s, e) => Math.max(1, Math.round(e.pvMax * G.cerone.parte * e.cerone * (ha(s, 'cremaFredda') ? valore(s, 'cremaFredda').molt : 1)));
+  const dannoCerone = (s, e) => Math.max(1, resistendo(e, e.pvMax * G.cerone.parte * e.cerone * (ha(s, 'cremaFredda') ? valore(s, 'cremaFredda').molt : 1)));
   const truccato = (s, e, quanti) => (D.personaggi[e.id].ruolo === 'tank' && ha(s, 'facciaGesso') ? 0 : Math.min(G.cerone.massimo, e.cerone + quanti));
   const toglieCura = s => (ha(s, 'lattePulito') ? G.cerone.massimo : G.cerone.cura + nodo(s, 'curaPulita', 'strati', 0));
   function strucca(ev, e, quanti) {
@@ -7280,6 +7284,9 @@ function creaRegole(DATI) {
     if (k.guadagno && s.bis) danno *= valore(s, 'bis').molt;
     if (!k.guadagno) danno *= 1 + (k.combinata ? coppia(s).reduce((t, e) => t + e.colpiForti, 0) / coppia(s).length : eroe.colpiForti) / 100;
     if ((k.combinata || k.sola) && s.allineati) danno *= valore(s, 'allineamento').molt;
+    const chi = k.combinata ? coppia(s) : [eroe], inMedia = campo => 1 + chi.reduce((t, e) => t + (e[campo] || 0), 0) / chi.length;
+    if (!D.skill[idSkill]) danno *= inMedia('danniUlti'); else if (!k.guadagno) danno *= inMedia('danniSkill');
+    if (bersaglio?.scudo > 0) danno *= inMedia('rottura');
     if (D.skill[idSkill]) danno *= conArma(eroe, 'piuPropri');
     if (D.skill[idSkill] && eroe.certo > 1 && eroe.id === s.attore) danno *= eroe.certo;
     if (idSkill === 'fiammata') danno *= 1 + nodo(s, 'fiammataForte', 'danno', 0);
@@ -8510,7 +8517,10 @@ function creaRegole(DATI) {
 
   // Un colpo contro chi ha Granito si divide: una parte la subisce, il resto torna a chi attacca. Senza Granito riflette solo Spigoli
   const paraGranito = s => difende(s, 'granito', D.skill.granito.para), riduceProvocando = (s, id = 'provocazione') => difende(s, id, D.skill[id].riduce);
-  function impatto(s, b, pieno) {
+  // Le substat di difesa: prima la parte, poi i punti, ma un colpo arriva sempre. Quello che si riflette non cambia
+  const parato = (b, danno) => (danno > 0 && (b.difesaFissa || b.difesaPiu) ? Math.max(1, Math.round(danno * (1 - b.difesaPiu)) - b.difesaFissa) : danno);
+  function impatto(s, b, pieno) { const x = impattoPieno(s, b, pieno); return { ...x, danno: parato(b, x.danno) }; }
+  function impattoPieno(s, b, pieno) {
     const { passiva, skill } = D.personaggi[b.id], attira = b.provoca && skill.find(id => D.skill[id].riduce);
     const danno = b.granito ? Math.round(pieno * (1 - paraGranito(s))) : pieno;
     if (passiva !== 'spigoli') return { danno: attira ? Math.round(danno * (1 - riduceProvocando(s, attira))) : danno, riflesso: pieno - danno };   // con Pelle di pietra ce l'hanno anche gli altri
@@ -9545,7 +9555,7 @@ function creaRegole(DATI) {
       livelli: Object.fromEntries(idStoria.map(e => [e, 1])),
       esperienza: Object.fromEntries(idStoria.map(e => [e, 0])),   // verso il prossimo livello
       rune: 0,       // dalla Vena: una a tiro
-      substat: {},   // pezzo -> { righe: tre [stat, grado], mancati: quanti tiri di fila non hanno dato la stat voluta }. Chi manca ha quelle di partenza
+      substat: {},   // pezzo -> { righe: cinque [stat, grado], mancati: quanti tiri di fila non hanno dato la stat voluta }. Chi manca ha quelle di partenza
       tiro: null,    // uscita un'altra stat, si deve ancora dire se tenerla: { id, posto, stat, grado }
       livelliSkill: {},   // skill -> livello: chi manca è al primo
       scalati: Object.fromEntries(idRegioni.map(id => [id, 0])),       // il piano più alto superato in ogni regione: fin lì medaglie e pergamene sono già state prese
@@ -9894,9 +9904,12 @@ function creaRegole(DATI) {
   const finchePuo = sale => { let quanti = 0; while (sale()) quanti++; return quanti; };
   const alzaEroeMax = (p, eroe) => finchePuo(() => alzaEroe(p, eroe)), alzaSkillMax = (p, eroe, id) => finchePuo(() => alzaSkill(p, eroe, id)), compraMax = (p, id) => finchePuo(() => compra(p, id));
   const CRESCONO = ['vita', 'attacco', 'curaLuce', 'curaPiu', 'scudoMassimo'];
-  const alLivello = (basi, livello) => ({ ...basi, ...Object.fromEntries(CRESCONO.map(k => [k, Math.round(basi[k] * forza(livello))])) });
+  const FISSE = { vita: 'vitaFissa', attacco: 'attaccoFisso' };   // i punti delle substat, che il livello non moltiplica
+  const alLivello = (basi, livello) => ({ ...basi, ...Object.fromEntries(CRESCONO.map(k => [k, Math.round(basi[k] * forza(livello)) + (basi[FISSE[k]] || 0)])) });
   const statistiche = (p, eroe, livello = livelloEroe(p, eroe)) => alLivello(statisticheBase(p, eroe), livello);
   const senzaArma = Object.fromEntries(['piuCure', 'piuPropri', 'piuFuori', 'piuBraci', 'piuReazioni', 'piuScudi', 'piuSpore'].map(k => [k, 0]));   // le percentuali delle armi alternative, a zero
+  // Le substat che nessun altro pezzo dà: come si chiamano nel personaggio, e quale voce le riempie
+  const DALLE_SUBSTAT = { vitaFissa: 'vitaFissa', attaccoFisso: 'attaccoFisso', difesaFissa: 'difesaFissa', difesaPiu: 'difesa', danniSkill: 'danniSkill', danniUlti: 'danniUlti', resistenza: 'resistenza', rottura: 'rottura', cureRicevute: 'cureRicevute' };
   // Vita, attacco e bonus di un personaggio con quello che indossa, al livello 1
   function statisticheBase(p, eroe) {
     const base = D.personaggi[eroe], tot = { attacco: 0, vita: 0, moltAttacco: 1, moltVita: 1, critico: 0, critDanno: 0, energiaBase: 0, intesaIniziale: 0, curaLuce: 0, curaPiu: 0, scudoMassimo: 0, riflesso: 0, colpiForti: 0, moltConto: 1, piuVelocita: 0, ...senzaArma };
@@ -9906,6 +9919,7 @@ function creaRegole(DATI) {
     return { vita: Math.round((base.vita + tot.vita) * tot.moltVita * (piu('vita') + sub.vita)), attacco: Math.round((base.attacco + tot.attacco) * tot.moltAttacco * (piu('attacco') + sub.attacco)),
              velocita: Math.round(base.velocita * (conArma(tot, 'piuVelocita') + sub.velocita)), energiaBase: tot.energiaBase, intesaIniziale: tot.intesaIniziale, curaLuce: tot.curaLuce, curaPiu: tot.curaPiu, scudoMassimo: tot.scudoMassimo, riflesso: tot.riflesso, colpiForti: tot.colpiForti, moltConto: tot.moltConto, ...Object.fromEntries(Object.keys(senzaArma).map(k => [k, tot[k]])), piuCure: tot.piuCure + Math.round(sub.cure * 1000) / 10, ricarica: Math.round(sub.ricarica * 1000) / 10,
              critico: tempra.critico + tot.critico / 100 + dalNodi(p.nodi, eroe, 'critico') + sub.critico, critDanno: tempra.critDanno + tot.critDanno / 100 + dalNodi(p.nodi, eroe, 'dannoCritico') + sub.critDanno,
+             ...Object.fromEntries(Object.entries(DALLE_SUBSTAT).map(([campo, stat]) => [campo, sub[stat]])),
              eccesso: (p.sovratempra?.includes(eroe) ? D.forgia.sovratempra.cambio : 0) + (ritoccata(p.nodi, base.passiva).eccesso || 0),
              votiva: p.votiva && eroe === D.forgia.votiva.per ? D.forgia.votiva.ricarica : 0,
              inRosso: p.inRosso && eroe === D.forgia.inRosso.per ? D.forgia.inRosso.difesa : 0 };
@@ -9913,20 +9927,19 @@ function creaRegole(DATI) {
 
   // --- Substat ---
   const SB = D.substat, substatAperte = p => sezioneAperta(p, 'substat');
-  // Quelle che un personaggio può avere
-  const vociSubstat = eroe => Object.keys(SB.voci).filter(k => !SB.per[k] || D.personaggi[eroe].ruolo === SB.per[k]);
+  const vociSubstat = () => Object.keys(SB.voci), substatFissa = stat => SB.fisse.includes(stat);
   const substatBase = Object.fromEntries(Object.entries(D.gear).map(([id, { per, slot }]) => [id, (SB.base[D.personaggi[per]?.ruolo] || SB.base.altri)[slot].map(stat => [stat, 0])]));
-  // Le tre righe di un pezzo, [stat, grado]. Chi non l'ha ancora comprato non ne ha, e nemmeno in Casa, dove il gear è uguale per tutti
+  // Le righe di un pezzo, [stat, grado]. Chi non l'ha ancora comprato non ne ha, e nemmeno in Casa, dove il gear è uguale per tutti
   const substatDi = (p, id) => (!p.gear[id] || p.substat === null ? [] : p.substat?.[id]?.righe ?? substatBase[id]);
   const valoreSubstat = (stat, grado) => SB.voci[stat][grado];
   function sommaSubstat(p, eroe) {
     const tot = Object.fromEntries(Object.keys(SB.voci).map(k => [k, 0]));
-    for (const id of Object.values(p.equip[eroe] || {})) for (const [stat, grado] of substatDi(p, id)) tot[stat] += valoreSubstat(stat, grado) / 100;
+    for (const id of Object.values(p.equip[eroe] || {})) for (const [stat, grado] of substatDi(p, id)) tot[stat] += valoreSubstat(stat, grado) / (substatFissa(stat) ? 1 : 100);
     return tot;
   }
   // Perché non si può tirare: 'chiusa', 'pezzo' (non ce l'ha), 'scelta' (c'è un tiro da tenere o lasciare), 'doppia' (la stat è già in un'altra riga), 'alta' (è già al massimo), 'rune', o null se si può
   function bloccoTiro(p, id, posto, stat) {
-    if (!substatAperte(p) || !vociSubstat(D.gear[id].per).includes(stat)) return 'chiusa';
+    if (!substatAperte(p) || !vociSubstat().includes(stat)) return 'chiusa';
     const righe = substatDi(p, id), dove = righe.findIndex(([k]) => k === stat);
     if (!righe[posto]) return 'pezzo';
     if (p.tiro) return 'scelta';
@@ -9940,7 +9953,7 @@ function creaRegole(DATI) {
   function tiraSubstat(p, id, posto, stat, seme) {
     if (bloccoTiro(p, id, posto, stat)) return null;
     const x = { seme: seme | 0 }, righe = copia(substatDi(p, id)), mancati = p.substat[id]?.mancati || 0, stessa = righe[posto][0] === stat, sicuro = tiroSicuro(p, id, posto, stat);
-    const altre = vociSubstat(D.gear[id].per).filter(k => k !== stat && !righe.some(([y]) => y === k));
+    const altre = vociSubstat().filter(k => k !== stat && !righe.some(([y]) => y === k));
     const esce = casuale(x) < SB.probabilita || sicuro || !altre.length ? stat : altre[Math.floor(casuale(x) * altre.length)], voluta = esce === stat;
     let caso = casuale(x), grado = SB.gradi.findIndex(parte => (caso -= parte) < 0);
     if (grado < 0) grado = SB.gradi.length - 1;
@@ -9961,7 +9974,7 @@ function creaRegole(DATI) {
   }
   // Dal salvataggio: solo pezzi che si hanno, con righe che possono esistere
   function leggiSubstat(p, v) {
-    const riga = (id, x) => Array.isArray(x) && vociSubstat(D.gear[id].per).includes(x[0]) && Number.isInteger(x[1]) && x[1] >= 0 && x[1] < SB.gradi.length;
+    const riga = (id, x) => Array.isArray(x) && vociSubstat().includes(x[0]) && Number.isInteger(x[1]) && x[1] >= 0 && x[1] < SB.gradi.length;
     for (const [id, suo] of Object.entries(v.substat || {})) {
       const { righe, mancati } = suo || {};
       if (p.gear[id] > 0 && Array.isArray(righe) && righe.length === substatBase[id].length && righe.every(x => riga(id, x)) && new Set(righe.map(x => x[0])).size === righe.length)
@@ -10601,6 +10614,8 @@ function creaRegole(DATI) {
     54: v => ({ ...v, rune: 0, substat: {}, tiro: null }),   // la 55 aggiunge le substat e la Vena
     55: v => ({ ...v, scelte: nuoviProgressi().scelte }),   // la 56 sceglie a parte chi viene dove i posti sono contati. Una ripartenza con più persone dei posti riparte con quelli scelti (compagniRipartenza)
     56: v => ({ ...v, finali: [], finale: null, finaleAperto: false }),   // la 57 aggiunge la cima e i finali
+    // la 59 porta le substat da tre a cinque per pezzo, e ne aggiunge di nuove: chi le aveva cambiate le tiene, e prende le prime di partenza che gli mancano
+    58: v => ({ ...v, substat: Object.fromEntries(Object.entries(v.substat || {}).map(([id, x]) => [id, x && Array.isArray(x.righe) && substatBase[id] ? { ...x, righe: [...x.righe, ...substatBase[id].filter(([k]) => !x.righe.some(r => r?.[0] === k))].slice(0, substatBase[id].length) } : x])) }),
     57: v => ({ ...v, rapito: null, liberato: null }),        // la 58 aggiunge il rapimento e il Mezzanino. Chi ha già vinto la Stampede lo vede al villaggio, quando non ha una run in corso
   };
   // Con i costi della 41: chi aveva più energia di quella che serve adesso tiene quella che serve
@@ -10755,6 +10770,10 @@ function creaRegole(DATI) {
       const zero = nuoviProgressi(), eroi = l => l.map(e => ({ resto: 0, ...e })), fuori = x => x && { ...x, altra: { ...x.altra, eroi: eroi(x.altra.eroi) } };
       return { quote: null, restano: 1, ...s, ...Object.fromEntries(['vinti', 'completate', 'ombre', 'scalati'].map(k => [k, { ...zero[k], ...s[k] }])), eroi: eroi(s.eroi), ...(s.schiera && { schiera: fuori(s.schiera) }), stampede: fuori(s.stampede), dimenticati: s.dimenticati.map(x => (x.eroe ? { ...x, eroe: eroi([x.eroe])[0] } : x)) };
     },
+    58: s => {                                // chi è già dentro finisce senza le stat nuove
+      const zero = Object.fromEntries(Object.keys(DALLE_SUBSTAT).map(k => [k, 0])), eroi = l => l.map(e => ({ ...zero, ...e, basi: { ...zero, ...e.basi } })), altra = x => x && { ...x, altra: { ...x.altra, eroi: eroi(x.altra.eroi) } };
+      return { ...s, eroi: eroi(s.eroi), ...(s.schiera && { schiera: altra(s.schiera) }), stampede: altra(s.stampede), dimenticati: s.dimenticati.map(x => (x.eroe ? { ...x, eroe: eroi([x.eroe])[0] } : x)) };
+    },
     57: s => { const zero = nuoviProgressi(); return { ...s, ...Object.fromEntries(['vinti', 'completate', 'ombre', 'scalati'].map(k => [k, { ...zero[k], ...s[k] }])) }; },   // una zona in più
   };
   // Restituisce { progressi, altro, run }, oppure null se il testo è rovinato o di una versione sconosciuta.
@@ -10865,7 +10884,7 @@ function creaRegole(DATI) {
   }
 
   const conScotta = f => (s, ...altro) => { const ev = f(s, ...altro); return ev && scottaLink(s, ev); };
-  return { substatAperte, vociSubstat, substatDi, valoreSubstat, sommaSubstat, bloccoTiro, tiroSicuro, tiraSubstat, chiudiTiro, zoneVena, scontroVena, iniziaVena, sezioneAperta, sezioniBottega, bottegaAperta, ultiInVendita, prezzoUlti, bloccoAcquisto, compraUlti, listinoUlti, ramiUlti, inBottega, effettiUlti, serveAdesso, ultiSole, soleAperte, daSoloIn, solaDi, portataDi, solitario, runSola, comeUlti: conNodi, mosseEroe, conBravura, saraCritico, contoCritico, probCritico, scegliLato, conLato, previsioniLato, conQuote, conAperture, corrottoDi, tipoCorrotto, regolaApertura, finisce: (s, idSkill, b) => finisce(s, unita(s, s.attore), idSkill, b), soloStoria, scegliPaga, conPaga, previsioniPaga, contoPaga, regolaPaga, azioniRound, avanzoDi, avanzoCon, paganti, pagaAutomatica, finaleAperto, scegliFinale, mosseDi, cresce, piuLato, scordato, daDimenticare, dimentica, prestati, perCorredo, corredoDi, scegliCorredo, allaPari, daRiportare, riporta, riportabili, daDifendere,
+  return { substatAperte, vociSubstat, substatFissa, substatDi, valoreSubstat, sommaSubstat, bloccoTiro, tiroSicuro, tiraSubstat, chiudiTiro, zoneVena, scontroVena, iniziaVena, sezioneAperta, sezioniBottega, bottegaAperta, ultiInVendita, prezzoUlti, bloccoAcquisto, compraUlti, listinoUlti, ramiUlti, inBottega, effettiUlti, serveAdesso, ultiSole, soleAperte, daSoloIn, solaDi, portataDi, solitario, runSola, comeUlti: conNodi, mosseEroe, conBravura, saraCritico, contoCritico, probCritico, scegliLato, conLato, previsioniLato, conQuote, conAperture, corrottoDi, tipoCorrotto, regolaApertura, finisce: (s, idSkill, b) => finisce(s, unita(s, s.attore), idSkill, b), soloStoria, scegliPaga, conPaga, previsioniPaga, contoPaga, regolaPaga, azioniRound, avanzoDi, avanzoCon, paganti, pagaAutomatica, finaleAperto, scegliFinale, mosseDi, cresce, piuLato, scordato, daDimenticare, dimentica, prestati, perCorredo, corredoDi, scegliCorredo, allaPari, daRiportare, riporta, riportabili, daDifendere,
            ferisci: infliggi, dannoNemico, rinasceAncora, spinta, infrante, vietata, leggiProssime, condannaPrevista, valoriLeggi, serieAssolta, clausoleAperte, clausoleRun, cambiaClausola, valoriClausola, oroClausole,
            versoLivello, MATERIALI, numeroProva, provaAperta, livelloEroe, livelloSkill, massimoEroi, massimoSkill, prossimoLivelloEroe, prossimoLivelloSkill, alzaEroe, alzaSkill, finoEroe, finoSkill, finoGear, alzaEroeMax, alzaSkillMax, compraMax, materialiPiano, piuSkill, piuMosse,
            inNegozio, bloccoSovratempra, sovratempra, valoriSovratempra, bloccoVotiva, votiva, valoriVotiva, bloccoInRosso, inRosso, valoriInRosso, temprePersonali, ricarica, ricaricaCoppia,
