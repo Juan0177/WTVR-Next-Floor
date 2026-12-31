@@ -52,9 +52,9 @@ const ASPETTO = {
     assassino: { ...SEGNAPOSTO, foglio: 'segnaposto/assassino.png', modo: 'mischia', scia: 'ghiaccio', icona: 'filo', largo: 64, alto: 64, piedi: [30, 45], testa: [21, 2, 20, 20] },
     prefica:   { ...SEGNAPOSTO, foglio: 'segnaposto/prefica.png', modo: 'tiro', scia: 'lutto', bocca: [52, 22], proiettile: 'globo', icona: 'campana', tinta: 0xd07aa8, largo: 64, alto: 64, piedi: [30, 45], testa: [21, 2, 20, 20] },
     // I quattro che si comprano per la storia
-    carceriere: { ...SEGNAPOSTO, foglio: 'segnaposto/carceriere.png', modo: 'mischia', scia: 'ruggine', icona: 'chiavi', fianco: 22, largo: 92, alto: 92, piedi: [40, 64], testa: [34, 14, 20, 20] },
+    carceriere: { ...SEGNAPOSTO, foglio: 'segnaposto/carceriere.png', modo: 'mischia', scia: 'ruggine', icona: 'chiavi', fianco: 22, largo: 92, alto: 92, piedi: [40, 64], centro: 10, testa: [34, 14, 20, 20] },
     cerusico: { ...SEGNAPOSTO, foglio: 'segnaposto/cerusico.png', modo: 'mischia', scia: 'sangue', icona: 'bisturi', largo: 64, alto: 64, piedi: [30, 45], testa: [25, 3, 20, 20] },
-    macellaio: { ...SEGNAPOSTO, foglio: 'segnaposto/macellaio.png', modo: 'mischia', scia: 'sangue', icona: 'mannaia', fianco: 21, largo: 80, alto: 80, piedi: [35, 57], testa: [30, 10, 20, 20] },
+    macellaio: { ...SEGNAPOSTO, foglio: 'segnaposto/macellaio.png', modo: 'mischia', scia: 'sangue', icona: 'mannaia', fianco: 21, largo: 80, alto: 80, piedi: [35, 57], centro: 12, testa: [30, 10, 20, 20] },
     cartomante: { ...SEGNAPOSTO, foglio: 'segnaposto/cartomante.png', modo: 'tiro', scia: 'oro', bocca: [54, 24], proiettile: 'carta', icona: 'carta', largo: 64, alto: 64, piedi: [30, 45], testa: [21, 3, 20, 20] },
     // La gilda
     vera: { ...SEGNAPOSTO, foglio: 'segnaposto/vera.png', modo: 'tiro', scia: 'fuoco', bocca: [52, 14], proiettile: 'globo', icona: 'torcia', tinta: 0xff9a4a, largo: 64, alto: 64, piedi: [30, 45], testa: [21, 2, 20, 20] },

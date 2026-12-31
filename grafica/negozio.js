@@ -185,7 +185,7 @@ Object.assign(Schermate.prototype, {
     c.fondo.fillStyle(C.fondo); c.fondo.fillRect(x + 1, y + a - terra, l - 2, terra - 1);
     c.fondo.fillStyle(c.colore({ tipo: per })); c.fondo.fillRect(x + 1, y + a - terra - 2, l - 2, 2);
     const alto = u.piedi[1] - u.testa[1] + 4, scala = Math.max(1, Math.min(3, Math.floor((a - piedi) / alto), Math.floor(l / 40))), figura = ASPETTO.gear[per] && Vestiti.prova(this.textures, per, equip, gear);
-    c.pezzi.add(this.add.image(x + Math.floor(l / 2), y + a - piedi, figura || u.foglio, figura ? undefined : 0).setOrigin(u.piedi[0] / u.largo, u.piedi[1] / u.alto).setScale(scala));
+    c.pezzi.add(this.add.image(x + Math.floor(l / 2) - (u.centro || 0) * scala, y + a - piedi, figura || u.foglio, figura ? undefined : 0).setOrigin(u.piedi[0] / u.largo, u.piedi[1] / u.alto).setScale(scala));
   },
   // Ciò che indossa e ciò che migliora si comprano subito. Per il resto il primo tocco fa solo la domanda, sullo stesso pulsante, e il secondo compra.
   // tutti: tutti i livelli che si possono pagare. Conta com'è il pezzo all'ultimo di quelli, e la domanda per uno non vale per l'altro

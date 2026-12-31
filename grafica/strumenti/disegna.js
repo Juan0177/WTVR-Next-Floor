@@ -4143,12 +4143,12 @@ const MOSSE_NUOVE = {
   girandola: '...rr...yy/..rrrr.yyyy/..rrrrryyyy/...rrrryyy/....rrkyy/.....kwk/....ppkoo/...ppppooo/..ppppmoooo/..pppp.oooo/...pp.m.oo/......m/......m',
   razzo: '..........ww/........rrrw/.......rrrrr/......ywyrr/.....ywyrr/.....wyrr/...r.ryr/...rrr/...oomr/..y.m/.y.m.o/..m.y/.m',
 };
-// Il gear degli otto nuovi: ogni icona ha il nome del pezzo. Le forme si ripetono tra un pezzo e l'altro: cambiano tinte e segno nell'angolo, che dice per quale ulti è fatto
+// Il gear degli otto nuovi: ogni icona ha il nome del pezzo. Le forme si ripetono tra un pezzo e l'altro: cambiano tinte e segno in alto a sinistra, che dice per quale ulti è fatto. In basso a destra il negozio ci mette l'icona della ulti
 const punti = s => Array.from({ length: 13 }, (_, y) => (s.split('/')[y] || '').padEnd(13, '.'));
 const tinge = (s, tinte) => s.replace(/[A-C]/g, l => tinte['ABC'.indexOf(l)]);
 const sulFoglio = (s, altro) => { const su = punti(altro); return punti(s).map((r, y) => [...r].map((c, x) => su[y][x] === '.' ? c : su[y][x]).join('')).join('/'); };
 const segno = (s, quale) => {
-  const m = SEGNI[quale].split('/'), c = (x, y) => (m[y - 8] || '')[x - 8] || '.';
+  const m = SEGNI[quale].split('/'), c = (x, y) => (m[y] || '')[x] || '.';
   const pieno = (x, y) => c(x, y) !== '.';
   return punti(s).map((r, y) => [...r].map((v, x) => pieno(x, y) ? c(x, y) : [-1, 0, 1].some(a => [-1, 0, 1].some(b => pieno(x + a, y + b))) ? 'k' : v).join('')).join('/');
 };
