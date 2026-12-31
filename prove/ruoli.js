@@ -409,6 +409,7 @@ test('run intere in ogni zona, anche con la gilda: le intenzioni sono esatte, Au
     const p = progressi(seme % 3 === 1 ? Object.keys(DATI.nodi) : []), gilda = seme % 4 === 3 && !R.conMete(regione) && !R.soloStoria(regione);
     if (!gilda) p.completate[regione] = 0;
     for (const id of R.squadra(p).slice(2)) R.lasciaRecluta(p, id);
+    if (R.conAperture(regione)) assert.ok(R.rapisci(p), regione);   // il Mezzanino si apre per chi manca, che adesso è lì
     for (let i = 0; i < 3; i++) R.scegliRecluta(p, COMPAGNI[(seme * 2 + i * (1 + seme % 2)) % COMPAGNI.length]);
     const s = gilda ? R.iniziaGilda(p, seme, regione, Object.keys(DATI.gilda.personaggi)) : R.iniziaRun(p, seme, false, regione);
     assert.ok(s, regione);
