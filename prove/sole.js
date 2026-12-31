@@ -82,6 +82,13 @@ test('Chi resta dà uno scudo a tutti e attira i colpi singoli', () => {
   assert.ok(danni(ev, 'lui') > 0 || ev.some(e => e.tipo === 'danno' && e.id === 'lui'), 'colpisce lui');
   assert.equal(io.attira, U.chiResta.attira - 1);
 });
+test('anche senza un healer in squadra', () => {
+  for (const id of Object.values(SOLE).flat()) for (const chi of [[], ['pietra', 'gladiatrice']]) {
+    const { s, n, io } = scontro(id, { chi });
+    lancia(s, id, U[id].bersaglio === 'nemico' ? n : null);
+    if (id === 'chiResta') assert.equal(io.scudo, 1000 * U.chiResta.scudoParte);
+  }
+});
 test('Una freccia per due fa il doppio su un marchiato e consuma il marchio', () => {
   const con = marchiato => { const { s, n } = scontro('frecciaPerDue'); n.marchiato = marchiato; const previsto = R.dannoPrevisto(s, 'frecciaPerDue', n), d = danni(lancia(s, 'frecciaPerDue', n), 'p0'); vicino(d, previsto); assert.equal(n.marchiato, Math.max(0, marchiato - 1)); return d; };
   vicino(con(1), con(0) * U.frecciaPerDue.suMarchiati);
