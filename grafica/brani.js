@@ -478,6 +478,14 @@ BRANI.finale = { tempo: 58, misura: 8, forma: 'A B', daCapo: true,
     B: { accordi: 'Bb | F | Gm | A | Dm | Dm', chitarra: '1/2 5/2 8/2 5/2 | 1/2 5/2 8/2 5/2 | 1/2 5/2 8/2 5/2 | 1/2 5/2 8/2 5/2 | 1/2 5/2 8/2 5/2 | 1/8', archi: '135/8',
       voce: 'd5/4 f5/4 | c5/6 ./2 | bb4/2 d5/2 g4/4 | a4/4 c#5/4 | a4/2 d5/2 e5/2 f5/2 | d5/8' },
   } };
+// Il becchino balla lo stesso valzer del suo cimitero, ma adesso è l'organo a tenere il tempo, e in mezzo (V) si sente solo la vanga
+BRANI.bossCimitero = { tempo: 176, misura: 6, forma: 'A V B A V B', daCapo: true,
+  strumenti: { voce: { suono: 'carillon', volume: 1.5 }, tema: { suono: 'corno', volume: 0.8 }, archi: { suono: 'organo', da: 'a3', volume: 0.5 }, sotto: { suono: 'pizzico', da: 'a3', volume: 0.8 }, basso: { suono: 'bassoDuro', da: 'e2', volume: 1.1 } },
+  parti: {
+    ...Object.fromEntries(['A', 'B'].map(parte => [parte, { ...BRANI.cimitero.parti[parte], basso: '1/2 5/2 5/2', colpi: { cassa: 'x.......x...', rullante: '....x...x..o', piatto: 'x...o...o...' } }])),
+    V: { accordi: 'Am | Am | F | E | Am | Am | Dm | E', archi: '135/6', basso: '1 1 8 1 5 1', sotto: '1 3 5 8 5 3', colpi: { cassa: 'x.....x.....', incudine: 'x...........', rullante: '....x.....xx' },
+      tema: 'a4/4 c5/2 | e5/4 d5/2 | c5/3 a4 f4/2 | g#4/6 | a4/4 c5/2 | e5/4 a5/2 | f5/2 d5/2 a4/2 | g#4/4 b4/2' },
+  } };
 
 const SCALETTA = {
   luoghi: { borgo: 'borgo', negozio: 'negozio', emporio: 'negozio', casa: 'casa', casetta: 'casetta', cimitero: 'cimitero', casaStrega: 'strega', gilda: 'negozio' },
@@ -491,6 +499,7 @@ const SCALETTA = {
     casa: { scontro: 'vuoto', boss: 'bossVuoto' },
     cima: { scontro: 'cima', boss: 'bossCima' },
   },
+  tombe: { becchino: 'bossCimitero' },       // le ombre suonano la musica della loro zona, tranne chi una zona non ce l'ha
   ondate: 'ondate',                          // i Sotterranei, da qualunque zona arrivino i nemici
   attutite: ['schieramento', 'buff', 'percorso', 'camerino', 'buffPresi', 'pausa', 'bivio', 'dimentica', 'dimenticaChi'],          // si sente ancora lo scontro, come da dietro una porta
   sopra: ['lato', 'paga'],                   // si apre a ogni round: la musica non si muove

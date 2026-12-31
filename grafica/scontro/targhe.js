@@ -44,6 +44,7 @@ Object.assign(Pannello.prototype, {
   disegnaTarghe() {
     this.postiStati.clear();
     const p = this.partita, inGioco = ['avanza', 'azione', 'parata', 'paga'].includes(p.stato.fase), posti = [], presi = [], mirando = !!p.mostrata && (p.mioTurno || p.staMirando);
+    const registri = [...p.vista.values()].filter(u => u.scritti?.length && u.pv > 0);   // chi tiene un registro, e i nomi che ci sono dentro
     for (const n of [...p.stato.nemici, ...p.stato.eroi]) {
       const u = p.vista.get(n.id), attore = this.scena.attori.get(n.id), t = this.targa(n.id), visibile = !!attore && u.pv > 0 && inGioco;
       t.c.setVisible(visibile);
@@ -53,6 +54,7 @@ Object.assign(Pannello.prototype, {
       t.pezzi.removeAll(true);
       attore?.proteggi(visibile && !attore.eroe && (u.scudo > 0 || !!u.chi));
       attore?.inPosa(visibile && !attore.eroe && u.posa > 0);
+      if (attore?.eroe) attore.scritto(visibile && registri.some(n => n.scritti.includes(u.id)), Math.max(0, ...registri.map(n => n.errori || 0)));
       if (!visibile) continue;
       const su = (x, y, testo, colore) => { const o = this.scritta(x, y, testo, colore); t.pezzi.add(o); return o; };
       const alta = attore.a.piedi[1];

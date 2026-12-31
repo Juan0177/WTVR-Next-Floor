@@ -4,10 +4,10 @@ Object.assign(Partita.prototype, {
   tFinale(chiave, valori) { return this.t('grafica.finale.' + chiave, valori); },
   // La Torre è caduta e non le si è ancora risposto
   attendeFinale() { return !!R.finaleAperto?.(this.progressi) && !R.inCorso(this.stato); },
-  // Chi il Portinaio aveva tenuto da parte: chi non è la guida, se quella sezione c'è ed è stata finita. Se un giorno lo si salva a parte, si legge qui
+  // Chi il Portinaio aveva tenuto da parte: chi non è la guida, se quella sezione c'è ed è stata finita. liberato: chi era, salvato a parte, perché la guida dopo si può cambiare
   trattenuto() {
     const { regione } = ASPETTO.finale.trattenuto;
-    return D.regioni[regione] && this.progressi.completate[regione] > 0 ? (this.chiPaga() === 'lui' ? 'lei' : 'lui') : null;
+    return D.regioni[regione] && this.progressi.completate[regione] > 0 ? this.progressi.liberato || (this.chiPaga() === 'lui' ? 'lei' : 'lui') : null;
   },
   // Le voci di una scena, con in mezzo le battute in più se qualcuno era stato tenuto da parte
   conTrattenuto(scena, voci = []) {

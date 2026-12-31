@@ -569,7 +569,8 @@ test('la spiegazione di energia e ulti ci sta sullo schermo più piccolo', () =>
 });
 
 // La regola dei boss: ognuno, e in piccolo il suo guardiano, la mostra in una targa e la spiega. Un boss messo al posto del primo nemico di una run vera, con tanti errori quanti si vuole
-const CON_REGOLA = Object.keys(D.nemici).filter(tipo => D.nemici[tipo].regola).map(tipo => { const regione = Object.keys(D.regioni).find(z => D.regioni[z].capo === tipo) || Object.keys(D.regioni).find(z => JSON.stringify(R.pianiDi(z)).includes(`"${tipo}"`)), piani = R.pianiDi(regione); return [regione, tipo, 1 + piani.findIndex((x, i) => (D.regioni[regione].capo === tipo ? i === piani.length - 1 : JSON.stringify(x).includes(`"${tipo}"`)))]; });
+const CON_REGOLA = Object.keys(D.nemici).filter(tipo => D.nemici[tipo].regola).map(tipo => { if (tipo === R.BECCHINO) return ['cripta', tipo, 10];   // non ha un piano suo
+  const regione = Object.keys(D.regioni).find(z => D.regioni[z].capo === tipo) || Object.keys(D.regioni).find(z => JSON.stringify(R.pianiDi(z)).includes(`"${tipo}"`)), piani = R.pianiDi(regione); return [regione, tipo, 1 + piani.findIndex((x, i) => (D.regioni[regione].capo === tipo ? i === piani.length - 1 : JSON.stringify(x).includes(`"${tipo}"`)))]; });
 function colBoss([regione, tipo, piano], altro, segni = {}) {
   const x = scontro({ regione, ...altro }), { stato: s, p } = x, n = s.nemici[0];
   s.piano = piano;
@@ -581,13 +582,13 @@ function colBoss([regione, tipo, piano], altro, segni = {}) {
   p.previsioni = {};                        // quelle di chi c'era prima di lui
   return { ...x, n: p.vista.get(n.id) };
 }
-const CON_TARGA = ['corte', 'calore', 'vetro', 'luce', 'posa', 'presi', 'lati', 'quote'];
+const CON_TARGA = ['corte', 'calore', 'vetro', 'luce', 'posa', 'presi', 'lati', 'registro', 'quote'];
 test('ogni boss dice la sua regola: targa, legenda, foglio e spiegazione, in tutte le lingue e misure', () => {
-  assert.equal(CON_REGOLA.length, 24, String(CON_REGOLA.map(c => c.join(' '))));
+  assert.equal(CON_REGOLA.length, 25, String(CON_REGOLA.map(c => c.join(' '))));
   assert.deepEqual([...new Set(CON_REGOLA.map(([, t]) => D.nemici[t].regola.id))].sort(), Object.keys(TESTI.it.grafica.regole).filter(k => TESTI.it.grafica.regole[k].breve).sort());
   const voce = ETICHETTE.find(e => e.id === 'regola'), lunghe = new Set();
   for (const caso of CON_REGOLA) for (const lingua of LINGUE) for (const [l, a] of MISURE) for (const errori of [0, 2]) {
-    const { p, P, F, n } = colBoss(caso, { lingua, l, a }, { errori, radici: errori, calore: errori * 2, lastre: 3 }), dove = `${caso} ${lingua} ${l}x${a}`;
+    const { p, P, F, n } = colBoss(caso, { lingua, l, a }, { errori, radici: errori, calore: errori * 2, lastre: 3, scritti: ['lui'] }), dove = `${caso} ${lingua} ${l}x${a}`;
     assert.ok(n.regola, dove);
     assert.equal(voce.c(p), CON_TARGA.includes(n.regola.id), dove);
     if (voce.c(p)) {

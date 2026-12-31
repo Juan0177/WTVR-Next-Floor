@@ -287,7 +287,7 @@ test('le scene del villaggio hanno una battuta per ogni voce, e ogni cosa nuova 
 // Una sprite che accetta tutto e si ricorda il suo disegno
 const sprite = foglio => { const o = { foglio, visible: true, active: true, setVisible(v) { o.visible = v; return io; } }, io = new Proxy(o, { get: (q, k) => (k in q ? q[k] : () => io), set: (q, k, v) => { q[k] = v; return true; } }); return io; };
 const finto = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : finto), set: () => true, apply: () => finto, construct: () => finto });
-const { Borgo, MAPPE, TOMBE, SPORGE } = new Function('ASPETTO', 'DATI', 'D', 'R', 'TESTI', 'Phaser', 'Effetti', 'Controller', 'Luci', 'Vita', ['mappe.js', 'borgo.js', 'quest.js'].map(leggi).join('\n') + '; return { Borgo, MAPPE, TOMBE, SPORGE };')(ASPETTO, DATI, D, R, TESTI, { Scene: class {} }, { fai() {}, passo() {} }, { verso: null }, finto, finto);
+const { Borgo, MAPPE, TOMBE, SPORGE } = new Function('ASPETTO', 'DATI', 'D', 'R', 'TESTI', 'Phaser', 'Effetti', 'Controller', 'Luci', 'Vita', ['mappe.js', 'borgo.js', 'quest.js', 'becchino.js'].map(leggi).join('\n') + '; return { Borgo, MAPPE, TOMBE, SPORGE };')(ASPETTO, DATI, D, R, TESTI, { Scene: class {} }, { fai() {}, passo() {} }, { verso: null }, finto, finto);
 // Un borgo che non si vede ma in cui si cammina davvero. tappa: l'ultima zona finita
 function villaggio(tappa, { nome = 'borgo', dove = 'inizio', scene = [], lingua = 'it', risponde = 2, stato = null } = {}) {
   const p = Object.assign(Object.create(Partita.prototype), { lingua, progressi: progressi(tappa), scene, scoperte: [], riserve: [], stato, salvati: 0, salva() { this.salvati++; }, fatto: [], piano() { this.fatto.push('piano'); } }), detto = [];
