@@ -44,6 +44,7 @@ test('drop: il numero e i nomi di quelli trovati, mai il nome di quelli che manc
     for (const zona of regioni) {
       S.scegliZona(zona);
       if (R.conBravura(zona)) { assert.ok(f.scritte.some(q => q.t === `0/${R.riportabili.length}`), zona); continue; }   // lì si riportano persone
+      if (R.conQuote(zona)) continue;              // la cima non lascia pezzi unici: solo un desiderio
       const suoi = R.uniciDi(zona), n = quanti(suoi.length);
       if (!suoi.length) { assert.ok(!f.scritte.some(q => /^\d+\/0$/.test(q.t)), zona); continue; }   // la cima non lascia pezzi
       assert.ok(f.scritte.some(q => q.t === `${n}/${suoi.length}`), `${zona}: manca ${n}/${suoi.length}`);
