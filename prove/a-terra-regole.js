@@ -1,6 +1,7 @@
 // Chi cade resta a terra fino al guardiano o al riposo, e quanto si recupera tra uno scontro e l'altro: node --test prove/a-terra-regole.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, creaRegole } = require('./carica')();
+DATI.generali.restanoGiu = true;            // adesso è spento: queste prove tengono viva la regola di chi resta a terra
 const R = creaRegole(DATI), ZONE = Object.keys(DATI.regioni), G = DATI.generali, DOPO = ['giardino', 'pozzo', 'mezzanino', 'casa', 'cima'];
 
 function inZona(regione, buff = []) {
@@ -114,16 +115,17 @@ test('una run salvata con qualcuno a terra a inizio scontro si riprende', () => 
   assert.equal(letto.run.eroi.find(e => e.id === 'lei').pv, 0);
 });
 
-test('nella prima zona si rialza dopo ogni scontro, con il 25%, e prima del guardiano non c\'è niente da scegliere', () => {
-  assert.deepEqual(ZONE.filter(id => DATI.regioni[id].siRialza), [ZONE[0]]);
-  for (const piano of [1, 4]) {
-    const s = inZona('cripta');
-    s.piano = piano;
-    vinci(s);
-    assert.equal(s.fase, 'buff');
-    assert.ok(Math.abs(quota(s.eroi[0]) - 0.25) < 0.01, `piano ${piano}: ${quota(s.eroi[0])}`);
-    assert.equal(R.puoRialzare(s), false);
-    R.scegliBuff(s, s.offerta[0]);
-    assert.ok(s.fase === 'avanza' && s.eroi.every(e => e.pv > 0 && !e.intoccabile));
-  }
+test('la regola di adesso: chi cade si rialza dopo ogni scontro in tutte le zone, con il 25% o il 10%, e non c\'è niente da scegliere', () => {
+  const gioco = require('./carica')();
+  assert.equal(gioco.DATI.generali.restanoGiu, false);
+  G.restanoGiu = false;
+  try {
+    for (const regione of ['cripta', 'arena', 'tribunale', 'mezzanino']) for (const piano of [1, 2]) {
+      const s = inZona(regione);
+      s.piano = piano;
+      vinci(s);
+      assert.ok(s.eroi.length && Math.abs(quota(s.eroi[0]) - (DOPO.includes(regione) ? 0.1 : 0.25)) < 0.01, `${regione} ${piano}: ${quota(s.eroi[0])}`);
+      assert.equal(R.puoRialzare(s), false);
+    }
+  } finally { G.restanoGiu = true; }
 });

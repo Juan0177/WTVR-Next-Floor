@@ -324,7 +324,7 @@ Dopo quasi ogni piano (`buff.js`). Ogni carta dice che cosa fa il buff, di che c
 - Chi aiuta e che cosa si combina stanno in `legamiBuff`, dentro `DATI`, e li leggono `R.aiutati` e `R.combinati`: non cambiano niente nello scontro. Un buff nuovo che non c'è aiuta il personaggio del suo `per`, o tutti, e non si combina con niente.
 - Un buff nuovo vuole la sua icona in `buff.icone`, dentro `aspetto.js`. Due che possono capitare nella stessa run non devono avere la stessa: lo dice `node --test prove/buff.js`, che controlla anche che ogni testo stia nella sua carta.
 - Per scegliere un buff in un altro momento basta `sceltaBuff(f, p, ids, scegli)`, che disegna le carte di un elenco qualsiasi.
-- Prima del guardiano, se qualcuno è a terra (`R.puoRialzare`), sotto ai buff c'è una carta larga (`cartaLarga`) per rialzare i caduti al posto di un buff. Se la strada presa dava oro, al posto dei buff c'è l'oro. Lo stato che ne resta è `intoccabile`: la prima mossa nemica che colpisce chi ce l'ha non fa niente. Prova: `node --test prove/rialzo-pagine.js`.
+- Solo con `restanoGiu` acceso nei dati (adesso è spento), prima del guardiano, se qualcuno è a terra (`R.puoRialzare`), sotto ai buff c'è una carta larga (`cartaLarga`) per rialzare i caduti al posto di un buff. Se la strada presa dava oro, al posto dei buff c'è l'oro. Lo stato che ne resta è `intoccabile`: la prima mossa nemica che colpisce chi ce l'ha non fa niente. Prova: `node --test prove/rialzo-pagine.js`.
 - Alla misura più piccola in orizzontale, se la pagina non ci sta, si stringe da sola: un solo buff combinato per carta, poi "+2".
 
 ## Il Mezzanino
