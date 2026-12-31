@@ -84,6 +84,16 @@ test('chi paga: turno, fuori turno e premio sono quelli delle regole', () => {
     for (const n of new Set(attesi.filter(Boolean))) assert.equal(scritte.filter(t => t === T.fuori.replace('{percento}', Math.round(k.costa(n) * 100))).length, attesi.filter(x => x === n).length);
   }
 });
+test('chi paga: in quattro le carte stanno due per riga, e in orizzontale si vede anche il pulsante', () => {
+  for (const l of lingue) for (const [w, a] of MISURE) {
+    const s = structuredClone(barre[0]), via = s.eroi.slice(4).map(e => e.id);
+    s.eroi = s.eroi.filter(e => !via.includes(e.id)); s.quote.possono = s.quote.possono.filter(id => !via.includes(id));
+    const S = pagina('paga', l, w, a, s), f = S.corpo, carte = f.tocchi.filter(t => !t.ferma), dove = `${l} ${w}x${a}`;
+    assert.equal(carte.length, 5, dove);
+    if (w > a) assert.equal(new Set(carte.slice(0, 4).map(t => t.y)).size, 2, dove);
+    for (const q of f.scritte) assert.ok(sta(f, q), `${dove}: esce "${q.t}"`);
+  }
+});
 test('chi paga: colpi, danno e "può cadere" sono quelli di tutto il round, con le mosse che arrivano', () => {
   let letti = 0;
   for (const l of lingue) for (const s of barre) for (const guardia of [0, 2]) {

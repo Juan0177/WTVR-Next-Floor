@@ -42,7 +42,7 @@ Object.assign(Schermate.prototype, {
         }
         return { titolo: p.nomeEroe(id), conto: t('conto', { numero: q.conti[id] }), scelta: scelto, righe, quadro: this.voltoPaga(f, id, avanzo ? C.bordo : C.oro), azione: sceglie ? () => this.sceglieChiPaga(id) : undefined,
                  stato: !sceglie || !due ? '' : scelto ? t('scelto') : t('con', { chi: p.nomeEroe(con) }) };
-      }), 172);
+      }), q.possono.length === 4 ? 240 : 172);   // in quattro, che è il caso solito, due per riga: tre e una sprecano una riga
       f.fila([{ testo: sceglie ? t('guarda') : p.t('ui.indietro'), azione: () => this.chiudi(), vivo: !sceglie }]);
     });
     this.indietro = () => { if (this.primoPaga) { this.primoPaga = null; return this.rifai(); } this.chiudi(); };
