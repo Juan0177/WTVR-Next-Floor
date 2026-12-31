@@ -6,7 +6,7 @@ for (const f of ['testi.js', 'testi-scuola.js', 'testi-consigli.js']) new Functi
 const Controller = { fuoco: null };          // finto: chi vuole quello vero ci collega il suo
 const Phaser = { Scene: class {}, Display: { Color: { HexStringToColor: () => ({ color: 0 }) } } };
 const { Schermate, Foglio, Partita, R, Valute, Quest } = new Function('ASPETTO', 'DATI', 'TESTI', 'traduci', 'creaRegole', 'Phaser', 'Effetti', 'Controller', 'location', 'Vestiti', 'aspettoDi',
-  ['mattoni.js', 'valute.js', 'stati.js', 'glossario.js', 'elenco-quest.js', 'partita.js', 'schermate.js', 'scuola.js', 'consigli.js', 'scheda.js', 'squadra.js', 'salvate.js', 'resoconto.js', 'fine.js', 'negozio.js', 'bottega.js', 'substat.js', 'bestiario.js', 'pagina-quest.js', 'buff.js', 'gilda.js', 'schieramento.js', 'stampede.js', 'casa.js', 'cima.js', 'finale.js', 'mezzanino.js'].map(leggi).join('\n') + '; return { Schermate, Foglio, Partita, R, Valute, Quest };')(ASPETTO, DATI, TESTI, traduci, creaRegole, Phaser, { tocco: f => f(), fai() {}, evento() {} }, Controller, { search: '' }, { pezzo: () => null, prova: () => null }, id => ASPETTO.unita[id]);
+  ['mattoni.js', 'valute.js', 'stati.js', 'glossario.js', 'elenco-quest.js', 'partita.js', 'schermate.js', 'scuola.js', 'consigli.js', 'scheda.js', 'squadra.js', 'salvate.js', 'resoconto.js', 'fine.js', 'negozio.js', 'bottega.js', 'substat.js', 'pezzo.js', 'bestiario.js', 'pagina-quest.js', 'buff.js', 'gilda.js', 'schieramento.js', 'stampede.js', 'casa.js', 'cima.js', 'finale.js', 'mezzanino.js', 'ingaggi.js'].map(leggi).join('\n') + '; return { Schermate, Foglio, Partita, R, Valute, Quest };')(ASPETTO, DATI, TESTI, traduci, creaRegole, Phaser, { tocco: f => f(), fai() {}, evento() {} }, Controller, { search: '' }, { pezzo: () => null, prova: () => null }, id => ASPETTO.unita[id]);
 
 // Phaser che non disegna, e un foglio che segna dove finisce ogni pezzo
 const finto = type => new Proxy({ type }, { get: (o, k, io) => o[k] ?? (() => io) });
@@ -28,7 +28,7 @@ function schermata(lingua, largo, alto, disegna, nomi = {}, tocca = true) {
   const S = Object.assign(Object.create(Schermate.prototype), { partita: p, add, cache, luogo: 'torre', scorre: 0, scorreX: 0, velocita: 0, velocitaX: 0, massimo: 0, massimoX: 0, zoom: 1, spiegazione: { aperta: null }, taglio: Object.assign(finto(), { x: 0, y: 0, width: largo, height: alto }), sopra: finto(), torreVista: finto() });
   S.cornice = new Segnato(S); S.corpo = new Segnato(S);
   Object.assign(S, { parte: null, ultiVista: null, slotAperto: null });   // come appena aperta
-  S.rifai = () => { Object.assign(S, { apriParte: null, passaParte: null, elencoUlti: null, prendiUlti: null, prendiMax: null, tastiSalvate: null, elencoPezzi: null, prendiSubstat: null, lasciaSubstat: null, tastiSubstat: null, indietro: null }); S.cornice.ripulisci(0, 0, largo); S.corpo.ripulisci(8, 45, S.corpo.spazio ?? largo - 16); disegna(S); };
+  S.rifai = () => { Object.assign(S, { apriParte: null, passaParte: null, elencoUlti: null, prendiUlti: null, prendiMax: null, tastiSalvate: null, elencoPezzi: null, prendiSubstat: null, lasciaSubstat: null, tastiSubstat: null, tastiPezzo: null, indietro: null }); S.cornice.ripulisci(0, 0, largo); S.corpo.ripulisci(8, 45, S.corpo.spazio ?? largo - 16); disegna(S); };
   return S;
 }
 const dentro = (q, r) => q.x >= r.x && q.x + q.l <= r.x + r.l && q.y >= r.y && q.y + q.a <= r.y + r.a;

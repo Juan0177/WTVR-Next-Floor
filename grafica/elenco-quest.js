@@ -15,9 +15,12 @@ const Quest = {
   // La prima zona non ancora finita tra quelle che portano qualcosa
   prossima: (p, regioni) => Object.keys(D.regioni).find(id => regioni.has(id) && !Quest.finita(p, id)),
   eroi: p => Object.keys(D.personaggi).filter(id => !R.dellaGilda(id) && R.disponibile(p.progressi, id)),
-  // Chi si assume alla sede: quelli della gilda e, più avanti, chi viene con i due della storia. Il capitano no, ha una quest sua
+  // Chi si assume alla sede: quelli della gilda e, più avanti, chi viene con i due della storia, dopo averli trovati. attesi: ce ne sono ancora da trovare. Il capitano no, ha una quest sua
   daAssumere: p => (p.progressi.gilda ? R.inVendita(p.progressi) : R.primiGilda).filter(id => id !== DATI.gilda.quest.chi),
+  attesi: p => R.inAttesa(p.progressi).length > 0,
   assunto: ({ progressi: q }, id) => !!(R.comprabile(id) ? q.reclute : q.gilda)?.includes(id),
+  // Le substat di un pezzo cambiano anche da sole, salendo di livello: qui conta solo se si è tirato, cioè se una riga non è più quella di partenza, o se un tiro è andato male
+  haTirato: q => !!q.tiro || Object.entries(q.substat || {}).some(([id, { righe, mancati }]) => { const nuove = R.substatDi({ ...q, substat: {} }, id); return mancati > 0 || righe.some(([stat, grado], i) => nuove[i] && (stat !== nuove[i][0] || grado !== nuove[i][1])); }),
   gilda: p => (p.progressi.gilda ? { chi: 'capogilda', luogo: 'gilda' } : { apri: 'gilda', luogo: 'cantiere' }),
 
   // Ogni zona della torre è una quest della storia
@@ -93,7 +96,7 @@ const Quest = {
         return [{ id: 'conosci', fatto: p.scene.includes('ottavia') }, ...passo('prima', 'ulti', { fatto: q.ultiComprate.length > 0 }),
           ...passo('ulti', 'ulti', { conta: [vendute.filter(u => u.blocco === 'presa').length, vendute.length] }),
           ...passo('nodo', 'albero', { fatto: Object.keys(D.bottega.rami).some(ramo => R.ramo(ramo).some(id => q.nodi.includes(id))) }),
-          ...passo('substat', 'substat', { fatto: Object.keys(q.substat || {}).length > 0 }), ...passo('gear', 'gear', { fatto: gear.some(id => q.gear[id] > 0) })];
+          ...passo('substat', 'substat', { fatto: Quest.haTirato(q) }), ...passo('gear', 'gear', { fatto: gear.some(id => q.gear[id] > 0) })];
       },
     },
     fabbro: {
@@ -108,8 +111,15 @@ const Quest = {
       gruppo: 'secondarie', c: p => R.gildaAperta(p.progressi), meta: p => Quest.gilda(p),
       passi(p) {
         const chi = Quest.daAssumere(p), tutti = Object.keys(D.personaggi).filter(id => R.comprabile(id) || R.dellaGilda(id)), manca = Quest.prossima(p, new Set(tutti.map(id => D.personaggi[id].dopo).filter(Boolean)));
-        return [{ id: 'sede', fatto: !!p.progressi.gilda, valori: { costo: DATI.gilda.costo } }, { id: 'assumi', conta: [chi.filter(id => Quest.assunto(p, id)).length, chi.length] }, ...(manca ? [{ id: 'altri', fatto: false, chiuso: manca }] : [])];
+        return [{ id: 'sede', fatto: !!p.progressi.gilda, valori: { costo: DATI.gilda.costo } }, { id: 'assumi', conta: [chi.filter(id => Quest.assunto(p, id)).length, chi.length] }, ...(Quest.attesi(p) ? [{ id: 'attesi', fatto: false, chiuso: true }] : []), ...(manca ? [{ id: 'altri', fatto: false, chiuso: manca }] : [])];
       },
+      attesa: p => p.progressi.gilda && Quest.attesi(p) && Quest.daAssumere(p).every(id => Quest.assunto(p, id)) && 'carro',
+    },
+    // Gli otto che non sono mai arrivati (carro.js, ingaggi.js): un passo per capitolo. L'ultimo si vede quando il Caporale è venuto a riscuotere
+    ingaggi: {
+      gruppo: 'secondarie', c: p => R.ingaggiAperti(p.progressi), meta: () => ({ apri: 'ingaggi', luogo: 'carro' }),
+      passi: p => R.capitoli.map(id => ({ id, fatto: p.progressi.ingaggi.includes(id), nascosto: !DATI.ingaggi.capitoli[id].chi && !p.scene.includes('caporale') })),
+      premio: p => ({ premio: p.cifra(DATI.ingaggi.premio) }),
     },
     // Il sesto della gilda. Come si trova si legge solo dopo che il capogilda l'ha detto, e il suo nome solo dopo che l'ha detto lui
     mancante: {

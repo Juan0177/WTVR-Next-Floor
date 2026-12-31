@@ -1,6 +1,7 @@
 // I ruoli dei nemici: chi provoca, chi cura, chi dà scudi, chi rialza, chi segue i compagni, chi esplode, chi mescola le carte e chi succhia. node --test prove/ruoli.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, creaRegole } = require('./carica')(), { tolto } = require('./carica'), VERI = require('./carica')({ animali: true }).DATI;
+const { primaDeiLivelli } = require('./gear-vecchio');
 DATI.generali.critProbabilita = 0;            // niente critici: i danni sono esatti
 const R = creaRegole(DATI), D = R.dati, copia = x => structuredClone(x), A = DATI.azioniNemici;
 const COMPAGNI = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].ruolo !== 'protagonista');
@@ -14,7 +15,7 @@ function progressi(nodi = []) {                // tutte le zone finite, tutti i 
   p.quest = 3; p.stampede.vinte = 1; p.oro = 1e7;
   for (const r in DATI.regioni) for (const g of R.uniciDi(r)) p.gear[g] = 1;
   for (let id; (id = R.reclutaInArrivo(p));) R.accogli(p, id);
-  R.costruisciGilda(p); for (const id of Object.keys(DATI.gilda.personaggi)) R.arruola(p, id);
+  p.ingaggi = [...R.capitoli]; R.costruisciGilda(p); for (const id of Object.keys(DATI.gilda.personaggi)) R.arruola(p, id);
   return Object.assign(p, { nodi });
 }
 // Uno scontro con questi nemici, tutti uguali nei numeri, senza vetro né scudi e all'ultima barra, e il turno di chi serve
@@ -462,7 +463,7 @@ test('ogni stato dei ruoli si salva a metà scontro e si rilegge uguale; una run
     siRilegge(p, s, nome);
   }
   const p = progressi(), s = R.nuovaRun(3, p, false, 'cripta'), v = JSON.parse(R.scriviSalvataggio(p, {}, s));
-  v.versione = 53;
+  primaDeiLivelli(DATI, v).versione = 53;
   for (const n of v.run.nemici) { delete n.provoca; delete n.dono; }
   const letto = R.leggiSalvataggio(JSON.stringify(v));
   assert.ok(letto.convertito);

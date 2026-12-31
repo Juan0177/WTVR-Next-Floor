@@ -2,6 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const carica = require('./carica');
+const { primaDeiLivelli } = require('./gear-vecchio');
 const { DATI, TESTI, creaRegole } = carica(), R = creaRegole(DATI), G = DATI.generali;
 const ZONE = ['giardino', 'pozzo'];
 const GUARDIANI = ['spaventapasseri', 'orso', 'verricello', 'riflesso'], BOSS = ['giardiniera', 'custode'];
@@ -15,6 +16,7 @@ function pronti(zona) {
   for (const r of p.reclute.filter(k => !['assassino', 'prefica'].includes(k))) R.scegliRecluta(p, r);
   Object.assign(p, { oro: 1e7, quest: 3 });
   R.costruisciGilda(p);
+  p.ingaggi = [...R.capitoli];
   for (const k of Object.keys(DATI.gilda.personaggi)) R.arruola(p, k);
   return p;
 }
@@ -302,7 +304,7 @@ test('con uno preso si salva e si riprende uguale; da prima della versione 40 la
   const vecchia = dentro('giardino', piano('giardino', 'raro'), 0);
   vecchia.eroi[0].preso = 2;
   const v = JSON.parse(R.scriviSalvataggio(p, {}, vecchia));
-  v.versione = 36;
+  primaDeiLivelli(DATI, v).versione = 36;
   const dopo = R.leggiSalvataggio(JSON.stringify(v));
   assert.ok(dopo.convertito && dopo.run === null, 'la gilda riparte da zero');
 });

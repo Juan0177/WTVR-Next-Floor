@@ -1,6 +1,7 @@
 // Zona 8, il Giardino d'inverno: due squadre, due metà a ogni piano, elementi dei nemici. node --test prove/giardino.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, creaRegole } = require('./carica')(), R = creaRegole(DATI), G = DATI.gilda, SEI = require('./carica').seiGilda(DATI), Z = DATI.regioni.giardino;
+const { tappa } = require('./gear-vecchio');
 function progressi({ gilda = SEI } = {}) {
   const p = R.nuoviProgressi();
   for (const m of [p.completate, p.vinti]) for (const id in m) m[id] = id === 'giardino' ? 0 : 1;
@@ -8,7 +9,7 @@ function progressi({ gilda = SEI } = {}) {
   R.costruisciGilda(p);
   for (const id of gilda) assert.ok(R.arruola(p, id), id);
   for (const id of ['chierica', 'pietra', 'gladiatrice', 'fuochista', 'assassino']) { p.reclute.push(id); R.scegliRecluta(p, id); }
-  for (const id of Object.keys(p.gear)) p.gear[id] = { ...DATI.gear, ...G.gear }[id].iniziale ? 7 : 0;
+  for (const id of Object.keys(p.gear)) p.gear[id] = { ...DATI.gear, ...G.gear }[id].iniziale ? tappa(DATI, id, 7) : 0;
   for (const id in p.livelli) p.livelli[id] = 25;
   p.oro = 0; for (const id of ['spaventapasseri', 'orso', 'giardiniera']) p.vinti[id] = 0;
   return p;
@@ -34,10 +35,10 @@ test('si entra solo finito il Tribunale e con la gilda al completo', () => {
   assert.equal(nuova(1, progressi({ gilda: SEI.slice(1) })).s, null);
   assert.ok(nuova().s);
 });
-test('livelli fino al 30, gear di livello 8 finito il Tribunale, un pezzo unico a testa', () => {
+test('livelli fino al 30, la prima ascesa del gear finito il Tribunale, un pezzo unico a testa', () => {
   assert.equal(DATI.generali.livelli.costi.length + 1 >= Z.livelloMassimo, true); assert.equal(Z.livelloMassimo, 30);
   assert.ok(DATI.generali.livelliSkill.costi.length + 1 >= R.massimoSkill(Z.livelloMassimo));
-  for (const [id, g] of Object.entries(DATI.gear)) if (g.iniziale) assert.equal(g.livelli[7].dopo, 'tribunale', id);
+  for (const [id, g] of Object.entries(DATI.gear)) if (g.iniziale) { assert.equal(g.livelli[tappa(DATI, id, 8) - 1].dopo, 'tribunale', id); assert.equal(tappa(DATI, id, 8), 26, id); }
   assert.deepEqual(R.uniciDi('giardino').map(id => DATI.gear[id].per).sort(), ['assassino', 'chierica', 'fuochista', 'gladiatrice', 'lei', 'lui', 'pietra']);
 });
 test('prima di ogni piano si vedono i nemici delle due metà, con vita e resistenze, e sono proprio quelli', () => {

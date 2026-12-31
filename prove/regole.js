@@ -163,8 +163,8 @@ test('negozio: prezzi, livelli in ordine, unici non in vendita', () => {
   assert.equal(p.oro, 0);
   assert.equal(R.compra(p, 'spada'), false);
   p.oro = 9999;
-  assert.ok(R.compra(p, 'spada'));
-  assert.equal(R.compra(p, 'spada'), false);
+  for (const livello of [2, 3]) { assert.ok(R.compra(p, 'spada')); assert.equal(p.gear.spada, livello); }
+  assert.equal(R.compra(p, 'spada'), false, 'prima della Cripta ci si ferma al 3');
   assert.equal(R.compra(p, 'zannaRe'), false);
   assert.equal(R.equipaggia(p, 'zannaRe'), false);
 });
@@ -177,10 +177,13 @@ test('villaggio: cresce ogni due regioni finite', () => {
   assert.equal(R.livelloVillaggio(p), 2);
 });
 
-test('gear: ogni livello è migliore del precedente, anche nel prezzo', () => {
-  for (const [id, g] of Object.entries(DATI.gear)) if (g.iniziale) g.livelli.slice(1).forEach((l, i) => {
-    for (const [k, v] of Object.entries(g.livelli[i])) if (k !== 'dopo') assert.ok(l[k] > v, id + ' ' + k);
-  });
+test('gear: ogni tappa è migliore della precedente, anche nel prezzo, e nessun livello è peggiore di quello prima', () => {
+  for (const [id, g] of Object.entries(DATI.gear)) if (g.iniziale) {
+    // il primo livello, e poi la fine di ogni tappa con quello che costa tutta
+    const tappe = g.tappe.map(({ fino }, t) => { const { dopo, tappa, ascesa, ...suoi } = g.livelli[fino - 1]; return { ...suoi, prezzo: g.livelli.filter(l => l.tappa === t).reduce((n, l) => n + l.prezzo, 0) }; });
+    tappe.slice(1).forEach((x, i) => { for (const [k, v] of Object.entries(tappe[i])) assert.ok(x[k] > v, `${id} ${k}, tappa ${i + 2}`); });
+    g.livelli.slice(1).forEach((l, i) => { for (const [k, v] of Object.entries(R.effettiGear(id, i + 1))) assert.ok(l[k] >= v, `${id} ${k}, livello ${i + 2}`); });
+  }
 });
 
 // Compra un nodo e prima quelli che chiede
@@ -207,7 +210,7 @@ test('skill tree: ordine nel ramo e rimborso completo', () => {
   assert.ok(R.accogli(p, 'prefica'));
   for (const id of Object.keys(DATI.nodi)) if (DATI.nodi[id].regione) assert.equal(R.sblocca(p, id), false, 'i nodi di una regione si aprono finendola');
   for (const r of Object.keys(p.completate)) p.completate[r] = 1;
-  Object.assign(p, { gilda: [], oro: 1e6 });
+  Object.assign(p, { gilda: [], oro: 1e6, ingaggi: [...R.capitoli] });
   for (const id of Object.keys(DATI.personaggi)) if (DATI.personaggi[id].comprabile) assert.ok(R.arruola(p, id));
   p.gilda = null;                             // le ulti della gilda hanno nodi loro, fuori da qui
   for (const r of R.rami(p)) for (const id of R.ramo(r)) sale(p, id);

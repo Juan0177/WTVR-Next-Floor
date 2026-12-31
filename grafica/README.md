@@ -12,12 +12,25 @@ Nelle Impostazioni e nel Menu si può fissare una scala più piccola (`scala.js`
 
 Finché non c'è il titolo si vede una barra. È scritta in `index.html` (stile, `#carica` e lo script `Caricamento`), prima di ogni altro script, così compare subito; i colori sono quelli di `colori` in `aspetto.js`, copiati perché a quel punto non è ancora arrivato.
 
-- Avanza davvero: ogni script conta quanto pesa compresso, appena arriva. I disegni (`generati/immagini.js`), che sono più di metà, contano un pezzo alla volta: dal sito li scarica `Caricamento.disegni`, e `avvio.js` li aspetta con `Caricamento.arrivati()`. Per questo `IMMAGINI`, `CARATTERE` e `PASSI` esistono solo da lì in poi, non mentre si caricano gli altri script. Con un doppio clic, o con tutto in un file solo, quello script si carica come gli altri.
-- I pesi sono in `PESI`, `ALTRO`, `SCRIPT` e `lungo`, in KB. Bastano vicini al vero: se si allontanano lo dice `prove/avvio.js`.
+- Avanza davvero: ogni script conta quanto pesa compresso, appena arriva. I disegni (`generati/immagini.js`), che pesano più di tutto il resto, contano un pezzo alla volta: dal sito li scarica `Caricamento.disegni`, e `avvio.js` li aspetta con `Caricamento.arrivati()`. Per questo `IMMAGINI`, `CARATTERE` e `PASSI` esistono solo da lì in poi, non mentre si caricano gli altri script. Con un doppio clic, o con tutto in un file solo, quello script si carica come gli altri.
+- I disegni che si vedono solo negli scontri (`generati/immagini-torre.js`) dal sito si scaricano quando il titolo c'è già, mentre si gioca. Quali sono lo calcola `genera.js` da `aspetto.js`: gli sfondi, i quadri dei finali e i fogli di chi non si gioca, se non sono nominati anche altrove. Un nemico o uno sfondo nuovo non vuole altro. Con un doppio clic, o con tutto in un file solo, si caricano subito anche questi.
+- Se ne occupa `disegni.js`, che li apre pochi per fotogramma. Chi entra nella stanza degli scontri aspetta `Disegni.attesi()`; `Disegni.quanto` va da 0 a 1, e dopo un guasto (`Disegni.guasto`: non arrivano, o sono fermi da un minuto) `Disegni.riprova()` ricomincia. Finché mancano, le pagine con i nemici (bestiario, tombe, strega) mostrano uno spazio vuoto e poi si ridisegnano da sole. Titolo e borgo non li usano mai.
+- I pesi sono in `PESI`, `ALTRO`, `SCRIPT` e `lungo`, in KB, e in `LUNGO` dentro `disegni.js`. Bastano vicini al vero: se si allontanano lo dice `prove/avvio.js`.
 - Se un file non arriva, o uno script si ferma, la barra diventa rossa e compare il segno per ricaricare: basta un tocco o un tasto. Lo stesso segno compare dopo un minuto senza che arrivi niente, ma se la rete riparte la barra continua.
 - Niente parole, perché i testi non sono ancora arrivati.
+- Sopra alla barra cammina la squadra, con il primo sulla punta. I suoi disegni non sono ancora arrivati: `Fila.segna` (`viaggio.js`) la lascia già disegnata nel browser (`wtvr-next-floor-grafica-passi`) ogni volta che cambiano squadra o gear, e la volta dopo la barra usa quella. La prima volta ci sono John e Jane, scritti in `FILA` dentro `index.html`: se cambiano i loro passi `prove/viaggio.js` controlla solo la misura, il disegno va riscritto con `Fila.disegna([['lui', 'lei']], gioco.textures)`.
 
-`node --test prove/avvio.js` controlla la barra in una pagina vera (vuole Playwright, altrimenti quelle prove si saltano), che tutto resti sotto i 3100 KB compressi e che i disegni in `generati/` siano identici ai PNG di partenza.
+`node --test prove/avvio.js` controlla la barra in una pagina vera (vuole Playwright, altrimenti quelle prove si saltano), che si scarichino meno di 2200 KB compressi prima del titolo e di 3200 in tutto, che i disegni in `generati/` siano identici ai PNG di partenza e che il gioco vada avanti anche quando quelli degli scontri tardano o non arrivano.
+
+## I viaggi
+
+Quando si parte per una zona della torre, i Sotterranei, la Vena, una lezione, una tomba, la prova della strega, la Stampede o uno scontro alla gilda, e quando se ne torna, si vede la squadra che cammina sopra alla barra (`viaggio.js`). Se le squadre sono due camminano tutte e due. In fondo c'è dove si va: la torre con il piano di quella zona, il cancello del cimitero, la casa della strega, la gilda o il paese.
+
+- La barra aspetta davvero i disegni degli scontri (`Disegni`): se non sono arrivati si ferma, e la squadra con lei. Se lo scaricamento si rompe lo dice sotto alla barra, e un tocco riprova. Quando ci sono già dura un secondo e mezzo; un tocco, Invio, Spazio, Esc o il tasto di conferma la fanno correre.
+- `Partita.parti(dopo)` fa partire il viaggio e chiama `dopo` all'arrivo, con lo schermo coperto; senza `dopo` comincia il piano. Un posto nuovo da cui si entra in uno scontro chiama `parti()` invece di `piano()`. Dove si va lo dice `meta`, chi cammina `Fila.squadre`.
+- Tra un piano e l'altro, tra una lezione e l'altra e per le porte del borgo non c'è nessun viaggio. Nemmeno dopo una sconfitta, perché ci si risveglia a casa, e quando in cima c'è ancora una scena da vedere.
+- Una scena che ha bisogno degli sfondi e può partire senza un viaggio va aggiunta all'elenco in fondo a `viaggio.js`: se i disegni non ci sono ancora, li aspetta camminando.
+- Tempi, misure e disegni di ogni meta sono in `viaggio` dentro `aspetto.js`. Prove: `node --test prove/viaggio.js`.
 
 ## La schermata del titolo
 
@@ -57,6 +70,7 @@ Si cammina con la croce sullo schermo, toccando il punto in cui si vuole andare,
 - Ogni menù che elenca i personaggi ha una tab per ognuno: negozio, skill tree, sala d'armi, casa della strega, fabbro, scheda dei personaggi e camerino. Sono sempre le stesse (`paginaTab` e `disegnaTab` in `schermate.js`): un menù nuovo passa da lì. Fa eccezione la squadra, dove si confrontano tutti insieme. Q ed E, o le frecce di lato della tastiera, passano alla tab prima e a quella dopo. Quando i personaggi sono troppi per starci tutti, ai lati compaiono due frecce da toccare; il quadretto su una freccia dice che da quella parte c'è una tab che ce l'ha.
 - Scheda dei personaggi e salvataggi: armadio o specchio, e diario, nella casa blu, oppure il pulsante Menu.
 - Sala d'armi: il cortile con i manichini tra la panchina e l'orto, da quando si finisce la Cripta (`R.bottegaAperta`). Parlare con Ottavia apre la pagina `bottega`; la prima volta si presenta (scena `ottavia`). Non dipende dalla tappa della mappa: in `mappe.js` le sue cose hanno `bottega: true`.
+- Il carro della gilda: fermo sulla strada in fondo, da `R.ingaggiAperti`, cioè finito il Giardino con la sede costruita. La prima volta il capogilda racconta che cosa manca, poi si apre il registro delle consegne (`ingaggi`). È vuoto finché manca qualcuno degli otto. In `mappe.js` le sue cose hanno `carro: true`, e i posti di chi viene a parlare stanno in `MAPPE.borgo.ingaggi`.
 - Ogni sezione della sala d'armi che si apre si annuncia una volta sola, e se sono di più in un avviso solo (`nuoveSezioni` in `borgo.js`, frasi in `grafica.sala`): quelle già lette sono tra le `segnate` di `aspetto.js`. Una sezione nuova vuole la sua voce lì e in `sala.sezioni`.
 - La pagina della sala d'armi (`bottega.js`) ha una fila di sezioni sotto al titolo: ulti, skill tree, substat e gear. Ordine e zona che apre ognuna sono in `bottega.sezioni` dei dati. Una sezione chiusa si vede spenta con la zona da finire, e toccarla lo ripete senza aprirla. Il quadretto dice che lì c'è qualcosa da prendere subito. Da 1 a 4, o i grilletti, si passa da una all'altra.
   - Ulti: quelle condivise da comprare con l'oro, raggruppate (John e Jane, Compagni, Gilda). La casella dice chi la fa e il prezzo, o la zona da finire; il riquadro fermo che cosa fa, con i numeri veri, e ha il pulsante (Spazio). Quella di John e Jane, una volta comprata, si sceglie da lì. Caselle e riquadro sono quelli della scheda (`casellaUlti` e `dettaglioUlti`).
@@ -176,7 +190,7 @@ L'elenco completo di uno solo si apre toccandolo, o tenendoci sopra il mouse un 
 
 I numeri da diecimila in su hanno le migliaia separate, con un punto in tutte e due le lingue (`migliaia` in `TESTI`). Le frasi di `t()` lo fanno da sole con i valori numerici; un numero scritto senza una frase passa da `partita.cifra(n)`, o da `partita.breve(n)` se dev'essere corto.
 
-Lo scudo dei personaggi non ha un'icona in scena: è la barra azzurra sulla scheda, lunga quanto la vita che protegge. La legenda lo spiega per primo, dopo la regola di un boss, e dice da chi viene (`Stati.fontiScudo`): chi ne dà uno in un modo nuovo va aggiunto lì. In fondo alla barra della vita la parte grigia (`vitaPersa`) è la vita massima persa fino a fine scontro, per il Requiem o per le cure della Prefica.
+Lo scudo dei personaggi non ha un'icona in scena: è la barra azzurra sulla scheda, lunga quanto la vita che protegge. La legenda lo spiega per primo, dopo la regola di un boss, e dice da chi viene (`Stati.fontiScudo`): chi ne dà uno in un modo nuovo va aggiunto lì. In fondo alla barra della vita la parte grigia (`vitaPersa`) è la vita massima persa per il Requiem o per le cure della Prefica: resta fino a fine run, e nessuna cura la riempie.
 
 - Chi ha addosso che cosa lo dice `stati.js`; icone e colori sono in `stati`, dentro `aspetto.js`, nomi e spiegazioni in `legenda`, dentro `testi.js`. Uno stato nuovo vuole una voce in tutti e tre: una prova gioca delle run in ogni zona e dice se le regole mettono addosso a qualcuno qualcosa che qui manca. Se non cambia mai durante lo scontro va anche in `FISSI`.
 - Le spiegazioni devono stare quasi tutte su una riga: `node --test prove/legenda.js` dice quali no, e se manca qualcosa.
@@ -273,7 +287,7 @@ Una lezione nuova:
 
 ## La squadra
 
-Chi si può assumere sta nella sede della gilda (`gilda.js`): una bacheca con due gruppi, chi va con John e Jane e chi sta nella gilda, e una pagina per ognuno. Chi vende la bacheca lo dice `R.inVendita`; chi arriva più avanti (`dopo` in `personaggi`) è un posto chiuso con la sagoma, e l'avviso al villaggio è la scena `arrivi`.
+Chi si può assumere sta nella sede della gilda (`gilda.js`): una bacheca con due gruppi, chi va con John e Jane e chi sta nella gilda, e una pagina per ognuno. Chi vende la bacheca lo dice `R.inVendita`; chi arriva più avanti (`dopo` in `personaggi`) è un posto chiuso con la sagoma. Gli otto arrivati con il carro vuoto (`R.inAttesa`) sono sagome con scritto che si trovano dal carro, e toccandole si apre la loro pagina del registro.
 
 Una pagina sola (`squadra.js`) per la squadra della storia, per quella della gilda, per tutte e due dove ne servono due e per quelle miste della Stampede. Si apre dalla torre, dal cimitero, dalla sede della gilda e dalla fossa, e ha tre parti.
 
@@ -296,7 +310,7 @@ Le regole (`squadraAdesso`, `salvaSquadra`, `mancaSalvata`, `richiamaSquadra`) m
 
 ## La scelta del buff
 
-Dopo quasi ogni piano (`buff.js`). Ogni carta dice che cosa fa il buff, di che categoria è, chi aiuta nella squadra (gli altri ritratti sono spenti) e con quali buff già presi si combina. Sotto ci sono la vita recuperata da ognuno e il pulsante per rileggere i buff che si hanno, che poi riporta alla scelta.
+Dopo quasi ogni piano (`buff.js`). Ogni carta dice che cosa fa il buff, di che categoria è, chi aiuta nella squadra (gli altri ritratti sono spenti) e con quali buff già presi si combina. Sotto ci sono la vita recuperata da ognuno, chi è rimasto a terra e quando si rialza, e il pulsante per rileggere i buff che si hanno, che poi riporta alla scelta.
 
 - Chi aiuta e che cosa si combina stanno in `legamiBuff`, dentro `DATI`, e li leggono `R.aiutati` e `R.combinati`: non cambiano niente nello scontro. Un buff nuovo che non c'è aiuta il personaggio del suo `per`, o tutti, e non si combina con niente.
 - Un buff nuovo vuole la sua icona in `buff.icone`, dentro `aspetto.js`. Due che possono capitare nella stessa run non devono avere la stessa: lo dice `node --test prove/buff.js`, che controlla anche che ogni testo stia nella sua carta.
@@ -345,6 +359,15 @@ Nel Tribunale le ombre vanno verso le finestre, non dalla parte opposta: è un i
 
 Torre, Sotterranei e ombre hanno la stessa pagina (`fine.js`): com'è andata, il colpo più forte di tutta la run, i danni di ognuno, i buff presi e che cosa si riporta a casa. Colpo, danni e livelli li tiene `R.conta` in `stato.primato`, che resta nel salvataggio e, se è rovinato, si butta senza perdere la run. «Ripeti» (R, o il pulsante dell'ulti) ricomincia la stessa cosa dalla porta di sempre: dal guardiano, se lo si è superato, altrimenti dal piano 1. Non c'è se il villaggio ha novità, dopo una prima vittoria o se in Casa c'è qualcuno da riportare. Saggio, sfida, lezioni e Stampede hanno la loro pagina. Misure in `ASPETTO.fine`, testi in `grafica.fine`, prove in `prove/fine.js`.
 
+## La scena di fine run
+
+Prima delle pagine di fine scontro e di fine run c'è una scena (`epilogo.js`), chiamata da `ciclo` in `partita.js`. Quando comincia, guadagni e premi sono già salvati.
+
+- **Vittoria**, solo quando si finisce una zona: entrano due bande nere, la stanza reagisce a modo suo e poi c'è la foto di gruppo con il titolo. Con due squadre ci sono tutte e due. Ogni zona ha la sua scena in `TRIONFI`: le prime sei in `trionfi.js`, le altre in `trionfi-alti.js`. Una zona nuova vuole la sua voce, con i quattro colori della foto (`tinte`) e la `scena`, che finisce entro 2600 ms; senza, usa `comune`. Sotto al titolo si legge che il boss non si rialza: dove non è vero la frase sta in `grafica.epilogo.zone`.
+- **Sconfitta**, ovunque cada tutta la squadra: torre, Sotterranei, Vena, ombre, Stampede, saggio e sfida. Le luci si spengono una alla volta, chi resta in piedi diventa una sagoma e il buio si chiude attorno all'ultimo caduto. Il titolo è lo stesso della pagina che viene dopo.
+- Un tocco, Invio, Spazio, Esc o il controller la saltano, ma non nel primo mezzo secondo. Se cambia il formato si passa subito alla pagina.
+- Misure e tempi in `ASPETTO.epilogo`, testi in `grafica.epilogo`, prove in `prove/epilogo.js`.
+
 ## Il bestiario
 
 Dal Menu del villaggio, o dal menu di pausa di uno scontro, si apre l'elenco di tutti i nemici (`bestiario.js`): una tab per ogni zona aperta e una per gli animali che stanno ovunque. Chi non si è mai incontrato è una sagoma grigia. Di chi si è incontrato si leggono nome, tipo e zona; dopo averlo battuto una volta anche vita, attacco, velocità, difesa, resistenze, particolarità e tutte le mosse, divise per fase o barra di vita. I numeri sono quelli della prima volta: nelle zone già finite i nemici seguono la squadra.
@@ -358,6 +381,12 @@ Dal Menu del villaggio, o dal menu di pausa di uno scontro, si apre l'elenco di 
 Nessuna quest ha uno stato suo: `elenco-quest.js` le ricava ogni volta dai progressi e dalle scene già viste, quindi valgono anche per chi giocava già. Si salvano solo quale si segue e quali si sono lette. Di ciò che non si conosce ancora non se ne parla: una quest non c'è finché non comincia, e un passo `nascosto` si legge solo quando tocca a lui.
 
 Una quest nuova è una voce in `VOCI`, con i campi spiegati in cima al file, una icona in `ASPETTO.quest.icone` e le sue parole in `grafica.elencoQuest.voci` di `testi.js`, in inglese e in italiano. Se porta in un posto nuovo serve anche una riga in `grafica.elencoQuest.dove`. Una zona nuova della torre ci entra da sola. La pagina (`pagina-quest.js`) non va toccata: l'elenco scorre, e se nel riquadro non ci sta tutto prima si stringe la testata, poi i passi già fatti diventano una riga sola. Se una quest è troppo lunga anche così, lo dice la prova. Prove: `prove/elenco-quest.js` e `prove/pagina-quest.js`.
+
+## Gli otto da riprendere
+
+Il capogilda ha assunto otto persone, e il carro è arrivato senza. Dal registro (`ingaggi.js`) si va a riprenderle due alla volta, in qualunque ordine, e trovate tutte si affronta il Caporale con due di loro, tre se John o Jane non c'è. Quali capitoli ci sono, i piani e il premio stanno in `DATI.ingaggi`; chi parla nelle scene d'ingresso in `ASPETTO.ingaggi`; i dialoghi in `grafica.ingaggi.ingressi` e nelle scene `carro`, `trovati…`, `caporale` e `fineRapporto` di `testi.js`. Ogni scena in cui parlano John e Jane ha anche la versione per uno solo, in `sole.scene` o in `ingressiSoli`.
+
+La regola è il cottimo: a ogni round si vuole un numero esatto di mosse su chi comanda. La targa in alto dice quante ne ha avute, il numero del round dopo quando si può sapere, e una tacca rossa per ogni errore; toccandola si legge la regola con i suoi numeri. Mentre si anima la portano avanti `ev_cottimo`, `ev_consegnato` ed `ev_cottimoSbagliato`. Prove: `prove/ingaggi-pagine.js`; le regole in `prove/ingaggi.js`.
 
 ## Musica ed effetti
 
@@ -402,6 +431,8 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `mosse.js` | Le scene delle skill in `MOSSE`, e quelle di ogni modo di attaccare in `MODI` |
 | `quest.js` | Il capogilda in bancarotta che ferma alla zona 8 chi non ha la gilda, e la quest di Juan nel borgo: l'annuncio con la sagoma, l'indizio del capogilda, il passante e la moneta. Aggiunto a `Borgo`, va caricato dopo `borgo.js` |
 | `becchino.js` | La quest del becchino: indizi, scavo, la sua ombra e la sua pietra. Aggiunto a `Borgo`, va caricato dopo `borgo.js` |
+| `carro.js` | Il carro degli otto assunti: chi scende, chi torna e che cosa dicono. Aggiunto a `Borgo`, va caricato dopo `quest.js` |
+| `ingaggi.js` | Il registro delle consegne, le scene d'ingresso, la targa del cottimo e la fine. Aggiunto a `Schermate` e a `Partita` |
 | `segui-quest.js` | La quest seguita nel villaggio: il riquadro in alto, il punto esclamativo su dove si va, la freccia sul bordo, il pulsante Quest. Aggiunto a `Borgo`, va caricato dopo `becchino.js` |
 | `coreografie-gilda.js` | Le ulti e le skill dei sei della gilda, aggiunte a `ULTI` e `MOSSE`. Va caricato dopo `mosse.js` |
 | `coreografie-alternative.js` | Le ulti che si aprono dopo, di tutti, aggiunte a `ULTI`, con i loro fondali. Va caricato dopo `coreografie-gilda.js` |
@@ -415,6 +446,7 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `pannello.js` | Interfaccia dello scontro: le zone che si toccano e l'ordine in cui si disegna |
 | `scontro/` | I suoi pezzi, aggiunti a `Pannello`: `posti`, `turni`, `testata`, `etichette`, `squadra`, `comandi`, `insieme` (le targhe delle ulti di due compagni), `intenzioni`, `targhe`; `totale` è il danno in alto a destra |
 | `resoconto.js` | Il riepilogo a fine scontro |
+| `epilogo.js`, `trionfi.js`, `trionfi-alti.js` | La scena di vittoria di una zona e quella di sconfitta |
 | `fine.js` | La fine della run e «Ripeti» |
 | `bestiario.js` | Il bestiario |
 | `elenco-quest.js` | Quali quest ci sono, a che punto si è, dove si va e quale si segue. Non disegna niente |
@@ -439,7 +471,9 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `drive.js` | Autosave su Google Drive: quando salvare e quale salvataggio tenere |
 | `partita.js` | Passa i comandi alle regole e ne mostra gli eventi |
 | `index.html` | L'ordine degli script e la barra di caricamento |
-| `avvio.js` | Apre le immagini, avvia Phaser, adatta il gioco alla finestra |
+| `avvio.js` | Avvia Phaser e adatta il gioco alla finestra |
+| `disegni.js` | Apre i disegni e li dà a Phaser; quelli degli scontri li scarica dopo il titolo |
+| `viaggio.js` | La squadra che cammina sopra alla barra quando si va da un posto all'altro |
 | `generati/` | Copia automatica di regole e immagini: non si modifica a mano. Le regole sono senza commenti, che peserebbero e basta. `impronte.json` serve solo a `genera.js` |
 
 ## Dopo una modifica
@@ -452,9 +486,9 @@ node grafica/strumenti/genera.js --controlla         # dice solo se manca un agg
 node grafica/strumenti/genera.js --unico gioco.html  # tutto in un file, comodo da mandare al telefono
 ```
 
-In `generati/immagini.js` i PNG non sono quelli di `segnaposto/` e `asset/` così come sono: `genera.js` li riscrive in WebP senza perdite (`strumenti/webp.js`), con gli stessi identici pixel e molto meno peso. I browser lo leggono tutti dal 2020 (Safari 14). I livelli di un pezzo di gear e le tappe di una mappa si somigliano, quindi di molti c'è solo ciò che cambia, da disegnare sopra a un altro: la voce è `[quello sotto, ritocco]` invece di una stringa sola, e `Vestiti.immagini` tiene per ogni pezzo l'elenco di immagini da sovrapporre. Un PNG che non è RGBA a 8 bit, o con più di 256 colori, resta com'è.
+In `generati/immagini.js` e `generati/immagini-torre.js` i PNG non sono quelli di `segnaposto/` e `asset/` così come sono: `genera.js` li riscrive in WebP senza perdite (`strumenti/webp.js`), con gli stessi identici pixel e molto meno peso. I browser lo leggono tutti dal 2020 (Safari 14). I livelli di un pezzo di gear e le tappe di una mappa si somigliano, quindi di molti c'è solo ciò che cambia, da disegnare sopra a un altro: la voce è `[quello sotto, ritocco]` invece di una stringa sola, e `Vestiti.immagini` tiene per ogni pezzo l'elenco di immagini da sovrapporre. Un PNG che non è RGBA a 8 bit, o con più di 256 colori, resta com'è.
 
-Riscriverli tutti prende due o tre minuti, ma `genera.js` rifà solo quelli cambiati: li riconosce da `generati/impronte.json`. Se unendo due rami c'è un conflitto in `generati/`, si tiene una versione qualsiasi e si rilancia `genera.js`.
+Riscriverli tutti prende due o tre minuti, ma `genera.js` rifà solo quelli cambiati: li riconosce da `generati/impronte.json`. Se unendo due rami c'è un conflitto in `generati/`, si tengono i due file di immagini e `impronte.json` dello stesso ramo e si rilancia `genera.js`.
 
 Un compagno nuovo vuole lo sprite in `unita`, il suo gear in `gear`, quello del borgo in `passi`, il posto nel titolo in `eroi` e le sue frasi in `compagni` dentro `testi.js`. Nella stanza non serve un posto: prende quello di chi non è venuto. Al villaggio gli serve un posto in più in `riserve`, dentro `mappe.js`, per quando resta a casa.
 
@@ -468,6 +502,6 @@ I personaggi e gli sfondi li disegna `node grafica/strumenti/disegna.js`; il bor
 
 `index.html?seme=5` ripete sempre la stessa run, `index.html?lingua=it` parte in italiano.
 
-`index.html?prova` entra subito nel Castello di vetro con l'Assassino, la Sacerdotessa e tutto comprato; `?prova=pietra` porta il Guardiano di pietra, e così gli altri. `?prova=becchino` comincia dal villaggio con la sua quest da fare, e `?prova=becchino&ombra` davanti alle due pietre, con gli indizi già trovati. Resta solo in memoria: i salvataggi veri non vengono letti né toccati, e ricaricando si ricomincia.
+`index.html?prova` entra subito nel Castello di vetro con l'Assassino, la Sacerdotessa e tutto comprato; `?prova=pietra` porta il Guardiano di pietra, e così gli altri. `?prova=becchino` comincia dal villaggio con la sua quest da fare, e `?prova=becchino&ombra` davanti alle due pietre, con gli indizi già trovati. `?prova=ingaggi` comincia dal villaggio con il carro appena arrivato; con `&finale` mancano solo il colloquio e il Caporale, con `&solo` uno dei due è stato rapito. Resta solo in memoria: i salvataggi veri non vengono letti né toccati, e ricaricando si ricomincia.
 
 Le lettere sono già disegnate in `lib/carattere.png`, con quanto avanza ognuna in `lib/carattere.json`: così sono uguali su ogni sistema (disegnate all'avvio, su Windows uscivano più spesse e attaccate). Se cambia il carattere o serve una lettera nuova: `node grafica/strumenti/carattere.js`, poi `genera.js`.

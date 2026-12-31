@@ -9,7 +9,7 @@ const CIMA = 37 + ASPETTO.sala.stacco + ASPETTO.sala.alta;
 function sala(finite = REGIONI.length, { lingua = 'it', formato: [largo, alto] = [640, 360], nomi, parte = null, prepara = () => {} } = {}) {
   const S = schermata(lingua, largo, alto, S => (S.luogo === 'bottega' ? S.bottega(S.corpo, S.partita) : null), nomi), p = S.partita, pr = p.progressi;
   for (const id of REGIONI.slice(0, finite)) { pr.completate[id] = 1; for (const c in pr.vinti) if (R.postoCapo(c)?.regione === id) pr.vinti[c] = 1; for (const g of R.uniciDi(id)) pr.gear[g] = 1; }
-  if (finite === REGIONI.length) { Object.assign(pr, { oro: 1e7, quest: 3 }); pr.stampede.vinte = 1; R.costruisciGilda(pr); [...SEI, ...Object.keys(D.personaggi).filter(R.comprabile)].forEach(id => assert.ok(R.arruola(pr, id))); }
+  if (finite === REGIONI.length) { Object.assign(pr, { oro: 1e7, quest: 3, ingaggi: [...R.capitoli] }); pr.stampede.vinte = 1; R.costruisciGilda(pr); [...SEI, ...Object.keys(D.personaggi).filter(R.comprabile)].forEach(id => assert.ok(R.arruola(pr, id))); }
   for (let id; (id = R.reclutaInArrivo(pr));) R.accogli(pr, id);
   Object.assign(pr, { oro: 1e6, essenza: 1e6 });
   p.squadra.scelta = true;
@@ -252,7 +252,7 @@ test('ogni pezzo sta in un posto solo: quelli per una ulti qui, gli altri nel ne
   assert.ok(qui.length && qui.every(g => R.effettiUlti(g)) && !qui.some(g => negozio.includes(g)));
   assert.deepEqual([...negozio, ...qui].sort(), Object.keys(D.gear).filter(g => R.livelloMassimo(pr, g) && !D.gear[g].unico || negozio.includes(g)).sort());
 });
-test('si compra, si indossa e si maxa come nel negozio; con su e giù si passa da un pezzo all\'altro', () => {
+test('si compra, si indossa e si prendono i refine come nel negozio; con su e giù si passa da un pezzo all\'altro', () => {
   const S = sala(undefined, { parte: 'gear' }), { partita: p } = S, pr = p.progressi, tasto = t => S.cornice.tocchi.find(q => q.tasto === t);
   for (const ramo of S.presenti().filter(e => R.inBottega(pr, e).length)) {
     Object.assign(S, { ramo, pezzo: null }); S.rifai();
@@ -264,7 +264,9 @@ test('si compra, si indossa e si maxa come nel negozio; con su e giù si passa d
     const id = suoi[0], { prezzo } = R.prossimoLivello(pr, id), oro = pr.oro;
     S.pezzo = id; S.rifai(); tasto('sblocca').azione(); if (pr.oro === oro) tasto('sblocca').azione();   // se non è un guadagno sicuro lo chiede prima
     assert.deepEqual([pr.gear[id], pr.oro], [1, oro - prezzo], id);
+    tasto('sblocca').azione(); assert.equal(R.refineDi(pr, id), 0, 'un doppio tocco non prende il refine'); S.quietaTiro = 0;
     tasto('indossa').azione(); assert.equal(pr.equip[ramo][D.gear[id].slot], id);
+    tasto('sblocca').azione(); assert.deepEqual([R.refineDi(pr, id), pr.gear[id]], [1, 1]);
   }
 });
 test('solo chi ha dei pezzi ha una tab, e tornando dallo skill tree si ritrova lo stesso personaggio', () => {

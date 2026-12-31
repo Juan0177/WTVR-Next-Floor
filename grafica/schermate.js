@@ -44,7 +44,7 @@ class Foglio extends Mattoni {
   // Un riquadro da toccare. righe: testi o { testo, colore }. stato: la riga in fondo, di solito il prezzo
   // mosse: nelle righe si possono toccare anche i nomi delle mosse, per rileggere che cosa fanno
   // teste: i nemici da mostrare in fila sul fondo. squadra: gli eroi, in fila sotto al titolo. conto: ciò che si legge a destra del titolo
-  // piede: { testo, costo, azione }, un pulsante suo in fondo alla carta, per esempio per più livelli insieme
+  // piede: { testo, costo, azione }, un pulsante suo in fondo alla carta, per esempio per più livelli insieme. Senza costo è un pulsante come gli altri: { testo, azione, vivo, tasto }
   // Una riga può avere anche la sua icona. piana: senza parole da spiegare. quadro: { disegna(x, y), bordo }, a sinistra di tutto un disegno grande come nel negozio
   carta(voce) {
     const { conto = '', teste = [], squadra = [], colore, icona, azione, spenta, fatta, scelta, quadro, piede } = voce, C = ASPETTO.colori, { x, y, largo: l } = this, { partita } = this.scena;
@@ -63,7 +63,8 @@ class Foglio extends Mattoni {
     coda.forEach((t, i) => this.testo(X, y + a - sotto - 6 - (coda.length - i) * 14, t, colore ?? (fatta ? C.bene : spenta ? C.male : C.oro)));
     teste.forEach((tipo, i) => this.ritratto(X + i * 24, y + a - 28, { tipo, lato: 'nemici' }));
     if (azione) this.tocchi.push({ x, y, l, a: a - sotto, azione, ferma: !!(spenta || fatta) });   // ferma: ci passa solo il cursore del controller, per leggerla. Il piede resta fuori: sono due cose diverse da scegliere
-    if (piede) this.bottoneLivelli(x + 6, y + a - 6 - ASPETTO.livelli.piede, l - 12, ASPETTO.livelli.piede, piede.testo, piede.costo, piede.azione, { inFila: true });
+    if (piede?.costo) this.bottoneLivelli(x + 6, y + a - 6 - ASPETTO.livelli.piede, l - 12, ASPETTO.livelli.piede, piede.testo, piede.costo, piede.azione, { inFila: true });
+    else if (piede) this.bottone(x + 6, y + a - 6 - ASPETTO.livelli.piede, l - 12, ASPETTO.livelli.piede, piede.testo, piede.azione, { vivo: piede.vivo, tasto: piede.tasto });
     this.y += a + 6;
   }
   // Le righe di una carta larga quanto la colonna, e quanto è alta. rientro: lo spazio per il quadro
@@ -236,7 +237,7 @@ class Schermate extends Phaser.Scene {
       this.zooma(Math.exp(-Math.max(-150, Math.min(150, quanto)) * 0.0015), p);
     });
     this.input.keyboard?.on('keydown-ESC', e => { if (!this.indietro && !this.spiegazione.aperta || this.tasto === e) return; this.tasto = e; this.spiegazione.aperta ? this.spiegazione.chiudi() : this.indietro(); });
-    this.input.keyboard?.on('keydown', e => { this.tastoTitolo(e); this.tastoTorre(e); this.tastoTomba(e); this.tastoTab(e); this.tastoZoom(e); this.tastoNegozio(e); this.tastoSubstat(e); this.tastoParti(e); this.tastoUlti(e); this.tastoElenco(e); this.tastoSalvate(e); });
+    this.input.keyboard?.on('keydown', e => { this.tastoTitolo(e); this.tastoTorre(e); this.tastoTomba(e); this.tastoTab(e); this.tastoZoom(e); this.tastoNegozio(e); this.tastoSubstat(e); this.tastoPezzo(e); this.tastoParti(e); this.tastoUlti(e); this.tastoElenco(e); this.tastoSalvate(e); this.tastoIngaggi(e); });
   }
   // Lo skill tree e il negozio hanno ognuno una pagina loro, e una sezione nella sala d'armi (bottega.js): i tasti valgono in tutte e due
   nellAlbero() { return this.luogo === 'albero' || (this.luogo === 'bottega' && this.parte === 'albero'); }
@@ -353,7 +354,7 @@ class Schermate extends Phaser.Scene {
   // Ridisegna la schermata aperta senza perdere la posizione: dopo un acquisto, un cambio di lingua o di formato
   rifai() {
     const nelBorgo = this.luogo === 'villaggio', aperta = !!this.luogo && !nelBorgo, F = this.partita.stanza.formato;   // al villaggio si cammina: ci pensa la scena del borgo
-    this.indietro = this.cambiaTab = this.apriParte = this.passaParte = this.elencoUlti = this.prendiUlti = this.prendiMax = this.tastiSalvate = this.elencoPezzi = this.prendiSubstat = this.lasciaSubstat = this.tastiSubstat = null;
+    this.indietro = this.cambiaTab = this.apriParte = this.passaParte = this.elencoUlti = this.prendiUlti = this.prendiMax = this.tastiSalvate = this.elencoPezzi = this.prendiSubstat = this.lasciaSubstat = this.tastiSubstat = this.tastiPezzo = null;
     this.daRifare = false;
     this.spiegazione.chiudi();
     if (nelBorgo) { this.base = 'villaggio'; this.regioneScelta = null; }   // davanti alla torre si riparte dalla zona più utile
@@ -511,7 +512,7 @@ class Schermate extends Phaser.Scene {
         { testo: p.t('grafica.elencoQuest.titolo'), azione: () => this.apriQuest(true) },
         { testo: p.t('grafica.bestiario.titolo'), azione: () => this.apriBestiario(true) },
         { testo: this.tornando(p.stato), azione: () => p.esci() }]);
-      f.paragrafo(p.stato.scuola ? this.scuola('pausa') : p.stato.sfida ? p.t('grafica.quest.testo') : p.stato.saggio ? this.testoSaggio(p.stato.saggio) : p.t('grafica.pausaSalvata'), undefined, true);
+      f.paragrafo(p.stato.scuola ? this.scuola('pausa') : p.stato.sfida ? p.t('grafica.quest.testo') : p.stato.ingaggio ? this.ing('pausa') : p.stato.saggio ? this.testoSaggio(p.stato.saggio) : p.t('grafica.pausaSalvata'), undefined, true);
     });
     this.indietro = () => this.chiudi();
   }
@@ -557,9 +558,9 @@ class Schermate extends Phaser.Scene {
   presenti() { return Object.keys(D.personaggi).filter(id => R.disponibile(this.partita.progressi, id)); }
   // Un effetto del gear in parole. I testi cominciano con un più: sotto lo zero diventa un meno
   effettoGear(k, valore) { return this.partita.t(`effettiGear.${k}`, { valore }).replace('+-', '−'); }
-  // Il gear per le ulti: che cosa fa alla sua, in parole. Vuoto per gli altri pezzi, e per chi ha il suo effetto già tra quelli normali. perso: detto di ciò che ci si toglie. corto: con il nome breve della ulti, se ce l'ha
-  effettoUlti(id, { perso = false, corto = false } = {}) {
-    const x = R.effettiUlti(id), t = (k, v) => this.partita.t('gearUlti.' + k, v);
+  // Il gear per le ulti: che cosa fa alla sua, in parole. Vuoto per gli altri pezzi, e per chi ha il suo effetto già tra quelli normali. perso: detto di ciò che ci si toglie. corto: con il nome breve della ulti, se ce l'ha. refine: quanti contarne, se non quelli che ha
+  effettoUlti(id, { perso = false, corto = false, refine = R.refineDi(this.partita.progressi, id) } = {}) {
+    const x = R.effettiUlti(id, refine), t = (k, v) => this.partita.t('gearUlti.' + k, v);
     if (x?.inDue) return t(perso ? 'persoInDue' : 'inDue', { valore: x.inDue });
     return x?.voci.length ? t(perso ? 'perso' : 'con', { ulti: corto ? this.nomeUltiCorto(x.ulti) : this.partita.nomeMossa(x.ulti), effetti: x.voci.map(([voce, valore, dentro]) => t(dentro ? `${voce}.${dentro}` : voce, { valore })).join(', ') }) : '';
   }
@@ -571,9 +572,9 @@ class Schermate extends Phaser.Scene {
     if (D.ulti[ulti].sola) { const sua = R.solaDi(pr, per); return p.t('grafica.scheda.' + (sua === ulti ? 'gearSola' : 'gearAltraSola'), { chi: p.nomeEroe(per), altro: p.nomeEroe(Glossario.altro(per)), ulti: p.nomeMossa(sua) }); }
     return R.ultiDi(per) ? p.t('gearUlti.nonPortata', { chi: p.nomeEroe(per), ulti: p.nomeMossa(R.propriaDi(pr, per)) }) : p.t('gearUlti.nonPortataInsieme', { ulti: p.nomeMossa(pr.ulti) });
   }
-  // Tutto ciò che fa un pezzo, su una riga. salta: che cosa si legge già altrove
-  vociGear(id, livello, salta = []) { return Object.entries(R.effettiGear(id, livello)).filter(([k]) => !salta.includes(k)).map(([k, valore]) => this.effettoGear(k, valore)); }
-  effetti(id, livello) { return [...this.vociGear(id, livello), this.effettoUlti(id)].filter(Boolean).join(', ') || this.partita.t('effettiGear.nessuno'); }
+  // Tutto ciò che fa un pezzo, su una riga. salta: che cosa si legge già altrove. refine: quanti contarne, se non quelli che ha
+  vociGear(id, livello, salta = [], refine = R.refineDi(this.partita.progressi, id)) { return Object.entries(R.effettiGear(id, livello, refine)).filter(([k]) => !salta.includes(k)).map(([k, valore]) => this.effettoGear(k, valore)); }
+  effetti(id, livello, refine) { return [...this.vociGear(id, livello, [], refine), this.effettoUlti(id, { refine })].filter(Boolean).join(', ') || this.partita.t('effettiGear.nessuno'); }
   // Tutto intero, con il gear addosso. x: il centro; y: dove poggia i piedi
   intero(f, id, x, y, scala = 1, ombra = false) {
     const a = aspettoDi(id), o = this.add.image(x, y, a.foglio, 0).setOrigin(a.piedi[0] / a.largo, a.piedi[1] / a.alto).setScale(scala);
@@ -1180,20 +1181,27 @@ class Schermate extends Phaser.Scene {
         f.paragrafo(nemici.length ? p.t('ui.percorsoCapo', { capo: p.nomeCapo(nemici[0].tipo) }) : p.t('ui.percorsoRiposo'), C.testo, true);
         f.fila([{ testo: p.t('ui.percorsoVai'), vivo: true, azione: () => vai(0) }], 40);
       }
-      if (oro) f.paragrafo(p.t('ui.recupero', { elenco: stato.eroi.map(e => `${p.nomeEroe(e.id)} ${p.cifra(e.pvPrima)} → ${p.cifra(e.pv)}`).join(', ') }), undefined, true);
+      if (oro) this.vitaDopo(f, p);
       f.paragrafo(p.finora(), undefined, true);
     });
   }
+  // La vita di ognuno dopo uno scontro, a parole. Quando si rialza chi è rimasto a terra lo dice anche la pagina del buff
+  aTerra(stato) { return stato.eroi.some(e => e.pv <= 0); }
+  vitaDopo(f, p) {
+    f.paragrafo(p.t('ui.recupero', { elenco: p.stato.eroi.map(e => (e.pv > 0 ? `${p.nomeEroe(e.id)} ${p.cifra(e.pvPrima)} → ${p.cifra(e.pv)}` : p.t('ui.giu', { chi: p.nomeEroe(e.id) }))).join(', ') }), undefined, true);
+    this.restaGiu(f, p);
+  }
+  restaGiu(f, p) { if (this.aTerra(p.stato)) f.paragrafo(p.t(p.stato.ondata ? 'ondate.aTerra' : p.stato.ingaggio ? 'ingaggi.aTerra' : 'ui.restaGiu'), ASPETTO.colori.male, true); }
   riposo(f, p) {
-    const { stato } = p, scelte = R.potenziabili(stato), percento = Math.round(D.generali.curaRiposo * 100);
+    const { stato } = p, scelte = R.potenziabili(stato), percento = Math.round(D.generali.curaRiposo * 100), giu = this.aTerra(stato);
     const fatto = (...scelta) => { if (R.riposa(stato, ...scelta)) { Effetti.fai('cura'); this.riposato(p); } };
     this.finestra(() => {
       f.titolo(p.t('ui.riposo', { piano: stato.piano }));
       this.chiSceglie(f, p, 'riposo');
-      f.paragrafo(p.t('ui.riposoTesto', { elenco: stato.eroi.map(e => `${p.nomeEroe(e.id)} ${p.cifra(e.pv)}/${p.cifra(e.pvMax)}`).join(', ') }), undefined, true);
+      f.paragrafo(p.t('ui.riposoTesto', { elenco: stato.eroi.map(e => (e.pv > 0 ? `${p.nomeEroe(e.id)} ${p.cifra(e.pv)}/${p.cifra(e.pvMax)}` : p.t('ui.giu', { chi: p.nomeEroe(e.id) }))).join(', ') }), undefined, true);
       f.colonne([
-        () => f.carta({ titolo: p.t('ui.cura'), icona: 'cura', righe: [p.t('ui.curaTesto', { percento })], minimo: 62, azione: () => fatto('cura') }),
-        () => f.carta({ titolo: p.t('ui.potenzia'), icona: 'buff', righe: [p.t(scelte.length ? 'ui.potenziaTesto' : 'ui.potenziaNo')], minimo: 62, spenta: !scelte.length, azione: () => this.vai('potenzia') })]);
+        () => f.carta({ titolo: p.t('ui.cura'), icona: 'cura', righe: [p.t('ui.curaTesto', { percento }), ...(giu ? [p.t('ui.curaRialza')] : [])], minimo: 62, azione: () => fatto('cura') }),
+        () => f.carta({ titolo: p.t('ui.potenzia'), icona: 'buff', righe: [p.t(scelte.length ? 'ui.potenziaTesto' : 'ui.potenziaNo'), ...(giu && scelte.length ? [p.t('ui.potenziaRialza', { percento: Math.round(R.ritornoIn(stato) * 100) })] : [])], minimo: 62, spenta: !scelte.length, azione: () => this.vai('potenzia') })]);
       this.portaCamerino(f, p, 'riposo');
     });
   }
@@ -1243,8 +1251,8 @@ class Schermate extends Phaser.Scene {
         ...(inFondo ? [] : [() => f.carta({ titolo: rilancio, icona: 'altro', righe: [{ testo: p.t('ondate.rilanciaTesto', { ondata: prossima, bottino: p.testoBottino(R.bottino(stato, prossima)) }), colore: C.testo },
           p.t('ondate.piuForti', R.aumentoOndata()), ...(capo ? [{ testo: p.t('ondate.miniboss', { capo: p.nomeCapo(capo) }), colore: C.oro }] : []), { testo: p.t('ondate.rischio'), colore: C.male }], minimo: 118,
           azione: () => { if (R.rilancia(stato)) { Effetti.fai('carica'); p.incassa([]); p.piano(); } } })])]);
-      f.paragrafo(p.t('ui.recupero', { elenco: stato.eroi.map(e => `${p.nomeEroe(e.id)} ${p.cifra(e.pvPrima)} → ${p.cifra(e.pv)}`).join(', ') }), undefined, true);
+      this.vitaDopo(f, p);
     });
   }
-  tornando(stato) { return stato.scuola ? this.scuola('torna') : stato.sfida ? this.partita.t('grafica.quest.torna') : stato.saggio ? this.partita.t('sede.torna') : stato.tomba ? this.partita.tOmbra(stato.tomba, 'ritorna') : stato.vena ? this.partita.tVena('torna') : this.v('indietro'); }
+  tornando(stato) { return stato.scuola ? this.scuola('torna') : stato.sfida ? this.partita.t('grafica.quest.torna') : stato.ingaggio ? this.ing('torna') : stato.saggio ? this.partita.t('sede.torna') : stato.tomba ? this.partita.tOmbra(stato.tomba, 'ritorna') : stato.vena ? this.partita.tVena('torna') : this.v('indietro'); }
 }

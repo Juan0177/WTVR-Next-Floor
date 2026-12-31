@@ -67,7 +67,7 @@ Object.assign(Schermate.prototype, {
         righe: [...nemici.flatMap(n => [{ testo: p.nomeCapo(n.tipo) + (n.quanti > 1 ? ` x${n.quanti}` : ''), piana: true, colore: C.testo }, { testo: mosse(n.tipo), piana: true }]),
           { testo: t('buff', { nome: p.t(`buff.${buff}.nome`) }), piana: true, colore: C.oro }, { testo: p.t(`buff.${buff}.testo`, R.valoriBuff(stato, buff)), colore: C.testo }] })), 180);
       if (stato.dimenticati.length) f.paragrafo(this.inCasa('dimentica.gia', { elenco: stato.dimenticati.map(x => this.ricordo(x)).join(', ') }), undefined, true);
-      if (stato.piano) f.paragrafo(p.t('ui.recupero', { elenco: stato.eroi.map(e => `${p.nomeEroe(e.id)} ${p.cifra(e.pvPrima)} → ${p.cifra(e.pv)}`).join(', ') }), undefined, true);
+      if (stato.piano) this.vitaDopo(f, p);
       this.portaCamerino(f, p, 'percorso');
     });
   },
@@ -117,7 +117,7 @@ Object.assign(Schermate.prototype, {
         f.paragrafo(t(slot), C.oro);
         // I pezzi delle ulti in solitaria si vedono solo quando quelle ulti ci sono, come in negozio
         f.colonne(R.perCorredo(zona, eroe, slot).filter(id => R.soleAperte(p.progressi) || !R.dati.ulti[R.dati.gear[id].ulti]?.sola).map(id => () => f.carta({ titolo: p.t('gear.' + id), icona: slot === 'arma' ? aspettoDi(eroe).icona || aspettoDi(eroe).modo : 'scudo', scelta: addosso[slot] === id,
-          righe: [this.effetti(id, livelli[id]), this.ultiNonPortata(id)].filter(Boolean).map(testo => ({ testo, piana: true })), azione: () => { if (R.scegliCorredo(p.progressi, zona, id)) { p.salva(); this.rifai(); } } })), 150);
+          righe: [this.effetti(id, livelli[id], 0), this.ultiNonPortata(id)].filter(Boolean).map(testo => ({ testo, piana: true })), azione: () => { if (R.scegliCorredo(p.progressi, zona, id)) { p.salva(); this.rifai(); } } })), 150);
       }
     }, 'squadraTorre');
   },

@@ -11,7 +11,7 @@ function tutto(p) {                           // ogni pezzo, nodo e tratto che c
   for (const id of eroi) p.livelli[id] = 10;
   p.stampede.vinte = 1;                       // anche le ulti di John e Jane da soli
 }
-function assumi(p) { Object.assign(p, { oro: 1e6, quest: 3 }); R.costruisciGilda(p); for (const id of Object.keys(DATI.gilda.personaggi)) assert.ok(R.arruola(p, id)); for (const g of Object.keys(DATI.gilda.gear)) p.gear[g] = DATI.gilda.gear[g].livelli.length; }
+function assumi(p) { Object.assign(p, { oro: 1e6, quest: 3, ingaggi: [...R.capitoli] }); R.costruisciGilda(p); for (const id of Object.keys(DATI.gilda.personaggi)) assert.ok(R.arruola(p, id)); for (const g of Object.keys(DATI.gilda.gear)) p.gear[g] = DATI.gilda.gear[g].livelli.length; }
 function scheda(lingua, largo, alto, { pieno = true, scelta = true, nomi } = {}) {
   const S = schermata(lingua, largo, alto, S => S.eroi(S.corpo, S.partita), nomi), p = S.partita;
   if (pieno) tutto(p.progressi);
@@ -82,7 +82,7 @@ for (const [largo, alto] of FORMATI) for (const lingua of lingue) for (const [ca
 for (const [largo, alto] of FORMATI) for (const lingua of lingue) test(`gilda ${largo}x${alto} ${lingua}: le stesse parti, anche per chi non è ancora assunto`, () => {
   const S = schermata(lingua, largo, alto, S => S.assumi(S.corpo, S.partita)), p = S.partita, pr = p.progressi;
   tutto(pr);
-  Object.assign(pr, { oro: 1e6, quest: 3 });
+  Object.assign(pr, { oro: 1e6, quest: 3, ingaggi: [...R.capitoli] });
   R.costruisciGilda(pr);
   for (const assunti of [false, true]) for (const id of Object.keys(DATI.gilda.personaggi)) {
     if (assunti && !pr.gilda.includes(id)) assert.ok(R.arruola(pr, id));
@@ -194,9 +194,10 @@ test('le ulti insieme: si vedono con chi si conosce già, e quelle da comprare d
 
 test('gear: un tocco apre gli altri pezzi, un altro indossa e resta salvato', () => {
   const S = scheda('it', 640, 360), { corpo: f, partita: p } = S, pr = p.progressi, prima = pr.equip.lui.arma, salvati = p.salvati;
-  const altra = Object.keys(DATI.gear).find(g => DATI.gear[g].per === 'lui' && DATI.gear[g].slot === 'arma' && g !== prima), nome = `${p.t('gear.' + altra)} liv. ${pr.gear[altra]}`;
+  const altra = Object.keys(DATI.gear).find(g => DATI.gear[g].per === 'lui' && DATI.gear[g].slot === 'arma' && g !== prima), nome = p.t('gear.' + altra);
   assert.ok(!scritto(f).includes(nome));
-  tocca(f, `${p.t('gear.' + prima)} liv. ${pr.gear[prima]}`);
+  assert.equal(S.livelloCorto(pr.gear[prima]).replaceAll('\u00a0', ' '), 'liv. 25 +3');
+  tocca(f, `${p.t('gear.' + prima)} ${S.livelloCorto(pr.gear[prima])}`);
   assert.equal(S.slotAperto, 'arma');
   tocca(f, nome);
   assert.deepEqual([pr.equip.lui.arma, p.salvati], [altra, salvati + 1]);
@@ -204,6 +205,26 @@ test('gear: un tocco apre gli altri pezzi, un altro indossa e resta salvato', ()
   assert.equal(S.slotAperto, null);
 });
 
+test('gear: ogni pezzo ha il pulsante per la sua pagina, la L apre l\'arma, e tornando si è allo stesso punto', () => {
+  const S = scheda('it', 360, 640), pr = S.partita.progressi, { arma, armatura } = pr.equip.lui, bottoni = () => S.corpo.pulsanti.filter(b => b.t === S.pz('apri'));
+  S.vai = function (luogo) { Object.assign(this, { luogo, slotAperto: null, parte: null, scorre: 0 }); this.rifai(); };
+  Object.assign(S, { luogo: 'eroi', ramo: 'lui', parte: 'gear', massimo: 1e4, slotAperto: 'arma' }); S.rifai();
+  const suoi = Object.keys(DATI.gear).filter(g => DATI.gear[g].per === 'lui' && DATI.gear[g].slot === 'arma');
+  assert.equal(bottoni().length, suoi.filter(g => R.possiede(pr, g)).length + 1, 'anche quelli che non indossa');
+  S.scorre = 77; const b = bottoni()[1]; S.corpo.tocca(b.x + 2, b.y + 2).azione();
+  assert.equal(S.pezzoAperto.id, armatura); assert.deepEqual(S.pezzoAperto.da, { luogo: 'eroi', parte: 'gear', scorre: 77, slotAperto: 'arma' });
+  S.dalPezzo(); assert.deepEqual([S.luogo, S.parte, S.ramo, S.slotAperto, S.scorre], ['eroi', 'gear', 'lui', 'arma', 77]);
+  S.tastoPezzo({ key: 'L' }); assert.equal(S.pezzoAperto.id, arma);
+});
+test('gear: il quadretto si accende se si può alzare ciò che si indossa; da comprare si va al negozio, e la prima volta niente pulsanti', () => {
+  const S = scheda('it', 640, 360, { pieno: false }), pr = S.partita.progressi, { arma } = pr.equip.lui;
+  assert.ok(S.corpo.pulsanti.some(b => b.t === S.pz('compra')) && !S.corpo.pulsanti.some(b => b.t === S.pz('apri')));
+  pr.gear[arma] = 1; pr.oro = R.prossimoLivello(pr, arma).prezzo; assert.ok(S.daAlzare('lui') && !S.daAlzare('lei'));
+  pr.oro--; assert.ok(!S.daAlzare('lui')); pr.oro = 1e6; R.compraMax(pr, arma); assert.ok(!S.daAlzare('lui'), 'più su non va');
+  const altra = Object.keys(DATI.gear).find(g => DATI.gear[g].per === 'lui' && DATI.gear[g].slot === 'arma' && g !== arma && R.livelloMassimo(pr, g)); if (altra) { pr.gear[altra] = 1; assert.ok(!S.daAlzare('lui'), 'quella non la indossa'); }
+  const P = scheda('it', 640, 360, { pieno: false, scelta: false }); P.partita.progressi.gear[arma] = 1; P.partita.progressi.oro = 1e6; P.rifai();
+  assert.ok(![S.pz('compra'), S.pz('apri')].some(t => P.corpo.pulsanti.some(b => b.t === t)));
+});
 test('gear: su uno schermo alto le altre armi si vedono subito, e chiuse restano chiuse', () => {
   const S = scheda('it', 1276, 636), { partita: p, corpo: f } = S;
   assert.equal(S.slotAperto, 'arma');

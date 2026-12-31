@@ -1,6 +1,7 @@
 // Le substat del gear, i tiri con le rune e la Vena che le dà. I numeri si leggono dai DATI. node --test prove/substat.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, creaRegole } = require('./carica')(), { gildaCresciuta } = require('./carica'), R = creaRegole(DATI), D = R.dati, SB = DATI.substat, V = DATI.vena;
+const { primaDeiLivelli, stessiProgressi } = require('./gear-vecchio');
 const TUTTI = Object.keys(D.personaggi), PEZZI = Object.keys(D.gear), ZONE = Object.keys(DATI.regioni), SEI = R.primiGilda.concat(DATI.gilda.quest.chi), COMPAGNI = ['chierica', 'pietra', 'gladiatrice', 'fuochista', 'assassino'];
 const ALTO = SB.gradi.length - 1, copia = x => JSON.parse(JSON.stringify(x)), vicino = (a, b, dove, scarto = 1e-9) => assert.ok(Math.abs(a - b) <= scarto, `${dove}: ${a} ${b}`);
 
@@ -12,7 +13,7 @@ function progressi(fino = 'tribunale', { gilda = false } = {}) {
   for (const id of COMPAGNI.slice(0, finite.length)) { p.reclute.push(id); R.scegliRecluta(p, id); }
   for (const id of Object.keys(p.livelli)) p.livelli[id] = DATI.regioni[fino].livelloMassimo || 1;
   for (const id of PEZZI) if (D.gear[id].iniziale && id in p.gear) p.gear[id] = R.livelloMassimo(p, id);
-  if (gilda) { p.oro = 1e7; p.quest = 3; R.costruisciGilda(p); for (const id of R.inVetrina(p)) assert.ok(R.arruola(p, id), id); gildaCresciuta(R, p); p.oro = 0; }
+  if (gilda) { p.oro = 1e7; p.quest = 3; p.ingaggi = [...R.capitoli]; R.costruisciGilda(p); for (const id of R.inVetrina(p)) assert.ok(R.arruola(p, id), id); gildaCresciuta(R, p); p.oro = 0; }
   p.rune = 1000;
   return p;
 }
@@ -75,7 +76,7 @@ test('basso, medio e alto crescono, e tutti possono avere ogni stat', () => {
   for (const id of TUTTI) for (const stat of Object.keys(SB.voci)) assert.ok(R.vociSubstat(id).includes(stat), id + stat);
   for (const stat of SB.fisse) assert.ok(R.substatFissa(stat)); assert.equal(Object.keys(SB.voci).length, 16);
 });
-test('un pezzo le ha appena lo si compra o lo si trova, e potenziandolo tiene quelle tirate', () => {
+test('un pezzo le ha appena lo si compra o lo si trova, e potenziandolo tiene quelle tirate, con un upgrade al livello 5', () => {
   const p = progressi('fucina'), id = PEZZI.find(x => D.gear[x].per === 'lui' && !D.gear[x].unico && !p.gear[x] && R.prossimoLivello(p, x));
   p.oro = 1e8; p.essenza = 1e8;
   assert.equal(R.bloccoTiro(p, id, 0, 'critico'), 'pezzo');
@@ -86,6 +87,8 @@ test('un pezzo le ha appena lo si compra o lo si trova, e potenziandolo tiene qu
   const righe = copia(R.substatDi(p, spada));
   R.compra(p, spada);
   assert.equal(p.gear[spada], 2); assert.deepEqual(R.substatDi(p, spada), righe);
+  while (p.gear[spada] < 5) assert.ok(R.compra(p, spada));
+  assert.deepEqual(R.substatDi(p, spada).map(([stat, grado]) => [stat, grado]), righe); assert.equal(R.upgradePresi(R.substatDi(p, spada)), 1);
 });
 
 // --- I tiri ---
@@ -377,11 +380,11 @@ test('un salvataggio rovinato nelle substat le perde, ma il resto no', () => {
   for (const rune of [-1, 1.5, 'x', null]) { const x = JSON.parse(R.scriviSalvataggio(p)); x.progressi.rune = rune; assert.equal(R.leggiSalvataggio(JSON.stringify(x)), null); }
 });
 // Com'era scritta la 54: senza niente di quello che la 54 aggiunge
-const della54 = (p, s = null) => JSON.stringify({ ...JSON.parse(R.scriviSalvataggio(p, {}, s), (k, v) => (['ricarica', 'avanzo', 'vena', 'rune', 'substat', 'tiro'].includes(k) ? undefined : v)), versione: 54 });
-test('versione 54: i progressi si leggono, senza rune e con le substat di partenza', () => {
+const della54 = (p, s = null) => JSON.stringify({ ...primaDeiLivelli(DATI, JSON.parse(R.scriviSalvataggio(p, {}, s), (k, v) => (['ricarica', 'avanzo', 'vena', 'rune', 'substat', 'tiro'].includes(k) ? undefined : v))), versione: 54 });
+test('versione 54: i progressi si leggono, senza rune e con le substat di partenza più gli upgrade che spettano al gear', () => {
   for (const fino of ZONE) {
     const p = progressi(fino), letto = R.leggiSalvataggio(della54(p));
-    assert.ok(letto.convertito); assert.deepEqual(letto.progressi, { ...p, rune: 0, substat: {}, tiro: null });
+    assert.ok(letto.convertito); stessiProgressi(DATI, letto.progressi, { ...p, rune: 0, substat: {}, tiro: null });
     assert.equal(R.substatDi(letto.progressi, 'spada').length, 5);
   }
 });

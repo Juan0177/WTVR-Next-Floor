@@ -36,8 +36,8 @@ Object.assign(Pannello.prototype, {
     this.metti(this.zonaPausa, [this.pausa[0] - 2, y - 4, l + 4, 36]);
   },
   nomePiano() {
-    const p = this.partita, { regione, ondata, tomba, piano, sfida, volte } = p.stato || {};
-    return !p.stato ? '' : p.stato.stampede ? p.tOmbra(tomba, 'ondata', { ondata: p.stato.stampede.ondata + 1, totale: R.ondateStampede }) : tomba ? (volte > 1 ? p.t('grafica.volte.breve', { volte }) : p.tOmbra(tomba, 'breve')) : p.stato.scuola ? p.t('grafica.scuola.nome') : p.stato.vena ? p.tVena('breve', p.stato) : ondata ? p.t('ondate.ondata', { ondata }) : `${sfida ? p.t('grafica.quest.breve') : p.t(`regioni.${regione}.breve`)} ${piano}/${R.pianiRun(p.stato).length}`;
+    const p = this.partita, { regione, ondata, tomba, piano, sfida, ingaggio, volte } = p.stato || {};
+    return !p.stato ? '' : p.stato.stampede ? p.tOmbra(tomba, 'ondata', { ondata: p.stato.stampede.ondata + 1, totale: R.ondateStampede }) : tomba ? (volte > 1 ? p.t('grafica.volte.breve', { volte }) : p.tOmbra(tomba, 'breve')) : p.stato.scuola ? p.t('grafica.scuola.nome') : p.stato.vena ? p.tVena('breve', p.stato) : ondata ? p.t('ondate.ondata', { ondata }) : `${ingaggio ? p.t(`ingaggi.capitoli.${ingaggio}.nome`) : sfida ? p.t('grafica.quest.breve') : p.t(`regioni.${regione}.breve`)} ${piano}/${R.pianiRun(p.stato).length}`;
   },
   // Che cosa c'è nel riquadro dei buff: quanti sono o, dove non se ne prendono, tutto ciò che si vince. minimo: nei Sotterranei crescono, e il posto si tiene da subito
   vociBuff() {

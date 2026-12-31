@@ -135,9 +135,11 @@ const Musica = {
   // --- Dove si è adesso ----------------------------------------------------------
   // Il brano giusto per quello che si vede: { brano, variante, attutita }, o null per tenere quello che c'è
   dove(partita) {
+    if (partita.inViaggio) return partita.viaggio.torna || !partita.stato ? (partita.borgo.nome ? { brano: SCALETTA.luoghi[partita.borgo.nome] || 'borgo', variante: this.suonano(partita.progressi) } : null) : this.scontro(partita.stato);   // si sente già dove si va
     const { schermate, borgo, stato } = partita, { luogo } = schermate, { pagine, luoghi, zone, attutite, sopra } = SCALETTA;
     if (pagine[luogo]) return { brano: pagine[luogo] };
-    if (luogo === 'riepilogo') return { brano: stato.fase === 'sconfitta' ? 'sconfitta' : 'vittoria' };
+    if (partita.stanza.epilogo?.attivo) return { brano: partita.stanza.epilogo.attivo };
+    if (luogo === 'riepilogo' || (luogo === 'resoconto' && ['sconfitta', 'vittoria'].includes(stato.fase))) return { brano: stato.fase === 'sconfitta' ? 'sconfitta' : 'vittoria' };
     if (luogo && !attutite.includes(luogo) && !sopra.includes(luogo) && !schermate.dallaPausa) {   // il borgo, e le pagine che si aprono da lì o dal titolo. Dalla pausa invece si sente ancora lo scontro
       if (luogo !== 'villaggio' && schermate.base === 'titolo') return { brano: 'titolo' };
       return borgo.nome ? { brano: luoghi[borgo.nome] || 'borgo', variante: this.suonano(partita.progressi) } : null;
@@ -148,10 +150,11 @@ const Musica = {
   },
   // Quanti suonatori restano al borgo: dopo la terza volta non se ne perdono altri. t: con il tamburo riportato a casa
   suonano(progressi) { const n = Math.min(4, R.livelloVillaggio(progressi)); return n > 2 && progressi.tornati.includes('tamburo') ? n + 't' : n; },
-  scontro({ regione, piano, ondata, tomba, vena, dimenticati = [] }) {
+  scontro({ regione, piano, ondata, tomba, vena, ingaggio, dimenticati = [] }) {
     if (vena) return { brano: SCALETTA.vena, variante: D.vena.piani.indexOf(piano) + 1 };
     if (SCALETTA.tombe[tomba]) return { brano: SCALETTA.tombe[tomba] };
     if (ondata) return { brano: SCALETTA.ondate, variante: Math.min(ondata, 5) };
+    if (ingaggio) { const { ambiente, piani } = D.ingaggi.capitoli[ingaggio], ultimo = piano === piani.length; return ambiente ? { brano: SCALETTA.ingaggi[ultimo ? 'boss' : 'scontro'] } : ultimo ? { brano: 'guardiano', variante: regione } : { brano: SCALETTA.zone[regione].scontro }; }
     const { piani } = D.regioni[regione], suoi = SCALETTA.zone[regione];
     if (piano === piani.length) return { brano: suoi?.boss || 'guardiano' };
     if (!piani[piano - 1]?.raro) return { brano: suoi?.scontro || 'cripta', ...(dimenticati.length && { variante: dimenticati.length }) };

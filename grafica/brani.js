@@ -530,6 +530,7 @@ const SCALETTA = {
   tombe: { becchino: 'bossCimitero' },       // le ombre suonano la musica della loro zona, tranne chi una zona non ce l'ha
   ondate: 'ondate',                          // i Sotterranei, da qualunque zona arrivino i nemici
   vena: 'ondate',                            // la Vena è lì sotto anche lei: a ogni scontro un po' più veloce
+  ingaggi: { scontro: 'tribunale', boss: 'bossTribunale' },   // l'ufficio del Caporale. Gli altri capitoli suonano la musica della loro zona
   attutite: ['schieramento', 'buff', 'percorso', 'camerino', 'buffPresi', 'pausa', 'bivio', 'dimentica', 'dimenticaChi'],          // si sente ancora lo scontro, come da dietro una porta
   sopra: ['lato', 'paga'],                   // si apre a ogni round: la musica non si muove
 };

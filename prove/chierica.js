@@ -1,6 +1,7 @@
 // Prove della Sacerdotessa e del party a tre: node --test prove/chierica.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, creaRegole } = require('./carica')({ difese: false });
+const { primaDeiLivelli, tappa } = require('./gear-vecchio');
 DATI.generali.critProbabilita = 0;            // niente critici: i danni sono esatti
 const R = creaRegole(DATI);
 const { luce, cura, benedizione } = DATI.skill, GRAZIA = DATI.passive.grazia.massimo, SPINE = DATI.buff.scudoSpine;
@@ -388,7 +389,7 @@ test('salvataggio della versione 1: convertito senza perdere nulla', () => {
   assert.deepEqual(letto.progressi.vinti, { ...R.nuoviProgressi().vinti, ...vecchio.progressi.vinti });
   assert.deepEqual(letto.progressi.ripartenza, { regione: 'cripta', energie: {}, proprie: {}, ulti: 'fuocoIncrociato', compagni: [], ...vecchio.progressi.ripartenza });
   assert.deepEqual(letto.progressi.completate, { ...R.nuoviProgressi().completate, cripta: 1 });
-  for (const [id, l] of Object.entries(vecchio.progressi.gear)) assert.equal(letto.progressi.gear[id], l);
+  for (const [id, l] of Object.entries(vecchio.progressi.gear)) assert.equal(letto.progressi.gear[id], tappa(DATI, id, l));
   for (const e of ['lui', 'lei']) assert.deepEqual(letto.progressi.equip[e], vecchio.progressi.equip[e]);
   assert.equal(R.reclutaInArrivo(letto.progressi), 'chierica', 'ha già battuto il Re: la riceve subito');
   R.accogli(letto.progressi, 'chierica');
@@ -411,7 +412,7 @@ test('run in corso: quella della versione 1 riprende in due, anche dopo l\'arriv
   const s = R.iniziaRun(p, 4);
   while (s.fase !== 'azione') R.avanza(s);
   const vecchio = JSON.parse(R.scriviSalvataggio(p, {}, s));
-  vecchio.versione = 1;
+  primaDeiLivelli(DATI, vecchio).versione = 1;
   delete vecchio.progressi.reclute; delete vecchio.progressi.healer; delete vecchio.progressi.equip.chierica;
   for (const id of ['bastone', 'veste']) delete vecchio.progressi.gear[id];
   for (const x of [vecchio.progressi, vecchio.run]) { delete x.completate; for (const id of ['capomastro', 'colosso']) delete x.vinti[id]; }

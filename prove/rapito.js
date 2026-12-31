@@ -1,6 +1,7 @@
 // Il rapimento: chi manca, che cosa si chiude, che cosa resta suo, come torna. Le regole sono in REGOLE, "Il rapimento". node --test prove/rapito.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, creaRegole } = require('./carica')();
+const { primaDeiLivelli, stessiProgressi } = require('./gear-vecchio');
 const R = creaRegole(DATI), D = R.dati, ids = Object.keys(DATI.regioni), ZONA = DATI.rapimento.zona, DUE = ['lui', 'lei'], STORIA = Object.keys(DATI.personaggi), RECLUTE = STORIA.filter(id => !DUE.includes(id));
 const copia = x => JSON.parse(JSON.stringify(x)), ruolo = id => D.personaggi[id].ruolo, altro = id => DUE.find(x => x !== id), prima = regione => ids.slice(0, ids.indexOf(regione));
 
@@ -19,7 +20,7 @@ function partita({ finite = prima('pozzo'), vinte = 1, guida = 'lui', forte = tr
 }
 function riempi(p) { for (const id of p.reclute) R.scegliRecluta(p, id, false); return p; }
 function rapita(come = {}) { const p = partita(come); assert.equal(R.rapisci(p), altro(p.guida)); return p; }
-const conGilda = p => { p.gilda = null; p.oro = 1e8; p.quest = 3; assert.ok(R.costruisciGilda(p)); for (const id of Object.keys(DATI.gilda.personaggi)) R.arruola(p, id); return require('./carica').gildaCresciuta(R, p); };
+const conGilda = p => { p.gilda = null; p.oro = 1e8; p.quest = 3; p.ingaggi = [...R.capitoli]; assert.ok(R.costruisciGilda(p)); for (const id of Object.keys(DATI.gilda.personaggi)) R.arruola(p, id); return require('./carica').gildaCresciuta(R, p); };
 const rilegge = (p, run = null) => { const x = R.leggiSalvataggio(R.scriviSalvataggio(p, {}, run)); assert.ok(x, 'il salvataggio non si legge'); return x; };
 const aperte = p => Object.fromEntries(['pozzo', ZONA, 'casa', 'cima'].map(id => [id, R.regioneAperta(p, id)]));
 function passo(s) {
@@ -283,12 +284,12 @@ test('dalla versione 57: i salvataggi di prima si leggono, con la run che avevan
   assert.ok(DATI.versioneSalvataggio >= 58);
   for (const zona of ['cripta', 'casa', 'cima']) {
     const p = partita({ finite: [...prima(ZONA), 'casa'] }), s = R.iniziaRun(p, 4, false, zona), testo = JSON.parse(R.scriviSalvataggio(p, {}, s));
-    testo.versione = 57;
+    primaDeiLivelli(DATI, testo).versione = 57;
     delete testo.progressi.rapito;
     for (const x of [testo.progressi, testo.run]) for (const k of ['completate', 'scalati']) delete x[k][ZONA];
     const x = R.leggiSalvataggio(JSON.stringify(testo));
     assert.ok(x?.convertito, zona);
-    assert.deepEqual(x.progressi, p);
+    stessiProgressi(DATI, x.progressi, { ...p, ingaggi: ['galera', 'banco'] });   // chi li aveva già comprati li ha già liberati
     assert.equal(x.run?.regione, zona, 'nessuna run in corso si perde');
   }
 });

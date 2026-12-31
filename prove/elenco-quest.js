@@ -87,6 +87,27 @@ test('comprando gli upgrade i passi si riempiono', () => {
   assert.deepEqual(sala.passi.slice(0, 3).map(x => x.fatto), [true, true, true]);
   assert.match(sala.passi.at(-1).chiuso, /Castello/);
 });
+test('negozio: comprare un pezzo, poi alzare ciò che si indossa fin dove si può; i refine non contano', () => {
+  const p = partita(q => { q.oro = 1e6; }), { progressi: q } = p, passi = () => una(p, 'negozio').passi.map(x => x.fatto);
+  assert.deepEqual(passi().slice(0, 2), [false, false]);
+  R.compra(q, 'spada'); R.compraRefine(q, 'spada'); assert.deepEqual([passi()[0], una(p, 'negozio').passi[1].conta[0]], [true, 0]);
+  R.compraMax(q, 'spada'); assert.equal(una(p, 'negozio').passi[1].conta[0], 1);
+  R.azzeraGear(q, 'spada'); assert.deepEqual([passi()[0], una(p, 'negozio').passi[1].conta[0]], [true, 0]);
+});
+test('sala d\'armi: gli upgrade di un pezzo che sale non sono un tiro; un tiro andato bene, male o in sospeso sì', () => {
+  const p = partita(q => { finite('fucina')(q); q.oro = 1e6; q.rune = 9; }), { progressi: q } = p, testo = TESTI.it.grafica.elencoQuest.voci.sala.passi.substat, fatto = () => una(p, 'sala').passi.find(x => x.testo === testo).fatto;
+  assert.equal(fatto(), false);
+  R.compraMax(q, 'spada'); assert.ok(R.upgradePresi(R.substatDi(q, 'spada')) > 0 && q.substat.spada);
+  assert.equal(fatto(), false, 'sono saliti da soli');
+  R.compra(q, 'corazza');
+  const stat = R.vociSubstat().find(k => !R.bloccoTiro(q, 'corazza', 0, k)), visti = new Set();
+  for (let k = 0; k < 60; k++) {
+    Object.assign(q, { rune: 9, tiro: null }); delete q.substat.corazza; assert.equal(fatto(), false);
+    const esito = R.tiraSubstat(q, 'corazza', 0, stat, k * 7919); visti.add(esito.voluta); assert.equal(fatto(), true, esito.voluta ? 'uscita' : 'da decidere');
+    if (!esito.voluta) { R.chiudiTiro(q, k % 2 === 0); assert.equal(fatto(), true, 'lasciata o tenuta, si è tirato'); }
+  }
+  assert.equal(visti.size, 2);
+});
 test('il capitano resta un segreto: né come trovarlo né come si chiama, finché non lo dicono loro', () => {
   const altri = R.primiGilda, testi = p => { const q = una(p, 'mancante'); return [q.nome, q.testo, ...q.passi.map(x => x.testo)].join('\n'); };
   const p = partita(q => { finite('tribunale')(q); q.gilda = []; q.quest = 1; });
@@ -162,14 +183,29 @@ test('si salva quale si segue, e un salvataggio di prima o rovinato non dà erro
   for (const x of [undefined, null, 3, 'x', [], { segue: 4, lette: 'a' }, { lette: { a: -1, b: 'x' } }]) assert.deepEqual(Quest.letto(x), Quest.nuovo());
 });
 
-test('chi si assume alla sede: prima i primi, dopo il Giardino anche i nuovi delle due squadre', () => {
+test('chi si assume alla sede: prima i primi, dopo il Giardino anche i nuovi delle due squadre, man mano che si trovano', () => {
   const p = partita(q => { finite('tribunale')(q); q.gilda = [...R.primiGilda]; }), nuovi = Object.keys(DATI.personaggi).filter(R.comprabile), q = () => una(p, 'gilda');
   assert.equal(q().stato, 'ferma');
   assert.ok(q().passi[2].chiuso);
   finite('giardino')(p.progressi);
+  assert.ok(!Quest.daAssumere(p).some(id => nuovi.includes(id)), 'non sono ancora arrivati');
+  assert.equal(q().stato, 'ferma'); assert.equal(q().attesa, TESTI.it.grafica.elencoQuest.attese.carro);
+  p.progressi.ingaggi = ['galera'];
+  assert.deepEqual([q().stato, q().passi[1].conta], ['attiva', [R.primiGilda.length, R.primiGilda.length + 2]]);
+  p.progressi.ingaggi = [...R.capitoli];
   const tutti = Quest.daAssumere(p);
   assert.ok(nuovi.length && nuovi.every(id => tutti.includes(id)) && !tutti.includes(DATI.gilda.quest.chi));
   assert.deepEqual([q().stato, q().passi[1].conta], ['attiva', [R.primiGilda.length, tutti.length]]);
   p.progressi.reclute.push(...nuovi); p.progressi.gilda = tutti.filter(id => R.dellaGilda(id));
   assert.equal(q().stato, 'finita');
+});
+test('gli otto si riprendono dal carro: un passo per capitolo, e il Caporale si legge solo dopo che è venuto', () => {
+  const p = partita(q => { finite('giardino')(q); q.gilda = [...R.primiGilda]; }), q = () => una(p, 'ingaggi'), [ultimo, ...primi] = [...R.capitoli].reverse();
+  assert.ok(!una(partita(finite('tribunale')), 'ingaggi'));
+  assert.deepEqual(q().meta, { apri: 'ingaggi', luogo: 'carro' });
+  assert.deepEqual([q().stato, q().passi.filter(x => x.testo).length >= primi.length], ['attiva', true]);
+  assert.ok(!JSON.stringify(q()).includes(TESTI.it.ingaggi.capitoli[ultimo].nome), 'il finale non si svela');
+  p.progressi.ingaggi = ['banco']; assert.equal(q().passi.filter(x => x.fatto).length, 1, 'in qualunque ordine');
+  p.progressi.ingaggi = primi; p.scene.push('caporale'); assert.equal(q().stato, 'attiva'); assert.equal(q().passi.at(-1).fatto, false);
+  p.progressi.ingaggi = [...R.capitoli]; assert.equal(q().stato, 'finita');
 });

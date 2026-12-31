@@ -6,7 +6,7 @@ function progressi(quante = REGIONI.length, rune = 9) {
   const p = R.nuoviProgressi();
   p.reclute = TUTTI.filter(id => DATI.personaggi[id] && DATI.personaggi[id].ruolo !== 'protagonista');
   REGIONI.slice(0, quante).forEach(r => { p.completate[r] = 1; });
-  if (quante === REGIONI.length) { Object.assign(p, { quest: 3, oro: 1e9 }); R.costruisciGilda(p); for (const id of Object.keys(DATI.gilda.personaggi)) R.arruola(p, id); }
+  if (quante === REGIONI.length) { Object.assign(p, { quest: 3, oro: 1e9, ingaggi: [...R.capitoli] }); R.costruisciGilda(p); for (const id of Object.keys(DATI.gilda.personaggi)) R.arruola(p, id); }
   for (const id of Object.keys(p.gear)) p.gear[id] = 1;
   p.rune = rune;
   return p;
@@ -215,13 +215,13 @@ test('in testa al pezzo la stat principale: ATK per le armi, HP per le armature,
   for (const formato of FORMATI) for (const lingua of Object.keys(TESTI)) {
     let senza = 0;
     for (const alto of [false, true]) {
-      const pr = progressi(); if (alto) for (const id of Object.keys(pr.gear)) pr.gear[id] = D.gear[id].livelli.length;
+      const pr = progressi(); if (alto) for (const id of Object.keys(pr.gear)) { pr.gear[id] = D.gear[id].livelli.length; pr.refine[id] = D.crescitaGear.refine.prezzi.length; }
       for (const ramo of TUTTI) {
         const S = apri(pr, ramo, formato, lingua);
         for (const id of S.pezziSubstat(ramo)) {
           S.sub = { id, posto: 0, stat: null }; S.rifai(); controlla(S, `${id} ${pr.gear[id]}`);
-          const arma = D.gear[id].slot === 'arma', { [arma ? 'attacco' : 'vita']: quanto } = D.gear[id].livelli[pr.gear[id] - 1], sigla = arma ? 'ATK' : 'HP', grandi = S.cornice.scritte.filter(q => q.scala === 2).map(q => q.t);
-          if (quanto) assert.deepEqual(grandi, [sigla, S.partita.cifra(quanto)], `${formato} ${id}`);
+          const arma = D.gear[id].slot === 'arma', { [arma ? 'attacco' : 'vita']: quanto } = D.gear[id].livelli[pr.gear[id] - 1], sigla = arma ? 'ATK' : 'HP', mostrato = quanto && Math.round(quanto * (1 + D.crescitaGear.refine.base * R.refineDi(pr, id))), grandi = S.cornice.scritte.filter(q => q.scala === 2).map(q => q.t);
+          if (quanto) assert.deepEqual(grandi, [sigla, S.partita.cifra(mostrato)], `${formato} ${id}`);
           else { senza++; assert.equal(S.mainStat(id), null); assert.deepEqual(grandi, [], `${id}: niente riga vuota`); }
         }
       }
@@ -268,6 +268,24 @@ test('ogni stat ha nome, sigla, frase e icona, in tutte e due le lingue', () => 
     for (const k of voci) { assert.ok(S.cornice.aCapo(frasi[k], largo).length <= 2, `${lingua} ${k}: più di due righe`); assert.ok(S.cornice.larga(frasi[k]) <= 336, `${lingua} ${k}: più di una riga in verticale`); }
   }
   for (const k of voci) assert.ok(nomi.includes(ASPETTO.substat.icone[k]), k);
+});
+
+// --- Le righe salite ----------------------------------------------------------------
+for (const formato of FORMATI) for (const lingua of Object.keys(TESTI)) test(`${formato.join('x')} ${lingua}: una riga salita somma i valori, dice quanti upgrade ha, non si tira e porta ad azzerare`, () => {
+  for (const ramo of ['lui', 'pietra', 'vera']) for (const stat of R.vociSubstat()) {
+    const pr = progressi(), S = apri(pr, ramo, formato, lingua), { id } = S.sub, altre = R.vociSubstat().filter(k => k !== stat).slice(0, RIGHE - 1);
+    pr.gear[id] = 25; pr.substat[id] = { righe: [[stat, ULTIMO, ...Array(4).fill(ULTIMO)], [altre[0], 0, 1], ...altre.slice(1).map(k => [k, 0])], mancati: 0 };
+    S.rifai(); controlla(S, `${ramo} ${stat}`);
+    const scritto = t => S.cornice.scritte.some(q => q.t === t), somma = `+${S.partita.cifra(R.valoreSubstat(stat, ...Array(5).fill(ULTIMO)))}${SB.fisse.includes(stat) ? '' : '%'}`;
+    assert.ok(scritto(somma) && scritto('+4') && scritto('+1'), `${stat}: ${somma} in ${tutto(S)}`);
+    assert.ok(letto(S, S.su('salita')) && letto(S, S.su('salitaCome')), 'dice perché');
+    assert.ok(S.cornice.tocchi.filter(t => t.stat).every(t => t.ferma), 'niente da scegliere');
+    const runa = pr.rune, righe = structuredClone(R.substatDi(pr, id)); S.tiraStat(); S.sub.stat = altre[0]; S.tiraStat(); S.sub.stat = null; S.rifai(); assert.deepEqual([pr.rune, R.substatDi(pr, id)], [runa, righe]);
+    premi(S, 'sblocca').azione(); assert.deepEqual([S.luogo, S.pezzoAperto.id], ['paginaPezzo', id]);
+    S.dalPezzo(); assert.deepEqual([S.luogo, S.parte, S.ramo, S.sub.id], ['bottega', 'substat', ramo, id]);
+    // Una non salita si tira ancora
+    S.sub = { id, posto: 3, stat: null }; S.rifai(); assert.ok(!letto(S, S.su('salita')) && S.cornice.tocchi.some(t => t.stat && !t.ferma));
+  }
 });
 
 // --- La Vena -------------------------------------------------------------------------

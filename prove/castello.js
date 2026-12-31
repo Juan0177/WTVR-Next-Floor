@@ -1,6 +1,7 @@
 // Prove del Castello di vetro: node --test prove/castello.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, creaRegole } = require('./carica')({ difese: false });
+const { primaDeiLivelli } = require('./gear-vecchio');
 const R = creaRegole(DATI), G = DATI.generali, C = G.corazza;
 const critici = sempre => { G.critProbabilita = sempre ? 1 : 0; };   // niente caso: o tutti critici o nessuno
 critici(false);
@@ -153,6 +154,17 @@ test('Vetro soffiato: ogni vetro rotto dà uno scudo al più ferito', () => {
   assert.ok(lei.scudo > 0);
 });
 
+test('Vetro soffiato: se il colpo che torna indietro rompe il vetro quando è già caduto l\'ultimo di noi, la run finisce e basta', () => {
+  const { s, n, pietra } = scontro('lanciere', { lastre: 1, buff: ['vetroSoffiato'], nodi: ['granitoRompe'] });
+  for (const e of s.eroi) if (e !== pietra) e.pv = 0;
+  Object.assign(pietra, { granito: 1, scudo: 0 });
+  Object.assign(n, { attacco: 1, mira: 'pietra' });
+  s.nemici.push({ ...n, id: 'damigella', tipo: 'damigella', attacco: 1e5, attesa: 90 });   // lo segue, e lo finisce prima che il colpo torni indietro
+  nemico(s, n, 0);
+  assert.equal(n.lastre, 0, 'il vetro si è rotto');
+  assert.equal(s.fase, 'sconfitta');
+});
+
 test('Cattedrale: Fuoco incrociato rompe tutto il vetro prima di colpire', () => {
   const lancia = buff => {
     const { s, n } = scontro('lanciere', { buff }), { pv } = n;
@@ -220,7 +232,7 @@ test('pezzi unici: il critico si somma a quello della forgia', () => {
 
 test('salvataggio della versione 9: la run in corso riprende e i nemici non hanno vetro', () => {
   const p = progressi(), vecchio = JSON.parse(R.scriviSalvataggio(p, {}, R.iniziaRun(p, 9, false, 'arena')));
-  vecchio.versione = 9;
+  primaDeiLivelli(DATI, vecchio).versione = 9;
   for (const x of [vecchio.progressi, vecchio.run]) { delete x.vinti.mastro; delete x.vinti.regina; delete x.completate.castello; }
   for (const id of R.uniciDi('castello')) delete vecchio.progressi.gear[id];
   for (const n of vecchio.run.nemici) { delete n.lastre; delete n.esposto; }

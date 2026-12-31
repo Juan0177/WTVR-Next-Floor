@@ -1,6 +1,7 @@
 // La cima, l'ultima zona: chi paga ogni round, il Portinaio e la Torre, i buff di qui, il salvataggio e i finali. node --test prove/cima.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, creaRegole } = require('./carica')({ animali: true });
+const { primaDeiLivelli } = require('./gear-vecchio');
 const R = creaRegole(DATI), D = R.dati, ids = Object.keys(DATI.regioni), lingue = Object.keys(TESTI), COMPAGNI = ['chierica', 'pietra', 'gladiatrice', 'fuochista', 'assassino'], Q = DATI.generali.quote, TORRE = DATI.nemici.torre.regola, vicini = (a, b, quanto = 1, dove) => assert.ok(Math.abs(a - b) <= quanto, `${dove || ''} ${a} invece di ${b}`);
 
 // Quassù si sale in quattro: John, Jane e altri due
@@ -389,7 +390,7 @@ test('un salvataggio di prima della cima si legge, con o senza una run in corso'
   assert.ok(DATI.versioneSalvataggio >= 55);
   const p = progressi(), s = R.iniziaRun(p, 5, false, 'cripta'); for (let i = 0; i < 12; i++) passo(s);
   const vecchio = JSON.parse(R.scriviSalvataggio(p, {}, s));
-  vecchio.versione = 56;
+  primaDeiLivelli(DATI, vecchio).versione = 56;
   for (const k of ['finali', 'finale', 'finaleAperto']) delete vecchio.progressi[k];
   for (const x of [vecchio.progressi.completate, vecchio.run.completate]) delete x.cima;
   for (const x of [vecchio.progressi, vecchio.run]) { for (const t of ['portinaio', 'torre']) { delete x.vinti[t]; delete x.ombre?.[t]; } if (x.scalati) delete x.scalati.cima; }
