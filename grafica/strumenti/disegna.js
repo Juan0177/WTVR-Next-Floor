@@ -3805,4 +3805,6 @@ striscia('macigni', 48, 64, [0, 1, 2, 3, 4].map(i => t => {
 }));
 
 // La cima ha i suoi disegni in un file a parte
-require('./disegna-cima.js')({ Tela, Scena, STILI, figura, salva, salvaFoglio, dado, NERO, LARGO, ALTO, FONDO, PAVIMENTO, SOPRA, SINISTRA, TUTTA, LATO_STANZA });
+const cima = require('./disegna-cima.js')({ Tela, Scena, STILI, figura, salva, salvaFoglio, dado, NERO, LARGO, ALTO, FONDO, PAVIMENTO, SOPRA, SINISTRA, TUTTA, LATO_STANZA });
+// E dopo la cima il Mezzanino, che ne riusa il Portinaio
+require('./disegna-mezzanino.js')({ Tela, Scena, STILI, figura, salva, striscia, dado, NERO, LARGO, ALTO, FONDO, PAVIMENTO, SOPRA, SINISTRA, TUTTA, LATO_STANZA, cima });
