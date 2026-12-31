@@ -73,6 +73,7 @@ function creaEditor({ DATI, R }) {
     cantiere: R.gildaAperta, permesso: R.gildaAperta, sede: p => !!p.gilda, indizio: p => !!p.gilda, carro: R.ingaggiAperti, caporale: p => R.capitoloAperto(p, 'caporale'), fineRapporto: p => p.ingaggi.includes('caporale'), passante: p => !!p.gilda && p.quest >= 2, sfidaVinta: p => p.quest >= 3, moneta: p => p.quest >= 3, arrivi: D.stampede.dopo,
     risorti: R.stampedeArrivata, sangue: R.stampedeArrivata, solo: p => !!p.rapito || !!p.liberato, ritorno: p => !!p.liberato,
     ...Object.fromEntries(['pista', 'solchi', 'vanga', 'registro', 'freccia', 'sepolti', 'ombra', 'battuto', 'riposo', 'pietra'].map(id => [id, p => R.sfidabile(p, R.BECCHINO) && !R.daRapire(p)])),
+    miniera: R.substatAperte, minatrice: R.substatAperte,
     quiete: p => !!p.rapito || !!p.liberato,
     ...Object.fromEntries(R.capitoli.flatMap(id => ['trovati', 'ingaggio'].map(k => [k + id[0].toUpperCase() + id.slice(1), p => p.ingaggi.includes(id)]))),
     ...Object.fromEntries(Object.keys(D.bottega.sezioni).map(id => ['sala' + id[0].toUpperCase() + id.slice(1), p => R.sezioneAperta(p, id)])),

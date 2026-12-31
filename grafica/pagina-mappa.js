@@ -17,13 +17,13 @@ Object.assign(Schermate.prototype, {
 
     // Quanto è grande la mappa, e che cosa le sta accanto
     const posto = verticale ? { l: F.largo - mg * 2, a: F.alto - cima - tab - M.riquadro - M.elenco[1] - mg } : { l: F.largo - M.elenco[0] - mg * 3, a: F.alto - cima - mg };
-    const scala = QuadroMappa.scala(area, posto.l, posto.a), [L, A] = QuadroMappa.misura(area), ml = Math.min(posto.l, Math.floor(L * scala)), ma = Math.min(posto.a, Math.floor(A * scala));
+    const scala = QuadroMappa.scala(area, posto.l, posto.a, luoghi), [L, A] = QuadroMappa.misura(area), ml = Math.min(posto.l, Math.floor(L * scala)), ma = Math.min(posto.a, Math.floor(A * scala));
     // Il riquadro è alto quanto serve al luogo con più da dire: così non cambia misura passando da uno all'altro
     const ra = l => Math.max(M.riquadro - mg, ...luoghi.map(v => this.righeLuogo(c, v, { luogo: v.id }, l - 20).length * 14 + M.tasto + (b.tocca ? 30 : 42)));   // il nome del tasto sta a cavallo del pulsante
     const sotto = !verticale && ml >= 200 && posto.a - ma - mg >= ra(ml);   // sotto alla mappa, se ci sta
     const mx = verticale ? Math.floor((F.largo - ml) / 2) : mg, my = cima + (verticale ? tab : sotto ? 0 : Math.floor((posto.a - ma) / 2)), lato = verticale ? { x: mg, l: F.largo - mg * 2 } : { x: mx + ml + mg, l: F.largo - mx - ml - mg * 2 };
     const righe = this.righeLuogo(c, scelto, quest, (sotto ? ml : lato.l) - 20), alto = ra(lato.l);
-    const riquadro = sotto ? { x: mx, y: my + ma + mg, l: ml, a: F.alto - mg - my - ma - mg } : { x: lato.x, y: F.alto - mg - alto, l: lato.l, a: alto };
+    const riquadro = sotto ? { x: mx, y: my + ma + mg, l: ml, a: Math.min(F.alto - mg - my - ma - mg, ra(ml) + 60) } : { x: lato.x, y: F.alto - mg - alto, l: lato.l, a: alto };
     const su = verticale ? my + ma + mg : cima + tab, elenco = { x: lato.x - mg, y: su, l: lato.l + mg * 2, a: (sotto ? F.alto : riquadro.y) - su - (sotto ? 0 : mg) };
 
     this.pagina(this.testoMappa('titolo'), () => {

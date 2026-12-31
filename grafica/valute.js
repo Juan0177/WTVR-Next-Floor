@@ -24,20 +24,20 @@ const Valute = {
   posto: (nome, p) => (Valute.LUOGHI[nome] || Valute.tutte)(p),
 };
 const NESSUNA = () => ({});
-Object.assign(Valute.BOTTEGA, { ulti: Valute.solo('oro'), albero: Valute.solo('essenza'), substat: Valute.solo('rune'), gear: Valute.solo('oro') });
+Object.assign(Valute.BOTTEGA, { ulti: Valute.solo('oro'), albero: Valute.solo('essenza'), gear: Valute.solo('oro') });
 Valute.PAGINE = {
   negozio: Valute.solo('oro'), paginaPezzo: Valute.solo('oro'), fabbro: Valute.solo('oro'), gilda: Valute.solo('oro'), assumi: Valute.solo('oro'), albero: Valute.solo('essenza'), eroi: Valute.solo('medaglie', 'pergamene'),
   strega: (p, S) => Valute.diUna(p, R.fonte(S.ramo)),
   torre: (p, S) => Valute.zona(p, S.regioneScelta),
   tomba: (p, S) => (S.tombaScelta === R.PROVA ? {} : { essenza: p.essenza, ...(R.lacrimePer(p, S.tombaScelta).length && Valute.diUna(p, S.tombaScelta)) }),
-  stampede: Valute.solo('essenza'), vena: Valute.solo('rune'), ingaggi: Valute.solo('oro'),
+  stampede: Valute.solo('essenza'), vena: Valute.solo('rune'), nani: Valute.solo('rune'), ingaggi: Valute.solo('oro'),
   bottega: (p, S) => (Valute.BOTTEGA[S.parte] || Valute.tutte)(p, S),
   // Qui non si spende e non si guadagna niente
   ...Object.fromEntries(['nuova', 'menu', 'bestiario', 'elencoQuest', 'mappa', 'controlli', 'clausole', 'squadraTorre', 'squadraGilda', 'squadraTomba', 'squadraStampede', 'squadraVena', 'corredo', 'finali', 'daUno', 'abbandona', 'azzera', 'sostituisci', 'scegliDrive'].map(luogo => [luogo, NESSUNA])),
 };
 Valute.LUOGHI = {
   negozio: Valute.solo('oro'), emporio: Valute.solo('oro'), gilda: Valute.solo('oro'), casa: Valute.solo('medaglie', 'pergamene'), casetta: NESSUNA,
-  cimitero: Valute.solo('essenza', 'lacrime'), casaStrega: Valute.solo('lacrime'),
+  cimitero: Valute.solo('essenza', 'lacrime'), casaStrega: Valute.solo('lacrime'), miniera: Valute.solo('rune'), vena: Valute.solo('rune'),
 };
 
 // Icona e numero, una valuta dopo l'altra. In "largo" ci stanno quelle che ci stanno, le altre vanno a capo

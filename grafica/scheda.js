@@ -40,15 +40,16 @@ Object.assign(Schermate.prototype, {
   // nome, icone: se non sono quelli della scheda. chiusa(parte): { detto, azione } se non si può ancora aprire: che cosa manca, scritto sotto al nome, e che cosa succede toccandola. pronta(parte): il colore del quadretto, se lì c'è qualcosa da prendere
   disegnaParti(quali, { x, y, l, a }, { nome: nomeDi = k => this.s('parti.' + k), icone = ASPETTO.scheda.parti.icone, chiusa = () => null, pronta = () => null } = {}) {
     const c = this.cornice, C = ASPETTO.colori, { massima } = ASPETTO.scheda.parti, tra = 4, largo = Math.min(massima, Math.floor((l - tra * (quali.length - 1)) / quali.length)), qui = quali.indexOf(this.parte), chiuse = quali.map(chiusa);
-    // Se il nome più lungo non sta nella sua parte, ognuna è larga quanto il suo, più lo stesso margine
-    const nomi = quali.map((k, i) => Math.max(c.larga(nomeDi(k)), chiuse[i] ? c.larga(chiuse[i].detto) : 0)), stretto = Math.max(...nomi) + 16 > largo, margine = Math.floor((l - tra * (quali.length - 1) - nomi.reduce((t, n) => t + n, 0)) / quali.length), larghe = nomi.map(n => (stretto ? n + margine : largo)), inizi = larghe.map((_, i) => x + larghe.slice(0, i).reduce((t, n) => t + n + tra, 0));
-    const conIcona = nomi.every(n => n + 18 + 16 <= largo), apri = k => { Object.assign(this, { parte: k, slotAperto: null, daConfermare: null, vista: null, zoom: 1, scorreX: 0 }); this.scorre = this.velocita = 0; this.rifai(); };
+    // Se il nome più lungo non sta nella sua parte, ognuna è larga quanto il suo, più lo stesso margine. Se non ci stanno nemmeno così, il nome lo tiene quella aperta e le altre hanno solo l'icona
+    const nomi = quali.map((k, i) => Math.max(c.larga(nomeDi(k)), chiuse[i] ? c.larga(chiuse[i].detto) : 0)), stretto = Math.max(...nomi) + 16 > largo, margine = Math.floor((l - tra * (quali.length - 1) - nomi.reduce((t, n) => t + n, 0)) / quali.length), soloSegni = stretto && margine < 8, piccola = 34,
+      larghe = nomi.map((n, i) => (soloSegni ? (i === qui ? l - (piccola + tra) * (quali.length - 1) : piccola) : stretto ? n + margine : largo)), inizi = larghe.map((_, i) => x + larghe.slice(0, i).reduce((t, n) => t + n + tra, 0));
+    const conIcona = soloSegni || nomi.every(n => n + 18 + 16 <= largo), apri = k => { Object.assign(this, { parte: k, slotAperto: null, daConfermare: null, vista: null, zoom: 1, scorreX: 0 }); this.scorre = this.velocita = 0; this.rifai(); };
     const accanto = passo => { let i = qui + passo; while (chiuse[i]) i += passo; return i; };   // i grilletti saltano quelle chiuse
     this.apriParte = i => quali[i] && i !== qui && Effetti.tocco(chiuse[i]?.azione || (() => apri(quali[i])));
     this.passaParte = passo => this.apriParte(accanto(passo));
     c.fondo.fillStyle(C.bordo); c.fondo.fillRect(x, y + a - 1, l, 1);
     quali.forEach((k, i) => {
-      const X = inizi[i], largo = larghe[i], aperta = i === qui, ferma = chiuse[i], righe = ferma ? [nomeDi(k), ferma.detto] : [nomeDi(k)], segno = !ferma && pronta(k), blocco = Math.max(...righe.map(t => c.larga(t))), da = X + Math.floor((largo - blocco - (conIcona ? 18 : 0)) / 2);
+      const X = inizi[i], largo = larghe[i], aperta = i === qui, ferma = chiuse[i], righe = soloSegni && !aperta ? [] : ferma ? [nomeDi(k), ferma.detto] : [nomeDi(k)], segno = !ferma && pronta(k), blocco = Math.max(0, ...righe.map(t => c.larga(t))), da = X + Math.floor((largo - blocco - (conIcona ? (righe.length ? 18 : 13) : 0)) / 2);
       c.fondo.fillStyle(aperta ? C.scelta : ferma ? C.fondo : C.spento); c.fondo.fillRect(X, y, largo, a - 1);
       if (aperta) { c.fondo.fillStyle(C.bordoVivo); c.fondo.fillRect(X, y + a - 3, largo, 3); }
       if (conIcona) c.icona(da, y + Math.floor((a - 13) / 2) - 1, icone[k]).setAlpha(aperta ? 1 : ferma ? 0.3 : 0.6);

@@ -96,8 +96,18 @@ const Quest = {
         return [{ id: 'conosci', fatto: p.scene.includes('ottavia') }, ...passo('prima', 'ulti', { fatto: q.ultiComprate.length > 0 }),
           ...passo('ulti', 'ulti', { conta: [vendute.filter(u => u.blocco === 'presa').length, vendute.length] }),
           ...passo('nodo', 'albero', { fatto: Object.keys(D.bottega.rami).some(ramo => R.ramo(ramo).some(id => q.nodi.includes(id))) }),
-          ...passo('substat', 'substat', { fatto: Quest.haTirato(q) }), ...passo('gear', 'gear', { fatto: gear.some(id => q.gear[id] > 0) })];
+          ...passo('gear', 'gear', { fatto: gear.some(id => q.gear[id] > 0) })];
       },
+    },
+    // Dove si vincono le rune. Una discesa vinta non si segna da nessuna parte: lo dicono le rune, avute o già usate
+    vena: {
+      gruppo: 'secondarie', c: p => R.substatAperte(p.progressi), meta: () => ({ apri: 'vena', luogo: 'vena' }),
+      passi(p) {
+        const { progressi: q } = p, usate = Quest.haTirato(q);
+        return [{ id: 'conosci', fatto: p.scene.includes('minatrice'), meta: { chi: 'minatrice', luogo: 'minatrice' } }, { id: 'vinci', fatto: usate || q.rune > 0, valori: { scontri: D.vena.piani.length } },
+          { id: 'usa', fatto: usate, meta: { chi: 'minatrice', luogo: 'minatrice' } }];
+      },
+      premio: () => ({ rune: D.vena.rune }),
     },
     fabbro: {
       gruppo: 'secondarie', c: p => R.forgiaAperta(p.progressi), meta: () => ({ chi: 'fabbro', luogo: 'fabbro' }),

@@ -1998,7 +1998,7 @@ const DATI = {
               crescono: ['molt', 'perPunto', 'risposta', 'somma', 'scudoParte', 'suMarchiati', 'curaParte', 'rialza', 'stordisce', 'perBrace', 'parte', 'curaMancante', 'risana', 'frolla', 'ispira', 'sfianca', 'scuda', 'raccoglie', 'perMacchia', 'regalaEnergia'] },
   },
   substat: {
-    probabilita: 0.1, garanzia: 8, garantito: 1, gradi: [0.3, 0.45, 0.25],
+    dopo: 'fucina', probabilita: 0.1, garanzia: 8, garantito: 1, gradi: [0.3, 0.45, 0.25],
     voci: { vitaFissa: [5, 10, 15], vita: [1, 3, 5], attaccoFisso: [1, 2, 3], attacco: [1, 2, 3], difesaFissa: [1, 2, 3], difesa: [1, 2, 3], critico: [1, 2, 3], critDanno: [2, 4, 7],
             ricarica: [2, 5, 8], velocita: [1, 2, 3], danniSkill: [2, 3, 5], danniUlti: [2, 4, 6], resistenza: [3, 6, 10], rottura: [2, 4, 6], cure: [2, 4, 6], cureRicevute: [2, 4, 6] },
     fisse: ['vitaFissa', 'attaccoFisso', 'difesaFissa'],
@@ -2244,7 +2244,7 @@ const DATI = {
     ultimoGrido:  { per: 'prefica', ritardo: 40, turni: 2 },
   },
   bottega: {
-    sezioni: { ulti: 'cripta', albero: 'fucina', substat: 'fucina', gear: 'castello' },
+    sezioni: { ulti: 'cripta', albero: 'fucina', gear: 'castello' },
     prezzi: { cripta: 100, fucina: 150, arena: 200, castello: 250, osservatorio: 300, teatro: 450, senza: 2000, tribunale: 2000, giardino: 2500 },
     rami: { ultiCoppia: 'coppia', ultiStoria: 'storia', ultiGilda: 'gilda' },
   },
@@ -9918,7 +9918,7 @@ function creaRegole(DATI) {
              votiva: p.votiva && eroe === D.forgia.votiva.per ? D.forgia.votiva.ricarica : 0,
              inRosso: p.inRosso && eroe === D.forgia.inRosso.per ? D.forgia.inRosso.difesa : 0 };
   }
-  const SB = D.substat, substatAperte = p => sezioneAperta(p, 'substat');
+  const SB = D.substat, substatAperte = p => p.completate[SB.dopo] > 0;
   const vociSubstat = () => Object.keys(SB.voci), substatFissa = stat => SB.fisse.includes(stat);
   function perScala(id, righe) {
     const scala = D.personaggi[D.gear[id].per]?.scala;

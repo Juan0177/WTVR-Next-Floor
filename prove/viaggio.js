@@ -84,6 +84,30 @@ nellaPagina('si va e si torna camminando: torre, due squadre, cimitero', async (
   // Chi cade si risveglia a casa, senza strada da fare
   assert.deepEqual(await p.evaluate(() => { P.stato = R.iniziaRun(P.progressi, 1, false, 'cripta'); P.stato.fase = 'sconfitta'; P.esci(); return [V.attivo, P.borgo.nome]; }), [false, 'casa']);
 });
+// Le strisce che scorrono e il colore di fondo dicono in che posto si cammina
+nellaPagina('per la Vena si cammina sottoterra, e dalla Vena si torna nella miniera', async ({ p }) => {
+  await p.waitForFunction(() => Disegni.pronti);
+  await prepara(p);
+  await p.evaluate(() => {
+    window.scenario = null;
+    const disponi = V.disponi;
+    V.disponi = function () { disponi.call(this); window.scenario = { fogli: [...new Set(this.scenario.pezzi.list.map(o => o.texture?.key))], fondo: this.cameras.main.backgroundColor.color, dove: this.meta.dove }; };
+  });
+  const quanti = await p.evaluate(() => R.squadra(P.progressi).length), dove = () => p.evaluate(() => {
+    const { fogli } = ASPETTO.titolo, V1 = ASPETTO.viaggio, ci = l => l.every(x => scenario.fogli.includes(fogli[x.nome]));
+    return { dove: scenario.dove, grotta: ci(V1.mete.vena.strisce), monti: ci(V1.strisce), luna: scenario.fogli.includes(fogli.luna), filone: scenario.fogli.includes(fogli['filone-accesa']), fondo: scenario.fondo === V1.mete.vena.fondo };
+  }), sotto = { dove: 'vena', grotta: true, monti: false, luna: false, filone: true, fondo: true };
+  cammina(await segui(p, 'P.entraVena()'), quanti);
+  assert.deepEqual(await dove(), sotto);
+  // Il primo scontro con le lanterne, l'ultimo più in fondo
+  assert.deepEqual(await p.evaluate(() => D.vena.piani.map(piano => { P.stato.piano = piano; P.arreda(); return P.stanza.sfondo; })), ['vena', 'venaFondo']);
+  cammina(await segui(p, 'P.stato.piano = D.vena.piani[0]; P.esci()'), quanti);
+  assert.deepEqual(await dove(), sotto);
+  assert.equal(await p.evaluate(() => P.borgo.nome), 'vena');
+  // Altrove si torna all'aperto
+  await segui(p, 'P.entra(false, "cripta")');
+  assert.deepEqual(await dove(), { dove: 'torre', grotta: false, monti: true, luna: true, filone: false, fondo: false });
+});
 nellaPagina('un tocco fa correre la squadra, ma non quello con cui si parte', async ({ p }) => {
   await p.waitForFunction(() => Disegni.pronti);
   await prepara(p);
