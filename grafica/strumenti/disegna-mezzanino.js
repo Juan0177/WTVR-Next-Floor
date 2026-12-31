@@ -273,7 +273,7 @@ module.exports = kit => {
     s.pezzo(NERO, q => { q.poligono([[a - m, y + 4], [a - m + 4, y], [a + m - 4, y], [a + m, y + 4], ...orlo(Z - 2, 3)], P); q.rett(a - m, y + 4, 3, 14, O); q.rett(a - m + 4, y, 18, 2, R); });
     s.ellisse(a + 3, y + 10, 6, 6, R); s.ellisse(a + 3, y + 10, 5, 5, NERO); if (chiuso) s.rett(a, y + 10, 7, 1, '#ffb0c0'); else { s.rett(a + 3, y + 7, 4, 6, '#ff7a94'); s.rett(a + 5, y + 8, 2, 3, '#ffffff'); }        // il buco dello spago è l'occhio
     t.incolla(morde ? s.ruotata(-morde * 2.6, a - m, Z - 1, 0, -morde / 5) : s);
-    { const u = a - 6 + piega / 2, v = Z + 7; for (const [i, j, l, h] of [[0, 0, 2, 6], [0, 5, 6, 2], [4, 0, 2, 11], [7, 0, 6, 2], [11, 1, 2, 5], [9, 5, 2, 6]]) t.rett(u + 13 - i - l, v + j, l, h, R); }      // il numero: 47. Allo specchio, come ogni cifra addosso ai nemici: nella stanza guardano a sinistra
+    { const u = a - 6 + piega / 2, v = Z + 7; for (const k of [0, 7]) for (const [i, j, l, h] of [[0, 0, 2, 11], [4, 0, 2, 11], [0, 0, 6, 2], [0, 5, 6, 2], [0, 9, 6, 2]]) t.rett(u + k + i, v + j, l, h, R); }      // il numero: 88, che si legge anche allo specchio. Nella stanza i nemici sono girati, nel bestiario no
     const r = g ? t.ruotata(g, a, b - 20) : t; return terra ? posato(r, 69) : r;
   };
   foglio('tagliando', 64, 80, [
