@@ -362,7 +362,7 @@ class Schermate extends Phaser.Scene {
     this.vista = null;
     this.slotAperto = null;                   // nella scheda di un personaggio: di quale pezzo si vede cos'altro può mettersi
     this.pezzo = this.daConfermare = null;    // nel negozio: quale pezzo si legge, e quale aspetta il secondo tocco per essere comprato
-    this.uscito = null; this.daDecidere = true;   // nelle substat: l'ultimo tiro andato bene, da far vedere, e se si apre su quello in sospeso
+    this.uscito = this.togliendo = null;      // dai nani: che cosa è appena successo, e da quale pezzo si sta chiedendo di togliere le substat
     if (luogo !== 'abbandona') this.dopoAbbandono = null;   // dove si torna, se non al villaggio
     this.buffLetto = null;                    // alla fine della run: di quale buff si legge che cosa fa
     this.parte = this.ultiVista = null;       // sempre lì: quale parte è aperta, e di quale ulti si legge

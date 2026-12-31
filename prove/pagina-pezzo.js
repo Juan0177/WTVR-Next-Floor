@@ -1,4 +1,4 @@
-// La pagina di un pezzo di gear, dove lo si alza e lo si azzera: tutto dentro al suo riquadro, livelli, upgrade, ascese, Max, conferma, tastiera e controller: node --test prove/pagina-pezzo.js
+// La pagina di un pezzo di gear, dove lo si alza: tutto dentro al suo riquadro, livelli, slot che si aprono, upgrade, ascese, Max, tastiera e controller: node --test prove/pagina-pezzo.js
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const { ASPETTO, DATI, TESTI, R, Valute, schermata, dentro } = require('./schermata'), D = R.dati, CG = D.crescitaGear, TUTTI = Object.keys(D.personaggi), REGIONI = Object.keys(DATI.regioni), LINGUE = Object.keys(TESTI);
 const FORMATI = [[640, 360], [851, 424], [1276, 636], [1440, 760], [360, 640], [412, 747], [412, 915], [541, 981]], CIMA = D.gear.spada.livelli.length, REFINE = CG.refine.prezzi.length;
@@ -35,7 +35,7 @@ function controlla(S, caso) {
     }
     for (const b of foglio.pulsanti) for (const o of foglio.pulsanti) assert.ok(o === b || !siCoprono(b, o), `${caso}: due pulsanti si coprono`);
   }
-  const testi = [...Object.values(TESTI[S.partita.lingua].grafica.pezzo), ...Object.values(TESTI[S.partita.lingua].grafica.substat), S.v('annulla'), S.pz('azzeraSi', { oro: S.partita.cifra(R.rimborsoGear(S.partita.progressi, S.pezzoAperto.id)) }), ''];
+  const testi = [...Object.values(TESTI[S.partita.lingua].grafica.pezzo), ...Object.values(TESTI[S.partita.lingua].grafica.substat), ''];
   for (const b of [...f.pulsanti, ...c.pulsanti]) assert.ok(testi.includes(b.t), `${caso}: il pulsante "${b.t}" è tagliato`);
   for (const b of c.pulsanti.filter(b => b.y > y)) assert.ok(b.l >= 60 && b.a >= 34, `${caso}: pulsante piccolo`);
   // Nessun tasto finisce sopra a un'altra scritta: sporge di 7 punti sopra al suo pulsante, in mezzo
@@ -54,66 +54,59 @@ for (const formato of FORMATI) for (const lingua of LINGUE) test(`${formato.join
     const main = R.effettiGear(id, livello, refine)[R.principale(id)];
     const k = R.principale(id), resa = k.startsWith('resa'), scritta = [resa ? S.su('rese.' + k) : k === 'attacco' ? 'ATK' : 'HP', resa ? S.scriveResa(main) : S.partita.cifra(main)], grandi = S.corpo.scritte.filter(q => q.scala === 2).map(q => q.t);
     if (main && (grandi.length || !resa)) assert.deepEqual(grandi, scritta, caso); else if (main) assert.ok(scritta.every(t => S.corpo.scritte.some(q => q.t === t)), `${caso}: dove il doppio non ci sta si legge in piccolo`);
-    S.quietaTiro = 0; if (livello > 1) { S.azzeraPezzo(); controlla(S, `${caso} da azzerare`); S.azzerando = null; S.rifai(); }
-    if (S.siAlza(id)) { S.quietaTiro = 0; S.alzaPezzo(true); controlla(S, `${caso} alzato`); S.quietaTiro = 0; S.azzeraPezzo(); S.quietaTiro = 0; S.azzeraPezzo(); controlla(S, `${caso} azzerato`); }
+    // Gli slot, da leggere: chiusi con il loro livello, gli altri vuoti
+    D.substat.slot.forEach(n => assert.equal(letto(S, S.su('siApre', { livello: n })), n > livello, `${caso}: slot del ${n}`)); assert.equal(S.corpo.scritte.filter(q => q.t === S.su('vuotoSolo')).length, D.substat.slot.filter(n => n <= livello).length, caso);
+    assert.ok(!tasto(S, 'indossa') && !S.lasciaSubstat, `${caso}: il livello non si azzera`);
+    if (S.siAlza(id)) { S.quietaTiro = 0; S.alzaPezzo(true); controlla(S, `${caso} alzato`); }
   }
 });
 for (const formato of [[640, 360], [360, 640]]) for (const lingua of LINGUE) test(`${formato.join('x')} ${lingua}: ogni stat, anche con cinque upgrade sulla stessa riga, si legge intera`, () => {
   const pr = progressi(), S = apri(pr, 'spada', formato, lingua), voci = R.vociSubstat(), alto = D.substat.gradi.length - 1;
   pr.gear.spada = 25;
   for (let k = 0; k < voci.length; k++) {
-    const righe = Array.from({ length: 5 }, (_, i) => [voci[(k + i) % voci.length], alto, ...(i ? [] : Array(5).fill(alto))]); pr.substat.spada = { righe, mancati: 0 };
-    S.salito = { righe: righe.map(([stat], posto) => ({ posto, stat, gradi: [alto] })) }; S.rifai(); controlla(S, voci[k]);
+    const righe = Array.from({ length: 5 }, (_, i) => [voci[(k + i) % voci.length], alto, ...(i ? [] : Array(5).fill(alto))]); pr.substat.spada = { righe, rune: 0 };
+    S.salito = { righe: righe.map(([stat], posto) => ({ posto, stat, gradi: [alto] })), aperti: [0, 1, 2, 3, 4] }; S.rifai(); controlla(S, voci[k]);
     for (const [stat, ...gradi] of righe) assert.ok(S.corpo.scritte.some(q => q.t === S.valoreStat(stat, ...gradi)), `${stat} ${S.valoreStat(stat, ...gradi)}`);
     assert.ok(S.corpo.scritte.some(q => q.t === '+5'), 'il numerino');
   }
 });
 
-test('si alza un livello alla volta: prezzo, prima e dopo, e a ogni 5 si legge quale substat è salita e di quanto', () => {
-  const pr = progressi(), S = apri(pr, 'spada');
+// piene: con le substat dei salvataggi di prima, che ci sono anche dove lo slot sarebbe ancora chiuso
+for (const piene of [false, true]) test(`si alza un livello alla volta: prezzo, prima e dopo, e a ogni 5 si legge che si è aperto uno slot e quale ha preso l'upgrade${piene ? ', anche con le substat di prima' : ''}`, () => {
+  const pr = progressi(); if (piene) pr.substat.spada = { righe: R.vociSubstat().slice(2, 7).map(k => [k, 1]), rune: 0 };
+  const S = apri(pr, 'spada'), solo = piene ? 'Solo' : '';
   for (let n = 1; n < CIMA; n++) {
     const prossimo = R.prossimoLivello(pr, 'spada'), oro = pr.oro, prima = structuredClone(R.substatDi(pr, 'spada')), scritto = t => assert.ok(letto(S, t), `${n}: manca "${t}" in ${tutto(S)}`);
     if (S.salito) { S.salito = null; S.rifai(); }
     scritto(`${S.livelloPezzo(n)} → ${S.livelloPezzo(n + 1)}`); scritto(S.pz(prossimo.ascesa ? 'ascendi' : 'alza')); scritto(S.partita.cifra(prossimo.prezzo));
     if (prossimo.sconto) scritto(S.pz('scontato', { percento: Math.round(prossimo.sconto * 100) }));
     scritto(`${S.partita.cifra(R.effettiGear('spada', n).attacco)} → ${S.partita.cifra(R.effettiGear('spada', n + 1).attacco)}`);
-    if (n >= CG.livelli) scritto(S.pz('soloMain', { stat: 'ATK', livello: CG.livelli })); else if ((n + 1) % CG.upgrade) scritto(S.pz('sale', { livello: Math.ceil((n + 1) / CG.upgrade) * CG.upgrade })); else scritto(S.pz('adesso'));
+    if (n >= CG.livelli) scritto(S.pz('soloMain', { stat: 'ATK', livello: CG.livelli })); else if ((n + 1) % CG.upgrade) scritto(S.pz('sale' + solo, { livello: Math.ceil((n + 1) / CG.upgrade) * CG.upgrade })); else scritto(S.pz('adesso' + solo));
     S.quietaTiro = 0; tasto(S, 'sblocca').azione();
     assert.deepEqual([pr.gear.spada, pr.oro], [n + 1, oro - prossimo.prezzo]);
     const dopo = R.substatDi(pr, 'spada'), posto = dopo.findIndex((r, i) => r.length > prima[i].length);
     assert.equal(posto >= 0, n + 1 <= CG.livelli && (n + 1) % CG.upgrade === 0);
     if (posto < 0) continue;
-    scritto(S.pz('salita', { elenco: `${S.senzaSegno(S.nomeStat(dopo[posto][0]))} ${S.valoreStat(dopo[posto][0], dopo[posto].at(-1))}` }));
+    scritto(S.pz('salita', { elenco: piene ? S.pz('inSlot', { numero: posto + 1, stat: `${S.senzaSegno(S.nomeStat(dopo[posto][0]))} ${S.valoreStat(dopo[posto][0], dopo[posto].at(-1))}` }) : S.pz('inVuoto', { numero: posto + 1 }) }));
+    assert.equal(letto(S, S.pz('aperto')), !piene); assert.deepEqual(S.salito.aperti, piene ? [] : [(n + 1) / CG.upgrade - 1]);
     tasto(S, 'sblocca').azione(); assert.equal(pr.gear.spada, n + 1, 'un doppio tocco non copre subito l\'upgrade appena letto');
   }
   assert.ok(letto(S, S.pz('cima')) && letto(S, S.pz('arrivato')) && tasto(S, 'sblocca').ferma && !tasto(S, 'massimo'));
   assert.equal(presi(pr, 'spada').reduce((t, n) => t + n, 0), CG.livelli / CG.upgrade);
 });
-test('Max arriva fin dove si paga, attraversa le ascese e dice tutte le substat salite', () => {
+test('Max arriva fin dove si paga, attraversa le ascese e dice quanti slot si sono aperti e tutti gli upgrade', () => {
   for (const oro of [1e6, 700, 300]) {
-    const pr = progressi(REGIONI.length, oro), S = apri(pr, 'spada'), fino = R.finoGear(pr, 'spada');
+    const pr = progressi(REGIONI.length, oro); pr.substat.spada = { righe: [['critico', 1], ...Array.from({ length: 4 }, () => [null, 0])], rune: 5 }; const S = apri(pr, 'spada'), fino = R.finoGear(pr, 'spada');
     assert.ok(letto(S, S.l('max', { livello: S.numeroLivello(fino.livello) })) && letto(S, S.partita.cifra(fino.costo.oro)));
     tasto(S, 'massimo').azione();
     assert.deepEqual([pr.gear.spada, pr.oro, S.partita.salvati], [fino.livello, oro - fino.costo.oro, 1]);
-    R.substatDi(pr, 'spada').forEach(([stat, , ...gradi]) => { if (gradi.length) assert.ok(letto(S, `${S.senzaSegno(S.nomeStat(stat))} ${S.valoreStat(stat, ...gradi)}`), stat); });
+    R.substatDi(pr, 'spada').forEach(([stat, , ...gradi], i) => { if (gradi.length) assert.ok(letto(S, stat ? S.pz('inSlot', { numero: i + 1, stat: `${S.senzaSegno(S.nomeStat(stat))} ${S.valoreStat(stat, ...gradi)}` }) : S.pz('inVuoto', { numero: i + 1 })), `slot ${i + 1}: ${tutto(S)}`); });
+    const aperti = D.substat.slot.filter((n, i) => i && n <= fino.livello).length; assert.equal(S.salito.aperti.length, aperti); if (aperti > 1) assert.ok(letto(S, S.pz('aperti', { numero: aperti })));
   }
   const pr = progressi(REGIONI.length, 0), S = apri(pr, 'spada'), { prezzo } = R.prossimoLivello(pr, 'spada'); assert.ok(!tasto(S, 'massimo') && tasto(S, 'sblocca').ferma && letto(S, S.pz('oro', { manca: S.partita.cifra(prezzo) })));
   S.alzaPezzo(); S.alzaPezzo(true); assert.deepEqual([pr.gear.spada, pr.oro], [1, 0]);
 });
-test('azzerare chiede un secondo tocco, dice quanto torna e che cosa si perde, e un doppio tocco non basta', () => {
-  const pr = progressi(), S = apri(pr, 'spada'), base = structuredClone(R.substatDi(pr, 'spada'));
-  assert.ok(tasto(S, 'indossa').ferma, 'al primo livello non c\'è niente da azzerare'); S.azzeraPezzo(); assert.ok(!S.azzerando);
-  pr.refine.spada = 2; S.alzaPezzo(true); S.quietaTiro = 0;
-  const oro = pr.oro, torna = R.rimborsoGear(pr, 'spada'), livello = pr.gear.spada, cifra = S.partita.cifra(torna);
-  tasto(S, 'indossa').azione(); assert.equal(pr.gear.spada, livello);
-  assert.ok(letto(S, S.pz('azzeraTesto', { oro: cifra, percento: 50, numero: 5 })) && letto(S, S.pz('azzeraSi', { oro: cifra })), tutto(S));
-  tasto(S, 'indossa').azione(); assert.equal(pr.gear.spada, livello, 'subito dopo non vale');
-  tasto(S, 'sblocca').azione(); assert.ok(!S.azzerando && !letto(S, S.pz('azzeraSi', { oro: cifra })), 'annulla'); assert.equal(pr.gear.spada, livello);
-  premi(S, 'indossa'); premi(S, 'indossa');
-  assert.deepEqual([pr.gear.spada, pr.oro, R.refineDi(pr, 'spada'), R.substatDi(pr, 'spada')], [1, oro + torna, 2, base]);
-  assert.ok(letto(S, S.pz('azzerato', { oro: cifra })));
-});
-test('fermo: dice quale zona finire. In attesa di un tiro: porta lì. Da comprare: porta al negozio', () => {
+test('fermo: dice quale zona finire. Da comprare: porta al negozio', () => {
   for (let quante = 0; quante < REGIONI.length; quante++) {
     const pr = progressi(quante); for (const id of ['spada', 'corazza']) {
       if (!D.gear[id].iniziale) continue;
@@ -122,14 +115,11 @@ test('fermo: dice quale zona finire. In attesa di un tiro: porta lì. Da comprar
       assert.ok(zona && letto(S, S.pz('ferma', { regione: S.partita.nomeRegione(zona) })), `${quante} ${zona}`); assert.ok(tasto(S, 'sblocca').ferma);
     }
   }
-  const pr = progressi(), stat = R.vociSubstat().find(k => !R.bloccoTiro(pr, 'spada', 0, k)); pr.tiro = { id: 'spada', posto: 0, stat, grado: 0 };
-  const S = apri(pr, 'spada'); assert.ok(letto(S, S.pz('sospeso')) && !tasto(S, 'indossa')); S.alzaPezzo(); assert.equal(pr.gear.spada, 1);
-  tasto(S, 'sblocca').azione(); assert.deepEqual([S.luogo, S.sub.id], ['nani', 'spada']);
   for (const [id, luogo] of [['spada', 'negozio'], ['pugniValanga', 'bottega']]) { const q = progressi(); q.gear[id] = 0; const T = apri(q, id); tasto(T, 'sblocca').azione(); assert.deepEqual([T.luogo, T.pezzo, T.ramo], [luogo, id, D.gear[id].per]); }
 });
 test('si apre prima che ci sia la sala d\'armi, senza parlare di substat da cambiare', () => {
   const pr = progressi(0), S = apri(pr, 'spada');
-  assert.ok(!R.substatAperte(pr) && !letto(S, S.pz('cambia')) && !letto(S, S.pz('prima')) && letto(S, S.pz('negozio')));
+  assert.ok(!R.substatAperte(pr) && !letto(S, S.pz('cambia')) && letto(S, S.pz('negozio')));
   premi(S, 'sblocca'); assert.equal(pr.gear.spada, 2);
   assert.deepEqual(Object.keys(Valute.pagina(S, pr)), ['oro']);
 });
@@ -143,16 +133,16 @@ test('da dove si viene si torna, anche dopo aver guardato altri pezzi; dalla sch
     S.apriPezzo('corazza'); S.cambiaTab(-1); S.indietro(); assert.equal(S.luogo, luogo); assert.equal(luogo === 'negozio' ? S.pezzo : S.sub.id, 'spada');
   }
 });
-test('tastiera e controller: Spazio alza, X il Max, R azzera; con la domanda aperta Spazio la chiude', () => {
+test('tastiera e controller: Spazio alza, X il Max, e R non tocca più niente', () => {
   const sorgente = fs.readFileSync(path.join(__dirname, '../grafica/controller.js'), 'utf8'), io = new Function('ASPETTO', 'Phaser', 'Effetti', 'Suono', 'TESTI', 'R', 'localStorage', 'addEventListener', 'matchMedia', 'DATI', 'D', sorgente + '; return Controller;')(ASPETTO, { Scene: class {} }, { tocco: f => f(), fai() {} }, { sveglia() {} }, TESTI, R, { getItem: () => null, setItem() {}, removeItem() {} }, () => {}, () => ({ matches: false }), DATI, D);
   for (const come of ['tasti', 'pad']) {
-    const pr = progressi(REGIONI.length, 500), S = apri(pr, 'spada'), T = { alza: ' ', azzera: 'r', max: 'x' }, P = { azzera: 'ulti', max: 'legenda' };
+    const pr = progressi(REGIONI.length, 500), S = apri(pr, 'spada'), T = { alza: ' ', erre: 'r', max: 'x' }, P = { erre: 'ulti', max: 'legenda' };
     Object.assign(S.partita.stanza, { introduzione: {}, parata: {} }); S.partita.schermate = S; Object.assign(io, { partita: S.partita, fuoco: null, attivo: false, quieta: 0 });
     const fai = cosa => { S.quietaTiro = 0; S.tasto = null; if (come === 'tasti') return io.daTastiera({ key: T[cosa], target: {} }); io.attivo = true; if (P[cosa]) return io.premi(P[cosa]); io.vaiSu(io.voci().find(v => v.t.tasto === 'sblocca')); io.premi('conferma'); };
     fai('alza'); assert.equal(pr.gear.spada, 2, come);
-    fai('azzera'); assert.ok(S.azzerando); fai('alza'); assert.ok(!S.azzerando); assert.equal(pr.gear.spada, 2);
+    fai('erre'); fai('erre'); assert.equal(pr.gear.spada, 2);
     const { livello } = R.finoGear(pr, 'spada'); fai('max'); assert.equal(pr.gear.spada, livello);
-    fai('azzera'); fai('azzera'); assert.equal(pr.gear.spada, 1);
+    fai('erre'); fai('erre'); assert.equal(pr.gear.spada, livello);
   }
 });
 test('le due lingue hanno le stesse voci, senza lineette lunghe', () => {

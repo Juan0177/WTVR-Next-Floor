@@ -122,21 +122,21 @@ test('riporta: tornando indietro niente cresce, e le valute sono al massimo quel
     if (massimo || !indietro(stato, zona)) return;
     const nuovo = E.riporta(stato, zona), { progressi: v } = stato, { progressi: p } = nuovo;
     for (const { gruppo, id, prima, dopo } of E.differenze(stato, nuovo)) if (gruppo === 'personaggi') assert.ok(prima && (!dopo || Object.keys(dopo).every(k => dopo[k] <= prima[k])), `${dove}: ${id}`); else assert.ok(dopo <= prima, `${dove}: ${id}`);
-    for (const k of ['gear', 'refine', 'spesa', 'livelliSkill', 'lacrime', 'vinti', 'completate', 'ombre']) for (const [id, n] of Object.entries(p[k])) assert.ok(n <= (v[k][id] ?? (k === 'livelliSkill' ? 1 : 0)), `${dove}: ${k} ${id}`);
+    for (const k of ['gear', 'refine', 'livelliSkill', 'lacrime', 'vinti', 'completate', 'ombre']) for (const [id, n] of Object.entries(p[k])) assert.ok(n <= (v[k][id] ?? (k === 'livelliSkill' ? 1 : 0)), `${dove}: ${k} ${id}`);
     for (const k of ['nodi', 'tratti', 'ultiComprate', 'sovratempra', 'reclute', 'clausole']) assert.ok(p[k].every(id => v[k].includes(id)), `${dove}: ${k}`);
     for (const k of ['scene', 'lezioni', 'riserve']) assert.ok((nuovo.altro[k] || []).every(id => stato.altro[k].includes(id)), `${dove}: ${k}`);
   });
 });
 
 test('riporta: passare da una zona in mezzo è come andarci subito', () => {
-  const uguale = ({ progressi, altro }) => ({ ...senza(progressi, ['spesa', ...E.ruoli]), altro });   // l'oro speso ha la sua prova; chi resta fuori quando i posti calano lo si può scegliere in più modi
+  const uguale = ({ progressi, altro }) => ({ ...senza(progressi, E.ruoli), altro });   // chi resta fuori quando i posti calano lo si può scegliere in più modi
   for (const [stato, zona, via] of [[FINITO, 'osservatorio', 'tribunale'], [FINITO, 'teatro', 'giardino'], [FINITO, 'fucina', 'cima'], [OTTO, 'arena', 'teatro'], [META, 'cripta', 'castello']])
     assert.deepEqual(uguale(E.riporta(E.riporta(stato, via), zona)), uguale(E.riporta(stato, zona)), `${zona} passando da ${via}`);
 });
 
 test('riporta: dove si è già, se la zona non è cominciata resta tutto, anche i soldi', () => {
   for (const [nome, stato] of Object.entries({ finito: FINITO, teatro: gioca(5), giardino: gioca(7), casa: gioca(10) })) {
-    const ordina = x => (Array.isArray(x) ? [...x].sort() : x), solo = p => Object.fromEntries(Object.entries(senza(p, ['spesa', 'ripartenza', 'lacrime'])).map(([k, x]) => [k, ordina(x)])), { progressi: p } = E.riporta(stato, E.puntoDi(stato));
+    const ordina = x => (Array.isArray(x) ? [...x].sort() : x), solo = p => Object.fromEntries(Object.entries(senza(p, ['ripartenza', 'lacrime'])).map(([k, x]) => [k, ordina(x)])), { progressi: p } = E.riporta(stato, E.puntoDi(stato));
     assert.deepEqual(solo(p), solo(stato.progressi), nome);
   }
   assert.deepEqual(E.riporta(FINITO, null).altro.scene, SCENE, 'ogni scena ha il suo momento');
@@ -157,10 +157,18 @@ test('riporta: le substat restano quelle trovate, anche dove la loro sezione è 
   assert.deepEqual(Object.keys(v.substat).filter(id => testo(p.substat[id]) !== testo(v.substat[id])), []);
 });
 
-test('riporta: l\'oro speso nel gear, che azzerandolo torna in parte, è quello speso', () => {
-  const stato = gioca(5, { quanto: 0.8 }), diversi = (a, b) => Object.keys(b.progressi.spesa).filter(id => a.progressi.spesa[id] !== b.progressi.spesa[id]);
-  assert.deepEqual(diversi(E.riporta(stato, 'teatro'), stato), []);
-  assert.deepEqual(diversi(E.riporta(E.riporta(stato, 'osservatorio'), 'castello'), E.riporta(stato, 'castello')), []);
+test('riporta: le substat degli slot che si richiudono se ne vanno, e prima dei nani anche le altre e le rune spese', () => {
+  const { slot, scegli } = DATI.substat, { progressi: v, altro } = copia(FINITO), voci = R.vociSubstat(), righe = slot.map((_, i) => [voci[i], 1, 2]);
+  v.gear.spada = 25; v.substat.spada = { righe, rune: 100 }; v.runeUsate = 100;
+  const stato = letto(v, altro), sue = zona => E.riporta(stato, zona).progressi;
+  for (const zona of ['tribunale', 'osservatorio', 'arena']) {
+    const p = sue(zona), aperti = slot.filter(n => n <= p.gear.spada).length;
+    assert.ok(aperti > 0 && aperti < 6, zona);
+    assert.deepEqual(p.substat.spada, { righe: slot.map((_, i) => (i < aperti ? righe[i] : [null, 0])), rune: aperti === 5 ? 100 : aperti * scegli }, zona);
+    assert.equal(p.runeUsate, 100);
+  }
+  const p = sue('fucina');
+  assert.deepEqual([R.substatPiene(R.substatDi(p, 'spada')), p.substat.spada.rune, p.runeUsate, p.rune], [[], 0, 0, 0]);
 });
 
 test('riporta: al livello massimo non resta esperienza', () => {

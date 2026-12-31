@@ -19,8 +19,8 @@ const Quest = {
   daAssumere: p => (p.progressi.gilda ? R.inVendita(p.progressi) : R.primiGilda).filter(id => id !== DATI.gilda.quest.chi),
   attesi: p => R.inAttesa(p.progressi).length > 0,
   assunto: ({ progressi: q }, id) => !!(R.comprabile(id) ? q.reclute : q.gilda)?.includes(id),
-  // Le substat di un pezzo cambiano anche da sole, salendo di livello: qui conta solo se si è tirato, cioè se una riga non è più quella di partenza, o se un tiro è andato male
-  haTirato: q => !!q.tiro || Object.entries(q.substat || {}).some(([id, { righe, mancati }]) => { const nuove = R.substatDi({ ...q, substat: {} }, id); return mancati > 0 || righe.some(([stat, grado], i) => nuove[i] && (stat !== nuove[i][0] || grado !== nuove[i][1])); }),
+  // Ha già messo o ritirato una substat, anche se poi l'ha tolta
+  haTirato: q => q.runeUsate > 0,
   gilda: p => (p.progressi.gilda ? { chi: 'capogilda', luogo: 'gilda' } : { apri: 'gilda', luogo: 'cantiere' }),
 
   // Ogni zona della torre è una quest della storia

@@ -153,7 +153,7 @@ class Partita {
   }
   // Quale scontro della Vena è, da 1, e quanti sono
   numeroVena(s = this.stato) { return { scontro: D.vena.piani.indexOf(s.piano) + 1, scontri: D.vena.piani.length }; }
-  tVena(k, s) { return this.t('grafica.vena.' + k, { rune: D.vena.rune, scontri: D.vena.piani.length, ...(s && this.numeroVena(s)) }); }
+  tVena(k, s) { return this.t('grafica.vena.' + k, { rune: D.vena.rune, scontri: D.vena.piani.length, scegli: D.substat.scegli, ritira: D.substat.ritira, ...(s && this.numeroVena(s)) }); }
   // Al cimitero: l'ombra di un boss già battuto. volte: quante volte insieme
   sfida(tipo, seconda = false, volte = 1) {
     this.stato = R.iniziaOmbra(this.progressi, parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31), tipo, seconda ? this.squadraGilda : null, volte);

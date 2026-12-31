@@ -58,7 +58,7 @@ TESTI.en.editor = {
   gear: {
     chi: 'Whose gear', cerca: 'Search by name', nessuno: 'No piece found.', quanti: 'Pieces shown: {numero}', tuttiMassimo: 'Max all shown', tuttiVia: 'Remove all shown', massimoCosa: 'Max also raises refines and substats to the top.',
     livello: 'Level', livelloN: 'Level {livello}', manca: 'Not owned', base: 'Starting level', refine: 'Refine', refineN: 'refine {refine}', substat: 'Substats', upgrade: 'Upgrades used: {presi} of {tutti}. One more every {ogni} levels.',
-    stat: 'Substat {numero}', valore: 'Start', salita: 'Upgrade {numero}', aggiungi: 'Add upgrade',
+    stat: 'Substat {numero}', vuoto: 'Empty', valore: 'Start', salita: 'Upgrade {numero}', aggiungi: 'Add upgrade',
   },
   albero: { ramo: 'Branch', ulti: 'Ultimates: {nome}', cosa: 'A node also turns on the ones before it. Turning it off turns off the ones after it.', quanti: 'On: {presi} of {tutti}', tutti: 'Turn all on', nessuno: 'Turn all off', subito: 'From the start', ogniUlti: 'For every shared ultimate' },
   ulti: { portata: 'The one {lui} and {lei} bring', condivise: 'Of {lui} and {lei}', inDue: 'Paired', sempre: 'Always there', due: '{uno} and {due}' },
@@ -124,7 +124,7 @@ TESTI.it.editor = {
   gear: {
     chi: 'Gear di', cerca: 'Cerca per nome', nessuno: 'Nessun pezzo trovato.', quanti: 'Pezzi mostrati: {numero}', tuttiMassimo: 'Massimo a tutti questi', tuttiVia: 'Togli tutti questi', massimoCosa: 'Il massimo vale anche per refine e substat.',
     livello: 'Livello', livelloN: 'Livello {livello}', manca: 'Non ce l\'ha', base: 'Livello di partenza', refine: 'Refine', refineN: 'refine {refine}', substat: 'Substat', upgrade: 'Upgrade usati: {presi} su {tutti}. Uno in più ogni {ogni} livelli.',
-    stat: 'Substat {numero}', valore: 'Inizio', salita: 'Upgrade {numero}', aggiungi: 'Aggiungi upgrade',
+    stat: 'Substat {numero}', vuoto: 'Vuoto', valore: 'Inizio', salita: 'Upgrade {numero}', aggiungi: 'Aggiungi upgrade',
   },
   albero: { ramo: 'Ramo', ulti: 'Ulti: {nome}', cosa: 'Un nodo accende anche quelli prima. Se lo spegni si spengono quelli dopo.', quanti: 'Accesi: {presi} su {tutti}', tutti: 'Accendili tutti', nessuno: 'Spegnili tutti', subito: 'Da subito', ogniUlti: 'Per tutte le ulti in comune' },
   ulti: { portata: 'Quella che portano {lui} e {lei}', condivise: 'Di {lui} e {lei}', inDue: 'In due', sempre: 'C\'è sempre', due: '{uno} e {due}' },

@@ -71,11 +71,9 @@ function creaQuest({ DATI, R, E, Quest, ASPETTO }) {
     vena: {
       conosci: scena('minatrice'),
       vinci: (si, { progressi: q }) => { if (si) almeno(q, 'rune', D.vena.rune); else q.rune = 0; },
-      usa(si, { progressi: q }) {             // l'unico segno di un tiro sono le substat: basta un tentativo andato male, che non cambia niente al pezzo
-        if (!si) { q.tiro = null; for (const id of Object.keys(q.substat)) q.substat[id] = { righe: E.substatDiPartenza(id, q.substat[id].righe), mancati: 0 }; return; }
-        const id = Object.keys(q.gear).find(g => q.gear[g] > 0) ?? delNegozio(q).find(g => R.livelloMassimo(q, g) > 0);
-        if (!q.gear[id]) E.pezzo(q, id, 1);
-        q.substat[id] = { righe: JSON.parse(JSON.stringify(R.substatDi(q, id))), mancati: Math.max(1, q.substat[id]?.mancati || 0) };
+      usa(si, { progressi: q }) {             // le rune spese dicono se si è mai scelta una substat
+        q.runeUsate = si ? Math.max(1, q.runeUsate) : 0;
+        if (!si) for (const [id, { righe, rune }] of Object.entries(q.substat)) if (rune) q.substat[id] = { righe: E.svuota(righe), rune: 0 };
       },
     },
     fabbro: {

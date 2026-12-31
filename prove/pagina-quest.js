@@ -12,7 +12,7 @@ const metà = p => { finite('tribunale')(p); Object.assign(p, { reclute: PERSI, 
 function tutto(p) {
   finite('mezzanino')(p); for (const id of ZONE) p.completate[id] = 1;
   Object.assign(p, { reclute: PERSI, oro: 1e9, essenza: 1e9, gilda: Object.keys(DATI.gilda.personaggi), quest: 3, ingaggi: [...R.capitoli], liberato: 'lui', prove: D.strega.prova.livelli.length, finali: D.finali.map(x => x.id ?? x), tornati: [...R.riportabili], nodi: Object.keys(D.nodi), ultiComprate: [...R.ultiInVendita], tratti: Object.keys(D.tratti), sovratempra: Object.keys(p.livelli) });
-  p.stampede.vinte = 1; p.substat = { spada: { righe: [['critico', 0, 2], ...R.substatDi({ ...p, gear: { spada: 1 }, substat: {} }, 'spada').slice(1)], mancati: 0 } };
+  p.stampede.vinte = 1; p.substat = { spada: { righe: [['critico', 0, 2], ...R.substatDi({ ...p, gear: { spada: 1 }, substat: {} }, 'spada').slice(1)], rune: 5 } }; p.runeUsate = 5;
   for (const id of Object.keys(D.gear)) if (id in p.gear) p.gear[id] = D.gear[id].livelli.length;
   for (const id of Object.keys(p.tempra)) p.tempra[id] = D.forgia.livelli.length;
   for (const id of R.tombe) p.ombre[id] = 1;
