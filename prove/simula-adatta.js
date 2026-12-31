@@ -4,7 +4,7 @@
 // Al posto del numero di casi si può scrivere tutto: ogni combinazione di compagni, con tutto comprato, per chi ha appena finito quella zona e per chi le ha finite tutte, e la gilda, cresciuta e appena assunta.
 // tara: node prove/simula-adatta.js tara [casi per zona] [zone] [file] cerca, per ogni caso, di quanto servirebbe moltiplicare i nemici per arrivare a 60, e lo scrive nel file; poi dice per quanto moltiplicare vita e danno di ogni zona. Quando cambiano personaggi o nemici basta tara tutto.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
-const { DATI, SEGUE, GIOCATORI, creaRegole, para, truccatore } = require('./simula');
+const { DATI, SEGUE, GIOCATORI, creaRegole, para, truccatore } = require('./simula'), { compraSala } = require('./simula-sala');
 const R = creaRegole(DATI), D = R.dati, ZONE = Object.keys(DATI.regioni), r = Math.random, scegli = l => l[Math.floor(r() * l.length)], tra = (a, b) => a + r() * (b - a);
 const ERRORI = { perfetto: 0, auto: 0, bravo: 0.1, attento: 0.25, medio: 0.5 };
 
@@ -24,7 +24,12 @@ function progressi(fino, cura, chi, cresciuta = 1) {
   }
   if (R.forgiaAperta(p)) for (const id of Object.keys(p.tempra)) p.tempra[id] = Math.round(3 * quanta(id));
   if (R.forgiaAperta(p) && cura > 0.9) p.sovratempra = Object.keys(DATI.personaggi);
-  p.nodi = Object.keys(D.nodi).filter(id => R.nodoAperto(p, id) && r() < quanta(D.nodi[id].ramo));
+  const ramoGilda = ramo => nuovo(ramo) || D.bottega.rami[ramo] === 'gilda', quantoRamo = ramo => (ramoGilda(ramo) ? cura * cresciuta : cura);
+  p.nodi = Object.keys(D.nodi).filter(id => R.nodoAperto(p, id) && !(D.nodi[id].ramo in D.bottega.rami) && r() < quantoRamo(D.nodi[id].ramo));
+  const prima = p.nodi.length;                              // della sala d'armi una ulti ogni tanto, e i nodi solo di quelle prese
+  compraSala(R, p);
+  p.ultiComprate = p.ultiComprate.filter(id => r() < quantoRamo(D.ulti[id].di));
+  p.nodi = p.nodi.filter((id, i) => i < prima || ((!D.nodi[id].su || p.ultiComprate.includes(D.nodi[id].su)) && r() < quantoRamo(D.nodi[id].ramo)));
   const svegli = Math.min(3, Math.max(0, p.completate.castello + p.completate.tribunale + p.completate.pozzo)) * cura;
   p.tratti = Object.keys(DATI.personaggi).flatMap(id => R.trattiDi(id).slice(0, Math.round(svegli)));
   for (let id; (id = R.reclutaInArrivo(p));) R.accogli(p, id);

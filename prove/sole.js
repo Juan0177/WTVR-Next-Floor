@@ -160,7 +160,7 @@ test('una partita a metà si salva e si riprende', () => {
   assert.equal(R.runSola(p, 'lei').eroi.some(e => e.id === 'lui'), false);
 });
 test('il gear per queste ulti si vende solo quando si aprono, e fa effetto solo da soli', () => {
-  const p = progressi({ vinta: false }), suoi = id => R.inNegozio(p, id).filter(g => U[D.gear[g].ulti]?.sola);
+  const p = progressi({ vinta: false }), suoi = id => R.inBottega(p, id).filter(g => U[D.gear[g].ulti]?.sola);
   assert.deepEqual([suoi('lui'), suoi('lei')], [[], []]);
   p.stampede.vinte = 1;
   assert.deepEqual([suoi('lui').length, suoi('lei').length], [3, 3]);

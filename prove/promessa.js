@@ -8,7 +8,7 @@ const R = creaRegole(DATI), D = R.dati, K = DATI.ulti.promessa, copia = x => JSO
 function scontro(chi = ['chierica'], { quanti = 2, regole = R } = {}) {
   const p = regole.nuoviProgressi();
   for (const id of Object.keys(DATI.regioni)) p.completate[id] = 1;
-  Object.assign(p, { reclute: Object.keys(DATI.personaggi).filter(id => R.ultiDi(id)), nodi: ['aprePromessa'], ulti: 'promessa' });
+  Object.assign(p, { reclute: Object.keys(DATI.personaggi).filter(id => R.ultiDi(id)), ultiComprate: ['promessa'], ulti: 'promessa' });
   const s = regole.nuovaRun(7, p, false, 'cripta', 0, null, ['lui', 'lei', ...chi]), modello = copia(s.nemici[0]);
   s.nemici = Array.from({ length: quanti }, (_, i) => ({ ...copia(modello), id: 'p' + i, tipo: 'scheletro', pv: 1e6, pvMax: 1e6, attacco: 1, mira: 'lei', turni: 0, attesa: 3000 }));
   for (const e of s.eroi) Object.assign(e, { eccesso: 0, pv: 1000, pvMax: 1000, attacco: 100, attesa: 200 });
@@ -276,7 +276,7 @@ test('è il colpo più forte del gioco: più di ogni altra ulti nel suo caso mig
   for (const id of Object.keys(V.regioni)) p.completate[id] = 1;
   p.stampede.vinte = 1;
   for (const id of Object.keys(V.gear)) p.gear[id] = V.gear[id].livelli.length;
-  Object.assign(p, { reclute: Object.keys(V.personaggi).filter(id => vero.ultiDi(id)), nodi: Object.keys(V.nodi) });
+  Object.assign(p, { reclute: Object.keys(V.personaggi).filter(id => vero.ultiDi(id)), nodi: Object.keys(V.nodi), ultiComprate: [...vero.ultiInVendita] });
   for (const id of Object.keys(p.livelli)) { p.livelli[id] = 25; for (const k of V.personaggi[id].skill) p.livelliSkill[k] = vero.massimoSkill(25); }
   for (const id of Object.keys(V.ulti)) {
     const k = V.ulti[id], suoi = [k.di, k.con].filter(Boolean);
@@ -365,7 +365,8 @@ test('si salva e si riprende a metà della promessa; una rovinata no', () => {
   for (const id of Object.keys(DATI.regioni)) p.completate[id] = 1;
   Object.assign(p, { reclute: ['chierica'], essenza: 1e6 });
   R.sbloccaRamo(p, 'coppia');
-  p.ulti = 'promessa';
+  p.ultiComprate = ['promessa'];
+  assert.ok(R.scegliUlti(p, 'promessa'));
   const s = R.iniziaRun(p, 7);
   for (const n of s.nemici) n.pv = n.pvMax = 1e5;   // la zona è già finita: qui sarebbero deboli quanto la squadra, e la ulti li batterebbe tutti
   while (s.fase !== 'azione') R.avanza(s);
@@ -385,6 +386,7 @@ test('si salva e si riprende a metà della promessa; una rovinata no', () => {
   for (const versione of [41, 45]) {
     const testo = JSON.parse(R.scriviSalvataggio(p, {}, s)), [altro, guida] = testo.run.eroi, pv = altro.pvPanca;
     testo.versione = versione;
+    delete testo.progressi.ultiComprate; delete testo.run.ultiComprate; testo.progressi.nodi.push('aprePromessa');
     if (versione === 41) {
       delete testo.run.guida; delete testo.progressi.guida;
     } else {
@@ -441,7 +443,7 @@ function sorveglia(vero, p, s, conto) {
 const tuttoFatto = vero => {
   const p = vero.nuoviProgressi();
   for (const id of Object.keys(DATI.regioni)) p.completate[id] = 1;
-  return Object.assign(p, { reclute: Object.keys(DATI.personaggi).filter(id => vero.ultiDi(id)), nodi: ['aprePromessa'], ulti: 'promessa' });
+  return Object.assign(p, { reclute: Object.keys(DATI.personaggi).filter(id => vero.ultiDi(id)), ultiComprate: ['promessa'], ulti: 'promessa' });
 };
 test('in ogni zona, anche contro chi cerca un colpevole o prende un alleato, la panchina tiene e Auto non si ferma', () => {
   const vero = creaRegole(VERI), conto = { passi: 0, rientri: 0, lanci: 0, nuke: 0 };
@@ -473,7 +475,7 @@ test('nel Tribunale chi è in panchina non è mai il più colpevole', () => {
 test('nelle zone a due squadre e nella Stampede, quando tocca all\'altra squadra l\'altro è già tornato', () => {
   const { DATI: tutti, creaRegole: crea } = require('./carica')({ animali: true }), vero = crea(tutti), conto = { passi: 0, rientri: 0, lanci: 0, nuke: 0 }, cambi = {};
   const forti = s => { s.energia = K.energia; for (const e of [...s.eroi, ...(s.schiera?.altra.eroi || []), ...(s.stampede?.altra.eroi || [])]) if (e.pvMax < 1e7) { e.pvMax *= 20; e.pv = e.pvMax; } };
-  const p = diGruppo.progressi(vero, 'casa');
+  const p = require('./carica').tutteLeUlti(vero, diGruppo.progressi(vero, 'casa'));
   p.ulti = 'promessa';
   for (const regione of ['giardino', 'pozzo']) for (const guida of ['lui', 'lei']) {
     vero.scegliGuida(p, guida);
@@ -507,7 +509,7 @@ test('Auto la usa e arriva in fondo a uno scontro senza mosse non valide', () =>
   for (let seme = 1; seme <= 30; seme++) {
     const p = vero.nuoviProgressi();
     for (const id of Object.keys(DATI.regioni)) p.completate[id] = 1;
-    Object.assign(p, { reclute: ['chierica', 'pietra'], nodi: ['aprePromessa'], ulti: 'promessa' });
+    Object.assign(p, { reclute: ['chierica', 'pietra'], ultiComprate: ['promessa'], ulti: 'promessa' });
     const s = vero.iniziaRun(p, seme);
     Object.assign(s, { energia: K.energia, punti: vero.puntiMassimi(s) });
     for (const n of s.nemici) n.pv = n.pvMax *= 4;
