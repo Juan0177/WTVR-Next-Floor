@@ -1,5 +1,5 @@
 // Quanto vale chi si compra per la storia: node prove/simula-mercenari.js [prove per caso, predefinito 300] [zone separate da virgole] [giocatore: auto, attento o medio] [solo questi ruoli]
-// Squadre da quattro: John, Jane, un compagno fisso e il posto da riempire, prima con chi c'è già e poi con uno dei quattro nuovi. Stesso livello, stesso gear, stessa tempra, un tratto a chi ne ha.
+// Squadre da quattro: John, Jane, un compagno fisso e il posto da riempire, prima con chi c'è già e poi con uno dei quattro nuovi. Stesso livello, stesso gear, stessa tempra, e nessun tratto: chi si compra non ne ha. TRATTI=1 ne dà uno a tutti gli altri.
 // Zone: run intere, da 1 a 10, con i progressi di chi ha appena finito quella zona. Nel Pozzo conta solo la metà della storia. "stampede" sono invece i boss della Stampede uno alla volta, a piena vita.
 // I nemici sono più forti o più deboli del vero (FORZA), quanto basta perché la squadra di sempre vinca circa metà delle volte: lì ogni differenza si vede. Per ogni caso: vinte su cento, e la media.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
@@ -23,6 +23,7 @@ function del(zona) {
   const R = creaRegole(dati);
   const p = progressi(R, zona === 'stampede' ? 'giardino' : zona);
   p.reclute.push(...Object.keys(DATI.personaggi).filter(R.comprabile));
+  if (!process.env.TRATTI) p.tratti = [];
   return regole[zona] = { R, p };
 }
 // Nel Pozzo si gioca solo la metà della storia, contro i nemici senza guscio. Quella della gilda si vince sempre, e non conta

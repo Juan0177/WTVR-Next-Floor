@@ -179,7 +179,7 @@ const DATI = {
     // comprabile: non arriva da solo, si compra nella gilda per il prezzo che c'è lì, finita la regione "dopo", e parte dal livello 1. Niente scena e niente tratti
     carceriere: { ruolo: 'tank', vita: 126, attacco: 9, velocita: 88, colore: '#7a4b34', comprabile: true, dopo: 'giardino',
                 skill: ['mazzaChiavi', 'ceppi', 'giroChiave'], passiva: 'pelleGalera' },
-    cerusico: { ruolo: 'healer', vita: 78, attacco: 13, velocita: 104, colore: '#8c3230', comprabile: true, dopo: 'giardino',
+    cerusico: { ruolo: 'healer', vita: 75, attacco: 10, velocita: 104, colore: '#8c3230', comprabile: true, dopo: 'giardino',
                 skill: ['bisturi', 'incisione', 'sutura'], passiva: 'sangueBuono' },
     macellaio: { ruolo: 'assalto', vita: 98, attacco: 19, velocita: 103, colore: '#a12a24', comprabile: true, dopo: 'giardino',
                 skill: ['trancio', 'taglioScelto', 'affilare'], passiva: 'alChilo' },
@@ -225,12 +225,12 @@ const DATI = {
     // incatena: per quanti suoi turni ogni colpo nemico sugli altri passa per la parte "passa" a lui, ridotta di "sconta". Una parata lo ferma prima
     // sfianca: quanti danni in meno fa il nemico, per "turni" suoi turni
     mazzaChiavi:  { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.8 },
-    ceppi:        { costo: 1, bersaglio: 'party', incatena: 1, passa: 0.5, sconta: 0.4 },
+    ceppi:        { costo: 1, bersaglio: 'party', incatena: 1, passa: 0.5, sconta: 0.3 },
     giroChiave:   { costo: 1, bersaglio: 'nemico', molt: 1.0, ritardo: 30, sfianca: 0.2, turni: 2 },
 
-    bisturi:      { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.7, rammenda: 0.04 },          // rammenda: cura chi ha meno vita in proporzione
-    incisione:    { costo: 1, bersaglio: 'nemico', molt: 1.0, incide: 3, sugge: 0.04 },               // incide: per tanti turni del nemico chi lo colpisce con una mossa o una ulti recupera "sugge", una volta a mossa
-    sutura:       { costo: 1, bersaglio: 'alleato', ricuce: 0.25 },                                   // ricuce: cura, e toglie ogni effetto negativo
+    bisturi:      { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.7, rammenda: 0.02 },          // rammenda: cura chi ha meno vita in proporzione
+    incisione:    { costo: 1, bersaglio: 'nemico', molt: 1.0, incide: 3, sugge: 0.025 },               // incide: per tanti turni del nemico chi lo colpisce con una mossa o una ulti recupera "sugge", una volta a mossa
+    sutura:       { costo: 1, bersaglio: 'alleato', ricuce: 0.16 },                                   // ricuce: cura, e toglie ogni effetto negativo
 
     trancio:      { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 1.0 },
     taglioScelto: { costo: 1, bersaglio: 'nemico', molt: 1.6, mancante: 1 },                          // mancante: danno in più, in proporzione alla vita che manca al nemico nella barra che ha
@@ -336,7 +336,7 @@ const DATI = {
     portaChiusa:  { di: 'carceriere', energia: 120, bersaglio: 'party', scudoParte: 0.22, incatena: 3 },
     oraAria:      { di: 'carceriere', dopo: 'teatro', energia: 90, bersaglio: 'party', curaParte: 0.1, curaMancante: 0.35 },
     pallaPiede:   { di: 'carceriere', dopo: 'tribunale', energia: 100, bersaglio: 'tutti', molt: 1.6, stordisce: 0.5 },
-    cuoreAperto:  { di: 'cerusico', energia: 130, bersaglio: 'tutti', molt: 1.5, incide: 3, risana: 0.15 },
+    cuoreAperto:  { di: 'cerusico', energia: 130, bersaglio: 'tutti', molt: 1.1, incide: 3, risana: 0.1 },
     scossaPetto:  { di: 'cerusico', dopo: 'teatro', energia: 150, bersaglio: 'party', curaParte: 0.2, rialza: 0.4 },
     trasfusione:  { di: 'cerusico', dopo: 'tribunale', energia: 90, bersaglio: 'party', curaParte: 0.2, media: true },
     mattanza:     { di: 'macellaio', energia: 110, bersaglio: 'nemico', molt: 3.4, mancante: 1 },
@@ -2200,10 +2200,10 @@ const DATI = {
     giroPesante:     { ramo: 'carceriere', costo: 50, ritocca: { mossa: 'giroChiave', molt: 1.4 } },
     pelleDura:       { ramo: 'carceriere', costo: 60, ritocca: { mossa: 'pelleGalera', massimo: 0.5 } },
     portaBlindata:   { ramo: 'carceriere', costo: 80, ritocca: { mossa: 'portaChiusa', scudoParte: 0.3 } },
-    taglioProfondo:  { ramo: 'cerusico', costo: 40, ritocca: { mossa: 'incisione', sugge: 0.055 } },
-    filoDoppio:      { ramo: 'cerusico', costo: 50, ritocca: { mossa: 'sutura', ricuce: 0.32 } },
+    taglioProfondo:  { ramo: 'cerusico', costo: 40, ritocca: { mossa: 'incisione', sugge: 0.035 } },
+    filoDoppio:      { ramo: 'cerusico', costo: 50, ritocca: { mossa: 'sutura', ricuce: 0.2 } },
     donatore:        { ramo: 'cerusico', costo: 60, ritocca: { mossa: 'sangueBuono', energia: 8 } },
-    cuoreGrande:     { ramo: 'cerusico', costo: 80, ritocca: { mossa: 'cuoreAperto', risana: 0.22 } },
+    cuoreGrande:     { ramo: 'cerusico', costo: 80, ritocca: { mossa: 'cuoreAperto', risana: 0.15 } },
     filoLama:        { ramo: 'macellaio', costo: 40, ritocca: { mossa: 'affilare', arrota: 1.1 } },
     taglioPulito:    { ramo: 'macellaio', costo: 50, ritocca: { mossa: 'taglioScelto', mancante: 1.3 } },
     pesoMorto:       { ramo: 'macellaio', costo: 60, ritocca: { mossa: 'alChilo', massimo: 7 } },
