@@ -14,11 +14,15 @@ for (const [id, [vita, attacco, cupola = 1]] of Object.entries(JSON.parse(proces
 // TORRE='{"pozzo":{"vita":0.6,"danno":0.9}}' prova un altro rinforzo per tutta la regione, PIANI='{"pozzo":{"10":{"vita":0.8,"danno":0.9}}}' quello di un piano solo (si moltiplicano)
 for (const [id, x] of Object.entries(JSON.parse(process.env.TORRE || '{}'))) DATI.regioni[id].torre = x;
 for (const [id, piani] of Object.entries(JSON.parse(process.env.PIANI || '{}'))) for (const n in piani) DATI.regioni[id].piani[n - 1].torre = piani[n];
+// ULTINUM='{"chiResta":{"energia":80}}' cambia i numeri di quelle ulti
+for (const [id, numeri] of Object.entries(JSON.parse(process.env.ULTINUM || '{}'))) Object.assign(DATI.ulti[id], numeri);
 const MONETA = process.env.MONETA !== '0';   // MONETA=0: nel Pozzo nessuno esprime desideri
 const R = creaRegole(DATI), G = R.dati, idRegioni = Object.keys(DATI.regioni), r = Math.random, scegli = l => l[Math.floor(r() * l.length)];
 
 const ALTERNATIVE = Object.keys(G.gear).filter(id => G.gear[id].dopoGilda);
-const { HEALER = 'chierica', ULTI } = process.env;   // chi cura nella squadra della storia, e con quale ulti: HEALER=prefica ULTI=bloodCurse
+// SOLO=lui:fiancoVuoto: nella squadra della storia c'è solo quel protagonista, con quella ulti in solitaria (senza niente dopo i due punti non ne ha), e tre compagni
+const [SOLO, SOLA] = (process.env.SOLO || '').split(':');
+const { HEALER = 'chierica', ULTI, COMPAGNI = 'pietra,gladiatrice' } = process.env;   // chi cura nella squadra della storia, e con quale ulti: HEALER=prefica ULTI=bloodCurse
 const scelte4 = (l, n) => (n === 0 ? [[]] : l.length < n ? [] : [...scelte4(l.slice(1), n - 1).map(x => [l[0], ...x]), ...scelte4(l.slice(1), n)]);
 // Mette nei posti contati chi si vuole. storia: i compagni; gilda: tutti
 function conSquadre(p, regione, storia, gilda) {
@@ -74,8 +78,16 @@ function schiera(s, scelta) {
   const m = R.mete(s), prima = { storia: 'storia', gilda: 'gilda', acaso: scegli(['storia', 'gilda']) }[scelta] || ((m[0].guscio || (!m[1].guscio && peso(m[0]) < peso(m[1]))) === (scelta === 'giusta') ? 'gilda' : 'storia');
   if (s.schiera.meta === 0 && s.schiera.prima !== prima) R.scambiaMete(s);
 }
+function daSolo(p, storia, inizia) {
+  if (!SOLO) return inizia(p);
+  p.stampede.vinte = 1;
+  if (SOLA) R.scegliPropria(p, SOLO, SOLA);
+  const s = inizia({ ...p, inCampo: { storia: [SOLO, ...(storia || [HEALER, ...COMPAGNI.split(',')])] } }), io = s.eroi.find(e => e.id === SOLO), nessuna = R.iniziaRun(p, 1).eroi.find(e => e.id === SOLO);
+  if (!SOLA) Object.assign(io, { ulti: nessuna.ulti, energiaMassima: nessuna.energiaMassima });
+  return Object.assign(s, { guida: SOLO });
+}
 function gioca({ regione, caso, giocatore, scelta, storia, gilda }, t) {
-  const p = conSquadre(progressi(regione, caso), regione, storia, gilda), s = R.iniziaRun(p, Math.floor(r() * 1e9), false, regione), g = GIOCATORI[giocatore], quanto = giocatore === 'medio' ? 0.5 : 0, piani = DATI.regioni[regione].piani;
+  const p = conSquadre(progressi(regione, caso), regione, storia, gilda), s = daSolo(p, storia, q => R.iniziaRun(q, Math.floor(r() * 1e9), false, regione)), g = GIOCATORI[giocatore], quanto = giocatore === 'medio' ? 0.5 : 0, piani = DATI.regioni[regione].piani;
   const vita = () => s.eroi.reduce((x, e) => x + Math.max(0, e.pv) / e.pvMax, 0) / s.eroi.length;
   let dove = null, prima = 0, round = 0;
   while (R.inCorso(s)) {

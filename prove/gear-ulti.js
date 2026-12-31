@@ -1,7 +1,7 @@
-// Il gear per le ulti: quattro pezzi a testa. node --test prove/gear-ulti.js
+// Il gear per le ulti: quattro pezzi a testa, sette per John e Jane, che ne hanno tre per quando sono rimasti senza l'altro. node --test prove/gear-ulti.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { TESTI, DATI, R, Partita, schermata } = require('./schermata'), { gildaCresciuta } = require('./carica'), D = R.dati;
-const PEZZI = Object.keys(D.gear).filter(id => D.gear[id].come), TUTTI = Object.keys(D.personaggi), SEI = Object.keys(DATI.gilda.personaggi), di = id => PEZZI.filter(g => D.gear[g].per === id);
+const PEZZI = Object.keys(D.gear).filter(id => D.gear[id].come), TUTTI = Object.keys(D.personaggi), SEI = Object.keys(DATI.gilda.personaggi), di = id => PEZZI.filter(g => D.gear[g].per === id), SOLI = PEZZI.filter(g => D.ulti[D.gear[g].ulti]?.sola);
 function finita() {
   const p = R.nuoviProgressi();
   for (const m of [p.completate, p.vinti]) for (const id in m) m[id] = 1;
@@ -12,12 +12,13 @@ function finita() {
   return p;
 }
 const mette = (p, ...pezzi) => { for (const id of pezzi) { while (R.compra(p, id)); assert.ok(R.equipaggia(p, id), id); } return p; };
-// Una run con dentro chi serve per quella ulti, e la ulti già scelta
+// Una run con dentro chi serve per quella ulti, e la ulti già scelta. Quelle in solitaria vogliono la prima Stampede vinta, e John o Jane senza l'altro
 function pronta(p, ulti) {
-  const { di: chi, con, torna } = D.ulti[ulti], gilda = chi && SEI.includes(chi);
+  const { di: chi, con, torna, sola } = D.ulti[ulti], gilda = chi && SEI.includes(chi);
+  if (sola) p.stampede.vinte = 1;
   if (chi && !con) assert.ok(R.scegliPropria(p, chi, ulti)); else if (!chi) assert.ok(R.scegliUlti(p, torna || ulti));
   for (const id of [chi, con]) if (id && !gilda) p[D.personaggi[id].ruolo] = id;
-  const s = gilda ? R.iniziaGilda(p, 5, 'cripta', con ? [chi, con] : [chi]) : R.iniziaRun(p, 5, false, 'cripta');
+  const s = sola ? R.nuovaRun(5, p, false, 'cripta', 0, null, [chi, 'chierica']) : gilda ? R.iniziaGilda(p, 5, 'cripta', con ? [chi, con] : [chi]) : R.iniziaRun(p, 5, false, 'cripta');
   if (torna) s.ulti = ulti;
   for (const n of s.nemici) Object.assign(n, { pv: 1e9, pvMax: 1e9, marchiato: 1 });
   for (const e of s.eroi) { e.energia = e.energiaMassima; e.critico = -5; e.pv = Math.round(e.pvMax / 2); }
@@ -26,8 +27,9 @@ function pronta(p, ulti) {
 }
 const lancia = (s, ulti) => { const ev = R.lanciaUlti(s, ulti, s.nemici[0].id); assert.ok(ev, `${ulti}: ${R.bloccoUlti(s, ulti)}`); return ev; };
 
-test('quattro a testa: due armi e due armature, uno per ogni ulti', () => {
-  for (const id of TUTTI) assert.deepEqual(di(id).map(g => D.gear[g].slot).sort(), ['arma', 'arma', 'armatura', 'armatura'], id);
+test('quattro a testa, due armi e due armature, e sette per John e Jane: uno per ogni ulti', () => {
+  for (const id of TUTTI) assert.deepEqual(di(id).map(g => D.gear[g].slot).sort(), ['lui', 'lei'].includes(id) ? [...Array(4).fill('arma'), ...Array(3).fill('armatura')] : ['arma', 'arma', 'armatura', 'armatura'], id);
+  for (const id of ['lui', 'lei']) assert.deepEqual(SOLI.filter(g => D.gear[g].per === id).map(g => D.gear[g].slot).sort(), ['arma', 'arma', 'armatura'], `${id}, in solitaria`);
   const serviti = PEZZI.map(g => D.gear[g].ulti).filter(Boolean).sort(), sole = Object.keys(D.ulti).filter(id => !D.ulti[id].con).sort();
   assert.deepEqual([...new Set(serviti)], sole);
   assert.deepEqual(serviti.filter((id, i) => serviti.indexOf(id) !== i), ['bloodCurse'], 'solo la Prefica ne ha due per la stessa: di ulti sue ne ha due e non tre');
@@ -53,6 +55,17 @@ test('arrivano finendo la loro zona, e mai prima della ulti a cui servono', () =
   assert.ok(!R.inNegozio(p, 'lui').includes('lamaCrocevia'));
   p.completate.castello = 1;
   assert.ok(R.inNegozio(p, 'lui').includes('lamaCrocevia') && !R.inNegozio(p, 'lui').includes('lamaAzzardo'));
+  // Quelli per le ulti in solitaria: con tutte le zone finite mancano ancora, finché non si apre la ulti
+  const inVendita = () => SOLI.filter(g => R.inNegozio(p, D.gear[g].per).includes(g));
+  for (const id of ordine) p.completate[id] = 1;
+  assert.equal(R.soleAperte(p), false);
+  assert.equal(SOLI.length, 6);
+  assert.deepEqual(inVendita(), []);
+  p.stampede.vinte = 1;
+  assert.ok(R.soleAperte(p));
+  assert.deepEqual(inVendita(), SOLI);
+  for (const id of ordine.slice(ordine.indexOf('giardino'))) p.completate[id] = 0;
+  assert.deepEqual(inVendita(), [], 'la ulti è aperta, ma la loro zona no');
 });
 test('ogni pezzo cambia la sua ulti, e nessun\'altra', () => {
   for (const g of PEZZI) {
@@ -83,6 +96,9 @@ test('gli effetti che non sono danni arrivano davvero', () => {
   const chi = (s, id) => R.unita(s, id);
   assert.deepEqual(dopo('corazzaSpalle', s => chi(s, 'lui').schiena), [3, 4]);
   assert.deepEqual(dopo('mantelloScatto', s => chi(s, 'lei').scudo > 0 && chi(s, 'lui').scudo > 0), [false, true]);
+  assert.deepEqual(dopo('corazzaSuperstite', s => chi(s, 'lui').attira), [3, 4]);
+  const scudi = dopo('corazzaSuperstite', s => s.eroi.map(e => e.scudo / e.pvMax)); for (const i of [0, 1]) assert.ok(scudi[1][i] > scudi[0][i], `corazzaSuperstite: ${scudi}`);
+  const parte = D.gear.mantelloApnea.piu.scudoParte; assert.deepEqual(dopo('mantelloApnea', s => chi(s, 'lei').scudo >= Math.floor(chi(s, 'lei').pvMax * parte)), [false, true]);
   assert.deepEqual(dopo('bastoneLitania', (s, p) => s.punti - p.punti), [2, 3]);
   assert.deepEqual(dopo('stilettiLesti', (s, p) => s.punti - p.punti), [0, 1]);
   assert.deepEqual(dopo('lastraViva', s => chi(s, 'lui').granito), [1, 2]);
