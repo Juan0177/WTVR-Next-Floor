@@ -21,7 +21,7 @@ function scostaNomi(nomi, da, fino) {
   return s;
 }
 // Di quanto si alza ogni targa, perché la sua barra non copra il nome di chi le sta davanti. { nome: [x, y, l], barra: [x, y, l, a] } di ognuno. Al massimo ALZA
-const ALZA = 16;
+const ALZA = 26;
 function alzaTarghe(targhe) {
   const su = targhe.map(() => 0);
   for (let giro = 0; giro < 3; giro++) targhe.forEach(({ nome: [x, y, l] }, i) => targhe.forEach(({ barra: [bx, by, bl, ba] }, k) => {

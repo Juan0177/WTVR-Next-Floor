@@ -61,7 +61,7 @@ test('dopo il Castello i gruppi sono più numerosi di quelli del Castello, e nel
   dopo.forEach((n, i) => n && assert.ok(media(n) > media(castello[i]) && Math.max(...n) <= 4, `piano ${i + 1}`));
   assert.ok(dopo.some(n => n?.includes(4)));
   for (const f of Object.values(ASPETTO.formati)) f.disponi(...f.minimo).posti.nemici.forEach((l, i) => assert.equal(new Set(l.map(String)).size, i + 1));
-  for (const f of Object.values(ASPETTO.formati)) assert.equal(f.disponi(...f.minimo).posti.nemici.length, 4);
+  for (const f of Object.values(ASPETTO.formati)) assert.equal(f.disponi(...f.minimo).posti.nemici.length, 5);
 });
 
 const postiScontro = new Function(fs.readFileSync(path.join(__dirname, '../grafica/scontro/posti.js'), 'utf8') + '; return postiScontro;')();
