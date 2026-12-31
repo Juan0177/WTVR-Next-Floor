@@ -174,7 +174,7 @@ const TRIONFI = {
   castello: {
     tinte: [0x1e4664, 0x2e6488, 0x0e2638, 0xbff0ff],
     async scena({ G, S, v }) {
-      const { fermi } = G, cx = 320, cy = 104, base = 181, scoppio = 760, CIELO = 0xf4cfa0, n = 26;
+      const { fermi } = G, cx = 320, cy = 104, base = 181, scoppio = 760, CIELO = 0xb4584c, n = 26;
       // La ragnatela: raggi storti e anelli che si allargano. Le crepe la disegnano, poi i pezzi si staccano proprio lì
       const lontano = Math.hypot(Math.max(cx - v.x, v.destra - cx), Math.max(cy - v.y, 80)) + 40, raggi = [0, 24];
       while (raggi.at(-1) < lontano) raggi.push(raggi.at(-1) * 1.34 + 14);
@@ -209,16 +209,16 @@ const TRIONFI = {
       // Entra la luce: è giorno, e le lampade non servono più
       S.luci.giorno = true;
       for (const l of [...S.fisse, S.torcia]) S.luci.spegni(l);
-      schiarisci(S, fermi ? ['#e4dcec'] : ['#a8a4d0', '#c8c0dc', '#e4dcec'], 160);
+      schiarisci(S, fermi ? ['#d0c0d4'] : ['#a8a4d0', '#c0b4d0', '#d0c0d4'], 160);
       const pieno = 470;
       posato(G, 'dietro', (g, ms) => {
         if (ms < pieno) for (const p of pezzi) { if (ms > p.dopo) Forme.poli(g, p.t, CIELO); }
         else {
           g.fillStyle(CIELO); g.fillRect(v.x, v.y, v.l, base + 1 - v.y);
           const sole = 136 - Math.round(16 * frena(Math.min(1, (ms - pieno) / 900)));
-          for (let i = 0; i < 9; i++) { const a = Math.PI * (1 + (i + 0.25) / 9), b = a + Math.PI / 18; Forme.poli(g, [[cx, sole], [cx + Math.cos(a) * 1300, sole + Math.sin(a) * 1300], [cx + Math.cos(b) * 1300, sole + Math.sin(b) * 1300]], 0xfbe2bc); }
-          Forme.disco(g, cx, sole, 46, 0xfff6e0); Forme.disco(g, cx, sole, 34, 0xffffff);
-          for (const [c, y, a, p, s] of [[0x8a6a88, 142, 26, 92, 0], [0x54486c, 162, 18, 64, 30]]) for (let x = Math.floor((v.x - 100) / p) * p + s; x < v.destra + p; x += p) { const h = a * (0.6 + Math.abs(Math.sin(x * 1.7)) * 0.7); Forme.poli(g, [[x - p * 0.8, base + 1], [x - p * 0.55, y + 10], [x, y - h + 10], [x + p * 0.5, y + 8], [x + p * 0.8, base + 1]], c); }
+          for (let i = 0; i < 9; i++) { const a = Math.PI * (1 + (i + 0.25) / 9), b = a + Math.PI / 18; Forme.poli(g, [[cx, sole], [cx + Math.cos(a) * 1300, sole + Math.sin(a) * 1300], [cx + Math.cos(b) * 1300, sole + Math.sin(b) * 1300]], 0xcc6c54); }
+          Forme.disco(g, cx, sole, 46, 0xe8905c); Forme.disco(g, cx, sole, 34, 0xffd49a);
+          for (const [c, y, a, p, s] of [[0x5c3454, 142, 26, 92, 0], [0x34223e, 162, 18, 64, 30]]) for (let x = Math.floor((v.x - 100) / p) * p + s; x < v.destra + p; x += p) { const h = a * (0.6 + Math.abs(Math.sin(x * 1.7)) * 0.7); Forme.poli(g, [[x - p * 0.8, base + 1], [x - p * 0.55, y + 10], [x, y - h + 10], [x + p * 0.5, y + 8], [x + p * 0.8, base + 1]], c); }
         }
         // I denti di vetro rimasti nella cornice
         if (ms >= pieno) for (let i = Math.floor(v.x / 19); i * 19 < v.destra; i++) {
@@ -332,7 +332,7 @@ const TRIONFI = {
         const k = Math.min(1, ms / tempo), balzo = ms > tempo && ms < tempo + 200 ? Math.sin((ms - tempo) / 200 * Math.PI) * 9 : 0, giu = Math.round(tra(v.y - 20, orlo, spinge(k)) - balzo);
         for (let x = v.cx - Math.ceil(v.l / 2 / piega) * piega, i = 0; x < v.destra; x += piega, i++) {
           const X = Math.round(x), su = i % 2 ? 0 : 3, r = (dx, l, c, s = 0) => { g.fillStyle(c); g.fillRect(X + dx, v.y, l, Math.max(0, giu - su - s - v.y)); };
-          r(0, piega, 0xa81c34); r(0, 7, 0x5a0c20); r(7, 5, 0x841428); r(16, 7, 0xd03048); r(18, 2, 0xf06070); r(27, 5, 0x841428);
+          r(0, piega, 0xa81c34); r(0, 9, 0x5a0c20); r(16, 7, 0xd03048);
           const y = giu - su;
           g.fillStyle(0x5a3010); g.fillRect(X, y - 15, piega, 17); g.fillStyle(0xe8a83c); g.fillRect(X, y - 14, piega, 6); g.fillStyle(0xfff0a8); g.fillRect(X + 14, y - 14, 9, 2);
           for (let q = 1; q < piega; q += 4) { g.fillStyle(q % 8 > 3 ? 0xc87c24 : 0xffd45a); g.fillRect(X + q, y - 7, 3, 9); }
