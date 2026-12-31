@@ -6618,24 +6618,27 @@ function creaRegole(DATI) {
   const stampedeAperta = p => stampedeArrivata(p) && !p.stampede.persa && perStampede(p).length >= quantiStampede(p).reduce((a, b) => a + b);
   // In quanti si scende, squadra per squadra. Da quando è tornato chi era stato rapito la prima è più grande dell'altra
   const quantiStampede = p => (p.liberato ? [G.ritrovati.storia, G.ritrovati.gilda] : [D.stampede.quanti, D.stampede.quanti]);
-  const squadreValide = (p, squadre, quanti = quantiStampede(p)) => Array.isArray(squadre) && squadre.length === 2 && squadre.every((l, i) => Array.isArray(l) && l.length === quanti[i]) && new Set(squadre.flat()).size === quanti[0] + quanti[1] && squadre.flat().every(id => perStampede(p).includes(id));
-  // Anche due formate quando nella prima si era uno in meno: il posto in più lo riempie squadreProposte
+  // Dal turno in due John e Jane scendono insieme, nella prima. quanti: solo per rileggere quelle formate quando i posti erano altri, e lì potevano dividersi
+  const squadreValide = (p, squadre, quanti = null) => { const posti = quanti || quantiStampede(p); return Array.isArray(squadre) && squadre.length === 2 && squadre.every((l, i) => Array.isArray(l) && l.length === posti[i]) && new Set(squadre.flat()).size === posti[0] + posti[1] && squadre.flat().every(id => perStampede(p).includes(id)) && (!!quanti || !p.liberato || idProtagonisti.every(id => squadre[0].includes(id))); };
+  // Anche due formate prima: i posti in più, e chi va con chi, li sistema squadreProposte
   const squadreBuone = (p, squadre) => squadreValide(p, squadre) || squadreValide(p, squadre, [D.stampede.quanti, D.stampede.quanti]);
   // Quelle dell'ultima volta, o per cominciare chi c'è di solito nella squadra della storia e la gilda
   function squadreProposte(p) {
     if (squadreValide(p, p.stampede.squadre)) return copia(p.stampede.squadre);
-    const [posti, dopo] = quantiStampede(p), [prima, seconda] = squadreBuone(p, p.stampede.squadre) ? p.stampede.squadre : [[], []];
-    const tutti = perStampede(p), prime = [...squadra(p), ...tutti].reduce((l, id) => (l.length === posti || l.includes(id) || seconda.includes(id) || rivali([...l, id]) ? l : [...l, id]), [...prima]);
-    if (seconda.length === dopo) return [tutti.filter(id => prime.includes(id)), [...seconda]];
-    const altri = tutti.filter(id => !prime.includes(id));   // nella seconda prima quelli della gilda
-    return [prime, primiPosti([...altri.filter(dellaGilda), ...altri.filter(id => !dellaGilda(id)).reverse()], dopo)].map(l => tutti.filter(id => l.includes(id)));
+    const [posti, dopo] = quantiStampede(p), tutti = perStampede(p), loro = id => !!p.liberato && protagonista({ id });
+    let vecchie = squadreBuone(p, p.stampede.squadre) ? copia(p.stampede.squadre) : [[], []];
+    if (p.liberato && idProtagonisti.every(id => vecchie[1].includes(id))) vecchie.reverse();
+    const prima = [...(p.liberato ? idProtagonisti : []), ...vecchie[0].filter(id => !loro(id))].slice(0, posti), seconda = vecchie[1].filter(id => !loro(id)).slice(0, dopo);
+    const prime = [...squadra(p), ...tutti].reduce((l, id) => (l.length === posti || l.includes(id) || seconda.includes(id) || rivali([...l, id]) ? l : [...l, id]), prima);
+    const altri = tutti.filter(id => !prime.includes(id) && !seconda.includes(id));   // nella seconda prima quelli della gilda
+    return [prime, primiPosti([...seconda, ...altri.filter(dellaGilda), ...altri.filter(id => !dellaGilda(id)).reverse()], dopo)].map(l => tutti.filter(id => l.includes(id)));
   }
   function estraiCoppie(s) {
     const boss = mescola(s, bossStampede), guardiani = mescola(s, guardianiStampede), coppie = boss.map((b, i) => [b, guardiani[i]]), { conTre } = D.stampede, posti = coppie.filter(([b]) => conTre.includes(b));
     posti[Math.floor(casuale(s) * posti.length)].push(guardiani.at(-1));
     return coppie;
   }
-  function iniziaStampede(p, seme, squadre, quanti = quantiStampede(p)) {   // quanti: solo per rileggere quelle cominciate quando i posti erano altri
+  function iniziaStampede(p, seme, squadre, quanti = null) {   // quanti: solo per rileggere quelle cominciate quando i posti erano altri
     if (!stampedeAperta(p) || !squadreValide(p, squadre, quanti)) return null;
     p.stampede.squadre = squadre.map(l => idTutti.filter(id => l.includes(id)));
     const [s, altra] = p.stampede.squadre.map(ids => nuovaRun(seme, p, false, D.stampede.dopo, 0, STAMPEDE, ids));
