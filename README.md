@@ -145,11 +145,11 @@ Se cambia la forma dei progressi salvati, va alzato `versioneSalvataggio` e aggi
 
 ## Editor dei salvataggi
 
-https://juan0177.github.io/WTVR-Next-Floor/editor/ apre un file di salvataggio, o quello del gioco nello stesso browser, lo cambia e lo restituisce. Dal gioco non ci si arriva. La sezione più importante è "Riporta a un certo punto": il salvataggio torna a com'era subito prima di una zona, con livelli, skill, gear, skill tree, personaggi, storia e soldi di allora. Tutto il resto si può cambiare a mano.
+https://juan0177.github.io/WTVR-Next-Floor/editor/ apre un file di salvataggio, o quello del gioco nello stesso browser, lo cambia e lo restituisce. Dal gioco non ci si arriva. La sezione più importante è "Porta a un certo punto": si sceglie l'ultima zona finita e il salvataggio diventa com'era subito dopo, con livelli, skill, gear, skill tree, personaggi, storia e soldi di allora. Sotto c'è la lista rapida delle quest possibili a quel punto, da spuntare come già completate: chi porta una quest arriva con lei. Tutto il resto si può cambiare a mano.
 
 - `editor/logica.js` non ha regole sue. Per tornare indietro riparte da una partita nuova e ricompra con le `REGOLE` solo ciò che il salvataggio aveva e che a quel punto si poteva già avere; ogni risultato passa da `leggiSalvataggio`. Zone, personaggi e gear nuovi quindi non chiedono niente. Un campo nuovo nei progressi va invece copiato in `riporta`, e una scena nuova del villaggio va in `VISTE`: finché non c'è, tornando indietro la si rivede.
 - I soldi, i refine e Conto in rosso non hanno una zona da cui si possono avere: tornando indietro resta al massimo ciò che dà una run dell'ultima zona finita.
-- La sezione Quest usa `grafica/elenco-quest.js`: quest, passi e testi sono quelli del gioco. Nel salvataggio una quest non c'è, quindi `editor/quest.js` cambia ciò da cui il gioco la ricava. Una quest nuova, o un passo nuovo, vuole la sua mossa in `MOSSE`: `prove/editor.js` dice quale manca. Le zone si finiscono sempre in fila.
+- La sezione Quest usa `grafica/elenco-quest.js`: quest, passi e testi sono quelli del gioco. Nel salvataggio una quest non c'è, quindi `editor/quest.js` cambia ciò da cui il gioco la ricava. Una quest nuova, o un passo nuovo, vuole la sua mossa in `MOSSE`: `prove/editor.js` dice quale manca. La stessa mossa serve alla lista rapida (`rapide`). Le zone si finiscono sempre in fila, e chi si unisce dopo un boss entra o se ne va con la sua zona.
 - `editor/pagina.js` disegna, `editor/testi.js` ha i testi in inglese e italiano. Le prove sono in `prove/editor.js`.
 
 ## Prove e bilanciamento

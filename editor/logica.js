@@ -16,21 +16,33 @@ function creaEditor({ DATI, R }) {
 
   // --- Cambiare qualcosa a mano ----------------------------------------
   const conAntenati = id => { const prima = R.nodoPrecedente(id); return [...(prima ? conAntenati(prima) : []), id]; };
-  // Quante volte è finita una zona. Una finita ha anche i piani scalati e i suoi capi battuti; una mai finita no.
+  // Chi si unisce da solo dopo un boss, e chi si può assumere dopo una zona. fai(p) cambia la storia: chi con quella arriverebbe entra subito, chi non sarebbe più arrivato se ne va
+  const arrivati = p => p.reclute.filter(id => (R.comprabile(id) ? p.completate[D.personaggi[id].dopo] > 0 : R.reclutaInArrivo({ ...p, reclute: reclute.filter(x => x !== id) }) === id));
+  function conArrivi(p, fai) {
+    const prima = arrivati(p);
+    fai(p);
+    for (let id; (id = R.reclutaInArrivo(p));) if (!R.accogli(p, id)) break;
+    const adesso = arrivati(p);
+    p.reclute = p.reclute.filter(id => adesso.includes(id) || !prima.includes(id));
+  }
+  // Quante volte è finita una zona. Una finita ha anche i piani scalati, i suoi capi battuti e almeno un pezzo del boss, senza il quale il gioco non fa arrivare chi si unisce; una mai finita no.
   // Le zone si finiscono in fila: finendone una valgono anche quelle prima, togliendola se ne vanno quelle dopo. Con un buco in mezzo il gioco non disegna lo skill tree
-  function finisci(p, id, n) {
+  const finisci = (p, id, n) => conArrivi(p, () => segnaZona(p, id, n));
+  function segnaZona(p, id, n) {
     const era = p.completate[id] > 0, i = zone.indexOf(id), { rapimento: { zona: ritrovo }, stampede: { dopo, chiude } } = D;
     p.completate[id] = n;
     if (era !== n > 0) {
       p.scalati[id] = n ? R.pianiDi(id).length : 0;
       for (const c of Object.keys(p.vinti)) if (R.postoCapo(c).regione === id) { p.vinti[c] = n ? Math.max(1, p.vinti[c]) : 0; if (!n && c in p.ombre) p.ombre[c] = 0; }
+      const unici = R.uniciDi(id);
+      if (!n) for (const x of unici) pezzo(p, x, 0); else if (unici.length && !unici.some(x => p.gear[x])) pezzo(p, unici[0], 1);
       // La Stampede e il rapimento stanno tra due zone
       if (n && id === chiude) p.stampede.vinte = Math.max(1, p.stampede.vinte);
       if (!n && id === dopo) Object.assign(p, { rapito: null, stampede: { ...p.stampede, vinte: 0, blocca: false, persa: false } });
       if (!n && D.regioni[id].finale) Object.assign(p, { finali: [], finale: null, finaleAperto: false });
       if (id === ritrovo) Object.assign(p, n ? { liberato: p.liberato ?? p.rapito ?? protagonisti.find(x => x !== p.guida), rapito: null } : { rapito: p.liberato, liberato: null });
     }
-    for (const x of n ? zone.slice(0, i).filter(x => !p.completate[x]) : zone.slice(i + 1).filter(x => p.completate[x]).reverse()) finisci(p, x, n ? 1 : 0);
+    for (const x of n ? zone.slice(0, i).filter(x => !p.completate[x]) : zone.slice(i + 1).filter(x => p.completate[x]).reverse()) segnaZona(p, x, n ? 1 : 0);
   }
   // Il livello di un pezzo. A 0 non c'è, e se ne vanno refine e substat; scendendo se ne vanno gli upgrade che a quel livello non c'erano
   function pezzo(p, id, n) {
@@ -225,6 +237,6 @@ function creaEditor({ DATI, R }) {
 
   // Fin dove si può scrivere a mano: quello che il gioco sa leggere, anche se a quel punto non si potrebbe ancora avere
   const limiti = { livello: DATI.generali.livelli.costi.length + 1, skill: R.massimoSkill, tempra: D.forgia.livelli.length, refine: D.crescitaGear.refine.prezzi.length, gear: id => D.gear[id].livelli.length, prove: D.strega.prova.livelli.length, gradi: D.substat.gradi.length };
-  return { zone, eroi, reclute, protagonisti, ruoli: RUOLI, limiti, apri, scrivi, partenza, cambia, chiudiRun, conAntenati, finisci, pezzo, substatDiPartenza, finite, puntoDi, riporta, differenze };
+  return { zone, eroi, reclute, protagonisti, ruoli: RUOLI, limiti, apri, scrivi, partenza, cambia, chiudiRun, conAntenati, conArrivi, vista, finisci, pezzo, substatDiPartenza, finite, puntoDi, riporta, differenze };
 }
 if (typeof module !== 'undefined') module.exports = creaEditor;

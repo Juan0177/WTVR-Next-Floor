@@ -362,3 +362,35 @@ test('quest: rifacendo la gilda o gli ingaggi se ne vanno le persone, e le scene
     assert.ok(!altro.scene.includes('fineRapporto') && altro.scene.includes('inizio'), id);
   }
 });
+
+// --- La lista rapida, e chi arriva da solo -----------------------------------
+test('zone: segnandone una come finita chi si unisce entra subito, togliendola se ne va', () => {
+  const chi = p => p.reclute.filter(id => !R.comprabile(id));
+  for (const [i, id] of ZONE.entries()) {
+    const { progressi: su } = E.cambia(E.partenza(), q => E.finisci(q, id, 1)).stato, atteso = E.riporta(E.partenza(), ZONE[i + 1] ?? null).progressi;
+    assert.equal(R.reclutaInArrivo(su), null, id);
+    assert.deepEqual([...su.reclute].sort(), atteso.reclute.filter(x => su.stampede.vinte || !D.personaggi[x].dopoStampede).sort(), id);
+    const { progressi: giu } = E.cambia(FINITO, q => E.finisci(q, id, 0)).stato, prima = E.riporta(FINITO, id).progressi;
+    assert.deepEqual(chi(giu).sort(), chi(prima).sort(), 'senza ' + id);
+    for (const x of R.uniciDi(id)) assert.ok(!giu.gear[x], x);
+  }
+});
+test('lista rapida: ogni quest possibile si può dare per finita o no, con chi porta, a ogni punto', () => {
+  const viste = new Set();
+  for (const [come, da] of [['nuovo', E.partenza()], ['finito', FINITO]]) for (const zona of DOVE) {
+    const base = E.riporta(da, zona), lista = Q.rapide(base), dove = `${come}, ${zona}`, fatte = s => Q.rapide(s).filter(q => q.fatta).map(q => q.id);
+    assert.ok(!lista.some(q => q.id === 'rapito' || q.id.startsWith('zona.')), dove);
+    const tutte = Q.segnaRapide(base, new Map(lista.map(q => [q.id, true]))), nessuna = Q.segnaRapide(base, new Map(lista.map(q => [q.id, false])));
+    assert.deepEqual(fatte(tutte), lista.map(q => q.id), dove + ': tutte');
+    assert.deepEqual(fatte(nessuna), [], dove + ': nessuna');
+    assert.equal(E.puntoDi(tutte), zona, dove);
+    for (const { id, porta, fatta } of lista) {
+      viste.add(id);
+      const s = Q.segnaRapide(base, new Map([[id, !fatta]]));
+      assert.equal(Q.rapide(s).find(q => q.id === id)?.fatta, !fatta, `${dove}: ${id}`);
+      for (const x of porta) assert.equal(R.disponibile(s.progressi, x), !fatta, `${dove}: ${id} ${x}`);
+      if (!fatta) for (const x of porta) assert.ok(s.progressi.livelli[x] >= Math.min(...E.protagonisti.map(y => s.progressi.livelli[y])), `${dove}: livello di ${x}`);
+    }
+  }
+  assert.deepEqual([...viste].sort(), Object.keys(Quest.VOCI).filter(id => id !== 'rapito').sort());
+});

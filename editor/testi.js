@@ -18,8 +18,8 @@ TESTI.en.editor = {
   annullato: 'Undone.', rifiutato: 'The game would not accept this value, so nothing changed.', numero: 'Write a whole number from {da} to {a}.',
   runChiusa: 'The run in progress was closed, because it would have undone this change.', ripartenzaPersa: 'The checkpoint at the guardian was removed: it no longer fits this save.',
   riporta: {
-    titolo: 'Bring back to a point', cosa: 'Pick a zone. The save becomes what it was right before entering it for the first time.',
-    zona: 'Right before', scegli: 'Choose a zone', finita: '{zona} (finished)', tutto: 'Nothing: the whole game is finished',
+    titolo: 'Bring to a point', cosa: 'Pick the last zone finished. The save becomes what it was right after, with the characters of that moment.',
+    zona: 'Finished up to', scegli: 'Choose a zone', nessuna: 'No zone', adesso: '{zona} (as it is now)', personaggi: 'Characters, set automatically: {elenco}.',
     massimo: 'Everything maxed for that point', massimoCosa: 'Levels, skills, gear, skill tree and all that could be bought by then.',
     indietro: 'This goes back. Next zone to finish: now {adesso}, then {dopo}. Whatever came later goes away.', indietroFinito: 'This goes back. All zones are finished now. The next one will be: {dopo}. Whatever came later goes away.',
     avanti: 'This moves forward. Next zone to finish: now {adesso}, then {dopo}. The zones in between count as finished.', avantiFinito: 'This moves forward. Next zone to finish: now {adesso}. Afterwards every zone counts as finished.',
@@ -27,6 +27,7 @@ TESTI.en.editor = {
     soldi: 'Money and materials are cut to what one run of the last finished zone gives ({zona}). Refines that cost more than that go away too. You can change them all below.', soldiMassimo: 'Money and materials become at least what one run of the last finished zone gives ({zona}). You can change them below.', soldiZero: 'Money and materials start from zero. You can change them below.',
     cambia: 'What changes', niente: 'Nothing changes.', applica: 'Apply', fatto: 'Done. Next zone to finish: {zona}. Now download the new file.', fattoTutto: 'Done. Every zone is finished. Now download the new file.',
   },
+  rapide: { titolo: 'Quests already done', cosa: 'Only the ones possible at this point. A finished quest also gives what it brings: people, gear, tempers, nodes, traits.', tutte: 'All', nessuna: 'None', porta: 'Brings {elenco}' },
   differenze: {
     gruppi: { zone: 'Story', valute: 'Money and materials', personaggi: 'Characters', gear: 'Gear', altro: 'Everything else' },
     zone: { finite: 'Zones finished', ombre: 'Shadows beaten', stampede: 'Stampede won', prove: 'Witch\'s trials passed', ingaggi: 'Chapters of the hired eight', finali: 'Endings seen' },
@@ -40,7 +41,7 @@ TESTI.en.editor = {
   sezioni: { valute: 'Money and materials', storia: 'Zones and story', quest: 'Quests', personaggi: 'Characters', gear: 'Gear', albero: 'Skill tree', ulti: 'Ultimates', run: 'Run in progress' },
   valute: { lacrime: 'Tears', lacrimeDi: '{capo}, for {chi}', lacrimeSole: '{capo}' },
   storia: {
-    cosa: 'How many times each zone was finished. 0 means never. Finishing a zone also finishes the ones before it, and taking it away takes the later ones too.', aiuto: 'To go back to an earlier point use the section at the top: here only the count changes, not levels or gear.',
+    cosa: 'How many times each zone was finished. 0 means never. Finishing a zone also finishes the ones before it, and taking it away takes the later ones too.', aiuto: 'To go back to an earlier point use the section at the top: here the characters and the boss\'s gear follow the zones, but levels and the rest of the gear stay as they are.',
     altro: 'The rest of the story', stampede: 'Times the Stampede was won', prove: 'Witch\'s trials passed', tombe: 'Shadows beaten in the graveyard',
   },
   quest: {
@@ -83,8 +84,8 @@ TESTI.it.editor = {
   annullato: 'Annullato.', rifiutato: 'Il gioco non accetterebbe questo valore: non è cambiato niente.', numero: 'Scrivi un numero intero da {da} a {a}.',
   runChiusa: 'La run in corso è stata chiusa, perché avrebbe cancellato questa modifica.', ripartenzaPersa: 'La partenza dal guardiano è stata tolta: non va più bene per questo salvataggio.',
   riporta: {
-    titolo: 'Riporta a un certo punto', cosa: 'Scegli una zona. Il salvataggio diventa com\'era subito prima di entrarci per la prima volta.',
-    zona: 'Subito prima di', scegli: 'Scegli una zona', finita: '{zona} (zona già finita)', tutto: 'Niente: tutto il gioco è finito',
+    titolo: 'Porta a un certo punto', cosa: 'Scegli l\'ultima zona finita. Il salvataggio diventa com\'era subito dopo, con i personaggi di quel momento.',
+    zona: 'Finito fino a', scegli: 'Scegli una zona', nessuna: 'Nessuna zona', adesso: '{zona} (com\'è adesso)', personaggi: 'Personaggi, messi in automatico: {elenco}.',
     massimo: 'Tutto al massimo per quel punto', massimoCosa: 'Livelli, skill, gear, skill tree e tutto ciò che si poteva comprare fin lì.',
     indietro: 'Così si torna indietro. Prossima zona da finire: adesso {adesso}, dopo {dopo}. Quello che è arrivato più avanti se ne va.', indietroFinito: 'Così si torna indietro. Adesso le zone sono tutte finite. Dopo, la prossima sarà: {dopo}. Quello che è arrivato più avanti se ne va.',
     avanti: 'Così si va avanti. Prossima zona da finire: adesso {adesso}, dopo {dopo}. Quelle in mezzo valgono come finite.', avantiFinito: 'Così si va avanti. Prossima zona da finire: adesso {adesso}. Dopo saranno tutte finite.',
@@ -92,6 +93,7 @@ TESTI.it.editor = {
     soldi: 'Soldi e materiali scendono a quanto dà una run dell\'ultima zona finita ({zona}). Vanno via anche i refine che costano più di così. Puoi cambiare tutto più sotto.', soldiMassimo: 'Soldi e materiali diventano almeno quanti ne dà una run dell\'ultima zona finita ({zona}). Puoi cambiarli più sotto.', soldiZero: 'Soldi e materiali ripartono da zero. Puoi cambiarli più sotto.',
     cambia: 'Che cosa cambia', niente: 'Non cambia niente.', applica: 'Applica', fatto: 'Fatto. Prossima zona da finire: {zona}. Adesso scarica il file nuovo.', fattoTutto: 'Fatto. Le zone sono tutte finite. Adesso scarica il file nuovo.',
   },
+  rapide: { titolo: 'Quest già completate', cosa: 'Solo quelle possibili a questo punto. Una quest completata dà anche quello che porta: persone, gear, tempre, nodi, tratti.', tutte: 'Tutte', nessuna: 'Nessuna', porta: 'Porta {elenco}' },
   differenze: {
     gruppi: { zone: 'Storia', valute: 'Soldi e materiali', personaggi: 'Personaggi', gear: 'Gear', altro: 'Tutto il resto' },
     zone: { finite: 'Zone finite', ombre: 'Ombre battute', stampede: 'Stampede vinte', prove: 'Prove della strega superate', ingaggi: 'Capitoli degli otto assunti', finali: 'Finali visti' },
@@ -105,7 +107,7 @@ TESTI.it.editor = {
   sezioni: { valute: 'Soldi e materiali', storia: 'Zone e storia', quest: 'Quest', personaggi: 'Personaggi', gear: 'Gear', albero: 'Skill tree', ulti: 'Ulti', run: 'Run in corso' },
   valute: { lacrime: 'Lacrime', lacrimeDi: '{capo}, per {chi}', lacrimeSole: '{capo}' },
   storia: {
-    cosa: 'Quante volte è stata finita ogni zona. 0 vuol dire mai. Se finisci una zona valgono anche quelle prima, se la togli se ne vanno anche quelle dopo.', aiuto: 'Per tornare a un punto di prima usa la sezione in alto: qui cambia solo il conto, non i livelli o il gear.',
+    cosa: 'Quante volte è stata finita ogni zona. 0 vuol dire mai. Se finisci una zona valgono anche quelle prima, se la togli se ne vanno anche quelle dopo.', aiuto: 'Per tornare a un punto di prima usa la sezione in alto: qui i personaggi e il gear dei boss seguono le zone, ma i livelli e il resto del gear restano come sono.',
     altro: 'Il resto della storia', stampede: 'Volte che la Stampede è stata vinta', prove: 'Prove della strega superate', tombe: 'Ombre battute al cimitero',
   },
   quest: {
