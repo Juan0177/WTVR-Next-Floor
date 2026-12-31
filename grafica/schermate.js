@@ -434,9 +434,7 @@ class Schermate extends Phaser.Scene {
       c.scheda(x, Y, largo, righe.length * 14 + 12, C.fondo, detto.male ? C.male : C.bene);
       righe.forEach((r, i) => c.centrata(x, Y + 7 + i * 14, largo, r, detto.male ? C.male : C.bene));
     }
-    c.bottone(F.largo - 40, 4, 36, 30, TESTI[p.lingua].sigla, () => p.cambiaLingua());
-    c.bottone(F.largo - 80, 4, 36, 30, '', () => this.commutaSuono(), { icona: Suono.zitto ? 'muto' : 'musica' });
-    if (document.fullscreenEnabled) c.bottone(F.largo - 120, 4, 36, 30, '', schermoIntero, { icona: 'schermo' });
+    c.bottone(F.largo - 40, 4, 36, 30, '', () => this.commutaSuono(), { icona: Suono.zitto ? 'muto' : 'musica' });
     this.taglia(0, 0, 1, 1, 0);
   }
   nuova(f, p) {
@@ -468,6 +466,10 @@ class Schermate extends Phaser.Scene {
         ...(p.progressi.finali?.length ? [() => f.carta({ titolo: p.t('grafica.finale.voce'), righe: [p.t('grafica.finale.testo')], minimo: 58, azione: () => this.vai('finali') })] : []),
         ...(inCorso ? [() => f.carta({ titolo: this.v('abbandona'), righe: [this.testoRun(p.stato)], minimo: 58, azione: () => this.vai('abbandona') })] : [])], 200);
       f.y += 4;
+      f.paragrafo(p.t('grafica.schermoLingua'), undefined, true);   // le prime: fuori da qui non ci sono
+      f.fila([...Object.keys(TESTI).map(id => ({ testo: TESTI[id].grafica.nomeLingua, vivo: id === p.lingua, azione: () => { if (id !== p.lingua) p.cambiaLingua(id); } })),
+        document.fullscreenEnabled && { testo: p.t('grafica.schermoIntero'), icona: 'schermo', azione: schermoIntero }]);
+      f.y += 4;
       this.volumi(f, p);
       f.y += 4;
       f.paragrafo(p.t('grafica.scala.titolo'), undefined, true);
@@ -484,9 +486,7 @@ class Schermate extends Phaser.Scene {
         if (this.daCaricare) this.vai('sostituisci'); else this.esito('villaggio.fileSbagliato', {}, true);
       } }, !dalTitolo && { testo: this.v('azzera'), azione: () => this.vai('azzera') }]);
       this.rigaDrive(f, p);
-      f.fila([{ testo: TESTI[p.lingua].sigla, azione: () => p.cambiaLingua() },
-        document.fullscreenEnabled && { testo: p.t('grafica.schermoIntero'), icona: 'schermo', azione: schermoIntero },
-        this.tastoConsigli(p),
+      f.fila([this.tastoConsigli(p),
         !!navigator.getGamepads && { testo: p.t('grafica.controller.titolo'), azione: () => this.vai('controlli') },
         !dalTitolo && { testo: p.t('grafica.iniziale.torna'), azione: () => this.vai('titolo') }]);
     }, this.base);

@@ -4772,6 +4772,8 @@ const INGAGGI = {
   cottimoSbagliato: 'r...........r/rrr.dd.dd.rrr/.rrr.d.d.rrr./..rrr...rrr../.d.rrr.rrr.d./.dd.rrrrr.dd./.dd..rrr..dd./.dd.rrrrr.dd./.d.rrr.rrr.d./..rrr...rrr../.rrr.d.d.rrr./rrr.dd.dd.rrr/r...........r',
 };
 ICONE.push(...Object.values(INGAGGI).map(punti));
+// Il menu nel villaggio
+ICONE.push(punti('.....www/..w..www..w/.wwwwwwwwwww/..wwwwwwwww/..www...www/wwww.....wwww/wwww.....wwww/wwww.....wwww/..www...www/..wwwwwwwww/.wwwwwwwwwww/..w..www..w/.....www'));
 striscia('icone', 13, 13, ICONE.map(r => t => t.scritta(0, 0, r, COLORI)));
 
 // La cima. Macigni: pezzi della Torre che piovono addosso, con la polvere quando arrivano a terra
