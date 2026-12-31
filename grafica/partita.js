@@ -54,7 +54,7 @@ class Partita {
     if (Prova.attiva) {
       Object.assign(this, { progressi: Prova.progressi(), scene: Prova.scene() });
       this.squadra.scelta = true;
-      return Prova.fossa ? schermate.vai('stampede') : Prova.becchino ? (Prova.ombra && this.borgo.arriva('cimitero', R.BECCHINO), schermate.vai('villaggio')) : this.entra(false, 'castello');
+      return Prova.fossa ? schermate.vai('stampede') : Prova.ingaggi ? schermate.vai('villaggio') : Prova.becchino ? (Prova.ombra && this.borgo.arriva('cimitero', R.BECCHINO), schermate.vai('villaggio')) : this.entra(false, 'castello');
     }
     schermate.vai('titolo', nota ? { chiave: nota } : null);
   }
@@ -207,6 +207,7 @@ class Partita {
       this.borgo.arriva('borgo', 'passante');
       return this.schermate.vai('villaggio');
     }
+    if (this.stato?.ingaggio) return this.esciIngaggio();
     if (this.stato?.vena) { this.borgo.arriva('borgo', 'torre'); return this.schermate.apriSubstat(); }   // da lì si era entrati, e lì servono le rune
     if (this.stato?.stampede && this.stato.fase !== 'sconfitta') this.borgo.arriva('cimitero', 'fossa');
     else if (this.stato?.tomba && !this.stato.stampede) this.stato.tomba === R.PROVA ? this.borgo.arriva('casaStrega', 'porta') : this.borgo.arriva('cimitero', this.stato.tomba);
@@ -232,6 +233,7 @@ class Partita {
     const { stato } = this;
     if (stato.stampede) return this.stanza.ambiente('cimitero', stato.piano);   // non sono ombre: sono proprio loro
     if (stato.tomba === R.BECCHINO) return this.stanza.ambiente('cimitero', 'becchino');   // lui sì, e non ha mai lasciato il suo posto
+    if (stato.ingaggio) return this.stanza.ambiente(DATI.ingaggi.capitoli[stato.ingaggio].ambiente || stato.regione, stato.piano);
     const altra = ASPETTO.stagioni[R.stagioneDi(stato)]?.stanza?.[stato.regione];
     // Se dimenticando si spengono le case, lo sfondo è quello con quante cose si sono già dimenticate
     const spente = stato.dimenticati?.length && stato.regione + stato.dimenticati.length;
@@ -244,7 +246,7 @@ class Partita {
     this.schermate.chiudi();
     this.prepara();
     const { stato } = this;
-    if (stato.regione === 'arena' && !stato.tomba && !stato.vena && !this.scene.includes('bimbo')) this.saluta(); else this.ciclo();
+    if (stato.regione === 'arena' && !stato.tomba && !stato.vena && !stato.ingaggio && !this.scene.includes('bimbo')) this.saluta(); else this.ciclo();
   }
   // La stanza con chi c'è adesso, ferma
   prepara() {
@@ -735,6 +737,7 @@ class Partita {
     this.bivio = this.vistaBivio();
     this.quote = this.vistaQuote();
     this.apertura = this.vistaApertura?.() ?? null;
+    this.cottimo = this.vistaCottimo?.() ?? null;
     for (const e of this.stato.conti ? this.stato.eroi : []) Object.assign(this.vista.get(e.id), { certo: +R.saraCritico(this.stato, e), conto: R.saraCritico(this.stato, e) ? 0 : R.contoCritico(this.stato, e) });
     this.nascosti = this.stato.eroi.filter(e => R.vitaNascosta(this.stato, e.id)).map(e => e.id);   // di chi non si legge la vita, finché le carte sono coperte
     // Mentre si anima un'azione le regole sono già oltre: la barra dei turni resta quella di prima
@@ -784,7 +787,7 @@ class Partita {
   }
   // Chi ha la regola da leggere nella targa: chi è indicato, se ne ha una, altrimenti il primo. targa: solo quelle che non ne hanno già una loro
   regolaDi(targa) {
-    const chi = [...this.vista.values()].filter(u => u.regola && u.pv > 0 && !(targa && ['pubblico', 'leggi', 'debiti'].includes(u.regola.id)));
+    const chi = [...this.vista.values()].filter(u => u.regola && u.pv > 0 && !(targa && ['pubblico', 'leggi', 'debiti', 'cottimo'].includes(u.regola.id)));
     return chi.find(u => u.id === this.pannello?.puntato) || chi[0];
   }
   // La regola è rispettata: oro pieno addosso a lui, e ciò che gli costa arriva subito dopo
