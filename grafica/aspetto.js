@@ -154,8 +154,9 @@ const ASPETTO = {
     cappotto:  { ...SEGNAPOSTO, foglio: 'segnaposto/cappotto.png',  modo: 'mischia', scia: 'lutto', largo: 96, alto: 96, piedi: [45, 89], testa: [34, 12, 24, 24], fianco: 26 },
     valigia:   { ...SEGNAPOSTO, foglio: 'segnaposto/valigia.png',   modo: 'mischia', largo: 104, alto: 104, piedi: [51, 95], testa: [52, 40, 24, 24], fianco: 32 },
     portinaio: { ...SEGNAPOSTO, foglio: 'segnaposto/portinaio.png', modo: 'mischia', scia: 'oro', largo: 128, alto: 128, piedi: [57, 105], testa: [47, 31, 24, 24], fianco: 34 },
+    // Da quella rovinata a quella intera: così genera.js di due fogli su tre tiene solo ciò che cambia
+    ...Object.fromEntries([['torreTre', 3], ['torreDue', 2]].map(([id, n]) => [id, { ...SEGNAPOSTO, foglio: `segnaposto/torre-${n}.png`, modo: 'mischia', scia: 'roccia', bocca: [146, 99], largo: 184, alto: 145, piedi: [84, 132], testa: [70, 19, 28, 28], fianco: 48 }])),
     torre:     { ...SEGNAPOSTO, foglio: 'segnaposto/torre.png',     modo: 'mischia', scia: 'roccia', bocca: [146, 99], largo: 184, alto: 145, piedi: [84, 132], testa: [70, 19, 28, 28], fianco: 48, barre: { 2: 'torreDue', 3: 'torreTre' } },
-    ...Object.fromEntries([['torreDue', 2], ['torreTre', 3]].map(([id, n]) => [id, { ...SEGNAPOSTO, foglio: `segnaposto/torre-${n}.png`, modo: 'mischia', scia: 'roccia', bocca: [146, 99], largo: 184, alto: 145, piedi: [84, 132], testa: [70, 19, 28, 28], fianco: 48 }])),
 
     // Il branco dei Sotterranei
     randagio:  { ...SEGNAPOSTO, foglio: 'segnaposto/randagio.png',  modo: 'mischia', testa: [22, 13, 20, 20], fianco: 21 },
@@ -675,9 +676,9 @@ const ASPETTO = {
   },
 
   // I quadri dei finali (finale.js), tutti grandi uguali. fuoco: il punto da tenere al centro dello schermo; quieto: da che altezza in giù, contando dal fuoco, non succede niente e si può scrivere
-  // pagoIo: lui, è rimasto su John e a tavola c'è Jane; lei, il contrario
+  // pagoIo: lui, è rimasto su John e a tavola c'è Jane; lei, il contrario; vuoto, la sedia senza nessuno: serve solo a tenere leggeri gli altri due
   finali: { largo: 1480, alto: 858, fuoco: [740, 500], quieto: 84,
-    pagoIo: { lui: 'segnaposto/finale-pagoIo-lui.png', lei: 'segnaposto/finale-pagoIo-lei.png' }, tetto: 'segnaposto/finale-tetto.png', meta: 'segnaposto/finale-meta.png' },
+    pagoIo: { vuoto: 'segnaposto/finale-pagoIo.png', lui: 'segnaposto/finale-pagoIo-lui.png', lei: 'segnaposto/finale-pagoIo-lei.png' }, tetto: 'segnaposto/finale-tetto.png', meta: 'segnaposto/finale-meta.png' },
 
   // Contro le ombre del cimitero, in qualunque stanza: notte, luce fredda, e il colore che prendono i nemici
   ambienteOmbre: { buio: '#3c4680', giorno: false, luci: [], torcia: 'spettrale', evoca: 'spettrale', grani: [0x86a8f4, 0xd4e4ff], nemici: 0x9db8ff },
