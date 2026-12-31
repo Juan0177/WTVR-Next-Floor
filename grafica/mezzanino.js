@@ -146,7 +146,7 @@ Object.assign(Partita.prototype, {
     if (a?.a.animazioni.apre && a.vivo) a.anima('apre');
     if (b) {
       this.stanza.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpo, 'calda', 500);
-      this.stanza.regia.mirino({ x: b.x, y: b.petto.y }, [ASPETTO.colori.fondo, ASPETTO.colori.oro], { dura: 420, da: 60, a: 22 });
+      this.stanza.regia.mirino(b, [ASPETTO.colori.fondo, ASPETTO.colori.oro], { dura: 420, da: 60, a: 22 });
     }
     return this.stanza.pausa(D.tempi.azione * 1.6);
   },
@@ -254,7 +254,7 @@ Object.assign(Partita.prototype, {
 if (typeof EVENTI !== 'undefined') Object.assign(EVENTI, { apertura: 'attento', chiusa: 'combo', lasciata: 'fallita', inginocchia: 'cade', spezza: 'vetro' });
 
 if (typeof Pannello !== 'undefined') {
-  const { targaNemico, disegnaTarghe, disegnaSkill } = Pannello.prototype, ALTO_SEGNO = 17;
+  const { targaNemico, disegnaTarghe, disegnaSkill } = Pannello.prototype, ALTO_SEGNO = 17, SOTTO_AI_TASTI = 38;
   // Oro pieno: una mossa che costa punti. Scura con il bordo d'oro: un attacco base. Oltre al colore cambiano il segno, pieno o vuoto, e le parole
   Pannello.prototype.targhetta = function (g, x, y, l, a, come) { const C = ASPETTO.colori; this.scheda(x, y, l, a, come === 'forte' ? C.oro : C.fondo, come === 'forte' ? C.fondo : C.oro, g, come === 'forte' ? 1 : 2); };
   Pannello.prototype.segnoAperta = come => ASPETTO.icone.nomi.indexOf(come === 'forte' ? 'punto' : 'puntoVuoto');
@@ -263,11 +263,13 @@ if (typeof Pannello !== 'undefined') {
     const nome = targaNemico.call(this, q, mirando), p = this.partita, a = p.apertura;
     if (a?.bersaglio !== q.n.id || a.fatta) return nome;
     const { attore, su, t } = q, C = ASPETTO.colori, detto = p.tAperta(a.come), l = this.larga(detto) + 26, [da, fino] = this.bordi(), centro = attore.casa.x, x = Math.max(da, Math.min(fino - l, centro - Math.floor(l / 2)));
+    const petto = nome.y - ALTO_SEGNO - 1 < this.scena.formato.inquadra[1] + SOTTO_AI_TASTI;   // chi è alto ha il nome già contro i pulsanti: il segno gli sta addosso
     return { ...nome, disegna: scarto => {
-      const [rx, ry, rl, ra] = nome.disegna(scarto), y = ry - ALTO_SEGNO - 1, X = x - centro, Y = y - attore.casa.y;
+      const [rx, ry, rl, ra] = nome.disegna(scarto), y = petto ? attore.casa.y - Math.round(q.alta * 0.34) : ry - ALTO_SEGNO - 1, X = x - centro, Y = y - attore.casa.y;
       this.targhetta(t.g, X, Y, l, ALTO_SEGNO, a.come);
       t.pezzi.add(this.scena.add.image(X + 4, Y + 2, ASPETTO.icone.foglio, this.segnoAperta(a.come)).setOrigin(0));
       su(X + 20, Y + 4, detto, a.come === 'forte' ? C.fondo : C.oro);
+      if (petto) return [rx, ry, rl, ra];
       const inizio = Math.min(rx, x);
       return [inizio, y, Math.max(rx + rl, x + l) - inizio, ra + ALTO_SEGNO + 1];
     } };

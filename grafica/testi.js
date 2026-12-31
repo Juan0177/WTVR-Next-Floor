@@ -421,8 +421,8 @@ TESTI.en.grafica = {
   },
   // Il Mezzanino: la mossa aperta, nella sua targa, sopra al nemico e nei messaggi. dove: dalla più lunga alla più corta, la prima che ci sta
   aperture: {
-    dove: { forte: ['{chi} finishes on {bersaglio}: a move that costs points', 'Finish on {bersaglio}: costs points', '{bersaglio}: costs points'], leggera: ['{chi} finishes on {bersaglio}: a basic attack', 'Finish on {bersaglio}: basic attack', '{bersaglio}: basic attack'] },
-    chiunque: 'Anyone',
+    dove: { forte: ['On {bersaglio}: {chi} uses a move that costs points', 'Finish on {bersaglio}: costs points', '{bersaglio}: costs points'], leggera: ['On {bersaglio}: {chi} uses a basic attack', 'Finish on {bersaglio}: basic attack', '{bersaglio}: basic attack'] },
+    chiunque: 'one of you',
     forte: 'COSTS POINTS',
     leggera: 'BASIC ATTACK',
     finita: 'Move finished',
@@ -1177,8 +1177,8 @@ TESTI.it.grafica = {
   },
   // Il Mezzanino: la mossa aperta, nella sua targa, sopra al nemico e nei messaggi. dove: dalla più lunga alla più corta, la prima che ci sta
   aperture: {
-    dove: { forte: ['{chi} finisce su {bersaglio}: una mossa che costa punti', 'Finisci su {bersaglio}: costa punti', '{bersaglio}: costa punti'], leggera: ['{chi} finisce su {bersaglio}: un attacco base', 'Finisci su {bersaglio}: attacco base', '{bersaglio}: attacco base'] },
-    chiunque: 'Chiunque',
+    dove: { forte: ['Su {bersaglio}: {chi} usa una mossa che costa punti', 'Finisci su {bersaglio}: costa punti', '{bersaglio}: costa punti'], leggera: ['Su {bersaglio}: {chi} usa un attacco base', 'Finisci su {bersaglio}: attacco base', '{bersaglio}: attacco base'] },
+    chiunque: 'uno di voi',
     forte: 'COSTA PUNTI',
     leggera: 'ATTACCO BASE',
     finita: 'Mossa finita',
