@@ -6,7 +6,7 @@ function finita(gilda = true) {
   const p = R.nuoviProgressi();
   for (const m of [p.completate, p.vinti]) for (const id in m) m[id] = 1;
   p.reclute = TUTTI.filter(id => DATI.personaggi[id]?.arrivo || DATI.personaggi[id]?.comprabile);
-  Object.assign(p, { oro: 1e6, quest: 3 });
+  Object.assign(p, { oro: 1e6, quest: 3, ingaggi: [...R.capitoli] });
   for (const id in p.gear) if (D.gear[id].iniziale) p.gear[id] = D.gear[id].livelli.length;
   if (gilda) { R.costruisciGilda(p); for (const id of SEI) assert.ok(R.arruola(p, id)); gildaCresciuta(R, p); }
   return p;

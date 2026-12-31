@@ -237,7 +237,7 @@ class Schermate extends Phaser.Scene {
       this.zooma(Math.exp(-Math.max(-150, Math.min(150, quanto)) * 0.0015), p);
     });
     this.input.keyboard?.on('keydown-ESC', e => { if (!this.indietro && !this.spiegazione.aperta || this.tasto === e) return; this.tasto = e; this.spiegazione.aperta ? this.spiegazione.chiudi() : this.indietro(); });
-    this.input.keyboard?.on('keydown', e => { this.tastoTitolo(e); this.tastoTorre(e); this.tastoTomba(e); this.tastoTab(e); this.tastoZoom(e); this.tastoNegozio(e); this.tastoSubstat(e); this.tastoPezzo(e); this.tastoParti(e); this.tastoUlti(e); this.tastoElenco(e); this.tastoSalvate(e); });
+    this.input.keyboard?.on('keydown', e => { this.tastoTitolo(e); this.tastoTorre(e); this.tastoTomba(e); this.tastoTab(e); this.tastoZoom(e); this.tastoNegozio(e); this.tastoSubstat(e); this.tastoPezzo(e); this.tastoParti(e); this.tastoUlti(e); this.tastoElenco(e); this.tastoSalvate(e); this.tastoIngaggi(e); });
   }
   // Lo skill tree e il negozio hanno ognuno una pagina loro, e una sezione nella sala d'armi (bottega.js): i tasti valgono in tutte e due
   nellAlbero() { return this.luogo === 'albero' || (this.luogo === 'bottega' && this.parte === 'albero'); }
@@ -512,7 +512,7 @@ class Schermate extends Phaser.Scene {
         { testo: p.t('grafica.elencoQuest.titolo'), azione: () => this.apriQuest(true) },
         { testo: p.t('grafica.bestiario.titolo'), azione: () => this.apriBestiario(true) },
         { testo: this.tornando(p.stato), azione: () => p.esci() }]);
-      f.paragrafo(p.stato.scuola ? this.scuola('pausa') : p.stato.sfida ? p.t('grafica.quest.testo') : p.stato.saggio ? this.testoSaggio(p.stato.saggio) : p.t('grafica.pausaSalvata'), undefined, true);
+      f.paragrafo(p.stato.scuola ? this.scuola('pausa') : p.stato.sfida ? p.t('grafica.quest.testo') : p.stato.ingaggio ? this.ing('pausa') : p.stato.saggio ? this.testoSaggio(p.stato.saggio) : p.t('grafica.pausaSalvata'), undefined, true);
     });
     this.indietro = () => this.chiudi();
   }
@@ -1191,7 +1191,7 @@ class Schermate extends Phaser.Scene {
     f.paragrafo(p.t('ui.recupero', { elenco: p.stato.eroi.map(e => (e.pv > 0 ? `${p.nomeEroe(e.id)} ${p.cifra(e.pvPrima)} → ${p.cifra(e.pv)}` : p.t('ui.giu', { chi: p.nomeEroe(e.id) }))).join(', ') }), undefined, true);
     this.restaGiu(f, p);
   }
-  restaGiu(f, p) { if (this.aTerra(p.stato)) f.paragrafo(p.t(p.stato.ondata ? 'ondate.aTerra' : 'ui.restaGiu'), ASPETTO.colori.male, true); }
+  restaGiu(f, p) { if (this.aTerra(p.stato)) f.paragrafo(p.t(p.stato.ondata ? 'ondate.aTerra' : p.stato.ingaggio ? 'ingaggi.aTerra' : 'ui.restaGiu'), ASPETTO.colori.male, true); }
   riposo(f, p) {
     const { stato } = p, scelte = R.potenziabili(stato), percento = Math.round(D.generali.curaRiposo * 100), giu = this.aTerra(stato);
     const fatto = (...scelta) => { if (R.riposa(stato, ...scelta)) { Effetti.fai('cura'); this.riposato(p); } };
@@ -1254,5 +1254,5 @@ class Schermate extends Phaser.Scene {
       this.vitaDopo(f, p);
     });
   }
-  tornando(stato) { return stato.scuola ? this.scuola('torna') : stato.sfida ? this.partita.t('grafica.quest.torna') : stato.saggio ? this.partita.t('sede.torna') : stato.tomba ? this.partita.tOmbra(stato.tomba, 'ritorna') : stato.vena ? this.partita.tVena('torna') : this.v('indietro'); }
+  tornando(stato) { return stato.scuola ? this.scuola('torna') : stato.sfida ? this.partita.t('grafica.quest.torna') : stato.ingaggio ? this.ing('torna') : stato.saggio ? this.partita.t('sede.torna') : stato.tomba ? this.partita.tOmbra(stato.tomba, 'ritorna') : stato.vena ? this.partita.tVena('torna') : this.v('indietro'); }
 }

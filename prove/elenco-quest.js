@@ -183,14 +183,29 @@ test('si salva quale si segue, e un salvataggio di prima o rovinato non dà erro
   for (const x of [undefined, null, 3, 'x', [], { segue: 4, lette: 'a' }, { lette: { a: -1, b: 'x' } }]) assert.deepEqual(Quest.letto(x), Quest.nuovo());
 });
 
-test('chi si assume alla sede: prima i primi, dopo il Giardino anche i nuovi delle due squadre', () => {
+test('chi si assume alla sede: prima i primi, dopo il Giardino anche i nuovi delle due squadre, man mano che si trovano', () => {
   const p = partita(q => { finite('tribunale')(q); q.gilda = [...R.primiGilda]; }), nuovi = Object.keys(DATI.personaggi).filter(R.comprabile), q = () => una(p, 'gilda');
   assert.equal(q().stato, 'ferma');
   assert.ok(q().passi[2].chiuso);
   finite('giardino')(p.progressi);
+  assert.ok(!Quest.daAssumere(p).some(id => nuovi.includes(id)), 'non sono ancora arrivati');
+  assert.equal(q().stato, 'ferma'); assert.equal(q().attesa, TESTI.it.grafica.elencoQuest.attese.carro);
+  p.progressi.ingaggi = ['galera'];
+  assert.deepEqual([q().stato, q().passi[1].conta], ['attiva', [R.primiGilda.length, R.primiGilda.length + 2]]);
+  p.progressi.ingaggi = [...R.capitoli];
   const tutti = Quest.daAssumere(p);
   assert.ok(nuovi.length && nuovi.every(id => tutti.includes(id)) && !tutti.includes(DATI.gilda.quest.chi));
   assert.deepEqual([q().stato, q().passi[1].conta], ['attiva', [R.primiGilda.length, tutti.length]]);
   p.progressi.reclute.push(...nuovi); p.progressi.gilda = tutti.filter(id => R.dellaGilda(id));
   assert.equal(q().stato, 'finita');
+});
+test('gli otto si riprendono dal carro: un passo per capitolo, e il Caporale si legge solo dopo che è venuto', () => {
+  const p = partita(q => { finite('giardino')(q); q.gilda = [...R.primiGilda]; }), q = () => una(p, 'ingaggi'), [ultimo, ...primi] = [...R.capitoli].reverse();
+  assert.ok(!una(partita(finite('tribunale')), 'ingaggi'));
+  assert.deepEqual(q().meta, { apri: 'ingaggi', luogo: 'carro' });
+  assert.deepEqual([q().stato, q().passi.filter(x => x.testo).length >= primi.length], ['attiva', true]);
+  assert.ok(!JSON.stringify(q()).includes(TESTI.it.ingaggi.capitoli[ultimo].nome), 'il finale non si svela');
+  p.progressi.ingaggi = ['banco']; assert.equal(q().passi.filter(x => x.fatto).length, 1, 'in qualunque ordine');
+  p.progressi.ingaggi = primi; p.scene.push('caporale'); assert.equal(q().stato, 'attiva'); assert.equal(q().passi.at(-1).fatto, false);
+  p.progressi.ingaggi = [...R.capitoli]; assert.equal(q().stato, 'finita');
 });

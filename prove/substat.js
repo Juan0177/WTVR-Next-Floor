@@ -13,7 +13,7 @@ function progressi(fino = 'tribunale', { gilda = false } = {}) {
   for (const id of COMPAGNI.slice(0, finite.length)) { p.reclute.push(id); R.scegliRecluta(p, id); }
   for (const id of Object.keys(p.livelli)) p.livelli[id] = DATI.regioni[fino].livelloMassimo || 1;
   for (const id of PEZZI) if (D.gear[id].iniziale && id in p.gear) p.gear[id] = R.livelloMassimo(p, id);
-  if (gilda) { p.oro = 1e7; p.quest = 3; R.costruisciGilda(p); for (const id of R.inVetrina(p)) assert.ok(R.arruola(p, id), id); gildaCresciuta(R, p); p.oro = 0; }
+  if (gilda) { p.oro = 1e7; p.quest = 3; p.ingaggi = [...R.capitoli]; R.costruisciGilda(p); for (const id of R.inVetrina(p)) assert.ok(R.arruola(p, id), id); gildaCresciuta(R, p); p.oro = 0; }
   p.rune = 1000;
   return p;
 }

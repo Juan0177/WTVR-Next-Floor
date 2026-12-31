@@ -75,7 +75,7 @@ const STORIA = Object.keys(D.personaggi).filter(R.comprabile), GILDA = Object.ke
 // giardino: se è finito. Ci sono i sei di prima, e il resto è da comprare
 function sede(lingua, [largo, alto], giardino, prepara = () => {}, nomi) {
   const S = schermata(lingua, largo, alto, s => s[s.luogo](s.corpo, s.partita), nomi), pr = S.partita.progressi;
-  finita(pr); pr.gilda = [...SEI]; pr.completate.giardino = +giardino; pr.oro = 1e6;
+  finita(pr); pr.gilda = [...SEI]; pr.completate.giardino = +giardino; pr.ingaggi = giardino ? [...R.capitoli] : []; pr.oro = 1e6;
   S.vai = luogo => { S.luogo = luogo; S.rifai(); };
   S.luogo = 'gilda'; prepara(S); S.rifai();
   return S;

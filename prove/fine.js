@@ -2,7 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const { ASPETTO, DATI, TESTI, R, Controller, Partita, schermata, dentro } = require('./schermata'), { MAPPE, mappaDi, CASELLA, TOMBE } = require('../grafica/mappe.js'), D = R.dati;
 const LINGUE = Object.keys(TESTI), FORMATI = [[640, 360], [360, 640], [1280, 720]], SEI = require('./carica').seiGilda(DATI), copia = x => JSON.parse(JSON.stringify(x)), leggi = f => fs.readFileSync(path.join(__dirname, '../grafica', f), 'utf8');
-const Borgo = new Function('ASPETTO', 'DATI', 'D', 'R', 'TESTI', 'MAPPE', 'mappaDi', 'CASELLA', 'TOMBE', 'Phaser', 'Effetti', leggi('borgo.js') + leggi('quest.js') + '; return Borgo;')(ASPETTO, DATI, D, R, TESTI, MAPPE, mappaDi, CASELLA, TOMBE, { Scene: class {} }, { fai() {} });
+const Borgo = new Function('ASPETTO', 'DATI', 'D', 'R', 'TESTI', 'MAPPE', 'mappaDi', 'CASELLA', 'TOMBE', 'Phaser', 'Effetti', leggi('borgo.js') + leggi('quest.js') + leggi('carro.js') + '; return Borgo;')(ASPETTO, DATI, D, R, TESTI, MAPPE, mappaDi, CASELLA, TOMBE, { Scene: class {} }, { fai() {} });
 
 // Tutto finito, con la gilda al completo. squadra: chi va con John e Jane
 function progressi({ squadra = ['chierica', 'pietra', 'fuochista', 'assassino'], volte = 3 } = {}) {
@@ -202,7 +202,7 @@ test('non c\'è quando prima serve il villaggio, e la pagina lo dice', () => {
   assert.ok(!ripeti(casa)); assert.ok(casa.cornice.pulsanti.some(b => b.t === casa.inCasa('riporta.titolo')) && torna(casa));
 });
 test('quello che il villaggio ha da dire è quello che racconta davvero: finito quello, si può ripetere', async () => {
-  const p = Object.assign(Object.create(Partita.prototype), { lingua: 'it', progressi: progressi(), scene: ['passante'], salva() {} }), b = Object.assign(Object.create(Borgo.prototype), { partita: p, salutato: true, gente: [], async battute() {}, async duetto(nome) { if (!p.scene.includes(nome)) p.scene.push(nome); }, async moneta() { p.scene.push('moneta'); }, arriva() {} });
+  const p = Object.assign(Object.create(Partita.prototype), { lingua: 'it', progressi: progressi(), scene: ['passante'], salva() {} }), b = Object.assign(Object.create(Borgo.prototype), { partita: p, salutato: true, gente: [], async battute() {}, async davantiAlCarro() {}, passa: f => f(), porta() {}, async duetto(nome) { if (!p.scene.includes(nome)) p.scene.push(nome); }, async moneta() { p.scene.push('moneta'); }, arriva() {} });
   p.squadra = p.squadraNuova();
   let giri = 0;
   while (b.novita && giri < 6) { if (p.attendeRitorno()) p.scene.push('ritorno'); b.rientrati = true;   // il ritorno del rapito si vede prima di arrivare al villaggio (finale.js)

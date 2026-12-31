@@ -77,6 +77,10 @@ nellaPagina('si va e si torna camminando: torre, due squadre, cimitero', async (
   const tomba = await segui(p, 'P.sfida("re")');
   cammina(tomba, chi[0]);
   assert.equal(await p.evaluate(() => V.meta.dove), 'cimitero');
+  // Dal carro: chi si va a riprendere cammina già con loro
+  const carro = await segui(p, 'Object.assign(P, { stato: null }); P.progressi.completate.giardino = 1; P.scene.push(ASPETTO.ingaggi.ingressi.botti.segna); P.ingaggio("botti")');
+  cammina(carro, 4);
+  assert.deepEqual(await p.evaluate(() => [V.meta.dove, V.meta.regione, V.meta.nome() === P.schermate.nomeCapitolo('botti'), P.stato.ingaggio]), ['torre', 'giardino', true, 'botti']);
   // Chi cade si risveglia a casa, senza strada da fare
   assert.deepEqual(await p.evaluate(() => { P.stato = R.iniziaRun(P.progressi, 1, false, 'cripta'); P.stato.fase = 'sconfitta'; P.esci(); return [V.attivo, P.borgo.nome]; }), [false, 'casa']);
 });

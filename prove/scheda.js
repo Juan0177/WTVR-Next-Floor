@@ -11,7 +11,7 @@ function tutto(p) {                           // ogni pezzo, nodo e tratto che c
   for (const id of eroi) p.livelli[id] = 10;
   p.stampede.vinte = 1;                       // anche le ulti di John e Jane da soli
 }
-function assumi(p) { Object.assign(p, { oro: 1e6, quest: 3 }); R.costruisciGilda(p); for (const id of Object.keys(DATI.gilda.personaggi)) assert.ok(R.arruola(p, id)); for (const g of Object.keys(DATI.gilda.gear)) p.gear[g] = DATI.gilda.gear[g].livelli.length; }
+function assumi(p) { Object.assign(p, { oro: 1e6, quest: 3, ingaggi: [...R.capitoli] }); R.costruisciGilda(p); for (const id of Object.keys(DATI.gilda.personaggi)) assert.ok(R.arruola(p, id)); for (const g of Object.keys(DATI.gilda.gear)) p.gear[g] = DATI.gilda.gear[g].livelli.length; }
 function scheda(lingua, largo, alto, { pieno = true, scelta = true, nomi } = {}) {
   const S = schermata(lingua, largo, alto, S => S.eroi(S.corpo, S.partita), nomi), p = S.partita;
   if (pieno) tutto(p.progressi);
@@ -82,7 +82,7 @@ for (const [largo, alto] of FORMATI) for (const lingua of lingue) for (const [ca
 for (const [largo, alto] of FORMATI) for (const lingua of lingue) test(`gilda ${largo}x${alto} ${lingua}: le stesse parti, anche per chi non è ancora assunto`, () => {
   const S = schermata(lingua, largo, alto, S => S.assumi(S.corpo, S.partita)), p = S.partita, pr = p.progressi;
   tutto(pr);
-  Object.assign(pr, { oro: 1e6, quest: 3 });
+  Object.assign(pr, { oro: 1e6, quest: 3, ingaggi: [...R.capitoli] });
   R.costruisciGilda(pr);
   for (const assunti of [false, true]) for (const id of Object.keys(DATI.gilda.personaggi)) {
     if (assunti && !pr.gilda.includes(id)) assert.ok(R.arruola(pr, id));
