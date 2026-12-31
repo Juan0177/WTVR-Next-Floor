@@ -18,7 +18,8 @@ Object.assign(Schermate.prototype, {
     this.pagina(this.sede('nome'), () => {
       if (dopo.length) f.paragrafo(this.sede('chiusi', { numero: dopo.length, regione: p.nomeRegione(D.personaggi[dopo[0]].dopo) }), C.oro);
       for (const { id, chi, chiusi } of gruppi) {
-        this.sezione(f, this.titoloGruppo(id), `${chi.filter(x => this.assunto(x)).length}/${chi.length + chiusi.length}`);
+        const titolo = [this.titoloGruppo(id), this.sede(id === 'gilda' ? 'nome' : 'storia')];   // con due nomi larghissimi resta quello corto
+        this.sezione(f, titolo.find(t => f.larga(t) < f.largo - 50) || titolo[1], `${chi.filter(x => this.assunto(x)).length}/${chi.length + chiusi.length}`);
         f.y -= 4;
         f.paragrafo(this.sede('dove' + (id === 'gilda' ? 'Gilda' : 'Storia'), this.chiGuida()));
         f.colonne([...chi, ...chiusi].map(x => () => this.postoGilda(f, x, chiusi.includes(x))), ASPETTO.scheda.bacheca.minimo);

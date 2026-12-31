@@ -45,8 +45,8 @@ function scrivi({ l, a, px }) {
   for (const n of new Set([minimo, 8])) {                            // con 8 bit a volte le ripetizioni si vedono meglio
     const passo = Math.ceil(l * n / 8) + 1, righe = Buffer.alloc(passo * a);
     for (let y = 0; y < a; y++) for (let x = 0; x < l; x++) righe[y * passo + 1 + (x * n >> 3)] |= numeri[y * l + x] << (8 - n - (x * n & 7));
-    for (const strategy of [zlib.constants.Z_DEFAULT_STRATEGY, zlib.constants.Z_FILTERED]) {
-      const d = zlib.deflateSync(righe, { level: 9, memLevel: 8, strategy });
+    for (const strategy of [zlib.constants.Z_DEFAULT_STRATEGY, zlib.constants.Z_FILTERED]) for (const memLevel of [5, 6, 7, 8, 9]) {   // con meno memoria i blocchi sono più corti, e a volte pesano meno
+      const d = zlib.deflateSync(righe, { level: 9, memLevel, strategy });
       if (!dati || d.length < dati.length) { dati = d; bit = n; }
     }
   }
