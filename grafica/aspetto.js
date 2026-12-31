@@ -31,8 +31,8 @@ const gearDi = (arma, armatura) => ({ arma: vestito('gear', arma), armatura: ves
 const ASPETTO = {
   // Chi non è qui, o indossa un pezzo che qui non c'è, resta com'è in "unita" e in "passi". I disegni li fa strumenti/vestiti.js
   gear: {
-    lui: gearDi({ spada: 11, cannone: 1, zannaRe: 1, lamaCampionessa: 1, lamaVetro: 1, lamaMeridiana: 1, lamaSipario: 1, lamaVerdetto: 1, lamaBrina: 1, lamaPozzo: 1, spadone: 1, lamaCrocevia: 1, lamaAzzardo: 1 }, { corazza: 11, piastra: 1, corazzaSpalle: 1, corazzaGiuramento: 1 }),
-    lei: gearDi({ arco: 11, arcoOttone: 1, arcoCristallo: 1, arcoMeteora: 1, arcoRibalta: 1, arcoEditto: 1, arcoRovo: 1, arcoCarrucola: 1, arcoCorto: 1, arcoGrandine: 1, arcoRipetizione: 1 }, { mantello: 11, veloRe: 1, mantoApplausi: 1, mantelloScatto: 1, mantelloParola: 1 }),
+    lui: gearDi({ spada: 11, cannone: 1, zannaRe: 1, lamaCampionessa: 1, lamaVetro: 1, lamaMeridiana: 1, lamaSipario: 1, lamaVerdetto: 1, lamaBrina: 1, lamaPozzo: 1, spadone: 1, lamaCrocevia: 1, lamaAzzardo: 1, lamaPostoVuoto: 1, lamaCicatrice: 1 }, { corazza: 11, piastra: 1, corazzaSpalle: 1, corazzaSuperstite: 1, corazzaGiuramento: 1 }),
+    lei: gearDi({ arco: 11, arcoOttone: 1, arcoCristallo: 1, arcoMeteora: 1, arcoRibalta: 1, arcoEditto: 1, arcoRovo: 1, arcoCarrucola: 1, arcoCorto: 1, arcoGrandine: 1, arcoRipetizione: 1, arcoVedovo: 1, arcoFilaIndiana: 1 }, { mantello: 11, veloRe: 1, mantoApplausi: 1, mantelloScatto: 1, mantelloApnea: 1, mantelloParola: 1 }),
     chierica: gearDi({ bastone: 11, scettroTrionfo: 1, mazzaPenitente: 1, bastoneAurora: 1, bastoneLitania: 1 }, { veste: 11, vesteBrace: 1, vesteRosone: 1, mantoStellato: 1, abitoScena: 1, togaBianca: 1, mantoPetali: 1, mantoAcqua: 1, vesteVespri: 1, mantoComunione: 1 }),
     pietra: gearDi({ pugni: 11, pugniSpecchio: 1, ricci: 1, pugniValanga: 1, pugniFaglia: 1 }, { lastra: 11, cuoreMarmo: 1, quadrante: 1, mascheraGesso: 1, corazzaColonna: 1, corazzaCorteccia: 1, corazzaVera: 1, lastraViva: 1, corazzaIncastro: 1 }),
     gladiatrice: gearDi({ gemelle: 11, gemelleSchegge: 1, lancette: 1, doppioFioretto: 1, spadeEditto: 1, cesoieGemelle: 1, gemelleMoneta: 1, contropunte: 1, gemelleIncalzanti: 1, gemelleCondanna: 1 }, { cuoio: 11, cuoioSentinella: 1, cuoioAlleanza: 1 }),
@@ -188,6 +188,14 @@ const ASPETTO = {
     tuttoONiente:  { icona: 'punto', luce: 'ulti', forte: true, scossa: 14 },
     promessa:      { icona: 'promessa', luce: 'calda', scossa: 8 },
     mantenuta:     { icona: 'mantenuta', luce: 'ulti', forte: true, scossa: 20 },
+    // Quelle di John e di Jane da soli. prosegue: le frecce dopo la prima di Una dopo l'altra
+    fiancoVuoto:   { icona: 'marchio', luce: 'rossa', forte: true, scossa: 10 },
+    ancoraInPiedi: { icona: 'tenace', luce: 'rossa', forte: true, scossa: 14 },
+    chiResta:      { icona: 'attira', luce: 'rossa', scossa: 6 },
+    frecciaPerDue: { icona: 'legame', luce: 'fredda', forte: true, scossa: 10 },
+    unaDopoLaltra: { icona: 'raffica', luce: 'fredda', forte: true, scossa: 8 },
+    fiatoSospeso:  { icona: 'turno', luce: 'fredda' },
+    prosegue:      { luce: 'fredda' },
     alba:          { luce: 'calda', icona: 'cura' },
     frana:         { icona: 'granito', luce: 'fredda', forte: true, scossa: 9 },
     vespro:        { icona: 'luna', luce: 'fredda' },
@@ -506,11 +514,11 @@ const ASPETTO = {
              anziano: 'segnaposto/passo-anziano.png', custode: 'segnaposto/passo-custode.png', bambina: 'segnaposto/passo-bambina.png', contadino: 'segnaposto/passo-contadino.png', madre: 'segnaposto/passo-madre.png',
              turista: 'segnaposto/passo-turista.png', viaggiatrice: 'segnaposto/passo-viaggiatrice.png', guida: 'segnaposto/passo-guida.png', cliente: 'segnaposto/passo-cliente.png', fabbro: 'segnaposto/passo-fabbro.png',
              liutaia: 'segnaposto/passo-liutaia.png', flautista: 'segnaposto/passo-flautista.png', signora: 'segnaposto/passo-signora.png', becchino: 'segnaposto/passo-becchino.png', strega: 'segnaposto/passo-strega.png', capogilda: 'segnaposto/passo-capogilda.png', passante: 'segnaposto/passo-passante.png',
-             fratello: 'segnaposto/passo-fratello.png', tamburina: 'segnaposto/passo-tamburina.png', scalzo: 'segnaposto/passo-scalzo.png' },
+             fratello: 'segnaposto/passo-fratello.png', tamburina: 'segnaposto/passo-tamburina.png', scalzo: 'segnaposto/passo-scalzo.png', ottavia: 'segnaposto/passo-ottavia.png' },
     // Ciò che cambia durante la partita: prima e dopo. Le tombe si aprono quando si batte chi c'è sepolto, l'albero quando si parla con il becchino
     cose: { sedeGilda: ['segnaposto/cantiere-gilda.png', 'segnaposto/sede-gilda.png'], alberoSecco: ['segnaposto/albero-secco.png', 'segnaposto/albero-ombre.png', 'segnaposto/albero-sangue.png'],
             fontana: ['segnaposto/fontana-coppia.png', 'segnaposto/fontana-senza-teste.png'], fossaComune: ['segnaposto/fossa-aperta.png', 'segnaposto/fossa-senza-vanga.png'],
-            solchi: ['segnaposto/solchi.png'], registro: ['segnaposto/registro.png'], vanga: ['segnaposto/vanga.png'], freccia: ['segnaposto/cartello-freccia.png'], impronte: ['segnaposto/impronte.png'], tombaBecchino: ['segnaposto/tomba-becchino.png'], fossePiccole: ['segnaposto/fosse-piccole.png'],
+            solchi: ['segnaposto/solchi.png'], registro: ['segnaposto/registro.png'], vanga: ['segnaposto/vanga.png'], freccia: ['segnaposto/cartello-freccia.png'], impronte: ['segnaposto/impronte.png'], tombaBecchino: ['segnaposto/tomba-becchino.png'], fossePiccole: ['segnaposto/fosse-piccole.png'], salaArmi: ['segnaposto/sede-armi.png'],
             ...Object.fromEntries([['guardiano', 're'], ['capomastro', 'colosso'], ['beniamino', 'campionessa'], ['mastro', 'regina'], ['orologiaio', 'astronoma'], ['suggeritore', 'impresario'], ['avvocato', 'giudice'], ['spaventapasseri', 'orso', 'giardiniera'], ['verricello', 'riflesso', 'custode']].flatMap(fila => [...fila.slice(0, -1).map(g => [g, ['segnaposto/tomba-chiusa.png', `segnaposto/tomba-${g}.png`]]), ...fila.slice(-1).map(b => [b, ['segnaposto/tomba-chiusa-boss.png', `segnaposto/tomba-${b}.png`]])])) },
     volti: { bambina: [0, 4], fratello: [0, 2], strega: [0, 1], juan: [8, 1] },               // da dove si ritaglia il volto, 16x16; per gli altri [0, 0]
     // La moneta di Juan: quanto è grande, quanto sale, i mezzi giri che fa, quanto dura e quanto resta. facce: rettangoli dal centro [x, y, largo, alto], testa e croce
@@ -522,11 +530,12 @@ const ASPETTO = {
     scene: { pianerottolo: Array.from({ length: 16 }, (_, i) => ['lui', 'lei'][i % 2]), torre: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'],
               strada: ['lui', 'lei'], risorti: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'avviso'], quiete: ['lei', 'lui', 'lei', 'lui', 'lei'], pista: ['lei', 'lui', 'lei', 'lui', 'lei', 'avviso'], sepolti: ['lapidi', 'lei', 'lui', 'lei', 'avviso'], ombra: ['becchino', 'lui', 'lei', 'becchino', 'lui', 'becchino', 'lei', 'becchino', 'lui', 'becchino', 'lei'],
              riposo: ['becchino', 'lui', 'becchino', 'lei', 'becchino', 'lui', 'becchino', 'lei', 'becchino', 'lui', 'becchino', 'lei', 'becchino', 'registro', 'becchino', 'lui'], pietra: ['avviso', 'lui', 'lei', 'avviso'], padrona: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], inizio: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], guardiano: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], re: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei'],
-             colosso: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], campionessa: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], regina: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], astronoma: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], impresario: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], giudice: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], giardiniera: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], custode: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], bimbo: ['bimbo'], cimitero: ['becchino', 'lui', 'becchino', 'lei', 'becchino', 'lui', 'becchino'], cresciuto: ['avviso'], ricco: ['avviso'], squadra: ['avviso', 'avviso'], sesto: ['avviso'], cantiere: ['avviso'], permesso: ['avviso', 'capogilda', 'lui', 'capogilda', 'lei', 'capogilda', 'lui', 'capogilda', 'lui', 'capogilda', 'lei', 'capogilda'], sede: ['avviso', 'capogilda', 'lui', 'lei', 'capogilda', 'lei', 'capogilda'], indizio: ['capogilda', 'lui', 'capogilda', 'lei', 'capogilda'], passante: ['passante', 'lui', 'passante', 'lei', 'passante', 'lui', 'passante'], sfidaVinta: ['passante', 'lei', 'passante'], forgia: ['avviso'], strega: ['avviso'], incontro: ['strega', 'lui', 'strega', 'lei', 'strega', 'lui', 'strega', 'lei', 'strega', 'lui', 'strega', 'lei', 'strega', 'lui'], promossi: ['strega', 'lei', 'strega'], autografo: ['turista', 'lui', 'lei', 'lui', 'turista', 'lei', 'lui'] },   // chi parla, una voce per battuta
+             colosso: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], campionessa: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], regina: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], astronoma: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], impresario: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], giudice: ['lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], giardiniera: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei'], custode: ['lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui', 'lei', 'lui'], bimbo: ['bimbo'], cimitero: ['becchino', 'lui', 'becchino', 'lei', 'becchino', 'lui', 'becchino'], cresciuto: ['avviso'], ricco: ['avviso'], squadra: ['avviso', 'avviso'], sesto: ['avviso'], cantiere: ['avviso'], permesso: ['avviso', 'capogilda', 'lui', 'capogilda', 'lei', 'capogilda', 'lui', 'capogilda', 'lui', 'capogilda', 'lei', 'capogilda'], sede: ['avviso', 'capogilda', 'lui', 'lei', 'capogilda', 'lei', 'capogilda'], indizio: ['capogilda', 'lui', 'capogilda', 'lei', 'capogilda'], passante: ['passante', 'lui', 'passante', 'lei', 'passante', 'lui', 'passante'], sfidaVinta: ['passante', 'lei', 'passante'], forgia: ['avviso'], strega: ['avviso'], incontro: ['strega', 'lui', 'strega', 'lei', 'strega', 'lui', 'strega', 'lei', 'strega', 'lui', 'strega', 'lei', 'strega', 'lui'], promossi: ['strega', 'lei', 'strega'], autografo: ['turista', 'lui', 'lei', 'lui', 'turista', 'lei', 'lui'],
+             ottavia: ['ottavia', 'lui', 'ottavia', 'lei', 'ottavia', 'lui', 'ottavia', 'lei', 'ottavia'] },   // chi parla, una voce per battuta
     // La quest del becchino: chi parla davanti a ogni indizio, nell'ordine in cui si incontrano salendo il viale. Le parole sono in grafica.becchino
     indizi: { solchi: ['solchi', 'lei', 'lui', 'lei'], vanga: ['vanga', 'lei', 'lui', 'lei', 'lui'], registro: ['registro', 'lui', 'lei', 'registro', 'lui'], freccia: ['freccia', 'lui', 'lei', 'lui'] },
     scavo: { colpi: 3, ogni: 420, scossa: [140, 0.005], terra: [0x6a4e40, 0x46322c] },   // quante palate, ogni quanti millisecondi, quanto trema e di che colore è la terra che vola
-    segnate: ['moneta', 'sangue', 'solchi', 'vanga', 'registro', 'freccia', 'battuto', 'portinaio'],                      // viste anche queste una volta sola, ma le frasi non sono tra quelle di "scene"
+    segnate: ['moneta', 'sangue', 'solchi', 'vanga', 'registro', 'freccia', 'battuto', 'portinaio', 'salaUlti', 'salaAlbero', 'salaSubstat', 'salaGear'],   // viste anche queste una volta sola, ma le frasi non sono tra quelle di "scene". sala...: le sezioni della sala d'armi già annunciate
     vita: { ogni: 110, acqua: 0xc4e6f4, frutto: 0xffffff, lucciola: 0xffef9a, fumo: 0xc4c6da, foglie: [0x9cc46a, 0x4a7550], ombra: [0x86a8f4, 0xd4e4ff], polvere: 0xd8c09a },
   },
 
@@ -895,7 +904,13 @@ const ASPETTO = {
 
   // Il negozio. lato e sotto: spazio per il pezzo scelto, in orizzontale (dipende da quanto è largo lo schermo) e in verticale; casella: larghezza minima e massima di un pezzo, e altezza; vetrina: il riquadro del suo disegno;
   // palco: altezza minima e massima del personaggio che lo prova; terra e piedi: altezza del pavimento, e quanto sopra al bordo poggia; tasti: altezza di compra e di indossa; grigio: la sagoma di un pezzo non ancora trovato; inDue: l'icona del gear per le ulti in due
-  negozio: { lato: largo => Math.max(260, Math.min(340, Math.floor(largo * 0.32))), sotto: 236, casella: { minima: 168, massima: 240, alta: 52 }, vetrina: [38, 38], palco: [66, 160], terra: 18, piedi: 10, tasti: [36, 30], grigio: 0x6c7184, inDue: 'legame' },
+  negozio: { lato: largo => Math.max(260, Math.min(340, Math.floor(largo * 0.32))), sotto: 236, casella: { minima: 168, massima: 240, alta: 52 }, vetrina: [38, 38], palco: [62, 160], terra: 18, piedi: 10, tasti: [36, 30], grigio: 0x6c7184, inDue: 'legame' },
+
+  // La sala d'armi. icone: di ogni sezione, e di quelle ancora chiuse; stacco e alta: la fila delle sezioni, sotto al titolo; ulti: larghezza minima e massima della casella di una ulti, e altezza; sotto: quanto è alto in verticale il riquadro di quella che si legge;
+  // colonne: gli skill tree delle ulti condivise, una colonna per ulti. raggi: del cerchio di un nodo, dal più comodo al più stretto; piede: il lato del riquadro in fondo a una colonna, con l'icona della ulti; tra: lo spazio tra due cerchi della stessa colonna, minimo e massimo;
+  // passo: al massimo quanto distano due colonne; nome: altezza delle due righe con il nome sotto al riquadro, dove ci sta; tutte: l'icona della colonna che vale per tutte
+  sala: { icone: { ulti: 'carica', albero: 'radici', substat: 'stella', gear: 'corazza', chiusa: 'cancello' }, stacco: 8, alta: 32, ulti: { minima: 244, massima: 500, alta: 38 }, sotto: 240,
+    colonne: { raggi: [27, 22, 18, 16, 14], piede: 34, tra: [14, 44], passo: 124, nome: 28, tutte: 'legame' } },
 
   // Lo skill tree è un ventaglio di archi, uno per anello: il primo in basso, al centro. tab: altezza delle tab, anche nel negozio e dalla strega, larghezza minima di una in verticale e delle frecce ai lati;
   // sotto e lato: spazio per la spiegazione del nodo, in verticale e in orizzontale; riga: altezza dei pulsanti che maxano e rimborsano; raggi: del cerchio di un nodo grande e di uno piccolo, dal più comodo al più stretto; vicini: spazio che resta tra due cerchi;
@@ -923,7 +938,6 @@ const ASPETTO = {
     testaDura: 'lento', manoLeggera: 'moneta', acquaSanta: 'cura', argine: 'corazza', contoSospeso: 'orlo', acquaBollente: 'scotta', debitoSangue: 'fondo', spiccioli: 'moneta',
     micciaRapida: 'torcia', radiciLarghe: 'tracciaNatura', quartoTuono: 'fulmine', sporeTante: 'spore', oltreCento: 'stella',
     rintoccoLungo: 'campana', vegliaPunto: 'candela', fossaProfonda: 'fossa', neroDoppio: 'benedizione', varietaPrefica: 'musica', neroVivo: 'stella', neroPieno: 'oscuro', velettaPulita: 'cerone', permessoLutto: 'leggeOmerta', crisantemi: 'germogli', acquaMorta: 'tracciaAcqua',
-    apreTempesta: 'mischia', apreSchiena: 'schiena', apreAdesso: 'turno', apreBotta: 'sfida', apreTutto: 'punto', aprePromessa: 'promessa',
   } },
 
   // corpo: con questa misura ogni quadretto del disegno originale diventa un pixel esatto (1400 unità / 75)
@@ -961,6 +975,30 @@ ASPETTO.albero.ventaglio = (largo, alto, nodi) => {
     const forma = prova(a, r, gradi, quota);
     if (forma) return forma;
   }
+};
+
+// Gli skill tree delle ulti condivise: una colonna per ulti, dal basso, tutte alla stessa distanza e in mezzo allo spazio. Se non ci stanno una accanto all'altra vanno su più file.
+// Tra le forme che ci stanno sceglie i cerchi più grandi; se non ci sta nessuna si allunga, e si scorre. nome: quanto è largo il nome più lungo, su due righe: si scrive sotto a ogni colonna solo se ci sta
+// Restituisce ciò che restituisce il ventaglio, più lato e piedi: il riquadro in fondo a ogni colonna, { casella: { x, y } } dal centro, e se sotto ci va il nome
+ASPETTO.albero.colonne = (largo, alto, nodi, nome = 0) => {
+  const { vicini, margine } = ASPETTO.albero, { raggi, piede, tra: [minimo, massimo], passo: lontane, nome: righe } = ASPETTO.sala.colonne;
+  const caselle = [...new Set(nodi.map(n => n.casella))].sort((a, b) => a - b), quanti = casella => Math.max(...nodi.filter(n => n.casella === casella).map(n => n.anello)) + 1;
+  const prova = (r, conNomi, comunque) => {
+    const serve = Math.max(piede, r * 2, conNomi ? nome : 0) + (conNomi ? 10 : vicini), quante = Math.max(1, Math.floor((largo - margine * 2 + vicini) / serve)), file = Math.ceil(caselle.length / quante), perFila = Math.ceil(caselle.length / file);
+    const gruppi = Array.from({ length: file }, (_, i) => caselle.slice(i * perFila, (i + 1) * perFila)), alte = gruppi.map(g => Math.max(...g.map(quanti)));
+    const fermo = alte.reduce((t, n) => t + n * r * 2 + piede + (conNomi ? righe + 4 : 0), 0) + (margine + 5) * 2 + (file - 1) * 16, spazi = alte.reduce((t, n) => t + n, 0);   // 5: il cerchio di chi è scelto
+    if (!comunque && fermo + spazi * minimo > alto) return null;
+    const tra = Math.max(minimo, Math.min(massimo, Math.floor((alto - fermo) / spazi))), usato = fermo + spazi * tra, tutto = Math.max(alto, usato), passo = Math.min(lontane, Math.floor((largo - margine * 2 + vicini) / perFila)), piedi = {};
+    let y = Math.floor((tutto - usato) / 2) + margine + 5;
+    gruppi.forEach((g, i) => {
+      const base = y + alte[i] * (r * 2 + tra) + Math.floor(piede / 2);
+      g.forEach((casella, j) => { piedi[casella] = { x: Math.round(largo / 2 + (j - (g.length - 1) / 2) * passo), y: base }; });
+      y = base + Math.ceil(piede / 2) + (conNomi ? righe + 4 : 0) + 16;
+    });
+    return { alto: tutto, grande: r, piccolo: r, lato: piede, piedi, nomi: conNomi, punto: (anello, casella, zoom = 1) => ({ x: Math.round(piedi[casella].x * zoom), y: Math.round((piedi[casella].y - piede / 2 - tra - r - anello * (r * 2 + tra)) * zoom) }) };
+  };
+  for (const r of raggi) for (const conNomi of nome ? [true, false] : [false]) { const forma = prova(r, conNomi); if (forma) return forma; }
+  return prova(raggi.at(-1), false, true);
 };
 
 if (typeof module !== 'undefined') module.exports = ASPETTO;

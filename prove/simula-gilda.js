@@ -2,11 +2,11 @@
 // La confronta con la squadra della storia nello stesso momento: livelli e gear di chi ha appena finito quella regione, senza skill tree, tempra e tratti per nessuno.
 // "alberi" è la gilda con tutto il suo skill tree, "grandi" con i soli nodi che cambiano le mosse.
 // Per ogni riga: guardiano e boss battuti (vinti / iniziati), run finite, round contro il boss, reazioni a scontro e che parte del danno fanno, chi è in piedi alla fine.
-const { gildaCresciuta } = require('./carica'), { DATI, creaRegole } = require('./carica')({ animali: true });
+const { gildaCresciuta } = require('./carica'), { compraSala } = require('./simula-sala'), { DATI, creaRegole } = require('./carica')({ animali: true });
 const R = creaRegole(DATI), [quante = 100, regioni = 'fucina,arena,castello,osservatorio,teatro', squadra] = process.argv.slice(2), idRegioni = Object.keys(DATI.regioni);
 const r = Math.random, scegli = l => l[Math.floor(r() * l.length)];
 
-// Chi ha appena finito quella regione: tutto il gear che si compra e i livelli più alti. Nella storia i compagni che ci stanno, nell'ordine in cui si uniscono
+// Chi ha appena finito quella regione: tutto il gear e tutte le ulti condivise che si comprano e i livelli più alti. Nella storia i compagni che ci stanno, nell'ordine in cui si uniscono
 function progressi(regione, ids) {
   const p = R.nuoviProgressi(), fatte = idRegioni.slice(0, idRegioni.indexOf(regione) + 1);
   for (const id of fatte) p.completate[id] = 1;
@@ -17,7 +17,7 @@ function progressi(regione, ids) {
     p.reclute = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo && fatte.some(f => DATI.regioni[f].capo === DATI.personaggi[id].arrivo));
     for (const id of p.reclute) R.scegliRecluta(p, id);
   } else { p.gilda = []; gildaCresciuta(R, p, ids); for (const id of ids) p.tempra[id] = 0; }
-  return p;
+  return compraSala(R, p);   // i nodi li sceglie chi chiama
 }
 function mossaACaso(s) {
   const { skill } = DATI.gilda.personaggi[s.attore] || DATI.personaggi[s.attore], id = scegli(skill.filter(k => !R.blocco(s, k)));
