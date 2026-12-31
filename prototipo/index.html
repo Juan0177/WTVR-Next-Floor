@@ -2459,7 +2459,7 @@ const DATI = {
   squadreSalvate: { massimo: 6, lettere: 10 },
 
   // Da alzare quando cambia la forma del salvataggio, aggiungendo il passaggio in "conversioni" (nelle REGOLE)
-  versioneSalvataggio: 52,
+  versioneSalvataggio: 53,
 
   // Tempi delle animazioni in millisecondi (con x2 si dimezzano)
   tempi: { turno: 260, azione: 420, danno: 380, stato: 200, spostamento: 520, morte: 320, autoPausa: 350, moltiplicatoreVeloce: 2 },
@@ -7878,8 +7878,10 @@ function creaRegole(DATI) {
     };
     // Chi arriva o cade prima del turno di un altro cambia quello che l'altro farà
     const arriva = (n, tipo, altro) => { const u = { id: 'arriva' + finto.nemici.length, tipo, lato: 'nemici', evocato: true, pv: 1, pvMax: 1, scudo: 1, lastre: D.nemici[tipo].lastre || 0, calore: 0, barra: 1, velocita: D.nemici[tipo].velocita, ...altro }; finto.nemici.push({ ...u, attesa: n.attesa + intervallo(u) }); };
-    const cadeNemico = u => {
+    const cadeNemico = (u, scoppia) => {      // scoppia: quanto toglie ai suoi, se cade prima di esplodere da solo
       u.pv = 0;
+      if (scoppia) for (const x of vivi(finto.nemici)) x.pv = Math.max(1, x.pv - puroSu(x, unaVita(x) * scoppia));
+      if (finto.carte?.di === u.id) finto.carte = null;
       if (u.evocato && !evocatiVivi(finto)) for (const n of vivi(finto.nemici)) if (segue(n, 'corte')) Object.assign(n, { errori: 0, esposto: 1 });
       if (!u.chi) return;
       const e = unita(finto, u.chi), n = unita(finto, u.da);
@@ -7898,8 +7900,10 @@ function creaRegole(DATI) {
       const pulita = !bruciato && !!n.posa && segue(n, 'posa') && !n.sporco, salvi = !!s.bivio?.grazia && s.tempo + n.attesa <= s.bivio.fino + EPS;
       const tiene = pv => (salvi ? Math.max(1, pv) : pv);
       if (segue(n, 'posa')) n.posa = 0;
-      let muore = bruciato;
+      let muore = bruciato, battuto = bruciato;   // battuto: è caduto per mano della squadra, non perché è esploso da solo
       if (soffre(vero)) lega(finto, [], vero, vero.pv - dopoBruciato(s, vero).pv);
+      Object.assign(vero, { provoca: 0, seguito: false }, soffre(vero) && !bruciato && n.barra === vero.barra && { pv: dopoBruciato(s, vero).pv });   // da qui chi agisce dopo lo trova com'è a inizio turno
+      const guarisce = (x, quanto) => { if (!bruciato) x.pv = Math.min(x.pvMax, x.pv + quanto); };   // chi è già guarito non chiama altre cure
       for (const e of vivi(finto.eroi)) if (!iniziati.has(e.id) && n.attesa >= e.attesa - EPS) {
         iniziati.add(e.id);
         const { passiva } = D.personaggi[e.id];
@@ -7923,6 +7927,7 @@ function creaRegole(DATI) {
         continue;
       }
       const resta = braciRestano({ ...s, eroi: s.eroi.map(e => ({ ...e, cova: unita(finto, e.id).cova })) }, n), restano = { braci: resta, spore: Math.max(0, (n.spore || 0) - 1) };   // una brace si spegne prima della sua mossa, e una spora si stacca
+      if (!bruciato) Object.assign(vero, restano, { maledetto: Math.max(0, vero.maledetto - 1) });   // se poi segue un compagno colpisce com'è dopo il suo turno
       const a = azioneDi(finto, n), mira = miraAttuale(finto, n), inPiedi = vivi(finto.eroi);
       const tutti = inPiedi.length ? inPiedi : [mira];       // i colpi prima possono averli già fatti cadere tutti
       calore[n.id] = caloreDopo(n, a);
@@ -7962,16 +7967,23 @@ function creaRegole(DATI) {
       } else if (a.tipo === 'cura') {
         const [ferito] = daCurare(finto, a);
         esiti[n.id] = { tipo: 'cura', azione: a.id, bersaglio: ferito.id, cura: curaNemico(s, a, ferito), tutti: !!a.tutti, danno: 0 };
-      } else if (a.tipo === 'provoca') esiti[n.id] = { tipo: 'provoca', azione: a.id, danno: 0 };
+        for (const x of daCurare(finto, a)) guarisce(x, curaNemico(s, a, x));
+      } else if (a.tipo === 'provoca') {
+        esiti[n.id] = { tipo: 'provoca', azione: a.id, danno: 0 };
+        if (!bruciato) vero.provoca = 1;
+      }
       else if (a.tipo === 'scuda') {
         const chi = daScudare(finto, a);
         esiti[n.id] = { tipo: 'scuda', azione: a.id, bersaglio: chi[0].id, scudo: quantoDona(a, chi[0]), tutti: !!a.tutti, danno: 0 };
-        for (const x of chi) Object.assign(x, { scudo: quantoDona(a, x), dono: 1 });
+        if (!bruciato) for (const x of chi) Object.assign(x, { scudo: quantoDona(a, x), dono: 1 });
       } else if (a.tipo === 'rianima') {
         const { id: bersaglio, tipo: chi } = daRialzare(finto);
         esiti[n.id] = { tipo: 'rianima', azione: a.id, bersaglio, chi, danno: 0 };
         if (!bruciato) arriva(n, chi);
-      } else if (a.tipo === 'mescola') esiti[n.id] = { tipo: 'mescola', azione: a.id, turni: a.turni, danno: 0 };
+      } else if (a.tipo === 'mescola') {
+        esiti[n.id] = { tipo: 'mescola', azione: a.id, turni: a.turni, danno: 0 };
+        if (!bruciato) finto.carte = { turni: a.turni, di: n.id };
+      }
       else if (a.tipo === 'carica') {
         const dopo = azioneDi(finto, n, n.turni + 1), quando = s.tempo + n.attesa + intervallo(n);
         const provoca = provocatore(finto), ancora = provoca && (provoca.provoca ? n.attesa + intervallo(n) < provoca.attesa - EPS : provoca.unione.turni > 1);   // il colpo arriva prima che smetta di provocare
@@ -8011,6 +8023,7 @@ function creaRegole(DATI) {
           Object.assign(addosso, { pv, scudo: addosso.scudo - assorbito, granito: Math.max(0, addosso.granito - 1) });
           dietro.seguito = true;
         }
+        if (a.succhia && piuFerito(finto)) guarisce(piuFerito(finto), Math.round(unaVita(piuFerito(finto)) * a.succhia));
         if (difeso && !bruciato) difeso.protetto = 0;
         if (!bruciato && !a.tutti && mira.attira && !mira.provoca) mira.attira--;
         if (protegge && !bruciato) lui.guardia--;
@@ -8018,15 +8031,17 @@ function creaRegole(DATI) {
         if (spalla && spalla.pv > 0) Object.assign(spalla, { ...dopoRisposta(spalla), agguato: Math.max(0, spalla.agguato - 1) });
         const riflesso = colpi.reduce((t, c) => t + c.riflesso, 0), torna = colpito(s, { ...n, esposto: Math.max(0, n.esposto - 1) }, riflesso, false, ha(s, 'meridiana'));   // al suo turno smette di essere esposto
         const caduti = colpi.filter(c => c.cade).length;
-        muore ||= (!!riflesso && torna.pv <= 0 && !altraBarra(s, n)) || !!a.muore;
+        battuto ||= !!riflesso && torna.pv <= 0 && !altraBarra(s, n);
+        muore = battuto || !!a.muore;
         if (riflesso && !bruciato) lega(finto, [], vero, n.pv - torna.pv);
-        if (conPubblico(s)) finto.favore = limitaFavore(finto.favore + caduti * F.caduta + (muore && !n.evocato ? F.uccisione : 0));
+        if (riflesso && !battuto && n.barra === vero.barra && torna.pv > 0) vero.pv = Math.max(1, vero.pv - (n.pv - torna.pv));
+        if (conPubblico(s)) finto.favore = limitaFavore(finto.favore + caduti * F.caduta + (battuto && !n.evocato ? F.uccisione : 0));
         esiti[n.id] = riassumi(colpi, { tipo: 'colpo', azione: a.id, tutti: !!a.tutti, alPostoDi: protegge ? mira.id : null, riflesso: riflesso && torna.perso,
                                         ritarda: !!a.ritarda, perfora: !!a.perfora, ...debuffDi(a), pubblico: !!a.pubblico, trucca: a.trucca || 0, perStrato: !!a.perStrato, accusa: a.accusa || 0, perReato: !!(a.perReato || a.parteReato),
                                         scaldaSe: a.scaldaSe || 0, sfoga: !!a.sfoga, rotte: !!a.rotte, ...(suo && { segue: dietro.id }), ...(a.succhia && { succhia: true }), ...(a.muore && { scoppia: true }), para: difeso?.id ?? null, ...(s.conti && aMano(s, a) && !difeso && { mano: true }), ...(a.tracima && { tracima: true }) });
         if (difeso && !a.tutti) Object.assign(esiti[n.id], { bersaglio: difeso.id, danno: pieno, assorbito: 0 });   // il colpo intero, com'è prima della parata
       }
-      if (muore) { cadeNemico(vero); continue; }
+      if (muore) { cadeNemico(vero, battuto && D.nemici[n.tipo].scoppia); continue; }
       if (pulita) esiti[n.id].premio = true;
       const chi = n.chi && unita(finto, n.da);
       if (chi?.pv > 0 && segue(chi, 'presi')) {
@@ -8325,10 +8340,15 @@ function creaRegole(DATI) {
     const { skill, bersaglio } = mosse.map(m => ({ ...m, voto: voto(m.skill, m.su) })).reduce((a, b) => (b.voto > a.voto + EPS ? b : a));
     return { skill, bersaglio };
   }
+  // Quella mossa su quel nemico, o su chi provoca se si può colpire solo lui
+  function usaSu(s, skill, b) {
+    const validi = b?.lato === 'nemici' ? bersagliValidi(s, skill) : [], x = validi.length && !validi.includes(b) ? validi[0] : b;
+    return { skill, bersaglio: x ? x.id : null };
+  }
   // Davanti al pubblico non ci si ripete, a meno che il colpo uccida o la cura sia urgente. null se non c'è di meglio
   function variante(s, m) {
     const eroe = unita(s, s.attore), nemici = vivi(s.nemici), base = D.personaggi[eroe.id].skill[0], b = unita(s, m.bersaglio);
-    const puo = id => id !== m.skill && !blocco(s, id), usa = (skill, x) => ({ skill, bersaglio: x ? x.id : null });
+    const puo = id => id !== m.skill && !blocco(s, id), usa = (skill, x) => usaSu(s, skill, x);
     const conviene = puo('benedizione') && !(haNodo(s, 'primaTu') && ladro(s));   // chi ruba i turni si prenderebbe il suo
     if (m.skill === 'cura' && (grave(b) || inPericolo(previsioni(s)).includes(b.id))) return null;
     if (b?.lato === 'nemici' && abbatte(s, m.skill, b)) return null;
@@ -8373,7 +8393,7 @@ function creaRegole(DATI) {
     const piuDebole = [...nemici].sort((a, b) => fatica(a) - fatica(b))[0];
     const piuForte = [...nemici].sort((a, b) =>
       b.pv * riduzione(s, b) - a.pv * riduzione(s, a))[0];
-    const usa = (skill, b) => { const v = b?.lato === 'nemici' && bersagliValidi(s, skill), x = v && v.length && !v.includes(b) ? v[0] : b; return { skill, bersaglio: x ? x.id : null }; };   // se uno provoca si può colpire solo lui
+    const usa = (skill, b) => usaSu(s, skill, b);
     const taglia = (id, ...b) => rimbalzo(s, id, b).length > 0 || b.some(n => inGuardia(s, id, n)) || (!mossa(id).leggera && b.every(n => sprecata(s, id, n)));   // il vetro rimanderebbe le schegge, lo scudo reggerebbe: lì si va di attacco base
     const conclude = id => bersagliValidi(s, id).filter(n => abbatte(s, id, n))
       .sort((a, b) => b.pv - a.pv)[0];
@@ -9470,6 +9490,7 @@ function creaRegole(DATI) {
     49: v => ({ ...v, salvate: nuoviProgressi().salvate, bestiario: bestiarioPassato(v) }),   // la 50 aggiunge le squadre salvate e il bestiario
     50: v => v,                               // la 51 cambia solo la run: la regola dei boss
     51: v => v,                               // la 52 cambia solo la run: la regola dei guardiani
+    52: v => v,                               // anche la 53: i nemici che provocano e quelli che regalano scudi
   };
   // Con i costi della 41: chi aveva più energia di quella che serve adesso tiene quella che serve
   const caricheNuove = (nodi, { ulti, energia, energie, proprie }) => ({ energia: Math.min(energia, D.ulti[ulti]?.energia ?? 0),
@@ -9612,6 +9633,7 @@ function creaRegole(DATI) {
     49: (s, p) => { const x = { ...s, bestiario: copia(p.bestiario) }; for (const n of [...s.nemici, ...(s.trono ? [s.trono] : [])]) incontra(x, n.tipo); return x; },   // chi è in campo lo si è già incontrato
     50: s => ({ ...s, nemici: s.nemici.map(n => conRegola(s, n)) }),
     51: conGuardiani,
+    52: s => { const nuovo = n => ({ provoca: 0, dono: 0, ...n }); return { ...s, nemici: s.nemici.map(nuovo), trono: s.trono && nuovo(s.trono) }; },
   };
   // Restituisce { progressi, altro, run }, oppure null se il testo è rovinato o di una versione sconosciuta.
   // run è la run in corso, o null se non c'è o non si può riprendere: i progressi restano validi.
