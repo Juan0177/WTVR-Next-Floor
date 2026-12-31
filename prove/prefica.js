@@ -105,7 +105,7 @@ test('Fossa comune raduna come il Raduno di Juan: un colpo su uno li prende tutt
   assert.ok(R.blocco(s, 'fossa'), 'non due volte di fila');
 });
 
-test('ogni sua cura: −2% di vita massima, +2% di attacco e di difesa, si somma, e a fine scontro passa', () => {
+test('ogni sua cura: −2% di vita massima, +2% di attacco e di difesa, e si somma', () => {
   const { s, lui, n } = scontro(), { pallore } = cordoglio, base = DATI.personaggi.lui.skill[0], max = lui.pvMax;
   const danno = R.dannoPrevisto({ ...s, attore: 'lui' }, base, n);
   lui.pv = Math.round(max * 0.2);
@@ -119,11 +119,25 @@ test('ogni sua cura: −2% di vita massima, +2% di attacco e di difesa, si somma
   circa(lui.pvMax + lui.vitaTolta, max);
 });
 
-test('chi è già a piena vita non viene curato, e non perde niente', () => {
-  const { s, lui } = scontro(), max = lui.pvMax;
-  R.esegui(s, 'veglia');
-  assert.equal(lui.pallore, 0);
-  assert.equal(lui.pvMax, max);
+test('qualsiasi sua cura fa crescere la parte grigia, anche a chi è già a vita piena', () => {
+  const casi = {
+    veglia: ({ s }) => R.esegui(s, 'veglia'),
+    rintocco: ({ s, n }) => R.esegui(s, 'rintocco', n.id),
+    requiem: ({ s, prefica }) => { carica(prefica); return R.lanciaUlti(s, 'requiem'); },
+    ultimoSaluto: ({ s, prefica, assassino }) => { carica(prefica); assassino.energia = 9999; return R.lanciaUlti(s, 'ultimoSaluto'); },
+  };
+  for (const [id, fa] of Object.entries(casi)) for (const parte of [1, 0.5]) {
+    const c = scontro({ ulti: 'requiem' }), { s } = c, chi = id === 'rintocco' ? 1 : s.eroi.length;
+    for (const e of s.eroi) e.pv = Math.round(e.pvMax * parte);
+    assert.ok(fa(c), id);
+    const pallidi = s.eroi.filter(e => e.pallore === 1);
+    assert.equal(pallidi.length, chi, `${id}, vita ${parte}`);
+    for (const e of pallidi) assert.ok(e.vitaTolta > 0 && e.pv > 0 && e.pv <= e.pvMax, `${id}, ${e.id}`);
+  }
+  const { s } = scontro({ nodi: ['varietaPrefica'] }), prima = s.eroi.reduce((t, e) => t + e.pallore, 0);
+  s.eroi.find(e => e.id === 'prefica').ultima = 'rintocco';
+  R.esegui(s, 'fossa', s.nemici[0].id);
+  assert.equal(s.eroi.reduce((t, e) => t + e.pallore, 0), prima + 1, 'anche la cura di Strofa nuova');
 });
 
 test('Requiem rialza ogni volta, da non morto: −20% di vita massima a volta, e niente benedizioni', () => {
@@ -232,15 +246,59 @@ test('le sue mosse curano, benedicono e non danno mai scudo', () => {
   assert.ok(rintocco.cura > 0 && veglia.curaTutti > 0 && n.pv > 0);
 });
 
-test('a fine scontro torna tutto normale: vita massima, non morto, pallore e demoralizzazione', () => {
-  const { s, prefica, lui, n, m } = scontro({ ulti: 'requiem' }), max = lui.pvMax;
-  cade(s, n, lui); carica(prefica); R.lanciaUlti(s, 'requiem');
-  assert.ok(lui.pvMax < max);
+// Vince subito lo scontro in corso
+function vinci(s, n) {
   s.nemici = [n]; n.pv = 1; tocca(s, 'lei');
   R.esegui(s, DATI.personaggi.lei.skill[0], n.id);
-  assert.equal(lui.pvMax, max);
-  assert.equal(lui.nonMorto + lui.pallore + lui.vitaTolta + lui.demoralizzato, 0);
-  assert.ok(m);
+  assert.ok(!['avanza', 'azione', 'parata'].includes(s.fase), s.fase);
+}
+
+test('a fine scontro la vita massima tolta resta, con il suo pallore: passano non morto e demoralizzazione', () => {
+  const { s, prefica, lui, lei, n } = scontro({ ulti: 'requiem' }), max = lui.pvMax, maxLei = lei.pvMax;
+  lei.pv = Math.round(maxLei / 2);
+  cade(s, n, lui); carica(prefica); R.lanciaUlti(s, 'requiem');
+  const tolta = lui.vitaTolta;
+  assert.ok(tolta > 0 && lei.vitaTolta > 0 && lei.pallore === 1);
+  const toltaLei = lei.vitaTolta;
+  vinci(s, n);
+  assert.deepEqual([lui.vitaTolta, lui.pvMax, lui.nonMorto, lui.demoralizzato], [tolta, max - tolta, 0, 0]);
+  assert.deepEqual([lei.vitaTolta, lei.pvMax, lei.pallore], [toltaLei, maxLei - toltaLei, 1]);
+});
+
+test('la cura tra uno scontro e l\'altro non riempie la parte grigia, nemmeno al riposo, e la run dopo comincia intera', () => {
+  const { s, lui, n } = scontro({ ulti: 'requiem' }), max = lui.pvMax, tolta = Math.round(max * 0.3);
+  Object.assign(lui, { vitaTolta: tolta, pvMax: max - tolta, pv: max - tolta - 1 });
+  vinci(s, n);
+  assert.deepEqual([lui.pv, lui.pvMax, lui.vitaTolta], [max - tolta, max - tolta, tolta]);
+  R.scegliBuff(s, s.offerta[0]);
+  assert.deepEqual([lui.pv, lui.pvMax, lui.vitaTolta], [max - tolta, max - tolta, tolta], 'nello scontro dopo');
+  s.fase = 'riposo'; lui.pv -= 1;
+  assert.ok(R.riposa(s, 'cura'));
+  assert.deepEqual([lui.pv, lui.pvMax, lui.vitaTolta], [max - tolta, max - tolta, tolta], 'dopo il riposo');
+  assert.equal(R.nuovaRun(1, progressi(), false, 'cripta', 0, null, ['lui', 'lei', 'prefica']).eroi[0].vitaTolta, 0);
+});
+
+test('chi sale di livello tiene la stessa parte di vita massima tolta', () => {
+  const p = progressi(); p.livelli.lui = 1;
+  const s = R.nuovaRun(1, p, false, 'arena', 0, null, ['lui', 'lei', 'prefica']), lui = s.eroi[0], max = lui.pvMax, tolta = Math.round(max * 0.2);
+  Object.assign(lui, { vitaTolta: tolta, pvMax: max - tolta, pv: max - tolta, esperienza: 1e9 });
+  while (s.fase === 'avanza') R.avanza(s);
+  s.nemici = s.nemici.slice(0, 1); Object.assign(s.nemici[0], { pv: 1, scudo: 0 }); tocca(s, 'lei'); s.trono = null;
+  R.esegui(s, DATI.personaggi.lei.skill[0], s.nemici[0].id);
+  assert.ok(s.saliti.some(x => x.id === 'lui'), JSON.stringify(s.saliti));
+  assert.ok(lui.pvMax + lui.vitaTolta > max);
+  circa(lui.vitaTolta, (lui.pvMax + lui.vitaTolta) * 0.2);
+  assert.ok(lui.pv <= lui.pvMax);
+});
+
+test('una run salvata tra due scontri si riprende con la parte grigia', () => {
+  const p = R.nuoviProgressi(), s = R.iniziaRun(p, 7), lui = s.eroi[0], max = lui.pvMax;
+  Object.assign(lui, { vitaTolta: 20, pvMax: max - 20, pv: max - 20, pallore: 3 });
+  while (s.fase === 'avanza') R.avanza(s);
+  vinci(s, s.nemici[0]);
+  assert.equal(s.fase, 'buff');
+  const run = R.leggiSalvataggio(R.scriviSalvataggio(p, {}, s)).run;
+  assert.deepEqual([run.eroi[0].pvMax, run.eroi[0].vitaTolta, run.eroi[0].pallore], [max - 20, 20, 3]);
 });
 
 test('una run salvata prima di lei si legge ancora', () => {
@@ -267,7 +325,7 @@ test('l\'Auto gioca con lei fino in fondo senza mosse rifiutate, con tutte e due
   }
 });
 
-test('con Promessa da bambini: la vita massima persa durante la promessa resta persa, e a fine scontro torna tutta', () => {
+test('con Promessa da bambini: la vita massima persa durante la promessa resta persa, anche a fine scontro', () => {
   const c = scontro({ squadra: ['lui', 'lei', 'prefica'] }), { s, lui, lei, prefica } = c, piena = [lui.pvMax, lei.pvMax];
   Object.assign(s, { ulti: 'promessa', guida: 'lui', energia: 999, attore: 'lui' });
   assert.ok(R.lanciaUlti(s, 'promessa', null), R.bloccoUlti(s, 'promessa'));
@@ -284,9 +342,11 @@ test('con Promessa da bambini: la vita massima persa durante la promessa resta p
   circa(lui.pvMax, Math.round(piena[0] * quota));
   assert.equal(lui.pvMax + lui.vitaTolta, piena[0]);
   assert.ok(lei.pv > 0);
+  const { vitaTolta } = lui;   // da qui in poi una sua cura può toglierne ancora
   for (const n of s.nemici) Object.assign(n, { pv: 1, attesa: 90000 });
   for (let i = 0; i < 20 && s.nemici.some(n => n.pv > 0); i++) { s.fase = 'avanza'; s.attore = null; R.avanza(s); if (s.fase === 'azione') { const id = DATI.personaggi[s.attore].skill[0]; R.esegui(s, id, s.nemici.find(n => n.pv > 0).id); } }
-  assert.deepEqual([lui.pvMax, lei.pvMax, lui.vitaTolta], [...piena, 0]);
+  assert.ok(lui.vitaTolta >= vitaTolta);
+  assert.deepEqual([lui.pvMax + lui.vitaTolta, lei.pvMax + lei.vitaTolta], piena);
 });
 
 test('una Promessa a metà con la vita tolta dalla Prefica si salva e si riprende', () => {
