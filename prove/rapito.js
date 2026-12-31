@@ -279,11 +279,11 @@ test('un rapito che non torna con il resto si dimentica, senza perdere la partit
     assert.equal(rilegge(p).progressi.rapito, null);
   }
 });
-test('versione 56: i salvataggi di prima si leggono, con la run che avevano', () => {
-  assert.equal(DATI.versioneSalvataggio, 56);
+test('versione 57: i salvataggi di prima si leggono, con la run che avevano', () => {
+  assert.equal(DATI.versioneSalvataggio, 57);
   for (const zona of ['cripta', 'casa', 'cima']) {
     const p = partita({ finite: [...prima(ZONA), 'casa'] }), s = R.iniziaRun(p, 4, false, zona), testo = JSON.parse(R.scriviSalvataggio(p, {}, s));
-    testo.versione = 55;
+    testo.versione = 56;
     delete testo.progressi.rapito;
     for (const x of [testo.progressi, testo.run]) for (const k of ['completate', 'scalati']) delete x[k][ZONA];
     const x = R.leggiSalvataggio(JSON.stringify(testo));
@@ -431,4 +431,10 @@ test('il Mezzanino non sposta ciò che dipende da quante zone ci sono', () => {
 });
 test('i testi ci sono nelle due lingue', () => {
   for (const T of Object.values(TESTI)) { for (const k of ['nome', 'breve', 'capo', 'vittoria', 'testo']) assert.ok(T.regioni[ZONA][k], k); assert.match(T.rapimento.chiusa, /\{chi\}/); assert.match(T.rapimento.coppia, /\{chi\}/); }
+});
+test('nella Vena chi è stato rapito non c\'è, e il Mezzanino non le dà nemici', () => {
+  const p = rapita({ finite: prima(ZONA) }), s = R.iniziaVena(p, 7);
+  assert.ok(s, 'la Vena si apre lo stesso'); assert.ok(!s.eroi.some(e => e.id === p.rapito)); assert.ok(s.eroi.some(e => e.id === p.guida));
+  assert.ok(R.leggiSalvataggio(R.scriviSalvataggio(p, {}, s))?.run?.vena, 'e si rilegge');
+  assert.ok(!R.zoneVena(partita({ finite: [...prima(ZONA), ZONA, 'casa', 'cima'] })).some(id => DATI.regioni[id].traLeScale));
 });

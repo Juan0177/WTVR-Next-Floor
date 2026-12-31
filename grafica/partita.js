@@ -138,6 +138,17 @@ class Partita {
     this.salva();
     this.piano();
   }
+  // Nella Vena: pochi scontri di fila, e in fondo le rune per le substat
+  entraVena(seconda = false) {
+    const nuovo = R.iniziaVena(this.progressi, parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31), seconda ? this.squadraGilda : null);
+    if (!nuovo) return;
+    this.stato = nuovo;
+    this.salva();
+    this.piano();
+  }
+  // Quale scontro della Vena è, da 1, e quanti sono
+  numeroVena(s = this.stato) { return { scontro: D.vena.piani.indexOf(s.piano) + 1, scontri: D.vena.piani.length }; }
+  tVena(k, s) { return this.t('grafica.vena.' + k, { rune: D.vena.rune, scontri: D.vena.piani.length, ...(s && this.numeroVena(s)) }); }
   // Al cimitero: l'ombra di un boss già battuto. volte: quante volte insieme
   sfida(tipo, seconda = false, volte = 1) {
     this.stato = R.iniziaOmbra(this.progressi, parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31), tipo, seconda ? this.squadraGilda : null, volte);
@@ -193,6 +204,7 @@ class Partita {
       this.borgo.arriva('borgo', 'passante');
       return this.schermate.vai('villaggio');
     }
+    if (this.stato?.vena) { this.borgo.arriva('borgo', 'torre'); return this.schermate.apriSubstat(); }   // da lì si era entrati, e lì servono le rune
     if (this.stato?.stampede && this.stato.fase !== 'sconfitta') this.borgo.arriva('cimitero', 'fossa');
     else if (this.stato?.tomba && !this.stato.stampede) this.stato.tomba === R.PROVA ? this.borgo.arriva('casaStrega', 'porta') : this.borgo.arriva('cimitero', this.stato.tomba);
     else if (this.stato?.fase === 'sconfitta') this.borgo.arriva('casa', 'letto'); else this.borgo.arriva('borgo', 'torre');
@@ -229,7 +241,7 @@ class Partita {
     this.schermate.chiudi();
     this.prepara();
     const { stato } = this;
-    if (stato.regione === 'arena' && !stato.tomba && !this.scene.includes('bimbo')) this.saluta(); else this.ciclo();
+    if (stato.regione === 'arena' && !stato.tomba && !stato.vena && !this.scene.includes('bimbo')) this.saluta(); else this.ciclo();
   }
   // La stanza con chi c'è adesso, ferma
   prepara() {
@@ -620,16 +632,20 @@ class Partita {
     this.ciclo();
   }
 
+  // Un piano nuovo che comincia senza passare da nessuna pagina, come il guardiano della Casa e il secondo scontro della Vena: la stanza va rifatta.
+  // Può cominciare anche dentro a un turno, quando l'ultimo nemico cade da solo: chi arriva non ha ancora nessuno in scena
+  altraStanza() { return !!this.inScena && this.inScena !== this.stato.piano && this.stato.nemici.length > 0; }
+  async rifaiStanza() {
+    const { stanza, stato, giro } = this;
+    this.occupato = true;
+    await stanza.pausa(700);
+    if (giro === this.giro) this.schermate.dopoScontro(stato.contoPrima, () => { this.schermate.chiudi(); this.piano(); });
+  }
+
   async ciclo() {
     if (this.occupato) return;
     const { stanza, stato, giro } = this;
-    // Un piano nuovo che comincia senza passare da nessuna pagina, come il guardiano della Casa: la stanza va rifatta
-    if (this.inScena && this.inScena !== stato.piano && stato.nemici.length) {
-      this.occupato = true;
-      await stanza.pausa(700);
-      if (giro === this.giro) this.schermate.dopoScontro(stato.contoPrima, () => { this.schermate.chiudi(); this.piano(); });
-      return;
-    }
+    if (this.altraStanza()) return this.rifaiStanza();
     this.occupato = true;
     this.scelta = null;
     this.allinea();
@@ -649,6 +665,7 @@ class Partita {
       if (stato.scuola) { if (await this.insegna()) return; if (stato.fase === 'uscita') break; }
       if (stato.fase === 'parata') {
         if (await this.para()) return;
+        if (this.altraStanza()) return this.rifaiStanza();
         this.allinea();
         continue;
       }
@@ -675,6 +692,7 @@ class Partita {
       }
       if (stato.fase === 'azione') { if (await this.consiglia?.()) return; break; }
       if (await this.mostra(this.incassa(R.avanza(stato)))) return;
+      if (this.altraStanza()) return this.rifaiStanza();
       this.allinea();
     }
     this.occupato = false;

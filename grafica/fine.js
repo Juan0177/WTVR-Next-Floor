@@ -1,4 +1,4 @@
-/* FINE: la pagina di fine run, uguale per la torre, i Sotterranei e le ombre del cimitero: com'è andata, il colpo più forte, chi c'era e quanto danno ha fatto, i buff presi, che cosa si porta a casa.
+/* FINE: la pagina di fine run, uguale per la torre, i Sotterranei, la Vena e le ombre del cimitero: com'è andata, il colpo più forte, chi c'era e quanto danno ha fatto, i buff presi, che cosa si porta a casa.
    Il colpo e i danni di tutta la run li tiene R.conta in stato.primato. Saggio, sfida, lezioni e Stampede hanno la loro. Le misure sono in ASPETTO.fine, i testi in grafica.fine.
    I pulsanti stanno fermi in fondo al riquadro: "Ripeti" ricomincia la stessa cosa dalla stessa porta da cui si entra di solito, quello acceso torna al villaggio. */
 Object.assign(Schermate.prototype, {
@@ -8,7 +8,7 @@ Object.assign(Schermate.prototype, {
     if (p.stato.saggio) return this.fineSaggio(f, p);
     if (p.stato.sfida) return this.fineSfida(f, p);
     if (p.stato.stampede) return this.fineStampede(f, p);
-    this.paginaFine(f, p, p.stato.tomba ? this.fineOmbra(p) : p.stato.ondata ? this.fineOndate(p) : this.fineTorre(p));
+    this.paginaFine(f, p, p.stato.tomba ? this.fineOmbra(p) : p.stato.vena ? this.fineVena(p) : p.stato.ondata ? this.fineOndate(p) : this.fineTorre(p));
   },
 
   // --- Che cosa c'è da dire ---
@@ -38,6 +38,11 @@ Object.assign(Schermate.prototype, {
     return { titolo: p.t(bene ? 'ondate.uscita' : 'ondate.sconfitta', stato), bene, dove: this.fine('doveOndata', { nome: p.t('ondate.nome'), ondata: stato.ondata }),
       righe: [[p.t('ondate.oroOndate'), g.oroOndate], ...R.MATERIALI.map(k => [p.t('materiali.' + k), g[k]])], note: [!bene && perso.oro && [p.t('ondate.perso', { bottino: p.testoBottino(perso) }), ASPETTO.colori.male]] };
   },
+  fineVena(p) {
+    const { stato } = p, bene = stato.fase === 'uscita', C = ASPETTO.colori;
+    return { titolo: p.tVena(bene ? 'vinta' : 'persa', stato), bene, dove: p.tVena('dove', stato), righe: [[p.t('grafica.valute.rune', { numero: '' }).trim(), stato.guadagni.rune]],
+      note: [bene ? [p.tVena('vintaTesto'), C.testo] : [p.tVena('persaTesto'), C.male]] };
+  },
   fineOmbra(p) {
     const { stato } = p, C = ASPETTO.colori, bene = stato.fase === 'uscita', g = stato.guadagni, tt = (k, x) => p.tOmbra(stato.tomba, k, x);
     return { titolo: tt(bene ? 'uscita' : 'sconfitta'), bene, dove: tt('ombra', { capo: p.nomeSfidato(stato) }), righe: [[this.v('essenzaOmbre'), g.essenzaOmbre]], note: [
@@ -49,7 +54,7 @@ Object.assign(Schermate.prototype, {
   // Il pulsante per rifare la stessa cosa, con la stessa squadra e dallo stesso punto, o dal guardiano se lo si è superato: rimette le scelte com'erano nelle pagine da cui si parte, e parte da lì.
   // null se non si può più entrare, o se prima c'è da passare al villaggio: qualcuno che arriva, qualcosa che si apre, i tratti da svegliare
   ripeti() {
-    const { partita: p } = this, { stato: s, progressi: pr } = p, bene = s.fase !== 'sconfitta', zona = s.tomba || (s.ondata ? 'ondate' : s.regione);
+    const { partita: p } = this, { stato: s, progressi: pr } = p, bene = s.fase !== 'sconfitta', zona = s.tomba || (s.ondata ? 'ondate' : s.vena ? 'vena' : s.regione);
     if (s.saggio || s.scuola || s.sfida || s.stampede || p.borgo.novita) return null;
     // Appena si apre la pagina non vale: chi sta premendo in fretta per chiudere quella di prima non deve ripartire
     const voce = (testo, parte) => ({ testo, tasto: 'ripeti', senzaNumero: true, azione: () => { if (!(performance.now() < Controller.quieta)) parte(); } });
@@ -60,6 +65,7 @@ Object.assign(Schermate.prototype, {
       Object.assign(this, { tombaScelta: s.tomba, volteScelte: { tomba: s.tomba, volte: s.volte } });
       return voce(this.fine('ripeti'), () => this.sfidaTomba());
     }
+    if (s.vena) return voce(this.fine('ripeti'), () => this.entraVena());
     // Superato il guardiano si riparte da lui, anche se si era partiti dal piano 1: da capo si perderebbero i buff salvati
     Object.assign(this, { regioneScelta: zona, dalGuardiano: !!s.daGuardiano || (!s.gilda && pr.ripartenza?.regione === zona) });
     if (s.ondata) return p.sotterranei ? voce(this.fine('ripeti'), () => this.entraNellaTorre()) : null;
@@ -113,7 +119,7 @@ Object.assign(Schermate.prototype, {
     if (!forte) return;
     const { x, y, largo: l } = f, { tipo, id, da, dove, su } = forte, { stato } = p, X = x + M.riquadro + 18, spazio = x + l - 10 - X;
     const intero = p.cifra(Math.round(forte.totale)), doppio = [intero, p.breve(Math.round(forte.totale))].find(t => f.larga(t) * 2 <= spazio), chi = !su.length ? '' : su.length > 1 ? this.fine('suTanti', { numero: su.length }) : this.fine('su', { chi: D.personaggi[su[0]] ? p.nomeEroe(su[0]) : p.t(`nemici.${su[0]}.nome`) });
-    const luogo = [!stato.tomba && dove && this.fine(stato.ondata ? 'ondata' : 'piano', { dove }), chi].filter(Boolean).join(', ');
+    const luogo = [!stato.tomba && dove && (stato.vena ? p.tVena('scontro', { piano: dove }) : this.fine(stato.ondata ? 'ondata' : 'piano', { dove })), chi].filter(Boolean).join(', ');
     const righe = [...f.aCapo([this.nomeAttacco(forte), da.map(q => p.nomeEroe(q)).join(' + ')].filter(Boolean).join(', '), spazio).map(t => [t, C.testo]), ...(luogo ? f.aCapo(luogo[0].toUpperCase() + luogo.slice(1), spazio) : []).map(t => [t, C.tenue])];
     const a = Math.max(M.riquadro + 16, 48 + righe.length * 14);
     f.scheda(x, y, l, a, C.scheda, C.oro, f.fondo, 2);
@@ -146,10 +152,10 @@ Object.assign(Schermate.prototype, {
     }
     f.y += 6;
   },
-  // I buff presi, uno accanto all'altro finché ci stanno; di quello scelto si legge che cosa fa. Il riquadro è alto quanto il più lungo, così la pagina non si muove. Nei Sotterranei e al cimitero non ce ne sono
+  // I buff presi, uno accanto all'altro finché ci stanno; di quello scelto si legge che cosa fa. Il riquadro è alto quanto il più lungo, così la pagina non si muove. Nei Sotterranei, nella Vena e al cimitero non ce ne sono
   buffRun(f, p) {
     const { stato: s } = p, C = ASPETTO.colori, M = ASPETTO.fine;
-    if (s.tomba || s.ondata) return;
+    if (s.tomba || s.ondata || s.vena) return;
     const squadre = [s, ...(s.schiera ? [{ ...s, ...s.schiera.altra }] : [])];
     if (s.schiera && s.gilda) squadre.reverse();
     const voci = squadre.flatMap(stato => stato.buff.map(id => ({ stato, id })));
