@@ -459,10 +459,11 @@ const MOSSE = {
   },
   // Granito: le pietre si staccano da terra, gli girano attorno e gli si chiudono addosso
   async scoppio({ G, S, chi, bersagli }) {
-    const c = centro(bersagli);
+    const lontano = b => Math.hypot(b.x - chi.x, b.y - chi.y), vicino = bersagli.reduce((a, b) => (lontano(b) < lontano(a) ? b : a));
     Effetti.fai('carica');
-    await G.corri(chi, (chi.x + c.x) / 2, (chi.y + c.terra) / 2, 320, [C.fuoco[1], C.fuoco[0]], 40);   // rotola verso la squadra
+    await G.corri(chi, ...accanto(chi, vicino, 8), 320, [C.fuoco[1], C.fuoco[0]], 40);   // corre addosso alla squadra
     S.scoppia(chi);
+    chi.svanisci();                           // di lei non resta niente: cade davvero con l'evento che segue
     for (const b of bersagli) rogo(G, b.x, b.y + 3, 40, 20, { dura: 420, dopo: 60 });
     await G.pausa(180);
   },

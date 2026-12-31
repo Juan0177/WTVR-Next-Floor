@@ -117,6 +117,7 @@ class Attore {
     this.cupola.setVisible(true);
     this.seguiCupola();
   }
+  svanisci() { this.svanito = true; for (const o of [this.sprite, this.ombra]) o.setVisible(false); }
   // Chi adesso non si può colpire, perché un altro provoca
   spento(si) { if (this.oscuro !== si && this.sprite.active) { this.oscuro = si; this.tingi(); } }
   seguiCupola() { this.cupola.setPosition(Math.round(this.x), Math.round(this.y - this.a.piedi[1] * 0.5)).setDepth(PIANI.unita + this.y + 0.5); }

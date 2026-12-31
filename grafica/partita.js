@@ -810,6 +810,7 @@ class Partita {
       this.dico(() => this.t('grafica.scontro.ruoli.segue', { chi: this.nome(ev.id), bersagli: this.elenco(ev.bersagli) }));
       this.stanza.regia.bagliore(chi.x, chi.petto.y, 30, [0xc0661c, 0xffb347, 0xffffff], { dura: 220, punte: 4 });
       Effetti.fai('prenota');
+      await this.attore(ev.segue)?.rientra();   // chi ha colpito per primo gli lascia il posto
       return this.assalto(ev.id, ev.bersagli, ev.azione);
     }
     if (ev.sfidato) {
@@ -1009,7 +1010,7 @@ class Partita {
     if (ev.dono) {
       this.stanza.regia.colonna(b.x, b.casa.y + 2, 38, C.ghiaccio, { dura: 380 });
       this.stanza.regia.onda(b.x, b.y, 46, [0xffffff, 0x7fc4ff], { dura: 340, spesso: 5 });
-      this.pannello.numero(b, this.t('ui.scudoPreso', { scudo: this.cifra(ev.cambi.scudo) }), ASPETTO.colori.scudo);
+      this.pannello.numero(b, '+' + this.breve(ev.cambi.scudo), ASPETTO.colori.scudo);   // corto: spesso ne arrivano tanti insieme
       this.pannello.disegna();
       return this.stanza.pausa(D.tempi.stato);
     }
