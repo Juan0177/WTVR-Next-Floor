@@ -159,7 +159,7 @@ Object.assign(Partita.prototype, {
   },
   ev_cottimo(ev) {
     const u = this.capoCottimo(), b = u && this.attore(u.id);
-    this.cottimo = { ...(this.cottimo || this.vistaCottimo()), quota: ev.quota, fatti: 0 };
+    this.cottimo = { ...(this.vistaCottimo() || this.cottimo), errori: this.cottimo?.errori || 0, quota: ev.quota, fatti: 0 };
     if (!u) return;
     this.dico(() => this.tCottimo('eventi.' + (ev.quota > 1 ? 'quota' : 'quotaUna'), { chi: this.nome(u.id), quota: ev.quota }));
     if (b) {
@@ -189,17 +189,14 @@ Object.assign(Partita.prototype, {
     const errori = Math.min(k.massimo, k.errori + 1);
     this.cottimo = { ...k, errori, ...(ev.troppi && { fatti: Math.max(k.fatti, k.quota) + 1 }) };
     this.dico(() => this.tCottimo('eventi.' + (ev.troppi ? 'troppi' : 'pochi'), { chi: this.nome(u.id) }));
-    if (b) {
-      this.pannello.numero(b, this.tCottimo('eventi.errore', { errori, massimo: k.massimo }), ASPETTO.colori.male, false, -24);
-      this.stanza.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpo, 'rossa', 500);
-    }
+    if (b) this.stanza.luci.lampo(b.x, b.petto.y, ASPETTO.luci.colpo, 'rossa', 500);
     this.stanza.scossa(3);
     this.pannello.disegna();
     return this.stanza.pausa(D.tempi.azione * 1.5);
   },
 });
 
-if (typeof EVENTI !== 'undefined') Object.assign(EVENTI, { cottimo: 'attento', consegnato: 'combo', cottimoSbagliato: 'fallita' });
+if (typeof EVENTI !== 'undefined') Object.assign(EVENTI, { cottimo: 'attento', consegnato: 'combo' });
 
 // La targa in alto: quante mosse vuole e quante ne ha avute, il numero del round dopo e una tacca per ogni errore. Verde quando basta così: da lì in poi i colpi vanno agli altri
 if (typeof ETICHETTE !== 'undefined') ETICHETTE.push({ id: 'cottimo', c: p => !!p.cottimo, tocca: q => { q.nota.apri('cottimo', q.partita, q.partita.spiegaCottimo()); q.velo.input.enabled = true; }, parole: ['cottimo'], disegna(q, x, y, spazio) {

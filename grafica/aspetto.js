@@ -501,6 +501,14 @@ const ASPETTO = {
     finestraAccesa: { modo: 'aiuto', luce: 'calda' },
     ultimoPiano:   { luce: 'rossa', forte: true, scossa: 14 },
     desiderio:     { modo: 'schegge', luce: 'calda', forte: true, segno: 'monete' },
+    // Il Caporale e chi lavora per lui
+    timbro:        { modo: 'schegge', luce: 'rossa', segno: 'sigillo', suono: 'posa' },
+    strigliata:    { modo: 'boato', luce: 'rossa' },
+    straordinari:  { modo: 'boato', luce: 'fredda', icona: 'campana' },
+    trattenuta:    { modo: 'infila', luce: 'rossa', filo: 'corsa', scia: 'oro' },
+    penale:        { modo: 'schegge', luce: 'rossa', forte: true, scossa: 8, segno: 'dito', suono: 'soffio' },
+    primoGiorno:   { luce: 'calda' },
+    inciampo:      { luce: 'calda', scia: 'polvere' },
   },
 
   /* Due formati, scelti dalla forma della finestra. Tutte le misure sono in pixel del gioco.
