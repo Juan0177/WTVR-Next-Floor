@@ -136,8 +136,8 @@ class Partita {
     const zona = this.stato.regione;
     this.parti(() => { if (!daGuardiano && zona in ASPETTO.introduzioni && !this.scene.includes(zona)) this.introduce(zona); else this.piano(); });
   }
-  // Nei Sotterranei: i nemici vengono dall'ultima zona in cui si è entrati
-  get sotterranei() { return R.regioneOndate(this.progressi, this.scoperte); }
+  // Nei Sotterranei: i nemici vengono dall'ultima zona finita
+  get sotterranei() { return R.regioneOndate(this.progressi); }
   scendi(seconda = false) {
     this.stato = R.iniziaOndate(this.progressi, parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31), this.sotterranei, seconda ? this.squadraGilda : null);
     this.salva();
@@ -171,7 +171,7 @@ class Partita {
     this.parti();
   }
   testoSaliti(saliti) { return this.t('materiali.saliti', { elenco: saliti.map(({ id, livello }) => this.t('materiali.salito', { chi: this.nomeEroe(id), livello })).join(', ') }); }
-  testoBottino(b = R.bottino(this.stato)) { return this.t(b.medaglie ? 'ondate.oroMateriali' : 'ondate.oro', Object.fromEntries(['oro', ...R.MATERIALI].map(k => [k, this.breve(b[k] || 0)]))); }
+  testoBottino(b = R.bottino(this.stato)) { return this.t(b.medaglie === 1 && b.pergamene === 1 ? 'ondate.oroUno' : b.medaglie ? 'ondate.oroMateriali' : 'ondate.oro', Object.fromEntries(['oro', ...R.MATERIALI].map(k => [k, this.breve(b[k] || 0)]))); }
   // La prima volta in una zona: la stanza senza nemici e una breve scena, poi il piano comincia
   async introduce(regione) {
     this.ferma();

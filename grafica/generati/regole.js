@@ -692,7 +692,7 @@ const DATI = {
   prossime: {},
   regioni: {
     cripta: {
-      capo: 're', colore: '#3f629c', oroOndata: 12, oroPiani: [4, 5, 6, 7, 12, 8, 9, 10, 0, 25],
+      capo: 're', colore: '#3f629c', bottino: { oro: 1, medaglie: 1, pergamene: 1 }, oroPiani: [4, 5, 6, 7, 12, 8, 9, 10, 0, 25],
       piani: [
         { gruppi: [
           { nemici: ['scheletro', 'scheletro'], vita: 1.37, danno: 0.875 },
@@ -753,7 +753,7 @@ const DATI = {
       ],
     },
     fucina: {
-      dopo: 'cripta', forza: { vita: 1.12, danno: 1.12 }, capo: 'colosso', livelloMassimo: 5, materiali: { medaglie: 4, pergamene: 2 }, fissi: 2, colore: '#8c3a26', oroOndata: 14, oroPiani: [8, 9, 10, 11, 20, 12, 13, 14, 0, 40],
+      dopo: 'cripta', forza: { vita: 1.12, danno: 1.12 }, capo: 'colosso', livelloMassimo: 5, materiali: { medaglie: 4, pergamene: 2 }, fissi: 2, colore: '#8c3a26', bottino: { oro: 2, medaglie: 1, pergamene: 1 }, oroPiani: [8, 9, 10, 11, 20, 12, 13, 14, 0, 40],
       piani: [
         { torre: { vita: 1.46, danno: 1.46 }, gruppi: [
           { nemici: ['automa', 'scintilla', 'automa'], vita: 1.32, danno: 0.997 },
@@ -807,7 +807,7 @@ const DATI = {
       ],
     },
     arena: {
-      dopo: 'fucina', forza: { vita: 1.13, danno: 1.13 }, capo: 'campionessa', livelloMassimo: 10, materiali: { medaglie: 12, pergamene: 12 }, fissi: 4, colore: '#a8752a', pubblico: true, oroOndata: 20, oroPiani: [12, 13, 14, 16, 30, 17, 18, 20, 0, 55],
+      dopo: 'fucina', forza: { vita: 1.13, danno: 1.13 }, capo: 'campionessa', livelloMassimo: 10, materiali: { medaglie: 12, pergamene: 12 }, fissi: 4, colore: '#a8752a', pubblico: true, bottino: { oro: 10, medaglie: 8, pergamene: 8 }, oroPiani: [12, 13, 14, 16, 30, 17, 18, 20, 0, 55],
       piani: [
         { torre: { vita: 2.06, danno: 2.06 }, gruppi: [
           { nemici: ['gladiatore', 'araldo', 'reziario'], vita: 1.86, danno: 1.21 },
@@ -861,7 +861,7 @@ const DATI = {
       ],
     },
     castello: {
-      dopo: 'arena', forza: { vita: 1.18, danno: 1.18 }, capo: 'regina', livelloMassimo: 10, materiali: { medaglie: 16, pergamene: 16 }, fissi: 4, colore: '#3f7fae', oroOndata: 22, oroPiani: [16, 17, 18, 20, 40, 22, 23, 25, 0, 70],
+      dopo: 'arena', forza: { vita: 1.18, danno: 1.18 }, capo: 'regina', livelloMassimo: 10, materiali: { medaglie: 16, pergamene: 16 }, fissi: 4, colore: '#3f7fae', bottino: { oro: 1, medaglie: 1, pergamene: 1 }, oroPiani: [16, 17, 18, 20, 40, 22, 23, 25, 0, 70],
       piani: [
         { torre: { vita: 1.7, danno: 1.7 }, gruppi: [
           { nemici: ['paggio', 'paggio', 'coppiera'], vita: 1.66, danno: 1.4 },
@@ -915,7 +915,7 @@ const DATI = {
       ],
     },
     osservatorio: {
-      dopo: 'castello', forza: { vita: 1.2, danno: 1.2 }, capo: 'astronoma', strade: true, livelloMassimo: 15, materiali: { medaglie: 40, pergamene: 40 }, fissi: 10, colore: '#b8862a', oroOndata: 36, oroPiani: [20, 21, 22, 25, 50, 27, 28, 31, 0, 85],
+      dopo: 'castello', forza: { vita: 1.2, danno: 1.2 }, capo: 'astronoma', strade: true, livelloMassimo: 15, materiali: { medaglie: 40, pergamene: 40 }, fissi: 10, colore: '#b8862a', bottino: { oro: 9, medaglie: 18, pergamene: 22 }, oroPiani: [20, 21, 22, 25, 50, 27, 28, 31, 0, 85],
       piani: [
         { torre: { vita: 1.65, danno: 1.65 }, gruppi: [
           { nemici: ['apprendista', 'apprendista', 'apprendista', 'lunaria'], vita: 1.4, danno: 1.41 },
@@ -969,7 +969,7 @@ const DATI = {
       ],
     },
     teatro: {
-      dopo: 'osservatorio', forza: { vita: 1.2, danno: 1.2 }, capo: 'impresario', livelloMassimo: 20, materiali: { medaglie: 80, pergamene: 100 }, fissi: 25, colore: '#c0953a', oroOndata: 40, oroPiani: [32, 34, 36, 40, 80, 44, 46, 50, 0, 140],
+      dopo: 'osservatorio', forza: { vita: 1.2, danno: 1.2 }, capo: 'impresario', livelloMassimo: 20, materiali: { medaglie: 80, pergamene: 100 }, fissi: 25, colore: '#c0953a', bottino: { oro: 8, medaglie: 24, pergamene: 30 }, oroPiani: [32, 34, 36, 40, 80, 44, 46, 50, 0, 140],
       camerino: [4, 7, 10],
       piani: [
         { torre: { vita: 1.57, danno: 1.54 }, gruppi: [
@@ -1024,7 +1024,7 @@ const DATI = {
       ],
     },
     tribunale: {
-      dopo: 'teatro', capo: 'giudice', livelloMassimo: 25, materiali: { medaglie: 160, pergamene: 200 }, fissi: 55, colore: '#8c1f2a', oroOndata: 40, oroPiani: [140, 150, 160, 180, 360, 200, 220, 240, 0, 700],
+      dopo: 'teatro', capo: 'giudice', livelloMassimo: 25, materiali: { medaglie: 160, pergamene: 200 }, fissi: 55, colore: '#8c1f2a', bottino: { oro: 2, medaglie: 12, pergamene: 15 }, oroPiani: [140, 150, 160, 180, 360, 200, 220, 240, 0, 700],
       piani: [
         { torre: { vita: 1.46, danno: 1.46 }, leggi: ['silenzio', 'puntualita', 'parita'], gruppi: [
           { nemici: ['giurato', 'giurato', 'giurato', 'garante'], vita: 0.786, danno: 0.724 },
@@ -1078,7 +1078,7 @@ const DATI = {
       ],
     },
     giardino: {
-      dopo: 'tribunale', recupero: 0.1, capo: 'giardiniera', stagioni: ['estate', 'inverno'], regoleMete: ['immuni', 'link'], gusciMete: [0], livelloMassimo: 30, materiali: { medaglie: 320, pergamene: 400 }, fissi: 120, colore: '#4f8a5a', oroOndata: 40, oroPiani: [230, 245, 260, 290, 580, 320, 350, 390, 0, 1150],
+      dopo: 'tribunale', recupero: 0.1, capo: 'giardiniera', stagioni: ['estate', 'inverno'], regoleMete: ['immuni', 'link'], gusciMete: [0], livelloMassimo: 30, materiali: { medaglie: 320, pergamene: 400 }, fissi: 120, colore: '#4f8a5a', bottino: { oro: 8, medaglie: 80, pergamene: 100 }, oroPiani: [230, 245, 260, 290, 580, 320, 350, 390, 0, 1150],
       piani: [
         { torre: { vita: 0.9, danno: 0.9 }, mete: [[
             { nemici: ['rovo', 'rovo', 'nutrice'], vita: 0.931, danno: 0.836 },
@@ -1165,7 +1165,7 @@ const DATI = {
       ],
     },
     pozzo: {
-      dopo: 'giardino', recupero: 0.1, posti: 4, torre: { vita: 0.5, danno: 0.75 }, capo: 'custode', stagioni: ['orlo', 'fondo'], regoleMete: ['immuni', 'link'], gusciMete: [0], livelloMassimo: 35, materiali: { medaglie: 420, pergamene: 520 }, fissi: 180, colore: '#4a7a9a', oroOndata: 40, oroPiani: [330, 350, 375, 420, 830, 460, 505, 560, 0, 1650],
+      dopo: 'giardino', recupero: 0.1, posti: 4, torre: { vita: 0.5, danno: 0.75 }, capo: 'custode', stagioni: ['orlo', 'fondo'], regoleMete: ['immuni', 'link'], gusciMete: [0], livelloMassimo: 35, materiali: { medaglie: 420, pergamene: 520 }, fissi: 180, colore: '#4a7a9a', bottino: { oro: 40, medaglie: 420, pergamene: 520 }, oroPiani: [330, 350, 375, 420, 830, 460, 505, 560, 0, 1650],
       moneta: { desideri: { punti: 2, cura: 0.25, energia: 30 }, danno: 0.1, massimo: 4, auto: 0.45 },
       piani: [
         { torre: { vita: 1.1, danno: 1.1 }, mete: [[
@@ -3592,9 +3592,9 @@ const TESTI = {
       bloccoRegione: 'Finish {regione} to go higher', bloccoLivello: 'Level up {chi} first',
     },
     ondate: {
-      nome: 'The Undercroft', breve: 'Undercroft', testo: 'Wave after wave under the tower, with no buffs. The first is like floor 1, then the enemies get stronger every time.', da: '{regione}: the enemies come from the last area you explored.',
+      nome: 'The Undercroft', breve: 'Undercroft', testo: 'Wave after wave under the tower, with no buffs. The first is like floor 1, then the enemies get stronger every time.', da: '{regione}: the enemies come from the last area you finished.', daPrima: '{regione}: until you finish an area, the enemies come from here.',
       regola: 'Win a wave and choose: leave with the loot, or risk it on the next wave. Each win multiplies it by {ondate}, or by {miniboss} if there was a miniboss. If you fall, you lose all of it.', senzaEssenza: 'No essence down here.', premi: 'Loot, wave by wave', scegliCompagni: 'Who comes with you? {posti} at most: choose who stays in the village, then who takes their place.', scegliUlti: '{lui} and {lei}\'s ultimate. You bring only one.',
-      oro: '{oro} gold', oroMateriali: '{oro} gold, {medaglie} medals and {pergamene} scrolls', entra: 'Go down, wave 1', ondata: 'Wave {ondata}', superata: 'Wave {ondata} cleared! {rilancio}?', adesso: 'Your loot: {bottino}.',
+      oro: '{oro} gold', oroMateriali: '{oro} gold, {medaglie} medals and {pergamene} scrolls', oroUno: '{oro} gold, 1 medal and 1 scroll', entra: 'Go down, wave 1', ondata: 'Wave {ondata}', superata: 'Wave {ondata} cleared! {rilancio}?', adesso: 'Your loot: {bottino}.',
       esci: 'Leave', esciTesto: 'You take home {bottino}.', rilancia2: 'Double or nothing', rilancia3: 'Triple or nothing', rilanciaTesto: 'Win wave {ondata} and the loot becomes {bottino}.', rischio: 'If you fall, you lose everything.', piuForti: 'Compared to this wave, enemies get +{vita}% health and +{danno}% attack.', miniboss: 'Among them there is a miniboss: {capo}.', minibossRegola: 'Every {ogni} waves there is a miniboss among the enemies: the guardians of the tower, in order. If you haven\'t beaten the next one in the tower yet, the Undercroft ends there and you keep the loot.', finita: 'Wave {ondata} cleared: nowhere left to go!', fine: 'The next miniboss is a guardian you haven\'t beaten in the tower yet. Come back once you have.',
       aTerra: 'Whoever is down only gets back up after a miniboss.', inPalio: 'At stake: {bottino}.', nienteInPalio: 'No loot yet: win the first wave.', bottino: 'Loot', uscita: 'You leave with the loot', sconfitta: 'You fell on wave {ondata}', perso: 'You lost the loot: {bottino}.',
       oroOndate: 'Gold from the waves', riprendiTesto: 'You are in the Undercroft, wave {ondata}. What you buy now counts from the next run.',
@@ -4717,9 +4717,9 @@ const TESTI = {
       bloccoRegione: 'Finisci {regione} per salire ancora', bloccoLivello: 'Prima alza {chi}',
     },
     ondate: {
-      nome: 'I Sotterranei', breve: 'Sotterranei', testo: 'Un\'ondata dopo l\'altra sotto la torre, senza buff. La prima è come il piano 1, poi i nemici sono ogni volta più forti.', da: '{regione}: i nemici vengono dall\'ultima zona esplorata.',
+      nome: 'I Sotterranei', breve: 'Sotterranei', testo: 'Un\'ondata dopo l\'altra sotto la torre, senza buff. La prima è come il piano 1, poi i nemici sono ogni volta più forti.', da: '{regione}: i nemici vengono dall\'ultima zona finita.', daPrima: '{regione}: finché non finite una zona, i nemici vengono da qui.',
       regola: 'Vinta un\'ondata si sceglie: uscire con il bottino, o rischiarlo con la prossima. Vincerla lo moltiplica per {ondate}, o per {miniboss} se c\'era un miniboss. Se cadete lo perdete tutto.', senzaEssenza: 'Quaggiù non c\'è essenza.', premi: 'Bottino, ondata per ondata', scegliCompagni: 'Chi viene con voi? Al massimo {posti}: scegli chi resta al villaggio, poi chi prende il suo posto.', scegliUlti: 'La ulti di {lui} e {lei}. Se ne porta una sola.',
-      oro: '{oro} oro', oroMateriali: '{oro} oro, {medaglie} medaglie e {pergamene} pergamene', entra: 'Scendi, ondata 1', ondata: 'Ondata {ondata}', superata: 'Ondata {ondata} superata! {rilancio}?', adesso: 'Il vostro bottino: {bottino}.',
+      oro: '{oro} oro', oroMateriali: '{oro} oro, {medaglie} medaglie e {pergamene} pergamene', oroUno: '{oro} oro, 1 medaglia e 1 pergamena', entra: 'Scendi, ondata 1', ondata: 'Ondata {ondata}', superata: 'Ondata {ondata} superata! {rilancio}?', adesso: 'Il vostro bottino: {bottino}.',
       esci: 'Esci', esciTesto: 'Portate a casa {bottino}.', rilancia2: 'Raddoppia o niente', rilancia3: 'Triplica o niente', rilanciaTesto: 'Vinta l\'ondata {ondata}, il bottino diventa {bottino}.', rischio: 'Se cadete perdete tutto.', piuForti: 'Rispetto a questa ondata, i nemici ricevono +{vita}% di vita e +{danno}% di attacco.', miniboss: 'Tra loro c\'è un miniboss: {capo}.', minibossRegola: 'Ogni {ogni} ondate tra i nemici c\'è un miniboss: i guardiani della torre, in ordine. Se il prossimo non l\'avete ancora battuto nella torre, i Sotterranei finiscono lì e il bottino è vostro.', finita: 'Ondata {ondata} superata: siete in fondo!', fine: 'Il prossimo miniboss è un guardiano che nella torre non avete ancora battuto. Tornate quando è caduto.',
       aTerra: 'Chi è a terra si rialza solo dopo un miniboss.', inPalio: 'In palio: {bottino}.', nienteInPalio: 'Ancora nessun bottino: vincete la prima ondata.', bottino: 'Bottino', uscita: 'Uscite con il bottino', sconfitta: 'Siete caduti all\'ondata {ondata}', perso: 'Avete perso il bottino: {bottino}.',
       oroOndate: 'Oro dalle ondate', riprendiTesto: 'Siete nei Sotterranei, ondata {ondata}. Quello che compri adesso vale dalla prossima run.',
@@ -6066,11 +6066,12 @@ function creaRegole(DATI) {
   }
   const inFondo = s => { const capo = minibossOndata(s.ondata + 1); return !!capo && !s.vinti[capo]; };
   const rilancioOndata = ondata => D.ondate.rilancio[minibossOndata(ondata) ? 'miniboss' : 'ondate'];
+  const materialiOndate = ({ regione, completate }) => Object.fromEntries(MATERIALI.map(k => [k, regione === idRegioni[0] && !(completate?.[regione] > 0) ? 0 : D.regioni[regione].bottino?.[k] || 0]));
   function bottino(s, vinte = s.fase === 'bivio' ? s.ondata : s.ondata - 1) {
     let volte = vinte > 0 ? 1 : 0;
     for (let ondata = 2; ondata <= vinte; ondata++) volte *= rilancioOndata(ondata);
-    const { oroOndata, materiali = {} } = D.regioni[s.regione];
-    return { oro: Math.round(oroOndata * volte), ...Object.fromEntries(MATERIALI.map(k => [k, Math.round((materiali[k] || 0) * volte)])) };
+    const materiali = materialiOndate(s);
+    return { oro: (D.regioni[s.regione].bottino?.oro || 0) * volte, ...Object.fromEntries(MATERIALI.map(k => [k, materiali[k] * volte])) };
   }
   const aumentoOndata = () => ({ vita: Math.round((D.ondate.vita - 1) * 100), danno: Math.round((D.ondate.danno - 1) * 100) });
   function rilancia(s) {
@@ -10406,9 +10407,9 @@ function creaRegole(DATI) {
     p.ripartenza = null;
     return nuovaRun(seme, p, false, regione);
   }
-  const regioneOndate = (p, esplorate = regioniAperte(p)) => (p.vinti[D.ondate.dopo] > 0 && regioniAperte(p).findLast(id => esplorate.includes(id) && !soloStoria(id))) || null;
+  const regioneOndate = p => (p.vinti[D.ondate.dopo] > 0 ? idRegioni.findLast(id => p.completate[id] > 0 && !soloStoria(id)) ?? idRegioni[0] : null);
   function iniziaOndate(p, seme, regione = regioneOndate(p), seconda = null) {
-    if (!regioneOndate(p, [regione]) || (seconda && !assunti(p, seconda))) return null;
+    if (!regioneOndate(p) || !regioneAperta(p, regione) || soloStoria(regione) || (seconda && !assunti(p, seconda))) return null;
     return Object.assign(nuovaRun(seme, p, false, regione, 1, null, seconda), { ripartenza: copia(p.ripartenza) });
   }
   function iniziaGilda(p, seme, regione, ids) {
@@ -11078,7 +11079,7 @@ function creaRegole(DATI) {
            PROVA, sfidabile, tombe, postoCapo, BECCHINO, cimiteroAperto, tombaAperta, premioOmbra, volteMassime, sogliaRinascita, unaVita, iniziaOmbra,
            lezioni, lezioneAperta, iniziaLezione, passoLezione, avantiLezione, seguiLezione, intantoLibero,
            iniziaGilda, dellaGilda, comprabile, inVendita, gildaAperta, costruisciGilda, arruola, iniziaSeconda, iniziaSaggio, tuttaLaGilda, dati: D, colpitiCon, reazioniPreviste, valoriReazione, risonanzaDi,
-           regioneOndate, iniziaOndate, bottino, aumentoOndata, minibossOndata, inFondo, rilancioOndata, parteNodi, siAdatta, valoriDi, rilancia, esciOndate, iniziaRun, scegliGuida, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, qualeTesto, valoriNodo, unici, uniciDi, uniciPresi,
+           regioneOndate, iniziaOndate, bottino, materialiOndate, aumentoOndata, minibossOndata, inFondo, rilancioOndata, parteNodi, siAdatta, valoriDi, rilancia, esciOndate, iniziaRun, scegliGuida, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, qualeTesto, valoriNodo, unici, uniciDi, uniciPresi,
            fila, pianiDi, pianiRun, pianoAttuale, difesa, intervallo, suUno, radunati, passante, nellaGilda, primiGilda, inVetrina, propostaGilda, prezzoGilda, iniziaSfida, mete, stagioneDi, scambiaMete, entraMeta, conMete, mancaGilda, tutti, tocca, monetaDi, desidera, bloccoDesiderio, desiderioAutomatico, chiPaga, resaDesiderio: resa, conDebiti, pattiPoi, regioneAperta, regioniAperte, regioniProssime,
            nuovaRun, primoGiro, stradeAperte, scegliStrada, oroTrovato, oroStrada, puoRialzare, rialzaCaduti, categoriaDi, aiutati, siCombinano, combinati, riposa, potenziabili, ritornoIn, intesaMassima, avanza: conScotta(avanza), conta, risolviParata: conScotta(risolviParata), caricaPropria, valoriEnergia, posizioneParata, esitoParata, parataAutomatica, valoriParata, parante, esegui: conScotta(esegui), lanciaUlti: conScotta(lanciaUlti), bloccoUlti, ultiDi, ultiScelta, ultiInsieme, ultiInDue, inDuePer, inDueAperta, costoPropria, energiaMassima, autoriDi, runInDue, ultiPer, ultiAperteDi, propriaDi, scegliPropria, ultiAperte, scegliUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, barraTurni, intenzione, blocco,
            gruppo,

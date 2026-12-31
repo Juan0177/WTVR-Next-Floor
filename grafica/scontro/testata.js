@@ -51,7 +51,7 @@ Object.assign(Pannello.prototype, {
     }
     if (p.stato.vena) return [{ icona: ASPETTO.valute.rune.icona, testo: `+${D.vena.rune}` }];
     if (!ondata) return [{ icona: 'buff', testo: p.t('ui.buff', { numero: buff.length }) }];
-    const bottino = R.bottino(p.stato), { materiali = {} } = D.regioni[regione];
+    const bottino = R.bottino(p.stato), materiali = R.materialiOndate(p.stato);
     return ['oro', ...R.MATERIALI.filter(k => materiali[k] > 0)].map(k => ({ icona: ASPETTO.valute[k].icona, testo: p.breve(bottino[k]), minimo: this.larga('8888') }));
   },
   largoVoci(voci) { return voci.reduce((t, v) => t + 18 + Math.max(v.minimo || 0, this.larga(v.testo)) + 8, -8); },

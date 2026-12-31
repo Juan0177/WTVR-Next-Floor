@@ -983,8 +983,8 @@ class Schermate extends Phaser.Scene {
   regoleZona(f, p, zona) {
     const t = k => p.t('grafica.zona.' + k), { regole } = TESTI[p.lingua].grafica.zona, sotterranei = zona === 'ondate', C = ASPETTO.colori;
     const breve = regole[zona] ? t('regole.' + zona) : p.testoRegione(zona), aperte = regole[zona] && this.regoleAperte;
-    const tutte = () => (sotterranei ? [p.t('ondate.testo'), { testo: p.t('ondate.da', { regione: p.nomeRegione(p.sotterranei) }), colore: C.testo }, p.t('ondate.regola', D.ondate.rilancio), p.t('ondate.minibossRegola', D.ondate.miniboss), p.t('ondate.senzaEssenza'), { testo: p.t('ondate.premi') + ':', colore: C.testo, piana: true },
-      ...[1, 2, 3, 4, 5].map(ondata => ({ testo: `${ondata}: ${p.testoBottino(R.bottino({ regione: p.sotterranei }, ondata))}`, colore: C.oro, piana: true }))] : [p.testoRegione(zona), ...(D.regioni[zona].livelloMassimo ? [{ testo: p.t('materiali.capZona', { livello: D.regioni[zona].livelloMassimo }), colore: C.oro, piana: true }] : [])]);
+    const tutte = () => (sotterranei ? [p.t('ondate.testo'), { testo: p.t(p.progressi.completate[p.sotterranei] ? 'ondate.da' : 'ondate.daPrima', { regione: p.nomeRegione(p.sotterranei) }), colore: C.testo }, p.t('ondate.regola', D.ondate.rilancio), p.t('ondate.minibossRegola', D.ondate.miniboss), p.t('ondate.senzaEssenza'), { testo: p.t('ondate.premi') + ':', colore: C.testo, piana: true },
+      ...[1, 2, 3, 4, 5].map(ondata => ({ testo: `${ondata}: ${p.testoBottino(R.bottino({ regione: p.sotterranei, completate: p.progressi.completate }, ondata))}`, colore: C.oro, piana: true }))] : [p.testoRegione(zona), ...(D.regioni[zona].livelloMassimo ? [{ testo: p.t('materiali.capZona', { livello: D.regioni[zona].livelloMassimo }), colore: C.oro, piana: true }] : [])]);
     const titolo = sotterranei ? p.t('ondate.nome') : p.nomeRegione(zona), tasto = regole[zona] ? t(aperte ? 'chiudi' : 'regoleTitolo') : '', accanto = f.larga(titolo + tasto) + 40 <= f.largo;   // se non ci sta accanto al titolo va in fondo
     f.carta({ titolo, conto: accanto ? tasto : '', stato: accanto ? '' : tasto, mosse: !sotterranei, righe: [...(aperte ? tutte() : [{ testo: breve, piana: true }]), ...(!sotterranei && R.siAdatta(p.progressi, zona) && (aperte || !regole[zona] || p.progressi.ripartenza?.regione !== zona) ? [{ testo: this.v(aperte ? 'adatta' : 'adattaBreve'), colore: C.oro, piana: true }] : [])],
       azione: regole[zona] && (() => { this.regoleAperte = !aperte; this.rifai(); }) });
@@ -1000,7 +1000,7 @@ class Schermate extends Phaser.Scene {
   }
   // Nei Sotterranei non ci sono drop: conta quanto rende la prima ondata. Le altre si leggono con le regole
   bottinoZona(f, p, regione) {
-    f.carta({ titolo: p.t('grafica.zona.primaOndata'), righe: [{ testo: p.testoBottino(R.bottino({ regione }, 1)), colore: ASPETTO.colori.oro, piana: true }, { testo: p.t('grafica.zona.rilancia', D.ondate.rilancio), piana: true }] });
+    f.carta({ titolo: p.t('grafica.zona.primaOndata'), righe: [{ testo: p.testoBottino(R.bottino({ regione, completate: p.progressi.completate }, 1)), colore: ASPETTO.colori.oro, piana: true }, { testo: p.t('grafica.zona.rilancia', D.ondate.rilancio), piana: true }] });
   }
   // Le clausole: ognuna si accetta o si toglie toccandola
   clausole(f, p) {
