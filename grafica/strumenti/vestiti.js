@@ -4,14 +4,17 @@
    Un pezzo nuovo vuole una voce qui e una in "gear", dentro aspetto.js. Tra le armi, "arma" cambia tutta la forma: la mazza della Sacerdotessa, l'attizzatoio del Fuochista e il turibolo della Prefica.
    Armi: lungaLama, altoArco, lama, lamaOmbra, guardia, cuore, larga, pomo, disco, denti, legno, punte, punteLunghe, filo, impugnatura, corda, dardo, globo, anello, corna, ferro, nocche, scia, moneta, soldo, acqua, gocce, goccia, carrucole, fune, mota
    Quelle delle ulti: curva (una lama a mezzaluna), croce [una strada, l'altra, centro], dado [faccia, ombra, punti], ali [piume, ombra], chicchi [grandine, luce], caricatore [legno, ombra, punte], raggi, grani [chicco, croce], massi (la neve; il macigno ha i colori di nocche), crepa [colore, cuore], fiamme [fuori, dentro, cuore], ceppi [scorza, taglio, anelli]
+   Quelle di chi è rimasto senza l'altro: vuoto (il bordo della metà che manca), cicatrice [taglio, filo] (la metà di sopra ha il colore di cuore), nastro [stoffa, ombra], fede [oro, luce], fila [asta, punta, la prima]
    Armature: spalla [colore, ombra, luce, raggio], petto [colore, ombra, luce], gemma, grata, venature, manto, mantoLungo, bordoManto, orloManto, bavero, balza, stola, grembiule, borchie, tavole, scanalature [solchi, fasce], conci, medaglia, risacca [acqua, spuma], cascata, vera, tracolla [colore, luce], collana [colore, luce], monete [oro, ombra], saetta, velo [colore, ombra, luce, orlo], crisantemo [petali, cuore], ceri (nove, sul velo) [fiamma, cera]
    Quelle delle ulti: dorso (uno scudo sulla schiena) [bordo, dentro, luce], vento (il manto corto, tirato indietro), anelli [uno, l'altro]: due, infilati uno nell'altro, li ha alla cinta ogni pezzo "inDue"
+   Quelle di chi è rimasto senza l'altro: faretra [cuoio, ombra, penne, asta], chiuso (il manto anche davanti) [colore, ombra, orlo], bavaglio [stoffa, ombra], bolle [aria, luce]
    La campanella della Prefica ha anche: ferroOmbra, battaglio, fiocco, cola (alghe o sangue) [colore, luce], cordino [corda, luce]; il turibolo: catena, fumo, brace */
 const [FERRO, ACCIAIO, CRIPTA, RAME, ORO, NOTTE, TOGA] = [['#9aa0b2', '#646a80', '#ccd2e0'], ['#bcc4d6', '#747c94', '#f4f8ff'], ['#7c8ed4', '#485496', '#bccaff'], ['#d47c3e', '#8c4624', '#ffb870'], ['#f2ca5c', '#a87a2c', '#fff4c0'], ['#4a5cc0', '#2a3478', '#ffe08a'], ['#3a3448', '#1a1722', '#fbf4e4']];
 const [SERRA, PETALO, BRINA] = [['#5f9a5a', '#2f5a3c', '#b8e08c'], '#ff8468', '#c8ecfa'];   // foglie, fiori e gelo: i colori del Giardino d'inverno
 const [VERA, SOLDO, GOCCIA] = [['#4f94a8', '#24505f', '#b4eef0'], ['#f6c83c', '#a86a20', '#fff4b4'], '#7fdcf0'];   // pietra bagnata, monete e acqua: i colori del Pozzo
 const [MURO, TEGOLA, FINESTRA] = [['#7a5678', '#3c2850', '#ffe49a'], '#c04a48', '#ffd468'];   // case di notte con le luci accese: i colori di Casa
 const [CERA, OTTONE] = ['#c8323c', '#d8a848'];   // con il nero della toga e l'avorio, i colori del Tribunale
+const [DI_JOHN, DI_JANE] = [['#c8482f', '#7e2c27'], ['#e2ae45', '#8a5a14']];   // il rosso di lui e l'ocra di lei: chi resta porta addosso il colore di chi manca
 const spalla = (m, r) => [...m, r];
 
 module.exports = {
@@ -37,6 +40,8 @@ module.exports = {
     lamaPozzo: [{ lama: '#3a86b8', lamaOmbra: '#173f60', cuore: '#a4ecf8', acqua: '#ffffff', guardia: '#8c9ca4', pomo: '#6fa04c', gocce: GOCCIA, scia: '#7fdcf0' }],
     lamaCrocevia: [{ lama: '#e8eef8', lamaOmbra: '#7f8cb0', guardia: '#8c94ac', croce: ['#f0703c', '#48b8d8', '#ffffff'], pomo: '#f0703c', larga: 4, lungaLama: 18, scia: '#ffd0a0' }],
     lamaAzzardo: [{ lama: '#3f9a64', lamaOmbra: '#1f5a3c', cuore: '#c8f0b8', guardia: '#f0c45a', dado: ['#fffaf0', '#b8a898', '#c8323c'], pomo: '#c8323c', larga: 4, lungaLama: 19, scia: '#a8e8b0' }],
+    lamaPostoVuoto: [{ lama: '#dfe4f4', lamaOmbra: '#7c84a8', vuoto: DI_JANE[0], guardia: '#5a6080', pomo: DI_JANE[0], lungaLama: 18, scia: '#ffe0a0' }],
+    lamaCicatrice: [{ lama: '#7c8298', lamaOmbra: '#474c60', cuore: '#c4c9d8', cicatrice: ['#e0304c', DI_JANE[0]], guardia: '#4a3a40', pomo: '#e0304c', scia: '#ff8a94' }],
     corazza: [{}, { spalla: spalla(FERRO, 2.5) }, { spalla: spalla(ACCIAIO, 3), petto: ACCIAIO }, { spalla: spalla(CRIPTA, 3), petto: CRIPTA, bracci: CRIPTA[0] },
       { spalla: spalla(RAME, 3.5), petto: RAME, bracci: RAME[0], gemma: '#ffe08a' }, { spalla: spalla(ORO, 3.5), petto: ACCIAIO, bracci: ORO[0], gemma: '#7fd4ee', stivali: '#8a6a3a' },
       { spalla: spalla(NOTTE, 4), petto: NOTTE, bracci: '#ffe08a', gemma: '#fff6d0', stivali: '#2a3478' },
@@ -46,6 +51,7 @@ module.exports = {
       { spalla: [TEGOLA, '#74283c', '#f08a78', 4.5], petto: MURO, bracci: FINESTRA, gemma: FINESTRA, stivali: MURO[1] }],
     piastra: [{ spalla: ['#7a5a58', '#4a3438', '#d47c3e', 4], petto: ['#7a5a58', '#4a3438', '#d47c3e'], grata: '#ff9a3c', bracci: '#7a5a58', stivali: '#4a3438' }],
     corazzaSpalle: [{ spalla: ['#c8963c', '#8a5a24', '#ffe0a0', 4], petto: ['#8c5a3c', '#5a3626', '#d8a070'], dorso: ['#6a4430', '#e0a84c', '#fff0b8'], bracci: '#c8963c', stivali: '#4a3226' }],
+    corazzaSuperstite: [{ veste: '#5a4a50', vesteOmbra: '#352c34', vesteLuce: '#8a7880', spalla: ['#8a90a4', '#4c5166', '#d8deec', 4], petto: ['#8a90a4', '#4c5166', '#c4cad8'], faretra: ['#8a5434', '#5a3424', DI_JANE[0], '#fff6dc'], tracolla: [DI_JANE[0], '#fff0b8'], bracci: '#6a7086', gambe: '#352c34' }],
     corazzaGiuramento: [{ veste: '#f0e6d4', vesteOmbra: '#b4a490', vesteLuce: '#ffffff', spalla: ['#f0c45a', '#a87a2c', '#fff4c0', 3], manto: '#d89a34', mantoOmbra: '#96641c', bordoManto: '#fff0c8', orloManto: '#fff0c8', mantoLungo: 0.8, tracolla: ['#d8405a', '#ff9aa4'], bracci: '#f0c45a' }],
   },
   jane: {
@@ -66,6 +72,8 @@ module.exports = {
     arcoCarrucola: [{ legno: '#8a5a38', punte: '#6fa04c', punteLunghe: 3, filo: '#c08a58', impugnatura: '#e0bc7c', carrucole: ['#b4c4cc', '#5c6c78', '#24303c'], corda: '#f0d8a0', fune: '#a87c48', dardo: GOCCIA }],
     arcoGrandine: [{ legno: '#7c94c0', punte: '#a8c0dc', impugnatura: '#e8f4fc', chicchi: ['#cfeaf8', '#ffffff'], corda: '#e4f6ff', dardo: '#cfeaf8', altoArco: 13 }],
     arcoRipetizione: [{ legno: '#7a4a2c', punte: '#8c94a8', filo: '#c08a54', impugnatura: '#3a2c2c', caricatore: ['#c89a5c', '#7a5430', '#f4f8ff'], corda: '#f0dcae', dardo: '#f4f8ff' }],
+    arcoVedovo: [{ legno: '#5c5284', punte: '#a89cc8', punteLunghe: 3, filo: '#7c70a4', corda: '#c8c0d8', nastro: DI_JOHN, fede: ['#f0c45a', '#fff4c0'], dardo: DI_JOHN[0], altoArco: 12 }],
+    arcoFilaIndiana: [{ legno: '#b45a98', punte: '#f0b8dc', punteLunghe: 2, impugnatura: '#4a2a48', fila: ['#d8c8a0', '#f4f8ff', DI_JOHN[0]], corda: '#f4dcec', dardo: '#f4f8ff', altoArco: 13 }],
     mantello: [{}, { manto: '#7a5a40', mantoOmbra: '#523a2a', bordoManto: '#a8845c', bavero: ['#7a5a40', '#a8845c'], mantoLungo: 0.5 }, { manto: '#6f7f52', mantoOmbra: '#48563a', bordoManto: ACCIAIO[0], bavero: ['#6f7f52', ACCIAIO[0]], mantoLungo: 0.65 },
       { manto: '#54619e', mantoOmbra: '#36406e', bordoManto: CRIPTA[2], bavero: ['#54619e', CRIPTA[2]], orloManto: CRIPTA[2], mantoLungo: 0.75 }, { manto: '#9a4428', mantoOmbra: '#642a1e', bordoManto: RAME[2], bavero: ['#9a4428', RAME[2]], orloManto: RAME[2], mantoLungo: 0.85 },
       { manto: '#e8ecf4', mantoOmbra: '#a4b0cc', bordoManto: ORO[0], bavero: ['#e8ecf4', ORO[0]], orloManto: ORO[0], mantoLungo: 0.92 },
@@ -77,6 +85,7 @@ module.exports = {
     veloRe: [{ manto: '#8c2f4b', mantoOmbra: '#571b33', bordoManto: '#f0c454', bavero: ['#8c2f4b', '#f0c454'], orloManto: '#c25670', mantoLungo: 0.85 }],
     mantoApplausi: [{ manto: '#d8463c', mantoOmbra: '#96282c', bordoManto: '#ffe08a', bavero: ['#d8463c', '#ffe08a'], orloManto: '#ffe08a', stelle: '#ffd9a0', mantoLungo: 0.92 }],
     mantelloScatto: [{ manto: '#38c0b4', mantoOmbra: '#1c7c80', bordoManto: '#fff08a', bavero: ['#38c0b4', '#fff08a'], orloManto: '#fff08a', vento: true, saetta: '#fff8c8' }],
+    mantelloApnea: [{ manto: '#24405c', mantoOmbra: '#14263c', bordoManto: '#9adcec', orloManto: '#9adcec', mantoLungo: 0.95, chiuso: ['#24405c', '#14263c', '#9adcec'], bavaglio: DI_JOHN, bolle: ['#9adcec', '#ffffff'] }],
     mantelloParola: [{ manto: '#ec8ca4', mantoOmbra: '#b05478', bordoManto: '#fff4e4', orloManto: '#fff4e4', tracolla: ['#d8405a', '#ff9aa4'], mantoLungo: 0.92 }],
   },
   chierica: {

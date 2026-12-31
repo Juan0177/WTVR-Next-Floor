@@ -4,7 +4,7 @@
 // Squadre: proposte sono quelle che il gioco mette all'inizio, divise tiene insieme storia e gilda, miste ne mette metà e metà, acaso le tira a sorte.
 // Per ogni riga: stampede vinte, dove si cade (ondata), scontri vinti e round per scontro. Con "scontri" in fondo si gioca invece uno scontro alla volta a piena vita, e si legge ogni boss.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
-const { gildaCresciuta } = require('./carica'), { DATI, creaRegole } = require('./carica')({ animali: true });
+const { gildaCresciuta } = require('./carica'), { compraSala } = require('./simula-sala'), { DATI, creaRegole } = require('./carica')({ animali: true });
 const REGIONI = Object.keys(DATI.regioni), r = Math.random, seme = () => Math.floor(r() * 2 ** 31), scegli = l => l[Math.floor(r() * l.length)], SBAGLIA = { auto: 0, attento: 0.25, medio: 0.5 };
 
 const { HEALER = 'chierica', ULTI } = process.env;   // chi cura nella squadra della storia, e con quale ulti: HEALER=prefica ULTI=bloodCurse
@@ -19,6 +19,7 @@ function progressi(R, tappa) {
   for (const id of Object.keys(D.gear)) if (D.gear[id].iniziale) p.gear[id] = D.gear[id].livelli.filter(l => !l.dopo || p.completate[l.dopo]).length - (metà && D.gear[id].slot !== 'arma' ? 1 : 0);
   p.sovratempra = metà ? [] : Object.keys(DATI.personaggi);
   p.nodi = Object.keys(D.nodi).filter(id => (!D.nodi[id].regione || fatte.includes(D.nodi[id].regione)) && (!metà || !D.nodi[id].piccolo || D.nodi[id].posto[1] % 2 === 0));
+  compraSala(R, p, metà ? 'metà' : 'tutto');
   p.tratti = Object.keys(DATI.personaggi).flatMap(id => R.trattiDi(id).slice(0, 1));
   p.reclute = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo);
   for (const id of p.reclute.filter(id => id !== 'assassino' && id !== (HEALER === 'prefica' ? 'chierica' : 'prefica'))) R.scegliRecluta(p, id);

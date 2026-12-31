@@ -209,8 +209,8 @@ const Controller = {
     if (dove === 'pagina') {
       if ((s.luogo === 'pausa' && azioni[k] === 'menu') || (['desiderio', 'lato'].includes(s.luogo) && azioni[k] === 'desiderio')) { s.tasto = e; return s.indietro(); }   // lo stesso tasto apre e chiude
       if (s.spiegazione.aperta || performance.now() < this.quieta) return;
-      if (s.luogo === 'albero' && azioni[k] === 'conferma') { s.tasto = e; return Effetti.tocco(() => s.sbloccaNodo(s.nodo)); }   // Spazio o Invio: il nodo scelto
-      if (s.luogo === 'negozio' && (azioni[k] === 'conferma' || k === 'r')) { s.tasto = e; return Effetti.tocco(() => (k === 'r' ? s.indossaPezzo(s.pezzo) : s.compraPezzo(s.pezzo))); }   // Spazio o Invio compra il pezzo scelto, R lo indossa
+      if (s.nellAlbero() && azioni[k] === 'conferma') { s.tasto = e; return Effetti.tocco(() => s.sbloccaNodo(s.nodo)); }   // Spazio o Invio: il nodo scelto
+      if (s.alBanco() && s.pezzo && (azioni[k] === 'conferma' || k === 'r')) { s.tasto = e; return Effetti.tocco(() => (k === 'r' ? s.indossaPezzo(s.pezzo) : s.compraPezzo(s.pezzo))); }   // Spazio o Invio compra il pezzo scelto, R lo indossa
       if (s.prendiMax && k === 'x') { s.tasto = e; return Effetti.tocco(s.prendiMax); }   // tutti i livelli che si possono pagare, del pezzo scelto o del personaggio
       if (s.prendiUlti && azioni[k] === 'conferma') { s.tasto = e; return Effetti.tocco(s.prendiUlti); }   // nella scheda di un personaggio, la ulti che si legge
       if (!DURANTE_LA_RUN.includes(s.luogo)) return;
@@ -344,7 +344,7 @@ const Controller = {
     if (zona && s.luogo === 'albero') { this.fuoco = null; return s.zooma(azione === 'auto' ? ASPETTO.albero.zoom.passo : 1 / ASPETTO.albero.zoom.passo); }
     if (azione === 'legenda' && s.prendiMax) return Effetti.tocco(s.prendiMax);
     if (azione === 'ulti' && this.daRipetere()) return Effetti.tocco(this.daRipetere().t.azione);
-    if (azione === 'ulti' && s.luogo === 'negozio') return Effetti.tocco(() => s.indossaPezzo(s.pezzo));
+    if (azione === 'ulti' && s.alBanco() && s.pezzo) return Effetti.tocco(() => s.indossaPezzo(s.pezzo));
     if (zona && s.passaParte) { this.fuoco = null; return s.passaParte(azione === 'auto' ? 1 : -1); }
     if (zona && s.luogo === 'tomba') return Effetti.tocco(() => s.cambiaVolte(azione === 'auto' ? 1 : -1));   // quante volte insieme
     if (zona) return s.tastoTorre({ key: zona });   // vale solo davanti alla torre

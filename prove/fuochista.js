@@ -267,9 +267,9 @@ test('salvataggio della versione 11: squadra e run restano quelle, lui arriva su
   for (const id of ['pala', 'grembiule', 'palaCristallo']) delete v.progressi.gear[id];
   for (const n of v.run.nemici) delete n.braci;
   require('./carica').primaDelleDifese(v.run, DATI);
-  const letto = R.leggiSalvataggio(JSON.stringify(v));
+  const letto = R.leggiSalvataggio(JSON.stringify(v)), ultiComprate = require('./carica').ultiDiPrima(R, p);
   assert.ok(letto.convertito);
-  assert.deepEqual([letto.progressi, letto.run], [{ ...p, bestiario: letto.progressi.bestiario }, { ...s, bestiario: letto.run.bestiario }]);   // il bestiario lo controlla bestiario.js
+  assert.deepEqual([letto.progressi, letto.run], [{ ...p, bestiario: letto.progressi.bestiario, ultiComprate }, { ...s, bestiario: letto.run.bestiario, ultiComprate }]);   // il bestiario lo controlla bestiario.js
   assert.equal(R.reclutaInArrivo(letto.progressi), 'fuochista');
   assert.ok(R.accogli(letto.progressi, 'fuochista'));
   assert.deepEqual(R.squadra(letto.progressi), ['lui', 'lei', 'chierica', 'gladiatrice']);

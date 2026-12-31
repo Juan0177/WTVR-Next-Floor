@@ -6,7 +6,7 @@ const { RUMORI } = require('../grafica/effetti.js');
 const DATI = { ...STORIA, ...Object.fromEntries(['personaggi', 'skill', 'ulti'].map(k => [k, { ...STORIA[k], ...STORIA.gilda[k] }])) };
 
 const suoni = [], Phaser = { TintModes: { FILL: 1, MULTIPLY: 0 } };
-const { Regia, ULTI, MOSSE, MODI, tinteDi } = new Function('ASPETTO', 'DATI', 'D', 'PIANI', 'Effetti', 'Phaser', leggi('regia.js') + leggi('coreografie.js') + leggi('mosse.js') + leggi('coreografie-gilda.js') + leggi('coreografie-alternative.js') + leggi('coreografie-insieme.js') + '; return { Regia, ULTI, MOSSE, MODI, tinteDi };')(
+const { Regia, ULTI, MOSSE, MODI, tinteDi } = new Function('ASPETTO', 'DATI', 'D', 'PIANI', 'Effetti', 'Phaser', leggi('regia.js') + leggi('coreografie.js') + leggi('mosse.js') + leggi('coreografie-gilda.js') + leggi('coreografie-alternative.js') + leggi('coreografie-insieme.js') + leggi('coreografie-sole.js') + '; return { Regia, ULTI, MOSSE, MODI, tinteDi };')(
   ASPETTO, DATI, DATI, { ombre: 5, unita: 10, sopraLuci: 600, scritte: 700 }, { fai: s => suoni.push(s) }, Phaser);
 
 // Una stanza finta: il tempo lo fa scorrere la prova, e chi disegna controlla che ogni numero sia un numero
@@ -14,7 +14,7 @@ function stanza({ fermi = false, nemici = 3, formato = ASPETTO.formati.orizzonta
   const attese = [], numeri = (...n) => { for (const v of n.flat()) assert.ok(Number.isFinite(typeof v === 'object' ? v.x + v.y : v), 'coordinate vere'); };
   const colore = c => assert.ok(Number.isInteger(c) && c >= 0 && c <= 0xffffff, `colore pieno: ${c}`);
   const penna = { clear() {}, setDepth() { return penna; }, fillStyle(c, a) { colore(c); assert.equal(a, undefined, 'niente trasparenze'); }, fillRect: numeri, fillTriangle: numeri, fillEllipse: numeri, fillPoints: p => numeri(p) };
-  const oggetto = () => { const o = { active: true, x: 0, y: 0, texture: {}, frame: {}, destroy() { o.active = false; }, setPosition(x, y) { numeri(x, y); Object.assign(o, { x, y }); return o; } }; for (const k of ['setRotation', 'setScale', 'play', 'setAlpha', 'setTint', 'setTintMode', 'setFlipX', 'setOrigin', 'setDepth', 'clearTint']) o[k] = () => o; return o; };
+  const oggetto = () => { const o = { active: true, x: 0, y: 0, texture: {}, frame: {}, destroy() { o.active = false; }, setPosition(x, y) { numeri(x, y); Object.assign(o, { x, y }); return o; } }; for (const k of ['setRotation', 'setScale', 'play', 'setAlpha', 'setTint', 'setTintMode', 'setFlipX', 'setOrigin', 'setDepth', 'clearTint', 'setFrame', 'stop']) o[k] = () => o; return o; };
   const S = { formato, rapidita: 1, fermi: { matches: fermi }, scosse: 0, attori: new Map(), braci: [], grani: [], vicino: oggetto(), altroLato: oggetto(), fiamma: oggetto(), luci: { velo: oggetto(), lampo() {}, accendi: () => ({}), spegni() {} }, petali() {}, pannello: { legenda: { disegna() {} } },
     add: { graphics: () => penna, sprite: oggetto }, anims: { pauseAll() {}, resumeAll() {} }, tweens: { pauseAll() {}, resumeAll() {} }, scossa() { S.scosse++; }, scoppia() { S.scosse++; }, effetto: () => Promise.resolve(),
     pausa: ms => new Promise(r => attese.push({ ms, r })),
@@ -84,7 +84,7 @@ for (const { ulti, piu } of PIU) test(`${ulti}: con il suo gear la scena finisce
   assert.ok(letti.includes(voce));
 });
 test('le scene non leggono i numeri da DATI: con il gear sarebbero sbagliati', () => {
-  for (const f of ['coreografie', 'coreografie-gilda', 'coreografie-alternative', 'coreografie-insieme', 'mosse', 'partita']) for (const [, voce] of leggi(f + '.js').matchAll(/D\.ulti(?:\.\w+|\[[^\]]+\])\.(\w+)/g)) assert.ok(['di', 'con', 'bersaglio', 'torna'].includes(voce), `${f}: ${voce}`);
+  for (const f of ['coreografie', 'coreografie-gilda', 'coreografie-alternative', 'coreografie-insieme', 'coreografie-sole', 'mosse', 'partita']) for (const [, voce] of leggi(f + '.js').matchAll(/D\.ulti(?:\.\w+|\[[^\]]+\])\.(\w+)/g)) assert.ok(['di', 'con', 'bersaglio', 'torna'].includes(voce), `${f}: ${voce}`);
 });
 // Le mosse: ogni skill, ogni modo di attaccare e ogni voce di ASPETTO.mosse, da tutte e due le parti
 const mossa = (id, s, chi, bersagli) => { const m = { luce: 'calda', ...ASPETTO.mosse[id] }, modo = m.modo || chi.a.modo; return (MOSSE[id] || MODI[modo === 'mischia' && bersagli.length > 1 ? 'spazzata' : modo])({ G: s.S.regia, S: s.S, chi, b: bersagli[0], bersagli, m, tinte: tinteDi(chi, m) }); };

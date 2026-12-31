@@ -13,7 +13,7 @@ const Glossario = {
   // dialogo: chi parla usa certe parole nel loro senso di tutti i giorni, come la difesa in un processo. Quelle voci hanno nonNeiDialoghi
   voci(lingua, mosse, dialogo = false) {
     const T = TESTI[lingua], voci = Object.entries(T.grafica.glossario).flatMap(([id, v]) => (dialogo && v.nonNeiDialoghi ? [] : v.parole.map(p => [p, id])));
-    if (mosse) for (const g of ['skill', 'passive', 'ulti']) for (const id in T[g]) voci.push([T[g][id].nome, `${g}.${id}`]);
+    if (mosse) for (const g of ['skill', 'passive', 'ulti']) for (const id in T[g]) if (!D.ulti[id]?.sola) voci.push([T[g][id].nome, `${g}.${id}`]);   // quelle di chi è rimasto solo no: nessun testo le nomina, e "Chi resta" si dice anche per altro
     return voci.sort((a, b) => b[0].length - a[0].length);
   },
   // Mette un segno invisibile intorno alla prima volta che ogni parola compare. tranne: il titolo, che si spiega già da solo
@@ -99,10 +99,12 @@ const Glossario = {
   // Che cosa passare a segna per il testo di una mossa o di un buff. La ulti nominata da una skill di solito è quella di un altro, tranne per chi con le skill carica la sua
   diMossa(id, eroe) { return D.ulti[id] ? id : { energia: eroe, ulti: D.skill[id]?.carica ? eroe : null }; },
   delBuff(id, lingua) { return { energia: BUFF_DI_TUTTI.includes(id) ? null : 'coppia', ulti: TESTI[lingua].buff[id].testo?.includes('{lui}') ? 'coppia' : null }; },
-  // Di chi è l'energia: 'coppia' per John e Jane, altrimenti ogni compagno che paga. chi: un personaggio, 'coppia' o una ulti. Restituisce { chi, ulti }: ulti c'è solo se si sta leggendo proprio quella
-  diChi(chi) {
-    const k = D.ulti[chi];
-    if (!k) return [{ chi: D.personaggi[chi] && D.personaggi[chi].ruolo !== 'protagonista' ? chi : 'coppia' }];
+  altro(id) { return Object.keys(D.personaggi).find(x => x !== id && D.personaggi[x].ruolo === 'protagonista'); },   // di John è Jane, e viceversa
+  // Di chi è l'energia: 'coppia' per John e Jane, altrimenti ogni compagno che paga. chi: un personaggio, 'coppia' o una ulti. Restituisce { chi, ulti }: ulti c'è solo se si sta leggendo proprio quella.
+  // Se in campo c'è uno solo dei due con la sua ulti, tutto ciò che è dei due è suo
+  diChi(chi, p) {
+    const k = D.ulti[chi], solo = R.inCorso(p.stato) && R.solitario(p.stato);
+    if (!k) return [{ chi: D.personaggi[chi] && D.personaggi[chi].ruolo !== 'protagonista' ? chi : solo ? solo.id : 'coppia' }];
     return k.con ? [k.di, k.con].map(x => ({ chi: x })) : [{ chi: k.di || 'coppia', ulti: chi }];
   },
   // Quanta energia deve avere ognuno dei due per una ulti insieme, e la stessa cosa scritta
@@ -113,9 +115,11 @@ const Glossario = {
     const corrente = R.inCorso(p.stato) && (chi === 'coppia' ? R.coppia(p.stato).length > 1 : p.stato.eroi.some(e => e.id === chi)) ? p.stato : null;
     return corrente || (chi === 'coppia' ? R.nuovaRun(0, p.progressi) : R.runDiProva(p.progressi, chi));
   },
+  // Lo stesso per una ulti di John o di Jane da soli: in campo con l'altro non c'è
+  runSola(ulti, p) { const { di } = D.ulti[ulti]; return R.inCorso(p.stato) && R.solitario(p.stato)?.id === di ? p.stato : R.runSola(p.progressi, di); },
   // "energia" e "ulti" di uno solo: la sua ulti, quanta energia serve e che cosa gliela dà
   comeSiCarica(id, { chi, ulti }, p) {
-    const T = TESTI[p.lingua], s = this.runDi(chi, p), v = R.valoriEnergia(s, ulti || (chi === 'coppia' ? s.ulti : R.ultiScelta(R.unita(s, chi)))), k = D.ulti[v.ulti], dice = (che, altro) => p.t('grafica.glossario.energia.' + che, { ...v, ...altro });
+    const T = TESTI[p.lingua], s = D.ulti[ulti]?.sola ? this.runSola(ulti, p) : this.runDi(chi, p), v = R.valoriEnergia(s, ulti || (chi === 'coppia' ? s.ulti : R.ultiScelta(R.unita(s, chi)))), k = D.ulti[v.ulti], dice = (che, altro) => p.t('grafica.glossario.energia.' + che, { ...v, ...altro });
     const due = v.come === 'coppia', guida = p.nomeEroe(s.guida ?? p.progressi.guida ?? 'lei'), nomi = { chi: due ? '' : p.nomeEroe(chi), ulti: T.ulti[v.ulti].nome };
     const base = !due ? v.base : v.base.lui === v.base.lei ? v.base.lui : dice('divisa', { perLui: v.base.lui, perLei: v.base.lei });
     const frasi = [dice(v.come, { ...nomi, base, mosse: v.forti?.map(x => T.skill[x].nome).join(dice('oppure')) })];
@@ -149,18 +153,18 @@ const Glossario = {
   // { nome, testo } di una parola
   spiega(voce, p) {
     const [id, chiLegge] = voce.split('@'), [gruppo, mossa] = id.split('.'), T = TESTI[p.lingua];
-    if (chiLegge) return { nome: T.grafica.glossario[id].nome, testo: this.diChi(chiLegge).map(u => this.comeSiCarica(id, u, p)).join('\n') + (id === 'energia' ? ' ' + p.t('grafica.glossario.energia.resta') : '') };
+    if (chiLegge) return { nome: T.grafica.glossario[id].nome, testo: this.diChi(chiLegge, p).map(u => this.comeSiCarica(id, u, p)).join('\n') + (id === 'energia' ? ' ' + p.t('grafica.glossario.energia.resta') : '') };
     if (!mossa) {
       const chi = this.chiHaRegola(p, id), sua = chi && this.dellaRegola((id === 'regola' && p.regolaDi?.(true)) || chi, p);
       if (sua && id !== 'leggi') return sua;
       const adesso = id === 'leggi' && p.leggi ? [['leggeAdesso', p.leggi.attive], ['leggeDopo', p.leggi.prossime]].map(([k, l]) => `${p.t('ui.' + k)}: ${l.map(x => `${p.t(`leggi.${x}.nome`)} (${this.minuscola(p.t(`leggi.${x}.testo`))})`).join(', ') || p.t('ui.nessunaLegge')}\n`).join('') : '';   // davanti alla targa, prima quelle in vigore
       if (sua) return { nome: sua.nome, testo: adesso + sua.testo };
-      return { nome: T.grafica.glossario[id].nome, testo: adesso + ['testo', ...(T.grafica.glossario[id].conPrefica && p.progressi.reclute.includes('prefica') ? ['conPrefica'] : []), ...(T.grafica.glossario[id].conCasa && R.regioneAperta(p.progressi, 'casa') ? ['conCasa'] : [])].map(k => p.t(`grafica.glossario.${id}.${k}`, this.valori(p))).join(' ') };   // conPrefica: quello che si legge solo da quando lei c'è. conCasa: da quando si può entrare in Casa
+      return { nome: T.grafica.glossario[id].nome, testo: adesso + ['testo', ...(T.grafica.glossario[id].conPrefica && p.progressi.reclute.includes('prefica') ? ['conPrefica'] : []), ...(T.grafica.glossario[id].conCasa && R.regioneAperta(p.progressi, 'casa') ? ['conCasa'] : []), ...(T.grafica.glossario[id].conSole && R.soleAperte(p.progressi) ? ['conSole'] : [])].map(k => p.t(`grafica.glossario.${id}.${k}`, this.valori(p))).join(' ') };   // conPrefica: quello che si legge solo da quando lei c'è. conCasa: da quando si può entrare in Casa. conSole: da quando ci sono le ulti di chi resta solo
     }
     const chi = D.ulti[mossa]?.di ?? Object.keys(D.personaggi).find(e => D.personaggi[e].skill.includes(mossa) || D.personaggi[e].passiva === mossa);
     const nome = T[gruppo][mossa].nome, corrente = R.inCorso(p.stato) ? p.stato : null;
     const con = D.ulti[mossa]?.con, tutti = [chi, con].filter(Boolean);
-    const stato = corrente && tutti.every(x => corrente.eroi.some(e => e.id === x)) ? corrente : con ? R.runInDue(p.progressi, mossa) : chi ? R.runDiProva(p.progressi, chi) : R.nuovaRun(0, p.progressi);
+    const stato = D.ulti[mossa]?.sola ? this.runSola(mossa, p) : corrente && tutti.every(x => corrente.eroi.some(e => e.id === x)) ? corrente : con ? R.runInDue(p.progressi, mossa) : chi ? R.runDiProva(p.progressi, chi) : R.nuovaRun(0, p.progressi);
     const valori = gruppo === 'skill' ? R.valoriSkill(stato, chi, mossa) : gruppo === 'passive' ? R.valoriPassiva(stato, chi, mossa) : R.valoriUlti(stato, mossa);
     return { nome: chi ? `${nome} (${tutti.map(x => p.nomeEroe(x)).join(' + ')})` : nome, testo: p.descrivi(stato, gruppo, mossa, valori) + (con ? '\n' + this.energieInDue(stato, mossa, p) : '') };
   },

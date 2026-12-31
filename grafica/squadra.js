@@ -45,7 +45,7 @@ Object.assign(Schermate.prototype, {
       mossa: id => ({ testo: () => this.sq('scambia'), vivo: true, azione: () => this.cominciaScambio(id) }),
       conChi: id => ci.filter(x => !(squadre.find(l => l.includes(id)) || fuori).includes(x)),
       scambia: (a, b) => { pr.stampede.squadre = squadre.map(l => l.map(x => (x === a ? b : x === b ? a : x))); },
-      nota: this.sq('conChi'), avviso: this.insiemeStampede(squadre) ? '' : this.st('divisi'), allarme: this.rivaliStampede(squadre) ? this.allarmeStampede(squadre) : '',
+      nota: this.sq('conChi'), avviso: this.avvisoDivisi(squadre), allarme: this.rivaliStampede(squadre) ? this.allarmeStampede(squadre) : '',
     };
   },
 
@@ -162,7 +162,7 @@ Object.assign(Schermate.prototype, {
   legamiDi(M, id) {
     const { pr } = M, noti = M.noti.find(l => l.includes(id)), suo = M.gruppi.find(g => g.ids.includes(id)) || (M.gruppi.length === 1 || M.noti.length > 1) && M.gruppi[0], mio = suo ? suo.ids : [], con = new Map();   // nella Stampede chi resta fuori non si sa dove andrebbe
     for (const k of R.combinazioni(pr, [...new Set([...mio, id])], noti)) {
-      if (!k.tra.includes(id) || k.chiusa) continue;
+      if (!k.tra.includes(id) || k.chiusa || k.daComprare) continue;
       const stessi = k.tipo === 'reazione' && D.personaggi[id].elemento;   // con chi ha il suo stesso elemento non reagisce
       for (const x of k.tra) if (x !== id && !(stessi && D.personaggi[x].elemento === stessi) && !(k.manca.length && mio.includes(x))) con.set(x, [...(con.get(x) || []), this.nomeCombinazione(k)]);
     }
@@ -213,7 +213,12 @@ Object.assign(Schermate.prototype, {
   },
   elencoNomi(ids, chiave) { const nomi = ids.map(id => this.partita.nomeEroe(id)); return nomi.length > 1 ? nomi.slice(0, -1).join(', ') + ` ${this.sq(chiave)} ` + nomi.at(-1) : nomi[0]; },
   // Che cosa serve perché funzioni: una zona da finire, o qualcuno in squadra
-  perAverla({ tipo, manca, chiusa }) { const { partita: p } = this; return chiusa ? this.sq('finisci', { regione: p.nomeRegione(chiusa) }) : manca.length ? this.sq(tipo === 'reazione' && manca.length > 1 ? 'serveUno' : 'serve', { chi: this.elencoNomi(manca, tipo === 'reazione' ? 'o' : 'e') }) : ''; },
+  // Una ulti condivisa va anche comprata: chiusa è la zona da finire perché sia in vendita, daComprare dice che non la si ha ancora
+  perAverla({ id, tipo, manca, chiusa, daComprare }) {
+    const { partita: p } = this, prezzo = daComprare && R.prezzoUlti(id);
+    if (chiusa) return this.sq('finisci', { regione: p.nomeRegione(chiusa), prezzo });
+    return [daComprare && this.sa('siCompra', { prezzo }), manca.length && this.sq(tipo === 'reazione' && manca.length > 1 ? 'serveUno' : 'serve', { chi: this.elencoNomi(manca, tipo === 'reazione' ? 'o' : 'e') })].filter(Boolean).join(' ');
+  },
   parteInsieme(f, M, posto) {
     const C = ASPETTO.colori, tutte = this.legami(M), ordine = [...tutte.filter(k => k.attiva), ...tutte.filter(k => !k.attiva)];
     if (M.avviso) f.paragrafo(M.avviso, C.oro);
@@ -247,7 +252,9 @@ Object.assign(Schermate.prototype, {
     const nome = this.nomeCombinazione(k), quanti = (k.elementi || k.tra).length - 1, passo = Math.max(11, Math.min(quanti > 1 ? 14 : 21, Math.floor((l - 42 - f.larga(nome)) / quanti))), X = x + 34 + quanti * passo, posto = x + l - 8 - X;
     this.segniInsieme(f, k, x + 8, y + 9, passo);
     f.testo(X, y + 6, this.accorcia(f, nome, posto), k.attiva ? C.testo : C.tenue);
-    f.testo(X, y + 21, this.accorcia(f, k.chiusa ? this.s('bloccata') : k.manca.length ? this.sq('manca', { chi: k.tipo === 'reazione' ? this.partita.t('gilda.elementi.' + D.personaggi[k.manca[0]].elemento) : this.elencoNomi(k.manca, 'e') }) : this.sq('tipi.' + k.tipo), posto), C.tenue);
+    const compra = k.daComprare && !k.chiusa;   // quanto oro costa, come nella scheda e nella sala d'armi
+    if (compra) f.icona(X, y + 19, 'oro');
+    f.testo(X + (compra ? 16 : 0), y + 21, this.accorcia(f, k.chiusa ? this.s('bloccata') : compra ? this.partita.breve(R.prezzoUlti(k.id)) : k.manca.length ? this.sq('manca', { chi: k.tipo === 'reazione' ? this.partita.t('gilda.elementi.' + D.personaggi[k.manca[0]].elemento) : this.elencoNomi(k.manca, 'e') }) : this.sq('tipi.' + k.tipo), posto), compra ? C.oro : C.tenue);
     this.daLeggere(f, 'comboVista', k.dove, l, alta);
   },
   dettaglioInsieme(c, k, { x, y, l, a }) {
@@ -283,14 +290,17 @@ Object.assign(Schermate.prototype, {
   },
 
   // --- Le ulti di tutti ---------------------------------------------------------------
-  // Una riga per personaggio con tutte quelle che ha, così si confrontano prima di scegliere. John e Jane ne hanno una in due, se sono insieme
+  // Una riga per personaggio con tutte quelle che ha, così si confrontano prima di scegliere. John e Jane ne hanno una in due, se sono insieme; divisi, ognuno ha le sue da quando si aprono
   parteUlti(f, M, posto) {
     const { partita: p } = this, pr = p.progressi, C = ASPETTO.colori, { lato, ulti: { minima, massima, alta, tra } } = ASPETTO.squadra, voci = [];
     if (M.avviso) f.paragrafo(M.avviso, C.oro);
-    const righe = M.gruppi.map(g => { const due = ['lui', 'lei'].every(id => g.ids.includes(id)); return { g, chi: [...(due ? [['lui', 'lei']] : []), ...g.ids.filter(id => R.ultiDi(id)).map(id => [id])].map(ids => ({ ids, ulti: this.vociUlti(ids[0], pr).filter(v => !v.con) })) }; });
+    const righe = M.gruppi.map(g => {
+      const due = ['lui', 'lei'].every(id => g.ids.includes(id)), daSolo = id => R.daSoloIn(g.ids, id);
+      return { g, chi: [...(due ? [['lui', 'lei']] : []), ...g.ids.filter(id => R.ultiDi(id) || (daSolo(id) && R.soleAperte(pr))).map(id => [id])].map(ids => ({ ids, ulti: this.vociUlti(ids[0], pr).filter(v => !v.con && !!v.sola === (ids.length < 2 && daSolo(ids[0]))) })) };
+    });
     for (const { chi } of righe) for (const { ids, ulti } of chi) voci.push(...ulti.map(v => ({ ...v, di: ids[0] })));
     if (!voci.some(v => v.u === this.ultiVista)) this.ultiVista = voci.find(v => v.sua).u;
-    const vista = voci.find(v => v.u === this.ultiVista), fa = v => (v.scelta && !v.sua ? () => { if (this.ultiAScelta(v.di, pr).scegli(v.u)) { this.ultiVista = v.u; this.cambiata(); } } : this.versoNodo(v, pr));
+    const vista = voci.find(v => v.u === this.ultiVista), fa = v => (v.scelta && !v.sua ? () => { if (this.ultiAScelta(v.di, pr).scegli(v.u)) { this.ultiVista = v.u; this.cambiata(); } } : this.versoSala(v));
     this.prendiUlti = fa(vista);
     // Il nome sta di lato se accanto ci stanno tre caselle, altrimenti sopra
     const { x, largo } = f, dentro = largo - lato, affianco = Math.floor((dentro - tra * 2) / 3) >= minima, posti = affianco ? dentro : largo, quante = Math.max(3, Math.floor((posti + tra) / (Math.min(massima, 130) + tra))), l = Math.min(massima, Math.floor((posti - (quante - 1) * tra) / quante));

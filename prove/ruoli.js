@@ -203,7 +203,7 @@ test('rianima una volta sola, con meno vita, senza premi doppi, e mai un capo', 
   assert.ok(premi.oroNemici > 0 && battuti.usciere >= 1);
   const { prevista, mossa, ev } = agisce(s, n1, 'cauzione'), nato = ev.find(e => e.tipo === 'evocato'), nuovo = s.nemici.at(-1);
   assert.deepEqual([mossa.azione, mossa.chi, nato.rialza, nato.id, prevista.tipo, prevista.chi, prevista.bersaglio], ['cauzione', 'usciere', 'n2', nuovo.id, 'rianima', 'usciere', 'n2']);
-  const g = DATI.regioni.tribunale.piani[0].gruppi[s.gruppo], piena = DATI.nemici.usciere.vita * g.vita * (DATI.regioni.tribunale.forza?.vita ?? 1);
+  const { gruppi, torre } = DATI.regioni.tribunale.piani[0], piena = DATI.nemici.usciere.vita * gruppi[s.gruppo].vita * (torre?.vita ?? 1) * (DATI.regioni.tribunale.forza?.vita ?? 1);
   assert.equal(nuovo.pvMax, Math.round(piena * A.cauzione.vita)); assert.equal(nuovo.pv, nuovo.pvMax);
   assert.ok(nuovo.evocato && n1.rianimato && n2.pv === 0);
   siRilegge(p, s, 'dopo una rianimazione');
@@ -460,7 +460,7 @@ test('ogni stato dei ruoli si salva a metà scontro e si rilegge uguale; una run
     siRilegge(p, s, nome);
   }
   const p = progressi(), s = R.nuovaRun(3, p, false, 'cripta'), v = JSON.parse(R.scriviSalvataggio(p, {}, s));
-  v.versione = 52;
+  v.versione = 53;
   for (const n of v.run.nemici) { delete n.provoca; delete n.dono; }
   const letto = R.leggiSalvataggio(JSON.stringify(v));
   assert.ok(letto.convertito);
