@@ -52,7 +52,7 @@ Object.assign(Pannello.prototype, {
       const dopo = X + this.larga(t) + 4;
       this.testo(dopo, giu + 13, cheSta(scudo, x + l - m - dopo), C.scudo);
     } else this.testo(X, giu + 13, cheSta(scudo, spazio), C.scudo);
-    // La barra: la parte in arrivo lampeggia. In fondo, in grigio, la vita massima persa fino a fine scontro (Requiem e le cure della Prefica): la barra intera è quella di partenza, e il resto si misura su quella.
+    // La barra: la parte in arrivo lampeggia. In fondo, in grigio, la vita massima persa fino a fine run (Requiem e le cure della Prefica): la barra intera è quella di partenza, e il resto si misura su quella.
     // Subito sotto lo scudo, lungo quanto la vita che protegge: uno piccolo si vede piccolo, e il suo riquadro finisce con lui
     const bl = l - m * 2, intera = u.pvMax + (u.vitaTolta || 0), persa = u.vitaTolta ? Math.min(bl - 1, Math.max(1, Math.round(bl * u.vitaTolta / intera))) : 0, resta = bl - persa, piena = Math.round(resta * parte), via = Math.min(piena, Math.round(resta * arriva / u.pvMax));
     if (nascosta) this.barra(this.fondo, x + m, giu + 25, bl, 5, 1, ASPETTO.carte.dorso.fondo);   // piena per tutti: non dice niente

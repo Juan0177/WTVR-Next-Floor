@@ -176,7 +176,7 @@ L'elenco completo di uno solo si apre toccandolo, o tenendoci sopra il mouse un 
 
 I numeri da diecimila in su hanno le migliaia separate, con un punto in tutte e due le lingue (`migliaia` in `TESTI`). Le frasi di `t()` lo fanno da sole con i valori numerici; un numero scritto senza una frase passa da `partita.cifra(n)`, o da `partita.breve(n)` se dev'essere corto.
 
-Lo scudo dei personaggi non ha un'icona in scena: è la barra azzurra sulla scheda, lunga quanto la vita che protegge. La legenda lo spiega per primo, dopo la regola di un boss, e dice da chi viene (`Stati.fontiScudo`): chi ne dà uno in un modo nuovo va aggiunto lì. In fondo alla barra della vita la parte grigia (`vitaPersa`) è la vita massima persa fino a fine scontro, per il Requiem o per le cure della Prefica.
+Lo scudo dei personaggi non ha un'icona in scena: è la barra azzurra sulla scheda, lunga quanto la vita che protegge. La legenda lo spiega per primo, dopo la regola di un boss, e dice da chi viene (`Stati.fontiScudo`): chi ne dà uno in un modo nuovo va aggiunto lì. In fondo alla barra della vita la parte grigia (`vitaPersa`) è la vita massima persa per il Requiem o per le cure della Prefica: resta fino a fine run, e nessuna cura la riempie.
 
 - Chi ha addosso che cosa lo dice `stati.js`; icone e colori sono in `stati`, dentro `aspetto.js`, nomi e spiegazioni in `legenda`, dentro `testi.js`. Uno stato nuovo vuole una voce in tutti e tre: una prova gioca delle run in ogni zona e dice se le regole mettono addosso a qualcuno qualcosa che qui manca. Se non cambia mai durante lo scontro va anche in `FISSI`.
 - Le spiegazioni devono stare quasi tutte su una riga: `node --test prove/legenda.js` dice quali no, e se manca qualcosa.
