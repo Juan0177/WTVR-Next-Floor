@@ -17,7 +17,7 @@ function villaggio(n = 0, scene = [], altro = () => {}, nome = 'borgo', dove = '
   p.squadra = p.squadraNuova();
   finite(n)(p.progressi); altro(p.progressi, p);
   const b = Object.assign(Object.create(Borgo.prototype), { partita: p, mondo: [], gente: [], gruppo: [], tasti: [], tremano: [], cose: new Map(), dette: {}, bloccato: 0, attivo: true, dialogo: null, schermo: finto, luci: finto, vita: finto, cameras: finto, input: {}, time: { now: 0, delayedCall() {} }, scene: finto,
-    add: { sprite, image: sprite, rectangle: sprite, graphics: sprite }, inquadra() {}, disponi() {}, disegnaComandi() {}, disegnaDialogo() {}, scrivi() {}, segnala() {}, segnaMeta() {}, vaga() {}, async racconta() {}, async passa(cambia) { await 0; cambia(); }, async dice() {} });
+    add: { sprite, image: sprite, rectangle: sprite, graphics: sprite }, inquadra() {}, disponi() {}, disegnaComandi() {}, disegnaDialogo() {}, scrivi() {}, segnala() {}, segnaMeta() {}, segnaMappina() {}, vaga() {}, async racconta() {}, async passa(cambia) { await 0; cambia(); }, async dice() {} });
   p.schermate = { tasto: null, vai: x => { p.aperte.push(x); if (x === 'villaggio') b.mostra(); else b.nascondi(); }, apriQuest: () => p.aperte.push('quest') };
   p.borgo = b;
   b.arriva(nome, MAPPE[nome].arrivi[dove] ? dove : Object.keys(MAPPE[nome].arrivi)[0]);

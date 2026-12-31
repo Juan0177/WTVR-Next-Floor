@@ -82,13 +82,16 @@ Object.assign(Borgo.prototype, {
     g.fillStyle(ASPETTO.colori.oro);
     for (const [X, Y, l, a] of pezzi) g.fillRect(x + X * k, y + Y * k, l * k, a * k);
   },
-  // Il pulsante, x è il suo lato destro. Dove lo schermo è stretto c'è solo il segno, così le valute hanno ancora posto. Restituisce quanto è largo
-  largoQuest() { return this.formato.largo < ASPETTO.quest.segui.stretto ? 36 : this.comandi.larga(this.t('elencoQuest.titolo')) + 24; },
-  bottoneQuest(destra) {
-    const c = this.comandi, l = this.largoQuest(), x = destra - l, soloSegno = l === 36;
-    c.bottone(x, 4, l, 30, soloSegno ? '' : this.t('elencoQuest.titolo'), () => this.alleQuest(), { tasto: 'quest' });
-    if (soloSegno) this.esclama(c.fondo, x + 18, 27);
-    if (this.obiettivo.nuove) { c.fondo.fillStyle(ASPETTO.colori.oro); c.fondo.fillRect(x + l - 9, 8, 5, 5); }   // come sulle tab: lì c'è qualcosa di nuovo
+  // C'è una quest nuova o andata avanti: un quadretto d'oro nell'angolo, come sulle tab
+  segnaNuove(x, y, l) { if (this.obiettivo.nuove) { this.comandi.fondo.fillStyle(ASPETTO.colori.oro); this.comandi.fondo.fillRect(x + l - 8, y + 4, 4, 4); } },
+  // Senza una quest da seguire resta solo l'icona, come per la legenda dello scontro: apre l'elenco
+  iconaQuest(x, y) {
+    const c = this.comandi, C = ASPETTO.colori, lato = ASPETTO.quest.segui.icona;
+    c.scheda(x, y, lato, lato, C.scheda, C.bordo);
+    this.esclama(c.fondo, x + lato / 2, y + 22);
+    this.segnaNuove(x, y, lato);
+    c.tocchi.push({ x, y, l: lato, a: lato, azione: () => this.alleQuest(), bottone: true, tasto: 'quest', lato: true });
+    return { x, y, l: lato, a: lato };
   },
   // Ciò che c'è scritto nel riquadro: il nome su una riga, che cosa fare al massimo su due, con il conto in fondo
   scritteQuest({ nome, passi, adesso }, largo) {
@@ -99,13 +102,15 @@ Object.assign(Borgo.prototype, {
     while (c.larga(titolo) > largo - 18) titolo = titolo.replace(/…$/, '').slice(0, -1).trimEnd() + '…';
     return { titolo, righe, conto };
   },
-  // Il riquadro sotto alle valute. sotto: da dove può cominciare; tasti: dove cominciano i pulsanti in alto. Restituisce il posto che occupa, o null se non c'è
+  // Il riquadro sotto alle valute, o la sua icona. sotto: da dove può cominciare; tasti: dove cominciano i pulsanti in alto. Restituisce il posto che occupa, o null durante dialoghi e scene
   disegnaSegui(sotto, tasti) {
     const { seguita } = this.obiettivo;
-    if (!seguita || !this.siSegue()) return null;
+    if (!this.siSegue()) return null;
+    if (!seguita) return this.iconaQuest(4, sotto);
     const c = this.comandi, C = ASPETTO.colori, { titolo, righe, conto } = this.scritteQuest(seguita, ASPETTO.quest.segui.largo(this.formato.largo));
-    const l = Math.max(18 + c.larga(titolo), ...righe.map(r => c.larga(r))) + 16, a = 25 + righe.length * 14, x = 4, y = x + l + 4 > tasti ? Math.max(42, sotto) : sotto;
+    const l = Math.max(18 + c.larga(titolo) + (this.obiettivo.nuove ? 8 : 0), ...righe.map(r => c.larga(r))) + 16, a = 25 + righe.length * 14, x = 4, y = x + l + 4 > tasti ? Math.max(42, sotto) : sotto;
     c.scheda(x, y, l, a, C.fondo, C.bordo);
+    this.segnaNuove(x, y, l);
     c.icona(x + 7, y + 6, ASPETTO.quest.icone[seguita.icona]);
     c.testo(x + 26, y + 7, titolo, C.oro);
     righe.forEach((r, i) => {
@@ -113,14 +118,13 @@ Object.assign(Borgo.prototype, {
       if (prima) c.testo(x + 8, Y, prima, C.testo);
       if (conta) c.testo(x + 8 + c.larga(prima), Y, conto, C.oro);
     });
-    c.tocchi.push({ x, y, l, a, azione: () => this.alleQuest(seguita.id) });
+    c.tocchi.push({ x, y, l, a, azione: () => this.alleQuest(seguita.id), tasto: 'quest', lato: true });
     return { x, y, l, a };
   },
-  // Dove sta un cartello largo w, che di suo starebbe in mezzo: accanto al riquadro della quest, o sotto se non c'è posto
+  // Dove sta un cartello largo w, che di suo starebbe in mezzo: accanto al riquadro della quest, o sotto se non c'è posto. Mai sopra alla mappa nell'angolo
   accantoASegui(w, a, y, segui) {
-    const { largo } = this.formato, x = Math.floor((largo - w) / 2), dopo = segui ? segui.x + segui.l + 6 : 0;
-    if (!segui || !siToccano({ x, y, l: w, a }, segui, 4)) return [x, y];
-    return dopo + w + 4 <= largo ? [dopo, y] : [x, segui.y + segui.a + 6];
+    const { largo } = this.formato, x = Math.floor((largo - w) / 2), dopo = segui ? segui.x + segui.l + 14 : 0, mappina = this.postoMappina(), libero = (X, Y) => X + w + 4 <= largo && ![segui, mappina].some(q => q && siToccano({ x: X, y: Y, l: w, a }, q, 4));
+    return libero(x, y) ? [x, y] : segui && libero(dopo, y) ? [dopo, y] : [x, Math.max(segui ? segui.y + segui.a + 6 : 0, siToccano({ x, y: 0, l: w, a: 1 }, { ...mappina, y: 0 }, 4) ? mappina.y + mappina.a + 6 : 0)];
   },
   // Dove la freccia non può stare. Croce e pulsante A contano solo se sono sopra alla mappa
   occupati(segui, ...altri) {

@@ -609,9 +609,10 @@ class Partita {
     this.dettagli = null;
     this.dico(this.invito(id));
   }
-  cambiaLingua() {
+  // Senza dire quale, la prossima
+  cambiaLingua(lingua) {
     const lingue = Object.keys(TESTI);
-    this.lingua = lingue[(lingue.indexOf(this.lingua) + 1) % lingue.length];
+    this.lingua = lingua || lingue[(lingue.indexOf(this.lingua) + 1) % lingue.length];
     this.salva();
     this.pannello.disegna();
     this.schermate.rifai();
