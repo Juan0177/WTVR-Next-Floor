@@ -22,13 +22,19 @@ TESTI.en.grafica = {
   // Il negozio
   bottega: { arma: 'Weapons', armatura: 'Armor', livello: 'Lv. {livello}/{massimo}', massimo: 'Max', sale: 'Level {livello} → {nuovo}', nuovo: 'New', sconto: 'Discount: {percento}%', conLivello: 'With level {livello}:', alPosto: 'Instead of: {pezzo}', indossa: 'Equip', peggiore: 'It\'s worse: spend {prezzo} gold?', incerto: 'Not a sure gain: {prezzo} gold?', peggioreMax: 'It\'s worse: Lv. {livello} for {prezzo} gold?', incertoMax: 'Not sure: Lv. {livello} for {prezzo} gold?',
              unici: 'Unique boss pieces', nonTrovato: 'Not found yet', uniciDa: 'Not for sale. It can drop from: {capo} ({regione}).', uniciTutti: 'You have found them all.' },
-  // Le substat del gear: la pagina, e i nomi delle stat e dei tre gradi di un tiro. corti: dove il nome intero non ci sta
+  // Le substat del gear: la pagina, e i nomi delle stat e dei tre gradi di un tiro. sigle: nelle caselle della scelta, e dove il nome intero non ci sta. frasi: che cosa fa ognuna.
+  // Il "%" in fondo a un nome distingue le due versioni della stessa stat: accanto al valore non si ripete
   substat: {
     nome: 'Substats', riga: 'Substats: {elenco}.',
-    voci: { attacco: 'Attack', vita: 'Health', critico: 'Crit rate', critDanno: 'Crit damage', ricarica: 'Energy', velocita: 'Speed', cure: 'Healing' }, corti: { critDanno: 'Crit dmg' }, gradi: ['low', 'mid', 'high'],
-    addosso: '{slot}, equipped', punta: 'Aim for:', prima: 'Pick the line to change and the stat you want.', seEsce: 'If you get {stat}:', possibilita: '{percento}% to get {stat}.', entro: 'Guaranteed within {numero} rolls.', sicura: 'Guaranteed, at least {grado}.', sale: 'It goes up for sure: at least {grado}.', sceso: 'The line is already at its best.',
-    doppia: 'On gear', alta: 'At its best', tira: 'Roll: 1 rune', scegliStat: 'Pick a stat', senzaRune: 'Get runes in the Vein',
-    uscita: 'You got it!', cera: 'Before: {stat}', altra: 'Another stat came out', adesso: 'Now', nuova: 'New', volevi: 'You wanted {stat}. Pick which one stays.', decidi: 'Pick which one stays on the piece.', tieni: 'Keep the new one', lascia: 'Leave it as it was', sospeso: 'A roll is waiting', daDecidere: 'Roll waiting', vaiSospeso: 'Go to the waiting roll',
+    voci: { vitaFissa: 'Flat health', vita: 'Health %', attaccoFisso: 'Flat attack', attacco: 'Attack %', difesaFissa: 'Flat defense', difesa: 'Defense %', critico: 'Crit rate', critDanno: 'Crit damage', ricarica: 'Energy', velocita: 'Speed',
+            danniSkill: 'Skill damage', danniUlti: 'Ultimate damage', resistenza: 'Effect resistance', rottura: 'Break efficiency', cure: 'Healing bonus', cureRicevute: 'Incoming healing' },
+    sigle: { vitaFissa: 'HP', vita: 'HP%', attaccoFisso: 'ATK', attacco: 'ATK%', difesaFissa: 'DEF', difesa: 'DEF%', critico: 'CRIT', critDanno: 'CRIT DMG', ricarica: 'ER', velocita: 'SPD', danniSkill: 'Skill DMG', danniUlti: 'Ulti DMG', resistenza: 'RES', rottura: 'Break', cure: 'Heal', cureRicevute: 'Heal in' },
+    frasi: { vitaFissa: 'Extra health points, the same at every level.', vita: 'More max health, and it grows with the level.', attaccoFisso: 'Extra attack points, the same at every level.', attacco: 'More attack, and it grows with the level.',
+             difesaFissa: 'Takes these points off every enemy hit.', difesa: 'Takes a share off every enemy hit.', critico: 'Hits are critical more often.', critDanno: 'Critical hits hurt more.', ricarica: 'Gains more energy for ultimates.', velocita: 'Turns come around more often.',
+             danniSkill: 'Boosts skills that cost points, not basic attacks.', danniUlti: 'More damage with ultimates.', resistenza: 'Less damage from burns and greasepaint.', rottura: 'More damage to anyone with a shield.', cure: 'Gives stronger heals. Only useful to healers.', cureRicevute: 'Gets more health from every heal.' }, gradi: ['low', 'mid', 'high'],
+    addosso: '{slot}, equipped', punta: 'Aim for:', prima: 'Pick the line to change and the stat you want.', seEsce: 'If you get {stat}:', possibilita: '{percento}% per roll, guaranteed within {numero}.', sicura: 'Guaranteed, at least {grado}.', sale: 'It goes up for sure: at least {grado}.', sceso: 'The line is already at its best.',
+    spente: 'Dimmed stats are already on the piece.', tira: 'Roll: 1 rune', scegliStat: 'Pick a stat', senzaRune: 'Get runes in the Vein',
+    uscita: 'You got it!', cera: 'Before: {stat}', altra: 'Another stat came out', adesso: 'Now', nuova: 'New', volevi: 'You wanted {stat}. Pick one to keep.', decidi: 'Pick which one stays on the piece.', tieni: 'Keep the new one', lascia: 'Leave it as it was', sospeso: 'A roll is waiting', daDecidere: 'Roll waiting', vaiSospeso: 'Go to the waiting roll',
     vuoto: '{chi} has no gear yet. Buy a piece at the shop, and its substats show up here.', negozio: 'Go to the shop', rune: 'Runes: {numero}',
   },
   // La Vena, da dove vengono le rune
@@ -955,9 +961,14 @@ TESTI.it.grafica = {
              unici: 'Pezzi unici dei boss', nonTrovato: 'Non trovato', uniciDa: 'Non è in vendita. Può lasciarlo: {capo} ({regione}).', uniciTutti: 'Li hai trovati tutti.' },
   substat: {
     nome: 'Substat', riga: 'Substat: {elenco}.',
-    voci: { attacco: 'Attacco', vita: 'Vita', critico: 'Critico', critDanno: 'Danno critico', ricarica: 'Energia', velocita: 'Velocità', cure: 'Cure' }, corti: { critDanno: 'Danni crit.' }, gradi: ['basso', 'medio', 'alto'],
-    addosso: '{slot}, indossata', punta: 'Punta a:', prima: 'Scegli la riga da cambiare e la stat che vuoi.', seEsce: 'Se esce {stat}:', possibilita: '{percento}% che esca {stat}.', entro: 'Garantita entro {numero} tiri.', sicura: 'Esce di sicuro, almeno {grado}.', sale: 'Sale di sicuro: almeno {grado}.', sceso: 'Questa riga è già al massimo.',
-    doppia: 'C\'è già', alta: 'Al massimo', tira: 'Tira: 1 runa', scegliStat: 'Scegli una stat', senzaRune: 'Prendi rune nella Vena',
+    voci: { vitaFissa: 'Vita fissa', vita: 'Vita %', attaccoFisso: 'Attacco fisso', attacco: 'Attacco %', difesaFissa: 'Difesa fissa', difesa: 'Difesa %', critico: 'Critico', critDanno: 'Danno critico', ricarica: 'Energia', velocita: 'Velocità',
+            danniSkill: 'Danni skill', danniUlti: 'Danni ulti', resistenza: 'Resistenza effetti', rottura: 'Efficienza rottura', cure: 'Bonus cure', cureRicevute: 'Cure ricevute' },
+    sigle: { vitaFissa: 'HP', vita: 'HP%', attaccoFisso: 'ATK', attacco: 'ATK%', difesaFissa: 'DEF', difesa: 'DEF%', critico: 'CRIT', critDanno: 'CRIT DMG', ricarica: 'ER', velocita: 'SPD', danniSkill: 'Skill DMG', danniUlti: 'Ulti DMG', resistenza: 'RES', rottura: 'Break', cure: 'Cure', cureRicevute: 'Cure ric.' },
+    frasi: { vitaFissa: 'Punti vita in più, uguali a ogni livello.', vita: 'Più vita massima, e cresce con il livello.', attaccoFisso: 'Punti di attacco in più, uguali a ogni livello.', attacco: 'Più attacco, e cresce con il livello.',
+             difesaFissa: 'Toglie questi punti a ogni colpo nemico.', difesa: 'Toglie una parte di ogni colpo nemico.', critico: 'I colpi sono critici più spesso.', critDanno: 'I colpi critici fanno più male.', ricarica: 'Guadagna più energia per le ulti.', velocita: 'I suoi turni arrivano più spesso.',
+             danniSkill: 'Rinforza le skill che costano punti, non quelle base.', danniUlti: 'Più danni con le ulti.', resistenza: 'Meno danni da bruciature e cerone.', rottura: 'Più danni a chi ha uno scudo.', cure: 'Cura di più. Non serve a chi non cura.', cureRicevute: 'Ogni cura che riceve gli ridà più vita.' }, gradi: ['basso', 'medio', 'alto'],
+    addosso: '{slot}, indossata', punta: 'Punta a:', prima: 'Scegli la riga da cambiare e la stat che vuoi.', seEsce: 'Se esce {stat}:', possibilita: '{percento}% a tiro, di sicuro entro {numero}.', sicura: 'Esce di sicuro, almeno {grado}.', sale: 'Sale di sicuro: almeno {grado}.', sceso: 'Questa riga è già al massimo.',
+    spente: 'Quelle spente sono già sul pezzo.', tira: 'Tira: 1 runa', scegliStat: 'Scegli una stat', senzaRune: 'Prendi rune nella Vena',
     uscita: 'È uscita!', cera: 'Prima: {stat}', altra: 'È uscita un\'altra stat', adesso: 'Adesso', nuova: 'Nuova', volevi: 'Volevi {stat}. Scegli quale resta.', decidi: 'Scegli quale resta sul pezzo.', tieni: 'Tieni quella nuova', lascia: 'Lascia com\'era', sospeso: 'C\'è un tiro in sospeso', daDecidere: 'Da decidere', vaiSospeso: 'Vai al tiro in sospeso',
     vuoto: '{chi} non ha ancora gear. Compra un pezzo al negozio e qui vedrai le sue substat.', negozio: 'Vai al negozio', rune: 'Rune: {numero}',
   },

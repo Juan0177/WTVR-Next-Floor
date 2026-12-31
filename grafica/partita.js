@@ -292,7 +292,7 @@ class Partita {
   // --- Testi -----------------------------------------------------------
   nomeEroe(id) { return this.squadra.nomi[id].trim() || TESTI[this.lingua].personaggi[id].nome; }
   t(chiave, valori) {
-    return traduci(this.lingua, chiave, { ...Object.fromEntries(Object.keys(D.personaggi).map(id => [id, this.nomeEroe(id)])), ...valori });
+    return traduci(this.lingua, chiave, () => ({ ...Object.fromEntries(Object.keys(D.personaggi).map(id => [id, this.nomeEroe(id)])), ...valori }));
   }
   // Da diecimila in su un numero si scrive corto: 22528 diventa 22.5 K. Per difetto, così non promette mai più di quello che c'è. Lo spazio è fisso: a capo ci va tutto intero
   cifra(n) { return traduci(this.lingua, 'numero', { n: Math.round(n * 100) / 100 }); }   // scritto per intero, con le migliaia separate: ogni numero che può passare diecimila va scritto così, o con t()

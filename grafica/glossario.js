@@ -16,14 +16,23 @@ const Glossario = {
     if (mosse) for (const g of ['skill', 'passive', 'ulti']) for (const id in T[g]) if (!D.ulti[id]?.sola) voci.push([T[g][id].nome, `${g}.${id}`]);   // quelle di chi è rimasto solo no: nessun testo le nomina, e "Chi resta" si dice anche per altro
     return voci.sort((a, b) => b[0].length - a[0].length);
   },
+  // Le stesse, con la ricerca che le trova. Si preparano una volta sola: ogni scritta di ogni pagina passa di qui
+  fatte: new Map(),
+  pronte(lingua, mosse, dialogo) {
+    const chiave = [lingua, !!mosse, !!dialogo].join();
+    if (!this.fatte.has(chiave)) {
+      const voci = this.voci(lingua, mosse, dialogo), protetto = p => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      this.fatte.set(chiave, { parole: new Map([...voci].reverse()), cerca: new RegExp(`(?<![\\p{L}])(${voci.map(([p]) => protetto(p)).join('|')})(?![\\p{L}])`, 'gu') });   // a parità di parola vale la prima voce
+    }
+    return this.fatte.get(chiave);
+  },
   // Mette un segno invisibile intorno alla prima volta che ogni parola compare. tranne: il titolo, che si spiega già da solo
   segna(testo, lingua, { mosse = false, dialogo = false, tranne = '', visti = new Set(), chi = null } = {}) {
     const di = id => DI_CHI.includes(id) && (chi && typeof chi === 'object' ? chi[id] : chi);
-    const voci = this.voci(lingua, mosse, dialogo).map(([p, id]) => [p, di(id) ? `${id}@${di(id)}` : id]), protetto = p => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), ids = [];
-    for (const [p, id] of voci) if (tranne === p) visti.add(id);
-    const cerca = new RegExp(`(?<![\\p{L}])(${voci.map(([p]) => protetto(p)).join('|')})(?![\\p{L}])`, 'gu');
+    const { parole, cerca } = this.pronte(lingua, mosse, dialogo), quale = p => { const id = parole.get(p); return di(id) ? `${id}@${di(id)}` : id; }, ids = [];
+    if (parole.has(tranne)) visti.add(quale(tranne));
     return { ids, testo: testo.replace(cerca, parola => {
-      const [, id] = voci.find(([p]) => p === parola);
+      const id = quale(parola);
       if (visti.has(id)) return parola;
       visti.add(id);
       return SEGNO + String.fromCharCode(BASE_SEGNO + ids.push(id) - 1) + parola.replaceAll(' ', SPAZIO_FERMO) + FINE_SEGNO;

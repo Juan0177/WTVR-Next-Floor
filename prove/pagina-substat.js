@@ -1,7 +1,7 @@
 // La pagina delle substat e la Vena nella versione grafica: tutto dentro al suo riquadro, tocco, tastiera, tiro che esce e che non esce, ricarica con un tiro in sospeso: node --test prove/pagina-substat.js
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const { ASPETTO, DATI, TESTI, R, schermata, dentro } = require('./schermata'), D = R.dati, TUTTI = Object.keys(D.personaggi), REGIONI = Object.keys(DATI.regioni), SB = D.substat, FORMATI = [[640, 360], [851, 424], [1276, 636], [1440, 760], [360, 640], [412, 747], [412, 915], [541, 981]];
-const ULTIMO = SB.gradi.length - 1;
+const ULTIMO = SB.gradi.length - 1, RIGHE = SB.base.altri.arma.length;
 function progressi(quante = REGIONI.length, rune = 9) {
   const p = R.nuoviProgressi();
   p.reclute = TUTTI.filter(id => DATI.personaggi[id] && DATI.personaggi[id].ruolo !== 'protagonista');
@@ -16,6 +16,8 @@ function apri(pr, ramo = 'lui', [largo, alto] = [640, 360], lingua = 'it', luogo
   Object.assign(S.partita, { progressi: pr, stato: null }); S.partita.squadra.scelta = true;
   S.taglio.setViewport = (x, y, width, height) => Object.assign(S.taglio, { x, y, width, height });
   Object.assign(S, { ramo, luogo, disegnaCursore() {} });
+  // Le scritte in grande occupano il doppio
+  const c = S.cornice, scrive = c.testo; c.testo = (x, y, t, colore, scala = 1) => { const o = scrive.call(c, x, y, t, colore, scala), q = c.scritte.at(-1); q.l *= scala; q.a *= scala; q.scala = scala; return o; };
   S.vai(luogo); if (luogo === 'bottega') { S.parte = 'substat'; S.rifai(); }
   return S;
 }
@@ -37,12 +39,27 @@ function controlla(S, caso) {
     assert.ok(dentro(b, r), `${caso}: un riquadro esce, ${JSON.stringify(b)} da ${JSON.stringify(r)}`);
     for (const o of riquadri) if (o !== b && !dentro(o, b) && !dentro(b, o)) assert.ok(!(o.x < b.x + b.l && b.x < o.x + o.l && o.y < b.y + b.a && b.y < o.y + o.a), `${caso}: due riquadri si coprono, ${JSON.stringify([b, o])}`);
   }
+  for (const t of c.tocchi.filter(t => t.riga !== undefined)) assert.ok(t.a >= 18, `${caso}: riga alta ${t.a}`);
   for (const q of suoi) {
     assert.ok(dentro(q, r), `${caso}: "${q.t}" esce dal riquadro`);
     for (const b of riquadri) assert.ok(dentro(q, b) || !(b.x < q.x + q.l && q.x < b.x + b.l && b.y < q.y + q.a && q.y < b.y + b.a), `${caso}: "${q.t}" sta a metà di un riquadro`);
     for (const o of suoi) assert.ok(o === q || !(o.x < q.x + q.l && q.x < o.x + o.l && o.y < q.y + q.a && q.y < o.y + o.a), `${caso}: "${q.t}" sopra a "${o.t}"`);
   }
   for (const b of tasti) { assert.ok(b.t.length > 3); assert.ok(Object.values(TESTI[S.partita.lingua].grafica.substat).includes(b.t), `${caso}: il pulsante "${b.t}" è tagliato`); }
+}
+
+// Le caselle della scelta si toccano col dito, e di quella scelta si leggono nome intero, frase e i tre valori con quanto escono
+const letto = (S, frase) => tutto(S).replace(/\s+/g, ' ').includes(frase);
+function sceltaLetta(S, stat) {
+  const caselle = S.cornice.tocchi.filter(t => t.stat), parti = S.gradiTiro(S.sub.id, S.sub.posto, stat);
+  assert.deepEqual(caselle.map(t => t.stat), R.vociSubstat());
+  for (const t of caselle) {
+    assert.ok(t.a >= 20 && t.l >= 30, `${t.stat}: ${t.l}x${t.a}`);
+    const dentroLei = S.cornice.scritte.filter(q => dentro(q, t)); assert.deepEqual(dentroLei.map(q => q.t), [S.su('sigle.' + t.stat)]);
+    assert.ok(dentroLei[0].x - t.x >= 4 && t.x + t.l - dentroLei[0].x - dentroLei[0].l >= 4, `${t.stat}: la sigla tocca il bordo`);
+  }
+  for (const detto of [S.su('seEsce', { stat: S.nomeStat(stat) }), S.su('frasi.' + stat), S.possibilita()[0]]) assert.ok(letto(S, detto), `${stat}: manca "${detto}"`);
+  parti.forEach((n, g) => { for (const t of [S.valoreStat(stat, g), `${S.partita.cifra(Math.round(n * 100))}%`]) assert.ok(S.cornice.scritte.some(q => q.t === t), `${stat}: manca ${t}`); });
 }
 
 for (const formato of FORMATI) for (const lingua of Object.keys(TESTI)) test(`${formato.join('x')} ${lingua}: ci sta tutto, in ogni momento del tiro`, () => {
@@ -52,14 +69,17 @@ for (const formato of FORMATI) for (const lingua of Object.keys(TESTI)) test(`${
     assert.equal(S.corpo.tocchi.length, S.pezziSubstat(ramo).length + 1);
     for (const id of S.pezziSubstat(ramo)) { S.sub = { id, posto: 0, stat: null }; S.rifai(); controlla(S, `${ramo} ${id}`); }
     const [id] = S.pezziSubstat(ramo);
-    for (let posto = 0; posto < 3; posto++) for (const stat of R.vociSubstat(ramo)) { S.sub = { id, posto, stat }; if (!['doppia', 'alta'].includes(R.bloccoTiro(pr, id, posto, stat))) { S.rifai(); controlla(S, `${ramo} ${posto} ${stat}`); } }
-    // Tutto al massimo, con i nomi più larghi
-    const voci = R.vociSubstat(ramo).slice(-3), prima = structuredClone(pr);
+    for (let posto = 0; posto < RIGHE; posto++) for (const stat of R.vociSubstat(ramo)) { S.sub = { id, posto, stat }; if (!['doppia', 'alta'].includes(R.bloccoTiro(pr, id, posto, stat))) { S.rifai(); controlla(S, `${ramo} ${posto} ${stat}`); sceltaLetta(S, stat); } }
+    // Ogni stat al massimo, anche con i nomi più larghi
+    const prima = structuredClone(pr), tutte = R.vociSubstat();
+    for (let k = 0; k < tutte.length; k += RIGHE) { pr.substat[id] = { righe: Array.from({ length: RIGHE }, (_, i) => [tutte[(k + i) % tutte.length], ULTIMO]), mancati: 0 }; S.sub = { id, posto: 0, stat: null }; S.rifai(); controlla(S, `${ramo} righe ${k}`); }
+    const voci = [...tutte].sort((a, b) => S.cornice.larga(S.nomeStat(b)) - S.cornice.larga(S.nomeStat(a))).slice(0, RIGHE);
     pr.substat[id] = { righe: voci.map(k => [k, ULTIMO]), mancati: SB.garanzia - 1 };
     S.sub = { id, posto: 1, stat: libera(pr, id, 1) }; S.rifai(); controlla(S, `${ramo} al massimo`);
     pr.substat[id].mancati = 0; S.rifai();
     if (SB.garanzia > 1 && SB.probabilita < 1) {
       tira(S, x => !x.voluta); controlla(S, `${ramo} da decidere`);
+      for (const stat of ramo === 'lui' ? tutte.filter(k => !voci.includes(k)) : []) { pr.tiro.stat = stat; for (const voluta of [S.voluta, null, 'resistenza']) { S.voluta = voluta; S.rifai(); controlla(S, `da decidere ${stat}`); assert.ok(letto(S, S.su('frasi.' + stat)), `${stat}: che cosa fa quella nuova`); } }
       S.quietaTiro = 0; premi(S, 'indossa').azione();
     }
     S.sub = { id, posto: 2, stat: libera(pr, id, 2) }; S.rifai();
@@ -87,14 +107,14 @@ test('prima si sceglie riga e stat, poi si tira; toccare non spende niente', () 
   const pr = progressi(), S = apri(pr), prima = structuredClone(pr);
   assert.ok(premi(S, 'sblocca').ferma, 'senza una stat scelta non si tira');
   premi(S, 'sblocca').azione(); S.prendiSubstat();
-  const righe = S.cornice.tocchi.filter(t => t.a === ASPETTO.substat.voce && t.x >= S.taglio.width), voci = () => S.cornice.tocchi.filter(t => t.a === ASPETTO.substat.scelta), M = R.vociSubstat('lui'), stat = libera(pr, S.sub.id, 1);
-  assert.equal(righe.length, 3); assert.equal(voci().length, M.length);
+  const righe = S.cornice.tocchi.filter(t => t.riga !== undefined), voci = () => S.cornice.tocchi.filter(t => t.stat), M = R.vociSubstat(), stat = libera(pr, S.sub.id, 1);
+  assert.equal(righe.length, RIGHE); assert.deepEqual(voci().map(t => t.stat), M);
   righe[1].azione(); assert.equal(S.sub.posto, 1);
   assert.deepEqual(voci().map(t => t.ferma), M.map(k => R.bloccoTiro(pr, S.sub.id, 1, k) !== null), 'spente quelle che le regole non danno');
   voci()[M.indexOf(stat)].azione(); assert.equal(S.sub.stat, stat);
   assert.deepEqual(pr, prima);
-  assert.ok(tutto(S).includes(S.su('possibilita', { percento: Math.round(SB.probabilita * 100), stat: S.nomeStat(stat) })));
-  for (const n of SB.voci[stat]) assert.ok(S.cornice.scritte.some(t => t.t === `+${S.partita.cifra(n)}%`), `si vede +${n}%`);
+  assert.ok(tutto(S).includes(S.su('possibilita', { percento: Math.round(SB.probabilita * 100), numero: SB.garanzia })));
+  for (const n of SB.voci[stat]) { const detto = `+${S.partita.cifra(n)}${SB.fisse.includes(stat) ? '' : '%'}`; assert.ok(S.cornice.scritte.some(t => t.t === detto), `si vede ${detto}`); }
   righe[2].azione(); assert.equal(S.sub.stat, null, 'cambiando riga si sceglie di nuovo');
 });
 
@@ -138,7 +158,7 @@ test('la garanzia si legge prima di tirare, e senza rune il pulsante porta alla 
   pr.substat[id] = { righe: structuredClone(R.substatDi(pr, id)), mancati: SB.garanzia - 1 };
   S.sub.stat = stat; S.rifai();
   assert.ok(R.tiroSicuro(pr, id, 0, stat));
-  assert.ok(S.possibilita().length === 1 && S.possibilita()[0][0] === S.su('sicura', { grado: S.su('gradi.' + SB.garantito) }));
+  assert.ok(S.possibilita()[0] === S.su('sicura', { grado: S.su('gradi.' + SB.garantito) }));
   pr.rune = 0; S.rifai(); premi(S, 'sblocca').azione(); assert.equal(S.luogo, 'vena');
 });
 
@@ -165,7 +185,7 @@ test('dalla tastiera: su e giù il pezzo, F la riga, A e D la stat, Spazio tira 
 test('con il controller: si sceglie con il cursore, X lascia com\'era', () => {
   const pr = progressi(), S = apri(pr), io = vero(S), su = t => io.vaiSu(io.voci().find(v => v.t === t));
   io.attivo = true; S.taglio.height = 200; S.massimo = 1e4;
-  const stat = libera(pr, S.sub.id, 0), tocco = () => S.cornice.tocchi.filter(t => t.a === ASPETTO.substat.scelta)[R.vociSubstat('lui').indexOf(stat)];
+  const stat = libera(pr, S.sub.id, 0), tocco = () => S.cornice.tocchi.find(t => t.stat === stat);
   su(tocco()); io.premi('conferma'); assert.equal(S.sub.stat, stat); assert.equal(pr.rune, 9);
   su(premi(S, 'sblocca')); conSeme(seme(pr, S.sub, x => !x.voluta), () => io.premi('conferma')); assert.ok(pr.tiro);
   io.premi('conferma'); assert.ok(pr.tiro, 'premuto due volte non sceglie da solo'); S.quietaTiro = 0;
@@ -174,11 +194,80 @@ test('con il controller: si sceglie con il cursore, X lascia com\'era', () => {
 
 test('le substat si leggono anche nella scheda e, dove ci stanno, nel negozio', () => {
   const pr = progressi(), S = schermata('it', 412, 915, S => S.schedaGear(S.corpo, 'lui')); S.partita.progressi = pr; S.rifai();
-  const [stat, grado] = R.substatDi(pr, pr.equip.lui.arma)[0], detto = `Substat: ${S.statScritta([stat, grado])}`;
-  assert.ok(tutto(S).includes(detto.split(' ').slice(0, 2).join(' ')));
+  const arma = pr.equip.lui.arma; for (const [stat, grado] of R.substatDi(pr, arma)) assert.ok(letto(S, `${S.su('sigle.' + stat).replace('%', '')} ${S.valoreStat(stat, grado)}`), stat);
+  assert.ok(letto(S, 'Substat: '));
   const N = schermata('it', 1276, 636, S => S.negozio(S.corpo, S.partita)); N.partita.progressi = pr; Object.assign(N, { ramo: 'lui', pezzo: pr.equip.lui.arma }); N.rifai();
   assert.ok(tutto(N).includes('Substat: '));
   pr.gear[pr.equip.lui.arma] = 0; assert.equal(N.rigaSubstat(pr.equip.lui.arma), '');
+});
+
+test('ogni substat indossata si legge nelle statistiche della scheda, e nei confronti', () => {
+  for (const lingua of Object.keys(TESTI)) for (const stat of R.vociSubstat()) {
+    const pr = progressi(), S = schermata(lingua, 412, 915, S => S.schedaStatistiche(S.corpo, 'lui')), { arma, armatura } = pr.equip.lui, altre = R.vociSubstat().filter(k => k !== stat).slice(0, RIGHE - 1).map(k => [k, 0]);
+    S.partita.progressi = pr; pr.substat[arma] = { righe: [[stat, ULTIMO], ...altre], mancati: 0 }; pr.substat[armatura] = { righe: [[stat, ULTIMO], ...altre], mancati: 0 };
+    S.rifai(); assert.ok(!/undefined|NaN/.test(tutto(S)), tutto(S));
+    const nome = S.su('voci.' + stat).replace(/ %$/, '').toLowerCase(), numero = `+${S.partita.cifra(SB.voci[stat][ULTIMO] * 2)}${SB.fisse.includes(stat) ? '' : '%'}`;
+    if (['difesaFissa', 'difesa', 'danniSkill', 'danniUlti', 'resistenza', 'rottura', 'cureRicevute'].includes(stat)) assert.ok(letto(S, `${numero} ${nome}`) || letto(S, `${numero} ${S.maiuscola(nome)}`), `${numero} ${nome}: ${tutto(S)}`);
+    for (const g of S.pezziSubstat('lui').filter(g => !R.effettiUlti(g))) for (const q of S.confrontoGear('lui', g)) assert.ok(!/undefined|NaN/.test(q.testo), q.testo);
+  }
+});
+test('in testa al pezzo la stat principale: ATK per le armi, HP per le armature, al livello che ha', () => {
+  for (const formato of FORMATI) for (const lingua of Object.keys(TESTI)) {
+    let senza = 0;
+    for (const alto of [false, true]) {
+      const pr = progressi(); if (alto) for (const id of Object.keys(pr.gear)) pr.gear[id] = D.gear[id].livelli.length;
+      for (const ramo of TUTTI) {
+        const S = apri(pr, ramo, formato, lingua);
+        for (const id of S.pezziSubstat(ramo)) {
+          S.sub = { id, posto: 0, stat: null }; S.rifai(); controlla(S, `${id} ${pr.gear[id]}`);
+          const arma = D.gear[id].slot === 'arma', { [arma ? 'attacco' : 'vita']: quanto } = D.gear[id].livelli[pr.gear[id] - 1], sigla = arma ? 'ATK' : 'HP', grandi = S.cornice.scritte.filter(q => q.scala === 2).map(q => q.t);
+          if (quanto) assert.deepEqual(grandi, [sigla, S.partita.cifra(quanto)], `${formato} ${id}`);
+          else { senza++; assert.equal(S.mainStat(id), null); assert.deepEqual(grandi, [], `${id}: niente riga vuota`); }
+        }
+      }
+    }
+    const zero = Object.keys(D.gear).filter(id => TUTTI.includes(D.gear[id].per)).flatMap(id => [D.gear[id].livelli[0], D.gear[id].livelli.at(-1)].filter(l => !l[D.gear[id].slot === 'arma' ? 'attacco' : 'vita']));
+    assert.equal(senza, zero.length);
+  }
+});
+test('le stat che sono punti si scrivono senza "%", le altre con', () => {
+  assert.ok(SB.fisse.length); assert.equal(R.vociSubstat().length, 16);
+  for (const lingua of Object.keys(TESTI)) {
+    const pr = progressi(), S = apri(pr, 'lui', [640, 360], lingua), { id } = S.sub, scritto = t => S.cornice.scritte.some(q => q.t === t), N = schermata(lingua, 1276, 636, S => S.negozio(S.corpo, S.partita)), G = schermata(lingua, 412, 915, S => S.schedaGear(S.corpo, 'lui'));
+    N.partita.progressi = G.partita.progressi = pr;
+    for (const stat of R.vociSubstat()) SB.voci[stat].forEach((n, grado) => {
+      const numero = `+${S.partita.cifra(n)}${SB.fisse.includes(stat) ? '' : '%'}`, detto = S.statScritta([stat, grado]);
+      assert.equal(S.valoreStat(stat, grado), numero);
+      assert.ok(detto.endsWith(' ' + numero) && detto.split('%').length === (SB.fisse.includes(stat) ? 1 : 2), detto);
+      const altre = R.vociSubstat().filter(k => k !== stat).slice(0, RIGHE - 1).map(k => [k, 0]);
+      // Sulla riga, tra i tre valori, quando è uscita, quando c'era prima, quando aspetta
+      pr.substat[id] = { righe: [[stat, grado], ...altre], mancati: 0 }; S.sub = { id, posto: 0, stat: null }; S.rifai(); assert.ok(scritto(numero), `riga ${detto}`);
+      const voluta = libera(pr, id, 0); S.uscito = { id, posto: 0, stat: voluta, grado: 0, prima: [stat, grado] }; S.rifai(); assert.ok(scritto(S.su('cera', { stat: detto })), `c'era ${detto}`);
+      pr.substat[id].righe = [...altre, [R.vociSubstat().find(k => k !== stat && !altre.some(([a]) => a === k)), 0]];
+      S.uscito = null; S.sub = { id, posto: 0, stat }; S.rifai(); assert.ok(scritto(numero), `valori ${detto}`);
+      pr.tiro = { id, posto: 0, stat, grado }; S.sub.stat = null; S.rifai(); assert.ok(scritto(numero), `tiro ${detto}`); pr.tiro = null;
+      // La scheda e il negozio
+      const suo = pr.equip.lui.arma, era = pr.substat[suo]; pr.substat[suo] = { righe: [[stat, grado], ...altre], mancati: 0 };
+      const corto = `${S.su('sigle.' + stat).replace('%', '')} ${numero}`;
+      G.rifai(); assert.ok(letto(G, corto), `scheda ${corto}`); Object.assign(N, { ramo: 'lui', pezzo: suo }); N.rifai(); assert.ok(letto(N, corto), `negozio ${corto}`);
+      if (era) pr.substat[suo] = era; else delete pr.substat[suo];
+    });
+  }
+});
+test('ogni stat ha nome, sigla, frase e icona, in tutte e due le lingue', () => {
+  const voci = R.vociSubstat(), S = apri(progressi()), nomi = ASPETTO.icone.nomi;
+  for (const [lingua, T] of Object.entries(TESTI)) {
+    const { voci: n, sigle, frasi } = T.grafica.substat;
+    for (const gruppo of [n, sigle, frasi]) {
+      assert.deepEqual(Object.keys(gruppo), voci, lingua);
+      assert.equal(new Set(Object.values(gruppo)).size, voci.length, `${lingua}: due uguali`);
+      for (const t of Object.values(gruppo)) assert.ok(t && !/[—–]/.test(t), t);
+    }
+    // Due righe accanto, a 640x360, e una sola in verticale, a 360x640
+    const dentro = ASPETTO.substat.riquadro(640) - 24, largo = dentro - Math.floor(dentro * ASPETTO.substat.sinistra) - 10;
+    for (const k of voci) { assert.ok(S.cornice.aCapo(frasi[k], largo).length <= 2, `${lingua} ${k}: più di due righe`); assert.ok(S.cornice.larga(frasi[k]) <= 336, `${lingua} ${k}: più di una riga in verticale`); }
+  }
+  for (const k of voci) assert.ok(nomi.includes(ASPETTO.substat.icone[k]), k);
 });
 
 // --- La Vena -------------------------------------------------------------------------

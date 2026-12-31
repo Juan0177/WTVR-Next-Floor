@@ -1,13 +1,34 @@
-/* SUBSTAT: le tre righe di ogni pezzo di gear e i tiri per cambiarle, e la porta della Vena, da dove vengono le rune.
+/* SUBSTAT: la stat principale e le righe di ogni pezzo di gear e i tiri per cambiarle, e la porta della Vena, da dove vengono le rune.
    Una tab per personaggio, i suoi pezzi in caselle uguali e un riquadro fermo per quello scelto: prima si dice quale riga cambiare e a che stat si punta, e si vede che cosa può uscire; poi si tira.
    Se esce un'altra stat il tiro aspetta (progressi.tiro) finché non si dice quale tenere, anche dopo aver ricaricato il gioco. Le regole (R.tiraSubstat, R.chiudiTiro, R.iniziaVena) sono in prototipo/index.html, i numeri in DATI.substat e DATI.vena, le misure in ASPETTO.substat. */
 Object.assign(Schermate.prototype, {
   su(chiave, valori) { return this.partita.t('grafica.substat.' + chiave, valori); },
   nomeStat(stat) { return this.su('voci.' + stat); },
-  // "Attacco +3%"
-  statScritta([stat, grado]) { return `${this.nomeStat(stat)} +${this.partita.cifra(R.valoreSubstat(stat, grado))}%`; },
-  // Le substat di un pezzo in una riga, per la scheda e il negozio. Vuota se non lo si ha ancora
-  rigaSubstat(id) { const righe = R.substatDi(this.partita.progressi, id); return righe.length ? this.su('riga', { elenco: righe.map(r => this.statScritta(r)).join(', ') }) : ''; },
+  // "+3%", o "+3" per quelle che sono punti
+  valoreStat(stat, grado) { return `+${this.partita.cifra(R.valoreSubstat(stat, grado))}${R.substatFissa(stat) ? '' : '%'}`; },
+  // Accanto al valore il "%" del nome non serve: "Attacco +3%"
+  statScritta([stat, grado]) { return `${this.senzaSegno(this.nomeStat(stat))} ${this.valoreStat(stat, grado)}`; },
+  // Le statistiche di un personaggio che vengono solo dalle substat, in parole: "+3% resistenza effetti". Niente per le altre
+  effettoSubstat(campo, valore) {
+    const stat = { difesaPiu: 'difesa' }[campo] || ['difesaFissa', 'danniSkill', 'danniUlti', 'resistenza', 'rottura', 'cureRicevute'].find(k => k === campo);
+    return stat && `${valore < 0 ? '−' : '+'}${this.partita.cifra(Math.abs(valore) * (R.substatFissa(stat) ? 1 : 100))}${R.substatFissa(stat) ? '' : '%'} ${this.senzaSegno(this.nomeStat(stat)).toLowerCase()}`;
+  },
+  senzaSegno(nome) { return nome.replace(/ ?%$/, ''); },
+  // Quella principale di un pezzo, al livello che ha: { sigla, valore }. I pezzi che non ne danno non l'hanno
+  mainStat(id) {
+    const { slot } = D.gear[id], [campo, stat] = slot === 'arma' ? ['attacco', 'attaccoFisso'] : ['vita', 'vitaFissa'], quanto = R.effettiGear(id, this.partita.progressi.gear[id])[campo];
+    return quanto ? { sigla: this.su('sigle.' + stat), valore: this.partita.cifra(quanto) } : null;
+  },
+  // In grande: la sigla, e il valore d'oro. a destra: finisce lì invece di cominciare. Dove non ci sta il doppio, resta piccola
+  scriviMain(c, id, x, y, l, aDestra) {
+    const m = this.mainStat(id), C = ASPETTO.colori;
+    if (!m) return;
+    const largo = c.larga(m.sigla + ' ' + m.valore), scala = largo * 2 <= l ? 2 : 1, X = aDestra ? x + l - largo * scala : x;
+    c.testo(X, y, m.sigla, C.testo, scala);
+    c.testo(X + c.larga(m.sigla + ' ') * scala, y, m.valore, C.oro, scala);
+  },
+  // Le substat di un pezzo in una riga, con le sigle perché sono tante e senza andare a capo tra una sigla e il suo valore: per la scheda e il negozio. Vuota se non lo si ha ancora
+  rigaSubstat(id) { const righe = R.substatDi(this.partita.progressi, id); return righe.length ? this.su('riga', { elenco: righe.map(([stat, grado]) => `${this.senzaSegno(this.su('sigle.' + stat))} ${this.valoreStat(stat, grado)}`.replaceAll(' ', '\u00a0')).join(', ') }) : ''; },
   // I pezzi che ha, prima quelli che indossa
   pezziSubstat(eroe) {
     const pr = this.partita.progressi, addosso = Object.values(pr.equip[eroe]);
@@ -30,8 +51,8 @@ Object.assign(Schermate.prototype, {
     const y = this.tabBottega(eroi, { segno: C.oro, pronta: eroe => !!pr.tiro && D.gear[pr.tiro.id].per === eroe, aperta: this.ramo, scegli: eroe => { this.ramo = eroe; this.scorre = 0; } }, cima), eroe = this.ramo, pezzi = this.pezziSubstat(eroe);
     if (!pezzi.includes(this.sub?.id)) this.sub = { id: pezzi[0], posto: 0, stat: null };
     if (this.uscito && (this.uscito.id !== this.sub.id || this.uscito.posto !== this.sub.posto || this.sub.stat)) this.uscito = null;
-    this.tastiSubstat = { pezzi, voci: R.vociSubstat(eroe) };
-    const l = verticale ? F.largo : M.riquadro(F.largo), a = verticale ? this.altoSubstat(eroe) : F.alto - y, q = { x: F.largo - l, y: F.alto - a, l, a };
+    this.tastiSubstat = { pezzi, voci: R.vociSubstat() };
+    const l = verticale ? F.largo : M.riquadro(F.largo), a = verticale ? this.altoSubstat(F) : F.alto - y, q = { x: F.largo - l, y: F.alto - a, l, a };
     Object.assign(f, { x: 8, y: 8, largo: (verticale ? F.largo : F.largo - l) - 16 });
     c.fondo.fillStyle(C.spento); c.fondo.fillRect(q.x, q.y, q.l, q.a);
     c.fondo.fillStyle(C.bordo); c.fondo.fillRect(q.x, q.y, verticale ? q.l : 1, verticale ? 1 : q.a);
@@ -39,8 +60,9 @@ Object.assign(Schermate.prototype, {
     if (pezzi.length) this.dettaglioSubstat(c, eroe, q, verticale); else this.senzaPezzi(c, eroe, q);
     return verticale ? { x: 0, y, l: F.largo, a: F.alto - y - a } : { x: 0, y, l: F.largo - l, a: F.alto - y };
   },
-  // In verticale il riquadro è alto quanto serve: chi ha una stat in più da scegliere ha una fila in più
-  altoSubstat(eroe) { const M = ASPETTO.substat; return 8 + 18 + 3 * (M.voce + 4) + 4 + 16 + Math.ceil(R.vociSubstat(eroe).length / M.colonne[1]) * (M.scelta + 3) + 4 + 16 + M.valori + 6 + 28 + 10 + M.tasto + 8; },
+  // In verticale il riquadro è alto quanto serve, e su uno schermo basso è più stretto: sopra deve restare l'elenco
+  altoSubstat(F) { const M = ASPETTO.substat, { voce, tra, scelta, valori } = this.misureSubstat(F); return 8 + 30 + Object.values(D.substat.base.altri)[0].length * (voce + tra) + 4 + 16 + Math.ceil(R.vociSubstat().length / M.colonne) * (scelta + 3) + 4 + 16 + valori + 4 + 14 + 4 + 14 + 10 + M.tasto + 8; },
+  misureSubstat({ largo, alto }, posto) { const { misure, alto: da } = ASPETTO.substat; return alto > largo ? misure.verticale[+(alto >= da)] : misure.orizzontale[+posto]; },
   alSospeso() { const { id, posto } = this.partita.progressi.tiro; this.ramo = D.gear[id].per; this.sub = { id, posto, stat: null }; },
   casellaBase(f, { titolo, sotto, scelta, disegna, bordo, tinta, azione, conferma, sopra, tasto }) {
     const C = ASPETTO.colori, { casella: { alta }, vetrina: [vl, va] } = ASPETTO.negozio, { x, y, largo: l } = f, X = x + vl + 12, Y = y + Math.floor((alta - va - 2) / 2);
@@ -65,58 +87,65 @@ Object.assign(Schermate.prototype, {
   },
 
   // --- Il pezzo scelto ---------------------------------------------------------
-  // A sinistra il pezzo, le sue tre righe e che cosa può uscire; a destra la stat a cui si punta e il pulsante. In verticale uno sotto all'altro. Ogni parte ha il suo posto: scegliendo non si muove niente
+  // A sinistra il pezzo con la stat principale, le sue righe e quanto può dare quella scelta; a destra la stat a cui si punta, che cosa fa e il pulsante. In verticale uno sotto all'altro. Ogni parte ha il suo posto: scegliendo non si muove niente
   dettaglioSubstat(c, eroe, q, verticale) {
     const { partita: p } = this, pr = p.progressi, C = ASPETTO.colori, M = ASPETTO.substat, { id, posto, stat } = this.sub, { slot } = D.gear[id], righe = R.substatDi(pr, id), sospeso = pr.tiro?.id === id && pr.tiro, addosso = pr.equip[eroe][slot] === id;
-    const dentro = q.l - 24, l = verticale ? dentro : Math.floor(dentro * 0.505), x = q.x + 12, X = verticale ? x : x + l + 10, L = verticale ? dentro : dentro - l - 10, fondo = q.y + q.a - 8, tocca = scelta => { Object.assign(this.sub, scelta); this.rifai(); };
+    const dentro = q.l - 24, ampio = q.l >= M.palco[0] && q.a >= M.palco[1], { voce, tra, scelta: alta, valori } = this.misureSubstat(p.stanza.formato, ampio), l = verticale ? dentro : Math.floor(dentro * M.sinistra), x = q.x + 12, X = verticale ? x : x + l + 10, L = verticale ? dentro : dentro - l - 10, fondo = q.y + q.a - 8, tocca = scelta => { Object.assign(this.sub, scelta); this.rifai(); };
     let y = q.y + 8;
     const nome = p.t('gear.' + id), sotto = p.t('slot.' + slot), detto = addosso ? this.su('addosso', { slot: sotto }) : sotto, [vl, va] = ASPETTO.negozio.vetrina;
     if (verticale) {
-      c.testo(x, y, c.aCapo(nome, l - c.larga(detto) - 8)[0], C.oro); c.testo(x + l - c.larga(detto), y, detto, addosso ? C.bene : C.tenue);
-      y += 18;
-    } else if (q.a >= 235 + M.palco) {        // c'è posto: il pezzo si vede in grande
+      c.testo(x, y, c.aCapo(nome, l - 134)[0], C.oro); c.testo(x, y + 14, detto, addosso ? C.bene : C.tenue);
+      this.scriviMain(c, id, x + l - 126, y + 2, 126, true);
+      y += 30;
+    } else if (ampio) {        // c'è posto: il pezzo si vede in grande
       c.scheda(x, y, vl * 2 + 8, va * 2 + 8, C.fondo, addosso ? C.bene : C.bordo);
       this.disegnoGrande(c, id, x + 4, y + 4);
       const righe = c.aCapo(nome, l - vl * 2 - 20);
       righe.forEach((r, i) => c.testo(x + vl * 2 + 18, y + 6 + i * 14, r, C.oro));
       c.aCapo(detto, l - vl * 2 - 20).forEach((r, i) => c.testo(x + vl * 2 + 18, y + 8 + (righe.length + i) * 14, r, addosso ? C.bene : C.tenue));
+      this.scriviMain(c, id, x + vl * 2 + 18, y + va * 2 - 18, l - vl * 2 - 20);
       y += va * 2 + 18;
     } else {
       c.testo(x, y, c.aCapo(nome, l)[0], C.oro); c.testo(x, y + 14, detto, addosso ? C.bene : C.tenue);
-      y += 32;
+      this.scriviMain(c, id, x, y + 28, l);
+      y += this.mainStat(id) ? 54 : 30;
     }
-    const cima = verticale ? null : q.a >= 235 + M.palco ? y : q.y + 8;
-    // Le tre righe. Con un tiro in sospeso resta scelta quella
+    const cima = verticale ? null : ampio ? y : q.y + 8;
+    // Le righe. Con un tiro in sospeso resta scelta quella
     const qui = sospeso ? sospeso.posto : posto;
     righe.forEach((r, i) => {
-      const Y = y + i * (M.voce + 4), scelta = i === qui, nuova = this.uscito?.posto === i, bordo = nuova ? C.bene : scelta ? C.bordoVivo : C.bordo;
-      c.scheda(x, Y, l, M.voce, nuova ? C.fatta : scelta ? C.scelta : C.scheda, bordo, c.fondo, scelta || nuova ? 2 : 1);
-      this.scriviStat(c, x + 7, Y + Math.floor((M.voce - 15) / 2), l - 13, r);
-      if (!sospeso) c.tocchi.push({ x, y: Y, l, a: M.voce, azione: () => tocca({ posto: i, stat: null }), tasto: i === (qui + 1) % righe.length ? [null, 'F'] : undefined });
+      const Y = y + i * (voce + tra), scelta = i === qui, nuova = this.uscito?.posto === i, bordo = nuova ? C.bene : scelta ? C.bordoVivo : C.bordo;
+      c.scheda(x, Y, l, voce, nuova ? C.fatta : scelta ? C.scelta : C.scheda, bordo, c.fondo, scelta || nuova ? 2 : 1);
+      this.scriviStat(c, x + 7, Y + Math.floor((voce - 15) / 2), l - 13, r);
+      if (!sospeso) c.tocchi.push({ x, y: Y, l, a: voce, riga: i, azione: () => tocca({ posto: i, stat: null }), tasto: i === (qui + 1) % righe.length ? [null, 'F'] : undefined, angolo: !verticale });   // di lato in mezzo alla riga c'è il valore
     });
-    y += righe.length * (M.voce + 4) + (verticale ? 4 : 6);
+    y += righe.length * (voce + tra) + (verticale ? 4 : ampio ? 6 : 2);
     if (sospeso) return this.daScegliereTiro(c, sospeso, righe[sospeso.posto], { x, y, l }, { x: X, y: verticale ? y + 24 : cima, l: L }, verticale);
     let Y = verticale ? y : cima;
-    // La stat a cui si punta: quelle che non si possono dicono perché, le altre quanto danno
+    // La stat a cui si punta: caselle con la sigla, spente quelle che il pezzo ha già. Nome intero, frase e valori si leggono una volta scelta
     c.testo(X, Y, this.su('punta'), C.tenue);
-    Y += 16;
-    const voci = R.vociSubstat(eroe), quante = M.colonne[+verticale], largo = Math.floor((L - (quante - 1) * 4) / quante), libera = k => ['rune', 'scelta', null].includes(R.bloccoTiro(pr, id, posto, k)), libere = voci.filter(libera), segue = libere[(libere.indexOf(stat) + 1) % libere.length];
+    Y += verticale ? 16 : 20;   // di lato le caselle sono strette: il tasto D sulla prima non deve coprire la scritta
+    const voci = R.vociSubstat(), libera = k => ['rune', 'scelta', null].includes(R.bloccoTiro(pr, id, posto, k)), libere = voci.filter(libera), segue = libere[(libere.indexOf(stat) + 1) % libere.length], posti = this.colonneSubstat(c, voci, L);
     voci.forEach((k, i) => {
-      const bx = X + i % quante * (largo + 4), by = Y + Math.floor(i / quante) * (M.scelta + 3), no = !libera(k), scelta = k === stat, posto2 = largo - 28;
-      c.scheda(bx, by, largo, M.scelta, no ? C.spento : scelta ? C.scelta : C.scheda, scelta ? C.bordoVivo : C.bordo, c.fondo, scelta ? 2 : 1);
-      c.icona(bx + 6, by + Math.floor((M.scelta - 13) / 2), M.icone[k]).setAlpha(no ? 0.45 : 1);
-      c.testo(bx + 24, by + 4, this.statCorta(c, k, posto2), no ? C.tenue : scelta ? C.oro : C.testo);
-      c.testo(bx + 24, by + 16, no ? this.su(R.bloccoTiro(pr, id, posto, k)) : D.substat.voci[k].map(n => p.cifra(n)).join('/') + '%', C.tenue);
-      c.tocchi.push({ x: bx, y: by, l: largo, a: M.scelta, ferma: no, azione: () => tocca({ stat: k }), tasto: k === segue && k !== stat ? [null, 'D'] : undefined, angolo: true });
+      const { da, largo, icona } = posti[i % M.colonne], bx = X + da, by = Y + Math.floor(i / M.colonne) * (alta + 3), no = !libera(k), scelta = k === stat, sigla = this.su('sigle.' + k), tx = bx + Math.floor((largo - c.larga(sigla) - (icona ? 16 : 0)) / 2), ty = by + Math.floor((alta - 11) / 2);
+      c.scheda(bx, by, largo, alta, no ? C.spento : scelta ? C.scelta : C.scheda, scelta ? C.bordoVivo : C.bordo, c.fondo, scelta ? 2 : 1);
+      if (icona) c.icona(tx, by + Math.floor((alta - 13) / 2), M.icone[k]).setAlpha(no ? 0.45 : 1);
+      c.testo(tx + (icona ? 16 : 0), ty, sigla, no ? C.tenue : scelta ? C.oro : C.testo);
+      c.tocchi.push({ x: bx, y: by, l: largo, a: alta, stat: k, ferma: no, azione: () => tocca({ stat: k }), tasto: k === segue && k !== stat ? [null, 'D'] : undefined, angolo: true });
     });
-    Y += Math.ceil(voci.length / quante) * (M.scelta + 3) + 4;
+    Y += Math.ceil(voci.length / M.colonne) * (alta + 3) + 4;
     if (verticale) y = Y;
     if (this.uscito) this.tiroUscito(c, x, y, l);
-    else if (stat) this.valoriTiro(c, x, y, l); else c.aCapo(this.su('prima'), l).forEach((r, i) => c.testo(x, y + 2 + i * 14, r, C.tenue));
-    if (verticale) Y = y + 16 + M.valori + 6;
-    if (stat) this.possibilita(eroe).flatMap(([t, colore]) => c.aCapo(t, L).map(r => [r, colore])).forEach(([t, colore], i) => c.testo(X, Y + i * 14, t, colore));
+    else if (stat) this.valoriTiro(c, x, y, l, valori);
+    else c.aCapo(this.su('prima'), l).forEach((r, i) => c.testo(x, y + 2 + i * 14, r, C.tenue));
+    // Che cosa fa la stat scelta, o quella appena uscita, e quanto è probabile: in verticale sotto ai valori, su una riga sola; di lato sotto alle caselle
+    const letta = this.uscito ? this.uscito.stat : stat;
+    if (verticale) Y = y + 16 + valori + 4;
+    if (letta) this.fraseStat(c, letta, X, Y, L); else c.aCapo(this.su('spente'), L).forEach((r, i) => c.testo(X, Y + i * 14, r, C.tenue));
+    Y += verticale ? 18 : 30;
+    if (stat && !this.uscito) c.testo(X, Y, ...this.possibilita());
     // Il pulsante, sempre nello stesso posto
-    const blocco = stat && R.bloccoTiro(pr, id, posto, stat), altrove = !!pr.tiro, senza = pr.rune < 1, alto = verticale || q.a < 235 + M.palco ? fondo - M.tasto : Y + 28 + 14;
+    const blocco = stat && R.bloccoTiro(pr, id, posto, stat), altrove = !!pr.tiro, senza = pr.rune < 1, alto = verticale || !ampio ? fondo - M.tasto : Y + 28;
     const [testo, azione, come] = altrove ? [this.su('vaiSospeso'), () => { this.alSospeso(); this.rifai(); }, { vivo: true }] : senza ? [this.su('senzaRune'), () => this.vai('vena'), { vivo: true, icona: ASPETTO.valute.rune.icona }]
       : [this.su(stat ? 'tira' : 'scegliStat'), () => this.tiraStat(), { vivo: !!stat && !blocco, spento: !stat || !!blocco, icona: stat ? ASPETTO.valute.rune.icona : undefined }];
     c.bottone(X, alto, L, M.tasto, testo, azione, { ...come, tasto: 'sblocca' });
@@ -127,10 +156,18 @@ Object.assign(Schermate.prototype, {
     if (ASPETTO.gear[per]?.[slot]) return this.disegnoPezzo(c, id, x, y, 2);
     return this.disegnoPezzo(c, id, x + Math.floor(vl / 2), y + Math.floor(va / 2));   // chi non ha il gear disegnato ha un'icona, già grande
   },
-  statCorta(c, stat, largo) { const nome = this.nomeStat(stat); return c.larga(nome) > largo && TESTI[this.partita.lingua].grafica.substat.corti[stat] || nome; },
+  // Le colonne della scelta: uguali se ogni sigla ci sta, altrimenti ognuna larga quanto le serve, con lo stesso margine
+  colonneSubstat(c, voci, l) {
+    const { colonne: n, con } = ASPETTO.substat, utile = l - (n - 1) * 4, uguale = Math.floor(utile / n), serve = Array.from({ length: n }, (_, i) => Math.max(...voci.filter((_, j) => j % n === i).map(k => c.larga(this.su('sigle.' + k))))), pari = Math.max(...serve) + 10 <= uguale, avanza = Math.floor((utile - serve.reduce((t, s) => t + s, 0)) / n);
+    let da = 0;
+    return serve.map((s, i) => { const largo = i === n - 1 ? l - da : pari ? uguale : s + avanza, qui = { da, largo, icona: pari && Math.max(...serve) + con <= uguale }; da += largo + 4; return qui; });
+  },
+  // Che cosa fa una stat, su due righe al massimo
+  fraseStat(c, stat, x, y, l) { c.aCapo(this.su('frasi.' + stat), l).forEach((r, i) => c.testo(x, y + i * 14, r)); },
+  statCorta(c, stat, largo) { const nome = this.senzaSegno(this.nomeStat(stat)); return c.larga(nome) > largo ? this.senzaSegno(this.su('sigle.' + stat)) : nome; },
   // Icona, nome, valore e grado: il grado è un colore pieno, una parola e da uno a tre punti
   scriviStat(c, x, y, l, [stat, grado], colore = ASPETTO.colori.testo) {
-    const M = ASPETTO.substat, valore = `+${this.partita.cifra(R.valoreSubstat(stat, grado))}%`, largo = this.largoGrado(c), fine = x + l - largo;
+    const M = ASPETTO.substat, valore = this.valoreStat(stat, grado), largo = this.largoGrado(c), fine = x + l - largo;
     c.icona(x, y, M.icone[stat]);
     c.testo(x + 18, y + 2, this.statCorta(c, stat, l - 18 - largo - c.larga(valore) - 12), colore);
     c.testo(fine - 6 - c.larga(valore), y + 2, valore, colore);
@@ -144,32 +181,32 @@ Object.assign(Schermate.prototype, {
     for (let i = 0; i <= grado; i++) c.fondo.fillRect(da + i * 5, y + 6, 3, 3);
     c.testo(da + (grado + 1) * 5 + 3, y + 2, parola, spenta ? C.tenue : testo);
   },
-  // Che cosa può uscire: i tre valori, e quanto spesso
-  valoriTiro(c, x, y, l) {
-    const { id, posto, stat } = this.sub, C = ASPETTO.colori, { valori: a } = ASPETTO.substat, parti = this.gradiTiro(id, posto, stat), largo = Math.floor((l - 8) / 3);
-    c.testo(x, y, this.su('seEsce', { stat: this.nomeStat(stat) }), C.tenue);
+  // Che cosa può uscire: i tre valori, e quanto spesso. Dove le caselle sono basse, valore e probabilità stanno sulla stessa riga
+  valoriTiro(c, x, y, l, a) {
+    const { id, posto, stat } = this.sub, C = ASPETTO.colori, parti = this.gradiTiro(id, posto, stat), largo = Math.floor((l - 8) / 3);
+    c.testo(x, y, this.su('seEsce', { stat: this.nomeStat(stat) }), C.oro);
     parti.forEach((parte, g) => {
-      const bx = x + g * (largo + 4), by = y + 16, valore = `+${this.partita.cifra(R.valoreSubstat(stat, g))}%`;
+      const bx = x + g * (largo + 4), by = y + 16, valore = this.valoreStat(stat, g), spesso = `${this.partita.cifra(Math.round(parte * 100))}%`, libero = largo - c.larga(valore) - c.larga(spesso), tra = Math.min(8, Math.floor(libero / 2)), da = bx + Math.floor((libero - tra) / 2);
       c.scheda(bx, by, largo, a, parte ? C.scheda : C.spento, C.bordo);
       this.targaGrado(c, bx + 1, by + 1, largo - 2, g, !parte);
+      if (a < 44) { c.testo(da, by + 18, valore, parte ? C.testo : C.tenue); return void c.testo(da + c.larga(valore) + tra, by + 18, spesso, C.tenue); }
       c.centrata(bx, by + 19, largo, valore, parte ? C.testo : C.tenue);
-      c.centrata(bx, by + 32, largo, `${this.partita.cifra(Math.round(parte * 100))}%`, C.tenue);
+      c.centrata(bx, by + 32, largo, spesso, C.tenue);
     });
   },
-  // Quanto è probabile, e fra quanto è garantito: due righe
+  // Quanto è probabile, e fra quanto è garantito: [testo, colore]
   possibilita() {
     const pr = this.partita.progressi, { id, posto, stat } = this.sub, C = ASPETTO.colori, grado = this.su('gradi.' + this.gradiTiro(id, posto, stat).findIndex(n => n > 0));
-    if (R.substatDi(pr, id)[posto][0] === stat) return [[this.su('sale', { grado }), C.bene]];
-    if (R.tiroSicuro(pr, id, posto, stat)) return [[this.su('sicura', { grado }), C.bene]];
-    return [[this.su('possibilita', { percento: Math.round(D.substat.probabilita * 100), stat: this.nomeStat(stat) }), C.testo], [this.su('entro', { numero: D.substat.garanzia - (pr.substat[id]?.mancati || 0) }), C.tenue]];
+    if (R.substatDi(pr, id)[posto][0] === stat) return [this.su('sale', { grado }), C.bene];
+    if (R.tiroSicuro(pr, id, posto, stat)) return [this.su('sicura', { grado }), C.bene];
+    return [this.su('possibilita', { percento: Math.round(D.substat.probabilita * 100), numero: D.substat.garanzia - (pr.substat[id]?.mancati || 0) }), C.testo];
   },
-  // È uscita quella voluta: è già sul pezzo
+  // È uscita quella voluta: è già sul pezzo, e la sua riga è verde. Qui che cosa c'era prima
   tiroUscito(c, x, y, l) {
-    const C = ASPETTO.colori, { stat, grado, prima } = this.uscito;
-    c.scheda(x, y, l, 16 + ASPETTO.substat.valori, C.fatta, C.bene, c.fondo, 2);
+    const C = ASPETTO.colori, { prima } = this.uscito;
+    c.scheda(x, y, l, 42, C.fatta, C.bene, c.fondo, 2);
     c.testo(x + 8, y + 7, this.su('uscita'), C.bene);
-    this.scriviStat(c, x + 8, y + 23, l - 16, [stat, grado]);
-    c.testo(x + 8, y + 44, this.su('cera', { stat: this.statScritta(prima) }), C.tenue);
+    c.testo(x + 8, y + 23, this.su('cera', { stat: this.statScritta(prima) }), C.tenue);
   },
   // Ne è uscita un'altra: le due a confronto e i due pulsanti, affiancati dove si è stretti in altezza. testo: dove va la frase, sotto alle righe
   daScegliereTiro(c, { stat, grado }, prima, testo, { x, y, l }, affianca) {
@@ -177,12 +214,13 @@ Object.assign(Schermate.prototype, {
     c.aCapo(this.voluta ? this.su('volevi', { stat: this.nomeStat(this.voluta) }) : this.su('decidi'), testo.l).forEach((r, i) => c.testo(testo.x, testo.y + 2 + i * 14, r));
     c.testo(x, y, this.su('altra'), C.oro);
     [[this.su('adesso'), prima], [this.su('nuova'), [stat, grado]]].forEach(([titolo, voce], i) => {
-      const Y = y + 18 + i * 50;
-      c.scheda(x, Y, l, 44, i ? C.scelta : C.scheda, i ? C.bordoVivo : C.bordo, c.fondo, i ? 2 : 1);
-      c.testo(x + 8, Y + 6, titolo, i ? C.oro : C.tenue);
-      this.scriviStat(c, x + 8, Y + 22, l - 16, voce);
+      const Y = y + 18 + i * 39;
+      c.scheda(x, Y, l, 36, i ? C.scelta : C.scheda, i ? C.bordoVivo : C.bordo, c.fondo, i ? 2 : 1);
+      c.testo(x + 8, Y + 4, titolo, i ? C.oro : C.tenue);
+      this.scriviStat(c, x + 8, Y + 18, l - 16, voce);
     });
-    const sotto = y + 130, largo = affianca ? Math.floor((l - 8) / 2) : l;
+    this.fraseStat(c, stat, x, y + 97, l);    // che cosa fa quella nuova
+    const sotto = y + 134, largo = affianca ? Math.floor((l - 8) / 2) : l;
     c.bottone(x, sotto, largo, tasto, this.su('tieni'), () => this.scegliTiro(true), { vivo: true, tasto: 'sblocca' });
     c.bottone(affianca ? x + l - largo : x, affianca ? sotto : sotto + tasto + 10, largo, tasto, this.su('lascia'), () => this.scegliTiro(false), { tasto: 'indossa' });
     this.prendiSubstat = () => this.scegliTiro(true);

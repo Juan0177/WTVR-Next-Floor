@@ -385,14 +385,14 @@ test('salvataggio: di prima, di adesso, e una run a metà', () => {
   const letto = R.leggiSalvataggio(R.scriviSalvataggio(p));
   assert.deepEqual(letto.progressi, p);
   const vecchio = JSON.parse(R.scriviSalvataggio(R.nuoviProgressi()));
-  vecchio.versione--;
+  vecchio.versione = 58;
   for (const k of ['assalto', 'supporto']) delete vecchio.progressi[k];
   for (const id of NUOVI) for (const k of ['equip', 'livelli', 'esperienza', 'tempra']) delete vecchio.progressi[k][id];
   for (const g of Object.keys(DATI.gear)) if (NUOVI.includes(DATI.gear[g].per)) delete vecchio.progressi.gear[g];
   assert.deepEqual(R.leggiSalvataggio(JSON.stringify(vecchio)).progressi, R.nuoviProgressi());
   // una run di prima, senza le loro skill
   const q = R.nuoviProgressi(), run = R.iniziaRun(q, 5), testo = JSON.parse(R.scriviSalvataggio(q, {}, run));
-  testo.versione--;
+  testo.versione = 58;
   for (const id of NUOVI) { delete testo.progressi.equip[id]; for (const k of DATI.personaggi[id].skill) delete testo.run.livelliSkill[k]; }
   delete testo.progressi.assalto; delete testo.progressi.supporto;
   assert.deepEqual(R.leggiSalvataggio(JSON.stringify(testo)).run, JSON.parse(JSON.stringify(run)));

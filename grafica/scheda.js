@@ -165,12 +165,13 @@ Object.assign(Schermate.prototype, {
   },
   // Quanto cambia uno di quegli effetti: "+3 energia", "−3 energia". Quelli che moltiplicano dicono da quanto a quanto: "Il conto x1 → x1.25"
   cambioGear(k, da, a) {
-    const due = n => Math.round(n * 100) / 100, n = due(a - da);
+    const due = n => Math.round(n * 100) / 100, n = due(a - da), sub = this.effettoSubstat(k, n);
+    if (sub) return sub;
     return k.startsWith('molt') ? `${this.effettoGear(k, due(da))} → x${due(a)}` : this.partita.t(`effettiGear.${k}`, { valore: Math.abs(n) }).replace(/^\+/, n < 0 ? '−' : '+');
   },
   maiuscola(testo) { return testo.replace(/^./, l => l.toUpperCase()); },
-  // Ciò che il gear dà oltre ai numeri in cima alla scheda: energia, scudo, cure...
-  altriEffetti(statistiche) { return Object.keys(statistiche).filter(k => !['vita', 'attacco', 'velocita', 'critico', 'critDanno', 'dannoCritico'].includes(k)); },
+  // Ciò che il gear dà oltre ai numeri in cima alla scheda: energia, scudo, cure... I punti fissi delle substat di vita e attacco sono già in quei numeri
+  altriEffetti(statistiche) { return Object.keys(statistiche).filter(k => !['vita', 'attacco', 'velocita', 'critico', 'critDanno', 'dannoCritico', 'vitaFissa', 'attaccoFisso'].includes(k)); },
   schedaStatistiche(f, id, pr = this.partita.progressi) {
     const { partita: p } = this, C = ASPETTO.colori, { icone, riga } = ASPETTO.scheda, voci = this.valoriScheda(id, pr), effetto = R.effettoDi(pr, id);
     this.sezione(f, this.s('statistiche'), voci.some(v => v.piu) ? this.s('daDove') : '');
@@ -187,7 +188,7 @@ Object.assign(Schermate.prototype, {
     if (effetto) righe.push(mette(effetto, this.s('effetto'), p.t(`effettiCritici.${effetto}.nome`), '', C.oro));
     f.colonne(righe, 168);
     const tutte = R.statistiche(pr, id);
-    const testi = this.altriEffetti(tutte).filter(k => tutte[k] !== (k.startsWith('molt') ? 1 : 0)).map(k => this.effettoGear(k, tutte[k]));
+    const testi = this.altriEffetti(tutte).filter(k => tutte[k] !== (k.startsWith('molt') ? 1 : 0)).map(k => this.effettoSubstat(k, tutte[k]) || this.effettoGear(k, tutte[k]));
     testi.push(...Object.values(pr.equip[id]).filter(g => R.possiede(pr, g) && R.serveAdesso(pr, g)).map(g => this.effettoUlti(g)).filter(Boolean));   // solo quelli della ulti che porta
     if (testi.length) { f.y += 2; f.paragrafo(this.maiuscola(testi.join(', ')) + '.', C.bene); }
     if (D.personaggi[id].cure) f.paragrafo(p.t('grafica.scheda.menoCure', { percento: Math.round((1 - D.personaggi[id].cure) * 100) }), C.male);

@@ -1105,11 +1105,12 @@ const ASPETTO = {
   sala: { icone: { ulti: 'carica', albero: 'radici', substat: 'stella', gear: 'corazza', chiusa: 'cancello' }, stacco: 8, alta: 32, ulti: { minima: 244, massima: 500, alta: 38 }, sotto: 240,
     colonne: { raggi: [27, 22, 18, 16, 14], piede: 34, tra: [14, 44], passo: 124, nome: 28, tutte: 'legame' } },
 
-  // Le substat. riquadro: quanto è largo in orizzontale quello fermo; largo: quanto sono larghi al massimo i comandi lì dentro; voce e scelta: altezza di una riga e di una stat da scegliere; colonne: in quante stanno le stat, in orizzontale e in verticale;
-  // valori: altezza delle tre caselle basso, medio, alto; tasto: del pulsante; palco: quanto spazio in più deve avanzare per vedere il pezzo in grande; gradi: colore pieno di basso, medio e alto, e della scritta sopra; quiete: millisecondi dopo un tiro in cui i pulsanti non valgono, per chi li preme due volte
-  substat: { riquadro: largo => Math.max(456, Math.min(660, Math.floor(largo * 0.55))), voce: 28, scelta: 30, colonne: [2, 3], valori: 46, tasto: 34, palco: 100, quiete: 450,
+  // Le substat. riquadro: quanto è largo in orizzontale quello fermo; sinistra: la parte che va al pezzo, il resto è della scelta; colonne: in quante stanno le stat; con: spazio che serve oltre alla sigla per metterci anche l'icona;
+  // misure: voce e scelta sono le altezze di una riga e di una stat da scegliere, tra lo spazio tra due righe, valori quella delle tre caselle basso, medio, alto. In orizzontale [stretto, con posto], in verticale [basso, alto], che comincia da "alto"; tasto: del pulsante; palco: da che larghezza e altezza del riquadro si vede il pezzo in grande; gradi: colore pieno di basso, medio e alto, e della scritta sopra; quiete: millisecondi dopo un tiro in cui i pulsanti non valgono, per chi li preme due volte
+  substat: { riquadro: largo => Math.max(456, Math.min(660, Math.floor(largo * 0.55))), sinistra: 0.465, colonne: 4, con: 24, alto: 720,
+    misure: { orizzontale: [{ voce: 20, tra: 3, scelta: 26, valori: 32 }, { voce: 28, tra: 4, scelta: 34, valori: 46 }], verticale: [{ voce: 19, tra: 2, scelta: 21, valori: 32 }, { voce: 24, tra: 3, scelta: 30, valori: 32 }] }, tasto: 34, palco: [560, 375], quiete: 450,
     gradi: [{ fondo: 0x5a607a, testo: 0xf4f1e6 }, { fondo: 0x2f6fc4, testo: 0xf4f1e6 }, { fondo: 0xffc04a, testo: 0x14111c }],
-    icone: { attacco: 'mischia', vita: 'cura', critico: 'marchio', critDanno: 'carica', ricarica: 'fulmine', velocita: 'turno', cure: 'benedizione' } },
+    icone: { vitaFissa: 'cura', vita: 'cura', attaccoFisso: 'mischia', attacco: 'mischia', difesaFissa: 'scudo', difesa: 'scudo', critico: 'marchio', critDanno: 'carica', ricarica: 'fulmine', velocita: 'turno', danniSkill: 'stella', danniUlti: 'sovraccarico', resistenza: 'ignifugo', rottura: 'breccia', cure: 'benedizione', cureRicevute: 'dono' } },
 
   // Lo skill tree è un ventaglio di archi, uno per anello: il primo in basso, al centro. tab: altezza delle tab, anche nel negozio e dalla strega, larghezza minima di una in verticale e delle frecce ai lati;
   // sotto e lato: spazio per la spiegazione del nodo, in verticale e in orizzontale; riga: altezza dei pulsanti che maxano e rimborsano; raggi: del cerchio di un nodo grande e di uno piccolo, dal più comodo al più stretto; vicini: spazio che resta tra due cerchi;
