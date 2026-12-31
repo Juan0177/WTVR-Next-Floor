@@ -225,7 +225,7 @@ const DATI = {
     // incatena: per quanti suoi turni ogni colpo nemico sugli altri passa per la parte "passa" a lui, ridotta di "sconta". Una parata lo ferma prima
     // sfianca: quanti danni in meno fa il nemico, per "turni" suoi turni
     mazzaChiavi:  { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.8 },
-    ceppi:        { costo: 1, bersaglio: 'party', incatena: 1, passa: 0.4, sconta: 0.3 },
+    ceppi:        { costo: 1, bersaglio: 'party', incatena: 1, passa: 0.5, sconta: 0.4 },
     giroChiave:   { costo: 1, bersaglio: 'nemico', molt: 1.0, ritardo: 30, sfianca: 0.2, turni: 2 },
 
     bisturi:      { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.7, rammenda: 0.04 },          // rammenda: cura chi ha meno vita in proporzione
@@ -2196,7 +2196,7 @@ const DATI = {
     acquaMorta:       { ramo: 'prefica', regione: 'pozzo', costo: 100, energiaLancio: 12 },
     spiccioli:        { ramo: 'coppia', regione: 'pozzo', costo: 104, peso: 0.02 },
     // I quattro comprati in gilda. ritocca: come nei nodi della gilda, i valori che prendono il posto di quelli della mossa, della passiva o della ulti
-    ceppiStretti:    { ramo: 'carceriere', costo: 40, ritocca: { mossa: 'ceppi', passa: 0.5 } },
+    ceppiStretti:    { ramo: 'carceriere', costo: 40, ritocca: { mossa: 'ceppi', passa: 0.6 } },
     giroPesante:     { ramo: 'carceriere', costo: 50, ritocca: { mossa: 'giroChiave', molt: 1.4 } },
     pelleDura:       { ramo: 'carceriere', costo: 60, ritocca: { mossa: 'pelleGalera', massimo: 0.5 } },
     portaBlindata:   { ramo: 'carceriere', costo: 80, ritocca: { mossa: 'portaChiusa', scudoParte: 0.3 } },
@@ -8582,9 +8582,10 @@ function creaRegole(DATI) {
     function sceltaCarceriere() {
       const colpi = Object.entries(previsioni(s)).filter(([id, i]) => (i.tipo === 'colpo' || i.tipo === 'carica') && unita(s, id).attesa < intervallo(eroe)), quanto = i => (i.dannoDopo ?? i.danno) + (i.assorbito || 0);
       const altrui = colpi.flatMap(([, i]) => (i.tipo === 'colpo' ? i.colpi : [])).filter(c => c.id !== eroe.id), suoi = colpi.flatMap(([, i]) => (i.tipo === 'colpo' ? i.colpi : [])).filter(c => c.id === eroe.id).reduce((t, c) => t + c.danno, 0);
-      const { passa, sconta } = conNodi(s, 'ceppi'), regge = eroe.pv + eroe.scudo > suoi + altrui.reduce((t, c) => t + c.danno, 0) * passa * (1 - sconta) * 1.2;
+      const { passa, sconta } = conNodi(s, 'ceppi'), totale = altrui.reduce((t, c) => t + c.danno, 0), regge = eroe.pv + eroe.scudo > suoi + totale * passa * (1 - sconta) * 1.2;
       if (altrui.some(c => c.cade) && regge && puo('ceppi')) return usa('ceppi');
       if (conclude(base)) return usa(base, conclude(base));
+      if (s.punti >= 2 && regge && totale > eroe.pvMax * 0.25 && puo('ceppi')) return usa('ceppi');
       const [duro] = colpi.map(([id, i]) => ({ n: unita(s, id), quanto: quanto(i) })).filter(({ n }) => !n.debole && !taglia('giroChiave', n)).sort((a, b) => b.quanto - a.quanto);
       if (s.punti >= 2 && duro && (duro.quanto > eroe.pvMax * 0.2 || nemici.length === 1) && puo('giroChiave')) return usa('giroChiave', duro.n);
       if (s.punti >= 3 && altrui.length && regge && eroe.pv > eroe.pvMax * 0.4 && puo('ceppi')) return usa('ceppi');

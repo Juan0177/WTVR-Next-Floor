@@ -1,11 +1,11 @@
 // Quanto vale chi si compra per la storia: node prove/simula-mercenari.js [prove per caso, predefinito 300] [zone separate da virgole] [giocatore: auto, attento o medio] [solo questi ruoli]
 // Squadre da quattro: John, Jane, un compagno fisso e il posto da riempire, prima con chi c'è già e poi con uno dei quattro nuovi. Stesso livello, stesso gear, stessa tempra, un tratto a chi ne ha.
-// Zone: run intere, da 1 a 10, con i progressi di chi ha appena finito quella zona. "stampede" sono invece i boss della Stampede uno alla volta, a piena vita.
+// Zone: run intere, da 1 a 10, con i progressi di chi ha appena finito quella zona. Nel Pozzo conta solo la metà della storia. "stampede" sono invece i boss della Stampede uno alla volta, a piena vita.
 // I nemici sono più forti o più deboli del vero (FORZA), quanto basta perché la squadra di sempre vinca circa metà delle volte: lì ogni differenza si vede. Per ogni caso: vinte su cento, e la media.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
 const { DATI, creaRegole } = require('./carica')({ animali: true }), { progressi, scontro } = require('./simula-stampede.js');
 const seme = () => Math.floor(Math.random() * 2 ** 31), scegli = l => l[Math.floor(Math.random() * l.length)];
-const FORZA = { castello: 1, osservatorio: 1, teatro: 1, tribunale: 1, stampede: 1, ...JSON.parse(process.env.FORZA || '{}') };
+const FORZA = { castello: 1, osservatorio: 1, teatro: 1, tribunale: 1, pozzo: 1, stampede: 1, ...JSON.parse(process.env.FORZA || '{}') };
 const CONFRONTI = {   // con: chi occupa l'altro posto
   tank: { ci: ['pietra'], nuovi: ['carceriere'], con: ['chierica', 'fuochista', 'gladiatrice'] },
   healer: { ci: ['chierica'], nuovi: ['cerusico'], con: ['pietra', 'fuochista', 'gladiatrice'] },
@@ -23,6 +23,24 @@ function del(zona) {
   p.reclute.push(...Object.keys(DATI.personaggi).filter(R.comprabile));
   return regole[zona] = { R, p };
 }
+// Nel Pozzo si gioca solo la metà della storia, contro i nemici senza guscio. Quella della gilda si vince sempre, e non conta
+function pozzo(R, p, giocatore) {
+  const s = R.iniziaRun(p, seme(), false, 'pozzo');
+  for (let passi = 0; passi < 400 && R.inCorso(s); passi++) {
+    if (s.fase === 'schieramento') {
+      if (!s.schiera.meta && s.schiera.prima !== (R.mete(s)[0].guscio ? 'gilda' : 'storia')) R.scambiaMete(s);
+      R.entraMeta(s);
+      if (s.gilda) while (['avanza', 'azione', 'parata'].includes(s.fase)) {
+        for (const e of s.eroi) e.pv = e.pvMax;
+        for (const n of s.nemici) if (n.pv > 0) Object.assign(n, { pv: 1, scudo: 0, lastre: 0 });
+        if (s.fase === 'avanza') R.avanza(s); else if (s.fase === 'parata') R.risolviParata(s, 'perfetta'); else { const m = R.sceltaAutomatica(s); R.esegui(s, m.skill, m.bersaglio); }
+      }
+    } else if (['avanza', 'azione', 'parata'].includes(s.fase)) scontro(R, s, giocatore);
+    else if (s.fase === 'riposo') R.riposa(s, 'cura');
+    else R.scegliBuff(s, scegli(s.offerta));
+  }
+  return s.fase === 'vittoria';
+}
 function misura({ zona, squadra, giocatore, n }) {
   const { R, p } = del(zona), t = [0, 0];
   for (let i = 0; i < n; i++) {
@@ -35,6 +53,7 @@ function misura({ zona, squadra, giocatore, n }) {
       t[0] += scontro(R, s, giocatore); t[1]++;
       continue;
     }
+    if (zona === 'pozzo') { p.scelte.storia[DATI.regioni.pozzo.posti] = squadra.slice(2); t[0] += pozzo(R, p, giocatore); t[1]++; continue; }
     const s = R.nuovaRun(seme(), p, false, zona, 0, null, squadra);
     for (let passi = 0; passi < 400 && R.inCorso(s); passi++) {
       if (['avanza', 'azione', 'parata'].includes(s.fase)) scontro(R, s, giocatore);
@@ -48,7 +67,7 @@ function misura({ zona, squadra, giocatore, n }) {
 }
 if (!isMainThread) { if (workerData?.mercenari) parentPort.on('message', l => parentPort.postMessage(misura(l))); }
 else {
-  const [n = 300, zone = 'castello,teatro,tribunale,stampede', giocatore = 'attento', soli = Object.keys(CONFRONTI).join()] = process.argv.slice(2), ZONE = zone.split(',');
+  const [n = 300, zone = 'castello,teatro,tribunale,pozzo,stampede', giocatore = 'attento', soli = Object.keys(CONFRONTI).join()] = process.argv.slice(2), ZONE = zone.split(',');
   const righe = soli.split(',').flatMap(ruolo => { const { ci, nuovi, con } = CONFRONTI[ruolo]; return [...ci, ...nuovi].map(chi => ({ ruolo, chi, nuovo: nuovi.includes(chi), casi: ZONE.map(zona => (con.length ? con.map(x => ['lui', 'lei', x, chi]) : [['lui', 'lei', ...chi.split('+')]]).map(squadra => ({ zona, squadra }))) })); });
   const lavori = righe.flatMap(r => r.casi.flat().flatMap(c => { c.t = [0, 0]; return Array.from({ length: Math.ceil(n / 50) }, () => ({ c, zona: c.zona, squadra: c.squadra, giocatore, n: 50 })); }));
   let prossimo = 0;
