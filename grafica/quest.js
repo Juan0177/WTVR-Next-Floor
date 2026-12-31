@@ -6,7 +6,7 @@ Object.assign(Borgo.prototype, {
   // Assunti tutti gli altri, manca solo lui
   daCercare() {
     const { gilda } = this.partita.progressi, { chi } = DATI.gilda.quest;
-    return !!gilda && !R.nellaGilda(this.partita.progressi, chi) && Object.keys(DATI.gilda.personaggi).every(id => id === chi || gilda.includes(id));
+    return !!gilda && !R.nellaGilda(this.partita.progressi, chi) && R.primiGilda.every(id => gilda.includes(id));
   },
   segnaScena(nome) { const { partita: p } = this; if (!p.scene.includes(nome)) { p.scene.push(nome); p.salva(); } },
 
@@ -14,7 +14,7 @@ Object.assign(Borgo.prototype, {
   async annuncioGilda() {
     const voci = ASPETTO.borgo.scene.sede;
     for (let i = 0; i < voci.length; i++) {
-      this.vetrina = i ? Object.keys(DATI.gilda.personaggi) : null;
+      this.vetrina = i ? R.inVetrina(this.partita.progressi) : null;
       await this.dice(this.chiunque(voci[i]), () => this.t(`scene.sede.${i}`));
     }
     this.vetrina = null;

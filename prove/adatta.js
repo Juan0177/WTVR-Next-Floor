@@ -1,6 +1,6 @@
 // Le zone già finite seguono la squadra che entra: node --test prove/adatta.js. Le percentuali si misurano con prove/simula-adatta.js
 const test = require('node:test'), assert = require('node:assert/strict');
-const { DATI, TESTI, creaRegole } = require('./carica')(), R = creaRegole(DATI), ZONE = Object.keys(DATI.regioni), SEI = Object.keys(DATI.gilda.personaggi), copia = x => JSON.parse(JSON.stringify(x));
+const { DATI, TESTI, creaRegole } = require('./carica')(), R = creaRegole(DATI), ZONE = Object.keys(DATI.regioni), SEI = require('./carica').seiGilda(DATI), copia = x => JSON.parse(JSON.stringify(x));
 // Chi ha finito le prime "finite" zone, con tutto il gear normale a "gear" livelli dal massimo
 function progressi(finite, { meno = 0, livello = 1, compagni = ['chierica'] } = {}) {
   const p = R.nuoviProgressi();

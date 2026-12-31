@@ -4,7 +4,7 @@ const { ASPETTO, DATI, TESTI, R, schermata, dentro } = require('./schermata'), D
 // quante: regioni finite; livello(massimo): a che livello è ogni pezzo che si può avere; trovati: se i boss battuti hanno già lasciato i loro
 function progressi(quante, livello, oro, trovati = true) {
   const p = R.nuoviProgressi();
-  p.reclute = TUTTI.filter(id => DATI.personaggi[id]?.arrivo);
+  p.reclute = TUTTI.filter(id => DATI.personaggi[id]?.arrivo || DATI.personaggi[id]?.comprabile);
   REGIONI.slice(0, quante).forEach(r => { p.completate[r] = 1; });
   if (quante === REGIONI.length) { Object.assign(p, { quest: 3, oro: 1e9 }); p.stampede.vinte = 1; R.costruisciGilda(p); for (const id of Object.keys(DATI.gilda.personaggi)) R.arruola(p, id); }
   // Il gear per le ulti in solitaria non si può avere prima che si aprano

@@ -404,14 +404,14 @@ test('Auto, della storia e della gilda, colpisce chi provoca o tutti, anche quan
   }
 });
 test('run intere in ogni zona, anche con la gilda: le intenzioni sono esatte, Auto sceglie sempre un bersaglio valido e ogni stato si rilegge', () => {
-  const visti = {}, stati = {}, obbligati = { storia: 0, gilda: 0 };
+  const visti = {}, stati = {}, obbligati = { storia: 0, gilda: 0 }, tutti = Object.keys(DATI.gilda.personaggi), sei = giro => (giro % 2 ? tutti.slice(-DATI.gilda.massimo) : tutti.slice(0, DATI.gilda.massimo));   // in campo ne vanno sei: una volta i primi, una volta gli ultimi
   for (const regione of Object.keys(DATI.regioni).filter(id => !R.conBravura(id))) for (let seme = 0; seme < 8; seme++) {
     const p = progressi(seme % 3 === 1 ? Object.keys(DATI.nodi) : []), gilda = seme % 4 === 3 && !R.conMete(regione) && !R.soloStoria(regione);
-    if (!gilda) p.completate[regione] = 0;
+    if (!gilda) Object.assign(p, { gilda: p.gilda && p.gilda.filter(id => DATI.gilda.personaggi[id].dopo !== regione) }).completate[regione] = 0;   // chi arriva finita questa regione non c'è ancora
     for (const id of R.squadra(p).slice(2)) R.lasciaRecluta(p, id);
     if (R.conAperture(regione)) assert.ok(R.rapisci(p), regione);   // il Mezzanino si apre per chi manca, che adesso è lì
     for (let i = 0; i < 3; i++) R.scegliRecluta(p, COMPAGNI[(seme * 2 + i * (1 + seme % 2)) % COMPAGNI.length]);
-    const s = gilda ? R.iniziaGilda(p, seme, regione, Object.keys(DATI.gilda.personaggi)) : R.iniziaRun(p, seme, false, regione);
+    const s = gilda ? R.iniziaGilda(p, seme, regione, sei(seme >> 2)) : R.iniziaRun(p, seme, false, regione);
     assert.ok(s, regione);
     gioca(s, {
       nemici: () => {

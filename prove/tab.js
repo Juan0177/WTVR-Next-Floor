@@ -1,7 +1,7 @@
 // Le tab dei personaggi: stanno nel loro spazio con il nome intero e, quante che siano, si raggiungono tutte. E sotto, chi viene nella torre: node --test prove/tab.js
 const test = require('node:test'), assert = require('node:assert/strict'), { ASPETTO, DATI, TESTI, R, schermata, dentro } = require('./schermata');
 const eroi = Object.keys(DATI.personaggi), tutti = [...eroi, 'coppia'], reclute = eroi.filter(id => DATI.personaggi[id].ruolo !== 'protagonista'), lingue = Object.keys(TESTI);
-const larghi = Object.fromEntries(eroi.map((id, i) => [id, '@'.repeat(i) + '%'.repeat(10 - i)]));   // dieci lettere, le più larghe che ci sono sulla tastiera
+const larghi = Object.fromEntries(eroi.map((id, i) => [id, Array.from({ length: 10 }, (_, j) => ((i >> j) & 1 ? '@' : '%')).join('')]));   // dieci lettere, le più larghe che ci sono sulla tastiera
 
 // Tab e frecce di un foglio, tra "da" e "fino" e mai una sull'altra, con dentro nomi interi. Restituisce le frecce
 function controlla(S, c, da, fino, y) {

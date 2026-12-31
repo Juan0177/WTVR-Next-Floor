@@ -1,6 +1,6 @@
 // La pagina prima di ogni piano a due metà: chi c'è in ognuna, con vita e resistenze, e quale squadra ci va. node --test prove/schieramento.js
 const test = require('node:test'), assert = require('node:assert/strict');
-const { ASPETTO, DATI, TESTI, R, schermata, dentro } = require('./schermata'), D = R.dati, SEI = Object.keys(DATI.gilda.personaggi);
+const { ASPETTO, DATI, TESTI, R, schermata, dentro } = require('./schermata'), D = R.dati, SEI = require('./carica').seiGilda(DATI);
 function progressi(p) {
   for (const m of [p.completate, p.vinti]) for (const id in m) m[id] = id === 'giardino' ? 0 : 1;
   p.oro = 1e6; p.quest = 3;

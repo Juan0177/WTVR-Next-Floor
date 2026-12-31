@@ -13,7 +13,7 @@ for (const [id, [vita, attacco]] of Object.entries(JSON.parse(process.env.MOLT |
 if (process.env.TORRE) DATI.regioni.casa.torre = JSON.parse(process.env.TORRE);
 for (const [n, torre] of Object.entries(JSON.parse(process.env.PIANI || '{}'))) DATI.regioni.casa.piani[n - 1].torre = torre;
 const R = creaRegole(DATI), D = R.dati, r = Math.random, scegli = l => l[Math.floor(r() * l.length)], Z = DATI.regioni.casa, somma = (l, f) => l.reduce((t, x) => t + f(x), 0);
-const MIRA = { medio: 196, bravo: 80, ignora: 80, perfetto: 53 }, CHI = { clara: 'chierica', bruno: 'pietra', livia: 'gladiatrice', brando: 'fuochista', elio: 'assassino', fosca: 'prefica' };
+const MIRA = { medio: 196, bravo: 80, ignora: 80, perfetto: 53 }, CHI = { clara: 'chierica', bruno: 'pietra', livia: 'gladiatrice', brando: 'fuochista', elio: 'assassino', fosca: 'prefica', gualtiero: 'carceriere', ettore: 'cerusico', ivo: 'macellaio', zaira: 'cartomante' };
 const TUTTE = Object.keys(CHI).flatMap((a, i, l) => l.slice(i + 1).map(b => [a, b])).filter(l => !(l.includes('clara') && l.includes('fosca'))).map(l => l.join('+'));
 const CASO = { medio: 0.5, bravo: 0.2, ignora: 0.2, perfetto: 0 };   // quante mosse sono a caso
 const COSE = { C: 'compagno', U: 'ulti', B: 'buff', R: 'riposo' };
@@ -21,7 +21,7 @@ const COSE = { C: 'compagno', U: 'ulti', B: 'buff', R: 'riposo' };
 function progressi(caso, squadra) {
   const p = R.nuoviProgressi(), idRegioni = Object.keys(DATI.regioni);
   for (const id of idRegioni.slice(0, idRegioni.indexOf('casa'))) p.completate[id] = 1;
-  p.reclute = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo);
+  p.reclute = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo || R.comprabile(id));
   p.scelte.storia[Z.posti] = squadra.split('+').map(x => CHI[x]);
   if (caso === 'metà') return p;
   const q = R.allaPari(p, 'casa');
@@ -88,7 +88,7 @@ function mossaACaso(s) {
 }
 function lascia(s, scelta, chi) {
   const cose = R.daDimenticare(s), vuole = scelta === 'acaso' ? null : COSE[scelta[s.dimenticati.length]], cosa = cose.includes(vuole) ? vuole : scegli(cose), via = R.vivi(s.eroi).concat(s.eroi.filter(e => e.pv <= 0)).filter(e => D.personaggi[e.id].ruolo !== 'protagonista').map(e => e.id);
-  const utili = ['fuochista', 'assassino', 'gladiatrice', 'chierica', 'pietra'].filter(id => via.includes(id));
+  const utili = ['fuochista', 'assassino', 'macellaio', 'cartomante', 'gladiatrice', 'chierica', 'cerusico', 'pietra', 'carceriere'].filter(id => via.includes(id));
   if (!R.dimentica(s, cosa, chi === 'medio' ? scegli(via) : process.env.VIA || utili[0])) throw new Error('non si dimentica ' + cosa);
 }
 function gioca({ giocatore: chi, caso, scelta, squadra }, t, s = null) {   // s: una partita già cominciata, da cui riprendere

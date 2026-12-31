@@ -12,7 +12,7 @@ function pannello(lingua, aiuto) {
     pezziSegnati: pezzi, fondo: { fillStyle: niente, fillRect: niente }, scheda: niente, icona: niente, barra: niente, ritratto: niente, colore: niente, sfidato: () => false,
     larga: testo => [...testo].reduce((t, l) => t + (avanza.get(l.charCodeAt(0)) || 0), 0),
     testo(x, y, t) { if (t) pezzi.push({ x, y, l: this.larga(t), t }); },
-    partita: { diTurno: null, previsioni: {}, breve: Partita.prototype.breve, cifra: Partita.prototype.cifra, lingua, inPericolo: new Set(), vitaNascosta: () => false, aiuti: () => new Map(aiuto ? [['lui', aiuto]] : []), nome: () => 'Maddalena', t: (k, v) => traduci(lingua, k, v) },
+    partita: { diTurno: null, previsioni: {}, breve: Partita.prototype.breve, cifra: Partita.prototype.cifra, lingua, inPericolo: new Set(), vitaNascosta: () => false, aiuti: () => new Map(aiuto ? [['lui', aiuto]] : []), nome: () => 'Maddalena', nomeBreve: () => 'Maddalena', t: (k, v) => traduci(lingua, k, v) },
   });
 }
 const AIUTI = lingua => [null, { testo: traduci(lingua, 'ui.curaScudo', { cura: 248, scudo: 128 }), breve: '+248 +128' }, { testo: traduci(lingua, 'ui.benedice', { percento: 50 }), breve: '+50%' }];

@@ -5,7 +5,7 @@ const ARMI = Object.keys(D.gear).filter(id => D.gear[id].dopoGilda), TUTTI = Obj
 function finita(gilda = true) {
   const p = R.nuoviProgressi();
   for (const m of [p.completate, p.vinti]) for (const id in m) m[id] = 1;
-  p.reclute = TUTTI.filter(id => DATI.personaggi[id]?.arrivo);
+  p.reclute = TUTTI.filter(id => DATI.personaggi[id]?.arrivo || DATI.personaggi[id]?.comprabile);
   Object.assign(p, { oro: 1e6, quest: 3 });
   for (const id in p.gear) if (D.gear[id].iniziale) p.gear[id] = D.gear[id].livelli.length;
   if (gilda) { R.costruisciGilda(p); for (const id of SEI) assert.ok(R.arruola(p, id)); gildaCresciuta(R, p); }
@@ -56,6 +56,10 @@ test('ognuna è forte in una cosa e debole in un\'altra', () => {
   cresce('tullio', v => v.e.velocita); cala('tullio', v => v.e.pvMax);
   cresce('nerina', v => v.u.danno); cala('nerina', v => v.passiva.danno);
   cresce('juan', v => v.critico.molt); 
+  cresce('cesira', v => v.c.danno); cala('cesira', v => v.passiva.scudo);
+  cresce('linda', v => v.e.velocita); cala('linda', v => v.b.percento);
+  cresce('nilo', v => v.b.corda); cala('nilo', v => v.a.danno);
+  cresce('zeno', v => v.e.velocita); cala('zeno', v => v.a.danno);
   const critico = id => D.gear[id].livelli.at(-1).critico;
   assert.ok(critico('lanciaSpezzata') < critico('giostra'));
 });
@@ -75,7 +79,7 @@ test('Acciarino: le reazioni di Vera fanno più danni, i suoi colpi meno', () =>
   assert.ok(Math.abs(reazioneDopo / reazione - 1.35) < 0.02, `${reazione} -> ${reazioneDopo}`);
 });
 test('le ombre del cimitero non si adeguano ai difetti di queste armi', () => {
-  const misura = id => { const p = finita(), s = q => R.iniziaOmbra(q, 1, 'custode', D.personaggi[id] && SEI.includes(id) ? SEI : undefined).misura; return [s(p), s(conArma(p, id))]; };
+  const misura = id => { const p = finita(), s = q => R.iniziaOmbra(q, 1, 'custode', D.personaggi[id] && SEI.includes(id) ? SEI.slice(0, DATI.gilda.massimo) : undefined).misura; return [s(p), s(conArma(p, id))]; };
   for (const id of ['selva', 'pietra', 'lei']) { const [a, b] = misura(id); assert.ok(b.vita > a.vita * 0.97, `${id}: ${a.vita} -> ${b.vita}`); }
   const [a, b] = misura('tullio');
   assert.ok(Math.abs(b.danno / a.danno - 1) < 0.01, `${a.danno} -> ${b.danno}`);

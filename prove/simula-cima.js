@@ -4,7 +4,7 @@
 //   ignora: sempre il tank, se c'è ed è in piedi, se no chi ha più vita. acaso: uno qualunque. medio: come rispetta, ma metà delle mosse sono a caso.
 // Casi: tutto ha comprato tutto quello che c'è dopo aver finito Casa (livello massimo, gear, forgia, skill tree, tre tratti a testa).
 //   metà ha metà dei nodi piccoli, le armature di prima, due livelli in meno, niente sovratempra e un tratto a testa: come in simula-giardino.js.
-// Squadre: quassù si sale in quattro. Oltre a John e Jane due lettere tra C (Clara), F (Fosca), R (Rocco), L (Livia), B (Brando), E (Elio).
+// Squadre: quassù si sale in quattro. Oltre a John e Jane due lettere tra C (Clara), F (Fosca), R (Rocco), L (Livia), B (Brando), E (Elio), G (Gualtiero), T (Ettore), M (Ivo), Z (Zaira).
 //   CR cure e tank; CE cure e chi para; CL cure e spalla; RB tank e danni nel tempo, niente cure; EB chi para e danni nel tempo, niente cure; FR Fosca e tank.
 // Un piano perso si rigioca da capo com'era quando ci si è entrati, fino a cinque volte, e poi si passa lo stesso, con i nemici quasi senza vita e la squadra almeno a metà della sua: così alla Torre arrivano tutte le run, e una squadra debole pesa quanto le altre. Nelle percentuali conta solo la prima prova di ogni piano.
 // Per ogni riga: prove vinte ai piani 1, 2, dal Portinaio e dalla Torre; run finite senza perdere mai; dove si cade alla prima prova (piano, o piano/barra contro i capi); round; errori, cioè round pagati da chi non doveva; premi.
@@ -15,7 +15,7 @@ for (const [id, [vita, attacco, velocita = 1]] of Object.entries(JSON.parse(proc
 for (const [id, regola] of Object.entries(JSON.parse(process.env.REGOLA || '{}'))) Object.assign(DATI.nemici[id].regola, regola);
 Object.assign(DATI.generali.quote, JSON.parse(process.env.GENERALI || '{}'));
 const R = creaRegole(DATI), D = R.dati, r = Math.random, scegli = l => l[Math.floor(r() * l.length)], idRegioni = Object.keys(DATI.regioni), REGIONE = 'cima', piani = DATI.regioni[REGIONE].piani;
-const LETTERE = { C: 'chierica', F: 'prefica', R: 'pietra', L: 'gladiatrice', B: 'fuochista', E: 'assassino' }, LOTTA = ['avanza', 'azione', 'parata', 'paga'], TENTATIVI = 5;
+const LETTERE = { C: 'chierica', F: 'prefica', R: 'pietra', L: 'gladiatrice', B: 'fuochista', E: 'assassino', G: 'carceriere', T: 'cerusico', M: 'macellaio', Z: 'cartomante' }, LOTTA = ['avanza', 'azione', 'parata', 'paga'], TENTATIVI = 5;
 
 // SUBSTAT=alte: tutte le substat al grado più alto, quelle che servono al ruolo. Senza, quelle che ogni pezzo ha da subito
 const SUBSTAT = { healer: ['ricarica', 'cure', 'vita'], tank: ['vita', 'ricarica', 'velocita'], altri: ['critico', 'critDanno', 'attacco'] };
@@ -27,7 +27,7 @@ function progressi(caso, squadra) {
   p.sovratempra = metà ? [] : Object.keys(DATI.personaggi);
   p.nodi = Object.keys(DATI.nodi).filter(id => aperto(D.nodi[id].regione) && (!metà || !D.nodi[id].piccolo || D.nodi[id].posto[1] % 2 === 0));
   p.tratti = Object.keys(DATI.personaggi).flatMap(id => R.trattiDi(id).slice(0, metà ? 1 : 3));
-  p.reclute = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo);
+  p.reclute = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo || R.comprabile(id));
   for (const x of squadra) R.scegliRecluta(p, LETTERE[x]);
   if (process.env.SUBSTAT === 'alte') for (const id in p.equip) for (const g of Object.values(p.equip[id]).filter(g => p.gear[g] > 0)) p.substat[g] = { righe: (SUBSTAT[D.personaggi[id].ruolo] || SUBSTAT.altri).map(k => [k, D.substat.gradi.length - 1]), mancati: 0 };
   return p;

@@ -3,7 +3,7 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const { gildaCresciuta } = require('./carica'), { DATI: VERI, TESTI, traduci, creaRegole } = require('./carica')();
 // Qui si apre finito il Teatro, qualunque sia la zona che la apre nel gioco
 const DATI = { ...VERI, generali: { ...VERI.generali, squadraPiena: { ...VERI.generali.squadraPiena, dopo: 'teatro' } }, gilda: { ...VERI.gilda, dopo: 'teatro' } };
-const R = creaRegole(DATI), G = DATI.gilda, SEI = Object.keys(G.personaggi);
+const R = creaRegole(DATI), G = DATI.gilda, SEI = require('./carica').seiGilda(DATI);
 function progressi({ finita = true, costruita = true, comprati = [], oro = 0 } = {}) {
   const p = R.nuoviProgressi();
   for (const id of Object.keys(DATI.regioni)) p.completate[id] = id === 'teatro' && !finita ? 0 : 1;

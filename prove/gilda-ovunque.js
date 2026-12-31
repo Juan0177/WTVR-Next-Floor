@@ -1,7 +1,7 @@
 // La squadra della gilda nei Sotterranei e nel cimitero, la scelta di chi viene, e la zona in lavorazione. node --test prove/gilda-ovunque.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { ASPETTO, DATI, TESTI, R, schermata } = require('./schermata');
-const SEI = Object.keys(DATI.gilda.personaggi), REGIONI = Object.keys(DATI.regioni), PROSSIMA = 'prova', dopo = REGIONI.at(-1);
+const SEI = require('./carica').seiGilda(DATI), REGIONI = Object.keys(DATI.regioni), PROSSIMA = 'prova', dopo = REGIONI.at(-1);
 // Adesso non c'è nessuna zona in lavorazione: per provarla se ne aggiunge una finta
 DATI.prossime[PROSSIMA] = { dopo };
 for (const T of Object.values(TESTI)) T.prossime[PROSSIMA] = { nome: 'Zona di prova', breve: 'Prova' };

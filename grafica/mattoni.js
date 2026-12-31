@@ -8,7 +8,7 @@ const schermoIntero = () => !Controller.negato() && (document.fullscreenElement 
 // L'icona di una skill dice che cosa fa: colpisce come colpisce chi la usa, cura, protegge...
 const iconaSkill = (eroe, id) => {
   const k = D.skill[id], a = aspettoDi(eroe);
-  return D.personaggi[eroe]?.elemento ? ASPETTO.mosse[id].icona : k.benedice ? 'benedizione' : k.molt ? a.icona || a.modo : k.para ? 'granito' : k.apposta ? 'agguato' : k.provoca ? 'provoca' : k.copre ? 'parata' : k.raduna ? ASPETTO.mosse[id].icona : k.braci ? 'braci' : 'cura';
+  return D.personaggi[eroe]?.elemento || D.personaggi[eroe]?.dopo ? ASPETTO.mosse[id].icona : k.benedice ? 'benedizione' : k.molt ? a.icona || a.modo : k.para ? 'granito' : k.apposta ? 'agguato' : k.provoca ? 'provoca' : k.copre ? 'parata' : k.raduna ? ASPETTO.mosse[id].icona : k.braci ? 'braci' : 'cura';
 };
 
 class Mattoni {

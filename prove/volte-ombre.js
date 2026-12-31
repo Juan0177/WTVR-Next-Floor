@@ -1,7 +1,7 @@
 // Un'ombra affrontata più volte insieme, nelle pagine e nello scontro: quante volte si sceglie, che cosa si legge, e la vita sulla barra. node --test prove/volte-ombre.js
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const { ASPETTO, DATI, TESTI, R, schermata, dentro } = require('./schermata'), leggi = f => fs.readFileSync(path.join(__dirname, '../grafica', f), 'utf8');
-const LINGUE = Object.keys(TESTI), FORMATI = [[640, 360], [851, 424], [1440, 760], [360, 640], [360, 740], [412, 915]], SEI = Object.keys(DATI.gilda.personaggi), RINASCE = R.tombe.find(id => DATI.nemici[id].rinasce);
+const LINGUE = Object.keys(TESTI), FORMATI = [[640, 360], [851, 424], [1440, 760], [360, 640], [360, 740], [412, 915]], SEI = require('./carica').seiGilda(DATI), RINASCE = R.tombe.find(id => DATI.nemici[id].rinasce);
 global.document = { fullscreenEnabled: true };
 const { Pannello, ALTO_TURNO, Stati, TASTI_SCONTRO } = new Function('ASPETTO', 'DATI', 'D', 'R', 'TESTI', 'aspettoDi', 'Effetti', ['mattoni.js', 'stati.js'].map(leggi).join('\n') + require('./pannello') + '; return { Pannello, ALTO_TURNO, Stati, TASTI_SCONTRO };')(ASPETTO, DATI, DATI, R, TESTI, id => ASPETTO.unita[id], { tocco: f => f() });
 

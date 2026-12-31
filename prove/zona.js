@@ -1,7 +1,7 @@
 // La pagina con cui si sceglie la zona: drop già trovati, regole a richiesta, squadra a parte: node --test prove/zona.js
 const test = require('node:test'), assert = require('node:assert/strict'), { ASPETTO, DATI, TESTI, R, schermata } = require('./schermata');
 const regioni = Object.keys(DATI.regioni), lingue = Object.keys(TESTI), scritto = f => f.scritte.map(q => q.t).join(' ');
-const larghi = Object.fromEntries(Object.keys(DATI.personaggi).map((id, i) => [id, '@'.repeat(i) + '%'.repeat(10 - i)]));
+const larghi = Object.fromEntries(Object.keys(DATI.personaggi).map((id, i) => [id, Array.from({ length: 10 }, (_, j) => ((i >> j) & 1 ? '@' : '%')).join('')]));
 
 // La pagina con le prime "finite" regioni superate. quanti(n): quanti drop si hanno su n. salvata: la zona in cui si riparte dal guardiano
 function pagina(lingua, largo, alto, { finite = regioni.length, quanti = n => n, salvata, nomi = larghi } = {}) {

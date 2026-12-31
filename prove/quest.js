@@ -3,7 +3,7 @@ const test = require('node:test'), assert = require('node:assert/strict'), fs = 
 const { ASPETTO, DATI, TESTI, R, Partita, schermata, dentro } = require('./schermata');
 const { MAPPE, mappaDi, caselleChiuse, CASELLA, TOMBE } = require('../grafica/mappe.js'), leggi = f => fs.readFileSync(path.join(__dirname, '../grafica', f), 'utf8');
 const Borgo = new Function('ASPETTO', 'DATI', 'D', 'R', 'TESTI', 'MAPPE', 'mappaDi', 'CASELLA', 'TOMBE', 'Phaser', 'Effetti', leggi('borgo.js') + leggi('quest.js') + '; return Borgo;')(ASPETTO, DATI, R.dati, R, TESTI, MAPPE, mappaDi, CASELLA, TOMBE, { Scene: class {} }, { fai() {} });
-const { traduci } = require('./carica')(), LINGUE = Object.keys(TESTI), ALTRI = Object.keys(DATI.gilda.personaggi).filter(id => id !== 'juan'), Q = DATI.gilda.quest;
+const { traduci } = require('./carica')(), LINGUE = Object.keys(TESTI), ALTRI = require('./carica').seiGilda(DATI).filter(id => id !== 'juan'), Q = DATI.gilda.quest;
 function progressi({ quest = 0, assunti = [], costruita = true } = {}) {
   const p = R.nuoviProgressi();
   for (const m of [p.completate, p.vinti]) for (const id in m) m[id] = 1;
@@ -34,7 +34,8 @@ test('i testi della quest ci sono in tutte le lingue, una frase per ogni voce', 
 });
 test('l\'annuncio mostra tutti e sei, con Juan solo come sagoma, e John e Jane chiedono chi manca', async () => {
   for (const lingua of LINGUE) {
-    const b = borgo(progressi(), { lingua });
+    const p = progressi(); p.completate.giardino = 0;   // la sede apre prima: gli ultimi quattro non si fanno ancora vedere
+    const b = borgo(p, { lingua });
     await b.annuncioGilda();
     assert.ok(b.detto.some(d => d.vetrina?.length === 6));
     assert.ok(!b.vetrina, 'alla fine si chiude');

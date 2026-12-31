@@ -22,7 +22,7 @@ function browser(dentro = {}, { file = null, drive = true } = {}) {
   return { apri, memoria, google };
 }
 const testo = () => R.scriviSalvataggio(R.nuoviProgressi());
-const conFinite = (...finite) => { const p = R.nuoviProgressi(); for (const id of finite) p.completate[id] = 1; p.gilda = Object.keys(DATI.gilda.personaggi); return p; };   // le zone in due metà vogliono la gilda
+const conFinite = (...finite) => { const p = R.nuoviProgressi(); for (const id of finite) p.completate[id] = 1; p.gilda = require('./carica').seiGilda(DATI); return p; };   // le zone in due metà vogliono la gilda
 const torre = (p, zona = 'cripta') => Object.assign(p, { stato: R.nuovaRun(7, p.progressi, false, zona) });
 
 test('primoGiro: solo nella torre, e solo dove il boss non è mai caduto', () => {
