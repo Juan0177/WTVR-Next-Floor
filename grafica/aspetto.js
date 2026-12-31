@@ -325,6 +325,7 @@ const ASPETTO = {
     lampioneAcceso: { modo: 'vampata', luce: 'calda' },
     spegneLuce:    { modo: 'boato', luce: 'fredda' },
     paneFresco:    { modo: 'aiuto', luce: 'calda' },
+    rammenda:      { modo: 'aiuto', luce: 'calda' },
     palaForno:     { luce: 'rossa', forte: true, scossa: 6 },
     offreLui:      { luce: 'calda' },
     contoSalato:   { luce: 'rossa', forte: true, scossa: 7 },
