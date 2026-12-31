@@ -89,7 +89,7 @@ test('un pezzo le ha appena lo si compra o lo si trova, e potenziandolo tiene qu
 
 // --- I tiri ---
 test('si tira solo finita la zona giusta, su un pezzo proprio, con una runa e su una stat che ci può stare', () => {
-  const prima = progressi(ZONE[ZONE.indexOf(SB.dopo) - 1]), p = progressi(SB.dopo), id = 'spada', [nuova] = libere(p, id), no = (p, atteso, ...altro) => {
+  const prima = progressi(ZONE[ZONE.indexOf(DATI.bottega.sezioni.substat) - 1]), p = progressi(DATI.bottega.sezioni.substat), id = 'spada', [nuova] = libere(p, id), no = (p, atteso, ...altro) => {
     const com = copia(p);
     assert.equal(R.bloccoTiro(p, id, ...altro), atteso); assert.equal(R.tiraSubstat(p, id, ...altro, 1), null); assert.deepEqual(copia(p), com, 'non costa niente');
   };
@@ -271,14 +271,14 @@ const RESTA = ['oro', 'essenza', 'materiali', 'lacrime', 'livelli', 'esperienza'
 const fermo = p => copia(Object.fromEntries(RESTA.map(k => [k, p[k]])));
 
 test('i nemici vengono dalle ultime zone finite, mai da quelle a due squadre né da Casa', () => {
-  for (const fino of ZONE.slice(ZONE.indexOf(SB.dopo))) {
+  for (const fino of ZONE.slice(ZONE.indexOf(DATI.bottega.sezioni.substat))) {
     const p = progressi(fino), zone = R.zoneVena(p), uscite = new Set(Array.from({ length: 80 }, (_, x) => R.iniziaVena(p, x).regione));
     assert.deepEqual(zone, daVena(p).slice(-V.zone), fino); assert.deepEqual([...uscite].sort(), [...zone].sort(), fino);
   }
 });
 test('si gioca dall\'inizio alla fine in ogni zona con l\'Auto: chi la vince ha le rune, chi la perde niente, e il resto non si muove', () => {
   for (const regione of daVena(progressi('tribunale')).filter(id => ZONE.indexOf(id) <= ZONE.indexOf('tribunale'))) {
-    const p = progressi(ZONE.indexOf(regione) < ZONE.indexOf(SB.dopo) ? SB.dopo : regione); let vinte = 0;
+    const p = progressi(ZONE.indexOf(regione) < ZONE.indexOf(DATI.bottega.sezioni.substat) ? DATI.bottega.sezioni.substat : regione); let vinte = 0;
     for (let x = 0, da = 0; x < 6; x++, da++) {
       da = seme(p, regione, da);
       const s = R.iniziaVena(p, da), prima = fermo(p), rune = p.rune, piani = [];
@@ -333,7 +333,7 @@ test('si incontra solo chi c\'è davvero', () => {
 });
 test('una Vena a metà si salva e si riprende uguale, in ogni zona e a ogni scontro; rovinata non si riprende', () => {
   for (const regione of daVena(progressi('tribunale'))) {
-    const p = progressi(ZONE.indexOf(regione) < ZONE.indexOf(SB.dopo) ? SB.dopo : regione), s = R.iniziaVena(p, seme(p, regione)), visti = new Set(); let i = 0;
+    const p = progressi(ZONE.indexOf(regione) < ZONE.indexOf(DATI.bottega.sezioni.substat) ? DATI.bottega.sezioni.substat : regione), s = R.iniziaVena(p, seme(p, regione)), visti = new Set(); let i = 0;
     gioca(s, x => {
       if (visti.has(x.piano) && i++ % 4) return;
       visti.add(x.piano);
@@ -374,7 +374,7 @@ test('un salvataggio rovinato nelle substat le perde, ma il resto no', () => {
   for (const cambia of [{ id: 'arco' }, { id: 'boh' }, { id: 'constructor' }, { id: null }, { posto: 3 }, { posto: 'length' }, { posto: -1 }, { stat: 'cure' }, { stat: 'vita' }, { stat: 'boh' }, { grado: ALTO + 1 }, { grado: null }]) assert.equal(letto({ [id]: buone }, { ...tiro, ...cambia }).tiro, null, JSON.stringify(cambia));
   for (const rune of [-1, 1.5, 'x', null]) { const x = JSON.parse(R.scriviSalvataggio(p)); x.progressi.rune = rune; assert.equal(R.leggiSalvataggio(JSON.stringify(x)), null); }
 });
-// Com'era scritta la 52: senza niente di quello che la 53 aggiunge
+// Com'era scritta la 53: senza niente di quello che la 54 aggiunge
 const della52 = (p, s = null) => JSON.stringify({ ...JSON.parse(R.scriviSalvataggio(p, {}, s), (k, v) => (['ricarica', 'avanzo', 'vena', 'rune', 'substat', 'tiro'].includes(k) ? undefined : v)), versione: 52 });
 test('versione 52: i progressi si leggono, senza rune e con le substat di partenza', () => {
   for (const fino of ZONE) {

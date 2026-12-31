@@ -7,8 +7,9 @@ function tutto(p) {                           // ogni pezzo, nodo e tratto che c
   for (const id of Object.keys(p.vinti)) p.vinti[id] = 1;
   for (const id of Object.keys(R.dati.gear)) if (id in p.gear) p.gear[id] = R.dati.gear[id].livelli.length;
   for (const id of Object.keys(p.tempra)) p.tempra[id] = DATI.forgia.livelli.length;
-  Object.assign(p, { nodi: Object.keys(DATI.nodi), tratti: Object.keys(DATI.tratti), materiali: { medaglie: 9999, pergamene: 9999 }, reclute: eroi.filter(id => DATI.personaggi[id].ruolo !== 'protagonista') });
+  Object.assign(p, { nodi: Object.keys(DATI.nodi), ultiComprate: [...R.ultiInVendita], tratti: Object.keys(DATI.tratti), materiali: { medaglie: 9999, pergamene: 9999 }, reclute: eroi.filter(id => DATI.personaggi[id].ruolo !== 'protagonista') });
   for (const id of eroi) p.livelli[id] = 10;
+  p.stampede.vinte = 1;                       // anche le ulti di John e Jane da soli
 }
 function assumi(p) { Object.assign(p, { oro: 1e6, quest: 3 }); R.costruisciGilda(p); for (const id of Object.keys(DATI.gilda.personaggi)) assert.ok(R.arruola(p, id)); for (const g of Object.keys(DATI.gilda.gear)) p.gear[g] = DATI.gilda.gear[g].livelli.length; }
 function scheda(lingua, largo, alto, { pieno = true, scelta = true, nomi } = {}) {
@@ -45,7 +46,7 @@ function ognuna(S, caso, nomiSuoi = true) {
     const qui = `${caso} ${u}`, testo = inOrdine(S, qui), nome = S.partita.nomeMossa(u);
     if (nomiSuoi) assert.ok(S.corpo.scritte.some(q => q.t === nome), `${qui}: il nome è tagliato`);
     assert.ok(S.cornice.scritte.some(q => q.t === nome), qui);
-    const pulsante = S.cornice.pulsanti.find(q => [S.s('scegliQuesta'), S.s('alNodo')].includes(q.t));
+    const pulsante = S.cornice.pulsanti.find(q => [S.s('scegliQuesta'), S.sa('alla')].includes(q.t));
     if (pulsante) for (const q of S.cornice.scritte) if (q.t !== pulsante.t && q.x + q.l > pulsante.x && q.x < pulsante.x + pulsante.l) assert.ok(q.y + 13 <= pulsante.y - 7 || q.y > pulsante.y, `${qui}: "${q.t}" finisce sotto al tasto`);
     assert.equal(!!pulsante, !!S.prendiUlti);
     assert.ok(testo.length);
@@ -125,7 +126,7 @@ test('ulti: guardarla non la cambia, il pulsante sì, e i tasti fanno lo stesso'
   const t = f.tocchi.find(t => t.primo);
   assert.ok(t.y >= S.scorre && t.y + t.a <= S.scorre + S.taglio.height, 'l\'elenco la segue');
   S.prendiUlti();
-  assert.equal(pr.ulti, S.elencoUlti.at(-1));
+  assert.deepEqual([R.solaDi(pr, 'lui'), pr.ulti], [S.elencoUlti.at(-1), 'tempesta'], 'l\'ultima è di quando è solo, e quella insieme resta');
   Object.assign(S, { ramo: 'pietra', ultiVista: 'scossa' }); S.rifai();
   tocca(c, 'Scegli questa');
   assert.equal(R.propriaDi(pr, 'pietra'), 'scossa');
@@ -133,30 +134,36 @@ test('ulti: guardarla non la cambia, il pulsante sì, e i tasti fanno lo stesso'
   assert.equal(S.prendiUlti, null, 'quelle in coppia non si scelgono');
 });
 
-test('John e Jane: anche le ulti bloccate si vedono, e dicono dove si aprono', () => {
+test('John e Jane: anche le ulti che non si hanno si vedono, e dicono dove si comprano, a quanto e che cosa manca', () => {
   for (const lingua of lingue) {
-    const S = scheda(lingua, 640, 360, { pieno: false }), { cornice: c, partita: p } = S, pr = p.progressi, T = TESTI[lingua].grafica.scheda, nodi = Object.keys(DATI.nodi).filter(n => DATI.nodi[n].ulti);
-    const detto = () => scritto(c).replace(/\s+/g, ' '), guarda = n => { S.ultiVista = DATI.nodi[n].ulti; S.rifai(); return detto(); };
+    const S = scheda(lingua, 640, 360, { pieno: false }), { cornice: c, partita: p } = S, pr = p.progressi, T = TESTI[lingua].grafica, vendita = R.ultiInVendita.filter(u => !R.dati.ulti[u].con), t = (k, v) => p.t('grafica.sala.' + k, v);
+    const detto = () => scritto(c).replace(/\s+/g, ' '), guarda = u => { S.ultiVista = u; S.rifai(); return detto(); }, prezzo = u => t('siCompra', { prezzo: R.prezzoUlti(u) });
     S.apriParte(2);
-    assert.deepEqual([...S.elencoUlti].sort(), [pr.ulti, ...nodi.map(n => DATI.nodi[n].ulti)].sort());
-    for (const n of nodi) {
-      const testo = guarda(n), { costo, regione } = DATI.nodi[n];
-      for (const frase of [p.t('grafica.scheda.nelNodo', { tab: p.t('rami.coppia'), costo }), p.t('grafica.scheda.primaZona', { regione: p.nomeRegione(regione) })]) assert.ok(testo.includes(frase), `${n}: "${frase}" in "${testo}"`);
+    assert.deepEqual([...S.elencoUlti].sort(), [pr.ulti, ...vendita].sort());
+    for (const u of vendita) {
+      const testo = guarda(u);
+      for (const frase of [prezzo(u), t('finisci', { regione: p.nomeRegione(DATI.bottega.sezioni.ulti) })]) assert.ok(testo.includes(frase), `${u}: "${frase}" in "${testo}"`);
+      assert.ok(!testo.includes(T.sala.alla), 'finché la sala è chiusa non ci si va');
+      assert.ok(S.corpo.scritte.some(q => q.t === p.breve(R.prezzoUlti(u))), 'il prezzo è già nella casella');
     }
-    assert.ok(guarda('apreTempesta').includes(T.alNodo) && !guarda('aprePromessa').includes(T.alNodo), 'il pulsante solo se nello skill tree il nodo si vede');
-    pr.completate.cripta = 1; pr.essenza = 1e4;
-    for (let prima = R.nodoPrecedente('apreTempesta'); prima; prima = R.nodoPrecedente(prima)) pr.nodi.push(prima);
-    assert.ok(guarda('apreTempesta').includes(T.nodoPronto));
-    const vai = []; S.vai = l => vai.push(l);
-    tocca(c, T.alNodo);
-    assert.deepEqual([vai, S.ramo, S.nodo], [['albero'], 'coppia', 'apreTempesta']);
-    assert.ok(R.sblocca(pr, 'apreTempesta'));
-    S.ramo = 'lei';
-    assert.ok(guarda('apreTempesta').includes(T.scegliQuesta), 'aperta, si sceglie');
+    pr.completate[DATI.bottega.sezioni.ulti] = 1; pr.oro = 0;
+    const u = R.listinoUlti(pr).find(v => v.blocco === 'oro').id, lontana = vendita.find(x => !R.listinoUlti(pr).some(v => v.id === x));
+    assert.ok(guarda(u).includes(t('haiOro', { oro: 0 })));
+    assert.ok(guarda(lontana).includes(t('finisci', { regione: p.nomeRegione(R.dati.ulti[lontana].dopo) })) && !detto().includes(T.sala.alla));
+    pr.oro = 1e4;
+    assert.ok(guarda(u).includes(t('puoi')) && detto().includes(T.sala.alla));
+    p.squadra.scelta = false; assert.ok(!guarda(u).includes(T.sala.alla)); p.squadra.scelta = true;
+    p.stato = {}; const { inCorso } = R; R.inCorso = () => true; S.rifai(); assert.ok(!detto().includes(T.sala.alla), 'durante una run non si va via'); R.inCorso = inCorso; S.rifai();
+    const vai = [], { vai: vera } = S; S.vai = l => vai.push(l); S.seguiScelta = () => {};
+    tocca(c, T.sala.alla);
+    assert.deepEqual([vai, S.parte, S.ultiVista], [['bottega'], 'ulti', u]);
+    delete S.seguiScelta; S.vai = vera;
+    assert.ok(R.compraUlti(pr, u));
+    assert.ok(guarda(u).includes(T.scheda.scegliQuesta), 'comprata, si sceglie');
   }
 });
 
-test('le ulti insieme: si vedono con chi si conosce già, e quelle chiuse dicono quale zona manca', () => {
+test('le ulti insieme: si vedono con chi si conosce già, e quelle da comprare dicono a quanto e quale zona manca', () => {
   for (const lingua of lingue) {
     const S = scheda(lingua, 640, 360), { corpo: f, cornice: c, partita: p } = S, T = TESTI[lingua].grafica.scheda;
     S.apriParte(2);
@@ -174,9 +181,11 @@ test('le ulti insieme: si vedono con chi si conosce già, e quelle chiuse dicono
       assert.ok(scritto(c).replace(/\s+/g, ' ').includes(p.t('grafica.scheda.inDueServe', { ...v, uno: p.nomeEroe(di), due: p.nomeEroe(con) })), `${lingua} ${u}: ${scritto(c)}`);
     }
     S.ramo = 'chierica'; S.ultiVista = 'santuario';
+    p.progressi.ultiComprate = p.progressi.ultiComprate.filter(u => u !== 'santuario');
+    const detto = () => { S.rifai(); return scritto(c).replace(/\s+/g, ' '); }, prezzo = p.t('grafica.sala.siCompra', { prezzo: R.prezzoUlti('santuario') });
+    p.progressi.oro = 1e4; assert.ok(detto().includes(prezzo) && detto().includes(TESTI[lingua].grafica.sala.alla));
     p.progressi.completate.arena = 0;
-    S.rifai();
-    assert.ok(scritto(c).replace(/\s+/g, ' ').includes(p.t('grafica.scheda.inDueChiusa', { ulti: p.nomeMossa('santuario'), chi: p.nomeEroe('pietra'), regione: p.nomeRegione('arena') })));
+    assert.ok(detto().includes(prezzo) && detto().includes(p.t('grafica.sala.finisci', { regione: p.nomeRegione('arena') })));
     p.progressi.reclute = ['chierica'];
     S.rifai();
     assert.ok(!scritto(f).includes(T.inDueSezione), 'da soli non si vede');
@@ -290,11 +299,11 @@ const inRiga = f => scritto(f).replace(/\s+/g, ' ');
 for (const [largo, alto] of [[640, 360], [1276, 636], [360, 640], [541, 981]]) for (const lingua of lingue) for (const nomi of [undefined, larghi]) test(`gear per le ulti ${largo}x${alto} ${lingua}${nomi ? ', nomi larghi' : ''}: con ogni coppia addosso e ogni ulti scelta sta tutto al suo posto`, () => {
   const S = scheda(lingua, largo, alto, { nomi }), { partita: p, corpo: f, cornice: c } = S, pr = p.progressi;
   assumi(pr);
-  for (const id of S.presenti()) for (const i of [0, 1]) {
-    const [arma, armatura] = ['arma', 'armatura'].map(slot => di(id, slot)[i]);
+  for (const id of S.presenti()) for (const i of Array(Math.max(di(id, 'arma').length, di(id, 'armatura').length)).keys()) {
+    const [arma, armatura] = ['arma', 'armatura'].map(slot => di(id, slot)[i % di(id, slot).length]);
     metti(S, arma); metti(S, armatura);
-    const { aperte, scegli } = S.ultiAScelta(id, pr);
-    for (const u of aperte) {
+    const { aperte, sole, scegli } = S.ultiAScelta(id, pr);
+    for (const u of [...aperte, ...sole]) {
       scegli(u);
       const caso = `${id} ${arma} ${armatura} ${u}`;
       for (const slotAperto of ['arma', 'armatura']) {
@@ -302,7 +311,7 @@ for (const [largo, alto] of [[640, 360], [1276, 636], [360, 640], [541, 981]]) f
         inOrdine(S, caso);
         const testo = inRiga(f);
         for (const g of [arma, armatura]) {
-          if (!R.serveAdesso(pr, g)) { assert.ok(testo.includes(S.ultiNonPortata(g)), `${caso}: non dice che ${g} non serve`); assert.ok(S.ultiNonPortata(g).includes(p.nomeMossa(u))); }
+          if (!R.serveAdesso(pr, g)) { assert.ok(testo.includes(S.ultiNonPortata(g)), `${caso}: non dice che ${g} non serve`); const sua = R.dati.ulti[R.dati.gear[g].ulti].sola ? R.solaDi(pr, id) : R.dati.ulti[u].sola ? pr.ulti : u; assert.ok(sua === R.dati.gear[g].ulti || S.ultiNonPortata(g).includes(p.nomeMossa(sua)), `${caso}: ${g}`); }
           else assert.equal(S.ultiNonPortata(g), '');
         }
       }

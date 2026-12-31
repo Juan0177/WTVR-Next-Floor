@@ -201,6 +201,10 @@ test('skill tree: ordine nel ramo e rimborso completo', () => {
   for (const id of Object.keys(DATI.nodi)) if (DATI.nodi[id].regione) assert.equal(R.sblocca(p, id), false, 'i nodi di una regione si aprono finendola');
   for (const r of Object.keys(p.completate)) p.completate[r] = 1;
   for (const r of R.rami(p)) for (const id of R.ramo(r)) sale(p, id);
+  const conUlti = Object.keys(DATI.nodi).filter(id => DATI.nodi[id].su);
+  assert.ok(conUlti.length && conUlti.every(id => !R.sblocca(p, id)), 'quelli di una ulti condivisa si aprono comprandola');
+  require('./carica').tutteLeUlti(R, p);
+  for (const r of R.ramiUlti(p)) for (const id of R.ramo(r)) sale(p, id);
   assert.equal(p.nodi.length, Object.keys(DATI.nodi).length);
   assert.equal(R.sblocca(p, 'affondoLetale'), false);
   R.rimborsa(p);

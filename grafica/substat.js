@@ -23,7 +23,7 @@ Object.assign(Schermate.prototype, {
   // Tutto lo spazio da "cima" in giù. Restituisce dove scorre l'elenco dei pezzi
   substat(f, p, cima) {
     const pr = p.progressi, C = ASPETTO.colori, F = p.stanza.formato, c = this.cornice, M = ASPETTO.substat, verticale = F.alto > F.largo, eroi = this.presenti();
-    if (!R.substatAperte(pr)) { Object.assign(f, { y: 12 }); f.paragrafo(this.su('chiusa', { regione: p.nomeRegione(D.substat.dopo) }), C.testo); return { x: 0, y: cima, l: F.largo, a: F.alto - cima }; }
+    if (!R.substatAperte(pr)) { Object.assign(f, { y: 12 }); f.paragrafo(this.su('chiusa', { regione: p.nomeRegione(D.bottega.sezioni.substat) }), C.testo); return { x: 0, y: cima, l: F.largo, a: F.alto - cima }; }
     // Appena si apre, un tiro in sospeso viene prima di tutto
     if (this.daDecidere !== false && pr.tiro) this.alSospeso();
     this.daDecidere = false;
@@ -251,29 +251,8 @@ Object.assign(Schermate.prototype, {
   },
   entraVena() { if (R.inCorso(this.partita.stato)) return Effetti.fai('no'); this.partita.entraVena(this.seconda('vena')); },
 
-  // --- PROVVISORIO: finché non c'è la sala d'armi ("bottega") ---------------------------
-  // Quando arriva: apriSubstat deve aprire la bottega sulla sezione delle substat; paginaSubstat, portaSubstat (chiamata dal fabbro in schermate.js) e questo tabBottega si tolgono,
-  // con le voci "paginaSubstat" di valute.js (la bottega qui deve mostrare le rune) e di brani.js
-  apriSubstat() { this.vai('paginaSubstat'); },
-  paginaSubstat(f, p) {
-    const area = {}, C = ASPETTO.colori, c = this.cornice, { stacco, alta } = ASPETTO.scheda.parti, nome = this.su('nome'), l = c.larga(nome) + 32;
-    this.pagina(this.v('fabbro'), () => {
-      const y = 37 + stacco;                  // la fila delle sezioni, con questa sola
-      c.fondo.fillStyle(C.bordo); c.fondo.fillRect(8, y + alta - 1, p.stanza.formato.largo - 16, 1);
-      c.fondo.fillStyle(C.scelta); c.fondo.fillRect(8, y, l, alta - 1);
-      c.fondo.fillStyle(C.bordoVivo); c.fondo.fillRect(8, y + alta - 3, l, 3);
-      c.testo(24, y + Math.floor((alta - 11) / 2) - 1, nome, C.oro);
-      Object.assign(area, this.substat(f, p, y + alta));
-    }, 'fabbro', area);
-  },
-  portaSubstat(f, p) {
-    if (!R.substatAperte(p.progressi)) return;
-    f.carta({ titolo: this.su('nome'), icona: ASPETTO.valute.rune.icona, conto: this.su('rune', { numero: p.breve(p.progressi.rune) }), righe: [{ testo: p.progressi.tiro ? this.su('sospeso') : this.su('porta'), piana: true, colore: p.progressi.tiro ? ASPETTO.colori.oro : undefined }], azione: () => this.apriSubstat() });
-  },
+  // --- Nella sala d'armi (bottega.js) ------------------------------------------------
+  apriSubstat() { this.vai('bottega'); this.parte = 'substat'; this.rifai(); },
+  // Il quadretto: c'è una runa da usare, o un tiro da decidere
+  substatPronta(pr) { return (pr.rune > 0 || !!pr.tiro) && ASPETTO.valute.rune.colore; },
 });
-// Se quella vera è già arrivata non la si tocca
-Schermate.prototype.tabBottega ??= function (eroi, opzioni, cima) {
-  const alto = this.altoTab();
-  this.disegnaTab(eroi, alto, { ...opzioni, f: Object.assign(this.cornice, { x: 4, y: cima + 4, largo: this.partita.stanza.formato.largo - 8 }) });
-  return cima + 4 + alto + 4;
-};

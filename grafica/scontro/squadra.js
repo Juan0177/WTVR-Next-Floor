@@ -1,5 +1,5 @@
 /* SQUADRA: una scheda per personaggio, con tutto ciò che lo riguarda: volto, vita, quanto sta per perdere, scudo, nome e in fondo la sua ulti.
-   Quella di John e Jane è in comune, e la sua striscia passa sotto a tutte e due le schede. Dove stanno lo dice scontro/posti.js.
+   Quella di John e Jane è in comune, e la sua striscia passa sotto a tutte e due le schede; chi dei due è in campo senza l'altro ha la sua, come un compagno. Dove stanno lo dice scontro/posti.js.
    Un segno in più accanto al nome è una voce di SEGNI_SCHEDA: (u, p) => null oppure { testo, colore, icona }. Una zona può averne di suoi: SEGNI_SCHEDA.push(...) dal suo file. */
 const SEGNI_SCHEDA = [];
 Object.assign(Pannello.prototype, {

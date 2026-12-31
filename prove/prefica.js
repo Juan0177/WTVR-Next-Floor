@@ -11,7 +11,7 @@ function progressi({ nodi = [], ulti, tratti = [], completate = Object.keys(DATI
   for (const id of completate) p.completate[id] = p.vinti[id] = 1;
   p.reclute = [...TUTTI]; p.nodi = nodi; p.tratti = tratti;
   if (ulti) p.proprie.prefica = ulti;
-  return p;
+  return require('./carica').tutteLeUlti(R, p);
 }
 // Nemici robusti e fermi, tocca a "chi"
 function scontro({ squadra = ['lui', 'lei', 'prefica', 'assassino'], chi = 'prefica', nemici = ['gladiatore', 'gladiatore'], buff = [], ...opzioni } = {}) {
@@ -267,7 +267,7 @@ test('l\'Auto gioca con lei fino in fondo senza mosse rifiutate, con tutte e due
 });
 
 test('con Promessa da bambini: la vita massima persa durante la promessa resta persa, e a fine scontro torna tutta', () => {
-  const c = scontro({ squadra: ['lui', 'lei', 'prefica'], nodi: ['aprePromessa'] }), { s, lui, lei, prefica } = c, piena = [lui.pvMax, lei.pvMax];
+  const c = scontro({ squadra: ['lui', 'lei', 'prefica'] }), { s, lui, lei, prefica } = c, piena = [lui.pvMax, lei.pvMax];
   Object.assign(s, { ulti: 'promessa', guida: 'lui', energia: 999, attore: 'lui' });
   assert.ok(R.lanciaUlti(s, 'promessa', null), R.bloccoUlti(s, 'promessa'));
   assert.equal(lei.panca, 1);
@@ -296,7 +296,8 @@ test('una Promessa a metà con la vita tolta dalla Prefica si salva e si riprend
   Object.assign(p, { reclute: ['prefica'], essenza: 1e6 });
   R.sbloccaRamo(p, 'coppia');
   R.scegliRecluta(p, 'prefica', false);
-  p.ulti = 'promessa';
+  p.ultiComprate = ['promessa'];
+  assert.ok(R.scegliUlti(p, 'promessa'));
   const s = R.iniziaRun(p, 7);
   for (const n of s.nemici) n.pv = n.pvMax = 1e5;
   while (s.fase !== 'azione') R.avanza(s);
@@ -310,6 +311,7 @@ test('una Promessa a metà con la vita tolta dalla Prefica si salva e si riprend
   assert.deepEqual(run?.eroi, JSON.parse(testo).run.eroi);
   const vecchio = JSON.parse(testo);   // come lo scriveva la versione 46
   vecchio.versione = 46;
+  delete vecchio.progressi.ultiComprate; delete vecchio.run.ultiComprate; vecchio.progressi.nodi.push('aprePromessa');
   for (const e of vecchio.run.eroi) { if (e.unione) { e.pvMax += e.vitaTolta; delete e.unione.prima.vitaTolta; } for (const k of ['nonMorto', 'pallore', 'vitaTolta', 'demoralizzato', 'maleficio']) delete e[k]; }
   assert.equal(R.leggiSalvataggio(JSON.stringify(vecchio)).run?.eroi.find(e => e.unione).unione.prima.vitaTolta, 0);
 });

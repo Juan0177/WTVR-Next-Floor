@@ -216,7 +216,7 @@ class Partita {
     this.vistoMazzo = null;
     this.stanza.qte.togli();
     this.stanza.regia.togli();
-    this.scelta = this.anteprima = this.diTurno = null;
+    this.scelta = this.anteprima = this.lettura = this.diTurno = null;   // anche ciò che si leggeva sotto al mouse: chi arriva può essere un'altra squadra
     this.ultiChiesta = null; this.monetaChiesta = this.occupato = false;
   }
   // Dove conta solo la bravura Auto non c'è. Nella torre, finché la zona non è stata finita una volta, c'è solo per chi ha sincronizzato con Drive
@@ -335,7 +335,7 @@ class Partita {
   // Quella di John e Jane in questa run; i compagni hanno la loro (R.ultiScelta). Promessa mantenuta prende il posto di Promessa da bambini quando finisce la scena, non prima
   get ulti() { return this.ultiVista && this.occupato ? this.ultiVista : this.stato.ulti; }
   // Quanta energia in più, in percento, danno adesso le ferite di John e Jane
-  get spinta() { return this.stato ? Math.round(R.ricaricaCoppia({ ulti: this.stato.ulti, eroi: [...this.vista.values()].filter(u => u.lato === 'eroi') }) * 100) : 0; }
+  get spinta() { return this.stato && R.coppia(this.stato).length > 1 ? Math.round(R.ricaricaCoppia({ ulti: this.stato.ulti, eroi: [...this.vista.values()].filter(u => u.lato === 'eroi') }) * 100) : 0; }
   conMira(id) { return R.suUno(this.stato, id); }   // Fuoco incrociato e la Carica di Juan chiedono un bersaglio
   get staMirando() { return !this.occupato && !this.auto && this.conMira(this.scelta); }
   get mostrata() { return this.anteprima && !R.blocco(this.stato, this.anteprima) ? this.anteprima : this.scelta; }

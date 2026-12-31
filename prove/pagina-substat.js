@@ -11,7 +11,7 @@ function progressi(quante = REGIONI.length, rune = 9) {
   p.rune = rune;
   return p;
 }
-function apri(pr, ramo = 'lui', [largo, alto] = [640, 360], lingua = 'it', luogo = 'paginaSubstat', nomi) {
+function apri(pr, ramo = 'lui', [largo, alto] = [640, 360], lingua = 'it', luogo = 'bottega', nomi) {
   const S = schermata(lingua, largo, alto, S => S[S.luogo](S.corpo, S.partita), nomi);
   Object.assign(S.partita, { progressi: pr, stato: null }); S.partita.squadra.scelta = true;
   S.taglio.setViewport = (x, y, width, height) => Object.assign(S.taglio, { x, y, width, height });
@@ -200,7 +200,7 @@ for (const formato of FORMATI) for (const lingua of Object.keys(TESTI)) test(`la
       assert.ok(tutto(S).includes(p.tVena(fase === 'uscita' ? 'vinta' : 'persa')));
       assert.equal(tutto(S).includes(`+${D.vena.rune}`), fase === 'uscita');
       const ripeti = S.cornice.tocchi.find(t => t.tasto === 'ripeti'), prima = p.stato; assert.ok(ripeti); ripeti.azione(); assert.ok(p.stato !== prima && p.stato.vena, 'si ripete');
-      p.stato = prima; p.esci(); assert.equal(S.luogo, 'paginaSubstat');
+      p.stato = prima; p.esci(); assert.equal(S.luogo, 'bottega');
     }
   }
 });
@@ -214,5 +214,5 @@ test('nella Vena va anche la squadra della gilda, e si ripete con la stessa', ()
 });
 test('chiuse finché non si finisce la zona giusta', () => {
   const pr = progressi(1), S = apri(pr);
-  assert.ok(tutto(S).includes(S.partita.nomeRegione(SB.dopo))); assert.ok(!premi(S, 'sblocca')); assert.equal(R.iniziaVena(pr, 1), null);
+  assert.ok(tutto(S).includes(S.partita.nomeRegione(DATI.bottega.sezioni.substat))); assert.ok(!premi(S, 'sblocca')); assert.equal(R.iniziaVena(pr, 1), null);
 });

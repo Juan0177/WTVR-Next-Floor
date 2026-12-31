@@ -3,30 +3,38 @@
    In fondo i pezzi dei boss non ancora trovati: solo la sagoma grigia, e chi li ha. Misure in ASPETTO.negozio. */
 Object.assign(Schermate.prototype, {
   negozio(f, p) {
-    const pr = p.progressi, C = ASPETTO.colori, F = p.stanza.formato, c = this.cornice, verticale = F.alto > F.largo, { sotto } = ASPETTO.negozio, cima = 41 + this.altoTab(), lato = ASPETTO.negozio.lato(F.largo);
-    const conviene = id => R.prossimoLivello(pr, id)?.prezzo <= pr.oro;
-    this.paginaTab(this.v('negozio'), { segno: C.oro, pronta: eroe => R.inNegozio(pr, eroe).some(conviene) }, eroe => {
-      const pezzi = R.inNegozio(pr, eroe), addosso = id => Object.values(pr.equip[eroe]).includes(id);
-      if (!pezzi.includes(this.pezzo) && !this.daTrovare(eroe).includes(this.pezzo)) this.pezzo = this.daScegliere(eroe, pezzi.filter(conviene));
-      if (this.daConfermare !== this.pezzo) this.daConfermare = null;   // si è scelto altro: la domanda non vale più
-      if (!verticale) f.largo = F.largo - lato - 16;
-      for (const slot of ['arma', 'armatura']) {
-        const suoi = pezzi.filter(id => D.gear[id].slot === slot);
-        if (!suoi.length) continue;
-        this.sezione(f, this.b(slot));
-        this.scaffale(f, suoi, id => this.casella(f, id, addosso(id), conviene(id)));
-      }
-      this.pezziUnici(f, eroe);
-      const q = verticale ? { x: 0, y: F.alto - sotto, l: F.largo, a: sotto } : { x: F.largo - lato, y: cima, l: lato, a: F.alto - cima };
-      c.fondo.fillStyle(C.spento); c.fondo.fillRect(q.x, q.y, q.l, q.a);
-      c.fondo.fillStyle(C.bordo); c.fondo.fillRect(q.x, q.y, verticale ? q.l : 1, verticale ? 1 : q.a);
-      this[this.nonTrovato(this.pezzo) ? 'dettaglioIgnoto' : 'dettaglio'](c, this.pezzo, { x: q.x + 8, y: q.y + 8, l: q.l - 16, a: q.a - 14 }, verticale);
-    }, verticale ? { x: 0, y: cima, l: F.largo, a: F.alto - cima - sotto } : { x: 0, y: cima, l: F.largo - lato, a: F.alto - cima });
+    const pr = p.progressi, { elenco, quadro } = this.postiBanco(41 + this.altoTab());
+    this.paginaTab(this.v('negozio'), { segno: ASPETTO.colori.oro, pronta: eroe => R.inNegozio(pr, eroe).some(id => this.conviene(id)) }, eroe => {
+      this.banco(f, eroe, R.inNegozio(pr, eroe), quadro, () => this.pezziUnici(f, eroe), this.daTrovare(eroe));
+    }, elenco);
   },
-  // Che cosa si trova scelto entrando o cambiando tab: ciò che indossa e si può potenziare, poi ciò che migliora, se no la sua arma. Mai un pezzo peggiore. comprabili: quelli per cui bastano i soldi
-  daScegliere(eroe, comprabili) {
-    const suoi = this.partita.progressi.equip[eroe];
-    return comprabili.find(id => Object.values(suoi).includes(id)) || comprabili.find(id => this.confrontoPezzo(id).esito === 'meglio') || suoi.arma;
+  conviene(id) { const { progressi: pr } = this.partita; return R.prossimoLivello(pr, id)?.prezzo <= pr.oro; },   // si può comprare subito
+  // Dove stanno l'elenco e il pezzo scelto, da quell'altezza in giù. daLato: da dove comincia il secondo in orizzontale, se non è la stessa
+  postiBanco(cima, daLato = cima) {
+    const F = this.partita.stanza.formato, verticale = F.alto > F.largo, { sotto } = ASPETTO.negozio, lato = ASPETTO.negozio.lato(F.largo);
+    return verticale ? { elenco: { x: 0, y: cima, l: F.largo, a: F.alto - cima - sotto }, quadro: { x: 0, y: F.alto - sotto, l: F.largo, a: sotto } }
+                     : { elenco: { x: 0, y: cima, l: F.largo - lato, a: F.alto - cima }, quadro: { x: F.largo - lato, y: daLato, l: lato, a: F.alto - daLato } };
+  },
+  // I pezzi in vendita per quel personaggio, e in un riquadro fermo quello scelto. Lo usa anche la sala d'armi (bottega.js), con altri pezzi. sotto: che cosa disegnare in fondo all'elenco, e quali altri pezzi si possono scegliere lì
+  banco(f, eroe, pezzi, q, sotto = () => {}, altri = []) {
+    const { cornice: c } = this, pr = this.partita.progressi, C = ASPETTO.colori, F = this.partita.stanza.formato, verticale = F.alto > F.largo, addosso = id => Object.values(pr.equip[eroe]).includes(id), perSlot = ['arma', 'armatura'].map(slot => [slot, pezzi.filter(id => D.gear[id].slot === slot)]).filter(([, suoi]) => suoi.length);
+    this.elencoPezzi = [...perSlot.flatMap(([, suoi]) => suoi), ...altri];
+    if (!this.elencoPezzi.includes(this.pezzo)) this.pezzo = this.daScegliere(eroe, pezzi);
+    if (this.daConfermare !== this.pezzo) this.daConfermare = null;   // si è scelto altro: la domanda non vale più
+    if (!verticale) f.largo = q.x - 16;
+    for (const [slot, suoi] of perSlot) {
+      this.sezione(f, this.b(slot));
+      this.scaffale(f, suoi, id => this.casella(f, id, addosso(id), this.conviene(id)));
+    }
+    sotto();
+    c.fondo.fillStyle(C.spento); c.fondo.fillRect(q.x, q.y, q.l, q.a);
+    c.fondo.fillStyle(C.bordo); c.fondo.fillRect(q.x, q.y, verticale ? q.l : 1, verticale ? 1 : q.a);
+    this[this.nonTrovato(this.pezzo) ? 'dettaglioIgnoto' : 'dettaglio'](c, this.pezzo, { x: q.x + 8, y: q.y + 8, l: q.l - 16, a: q.a - 14 }, verticale);
+  },
+  // Che cosa si trova scelto entrando o cambiando tab: ciò che indossa e si può potenziare, poi ciò che migliora, se no quello che ha addosso o che va con la sua ulti. Mai un pezzo peggiore, se ce n'è un altro
+  daScegliere(eroe, pezzi) {
+    const { progressi: pr } = this.partita, { arma, armatura } = pr.equip[eroe], suoi = [arma, armatura], comprabili = pezzi.filter(id => this.conviene(id));
+    return comprabili.find(id => suoi.includes(id)) || comprabili.find(id => this.confrontoPezzo(id).esito === 'meglio') || suoi.find(id => pezzi.includes(id)) || pezzi.find(id => R.serveAdesso(pr, id)) || pezzi[0];
   },
   b(chiave, valori) { return this.partita.t('grafica.bottega.' + chiave, valori); },
 
@@ -220,8 +228,8 @@ Object.assign(Schermate.prototype, {
   },
   // Su e giù passano al pezzo prima o dopo, e l'elenco lo segue
   tastoNegozio(e) {
-    if (this.luogo !== 'negozio' || this.spiegazione.aperta || this.tasto === e || e.ctrlKey || e.metaKey || e.altKey) return;
-    const passo = { ArrowUp: -1, w: -1, W: -1, ArrowDown: 1, s: 1, S: 1 }[e.key], pezzi = [...['arma', 'armatura'].flatMap(slot => R.inNegozio(this.partita.progressi, this.ramo).filter(id => D.gear[id].slot === slot)), ...this.daTrovare(this.ramo)], id = passo && pezzi[pezzi.indexOf(this.pezzo) + passo];
+    if (!this.alBanco() || !this.elencoPezzi || this.spiegazione.aperta || this.tasto === e || e.ctrlKey || e.metaKey || e.altKey) return;
+    const passo = { ArrowUp: -1, w: -1, W: -1, ArrowDown: 1, s: 1, S: 1 }[e.key], pezzi = this.elencoPezzi, id = passo && pezzi[pezzi.indexOf(this.pezzo) + passo];
     if (!id) return;
     this.tasto = e;
     this.pezzo = id;

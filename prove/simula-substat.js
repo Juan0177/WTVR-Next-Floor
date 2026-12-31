@@ -36,16 +36,16 @@ const pezziDi = (p, id) => ['arma', 'armatura'].map(slot => p.equip[id]?.[slot])
 function vesti(p, ids, colonna) {
   p.substat = colonna === 'senza' ? null : {};
   if (colonna === 'senza' || colonna === 'base') return p;
-  const prima = p.completate[D.substat.dopo];
-  p.completate[D.substat.dopo] ||= 1;
+  const prima = p.completate[DATI.bottega.sezioni.substat];
+  p.completate[DATI.bottega.sezioni.substat] ||= 1;
   for (const id of ids) for (const g of pezziDi(p, id)) if (colonna === 'alte') p.substat[g] = { righe: vuole(id).map(k => [k, D.substat.gradi.length - 1]), mancati: 0 }; else for (let i = 0; i < 3; i++) tira(p, g);
-  p.completate[D.substat.dopo] = prima;
+  p.completate[DATI.bottega.sezioni.substat] = prima;
   return p;
 }
 
 // --- Tiri ---------------------------------------------------------------
 function tiri({ id, n }) {
-  const nuovo = () => { const p = R.nuoviProgressi(); p.completate[D.substat.dopo] = 1; for (const g of Object.keys(D.gear)) p.gear[g] = 1; if (!p.equip[id]) p.equip[id] = Object.fromEntries(Object.keys(D.gear).filter(g => D.gear[g].per === id && D.gear[g].iniziale).map(g => [D.gear[g].slot, g])); p.substat = {}; return p; };
+  const nuovo = () => { const p = R.nuoviProgressi(); p.completate[DATI.bottega.sezioni.substat] = 1; for (const g of Object.keys(D.gear)) p.gear[g] = 1; if (!p.equip[id]) p.equip[id] = Object.fromEntries(Object.keys(D.gear).filter(g => D.gear[g].per === id && D.gear[g].iniziale).map(g => [D.gear[g].slot, g])); p.substat = {}; return p; };
   const volute = [], gradi = [[], [], []], medio = [], alto = [];
   semina('tiri', id);
   for (let i = 0; i < n; i++) {
