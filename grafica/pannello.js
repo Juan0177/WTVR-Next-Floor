@@ -164,6 +164,7 @@ class Pannello extends Mattoni {
     this.guida.disegna();
     this.legenda.disegna();
     this.disegnaTarghe();
+    this.totale?.scansa();
     this.guida.cornici();
   }
   sfidato(id) { return [...this.partita.vista.values()].some(n => n.sfida && n.pv > 0 && n.mira === id); }
