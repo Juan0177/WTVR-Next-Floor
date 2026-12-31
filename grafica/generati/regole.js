@@ -2187,7 +2187,7 @@ const DATI = {
   // Ritirando la stat che la riga ha già si sale sempre di almeno un grado.
   // base: le tre di partenza, tutte basse. Sono uguali per tutti i pezzi di un personaggio per quel posto, così un pezzo nuovo si giudica da quello che dà lui. altri: chi non ha un ruolo suo nell'elenco
   substat: {
-    probabilita: 0.5, garanzia: 2, garantito: 1, gradi: [0.3, 0.45, 0.25],
+    probabilita: 0.1, garanzia: 8, garantito: 1, gradi: [0.3, 0.45, 0.25],
     voci: { attacco: [1, 2, 3], vita: [1, 3, 5], critico: [1, 2, 3], critDanno: [2, 4, 7], ricarica: [2, 5, 8], velocita: [1, 2, 3], cure: [2, 4, 6] },
     per: { cure: 'healer' },
     base: {
