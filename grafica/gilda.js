@@ -1,29 +1,75 @@
-/* GILDA: il cantiere, la pagina con i personaggi da provare e assumere, e la scelta di quale squadra mandare nella torre.
+/* GILDA: il cantiere, la bacheca con chi si può assumere (per John e Jane, o per la gilda), la pagina di ognuno per provarlo e assumerlo, e la scelta di quale squadra mandare nella torre.
    Sono schermate come le altre: usa gli stessi pezzi della scheda di un personaggio. Le regole sono in prototipo/index.html. */
 Object.assign(Schermate.prototype, {
   sede(chiave, valori) { return this.partita.t('sede.' + chiave, valori); },
+  // I due gruppi della sede: chi viene con John e Jane e chi sta nella gilda. chi: quelli di cui si apre la pagina; chiusi: quelli che si conosceranno più avanti, di cui si dice solo quando
+  gruppiGilda() {
+    const { progressi: pr } = this.partita, vendita = R.inVendita(pr), sede = R.inVetrina(pr), divisi = (tutti, noti) => ({ chi: tutti.filter(id => noti.includes(id)), chiusi: tutti.filter(id => !noti.includes(id)) });
+    return [{ id: 'storia', ...divisi(Object.keys(D.personaggi).filter(R.comprabile), vendita) }, { id: 'gilda', ...divisi(Object.keys(DATI.gilda.personaggi), sede) }];
+  },
+  chiGuida() { const [lui, lei] = Object.keys(D.personaggi).filter(id => D.personaggi[id].ruolo === 'protagonista').map(id => this.partita.nomeEroe(id)); return { lui, lei }; },
+  titoloGruppo(id) { return this.sede('gruppi.' + id, this.chiGuida()); },
+  assunto(id) { const { progressi: pr } = this.partita; return R.comprabile(id) ? pr.reclute.includes(id) : pr.gilda.includes(id); },
+  // La bacheca: tutti, divisi per dove vanno. Toccandone uno si apre la sua pagina
   gilda(f, p) {
     if (!p.progressi.gilda) return this.cantiere(f, p);
-    const vero = p.progressi, { gilda } = vero, G = DATI.gilda, C = ASPETTO.colori;
-    const tutti = R.inVetrina(vero), pr = R.tuttaLaGilda(vero), segreto = id => !R.nellaGilda(vero, id);
-    this.paginaParti(this.sede('nome'), { eroi: tutti, segno: C.oro, segreto, pronta: id => !segreto(id) && !gilda.includes(id) && vero.oro >= R.prezzoGilda(vero, id), viene: id => gilda.includes(id) }, id => (segreto(id) ? [] : ['statistiche', 'abilita', 'ulti']), (id, { parte, chi, posto }) => {
+    const C = ASPETTO.colori;
+    const gruppi = this.gruppiGilda(), dopo = gruppi.flatMap(g => g.chiusi);
+    this.pagina(this.sede('nome'), () => {
+      if (dopo.length) f.paragrafo(this.sede('chiusi', { numero: dopo.length, regione: p.nomeRegione(D.personaggi[dopo[0]].dopo) }), C.oro);
+      for (const { id, chi, chiusi } of gruppi) {
+        this.sezione(f, this.titoloGruppo(id), `${chi.filter(x => this.assunto(x)).length}/${chi.length + chiusi.length}`);
+        f.y -= 4;
+        f.paragrafo(this.sede('dove' + (id === 'gilda' ? 'Gilda' : 'Storia'), this.chiGuida()));
+        f.colonne([...chi, ...chiusi].map(x => () => this.postoGilda(f, x, chiusi.includes(x))), ASPETTO.scheda.bacheca.minimo);
+        f.y += 6;
+      }
+      if (p.progressi.gilda.length) f.fila([{ testo: this.sede('scegli'), vivo: true, icona: 'mischia', azione: () => this.vai('squadraGilda') }], 36);
+    });
+  },
+  // Uno della bacheca: il viso, il nome, che cosa fa di mestiere e quanto costa. Di chi non si conosce ancora si vede solo la sagoma
+  postoGilda(f, id, chiuso) {
+    const { partita: p } = this, { progressi: pr } = p, C = ASPETTO.colori, { alto, viso } = ASPETTO.scheda.bacheca, { x, y, largo } = f, ignoto = chiuso || (!R.comprabile(id) && !R.nellaGilda(pr, id)), suo = !ignoto && this.assunto(id), prezzo = ignoto ? 0 : R.prezzoGilda(pr, id), basta = pr.oro >= prezzo;
+    const X = x + viso + 14, l = largo - viso - 20, riga = (n, t, colore) => f.testo(X, y + 6 + n * 14, f.aCapo(t, l)[0], colore);
+    f.scheda(x, y, largo, alto, suo ? C.fatta : ignoto ? C.spento : C.scheda, suo ? C.bene : chiuso ? C.bordo : 0x8a93bd, f.fondo);
+    f.fondo.fillStyle(ignoto ? C.bordo : f.colore({ tipo: id })); f.fondo.fillRect(x + 7, y + 7, viso, alto - 14);
+    const o = f.ritratto(x + 7 + Math.floor((viso - 20) / 2), y + Math.floor((alto - 20) / 2), { tipo: id, lato: 'eroi' });
+    if (ignoto) o.setTint(ASPETTO.borgo.vetrina.nera).setTintMode(Phaser.TintModes?.FILL);
+    riga(0, ignoto ? '???' : p.nomeEroe(id), chiuso ? C.tenue : C.oro);
+    if (!ignoto) {
+      riga(1, TESTI[p.lingua].personaggi[id].classe, C.tenue);
+      if (suo) riga(2, this.sede(R.comprabile(id) ? 'conVoi' : 'assunto'), C.bene);
+      else { f.icona(X - 1, y + 33, 'oro').setAlpha(basta ? 1 : 0.45); f.testo(X + 17, y + 34, p.cifra(prezzo), basta ? C.testo : C.tenue); }
+    } else riga(1, this.sede(chiuso ? 'posto' : 'manchera'), C.tenue);
+    if (!chiuso) f.tocchi.push({ x, y, l: largo, a: alto, azione: () => { this.ramo = id; this.vai('assumi'); } });
+    f.y += alto + 6;
+  },
+  // La pagina di uno solo. In cima ci sono gli altri del suo gruppo
+  assumi(f, p) {
+    if (!p.progressi.gilda) return this.cantiere(f, p);
+    const vero = p.progressi, G = DATI.gilda, C = ASPETTO.colori, gruppi = this.gruppiGilda(), { id: gruppo, chi: tutti } = gruppi.find(g => g.chi.includes(this.ramo)) || gruppi[1], storia = gruppo === 'storia';
+    const pr = R.tuttaLaGilda(vero), segreto = id => !storia && !R.nellaGilda(vero, id), suo = id => this.assunto(id);
+    if (storia) pr.reclute = [...new Set([...pr.reclute, ...tutti])];
+    this.paginaParti([this.titoloGruppo(gruppo), this.sede('nome')], { eroi: tutti, segno: C.oro, segreto, pronta: id => !segreto(id) && !suo(id) && vero.oro >= R.prezzoGilda(vero, id), viene: suo }, id => (segreto(id) ? [] : ['statistiche', 'abilita', 'ulti']), (id, { parte, chi, posto }) => {
       if (segreto(id)) return this.schedaSegreto(chi, id, f);
       if (chi === this.cornice || parte === 'statistiche') this.schedaAssumi(chi, id);
       if (parte === 'abilita') return this.schedaAbilita(f, id, pr, false);
       if (parte === 'ulti') return this.schedaUlti(f, id, posto, pr);
-      const [primo, secondo] = G.prova[id].map(x => p.nomeEroe(x));
-      if (gilda.includes(id)) {
-        f.paragrafo(this.sede('dove'));
-        f.bottone(f.x, f.y, Math.min(300, f.largo), 36, this.sede('scegli'), () => this.vai('squadraGilda'), { vivo: true, icona: 'mischia' });
-        f.y += 42;
+      if (suo(id)) {
+        f.paragrafo(storia ? this.sede('doveStoria', this.chiGuida()) : this.sede('dove'));
+        if (!storia) {
+          f.bottone(f.x, f.y, Math.min(300, f.largo), 36, this.sede('scegli'), () => this.vai('squadraGilda'), { vivo: true, icona: 'mischia' });
+          f.y += 42;
+        }
       }
       else {
         f.paragrafo(this.sede('arrivo', { livello: pr.livelli[id] }), C.testo);
-        f.paragrafo(R.inCorso(p.stato) ? this.sede('sospesa') : this.sede('provaTesto', { chi: p.nomeEroe(id), primo, secondo }), R.inCorso(p.stato) ? C.male : undefined);
+        f.paragrafo(R.inCorso(p.stato) ? this.sede('sospesa') : this.testoSaggio(id), R.inCorso(p.stato) ? C.male : undefined);
       }
       this.schedaStatistiche(f, id, pr);
-      this.schedaReazioni(f, G.personaggi[id].elemento);
+      if (!storia) this.schedaReazioni(f, G.personaggi[id].elemento);
     });
+    this.indietro = () => this.vai('gilda');
   },
   // Il sesto finché non lo si è trovato: solo la sagoma, e chi è se lo chiedono anche John e Jane
   schedaSegreto(f, id, lungo) {   // lungo: dove vanno le frasi. In orizzontale di fianco alla sagoma
@@ -38,11 +84,11 @@ Object.assign(Schermate.prototype, {
   },
   // Chi è, e i due pulsanti: assumerlo e provarlo
   schedaAssumi(f, id) {
-    const { partita: p } = this, { progressi: pr } = p, C = ASPETTO.colori, G = DATI.gilda, { elemento } = G.personaggi[id], suo = pr.gilda.includes(id), prezzo = R.prezzoGilda(pr, id), manca = prezzo - pr.oro, { chiudi } = this.sulPalco(f, id);
+    const { partita: p } = this, { progressi: pr } = p, C = ASPETTO.colori, { elemento } = D.personaggi[id], suo = this.assunto(id), prezzo = R.prezzoGilda(pr, id), manca = prezzo - pr.oro, { chiudi } = this.sulPalco(f, id);
     f.paragrafo(`${p.nomeEroe(id)}, ${TESTI[p.lingua].personaggi[id].classe}`, C.oro, true);
     f.y -= 4;
-    f.paragrafo(this.sede('elemento', { elemento: p.t('gilda.elementi.' + elemento) }), C.testo, true);
-    if (suo) f.paragrafo(this.sede('assunto'), C.bene, true);
+    f.paragrafo(elemento ? this.sede('elemento', { elemento: p.t('gilda.elementi.' + elemento) }) : p.t(`grafica.squadra.ruoli.${D.personaggi[id].ruolo}.nome`), C.testo, true);
+    if (suo) f.paragrafo(this.sede(elemento ? 'assunto' : 'conVoi'), C.bene, true);
     else {
       f.bottone(f.x, f.y, f.largo, 34, this.sede('assumi', { prezzo: p.cifra(prezzo) }), () => { if (R.arruola(pr, id)) { Effetti.fai('compra'); p.salva(); this.rifai(); } }, { vivo: manca <= 0, spento: manca > 0, icona: 'oro' });
       f.y += 40;
@@ -81,7 +127,7 @@ Object.assign(Schermate.prototype, {
   },
 
   // --- Lo scontro di prova --------------------------------------------------
-  testoSaggio(id) { const { partita: p } = this, [primo, secondo] = DATI.gilda.prova[id].map(x => p.nomeEroe(x)); return this.sede('provaTesto', { chi: p.nomeEroe(id), primo, secondo }); },
+  testoSaggio(id) { const { partita: p } = this, [primo, secondo] = (DATI.gilda.prova[id] || Object.keys(this.chiGuida())).map(x => p.nomeEroe(x)); return this.sede('provaTesto', { chi: p.nomeEroe(id), primo, secondo }); },
   fineSaggio(f, p) {
     const { stato } = p, C = ASPETTO.colori, vinto = stato.fase === 'uscita';
     this.finestra(() => {

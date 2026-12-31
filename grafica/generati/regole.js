@@ -2802,7 +2802,9 @@ const TESTI = {
       prova: 'Try one fight', provaTesto: 'One fight at level 1 with {chi}, {primo} and {secondo}. You win nothing and lose nothing.', vinta: 'Fight won', persa: 'Fight lost', torna: 'Back to the guild',
       dove: 'The guild team plays in the zones you have finished, in the Undercroft and in the graveyard, even before there are six of them. The Winter Garden needs six of them, alongside the story team. The Well takes four.',
       scegli: 'Choose the team', chi: 'Who from the guild comes along? At least one.', almenoUno: 'Somebody has to come.', allaTorre: 'To the tower', alCimitero: 'To the graveyard', squadra: 'Guild team', storia: 'Story team',
-      sospesa: 'Finish or abandon the run in progress first.', reazioni: 'Reactions', 
+      sospesa: 'Finish or abandon the run in progress first.', reazioni: 'Reactions',
+      gruppi: { storia: 'For {lui} and {lei}\'s team', gilda: 'For the elemental guild' }, doveStoria: 'They go up the tower with {lui} and {lei}, one for each role.', doveGilda: 'The second team. It wins with reactions between elements.',
+      chiusi: 'Empty hooks on the wall: {numero}. Somebody will hang a coat there once you have finished this zone: {regione}.', posto: 'Not yet', manchera: 'Missing', conVoi: 'With you',
     },
     gilda: {
       personaggi: { vera: { nome: 'Vera', classe: 'Pyromancer' }, marina: { nome: 'Marina', classe: 'Paladin' }, selva: { nome: 'Selva', classe: 'Druid' }, tullio: { nome: 'Tullio', classe: 'Storm Caller' }, nerina: { nome: 'Nerina', classe: 'Apothecary' }, juan: { nome: 'Juan', classe: 'Captain' },
@@ -2891,7 +2893,7 @@ const TESTI = {
         salvaReale: { nome: 'Royal Salute', testo: '{colpi} volleys on all enemies: {danno} damage each.' },
         razzo: { nome: 'Signal Flare', testo: 'Gives {energia} energy to everyone else.' },
         bucatoBollente: { nome: 'Boil Wash', testo: '{linda} then {cesira}: {danno} damage in all to every enemy, with a Steam Burst in between. The squad is washed clean and recovers {percentoRisana}% health.' },
-        fuochiSullAcqua: { nome: 'Fireworks on the Water', testo: '{nilo} then {zeno}: {danno} damage in all to every enemy, with a Steam Burst in between. Then everyone has a lit fuse: +{percentoMiccia}%, moves: {usi}.' },
+        fuochiSullAcqua: { nome: 'Fireworks on the Water', testo: '{nilo} then {zeno}: {danno} damage in all to every enemy, with a Steam Burst in between. A lit fuse for everyone: +{percentoMiccia}%, moves: {usi}.' },
       },
       gear: {
         torciaMeriggio: 'High Noon Torch', torciaCrepuscolo: 'Dusk Torch', pastranoPece: 'Pitch Coat', pastranoCompari: 'Coat for Two', maglioFrangenti: 'Breaker Maul', maglioBonaccia: 'Dead Calm Maul', usbergoMarea: 'High Tide Hauberk', usbergoOrmeggio: 'Mooring Hauberk', falcettoGemme: 'Budding Sickle', falcettoRovi: 'Bramble Sickle', cortecciaMuschio: 'Mossy Robe', cortecciaInnesto: 'Grafted Robe', diapasonTemporale: 'Thunderstorm Fork', diapasonSereno: 'Clear Sky Fork', impermeabileTensione: 'High Voltage Coat', impermeabileMassa: 'Grounded Coat', alambiccoPeste: 'Plague Alembic', alambiccoMosto: 'Must Alembic', tunicaLinfa: 'Sap Tunic', tunicaMicelio: 'Mycelium Tunic', lanciaCarica: 'Charging Lance', lanciaMandriano: 'Herder\'s Lance', bardaturaNitrito: 'Neighing Barding', bardaturaSelle: 'Two-saddle Barding',
@@ -3863,7 +3865,9 @@ const TESTI = {
       prova: 'Prova uno scontro', provaTesto: 'Uno scontro al livello 1 con {chi}, {primo} e {secondo}. Non si vince e non si perde niente.', vinta: 'Scontro vinto', persa: 'Scontro perso', torna: 'Torna alla gilda',
       dove: 'La squadra della gilda gioca nelle zone già finite, nei Sotterranei e nel cimitero, anche prima di essere in sei. Il Giardino d\'inverno ne vuole sei, insieme alla squadra della storia. Al Pozzo ne vanno quattro.',
       scegli: 'Scegli la squadra', chi: 'Chi della gilda viene? Almeno uno.', almenoUno: 'Qualcuno deve venire.', allaTorre: 'Alla torre', alCimitero: 'Al cimitero', squadra: 'Squadra della gilda', storia: 'Squadra della storia',
-      sospesa: 'Prima finisci o abbandona la run in corso.', reazioni: 'Reazioni', 
+      sospesa: 'Prima finisci o abbandona la run in corso.', reazioni: 'Reazioni',
+      gruppi: { storia: 'Per la squadra di {lui} e {lei}', gilda: 'Per la gilda elementale' }, doveStoria: 'Salgono nella torre con {lui} e {lei}, uno per ruolo.', doveGilda: 'La seconda squadra. Vince con le reazioni tra elementi.',
+      chiusi: 'Ganci vuoti al muro: {numero}. Qualcuno ci appenderà il cappotto quando avrete finito questa zona: {regione}.', posto: 'Non ancora', manchera: 'Disperso', conVoi: 'Con voi',
     },
     gilda: {
       personaggi: { vera: { nome: 'Vera', classe: 'Piromante' }, marina: { nome: 'Marina', classe: 'Paladina' }, selva: { nome: 'Selva', classe: 'Druida' }, tullio: { nome: 'Tullio', classe: 'Parafulmine' }, nerina: { nome: 'Nerina', classe: 'Speziale' }, juan: { nome: 'Juan', classe: 'Capitano' },
@@ -3952,7 +3956,7 @@ const TESTI = {
         salvaReale: { nome: 'Salva reale', testo: '{colpi} salve su tutti i nemici: {danno} danni l\'una.' },
         razzo: { nome: 'Razzo di segnalazione', testo: 'Dà {energia} energia a tutti gli altri.' },
         bucatoBollente: { nome: 'Bucato bollente', testo: 'Prima {linda}, poi {cesira}: {danno} danni in tutto a ogni nemico, con in mezzo un Vapore. La squadra torna pulita e recupera il {percentoRisana}% della vita.' },
-        fuochiSullAcqua: { nome: 'Fuochi sull\'acqua', testo: 'Prima {nilo}, poi {zeno}: {danno} danni in tutto a ogni nemico, con in mezzo un Vapore. Poi tutti hanno la miccia accesa: +{percentoMiccia}%, mosse: {usi}.' },
+        fuochiSullAcqua: { nome: 'Fuochi sull\'acqua', testo: 'Prima {nilo}, poi {zeno}: {danno} danni in tutto a ogni nemico, con in mezzo un Vapore. Miccia accesa a tutti: +{percentoMiccia}%, mosse: {usi}.' },
       },
       gear: {
         torciaMeriggio: 'Torcia del Meriggio', torciaCrepuscolo: 'Torcia del Crepuscolo', pastranoPece: 'Pastrano di Pece', pastranoCompari: 'Pastrano dei Compari', maglioFrangenti: 'Maglio dei Frangenti', maglioBonaccia: 'Maglio della Bonaccia', usbergoMarea: 'Usbergo dell\'Alta Marea', usbergoOrmeggio: 'Usbergo dell\'Ormeggio', falcettoGemme: 'Falcetto delle Gemme', falcettoRovi: 'Falcetto dei Rovi', cortecciaMuschio: 'Veste di Muschio', cortecciaInnesto: 'Veste d\'Innesto', diapasonTemporale: 'Diapason del Temporale', diapasonSereno: 'Diapason del Ciel Sereno', impermeabileTensione: 'Impermeabile a Tensione', impermeabileMassa: 'Impermeabile a Massa', alambiccoPeste: 'Alambicco della Peste', alambiccoMosto: 'Alambicco del Mosto', tunicaLinfa: 'Tunica di Linfa', tunicaMicelio: 'Tunica del Micelio', lanciaCarica: 'Lancia da Carica', lanciaMandriano: 'Lancia del Mandriano', bardaturaNitrito: 'Bardatura del Nitrito', bardaturaSelle: 'Bardatura a Due Selle',
@@ -8778,7 +8782,7 @@ function creaRegole(DATI) {
   }
   // Vita e scudo di un nemico dopo quello che ha addosso. dopo: lui com'è in quel turno, già nella barra nuova se una è finita
   function aInizioTurno(s, prima, dopo) {
-    if (dopo.barra !== prima.barra) return { pv: dopo.pv, scudo: dopo.scudo, barra: dopo.barra, lastre: dopo.lastre, dono: 0 };
+    if (dopo.barra !== prima.barra) return { pv: dopo.pv, scudo: dopo.scudo, barra: dopo.barra, lastre: dopo.lastre, dono: 0, maledetto: 0, ...(s.gilda && senzaTracce), ...(s.mercenari && segniMercenari) };   // la barra nuova comincia pulita
     const { pv, scudo } = dopoBruciato(s, prima);
     return { pv, scudo, ...(!scudo && prima.dono && { dono: 0 }) };
   }
@@ -8786,7 +8790,7 @@ function creaRegole(DATI) {
   // Il fuoco agisce prima della mossa: può far passare un boss alla fase 2, o alla barra dopo, che cambiano quello che farà
   function dopoFuoco(s, n) {
     const f = !s.schiera && D.nemici[n.tipo].fase2, pv = soffre(n) ? dopoBruciato(s, n).pv : n.pv;
-    if (pv <= 0 && altraBarra(s, n) && !D.nemici[n.tipo].trono) return { ...n, pv: n.pvMax, scudo: scudoMassimo(s, n), barra: n.barra + 1, turni: 0, posa: 0, risposto: false, sporco: false, inCarica: false, marchiato: 0, sbilanciato: 0, provoca: 0, dono: 0, fuoco: 0, braci: dopoBruciato(s, { ...n, fuoco: 0, braci: 0 }).pv > 0 ? n.braci : braciDopoBarra(s, n), rogo: 0, spore: 0, ferita: 0, sangue: [], esposto: 0, maledetto: 0, ...(s.mercenari && segniMercenari),
+    if (pv <= 0 && altraBarra(s, n) && !D.nemici[n.tipo].trono) return { ...n, pv: n.pvMax, scudo: scudoMassimo(s, n), barra: n.barra + 1, turni: 0, posa: 0, risposto: false, sporco: false, inCarica: false, marchiato: 0, sbilanciato: 0, provoca: 0, dono: 0, fuoco: 0, braci: dopoBruciato(s, { ...n, fuoco: 0, braci: 0 }).pv > 0 ? n.braci : braciDopoBarra(s, n), ferita: 0, sangue: [], esposto: 0, maledetto: 0, rogo: 0, spore: 0, ...(s.gilda && senzaTracce), ...(s.mercenari && segniMercenari),
       ...(n.lati && { giro: 0, ricordi: D.nemici[n.tipo].ricorda === n.barra + 1 ? scordato(s, 'buff')?.buff.length || 0 : n.ricordi }) };
     return f?.soglia && !n.faseDue && pv > 0 && pv <= n.pvMax * f.soglia ? { ...n, faseDue: true, velocita: f.velocita, turni: 0, ...(f.lastre && { lastre: f.lastre, esposto: 0 }) } : n;
   }

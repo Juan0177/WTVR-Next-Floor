@@ -386,7 +386,7 @@ class Borgo extends Phaser.Scene {
     if (nome === 'sede') return this.annuncioGilda();
     if (nome === 'sala') return this.annuncioSala();
     const voci = ASPETTO.borgo.scene[nome];
-    for (let i = 0; i < voci.length; i++) await this.dice(this.chiunque(voci[i]), () => this.t(`scene.${nome}.${i}`));
+    for (let i = 0; i < voci.length; i++) await this.dice(this.chiunque(voci[i]), () => this.t(`scene.${nome}.${i}`, { prezzo: this.partita.cifra(DATI.gilda.prezzo) }));
   }
   // Ognuno ha frasi diverse prima del guardiano, dopo il guardiano, dopo il Re e quando il villaggio cresce; ogni volta dice la successiva
   frase(gruppo, id) {
@@ -517,7 +517,7 @@ class Borgo extends Phaser.Scene {
   // Il villaggio è cresciuto, ha riaperto il fabbro, c'è posto per un compagno in più, c'è la gilda o si è accesa la luce della strega: lo si dice una volta, perché ci sono cose nuove da fare
   daDire() {
     const { partita: p } = this;
-    return [['cresciuto', this.livello > 1], ['forgia', R.forgiaAperta(p.progressi)], ['ricco', this.livello > 3], ['squadra', p.progressi.completate[D.generali.squadraGrande.dopo] > 0], ['sesto', p.progressi.completate[D.generali.squadraPiena.dopo] > 0], ['cantiere', this.sede > 0], ['sede', this.sede > 1], ['strega', R.stregaAperta(p.progressi)], ['sala', this.nuoveSezioni().length > 0]].filter(([s, vale]) => vale && !p.scene.includes(s)).map(([s]) => s);
+    return [['cresciuto', this.livello > 1], ['forgia', R.forgiaAperta(p.progressi)], ['ricco', this.livello > 3], ['squadra', p.progressi.completate[D.generali.squadraGrande.dopo] > 0], ['sesto', p.progressi.completate[D.generali.squadraPiena.dopo] > 0], ['cantiere', this.sede > 0], ['sede', this.sede > 1], ['arrivi', R.inVendita(p.progressi).some(id => D.personaggi[id].dopo)], ['strega', R.stregaAperta(p.progressi)], ['sala', this.nuoveSezioni().length > 0]].filter(([s, vale]) => vale && !p.scene.includes(s)).map(([s]) => s);
   }
   async cresciuto() {
     const { partita: p } = this;

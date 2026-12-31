@@ -189,7 +189,7 @@ class Partita {
       this.schermate.ramo = this.stato.saggio;
       this.stato = null;
       this.borgo.arriva('gilda', 'porta');
-      return this.schermate.vai('gilda');
+      return this.schermate.vai('assumi');
     }
     if (this.stato?.scuola) {
       this.stato = null;
