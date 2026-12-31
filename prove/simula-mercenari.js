@@ -5,7 +5,7 @@
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
 const { DATI, creaRegole } = require('./carica')({ animali: true }), { progressi, scontro } = require('./simula-stampede.js');
 const seme = () => Math.floor(Math.random() * 2 ** 31), scegli = l => l[Math.floor(Math.random() * l.length)];
-const FORZA = { castello: 1, osservatorio: 1, teatro: 1, tribunale: 1, pozzo: 1, stampede: 1, ...JSON.parse(process.env.FORZA || '{}') };
+const FORZA = { castello: 1.5, osservatorio: 1.3, teatro: 1.55, tribunale: 1.1, pozzo: 1, stampede: 8, ...JSON.parse(process.env.FORZA || '{}') };
 const CONFRONTI = {   // con: chi occupa l'altro posto
   tank: { ci: ['pietra'], nuovi: ['carceriere'], con: ['chierica', 'fuochista', 'gladiatrice'] },
   healer: { ci: ['chierica'], nuovi: ['cerusico'], con: ['pietra', 'fuochista', 'gladiatrice'] },

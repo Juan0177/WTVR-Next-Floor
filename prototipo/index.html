@@ -225,8 +225,8 @@ const DATI = {
     // incatena: per quanti suoi turni ogni colpo nemico sugli altri passa per la parte "passa" a lui, ridotta di "sconta". Una parata lo ferma prima
     // sfianca: quanti danni in meno fa il nemico, per "turni" suoi turni
     mazzaChiavi:  { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.8 },
-    ceppi:        { costo: 1, bersaglio: 'party', incatena: 1, passa: 0.5, sconta: 0.3 },
-    giroChiave:   { costo: 1, bersaglio: 'nemico', molt: 1.0, ritardo: 30, sfianca: 0.2, turni: 2 },
+    ceppi:        { costo: 1, bersaglio: 'party', incatena: 1, passa: 0.4, sconta: 0.2 },
+    giroChiave:   { costo: 1, bersaglio: 'nemico', molt: 1.0, ritardo: 20, sfianca: 0.15, turni: 2 },
 
     bisturi:      { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.7, rammenda: 0.02 },          // rammenda: cura chi ha meno vita in proporzione
     incisione:    { costo: 1, bersaglio: 'nemico', molt: 1.0, incide: 3, sugge: 0.025 },               // incide: per tanti turni del nemico chi lo colpisce con una mossa o una ulti recupera "sugge", una volta a mossa
@@ -253,7 +253,7 @@ const DATI = {
     sangueFreddo: { massimo: 3, perfetta: 2, blocco: 1 },   // Filo che guadagna con una parata perfetta e con un blocco. Resta fino a fine scontro
     // pallore: a ogni cura che riceve da lei, chi viene curato perde questa parte di vita massima, e ne guadagna altrettanta di attacco e di difesa, cioè danni che non subisce. Si somma, e dura fino a fine scontro
     cordoglio: { benedice: 0.25, fiacca: 0.15, pallore: 0.02 },   // benedice: quando lei maledice dei nemici tutta la squadra è benedetta, con questo danno in più. fiacca: quanto fanno in meno i nemici maledetti finché lei è in piedi
-    pelleGalera: { massimo: 0.4 },             // danni in meno che subisce, in proporzione alla vita che gli manca
+    pelleGalera: { massimo: 0.3 },             // danni in meno che subisce, in proporzione alla vita che gli manca
     sangueBuono: { energia: 5 },               // la cura di Incisione oltre la vita massima diventa energia, 1 per ogni 1% e non più di così a mossa
     alChilo:   { danno: 0.08, massimo: 5 },    // danno in più per ogni nemico caduto o barra di vita finita, fino a fine scontro
     bancoVince: { energia: 2, volte: 3 },      // a chi fa un critico, tante volte a round a testa
@@ -334,7 +334,7 @@ const DATI = {
     ultimoSaluto: { di: 'prefica', con: 'assassino', quota: 0.5, dopo: 'giardino', bersaglio: 'tutti', molt: 2, certo: true, stordisce: 0.5, risana: 0.15, filoPieno: true, maledice: 2 },
     // I quattro comprati in gilda. curaMancante: cura in più, in proporzione alla vita che manca a lui. media: porta tutti alla vita media della squadra, più curaParte. frolla: danno a ogni turno del nemico, in parti dell'attacco, per "turni"
     // fortunaTutti: Buona sorte a ognuno. ispira: danno in più per "turni" suoi turni. iella, sfianca, incide, incatena, mancante: come nelle loro skill
-    portaChiusa:  { di: 'carceriere', energia: 120, bersaglio: 'party', scudoParte: 0.22, incatena: 3 },
+    portaChiusa:  { di: 'carceriere', energia: 120, bersaglio: 'party', scudoParte: 0.16, incatena: 3 },
     oraAria:      { di: 'carceriere', dopo: 'teatro', energia: 90, bersaglio: 'party', curaParte: 0.1, curaMancante: 0.35 },
     pallaPiede:   { di: 'carceriere', dopo: 'tribunale', energia: 100, bersaglio: 'tutti', molt: 1.6, stordisce: 0.5 },
     cuoreAperto:  { di: 'cerusico', energia: 130, bersaglio: 'tutti', molt: 1.1, incide: 3, risana: 0.1 },
@@ -2228,10 +2228,10 @@ const DATI = {
     acquaMorta:       { ramo: 'prefica', regione: 'pozzo', costo: 100, energiaLancio: 12 },
     spiccioli:        { ramo: 'coppia', regione: 'pozzo', costo: 104, peso: 0.02 },
     // I quattro comprati in gilda. ritocca: come nei nodi della gilda, i valori che prendono il posto di quelli della mossa, della passiva o della ulti
-    ceppiStretti:    { ramo: 'carceriere', costo: 40, ritocca: { mossa: 'ceppi', passa: 0.6 } },
+    ceppiStretti:    { ramo: 'carceriere', costo: 40, ritocca: { mossa: 'ceppi', passa: 0.5 } },
     giroPesante:     { ramo: 'carceriere', costo: 50, ritocca: { mossa: 'giroChiave', molt: 1.4 } },
-    pelleDura:       { ramo: 'carceriere', costo: 60, ritocca: { mossa: 'pelleGalera', massimo: 0.5 } },
-    portaBlindata:   { ramo: 'carceriere', costo: 80, ritocca: { mossa: 'portaChiusa', scudoParte: 0.3 } },
+    pelleDura:       { ramo: 'carceriere', costo: 60, ritocca: { mossa: 'pelleGalera', massimo: 0.4 } },
+    portaBlindata:   { ramo: 'carceriere', costo: 80, ritocca: { mossa: 'portaChiusa', scudoParte: 0.22 } },
     taglioProfondo:  { ramo: 'cerusico', costo: 40, ritocca: { mossa: 'incisione', sugge: 0.035 } },
     filoDoppio:      { ramo: 'cerusico', costo: 50, ritocca: { mossa: 'sutura', ricuce: 0.2 } },
     donatore:        { ramo: 'cerusico', costo: 60, ritocca: { mossa: 'sangueBuono', energia: 8 } },
