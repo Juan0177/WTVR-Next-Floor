@@ -301,6 +301,8 @@ class Partita {
     const { oro, essenza, ...altre } = R.totaleGuadagni(this.stato), trovate = R.MATERIALI.filter(k => altre[k] > 0);
     return this.t('grafica.finora', { elenco: this.elencoValute({ oro, essenza, ...Object.fromEntries(trovate.map(k => [k, altre[k]])) }, 'quante').join(', ') });
   }
+  // Il nome con cui lo chiamano gli amici, per dove quello intero non ci sta (breve, in "personaggi"). Se chi gioca gliel'ha cambiato, il suo
+  nomeBreve(id) { const { nome, breve } = TESTI[this.lingua].personaggi[id] || {}, detto = this.nome(id); return breve && detto === nome ? breve : detto; }
   nome(id) {
     const u = this.vista.get(id);
     return u.lato === 'eroi' ? this.nomeEroe(u.tipo) : u.chi ? this.nomeEroe(u.chi) : this.t(`nemici.${u.tipo}.nome`) + (u.lettera ? ' ' + u.lettera : '');

@@ -80,7 +80,7 @@ for (const [largo, alto] of FORMATI) for (const lingua of lingue) for (const [ca
   });
 
 for (const [largo, alto] of FORMATI) for (const lingua of lingue) test(`gilda ${largo}x${alto} ${lingua}: le stesse parti, anche per chi non è ancora assunto`, () => {
-  const S = schermata(lingua, largo, alto, S => S.gilda(S.corpo, S.partita)), p = S.partita, pr = p.progressi;
+  const S = schermata(lingua, largo, alto, S => S.assumi(S.corpo, S.partita)), p = S.partita, pr = p.progressi;
   tutto(pr);
   Object.assign(pr, { oro: 1e6, quest: 3 });
   R.costruisciGilda(pr);

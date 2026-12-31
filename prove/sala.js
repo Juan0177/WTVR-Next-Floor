@@ -167,8 +167,9 @@ const PIENA = 1000, MISURE = {
   scudoParte: { vede: s => arrotonda(s.eroi[0].scudo / PIENA) },
   scuda: { vede: s => s.eroi[0].scudo, cresce: true },
   curaParte: { vede: s => arrotonda((s.eroi[0].pv - 300) / PIENA) },
-  risana: { vede: s => arrotonda((s.eroi[0].pv - 300) / PIENA) },
+  risana: { vede: s => arrotonda((s.eroi[0].pv - 300) / PIENA - (s.eroi.some(e => e.id === 'linda') ? D.passive.acquaCorrente.cura : 0)) },   // la passiva di Linda cura per conto suo
   rialza: { prepara: s => { s.eroi[0].pv = 0; }, vede: s => arrotonda(s.eroi[0].pv / PIENA) },
+  accende: { vede: s => Math.max(...s.eroi.map(e => e.acceso)) },
   rigenera: { vede: s => Math.max(...s.eroi.map(e => e.germogli)) },
   impeto: { vede: s => Math.max(...s.eroi.map(e => e.impeto)) },
   stordisce: { vede: s => s.nemici[0].attesa - 300, cresce: true },
@@ -223,7 +224,7 @@ for (const lingua of Object.keys(TESTI)) test(`ogni nodo delle ulti ha nome e te
     assert.equal(Object.keys(campi).length, 1, `${id}: il testo parla di un numero solo`);
     if (typeof valore !== 'number') continue;
     assert.ok(T.testo.includes('{dopo}'), `${id}: dice quanto`);
-    const intero = Number.isInteger(valore) && Number.isInteger(D.ulti[mossa][campo] ?? 0) && ['colpi', 'attira', 'punti', 'rigenera', 'impeto'].includes(campo), scala = x => (intero ? x : Math.round((x ?? 0) * 100));
+    const intero = Number.isInteger(valore) && Number.isInteger(D.ulti[mossa][campo] ?? 0) && ['colpi', 'attira', 'punti', 'rigenera', 'impeto', 'accende'].includes(campo), scala = x => (intero ? x : Math.round((x ?? 0) * 100));
     assert.equal(dopo, scala(valore), id); if (T.testo.includes('{prima}')) assert.equal(prima, scala(D.ulti[mossa][campo]), id);
     assert.equal(T.testo.includes('{dopo}%'), !intero, `${id}: ${T.testo}`);
   }
@@ -277,7 +278,7 @@ test('dalla 52: chi aveva sbloccato una ulti la tiene, e quelle in due delle zon
   assert.deepEqual(R.ultiAperte(q), ['fuocoIncrociato', 'tempesta', 'schiena', 'adesso']); assert.equal(q.ulti, 'schiena');
   assert.deepEqual(q.nodi, ['intesaEnergia']); assert.equal(q.oro, p.oro);
   for (const id of INDUE) assert.equal(R.inDueAperta(q, id), p.completate[D.ulti[id].dopo] > 0, id);
-  const g = legge(vecchio(progressi(), null, [])).progressi; assert.deepEqual([...g.ultiComprate].sort(), INDUE.filter(id => !R.comprabile(D.ulti[id].di)).sort(), 'con la gilda anche le sue, e non quelle di chi allora non si poteva comprare');
+  const g = legge(vecchio(progressi(), null, [])).progressi; assert.deepEqual([...g.ultiComprate].sort(), INDUE.filter(id => !D.personaggi[D.ulti[id].di].dopo).sort(), 'con la gilda anche le sue, e non quelle di chi allora non si poteva comprare');
 });
 test('dalla 52: i quattro nodi passati nella sala d\'armi restano, con quello piccolo che ne ha preso il posto e quelli che ora vengono prima', () => {
   for (const [id, piccolo] of Object.entries(AL_POSTO)) {

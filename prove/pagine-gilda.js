@@ -126,3 +126,11 @@ test('la pagina di ognuno: si assume e si prova, chi va con John e Jane finisce 
     assert.ok(S.assunto(id)); S.indietro(); assert.equal(S.luogo, 'gilda');
   }
 });
+test('nella scheda più stretta dello scontro il nome di tutti si legge senza punto in fondo, e quello scelto da chi gioca resta il suo', () => {
+  const posto = 53 - 2 * 2, nome = (p, id) => Pannello.prototype.nomeStretto.call({ partita: p, larga, corto: Pannello.prototype.corto }, id, posto);   // in sei a 640x360
+  for (const lingua of LINGUE) for (const id of Object.keys(D.personaggi)) {
+    const { partita: p } = schermata(lingua, 640, 360, () => {}); p.vista = new Map([[id, { id, tipo: id, lato: 'eroi' }]]);
+    const scritto = nome(p, id); assert.ok(scritto && !scritto.endsWith('.') && larga(scritto) <= posto, `${id}: ${scritto}`);
+    p.squadra.nomi[id] = 'Massimiliano'; assert.ok('Massimiliano'.startsWith(nome(p, id).slice(0, -1)), id);
+  }
+});
