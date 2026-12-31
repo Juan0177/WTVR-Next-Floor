@@ -29,7 +29,7 @@ function finisci(p, s, ondate = 3) {
 }
 
 test('Sotterranei: ci va la gilda, in ogni zona, e porta a casa il bottino', () => {
-  for (const regione of REGIONI.filter(id => !R.conBravura(id))) {
+  for (const regione of REGIONI.filter(id => !R.soloStoria(id))) {
     const p = tutto(R.nuoviProgressi()), oro = p.oro;
     p.ripartenza = { regione: 'cripta', piano: 6, ulti: 'fuocoIncrociato', compagni: [], buff: ['tempra'], energia: 0, energie: {}, proprie: {}, roundPrecedenti: 0 };
     const prima = JSON.stringify(p.ripartenza);

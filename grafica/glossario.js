@@ -5,7 +5,7 @@ const SEGNO = '\u0002', FINE_SEGNO = '\u0003', BASE_SEGNO = 0xE000, SPAZIO_FERMO
 
 const DI_CHI = ['energia', 'ulti'];          // le voci che cambiano con il personaggio di cui si legge
 // Le parole che, davanti a un boss con quella regola, spiegano la sua
-const DI_REGOLA = { favore: 'pubblico', leggi: 'leggi', debito: 'debiti', vetro: 'vetro', posa: 'posa', scudoLuce: 'luce', presi: 'presi', calore: 'calore' };
+const DI_REGOLA = { favore: 'pubblico', leggi: 'leggi', debito: 'debiti', vetro: 'vetro', posa: 'posa', scudoLuce: 'luce', presi: 'presi', calore: 'calore', quote: 'quote', aperture: 'aperture' };
 const BUFF_DI_TUTTI = ['cambioGuardia', 'chiavePesante', 'conduttore'];   // i buff che danno energia a chiunque; tutti gli altri la danno a John e Jane
 
 const Glossario = {
@@ -99,7 +99,7 @@ const Glossario = {
     return { ...G, fuocoDanno: R.fuocoDanno(R.inCorso(p.stato) ? p.stato : { ...R.nuovaRun(0, p.progressi), adatta: null }), fuoco: T.ulti.fuocoIncrociato.nome, ulti: T.ulti[ulti].nome, costoUlti: D.ulti[ulti].energia, quandoUlti: p.t('grafica.promessa.' + (D.ulti[ulti].suoTurno ? 'quando' : 'sempre'), { chi: p.nomeEroe(x.guida) }), guadagno: D.skill.fendente.guadagno,
         moltMarchiato: D.skill.affondo.moltMarchiato, moltSoffia: D.skill.fiammata.soffia, percentoGrave: percento(D.skill.cura.soglia), massimoScudo: D.passive.grazia.massimo, energiaColpo: G.energiaPropria.colpo, percentoAgguato: percento(D.skill.agguato.smorza), usiAgguato: D.skill.agguato.apposta, percentoIntesa: percento(G.intesaDanno), percentoUlti: percento(G.intesaUlti), percentoCritico: percento(G.critProbabilita), percentoCalore: percento(G.caloreDanno), raffredda: D.skill.frecciaGelida.raffredda,
         ...this.delTribunale(p), ...this.delPozzo(), ...this.dellaPrefica(p), ...this.dellaGilda(p), ...this.dellaSquadra(p), ...this.delleZone(), ...this.deiComprati(p),
-        percentoTenacia: percento(1 - G.tenacia.resta), percentoMorale: percento(G.morale.danno), massimoCerone: G.cerone.massimo, percentoCerone: percento(G.cerone.parte), curaCerone: G.cerone.cura, percentoContro: percento(G.contrattacco.blocco), ...this.braci(p), ...this.parata(p), massimoFavore: G.favore.massimo, percentoFavore: percento(G.favore.danno), percentoFavoreNemici: percento(G.favore.nemici), puntiOvazione: G.favore.ovazione.punti, energiaOvazione: G.favore.ovazione.energia, turniSfida: D.azioniNemici.sfida.turni, percentoVetro: percento(G.corazza.subiti), percentoSchegge: percento(G.corazza.rimbalzo), moltEsposto: G.corazza.esposto, massimoRisonanza: D.elementi.risonanza.massimo, moltRisonanza: D.elementi.risonanza.molt, percentoSotto: percento(G.rinascita.sotto / volte), percentoFino: percento(G.rinascita.a / volte), percentoMaledetto: R.valoriTratto('pattoSangue').difesa, percentoSchiena: percento(1 - D.ulti.schiena.parte), turniMaledetto: D.tratti.pattoSangue.turni };
+        percentoQuota: percento(G.quote.cresce), percentoTenacia: percento(1 - G.tenacia.resta), percentoMorale: percento(G.morale.danno), massimoCerone: G.cerone.massimo, percentoCerone: percento(G.cerone.parte), curaCerone: G.cerone.cura, percentoContro: percento(G.contrattacco.blocco), ...this.braci(p), ...this.parata(p), massimoFavore: G.favore.massimo, percentoFavore: percento(G.favore.danno), percentoFavoreNemici: percento(G.favore.nemici), puntiOvazione: G.favore.ovazione.punti, energiaOvazione: G.favore.ovazione.energia, turniSfida: D.azioniNemici.sfida.turni, percentoVetro: percento(G.corazza.subiti), percentoSchegge: percento(G.corazza.rimbalzo), moltEsposto: G.corazza.esposto, massimoRisonanza: D.elementi.risonanza.massimo, moltRisonanza: D.elementi.risonanza.molt, percentoSotto: percento(G.rinascita.sotto / volte), percentoFino: percento(G.rinascita.a / volte), percentoMaledetto: R.valoriTratto('pattoSangue').difesa, percentoSchiena: percento(1 - D.ulti.schiena.parte), turniMaledetto: D.tratti.pattoSangue.turni };
   },
   // Che cosa passare a segna per il testo di una mossa o di un buff. La ulti nominata da una skill di solito è quella di un altro, tranne per chi con le skill carica la sua
   diMossa(id, eroe) { return D.ulti[id] ? id : { energia: eroe, ulti: D.skill[id]?.carica ? eroe : null }; },
@@ -118,7 +118,7 @@ const Glossario = {
   // La run in cui leggere i numeri di qualcuno: quella in corso se c'è, altrimenti una di prova con ciò che ha adesso
   runDi(chi, p) {
     const corrente = R.inCorso(p.stato) && (chi === 'coppia' ? R.coppia(p.stato).length > 1 : p.stato.eroi.some(e => e.id === chi)) ? p.stato : null;
-    return corrente || (chi === 'coppia' ? R.nuovaRun(0, p.progressi) : R.runDiProva(p.progressi, chi));
+    return corrente || (chi === 'coppia' ? R.runInsieme(p.progressi) : R.runDiProva(p.progressi, chi));
   },
   // Lo stesso per una ulti di John o di Jane da soli: in campo con l'altro non c'è
   runSola(ulti, p) { const { di } = D.ulti[ulti]; return R.inCorso(p.stato) && R.solitario(p.stato)?.id === di ? p.stato : R.runSola(p.progressi, di); },
@@ -138,8 +138,8 @@ const Glossario = {
   // primo: quanto costa il primo errore, passo: quanto in più ogni altro
   // colpi: quelli che peggiorano con i reati, e reato: di quanto
   valoriRegola(u, p) {
-    const { regola: r } = u, { regola: k, riduzioneConEvocati } = D.nemici[u.tipo], cento = x => Math.round((x || 0) * 100), colpi = [D.nemici[u.tipo].schema, ...(D.nemici[u.tipo].atti || [])].flat().filter((a, i, l) => D.azioniNemici[a].parteReato && l.indexOf(a) === i), passo = cento(k.premio?.parte) / (u.volte || 1);
-    return { ...r, primo: cento(k.pena?.parte ?? k.errore?.da ?? k.linfa), primoTutti: cento(k.pena?.tutti), passo: cento(k.errore?.passo), adesso: cento(k.pena?.parte) * r.errori, premio: r.premio.parte, cura: r.premio.cura, passoPremio: passo, massimoPremio: r.premio.massimo,
+    const { regola: r } = u, { regola: k, riduzioneConEvocati } = D.nemici[u.tipo], cento = x => Math.round((x || 0) * 100), colpi = [D.nemici[u.tipo].schema, ...(D.nemici[u.tipo].atti || [])].flat().filter((a, i, l) => D.azioniNemici[a].parteReato && l.indexOf(a) === i), passo = Math.round((k.premio?.parte || 0) * 1000) / 10 / (u.volte || 1);
+    return { ...r, guida: p.stato?.guida ? p.nomeEroe(p.stato.guida) : '', primo: cento(k.pena?.parte ?? k.errore?.da ?? k.linfa), primoTutti: cento(k.pena?.tutti), passo: cento(k.errore?.passo), adesso: cento(k.pena?.parte) * r.errori, premio: r.premio.parte, cura: r.premio.cura, passoPremio: passo, massimoPremio: r.premio.massimo,
              moltEsposto: D.generali.corazza.esposto, coperto: cento(riduzioneConEvocati), scorza: cento(k.scorza), passaPoco: cento(k.passa?.[0]), passaTanto: cento(k.passa?.at(-1)), toga: cento(k.toga), colpi: colpi.map(a => p.t(`azioniNemici.${a}`)).join(p.t('grafica.regole.e')), reato: cento(D.azioniNemici[colpi[0]]?.parteReato), condanna: r.costa, energiaCondanna: D.generali.leggi.condanna.energia, perDebito: cento(k.danno), ognuno: cento(k.interessi), calma: cento(k.calma), percentoVetro: cento(D.generali.corazza.subiti) };
   },
   // Chi ha le leggi ma non la toga certe parole le dice in un altro modo
@@ -169,7 +169,7 @@ const Glossario = {
     const chi = D.ulti[mossa]?.di ?? Object.keys(D.personaggi).find(e => D.personaggi[e].skill.includes(mossa) || D.personaggi[e].passiva === mossa);
     const nome = T[gruppo][mossa].nome, corrente = R.inCorso(p.stato) ? p.stato : null;
     const con = D.ulti[mossa]?.con, tutti = [chi, con].filter(Boolean);
-    const stato = D.ulti[mossa]?.sola ? this.runSola(mossa, p) : corrente && tutti.every(x => corrente.eroi.some(e => e.id === x)) ? corrente : con ? R.runInDue(p.progressi, mossa) : chi ? R.runDiProva(p.progressi, chi) : R.nuovaRun(0, p.progressi);
+    const stato = D.ulti[mossa]?.sola ? this.runSola(mossa, p) : corrente && tutti.every(x => corrente.eroi.some(e => e.id === x)) ? corrente : con ? R.runInDue(p.progressi, mossa) : chi ? R.runDiProva(p.progressi, chi) : R.runInsieme(p.progressi);
     const valori = gruppo === 'skill' ? R.valoriSkill(stato, chi, mossa) : gruppo === 'passive' ? R.valoriPassiva(stato, chi, mossa) : R.valoriUlti(stato, mossa);
     return { nome: chi ? `${nome} (${tutti.map(x => p.nomeEroe(x)).join(' + ')})` : nome, testo: p.descrivi(stato, gruppo, mossa, valori) + (con ? '\n' + this.energieInDue(stato, mossa, p) : '') };
   },

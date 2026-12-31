@@ -2,6 +2,7 @@
 // Le prove nella pagina vogliono Playwright con Chromium: dove non c'è si saltano
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path'), os = require('os'), http = require('http'), zlib = require('zlib');
 const { execFileSync } = require('child_process'), { pathToFileURL } = require('url'), { crc } = require('../grafica/strumenti/tela.js');
+const leggiWebp = require('./leggi-webp.js');
 const radice = path.join(__dirname, '..'), grafica = path.join(radice, 'grafica'), genera = path.join(grafica, 'strumenti/genera.js');
 const pagina = fs.readFileSync(path.join(grafica, 'index.html'), 'utf8'), script = [...pagina.matchAll(/<script(?: src="|>Caricamento\.disegni\(')([^"'$]+)["']/g)].map(m => m[1]);
 const compresso = f => zlib.gzipSync(fs.readFileSync(path.join(grafica, f))).length / 1024;
@@ -29,7 +30,8 @@ test('la barra è a tinte piatte, e con i colori del gioco', () => {
 
 /* I disegni: quelli in generati/, rimessi insieme come fa avvio.js, sono uguali ai file di partenza pixel per pixel, trasparenti compresi */
 const IMMAGINI = new Function(fs.readFileSync(path.join(grafica, 'generati/immagini.js'), 'utf8') + '; return IMMAGINI;')();
-function apri(b) {                            // un PNG qualsiasi tra i nostri: RGBA o a tavolozza, con tutti i filtri. Scritto a parte da strumenti/png.js, che è ciò che si controlla
+function apri(b) {                            // un PNG qualsiasi tra i nostri: RGBA o a tavolozza, con tutti i filtri. Scritto a parte da strumenti/png.js, che è ciò che si controlla. I WebP in leggi-webp.js
+  if (b.toString('latin1', 8, 12) === 'WEBP') return leggiWebp(b);
   const l = b.readUInt32BE(16), a = b.readUInt32BE(20), bit = b[24], tipo = b[25], pezzi = {};
   assert.ok((tipo === 6 && bit === 8) || tipo === 3, `tipo ${tipo}, ${bit} bit`);
   for (let o = 8; o < b.length; o += 12 + b.readUInt32BE(o)) {
@@ -53,7 +55,7 @@ function apri(b) {                            // un PNG qualsiasi tra i nostri: 
   return { l, a, px };
 }
 test('i disegni riscritti sono identici a quelli di partenza, pixel per pixel', () => {
-  const nomi = new Set(), pronti = new Map(), foto = dati => apri(Buffer.from(dati.replace('data:image/png;base64,', ''), 'base64'));
+  const nomi = new Set(), pronti = new Map(), foto = dati => apri(Buffer.from(dati.replace(/^data:image\/(png|webp);base64,/, ''), 'base64'));
   JSON.stringify(require('../grafica/aspetto.js'), (k, v) => { if (typeof v === 'string' && v.endsWith('.png')) nomi.add(v); return v; });
   assert.deepEqual(Object.keys(IMMAGINI).sort(), [...nomi].sort());
   const rifatto = nome => {
@@ -74,12 +76,19 @@ test('i disegni riscritti sono identici a quelli di partenza, pixel per pixel', 
   }
 });
 test('genera.js: niente è rimasto indietro', () => assert.match(execFileSync('node', [genera, '--controlla']).toString(), /Tutto aggiornato/));
-test('png.js: un disegno con troppi colori, o con un formato diverso, resta com\'è', () => {
-  const png = require('../grafica/strumenti/png.js');
-  assert.equal(png.scrivi({ l: 257, a: 1, px: Uint32Array.from({ length: 257 }, (_, i) => 0xff000000 + i) }), null);
-  const tavolozza = png.scrivi({ l: 3, a: 1, px: Uint32Array.of(0xff0000ff, 0x80102030, 0) });
-  assert.equal(png.leggi(tavolozza), null, 'è già a tavolozza');
-  assert.deepEqual([...apri(tavolozza).px], [0xff0000ff, 0x30201080, 0], 'i velati restano velati');
+test('webp.js: qualunque disegno torna com\'era, e con troppi colori non si scrive', () => {
+  const { scrivi } = require('../grafica/strumenti/webp.js');
+  assert.equal(scrivi({ l: 257, a: 1, px: Uint32Array.from({ length: 257 }, (_, i) => 0xff000000 + i) }), null);
+  assert.deepEqual([...leggiWebp(scrivi({ l: 3, a: 1, px: Uint32Array.of(0xff0000ff, 0x80102030, 0) })).px], [0xff0000ff, 0x30201080, 0], 'i velati restano velati');
+  let seme = 7;
+  const caso = n => (seme = seme * 48271 % 2147483647) % n;
+  for (const colori of [1, 2, 3, 4, 5, 16, 17, 100, 256]) for (const [l, a] of [[1, 1], [1, 9], [7, 1], [33, 20], [130, 70]]) for (const ripete of [1, 12]) {
+    const tinte = Uint32Array.from({ length: colori }, (_, i) => (caso(3) ? 0xff000000 : caso(256) * 2 ** 24) + i * 65793 + caso(9)), px = new Uint32Array(l * a);
+    for (let i = 0, c = 0; i < px.length; i++) px[i] = c = i && caso(ripete) ? c : tinte[caso(colori)];
+    const letto = leggiWebp(scrivi({ l, a, px }));
+    assert.deepEqual([letto.l, letto.a], [l, a]);
+    assert.ok(letto.px.every((c, i) => c === Buffer.from(Uint32Array.of(px[i]).buffer).readUInt32BE(0)), `${colori} colori, ${l}x${a}`);
+  }
 });
 
 /* Nella pagina vera */

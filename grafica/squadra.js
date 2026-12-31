@@ -21,7 +21,7 @@ Object.assign(Schermate.prototype, {
       titolo: this.sq(gilda.length ? 'due' : 'titolo'), elenco: 'storia', regione, noti: [[...squadra, ...fuori], tutta],
       gruppi: [{ nome: gilda.length ? this.sede('storia') : this.sq('viene'), ids: squadra, posti: R.partyMassimo(pr, regione) }, ...(gilda.length ? [{ nome: this.sede('squadra'), ids: gilda, posti: R.postiGilda(regione), tinta: ASPETTO.colori.essenza }] : [])],
       fuori: { nome: this.sq('casa'), ids: [...fuori, ...sede] },
-      mossa: id => (tutta.includes(id) ? (sede.length ? { testo: chi => this.sq('scambia', { chi }), vivo: sede.includes(id), azione: () => this.cominciaScambio(id) } : { perche: this.sq('tuttaGilda') }) : protagonista(id) ? { perche: this.sq('sempre') } : squadra.includes(id) ? { testo: chi => this.sq('lascia', { chi }), azione: fatto(() => R.lasciaRecluta(pr, id, regione)) }
+      mossa: id => (tutta.includes(id) ? (sede.length ? { testo: chi => this.sq('scambia', { chi }), vivo: sede.includes(id), azione: () => this.cominciaScambio(id) } : { perche: this.sq('tuttaGilda') }) : protagonista(id) ? { perche: p.rapito ? p.t('rapimento.guida', { chi: p.rapito, guida: p.nomeEroe(id) }) : this.sq('sempre') } : squadra.includes(id) ? { testo: chi => this.sq('lascia', { chi }), azione: fatto(() => R.lasciaRecluta(pr, id, regione)) }
         : suoPosto(id) ? { testo: chi => this.sq('alPosto', { chi }), chi: suoPosto(id), vivo: true, nota: perche(id, suoPosto(id)), azione: fatto(() => R.scegliRecluta(pr, id, true, regione)) }
         : { testo: chi => this.sq('porta', { chi }), vivo: true, azione: R.squadraPiena(pr, regione) ? () => this.cominciaScambio(id) : fatto(() => R.scegliRecluta(pr, id, true, regione)) }),
       conChi: id => (sede.includes(id) ? gilda : gilda.includes(id) ? sede : squadra.filter(x => !protagonista(x))),
@@ -193,7 +193,9 @@ Object.assign(Schermate.prototype, {
     c.testo(x + 34, y + 1, this.accorcia(c, p.nomeEroe(id), meta - 34), C.oro);
     c.testo(x + 34, y + 15, this.accorcia(c, [classe || this.sq(`ruoli.${ruolo}.nome`), elemento && p.t('gilda.elementi.' + elemento)].filter(Boolean).join(', '), meta - 34), C.tenue);
     let Y = y + 34;
-    for (const r of c.aCapo(this.sq(`ruoli.${ruolo}.testo`), meta)) { c.testo(x, Y, r, C.testo); Y += 14; }
+    // Senza l'altro, in squadra o al villaggio, non ha né Intesa né ulti in due: dalla prima Stampede ne ha una sua
+    const solo = R.soleAperte(p.progressi) && (p.progressi.rapito ? ruolo === 'protagonista' : M.gruppi.some(g => R.daSoloIn(g.ids, id)));
+    for (const r of c.aCapo(this.sq(`ruoli.${ruolo}.${solo ? 'solo' : 'testo'}`), meta)) { c.testo(x, Y, r, C.testo); Y += 14; }
     if (mossa.nota) { Y += 4; for (const r of c.aCapo(mossa.nota, meta)) { c.testo(x, Y, r, C.oro); Y += 14; } }
     // Con chi si combina, in due colonne se il riquadro è basso
     const X = basso ? x + meta + tra : x, righe = this.legamiDi(M, id).map(k => { const da = Math.min(k.chi.length, 3) * 22 + 4; return { ...k, da, testo: c.aCapo(k.nomi, meta - da) }; });
@@ -305,6 +307,7 @@ Object.assign(Schermate.prototype, {
       return { g, chi: [...(due ? [['lui', 'lei']] : []), ...g.ids.filter(id => R.ultiDi(id) || (daSolo(id) && R.soleAperte(pr))).map(id => [id])].map(ids => ({ ids, ulti: this.vociUlti(ids[0], pr).filter(v => !v.con && !!v.sola === (ids.length < 2 && daSolo(ids[0]))) })) };
     });
     for (const { chi } of righe) for (const { ids, ulti } of chi) voci.push(...ulti.map(v => ({ ...v, di: ids[0] })));
+    if (!voci.length) return;                 // uno dei due da solo, senza nessuno che abbia una ulti sua
     if (!voci.some(v => v.u === this.ultiVista)) this.ultiVista = voci.find(v => v.sua).u;
     const vista = voci.find(v => v.u === this.ultiVista), fa = v => (v.scelta && !v.sua ? () => { if (this.ultiAScelta(v.di, pr).scegli(v.u)) { this.ultiVista = v.u; this.cambiata(); } } : this.versoSala(v));
     this.prendiUlti = fa(vista);

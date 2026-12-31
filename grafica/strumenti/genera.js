@@ -2,7 +2,7 @@
 //   node grafica/strumenti/genera.js              aggiorna grafica/generati/
 //   node grafica/strumenti/genera.js --controlla  dice se grafica/generati/ è rimasto indietro (esce con 1)
 //   node grafica/strumenti/genera.js --unico F    scrive anche tutto il gioco in un solo file HTML
-const fs = require('fs'), path = require('path'), crypto = require('crypto'), png = require('./png.js');
+const fs = require('fs'), path = require('path'), crypto = require('crypto'), png = require('./png.js'), webp = require('./webp.js');
 const grafica = path.join(__dirname, '..'), leggi = f => fs.readFileSync(path.join(grafica, f));
 const AVVISO = da => `// File generato da ${da}: non modificarlo a mano. Si rifà con: node grafica/strumenti/genera.js\n`;
 
@@ -19,10 +19,10 @@ function regole() {
   }).join('\n');
 }
 
-// Immagini e carattere scritti dentro a uno script: aperti da file, WebGL non li accetterebbe. Le immagini si riscrivono leggere (png.js), con gli stessi
-// identici pixel; i livelli di un pezzo di gear, e le tappe di una mappa, si somigliano, quindi di quasi tutti basta il ritocco da disegnare sopra a un altro.
+// Immagini e carattere scritti dentro a uno script: aperti da file, WebGL non li accetterebbe. Le immagini si riscrivono in WebP senza perdite (webp.js), con gli stessi
+// identici pixel; i livelli di un pezzo di gear, le tappe di una mappa e le barre della Torre si somigliano, quindi di quasi tutti basta il ritocco da disegnare sopra a un altro.
 // Una voce è l'immagine intera, oppure [nome di quella sotto, ritocco] (il ritocco manca se sono uguali): le rimette insieme avvio.js.
-const A_STRATI = /\/(gear\/|mappa-)/, SCRITTO = 'generati/immagini.js', IMPRONTE = 'generati/impronte.json';
+const A_STRATI = /\/(gear\/|mappa-|finale-pagoIo|torre(?=[-.]))/, SCRITTO = 'generati/immagini.js', IMPRONTE = 'generati/impronte.json';
 const impronta = (...cose) => { const h = crypto.createHash('sha256'); for (const c of cose.map(c => Buffer.from(c))) h.update(c.length + ' ').update(c); return h.digest('hex').slice(0, 16); };
 const testo = f => leggi(f).toString().replace(/\r\n/g, '\n');          // su Windows git può cambiare gli a capo
 const ASPETTO = require('../aspetto.js');
@@ -30,8 +30,8 @@ const ASPETTO = require('../aspetto.js');
 function immagini() {
   const nomi = new Set();
   JSON.stringify(ASPETTO, (k, v) => { if (typeof v === 'string' && v.endsWith('.png')) nomi.add(v); return v; });
-  const file = Object.fromEntries([...nomi].map(n => [n, leggi(n)])), modo = impronta(testo('strumenti/png.js'));
-  // Riscriverle tutte prende mezzo minuto: si riusa ciò che c'è già, se è rimasto com'era. impronte.json dice da quali disegni è nato, e il gioco non lo carica
+  const file = Object.fromEntries([...nomi].map(n => [n, leggi(n)])), modo = impronta(testo('strumenti/png.js'), testo('strumenti/webp.js'));
+  // Riscriverle tutte prende due o tre minuti: si riusa ciò che c'è già, se è rimasto com'era. impronte.json dice da quali disegni è nato, e il gioco non lo carica
   let prima = { voci: {} }, pronte = {};
   try {
     const segno = JSON.parse(leggi(IMPRONTE));
@@ -41,7 +41,7 @@ function immagini() {
   if (prima.tutto === tutto) return Object.fromEntries([SCRITTO, IMPRONTE].map(f => [f, testo(f)]));
   if (prima.tutto) for (const [, n, voce] of testo(SCRITTO).matchAll(/^  '(.+?)': (.+),$/gm)) pronte[n] = voce;
 
-  const viste = {}, voci = {}, chiavi = {}, dati = b => `'data:image/png;base64,${b.toString('base64')}'`;
+  const viste = {}, voci = {}, chiavi = {}, dati = (b, tipo = 'webp') => `'data:image/${tipo};base64,${b.toString('base64')}'`;
   for (const n of nomi) {                     // nell'ordine di aspetto.js, dove i livelli sono in fila
     let sotto = null, meno = Infinity;
     const disegno = A_STRATI.test(n) ? png.leggi(file[n]) : null;
@@ -52,9 +52,9 @@ function immagini() {
     }
     chiavi[n] = impronta(modo, file[n], sotto ? sotto.n : '', sotto ? file[sotto.n] : '');
     if (prima.voci[n] === chiavi[n] && pronte[n]) { voci[n] = pronte[n]; continue; }
-    const letto = disegno || png.leggi(file[n]), riscritto = letto && png.scrivi(letto), intera = riscritto && riscritto.length < file[n].length ? riscritto : file[n];
-    const sopra = sotto && meno ? png.scrivi(png.ritocco(disegno, sotto.disegno)) : null;
-    voci[n] = sotto && !meno ? `['${sotto.n}']` : sopra && sopra.length < intera.length ? `['${sotto.n}', ${dati(sopra)}]` : dati(intera);
+    const letto = disegno || png.leggi(file[n]), intera = letto && webp.scrivi(letto);         // con troppi colori, o se è un PNG diverso dai nostri, resta com'è
+    const sopra = sotto && meno ? webp.scrivi(png.ritocco(disegno, sotto.disegno)) : null;
+    voci[n] = sotto && !meno ? `['${sotto.n}']` : sopra && sopra.length < (intera || file[n]).length ? `['${sotto.n}', ${dati(sopra)}]` : intera ? dati(intera) : dati(file[n], 'png');
   }
 
   const scritto = AVVISO('grafica/aspetto.js') + `const IMMAGINI = {\n${[...nomi].sort().map(n => `  '${n}': ${voci[n]},\n`).join('')}};\n` +

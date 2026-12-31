@@ -403,7 +403,7 @@ class Stanza extends Phaser.Scene {
   presoDi(id) { return [...this.attori.values()].find(a => a.chi === id && a.vivo) || [...this.attori.values()].reverse().find(a => a.chi === id); }
   puntoDi({ tipo, posto: { gruppo, indice } }) {
     const p = this.formato.posti;
-    if (gruppo === 'eroi') { const { stato } = this.partita; return inFilaPer(stato) ? postoInFila(p, tipo, stato) : postoEroe(p.eroi, tipo, stato.eroi.map(e => e.id)); }
+    if (gruppo === 'eroi') { const stato = this.comparsa || this.partita.stato; return inFilaPer(stato) ? postoInFila(p, tipo, stato) : postoEroe(p.eroi, tipo, stato.eroi.map(e => e.id)); }
     if (gruppo === 'trono') return this.postoTrono();
     if (gruppo === 'capo') return p.capo;
     const lista = p[gruppo] || p.nemici[gruppo - 1];   // coppia, evocati, branco, traCapi
@@ -421,7 +421,7 @@ class Stanza extends Phaser.Scene {
     for (const o of [this.fiamma, ...this.braci.map(b => b.o)]) o.setVisible(!this.giorno && !a.senzaFiamma);
     const grani = a.grani || ASPETTO.polvere.colori;
     this.grani.forEach((g, i) => g.o.setFillStyle(grani[i % grani.length]));
-    ASPETTO.sfondo.forEach((s, i) => this.strati[i].setTexture(s.fogli[regione]));
+    ASPETTO.sfondo.forEach((s, i) => this.strati[i].setTexture(s.fogli[a.stanza || regione]));
     this.altroLato.setTexture(this.vicino.texture.key);
     this.fisse?.forEach(l => this.luci.spegni(l));
     this.fisse = (a.luci || []).map(([x, y, raggi]) => this.luci.accendi({ x, y }, raggi, a.torcia));

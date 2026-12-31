@@ -54,7 +54,7 @@ Object.assign(Pannello.prototype, {
   },
   disegnaTarghe() {
     this.postiStati.clear();
-    const p = this.partita, inGioco = ['avanza', 'azione', 'parata'].includes(p.stato.fase), posti = [], presi = [], mirando = !!p.mostrata && (p.mioTurno || p.staMirando), provoca = mirando && p.provocato(p.mostrata);   // provoca: chi costringe la mossa scelta su di sé. Gli altri si spengono
+    const p = this.partita, inGioco = ['avanza', 'azione', 'parata', 'paga'].includes(p.stato.fase), posti = [], presi = [], mirando = !!p.mostrata && (p.mioTurno || p.staMirando), provoca = mirando && p.provocato(p.mostrata);   // provoca: chi costringe la mossa scelta su di sé. Gli altri si spengono
     const registri = [...p.vista.values()].filter(u => u.scritti?.length && u.pv > 0);   // chi tiene un registro, e i nomi che ci sono dentro
     for (const n of [...p.stato.nemici, ...p.stato.eroi]) {
       const u = p.vista.get(n.id), attore = this.scena.attori.get(n.id), t = this.targa(n.id), visibile = !!attore && !attore.svanito && u.pv > 0 && inGioco;
@@ -71,7 +71,7 @@ Object.assign(Pannello.prototype, {
       const su = (x, y, testo, colore) => { const o = this.scritta(x, y, testo, colore); t.pezzi.add(o); return o; };
       const alta = attore.a.piedi[1];
       t.z.setSize(attore.a.fianco * 2 + 40, alta + (attore.eroe ? 20 : 54 + BARRA_NEMICO));
-      if (attore.eroe) { const scritte = this.targaEroe(u, t, su, alta, attore.casa.x); if (p.pozzo) presi.push(...scritte.map(([x, y, l, a]) => [x, attore.casa.y + y, l, a])); }
+      if (attore.eroe) { const strisce = [], scritte = this.targaEroe(u, t, su, alta, attore.casa.x, strisce); presi.push(...[...(this.scena.formato.cima ? [] : strisce), ...(p.pozzo ? scritte : [])].map(([x, y, l, a]) => [x, attore.casa.y + y, l, a])); }
       else posti.push({ n, u, t, su, attore, alta });
     }
     // Prima vita e stati di tutti, poi le intenzioni: ognuna cerca un posto libero sopra al suo nemico, i boss per primi perché le loro sono le più grandi, cominciando da quello contro il bordo
@@ -81,6 +81,7 @@ Object.assign(Pannello.prototype, {
     this.disponiNomi(posti);
     this.disponiStati(posti);
     presi.push(...posti.map(q => q.targa));
+    this.nomiAdesso = posti.map(q => q.targa);   // li scansa il danno totale
     for (const r of [...(this.scena.formato.cima ? [] : this.inVista().map(e => e.posto)), !this.scena.formato.legenda.inBasso && this.legenda.riquadro, this.guida.riquadro]) if (r) { const [x, y, l, a] = r, [ix, iy] = this.scena.formato.inquadra, { nemici } = ASPETTO.inquadratura; presi.push([x + ix + nemici, y + iy, l, a]); }
     const lunga = q => p.previsioni[q.n.id]?.perfora && p.previsioni[q.n.id].colpi.length > 3;   // un colpo che ne attraversa tanti è il più largo da scrivere: sceglie per primo
     this.postiIntento.clear();
@@ -138,13 +139,14 @@ Object.assign(Pannello.prototype, {
     });
     return Math.min(...alti) - this.scena.formato.inquadra[1];
   },
-  targaEroe(u, { g, pezzi }, su, alta, X) {   // X: dove sta, perché la targa non esca dallo schermo
+  targaEroe(u, { g, pezzi }, su, alta, X, posti = []) {   // X: dove sta, perché la targa non esca dallo schermo. posti: ci mette dove finiscono le strisce, perché in orizzontale le intenzioni le lascino libere
     const p = this.partita, C = ASPETTO.colori, aiuto = p.aiuti().get(u.id), mosso = p.spostamenti().get(u.id), [da, fino] = this.bordi();
     if (aiuto?.mirabile || this.puntato === u.id) this.angoli(g, alta, 17, p.indicato?.() === u.id);
     const strisce = this.strisceEroe(u, this.scena.formato.cima && (aiuto || p.inPericolo.has(u.id)), !this.scena.formato.cima ? Infinity : aiuto || mosso ? STRISCE_IN_PIEDI - 1 : STRISCE_IN_PIEDI);   // in verticale lo spazio sopra alla testa è poco: basta sapere che può cadere, o che cosa cambia la mossa scelta
     strisce.forEach((r, k) => {               // la prima in alto, l'ultima attaccata alla testa
       const l = r.reduce((t, i) => t + i.l, 4), y = -alta - 4 - (strisce.length - k) * STRISCIA;
       let x = Math.max(da, Math.min(fino - l, X - Math.ceil(l / 2))) - X;
+      posti.push([X + x, y, l, STRISCIA]);
       this.scheda(x, y, l, STRISCIA, C.fondo, C.bordo, g);
       for (const { icona, numero, l: li, altri } of r) if (altri) su(x + 4, y + 4, numero, C.oro); else { pezzi.add(this.scena.add.image(x + 2, y + 2, ASPETTO.icone.foglio, ASPETTO.icone.nomi.indexOf(icona)).setOrigin(0)); su(x + 16, y + 4, numero, C.testo); x += li; }
     });
@@ -189,7 +191,7 @@ Object.assign(Pannello.prototype, {
     const dopo = Math.max(0, ((!u.scala && barre) || 1) - u.barra), lungo = Math.floor((72 - 3 * (dopo - 1)) / dopo);   // quante barre ci sono dopo questa: un pezzo per ognuna. Un guardiano richiamato ha solo questa
     if (dopo) y -= 4;
     for (let i = 0; i < dopo; i++) this.barra(g, -36 + i * (lungo + 3), y, i < dopo - 1 ? lungo : 72 - i * (lungo + 3), 2, 1, C.vita);
-    this.vitaSuBarra(su, dopo ? y + 4 : y, u.pv, bx, bl);
+    this.vitaSuBarra(su, dopo ? y + 4 : y, u.pv, bx, bl, this.affollato(n));
     const breve = !mirato && !p.occupato && p.maledira !== n.id && this.inBreve(n);
     const muore = mirato && (premio?.cade || !esito && perde >= u.pv && !dopo) && !(rinasce && R.rinasceAncora(u));   // questa mossa lo finisce
     const vita = mirato ? this.danno(n, { esito: detto, previsto, passa, breve: stretti, muore }) : p.maledira === n.id ? p.t('ui.saraMaledetto') : breve ? breve.testo : p.nome(n.id);
@@ -216,8 +218,8 @@ Object.assign(Pannello.prototype, {
     for (const q of posti) q.targa = q.nome.disegna(scarti[nomi.indexOf(q.nome)]);
   },
   // La vita si legge sulla barra, con un bordo scuro che la stacca da ogni colore. Il bordo riempie i vuoti, quindi attorno al punto delle migliaia c'è un po' di spazio in più: 1.000.000 e 100.000 si distinguono a colpo d'occhio
-  vitaSuBarra(su, y, vita, da = -36, l = LARGA_NEMICO) {
-    const conta = t => { const pezzi = t.split(/(\D)/); return { pezzi, largo: pezzi.reduce((t, x) => t + this.larga(x), pezzi.length - 1) }; }, intera = conta(this.partita.cifra(vita)), { pezzi, largo } = intera.largo > l ? conta(this.partita.breve(vita)) : intera;   // l: quanto è lunga la barra. Dai cento milioni in su, contro un'ombra affrontata più volte insieme, si scrive corta
+  vitaSuBarra(su, y, vita, da = -36, l = LARGA_NEMICO, corta = false) {   // corta: in cinque le barre si coprono un po', e una cifra corta si legge lo stesso
+    const conta = t => { const pezzi = t.split(/(\D)/); return { pezzi, largo: pezzi.reduce((t, x) => t + this.larga(x), pezzi.length - 1) }; }, intera = conta(this.partita.cifra(vita)), { pezzi, largo } = corta || intera.largo > l ? conta(this.partita.breve(vita)) : intera;   // l: quanto è lunga la barra. Dai cento milioni in su, contro un'ombra affrontata più volte insieme, si scrive corta
     let x = da + Math.floor((l - largo) / 2);
     const messi = pezzi.map(t => { const q = [x, t]; x += this.larga(t) + 1; return q; });
     for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) for (const [X, t] of messi) su(X + dx, y + 1 + dy, t, 0x14111c);

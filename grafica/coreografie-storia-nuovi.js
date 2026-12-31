@@ -1,5 +1,5 @@
 /* COREOGRAFIE DEI QUATTRO CHE SI COMPRANO PER LA STORIA: Gualtiero (ferro e serrature), Ettore (tagli, filo e ampolle), Ivo (mannaia e ceppo), Zaira (i tarocchi). Prima gli attrezzi, poi le ulti e le skill.
-   Stesse regole di coreografie.js e mosse.js. Usa i pezzi di tutti gli altri file di coreografie. In fondo c'è la corda di Nilo quando risponde a un compagno. */
+   Stesse regole di coreografie.js e mosse.js. Usa i pezzi di tutti gli altri file di coreografie. */
 {
 const FERRO = [0x5a6078, 0xc8d0e0], LEGNO = [0x4a2c1c, 0x8a5a34, 0xd8a868];
 // Mette dei punti al loro posto: s la misura, a l'angolo
@@ -740,20 +740,6 @@ Object.assign(MOSSE, {
     G.pulviscolo(b.x, b.y, { colori: C.viola, quanti: 14, alto: 66, giu: true });
     S.scossa(3);
     await G.pausa(110);
-  },
-  // Nilo risponde: la corda è già attaccata, basta tirare
-  async corda({ G, S, chi, b, m }) {
-    const da = { x: chi.x + chi.verso * 14, y: chi.y - 24 }, s = strada([[da.x, da.y], [b.petto.x, b.petto.y]]);
-    G.metti('davanti', 460, (g, k) => FILI.arpione(g, s, k > 0.8 ? s.lunga * (k - 0.8) * 4 : 0, s.lunga));
-    await G.pausa(80);
-    chi.anima('attacco');
-    await G.pausa(110);
-    Effetti.fai('aggancio');
-    if (b.vivo) b.scarto = -chi.verso * 13;
-    lampo(S, b, m.luce, false, 340);
-    G.taglio(b.petto.x, b.petto.y, tra(b.petto.x, da.x, 0.4), tra(b.petto.y, da.y, 0.4), 9, C.acqua, { dura: 240 });
-    G.polvere(b.x, b.y + 2, 24, C.polvere, { misura: 0.7, dura: 340, quanti: 5 });
-    S.scossa(2);
   },
 });
 }

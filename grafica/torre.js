@@ -16,7 +16,7 @@ class QuadroTorre extends Mattoni {
     if (x + l <= largo) return [1, -1].map((passo, i) => ({ passo, x, y: Math.floor(fondo / 2) - a - stacco / 2 + i * (a + stacco), l, a }));
     return [1, -1].map((passo, i) => ({ passo, x: centro - l - stacco / 2 + i * (l + stacco), y: Math.max(4, cima(quanti - 1) - su - a - stacco), l, a }));
   }
-  // piani: dal basso, { id, nome, foglio, stendardo, scelto, cantiere }. cantiere: la zona non c'è ancora, davanti ha un'impalcatura. terra: le lezioni, { id, nome, scelto }, dietro alla porta. sotto: i Sotterranei, allo stesso modo, se sono aperti. gruppo: chi aspetta davanti alla porta.
+  // piani: dal basso, { id, nome, foglio, stendardo, scelto, cantiere, chiusa }. cantiere: la zona non c'è ancora, davanti ha un'impalcatura. chiusa: c'è, ma adesso non ci si entra. terra: le lezioni, { id, nome, scelto }, dietro alla porta. sotto: i Sotterranei, allo stesso modo, se sono aperti. gruppo: chi aspetta davanti alla porta.
   // Restituisce i riquadri da toccare, contati dall'angolo del disegno: { id, x, y, l, a }. Per primi quelli delle frecce, che portano al posto sopra o sotto a quello scelto
   mostra(inquadra, largo, alto, piani, sotto, terra, gruppo, livello) {
     this.pulisci();
@@ -44,7 +44,7 @@ class QuadroTorre extends Mattoni {
     });
 
     const l = M.targa;
-    posti.forEach(({ nome, scelto, da, a, targa, cantina, cantiere }) => {
+    posti.forEach(({ nome, scelto, da, a, targa, cantina, cantiere, chiusa }) => {
       if (cantina) this.cantina(centro, da, largo);
       const g = this.tela(), x = centro - Math.floor(l / 2), y = da + targa;
       if (scelto) for (const [bordo, colore] of [[0, 0x14111c], [1, C.bordoVivo]]) {
@@ -52,7 +52,7 @@ class QuadroTorre extends Mattoni {
         g.fillStyle(colore).fillRect(X, Y, L, s).fillRect(X, Y + A - s, L, s).fillRect(X, Y, s, A).fillRect(X + L - s, Y, s, A);
       }
       this.scheda(x, y, l, 16, scelto ? C.scelta : C.scheda, scelto ? C.bordoVivo : 0x8a93bd, g);
-      this.testo(centro - Math.floor(this.larga(nome) / 2), y + 3, nome, scelto ? C.oro : cantiere ? C.tenue : C.testo);
+      this.testo(centro - Math.floor(this.larga(nome) / 2), y + 3, nome, scelto ? C.oro : cantiere || chiusa ? C.tenue : C.testo);
     });
     const scale = [...(sotto ? [sotto] : []), ...(terra ? [terra] : []), ...piani], qui = scale.findIndex(p => p.scelto);   // dal basso, nell'ordine in cui si sale
     const frecce = scale.length < 2 ? [] : QuadroTorre.frecce(largo, misure, piani.length).map(f => ({ ...f, id: scale[qui + f.passo]?.id }));

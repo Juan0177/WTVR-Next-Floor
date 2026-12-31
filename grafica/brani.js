@@ -276,6 +276,8 @@ const BRANI = {
       giardino: { trasponi: 4, tempo: 146, strumenti: { voce: { suono: 'lama', volume: 1 }, sotto: { suono: 'liuto', da: 'g3', volume: 1.1 } }, colpi: { tamburo: 'x.....x.x...o...' } },
       pozzo: { trasponi: -1, tempo: 148, strumenti: { voce: { suono: 'ocarina', volume: 1.1 }, sotto: { suono: 'pozzo', da: 'g3', volume: 0.9 } }, colpi: { goccia: '......x.......o.', moneta: 'x...............' } },
       casa: { trasponi: -4, tempo: 140, strumenti: { voce: { suono: 'carillon', volume: 1.4 } }, colpi: { tamburo: 'x.....o.x...o...' } },
+      cima: { trasponi: -6, tempo: 132, strumenti: { voce: { suono: 'organo', volume: 1.15 }, sotto: { suono: 'corno', da: 'd3', volume: 0.45 } }, colpi: { moneta: 'x...............' } },
+      mezzanino: { trasponi: 5, tempo: 142, strumenti: { voce: { suono: 'ocarina', volume: 1.1 }, sotto: { suono: 'pizzico', da: 'g3', volume: 1 } }, colpi: { ticchettio: 'x.o.x.o.x.o.x.o.' } },
     } },
 
   bossCripta: { tempo: 156, misura: 8, forma: 'A A B', daCapo: true,
@@ -443,6 +445,66 @@ BRANI.bossVuoto = { tempo: 158, minore: 'g', trasponi: -4, misura: 8, forma: 'A 
       voce: 'd5/2 g5/2 a5/2 b5/2 | b5/3 a5 g5/4 | c5/2 e5/2 g5/2 c6/2 | b5/3 a5 g5/4 | d5/2 g5/2 a5/2 b5/2 | e6/3 d6 b5/4 | c6/2 b5/2 a5/2 g5/2 | f#5/4 a5/4' },
   } };
 
+// La cima. Le voci sono due e si danno il cambio, una battuta per uno, come chi paga: lei sale con le quattro note della torre, lui le riporta giù.
+// Solo in B suonano insieme
+BRANI.cima = { tempo: 104, misura: 8, forma: 'A A B',
+  strumenti: { lei: { suono: 'flauto', volume: 1.1 }, lui: { suono: 'corno', volume: 0.6 }, scale: { suono: 'gocce', da: 'd4', volume: 1.1 }, archi: { suono: 'tappeto', da: 'a3', volume: 0.9 }, basso: { suono: 'basso', da: 'd2', volume: 0.9 } },
+  parti: {
+    A: { accordi: 'Dm | Dm | Bb | A | Gm | Dm | Edim | A', scale: '1 . 3 . 5 . 8 .', archi: '135/8', basso: '1/3 1 5/2 1/2', colpi: { tamburo: 'x...o...x...o.o.', moneta: 'x...............................' },
+      lei: 'a4/2 d5/2 e5/2 f5/2 | ./8 | f5/2 e5/2 d5/2 bb4/2 | ./8 | g4/2 bb4/2 d5/2 g5/2 | ./8 | bb5/2 g5/2 e5/4 | ./4 c#5/2 e5/2',
+      lui: './8 | a4/2 f4/2 e4/2 d4/2 | ./8 | c#4/2 e4/2 a4/4 | ./8 | f4/2 e4/2 d4/2 a3/2 | ./8 | a4/3 g4 e4/2 c#4/2' },
+    B: { accordi: 'F | C | Gm | Dm | Bb | F | Gm | A', scale: '1 3 5 8 5 3 1 3', archi: '135/8', basso: '1/3 1 5/2 8/2', colpi: { tamburo: 'x..oo...x..oo.o.' },
+      lei: 'a5/4 g5/2 f5/2 | g5/3 f5 e5/4 | d5/2 g5/2 bb5/2 a5/2 | f5/6 ./2 | d5/2 f5/2 bb5/4 | a5/3 g5 f5/2 c5/2 | bb4/2 d5/2 g5/2 f5/2 | e5/4 c#5/4',
+      lui: 'f4/4 e4/2 d4/2 | e4/3 d4 c4/4 | bb3/2 d4/2 g4/2 f4/2 | d4/6 ./2 | bb3/2 d4/2 f4/4 | f4/3 e4 d4/2 a3/2 | g3/2 bb3/2 d4/2 bb3/2 | c#4/4 e4/4' },
+  } };
+// La Torre. In T presenta il conto con il suo tema, tutto d'organo. In A i due si passano il turno, in B le rispondono insieme
+BRANI.bossCima = { tempo: 152, misura: 8, forma: 'T A A B', daCapo: true,
+  strumenti: { torre: { suono: 'organo', volume: 1.3 }, lei: { suono: 'violino', volume: 1.5 }, lui: { suono: 'corno', volume: 0.95 }, canne: { suono: 'organo', da: 'd3', volume: 0.45 }, clave: { suono: 'pizzico', da: 'd4', volume: 0.7 }, basso: { suono: 'bassoDuro', da: 'd2', volume: 1.1 } },
+  parti: {
+    T: { accordi: 'Dm | Bb | Gm | A | Dm | F | Edim | A', canne: '135/6 ./2', basso: '1/2 1 1 1/2 5/2', colpi: { cassa: 'x.......x.......', rullante: '............x.xx', piatto: 'x...............', moneta: '........x.......' },
+      torre: 'a4/2 d5/2 e5/2 f5/2 | f5/3 e5 d5/4 | bb4/2 d5/2 e5/2 g5/2 | g5/3 f5 e5/4 | a4/2 d5/2 e5/2 f5/2 | c6/3 a5 f5/4 | bb5/2 a5/2 g5/2 e5/2 | c#5/4 a5/4' },
+    A: { accordi: 'Dm | Dm | Gm | Edim | Dm | F | Gm | A', clave: '1 5 3 5 8 5 3 5', canne: '135/1 ./3 135/1 ./3', basso: '1 1 8 1 1 5 1 8', colpi: { cassa: 'x...x...x...x...', rullante: '....x.......x..o', piatto: 'x.o.o.o.o.o.o.o.' },
+      lei: 'd5 e5 f5 a5 d6/2 a5/2 | ./8 | bb5 a5 g5 f5 g5/2 d5/2 | ./8 | d5 f5 a5 d6 c6/2 a5/2 | ./8 | g5 a5 bb5 d6 bb5/2 g5/2 | a5/4 e5/4',
+      lui: './8 | f4 e4 d4 a3 d4/2 f4/2 | ./8 | e4 g4 bb4 a4 g4/2 e4/2 | ./8 | c5 a4 f4 c4 f4/2 a4/2 | ./8 | c#4/2 e4/2 a4/4' },
+    B: { accordi: 'Bb | F | Gm | Dm | Eb | Bb | Edim | A7', clave: '8 5 3 5 8 5 3 5', canne: '135/8', basso: '1 1 8 1 5 1 8 1', colpi: { cassa: 'x.....x.x.....x.', rullante: '....x.......x.xx', piatto: 'x.o.o.o.x.o.o.o.' },
+      lei: 'd6/4 f5/2 bb5/2 | c6/3 a5 f5/4 | bb5 a5 g5 d5 g5/4 | a5 f5 d5 a4 d5/4 | g5/2 bb5/2 eb6/4 | d6/2 bb5/2 f5/4 | e5 g5 bb5 d6 bb5/2 g5/2 | a5/2 c#6/2 e6/2 c#6/2',
+      lui: 'bb4/4 d4/2 f4/2 | a4/3 f4 c4/4 | g4 f4 d4 bb3 d4/4 | f4 d4 a3 f3 a3/4 | eb4/2 g4/2 bb4/4 | bb4/2 f4/2 d4/4 | g4/2 e4/2 bb3/2 d4/2 | c#4/2 e4/2 a4/4' },
+  } };
+// Il Mezzanino. Il giro delle chiavi: due note vicine che tremano, un salto, e poi mezzo gradino troppo in basso. Non arriva mai al piano di sopra
+BRANI.mezzanino = { tempo: 112, misura: 6, forma: 'A A B',
+  strumenti: { voce: { suono: 'ocarina', volume: 1.1 }, chiavi: { suono: 'gocce', da: 'g4', volume: 1.2 }, ganci: { suono: 'pizzico', da: 'g3', volume: 0.9 }, archi: { suono: 'tappeto', da: 'g3', volume: 0.9 }, basso: { suono: 'basso', da: 'd2', volume: 0.95 } },
+  parti: {
+    A: { accordi: 'Gm | Gm | Eb | D | Gm | Cm | Adim | D', chiavi: './4 8 5 | . 8 5 8 ./2', ganci: '1 . 5 . 5 .', archi: '135/6', basso: '1/4 5/2', colpi: { ticchettio: 'x...o...o...', tamburo: 'x.......o...x.....o.....', moneta: 'x.......................' },
+      voce: 'd5 eb5 d5/2 g5/2 | f#5/2 g5/2 d5/2 | c5 d5 c5/2 g5/2 | f#5/4 ./2 | d5 eb5 d5/2 bb5/2 | a5/2 g5/2 eb5/2 | c5 d5 c5/2 a5/2 | f#5/2 d5/4' },
+    B: { accordi: 'Cm | Gm | Ab | Eb | Cm | Gm | A7 | D', chiavi: '1 5 8 5 8 5', ganci: '1 . 5 . 5 .', archi: '135/6', basso: '1/2 5/2 8/2', colpi: { ticchettio: 'x...o...o...', tamburo: 'x...o...o.o.' },
+      voce: 'g5/3 f5 eb5/2 | d5/2 bb4/2 g4/2 | ab5/3 g5 f5/2 | eb5/2 g5/2 bb5/2 | c6/3 bb5 g5/2 | bb5/2 a5 g5 d5/2 | c#5 d5 c#5/2 a5/2 | f#5/4 ./2' },
+  } };
+// L'Entità. In T si presenta con il giro delle chiavi, basso. In A c'è il tema a due voci della cima, ma ne è rimasta una sola: dove l'altra dovrebbe rispondere si ferma tutto,
+// e si sente solo la catena. In C ci riprova più in alto, e ancora non risponde nessuno
+BRANI.bossMezzanino = { tempo: 140, misura: 8, forma: 'T A B C', daCapo: true,
+  strumenti: { sola: { suono: 'violino', volume: 1.7 }, entita: { suono: 'corno', volume: 0.95 }, canne: { suono: 'organo', da: 'd3', volume: 0.45 }, clave: { suono: 'pizzico', da: 'd4', volume: 0.7 }, basso: { suono: 'bassoDuro', da: 'd2', volume: 1.1 } },
+  parti: {
+    T: { accordi: 'Dm | Dm | Eb | A | Dm | Bb | Edim | A', canne: '135/6 ./2', basso: '1/2 1 1 1/2 5/2', colpi: { cassa: 'x.......x.......', rullante: '............x.xx', piatto: 'x...............', ticchettio: 'x.o.x.o.x.o.x.o.' },
+      entita: 'a3 bb3 a3/2 d4/4 | a3 bb3 a3/2 f4/4 | g3 ab3 g3/2 eb4/4 | c#4/4 e4/2 c#4/2 | a3 bb3 a3/2 d4/4 | d4 eb4 d4/2 bb4/4 | g4/2 e4/2 bb3/2 g3/2 | a3/4 c#4/4' },
+    A: { accordi: 'Dm | Dm | Bb | A | Gm | Dm | Edim | A', canne: '135/1 ./3 135/1 ./3 | ./8', clave: '1 5 3 5 8 5 3 5 | ./8', basso: '1 1 8 1 1 5 1 8 | 1/2 ./6',
+      colpi: { cassa: 'x...x...x...x...x...............', rullante: '....x.......x..o................', piatto: 'x.o.o.o.o.o.o.o.x...............', incudine: '....................x.o.....x.o.' },
+      sola: 'a4/2 d5/2 e5/2 f5/2 | ./8 | f5/2 e5/2 d5/2 bb4/2 | ./8 | g4/2 bb4/2 d5/2 g5/2 | ./8 | bb5/2 g5/2 e5/4 | ./8' },
+    B: { accordi: 'Bb | C | Gm | Dm | Bb | F | Edim | A', canne: '135/8', clave: '8 5 3 5 8 5 3 5', basso: '1 1 8 1 5 1 8 1', colpi: { cassa: 'x.....x.x.....x.', rullante: '....x.......x.xx', piatto: 'x.o.o.o.x.o.o.o.' },
+      sola: 'd5/2 f5/2 bb5/4 | g5/3 a5 g5/2 e5/2 | d5/2 g5/2 bb5/2 a5/2 | f5/6 ./2 | d5/2 f5/2 bb5/2 d6/2 | c6/3 a5 f5/4 | g5/2 bb5/2 e5/4 | c#5/4 e5/4',
+      entita: './4 f4 eb4 d4/2 | ./4 g4 f#4 e4/2 | ./4 d4 c#4 d4/2 | a3 bb3 a3/2 d4/4 | ./4 f4 eb4 d4/2 | ./4 c4 b3 c4/2 | bb3/2 g3/2 e4/4 | a3 bb3 a3/2 c#4/4' },
+    C: { accordi: 'Dm | Dm | Bb | A | Gm | Dm | Edim | A', canne: '135/1 ./3 135/1 ./3 | ./8', clave: '8 5 3 5 8 5 3 5 | ./8', basso: '1 1 8 1 1 5 1 8 | 1/2 ./6',
+      colpi: { cassa: 'x...x...x...x...x...............', rullante: '....x.......x.xx................', piatto: 'x.o.x.o.x.o.x.o.x...............', incudine: '....................x.o.....x.o.' },
+      sola: 'a4 d5 e5 f5 a5/2 d6/2 | ./8 | f6/2 e6/2 d6/2 bb5/2 | ./8 | g5/2 bb5/2 d6/2 g5/2 | ./8 | bb5/2 g5/2 e5/2 bb5/2 | a5/6 ./2' },
+  } };
+// I finali: un carillon e una chitarra. Il tema della torre si ferma sempre alla terza nota, e trova la quarta solo in fondo
+BRANI.finale = { tempo: 58, misura: 8, forma: 'A B', daCapo: true,
+  strumenti: { voce: { suono: 'carillon', volume: 0.75 }, chitarra: { suono: 'chitarra', da: 'd3', volume: 0.5 }, archi: { suono: 'tappeto', da: 'a3', volume: 0.45 } },
+  parti: {
+    A: { accordi: 'Dm | Bb | Gm | A | Dm | F | Gm | A', chitarra: '1/2 5/2 8/2 5/2', archi: '135/8',
+      voce: 'a4/2 d5/2 e5/4 | ./8 | g4/2 bb4/2 d5/4 | c#5/6 ./2 | a4/2 d5/2 e5/4 | c5/4 a4/4 | bb4/3 a4 g4/4 | e4/6 ./2' },
+    B: { accordi: 'Bb | F | Gm | A | Dm | Dm', chitarra: '1/2 5/2 8/2 5/2 | 1/2 5/2 8/2 5/2 | 1/2 5/2 8/2 5/2 | 1/2 5/2 8/2 5/2 | 1/2 5/2 8/2 5/2 | 1/8', archi: '135/8',
+      voce: 'd5/4 f5/4 | c5/6 ./2 | bb4/2 d5/2 g4/4 | a4/4 c#5/4 | a4/2 d5/2 e5/2 f5/2 | d5/8' },
+  } };
 // Il becchino balla lo stesso valzer del suo cimitero, ma adesso è l'organo a tenere il tempo, e in mezzo (V) si sente solo la vanga
 BRANI.bossCimitero = { tempo: 176, misura: 6, forma: 'A V B A V B', daCapo: true,
   strumenti: { voce: { suono: 'carillon', volume: 1.5 }, tema: { suono: 'corno', volume: 0.8 }, archi: { suono: 'organo', da: 'a3', volume: 0.5 }, sotto: { suono: 'pizzico', da: 'a3', volume: 0.8 }, basso: { suono: 'bassoDuro', da: 'e2', volume: 1.1 } },
@@ -454,20 +516,22 @@ BRANI.bossCimitero = { tempo: 176, misura: 6, forma: 'A V B A V B', daCapo: true
 
 const SCALETTA = {
   luoghi: { borgo: 'borgo', negozio: 'negozio', emporio: 'negozio', casa: 'casa', casetta: 'casetta', cimitero: 'cimitero', casaStrega: 'strega', gilda: 'negozio' },
-  pagine: { titolo: 'titolo', nuova: 'titolo', negozio: 'negozio', bottega: 'negozio', fabbro: 'fabbro', strega: 'strega', gilda: 'negozio', albero: 'albero', torre: 'porta', daUno: 'porta', vena: 'porta', riposo: 'riposo', potenzia: 'riposo' },
+  pagine: { titolo: 'titolo', nuova: 'titolo', negozio: 'negozio', bottega: 'negozio', fabbro: 'fabbro', strega: 'strega', gilda: 'negozio', albero: 'albero', torre: 'porta', daUno: 'porta', vena: 'porta', riposo: 'riposo', potenzia: 'riposo', finale: 'finale', titoli: 'finale' },
   zone: {
     cripta: { scontro: 'cripta', boss: 'bossCripta' }, fucina: { scontro: 'fucina', boss: 'bossFucina' }, arena: { scontro: 'arena', boss: 'bossArena' },
     castello: { scontro: 'castello', boss: 'bossCastello' }, osservatorio: { scontro: 'osservatorio', boss: 'bossOsservatorio' },
     teatro: { scontro: 'teatro', boss: 'bossTeatro' }, tribunale: { scontro: 'tribunale', boss: 'bossTribunale' },
     giardino: { scontro: 'giardino', boss: 'bossGiardino' },
     pozzo: { scontro: 'pozzo', boss: 'bossPozzo' },
+    mezzanino: { scontro: 'mezzanino', boss: 'bossMezzanino' },
     casa: { scontro: 'vuoto', boss: 'bossVuoto' },
+    cima: { scontro: 'cima', boss: 'bossCima' },
   },
   tombe: { becchino: 'bossCimitero' },       // le ombre suonano la musica della loro zona, tranne chi una zona non ce l'ha
   ondate: 'ondate',                          // i Sotterranei, da qualunque zona arrivino i nemici
   vena: 'ondate',                            // la Vena è lì sotto anche lei: a ogni scontro un po' più veloce
   attutite: ['schieramento', 'buff', 'percorso', 'camerino', 'buffPresi', 'pausa', 'bivio', 'dimentica', 'dimenticaChi'],          // si sente ancora lo scontro, come da dietro una porta
-  sopra: ['lato'],                           // si apre a ogni round: la musica non si muove
+  sopra: ['lato', 'paga'],                   // si apre a ogni round: la musica non si muove
 };
 
 if (typeof module !== 'undefined') module.exports = { SUONI, BRANI, SCALETTA };

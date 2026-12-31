@@ -13,6 +13,7 @@ const VOCI_CONSIGLI = (() => {
   const minaccia = (n, p) => p.previsioni[n.id].colpi.find(c => c.cade).id, tocca = (p, id) => p.stato.attore === id;
   const conRegola = (p, n) => R.regolaAttiva(p.stato, n), TARGHE = { pubblico: 'favore', leggi: 'leggi', debiti: 'moneta' };   // dove si legge la regola di un boss: le altre hanno una targa loro
   return [
+    { id: 'aperture', zona: 'mezzanino', c: p => { const a = p.apertura; return a?.bersaglio && !a.fatta && a.chi.includes(p.stato.attore) && nemico(p, n => n.id === a.bersaglio); }, mostra: (n, p) => ['apertura', 'nemico:' + posto(p, n), 'mosse'], valori: (n, p) => ({ ...ilNemico(n, p), chi: p.nome(p.stato.attore) }), quale: (_, p) => (p.apertura.come === 'forte' ? 'testo' : 'leggera') },
     { id: 'regola', c: p => nemico(p, n => conRegola(p, n)), mostra: (n, p) => [TARGHE[conRegola(p, n).id] || 'regola', stati(n, p)], valori: (n, p) => ({ ...ilNemico(n, p), regola: p.t(`grafica.regole.${conRegola(p, n).id}.nome`) }) },
     { id: 'pericolo', zona: 'cripta', lezione: 'basi', c: p => prossima(p, i => i.colpi?.some(c => c.cade)), mostra: (n, p) => [sopra(n, p), 'scheda:' + minaccia(n, p)], valori: (n, p) => ({ ...ilNemico(n, p), chi: p.nome(minaccia(n, p)) }),
       quale: (n, p) => (attivo(p, 'lei') && R.ritardabile(n) ? 'testo' : 'senza') },
@@ -43,6 +44,7 @@ const VOCI_CONSIGLI = (() => {
     { id: 'legame', zona: 'giardino', lezione: 'link', c: p => nemico(p, n => n.legame > 0), mostra: stati },
     { id: 'perfora', zona: 'pozzo', lezione: 'perforanti', c: p => prossima(p, i => i.perfora), mostra: sopra, valori: (n, p) => ({ ...ilNemico(n, p), assassino: p.nomeEroe('assassino') }), quale: (_, p) => (R.parante(p.stato)?.id === 'assassino' ? 'para' : 'testo') },
     { id: 'moneta', zona: 'pozzo', c: p => p.pozzo && !p.pozzo.usata, mostra: () => 'moneta' },
+    { id: 'quote', zona: 'cima', c: p => p.quote?.paga[0], mostra: id => ['quote', 'scheda:' + id], valori: (_, p) => ({ chi: p.insiemeDi(p.quote.paga) }) },
     { id: 'cerone', zona: 'teatro', lezione: 'teatro', c: p => eroe(p, e => e.cerone > 1), mostra: scheda, valori: (e, p) => ({ ...ilSuo(e, p), strati: e.cerone }), quale: (_, p) => (attivo(p, 'chierica') ? 'testo' : 'senza') },
     { id: 'barre', zona: 'teatro', lezione: 'teatro', c: p => nemico(p, n => R.barreDi(n) > 1 && n.barra < R.barreDi(n)), mostra: stati, valori: ilNemico },
     { id: 'tracce', zona: 'giardino', lezione: 'elementi', c: p => p.stato.gilda && nemico(p, n => n.traccia), mostra: stati, valori: ilNemico },

@@ -142,8 +142,8 @@ const Musica = {
       if (luogo !== 'villaggio' && schermate.base === 'titolo') return { brano: 'titolo' };
       return borgo.nome ? { brano: luoghi[borgo.nome] || 'borgo', variante: this.suonano(partita.progressi) } : null;
     }
+    if (!luogo && partita.stanza.introduzione?.regione) return { brano: 'introduzione' };
     if (!stato) return null;
-    if (!luogo && partita.stanza.introduzione.regione) return { brano: 'introduzione' };
     return { ...this.scontro(stato), attutita: !!luogo && !sopra.includes(luogo) };
   },
   // Quanti suonatori restano al borgo: dopo la terza volta non se ne perdono altri. t: con il tamburo riportato a casa

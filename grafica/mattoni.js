@@ -1,5 +1,5 @@
 /* MATTONI: scritte, riquadri, icone e barre con cui si disegnano il pannello dello scontro e le schermate. */
-const inScena = u => (u.faseDue && aspettoDi(u.tipo).inverno) || (u.barra % 2 === 0 && aspettoDi(u.tipo).pietra) || u.chi || u.tipo;    // chi: uno della squadra preso da un boss. chi cambia stagione, o faccia con la barra di vita, ha un altro sprite
+const inScena = u => (u.faseDue && aspettoDi(u.tipo).inverno) || (u.barra % 2 === 0 && aspettoDi(u.tipo).pietra) || aspettoDi(u.tipo).barre?.[u.barra] || u.chi || u.tipo;    // chi: uno della squadra preso da un boss. chi cambia stagione, o faccia con la barra di vita, ha un altro sprite
 const CORPO = 16;                             // misura nominale del carattere una volta diventato immagine
 
 // Il browser lo concede solo al rilascio del dito. Su iPhone non esiste: lì il tasto non compare
@@ -95,5 +95,6 @@ class Mattoni {
     this.pezzi.add(o);
     return o;
   }
-  colore(u) { return Phaser.Display.Color.HexStringToColor((D.personaggi[u.tipo] || D.nemici[u.tipo]).colore).color; }
+  // sfondo: per chi è scuro quanto il suo colore, e davanti a quello non si vedrebbe
+  colore(u) { return ASPETTO.unita[u.tipo]?.sfondo ?? Phaser.Display.Color.HexStringToColor((D.personaggi[u.tipo] || D.nemici[u.tipo]).colore).color; }
 }

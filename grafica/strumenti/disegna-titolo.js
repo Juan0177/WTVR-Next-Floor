@@ -126,7 +126,9 @@ for (const [nome, stoffa, scura, segno] of [
   ['tribunale', '#4a4460', '#2e2a3a', ['..h..', 'hhhhh', 'h.h.h', '..h..', '.hhh.']],
   ['giardino', '#4f9a4a', '#357038', ['h.h.h', '.hhh.', 'hhhhh', '.hhh.', 'h.h.h']],
   ['pozzo', '#4a7a9a', '#33587a', ['..h..', '.hhh.', 'hhhhh', 'hh.hh', '.hhh.']],
-  ['casa', '#8a4a5a', '#5a2a3c', ['..h..', '.hhh.', 'hhhhh', '.h.h.', '.hhh.']]]) {
+  ['casa', '#8a4a5a', '#5a2a3c', ['..h..', '.hhh.', 'hhhhh', '.h.h.', '.hhh.']],
+  ['cima', '#6a3054', '#451e3a', ['h.h.h', 'hhhhh', '.h.h.', '.hhh.', 'hh.hh']],
+  ['mezzanino', '#2c2a42', '#1a1828', ['.hhh.', '.h.h.', '.hhh.', '..h..', '..hh.']]]) {
   const s = new Tela(18, 32);
   s.pezzo(NERO, q => { q.poligono([[3, 4], [14, 4], [14, 29], [9, 24], [8, 24], [3, 29]], stoffa); q.rett(3, 4, 2, 23, scura); });
   s.pezzo(NERO, q => q.rett(1, 2, 16, 2, '#d8b484'));
@@ -339,6 +341,54 @@ for (const [n, [capelli, veste, calzoni, cappello]] of [['#6e4630', '#4f8fa8', '
   t.pezzo(NERO, q => { q.rett(1, 46, 110, 9, '#d4c8c4'); q.rett(1, 46, 110, 2, '#fbf4e4'); q.rett(1, 53, 110, 2, '#b0a4ac'); q.rett(1, 50, 110, 1, '#d8586c'); });
   for (let x = 9; x < 106; x += 13) { t.rett(x, 45, 6, 1, '#ffffff'); t.rett(x + 8, 42, 1, 4, '#fbf4e4'); t.rett(x + 8, 41, 1, 1, '#ffb347'); }
   salva('piano-casa', t);
+}
+// L'ultimo piano, quello della Torre: i merli, il mantello ai lati, due finestre accese come occhi e, sotto, un paio di stivali per ogni finestra
+{
+  const t = new Tela(112, 56), MANTO = '#7a2c4c', MANTOS = '#4e1a34', ORO = '#ffcf5c', PIETRA = [['#646c94', '#848cb4'], ['#5a628a', '#7880a8'], ['#6e769e', '#8e96be']];
+  t.rett(6, 0, 100, 56, '#3c4268');
+  for (let r = 0; r < 6; r++) for (let k = -1; k < 7; k++) { const da = Math.max(6, 6 + k * 18 + (r % 2) * 9), fino = Math.min(106, 6 + k * 18 + (r % 2) * 9 + 17); if (fino > da) { const [c, l] = PIETRA[(k * 5 + r * 7 + 7) % 3]; t.rett(da, r * 8, fino - da, 7, c); t.rett(da, r * 8, fino - da, 1, l); } }
+  for (const [x, v] of [[32, 1], [68, -1]]) {       // gli occhi: finestre accese, con la palpebra di pietra che pende verso il centro
+    t.pezzo(NERO, q => { q.rett(x - 3, 10, 18, 25, '#8e96be'); });
+    t.rett(x - 1, 13, 14, 22, NERO); t.incolla(finestra, x, 14);       // allo stesso posto delle altre, perché titolo.js ci accende sopra le sue
+    t.pezzo(NERO, q => q.poligono(v > 0 ? [[x - 5, 2], [x + 16, 9], [x + 16, 14], [x - 5, 7]] : [[x - 5, 9], [x + 16, 2], [x + 16, 7], [x - 5, 14]], '#5a628a'));
+  }
+  for (const [a, b, c, d] of [[6, 22, 14, 26], [106, 90, 98, 86]]) { t.pezzo(NERO, q => { q.poligono([[a, 0], [b, 0], [c, 24], [d - (a < 50 ? 6 : -6), 45], [a, 45]], MANTO); q.linea((a + b) / 2, 0, (a + c) / 2 + (a < 50 ? 1 : -1), 44, MANTOS, 3); }); }
+  t.rett(5, 0, 1, 56, NERO); t.rett(106, 0, 1, 56, NERO);
+  t.pezzo(NERO, q => { q.ellisse(55.5, 40, 5, 5, '#ffb347'); q.ellisse(54.5, 39, 2, 2, '#ffe89a'); });
+  t.pezzo(NERO, q => { q.rett(1, 46, 110, 9, '#787fa8'); q.rett(1, 46, 110, 2, '#a4acd4'); q.rett(1, 53, 110, 2, '#4c5278'); });
+  for (let x = 6; x < 106; x += 14) t.rett(x, 50, 7, 2, '#3c4268');
+  salva('piano-cima', t);
+}
+// Il Mezzanino: tra un piano e l'altro, più basso degli altri. Le finestre stanno sotto a una fila di ganci con chiavi e tagliandi, e in mezzo c'è una porticina
+{
+  const t = new Tela(112, 56), TAPPO = '#54766a', RIGA = '#48665c', LEGNO = '#7a5240', LEGNOL = '#a87a58', LEGNOS = '#4a3230', OTTONE = '#e0b050', CARTA = '#f0e6cc';
+  t.rett(6, 0, 100, 56, TAPPO); for (let x = 12; x < 106; x += 12) t.rett(x, 0, 6, 46, RIGA);
+  t.pezzo(NERO, q => { q.rett(5, 0, 102, 6, LEGNO); q.rett(5, 0, 102, 1, LEGNOL); q.rett(5, 5, 102, 1, LEGNOS); });
+  t.incolla(finestra, 32, 14); t.incolla(finestra, 68, 14);          // allo stesso posto delle altre, perché titolo.js ci accende sopra le sue
+  for (const x of [32, 68]) { t.rett(x - 2, 12, 16, 2, LEGNOL); t.rett(x - 2, 34, 16, 2, LEGNOL); t.rett(x - 2, 14, 2, 20, LEGNOS); t.rett(x + 12, 14, 2, 20, LEGNOL); }
+  for (const [x, l] of [[12, 0], [19, 1], [26, 0], [50, 1], [56, 0], [62, 1], [86, 0], [93, 1], [100, 0]]) {
+    t.rett(x, 6, 1, 4, OTTONE);
+    if (l) { t.pezzo(NERO, q => q.rett(x - 2, 10, 5, 7, CARTA)); t.rett(x - 1, 13, 3, 1, '#b03440'); } else { t.pezzo(NERO, q => { q.rett(x - 2, 10, 4, 4, OTTONE); q.rett(x - 1, 14, 2, 7, OTTONE); q.rett(x + 1, 18, 2, 2, OTTONE); }); t.rett(x - 1, 11, 2, 2, NERO); }
+  }
+  t.pezzo(NERO, q => { q.rett(48, 26, 16, 21, LEGNO); q.rett(48, 26, 2, 21, LEGNOL); q.rett(46, 24, 20, 3, LEGNOL); q.rett(50, 32, 12, 1, LEGNOS); q.rett(50, 40, 12, 1, LEGNOS); }); t.rett(60, 36, 2, 2, OTTONE);
+  t.rett(5, 0, 1, 56, NERO); t.rett(106, 0, 1, 56, NERO); t.rett(6, 6, 3, 40, '#3a544c'); t.rett(103, 6, 3, 40, '#7ca090');
+  t.pezzo(NERO, q => { q.rett(1, 46, 110, 9, LEGNO); q.rett(1, 46, 110, 2, LEGNOL); q.rett(1, 53, 110, 2, LEGNOS); }); for (let x = 8; x < 106; x += 14) t.rett(x, 49, 6, 3, LEGNOS);
+  salva('piano-mezzanino', t);
+}
+// Dopo il finale "meta" la Torre è spenta: un piano uguale per tutta l'altezza, con le finestre vuote e le crepe, e la porta sbarrata
+{
+  const t = new Tela(112, 56), BUIO = '#1a1c30';
+  t.incolla(piano, 0, 0); for (const x of [32, 68]) { t.rett(x, 14, 12, 20, BUIO); t.rett(x + 5, 14, 2, 9, '#3a3f5e'); t.rett(x, 23, 5, 1, '#3a3f5e'); }
+  t.linea(68, 14, 80, 27, '#3a3f5e', 2); t.linea(68, 32, 80, 20, '#3a3f5e', 2);                      // due assi inchiodate
+  for (const p of [[[50, 0], [54, 9], [51, 17], [57, 28], [54, 38], [58, 45]], [[14, 20], [20, 27], [18, 36]], [[97, 4], [92, 13], [96, 22]]]) for (let i = 1; i < p.length; i++) t.linea(...p[i - 1], ...p[i], '#2c3050');
+  for (const [x, l, a] of [[1, 12, 5], [8, 4, 9], [84, 16, 4], [92, 5, 8]]) { t.rett(x + 1, 46, l, a, '#4a5c50'); t.rett(x + 1, 46, l, 1, '#66806a'); }      // muschio sul cornicione: nessuno lo spazza più
+  salva('piano-spenta', t);
+  const b = new Tela(140, 84); b.incolla(base, 0, 0);
+  b.ellisse(c - 0.5, 49, 17, 18, '#3e3038'); b.rett(c - 17, 49, 34, 35, '#3e3038');
+  for (let x = c - 13; x < c + 17; x += 6) b.rett(x, 33 + Math.abs(x - c) / 3, 1, 51 - Math.abs(x - c) / 3, '#281f2a'); for (const y of [48, 70]) b.rett(c - 17, y, 34, 2, '#5a5f7c');
+  b.pezzo(NERO, q => { q.poligono([[c - 23, 55], [c + 22, 62], [c + 22, 67], [c - 23, 60]], '#6e5a48'); }); b.linea(c - 21, 56, c + 20, 62, '#8a7258');
+  b.ellisse(c - 0.5, 25, 4, 4, '#3a3f5e'); b.rett(c - 1, 22, 1, 7, NERO);                             // l'occhio rosso sopra alla porta è spento
+  salva('base-spenta', b);
 }
 
 /* --- Attorno al paese: ciò che riempie i lati della scena (dintorni.js) ----- */

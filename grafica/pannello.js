@@ -164,6 +164,7 @@ class Pannello extends Mattoni {
     this.guida.disegna();
     this.legenda.disegna();
     this.disegnaTarghe();
+    this.totale?.scansa();
     this.guida.cornici();
   }
   sfidato(id) { return [...this.partita.vista.values()].some(n => n.sfida && n.pv > 0 && n.mira === id); }
@@ -175,7 +176,32 @@ class Pannello extends Mattoni {
 
   // Numeri che saltano fuori a ogni colpo
   numero(a, testo, colore, grande, giu = 0) {
-    const scala = grande ? 3 : 2, bordo = Math.ceil(this.larga(testo) * scala / 2) + 3, x = Math.round(Math.max(bordo, Math.min(this.scena.formato.largo - bordo, a.x))), y = Math.round(a.y - a.a.piedi[1] - (a.eroe ? 14 : 48)) + giu;
+    const scala = grande ? 3 : 2, bordo = Math.ceil(this.larga(testo) * scala / 2) + 3, sx = this.scena.formato.inquadra[0] + bordo, x = Math.round(Math.max(sx, Math.min(sx + this.scena.formato.largo - bordo * 2, a.x))), y = Math.round(a.y - a.a.piedi[1] - (a.eroe ? 14 : 48)) + giu;
+    const libera = a.eroe ? -Infinity : this.liberaDa(a, x, y, bordo, scala), ora = this.scena.time.now;
+    if (y >= libera) return this.scriviNumero(x, y, testo, colore, scala);
+    // In orizzontale sta a sinistra del danno totale, che compare nello stesso momento; se così si allontana troppo da chi è stato colpito resta su di lui, sotto a quella targa
+    const F = this.scena.formato, T = !F.cima && this.totale;
+    let sotto = ora < this.abbassata?.fino ? this.abbassata.y : libera, da = Infinity;                   // due scritte spinte giù insieme vanno una sotto all'altra
+    if (T) {
+      const su = T.posto(0, 49)[1] + F.inquadra[1];
+      if (sotto - 16 + 7 * scala > su) da = Math.min(T.sinistra(F, 0), T.dove?.[0] ?? Infinity) + F.inquadra[0] - bordo;   // con un altro nome in mezzo la targa sta più in basso, e sopra c'è posto
+      if (x - da > 44) { da = Infinity; sotto = Math.max(sotto, su + 49 + 3 + 16 + 7 * scala); }
+    }
+    this.abbassata = { y: sotto + 11 * scala, fino: ora + 560 };
+    this.scriviNumero(Math.max(sx, Math.min(x, da)), sotto, testo, colore, scala);
+  }
+  // Sopra ai nemici alti non c'è posto: in verticale c'è il foglio della Legenda, in orizzontale la testata. Una scritta che ci finirebbe dietro parte più in basso: sotto al foglio, o sotto alla vita. 16: quanto sale
+  liberaDa({ x: suo }, x, y, mezzo, scala) {
+    const { cima, tasti, legenda, inquadra: [ix, iy] = [0, 0] } = this.scena.formato, mezza = 16 + 7 * scala;
+    if (!cima) {
+      if (y - mezza >= iy + tasti + 28) return -Infinity;
+      const targa = (this.nomiAdesso || []).filter(([X, Y, l]) => suo >= X && suo <= X + l).sort((a, b) => a[1] - b[1])[0];
+      return targa ? targa[1] + targa[3] + 3 + mezza : -Infinity;
+    }
+    const r = !legenda?.inBasso && this.legenda?.riquadro;
+    return r && x - mezzo - ix < r[0] + r[2] ? r[1] + r[3] + iy + mezza : -Infinity;
+  }
+  scriviNumero(x, y, testo, colore, scala) {
     const c = this.scena.add.container(x, y).setDepth(PIANI.scritte + 5);
     for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1]]) c.add(this.scritta(dx * scala, dy * scala, testo, 0x14111c, scala).setOrigin(0.5));
     c.add(this.scritta(0, 0, testo, colore, scala).setOrigin(0.5));
