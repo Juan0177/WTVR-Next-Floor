@@ -65,6 +65,7 @@ const ASPETTO = {
     negromante: { ...SEGNAPOSTO, foglio: 'segnaposto/negromante.png', modo: 'tiro', bocca: [44, 14], proiettile: 'globo', icona: 'benedizione', tinta: 0x9cf58a },
     guardiano: { ...SEGNAPOSTO, foglio: 'segnaposto/guardiano.png', modo: 'mischia', largo: 98, alto: 98, piedi: [46, 79], testa: [36, 14, 24, 24], fianco: 32 },
     re:        { ...SEGNAPOSTO, foglio: 'segnaposto/re.png',        modo: 'mischia', largo: 104, alto: 104, piedi: [49, 84], testa: [38, 8, 24, 24], fianco: 33 },
+    portabara: { ...SEGNAPOSTO, foglio: 'segnaposto/portabara.png', modo: 'mischia', largo: 76, alto: 76, piedi: [35, 59], testa: [27, 5, 24, 24], fianco: 28 },
 
     automa:    { ...SEGNAPOSTO, foglio: 'segnaposto/automa.png',    modo: 'mischia' },
     scintilla: { ...SEGNAPOSTO, foglio: 'segnaposto/scintilla.png', modo: 'tiro', testa: [14, 16, 20, 20], fianco: 15, bocca: [38, 30], proiettile: 'globo', tinta: 0xffb35c },
@@ -73,6 +74,9 @@ const ASPETTO = {
     fornace:   { ...SEGNAPOSTO, foglio: 'segnaposto/fornace.png',   modo: 'tiro', largo: 76, alto: 76, piedi: [35, 59], testa: [27, 15, 24, 24], fianco: 25, bocca: [50, 37], proiettile: 'globo', tinta: 0xffb35c },
     capomastro: { ...SEGNAPOSTO, foglio: 'segnaposto/capomastro.png', modo: 'mischia', largo: 98, alto: 98, piedi: [46, 79], testa: [36, 12, 24, 24], fianco: 32 },
     colosso:   { ...SEGNAPOSTO, foglio: 'segnaposto/colosso.png',   modo: 'mischia', largo: 104, alto: 104, piedi: [49, 84], testa: [38, 9, 24, 24], fianco: 33 },
+    oliatrice: { ...SEGNAPOSTO, foglio: 'segnaposto/oliatrice.png', modo: 'tiro', bocca: [44, 13], proiettile: 'globo', tinta: 0xffb02c, testa: [13, 1, 20, 20] },
+    incudine:  { ...SEGNAPOSTO, foglio: 'segnaposto/incudine.png', modo: 'mischia', largo: 76, alto: 76, piedi: [35, 59], testa: [26, 15, 24, 24], fianco: 28 },
+    polveriera: { ...SEGNAPOSTO, foglio: 'segnaposto/polveriera.png', modo: 'mischia', scia: 'fuoco', testa: [14, 12, 20, 20] },
 
     gladiatore: { ...SEGNAPOSTO, foglio: 'segnaposto/gladiatore.png', modo: 'mischia' },
     reziario:  { ...SEGNAPOSTO, foglio: 'segnaposto/reziario.png',  modo: 'mischia' },
@@ -81,6 +85,9 @@ const ASPETTO = {
     mirmillone: { ...SEGNAPOSTO, foglio: 'segnaposto/mirmillone.png', modo: 'mischia', largo: 76, alto: 76, piedi: [35, 59], testa: [27, 4, 24, 24], fianco: 24 },
     beniamino: { ...SEGNAPOSTO, foglio: 'segnaposto/beniamino.png', modo: 'mischia', largo: 98, alto: 98, piedi: [46, 79], testa: [36, 8, 24, 24], fianco: 32 },
     campionessa: { ...SEGNAPOSTO, foglio: 'segnaposto/campionessa.png', modo: 'mischia', largo: 104, alto: 104, piedi: [49, 84], testa: [38, 8, 24, 24], fianco: 33 },
+    medica:    { ...SEGNAPOSTO, foglio: 'segnaposto/medica.png', modo: 'tiro', bocca: [44, 21], proiettile: 'globo', tinta: 0x8cf0a4 },
+    mangiafuoco: { ...SEGNAPOSTO, foglio: 'segnaposto/mangiafuoco.png', modo: 'tiro', scia: 'fuoco', bocca: [45, 17], proiettile: 'globo', tinta: 0xff9a3c },
+    scudiera:  { ...SEGNAPOSTO, foglio: 'segnaposto/scudiera.png', modo: 'mischia', fianco: 20 },
 
     paggio:    { ...SEGNAPOSTO, foglio: 'segnaposto/paggio.png',    modo: 'mischia' },
     lanciere:  { ...SEGNAPOSTO, foglio: 'segnaposto/lanciere.png',  modo: 'mischia' },
@@ -89,6 +96,8 @@ const ASPETTO = {
     armatura:  { ...SEGNAPOSTO, foglio: 'segnaposto/armatura.png',  modo: 'mischia', largo: 76, alto: 76, piedi: [35, 59], testa: [27, 4, 24, 24], fianco: 24 },
     mastro:    { ...SEGNAPOSTO, foglio: 'segnaposto/mastro.png',    modo: 'mischia', largo: 98, alto: 98, piedi: [46, 79], testa: [36, 14, 24, 24], fianco: 32 },
     regina:    { ...SEGNAPOSTO, foglio: 'segnaposto/regina.png',    modo: 'mischia', largo: 104, alto: 104, piedi: [49, 84], testa: [38, 16, 24, 24], fianco: 33 },
+    coppiera:  { ...SEGNAPOSTO, foglio: 'segnaposto/coppiera.png', modo: 'tiro', bocca: [44, 15], proiettile: 'globo', tinta: 0xffb4c8 },
+    damigella: { ...SEGNAPOSTO, foglio: 'segnaposto/damigella.png', modo: 'mischia', testa: [11, 2, 20, 20] },
 
     apprendista: { ...SEGNAPOSTO, foglio: 'segnaposto/apprendista.png', modo: 'mischia' },
     cometa:    { ...SEGNAPOSTO, foglio: 'segnaposto/cometa.png',    modo: 'mischia', testa: [23, 12, 20, 20], fianco: 21 },
