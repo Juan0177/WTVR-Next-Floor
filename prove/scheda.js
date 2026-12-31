@@ -221,10 +221,12 @@ test('gear: chi ha un pezzo solo non ha niente da aprire', () => {
 
 test('statistiche: il verde è ciò che si perde restando senza gear, nodi e tempra', () => {
   const S = scheda('it', 640, 360), pr = S.partita.progressi, da = () => Object.fromEntries(S.valoriScheda('lui').map(v => [v.nome, v]));
+  const { vita, attacco, velocita } = da(), numero = t => Number(t.replaceAll('.', '')), base = (v, k) => assert.equal(numero(v.valore) - numero(v.piu), R.statistiche({ ...pr, equip: { lui: {} }, nodi: [], tempra: {} }, 'lui')[k]);
+  base(vita, 'vita'); base(attacco, 'attacco'); base(velocita, 'velocita');
+  pr.substat = null;                          // il resto del gear non fa correre
   assert.equal(da().velocita.piu, '');
-  const { vita, attacco } = da(), numero = t => Number(t.replaceAll('.', '')), base = (v, k) => assert.equal(numero(v.valore) - numero(v.piu), R.statistiche({ ...pr, equip: { lui: {} }, nodi: [], tempra: {} }, 'lui')[k]);
-  base(vita, 'vita'); base(attacco, 'attacco');
   const zero = scheda('it', 640, 360, { pieno: false });
+  zero.partita.progressi.substat = null;      // anche i pezzi di partenza hanno le loro
   for (const v of zero.valoriScheda('lui')) assert.equal(v.piu, '');
 });
 

@@ -5,7 +5,7 @@
 // si scoprono molto più avanti. John e Jane si nascondono il vero desiderio, che non è ancora deciso: qui sviano soltanto.
 TESTI.en.grafica = {
   // Le valute: con il nome davanti per l'elenco di un salvataggio, con il numero davanti dentro una frase
-  valute: { oro: 'Gold {numero}', essenza: 'Essence {numero}', medaglie: 'Medals {numero}', pergamene: 'Scrolls {numero}', lacrime: 'Tears {numero}' },
+  valute: { oro: 'Gold {numero}', essenza: 'Essence {numero}', medaglie: 'Medals {numero}', pergamene: 'Scrolls {numero}', lacrime: 'Tears {numero}', rune: 'Runes {numero}' },
   quante: { oro: '{numero} gold', essenza: '{numero} essence', medaglie: '{numero} medals', pergamene: '{numero} scrolls' }, finora: 'This run so far: {elenco}.',
   titolo: 'Next Floor',
   iniziale: {
@@ -22,6 +22,23 @@ TESTI.en.grafica = {
   // Il negozio
   bottega: { arma: 'Weapons', armatura: 'Armor', livello: 'Lv. {livello}/{massimo}', massimo: 'Max', sale: 'Level {livello} → {nuovo}', nuovo: 'New', sconto: 'Discount: {percento}%', conLivello: 'With level {livello}:', alPosto: 'Instead of: {pezzo}', indossa: 'Equip', peggiore: 'It\'s worse: spend {prezzo} gold?', incerto: 'Not a sure gain: {prezzo} gold?', peggioreMax: 'It\'s worse: Lv. {livello} for {prezzo} gold?', incertoMax: 'Not sure: Lv. {livello} for {prezzo} gold?',
              unici: 'Unique boss pieces', nonTrovato: 'Not found yet', uniciDa: 'Not for sale. It can drop from: {capo} ({regione}).', uniciTutti: 'You have found them all.' },
+  // Le substat del gear: la pagina, e i nomi delle stat e dei tre gradi di un tiro. corti: dove il nome intero non ci sta
+  substat: {
+    nome: 'Substats', riga: 'Substats: {elenco}.',
+    voci: { attacco: 'Attack', vita: 'Health', critico: 'Crit rate', critDanno: 'Crit damage', ricarica: 'Energy', velocita: 'Speed', cure: 'Healing' }, corti: { critDanno: 'Crit dmg' }, gradi: ['low', 'mid', 'high'],
+    addosso: '{slot}, equipped', punta: 'Aim for:', prima: 'Pick the line to change and the stat you want.', seEsce: 'If you get {stat}:', possibilita: '{percento}% to get {stat}.', entro: 'Guaranteed within {numero} rolls.', sicura: 'Guaranteed, at least {grado}.', sale: 'It goes up for sure: at least {grado}.', sceso: 'The line is already at its best.',
+    doppia: 'On gear', alta: 'At its best', tira: 'Roll: 1 rune', scegliStat: 'Pick a stat', senzaRune: 'Get runes in the Vein',
+    uscita: 'You got it!', cera: 'Before: {stat}', altra: 'Another stat came out', adesso: 'Now', nuova: 'New', volevi: 'You wanted {stat}. Pick which one stays.', decidi: 'Pick which one stays on the piece.', tieni: 'Keep the new one', lascia: 'Leave it as it was', sospeso: 'A roll is waiting', daDecidere: 'Roll waiting', vaiSospeso: 'Go to the waiting roll',
+    vuoto: '{chi} has no gear yet. Buy a piece at the shop, and its substats show up here.', negozio: 'Go to the shop', rune: 'Runes: {numero}',
+  },
+  // La Vena, da dove vengono le rune
+  vena: {
+    nome: 'The Vein', breve: 'Vein {scontro}/{scontri}', dove: 'The Vein, fight {scontro} of {scontri}', scontro: 'fight {scontro}', entra: 'Enter the Vein', torna: 'Back to substats', sospesa: 'Fight waiting',
+    comeTitolo: 'How it works', come: '{scontri} fights in a row, no buffs. The enemies are as strong as the team you bring.', zone: 'They can come from: {elenco}.', premioTitolo: 'Prize', premio: 'Win: {rune} runes, one roll each.', perdi: 'Fall, and you get nothing.',
+    inCorso: 'In the Vein, fight {scontro} of {scontri}.', riprendiTesto: 'You are in the Vein, fight {scontro} of {scontri}. What you buy now counts from the next run.', abbandonaTesto: 'You leave the Vein at fight {scontro} of {scontri}, without runes. Everything else stays.', inPalio: 'Fight {scontro} of {scontri}. Win them all and you get {rune} runes.',
+    prima: 'You already have a run in progress. Finish it, or give it up.',
+    vinta: 'The Vein is yours', persa: 'You fell in the Vein', vintaTesto: 'Each rune is one roll on a substat.', persaTesto: 'No runes this time. You lose nothing else.',
+  },
   // Più livelli insieme, nel negozio e nella scheda di un personaggio. Sotto c'è quanto costa
   livelli: { max: 'Max: Lv. {livello}', alza: 'Level up' },
   // La pagina della squadra. ruoli: una parola accanto al nome, e una riga nel riquadro
@@ -53,6 +70,11 @@ TESTI.en.grafica = {
     tolta: '−{tolta} max', moraleLungo: 'With the undead around it takes longer: {turni} turns.',
     risonanza: { nome: 'Resonance', mancano: 'different reactions to x{molt}: {numero}', piena: 'next reaction x{molt}', scatta: '{chi}: {reazione}.', doppia: '{chi}: {reazione}, worth x{molt}!' },
     pronta: 'Ult', danno: '−{danno}', schegge: '−{danno}, shards!', ko: '−{danno} KO',
+    // I ruoli tra i nemici: chi provoca, gli scudi dati a un compagno, chi colpisce subito dopo, chi si rialza, chi esplode
+    ruoli: { soloLui: '{mossa}: only on {chi}, who is taunting. Pick it again to use it.', soloLuiBreve: 'Only {chi}: it is taunting. Again to hit it.', altri: '{chi} is taunting: single-target moves can\'t reach the others.',
+             provoca: '{chi} taunts: until its next turn, single-target moves can only hit it.', scuda: '{chi} shields the others.', dono: '{chi} gets a shield.', donoRotto: '{chi}: the lent shield is gone.', cura: '{chi}: {mossa}.',
+             segue: '{chi} strikes right after: {bersagli}.', succhia: '{chi} gives that health to {altro}.', torna: '{chi} is back on its feet.', esplode: '{chi} blows up among its own side!' },
+    intenti: { provoca: 'only it can be hit', scudo: '+{scudo} shield', segue: 'then {chi} strikes too', succhia: 'heals its own side', scoppia: 'then it falls', mescola: 'face-down cards, turns: {turni}' },
     suChi: { nemico: '1 enemy', tutti: 'All', alleato: '1 ally', se: 'Self' },
     ancora: { breve: 'Again to hit {chi}.', breveAltri: 'Again to hit {chi}, or choose another.', breveAlleato: 'Again to use it on {chi}.', breveAlleatoAltri: 'Again for {chi}, or choose another.', nemico: '{mossa}: pick it again to hit {chi}.', nemicoAltri: '{mossa}: pick it again to hit {chi}, or choose another enemy.', tutti: '{mossa}: pick it again to hit them all.', alleato: '{mossa}: pick it again to use it on {chi}.', alleatoAltri: '{mossa}: pick it again to use it on {chi}, or choose another ally.' },
     foglio: { arriva: 'Incoming damage', fara: 'Next' }, scudo: { da: 'From {chi}: {come}.', nodo: '{nodo} at fight start', grazia: 'overhealing' }, totale: 'Total damage',
@@ -118,7 +140,9 @@ TESTI.en.grafica = {
     vitaBarra: 'Health per bar', neiPiani: 'From its easiest floor to its hardest.', primaVolta: 'These are its first-time numbers: in a zone you have already finished, enemies follow your party.', sempreUguali: 'The numbers stay like this even after you finish the zone.', comeSostituito: 'It takes the place of an enemy of the zone: health and attack are those of the one it replaces.',
     particolarita: 'Traits', mosse: 'Moves', lati: 'Each round it holds a move on either side, and you pick the side.', fasi: { barra: 'Moves: health bar {numero}', inizio: 'Moves: at first', sotto: 'Moves: under {percento}% health', primaMeta: 'Moves: first half', secondaMeta: 'Moves: second half' },
     colpo: '{percento}% of its attack', cura: 'heals the one who is hurt most', unAltro: 'an ally', ruba: 'skill points −{punti}', curaSe: 'heals itself by {percento}%', sfida: 'for {turni} turns it only attacks the one it challenged', unaVolta: 'only once', finoA: 'up to {massimo} at a time',
+    curaTutti: 'heals all the enemies who are hurt', curaParte: '{percento}% of its health', scuda: 'a shield worth {percento}% of its health', aiSuoi: 'to every enemy', rianima: 'gets a fallen enemy back up with {percento}% health', provoca: 'until its next turn single-target moves can only hit it', mescola: 'turns your moves into face-down cards for {turni} turns', succhia: 'if it lands, the enemy who is hurt most gets back {percento}% health', muore: 'then it falls',
     particolari: {
+      segue: 'When another enemy hits just one of you, it strikes the same person right after. Once between one of its turns and the next.',
       contraria: 'Each round it forbids the kind of move you used the most in the one before.', leggi: 'It sets the laws: one with the first health bar, then two or three at once.', trono: 'When its first health bar is gone it sits down, and {chi} fights in its place.', carte: 'With its last health bar your moves turn into face-down cards.',
       tracima: 'If you leave a side until it is full, its blow spills over onto everyone.', memoria: 'From health bar {barra}, one of the two sides is the one you left two rounds before, and you can\'t see it.', comanda: 'With health bar {barra} you no longer pick the sides: they are the ones you left at the start.', ricorda: 'From health bar {barra} it uses what the house made you forget.',
     },
@@ -127,6 +151,7 @@ TESTI.en.grafica = {
     nome: 'Legend',
     senzaPosto: 'No room for the legend here. Tap a character or an enemy to read about them.',
     nemici: {
+      provoca: ['Taunting', 'single hits can only go to it.'],
       regola: ['Rule', 'the boss has one. Number: mistakes.'],
       toga: ['Robe', 'the most a single hit can take.'],
       togaGiu: ['No robe', 'hits go through in full.'],
@@ -139,6 +164,7 @@ TESTI.en.grafica = {
       incandescente: ['White-hot', 'hits hardest, takes x{incandescente}.'],
       vetro: ['Glass', 'normal hits deal {percentoVetro}%, crits break it.'],
       cupola: ['Shield of light', 'only one big move breaks it.'],
+      dono: ['Lent shield', 'takes damage, nothing more.'],
       esposto: ['Exposed', 'takes x{moltEsposto} damage until its turn.'],
       posa: ['Posing', 'strikes back at the first hit.'],
       ferita: ['Bleeding', 'this much damage on its turn.'],
@@ -187,6 +213,14 @@ TESTI.en.grafica = {
       iella: ['Ill Omen', 'takes {percentoIella}% more damage.'],
       debole: ['Weakened', 'hits for less. Number: turns.'],
       frolla: ['Dry Aging', 'this much damage on its turn.'],
+      scoppia: ['Explosive', 'beaten early, it hurts its own side.'],
+      ruoloHealer: ['Healer', 'heals the other enemies.'],
+      ruoloTank: ['Tank', 'taunts, to cover the others.'],
+      ruoloScudi: ['Shielder', 'protects the other enemies.'],
+      ruoloSpalla: ['Follow-up', 'strikes right after the others.'],
+      ruoloDot: ['DoT', 'leaves damage over time.'],
+      ruoloParata: ['Parry', 'answers your hits.'],
+      ruoloControllo: ['Control', 'gets in the way of your moves.'],
     },
     eroi: {
       cerone: ['Greasepaint', '−{percentoCerone}% health a turn per layer.'],
@@ -299,6 +333,7 @@ TESTI.en.grafica = {
     scudo: { nome: 'Shield', parole: ['shield'], testo: 'Takes damage before health does. It comes from {chierica}: healing beyond full health becomes a shield. The light blue bar is as long as the health it protects. It lasts until the end of the fight.' },
     difesa: { nome: 'Defense', parole: ['defense'], nonNeiDialoghi: true, testo: 'The part of every hit an enemy doesn\'t take: the number is under its feet. A staggered enemy has none, a cursed one has less. Pure damage ignores it.' },
     intenzioni: { nome: 'What they will do', parole: [], testo: 'Above each enemy you read its next move: the damage, and the face of who takes it. Shields, defenses and Guard are already counted. A red border means somebody may fall. Heal, taunt or delay, and it changes right away. If {assassino} is going to parry, you see the whole hit.' },
+    ruoliNemici: { nome: 'Enemy roles', parole: ['enemy roles'], testo: 'The icon on an enemy\'s health bar is what it does for the others: green heals, blue taunts, teal gives shields, orange strikes right after the others, purple leaves damage over time, grey answers your hits, plum gets in the way of your moves. Healers and shielders first, usually: until they fall, the others last longer.' },
     furia: { nome: 'Fury', parole: ['rages'], testo: 'With companions along, a fight can\'t last forever. At round {roundFuria} enemies deal x{moltFuria} damage, and every round it gets worse. After round {fineFuria} everyone falls.' },
     inDue: { nome: 'Paired ultimate', parole: ['paired ultimates', 'paired ultimate'], testo: 'Two companions strike with one ultimate. You need both in the party, on their feet, each with enough energy: their sheet says how much, and it is never more than their own ultimate needs. Then their two faces appear on the screen, and you can use it at any moment. Each pays their own share. Finishing regions opens new ones.' },
     granito: { nome: 'Granite', parole: ['Granite'], testo: '{percentoGranito}% of the hit goes back to whoever struck, and only the rest hurts. {pietra} gets it for {colpiGranito} hits. It works together with Taunt, which takes {percentoProvoca}% off what is left.' },
@@ -317,9 +352,11 @@ TESTI.en.grafica = {
     run: { nome: 'Run', parole: ['run'], testo: 'One climb of the tower, until you win or fall. Gold, essence, gear and skills stay with you anyway.' },
     favore: { nome: 'Crowd favor', parole: ['favor', 'crowd', 'Ovation'], testo: 'From −{massimoFavore} to +{massimoFavore}. Combos, kills and ultimates raise it, a character using the same move twice in a row lowers it. So does an enemy playing to the crowd, and an ally falling costs {favoreCaduta}. Each step above zero gives you +{percentoFavore}% damage, each step below gives the enemies +{percentoFavoreNemici}%. At +{massimoFavore} the crowd gives you an Ovation: {puntiOvazione} skill point and {energiaOvazione} energy, then favor goes back to +{restaFavore}. Big blows look at the crowd too: each step above zero takes {percentoBordata}% off Showstopper and {percentoVerdetto}% off Verdict, each step below adds as much.' },
     sfida: { nome: 'Challenge', parole: ['Challenge', 'challenges'], testo: 'For {turniSfida} turns she only strikes the one she challenged. Combos by {lui} or {lei}, if one of them is the one challenged, are worth twice the favor. {pietra} can step in with Taunt.' },
+    provocaNemico: { nome: 'Taunting', parole: ['is taunting', 'taunts'], testo: 'Until its next turn, a move that hits a single enemy can only hit the one who is taunting. Moves that hit everyone and ultimates go where you like. Stagger it and it stops.' },
     vetro: { nome: 'Glass', parole: ['glass'], testo: 'While an enemy wears any, normal hits deal {percentoVetro}% damage. A critical hit goes straight through and breaks one piece. Moves that cost points and ultimates send shards back: whoever strikes loses {percentoSchegge}% of their max health. With the Queen it\'s {percentoRegina}%, then more, up to {massimoRegina}%. Fire breaks nothing. Neither does damage you send back, except with a perfect parry.' },
     esposto: { nome: 'Exposed', parole: ['exposed'], testo: 'Its glass or shield is gone, or Shatterpoint broke it, or you respected a boss\'s rule: the enemy takes x{moltEsposto} damage until its turn. Keep your strongest moves for this.' },
     scudoLuce: { nome: 'Shield of light', parole: ['shields of light', 'enemy shields', 'shield breaks', 'shield holds'], testo: 'It takes all the damage, and breaks only if a single move takes all of it. Whoever strikes together counts as one move, and so do the reactions that hit right away. Otherwise it comes back whole, and if the move cost points or was an ultimate the whole party gets burned: {percentoLuceTorna}% of max health. With the Clockmaker it grows with every mistake, up to {massimoOrologiaio}%; with the Astronomer from {percentoAstronoma}% to {massimoAstronoma}%. Moves that only prepare, like Mark, Sweep and Frost Arrow, are safe. Once broken, the enemy takes x{moltEsposto} damage until its turn.' },
+    dono: { nome: 'Lent shield', parole: ['lent shield'], testo: 'Given by another enemy. It takes damage before health and that is all: any hit wears it down, what is left over reaches their health, and it doesn\'t come back by itself.' },
     rinascita: { nome: 'Not time yet', parole: ['Finish him with a single blow'], testo: 'If a move leaves an enemy like this standing with less than {percentoSotto}% health, it goes back up to {percentoFino}%. Some do it every time, others once per health bar: when the icon is gone, they can\'t anymore. Stay above that line, get your strongest move ready, then finish it in one go.' },
     braci: { nome: 'Embers', parole: ['Embers', 'embers', 'ember'], testo: '{fuochista} lights them, up to {massimoBraci} per enemy. At the start of its turn each one deals {dannoBrace} damage, then one goes out. His critical chance makes them stronger, but they never crit or break glass. Each one also takes {fiacca}% off that enemy\'s hits, {fiaccaTutti}% off the ones that strike everyone and {fiaccaForti}% off the heavy ones, but heavy hits stay whole while {pietra} is standing.' },
     parata: { nome: 'Parry', parole: ['Parry', 'parry', 'parries', 'parried'], testo: 'Stop the bar on the green: whoever he covers takes nothing and {percentoRimanda}% of the hit goes back as pure damage, breaking 1 glass. On the yellow: {assassino} takes {percentoBlocco}% of it. Miss: {percentoLui}% to him and {percentoProtetto}% to whoever he was protecting, who gets furious and acts sooner. If he was protecting himself he takes {percentoSolo}%. A hit on everyone still reaches the others, unless {pietra} is standing: then they are covered too.' },
@@ -453,7 +490,7 @@ TESTI.en.grafica = {
     titolo: 'Training Hall', parti: { ulti: 'Ultimates', albero: 'Skill tree', substat: 'Substats', gear: 'Gear' }, chiusa: 'Finish {regione} to open this section.', nessuna: 'Nothing for sale yet.', gearVuoto: 'Nobody has a piece for one ultimate yet.',
     siCompra: 'On sale at the Training Hall for {prezzo} gold.', finisci: 'First finish {regione}.', finisciCorto: 'Finish {regione}', manca: 'Still missing: {chi}.', mancaCorto: 'Missing: {chi}', haiOro: 'You have {oro} gold.', puoi: 'You can buy it now.', daComprare: 'To buy', presa: 'Bought', tuaInDue: 'Yours: it\'s ready whenever both are on the field.', alla: 'Go to the Training Hall',
     nodoDi: 'Only for {ulti}', nodoTutte: 'For every ultimate of {lui} and {lei}', allaUlti: 'Buy its ultimate first', tutte: 'All of them' },
-  schieramento: { titolo: 'Floor {piano}, two halves', testo: 'Fears: takes more damage. Resists: takes less. Touch a half to swap the teams.', poi: 'First half cleared. Now it\'s the turn of: {squadra}.',
+  schieramento: { titolo: 'Floor {piano}, two halves', testo: 'Fears: takes more damage. Resists: takes less. Touch a half to swap the teams.', testoFitto: 'Green: takes more damage. Red: takes less. Touch a half to swap the teams.', poi: 'First half cleared. Now it\'s the turn of: {squadra}.',
     stagioni: { estate: 'Summer', inverno: 'Winter', orlo: 'Rim', fondo: 'Bottom' }, regole: { immuni: 'Immunities', link: 'Link', guscio: 'Husk' }, teme: 'Fears', resiste: 'Resists', superata: 'Cleared', scambia: 'Swap teams', entra: 'Go in', mancaTitolo: 'Two teams needed', manca: 'Guild fighters still to hire: {numero}. The guild is in the village.', buff: 'Choosing now: {squadra}.', riposo: 'Resting now: {squadra}.' },
   quest: {
     dove: ['The captain? First the Champion, then the Colossus. With nobody healing.', 'The Champion is done. Now the Colossus, still with nobody healing.', 'There\'s a stranger by the tower, asking about you two.'],
@@ -657,7 +694,7 @@ TESTI.en.grafica = {
   },
 };
 TESTI.it.grafica = {
-  valute: { oro: 'Oro {numero}', essenza: 'Essenza {numero}', medaglie: 'Medaglie {numero}', pergamene: 'Pergamene {numero}', lacrime: 'Lacrime {numero}' },
+  valute: { oro: 'Oro {numero}', essenza: 'Essenza {numero}', medaglie: 'Medaglie {numero}', pergamene: 'Pergamene {numero}', lacrime: 'Lacrime {numero}', rune: 'Rune {numero}' },
   quante: { oro: '{numero} oro', essenza: '{numero} essenza', medaglie: '{numero} medaglie', pergamene: '{numero} pergamene' }, finora: 'Finora in questa run: {elenco}.',
   titolo: 'Next Floor',
   iniziale: {
@@ -673,6 +710,21 @@ TESTI.it.grafica = {
             inDueSezione: 'Ulti in coppia', inDueServe: 'Energia: {uno} {serveUno}, {due} {serveDue}.', inDueTesto: 'Tutti e due in campo: ognuno paga la sua parte.', inDueCon: 'Con {chi}' },
   bottega: { arma: 'Armi', armatura: 'Armature', livello: 'Liv. {livello}/{massimo}', massimo: 'Max', sale: 'Livello {livello} → {nuovo}', nuovo: 'Nuovo', sconto: 'Sconto: {percento}%', conLivello: 'Con il livello {livello}:', alPosto: 'Al posto di: {pezzo}', indossa: 'Indossa', peggiore: 'Peggiore: spendi {prezzo} oro?', incerto: 'Vantaggio incerto: {prezzo} oro?', peggioreMax: 'Peggiore: liv. {livello} per {prezzo} oro?', incertoMax: 'Incerto: liv. {livello} per {prezzo} oro?',
              unici: 'Pezzi unici dei boss', nonTrovato: 'Non trovato', uniciDa: 'Non è in vendita. Può lasciarlo: {capo} ({regione}).', uniciTutti: 'Li hai trovati tutti.' },
+  substat: {
+    nome: 'Substat', riga: 'Substat: {elenco}.',
+    voci: { attacco: 'Attacco', vita: 'Vita', critico: 'Critico', critDanno: 'Danno critico', ricarica: 'Energia', velocita: 'Velocità', cure: 'Cure' }, corti: { critDanno: 'Danni crit.' }, gradi: ['basso', 'medio', 'alto'],
+    addosso: '{slot}, indossata', punta: 'Punta a:', prima: 'Scegli la riga da cambiare e la stat che vuoi.', seEsce: 'Se esce {stat}:', possibilita: '{percento}% che esca {stat}.', entro: 'Garantita entro {numero} tiri.', sicura: 'Esce di sicuro, almeno {grado}.', sale: 'Sale di sicuro: almeno {grado}.', sceso: 'Questa riga è già al massimo.',
+    doppia: 'C\'è già', alta: 'Al massimo', tira: 'Tira: 1 runa', scegliStat: 'Scegli una stat', senzaRune: 'Prendi rune nella Vena',
+    uscita: 'È uscita!', cera: 'Prima: {stat}', altra: 'È uscita un\'altra stat', adesso: 'Adesso', nuova: 'Nuova', volevi: 'Volevi {stat}. Scegli quale resta.', decidi: 'Scegli quale resta sul pezzo.', tieni: 'Tieni quella nuova', lascia: 'Lascia com\'era', sospeso: 'C\'è un tiro in sospeso', daDecidere: 'Da decidere', vaiSospeso: 'Vai al tiro in sospeso',
+    vuoto: '{chi} non ha ancora gear. Compra un pezzo al negozio e qui vedrai le sue substat.', negozio: 'Vai al negozio', rune: 'Rune: {numero}',
+  },
+  vena: {
+    nome: 'La Vena', breve: 'Vena {scontro}/{scontri}', dove: 'La Vena, scontro {scontro} di {scontri}', scontro: 'scontro {scontro}', entra: 'Entra nella Vena', torna: 'Torna alle substat', sospesa: 'Scontro in sospeso',
+    comeTitolo: 'Come funziona', come: '{scontri} scontri di fila, senza buff. I nemici sono forti quanto la squadra che entra.', zone: 'Possono venire da: {elenco}.', premioTitolo: 'Premio', premio: 'Se vincete: {rune} rune, un tiro l\'una.', perdi: 'Se cadete non prendete niente.',
+    inCorso: 'Nella Vena, scontro {scontro} di {scontri}.', riprendiTesto: 'Siete nella Vena, scontro {scontro} di {scontri}. Quello che compri adesso vale dalla prossima run.', abbandonaTesto: 'Lasciate la Vena allo scontro {scontro} di {scontri}, senza rune. Tutto il resto rimane.', inPalio: 'Scontro {scontro} di {scontri}. Se li vincete tutti: {rune} rune.',
+    prima: 'C\'è già una run in corso. Finiscila, o abbandonala.',
+    vinta: 'La Vena è vostra', persa: 'Siete caduti nella Vena', vintaTesto: 'Ogni runa è un tiro su una substat.', persaTesto: 'Niente rune, stavolta. Non perdete altro.',
+  },
   livelli: { max: 'Max: liv. {livello}', alza: 'Alza' },
   squadra: { titolo: 'Squadra', due: 'Due squadre', viene: 'In squadra', casa: 'A casa', sede: 'Nella sede', libero: 'Posto libero', porta: 'Porta {chi}', lascia: 'Lascia a casa {chi}', lasciaSede: 'Lascia nella sede {chi}', alPosto: 'Al posto di {chi}', stessoRuolo: 'Stesso ruolo: {chi} prende il posto di {altro}.', scambia: 'Scambia', gioca: 'Gioca con {chi}', entra: 'Entra come {chi}',
              sempre: 'Sempre in squadra.', tuttaGilda: 'Qui vengono tutti e sei.', piena: 'La squadra è piena. Chi resta a casa?', conChi: 'Con chi lo scambi?', divisiSole: '{lui} e {lei} sono divisi: niente ulti insieme e niente Intesa. Ognuno usa una ulti tutta sua.', conCombina: 'Si combina con', altre: '+{numero} altre', attive: 'Combinazioni attive: {numero}', senza: { healer: 'senza healer', tank: 'senza tank', healertank: 'senza healer e tank' },
@@ -700,6 +752,10 @@ TESTI.it.grafica = {
     tolta: '−{tolta} max', moraleLungo: 'Con i non morti accanto dura di più: {turni} turni.',
     risonanza: { nome: 'Risonanza', mancano: 'reazioni diverse al x{molt}: {numero}', piena: 'prossima reazione x{molt}', scatta: '{chi}: {reazione}.', doppia: '{chi}: {reazione}, vale x{molt}!' },
     pronta: 'Ulti', danno: '−{danno}', schegge: '−{danno}, schegge!', ko: '−{danno} KO',
+    ruoli: { soloLui: '{mossa}: solo su {chi}, che sta provocando. Sceglila di nuovo per usarla.', soloLuiBreve: 'Solo {chi}: sta provocando. Di nuovo per colpire.', altri: '{chi} sta provocando: le mosse su uno solo non arrivano agli altri.',
+             provoca: '{chi} provoca: fino al suo prossimo turno le mosse su uno solo vanno per forza lì.', scuda: '{chi} dà uno scudo ai suoi.', dono: '{chi} riceve uno scudo.', donoRotto: '{chi}: lo scudo in prestito è finito.', cura: '{chi}: {mossa}.',
+             segue: '{chi} colpisce subito dopo: {bersagli}.', succhia: '{chi} dà quella vita a {altro}.', torna: '{chi} torna in piedi.', esplode: '{chi} esplode in mezzo ai suoi!' },
+    intenti: { provoca: 'si colpisce solo lì', scudo: 'scudo +{scudo}', segue: 'poi colpisce {chi}', succhia: 'cura i suoi', scoppia: 'poi cade', mescola: 'carte coperte, turni: {turni}' },
     suChi: { nemico: '1 nemico', tutti: 'Tutti', alleato: '1 alleato', se: 'Su di sé' },
     ancora: { breve: 'Di nuovo per colpire {chi}.', breveAltri: 'Di nuovo per colpire {chi}, o scegline un altro.', breveAlleato: 'Di nuovo per usarla su {chi}.', breveAlleatoAltri: 'Di nuovo per {chi}, o scegline un altro.', nemico: '{mossa}: sceglila di nuovo per colpire {chi}.', nemicoAltri: '{mossa}: sceglila di nuovo per colpire {chi}, o scegli un altro nemico.', tutti: '{mossa}: sceglila di nuovo per colpirli tutti.', alleato: '{mossa}: sceglila di nuovo per usarla su {chi}.', alleatoAltri: '{mossa}: sceglila di nuovo per usarla su {chi}, o scegli un altro alleato.' },
     foglio: { arriva: 'Danno in arrivo', fara: 'Al suo turno' }, scudo: { da: 'Da {chi}: {come}.', nodo: '{nodo} a inizio scontro', grazia: 'cure oltre la vita piena' }, totale: 'Danno totale',
@@ -761,7 +817,9 @@ TESTI.it.grafica = {
     vitaBarra: 'Vita per barra', neiPiani: 'Dal suo piano più facile al più difficile.', primaVolta: 'Sono i numeri della prima volta: nelle zone già finite i nemici seguono la tua squadra.', sempreUguali: 'I numeri restano questi anche dopo aver finito la zona.', comeSostituito: 'Prende il posto di un nemico della zona: vita e attacco sono quelli di chi sostituisce.',
     particolarita: 'Particolarità', mosse: 'Mosse', lati: 'A ogni round ha una mossa per lato, e il lato lo scegli tu.', fasi: { barra: 'Mosse: barra {numero}', inizio: 'Mosse: all\'inizio', sotto: 'Mosse: sotto il {percento}% di vita', primaMeta: 'Mosse: prima metà', secondaMeta: 'Mosse: seconda metà' },
     colpo: '{percento}% del suo attacco', cura: 'cura chi è messo peggio', unAltro: 'un compagno', ruba: 'punti abilità −{punti}', curaSe: 'si cura del {percento}%', sfida: 'per {turni} turni attacca solo chi ha sfidato', unaVolta: 'una volta sola', finoA: 'fino a {massimo} insieme',
+    curaTutti: 'cura tutti i nemici feriti', curaParte: '{percento}% della vita', scuda: 'uno scudo pari al {percento}% della vita', aiSuoi: 'a tutti i nemici', rianima: 'rimette in piedi un nemico caduto con il {percento}% di vita', provoca: 'fino al suo prossimo turno le mosse su uno solo possono colpire solo lui', mescola: 'le tue mosse diventano carte coperte per {turni} turni', succhia: 'se arriva, il nemico messo peggio recupera il {percento}% di vita', muore: 'poi cade',
     particolari: {
+      segue: 'Quando un altro nemico colpisce uno solo di voi, colpisce subito dopo la stessa persona. Una volta tra un suo turno e l\'altro.',
       contraria: 'A ogni round vieta il tipo di mossa che hai usato di più in quello prima.', leggi: 'Decide le leggi: una con la prima barra di vita, poi due o tre insieme.', trono: 'Finita la prima barra di vita si siede, e al suo posto combatte {chi}.', carte: 'Con l\'ultima barra di vita le tue mosse diventano carte coperte.',
       tracima: 'Se lasci un lato finché è pieno, il suo colpo cade su tutti.', memoria: 'Dalla barra {barra} uno dei due lati è quello lasciato due round prima, e non si vede.', comanda: 'Con la barra {barra} i lati non li scegli più tu: sono quelli che hai lasciato all\'inizio.', ricorda: 'Dalla barra {barra} usa ciò che la casa ti ha fatto dimenticare.',
     },
@@ -770,6 +828,7 @@ TESTI.it.grafica = {
     nome: 'Legenda',
     senzaPosto: 'Qui la legenda non ci sta. Tocca un personaggio o un nemico per leggere di lui.',
     nemici: {
+      provoca: ['Provoca', 'i colpi singoli vanno solo a lui.'],
       regola: ['Regola', 'quella del boss. Numero: errori.'],
       toga: ['Toga', 'massimo tolto da un colpo.'],
       togaGiu: ['Senza toga', 'i colpi passano interi.'],
@@ -782,6 +841,7 @@ TESTI.it.grafica = {
       incandescente: ['Incandescente', 'più forte, ma subisce x{incandescente}.'],
       vetro: ['Vetro', 'i colpi fanno il {percentoVetro}%, serve un critico.'],
       cupola: ['Scudo di luce', 'cede a una mossa enorme.'],
+      dono: ['Scudo in prestito', 'prende i danni, e basta.'],
       esposto: ['Esposto', 'subisce x{moltEsposto} fino al suo turno.'],
       posa: ['In posa', 'contrattacca il primo colpo.'],
       ferita: ['Sanguina', 'perde questa vita al suo turno.'],
@@ -830,6 +890,14 @@ TESTI.it.grafica = {
       iella: ['Malaugurio', 'subisce il {percentoIella}% in più.'],
       debole: ['Debole', 'colpisce meno. Numero: turni.'],
       frolla: ['Frollatura', 'tanto danno al suo turno.'],
+      scoppia: ['Esplosivo', 'battuto presto, fa male ai suoi.'],
+      ruoloHealer: ['Healer', 'cura gli altri nemici.'],
+      ruoloTank: ['Tank', 'provoca, per coprire gli altri.'],
+      ruoloScudi: ['Scudi', 'protegge gli altri nemici.'],
+      ruoloSpalla: ['Follow-up', 'colpisce subito dopo gli altri.'],
+      ruoloDot: ['DoT', 'lascia danni nel tempo.'],
+      ruoloParata: ['Parata', 'risponde ai vostri colpi.'],
+      ruoloControllo: ['Controllo', 'vi intralcia turni e mosse.'],
     },
     eroi: {
       cerone: ['Cerone', '−{percentoCerone}% vita a turno per strato.'],
@@ -940,6 +1008,7 @@ TESTI.it.grafica = {
     scudo: { nome: 'Scudo', parole: ['scudo'], testo: 'Assorbe i danni prima della vita. Viene da {chierica}: le cure oltre la vita piena diventano scudo. La barra azzurra è lunga quanto la vita che protegge. Dura fino alla fine dello scontro.' },
     difesa: { nome: 'Difesa', parole: ['difesa'], nonNeiDialoghi: true, testo: 'La parte di ogni colpo che un nemico non prende: il numero è sotto ai suoi piedi. Chi è sbilanciato non ne ha, chi è maledetto ne ha meno. Il danno puro la ignora.' },
     intenzioni: { nome: 'Che cosa faranno', parole: [], testo: 'Sopra a ogni nemico si legge la sua prossima mossa: il danno, e il volto di chi lo prende. Scudi, difese e Guardia sono già contati. Il bordo rosso vuol dire che qualcuno può cadere. Cura, provoca o ritarda, e cambia subito. Se {assassino} sta per parare, si vede il colpo intero.' },
+    ruoliNemici: { nome: 'Ruoli dei nemici', parole: ['ruoli dei nemici'], testo: 'L\'icona sulla barra di un nemico dice che cosa fa per gli altri: verde cura, blu provoca, verde acqua dà scudi, arancione colpisce subito dopo gli altri, viola lascia danni nel tempo, grigio risponde ai vostri colpi, prugna vi intralcia. Di solito conviene cominciare da chi cura e da chi dà scudi: finché sono in piedi, gli altri durano di più.' },
     furia: { nome: 'Furia', parole: ['si infuria'], testo: 'Con dei compagni uno scontro non può durare per sempre. Al round {roundFuria} i nemici fanno danno x{moltFuria}, e a ogni round va peggio. Dopo il round {fineFuria} cadono tutti.' },
     inDue: { nome: 'Ulti in coppia', parole: ['ulti in coppia'], testo: 'Due compagni colpiscono con una ulti sola. Servono tutti e due in squadra, in piedi, ognuno con abbastanza energia: quanta lo dice la loro scheda, e non è mai più di quella che chiede la sua ulti. Allora sullo schermo compaiono i loro due volti, e si può usare in qualsiasi momento. Ognuno paga la sua parte. Finendo le regioni se ne aprono altre.' },
     granito: { nome: 'Granito', parole: ['Granito'], testo: 'Il {percentoGranito}% del colpo torna a chi l\'ha dato, e solo il resto fa male. A {pietra} dura {colpiGranito} colpi. Vale insieme a Provocazione, che toglie il {percentoProvoca}% di quello che resta.' },
@@ -958,9 +1027,11 @@ TESTI.it.grafica = {
     run: { nome: 'Run', parole: ['run'], testo: 'Una salita della torre, finché non vincete o cadete. Oro, essenza, gear e skill vi restano comunque.' },
     favore: { nome: 'Favore del pubblico', parole: ['favore', 'pubblico', 'Ovazione'], testo: 'Va da −{massimoFavore} a +{massimoFavore}. Combo, uccisioni e ulti lo alzano, un personaggio che rifà la stessa mossa due volte di fila lo abbassa. Lo abbassa anche un nemico che si fa acclamare, e un alleato a terra costa {favoreCaduta}. Ogni passo sopra lo zero vi dà +{percentoFavore}% danni, ogni passo sotto dà ai nemici +{percentoFavoreNemici}%. A +{massimoFavore} arriva l\'Ovazione: {puntiOvazione} punto abilità e {energiaOvazione} energia, poi il favore torna a +{restaFavore}. Anche i colpi forti guardano il pubblico: ogni passo sopra lo zero toglie il {percentoBordata}% a Gran colpo e il {percentoVerdetto}% a Verdetto, ogni passo sotto ne aggiunge altrettanto.' },
     sfida: { nome: 'Sfida', parole: ['Sfida', 'sfida'], testo: 'Per {turniSfida} turni attacca solo chi ha sfidato. Se è {lui} o {lei}, le loro combo valgono il doppio del favore. {pietra} può mettersi in mezzo con Provocazione.' },
+    provocaNemico: { nome: 'Chi provoca', parole: ['sta provocando'], testo: 'Fino al suo prossimo turno, una mossa che colpisce un nemico solo può colpire soltanto chi provoca. Le mosse su tutti e le ulti vanno dove volete. Sbilanciatelo e smette.' },
     vetro: { nome: 'Vetro', parole: ['il vetro', 'un vetro', 'del vetro', 'vetro rotto', 'Vetro finito', 'vetro finito'], testo: 'Finché un nemico ne ha addosso, i colpi normali fanno il {percentoVetro}% del danno. Un critico passa intero e ne rompe un pezzo. Le mosse che costano punti e le ulti rimandano le schegge: chi colpisce perde il {percentoSchegge}% della sua vita massima. Con la Regina è il {percentoRegina}%, poi di più, fino al {massimoRegina}%. Il fuoco non rompe niente. Nemmeno i danni rimandati indietro, tranne con una parata perfetta.' },
     esposto: { nome: 'Esposto', parole: ['esposto', 'esposti'], testo: 'Vetro o scudo sono andati, o l\'ha colpito Punto di rottura, o avete rispettato la regola di un boss: il nemico subisce danni x{moltEsposto} fino al suo turno. È il momento delle mosse più forti.' },
     scudoLuce: { nome: 'Scudo di luce', parole: ['scudi di luce', 'scudi dei nemici', 'scudo cede', 'scudo regge'], testo: 'Prende tutto il danno, e cede solo se una sola mossa lo toglie tutto. Chi colpisce insieme conta come una mossa, e contano anche le reazioni che colpiscono subito. Altrimenti torna intero, e se la mossa costava punti o era una ulti si brucia tutto il party: {percentoLuceTorna}% della vita massima. Con l\'Orologiaio cresce a ogni errore, fino al {massimoOrologiaio}%; con l\'Astronoma dal {percentoAstronoma}% al {massimoAstronoma}%. Le mosse che preparano soltanto, come Marchio, Spazzata e Freccia gelida, sono sicure. Una volta rotto, il nemico subisce danni x{moltEsposto} fino al suo turno.' },
+    dono: { nome: 'Scudo in prestito', parole: ['scudo in prestito'], testo: 'Lo dà un altro nemico. Prende i danni prima della vita, e basta: ogni colpo lo consuma, quello che avanza arriva alla vita, e da solo non torna.' },
     rinascita: { nome: 'Non è ancora ora', parole: ['Va finito con un colpo solo'], testo: 'Se una mossa lascia in piedi un nemico così con meno del {percentoSotto}% di vita, risale al {percentoFino}%. C\'è chi lo fa ogni volta e chi una volta per barra di vita: quando l\'icona sparisce, non può più. Tenetelo sopra a quella linea, preparate la mossa più forte e buttatelo giù in una volta.' },
     braci: { nome: 'Braci', parole: ['Braci', 'braci', 'brace'], testo: 'Le accende {fuochista}, fino a {massimoBraci} per nemico. All\'inizio del suo turno ognuna gli fa {dannoBrace} danni, poi una si spegne. La probabilità di critico di {fuochista} le rafforza, ma non fanno critico e non rompono il vetro. Ognuna toglie anche il {fiacca}% ai colpi di quel nemico, il {fiaccaTutti}% a quelli contro tutti e il {fiaccaForti}% a quelli forti, che però restano interi finché {pietra} è in piedi.' },
     parata: { nome: 'Parata', parole: ['Parata', 'parata', 'pararlo', 'para'], testo: 'Ferma la barra sul verde: chi è protetto non si fa niente e il {percentoRimanda}% del colpo torna indietro come danno puro, e rompe 1 vetro. Sul giallo: {assassino} ne prende il {percentoBlocco}%. Se sbagli: {percentoLui}% a lui e {percentoProtetto}% a chi proteggeva, che si infuria e agisce prima. Se proteggeva sé stesso, lui prende il {percentoSolo}%. Un colpo contro tutti arriva lo stesso agli altri, a meno che {pietra} sia in piedi: allora ripara anche loro.' },
@@ -1092,7 +1163,7 @@ TESTI.it.grafica = {
     titolo: 'Sala d\'armi', parti: { ulti: 'Ulti', albero: 'Skill tree', substat: 'Substat', gear: 'Gear' }, chiusa: 'Finisci {regione} per aprire questa sezione.', nessuna: 'Ancora niente in vendita.', gearVuoto: 'Nessuno ha ancora un pezzo fatto per una ulti.',
     siCompra: 'Si compra nella sala d\'armi per {prezzo} oro.', finisci: 'Prima finisci {regione}.', finisciCorto: 'Finisci {regione}', manca: 'Manca ancora: {chi}.', mancaCorto: 'Manca: {chi}', haiOro: 'Hai {oro} oro.', puoi: 'Puoi comprarla adesso.', daComprare: 'Da comprare', presa: 'Comprata', tuaInDue: 'È vostra: si può usare quando sono in campo tutti e due.', alla: 'Vai alla sala d\'armi',
     nodoDi: 'Solo per {ulti}', nodoTutte: 'Per tutte le ulti di {lui} e {lei}', allaUlti: 'Prima compra la sua ulti', tutte: 'Per tutte' },
-  schieramento: { titolo: 'Piano {piano}, due metà', testo: 'Teme: subisce più danni. Resiste: meno. Toccate una metà per scambiare le squadre.', poi: 'Prima metà superata. Adesso tocca a: {squadra}.',
+  schieramento: { titolo: 'Piano {piano}, due metà', testo: 'Teme: subisce più danni. Resiste: meno. Toccate una metà per scambiare le squadre.', testoFitto: 'In verde subisce più danni, in rosso meno. Toccate una metà per scambiare le squadre.', poi: 'Prima metà superata. Adesso tocca a: {squadra}.',
     stagioni: { estate: 'Estate', inverno: 'Inverno', orlo: 'Orlo', fondo: 'Fondo' }, regole: { immuni: 'Immunità', link: 'Link', guscio: 'Guscio' }, teme: 'Teme', resiste: 'Resiste', superata: 'Superata', scambia: 'Scambia le squadre', entra: 'Entrate', mancaTitolo: 'Servono due squadre', manca: 'Combattenti della gilda ancora da assumere: {numero}. La gilda è nel villaggio.', buff: 'Adesso sceglie: {squadra}.', riposo: 'Adesso riposa: {squadra}.' },
   quest: {
     dove: ['Il capitano? Prima la Campionessa, poi il Colosso. Senza nessuno che cura.', 'La Campionessa è fatta. Adesso il Colosso, sempre senza nessuno che cura.', 'Davanti alla torre c\'è uno sconosciuto che chiede di voi due.'],

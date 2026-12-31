@@ -57,7 +57,7 @@ test('le lacrime vengono dall\'ombra del boss che ha portato quel personaggio, e
     for (let i = 0; s.fase !== 'uscita' && i < 2000; i++) {
       for (const e of s.eroi) e.pv = e.pvMax;
       for (const n of s.nemici) if (n.pv > 0) Object.assign(n, { pv: 1, scudo: 0, barra: 9 });
-      if (s.fase === 'azione') R.esegui(s, DATI.personaggi[s.attore].skill[0], R.vivi(s.nemici)[0].id); else R.avanza(s);
+      if (s.fase === 'azione') R.esegui(s, DATI.personaggi[s.attore].skill[0], R.bersagliValidi(s, DATI.personaggi[s.attore].skill[0])[0].id); else R.avanza(s);
     }
     assert.equal(s.fase, 'uscita', tomba);
     R.incassa(p, s); R.incassa(p, s);            // la seconda volta non dà altro
@@ -254,7 +254,7 @@ function finisci(s, vinta) {
   for (let i = 0; !['uscita', 'sconfitta'].includes(s.fase) && i < 3000; i++) {
     for (const e of s.eroi) if (e.pv > 0) e.pv = vinta ? e.pvMax : 1;
     if (vinta) for (const n of s.nemici) if (n.pv > 0) n.pv = 1;
-    if (s.fase === 'azione') R.esegui(s, DATI.personaggi[s.attore].skill[0], R.vivi(s.nemici)[0].id); else R.avanza(s);
+    if (s.fase === 'azione') R.esegui(s, DATI.personaggi[s.attore].skill[0], R.bersagliValidi(s, DATI.personaggi[s.attore].skill[0])[0].id); else R.avanza(s);
   }
   return s.fase;
 }
