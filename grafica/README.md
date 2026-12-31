@@ -369,6 +369,7 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `coreografie-alternative.js` | Le ulti che si aprono dopo, di tutti, aggiunte a `ULTI`, con i loro fondali. Va caricato dopo `coreografie-gilda.js` |
 | `coreografie-insieme.js` | Le ulti di due compagni, aggiunte a `ULTI`: la scena riceve tutti e due. Va caricato dopo `coreografie-alternative.js` |
 | `coreografie-sole.js` | Le ulti di John o di Jane quando l'altro è stato rapito, aggiunte a `ULTI`, con i loro fondali. `assente` disegna la sagoma vuota di chi manca. C'è anche `MOSSE.prosegue`, le frecce dopo la prima di Una dopo l'altra. Va caricato dopo `coreografie-insieme.js` |
+| `coreografie-storia-nuovi.js` | Ulti e skill dei quattro che si comprano per la storia (Gualtiero, Ettore, Ivo e Zaira), con le due ulti in due e la corda di Nilo quando risponde. I suoi attrezzi, come `tarocco`, `chiave` e `mannaia`, valgono solo lì |
 | `luci.js` | La mappa delle luci a gradini |
 | `stanza.js` | Sfondo, personaggi, animazioni, effetti |
 | `mattoni.js` | Scritte, riquadri, icone e barre, usati da pannello e schermate |

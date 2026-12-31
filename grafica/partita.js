@@ -914,6 +914,7 @@ class Partita {
     if (ev.cerone) { this.colpo = { luce: 'rossa' }; this.stanza.effetto('cipria', b.x, b.y - 30); }
     if (ev.condanna) this.colpo = { luce: 'rossa', forte: true };
     if (ev.sangue) this.stanza.segni('maledizione', b);
+    if (ev.frolla) { this.stanza.regia.sfregio(b.petto.x, b.petto.y, 40, 74, 9, C.sangue, { dura: 320 }); this.stanza.regia.pulviscolo(b.x, b.y, { colori: [0xffffff, 0xdcecf0], quanti: 9, alto: 60, giu: true }); }   // la ferita della Frollatura: il taglio si riapre, e ci cade il sale
     if (ev.ferita || ev.eco || ev.sangue) this.colpo = { luce: ev.eco ? 'fredda' : 'rossa' };
     if (ev.scotta) this.dico(() => this.t('grafica.pozzo.bruciato', { chi: this.nome(ev.id) }));
     if (ev.premio) this.colpo = { luce: 'calda', forte: true };
