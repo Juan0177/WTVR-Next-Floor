@@ -293,7 +293,7 @@ const ASPETTO = {
     linfaRubata:   { icona: 'alambicco', luce: 'verde', forte: true, scossa: 5 },
     mandria:       { icona: 'zoccolo', luce: 'calda', forte: true, scossa: 13 },
     nitrito:       { icona: 'stendardo', luce: 'calda', scossa: 7 },
-    // I quattro arrivati in gilda dopo il Giardino. Le icone che ancora non ci sono hanno una sostituta in fondo al file
+    // I quattro arrivati in gilda dopo il Giardino
     palaCalda:     { icona: 'palaForno', luce: 'rossa' },
     crosta:        { modo: 'posa', icona: 'crosta', luce: 'rossa', segno: 'impatto', scossa: 3 },
     forno:         { modo: 'vampata', icona: 'forno', luce: 'rossa' },
@@ -320,13 +320,18 @@ const ASPETTO = {
     razzo:         { icona: 'razzo', luce: 'calda', scossa: 4 },
     bucatoBollente: { icona: 'secchio', luce: 'fredda', forte: true, scossa: 9 },
     fuochiSullAcqua: { icona: 'girandola', luce: 'calda', forte: true, scossa: 10 },
+    corda:         { icona: 'corda', luce: 'fredda' },   // lo strattone di chi tiene agganciato un nemico
     // Fosca. Rintocco è più sotto, con quello dei nemici
     veglia:        { modo: 'aiuto', icona: 'candela', luce: 'incanto', scia: 'lutto' },
     fossa:         { icona: 'fossa', luce: 'incanto', segno: 'maledizione', scossa: 4, scia: 'lutto' },
     requiem:       { icona: 'nonMorto', luce: 'incanto', scossa: 8, scia: 'lutto' },
     bloodCurse:    { icona: 'maleficio', luce: 'rossa', scossa: 8, scia: 'maleficio' },
     ultimoSaluto:  { icona: 'lacrima', luce: 'rossa', forte: true, scossa: 12, scia: 'maleficio' },
-    // Quelli che si comprano: Gualtiero, Ettore, Ivo e Zaira. Le icone che ancora non ci sono hanno una sostituta in fondo al file
+    // Quelli che si comprano: Gualtiero, Ettore, Ivo e Zaira
+    mazzaChiavi:   { icona: 'chiavi', luce: 'fredda' },
+    bisturi:       { icona: 'bisturi', luce: 'rossa' },
+    trancio:       { icona: 'mannaia', luce: 'rossa' },
+    cartaTagliente: { icona: 'carta', luce: 'calda' },
     ceppi:         { modo: 'aiuto', icona: 'ceppi', luce: 'fredda', segno: 'scudo' },
     giroChiave:    { icona: 'manette', luce: 'fredda' },
     portaChiusa:   { icona: 'chiavi', luce: 'fredda', scossa: 5 },
@@ -346,7 +351,7 @@ const ASPETTO = {
     malaugurio:    { icona: 'malaugurio', luce: 'incanto', segno: 'maledizione' },
     arcani:        { icona: 'carta', luce: 'calda' },
     laTorre:       { icona: 'fulmine', luce: 'incanto', forte: true, scossa: 10 },
-    appeso:        { icona: 'orlo', luce: 'incanto', segno: 'maledizione', scossa: 3 },
+    appeso:        { icona: 'corda', luce: 'incanto', segno: 'maledizione', scossa: 3 },
     infermeria:    { icona: 'sutura', luce: 'verde', scossa: 4 },
     cartaMacello:  { icona: 'mannaia', luce: 'rossa', forte: true, scossa: 9 },
     colpoCaricato: { luce: 'rossa', forte: true },

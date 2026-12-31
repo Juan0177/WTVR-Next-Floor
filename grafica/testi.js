@@ -68,6 +68,8 @@ TESTI.en.grafica = {
   // Lo scontro. suChi: chi colpisce una mossa, sul suo pulsante; ancora: che cosa succede scegliendola di nuovo; foglio: tutto su uno solo
   scontro: {
     tolta: '−{tolta} max', moraleLungo: 'With the undead around it takes longer: {turni} turns.',
+    // Gli eventi degli otto che si comprano finito il Giardino. Breve: sopra a chi li riceve
+    nuovi: { ceppi: '{chi} takes part of the hit meant for {altri}.', incisione: 'The cut is still open: health back to {chi}.', lavato: 'Laundry done: nothing left on {chi}.', lavatoBreve: 'Clean', respinto: 'It slides off {chi}.', respintoBreve: 'Slides off', lievito: 'The dough has risen: {chi} shields everyone.', arpionato: '{chi} is on the line.', arpionatoBreve: 'Hooked' },
     risonanza: { nome: 'Resonance', mancano: 'different reactions to x{molt}: {numero}', piena: 'next reaction x{molt}', scatta: '{chi}: {reazione}.', doppia: '{chi}: {reazione}, worth x{molt}!' },
     pronta: 'Ult', danno: '−{danno}', schegge: '−{danno}, shards!', ko: '−{danno} KO',
     // I ruoli tra i nemici: chi provoca, gli scudi dati a un compagno, chi colpisce subito dopo, chi si rialza, chi esplode
@@ -768,6 +770,7 @@ TESTI.it.grafica = {
   },
   scontro: {
     tolta: '−{tolta} max', moraleLungo: 'Con i non morti accanto dura di più: {turni} turni.',
+    nuovi: { ceppi: '{chi} si prende parte del colpo per {altri}.', incisione: 'Il taglio è ancora aperto: vita a {chi}.', lavato: 'Bucato fatto: {chi} non ha più niente addosso.', lavatoBreve: 'Pulito', respinto: 'Scivola via da {chi}.', respintoBreve: 'Scivola via', lievito: 'L\'impasto è cresciuto: {chi} dà uno scudo a tutti.', arpionato: '{chi} ha abboccato.', arpionatoBreve: 'Agganciato' },
     risonanza: { nome: 'Risonanza', mancano: 'reazioni diverse al x{molt}: {numero}', piena: 'prossima reazione x{molt}', scatta: '{chi}: {reazione}.', doppia: '{chi}: {reazione}, vale x{molt}!' },
     pronta: 'Ulti', danno: '−{danno}', schegge: '−{danno}, schegge!', ko: '−{danno} KO',
     ruoli: { soloLui: '{mossa}: solo su {chi}, che sta provocando. Sceglila di nuovo per usarla.', soloLuiBreve: 'Solo {chi}: sta provocando. Di nuovo per colpire.', altri: '{chi} sta provocando: le mosse su uno solo non arrivano agli altri.',

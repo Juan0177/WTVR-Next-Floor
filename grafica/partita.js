@@ -1159,6 +1159,54 @@ class Partita {
     this.dico(() => this.t('grafica.scontro.ruoli.succhia', { chi: this.nome(ev.id), altro: this.nome(ev.curato) }));
     return this.stanza.succhia(this.attore(ev.id), this.attore(ev.curato));
   }
+  // I Ceppi: chi li ha messi si prende una parte dei colpi degli altri. Capita a ogni colpo: due anelli, il nome sotto al numero e nessuna attesa in più
+  ev_ceppi(ev) {
+    const a = this.attore(ev.id);
+    this.dico(() => this.t('grafica.scontro.nuovi.ceppi', { chi: this.nome(ev.id), altri: this.elenco(ev.da) }));
+    for (const id of [...ev.da, ev.id]) { const b = this.attore(id); this.stanza.regia.onda(b.x, b.y, 28, [0xc8d0e0, 0x3c4054], { dura: 360 }); }
+    this.pannello.numero(a, this.nomeMossa('ceppi'), ASPETTO.colori.scudo, false, 24);
+    return this.stanza.pausa(D.tempi.stato * this.fretta);
+  }
+  // Chi colpisce un nemico inciso si cura: le cure vere sono gli eventi che seguono
+  ev_incisione(ev) {
+    this.dico(() => this.t('grafica.scontro.nuovi.incisione', { chi: this.elenco(ev.chi) }));
+    for (const id of ev.chi) { const b = this.attore(id); this.stanza.regia.onda(b.x, b.y, 24, [0xe87078, 0x8e2c34], { dura: 360 }); }
+  }
+  // Linda porta via gli effetti negativi, e l'Ammollo ne ferma uno prima che arrivi
+  ev_lavato(ev) { return this.sciacqua(ev, 'lavato'); }
+  ev_respinto(ev) { return this.sciacqua(ev, 'respinto'); }
+  sciacqua(ev, come) {
+    const b = this.attore(ev.id);
+    this.dico(() => this.t(`grafica.scontro.nuovi.${come}`, { chi: this.nome(ev.id) }));
+    this.stanza.regia.onda(b.x, b.y, 34, C.acqua, { dura: 420 });
+    this.pannello.numero(b, this.t(`grafica.scontro.nuovi.${come}Breve`), ASPETTO.colori.scudo, false, 24);
+    this.pannello.disegna();
+    return this.stanza.pausa(D.tempi.stato * this.fretta);
+  }
+  // Il Lievito di Cesira è cresciuto: gli scudi a tutti arrivano subito dopo, da soli
+  ev_lievito(ev) {
+    const b = this.attore(ev.id);
+    this.dico(() => this.t('grafica.scontro.nuovi.lievito', { chi: this.nome(ev.id) }));
+    this.stanza.regia.onda(b.x, b.y, 60, [0xfff0c8, 0xe0a04a], { dura: 480 });
+    this.pannello.disegna();
+    return this.stanza.pausa(D.tempi.stato * this.fretta);
+  }
+  ev_arpionato(ev) {
+    const b = this.attore(ev.id);
+    this.dico(() => this.t('grafica.scontro.nuovi.arpionato', { chi: this.nome(ev.id) }));
+    this.stanza.regia.onda(b.x, b.y, 34, [0xd8c088, 0x7a5a34], { dura: 420 });
+    this.pannello.numero(b, this.t('grafica.scontro.nuovi.arpionatoBreve'), ASPETTO.colori.scudo, false, 24);
+    this.pannello.disegna();
+    return this.stanza.pausa(D.tempi.stato * this.fretta);
+  }
+  // La Risonanza sale senza una reazione
+  ev_risonanza(ev) {
+    const a = this.attore(ev.id);
+    this.risonanza = ev.risonanza;
+    this.stanza.regia.onda(a.x, a.y, 34, [0xffffff, ASPETTO.colori.essenza], { dura: 360 });
+    this.pannello.disegna();
+    return this.stanza.pausa(D.tempi.stato * this.fretta);
+  }
   ev_esplosione(ev) {
     const b = this.attore(ev.id);
     if (D.nemici[this.vista.get(ev.id).tipo]?.scoppia) {   // abbattuta prima: la botta la prendono i suoi

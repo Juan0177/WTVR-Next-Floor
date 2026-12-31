@@ -84,6 +84,12 @@ const RUMORI = {
   strappo:   [{ rumore: [1900, 4600], dura: 0.17, volume: 0.28, attacco: 0.02 }, { onda: 'triangolo', hz: [784], dura: 0.25, volume: 0.13, a: 0.13 }, { onda: 'triangolo', hz: [1175], dura: 0.35, volume: 0.13, a: 0.2 }],
   palata:    [{ rumore: [2600, 900], dura: 0.09, volume: 0.3 }, { metallo: [830, 1270], dura: 0.1, volume: 0.05 }, { rumore: [900, 260], dura: 0.3, volume: 0.34, a: 0.12 }],
   affonda:   [{ rumore: [2400, 800], dura: 0.08, volume: 0.28 }, { hz: [120, 34], scende: 0.35, dura: 0.7, volume: 0.55, a: 0.1 }, { rumore: [700, 120], dura: 0.55, volume: 0.36, a: 0.1 }],
+  // Gli otto che si comprano finito il Giardino. catenaccio: anelli di ferro uno sull'altro; stilla: due gocce dense; bucato: acqua e un panno strizzato; cresce: l'impasto che si gonfia; aggancio: la corda che si tende di colpo
+  catenaccio: [[0, 760], [0.05, 640], [0.1, 820]].map(([a, hz]) => ({ metallo: [hz, hz * 1.47], dura: 0.12, volume: 0.07, a })).concat({ hz: [150, 80], dura: 0.14, volume: 0.24, a: 0.1 }),
+  stilla:    [bolla(0, 230, 0.2), bolla(0.08, 180, 0.18)],
+  bucato:    [bolla(0, 440, 0.13), bolla(0.06, 620, 0.12), bolla(0.13, 880, 0.1), { rumore: [1600, 4200], dura: 0.24, volume: 0.16, attacco: 0.05 }],
+  cresce:    [{ onda: 'triangolo', hz: [262, 523], dura: 0.35, volume: 0.24, attacco: 0.06 }, { onda: 'triangolo', hz: [330, 659], dura: 0.4, volume: 0.15, attacco: 0.06, a: 0.08 }],
+  aggancio:  [{ rumore: [3000, 1200], dura: 0.07, volume: 0.24 }, { onda: 'triangolo', hz: [196, 294], scende: 0.05, dura: 0.3, volume: 0.28, a: 0.04 }],
   scioglie:  [bolla(0, 520, 0.15), bolla(0.08, 780, 0.12)],
   livello:   inScala('quadra', [523, 659, 784, 1047], 0.09, 0.3, 0.11),
   folla:     [{ rumore: [700, 1300], q: 0.6, dura: 1.3, volume: 0.24, attacco: 0.35, tiene: true }],
@@ -104,6 +110,7 @@ const EVENTI = {
   desiderio: 'moneta', debito: 'debito',
   lato: 'giro', buffPorta: 'buff', ricordi: 'rabbia', ritrovato: 'cura',
   immune: 'regge', link: 'rabbia', premioRegola: 'sblocca', scritto: 'scritto', preso: 'maledici', liberato: 'scioglie', nonMorto: 'maledici', tornaVivo: 'cura',
+  ceppi: 'catenaccio', incisione: 'stilla', lavato: 'bucato', respinto: 'bucato', lievito: 'cresce', arpionato: 'aggancio', risonanza: 'combo',
 };
 
 if (typeof module !== 'undefined') module.exports = { PERCUSSIONI, RUMORI, EVENTI };

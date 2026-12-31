@@ -8,7 +8,7 @@ function progressi({ nodi = [], proprie = {} } = {}) {
   const p = R.nuoviProgressi();
   for (const id of Object.keys(p.completate)) p.completate[id] = 1;
   for (const id of Object.keys(p.vinti)) p.vinti[id] = 1;
-  return Object.assign(p, { nodi, proprie });
+  return Object.assign(p, { nodi, proprie, ultiComprate: [...R.ultiInVendita] });   // le ulti in due si comprano nella sala d'armi: qui le hanno già
 }
 // I quattro nuovi più altri due, contro nemici fermi e forti. Niente critici, attacco 100 e vita 1000: i numeri sono quelli dei dati
 function scontro(quanti = 3, { con = ['vera', 'tullio'], nodi, proprie } = {}) {
@@ -339,7 +339,8 @@ test('salvataggio: chi aveva già la gilda non perde niente, e una run a metà s
   const letto = R.leggiSalvataggio(JSON.stringify(v));
   assert.deepEqual(letto.progressi.gilda, VECCHI);
   for (const id of VECCHI) assert.equal(letto.progressi.livelli[id], 30, id);
-  assert.deepEqual(letto.run, s);
+  const ultiComprate = require('./carica').ultiDiPrima(R, p); assert.ok(!ultiComprate.some(u => U[u]?.con && NUOVI.includes(U[u].di)), 'le ulti in due dei nuovi non si regalano');
+  assert.deepEqual(letto.run, { ...s, ultiComprate });
   const q = assunti(DIECI), t = R.iniziaGilda(q, 3, 'cripta', [...NUOVI, 'vera', 'juan']);
   const giro = R.leggiSalvataggio(R.scriviSalvataggio(q, {}, t)); assert.deepEqual([giro.progressi, giro.run], [q, t]);
 });
