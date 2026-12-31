@@ -127,7 +127,8 @@ for (const [nome, stoffa, scura, segno] of [
   ['giardino', '#4f9a4a', '#357038', ['h.h.h', '.hhh.', 'hhhhh', '.hhh.', 'h.h.h']],
   ['pozzo', '#4a7a9a', '#33587a', ['..h..', '.hhh.', 'hhhhh', 'hh.hh', '.hhh.']],
   ['casa', '#8a4a5a', '#5a2a3c', ['..h..', '.hhh.', 'hhhhh', '.h.h.', '.hhh.']],
-  ['cima', '#6a3054', '#451e3a', ['h.h.h', 'hhhhh', '.h.h.', '.hhh.', 'hh.hh']]]) {
+  ['cima', '#6a3054', '#451e3a', ['h.h.h', 'hhhhh', '.h.h.', '.hhh.', 'hh.hh']],
+  ['mezzanino', '#2c2a42', '#1a1828', ['.hhh.', '.h.h.', '.hhh.', '..h..', '..hh.']]]) {
   const s = new Tela(18, 32);
   s.pezzo(NERO, q => { q.poligono([[3, 4], [14, 4], [14, 29], [9, 24], [8, 24], [3, 29]], stoffa); q.rett(3, 4, 2, 23, scura); });
   s.pezzo(NERO, q => q.rett(1, 2, 16, 2, '#d8b484'));
@@ -357,6 +358,22 @@ for (const [n, [capelli, veste, calzoni, cappello]] of [['#6e4630', '#4f8fa8', '
   t.pezzo(NERO, q => { q.rett(1, 46, 110, 9, '#787fa8'); q.rett(1, 46, 110, 2, '#a4acd4'); q.rett(1, 53, 110, 2, '#4c5278'); });
   for (let x = 6; x < 106; x += 14) t.rett(x, 50, 7, 2, '#3c4268');
   salva('piano-cima', t);
+}
+// Il Mezzanino: tra un piano e l'altro, più basso degli altri. Le finestre stanno sotto a una fila di ganci con chiavi e tagliandi, e in mezzo c'è una porticina
+{
+  const t = new Tela(112, 56), TAPPO = '#54766a', RIGA = '#48665c', LEGNO = '#7a5240', LEGNOL = '#a87a58', LEGNOS = '#4a3230', OTTONE = '#e0b050', CARTA = '#f0e6cc';
+  t.rett(6, 0, 100, 56, TAPPO); for (let x = 12; x < 106; x += 12) t.rett(x, 0, 6, 46, RIGA);
+  t.pezzo(NERO, q => { q.rett(5, 0, 102, 6, LEGNO); q.rett(5, 0, 102, 1, LEGNOL); q.rett(5, 5, 102, 1, LEGNOS); });
+  t.incolla(finestra, 32, 14); t.incolla(finestra, 68, 14);          // allo stesso posto delle altre, perché titolo.js ci accende sopra le sue
+  for (const x of [32, 68]) { t.rett(x - 2, 12, 16, 2, LEGNOL); t.rett(x - 2, 34, 16, 2, LEGNOL); t.rett(x - 2, 14, 2, 20, LEGNOS); t.rett(x + 12, 14, 2, 20, LEGNOL); }
+  for (const [x, l] of [[12, 0], [19, 1], [26, 0], [50, 1], [56, 0], [62, 1], [86, 0], [93, 1], [100, 0]]) {
+    t.rett(x, 6, 1, 4, OTTONE);
+    if (l) { t.pezzo(NERO, q => q.rett(x - 2, 10, 5, 7, CARTA)); t.rett(x - 1, 13, 3, 1, '#b03440'); } else { t.pezzo(NERO, q => { q.rett(x - 2, 10, 4, 4, OTTONE); q.rett(x - 1, 14, 2, 7, OTTONE); q.rett(x + 1, 18, 2, 2, OTTONE); }); t.rett(x - 1, 11, 2, 2, NERO); }
+  }
+  t.pezzo(NERO, q => { q.rett(48, 26, 16, 21, LEGNO); q.rett(48, 26, 2, 21, LEGNOL); q.rett(46, 24, 20, 3, LEGNOL); q.rett(50, 32, 12, 1, LEGNOS); q.rett(50, 40, 12, 1, LEGNOS); }); t.rett(60, 36, 2, 2, OTTONE);
+  t.rett(5, 0, 1, 56, NERO); t.rett(106, 0, 1, 56, NERO); t.rett(6, 6, 3, 40, '#3a544c'); t.rett(103, 6, 3, 40, '#7ca090');
+  t.pezzo(NERO, q => { q.rett(1, 46, 110, 9, LEGNO); q.rett(1, 46, 110, 2, LEGNOL); q.rett(1, 53, 110, 2, LEGNOS); }); for (let x = 8; x < 106; x += 14) t.rett(x, 49, 6, 3, LEGNOS);
+  salva('piano-mezzanino', t);
 }
 // Dopo il finale "meta" la Torre è spenta: un piano uguale per tutta l'altezza, con le finestre vuote e le crepe, e la porta sbarrata
 {
