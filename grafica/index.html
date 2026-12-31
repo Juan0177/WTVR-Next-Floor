@@ -31,7 +31,7 @@
    Poi avvio.js segna i disegni aperti e chiama fine() quando il titolo è sullo schermo. */
 const Caricamento = (() => {
   // KB compressi di ogni script; lungo: quanto è lungo quello dei disegni prima di essere compresso. Li controlla prove/avvio.js
-  const PESI = { 'generati/immagini.js': 1720, 'lib/phaser.min.js': 404, 'generati/regole.js': 227, 'testi.js': 64 }, ALTRO = 6, SCRIPT = 2809, lungo = 2440;
+  const PESI = { 'generati/immagini.js': 1627, 'lib/phaser.min.js': 403, 'generati/regole.js': 267, 'testi.js': 92 }, ALTRO = 6, SCRIPT = 2832, lungo = 2255;
   const APERTI = 100, TUTTO = SCRIPT + APERTI, ATTESA = 60000;          // APERTI: quanto vale aprire i disegni. ATTESA: millisecondi senza che arrivi niente
   const posto = document.getElementById('carica'), piena = posto.querySelector('i');
   let fatti = 0, ultimo = null, rotto = false, orologio;
@@ -166,6 +166,8 @@ const Caricamento = (() => {
 <script src="scuola.js"></script>
 <script src="consigli.js"></script>
 <script src="casa.js"></script>
+<script src="cima.js"></script>
+<script src="finale.js"></script>
 <script src="stampede.js"></script>
 <script src="musica.js"></script>
 <script src="prova.js"></script>

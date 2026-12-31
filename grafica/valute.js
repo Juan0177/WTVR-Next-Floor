@@ -33,7 +33,7 @@ Valute.PAGINE = {
   stampede: Valute.solo('essenza'), vena: Valute.solo('rune'),
   bottega: (p, S) => (Valute.BOTTEGA[S.parte] || Valute.tutte)(p, S),
   // Qui non si spende e non si guadagna niente
-  ...Object.fromEntries(['nuova', 'menu', 'bestiario', 'controlli', 'clausole', 'squadraTorre', 'squadraGilda', 'squadraTomba', 'squadraStampede', 'squadraVena', 'corredo', 'daUno', 'abbandona', 'azzera', 'sostituisci', 'scegliDrive'].map(luogo => [luogo, NESSUNA])),
+  ...Object.fromEntries(['nuova', 'menu', 'bestiario', 'controlli', 'clausole', 'squadraTorre', 'squadraGilda', 'squadraTomba', 'squadraStampede', 'squadraVena', 'corredo', 'finali', 'daUno', 'abbandona', 'azzera', 'sostituisci', 'scegliDrive'].map(luogo => [luogo, NESSUNA])),
 };
 Valute.LUOGHI = {
   negozio: Valute.solo('oro'), emporio: Valute.solo('oro'), gilda: Valute.solo('oro'), casa: Valute.solo('medaglie', 'pergamene'), casetta: NESSUNA,

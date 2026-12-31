@@ -43,6 +43,7 @@ const VOCI_CONSIGLI = (() => {
     { id: 'legame', zona: 'giardino', lezione: 'link', c: p => nemico(p, n => n.legame > 0), mostra: stati },
     { id: 'perfora', zona: 'pozzo', lezione: 'perforanti', c: p => prossima(p, i => i.perfora), mostra: sopra, valori: (n, p) => ({ ...ilNemico(n, p), assassino: p.nomeEroe('assassino') }), quale: (_, p) => (R.parante(p.stato)?.id === 'assassino' ? 'para' : 'testo') },
     { id: 'moneta', zona: 'pozzo', c: p => p.pozzo && !p.pozzo.usata, mostra: () => 'moneta' },
+    { id: 'quote', zona: 'cima', c: p => p.quote?.paga[0], mostra: id => ['quote', 'scheda:' + id], valori: (_, p) => ({ chi: p.insiemeDi(p.quote.paga) }) },
     { id: 'cerone', zona: 'teatro', lezione: 'teatro', c: p => eroe(p, e => e.cerone > 1), mostra: scheda, valori: (e, p) => ({ ...ilSuo(e, p), strati: e.cerone }), quale: (_, p) => (attivo(p, 'chierica') ? 'testo' : 'senza') },
     { id: 'barre', zona: 'teatro', lezione: 'teatro', c: p => nemico(p, n => R.barreDi(n) > 1 && n.barra < R.barreDi(n)), mostra: stati, valori: ilNemico },
     { id: 'tracce', zona: 'giardino', lezione: 'elementi', c: p => p.stato.gilda && nemico(p, n => n.traccia), mostra: stati, valori: ilNemico },

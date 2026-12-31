@@ -54,7 +54,7 @@ Object.assign(Pannello.prototype, {
   },
   disegnaTarghe() {
     this.postiStati.clear();
-    const p = this.partita, inGioco = ['avanza', 'azione', 'parata'].includes(p.stato.fase), posti = [], presi = [], mirando = !!p.mostrata && (p.mioTurno || p.staMirando), provoca = mirando && p.provocato(p.mostrata);   // provoca: chi costringe la mossa scelta su di sé. Gli altri si spengono
+    const p = this.partita, inGioco = ['avanza', 'azione', 'parata', 'paga'].includes(p.stato.fase), posti = [], presi = [], mirando = !!p.mostrata && (p.mioTurno || p.staMirando), provoca = mirando && p.provocato(p.mostrata);   // provoca: chi costringe la mossa scelta su di sé. Gli altri si spengono
     const registri = [...p.vista.values()].filter(u => u.scritti?.length && u.pv > 0);   // chi tiene un registro, e i nomi che ci sono dentro
     for (const n of [...p.stato.nemici, ...p.stato.eroi]) {
       const u = p.vista.get(n.id), attore = this.scena.attori.get(n.id), t = this.targa(n.id), visibile = !!attore && !attore.svanito && u.pv > 0 && inGioco;
@@ -81,6 +81,7 @@ Object.assign(Pannello.prototype, {
     this.disponiNomi(posti);
     this.disponiStati(posti);
     presi.push(...posti.map(q => q.targa));
+    this.nomiAdesso = posti.map(q => q.targa);   // li scansa il danno totale
     for (const r of [...(this.scena.formato.cima ? [] : this.inVista().map(e => e.posto)), !this.scena.formato.legenda.inBasso && this.legenda.riquadro, this.guida.riquadro]) if (r) { const [x, y, l, a] = r, [ix, iy] = this.scena.formato.inquadra, { nemici } = ASPETTO.inquadratura; presi.push([x + ix + nemici, y + iy, l, a]); }
     const lunga = q => p.previsioni[q.n.id]?.perfora && p.previsioni[q.n.id].colpi.length > 3;   // un colpo che ne attraversa tanti è il più largo da scrivere: sceglie per primo
     this.postiIntento.clear();

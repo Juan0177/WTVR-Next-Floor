@@ -1,5 +1,6 @@
 /* INTRODUZIONE: la prima volta che si entra in una zona. La stanza è ancora vuota, il party parla, si legge un indizio e per un
-   attimo si vede la sagoma del boss. Chi parla e quando compare la sagoma lo dice ASPETTO.introduzioni, le frasi sono in testi.js. */
+   attimo si vede la sagoma del boss. Chi parla e quando compare la sagoma lo dice ASPETTO.introduzioni, le frasi sono in testi.js.
+   Con lo stesso riquadro si raccontano l'ultimo pianerottolo e i finali (finale.js): ognuno dice che cosa leggere e, se c'è, quale quadro mettere dietro. */
 class Introduzione extends Foglio {
   constructor(stanza) {
     super(stanza, PIANI.pannello + 30);
@@ -16,28 +17,35 @@ class Introduzione extends Foglio {
     stanza.time.addEvent({ delay: ASPETTO.borgo.lettera, loop: true, callback: () => this.scrivi() });
   }
 
-  // Finisce quando si è letto tutto o si è saltata
-  async mostra(regione, partita) {
-    const { voci, sagoma } = ASPETTO.introduzioni[regione];
-    Object.assign(this, { regione, partita, battuta: null, saltata: false });
+  // Finisce quando si è letto tutto o si è saltata. chiave: dove sono le frasi; titolo: la targa in alto; quadro: il disegno a tutto schermo, che arriva con la prima frase detta da nessuno; nomi: chi c'è dietro a una voce che non è un personaggio
+  // Una voce può essere [chi, chiave]: la frase sta lì e non al suo posto nell'elenco, e le altre non cambiano numero
+  async mostra(regione, partita, { voci, sagoma = {}, chiave = 'grafica.introduzioni.' + regione, titolo = () => partita.nomeRegione(regione), quadro = null, nomi = {} } = ASPETTO.introduzioni[regione]) {
+    let detta = 0;
+    const frasi = voci.map(v => (Array.isArray(v) ? v : [v, `${chiave}.${detta++}`]));
+    Object.assign(this, { regione, partita, frasi, targa: titolo, quadro: null, nomi, battuta: null, saltata: false });
     this.velo.input.enabled = true;
     this.disponi();
     await this.attesa(700);
-    for (let i = 0; i < voci.length && !this.saltata; i++) {
+    for (let i = 0; i < frasi.length && !this.saltata; i++) {
+      if (quadro && frasi[i][0] === 'narra') this.quadro = quadro;
       if (i === sagoma.prima) await this.compare(sagoma);
       if (this.saltata) break;
-      await new Promise(fine => { this.battuta = { i, chi: this.chiParla(voci[i]), lettere: 0, fine }; this.disponi(); });
+      await new Promise(fine => { this.battuta = { i, chi: this.chiParla(frasi[i][0]), lettere: 0, fine }; this.disponi(); });
       this.battuta = null;
     }
     this.sparisce();
     this.regione = null;
     this.velo.input.enabled = false;
     this.pulisci();
+    this.dipinto?.destroy();
+    this.dipinto = null;
   }
   attesa(ms) { return new Promise(fine => { this.interrompi = fine; this.stanza.time.delayedCall(ms, fine); }); }
   // Una scritta sul muro non ha un volto. Se una recluta non è nel party, la sua battuta la dice Jane: con parole sue, se quelle di prima non vanno bene per tutti
-  chiParla(id) {
-    const eroe = D.personaggi[id] && (this.partita.stato.eroi.some(e => e.id === id) ? id : 'lei');
+  chiParla(voce) {
+    const id = this.nomi[voce] ?? voce;
+    if (typeof id === 'function') return { nome: id };
+    const eroe = D.personaggi[id] && (['lui', 'lei'].includes(id) || this.partita.stato.eroi.some(e => e.id === id) ? id : 'lei');   // John e Jane ci sono sempre, anche quando la run è finita
     return { eroe, manca: !!eroe && eroe !== id, nome: () => (eroe ? this.partita.nomeEroe(eroe) : this.partita.t('grafica.cose.' + id)) };
   }
   avanti() {
@@ -53,10 +61,10 @@ class Introduzione extends Foglio {
   }
 
   // --- La sagoma del boss: tutta nera, con una luce alle spalle ---
-  async compare({ mossa, contrario, luce, scossa, petali }) {
-    const { stanza } = this, tipo = D.regioni[this.regione].capo, a = ASPETTO.unita[tipo], gira = a.guarda === 'destra', [x, y] = stanza.formato.posti.capo;
+  async compare({ mossa, contrario, luce, scossa, petali, vero }) {   // vero: non una sagoma, proprio lui, con quel disegno
+    const { stanza } = this, tipo = vero || D.regioni[this.regione].capo, a = ASPETTO.unita[tipo], gira = a.guarda === 'destra', [x, y] = stanza.formato.posti.capo;
     this.capo = stanza.add.sprite(x, y, a.foglio).setFlipX(gira).setOrigin((gira ? a.largo - a.piedi[0] : a.piedi[0]) / a.largo, a.piedi[1] / a.alto).setDepth(PIANI.unita + y);
-    this.capo.setTint(0x14111c).setTintMode(Phaser.TintModes.FILL);
+    if (!vero) this.capo.setTint(0x14111c).setTintMode(Phaser.TintModes.FILL);
     this.capo[contrario ? 'playReverse' : 'play'](chiaveAnim(tipo, mossa)).once('animationcomplete', () => this.capo?.play(chiaveAnim(tipo, 'fermo')));
     this.luce = stanza.luci.accendi(this.capo, ASPETTO.luci.colpoForte, luce, -Math.round(a.piedi[1] / 2));
     stanza.scossa(scossa);
@@ -76,29 +84,41 @@ class Introduzione extends Foglio {
     this.velo.setSize(F.largo, F.alto);
     this.capo?.setPosition(...F.posti.capo);
     this.ripulisci(0, 0, F.largo);
-    this.fondo.fillStyle(C.fondo); this.fondo.fillRect(0, F.scena + 1, F.largo, F.alto - F.scena - 1);
-    this.fondo.fillStyle(C.bordo); this.fondo.fillRect(0, F.scena, F.largo, 1);
-    const nome = p.nomeRegione(this.regione).toUpperCase(), w = this.larga(nome) * 2 + 36, X = Math.floor((F.largo - w) / 2), Y = F.largo > F.alto ? 10 : 46;
-    this.scheda(X, Y, w, 40, C.fondo, C.bordoVivo, this.fondo, 2);
-    this.testo(X + 18, Y + 9, nome, C.oro, 2);
+    this.dipingi(F);
+    if (!this.dipinto) {
+      const su = this.quadro ? 0 : F.scena;   // un quadro che ancora non c'è è tutto scuro
+      this.fondo.fillStyle(C.fondo); this.fondo.fillRect(0, su, F.largo, F.alto - su);
+      if (su) { this.fondo.fillStyle(C.bordo); this.fondo.fillRect(0, su, F.largo, 1); }
+    }
+    const nome = this.targa()?.toUpperCase() ?? '', w = this.larga(nome) * 2 + 36, X = Math.floor((F.largo - w) / 2), Y = F.largo > F.alto ? 10 : 46;
+    if (nome) { this.scheda(X, Y, w, 40, C.fondo, C.bordoVivo, this.fondo, 2); this.testo(X + 18, Y + 9, nome, C.oro, 2); }
     const salta = p.t('grafica.salta'), ls = this.larga(salta) + 28;
     this.bottone(F.largo - ls - 4, 4, ls, 32, salta, () => this.salta(), { tasto: 'menu' });
     if (!b) return;
 
-    const righe = F.largo > F.alto ? 3 : 4, l = Math.min(F.largo - 12, 520), a = righe * 15 + 34, x = Math.floor((F.largo - l) / 2), y = F.scena + 12, lato = b.chi.eroe ? 62 : 0;
+    const righe = F.largo > F.alto ? 3 : 4, l = Math.min(F.largo - 12, 520), a = righe * 15 + 34, x = Math.floor((F.largo - l) / 2), y = this.quadro ? F.alto - a - 10 : F.scena + 12, lato = b.chi.eroe ? 62 : 0;
     this.scheda(x, y, l, a, C.scheda, C.testo, this.fondo, 2);
     if (lato) {
       const Y = y + Math.floor((a - 48) / 2);
       this.scheda(x + 10, Y, 48, 48, C.prato, C.oro, this.fondo, 2);
       this.ritratto(x + 10, Y, { tipo: b.chi.eroe, lato: 'eroi' }, 48).setScale(2);
     }
-    this.testo(x + 14 + lato, y + 9, b.chi.nome(), lato ? C.oro : C.tenue);
+    const chi = b.chi.nome(), giu = chi ? 27 : 18;   // quando non parla nessuno le righe salgono
+    if (chi) this.testo(x + 14 + lato, y + 9, chi, lato ? C.oro : C.tenue);
     const altra = b.chi.manca && TESTI[p.lingua].grafica.introduzioniSenza[this.regione]?.[b.i];
-    b.righe = this.aCapo(p.t(`grafica.${altra ? 'introduzioniSenza' : 'introduzioni'}.${this.regione}.${b.i}`), l - 28 - lato);
-    b.scritte = b.righe.map((r, i) => this.testo(x + 14 + lato, y + 27 + i * 15, '', C.testo));
+    b.righe = this.aCapo(p.t(altra ? `grafica.introduzioniSenza.${this.regione}.${b.i}` : this.frasi[b.i][1]), l - 28 - lato);
+    b.scritte = b.righe.map((r, i) => this.testo(x + 14 + lato, y + giu + i * 15, '', C.testo));
     b.segno = [x + l - 18, y + a - 12];
     b.finita = false;
     this.scrivi(0);
+  }
+  // Il quadro copre tutto lo schermo a pixel interi: il suo fuoco sta al centro e ciò che avanza esce dai bordi
+  dipingi(F) {
+    this.dipinto?.destroy();
+    this.dipinto = null;
+    if (!this.quadro || !this.stanza.textures.exists(this.quadro)) return;
+    const { largo, alto, fuoco: [x, y] } = ASPETTO.finali, scala = Math.max(1, Math.ceil(Math.max(F.largo / largo, F.alto / alto))), qui = (schermo, lato, punto) => Math.max(schermo - lato * scala, Math.min(0, Math.round(schermo / 2 - punto * scala)));
+    this.dipinto = this.stanza.add.image(qui(F.largo, largo, x), qui(F.alto, alto, y), this.quadro).setOrigin(0).setScale(scala).setScrollFactor(0).setDepth(PIANI.pannello + 29);
   }
   scrivi(quante = 1) {
     const b = this.battuta;

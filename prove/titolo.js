@@ -64,9 +64,9 @@ test('dintorni: ognuno della gilda ha il suo posto attorno al fuoco, e si vede c
   p.gilda = ids;
   for (const { caso, F } of schermi) for (const { id, x, y } of disegna(F, p, tutti).eroi) assert.ok(x >= 0 && x <= F.largo && y <= F.alto, `${caso}: ${id} è a ${x}, ${y}`);
 });
-test('dintorni: una lapide per ogni zona che lascia una tomba, e nessuna per la casa', () => {
-  assert.deepEqual(regioni.filter(id => !R.tombe.includes(DATI.regioni[id].capo)), ['casa']);
-  assert.deepEqual([...lapidi].sort(), regioni.filter(id => id !== 'casa').map(id => DATI.regioni[id].capo).sort());
+test('dintorni: una lapide per ogni zona che lascia una tomba, e nessuna per la casa e per la cima', () => {
+  assert.deepEqual(regioni.filter(id => !R.tombe.includes(DATI.regioni[id].capo)), ['casa', 'cima']);
+  assert.deepEqual([...lapidi].sort(), regioni.filter(id => !['casa', 'cima'].includes(id)).map(id => DATI.regioni[id].capo).sort());
   assert.equal(file.length, lapidi.length);
 });
 test('titolo: ogni foglio esiste', () => {

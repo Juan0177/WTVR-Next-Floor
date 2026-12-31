@@ -33,7 +33,7 @@ const Stati = {
   },
   // Ciò che si vede altrove sullo schermo e non addosso a qualcuno: le schede, la barra del pubblico, la targa delle leggi. Sta solo nella legenda
   scena(p) {
-    return [...['attive', 'prossime'].flatMap(k => p.leggi?.[k] || []), p.nascosti?.length && 'carte', R.conPubblico(p.stato) && 'pubblico', [...p.vista.values()].some(u => u.lato === 'eroi' && u.pv > 0 && u.scudo > 0) && 'scudo'].filter(Boolean);
+    return [...['attive', 'prossime'].flatMap(k => p.leggi?.[k] || []), p.quote && 'paga', p.nascosti?.length && 'carte', R.conPubblico(p.stato) && 'pubblico', [...p.vista.values()].some(u => u.lato === 'eroi' && u.pv > 0 && u.scudo > 0) && 'scudo'].filter(Boolean);
   },
   // Chi può aver dato gli scudi alla squadra, e con che cosa: [id, [nodo, 'grazia' o una mossa]]. Con certi pezzi li dà anche una ulti che da sola non lo farebbe, compresa quella di John e Jane insieme: vale chi li indossa
   fontiScudo(s) {
@@ -50,6 +50,6 @@ const Stati = {
   // spinta: quanta energia in più danno a John e Jane le loro ferite, con Promessa da bambini
   eroe(u, sfidato, vista, spinta = 0) {
     const solo = D.personaggi[u.id]?.ruolo === 'protagonista' && vista.has(u.id) && ![...vista.values()].some(v => v.id !== u.id && D.personaggi[v.id]?.ruolo === 'protagonista');
-    return [...['conto', 'cerone', 'reati', 'sconforto', 'demoralizzato', 'nonMorto', 'pallore', 'maleficio', 'rialzato', 'guardia', 'copertura', 'assolto', 'benedetto', 'provoca', 'granito', 'protetto', 'filo', 'schiena', 'ancora', 'certo', 'fuoriTurno', 'agguato', 'raffica', 'vigila', 'cova', 'attira', 'germogli', 'tuono', 'sovraccarico', 'impeto'].map(id => [id, id === 'sconforto' ? this.turni(u[id]) : u[id]]), ['unione', u.unione?.turni], ['spinta', D.personaggi[u.id]?.ruolo === 'protagonista' && u.pv > 0 ? spinta : 0], ['sfidato', sfidato ? 1 : 0], ['votiva', u.votiva ? Math.round(R.ricarica([...vista.values()].filter(v => v.lato === 'eroi'), u) * 100) : 0], ['lento', u.lento], ['scotta', u.scotta], ['trafitto', u.trafitto]].filter(([id, n]) => n && !(solo && ['guardia', 'copertura'].includes(id)));
+    return [...['conto', 'cerone', 'reati', 'sconforto', 'demoralizzato', 'nonMorto', 'pallore', 'maleficio', 'rialzato', 'guardia', 'copertura', 'assolto', 'benedetto', 'provoca', 'granito', 'protetto', 'filo', 'schiena', 'ancora', 'certo', 'resto', 'fuoriTurno', 'agguato', 'raffica', 'vigila', 'cova', 'attira', 'germogli', 'tuono', 'sovraccarico', 'impeto'].map(id => [id, id === 'sconforto' ? this.turni(u[id]) : u[id]]), ['unione', u.unione?.turni], ['spinta', D.personaggi[u.id]?.ruolo === 'protagonista' && u.pv > 0 ? spinta : 0], ['sfidato', sfidato ? 1 : 0], ['votiva', u.votiva ? Math.round(R.ricarica([...vista.values()].filter(v => v.lato === 'eroi'), u) * 100) : 0], ['lento', u.lento], ['scotta', u.scotta], ['trafitto', u.trafitto]].filter(([id, n]) => n && !(solo && ['guardia', 'copertura'].includes(id)));
   },
 };

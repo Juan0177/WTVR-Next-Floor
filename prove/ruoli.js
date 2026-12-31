@@ -97,7 +97,7 @@ test('smette al suo turno, quando viene sbilanciato e quando cade', () => {
   assert.equal(R.chiProvoca(cade.s), undefined); assert.deepEqual(ids(R.bersagliValidi(cade.s, 'fendente')), ['n1', 'n3']);
 });
 test('da solo non provoca, e nemmeno quando lo stanno già facendo tutti gli altri: attacca', () => {
-  const tank = NUOVI.concat('mirmillone', 'armatura', 'pupazzo', 'secchio', 'annegato').filter(id => DATI.nemici[id].schema.includes('provoca'));
+  const tank = NUOVI.concat('mirmillone', 'armatura', 'pupazzo', 'secchio', 'annegato', 'valigia').filter(id => DATI.nemici[id].schema.includes('provoca'));
   assert.equal(tank.length, Object.values(DATI.nemici).filter(n => n.schema?.includes('provoca')).length);
   for (const id of tank) {
     assert.equal(DATI.nemici[id].ruolo, 'tank', id);
@@ -363,6 +363,7 @@ function gioca(s, guarda, lunga, rompe, massimo = 4000) {
     else if (s.fase === 'avanza') guarda.nemici(s);
     else if (s.fase === 'azione') { while (R.coperte(s)) R.giraCarta(s, R.cartaAutomatica(s)); guarda.auto(s, R.sceltaAutomatica(s)); }
     else if (s.fase === 'parata') R.risolviParata(s, R.parataAutomatica(s).esito);
+    else if (s.fase === 'paga') R.scegliPaga(s, R.pagaAutomatica(s));
     else if (s.fase === 'schieramento') R.entraMeta(s);
     else if (s.fase === 'buff') R.scegliBuff(s, s.offerta[0]);
     else if (s.fase === 'percorso') R.scegliStrada(s, 0);
@@ -405,7 +406,7 @@ test('Auto, della storia e della gilda, colpisce chi provoca o tutti, anche quan
 test('run intere in ogni zona, anche con la gilda: le intenzioni sono esatte, Auto sceglie sempre un bersaglio valido e ogni stato si rilegge', () => {
   const visti = {}, stati = {}, obbligati = { storia: 0, gilda: 0 };
   for (const regione of Object.keys(DATI.regioni).filter(id => !R.conBravura(id))) for (let seme = 0; seme < 8; seme++) {
-    const p = progressi(seme % 3 === 1 ? Object.keys(DATI.nodi) : []), gilda = seme % 4 === 3 && !R.conMete(regione);
+    const p = progressi(seme % 3 === 1 ? Object.keys(DATI.nodi) : []), gilda = seme % 4 === 3 && !R.conMete(regione) && !R.soloStoria(regione);
     if (!gilda) p.completate[regione] = 0;
     for (const id of R.squadra(p).slice(2)) R.lasciaRecluta(p, id);
     for (let i = 0; i < 3; i++) R.scegliRecluta(p, COMPAGNI[(seme * 2 + i * (1 + seme % 2)) % COMPAGNI.length]);

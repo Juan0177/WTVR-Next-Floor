@@ -45,7 +45,7 @@ test('chi non si è ancora assunto si prova al livello 1, qualunque sia quello d
 });
 
 test('una run intera in automatico in ogni zona finisce, senza numeri rotti', () => {
-  for (const regione of Object.keys(DATI.regioni).filter(id => !R.conMete(id) && !R.conBravura(id))) for (const ids of [['vera'], ['vera', 'marina']]) for (let seme = 1; seme <= 4; seme++) {
+  for (const regione of Object.keys(DATI.regioni).filter(id => !R.conMete(id) && !R.soloStoria(id))) for (const ids of [['vera'], ['vera', 'marina']]) for (let seme = 1; seme <= 4; seme++) {
     const s = R.iniziaGilda(progressi(), seme, regione, ids);
     for (const e of s.eroi) Object.assign(e, { pv: 5e4, pvMax: 5e4, attacco: 4000 });
     let mosse = 0;

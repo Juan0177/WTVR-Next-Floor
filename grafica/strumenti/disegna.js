@@ -4282,6 +4282,13 @@ const ICONE = [
   /* scoppia */ ['.........yy..', '........m.oy.', '.......m...y.', '....DDDm.....', '...DDDDD.....', '..DDddDDD....', '.DDdwdDDDD...', '.DDddDDDDD...', '.DDDDDDDDD...', '.DDDDDDDDD...', '..DDDDDDD....', '...DDDDD.....', '.............'],
   /* dono */ ['..oo.....oo..', '.o..o...o..o.', '.oo..ooo..oo.', '...ooooooo...', '.wwwwooowwww.', '.ccccooobbbw.', '.ccccooobbbw.', '.ooooooooooo.', '.ccccooobbbw.', '..cccooobbw..', '...ccooobw...', '....coooc....', '......o......'],
   /* runa: una pietra con un segno inciso che si accende */ ['.....ggg.....', '...ggwgggg...', '..gwggbggggd.', '..ggggbbgggd.', '.ggggbgbgggd.', '.gggbbbbbggd.', '.ggggbgbgggd.', '.gggbggbggdd.', '..gggggbgggd.', '..ggggggggdd.', '...gggggddd..', '....dddddd...', '.............'],
+  /* chi paga questo turno: una moneta sul palmo aperto */ ['.....yyy.....', '...yyyyyyo...', '...ywwyyoo...', '...ywyyyoo...', '...yyyyyoo...', '...yyyyooo...', '.....ooo.....', '.............', '.w.........w.', '.ww..www..ww.', '.wwwwwwwwwwg.', '..wwwwwwwgg..', '....mmmmm....'],
+  /* quote, la regola della Torre: una moneta divisa in quattro */ ['...yyy.yyy...', '..ywwy.yyyo..', '.ywwyy.yyyyo.', '.ywyyy.yyyoo.', '.yyyyy.yyyoo.', '.............', '.............', '.yyyyy.yyyoo.', '.yyyyy.yyyoo.', '.yyyyy.yyooo.', '..yyyo.yooo..', '...ooo.ooo...', '.............'],
+  /* spiccioliContati: tre pile, una moneta in più ogni volta */ ['.............', '.............', '.........yyyy', '.........oooo', '.........yyyy', '.........oooo', '....yyyy.yyyy', '....oooo.oooo', '....yyyy.yyyy', '....oooo.oooo', 'yyyy.yyyy.yyy', 'oooo.oooo.ooo', '.............'],
+  /* offroIo: un boccale pieno, pagato */ ['...www.ww....', '..wwwwwwww...', '.wwwwwwwwwyy.', '.gyyyyyyygoyy', '.gywyyyoyg..y', '.gywyyyoyg..y', '.gywyyyoyg..y', '.gywyyyoyg..y', '.gywyyyoyg.yy', '.gyyyyyoygyy.', '.gyyyyyyyg...', '.ggggggggg...', '.............'],
+  /* restoGiusto: una moneta con il segno di spunta */ ['...yyyyy.....', '..yywwyyyo...', '.yywyyyyyoo..', '.yywyyyyyoo..', '.yywyyyyyo.vv', '.yyyyyyyy.vvv', '.yyyyyyy.vvv.', '..yvvyy.vvv..', '...vvv.vvv...', '....vvvvv....', '.....vvv.....', '......v......', '.............'],
+  /* mancia: un barattolo con dentro le monete */ ['.............', '..ccccccccc..', '..cwwwwwwwc..', '...cccccccc..', '..cw......bc.', '..cw..yy..bc.', '..cw.yyyo.bc.', '..cw.yyoyybc.', '..cwyyoyyyoc.', '..cyyyyoyoyc.', '..cyyoyyyyoc.', '..cccccccccc.', '.............'],
+  /* stivale: chi è salito e non è più sceso */ ['.............', '..mmmmmmm....', '..moooomm....', '...mooomm....', '...mooomm....', '...moommm....', '...yyyyym....', '...moommmm...', '...mooommmmm.', '...moooooommm', '...mmmmmmmmmm', '...kkkk.kkkkk', '.............'],
 ];
 // Scintille: due lame che si toccano, quando una parata è perfetta. Saldo: tre tagli rossi e la barra finale, quando arriva il conto
 striscia('scintille', 64, 64, [6, 14, 22, 27, 30].map((r, i) => t => {
@@ -4353,3 +4360,18 @@ striscia('sigillo', 48, 64, [0, 1, 2, 3, 4].map(i => t => {
 
 Object.assign(COLORI, { p: '#7a5fe0', l: '#c4b4ff', t: '#7fe0d0', a: '#3f9c9c', n: '#7c3a60', q: '#d090b8', z: '#a81c34', e: '#a4c49c', h: '#64805f', i: '#2f8a4a', j: '#c0661c', D: '#4a3f5c' });
 striscia('icone', 13, 13, ICONE.map(r => t => t.scritta(0, 0, r, COLORI)));
+
+// La cima. Macigni: pezzi della Torre che piovono addosso, con la polvere quando arrivano a terra
+striscia('macigni', 48, 64, [0, 1, 2, 3, 4].map(i => t => {
+  [[12, 0, 13, 9], [31, 1, 15, 11], [20, 2.4, 11, 8], [38, 3, 9, 7]].forEach(([x, dopo, l, h], k) => {
+    const giu = 59 - k % 2 * 4, y = Math.min(giu, 12 + (i - dopo) * 24), a = y >= giu, tempo = i - dopo - (giu - 12) / 24;
+    if (i < dopo) return;
+    if (!a) for (const d of [0.25, 0.7]) t.rett(x - l / 2 + l * d, Math.max(0, y - h - 11), 1, 8, '#8b90ac');
+    if (a) for (const [u, v, m] of [[-1, 0, 4], [1, 0, 4], [-0.8, 5, 3], [0.9, 6, 3]]) if (tempo < 1.6) t.rett(x + u * (l / 2 + 2 + tempo * 4) - m / 2, giu - m - v - tempo * 3, m, m, '#b8b4c4');
+    t.pezzo(NERO, q => { q.poligono([[x - l / 2, y - h + 2], [x - l / 2 + 3, y - h], [x + l / 2, y - h + 1], [x + l / 2, y - 2], [x + l / 2 - 3, y], [x - l / 2, y - 1]], '#7d82a0'); q.rett(x - l / 2 + 2, y - h + 1, l - 4, 2, '#b0b6d2'); q.rett(x - l / 2 + 1, y - 2, l - 4, 1, '#565b78'); });
+    if (k < 2) t.rett(x - 1, y - h + 3, 1, h - 5, '#565b78');
+  });
+}));
+
+// La cima ha i suoi disegni in un file a parte
+require('./disegna-cima.js')({ Tela, Scena, STILI, figura, salva, salvaFoglio, dado, NERO, LARGO, ALTO, FONDO, PAVIMENTO, SOPRA, SINISTRA, TUTTA, LATO_STANZA });

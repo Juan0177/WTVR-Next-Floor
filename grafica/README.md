@@ -1,6 +1,6 @@
 # Next Floor in Phaser
 
-Tutto il gioco del prototipo in pixel art: un borgo visto dall'alto in cui si cammina, con negozio, casa, skill tree e abitanti, scelta del protagonista, dieci zone da 10 piani (Cripta, Fucina, Arena, Castello di vetro, Osservatorio, Teatro, Tribunale, Giardino d'inverno, Pozzo e Casa) con buff, riposo, guardiano e boss, la Sacerdotessa, il Guardiano di pietra, la Gladiatrice, il Fuochista e l'Assassino. Si apre `index.html` con un doppio clic, senza server.
+Tutto il gioco del prototipo in pixel art: un borgo visto dall'alto in cui si cammina, con negozio, casa, skill tree e abitanti, scelta del protagonista, dieci zone da 10 piani (Cripta, Fucina, Arena, Castello di vetro, Osservatorio, Teatro, Tribunale, Giardino d'inverno, Pozzo e Casa) e la cima, da 5, con i finali, con buff, riposo, guardiano e boss, la Sacerdotessa, il Guardiano di pietra, la Gladiatrice, il Fuochista e l'Assassino. Si apre `index.html` con un doppio clic, senza server.
 
 Numeri, testi e regole arrivano da `prototipo/index.html`, senza differenze.
 
@@ -308,6 +308,21 @@ Il Pozzo è di notte: `ambienti.pozzo` e `ambienti.pozzoFondo` in `aspetto.js` h
 
 La Casa sta in `casa.js`: le pagine dei due lati, delle porte, di ciò che si dimentica, delle armi e di chi si riporta a casa, e la targa del Bivio in alto. Gli sfondi `casa1`, `casa2` e `casa3` sono gli stessi con una parte delle finestre spente: quale si vede lo decide `arreda` in `partita.js`. Chi si riporta a casa ricompare al villaggio con `torna` in `mappe.js`, e chi lo aspettava ha frasi nuove in `dopo`, in `testi.js`. Lì le ombre non hanno niente di strano: è la copia di un villaggio perfetto.
 
+La cima sta in `cima.js`: la pagina «chi paga», che si apre a ogni round contro il Portinaio e la Torre, e tutto ciò che si vede di quella regola in campo.
+
+- Ogni scheda dice quante volte ha già pagato, se è di turno o di quanto crescono i colpi, quanti colpi e quanto danno le arriverebbero in tutto il round se nessuno facesse niente, e se può cadere. In cima alla pagina ci sono le mosse in arrivo, in ordine. I conti li fanno le regole (`R.contoPaga`, `R.azioniRound`, `R.avanzoCon`), qui si scrivono soltanto. Con «Guarda il campo» si chiude la pagina e si leggono intenzioni e turni. Quando si paga in due il primo tocco segna, il secondo conferma.
+- In campo chi paga ha una targa ai piedi, d'oro o rossa se non toccava a quella persona, e nella sua scheda c'è quante volte ha pagato. La targa in alto (tasto D) riapre la pagina, solo per leggere. Auto sceglie con `R.pagaAutomatica`.
+- La Torre annuncia ogni barra: le frasi sono `barra1`, `barra2` e `barra3` di `grafica.cima`.
+
+I finali stanno in `finale.js`. Quali ci sono lo dice `DATI.finali`.
+
+- L'ultimo pianerottolo si racconta una volta, prima del riposo. L'offerta della Torre si apre invece del villaggio finché non si è risposto, anche dopo aver chiuso la pagina: le due cose passano da `daRaccontare`. La scelta si salva subito, prima che cominci la scena.
+- Le scene usano il riquadro di `introduzione.js`. Si parla in cima, e il quadro a tutto schermo arriva con la prima voce `narra`, cioè quando non parla più nessuno. «Pago io» ha due testi e due quadri: resta chi si è scelto di essere (`chi`), torna a casa l'altra persona (`altro`).
+- Chi non è la guida può essere stato tenuto da parte dal Portinaio, in una sezione prima della cima. Solo se quella sezione è stata finita ci sono battute in più: una scena al Portinaio, e qualche frase in mezzo al pianerottolo, a «Pago io» e a «A metà». L'id della sezione sta in un posto solo, `ASPETTO.finale.trattenuto.regione`; accanto c'è chi parla, e i testi sono in `grafica.finale.trattenuto`, secondo chi era stato preso. Chi era lo dice `trattenuto()` in `finale.js`.
+- Un finale nuovo vuole: la voce in `DATI.finali`; voci, icona e segno nel borgo in `ASPETTO.finale`; il quadro in `ASPETTO.finali`; in `testi.js`, dentro `grafica.finale`, le battute e poi `nomi`, `scelte`, `paganti`, `gente` e `cartelli`. Per toglierne uno basta la voce in `DATI.finali`. `node --test prove/cima-pagine.js` dice che cosa manca.
+- Quelli già visti si rivedono da Menu, alla voce Finali. Degli altri non si dice il nome.
+- Il borgo segue l'ultimo scelto (`progressi.finale`): frasi in `gente`, cartelli in `cartelli`, e un dettaglio disegnato con i rettangoli di `ASPETTO.finale.borgo`. Dopo «Pago io» la porta di casa è aperta e accanto ci sono stivali nuovi; dopo «Un tetto e un paio di stivali» il tetto è rifatto e davanti alla torre c'è un paio di stivali vecchi; dopo «A metà» la torre è spenta, nel borgo e nel titolo (`spenta` in `ASPETTO.titolo`).
+
 Nel Tribunale le ombre vanno verso le finestre, non dalla parte opposta: è un indizio della trama, disegnato negli sfondi, e non va corretto. Lo stesso vale per lo schienale con la targhetta vuota. Due effetti cadono sui bersagli come `cipria`: `dito` e `sigillo`, da usare come `segno` in `mosse`.
 
 ## La fine della run
@@ -351,7 +366,9 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `torre.js` | La torre accanto alla scelta della zona |
 | `glossario.js` | Parole sottolineate e loro spiegazione; quali sono lo dice `glossario` in `testi.js`. "Energia" e "ulti" parlano di chi si sta leggendo: chi scrive un testo passa `chi` a `Glossario.segna`, o alla `carta`, e i numeri vengono da `R.valoriEnergia`. Un modo nuovo di caricare una ulti va aggiunto lì e tra le frasi di `energia` |
 | `vita.js` | Ciò che si muove da solo nel borgo: acqua, fumo, lucciole, foglie |
-| `introduzione.js` | La scena del primo ingresso in una zona |
+| `introduzione.js` | La scena del primo ingresso in una zona, e il riquadro in cui si leggono pianerottolo e finali |
+| `cima.js` | Chi paga a ogni round nella cima: pagina, targhe e segni |
+| `finale.js` | L'ultimo pianerottolo, l'offerta della Torre, i finali, i titoli e la pagina per rivederli |
 | `parata.js` | La barra con cui l'Assassino para i colpi, e con cui chiunque si difende da un contrattacco |
 | `carte.js` | Le mosse girate e mescolate come carte da gioco dall'Impresario: tempi e colori in `carte` di `aspetto.js` |
 | `qte.js` | Il richiamo di lato dopo aver toccato una ulti |
@@ -406,9 +423,9 @@ node grafica/strumenti/genera.js --controlla         # dice solo se manca un agg
 node grafica/strumenti/genera.js --unico gioco.html  # tutto in un file, comodo da mandare al telefono
 ```
 
-In `generati/immagini.js` i PNG non sono quelli di `segnaposto/` e `asset/` così come sono: `genera.js` li riscrive a tavolozza (`strumenti/png.js`), con gli stessi identici pixel e metà del peso. I livelli di un pezzo di gear e le tappe di una mappa si somigliano, quindi di molti c'è solo ciò che cambia, da disegnare sopra a un altro: la voce è `[quello sotto, ritocco]` invece di una stringa sola, e `Vestiti.immagini` tiene per ogni pezzo l'elenco di immagini da sovrapporre. Un PNG che non è RGBA a 8 bit, o con più di 256 colori, resta com'è.
+In `generati/immagini.js` i PNG non sono quelli di `segnaposto/` e `asset/` così come sono: `genera.js` li riscrive in WebP senza perdite (`strumenti/webp.js`), con gli stessi identici pixel e molto meno peso. I browser lo leggono tutti dal 2020 (Safari 14). I livelli di un pezzo di gear e le tappe di una mappa si somigliano, quindi di molti c'è solo ciò che cambia, da disegnare sopra a un altro: la voce è `[quello sotto, ritocco]` invece di una stringa sola, e `Vestiti.immagini` tiene per ogni pezzo l'elenco di immagini da sovrapporre. Un PNG che non è RGBA a 8 bit, o con più di 256 colori, resta com'è.
 
-Riscriverli tutti prende mezzo minuto, ma `genera.js` rifà solo quelli cambiati: li riconosce da `generati/impronte.json`. Se unendo due rami c'è un conflitto in `generati/`, si tiene una versione qualsiasi e si rilancia `genera.js`.
+Riscriverli tutti prende due o tre minuti, ma `genera.js` rifà solo quelli cambiati: li riconosce da `generati/impronte.json`. Se unendo due rami c'è un conflitto in `generati/`, si tiene una versione qualsiasi e si rilancia `genera.js`.
 
 Un compagno nuovo vuole lo sprite in `unita`, il suo gear in `gear`, quello del borgo in `passi`, il posto nel titolo in `eroi` e le sue frasi in `compagni` dentro `testi.js`. Nella stanza non serve un posto: prende quello di chi non è venuto. Al villaggio gli serve un posto in più in `riserve`, dentro `mappe.js`, per quando resta a casa.
 

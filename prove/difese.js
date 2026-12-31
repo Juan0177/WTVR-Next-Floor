@@ -107,6 +107,7 @@ test('run intere in ogni regione: ogni colpo e ogni ritardo vanno come mostrato'
       if (s.fase === 'riposo') { R.riposa(s, 'cura'); continue; }
       if (s.fase === 'parata') { R.risolviParata(s, 'blocco'); continue; }
       if (s.fase === 'lato') { R.scegliLato(s, i % 2); continue; }
+      if (s.fase === 'paga') { R.scegliPaga(s, R.pagaAutomatica(s)); continue; }
       if (s.fase === 'dimentica') { R.dimentica(s, R.daDimenticare(s).at(-1), s.eroi.at(-1).id); continue; }
       const u = R.ultiAutomatica(s);
       if (u) { R.lanciaUlti(s, u.ulti, u.bersaglio); continue; }

@@ -233,6 +233,7 @@ class Partita {
   }
   // Mette in scena il piano attuale, dall'inizio o dal punto in cui la run era stata salvata
   piano() {
+    if (this.daRaccontare('portinaio')) return;
     this.ferma();
     this.schermate.chiudi();
     this.prepara();
@@ -411,6 +412,7 @@ class Partita {
   }
   apriMoneta() {
     if (this.bivio) return this.apriLato();   // lo stesso tasto: nella Casa apre i due lati
+    if (this.quote) return this.apriPaga();
     if (!this.pozzo || !['avanza', 'azione', 'parata'].includes(this.stato.fase)) return;
     Effetti.fai(this.auto ? 'no' : 'tocco', { storto: 0 });
     if (this.auto) return this.dico(() => this.t('grafica.pozzo.auto'));
@@ -611,7 +613,7 @@ class Partita {
     this.auto = !this.auto;
     this.monetaChiesta = false;
     this.pannello.disegna();
-    if (!this.occupato && (this.stato.fase === 'azione' || this.stato.fase === 'avanza')) this.ciclo();
+    if (!this.occupato && ['azione', 'avanza', 'paga'].includes(this.stato.fase)) this.ciclo();
   }
 
   apriBuff() { if (R.inCorso(this.stato)) { Effetti.fai('tocco'); this.schermate.vai('buffPresi'); } }
@@ -652,6 +654,7 @@ class Partita {
       if (giro !== this.giro) return;
     }
     if (stato.fase === 'lato') { this.occupato = false; return this.schermate.vai('lato'); }   // il round comincia da lì
+    if (stato.fase === 'paga') return this.chiedePaga();
     while (['avanza', 'azione', 'parata'].includes(stato.fase)) {
       if (this.mazzo && !this.mescolate) {    // anche quando si riprende una partita salvata a metà. Chi ne ha già girata una le ritrova com'erano
         if (this.mazzo.aperte.length) this.vistoMazzo = this.mazzo; else if (await this.mescola()) return;
@@ -695,6 +698,7 @@ class Partita {
       if (this.monetaChiesta) { this.monetaChiesta = false; this.schermate.vai('desiderio'); }
       return;
     }
+    if (stato.fase === 'paga') { this.occupato = true; return this.chiedePaga(); }
     if (stato.fase !== 'lato') await stanza.pausa(stato.fase === 'riposo' ? 300 : 700);
     if (giro !== this.giro) return;
     this.dico(() => '');
@@ -721,17 +725,18 @@ class Partita {
     this.risonanza = this.stato.risonanza;
     this.pozzo = this.vistaPozzo();
     this.bivio = this.vistaBivio();
+    this.quote = this.vistaQuote();
     for (const e of this.stato.conti ? this.stato.eroi : []) Object.assign(this.vista.get(e.id), { certo: +R.saraCritico(this.stato, e), conto: R.saraCritico(this.stato, e) ? 0 : R.contoCritico(this.stato, e) });
     this.nascosti = this.stato.eroi.filter(e => R.vitaNascosta(this.stato, e.id)).map(e => e.id);   // di chi non si legge la vita, finché le carte sono coperte
     // Mentre si anima un'azione le regole sono già oltre: la barra dei turni resta quella di prima
     const { fase } = this.stato;
-    this.turni = fase === 'azione' || fase === 'avanza' || fase === 'parata' ? R.barraTurni(this.stato) : [];
+    this.turni = ['azione', 'avanza', 'parata', 'paga'].includes(fase) ? R.barraTurni(this.stato) : [];
     this.round = R.round(this.stato);
     this.furia = R.furia(this.stato);
-    this.previsioni = fase === 'azione' || fase === 'avanza' ? R.previsioni(this.stato) : {};
+    this.previsioni = ['azione', 'avanza', 'paga'].includes(fase) ? R.previsioni(this.stato) : {};
     this.inPericolo = new Set(R.inPericolo(this.previsioni));
     for (const e of this.stato.eroi) { this.vista.get(e.id).trafitto = this.trafitto(e.id); this.attore(e.id)?.gelido(!!e.nonMorto); }
-    for (const n of this.stato.nemici) this.vista.get(n.id).regola = R.regolaAttiva(this.stato, n);
+    for (const n of this.stato.nemici) this.vista.get(n.id).regola = this.contoRegola(R.regolaAttiva(this.stato, n));
     this.scaldano();
     if (!muto) this.pannello.disegna();
   }
@@ -751,7 +756,7 @@ class Partita {
       if (this.mancano > 0) this.stanza.regia.resta(ASPETTO.regia.dopo);
       if (ev.cambi) this.segnaErrore(ev, this.vista.get(ev.id));
       if (ev.cambi) Object.assign(this.vista.get(ev.id), ev.cambi);
-      if (this.vista.get(ev.id)?.regola) this.vista.get(ev.id).regola = R.regolaAttiva(this.stato, this.vista.get(ev.id));
+      if (this.vista.get(ev.id)?.regola) this.vista.get(ev.id).regola = this.contoRegola(R.regolaAttiva(this.stato, this.vista.get(ev.id)));
       Effetti.evento(ev, { colpo: this.colpo, lato: this.vista.get(ev.id)?.lato });
       const scena = this['ev_' + ev.tipo];    // un evento sconosciuto non ferma il gioco: lo stato si riallinea dopo
       if (scena) await scena.call(this, ev);
@@ -1081,7 +1086,7 @@ class Partita {
   riparte(ev, testo) {
     const b = this.attore(ev.id), u = this.vista.get(ev.id);
     this.dico(() => this.t(testo, { chi: this.nome(ev.id) }));
-    if (aspettoDi(u.tipo).pietra) b.diventa(inScena(u));
+    if (aspettoDi(u.tipo).pietra || aspettoDi(u.tipo).barre) b.diventa(inScena(u));
     if (furioso(u)) b.infuriato();
     this.stanza.luci.lampo(b.x, b.petto.y, ASPETTO.luci.ulti, 'rossa', 900);
     this.stanza.effetto('onda', b.x, b.y);

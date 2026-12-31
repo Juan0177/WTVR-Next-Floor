@@ -319,6 +319,7 @@ class Schermate extends Phaser.Scene {
 
   // --- Apertura --------------------------------------------------------
   vai(luogo, nota = null) {
+    if (this.partita.daRaccontare?.(luogo)) return;   // l'ultimo pianerottolo e l'offerta della torre vengono prima
     this.nota = nota;
     this.voce = 0;
     this.luogo = luogo;
@@ -453,6 +454,7 @@ class Schermate extends Phaser.Scene {
       if (!dalTitolo) f.colonne([
         () => f.carta({ titolo: this.v('personaggi'), righe: [p.t('grafica.personaggiTesto')], minimo: 58, azione: () => this.vai('eroi') }),
         () => f.carta({ titolo: p.t('grafica.bestiario.titolo'), righe: [p.t('grafica.bestiario.testo')], minimo: 58, azione: () => this.apriBestiario() }),
+        ...(p.progressi.finali?.length ? [() => f.carta({ titolo: p.t('grafica.finale.voce'), righe: [p.t('grafica.finale.testo')], minimo: 58, azione: () => this.vai('finali') })] : []),
         ...(inCorso ? [() => f.carta({ titolo: this.v('abbandona'), righe: [this.testoRun(p.stato)], minimo: 58, azione: () => this.vai('abbandona') })] : [])], 200);
       f.y += 4;
       this.volumi(f, p);
@@ -955,6 +957,7 @@ class Schermate extends Phaser.Scene {
   dropZona(f, p, zona) {
     if (D.regioni[zona].riportabili) return this.tornatiZona(f, p);   // lì non ci sono pezzi unici: ci sono persone
     const C = ASPETTO.colori, t = (k, v) => p.t('grafica.zona.' + k, v), suoi = R.uniciDi(zona), presi = suoi.filter(id => R.uniciPresi(p.progressi).includes(id)), mancano = suoi.length - presi.length;
+    if (!suoi.length) return;                // in cima non si trovano pezzi: si trova una scelta
     const icona = id => { const { slot, per } = D.gear[id], a = aspettoDi(per); return slot === 'arma' ? a.icona || a.modo : 'scudo'; };
     f.carta({ titolo: t('drop'), conto: `${presi.length}/${suoi.length}`, righe: [...presi.map(id => ({ testo: p.t('gear.' + id), icona: icona(id), colore: C.bene })),
       { testo: !mancano ? t('dropTutti', { oro: D.guadagni.oroSenzaUnici }) : presi.length ? t(mancano > 1 ? 'dropMancano' : 'dropManca', { numero: mancano }) : t('dropNessuno'), piana: true }] });
