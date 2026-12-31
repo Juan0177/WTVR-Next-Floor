@@ -7,14 +7,18 @@
 // esprime un desiderio a round come se non costasse niente (la Custode e i suoi guardiani); mai non ne esprime. Scelte: storia o gilda sempre nella prima metà, acaso, giusta (la gilda dove i nemici hanno il guscio, se no chi soffre meno le resistenze di quella metà), sbagliata.
 // Per ogni riga: guardiani e boss battuti (vinti / iniziati), run finite, oro a run, vita persa in media in un piano normale da ogni squadra, chi cade e dove, round contro guardiani e boss.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
-const { DATI, creaRegole } = require('./carica')({ animali: true });
+const { DATI, creaRegole } = require('./carica')({ animali: true }), { compraSala } = require('./simula-sala');
 // Per tarare senza toccare i dati: MOLT='{"orso":[1.5,1.2,0.8]}' moltiplica vita, attacco e scudo di quei nemici
 for (const [id, [vita, attacco, cupola = 1]] of Object.entries(JSON.parse(process.env.MOLT || '{}'))) { DATI.nemici[id].vita *= vita; DATI.nemici[id].attacco *= attacco; DATI.nemici[id].cupola *= cupola; }
+// ULTINUM='{"chiResta":{"energia":80}}' cambia i numeri di quelle ulti
+for (const [id, numeri] of Object.entries(JSON.parse(process.env.ULTINUM || '{}'))) Object.assign(DATI.ulti[id], numeri);
 const MONETA = process.env.MONETA !== '0';   // MONETA=0: nel Pozzo nessuno esprime desideri
 const R = creaRegole(DATI), G = R.dati, idRegioni = Object.keys(DATI.regioni), r = Math.random, scegli = l => l[Math.floor(r() * l.length)];
 
 const ALTERNATIVE = Object.keys(G.gear).filter(id => G.gear[id].dopoGilda);
-const { HEALER = 'chierica', ULTI } = process.env;   // chi cura nella squadra della storia, e con quale ulti: HEALER=prefica ULTI=bloodCurse
+// SOLO=lui:fiancoVuoto: nella squadra della storia c'è solo quel protagonista, con quella ulti in solitaria (senza niente dopo i due punti non ne ha), e tre compagni
+const [SOLO, SOLA] = (process.env.SOLO || '').split(':');
+const { HEALER = 'chierica', ULTI, COMPAGNI = 'pietra,gladiatrice' } = process.env;   // chi cura nella squadra della storia, e con quale ulti: HEALER=prefica ULTI=bloodCurse
 function progressi(regione, casoArmi) {
   const [caso, ...armi] = casoArmi.split('+');
   const p = R.nuoviProgressi(), fatte = idRegioni.slice(0, idRegioni.indexOf(regione)), aperti = Object.keys(G.nodi).filter(id => !G.nodi[id].regione || fatte.includes(G.nodi[id].regione));
@@ -26,6 +30,8 @@ function progressi(regione, casoArmi) {
   for (const id of Object.keys(G.personaggi)) { p.livelli[id] = livello; p.tempra[id] = 3; for (const k of G.personaggi[id].skill) p.livelliSkill[k] = R.massimoSkill(livello); }
   p.sovratempra = metà ? [] : Object.keys(DATI.personaggi);
   p.nodi = aperti.filter(id => (!metà || !G.nodi[id].piccolo || G.nodi[id].posto[1] % 2 === 0) && (caso !== 'senzaAlberi' || !DATI.gilda.nodi[id]));
+  compraSala(R, p, metà ? 'metà' : 'tutto');
+  if (caso === 'senzaAlberi') p.nodi = p.nodi.filter(id => !DATI.gilda.nodi[id]);
   p.tratti = Object.keys(DATI.personaggi).flatMap(id => R.trattiDi(id).slice(0, { dueTratti: 2, tratti: 3 }[caso] || 1));
   for (const id of armi[0] === 'armi' ? ALTERNATIVE : armi) { p.gear[id] = R.livelloMassimo(p, id); if (!p.equip[G.gear[id].per]) p.equip[G.gear[id].per] = { arma: id, armatura: Object.keys(G.gear).find(x => G.gear[x].iniziale && G.gear[x].slot === 'armatura' && G.gear[x].per === G.gear[id].per) }; else R.equipaggia(p, id); }
   p.reclute = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo);
@@ -56,8 +62,17 @@ function schiera(s, scelta) {
   const m = R.mete(s), prima = { storia: 'storia', gilda: 'gilda', acaso: scegli(['storia', 'gilda']) }[scelta] || ((m[0].guscio || (!m[1].guscio && peso(m[0]) < peso(m[1]))) === (scelta === 'giusta') ? 'gilda' : 'storia');
   if (s.schiera.meta === 0 && s.schiera.prima !== prima) R.scambiaMete(s);
 }
+function daSolo(p, s) {
+  if (!SOLO) return s;
+  p.stampede.vinte = 1;
+  if (SOLA) R.scegliPropria(p, SOLO, SOLA);
+  const chi = [SOLO, HEALER, ...COMPAGNI.split(',')], io = s.eroi.find(e => e.id === SOLO), modello = R.runSola(p, SOLO).eroi.find(e => e.id === SOLO);
+  if (SOLA) Object.assign(io, { ulti: modello.ulti, energiaMassima: modello.energiaMassima });
+  s.eroi = s.eroi.filter(e => chi.includes(e.id));
+  return Object.assign(s, { guida: SOLO });
+}
 function gioca({ regione, caso, giocatore, scelta }, t) {
-  const p = progressi(regione, caso), s = R.iniziaRun(p, Math.floor(r() * 1e9), false, regione), g = GIOCATORI[giocatore], quanto = giocatore === 'medio' ? 0.5 : 0, piani = DATI.regioni[regione].piani;
+  const p = progressi(regione, caso), s = daSolo(p, R.iniziaRun(p, Math.floor(r() * 1e9), false, regione)), g = GIOCATORI[giocatore], quanto = giocatore === 'medio' ? 0.5 : 0, piani = DATI.regioni[regione].piani;
   const vita = () => s.eroi.reduce((x, e) => x + Math.max(0, e.pv) / e.pvMax, 0) / s.eroi.length;
   let dove = null, prima = 0, round = 0;
   while (R.inCorso(s)) {

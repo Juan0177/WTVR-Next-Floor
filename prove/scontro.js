@@ -12,7 +12,7 @@ const separati = (p, q) => p[0] + p[2] <= q[0] || q[0] + q[2] <= p[0] || p[1] + 
 
 // Una partita vera a metà di uno scontro, senza stanza. L'animazione non c'è: si segna che cosa partirebbe
 function scontro({ regione = 'castello', piano = 3, lingua = 'it', l = 640, a = 360, attore = 'lei', gilda = false, squadra = null } = {}) {
-  const pr = R.nuoviProgressi();
+  const pr = require('./carica').tutteLeUlti(R, R.nuoviProgressi());
   for (const m of [pr.completate, pr.vinti]) for (const id in m) m[id] = 1;
   pr.reclute = Object.keys(D.personaggi).filter(id => D.personaggi[id].ruolo !== 'protagonista' && !R.dellaGilda(id));
   const stato = D.regioni[regione].stagioni && !squadra ? (s => (R.entraMeta(s), s))(R.iniziaRun(R.tuttaLaGilda(pr), 7, false, regione)) : squadra ? R.nuovaRun(7, pr, false, regione, 0, null, squadra) : gilda ? R.iniziaGilda(pr, 7, regione, Object.keys(R.dati.gilda.personaggi)) : R.nuovaRun(7, pr, false, regione);
@@ -67,7 +67,7 @@ test('nessuna descrizione viene tagliata, in tutte e due le lingue, prima e dopo
 
 test('nemmeno le descrizioni delle ulti vengono tagliate: di John e Jane, di ognuno e di due compagni', () => {
   for (const lingua of LINGUE) for (const [l, a] of [[640, 360], [360, 640]]) for (const id of Object.keys(D.ulti)) {
-    const { di, con } = D.ulti[id], { p, P, F, stato } = scontro({ lingua, l, a, regione: 'arena', squadra: ['lui', 'lei', ...[di, con].filter(Boolean)] });
+    const { di, con } = D.ulti[id], { p, P, F, stato } = scontro({ lingua, l, a, regione: 'arena', squadra: D.ulti[id].sola ? [di, 'chierica'] : ['lui', 'lei', ...[di, con].filter(Boolean)] });
     for (const e of stato.eroi) e.attacco *= 100;   // i danni di fine gioco, con tre cifre in più
     p.lettura = id;
     P.disegnaMessaggio();
@@ -551,7 +551,8 @@ test('la spiegazione di energia e ulti ci sta sullo schermo più piccolo', () =>
 });
 
 // La regola dei boss: ognuno, e in piccolo il suo guardiano, la mostra in una targa e la spiega. Un boss messo al posto del primo nemico di una run vera, con tanti errori quanti si vuole
-const CON_REGOLA = Object.keys(D.nemici).filter(tipo => D.nemici[tipo].regola).map(tipo => { const regione = Object.keys(D.regioni).find(z => D.regioni[z].capo === tipo || JSON.stringify(R.pianiDi(z)).includes(`"${tipo}"`)), piani = R.pianiDi(regione); return [regione, tipo, 1 + piani.findIndex((x, i) => (D.regioni[regione].capo === tipo ? i === piani.length - 1 : JSON.stringify(x).includes(`"${tipo}"`)))]; });
+const CON_REGOLA = Object.keys(D.nemici).filter(tipo => D.nemici[tipo].regola).map(tipo => { if (tipo === R.BECCHINO) return ['cripta', tipo, 10];   // non ha un piano suo
+  const regione = Object.keys(D.regioni).find(z => D.regioni[z].capo === tipo || JSON.stringify(R.pianiDi(z)).includes(`"${tipo}"`)), piani = R.pianiDi(regione); return [regione, tipo, 1 + piani.findIndex((x, i) => (D.regioni[regione].capo === tipo ? i === piani.length - 1 : JSON.stringify(x).includes(`"${tipo}"`)))]; });
 function colBoss([regione, tipo, piano], altro, segni = {}) {
   const x = scontro({ regione, ...altro }), { stato: s, p } = x, n = s.nemici[0];
   s.piano = piano;
@@ -563,13 +564,13 @@ function colBoss([regione, tipo, piano], altro, segni = {}) {
   p.previsioni = {};                        // quelle di chi c'era prima di lui
   return { ...x, n: p.vista.get(n.id) };
 }
-const CON_TARGA = ['corte', 'calore', 'vetro', 'luce', 'posa', 'presi', 'lati'];
+const CON_TARGA = ['corte', 'calore', 'vetro', 'luce', 'posa', 'presi', 'lati', 'registro'];
 test('ogni boss dice la sua regola: targa, legenda, foglio e spiegazione, in tutte le lingue e misure', () => {
-  assert.equal(CON_REGOLA.length, 22, String(CON_REGOLA.map(c => c.join(' '))));
+  assert.equal(CON_REGOLA.length, 23, String(CON_REGOLA.map(c => c.join(' '))));
   assert.deepEqual([...new Set(CON_REGOLA.map(([, t]) => D.nemici[t].regola.id))].sort(), Object.keys(TESTI.it.grafica.regole).filter(k => TESTI.it.grafica.regole[k].breve).sort());
   const voce = ETICHETTE.find(e => e.id === 'regola'), lunghe = new Set();
   for (const caso of CON_REGOLA) for (const lingua of LINGUE) for (const [l, a] of MISURE) for (const errori of [0, 2]) {
-    const { p, P, F, n } = colBoss(caso, { lingua, l, a }, { errori, radici: errori, calore: errori * 2, lastre: 3 }), dove = `${caso} ${lingua} ${l}x${a}`;
+    const { p, P, F, n } = colBoss(caso, { lingua, l, a }, { errori, radici: errori, calore: errori * 2, lastre: 3, scritti: ['lui'] }), dove = `${caso} ${lingua} ${l}x${a}`;
     assert.ok(n.regola, dove);
     assert.equal(voce.c(p), CON_TARGA.includes(n.regola.id), dove);
     if (voce.c(p)) {

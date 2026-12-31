@@ -1,6 +1,6 @@
 // Prove delle ulti di due compagni insieme, dei costi diversi e del +100% di critico. node --test prove/insieme.js
 const test = require('node:test'), assert = require('node:assert/strict');
-const { DATI: VERI, TESTI, creaRegole } = require('./carica')({ difese: false });
+const { DATI: VERI, TESTI, creaRegole } = require('./carica')({ difese: false }), { tutteLeUlti } = require('./carica');
 const DATI = JSON.parse(JSON.stringify(VERI));
 DATI.generali.critProbabilita = 0;            // niente critici: i danni sono esatti
 const R = creaRegole(DATI), D = R.dati, G = DATI.gilda, TUTTI = Object.keys(G.personaggi), STORIA = Object.keys(DATI.personaggi).filter(id => R.ultiDi(id));
@@ -11,7 +11,7 @@ function progressi({ finite = Object.keys(DATI.regioni), nodi = [] } = {}) {
   const p = R.nuoviProgressi();
   for (const id of finite) p.completate[id] = 1;
   p.reclute = [...STORIA]; p.nodi = nodi;
-  return p;
+  return tutteLeUlti(R, p);
 }
 // Uno scontro con i nemici fermi e forti, e tutti carichi. chi: i compagni della storia, o "gilda"
 function scontro(chi, { quanti = 3, proprie = {}, regole = R, finite } = {}) {
@@ -34,8 +34,8 @@ test('ogni compagno è in due coppie, la Prefica solo in quella con Elio, sempre
     assert.ok(!R.ultiPer(di).includes(id), 'non è tra quelle a scelta');
     assert.ok(R.ultiInsieme(scontro(per(id)).s).includes(id), id);
     if (!dellaGilda(id)) { const { s } = scontro([di]); assert.ok(!R.ultiInsieme(s).includes(id)); assert.equal(R.bloccoUlti(s, id), 'adesso'); }
-    const { dopo } = D.ulti[id];
-    if (dopo) { const { s } = scontro(per(id)); s.completate[dopo] = 0; assert.equal(R.bloccoUlti(s, id), 'adesso'); assert.equal(R.lanciaUlti(s, id), null); }
+    const { s } = scontro(per(id));            // finché non la si compra non c'è
+    s.ultiComprate = s.ultiComprate.filter(x => x !== id); assert.equal(R.bloccoUlti(s, id), 'adesso'); assert.equal(R.lanciaUlti(s, id), null);
   }
   for (const [l, T] of Object.entries(TESTI)) for (const id of R.ultiInDue) assert.ok((T.ulti[id] || T.gilda.ulti[id]).testo, `${l} ${id}`);
 });

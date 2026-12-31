@@ -9,7 +9,7 @@ function progressi({ nodi = [], proprie = {}, livello = 1, squadra = NUOVI } = {
   const p = R.nuoviProgressi();
   for (const id of Object.keys(p.completate)) p.completate[id] = 1;
   for (const id of Object.keys(p.vinti)) p.vinti[id] = 1;
-  Object.assign(p, { gilda: [], nodi, proprie, reclute: Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].ruolo !== 'protagonista') });
+  Object.assign(p, { gilda: [], ultiComprate: [...R.ultiInVendita], nodi, proprie, reclute: Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].ruolo !== 'protagonista') });
   for (const id of Object.keys(p.livelli)) p.livelli[id] = livello;
   for (const id of squadra) p[DATI.personaggi[id].ruolo] = id;
   return p;
@@ -420,6 +420,7 @@ test('Auto gioca una run intera, e le anteprime dicono il vero', () => {
   for (const [i, regione] of ['cripta', 'fucina', 'arena', 'castello', 'osservatorio', 'teatro', 'tribunale', 'cripta', 'arena', 'teatro', 'tribunale', 'castello'].entries()) {
     const proprie = Object.fromEntries(NUOVI.map(id => [id, R.ultiPer(id)[i % 3]])), p = progressi({ proprie, livello: 1 + 2 * i });
     p[DATI.personaggi.assassino.ruolo] = null;
+    if (i % 6 === 1) p.assalto = null;
     if (i % 6 === 4) p.supporto = null;   // con Zaira accanto l'energia di Ivo va quasi tutta nella ulti in due
     const s = R.iniziaRun(p, 100 + i, false, regione);
     for (let n = 0; n < 6000 && R.inCorso(s); n++) {

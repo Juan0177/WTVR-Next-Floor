@@ -5,13 +5,13 @@
 // round: durata media degli scontri contro guardiano e boss, durata massima di uno scontro, quanti superano i 20.
 // persa: parte della vita del party persa in media in ogni piano normale vinto.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
-const { DATI, creaRegole } = require('./carica')({ animali: true });
+const { DATI, creaRegole } = require('./carica')({ animali: true }), { compraSala } = require('./simula-sala');
 const r = Math.random, scegli = l => l[Math.floor(r() * l.length)];
 
 // --- Giocatori: mossa e ulti, { ulti, bersaglio } (null = non lanciarne adesso) -------------
 const caso = {
   mossa(R, s) {
-    const skill = scegli(DATI.personaggi[s.attore].skill.filter(id => !R.blocco(s, id)));
+    const skill = scegli(R.mosseEroe(s.eroi.find(e => e.id === s.attore)).filter(id => !R.blocco(s, id)));   // con Promessa da bambini la guida ha anche le mosse dell'altro
     return { skill, bersaglio: scegli(R.bersagliValidi(s, skill)).id };
   },
   ulti(R, s) {
@@ -99,7 +99,7 @@ const conPremio = (...ordine) => (R, s) => { const p = ordine.find(x => s.strade
 const aCasoConBuff = (R, s) => { const buone = s.strade.flatMap((x, i) => (x.premio === 'oro' ? [] : [i])); return buone.length ? scegli(buone) : 0; };
 const medioOro = { ...medio, strada: conPremio('oro') }, medioStelle = { ...medio, strada: conPremio('stelle', 'forza') };
 // Chi ignora la regola di un boss e nel resto è bravo, anche a parare e a seguire le carte. cieco: il vetro, ignora: gli scudi di luce, ignoraLeggi: le leggi. Gli altri sono qui sotto. Con 10 in fondo la ignora solo al piano 10, e fin lì gioca come bravo
-const IGNARI = ['cieco', 'ignora', 'ignoraLeggi', 'dritto', 'ignoraCalore', 'ignoraPubblico', 'ignoraPosa'], CHI_IGNORA = IGNARI.flatMap(x => [x, x + '10']);
+const IGNARI = ['cieco', 'ignora', 'ignoraLeggi', 'dritto', 'ignoraCalore', 'ignoraPubblico', 'ignoraPosa', 'ignoraRegistro'], CHI_IGNORA = IGNARI.flatMap(x => [x, x + '10']);
 const finge = cambia => ({ mossa: (R, s) => R.sceltaAutomatica(cambia(s)), ulti: (R, s) => R.ultiAutomatica(cambia(s)) }), neiNemici = f => s => ({ ...s, nemici: s.nemici.map(f) });
 // Re: i colpi di John e Jane vanno sempre al capo, chiunque abbia accanto
 const soloCapo = s => { const capo = s.nemici.find(n => n.pv > 0 && DATI.nemici[n.tipo].capo && !n.evocato); return capo ? { ...s, nemici: [capo] } : s; };
@@ -110,6 +110,8 @@ ignoraCalore.mossa = (R, s) => R.sceltaAutomatica(s.attore === 'lei' ? freddi(s)
 // Campionessa: ripete le mosse quando conviene, senza badare al pubblico
 const ignoraPubblico = { ...auto, mossa: finge(s => ({ ...s, eroi: s.eroi.map(e => ({ ...e, ultima: '' })) })).mossa };
 // Impresario: colpisce chi è in posa come se non lo fosse
+// ignoraRegistro: gioca come se il becchino non avesse scritto nessun nome
+const ignoraRegistro = finge(neiNemici(n => (n.scritti ? { ...n, scritti: [] } : n)));
 const ignoraPosa = finge(neiNemici(n => (n.posa ? { ...n, posa: 0 } : n)));
 const soloAlBoss = g => ({ mossa: (R, s) => (s.piano === 10 ? g : auto).mossa(R, s), ulti: (R, s) => (s.piano === 10 ? g : auto).ulti(R, s) });
 // Parate: con che probabilità ognuno fa una parata perfetta o un blocco. Chi non è qui para come l'Auto
@@ -145,7 +147,7 @@ const lecito = {
 };
 const aMetà = (a, b) => ({ mossa: (R, s) => (r() < 0.5 ? a : b).mossa(R, s), ulti: (R, s) => (r() < 0.5 ? a : b).ulti(R, s) });
 const medioLecito = aMetà(lecito, auto), medioIgnoraLeggi = aMetà(caso, ignoraLeggi);
-const GIOCATORI = { dritto, ignoraCalore, ignoraPubblico, ignoraPosa, ignoraLeggi, medioLecito, medioIgnoraLeggi, ritardiAnticipi, ritardiAnticipiAttento: conErrori(ritardiAnticipi, 0.25), soloRitardi, soloAnticipi, ritardoGiusto, bravo: auto, perfetto: auto, noParate: auto, medioFallisce: medio, noAssassino: soloBase('parata'), caso, auto, gelo, medio, attento, muro, cieco, ignora, medioIgnora, medioOro, medioStelle, noHealer: soloBase('healer'), noTank: soloBase('tank'), noSpalla: soloBase('spalla'), noDot: soloBase('dot'), noUlti: { ...auto, ulti: ultiSenza(() => true) } };   // noUlti: solo Fuoco incrociato
+const GIOCATORI = { dritto, ignoraCalore, ignoraPubblico, ignoraPosa, ignoraRegistro, ignoraLeggi, medioLecito, medioIgnoraLeggi, ritardiAnticipi, ritardiAnticipiAttento: conErrori(ritardiAnticipi, 0.25), soloRitardi, soloAnticipi, ritardoGiusto, bravo: auto, perfetto: auto, noParate: auto, medioFallisce: medio, noAssassino: soloBase('parata'), caso, auto, gelo, medio, attento, muro, cieco, ignora, medioIgnora, medioOro, medioStelle, noHealer: soloBase('healer'), noTank: soloBase('tank'), noSpalla: soloBase('spalla'), noDot: soloBase('dot'), noUlti: { ...auto, ulti: ultiSenza(() => true) } };   // noUlti: solo Fuoco incrociato
 for (const x of IGNARI) GIOCATORI[x + '10'] = soloAlBoss(GIOCATORI[x]);
 
 // Gli effetti dei critici, dove ci sono: Eco e Ferita contro i gruppi, Struccante e Ferita contro il boss che trucca. Si cambiano nel camerino
@@ -195,9 +197,12 @@ function gioca(R, s, nome, conta = () => {}, durata = () => {}) {
 }
 
 // Almeno n salite dal piano 1 e n ripartenze dal 6 (se il guardiano è quasi imbattibile, si ferma prima)
-// La zona è alla prima volta, con i suoi numeri fissi. finita: era già stata battuta, e segue la squadra
+// La zona è alla prima volta, con i suoi numeri fissi, e sono finite tutte quelle prima. finita: era già stata battuta, segue la squadra, e nella sala d'armi c'è anche quello che vende lei
+// La ulti di John e Jane portata in run è comprata comunque, anche dove non è ancora in vendita, per poterla provare ovunque
 function misura(R, p, nome, n, regione = 'cripta', finita = false) {
-  for (const id of Object.keys(p.completate)) p.completate[id] = id === regione && !finita ? 0 : 1;
+  finitePrima(p, regione, finita);
+  if (finita) compraSala(R, p);
+  if (R.ultiInVendita.includes(p.ulti) && !p.ultiComprate.includes(p.ulti)) p.ultiComprate.push(p.ulti);
   const piani = DATI.regioni[regione].piani.map(() => ({ iniziati: 0, vinti: 0 })), seme = () => Math.floor(r() * 2 ** 31);
   const conta = (piano, vinto) => piani[piano - 1][vinto ? 'vinti' : 'iniziati']++;
   const round = { massimo: 0, oltre: 0, scontri: 0, persa: [0, 0], guardiano: [0, 0], re: [0, 0] };
@@ -219,9 +224,10 @@ function misura(R, p, nome, n, regione = 'cripta', finita = false) {
 
 // --- Potenziamenti ------------------------------------------------------
 const NORMALE = Object.keys(DATI.gear).filter(id => DATI.gear[id].iniziale);
-// I nodi aperti prima di finire la regione: quelli di sempre e quelli delle regioni già finite. metàNodi: di quelli delle regioni, solo le statistiche, e metà dei nodi piccoli
-const TUTTI = Object.keys(DATI.nodi), REGIONI = Object.keys(DATI.regioni);
-const aperti = regione => Object.keys(DATI.nodi).filter(id => REGIONI.indexOf(DATI.nodi[id].regione) < REGIONI.indexOf(regione));
+// I nodi aperti prima di finire la regione: quelli di sempre e quelli delle regioni già finite, senza quelli della sala d'armi, che mette compraSala. metàNodi: di quelli delle regioni, solo le statistiche, e metà dei nodi piccoli
+const TUTTI = Object.keys(DATI.nodi).filter(id => !(DATI.nodi[id].ramo in DATI.bottega.rami)), REGIONI = Object.keys(DATI.regioni);
+const finitePrima = (p, regione, anche = false) => REGIONI.forEach((id, i) => { p.completate[id] = i < REGIONI.indexOf(regione) + anche ? 1 : 0; });
+const aperti = regione => TUTTI.filter(id => REGIONI.indexOf(DATI.nodi[id].regione) < REGIONI.indexOf(regione));
 const metàNodi = (regione, ...altri) => [...META, ...altri, ...aperti(regione).filter(id => DATI.nodi[id].regione && DATI.nodi[id].stat && diMetà(id))];
 const diMetà = id => !DATI.nodi[id].piccolo || !(DATI.nodi[id].posto[1] % 2);   // dei nodi piccoli, quelli sui raggi
 const META = [...Object.keys(DATI.nodi).filter(id => DATI.nodi[id].piccolo && !DATI.nodi[id].regione && diMetà(id)), 'affondoLetale', 'guardiaDoppia', 'marchioDoppio', 'intesaEnergia', 'curaPunto', 'pugnoPesante', 'unoDueSbilancia', 'palataMarchio', 'manoFerma'];
@@ -260,8 +266,14 @@ const sovra = p => { p.sovratempra = Object.keys(DATI.personaggi); };   // la So
 const voto = p => { p.votiva = true; };   // la Tempra votiva alla Sacerdotessa
 const rosso = p => { p.inRosso = true; };   // Conto in rosso all'Assassino
 const conTratti = (R, quanti) => p => { p.tratti = Object.keys(DATI.personaggi).flatMap(id => R.trattiDi(id).slice(0, quanti)); };
-// I casi della regione: con che gear, nodi e livello del party ci si arriva
-const CASI = (R, regione = 'cripta') => ({
+// I casi della regione: con che gear, nodi e livello del party ci si arriva. Nella sala d'armi chi ha tutto ha preso tutto quello che c'è, gli altri solo le ulti delle zone prima dell'ultima finita
+const haTutto = caso => /^(tutto|senza Sotterranei)/.test(caso);
+const CASI = (R, regione = 'cripta') => {
+  const casi = casiDi(R, regione);
+  for (const [caso, p] of Object.entries(casi)) { finitePrima(p, regione); compraSala(R, p, haTutto(caso) ? 'tutto' : 'metà'); }
+  return casi;
+};
+const casiDi = (R, regione) => ({
   cripta: () => ({
     'niente': progressi(R, 0, []),
     'metà': progressi(R, 1, META),
@@ -377,7 +389,7 @@ const CASI = (R, regione = 'cripta') => ({
   },
 })[regione]();
 
-// Una carriera intera: compra appena può la cosa meno cara, riparte sempre dal 6 quando si può
+// Una carriera intera: compra appena può la cosa meno cara, tra gear e ulti condivise, e riparte sempre dal 6 quando si può
 function carriera(R, nome) {
   const p = R.nuoviProgressi(), tappe = {};
   for (let run = 1; run <= 80; run++) {
@@ -387,7 +399,7 @@ function carriera(R, nome) {
     if (s.fase === 'vittoria') tappe.re ??= run;
     if (p.vinti.guardiano) tappe.guardiano ??= run;
     for (let comprato = true; comprato;) {
-      comprato = NORMALE.filter(id => R.prossimoLivello(p, id)).sort((a, b) => R.prossimoLivello(p, a).prezzo - R.prossimoLivello(p, b).prezzo).some(id => R.compra(p, id)) ||
+      comprato = [...NORMALE.filter(id => R.prossimoLivello(p, id)).map(id => [R.prossimoLivello(p, id).prezzo, () => R.compra(p, id)]), ...R.ultiInVendita.map(id => [R.prezzoUlti(id), () => R.compraUlti(p, id)])].sort((a, b) => a[0] - b[0]).some(([, prendi]) => prendi()) ||
         Object.keys(DATI.nodi).some(id => R.sblocca(p, id));
       if (comprato) tappe.primo ??= run;
     }
@@ -398,7 +410,7 @@ function carriera(R, nome) {
   return tappe;
 }
 
-module.exports = { PARATE, MIRA, SEGUE, DATI, creaRegole, gioca, para, truccatore, misura, progressi, conCompagni, SQUADRE, carriera, CASI, GIOCATORI, NORMALE, META };
+module.exports = { PARATE, MIRA, SEGUE, DATI, creaRegole, gioca, para, truccatore, misura, progressi, conCompagni, SQUADRE, carriera, CASI, haTutto, GIOCATORI, NORMALE, META };
 
 const pc = x => (Number.isNaN(x) ? '-' : Math.round(x * 100) + '%').padStart(5);
 function riga({ caso, squadra, nome, n, regione, ulti }) {

@@ -8,7 +8,7 @@ const PAGINE = { storia: ['squadraTorre', S => { S.regioneScelta = 'teatro'; }],
 // Tutto finito, o solo le prime "finite" zone
 function pagina(quale, lingua = 'it', [largo, alto] = [640, 360], { nomi, finite = 99, prepara = () => {} } = {}) {
   const S = schermata(lingua, largo, alto, S => S[S.luogo](S.corpo, S.partita), nomi), p = S.partita, pr = p.progressi, [luogo, prima = () => {}] = PAGINE[quale], regioni = Object.keys(DATI.regioni);
-  if (finite > regioni.length) { for (const m of [pr.completate, pr.vinti]) for (const id in m) m[id] = 1; Object.assign(pr, { oro: 1e7, quest: 3 }); pr.stampede.vinte = 1; R.costruisciGilda(pr); SEI.forEach(id => R.arruola(pr, id)); }
+  if (finite > regioni.length) { for (const m of [pr.completate, pr.vinti]) for (const id in m) m[id] = 1; Object.assign(pr, { oro: 1e7, quest: 3, ultiComprate: [...R.ultiInVendita] }); pr.stampede.vinte = 1; R.costruisciGilda(pr); SEI.forEach(id => R.arruola(pr, id)); }
   else for (const id of regioni.slice(0, finite)) { pr.completate[id] = 1; for (const c in pr.vinti) if (R.postoCapo(c).regione === id) pr.vinti[c] = 1; }
   for (const id of regioni) if (pr.completate[id]) for (const g of R.uniciDi(id)) pr.gear[g] = 1;
   for (let id; (id = R.reclutaInArrivo(pr));) R.accogli(pr, id);
@@ -89,14 +89,28 @@ test('toccare serve a leggere: la squadra e le ulti cambiano solo con il pulsant
   premi(S, S.s('scegliQuesta'));
   assert.equal(R.propriaDi(pr, 'chierica'), altra); assert.equal(p.salvati, 1); assert.equal(S.prendiUlti, null);
 });
-test('una ulti bloccata di John e Jane porta al suo nodo, e non si può scegliere', () => {
+test('una ulti di John e Jane non ancora comprata porta alla sala d\'armi, e non si può scegliere', () => {
   const S = pagina('storia'), pr = S.partita.progressi;
-  pr.nodi = pr.nodi.filter(n => !D.nodi[n].ulti); S.partita.squadra.scelta = true; apri(S, 'ulti');
-  const v = S.vociUlti('lui', pr).find(v => v.nodo);
+  pr.ultiComprate = []; S.partita.squadra.scelta = true; apri(S, 'ulti');
+  const v = S.vociUlti('lui', pr).find(v => v.compra);
   casella(S, v.u).azione();
   assert.equal(pr.ulti === v.u, false);
-  let dove; S.vai = l => { dove = l; }; premi(S, S.s('alNodo'));
-  assert.deepEqual([dove, S.ramo, S.nodo], ['albero', 'coppia', v.nodo]);
+  let dove; S.vai = l => { dove = l; }; S.seguiScelta = () => {}; premi(S, S.sa('alla'));
+  assert.deepEqual([dove, S.parte, S.ultiVista], ['bottega', 'ulti', v.u]);
+});
+test('una ulti in due da comprare lo dice nelle combinazioni, con il prezzo; prima della sua zona dice quale finire', () => {
+  for (const lingua of LINGUE) for (const formato of FORMATI) {
+    const S = pagina('storia', lingua, formato, { nomi: LARGHI }), pr = S.partita.progressi;
+    pr.ultiComprate = []; apri(S, 'insieme');
+    const mie = S.legami(S.formata).filter(k => k.tipo === 'insieme');
+    assert.ok(mie.length && mie.every(k => k.daComprare && !k.attiva));
+    for (const k of mie) {
+      const prezzo = R.prezzoUlti(k.id);
+      S.comboVista = k.dove; S.rifai(); controlla(S, `${lingua} ${formato} ${k.id}`, false);
+      assert.ok(S.corpo.scritte.some(q => q.t === S.partita.breve(prezzo)), k.id);
+      assert.ok(chiaro(S.perAverla(k)).includes(S.sa('siCompra', { prezzo }))); assert.ok(chiaro(S.perAverla({ ...k, chiusa: 'arena' })).includes(S.partita.nomeRegione('arena')));
+    }
+  }
 });
 test('squadra piena: si dice chi resta a casa, poi si cambia; annullando non succede niente', () => {
   for (const annulla of [true, false]) {

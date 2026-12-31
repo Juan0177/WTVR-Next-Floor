@@ -267,6 +267,25 @@ const MODI = {
   },
 };
 
+// La palata del becchino: pianta la vanga e tira terra addosso a tutti. Ogni zolla lascia un mucchietto dove cade
+const terraAddosso = async ({ G, S, chi, bersagli }) => {
+  const da = { x: chi.x + chi.verso * 30, y: chi.y - 8 }, ms = 330;
+  Effetti.fai('palata');
+  G.sprizza(da.x, da.y, { quanti: 8, colori: C.terra, forza: 120, peso: 420, verso: -90, apertura: 90, dura: 380, misura: 3, suolo: da.y + 4 });
+  await G.attacca(chi);
+  fendi(G, chi, C.terra, { r: chi.a.fianco * 1.7, spesso: 16, su: true });
+  for (const [n, b] of bersagli.entries()) {
+    for (let i = 0; i < 6; i++) {
+      const x = b.x + caso(-18, 18), y = (i < 3 ? b.petto.y + caso(-10, 8) : b.y + caso(-3, 4)), alto = caso(46, 88), R = caso(4, 8), dopo = n * 45 + i * 22, a = b.petto.y - 20, lati = Array.from({ length: 6 }, () => caso(0.65, 1.15)), gira = caso(-9, 9);
+      G.metti('davanti', ms, (g, k) => { const X = tra(da.x, x, k), Y = tra(a, y, k) - Math.sin(k * Math.PI) * alto + (da.y - a) * (1 - k) * (1 - k); const zolla = (r, su, c) => Forme.poli(g, lati.map((q, j) => { const z = gira * k + j * giro / 6; return [X + Math.cos(z) * q * r, Y + su + Math.sin(z) * q * r]; }), c); zolla(R + 1.5, 0, 0x14111c); zolla(R, 0, C.terra[0]); zolla(R * 0.7, -1, C.terra[1]); }, dopo);
+      G.sprizza(x, y, { quanti: 4, colori: C.terra, forza: 110, peso: 420, dura: 380, suolo: b.y + 4, dopo: dopo + ms });
+    }
+    G.metti('terra', 620, (g, k) => { const s = k < 0.2 ? frena(k / 0.2) : k > 0.75 ? (1 - k) / 0.25 : 1; Forme.disco(g, b.x, b.y + 3, 24 * s, 0x14111c, 0.36); Forme.disco(g, b.x, b.y + 2, 22 * s, C.terra[0], 0.36); Forme.disco(g, b.x - 3, b.y, 15 * s, C.terra[1], 0.36); }, n * 45 + ms);
+  }
+  await G.pausa(ms + 40);
+  Effetti.fai('posa');
+  S.scossa(4);
+};
 const MOSSE = {
   // --- John ---
   // Affondo: si piega indietro, parte, e la lama passa da parte a parte
@@ -531,8 +550,44 @@ const MOSSE = {
     S.scossa(2);
   },
 
+  // --- Il becchino ---
+  // Badilata: carica la vanga dietro alla schiena e la porta giù di piatto. La terra salta e il pavimento si apre
+  async badilata({ G, S, chi, b }) {
+    await G.corri(chi, ...accanto(chi, b, -6), 210, [C.terra[1], C.terra[0]], 40);
+    await G.attacca(chi);
+    Effetti.fai('palata');
+    fendi(G, chi, C.terra, { r: chi.a.fianco * 1.7, spesso: 20 });
+    G.crepe(b.x, b.y + 2, 64, { quante: 6, dura: 620, colori: [0x14111c, C.terra[0]] });
+    G.onda(b.x, b.y, 70, [C.terra[2], C.terra[1]], { dura: 320 });
+    G.sprizza(b.x, b.y, { quanti: 18, colori: C.terra, forza: 240, peso: 460, verso: -90, apertura: 130, dura: 560, misura: 4, suolo: b.y + 4 });
+    S.scossa(5);
+    await G.fermo(50);
+  },
+  // Scrive: il registro si apre davanti a tutti, e la penna ci passa sopra. Chi c'è finito dentro lo dice l'evento che segue
+  async scrive({ G, chi, m }) {
+    const x = chi.x + chi.verso * 62, y = chi.y - 62, ms = 520 + m.righe * 160, [cuoio, piega, carta] = C.carta;
+    G.onda(chi.x, chi.y, 44, [piega, cuoio], { dura: 360, spesso: 5 });
+    G.metti('davanti', ms + 160, (g, k, t) => {
+      const a = t < 130 ? frena(t / 130) : t > ms ? 1 - (t - ms) / 160 : 1, l = 27 * a, r = (X, Y, L, A, c) => { g.fillStyle(c); g.fillRect(Math.round(X), Math.round(Y), Math.max(0, Math.round(L)), A); };
+      if (l < 2) return;
+      r(x - l - 3, y - 19, l * 2 + 6, 38, 0x14111c); r(x - l - 2, y - 18, l * 2 + 4, 36, cuoio); r(x - l, y - 16, l * 2, 32, carta); r(x - 2, y - 18, 4, 36, piega); r(x - 0.5, y - 18, 1, 36, 0x14111c);
+      for (let i = 0; i < 6; i++) r(x - l + 4, y - 12 + i * 4, (l - 9) * (i % 3 ? 1 : 0.7), 1, piega);          // i nomi di prima
+      const scrive = Math.max(0, Math.min(1, (t - 150) / (ms - 230))) * m.righe, qui = Math.min(m.righe - 1, Math.floor(scrive));
+      for (let i = 0; i < m.righe; i++) r(x + 5, y - 10 + i * 10, (l - 9) * Math.max(0, Math.min(1, scrive - i)), 3, 0xc83a34);
+      if (a < 1) return;
+      const px = x + 5 + (l - 9) * Math.min(1, scrive - qui), py = y - 8 + qui * 10 + Math.sin(t / 26) * 1.5;
+      Forme.poli(g, [[px - 1, py + 1], [px + 5, py - 10], [px + 15, py - 23], [px + 17, py - 13], [px + 8, py - 5]], 0x14111c); Forme.poli(g, [[px, py], [px + 6, py - 9], [px + 14, py - 20], [px + 15, py - 14], [px + 7, py - 6]], 0xffffff); g.fillStyle(0xc83a34); g.fillRect(Math.round(px) - 1, Math.round(py) - 1, 2, 2);
+    });
+    Effetti.fai('carica');
+    await G.pausa(ms);
+  },
+  scriveDue(tavola) { return MOSSE.scrive(tavola); },
+
   // --- Brando ---
-  async palata({ G, S, chi, b }) {
+  // Il becchino ha una mossa con lo stesso nome
+  async palata(tavola) {
+    const { G, S, chi, b } = tavola;
+    if (!chi.eroe) return terraAddosso(tavola);
     await G.corri(chi, ...accanto(chi, b), 190, [0xff8a2c, 0xc93a22], 60);
     await G.attacca(chi);
     Effetti.fai('fendente');

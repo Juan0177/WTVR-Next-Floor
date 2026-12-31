@@ -88,7 +88,7 @@ class Attorno {
       if (vinta) this.alterna(['fatuo-accesa-0', 'fatuo-accesa-1'], x + dx, y - dy - 18, 8.7, 3, i * 2);
     });
     this.piede('cancello', x, y + 3, 9);
-    this.abitante('becchino', x + 58, y + 14);
+    if (!R.stampedeArrivata(p)) this.abitante('becchino', x + 58, y + 14);
   }
   strega(x, terra) {
     this.piede('strega-accesa', x, terra + 8, 8.8);

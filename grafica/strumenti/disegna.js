@@ -372,6 +372,7 @@ const gocce = (p, punti, { gocce: c, lato = LATO, dx = 0 }) => { for (const [x, 
 // cuore: una riga al centro della lama; larga: 3 se non c'è; pomo: la punta del manico; disco: un tondo al posto dell'elsa dritta; denti: tacche sul filo
 // acqua: la lama è una colonna d'acqua che ondeggia, con questa spuma; soldo: la lama è una moneta affilata; moneta: al posto dell'elsa; gocce: cadono dalla lama
 // curva: la lama si piega in su; croce: due strade incrociate sull'elsa; dado: al posto dell'elsa; ali: ai lati dell'elsa
+// vuoto: mezza lama c'è, dell'altra metà resta solo il bordo; cicatrice: la lama si è spezzata ed è stata ricucita, un po' storta
 function spada(t, mano, gradi, s) {
   const r = gradi * Math.PI / 180, dx = Math.cos(r), dy = -Math.sin(r), [x, y] = mano, lunga = s.lungaLama || 16, guardia = s.guardia || s.cinta || s.lamaOmbra;
   const P = (d, f = 0) => [x + dx * d - dy * f, y + dy * d + dx * f];
@@ -388,9 +389,19 @@ function spada(t, mano, gradi, s) {
       const q = [3, 5, 7, 9, 11, 13, 15].map(d => d * lunga / 16), arco = d => -((d / lunga) ** 2) * 6 + 1;
       p.poligono([...q.map(d => P(d, arco(d) - 1)), P(lunga + 1, -7), ...q.slice().reverse().map(d => P(d, arco(d) + 2.6 - d / lunga))], s.lama);
       q.slice(1).forEach((d, i) => p.linea(...P(q[i], arco(q[i]) + 2), ...P(d, arco(d) + 1.6), s.lamaOmbra));
+    } else if (s.vuoto) {                     // tra la metà piena e il bordo di quella che manca non c'è niente
+      p.poligono([P(3, -4.5), P(lunga - 4, -4.5), P(lunga + 1, -1), P(3, -1)], s.lama); p.linea(...P(4, -1), ...P(lunga - 1, -1), s.lamaOmbra);
+      [P(4, 1.5), P(4, 5), P(lunga - 4, 5), P(lunga + 1, 1)].forEach((q, i, tutti) => i && p.linea(...tutti[i - 1], ...q, s.vuoto));
+    } else if (s.cicatrice) {                 // la metà di sopra è rimontata di lato; in mezzo il taglio, con i punti di traverso
+      const [taglio, filo] = s.cicatrice, m = lunga / 2 + 1.5;
+      p.poligono([P(3, -3.5), P(m + 3, -3.5), P(m - 3, 3), P(3, 3)], s.lama); p.linea(...P(3, 2.5), ...P(m - 3, 2.5), s.lamaOmbra);
+      p.poligono([P(m + 3, -2), P(lunga - 1, -2), P(lunga + 3, 3), P(lunga, 4.5), P(m - 3, 4.5)], s.cuore);
+      p.linea(...P(m + 3, -3), ...P(m - 3, 4), taglio, 2);
+      for (const f of [-2, 1, 4]) { const d = m - f * 0.85; p.linea(...P(d - 2.5, f - 1.5), ...P(d + 2.5, f + 0.5), filo); }
     } else p.linea(x + dx * 3, y + dy * 3, x + dx * lunga, y + dy * lunga, s.lama, s.larga || 3);
-    if (!s.acqua && !s.curva) p.linea(x + dx * 3 - dy, y + dy * 3 + dx, x + dx * (lunga - 2) - dy, y + dy * (lunga - 2) + dx, s.lamaOmbra, 1);
-    if (s.cuore && !s.acqua) p.linea(x + dx * 4, y + dy * 4, x + dx * (lunga - 3), y + dy * (lunga - 3), s.cuore, 1);
+    const intera = !s.acqua && !s.curva && !s.vuoto && !s.cicatrice;
+    if (intera) p.linea(x + dx * 3 - dy, y + dy * 3 + dx, x + dx * (lunga - 2) - dy, y + dy * (lunga - 2) + dx, s.lamaOmbra, 1);
+    if (s.cuore && !s.acqua && !s.cicatrice) p.linea(x + dx * 4, y + dy * 4, x + dx * (lunga - 3), y + dy * (lunga - 3), s.cuore, 1);
     if (s.denti) for (const d of [7, 10, 13]) p.punto(x + dx * d + dy * 2, y + dy * d - dx * 2, s.denti);
     p.linea(x + dx * 2 - dy * 3, y + dy * 2 + dx * 3, x + dx * 2 + dy * 3, y + dy * 2 - dx * 3, guardia, 2);
     if (s.disco) { p.ellisse(x + dx * 3, y + dy * 3, 3, 3, guardia); p.rett(x + dx * 3, y + dy * 3, 1, 1, s.disco); }
@@ -462,6 +473,13 @@ function asta(t, mano, gradi, s, acceso) {
         p.poligono([[a - 6, b + 1], [a - 6, b - 7 - h], [a - 3, b - 4], [a, b - 13 - h], [a + 3, b - 5], [a + 6, b - 9 - h], [a + 6, b + 1]], c);
         p.poligono([[a - 4, b + 1], [a - 3, b - 3], [a, b - 8 - h], [a + 3, b - 3], [a + 4, b + 1]], luce); p.rett(a - 1, b - 3, 3, 4, cuore);
       }
+    } else if (s.arma === 'vanga') {           // il manico a T, la lama dritta di chi scava, consumata in punta e con la terra attaccata. acceso: ne porta un mucchio; false: è pulita
+      const [terra, ombra, luce] = s.terra;
+      p.linea(...P(-13, -3), ...P(-13, 3), s.legno, 2); p.linea(...P(9), ...P(12), s.ferroOmbra, 3);
+      p.poligono([P(12, -5), P(21, -5), P(24, -2), P(25, 0), P(24, 2), P(21, 5), P(12, 5)], s.ferro);
+      p.linea(...P(12, -5), ...P(12, 5), s.ferroOmbra, 1); p.linea(...P(14, 0), ...P(20, 0), s.ferroOmbra, 1); p.linea(...P(14, -4), ...P(20, -4), s.ferroLuce, 1);
+      if (acceso !== false) for (const [d, g, R] of acceso ? [[15, -3, 3], [18, 2, 4], [21, -1, 3]] : [[22, 1, 2.4], [20, 3, 2]]) p.ellisse(...P(d, g), R, R, terra);
+      if (acceso) { p.linea(...P(14, -4), ...P(19, -3), luce); p.linea(...P(16, 5), ...P(21, 3), ombra); }
     } else if (s.arma === 'attizzatoio') {     // un ferro lungo con l'uncino, rovente in punta
       const caldo = acceso === false ? s.ferro : s.filo;
       p.linea(...P(-13), ...P(9), s.legno, 2); p.linea(...P(-13, -2), ...P(-13, 2), s.anello, 2); p.linea(...P(8), ...P(15), s.ferro, 2);
@@ -635,6 +653,15 @@ function arco(t, mano, corda, conFreccia, s) {
   if (s.caricatore) t.pezzo(NERO, p => {     // la cassetta delle frecce sopra all'impugnatura, con le punte che aspettano
     const [c, ombra, ferro] = s.caricatore; p.rett(x - 3, y - 8, 9, 6, c); p.rett(x - 3, y - 3, 9, 1, ombra); p.rett(x - 1, y - 8, 1, 6, ombra);
     for (const h of [-7, -5]) p.rett(x + 6, y + h, 3, 1, ferro);
+  });
+  if (s.nastro) t.pezzo(NERO, p => {         // una striscia di stoffa annodata al legno, con due code
+    const [c, ombra] = s.nastro; p.linea(x + 2, y + 6, x + 7, y + 8, c, 3); p.linea(x + 7, y + 8, x + 8, y + 13, c, 2); p.linea(x + 2, y + 7, x + 4, y + 13, ombra, 2); p.rett(x, y + 5, 4, 3, c);
+  });
+  if (s.fede) t.pezzo(NERO, p => {           // un anello da matrimonio appeso a un filo, davanti al legno
+    const [oro, luce] = s.fede, a = x + 8, b = y - 5; p.linea(x + 3, y - 9, a, b - 4, '#c8c0d8'); p.rett(a - 1, b - 3, 3, 1, luce); p.rett(a - 1, b + 3, 3, 1, oro); for (const [u, v] of [[-3, -1], [2, -1]]) p.rett(a + u, b + v, 2, 3, oro); for (const [u, v] of [[-2, -2], [2, -2], [-2, 2], [2, 2]]) p.punto(a + u, b + v, oro);
+  });
+  if (s.fila) for (const [i, j] of [-9, -5, 5, 9].entries()) t.pezzo(NERO, p => {   // quattro frecce in colonna, già puntate. La prima è di un altro
+    const [asta, ferro, prima] = s.fila, c = i ? ferro : prima; p.rett(x - 3, y + j, 10, 1, i ? asta : prima); p.rett(x + 6, y + j - 1, 2, 3, c); p.rett(x + 8, y + j, 1, 1, c);
   });
   const punta = x - 3 - Math.round(corda / 5);
   if (s.fune) { t.linea(punta - 1, y - a, tira - 1, y, s.fune); t.linea(tira - 1, y, punta - 1, y + a, s.fune); }   // la corda è grossa, a due capi
@@ -1048,8 +1075,9 @@ function nocche(t, [x, y], [colore, ombra, luce, tutto, soldo, spine], { massi, 
 
 function figura(nome, posa) {
   const s = { ...STILI[nome], ...veste }, su = (n, disegna) => { if (strato === null || strato === n) disegna(); }, p = { ...RIPOSO, ...posa }, foglio = foglioVuoto(nome);
+  if (s.curvo) { p.busto += 2; p.testa = [p.testa[0] + 3, p.testa[1] + 4]; }   // la schiena piegata: la testa sta avanti e in basso, qualunque cosa faccia
   if (p.chiusi) s.gocce = null;               // chi è colpito o cade si inclina, e le gocce non cadrebbero più dritte
-  if (p.cade) s.grani = s.fiamme = s.cordino = null;      // per terra il rosario resta sotto e la pala si spegne
+  if (p.cade) s.grani = s.fiamme = s.cordino = s.bolle = null;      // per terra il rosario resta sotto, la pala si spegne e il fiato è finito
   const t = s.cavallo ? new Scala(foglio.t, s.k, s.dx, s.dy - Math.round((BUSTO_SU + (p.alza || 0) - (p.steso ? 8 : 0)) * s.k)) : foglio;
   const bx = 22 + p.x, by = 34 + p.giu, sx = bx + p.busto, sy = 22 + p.giu, m = s.largo || (s.snella ? 4 : 5);
   const spallaD = [sx + m - 1, sy + 1], spallaS = [sx - m, sy + 1];
@@ -1063,6 +1091,11 @@ function figura(nome, posa) {
     if (s.dorso) t.pezzo(NERO, q => {         // uno scudo tondo portato sulla schiena, che spunta da dietro
       const [bordo, dentro, luce] = s.dorso, a = sx - m - 3, b = sy + 6;
       q.ellisse(a, b, 8, 9, bordo); q.ellisse(a, b, 6, 7, dentro); q.linea(a - 5, b - 3, a - 5, b + 3, luce); q.rett(a - 3, b - 1, 3, 3, bordo);
+    });
+    if (s.faretra) t.pezzo(NERO, q => {       // una faretra piena, che spunta da dietro la spalla
+      const [cuoio, ombra, penne, asta] = s.faretra, a = sx - m - 3, b = sy + 9;
+      for (const [u, v] of [[-7, -15], [-3, -17], [-10, -11]]) { q.linea(a + u / 2, b - 5, a + u, b + v, asta); q.rett(a + u - 1, b + v - 2, 3, 4, penne); q.rett(a + u, b + v - 2, 1, 4, asta); }
+      q.poligono([[a - 8, b - 6], [a - 1, b - 9], [a + 4, b + 6], [a - 1, b + 8]], cuoio); q.linea(a - 7, b - 5, a - 1, b + 7, ombra, 2); q.linea(a - 8, b - 6, a - 1, b - 9, penne, 2);
     });
     if (s.manto) t.pezzo(NERO, q => {
       if (s.vento) {                            // corto e tirato indietro dalla corsa, con due punte
@@ -1152,6 +1185,12 @@ function figura(nome, posa) {
       gamba(t, [bx + 2, by], p.piedi[1], s, true);
     }
 
+    if (s.coda) t.pezzo(NERO, q => {            // le falde della giacca, lunghe dietro e corte davanti, con l'orlo a pezzi
+      const [c, ombra] = s.coda;
+      q.poligono([[bx - m - 1, by], [bx + m, by], [bx + m + 1, by + 7], [bx + 3, by + 5], [bx + 1, by + 9], [bx - 2, by + 7], [bx - 4, by + 12], [bx - 7, by + 9], [bx - m - 4, by + 12]], c);
+      q.poligono([[bx - m - 1, by], [bx - m + 2, by], [bx - 5, by + 9], [bx - 7, by + 8], [bx - m - 4, by + 12]], ombra);
+    });
+    if (s.gobba) t.pezzo(NERO, q => { q.poligono([[sx - m - 2, sy + 9], [sx - m - 5, sy + 3], [sx - m - 3, sy - 3], [sx - 3, sy - 6], [sx + 3, sy - 3], [sx, sy + 6]], s.veste); q.linea(sx - m - 4, sy + 3, sx - m - 1, sy + 9, s.vesteOmbra, 2); q.linea(sx - m - 2, sy - 3, sx - 3, sy - 5, s.vesteLuce); });
     if (s.gonna) t.pezzo(NERO, q => {            // strisce di cuoio sui fianchi
       q.poligono([[bx - m, by], [bx + m, by], [bx + m + 2, by + 8], [bx - m - 2, by + 8]], s.gonna);
       for (let i = -m; i <= m; i += 3) q.linea(bx + i, by + 3, bx + i * 1.2, by + 7, s.cinta);
@@ -1195,6 +1234,7 @@ function figura(nome, posa) {
         s.vetro.forEach((c, i) => q.rett(sx - 2 + i % 2 * 3, sy + 1 + (i >> 1) * 4, 3, 4, c));
         q.linea(sx + m - 2, sy, sx + m - 4, sy + 6, '#ffffff');
       }
+      if (s.sporco) { for (const [a, b, l, h, c] of [[1, 2, 3, 2, 0], [2, 3, 3, 2, 0], [-2, 8, 4, 2, 0], [3, 9, 2, 2, 1], [0, 5, 1, 1, 1], [-3, 4, 2, 1, 0]]) q.rett(sx + a, sy + b, l, h, s.sporco[c]); }   // terra secca sulla giacca
       if (s.pezze) { q.rett(sx + 1, sy + 3, 4, 4, s.pezze[0]); q.rett(bx - m + 2, by - 5, 3, 3, s.pezze[1]); for (const [a, b] of [[0, 3], [5, 5], [2, 7]]) q.punto(sx + a, sy + b, '#fbf4e4'); }
       if (s.fiori) s.fiori.forEach((c, i) => { const [a, b] = [[2, 3], [-1, 7], [3, 10]][i]; q.rett(sx + a - 1, sy + b, 3, 1, c); q.rett(sx + a, sy + b - 1, 1, 3, c); q.punto(sx + a, sy + b, '#e8b84c'); });
       if (s.bretelle) for (const d of [-3, 3]) q.linea(sx + d, sy - 1, bx + d - (d > 0 ? 1 : 0), by - 1, s.bretelle);
@@ -1217,6 +1257,15 @@ function figura(nome, posa) {
       const [c, ombra, carta] = s.borsa; for (const [a, l] of [[bx - m - 6, 7], [bx + m - 2, 8]]) { for (const d of [0, 3]) q.rett(a + 1 + d, by - 3 - d % 2, 3, 4, carta); q.rett(a, by, l, 8, c); q.rett(a, by, l, 3, ombra); q.rett(a + 3, by + 2, 2, 2, s.cinta); }
     });
     if (s.chiavi) t.pezzo(NERO, q => { q.ellisse(bx - 2, by + 4, 2, 2, s.chiavi); for (const d of [-4, -2, 0]) q.rett(bx + d, by + 6, 1, 4 + d % 4, s.chiavi); });   // le chiavi di tutte le case
+    if (s.chiuso) t.pezzo(NERO, q => {        // il manto chiuso davanti fino alle ginocchia: non si muove niente
+      const [c, ombra, orlo] = s.chiuso, z = TERRA - 5;
+      q.poligono([[sx - m - 2, sy - 3], [sx + m + 1, sy - 3], [bx + m + 3, z], [bx - m - 4, z]], c); q.linea(sx - m - 1, sy, bx - m - 2, z, ombra, 3); q.linea(sx + 2, sy, bx + 3, z, ombra); q.rett(bx - m - 4, z - 1, m * 2 + 8, 2, orlo);
+    });
+    if (s.registro) t.pezzo(NERO, q => {        // il registro dei morti, legato alla cinta con lo spago: copertina, pagine e un segnalibro
+      const [c, ombra, carta, spago] = s.registro, a = bx - m + 1, b = by + 3;
+      q.linea(a + 3, by, a + 1, b + 1, spago); q.linea(a + 4, by, a + 7, b + 1, spago);
+      q.rett(a, b, 9, 11, c); q.rett(a, b, 2, 11, ombra); q.rett(a + 8, b + 1, 2, 10, carta); q.rett(a + 1, b + 10, 8, 1, carta); q.rett(a + 3, b + 3, 4, 1, spago); q.rett(a + 3, b + 5, 3, 1, spago); q.rett(a + 6, b + 11, 1, 3, s.segnalibro);
+    });
     if (s.medaglia) t.pezzo(NERO, q => moneta(q, sx + 1.5, sy + 5, 3.2, s.medaglia));
     if (s.anelli) t.pezzo(NERO, q => {        // due anelli infilati uno nell'altro, appesi alla cinta
       const [uno, due] = s.anelli, anello = (a, b, c) => { q.rett(a + 1, b, 3, 1, c); q.rett(a + 1, b + 4, 3, 1, c); q.rett(a, b + 1, 1, 3, c); q.rett(a + 4, b + 1, 1, 3, c); q.rett(a + 1, b + 1, 3, 3, NERO); };
@@ -1246,11 +1295,16 @@ function figura(nome, posa) {
     if (s.monete) t.pezzo(NERO, q => { for (let i = -m + 1; i <= m; i += 3) { q.ellisse(bx + i, by + 2 + (i + m) % 2, 1.7, 1.7, s.monete[0]); q.rett(bx + i - 0.5, by + 1.5 + (i + m) % 2, 1, 1, s.monete[1]); } });   // il conto dei desideri, infilato alla cinta
     if (s.treccia) t.pezzo(NERO, q => { q.linea(sx - 5 + p.testa[0], sy - 11, sx - 9, sy - 5, s.capelli, 3); q.linea(sx - 9, sy - 5, sx - 8, sy + 3, s.capelli, 2); q.punto(sx - 8, sy - 5, s.capelliLuce); q.rett(sx - 9, sy, 2, 1, s.cinta); });
     testa(t, sx + 1 + p.testa[0], sy - 9 + p.testa[1], s, p.chiusi);
+    if (s.bolle) t.pezzo(NERO, q => {         // l'aria che le resta: due bolle piccole e una grande, vuota dentro
+      const [aria, luce] = s.bolle, X = sx + 12 + p.testa[0], Y = sy - 13;
+      for (const [a, b] of [[-2, 7], [-2, -5]]) { q.rett(X + a, Y + b, 2, 2, aria); q.punto(X + a, Y + b, luce); }
+      q.rett(X + 1, Y, 3, 1, aria); q.rett(X + 1, Y + 4, 3, 1, aria); q.rett(X, Y + 1, 1, 3, aria); q.rett(X + 4, Y + 1, 1, 3, aria); q.punto(X + 1, Y + 1, luce);
+    });
     if (s.foglie) t.pezzo(NERO, q => { for (let i = -m - 1; i <= m; i += 3) { q.poligono([[sx + i - 1, sy - 3], [sx + i + 2, sy - 3], [sx + i + (i < 0 ? -1 : 2), sy + 2]], s.foglie[0]); q.punto(sx + i, sy - 2, s.foglie[1]); } });
     if (s.funghi) t.pezzo(NERO, q => { for (const [a, h, r] of [[-5, -3, 3], [-8, 1, 2]]) { q.rett(sx + a, sy + h, 2, 3, s.funghi[1]); q.poligono([[sx + a - r + 1, sy + h], [sx + a + 1, sy + h - r], [sx + a + r + 1, sy + h]], s.funghi[0]); q.punto(sx + a + 1, sy + h - 1, s.funghi[1]); } });
   });
 
-  const lama = s.arma === 'spada' || s.gemella, lunga = ['mazza', 'attizzatoio', 'tridente', 'tromba', 'lancia', 'soffio', 'canna', 'pala', 'pendolo', 'cannocchiale', 'sacco', 'penna', 'paletta', 'alabarda', 'mannaia', 'rotolo', 'martelletto', 'cesoie', 'retino', 'torta', 'boccale', 'buste', 'ago', 'mestolo', 'lampione', 'campanella', 'turibolo'].includes(s.arma), bastone = ['bastone', 'specchio', 'piumino', 'torcia', 'falcetto', 'diapason', 'alambicco'].includes(s.arma);
+  const lama = s.arma === 'spada' || s.gemella, lunga = ['mazza', 'vanga', 'attizzatoio', 'tridente', 'tromba', 'lancia', 'soffio', 'canna', 'pala', 'pendolo', 'cannocchiale', 'sacco', 'penna', 'paletta', 'alabarda', 'mannaia', 'rotolo', 'martelletto', 'cesoie', 'retino', 'torta', 'boccale', 'buste', 'ago', 'mestolo', 'lampione', 'campanella', 'turibolo'].includes(s.arma), bastone = ['bastone', 'specchio', 'piumino', 'torcia', 'falcetto', 'diapason', 'alambicco'].includes(s.arma);
   su(3, () => {
     if (s.arma === 'giostra') giostra(t, p.mano, p.arma, s);
     else if (lama) spada(t, p.mano, p.arma, s);
@@ -1472,6 +1526,17 @@ const conMartelletto = nome => ({
     figura(nome, { x: 3, giu: 3, busto: 4, testa: [1, 1], mano: [34, 32], dietro: [12, 30], piedi: [14, 32], arma: -14, scia: [-40, 75, 24] }),
     figura(nome, { x: 3, giu: 3, busto: 4, testa: [1, 1], mano: [34, 33], dietro: [12, 31], piedi: [14, 32], arma: -20 }),
     figura(nome, { x: 1, giu: 1, busto: 1, mano: [34, 32], piedi: [16, 28], arma: 30 })],
+});
+// Il becchino si appoggia alla vanga. Per colpire la pianta, la carica piena di terra e la porta giù con tutta la schiena
+const conVanga = nome => ({
+  fermo: [0, 1, 1, 0].map((g, i) => figura(nome, { giu: g, testa: [0, i === 2 ? 1 : 0], mano: [42, 24 + g], dietro: [33, 32 + g], piedi: [17, 27], arma: -90 })),
+  attacco: [
+    figura(nome, { x: -1, giu: 2, busto: 1, testa: [1, 1], mano: [27, 34], dietro: [18, 32], piedi: [15, 27], arma: -30, acceso: true }),
+    figura(nome, { x: -3, giu: 1, busto: -4, testa: [-2, 0], mano: [16, 26], dietro: [27, 28], piedi: [14, 27], arma: 136, acceso: true }),
+    figura(nome, { x: 1, giu: 1, busto: 2, mano: [29, 24], dietro: [20, 28], piedi: [15, 30], arma: 74, acceso: true, scia: [50, 140, 25] }),
+    figura(nome, { x: 2, giu: 3, busto: 4, testa: [1, 1], mano: [33, 30], dietro: [23, 33], piedi: [14, 32], arma: -18, scia: [-30, 75, 25] }),
+    figura(nome, { x: 2, giu: 3, busto: 4, testa: [1, 1], mano: [33, 31], dietro: [23, 34], piedi: [14, 32], arma: -26, acceso: false }),
+    figura(nome, { x: 1, giu: 1, busto: 1, mano: [39, 25], dietro: [30, 32], piedi: [16, 28], arma: -76 })],
 });
 // Il testimone non porta armi: alza il braccio e punta il dito
 const conDito = nome => ({
@@ -2155,7 +2220,14 @@ Object.assign(STILI, {
   },
 });
 
-const MODI = { campanella: conCampana, torta: conSpada, boccale: conSpada, buste: inGuardia([33, 34], 4), ago: inGuardia([34, 32], 40), mestolo: inGuardia([34, 32], 62), lampione: conSpada, giostra: inCarica, torcia: conBastone, falcetto: conBastone, diapason: conBastone, alambicco: conBastone, paletta: conSpada, alabarda: inGuardia([35, 33], 76), mannaia: inGuardia([34, 33], 58), rotolo: inGuardia([33, 32], 46), cesoie: inGuardia([33, 32], 58), retino: conRetino, martelletto: conMartelletto, dito: conDito, sacco: conSpada, penna: conSpada, piumino: conBastone, pendolo: conSpada, cannocchiale: conSpada, lancia: conSpada, canna: conSpada, soffio: conTromba, specchio: conBastone, tridente: conSpada, tromba: conTromba, spada: conSpada, mazza: conSpada, arco: conArco, bastone: conBastone, artigli: conArtigli, pugni: conPugni, gemelle: conGemelle, pala: conPala };
+// Il becchino del borgo, tornato come ombra: gli stessi colori di disegna-borgo.js. curvo: la schiena piegata; gobba: la giacca che ci sta sopra; coda: le due falde della giacca, strappate; registro: il libro dei morti, legato alla cinta
+STILI.becchino = {
+  k: 1.75, lato: 112, dx: 10, dy: 18, largo: 6, braccia: 5, curvo: true, gobba: true, pelle: '#d8c4b4', pelleOmbra: '#9c8478', capelli: '#8a8d9e', capelliLuce: '#b3b8c8', veste: '#4a4660', vesteOmbra: '#312e44', vesteLuce: '#6e6a8a', gambe: '#2c2a3a', stivali: '#4a3428', bracci: '#4a4660', cinta: '#a4774a',
+  coda: ['#4a4660', '#312e44'], sporco: ['#6e5140', '#8f6d50'], falda: ['#38344a', '#232032', '#b8553a', '#a4774a'], baffoni: '#b3b8c8', registro: ['#8a3a30', '#5c2420', '#f4e8d0', '#d8a848'], segnalibro: '#d8432c',
+  arma: 'vanga', legno: '#a4774a', ferro: '#8f97ab', ferroOmbra: '#5a6276', ferroLuce: '#d8deec', terra: ['#6e5140', '#4a3428', '#a07c5c'], scia: '#c4a07c',
+};
+
+const MODI = { campanella: conCampana, torta: conSpada, boccale: conSpada, buste: inGuardia([33, 34], 4), ago: inGuardia([34, 32], 40), mestolo: inGuardia([34, 32], 62), lampione: conSpada, giostra: inCarica, torcia: conBastone, falcetto: conBastone, diapason: conBastone, alambicco: conBastone, paletta: conSpada, alabarda: inGuardia([35, 33], 76), mannaia: inGuardia([34, 33], 58), rotolo: inGuardia([33, 32], 46), cesoie: inGuardia([33, 32], 58), retino: conRetino, vanga: conVanga, martelletto: conMartelletto, dito: conDito, sacco: conSpada, penna: conSpada, piumino: conBastone, pendolo: conSpada, cannocchiale: conSpada, lancia: conSpada, canna: conSpada, soffio: conTromba, specchio: conBastone, tridente: conSpada, tromba: conTromba, spada: conSpada, mazza: conSpada, arco: conArco, bastone: conBastone, artigli: conArtigli, pugni: conPugni, gemelle: conGemelle, pala: conPala };
 
 function unisci(lato, anim) {
   const foglio = new Tela(lato * 6, lato * 4);

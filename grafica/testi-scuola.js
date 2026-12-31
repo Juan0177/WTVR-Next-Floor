@@ -151,7 +151,7 @@ TESTI.en.grafica.scuola = {
       'Finish the fight. Read the law at every round, and look at the next one: it tells you whether to save points.',
     ] },
     promessa: { nome: 'Another ultimate', cosa: 'You bring only one. This one is a promise.', passi: [
-      'The great tree opens other ultimates for {lui} and {lei}. Before a run you choose one. This is Childhood Promise.',
+      'The Training Hall sells other ultimates for {lui} and {lei}. Before a run you choose one. This is Childhood Promise.',
       'It works only on the turn of whoever leads, and here {lui} does. Use it: {lei} will leave the field.',
       '{lui} fights for two: part of {lei}\'s strength, all her moves, and the blows go to him. When the promise ends, {lei} comes back.',
       'Prepare the finish. Sync is already full: now the mark. {lui} can use {lei}\'s Mark too.',
@@ -344,7 +344,7 @@ TESTI.it.grafica.scuola = {
       'Finisci lo scontro. Leggi la legge a ogni round, e guarda la prossima: ti dice se tenere da parte dei punti.',
     ] },
     promessa: { nome: 'Un\'altra ulti', cosa: 'Se ne porta una sola. Questa è una promessa.', passi: [
-      'Al grande albero si aprono altre ulti per {lui} e {lei}. Prima di una run se ne sceglie una. Questa è Promessa da bambini.',
+      'Nella sala d\'armi si comprano altre ulti per {lui} e {lei}. Prima di una run se ne sceglie una. Questa è Promessa da bambini.',
       'Si usa solo nel turno di chi guida, e qui guida {lui}. Usala: {lei} lascerà il campo.',
       '{lui} combatte per due: ha una parte della forza di {lei}, tutte le sue mosse, e i colpi vanno su di lui. Finita la promessa, {lei} torna.',
       'Prepara il finale. L\'Intesa è già al massimo: ora il marchio. Anche {lui} può usare il Marchio di {lei}.',
