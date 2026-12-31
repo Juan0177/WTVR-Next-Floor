@@ -42,7 +42,7 @@ TESTI.en.grafica = {
     torre: 'Tower',
     regole: {
       fucina: 'Machines heat up and hit harder every turn.', arena: 'The crowd helps whoever puts on a show.', castello: 'Only critical hits break the enemies\' glass.',
-      osservatorio: 'Each shield must fall to a single move.', teatro: 'Greasepaint drains health every turn. Poses strike back.', tribunale: 'Each round a law forbids one kind of move.', giardino: 'Two halves, two teams: pick who fights where.', pozzo: 'Two halves, one coin a round: the other team pays.', casa: 'Everyone is equally strong here. No Auto, no luck: one side a round.', cima: 'Each round one of you pays, and takes the single hits. Take it in turns.', ondate: 'Leave or risk it all: stronger waves, no buffs. Fall and the loot is gone.',
+      osservatorio: 'Each shield must fall to a single move.', teatro: 'Greasepaint drains health every turn. Poses strike back.', tribunale: 'Each round a law forbids one kind of move.', giardino: 'Two halves, two teams: pick who fights where.', pozzo: 'Two halves, one coin a round: the other team pays.', casa: 'Everyone is equally strong here. No Auto, no luck: one side a round.', cima: 'Each round one of you pays, and takes the single hits. Take it in turns.', mezzanino: 'Somebody starts a move each round. Finish it, or they all hit harder.', ondate: 'Leave or risk it all: stronger waves, no buffs. Fall and the loot is gone.',
     },
     regoleTitolo: 'How it works', chiudi: 'Close', piano: 'Floor {piano}', buff: 'Buffs: {numero}', senzaBuff: 'No buffs',
     drop: 'Boss drops', dropNessuno: 'None found yet.', dropManca: '1 still to find.', dropMancano: '{numero} still to find.', dropTutti: 'Now it leaves {oro} gold.',
@@ -859,7 +859,7 @@ TESTI.it.grafica = {
     torre: 'Torre',
     regole: {
       fucina: 'Le macchine si scaldano e colpiscono sempre più forte.', arena: 'Il pubblico aiuta chi dà spettacolo.', castello: 'Solo i critici rompono il vetro dei nemici.',
-      osservatorio: 'Ogni scudo va tolto con una mossa sola.', teatro: 'Il cerone toglie vita a ogni turno. Le pose contrattaccano.', tribunale: 'A ogni round una legge vieta un tipo di mossa.', giardino: 'Due metà, due squadre: scegli chi va dove.', pozzo: 'Due metà, una moneta a round: paga l\'altra squadra.', casa: 'Qui siete tutti forti uguale. Niente Auto e niente fortuna: un lato a round.', cima: 'A ogni round uno di voi paga e prende i colpi singoli. Un po\' per uno.', ondate: 'Esci o rischia tutto: ondate più forti, senza buff. Chi cade perde il bottino.',
+      osservatorio: 'Ogni scudo va tolto con una mossa sola.', teatro: 'Il cerone toglie vita a ogni turno. Le pose contrattaccano.', tribunale: 'A ogni round una legge vieta un tipo di mossa.', giardino: 'Due metà, due squadre: scegli chi va dove.', pozzo: 'Due metà, una moneta a round: paga l\'altra squadra.', casa: 'Qui siete tutti forti uguale. Niente Auto e niente fortuna: un lato a round.', cima: 'A ogni round uno di voi paga e prende i colpi singoli. Un po\' per uno.', mezzanino: 'A ogni round qualcuno comincia una mossa. Finitela, o colpiscono più forte.', ondate: 'Esci o rischia tutto: ondate più forti, senza buff. Chi cade perde il bottino.',
     },
     regoleTitolo: 'Come funziona', chiudi: 'Chiudi', piano: 'Piano {piano}', buff: 'Con {numero} buff', senzaBuff: 'Senza buff',
     drop: 'Drop del boss', dropNessuno: 'Ancora nessuno.', dropManca: 'Ne manca 1.', dropMancano: 'Ne mancano {numero}.', dropTutti: 'Ora lascia {oro} oro.',

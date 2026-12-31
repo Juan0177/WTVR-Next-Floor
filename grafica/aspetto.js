@@ -359,6 +359,32 @@ const ASPETTO = {
     coltelloTorta: { modo: 'spazzata', luce: 'rossa', forte: true, scossa: 9 },
     carezza:       { modo: 'infila', luce: 'fredda', filo: 'corsa', scia: 'acqua' },
     contro:        { luce: 'rossa', forte: true },             // chi era in posa risponde
+    // Il Mezzanino
+    serratura:     { modo: 'aiuto', luce: 'fredda' },
+    scattoSecco:   { luce: 'fredda', scia: 'acciaio' },
+    spolvera:      { modo: 'aiuto', luce: 'calda' },
+    contropelo:    { luce: 'calda', scia: 'polvere' },
+    apreOmbrello:  { modo: 'aiuto', luce: 'fredda' },
+    puntaOmbrello: { modo: 'infila', luce: 'fredda', filo: 'corsa', scia: 'lutto' },
+    mandata:       { luce: 'fredda', forte: true, scossa: 4 },
+    bracciataLegno: { luce: 'rossa', forte: true, scossa: 8 },
+    spallata:      { luce: 'calda' },
+    strappaNumero: { luce: 'rossa', scia: 'rosso' },
+    indietroFila:  { luce: 'fredda' },
+    tagliaCarta:   { modo: 'schegge', luce: 'rossa', segno: 'sigillo', suono: 'soffio' },
+    grucciata:     { luce: 'calda', scia: 'oro' },
+    numeroSbagliato: { modo: 'boato', luce: 'fredda', icona: 'campana' },
+    sportello:     { modo: 'schegge', luce: 'rossa', forte: true, segno: 'macigni', suono: 'posa' },
+    tieneDaParte:  { luce: 'fredda', scia: 'lutto' },
+    giroChiavi:    { modo: 'spazzata', luce: 'fredda', scossa: 4 },
+    segnaRegistro: { modo: 'schegge', luce: 'fredda', segno: 'dito', suono: 'soffio' },
+    ultimoGancio:  { luce: 'rossa', forte: true, scossa: 10 },
+    fendenteStorto: { luce: 'fredda', scia: 'lutto' },
+    spazzataVuota: { modo: 'spazzata', luce: 'fredda' },
+    affondoCieco:  { luce: 'rossa', forte: true, scossa: 7 },
+    frecciaStorta: { luce: 'fredda' },
+    marchioSuDiVoi: { luce: 'rossa' },
+    geloAddosso:   { luce: 'fredda', tinta: 0x9fd8ff },
     // La cima
     calcio:        { luce: 'calda' },
     pestone:       { luce: 'calda', forte: true, scossa: 4 },
@@ -917,6 +943,7 @@ const ASPETTO = {
       monetaLucida: 'moneta', buonCuore: 'pubblico', pozzoBasso: 'orlo', testaOCroce: 'oro',
       sassolini: 'destra', chiavePesante: 'porta', manoSicura: 'pubblico', primoColpo: 'stella',
       spiccioliContati: 'spiccioliContati', offroIo: 'offroIo', restoGiusto: 'restoGiusto', mancia: 'mancia',
+      aMemoria: 'matita', puntoFermo: 'mantenuta', tiReggoIo: 'rende', senzaRicevuta: 'busta',
       ultiTotale: 'ferita', vetro: 'essenza', intesaAlta: 'carico', intesaResta: 'legame', secondaVita: 'rialzato', cuoreArdente: 'torcia', granFinale: 'sovraccarico', cattedrale: 'fase', chiamata: 'provoca', amnistia: 'rende', equinozio: 'schiena', desiderioLibero: 'stella', allineamento: 'buff',
       catalizzatore: 'alambicco', ariaCarica: 'sovraccarico', accordo: 'dirige', crescendo: 'carico', linfa: 'tracciaNatura', conduttore: 'tracciaFulmine', cassaArmonica: 'musica',
       terraSmossa: 'fossa', campanaMorto: 'campana', ossaLeggere: 'osso',
@@ -937,7 +964,7 @@ const ASPETTO = {
 
   // Il bestiario. lato: quanto è largo in orizzontale il riquadro di chi è scelto; casella e capo: larghezza minima e altezza della casella di un nemico comune, e di un guardiano o di un boss; sottoFigura: quanto sopra al bordo della casella poggia i piedi;
   // ranghi e icone: il colore e il segno di guardiani e boss; alte: quanto è alto davvero il disegno, per chi ha qualcosa che sporge sopra la testa; palco: altezza minima e massima del disegno in grande; terra e piedi: altezza del pavimento, e quanto sopra al bordo poggia
-  bestiario: { lato: largo => Math.max(300, Math.min(520, Math.floor(largo * 0.48))), casella: { minima: 92, alta: 78 }, capo: { minima: 92, alta: 106 }, sottoFigura: 18, ranghi: { guardiano: 0x9fd8ff, boss: 0xf0b45c }, icone: { guardiano: 'stendardo', boss: 'stella' }, alte: { giardiniera: 105, custode: 104, entita: 108, guardarobiera: 98, torre: 127 }, palco: [108, 230], terra: 18, piedi: 10 },
+  bestiario: { lato: largo => Math.max(300, Math.min(520, Math.floor(largo * 0.48))), casella: { minima: 92, stretta: 74, tanti: 7, alta: 78 }, capo: { minima: 92, alta: 106 }, sottoFigura: 18, ranghi: { guardiano: 0x9fd8ff, boss: 0xf0b45c }, icone: { guardiano: 'stendardo', boss: 'stella' }, alte: { giardiniera: 105, custode: 104, entita: 108, guardarobiera: 98, torre: 127 }, palco: [108, 230], terra: 18, piedi: 10 },
 
   // Il negozio. lato e sotto: spazio per il pezzo scelto, in orizzontale (dipende da quanto è largo lo schermo) e in verticale; casella: larghezza minima e massima di un pezzo, e altezza; vetrina: il riquadro del suo disegno;
   // palco: altezza minima e massima del personaggio che lo prova; terra e piedi: altezza del pavimento, e quanto sopra al bordo poggia; tasti: altezza di compra e di indossa; grigio: la sagoma di un pezzo non ancora trovato; inDue: l'icona del gear per le ulti in due

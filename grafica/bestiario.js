@@ -62,9 +62,9 @@ Object.assign(Schermate.prototype, {
   // Prima i nemici comuni, poi in caselle più grandi guardiani e boss. misura: si vuole solo sapere dove finiscono
   gabbie(c, nemici, { x, y, l }, sa, misura = false) {
     const M = ASPETTO.bestiario, tra = 6;
-    for (const [voci, { minima, alta }] of [[nemici.filter(t => !R.rango(t)), M.casella], [nemici.filter(t => R.rango(t)), M.capo]]) {
+    for (const [voci, { minima: larga, stretta, tanti, alta }] of [[nemici.filter(t => !R.rango(t)), M.casella], [nemici.filter(t => R.rango(t)), M.capo]]) {
       if (!voci.length) continue;
-      const massimo = Math.max(1, Math.floor((l + tra) / (minima + tra))), righe = Math.ceil(voci.length / massimo), quante = Math.ceil(voci.length / righe), largo = Math.floor((l - (quante - 1) * tra) / quante);   // righe piene quanto si può, così non ne resta uno da solo
+      const minima = voci.length > tanti ? stretta : larga, massimo = Math.max(1, Math.floor((l + tra) / (minima + tra))), righe = Math.ceil(voci.length / massimo), quante = Math.ceil(voci.length / righe), largo = Math.floor((l - (quante - 1) * tra) / quante);   // righe piene quanto si può, così non ne resta uno da solo
       if (!misura) voci.forEach((t, i) => this.gabbia(c, t, { x: x + i % quante * (largo + tra), y: y + Math.floor(i / quante) * (alta + tra), l: largo, a: alta }, sa(t)));
       y += righe * (alta + tra);
     }
@@ -74,7 +74,7 @@ Object.assign(Schermate.prototype, {
     const p = this.partita, C = ASPETTO.colori, M = ASPETTO.bestiario, scelta = tipo === this.bestiaVista, rango = R.rango(tipo), sua = rango && M.ranghi[rango];
     c.scheda(x, y, l, a, scelta ? C.scelta : noto ? C.scheda : C.spento, scelta ? C.bordoVivo : sua && noto ? sua : C.bordo, c.fondo, scelta ? 2 : 1);
     this.figuraBestia(c, tipo, x + Math.floor(l / 2), y + a - M.sottoFigura, 1, !noto, [l, a - M.sottoFigura - 2]);
-    const { nome, breve } = TESTI[p.lingua].nemici[tipo], nomi = noto ? [nome, nome.split(/[ ']/).find(w => w.startsWith(breve.replace('.', ''))), breve].filter(Boolean) : ['???'];   // intero, poi la sola parola che conta, poi quello breve
+    const nome = p.t(`nemici.${tipo}.nome`), breve = p.t(`nemici.${tipo}.breve`), nomi = noto ? [nome, nome.split(/[ ']/).find(w => w.startsWith(breve.replace('.', ''))), breve].filter(Boolean) : ['???'];   // intero, poi la sola parola che conta, poi quello breve
     c.centrata(x, y + a - 15, l, nomi.find(n => c.larga(n) <= l - 8) ?? nomi.at(-1), !noto ? C.tenue : sua || C.testo);
     if (rango) c.icona(x + 5, y + 5, M.icone[rango]).setAlpha(noto ? 1 : 0.45);
     if (noto?.battuto) { const n = this.voltePiu(noto); c.testo(x + l - 6 - c.larga(n), y + 6, n, C.tenue); }
