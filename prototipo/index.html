@@ -664,7 +664,7 @@ const DATI = {
   // oroPiani: oro a fine piano, dal piano 1 al 10. oroOndata: oro della prima ondata nei Sotterranei.
   // A ogni piano esce a caso uno dei gruppi: 3 nemici al massimo, 4 dalla regione in cui si entra in cinque.
   // forza: di quanto moltiplicare vita e danni di tutti i nemici di qui, sopra a quelli del loro gruppo.
-  // posti: in quanti si entra al massimo salendo la torre, per ogni squadra; senza, quanti ne danno le zone finite (partyMassimo). Chi viene lì si ricorda a parte ("scelte" nei progressi). torre: come quello di un piano, ma per tutta la regione.
+  // posti: in quanti si entra al massimo salendo la torre, per ogni squadra; senza, quanti ne danno le zone finite (partyMassimo). Chi viene lì si ricorda a parte ("scelte" nei progressi). torre: come quello di un piano, ma per tutta la regione, e si moltiplica con il suo: rimette alla pari le zone tarate quando si andava in sei.
   // livelloMassimo: fin dove si sale di livello, con le medaglie da quando è aperta e sconfiggendo i nemici di qui. materiali: quanti ne dà ogni piano la prima volta che lo si supera, e la prima ondata dei Sotterranei ogni volta. fissi: quanto valgono in più qui il fuoco, i danni e le cure dei buff, che le armi non rinforzano.
   // vita e danno moltiplicano i valori base di tutti i nemici del gruppo. torre: quanto in più valgono in quel piano salendo la torre, non nei Sotterranei. pubblico: c'è il favore, e un gruppo può dire da quanto parte
   regioni: {
@@ -1154,7 +1154,7 @@ const DATI = {
     // danno: quanto fa più male chi si affronta nella propria metà, per ogni debito, dove chi si affronta non ha i suoi conti (la "regola" dei due guardiani e della Custode). massimo: di debiti a testa.
     // barra: contro il boss ogni metà è una sua barra di vita, e le squadre si alternano
     pozzo: {
-      dopo: 'giardino', posti: 4, capo: 'custode', stagioni: ['orlo', 'fondo'], regoleMete: ['immuni', 'link'], gusciMete: [0], livelloMassimo: 35, materiali: { medaglie: 420, pergamene: 520 }, fissi: 180, colore: '#4a7a9a', oroOndata: 40, oroPiani: [330, 350, 375, 420, 830, 460, 505, 560, 0, 1650],
+      dopo: 'giardino', posti: 4, torre: { vita: 0.5, danno: 0.75 }, capo: 'custode', stagioni: ['orlo', 'fondo'], regoleMete: ['immuni', 'link'], gusciMete: [0], livelloMassimo: 35, materiali: { medaglie: 420, pergamene: 520 }, fissi: 180, colore: '#4a7a9a', oroOndata: 40, oroPiani: [330, 350, 375, 420, 830, 460, 505, 560, 0, 1650],
       moneta: { desideri: { punti: 2, cura: 0.25, energia: 30 }, danno: 0.1, massimo: 4, auto: 0.45 },   // auto: sotto quale vita media Auto chiede una cura
       piani: [
         { mete: [[
@@ -1238,7 +1238,7 @@ const DATI = {
             { nemici: ['anguilla', 'annegato', 'anguilla'], vita: 1.14, danno: 1.06 },
           ]] },
         { riposo: true },
-        { mete: [
+        { torre: { vita: 0.85, danno: 0.85 }, mete: [
             [{ nemici: ['custode'], vita: 1.26, danno: 1.49, barra: 1 }],
             [{ nemici: ['custode'], vita: 1.12, danno: 0.95, barra: 2 }],
             [{ nemici: ['custode'], vita: 1.32, danno: 1.34, barra: 3 }],
@@ -1250,19 +1250,19 @@ const DATI = {
     // porte: due per piano, sempre le stesse, ognuna con i suoi nemici e il buff che dà. rari: dopo il guardiano se ne sceglie uno. dimentica: dopo quei piani si lascia lì qualcosa, che torna al boss.
     // riportabili: chi si può riportare nel borgo, uno per ogni vittoria. Niente gilda, Sotterranei, clausole e animali
     casa: {
-      dopo: 'pozzo', posti: 4, capo: 'padrona', bravura: true, livelloMassimo: 35, materiali: { medaglie: 460, pergamene: 560 }, fissi: 180, colore: '#6a5a86', oroPiani: [420, 440, 470, 520, 1050, 580, 630, 700, 0, 2100],
+      dopo: 'pozzo', posti: 4, torre: { vita: 0.5, danno: 0.65 }, capo: 'padrona', bravura: true, livelloMassimo: 35, materiali: { medaglie: 460, pergamene: 560 }, fissi: 180, colore: '#6a5a86', oroPiani: [420, 440, 470, 520, 1050, 580, 630, 700, 0, 2100],
       dimentica: [3, 5, 8], rari: ['secondaVita', 'intesaAlta', 'vetro'], riportabili: ['fratello', 'tamburo', 'stivali'],
       piani: [
         { porte: ['puntoMarchiato', 'sassolini'], gruppi: [{ nemici: ['vicino', 'lampionaio'], vita: 0.9, danno: 0.9 }, { nemici: ['oste', 'sarta'], vita: 0.9, danno: 0.9 }] },
         { porte: ['curaCombinata', 'criticoEnergia'], gruppi: [{ nemici: ['fornaia', 'vicino'], vita: 0.95, danno: 0.95 }, { nemici: ['sarta', 'lampionaio'], vita: 0.95, danno: 0.95 }] },
         { porte: ['manoSicura', 'piuPunti'], gruppi: [{ nemici: ['vicino', 'oste', 'lampionaio'], vita: 0.8, danno: 0.85 }, { nemici: ['fornaia', 'sarta', 'oste'], vita: 0.8, danno: 0.85 }] },
         { porte: ['chiavePesante', 'contrattacco'], gruppi: [{ nemici: ['sarta', 'vicino', 'fornaia'], vita: 0.85, danno: 0.9 }, { nemici: ['lampionaio', 'oste', 'vicino'], vita: 0.85, danno: 0.9 }] },
-        { raro: true, gruppi: [{ nemici: ['postino'], vita: 1, danno: 1 }] },
+        { raro: true, torre: { vita: 0.55, danno: 0.45 }, gruppi: [{ nemici: ['postino'], vita: 1, danno: 1 }] },
         { porte: ['baseTotale', 'innesto'], gruppi: [{ nemici: ['oste', 'fornaia', 'lampionaio'], vita: 0.95, danno: 1 }, { nemici: ['vicino', 'sarta', 'vicino'], vita: 0.95, danno: 1 }] },
         { porte: ['primoColpo', 'comboCura'], gruppi: [{ nemici: ['sarta', 'oste', 'sarta'], vita: 1, danno: 1.05 }, { nemici: ['lampionaio', 'fornaia', 'vicino'], vita: 1, danno: 1.05 }] },
         { porte: ['applausoPunto', 'doppioMarchio'], gruppi: [{ nemici: ['vicino', 'lampionaio', 'fornaia', 'sarta'], vita: 0.85, danno: 0.85 }, { nemici: ['oste', 'vicino', 'oste', 'lampionaio'], vita: 0.85, danno: 0.85 }] },
         { riposo: true },
-        { gruppi: [{ nemici: ['padrona'], vita: 1, danno: 1 }] },
+        { torre: { vita: 0.45, danno: 0.35 }, gruppi: [{ nemici: ['padrona'], vita: 1, danno: 1 }] },
       ],
     },
   },

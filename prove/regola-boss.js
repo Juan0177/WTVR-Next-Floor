@@ -520,7 +520,7 @@ test('Verricello e Riflesso: senza debiti colpiscono più piano, con i debiti pi
     R.entraMeta(s);
     const [n] = s.nemici, forza = q ? 1 + k.danno * q : 1 - k.calma, punto = R.regolaAttiva(s, n);
     assert.equal(n.tipo, tipo);
-    vicini(n.attacco, DATI.nemici[tipo].attacco * forza, `${tipo} ${q}`);
+    vicini(n.attacco, DATI.nemici[tipo].attacco * DATI.regioni.pozzo.torre.danno * forza, `${tipo} ${q}`);
     assert.equal(scheda, Math.round(n.attacco), 'si vede prima di entrare');
     assert.deepEqual([punto.id, punto.errori, punto.tetto, punto.dopo], ['debiti', q, MONETA.massimo, true]);
     assert.ok(Math.abs(punto.danno - 100 * (forza - 1)) < 0.06 && Math.abs(punto.interessi - 100 * k.interessi * q) < 0.06);
