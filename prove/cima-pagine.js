@@ -11,7 +11,7 @@ function progressi() {
   const p = R.nuoviProgressi();
   for (const id of ids.slice(0, ids.indexOf('cima'))) p.completate[id] = 1;
   p.reclute = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo);
-  for (const id of p.reclute.slice(0, 4)) R.scegliRecluta(p, id);
+  for (const id of ['chierica', 'pietra']) R.scegliRecluta(p, id);   // quassù si sale in quattro
   return p;
 }
 // Davanti alla Torre, alla barra voluta, quando si sceglie chi paga. Dalla seconda in poi qualcuno ha già pagato
@@ -84,14 +84,17 @@ test('chi paga: turno, fuori turno e premio sono quelli delle regole', () => {
     for (const n of new Set(attesi.filter(Boolean))) assert.equal(scritte.filter(t => t === T.fuori.replace('{percento}', Math.round(k.costa(n) * 100))).length, attesi.filter(x => x === n).length);
   }
 });
-test('chi paga: in quattro le carte stanno due per riga, e in orizzontale si vede anche il pulsante', () => {
-  for (const l of lingue) for (const [w, a] of MISURE) {
-    const s = structuredClone(barre[0]), via = s.eroi.slice(4).map(e => e.id);
-    s.eroi = s.eroi.filter(e => !via.includes(e.id)); s.quote.possono = s.quote.possono.filter(id => !via.includes(id));
-    const S = pagina('paga', l, w, a, s), f = S.corpo, carte = f.tocchi.filter(t => !t.ferma), dove = `${l} ${w}x${a}`;
-    assert.equal(carte.length, 5, dove);
-    if (w > a) assert.equal(new Set(carte.slice(0, 4).map(t => t.y)).size, 2, dove);
-    for (const q of f.scritte) assert.ok(sta(f, q), `${dove}: esce "${q.t}"`);
+test('chi paga: in quattro le carte stanno due per riga; anche in sei tutto resta nella pagina', () => {
+  const inSei = structuredClone(barre[0]);
+  assert.equal(inSei.eroi.length, 4, 'quassù si sale in quattro');
+  for (const id of Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo && !inSei.eroi.some(e => e.id === id)).slice(0, 2)) { inSei.eroi.push({ ...structuredClone(inSei.eroi[2]), id, tipo: id }); inSei.quote.possono.push(id); inSei.quote.conti[id] = 0; }
+  for (const l of lingue) for (const [w, a] of MISURE) for (const [s, righe] of [[barre[0], 2], [inSei, 2]]) {
+    const S = pagina('paga', l, w, a, s), f = S.corpo, carte = f.tocchi.filter(t => !t.ferma), quante = s.quote.possono.length, dove = `${l} ${w}x${a} in ${quante}`;
+    assert.equal(carte.length, quante + 1, dove);
+    if (w > a) assert.equal(new Set(carte.slice(0, quante).map(t => t.y)).size, righe, dove);
+    for (const id of s.quote.possono) assert.ok(f.scritte.some(q => q.t === S.partita.nomeEroe(id)), `${dove}: ${id}`);
+    for (const q of f.scritte) { assert.doesNotMatch(q.t, PULITO, dove); assert.ok(sta(f, q), `${dove}: esce "${q.t}"`); }
+    for (const q of f.scritte) for (const r of f.scritte) assert.ok(q === r || q.y !== r.y || q.x + q.l <= r.x || r.x + r.l <= q.x, `${dove}: "${q.t}" tocca "${r.t}"`);
   }
 });
 test('chi paga: colpi, danno e "può cadere" sono quelli di tutto il round, con le mosse che arrivano', () => {
