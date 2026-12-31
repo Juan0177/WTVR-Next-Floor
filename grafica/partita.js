@@ -1181,6 +1181,7 @@ class Partita {
     const b = this.attore(ev.id);
     this.dico(() => this.t(`grafica.scontro.nuovi.${come}`, { chi: this.nome(ev.id) }));
     this.stanza.regia.onda(b.x, b.y, 34, C.acqua, { dura: 420 });
+    bolle(this.stanza.regia, b.x, b.y - 6, { quante: come === 'lavato' ? 9 : 5 });
     this.pannello.numero(b, this.t(`grafica.scontro.nuovi.${come}Breve`), ASPETTO.colori.scudo, false, 24);
     this.pannello.disegna();
     return this.stanza.pausa(D.tempi.stato * this.fretta);
@@ -1190,6 +1191,7 @@ class Partita {
     const b = this.attore(ev.id);
     this.dico(() => this.t('grafica.scontro.nuovi.lievito', { chi: this.nome(ev.id) }));
     this.stanza.regia.onda(b.x, b.y, 60, [0xfff0c8, 0xe0a04a], { dura: 480 });
+    lievita(this.stanza.regia, b);
     this.pannello.disegna();
     return this.stanza.pausa(D.tempi.stato * this.fretta);
   }

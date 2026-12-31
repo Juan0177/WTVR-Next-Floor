@@ -6,7 +6,7 @@ const { RUMORI } = require('../grafica/effetti.js');
 const DATI = { ...STORIA, ...Object.fromEntries(['personaggi', 'skill', 'ulti'].map(k => [k, { ...STORIA[k], ...STORIA.gilda[k] }])) };
 
 const suoni = [], Phaser = { TintModes: { FILL: 1, MULTIPLY: 0 } };
-const { Regia, ULTI, MOSSE, MODI, tinteDi } = new Function('ASPETTO', 'DATI', 'D', 'PIANI', 'Effetti', 'Phaser', leggi('regia.js') + leggi('coreografie.js') + leggi('mosse.js') + leggi('coreografie-gilda.js') + leggi('coreografie-alternative.js') + leggi('coreografie-insieme.js') + leggi('coreografie-sole.js') + '; return { Regia, ULTI, MOSSE, MODI, tinteDi };')(
+const { Regia, ULTI, MOSSE, MODI, tinteDi } = new Function('ASPETTO', 'DATI', 'D', 'PIANI', 'Effetti', 'Phaser', leggi('regia.js') + leggi('coreografie.js') + leggi('mosse.js') + leggi('coreografie-gilda.js') + leggi('coreografie-alternative.js') + leggi('coreografie-insieme.js') + leggi('coreografie-sole.js') + leggi('coreografie-gilda-nuovi.js') + '; return { Regia, ULTI, MOSSE, MODI, tinteDi };')(
   ASPETTO, DATI, DATI, { ombre: 5, unita: 10, sopraLuci: 600, scritte: 700 }, { fai: s => suoni.push(s) }, Phaser);
 
 // Una stanza finta: il tempo lo fa scorrere la prova, e chi disegna controlla che ogni numero sia un numero
@@ -85,7 +85,7 @@ for (const { ulti, piu } of PIU) test(`${ulti}: con il suo gear la scena finisce
   assert.ok(letti.includes(voce));
 });
 test('le scene non leggono i numeri da DATI: con il gear sarebbero sbagliati', () => {
-  for (const f of ['coreografie', 'coreografie-gilda', 'coreografie-alternative', 'coreografie-insieme', 'coreografie-sole', 'mosse', 'partita']) for (const [, voce] of leggi(f + '.js').matchAll(/D\.ulti(?:\.\w+|\[[^\]]+\])\.(\w+)/g)) assert.ok(['di', 'con', 'bersaglio', 'torna'].includes(voce), `${f}: ${voce}`);
+  for (const f of ['coreografie', 'coreografie-gilda', 'coreografie-alternative', 'coreografie-insieme', 'coreografie-sole', 'coreografie-gilda-nuovi', 'mosse', 'partita']) for (const [, voce] of leggi(f + '.js').matchAll(/D\.ulti(?:\.\w+|\[[^\]]+\])\.(\w+)/g)) assert.ok(['di', 'con', 'bersaglio', 'torna'].includes(voce), `${f}: ${voce}`);
 });
 // Le mosse: ogni skill, ogni modo di attaccare e ogni voce di ASPETTO.mosse, da tutte e due le parti
 const mossa = (id, s, chi, bersagli) => { const m = { luce: 'calda', ...ASPETTO.mosse[id] }, modo = m.modo || chi.a.modo; return (MOSSE[id] || MODI[modo === 'mischia' && bersagli.length > 1 ? 'spazzata' : modo])({ G: s.S.regia, S: s.S, chi, b: bersagli[0], bersagli, m, tinte: tinteDi(chi, m) }); };
