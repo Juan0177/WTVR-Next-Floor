@@ -31,8 +31,8 @@ const gearDi = (arma, armatura) => ({ arma: vestito('gear', arma), armatura: ves
 const ASPETTO = {
   // Chi non è qui, o indossa un pezzo che qui non c'è, resta com'è in "unita" e in "passi". I disegni li fa strumenti/vestiti.js
   gear: {
-    lui: gearDi({ spada: 11, cannone: 1, zannaRe: 1, lamaCampionessa: 1, lamaVetro: 1, lamaMeridiana: 1, lamaSipario: 1, lamaVerdetto: 1, lamaBrina: 1, lamaPozzo: 1, spadone: 1, lamaCrocevia: 1, lamaAzzardo: 1 }, { corazza: 11, piastra: 1, corazzaSpalle: 1, corazzaGiuramento: 1 }),
-    lei: gearDi({ arco: 11, arcoOttone: 1, arcoCristallo: 1, arcoMeteora: 1, arcoRibalta: 1, arcoEditto: 1, arcoRovo: 1, arcoCarrucola: 1, arcoCorto: 1, arcoGrandine: 1, arcoRipetizione: 1 }, { mantello: 11, veloRe: 1, mantoApplausi: 1, mantelloScatto: 1, mantelloParola: 1 }),
+    lui: gearDi({ spada: 11, cannone: 1, zannaRe: 1, lamaCampionessa: 1, lamaVetro: 1, lamaMeridiana: 1, lamaSipario: 1, lamaVerdetto: 1, lamaBrina: 1, lamaPozzo: 1, spadone: 1, lamaCrocevia: 1, lamaAzzardo: 1, lamaPostoVuoto: 1, lamaCicatrice: 1 }, { corazza: 11, piastra: 1, corazzaSpalle: 1, corazzaSuperstite: 1, corazzaGiuramento: 1 }),
+    lei: gearDi({ arco: 11, arcoOttone: 1, arcoCristallo: 1, arcoMeteora: 1, arcoRibalta: 1, arcoEditto: 1, arcoRovo: 1, arcoCarrucola: 1, arcoCorto: 1, arcoGrandine: 1, arcoRipetizione: 1, arcoVedovo: 1, arcoFilaIndiana: 1 }, { mantello: 11, veloRe: 1, mantoApplausi: 1, mantelloScatto: 1, mantelloApnea: 1, mantelloParola: 1 }),
     chierica: gearDi({ bastone: 11, scettroTrionfo: 1, mazzaPenitente: 1, bastoneAurora: 1, bastoneLitania: 1 }, { veste: 11, vesteBrace: 1, vesteRosone: 1, mantoStellato: 1, abitoScena: 1, togaBianca: 1, mantoPetali: 1, mantoAcqua: 1, vesteVespri: 1, mantoComunione: 1 }),
     pietra: gearDi({ pugni: 11, pugniSpecchio: 1, ricci: 1, pugniValanga: 1, pugniFaglia: 1 }, { lastra: 11, cuoreMarmo: 1, quadrante: 1, mascheraGesso: 1, corazzaColonna: 1, corazzaCorteccia: 1, corazzaVera: 1, lastraViva: 1, corazzaIncastro: 1 }),
     gladiatrice: gearDi({ gemelle: 11, gemelleSchegge: 1, lancette: 1, doppioFioretto: 1, spadeEditto: 1, cesoieGemelle: 1, gemelleMoneta: 1, contropunte: 1, gemelleIncalzanti: 1, gemelleCondanna: 1 }, { cuoio: 11, cuoioSentinella: 1, cuoioAlleanza: 1 }),
@@ -180,6 +180,14 @@ const ASPETTO = {
     tuttoONiente:  { icona: 'punto', luce: 'ulti', forte: true, scossa: 14 },
     promessa:      { icona: 'promessa', luce: 'calda', scossa: 8 },
     mantenuta:     { icona: 'mantenuta', luce: 'ulti', forte: true, scossa: 20 },
+    // Quelle di John e di Jane da soli. prosegue: le frecce dopo la prima di Una dopo l'altra
+    fiancoVuoto:   { icona: 'marchio', luce: 'rossa', forte: true, scossa: 10 },
+    ancoraInPiedi: { icona: 'tenace', luce: 'rossa', forte: true, scossa: 14 },
+    chiResta:      { icona: 'attira', luce: 'rossa', scossa: 6 },
+    frecciaPerDue: { icona: 'legame', luce: 'fredda', forte: true, scossa: 10 },
+    unaDopoLaltra: { icona: 'raffica', luce: 'fredda', forte: true, scossa: 8 },
+    fiatoSospeso:  { icona: 'turno', luce: 'fredda' },
+    prosegue:      { luce: 'fredda' },
     alba:          { luce: 'calda', icona: 'cura' },
     frana:         { icona: 'granito', luce: 'fredda', forte: true, scossa: 9 },
     vespro:        { icona: 'luna', luce: 'fredda' },

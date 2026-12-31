@@ -67,7 +67,7 @@ test('nessuna descrizione viene tagliata, in tutte e due le lingue, prima e dopo
 
 test('nemmeno le descrizioni delle ulti vengono tagliate: di John e Jane, di ognuno e di due compagni', () => {
   for (const lingua of LINGUE) for (const [l, a] of [[640, 360], [360, 640]]) for (const id of Object.keys(D.ulti)) {
-    const { di, con } = D.ulti[id], { p, P, F, stato } = scontro({ lingua, l, a, regione: 'arena', squadra: ['lui', 'lei', ...[di, con].filter(Boolean)] });
+    const { di, con } = D.ulti[id], { p, P, F, stato } = scontro({ lingua, l, a, regione: 'arena', squadra: D.ulti[id].sola ? [di, 'chierica'] : ['lui', 'lei', ...[di, con].filter(Boolean)] });
     for (const e of stato.eroi) e.attacco *= 100;   // i danni di fine gioco, con tre cifre in più
     p.lettura = id;
     P.disegnaMessaggio();

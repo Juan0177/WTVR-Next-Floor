@@ -102,7 +102,7 @@ Una pagina per ognuno (`scheda.js`), divisa in tre parti con le loro tab sotto a
 
 - Il numero verde accanto a una statistica è quanto viene da gear, skill tree e tempra.
 - Toccando l'arma o l'armatura si apre l'elenco degli altri pezzi posseduti, con ciò che sale e ciò che scende. Su uno schermo alto le altre armi si vedono subito.
-- Le ulti sono caselle uguali, anche quelle bloccate e quelle in coppia. Quelle condivise che non si hanno ancora, di John e Jane o in coppia, dicono che si comprano nella sala d'armi, a quanto e che cosa manca; il pulsante ci porta, se è aperta e non si è nella torre. Toccarne una fa leggere che cosa fa e quali pezzi di gear che si hanno la rinforzano, in un riquadro fermo; si sceglie col pulsante.
+- Le ulti sono caselle uguali, anche quelle bloccate e quelle in coppia. Quelle condivise che non si hanno ancora, di John e Jane o in coppia, dicono che si comprano nella sala d'armi, a quanto e che cosa manca; il pulsante ci porta, se è aperta e non si è nella torre. Dalla prima Stampede vinta ognuno dei due ha una sezione in più, «Da solo», con le tre che valgono quando è in squadra senza l'altro: se ne sceglie una a parte, i numeri vengono da `R.runSola`, e prima (`R.soleAperte`) non se ne vede traccia. Toccarne una fa leggere che cosa fa e quali pezzi di gear che si hanno la rinforzano, in un riquadro fermo; si sceglie col pulsante.
 - Tasti: 1, 2 e 3 cambiano parte, su e giù la ulti, Spazio la sceglie. Con il controller i due grilletti cambiano parte e la conferma sceglie.
 - Una parte nuova è una voce nell'elenco passato a `paginaParti`, un nome in `parti` dentro `testi.js` e un'icona in `parti` dentro `aspetto.js`.
 - Tra le abilità ci sono anche i tratti svegliati dalla strega e le sinergie con i compagni che si hanno.
@@ -190,6 +190,7 @@ Lo scudo dei personaggi non ha un'icona in scena: è la barra azzurra sulla sche
 | Una mossa di un nemico da mostrare in un altro modo | `righeIntento` e `COMUNI` (`intenzioni.js`); più intenzioni per lo stesso nemico: `partita.intenti` |
 
 - I posti di schede, ulti, punti e mosse li calcola `postiScontro` (`posti.js`) con qualsiasi squadra, da due a sei: `formati` dà solo lo spazio.
+- La striscia in due c'è solo con John e Jane tutti e due in campo (`coppia` in `pannello.js`). Con uno solo la sua ulti sta nella sua scheda, come quella di un compagno, e «energia» e «ulti» nel glossario parlano di quella (`diChi`).
 - Le mosse di solito sono tre. Con Promessa da bambini il protagonista ne ha sei (`R.mosseEroe`): `postiScontro` le mette su due file nello stesso spazio, e `mossaBassa` in `comandi.js` le disegna senza il bersaglio, con il colore di chi le ha portate. Chi è il protagonista lo sanno anche le regole (`guida` nei progressi e nella run, scritta da `Partita.guida`). L'altro è in `panca`, come chi è `preso`: `ev_panchina` e `ev_rientra` lo tolgono e lo rimettono in fila, la sua scheda dice quanti turni mancano, e in `Stanza.ulti` ricompare solo per la scena di Promessa mantenuta. Finché si aspetta il suo turno la striscia di Promessa è piena ma non dorata: lo decide `disegnaInsieme` in `squadra.js`.
 - C'è sempre un nemico indicato, con gli angoli dorati: l'ultimo colpito o quello a cui resta meno vita (`indicato` in `partita.js`). Scegliere di nuovo la stessa mossa lo colpisce; mouse e frecce cambiano chi è.
 - In alto a destra c'è il danno totale dell'attacco in corso (`totale.js`), e a fine scontro si apre il riepilogo (`resoconto.js`): danni fatti, cure e danni presi da ognuno, e il totale più alto visto in quell'angolo. I conti li fa `R.conta`, nelle regole, leggendo gli eventi: una mossa, una ulti o una risposta è un attacco, e vale per tutti i bersagli con ciò che si porta dietro; i danni nel tempo vanno a chi li ha messi. Una mossa nuova conta da sola, un danno a inizio turno con uno stato nuovo va aggiunto a `NEL_TEMPO`: `prove/conto.js` gioca in ogni zona e dice se un danno resta senza autore.
@@ -271,7 +272,7 @@ Una pagina sola (`squadra.js`) per la squadra della storia, per quella della gil
 
 - Membri: di tutti, insieme, ruolo e statistiche. In verde chi si combina con quello che si guarda. Accanto al titolo si legge se mancano healer o tank.
 - Combinazioni: quelle attive con chi c'è, e sotto quelle che si avrebbero con qualcun altro, con il nome di chi manca o la zona da finire.
-- Ulti: di ogni membro tutte quelle che ha, una accanto all'altra. In verde quella che porta.
+- Ulti: di ogni membro tutte quelle che ha, una accanto all'altra. In verde quella che porta. John e Jane insieme hanno una riga in due; chi dei due è in un gruppo senza l'altro ha la sua, da quando quelle ulti si aprono (`R.daSoloIn`).
 - Toccare una casella serve solo a leggerla, nel riquadro fermo di lato (sotto in verticale). A cambiare qualcosa è sempre il pulsante, o Spazio. A squadra piena il pulsante chiede chi resta a casa, e finché non lo si dice si può annullare.
 - Tasti: 1, 2 e 3 cambiano parte, le frecce la casella. Con il controller i due grilletti cambiano parte.
 - Che cosa si può fare in una squadra lo dice la sua "formazione" (`diStoria`, `diGilda`, `diStampede`): gruppi, chi resta fuori e il pulsante di ognuno. Un modo di giocare con una squadra sua ne vuole una nuova, da passare a `paginaSquadra`.
@@ -359,6 +360,7 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `coreografie-gilda.js` | Le ulti e le skill dei sei della gilda, aggiunte a `ULTI` e `MOSSE`. Va caricato dopo `mosse.js` |
 | `coreografie-alternative.js` | Le ulti che si aprono dopo, di tutti, aggiunte a `ULTI`, con i loro fondali. Va caricato dopo `coreografie-gilda.js` |
 | `coreografie-insieme.js` | Le ulti di due compagni, aggiunte a `ULTI`: la scena riceve tutti e due. Va caricato dopo `coreografie-alternative.js` |
+| `coreografie-sole.js` | Le ulti di John o di Jane quando l'altro è stato rapito, aggiunte a `ULTI`, con i loro fondali. `assente` disegna la sagoma vuota di chi manca. C'è anche `MOSSE.prosegue`, le frecce dopo la prima di Una dopo l'altra. Va caricato dopo `coreografie-insieme.js` |
 | `luci.js` | La mappa delle luci a gradini |
 | `stanza.js` | Sfondo, personaggi, animazioni, effetti |
 | `mattoni.js` | Scritte, riquadri, icone e barre, usati da pannello e schermate |

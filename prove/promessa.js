@@ -274,6 +274,7 @@ test('Promessa mantenuta resta anche al piano dopo; ripartendo dal guardiano si 
 test('è il colpo più forte del gioco: più di ogni altra ulti nel suo caso migliore, con il gear migliore', () => {
   const vero = creaRegole(VERI), V = vero.dati, p = vero.tuttaLaGilda(vero.nuoviProgressi()), colpi = {};
   for (const id of Object.keys(V.regioni)) p.completate[id] = 1;
+  p.stampede.vinte = 1;
   for (const id of Object.keys(V.gear)) p.gear[id] = V.gear[id].livelli.length;
   Object.assign(p, { reclute: Object.keys(V.personaggi).filter(id => vero.ultiDi(id)), nodi: Object.keys(V.nodi), ultiComprate: [...vero.ultiInVendita] });
   for (const id of Object.keys(p.livelli)) { p.livelli[id] = 25; for (const k of V.personaggi[id].skill) p.livelliSkill[k] = vero.massimoSkill(25); }
@@ -281,11 +282,11 @@ test('è il colpo più forte del gioco: più di ogni altra ulti nel suo caso mig
     const k = V.ulti[id], suoi = [k.di, k.con].filter(Boolean);
     if (!k.molt) continue;
     for (let seme = 1; seme <= 12; seme++) {
-      const s = vero.nuovaRun(seme, { ...p, ulti: k.di ? 'fuocoIncrociato' : k.torna || id, proprie: k.di && !k.con ? { [k.di]: id } : {} }, false, 'tribunale', 0, null, ['lui', 'lei', ...(suoi.length ? suoi : ['chierica'])]), n = s.nemici[0];
+      const s = vero.nuovaRun(seme, { ...p, ulti: k.di ? 'fuocoIncrociato' : k.torna || id, proprie: k.di && !k.con ? { [k.di]: id } : {} }, false, 'tribunale', 0, null, k.sola ? [k.di, 'chierica', 'pietra'] : ['lui', 'lei', ...(suoi.length ? suoi : ['chierica'])]), n = s.nemici[0];
       s.nemici = [n];
       const pvMax = 1e12, ferito = k.esegue ? k.esegue.sotto * 0.9 : 1;
       Object.assign(n, { tipo: 'scheletro', pv: pvMax * ferito, pvMax, scudo: 0, lastre: 0, braci: 20, spore: 20, marchiato: 3, sbilanciato: 1 });
-      Object.assign(s, { fase: 'azione', attore: 'lui', punti: Math.max(7, vero.puntiMassimi(s)), intesa: vero.intesaMassima(s) });
+      Object.assign(s, { fase: 'azione', attore: k.sola ? k.di : 'lui', punti: Math.max(7, vero.puntiMassimi(s)), intesa: vero.intesaMassima(s) });
       if (!k.di) Object.assign(s, { ulti: id, energia: k.energia, guida: 'lui' });
       for (const e of s.eroi) e.energia = Math.min(300, e.energiaMassima);
       const ev = vero.lanciaUlti(s, id, n.id);

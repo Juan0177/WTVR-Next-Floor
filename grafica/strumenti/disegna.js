@@ -372,6 +372,7 @@ const gocce = (p, punti, { gocce: c, lato = LATO, dx = 0 }) => { for (const [x, 
 // cuore: una riga al centro della lama; larga: 3 se non c'è; pomo: la punta del manico; disco: un tondo al posto dell'elsa dritta; denti: tacche sul filo
 // acqua: la lama è una colonna d'acqua che ondeggia, con questa spuma; soldo: la lama è una moneta affilata; moneta: al posto dell'elsa; gocce: cadono dalla lama
 // curva: la lama si piega in su; croce: due strade incrociate sull'elsa; dado: al posto dell'elsa; ali: ai lati dell'elsa
+// vuoto: mezza lama c'è, dell'altra metà resta solo il bordo; cicatrice: la lama si è spezzata ed è stata ricucita, un po' storta
 function spada(t, mano, gradi, s) {
   const r = gradi * Math.PI / 180, dx = Math.cos(r), dy = -Math.sin(r), [x, y] = mano, lunga = s.lungaLama || 16, guardia = s.guardia || s.cinta || s.lamaOmbra;
   const P = (d, f = 0) => [x + dx * d - dy * f, y + dy * d + dx * f];
@@ -388,9 +389,19 @@ function spada(t, mano, gradi, s) {
       const q = [3, 5, 7, 9, 11, 13, 15].map(d => d * lunga / 16), arco = d => -((d / lunga) ** 2) * 6 + 1;
       p.poligono([...q.map(d => P(d, arco(d) - 1)), P(lunga + 1, -7), ...q.slice().reverse().map(d => P(d, arco(d) + 2.6 - d / lunga))], s.lama);
       q.slice(1).forEach((d, i) => p.linea(...P(q[i], arco(q[i]) + 2), ...P(d, arco(d) + 1.6), s.lamaOmbra));
+    } else if (s.vuoto) {                     // tra la metà piena e il bordo di quella che manca non c'è niente
+      p.poligono([P(3, -4.5), P(lunga - 4, -4.5), P(lunga + 1, -1), P(3, -1)], s.lama); p.linea(...P(4, -1), ...P(lunga - 1, -1), s.lamaOmbra);
+      [P(4, 1.5), P(4, 5), P(lunga - 4, 5), P(lunga + 1, 1)].forEach((q, i, tutti) => i && p.linea(...tutti[i - 1], ...q, s.vuoto));
+    } else if (s.cicatrice) {                 // la metà di sopra è rimontata di lato; in mezzo il taglio, con i punti di traverso
+      const [taglio, filo] = s.cicatrice, m = lunga / 2 + 1.5;
+      p.poligono([P(3, -3.5), P(m + 3, -3.5), P(m - 3, 3), P(3, 3)], s.lama); p.linea(...P(3, 2.5), ...P(m - 3, 2.5), s.lamaOmbra);
+      p.poligono([P(m + 3, -2), P(lunga - 1, -2), P(lunga + 3, 3), P(lunga, 4.5), P(m - 3, 4.5)], s.cuore);
+      p.linea(...P(m + 3, -3), ...P(m - 3, 4), taglio, 2);
+      for (const f of [-2, 1, 4]) { const d = m - f * 0.85; p.linea(...P(d - 2.5, f - 1.5), ...P(d + 2.5, f + 0.5), filo); }
     } else p.linea(x + dx * 3, y + dy * 3, x + dx * lunga, y + dy * lunga, s.lama, s.larga || 3);
-    if (!s.acqua && !s.curva) p.linea(x + dx * 3 - dy, y + dy * 3 + dx, x + dx * (lunga - 2) - dy, y + dy * (lunga - 2) + dx, s.lamaOmbra, 1);
-    if (s.cuore && !s.acqua) p.linea(x + dx * 4, y + dy * 4, x + dx * (lunga - 3), y + dy * (lunga - 3), s.cuore, 1);
+    const intera = !s.acqua && !s.curva && !s.vuoto && !s.cicatrice;
+    if (intera) p.linea(x + dx * 3 - dy, y + dy * 3 + dx, x + dx * (lunga - 2) - dy, y + dy * (lunga - 2) + dx, s.lamaOmbra, 1);
+    if (s.cuore && !s.acqua && !s.cicatrice) p.linea(x + dx * 4, y + dy * 4, x + dx * (lunga - 3), y + dy * (lunga - 3), s.cuore, 1);
     if (s.denti) for (const d of [7, 10, 13]) p.punto(x + dx * d + dy * 2, y + dy * d - dx * 2, s.denti);
     p.linea(x + dx * 2 - dy * 3, y + dy * 2 + dx * 3, x + dx * 2 + dy * 3, y + dy * 2 - dx * 3, guardia, 2);
     if (s.disco) { p.ellisse(x + dx * 3, y + dy * 3, 3, 3, guardia); p.rett(x + dx * 3, y + dy * 3, 1, 1, s.disco); }
@@ -642,6 +653,15 @@ function arco(t, mano, corda, conFreccia, s) {
   if (s.caricatore) t.pezzo(NERO, p => {     // la cassetta delle frecce sopra all'impugnatura, con le punte che aspettano
     const [c, ombra, ferro] = s.caricatore; p.rett(x - 3, y - 8, 9, 6, c); p.rett(x - 3, y - 3, 9, 1, ombra); p.rett(x - 1, y - 8, 1, 6, ombra);
     for (const h of [-7, -5]) p.rett(x + 6, y + h, 3, 1, ferro);
+  });
+  if (s.nastro) t.pezzo(NERO, p => {         // una striscia di stoffa annodata al legno, con due code
+    const [c, ombra] = s.nastro; p.linea(x + 2, y + 6, x + 7, y + 8, c, 3); p.linea(x + 7, y + 8, x + 8, y + 13, c, 2); p.linea(x + 2, y + 7, x + 4, y + 13, ombra, 2); p.rett(x, y + 5, 4, 3, c);
+  });
+  if (s.fede) t.pezzo(NERO, p => {           // un anello da matrimonio appeso a un filo, davanti al legno
+    const [oro, luce] = s.fede, a = x + 8, b = y - 5; p.linea(x + 3, y - 9, a, b - 4, '#c8c0d8'); p.rett(a - 1, b - 3, 3, 1, luce); p.rett(a - 1, b + 3, 3, 1, oro); for (const [u, v] of [[-3, -1], [2, -1]]) p.rett(a + u, b + v, 2, 3, oro); for (const [u, v] of [[-2, -2], [2, -2], [-2, 2], [2, 2]]) p.punto(a + u, b + v, oro);
+  });
+  if (s.fila) for (const [i, j] of [-9, -5, 5, 9].entries()) t.pezzo(NERO, p => {   // quattro frecce in colonna, già puntate. La prima è di un altro
+    const [asta, ferro, prima] = s.fila, c = i ? ferro : prima; p.rett(x - 3, y + j, 10, 1, i ? asta : prima); p.rett(x + 6, y + j - 1, 2, 3, c); p.rett(x + 8, y + j, 1, 1, c);
   });
   const punta = x - 3 - Math.round(corda / 5);
   if (s.fune) { t.linea(punta - 1, y - a, tira - 1, y, s.fune); t.linea(tira - 1, y, punta - 1, y + a, s.fune); }   // la corda è grossa, a due capi
@@ -1057,7 +1077,7 @@ function figura(nome, posa) {
   const s = { ...STILI[nome], ...veste }, su = (n, disegna) => { if (strato === null || strato === n) disegna(); }, p = { ...RIPOSO, ...posa }, foglio = foglioVuoto(nome);
   if (s.curvo) { p.busto += 2; p.testa = [p.testa[0] + 3, p.testa[1] + 4]; }   // la schiena piegata: la testa sta avanti e in basso, qualunque cosa faccia
   if (p.chiusi) s.gocce = null;               // chi è colpito o cade si inclina, e le gocce non cadrebbero più dritte
-  if (p.cade) s.grani = s.fiamme = s.cordino = null;      // per terra il rosario resta sotto e la pala si spegne
+  if (p.cade) s.grani = s.fiamme = s.cordino = s.bolle = null;      // per terra il rosario resta sotto, la pala si spegne e il fiato è finito
   const t = s.cavallo ? new Scala(foglio.t, s.k, s.dx, s.dy - Math.round((BUSTO_SU + (p.alza || 0) - (p.steso ? 8 : 0)) * s.k)) : foglio;
   const bx = 22 + p.x, by = 34 + p.giu, sx = bx + p.busto, sy = 22 + p.giu, m = s.largo || (s.snella ? 4 : 5);
   const spallaD = [sx + m - 1, sy + 1], spallaS = [sx - m, sy + 1];
@@ -1071,6 +1091,11 @@ function figura(nome, posa) {
     if (s.dorso) t.pezzo(NERO, q => {         // uno scudo tondo portato sulla schiena, che spunta da dietro
       const [bordo, dentro, luce] = s.dorso, a = sx - m - 3, b = sy + 6;
       q.ellisse(a, b, 8, 9, bordo); q.ellisse(a, b, 6, 7, dentro); q.linea(a - 5, b - 3, a - 5, b + 3, luce); q.rett(a - 3, b - 1, 3, 3, bordo);
+    });
+    if (s.faretra) t.pezzo(NERO, q => {       // una faretra piena, che spunta da dietro la spalla
+      const [cuoio, ombra, penne, asta] = s.faretra, a = sx - m - 3, b = sy + 9;
+      for (const [u, v] of [[-7, -15], [-3, -17], [-10, -11]]) { q.linea(a + u / 2, b - 5, a + u, b + v, asta); q.rett(a + u - 1, b + v - 2, 3, 4, penne); q.rett(a + u, b + v - 2, 1, 4, asta); }
+      q.poligono([[a - 8, b - 6], [a - 1, b - 9], [a + 4, b + 6], [a - 1, b + 8]], cuoio); q.linea(a - 7, b - 5, a - 1, b + 7, ombra, 2); q.linea(a - 8, b - 6, a - 1, b - 9, penne, 2);
     });
     if (s.manto) t.pezzo(NERO, q => {
       if (s.vento) {                            // corto e tirato indietro dalla corsa, con due punte
@@ -1232,6 +1257,10 @@ function figura(nome, posa) {
       const [c, ombra, carta] = s.borsa; for (const [a, l] of [[bx - m - 6, 7], [bx + m - 2, 8]]) { for (const d of [0, 3]) q.rett(a + 1 + d, by - 3 - d % 2, 3, 4, carta); q.rett(a, by, l, 8, c); q.rett(a, by, l, 3, ombra); q.rett(a + 3, by + 2, 2, 2, s.cinta); }
     });
     if (s.chiavi) t.pezzo(NERO, q => { q.ellisse(bx - 2, by + 4, 2, 2, s.chiavi); for (const d of [-4, -2, 0]) q.rett(bx + d, by + 6, 1, 4 + d % 4, s.chiavi); });   // le chiavi di tutte le case
+    if (s.chiuso) t.pezzo(NERO, q => {        // il manto chiuso davanti fino alle ginocchia: non si muove niente
+      const [c, ombra, orlo] = s.chiuso, z = TERRA - 5;
+      q.poligono([[sx - m - 2, sy - 3], [sx + m + 1, sy - 3], [bx + m + 3, z], [bx - m - 4, z]], c); q.linea(sx - m - 1, sy, bx - m - 2, z, ombra, 3); q.linea(sx + 2, sy, bx + 3, z, ombra); q.rett(bx - m - 4, z - 1, m * 2 + 8, 2, orlo);
+    });
     if (s.registro) t.pezzo(NERO, q => {        // il registro dei morti, legato alla cinta con lo spago: copertina, pagine e un segnalibro
       const [c, ombra, carta, spago] = s.registro, a = bx - m + 1, b = by + 3;
       q.linea(a + 3, by, a + 1, b + 1, spago); q.linea(a + 4, by, a + 7, b + 1, spago);
@@ -1266,6 +1295,11 @@ function figura(nome, posa) {
     if (s.monete) t.pezzo(NERO, q => { for (let i = -m + 1; i <= m; i += 3) { q.ellisse(bx + i, by + 2 + (i + m) % 2, 1.7, 1.7, s.monete[0]); q.rett(bx + i - 0.5, by + 1.5 + (i + m) % 2, 1, 1, s.monete[1]); } });   // il conto dei desideri, infilato alla cinta
     if (s.treccia) t.pezzo(NERO, q => { q.linea(sx - 5 + p.testa[0], sy - 11, sx - 9, sy - 5, s.capelli, 3); q.linea(sx - 9, sy - 5, sx - 8, sy + 3, s.capelli, 2); q.punto(sx - 8, sy - 5, s.capelliLuce); q.rett(sx - 9, sy, 2, 1, s.cinta); });
     testa(t, sx + 1 + p.testa[0], sy - 9 + p.testa[1], s, p.chiusi);
+    if (s.bolle) t.pezzo(NERO, q => {         // l'aria che le resta: due bolle piccole e una grande, vuota dentro
+      const [aria, luce] = s.bolle, X = sx + 12 + p.testa[0], Y = sy - 13;
+      for (const [a, b] of [[-2, 7], [-2, -5]]) { q.rett(X + a, Y + b, 2, 2, aria); q.punto(X + a, Y + b, luce); }
+      q.rett(X + 1, Y, 3, 1, aria); q.rett(X + 1, Y + 4, 3, 1, aria); q.rett(X, Y + 1, 1, 3, aria); q.rett(X + 4, Y + 1, 1, 3, aria); q.punto(X + 1, Y + 1, luce);
+    });
     if (s.foglie) t.pezzo(NERO, q => { for (let i = -m - 1; i <= m; i += 3) { q.poligono([[sx + i - 1, sy - 3], [sx + i + 2, sy - 3], [sx + i + (i < 0 ? -1 : 2), sy + 2]], s.foglie[0]); q.punto(sx + i, sy - 2, s.foglie[1]); } });
     if (s.funghi) t.pezzo(NERO, q => { for (const [a, h, r] of [[-5, -3, 3], [-8, 1, 2]]) { q.rett(sx + a, sy + h, 2, 3, s.funghi[1]); q.poligono([[sx + a - r + 1, sy + h], [sx + a + 1, sy + h - r], [sx + a + r + 1, sy + h]], s.funghi[0]); q.punto(sx + a + 1, sy + h - 1, s.funghi[1]); } });
   });

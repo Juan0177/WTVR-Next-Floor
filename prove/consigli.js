@@ -32,6 +32,7 @@ const SITUAZIONI = {
   puntiPersi: ['cripta', [], 'lui', s => { s.punti = R.puntiMassimi(s); }],
   carica: ['cripta', [], 'lui', (s, D) => { const n = s.nemici[0]; n.tipo = 'bruto'; n.turni = D.nemici.bruto.schema.indexOf('carica') + 1; n.inCarica = true; }],
   inDue: ['castello', ['pietra', 'chierica'], 'lui', s => s.eroi.forEach(e => { e.energia = 999; })],
+  ultiSola: ['cripta', ['chierica'], 'lui', s => { s.eroi = s.eroi.filter(e => e.id !== 'lei'); Object.assign(s.eroi[0], { ulti: 'chiResta', energiaMassima: 90 }); }],
   ultiPropria: ['fucina', ['chierica'], 'lui', s => { s.eroi.find(e => e.id === 'chierica').energia = 999; }],
   parata: ['teatro', ['assassino'], 'lui', s => s.eroi.forEach(e => { e.protetto = 1; })],
   morale: ['fucina', ['chierica'], 'lui', s => { s.eroi[0].sconforto = 3; }],
@@ -90,7 +91,7 @@ for (const lingua of ['en', 'it']) test('i testi ci sono, non hanno buchi e stan
     assert.ok(T.voci[id].nome && T.voci[id].testo, id);
     assert.deepEqual(Object.keys(T.voci[id]), Object.keys(TESTI.en.grafica.consigli.voci[id]), id);
     for (const quale of Object.keys(T.voci[id]).slice(1)) {
-      const suoi = { chi: 'Fosca', uno: 'Clara', due: 'Rocco', serveUno: 100, serveDue: 100, nemico: 'Guardastelle B', quale: 'Benedizione', strati: 3, punti: 5, regola: 'Una volta per parte', roundFuria: 15, moltFuria: 2 };
+      const suoi = { chi: 'Fosca', altro: 'Clara', uno: 'Clara', due: 'Rocco', serveUno: 100, serveDue: 100, nemico: 'Guardastelle B', quale: 'Benedizione', strati: 3, punti: 5, regola: 'Una volta per parte', roundFuria: 15, moltFuria: 2 };
       const testo = Consigli.testo(p, id, quale, suoi), righe = [''];
       assert.doesNotMatch(testo, /[{}]|undefined/, id);
       assert.doesNotMatch(T.voci[id][quale], /[—→]|\btocca (il|la|lo|i|un)\b|\btap\b/i, id);

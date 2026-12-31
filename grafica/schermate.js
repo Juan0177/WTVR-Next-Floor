@@ -549,10 +549,11 @@ class Schermate extends Phaser.Scene {
     return x?.voci.length ? t(perso ? 'perso' : 'con', { ulti: corto ? this.nomeUltiCorto(x.ulti) : this.partita.nomeMossa(x.ulti), effetti: x.voci.map(([voce, valore, dentro]) => t(dentro ? `${voce}.${dentro}` : voce, { valore })).join(', ') }) : '';
   }
   nomeUltiCorto(u) { return TESTI[this.partita.lingua].ulti[u].breve || this.partita.nomeMossa(u); }
-  // Perché adesso quel pezzo alla ulti non fa niente: chi lo porta ne ha scelta un'altra. Vuoto se serve
+  // Perché adesso quel pezzo alla ulti non fa niente: chi lo porta ne ha scelta un'altra, o è una di quelle che valgono solo senza l'altro. Vuoto se serve
   ultiNonPortata(id) {
-    const { partita: p } = this, pr = p.progressi, { per } = D.gear[id];
+    const { partita: p } = this, pr = p.progressi, { per, ulti } = D.gear[id];
     if (R.serveAdesso(pr, id)) return '';
+    if (D.ulti[ulti].sola) { const sua = R.solaDi(pr, per); return p.t('grafica.scheda.' + (sua === ulti ? 'gearSola' : 'gearAltraSola'), { chi: p.nomeEroe(per), altro: p.nomeEroe(Glossario.altro(per)), ulti: p.nomeMossa(sua) }); }
     return R.ultiDi(per) ? p.t('gearUlti.nonPortata', { chi: p.nomeEroe(per), ulti: p.nomeMossa(R.propriaDi(pr, per)) }) : p.t('gearUlti.nonPortataInsieme', { ulti: p.nomeMossa(pr.ulti) });
   }
   // Tutto ciò che fa un pezzo, su una riga. salta: che cosa si legge già altrove

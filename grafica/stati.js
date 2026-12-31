@@ -33,17 +33,21 @@ const Stati = {
   scena(p) {
     return [...['attive', 'prossime'].flatMap(k => p.leggi?.[k] || []), p.nascosti?.length && 'carte', R.conPubblico(p.stato) && 'pubblico', [...p.vista.values()].some(u => u.lato === 'eroi' && u.pv > 0 && u.scudo > 0) && 'scudo'].filter(Boolean);
   },
-  // Chi può aver dato gli scudi alla squadra, e con che cosa: [id, [nodo, 'grazia' o una mossa]]. Con certi pezzi li dà anche la ulti di John e Jane: vale chi li indossa
+  // Chi può aver dato gli scudi alla squadra, e con che cosa: [id, [nodo, 'grazia' o una mossa]]. Con certi pezzi li dà anche una ulti che da sola non lo farebbe, compresa quella di John e Jane insieme: vale chi li indossa
   fontiScudo(s) {
+    const insieme = R.coppia(s).length > 1 ? s.ulti : null;
     return s.eroi.map(e => {
-      const { passiva, skill } = D.personaggi[e.id], ulti = R.ultiScelta(e), grazia = passiva === 'grazia', pezzo = e.perUlti.map(g => D.gear[g]).find(g => g.ulti === s.ulti && g.piu?.scudoParte);
-      return [e.id, [...(grazia && s.nodi.includes('scudoIniziale') ? ['scudoIniziale'] : []), ...(grazia ? ['grazia'] : []), ...[...skill, ulti].filter(id => { const k = D.skill[id] || D.ulti[id]; return k?.scuda || k?.scudoParte; }), ...(pezzo && !D.ulti[s.ulti].di ? [s.ulti] : [])]];
+      const { passiva, skill } = D.personaggi[e.id], ulti = R.ultiScelta(e), grazia = passiva === 'grazia', scuda = id => { const k = D.skill[id] || D.ulti[id]; return k?.scuda || k?.scudoParte; };
+      const daGear = [ulti, insieme].filter(u => u && !scuda(u) && e.perUlti.some(g => D.gear[g].ulti === u && D.gear[g].piu?.scudoParte));
+      return [e.id, [...(grazia && s.nodi.includes('scudoIniziale') ? ['scudoIniziale'] : []), ...(grazia ? ['grazia'] : []), ...[...skill, ulti].filter(scuda), ...daGear]];
     }).filter(([, come]) => come.length);
   },
   // [stato, quante volte]. Per primi quelli che contano di più: il cerone fa male, il morale basso toglie danni, e chi è già stato rialzato non si rialza più
   // vista: tutti quelli in scena, per sapere quanta vita manca alla squadra
+  // Guardia e Copertura valgono solo tra John e Jane: per chi è in campo senza l'altro sarebbero icone che non fanno niente
   // spinta: quanta energia in più danno a John e Jane le loro ferite, con Promessa da bambini
   eroe(u, sfidato, vista, spinta = 0) {
-    return [...['conto', 'cerone', 'reati', 'sconforto', 'demoralizzato', 'nonMorto', 'pallore', 'maleficio', 'rialzato', 'guardia', 'copertura', 'assolto', 'benedetto', 'provoca', 'granito', 'protetto', 'filo', 'schiena', 'ancora', 'certo', 'fuoriTurno', 'agguato', 'raffica', 'vigila', 'cova', 'attira', 'germogli', 'tuono', 'sovraccarico', 'impeto'].map(id => [id, id === 'sconforto' ? this.turni(u[id]) : u[id]]), ['unione', u.unione?.turni], ['spinta', D.personaggi[u.id]?.ruolo === 'protagonista' && u.pv > 0 ? spinta : 0], ['sfidato', sfidato ? 1 : 0], ['votiva', u.votiva ? Math.round(R.ricarica([...vista.values()].filter(v => v.lato === 'eroi'), u) * 100) : 0], ['lento', u.lento], ['scotta', u.scotta], ['trafitto', u.trafitto]].filter(([, n]) => n);
+    const solo = D.personaggi[u.id]?.ruolo === 'protagonista' && vista.has(u.id) && ![...vista.values()].some(v => v.id !== u.id && D.personaggi[v.id]?.ruolo === 'protagonista');
+    return [...['conto', 'cerone', 'reati', 'sconforto', 'demoralizzato', 'nonMorto', 'pallore', 'maleficio', 'rialzato', 'guardia', 'copertura', 'assolto', 'benedetto', 'provoca', 'granito', 'protetto', 'filo', 'schiena', 'ancora', 'certo', 'fuoriTurno', 'agguato', 'raffica', 'vigila', 'cova', 'attira', 'germogli', 'tuono', 'sovraccarico', 'impeto'].map(id => [id, id === 'sconforto' ? this.turni(u[id]) : u[id]]), ['unione', u.unione?.turni], ['spinta', D.personaggi[u.id]?.ruolo === 'protagonista' && u.pv > 0 ? spinta : 0], ['sfidato', sfidato ? 1 : 0], ['votiva', u.votiva ? Math.round(R.ricarica([...vista.values()].filter(v => v.lato === 'eroi'), u) * 100) : 0], ['lento', u.lento], ['scotta', u.scotta], ['trafitto', u.trafitto]].filter(([id, n]) => n && !(solo && ['guardia', 'copertura'].includes(id)));
   },
 };

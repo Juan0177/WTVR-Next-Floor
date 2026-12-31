@@ -45,7 +45,7 @@ Object.assign(Schermate.prototype, {
       mossa: id => ({ testo: () => this.sq('scambia'), vivo: true, azione: () => this.cominciaScambio(id) }),
       conChi: id => ci.filter(x => !(squadre.find(l => l.includes(id)) || fuori).includes(x)),
       scambia: (a, b) => { pr.stampede.squadre = squadre.map(l => l.map(x => (x === a ? b : x === b ? a : x))); },
-      nota: this.sq('conChi'), avviso: this.insiemeStampede(squadre) ? '' : this.st('divisi'), allarme: this.rivaliStampede(squadre) ? this.allarmeStampede(squadre) : '',
+      nota: this.sq('conChi'), avviso: this.avvisoDivisi(squadre), allarme: this.rivaliStampede(squadre) ? this.allarmeStampede(squadre) : '',
     };
   },
 
@@ -290,11 +290,14 @@ Object.assign(Schermate.prototype, {
   },
 
   // --- Le ulti di tutti ---------------------------------------------------------------
-  // Una riga per personaggio con tutte quelle che ha, così si confrontano prima di scegliere. John e Jane ne hanno una in due, se sono insieme
+  // Una riga per personaggio con tutte quelle che ha, così si confrontano prima di scegliere. John e Jane ne hanno una in due, se sono insieme; divisi, ognuno ha le sue da quando si aprono
   parteUlti(f, M, posto) {
     const { partita: p } = this, pr = p.progressi, C = ASPETTO.colori, { lato, ulti: { minima, massima, alta, tra } } = ASPETTO.squadra, voci = [];
     if (M.avviso) f.paragrafo(M.avviso, C.oro);
-    const righe = M.gruppi.map(g => { const due = ['lui', 'lei'].every(id => g.ids.includes(id)); return { g, chi: [...(due ? [['lui', 'lei']] : []), ...g.ids.filter(id => R.ultiDi(id)).map(id => [id])].map(ids => ({ ids, ulti: this.vociUlti(ids[0], pr).filter(v => !v.con) })) }; });
+    const righe = M.gruppi.map(g => {
+      const due = ['lui', 'lei'].every(id => g.ids.includes(id)), daSolo = id => R.daSoloIn(g.ids, id);
+      return { g, chi: [...(due ? [['lui', 'lei']] : []), ...g.ids.filter(id => R.ultiDi(id) || (daSolo(id) && R.soleAperte(pr))).map(id => [id])].map(ids => ({ ids, ulti: this.vociUlti(ids[0], pr).filter(v => !v.con && !!v.sola === (ids.length < 2 && daSolo(ids[0]))) })) };
+    });
     for (const { chi } of righe) for (const { ids, ulti } of chi) voci.push(...ulti.map(v => ({ ...v, di: ids[0] })));
     if (!voci.some(v => v.u === this.ultiVista)) this.ultiVista = voci.find(v => v.sua).u;
     const vista = voci.find(v => v.u === this.ultiVista), fa = v => (v.scelta && !v.sua ? () => { if (this.ultiAScelta(v.di, pr).scegli(v.u)) { this.ultiVista = v.u; this.cambiata(); } } : this.versoSala(v));

@@ -6,8 +6,9 @@ function progressi(quante, livello, oro, trovati = true) {
   const p = R.nuoviProgressi();
   p.reclute = TUTTI.filter(id => DATI.personaggi[id]?.arrivo);
   REGIONI.slice(0, quante).forEach(r => { p.completate[r] = 1; });
-  if (quante === REGIONI.length) { Object.assign(p, { quest: 3, oro: 1e9 }); R.costruisciGilda(p); for (const id of Object.keys(DATI.gilda.personaggi)) R.arruola(p, id); }
-  for (const [id, g] of Object.entries(D.gear)) if (id in p.gear && (!g.unico || (trovati && p.completate[g.unico]))) p.gear[id] = Math.max(g.unico ? 1 : 0, livello(R.livelloMassimo(p, id)));
+  if (quante === REGIONI.length) { Object.assign(p, { quest: 3, oro: 1e9 }); p.stampede.vinte = 1; R.costruisciGilda(p); for (const id of Object.keys(DATI.gilda.personaggi)) R.arruola(p, id); }
+  // Il gear per le ulti in solitaria non si può avere prima che si aprano
+  for (const [id, g] of Object.entries(D.gear)) if (id in p.gear && (R.soleAperte(p) || !D.ulti[g.ulti]?.sola) && (!g.unico || (trovati && p.completate[g.unico]))) p.gear[id] = Math.max(g.unico ? 1 : 0, livello(R.livelloMassimo(p, id)));
   p.oro = oro;
   return p;
 }
