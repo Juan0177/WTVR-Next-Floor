@@ -6,23 +6,26 @@
 // così regge un cambio di formato a metà, e chi salta non lascia niente in giro
 class Buca {
   constructor(stanza, preso, resta) {
-    Object.assign(this, { stanza, preso: stanza.attori.get(preso), resta: stanza.attori.get(resta), larga: 0, sale: 0, presa: 0, corre: 0, giu: 0, strappo: 0, moti: [] });
+    Object.assign(this, { stanza, preso: stanza.attori.get(preso), resta: stanza.attori.get(resta), larga: 0, sale: 0, passo: 0, presa: 0, corre: 0, giu: 0, strappo: 0, moti: [] });
     this.terra = stanza.add.graphics().setDepth(PIANI.ombre - 1);
   }
+  // Alle loro spalle, tanto indietro quanto è lungo quel braccio. Se la stanza finisce prima, il passo indietro lo fa chi sta per essere preso
+  get mano() { const { presa, piedi } = ASPETTO.unita.entita; return presa ? presa[0] - piedi[0] : 80; }
   get posto() {
     const { stanza: { formato: F }, preso, resta } = this, { buca } = ASPETTO.mezzanino;
-    return [Math.max(F.inquadra[0] + buca.bordo, Math.min(preso.casa.x, resta.casa.x) - buca.dietro), Math.max(preso.casa.y, resta.casa.y) - 4];
+    return [Math.max(F.inquadra[0] + buca.bordo, Math.min(preso.casa.x - this.mano, resta.casa.x - buca.dietro)), Math.max(preso.casa.y, resta.casa.y) - 4];
   }
   muovi(verso, ms, altro) { this.moti.push(this.stanza.tweens.add({ targets: this, ...verso, duration: ms, ease: 'Sine.easeInOut', onUpdate: () => this.posa(), ...altro })); }
   // Chi sta dentro alla buca si vede solo fino all'orlo. fuori: da 0 a 1, quanto ne sporge
   taglia(sprite, a, y, fuori) { const alto = Math.round(a.piedi[1] * (1 - fuori)); sprite.setY(y + alto).setCrop(0, 0, a.largo, fuori < 1 ? Math.max(0, a.piedi[1] - alto) : a.alto); }
   posa() {
-    const { terra: g, preso, resta, entita, larga, presa, corre, giu } = this, { buca, presa: dove } = ASPETTO.mezzanino, [x, y] = this.posto, tra = (da, a, k) => Math.round(da + (a - da) * k);
+    const { terra: g, preso, resta, entita, larga, presa, corre, giu } = this, { buca, presa: dove } = ASPETTO.mezzanino, [x, y] = this.posto, tra = (da, a, k) => Math.round(da + (a - da) * k), qui = preso.casa.x + Math.round(Math.max(0, x + this.mano - preso.casa.x) * this.passo);
     g.clear();
     buca.colori.forEach((c, i) => { const l = Math.round(buca.largo * larga) - i * 3, a = Math.round(buca.alto * larga) - i * 2; if (l > 2 && a > 1) g.fillStyle(c).fillEllipse(x, y, l * 2, a * 2, 40); });
     if (entita) { entita.setX(x); this.taglia(entita, ASPETTO.unita.entita, y, this.sale); }
+    if (this.passo && !presa) preso.sprite.setX(qui);
     if (presa) {
-      preso.sprite.setX(tra(preso.casa.x, x + dove.preso * (1 - giu * 0.7), presa) + this.strappo);
+      preso.sprite.setX(tra(qui, x + dove.preso * (1 - giu * 0.7), presa) + this.strappo);
       this.taglia(preso.sprite, preso.a, tra(preso.casa.y, y, presa), 1 - giu);
       if (giu) preso.ombra.setVisible(false);
     }
@@ -44,6 +47,7 @@ class Buca {
     this.luce = stanza.luci.accendi(this.entita, ASPETTO.luci.colpoForte, 'fredda', -Math.round(a.piedi[1] / 2));
     this.posa();
     this.muovi({ sale: 1 }, tempi.sale);
+    this.muovi({ passo: 1 }, tempi.passo, { delay: tempi.sale * 0.35 });
     await scena.attesa(tempi.sale + 300);
   }
   async afferra(scena) {

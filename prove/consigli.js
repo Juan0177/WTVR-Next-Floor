@@ -15,6 +15,7 @@ function comincia(regione, squadra = [], attore = 'lui', gilda = false) {
   let q = R.nuoviProgressi();
   for (const z of ZONE.slice(0, ZONE.indexOf(regione))) { q.completate[z] = 1; q.vinti[DATI.regioni[z].capo] = 1; }
   if (['giardino', 'pozzo'].includes(regione)) q = R.tuttaLaGilda(q);
+  if (regione === 'mezzanino') { Object.assign(q, { guida: attore }); q.stampede.vinte = 1; R.rapisci?.(q); }   // ci si va solo quando ne manca uno
   for (const id of squadra) { if (!q.reclute.includes(id)) q.reclute.push(id); R.scegliRecluta(q, id); }
   const s = gilda ? R.iniziaOndate(R.tuttaLaGilda(Object.assign(q, { vinti: { ...q.vinti, [D.ondate.dopo]: 1 } })), 5, 'cripta', Object.keys(DATI.gilda.personaggi)) : R.iniziaRun(q, 5, false, regione);
   if (s.fase === 'schieramento') { R.entraMeta(s); q.lezioni = []; }

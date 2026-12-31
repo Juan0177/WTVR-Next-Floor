@@ -377,9 +377,12 @@ test('John e Jane ne parlano una volta sola: quando i boss escono e quando torna
   const altre = Object.keys(ASPETTO.borgo.scene).filter(s => !['risorti', 'quiete'].includes(s));
   for (const lingua of LINGUE) {
     const b = villaggio('giardino', { lingua, dove: 'torre', scene: [...altre, 'moneta'] }), { scene, stampede } = { scene: ASPETTO.borgo.scene, ...b.partita.progressi };
+    let rapiti = 0; b.partita.rapimento = async () => { rapiti++; };   // la scena è in mezzanino-pagine.js: qui conta che parta subito dopo
     await b.racconta(); assert.equal(b.detto.length, scene.risorti.length); assert.ok(b.partita.scene.includes('risorti'));
     stampede.vinte = 1; b.arriva('cimitero', 'fossa'); b.detto.length = 0;
     await b.racconta(); assert.equal(b.detto.length, scene.quiete.length);
+    assert.equal(rapiti, R.daRapire ? 1 : 0);
+    if (rapiti) b.partita.progressi.stampede.vinte = 0;     // qui non manca nessuno
     b.detto.length = 0; b.arriva('borgo', 'torre'); await b.racconta(); assert.deepEqual(b.detto, []);
     assert.doesNotMatch(b.detto.join(), /undefined|\{/);
   }

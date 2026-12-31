@@ -546,8 +546,8 @@ const ASPETTO = {
                  lei: { voci: ['resta', 'preso', 'resta', 'preso', 'entita', 'preso', 'entita', 'resta', 'entita', 'preso', 'entita', 'resta', 'resta'], esce: 4, afferra: 7, giu: 10, chiude: 11 } },
     ritorno: { lui: { voci: ['resta', 'resta', 'preso', 'resta', 'preso', 'resta', 'preso', 'resta', 'preso', 'resta', 'preso'], sveglio: 10 },
                lei: { voci: ['resta', 'resta', 'resta', 'preso', 'resta', 'preso', 'resta', 'preso', 'resta', 'preso'], sveglio: 8 } },
-    buca: { largo: 38, alto: 11, dietro: 70, bordo: 44, colori: [0x5a4438, 0x3a2c28, 0x0e0c16] }, presa: { preso: 34, resta: 62 },
-    tempi: { apre: 340, sale: 1100, trascina: 420, tira: 260, giu: 900, chiude: 380, silenzio: 1100 },
+    buca: { largo: 38, alto: 11, dietro: 58, bordo: 42, colori: [0x5a4438, 0x3a2c28, 0x0e0c16] }, presa: { preso: 34, resta: 62 },
+    tempi: { apre: 340, sale: 1100, passo: 360, trascina: 420, tira: 260, giu: 900, chiude: 380, silenzio: 1100 },
   },
 
   // La fine (finale.js). voci: chi dice ogni frase di grafica.finale. chi: chi resta quassù, altro: chi torna a casa; torre: la Torre; narra: nessuno, è solo quello che succede
