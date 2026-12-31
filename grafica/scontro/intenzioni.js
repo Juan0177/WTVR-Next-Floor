@@ -129,6 +129,10 @@ Object.assign(Pannello.prototype, {
       const r = [Math.round(x), y, l, h];
       if (x >= sinistra && x + l <= destra && libero(r, 1)) { posto = r; break; }
     }
+    if (!posto && base < cima) {                // e se nemmeno lì c'è posto, addosso a lui: sotto alla sua vita, che così si legge
+      const r = [Math.max(sinistra, Math.min(destra - l, Math.round(cx - l / 2))), targa[1] + targa[3] + 2, l, h];
+      if (r[1] + h < cy - 20 && libero(r, 1)) posto = r;
+    }
     return posto ? { posto, copre: false } : { posto: [Math.max(sinistra, Math.min(destra - l, Math.round(cx - l / 2))), Math.max(cima, base), l, h], copre: true };
   },
   intento({ t: { g, pezzi }, su, attore, targa, riquadri, l, h }, posto) {

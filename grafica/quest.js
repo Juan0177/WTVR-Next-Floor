@@ -2,7 +2,7 @@
    Prima ancora, il capogilda in bancarotta alla porta della zona 8. Sono scene del borgo: quando succedono lo dicono le regole (progressi.quest, R.passante, R.nellaGilda), le parole sono in grafica.quest e grafica.scene di TESTI. */
 Object.assign(Borgo.prototype, {
   // Il passante sta davanti alla torre solo finché la sfida è da fare
-  gentePassante(nome) { const [x, y, verso] = MAPPE.borgo.passante; return nome === 'borgo' && R.passante(this.partita.progressi) ? [{ id: 'passante', x, y, verso }] : []; },
+  gentePassante(nome) { const [x, y, verso] = MAPPE.borgo.passante; return nome === 'borgo' && !this.rapito && R.passante(this.partita.progressi) ? [{ id: 'passante', x, y, verso }] : []; },
   // Assunti tutti gli altri, manca solo lui
   daCercare() {
     const { gilda } = this.partita.progressi, { chi } = DATI.gilda.quest;
@@ -41,7 +41,8 @@ Object.assign(Borgo.prototype, {
   // La prima volta è una scena; poi basta la riga che dice a che punto si è
   async indizio() {
     if (!this.partita.scene.includes('indizio')) { await this.battute('indizio'); this.segnaScena('indizio'); }
-    await this.dice(this.persona('capogilda'), () => this.t(`quest.dove.${Math.min(2, this.partita.progressi.quest)}`));
+    const { quest } = this.partita.progressi;
+    await this.dice(this.persona('capogilda'), () => this.t(this.rapito && quest > 1 ? 'sole.dove' : `quest.dove.${Math.min(2, quest)}`));   // il passante aspetta che siano di nuovo in due
   },
   async proponeSfida() {
     const { partita: p } = this, nota = p.scene.includes('passante');

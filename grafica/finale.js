@@ -7,23 +7,25 @@ Object.assign(Partita.prototype, {
   // Prima di aprire una pagina: c'è una scena che viene prima? La fa partire e dice di sì
   daRaccontare(luogo) {
     if (luogo === 'riposo' && this.stato?.regione === 'cima' && !this.scene.includes('pianerottolo')) { this.pianerottolo(); return true; }
+    if (luogo === 'villaggio' && this.attendeRitorno?.()) { this.ritorno(); return true; }
     if (luogo === 'villaggio' && this.attendeFinale()) { this.offerta(); return true; }
     return false;
   },
-  // Una scena sopra alla stanza. Restituisce false se nel frattempo si è andati altrove. chi: chi si vede in piedi
-  async scenaCima(scena, chi = [], piano = D.regioni.cima.piani.length) {
+  scenaCima(scena, chi, piano = D.regioni.cima.piani.length) { return this.scenaIn('cima', piano, scena, chi); },
+  // Una scena sopra alla stanza di una zona, o del cimitero. Restituisce false se nel frattempo si è andati altrove. chi: chi si vede in piedi
+  async scenaIn(luogo, piano, scena, chi = []) {
     this.ferma();
     this.occupato = true;
     const { stanza, pannello, schermate, giro } = this;
     schermate.chiudi();
     this.vista.clear();
     stanza.svuota();
-    stanza.ambiente('cima', piano);
-    stanza.comparsa = { regione: 'cima', eroi: chi };   // fuori da una run non c'è una squadra in campo: il posto lo dà chi è in scena
+    stanza.ambiente(luogo, piano);
+    stanza.comparsa = { regione: luogo, eroi: chi };   // fuori da una run non c'è una squadra in campo: il posto lo dà chi è in scena
     for (const u of chi) stanza.entra(u, 'eroi');
     stanza.comparsa = null;
     pannello.nascondi(true);
-    await stanza.introduzione.mostra('cima', this, scena);
+    await stanza.introduzione.mostra(luogo, this, scena);
     pannello.nascondi(false);
     if (giro !== this.giro) return false;
     this.occupato = false;
@@ -38,7 +40,8 @@ Object.assign(Partita.prototype, {
     this.prepara();
     this.schermate.vai('riposo');
   },
-  inDue() { return R.runInsieme(this.progressi).eroi.filter(e => ['lui', 'lei'].includes(e.id)); },
+  inDue() { return ['lui', 'lei'].map(id => this.inPiedi(id)); },    // tutti e due, anche quando si rivede un finale e uno manca
+  inPiedi(id, pv = 1) { return { id, tipo: id, lato: 'eroi', pv, pvMax: 1 }; },
   async offerta() {
     const quale = this.progressi.finali.length ? 'ancora' : 'offerta', torre = () => this.tFinale('torre');
     if (!await this.scenaCima({ voci: ASPETTO.finale.voci[quale], chiave: 'grafica.finale.' + quale, titolo: torre, nomi: { torre }, sagoma: ASPETTO.finale.sagoma }, this.inDue())) return;

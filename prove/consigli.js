@@ -6,7 +6,7 @@ const ASPETTO = require('../grafica/aspetto.js'), larghe = Object.fromEntries(JS
 const memoria = new Map(), localStorage = { getItem: k => memoria.get(k) ?? null, setItem: (k, v) => memoria.set(k, v) };
 const finto = () => new Proxy({ input: {} }, { get: (o, k, io) => o[k] ?? (() => io) });
 const { Partita, Guida, VOCI_CONSIGLI, Consigli, Controller, R } = new Function('ASPETTO', 'DATI', 'TESTI', 'traduci', 'creaRegole', 'Phaser', 'Effetti', 'PIANI', 'location', 'Vestiti', 'Salvataggio', 'localStorage', 'Schermate', 'Pannello', 'ETICHETTE', 'SEGNI_SCHEDA',
-  ['mattoni.js', 'glossario.js'].map(leggi).join('\n') + leggi('schermate.js').match(/^class Foglio[\s\S]*?^}/m)[0] + ['partita.js', 'scontro/insieme.js', 'scuola.js', 'consigli.js', 'casa.js', 'cima.js', 'finale.js', 'controller.js'].map(leggi).join('\n') + '; return { Partita, Guida, VOCI_CONSIGLI, Consigli, Controller, R };')(
+  ['mattoni.js', 'glossario.js'].map(leggi).join('\n') + leggi('schermate.js').match(/^class Foglio[\s\S]*?^}/m)[0] + ['partita.js', 'scontro/insieme.js', 'scuola.js', 'consigli.js', 'casa.js', 'cima.js', 'finale.js', 'mezzanino.js', 'controller.js'].map(leggi).join('\n') + '; return { Partita, Guida, VOCI_CONSIGLI, Consigli, Controller, R };')(
   ASPETTO, DATI, TESTI, traduci, creaRegole, { Scene: class {} }, { fai() {}, tocco: f => f() }, { pannello: 0 }, { search: '' }, { aggiorna() {} }, { salva: () => true }, localStorage, class {}, class {}, [], []);
 const D = R.dati, ZONE = Object.keys(DATI.regioni);
 
@@ -15,6 +15,7 @@ function comincia(regione, squadra = [], attore = 'lui', gilda = false) {
   let q = R.nuoviProgressi();
   for (const z of ZONE.slice(0, ZONE.indexOf(regione))) { q.completate[z] = 1; q.vinti[DATI.regioni[z].capo] = 1; }
   if (['giardino', 'pozzo'].includes(regione)) q = R.tuttaLaGilda(q);
+  if (regione === 'mezzanino') { Object.assign(q, { guida: attore }); q.stampede.vinte = 1; R.rapisci?.(q); }   // ci si va solo quando ne manca uno
   for (const id of squadra) { if (!q.reclute.includes(id)) q.reclute.push(id); R.scegliRecluta(q, id); }
   const s = gilda ? R.iniziaOndate(R.tuttaLaGilda(Object.assign(q, { vinti: { ...q.vinti, [D.ondate.dopo]: 1 } })), 5, 'cripta', Object.keys(DATI.gilda.personaggi)) : R.iniziaRun(q, 5, false, regione);
   if (s.fase === 'schieramento') { R.entraMeta(s); q.lezioni = []; }
@@ -48,6 +49,7 @@ const SITUAZIONI = {
   perfora: ['pozzo', [], 'lui', (s, D) => { const n = s.nemici[0], a = Object.keys(D.azioniNemici).find(a => D.azioniNemici[a].perfora && !D.azioniNemici[a].tutti && Object.values(D.nemici).some(x => x.schema.includes(a))); n.tipo = Object.keys(D.nemici).find(t => D.nemici[t].schema.includes(a)); n.turni = D.nemici[n.tipo].schema.indexOf(a); }],
   moneta: ['pozzo', [], 'lui', () => {}],
   quote: ['cima', [], 'lui', s => { s.quote.paga = ['lui']; }],
+  aperture: ['mezzanino', [], 'lui', s => { const n = s.nemici[0]; Object.assign(n, { tipo: 'guardarobiera', barra: 1 }); s.apertura = { bersaglio: n.id, come: 'forte', da: n.id, fatta: false, turno: false, fino: 99, serie: 0, errori: 0, lasciate: 0, grazia: false, giro: 1 }; }],
   cerone: ['teatro', [], 'lui', s => { s.eroi[0].cerone = 2; }],
   barre: ['teatro', [], 'lui', s => { s.nemici[0].tipo = 'maschera'; }],
   tracce: ['cripta', [], '', s => { s.nemici[0].traccia = 'fuoco'; }, true],
@@ -108,7 +110,7 @@ for (const { id } of VOCI_CONSIGLI) test(`${id}: scatta nella sua situazione, si
   assert.equal(await x.aspetta(), id);
   assert.ok(g.attende && p.occupato && p.salvati && p.consigliVisti.includes(id));
   assert.match(g.voce.testo, /^.{40,}$/); assert.doesNotMatch(g.voce.testo + g.voce.titolo, /[{}]|undefined|null/);
-  assert.ok([g.voce.mostra].flat().every(m => /^(punti|turni|mosse|favore|leggi|moneta|quote|regola|insieme|(mossa|ulti|scheda|nemico|intenzione|stati):\w+)$/.test(m)), [g.voce.mostra].join());
+  assert.ok([g.voce.mostra].flat().every(m => /^(punti|turni|mosse|favore|leggi|moneta|quote|apertura|regola|insieme|(mossa|ulti|scheda|nemico|intenzione|stati):\w+)$/.test(m)), [g.voce.mostra].join());
   await x.letto();
   assert.ok(!p.occupato && !g.attende);
   p.consigliQui = { round: 0, quanti: 0 };
