@@ -247,7 +247,7 @@ test('Solleone e Lana grossa valgono solo nella loro metà, per tutte e due le s
   vicino(misura('lanaGrossa', 1, 'storia')[1], lanaGrossa.subiti); vicino(misura('lanaGrossa', 0, 'storia')[1], 1);
 });
 test('Cambio della guardia dà energia a chi entra per secondo, Equinozio punti a ogni metà', () => {
-  const { s } = nuova(4);
+  const { s } = nuova(4, Object.assign(progressi(), { substat: null }));   // energia senza substat
   R.entraMeta(s); vinci(s);
   const { altra } = s.schiera, prima = altra.eroi.map(e => e.energia);
   altra.buff.push('cambioGuardia', 'equinozio');

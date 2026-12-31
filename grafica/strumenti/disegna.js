@@ -3713,6 +3713,7 @@ const ICONE = [
   /* toga: quella del Giudice, con il colletto bianco */ ['....ddddd....', '...ddwwwdd...', '..dkdwwwdkd..', '.dkkkdwdkkkd.', '.dkkkkwkkkkd.', 'dkkkdkwkdkkkd', 'dkkkdkkkdkkkd', 'dkkddkkkddkkd', 'ddd.dkkkd.ddd', '...dkkkkkd...', '...dkkkkkd...', '..dkkkkkkkd..', '..ddddddddd..'],
   /* toga a terra: un mucchio di stoffa, e una freccia in giù */ ['......r......', '......r......', '......r......', '...r..r..r...', '....r.r.r....', '.....rrr.....', '......r......', '.............', '....wwww.....', '..ddwwwwddd..', '.dkkkddkkkkd.', 'dkkddkkkddkkd', 'ddddddddddddd'],
   /* radici: scendono da terra e si dividono */ ['.....vvv.....', '....v.v.v....', 'mmmmmmmmmmmmm', '....mmmmm....', '..mmm.m.mmm..', '.mm...m...mm.', 'mm...mm....mm', 'm...mm.mm...m', 'm..mm...mm..m', '...m.....m...', '..mm.....mm..', '..m.......m..', '.m.........m.'],
+  /* runa: una pietra con un segno inciso che si accende */ ['.....ggg.....', '...ggwgggg...', '..gwggbggggd.', '..ggggbbgggd.', '.ggggbgbgggd.', '.gggbbbbbggd.', '.ggggbgbgggd.', '.gggbggbggdd.', '..gggggbgggd.', '..ggggggggdd.', '...gggggddd..', '....dddddd...', '.............'],
 ];
 // Scintille: due lame che si toccano, quando una parata è perfetta. Saldo: tre tagli rossi e la barra finale, quando arriva il conto
 striscia('scintille', 64, 64, [6, 14, 22, 27, 30].map((r, i) => t => {

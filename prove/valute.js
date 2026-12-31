@@ -1,13 +1,13 @@
 // In ogni pagina e in ogni posto del borgo si vedono solo le valute che lì servono, e ci stanno: node --test prove/valute.js
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const { ASPETTO, DATI, TESTI, R, Valute, schermata, dentro } = require('./schermata'), { MAPPE } = require('../grafica/mappe.js'), leggi = f => fs.readFileSync(path.join(__dirname, '../grafica', f), 'utf8');
-const REGIONI = Object.keys(DATI.regioni), FORMATI = [[640, 360], [851, 424], [360, 640], [412, 747]], TUTTE = ['oro', 'essenza', 'medaglie', 'pergamene', 'lacrime'];
+const REGIONI = Object.keys(DATI.regioni), FORMATI = [[640, 360], [851, 424], [360, 640], [412, 747]], TUTTE = ['oro', 'essenza', 'medaglie', 'pergamene', 'lacrime', 'rune'];
 
 // quante: regioni finite. Numeri lunghi, così si vede se ci stanno
 function ricco(p, quante) {
   REGIONI.slice(0, quante).forEach(r => { p.completate[r] = 1; });
   p.reclute = Object.keys(R.dati.personaggi).filter(id => DATI.personaggi[id]?.arrivo && p.completate[DATI.personaggi[id].arrivo] > 0);
-  Object.assign(p, { oro: 999999, essenza: 88888, materiali: { medaglie: 77777, pergamene: 66666 } });
+  Object.assign(p, { rune: 5555, oro: 999999, essenza: 88888, materiali: { medaglie: 77777, pergamene: 66666 } });
   for (const id of Object.keys(p.lacrime)) p.lacrime[id] = 7;
   return p;
 }
@@ -15,7 +15,7 @@ const nomi = q => Object.keys(q);
 
 test('ogni pagina dice quali valute mostra', () => {
   const pagine = new Set();
-  for (const f of ['schermate.js', 'scheda.js', 'squadra.js', 'salvate.js', 'negozio.js', 'bestiario.js', 'gilda.js', 'casa.js', 'schieramento.js', 'resoconto.js', 'fine.js', 'stampede.js']) {
+  for (const f of ['schermate.js', 'scheda.js', 'squadra.js', 'salvate.js', 'negozio.js', 'bestiario.js', 'gilda.js', 'casa.js', 'schieramento.js', 'resoconto.js', 'fine.js', 'stampede.js', 'substat.js']) {
     let luogo = null;
     for (const riga of leggi(f).split('\n')) {
       luogo = riga.match(/^  (\w+)\(.*\) \{/)?.[1] || luogo;
@@ -66,7 +66,7 @@ test('davanti alla torre medaglie e pergamene solo se lì se ne trovano ancora',
 
 // In cima alla pagina: dentro lo schermo, a 8 punti dal bordo, e niente sopra al titolo o ai pulsanti
 for (const [largo, alto] of FORMATI) for (const lingua of Object.keys(TESTI)) test(`ci stanno in cima alle pagine ${largo}x${alto} ${lingua}`, () => {
-  for (const [luogo, altri] of [['negozio', [{}]], ['fabbro', [{}]], ['eroi', [{}]], ['albero', [{}]], ['strega', [{}]], ['gilda', [{}]], ['torre', [...REGIONI, 'ondate'].map(regioneScelta => ({ regioneScelta }))], ['tomba', R.tombe.map(tombaScelta => ({ tombaScelta }))], ['clausole', [{}]]])
+  for (const [luogo, altri] of [['negozio', [{}]], ['fabbro', [{}]], ['eroi', [{}]], ['albero', [{}]], ['strega', [{}]], ['gilda', [{}]], ['torre', [...REGIONI, 'ondate'].map(regioneScelta => ({ regioneScelta }))], ['tomba', R.tombe.map(tombaScelta => ({ tombaScelta }))], ['clausole', [{}]], ['paginaSubstat', [{}]], ['vena', [{}]]])
     for (const altro of altri) for (const quante of [5, REGIONI.length]) {
       const S = schermata(lingua, largo, alto, S => S[luogo](S.corpo, S.partita));
       S.quadro = { mostra: () => [] };
@@ -89,6 +89,6 @@ for (const [largo, alto] of FORMATI) for (const lingua of Object.keys(TESTI)) te
 // Nel borgo vanno a capo invece di finire sotto ai pulsanti
 for (const spazio of [150, 220, 480]) test(`nel borgo stanno in ${spazio}`, () => {
   const S = schermata('it', 360, 640, () => {}), righe = S.cornice.righeValute(Valute.tutte(ricco(S.partita.progressi, 5)), spazio);
-  assert.equal(righe.flatMap(r => r.voci).length, 5);
+  assert.equal(righe.flatMap(r => r.voci).length, TUTTE.length);
   for (const r of righe) assert.ok(r.largo <= spazio);
 });

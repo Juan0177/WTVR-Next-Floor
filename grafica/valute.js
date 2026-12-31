@@ -6,6 +6,7 @@ const Valute = {
   tutte: p => ({
     oro: p.oro, essenza: p.essenza, ...(R.massimoEroi(p) > 1 && p.materiali),
     ...(R.stregaAperta(p) && { lacrime: Object.values(p.lacrime).reduce((t, n) => t + n, 0) }),
+    ...(R.substatAperte(p) && { rune: p.rune }),
   }),
   solo: (...nomi) => p => Object.fromEntries(Object.entries(Valute.tutte(p)).filter(([nome]) => nomi.includes(nome))),
   // Che cosa si può ancora portare via da una zona: medaglie e pergamene la torre le dà una volta sola per piano, i Sotterranei sempre
@@ -26,9 +27,9 @@ Valute.PAGINE = {
   strega: (p, S) => Valute.diUna(p, R.fonte(S.ramo)),
   torre: (p, S) => Valute.zona(p, S.regioneScelta),
   tomba: (p, S) => (S.tombaScelta === R.PROVA ? {} : { essenza: p.essenza, ...(R.lacrimePer(p, S.tombaScelta).length && Valute.diUna(p, S.tombaScelta)) }),
-  stampede: Valute.solo('essenza'),
+  stampede: Valute.solo('essenza'), vena: Valute.solo('rune'), paginaSubstat: Valute.solo('rune'),
   // Qui non si spende e non si guadagna niente
-  ...Object.fromEntries(['nuova', 'menu', 'bestiario', 'controlli', 'clausole', 'squadraTorre', 'squadraGilda', 'squadraTomba', 'squadraStampede', 'corredo', 'daUno', 'abbandona', 'azzera', 'sostituisci', 'scegliDrive'].map(luogo => [luogo, NESSUNA])),
+  ...Object.fromEntries(['nuova', 'menu', 'bestiario', 'controlli', 'clausole', 'squadraTorre', 'squadraGilda', 'squadraTomba', 'squadraStampede', 'squadraVena', 'corredo', 'daUno', 'abbandona', 'azzera', 'sostituisci', 'scegliDrive'].map(luogo => [luogo, NESSUNA])),
 };
 Valute.LUOGHI = {
   negozio: Valute.solo('oro'), emporio: Valute.solo('oro'), gilda: Valute.solo('oro'), casa: Valute.solo('medaglie', 'pergamene'), casetta: NESSUNA,

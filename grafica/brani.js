@@ -445,7 +445,7 @@ BRANI.bossVuoto = { tempo: 158, minore: 'g', trasponi: -4, misura: 8, forma: 'A 
 
 const SCALETTA = {
   luoghi: { borgo: 'borgo', negozio: 'negozio', emporio: 'negozio', casa: 'casa', casetta: 'casetta', cimitero: 'cimitero', casaStrega: 'strega', gilda: 'negozio' },
-  pagine: { titolo: 'titolo', nuova: 'titolo', negozio: 'negozio', fabbro: 'fabbro', strega: 'strega', gilda: 'negozio', albero: 'albero', torre: 'porta', daUno: 'porta', riposo: 'riposo', potenzia: 'riposo' },
+  pagine: { titolo: 'titolo', nuova: 'titolo', negozio: 'negozio', fabbro: 'fabbro', strega: 'strega', gilda: 'negozio', albero: 'albero', torre: 'porta', daUno: 'porta', vena: 'porta', paginaSubstat: 'fabbro', riposo: 'riposo', potenzia: 'riposo' },
   zone: {
     cripta: { scontro: 'cripta', boss: 'bossCripta' }, fucina: { scontro: 'fucina', boss: 'bossFucina' }, arena: { scontro: 'arena', boss: 'bossArena' },
     castello: { scontro: 'castello', boss: 'bossCastello' }, osservatorio: { scontro: 'osservatorio', boss: 'bossOsservatorio' },
@@ -455,6 +455,7 @@ const SCALETTA = {
     casa: { scontro: 'vuoto', boss: 'bossVuoto' },
   },
   ondate: 'ondate',                          // i Sotterranei, da qualunque zona arrivino i nemici
+  vena: 'ondate',                            // la Vena è lì sotto anche lei: a ogni scontro un po' più veloce
   attutite: ['schieramento', 'buff', 'percorso', 'camerino', 'buffPresi', 'pausa', 'bivio', 'dimentica', 'dimenticaChi'],          // si sente ancora lo scontro, come da dietro una porta
   sopra: ['lato'],                           // si apre a ogni round: la musica non si muove
 };

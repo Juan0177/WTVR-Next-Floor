@@ -213,8 +213,8 @@ Object.assign(Schermate.prototype, {
     }
     f.y += 4;
   },
-  // Che cosa fa un pezzo, e se adesso alla sua ulti non serve perché
-  righeGear(g) { return [this.effetti(g, this.partita.progressi.gear[g]), this.ultiNonPortata(g)].filter(Boolean); },
+  // Che cosa fa un pezzo, se adesso alla sua ulti non serve perché, e le sue substat
+  righeGear(g) { return [this.effetti(g, this.partita.progressi.gear[g]), this.ultiNonPortata(g), this.rigaSubstat(g)].filter(Boolean); },
   // L'elenco si apre sotto: se non ci sta, la pagina scorre fino a ciò che indossa
   apriSlot(slot) {
     this.slotAperto = slot;

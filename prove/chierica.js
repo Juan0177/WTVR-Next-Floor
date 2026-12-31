@@ -5,11 +5,13 @@ DATI.generali.critProbabilita = 0;            // niente critici: i danni sono es
 const R = creaRegole(DATI);
 const { luce, cura, benedizione } = DATI.skill, GRAZIA = DATI.passive.grazia.massimo, SPINE = DATI.buff.scudoSpine;
 
-function progressi({ nodi = [], gear = {}, sola = false } = {}) {
+// soloGear: senza substat, che si provano in prove/substat.js
+function progressi({ nodi = [], gear = {}, sola = false, soloGear = false } = {}) {
   const p = R.nuoviProgressi();
   if (!sola) { p.vinti.re = p.gear.zannaRe = 1; assert.ok(R.accogli(p, 'chierica')); }
   p.nodi = nodi;
   Object.assign(p.gear, gear);
+  if (soloGear) p.substat = null;
   return p;
 }
 // Piano 1 con nemici robusti e fermi, tocca a "chi"
@@ -210,7 +212,7 @@ test('punti massimi: 3 in due, 4 in tre; Riserva +1, potenziata +2', () => {
 
 test('gear della Sacerdotessa: ogni livello cambia i numeri e una mossa', () => {
   for (const [id, campo] of [['bastone', 'curaLuce'], ['veste', 'scudoMassimo']]) DATI.gear[id].livelli.forEach((l, i) => {
-    const { s, lui, chierica, n } = scontro({ gear: { [id]: i + 1 } }), base = DATI.personaggi.chierica;
+    const { s, lui, chierica, n } = scontro({ gear: { [id]: i + 1 }, soloGear: true }), base = DATI.personaggi.chierica;
     assert.deepEqual([chierica.pvMax, chierica.attacco], [base.vita + (l.vita || 0), base.attacco + (l.attacco || 0)]);
     assert.ok(l[campo] > 0);
     assert.equal(R.valoriSkill(s, 'chierica', 'luce').cura, luce.cura + (l.curaLuce || 0));

@@ -5,13 +5,15 @@ DATI.generali.critProbabilita = 0;            // niente critici: i danni sono es
 const R = creaRegole(DATI);
 const { granito } = DATI.skill, SPIGOLI = DATI.passive.spigoli.percento / 100, ATTACCO = DATI.personaggi.pietra.attacco;
 
-function progressi({ nodi = [], gear = {}, senza = false } = {}) {
+// soloGear: senza substat, che si provano in prove/substat.js
+function progressi({ nodi = [], gear = {}, senza = false, soloGear = false } = {}) {
   const p = R.nuoviProgressi();
   p.vinti.re = p.gear.zannaRe = p.completate.cripta = 1;
   assert.ok(R.accogli(p, 'chierica'));
   if (!senza) { p.vinti.colosso = p.gear.piastra = p.completate.fucina = 1; assert.ok(R.accogli(p, 'pietra')); }
   p.nodi = nodi;
   Object.assign(p.gear, gear);
+  if (soloGear) p.substat = null;
   return p;
 }
 const tocca = (s, chi) => { s.fase = 'azione'; s.attore = chi; };
@@ -155,7 +157,7 @@ test('Granito: prima dimezza, poi lo scudo assorbe; se cade non riflette; il rif
 
 test('gear del Guardiano di pietra: ogni livello cambia i numeri', () => {
   for (const id of ['pugni', 'lastra']) DATI.gear[id].livelli.forEach((l, i) => {
-    const { s, pietra, n } = scontro({ gear: { [id]: i + 1 } }), base = DATI.personaggi.pietra;
+    const { s, pietra, n } = scontro({ gear: { [id]: i + 1 }, soloGear: true }), base = DATI.personaggi.pietra;
     s.nemici = [n];
     assert.deepEqual([pietra.pvMax, pietra.attacco], [base.vita + (l.vita || 0), base.attacco + (l.attacco || 0)]);
     const percento = DATI.passive.spigoli.percento + (l.riflesso || 0);
@@ -292,7 +294,7 @@ test('salvataggio della versione 3: non si perde nulla, la run riprende in tre e
   for (const [i, e] of vecchio.run.eroi.entries()) {
     for (const k of Object.keys(e)) if (!nuovi.includes(k)) assert.deepEqual(run.eroi[i][k], e[k]);
     assert.ok(Math.abs(run.eroi[i].pv / run.eroi[i].pvMax - e.pv / e.pvMax) < 0.01);
-    assert.equal(run.eroi[i].attacco, R.statistiche(p, e.id).attacco);
+    assert.equal(run.eroi[i].attacco, R.statistiche({ ...p, substat: null }, e.id).attacco, 'le substat arrivano dalla prossima run');
   }
   assert.equal(R.reclutaInArrivo(p), 'pietra');
   assert.ok(R.accogli(p, 'pietra'));

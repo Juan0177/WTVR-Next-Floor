@@ -705,10 +705,10 @@ const ASPETTO = {
                   'resisteAcqua', 'temeAcqua', 'resisteFulmine', 'temeFulmine', 'resisteNatura', 'temeNatura', 'sole', 'neve', 'duro', 'rende', 'votiva', 'barraScudo', 'carteCoperte',
                   'orlo', 'fondo', 'lento', 'scotta', 'perfora', 'moneta', 'immuneFisico', 'immuneFuoco', 'immuneAcqua', 'immuneFulmine', 'immuneNatura', 'legame', 'guscio', 'preso', 'promessa', 'luna', 'polliceGiu', 'cancello', 'cenere',
                   'sinistra', 'destra', 'coperto', 'porta', 'oblio', 'casa', 'busta', 'colpoContato', 'attira', 'spinta', 'mantenuta', 'medaglia', 'pergamena',
-                  'nonMorto', 'pallore', 'demoralizzato', 'maleficio', 'sangue', 'oscuro', 'sacro', 'campana', 'candela', 'fossa', 'osso', 'regola', 'toga', 'togaGiu', 'radici'] },
+                  'nonMorto', 'pallore', 'demoralizzato', 'maleficio', 'sangue', 'oscuro', 'sacro', 'campana', 'candela', 'fossa', 'osso', 'regola', 'toga', 'togaGiu', 'radici', 'runa'] },
 
   // In cima alle pagine e nel borgo. Quali si vedono, e dove, lo dice valute.js
-  valute: { oro: { icona: 'oro', colore: 0xffd27a }, essenza: { icona: 'essenza', colore: 0xc4b4ff }, medaglie: { icona: 'medaglia', colore: 0xffa07a }, pergamene: { icona: 'pergamena', colore: 0xeadfc0 }, lacrime: { icona: 'lacrima', colore: 0x7fe0d0 } },
+  valute: { oro: { icona: 'oro', colore: 0xffd27a }, essenza: { icona: 'essenza', colore: 0xc4b4ff }, medaglie: { icona: 'medaglia', colore: 0xffa07a }, pergamene: { icona: 'pergamena', colore: 0xeadfc0 }, lacrime: { icona: 'lacrima', colore: 0x7fe0d0 }, rune: { icona: 'runa', colore: 0x8fc8ff } },
 
   // Le icone degli stati, sotto ai nemici, sopra ai personaggi e nella legenda. colore: il bordo della targhetta. Quali ci sono in quel momento lo dice stati.js
   stati: {
@@ -811,6 +811,12 @@ const ASPETTO = {
   // Il negozio. lato e sotto: spazio per il pezzo scelto, in orizzontale (dipende da quanto è largo lo schermo) e in verticale; casella: larghezza minima e massima di un pezzo, e altezza; vetrina: il riquadro del suo disegno;
   // palco: altezza minima e massima del personaggio che lo prova; terra e piedi: altezza del pavimento, e quanto sopra al bordo poggia; tasti: altezza di compra e di indossa; grigio: la sagoma di un pezzo non ancora trovato; inDue: l'icona del gear per le ulti in due
   negozio: { lato: largo => Math.max(260, Math.min(340, Math.floor(largo * 0.32))), sotto: 236, casella: { minima: 168, massima: 240, alta: 52 }, vetrina: [38, 38], palco: [66, 160], terra: 18, piedi: 10, tasti: [36, 30], grigio: 0x6c7184, inDue: 'legame' },
+
+  // Le substat. riquadro: quanto è largo in orizzontale quello fermo; largo: quanto sono larghi al massimo i comandi lì dentro; voce e scelta: altezza di una riga e di una stat da scegliere; colonne: in quante stanno le stat, in orizzontale e in verticale;
+  // valori: altezza delle tre caselle basso, medio, alto; tasto: del pulsante; palco: quanto spazio in più deve avanzare per vedere il pezzo in grande; gradi: colore pieno di basso, medio e alto, e della scritta sopra; quiete: millisecondi dopo un tiro in cui i pulsanti non valgono, per chi li preme due volte
+  substat: { riquadro: largo => Math.max(456, Math.min(660, Math.floor(largo * 0.55))), voce: 28, scelta: 30, colonne: [2, 3], valori: 46, tasto: 34, palco: 100, quiete: 450,
+    gradi: [{ fondo: 0x5a607a, testo: 0xf4f1e6 }, { fondo: 0x2f6fc4, testo: 0xf4f1e6 }, { fondo: 0xffc04a, testo: 0x14111c }],
+    icone: { attacco: 'mischia', vita: 'cura', critico: 'marchio', critDanno: 'carica', ricarica: 'fulmine', velocita: 'turno', cure: 'benedizione' } },
 
   // Lo skill tree è un ventaglio di archi, uno per anello: il primo in basso, al centro. tab: altezza delle tab, anche nel negozio e dalla strega, larghezza minima di una in verticale e delle frecce ai lati;
   // sotto e lato: spazio per la spiegazione del nodo, in verticale e in orizzontale; riga: altezza dei pulsanti che maxano e rimborsano; raggi: del cerchio di un nodo grande e di uno piccolo, dal più comodo al più stretto; vicini: spazio che resta tra due cerchi;

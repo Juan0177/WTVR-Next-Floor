@@ -134,6 +134,17 @@ class Partita {
     this.salva();
     this.piano();
   }
+  // Nella Vena: pochi scontri di fila, e in fondo le rune per le substat
+  entraVena(seconda = false) {
+    const nuovo = R.iniziaVena(this.progressi, parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31), seconda ? this.squadraGilda : null);
+    if (!nuovo) return;
+    this.stato = nuovo;
+    this.salva();
+    this.piano();
+  }
+  // Quale scontro della Vena è, da 1, e quanti sono
+  numeroVena(s = this.stato) { return { scontro: D.vena.piani.indexOf(s.piano) + 1, scontri: D.vena.piani.length }; }
+  tVena(k, s) { return this.t('grafica.vena.' + k, { rune: D.vena.rune, scontri: D.vena.piani.length, ...(s && this.numeroVena(s)) }); }
   // Al cimitero: l'ombra di un boss già battuto. volte: quante volte insieme
   sfida(tipo, seconda = false, volte = 1) {
     this.stato = R.iniziaOmbra(this.progressi, parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31), tipo, seconda ? this.squadraGilda : null, volte);
@@ -189,6 +200,7 @@ class Partita {
       this.borgo.arriva('borgo', 'passante');
       return this.schermate.vai('villaggio');
     }
+    if (this.stato?.vena) { this.borgo.arriva('borgo', 'torre'); return this.schermate.apriSubstat(); }   // da lì si era entrati, e lì servono le rune
     if (this.stato?.stampede && this.stato.fase !== 'sconfitta') this.borgo.arriva('cimitero', 'fossa');
     else if (this.stato?.tomba && !this.stato.stampede) this.stato.tomba === R.PROVA ? this.borgo.arriva('casaStrega', 'porta') : this.borgo.arriva('cimitero', this.stato.tomba);
     else if (this.stato?.fase === 'sconfitta') this.borgo.arriva('casa', 'letto'); else this.borgo.arriva('borgo', 'torre');
@@ -223,7 +235,7 @@ class Partita {
     this.schermate.chiudi();
     this.prepara();
     const { stato } = this;
-    if (stato.regione === 'arena' && !stato.tomba && !this.scene.includes('bimbo')) this.saluta(); else this.ciclo();
+    if (stato.regione === 'arena' && !stato.tomba && !stato.vena && !this.scene.includes('bimbo')) this.saluta(); else this.ciclo();
   }
   // La stanza con chi c'è adesso, ferma
   prepara() {

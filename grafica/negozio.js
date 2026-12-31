@@ -150,6 +150,8 @@ Object.assign(Schermate.prototype, {
       const posto = Math.floor((fondo - y - 12 - palco[0]) / 14) - righe.length, { ulti } = D.gear[suo];
       scrivi(this.maiuscola(!ulti || c.aCapo(q.ultiPersa, l).length <= posto ? q.ultiPersa : p.t('gearUlti.persoCorto', { ulti: this.nomeUltiCorto(ulti) })), C.male);
     }
+    const sub = c.aCapo(this.rigaSubstat(id), l);   // le sue substat, solo dove avanza spazio
+    if (sub[0] && righe.length + sub.length <= Math.floor((fondo - y - 18 - palco[0]) / 14)) righe.push(...sub.map(r => [r, C.tenue]));
     const h = Math.max(palco[0], Math.min(palco[1], fondo - y - righe.length * 14 - 18)), largo = Math.floor(l * 0.4);
     this.indossoProva(c, id, q.livello, x, y, largo, h);
     // Accanto: che cos'è e a che livello sta

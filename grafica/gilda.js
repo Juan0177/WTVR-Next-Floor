@@ -102,11 +102,11 @@ Object.assign(Schermate.prototype, {
   },
 
   // --- Davanti alla torre -----------------------------------------------------
-  // Dove può andare la squadra della gilda al posto dell'altra: nelle zone già finite, tranne quelle che vogliono due squadre, nei Sotterranei ('ondate') e
+  // Dove può andare la squadra della gilda al posto dell'altra: nelle zone già finite, tranne quelle che vogliono due squadre, nei Sotterranei ('ondate'), nella Vena ('vena') e
   // contro le ombre del cimitero. Non alla prova della strega, che sveglia i tratti della squadra della storia
   puoSeconda(dove) {
     const { progressi } = this.partita;
-    return !!progressi.gilda?.length && (dove === 'ondate' || R.tombe.includes(dove) || (progressi.completate[dove] > 0 && !R.conMete(dove)));
+    return !!progressi.gilda?.length && (['ondate', 'vena'].includes(dove) || R.tombe.includes(dove) || (progressi.completate[dove] > 0 && !R.conMete(dove)));
   },
   seconda(zona) { return !!this.conGilda && this.puoSeconda(zona); },
   // cambia: la pagina che si apre toccando quella già scelta

@@ -4567,9 +4567,15 @@ function creaRegole(DATI) {
   const ricaricaCoppia = s => { const due = coppia(s); return due.length ? (D.ulti[ultiPortata(s)].ferite || 0) * (1 - due.reduce((t, e) => t + Math.max(0, e.panca ? e.pvPanca : e.pv), 0) / due.reduce((t, e) => t + e.pvMax, 0)) : 0; };
   // Dalle substat: la loro energia è una sola, quindi conta la media dei due
   const ricaricaMedia = s => { const due = coppia(s); return due.length ? due.reduce((t, e) => t + (e.ricarica || 0), 0) / due.length : 0; };
+  // Quello che aggiungono le substat è spesso meno di 1: i decimali aspettano in "avanzo", altrimenti un tiro basso non darebbe mai niente. chi: un eroe, o la run per John e Jane
+  function dallaRicarica(chi, quanta, percento) {
+    const tutto = chi.avanzo + quanta * percento / 100, intero = Math.floor(tutto + EPS);
+    chi.avanzo = Math.max(0, tutto - intero);
+    return intero;
+  }
   function cambiaEnergia(s, ev, quanta) {
     if (quanta > 0 && (inDifesa(s) || scordato(s, 'ulti') || coppia(s).length === 1)) return;
-    if (quanta > 0) quanta = Math.round(quanta * (D.ulti[ultiPortata(s)].carica ?? 1) * (1 + ricaricaCoppia(s) + ricaricaMedia(s) / 100));
+    if (quanta > 0) { const piena = quanta * (D.ulti[ultiPortata(s)].carica ?? 1); quanta = Math.round(piena * (1 + ricaricaCoppia(s))) + dallaRicarica(s, piena, ricaricaMedia(s)); }
     const prima = s.energia;
     s.energia = Math.max(0, Math.min(energiaMassima(s), s.energia + quanta));
     if (s.energia !== prima) ev.push({ tipo: 'energia', energia: s.energia });
@@ -4655,7 +4661,7 @@ function creaRegole(DATI) {
     if (id && D.ulti[id].mira && quanta > 0 && !mirando) return;
     if (scordato(s, 'ulti') && quanta > 0) return;
     if (!id || eroe.pv <= 0 || (D.ulti[id].conto ? quanta > 0 && !ferite : ferite)) return;
-    if (quanta > 0) quanta = Math.round(quanta * (1 + ricarica(s.eroi, eroe) + (eroe.ricarica || 0) / 100));
+    if (quanta > 0) quanta = Math.round(quanta * (1 + ricarica(s.eroi, eroe))) + dallaRicarica(eroe, quanta, eroe.ricarica);
     const energia = Math.max(0, Math.min(eroe.energiaMassima, eroe.energia + quanta));
     if (energia !== eroe.energia) cambia(ev, eroe, { energia }, 'energiaPropria');
   }
@@ -4717,7 +4723,7 @@ function creaRegole(DATI) {
   // schiera: null con una squadra sola. meta: 0 o 1, la metà del piano a cui si è; contro un boss che si affronta una barra alla volta arriva a 3, e le squadre si alternano. gruppi: i nemici di ognuna. prima: chi va nella prima, 'storia' o 'gilda'.
   // debiti: solo dove c'è la moneta, quanti ne ha da pagare ognuna. pagati: quelli che pesano sullo scontro in corso. lancio: in quale round è stato espresso l'ultimo desiderio, 0 nessuno. espressi: quanti in questo scontro
   // altra: quello che è della squadra che aspetta. Tutto il resto delle regole vede solo quella che sta giocando
-  const SUOI = ['eroi', 'buff', 'potenziati', 'energia', 'nodi', 'tratti', 'livelliSkill', 'gilda', 'risonanza', 'ultimaReazione', 'adatta'];
+  const SUOI = ['eroi', 'buff', 'potenziati', 'energia', 'avanzo', 'nodi', 'tratti', 'livelliSkill', 'gilda', 'risonanza', 'ultimaReazione', 'adatta'];
   const tutti = s => [...s.eroi, ...(s.schiera || s.stampede)?.altra.eroi ?? []];
   const altraSquadra = squadra => (squadra === 'storia' ? 'gilda' : 'storia');
   const tocca = s => (s.gilda ? 'gilda' : 'storia');
@@ -4891,7 +4897,7 @@ function creaRegole(DATI) {
   }
   function creaEroe(s, p, q, id, riparte) {   // p: chi gioca, q: con che forza
     const basi = statisticheBase(q, id), livello = livelloEroe(q, id), { vita, ...resto } = alLivello(basi, livello), ulti = (riparte && p.ripartenza.proprie[id]) || propriaDi(q, id);
-    return { id, tipo: id, lato: 'eroi', ulti, livello, esperienza: q.esperienza[id], effetto: effettoDi(q, id), perUlti: pezziUlti(q, id), energia: 0, energiaMassima: energiaPropriaMassima(q.nodi, ulti), pv: vita, pvMax: vita, basi, rialzato: 0, ...senzaSegni, ...pulito(s), ...resto };   // rialzato: Alba lo ha già rimesso in piedi in questo scontro, e resta anche se ricade
+    return { id, tipo: id, lato: 'eroi', ulti, livello, esperienza: q.esperienza[id], effetto: effettoDi(q, id), perUlti: pezziUlti(q, id), energia: 0, avanzo: 0, energiaMassima: energiaPropriaMassima(q.nodi, ulti), pv: vita, pvMax: vita, basi, rialzato: 0, ...senzaSegni, ...pulito(s), ...resto };   // rialzato: Alba lo ha già rimesso in piedi in questo scontro, e resta anche se ricade
   }
 
   // --- Il Bivio: un lato a round ---
@@ -5027,7 +5033,7 @@ function creaRegole(DATI) {
     const mista = tomba === STAMPEDE, rami = !gilda ? idStoria.concat('coppia') : mista && idProtagonisti.every(id => gilda.includes(id)) ? gilda.concat('coppia') : gilda;
     const pari = conBravura(regione) && !ondata && !tomba && !gilda, q = pari ? allaPari(p, regione) : p;
     const s = { seme: seme | 0, regione, ondata, tomba, misura: null, adatta: null, piano: 0, gruppo: 0, buff: [], potenziati: [], offerta: [], strade: [], premio: null, ripartenza: null, roundPrecedenti: 0, contatore: 0, volte: 1,   // volte: quante volte insieme si affronta quest'ombra
-                nemici: [], punti: 0, energia: 0, intesa: 0, basePotenziata: false, tempo: 0, attore: null, fase: 'avanza', parata: null, contro: null,
+                nemici: [], punti: 0, energia: 0, avanzo: 0, intesa: 0, basePotenziata: false, tempo: 0, attore: null, fase: 'avanza', parata: null, contro: null,
                 favore: 0, reazione: 0, noia: 0, bis: false, trono: null, allineati: false, prove: p.prove, quest: p.quest, ulti: p.ulti, guida: p.guida, leggi: null, clausole: ondata || tomba || gilda ? [] : clausoleRun(p, daGuardiano && p.ripartenza ? p.ripartenza.regione : regione),
                 nodi: q.nodi.filter(id => rami.includes(D.nodi[id].ramo)), tratti: q.tratti.filter(id => !gilda || gilda.includes(D.tratti[id].per)), livelliSkill: Object.fromEntries((gilda || idStoria).flatMap(id => D.personaggi[id].skill.map(k => [k, livelloSkill(q, id, k)]))), scalati: { ...p.scalati }, trovati: null, saliti: [], vinti: { ...p.vinti }, completate: { ...p.completate }, ombre: { ...p.ombre }, uniciPresi: uniciPresi(p), vena: false,
                 bestiario: copia(p.bestiario),
@@ -5331,8 +5337,8 @@ function creaRegole(DATI) {
   function iniziaVena(p, seme, seconda = null) {
     if (!substatAperte(p) || (seconda && !assunti(p, seconda))) return null;
     const zone = zoneVena(p), regione = zone[Math.floor(casuale({ seme }) * zone.length)];
-    const s = Object.assign(nuovaRun(seme, { ...p, clausole: [] }, false, regione, 0, null, seconda), { ripartenza: copia(p.ripartenza), vena: true });
-    iniziaPiano(s, D.vena.piani[0]);          // da capo, con i numeri della Vena
+    const s = Object.assign(nuovaRun(seme, { ...p, clausole: [] }, false, regione, 0, null, seconda), { ripartenza: copia(p.ripartenza), bestiario: copia(p.bestiario), vena: true });
+    iniziaPiano(s, D.vena.piani[0]);          // da capo, con i numeri della Vena: chi c'era prima non lo si è incontrato
     return s;
   }
 
@@ -8749,7 +8755,7 @@ function creaRegole(DATI) {
       for (const [k, v] of Object.entries(effettiGear(id, p.gear[id] || 0))) tot[k] = k.startsWith('molt') ? tot[k] * v : tot[k] + v;
     const piu = stat => 1 + dalNodi(p.nodi, eroe, stat), tempra = { critico: 0, critDanno: 0, ...effettiTempra(p.tempra?.[eroe]) }, sub = sommaSubstat(p, eroe);   // i progressi di prima della forgia non hanno tempra
     return { vita: Math.round((base.vita + tot.vita) * tot.moltVita * (piu('vita') + sub.vita)), attacco: Math.round((base.attacco + tot.attacco) * tot.moltAttacco * (piu('attacco') + sub.attacco)),
-             velocita: Math.round(base.velocita * (conArma(tot, 'piuVelocita') + sub.velocita)), energiaBase: tot.energiaBase, intesaIniziale: tot.intesaIniziale, curaLuce: tot.curaLuce, curaPiu: tot.curaPiu, scudoMassimo: tot.scudoMassimo, riflesso: tot.riflesso, colpiForti: tot.colpiForti, moltConto: tot.moltConto, ...Object.fromEntries(Object.keys(senzaArma).map(k => [k, tot[k]])), piuCure: tot.piuCure + Math.round(sub.cure * 100), ricarica: Math.round(sub.ricarica * 100),
+             velocita: Math.round(base.velocita * (conArma(tot, 'piuVelocita') + sub.velocita)), energiaBase: tot.energiaBase, intesaIniziale: tot.intesaIniziale, curaLuce: tot.curaLuce, curaPiu: tot.curaPiu, scudoMassimo: tot.scudoMassimo, riflesso: tot.riflesso, colpiForti: tot.colpiForti, moltConto: tot.moltConto, ...Object.fromEntries(Object.keys(senzaArma).map(k => [k, tot[k]])), piuCure: tot.piuCure + Math.round(sub.cure * 1000) / 10, ricarica: Math.round(sub.ricarica * 1000) / 10,
              critico: tempra.critico + tot.critico / 100 + dalNodi(p.nodi, eroe, 'critico') + sub.critico, critDanno: tempra.critDanno + tot.critDanno / 100 + dalNodi(p.nodi, eroe, 'dannoCritico') + sub.critDanno,
              eccesso: (p.sovratempra?.includes(eroe) ? D.forgia.sovratempra.cambio : 0) + (ritoccata(p.nodi, base.passiva).eccesso || 0),
              votiva: p.votiva && eroe === D.forgia.votiva.per ? D.forgia.votiva.ricarica : 0,
@@ -8807,11 +8813,13 @@ function creaRegole(DATI) {
   // Dal salvataggio: solo pezzi che si hanno, con righe che possono esistere
   function leggiSubstat(p, v) {
     const riga = (id, x) => Array.isArray(x) && vociSubstat(D.gear[id].per).includes(x[0]) && Number.isInteger(x[1]) && x[1] >= 0 && x[1] < SB.gradi.length;
-    for (const [id, { righe, mancati }] of Object.entries(v.substat))
+    for (const [id, suo] of Object.entries(v.substat || {})) {
+      const { righe, mancati } = suo || {};
       if (p.gear[id] > 0 && Array.isArray(righe) && righe.length === substatBase[id].length && righe.every(x => riga(id, x)) && new Set(righe.map(x => x[0])).size === righe.length)
         p.substat[id] = { righe: righe.map(([stat, grado]) => [stat, grado]), mancati: Number.isInteger(mancati) && mancati > 0 ? Math.min(mancati, SB.garanzia - 1) : 0 };
-    const { id, posto, stat, grado } = v.tiro || {}, suo = p.substat[id];
-    if (suo?.righe[posto] && riga(id, [stat, grado]) && !suo.righe.some(([k], i) => k === stat && i !== posto)) p.tiro = { id, posto, stat, grado };
+    }
+    const { id, posto, stat, grado } = v.tiro || {}, suo = Object.hasOwn(p.substat, id) && p.substat[id];
+    if (suo && Number.isInteger(posto) && suo.righe[posto] && riga(id, [stat, grado]) && !suo.righe.some(([k]) => k === stat)) p.tiro = { id, posto, stat, grado };
   }
 
   // --- Forgia ---
@@ -9402,7 +9410,7 @@ function creaRegole(DATI) {
       const parte = (u, pvMax) => (u.pv > 0 ? Math.max(1, Math.round(pvMax * u.pv / u.pvMax)) : 0);
       return { ...s, esperienza: p.esperienza, livello, saliti: 0,
         eroi: s.eroi.map(e => {
-          const basi = statisticheBase(p, e.id), { vita, ...resto } = alLivello(basi, livello);
+          const basi = statisticheBase({ ...p, substat: null }, e.id), { vita, ...resto } = alLivello(basi, livello);   // le substat allora non c'erano
           return { ...e, ...resto, basi, pvMax: vita, pv: parte(e, vita) };
         }),
         nemici: s.nemici.map(n => {
@@ -9508,8 +9516,8 @@ function creaRegole(DATI) {
     50: s => ({ ...s, nemici: s.nemici.map(n => conRegola(s, n)) }),
     51: conGuardiani,
     52: s => {                                // chi è già dentro finisce con i numeri di prima
-      const eroi = l => l.map(e => ({ ricarica: 0, ...e, basi: { ricarica: 0, ...e.basi } })), altra = x => x && { ...x, altra: { ...x.altra, eroi: eroi(x.altra.eroi) } };
-      return { ...s, vena: false, guadagni: { rune: 0, ...s.guadagni }, incassato: { rune: 0, ...s.incassato }, eroi: eroi(s.eroi), ...(s.schiera && { schiera: altra(s.schiera) }), stampede: altra(s.stampede), dimenticati: s.dimenticati.map(x => (x.eroe ? { ...x, eroe: eroi([x.eroe])[0] } : x)) };
+      const eroi = l => l.map(e => ({ ricarica: 0, avanzo: 0, ...e, basi: { ricarica: 0, ...e.basi } })), altra = x => x && { ...x, altra: { avanzo: 0, ...x.altra, eroi: eroi(x.altra.eroi) } };
+      return { avanzo: 0, ...s, vena: false, guadagni: { rune: 0, ...s.guadagni }, incassato: { rune: 0, ...s.incassato }, eroi: eroi(s.eroi), ...(s.schiera && { schiera: altra(s.schiera) }), stampede: altra(s.stampede), dimenticati: s.dimenticati.map(x => (x.eroe ? { ...x, eroe: eroi([x.eroe])[0] } : x)) };
     },
   };
   // Restituisce { progressi, altro, run }, oppure null se il testo è rovinato o di una versione sconosciuta.
