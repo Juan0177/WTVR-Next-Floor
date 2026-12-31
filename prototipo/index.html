@@ -158,7 +158,7 @@ const DATI = {
   // Come stanno in fila, da davanti a dietro: conta per i colpi che attraversano. A pari ruolo vale l'ordine della squadra
   fila: ['tank', 'assalto', 'capitano', 'protagonista', 'spalla', 'parata', 'dot', 'supporto', 'healer'],
   // scala: da quale statistica viene il suo attacco, 'vita' o 'difesa'; senza, è attacco e basta. Le sue armi danno "resaVita" o "resaDifesa" al posto di "attacco": quanta parte di quella statistica diventa attacco.
-  // La calcola il codice sotto ai DATI dalle tabelle del gear, dove si continua a scrivere "attacco": con il gear di partenza alla pari colpisce come se fosse attacco. "attacco" qui è quello che ha senza gear.
+  // La calcola il codice sotto ai DATI dalle tabelle del gear, dove si continua a scrivere "attacco": con il gear di partenza alla pari (e lo skill tree intero, per la vita) colpisce come se fosse attacco. "attacco" qui è quello che ha senza gear.
   // Attacco e attacco fisso delle substat a lui non servono. I nodi che darebbero attacco danno quella statistica. peso: quanto rende la sua, per tararlo
   // difesa: solo di chi scala su quella. Cresce con l'armatura, e toglie qualcosa a ogni colpo nemico, vedi "scale"
   // arrivo: il nemico da battere perché si unisca. scena: chi dice ogni battuta di TESTI.scene
@@ -200,7 +200,8 @@ const DATI = {
 
   // para: parte di ogni colpo nemico che non arriva a chi scala sulla difesa; cresce con la difesa in percento.
   // cure: quanto dei punti percentuali di vita o difesa in più va anche nelle cure, per gli healer che scalano su quella
-  scale: { para: 0.06, cure: 0.5 },
+  // nodi: quanto della vita in più dello skill tree, aperto fin lì, le armi danno già per preso. A zero chi scala sulla vita con l'albero intero colpirebbe quasi il doppio degli altri, a uno l'albero servirebbe solo a restare alla pari
+  scale: { para: 0.06, cure: 0.5, nodi: 0.75 },
 
   // skill: la prima è l'attacco base. bersaglio: 'nemico' o 'alleato' (se ne sceglie uno) oppure 'tutti'. soloSe: solo su chi la usa
   skill: {
@@ -3069,9 +3070,10 @@ for (const gear of [DATI.gear, DATI.gilda.gear]) for (const g of Object.values(g
 })(DATI);
 // Chi scala su vita o difesa: le sue armi passano da "attacco" a "resaVita" o "resaDifesa", in percento, le sue armature danno anche difesa se serve, e i nodi d'attacco danno la sua statistica
 for (const { personaggi, gear, nodi } of [DATI, DATI.gilda]) for (const [id, { scala, peso = 1, attacco, vita, difesa }] of Object.entries(personaggi)) if (scala) {
-  const suoi = Object.values(gear).filter(g => g.per === id), base = { vita, difesa }[scala], nuda = attacco / base, resa = { vita: 'resaVita', difesa: 'resaDifesa' }[scala], armatura = suoi.find(g => g.iniziale && g.slot === 'armatura').livelli.map(l => l.vita * base / vita);
+  const suoi = Object.values(gear).filter(g => g.per === id), base = { vita, difesa }[scala], nuda = attacco / base, resa = { vita: 'resaVita', difesa: 'resaDifesa' }[scala], armatura = suoi.find(g => g.iniziale && g.slot === 'armatura').livelli.map(l => l.vita * base / vita), zone = Object.keys(DATI.regioni);
+  const albero = dopo => 1 + (scala === 'vita' ? DATI.scale.nodi * Object.values(nodi).filter(n => n.ramo === id && zone.indexOf(n.regione) <= Math.max(0, zone.indexOf(dopo))).reduce((t, n) => t + (n.stat?.vita || 0), 0) : 0), alberi = DATI.crescitaGear.tappe.map(x => albero(x.dopo));   // la vita dello skill tree aperto fin lì
   for (const g of suoi) g.livelli.forEach((l, i) => {
-    if (g.slot === 'arma') { l[resa] = Math.max(i && Math.round(g.livelli[i - 1][resa] * 10 + 1) / 10, Math.round(((attacco + l.attacco) / (base + armatura[i]) * peso - nuda) * 1000) / 10); delete l.attacco; }   // ogni livello comprato dà almeno qualcosa
+    if (g.slot === 'arma') { l[resa] = Math.max(i && Math.round(g.livelli[i - 1][resa] * 10 + 1) / 10, Math.round(((attacco + l.attacco) / (base + armatura[i]) * peso - nuda) / alberi[l.tappa] * 1000) / 10); delete l.attacco; }   // ogni livello comprato dà almeno qualcosa
     else if (difesa) l.difesa = Math.round(l.vita * difesa / vita);
   });
   for (const n of Object.values(nodi)) if (n.ramo === id && n.stat?.attacco) { const { attacco: a, ...stat } = n.stat; n.stat = { ...stat, [scala]: Math.round(((stat[scala] || 0) + a) * 100) / 100 }; }

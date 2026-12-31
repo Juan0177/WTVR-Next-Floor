@@ -103,7 +103,7 @@ const DATI = {
     cartomante: { ruolo: 'supporto', vita: 100, attacco: 14, velocita: 113, colore: '#34368a', comprabile: true, dopo: 'giardino',
                 skill: ['cartaTagliente', 'buonaSorte', 'malaugurio'], passiva: 'bancoVince' },
   },
-  scale: { para: 0.06, cure: 0.5 },
+  scale: { para: 0.06, cure: 0.5, nodi: 0.75 },
   skill: {
     fendente:  { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 1.0 },
     affondo:   { costo: 1, bersaglio: 'nemico', molt: 1.7, moltMarchiato: 2, consumaMarchio: true },
@@ -2569,9 +2569,10 @@ for (const gear of [DATI.gear, DATI.gilda.gear]) for (const g of Object.values(g
   }
 })(DATI);
 for (const { personaggi, gear, nodi } of [DATI, DATI.gilda]) for (const [id, { scala, peso = 1, attacco, vita, difesa }] of Object.entries(personaggi)) if (scala) {
-  const suoi = Object.values(gear).filter(g => g.per === id), base = { vita, difesa }[scala], nuda = attacco / base, resa = { vita: 'resaVita', difesa: 'resaDifesa' }[scala], armatura = suoi.find(g => g.iniziale && g.slot === 'armatura').livelli.map(l => l.vita * base / vita);
+  const suoi = Object.values(gear).filter(g => g.per === id), base = { vita, difesa }[scala], nuda = attacco / base, resa = { vita: 'resaVita', difesa: 'resaDifesa' }[scala], armatura = suoi.find(g => g.iniziale && g.slot === 'armatura').livelli.map(l => l.vita * base / vita), zone = Object.keys(DATI.regioni);
+  const albero = dopo => 1 + (scala === 'vita' ? DATI.scale.nodi * Object.values(nodi).filter(n => n.ramo === id && zone.indexOf(n.regione) <= Math.max(0, zone.indexOf(dopo))).reduce((t, n) => t + (n.stat?.vita || 0), 0) : 0), alberi = DATI.crescitaGear.tappe.map(x => albero(x.dopo));
   for (const g of suoi) g.livelli.forEach((l, i) => {
-    if (g.slot === 'arma') { l[resa] = Math.max(i && Math.round(g.livelli[i - 1][resa] * 10 + 1) / 10, Math.round(((attacco + l.attacco) / (base + armatura[i]) * peso - nuda) * 1000) / 10); delete l.attacco; }
+    if (g.slot === 'arma') { l[resa] = Math.max(i && Math.round(g.livelli[i - 1][resa] * 10 + 1) / 10, Math.round(((attacco + l.attacco) / (base + armatura[i]) * peso - nuda) / alberi[l.tappa] * 1000) / 10); delete l.attacco; }
     else if (difesa) l.difesa = Math.round(l.vita * difesa / vita);
   });
   for (const n of Object.values(nodi)) if (n.ramo === id && n.stat?.attacco) { const { attacco: a, ...stat } = n.stat; n.stat = { ...stat, [scala]: Math.round(((stat[scala] || 0) + a) * 100) / 100 }; }

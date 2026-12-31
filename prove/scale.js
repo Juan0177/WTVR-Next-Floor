@@ -12,9 +12,9 @@ const daAttacco = (() => {
   return R2;
 })();
 // Un personaggio nudo di substat e nodi, con quei pezzi a quel livello
-function con(id, { arma = iniziale(id, 'arma'), armatura = iniziale(id, 'armatura'), gear = 1, corazza = gear, livello = 1, righe = null, refine = {} }, regole = R) {
+function con(id, { arma = iniziale(id, 'arma'), armatura = iniziale(id, 'armatura'), gear = 1, corazza = gear, livello = 1, righe = null, refine = {}, nodi = [] }, regole = R) {
   const p = regole.nuoviProgressi();
-  p.equip[id] = { arma, armatura }; p.gear[arma] = gear; p.gear[armatura] = corazza; p.nodi = []; p.refine = refine;
+  p.equip[id] = { arma, armatura }; p.gear[arma] = gear; p.gear[armatura] = corazza; p.nodi = nodi; p.refine = refine;
   p.substat = righe && { [arma]: { righe, mancati: 0 }, [armatura]: { righe: [], mancati: 0 } };
   return regole.statistiche(p, id, livello);
 }
@@ -39,12 +39,15 @@ test('sono nove, e le loro armi non danno attacco ma la resa della loro statisti
   }
   for (const id of ALTRI) for (const g of pezzi(id, 'arma')) assert.ok(D.gear[g].livelli.every(l => !('resaVita' in l) && !('resaDifesa' in l)), g);
 });
-test('con il gear di partenza alla pari colpiscono come direbbe la tabella d\'attacco, entro il 3% o un punto', () => {
+test('con il gear di partenza alla pari chi scala sulla difesa colpisce come direbbe la tabella d\'attacco, entro il 3% o un punto; chi scala sulla vita ci arriva con lo skill tree', () => {
   // Ai primi tre livelli la tabella d'attacco cresce meno dell'armatura: lì la resa non scende, e chi scala può solo guadagnarci, mai più del 10%
   for (const id of CHI) if ((D.personaggi[id].peso ?? 1) === 1) for (const livello of [1, 10, MASSIMO]) for (const gear of LIVELLI) {
-    const suo = con(id, { gear, livello }).attacco, tabella = con(id, { gear, livello }, daAttacco).attacco, dove = `${id}, gear ${gear}, livello ${livello}: ${suo} e ${tabella}`;
+    const sua = scala(id) === 'difesa', nodi = sua ? [] : Object.keys(D.nodi).filter(n => D.nodi[n].ramo === id && !D.nodi[n].su);
+    const suo = con(id, { gear, livello, nodi }).attacco, tabella = con(id, { gear, livello, nodi }, daAttacco).attacco, dove = `${id}, gear ${gear}, livello ${livello}: ${suo} e ${tabella}`;
     assert.ok(suo >= tabella * 0.97 - 1, dove);
-    assert.ok(suo <= tabella * (gear < 4 ? 1.1 : 1.03) + 1, dove);
+    if (sua) assert.ok(suo <= tabella * (gear < 4 ? 1.1 : 1.03) + 1, dove);
+    else if (gear === D.gear[iniziale(id, 'arma')].livelli.length) assert.ok(suo <= tabella * 1.15, dove);
+    if (!sua) assert.ok(con(id, { gear, livello }).attacco >= con(id, { gear, livello }, daAttacco).attacco * 0.6 - 1, `senza albero, ${dove}`);
   }
 });
 test('la vita o la difesa in percento alza i danni di chi scala su quella, l\'attacco no; per gli altri il contrario', () => {
