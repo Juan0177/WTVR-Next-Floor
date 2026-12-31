@@ -4116,4 +4116,72 @@ striscia('sigillo', 48, 64, [0, 1, 2, 3, 4].map(i => t => {
 }));
 
 Object.assign(COLORI, { p: '#7a5fe0', l: '#c4b4ff', t: '#7fe0d0', a: '#3f9c9c', n: '#7c3a60', q: '#d090b8', z: '#a81c34', e: '#a4c49c', h: '#64805f' });
+// Le idee per le mosse degli otto nuovi: a chi vanno lo dice ASPETTO.mosse
+const MOSSE_NUOVE = {
+  chiavi: '....ddd/...d...d/...d...d/....ddd/...oo.gg/...oo..gg/..oo....gg/..oo....gg/.oo......gg/.ooo.....ggg/.oo......gg/.ooo....gggg',
+  ceppi: '././.mmmmmmmmmmm/mmmmmmmmmmmmm/mm...mmm...mm/m.....m.....m/jjj..jjj..jjj/m.....m.....m/mm...mmm...mm/mmmmmmmmmmmmm/.jjjjjggjjjj/......gg',
+  manette: '..gggg/.gg..gg/.g....g/.g....g/.gg..gg/..gggg/.....dd/......dd/.......gggg/......gg..gg/......g....g/......gg..gg/.......gggg',
+  bisturi: '...........w/..........ww/.........wwg/........wwg/.......wwg/......wwg/.....dd/....dd...z/...gg....z/..gg....zzz/.gg.....zrz/.g......zzz',
+  incisione: './..........z/........zzr/......zzrr/.....zrwr/....zrwrz/...zrwrz/..zrrrz/..zzz.r/..z...r/.....rrr/.....rrr/......r',
+  sutura: '..........gg/.........g.g/........ggg/.......gg.w/......gg..w/.....gg..w/....gg..w/...gg...w/..gg....w/.w..w..w..w/zzwzzwzzwzzwz/zzwzzwzzwzzwz/.w..w..w..w',
+  mannaia: '..gg/.gwwgg/.gw.wwgg/gwwwwwwwgg/gwwwwwwwwwg/.wwwwwwwwwg/.wwwwwwwwgg/..wwwwwwgdd/..wwwwwg.mm/...www....mm/....w......mm/............m',
+  cote: '........y/..w....y.y/..ww....y/...ww..y/....ww/.....ww..y/......wwm/.......mm/..dddddd.mm/.dggggggd.m/dggggggggd/ddddddddddd/.ddddddddd',
+  carta: '..oooooooo/..ouuuuuuo/..ouuyyuuo/..ouyyuuuo/..oyyuuuyo/..oyyuuuuo/..ouyyuyuo/..ouuyyuuo/..ouuuuuuo/..ouyuuyuo/..ouuuuuuo/..oooooooo',
+  buonaSorte: '...vv...vv/..vvvv.vvvv/..vvvvvvvvv/...vvvhvvv/....vhhhv/...vvvhvvv/..vvvvvvvvv/..vvvv.vvvv/...vv.h.vv/......h/......hh/.......hh',
+  malaugurio: './....ppppp/..ppwwwwwpp/.pwwwzzzwwwp/pwwwzzkzzwwwp/pwwwzkkkzwwwp/.pwwwzkzwwwp/..ppwwwwwpp/....ppppp/...p..p..p/...p..z..p/......z',
+  palaForno: '........mm/.......mmmm/......mmoomm/.....mmoyoomm/....mmooyyoom/....mmooooom/.....mmooom/....mmmmmm/...mm..mm/..mm/.mm/mm',
+  crosta: '././...mmmmmmm/..mooooooomm/.mooxooxooxom/.mooxxoxxoxxo/mooooxooxooxo/mooooooooooom/moooooooooomm/mmooooooooomj/.jmmmmmmmmmj/..jjjjjjjjj',
+  forno: '....ddddd/..ddgggggdd/.dgggggggggd/.dggjjjjjggd/dggjkkkkkjggd/dgjkkrkkkkjgd/dgjkrrkrkkjgd/dgjkroorrkjgd/dgjrooyorrjgd/dgjroyyyorjgd/ddddddddddddd/mmmmmmmmmmmmm',
+  secchio: '....ggggg/...g.....g/..g.......g/.gbbbwwbbbbg/.ggggggggggg/.mmjmmjmmjmm/..mjmmjmmjm/..ddddddddd/..mjmmjmmjm/..mjmmjmmjm/...ddddddd/...mjmmjmm',
+  panni: 'm...........m/mgggggggggggm/m.ww.bbb.q..m/m.ww.bbb.qq.m/m.wwwbbb.qq.m/m.ww.bbb.qq.m/m.wx.bcb.q..m/m.ww.bbb....m/m.xw.b.b....m/m........b..m/m...b.......m/m..bbb......m/m...........m',
+  ammollo: '...b.....b/..bwb...bwb/...b..b..b/.....bwb/..w...b..ww/.www.ww.wwww/ggggggggggggg/gbbbbbbbbbbbg/.mjmmjmjmmjm/.ddddddddddd/..mjmmjmmjm/...ddddddd',
+  fiocina: '..........www/.........wwww/........wwww/......wwwww/.......ggw/......mm.w/.....mm/....mmx/...mm..x/..mm...x/.mm...x/.m...x/.xxxx',
+  corda: '....ooooo/..oomomomoo/.oo.......oo/.m..ooooo..m/oo.oo...oo.oo/om.m.....m.mo/oo.oo...oo.oo/.m..ooooo..m/.oo.......oo/..oomomomoo/....ooooooo/.........mo/..........oo',
+  balena: '..b.b/...b/...b......w.w/..wwwww...www/.wwwwwwww..w/wwkwwwwwwwww/wwwwwwwwwwww/xxwwwwwwwww/.xxxxwwwww/...xxxxx/bb.bbb.bbb.bb/.bbb.bbb.bbb',
+  petardo: '.........y.y/..........w/.........yoy/........g/.......g/......zg/.....zrrz/....zrrrrz/...zrryrrz/..zrryrrz/.zrryrrz/..zrrrz/...zzz',
+  miccia: '.......y.o.y/........yoy/.......oowoo/........yoy/.......gy.o.y/.....ggg/...ggg/..gg/..gg....ggg/...gggggg.gg/.....gg....g/..........gg/.........gg',
+  girandola: '...rr...yy/..rrrr.yyyy/..rrrrryyyy/...rrrryyy/....rrkyy/.....kwk/....ppkoo/...ppppooo/..ppppmoooo/..pppp.oooo/...pp.m.oo/......m/......m',
+  razzo: '..........ww/........rrrw/.......rrrrr/......ywyrr/.....ywyrr/.....wyrr/...r.ryr/...rrr/...oomr/..y.m/.y.m.o/..m.y/.m',
+};
+// Il gear degli otto nuovi: ogni icona ha il nome del pezzo. Le forme si ripetono tra un pezzo e l'altro: cambiano tinte e segno nell'angolo, che dice per quale ulti è fatto
+const punti = s => Array.from({ length: 13 }, (_, y) => (s.split('/')[y] || '').padEnd(13, '.'));
+const tinge = (s, tinte) => s.replace(/[A-C]/g, l => tinte['ABC'.indexOf(l)]);
+const sulFoglio = (s, altro) => { const su = punti(altro); return punti(s).map((r, y) => [...r].map((c, x) => su[y][x] === '.' ? c : su[y][x]).join('')).join('/'); };
+const segno = (s, quale) => {
+  const m = SEGNI[quale].split('/'), c = (x, y) => (m[y - 8] || '')[x - 8] || '.';
+  const pieno = (x, y) => c(x, y) !== '.';
+  return punti(s).map((r, y) => [...r].map((v, x) => pieno(x, y) ? c(x, y) : [-1, 0, 1].some(a => [-1, 0, 1].some(b => pieno(x + a, y + b))) ? 'k' : v).join('')).join('/');
+};
+const SEGNI = {
+  sole: 'y.y.y/.yyy./yyoyy/.yyy./y.y.y', croce: '.rrr./.rrr./rrrrr/.rrr./.rrr.'.replace('.rrr./.rrr.', '..r../..r..').replace(/.rrr.\/.rrr.$/, '..r../..r..'), cuore: '.r.r./rrwrr/rrrrr/.rrr./..r..', neve: 'b.w.b/.bwb./wwwww/.bwb./b.w.b', fiamma: '..r../.rr.r/.rorr/rooyr/.ryr.',
+  pane: '.mmm./mooom/oyoyo/ooooo/.mmm.', onda: '.bbb./bb.bb/...bb/b.bbb/bbbbb', macchia: '.q.qq/qnnq./.qnnq/qnnq./.q.q.', cenere: '..g../.gdg./ggdgg/gdddg/.ggg.', bolla: '.bbb./bw..b/bw..b/b...b/.bbb.', stella: '..y../.yyy./yywyy/.yyy./y...y',
+  rete: 'g.g.g/ggggg/g.g.g/ggggg/g.g.g', coda: 'w...w/ww.ww/.www./..w../bbwbb', saetta: '..yy./.yy../yyyyy/..yy./.yy..', razzo: '...rr/..yrr/.wyr./oow../yo...', corona: 'y.y.y/yoyoy/ooooo/oroco/ooooo', barca: '..w../..ww./..www/mmmmm/.mmm.', oro: '.ooo./ooyoo/oyyyo/ooyoo/.ooo.',
+};
+const GIACCA = '...AA...AA/.AAAACCCAAAA/AAAAAACAAAAAA/AAAAAACAAAAAB/AA.AAACAAA.AB/AA.AAACAAB.AB/AA.AAACAAB.AB/CC.AAACAAB.CC/...AAACAAB/...AAACAAB/..AAAACAABB/..BBBBCBBBB', CAMICE = '....AA.AA/..AAAABAAAA/.AAAAABAAAAB/.AAAAABAAAAB/.AA.AABAA.AB/.AA.AABAA.AB/.AA.AABAA.BB/....AABAAB/...AAABAAB/...AAABAAB/...AAABAABB/..AAAABAAAB/..BBBBBBBBB',
+  GREMBIULE = '...A.....A/...A.....A/...AAAAAAA/...AAAAAAB/..CAAAAAABC/CCCCCCCCCCCCC/..AAAAAAAAB/..AAAAAAAAB/..AABBBBAAB/..AABBBBAAB/..AAAAAAAAB/..AAAAAAAAB/...BBBBBBBB', SCIALLE = './AAAAAAAAAAAAA/BAAACAAACAAAB/oBAAAAAAAAABo/.oBAAACAAABo/..oBAAAAABo/...oBACABo/....oBABo/.....oBo/......o', TELO = '...AAAAAAA/..AABAAABAA/.AAABAAABAAA/.AABAAAABAAA/.AABAAABAAAA/.AABAAABAABA/..ABAAABAAB/..ABAAABAAB/..ABAABAAAB/..AAAABAAAA/...AB..AAB',
+  CERATA = '....AAAAA/...AABBBAA/..AABkkkBAA/.AAABkkkBAAA/AAAAABBBAAAAB/AA.AAACAAA.AB/AA.AAAAAAB.AB/BB.AAACAAB.BB/...AAAAAAB/...AAACAAB/..AAAAAAABB/..BBBBBBBBB', VENTAGLIO = './....ooooo/.oooAAAAAooo/oBBoAACAAoBBo/oBBoACCCAoBBo/oBzoAACAAozBo/.oBoAAAAAoBo/.oBoAACAAoBo/.oBoACCCAoBo/..ooAACAAoo/....AAAAA/....ooooo',
+  PALA = '........AA/.......AAAA/......ABBBAA/.....ABCCCBAA/....ABCCCCCBA/....AABCCCBA/.....AABBBA/....mmAAAA/...mm..AA/..mm/.mm/mm', MASTELLO = './.m.........m/.mAAwwAAAwAm/mAAAAAAAAAAAm/mmmmmmmmmmmmm/ddddddddddddd/.mjmmjmjmmjm/.mjmmjmjmmjm/.mjmmjmjmmjm/.ddddddddddd/..mjmmjmmjm/..jjjjjjjjj', RAMPONE = '..........www/.........wwww/.....w..wwww/.....wwwwww/......gwww/.....gg..ww/....mm....w/...mm/..mm/.mm/mm/m', MORTAIO = '.........rr/........yoor/.......yywo/....dggg.y/...dggwgg/..ddgwwgg/..dggwgg/..dddgg/..mddd/.mmm.d/.mm/mmm/mm';
+const GEAR_NUOVO = {
+  chiavistello: '././.ddd.....ddd/.dgd.....dgd/ggggggggggggg/gwwwwwwwwwwwg/ggggggggggggg/.dgd.w...dgd/.ddd.g...ddd/.....gg', catenaccio: '....ggggg/...gg...gg/...g.....g/...g.....g/..mmmmmmmmm/.moooooooomm/.moookkkoomm/.moookkkoomm/.mooookooomm/.mooookooomm/.moooooooomm/..mmmmmmmmm',
+  chiavePortone: '..oooo/.oo..oo/.o....o/.oo..oo/..oooo/.....oo/......oo/.......oo/........oo.o/.........ooo/........oooo/.........o.oo', catenaGhisa: 'gg/g.gg/gg.gg/..gg.g/....gggd/.....ddddd/....ddgdddd/...ddgwgdddd/...dggggdddd/...ddggddddd/...ddddddddd/....ddddddd/.....ddddd',
+  divisaGalera: tinge(GIACCA, 'mjo'), divisaCortile: segno(tinge(GIACCA, 'hdy'), 'sole'), divisaCorsia: segno(tinge(GIACCA, 'xgm'), 'croce'),
+  ferriMestiere: '.w..g.g...w/.w..g.g..ww/.w..g.g..ww/.g..ggg..w/.g...g...g/mmmmmmmmmmmmm/mjjjjjjjjjjjm/mjgjjjgjjjgjm/mjgjjjgjjjgjm/mjjjjjjjjjjjm/mmmmmmmmmmmmm', segaOssa: './..ggggggggggg/..g.........g/..g.........g/mmg.........g/mowwwwwwwwwww/mogwgwgwgwgwg/mo.g.g.g.g.g/moo/.mm....z/.......z/......zzz',
+  divaricatore: '.gg.......gg/gg.........gg/g...........g/gg....z....gg/.gg..zzz..gg/..g..zrz..g/..g...z...g/..gg.....gg/...gwwwwwg/....gdgdgdg/...gg...gg/...g.....g/..gg.....gg', bobina: '....y...y/.....y.y/....yyy/..ddddddddd/...ooooooo/...mmmmmmm/...ooooooo/...mmmmmmm/...ooooooo/...mmmmmmm/..ddddddddd/..ddddddddd',
+  camice: sulFoglio(tinge(CAMICE, 'xg.'), '../../.......zz/.......zzz/........z/../../....z/....zz/.....z/.......z'), camiceDonatore: segno(tinge(CAMICE, 'qn.'), 'cuore'), camiceCorsia: segno(tinge(CAMICE, 'xg.'), 'croce'),
+  coltellaccio: '././ggggggggg/gwwwwwwwwg/gwkwwwwwwg/gwwwwwwwwg/gwwwwwwwwgmm/wwwwwwwwwgmmm/zwwzwwwwww.mm/.z..z.......m/....z', gancio: '.....mm/...mmmmmm/.....gg/.....gg/.....gg/......gg/.......gg/........gg/.w......gg/.ww.....gg/.ggg...gg/..ggggggg/....ggg',
+  coltelloScanno: '............w/...........ww/..........wwg/.........wwg/........zwg/.......zzg/......wzg/.....wwg/..d.wwg/..dddg/...mdd/.mmm..d/mm', segaQuarti: '././...ggggggggg/mmmgwwwwwwwwg/mommwwwwwwwwg/m.mgwwwwwwwwg/m.mgwwwwwwwwg/mommwwwwwwwwg/mmmggwgwgwgwg/....w.w.w.w.w/./.....z...z',
+  grembiuleCuoio: sulFoglio(tinge(GREMBIULE, 'mjo'), '../../../.....z/.....zz/../.......z/......zz/.......z'), grembiuleCella: segno(tinge(GREMBIULE, 'gdz'), 'neve'), grembiuleBanco: segno(tinge(GREMBIULE, 'zno'), 'oro'),
+  mazzoConsunto: sulFoglio(tinge(VENTAGLIO, 'dgx').replace(/o/g, 'm'), '....kk/....k/../../../../../../../../.......kk'), mazzoTruccato: sulFoglio(tinge(VENTAGLIO, 'xxz'), '../../../....x.z.x/....zzzzz/....xzzzx/....xxzxx/....xxxxx/....xxxxz/....zxxxx'), mazzoCompleto: segno(tinge(VENTAGLIO, 'uxy'), 'stella'), mazzoBruciato: segno(tinge(VENTAGLIO, 'nxo').replace(/o/g, 'm'), 'fiamma'),
+  scialle: tinge(SCIALLE, 'ucy'), scialleRovescio: tinge(SCIALLE, 'npl').split('/').reverse().map(r => r || '.').join('/'), scialleFiera: segno(tinge(SCIALLE, 'zny'), 'oro'),
+  palaDiFerro: tinge(PALA, 'dgw'), matterello: '..........mm/.........mmm/.......xxmm/......xxxx/.....xxxxxm/....xxxxxm/...xxxxxm/..xxxxxm/...xxxm/.mm.xm/mmm/.mm', palaInfornate: segno(tinge(PALA, 'mro'), 'fiamma'), palaPagnotte: segno(tinge(PALA, 'mxx'), 'pane'),
+  grembiulone: sulFoglio(tinge(GREMBIULE, 'xgo'), '../../../../../../../...w/.......w/....ooo/....ooo'), grembiuleCrosta: segno(tinge(GREMBIULE, 'omj'), 'pane'), grembiuleBucato: segno(tinge(GREMBIULE, 'xgb'), 'bolla'),
+  mastello: tinge(MASTELLO, 'b..'), asseDaBucato: '..mmmmmmmmm/..mjjjjjjjm/..mmmmmmmmm/..mgggggggm/..mdddddddm/..mgggggggm/..mdddddddm/..mgggggggm/..mdddddddm/..mmmmmmmmm/..mm.....mm/..mm.....mm/..mm.....mm', mastelloPiena: segno(tinge(MASTELLO, 'c..'), 'onda'), mastelloMacchie: segno(tinge(MASTELLO, 'q..'), 'macchia'),
+  lenzuola: tinge(TELO, 'wb.') + '/...b....b/....b..b', lenzuolaCenere: segno(tinge(TELO, 'gd.'), 'cenere'), lenzuolaStese: segno(sulFoglio(tinge(TELO, 'xg.'), 'mm.oxxxxxo.mm/...o.....o'), 'bolla'),
+  rampone: RAMPONE, doppiaFiocina: 'ww.........ww/wwg.......gww/.gww.....wwg/..wgg...ggw/....mm.mm/.....mmm/.....mmm/....mm.mm/...mm...mm/..mm.....mm/.mm.......mm/mm.........mm', ramponeBalena: segno(RAMPONE, 'coda'), ramponeRete: segno(RAMPONE, 'rete'),
+  cerata: tinge(CERATA, 'aiy'), cerataBurrasca: segno(tinge(CERATA, 'cuw'), 'saetta'), cerataPontile: segno(tinge(CERATA, 'omj'), 'barca'),
+  mortaio: MORTAIO, bengala: '.......w..y/....y..w/.....w.w.w/...ww.yyy.ww/......yoy/.y...wyyyw/....wrr..w..y/....rr/...rr..y/..qq/.qq/qq', mortaioFinale: segno(MORTAIO, 'stella'), mortaioParata: segno(MORTAIO.replace(/g/g, 'o').replace(/d/g, 'm'), 'corona'),
+  giubba: sulFoglio(tinge(GIACCA, 'nuo'), '../../.kk/../../....k/../........k/....kk'), giubbaSegnali: segno(tinge(GIACCA, 'zny'), 'razzo'), giubbaChiatta: segno(tinge(GIACCA, 'puy'), 'barca'),
+};
+Object.assign(COLORI, { j: '#6b4028', u: '#40449c', x: '#dccfb4', i: '#1f6b64' });
+ICONE.push(...Object.values(MOSSE_NUOVE).map(punti), ...Object.values(GEAR_NUOVO).map(punti));
 striscia('icone', 13, 13, ICONE.map(r => t => t.scritta(0, 0, r, COLORI)));

@@ -52,7 +52,7 @@ const ASPETTO = {
     assassino: { ...SEGNAPOSTO, foglio: 'segnaposto/assassino.png', modo: 'mischia', scia: 'ghiaccio', icona: 'filo', largo: 64, alto: 64, piedi: [30, 45], testa: [21, 2, 20, 20] },
     prefica:   { ...SEGNAPOSTO, foglio: 'segnaposto/prefica.png', modo: 'tiro', scia: 'lutto', bocca: [52, 22], proiettile: 'globo', icona: 'campana', tinta: 0xd07aa8, largo: 64, alto: 64, piedi: [30, 45], testa: [21, 2, 20, 20] },
     // I quattro che si comprano per la storia
-    carceriere: { ...SEGNAPOSTO, foglio: 'segnaposto/carceriere.png', modo: 'mischia', scia: 'ruggine', icona: 'mazzoChiavi', fianco: 22, largo: 92, alto: 92, piedi: [40, 64], testa: [34, 14, 20, 20] },
+    carceriere: { ...SEGNAPOSTO, foglio: 'segnaposto/carceriere.png', modo: 'mischia', scia: 'ruggine', icona: 'chiavi', fianco: 22, largo: 92, alto: 92, piedi: [40, 64], testa: [34, 14, 20, 20] },
     cerusico: { ...SEGNAPOSTO, foglio: 'segnaposto/cerusico.png', modo: 'mischia', scia: 'sangue', icona: 'bisturi', largo: 64, alto: 64, piedi: [30, 45], testa: [25, 3, 20, 20] },
     macellaio: { ...SEGNAPOSTO, foglio: 'segnaposto/macellaio.png', modo: 'mischia', scia: 'sangue', icona: 'mannaia', fianco: 21, largo: 80, alto: 80, piedi: [35, 57], testa: [30, 10, 20, 20] },
     cartomante: { ...SEGNAPOSTO, foglio: 'segnaposto/cartomante.png', modo: 'tiro', scia: 'oro', bocca: [54, 24], proiettile: 'carta', icona: 'carta', largo: 64, alto: 64, piedi: [30, 45], testa: [21, 3, 20, 20] },
@@ -717,7 +717,18 @@ const ASPETTO = {
                   'resisteAcqua', 'temeAcqua', 'resisteFulmine', 'temeFulmine', 'resisteNatura', 'temeNatura', 'sole', 'neve', 'duro', 'rende', 'votiva', 'barraScudo', 'carteCoperte',
                   'orlo', 'fondo', 'lento', 'scotta', 'perfora', 'moneta', 'immuneFisico', 'immuneFuoco', 'immuneAcqua', 'immuneFulmine', 'immuneNatura', 'legame', 'guscio', 'preso', 'promessa', 'luna', 'polliceGiu', 'cancello', 'cenere',
                   'sinistra', 'destra', 'coperto', 'porta', 'oblio', 'casa', 'busta', 'colpoContato', 'attira', 'spinta', 'mantenuta', 'medaglia', 'pergamena',
-                  'nonMorto', 'pallore', 'demoralizzato', 'maleficio', 'sangue', 'oscuro', 'sacro', 'campana', 'candela', 'fossa', 'osso', 'regola', 'toga', 'togaGiu', 'radici'] },
+                  'nonMorto', 'pallore', 'demoralizzato', 'maleficio', 'sangue', 'oscuro', 'sacro', 'campana', 'candela', 'fossa', 'osso', 'regola', 'toga', 'togaGiu', 'radici',
+                  // le idee per le mosse degli otto nuovi, poi il loro gear: qui il nome dell'icona è quello del pezzo
+                  'chiavi', 'ceppi', 'manette', 'bisturi', 'incisione', 'sutura', 'mannaia', 'cote', 'carta', 'buonaSorte', 'malaugurio', 'palaForno',
+                  'crosta', 'forno', 'secchio', 'panni', 'ammollo', 'fiocina', 'corda', 'balena', 'petardo', 'miccia', 'girandola', 'razzo',
+                  'chiavistello', 'catenaccio', 'chiavePortone', 'catenaGhisa', 'divisaGalera', 'divisaCortile', 'divisaCorsia',
+                  'ferriMestiere', 'segaOssa', 'divaricatore', 'bobina', 'camice', 'camiceDonatore', 'camiceCorsia',
+                  'coltellaccio', 'gancio', 'coltelloScanno', 'segaQuarti', 'grembiuleCuoio', 'grembiuleCella', 'grembiuleBanco',
+                  'mazzoConsunto', 'mazzoTruccato', 'mazzoCompleto', 'mazzoBruciato', 'scialle', 'scialleRovescio', 'scialleFiera',
+                  'palaDiFerro', 'matterello', 'palaInfornate', 'palaPagnotte', 'grembiulone', 'grembiuleCrosta', 'grembiuleBucato',
+                  'mastello', 'asseDaBucato', 'mastelloPiena', 'mastelloMacchie', 'lenzuola', 'lenzuolaCenere', 'lenzuolaStese',
+                  'rampone', 'doppiaFiocina', 'ramponeBalena', 'ramponeRete', 'cerata', 'cerataBurrasca', 'cerataPontile',
+                  'mortaio', 'bengala', 'mortaioFinale', 'mortaioParata', 'giubba', 'giubbaSegnali', 'giubbaChiatta'] },
 
   // In cima alle pagine e nel borgo. Quali si vedono, e dove, lo dice valute.js
   valute: { oro: { icona: 'oro', colore: 0xffd27a }, essenza: { icona: 'essenza', colore: 0xc4b4ff }, medaglie: { icona: 'medaglia', colore: 0xffa07a }, pergamene: { icona: 'pergamena', colore: 0xeadfc0 }, lacrime: { icona: 'lacrima', colore: 0x7fe0d0 } },

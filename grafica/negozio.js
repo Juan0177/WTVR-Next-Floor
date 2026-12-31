@@ -57,7 +57,7 @@ Object.assign(Schermate.prototype, {
   disegnoPezzo(f, id, x, y, scala = 1) {
     const { per, slot } = D.gear[id], [vl, va] = ASPETTO.negozio.vetrina, foglio = Vestiti.pezzo(ASPETTO.gear[per]?.[slot] || {}, id, this.partita.progressi.gear[id]), figura = foglio && Vestiti.vetrina(this.textures, foglio, ASPETTO.unita[per], slot, vl, va);
     if (figura) { const o = this.add.image(x, y, figura).setOrigin(0).setScale(scala); f.pezzi.add(o); return o; }
-    return f.icona(x + Math.floor((vl - 26) / 2), y + Math.floor((va - 26) / 2), slot === 'arma' ? aspettoDi(per).icona || aspettoDi(per).modo : 'corazza', 2);
+    return f.icona(x + Math.floor((vl - 26) / 2), y + Math.floor((va - 26) / 2), ASPETTO.icone.nomi.includes(id) ? id : slot === 'arma' ? aspettoDi(per).icona || aspettoDi(per).modo : 'corazza', 2);
   },
   // Il gear per le ulti ha in un angolo del disegno l'icona della sua, la stessa della scheda: d'oro il bordo se chi lo porta ha quella, spenta se ne ha un'altra. x, y: l'angolo in basso a destra
   segnoUlti(f, id, x, y) {
