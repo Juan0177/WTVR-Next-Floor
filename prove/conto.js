@@ -83,6 +83,13 @@ test('la ulti di John e Jane vale metà a testa, e il totale resta intero', () =
   assert.equal(ev[1].somma, 901);
   assert.deepEqual([s.conto.eroi.lui.danni, s.conto.eroi.lei.danni], [450.5, 450.5]);
 });
+test('il premio di una regola è di chi è in piedi, e di tutti se in quello stesso momento sono caduti tutti', () => {
+  const s = unaRun(), premio = () => [{ tipo: 'turno', id: 'n1' }, { tipo: 'premioRegola', id: 'n1', regola: 'leggi' }, colpo('n1', 100, { vero: true, premio: true })], di = () => { const ev = premio(); R.conta(s, ev); return ev[2].da; };
+  s.eroi[0].pv = 0;
+  assert.deepEqual(di(), s.eroi.slice(1).map(e => e.id));
+  for (const e of s.eroi) e.pv = 0;
+  assert.deepEqual(di(), s.eroi.map(e => e.id));
+});
 test('i danni nel tempo vanno a chi li ha messi, anche se intanto ha agito un altro, e il colpo rimandato a chi era di pietra', () => {
   const s = unaRun(), dopo = [{ tipo: 'turno', id: 'n1' }, { tipo: 'stato', id: 'n1', cambi: { ferita: 0 } }, colpo('n1', 40, { ferita: true })];
   R.conta(s, [{ tipo: 'azione', id: 'lui', skill: 'affondo' }, colpo('n1', 10), { tipo: 'stato', id: 'n1', cambi: { ferita: 40 } }]);

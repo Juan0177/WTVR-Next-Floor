@@ -107,40 +107,40 @@ const DATI = {
   skill: {
     fendente:  { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 1.0 },
     affondo:   { costo: 1, bersaglio: 'nemico', molt: 1.7, moltMarchiato: 2, consumaMarchio: true },
-    spazzata:  { costo: 1, bersaglio: 'tutti', molt: 1.0, sbilancia: true, leggera: true },
+    spazzata:  { costo: 2, bersaglio: 'tutti', molt: 1.2, sbilancia: true, leggera: true },
     freccia:       { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 1.0 },
     marchio:       { costo: 1, bersaglio: 'nemico', molt: 0.5, marchia: true, leggera: true },
-    frecciaGelida: { costo: 1, bersaglio: 'nemico', molt: 1.25, ritardo: 40, raffredda: 2, leggera: true },
+    frecciaGelida: { costo: 2, bersaglio: 'nemico', molt: 1.6, ritardo: 50, raffredda: 2, leggera: true },
     luce:        { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.6, cura: 3 },
     cura:        { costo: 1, bersaglio: 'alleato', cura: 18, soglia: 0.3, curaGrave: 28 },
-    benedizione: { costo: 1, bersaglio: 'alleato', altrui: true, benedice: 0.5 },
+    benedizione: { costo: 2, bersaglio: 'alleato', altrui: true, benedice: 0.65 },
     pugno:        { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.8 },
     provocazione: { costo: 1, bersaglio: 'alleato', soloSe: true, provoca: true, riduce: 0.5 },
-    granito:      { costo: 1, bersaglio: 'alleato', soloSe: true, para: 0.7, colpi: 3 },
+    granito:      { costo: 2, bersaglio: 'alleato', soloSe: true, para: 0.8, colpi: 3 },
     doppiaLama:   { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.9 },
     unoDue:       { costo: 1, bersaglio: 'nemico', molt: 1.4, insieme: 1, insiemeSenza: 0.5 },
-    agguato:      { costo: 1, bersaglio: 'alleato', soloSe: true, apposta: 2, smorza: 0.5 },
+    agguato:      { costo: 2, bersaglio: 'alleato', soloSe: true, apposta: 2, smorza: 0.6 },
     palata:       { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.4, braci: 1 },
     spargiBraci:  { costo: 1, bersaglio: 'tutti', braci: 2 },
-    fiammata:     { costo: 1, bersaglio: 'nemico', molt: 0.4, soffia: 1.5 },
+    fiammata:     { costo: 2, bersaglio: 'nemico', molt: 0.5, soffia: 1.8 },
     stiletto:     { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 1.0 },
     parata:       { costo: 1, bersaglio: 'alleato', copre: true },
-    colpoDiGrazia: { costo: 1, bersaglio: 'nemico', molt: 1.6, affila: 0.6 },
+    colpoDiGrazia: { costo: 2, bersaglio: 'nemico', molt: 1.9, affila: 0.7 },
     rintocco:     { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.7, cura: 4, ritardo: 10 },
     veglia:       { costo: 1, bersaglio: 'party', curaTutti: 10, parteArma: 0.5, strati: 2 },
     fossa:        { costo: 2, bersaglio: 'tutti', raduna: 2, pausa: true, ritardo: 20, maledice: 2 },
     mazzaChiavi:  { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.8 },
     ceppi:        { costo: 1, bersaglio: 'party', incatena: 1, passa: 0.5, sconta: 0.6 },
-    giroChiave:   { costo: 1, bersaglio: 'nemico', molt: 1.0, ritardo: 30, sfianca: 0.3, turni: 2 },
+    giroChiave:   { costo: 2, bersaglio: 'nemico', molt: 1.3, ritardo: 30, sfianca: 0.36, turni: 2 },
     bisturi:      { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.9, rammenda: 0.14 },
     incisione:    { costo: 1, bersaglio: 'nemico', molt: 1.8, incide: 3, sugge: 0.06 },
-    sutura:       { costo: 1, bersaglio: 'alleato', ricuce: 0.3 },
+    sutura:       { costo: 2, bersaglio: 'alleato', ricuce: 0.36 },
     trancio:      { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 1.4 },
     taglioScelto: { costo: 1, bersaglio: 'nemico', molt: 2.5, mancante: 1 },
-    affilare:     { costo: 1, bersaglio: 'alleato', soloSe: true, arrota: 1.2 },
+    affilare:     { costo: 2, bersaglio: 'alleato', soloSe: true, arrota: 1.5 },
     cartaTagliente: { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 1 },
     buonaSorte:   { costo: 1, bersaglio: 'alleato', altrui: true, fortuna: 0.5 },
-    malaugurio:   { costo: 1, bersaglio: 'nemico', molt: 1, leggera: true, iella: 2, piuSubiti: 0.45 },
+    malaugurio:   { costo: 2, bersaglio: 'nemico', molt: 1, leggera: true, iella: 2, piuSubiti: 0.5 },
   },
   passive: {
     guardia:   {},
@@ -1358,34 +1358,34 @@ const DATI = {
     skill: {
       dardo:    { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 1.0 },
       innesco:  { costo: 1, bersaglio: 'nemico', molt: 1.5, riaccende: true },
-      vampata:  { costo: 1, bersaglio: 'tutti', molt: 0.8 },
+      vampata:  { costo: 2, bersaglio: 'tutti', molt: 1 },
       onda:     { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.8 },
       marea:    { costo: 1, bersaglio: 'party', scuda: 0.08 },
-      richiamo: { costo: 1, bersaglio: 'alleato', soloSe: true, provoca: true, riduce: 0.45 },
+      richiamo: { costo: 2, bersaglio: 'alleato', soloSe: true, provoca: true, riduce: 0.5 },
       spina:     { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.7 },
       germogli:  { costo: 1, bersaglio: 'party', rigenera: 3, parte: 0.07 },
-      linfaViva: { costo: 1, bersaglio: 'alleato', rimargina: 0.28 },
+      linfaViva: { costo: 2, bersaglio: 'alleato', rimargina: 0.34 },
       scarica:      { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.9 },
       catena:       { costo: 1, bersaglio: 'nemico', molt: 1.3, salta: 0.6, stordisce: 0.5 },
-      sovraccarico: { costo: 1, bersaglio: 'alleato', soloSe: true, sovraccarica: 3, piu: 0.6 },
+      sovraccarico: { costo: 2, bersaglio: 'alleato', soloSe: true, sovraccarica: 3, piu: 0.75 },
       ago:      { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.7, spore: 1 },
       nube:     { costo: 1, bersaglio: 'tutti', spore: 2 },
-      raccolto: { costo: 1, bersaglio: 'nemico', molt: 0.6, raccoglie: 0.45 },
+      raccolto: { costo: 2, bersaglio: 'nemico', molt: 0.6, raccoglie: 0.55 },
       zoccolata:   { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 1.0 },
       raduno:      { costo: 2, bersaglio: 'tutti', raduna: 1, pausa: true, carica: 10 },
       sfondamento: { costo: 2, bersaglio: 'nemico', molt: 1.6, spacca: 7, ritorna: 6, stordisce: 1, carica: 10 },
       palaCalda: { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 1 },
       crosta:   { costo: 1, bersaglio: 'alleato', soloSe: true, provoca: true, riduce: 0.55, brucia: 0.35, turni: 2 },
-      forno:    { costo: 1, bersaglio: 'tutti', molt: 0.9, smorza: 0.4, afa: 1 },
+      forno:    { costo: 2, bersaglio: 'tutti', molt: 1.1, smorza: 0.4, afa: 1 },
       secchiata:  { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.6 },
       risciacquo: { costo: 1, bersaglio: 'party', rimargina: 0.07, lava: true },
-      ammollo:    { costo: 1, bersaglio: 'alleato', rimargina: 0.34, ammolla: 1 },
+      ammollo:    { costo: 2, bersaglio: 'alleato', rimargina: 0.4, ammolla: 1 },
       fiocina: { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 1.4 },
       allAmo: { costo: 1, bersaglio: 'nemico', molt: 1.8, arpiona: 3, tira: 0.6 },
-      strappo: { costo: 1, bersaglio: 'nemico', molt: 2.3, strappa: 1.2 },
+      strappo: { costo: 2, bersaglio: 'nemico', molt: 2.7, strappa: 1.4 },
       petardo:     { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 1.1 },
       micciaLunga: { costo: 1, bersaglio: 'alleato', altrui: true, accende: 2, piu: 0.55 },
-      girandola:   { costo: 1, bersaglio: 'tutti', molt: 0.75, risuona: 1 },
+      girandola:   { costo: 2, bersaglio: 'tutti', molt: 0.95, risuona: 1 },
     },
     passive: {
       miccia:  { danno: 0.3 },
@@ -1513,7 +1513,7 @@ const DATI = {
     },
     nodi: {
       micciaRapida:      { ramo: 'vera', costo: 40, ritocca: { mossa: 'miccia', danno: 0.45 } },
-      vampataLarga:      { ramo: 'vera', costo: 50, ritocca: { mossa: 'vampata', molt: 0.95 } },
+      vampataLarga:      { ramo: 'vera', costo: 50, ritocca: { mossa: 'vampata', molt: 1.15 } },
       innescoForte:      { ramo: 'vera', costo: 60, ritocca: { mossa: 'innesco', molt: 1.8 } },
       soleFermo:         { ramo: 'vera', costo: 80, ritocca: { mossa: 'mezzogiorno', riaccende: true } },
       ondaPesante:       { ramo: 'marina', costo: 40, ritocca: { mossa: 'onda', molt: 1 } },
@@ -1521,7 +1521,7 @@ const DATI = {
       richiamoUmido:     { ramo: 'marina', costo: 60, ritocca: { mossa: 'richiamo', semina: true } },
       mareggiataPiena:   { ramo: 'marina', costo: 80, ritocca: { mossa: 'mareggiata', scuda: 0.28 } },
       germogliLunghi:    { ramo: 'selva', costo: 40, ritocca: { mossa: 'germogli', rigenera: 4 } },
-      linfaDoppia:       { ramo: 'selva', costo: 50, ritocca: { mossa: 'linfaViva', rimargina: 0.36 } },
+      linfaDoppia:       { ramo: 'selva', costo: 50, ritocca: { mossa: 'linfaViva', rimargina: 0.42 } },
       radiciLarghe:      { ramo: 'selva', costo: 60, ritocca: { mossa: 'radici', fioritura: 0.8 } },
       primaveraPiena:    { ramo: 'selva', costo: 80, ritocca: { mossa: 'primavera', rialza: 0.5 } },
       catenaLunga:       { ramo: 'tullio', costo: 40, ritocca: { mossa: 'catena', salta: 0.85 } },
@@ -1545,7 +1545,7 @@ const DATI = {
       correnteForte:     { ramo: 'linda', costo: 60, ritocca: { mossa: 'acquaCorrente', cura: 0.04 } },
       pienaAlta:         { ramo: 'linda', costo: 80, ritocca: { mossa: 'granPiena', rialza: 0.5 } },
       cordaLunga:        { ramo: 'nilo', costo: 40, ritocca: { mossa: 'allAmo', arpiona: 4 } },
-      strappoSecco:      { ramo: 'nilo', costo: 50, ritocca: { mossa: 'strappo', strappa: 1.7 } },
+      strappoSecco:      { ramo: 'nilo', costo: 50, ritocca: { mossa: 'strappo', strappa: 1.9 } },
       pescaPiuGrossa:    { ramo: 'nilo', costo: 60, ritocca: { mossa: 'pescaGrossa', grossa: 0.5 } },
       balenaPiuBianca:   { ramo: 'nilo', costo: 80, ritocca: { mossa: 'balena', molt: 4.8 } },
       micciaTripla:      { ramo: 'zeno', costo: 40, ritocca: { mossa: 'micciaLunga', accende: 3 } },
@@ -1806,17 +1806,17 @@ const DATI = {
       riflesso:    { vita: 1.5, danno: 0.39, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.7 }, gilda: { vita: 1.73, danno: 0.9, senza: { vita: 1.7, danno: 0.74 } } },
       custode:     { vita: 1.55, danno: 0.315, nodi: { vita: 0.8, danno: 1.6 }, tratti: { vita: 1.1, danno: 1.2 }, gilda: { vita: 2.68, danno: 1.27, senza: { vita: 1.72, danno: 0.74 } } },
     },
-    becchino: { vita: 26, danno: 0.74, nodi: { vita: 0.8, danno: 2.9 }, tratti: { vita: 0.4, danno: 0.4 } },
+    becchino: { vita: 24, danno: 0.74, nodi: { vita: 0.8, danno: 2.9 }, tratti: { vita: 0.4, danno: 0.4 } },
   },
   adatta: {
     zone: {
       cripta: { vita: 53.7, danno: 71.6, boss: -0.25, gilda: { vita: 44.2, danno: 58.8, boss: -0.1 }, sale: -0.012, eroi: { chierica: -0.02, pietra: 0.03, gladiatrice: -0.02, fuochista: -0.08, assassino: -0.07 } },
       fucina: { vita: 280, danno: 250, boss: 0.06, saleBoss: 0.024, gilda: { vita: 207, danno: 185, boss: -0.05 }, sale: -0.02, eroi: { chierica: -0.03, pietra: -0.02, gladiatrice: 0.04, assassino: -0.07 } },
-      arena: { vita: 1790, danno: 948, boss: -0.47, saleBoss: 0.138, gilda: { vita: 982, danno: 517, boss: -1.4 }, sale: -0.009, eroi: { chierica: 0.07, pietra: 0.26, gladiatrice: 0.13, fuochista: 0.07 } },
-      castello: { vita: 10000, danno: 2650, boss: -0.07, gilda: { vita: 3270, danno: 864, boss: -0.13 }, sale: -0.003, eroi: { chierica: 0.13, pietra: 0.39, gladiatrice: 0.28, fuochista: 0.29, assassino: 0.14, carceriere: 0.35, macellaio: 0.2, cartomante: 0.22 } },
+      arena: { vita: 1880, danno: 995, boss: -0.47, saleBoss: 0.138, gilda: { vita: 1030, danno: 543, boss: -1.4 }, sale: -0.009, eroi: { chierica: 0.07, pietra: 0.26, gladiatrice: 0.13, fuochista: 0.07 } },
+      castello: { vita: 10400, danno: 2760, boss: -0.07, gilda: { vita: 3400, danno: 899, boss: -0.13 }, sale: -0.003, eroi: { chierica: 0.13, pietra: 0.39, gladiatrice: 0.28, fuochista: 0.29, assassino: 0.14, carceriere: 0.35, macellaio: 0.2, cartomante: 0.22 } },
       osservatorio: { vita: 12500, danno: 1670, boss: -0.08, gilda: { vita: 12000, danno: 1590, boss: -0.04 }, sale: -0.043, eroi: { chierica: 0.12, pietra: -0.08, gladiatrice: -0.13, fuochista: -0.16, assassino: -0.06 } },
       teatro: { vita: 80900, danno: 5240, boss: 0.13, gilda: { vita: 63400, danno: 4090, boss: -0.36 }, sale: -0.045, eroi: { chierica: 0.06, pietra: -0.11, fuochista: 0.06, assassino: 0.05, carceriere: -0.07 } },
-      tribunale: { vita: 190000, danno: 5980, boss: 0.08, gilda: { vita: 151000, danno: 4760, guardiano: 0.08 }, sale: -0.013, eroi: { chierica: -0.08, pietra: 0.15, gladiatrice: 0.09, fuochista: -0.07, assassino: -0.1, carceriere: 0.08, cerusico: -0.06, macellaio: -0.03, cartomante: -0.05 } },
+      tribunale: { vita: 198000, danno: 6230, boss: 0.08, gilda: { vita: 157000, danno: 4950, guardiano: 0.08 }, sale: -0.013, eroi: { chierica: -0.08, pietra: 0.15, gladiatrice: 0.09, fuochista: -0.07, assassino: -0.1, carceriere: 0.08, cerusico: -0.06, macellaio: -0.03, cartomante: -0.05 } },
       giardino: { vita: 1060000, danno: 18000, boss: -0.45, gilda: { vita: 2650000, danno: 16800, boss: -0.45 }, sale: -0.036, eroi: { chierica: 0.14, pietra: -0.03, gladiatrice: 0.03, fuochista: -0.12, assassino: -0.02, carceriere: -0.1, cartomante: 0.05 } },
       pozzo: { vita: 866000, danno: 14500, boss: -0.05, gilda: { vita: 2140000, danno: 13500, boss: -0.05 }, sale: -0.021, eroi: { chierica: 0.1, pietra: -0.15, assassino: 0.02 } },
     },
@@ -2024,13 +2024,13 @@ const DATI = {
     curaPunto:         { ramo: 'chierica', costo: 14, cambia: 'cura', punti: 1 },
     luceDoppia:        { ramo: 'chierica', costo: 20, cambia: 'luce', alleati: 2 },
     benedizioneDoppia: { ramo: 'chierica', costo: 28, cambia: 'benedizione', colpi: 2 },
-    primaTu:           { ramo: 'chierica', costo: 32, cambia: 'benedizione', testo: 'testoAnticipo', anticipa: 1, costoPunti: 2 },
+    primaTu:           { ramo: 'chierica', costo: 32, cambia: 'benedizione', testo: 'testoAnticipo', anticipa: 1 },
     pugnoPesante:       { ramo: 'pietra', costo: 14, cambia: 'pugno', ritardo: 20 },
     granitoTriplo:      { ramo: 'pietra', costo: 20, cambia: 'granito', colpi: 4 },
     provocazioneSolida: { ramo: 'pietra', costo: 28, cambia: 'provocazione', colpi: 1 },
     unoDueSbilancia:    { ramo: 'gladiatrice', costo: 14, cambia: 'unoDue', sbilanciato: 1 },
     terzaRisposta:      { ramo: 'gladiatrice', costo: 20, cambia: 'fuoriTurno', colpi: 3 },
-    spallaDura:         { ramo: 'gladiatrice', costo: 28, cambia: 'agguato', smorza: 0.7 },
+    spallaDura:         { ramo: 'gladiatrice', costo: 28, cambia: 'agguato', smorza: 0.8 },
     palataMarchio:      { ramo: 'fuochista', costo: 14, cambia: 'palata', piu: 1 },
     lettoBraci:         { ramo: 'fuochista', costo: 20, massimo: 2 },
     spargiTante:        { ramo: 'fuochista', costo: 28, cambia: 'spargiBraci', piu: 1 },
@@ -2164,14 +2164,14 @@ const DATI = {
     acquaMorta:       { ramo: 'prefica', regione: 'pozzo', costo: 100, energiaLancio: 12 },
     spiccioli:        { ramo: 'coppia', regione: 'pozzo', costo: 104, peso: 0.02 },
     ceppiStretti:    { ramo: 'carceriere', costo: 40, ritocca: { mossa: 'ceppi', passa: 0.7 } },
-    giroPesante:     { ramo: 'carceriere', costo: 50, ritocca: { mossa: 'giroChiave', molt: 1.4 } },
+    giroPesante:     { ramo: 'carceriere', costo: 50, ritocca: { mossa: 'giroChiave', molt: 1.7 } },
     pelleDura:       { ramo: 'carceriere', costo: 60, ritocca: { mossa: 'pelleGalera', massimo: 0.5 } },
     portaBlindata:   { ramo: 'carceriere', costo: 80, ritocca: { mossa: 'portaChiusa', scudoParte: 0.3 } },
     taglioProfondo:  { ramo: 'cerusico', costo: 40, ritocca: { mossa: 'incisione', sugge: 0.08 } },
-    filoDoppio:      { ramo: 'cerusico', costo: 50, ritocca: { mossa: 'sutura', ricuce: 0.38 } },
+    filoDoppio:      { ramo: 'cerusico', costo: 50, ritocca: { mossa: 'sutura', ricuce: 0.45 } },
     donatore:        { ramo: 'cerusico', costo: 60, ritocca: { mossa: 'sangueBuono', energia: 12 } },
     cuoreGrande:     { ramo: 'cerusico', costo: 80, ritocca: { mossa: 'cuoreAperto', risana: 0.28 } },
-    filoLama:        { ramo: 'macellaio', costo: 40, ritocca: { mossa: 'affilare', arrota: 1.6 } },
+    filoLama:        { ramo: 'macellaio', costo: 40, ritocca: { mossa: 'affilare', arrota: 1.9 } },
     taglioPulito:    { ramo: 'macellaio', costo: 50, ritocca: { mossa: 'taglioScelto', mancante: 1.3 } },
     pesoMorto:       { ramo: 'macellaio', costo: 60, ritocca: { mossa: 'alChilo', massimo: 7 } },
     mattanzaLunga:   { ramo: 'macellaio', costo: 80, ritocca: { mossa: 'mattanza', molt: 5 } },
@@ -2300,7 +2300,7 @@ const DATI = {
       combo: { regione: 'cripta', squadra: ['lui', 'lei'], nemici: ['bruto', 'bruto'], vita: 2.6, danno: 0.5, passi: [
         { fai: ['marchio'], su: 0, mostra: 'mossa:marchio', dai: { punti: 3, tocca: 'lei' } },
         { fai: ['affondo'], su: 0, mostra: 'mossa:affondo', dai: { tocca: 'lui' } },
-        { leggi: true, mostra: 'intesa', dai: { tocca: 'lui' } },
+        { leggi: true, mostra: 'intesa', dai: { punti: 3, tocca: 'lui' } },
         { fai: ['spazzata'], mostra: 'mossa:spazzata' },
         { leggi: true, mostra: ['stati:0', 'stati:1'], dai: { tocca: 'lui' } },
         { fai: ['fendente'], su: 0, mostra: 'mossa:fendente' },
@@ -2323,7 +2323,7 @@ const DATI = {
         { fai: ['cura'], su: 'lei', mostra: ['mossa:cura', 'scheda:lei'], dai: { tocca: 'chierica' } },
         { leggi: true, mostra: 'scheda:lei', dai: { tocca: 'chierica' } },
         { fai: ['benedizione'], su: 'lui', mostra: 'mossa:benedizione' },
-        { fai: ['affondo'], su: 0, mostra: 'mossa:affondo', dai: { tocca: 'lui' } },
+        { fai: ['affondo'], su: 0, mostra: 'mossa:affondo', dai: { punti: 2, tocca: 'lui' } },
         { fai: ['luce'], su: 0, mostra: ['mossa:luce', 'ulti:alba'], dai: { eroi: { chierica: { energia: 135 } }, tocca: 'chierica' } },
         { fai: ['alba'], mostra: 'ulti:alba', dai: { tocca: 'lui' } },
         { libero: true },
@@ -2347,7 +2347,7 @@ const DATI = {
         { libero: true },
       ] },
       pietra: { dopo: 'fucina', regione: 'cripta', squadra: ['lui', 'lei', 'pietra'], nemici: ['scheletro', 'arciere'], vita: 3, danno: 1.6, passi: [
-        { fai: ['granito'], mostra: 'mossa:granito', dai: { tocca: 'pietra' } },
+        { fai: ['granito'], mostra: 'mossa:granito', dai: { punti: 4, tocca: 'pietra' } },
         { leggi: true, mostra: ['intenzione:0', 'intenzione:1'], dai: { tocca: 'pietra' } },
         { fai: ['provocazione'], mostra: 'mossa:provocazione' },
         { leggi: true, mostra: ['intenzione:0', 'intenzione:1'] },
@@ -3249,7 +3249,7 @@ const TESTI = {
       curaPunto:         { nome: 'First Aid', testo: 'Heal on an ally below {percentoSoglia}% health gives back skill points: {punti}.' },
       luceDoppia:        { nome: 'Wide Light', testo: 'Light heals the {alleati} most wounded allies.' },
       benedizioneDoppia: { nome: 'Lasting Blessing', testo: 'Blessing lasts for {colpi} moves.' },
-      primaTu:           { nome: 'After You', testo: 'Whoever {chierica} blesses acts right after her, even if already blessed. Blessing now costs {costoPunti} skill points.' },
+      primaTu:           { nome: 'After You', testo: 'Whoever {chierica} blesses acts right after her, even if already blessed.' },
       pugnoPesante:       { nome: 'Heavy Fist', testo: 'Fist also delays the enemy\'s turn a little.' },
       granitoTriplo:      { nome: 'Bedrock', testo: 'Granite lasts for {colpi} hits.' },
       provocazioneSolida: { nome: 'Unmoved', testo: 'Taunt also adds Granite for {colpi} hit.' },
@@ -4373,7 +4373,7 @@ const TESTI = {
       curaPunto:         { nome: 'Pronto soccorso', testo: 'Cura su chi è sotto il {percentoSoglia}% di vita restituisce punti abilità: {punti}.' },
       luceDoppia:        { nome: 'Luce diffusa', testo: 'Luce cura i {alleati} alleati più feriti.' },
       benedizioneDoppia: { nome: 'Fede salda', testo: 'Benedizione dura {colpi} mosse.' },
-      primaTu:           { nome: 'Prima tu', testo: 'Chi riceve la Benedizione di {chierica} agisce subito dopo di lei, anche se è già benedetto. La mossa costa {costoPunti} punti abilità.' },
+      primaTu:           { nome: 'Prima tu', testo: 'Chi riceve la Benedizione di {chierica} agisce subito dopo di lei, anche se è già benedetto.' },
       pugnoPesante:       { nome: 'Mano pesante', testo: 'Pugno ritarda anche un po\' il turno del nemico.' },
       granitoTriplo:      { nome: 'Roccia viva', testo: 'Granito dura {colpi} colpi.' },
       provocazioneSolida: { nome: 'Irremovibile', testo: 'Provocazione aggiunge anche Granito per {colpi} colpo.' },
@@ -5925,7 +5925,7 @@ function creaRegole(DATI) {
         da = [...new Set(nelTempo.flatMap(k => c.messi[ev.id]?.[k] || []))];
         if (!c.attacco) apre('tempo', []);
         c.attacco.da = [...new Set([...c.attacco.da, ...da])];
-      } else if (!c.attacco && ev.premio) apre('premio', vivi(s.eroi).map(e => e.id));
+      } else if (!c.attacco && ev.premio) apre('premio', (vivi(s.eroi).length ? vivi(s.eroi) : s.eroi).map(e => e.id));
       else if (!c.attacco || (ev.riflesso && c.attacco.tipo !== 'riflesso')) apre('riflesso', c.roccia.length ? [...new Set(c.roccia)] : c.colpito ? [c.colpito] : []);
       const a = c.attacco;
       ev.da = da || a.da;
@@ -7850,7 +7850,7 @@ function creaRegole(DATI) {
   const reatiDopo = (b, a) => (a.accusa ? Math.min(L.reati, b.reati + a.accusa) : a.perReato || a.parteReato ? 0 : b.reati);
   const reo = s => [...s.eroi].sort((a, b) => (b.pv > 0) - (a.pv > 0) || b.reati - a.reati || a.pv / a.pvMax - b.pv / b.pvMax)[0];
   const valoriLeggi = s => ({ percento: Math.round((s ? parteCondanna(s) * moltCondanna(s) : L.condanna.vita) * 100), energia: L.condanna.energia, reati: L.reati, serie: s ? serieAssolta(s) : L.serie, percentoAssolto: Math.round((L.assolto + (s ? nodo(s, 'assoluzionePiena', 'danno', 0) : 0)) * 100) });
-  const costoDi = (s, idSkill) => D.nodi[nodoDi(s, idSkill)]?.costoPunti ?? D.skill[idSkill].costo;
+  const costoDi = (s, idSkill) => D.skill[idSkill].costo;
   const blocco = (s, idSkill) => bloccoMossa(s, idSkill) ?? (s.soloLecite && vietata(s, idSkill).length ? 'legge' : null);
   const bloccoMossa = (s, idSkill) => motivoMossa(s, idSkill) ?? (s.carte?.mazzo && s.carte.mazzo.scelta !== idSkill ? 'coperta' : null);
   const motivoMossa = (s, idSkill) => motivoDaSolo(s, idSkill) ?? (permessa(s, idSkill) ? null : 'lezione');
@@ -8778,10 +8778,11 @@ function creaRegole(DATI) {
         const dopo = azioneDi(finto, n, n.turni + 1), quando = s.tempo + n.attesa + intervallo(n);
         const provoca = provocatore(finto), ancora = provoca && (provoca.provoca ? n.attesa + intervallo(n) < provoca.attesa - EPS : provoca.unione?.turni !== 1);
         ceppiTra(n.attesa + intervallo(n));
+        const allora = { ...n, ...(n.maledetto && { maledetto: n.maledetto - 1 }), ...(n.debole && { debole: n.debole - 1 }), ...(n.afa && { afa: n.afa - 1 }), calore: calore[n.id], braci: braciRestano(s, { braci: resta }), spore: Math.max(0, (n.spore || 0) - 2) };
         const daPagare = !dopo.tutti && oltreQuote(s, n.attesa + intervallo(n));
         if (daPagare) {
           const { possono, conti } = s.quote, chi = [...possono].sort((x, y) => conti[x] - conti[y]).map(id => unita(finto, id)).find(e => e.pv > 0) || tutti[0];
-          const danno = Math.round(dannoNemico({ ...finto, quote: null }, { ...n, ...(n.debole && { debole: n.debole - 1 }), ...(n.afa && { afa: n.afa - 1 }), calore: calore[n.id], braci: braciRestano(s, { braci: resta }), spore: Math.max(0, (n.spore || 0) - 2) }, dopo, chi, false, quando) * barraParti(s));
+          const danno = Math.round(dannoNemico({ ...finto, quote: null }, allora, dopo, chi, false, quando) * barraParti(s));
           esiti[n.id] = { ...riassumi([{ id: chi.id, danno: 0, assorbito: 0, cade: false }], { tipo: 'carica', azione: a.id, tutti: false, pubblico: false }), quota: true, dannoDopo: danno };
           continue;
         }
@@ -8790,7 +8791,7 @@ function creaRegole(DATI) {
         const { protegge, colpiti, quota } = dopo.tutti ? { colpiti: tutti } : poi ? colpitiDa(poi, dopo, unita(poi, mirato.id)) : { colpiti: [mirato] };
         const arrivano = colpiti.map(b => {
           if (b.intoccabile && vivi(finto.nemici).length === 1) return { b, danno: 0, parato: true, salvo: true };
-          const intero = Math.round(dannoNemico(finto, { ...n, ...(n.debole && { debole: n.debole - 1 }), ...(n.afa && { afa: n.afa - 1 }), calore: calore[n.id], braci: braciRestano(s, { braci: resta }), spore: Math.max(0, (n.spore || 0) - 2) }, dopo, b, !!protegge && alPosto(s, protegge, b), quando) * difesaTra(s, n, n.attesa + intervallo(n)) * (quota ? quota(b) : 1));
+          const intero = Math.round(dannoNemico(finto, allora, dopo, b, !!protegge && alPosto(s, protegge, b), quando) * difesaTra(s, n, n.attesa + intervallo(n)) * (quota ? quota(b) : 1));
           const { danno } = coperto(finto, b) ? { danno: Math.round(intero * (b === parante(finto) ? PA.fallita.solo : PA.fallita.protetto) * tratto(finto, 'parolaData', 'resta', 1)) } : impatto(s, ancora ? b : { ...b, provoca: 0 }, intero);
           return { b, danno, parato: coperto(finto, b) };
         }), suo = incatena(finto, arrivano.filter(x => !x.parato)), colpi = conQuello(arrivano, suo).map(({ b, danno, salvo: intatto }) => ({ id: b.id, danno, assorbito: 0, ...(intatto && { intoccabile: true }), cade: !salvo() && !s.quote?.grazia && danno >= b.pv + b.scudo }));
@@ -9184,7 +9185,7 @@ function creaRegole(DATI) {
       if (k.strappa && bersagli[0].arpionato) v -= conNodi(s, 'allAmo').tira * bersagli[0].arpionato * 0.8;
       if (k.accende) v += (bersagli[0].attacco * grinta(bersagli[0])) / (eroe.attacco * grinta(eroe)) * k.piu * (k.accende - bersagli[0].acceso) * 1.3;
       if (k.risuona && s.risonanza < RISONANZA.massimo) v += 0.2 * k.risuona;
-      if (k.sovraccarica) v += k.piu * D.passive.tuono.molt * (k.sovraccarica - eroe.sovraccarico);
+      if (k.sovraccarica) v += k.piu * D.passive.tuono.molt * (k.sovraccarica - eroe.sovraccarico) * (nemici.some(n => !n.scudo || n.dono) ? 1 : 0.3);
       if (k.spore) v += bersagli.reduce((t, n) => t + Math.min(k.spore, conNodi(s, 'sporeVive').massimo - n.spore), 0) * 0.35;
       if (k.copre) v += s.eroi.some(e => e.protetto) ? 0 : Math.max(0, ...arrivano.filter(i => i.bersaglio === bersagli[0].id).map(i => (i.cade ? 3 : 0) + i.danno / bersagli[0].pvMax * 2));
       if (k.brucia && !eroi.some(e => e !== eroe && e.provoca)) v += k.brucia * k.turni * arrivano.length * 0.7;
@@ -9242,6 +9243,7 @@ function creaRegole(DATI) {
     const eroe = unita(s, s.attore), nemici = vivi(s.nemici), risposta = finisceAutomatica(s), serba = daSerbare(s);
     if (risposta) return risposta;
     const puo = id => !blocco(s, id) && (!serba || !costoDi(s, id) || s.punti - costoDi(s, id) >= serba || ['cura', 'veglia'].includes(id));
+    const avanza = id => puo(id) && s.punti > costoDi(s, id);
     const conviene = puo('benedizione') && !(haNodo(s, 'primaTu') && ladro(s));
     const base = D.personaggi[eroe.id].skill[0];
     const fatica = n => (aVuoto(s, base, n) ? 1e12 : 0) + (sprecata(s, base, n) ? (n.marchiato ? 1e8 : 1e9) : 0) + (n.pv / riduzione(s, n)) * (D.nemici[n.tipo].ruolo === 'healer' ? 0.6 : 1);
@@ -9276,13 +9278,13 @@ function creaRegole(DATI) {
       if (rischia && regge && puo('provocazione')) return usa('provocazione', eroe);
       if (conclude(base)) return usa(base, conclude(base));
       const forte = arrivano.some(([, i]) => i.danno + i.assorbito > eroe.pvMax * 0.3);
-      if ((s.punti >= 2 || forte) && !eroe.granito && puo('granito')) return usa('granito', eroe);
+      if ((avanza('granito') || forte) && !eroe.granito && puo('granito')) return usa('granito', eroe);
       if (s.punti >= (conPassiva(s, 'fuoriTurno')?.fuoriTurno ? 2 : 3) && altrui.length && eroe.granito && eroe.pv > eroe.pvMax * 0.4 && regge && puo('provocazione')) return usa('provocazione', eroe);
       return usa(base, piuDebole);
     }
     if (eroe.unione) return sceltaUnita();
     if (conclude(base)) return usa(base, conclude(base));
-    if (eroe.id === 'lui' && s.punti === 1 && daRaffreddare(s) && unita(s, 'lei')?.pv > 0) return usa(base, piuDebole);
+    if (eroe.id === 'lui' && s.punti <= costoDi(s, 'frecciaGelida') && daRaffreddare(s) && unita(s, 'lei')?.pv > 0) return usa(base, piuDebole);
     if (D.personaggi[eroe.id].ruolo === 'spalla') {
       const seguito = compagno(s).id, previste = previsioni(s);
       const colpi = nemici.filter(n => previste[n.id].colpi?.some(c => c.id === seguito) && n.attesa < intervallo(eroe) + 40).length;
@@ -9302,7 +9304,7 @@ function creaRegole(DATI) {
     if (D.personaggi[eroe.id].ruolo === 'dot') {
       const acceso = nemici.filter(n => !taglia('fiammata', n)).sort((a, b) => dannoPrevisto(s, 'fiammata', b) - dannoPrevisto(s, 'fiammata', a))[0];
       if (puo('fiammata') && conclude('fiammata')) return usa('fiammata', conclude('fiammata'));
-      if (s.punti >= 2 && puo('fiammata') && acceso?.braci >= 4) return usa('fiammata', acceso);
+      if (avanza('fiammata') && acceso?.braci >= 4) return usa('fiammata', acceso);
       if (s.punti >= 2 && puo('spargiBraci') && nemici.some(n => n.braci <= braciMassime(s) - braciDi(s, 'spargiBraci'))) return usa('spargiBraci');
       return usa(base, aVuoto(s, base, piuForte) ? piuDebole : piuForte);
     }
@@ -9315,7 +9317,7 @@ function creaRegole(DATI) {
       if (conclude(base)) return usa(base, conclude(base));
       if (s.punti >= 2 && regge && totale > eroe.pvMax * 0.25 && puo('ceppi')) return usa('ceppi');
       const [duro] = colpi.map(([id, i]) => ({ n: unita(s, id), quanto: quanto(i) })).filter(({ n }) => !n.debole && bersagliValidi(s, 'giroChiave').includes(n) && !taglia('giroChiave', n)).sort((a, b) => b.quanto - a.quanto);
-      if (s.punti >= 2 && duro && (duro.quanto > eroe.pvMax * 0.2 || nemici.length === 1) && puo('giroChiave')) return usa('giroChiave', duro.n);
+      if (avanza('giroChiave') && duro && (duro.quanto > eroe.pvMax * 0.2 || nemici.length === 1)) return usa('giroChiave', duro.n);
       if (s.punti >= 3 && altrui.length && regge && eroe.pv > eroe.pvMax * 0.4 && puo('ceppi')) return usa('ceppi');
       return usa(base, piuDebole);
     }
@@ -9324,7 +9326,7 @@ function creaRegole(DATI) {
       const urgente = vivi(s.eroi).filter(e => (rischia.includes(e.id) && manca(e) > 0.15) || grave(e)).sort((a, b) => a.pv / a.pvMax - b.pv / b.pvMax)[0], sporco = vivi(s.eroi).find(e => e.cerone >= 3 || e.reati >= 3);
       if (urgente && puo('sutura')) return usa('sutura', urgente);
       if (conclude(base)) return usa(base, conclude(base));
-      if (s.punti >= 2 && puo('sutura') && (sporco || manca(ferito) > 0.4)) return usa('sutura', sporco || ferito);
+      if (avanza('sutura') && (sporco || manca(ferito) > 0.4)) return usa('sutura', sporco || ferito);
       const [grosso] = bersagliValidi(s, 'incisione').filter(n => !n.inciso && n.pv > eroe.attacco * 3 && !taglia('incisione', n)).sort((a, b) => b.pv - a.pv);
       if (s.punti >= 2 && puo('incisione') && grosso) return usa('incisione', grosso);
       return usa(base, piuDebole);
@@ -9334,13 +9336,13 @@ function creaRegole(DATI) {
       if (puo('taglioScelto') && conclude('taglioScelto')) return usa('taglioScelto', conclude('taglioScelto'));
       const utile = n => Math.min(dannoPrevisto(s, 'taglioScelto', n), n.pv + n.scudo), [b] = bersagliValidi(s, 'taglioScelto').filter(n => !taglia('taglioScelto', n) && !riparato(s, n)).sort((x, y) => utile(y) - utile(x));
       if (!b || !puo('taglioScelto')) return usa(base, piuDebole);
-      if (s.punti >= 2 && !eroe.affilato && puo('affilare') && b.pv > utile(b) * 2 && (1 + arrota(s)) * moltCritico(s, eroe, b, true) > 2 * mediaCritici(s, eroe)) return usa('affilare', eroe);
+      if (avanza('affilare') && !eroe.affilato && b.pv > utile(b) * 2 && (1 + arrota(s)) * moltCritico(s, eroe, b, true) > 2 * mediaCritici(s, eroe)) return usa('affilare', eroe);
       return s.punti >= 2 || eroe.affilato || b.pv < b.pvMax * 0.6 ? usa('taglioScelto', b) : usa(base, piuDebole);
     }
     function sceltaCartomante() {
       if (conclude(base)) return usa(base, conclude(base));
       const [grosso] = bersagliValidi(s, 'malaugurio').filter(n => !n.iella && !riparato(s, n) && n.pv > eroe.attacco * 5).sort((a, b) => b.pv - a.pv);
-      if (s.punti >= 2 && puo('malaugurio') && grosso) return usa('malaugurio', grosso);
+      if (avanza('malaugurio') && grosso) return usa('malaugurio', grosso);
       const colpisce = e => (e.attacco * grinta(e) * (protagonista(e) || D.personaggi[e.id].ruolo === 'assalto' ? 1.5 : 1)) / (1 + Math.max(0, e.attesa) / 100);
       const [chi] = s.punti >= 2 && puo('buonaSorte') ? bersagliValidi(s, 'buonaSorte').sort((a, b) => colpisce(b) - colpisce(a)) : [];
       return chi ? usa('buonaSorte', chi) : usa(base, piuDebole);
@@ -9378,7 +9380,7 @@ function creaRegole(DATI) {
       if (carico && puo('frecciaGelida') && !taglia('frecciaGelida', carico)) return usa('frecciaGelida', carico);
       const caldo = nemici.filter(n => n.calore >= 3).sort((a, b) => b.calore - a.calore)[0];
       if (daRaffreddare(s) && puo('frecciaGelida')) return usa('frecciaGelida', daRaffreddare(s));
-      if (caldo && s.punti >= 2 && puo('frecciaGelida')) return usa('frecciaGelida', caldo);
+      if (caldo && avanza('frecciaGelida')) return usa('frecciaGelida', caldo);
       if (!marchiati.length && puo('marchio') && piuForte.pv > eroe.attacco * 2 && !taglia('marchio', piuForte)) return usa('marchio', piuForte);
       return usa(base, nemici.find(n => n.sbilanciato && !aVuoto(s, base, n)) || piuDebole);
     }
