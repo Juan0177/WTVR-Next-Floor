@@ -5,7 +5,7 @@
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
 const { DATI, creaRegole } = require('./carica')({ animali: true }), { progressi, scontro } = require('./simula-stampede.js');
 const seme = () => Math.floor(Math.random() * 2 ** 31), scegli = l => l[Math.floor(Math.random() * l.length)];
-const FORZA = { castello: 1.5, osservatorio: 1.3, teatro: 1.55, tribunale: 1.1, pozzo: 1, stampede: 8, ...JSON.parse(process.env.FORZA || '{}') };
+const FORZA = { castello: 1.5, osservatorio: 1.3, teatro: 1.55, tribunale: 1.1, pozzo: 1, stampede: 1.5, ...JSON.parse(process.env.FORZA || '{}') };
 const CONFRONTI = {   // con: chi occupa l'altro posto
   tank: { ci: ['pietra'], nuovi: ['carceriere'], con: ['chierica', 'fuochista', 'gladiatrice'] },
   healer: { ci: ['chierica'], nuovi: ['cerusico'], con: ['pietra', 'fuochista', 'gladiatrice'] },
@@ -18,7 +18,7 @@ const regole = {};
 function del(zona) {
   if (regole[zona]) return regole[zona];
   const dati = structuredClone(DATI), f = FORZA[zona];
-  for (const n of Object.values(dati.nemici)) { n.vita = Math.round(n.vita * f); n.attacco = Math.round(n.attacco * f); }
+  for (const n of Object.values(zona === 'stampede' ? dati.stampede.ombre : dati.nemici)) { for (const k of ['vita', 'danno', 'attacco']) if (n[k]) n[k] = zona === 'stampede' ? n[k] * f : Math.round(n[k] * f); }
   dati.stampede.quanti = 4;
   const R = creaRegole(dati);
   const p = progressi(R, zona === 'stampede' ? 'giardino' : zona);
