@@ -13,7 +13,7 @@ Math.random = () => { stato = (stato + 0x6d2b79f5) | 0; let t = Math.imul(stato 
 const semina = (...cosa) => { stato = 2166136261; for (const c of cosa.join('|')) stato = Math.imul(stato ^ c.charCodeAt(0), 16777619); for (let i = 0; i < 5; i++) Math.random(); };
 const seme = () => Math.floor(Math.random() * 2 ** 31), scegli = l => l[Math.floor(Math.random() * l.length)];
 
-const [tabella = 'tiri', quante, righeSole, colonneSole, numeri] = isMainThread ? process.argv.slice(2) : workerData.argomenti;
+const [tabella = 'tiri', quante, righeSole, colonneSole, numeri] = isMainThread ? process.argv.slice(2) : (workerData?.argomenti || []);
 const { DATI, SEGUE, creaRegole, gioca, para, conCompagni, CASI, SQUADRE } = require('./simula');
 const metti = (dove, cosa) => { for (const [k, v] of Object.entries(cosa)) if (v && typeof v === 'object' && !Array.isArray(v)) metti(dove[k], v); else { if (!(k in dove)) throw new Error('numero che non esiste: ' + k); dove[k] = v; } };
 if (numeri) metti(DATI, JSON.parse(numeri));
