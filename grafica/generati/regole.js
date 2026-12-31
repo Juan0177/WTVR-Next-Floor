@@ -1366,7 +1366,7 @@ const DATI = {
       linfaViva: { costo: 2, bersaglio: 'alleato', rimargina: 0.34 },
       scarica:      { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.9 },
       catena:       { costo: 1, bersaglio: 'nemico', molt: 1.3, salta: 0.6, stordisce: 0.5 },
-      sovraccarico: { costo: 2, bersaglio: 'alleato', soloSe: true, sovraccarica: 3, piu: 0.65 },
+      sovraccarico: { costo: 2, bersaglio: 'alleato', soloSe: true, sovraccarica: 3, piu: 0.75 },
       ago:      { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.7, spore: 1 },
       nube:     { costo: 1, bersaglio: 'tutti', spore: 2 },
       raccolto: { costo: 2, bersaglio: 'nemico', molt: 0.6, raccoglie: 0.55 },
@@ -1805,17 +1805,17 @@ const DATI = {
       riflesso:    { vita: 1.5, danno: 0.39, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.7 }, gilda: { vita: 1.73, danno: 0.9, senza: { vita: 1.7, danno: 0.74 } } },
       custode:     { vita: 1.55, danno: 0.315, nodi: { vita: 0.8, danno: 1.6 }, tratti: { vita: 1.1, danno: 1.2 }, gilda: { vita: 2.68, danno: 1.27, senza: { vita: 1.72, danno: 0.74 } } },
     },
-    becchino: { vita: 26, danno: 0.74, nodi: { vita: 0.8, danno: 2.9 }, tratti: { vita: 0.4, danno: 0.4 } },
+    becchino: { vita: 24, danno: 0.74, nodi: { vita: 0.8, danno: 2.9 }, tratti: { vita: 0.4, danno: 0.4 } },
   },
   adatta: {
     zone: {
       cripta: { vita: 53.7, danno: 71.6, boss: -0.25, gilda: { vita: 44.2, danno: 58.8, boss: -0.1 }, sale: -0.012, eroi: { chierica: -0.02, pietra: 0.03, gladiatrice: -0.02, fuochista: -0.08, assassino: -0.07 } },
       fucina: { vita: 280, danno: 250, boss: 0.06, saleBoss: 0.024, gilda: { vita: 207, danno: 185, boss: -0.05 }, sale: -0.02, eroi: { chierica: -0.03, pietra: -0.02, gladiatrice: 0.04, assassino: -0.07 } },
-      arena: { vita: 1790, danno: 948, boss: -0.47, saleBoss: 0.138, gilda: { vita: 982, danno: 517, boss: -1.4 }, sale: -0.009, eroi: { chierica: 0.07, pietra: 0.26, gladiatrice: 0.13, fuochista: 0.07 } },
-      castello: { vita: 10000, danno: 2650, boss: -0.07, gilda: { vita: 3270, danno: 864, boss: -0.13 }, sale: -0.003, eroi: { chierica: 0.13, pietra: 0.39, gladiatrice: 0.28, fuochista: 0.29, assassino: 0.14, carceriere: 0.35, macellaio: 0.2, cartomante: 0.22 } },
+      arena: { vita: 1880, danno: 995, boss: -0.47, saleBoss: 0.138, gilda: { vita: 1030, danno: 543, boss: -1.4 }, sale: -0.009, eroi: { chierica: 0.07, pietra: 0.26, gladiatrice: 0.13, fuochista: 0.07 } },
+      castello: { vita: 10400, danno: 2760, boss: -0.07, gilda: { vita: 3400, danno: 899, boss: -0.13 }, sale: -0.003, eroi: { chierica: 0.13, pietra: 0.39, gladiatrice: 0.28, fuochista: 0.29, assassino: 0.14, carceriere: 0.35, macellaio: 0.2, cartomante: 0.22 } },
       osservatorio: { vita: 12900, danno: 1730, boss: -0.08, gilda: { vita: 12400, danno: 1640, boss: -0.04 }, sale: -0.043, eroi: { chierica: 0.12, pietra: -0.08, gladiatrice: -0.13, fuochista: -0.16, assassino: -0.06 } },
       teatro: { vita: 80900, danno: 5240, boss: 0.13, gilda: { vita: 63400, danno: 4090, boss: -0.36 }, sale: -0.045, eroi: { chierica: 0.06, pietra: -0.11, fuochista: 0.06, assassino: 0.05, carceriere: -0.07 } },
-      tribunale: { vita: 199000, danno: 6280, boss: 0.08, gilda: { vita: 158000, danno: 4990, guardiano: 0.08 }, sale: -0.013, eroi: { chierica: -0.08, pietra: 0.15, gladiatrice: 0.09, fuochista: -0.07, assassino: -0.1, carceriere: 0.08, cerusico: -0.06, macellaio: -0.03, cartomante: -0.05 } },
+      tribunale: { vita: 207000, danno: 6530, boss: 0.08, gilda: { vita: 164000, danno: 5190, guardiano: 0.08 }, sale: -0.013, eroi: { chierica: -0.08, pietra: 0.15, gladiatrice: 0.09, fuochista: -0.07, assassino: -0.1, carceriere: 0.08, cerusico: -0.06, macellaio: -0.03, cartomante: -0.05 } },
       giardino: { vita: 1120000, danno: 19000, boss: -0.45, gilda: { vita: 2810000, danno: 17800, boss: -0.45 }, sale: -0.036, eroi: { chierica: 0.14, pietra: -0.03, gladiatrice: 0.03, fuochista: -0.12, assassino: -0.02, carceriere: -0.1, cartomante: 0.05 } },
       pozzo: { vita: 866000, danno: 14500, boss: -0.05, gilda: { vita: 2140000, danno: 13500, boss: -0.05 }, sale: -0.021, eroi: { chierica: 0.1, pietra: -0.15, assassino: 0.02 } },
     },
@@ -9145,7 +9145,7 @@ function creaRegole(DATI) {
       if (k.strappa && bersagli[0].arpionato) v -= conNodi(s, 'allAmo').tira * bersagli[0].arpionato * 0.8;
       if (k.accende) v += (bersagli[0].attacco * grinta(bersagli[0])) / (eroe.attacco * grinta(eroe)) * k.piu * (k.accende - bersagli[0].acceso) * 1.3;
       if (k.risuona && s.risonanza < RISONANZA.massimo) v += 0.2 * k.risuona;
-      if (k.sovraccarica) v += k.piu * D.passive.tuono.molt * (k.sovraccarica - eroe.sovraccarico);
+      if (k.sovraccarica) v += k.piu * D.passive.tuono.molt * (k.sovraccarica - eroe.sovraccarico) * (nemici.some(n => !n.scudo || n.dono) ? 1 : 0.3);
       if (k.spore) v += bersagli.reduce((t, n) => t + Math.min(k.spore, conNodi(s, 'sporeVive').massimo - n.spore), 0) * 0.35;
       if (k.copre) v += s.eroi.some(e => e.protetto) ? 0 : Math.max(0, ...arrivano.filter(i => i.bersaglio === bersagli[0].id).map(i => (i.cade ? 3 : 0) + i.danno / bersagli[0].pvMax * 2));
       if (k.brucia && !eroi.some(e => e !== eroe && e.provoca)) v += k.brucia * k.turni * arrivano.length * 0.7;
@@ -9199,12 +9199,11 @@ function creaRegole(DATI) {
   const daTenere = (s, id, n) => inGuardia(s, id, n) || sprecata(s, id, n) || (rinasceAncora(n) && !abbatte(s, id, n) && n.pv <= unaVita(n) * 0.7);
   const riparato = (s, n) => segue(n, 'corte') && !n.evocato && evocatiVivi(s) > 0;
   const daRaffreddare = s => vivi(s.nemici).find(n => segue(n, 'calore') && n.calore >= regolaDel(n).da);
-  const RESTA = globalThis.process?.env.RESTA ?? 1;
   function sceltaMigliore(s) {
     const eroe = unita(s, s.attore), nemici = vivi(s.nemici), risposta = finisceAutomatica(s), serba = daSerbare(s);
     if (risposta) return risposta;
     const puo = id => !blocco(s, id) && (!serba || !costoDi(s, id) || s.punti - costoDi(s, id) >= serba || ['cura', 'veglia'].includes(id));
-    const avanza = id => puo(id) && s.punti - costoDi(s, id) >= RESTA;
+    const avanza = id => puo(id) && s.punti > costoDi(s, id);
     const conviene = puo('benedizione') && !(haNodo(s, 'primaTu') && ladro(s));
     const base = D.personaggi[eroe.id].skill[0];
     const fatica = n => (aVuoto(s, base, n) ? 1e12 : 0) + (sprecata(s, base, n) ? (n.marchiato ? 1e8 : 1e9) : 0) + (n.pv / riduzione(s, n)) * (D.nemici[n.tipo].ruolo === 'healer' ? 0.6 : 1);
