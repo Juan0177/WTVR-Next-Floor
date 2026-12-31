@@ -5,7 +5,7 @@ const SEGNO = '\u0002', FINE_SEGNO = '\u0003', BASE_SEGNO = 0xE000, SPAZIO_FERMO
 
 const DI_CHI = ['energia', 'ulti'];          // le voci che cambiano con il personaggio di cui si legge
 // Le parole che, davanti a un boss con quella regola, spiegano la sua
-const DI_REGOLA = { favore: 'pubblico', leggi: 'leggi', debito: 'debiti', vetro: 'vetro', posa: 'posa', scudoLuce: 'luce', presi: 'presi', calore: 'calore', quote: 'quote' };
+const DI_REGOLA = { favore: 'pubblico', leggi: 'leggi', debito: 'debiti', vetro: 'vetro', posa: 'posa', scudoLuce: 'luce', presi: 'presi', calore: 'calore', quote: 'quote', aperture: 'aperture' };
 const BUFF_DI_TUTTI = ['cambioGuardia', 'chiavePesante', 'conduttore'];   // i buff che danno energia a chiunque; tutti gli altri la danno a John e Jane
 
 const Glossario = {
@@ -113,7 +113,7 @@ const Glossario = {
   // La run in cui leggere i numeri di qualcuno: quella in corso se c'è, altrimenti una di prova con ciò che ha adesso
   runDi(chi, p) {
     const corrente = R.inCorso(p.stato) && (chi === 'coppia' ? R.coppia(p.stato).length > 1 : p.stato.eroi.some(e => e.id === chi)) ? p.stato : null;
-    return corrente || (chi === 'coppia' ? R.nuovaRun(0, p.progressi) : R.runDiProva(p.progressi, chi));
+    return corrente || (chi === 'coppia' ? R.runInsieme(p.progressi) : R.runDiProva(p.progressi, chi));
   },
   // Lo stesso per una ulti di John o di Jane da soli: in campo con l'altro non c'è
   runSola(ulti, p) { const { di } = D.ulti[ulti]; return R.inCorso(p.stato) && R.solitario(p.stato)?.id === di ? p.stato : R.runSola(p.progressi, di); },
@@ -134,7 +134,7 @@ const Glossario = {
   // colpi: quelli che peggiorano con i reati, e reato: di quanto
   valoriRegola(u, p) {
     const { regola: r } = u, { regola: k, riduzioneConEvocati } = D.nemici[u.tipo], cento = x => Math.round((x || 0) * 100), colpi = [D.nemici[u.tipo].schema, ...(D.nemici[u.tipo].atti || [])].flat().filter((a, i, l) => D.azioniNemici[a].parteReato && l.indexOf(a) === i), passo = Math.round((k.premio?.parte || 0) * 1000) / 10 / (u.volte || 1);
-    return { ...r, primo: cento(k.pena?.parte ?? k.errore?.da ?? k.linfa), primoTutti: cento(k.pena?.tutti), passo: cento(k.errore?.passo), adesso: cento(k.pena?.parte) * r.errori, premio: r.premio.parte, cura: r.premio.cura, passoPremio: passo, massimoPremio: r.premio.massimo,
+    return { ...r, guida: p.stato?.guida ? p.nomeEroe(p.stato.guida) : '', primo: cento(k.pena?.parte ?? k.errore?.da ?? k.linfa), primoTutti: cento(k.pena?.tutti), passo: cento(k.errore?.passo), adesso: cento(k.pena?.parte) * r.errori, premio: r.premio.parte, cura: r.premio.cura, passoPremio: passo, massimoPremio: r.premio.massimo,
              moltEsposto: D.generali.corazza.esposto, coperto: cento(riduzioneConEvocati), scorza: cento(k.scorza), passaPoco: cento(k.passa?.[0]), passaTanto: cento(k.passa?.at(-1)), toga: cento(k.toga), colpi: colpi.map(a => p.t(`azioniNemici.${a}`)).join(p.t('grafica.regole.e')), reato: cento(D.azioniNemici[colpi[0]]?.parteReato), condanna: r.costa, energiaCondanna: D.generali.leggi.condanna.energia, perDebito: cento(k.danno), ognuno: cento(k.interessi), calma: cento(k.calma), percentoVetro: cento(D.generali.corazza.subiti) };
   },
   // Chi ha le leggi ma non la toga certe parole le dice in un altro modo
@@ -164,7 +164,7 @@ const Glossario = {
     const chi = D.ulti[mossa]?.di ?? Object.keys(D.personaggi).find(e => D.personaggi[e].skill.includes(mossa) || D.personaggi[e].passiva === mossa);
     const nome = T[gruppo][mossa].nome, corrente = R.inCorso(p.stato) ? p.stato : null;
     const con = D.ulti[mossa]?.con, tutti = [chi, con].filter(Boolean);
-    const stato = D.ulti[mossa]?.sola ? this.runSola(mossa, p) : corrente && tutti.every(x => corrente.eroi.some(e => e.id === x)) ? corrente : con ? R.runInDue(p.progressi, mossa) : chi ? R.runDiProva(p.progressi, chi) : R.nuovaRun(0, p.progressi);
+    const stato = D.ulti[mossa]?.sola ? this.runSola(mossa, p) : corrente && tutti.every(x => corrente.eroi.some(e => e.id === x)) ? corrente : con ? R.runInDue(p.progressi, mossa) : chi ? R.runDiProva(p.progressi, chi) : R.runInsieme(p.progressi);
     const valori = gruppo === 'skill' ? R.valoriSkill(stato, chi, mossa) : gruppo === 'passive' ? R.valoriPassiva(stato, chi, mossa) : R.valoriUlti(stato, mossa);
     return { nome: chi ? `${nome} (${tutti.map(x => p.nomeEroe(x)).join(' + ')})` : nome, testo: p.descrivi(stato, gruppo, mossa, valori) + (con ? '\n' + this.energieInDue(stato, mossa, p) : '') };
   },

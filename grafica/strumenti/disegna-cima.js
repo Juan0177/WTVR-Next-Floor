@@ -154,6 +154,7 @@ module.exports = ({ Tela, Scena, STILI, figura, salva, salvaFoglio, dado, NERO, 
         ...[[-35, 6], [-65, 11], [-90, 14], [-90, 14]].map(([g, dx]) => posato(base.ruotata(g, 22, 45, dx, -6).t, 105))],
     });
   }
+  const stilePortinaio = STILI.portinaio;       // serve anche al Mezzanino: la sagoma dell'Entità è la sua
   delete STILI.portinaio;
 
   /* --- La Torre: mattoni sotto a un mantello. barra: quale barra di vita, e quante finestre si sono già spente ------------- */
@@ -252,4 +253,5 @@ module.exports = ({ Tela, Scena, STILI, figura, salva, salvaFoglio, dado, NERO, 
   }
 
   require('./disegna-cima-sfondi.js')({ Tela, Scena, STILI, figura, salva, dado, mura, NERO, LARGO, ALTO, FONDO, PAVIMENTO, SOPRA, SINISTRA, DESTRA, TUTTA, LATO_STANZA });
+  return { mura, posato, portinaio, stilePortinaio };
 };

@@ -32,10 +32,13 @@ class Partita {
 
   // Scelte fatte prima della partita; un nome vuoto vale quello predefinito. scelta: ha già detto chi vuole essere
   // Chi si è scelto di essere: lo devono sapere anche le regole, perché Promessa da bambini va a lui
+  // Mentre l'altro è rapito non si cambia: resta chi c'è, anche se il salvataggio dicesse altro
   guida(id) {
-    this.squadra.protagonista = id;
-    for (const x of [this.progressi, this.stato]) R.scegliGuida(x, id);
+    this.squadra.protagonista = R.scegliGuida(this.progressi, id) ? id : this.progressi.guida;
+    R.scegliGuida(this.stato, this.squadra.protagonista);
   }
+  // Chi manca, con il nome che ha
+  get rapito() { const { rapito } = this.progressi; return rapito && this.nomeEroe(rapito); }
   squadraNuova() { return { protagonista: 'lui', scelta: false, nomi: Object.fromEntries(Object.keys(D.personaggi).map(id => [id, ''])) }; }
 
   avvia(schermate) {
@@ -253,7 +256,7 @@ class Partita {
     for (const u of stato.eroi) stanza.entra(u, 'eroi');
     if (stato.trono) { this.vista.set(stato.trono.id, { ...stato.trono, pv: 0 }); stanza.siedi(stato.trono); }
     const primi = stato.nemici.filter(n => !n.evocato);
-    for (const n of stato.nemici) if (n.pv > 0) stanza.entra(n, this.gruppoDi(n, primi));
+    for (const n of stato.nemici) if (n.pv > 0 || n.ginocchio || n.libero) stanza.entra(n, this.gruppoDi(n, primi));
     this.detto = () => '';
     this.daAvvertire = R.rivali(stato.eroi.map(e => e.id));   // si dice una volta, quando lo scontro comincia
     this.allinea(true);
@@ -726,6 +729,7 @@ class Partita {
     this.pozzo = this.vistaPozzo();
     this.bivio = this.vistaBivio();
     this.quote = this.vistaQuote();
+    this.apertura = this.vistaApertura?.() ?? null;
     for (const e of this.stato.conti ? this.stato.eroi : []) Object.assign(this.vista.get(e.id), { certo: +R.saraCritico(this.stato, e), conto: R.saraCritico(this.stato, e) ? 0 : R.contoCritico(this.stato, e) });
     this.nascosti = this.stato.eroi.filter(e => R.vitaNascosta(this.stato, e.id)).map(e => e.id);   // di chi non si legge la vita, finché le carte sono coperte
     // Mentre si anima un'azione le regole sono già oltre: la barra dei turni resta quella di prima

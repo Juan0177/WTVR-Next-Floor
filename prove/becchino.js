@@ -16,6 +16,7 @@ function villaggio({ tappa = 'giardino', fase = 1, trovati = fase > 1 ? IDS : []
   const p = Object.assign(Object.create(Partita.prototype), { lingua, progressi: copia(fatti[tappa] ??= pronti(R, tappa)), scene: [...scene, ...(fase ? ['pista'] : []), ...trovati, ...(fase > 1 ? ['sepolti', 'ombra'] : []), ...(fase > 2 ? ['battuto', 'riposo', 'pietra'] : [])], scoperte: [], riserve: [], lezioni: [], consigliVisti: [], stato: null, salvataggi: [], vesti() {},
     salva() { this.salvataggi.push(this.testoSalvataggio()); }, fatto: [] });
   p.progressi.stampede.vinte = +(fase > 0);
+  if (fase) { p.progressi.completate.mezzanino = 1; p.progressi.liberato = capo === 'lui' ? 'lei' : 'lui'; }   // la quest si fa in due: chi era stato rapito è già tornato
   if (cura) R.scegliRecluta(p.progressi, cura);
   p.squadra = p.squadraNuova(); p.squadra.protagonista = capo;
   if (letto) p.applica(R.leggiSalvataggio(letto));
@@ -50,6 +51,17 @@ function raggiunte(b) {
 const MOMENTI = [{ fase: 0 }, ...Array.from({ length: 16 }, (_, n) => ({ fase: 1, trovati: IDS.filter((_, i) => n >> i & 1) })), { fase: 2 }, { fase: 3 }], detta = ({ fase, trovati = [] }) => `fase ${fase} [${trovati}]`;
 
 // --- Prima ---
+test('finché uno dei due è stato rapito la quest è ferma, e poi riprende da dov\'era; se era finita resta finita', async () => {
+  for (const [momento, dopo] of [[{ fase: 1, trovati: IDS.slice(0, 2) }, 0], [{ fase: 2 }, 0], [{ fase: 3 }, 3]]) for (const capo of ['lui', 'lei']) {
+    const b = villaggio({ ...momento, capo }), pr = b.partita.progressi, senza = capo === 'lui' ? 'lei' : 'lui';
+    Object.assign(pr, { rapito: senza, liberato: null }); pr.completate.mezzanino = 0;
+    assert.equal(b.indagine.fase, dopo); b.arriva('cimitero', 'porta');
+    assert.ok(!b.gente.some(g => g.id === 'becchino')); for (const id of ['solchi', 'vanga', 'registro', 'freccia']) assert.ok(!dopo || !b.cose.has(id));
+    assert.ok(!b.suggerisce(capo)); assert.ok(!R.sfidabile(pr, R.BECCHINO)); assert.equal(R.iniziaOmbra(pr, R.BECCHINO, 1), null);
+    Object.assign(pr, { rapito: null, liberato: senza }); pr.completate.mezzanino = 1;
+    assert.equal(b.indagine.fase, momento.fase); assert.ok(R.sfidabile(pr, R.BECCHINO));
+  }
+});
 test('prima di vincere la Stampede non c\'è niente da cercare e niente cambia, anche con le zone 9 e 10 finite', async () => {
   for (const tappa of ['tribunale', 'giardino', 'pozzo', 'casa']) {
     const b = villaggio({ tappa, fase: 0 }), risorti = tappa !== 'tribunale', { oggetti, azioni, luci } = b.mappa;

@@ -33,7 +33,7 @@ const Stati = {
   },
   // Ciò che si vede altrove sullo schermo e non addosso a qualcuno: le schede, la barra del pubblico, la targa delle leggi. Sta solo nella legenda
   scena(p) {
-    return [...['attive', 'prossime'].flatMap(k => p.leggi?.[k] || []), p.quote && 'paga', p.nascosti?.length && 'carte', R.conPubblico(p.stato) && 'pubblico', [...p.vista.values()].some(u => u.lato === 'eroi' && u.pv > 0 && u.scudo > 0) && 'scudo'].filter(Boolean);
+    return [...['attive', 'prossime'].flatMap(k => p.leggi?.[k] || []), p.quote && 'paga', p.apertura?.bersaglio && !p.apertura.fatta && 'apertura' + (p.apertura.come === 'forte' ? 'Forte' : 'Leggera'), p.nascosti?.length && 'carte', R.conPubblico(p.stato) && 'pubblico', [...p.vista.values()].some(u => u.lato === 'eroi' && u.pv > 0 && u.scudo > 0) && 'scudo'].filter(Boolean);
   },
   // Chi può aver dato gli scudi alla squadra, e con che cosa: [id, [nodo, 'grazia' o una mossa]]. Con certi pezzi li dà anche una ulti che da sola non lo farebbe, compresa quella di John e Jane insieme: vale chi li indossa
   fontiScudo(s) {

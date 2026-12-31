@@ -41,11 +41,12 @@ for (const [formato, misure] of [['orizzontale', [[640, 360], [720, 400], [851, 
 // Le strisce sopra ai personaggi, disegnate dalla posizione dei piedi
 const chi = Object.keys(ASPETTO.stati.eroi).filter(id => id !== 'sfidato');
 function strisce(F, X, stati, sfidato = false) {
-  const schede = [], pezzi = [], niente = () => {}, P = pannello('it');
+  const schede = [], pezzi = [], posti = [], niente = () => {}, P = pannello('it');
   Object.assign(P, { scheda: (x, y, l, a) => schede.push({ x: X + x, y, l, a }), sfidato: () => sfidato, angoli: niente,
     scena: { formato: F, add: { image: (x, y, foglio, n) => { assert.ok(n >= 0); const o = { x: X + x, y, l: 13, a: 13, setOrigin: () => o }; return o; } } } });
   Object.assign(P.partita, { spinta: stati.spinta, stato: { eroi: [1, 2, 3, 4, 5] }, spostamenti: () => new Map(), vista: new Map() });
-  P.targaEroe({ id: 'lui', pv: 1, ...stati }, { g: {}, pezzi: { add: o => pezzi.push(o) } }, (x, y, t) => { if (t) pezzi.push({ x: X + x, y, l: P.larga(t), a: 11, testo: t }); }, 47, X);
+  P.targaEroe({ id: 'lui', pv: 1, ...stati }, { g: {}, pezzi: { add: o => pezzi.push(o) } }, (x, y, t) => { if (t) pezzi.push({ x: X + x, y, l: P.larga(t), a: 11, testo: t }); }, 47, X, posti);
+  assert.deepEqual(posti, schede.map(s => [s.x, s.y, s.l, s.a]), 'le intenzioni sanno dove sono');
   return { schede, pezzi, bordi: P.bordi() };
 }
 for (const [formato, largo, alto] of [['orizzontale', 640, 360], ['orizzontale', 1440, 760], ['verticale', 360, 640], ['verticale', 412, 915]]) test(`stati sopra ai personaggi ${largo}x${alto}`, () => {

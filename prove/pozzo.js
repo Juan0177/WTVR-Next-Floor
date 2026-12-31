@@ -278,12 +278,13 @@ function contro(tipo, azione, prepara = () => {}) {
   prepara(s, b);
   return { s, n, b };
 }
-test('nel Pozzo alcuni nemici attraversano chi colpiscono, altrove nessuno', () => {
+// Dal Pozzo in poi lo fa anche qualcuno del Mezzanino, e nessun altro
+const PROFONDI = ['pozzo', 'mezzanino'], nemiciDi = id => new Set(R.pianiDi(id).flatMap(p => (p.gruppi || []).flatMap(g => g.nemici)));
+test('nel Pozzo e nel Mezzanino alcuni nemici attraversano chi colpiscono, altrove nessuno', () => {
   assert.ok(perforanti.length >= 3);
   const chi = Object.keys(DATI.nemici).filter(id => [DATI.nemici[id].schema, ...(DATI.nemici[id].atti || [])].flat().some(a => perforanti.includes(a)));
-  const zona = new Set(R.pianiDi('pozzo').flatMap(p => (p.gruppi || []).flatMap(g => g.nemici)));
-  for (const id of chi) assert.ok(zona.has(id), id);
-  assert.ok(chi.length >= 3 && chi.length < zona.size, 'alcuni, non tutti');
+  for (const id of chi) assert.ok(PROFONDI.some(z => nemiciDi(z).has(id)), id);
+  for (const z of PROFONDI) { const zona = nemiciDi(z), suoi = chi.filter(id => zona.has(id)); assert.ok(suoi.length >= (z === 'pozzo' ? 3 : 1) && suoi.length < zona.size, `${z}: alcuni, non tutti`); }
 });
 // La fila, da davanti a dietro: il tank per primo, chi cura per ultimo
 const inFila = s => R.fila(s).map(e => e.id);
@@ -347,12 +348,11 @@ test('prima di entrare si vede chi perfora, contro la Custode barra per barra', 
 
 // --- Debuff: turni rallentati e bruciatura di chi attacca ---
 const DB = DATI.generali.debuff;
-test('nel Pozzo ci sono nemici che rallentano e nemici che bruciano, altrove solo il Mangiafuoco dell\'Arena', () => {
-  const zona = new Set(R.pianiDi('pozzo').flatMap(p => (p.gruppi || []).flatMap(g => g.nemici)));
+test('nel Pozzo ci sono nemici che rallentano e nemici che bruciano, e qualcuno nel Mezzanino, altrove solo il Mangiafuoco dell\'Arena', () => {
   for (const k of ['lento', 'scotta']) {
     const chi = Object.keys(DATI.nemici).filter(id => [DATI.nemici[id].schema, ...(DATI.nemici[id].atti || [])].flat().some(a => DATI.azioniNemici[a][k]));
-    assert.ok(chi.length >= 2, k);
-    for (const id of chi) assert.ok(zona.has(id) || (id === 'mangiafuoco' && k === 'scotta'), id);
+    assert.ok(chi.filter(id => nemiciDi('pozzo').has(id)).length >= 2, k);
+    for (const id of chi) assert.ok((id === 'mangiafuoco' && k === 'scotta') || PROFONDI.some(z => nemiciDi(z).has(id)), `${k} ${id}`);
   }
 });
 test('rallentato: il turno si allontana subito, i seguenti sono più lunghi per quanti ne dice il numero, poi passa', () => {

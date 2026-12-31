@@ -266,7 +266,8 @@ Object.assign(Schermate.prototype, {
   // Caselle uguali per tutte, e in un riquadro fermo che cosa fa quella che si guarda: da lì si sceglie. posto: il riquadro.
   // pr può essere una copia, come per chi della gilda è solo in prova: la scelta va nei progressi veri
   schedaUlti(f, id, posto, pr = this.partita.progressi) {
-    const { partita: p, cornice: c } = this, C = ASPETTO.colori, voci = this.vociUlti(id, pr), verticale = posto.l === p.stanza.formato.largo;
+    const { partita: p, cornice: c } = this, C = ASPETTO.colori, tutte = this.vociUlti(id, pr), verticale = posto.l === p.stanza.formato.largo;
+    const prima = pr.rapito ? tutte.filter(v => v.sola) : [], voci = [...prima, ...tutte.filter(v => !prima.includes(v))];   // mentre uno dei due è rapito conta quella di chi è rimasto: sta in cima, e si apre lì
     if (!voci.some(v => v.u === this.ultiVista)) this.ultiVista = voci.find(v => v.sua).u;
     const vista = voci.find(v => v.u === this.ultiVista), prendi = u => { if (this.ultiAScelta(id, p.progressi).scegli(u)) { Effetti.fai('buff'); p.salva(); Controller.fuoco = null; this.rifai(); } };   // il pulsante sparisce: il cursore del controller torna sulla ulti
     this.elencoUlti = voci.map(v => v.u);
@@ -274,7 +275,8 @@ Object.assign(Schermate.prototype, {
     const fa = v => (v.scelta && !v.sua ? () => prendi(v.u) : this.versoSala(v));
     this.prendiUlti = fa(vista);
     const sole = voci.filter(v => v.sola), titoli = sole.length ? { altro: p.nomeEroe(Glossario.altro(id)) } : null;   // da quando ci sono, di ogni gruppo si dice quando vale
-    for (const [titolo, sue] of [[titoli ? 'conAltroSezione' : 'ultiSezione', voci.filter(v => !v.con && !v.sola)], ['soleSezione.' + id, sole], ['inDueSezione', voci.filter(v => v.con)]]) {
+    const gruppi = [[titoli ? 'conAltroSezione' : 'ultiSezione', voci.filter(v => !v.con && !v.sola)], ['soleSezione.' + id, sole], ['inDueSezione', voci.filter(v => v.con)]];
+    for (const [titolo, sue] of prima.length ? [gruppi[1], gruppi[0], gruppi[2]] : gruppi) {
       if (!sue.length) continue;
       this.sezione(f, this.s(titolo, titoli));
       this.scaffale(f, sue, v => this.casellaUlti(f, v, v === vista, fa(v)), ASPETTO.scheda.casella);

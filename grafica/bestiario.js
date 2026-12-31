@@ -77,7 +77,7 @@ Object.assign(Schermate.prototype, {
     const p = this.partita, C = ASPETTO.colori, M = ASPETTO.bestiario, scelta = tipo === this.bestiaVista, rango = R.rango(tipo), sua = rango && M.ranghi[rango];
     c.scheda(x, y, l, a, scelta ? C.scelta : noto ? C.scheda : C.spento, scelta ? C.bordoVivo : sua && noto ? sua : C.bordo, c.fondo, scelta ? 2 : 1);
     this.figuraBestia(c, tipo, x + Math.floor(l / 2), y + a - M.sottoFigura, 1, !noto, [l, a - M.sottoFigura - 2]);
-    const { nome, breve } = TESTI[p.lingua].nemici[tipo], nomi = noto ? [nome, nome.split(/[ ']/).find(w => w.startsWith(breve.replace('.', ''))), breve].filter(Boolean) : ['???'];   // intero, poi la sola parola che conta, poi quello breve
+    const nome = p.t(`nemici.${tipo}.nome`), breve = p.t(`nemici.${tipo}.breve`), nomi = noto ? [nome, nome.split(/[ ']/).find(w => w.startsWith(breve.replace('.', ''))), breve].filter(Boolean) : ['???'];   // intero, poi la sola parola che conta, poi quello breve
     c.centrata(x, y + a - 15, l, nomi.find(n => c.larga(n) <= l - 8) ?? nomi.at(-1), !noto ? C.tenue : sua || C.testo);
     if (rango) c.icona(x + 5, y + 5, M.icone[rango]).setAlpha(noto ? 1 : 0.45);
     if (noto?.battuto) { const n = this.voltePiu(noto); c.testo(x + l - 6 - c.larga(n), y + 6, n, C.tenue); }

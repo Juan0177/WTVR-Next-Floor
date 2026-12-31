@@ -137,7 +137,7 @@ if (typeof Pannello !== 'undefined') {
   Pannello.prototype.righeCorte = function (i, n, stretti) { return righeCorte.call(this, i.quota ? { ...i, bersaglio: null } : i, n, stretti); };
   Pannello.prototype.iconaIntento = function (i, n) { return i.tipo === 'quota' ? (i.singolo ? 'moneta' : 'altro') : iconaIntento.call(this, i, n); };
   // In campo: una targa d'oro ai piedi di chi paga
-  Pannello.prototype.targaEroe = function (u, t, su, alta, X) {
+  Pannello.prototype.targaEroe = function (u, t, su, alta, X, posti) {
     const p = this.partita, C = ASPETTO.colori;
     if (p.quote?.paga.includes(u.id) && !p.quote.scegli) {
       const detto = p.t('grafica.cima.paga'), l = this.larga(detto) + 24, [da, fino] = this.bordi(), x = Math.max(da, Math.min(fino - l, X - Math.floor(l / 2))) - X;
@@ -145,7 +145,7 @@ if (typeof Pannello !== 'undefined') {
       t.pezzi.add(this.scena.add.image(x + 3, 5, ASPETTO.icone.foglio, ASPETTO.icone.nomi.indexOf('moneta')).setOrigin(0));
       su(x + 19, 6, detto, C.fondo);
     }
-    return targaEroe.call(this, u, t, su, alta, X);
+    return targaEroe.call(this, u, t, su, alta, X, posti);
   };
   // Sulla scheda di ognuno: quante volte ha pagato, in oro se è il suo turno. In tanti le schede sono strette: resta il numero, così il nome si legge
   SEGNI_SCHEDA.push((u, p) => (p.quote && u.id in p.quote.conti ? { testo: String(p.quote.conti[u.id]), icona: p.pannello.comandi().schede[0][2] > 64 ? 'moneta' : null, colore: p.quote.deve.has(u.id) ? ASPETTO.colori.oro : ASPETTO.colori.tenue } : null));

@@ -1,6 +1,6 @@
 /* INTRODUZIONE: la prima volta che si entra in una zona. La stanza è ancora vuota, il party parla, si legge un indizio e per un
    attimo si vede la sagoma del boss. Chi parla e quando compare la sagoma lo dice ASPETTO.introduzioni, le frasi sono in testi.js.
-   Con lo stesso riquadro si raccontano l'ultimo pianerottolo e i finali (finale.js): ognuno dice che cosa leggere e, se c'è, quale quadro mettere dietro. */
+   Con lo stesso riquadro si raccontano l'ultimo pianerottolo e i finali (finale.js), il rapimento e il ritorno (mezzanino.js): ognuno dice che cosa leggere e, se c'è, quale quadro mettere dietro. */
 class Introduzione extends Foglio {
   constructor(stanza) {
     super(stanza, PIANI.pannello + 30);
@@ -19,16 +19,19 @@ class Introduzione extends Foglio {
 
   // Finisce quando si è letto tutto o si è saltata. chiave: dove sono le frasi; titolo: la targa in alto; quadro: il disegno a tutto schermo, che arriva con la prima frase detta da nessuno; nomi: chi c'è dietro a una voce che non è un personaggio
   // Una voce può essere [chi, chiave]: la frase sta lì e non al suo posto nell'elenco, e le altre non cambiano numero
-  async mostra(regione, partita, { voci, sagoma = {}, chiave = 'grafica.introduzioni.' + regione, titolo = () => partita.nomeRegione(regione), quadro = null, nomi = {} } = ASPETTO.introduzioni[regione]) {
+  // azioni: che cosa succede in scena prima di una battuta, contando da 0; posa: che cosa rimettere a posto se cambia il formato
+  async mostra(regione, partita, scena = this.diZona(regione, partita)) {
+    const { voci, sagoma = {}, chiave = 'grafica.introduzioni.' + regione, titolo = () => partita.nomeRegione(regione), quadro = null, nomi = {}, resta = null, azioni = {}, posa = null } = scena;
     let detta = 0;
     const frasi = voci.map(v => (Array.isArray(v) ? v : [v, `${chiave}.${detta++}`]));
-    Object.assign(this, { regione, partita, frasi, targa: titolo, quadro: null, nomi, battuta: null, saltata: false });
+    Object.assign(this, { regione, partita, frasi, targa: titolo, quadro: null, nomi, resta, posa, battuta: null, saltata: false });
     this.velo.input.enabled = true;
     this.disponi();
     await this.attesa(700);
     for (let i = 0; i < frasi.length && !this.saltata; i++) {
       if (quadro && frasi[i][0] === 'narra') this.quadro = quadro;
       if (i === sagoma.prima) await this.compare(sagoma);
+      if (!this.saltata && azioni[i]) await azioni[i](this);
       if (this.saltata) break;
       await new Promise(fine => { this.battuta = { i, chi: this.chiParla(frasi[i][0]), lettere: 0, fine }; this.disponi(); });
       this.battuta = null;
@@ -40,12 +43,17 @@ class Introduzione extends Foglio {
     this.dipinto?.destroy();
     this.dipinto = null;
   }
+  // Il primo ingresso in una zona. Dopo il rapimento si entra in uno solo: ci sono parole sue, o dice anche quelle dell'altro
+  diZona(regione, partita) {
+    const { rapito } = partita.progressi || {}, resta = rapito && (rapito === 'lui' ? 'lei' : 'lui'), sue = resta && TESTI[partita.lingua].grafica.introduzioniSole[regione]?.[resta];
+    return { ...ASPETTO.introduzioni[regione], resta, ...(sue && { chiave: `grafica.introduzioniSole.${regione}.${resta}` }) };
+  }
   attesa(ms) { return new Promise(fine => { this.interrompi = fine; this.stanza.time.delayedCall(ms, fine); }); }
   // Una scritta sul muro non ha un volto. Se una recluta non è nel party, la sua battuta la dice Jane: con parole sue, se quelle di prima non vanno bene per tutti
   chiParla(voce) {
     const id = this.nomi[voce] ?? voce;
     if (typeof id === 'function') return { nome: id };
-    const eroe = D.personaggi[id] && (['lui', 'lei'].includes(id) || this.partita.stato.eroi.some(e => e.id === id) ? id : 'lei');   // John e Jane ci sono sempre, anche quando la run è finita
+    const eroe = D.personaggi[id] && (['lui', 'lei'].includes(id) ? this.resta || id : this.partita.stato.eroi.some(e => e.id === id) ? id : this.resta || 'lei');   // John e Jane ci sono sempre, anche quando la run è finita. Se uno è stato rapito parla solo chi resta
     return { eroe, manca: !!eroe && eroe !== id, nome: () => (eroe ? this.partita.nomeEroe(eroe) : this.partita.t('grafica.cose.' + id)) };
   }
   avanti() {
@@ -61,20 +69,29 @@ class Introduzione extends Foglio {
   }
 
   // --- La sagoma del boss: tutta nera, con una luce alle spalle ---
-  async compare({ mossa, contrario, luce, scossa, petali, vero }) {   // vero: non una sagoma, proprio lui, con quel disegno
-    const { stanza } = this, tipo = vero || D.regioni[this.regione].capo, a = ASPETTO.unita[tipo], gira = a.guarda === 'destra', [x, y] = stanza.formato.posti.capo;
-    this.capo = stanza.add.sprite(x, y, a.foglio).setFlipX(gira).setOrigin((gira ? a.largo - a.piedi[0] : a.piedi[0]) / a.largo, a.piedi[1] / a.alto).setDepth(PIANI.unita + y);
-    if (!vero) this.capo.setTint(0x14111c).setTintMode(Phaser.TintModes.FILL);
+  // accanto: chi sta di fianco al boss, secondo chi manca; comincia una mossa e si ferma lì
+  async compare({ mossa, contrario, luce, scossa, petali, vero, accanto }) {   // vero: non una sagoma, proprio lui, con quel disegno
+    const { stanza } = this, tipo = vero || D.regioni[this.regione].capo, a = ASPETTO.unita[tipo], altro = accanto?.[this.resta === 'lui' ? 'lei' : 'lui'];
+    this.sagome = [tipo, ...(altro in ASPETTO.unita ? [altro] : [])];
+    const [prima, seconda] = this.postiSagome();
+    this.capo = this.sagoma(tipo, prima, vero);
+    if (seconda) this.altro = this.sagoma(altro, seconda).play(chiaveAnim(altro, ASPETTO.unita[altro].animazioni.apre ? 'apre' : 'fermo'));
     this.capo[contrario ? 'playReverse' : 'play'](chiaveAnim(tipo, mossa)).once('animationcomplete', () => this.capo?.play(chiaveAnim(tipo, 'fermo')));
     this.luce = stanza.luci.accendi(this.capo, ASPETTO.luci.colpoForte, luce, -Math.round(a.piedi[1] / 2));
     stanza.scossa(scossa);
     if (petali) stanza.petali();
     await this.attesa(1100);
   }
+  postiSagome() { const { capo, coppia } = this.stanza.formato.posti; return this.sagome.length > 1 ? [coppia[1], coppia[0]] : [capo]; }
+  sagoma(tipo, [x, y], vero) {
+    const a = ASPETTO.unita[tipo], gira = a.guarda === 'destra', o = this.stanza.add.sprite(x, y, a.foglio).setFlipX(gira).setOrigin((gira ? a.largo - a.piedi[0] : a.piedi[0]) / a.largo, a.piedi[1] / a.alto).setDepth(PIANI.unita + y);
+    return vero ? o : o.setTint(0x14111c).setTintMode(Phaser.TintModes.FILL);
+  }
   sparisce() {
     this.capo?.destroy();
+    this.altro?.destroy();
     this.stanza.luci.spegni(this.luce);
-    this.capo = this.luce = null;
+    this.capo = this.altro = this.luce = null;
   }
 
   // --- Disegno ---------------------------------------------------------
@@ -82,7 +99,8 @@ class Introduzione extends Foglio {
     if (!this.regione) return;
     const F = this.stanza.formato, C = ASPETTO.colori, p = this.partita, b = this.battuta;
     this.velo.setSize(F.largo, F.alto);
-    this.capo?.setPosition(...F.posti.capo);
+    if (this.capo) this.postiSagome().forEach((posto, i) => [this.capo, this.altro][i].setPosition(...posto));
+    this.posa?.();
     this.ripulisci(0, 0, F.largo);
     this.dipingi(F);
     if (!this.dipinto) {

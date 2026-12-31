@@ -94,20 +94,26 @@ Object.assign(Pannello.prototype, {
   riquadriIntento(n, stretti, corte) {
     const p = this.partita;
     return p.intenti(n.id).map(({ i, spento, coperta, segno }) => {
-      const tutte = coperta ? [['?', ASPETTO.colori.testo]] : this.righeBrevi(i, n, stretti), righe = corte && tutte.length > 1 && !tutte[0][3] ? tutte.slice(1) : tutte;
+      const tutte = coperta ? [['?', ASPETTO.colori.testo]] : this.righeBrevi(i, n, stretti), senza = corte && tutte.length > 1 && !tutte[0][3] ? tutte.slice(1) : tutte, righe = corte === 2 ? this.righeStrette(senza) : senza;
       const larga = r => this.larga(r[0]) + (r[2] ? this.largaFreccia(r[2]) + 5 : 0) + (r[3] ? 3 + r[3].length * 21 : 0) + (r[5]?.length || 0) * 17;
       return { righe, spento, segno, icona: coperta ? 'altro' : this.iconaIntento(i, n), cade: !coperta && i.cade && (i.tutti ? !p.nascosti?.length : !p.vitaNascosta(i.bersaglio)),
                l: Math.max(...righe.map(larga)) + 26 + (segno ? 16 : 0), h: righe.reduce((t, r) => t + this.altaRiga(r), 5) };
     });
   },
+  // Il più basso possibile: i nomi al posto dei volti, e di un turno ritardato resta la freccia
+  righeStrette(righe) {
+    const prima = righe.find(r => r[3]), mosso = righe.find(r => r[2]);
+    if (!prima || (mosso && mosso !== prima && prima[3].length > 1)) return righe;
+    return righe.filter(r => r === prima || r !== mosso).map(r => (r === prima ? [`${r[0]} ${r[3].map(id => this.partita.nome(id)).join(', ')}`.trim(), r[1], mosso?.[2], null, r[4], r[5]] : r));
+  },
   altaRiga(r) { return r[3] ? 21 : 13; },
   // Che cosa faranno al loro turno. Lo stato delle regole è già avanti mentre si anima: si mostra solo quando sono allineati.
   // Ognuna cerca posto dopo le altre: se in quest'ordine una ne copre un'altra, si prova a cominciare da un'altra
-  // Se si coprono comunque: tutte in fila, poi le stesse prove senza i nomi delle mosse, che stanno anche nel foglio
+  // Se si coprono comunque: tutte in fila, poi le stesse prove senza i nomi delle mosse, che stanno anche nel foglio, e in ultimo su una riga sola
   disponiIntenti(posti, presi) {
     const quali = posti.filter(({ n }) => this.partita.intenti(n.id).length && !this.inBreve(n));
     let migliore = null;
-    for (const corte of [false, true]) {
+    for (const corte of [0, 1, 2]) {
       const nuovi = quali.map(q => ({ ...q, ...this.misureIntento(q.n, corte) })), prova = this.provaOrdini(nuovi, presi), fila = prova?.coperti && this.inFila(nuovi, presi);
       if (fila) prova.messi = fila, prova.coperti = 0;
       if (!migliore || prova.coperti < migliore.coperti) migliore = prova;
@@ -167,6 +173,10 @@ Object.assign(Pannello.prototype, {
     for (let y = Math.max(cima, base); !posto && y + h < cy - 20; y += 4) for (const x of [cx - fianco - l - 4, cx + fianco + 4, cx - fianco - l - 24, cx + fianco + 24, cx - fianco - l - 44]) {
       const r = [Math.round(x), y, l, h];
       if (x >= sinistra && x + l <= destra && libero(r, 1)) { posto = r; break; }
+    }
+    if (!posto && base < cima) {                // e se nemmeno lì c'è posto, addosso a lui: sotto alla sua vita, che così si legge
+      const r = [Math.max(sinistra, Math.min(destra - l, Math.round(cx - l / 2))), targa[1] + targa[3] + 2, l, h];
+      if (r[1] + h < cy - 20 && libero(r, 1)) posto = r;
     }
     return posto ? { posto, copre: false } : { posto: [Math.max(sinistra, Math.min(destra - l, Math.round(cx - l / 2))), Math.max(cima, base), l, h], copre: true };
   },

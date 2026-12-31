@@ -265,15 +265,16 @@ test('Promessa da bambini prende metà delle statistiche, substat comprese, e po
 });
 
 // --- La Vena ---
-const daVena = p => ZONE.filter(id => p.completate[id] > 0 && !R.conMete(id) && !R.conBravura(id) && !R.soloStoria(id));
+// Casa, la cima e ciò che sta tra le scale sono solo storia: lì i nemici non seguono la squadra
+const daVena = p => ZONE.filter(id => p.completate[id] > 0 && !R.conMete(id) && !R.soloStoria(id));
 const seme = (p, regione, da = 0) => { for (let x = da; x < da + 400; x++) if (R.iniziaVena(p, x).regione === regione) return x; assert.fail(`${regione} non esce mai`); };
 const RESTA = ['oro', 'essenza', 'materiali', 'lacrime', 'livelli', 'esperienza', 'completate', 'vinti', 'scalati', 'ombre', 'gear', 'ripartenza', 'quest', 'prove', 'stampede', 'substat', 'nodi', 'reclute'];
 const fermo = p => copia(Object.fromEntries(RESTA.map(k => [k, p[k]])));
 
-test('i nemici vengono dalle ultime zone finite, mai da quelle a due squadre né da Casa o dalla cima', () => {
+test('i nemici vengono dalle ultime zone finite, mai da quelle a due squadre né da quelle che sono solo storia', () => {
   for (const fino of ZONE.slice(ZONE.indexOf(DATI.bottega.sezioni.substat))) {
     const p = progressi(fino), zone = R.zoneVena(p), uscite = new Set(Array.from({ length: 80 }, (_, x) => R.iniziaVena(p, x).regione));
-    assert.deepEqual(zone, daVena(p).slice(-V.zone), fino); assert.deepEqual([...uscite].sort(), [...zone].sort(), fino);
+    assert.deepEqual(zone, daVena(p).slice(-V.zone), fino); assert.ok(zone.every(id => DATI.adatta.zone[id]), fino); assert.deepEqual([...uscite].sort(), [...zone].sort(), fino);
   }
 });
 test('si gioca dall\'inizio alla fine in ogni zona con l\'Auto: chi la vince ha le rune, chi la perde niente, e il resto non si muove', () => {

@@ -15,8 +15,8 @@ function tutto(zona, p = R.nuoviProgressi()) {
 const compagniDi = (p, zona) => R.squadra(p, zona).slice(R.protagonistiIn(p, zona).length);
 
 // --- Quanti posti ---
-test('quattro per squadra nel Pozzo, in Casa, in cima e nella Stampede; in tutte le altre zone resta com\'era', () => {
-  assert.deepEqual(STRETTE, ['pozzo', 'casa', 'cima']); assert.equal(DATI.stampede.quanti, 4);
+test('quattro per squadra nel Pozzo, nel Mezzanino, in Casa, in cima e nella Stampede; in tutte le altre zone resta com\'era', () => {
+  assert.deepEqual(STRETTE, ['pozzo', 'mezzanino', 'casa', 'cima']); assert.equal(DATI.stampede.quanti, 4);
   const p = tutto();
   for (const zona of STRETTE) { assert.equal(R.partyMassimo(p, zona), 4); assert.equal(R.postiGilda(zona), 4); assert.equal(R.postiCompagni(p, zona), 4 - R.protagonistiIn(p, zona).length); }
   for (const zona of [undefined, ...LARGHE]) { assert.equal(R.partyMassimo(p, zona), 6, zona); assert.deepEqual(R.squadra(p, zona), R.squadra(p)); assert.equal(R.postiGilda(zona), DATI.gilda.massimo); }
@@ -36,12 +36,12 @@ test('i posti valgono salendo la torre: Sotterranei, cimitero e Stampede hanno l
 });
 
 test('il rinforzo di una regione si moltiplica con quello del piano, solo salendo la torre; i Sotterranei restano com\'erano', () => {
-  for (const zona of STRETTE.filter(id => !DATI.regioni[id].finale)) {   // la cima è nata per quattro, senza rinforzo da correggere
+  for (const zona of STRETTE.filter(id => !DATI.regioni[id].finale && !DATI.regioni[id].traLeScale)) {   // la cima e il Mezzanino sono nati per quattro, senza rinforzo da correggere
     const { torre, piani } = DATI.regioni[zona], suoi = R.pianiDi(zona);
     assert.ok(torre.vita > 0 && torre.vita < 1 && torre.danno > 0 && torre.danno < 1, zona);
     piani.forEach((x, i) => { if (x.torre) assert.deepEqual(suoi[i].torre, { vita: x.torre.vita * torre.vita, danno: x.torre.danno * torre.danno }, `${zona} ${i + 1}`); else if (!x.riposo) assert.deepEqual(suoi[i].torre, torre); });
   }
-  for (const zona of [...LARGHE, 'cima']) DATI.regioni[zona].piani.forEach((x, i) => assert.deepEqual(R.pianiDi(zona)[i].torre, x.torre, zona));
+  for (const zona of [...LARGHE, 'mezzanino', 'cima']) DATI.regioni[zona].piani.forEach((x, i) => assert.deepEqual(R.pianiDi(zona)[i].torre, x.torre, zona));
   const p = tutto(), prima = R.iniziaOndate(p, 9, 'pozzo').nemici.map(n => [n.tipo, n.pvMax, n.attacco]), { torre } = D.regioni.pozzo, senza = require('./carica')();
   delete senza.DATI.regioni.pozzo.torre; const S = senza.creaRegole(senza.DATI); assert.ok(torre);
   assert.deepEqual(S.iniziaOndate(copia(p), 9, 'pozzo').nemici.map(n => [n.tipo, n.pvMax, n.attacco]), prima);
@@ -109,7 +109,7 @@ test('chi in Casa si è dimenticato un compagno riparte senza, e nessuno ne pren
 });
 test('un salvataggio di prima passa alla versione nuova; chi era già dentro in sei finisce in sei', () => {
   const larga = zona => { const { posti } = D.regioni[zona]; delete D.regioni[zona].posti; try { const p = tutto(zona); return { p, s: R.iniziaRun(p, 6, false, zona) }; } finally { D.regioni[zona].posti = posti; } };
-  for (const zona of STRETTE) {
+  for (const zona of STRETTE.filter(id => id !== 'mezzanino')) {   // lì non c'è mai entrato nessuno in sei
     const { p, s } = larga(zona), v = JSON.parse(R.scriviSalvataggio(p, {}, s)); delete v.progressi.scelte; v.versione = 52;
     const letto = R.leggiSalvataggio(JSON.stringify(v));
     assert.ok(letto.convertito); assert.deepEqual(letto.progressi.scelte, { storia: {}, gilda: {} });

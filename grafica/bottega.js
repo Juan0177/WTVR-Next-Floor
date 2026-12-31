@@ -101,7 +101,9 @@ Object.assign(Schermate.prototype, {
     const rami = R.ramiUlti(p.progressi), facce = ramo => [...new Set(R.nodiVisibili(p.progressi, ramo).map(id => D.nodi[id].su).filter(Boolean).flatMap(u => this.autoriUlti(u)))].slice(0, 2);
     if (!rami.length) return void f.paragrafo(this.sa('nessuna'));
     this.sceltoAlbero(rami);
-    const area = this.postoAlbero(this.tabBottega(rami, { ...this.tabAlbero(), facce, largo: this.postoAlbero(0).l - 8 }, cima));
+    const { l } = this.postoAlbero(0), sotto = this.tabBottega(rami, { ...this.tabAlbero(), facce, largo: l - 8 }, cima), avviso = R.ramoAcceso(p.progressi, this.ramo) ? [] : this.cornice.aCapo(p.t('rapimento.coppia', { chi: p.rapito }), l - 16);
+    avviso.forEach((r, i) => this.cornice.centrata(0, sotto + 6 + i * 14, l, r, ASPETTO.colori.tenue));
+    const area = this.postoAlbero(sotto + (avviso.length ? avviso.length * 14 + 8 : 0));
     this.quadroAlbero(f, rami, area, cima + 8);
     return area;
   },

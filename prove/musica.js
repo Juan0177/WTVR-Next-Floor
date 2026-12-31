@@ -96,7 +96,7 @@ test('i suoni si calcolano: niente buchi, niente distorsione, giro senza scatti'
   }
 });
 test('ogni evento e ogni chiamata usa un effetto che esiste', () => {
-  const pagina = ['partita.js', 'casa.js', 'cima.js', 'finale.js'].map(f => fs.readFileSync(path.join(__dirname, '../grafica', f), 'utf8')).join('\n');
+  const pagina = ['partita.js', 'casa.js', 'cima.js', 'finale.js', 'mezzanino.js'].map(f => fs.readFileSync(path.join(__dirname, '../grafica', f), 'utf8')).join('\n');
   for (const [evento, nome] of Object.entries(EVENTI)) { assert.ok(RUMORI[nome], nome); assert.match(pagina, new RegExp(`ev_${evento}\\(`), evento); }
   for (const f of fs.readdirSync(path.join(__dirname, '../grafica')).filter(f => f.endsWith('.js')))
     for (const [, dentro] of fs.readFileSync(path.join(__dirname, '../grafica', f), 'utf8').matchAll(/Effetti\.fai\((?:[^'()\n]*(?:\([^)]*\))?[^'()\n]*\? )?('\w+'(?: : '\w+')?)/g))
