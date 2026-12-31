@@ -34,6 +34,7 @@ const DATI = {
     critCerto: 1,
     recuperoTraPiani: 0.25,
     ritornoCaduti: 0.25,
+    restanoGiu: false,
     buffOfferti: 3,
     rialzo: { vita: 0.1, colpi: 1 },
     curaRiposo: 0.4,
@@ -691,7 +692,6 @@ const DATI = {
   prossime: {},
   regioni: {
     cripta: {
-      siRialza: true,
       capo: 're', colore: '#3f629c', oroOndata: 12, oroPiani: [4, 5, 6, 7, 12, 8, 9, 10, 0, 25],
       piani: [
         { gruppi: [
@@ -6748,7 +6748,6 @@ function creaRegole(DATI) {
     }
     s.fase = 'avanza';
   }
-  const nellaTorre = s => !s.ondata && !s.sfida && !s.ingaggio && !s.vena;
   function fineScontro(s, ev) {
     ev.push({ tipo: 'scontroVinto' });
     libera(s, ev);
@@ -6790,7 +6789,7 @@ function creaRegole(DATI) {
       s.fase = 'uscita';
       return;
     }
-    if (nellaTorre(s)) {
+    if (!s.ondata && !s.sfida && !s.ingaggio && !s.vena) {
       s.guadagni.oroPiani += D.regioni[s.regione].oroPiani[s.piano - 1];
       trovaMateriali(s);
       sali(s, ev);
@@ -6800,7 +6799,7 @@ function creaRegole(DATI) {
       s.fase = 'vittoria';
       return;
     }
-    const { recupero = (s.ingaggio ? D.ingaggi : D.regioni[s.regione]).recupero, raro } = pianoAttuale(s), rialza = !!raro || !!minibossOndata(s.ondata) || (nellaTorre(s) && !!D.regioni[s.regione].siRialza);
+    const { recupero = (s.ingaggio ? D.ingaggi : D.regioni[s.regione]).recupero, raro } = pianoAttuale(s), rialza = !G.restanoGiu || !!raro || !!minibossOndata(s.ondata);
     const riprende = () => {
       for (const e of s.eroi) {
         const parte = e.pv > 0 || rialza ? (recupero ?? (e.pv > 0 ? G.recuperoTraPiani : G.ritornoCaduti)) + (ha(s, 'innesto') ? valore(s, 'innesto').parte : 0) : 0;
