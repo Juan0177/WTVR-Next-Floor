@@ -56,7 +56,9 @@ const DATI = {
     critMoltiplicatore: 1.5,
     critCerto: 1,              // probabilità in più di un colpo che fa critico di sicuro: quella oltre il 100% diventa danno critico, per chi ha la Sovratempra o Super critico
     recuperoTraPiani: 0.25,    // parte della vita massima che recupera dopo ogni scontro chi è in piedi. Una regione può avere la sua: "recupero"
-    ritornoCaduti: 0.25,       // vita con cui torna chi era caduto. Si rialza solo dopo un guardiano e al piano di riposo, qualunque cosa si scelga lì, e dove la regione ha "siRialza" dopo ogni scontro; anche qui vale il "recupero" della regione
+    ritornoCaduti: 0.25,       // vita con cui torna chi era caduto. Anche qui vale il "recupero" della regione
+    // false: chi cade si rialza dopo ogni scontro. true: resta a terra fino al guardiano o al piano di riposo, e prima del guardiano si può scegliere di rialzarlo al posto di un buff ("rialzo")
+    restanoGiu: false,
     buffOfferti: 3,
     // Prima del guardiano, se qualcuno è a terra, al posto di un buff si possono rialzare tutti. vita: con quanta della loro vita massima. colpi: quante mosse nemiche non gli fanno niente, solo in quello scontro
     rialzo: { vita: 0.1, colpi: 1 },
@@ -940,7 +942,6 @@ const DATI = {
   // vita e danno moltiplicano i valori base di tutti i nemici del gruppo. torre: quanto in più valgono in quel piano salendo la torre, non nei Sotterranei. pubblico: c'è il favore, e un gruppo può dire da quanto parte
   regioni: {
     cripta: {
-      siRialza: true,          // solo nella torre: chi cade torna in piedi già allo scontro dopo
       capo: 're', colore: '#3f629c', oroOndata: 12, oroPiani: [4, 5, 6, 7, 12, 8, 9, 10, 0, 25],
       piani: [
         { gruppi: [
@@ -7577,7 +7578,6 @@ function creaRegole(DATI) {
     s.fase = 'avanza';
   }
 
-  const nellaTorre = s => !s.ondata && !s.sfida && !s.ingaggio && !s.vena;
   function fineScontro(s, ev) {
     ev.push({ tipo: 'scontroVinto' });
     libera(s, ev);
@@ -7619,7 +7619,7 @@ function creaRegole(DATI) {
       s.fase = 'uscita';
       return;
     }
-    if (nellaTorre(s)) {
+    if (!s.ondata && !s.sfida && !s.ingaggio && !s.vena) {
       s.guadagni.oroPiani += D.regioni[s.regione].oroPiani[s.piano - 1];
       trovaMateriali(s);
       sali(s, ev);
@@ -7629,7 +7629,7 @@ function creaRegole(DATI) {
       s.fase = 'vittoria';
       return;
     }
-    const { recupero = (s.ingaggio ? D.ingaggi : D.regioni[s.regione]).recupero, raro } = pianoAttuale(s), rialza = !!raro || !!minibossOndata(s.ondata) || (nellaTorre(s) && !!D.regioni[s.regione].siRialza);   // chi è caduto si rialza solo dopo un guardiano, se no resta a terra anche nel prossimo scontro. Nella prima zona si rialza sempre
+    const { recupero = (s.ingaggio ? D.ingaggi : D.regioni[s.regione]).recupero, raro } = pianoAttuale(s), rialza = !G.restanoGiu || !!raro || !!minibossOndata(s.ondata);   // con "restanoGiu" chi è caduto si rialza solo dopo un guardiano
     const riprende = () => {
       for (const e of s.eroi) {
         const parte = e.pv > 0 || rialza ? (recupero ?? (e.pv > 0 ? G.recuperoTraPiani : G.ritornoCaduti)) + (ha(s, 'innesto') ? valore(s, 'innesto').parte : 0) : 0;

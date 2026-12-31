@@ -1,6 +1,7 @@
 // Prima del guardiano: un buff, o i caduti di nuovo in piedi e immuni a una mossa nemica: node --test prove/rialzo.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, creaRegole } = require('./carica')();
+DATI.generali.restanoGiu = true;            // adesso è spento: queste prove tengono viva la regola di chi resta a terra
 const R = creaRegole(DATI), ZONE = Object.keys(DATI.regioni), { vita, colpi } = DATI.generali.rialzo;
 
 function inZona(regione, seme = 1) {
