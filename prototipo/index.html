@@ -144,12 +144,12 @@ const DATI = {
   },
 
   // Il danno di ogni colpo è: attacco x molt.
-  // ruolo 'protagonista': sempre nel party; Intesa, combo e Fuoco incrociato sono solo loro. ruolo 'healer', 'tank', 'spalla', 'dot' e 'parata': uno alla volta per ruolo,
+  // ruolo 'protagonista': sempre nel party; Intesa, combo e Fuoco incrociato sono solo loro. ruolo 'healer', 'tank', 'spalla', 'dot', 'parata', 'assalto' e 'supporto': uno alla volta per ruolo,
   // e in tutto quanti ne lasciano partyMassimo e squadraGrande. La spalla attacca fuori turno accanto al tank, il dot fa danni nel tempo,
   // chi ha 'parata' prende i colpi degli altri e prova a pararli
   // L'id chierica è la Sacerdotessa: resta com'era perché è scritto nei salvataggi.
   // Come stanno in fila, da davanti a dietro: conta per i colpi che attraversano. A pari ruolo vale l'ordine della squadra
-  fila: ['tank', 'assalto', 'capitano', 'protagonista', 'spalla', 'parata', 'dot', 'healer'],
+  fila: ['tank', 'assalto', 'capitano', 'protagonista', 'spalla', 'parata', 'dot', 'supporto', 'healer'],
   // arrivo: il nemico da battere perché si unisca. scena: chi dice ogni battuta di TESTI.scene
   personaggi: {
     lui: { ruolo: 'protagonista', vita: 120, attacco: 20, velocita: 100, colore: '#b9482f',
@@ -176,6 +176,15 @@ const DATI = {
     prefica: { ruolo: 'healer', vita: 80, attacco: 13, velocita: 107, colore: '#6d2f52',
                 skill: ['rintocco', 'veglia', 'fossa'], passiva: 'cordoglio', dopoStampede: true,
                 arrivo: 'giardiniera', scena: ['prefica', 'lei', 'prefica', 'lui', 'prefica', 'chierica', 'prefica'] },
+    // comprabile: non arriva da solo, si compra nella gilda per il prezzo che c'è lì, finita la regione "dopo", e parte dal livello 1. Niente scena e niente tratti
+    carceriere: { ruolo: 'tank', vita: 126, attacco: 9, velocita: 88, colore: '#7a4b34', comprabile: true, dopo: 'giardino',
+                skill: ['mazzaChiavi', 'ceppi', 'giroChiave'], passiva: 'pelleGalera' },
+    cerusico: { ruolo: 'healer', vita: 78, attacco: 13, velocita: 104, colore: '#8c3230', comprabile: true, dopo: 'giardino',
+                skill: ['bisturi', 'incisione', 'sutura'], passiva: 'sangueBuono' },
+    macellaio: { ruolo: 'assalto', vita: 98, attacco: 19, velocita: 103, colore: '#a12a24', comprabile: true, dopo: 'giardino',
+                skill: ['trancio', 'taglioScelto', 'affilare'], passiva: 'alChilo' },
+    cartomante: { ruolo: 'supporto', vita: 84, attacco: 14, velocita: 113, colore: '#34368a', comprabile: true, dopo: 'giardino',
+                skill: ['cartaTagliente', 'buonaSorte', 'malaugurio'], passiva: 'bancoVince' },
   },
 
   // skill: la prima è l'attacco base. bersaglio: 'nemico' o 'alleato' (se ne sceglie uno) oppure 'tutti'. soloSe: solo su chi la usa
@@ -211,6 +220,25 @@ const DATI = {
     rintocco:     { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.7, cura: 4, ritardo: 10 },  // come Luce: cura chi ha meno vita in proporzione
     veglia:       { costo: 1, bersaglio: 'party', curaTutti: 10, parteArma: 0.5, strati: 2 },       // curaTutti: a ognuno. parteArma: quanto conta il "curaPiu" del gear. strati: di cerone tolti a ognuno
     fossa:        { costo: 2, bersaglio: 'tutti', raduna: 2, pausa: true, ritardo: 20, maledice: 2 },   // raduna e pausa: come il Raduno di Juan. raduna: un numero diverso per ognuno che lo sa fare. maledice: per quanti turni
+
+    // I quattro comprati in gilda. Qui le parti di vita sono di quella massima, e i loro nodi usano "ritocca" come quelli della gilda
+    // incatena: per quanti suoi turni ogni colpo nemico sugli altri passa per la parte "passa" a lui, ridotta di "sconta". Una parata lo ferma prima
+    // sfianca: quanti danni in meno fa il nemico, per "turni" suoi turni
+    mazzaChiavi:  { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.8 },
+    ceppi:        { costo: 1, bersaglio: 'party', incatena: 1, passa: 0.4, sconta: 0.3 },
+    giroChiave:   { costo: 1, bersaglio: 'nemico', molt: 1.0, ritardo: 30, sfianca: 0.2, turni: 2 },
+
+    bisturi:      { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.7, rammenda: 0.04 },          // rammenda: cura chi ha meno vita in proporzione
+    incisione:    { costo: 1, bersaglio: 'nemico', molt: 1.0, incide: 3, sugge: 0.05 },               // incide: per tanti turni del nemico chi lo colpisce con una mossa o una ulti recupera "sugge", una volta a mossa
+    sutura:       { costo: 1, bersaglio: 'alleato', ricuce: 0.25 },                                   // ricuce: cura, e toglie ogni effetto negativo
+
+    trancio:      { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 1.0 },
+    taglioScelto: { costo: 1, bersaglio: 'nemico', molt: 1.6, mancante: 1 },                          // mancante: danno in più, in proporzione alla vita che manca al nemico nella barra che ha
+    affilare:     { costo: 1, bersaglio: 'alleato', soloSe: true, arrota: 0.8 },                      // arrota: danno in più della sua prossima mossa o ulti che colpisce, che ha anche critCerto di critico
+
+    cartaTagliente: { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.7 },
+    buonaSorte:   { costo: 1, bersaglio: 'alleato', altrui: true, fortuna: 0.3 },                     // come arrota, ma su un altro
+    malaugurio:   { costo: 1, bersaglio: 'nemico', molt: 0.5, leggera: true, iella: 2, piuSubiti: 0.25 },   // iella: per tanti suoi turni il nemico subisce "piuSubiti" in più, da chiunque
   },
 
   // Guardia e Copertura scattano da sole una volta, poi si ricaricano all'inizio del turno di chi le possiede.
@@ -225,6 +253,10 @@ const DATI = {
     sangueFreddo: { massimo: 3, perfetta: 2, blocco: 1 },   // Filo che guadagna con una parata perfetta e con un blocco. Resta fino a fine scontro
     // pallore: a ogni cura che riceve da lei, chi viene curato perde questa parte di vita massima, e ne guadagna altrettanta di attacco e di difesa, cioè danni che non subisce. Si somma, e dura fino a fine scontro
     cordoglio: { benedice: 0.25, fiacca: 0.15, pallore: 0.02 },   // benedice: quando lei maledice dei nemici tutta la squadra è benedetta, con questo danno in più. fiacca: quanto fanno in meno i nemici maledetti finché lei è in piedi
+    pelleGalera: { massimo: 0.4 },             // danni in meno che subisce, in proporzione alla vita che gli manca
+    sangueBuono: { energia: 5 },               // la cura di Incisione oltre la vita massima diventa energia, 1 per ogni 1% e non più di così a mossa
+    alChilo:   { danno: 0.08, massimo: 5 },    // danno in più per ogni nemico caduto o barra di vita finita, fino a fine scontro
+    bancoVince: { energia: 2, volte: 3 },      // a chi fa un critico, tante volte a round a testa
   },
 
   // Sinergie: valgono solo con tutti e due nella squadra, e finché sono in piedi tutti e due.
@@ -299,6 +331,22 @@ const DATI = {
     requiem:      { di: 'prefica', energia: 140, bersaglio: 'party', curaParte: 0.25, rialza: 0.5, sempre: true, nonMorto: 0.2, maledice: 2 },
     bloodCurse:   { di: 'prefica', dopo: 'giardino', energia: 90, bersaglio: 'party', sangue: { turni: 3, parte: 0.4, dura: 4 } },
     ultimoSaluto: { di: 'prefica', con: 'assassino', quota: 0.5, dopo: 'giardino', bersaglio: 'tutti', molt: 2, certo: true, stordisce: 0.5, risana: 0.15, filoPieno: true, maledice: 2 },
+    // I quattro comprati in gilda. curaMancante: cura in più, in proporzione alla vita che manca a lui. media: porta tutti alla vita media della squadra, più curaParte. frolla: danno a ogni turno del nemico, in parti dell'attacco, per "turni"
+    // fortunaTutti: Buona sorte a ognuno. ispira: danno in più per "turni" suoi turni. iella, sfianca, incide, incatena, mancante: come nelle loro skill
+    portaChiusa:  { di: 'carceriere', energia: 120, bersaglio: 'party', scudoParte: 0.22, incatena: 3 },
+    oraAria:      { di: 'carceriere', dopo: 'teatro', energia: 90, bersaglio: 'party', curaParte: 0.1, curaMancante: 0.35 },
+    pallaPiede:   { di: 'carceriere', dopo: 'tribunale', energia: 100, bersaglio: 'tutti', molt: 1.6, stordisce: 0.5 },
+    cuoreAperto:  { di: 'cerusico', energia: 130, bersaglio: 'tutti', molt: 1.5, incide: 3, risana: 0.15 },
+    scossaPetto:  { di: 'cerusico', dopo: 'teatro', energia: 150, bersaglio: 'party', curaParte: 0.2, rialza: 0.4 },
+    trasfusione:  { di: 'cerusico', dopo: 'tribunale', energia: 90, bersaglio: 'party', curaParte: 0.2, media: true },
+    mattanza:     { di: 'macellaio', energia: 110, bersaglio: 'nemico', molt: 3.4, mancante: 1 },
+    quartiBue:    { di: 'macellaio', dopo: 'teatro', energia: 120, bersaglio: 'tutti', molt: 2.0, mancante: 1 },
+    frollatura:   { di: 'macellaio', dopo: 'tribunale', energia: 80, bersaglio: 'nemico', molt: 1.8, frolla: 0.9, turni: 3 },
+    arcani:       { di: 'cartomante', energia: 120, bersaglio: 'party', fortunaTutti: true, ispira: 0.1, turni: 2 },
+    laTorre:      { di: 'cartomante', dopo: 'teatro', energia: 100, bersaglio: 'tutti', molt: 1.2, iella: 2 },
+    appeso:       { di: 'cartomante', dopo: 'tribunale', energia: 90, bersaglio: 'tutti', sfianca: 0.25, turni: 2 },
+    infermeria:   { di: 'cerusico', con: 'carceriere', quota: 0.5, dopo: 'giardino', bersaglio: 'party', curaParte: 0.2, scudoParte: 0.15, incatena: 2 },
+    cartaMacello: { di: 'macellaio', con: 'cartomante', quota: 0.5, dopo: 'giardino', bersaglio: 'tutti', molt: 1.5, mancante: 1, iella: 2 },
   },
 
   // schema: azioni ripetute in ordine, una per turno. estrae: invece ogni volta ne esce una a caso, più spesso quelle scritte più volte; si vede appena ha deciso
@@ -1305,7 +1353,7 @@ const DATI = {
   // dopo: finita quella regione nel borgo si può costruire la sede, per "costo"; poi ogni personaggio costa "prezzo". prova: con chi si prova prima di comprarlo, due elementi diversi dal suo
   gilda: {
     // saggio: la regione dello scontro di prova, che si fa al livello 1
-    massimo: 6, dopo: 'tribunale', costo: 42000, prezzo: 10000, saggio: 'fucina',
+    massimo: 6, dopo: 'tribunale', costo: 42000, prezzo: 10000, saggio: 'fucina', saggioStoria: 'cripta',   // saggioStoria: per chi si compra per la squadra della storia, con John e Jane
     prova: { vera: ['marina', 'tullio'], marina: ['vera', 'tullio'], selva: ['vera', 'marina'], tullio: ['vera', 'marina'], nerina: ['vera', 'tullio'], juan: ['vera', 'marina'] },
     // Juan non si vede finché non si finisce la sua quest: prima il boss di una regione, poi quello dell'altra, senza healer. Allora arriva un passante con una sfida per John e Jane da soli.
     // regione: dove si combatte. prezzo: quanto costa dopo la scommessa, che finisce sempre allo stesso modo. rilanci: la posta dopo ogni moneta persa
@@ -1922,6 +1970,35 @@ const DATI = {
     campanaSangue: { slot: 'arma', per: 'prefica', ulti: 'bloodCurse', piu: { sangue: { parte: 0.1 } }, come: 'campanella', da: 'giardino' },
     veloNovena: { slot: 'armatura', per: 'prefica', ulti: 'bloodCurse', piu: { sangue: { turni: 1 } }, come: 'veloLutto', da: 'giardino' },
     veloVedova: { slot: 'armatura', per: 'prefica', inDue: 0.3, come: 'veloLutto', da: 'giardino' },
+    // I quattro comprati in gilda: due pezzi di partenza, l'arma alternativa e i quattro per le ulti
+    chiavistello: { slot: 'arma', per: 'carceriere', iniziale: true, livelli: [{ prezzo: 60, attacco: 2 }, { prezzo: 130, attacco: 4 }, { prezzo: 160, attacco: 14, dopo: 'cripta' }, { prezzo: 240, attacco: 42, dopo: 'fucina' }, { prezzo: 340, attacco: 102, dopo: 'castello' }, { prezzo: 460, attacco: 235, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 541, dopo: 'teatro' }, { prezzo: 3000, attacco: 1244, dopo: 'tribunale' }, { prezzo: 6000, attacco: 2861, dopo: 'giardino' }, { prezzo: 12000, attacco: 6580, dopo: 'casa' }] },
+    divisaGalera: { slot: 'armatura', per: 'carceriere', iniziale: true, livelli: [{ prezzo: 50, vita: 15 }, { prezzo: 110, vita: 35 }, { prezzo: 130, vita: 46, dopo: 'cripta' }, { prezzo: 200, vita: 145, dopo: 'fucina' }, { prezzo: 280, vita: 190, dopo: 'castello' }, { prezzo: 380, vita: 251, dopo: 'osservatorio' }, { prezzo: 1200, vita: 334, dopo: 'teatro' }, { prezzo: 2400, vita: 444, dopo: 'tribunale' }, { prezzo: 4800, vita: 591, dopo: 'giardino' }, { prezzo: 9600, vita: 787, dopo: 'casa' }] },
+    ferriMestiere: { slot: 'arma', per: 'cerusico', iniziale: true, livelli: [{ prezzo: 60, attacco: 2 }, { prezzo: 130, attacco: 4 }, { prezzo: 160, attacco: 18, dopo: 'cripta' }, { prezzo: 240, attacco: 50, dopo: 'fucina' }, { prezzo: 340, attacco: 125, dopo: 'castello' }, { prezzo: 460, attacco: 288, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 661, dopo: 'teatro' }, { prezzo: 3000, attacco: 1521, dopo: 'tribunale' }, { prezzo: 6000, attacco: 3499, dopo: 'giardino' }, { prezzo: 12000, attacco: 8047, dopo: 'casa' }] },
+    camice: { slot: 'armatura', per: 'cerusico', iniziale: true, livelli: [{ prezzo: 50, vita: 9 }, { prezzo: 110, vita: 22 }, { prezzo: 130, vita: 29, dopo: 'cripta' }, { prezzo: 200, vita: 91, dopo: 'fucina' }, { prezzo: 280, vita: 120, dopo: 'castello' }, { prezzo: 380, vita: 158, dopo: 'osservatorio' }, { prezzo: 1200, vita: 211, dopo: 'teatro' }, { prezzo: 2400, vita: 281, dopo: 'tribunale' }, { prezzo: 4800, vita: 373, dopo: 'giardino' }, { prezzo: 9600, vita: 496, dopo: 'casa' }] },
+    coltellaccio: { slot: 'arma', per: 'macellaio', iniziale: true, livelli: [{ prezzo: 60, attacco: 2 }, { prezzo: 130, attacco: 4 }, { prezzo: 160, attacco: 27, dopo: 'cripta' }, { prezzo: 240, attacco: 76, dopo: 'fucina' }, { prezzo: 340, attacco: 189, dopo: 'castello' }, { prezzo: 460, attacco: 435, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 1000, dopo: 'teatro' }, { prezzo: 3000, attacco: 2300, dopo: 'tribunale' }, { prezzo: 6000, attacco: 5290, dopo: 'giardino' }, { prezzo: 12000, attacco: 12167, dopo: 'casa' }] },
+    grembiuleCuoio: { slot: 'armatura', per: 'macellaio', iniziale: true, livelli: [{ prezzo: 50, vita: 10 }, { prezzo: 110, vita: 25 }, { prezzo: 130, vita: 35, dopo: 'cripta' }, { prezzo: 200, vita: 108, dopo: 'fucina' }, { prezzo: 280, vita: 143, dopo: 'castello' }, { prezzo: 380, vita: 189, dopo: 'osservatorio' }, { prezzo: 1200, vita: 251, dopo: 'teatro' }, { prezzo: 2400, vita: 334, dopo: 'tribunale' }, { prezzo: 4800, vita: 444, dopo: 'giardino' }, { prezzo: 9600, vita: 590, dopo: 'casa' }] },
+    mazzoConsunto: { slot: 'arma', per: 'cartomante', iniziale: true, livelli: [{ prezzo: 60, attacco: 2 }, { prezzo: 130, attacco: 3 }, { prezzo: 160, attacco: 23, dopo: 'cripta' }, { prezzo: 240, attacco: 65, dopo: 'fucina' }, { prezzo: 340, attacco: 161, dopo: 'castello' }, { prezzo: 460, attacco: 370, dopo: 'osservatorio' }, { prezzo: 1500, attacco: 851, dopo: 'teatro' }, { prezzo: 3000, attacco: 1957, dopo: 'tribunale' }, { prezzo: 6000, attacco: 4501, dopo: 'giardino' }, { prezzo: 12000, attacco: 10352, dopo: 'casa' }] },
+    scialle: { slot: 'armatura', per: 'cartomante', iniziale: true, livelli: [{ prezzo: 50, vita: 10 }, { prezzo: 110, vita: 24 }, { prezzo: 130, vita: 34, dopo: 'cripta' }, { prezzo: 200, vita: 103, dopo: 'fucina' }, { prezzo: 280, vita: 138, dopo: 'castello' }, { prezzo: 380, vita: 182, dopo: 'osservatorio' }, { prezzo: 1200, vita: 242, dopo: 'teatro' }, { prezzo: 2400, vita: 322, dopo: 'tribunale' }, { prezzo: 4800, vita: 428, dopo: 'giardino' }, { prezzo: 9600, vita: 569, dopo: 'casa' }] },
+    catenaccio: { slot: 'arma', per: 'carceriere', dopoGilda: true, livelli: [{ prezzo: 1500, attacco: 541, moltVita: 1.2, moltAttacco: 0.5 }, { prezzo: 3000, attacco: 1244, moltVita: 1.2, moltAttacco: 0.5 }, { prezzo: 6000, attacco: 2861, moltVita: 1.2, moltAttacco: 0.5, dopo: 'giardino' }, { prezzo: 12000, attacco: 6580, moltVita: 1.2, moltAttacco: 0.5, dopo: 'casa' }] },
+    segaOssa: { slot: 'arma', per: 'cerusico', dopoGilda: true, livelli: [{ prezzo: 1500, attacco: 661, moltAttacco: 2, piuCure: -30 }, { prezzo: 3000, attacco: 1521, moltAttacco: 2, piuCure: -30 }, { prezzo: 6000, attacco: 3499, moltAttacco: 2, piuCure: -30, dopo: 'giardino' }, { prezzo: 12000, attacco: 8047, moltAttacco: 2, piuCure: -30, dopo: 'casa' }] },
+    gancio: { slot: 'arma', per: 'macellaio', dopoGilda: true, livelli: [{ prezzo: 1500, attacco: 1000, critDanno: 60, piuVelocita: -12 }, { prezzo: 3000, attacco: 2300, critDanno: 60, piuVelocita: -12 }, { prezzo: 6000, attacco: 5290, critDanno: 60, piuVelocita: -12, dopo: 'giardino' }, { prezzo: 12000, attacco: 12167, critDanno: 60, piuVelocita: -12, dopo: 'casa' }] },
+    mazzoTruccato: { slot: 'arma', per: 'cartomante', dopoGilda: true, livelli: [{ prezzo: 1500, attacco: 851, piuVelocita: 15, moltAttacco: 0.7 }, { prezzo: 3000, attacco: 1957, piuVelocita: 15, moltAttacco: 0.7 }, { prezzo: 6000, attacco: 4501, piuVelocita: 15, moltAttacco: 0.7, dopo: 'giardino' }, { prezzo: 12000, attacco: 10352, piuVelocita: 15, moltAttacco: 0.7, dopo: 'casa' }] },
+    chiavePortone: { slot: 'arma', per: 'carceriere', ulti: 'portaChiusa', piu: { scudoParte: 0.08 }, come: 'chiavistello', da: 'teatro' },
+    catenaGhisa: { slot: 'arma', per: 'carceriere', ulti: 'pallaPiede', piu: { molt: 0.6, stordisce: 0.1 }, come: 'chiavistello', da: 'tribunale' },
+    divisaCortile: { slot: 'armatura', per: 'carceriere', ulti: 'oraAria', piu: { curaMancante: 0.2 }, come: 'divisaGalera', da: 'giardino' },
+    divisaCorsia: { slot: 'armatura', per: 'carceriere', inDue: 0.3, come: 'divisaGalera', da: 'teatro' },
+    divaricatore: { slot: 'arma', per: 'cerusico', ulti: 'cuoreAperto', piu: { molt: 0.5, risana: 0.05 }, come: 'ferriMestiere', da: 'teatro' },
+    bobina: { slot: 'arma', per: 'cerusico', ulti: 'scossaPetto', piu: { curaParte: 0.1, rialza: 0.2 }, come: 'ferriMestiere', da: 'teatro' },
+    camiceDonatore: { slot: 'armatura', per: 'cerusico', ulti: 'trasfusione', piu: { curaParte: 0.08 }, come: 'camice', da: 'giardino' },
+    camiceCorsia: { slot: 'armatura', per: 'cerusico', inDue: 0.3, come: 'camice', da: 'teatro' },
+    coltelloScanno: { slot: 'arma', per: 'macellaio', ulti: 'mattanza', piu: { molt: 1 }, come: 'coltellaccio', da: 'teatro' },
+    segaQuarti: { slot: 'arma', per: 'macellaio', ulti: 'quartiBue', piu: { molt: 0.6 }, come: 'coltellaccio', da: 'teatro' },
+    grembiuleCella: { slot: 'armatura', per: 'macellaio', ulti: 'frollatura', piu: { frolla: 0.4, turni: 1 }, come: 'grembiuleCuoio', da: 'giardino' },
+    grembiuleBanco: { slot: 'armatura', per: 'macellaio', inDue: 0.3, come: 'grembiuleCuoio', da: 'teatro' },
+    mazzoCompleto: { slot: 'arma', per: 'cartomante', ulti: 'arcani', piu: { ispira: 0.1 }, come: 'mazzoConsunto', da: 'teatro' },
+    mazzoBruciato: { slot: 'arma', per: 'cartomante', ulti: 'laTorre', piu: { molt: 0.6 }, come: 'mazzoConsunto', da: 'teatro' },
+    scialleRovescio: { slot: 'armatura', per: 'cartomante', ulti: 'appeso', piu: { sfianca: 0.05, turni: 1 }, come: 'scialle', da: 'giardino' },
+    scialleFiera: { slot: 'armatura', per: 'cartomante', inDue: 0.3, come: 'scialle', da: 'teatro' },
   },
 
   // Tempra: resta al personaggio, qualunque arma impugni, e si compra un livello alla volta. dopo: la regione da finire perché il fabbro riapra
@@ -2118,6 +2195,23 @@ const DATI = {
     debitoSangue:     { ramo: 'assassino', regione: 'pozzo', costo: 100, perDebito: 0.04 },
     acquaMorta:       { ramo: 'prefica', regione: 'pozzo', costo: 100, energiaLancio: 12 },
     spiccioli:        { ramo: 'coppia', regione: 'pozzo', costo: 104, peso: 0.02 },
+    // I quattro comprati in gilda. ritocca: come nei nodi della gilda, i valori che prendono il posto di quelli della mossa, della passiva o della ulti
+    ceppiStretti:    { ramo: 'carceriere', costo: 40, ritocca: { mossa: 'ceppi', passa: 0.5 } },
+    giroPesante:     { ramo: 'carceriere', costo: 50, ritocca: { mossa: 'giroChiave', molt: 1.4 } },
+    pelleDura:       { ramo: 'carceriere', costo: 60, ritocca: { mossa: 'pelleGalera', massimo: 0.5 } },
+    portaBlindata:   { ramo: 'carceriere', costo: 80, ritocca: { mossa: 'portaChiusa', scudoParte: 0.3 } },
+    taglioProfondo:  { ramo: 'cerusico', costo: 40, ritocca: { mossa: 'incisione', sugge: 0.07 } },
+    filoDoppio:      { ramo: 'cerusico', costo: 50, ritocca: { mossa: 'sutura', ricuce: 0.32 } },
+    donatore:        { ramo: 'cerusico', costo: 60, ritocca: { mossa: 'sangueBuono', energia: 8 } },
+    cuoreGrande:     { ramo: 'cerusico', costo: 80, ritocca: { mossa: 'cuoreAperto', risana: 0.22 } },
+    filoLama:        { ramo: 'macellaio', costo: 40, ritocca: { mossa: 'affilare', arrota: 1.1 } },
+    taglioPulito:    { ramo: 'macellaio', costo: 50, ritocca: { mossa: 'taglioScelto', mancante: 1.3 } },
+    pesoMorto:       { ramo: 'macellaio', costo: 60, ritocca: { mossa: 'alChilo', massimo: 7 } },
+    mattanzaLunga:   { ramo: 'macellaio', costo: 80, ritocca: { mossa: 'mattanza', molt: 4 } },
+    sfacciata:       { ramo: 'cartomante', costo: 40, ritocca: { mossa: 'buonaSorte', fortuna: 0.4 } },
+    menagramo:       { ramo: 'cartomante', costo: 50, ritocca: { mossa: 'malaugurio', iella: 3 } },
+    bancoPieno:      { ramo: 'cartomante', costo: 60, ritocca: { mossa: 'bancoVince', energia: 3 } },
+    arcaniMaggiori:  { ramo: 'cartomante', costo: 80, ritocca: { mossa: 'arcani', ispira: 0.2 } },
   },
 
   // Tratti nascosti: li sveglia la strega, che apre finita la regione "dopo". Restano al personaggio. Il prossimo di ognuno si vede,
@@ -2183,6 +2277,10 @@ const DATI = {
       fuochista:   { misto: ['attacco', 'vita', 'critico', 'attacco', 'vita', 'dannoCritico'] },
       assassino:   { misto: ['attacco', 'vita', 'dannoCritico', 'attacco', 'vita', 'critico'] },
       prefica:     { misto: ['cure', 'vita', 'attacco', 'cure', 'vita', 'critico'] },
+      carceriere:  { misto: ['vita', 'attacco', 'vita', 'dannoCritico', 'vita', 'critico'] },
+      cerusico:    { misto: ['cure', 'vita', 'attacco', 'cure', 'vita', 'critico'] },
+      macellaio:   { misto: ['attacco', 'vita', 'critico', 'attacco', 'vita', 'dannoCritico'] },
+      cartomante:  { misto: ['attacco', 'vita', 'critico', 'attacco', 'vita', 'dannoCritico'] },
       coppia:      { misto: ['attacco', 'vita', 'dannoCritico'], lati: false },   // valgono per John e Jane
     },
   },
@@ -2443,7 +2541,7 @@ const LINGUA_INIZIALE = 'en';
 const TESTI = {
   en: {
     sigla: 'EN', decimale: '.', migliaia: '.', numero: '{n}',
-    personaggi: { lui: { nome: 'John' }, lei: { nome: 'Jane' }, chierica: { nome: 'Clara', classe: 'Priestess' }, pietra: { nome: 'Rocco', classe: 'Stone Guardian' }, gladiatrice: { nome: 'Livia', classe: 'Gladiatrix' }, fuochista: { nome: 'Brando', classe: 'Stoker' }, assassino: { nome: 'Elio', classe: 'Assassin' }, prefica: { nome: 'Fosca', classe: 'Mourner' } },
+    personaggi: { lui: { nome: 'John' }, lei: { nome: 'Jane' }, chierica: { nome: 'Clara', classe: 'Priestess' }, pietra: { nome: 'Rocco', classe: 'Stone Guardian' }, gladiatrice: { nome: 'Livia', classe: 'Gladiatrix' }, fuochista: { nome: 'Brando', classe: 'Stoker' }, assassino: { nome: 'Elio', classe: 'Assassin' }, prefica: { nome: 'Fosca', classe: 'Mourner' }, carceriere: { nome: 'Gualtiero', classe: 'Jailer' }, cerusico: { nome: 'Ettore', classe: 'Barber-surgeon' }, macellaio: { nome: 'Ivo', classe: 'Butcher' }, cartomante: { nome: 'Zaira', classe: 'Fortune-teller' } },
     // La sede della gilda nel borgo
     sede: {
       nome: 'The Guild', cantiere: 'Building site', cantiereTesto: 'Here you can build a guild: new characters to hire, one at a time. Five are ready. The last one, nobody has seen. They fight as a second team, on their own, and win with reactions between elements.',
@@ -2599,6 +2697,18 @@ const TESTI = {
       rintocco: { nome: 'Toll', testo: '{danno} damage and the target acts later. The most wounded ally recovers {cura} health.', testoNodo: '{danno} damage and the target acts much later. The most wounded ally recovers {cura} health.' },
       veglia: { nome: 'Dark Vigil', testo: 'The whole party recovers {cura} health each and loses {strati} greasepaint.', testoNodo: 'The whole party recovers {cura} health each and loses {strati} greasepaint. If someone was close to falling: points +{punti}.' },
       fossa: { nome: 'Mass Grave', testo: 'Drags the enemies together: until her next turn, single-target attacks hit them all. Delays and curses them: −{difesa}% defense for {turni} turns, party blessed +{percento}%. Not twice in a row.', testoNodo: 'Drags the enemies together: until her next turn, single-target attacks hit them all. Delays and curses them: −{difesa}% defense for {turni} turns, party blessed +{percento}%. Not twice in a row.' },
+      mazzaChiavi: { nome: 'Ring of Keys', testo: '{danno} damage.' },
+      ceppi: { nome: 'Shackles', testo: 'Until his next turn {percento}% of every hit on the others goes to him, reduced by {percentoSconta}%. Hits on everyone count too.' },
+      giroChiave: { nome: 'Turn the Key', testo: '{danno} damage. Delays its turn, and for {turni} turns the enemy deals {percentoSfianca}% less damage.' },
+      bisturi: { nome: 'Scalpel', testo: '{danno} damage. The most wounded ally recovers {percento}% of their health.' },
+      incisione: { nome: 'Incision', testo: '{danno} damage. For {turni} turns whoever hits that enemy recovers {percento}% of their health, once per move.' },
+      sutura: { nome: 'Suture', testo: 'Heals an ally for {percento}% of their health and removes every negative effect.' },
+      trancio: { nome: 'Chop', testo: '{danno} damage.' },
+      taglioScelto: { nome: 'Prime Cut', testo: '{danno} damage, up to {massimoDanno} the more health the enemy is missing.' },
+      affilare: { nome: 'Hone', testo: 'His next move or ultimate that hits deals +{percento}% damage, with +{percentoCerto}% crit chance.' },
+      cartaTagliente: { nome: 'Paper Cut', testo: '{danno} damage.' },
+      buonaSorte: { nome: 'Good Fortune', testo: 'An ally: +{percento}% damage and +{percentoCerto}% crit chance on their next move or ultimate that hits.' },
+      malaugurio: { nome: 'Ill Omen', testo: '{danno} damage. For {turni} turns the enemy takes {percento}% more damage, from anyone.' },
     },
     passive: {
       guardia:   { nome: 'Guard', testo: 'Takes the first hit aimed at {lei}. Recharges on his turn.',
@@ -2613,6 +2723,10 @@ const TESTI = {
       sangueFreddo: { nome: 'Cold Blood', testo: 'A perfect parry gives {perfetta} Edge, a block gives {blocco}. Up to {massimo}, until the fight ends.' },
       cordoglio: { nome: 'The Wrong Path', testo: 'When she curses, the party is blessed: next attack +{percento}%. Cursed enemies deal −{fiacca}%. Each heal of hers: −{pallore}% max health, +{pallore}% attack and defense.',
                      testoNodo: 'When she curses, the party is blessed: next {colpi} attacks +{percento}%. Cursed enemies deal −{fiacca}%. Each heal of hers: −{pallore}% max health, +{pallore}% attack and defense.' },
+      pelleGalera: { nome: 'Prison Hide', testo: 'The more health he is missing, the less damage he takes: up to −{percento}%.' },
+      sangueBuono: { nome: 'Good Blood', testo: 'Healing from Incision beyond maximum health becomes energy for whoever gets it, up to {energia} per move.' },
+      alChilo: { nome: 'Sold by Weight', testo: 'Each fallen enemy, or finished health bar, gives him +{percento}% damage until the end of the fight. Up to {massimo} times.' },
+      bancoVince: { nome: 'The House Wins', testo: 'Every crit by an ally gives them {energia} energy, up to {volte} times per round.' },
     },
     sinergie: {
       pietraRovente: { nome: 'Red-Hot Stone', testo: 'Whoever hits {pietra} catches {braci} ember. Each ember takes {percento}% off hits on everyone, not {percentoPrima}%.' },
@@ -2651,7 +2765,21 @@ const TESTI = {
             danzaDiLame: { nome: 'Blade Dance', testo: '{colpi} hits in turn, from enemy to enemy: {uno} damage her, {due} him, +{percentoCerto}% crit chance. A lone enemy takes them all.' },
             requiem: { nome: 'Requiem', testo: 'Heals all for {percento}% and curses enemies. The fallen rise at {percentoRialza}%, every time, as undead: −{percentoTolta}% max health, no blessings.' },
             bloodCurse: { nome: 'Blood Curse', testo: 'For {turni} turns, party hits deal another {percentoSangue}% as true damage over {dura} enemy turns. They add up. Dark enemies are immune.' },
-            ultimoSaluto: { nome: 'Last Goodbye', testo: '{uno} damage her, {due} him, to all: +{percentoCerto}% crit chance. They lose {percentoStordisce}% of a turn and are cursed. The party heals {percentoRisana}%, {assassino}\'s Edge goes to {filo}.' } },
+            ultimoSaluto: { nome: 'Last Goodbye', testo: '{uno} damage her, {due} him, to all: +{percentoCerto}% crit chance. They lose {percentoStordisce}% of a turn and are cursed. The party heals {percentoRisana}%, {assassino}\'s Edge goes to {filo}.' },
+            portaChiusa: { nome: 'Lights Out', testo: 'Gives everyone a shield worth {percentoScudo}% of their health. For {turni} of his turns {percentoPassa}% of hits on the others goes to him.' },
+            oraAria: { nome: 'Yard Time', testo: 'Heals everyone for {percento}% of their health, up to {massimoCura}% the more health he is missing.' },
+            pallaPiede: { nome: 'Ball and Chain', testo: '{danno} damage to all enemies, and each loses {percentoStordisce}% of a turn.' },
+            cuoreAperto: { nome: 'Open Heart', testo: '{danno} damage to all, incised for {turni} turns: whoever hits them recovers {percentoSugge}% health. The party heals {percentoRisana}%.' },
+            scossaPetto: { nome: 'Jolt to the Chest', breve: 'Chest Jolt', testo: 'Heals everyone for {percento}% and raises the fallen at {percentoRialza}%, once each per fight.' },
+            trasfusione: { nome: 'Transfusion', testo: 'Brings everyone to the party\'s average health, plus {percento}%. Takes none from anybody.' },
+            mattanza: { nome: 'Slaughter', testo: '{danno} damage to an enemy, up to {massimoDanno} the more health it is missing.' },
+            quartiBue: { nome: 'Sides of Beef', testo: '{danno} damage to all enemies, up to {massimoDanno} the more health each is missing.' },
+            frollatura: { nome: 'Dry Aging', testo: '{danno} damage to an enemy, and a wound that takes {ferita} at the start of its next {turni} turns.' },
+            arcani: { nome: 'The Arcana', testo: 'Good Fortune for the whole party, and +{percentoIspira}% damage for {turni} turns.' },
+            laTorre: { nome: 'The Tower', testo: '{danno} damage to all enemies, who take {percentoIella}% more damage for {turni} turns.' },
+            appeso: { nome: 'The Hanged Man', breve: 'Hanged Man', testo: 'For {turni} turns all enemies deal {percentoSfianca}% less damage.' },
+            infermeria: { nome: 'Infirmary', testo: 'Heals everyone for {percento}% and gives a {percentoScudo}% shield. For {turni} of {carceriere}\'s turns {percentoPassa}% of hits on the others goes to him.' },
+            cartaMacello: { nome: 'Butcher\'s Paper', testo: '{uno} damage from him, {due} from her, to all: up to double the more health they are missing. They take {percentoIella}% more for {turni} turns.' } },
     nemici: {                                 // breve: nome nella barra dei turni sugli schermi stretti
       scheletro: { nome: 'Skeleton', breve: 'Skel.' },
       arciere:   { nome: 'Archer', breve: 'Archer' },
@@ -2887,7 +3015,7 @@ const TESTI = {
       eco: { nome: 'Echo', testo: 'Critical hits also deal {percentoParte}% of their damage to the weakest of the other enemies without a shield.' },
       struccante: { nome: 'Cleansing', testo: 'Critical hits wash off greasepaint, layers: {strati}, from whoever has the most, and heal them for {percentoCura}% of their health.' },
     },
-    rami: { lui: '{lui}', lei: '{lei}', chierica: '{chierica}', pietra: '{pietra}', gladiatrice: '{gladiatrice}', fuochista: '{fuochista}', assassino: '{assassino}', prefica: '{prefica}', coppia: 'Combined' },
+    rami: { lui: '{lui}', lei: '{lei}', chierica: '{chierica}', pietra: '{pietra}', gladiatrice: '{gladiatrice}', fuochista: '{fuochista}', assassino: '{assassino}', prefica: '{prefica}', carceriere: '{carceriere}', cerusico: '{cerusico}', macellaio: '{macellaio}', cartomante: '{cartomante}', coppia: 'Combined' },
     effettiGear: { attacco: '+{valore} attack', vita: '+{valore} health', moltAttacco: 'attack x{valore}', moltVita: 'health x{valore}',
                    curaLuce: '+{valore} healing with Light', curaPiu: '+{valore} healing with Heal', scudoMassimo: '+{valore} maximum shield', riflesso: '+{valore}% reflected by Sharp Edges', critico: '+{valore}% critical chance', moltConto: 'The Bill x{valore}', critDanno: '+{valore}% critical damage', eccesso: 'critical chance over 100% becomes critical damage', votiva: 'faster energy the more health the team is missing', colpiForti: '+{valore}% damage with ultimates and moves that cost points',
                    piuVelocita: '+{valore}% speed', piuCure: '+{valore}% healing', piuPropri: '+{valore}% damage with moves on their own turn', piuFuori: '+{valore}% damage out of turn', piuBraci: '+{valore}% ember damage',
@@ -2901,7 +3029,8 @@ const TESTI = {
                 rogo: { molt: '+{valore}% burn damage', turni: '+{valore} turn of burning' }, esegue: { sotto: 'execution threshold +{valore}%' }, sangue: { parte: '+{valore}% true damage', turni: '+{valore} turn' },
                 colpi: '+{valore} hits', difesa: '+{valore} attack covered', somma: '+{valore}% of the other\'s stats', attira: '+{valore} hits drawn', scudoParte: 'shield worth {valore}% more of maximum health', scuda: 'shield worth {valore}% more of her maximum health',
                 curaParte: '+{valore}% health restored', rialza: 'the fallen get up with {valore}% more health', risana: '+{valore}% health restored', punti: '+{valore} skill point', granitoTutti: '+{valore} hit of Granite each', stordisce: '+{valore}% of a turn lost by enemies',
-                raffica: '+{valore} follow-up', vigila: '+{valore} attack answered', braci: '+{valore} ember', cova: '+{valore} turn', corrode: '+{valore} turn of Corrosion', rigenera: '+{valore} turns of Sprouts', tuoni: '+{valore} thunderclaps', spore: '+{valore} spore', impeto: '+{valore} actions of charge boost' },
+                raffica: '+{valore} follow-up', vigila: '+{valore} attack answered', braci: '+{valore} ember', cova: '+{valore} turn', corrode: '+{valore} turn of Corrosion', rigenera: '+{valore} turns of Sprouts', tuoni: '+{valore} thunderclaps', spore: '+{valore} spore', impeto: '+{valore} actions of charge boost',
+                curaMancante: '+{valore}% healing when all his health is missing', frolla: '+{valore}% wound damage', ispira: '+{valore}% party damage', sfianca: 'enemies deal another {valore}% less', turni: '+{valore} turn' },
     gear: {
       lamaCrocevia: 'Crossroads Blade', lamaAzzardo: 'Gambler\'s Blade', corazzaSpalle: 'Twin-back Plate', corazzaGiuramento: 'Oath Plate', arcoGrandine: 'Hailstorm Bow', arcoRipetizione: 'Repeating Bow', mantelloScatto: 'Dash Cloak', mantelloParola: 'Cloak of the Kept Word', bastoneAurora: 'Daybreak Staff', bastoneLitania: 'Litany Staff', vesteVespri: 'Vesper Vestment', mantoComunione: 'Communion Mantle', pugniValanga: 'Avalanche Fists', pugniFaglia: 'Fault Fists', lastraViva: 'Living Slab', corazzaIncastro: 'Interlocking Plate', gemelleIncalzanti: 'Relentless Twins', gemelleCondanna: 'Twins of Doom', cuoioSentinella: 'Sentinel Leathers', cuoioAlleanza: 'Alliance Leathers', palaIncendio: 'Wildfire Shovel', palaPira: 'Pyre Shovel', grembiuleCenere: 'Ash Apron', grembiuleSodale: 'Partner\'s Apron', mantoStrozzino: 'Loan Shark\'s Cloak', stilettiBuio: 'Dark Stilettos', stilettiLesti: 'Quickhand Stilettos', mantoComplice: 'Accomplice\'s Cloak',
       campanella: 'Hand Bell', veloLutto: 'Mourning Veil', campanaSommersa: 'Drowned Bell', turiboloNero: 'Black Thurible', campanaRitorno: 'Homecoming Bell', campanaSangue: 'Blood Bell', veloNovena: 'Novena Veil', veloVedova: 'Widow\'s Veil',
@@ -3069,6 +3198,26 @@ const TESTI = {
       crisantemi: { nome: 'Chrysanthemums', testo: 'When {prefica} goes in for the second half, she starts with {energia} more energy.' },
       acquaMorta: { nome: 'Dead Water', testo: '{prefica} gains {energiaLancio} energy every time your team makes a wish.' },
       spiccioli: { nome: 'Small Change', testo: 'Every debt your team pays strengthens enemies {percento} percentage points less.' },
+      ceppiStretti: { nome: 'Tight Shackles', testo: 'With Shackles {dopo}% of hits goes to him instead of {prima}%.' },
+      giroPesante: { nome: 'Double Locked', testo: 'Turn the Key deals {dopo}% of his attack instead of {prima}%.' },
+      pelleDura: { nome: 'Twenty Years Inside', testo: 'Prison Hide goes up to −{dopo}% damage instead of −{prima}%.' },
+      portaBlindata: { nome: 'Armored Door', testo: 'The Lights Out shield is worth {dopo}% of health instead of {prima}%.' },
+      taglioProfondo: { nome: 'Deep Cut', testo: 'Incision gives back {dopo}% of health instead of {prima}%.' },
+      filoDoppio: { nome: 'Double Thread', testo: 'Suture heals {dopo}% of health instead of {prima}%.' },
+      donatore: { nome: 'Donor', testo: 'Good Blood gives up to {dopo} energy per move instead of {prima}.' },
+      cuoreGrande: { nome: 'Big Heart', testo: 'Open Heart heals the party for {dopo}% instead of {prima}%.' },
+      filoLama: { nome: 'Stone and Oil', testo: 'Hone gives +{dopo}% damage instead of +{prima}%.' },
+      taglioPulito: { nome: 'Along the Joint', testo: 'Prime Cut goes up to +{dopo}% damage instead of +{prima}%.' },
+      pesoMorto: { nome: 'Rigged Scale', testo: 'Sold by Weight counts up to {dopo} times instead of {prima}.' },
+      mattanzaLunga: { nome: 'Down to the Bone', testo: 'Slaughter deals {dopo}% of his attack instead of {prima}%.' },
+      sfacciata: { nome: 'Shameless Luck', testo: 'Good Fortune gives +{dopo}% damage instead of +{prima}%.' },
+      menagramo: { nome: 'Bad News', testo: 'Ill Omen lasts {dopo} turns instead of {prima}.' },
+      bancoPieno: { nome: 'Full House', testo: 'The House Wins gives {dopo} energy instead of {prima}.' },
+      arcaniMaggiori: { nome: 'Major Arcana', testo: 'The Arcana give +{dopo}% damage instead of +{prima}%.' },
+      chiavistello: 'Latch', divisaGalera: 'Prison Uniform', catenaccio: 'Deadbolt', chiavePortone: 'Gate Key', catenaGhisa: 'Cast-Iron Chain', divisaCortile: 'Yard Uniform', divisaCorsia: 'Ward Uniform',
+      ferriMestiere: 'Tools of the Trade', camice: 'Stained Smock', segaOssa: 'Bone Saw', divaricatore: 'Rib Spreader', bobina: 'Copper Coil', camiceDonatore: 'Donor\'s Smock', camiceCorsia: 'Ward Smock',
+      coltellaccio: 'Carving Knife', grembiuleCuoio: 'Leather Apron', gancio: 'Meat Hook', coltelloScanno: 'Sticking Knife', segaQuarti: 'Quartering Saw', grembiuleCella: 'Cold Room Apron', grembiuleBanco: 'Counter Apron',
+      mazzoConsunto: 'Worn Deck', scialle: 'Starry Shawl', mazzoTruccato: 'Marked Deck', mazzoCompleto: 'Full Deck', mazzoBruciato: 'Burnt Deck', scialleRovescio: 'Upside-Down Shawl', scialleFiera: 'Fairground Shawl',
     },
     scene: {
       titolo: 'Someone is waiting at the gate', avanti: 'Continue', 
@@ -3332,7 +3481,7 @@ const TESTI = {
 
   it: {
     sigla: 'IT', decimale: ',', migliaia: '.', numero: '{n}',
-    personaggi: { lui: { nome: 'John' }, lei: { nome: 'Jane' }, chierica: { nome: 'Clara', classe: 'Sacerdotessa' }, pietra: { nome: 'Rocco', classe: 'Guardiano di pietra' }, gladiatrice: { nome: 'Livia', classe: 'Gladiatrice' }, fuochista: { nome: 'Brando', classe: 'Fuochista' }, assassino: { nome: 'Elio', classe: 'Assassino' }, prefica: { nome: 'Fosca', classe: 'Prefica' } },
+    personaggi: { lui: { nome: 'John' }, lei: { nome: 'Jane' }, chierica: { nome: 'Clara', classe: 'Sacerdotessa' }, pietra: { nome: 'Rocco', classe: 'Guardiano di pietra' }, gladiatrice: { nome: 'Livia', classe: 'Gladiatrice' }, fuochista: { nome: 'Brando', classe: 'Fuochista' }, assassino: { nome: 'Elio', classe: 'Assassino' }, prefica: { nome: 'Fosca', classe: 'Prefica' }, carceriere: { nome: 'Gualtiero', classe: 'Carceriere' }, cerusico: { nome: 'Ettore', classe: 'Cerusico' }, macellaio: { nome: 'Ivo', classe: 'Macellaio' }, cartomante: { nome: 'Zaira', classe: 'Cartomante' } },
     // La sede della gilda nel borgo
     sede: {
       nome: 'La Gilda', cantiere: 'Cantiere', cantiereTesto: 'Qui si può costruire una gilda: personaggi nuovi da assumere, uno alla volta. Cinque sono pronti. L\'ultimo non l\'ha visto nessuno. Combattono da soli, come seconda squadra, e vincono con le reazioni tra elementi.',
@@ -3488,6 +3637,18 @@ const TESTI = {
       rintocco: { nome: 'Rintocco', testo: '{danno} danni, e il bersaglio agisce più tardi. L\'alleato più ferito recupera {cura} vita.', testoNodo: '{danno} danni, e il bersaglio agisce molto più tardi. L\'alleato più ferito recupera {cura} vita.' },
       veglia: { nome: 'Veglia nera', testo: 'Tutta la squadra recupera {cura} vita a testa e perde {strati} strati di cerone.', testoNodo: 'Tutta la squadra recupera {cura} vita a testa e perde {strati} strati di cerone. Se qualcuno stava per cadere: punti +{punti}.' },
       fossa: { nome: 'Fossa comune', testo: 'Trascina insieme i nemici: fino al suo prossimo turno gli attacchi su uno solo li colpiscono tutti. Li ritarda e li maledice: −{difesa}% difesa per {turni} turni, squadra benedetta +{percento}%. Non due volte di fila.', testoNodo: 'Trascina insieme i nemici: fino al suo prossimo turno gli attacchi su uno solo li colpiscono tutti. Li ritarda e li maledice: −{difesa}% difesa per {turni} turni, squadra benedetta +{percento}%. Non due volte di fila.' },
+      mazzaChiavi: { nome: 'Mazzo di chiavi', testo: '{danno} danni.' },
+      ceppi: { nome: 'Ceppi', testo: 'Fino al suo prossimo turno il {percento}% di ogni colpo sugli altri passa a lui, ridotto del {percentoSconta}%. Vale anche per i colpi su tutti.' },
+      giroChiave: { nome: 'Giro di chiave', testo: '{danno} danni. Ritarda il suo turno, e per {turni} turni il nemico fa il {percentoSfianca}% di danni in meno.' },
+      bisturi: { nome: 'Bisturi', testo: '{danno} danni. L\'alleato più ferito recupera il {percento}% della vita.' },
+      incisione: { nome: 'Incisione', testo: '{danno} danni. Per {turni} turni chi colpisce quel nemico recupera il {percento}% della vita, una volta a mossa.' },
+      sutura: { nome: 'Sutura', testo: 'Cura un alleato del {percento}% della vita e gli toglie ogni effetto negativo.' },
+      trancio: { nome: 'Trancio', testo: '{danno} danni.' },
+      taglioScelto: { nome: 'Taglio scelto', testo: '{danno} danni, fino a {massimoDanno} più vita manca al nemico.' },
+      affilare: { nome: 'Affilare', testo: 'La sua prossima mossa o ulti che colpisce fa +{percento}% danni, con +{percentoCerto}% di critico.' },
+      cartaTagliente: { nome: 'Carta tagliente', testo: '{danno} danni.' },
+      buonaSorte: { nome: 'Buona sorte', testo: 'Un alleato: +{percento}% danni e +{percentoCerto}% di critico alla prossima mossa o ulti che colpisce.' },
+      malaugurio: { nome: 'Malaugurio', testo: '{danno} danni. Per {turni} turni il nemico subisce il {percento}% di danni in più, da chiunque.' },
     },
     passive: {
       guardia:   { nome: 'Guardia', testo: 'Subisce lui il primo colpo diretto a {lei}. Si ricarica al suo turno.',
@@ -3502,6 +3663,10 @@ const TESTI = {
       sangueFreddo: { nome: 'Sangue freddo', testo: 'Una parata perfetta dà {perfetta} Filo, un blocco {blocco}. Al massimo {massimo}, fino a fine scontro.' },
       cordoglio: { nome: 'La via errata', testo: 'Quando maledice, la squadra è benedetta: prossimo attacco +{percento}%. I nemici maledetti fanno −{fiacca}% danni. Ogni sua cura: −{pallore}% vita massima, +{pallore}% attacco e difesa.',
                      testoNodo: 'Quando maledice, la squadra è benedetta: prossimi {colpi} attacchi +{percento}%. I nemici maledetti fanno −{fiacca}% danni. Ogni sua cura: −{pallore}% vita massima, +{pallore}% attacco e difesa.' },
+      pelleGalera: { nome: 'Pelle di galera', testo: 'Più vita gli manca, meno danni subisce: fino a −{percento}%.' },
+      sangueBuono: { nome: 'Sangue buono', testo: 'La cura di Incisione oltre la vita massima diventa energia per chi la riceve, fino a {energia} a mossa.' },
+      alChilo: { nome: 'Un tanto al chilo', testo: 'Ogni nemico caduto, o barra di vita finita, gli dà +{percento}% danni fino a fine scontro. Al massimo {massimo} volte.' },
+      bancoVince: { nome: 'Il banco vince', testo: 'Ogni critico di un alleato gli dà {energia} energia, fino a {volte} volte a round.' },
     },
     sinergie: {
       pietraRovente: { nome: 'Pietra rovente', testo: 'Chi colpisce {pietra} si prende {braci} brace. Ogni brace toglie ai colpi contro tutti il {percento}%, non il {percentoPrima}%.' },
@@ -3539,7 +3704,21 @@ const TESTI = {
             danzaDiLame: { nome: 'Danza di lame', testo: '{colpi} colpi, uno a testa, da un nemico all\'altro: {uno} danni lei, {due} lui, +{percentoCerto}% di critico. Un nemico solo li prende tutti.' },
             requiem: { nome: 'Requiem', testo: 'Cura tutti del {percento}% e maledice i nemici. Rialza chi è a terra al {percentoRialza}%, ogni volta, da non morto: −{percentoTolta}% vita massima, niente benedizioni.' },
             bloodCurse: { nome: 'Blood Curse', testo: 'Per {turni} turni i colpi della squadra fanno un altro {percentoSangue}% di danno puro in {dura} turni del nemico. Si sommano. I nemici oscuri sono immuni.' },
-            ultimoSaluto: { nome: 'Ultimo saluto', testo: '{uno} danni lei, {due} lui, a tutti: +{percentoCerto}% di critico. Perdono il {percentoStordisce}% di un turno e sono maledetti. La squadra si cura del {percentoRisana}%, il Filo di {assassino} va a {filo}.' } },
+            ultimoSaluto: { nome: 'Ultimo saluto', testo: '{uno} danni lei, {due} lui, a tutti: +{percentoCerto}% di critico. Perdono il {percentoStordisce}% di un turno e sono maledetti. La squadra si cura del {percentoRisana}%, il Filo di {assassino} va a {filo}.' },
+            portaChiusa: { nome: 'Porta chiusa', testo: 'Dà a tutti uno scudo pari al {percentoScudo}% della loro vita. Per {turni} suoi turni il {percentoPassa}% dei colpi sugli altri passa a lui.' },
+            oraAria: { nome: 'Ora d\'aria', testo: 'Cura tutti del {percento}% della vita, fino al {massimoCura}% più vita manca a lui.' },
+            pallaPiede: { nome: 'Palla al piede', testo: '{danno} danni a tutti i nemici, e ognuno perde il {percentoStordisce}% di un turno.' },
+            cuoreAperto: { nome: 'A cuore aperto', breve: 'Cuore aperto', testo: '{danno} danni a tutti e li incide per {turni} turni: chi li colpisce recupera il {percentoSugge}% della vita. La squadra si cura del {percentoRisana}%.' },
+            scossaPetto: { nome: 'Scossa al petto', testo: 'Cura tutti del {percento}% e rialza i caduti al {percentoRialza}%, una volta a testa per scontro.' },
+            trasfusione: { nome: 'Trasfusione', testo: 'Porta la vita di tutti alla media della squadra, più il {percento}%. Non ne toglie a nessuno.' },
+            mattanza: { nome: 'Mattanza', testo: '{danno} danni a un nemico, fino a {massimoDanno} più vita gli manca.' },
+            quartiBue: { nome: 'Quarti di bue', testo: '{danno} danni a tutti i nemici, fino a {massimoDanno} più vita manca a ognuno.' },
+            frollatura: { nome: 'Frollatura', testo: '{danno} danni a un nemico, e una ferita che gli toglie {ferita} all\'inizio dei prossimi {turni} turni.' },
+            arcani: { nome: 'Gli Arcani', testo: 'Buona sorte a tutta la squadra, e +{percentoIspira}% danni per {turni} turni.' },
+            laTorre: { nome: 'La Torre', testo: '{danno} danni a tutti i nemici, che per {turni} turni subiscono il {percentoIella}% di danni in più.' },
+            appeso: { nome: 'L\'Appeso', testo: 'Per {turni} turni tutti i nemici fanno il {percentoSfianca}% di danni in meno.' },
+            infermeria: { nome: 'Infermeria', testo: 'Cura tutti del {percento}% e dà uno scudo del {percentoScudo}%. Per {turni} turni di {carceriere} il {percentoPassa}% dei colpi sugli altri passa a lui.' },
+            cartaMacello: { nome: 'Carta da macello', testo: '{uno} danni lui, {due} lei, a tutti: fino al doppio più vita gli manca. Per {turni} turni subiscono il {percentoIella}% in più.' } },
     nemici: {
       scheletro: { nome: 'Scheletro', breve: 'Schel.' },
       arciere:   { nome: 'Arciere', breve: 'Arciere' },
@@ -3775,7 +3954,7 @@ const TESTI = {
       eco: { nome: 'Eco', testo: 'I critici fanno anche il {percentoParte}% del danno al più debole degli altri nemici senza scudo.' },
       struccante: { nome: 'Struccante', testo: 'I critici tolgono cerone, strati: {strati}, a chi ne ha di più, e lo curano del {percentoCura}% della vita.' },
     },
-    rami: { lui: '{lui}', lei: '{lei}', chierica: '{chierica}', pietra: '{pietra}', gladiatrice: '{gladiatrice}', fuochista: '{fuochista}', assassino: '{assassino}', prefica: '{prefica}', coppia: 'Combinate' },
+    rami: { lui: '{lui}', lei: '{lei}', chierica: '{chierica}', pietra: '{pietra}', gladiatrice: '{gladiatrice}', fuochista: '{fuochista}', assassino: '{assassino}', prefica: '{prefica}', carceriere: '{carceriere}', cerusico: '{cerusico}', macellaio: '{macellaio}', cartomante: '{cartomante}', coppia: 'Combinate' },
     effettiGear: { moltConto: 'Il conto x{valore}', attacco: '+{valore} attacco', vita: '+{valore} vita', moltAttacco: 'attacco x{valore}', moltVita: 'vita x{valore}',
                    curaLuce: '+{valore} cura con Luce', curaPiu: '+{valore} cura con Cura', scudoMassimo: '+{valore} scudo massimo', riflesso: '+{valore}% riflesso da Spigoli', critico: '+{valore}% di critico', critDanno: '+{valore}% danno dei critici', eccesso: 'il critico oltre il 100% diventa danno critico', votiva: 'energia più veloce quanta più vita manca alla squadra', colpiForti: '+{valore}% danni con le ulti e le mosse che costano punti',
                    piuVelocita: '+{valore}% velocità', piuCure: '+{valore}% alle cure', piuPropri: '+{valore}% danni delle mosse nel proprio turno', piuFuori: '+{valore}% danni fuori turno', piuBraci: '+{valore}% danni delle braci',
@@ -3788,7 +3967,8 @@ const TESTI = {
                 rogo: { molt: '+{valore}% danni del rogo', turni: '+{valore} turno di rogo' }, esegue: { sotto: 'soglia di esecuzione +{valore}%' }, sangue: { parte: '+{valore}% di danno puro', turni: '+{valore} turno' },
                 colpi: '+{valore} colpi', difesa: '+{valore} attacco coperto', somma: '+{valore}% delle statistiche dell\'altro', attira: '+{valore} colpi attirati', scudoParte: 'scudo pari a un altro {valore}% della vita massima', scuda: 'scudo pari a un altro {valore}% della sua vita massima',
                 curaParte: '+{valore}% di vita curata', rialza: 'chi era a terra torna con il {valore}% di vita in più', risana: '+{valore}% di vita recuperata', punti: '+{valore} punto abilità', granitoTutti: '+{valore} colpo di Granito a testa', stordisce: '+{valore}% di turno perso dai nemici',
-                raffica: '+{valore} colpo fuori turno', vigila: '+{valore} attacco a cui risponde', braci: '+{valore} brace', cova: '+{valore} turno', corrode: '+{valore} turno di Corrosione', rigenera: '+{valore} turni di Germogli', tuoni: '+{valore} tuoni', spore: '+{valore} spora', impeto: '+{valore} azioni di spinta' },
+                raffica: '+{valore} colpo fuori turno', vigila: '+{valore} attacco a cui risponde', braci: '+{valore} brace', cova: '+{valore} turno', corrode: '+{valore} turno di Corrosione', rigenera: '+{valore} turni di Germogli', tuoni: '+{valore} tuoni', spore: '+{valore} spora', impeto: '+{valore} azioni di spinta',
+                curaMancante: '+{valore}% di cura con tutta la vita che gli manca', frolla: '+{valore}% danni della ferita', ispira: '+{valore}% danni alla squadra', sfianca: 'i nemici fanno un altro {valore}% in meno', turni: '+{valore} turno' },
     gear: {
       lamaCrocevia: 'Lama del Crocevia', lamaAzzardo: 'Lama dell\'Azzardo', corazzaSpalle: 'Corazza a Due Schiene', corazzaGiuramento: 'Corazza del Giuramento', arcoGrandine: 'Arco della Grandine', arcoRipetizione: 'Arco a Ripetizione', mantelloScatto: 'Mantello dello Scatto', mantelloParola: 'Mantello della Parola Data', bastoneAurora: 'Bastone dell\'Aurora', bastoneLitania: 'Bastone della Litania', vesteVespri: 'Veste dei Vespri', mantoComunione: 'Manto della Comunione', pugniValanga: 'Pugni della Valanga', pugniFaglia: 'Pugni della Faglia', lastraViva: 'Lastra Viva', corazzaIncastro: 'Corazza a Incastro', gemelleIncalzanti: 'Gemelle Incalzanti', gemelleCondanna: 'Gemelle della Condanna', cuoioSentinella: 'Cuoio della Sentinella', cuoioAlleanza: 'Cuoio dell\'Alleanza', palaIncendio: 'Pala dell\'Incendio', palaPira: 'Pala della Pira', grembiuleCenere: 'Grembiule di Cenere', grembiuleSodale: 'Grembiule del Sodale', mantoStrozzino: 'Manto dello Strozzino', stilettiBuio: 'Stiletti del Buio', stilettiLesti: 'Stiletti Lesti', mantoComplice: 'Manto del Complice',
       campanella: 'Campanella', veloLutto: 'Velo da lutto', campanaSommersa: 'Campana sommersa', turiboloNero: 'Turibolo nero', campanaRitorno: 'Campana del Ritorno', campanaSangue: 'Campana di Sangue', veloNovena: 'Velo della Novena', veloVedova: 'Velo della Vedova',
@@ -3956,6 +4136,26 @@ const TESTI = {
       crisantemi: { nome: 'Crisantemi', testo: 'Quando {prefica} entra nella seconda metà del piano, parte con {energia} energia in più.' },
       acquaMorta: { nome: 'Acqua morta', testo: '{prefica} guadagna {energiaLancio} energia ogni volta che la squadra esprime un desiderio.' },
       spiccioli: { nome: 'Spiccioli', testo: 'Ogni debito che la squadra paga rafforza i nemici di {percento} punti percentuali in meno.' },
+      ceppiStretti: { nome: 'Ceppi stretti', testo: 'Con Ceppi passa a lui il {dopo}% dei colpi invece del {prima}%.' },
+      giroPesante: { nome: 'Doppia mandata', testo: 'Giro di chiave fa il {dopo}% del suo attacco invece del {prima}%.' },
+      pelleDura: { nome: 'Vent\'anni dentro', testo: 'Pelle di galera arriva a −{dopo}% danni invece di −{prima}%.' },
+      portaBlindata: { nome: 'Porta blindata', testo: 'Lo scudo di Porta chiusa è il {dopo}% della vita invece del {prima}%.' },
+      taglioProfondo: { nome: 'Taglio profondo', testo: 'Incisione fa recuperare il {dopo}% della vita invece del {prima}%.' },
+      filoDoppio: { nome: 'Filo doppio', testo: 'Sutura cura il {dopo}% della vita invece del {prima}%.' },
+      donatore: { nome: 'Donatore', testo: 'Sangue buono dà fino a {dopo} energia a mossa invece di {prima}.' },
+      cuoreGrande: { nome: 'Cuore grande', testo: 'A cuore aperto cura la squadra del {dopo}% invece del {prima}%.' },
+      filoLama: { nome: 'Pietra e olio', testo: 'Affilare dà +{dopo}% danni invece di +{prima}%.' },
+      taglioPulito: { nome: 'Lungo la giuntura', testo: 'Taglio scelto arriva a +{dopo}% danni invece di +{prima}%.' },
+      pesoMorto: { nome: 'Bilancia truccata', testo: 'Un tanto al chilo conta fino a {dopo} volte invece di {prima}.' },
+      mattanzaLunga: { nome: 'Fino all\'osso', testo: 'Mattanza fa il {dopo}% del suo attacco invece del {prima}%.' },
+      sfacciata: { nome: 'Fortuna sfacciata', testo: 'Buona sorte dà +{dopo}% danni invece di +{prima}%.' },
+      menagramo: { nome: 'Menagramo', testo: 'Malaugurio dura {dopo} turni invece di {prima}.' },
+      bancoPieno: { nome: 'Banco pieno', testo: 'Il banco vince dà {dopo} energia invece di {prima}.' },
+      arcaniMaggiori: { nome: 'Arcani maggiori', testo: 'Gli Arcani danno +{dopo}% danni invece di +{prima}%.' },
+      chiavistello: 'Chiavistello', divisaGalera: 'Divisa di galera', catenaccio: 'Catenaccio', chiavePortone: 'Chiave del Portone', catenaGhisa: 'Catena di Ghisa', divisaCortile: 'Divisa da Cortile', divisaCorsia: 'Divisa di Corsia',
+      ferriMestiere: 'Ferri del mestiere', camice: 'Camice sporco', segaOssa: 'Sega da ossa', divaricatore: 'Divaricatore', bobina: 'Bobina di Rame', camiceDonatore: 'Camice del Donatore', camiceCorsia: 'Camice di Corsia',
+      coltellaccio: 'Coltellaccio', grembiuleCuoio: 'Grembiule di cuoio', gancio: 'Gancio da macello', coltelloScanno: 'Coltello da Scanno', segaQuarti: 'Sega da Quarti', grembiuleCella: 'Grembiule da Cella', grembiuleBanco: 'Grembiule da Banco',
+      mazzoConsunto: 'Mazzo consunto', scialle: 'Scialle stellato', mazzoTruccato: 'Mazzo truccato', mazzoCompleto: 'Mazzo Completo', mazzoBruciato: 'Mazzo Bruciato', scialleRovescio: 'Scialle alla Rovescia', scialleFiera: 'Scialle da Fiera',
     },
     scene: {
       titolo: 'Qualcuno aspetta al cancello', avanti: 'Continua', 
