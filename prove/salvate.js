@@ -27,7 +27,8 @@ test('una squadra della storia torna com\'era, con le ulti di tutti e senza tocc
 });
 test('basta una ulti diversa perché non sia più quella in campo', () => {
   const p = tutto(); R.salvaSquadra(p, 'storia');
-  const id = R.squadra(p).find(x => R.ultiAperteDi(p, x).length > 1); R.scegliPropria(p, id, R.ultiAperteDi(p, id).at(-1));
+  const id = R.squadra(p).slice(2).find(x => R.ultiAperteDi(p, x).length > 1);   // un compagno: a John e Jane insieme quelle in solitaria non contano
+  R.scegliPropria(p, id, R.ultiAperteDi(p, id).at(-1));
   assert.equal(R.salvataInCampo(p, 'storia'), -1); assert.ok(R.salvaSquadra(p, 'storia')); assert.equal(R.salvataInCampo(p, 'storia'), 1);
 });
 test('gli elenchi sono separati e hanno un massimo; due uguali non si salvano, e il numero libero si riusa', () => {
