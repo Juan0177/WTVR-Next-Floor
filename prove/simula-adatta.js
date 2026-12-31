@@ -19,7 +19,7 @@ function progressi(fino, cura, chi, cresciuta = 1) {
   for (const id of Object.keys(p.livelli)) { const livello = nuovo(id) ? Math.max(1, Math.round(massimo * cresciuta * (0.6 + 0.4 * cura))) : pari; p.livelli[id] = livello; for (const k of D.personaggi[id].skill) p.livelliSkill[k] = Math.max(1, Math.round(R.massimoSkill(livello) * (0.6 + 0.4 * cura))); }
   for (const id of Object.keys(D.gear)) {                   // di quelli che non si hanno dall'inizio se ne porta qualcuno; almeno un pezzo unico per zona c'è sempre
     const g = D.gear[id], sua = quanta(g.per), massimo = Math.round(R.livelloMassimo(p, id) * (nuovo(g.per) ? cresciuta : 1)), primo = g.unico && fatte.includes(g.unico) && R.uniciDi(g.unico)[0] === id;
-    if (g.iniziale || primo || ((g.unico ? fatte.includes(g.unico) : massimo > 0) && r() < sua / 2)) p.gear[id] = Math.max(g.iniziale ? 0 : 1, massimo - (r() > cura ? 1 : 0));
+    if (g.iniziale || primo || ((g.unico ? fatte.includes(g.unico) : massimo > 0) && r() < sua / 2)) p.gear[id] = Math.max(g.iniziale ? 0 : 1, r() > cura ? g.prime.filter(x => x < massimo).at(-1) ?? 1 : massimo);
     if (p.gear[id] && !g.iniziale && p.equip[g.per] && r() < 0.3) R.equipaggia(p, id);
   }
   if (R.forgiaAperta(p)) for (const id of Object.keys(p.tempra)) p.tempra[id] = Math.round(3 * quanta(id));

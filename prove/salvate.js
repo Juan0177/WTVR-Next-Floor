@@ -1,6 +1,7 @@
 // Le squadre salvate, nelle regole e nella quarta parte della pagina della squadra: node --test prove/salvate.js
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const { ASPETTO, DATI, TESTI, R, Controller: finto, schermata, dentro } = require('./schermata');
+const { primaDeiLivelli } = require('./gear-vecchio');
 const D = R.dati, { massimo, lettere } = DATI.squadreSalvate, SEI = require('./carica').seiGilda(DATI), ELENCHI = ['storia', 'gilda', R.STAMPEDE], FORMATI = [[640, 360], [851, 424], [1276, 636], [1440, 760], [360, 640], [412, 915], [541, 981]];
 const copia = x => JSON.parse(JSON.stringify(x)), ruolo = id => D.personaggi[id].ruolo, motivi = (p, q, i = 0) => R.mancaSalvata(p, q, p.salvate[q][i]).map(m => m.tipo);
 function tutto(p = R.nuoviProgressi()) {      // tutte le zone finite, tutti i compagni e la gilda al completo
@@ -81,7 +82,7 @@ test('salvataggio: vanno e tornano uguali, con la run in corso; quello di prima 
   const p = tutto(); R.salvaSquadra(p, 'storia'); R.nominaSquadra(p, 'storia', 0, 'Boss'); R.salvaSquadra(p, 'gilda', SEI.slice(2)); R.salvaSquadra(p, R.STAMPEDE);
   const testo = R.scriviSalvataggio(p, {}, R.nuovaRun(1, p)), letto = R.leggiSalvataggio(testo);
   assert.deepEqual(letto.progressi.salvate, p.salvate); assert.ok(letto.run);
-  const v = JSON.parse(testo); v.versione = 49; delete v.progressi.salvate;
+  const v = JSON.parse(testo); primaDeiLivelli(DATI, v).versione = 49; delete v.progressi.salvate;
   const vecchio = R.leggiSalvataggio(JSON.stringify(v)); assert.ok(vecchio.run, 'la run in corso resta'); assert.deepEqual(vecchio.progressi.salvate, { storia: [], gilda: [], stampede: [] });
   assert.deepEqual(R.nuoviProgressi().salvate, { storia: [], gilda: [], stampede: [] });
 });

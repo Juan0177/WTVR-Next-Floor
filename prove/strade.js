@@ -1,6 +1,7 @@
 // Prove delle strade dell'Osservatorio: node --test prove/strade.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, creaRegole } = require('./carica')();
+const { primaDeiLivelli } = require('./gear-vecchio');
 const R = creaRegole(DATI), { quante, oro, minimo, categorie } = DATI.strade, ZONA = DATI.regioni.osservatorio;
 
 function progressi(compagni = ['chierica', 'pietra', 'fuochista']) {
@@ -159,7 +160,7 @@ test('la scelta si salva e si riprende; una strada che non esiste no; le run di 
   R.scegliStrada(s, i);
   assert.equal(giro(s).premio, 'oro');
   const vecchio = JSON.parse(R.scriviSalvataggio(p, {}, s));
-  vecchio.versione = 19;
+  primaDeiLivelli(DATI, vecchio).versione = 19;
   delete vecchio.run.strade;
   delete vecchio.run.premio;
   const { run } = R.leggiSalvataggio(JSON.stringify(vecchio));

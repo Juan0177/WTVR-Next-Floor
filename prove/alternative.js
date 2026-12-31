@@ -1,6 +1,7 @@
 // Prove delle ulti a scelta: come si aprono, dove si portano, e che cosa fa ognuna. node --test prove/alternative.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI: VERI, TESTI, creaRegole } = require('./carica')({ difese: false }), { tutteLeUlti } = require('./carica');
+const { primaDeiLivelli } = require('./gear-vecchio');
 const DATI = JSON.parse(JSON.stringify(VERI));
 DATI.generali.critProbabilita = 0;            // niente critici: i danni sono esatti
 const R = creaRegole(DATI), D = R.dati, G = DATI.gilda, TUTTI = require('./carica').seiGilda(DATI), STORIA = Object.keys(DATI.personaggi).filter(id => R.ultiDi(id));
@@ -73,7 +74,7 @@ test('in campo c\'è solo quella scelta, e chi riparte dal guardiano ritrova la 
 });
 test('un salvataggio della versione 37 si legge, ognuno con la sua prima ulti', () => {
   const p = progressi(), s = R.iniziaRun(p, 3), v = JSON.parse(R.scriviSalvataggio(p, {}, s));
-  v.versione = 37; delete v.progressi.proprie;
+  primaDeiLivelli(DATI, v).versione = 37; delete v.progressi.proprie;
   for (const e of v.run.eroi) for (const k of ['ulti', 'vigila', 'cova']) delete e[k];
   const letto = R.leggiSalvataggio(JSON.stringify(v));
   assert.deepEqual(letto.progressi.proprie, {});

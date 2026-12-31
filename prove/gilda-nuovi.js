@@ -1,6 +1,7 @@
 // I quattro che arrivano in gilda dopo il Giardino d'inverno: Cesira, Linda, Nilo e Zeno. Mosse, passive, ulti, nodi, acquisto, squadra scelta tra dieci, salvataggio. node --test prove/gilda-nuovi.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, traduci, creaRegole } = require('./carica')();
+const { primaDeiLivelli } = require('./gear-vecchio');
 const R = creaRegole(DATI), D = R.dati, G = DATI.gilda, { reazioni: REA, risonanza: RISO } = DATI.elementi, S = G.skill, P = G.passive, U = G.ulti;
 const DIECI = Object.keys(G.personaggi), NUOVI = DIECI.filter(id => G.personaggi[id].dopo), VECCHI = DIECI.filter(id => !NUOVI.includes(id));
 const vicino = (a, b, detto) => assert.ok(Math.abs(a - b) <= 1, `${detto ?? ''} ${a} contro ${b}`), copia = x => JSON.parse(JSON.stringify(x));
@@ -333,7 +334,7 @@ test('nelle zone a due squadre la seconda è al massimo di sei, e si può scegli
 test('salvataggio: chi aveva già la gilda non perde niente, e una run a metà si riprende', () => {
   const assunti = ids => { const p = progressi(); Object.assign(p, { oro: 1e6, gilda: [], quest: 3 }); for (const id of ids) assert.ok(R.arruola(p, id), id); return p; }, p = assunti(VECCHI); for (const id of VECCHI) { p.livelli[id] = 30; p.esperienza[id] = 5; }
   const s = R.iniziaGilda(p, 3, 'cripta', VECCHI), v = JSON.parse(R.scriviSalvataggio(p, {}, s));
-  v.versione = 52;
+  primaDeiLivelli(DATI, v).versione = 52;
   for (const e of v.run.eroi) for (const k of ['lievito', 'crosta', 'crostaDura', 'ammollo', 'acceso', 'colori']) delete e[k];
   for (const n of v.run.nemici) for (const k of ['arpionato', 'afa']) delete n[k];
   const letto = R.leggiSalvataggio(JSON.stringify(v));
