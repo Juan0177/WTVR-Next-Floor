@@ -303,6 +303,19 @@ test('il danno totale: in verticale, con la Legenda aperta, sta sotto al suo fog
   assert.equal(fa([4, 48, 120, 103]), 71, 'un foglio stretto non ci arriva');
   assert.equal(fa([4, 427, 325, 103], [], true), 71, 'il foglio in basso non c\'entra');
 });
+test('il danno totale: se copre che cosa faranno i nemici se ne va prima, e quando torna la Legenda le lascia il posto', () => {
+  const F = { largo: 390, cima: 60, legenda: { inBasso: false }, inquadra: [0, -20] }, attese = [], legenda = { riquadro: null }, postiIntento = new Map(), T = Object.assign(Object.create(Totale.prototype), {
+    scena: { formato: F, time: { delayedCall: (ms, fai) => { const c = { ms, fai, via: false, remove() { c.via = true; } }; attese.push(c); return c; } } }, larga: t => t.length * 6, scheda() {}, testo() {}, pulisci() { this.vuoto = true; },
+    pannello: { nomiAdesso: [], inVista: () => [], legenda, postiIntento, partita: { stato: {}, t: k => k, cifra: String } } });
+  T.scansa(); assert.equal(attese.length, 0, 'non c\'è niente');
+  T.segna(1234); const su = T.dove[1];
+  T.scansa(); assert.deepEqual([attese.length, attese[0].ms, T.dove[1]], [1, ASPETTO.totale.resta, su]);
+  legenda.riquadro = [4, 48, 325, 103]; T.scansa(); assert.equal(T.dove[1], 154);
+  postiIntento.set('a', [T.dove[0] - 30, T.dove[1] - 20 + 10, 60, 30]);
+  T.scansa(); T.scansa();
+  assert.deepEqual([attese.length, attese[0].via, attese[1].ms], [2, true, ASPETTO.totale.scansa], 'una volta sola');
+  attese[1].fai(); assert.equal(T.numero, null);
+});
 test('le scritte dei colpi: in verticale non finiscono dietro alla Legenda, e due insieme vanno una sotto all\'altra', () => {
   const messi = [], P = riquadro => Object.assign(Object.create(Pannello.prototype), { scena: { formato: { largo: 390, cima: 60, legenda: { inBasso: false }, inquadra: [0, -20] }, time: { now: 100 } }, legenda: { riquadro }, larga: t => t.length * 6, scriviNumero(x, y, t, c, scala) { messi.push([y, scala]); } });
   const b = { x: 250, y: 250, a: { piedi: [20, 100] } }, aperta = P([4, 48, 325, 103]);
@@ -310,6 +323,16 @@ test('le scritte dei colpi: in verticale non finiscono dietro alla Legenda, e du
   assert.deepEqual(messi.map(([y]) => y), [168, 201], 'sotto al foglio, che nella stanza finisce a 131, e una dopo l\'altra');
   messi.length = 0; P(null).numero(b, 'Uno', 0, true, -44);
   assert.deepEqual(messi, [[58, 3]], 'chiusa: dov\'era');
+  // In orizzontale, sopra a chi arriva alla testata: sotto alla sua vita, e di lato al danno totale
+  const lato = Object.assign(P(null), { nomiAdesso: [[212, 34, 76, 31]], totale: { dove: null, sinistra: () => 280, posto: () => [280, 70, 91, 49] } }); Object.assign(lato.scena.formato, { cima: 0, tasti: 4, inquadra: [0, 0] });
+  let X; lato.scriviNumero = (x, y) => { X = [x, y]; };
+  lato.numero({ ...b, y: 190 }, 'Uno', 0, true); assert.deepEqual(X, [250, 34 + 31 + 3 + 16 + 21]);
+  lato.scena.time.now = 9000; lato.numero({ ...b, y: 190 }, 'Lungo', 0, true); assert.equal(X[0], 280 - 48);
+  lato.scena.time.now = 18000; lato.numero({ ...b, y: 190 }, '−3.930.000', 0, true); assert.deepEqual(X, [250, 70 + 49 + 3 + 16 + 21], 'non ci sta di fianco: resta su di lui, sotto al danno totale');
+  lato.totale.posto = () => [280, 117, 91, 49]; lato.scena.time.now = 22000; lato.numero({ ...b, y: 190 }, '−3.930.000', 0, true); assert.deepEqual(X, [250, 105], 'la targa è più in basso: ci sta sopra');
+  lato.totale.posto = () => [280, 70, 91, 49];
+  lato.scena.time.now = 27000;
+  lato.numero({ ...b, y: 260 }, 'Uno', 0, true); assert.deepEqual(X, [250, 112], 'chi è più basso non si muove');
 });
 test('in cima, anche in quattro, nessun nome copre la vita di un altro; negli altri scontri le targhe restano dove sono', () => {
   for (const lingua of LINGUE) for (const [l, a] of MISURE.filter(([l, a]) => l > a)) for (const tipi of [['stivaliVuoti', 'cappotto', 'stivaliVuoti', 'stivaliVuoti'], ['stivaliVuoti', 'cappotto', 'valigia', 'stivaliVuoti'], ['stivaliVuoti', 'cappotto', 'cappotto', 'stivaliVuoti'], ['cappotto', 'valigia', 'cappotto']]) {

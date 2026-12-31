@@ -86,6 +86,18 @@ test('torre: ripartendo da un guardiano si legge la ulti di chi è rimasto', () 
   S.vai('squadraTorre'); controlla(S, caso + ', squadra salvata'); assert.ok(scritto(S).includes(sua), caso);
 }));
 
+test('torre: la ulti che si legge è quella con cui si entra, da capo o dal guardiano', () => {
+  for (const senza of [...VITTIME, null]) for (const riparte of [false, true]) {
+    const io = altro(senza || 'lei'), sole = R.ultiSole(io), S = pagina('torre', senza, FORMATI[0], 'it', (pr, S) => {
+      pr.proprie[io] = sole[2];
+      pr.ripartenza = { regione: 'fucina', piano: 6, ulti: pr.ulti, compagni: R.squadra(pr).filter(id => !VITTIME.includes(id)), buff: [], energia: 0, energie: {}, proprie: senza ? { [io]: sole[1] } : {}, roundPrecedenti: 0, offerta: null };
+      Object.assign(S, { regioneScelta: 'fucina', dalGuardiano: riparte });
+    }), s = R.nuovaRun(1, S.partita.progressi, riparte, 'fucina');
+    assert.equal(S.riparte(), riparte);
+    assert.equal(S.ultiInCampo(), senza ? s.eroi.find(e => e.id === io).ulti : s.ulti, `senza ${senza}, riparte ${riparte}`);
+  }
+});
+
 test('squadra: chi manca non c\'è, il suo posto è di tutti e la guida dice perché resta', () => ogni((formato, lingua, senza, caso) => {
   const S = pagina('torre', senza, formato, lingua), { partita: p } = S, pr = p.progressi, M = S.diStoria();
   assert.equal(M.gruppi[0].posti, R.postiCompagni(pr) + 1);
@@ -128,6 +140,13 @@ test('personaggi: chi manca non ha la tab e non si può diventare lui', () => og
   p.stato = R.nuovaRun(1, p.progressi, false, D.rapimento.zona); p.guida(senza);
   assert.equal(p.stato.guida, altro(senza));
 }));
+test('scheda e squadra: di chi è rimasto si apre la ulti in solitaria, e il suo ruolo non promette quella in due', () => ogni((formato, lingua, senza, caso) => {
+  const io = altro(senza), S = pagina('eroi', senza, formato, lingua, (pr, S) => { S.ramo = io; S.parte = 'ulti'; S.ultiVista = null; }), { partita: p } = S;
+  assert.equal(S.ultiVista, R.solaDi(p.progressi, io), caso); assert.equal(S.elencoUlti[0], R.ultiSole(io)[0]); controlla(S, caso);
+  Object.assign(S, { parte: 'membri', chiVisto: io }); S.vai('squadraTorre'); controlla(S, caso);
+  const parla = k => S.cornice.aCapo(S.sq('ruoli.protagonista.' + k), 999)[0].split(' ').slice(0, 3).join(' ');
+  assert.ok(scritto(S).includes(parla('solo')) && !scritto(S).includes(parla('testo')), `${caso}: ${scritto(S)}`);
+}));
 test('skill tree: il ramo di coppia si legge ma è spento, e i nodi restano dove sono', () => ogni((formato, lingua, senza, caso) => {
   const S = pagina('albero', senza, formato, lingua, (pr, S) => { S.ramo = 'coppia'; pr.nodi = pr.nodi.filter(id => DATI.nodi[id].ramo !== 'coppia' || !R.nodoPrecedente(id)); }), pr = S.partita.progressi, nodi = [...pr.nodi];
   assert.equal(S.ramo, 'coppia'); assert.ok(scritto(S).includes(frase(lingua, 'coppia', S)), `${caso}: ${scritto(S)}`);
@@ -143,7 +162,7 @@ test('glossario e numeri di coppia si leggono anche in uno solo', () => {
 });
 
 test('pannello: energia e Intesa di coppia solo se ci sono tutti e due', () => {
-  const codice = require('./pannello'), testo = codice.match(/ {2}coppia\(\) \{[\s\S]*?\n {4}return [^\n]*\}\n/)[0], coppia = new Function('R', `return { ${testo.trim()} };`)(R);
+  const codice = require('./pannello'), testo = codice.match(/ {2}coppia\(\) \{[\s\S]*?\n {2}\}\n/)[0], coppia = new Function('R', `return { ${testo.trim()} };`)(R);
   const quanti = stato => coppia.coppia.call({ partita: { stato } }).length, p = tutto(R.nuoviProgressi());
   assert.equal(quanti(R.nuovaRun(1, p, false, 'fucina')), 2);
   assert.equal(quanti(null), 2);

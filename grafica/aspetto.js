@@ -927,7 +927,7 @@ const ASPETTO = {
   },
   // L'icona di ogni legge del Tribunale, sulla targa in alto e nella legenda
   leggi: { silenzio: 'leggeSilenzio', puntualita: 'leggePuntualita', parita: 'leggeParita', omerta: 'leggeOmerta', ozio: 'leggeOzio', austerita: 'leggeAusterita' },
-  totale: { resta: 1600 },   // il danno totale in alto a destra: millisecondi che resta dopo l'ultimo colpo
+  totale: { resta: 1600, scansa: 450 },   // il danno totale in alto a destra: millisecondi che resta dopo l'ultimo colpo, e quanti se copre che cosa faranno i nemici
   spento: 0x5a5a70,                           // la tinta dei nemici che adesso non si possono colpire, perché un altro provoca
   nonMorto: { tinta: 0x2c4c80, onda: [0x2c1428, 0x86a4dc] },   // chi si è rialzato da non morto: la tinta piena che lo schiarisce e lo raffredda, e i colori dell'onda quando si alza
   strisciaStati: 50,   // quanto è larga al massimo una striscia di stati sopra a un personaggio: i posti più vicini distano 52

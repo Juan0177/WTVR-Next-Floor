@@ -988,7 +988,10 @@ class Schermate extends Phaser.Scene {
   squadraDaVedere() { const { progressi } = this.partita; return this.riparte() || progressi.reclute.length > 0 || R.ultiAperte(progressi).length > 1; }
   squadraDiZona() { const { progressi } = this.partita; return this.riparte() ? [...R.squadra(progressi).filter(id => D.personaggi[id].ruolo === 'protagonista'), ...R.compagniRipartenza(progressi)] : R.squadra(progressi); }
   // La ulti con cui si parte: quella in due o, mentre uno dei due è rapito, quella di chi è rimasto
-  ultiInCampo() { const { progressi: pr } = this.partita, { guida } = pr; return (pr.rapito && R.portataDi(pr, guida, R.squadra(pr))) || (this.riparte() ? pr.ripartenza.ulti : pr.ulti); }
+  ultiInCampo() {
+    const { progressi: pr } = this.partita, { guida } = pr, salvata = this.riparte() ? pr.ripartenza : null, sua = salvata?.proprie?.[guida];
+    return pr.rapito ? (D.ulti[sua]?.sola ? sua : R.portataDi(pr, guida, R.squadra(pr))) || pr.ulti : (salvata || pr).ulti;
+  }
   squadraZona(f, p) {
     const { progressi } = p, C = ASPETTO.colori, riparte = this.riparte(), libero = !riparte && progressi.reclute.length > R.postiCompagni(progressi) && R.postoLibero(progressi);
     f.carta({ titolo: p.t('grafica.zona.squadra'), squadra: this.squadraDiZona(), righe: [{ testo: p.t('grafica.zona.ulti', { ulti: p.nomeMossa(this.ultiInCampo()) }), piana: true }, ...(libero ? [{ testo: this.v('postoLibero'), colore: C.oro, piana: true }] : [])],
