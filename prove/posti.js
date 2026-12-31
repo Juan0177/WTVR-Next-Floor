@@ -57,12 +57,13 @@ test('i posti valgono salendo la torre: Sotterranei, cimitero e Stampede hanno l
 });
 
 test('il rinforzo di una regione si moltiplica con quello del piano, solo salendo la torre; i Sotterranei restano com\'erano', () => {
-  for (const zona of STRETTE.filter(id => !DATI.regioni[id].finale && !DATI.regioni[id].traLeScale)) {   // la cima e il Mezzanino sono nati per quattro, senza rinforzo da correggere
+  for (const zona of STRETTE.filter(id => !DATI.regioni[id].traLeScale)) {   // il Mezzanino è nato per quattro, senza rinforzo da correggere
     const { torre, piani } = DATI.regioni[zona], suoi = R.pianiDi(zona);
-    assert.ok(torre.vita > 0 && torre.vita < 1 && torre.danno > 0 && torre.danno < 1, zona);
+    const meno = x => x > 0 && x < 1, piu = x => x > 1 && x < 2, giusto = DATI.regioni[zona].finale ? piu : meno;   // la cima era tarata per quattro, e ci si sale in cinque: lì i nemici salgono
+    assert.ok(giusto(torre.vita) && giusto(torre.danno), zona);
     piani.forEach((x, i) => { if (x.torre) assert.deepEqual(suoi[i].torre, { vita: x.torre.vita * torre.vita, danno: x.torre.danno * torre.danno }, `${zona} ${i + 1}`); else if (!x.riposo) assert.deepEqual(suoi[i].torre, torre); });
   }
-  for (const zona of [...LARGHE, 'mezzanino', 'cima']) DATI.regioni[zona].piani.forEach((x, i) => assert.deepEqual(R.pianiDi(zona)[i].torre, x.torre, zona));
+  for (const zona of [...LARGHE, 'mezzanino']) DATI.regioni[zona].piani.forEach((x, i) => assert.deepEqual(R.pianiDi(zona)[i].torre, x.torre, zona));
   const p = tutto(), prima = R.iniziaOndate(p, 9, 'pozzo').nemici.map(n => [n.tipo, n.pvMax, n.attacco]), { torre } = D.regioni.pozzo, senza = require('./carica')();
   delete senza.DATI.regioni.pozzo.torre; const S = senza.creaRegole(senza.DATI); assert.ok(torre);
   assert.deepEqual(S.iniziaOndate(copia(p), 9, 'pozzo').nemici.map(n => [n.tipo, n.pvMax, n.attacco]), prima);

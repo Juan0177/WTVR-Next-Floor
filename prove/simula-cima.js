@@ -14,6 +14,8 @@ const { DATI, creaRegole } = require('./carica')({ animali: true });
 for (const [id, [vita, attacco, velocita = 1]] of Object.entries(JSON.parse(process.env.MOLT || '{}'))) { const n = DATI.nemici[id], k = n.regola || n; n.vita *= vita; n.attacco *= attacco; n.velocita *= velocita; k.uguali *= attacco; }
 for (const [id, regola] of Object.entries(JSON.parse(process.env.REGOLA || '{}'))) Object.assign(DATI.nemici[id].regola, regola);
 Object.assign(DATI.generali.quote, JSON.parse(process.env.GENERALI || '{}'));
+// TORRE='{"vita":1.1,"danno":1.1}' prova un altro rinforzo per tutta la zona
+if (process.env.TORRE) DATI.regioni.cima.torre = JSON.parse(process.env.TORRE);
 const R = creaRegole(DATI), D = R.dati, r = Math.random, scegli = l => l[Math.floor(r() * l.length)], idRegioni = Object.keys(DATI.regioni), REGIONE = 'cima', piani = DATI.regioni[REGIONE].piani;
 const LETTERE = { C: 'chierica', F: 'prefica', R: 'pietra', L: 'gladiatrice', B: 'fuochista', E: 'assassino', G: 'carceriere', T: 'cerusico', M: 'macellaio', Z: 'cartomante' }, LOTTA = ['avanza', 'azione', 'parata', 'paga'], TENTATIVI = 5;
 
@@ -55,7 +57,7 @@ function gioca({ giocatore: chi, caso, squadra }, t) {
     if (LOTTA.includes(s.fase) && entrata?.piano !== piano) { entrata = { piano, s: structuredClone(s) }; volte = 0; regalo = false; round = s.roundPrecedenti; }
     const lotta = LOTTA.includes(s.fase), u = ['avanza', 'azione'].includes(s.fase) && r() >= acaso && R.ultiAutomatica(s);
     let ev = [];
-    if (regalo) { for (const n of s.nemici) n.pv = Math.min(n.pv, Math.round(n.pvMax * 0.02)); for (const e of s.eroi) if (e.pv > 0) e.pv = Math.max(e.pv, Math.round(e.pvMax / 2)); }
+    if (regalo) { for (const n of s.nemici) n.pv = Math.min(n.pv, Math.round(n.pvMax * 0.02)); for (const e of s.eroi) if (!e.preso && !e.panca) e.pv = Math.max(e.pv, Math.round(e.pvMax / 2)); }
     if (u) ev = R.lanciaUlti(s, u.ulti, u.bersaglio);
     else if (s.fase === 'paga') { ev = R.scegliPaga(s, paga(s, chi)); if (!ev) throw new Error('non può pagare'); t.paga[1]++; if (s.quote.avanzo) t.paga[0]++; }
     else if (s.fase === 'avanza') ev = R.avanza(s);

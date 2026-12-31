@@ -314,7 +314,7 @@ test('si sale in cinque, come ovunque da quando è tornato chi era stato rapito,
 });
 test('i colpi di chi non è un boss seguono il "danno" del gruppo, e il bestiario sa che parte della vita tolgono', () => {
   const s = alPiano(1), n = s.nemici.find(n => n.tipo === 'stivaliVuoti'), { parteVita } = R.misureDi('stivaliVuoti'), { uguali, attacco } = DATI.nemici.stivaliVuoti;
-  const danni = DATI.regioni.cima.piani.flatMap(x => x.gruppi || []).filter(g => g.nemici.includes('stivaliVuoti')).map(g => g.danno);
+  const danni = DATI.regioni.cima.piani.flatMap(x => x.gruppi || []).filter(g => g.nemici.includes('stivaliVuoti')).map(g => g.danno * DATI.regioni.cima.torre.danno);
   vicini(parteVita[0], uguali * Math.min(...danni), 0.001); vicini(parteVita[1], uguali * Math.max(...danni), 0.001);
   R.scegliPaga(s, ['chierica']); for (const e of s.eroi) Object.assign(e, { scudo: 0, pv: 1e7, pvMax: 1e7 });
   const colpo = molt => { const x = structuredClone(s), m = x.nemici.find(y => y.id === n.id); m.attacco = attacco * molt; return R.previsioni(x)[n.id].colpi[0].danno; };
