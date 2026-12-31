@@ -32,7 +32,7 @@ const conta = lista => lista.reduce((t, n) => ({ ...t, [n.tipo]: (t[n.tipo] || 0
 
 test('ogni nemico sta in una zona sola, con un solo boss, e i suoi numeri sono quelli che si trovano al piano', () => {
   assert.equal(new Set(TUTTI).size, TUTTI.length);
-  assert.deepEqual([...TUTTI].sort(), Object.keys(D.nemici).filter(t => ![R.BECCHINO, 'preso'].includes(t)).sort());
+  assert.deepEqual([...TUTTI].sort(), Object.keys(D.nemici).filter(t => ![R.BECCHINO, 'preso', 'caporale', 'caposquadra', 'avventizio'].includes(t)).sort());
   for (const z of ZONE) assert.deepEqual(R.nemiciDi(z).filter(t => R.rango(t) === 'boss'), [DATI.regioni[z].capo]);
   const p = progressi(0), s = R.iniziaRun(p, 1);
   for (const n of s.nemici) { const { pv, attacco } = R.misureDi(n.tipo); assert.ok(n.pvMax >= pv[0] && n.pvMax <= pv[1] && Math.round(n.attacco) >= attacco[0] && Math.round(n.attacco) <= attacco[1], n.tipo); }
@@ -86,7 +86,7 @@ test('un\'ombra affrontata più volte insieme conta tutte le volte; nei Sotterra
 test('un boss diviso tra due squadre conta quando cade nell\'ultima metà', () => {
   const p = progressi(ZONE.length);
   p.quest = 3; p.oro = 1e9;
-  R.costruisciGilda(p); for (const id of Object.keys(DATI.gilda.personaggi)) R.arruola(p, id);
+  p.ingaggi = [...R.capitoli]; R.costruisciGilda(p); for (const id of Object.keys(DATI.gilda.personaggi)) R.arruola(p, id);
   const s = R.iniziaRun(p, 2, false, 'giardino'), piani = R.pianiDi('giardino'), ultimo = piani.at(-1);
   assert.ok(ultimo.gruppi.every(g => g.nemici.includes('giardiniera')));
   s.piano = piani.length;
