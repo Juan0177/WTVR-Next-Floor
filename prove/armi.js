@@ -1,6 +1,6 @@
 // Le armi alternative: una a testa, in negozio dopo la gilda. node --test prove/armi.js
 const test = require('node:test'), assert = require('node:assert/strict');
-const { TESTI, DATI, R, schermata } = require('./schermata'), { gildaCresciuta } = require('./carica'), D = R.dati;
+const { TESTI, DATI, R, schermata } = require('./schermata'), { gildaCresciuta } = require('./carica'), { primaDeiLivelli } = require('./gear-vecchio'), D = R.dati;
 const ARMI = Object.keys(D.gear).filter(id => D.gear[id].dopoGilda), TUTTI = Object.keys(D.personaggi), SEI = Object.keys(DATI.gilda.personaggi), di = id => ARMI.find(a => D.gear[a].per === id);
 function finita(gilda = true) {
   const p = R.nuoviProgressi();
@@ -30,7 +30,7 @@ test('si comprano un livello alla volta, e chi arriva nella gilda non ce l\'ha g
     assert.equal(R.equipaggia(p, arma), false);
     assert.ok(R.compra(p, arma));
     assert.deepEqual([p.gear[arma], oro - p.oro], [1, prezzo]);
-    for (const livello of [2, 3, 4]) { assert.ok(R.compra(p, arma)); assert.equal(p.gear[arma], livello); }
+    for (let livello = 2; livello <= D.gear[arma].livelli.length; livello++) { assert.ok(R.compra(p, arma)); assert.equal(p.gear[arma], livello); }
     assert.equal(R.compra(p, arma), false);
   }
 });
@@ -86,7 +86,7 @@ test('le ombre del cimitero non si adeguano ai difetti di queste armi', () => {
 });
 test('i salvataggi di prima si aprono, anche con una run in corso', () => {
   const p = finita(), s = R.iniziaRun(p, 3, false, 'tribunale'), testo = JSON.parse(R.scriviSalvataggio(p, {}, s));
-  testo.versione = 34;
+  primaDeiLivelli(DATI, testo).versione = 34;
   for (const a of ARMI) delete testo.progressi.gear[a];
   const via = e => { for (const k of Object.keys(e)) if (/^piu[A-Z]/.test(k)) { delete e[k]; delete e.basi[k]; } };
   testo.run.eroi.forEach(via);

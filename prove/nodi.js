@@ -1,6 +1,7 @@
 // Prove dei nodi legati alle regioni e di quelli di sole statistiche: node --test prove/nodi.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, traduci, creaRegole } = require('./carica')({ difese: false });
+const { primaDeiLivelli } = require('./gear-vecchio');
 DATI.generali.critProbabilita = 0;            // niente critici, se non dai nodi
 const R = creaRegole(DATI), N = DATI.nodi;
 
@@ -322,7 +323,7 @@ test('salvataggio della versione 23: lo skill tree riparte da zero e l\'essenza 
   Object.assign(p, { essenza: 7, ulti: 'tempesta' });
   const o = JSON.parse(R.scriviSalvataggio(p, {}, null)), spesa = p.nodi.reduce((t, id) => t + N[id].costo, 0) + apriva;
   o.progressi.nodi.push('apreTempesta'); delete o.progressi.ultiComprate;
-  o.versione = 23; delete o.progressi.rimborso;
+  primaDeiLivelli(DATI, o).versione = 23; delete o.progressi.rimborso;
   const { progressi: q } = R.leggiSalvataggio(JSON.stringify(o));
   assert.deepEqual([q.nodi, q.essenza, q.rimborso, q.ulti, R.ultiAperte(q)], [[], 7 + spesa, spesa, 'fuocoIncrociato', ['fuocoIncrociato']]);
   assert.ok(R.sblocca(q, 'affondoLetale'));

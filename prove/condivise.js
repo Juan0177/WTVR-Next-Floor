@@ -1,6 +1,7 @@
 // Prove delle ulti di John e Jane e della scelta prima della run: node --test prove/condivise.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, creaRegole } = require('./carica')();
+const { primaDeiLivelli } = require('./gear-vecchio');
 DATI.generali.critProbabilita = 0;            // niente critici: i danni sono esatti
 const R = creaRegole(DATI);
 const { tempesta, schiena } = DATI.ulti, G = DATI.generali;
@@ -212,7 +213,7 @@ test('salvataggio: tiene scelta, run e ripartenza, e rifiuta una ulti non sblocc
 
 test('salvataggio della versione 8: tutti avevano Fuoco incrociato', () => {
   const p = R.nuoviProgressi(), s = R.iniziaRun(p, 3), vecchio = JSON.parse(R.scriviSalvataggio(p, {}, s));
-  vecchio.versione = 8;
+  primaDeiLivelli(DATI, vecchio).versione = 8;
   delete vecchio.progressi.ulti; delete vecchio.run.ulti;
   require('./carica').primaDelleDifese(vecchio.run, DATI);
   for (const e of vecchio.run.eroi) { delete e.schiena; delete e.ancora; }

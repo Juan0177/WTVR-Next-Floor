@@ -1,6 +1,7 @@
 // La strega e i tratti nascosti: node --test prove/strega.js
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const { DATI, TESTI, traduci, creaRegole } = require('./carica')(), R = creaRegole(DATI), T = DATI.tratti, G = DATI.generali;
+const { primaDeiLivelli } = require('./gear-vecchio');
 const { MAPPE, mappaDi, disegnoDi, tappeDi, caselleChiuse } = require('../grafica/mappe.js'), ASPETTO = require('../grafica/aspetto.js');
 new Function('TESTI', fs.readFileSync(path.join(__dirname, '../grafica/testi.js'), 'utf8'))(TESTI);
 const TUTTI = Object.keys(DATI.personaggi).filter(id => !DATI.personaggi[id].comprabile), RECLUTE = TUTTI.filter(id => DATI.personaggi[id].ruolo !== 'protagonista'), copia = x => JSON.parse(JSON.stringify(x));
@@ -209,7 +210,7 @@ test('Filo teso: una parata perfetta restituisce un punto, un blocco no, e si so
 test('salvataggi: i tratti restano, quelli vecchi si aprono, quelli rotti no', () => {
   const p = progressi(['pattoSangue', 'seteBattaglia']), testo = R.scriviSalvataggio(p);
   assert.deepEqual(R.leggiSalvataggio(testo).progressi.tratti, ['pattoSangue', 'seteBattaglia']);
-  const v = JSON.parse(testo), vecchio = { ...copia(v), versione: 17 };
+  const v = JSON.parse(testo), vecchio = { ...primaDeiLivelli(DATI, copia(v)), versione: 17 };
   for (const campo of ['tratti', 'lacrime', 'dono']) delete vecchio.progressi[campo];
   const letto = R.leggiSalvataggio(JSON.stringify(vecchio));
   assert.deepEqual([letto.progressi.tratti, letto.progressi.lacrime, letto.progressi.dono], [[], R.nuoviProgressi().lacrime, false]);
@@ -306,7 +307,7 @@ test('la prova si salva e si riprende a metà; rovinata no, e un salvataggio del
     assert.equal(R.leggiSalvataggio(JSON.stringify(v))?.run ?? null, null);
   }
   const vecchio = JSON.parse(R.scriviSalvataggio(progressi(['seteBattaglia']), {}, R.iniziaRun(progressi(), 4, false, 'cripta')));
-  vecchio.versione = 18;
+  primaDeiLivelli(DATI, vecchio).versione = 18;
   delete vecchio.progressi.prove; delete vecchio.run.prove;
   const letto = R.leggiSalvataggio(JSON.stringify(vecchio));
   assert.ok(letto.run);
@@ -348,7 +349,7 @@ test('con la torre di oggi si sveglia solo il primo tratto, e chi ne aveva altri
   const [uno, due, tre] = R.trattiDi('lui'), { prezzi } = DATI.strega, oggi = Object.assign(progressi([uno]), { prove: 1 });
   assert.equal(R.bloccoTratto(oggi, due), 'zona');
   const v = JSON.parse(R.scriviSalvataggio(progressi([uno, due, tre, 'pattoSangue']), {}, R.iniziaRun(progressi([uno, due, tre]), 4, false, 'cripta')));
-  v.versione = 21;
+  primaDeiLivelli(DATI, v).versione = 21;
   for (const x of [v.progressi, v.run]) { delete x.prove; x.provaVinta = true; }
   const { progressi: p, run } = R.leggiSalvataggio(JSON.stringify(v));
   assert.deepEqual([p.prove, p.tratti, p.lacrime.regina, p.lacrime.re], [1, [uno, 'pattoSangue'], 50 + prezzi[1] + prezzi[2], 50]);
