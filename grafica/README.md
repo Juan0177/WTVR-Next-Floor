@@ -458,6 +458,7 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `elenco-quest.js` | Quali quest ci sono, a che punto si è, dove si va e quale si segue. Non disegna niente |
 | `pagina-quest.js` | La pagina delle quest: elenco, passi e il pulsante per seguirne una. Va caricato dopo `bestiario.js` |
 | `pagina-mappa.js` | La pagina della mappa che si apre con M: le aree, i luoghi e il pulsante per andarci |
+| `quadro-mappa.js` | Il disegno di un'area dentro a un riquadro: il disegno vero della mappa in piccolo, con i luoghi, chi gioca e la quest. Lo usa la pagina della mappa |
 | `schermate.js` | Pulsanti del titolo, menu, skill tree, tab dei personaggi e le altre pagine |
 | `negozio.js` | Il negozio: il gear di ognuno, con il pezzo scelto in un riquadro fermo |
 | `bottega.js` | La sala d'armi: le ulti condivise da comprare, il loro skill tree e il gear per le ulti. Va caricato dopo `negozio.js` |

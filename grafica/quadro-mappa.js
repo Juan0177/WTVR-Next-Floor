@@ -43,25 +43,26 @@ const QuadroMappa = {
   // Un quadretto con il contorno scuro, centrato
   puntino(g, { x, y }, colore, r = 2) { g.fillStyle(ASPETTO.mappa.nero); g.fillRect(x - r - 1, y - r - 1, r * 2 + 3, r * 2 + 3); g.fillStyle(colore); g.fillRect(x - r, y - r, r * 2 + 1, r * 2 + 1); },
   // Il segnaposto di un luogo: l'icona in un riquadro, con la punta sul posto. Restituisce quanto occupa
-  segnaposto(f, q, { x, y }, icona, vivo) {
-    const C = ASPETTO.colori, { nero, lato } = ASPETTO.mappa, s = vivo ? lato + 4 : lato, X = x - Math.floor(s / 2), Y = y - s - 4, bordo = vivo ? C.bordoVivo : C.testo;
-    q.g.fillStyle(nero); q.g.fillRect(X - 1, Y - 1, s + 2, s + 2); q.g.fillRect(x - 4, Y + s, 9, 3); q.g.fillRect(x - 2, Y + s + 3, 5, 2);
-    f.scheda(X, Y, s, s, vivo ? C.scelta : C.scheda, bordo, q.g, vivo ? 2 : 1);
-    q.g.fillStyle(bordo); q.g.fillRect(x - 3, Y + s, 7, 1); q.g.fillRect(x - 2, Y + s + 1, 5, 1); q.g.fillRect(x - 1, Y + s + 2, 3, 1); q.g.fillRect(x, Y + s + 3, 1, 1);
+  segnaposto(f, { x, y }, icona, vivo) {
+    const C = ASPETTO.colori, { nero, lato } = ASPETTO.mappa, g = f.scena.add.graphics(), s = vivo ? lato + 4 : lato, X = x - Math.floor(s / 2), Y = y - s - 4, bordo = vivo ? C.bordoVivo : C.testo;
+    f.pezzi.add(g);                           // uno suo: dove due si toccano, chi viene dopo copre anche l'icona dell'altro
+    g.fillStyle(nero); g.fillRect(X - 1, Y - 1, s + 2, s + 2); g.fillRect(x - 4, Y + s, 9, 3); g.fillRect(x - 2, Y + s + 3, 5, 2);
+    f.scheda(X, Y, s, s, vivo ? C.scelta : C.scheda, bordo, g, vivo ? 2 : 1);
+    g.fillStyle(bordo); g.fillRect(x - 3, Y + s, 7, 1); g.fillRect(x - 2, Y + s + 1, 5, 1); g.fillRect(x - 1, Y + s + 2, 3, 1); g.fillRect(x, Y + s + 3, 1, 1);
     f.icona(X + Math.floor((s - 13) / 2), Y + Math.floor((s - 13) / 2), icona);
     return { x: X, y: Y, l: s, a: s };
   },
   // Tutto quello che c'è da sapere in una mappa piccola. In quella grande la pagina mette i segnaposto da sé
   segni(f, q, borgo, { minimi = true, scelto = null } = {}) {
     const C = ASPETTO.colori, { tomba } = ASPETTO.mappa, qui = borgo.doveSiete(), quest = borgo.metaQuest(q.area), posti = [];
-    for (const l of borgo.luoghiDi(q.area)) {
+    for (const l of borgo.luoghiDi(q.area).sort((p, q) => !!q.tomba - !!p.tomba)) {   // i puntini delle tombe sotto a tutto
       if (!q.dentro(l.x, l.y)) continue;
       const p = q.punto(l.x, l.y), vivo = l.id === scelto;
       if (minimi || (l.tomba && !vivo)) { const r = minimi ? 1 : 3; this.puntino(q.g, p, l.tomba ? tomba : C.oro, r); posti.push({ ...l, posto: { x: p.x - r - 1, y: p.y - r - 1, l: r * 2 + 3, a: r * 2 + 3 } }); }
-      else posti.push({ ...l, posto: vivo ? null : this.segnaposto(f, q, p, l.icona, false), p });
+      else posti.push({ ...l, posto: vivo ? null : this.segnaposto(f, p, l.icona, false), p });
     }
     const vivo = posti.find(l => !l.posto);    // quello scelto sta sopra agli altri
-    if (vivo) vivo.posto = this.segnaposto(f, q, vivo.p, vivo.icona, true);
+    if (vivo) vivo.posto = this.segnaposto(f, vivo.p, vivo.icona, true);
     const siete = qui?.area === q.area && q.dentro(qui.x, qui.y) ? q.punto(qui.x, qui.y) : null;
     if (siete && minimi) this.puntino(q.g, siete, C.bene, 2);
     if (siete && !minimi) f.pezzi.add(f.scena.add.image(siete.x, siete.y + 2, ASPETTO.borgo.passi[borgo.capo.id], 0).setOrigin(0.5, 1));
