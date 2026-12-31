@@ -259,7 +259,7 @@ test('Promessa da bambini prende metà delle statistiche, substat comprese, e po
   assert.ok(R.lanciaUlti(s, 'promessa', null));
   assert.equal(lui.attacco, prima[0][0] + Math.round(lei.attacco * DATI.ulti.promessa.somma));
   assert.equal(copia(leggi(p, s).run).eroi[0].attacco, lui.attacco, 'si riprende a metà');
-  assert.equal(R.leggiSalvataggio(della52(p, s)).run.eroi[0].attacco, lui.attacco, 'anche dalla versione 52');
+  assert.equal(R.leggiSalvataggio(della54(p, s)).run.eroi[0].attacco, lui.attacco, 'anche dalla versione 54');
   for (let i = 0; i < 400 && lui.unione; i++) passo(s);
   assert.equal(lui.unione, null); assert.deepEqual([lui, lei].map(numeri), prima);
 });
@@ -374,16 +374,16 @@ test('un salvataggio rovinato nelle substat le perde, ma il resto no', () => {
   for (const cambia of [{ id: 'arco' }, { id: 'boh' }, { id: 'constructor' }, { id: null }, { posto: 3 }, { posto: 'length' }, { posto: -1 }, { stat: 'cure' }, { stat: 'vita' }, { stat: 'boh' }, { grado: ALTO + 1 }, { grado: null }]) assert.equal(letto({ [id]: buone }, { ...tiro, ...cambia }).tiro, null, JSON.stringify(cambia));
   for (const rune of [-1, 1.5, 'x', null]) { const x = JSON.parse(R.scriviSalvataggio(p)); x.progressi.rune = rune; assert.equal(R.leggiSalvataggio(JSON.stringify(x)), null); }
 });
-// Com'era scritta la 53: senza niente di quello che la 54 aggiunge
-const della52 = (p, s = null) => JSON.stringify({ ...JSON.parse(R.scriviSalvataggio(p, {}, s), (k, v) => (['ricarica', 'avanzo', 'vena', 'rune', 'substat', 'tiro'].includes(k) ? undefined : v)), versione: 52 });
-test('versione 52: i progressi si leggono, senza rune e con le substat di partenza', () => {
+// Com'era scritta la 54: senza niente di quello che la 54 aggiunge
+const della54 = (p, s = null) => JSON.stringify({ ...JSON.parse(R.scriviSalvataggio(p, {}, s), (k, v) => (['ricarica', 'avanzo', 'vena', 'rune', 'substat', 'tiro'].includes(k) ? undefined : v)), versione: 54 });
+test('versione 54: i progressi si leggono, senza rune e con le substat di partenza', () => {
   for (const fino of ZONE) {
-    const p = progressi(fino), letto = R.leggiSalvataggio(della52(p));
+    const p = progressi(fino), letto = R.leggiSalvataggio(della54(p));
     assert.ok(letto.convertito); assert.deepEqual(letto.progressi, { ...p, rune: 0, substat: {}, tiro: null });
     assert.equal(R.substatDi(letto.progressi, 'spada').length, 3);
   }
 });
-test('versione 52: una run a metà si riprende in ogni forma, e si finisce', () => {
+test('versione 54: una run a metà si riprende in ogni forma, e si finisce', () => {
   const G = progressi('giardino', { gilda: true }), C = progressi('pozzo', { gilda: true }), T = progressi();
   const run = {
     torre: [T, R.iniziaRun(T, 2, false, 'arena')], 'prima volta': [T, R.iniziaRun(Object.assign(progressi('teatro')), 2, false, 'tribunale'), 'teatro'], ondate: [T, R.iniziaOndate(T, 2)], gilda: [G, R.iniziaSeconda(G, 2, 'arena')],
@@ -396,7 +396,7 @@ test('versione 52: una run a metà si riprende in ogni forma, e si finisce', () 
     for (; passi < 6000 && R.inCorso(s); passi++) {
       if (!fasi.has(s.fase + s.piano) || passi % 60 === 0) {
         fasi.add(s.fase + s.piano);
-        const x = R.leggiSalvataggio(della52(p, s)).run;
+        const x = R.leggiSalvataggio(della54(p, s)).run;
         assert.ok(x, `${nome}: piano ${s.piano}, ${s.fase}`); quante++;
         assert.ok(!x.vena && x.avanzo === 0 && x.guadagni.rune === 0 && R.tutti(x).every(e => e.ricarica === 0 && e.basi.ricarica === 0 && e.avanzo === 0), nome);
         const lui = R.tutti(x)[0]; assert.equal(lui.attacco, R.tutti(s)[0].attacco, 'finisce con i numeri di prima');

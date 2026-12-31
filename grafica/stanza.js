@@ -87,6 +87,7 @@ class Attore {
   tingi() {
     this.sprite.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
     if (!this.eroe && this.stanza.tintaNemici) this.sprite.setTint(this.stanza.tintaNemici);
+    if (this.oscuro) this.sprite.setTint(ASPETTO.spento);
     if (this.nonMorto) this.sprite.setTint(ASPETTO.nonMorto.tinta).setTintMode(Phaser.TintModes.SCREEN);
   }
   // Chi è stato rialzato da non morto resta di un colore più freddo, finché non torna com'era
@@ -101,11 +102,14 @@ class Attore {
     if (fermo) this.sprite.setPosition(x, y);
   }
   // Lo scudo di luce dei nemici: un cerchio d'oro attorno a chi ce l'ha. Attorno a uno della squadra che sta con loro è viola
-  proteggi(si) {
+  // regalo: lo scudo gliel'ha dato un compagno, ed è azzurro. Quello di luce è d'oro
+  proteggi(si, regalo = false) {
     if (!si) { this.cupola?.setVisible(false); return; }
+    if (this.cupola && this.regalo !== regalo) { this.cupola.destroy(); this.cupola = null; }
     if (!this.cupola) {
+      this.regalo = regalo;
       const g = this.cupola = this.stanza.add.graphics(), rx = this.a.fianco + 12, ry = Math.round(this.a.piedi[1] * 0.62);
-      for (const [colore, r] of this.chi ? [[0x3a2470, 2], [0x9a7ae8, 1], [0x9a7ae8, 0], [0xe0d4ff, -1]] : [[0x8a5a1c, 2], [0xffd45a, 1], [0xffd45a, 0], [0xfff6d0, -1]]) {
+      for (const [colore, r] of this.chi ? [[0x3a2470, 2], [0x9a7ae8, 1], [0x9a7ae8, 0], [0xe0d4ff, -1]] : regalo ? [[0x1c3a70, 2], [0x7fc4ff, 1], [0x7fc4ff, 0], [0xffffff, -1]] : [[0x8a5a1c, 2], [0xffd45a, 1], [0xffd45a, 0], [0xfff6d0, -1]]) {
         g.fillStyle(colore);
         for (let k = 0; k < 720; k++) { const a = k * Math.PI / 360; if (r >= 0 || (k > 435 && k < 600)) g.fillRect(Math.round(Math.cos(a) * (rx + r)), Math.round(Math.sin(a) * (ry + r)), 1, 1); }
       }
@@ -113,6 +117,9 @@ class Attore {
     this.cupola.setVisible(true);
     this.seguiCupola();
   }
+  svanisci() { this.svanito = true; for (const o of [this.sprite, this.ombra]) o.setVisible(false); }
+  // Chi adesso non si può colpire, perché un altro provoca
+  spento(si) { if (this.oscuro !== si && this.sprite.active) { this.oscuro = si; this.tingi(); } }
   seguiCupola() { this.cupola.setPosition(Math.round(this.x), Math.round(this.y - this.a.piedi[1] * 0.5)).setDepth(PIANI.unita + this.y + 0.5); }
   // Chi è in posa sta sotto a un riflettore: un cerchio d'oro per terra e il fascio che scende, a tinta unita
   inPosa(si) {
@@ -369,7 +376,8 @@ class Stanza extends Phaser.Scene {
     return a;
   }
   // gruppo: quale elenco di "posti" usare. Chi arriva dopo prende il primo posto libero, anche quello di un caduto
-  entra(u, gruppo) {
+  // al: il posto di chi è caduto, se chi entra è lui che torna in piedi
+  entra(u, gruppo, al = null) {
     const sposta = (a, posto) => { a.posto = posto; a.spostaCasa(this.puntoDi(a)); };
     // Un guardiano richiamato da un boss: il boss gli fa posto, e stanno come due capi
     if (gruppo === 'richiamato') {
@@ -378,8 +386,8 @@ class Stanza extends Phaser.Scene {
       gruppo = 'coppia';
     }
     const occupati = [...this.attori].filter(([, a]) => a.posto.gruppo === gruppo);
-    let indice = 0;
-    while (occupati.some(([, a]) => a.vivo && a.posto.indice === indice)) indice++;
+    let indice = al ?? 0;
+    while (al === null && occupati.some(([, a]) => a.vivo && a.posto.indice === indice)) indice++;
     // Attorno a un guardiano chi è preso sta davanti, dove niente lo copre: se c'è già qualcuno, gli fa posto
     if (u.chi && gruppo === 'branco') {
       const li = occupati.find(([, a]) => a.vivo && a.posto.indice === 2);
@@ -467,6 +475,25 @@ class Stanza extends Phaser.Scene {
     }
   }
   segni(nome, b) { this.effetto(nome, b.x, b.y - 26); }
+  // Chi sta con i nemici esplode: la fiammata, il pavimento che si spacca e i pezzi che volano
+  scoppia(b) {
+    const G = this.regia, { x, y } = b, [scuro, medio, chiaro] = C.fuoco;
+    Effetti.fai('esplode');
+    this.luci.lampo(x, b.petto.y, ASPETTO.luci.ulti, 'rossa', 620);
+    this.scossa(9);
+    G.crepe(x, y + 2, 74, { quante: 9, dura: 900, colori: [0x14111c, medio] });
+    G.onda(x, y, 130, [0xffffff, chiaro, scuro], { dura: 460, spesso: 10 });
+    G.onda(x, b.petto.y, 58, [chiaro, scuro], { dura: 300, spesso: 8, schiaccia: 1 });
+    G.bagliore(x, b.petto.y, 60, C.fuoco, { dura: 320, punte: 8 });
+    G.sprizza(x, b.petto.y, { quanti: 26, colori: C.fuoco, forza: 300, dura: 760, misura: 4, suolo: y + 4 });
+    G.polvere(x, y + 2, 56, C.polvere, { quanti: 10 });
+  }
+  // La vita tolta a uno torna ai suoi: un filo rosso da chi l'ha presa a chi la riceve
+  async succhia(da, a) {
+    filo(this.regia, da.petto, a.petto, 34, { dura: 420, tinte: C.sangue });
+    await this.pausa(260);
+    this.luci.lampo(a.x, a.petto.y, ASPETTO.luci.colpo, 'verde', 420);
+  }
   async evoca(chi) {
     Effetti.fai('evoca');
     this.luci.lampo(chi.x, chi.petto.y, ASPETTO.luci.colpoForte, this.tintaEvoca, 520);

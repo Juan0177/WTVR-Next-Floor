@@ -18,7 +18,7 @@ function finisci(s, vince) {
     if (vince) { for (const e of s.eroi) e.pv = e.pvMax; for (const n of s.nemici) { n.pv = Math.min(n.pv, 1); n.lastre = n.scudo = 0; } }
     else for (const n of s.nemici) n.pv = n.pvMax = 1e9;
     if (s.fase === 'avanza') R.avanza(s);
-    else R.esegui(s, DATI.personaggi[s.attore].skill[0], R.vivi(s.nemici)[0].id);
+    else R.esegui(s, DATI.personaggi[s.attore].skill[0], R.bersagliValidi(s, DATI.personaggi[s.attore].skill[0])[0].id);
   }
   assert.equal(s.fase, vince ? 'uscita' : 'sconfitta');
 }

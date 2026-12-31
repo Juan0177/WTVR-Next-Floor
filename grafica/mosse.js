@@ -341,15 +341,17 @@ const MOSSE = {
   },
 
   // --- Clara ---
-  async cura({ G, S, chi, b }) {
+  async cura({ G, S, chi, bersagli }) {
     G.pulviscolo(chi.x, chi.y, { colori: C.verde, quanti: 7, dura: 460 });
     await G.attacca(chi);
     Effetti.fai('luce');
-    lampo(S, b, 'verde', true, 620);
-    const y = b.casa.y + 2;
-    G.colonna(b.x, y, 42, C.verde, { dura: 620 });
-    for (let i = 0; i < 3; i++) G.onda(b.x, y, 46, [C.verde[1]], { dura: 420, spesso: 4, dopo: i * 120, strato: 'terra' });
-    G.pulviscolo(b.x, y, { colori: [0xffffff, 0x8fe08a], quanti: 14, alto: 64, dura: 900, segno: 'croce' });
+    for (const b of bersagli) {               // di solito uno: qualche nemico cura tutti i suoi insieme
+      const y = b.casa.y + 2;
+      lampo(S, b, 'verde', true, 620);
+      G.colonna(b.x, y, 42, C.verde, { dura: 620 });
+      for (let i = 0; i < 3; i++) G.onda(b.x, y, 46, [C.verde[1]], { dura: 420, spesso: 4, dopo: i * 120, strato: 'terra' });
+      G.pulviscolo(b.x, y, { colori: [0xffffff, 0x8fe08a], quanti: bersagli.length > 1 ? 8 : 14, alto: 64, dura: 900, segno: 'croce' });
+    }
     await G.pausa(120);
   },
   // Benedizione: un'aureola scende sulla testa, con i raggi dietro
@@ -475,6 +477,15 @@ const MOSSE = {
     await G.pausa(300);
   },
   // Granito: le pietre si staccano da terra, gli girano attorno e gli si chiudono addosso
+  async scoppio({ G, S, chi, bersagli }) {
+    const lontano = b => Math.hypot(b.x - chi.x, b.y - chi.y), vicino = bersagli.reduce((a, b) => (lontano(b) < lontano(a) ? b : a));
+    Effetti.fai('carica');
+    await G.corri(chi, ...accanto(chi, vicino, 8), 320, [C.fuoco[1], C.fuoco[0]], 40);   // corre addosso alla squadra
+    S.scoppia(chi);
+    chi.svanisci();                           // di lei non resta niente: cade davvero con l'evento che segue
+    for (const b of bersagli) rogo(G, b.x, b.y + 3, 40, 20, { dura: 420, dopo: 60 });
+    await G.pausa(180);
+  },
   async granito({ G, S, chi }) {
     const x = chi.x, y = chi.y, sassi = Array.from({ length: 7 }, (_, i) => ({ a: i * giro / 7, r: caso(5, 9), h: caso(-6, 8), f: caso(0, 6) })), dura = 520;
     Effetti.fai('posa');

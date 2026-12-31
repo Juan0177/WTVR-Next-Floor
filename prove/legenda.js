@@ -84,7 +84,7 @@ test('leggi, pubblico, carte coperte e scudo hanno la loro voce finché si vedon
 // Ciò che le regole scrivono su chi combatte e non è uno stato da spiegare: chi è, i suoi numeri, il turno, a chi mira. Tutto il resto deve avere un'icona
 const NON_STATI = new Set(['id', 'tipo', 'lato', 'livello', 'esperienza', 'effetto', 'energia', 'energiaMassima', 'pv', 'pvMax', 'ulti', 'pvPrima', 'basi', 'perUlti', 'ultima', 'attacco', 'velocita', 'energiaBase', 'intesaIniziale', 'curaLuce', 'curaPiu', 'scudoMassimo', 'riflesso', 'colpiForti', 'moltConto', 'inRosso', 'critico', 'critDanno', 'eccesso', 'attesa',
   'evocato', 'lettera', 'turni', 'mira', 'azione', 'aperto', 'rogoTurni', 'tipoCura', 'schema', 'scala', 'cupola', 'tolto', 'rinato', 'chiamati', 'giro', 'lati', 'coperto', 'storia', 'scartate', 'ricordi', 'vitaTolta',
-  'sporco', 'crolla', 'risposto', 'risposta', 'strappi', 'da']);   // vitaTolta: quanta vita massima torna a fine scontro a chi è non morto o pallido
+  'sporco', 'crolla', 'risposto', 'risposta', 'strappi', 'da', 'seguito', 'rianimato']);   // vitaTolta: quanta vita massima torna a fine scontro a chi è non morto o pallido. seguito, rianimato: chi colpisce dietro ai compagni e chi rimette in piedi l'hanno già fatto
 const ALTRO_NOME = { scudo: { eroi: 'scudo', nemici: 'cupola' }, inCarica: 'carico', faseDue: 'fase2', lastre: 'vetro', tenacia: 'tenace', sfida: 'sfidato', traccia: 'tracciaFuoco', immune: 'immuneFisico', errori: 'regola', scoperto: 'togaGiu' };
 test('ogni stato che le regole mettono addosso a qualcuno è nella legenda', () => {
   const senza = new Set(), A = creaRegole(DATI), regioni = Object.keys(DATI.regioni), noti = new Set(tutti.map(([, id]) => id));

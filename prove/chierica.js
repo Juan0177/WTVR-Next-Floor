@@ -255,7 +255,7 @@ test('buff della Sacerdotessa: escono solo con lei nel party', () => {
     for (let seme = 0; seme < 300; seme++) {
       const s = R.nuovaRun(seme, progressi({ sola }));
       for (const n of s.nemici) n.pv = 1;
-      while (s.fase !== 'buff') { if (s.fase === 'azione') R.esegui(s, DATI.personaggi[s.attore].skill[0], R.vivi(s.nemici)[0].id); else R.avanza(s); }
+      while (s.fase !== 'buff') { if (s.fase === 'azione') R.esegui(s, DATI.personaggi[s.attore].skill[0], R.bersagliValidi(s, DATI.personaggi[s.attore].skill[0])[0].id); else R.avanza(s); }
       s.offerta.forEach(id => usciti.add(id));
     }
     assert.equal(suoi.filter(id => usciti.has(id)).length, sola ? 0 : 3);
@@ -334,7 +334,7 @@ test('intenzioni esatte in run intere, in due e in tre', () => {
       if (s.fase === 'riposo') { R.riposa(s, 'cura'); continue; }
       const u = R.ultiAutomatica(s);
       if (u) { R.lanciaUlti(s, u.ulti, u.bersaglio); continue; }
-      if (s.fase === 'azione') { const m = seme % 5 ? R.sceltaAutomatica(s) : { skill: DATI.personaggi[s.attore].skill[0], bersaglio: R.vivi(s.nemici)[0].id }; R.esegui(s, m.skill, m.bersaglio); continue; }
+      if (s.fase === 'azione') { const m = seme % 5 ? R.sceltaAutomatica(s) : { skill: DATI.personaggi[s.attore].skill[0], bersaglio: R.bersagliValidi(s, DATI.personaggi[s.attore].skill[0])[0].id }; R.esegui(s, m.skill, m.bersaglio); continue; }
       const previsioni = R.previsioni(s), ev = R.avanza(s), azione = ev.find(e => e.tipo === 'azioneNemico');
       if (!azione || !azione.bersagli.length) continue;
       const p = previsioni[azione.id], danno = ev.slice(ev.indexOf(azione)).find(e => e.tipo === 'danno'), [b] = azione.bersagli;
@@ -368,6 +368,7 @@ test('Furia: solo in tre, dal round indicato; passato l\'ultimo round cadono tut
 
 test('Auto: cura chi sta per cadere e benedice John prima dell\'Affondo', () => {
   const { s, lei, n, lui } = scontro();
+  s.nemici = [n];                             // un altro, anche lontano, metterebbe in pericolo qualcun altro
   lei.pv = 40; lui.guardia = 0; lui.attesa = 50;
   Object.assign(n, { tipo: 'scheletro', attacco: 45, mira: 'lei', attesa: 1 });
   assert.deepEqual(R.sceltaAutomatica(s), { skill: 'cura', bersaglio: 'lei' });
