@@ -206,11 +206,11 @@ const DATI = {
     // incatena: per quanti suoi turni ogni colpo nemico sugli altri passa per la parte "passa" a lui, ridotta di "sconta". Una parata lo ferma prima
     // sfianca: quanti danni in meno fa il nemico, per "turni" suoi turni
     mazzaChiavi:  { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.8 },
-    ceppi:        { costo: 1, bersaglio: 'party', incatena: 1, passa: 0.4, sconta: 0.3 },
+    ceppi:        { costo: 1, bersaglio: 'party', incatena: 1, passa: 0.5, sconta: 0.4 },
     giroChiave:   { costo: 1, bersaglio: 'nemico', molt: 1.0, ritardo: 30, sfianca: 0.2, turni: 2 },
 
     bisturi:      { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 0.7, rammenda: 0.04 },          // rammenda: cura chi ha meno vita in proporzione
-    incisione:    { costo: 1, bersaglio: 'nemico', molt: 1.0, incide: 3, sugge: 0.05 },               // incide: per tanti turni del nemico chi lo colpisce con una mossa o una ulti recupera "sugge", una volta a mossa
+    incisione:    { costo: 1, bersaglio: 'nemico', molt: 1.0, incide: 3, sugge: 0.04 },               // incide: per tanti turni del nemico chi lo colpisce con una mossa o una ulti recupera "sugge", una volta a mossa
     sutura:       { costo: 1, bersaglio: 'alleato', ricuce: 0.25 },                                   // ricuce: cura, e toglie ogni effetto negativo
 
     trancio:      { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 1.0 },
@@ -2177,11 +2177,11 @@ const DATI = {
     acquaMorta:       { ramo: 'prefica', regione: 'pozzo', costo: 100, energiaLancio: 12 },
     spiccioli:        { ramo: 'coppia', regione: 'pozzo', costo: 104, peso: 0.02 },
     // I quattro comprati in gilda. ritocca: come nei nodi della gilda, i valori che prendono il posto di quelli della mossa, della passiva o della ulti
-    ceppiStretti:    { ramo: 'carceriere', costo: 40, ritocca: { mossa: 'ceppi', passa: 0.5 } },
+    ceppiStretti:    { ramo: 'carceriere', costo: 40, ritocca: { mossa: 'ceppi', passa: 0.6 } },
     giroPesante:     { ramo: 'carceriere', costo: 50, ritocca: { mossa: 'giroChiave', molt: 1.4 } },
     pelleDura:       { ramo: 'carceriere', costo: 60, ritocca: { mossa: 'pelleGalera', massimo: 0.5 } },
     portaBlindata:   { ramo: 'carceriere', costo: 80, ritocca: { mossa: 'portaChiusa', scudoParte: 0.3 } },
-    taglioProfondo:  { ramo: 'cerusico', costo: 40, ritocca: { mossa: 'incisione', sugge: 0.07 } },
+    taglioProfondo:  { ramo: 'cerusico', costo: 40, ritocca: { mossa: 'incisione', sugge: 0.055 } },
     filoDoppio:      { ramo: 'cerusico', costo: 50, ritocca: { mossa: 'sutura', ricuce: 0.32 } },
     donatore:        { ramo: 'cerusico', costo: 60, ritocca: { mossa: 'sangueBuono', energia: 8 } },
     cuoreGrande:     { ramo: 'cerusico', costo: 80, ritocca: { mossa: 'cuoreAperto', risana: 0.22 } },
@@ -8437,10 +8437,10 @@ function creaRegole(DATI) {
     const conviene = puo('benedizione') && !(haNodo(s, 'primaTu') && ladro(s));   // chi ruba i turni si prenderebbe il suo
     if (['cura', 'sutura'].includes(m.skill) && (grave(b) || inPericolo(previsioni(s)).includes(b.id))) return null;
     if (b?.lato === 'nemici' && abbatte(s, m.skill, b)) return null;
-    const debole = [...nemici].sort((x, y) => x.pv / riduzione(s, x) - y.pv / riduzione(s, y))[0];
+    const debole = bersagliValidi(s, base).sort((x, y) => x.pv / riduzione(s, x) - y.pv / riduzione(s, y))[0];
     if (eroe.unione) return miglioreTra(s, mosseEroe(eroe), x => annoia(s, x.skill));
     if (m.skill !== base) return usa(base, debole);
-    const forte = [...nemici].sort((x, y) => y.pv - x.pv)[0], feriti = vivi(s.eroi).sort((x, y) => x.pv / x.pvMax - y.pv / y.pvMax);
+    const forte = bersagliValidi(s, base).sort((x, y) => y.pv - x.pv)[0], feriti = vivi(s.eroi).sort((x, y) => x.pv / x.pvMax - y.pv / y.pvMax);
     const prove = {
       carceriere: () => (puo('giroChiave') ? usa('giroChiave', forte) : puo('ceppi') ? usa('ceppi') : null),
       cerusico: () => (puo('sutura') && feriti[0].pv < feriti[0].pvMax * 0.85 ? usa('sutura', feriti[0]) : puo('incisione') ? usa('incisione', forte) : null),
@@ -8479,7 +8479,7 @@ function creaRegole(DATI) {
     const conviene = puo('benedizione') && !(haNodo(s, 'primaTu') && ladro(s));   // chi ruba i turni si prenderebbe il suo
     const base = D.personaggi[eroe.id].skill[0];
     const fatica = n => (aVuoto(s, base, n) ? 1e12 : 0) + (sprecata(s, base, n) ? (n.marchiato ? 1e8 : 1e9) : 0) + n.pv / riduzione(s, n);
-    const piuDebole = [...nemici].sort((a, b) => fatica(a) - fatica(b))[0];
+    const piuDebole = bersagliValidi(s, base).sort((a, b) => fatica(a) - fatica(b))[0];
     const piuForte = [...nemici].sort((a, b) =>
       b.pv * riduzione(s, b) - a.pv * riduzione(s, a))[0];
     const usa = (skill, b) => ({ skill, bersaglio: b ? b.id : null });
@@ -8559,10 +8559,11 @@ function creaRegole(DATI) {
     function sceltaCarceriere() {
       const colpi = Object.entries(previsioni(s)).filter(([id, i]) => (i.tipo === 'colpo' || i.tipo === 'carica') && unita(s, id).attesa < intervallo(eroe)), quanto = i => (i.dannoDopo ?? i.danno) + (i.assorbito || 0);
       const altrui = colpi.flatMap(([, i]) => (i.tipo === 'colpo' ? i.colpi : [])).filter(c => c.id !== eroe.id), suoi = colpi.flatMap(([, i]) => (i.tipo === 'colpo' ? i.colpi : [])).filter(c => c.id === eroe.id).reduce((t, c) => t + c.danno, 0);
-      const { passa, sconta } = conNodi(s, 'ceppi'), regge = eroe.pv + eroe.scudo > suoi + altrui.reduce((t, c) => t + c.danno, 0) * passa * (1 - sconta) * 1.2;
+      const { passa, sconta } = conNodi(s, 'ceppi'), totale = altrui.reduce((t, c) => t + c.danno, 0), regge = eroe.pv + eroe.scudo > suoi + totale * passa * (1 - sconta) * 1.2;
       if (altrui.some(c => c.cade) && regge && puo('ceppi')) return usa('ceppi');
       if (conclude(base)) return usa(base, conclude(base));
-      const [duro] = colpi.map(([id, i]) => ({ n: unita(s, id), quanto: quanto(i) })).filter(({ n }) => !n.debole && !taglia('giroChiave', n)).sort((a, b) => b.quanto - a.quanto);
+      if (s.punti >= 2 && regge && totale > eroe.pvMax * 0.25 && puo('ceppi')) return usa('ceppi');
+      const [duro] = colpi.map(([id, i]) => ({ n: unita(s, id), quanto: quanto(i) })).filter(({ n }) => !n.debole && bersagliValidi(s, 'giroChiave').includes(n) && !taglia('giroChiave', n)).sort((a, b) => b.quanto - a.quanto);
       if (s.punti >= 2 && duro && (duro.quanto > eroe.pvMax * 0.2 || nemici.length === 1) && puo('giroChiave')) return usa('giroChiave', duro.n);
       if (s.punti >= 3 && altrui.length && regge && eroe.pv > eroe.pvMax * 0.4 && puo('ceppi')) return usa('ceppi');
       return usa(base, piuDebole);
@@ -8574,7 +8575,7 @@ function creaRegole(DATI) {
       if (urgente && puo('sutura')) return usa('sutura', urgente);
       if (conclude(base)) return usa(base, conclude(base));
       if (s.punti >= 2 && puo('sutura') && (sporco || manca(ferito) > 0.4)) return usa('sutura', sporco || ferito);
-      const [grosso] = nemici.filter(n => !n.inciso && n.pv > eroe.attacco * 3 && !taglia('incisione', n)).sort((a, b) => b.pv - a.pv);
+      const [grosso] = bersagliValidi(s, 'incisione').filter(n => !n.inciso && n.pv > eroe.attacco * 3 && !taglia('incisione', n)).sort((a, b) => b.pv - a.pv);
       if (s.punti >= 2 && puo('incisione') && grosso) return usa('incisione', grosso);
       return usa(base, piuDebole);
     }
@@ -8582,7 +8583,7 @@ function creaRegole(DATI) {
     function sceltaMacellaio() {
       if (conclude(base)) return usa(base, conclude(base));
       if (puo('taglioScelto') && conclude('taglioScelto')) return usa('taglioScelto', conclude('taglioScelto'));
-      const utile = n => Math.min(dannoPrevisto(s, 'taglioScelto', n), n.pv + n.scudo), [b] = nemici.filter(n => !taglia('taglioScelto', n) && !riparato(s, n)).sort((x, y) => utile(y) - utile(x));
+      const utile = n => Math.min(dannoPrevisto(s, 'taglioScelto', n), n.pv + n.scudo), [b] = bersagliValidi(s, 'taglioScelto').filter(n => !taglia('taglioScelto', n) && !riparato(s, n)).sort((x, y) => utile(y) - utile(x));
       if (!b || !puo('taglioScelto')) return usa(base, piuDebole);
       if (s.punti >= 2 && !eroe.affilato && puo('affilare') && b.pv > utile(b) * 2 && (1 + arrota(s)) * moltCritico(s, eroe, b, true) > 2 * mediaCritici(s, eroe)) return usa('affilare', eroe);
       return s.punti >= 2 || eroe.affilato || b.pv < b.pvMax * 0.6 ? usa('taglioScelto', b) : usa(base, piuDebole);
@@ -8590,7 +8591,7 @@ function creaRegole(DATI) {
     // Zaira: Malaugurio sul più grosso, poi Buona sorte a chi colpisce più forte tra chi sta per agire
     function sceltaCartomante() {
       if (conclude(base)) return usa(base, conclude(base));
-      const [grosso] = nemici.filter(n => !n.iella && !riparato(s, n) && n.pv > eroe.attacco * 5).sort((a, b) => b.pv - a.pv);
+      const [grosso] = bersagliValidi(s, 'malaugurio').filter(n => !n.iella && !riparato(s, n) && n.pv > eroe.attacco * 5).sort((a, b) => b.pv - a.pv);
       if (s.punti >= 2 && puo('malaugurio') && grosso) return usa('malaugurio', grosso);
       const colpisce = e => (e.attacco * grinta(e) * (protagonista(e) || D.personaggi[e.id].ruolo === 'assalto' ? 1.5 : 1)) / (1 + Math.max(0, e.attesa) / 100);
       const [chi] = s.punti >= 2 && puo('buonaSorte') ? bersagliValidi(s, 'buonaSorte').sort((a, b) => colpisce(b) - colpisce(a)) : [];

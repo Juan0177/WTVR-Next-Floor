@@ -446,3 +446,11 @@ test('Auto gioca una run intera, e le anteprime dicono il vero', () => {
   const mai = [...NUOVI.flatMap(id => [...DATI.personaggi[id].skill, ...R.ultiPer(id)]), 'infermeria', 'cartaMacello'].filter(id => !usate.has(id));
   assert.deepEqual(mai, [], 'mosse che Auto non usa mai');
 });
+test('con un protagonista solo e tre di loro ogni mossa e ogni ulti trova un bersaglio, e la run finisce', () => {
+  for (const solo of ['lui', 'lei']) for (const [i, trio] of [['carceriere', 'cerusico', 'macellaio'], ['cerusico', 'macellaio', 'cartomante'], ['carceriere', 'macellaio', 'cartomante']].entries()) for (const regione of ['arena', 'tribunale']) {
+    const s = R.nuovaRun(50 + i, progressi({ livello: 20, proprie: Object.fromEntries(trio.map(id => [id, R.ultiPer(id)[i]])) }), false, regione, 0, null, [solo, ...trio]);
+    for (let n = 0; n < 6000 && R.inCorso(s); n++) passo(s);
+    assert.ok(!R.inCorso(s), `${solo} ${trio} ${regione}: ${s.fase}`);
+    assert.ok(s.eroi.every(e => Number.isFinite(e.pv) && Number.isFinite(e.energia)));
+  }
+});

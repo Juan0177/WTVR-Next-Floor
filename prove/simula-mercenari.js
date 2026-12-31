@@ -10,6 +10,8 @@ const CONFRONTI = {   // con: chi occupa l'altro posto
   tank: { ci: ['pietra'], nuovi: ['carceriere'], con: ['chierica', 'fuochista', 'gladiatrice'] },
   healer: { ci: ['chierica'], nuovi: ['cerusico'], con: ['pietra', 'fuochista', 'gladiatrice'] },
   attacco: { ci: ['fuochista', 'gladiatrice'], nuovi: ['macellaio', 'cartomante'], con: ['chierica', 'pietra'] },
+  // un protagonista solo, John o Jane, e tre compagni. Non nel Pozzo, dove ci sono sempre tutti e due
+  solo: { ci: ['pietra+chierica+fuochista', 'pietra+chierica+gladiatrice'], nuovi: ['carceriere+chierica+fuochista', 'pietra+cerusico+fuochista', 'pietra+chierica+macellaio', 'pietra+chierica+cartomante', 'carceriere+cerusico+macellaio'], con: [], solo: true },
   insieme: { ci: ['pietra+chierica'], nuovi: ['carceriere+cerusico', 'macellaio+cartomante'], con: [] },
 };
 const regole = {};
@@ -68,7 +70,7 @@ function misura({ zona, squadra, giocatore, n }) {
 if (!isMainThread) { if (workerData?.mercenari) parentPort.on('message', l => parentPort.postMessage(misura(l))); }
 else {
   const [n = 300, zone = 'castello,teatro,tribunale,pozzo,stampede', giocatore = 'attento', soli = Object.keys(CONFRONTI).join()] = process.argv.slice(2), ZONE = zone.split(',');
-  const righe = soli.split(',').flatMap(ruolo => { const { ci, nuovi, con } = CONFRONTI[ruolo]; return [...ci, ...nuovi].map(chi => ({ ruolo, chi, nuovo: nuovi.includes(chi), casi: ZONE.map(zona => (con.length ? con.map(x => ['lui', 'lei', x, chi]) : [['lui', 'lei', ...chi.split('+')]]).map(squadra => ({ zona, squadra }))) })); });
+  const righe = soli.split(',').flatMap(ruolo => { const { ci, nuovi, con, solo } = CONFRONTI[ruolo]; return [...ci, ...nuovi].map(chi => ({ ruolo, chi, nuovo: nuovi.includes(chi), casi: ZONE.map(zona => (solo ? (zona === 'pozzo' ? [] : ['lui', 'lei']).map(x => [x, ...chi.split('+')]) : con.length ? con.map(x => ['lui', 'lei', x, chi]) : [['lui', 'lei', ...chi.split('+')]]).map(squadra => ({ zona, squadra }))) })); });
   const lavori = righe.flatMap(r => r.casi.flat().flatMap(c => { c.t = [0, 0]; return Array.from({ length: Math.ceil(n / 50) }, () => ({ c, zona: c.zona, squadra: c.squadra, giocatore, n: 50 })); }));
   let prossimo = 0;
   Promise.all(Array.from({ length: Number(process.env.PROCESSI) || 2 }, () => new Promise((ok, no) => {
@@ -78,7 +80,7 @@ else {
     w.on('message', t => { mio.c.t[0] += t[0]; mio.c.t[1] += t[1]; dai(); }).on('error', no);
     dai();
   }))).then(() => {
-    const media = l => l.reduce((t, [a, b]) => t + a / b, 0) / l.length * 100, cella = x => x.toFixed(0).padStart(13);
+    const media = l => l.reduce((t, [a, b]) => t + a / b, 0) / l.length * 100, cella = x => (Number.isNaN(x) ? '-' : x.toFixed(0)).padStart(13);
     console.log(`${n} prove per caso, ${giocatore}\n${''.padEnd(24)}${ZONE.map(z => z.padStart(13)).join('')}${'media'.padStart(13)}`);
     for (const r of righe) console.log(`${(r.nuovo ? '  ' : '') + r.chi}`.padEnd(24) + r.casi.map(z => cella(media(z.map(c => c.t)))).join('') + media(r.casi.flat().map(c => c.t)).toFixed(1).padStart(13));
   });
