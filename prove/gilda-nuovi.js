@@ -130,8 +130,8 @@ test('Linda, Acqua corrente: ogni reazione, di chiunque sia, cura chi sta peggio
 test('Linda, le ulti: Gran piena rialza e lava, Panni sporchi cresce con le macchie, Liscivia corrode', () => {
   let x = scontro(2);
   x.vera.pv = 100; x.vera.scotta = 2; x.nilo.pv = 0; x.n.traccia = 'fuoco';
-  assert.deepEqual(reazioni(lancia(x.s, 'piena')), []);
-  vicino(x.vera.pv, 100 + 1000 * U.piena.curaParte); vicino(x.nilo.pv, 1000 * U.piena.rialza); assert.equal(x.vera.scotta, 0);
+  assert.deepEqual(reazioni(lancia(x.s, 'granPiena')), []);
+  vicino(x.vera.pv, 100 + 1000 * U.granPiena.curaParte); vicino(x.nilo.pv, 1000 * U.granPiena.rialza); assert.equal(x.vera.scotta, 0);
   assert.deepEqual([x.n.traccia, x.n2.traccia], ['fuoco', 'acqua']);
   const con = macchie => { const y = scontro(1, { proprie: { linda: 'panniSporchi' } }); y.s.eroi.slice(0, macchie).forEach(e => { e.lento = 1; }); const d = somma(lancia(y.s, 'panniSporchi'), y.n.id); assert.ok(y.s.eroi.every(e => !e.lento)); return d; }, { molt, perMacchia } = U.panniSporchi;
   vicino(con(0), 100 * molt); vicino(con(4), 100 * (molt + 4 * perMacchia));
@@ -142,14 +142,14 @@ test('Linda, le ulti: Gran piena rialza e lava, Panni sporchi cresce con le macc
 // --- Nilo ---
 test('Nilo, All\'amo e Strappo: la corda tira alle mosse degli altri, uno alla volta, e Strappo la stacca con più danni', () => {
   const { s, n, n2 } = scontro(2), pesca = 1 + P.pescaGrossa.grossa;
-  usa(s, 'nilo', 'arpione', n);
-  assert.equal(n.arpionato, S.arpione.arpiona);
+  usa(s, 'nilo', 'allAmo', n);
+  assert.equal(n.arpionato, S.allAmo.arpiona);
   const ev = usa(s, 'zeno', 'girandola'), r = ev.find(e => e.tipo === 'risposta');
   assert.deepEqual([r.id, r.risposta, r.bersagli], ['nilo', 'corda', [n.id]]);
-  vicino(danni(ev, n.id).at(-1).valore, 100 * S.arpione.tira * pesca); assert.equal(n.arpionato, S.arpione.arpiona - 1);
+  vicino(danni(ev, n.id).at(-1).valore, 100 * S.allAmo.tira * pesca); assert.equal(n.arpionato, S.allAmo.arpiona - 1);
   assert.ok(!usa(s, 'nilo', 'fiocina', n).some(e => e.risposta === 'corda'), 'non risponde a sé stesso');
-  usa(s, 'nilo', 'arpione', n2);
-  assert.deepEqual([n.arpionato, n2.arpionato], [0, S.arpione.arpiona], 'ne tiene uno solo');
+  usa(s, 'nilo', 'allAmo', n2);
+  assert.deepEqual([n.arpionato, n2.arpionato], [0, S.allAmo.arpiona], 'ne tiene uno solo');
   n2.traccia = 'acqua'; tocca(s, 'nilo');
   const atteso = 100 * (S.strappo.molt + S.strappo.strappa) * pesca;
   vicino(R.dannoPrevisto(s, 'strappo', n2), atteso);
@@ -159,13 +159,13 @@ test('Nilo, All\'amo e Strappo: la corda tira alle mosse degli altri, uno alla v
 test('Nilo, Pesca grossa: più danni finché la barra è sopra la metà; se cade la corda si molla', () => {
   const { s, n, nilo } = scontro(1), con = pv => { n.pv = pv; n.traccia = 'acqua'; tocca(s, 'nilo'); return R.dannoPrevisto(s, 'fiocina', n); };
   vicino(con(1e6), 100 * (1 + P.pescaGrossa.grossa)); vicino(con(1e6 * P.pescaGrossa.sopra), 100);
-  usa(s, 'nilo', 'arpione', n); nilo.pv = 0;
+  usa(s, 'nilo', 'allAmo', n); nilo.pv = 0;
   assert.ok(!usa(s, 'zeno', 'petardo', n).some(e => e.risposta === 'corda'));
 });
 test('Nilo, le ulti: la Balena bianca su uno, la Rete fa perdere turno a tutti, Mare grosso colpisce tutti', () => {
   let x = scontro(2); const pesca = 1 + P.pescaGrossa.grossa;
   const uno = lancia(x.s, 'balena', x.n); vicino(somma(uno, x.n.id), 100 * U.balena.molt * pesca); assert.equal(somma(uno, x.n2.id), 0);
-  x = scontro(2, { proprie: { nilo: 'rete' } }); const prima = x.s.nemici.map(n => n.attesa); lancia(x.s, 'rete');
+  x = scontro(2, { proprie: { nilo: 'retata' } }); const prima = x.s.nemici.map(n => n.attesa); lancia(x.s, 'retata');
   assert.ok(x.s.nemici.every((n, i) => n.attesa > prima[i]));
   x = scontro(3, { proprie: { nilo: 'mareGrosso' } }); const ev = lancia(x.s, 'mareGrosso');
   for (const n of x.s.nemici) vicino(somma(ev, n.id), 100 * U.mareGrosso.molt * pesca);
@@ -260,7 +260,7 @@ test('danni previsti e danni veri sono gli stessi per ogni mossa e ulti, con qua
   assert.ok(conta > 100);
 });
 test('le cure e gli scudi previsti sono quelli veri', () => {
-  for (const [chi, id] of [['linda', 'risciacquo'], ['linda', 'ammollo'], ['linda', 'piena'], ['cesira', 'panePerTutti']]) {
+  for (const [chi, id] of [['linda', 'risciacquo'], ['linda', 'ammollo'], ['linda', 'granPiena'], ['cesira', 'panePerTutti']]) {
     const { s, vera } = scontro(1, { proprie: U[id] ? { [chi]: id } : {} });
     s.eroi.forEach((e, i) => { e.pv = 300 + 130 * i; }); if (U[id]) { for (const x of s.eroi) x.energia = 1000; } tocca(s, chi);
     const previsto = R.previstoAlleati(s, id), prima = copia(s.eroi); U[id] ? R.lanciaUlti(s, id) : R.esegui(s, id, id === 'ammollo' ? vera.id : null);
@@ -283,6 +283,19 @@ test('due tank, due healer e due di fuoco insieme non si confondono', () => {
   n.traccia = ''; usa(s, 'zeno', 'petardo', n); assert.deepEqual(reazioni(usa(s, 'vera', 'dardo', n)), [], 'fuoco su fuoco non reagisce');
 });
 
+// --- Interfaccia ---
+test('gli stati nuovi hanno la loro icona, ognuna diversa, e la legenda dice da dove viene lo scudo di Cesira', () => {
+  const leggi = f => require('fs').readFileSync(require('path').join(__dirname, '../grafica', f), 'utf8'), ASPETTO = require('../grafica/aspetto.js');
+  const Stati = new Function('D', 'R', leggi('stati.js') + '; return Stati;')(D, R), nemico = u => Stati.nemico({ tipo: 'scheletro', ...u }, new Map()).map(([id, n]) => `${id} ${n}`);
+  assert.ok(['arpionato 3', 'afa '].every(x => nemico({ arpionato: 3, afa: 1 }).includes(x)));
+  assert.deepEqual(Stati.eroe({ crosta: 1, crostaDura: 4, ammollo: 1, acceso: 2, lievito: 2, colori: 3 }, false, new Map()).map(x => x.join(' ')), ['crosta 1', 'crostaDura 4', 'ammollo 1', 'acceso 2', 'lievito 2', 'colori 3']);
+  for (const id of ['arpionato', 'afa']) assert.ok(ASPETTO.icone.nomi.includes(ASPETTO.stati.nemici[id].icona), id);
+  for (const id of ['crosta', 'crostaDura', 'ammollo', 'acceso', 'lievito', 'colori']) assert.ok(ASPETTO.icone.nomi.includes(ASPETTO.stati.eroi[id].icona), id);
+  for (const id of [...NUOVI.flatMap(c => G.personaggi[c].skill), ...Object.keys(U).filter(k => NUOVI.includes(U[k].di))]) assert.ok(ASPETTO.icone.nomi.includes(ASPETTO.mosse[id]?.icona), id);
+  const { s } = scontro(1, { proprie: { cesira: 'panePerTutti' } });
+  assert.deepEqual(Stati.fontiScudo(s).find(([id]) => id === 'cesira'), ['cesira', ['lievito', 'panePerTutti']]);
+});
+
 // --- Gilda ---
 test('si vedono e si comprano solo finito il Giardino, al prezzo di tutti gli altri', () => {
   const p = R.nuoviProgressi(); p.oro = 1e6; p.gilda = [];
@@ -291,6 +304,13 @@ test('si vedono e si comprano solo finito il Giardino, al prezzo di tutti gli al
   p.completate.giardino = 1;
   for (const id of NUOVI) { assert.equal(R.nellaGilda(p, id), true, id); assert.equal(R.prezzoGilda(p, id), G.prezzo, id); const { oro } = p; assert.ok(R.arruola(p, id), id); assert.equal(oro - p.oro, G.prezzo); assert.ok(p.gilda.includes(id)); assert.equal(p.livelli[id], 1); }
   assert.deepEqual(R.primiGilda, VECCHI.filter(id => id !== G.quest.chi));
+  assert.deepEqual(R.inVetrina(p), DIECI);
+  p.completate.giardino = 0; assert.deepEqual(R.inVetrina(p), VECCHI, 'prima non si vedono nemmeno: nella sede restano i sei');
+});
+test('la Stampede e le scelte della pagina: con dieci in gilda le squadre proposte sono piene e senza doppioni', () => {
+  const p = progressi(); p.gilda = [...DIECI]; p.reclute = Object.keys(DATI.personaggi).filter(id => !['lui', 'lei'].includes(id));
+  const due = R.squadreProposte(p);
+  assert.deepEqual(due.map(l => l.length), Array(2).fill(DATI.stampede.quanti)); assert.equal(new Set(due.flat()).size, due.flat().length);
 });
 test('la squadra si sceglie tra dieci: mai più di sei in campo, e chi non sceglie ha un ruolo per ognuno', () => {
   const p = progressi(); p.oro = 1e7; p.gilda = [...DIECI];

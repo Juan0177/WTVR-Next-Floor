@@ -94,7 +94,7 @@ test('ogni stato che le regole mettono addosso a qualcuno è nella legenda', () 
     p.reclute = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo);
     p.nodi = [...Object.keys(DATI.nodi), ...Object.keys(DATI.gilda.nodi)];
     for (const id of p.reclute.slice(seme, seme + 3)) A.scegliRecluta(p, id);
-    const s = gilda ? A.iniziaGilda(p, seme, regione, Object.keys(DATI.gilda.personaggi)) : A.iniziaRun(p, seme, false, regione);
+    const s = gilda ? A.iniziaGilda(p, seme, regione, require('./carica').seiGilda(DATI)) : A.iniziaRun(p, seme, false, regione);
     if (!s) continue;                         // nella Casa la gilda non entra
     for (let n = 0; A.inCorso(s) && n < 400; n++) {
       for (const u of [...s.eroi, ...s.nemici]) for (const [k, v] of Object.entries(u)) if (v && !NON_STATI.has(k)) { const nome = ALTRO_NOME[k]?.[u.lato] || ALTRO_NOME[k] || k; if (!noti.has(nome)) senza.add(k); }
@@ -194,7 +194,7 @@ function sopra(L, squadra, quantiStati, targhe) {
     return pezzi;
   };
 }
-const squadre = F => [...[2, 3, 4, 5].map(n => Object.entries(F.posti.eroi).filter(([id]) => n > 4 || id !== 'quinto').slice(0, n).map(([id, posto]) => [id === 'quinto' ? 'assassino' : id, posto])), Object.keys(DATI.gilda.personaggi).map((id, i) => [id, F.posti.sei[i]])];
+const squadre = F => [...[2, 3, 4, 5].map(n => Object.entries(F.posti.eroi).filter(([id]) => n > 4 || id !== 'quinto').slice(0, n).map(([id, posto]) => [id === 'quinto' ? 'assassino' : id, posto])), ...[ids => ids.slice(0, DATI.gilda.massimo), ids => ids.slice(-DATI.gilda.massimo)].map(sei => sei(Object.keys(DATI.gilda.personaggi)).map((id, i) => [id, F.posti.sei[i]]))];
 for (const [largo, alto] of [[640, 360], [667, 375], [780, 360], [851, 424], [1440, 760]]) for (const lingua of Object.keys(TESTI)) test(`${largo}x${alto} ${lingua}: il foglio non copre ciò che sta sopra ai personaggi, e non cambia misura con la mossa sotto al mouse`, t => {
   const L = legenda(lingua, largo, alto), sguardo = 6;   // di quanto la stanza si sposta di lato
   const { valori } = Glossario, numeri = valori.call(Glossario, L.pannello.partita);

@@ -32,3 +32,5 @@ module.exports.gildaCresciuta = (R, p, ids = p.gilda) => {
   }
   return p;
 };
+// I sei della gilda che ci sono dall'inizio: una squadra intera, con un ruolo a testa. Gli altri arrivano finito il Giardino d'inverno
+module.exports.seiGilda = DATI => Object.keys(DATI.gilda.personaggi).filter(id => !DATI.gilda.personaggi[id].dopo);

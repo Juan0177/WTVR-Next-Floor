@@ -1,6 +1,6 @@
 // La pagina della squadra: chi viene, le combinazioni e le ulti, per la storia, la gilda, le due insieme e la Stampede: node --test prove/squadra.js
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path'), { Controller: finto, ASPETTO, DATI, TESTI, R, schermata, dentro } = require('./schermata');
-const D = R.dati, LINGUE = Object.keys(TESTI), FORMATI = [[640, 360], [851, 424], [1276, 636], [1440, 760], [360, 640], [412, 915], [541, 981]], PARTI = ['membri', 'insieme', 'ulti'], SEI = Object.keys(DATI.gilda.personaggi);
+const D = R.dati, LINGUE = Object.keys(TESTI), FORMATI = [[640, 360], [851, 424], [1276, 636], [1440, 760], [360, 640], [412, 915], [541, 981]], PARTI = ['membri', 'insieme', 'ulti'], SEI = require('./carica').seiGilda(DATI);
 const copre = (q, k) => q.x < k.x + k.l && k.x < q.x + q.l && q.y < k.y + k.a && k.y < q.y + q.a, chiaro = t => t.replace(/\s+/g, ' ').trim();
 const LARGHI = Object.fromEntries(Object.keys(D.personaggi).map(id => [id, 'WWWWWWWWWW']));
 const PAGINE = { storia: ['squadraTorre', S => { S.regioneScelta = 'teatro'; }], due: ['squadraTorre', S => { S.regioneScelta = 'giardino'; }], gilda: ['squadraGilda'], tomba: ['squadraTomba', S => { S.tombaScelta = R.tombe[0]; }], stampede: ['squadraStampede'] };

@@ -1291,7 +1291,7 @@ const DATI = {
     // saggio: la regione dello scontro di prova, che si fa al livello 1
     massimo: 6, dopo: 'tribunale', costo: 42000, prezzo: 10000, saggio: 'fucina',
     prova: { vera: ['marina', 'tullio'], marina: ['vera', 'tullio'], selva: ['vera', 'marina'], tullio: ['vera', 'marina'], nerina: ['vera', 'tullio'], juan: ['vera', 'marina'],
-             cesira: ['linda', 'tullio'], linda: ['vera', 'cesira'], nilo: ['vera', 'cesira'], zeno: ['nilo', 'cesira'] },
+             cesira: ['linda', 'tullio'], linda: ['cesira', 'tullio'], nilo: ['vera', 'selva'], zeno: ['nilo', 'selva'] },
     // Juan non si vede finché non si finisce la sua quest: prima il boss di una regione, poi quello dell'altra, senza healer. Allora arriva un passante con una sfida per John e Jane da soli.
     // regione: dove si combatte. prezzo: quanto costa dopo la scommessa, che finisce sempre allo stesso modo. rilanci: la posta dopo ogni moneta persa
     // piani: i nemici si adeguano a John e Jane come le ombre del cimitero (gear, livelli, critici, skill tree, tratti). vita: quante volte il loro attacco messo insieme, danno: quanto toglie un colpo normale,
@@ -1325,7 +1325,7 @@ const DATI = {
       linda:  { ruolo: 'healer', elemento: 'acqua', dopo: 'giardino', vita: 82, attacco: 12, velocita: 102, colore: '#5f86a0',
                 skill: ['secchiata', 'risciacquo', 'ammollo'], passiva: 'acquaCorrente' },
       nilo:   { ruolo: 'assalto', elemento: 'acqua', dopo: 'giardino', vita: 88, attacco: 19, velocita: 106, colore: '#1f6b64',
-                skill: ['fiocina', 'arpione', 'strappo'], passiva: 'pescaGrossa' },
+                skill: ['fiocina', 'allAmo', 'strappo'], passiva: 'pescaGrossa' },
       zeno:   { ruolo: 'supporto', elemento: 'fuoco', dopo: 'giardino', vita: 92, attacco: 16, velocita: 110, colore: '#8a3a72',
                 skill: ['petardo', 'micciaLunga', 'girandola'], passiva: 'colori' },
     },
@@ -1368,7 +1368,7 @@ const DATI = {
 
       // arpiona: per tante mosse degli altri che colpiscono chi è agganciato lui tira la corda, che fa danni per "tira". strappa: molt in più su chi è agganciato, che si stacca
       fiocina: { costo: 0, guadagno: 1, bersaglio: 'nemico', molt: 1.0 },
-      arpione: { costo: 1, bersaglio: 'nemico', molt: 1.2, arpiona: 3, tira: 0.4 },
+      allAmo: { costo: 1, bersaglio: 'nemico', molt: 1.2, arpiona: 3, tira: 0.4 },
       strappo: { costo: 1, bersaglio: 'nemico', molt: 1.5, strappa: 1.2 },
 
       // accende: per tante sue mosse chi la riceve fa danni in più, di quanto lo dice "piu". risuona: di quanto sale la Risonanza
@@ -1417,11 +1417,11 @@ const DATI = {
       infornata:    { di: 'cesira', energia: 120, bersaglio: 'tutti', molt: 1.5, rogo: { molt: 0.5, turni: 2 } },
       panePerTutti: { di: 'cesira', energia: 100, bersaglio: 'party', scuda: 0.16, risana: 0.12 },
       crostaDura:   { di: 'cesira', dopo: 'giardino', energia: 90, bersaglio: 'se', provoca: true, crostaDura: 4, risponde: 0.9 },
-      piena:        { di: 'linda', energia: 150, bersaglio: 'party', curaParte: 0.25, rialza: 0.3, lava: true, semina: true },
+      granPiena:        { di: 'linda', energia: 150, bersaglio: 'party', curaParte: 0.25, rialza: 0.3, lava: true, semina: true },
       panniSporchi: { di: 'linda', energia: 110, bersaglio: 'tutti', molt: 1.3, lava: true, perMacchia: 0.2, macchie: 6 },
       liscivia:     { di: 'linda', dopo: 'giardino', energia: 90, bersaglio: 'tutti', molt: 1, corrode: 3 },
-      balena:       { di: 'nilo', energia: 110, bersaglio: 'nemico', molt: 3.8 },
-      rete:         { di: 'nilo', energia: 100, bersaglio: 'tutti', molt: 1.6, stordisce: 0.3 },
+      balena:       { di: 'nilo', energia: 110, bersaglio: 'nemico', molt: 3.7 },
+      retata:         { di: 'nilo', energia: 100, bersaglio: 'tutti', molt: 1.6, stordisce: 0.3 },
       mareGrosso:   { di: 'nilo', dopo: 'giardino', energia: 120, bersaglio: 'tutti', molt: 2.2 },
       fuochiArtificio: { di: 'zeno', energia: 120, bersaglio: 'tutti', molt: 1.4, accende: 1 },
       salvaReale:   { di: 'zeno', energia: 100, bersaglio: 'tutti', molt: 0.5, salve: 4 },
@@ -1497,12 +1497,12 @@ const DATI = {
       palaPagnotte: { slot: 'arma', per: 'cesira', ulti: 'panePerTutti', piu: { scuda: 0.06, risana: 0.05 }, come: 'palaDiFerro', da: 'teatro' },
       grembiuleCrosta: { slot: 'armatura', per: 'cesira', ulti: 'crostaDura', piu: { crostaDura: 2 }, come: 'grembiulone', da: 'giardino' },
       grembiuleBucato: { slot: 'armatura', per: 'cesira', inDue: 0.3, come: 'grembiulone', da: 'teatro' },
-      mastelloPiena: { slot: 'arma', per: 'linda', ulti: 'piena', piu: { curaParte: 0.15, rialza: 0.3 }, come: 'mastello', da: 'teatro' },
+      mastelloPiena: { slot: 'arma', per: 'linda', ulti: 'granPiena', piu: { curaParte: 0.15, rialza: 0.3 }, come: 'mastello', da: 'teatro' },
       mastelloMacchie: { slot: 'arma', per: 'linda', ulti: 'panniSporchi', piu: { molt: 0.5, perMacchia: 0.05 }, come: 'mastello', da: 'teatro' },
       lenzuolaCenere: { slot: 'armatura', per: 'linda', ulti: 'liscivia', piu: { corrode: 2 }, come: 'lenzuola', da: 'giardino' },
       lenzuolaStese: { slot: 'armatura', per: 'linda', inDue: 0.3, come: 'lenzuola', da: 'teatro' },
       ramponeBalena: { slot: 'arma', per: 'nilo', ulti: 'balena', piu: { molt: 1.4 }, come: 'rampone', da: 'teatro' },
-      ramponeRete: { slot: 'arma', per: 'nilo', ulti: 'rete', piu: { molt: 0.4, stordisce: 0.2 }, come: 'rampone', da: 'teatro' },
+      ramponeRete: { slot: 'arma', per: 'nilo', ulti: 'retata', piu: { molt: 0.4, stordisce: 0.2 }, come: 'rampone', da: 'teatro' },
       cerataBurrasca: { slot: 'armatura', per: 'nilo', ulti: 'mareGrosso', piu: { molt: 0.7 }, come: 'cerata', da: 'giardino' },
       cerataPontile: { slot: 'armatura', per: 'nilo', inDue: 0.3, come: 'cerata', da: 'teatro' },
       mortaioFinale: { slot: 'arma', per: 'zeno', ulti: 'fuochiArtificio', piu: { molt: 0.6 }, come: 'mortaio', da: 'teatro' },
@@ -1544,8 +1544,8 @@ const DATI = {
       risciacquoLungo:   { ramo: 'linda', costo: 40, ritocca: { mossa: 'risciacquo', rimargina: 0.13 } },
       ammolloDoppio:     { ramo: 'linda', costo: 50, ritocca: { mossa: 'ammollo', ammolla: 2 } },
       correnteForte:     { ramo: 'linda', costo: 60, ritocca: { mossa: 'acquaCorrente', cura: 0.06 } },
-      pienaAlta:         { ramo: 'linda', costo: 80, ritocca: { mossa: 'piena', rialza: 0.5 } },
-      cordaLunga:        { ramo: 'nilo', costo: 40, ritocca: { mossa: 'arpione', arpiona: 4 } },
+      pienaAlta:         { ramo: 'linda', costo: 80, ritocca: { mossa: 'granPiena', rialza: 0.5 } },
+      cordaLunga:        { ramo: 'nilo', costo: 40, ritocca: { mossa: 'allAmo', arpiona: 4 } },
       strappoSecco:      { ramo: 'nilo', costo: 50, ritocca: { mossa: 'strappo', strappa: 1.7 } },
       pescaPiuGrossa:    { ramo: 'nilo', costo: 60, ritocca: { mossa: 'pescaGrossa', grossa: 0.35 } },
       balenaPiuBianca:   { ramo: 'nilo', costo: 80, ritocca: { mossa: 'balena', molt: 4.8 } },
@@ -2558,13 +2558,13 @@ const TESTI = {
                        radunoStretto: 'Herds the enemies together and delays them by {percentoStordisce}% of a turn: until his next turn, single-target attacks hit them all. Not twice in a row. Charges his ultimate by {carica} more.' },
         sfondamento: { nome: 'Breach', testo: '{danno} damage and a one-turn stun. Shields, glass, defense and resistances at zero for {spacca} actions; the last two return from the 2nd, or once Juan falls.' },
         palaCalda: { nome: 'Hot Peel', testo: '{danno} damage.' },
-        crosta: { nome: 'Crust', testo: 'Until her next turn, single-target hits go to her and she takes {percentoRiduce}% less damage. Whoever hits her gets a Fire trace and burns for {brucia} a turn, {turni} turns.' },
+        crosta: { nome: 'Crust', testo: 'Until her turn she draws single hits and takes {percentoRiduce}% less damage. Whoever hits her gets a Fire trace and burns: {brucia} a turn, {turni} turns.' },
         forno: { nome: 'Open Oven', testo: '{danno} damage to all enemies, and their next hit is {percentoSmorza}% weaker.' },
         secchiata: { nome: 'Bucketful', testo: '{danno} damage.' },
         risciacquo: { nome: 'Rinse', testo: 'Heals everyone for {percento}% of their health and washes off greasepaint, slows, scorches and low morale.' },
         ammollo: { nome: 'Soak', testo: 'Heals an ally for {percento}% of their health. Greasepaint, slows, scorches and low morale slip off before they stick: {ammolla}.' },
         fiocina: { nome: 'Fish Spear', testo: '{danno} damage.' },
-        arpione: { nome: 'On the Hook', testo: '{danno} damage and hooks the enemy, one at a time. Each move by someone else that hits it makes him pull the rope: {corda} damage, {colpi} times.' },
+        allAmo: { nome: 'On the Hook', testo: '{danno} damage and hooks the enemy, one at a time. Each move by someone else that hits it makes him pull the rope: {corda} damage, {colpi} times.' },
         strappo: { nome: 'Rip Free', testo: '{danno} damage. On a hooked enemy {strappo}, and the hook comes off.' },
         petardo: { nome: 'Firecracker', testo: '{danno} damage.' },
         micciaLunga: { nome: 'Long Fuse', testo: 'An ally deals +{percento}% damage with their next {colpi} moves or ultimates. Not on himself.' },
@@ -2610,11 +2610,11 @@ const TESTI = {
         infornata: { nome: 'Fresh Batch', testo: '{danno} damage to all enemies, who then burn for {brucia} at the start of their turn, for {turni} turns.' },
         panePerTutti: { nome: 'Bread for Everyone', testo: 'Everyone gets a shield of {scudo} and recovers {percentoRisana}% health.' },
         crostaDura: { nome: 'Hard Crust', testo: 'Until her turn she has Crust on. She also strikes back at whoever hits her, for {danno} damage: the next {colpi} times.' },
-        piena: { nome: 'Great Flood', testo: 'Washes everyone clean and heals {percento}%. Revives the fallen at {percentoRialza}%, once each per fight. Enemies without a trace get a Water one.' },
+        granPiena: { nome: 'Great Flood', testo: 'Washes everyone clean and heals {percento}%. Revives the fallen at {percentoRialza}%, once each per fight. Enemies without a trace get a Water one.' },
         panniSporchi: { nome: 'Dirty Laundry', testo: '{danno} damage to all enemies. Washes the whole squad: +{ognuna} for each effect that comes off, up to {macchie}.' },
         liscivia: { nome: 'Lye', testo: '{danno} damage to all enemies. For {turni} of their turns they lose {percentoCorrode}% defense.' },
         balena: { nome: 'White Whale', testo: '{danno} damage to one enemy.' },
-        rete: { nome: 'Dragnet', testo: '{danno} damage to all enemies, and each loses {percentoStordisce}% of a turn.' },
+        retata: { nome: 'Dragnet', testo: '{danno} damage to all enemies, and each loses {percentoStordisce}% of a turn.' },
         mareGrosso: { nome: 'Heavy Seas', testo: '{danno} damage to all enemies.' },
         fuochiArtificio: { nome: 'Fireworks', testo: '{danno} damage to all enemies. Then everyone has a lit fuse: +{percentoMiccia}% damage, moves: {usi}.' },
         salvaReale: { nome: 'Royal Salute', testo: '{colpi} volleys on all enemies: {danno} damage each.' },
@@ -2625,7 +2625,7 @@ const TESTI = {
       gear: {
         torciaMeriggio: 'High Noon Torch', torciaCrepuscolo: 'Dusk Torch', pastranoPece: 'Pitch Coat', pastranoCompari: 'Coat for Two', maglioFrangenti: 'Breaker Maul', maglioBonaccia: 'Dead Calm Maul', usbergoMarea: 'High Tide Hauberk', usbergoOrmeggio: 'Mooring Hauberk', falcettoGemme: 'Budding Sickle', falcettoRovi: 'Bramble Sickle', cortecciaMuschio: 'Mossy Robe', cortecciaInnesto: 'Grafted Robe', diapasonTemporale: 'Thunderstorm Fork', diapasonSereno: 'Clear Sky Fork', impermeabileTensione: 'High Voltage Coat', impermeabileMassa: 'Grounded Coat', alambiccoPeste: 'Plague Alembic', alambiccoMosto: 'Must Alembic', tunicaLinfa: 'Sap Tunic', tunicaMicelio: 'Mycelium Tunic', lanciaCarica: 'Charging Lance', lanciaMandriano: 'Herder\'s Lance', bardaturaNitrito: 'Neighing Barding', bardaturaSelle: 'Two-saddle Barding',
         palaInfornate: 'Morning Peel', palaPagnotte: 'Loaf Peel', grembiuleCrosta: 'Crusted Apron', grembiuleBucato: 'Washday Apron', mastelloPiena: 'Flood Tub', mastelloMacchie: 'Stain Tub', lenzuolaCenere: 'Ash Sheets', lenzuolaStese: 'Hung Sheets', ramponeBalena: 'Whale Lance', ramponeRete: 'Net Lance', cerataBurrasca: 'Gale Oilskin', cerataPontile: 'Pier Oilskin', mortaioFinale: 'Finale Mortar', mortaioParata: 'Parade Mortar', giubbaSegnali: 'Signal Jacket', giubbaChiatta: 'Barge Jacket',
-        palaDiFerro: 'Iron Peel', grembiulone: 'Leather Apron', mastello: 'Washtub', lenzuola: 'Wet Sheets', rampone: 'Whaling Lance', cerata: 'Oilskin', mortaio: 'Hand Mortar', giubba: 'Scorched Jacket', matterello: 'Rolling Pin', asseDaBucato: 'Washboard', doppiaFiocina: 'Double Spear', bengala: 'Sparkler',
+        palaDiFerro: 'Iron Peel', grembiulone: 'Oven Apron', mastello: 'Washtub', lenzuola: 'Wet Sheets', rampone: 'Whaling Lance', cerata: 'Oilskin', mortaio: 'Hand Mortar', giubba: 'Scorched Jacket', matterello: 'Rolling Pin', asseDaBucato: 'Washboard', doppiaFiocina: 'Double Spear', bengala: 'Sparkler',
         torcia: 'Torch', pastrano: 'Singed Coat', falcetto: 'Sickle', corteccia: 'Bark Robe', maglio: 'Tide Maul', usbergo: 'Shell Hauberk', forcone: 'Tuning Fork', impermeabile: 'Oilcloth Coat', alambicco: 'Alembic', tunica: 'Stained Tunic', giostra: 'Jousting Lance', bardatura: 'Barding', acciarino: 'Fire Striker', ancora: 'Anchor', annaffiatoio: 'Copper Watering Can', parafulmine: 'Lightning Rod', falceRaccolto: 'Reaping Scythe', lanciaSpezzata: 'Broken Lance' },
       nodi: {
         micciaRapida: { nome: 'Quick Fuse', testo: 'Reactions she triggers deal +{dopo}% damage instead of +{prima}%.' },
@@ -2667,7 +2667,7 @@ const TESTI = {
         micciaTripla: { nome: 'Longer Still', testo: 'Long Fuse lasts {dopo} moves instead of {prima}.' },
         girandolaDoppia: { nome: 'Double Pinwheel', testo: 'Pinwheel gives +{dopo} Resonance instead of +{prima}.' },
         coloriVivi: { nome: 'Brighter Colors', testo: 'Colors gives {dopo} energy instead of {prima}.' },
-        granFinaleZeno: { nome: 'Encore', testo: 'After Fireworks everyone\'s fuse lasts {dopo} moves instead of {prima}.' },
+        granFinaleZeno: { nome: 'One More Bang', testo: 'After Fireworks everyone\'s fuse lasts {dopo} moves instead of {prima}.' },
       },
       traccia: { nome: 'Trace', testo: 'A hit leaves its element on the enemy. A hit of another element uses it up and triggers a reaction.' },
       risonanza: { nome: 'Resonance', testo: '+1 for each reaction different from the one before. Repeating one resets it. At {massimo}, the next reaction is worth x{molt}, then it starts again from zero.' },
@@ -3496,13 +3496,13 @@ const TESTI = {
                        radunoStretto: 'Ammassa i nemici e li ritarda del {percentoStordisce}% di un turno: fino al suo prossimo turno gli attacchi su uno solo li colpiscono tutti. Mai due volte di fila. Carica la sua ulti di altri {carica}.' },
         sfondamento: { nome: 'Sfondamento', testo: '{danno} danni e stordisce per un turno. Scudi, vetro, difesa e resistenze a zero per {spacca} azioni; le ultime due tornano dalla seconda, o se cade Juan.' },
         palaCalda: { nome: 'Pala calda', testo: '{danno} danni.' },
-        crosta: { nome: 'Crosta', testo: 'Fino al suo prossimo turno i colpi a bersaglio singolo vanno a lei, che subisce il {percentoRiduce}% di danni in meno. Chi la colpisce prende la traccia di Fuoco e brucia: {brucia} a turno, per {turni} turni.' },
+        crosta: { nome: 'Crosta', testo: 'Fino al suo turno attira i colpi singoli e subisce il {percentoRiduce}% in meno. Chi la colpisce prende la traccia di Fuoco e brucia: {brucia} a turno, {turni} turni.' },
         forno: { nome: 'Forno aperto', testo: '{danno} danni a tutti i nemici, e il loro prossimo colpo fa il {percentoSmorza}% di danni in meno.' },
         secchiata: { nome: 'Secchiata', testo: '{danno} danni.' },
         risciacquo: { nome: 'Risciacquo', testo: 'Cura a tutti il {percento}% della vita e lava via cerone, lentezza, scottature e sconforto.' },
         ammollo: { nome: 'Ammollo', testo: 'Cura a un alleato il {percento}% della vita. Cerone, lentezza, scottature e sconforto scivolano via prima di attaccarsi: {ammolla}.' },
         fiocina: { nome: 'Fiocina', testo: '{danno} danni.' },
-        arpione: { nome: 'All\'amo', testo: '{danno} danni e aggancia il nemico, uno solo alla volta. Ogni mossa di un altro che lo colpisce gli fa tirare la corda: {corda} danni, {colpi} volte.' },
+        allAmo: { nome: 'All\'amo', testo: '{danno} danni e aggancia il nemico, uno solo alla volta. Ogni mossa di un altro che lo colpisce gli fa tirare la corda: {corda} danni, {colpi} volte.' },
         strappo: { nome: 'Strappo', testo: '{danno} danni. Su chi è agganciato {strappo}, e l\'amo si stacca.' },
         petardo: { nome: 'Petardo', testo: '{danno} danni.' },
         micciaLunga: { nome: 'Miccia lunga', testo: 'Un alleato fa +{percento}% danni con le sue prossime {colpi} mosse o ulti. Non su di sé.' },
@@ -3548,11 +3548,11 @@ const TESTI = {
         infornata: { nome: 'Infornata', testo: '{danno} danni a tutti i nemici, che poi bruciano: {brucia} a inizio turno, per {turni} turni.' },
         panePerTutti: { nome: 'Pane per tutti', testo: 'Tutti ricevono uno scudo di {scudo} e recuperano il {percentoRisana}% della vita.' },
         crostaDura: { nome: 'Crosta dura', testo: 'Fino al suo turno ha addosso la Crosta. E a chi la colpisce risponde, con {danno} danni: le prossime {colpi} volte.' },
-        piena: { nome: 'Gran piena', testo: 'Lava tutti e cura il {percento}% della vita. Rialza chi è caduto al {percentoRialza}%, una volta a testa per scontro. I nemici senza traccia prendono quella d\'Acqua.' },
+        granPiena: { nome: 'Gran piena', testo: 'Lava tutti e cura il {percento}% della vita. Rialza chi è caduto al {percentoRialza}%, una volta a testa per scontro. I nemici senza traccia prendono quella d\'Acqua.' },
         panniSporchi: { nome: 'Panni sporchi', testo: '{danno} danni a tutti i nemici. Lava tutta la squadra: +{ognuna} per ogni effetto che viene via, fino a {macchie}.' },
         liscivia: { nome: 'Liscivia', testo: '{danno} danni a tutti i nemici. Per {turni} loro turni perdono il {percentoCorrode}% di difesa.' },
         balena: { nome: 'Balena bianca', testo: '{danno} danni a un nemico.' },
-        rete: { nome: 'Rete a strascico', testo: '{danno} danni a tutti i nemici, e ognuno perde il {percentoStordisce}% di un turno.' },
+        retata: { nome: 'Rete a strascico', testo: '{danno} danni a tutti i nemici, e ognuno perde il {percentoStordisce}% di un turno.' },
         mareGrosso: { nome: 'Mare grosso', testo: '{danno} danni a tutti i nemici.' },
         fuochiArtificio: { nome: 'Fuochi d\'artificio', testo: '{danno} danni a tutti i nemici. Poi tutti hanno la miccia accesa: +{percentoMiccia}% danni, mosse: {usi}.' },
         salvaReale: { nome: 'Salva reale', testo: '{colpi} salve su tutti i nemici: {danno} danni l\'una.' },
@@ -4769,7 +4769,7 @@ function creaRegole(DATI) {
     rocciaLame: () => ({ colpi: usiPassiva(p, 'fuoriTurno'), percento: Math.round(difende(p, 'agguato', nodo(p, 'spallaDura', 'smorza', D.skill.agguato.smorza)) * 100) }),
     soffiareSulFuoco: () => ({ braci: D.passive.soffiaFuoco.braci }),
     micciaTuono: () => ({ percento: Math.round(ritoccata(p.nodi, 'miccia').danno * 100), colpi: ritoccata(p.nodi, 'tuono').colpi }),
-    colpiDiCorda: () => ({ colpi: ritoccata(p.nodi, 'arpione').arpiona, percento: Math.round(D.skill.arpione.tira * 100) }),
+    colpiDiCorda: () => ({ colpi: ritoccata(p.nodi, 'allAmo').arpiona, percento: Math.round(D.skill.allAmo.tira * 100) }),
     crostaETuono: () => ({ turni: D.skill.crosta.turni, colpi: ritoccata(p.nodi, 'tuono').colpi }),
     acquaEColori: () => ({ percento: Math.round(ritoccata(p.nodi, 'acquaCorrente').cura * 100), energia: ritoccata(p.nodi, 'colori').energia, volte: D.passive.colori.volte }),
     acquaRadici: () => ({ percento: Math.round(REAZIONI.fioritura.cura * (1 + ritoccata(p.nodi, 'radici').fioritura) * 100), percentoPrima: Math.round(REAZIONI.fioritura.cura * 100) }),
@@ -6689,12 +6689,12 @@ function creaRegole(DATI) {
   }
   const dannoRisposta = (s, e, b, molt) => dannoFuoriTurno(s, e, molt) * (b ? (1 - resiste(b, elementoDi(e))) * controGrossi(s, e, b) : 1);
   // Arpione: ogni mossa di un altro che colpisce chi è agganciato fa tirare la corda a Nilo
-  const tiraCorda = (s, e, b) => dannoRisposta(s, e, b, conNodi(s, 'arpione').tira * piuSkill(s, 'arpione'));
+  const tiraCorda = (s, e, b) => dannoRisposta(s, e, b, conNodi(s, 'allAmo').tira * piuSkill(s, 'allAmo'));
   function strattona(s, ev, autori, bersagli) {
-    const e = s.gilda && chiFa(s, 'arpione'), n = e && bersagli.find(b => b.arpionato && b.pv > 0);
+    const e = s.gilda && chiFa(s, 'allAmo'), n = e && bersagli.find(b => b.arpionato && b.pv > 0);
     if (!n || e.pv <= 0 || autori.includes(e)) return;
     cambia(ev, n, { arpionato: n.arpionato - 1 });
-    rispondeCon(s, ev, e, n, conNodi(s, 'arpione').tira * piuSkill(s, 'arpione'), 'corda');
+    rispondeCon(s, ev, e, n, conNodi(s, 'allAmo').tira * piuSkill(s, 'allAmo'), 'corda');
   }
   function arpiona(s, ev, b, volte) {         // uno solo alla volta
     for (const n of vivi(s.nemici)) if (n !== b && n.arpionato) cambia(ev, n, { arpionato: 0 });
@@ -6830,7 +6830,7 @@ function creaRegole(DATI) {
   function dannoIntero(s, idSkill, b) {
     const spalla = conPassiva(s, 'fuoriTurno'), insieme = mossa(idSkill).insieme && compagno(s).pv > 0 ? dannoInsiemeA(s) : 0;
     const raffica = D.skill[idSkill]?.molt && spalla && spalla.id !== s.attore && spalla.pv > 0 && spalla.raffica ? dannoFuoriTurno(s, spalla, D.ulti.toccaAMe.moltRaffica) : 0;
-    const pescatore = b.arpionato && mossa(idSkill).molt && chiFa(s, 'arpione'), corda = pescatore?.pv > 0 && !autoriDi(s, idSkill).includes(pescatore) ? tiraCorda(s, pescatore, b) : 0;   // lo strattone di Nilo arriva prima che la mossa finisca
+    const pescatore = b.arpionato && mossa(idSkill).molt && chiFa(s, 'allAmo'), corda = pescatore?.pv > 0 && !autoriDi(s, idSkill).includes(pescatore) ? tiraCorda(s, pescatore, b) : 0;   // lo strattone di Nilo arriva prima che la mossa finisca
     return dannoPrevisto(s, idSkill, b) + Math.round((insieme + raffica + corda) * riduzione(s, b) + dannoFisso(s, idSkill, b));
   }
   // Con Coda di cometa le braci di Fiammata e Divampa vanno sotto allo scudo. Se però tutta la mossa basta a romperlo, lo rompe e basta.
@@ -7325,7 +7325,7 @@ function creaRegole(DATI) {
     for (const e of vivi(s.eroi)) if (e.impeto) cambia(ev, e, { impeto: e.impeto - 1 });
     for (const n of vivi(s.nemici)) {
       if (n.spaccato) cambia(ev, n, { spaccato: inPiedi ? n.spaccato - 1 : 0 });
-      if (n.arpionato && !(chiFa(s, 'arpione')?.pv > 0)) cambia(ev, n, { arpionato: 0 });   // la corda la tiene lui
+      if (n.arpionato && !(chiFa(s, 'allAmo')?.pv > 0)) cambia(ev, n, { arpionato: 0 });   // la corda la tiene lui
     }
   }
 
@@ -8431,7 +8431,7 @@ function creaRegole(DATI) {
       if (k.ammolla && bersagli[0].ammollo < k.ammolla) v += nemici.some(n => sporcano(n)) ? 0.4 : 0.05;
       if (k.afa) v += arrivanoTutti.filter(([n]) => !n.afa).reduce((t, [, i]) => t + i.colpi.reduce((q, c) => q + (c.danno + c.assorbito) / unita(s, c.id).pvMax * (c.cade ? 2 : 1), 0), 0) * k.smorza * 4;
       if (k.arpiona && dannoPrevisto(s, id, bersagli[0]) < bersagli[0].pv) v += k.tira * Math.max(0, k.arpiona - Math.max(0, ...nemici.map(n => n.arpionato))) * 0.8;
-      if (k.strappa && bersagli[0].arpionato) v -= conNodi(s, 'arpione').tira * bersagli[0].arpionato * 0.8;
+      if (k.strappa && bersagli[0].arpionato) v -= conNodi(s, 'allAmo').tira * bersagli[0].arpionato * 0.8;
       if (k.accende) v += (bersagli[0].attacco * grinta(bersagli[0])) / (eroe.attacco * grinta(eroe)) * k.piu * (k.accende - bersagli[0].acceso) * 1.3;
       if (k.risuona && s.risonanza < RISONANZA.massimo) v += 0.2 * k.risuona;
       if (k.sovraccarica) v += k.piu * D.passive.tuono.molt * (k.sovraccarica - eroe.sovraccarico);
@@ -8915,6 +8915,7 @@ function creaRegole(DATI) {
   // Si vede e si assume: Juan dopo la sua quest, chi ha "dopo" finita quella regione
   const nellaGilda = (p, id) => dellaGilda(id) && (id !== DATI.gilda.quest.chi || p.quest >= SEGRETO) && (!DATI.gilda.personaggi[id].dopo || p.completate[DATI.gilda.personaggi[id].dopo] > 0);
   const primiGilda = Object.keys(DATI.gilda.personaggi).filter(id => id !== DATI.gilda.quest.chi && !DATI.gilda.personaggi[id].dopo);   // quelli che c'erano dall'inizio: la quest di Juan guarda solo loro
+  const inVetrina = p => Object.keys(DATI.gilda.personaggi).filter(id => id === DATI.gilda.quest.chi || nellaGilda(p, id));   // chi si vede nella sede: Juan sempre, anche solo come sagoma, chi ha "dopo" quando si può assumere
   // Tra tutti questi chi va, se nessuno ha scelto: uno per ruolo e poi gli altri, nell'ordine in cui sono
   const POSTI_GILDA = ['tank', 'healer', 'assalto', 'spalla', 'dot', 'capitano', 'supporto'];
   function conRuoli(ids, quanti) {
@@ -9788,6 +9789,7 @@ function creaRegole(DATI) {
       for (const k of MATERIALI) p.materiali[k] = intero(v.materiali[k] ?? 0);
       for (const id of idRegioni) p.scalati[id] = intero(v.scalati[id] ?? 0, pianiDi(id).length);
       p.quest = intero(v.quest, SEGRETO);
+      for (const id of idRegioni) p.completate[id] = intero(v.completate[id] ?? 0);   // prima della gilda: metà dei suoi si assume solo finita una regione
       if (v.gilda !== null) {
         p.gilda = [];
         for (const id of noti(v.gilda, DATI.gilda.personaggi)) { if (!nellaGilda(p, id)) throw new Error('quest non finita'); accogliInGilda(p, id); }
@@ -9816,7 +9818,6 @@ function creaRegole(DATI) {
       if (!idProtagonisti.includes(v.guida)) throw new Error('guida sconosciuta');
       p.guida = v.guida;
       for (const id of Object.keys(p.vinti)) p.vinti[id] = intero(v.vinti[id] ?? 0);
-      for (const id of idRegioni) p.completate[id] = intero(v.completate[id] ?? 0);
       for (const id of tombe) p.ombre[id] = intero(v.ombre[id] ?? 0);
       p.bestiario = leggiBestiario(v.bestiario);
       for (const [e, id] of Object.entries(v.proprie)) if (Object.hasOwn(D.personaggi, e)) scegliPropria(p, e, id);
@@ -9871,7 +9872,7 @@ function creaRegole(DATI) {
            lezioni, lezioneAperta, iniziaLezione, passoLezione, avantiLezione, seguiLezione, intantoLibero,
            iniziaGilda, dellaGilda, gildaAperta, costruisciGilda, arruola, iniziaSeconda, iniziaSaggio, tuttaLaGilda, dati: D, colpitiCon, reazioniPreviste, valoriReazione, risonanzaDi,
            regioneOndate, iniziaOndate, bottino, aumentoOndata, minibossOndata, inFondo, rilancioOndata, parteNodi, siAdatta, valoriDi, rilancia, esciOndate, iniziaRun, scegliGuida, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, qualeTesto, valoriNodo, unici, uniciDi, uniciPresi,
-           fila, pianiDi, pianiRun, pianoAttuale, difesa, intervallo, suUno, radunati, passante, nellaGilda, primiGilda, propostaGilda, prezzoGilda, iniziaSfida, mete, stagioneDi, scambiaMete, entraMeta, conMete, mancaGilda, tutti, tocca, monetaDi, desidera, bloccoDesiderio, desiderioAutomatico, chiPaga, resaDesiderio: resa, conDebiti, pattiPoi, regioneAperta, regioniAperte, regioniProssime,
+           fila, pianiDi, pianiRun, pianoAttuale, difesa, intervallo, suUno, radunati, passante, nellaGilda, primiGilda, inVetrina, propostaGilda, prezzoGilda, iniziaSfida, mete, stagioneDi, scambiaMete, entraMeta, conMete, mancaGilda, tutti, tocca, monetaDi, desidera, bloccoDesiderio, desiderioAutomatico, chiPaga, resaDesiderio: resa, conDebiti, pattiPoi, regioneAperta, regioniAperte, regioniProssime,
            nuovaRun, primoGiro, stradeAperte, scegliStrada, oroTrovato, categoriaDi, aiutati, siCombinano, combinati, riposa, potenziabili, intesaMassima, avanza: conScotta(avanza), conta, risolviParata: conScotta(risolviParata), caricaPropria, valoriEnergia, posizioneParata, esitoParata, parataAutomatica, valoriParata, parante, esegui: conScotta(esegui), lanciaUlti: conScotta(lanciaUlti), bloccoUlti, ultiDi, ultiScelta, ultiInsieme, ultiInDue, inDuePer, inDueAperta, costoPropria, energiaMassima, autoriDi, runInDue, ultiPer, ultiAperteDi, propriaDi, scegliPropria, ultiAperte, scegliUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, barraTurni, intenzione, blocco,
            gruppo,
            restituisceOra: n => !!rendeOra(n), regolaAttiva, premioPrevisto, parteColpo, coperte, vitaNascosta, giraCarta, cartaAutomatica, ritornoPrevisto, bersagliValidi, colpisceTutti, dannoPrevisto, spostamentiPrevisti, rimbalzo, riverberoPrevisto, rovente, puntiMassimi, conPubblico, annoia, round, furia, roundTotali,

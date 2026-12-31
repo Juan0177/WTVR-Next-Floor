@@ -3,7 +3,7 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI: VERI, TESTI, creaRegole } = require('./carica')({ difese: false });
 const DATI = JSON.parse(JSON.stringify(VERI));
 DATI.generali.critProbabilita = 0;            // niente critici: i danni sono esatti
-const R = creaRegole(DATI), D = R.dati, G = DATI.gilda, TUTTI = Object.keys(G.personaggi), STORIA = Object.keys(DATI.personaggi).filter(id => R.ultiDi(id));
+const R = creaRegole(DATI), D = R.dati, G = DATI.gilda, TUTTI = Object.keys(G.personaggi), SEI = require('./carica').seiGilda(DATI), STORIA = Object.keys(DATI.personaggi).filter(id => R.ultiDi(id));
 const copia = x => JSON.parse(JSON.stringify(x)), vicino = (a, b, detto = '') => assert.ok(Math.abs(a - b) <= 3, `${detto} ${a} contro ${b}`);
 const dellaGilda = id => TUTTI.includes(D.ulti[id].di);
 
@@ -13,20 +13,20 @@ function progressi({ finite = Object.keys(DATI.regioni), nodi = [] } = {}) {
   p.reclute = [...STORIA]; p.nodi = nodi;
   return p;
 }
-// Uno scontro con i nemici fermi e forti, e tutti carichi. chi: i compagni della storia, o "gilda"
+// Uno scontro con i nemici fermi e forti, e tutti carichi. chi: i compagni della storia, "gilda" per i primi sei o "nuovi" per gli ultimi quattro
 function scontro(chi, { quanti = 3, proprie = {}, regole = R, finite } = {}) {
   const p = Object.assign(progressi({ finite }), { proprie });
-  const s = chi === 'gilda' ? regole.iniziaGilda(p, 7, 'cripta', TUTTI) : regole.nuovaRun(7, p, false, 'cripta', 0, null, ['lui', 'lei', ...chi]), modello = copia(s.nemici[0]);
+  const s = typeof chi === 'string' ? regole.iniziaGilda(p, 7, 'cripta', chi === 'gilda' ? SEI : TUTTI.filter(id => !SEI.includes(id))) : regole.nuovaRun(7, p, false, 'cripta', 0, null, ['lui', 'lei', ...chi]), modello = copia(s.nemici[0]);
   s.nemici = Array.from({ length: quanti }, (_, i) => ({ ...copia(modello), id: 'p' + i, tipo: 'scheletro', pv: 1e6 - i * 1000, pvMax: 1e6, attacco: 1, mira: s.eroi[0].id, turni: 0, attesa: 300 }));
   for (const e of s.eroi) Object.assign(e, { critico: 0, eccesso: 0, critDanno: 0, pv: 1000, pvMax: 1000, attacco: 100, attesa: 200, energia: e.energiaMassima, tuono: 0 });
   Object.assign(s, { punti: 3, intesa: 0, energia: 0, fase: 'azione', attore: s.eroi[0].id });
   return { s, n: s.nemici[0], ...Object.fromEntries(s.eroi.map(e => [e.id, e])) };
 }
-const per = id => (dellaGilda(id) ? 'gilda' : [D.ulti[id].di, D.ulti[id].con]);
+const per = id => (dellaGilda(id) ? (SEI.includes(D.ulti[id].di) ? 'gilda' : 'nuovi') : [D.ulti[id].di, D.ulti[id].con]);
 const danni = (ev, id) => ev.filter(e => e.tipo === 'danno' && (!id || e.id === id)).reduce((t, e) => t + e.valore, 0);
 
-test('ogni compagno è in due coppie, la Prefica solo in quella con Elio, sempre con uno della sua squadra, e la ulti insieme c\'è solo con tutti e due', () => {
-  const COPPIE = { prefica: 1, assassino: 3 };   // chiesto da Juan: lei ha una sola ulti in due, ed è con Elio
+test('ogni compagno è in due coppie, la Prefica solo in quella con Elio e gli ultimi quattro della gilda in una, sempre con uno della sua squadra, e la ulti insieme c\'è solo con tutti e due', () => {
+  const COPPIE = { prefica: 1, assassino: 3, cesira: 1, linda: 1, nilo: 1, zeno: 1 };   // chiesto da Juan: lei ha una sola ulti in due, ed è con Elio. I quattro arrivati dopo il Giardino ne hanno una a testa
   for (const id of [...STORIA, ...TUTTI]) assert.equal(R.inDuePer(id).length, COPPIE[id] ?? 2, id);
   for (const id of R.ultiInDue) {
     const { di, con } = D.ulti[id];
@@ -53,7 +53,8 @@ test('serve l\'energia di tutti e due, in piedi, e ognuno paga il costo della su
     const altro = R.unita(s, D.ulti[id][manca === 'di' ? 'con' : 'di']), prima = altro.energia, suo = serveA(s, altro, id), ev = R.lanciaUlti(s, id);
     assert.ok(ev);
     // chi si carica quando gli altri attaccano può averne già ripresa un po'
-    const ripresa = x => (R.ultiScelta(x) && D.ulti[R.ultiScelta(x)].mira && D.ulti[id].bersaglio === 'tutti' ? D.ulti[R.ultiScelta(x)].mira : 0);
+    const colori = s.eroi.some(x => x.id === 'zeno') ? ev.filter(x => x.tipo === 'reazione').length * G.passive.colori.energia : 0;   // e con Zeno in squadra ogni reazione ne dà a tutti
+    const ripresa = x => colori + (R.ultiScelta(x) && D.ulti[R.ultiScelta(x)].mira && D.ulti[id].bersaglio === 'tutti' ? D.ulti[R.ultiScelta(x)].mira : 0);
     assert.equal(e.energia, ripresa(e), id); assert.equal(altro.energia, prima - suo + ripresa(altro), id);
   }
 });

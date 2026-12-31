@@ -1,7 +1,7 @@
 // La fine della run: il primato di tutta la run nelle regole, la pagina che lo racconta e "Ripeti", che ricomincia dalla stessa porta. node --test prove/fine.js
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const { ASPETTO, DATI, TESTI, R, Controller, Partita, schermata, dentro } = require('./schermata'), { MAPPE, mappaDi, CASELLA, TOMBE } = require('../grafica/mappe.js'), D = R.dati;
-const LINGUE = Object.keys(TESTI), FORMATI = [[640, 360], [360, 640], [1280, 720]], SEI = Object.keys(DATI.gilda.personaggi), copia = x => JSON.parse(JSON.stringify(x)), leggi = f => fs.readFileSync(path.join(__dirname, '../grafica', f), 'utf8');
+const LINGUE = Object.keys(TESTI), FORMATI = [[640, 360], [360, 640], [1280, 720]], SEI = require('./carica').seiGilda(DATI), copia = x => JSON.parse(JSON.stringify(x)), leggi = f => fs.readFileSync(path.join(__dirname, '../grafica', f), 'utf8');
 const Borgo = new Function('ASPETTO', 'DATI', 'D', 'R', 'TESTI', 'MAPPE', 'mappaDi', 'CASELLA', 'TOMBE', 'Phaser', 'Effetti', leggi('borgo.js') + leggi('quest.js') + '; return Borgo;')(ASPETTO, DATI, D, R, TESTI, MAPPE, mappaDi, CASELLA, TOMBE, { Scene: class {} }, { fai() {} });
 
 // Tutto finito, con la gilda al completo. squadra: chi va con John e Jane

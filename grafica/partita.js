@@ -114,8 +114,9 @@ class Partita {
   }
 
   // --- Dentro e fuori dalla torre --------------------------------------
-  // Chi della gilda va in squadra: tutti quelli assunti, meno chi si è lasciato nella sede
-  get squadraGilda() { return (this.progressi.gilda || []).filter(id => !this.riserve.includes(id)); }
+  // Chi della gilda va in squadra: tutti quelli assunti, meno chi si è lasciato nella sede. Se sono più dei posti le regole ne propongono sei, e gli altri aspettano lì
+  get squadraGilda() { return R.propostaGilda(this.progressi, (this.progressi.gilda || []).filter(id => !this.riserve.includes(id))); }
+  get nellaSede() { const ci = this.squadraGilda; return (this.progressi.gilda || []).filter(id => !ci.includes(id)); }
   // seconda: va la squadra della gilda, che non tocca la run salvata al guardiano
   entra(daGuardiano, regione, seconda = false) {
     const seme = parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31);
@@ -297,7 +298,7 @@ class Partita {
   nomeSfidato({ tomba, volte }) { return this.nomeCapo(tomba) + this.perVolte(volte); }
   perVolte(volte) { return volte > 1 ? ' x' + volte : ''; }
   nomeRegione(id = this.stato.regione) { return this.t(`regioni.${id}.nome`); }
-  nomeMossa(id) { return this.t(`${D.ulti[id] ? 'ulti' : 'skill'}.${id}.nome`); }
+  nomeMossa(id) { return this.t(`${D.ulti[id] ? 'ulti' : D.passive[id] && !D.skill[id] ? 'passive' : 'skill'}.${id}.nome`); }
   nomeAzione(azione, chi, curato) {
     return this.t(`azioniNemici.${azione}`, { chi: curato ? this.nome(curato) : chi && this.t(`nemici.${chi}.nome`) });
   }

@@ -10,12 +10,14 @@ const MISURE = [[640, 360], [851, 424], [1276, 636], [1440, 760], [360, 640], [3
 const formato = (l, a) => ASPETTO.formati[a > l ? 'verticale' : 'orizzontale'].disponi(l, a);
 const separati = (p, q) => p[0] + p[2] <= q[0] || q[0] + q[2] <= p[0] || p[1] + p[3] <= q[1] || q[1] + q[3] <= p[1];
 
-// Una partita vera a metà di uno scontro, senza stanza. L'animazione non c'è: si segna che cosa partirebbe
+// La squadra della gilda in cui c'è quel personaggio: i primi sei, o gli ultimi quattro
+const conLui = id => { const sei = require('./carica').seiGilda(R.dati); return id === true || sei.includes(id) ? sei : Object.keys(R.dati.gilda.personaggi).filter(x => !sei.includes(x)); };
+// Una partita vera a metà di uno scontro, senza stanza. gilda: true o uno dei suoi. L'animazione non c'è: si segna che cosa partirebbe
 function scontro({ regione = 'castello', piano = 3, lingua = 'it', l = 640, a = 360, attore = 'lei', gilda = false, squadra = null } = {}) {
   const pr = R.nuoviProgressi();
   for (const m of [pr.completate, pr.vinti]) for (const id in m) m[id] = 1;
   pr.reclute = Object.keys(D.personaggi).filter(id => D.personaggi[id].ruolo !== 'protagonista' && !R.dellaGilda(id));
-  const stato = D.regioni[regione].stagioni && !squadra ? (s => (R.entraMeta(s), s))(R.iniziaRun(R.tuttaLaGilda(pr), 7, false, regione)) : squadra ? R.nuovaRun(7, pr, false, regione, 0, null, squadra) : gilda ? R.iniziaGilda(pr, 7, regione, Object.keys(R.dati.gilda.personaggi)) : R.nuovaRun(7, pr, false, regione);
+  const stato = D.regioni[regione].stagioni && !squadra ? (s => (R.entraMeta(s), s))(R.iniziaRun(R.tuttaLaGilda(pr), 7, false, regione)) : squadra ? R.nuovaRun(7, pr, false, regione, 0, null, squadra) : gilda ? R.iniziaGilda(pr, 7, regione, conLui(gilda)) : R.nuovaRun(7, pr, false, regione);
   if (stato.fase === 'percorso') R.scegliStrada(stato, 0);   // Casa: prima la porta, poi il lato
   if (stato.fase === 'lato') R.scegliLato(stato, 0);
   Object.assign(stato, { fase: 'azione', attore: gilda ? stato.eroi[0].id : attore, punti: 5 });
@@ -49,7 +51,7 @@ test('schede, ulti, punti e mosse stanno nello schermo e non si toccano, con qua
 
 test('nessuna descrizione viene tagliata, in tutte e due le lingue, prima e dopo aver scelto', () => {
   for (const lingua of LINGUE) for (const [l, a] of [[640, 360], [360, 640]]) for (const di of Object.keys(D.personaggi)) {
-    const gilda = R.dellaGilda(di), s = scontro({ lingua, l, a, gilda, regione: 'arena' }), { p, P, F, stato } = s;
+    const gilda = R.dellaGilda(di) && di, s = scontro({ lingua, l, a, gilda, regione: 'arena' }), { p, P, F, stato } = s;
     if (!stato.eroi.some(e => e.id === di)) continue;
     stato.attore = di;
     for (const id of D.personaggi[di].skill) for (const come of ['scelta', 'anteprima']) {
@@ -423,7 +425,7 @@ test('ogni reazione dice il suo nome, e la Risonanza che si vede è quella di qu
 const TUTTI = Object.keys(D.personaggi), diChi = (id, u) => (D.ulti[u].di ? id : 'coppia');
 test('toccando "energia" si legge la ulti giusta: il suo nome, quanta ne serve e i suoi numeri, per ogni personaggio', () => {
   for (const lingua of LINGUE) for (const id of TUTTI) for (const inScontro of [true, false]) {
-    const gilda = R.dellaGilda(id), { p, stato } = scontro({ lingua, gilda, regione: 'arena', ...(!gilda && !['lui', 'lei'].includes(id) && { squadra: ['lui', 'lei', id] }) });
+    const gilda = R.dellaGilda(id) && id, { p, stato } = scontro({ lingua, gilda, regione: 'arena', ...(!gilda && !['lui', 'lei'].includes(id) && { squadra: ['lui', 'lei', id] }) });
     if (!inScontro) p.stato = null;
     const u = R.ultiScelta(stato.eroi.find(e => e.id === id)) || stato.ulti, caso = `${lingua} ${id}`;
     for (const voce of ['energia', 'ulti']) {
@@ -439,7 +441,7 @@ test('toccando "energia" si legge la ulti giusta: il suo nome, quanta ne serve e
 test('i numeri spiegati sono quelli che le mosse danno davvero', () => {
   let provate = 0;
   for (const id of ['lui', 'lei', 'pietra', 'chierica', 'juan', 'vera']) {
-    const gilda = R.dellaGilda(id), { stato } = scontro({ gilda, regione: 'arena', ...(!gilda && !['lui', 'lei'].includes(id) && { squadra: ['lui', 'lei', id] }) });
+    const gilda = R.dellaGilda(id) && id, { stato } = scontro({ gilda, regione: 'arena', ...(!gilda && !['lui', 'lei'].includes(id) && { squadra: ['lui', 'lei', id] }) });
     for (const mossa of D.personaggi[id].skill) {
       const s = structuredClone(stato), k = D.skill[mossa], coppia = ['lui', 'lei'].includes(id);
       Object.assign(s, { attore: id, energia: 0, punti: 5, buff: [], nodi: s.nodi.filter(n => !D.nodi[n].energia) });
@@ -505,7 +507,7 @@ test('la targa delle ulti in due compare appena basta l\'energia, e le barre dic
     D.ulti[id].quota = quota;
     try {
       for (const lingua of LINGUE) for (const [l, a] of [[640, 360], [360, 640]]) {
-        const { p, P, stato, fatte } = scontro({ lingua, l, a, regione: 'arena', squadra: R.dellaGilda(di) ? null : ['lui', 'lei', di, con], gilda: R.dellaGilda(di) }), due = [di, con].map(x => R.unita(stato, x)), caso = `${lingua} ${l}x${a} ${id} ${quota}`;
+        const { p, P, stato, fatte } = scontro({ lingua, l, a, regione: 'arena', squadra: R.dellaGilda(di) ? null : ['lui', 'lei', di, con], gilda: R.dellaGilda(di) && di }), due = [di, con].map(x => R.unita(stato, x)), caso = `${lingua} ${l}x${a} ${id} ${quota}`;
         const vedi = () => { for (const e of stato.eroi) p.vista.get(e.id).energia = e.energia; return P.coppiePronte().map(c => c.id); };
         for (const e of stato.eroi) e.energia = 0;
         const { serveUno, serveDue } = R.valoriUlti(stato, id), serve = [serveUno, serveDue];
@@ -534,7 +536,7 @@ test('la targa delle ulti in due compare appena basta l\'energia, e le barre dic
 });
 test('le spiegazioni di spore, ulti in coppia e di ognuna di loro ci stanno, con l\'energia che serve a testa', () => {
   for (const lingua of LINGUE) for (const [l, a] of MISURE) for (const voce of ['spore', 'inDue', ...R.ultiInDue.map(u => 'ulti.' + u)]) {
-    const u = voce.split('.')[1], { p, P, F } = scontro({ lingua, l, a, regione: 'arena', gilda: !u || R.dellaGilda(D.ulti[u].di), squadra: u && !R.dellaGilda(D.ulti[u].di) ? ['lui', 'lei', D.ulti[u].di, D.ulti[u].con] : null }), { testo } = Glossario.spiega(voce, p), largo = Math.min(F.largo - 32, testo.length > 420 && F.largo > F.alto ? 430 : 330), alto = P.aCapo(testo, largo - 28).length * 15 + 56;
+    const u = voce.split('.')[1], { p, P, F } = scontro({ lingua, l, a, regione: 'arena', gilda: !u || (R.dellaGilda(D.ulti[u].di) && D.ulti[u].di), squadra: u && !R.dellaGilda(D.ulti[u].di) ? ['lui', 'lei', D.ulti[u].di, D.ulti[u].con] : null }), { testo } = Glossario.spiega(voce, p), largo = Math.min(F.largo - 32, testo.length > 420 && F.largo > F.alto ? 430 : 330), alto = P.aCapo(testo, largo - 28).length * 15 + 56;
     assert.ok(alto <= F.scena - 4, `${lingua} ${l}x${a} ${voce}: ${alto} su ${F.scena}`);
     assert.doesNotMatch(testo, /[{}]|undefined|NaN/, voce);
     if (u) { const v = R.valoriUlti(p.stato, u); assert.ok(testo.endsWith(`${p.nomeEroe(D.ulti[u].di)} ${v.serveUno}, ${p.nomeEroe(D.ulti[u].con)} ${v.serveDue}.`), testo); }
@@ -542,7 +544,7 @@ test('le spiegazioni di spore, ulti in coppia e di ognuna di loro ci stanno, con
 });
 test('la spiegazione di energia e ulti ci sta sullo schermo più piccolo', () => {
   for (const lingua of LINGUE) for (const [l, a] of MISURE) for (const u of Object.keys(D.ulti).filter(u => D.ulti[u].energia !== 0)) {
-    const gilda = D.ulti[u].di && R.dellaGilda(D.ulti[u].di), { p, P, F } = scontro({ lingua, l, a, gilda, regione: 'arena' });
+    const gilda = D.ulti[u].di && R.dellaGilda(D.ulti[u].di) && D.ulti[u].di, { p, P, F } = scontro({ lingua, l, a, gilda, regione: 'arena' });
     for (const voce of ['energia', 'ulti']) {
       const { testo } = Glossario.spiega(`${voce}@${u}`, p), largo = Math.min(F.largo - 32, testo.length > 420 && F.largo > F.alto ? 430 : 330), alto = P.aCapo(testo, largo - 28).length * 15 + 56;
       assert.ok(alto <= F.scena - 4, `${lingua} ${l}x${a} ${voce} ${u}: ${alto} su ${F.scena}`);

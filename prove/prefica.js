@@ -78,7 +78,7 @@ test('con Clara: niente punti abilità, e sei strati di demoralizzazione che non
 
 test('con Clara nella Stampede: gli strati ci sono dall\'inizio, e le squadre proposte non le mettono insieme', () => {
   const p = progressi();
-  p.gilda = Object.keys(DATI.gilda.personaggi);
+  p.gilda = require('./carica').seiGilda(DATI);
   for (const l of R.squadreProposte(p)) assert.ok(!R.rivali(l), l.join());
   const una = ['lui', 'lei', 'chierica', 'prefica', 'pietra', 'fuochista'], due = R.perStampede(p).filter(id => !una.includes(id)).slice(0, 6);
   const s = R.iniziaStampede(p, 1, [una, due]);

@@ -1,7 +1,7 @@
 // Il Pozzo come si vede e si tocca: la moneta, i debiti, chi attraversa la fila, chi rallenta e chi brucia. node --test prove/pozzo-pagine.js
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const { ASPETTO, DATI, TESTI, R, Partita, schermata, dentro } = require('./schermata'), leggi = f => fs.readFileSync(path.join(__dirname, '../grafica', f), 'utf8');
-const D = R.dati, G = DATI.gilda, SEI = Object.keys(G.personaggi), M = DATI.regioni.pozzo.moneta, DB = DATI.generali.debuff, lingue = Object.keys(TESTI), MISURE = [[640, 360], [851, 424], [1440, 760], [360, 640], [412, 915]];
+const D = R.dati, G = DATI.gilda, SEI = require('./carica').seiGilda(DATI), M = DATI.regioni.pozzo.moneta, DB = DATI.generali.debuff, lingue = Object.keys(TESTI), MISURE = [[640, 360], [851, 424], [1440, 760], [360, 640], [412, 915]];
 const avanza = new Map(JSON.parse(leggi('lib/carattere.json'))), larga = t => [...t].reduce((k, c) => k + (avanza.get(c.charCodeAt(0)) || 0), 0), segno = n => (n < 0 ? `−${-n}` : n > 0 ? `+${n}` : '0');
 const { Pannello, ETICHETTE, Stati, postoInFila } = new Function('ASPETTO', 'DATI', 'D', 'R', 'TESTI', 'segno', 'Phaser', leggi('mattoni.js') + leggi('stati.js') + leggi('glossario.js') + leggi('stanza.js') + require('./pannello') + '; return { Pannello, ETICHETTE, Stati, postoInFila };')(ASPETTO, DATI, D, R, TESTI, segno, { Scene: class {} });
 const separati = (p, q) => p.x + p.l <= q.x || q.x + q.l <= p.x || p.y + p.a <= q.y || q.y + q.a <= p.y;

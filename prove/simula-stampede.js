@@ -14,7 +14,7 @@ function progressi(R, tappa) {
   p.quest = 3;
   const massimo = Math.max(...fatte.map(id => DATI.regioni[id].livelloMassimo || 1)), livello = metà ? Math.round((massimo + DATI.regioni[fatte.at(-2)].livelloMassimo) / 2) : massimo;
   for (const id of Object.keys(DATI.personaggi)) { p.livelli[id] = livello; p.tempra[id] = 3; for (const k of DATI.personaggi[id].skill) p.livelliSkill[k] = R.massimoSkill(livello); }
-  p.gilda = Object.keys(DATI.gilda.personaggi);
+  p.gilda = require('./carica').seiGilda(DATI);
   gildaCresciuta(R, p);
   for (const id of Object.keys(D.gear)) if (D.gear[id].iniziale) p.gear[id] = D.gear[id].livelli.filter(l => !l.dopo || p.completate[l.dopo]).length - (metà && D.gear[id].slot !== 'arma' ? 1 : 0);
   p.sovratempra = metà ? [] : Object.keys(DATI.personaggi);

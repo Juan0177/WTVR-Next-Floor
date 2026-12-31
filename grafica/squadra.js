@@ -10,9 +10,9 @@ Object.assign(Schermate.prototype, {
   guardaDaCapo() { Controller.fuoco = null; this.rifai(); this.seguiScelta(); },
 
   // --- Le squadre che si possono formare --------------------------------------
-  // conGilda: la zona ne vuole due, e quella della gilda viene tutta
+  // conGilda: la zona ne vuole due, e quella della gilda viene al completo
   diStoria(conGilda = false) {
-    const { partita: p } = this, pr = p.progressi, squadra = R.squadra(pr), protagonista = id => D.personaggi[id].ruolo === 'protagonista', fuori = pr.reclute.filter(id => !squadra.includes(id)), gilda = conGilda ? pr.gilda || [] : [];
+    const { partita: p } = this, pr = p.progressi, squadra = R.squadra(pr), protagonista = id => D.personaggi[id].ruolo === 'protagonista', fuori = pr.reclute.filter(id => !squadra.includes(id)), gilda = conGilda ? R.propostaGilda(pr) : [];
     const fatto = azione => () => { azione(); this.cambiata(); };
     // Chi ha lo stesso ruolo di uno già in squadra può solo prendere il suo posto, anche se la squadra è piena
     const suoPosto = id => squadra.find(x => x !== id && !protagonista(x) && D.personaggi[x].ruolo === D.personaggi[id].ruolo);
@@ -30,11 +30,15 @@ Object.assign(Schermate.prototype, {
     };
   },
   diGilda() {
-    const { partita: p } = this, { gilda } = p.progressi, squadra = p.squadraGilda, fatto = azione => () => { azione(); this.cambiata(); };
+    const { partita: p } = this, { gilda } = p.progressi, squadra = p.squadraGilda, fatto = azione => () => { azione(); this.cambiata(); }, posti = Math.min(DATI.gilda.massimo, gilda.length);
+    const vengono = ids => { p.riserve = gilda.filter(id => !ids.includes(id)); };
     return {
-      titolo: this.sede('squadra'), elenco: 'gilda', noti: [gilda], gruppi: [{ nome: this.sq('viene'), ids: squadra, posti: gilda.length }], fuori: { nome: this.sq('sede'), ids: p.riserve },
-      mossa: id => (!squadra.includes(id) ? { testo: chi => this.sq('porta', { chi }), vivo: true, azione: fatto(() => { p.riserve = p.riserve.filter(x => x !== id); }) }
-        : squadra.length === 1 ? { perche: this.sede('almenoUno') } : { testo: chi => this.sq('lasciaSede', { chi }), azione: fatto(() => { p.riserve = [...p.riserve, id]; }) }),
+      titolo: this.sede('squadra'), elenco: 'gilda', noti: [gilda], gruppi: [{ nome: this.sq('viene'), ids: squadra, posti }], fuori: { nome: this.sq('sede'), ids: p.nellaSede },
+      mossa: id => (!squadra.includes(id) ? { testo: chi => this.sq('porta', { chi }), vivo: true, azione: squadra.length >= posti ? () => this.cominciaScambio(id) : fatto(() => vengono([...squadra, id])) }
+        : squadra.length === 1 ? { perche: this.sede('almenoUno') } : { testo: chi => this.sq('lasciaSede', { chi }), azione: fatto(() => vengono(squadra.filter(x => x !== id))) }),
+      conChi: () => squadra,
+      scambia: (id, via) => vengono([...squadra.filter(x => x !== via), id]),
+      nota: this.sq('piena'),
     };
   },
   // Le due della Stampede restano sempre da sei: si può solo scambiare qualcuno

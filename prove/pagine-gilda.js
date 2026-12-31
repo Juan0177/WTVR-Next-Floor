@@ -1,7 +1,7 @@
 // La gilda nelle pagine e nel pannello: icone dei nodi, clausole, nomi delle mosse, ulti con un minimo. node --test prove/pagine-gilda.js
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const { ASPETTO, DATI, TESTI, R, schermata, Partita } = require('./schermata'), leggi = f => fs.readFileSync(path.join(__dirname, '../grafica', f), 'utf8');
-const LINGUE = Object.keys(TESTI), SEI = Object.keys(DATI.gilda.personaggi), avanza = new Map(JSON.parse(leggi('lib/carattere.json')));
+const LINGUE = Object.keys(TESTI), SEI = require('./carica').seiGilda(DATI), avanza = new Map(JSON.parse(leggi('lib/carattere.json')));
 const larga = testo => [...testo].reduce((t, l) => t + (avanza.get(l.charCodeAt(0)) || 0), 0);
 function finita(p) {
   for (const m of [p.completate, p.vinti]) for (const id in m) m[id] = 1;

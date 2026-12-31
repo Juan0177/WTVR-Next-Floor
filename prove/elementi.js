@@ -396,15 +396,15 @@ test('buff: Aria carica e Accordo iniziale valgono da ogni inizio scontro', () =
 });
 
 test('testi in inglese e in italiano, senza numeri mancanti', () => {
-  const { s } = scontro(3, DATI, Object.keys(G.personaggi));
+  const sei = require('./carica').seiGilda(DATI), con = id => (sei.includes(id) ? prima : poi), prima = scontro(3, DATI, sei).s, poi = scontro(3, DATI, Object.keys(G.personaggi).filter(id => !sei.includes(id))).s, s = prima;
   for (const lingua of Object.keys(TESTI)) {
     const T = TESTI[lingua].gilda, controlla = (chiave, valori) => assert.doesNotMatch(traduci(lingua, `gilda.${chiave}`, valori), /undefined|NaN|\{\w+\}/, `${lingua}: ${chiave}`);
     for (const dove of ['personaggi', 'skill', 'passive', 'ulti', 'gear']) assert.deepEqual(Object.keys(T[dove]).sort(), Object.keys(G[dove]).sort(), `${lingua} ${dove}`);
     assert.deepEqual(Object.keys(T.reazioni).sort(), Object.keys(REA).sort());
     for (const [id, d] of Object.entries(G.personaggi)) {
-      for (const k of d.skill) controlla(`skill.${k}.testo`, R.valoriSkill(s, id, k));
-      controlla(`passive.${d.passiva}.testo`, R.valoriPassiva(s, id, d.passiva));
-      controlla(`ulti.${R.ultiDi(id)}.testo`, R.valoriUlti(s, R.ultiDi(id)));
+      for (const k of d.skill) controlla(`skill.${k}.testo`, R.valoriSkill(con(id), id, k));
+      controlla(`passive.${d.passiva}.testo`, R.valoriPassiva(con(id), id, d.passiva));
+      controlla(`ulti.${R.ultiDi(id)}.testo`, R.valoriUlti(con(id), R.ultiDi(id)));
     }
     for (const id of Object.keys(REA)) controlla(`reazioni.${id}.testo`, R.valoriReazione(id));
     controlla('risonanza.testo', RIS);
