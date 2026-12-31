@@ -28,7 +28,8 @@ function party(R, [regione, caso, squadra], finita = false) {
   REGIONI.forEach((id, i) => { p.completate[id] = i < fino ? 1 : 0; });
   p.stampede.vinte = +(fino >= REGIONI.indexOf('pozzo'));
   if (LIBERATO) p.prove = 2;
-  return compraSala(R, liberati(p), haTutto(caso) ? 'tutto' : 'metà');
+  compraSala(R, liberati(p), haTutto(caso) ? 'tutto' : 'metà');
+  return haTutto(caso) ? require('./maxati').seServe(R, p) : p;   // SUBSTAT=alte: chi ha tutto ha anche le substat al massimo
 }
 function sfida(R, p, tipo, nome, volte = 1) {
   for (const id of Object.keys(p.ombre)) { p.vinti[id] = 1; p.ombre[id] = 1; }

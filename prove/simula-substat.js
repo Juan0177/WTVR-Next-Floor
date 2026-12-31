@@ -20,7 +20,7 @@ if (numeri) metti(DATI, JSON.parse(numeri));
 const R = creaRegole(DATI), D = R.dati, ZONE = Object.keys(DATI.regioni);
 
 // --- Le substat di chi gioca -------------------------------------------
-const VOGLIE = { healer: ['ricarica', 'cure', 'vita', 'velocita', 'difesa'], tank: ['vita', 'ricarica', 'velocita', 'difesa', 'cureRicevute'], altri: ['critico', 'critDanno', 'attacco', 'velocita', 'danniSkill'] }, vuole = id => { const { ruolo, scala } = D.personaggi[id]; return ruolo === 'tank' && scala === 'difesa' ? ['difesa', 'vita', 'ricarica', 'velocita', 'cureRicevute'] : VOGLIE[ruolo] || VOGLIE.altri.map(k => (k === 'attacco' && scala) || k); };
+const { vuole: voglie, refineAllaPari: refineDi } = require('./maxati'), vuole = id => voglie(D.personaggi[id]);
 // Un tiro sensato: prima toglie le righe che non vuole, poi alza la più bassa. Quello che esce al posto della stat voluta lo tiene solo se serve o se è di grado più alto. Restituisce false se non c'è più niente da fare
 function tira(p, pezzo) {
   const righe = R.substatDi(p, pezzo), voglie = vuole(D.gear[pezzo].per), mancano = voglie.filter(k => !righe.some(([x]) => x === k)), alto = D.substat.gradi.length - 1;
@@ -34,8 +34,7 @@ function tira(p, pezzo) {
   return true;
 }
 const pezziDi = (p, id) => ['arma', 'armatura'].map(slot => p.equip[id]?.[slot]).filter(g => p.gear[g] > 0);
-// Quanti refine ha chi compra tutto quello che si è aperto: quelli che costano al massimo quanto l'ultima tappa del pezzo
-const refineAllaPari = (g, livello) => { const { tappe, livelli } = D.gear[g], t = livelli[livello - 1].tappa, costo = livelli.filter(l => l.tappa === t).reduce((s, l) => s + (l.prezzo || 0), 0); return D.crescitaGear.refine.prezzi.filter(x => x <= costo).length; };
+const refineAllaPari = (g, livello) => refineDi(D, g, livello);
 function vesti(p, ids, intera) {
   const [colonna, ...piu] = intera.split('+');
   righe(p, ids, colonna);

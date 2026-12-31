@@ -20,8 +20,7 @@ if (process.env.TORRE) DATI.regioni.cima.torre = JSON.parse(process.env.TORRE);
 const R = creaRegole(DATI), D = R.dati, r = Math.random, scegli = l => l[Math.floor(r() * l.length)], idRegioni = Object.keys(DATI.regioni), REGIONE = 'cima', piani = DATI.regioni[REGIONE].piani;
 const LETTERE = { C: 'chierica', F: 'prefica', R: 'pietra', L: 'gladiatrice', B: 'fuochista', E: 'assassino', G: 'carceriere', T: 'cerusico', M: 'macellaio', Z: 'cartomante' }, LOTTA = ['avanza', 'azione', 'parata', 'paga'], TENTATIVI = 5;
 
-// SUBSTAT=alte: tutte le substat al grado più alto, quelle che servono al ruolo. Senza, quelle che ogni pezzo ha da subito
-const SUBSTAT = { healer: ['ricarica', 'cure', 'vita'], tank: ['vita', 'ricarica', 'velocita'], altri: ['critico', 'critDanno', 'attacco'] };
+// SUBSTAT=alte: pg maxati, con substat, upgrade e refine (maxati.js). Senza, le substat che ogni pezzo ha da subito
 function progressi(caso, squadra) {
   const p = R.nuoviProgressi(), fatte = idRegioni.slice(0, idRegioni.indexOf(REGIONE)), metà = caso === 'metà', livello = DATI.regioni[REGIONE].livelloMassimo - (metà ? 2 : 0), aperto = x => !x || fatte.includes(x);
   for (const id of fatte) p.completate[id] = 1;
@@ -34,7 +33,7 @@ function progressi(caso, squadra) {
   if (squadra.length > 2) p.liberato = 'lei';   // da quando è tornato chi mancava: tre compagni, e il turno in due
   p.guida = process.env.GUIDA || p.guida;
   for (const x of squadra) if (!R.scegliRecluta(p, LETTERE[x])) throw new Error('non entra ' + x);
-  if (process.env.SUBSTAT === 'alte') for (const id in p.equip) for (const g of Object.values(p.equip[id]).filter(g => p.gear[g] > 0)) p.substat[g] = { righe: (SUBSTAT[D.personaggi[id].ruolo] || SUBSTAT.altri).map(k => [k, D.substat.gradi.length - 1]), mancati: 0 };
+  require('./maxati').seServe(R, p);
   return p;
 }
 function paga(s, chi) {

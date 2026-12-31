@@ -31,7 +31,7 @@ function progressi(caso, scelta) {
   for (const x of squadra.slice(1)) p[D.personaggi[LETTERE[x]].ruolo] = LETTERE[x];
   if (!R.rapisci(p)) throw new Error('nessuno da rapire');   // l'altro è con l'Entità
   if (ulti && !R.scegliPropria(p, p.guida, ulti)) throw new Error('ulti non sua: ' + ulti);
-  return p;
+  return require('./maxati').seServe(R, p);   // SUBSTAT=alte: pg maxati
 }
 const comincia = (p, seme) => R.iniziaRun(p, seme, false, REGIONE);
 const difende = () => { const x = r(); return x < 0.28 ? 'perfetta' : x < 0.97 ? 'blocco' : 'fallita'; };
