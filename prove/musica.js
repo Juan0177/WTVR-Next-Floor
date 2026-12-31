@@ -39,6 +39,9 @@ test('la musica giusta al posto giusto', () => {
   assert.equal(dove(null, { stato }), 'fucina');
   assert.equal(dove('buff'), 'fucina attutita');
   assert.equal(dove('percorso'), 'fucina attutita');
+  partita.schermate.dallaPausa = true;
+  for (const luogo of ['bestiario', 'elencoQuest']) assert.equal(dove(luogo), 'fucina attutita', luogo + ' dalla pausa');
+  partita.schermate.dallaPausa = false;
   assert.equal(dove('riposo'), 'riposo');
   partita.stanza.introduzione.regione = 'fucina';
   assert.equal(dove(null), 'introduzione');

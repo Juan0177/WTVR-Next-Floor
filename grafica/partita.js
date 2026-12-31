@@ -26,6 +26,7 @@ class Partita {
     this.lezioni = [];                        // quelle finite al piano terra
     this.consigliVisti = [];                  // i loro id: ognuno si vede una volta (consigli.js)
     this.riserve = [];                        // chi della gilda, per scelta, resta nella sede
+    this.quest = Quest.nuovo();               // quale si segue e quali si sono già lette (elenco-quest.js)
     this.scene = [];                          // quelle già viste: chiavi di ASPETTO.borgo.scene, di ASPETTO.introduzioni per le zone, o una di ASPETTO.borgo.segnate
     pannello.collega(this);
   }
@@ -66,7 +67,7 @@ class Partita {
   continua() { if (R.inCorso(this.stato)) this.piano(); else this.schermate.vai('villaggio'); }
   nuova() {
     this.autosave.scollega();                 // prima di salvare: quello su Drive non si copre
-    Object.assign(this, { progressi: R.nuoviProgressi(), stato: null, squadra: this.squadraNuova(), scene: [], scoperte: [], riserve: [], lezioni: [], consigliVisti: [] });
+    Object.assign(this, { progressi: R.nuoviProgressi(), stato: null, squadra: this.squadraNuova(), scene: [], scoperte: [], riserve: [], lezioni: [], consigliVisti: [], quest: Quest.nuovo() });
     this.schermate.avviso = null;
     this.salva();
     this.borgo.ricomincia();
@@ -74,7 +75,7 @@ class Partita {
   }
 
   // --- Progressi e salvataggio -----------------------------------------
-  testoSalvataggio() { return R.scriviSalvataggio(this.progressi, { lingua: this.lingua, squadra: this.squadra, scene: this.scene, scoperte: this.scoperte, riserve: this.riserve, lezioni: this.lezioni, consigli: this.consigliVisti }, this.stato); }
+  testoSalvataggio() { return R.scriviSalvataggio(this.progressi, { lingua: this.lingua, squadra: this.squadra, scene: this.scene, scoperte: this.scoperte, riserve: this.riserve, lezioni: this.lezioni, consigli: this.consigliVisti, quest: this.quest }, this.stato); }
   // Il gear addosso si vede sui personaggi, ovunque siano
   vesti() { Vestiti.aggiorna(this.stanza.textures, this.progressi); }
   salva() {
@@ -100,6 +101,7 @@ class Partita {
     // Fino al 29 dicembre 2026 "moneta" si perdeva a ogni ricarica: chi ha già assunto Juan il lancio l'ha visto
     if (gilda?.includes(DATI.gilda.quest.chi) && !this.scene.includes('moneta')) this.scene.push('moneta');
     this.lezioni = Array.isArray(letto.altro.lezioni) ? R.lezioni.filter(id => letto.altro.lezioni.includes(id)) : [];
+    this.quest = Quest.letto(letto.altro.quest);
     this.consigliVisti = letto.altro.consigli ? Consigli.letti(letto.altro.consigli) : [];
     this.squadra.scelta = !!q?.scelta;
     this.guida(this.squadra.protagonista);

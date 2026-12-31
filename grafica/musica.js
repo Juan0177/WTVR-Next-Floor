@@ -138,7 +138,7 @@ const Musica = {
     const { schermate, borgo, stato } = partita, { luogo } = schermate, { pagine, luoghi, zone, attutite, sopra } = SCALETTA;
     if (pagine[luogo]) return { brano: pagine[luogo] };
     if (luogo === 'riepilogo') return { brano: stato.fase === 'sconfitta' ? 'sconfitta' : 'vittoria' };
-    if (luogo && !attutite.includes(luogo) && !sopra.includes(luogo)) {               // il borgo, e le pagine che si aprono da lì o dal titolo
+    if (luogo && !attutite.includes(luogo) && !sopra.includes(luogo) && !schermate.dallaPausa) {   // il borgo, e le pagine che si aprono da lì o dal titolo. Dalla pausa invece si sente ancora lo scontro
       if (luogo !== 'villaggio' && schermate.base === 'titolo') return { brano: 'titolo' };
       return borgo.nome ? { brano: luoghi[borgo.nome] || 'borgo', variante: this.suonano(partita.progressi) } : null;
     }

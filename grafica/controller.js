@@ -254,6 +254,7 @@ const Controller = {
     if (azione === 'conferma') { b.strada = null; b.premiA(); }
     else if (azione === 'annulla') b.strada = null;
     else if (azione === 'menu' && !b.bloccato) b.partita.schermate.vai('menu');
+    else if (azione === 'legenda') b.alleQuest();
   },
   nelDialogo(azione, b) {
     const d = b.dialogo;

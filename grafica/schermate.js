@@ -156,6 +156,9 @@ class Foglio extends Mattoni {
   }
 }
 
+// Queste si aprono anche dalla pausa di uno scontro: ci tornano, e intanto resta tutto fermo
+const DALLA_PAUSA = ['bestiario', 'elencoQuest'];
+
 class Schermate extends Phaser.Scene {
   constructor() { super('schermate'); }
 
@@ -337,7 +340,8 @@ class Schermate extends Phaser.Scene {
     if (luogo !== 'abbandona') this.dopoAbbandono = null;   // dove si torna, se non al villaggio
     this.buffLetto = null;                    // alla fine della run: di quale buff si legge che cosa fa
     this.parte = this.ultiVista = null;       // sempre lì: quale parte è aperta, e di quale ulti si legge
-    if (luogo !== 'bestiario') this.dallaPausa = false;   // aperto dalla pausa, il bestiario ci torna
+    if (!DALLA_PAUSA.includes(luogo)) this.dallaPausa = false;
+    if (luogo !== 'elencoQuest') this.questVista = this.questNuove = null;   // nell'elenco delle quest: quale si legge, e quali erano nuove quando lo si è aperto
     this.bestiaVista = this.zonaBestie = this.valoriLegenda = null;   // nel bestiario: chi si legge, e in quale zona
     this.chiVisto = this.comboVista = this.salvataVista = this.daScambiare = null;   // nella pagina della squadra: di chi, di quale combinazione e di quale salvata si legge, e chi sta per prendere il posto di un altro
     this.scorre = 0;
@@ -345,7 +349,7 @@ class Schermate extends Phaser.Scene {
     this.rifai();
     this.partita.consigliaPagina?.(luogo, this.spiegazione);
   }
-  chiudi() { this.luogo = null; this.rifai(); }
+  chiudi() { this.luogo = null; this.dallaPausa = false; this.rifai(); }
   // Ridisegna la schermata aperta senza perdere la posizione: dopo un acquisto, un cambio di lingua o di formato
   rifai() {
     const nelBorgo = this.luogo === 'villaggio', aperta = !!this.luogo && !nelBorgo, F = this.partita.stanza.formato;   // al villaggio si cammina: ci pensa la scena del borgo
@@ -353,7 +357,7 @@ class Schermate extends Phaser.Scene {
     this.daRifare = false;
     this.spiegazione.chiudi();
     if (nelBorgo) { this.base = 'villaggio'; this.regioneScelta = null; }   // davanti alla torre si riparte dalla zona più utile
-    this.scene[this.luogo === 'pausa' || (this.luogo === 'bestiario' && this.dallaPausa) ? 'pause' : 'resume']('stanza');   // anche con Auto, o a metà di un colpo
+    this.scene[this.luogo === 'pausa' || this.dallaPausa ? 'pause' : 'resume']('stanza');   // anche con Auto, o a metà di un colpo
     this.torreVista.setVisible(this.luogo === 'torre');
     this.scene.get('titolo')[this.luogo === 'titolo' ? 'mostra' : 'nascondi'](F);
     this.partita.borgo[nelBorgo ? 'mostra' : 'nascondi']();
@@ -458,6 +462,7 @@ class Schermate extends Phaser.Scene {
       if (this.nota) f.paragrafo(p.t(this.nota.chiave, this.nota.valori), this.nota.male ? C.male : C.bene, true);
       if (!dalTitolo) f.colonne([
         () => f.carta({ titolo: this.v('personaggi'), righe: [p.t('grafica.personaggiTesto')], minimo: 58, azione: () => this.vai('eroi') }),
+        () => f.carta({ titolo: p.t('grafica.elencoQuest.titolo'), righe: [p.t('grafica.elencoQuest.testo')], minimo: 58, azione: () => this.apriQuest() }),
         () => f.carta({ titolo: p.t('grafica.bestiario.titolo'), righe: [p.t('grafica.bestiario.testo')], minimo: 58, azione: () => this.apriBestiario() }),
         ...(p.progressi.finali?.length ? [() => f.carta({ titolo: p.t('grafica.finale.voce'), righe: [p.t('grafica.finale.testo')], minimo: 58, azione: () => this.vai('finali') })] : []),
         ...(inCorso ? [() => f.carta({ titolo: this.v('abbandona'), righe: [this.testoRun(p.stato)], minimo: 58, azione: () => this.vai('abbandona') })] : [])], 200);
@@ -503,6 +508,7 @@ class Schermate extends Phaser.Scene {
       f.y += 4;
       f.fila([{ testo: TESTI[p.lingua].sigla, azione: () => p.cambiaLingua() },
         document.fullscreenEnabled && { testo: p.t('grafica.schermoIntero'), icona: 'schermo', azione: schermoIntero }, this.tastoConsigli(p),
+        { testo: p.t('grafica.elencoQuest.titolo'), azione: () => this.apriQuest(true) },
         { testo: p.t('grafica.bestiario.titolo'), azione: () => this.apriBestiario(true) },
         { testo: this.tornando(p.stato), azione: () => p.esci() }]);
       f.paragrafo(p.stato.scuola ? this.scuola('pausa') : p.stato.sfida ? p.t('grafica.quest.testo') : p.stato.saggio ? this.testoSaggio(p.stato.saggio) : p.t('grafica.pausaSalvata'), undefined, true);
