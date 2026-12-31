@@ -297,10 +297,14 @@ test('gli stati nuovi hanno la loro icona, ognuna diversa, e la legenda dice da 
 });
 
 // --- Gilda ---
-test('si vedono e si comprano solo finito il Giardino, al prezzo di tutti gli altri', () => {
+test('si vedono e si comprano solo finiti il Giardino e il loro capitolo, al prezzo di tutti gli altri', () => {
   const p = R.nuoviProgressi(); p.oro = 1e6; p.gilda = [];
   for (const id of ['cripta', 'fucina', 'castello', 'osservatorio', 'teatro', 'tribunale']) if (id in p.completate) p.completate[id] = 1;
   for (const id of NUOVI) { assert.equal(R.nellaGilda(p, id), false, id); assert.ok(!R.arruola(p, id), id); }
+  p.completate.giardino = 1;
+  for (const id of NUOVI) { assert.equal(R.nellaGilda(p, id), false, id); assert.ok(!R.arruola(p, id) && !R.inVetrina(p).includes(id), `${id}: il suo capitolo è da finire`); }
+  Object.assign(p, { completate: { ...p.completate, giardino: 0 }, ingaggi: ['bucato', 'botti'] });
+  for (const id of NUOVI) assert.ok(!R.nellaGilda(p, id) && !R.arruola(p, id), `${id}: il Giardino serve comunque`);
   p.completate.giardino = 1;
   for (const id of NUOVI) { assert.equal(R.nellaGilda(p, id), true, id); assert.equal(R.prezzoGilda(p, id), G.prezzo, id); const { oro } = p; assert.ok(R.arruola(p, id), id); assert.equal(oro - p.oro, G.prezzo); assert.ok(p.gilda.includes(id)); assert.equal(p.livelli[id], 1); }
   assert.deepEqual(R.primiGilda, VECCHI.filter(id => id !== G.quest.chi));
@@ -331,7 +335,7 @@ test('nelle zone a due squadre la seconda è al massimo di sei, e si può scegli
 });
 
 test('salvataggio: chi aveva già la gilda non perde niente, e una run a metà si riprende', () => {
-  const assunti = ids => { const p = progressi(); Object.assign(p, { oro: 1e6, gilda: [], quest: 3 }); for (const id of ids) assert.ok(R.arruola(p, id), id); return p; }, p = assunti(VECCHI); for (const id of VECCHI) { p.livelli[id] = 30; p.esperienza[id] = 5; }
+  const assunti = ids => { const p = progressi(); Object.assign(p, { oro: 1e6, gilda: [], quest: 3, ingaggi: ['bucato', 'botti'] }); for (const id of ids) assert.ok(R.arruola(p, id), id); return p; }, p = assunti(VECCHI); for (const id of VECCHI) { p.livelli[id] = 30; p.esperienza[id] = 5; }
   const s = R.iniziaGilda(p, 3, 'cripta', VECCHI), v = JSON.parse(R.scriviSalvataggio(p, {}, s));
   v.versione = 52;
   for (const e of v.run.eroi) for (const k of ['lievito', 'crosta', 'crostaDura', 'ammollo', 'acceso', 'colori']) delete e[k];

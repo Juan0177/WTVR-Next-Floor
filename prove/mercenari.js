@@ -44,7 +44,7 @@ test('sono uno per ruolo, senza boss che li porti, senza scena e senza tratti', 
   }
 });
 
-test('si comprano in gilda dopo il Giardino, e partono da zero', () => {
+test('si comprano in gilda dopo il Giardino e il loro capitolo, e partono da zero', () => {
   const p = R.nuoviProgressi();
   p.oro = 1e6;
   for (const id of Object.keys(p.completate)) if (id !== 'giardino') p.completate[id] = 1;
@@ -54,6 +54,10 @@ test('si comprano in gilda dopo il Giardino, e partono da zero', () => {
   assert.ok(!R.inVendita(p).some(R.comprabile) && !R.arruola(p, carceriere), 'prima il Giardino');
   assert.ok(R.inVendita(p).some(R.dellaGilda), 'gli altri ci sono già');
   p.completate.giardino = 1;
+  assert.ok(!R.inVendita(p).some(R.comprabile) && NUOVI.every(id => !R.arruola(p, id)), 'prima vanno liberati');
+  p.ingaggi = ['galera'];
+  assert.deepEqual(R.inVendita(p).filter(R.comprabile), [carceriere, cerusico]);
+  p.ingaggi.push('banco');
   assert.deepEqual(R.inVendita(p).filter(R.comprabile), NUOVI);
   for (const id of NUOVI) {
     assert.ok(!R.disponibile(p, id) && !R.squadra(p).includes(id) && !R.rami(p).includes(id), `${id} non si vede prima di averlo comprato`);
@@ -76,6 +80,8 @@ test('si comprano in gilda dopo il Giardino, e partono da zero', () => {
 test('il saggio di prova: uno scontro a livello 1 con John e Jane, che non dà niente', () => {
   const p = progressi();
   p.reclute = [];
+  assert.ok(NUOVI.every(id => R.iniziaSaggio(p, 3, id) === null), 'chi non è libero non si prova');
+  p.ingaggi = ['galera', 'banco'];
   for (const id of NUOVI) {
     const s = R.iniziaSaggio(p, 3, id);
     assert.deepEqual(s.eroi.map(e => e.id), ['lui', 'lei', id]);
@@ -385,14 +391,14 @@ test('salvataggio: di prima, di adesso, e una run a metà', () => {
   const letto = R.leggiSalvataggio(R.scriviSalvataggio(p));
   assert.deepEqual(letto.progressi, p);
   const vecchio = JSON.parse(R.scriviSalvataggio(R.nuoviProgressi()));
-  vecchio.versione--;
+  vecchio.versione = 58;                      // quella prima di loro
   for (const k of ['assalto', 'supporto']) delete vecchio.progressi[k];
   for (const id of NUOVI) for (const k of ['equip', 'livelli', 'esperienza', 'tempra']) delete vecchio.progressi[k][id];
   for (const g of Object.keys(DATI.gear)) if (NUOVI.includes(DATI.gear[g].per)) delete vecchio.progressi.gear[g];
   assert.deepEqual(R.leggiSalvataggio(JSON.stringify(vecchio)).progressi, R.nuoviProgressi());
   // una run di prima, senza le loro skill
   const q = R.nuoviProgressi(), run = R.iniziaRun(q, 5), testo = JSON.parse(R.scriviSalvataggio(q, {}, run));
-  testo.versione--;
+  testo.versione = 58;
   for (const id of NUOVI) { delete testo.progressi.equip[id]; for (const k of DATI.personaggi[id].skill) delete testo.run.livelliSkill[k]; }
   delete testo.progressi.assalto; delete testo.progressi.supporto;
   assert.deepEqual(R.leggiSalvataggio(JSON.stringify(testo)).run, JSON.parse(JSON.stringify(run)));
