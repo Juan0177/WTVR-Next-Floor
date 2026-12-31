@@ -376,7 +376,7 @@ test('con la Stampede in sospeso la fossa chiede che cosa farne', async () => {
 test('John e Jane ne parlano una volta sola: quando i boss escono e quando tornano sotto', async () => {
   const altre = Object.keys(ASPETTO.borgo.scene).filter(s => !['risorti', 'quiete'].includes(s));
   for (const lingua of LINGUE) {
-    const b = villaggio('giardino', { lingua, dove: 'torre', scene: [...altre, 'moneta'] }), { scene, stampede } = { scene: ASPETTO.borgo.scene, ...b.partita.progressi };
+    const b = villaggio('giardino', { lingua, dove: 'torre', scene: [...altre, ...ASPETTO.borgo.segnate] }), { scene, stampede } = { scene: ASPETTO.borgo.scene, ...b.partita.progressi };
     let rapiti = 0; b.partita.rapimento = async () => { rapiti++; };   // la scena è in mezzanino-pagine.js: qui conta che parta subito dopo
     await b.racconta(); assert.equal(b.detto.length, scene.risorti.length); assert.ok(b.partita.scene.includes('risorti'));
     stampede.vinte = 1; b.arriva('cimitero', 'fossa'); b.detto.length = 0;

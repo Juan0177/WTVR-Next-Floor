@@ -118,9 +118,12 @@ class Pannello extends Mattoni {
     return u && u.pv > 0 ? u : null;
   }
 
-  coppia() { const { stato } = this.partita; if (stato && !['lui', 'lei'].every(id => stato.eroi.some(e => e.id === id))) return [];   // divisi nelle due squadre della Stampede, o uno dei due è rapito
-    return stato ? R.coppia(this.partita.stato).map(e => this.partita.stato.eroi.indexOf(e)).filter(i => i >= 0) : [0, 1]; }
-  insieme() { return this.coppia().length > 0; }   // ci sono John e Jane
+  // I posti di John e Jane, che hanno una ulti in due. Uno solo in campo non ce l'ha: la sua, se si è aperta, sta nella sua scheda come quella dei compagni
+  coppia() {
+    const { stato } = this.partita, due = stato && R.coppia(stato);
+    return !due ? [0, 1] : due.length < 2 ? [] : due.map(e => stato.eroi.indexOf(e));
+  }
+  insieme() { return this.coppia().length > 0; }   // ci sono tutti e due
   comandi() { return postiScontro(this.scena.formato, this.partita.stato?.eroi.length || 2, this.coppia(), this.partita.stato ? this.mosse().length : 3); }
   // Di chi sono le mosse sui pulsanti: chi è di turno, o l'ultimo che ha agito, che può essere rimasto al villaggio
   chiMostra() {

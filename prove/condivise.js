@@ -4,11 +4,11 @@ const { DATI, creaRegole } = require('./carica')();
 DATI.generali.critProbabilita = 0;            // niente critici: i danni sono esatti
 const R = creaRegole(DATI);
 const { tempesta, schiena } = DATI.ulti, G = DATI.generali;
-const APRE = Object.keys(DATI.nodi).filter(id => DATI.nodi[id].ulti);
+const ALTRE = ['tempesta', 'schiena', 'adesso', 'bottaERisposta', 'tuttoONiente', 'promessa'];   // quelle da comprare
 
 function progressi(ulti = 'fuocoIncrociato', nodi = []) {
   const p = R.nuoviProgressi();
-  p.nodi = [...APRE, ...nodi];
+  Object.assign(p, { nodi: [...nodi], ultiComprate: [...ALTRE] });
   assert.ok(R.scegliUlti(p, ulti));
   return p;
 }
@@ -23,21 +23,23 @@ function scontro(ulti, { nodi, buff = [] } = {}) {
 }
 const colpisce = (s, n) => { for (const e of s.eroi) e.attesa = 500; n.attesa = 1; s.fase = 'avanza'; s.attore = null; return R.avanza(s); };
 
-test('scelta: si parte con Fuoco incrociato, le altre si aprono con un nodo e il rimborso le richiude', () => {
+test('scelta: si parte con Fuoco incrociato, le altre si comprano nella sala d\'armi e il rimborso dei nodi le lascia', () => {
   const p = R.nuoviProgressi();
   assert.deepEqual(R.ultiAperte(p), ['fuocoIncrociato']);
   assert.equal(p.ulti, 'fuocoIncrociato');
-  for (const id of APRE) {
-    const { ulti } = DATI.nodi[id];
+  for (const id in p.completate) p.completate[id] = 1;
+  p.oro = ALTRE.reduce((t, id) => t + R.prezzoUlti(id), 0);
+  for (const ulti of ALTRE) {
     assert.equal(R.scegliUlti(p, ulti), false);
-    p.nodi.push(id);
+    assert.ok(R.compraUlti(p, ulti), ulti);
     assert.ok(R.scegliUlti(p, ulti));
     assert.equal(p.ulti, ulti);
   }
   assert.equal(R.scegliUlti(p, 'alba'), false, 'quelle dei compagni non si scelgono');
-  assert.equal(R.ultiAperte(p).length, APRE.length + 1);
+  assert.equal(p.oro, 0);
+  assert.deepEqual(R.ultiAperte(p), ['fuocoIncrociato', ...ALTRE]);
   R.rimborsa(p);
-  assert.equal(p.ulti, 'fuocoIncrociato');
+  assert.equal(p.ulti, ALTRE.at(-1));
 });
 
 test('nella run ce n\'è una sola, e chi riparte dal guardiano ritrova la sua', () => {

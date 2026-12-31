@@ -82,6 +82,23 @@ test('Chi resta dà uno scudo a tutti e attira i colpi singoli', () => {
   assert.ok(danni(ev, 'lui') > 0 || ev.some(e => e.tipo === 'danno' && e.id === 'lui'), 'colpisce lui');
   assert.equal(io.attira, U.chiResta.attira - 1);
 });
+test('Chi resta e un nemico che carica: la previsione sa chi prenderà il colpo', () => {
+  const carica = a => DATI.azioniNemici[a]?.tipo === 'carica', caricano = Object.keys(DATI.nemici).filter(id => DATI.nemici[id].schema?.some(carica));
+  assert.ok(caricano.length);
+  for (const tipo of caricano) {
+    const { s, io } = scontro('chiResta', { quanti: 1 });
+    io.attira = 3;
+    Object.assign(s.nemici[0], { tipo, turni: DATI.nemici[tipo].schema.findIndex(carica), attesa: 1 });
+    assert.equal(R.previsioni(s).p0.bersaglio, 'lui', tipo);
+  }
+});
+test('anche senza un healer in squadra', () => {
+  for (const id of Object.values(SOLE).flat()) for (const chi of [[], ['pietra', 'gladiatrice']]) {
+    const { s, n, io } = scontro(id, { chi });
+    lancia(s, id, U[id].bersaglio === 'nemico' ? n : null);
+    if (id === 'chiResta') assert.equal(io.scudo, 1000 * U.chiResta.scudoParte);
+  }
+});
 test('Una freccia per due fa il doppio su un marchiato e consuma il marchio', () => {
   const con = marchiato => { const { s, n } = scontro('frecciaPerDue'); n.marchiato = marchiato; const previsto = R.dannoPrevisto(s, 'frecciaPerDue', n), d = danni(lancia(s, 'frecciaPerDue', n), 'p0'); vicino(d, previsto); assert.equal(n.marchiato, Math.max(0, marchiato - 1)); return d; };
   vicino(con(1), con(0) * U.frecciaPerDue.suMarchiati);
@@ -107,7 +124,17 @@ test('Una dopo l\'altra continua anche quando finisce una barra di vita', () => 
 test('Fiato sospeso: tocca subito a lei, con critico sicuro e punti in più', () => {
   const { s, io } = scontro('fiatoSospeso');
   lancia(s, 'fiatoSospeso');
-  assert.deepEqual([io.attesa, io.certo, s.punti], [0, 1, 1 + U.fiatoSospeso.punti]);
+  assert.deepEqual([io.attesa, io.certo, s.punti], [0, 1 + U.fiatoSospeso.forte, 1 + U.fiatoSospeso.punti]);
+});
+test('Fiato sospeso: il colpo dopo fa più danni, e solo quello', () => {
+  const [skill] = DATI.personaggi.lei.skill, colpo = certo => {
+    const { s, n, io } = scontro('fiatoSospeso');
+    Object.assign(s, { attore: 'lei' }); io.certo = certo;
+    const ev = R.esegui(s, skill, n.id);
+    assert.equal(io.certo, 0);
+    return danni(ev, n.id);
+  };
+  vicino(colpo(1 + U.fiatoSospeso.forte), colpo(1) * (1 + U.fiatoSospeso.forte));
 });
 test('si carica da sola come quella dei compagni, e ciò che dà energia ai due va a chi è rimasto', () => {
   const { s, n, io } = scontro('ancoraInPiedi', { buff: ['ultiEco'] }), P = DATI.generali.energiaPropria;
@@ -133,7 +160,7 @@ test('una partita a metà si salva e si riprende', () => {
   assert.equal(R.runSola(p, 'lei').eroi.some(e => e.id === 'lui'), false);
 });
 test('il gear per queste ulti si vende solo quando si aprono, e fa effetto solo da soli', () => {
-  const p = progressi({ vinta: false }), suoi = id => R.inNegozio(p, id).filter(g => U[D.gear[g].ulti]?.sola);
+  const p = progressi({ vinta: false }), suoi = id => R.inBottega(p, id).filter(g => U[D.gear[g].ulti]?.sola);
   assert.deepEqual([suoi('lui'), suoi('lei')], [[], []]);
   p.stampede.vinte = 1;
   assert.deepEqual([suoi('lui').length, suoi('lei').length], [3, 3]);

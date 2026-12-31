@@ -1,15 +1,17 @@
-// Il ventaglio dello skill tree: in ogni formato i nodi stanno nel loro spazio e non si toccano mai. node --test prove/albero.js
+// Il ventaglio dello skill tree, e le colonne di quelli delle ulti condivise: in ogni formato i nodi stanno nel loro spazio e non si toccano mai. node --test prove/albero.js
 const test = require('node:test'), assert = require('node:assert/strict');
-const { ASPETTO, DATI, R, schermata } = require('./schermata'), { ventaglio, vicini, sotto, lato, tab, statistiche, icone } = ASPETTO.albero;
+const { ASPETTO, DATI, R, schermata } = require('./schermata'), { ventaglio, colonne, vicini, sotto, lato, tab, statistiche, icone } = ASPETTO.albero;
 const rami = [...new Set(Object.values(DATI.nodi).map(n => n.ramo))], anelli = Math.max(...Object.values(DATI.nodi).map(n => n.posto[0])) + 1;
+const delleUlti = ramo => !!DATI.bottega.rami[ramo];   // stanno nella sala d'armi, sotto alla fila delle sezioni
 const nodi = (ramo, quanti) => Object.values(DATI.nodi).filter(n => n.ramo === ramo && n.posto[0] < quanti).map(n => ({ anello: n.posto[0], casella: n.posto[1], piccolo: !!n.piccolo }));
 // Lo spazio dell'albero negli schermi più comuni, come lo calcola la schermata. avviso: con le due righe del rimborso
-const area = (l, a, avviso) => (a > l ? [l, a - 41 - tab.verticale - sotto - 34 - avviso] : [l - lato, a - 41 - tab.orizzontale - avviso]);
+const spazio = (l, a, avviso) => (a > l ? [l, a - 41 - tab.verticale - sotto - 34 - avviso] : [l - lato, a - 41 - tab.orizzontale - avviso]);
+const area = (l, a, avviso, ramo) => { const [largo, alto] = spazio(l, a, avviso); return [largo, alto - (delleUlti(ramo) ? ASPETTO.sala.stacco + ASPETTO.sala.alta + 4 : 0)]; };
 const schermi = [[360, 640], [360, 780], [412, 915], [640, 360], [844, 390], [720, 450], [851, 424], [1080, 1080], [1440, 760]];
 
 test('i nodi non si toccano, non escono dai lati e in basso c\'è sempre il primo anello', () => {
   for (const [l, a] of schermi) for (const avviso of [0, 36]) for (const ramo of rami) for (let quanti = 2; quanti <= anelli; quanti++) {
-    const [largo, alto] = area(l, a, avviso), forma = ventaglio(largo, alto, nodi(ramo, quanti)), dove = `${l}x${a} ${ramo} ${quanti}`;
+    const [largo, alto] = area(l, a, avviso, ramo), forma = (delleUlti(ramo) ? colonne : ventaglio)(largo, alto, nodi(ramo, quanti)), dove = `${l}x${a} ${ramo} ${quanti}`;
     const cerchi = nodi(ramo, quanti).map(n => ({ ...n, ...forma.punto(n.anello, n.casella), r: n.piccolo ? forma.piccolo : forma.grande }));
     cerchi.forEach((p, i) => {
       assert.ok(p.x - p.r >= 4 && p.x + p.r <= largo - 4, `${dove}: esce di lato`);
@@ -17,21 +19,31 @@ test('i nodi non si toccano, non escono dai lati e in basso c\'è sempre il prim
       cerchi.slice(i + 1).forEach(q => assert.ok(Math.hypot(p.x - q.x, p.y - q.y) >= p.r + q.r + vicini, `${dove}: due nodi si toccano`));
     });
     assert.ok(forma.alto - alto <= 48 + 36 * Math.max(0, quanti - 9), `${dove}: si scorre troppo`);
-    assert.ok(forma.grande > forma.piccolo);
+    if (!delleUlti(ramo)) { assert.ok(forma.grande > forma.piccolo); continue; }
+    // Il riquadro della ulti sta sotto alla sua colonna, senza coprire niente
+    for (const [casella, q] of Object.entries(forma.piedi)) {
+      const m = forma.lato / 2, sopra = cerchi.filter(n => n.casella === +casella);
+      assert.ok(sopra.length && sopra.every(n => n.x === q.x && n.y + n.r + 5 <= q.y - m), `${dove}: la colonna non sta sopra alla sua ulti`);
+      assert.ok(q.x - m >= 0 && q.x + m <= largo && q.y + m <= forma.alto, `${dove}: la ulti esce`);
+      for (const n of cerchi) assert.ok(Math.hypot(Math.max(0, Math.abs(n.x - q.x) - m), Math.max(0, Math.abs(n.y - q.y) - m)) >= n.r, `${dove}: un nodo copre una ulti`);
+      for (const [altra, k] of Object.entries(forma.piedi)) if (altra !== casella) assert.ok(Math.abs(k.x - q.x) >= forma.lato || Math.abs(k.y - q.y) >= forma.lato, `${dove}: due ulti si toccano`);
+    }
   }
 });
 test('ogni nodo ha la sua icona', () => {
-  for (const [id, n] of Object.entries(DATI.nodi)) assert.ok(ASPETTO.icone.nomi.includes(icone[id] || statistiche[Object.keys(n.stat || {})[0]]), id);
+  const S = schermata('it', 640, 360, () => {});
+  for (const [id, { ritocca, stat }] of Object.entries(R.dati.nodi)) assert.ok((icone[id] || ASPETTO.mosse[ritocca?.mossa] || statistiche[Object.keys(stat || {})[0]]) && ASPETTO.icone.nomi.includes(S.iconaNodo(id)), id);
   for (const id of Object.keys(icone)) assert.ok(DATI.nodi[id] || DATI.gilda.nodi[id], `${id} non c'è più`);
 });
 
 // La pagina intera, con la scheda che scorre grande quanto dice lei
 function pagina(largo, alto, ramo = 'lui', lingua = 'it', nomi = {}) {
-  const S = schermata(lingua, largo, alto, S => S.albero(S.corpo, S.partita), nomi), p = S.partita.progressi;
+  const S = schermata(lingua, largo, alto, S => S[S.luogo](S.corpo, S.partita), nomi), p = S.partita.progressi;
   S.taglio.setViewport = (x, y, width, height) => Object.assign(S.taglio, { x, y, width, height });
   Object.assign(p, { essenza: 99, reclute: Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].ruolo !== 'protagonista') });
   for (const id of Object.keys(DATI.regioni)) p.completate[id] = 1;
-  Object.assign(S, { luogo: 'albero', ramo });
+  p.ultiComprate = [...R.ultiInVendita];
+  Object.assign(S, delleUlti(ramo) ? { luogo: 'bottega', parte: 'albero', ramo } : { luogo: 'albero', ramo });
   S.rifai();
   return S;
 }
@@ -75,7 +87,7 @@ test('maxa, rimborsa uno e rimborsa tutto: stanno nello schermo, non coprono nie
     if (pieno) for (const r of rami) R.sbloccaRamo(p, r);
     for (const nodo of Math.min(l, a) === 360 ? R.ramo(ramo).filter(id => !DATI.nodi[id].piccolo) : R.ramo(ramo).slice(-1)) {   // le spiegazioni lunghe contano solo negli schermi più stretti
       S.nodo = nodo; S.rifai();
-      const c = S.cornice, tre = c.pulsanti.slice(pieno ? -3 : -1), sopra = c.schede.filter(q => q.y > 41 + S.altoTab() && !tre.some(t => t.x === q.x && t.y === q.y));
+      const c = S.cornice, tre = c.pulsanti.slice(pieno ? -3 : -1), sopra = c.schede.filter(q => q.y > (delleUlti(ramo) ? 89 : 41) + S.altoTab() && !tre.some(t => t.x === q.x && t.y === q.y));
       for (const t of tre) {
         assert.ok(t.x >= 0 && t.y >= 0 && t.x + t.l <= l && t.y + t.a <= a, dove);
         assert.ok(c.larga(t.t) <= t.l - 6 && /[a-z]$|\)$/.test(t.t), `${dove}: "${t.t}"`);

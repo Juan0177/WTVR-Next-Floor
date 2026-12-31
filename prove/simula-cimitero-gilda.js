@@ -1,8 +1,8 @@
 // Le ombre del cimitero contro la squadra della gilda: node prove/simula-cimitero-gilda.js [sfide per caso, predefinito 100] [solo queste ombre, separate da virgole]
 // Il giocatore è quello attento: segue Auto e una volta su quattro sbaglia. Obiettivi: guardiani circa 97% in 5 round, boss circa 60%, come per la squadra della storia.
-// Ogni colonna è una tappa: regione appena finita, parte dello skill tree comprata, quanti della gilda. In ogni casella: vinte e round.
+// Ogni colonna è una tappa: regione appena finita, parte dello skill tree comprata, quanti della gilda. Con tutto lo skill tree ci sono anche tutte le ulti condivise e i loro nodi, se no solo le ulti delle zone prima. In ogni casella: vinte e round.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
-const { gildaCresciuta } = require('./carica'), { DATI, creaRegole } = require('./carica')({ animali: true });
+const { gildaCresciuta } = require('./carica'), { compraSala } = require('./simula-sala'), { DATI, creaRegole } = require('./carica')({ animali: true });
 const REGIONI = Object.keys(DATI.regioni), SEI = Object.keys(DATI.gilda.personaggi), seme = () => Math.floor(Math.random() * 2 ** 31), scegli = l => l[Math.floor(Math.random() * l.length)];
 const TAPPE = [['tribunale', 0, 6], ['tribunale', 0.5, 6], ['tribunale', 1, 6], ['giardino', 1, 6], ['pozzo', 1, 6], ['tribunale', 0, 5], ['tribunale', 1, 5], ['tribunale', 1, 4], ['tribunale', 0, 3], ['tribunale', 1, 2], ['pozzo', 1, 5]], SBAGLIA = 0.25;
 
@@ -18,6 +18,7 @@ function progressi(R, [regione, nodi, quanti]) {
   if (process.env.APPENA !== '1') gildaCresciuta(R, p);     // al passo di John e Jane. APPENA=1: come sono appena assunti
   const elenco = SEI.map(id => Object.keys(DATI.gilda.nodi).filter(n => DATI.gilda.nodi[n].ramo === id));
   p.nodi = elenco.flatMap(l => l.slice(0, Math.round(l.length * nodi)));
+  compraSala(R, p, nodi === 1 ? 'tutto' : 'metà');
   return { p, ids: quanti === 6 ? SEI : Array.from({ length: quanti }, (_, i) => ['vera', 'selva', 'tullio', 'marina', 'nerina'][i]) };
 }
 function mossa(R, s) {

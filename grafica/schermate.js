@@ -1,4 +1,4 @@
-/* SCHERMATE: menu, skill tree e riposo. La scheda dei personaggi è in scheda.js, il negozio in negozio.js, la scelta del buff in buff.js, la fine della run in fine.js.
+/* SCHERMATE: menu, skill tree e riposo. La scheda dei personaggi è in scheda.js, il negozio in negozio.js, la sala d'armi in bottega.js, la scelta del buff in buff.js, la fine della run in fine.js.
    Una scena sopra alla stanza e al borgo. Ogni schermata descrive il suo contenuto dall'alto in basso; qui si pensa
    a disporlo nei due formati, a farlo scorrere e a capire che cosa si è toccato. */
 class Foglio extends Mattoni {
@@ -196,7 +196,7 @@ class Schermate extends Phaser.Scene {
       if (this.campo) { if (p.event.target === this.campo) return; this.campo.blur(); }   // un tocco fuori dal campo del nome lo chiude; quelli dentro sono suoi
       giu = { x: p.x, y: p.y, ultimo: { x: p.x, y: p.y }, tempo: p.time, mosso: false };
       this.velocita = this.velocitaX = 0;
-      pizzico = this.luogo === 'albero' && dita().length === 2 ? { ...tra(dita()), zoom: this.zoom, punto: this.puntoAlbero(tra(dita())) } : null;
+      pizzico = this.nellAlbero() && dita().length === 2 ? { ...tra(dita()), zoom: this.zoom, punto: this.puntoAlbero(tra(dita())) } : null;
     });
     this.zona.on('pointermove', p => {
       if (!giu || !p.isDown) { if (this.luogo === 'titolo') this.indica(this.cornice.tocca(p.x, p.y)?.voce); return; }
@@ -227,7 +227,7 @@ class Schermate extends Phaser.Scene {
     });
     this.input.on('wheel', (p, sopra, dx, dy) => {
       if (!this.luogo || this.campo) return;
-      if (this.luogo !== 'albero') return this.vaiA(this.scorre + Math.sign(dy) * 42);
+      if (!this.nellAlbero()) return this.vaiA(this.scorre + Math.sign(dy) * 42);
       // Con ctrlKey arrivano due dita su un touchpad, a passi piccoli; Firefox conta a righe
       const quanto = dy * (p.event?.deltaMode === 1 ? 33 : p.event?.ctrlKey ? 6 : 1);
       this.zooma(Math.exp(-Math.max(-150, Math.min(150, quanto)) * 0.0015), p);
@@ -235,6 +235,9 @@ class Schermate extends Phaser.Scene {
     this.input.keyboard?.on('keydown-ESC', e => { if (!this.indietro && !this.spiegazione.aperta || this.tasto === e) return; this.tasto = e; this.spiegazione.aperta ? this.spiegazione.chiudi() : this.indietro(); });
     this.input.keyboard?.on('keydown', e => { this.tastoTitolo(e); this.tastoTorre(e); this.tastoTomba(e); this.tastoTab(e); this.tastoZoom(e); this.tastoNegozio(e); this.tastoParti(e); this.tastoUlti(e); this.tastoElenco(e); this.tastoSalvate(e); });
   }
+  // Lo skill tree e il negozio hanno ognuno una pagina loro, e una sezione nella sala d'armi (bottega.js): i tasti valgono in tutte e due
+  nellAlbero() { return this.luogo === 'albero' || (this.luogo === 'bottega' && this.parte === 'albero'); }
+  alBanco() { return this.luogo === 'negozio' || (this.luogo === 'bottega' && this.parte === 'gear'); }
   // Sul titolo si sceglie anche con le frecce e Invio
   indica(i) { if (i !== undefined && i !== this.voce) { this.voce = i; this.rifai(); } }
   tastoTitolo(e) {
@@ -278,7 +281,7 @@ class Schermate extends Phaser.Scene {
   }
   tastoZoom(e) {
     const { passo } = ASPETTO.albero.zoom, quanto = { '+': passo, '=': passo, '-': 1 / passo }[e.key];
-    if (quanto && this.luogo === 'albero' && !this.spiegazione.aperta && !e.ctrlKey && !e.metaKey) this.zooma(quanto);
+    if (quanto && this.nellAlbero() && !this.spiegazione.aperta && !e.ctrlKey && !e.metaKey) this.zooma(quanto);
   }
   // Lo skill tree ingrandito o rimpicciolito. verso: il punto dello schermo che resta fermo; senza, il nodo scelto se si vede, oppure il centro
   zooma(quanto, verso) {
@@ -344,7 +347,7 @@ class Schermate extends Phaser.Scene {
   // Ridisegna la schermata aperta senza perdere la posizione: dopo un acquisto, un cambio di lingua o di formato
   rifai() {
     const nelBorgo = this.luogo === 'villaggio', aperta = !!this.luogo && !nelBorgo, F = this.partita.stanza.formato;   // al villaggio si cammina: ci pensa la scena del borgo
-    this.indietro = this.cambiaTab = this.apriParte = this.passaParte = this.elencoUlti = this.prendiUlti = this.prendiMax = this.tastiSalvate = null;
+    this.indietro = this.cambiaTab = this.apriParte = this.passaParte = this.elencoUlti = this.prendiUlti = this.prendiMax = this.tastiSalvate = this.elencoPezzi = null;
     this.daRifare = false;
     this.spiegazione.chiudi();
     if (nelBorgo) { this.base = 'villaggio'; this.regioneScelta = null; }   // davanti alla torre si riparte dalla zona più utile
@@ -553,10 +556,11 @@ class Schermate extends Phaser.Scene {
     return x?.voci.length ? t(perso ? 'perso' : 'con', { ulti: corto ? this.nomeUltiCorto(x.ulti) : this.partita.nomeMossa(x.ulti), effetti: x.voci.map(([voce, valore, dentro]) => t(dentro ? `${voce}.${dentro}` : voce, { valore })).join(', ') }) : '';
   }
   nomeUltiCorto(u) { return TESTI[this.partita.lingua].ulti[u].breve || this.partita.nomeMossa(u); }
-  // Perché adesso quel pezzo alla ulti non fa niente: chi lo porta ne ha scelta un'altra. Vuoto se serve
+  // Perché adesso quel pezzo alla ulti non fa niente: chi lo porta ne ha scelta un'altra, o è una di quelle che valgono solo senza l'altro. Vuoto se serve
   ultiNonPortata(id) {
-    const { partita: p } = this, pr = p.progressi, { per } = D.gear[id];
+    const { partita: p } = this, pr = p.progressi, { per, ulti } = D.gear[id];
     if (R.serveAdesso(pr, id)) return '';
+    if (D.ulti[ulti].sola) { const sua = R.solaDi(pr, per); return p.t('grafica.scheda.' + (sua === ulti ? 'gearSola' : 'gearAltraSola'), { chi: p.nomeEroe(per), altro: p.nomeEroe(Glossario.altro(per)), ulti: p.nomeMossa(sua) }); }
     return R.ultiDi(per) ? p.t('gearUlti.nonPortata', { chi: p.nomeEroe(per), ulti: p.nomeMossa(R.propriaDi(pr, per)) }) : p.t('gearUlti.nonPortataInsieme', { ulti: p.nomeMossa(pr.ulti) });
   }
   // Tutto ciò che fa un pezzo, su una riga. salta: che cosa si legge già altrove
@@ -681,52 +685,68 @@ class Schermate extends Phaser.Scene {
   // Una tab per personaggio più quella delle skill combinate. Le tab, la spiegazione del nodo scelto e il rimborso restano fermi; l'albero scorre solo dove non ci sta.
   // In verticale la spiegazione sta sotto all'albero, in orizzontale a destra
   albero(f, p) {
-    const pr = p.progressi, C = ASPETTO.colori, F = p.stanza.formato, c = this.cornice, rami = R.rami(pr), verticale = F.alto > F.largo;
+    const pr = p.progressi, F = p.stanza.formato, c = this.cornice, rami = R.rami(pr), tab = 41 + this.altoTab(), largo = this.postoAlbero(0).l;
+    this.sceltoAlbero(rami);
+    const spento = !R.ramoAcceso(pr, this.ramo), avviso = spento ? c.aCapo(p.t('rapimento.coppia', { chi: p.rapito }), largo - 16) : pr.rimborso > 0 ? c.aCapo(this.v('rimborsato', { essenza: pr.rimborso }), largo - 16) : [], area = this.postoAlbero(tab + (avviso.length ? avviso.length * 14 + 8 : 0));
+    this.pagina(this.v('albero'), () => {
+      this.disegnaTab(rami, tab - 41, this.tabAlbero());
+      avviso.forEach((r, i) => c.centrata(0, tab + 6 + i * 14, largo, r, spento ? ASPETTO.colori.tenue : ASPETTO.colori.essenza));
+      this.quadroAlbero(f, rami, area, tab + 8);
+    }, 'villaggio', area);
+  }
+  // I pezzi di una pagina con uno skill tree, da mettere insieme in quest'ordine: il ramo e il nodo scelti, le sue tab, dove sta, e tutto il resto.
+  // rami: quelli della pagina. da: in orizzontale, da quale altezza comincia la spiegazione
+  sceltoAlbero(rami) {
+    const pr = this.partita.progressi;
     if (!rami.includes(this.ramo)) this.ramo = rami[0];
     const nodi = R.nodiVisibili(pr, this.ramo);
     if (!nodi.includes(this.nodo)) this.nodo = nodi.find(id => R.sbloccabile(pr, id)) || nodi.find(id => !pr.nodi.includes(id)) || nodi.at(-1);
-    const { sotto, lato, riga } = ASPETTO.albero, tab = 41 + this.altoTab(), largo = verticale ? F.largo : F.largo - lato;
-    const spento = !R.ramoAcceso(pr, this.ramo), avviso = spento ? c.aCapo(p.t('rapimento.coppia', { chi: p.rapito }), largo - 16) : pr.rimborso > 0 ? c.aCapo(this.v('rimborsato', { essenza: pr.rimborso }), largo - 16) : [], cima = tab + (avviso.length ? avviso.length * 14 + 8 : 0);
-    const area = { x: 0, y: cima, l: largo, a: F.alto - cima - (verticale ? sotto + riga : 0) };
-    this.pagina(this.v('albero'), () => {
-      this.disegnaTab(rami, tab - 41, { aperta: this.ramo, segno: C.essenza, pronta: ramo => R.ramo(ramo).some(id => R.sbloccabile(pr, id)),
-        scegli: ramo => { this.ramo = ramo; this.nodo = null; } });
-      avviso.forEach((r, i) => c.centrata(0, tab + 6 + i * 14, largo, r, spento ? C.tenue : C.essenza));
-      this.disegnaAlbero(f, nodi, area);
-      this.pulsantiZoom(c, this.dopoTitolo - 72);
-      Object.assign(c, verticale ? { x: 8, y: F.alto - sotto + 6, largo: F.largo - 16 } : { x: F.largo - lato + 4, y: tab + 8, largo: lato - 12 });
-      const { x, largo: l } = c, y = verticale ? F.alto - sotto - riga + 4 : F.alto - riga - 6;
-      this.spiegaNodo(c, this.nodo);
-      this.pulsantiRamo(c, verticale ? [[x, y, 114], [x + 118, y, 118], [x + 240, y, l - 240]] : [[x, y - riga - 4, l], [x, y, 138], [x + 140, y, l - 140]]);
-    }, 'villaggio', area);
   }
-  // Prende tutto ciò che si può nel ramo aperto, o rimborsa solo quello, o tutti. posti: [x, y, largo] dei tre pulsanti
-  pulsantiRamo(c, posti) {
-    const { partita: p, ramo } = this, pr = p.progressi, { riga } = ASPETTO.albero, chi = p.t('rami.' + ramo), costo = R.costoNodi(R.sbloccabili(pr, ramo)), fai = f => () => { f(); p.salva(); this.rifai(); };
+  tabAlbero() {
+    const pr = this.partita.progressi;
+    return { aperta: this.ramo, segno: ASPETTO.colori.essenza, pronta: ramo => R.ramo(ramo).some(id => R.sbloccabile(pr, id)), scegli: ramo => { this.ramo = ramo; this.nodo = null; } };
+  }
+  postoAlbero(cima) {
+    const F = this.partita.stanza.formato, verticale = F.alto > F.largo, { sotto, lato, riga } = ASPETTO.albero;
+    return { x: 0, y: cima, l: verticale ? F.largo : F.largo - lato, a: F.alto - cima - (verticale ? sotto + riga : 0) };
+  }
+  quadroAlbero(f, rami, area, da) {
+    const { partita: p, cornice: c } = this, F = p.stanza.formato, verticale = F.alto > F.largo, { sotto, lato, riga } = ASPETTO.albero;
+    this.disegnaAlbero(f, R.nodiVisibili(p.progressi, this.ramo), area);
+    this.pulsantiZoom(c, this.dopoTitolo - 72);
+    Object.assign(c, verticale ? { x: 8, y: F.alto - sotto + 6, largo: F.largo - 16 } : { x: F.largo - lato + 4, y: da, largo: lato - 12 });
+    const { x, largo: l } = c, y = verticale ? F.alto - sotto - riga + 4 : F.alto - riga - 6;
+    this.spiegaNodo(c, this.nodo);
+    this.pulsantiRamo(c, verticale ? [[x, y, 114], [x + 118, y, 118], [x + 240, y, l - 240]] : [[x, y - riga - 4, l], [x, y, 138], [x + 140, y, l - 140]], rami);
+  }
+  // Prende tutto ciò che si può nel ramo aperto, o rimborsa solo quello, o tutti quelli della pagina. posti: [x, y, largo] dei tre pulsanti
+  pulsantiRamo(c, posti, rami) {
+    const { partita: p, ramo } = this, pr = p.progressi, { riga } = ASPETTO.albero, chi = p.t('rami.' + ramo), costo = R.costoNodi(R.sbloccabili(pr, ramo)), tutto = rami.reduce((t, r) => t + R.valoreNodi(pr, r), 0), fai = f => () => { f(); p.salva(); this.rifai(); };
     const pulsante = ([x, y, l], testo, essenza, azione, come) => {   // il testo più lungo che ci sta; senza essenza da spostare è spento
       const prove = (essenza ? ['', 'Medio', 'Corto'] : ['Corto']).map(quale => this.v(testo + quale, { chi, essenza })).concat(testo === 'rimborsa' ? [] : this.v(testo + 'Solo'));
       c.bottone(x, y, l, riga, prove.find(t => c.larga(t) <= l - 6) || prove.at(-1), azione, { ...come, spento: !essenza });
     };
     pulsante(posti[0], 'maxa', costo, fai(() => { if (R.sbloccaRamo(pr, ramo)) Effetti.fai('sblocca'); }), { vivo: costo > 0 });
-    if (pr.nodi.length) {
+    if (tutto) {
       pulsante(posti[1], 'rimborsaRamo', R.valoreNodi(pr, ramo), fai(() => R.rimborsa(pr, ramo)));
-      return pulsante(posti[2], 'rimborsa', R.valoreNodi(pr), fai(() => R.rimborsa(pr)));
+      return pulsante(posti[2], 'rimborsa', tutto, fai(() => rami.forEach(r => R.rimborsa(pr, r))));
     }
     const [x, y] = posti[1], l = posti[2][0] + posti[2][2] - x;
     c.aCapo(this.v('rimborsaTesto'), l).forEach((r, i) => c.centrata(x, y + 6 + i * 14, l, r, ASPETTO.colori.tenue));
   }
   // Le tab dei personaggi, una per ramo. aperta: quale si vede. pronta(ramo): mette il quadretto, del colore di segno. viene(ramo): è in squadra, e si vede verde. scegli(ramo): al tocco.
-  // Stanno in cima allo schermo; se c'è f vanno invece in mezzo al contenuto di quel foglio, e aprirne una non fa tornare in cima.
+  // Stanno in cima allo schermo, o all'altezza y e larghe "largo"; se c'è f vanno invece in mezzo al contenuto di quel foglio, e aprirne una non fa tornare in cima.
   // Quando non ci stanno tutte se ne vedono alcune, con quella aperta al centro, e due frecce ai lati passano a quella prima e a quella dopo, come Q ed E
   // nome, facce, ombra e lato: per le tab che non sono di un personaggio, che cosa c'è scritto, chi si vede, chi è solo una sagoma e di che colore, e da che parte guarda
-  disegnaTab(rami, alto, { aperta: scelta, segno, pronta = () => false, viene = () => false, segreto = () => false, scegli, f, nome: nomeDi = ramo => (segreto(ramo) ? '???' : this.partita.t('rami.' + ramo)), facce, ombra = segreto, lato = 'eroi', tinta = ASPETTO.borgo.vetrina.nera }) {   // segreto: chi non si conosce ancora è una sagoma
-    const { partita: p } = this, c = f || this.cornice, C = ASPETTO.colori, { x: bordo, y, largo } = f || { x: 4, y: 41, largo: p.stanza.formato.largo - 8 };
+  disegnaTab(rami, alto, { aperta: scelta, segno, pronta = () => false, viene = () => false, segreto = () => false, scegli, f, y: alta = 41, largo: spazio = this.partita.stanza.formato.largo - 8, nome: nomeDi = ramo => (segreto(ramo) ? '???' : this.partita.t('rami.' + ramo)), facce, ombra = segreto, lato = 'eroi', tinta = ASPETTO.borgo.vetrina.nera }) {   // segreto: chi non si conosce ancora è una sagoma
+    const { partita: p } = this, c = f || this.cornice, C = ASPETTO.colori, { x: bordo, y, largo } = f || { x: 4, y: alta, largo: spazio };
     const { minima, freccia } = ASPETTO.albero.tab, impilata = alto > 36, tra = impilata ? 2 : 4, qui = rami.indexOf(scelta);
+    const voltiDi = ramo => (facce ? facce(ramo) : D.personaggi[ramo] ? [ramo] : Object.keys(D.personaggi).filter(id => D.personaggi[id].ruolo === 'protagonista'));
     const apri = ramo => { scegli(ramo); this.velocita = 0; if (!f) this.scorre = 0; this.rifai(); };
     this.cambiaTab = passo => rami[qui + passo] && Effetti.tocco(() => apri(rami[qui + passo]));
     const quadretto = (x, l) => { c.fondo.fillStyle(segno); c.fondo.fillRect(x + l - 9, y + 4, 5, 5); };   // c'è qualcosa da sbloccare o da comprare
     // Ognuna è larga quanto serve al suo nome, che in verticale sta sotto il ritratto e in orizzontale accanto
-    const giuste = rami.map(ramo => { const visi = ramo === 'coppia' ? 42 : 20, nome = c.larga(nomeDi(ramo)); return impilata ? Math.max(visi, nome, minima) + 4 : visi + 14 + nome; });
+    const giuste = rami.map(ramo => { const visi = voltiDi(ramo).length * 22 - 2, nome = c.larga(nomeDi(ramo)); return impilata ? Math.max(visi, nome, minima) + 4 : visi + 14 + nome; });
     const serve = (da, fino) => giuste.slice(da, fino).reduce((t, l) => t + l + tra, -tra);
     let da = 0, fino = rami.length, sinistra = bordo, posto = largo;
     if (serve(da, fino) > posto) {
@@ -748,7 +768,7 @@ class Schermate extends Phaser.Scene {
     }
     const visibili = rami.slice(da, fino), avanza = posto - serve(da, fino);
     visibili.forEach((ramo, i) => {
-      const x = sinistra, l = giuste[da + i] + Math.floor(avanza * (i + 1) / visibili.length) - Math.floor(avanza * i / visibili.length), aperta = ramo === scelta, chi = facce ? facce(ramo) : D.personaggi[ramo] ? [ramo] : Object.keys(D.personaggi).filter(id => D.personaggi[id].ruolo === 'protagonista');
+      const x = sinistra, l = giuste[da + i] + Math.floor(avanza * (i + 1) / visibili.length) - Math.floor(avanza * i / visibili.length), aperta = ramo === scelta, chi = voltiDi(ramo);
       sinistra += l + tra;
       const visi = chi.length * 22 - 2, nome = nomeDi(ramo), X = x + Math.floor((l - (impilata ? visi : visi + 6 + c.larga(nome))) / 2);
       c.scheda(x, y, l, alto, viene(ramo) ? C.fatta : aperta ? C.scelta : C.spento, aperta ? C.bordoVivo : viene(ramo) ? C.bene : C.bordo, c.fondo, aperta ? 2 : 1);
@@ -769,13 +789,13 @@ class Schermate extends Phaser.Scene {
     const { passo, massimo } = ASPETTO.albero.zoom;
     [[1 / passo, this.zoom <= 1], [passo, this.zoom >= massimo]].forEach(([quanto, spento], i) => {
       const X = x + i * 32, meno = quanto < 1;
-      this.piuMeno(c, X, 4, 30, 28, meno, spento, () => this.zooma(quanto));
+      this.piuMeno(c, X, 4, 30, 28, meno, spento, () => this.zooma(quanto), !this.passaParte);   // dove ci sono le parti, i grilletti passano da una all'altra
     });
   }
   // Un pulsante con il segno disegnato in mezzo
-  piuMeno(c, x, y, l, a, meno, spento, azione) {
+  piuMeno(c, x, y, l, a, meno, spento, azione, conTasto = true) {
     const C = ASPETTO.colori, X = x + l / 2, Y = y + a / 2 - 1;
-    c.bottone(x, y, l, a, '', azione, { spento, tasto: meno ? 'meno' : 'piu' });
+    c.bottone(x, y, l, a, '', azione, { spento, tasto: conTasto ? (meno ? 'meno' : 'piu') : undefined });
     c.fondo.fillStyle(spento ? C.tenue : C.testo); c.fondo.fillRect(X - 5, Y, 10, 2);
     if (!meno) c.fondo.fillRect(X - 1, Y - 4, 2, 10);
   }
@@ -783,12 +803,14 @@ class Schermate extends Phaser.Scene {
   // I nodi piccoli sono quelli di sole statistiche. Dove sta ognuno lo decide ASPETTO.albero.ventaglio; con lo zoom crescono distanze, cerchi e icone, sempre a pixel interi
   disegnaAlbero(f, nodi, area) {
     const { partita: p } = this, pr = p.progressi, C = ASPETTO.colori, { tocco, linea } = ASPETTO.albero, { zoom } = this, anello = id => D.nodi[id].posto[0];
-    const forma = ASPETTO.albero.ventaglio(area.l, area.a, nodi.map(id => ({ anello: anello(id), casella: D.nodi[id].posto[1], piccolo: !!D.nodi[id].piccolo })));
+    const delleUlti = !!D.bottega.rami[this.ramo], mancaUlti = id => this.ultiDaComprare(id) !== null;   // gli alberi delle ulti condivise non sono un ventaglio: una colonna per ulti
+    const forma = ASPETTO.albero[delleUlti ? 'colonne' : 'ventaglio'](area.l, area.a, nodi.map(id => ({ anello: anello(id), casella: D.nodi[id].posto[1], piccolo: !!D.nodi[id].piccolo })), delleUlti ? this.nomeColonne(f, nodi) : undefined);
     const dove = Object.fromEntries(nodi.map(id => [id, { ...forma.punto(...D.nodi[id].posto, zoom), r: Math.round((D.nodi[id].piccolo ? forma.piccolo : forma.grande) * zoom) }]));
+    if (delleUlti) this.piediColonne(f, nodi, forma);
     const arco = (n, da, a) => Array.from({ length: 25 }, (_, i) => forma.punto(n, da + (a - da) * i / 24, zoom)), alto = Math.round(forma.alto * zoom), cima = Math.max(...nodi.map(anello));
-    const chiuso = id => !R.nodoAperto(pr, id) || !!R.nodoPrecedente(id) && !pr.nodi.includes(R.nodoPrecedente(id));
+    const chiuso = id => !R.nodoAperto(pr, id) || mancaUlti(id) || !!R.nodoPrecedente(id) && !pr.nodi.includes(R.nodoPrecedente(id));
     // Gli anelli, appena accennati: anche quello che deve ancora arrivare
-    for (let n = 0; n <= Math.min(cima + 1, Object.keys(D.regioni).length + 1); n++) f.tratto(n ? arco(n, -3, 3) : arco(n, -2, 2), linea, 1);
+    if (!delleUlti) for (let n = 0; n <= Math.min(cima + 1, Object.keys(D.regioni).length + 1); n++) f.tratto(n ? arco(n, -3, 3) : arco(n, -2, 2), linea, 1);
     const legami = [], accese = id => pr.nodi.includes(id) ? 2 : chiuso(id) ? 0 : 1;
     for (const id of nodi.filter(id => R.nodoPrecedente(id)).sort((a, b) => accese(a) - accese(b))) {   // quelle accese per ultime, così restano sopra
       const prima = R.nodoPrecedente(id), da = dove[prima], a = dove[id], colore = [C.bordo, C.oro, C.bene][accese(id)];
@@ -802,7 +824,7 @@ class Schermate extends Phaser.Scene {
       const s = Math.round(4 * zoom);
       for (let d = -s; d <= s; d++) f.fondo.fillRect(m.x - s + Math.abs(d), m.y + d, (s - Math.abs(d)) * 2 + 1, 1);
     }
-    this.nomiAnelli(f, nodi, forma, { l: Math.round(area.l * zoom), a: alto }, Object.values(dove), legami);
+    if (!delleUlti) this.nomiAnelli(f, nodi, forma, { l: Math.round(area.l * zoom), a: alto }, Object.values(dove), legami);
     for (const id of nodi) {
       const { x, y, r } = dove[id], { piccolo } = D.nodi[id], fatta = pr.nodi.includes(id), spento = !fatta && chiuso(id), pronto = R.sbloccabile(pr, id);
       f.tondo(x, y, r + 1, C.fondo);          // le linee si fermano un attimo prima del cerchio
@@ -812,7 +834,7 @@ class Schermate extends Phaser.Scene {
       const scala = Math.max(1, Math.floor(r * 1.45 / 13)), m = Math.floor(13 * scala / 2);
       f.icona(x - m, y - m, this.iconaNodo(id), scala).setAlpha(spento ? 0.45 : 1);
       const apri = () => { this.nodo = id; this.rifai(); };
-      f.tocchi.push({ x: x - r, y: y - r, l: r * 2, a: r * 2, raggio: Math.max(tocco, r), azione: apri, primo: id === this.nodo, sopra: apri, conferma: pronto && (() => this.sbloccaNodo(id)) });   // con il controller basta passarci sopra per leggerlo
+      f.tocchi.push({ x: x - r, y: y - r, l: r * 2, a: r * 2, raggio: Math.max(tocco, r), azione: apri, primo: id === this.nodo, sopra: apri, conferma: (pronto || mancaUlti(id)) && (() => this.sbloccaNodo(id)) });   // con il controller basta passarci sopra per leggerlo
     }
     f.y = alto - 4;
     area.tutto = Math.round(area.l * zoom);
@@ -820,7 +842,7 @@ class Schermate extends Phaser.Scene {
     const vista = [this.ramo, area.l, area.a].join();
     if (this.vista !== vista) {
       const { x, y } = dove[this.nodo];
-      Object.assign(this, { vista, scorre: zoom === 1 && anello(this.nodo) < 2 ? alto : y - Math.floor(area.a / 2), scorreX: x - Math.floor(area.l / 2) });
+      Object.assign(this, { vista, scorre: zoom === 1 && anello(this.nodo) < 2 && !delleUlti ? alto : y - Math.floor(area.a / 2), scorreX: x - Math.floor(area.l / 2) });
     }
   }
   // Il nome della zona sul suo arco, dove non copre né nodi né linee. Se non c'è posto lo dice solo la spiegazione del nodo
@@ -843,14 +865,21 @@ class Schermate extends Phaser.Scene {
     }
   }
   iconaNodo(id) { const { stat, ritocca } = D.nodi[id], { statistiche, icone } = ASPETTO.albero; return icone[id] || ASPETTO.mosse[ritocca?.mossa]?.icona || statistiche[Object.keys(stat || {})[0]] || 'altro'; }
+  // Un nodo che cambia una ulti condivisa la chiede comprata: quale manca, o null
+  ultiDaComprare(id) { const { su } = D.nodi[id]; return su && !this.partita.progressi.ultiComprate.includes(su) ? su : null; }
   spiegaNodo(f, id) {
-    const { partita: p } = this, pr = p.progressi, { costo, regione } = D.nodi[id], prima = R.nodoPrecedente(id), fatta = pr.nodi.includes(id), chiuso = prima && !pr.nodi.includes(prima), manca = costo - pr.essenza, pronto = R.sbloccabile(pr, id);
-    f.carta({ titolo: p.t(`nodi.${id}.nome`), mosse: true, chi: D.nodi[id].ramo, righe: [regione ? this.v('nodoZona', { regione: p.nomeRegione(regione) }) : this.v('nodoSempre'), { testo: p.t(`nodi.${id}.testo`, R.valoriNodo(id)), colore: ASPETTO.colori.testo }], icona: this.iconaNodo(id), fatta, spenta: !fatta && !pronto,
-      stato: fatta ? this.v('sbloccato') : !R.nodoAperto(pr, id) ? this.v('richiedeRegione', { regione: p.nomeRegione(regione) }) : chiuso ? this.v('richiede', { nodo: p.t(`nodi.${prima}.nome`) }) : manca > 0 ? this.v('mancaEssenza', { costo, manca }) : '' });
+    const { partita: p } = this, pr = p.progressi, { costo, regione, ramo, su } = D.nodi[id], prima = R.nodoPrecedente(id), fatta = pr.nodi.includes(id), chiuso = prima && !pr.nodi.includes(prima), manca = costo - pr.essenza, pronto = R.sbloccabile(pr, id), serve = this.ultiDaComprare(id);
+    const dove = D.bottega.rami[ramo] ? (su ? this.sa('nodoDi', { ulti: p.nomeMossa(su) }) : this.sa('nodoTutte')) : regione ? this.v('nodoZona', { regione: p.nomeRegione(regione) }) : this.v('nodoSempre');
+    f.carta({ titolo: p.t(`nodi.${id}.nome`), mosse: true, chi: su || ramo, righe: [dove, { testo: p.t(`nodi.${id}.testo`, R.valoriNodo(id)), colore: ASPETTO.colori.testo }], icona: this.iconaNodo(id), fatta, spenta: !fatta && !pronto,
+      stato: fatta ? this.v('sbloccato') : serve ? '' : !R.nodoAperto(pr, id) ? this.v('richiedeRegione', { regione: p.nomeRegione(regione) }) : chiuso ? this.v('richiede', { nodo: p.t(`nodi.${prima}.nome`) }) : manca > 0 ? this.v('mancaEssenza', { costo, manca }) : '' });
     if (pronto) f.bottone(f.x, f.y, f.largo, 36, this.v('sblocca', { costo }), () => this.sbloccaNodo(id), { vivo: true, icona: 'essenza', tasto: 'sblocca' });
+    else if (serve && !fatta) f.bottone(f.x, f.y, f.largo, 36, this.sa('allaUlti'), () => this.sbloccaNodo(id), { vivo: true, icona: 'oro', tasto: 'sblocca' });
   }
+  // Se gli manca la ulti porta dove la si compra
   sbloccaNodo(id) {
-    if (!R.sblocca(this.partita.progressi, id)) return Effetti.fai('no');
+    const { progressi: pr } = this.partita, serve = this.ultiDaComprare(id);
+    if (serve && !pr.nodi.includes(id)) return this.allaSala(serve);
+    if (!R.sblocca(pr, id)) return Effetti.fai('no');
     Effetti.fai('sblocca'); this.partita.salva(); this.rifai();
   }
 

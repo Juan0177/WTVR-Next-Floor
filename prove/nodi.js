@@ -318,12 +318,13 @@ test('nodi piccoli: danno solo una statistica, e quelli di coppia valgono per Jo
 });
 
 test('salvataggio della versione 23: lo skill tree riparte da zero e l\'essenza spesa torna tutta', () => {
-  const p = progressi(['affondoLetale', 'guardiaDoppia', 'intesaEnergia', 'uccisioneIntesa', 'apreTempesta']);
+  const p = progressi(['affondoLetale', 'guardiaDoppia', 'intesaEnergia', 'uccisioneIntesa']), apriva = 24;   // quanto costava il nodo della Tempesta d'acciaio, che adesso non c'è più
   Object.assign(p, { essenza: 7, ulti: 'tempesta' });
-  const o = JSON.parse(R.scriviSalvataggio(p, {}, null)), spesa = p.nodi.reduce((t, id) => t + N[id].costo, 0);
+  const o = JSON.parse(R.scriviSalvataggio(p, {}, null)), spesa = p.nodi.reduce((t, id) => t + N[id].costo, 0) + apriva;
+  o.progressi.nodi.push('apreTempesta'); delete o.progressi.ultiComprate;
   o.versione = 23; delete o.progressi.rimborso;
   const { progressi: q } = R.leggiSalvataggio(JSON.stringify(o));
-  assert.deepEqual([q.nodi, q.essenza, q.rimborso, q.ulti], [[], 7 + spesa, spesa, 'fuocoIncrociato']);
+  assert.deepEqual([q.nodi, q.essenza, q.rimborso, q.ulti, R.ultiAperte(q)], [[], 7 + spesa, spesa, 'fuocoIncrociato', ['fuocoIncrociato']]);
   assert.ok(R.sblocca(q, 'affondoLetale'));
   assert.equal(q.rimborso, 0, 'si dice una volta');
 });
@@ -353,16 +354,19 @@ test('maxare un ramo: solo quel ramo, mai più essenza di quella che c\'è, solo
     if (essenza === 9999) assert.deepEqual([...p.nodi].sort(), R.ramo(ramo).filter(id => R.nodoAperto(p, id)).sort());
   }
 });
-test('rimborsare un ramo: tornano solo i suoi nodi, e la ulti scelta resta se il suo nodo resta', () => {
-  const p = Object.assign(progressi(), { essenza: 99999 });
-  for (const ramo of R.rami(p)) R.sbloccaRamo(p, ramo);
+test('rimborsare un ramo: tornano solo i suoi nodi, e le ulti comprate restano, con quella scelta', () => {
+  const p = Object.assign(require('./carica').tutteLeUlti(R, progressi()), { essenza: 99999 });
+  for (const ramo of [...R.rami(p), ...R.ramiUlti(p)]) R.sbloccaRamo(p, ramo);
   const ulti = R.ultiAperte(p).at(-1), tutti = p.nodi.length, avanza = p.essenza, suoi = R.valoreNodi(p, 'lei');
   assert.ok(R.scegliUlti(p, ulti) && ulti !== 'fuocoIncrociato');
   R.rimborsa(p, 'lei');
   assert.deepEqual([p.nodi.length, p.essenza, p.ulti], [tutti - R.ramo('lei').length, avanza + suoi, ulti]);
   assert.ok(!p.nodi.some(id => N[id].ramo === 'lei'));
-  R.rimborsa(p, 'coppia');
-  assert.equal(p.ulti, 'fuocoIncrociato');
+  for (const ramo of ['coppia', 'ultiCoppia']) {
+    const prima = p.essenza, torna = R.valoreNodi(p, ramo);
+    R.rimborsa(p, ramo);
+    assert.ok(torna > 0 && p.essenza === prima + torna && !p.nodi.some(id => N[id].ramo === ramo), ramo);
+  }
   R.rimborsa(p);
-  assert.deepEqual([p.nodi, p.essenza], [[], 99999]);
+  assert.deepEqual([p.nodi, p.essenza, p.ulti, p.ultiComprate], [[], 99999, ulti, R.ultiInVendita]);
 });

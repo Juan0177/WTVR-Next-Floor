@@ -7,7 +7,7 @@
 // volte: quante volte insieme si affronta ogni ombra, anche più numeri separati da virgole: "node prove/simula-cimitero.js 30 tutte attento 1,2,3" fa una riga per ognuno.
 // In fondo, per ogni numero, la media dei guardiani e quella dei boss: l'essenza ogni 100 round deve restare vicina a quella di una volta sola. La strega si affronta sempre una volta.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
-const { DATI, SEGUE, creaRegole, gioca, para, conCompagni, CASI, GIOCATORI } = require('./simula');
+const { DATI, SEGUE, creaRegole, gioca, para, conCompagni, CASI, haTutto, GIOCATORI } = require('./simula'), { compraSala } = require('./simula-sala');
 const REGIONI = Object.keys(DATI.regioni), seme = () => Math.floor(Math.random() * 2 ** 31);
 // Regione in cui si è, potenziamenti, squadra
 const TAPPE = [['arena', 'arrivo', 'C+R'], ['arena', 'metà', 'C+B'], ['arena', 'tutto', 'R+B'], ['castello', 'metà', 'C+L'], ['castello', 'tutto', 'C+R'], ['osservatorio', 'arrivo', 'C+R'],
@@ -24,7 +24,7 @@ function party(R, [regione, caso, squadra], finita = false) {
   const p = conCompagni(CASI(R, regione)[caso], squadra), fino = REGIONI.indexOf(regione) + finita;
   REGIONI.forEach((id, i) => { p.completate[id] = i < fino ? 1 : 0; });
   p.stampede.vinte = +(fino >= REGIONI.indexOf('pozzo'));
-  return p;
+  return compraSala(R, p, haTutto(caso) ? 'tutto' : 'metà');
 }
 function sfida(R, p, tipo, nome, volte = 1) {
   for (const id of Object.keys(p.ombre)) { p.vinti[id] = 1; p.ombre[id] = 1; }
