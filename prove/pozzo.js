@@ -19,7 +19,7 @@ const nuova = (seme = 1, p = progressi(), regione = 'pozzo') => ({ p, s: R.inizi
 const chi = s => s.eroi.map(e => e.id);
 function vinci(s) {
   for (let i = 0; i < 400 && ['avanza', 'azione', 'parata'].includes(s.fase); i++) {
-    for (const n of s.nemici) if (n.pv > 1) Object.assign(n, { pv: 1, scudo: 0, lastre: 0 });
+    for (const n of s.nemici) { n.attacco = Math.min(n.attacco, 100); if (n.pv > 1) Object.assign(n, { pv: 1, scudo: 0, lastre: 0 }); }   // con l'attacco basso la squadra resta in piedi, comunque sia tarata la torre
     for (const e of s.eroi) if (e.pv > 0) e.pv = e.pvMax;
     if (s.fase === 'avanza') R.avanza(s); else if (s.fase === 'parata') R.risolviParata(s, 'perfetta'); else { const m = R.sceltaAutomatica(s); R.esegui(s, m.skill, m.bersaglio); }
   }
@@ -240,9 +240,10 @@ test('skill tree: un nodo di statistiche e uno per i debiti a ogni personaggio',
   vicino(conNodo('spiccioli').nemici[0].attacco / conNodo(null).nemici[0].attacco, (1 + 2 * (M.danno - DATI.nodi.spiccioli.peso)) / (1 + 2 * M.danno));
 });
 test('una run intera in automatico finisce, con i desideri, senza numeri rotti', () => {
+  const forza = 240 * Math.max(...R.pianiDi('pozzo').map(x => x.torre?.vita ?? 0));   // vincono sempre: colpiscono più forte quanto più vita hanno i nemici, comunque sia tarata la torre
   for (let seme = 1; seme <= 4; seme++) {
     const { s } = nuova(seme);
-    for (const e of R.tutti(s)) { e.basi.attacco *= 60; e.attacco *= 60; }
+    for (const e of R.tutti(s)) { e.basi.attacco *= forza; e.attacco *= forza; }
     let mosse = 0;
     while (R.inCorso(s) && mosse++ < 8000) {
       const u = ['azione', 'avanza'].includes(s.fase) && R.ultiAutomatica(s), quale = ['azione', 'avanza'].includes(s.fase) && Object.keys(M.desideri).find(k => !R.bloccoDesiderio(s, k));

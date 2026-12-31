@@ -552,15 +552,18 @@ test('carte coperte: Auto le gira e finisce sempre, anche con semi strani', () =
 });
 
 test('partite intere: nessun conto fuori posto, e il contrattacco scatta spesso', () => {
+  // Quanti contrattacchi si vedono dipende da quanto si va avanti: si contano senza il rinforzo della torre. Le ultime partite sono con quello vero, e lì contano solo i conti
+  const { DATI: lisci } = require('./carica')({ torre: false }); lisci.generali.critProbabilita = 0;
+  const vere = R, lisce = creaRegole(lisci);
   let contro = 0;
-  for (let i = 0; i < 90; i++) {             // nei gruppi con i ruoli gli Schermidori sono meno: servono più partite per vedere altrettanti contrattacchi
-    const p = progressi({ compagni: COMPAGNI.filter((_, k) => k !== i % 5 && k !== (i + 2) % 5), effetti: { lui: 'eco', lei: 'struccante' }, gear: Object.fromEntries(Object.keys(DATI.gear).filter(id => DATI.gear[id].iniziale).map(id => [id, tappa(DATI, id, 6)])) });
+  for (let i = 0; i < 120; i++) {             // nei gruppi con i ruoli gli Schermidori sono meno: servono più partite per vedere altrettanti contrattacchi
+    const R = i < 90 ? lisce : vere, p = progressi({ compagni: COMPAGNI.filter((_, k) => k !== i % 5 && k !== (i + 2) % 5), effetti: { lui: 'eco', lei: 'struccante' }, gear: Object.fromEntries(Object.keys(DATI.gear).filter(id => DATI.gear[id].iniziale).map(id => [id, tappa(DATI, id, 6)])) });
     for (const id of Object.keys(p.livelli)) p.livelli[id] = 20;
     const s = R.iniziaRun(p, i + 1, false, 'teatro');
     for (let k = 0; k < 6000 && !['sconfitta', 'vittoria'].includes(s.fase); k++) {
       if (s.fase === 'buff') R.scegliBuff(s, s.offerta[0]);
       else if (s.fase === 'riposo') R.riposa(s, 'cura');
-      else if (s.fase === 'parata') { contro += !!s.contro; R.risolviParata(s, R.parataAutomatica(s).esito); }
+      else if (s.fase === 'parata') { contro += R === lisce && !!s.contro; R.risolviParata(s, R.parataAutomatica(s).esito); }
       else {
         const u = R.ultiAutomatica(s);
         if (u && R.lanciaUlti(s, u.ulti, u.bersaglio)) continue;

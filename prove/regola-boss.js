@@ -210,7 +210,7 @@ test('Orologiaio: la regola dell\'Astronoma in piccolo, scudo compreso, e sul tr
   assert.ok(k.errore.da < boss.errore.da && k.errore.passo < boss.errore.passo && k.errore.tetto < boss.errore.tetto && k.premio.parte < boss.premio.parte && D.orologiaio.cupola < D.astronoma.cupola);
   const punto = R.regolaAttiva(s, n);
   assert.deepEqual([punto.id, punto.errori, punto.costa, punto.costaMassima, punto.premio.parte, punto.scudo, punto.massimo], ['luce', 0, k.errore.da * 100, k.errore.tetto * 100, k.premio.parte * 100, n.scudo, R.scudoMassimo(s, n)]);
-  assert.equal(n.pvMax, Math.round(D.orologiaio.vita * D.orologiaio.conScudo * DATI.regioni.osservatorio.forza.vita), 'lo scudo se lo paga con un po\' di vita');
+  assert.equal(n.pvMax, Math.round(D.orologiaio.vita * D.orologiaio.conScudo * (DATI.regioni.osservatorio.forza.vita * (R.pianiDi('osservatorio')[4].torre?.vita ?? 1))), 'lo scudo se lo paga con un po\' di vita');
   assert.deepEqual(R.misureDi('orologiaio').pv, [n.pvMax, n.pvMax], 'e il bestiario dice la stessa vita');
   for (const [dove, x] of [['torre', alBoss('astronoma')], ['zona finita', alBoss('astronoma', { finite: true })], ['ombra', ombra('astronoma')], ['tre ombre', ombra('astronoma', 3)]]) {
     const intera = Math.round(D.orologiaio.vita * R.gruppo(x.s, 'orologiaio').vita);
@@ -521,11 +521,11 @@ test('Verricello e Riflesso: senza debiti colpiscono più piano, con i debiti pi
     R.entraMeta(s);
     const [n] = s.nemici, forza = q ? 1 + k.danno * q : 1 - k.calma, punto = R.regolaAttiva(s, n);
     assert.equal(n.tipo, tipo);
-    vicini(n.attacco, DATI.nemici[tipo].attacco * DATI.regioni.pozzo.torre.danno * forza, `${tipo} ${q}`);
+    vicini(n.attacco, DATI.nemici[tipo].attacco * (R.pianiDi('pozzo')[4].torre?.danno ?? 1) * forza, `${tipo} ${q}`);
     assert.equal(scheda, Math.round(n.attacco), 'si vede prima di entrare');
     assert.deepEqual([punto.id, punto.errori, punto.tetto, punto.dopo], ['debiti', q, MONETA.massimo, true]);
     assert.ok(Math.abs(punto.danno - 100 * (forza - 1)) < 0.06 && Math.abs(punto.interessi - 100 * k.interessi * q) < 0.06);
-    for (const e of s.eroi) e.pv = 20 * e.pvMax;
+    for (const e of s.eroi) e.pv = 1e9;   // nessuno cade per il colpo, per quanto forte sia: qui si guarda il conto
     const { previsto, ev } = colpo(s, n, 'mazzata'), conto = ev.filter(e => e.tipo === 'danno' && e.conto);
     assert.equal(conto.length, q ? s.eroi.length : 0, `${tipo} ${q}`);
     for (const d of conto) assert.equal(d.valore, Math.round(s.eroi.find(e => e.id === d.id).pvMax * k.interessi * q));
@@ -678,6 +678,7 @@ test('una run lasciata contro l\'Orologiaio, anche di quando non aveva lo scudo,
   for (const finite of [false, true]) for (const vecchia of [false, true]) {
     const { p, s, n } = orologiaio({ finite });
     if (vecchia) { const intera = Math.round(n.pvMax / DATI.nemici.orologiaio.conScudo); Object.assign(n, { scudo: 0, pv: intera, pvMax: intera }); for (const k of ['errori', 'crolla']) delete n[k]; }
+    n.attacco = Math.min(n.attacco, 100);   // la squadra resta in piedi, comunque sia tarata la torre
     let suTutto = false;
     for (let i = 0; i < 60 && R.inCorso(s) && s.piano === 5; i++) {
       intero(s); n.pv = n.pvMax;

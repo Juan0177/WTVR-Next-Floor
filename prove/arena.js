@@ -231,23 +231,27 @@ test('offerte: i buff dell\'Arena escono solo lì', () => {
 });
 
 test('Auto: non si ripete davanti al pubblico quando ha un\'alternativa', () => {
+  // Conta solo chi aveva davvero altro da fare: non chi non può usare altre mosse, chi cura uno in pericolo e chi con quel colpo abbatte. Quante volte capita dipende da quanto sono duri gli scontri, il resto no
   let ripetute = 0, mosse = 0;
-  const p = Object.assign(pronto(), { substat: null });   // la soglia è misurata senza substat
-  for (let seme = 0; seme < 600; seme++) {                // con poche run la quota balla di due punti in su e in giù
+  const p = Object.assign(pronto(), { substat: null }), { soglia } = DATI.skill.cura;
+  for (let seme = 0; seme < 600; seme++) {
     const s = R.nuovaRun(seme, p, false, 'arena');
     while (s.fase === 'avanza' || s.fase === 'azione') {
       if (s.fase !== 'azione') { R.avanza(s); continue; }
-      const m = R.sceltaAutomatica(s);
-      mosse++; ripetute += R.annoia(s, m.skill);
+      const m = R.sceltaAutomatica(s), b = R.unita(s, m.bersaglio), noiosa = R.annoia(s, m.skill), altre = DATI.personaggi[s.attore].skill.some(k => k !== m.skill && !R.blocco(s, k));
+      const urgente = m.skill === 'cura' && (b.pv < b.pvMax * soglia || R.inPericolo(R.previsioni(s)).includes(b.id));
       assert.ok(R.esegui(s, m.skill, m.bersaglio));
+      if (!altre || urgente || (b?.lato === 'nemici' && b.pv <= 0)) continue;
+      mosse++; ripetute += noiosa;
     }
   }
-  assert.ok(ripetute / mosse < 0.12, `${ripetute}/${mosse}`);
+  assert.ok(mosse > 1000, String(mosse));
+  assert.ok(ripetute / mosse < 0.04, `${ripetute}/${mosse}`);
 });
 
 // Prima di ogni azione nemica, l'intenzione mostrata deve essere quello che succede a ogni bersaglio
 test('intenzioni esatte in run intere nell\'Arena', () => {
-  const visti = {}, R = creaRegole(require('./carica')().DATI);   // con le difese vere, come nel gioco
+  const visti = {}, R = creaRegole(require('./carica')({ torre: false }).DATI);   // con le difese vere, come nel gioco, e senza il rinforzo della torre: se si cade presto certe mosse non si vedono mai
   for (let seme = 0; seme < 480; seme++) {
     const s = R.nuovaRun(seme, pronto({ nodi: seme % 2 ? Object.keys(DATI.nodi) : [] }), false, 'arena');
     if (seme % 4 === 0) s.buff.push('facciaTosta', 'incendio', 'fioriInCampo');
