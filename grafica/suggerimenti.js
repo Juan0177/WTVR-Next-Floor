@@ -44,11 +44,12 @@ const Suggerimenti = {
     for (const { azione, lettera, posto: [x, y, l] } of q.inVista()) if (azione) F.cima ? metti(this.quale(azione, lettera), x + 11, y + 18) : metti(this.quale(azione, lettera), x + l + 5, y + 5);   // sotto alla sua icona, o in fondo dove sotto comincia subito la legenda
 
     const mira = Controller.attivo && Controller.riquadro(), scelgo = Controller.mirabili().length, fuoco = mira && !scelgo && Controller.comando();
-    const dentro = (che, c) => (c.a < 40 ? metti(che, c.x + c.l - 10, c.y + c.a - ALTO_TASTO - 1) : metti(che, c.x + c.l - 13, c.y + 20));   // nelle mosse il posto libero è a destra, tra il nome e i danni; in quelle basse in fondo, dopo i danni
+    const dentro = (che, c) => (c.a < 40 ? metti(che, c.x + c.l - 10, c.y + c.a - ALTO_TASTO - 1) : metti(che, c.x + c.l - (c.l < 86 ? 10 : 13), c.y + 20));   // nelle mosse il posto libero è a destra, tra il nome e i danni, più sull'orlo se accanto c'è il pulsante del turno in due e sono strette; in quelle basse in fondo, dopo i danni
     const inFondo = (che, c) => metti(che, c.x + c.l - 10, c.y + Math.floor((c.a - ALTO_TASTO) / 2));   // nelle ulti in fondo alla striscia, che gli lascia il posto
     const comandi = Controller.comandi();
     for (const c of comandi) {
-      if (c.gruppo === 'mossa') { if (!pad) dentro(this.quale(null, mosse[c.i]), c); else if (!scelgo && fuoco && fuoco.gruppo === 'mossa' && fuoco.i === c.i) dentro(this.quale('conferma'), c); }
+      if (c.gruppo === 'cambio') metti(this.quale(pad && fuoco?.gruppo === 'cambio' ? 'conferma' : 'dopo', 'C'), c.x + c.l - 10, c.y + Math.floor((c.a - 50) / 2) + 1);   // accanto alle frecce
+      else if (c.gruppo === 'mossa') { if (!pad) dentro(this.quale(null, mosse[c.i]), c); else if (!scelgo && fuoco && fuoco.gruppo === 'mossa' && fuoco.i === c.i) dentro(this.quale('conferma'), c); }
       else if (p.auto || R.bloccoUlti(stato, c.id)) continue;
       else if (!pad) inFondo(this.quale(null, lettera(c.i)), c);
       else if (fuoco && fuoco.gruppo === 'ulti' && fuoco.i === c.i) inFondo(this.quale('conferma'), c);

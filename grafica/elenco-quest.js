@@ -22,12 +22,12 @@ const Quest = {
 
   // Ogni zona della torre è una quest della storia
   zona(id) {
-    const { stagioni } = D.regioni[id], posti = R.postiGilda(id);
+    const { stagioni } = D.regioni[id];
     return {
       gruppo: 'storia', testi: 'zona', icona: 'zona', valori: p => ({ zona: p.nomeRegione(id) }), meta: () => ({ torre: true, luogo: 'torre' }),
       c: p => R.regioneAperta(p.progressi, id) || Quest.finita(p, id),
       passi(p) {
-        const { progressi: q } = p, fine = Quest.finita(p, id), chi = q.gilda?.length || 0;
+        const { progressi: q } = p, fine = Quest.finita(p, id), chi = q.gilda?.length || 0, posti = R.postiGilda(q, id);
         const capi = Quest.capiDi(id), ultimo = D.regioni[id].capo, nomi = lista => lista.map(x => p.t(`nemici.${x}.nome`)).join(p.t('grafica.elencoQuest.e')), noto = lista => lista.every(x => R.conosciuto(q, x));
         const capo = (passo, lista) => { const piano = R.pianiDi(id).findIndex(x => x.gruppi?.some(g => g.nemici.some(n => lista.includes(n)))) + 1; return { id: passo + (noto(lista) ? 'Noto' : ''), fatto: fine || lista.every(x => q.vinti[x] > 0), valori: { piano, chi: nomi(lista) } }; };
         return [

@@ -24,6 +24,7 @@ Object.assign(Schermate.prototype, {
       totale: (tot.oro || tot.essenza) && [this.v('totale'), this.v('valute', tot)],
       note: [
         stato.liberato?.aCasa.length && [p.t('rapimento.aCasa', { chi: p.nomeEroe(stato.liberato.chi), elenco: stato.liberato.aCasa.map(id => p.nomeEroe(id)).join(', ') }), C.oro],
+        stato.liberato && [p.t('rapimento.daOra', D.generali.ritrovati), C.oro],
         g.pezzo && [this.v('pezzo', { pezzo: `${p.t('gear.' + g.pezzo)} (${this.effetti(g.pezzo, 1)})` }), C.bene],
         saliti.length && [p.testoSaliti(saliti), C.oro],
         bene && stato.trovati && [p.t('materiali.primaVolta', stato.trovati), C.oro],

@@ -326,7 +326,8 @@ test('le squadre salvate restano tutte: quelle con chi manca dicono perché non 
   // Quando torna si riusano quelle di prima, e quella da soli dice chi le manca
   finisce(letto, ZONA);
   assert.deepEqual(letto.salvate, p.salvate);
-  assert.ok(R.richiamaSquadra(letto, 'storia', 0));
+  assert.deepEqual(R.mancaSalvata(letto, 'storia', letto.salvate.storia[0]), [{ tipo: 'posti', serve: 4, posti: 3 }], 'era da sei, e da adesso si va in cinque');
+  R.lasciaRecluta(letto, R.squadra(letto).at(-1)); assert.ok(R.salvaSquadra(letto, 'storia')); assert.deepEqual(R.mancaSalvata(letto, 'storia', letto.salvate.storia.pop()), []);
   assert.deepEqual(R.mancaSalvata(letto, 'storia', senza)[0], { tipo: 'sempre', chi: ['lei'] });
   assert.equal(R.richiamaSquadra(letto, 'storia', 1), null);
   assert.deepEqual(rilegge(letto).progressi.salvate, p.salvate);
@@ -362,17 +363,16 @@ test('la ripartenza salvata mentre manca porta di nuovo lui, senza chi manca', (
 });
 
 // --- Il ritorno ---
-test('finito il Mezzanino torna, e se i posti non bastano l\'ultimo compagno resta a casa', () => {
+test('finito il Mezzanino torna, e da allora la squadra è una sola, da cinque: chi era lì con la guida, e a casa chi andava solo nelle altre zone', () => {
   for (const guida of DUE) {
     const p = riempi(rapita({ guida, finite: prima(ZONA) })), prima_ = R.squadra(p).slice(1), lì = R.squadra(p, ZONA).slice(1), equip = copia(p.equip), nodi = [...p.nodi];
     assert.equal(prima_.length, R.postiCompagni(p));
     const s = finisce(p, ZONA), via = altro(guida);
     assert.deepEqual([p.rapito, p.guida], [null, guida]);
     const { chi, aCasa } = s.liberato;
-    assert.equal(chi, via); assert.equal(aCasa.length, 1); assert.ok(lì.includes(aCasa[0]), 'uno di quelli che erano lì');
-    assert.deepEqual([lì.length, R.squadra(p, 'casa').length], [3, 4]);
-    assert.deepEqual(R.squadra(p, 'casa'), [...DUE, ...lì.filter(id => id !== aCasa[0])]);
-    assert.deepEqual(R.squadra(p), [...DUE, ...prima_.filter(id => id !== aCasa[0])], 'e nelle altre zone resta a casa la stessa persona');
+    assert.equal(chi, via); assert.equal(p.liberato, via); assert.deepEqual([prima_.length, lì.length], [5, 3], 'da soli si andava in sei, e lì in quattro');
+    for (const zona of [undefined, ...ids]) assert.deepEqual(R.squadra(p, zona), [...DUE, ...lì], `${zona}: chi era lì resta, e in tutto sono cinque`);
+    assert.deepEqual(aCasa, prima_.filter(id => !lì.includes(id))); assert.equal(aCasa.length, 2);
     assert.deepEqual([p.equip, p.nodi], [equip, nodi], 'le sue cose sono dov\'erano');
     assert.deepEqual(rilegge(p).progressi, p);
     assert.equal(R.daRapire(p), false);

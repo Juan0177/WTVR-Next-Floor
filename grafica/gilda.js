@@ -8,6 +8,7 @@ Object.assign(Schermate.prototype, {
     return [{ id: 'storia', ...divisi(Object.keys(D.personaggi).filter(R.comprabile), vendita) }, { id: 'gilda', ...divisi(Object.keys(DATI.gilda.personaggi), sede) }];
   },
   chiGuida() { const [lui, lei] = Object.keys(D.personaggi).filter(id => D.personaggi[id].ruolo === 'protagonista').map(id => this.partita.nomeEroe(id)); return { lui, lei }; },
+  doveGilda() { const { progressi: pr } = this.partita; return this.sede(pr.liberato ? 'doveDopo' : 'dove', { posti: R.postiGilda(pr) }); },   // dove va la seconda squadra, e in quanti
   titoloGruppo(id) { return this.sede('gruppi.' + id, this.chiGuida()); },
   assunto(id) { const { progressi: pr } = this.partita; return R.comprabile(id) ? pr.reclute.includes(id) : pr.gilda.includes(id); },
   // La bacheca: tutti, divisi per dove vanno. Toccandone uno si apre la sua pagina
@@ -57,7 +58,7 @@ Object.assign(Schermate.prototype, {
       if (parte === 'abilita') return this.schedaAbilita(f, id, pr, false);
       if (parte === 'ulti') return this.schedaUlti(f, id, posto, pr);
       if (suo(id)) {
-        f.paragrafo(storia ? this.sede('doveStoria', this.chiGuida()) : this.sede('dove'));
+        f.paragrafo(storia ? this.sede('doveStoria', this.chiGuida()) : this.doveGilda());
         if (!storia) {
           f.bottone(f.x, f.y, Math.min(300, f.largo), 36, this.sede('scegli'), () => this.vai('squadraGilda'), { vivo: true, icona: 'mischia' });
           f.y += 42;
@@ -159,7 +160,7 @@ Object.assign(Schermate.prototype, {
   // cambia: la pagina che si apre toccando quella già scelta
   scegliTeam(f, p, zona, cambia) {
     if (!this.puoSeconda(zona)) return;
-    const { progressi } = p, totale = DATI.gilda.massimo;
+    const { progressi } = p, totale = R.postiGilda(progressi);
     f.carte([false, true].map(gilda => {
       const scelta = this.seconda(zona) === gilda, apre = scelta && cambia;
       return { titolo: this.sede(gilda ? 'squadra' : 'storia'), conto: gilda ? `${p.squadraGilda.length}/${totale}` : '', squadra: gilda ? p.squadraGilda : R.squadra(progressi), scelta, stato: apre ? p.t('grafica.zona.cambia') : '',
@@ -174,7 +175,7 @@ Object.assign(Schermate.prototype, {
   squadraGilda(f, p) {
     const sospesa = R.inCorso(p.stato), con = azione => () => { this.conGilda = true; azione(); };
     this.paginaSquadra({ ...this.diGilda(), sotto: () => {
-      f.paragrafo(this.sede(sospesa ? 'sospesa' : 'dove'), sospesa ? ASPETTO.colori.male : undefined);
+      f.paragrafo(sospesa ? this.sede('sospesa') : this.doveGilda(), sospesa ? ASPETTO.colori.male : undefined);
       f.fila([{ testo: this.sede('allaTorre'), icona: 'mischia', vivo: !sospesa, spento: sospesa, azione: con(() => { this.porta('borgo', 'torre'); this.regioneScelta = R.regioniAperte(p.progressi).findLast(id => this.puoSeconda(id)) || null; this.vai('torre'); }) },
         R.cimiteroAperto(p.progressi) && (p.scene.includes('cimitero') || R.stampedeArrivata(p.progressi)) && { testo: this.sede('alCimitero'), icona: 'essenza', spento: sospesa, azione: con(() => { this.porta('cimitero', 'porta'); this.vai('villaggio'); }) }], 36);
     } }, 'gilda');

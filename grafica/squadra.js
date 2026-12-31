@@ -19,18 +19,18 @@ Object.assign(Schermate.prototype, {
     const perche = (id, x) => this.sq('stessoRuolo', { chi: p.nomeEroe(id), altro: p.nomeEroe(x) }) + (R.rivali([id, x]) ? ' ' + p.t('grafica.rivali.storia') : '');
     return {
       titolo: this.sq(gilda.length ? 'due' : 'titolo'), elenco: 'storia', regione, noti: [[...squadra, ...fuori], tutta],
-      gruppi: [{ nome: gilda.length ? this.sede('storia') : this.sq('viene'), ids: squadra, posti: R.partyMassimo(pr, regione) }, ...(gilda.length ? [{ nome: this.sede('squadra'), ids: gilda, posti: R.postiGilda(regione), tinta: ASPETTO.colori.essenza }] : [])],
+      gruppi: [{ nome: gilda.length ? this.sede('storia') : this.sq('viene'), ids: squadra, posti: R.partyMassimo(pr, regione) }, ...(gilda.length ? [{ nome: this.sede('squadra'), ids: gilda, posti: R.postiGilda(pr, regione), tinta: ASPETTO.colori.essenza }] : [])],
       fuori: { nome: this.sq('casa'), ids: [...fuori, ...sede] },
-      mossa: id => (tutta.includes(id) ? (sede.length ? { testo: chi => this.sq('scambia', { chi }), vivo: sede.includes(id), azione: () => this.cominciaScambio(id) } : { perche: this.sq('tuttaGilda') }) : protagonista(id) ? { perche: p.rapito ? p.t('rapimento.guida', { chi: p.rapito, guida: p.nomeEroe(id) }) : this.sq('sempre') } : squadra.includes(id) ? { testo: chi => this.sq('lascia', { chi }), azione: fatto(() => R.lasciaRecluta(pr, id, regione)) }
+      mossa: id => (tutta.includes(id) ? (sede.length ? { testo: chi => this.sq('scambia', { chi }), vivo: sede.includes(id), azione: () => this.cominciaScambio(id) } : { perche: this.sq('tuttaGilda', { posti: R.postiGilda(pr, regione) }) }) : protagonista(id) ? { perche: p.rapito ? p.t('rapimento.guida', { chi: p.rapito, guida: p.nomeEroe(id) }) : this.sq('sempre') } : squadra.includes(id) ? { testo: chi => this.sq('lascia', { chi }), azione: fatto(() => R.lasciaRecluta(pr, id, regione)) }
         : suoPosto(id) ? { testo: chi => this.sq('alPosto', { chi }), chi: suoPosto(id), vivo: true, nota: perche(id, suoPosto(id)), azione: fatto(() => R.scegliRecluta(pr, id, true, regione)) }
         : { testo: chi => this.sq('porta', { chi }), vivo: true, azione: R.squadraPiena(pr, regione) ? () => this.cominciaScambio(id) : fatto(() => R.scegliRecluta(pr, id, true, regione)) }),
       conChi: id => (sede.includes(id) ? gilda : gilda.includes(id) ? sede : squadra.filter(x => !protagonista(x))),
       scambia: (id, via) => { if (tutta.includes(id)) return gilda.includes(id) ? R.scambiaGilda(pr, id, via, regione) : R.scambiaGilda(pr, via, id, regione); R.lasciaRecluta(pr, via, regione); R.scegliRecluta(pr, id, true, regione); },
-      nota: id => this.sq(gilda.includes(id) ? 'conChi' : 'piena'), posti: D.regioni[regione]?.posti ? this.sq('posti.' + regione, { posti: D.regioni[regione].posti }) : '',
+      nota: id => this.sq(gilda.includes(id) ? 'conChi' : 'piena'), posti: R.postiContati(pr, regione) ? this.sq('posti.' + regione, { posti: R.postiContati(pr, regione) }) : '',
     };
   },
   diGilda() {
-    const { partita: p } = this, { gilda } = p.progressi, squadra = p.squadraGilda, fatto = azione => () => { azione(); this.cambiata(); }, posti = Math.min(DATI.gilda.massimo, gilda.length);
+    const { partita: p } = this, { gilda } = p.progressi, squadra = p.squadraGilda, fatto = azione => () => { azione(); this.cambiata(); }, posti = Math.min(R.postiGilda(p.progressi), gilda.length);
     const vengono = ids => { p.riserve = gilda.filter(id => !ids.includes(id)); };
     return {
       titolo: this.sede('squadra'), elenco: 'gilda', noti: [gilda], gruppi: [{ nome: this.sq('viene'), ids: squadra, posti }], fuori: { nome: this.sq('sede'), ids: p.nellaSede },
@@ -41,15 +41,15 @@ Object.assign(Schermate.prototype, {
       nota: () => this.sq('piena'),
     };
   },
-  // Le due della Stampede sono sempre piene: si può solo scambiare qualcuno
+  // Le due della Stampede sono sempre piene: si può solo scambiare qualcuno. Da quando John e Jane hanno un turno in due stanno insieme nella prima, e non si spostano
   diStampede() {
-    const { partita: p } = this, pr = p.progressi, squadre = R.squadreProposte(pr), ci = R.perStampede(pr), fuori = ci.filter(id => !squadre.flat().includes(id)), tinte = [ASPETTO.colori.oro, ASPETTO.colori.essenza];
+    const { partita: p } = this, pr = p.progressi, squadre = R.squadreProposte(pr), ci = R.perStampede(pr), fuori = ci.filter(id => !squadre.flat().includes(id)), tinte = [ASPETTO.colori.oro, ASPETTO.colori.essenza], fermo = id => !!pr.liberato && D.personaggi[id].ruolo === 'protagonista', [prima, seconda] = R.quantiStampede(pr);
     return {
       titolo: this.sq('due'), elenco: R.STAMPEDE, noti: [ci], gruppi: squadre.map((ids, i) => ({ nome: this.st('squadra', { numero: i + 1 }), ids, posti: ids.length, tinta: tinte[i] })), fuori: { nome: this.st('fuori'), ids: fuori },
-      mossa: id => ({ testo: () => this.sq('scambia'), vivo: true, azione: () => this.cominciaScambio(id) }),
-      conChi: id => ci.filter(x => !(squadre.find(l => l.includes(id)) || fuori).includes(x)),
+      mossa: id => (fermo(id) ? { perche: this.sq('insiemeSempre') } : { testo: () => this.sq('scambia'), vivo: true, azione: () => this.cominciaScambio(id) }),
+      conChi: id => ci.filter(x => !fermo(x) && !(squadre.find(l => l.includes(id)) || fuori).includes(x)),
       scambia: (a, b) => { pr.stampede.squadre = squadre.map(l => l.map(x => (x === a ? b : x === b ? a : x))); },
-      nota: () => this.sq('conChi'), posti: this.sq('posti.stampede', { posti: D.stampede.quanti }), avviso: this.avvisoDivisi(squadre), allarme: this.rivaliStampede(squadre) ? this.allarmeStampede(squadre) : '',
+      nota: () => this.sq('conChi'), posti: pr.liberato ? this.sq('posti.stampedeDue', { prima, seconda }) : this.sq('posti.stampede', { posti: prima }), avviso: this.avvisoDivisi(squadre), allarme: this.rivaliStampede(squadre) ? this.allarmeStampede(squadre) : '',
     };
   },
 
@@ -196,6 +196,8 @@ Object.assign(Schermate.prototype, {
     // Senza l'altro, in squadra o al villaggio, non ha né Intesa né ulti in due: dalla prima Stampede ne ha una sua
     const solo = R.soleAperte(p.progressi) && (p.progressi.rapito ? ruolo === 'protagonista' : M.gruppi.some(g => R.daSoloIn(g.ids, id)));
     for (const r of c.aCapo(this.sq(`ruoli.${ruolo}.${solo ? 'solo' : 'testo'}`), meta)) { c.testo(x, Y, r, C.testo); Y += 14; }
+    const inDue = this.turnoInDue(id);
+    if (inDue) { Y += 4; for (const r of c.aCapo(inDue, meta)) { c.testo(x, Y, r, C.oro); Y += 14; } }
     if (mossa.nota) { Y += 4; for (const r of c.aCapo(mossa.nota, meta)) { c.testo(x, Y, r, C.oro); Y += 14; } }
     // Con chi si combina, in due colonne se il riquadro è basso
     const X = basso ? x + meta + tra : x, righe = this.legamiDi(M, id).map(k => { const da = Math.min(k.chi.length, 3) * 22 + 4; return { ...k, da, testo: c.aCapo(k.nomi, meta - da) }; });
@@ -210,6 +212,14 @@ Object.assign(Schermate.prototype, {
       k.testo.forEach((r, n) => c.testo(X + k.da, Y + (k.testo.length > 1 ? 0 : 5) + n * 13, r, k.attiva ? C.testo : C.tenue));
       Y += alta;
     }
+  },
+
+  // John e Jane da quando hanno un turno in due: chi fa il passo e quanto, e chi agisce al posto suo. Vuoto per tutti gli altri
+  turnoInDue(id) {
+    const { partita: p } = this, { liberato, guida } = p.progressi, { velocita } = D.generali.turnoUnico;
+    if (!liberato || D.personaggi[id].ruolo !== 'protagonista') return '';
+    const altro = Glossario.altro(guida);
+    return this.sq('turnoInDue.' + (id === guida ? 'guida' : 'altro'), { guida: p.nomeEroe(guida), altro: p.nomeEroe(altro), percento: Math.round((velocita - 1) * 100), velocita: Math.round(R.statistiche(p.progressi, guida).velocita * velocita) });
   },
 
   // --- Le combinazioni -------------------------------------------------------------

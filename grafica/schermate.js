@@ -958,9 +958,9 @@ class Schermate extends Phaser.Scene {
   // Una riga su che cosa rende diversa la zona; toccandola, tutto il resto. Dove c'è una run salvata lo spazio è poco: che i nemici si adattano si legge solo lì
   regoleZona(f, p, zona) {
     const t = k => p.t('grafica.zona.' + k), { regole } = TESTI[p.lingua].grafica.zona, sotterranei = zona === 'ondate', C = ASPETTO.colori;
-    const breve = regole[zona] ? t('regole.' + zona) : p.t(`regioni.${zona}.testo`), aperte = regole[zona] && this.regoleAperte;
+    const breve = regole[zona] ? t('regole.' + zona) : p.testoRegione(zona), aperte = regole[zona] && this.regoleAperte;
     const tutte = () => (sotterranei ? [p.t('ondate.testo'), { testo: p.t('ondate.da', { regione: p.nomeRegione(p.sotterranei) }), colore: C.testo }, p.t('ondate.regola', D.ondate.rilancio), p.t('ondate.minibossRegola', D.ondate.miniboss), p.t('ondate.senzaEssenza'), { testo: p.t('ondate.premi') + ':', colore: C.testo, piana: true },
-      ...[1, 2, 3, 4, 5].map(ondata => ({ testo: `${ondata}: ${p.testoBottino(R.bottino({ regione: p.sotterranei }, ondata))}`, colore: C.oro, piana: true }))] : [p.t(`regioni.${zona}.testo`), ...(D.regioni[zona].livelloMassimo ? [{ testo: p.t('materiali.capZona', { livello: D.regioni[zona].livelloMassimo }), colore: C.oro, piana: true }] : [])]);
+      ...[1, 2, 3, 4, 5].map(ondata => ({ testo: `${ondata}: ${p.testoBottino(R.bottino({ regione: p.sotterranei }, ondata))}`, colore: C.oro, piana: true }))] : [p.testoRegione(zona), ...(D.regioni[zona].livelloMassimo ? [{ testo: p.t('materiali.capZona', { livello: D.regioni[zona].livelloMassimo }), colore: C.oro, piana: true }] : [])]);
     const titolo = sotterranei ? p.t('ondate.nome') : p.nomeRegione(zona), tasto = regole[zona] ? t(aperte ? 'chiudi' : 'regoleTitolo') : '', accanto = f.larga(titolo + tasto) + 40 <= f.largo;   // se non ci sta accanto al titolo va in fondo
     f.carta({ titolo, conto: accanto ? tasto : '', stato: accanto ? '' : tasto, mosse: !sotterranei, righe: [...(aperte ? tutte() : [{ testo: breve, piana: true }]), ...(!sotterranei && R.siAdatta(p.progressi, zona) && (aperte || !regole[zona] || p.progressi.ripartenza?.regione !== zona) ? [{ testo: this.v(aperte ? 'adatta' : 'adattaBreve'), colore: C.oro, piana: true }] : [])],
       azione: regole[zona] && (() => { this.regoleAperte = !aperte; this.rifai(); }) });
@@ -1003,7 +1003,7 @@ class Schermate extends Phaser.Scene {
     return pr.rapito ? (D.ulti[sua]?.sola ? sua : R.portataDi(pr, guida, R.squadra(pr))) || pr.ulti : (salvata || pr).ulti;
   }
   squadraZona(f, p) {
-    const { progressi } = p, C = ASPETTO.colori, riparte = this.riparte(), zona = this.regioneScelta, { posti } = D.regioni[zona] || {}, libero = !riparte && progressi.reclute.length > R.postiCompagni(progressi, zona) && R.postoLibero(progressi, zona), gilda = posti && R.conMete(zona) && progressi.gilda?.length ? (riparte ? R.gildaRipartenza(progressi) : R.squadraGilda(progressi, zona)) : [];   // dove i posti sono contati si vede anche chi si è scelto della gilda
+    const { progressi } = p, C = ASPETTO.colori, riparte = this.riparte(), zona = this.regioneScelta, posti = R.postiContati(progressi, zona), libero = !riparte && progressi.reclute.length > R.postiCompagni(progressi, zona) && R.postoLibero(progressi, zona), gilda = (posti || progressi.liberato) && R.conMete(zona) && progressi.gilda?.length ? (riparte ? R.gildaRipartenza(progressi) : R.squadraGilda(progressi, zona)) : [];   // dove i posti sono contati si vede anche chi si è scelto della gilda
     f.carta({ titolo: p.t('grafica.zona.squadra'), conto: posti ? p.t('grafica.zona.posti', { posti }) : '', squadra: this.squadraDiZona(), righe: [...(gilda.length ? [{ testo: `${this.sede('squadra')}: ${gilda.map(id => p.nomeEroe(id)).join(', ')}.`, piana: true }] : []), { testo: p.t('grafica.zona.ulti', { ulti: p.nomeMossa(this.ultiInCampo()) }), piana: true }, ...(libero ? [{ testo: this.v('postoLibero'), colore: C.oro, piana: true }] : [])],
       stato: p.t('grafica.zona.' + (riparte ? 'vedi' : 'cambia')), azione: () => this.vai('squadraTorre') });
   }

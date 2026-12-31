@@ -115,7 +115,7 @@ class Guida extends Foglio {
     }
   }
   /* Dove sta ciò che si accende: [x, y, largo, alto] sullo schermo, o niente se adesso non c'è.
-     punti, intesa, turni, messaggio, mosse, favore, leggi, moneta, insieme, menu; mossa:<id>, ulti:<id>, scheda:<chi>, eroe:<chi>; nemico:<posto>, intenzione:<posto>, stati:<posto>. Il posto conta da 0, nell'ordine in cui i nemici sono entrati */
+     punti, intesa, turni, messaggio, mosse, favore, leggi, moneta, insieme, menu, cambio (il pulsante del turno in due); mossa:<id>, ulti:<id>, scheda:<chi>, eroe:<chi>; nemico:<posto>, intenzione:<posto>, stati:<posto>. Il posto conta da 0, nell'ordine in cui i nemici sono entrati */
   posto(che) {
     const { pannello: q } = this, { partita: p } = q, { stato: s } = p, F = this.scena.formato, P = q.comandi(), [tipo, id] = che.split(':');
     const max = R.puntiMassimi(s), maxIntesa = R.intesaMassima(s), scritta = (k, v) => q.larga(p.t(k, v));
@@ -124,6 +124,7 @@ class Guida extends Foglio {
     if (tipo === 'turni') return [...F.turni, q.postoTurno(Math.min(p.turni.length, D.generali.azioniInBarra + 1)) - 3, ALTO_TURNO];
     if (tipo === 'messaggio') return [F.messaggio.x - 3, F.messaggio.y - 3, F.messaggio.largo, F.messaggio.righe * 14 + 4];
     if (tipo === 'menu') return q.postoPausa();
+    if (tipo === 'cambio') return P.cambio;
     if (tipo === 'mosse') { const { posti, largo, alto } = P.skill, [x, y] = posti.at(-1); return [...posti[0], x + largo - posti[0][0], y + alto - posti[0][1]]; }
     if (tipo === 'mossa') { const i = q.mosse().indexOf(id); return i >= 0 && [...P.skill.posti[i], P.skill.largo, P.skill.alto]; }
     if (tipo === 'ulti') return q.listaUlti().find(u => u.id === id)?.posto;

@@ -355,10 +355,11 @@ const Controller = {
   },
 
   // --- Scontro ---------------------------------------------------------------------
-  // Mosse e ulti, con il loro riquadro. Fuori dal proprio turno si possono solo prenotare le ulti
+  // Mosse, il pulsante che nel turno in due fa agire l'altro e ulti, con il loro riquadro. Fuori dal proprio turno si possono solo prenotare le ulti
   comandi() {
     const { partita: p } = this, { pannello: q } = p, posto = z => ({ x: z.x, y: z.y, l: z.width, a: z.height });
     return [...(p.mioTurno ? q.mosse().map((id, i) => ({ gruppo: 'mossa', i, id, ...posto(q.zoneSkill[i]) })) : []),
+      ...(p.mioTurno && R.cambioAttore(p.stato) ? [{ gruppo: 'cambio', i: 0, id: null, ...posto(q.zonaCambio) }] : []),
       ...q.listaUlti().map(({ id, zona }, i) => ({ gruppo: 'ulti', i, id, ...posto(zona) }))];
   },
   mirabili() { return this.partita.mirabili(); },
@@ -392,6 +393,7 @@ const Controller = {
     if (azione === 'buff') return p.apriBuff();
     if (azione === 'desiderio') return q.inVista().find(e => e.azione === azione)?.tocca(q);
     if (azione === 'annulla') { p.annulla(); return this.guarda(); }
+    if (['prima', 'dopo'].includes(azione)) return p.cambia();   // i due tasti delle tab, che qui non servono ad altro
     if (azione === 'ulti') {                  // salta su quella pronta dopo, o su quella dopo se non ce n'è
       if (mira.length) p.annulla();
       this.fuoco = { gruppo: 'ulti', i: this.prossimaUlti().i };
@@ -413,6 +415,7 @@ const Controller = {
   usa(ora) {
     const { partita: p } = this;
     p.guardaSkill(null);
+    if (ora.gruppo === 'cambio') return p.cambia();
     if (ora.gruppo === 'mossa') p.toccaPosto(ora.i, ora.id); else p.toccaPropria(ora.id);
   },
 

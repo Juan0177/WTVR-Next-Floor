@@ -3,21 +3,36 @@ Object.assign(Pannello.prototype, {
   // --- Barra dei turni: un gettone per ogni azione, con quanto manca ------
   postoTurno(i) { return i ? 8 + i * 29 : 0; },
   turnoIn(x) { return x < 34 ? 0 : Math.floor((x - 8) / 29); },   // il contrario: quale ritratto sta in quel punto della barra
+  // Con il turno in due la voce della guida è di tutti e due, finché sono in piedi: chi è l'altro. Conta ciò che si vede, che durante un'animazione è prima di come sta nelle regole
+  conChi(id) {
+    const { stato, vista } = this.partita, due = R.inUno(stato).map(e => vista.get(e.id));
+    return due.some(u => u.id === id) && due.every(u => u.pv > 0) ? due.find(u => u.id !== id) : null;
+  },
   gettone({ id, tra }, i, bordo) {
     const C = ASPETTO.colori, u = this.partita.vista.get(id), l = i ? 26 : 32, g = this.scena.add.graphics(), c = this.scena.add.container(0, 0, [g]);
-    if (this.puntato === id) bordo ??= C.testo;   // quello su cui sta il mouse, qui o in scena
-    this.scheda(0, 0, l, ALTO_TURNO, this.colore(u), bordo ?? (i ? 0x14111c : C.bordoVivo), g, bordo || !i ? 2 : 1);
+    const altro = this.conChi(id), spesso = bordo || !i || this.puntato === id || (altro && this.puntato === altro.id) ? 2 : 1;
+    if (this.puntato === id || (altro && this.puntato === altro.id)) bordo ??= C.testo;   // quello su cui sta il mouse, qui o in scena
+    this.scheda(0, 0, l, ALTO_TURNO, this.colore(u), bordo ?? (i ? 0x14111c : C.bordoVivo), g, spesso);
+    if (altro) this.inDueMeta(g, altro, l, spesso);
     g.fillStyle(0x14111c); g.fillRect(2, 21, l - 4, 11);
     g.fillStyle(u.lato === 'eroi' ? C.intesa : C.vitaBassa); g.fillRect(2, ALTO_TURNO - 4, l - 4, 2);
-    const testa = this.ritratto((l - 20) / 2, 2, u), numero = this.scritta(0, 21, '', C.testo);
-    this.pezzi.remove(testa);
-    c.add([testa, numero]);
+    if (altro && !i) for (const [k, chi] of [u, altro].entries()) if (this.partita.diTurno === chi.id) { g.fillStyle(C.oro); g.fillRect(k ? l / 2 : 2, ALTO_TURNO - 4, l / 2 - 2, 2); }   // chi dei due sta agendo
+    const teste = altro ? this.mezzeTeste(u, altro, l) : [this.ritratto((l - 20) / 2, 2, u)], numero = this.scritta(0, 21, '', C.testo);
+    this.pezzi.remove(teste);
+    c.add([...teste, numero]);
     if (u.lettera && u.lato !== 'eroi') this.orlata((x, y, t, colore) => c.add(this.scritta(x, y, t, colore)), l - 10, 2, u.lettera, C.testo);   // due uguali si distinguono, come accanto al nome
     if (!i) { const o = this.icona(l - 2, 10, 'turno'); this.pezzi.remove(o); c.add(o); }
     c.segna = v => { const s = String(Math.round(v)); if (numero.text !== s) numero.setText(s).setX(Math.floor((l - this.larga(s)) / 2) + 1); };
     c.segna(tra);
     this.gettoni.add(c);
     return c;
+  },
+  // La seconda metà del riquadro è del colore dell'altro
+  inDueMeta(g, altro, l, bordo) { g.fillStyle(this.colore(altro)); g.fillRect(l / 2, bordo, l / 2 - bordo, ALTO_TURNO - bordo * 2); },
+  // Mezzo volto a testa, uno accanto all'altro
+  mezzeTeste(u, altro, l) {
+    const largo = l / 2 - 2;
+    return [u, altro].map((chi, k) => { const o = this.ritratto(Math.round(l / 4 + (k ? l / 2 : 0) - 10 + (k ? -0.5 : 0.5)), 2, chi); return o.setCrop(10 - Math.ceil(largo / 2), 0, largo, 20); });
   },
   // Dove finisce un round: tra l'ultimo ritratto di quel round e il primo del prossimo. { round: quello che comincia, i: il posto del suo primo ritratto }
   finiRound(barra) { return barra.flatMap((t, i) => (i && t.round > barra[i - 1].round ? [{ round: t.round, i }] : [])); },
