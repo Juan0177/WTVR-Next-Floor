@@ -45,7 +45,7 @@ function creaQuest({ DATI, R, E, Quest, ASPETTO }) {
     },
     stampede: {
       giardino: (si, { progressi: q }) => { q.stampede.persa = !si; },
-      vinci: (si, { progressi: q }) => { if (si) return Object.assign(q.stampede, { vinte: Math.max(1, q.stampede.vinte), blocca: false, persa: false }); q.stampede.vinte = 0; if (!q.liberato) q.rapito = null; },
+      vinci: (si, { progressi: q }) => E.conArrivi(q, () => { if (si) return Object.assign(q.stampede, { vinte: Math.max(1, q.stampede.vinte), blocca: false, persa: false }); q.stampede.vinte = 0; if (!q.liberato) q.rapito = null; }),
     },
     rapito: {
       pozzo: (si, { progressi: q }) => { const { dopo } = D.regioni[MEZZANINO]; if (si) return E.finisci(q, dopo, Math.max(1, q.completate[dopo])); nonFinita(q, dopo); },
@@ -110,7 +110,7 @@ function creaQuest({ DATI, R, E, Quest, ASPETTO }) {
       scava: scena('sepolti'), ombra: scena('battuto', 'ombra'), riposo: scena('riposo', 'pietra'),
     },
     ritorni: { riporta: (si, { progressi: q }) => { if (!si) { q.tornati = []; return; } metti(q.tornati, ...R.riportabili); almeno(q.completate, 'casa', R.riportabili.length); } },
-    finali: { vedi: (si, { progressi: q }) => { if (si) metti(q.finali, ...D.finali); else q.finali = [q.finale || q.finali[0]]; } },
+    finali: { vedi: (si, { progressi: q }) => { if (!si) { q.finali = [q.finale || q.finali[0]].filter(Boolean); return; } metti(q.finali, ...D.finali); q.finale ??= D.finali[0]; q.finaleAperto = false; } },
   };
   const famiglia = id => id.split('.')[0], mossa = (id, x) => MOSSE[famiglia(id)]?.[x.id];
   // Si può toccare: c'è una mossa, e se è ancora da fare non aspetta un'altra zona
@@ -140,9 +140,46 @@ function creaQuest({ DATI, R, E, Quest, ASPETTO }) {
       return { id, gruppo, stato, nome, testo, segue: id === segue, passi: passiDi(p, id).map(x => ({ chiave: x.chiave, testo: p.t(`${T}voci.${v.testi || id}.passi.${x.testo}`, { ...valori, ...x.valori }), fatto: x.fatto, conta: x.conta || null, chiuso: x.fatto ? '' : chiuso(x.chiuso), libero: libero(id, x, p) })) };
     });
   }
+  // --- La lista rapida ---------------------------------------------------
+  // Le quest che a quel punto si possono aver finito, ognuna tutta intera. Non le zone né il rapimento, che seguono la zona scelta, e la Stampede solo finché non è una zona a darla per vinta.
+  // Prima quelle che portano qualcuno: chi arriva ha il suo gear, i suoi nodi e le sue tempre, che contano nelle altre
+  const PRIMA = ['stampede', 'gilda', 'ingaggi', 'mancante'], RAPIDE = [...PRIMA, ...Object.keys(Quest.VOCI).filter(id => id !== 'rapito' && !PRIMA.includes(id))];
+  // Ciò che serve perché cominci, se a quel punto poteva già essere cominciata
+  const COMINCIA = {
+    ingaggi: ({ progressi: q }) => { if (R.gildaAperta(q)) q.gilda ??= []; }, mancante: ({ progressi: q }) => { if (R.gildaAperta(q)) q.gilda ??= []; },
+    becchino: ({ progressi: q, scene }) => { if (E.vista(q, 'pista')) metti(scene, 'pista'); },
+    finali: ({ progressi: q }) => { if (!q.finali.length && E.puntoDi({ progressi: q }) === null) q.finali = [D.finali[0]]; },
+  };
+  const OTTO = Object.values(DATI.ingaggi.capitoli).flatMap(c => c.chi || []);
+  // Chi c'è grazie a lei, dopo averla finita
+  const PORTA = { stampede: () => E.reclute.filter(x => D.personaggi[x].dopoStampede), gilda: () => R.primiGilda, ingaggi: () => OTTO, mancante: () => [CAPITANO] };
+  const copia = x => JSON.parse(JSON.stringify(x)), completa = (p, id) => { const suoi = passiDi(p, id).filter(x => libero(id, x, p)); return suoi.length > 0 && suoi.every(x => x.fatto); };
+  // Come fai, per la quest intera. Finendola arrivano anche le persone che porta, al livello di chi c'è già
+  const segna = (id, si) => (progressi, altro) => {
+    const p = partita(progressi, altro), { livelli } = progressi, cera = new Set([...progressi.reclute, ...(progressi.gilda || [])]);
+    if (!si) return fai(id, id === 'mancante' ? 'chiedi' : null, false)(progressi, altro);     // i primi della gilda restano: sono dell'altra quest
+    COMINCIA[id]?.(p);
+    porta(p, id, passiDi(p, id).map(x => x.chiave), true);
+    if (id === 'ingaggi') assumi(progressi, OTTO);
+    for (const x of [...progressi.reclute, ...(progressi.gilda || [])]) if (!cera.has(x)) livelli[x] = Math.max(livelli[x] || 1, Math.min(...E.protagonisti.map(y => livelli[y])));
+  };
+  // [{ id, nome, fatta, porta }], nell'ordine in cui vanno segnate. L'albero c'è sempre: nel gioco aspetta la prima essenza, ma i primi nodi sono già lì
+  function rapide(stato, testi) {
+    return RAPIDE.flatMap(id => {
+      const p = partita(stato.progressi, { ...stato.altro }, testi), q = partita(copia(stato.progressi), copia(stato.altro), testi), v = voce(id);
+      COMINCIA[id]?.(q);
+      if (!(v.c(q) || id === 'albero') || (id === 'stampede' && stato.progressi.completate[D.stampede.chiude] > 0) || !passiDi(q, id).some(x => libero(id, x, q))) return [];
+      return [{ id, nome: Quest.leggi(q, id, v).nome, fatta: v.c(p) && completa(p, id), porta: PORTA[id]?.() || [] }];
+    });
+  }
+  // scelte: Map da id a finita o no. Restituisce lo stato con quelle quest così, o null
+  function segnaRapide(stato, scelte) {
+    if (!scelte.size) return stato;
+    return E.cambia(stato, (p, altro) => { for (const id of RAPIDE) if (scelte.has(id)) segna(id, scelte.get(id))(p, altro); })?.stato ?? null;
+  }
   // Quella scelta da chi gioca: un id, null se decide il gioco, false se nessuna
   const scelta = altro => Quest.letto(altro.quest).segue, segui = id => (p, altro) => { altro.quest = { ...Quest.letto(altro.quest), segue: id }; };
   const passi = ({ progressi, altro }, id) => { const p = partita(progressi, { ...altro }); return voce(id).c(p) ? passiDi(p, id).map(x => ({ ...x, libero: libero(id, x, p) })) : null; };
-  return { elenco, passi, fai, scelta, segui, MOSSE };
+  return { elenco, passi, fai, rapide, segnaRapide, scelta, segui, MOSSE };
 }
 if (typeof module !== 'undefined') module.exports = creaQuest;

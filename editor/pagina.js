@@ -14,7 +14,7 @@ const S = {
   lingua: /^it/i.test(navigator.language) ? 'it' : 'en', linguaScelta: false,
   stato: null, segno: null, passato: [], salvato: null, nome: '', origine: null,       // segno: per il nome del file. salvato: l'ultimo stato scaricato o rimesso
   letto: null, messo: false, conflitto: false,                                         // letto: che cosa c'è nel browser, per quanto ne sappiamo
-  zona: '', massimo: false, fatto: null, aperte: new Set(),
+  zona: '', massimo: false, rapide: new Map(), fatto: null, aperte: new Set(),
   chi: 'lui', gearDi: 'lui', cerca: '', pezzi: new Set(), quest: new Set(), ramo: 'lui',
 };
 
@@ -25,6 +25,7 @@ const t = (chiave, valori) => leggi('editor.' + chiave, valori), cifre = n => St
 const nome = (gruppo, id) => (typeof T()[gruppo][id] === 'string' ? leggi(`${gruppo}.${id}`) : leggi(`${gruppo}.${id}.nome`));
 const nomeZona = id => nome('regioni', id), livelloGear = n => { const { livello, oltre } = R.livelloGear(n); return livello + (oltre ? ` +${oltre}` : ''); };
 const nomeRamo = id => (D.bottega.rami[id] ? t('albero.ulti', { nome: nome('rami', id) }) : nome('rami', id));
+const testiQuest = () => ({ t: leggi, nomeEroe, nomeRegione: nomeZona, nomeCapo: id => nome('nemici', id), cifra: n => traduci(S.lingua, 'numero', { n }) });
 const semplice = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const perFile = s => semplice(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const zonaPerFile = id => { const { nome: n, breve } = T().regioni[id]; return perFile(breve.endsWith('.') ? n.replace(/^(the|il|lo|la) |^l'/i, '') : breve); };
@@ -102,7 +103,7 @@ function apri(testo, da) {
 }
 function comincia(stato, { origine, nome: n, letto = null }) {
   if (!stato.altro || typeof stato.altro !== 'object') stato.altro = {};
-  Object.assign(S, { stato, salvato: stato, segno: null, passato: [], origine, nome: n, letto, messo: false, conflitto: false, zona: '', massimo: false, fatto: null, chi: 'lui', gearDi: 'lui', ramo: 'lui', cerca: '' });
+  Object.assign(S, { stato, salvato: stato, segno: null, passato: [], origine, nome: n, letto, messo: false, conflitto: false, zona: '', massimo: false, rapide: new Map(), fatto: null, chi: 'lui', gearDi: 'lui', ramo: 'lui', cerca: '' });
   S.aperte.clear(); S.pezzi.clear(); S.quest.clear();
   if (!S.linguaScelta && Object.hasOwn(TESTI, stato.altro.lingua)) S.lingua = stato.altro.lingua;
   avvisa('');
@@ -144,7 +145,7 @@ function annulla() {
 }
 function applica(stato) {
   metti(stato, S.zona === TUTTO ? { tipo: 'tutto' } : { tipo: 'prima', zona: S.zona });
-  Object.assign(S, { fatto: S.zona, zona: '', massimo: false });
+  Object.assign(S, { fatto: S.zona, zona: '', massimo: false, rapide: new Map() });
   avvisa('');
   disegna();
   document.getElementById('riporta').scrollIntoView({ block: 'start' });
@@ -212,25 +213,34 @@ function barra() {
 // Il ritorno si calcola una volta sola finché non cambia niente
 let calcolato = {};
 function ritorno() {
-  const { stato, zona, massimo } = S;
-  if (calcolato.stato !== stato || calcolato.zona !== zona || calcolato.massimo !== massimo) {
-    const dopo = E.riporta(stato, zona === TUTTO ? null : zona, { massimo });
-    calcolato = { stato, zona, massimo, dopo, cambi: dopo && E.differenze(stato, dopo) };
+  const { stato, zona, massimo, rapide } = S;
+  if (['stato', 'zona', 'massimo', 'rapide'].some(k => calcolato[k] !== S[k])) {
+    const base = E.riporta(stato, zona === TUTTO ? null : zona, { massimo }), dopo = base && Q.segnaRapide(base, rapide);
+    calcolato = { stato, zona, massimo, rapide, base, dopo, cambi: dopo && E.differenze(stato, dopo) };
   }
   return calcolato;
 }
+// Le quest già finite a quel punto, da spuntare tutte insieme. S.rapide tiene solo ciò che è diverso da come sarebbe senza toccarle
+function questRapide({ base, dopo }) {
+  const lista = Q.rapide(dopo, testiQuest()), prima = new Map(Q.rapide(base, testiQuest()).map(q => [q.id, q.fatta]));
+  if (!lista.length) return null;
+  const segna = (ids, si) => { const m = new Map(S.rapide); for (const id of ids) if (prima.get(id) === si) m.delete(id); else m.set(id, si); Object.assign(S, { rapide: m, fatto: null }); disegna(); }, tutte = lista.map(q => q.id);
+  return el('div', { class: 'rapide', 'data-k': 'rapide' }, el('h3', null, t('rapide.titolo')), el('p', { class: 'tenue piccolo' }, t('rapide.cosa')),
+    el('div', { class: 'tasti' }, bottone(t('rapide.tutte'), () => segna(tutte, true), { disabled: lista.every(q => q.fatta) }), bottone(t('rapide.nessuna'), () => segna(tutte, false), { disabled: !lista.some(q => q.fatta) })),
+    el('div', { class: 'elenco' }, lista.map(q => spunta('r-' + q.id, q.nome, q.fatta, v => segna([q.id], v), { nota: q.porta.length > 0 && t('rapide.porta', { elenco: q.porta.map(nomeEroe).join(', ') }) }))));
+}
 function riporta() {
-  const { zona, massimo } = S, punto = E.puntoDi(S.stato), finite = E.finite(S.stato.progressi), posto = id => (id === null || id === TUTTO ? E.zone.length : E.zone.indexOf(id));
-  const { dopo, cambi } = zona ? ritorno() : {}, verso = posto(zona) - posto(punto), ultima = zona && E.zone[posto(zona) - 1], X = id => id && id !== TUTTO && nomeZona(id), soldi = (cambi || []).filter(c => c.gruppo === 'valute');
+  const { zona, massimo } = S, punto = E.puntoDi(S.stato), posto = id => (id === null || id === TUTTO ? E.zone.length : E.zone.indexOf(id));
+  const { base, dopo, cambi } = zona ? ritorno() : {}, verso = posto(zona) - posto(punto), ultima = zona && E.zone[posto(zona) - 1], X = id => id && id !== TUTTO && nomeZona(id), soldi = (cambi || []).filter(c => c.gruppo === 'valute');
   const frase = !zona ? '' : t('riporta.' + (!verso ? 'stesso' : verso < 0 ? (punto ? 'indietro' : 'indietroFinito') : zona === TUTTO ? 'avantiFinito' : 'avanti'), { adesso: X(punto), dopo: X(zona) });
   return el('section', { class: 'riquadro primo', id: 'riporta', 'data-k': 'riporta' }, el('h2', null, t('riporta.titolo')), el('p', null, t('riporta.cosa')),
     S.fatto && el('div', { class: 'fatto', 'data-k': 'fatto' }, el('p', null, S.fatto === TUTTO ? t('riporta.fattoTutto') : t('riporta.fatto', { zona: nomeZona(S.fatto) })), el('div', { class: 'tasti' }, bottone(t('barra.scarica'), scarica, { class: 'forte' }))),
-    el('div', { class: 'campi', 'data-k': 'campi' }, scelta('zona', t('riporta.zona'), zona, [['', t('riporta.scegli')], ...E.zone.map(id => [id, finite.includes(id) ? t('riporta.finita', { zona: nomeZona(id) }) : nomeZona(id)]), [TUTTO, t('riporta.tutto')]],
-      v => { Object.assign(S, { zona: v, fatto: null }); disegna(); })),
+    el('div', { class: 'campi', 'data-k': 'campi' }, scelta('zona', t('riporta.zona'), zona, [['', t('riporta.scegli')], ...[...E.zone, null].map((id, i) => { const detta = i ? nomeZona(E.zone[i - 1]) : t('riporta.nessuna'); return [id ?? TUTTO, id === punto ? t('riporta.adesso', { zona: detta }) : detta]; })],
+      v => { Object.assign(S, { zona: v, rapide: new Map(), fatto: null }); disegna(); })),
     spunta('massimo', t('riporta.massimo'), massimo, v => { Object.assign(S, { massimo: v, fatto: null }); disegna(); }, { nota: t('riporta.massimoCosa') }),
     zona && !dopo && el('p', { class: 'errore', 'data-k': 'no' }, t('rifiutato')),
-    dopo && el('div', { 'data-k': 'dopo' }, el('p', null, frase), soldi.length > 0 && el('p', { class: 'tenue' }, ultima ? t(soldi.some(c => c.dopo < c.prima) ? 'riporta.soldi' : 'riporta.soldiMassimo', { zona: nomeZona(ultima) }) : t('riporta.soldiZero')),
-      elencoCambi(cambi), bottone(t('riporta.applica'), () => applica(dopo), { class: 'forte applica', disabled: !cambi.length })));
+    dopo && el('div', { 'data-k': 'dopo' }, el('p', null, frase), el('p', { 'data-k': 'chi' }, t('riporta.personaggi', { elenco: E.eroi.filter(id => R.disponibile(dopo.progressi, id)).map(nomeEroe).join(', ') })), questRapide({ base, dopo }), soldi.length > 0 && el('p', { class: 'tenue' }, ultima ? t(soldi.some(c => c.dopo < c.prima) ? 'riporta.soldi' : 'riporta.soldiMassimo', { zona: nomeZona(ultima) }) : t('riporta.soldiZero')),
+      elencoCambi(cambi), bottone(t('riporta.applica'), () => applica(dopo), { class: 'forte applica', disabled: !cambi.length && !S.rapide.size })));
 }
 // L'elenco di ciò che cambia: prima → dopo
 function elencoCambi(cambi) {
@@ -263,7 +273,7 @@ const SEZIONI = {
 
   // Quali sono, con quali passi e a che punto si è lo dice il gioco; che cosa cambia per ogni passo sta in quest.js
   quest(p, altro) {
-    const G = 'grafica.elencoQuest.', testi = { t: leggi, nomeEroe, nomeRegione: nomeZona, nomeCapo: id => nome('nemici', id), cifra: n => traduci(S.lingua, 'numero', { n }) }, tutte = Q.elenco(S.stato, testi), segue = Q.scelta(altro), attive = tutte.filter(q => q.stato === 'attiva' || q.id === segue);
+    const G = 'grafica.elencoQuest.', tutte = Q.elenco(S.stato, testiQuest()), segue = Q.scelta(altro), attive = tutte.filter(q => q.stato === 'attiva' || q.id === segue);
     const una = q => {
       const aperta = S.quest.has(q.id), fatti = q.passi.filter(x => x.fatto).length, stato = q.stato === 'finita' ? leggi(G + 'completa') : q.stato === 'ferma' ? leggi(G + 'ferma') : t('quest.punto', { fatti, tutti: q.passi.length }), liberi = q.passi.filter(x => x.libero);
       return el('div', { class: 'pezzo', 'data-k': 'q-' + q.id }, bottone([el('span', null, q.nome, el('small', null, [stato, q.segue && leggi(G + 'seguita')].filter(Boolean).join(', ')))], apreChiude(S.quest, q.id), { 'aria-expanded': String(aperta) }),
