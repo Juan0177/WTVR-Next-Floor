@@ -19,9 +19,9 @@ Object.assign(Schermate.prototype, {
     const perche = (id, x) => this.sq('stessoRuolo', { chi: p.nomeEroe(id), altro: p.nomeEroe(x) }) + (R.rivali([id, x]) ? ' ' + p.t('grafica.rivali.storia') : '');
     return {
       titolo: this.sq(gilda.length ? 'due' : 'titolo'), elenco: 'storia', noti: [[...squadra, ...fuori], gilda],
-      gruppi: [{ nome: gilda.length ? this.sede('storia') : this.sq('viene'), ids: squadra, posti: R.postiCompagni(pr) + 2 }, ...(gilda.length ? [{ nome: this.sede('squadra'), ids: gilda, posti: gilda.length, tinta: ASPETTO.colori.essenza }] : [])],
+      gruppi: [{ nome: gilda.length ? this.sede('storia') : this.sq('viene'), ids: squadra, posti: R.postiCompagni(pr) + squadra.filter(protagonista).length }, ...(gilda.length ? [{ nome: this.sede('squadra'), ids: gilda, posti: gilda.length, tinta: ASPETTO.colori.essenza }] : [])],
       fuori: { nome: this.sq('casa'), ids: fuori },
-      mossa: id => (gilda.includes(id) ? { perche: this.sq('tuttaGilda') } : protagonista(id) ? { perche: this.sq('sempre') } : squadra.includes(id) ? { testo: chi => this.sq('lascia', { chi }), azione: fatto(() => R.lasciaRecluta(pr, id)) }
+      mossa: id => (gilda.includes(id) ? { perche: this.sq('tuttaGilda') } : protagonista(id) ? { perche: p.rapito ? p.t('rapimento.guida', { chi: p.rapito, guida: p.nomeEroe(id) }) : this.sq('sempre') } : squadra.includes(id) ? { testo: chi => this.sq('lascia', { chi }), azione: fatto(() => R.lasciaRecluta(pr, id)) }
         : suoPosto(id) ? { testo: chi => this.sq('alPosto', { chi }), chi: suoPosto(id), vivo: true, nota: perche(id, suoPosto(id)), azione: fatto(() => R.scegliRecluta(pr, id)) }
         : { testo: chi => this.sq('porta', { chi }), vivo: true, azione: R.squadraPiena(pr) ? () => this.cominciaScambio(id) : fatto(() => R.scegliRecluta(pr, id)) }),
       conChi: () => squadra.filter(id => !protagonista(id)),
@@ -289,6 +289,7 @@ Object.assign(Schermate.prototype, {
     if (M.avviso) f.paragrafo(M.avviso, C.oro);
     const righe = M.gruppi.map(g => { const due = ['lui', 'lei'].every(id => g.ids.includes(id)); return { g, chi: [...(due ? [['lui', 'lei']] : []), ...g.ids.filter(id => R.ultiDi(id)).map(id => [id])].map(ids => ({ ids, ulti: this.vociUlti(ids[0], pr).filter(v => !v.con) })) }; });
     for (const { chi } of righe) for (const { ids, ulti } of chi) voci.push(...ulti.map(v => ({ ...v, di: ids[0] })));
+    if (!voci.length) return;                 // uno dei due da solo, senza nessuno che abbia una ulti sua
     if (!voci.some(v => v.u === this.ultiVista)) this.ultiVista = voci.find(v => v.sua).u;
     const vista = voci.find(v => v.u === this.ultiVista), fa = v => (v.scelta && !v.sua ? () => { if (this.ultiAScelta(v.di, pr).scegli(v.u)) { this.ultiVista = v.u; this.cambiata(); } } : this.versoNodo(v, pr));
     this.prendiUlti = fa(vista);

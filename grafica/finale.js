@@ -38,7 +38,7 @@ Object.assign(Partita.prototype, {
     this.prepara();
     this.schermate.vai('riposo');
   },
-  inDue() { return R.nuovaRun(0, this.progressi).eroi.filter(e => ['lui', 'lei'].includes(e.id)); },
+  inDue() { return R.runInsieme(this.progressi).eroi.filter(e => ['lui', 'lei'].includes(e.id)); },
   async offerta() {
     const quale = this.progressi.finali.length ? 'ancora' : 'offerta', torre = () => this.tFinale('torre');
     if (!await this.scenaCima({ voci: ASPETTO.finale.voci[quale], chiave: 'grafica.finale.' + quale, titolo: torre, nomi: { torre }, sagoma: ASPETTO.finale.sagoma }, this.inDue())) return;

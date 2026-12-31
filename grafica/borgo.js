@@ -489,7 +489,7 @@ class Borgo extends Phaser.Scene {
       const { progressi, scene } = this.partita;
       if (!this.salutato) { this.salutato = true; await this.benvenuto(); }
       if (this.cacciati) { this.cacciati = false; return this.permesso(); }
-      if (R.nellaGilda(progressi, DATI.gilda.quest.chi) && !scene.includes('moneta')) { this.arriva('borgo', 'passante'); this.rientrati = false; return this.moneta(); }
+      if (!progressi.rapito && R.nellaGilda(progressi, DATI.gilda.quest.chi) && !scene.includes('moneta')) { this.arriva('borgo', 'passante'); this.rientrati = false; return this.moneta(); }
       if (R.reclutaInArrivo(progressi)) {       // dopo la Fucina sono in due, uno dietro l'altro
         while (R.reclutaInArrivo(progressi)) await this.accoglie();
         this.rientrati = false;
@@ -507,13 +507,14 @@ class Borgo extends Phaser.Scene {
   // L'ultimo boss battuto, di cui John e Jane parlano tornando
   get vinto() {
     const { progressi } = this.partita;
+    if (progressi.rapito) return null;        // in due non si può: aspettano che l'altro torni
     return progressi.finale ? 'torre' : progressi.completate.casa > 0 ? 'padrona' : progressi.completate.pozzo > 0 ? 'custode' : progressi.completate.giardino > 0 ? 'giardiniera' : progressi.completate.tribunale > 0 ? 'giudice' : progressi.completate.teatro > 0 ? 'impresario' : progressi.completate.osservatorio > 0 ? 'astronoma' : progressi.completate.castello > 0 ? 'regina' : progressi.completate.arena > 0 ? 'campionessa' : this.livello > 1 ? 'colosso' : progressi.vinti.re ? 're' : progressi.vinti.guardiano ? 'guardiano' : null;
   }
   // C'è qualcosa da vedere o da ascoltare al ritorno: tutto ciò che racconta() farebbe partire, e il passante che non si è ancora incontrato. Finché c'è, alla fine di una run non si può ripeterla: prima si passa di qui
   get novita() {
     const { progressi, scene } = this.partita, manca = nome => !scene.includes(nome);
-    return this.partita.attendeFinale() || !!R.reclutaInArrivo(progressi) || (R.nellaGilda(progressi, DATI.gilda.quest.chi) && manca('moneta')) || (progressi.stampede.vinte > 0 && manca('quiete')) || (!!this.vinto && manca(this.vinto)) ||
-      this.daDire().length > 0 || (this.risorti && manca('risorti')) || (R.passante(progressi) && manca('passante'));
+    return this.partita.attendeFinale() || !!R.reclutaInArrivo(progressi) || (!progressi.rapito && ((R.nellaGilda(progressi, DATI.gilda.quest.chi) && manca('moneta')) || (progressi.stampede.vinte > 0 && manca('quiete')))) || (!!this.vinto && manca(this.vinto)) ||
+      this.daDire().length > 0 || (this.risorti && !progressi.rapito && manca('risorti')) || (R.passante(progressi) && manca('passante'));
   }
   // Il villaggio è cresciuto, ha riaperto il fabbro, c'è posto per un compagno in più, c'è la gilda o si è accesa la luce della strega: lo si dice una volta, perché ci sono cose nuove da fare
   daDire() {
@@ -531,7 +532,7 @@ class Borgo extends Phaser.Scene {
   // John e Jane si parlano, uno di fronte all'altra
   async duetto(nome) {
     const { partita: p } = this;
-    if (p.scene.includes(nome)) return;
+    if (p.scene.includes(nome) || p.progressi.rapito) return;   // serve chi manca: la scena resta da vedere
     const [uno, due] = ['lui', 'lei'].map(id => this.gruppo.find(g => g.id === id)), altro = uno === this.capo ? due : uno, { x, y } = this.capo;
     const lato = [1, -1].find(d => this.libera(x + d, y));
     if (lato) altro.metti(x + lato, y);

@@ -118,7 +118,7 @@ class Pannello extends Mattoni {
     return u && u.pv > 0 ? u : null;
   }
 
-  coppia() { const { stato } = this.partita; if (stato?.stampede && !['lui', 'lei'].every(id => stato.eroi.some(e => e.id === id))) return [];   // divisi in due squadre
+  coppia() { const { stato } = this.partita; if (stato && !['lui', 'lei'].every(id => stato.eroi.some(e => e.id === id))) return [];   // divisi nelle due squadre della Stampede, o uno dei due è rapito
     return stato ? R.coppia(this.partita.stato).map(e => this.partita.stato.eroi.indexOf(e)).filter(i => i >= 0) : [0, 1]; }
   insieme() { return this.coppia().length > 0; }   // ci sono John e Jane
   comandi() { return postiScontro(this.scena.formato, this.partita.stato?.eroi.length || 2, this.coppia(), this.partita.stato ? this.mosse().length : 3); }

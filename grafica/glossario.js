@@ -111,7 +111,7 @@ const Glossario = {
   // La run in cui leggere i numeri di qualcuno: quella in corso se c'è, altrimenti una di prova con ciò che ha adesso
   runDi(chi, p) {
     const corrente = R.inCorso(p.stato) && (chi === 'coppia' ? R.coppia(p.stato).length > 1 : p.stato.eroi.some(e => e.id === chi)) ? p.stato : null;
-    return corrente || (chi === 'coppia' ? R.nuovaRun(0, p.progressi) : R.runDiProva(p.progressi, chi));
+    return corrente || (chi === 'coppia' ? R.runInsieme(p.progressi) : R.runDiProva(p.progressi, chi));
   },
   // "energia" e "ulti" di uno solo: la sua ulti, quanta energia serve e che cosa gliela dà
   comeSiCarica(id, { chi, ulti }, p) {
@@ -160,7 +160,7 @@ const Glossario = {
     const chi = D.ulti[mossa]?.di ?? Object.keys(D.personaggi).find(e => D.personaggi[e].skill.includes(mossa) || D.personaggi[e].passiva === mossa);
     const nome = T[gruppo][mossa].nome, corrente = R.inCorso(p.stato) ? p.stato : null;
     const con = D.ulti[mossa]?.con, tutti = [chi, con].filter(Boolean);
-    const stato = corrente && tutti.every(x => corrente.eroi.some(e => e.id === x)) ? corrente : con ? R.runInDue(p.progressi, mossa) : chi ? R.runDiProva(p.progressi, chi) : R.nuovaRun(0, p.progressi);
+    const stato = corrente && tutti.every(x => corrente.eroi.some(e => e.id === x)) ? corrente : con ? R.runInDue(p.progressi, mossa) : chi ? R.runDiProva(p.progressi, chi) : R.runInsieme(p.progressi);
     const valori = gruppo === 'skill' ? R.valoriSkill(stato, chi, mossa) : gruppo === 'passive' ? R.valoriPassiva(stato, chi, mossa) : R.valoriUlti(stato, mossa);
     return { nome: chi ? `${nome} (${tutti.map(x => p.nomeEroe(x)).join(' + ')})` : nome, testo: p.descrivi(stato, gruppo, mossa, valori) + (con ? '\n' + this.energieInDue(stato, mossa, p) : '') };
   },

@@ -16,13 +16,14 @@ Object.assign(Schermate.prototype, {
   fineTorre(p) {
     const { stato } = p, C = ASPETTO.colori, bene = stato.fase === 'vittoria', g = stato.guadagni, tot = R.totaleGuadagni(stato), prima = bene && stato.completate[stato.regione] === 1;
     // la prima volta che si finisce una regione si apre quella dopo
-    const nuova = prima && Object.keys(D.regioni).find(id => D.regioni[id].dopo === stato.regione), saliti = stato.primato ? Object.entries(stato.primato.livelli).map(([id, livello]) => ({ id, livello })) : stato.saliti;
+    const nuova = prima && Object.keys(D.regioni).find(id => D.regioni[id].dopo === stato.regione && (R.regioneAperta(p.progressi, id) || id === D.stampede.chiude)), saliti = stato.primato ? Object.entries(stato.primato.livelli).map(([id, livello]) => ({ id, livello })) : stato.saliti;
     return {
       titolo: bene ? p.t(`regioni.${stato.regione}.vittoria`) : p.t('ui.sconfitta', { piano: stato.piano }), bene,
       dove: this.fine('dove', { regione: p.nomeRegione(), piano: stato.piano, totale: R.pianiDi(stato.regione).length }),
       righe: [...['oroNemici', 'oroPiani', 'oroUnici', 'essenzaCapi', 'essenzaBuff'].map(voce => [this.v(voce), g[voce]]), [this.v('oroClausole'), R.oroClausole(stato)], ...R.MATERIALI.map(k => [p.t('materiali.' + k), g[k]])],
       totale: (tot.oro || tot.essenza) && [this.v('totale'), this.v('valute', tot)],
       note: [
+        stato.liberato?.aCasa.length && [p.t('rapimento.aCasa', { chi: p.nomeEroe(stato.liberato.chi), elenco: stato.liberato.aCasa.map(id => p.nomeEroe(id)).join(', ') }), C.oro],
         g.pezzo && [this.v('pezzo', { pezzo: `${p.t('gear.' + g.pezzo)} (${this.effetti(g.pezzo, 1)})` }), C.bene],
         saliti.length && [p.testoSaliti(saliti), C.oro],
         bene && stato.trovati && [p.t('materiali.primaVolta', stato.trovati), C.oro],

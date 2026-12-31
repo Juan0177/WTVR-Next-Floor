@@ -8801,7 +8801,7 @@ function creaRegole(DATI) {
     const { dopo } = D.regioni[id], { zona, chiude } = D.rapimento, fatta = x => p.completate[x] > 0;
     if (p.rapito && chiude.includes(id)) return false;
     if (id === zona) return fatta(dopo) && p.stampede?.vinte > 0 && (!!p.rapito || fatta(zona));
-    if (dopo === zona) return fatta(zona) || fatta(D.regioni[zona].dopo);   // chi c'era già arrivato quando la zona di mezzo non esisteva la tiene finché non c'è il rapimento
+    if (dopo === zona) return fatta(zona) || fatta(idRegioni[idRegioni.indexOf(zona) - 1]);   // chi c'era già arrivato quando la zona di mezzo non esisteva la tiene finché non c'è il rapimento
     return !dopo || (fatta(dopo) && !(id === D.stampede.chiude && p.stampede?.blocca));
   }
   const regioniAperte = p => idRegioni.filter(id => regioneAperta(p, id));
@@ -8814,7 +8814,8 @@ function creaRegole(DATI) {
   // p.rapito: chi manca, 'lui' o 'lei', dalla fine della prima Stampede a quando si finisce D.rapimento.zona. Chi si è scelto di essere resta. In s.eroi chi manca non c'è, quindi si comincia e si finisce solo senza una run in corso
   const assente = (p, id) => !!p.rapito && p.rapito === id, presenti = p => idProtagonisti.filter(id => !assente(p, id));
   // run: quella che si sta giocando, se c'è
-  const daRapire = (p, run = null) => p.stampede.vinte > 0 && !p.rapito && !(p.completate[D.rapimento.zona] > 0) && !inCorso(run);
+  // Chi disegna può tenere chiusa una zona senza sfondi (partita.js): finché quella non si può raggiungere nessuno viene portato via, perché non tornerebbe
+  const daRapire = (p, run = null) => !!D.regioni[D.regioni[D.rapimento.zona].dopo] && p.stampede.vinte > 0 && !p.rapito && !(p.completate[D.rapimento.zona] > 0) && !inCorso(run);
   function rapisci(p, run = null) {           // restituisce chi, o null se non è il momento
     if (!daRapire(p, run)) return null;
     p.rapito = idProtagonisti.find(id => id !== p.guida);

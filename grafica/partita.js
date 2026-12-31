@@ -32,10 +32,13 @@ class Partita {
 
   // Scelte fatte prima della partita; un nome vuoto vale quello predefinito. scelta: ha già detto chi vuole essere
   // Chi si è scelto di essere: lo devono sapere anche le regole, perché Promessa da bambini va a lui
+  // Mentre l'altro è rapito non si cambia: resta chi c'è, anche se il salvataggio dicesse altro
   guida(id) {
-    this.squadra.protagonista = id;
-    for (const x of [this.progressi, this.stato]) R.scegliGuida(x, id);
+    this.squadra.protagonista = R.scegliGuida(this.progressi, id) ? id : this.progressi.guida;
+    R.scegliGuida(this.stato, this.squadra.protagonista);
   }
+  // Chi manca, con il nome che ha
+  get rapito() { const { rapito } = this.progressi; return rapito && this.nomeEroe(rapito); }
   squadraNuova() { return { protagonista: 'lui', scelta: false, nomi: Object.fromEntries(Object.keys(D.personaggi).map(id => [id, ''])) }; }
 
   avvia(schermate) {
