@@ -34,6 +34,7 @@
   gioco.scene.add('stanza', Stanza, true, { formato: iniziale });
   gioco.scene.add('borgo', Borgo, true);
   gioco.scene.add('titolo', Titolo, true);
+  gioco.scene.add('viaggio', Viaggio, true);              // le schermate lo comandano: deve esserci già
   gioco.scene.add('schermate', Schermate, true);          // sopra a tutto
   gioco.scene.add('cursore', Cursore, true);              // tranne il cursore del controller
   // Il primo quadro disegnato con il gioco pronto: sotto alla barra c'è il titolo. Solo adesso si scarica il resto

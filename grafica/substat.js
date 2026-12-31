@@ -272,7 +272,7 @@ Object.assign(Schermate.prototype, {
     this.pagina(p.tVena('nome'), () => {
       if (sospesa) {
         f.carta({ titolo: this.testoRun(p.stato), icona: 'mischia', scelta: true, righe: p.stato.vena ? [] : [{ testo: p.tVena('prima'), piana: true, colore: C.testo }] });
-        f.fila([{ testo: this.v('riprendi'), vivo: true, azione: () => p.piano() }, { testo: this.v('abbandona'), azione: () => { this.dopoAbbandono = 'vena'; this.vai('abbandona'); } }], 34);
+        f.fila([{ testo: this.v('riprendi'), vivo: true, azione: () => p.parti() }, { testo: this.v('abbandona'), azione: () => { this.dopoAbbandono = 'vena'; this.vai('abbandona'); } }], 34);
         f.y += 4;
       }
       f.colonne([

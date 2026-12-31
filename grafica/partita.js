@@ -64,7 +64,7 @@ class Partita {
   get cominciata() {
     return R.inCorso(this.stato) || this.scene.length > 0 || JSON.stringify([this.progressi, this.squadra]) !== JSON.stringify([R.nuoviProgressi(), this.squadraNuova()]);
   }
-  continua() { if (R.inCorso(this.stato)) this.piano(); else this.schermate.vai('villaggio'); }
+  continua() { if (R.inCorso(this.stato)) this.parti(); else this.schermate.vai('villaggio'); }
   nuova() {
     this.autosave.scollega();                 // prima di salvare: quello su Drive non si copre
     Object.assign(this, { progressi: R.nuoviProgressi(), stato: null, squadra: this.squadraNuova(), scene: [], scoperte: [], riserve: [], lezioni: [], consigliVisti: [], quest: Quest.nuovo() });
@@ -123,6 +123,8 @@ class Partita {
   // Chi della gilda va in squadra: tutti quelli assunti, meno chi si è lasciato nella sede. Se sono più dei posti le regole ne propongono sei, e gli altri aspettano lì
   get squadraGilda() { return R.propostaGilda(this.progressi, (this.progressi.gilda || []).filter(id => !this.riserve.includes(id))); }
   get nellaSede() { const ci = this.squadraGilda; return (this.progressi.gilda || []).filter(id => !ci.includes(id)); }
+  // Si va dove porta la run, e all'arrivo comincia il piano. Il viaggio che si vede lo aggiunge viaggio.js
+  parti(dopo = () => this.piano()) { dopo(); }
   // seconda: va la squadra della gilda, che non tocca la run salvata al guardiano
   entra(daGuardiano, regione, seconda = false) {
     const seme = parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31);
@@ -132,14 +134,14 @@ class Partita {
     if (!this.scoperte.includes(this.stato.regione)) this.scoperte.push(this.stato.regione);
     this.salva();
     const zona = this.stato.regione;
-    if (!daGuardiano && zona in ASPETTO.introduzioni && !this.scene.includes(zona)) this.introduce(zona); else this.piano();
+    this.parti(() => { if (!daGuardiano && zona in ASPETTO.introduzioni && !this.scene.includes(zona)) this.introduce(zona); else this.piano(); });
   }
   // Nei Sotterranei: i nemici vengono dall'ultima zona in cui si è entrati
   get sotterranei() { return R.regioneOndate(this.progressi, this.scoperte); }
   scendi(seconda = false) {
     this.stato = R.iniziaOndate(this.progressi, parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31), this.sotterranei, seconda ? this.squadraGilda : null);
     this.salva();
-    this.piano();
+    this.parti();
   }
   // Nella Vena: pochi scontri di fila, e in fondo le rune per le substat
   entraVena(seconda = false) {
@@ -147,7 +149,7 @@ class Partita {
     if (!nuovo) return;
     this.stato = nuovo;
     this.salva();
-    this.piano();
+    this.parti();
   }
   // Quale scontro della Vena è, da 1, e quanti sono
   numeroVena(s = this.stato) { return { scontro: D.vena.piani.indexOf(s.piano) + 1, scontri: D.vena.piani.length }; }
@@ -156,17 +158,17 @@ class Partita {
   sfida(tipo, seconda = false, volte = 1) {
     this.stato = R.iniziaOmbra(this.progressi, parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31), tipo, seconda ? this.squadraGilda : null, volte);
     this.salva();
-    this.piano();
+    this.parti();
   }
   // Alla gilda: uno scontro con chi non si è ancora assunto. Non si salva, e chi se ne va lo lascia lì
   saggia(id) {
     this.stato = R.iniziaSaggio(this.progressi, parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31), id);
-    this.piano();
+    this.parti();
   }
   // La sfida del passante: John e Jane da soli, su piani tutti suoi. Come sopra, non si salva
   sfidaPassante() {
     this.stato = R.iniziaSfida(this.progressi, parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31));
-    this.piano();
+    this.parti();
   }
   testoSaliti(saliti) { return this.t('materiali.saliti', { elenco: saliti.map(({ id, livello }) => this.t('materiali.salito', { chi: this.nomeEroe(id), livello })).join(', ') }); }
   testoBottino(b = R.bottino(this.stato)) { return this.t(b.medaglie ? 'ondate.oroMateriali' : 'ondate.oro', Object.fromEntries(['oro', ...R.MATERIALI].map(k => [k, this.breve(b[k] || 0)]))); }

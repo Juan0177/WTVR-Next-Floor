@@ -122,6 +122,7 @@ TESTI.en.grafica = {
   menu: 'Menu', pausa: 'Pause', pausaSalvata: 'The fight waits here. If you leave, it is saved and you can resume it later.', salta: 'Skip', schermoIntero: 'Full screen', personaggiTesto: 'Stats, gear and abilities of everyone.', nonOra: 'Not now',
   aiutoTocco: 'Walk with the pad, or tap where you want to go. A talks to people and uses things. The tower is up north. You can\'t miss it.',
   aiutoTasti: 'Walk with the arrow keys, or click where you want to go. Space talks to people and uses things, Esc opens the menu, Q the quests. The tower is up north. You can\'t miss it.',
+  viaggio: { guasto: 'The download stopped. Tap here or press Enter to try again.' },
   luoghi: { borgo: 'The village', negozio: 'Shop', casa: 'Home', casetta: 'Little house', emporio: 'Emporium', cimitero: 'The graveyard', casaStrega: 'The witch\'s house', gilda: 'The Guild' },
   aiutoController: 'Walk with the left stick or the d-pad. {conferma} talks to people and uses things, {menu} opens the menu, {quest} the quests. The tower is up north. You can\'t miss it.',
   controller: {
@@ -1048,6 +1049,7 @@ TESTI.it.grafica = {
   menu: 'Menu', pausa: 'Pausa', pausaSalvata: 'Lo scontro resta fermo. Se esci è salvato, e puoi riprenderlo quando vuoi.', salta: 'Salta', schermoIntero: 'Schermo intero', personaggiTesto: 'Statistiche, gear e abilità di ognuno.', nonOra: 'Non ora',
   aiutoTocco: 'Cammina con la croce, oppure tocca il punto in cui vuoi andare. A serve a parlare e a usare le cose. La torre è a nord. Difficile non vederla.',
   aiutoTasti: 'Cammina con le frecce, oppure clicca il punto in cui vuoi andare. Spazio serve a parlare e a usare le cose, Esc apre il menu, Q le quest. La torre è a nord. Difficile non vederla.',
+  viaggio: { guasto: 'Lo scaricamento si è fermato. Tocca qui o premi Invio per riprovare.' },
   luoghi: { borgo: 'Il villaggio', negozio: 'Negozio', casa: 'Casa', casetta: 'Casetta', emporio: 'Emporio', cimitero: 'Il cimitero', casaStrega: 'La casa della strega', gilda: 'La Gilda' },
   aiutoController: 'Cammina con la levetta sinistra o con le frecce. {conferma} serve a parlare e a usare le cose, {menu} apre il menu, {quest} le quest. La torre è a nord. Difficile non vederla.',
   controller: {

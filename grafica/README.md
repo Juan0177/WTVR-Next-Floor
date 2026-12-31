@@ -18,8 +18,19 @@ Finché non c'è il titolo si vede una barra. È scritta in `index.html` (stile,
 - I pesi sono in `PESI`, `ALTRO`, `SCRIPT` e `lungo`, in KB, e in `LUNGO` dentro `disegni.js`. Bastano vicini al vero: se si allontanano lo dice `prove/avvio.js`.
 - Se un file non arriva, o uno script si ferma, la barra diventa rossa e compare il segno per ricaricare: basta un tocco o un tasto. Lo stesso segno compare dopo un minuto senza che arrivi niente, ma se la rete riparte la barra continua.
 - Niente parole, perché i testi non sono ancora arrivati.
+- Sopra alla barra cammina la squadra, con il primo sulla punta. I suoi disegni non sono ancora arrivati: `Fila.segna` (`viaggio.js`) la lascia già disegnata nel browser (`wtvr-next-floor-grafica-passi`) ogni volta che cambiano squadra o gear, e la volta dopo la barra usa quella. La prima volta ci sono John e Jane, scritti in `FILA` dentro `index.html`: se cambiano i loro passi `prove/viaggio.js` controlla solo la misura, il disegno va riscritto con `Fila.disegna([['lui', 'lei']], gioco.textures)`.
 
 `node --test prove/avvio.js` controlla la barra in una pagina vera (vuole Playwright, altrimenti quelle prove si saltano), che si scarichino meno di 2200 KB compressi prima del titolo e di 3100 in tutto, che i disegni in `generati/` siano identici ai PNG di partenza e che il gioco vada avanti anche quando quelli degli scontri tardano o non arrivano.
+
+## I viaggi
+
+Quando si parte per una zona della torre, i Sotterranei, la Vena, una lezione, una tomba, la prova della strega, la Stampede o uno scontro alla gilda, e quando se ne torna, si vede la squadra che cammina sopra alla barra (`viaggio.js`). Se le squadre sono due camminano tutte e due. In fondo c'è dove si va: la torre con il piano di quella zona, il cancello del cimitero, la casa della strega, la gilda o il paese.
+
+- La barra aspetta davvero i disegni degli scontri (`Disegni`): se non sono arrivati si ferma, e la squadra con lei. Se lo scaricamento si rompe lo dice sotto alla barra, e un tocco riprova. Quando ci sono già dura un secondo e mezzo; un tocco, Invio, Spazio, Esc o il tasto di conferma la fanno correre.
+- `Partita.parti(dopo)` fa partire il viaggio e chiama `dopo` all'arrivo, con lo schermo coperto; senza `dopo` comincia il piano. Un posto nuovo da cui si entra in uno scontro chiama `parti()` invece di `piano()`. Dove si va lo dice `meta`, chi cammina `Fila.squadre`.
+- Tra un piano e l'altro, tra una lezione e l'altra e per le porte del borgo non c'è nessun viaggio. Nemmeno dopo una sconfitta, perché ci si risveglia a casa, e quando in cima c'è ancora una scena da vedere.
+- Una scena che ha bisogno degli sfondi e può partire senza un viaggio va aggiunta all'elenco in fondo a `viaggio.js`: se i disegni non ci sono ancora, li aspetta camminando.
+- Tempi, misure e disegni di ogni meta sono in `viaggio` dentro `aspetto.js`. Prove: `node --test prove/viaggio.js`.
 
 ## La schermata del titolo
 
