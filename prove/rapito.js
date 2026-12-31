@@ -279,11 +279,11 @@ test('un rapito che non torna con il resto si dimentica, senza perdere la partit
     assert.equal(rilegge(p).progressi.rapito, null);
   }
 });
-test('versione 55: i salvataggi di prima si leggono, con la run che avevano', () => {
-  assert.equal(DATI.versioneSalvataggio, 55);
+test('versione 56: i salvataggi di prima si leggono, con la run che avevano', () => {
+  assert.equal(DATI.versioneSalvataggio, 56);
   for (const zona of ['cripta', 'casa', 'cima']) {
     const p = partita({ finite: [...prima(ZONA), 'casa'] }), s = R.iniziaRun(p, 4, false, zona), testo = JSON.parse(R.scriviSalvataggio(p, {}, s));
-    testo.versione = 53;
+    testo.versione = 55;
     delete testo.progressi.rapito;
     for (const x of [testo.progressi, testo.run]) for (const k of ['completate', 'scalati']) delete x[k][ZONA];
     const x = R.leggiSalvataggio(JSON.stringify(testo));
