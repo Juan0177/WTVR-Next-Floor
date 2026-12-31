@@ -1,0 +1,297 @@
+// L'editor dei salvataggi: riportare qualcuno a prima di una zona, cambiare a mano, dire che cosa cambia. node --test prove/editor.js
+const test = require('node:test'), assert = require('node:assert/strict');
+const { DATI, creaRegole } = require('./carica')(), R = creaRegole(DATI), D = R.dati, A = require('../grafica/aspetto.js');
+const E = require('../editor/logica.js')({ DATI, R }), ZONE = E.zone, DOVE = [...ZONE, null], VALUTE = ['oro', 'essenza', 'rune', 'materiali', 'lacrime'];
+const copia = x => JSON.parse(JSON.stringify(x)), testo = x => JSON.stringify(x), posto = zona => (zona === null ? ZONE.length : ZONE.indexOf(zona)), SCENE = [...Object.keys(A.borgo.scene), ...Object.keys(A.introduzioni), ...A.borgo.segnate];
+const senza = (p, chiavi) => Object.fromEntries(Object.entries(p).filter(([k]) => !chiavi.includes(k)));
+const ricco = p => Object.assign(p, { oro: 1e12, essenza: 1e12, rune: 1e6, materiali: { medaglie: 1e12, pergamene: 1e12 }, lacrime: Object.fromEntries(Object.keys(p.lacrime).map(id => [id, 1e9])) });
+const daVendere = (p, id) => [...R.inNegozio(p, id), ...R.inBottega(p, id)];
+
+// Chi ha giocato le prime n zone, comprando a ogni zona con le regole. quanto: che parte prende di quello che potrebbe
+function gioca(n, { quanto = 1, volte = 1, refine = 0, guida = 'lui' } = {}) {
+  const p = Object.assign(R.nuoviProgressi(), { guida }), parte = x => Math.floor(x * quanto), tutto = quanto === 1;
+  for (const id of ZONE.slice(0, n)) {
+    if (id === D.stampede.chiude) p.stampede.vinte = 1;
+    if (id === D.stampede.chiude) p.ingaggi = [...R.capitoli];
+    if (id === D.rapimento.zona) assert.ok(R.rapisci(p));
+    assert.ok(R.regioneAperta(p, id), id);
+    p.completate[id] = volte;
+    p.scalati[id] = R.pianiDi(id).length;
+    for (const tipo of Object.keys(p.vinti)) if (R.postoCapo(tipo).regione === id) p.vinti[tipo] = volte;
+    for (const tipo of R.nemiciDi(id)) p.bestiario.volte[tipo] = volte;
+    for (const tipo of Object.keys(p.ombre)) if (R.tombaAperta(p, tipo)) p.ombre[tipo] = volte;
+    for (const g of R.uniciDi(id)) p.gear[g] = 1;
+    if (p.rapito) Object.assign(p, { liberato: p.rapito, rapito: null });
+    if (D.regioni[id].riportabili) p.tornati = D.regioni[id].riportabili.slice(0, volte);
+    if (D.regioni[id].finale) Object.assign(p, { finali: [D.finali[0]], finale: D.finali[0] });
+    for (let chi; (chi = R.reclutaInArrivo(p));) R.accogli(p, chi);
+    ricco(p);
+    if (R.costruisciGilda(p)) p.quest = 3;
+    for (const chi of E.eroi) R.arruola(p, chi);
+    for (const chi of E.eroi.filter(x => R.disponibile(p, x))) {
+      while (p.livelli[chi] < parte(R.massimoEroi(p)) && R.alzaEroe(p, chi));
+      for (const k of D.personaggi[chi].skill) while (R.livelloSkill(p, chi, k) < parte(R.massimoSkill(p.livelli[chi])) && R.alzaSkill(p, chi, k));
+      while (p.tempra[chi] < parte(D.forgia.livelli.length) && R.tempra(p, chi));
+      for (const g of daVendere(p, chi)) {
+        while (p.gear[g] < parte(R.livelloMassimo(p, g)) && R.compra(p, g));
+        while (R.refineDi(p, g) < refine && R.compraRefine(p, g));
+        if (tutto) R.equipaggia(p, g);
+      }
+      if (tutto) R.sovratempra(p, chi);
+    }
+    if (!tutto) continue;
+    R.votiva(p);
+    R.inRosso(p);
+    while (R.provaAperta(p)) p.prove++;
+    for (const u of R.ultiInVendita) R.compraUlti(p, u);
+    for (let c = -1; c !== p.nodi.length;) { c = p.nodi.length; for (const x of Object.keys(D.nodi)) R.sblocca(p, x); }
+    for (const x of Object.keys(D.tratti)) R.svegliaTratto(p, x);
+    for (const chi of E.eroi) if (R.disponibile(p, chi) && R.ultiAperteDi(p, chi).length) R.scegliPropria(p, chi, R.ultiAperteDi(p, chi).at(-1));
+    R.scegliUlti(p, R.ultiAperte(p).at(-1));
+  }
+  Object.assign(p, { oro: 123456, essenza: 23456, rune: 55, materiali: { medaglie: 7777, pergamene: 8888 }, dono: R.stregaAperta(p) });
+  for (const id of Object.keys(p.lacrime)) p.lacrime[id] = 9;
+  R.salvaSquadra(p, 'storia');
+  if (R.stampedeAperta(p)) R.salvaSquadra(p, R.STAMPEDE);
+  return letto(p, { lingua: 'it', scene: n ? SCENE : [], scoperte: ZONE.slice(0, n + 1), lezioni: R.lezioni.filter(id => R.lezioneAperta(p, id)), riserve: p.gilda?.slice(0, 1) || [] });
+}
+function letto(progressi, altro = {}, run = null) {
+  const stato = E.apri(E.scrivi({ progressi, altro, run }));
+  assert.ok(stato, 'il gioco non lo legge');
+  return stato;
+}
+const FINITO = gioca(ZONE.length, { volte: 3, refine: 2 }), OTTO = gioca(8), NOVE = gioca(9, { guida: 'lei' });
+// Fermo a metà del Teatro: guardiano battuto, run in corso
+const META = (() => {
+  const { progressi: p, altro } = gioca(5), run = R.iniziaRun(p, 5, false, 'teatro'), guardiano = R.nemiciDi('teatro').find(t => R.rango(t) === 'guardiano');
+  for (const x of [p, run]) Object.assign(x, { vinti: { ...x.vinti, [guardiano]: 1 }, scalati: { ...x.scalati, teatro: 5 } });
+  p.bestiario.volte[guardiano] = run.bestiario.volte[guardiano] = 1;
+  const stato = letto(p, altro, run);
+  assert.ok(stato.run);
+  return stato;
+})();
+const STATI = { nuovo: E.partenza(), finito: FINITO, 'a metà del Teatro': META, 'poco gear': gioca(8, { quanto: 0.5 }), 'prima della gilda': gioca(6, { quanto: 0.2 }), rapito: letto({ ...copia(NOVE.progressi), rapito: 'lui' }, NOVE.altro) };
+const ogni = fai => { for (const [nome, stato] of Object.entries(STATI)) for (const zona of DOVE) for (const massimo of [false, true]) fai(stato, zona, massimo, `${nome}, ${zona}${massimo ? ', massimo' : ''}`); };
+const indietro = (stato, zona) => posto(zona) <= posto(E.puntoDi(stato));
+
+test('riporta: si rilegge uguale, rifarlo non cambia niente, chi lo chiama ritrova il suo, e si sta per entrare in quella zona', () => {
+  ogni((stato, zona, massimo, dove) => {
+    const prima = testo(stato), nuovo = E.riporta(stato, zona, { massimo }), p = nuovo.progressi;
+    assert.equal(testo(stato), prima, dove);
+    assert.equal(testo(E.apri(E.scrivi(nuovo))), testo(nuovo), dove);
+    assert.equal(testo(E.riporta(nuovo, zona, { massimo })), testo(nuovo), dove);
+    assert.equal(E.puntoDi(nuovo), zona, dove);
+    assert.ok(!nuovo.run && !p.ripartenza && !p.tiro, dove);
+    if (zona === null) return;
+    assert.ok(R.regioneAperta(p, zona), dove);
+    if (massimo || !R.mancaGilda(p, zona)) assert.ok(R.iniziaRun(copia(p), 3, false, zona), dove);
+    for (const dopo of ZONE.slice(posto(zona) + 1)) assert.ok(!R.regioneAperta(p, dopo) && !p.completate[dopo] && !p.scalati[dopo], `${dove}: ${dopo}`);
+  });
+  assert.equal(E.riporta(FINITO, 'boh'), null);
+});
+
+test('riporta: niente di più di quello che lì si può avere', () => {
+  ogni((stato, zona, massimo, dove) => {
+    const { progressi: p, altro } = E.riporta(stato, zona, { massimo }), fatta = id => !id || p.completate[id] > 0, sua = id => fatta(R.postoCapo(id).regione), ce = id => R.disponibile(p, id) || p.rapito === id;
+    for (const id of E.eroi) {
+      assert.ok((p.livelli[id] ?? 1) <= (ce(id) ? R.massimoEroi(p) : 1), `${dove}: ${id}`);
+      for (const k of D.personaggi[id].skill) assert.ok((p.livelliSkill[k] ?? 1) <= R.massimoSkill(p.livelli[id] ?? 1), `${dove}: ${k}`);
+      if (p.tempra[id]) assert.ok(ce(id) && R.forgiaAperta(p), `${dove}: tempra di ${id}`);
+    }
+    for (const g of Object.keys(p.gear).filter(x => p.gear[x])) {
+      assert.ok(ce(D.gear[g].per) && p.gear[g] <= R.livelloMassimo({ ...p, gear: { ...p.gear, [g]: 0 } }, g) && fatta(D.gear[g].unico), `${dove}: ${g}`);
+      assert.equal(R.upgradePresi(R.substatDi(p, g)), R.upgradeA(p.gear[g]), `${dove}: upgrade di ${g}`);
+    }
+    for (const id of p.nodi) assert.ok(R.nodoAperto(p, id) && (!D.nodi[id].su || p.ultiComprate.includes(D.nodi[id].su)), `${dove}: ${id}`);
+    for (const id of p.ultiComprate) assert.ok(fatta(D.ulti[id].dopo) && R.sezioneAperta(p, 'ulti'), `${dove}: ${id}`);
+    for (const id of p.tratti) assert.ok(R.trattiDi(D.tratti[id].per).indexOf(id) < p.prove, `${dove}: ${id}`);
+    for (const id of p.reclute) assert.ok(R.comprabile(id) ? fatta(D.personaggi[id].dopo) && p.gilda : sua(D.personaggi[id].arrivo), `${dove}: ${id}`);
+    for (const id of p.gilda || []) assert.ok(R.gildaAperta(p) && R.nellaGilda(p, id), `${dove}: ${id}`);
+    for (const id of Object.keys(p.vinti)) if (!sua(id)) assert.ok(!p.vinti[id] && !p.ombre[id] && !(id in p.bestiario.volte), `${dove}: ${id}`);
+    assert.ok(!p.prove || R.provaAperta(p, p.prove - 1), dove);
+    if (!fatta(D.stampede.dopo)) assert.deepEqual(p.stampede, R.nuoviProgressi().stampede, dove);
+    if (!fatta('mezzanino')) assert.equal(p.liberato, null, dove);
+    if (zona !== null) assert.ok(!p.finali.length && !p.finale && !p.finaleAperto, dove);
+    if (!fatta('casa')) assert.deepEqual([p.tornati, p.corredo], [[], {}], dove);
+    if (stato.altro.scoperte) assert.deepEqual(altro.scoperte, ZONE.slice(0, posto(zona)), dove);
+  });
+});
+
+test('riporta: tornando indietro niente cresce, e le valute sono al massimo quelle di prima', () => {
+  ogni((stato, zona, massimo, dove) => {
+    if (massimo || !indietro(stato, zona)) return;
+    const nuovo = E.riporta(stato, zona), { progressi: v } = stato, { progressi: p } = nuovo;
+    for (const { gruppo, id, prima, dopo } of E.differenze(stato, nuovo)) if (gruppo === 'personaggi') assert.ok(prima && (!dopo || Object.keys(dopo).every(k => dopo[k] <= prima[k])), `${dove}: ${id}`); else assert.ok(dopo <= prima, `${dove}: ${id}`);
+    for (const k of ['gear', 'refine', 'spesa', 'livelliSkill', 'lacrime', 'vinti', 'completate', 'ombre']) for (const [id, n] of Object.entries(p[k])) assert.ok(n <= (v[k][id] ?? (k === 'livelliSkill' ? 1 : 0)), `${dove}: ${k} ${id}`);
+    for (const k of ['nodi', 'tratti', 'ultiComprate', 'sovratempra', 'reclute', 'clausole']) assert.ok(p[k].every(id => v[k].includes(id)), `${dove}: ${k}`);
+    for (const k of ['scene', 'lezioni', 'riserve']) assert.ok((nuovo.altro[k] || []).every(id => stato.altro[k].includes(id)), `${dove}: ${k}`);
+  });
+});
+
+test('riporta: passare da una zona in mezzo è come andarci subito', () => {
+  const uguale = ({ progressi, altro }) => ({ ...senza(progressi, ['spesa', ...E.ruoli]), altro });   // l'oro speso ha la sua prova; chi resta fuori quando i posti calano lo si può scegliere in più modi
+  for (const [stato, zona, via] of [[FINITO, 'osservatorio', 'tribunale'], [FINITO, 'teatro', 'giardino'], [FINITO, 'fucina', 'cima'], [OTTO, 'arena', 'teatro'], [META, 'cripta', 'castello']])
+    assert.deepEqual(uguale(E.riporta(E.riporta(stato, via), zona)), uguale(E.riporta(stato, zona)), `${zona} passando da ${via}`);
+});
+
+test('riporta: dove si è già, se la zona non è cominciata resta tutto, anche i soldi', () => {
+  for (const [nome, stato] of Object.entries({ finito: FINITO, teatro: gioca(5), giardino: gioca(7), casa: gioca(10) })) {
+    const ordina = x => (Array.isArray(x) ? [...x].sort() : x), solo = p => Object.fromEntries(Object.entries(senza(p, ['spesa', 'ripartenza', 'lacrime'])).map(([k, x]) => [k, ordina(x)])), { progressi: p } = E.riporta(stato, E.puntoDi(stato));
+    assert.deepEqual(solo(p), solo(stato.progressi), nome);
+  }
+  assert.deepEqual(E.riporta(FINITO, null).altro.scene, SCENE, 'ogni scena ha il suo momento');
+});
+
+test('riporta: chi è a metà del Teatro torna a prima di entrarci', () => {
+  const { progressi: p, run, altro } = E.riporta(META, 'teatro');
+  assert.equal(run, null);
+  assert.equal(p.scalati.teatro, 0);
+  for (const tipo of R.nemiciDi('teatro')) assert.ok(!p.vinti[tipo] && !(tipo in p.bestiario.volte), tipo);
+  assert.ok(!altro.scene.includes('teatro') && !altro.scene.includes('impresario') && altro.scene.includes('astronoma'));
+  assert.deepEqual(p.gear, META.progressi.gear);
+  assert.equal(p.livelli.lui, META.progressi.livelli.lui);
+});
+
+test('riporta: le substat restano quelle trovate, anche dove la loro sezione è ancora chiusa', () => {
+  const { progressi: v, altro } = gioca(1), { progressi: p } = E.riporta(letto(v, altro), 'fucina');   // la Cripta porta il gear al 5, che è il primo upgrade
+  assert.deepEqual(Object.keys(v.substat).filter(id => testo(p.substat[id]) !== testo(v.substat[id])), []);
+});
+
+test('riporta: l\'oro speso nel gear, che azzerandolo torna in parte, è quello speso', () => {
+  const stato = gioca(5, { quanto: 0.8 }), diversi = (a, b) => Object.keys(b.progressi.spesa).filter(id => a.progressi.spesa[id] !== b.progressi.spesa[id]);
+  assert.deepEqual(diversi(E.riporta(stato, 'teatro'), stato), []);
+  assert.deepEqual(diversi(E.riporta(E.riporta(stato, 'osservatorio'), 'castello'), E.riporta(stato, 'castello')), []);
+});
+
+test('riporta: al livello massimo non resta esperienza', () => {
+  const { progressi: p, altro } = copia(OTTO);
+  for (const id of Object.keys(p.livelli)) Object.assign(p, { livelli: { ...p.livelli, [id]: 30 }, esperienza: { ...p.esperienza, [id]: 50 } });
+  p.livelliSkill = {};
+  const { progressi: q } = E.riporta(letto(p, altro), 'giardino');
+  assert.equal(R.versoLivello(q, 'lui'), null);
+  assert.deepEqual([q.livelli.lui, q.esperienza.lui], [30, 0]);
+});
+
+test('riporta: chi sta per unirsi arriva al livello che gli darebbe il gioco', () => {
+  const { progressi: p, altro } = copia(gioca(4)), chi = 'assassino', capo = D.personaggi[chi].arrivo, { regione } = R.postoCapo(capo);
+  Object.assign(p.completate, { [regione]: 1 });
+  p.vinti[capo] = p.scalati[regione] = 1;
+  p.gear[R.uniciDi(regione)[0]] = 1;          // il boss è battuto, al villaggio non si è ancora tornati
+  const stato = letto(p, altro), dopo = E.puntoDi(stato);
+  assert.equal(R.reclutaInArrivo(stato.progressi), chi);
+  const gioco = copia(stato.progressi);
+  R.accogli(gioco, chi);
+  assert.equal(E.riporta(stato, dopo).progressi.livelli[chi], gioco.livelli[chi]);
+});
+
+test('riporta: chi è rapito tiene la sua ulti, e le squadre salvate con lui restano', () => {
+  const { progressi: v } = STATI.rapito, { progressi: p } = E.riporta(STATI.rapito, 'mezzanino');
+  assert.equal(p.rapito, 'lui');
+  assert.ok(v.salvate.storia.length && v.proprie.lui);
+  assert.equal(p.proprie.lui, v.proprie.lui);
+  assert.deepEqual(p.salvate, v.salvate);
+});
+
+test('riporta: la storia del becchino comincia quando si torna in due', () => {
+  const SUE = ['pista', ...Object.keys(A.borgo.indizi), 'sepolti', 'ombra', 'battuto', 'riposo', 'pietra'];
+  for (const zona of DOVE) {
+    const { progressi: p, altro } = E.riporta(FINITO, zona), possibile = R.sfidabile(p, R.BECCHINO) && !R.daRapire(p);
+    assert.deepEqual(SUE.filter(id => altro.scene.includes(id)), possibile ? SUE : [], `${zona}`);
+  }
+});
+
+test('massimo: non resta niente da comprare, e non si ha mai meno che senza', () => {
+  for (const [nome, stato] of Object.entries({ nuovo: STATI.nuovo, 'poco gear': STATI['poco gear'] })) for (const zona of ['fucina', 'teatro', 'pozzo', null]) {
+    const { progressi } = E.riporta(stato, zona, { massimo: true }), dove = `${nome}, ${zona}`, no = (cosa, fai) => assert.ok(!fai(ricco(copia(progressi))), `${dove}: ${cosa}`);
+    for (const id of E.eroi.filter(x => R.disponibile(progressi, x))) {
+      no(id, p => R.alzaEroe(p, id) || D.personaggi[id].skill.some(k => R.alzaSkill(p, id, k)) || R.tempra(p, id) || R.sovratempra(p, id));
+      for (const g of daVendere(progressi, id)) no(g, p => R.compra(p, g));
+    }
+    no('nodi', p => Object.keys(D.nodi).some(id => R.sblocca(p, id)));
+    no('tratti', p => Object.keys(D.tratti).some(id => R.svegliaTratto(p, id)));
+    no('ulti', p => R.ultiInVendita.some(id => R.compraUlti(p, id)));
+    no('persone', p => R.reclutaInArrivo(p) || R.costruisciGilda(p) || E.eroi.some(id => R.arruola(p, id)));
+  }
+  for (const zona of ['teatro', null]) for (const { gruppo, id, prima, dopo } of E.differenze(E.riporta(FINITO, zona), E.riporta(FINITO, zona, { massimo: true })))
+    assert.ok(typeof prima !== 'number' || dopo >= prima, `${zona}: ${gruppo} ${id} da ${prima} a ${dopo}`);
+});
+
+test('cambia: ciò che il gioco non leggerebbe è null, e chi lo chiama ritrova il suo', () => {
+  const prima = testo(FINITO);
+  for (const fai of [() => false, p => { p.oro = -1; }, p => { p.oro = 1.5; }, p => { p.essenza = NaN; }, p => { p.livelli.lui = 99; }, p => { p.gear.spada = 99; }, p => { p.nodi.push('boh'); }, p => { p.reclute.push('boh'); }, p => { p.guida = 'boh'; }]) assert.equal(E.cambia(FINITO, fai), null, String(fai));
+  assert.equal(testo(FINITO), prima);
+  const { stato, runChiusa, ripartenzaPersa } = E.cambia(FINITO, (p, altro) => { p.oro = 7; altro.lingua = 'en'; });
+  assert.deepEqual([stato.progressi.oro, stato.altro.lingua, runChiusa, ripartenzaPersa], [7, 'en', false, false]);
+  assert.equal(testo(FINITO), prima);
+});
+
+test('cambia: ciò che dipende da quello che non c\'è più se ne va', () => {
+  const dopo = fai => { const x = E.cambia(FINITO, fai); assert.ok(x, 'rifiutato'); return x.stato.progressi; };
+  const nodo = FINITO.progressi.nodi.find(id => FINITO.progressi.nodi.some(x => R.nodoPrecedente(x) === id)), { nodi } = dopo(p => { p.nodi = p.nodi.filter(id => id !== nodo); });
+  assert.ok(nodi.length < FINITO.progressi.nodi.length - 1 && nodi.every(id => !R.nodoPrecedente(id) || nodi.includes(R.nodoPrecedente(id))));
+  const [primo, ...altri] = R.trattiDi('lui');
+  assert.ok(altri.every(id => !dopo(p => { p.tratti = p.tratti.filter(x => x !== primo); }).tratti.includes(id)));
+  assert.equal(dopo(p => { p.livelli.lui = 1; }).livelliSkill.affondo, 1);
+  assert.equal(dopo(p => { p.reclute = p.reclute.filter(id => id !== FINITO.progressi.healer); }).healer, null);
+  assert.equal(dopo(p => { p.ultiComprate = []; }).ulti, R.ultiAperte(R.nuoviProgressi())[0]);
+  assert.equal(dopo(p => { p.finali = []; }).finale, null);
+  assert.deepEqual(dopo(p => { p.completate.casa = 1; }).tornati.length, 1);
+});
+
+test('cambia: si toglie qualcuno dalla gilda anche se ha la Sovratempra', () => {
+  assert.ok(FINITO.progressi.sovratempra.includes('vera'));
+  for (const fai of [p => { p.gilda = p.gilda.filter(id => id !== 'vera'); }, p => { p.gilda = null; }, p => { p.completate.giardino = 0; }]) assert.ok(E.cambia(FINITO, fai), String(fai));
+});
+
+test('cambia: abbassando un pezzo le sue substat restano, con gli upgrade del livello nuovo', () => {
+  const { progressi: v, altro } = copia(FINITO);
+  v.substat.spada.righe[0] = ['critico', 2, ...v.substat.spada.righe[0].slice(2)];
+  const { righe } = E.cambia(letto(v, altro), p => { p.gear.spada = 10; }).stato.progressi.substat.spada ?? { righe: [] };
+  assert.deepEqual(righe.map(([stat, grado]) => [stat, grado]), v.substat.spada.righe.map(([stat, grado]) => [stat, grado]));
+  assert.equal(R.upgradePresi(righe), R.upgradeA(10));
+});
+
+test('cambia: la run resta se non la riguarda, altrimenti si chiude; una ripartenza che non vale più si perde', () => {
+  const run = fai => { const x = E.cambia(META, fai); return [!!x.stato.run, x.runChiusa, x.ripartenzaPersa]; };
+  for (const fai of [() => {}, p => { p.oro += 5; }, p => { p.livelli.lui = 10; }, p => { p.nodi = []; }]) assert.deepEqual(run(fai), [true, false, false], String(fai));
+  for (const fai of [p => { p.vinti.re = 9; }, p => { p.completate.cripta = 4; }, p => { p.prove = 0; }, p => { p.reclute = p.reclute.filter(id => id !== 'pietra'); }, p => { p.guida = 'lei'; }]) assert.deepEqual(run(fai), [false, true, false], String(fai));
+  assert.equal(E.chiudiRun(META).run, null);
+  assert.deepEqual(E.chiudiRun(META).progressi, META.progressi);
+  const p = copia(META.progressi), piano = R.pianiDi('teatro').findIndex(x => x.raro) + 2;
+  p.ripartenza = { regione: 'teatro', piano, ulti: p.ulti, compagni: ['chierica'], buff: [], energia: 0, energie: {}, proprie: {}, roundPrecedenti: 0 };
+  const fermo = letto(p);
+  assert.ok(fermo.progressi.ripartenza);
+  assert.equal(E.cambia(fermo, q => { q.oro = 1; }).ripartenzaPersa, false);
+  const perso = E.cambia(fermo, q => { q.completate.osservatorio = 0; });
+  assert.deepEqual([perso.ripartenzaPersa, perso.stato.progressi.ripartenza], [true, null]);
+});
+
+test('differenze: solo ciò che cambia, nei due versi', () => {
+  assert.deepEqual(E.differenze(FINITO, copia(FINITO)), []);
+  const teatro = E.riporta(FINITO, 'teatro'), lista = E.differenze(FINITO, teatro), voce = (gruppo, id) => lista.find(x => x.gruppo === gruppo && x.id === id);
+  assert.deepEqual(voce('zone', 'finite'), { gruppo: 'zone', id: 'finite', prima: ZONE.length, dopo: 5 });
+  assert.equal(voce('personaggi', 'vera').dopo, null);
+  assert.deepEqual(voce('personaggi', 'lui').dopo, { livello: D.regioni.teatro.livelloMassimo, skill: R.massimoSkill(D.regioni.teatro.livelloMassimo), tempra: 3 });
+  assert.deepEqual(E.differenze(teatro, FINITO), lista.map(x => ({ ...x, prima: x.dopo, dopo: x.prima })));
+});
+
+test('partenza: una partita nuova, che tiene ciò che ricorda la pagina', () => {
+  assert.deepEqual(E.partenza().progressi, R.nuoviProgressi());
+  assert.deepEqual([E.partenza({ lingua: 'it' }).altro, E.partenza().run, E.puntoDi(E.partenza()), E.finite(E.partenza().progressi)], [{ lingua: 'it' }, null, ZONE[0], []]);
+  for (const rovinato of ['', 'boh', '{}', 'null', '{"versione":9999}']) assert.equal(E.apri(rovinato), null, rovinato);
+});
+
+test('riporta: tornando indietro restano solo i refine che allora si potevano pagare, e non Conto in rosso', () => {
+  const pieno = E.cambia(FINITO, p => { p.refine.spada = E.limiti.refine; p.inRosso = true; }).stato, { progressi: p } = E.riporta(pieno, 'teatro'), prezzi = DATI.crescitaGear.refine.prezzi;
+  assert.ok(p.refine.spada > 0 && p.refine.spada < E.limiti.refine);
+  const oro = E.riporta(E.cambia(pieno, q => { q.oro = 1e9; }).stato, 'teatro').progressi.oro;
+  assert.ok(prezzi[p.refine.spada - 1] <= oro && prezzi[p.refine.spada] > oro, `${p.refine.spada} con ${oro}`);
+  assert.equal(p.inRosso, false);
+});
+test('riporta: gli otto degli ingaggi e i loro capitoli vanno via prima del Giardino', () => {
+  const { progressi: p } = E.riporta(FINITO, null, { massimo: true });
+  assert.deepEqual(p.ingaggi, R.capitoli);
+  const prima = E.riporta(E.riporta(FINITO, null, { massimo: true }), 'giardino').progressi;
+  assert.deepEqual(prima.ingaggi, []);
+  for (const id of R.capitoli.flatMap(c => DATI.ingaggi.capitoli[c].chi || [])) assert.ok(!R.disponibile(prima, id), id);
+});

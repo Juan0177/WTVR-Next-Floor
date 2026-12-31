@@ -28,7 +28,7 @@ const Luoghi = {
       tomba: { icona: 'fossa', ogni: p => R.tombe.filter(id => R.tombaAperta(p.progressi, id)), meta: id => [{ tomba: id }] },
     },
   },
-  TENTATIVI: 20,                              // quante volte si riprende la strada, prima di lasciar perdere
+  TENTATIVI: 20, ATTESA: 300,                 // quante volte si riprende la strada, prima di lasciar perdere, e ogni quanti ms se qualcuno la chiude
 };
 
 Object.assign(Borgo.prototype, {
@@ -80,13 +80,15 @@ Object.assign(Borgo.prototype, {
     this.partita.schermate.vai('villaggio');  // mostra() dimentica dove si stava andando
     if (this.luoghiDi(area).some(l => l.id === id)) this.destinazione = { area, id, tentativi: 0 };
   },
-  // Quando si è fermi e liberi: il pezzo di strada in questa mappa. Se non c'è si resta dove si è
-  riprende() {
-    const d = this.destinazione, arrivati = this.nome === d.area, dove = arrivati ? this.luoghiDi(d.area).find(l => l.id === d.id) : this.versoLa({ luogo: d.area });
-    if (arrivati || !dove || ++d.tentativi > Luoghi.TENTATIVI) this.destinazione = null;
+  // Quando si è fermi e liberi: il pezzo di strada in questa mappa. Si riprende anche se qualcuno si mette in mezzo; se la strada è chiusa si aspetta un po', poi si resta dove si è
+  riprende(ora) {
+    const d = this.destinazione;
+    if (ora < d.dopo) return;
+    const arrivati = this.nome === d.area, dove = arrivati ? this.luoghiDi(d.area).find(l => l.id === d.id) : this.versoLa({ luogo: d.area });
+    if (!dove || ++d.tentativi > Luoghi.TENTATIVI) this.destinazione = null;
     if (!dove || d.tentativi > Luoghi.TENTATIVI) return;
     const { x, y } = this.capo, lontana = ([X, Y]) => Math.abs(X - x) + Math.abs(Y - y);
     for (const [X, Y] of [...dove.caselle].sort((a, b) => b[1] - a[1] || lontana(a) - lontana(b))) { this.vaiVerso(X, Y); if (this.strada) return; }   // prima quelle davanti
-    this.destinazione = null;
+    d.dopo = ora + Luoghi.ATTESA;
   },
 });
