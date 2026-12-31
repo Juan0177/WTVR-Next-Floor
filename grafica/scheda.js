@@ -247,18 +247,19 @@ Object.assign(Schermate.prototype, {
   },
 
   // --- Ulti -----------------------------------------------------------------
-  // Le ulti tra cui può scegliere, quella che porta, come si cambia e quelle ancora bloccate. John e Jane ne hanno una in due, e le altre si aprono con un nodo dello skill tree
+  // Le ulti tra cui può scegliere, quella che porta, come si cambia e quelle ancora bloccate. John e Jane ne hanno una in due, e le altre si aprono con un nodo dello skill tree.
+  // Quelle di quando è in squadra senza l'altro si scelgono a parte (sole), e finché non si aprono non se ne sa niente
   ultiAScelta(id, pr) {
-    if (!R.ultiDi(id)) return { aperte: R.ultiAperte(pr), sua: pr.ulti, scegli: u => R.scegliUlti(pr, u), chiuse: this.nodiUlti().filter(n => !pr.nodi.includes(n)).map(n => D.nodi[n].ulti) };
+    if (!R.ultiDi(id)) return { aperte: R.ultiAperte(pr), sua: pr.ulti, scegli: u => (D.ulti[u].sola ? R.scegliPropria(pr, id, u) : R.scegliUlti(pr, u)), sole: R.soleAperte(pr) ? R.ultiSole(id) : [], chiuse: this.nodiUlti().filter(n => !pr.nodi.includes(n)).map(n => D.nodi[n].ulti) };
     const aperte = R.ultiAperteDi(pr, id);
-    return { aperte, sua: R.propriaDi(pr, id), scegli: u => R.scegliPropria(pr, id, u), chiuse: R.ultiPer(id).filter(u => !aperte.includes(u)) };
+    return { aperte, sua: R.propriaDi(pr, id), scegli: u => R.scegliPropria(pr, id, u), sole: [], chiuse: R.ultiPer(id).filter(u => !aperte.includes(u)) };
   },
   nodiUlti() { return R.ramo('coppia').filter(n => D.nodi[n].ulti); },
   // Quelle insieme a un altro compagno non si scelgono: partono quando hanno tutti e due l'energia che serve. Solo con chi si conosce già: il sesto della gilda resta segreto
   vociUlti(id, pr) {
-    const { progressi } = this.partita, { aperte, sua, chiuse } = this.ultiAScelta(id, pr), altro = u => (D.ulti[u].di === id ? D.ulti[u].con : D.ulti[u].di);
+    const { progressi } = this.partita, { aperte, sua, chiuse, sole } = this.ultiAScelta(id, pr), altro = u => (D.ulti[u].di === id ? D.ulti[u].con : D.ulti[u].di);
     const inDue = R.inDuePer(id).filter(u => (R.dellaGilda(id) ? R.nellaGilda(progressi, altro(u)) : R.disponibile(pr, altro(u))));
-    return [...aperte.map(u => ({ u, sua: u === sua, scelta: aperte.length > 1 })), ...chiuse.map(u => ({ u, chiusa: true, nodo: !R.ultiDi(id) && this.nodiUlti().find(n => D.nodi[n].ulti === u) })), ...inDue.map(u => ({ u, con: altro(u), chiusa: !R.inDueAperta(pr, u) }))];
+    return [...aperte.map(u => ({ u, sua: u === sua, scelta: aperte.length > 1 })), ...chiuse.map(u => ({ u, chiusa: true, nodo: !R.ultiDi(id) && this.nodiUlti().find(n => D.nodi[n].ulti === u) })), ...sole.map(u => ({ u, sola: true, sua: u === R.solaDi(pr, id), scelta: true })), ...inDue.map(u => ({ u, con: altro(u), chiusa: !R.inDueAperta(pr, u) }))];
   },
   // Caselle uguali per tutte, e in un riquadro fermo che cosa fa quella che si guarda: da lì si sceglie. posto: il riquadro.
   // pr può essere una copia, come per chi della gilda è solo in prova: la scelta va nei progressi veri
@@ -270,9 +271,10 @@ Object.assign(Schermate.prototype, {
     // Che cosa fa il pulsante: la sceglie, o porta al nodo che la apre da quando nello skill tree si vede
     const fa = v => (v.scelta && !v.sua ? () => prendi(v.u) : this.versoNodo(v, pr));
     this.prendiUlti = fa(vista);
-    for (const [titolo, sue] of [['ultiSezione', voci.filter(v => !v.con)], ['inDueSezione', voci.filter(v => v.con)]]) {
+    const sole = voci.filter(v => v.sola), titoli = sole.length ? { altro: p.nomeEroe(Glossario.altro(id)) } : null;   // da quando ci sono, di ogni gruppo si dice quando vale
+    for (const [titolo, sue] of [[titoli ? 'conAltroSezione' : 'ultiSezione', voci.filter(v => !v.con && !v.sola)], ['soleSezione.' + id, sole], ['inDueSezione', voci.filter(v => v.con)]]) {
       if (!sue.length) continue;
-      this.sezione(f, this.s(titolo));
+      this.sezione(f, this.s(titolo, titoli));
       this.scaffale(f, sue, v => this.casellaUlti(f, v, v === vista, fa(v)), ASPETTO.scheda.casella);
     }
     c.fondo.fillStyle(C.spento); c.fondo.fillRect(posto.x, posto.y, posto.l, posto.a);
@@ -300,7 +302,7 @@ Object.assign(Schermate.prototype, {
     const { di, con } = D.ulti[u], suoi = g => { const { ulti, inDue, per } = D.gear[g]; return con ? inDue && [di, con].includes(per) : ulti && (D.ulti[ulti].torna ?? ulti) === u; };
     return Object.keys(D.gear).filter(g => suoi(g) && R.possiede(pr, g)).map(g => ({ g, addosso: pr.equip[D.gear[g].per]?.[D.gear[g].slot] === g }));
   },
-  dettaglioUlti(c, id, pr, { u, sua, con, chiusa, scelta, nodo }, { x, y, l, a }) {
+  dettaglioUlti(c, id, pr, { u, sua, con, chiusa, scelta, nodo, sola }, { x, y, l, a }) {
     const { partita: p } = this, C = ASPETTO.colori, { tasto, palco: [minimo, massimo] } = ASPETTO.scheda.dettaglio, righe = [], ulti = p.nomeMossa(u), basso = l > a;
     const scrivi = (frase, colore) => {        // con le parole da spiegare sottolineate
       const { testo, ids } = Glossario.segna(frase, p.lingua, { tranne: ulti, visti: c.visti, chi: u });
@@ -308,21 +310,21 @@ Object.assign(Schermate.prototype, {
     };
     let fondo = y + a;
     if (this.prendiUlti) { fondo -= tasto; c.bottone(x, fondo, l, tasto, this.s(nodo ? 'alNodo' : 'scegliQuesta'), this.prendiUlti, { vivo: true, tasto: 'sblocca' }); fondo -= 14; }   // il nome del tasto sta a cavallo del bordo
-    const chi = con && p.nomeEroe(con), regione = chiusa && !nodo && p.nomeRegione(D.ulti[u].dopo);
-    scrivi(con ? this.s('inDueCon', { chi }) : chiusa ? this.s('bloccata') : this.s(D.ulti[u].di ? 'ulti' : 'insieme', { energia: this.energiaDi(u) }), C.tenue);
+    const chi = con && p.nomeEroe(con), altro = sola && p.nomeEroe(Glossario.altro(id)), regione = chiusa && !nodo && p.nomeRegione(D.ulti[u].dopo);
+    scrivi(con ? this.s('inDueCon', { chi }) : chiusa ? this.s('bloccata') : this.s(sola ? 'sola' : D.ulti[u].di ? 'ulti' : 'insieme', { energia: this.energiaDi(u), altro }), C.tenue);
     righe.push(null);
     if (nodo) this.doveSiApre(pr, nodo).forEach(([frase, colore], i) => { if (i) righe.push(null); scrivi(frase, colore); });
     else if (chiusa) scrivi(this.s(con ? 'inDueChiusa' : 'ultiChiusa', { ulti, chi, regione }), C.testo);
     else {
       const dopo = structuredClone(pr);
       if (!con) this.ultiAScelta(id, dopo).scegli(u);
-      const prova = con ? R.runInDue(pr, u) : R.runDiProva(dopo, id);
+      const prova = con ? R.runInDue(pr, u) : sola ? R.runSola(dopo, id) : R.runDiProva(dopo, id);
       scrivi(p.descrivi(prova, 'ulti', u, R.valoriUlti(prova, u)), C.testo);
     }
     const rinforzi = this.rinforzi(pr, u);
     if (rinforzi.length) { righe.push(null); scrivi(this.s('rinforzata', { pezzi: rinforzi.map(({ g, addosso }) => addosso ? this.s('pezzoAddosso', { pezzo: p.t('gear.' + g) }) : p.t('gear.' + g)).join(', ') }), rinforzi.some(r => r.addosso) ? C.bene : C.tenue); }
     if (con) { righe.push(null); scrivi(Glossario.energieInDue(R.runInDue(pr, u), u, p), C.testo); scrivi(this.s('inDueTesto'), C.tenue); }
-    const alte = r => r.reduce((t, q) => t + (q ? 14 : 6), 0), note = scelta ? c.aCapo(this.s('scegliUlti'), l) : [], nome = c.aCapo(ulti, l - 20), { icona } = ASPETTO.mosse[u];
+    const alte = r => r.reduce((t, q) => t + (q ? 14 : 6), 0), note = scelta ? c.aCapo(this.s(sola ? 'scegliSola' : 'scegliUlti', { altro }), l) : [], nome = c.aCapo(ulti, l - 20), { icona } = ASPETTO.mosse[u];
     // Di lato, se c'è posto, l'icona è grande in un riquadro suo; altrimenti sta accanto al nome
     const resta = fondo - y - alte(righe) - nome.length * 14 - 4 - (note.length ? note.length * 14 + 8 : 0), grande = !basso && resta >= minimo + 10, h = Math.min(massimo, resta - 10);
     let Y = y;

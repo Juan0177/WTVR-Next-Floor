@@ -13,7 +13,8 @@ Object.assign(Schermate.prototype, {
         if (this.rivaliStampede(squadre)) f.paragrafo(this.allarmeStampede(squadre), C.male);
         f.paragrafo(this.st('forma', { numero }));
         f.colonne(squadre.map((ids, i) => () => this.cartaSquadra(f, p, ids, 'squadraStampede', noti, this.st('squadra', { numero: i + 1 }))), 240);
-        if (!this.insiemeStampede(squadre)) f.paragrafo(this.st('divisi'), C.oro);
+        const divisi = this.avvisoDivisi(squadre);
+        if (divisi) f.paragrafo(divisi, C.oro);
       }
       const essenza = R.premioStampede(vinte), prossima = !vinte && progressi.stampede.blocca;
       f.colonne([
@@ -25,8 +26,9 @@ Object.assign(Schermate.prototype, {
     c.fondo.fillStyle(C.bordo); c.fondo.fillRect(0, F.alto - piede, F.largo, 1);
     c.bottone(Math.floor((F.largo - l) / 2), F.alto - piede + 6, l, piede - 12, this.st('sfida'), () => p.scendeNellaFossa(), { vivo: aperta, spento: !aperta, tasto: 'entra' });
   },
-  // John e Jane nella stessa squadra: solo così hanno la ulti in due
+  // John e Jane nella stessa squadra: solo così hanno la ulti in due. Divisi, dalla prima vittoria ognuno ha la sua
   insiemeStampede(squadre) { return squadre.some(l => ['lui', 'lei'].every(id => l.includes(id))); },
+  avvisoDivisi(squadre) { return this.insiemeStampede(squadre) ? '' : R.soleAperte(this.partita.progressi) ? this.sq('divisiSole') : this.st('divisi'); },
   // Clara e Fosca nella stessa squadra: di solito basta una distrazione negli scambi, quindi si dice in quale
   rivaliStampede(squadre) { return squadre.some(l => R.rivali(l)); },
   allarmeStampede(squadre) { return `${this.st('squadra', { numero: squadre.findIndex(l => R.rivali(l)) + 1 })}: ${this.partita.testoRivali('rivaliPrima')}`; },

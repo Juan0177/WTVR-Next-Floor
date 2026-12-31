@@ -9,6 +9,7 @@ function tutto(p) {                           // ogni pezzo, nodo e tratto che c
   for (const id of Object.keys(p.tempra)) p.tempra[id] = DATI.forgia.livelli.length;
   Object.assign(p, { nodi: Object.keys(DATI.nodi), tratti: Object.keys(DATI.tratti), materiali: { medaglie: 9999, pergamene: 9999 }, reclute: eroi.filter(id => DATI.personaggi[id].ruolo !== 'protagonista') });
   for (const id of eroi) p.livelli[id] = 10;
+  p.stampede.vinte = 1;                       // anche le ulti di John e Jane da soli
 }
 function assumi(p) { Object.assign(p, { oro: 1e6, quest: 3 }); R.costruisciGilda(p); for (const id of Object.keys(DATI.gilda.personaggi)) assert.ok(R.arruola(p, id)); for (const g of Object.keys(DATI.gilda.gear)) p.gear[g] = DATI.gilda.gear[g].livelli.length; }
 function scheda(lingua, largo, alto, { pieno = true, scelta = true, nomi } = {}) {
@@ -125,7 +126,7 @@ test('ulti: guardarla non la cambia, il pulsante sì, e i tasti fanno lo stesso'
   const t = f.tocchi.find(t => t.primo);
   assert.ok(t.y >= S.scorre && t.y + t.a <= S.scorre + S.taglio.height, 'l\'elenco la segue');
   S.prendiUlti();
-  assert.equal(pr.ulti, S.elencoUlti.at(-1));
+  assert.deepEqual([R.solaDi(pr, 'lui'), pr.ulti], [S.elencoUlti.at(-1), 'tempesta'], 'l\'ultima è di quando è solo, e quella insieme resta');
   Object.assign(S, { ramo: 'pietra', ultiVista: 'scossa' }); S.rifai();
   tocca(c, 'Scegli questa');
   assert.equal(R.propriaDi(pr, 'pietra'), 'scossa');
@@ -288,11 +289,11 @@ const inRiga = f => scritto(f).replace(/\s+/g, ' ');
 for (const [largo, alto] of [[640, 360], [1276, 636], [360, 640], [541, 981]]) for (const lingua of lingue) for (const nomi of [undefined, larghi]) test(`gear per le ulti ${largo}x${alto} ${lingua}${nomi ? ', nomi larghi' : ''}: con ogni coppia addosso e ogni ulti scelta sta tutto al suo posto`, () => {
   const S = scheda(lingua, largo, alto, { nomi }), { partita: p, corpo: f, cornice: c } = S, pr = p.progressi;
   assumi(pr);
-  for (const id of S.presenti()) for (const i of [0, 1]) {
-    const [arma, armatura] = ['arma', 'armatura'].map(slot => di(id, slot)[i]);
+  for (const id of S.presenti()) for (const i of Array(Math.max(di(id, 'arma').length, di(id, 'armatura').length)).keys()) {
+    const [arma, armatura] = ['arma', 'armatura'].map(slot => di(id, slot)[i % di(id, slot).length]);
     metti(S, arma); metti(S, armatura);
-    const { aperte, scegli } = S.ultiAScelta(id, pr);
-    for (const u of aperte) {
+    const { aperte, sole, scegli } = S.ultiAScelta(id, pr);
+    for (const u of [...aperte, ...sole]) {
       scegli(u);
       const caso = `${id} ${arma} ${armatura} ${u}`;
       for (const slotAperto of ['arma', 'armatura']) {
@@ -300,7 +301,7 @@ for (const [largo, alto] of [[640, 360], [1276, 636], [360, 640], [541, 981]]) f
         inOrdine(S, caso);
         const testo = inRiga(f);
         for (const g of [arma, armatura]) {
-          if (!R.serveAdesso(pr, g)) { assert.ok(testo.includes(S.ultiNonPortata(g)), `${caso}: non dice che ${g} non serve`); assert.ok(S.ultiNonPortata(g).includes(p.nomeMossa(u))); }
+          if (!R.serveAdesso(pr, g)) { assert.ok(testo.includes(S.ultiNonPortata(g)), `${caso}: non dice che ${g} non serve`); const sua = R.dati.ulti[R.dati.gear[g].ulti].sola ? R.solaDi(pr, id) : R.dati.ulti[u].sola ? pr.ulti : u; assert.ok(sua === R.dati.gear[g].ulti || S.ultiNonPortata(g).includes(p.nomeMossa(sua)), `${caso}: ${g}`); }
           else assert.equal(S.ultiNonPortata(g), '');
         }
       }

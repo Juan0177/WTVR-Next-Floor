@@ -1,7 +1,7 @@
 /* POSTI: dove stanno le schede dei personaggi, i punti e le mosse. Una funzione sola, senza disegno: riceve lo spazio del formato (F.comandi in ASPETTO) e quanti si è.
    Le schede stanno tutte su una fila. In orizzontale le mosse sono a destra e prendono ciò che resta, in verticale stanno sotto e prendono tutta la larghezza.
    mosse: quante ne ha chi è di turno. Sono tre, o sei con Promessa da bambini: allora stanno su due file, alte la metà.
-   coppia: i posti di John e Jane, che hanno una ulti in due: la sua striscia passa sotto a tutte e due le schede. */
+   coppia: i posti di John e Jane, che hanno una ulti in due: la sua striscia passa sotto a tutte e due le schede. Vuoto se ce n'è uno solo. */
 const POSTI = { stacco: 3, scheda: 104, mosse: 0.47, mossa: 150, ulti: 22 };   // scheda e mossa: larghezza massima; mosse: la parte che resta almeno a loro quando si è in tanti; ulti: quanto è alta la striscia in fondo alla scheda
 function postiScontro({ comandi: { x, y, largo, alto, punti, mosse, altoMosse, inFila } }, quanti, coppia = [], quante = 3) {
   const { stacco } = POSTI, tutte = inFila ? Math.min(quanti * (POSTI.scheda + stacco) - stacco, Math.floor(largo * (1 - POSTI.mosse))) : largo;
