@@ -13,7 +13,16 @@ Object.assign(Pannello.prototype, {
   disegnaSquadra() {
     const p = this.partita, { schede } = this.comandi(), alza = id => (p.diTurno === id ? 3 : 0);   // chi è di turno sporge un po'
     p.stato.eroi.forEach((e, i) => { const [x, y, l, a] = schede[i]; this.disegnaEroe(p.vista.get(e.id), x, y - alza(e.id), l, a - POSTI.ulti + alza(e.id)); });
+    this.disegnaLegame();
     for (const { id, di, con, posto } of this.listaUlti()) if (con) continue; else if (di) this.disegnaPropria(di, id, ...posto); else this.disegnaInsieme(id, ...posto);
+  },
+  // Il turno in due: un ponte tra le due schede, con le frecce del pulsante che li scambia. Dice che agiscono in un turno solo
+  disegnaLegame() {
+    const p = this.partita, C = ASPETTO.colori, { schede } = this.comandi(), due = R.inUno(p.stato).map(e => p.stato.eroi.indexOf(e)).sort((a, b) => a - b);
+    if (due.length < 2 || due[1] !== due[0] + 1 || due.some(i => !(p.vista.get(p.stato.eroi[i].id).pv > 0))) return;
+    const [x, y, l] = schede[due[0]], cx = x + l + 1;
+    this.scheda(cx - 7, y - 3, 15, 13, C.fondo, C.oro);   // sopra c'è il messaggio: sporge il meno possibile
+    this.scambio(cx - 5, y - 1, C.oro);
   },
   // Quanto perderà prima del suo prossimo turno: tutti i colpi già annunciati, tolto ciò che para lo scudo
   inArrivo(id) {

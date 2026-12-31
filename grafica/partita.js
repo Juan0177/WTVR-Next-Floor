@@ -329,6 +329,8 @@ class Partita {
   // Chi si affronta al cimitero, e quante volte insieme se sono più di una: di una run, o di un salvataggio
   nomeSfidato({ tomba, volte }) { return this.nomeCapo(tomba) + this.perVolte(volte); }
   perVolte(volte) { return volte > 1 ? ' x' + volte : ''; }
+  // Dove servono due squadre: in quante persone, che cambia da quando è tornato chi era stato rapito
+  testoRegione(id) { return this.t(`regioni.${id}.testo`, R.conMete(id) && { quante: this.t(`regioni.${id}.${this.progressi.liberato ? 'dopo' : 'prima'}`) }); }
   nomeRegione(id = this.stato.regione) { return this.t(`regioni.${id}.nome`); }
   nomeMossa(id) { return this.t(`${D.ulti[id] ? 'ulti' : D.passive[id] && !D.skill[id] ? 'passive' : 'skill'}.${id}.nome`); }
   nomeAzione(azione, chi, curato) {
@@ -361,6 +363,18 @@ class Partita {
   bersagli() {
     return (this.mioTurno || this.staMirando) && this.mostrata ? R.bersagliValidi(this.stato, this.mostrata).map(n => n.id) : [];
   }
+
+  // Nel turno in due: agisce l'altro al posto di chi si vede adesso. Si può andare avanti e indietro finché non si usa una mossa
+  cambia() {
+    if (!this.mioTurno || !this.pannello.altroInTurno()) return;
+    const eventi = this.incassa(R.cambiaAttore(this.stato));
+    if (!eventi) { Effetti.fai('no', { storto: 0 }); return this.dico(() => this.t('grafica.scontro.cambio.no', { chi: this.nome(this.stato.attore) })); }
+    Effetti.fai('tocco', { storto: 0 });
+    this.dettagli = null;
+    return this.riproduci(eventi);
+  }
+  // Toccare l'altro in scena o nella sua scheda fa lo stesso, tranne quando la mossa scelta si usa su un alleato
+  siCambia(id) { return this.mioTurno && R.cambioAttore(this.stato) === id && !(this.scelta && (mossaDi(this.scelta).bersaglio === 'party' || this.suUnAlleato(this.scelta))); }
 
   // Chi si può colpire o aiutare con la mossa scelta, da sinistra a destra. Vuoto se non c'è da scegliere nessuno
   mirabili() {
@@ -539,6 +553,7 @@ class Partita {
   }
   toccaUnita(id) { return this.vista.get(id).lato === 'eroi' ? this.toccaEroe(id) : this.toccaNemico(id); }
   toccaEroe(id) {
+    if (this.siCambia(id)) return this.cambia();
     if (!this.scelta) return this.esamina(id);
     if (!(this.mioTurno || this.staMirando) || (mossaDi(this.scelta).bersaglio !== 'party' && !this.suUnAlleato(this.scelta))) return;
     this.usa(this.scelta, id, 'ui.nonAlleato');
@@ -754,7 +769,7 @@ class Partita {
     this.nascosti = this.stato.eroi.filter(e => R.vitaNascosta(this.stato, e.id)).map(e => e.id);   // di chi non si legge la vita, finché le carte sono coperte
     // Mentre si anima un'azione le regole sono già oltre: la barra dei turni resta quella di prima
     const { fase } = this.stato;
-    this.turni = ['azione', 'avanza', 'parata', 'paga'].includes(fase) ? R.barraTurni(this.stato) : [];
+    this.turni = ['azione', 'avanza', 'parata', 'paga'].includes(fase) ? this.nellaBarra(R.barraTurni(this.stato)) : [];
     this.round = R.round(this.stato);
     this.furia = R.furia(this.stato);
     this.previsioni = ['azione', 'avanza', 'paga'].includes(fase) ? R.previsioni(this.stato) : {};
@@ -764,6 +779,9 @@ class Partita {
     this.scaldano();
     if (!muto) this.pannello.disegna();
   }
+
+  // Con il turno in due la voce è sempre quella della guida, chiunque dei due agisca
+  nellaBarra(turni) { return turni.map(t => ({ ...t, id: R.inBarra(this.stato, t.id) })); }
 
   // La luce attorno ai nemici segue il loro calore
   scaldano() {
@@ -835,6 +853,14 @@ class Partita {
     this.stanza.guarda(this.vista.get(ev.id).lato);
     this.pannello.disegna();
     return this.stanza.pausa(D.tempi.turno);
+  }
+  // Il turno in due passa all'altro: perché lo si è scelto, perché lo vuole Auto o perché chi agiva è caduto. Il turno resta quello, e la barra non si muove
+  ev_cambiaAttore(ev) {
+    this.diTurno = this.pannello.ultimoEroe = ev.id;
+    const a = this.attore(ev.id), caduto = !(this.vista.get(ev.da)?.pv > 0), daSe = caduto || this.auto;
+    if (a?.vivo) this.stanza.regia.onda(a.x, a.y, 30, ASPETTO.regia.colori.oro, { dura: 300 });
+    if (daSe) this.dico(() => this.t('grafica.scontro.cambio.' + (caduto ? 'caduto' : 'adesso'), { chi: this.nome(ev.id), da: this.nome(ev.da) })); else this.pannello.disegna();
+    return daSe ? this.stanza.pausa(D.tempi.turno * (caduto ? 2 : 1)) : undefined;
   }
   ev_azione(ev) {
     this.dico(() => this.t(D.skill[ev.skill].soloSe ? 'ui.azione' : 'ui.azioneSu', { chi: this.nome(ev.id), mossa: this.nomeMossa(ev.skill), bersagli: this.elenco(ev.bersagli) }));
@@ -1435,9 +1461,9 @@ class Partita {
   }
   // Il ritratto scorre lungo la barra fino al posto nuovo
   async sposta(ev, testo) {
-    const prima = this.turni;
-    this.turni = ev.turni;
-    this.pannello.preparaTurni(prima, ev);
+    const prima = this.turni, id = R.inBarra(this.stato, ev.id), turni = this.nellaBarra(ev.turni);   // chi divide il turno sposta la voce della guida
+    this.turni = turni;
+    this.pannello.preparaTurni(prima, { ...ev, id, turni });
     if (testo) this.dico(() => this.t(testo, { chi: this.nome(ev.id) }));
     await this.pannello.scorriTurni();
     return this.stanza.pausa(D.tempi.stato);

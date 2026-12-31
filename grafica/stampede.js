@@ -4,14 +4,14 @@ const tinteSquadre = () => [ASPETTO.colori.oro, ASPETTO.colori.essenza];
 Object.assign(Schermate.prototype, {
   st(chiave, valori) { return this.partita.tOmbra(R.STAMPEDE, chiave, valori); },
   stampede(f, p) {
-    const { progressi } = p, C = ASPETTO.colori, F = p.stanza.formato, c = this.cornice, { piede } = ASPETTO.torre, numero = D.stampede.quanti, ci = R.perStampede(progressi), aperta = R.stampedeAperta(progressi), { vinte, persa } = progressi.stampede;
+    const { progressi } = p, C = ASPETTO.colori, F = p.stanza.formato, c = this.cornice, { piede } = ASPETTO.torre, [prima, seconda] = R.quantiStampede(progressi), due = progressi.liberato ? 'Due' : '', ci = R.perStampede(progressi), aperta = R.stampedeAperta(progressi), { vinte, persa } = progressi.stampede;
     this.pagina(this.st('nome'), () => {
       f.paragrafo(this.st(persa ? 'persa' : 'testo'), persa ? C.male : C.testo);
-      if (!persa && !aperta) f.paragrafo(this.st('mancano', { numero, mancano: numero * 2 - ci.length }), C.oro);
+      if (!persa && !aperta) f.paragrafo(this.st('mancano' + due, { numero: prima, prima, seconda, mancano: prima + seconda - ci.length }), C.oro);
       if (aperta) {
         const squadre = R.squadreProposte(progressi), noti = R.perStampede(progressi);
         if (this.rivaliStampede(squadre)) f.paragrafo(this.allarmeStampede(squadre), C.male);
-        f.paragrafo(this.st('forma', { numero }));
+        f.paragrafo(this.st('forma' + due, { numero: prima, prima, seconda }));
         f.colonne(squadre.map((ids, i) => () => this.cartaSquadra(f, p, ids, 'squadraStampede', noti, this.st('squadra', { numero: i + 1 }))), 240);
         const divisi = this.avvisoDivisi(squadre);
         if (divisi) f.paragrafo(divisi, C.oro);

@@ -156,7 +156,7 @@ test('per le zone a due squadre prima serve la gilda', () => {
   const p = partita(q => { finite('tribunale')(q); });
   assert.deepEqual(una(p, 'zona.giardino').meta, { apri: 'gilda', luogo: 'cantiere' });
   p.progressi.gilda = [];
-  assert.deepEqual(una(p, 'zona.giardino').passi[1].conta, [0, R.postiGilda('giardino')]);
+  assert.deepEqual(una(p, 'zona.giardino').passi[1].conta, [0, R.postiGilda(p, 'giardino')]);
   p.progressi.gilda = Object.keys(DATI.gilda.personaggi);
   assert.equal(una(p, 'zona.giardino').meta.torre, true);
 });

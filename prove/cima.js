@@ -302,8 +302,8 @@ test('il Resto giusto vale per un attacco solo', () => {
 });
 
 // --- La zona ---
-test('si sale in quattro, e nei primi due piani ci sono sempre tre o quattro nemici e uno che cura', () => {
-  const Z = DATI.regioni.cima; assert.equal(Z.posti, 4);
+test('si sale in cinque, come ovunque da quando è tornato chi era stato rapito, e nei primi due piani ci sono sempre tre o quattro nemici e uno che cura', () => {
+  const Z = DATI.regioni.cima; assert.equal(Z.posti, DATI.generali.ritrovati.storia); assert.equal(Z.posti, 5);
   for (const x of Z.piani.slice(0, 2)) for (const { nemici } of x.gruppi) { assert.ok([3, 4].includes(nemici.length), nemici.join()); assert.ok(nemici.some(t => DATI.nemici[t].schema.some(a => DATI.azioniNemici[a].tipo === 'cura')), nemici.join()); }
   const s = alPiano(1), c = s.nemici.find(n => n.tipo === 'cappotto'), altro = s.nemici.find(n => n !== c);
   R.scegliPaga(s, ['lui']); c.turni = DATI.nemici.cappotto.schema.indexOf('rammenda'); for (const u of [...s.eroi, ...s.nemici]) u.attesa = 90; c.attesa = 1;
@@ -314,7 +314,7 @@ test('si sale in quattro, e nei primi due piani ci sono sempre tre o quattro nem
 });
 test('i colpi di chi non è un boss seguono il "danno" del gruppo, e il bestiario sa che parte della vita tolgono', () => {
   const s = alPiano(1), n = s.nemici.find(n => n.tipo === 'stivaliVuoti'), { parteVita } = R.misureDi('stivaliVuoti'), { uguali, attacco } = DATI.nemici.stivaliVuoti;
-  const danni = DATI.regioni.cima.piani.flatMap(x => x.gruppi || []).filter(g => g.nemici.includes('stivaliVuoti')).map(g => g.danno);
+  const danni = DATI.regioni.cima.piani.flatMap(x => x.gruppi || []).filter(g => g.nemici.includes('stivaliVuoti')).map(g => g.danno * DATI.regioni.cima.torre.danno);
   vicini(parteVita[0], uguali * Math.min(...danni), 0.001); vicini(parteVita[1], uguali * Math.max(...danni), 0.001);
   R.scegliPaga(s, ['chierica']); for (const e of s.eroi) Object.assign(e, { scudo: 0, pv: 1e7, pvMax: 1e7 });
   const colpo = molt => { const x = structuredClone(s), m = x.nemici.find(y => y.id === n.id); m.attacco = attacco * molt; return R.previsioni(x)[n.id].colpi[0].danno; };

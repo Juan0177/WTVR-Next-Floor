@@ -54,6 +54,7 @@ class Pannello extends Mattoni {
       const id = () => this.listaUlti()[i]?.id;
       return this.zona(0, 0, 10, 10, () => id() && this.unTocco('ulti ' + i) && p.toccaPropria(id()), dentro => p.guardaUlti(dentro ? id() : null));
     });
+    this.zonaCambio = this.zona(0, 0, 10, 10, () => this.unTocco('cambio') && p.cambia());
     this.zonaBuff = this.zona(0, 0, 10, 10, () => {}).on('pointerup', () => p.apriBuff());
     this.zonaPausa = this.zona(0, 0, 10, 10, () => {}).on('pointerup', () => p.apriPausa());
     this.zonaAnnulla = this.zona(0, 0, 10, 10, () => Effetti.tocco(() => p.annulla()));
@@ -87,7 +88,7 @@ class Pannello extends Mattoni {
     this.disponiTasti();
     this.disegna();
   }
-  disponiMosse() { if (!this.partita.stato) return; const { posti, largo, alto } = this.comandi().skill, quante = this.mosse().length; this.zoneSkill?.forEach((z, i) => this.metti(z, i < quante && posti[i] && [...posti[i], largo, alto])); }   // a ogni disegno: con Promessa da bambini sono sei
+  disponiMosse() { if (!this.partita.stato) return; const { posti, largo, alto } = this.comandi().skill, quante = this.mosse().length; this.zoneSkill?.forEach((z, i) => this.metti(z, i < quante && posti[i] && [...posti[i], largo, alto])); if (this.zonaCambio) this.metti(this.zonaCambio, this.comandi().cambio); }   // a ogni disegno: con Promessa da bambini sono sei, e il pulsante per far agire l'altro va e viene
   disponiUlti(ulti = this.listaUlti()) { this.zoneUlti?.forEach((z, i) => this.metti(z, ulti[i] && (ulti[i].con ? ulti[i].posto : largaPerIlDito(ulti[i].posto)))); }   // a ogni disegno: quelle in due vanno e vengono
   // Durante l'introduzione di una zona c'è solo la stanza
   nascondi(si) {
@@ -124,7 +125,9 @@ class Pannello extends Mattoni {
     return !due ? [0, 1] : due.length < 2 ? [] : due.map(e => stato.eroi.indexOf(e));
   }
   insieme() { return this.coppia().length > 0; }   // ci sono tutti e due
-  comandi() { return postiScontro(this.scena.formato, this.partita.stato?.eroi.length || 2, this.coppia(), this.partita.stato ? this.mosse().length : 3); }
+  comandi() { return postiScontro(this.scena.formato, this.partita.stato?.eroi.length || 2, this.coppia(), this.partita.stato ? this.mosse().length : 3, !!this.altroInTurno()); }
+  // Con il turno in due, chi potrebbe agire al posto di chi si vede sui pulsanti. Resta anche dopo la mossa, così i pulsanti non si allargano e si stringono di continuo
+  altroInTurno() { const { stato } = this.partita; return stato && R.altroDi(stato, this.chiMostra()); }
   // Di chi sono le mosse sui pulsanti: chi è di turno, o l'ultimo che ha agito, che può essere rimasto al villaggio
   chiMostra() {
     const { stato } = this.partita, id = stato.fase === 'azione' ? stato.attore : this.ultimoEroe, { eroi } = stato;
@@ -160,6 +163,7 @@ class Pannello extends Mattoni {
     this.disegnaSquadra();
     this.disegnaPunti();
     this.disegnaSkill();
+    this.disegnaCambio();
     this.disegnaAnnulla();
     this.guida.disegna();
     this.legenda.disegna();

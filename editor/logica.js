@@ -71,7 +71,7 @@ function creaEditor({ DATI, R }) {
     guardiano: 'cripta', re: 'cripta', colosso: 'fucina', campionessa: 'arena', bimbo: 'arena', regina: 'castello', astronoma: 'osservatorio', impresario: 'teatro', giudice: 'tribunale', giardiniera: 'giardino', custode: 'pozzo', padrona: 'casa', torre: 'cima', pianerottolo: 'cima', portinaio: 'cima',
     cresciuto: p => R.livelloVillaggio(p) > 1, ricco: p => R.livelloVillaggio(p) > 3, squadra: D.generali.squadraGrande.dopo, sesto: D.generali.squadraPiena.dopo,
     cantiere: R.gildaAperta, permesso: R.gildaAperta, sede: p => !!p.gilda, indizio: p => !!p.gilda, carro: R.ingaggiAperti, caporale: p => R.capitoloAperto(p, 'caporale'), fineRapporto: p => p.ingaggi.includes('caporale'), passante: p => !!p.gilda && p.quest >= 2, sfidaVinta: p => p.quest >= 3, moneta: p => p.quest >= 3, arrivi: D.stampede.dopo,
-    risorti: R.stampedeArrivata, sangue: R.stampedeArrivata, solo: p => !!p.rapito || !!p.liberato, ritorno: p => !!p.liberato,
+    risorti: R.stampedeArrivata, sangue: R.stampedeArrivata, solo: p => !!p.rapito || !!p.liberato, ritorno: p => !!p.liberato, inDue: p => !!p.liberato,
     ...Object.fromEntries(['pista', 'solchi', 'vanga', 'registro', 'freccia', 'sepolti', 'ombra', 'battuto', 'riposo', 'pietra'].map(id => [id, p => R.sfidabile(p, R.BECCHINO) && !R.daRapire(p)])),
     miniera: R.substatAperte, minatrice: R.substatAperte,
     quiete: p => !!p.rapito || !!p.liberato,
