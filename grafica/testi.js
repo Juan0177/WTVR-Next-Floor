@@ -235,6 +235,7 @@ TESTI.en.grafica = {
   parata: { perfetta: 'Perfect!', blocco: 'Blocked', fallita: 'Missed', difenditi: 'Defend!', punta: '{chi} goes for {altro}. He sees it coming!' },
   // Every boss has a rule, and their guardian has a small version of it. nome: on the tag. breve: in the key. testo and the other pieces: in full, each only for those who have it.
   // costo: the next mistake. ora and quanto: for those shown on a tag that was already there. premio: when it pays off. ...SenzaToga: in its place, for whoever sets the laws without wearing the robe
+  registro: { scritto: '{chi} writes in the ledger: {eroi}.', cancellato: '{chi} makes some noise: the name is struck out!', affonda: 'Not a sound from {chi}. The graves get deeper.', mossa: 'names in the ledger: {quanti}' },
   regole: {
     titolo: '{chi}. {nome}', punto: '{conto} {errori}/{tetto}. The next one: {costo}.', e: ' and ', errore: 'Mistake {errori}/{tetto}', radice: 'Roots {errori}/{tetto}', premio: 'Reward!',
     radici: 'roots −{danno}', interessi: 'bill −{danno} to all', stringono: 'The roots tighten: whoever is left loses health.', riscuote: '{chi} collects: every debt takes health.',
@@ -259,6 +260,8 @@ TESTI.en.grafica = {
       testo: 'If one of you is taken, take them back at once. On every turn of whoever is taken, the roots take {primo}% of max health from the whole party, more every time, up to {costaMassima}%. They never knock anyone out, and they\'re gone once you free them. Freeing someone before their second turn also takes {premio}% of a health bar: it works {volte} times.', apre: 'And it brings the shield down.' },
     debiti: { nome: 'No debts', breve: 'without debts, hits are softer.', conto: 'Debts', costo: 'each turn −{costa}% health', ora: '+{danno}%, −{interessi}% health', quanto: '−{calma}%', premio: '',
       testo: '{chi} hits {calma}% softer against a team without debts. Every debt adds {perDebito}% attack, and every turn takes {ognuno}% of max health from whoever is paying, without knocking anyone out. Every wish leaves a debt to the other team, {tetto} at most.', ultima: 'Against the last health bar there is nobody left to leave it to: you pay, right away.', dopo: 'What you wish for in the second half is paid on the next floor.' },
+    registro: { nome: 'Make some noise', breve: 'written down? No basic attacks.', conto: 'Graves', costo: 'his hits −{costa}% health', premio: 'Somebody is alive after all: {chi} strikes out the name!',
+      testo: 'He writes down names, first of whoever last used a basic attack. On their next turn they have to use a move that costs points, or an ultimate, even before it: the name is struck out and he loses {premio}% of a health bar. After a basic attack the graves get deeper, and until the end of the fight his hits take an extra {primo}% of your max health ({primoTutti}% if they hit everyone), up to {tetto} times as much.' },
     lati: { nome: 'One side at a time', breve: 'alternate the sides, one at a time.', conto: 'Left behind', costo: 'to everyone, +{costa}%', premio: 'One side at a time: {chi} loses patience!',
       testo: 'Alternate the sides. One left behind {tetto} times in a row comes on its own, stronger, and hits everyone. The first time, it leaves everybody standing. Taking the side you just left, from the second time in a row, takes {passoPremio}% of a health bar, then more, up to {massimoPremio}%.', comanda: 'Now she picks the sides, the ones you left. Only those left behind {tetto} times come back stronger.' },
   },
@@ -382,6 +385,7 @@ TESTI.en.grafica = {
     strada: 'The road', pozioni: 'Shelf', libri: 'Books', armi: 'Weapon rack', letto: 'Bed', camino: 'Fireplace', piatti: 'Table', lettoRosa: 'Bed', lettoVuoto: 'Bed', armadio: 'Wardrobe', giochi: 'Toys',
     borgoVisitato: 'Sign', locanda: 'Sign', completo: 'The inn', bancarella: 'Souvenir stall', panchina: 'Bench', cappelli: 'Hats', manichino: 'Dummy',
     bimbo: 'A kid in the front row', lapide: 'A gravestone', ordine: 'A sheet pinned to the wall', targa: 'A brass plate', suonatori: 'An empty stool', suonatoreSolo: 'An empty stool', fontana: 'The fountain', fontanaRotta: 'The fountain', sangue: 'The withered tree', reclami: 'Complaints box', manifesto: 'A poster', alberoSecco: 'A withered tree', cimitero: 'Sign', lapidi: 'Two small stones',
+    solchi: 'Two furrows', vanga: 'The gravedigger\'s shovel', registro: 'A ledger', freccia: 'A new sign', lapidiVuote: 'Two small stones', tombaBecchino: 'A new stone', fontanaRiparata: 'The fountain',
     calderone: 'Cauldron', sfera: 'Crystal ball', gatto: 'A black cat', barattoli: 'Jars', libriStrega: 'Books', specchioStrega: 'A mirror', bacheca: 'Notice board', libriGilda: 'Books', armiGilda: 'Weapon rack',
   },
   cartelli: {
@@ -397,6 +401,9 @@ TESTI.en.grafica = {
     manichino: 'A dummy in shiny armour. It stands up very straight. {lui} is standing up straighter too, now.',
     fontanaRotta: 'The two of you, in stone, from the shoulders down. The cut is clean. The water is still running.',
     sangue: 'A hand, in blood, at the height of a man\'s chest. Then five lines, down to the roots. The gravedigger is not here.',
+    fontanaRiparata: 'The two of you, in stone, with your heads back on. {lui}\'s is a little crooked. Now it looks like him.',
+    tombaBecchino: '"Egidio. He locked up."',
+    lapidiVuote: 'Two small stones, with no names. In front of them, two empty graves, the size of somebody small. The flowers are fresh.',
     fontana: 'A fountain, where the well used to be. On top, the two of you in stone. {lui} is standing up very straight.',
     reclami: 'COMPLAINTS. The box is empty. Somebody has painted over the slot, very neatly.',
     suonatori: 'Three stools, two musicians. On the third there is a pair of drumsticks. The tune stops for a moment, now and then, right where a drum would go.',
@@ -441,6 +448,25 @@ TESTI.en.grafica = {
     nota: 'Juan has joined the guild. You can hire him for {finale} gold instead of {prezzo}.', testa: 'Heads', croce: 'Tails', vince: 'You win', perde: 'You lose',
     titolo: 'The stranger\'s bet', testo: 'Three floors, only {lui} and {lei}. If you lose you lose nothing, and you can try again.', vintaTitolo: 'Bet won', persaTitolo: 'Bet lost', vintaTesto: 'All three floors, just the two of you. The stranger is waiting outside the tower.', persaTesto: 'You got to floor {piano} of {piani}. You\'ve lost nothing: the stranger is still outside the tower.', torna: 'Back to the stranger', breve: 'Bet',
     chiE: '{lei}: "And who is this?"', capitano: 'Guild master: "My captain. He\'s been out for a while."',
+  },
+  // La quest del becchino (becchino.js): una frase per ogni voce di ASPETTO.borgo.indizi. dove: che cosa dice John o Jane a chi chiede dove cercare
+  becchino: {
+    conto: 'Things out of place in the graveyard: {numero} of {totale}.', scavate: 'Dig',
+    tutti: ['The far end of the path, the sign says. The two small stones.', 'I\'ve got the shovel. ...I was hoping not to use it there.'],
+    impronte: 'Two small stones, with no names. The earth was turned not long ago. Huge footprints come all the way here, stop, and go back.',
+    presto: 'I\'m not digging in front of a grave without a good reason. Let\'s look at the rest first.',
+    indizi: {
+      solchi: ['Two furrows in the earth, from the tree to the pit. A pair of heels made them.', 'They dragged him, and he dug his heels in.', 'The bloody hand was on our side of the tree. He was already safe.', 'Then why was he holding on to the trunk, instead of running?'],
+      vanga: ['His shovel. There is blood on the blade. Under the blood there is white dust. It isn\'t earth. It\'s stone.', 'The cut on the fountain was clean.', '...He\'s the one who took the heads.', 'And he always said hello.', 'I\'ll carry this. It\'s heavy.'],
+      registro: ['"King: six feet, plus the crown. Colossus: four graves in one, never again. Two, small: ordered at night, cancelled before dawn, both paid for."', 'Paid for by who?', 'It doesn\'t say. ...Turn the page.', '"One, my size. I like to get ahead."', 'That\'s the last line. He didn\'t write the name.'],
+      freccia: ['"{lui} and {lei}: far end of the path. Already buried." The paint has dripped. Whoever wrote it was in a hurry.', 'That\'s the gravedigger\'s handwriting.', 'And who was he telling? Who comes looking for us in a graveyard?', 'Everyone we\'ve beaten.'],
+    },
+    dove: { solchi: 'Look at the ground, between the tree and the pit.', vanga: 'His shovel is still there, next to the pit.', registro: 'There\'s a candle lit, near the Colossus\'s grave.', freccia: 'Halfway up the path there\'s a sign that wasn\'t there before.', lapidi: 'The two small stones, at the far end of the path. Let\'s go, before I change my mind.', becchino: 'He\'s in front of the two stones. I think he\'s waiting for us.' },
+    // Quello che dice l'ombra a chi torna, quello che dicono i due davanti alla sua pietra, prima {lei} e poi {lui}, e le scritte della pagina da cui la si sfida, al posto di quelle delle altre tombe
+    ancora: ['Still here. And still quiet, from what I hear.', 'Don\'t trip on the grave. It\'s fresh.', 'I\'ve got the ledger open. Whose turn is it?'],
+    davanti: ['The flowers here are from us. At least with these ones, somebody knows.', 'I say good morning to him, very loud. He\'d like that.', 'Nobody had ever asked us to make noise before. They usually ask us to stop.', 'I never found out if he had a day off.'],
+    tomba: { sfida: 'Make some noise', chiede: 'He writes down a name', comeFare: 'When his ledger has your name, use a skill that costs points, or an ultimate, on your turn. The name is crossed out and he pays for it. A basic attack is too quiet: your grave gets deeper, and his hits get heavier. He writes down whoever last used a basic attack first.', regola: 'His strength is measured on your party: gear, levels, skill tree and traits included.',
+             premio: 'If you win: {essenza} essence, only once. Then he can rest.', uscita: 'The shade puts the ledger down', sconfitta: 'Your names are in the ledger', sconfittaTesto: 'You lose nothing. He is still in front of the two stones.' },
   },
   gente: {
     mercante: { nome: ['Merchant', 'Merchant', 'Merchant'], frasi: [
@@ -547,7 +573,7 @@ TESTI.en.grafica = {
       ['Everyone looks at the door when I come in. That\'s not supposed to happen.', 'I practise at the well. Drop of water, stop. Drop of water, stop. I\'m soaked.', 'A child asked me what I do. I said "waiting". They want to do it too.'],
       ['Lamps everywhere. All night. Do you know how hard it is to find a dark corner here?', 'I paid for a drink and left without the change. In my line of work, that\'s called growth.']] },
     prefica: { frasi: [
-      ['Nobody has died here in weeks. I cry in advance, to keep in practice.', 'The gravedigger paid me by the grave. He owes me for the last one.', '{chierica} says good morning from the other side of the square. That\'s closer than yesterday.', 'I ring the bell once for each person. For you two I\'ve lost count.', 'I\'m not expensive. The people who complain about the price are usually still alive.']] },
+      ['Nobody has died here in weeks. I cry in advance, to keep in practice.', 'The gravedigger paid me by the grave. He owes me for the last one.', '{chierica} says good morning from the other side of the square. That\'s closer than yesterday.', 'I ring the bell once for each person. For you two I\'ve lost count.', 'I\'m not expensive. The people who complain about the price are usually still alive.']], dopo: { becchino: ['I cried for Egidio for real. I didn\'t send a bill.', 'I rang the bell for him just once. Nobody knocked back. That\'s how it should go.'] } },
   },
   // La prima volta in ogni zona: una frase per ogni voce di ASPETTO.introduzioni. L'indizio sul boss sta nella scritta e nessuno lo spiega
   introduzioni: {
@@ -594,6 +620,11 @@ TESTI.en.grafica = {
     promossi: ['Good. The cat counted right, for once.', 'Counted what?', 'Never mind. Come, let\'s wake somebody up.'],
     risorti: ['The gravedigger isn\'t at his tree.', 'He\'ll be at lunch.', 'There\'s blood on the trunk, {lui}. It goes all the way down.', '...Have you seen the fountain?', 'I was hoping you hadn\'t.', 'They only took the heads. Only ours.', 'Listen. Under the graveyard. Does that sound like digging to you?', 'Yes. But from the wrong side.', 'A pit has opened in the graveyard, just past the withered tree.'],
     quiete: ['It\'s quiet.', 'He hasn\'t come back for his shovel.', 'No.', '...We should fill that hole in.', 'You do it. I\'m not going near it.'],
+    pista: ['His shovel is still out there. He never left it out overnight.', 'Maybe he changed jobs.', 'And left his hat behind?', '...No. Not the hat.', 'He dug a grave for everybody, {lui}. Somebody should ask where his is.', 'Four things are out of place in the graveyard. Find them, and you\'ll know what happened to the gravedigger.'],
+    sepolti: ['Two stone heads, wrapped in a work jacket. One of them is very straight even now.', 'He buried us.', 'So anyone who came looking would find us here already. Dead and dealt with.', 'The footprints stop. They believed it.', 'It gets cold all at once. Somebody stands up out of the earth, with a hat on.'],
+    ombra: ['Put that shovel down. This spot is taken.', 'It\'s him! ...You could have written.', '{lui}. I can see the headstones through him.', 'I shut the tree, and then I went back to work. I look after these two.', 'These two are us.', 'These two are down there. {lui} and {lei}, far end of the path. It\'s my handwriting.', 'You wrote that to fool the bosses. You were the last one to fall for it.', 'Dead people don\'t make noise. I write down a name, and I listen. If nobody answers, I dig.', 'And if somebody answers?', 'Then I\'ve made a mistake. In thirty years it\'s never happened.', 'When he writes your name, {lui}, don\'t be polite. The loudest thing you\'ve got.'],
+    riposo: ['Enough. ...Enough. You\'re far too loud to be dead.', 'People tell us that all the time.', 'So it worked. They came all the way here, they read the sign, and they left.', 'It worked. Nobody in the village even woke up.', 'Good. And the tree? Did I shut it?', 'You shut it.', 'Then I can stop.', 'And these two graves? They\'re old. Who were they for?', 'A cancelled order. ...You two climb a lot of stairs. Go easy.', 'The flowers are fresh, though.', 'I noticed. I thought it was you. It was never me.', 'What\'s your name? We never asked you.', 'Nobody does. I\'ve only ever carved the letters for other people. Egidio.', '"One, my size." Next to it, in {lei}\'s handwriting: "Egidio".', 'The E is crooked. ...Leave it like that.', 'Goodnight, Egidio.'],
+    pietra: ['A new stone, next to the pit. {lui} carved it. {lei} corrected {lui}.', 'I gave him his shovel back. He\'d have asked for it.', 'He\'d have asked for it twice.', 'The gravedigger rests in peace. In the square, the fountain has its heads back.'],
     cimitero: ['There you are. The two who keep me working overtime.', 'Us?', 'Nobody ever dies in this village. Quiet job. Then guardians started coming down from the tower. Kings. A colossus! Have you ever dug a hole for a colossus?', 'Where did you even put them all?', 'In the graveyard, past the withered tree. One grave each, very tidy. But at night their shades get up, and they ask for you two.', 'To say hello?', 'To hit you. Look, the tree has woken up. Touch the trunk and it will let you through.'],
     cresciuto: ['The village has grown! The shop is bigger, and its new gear is the strongest yet.'],
     ricco: ['The village is a little city now! Paved streets, a band, and a fountain with two faces you know.'],
@@ -822,6 +853,7 @@ TESTI.it.grafica = {
   parata: { perfetta: 'Perfetta!', blocco: 'Bloccato', fallita: 'Mancata', difenditi: 'Difenditi!', punta: '{chi} punta {altro}. Lui se ne accorge!' },
   // La regola di ogni boss, che il suo guardiano ha in piccolo. nome: sulla targa. breve: nella legenda. testo e gli altri pezzi: per intero, ognuno solo per chi ce l'ha.
   // costo: il prossimo errore. ora e quanto: per chi la mostra in una targa che c'era già. premio: quando scatta. ...SenzaToga: al suo posto, per chi ha le leggi ma non la toga
+  registro: { scritto: '{chi} scrive nel registro: {eroi}.', cancellato: '{chi} si fa sentire: il nome si cancella!', affonda: 'Da {chi} non si sente niente. Le fosse diventano più profonde.', mossa: 'nomi nel registro: {quanti}' },
   regole: {
     titolo: '{chi}. {nome}', punto: '{conto} {errori}/{tetto}. Il prossimo: {costo}.', e: ' e ', errore: 'Errore {errori}/{tetto}', radice: 'Radici {errori}/{tetto}', premio: 'Premio!',
     radici: 'radici −{danno}', interessi: 'conto −{danno} a tutti', stringono: 'Le radici stringono: chi è rimasto perde vita.', riscuote: '{chi} riscuote: ogni debito toglie vita.',
@@ -846,6 +878,8 @@ TESTI.it.grafica = {
       testo: 'Se prende uno di voi, riprendetevelo subito. A ogni turno di chi è preso le radici tolgono a tutta la squadra il {primo}% della vita massima, ogni volta di più, fino al {costaMassima}%. Non fanno cadere nessuno, e quando li liberate spariscono. Chi torna prima del suo secondo turno strappa al nemico il {premio}% di una barra di vita: vale {volte} volte.', apre: 'E butta giù il suo scudo.' },
     debiti: { nome: 'Niente debiti', breve: 'senza debiti colpisce più piano.', conto: 'Debiti', costo: 'a turno −{costa}% vita', ora: '+{danno}%, −{interessi}% vita', quanto: '−{calma}%', premio: '',
       testo: '{chi} colpisce il {calma}% più piano chi non ha debiti. Per ogni debito ha il {perDebito}% di attacco in più, e a ogni suo turno toglie il {ognuno}% della vita massima a chi sta pagando, senza far cadere nessuno. Ogni desiderio lascia un debito all\'altra squadra, {tetto} al massimo.', ultima: 'Contro l\'ultima barra di vita non resta nessuno a cui lasciarlo: pagate voi, subito.', dopo: 'Quello che chiedete nella seconda metà si paga al piano dopo.' },
+    registro: { nome: 'Fatevi sentire', breve: 'chi è scritto non usi la base.', conto: 'Fosse', costo: 'suoi colpi −{costa}% vita', premio: 'Qui qualcuno è vivo: {chi} cancella il nome!',
+      testo: 'Scrive dei nomi, e per primo chi ha appena usato l\'attacco base. Al suo prossimo turno chi è scritto deve usare una mossa che costa punti, oppure una ulti, anche prima: il nome si cancella e lui perde il {premio}% di una barra di vita. Con un attacco base le fosse diventano più profonde, e fino a fine scontro i suoi colpi vi tolgono in più il {primo}% della vita massima ({primoTutti}% quelli su tutti), fino a {tetto} volte tanto.' },
     lati: { nome: 'Una volta per parte', breve: 'alternate i lati, uno per volta.', conto: 'Lasciato indietro', costo: 'per tutti, +{costa}%', premio: 'Un lato per volta: {chi} perde la pazienza!',
       testo: 'Alternate i lati. Quello lasciato indietro {tetto} volte di fila arriva da solo, più forte, e colpisce tutti. La prima volta lascia tutti in piedi. Riprendere subito il lato lasciato, dalla seconda volta di fila, toglie al nemico il {passoPremio}% di una barra di vita, poi di più, fino al {massimoPremio}%.', comanda: 'Adesso i lati li sceglie lei, quelli che avete lasciato. Tornano più forti solo quelli rimasti indietro {tetto} volte.' },
   },
@@ -967,6 +1001,7 @@ TESTI.it.grafica = {
     strada: 'La strada', pozioni: 'Scaffale', libri: 'Libri', armi: 'Rastrelliera', letto: 'Letto', camino: 'Camino', piatti: 'Tavola', lettoRosa: 'Letto', lettoVuoto: 'Letto', armadio: 'Armadio', giochi: 'Giocattoli',
     borgoVisitato: 'Cartello', locanda: 'Cartello', completo: 'La locanda', bancarella: 'Bancarella', panchina: 'Panchina', cappelli: 'Cappelli', manichino: 'Manichino',
     bimbo: 'Un bambino in prima fila', lapide: 'Una lapide', ordine: 'Un foglio appeso al muro', targa: 'Una targa d\'ottone', suonatori: 'Uno sgabello vuoto', suonatoreSolo: 'Uno sgabello vuoto', fontana: 'La fontana', fontanaRotta: 'La fontana', sangue: 'L\'albero spento', reclami: 'Cassetta dei reclami', manifesto: 'Un manifesto', alberoSecco: 'Un albero spento', cimitero: 'Cartello', lapidi: 'Due pietre piccole',
+    solchi: 'Due solchi', vanga: 'La vanga del becchino', registro: 'Un registro', freccia: 'Un cartello nuovo', lapidiVuote: 'Due pietre piccole', tombaBecchino: 'Una pietra nuova', fontanaRiparata: 'La fontana',
     calderone: 'Calderone', sfera: 'Sfera di cristallo', gatto: 'Un gatto nero', barattoli: 'Barattoli', libriStrega: 'Libri', specchioStrega: 'Uno specchio', bacheca: 'Bacheca', libriGilda: 'Libri', armiGilda: 'Rastrelliera',
   },
   cartelli: {
@@ -982,6 +1017,9 @@ TESTI.it.grafica = {
     manichino: 'Un manichino con un\'armatura lucida. Sta molto dritto. Adesso anche {lui} sta più dritto.',
     fontanaRotta: 'Voi due, di pietra, dalle spalle in giù. Il taglio è netto. L\'acqua scorre ancora.',
     sangue: 'Una mano, nel sangue, all\'altezza del petto. Poi cinque righe, fino alle radici. Il becchino non c\'è.',
+    fontanaRiparata: 'Voi due, di pietra, di nuovo con la testa. Quella di {lui} è un po\' storta. Adesso gli somiglia.',
+    tombaBecchino: '"Egidio. Ha chiuso lui."',
+    lapidiVuote: 'Due pietre piccole, senza nome. Davanti ci sono due fosse vuote, della misura di qualcuno di piccolo. I fiori sono freschi.',
     fontana: 'Una fontana, dove prima c\'era il pozzo. In cima ci siete voi due, di pietra. {lui} sta molto dritto.',
     reclami: 'RECLAMI. La cassetta è vuota. Qualcuno ha verniciato sopra alla fessura, con molta cura.',
     suonatori: 'Tre sgabelli, due musicisti. Sul terzo ci sono due bacchette. Ogni tanto la musica si ferma un attimo, proprio dove andrebbe un tamburo.',
@@ -1026,6 +1064,25 @@ TESTI.it.grafica = {
     nota: 'Juan è alla gilda. Si può assumere per {finale} oro invece di {prezzo}.', testa: 'Testa', croce: 'Croce', vince: 'Vinta', perde: 'Persa',
     titolo: 'La scommessa del passante', testo: 'Tre piani, solo {lui} e {lei}. Se perdete non perdete niente, e potete riprovare.', vintaTitolo: 'Scommessa vinta', persaTitolo: 'Scommessa persa', vintaTesto: 'Tutti e tre i piani, in due. Il passante vi aspetta davanti alla torre.', persaTesto: 'Siete arrivati al piano {piano} di {piani}. Non avete perso niente: il passante è ancora davanti alla torre.', torna: 'Torna dal passante', breve: 'Scommessa',
     chiE: '{lei}: "E questo chi è?"', capitano: 'Il capogilda: "Il mio capitano. È fuori da un po\'."',
+  },
+  // La quest del becchino (becchino.js): una frase per ogni voce di ASPETTO.borgo.indizi. dove: che cosa dice John o Jane a chi chiede dove cercare
+  becchino: {
+    conto: 'Cose fuori posto nel cimitero: {numero} su {totale}.', scavate: 'Scavate',
+    tutti: ['In fondo al viale, dice il cartello. Le due pietre piccole.', 'La vanga ce l\'ho. ...Speravo di non doverla usare lì.'],
+    impronte: 'Due pietre piccole, senza nome. La terra è smossa da poco. Impronte enormi arrivano fin qui, si fermano, e tornano indietro.',
+    presto: 'Non scavo davanti a una tomba senza un buon motivo. Prima guardiamo il resto.',
+    indizi: {
+      solchi: ['Due solchi nella terra, dall\'albero fino alla fossa. Li hanno fatti due tacchi.', 'L\'hanno trascinato, e lui puntava i piedi.', 'La mano insanguinata era dal nostro lato dell\'albero. Era già in salvo.', 'Allora perché si teneva al tronco, invece di scappare?'],
+      vanga: ['La sua vanga. Sulla lama c\'è del sangue. Sotto al sangue c\'è polvere bianca. Non è terra. È pietra.', 'Il taglio sulla fontana era netto.', '...Le teste le ha tagliate lui.', 'Eppure ci salutava sempre.', 'Questa la porto io. Pesa.'],
+      registro: ['"Re: due metri, più la corona. Colosso: quattro fosse unite, mai più. Due, piccole: ordinate di notte, disdette prima dell\'alba, pagate tutte e due."', 'Pagate da chi?', 'Non c\'è scritto. ...Gira pagina.', '"Una, della mia misura. Mi porto avanti."', 'È l\'ultima riga. Il nome non l\'ha scritto.'],
+      freccia: ['"{lui} e {lei}: in fondo al viale. Già sistemati." La vernice è colata. Chi scriveva aveva fretta.', 'È la scrittura del becchino.', 'E a chi lo stava dicendo? Chi viene a cercarci in un cimitero?', 'Tutti quelli che abbiamo battuto.'],
+    },
+    dove: { solchi: 'Guarda per terra, tra l\'albero e la fossa.', vanga: 'La sua vanga è ancora lì, accanto alla fossa.', registro: 'C\'è una candela accesa, vicino alla tomba del Colosso.', freccia: 'A metà del viale c\'è un cartello che prima non c\'era.', lapidi: 'Le due pietre piccole, in fondo al viale. Andiamo, prima che io cambi idea.', becchino: 'È davanti alle due pietre. Mi sa che ci aspetta.' },
+    // Quello che dice l'ombra a chi torna, quello che dicono i due davanti alla sua pietra, prima {lei} e poi {lui}, e le scritte della pagina da cui la si sfida, al posto di quelle delle altre tombe
+    ancora: ['Ancora qui. E ancora zitti, da quello che sento.', 'Attenti alla fossa. È fresca.', 'Il registro è aperto. A chi tocca?'],
+    davanti: ['I fiori qui li portiamo noi. Almeno di questi si sa.', 'Gli do il buongiorno a voce molto alta. Secondo me gli piace.', 'Nessuno ci aveva mai chiesto di fare rumore. Di solito ci chiedono di smettere.', 'Non ho mai saputo se aveva un giorno libero.'],
+    tomba: { sfida: 'Fatevi sentire', chiede: 'Scrive un nome', comeFare: 'Chi ha il nome nel registro, al suo turno, usi un\'abilità che costa punti o una ulti: il nome si cancella e a pagare è lui. Con un attacco base non vi sente: la fossa diventa più profonda, e i suoi colpi più pesanti. Scrive prima chi ha appena usato l\'attacco base.', regola: 'La sua forza è misurata sul vostro party: contano gear, livelli, skill tree e tratti.',
+             premio: 'Se vincete: {essenza} essenza, una volta sola. Poi potrà riposare.', uscita: 'L\'ombra posa il registro', sconfitta: 'I vostri nomi sono nel registro', sconfittaTesto: 'Non perdete nulla. È ancora davanti alle due pietre.' },
   },
   gente: {
     mercante: { nome: ['Mercante', 'Mercante', 'Mercante'], frasi: [
@@ -1132,7 +1189,7 @@ TESTI.it.grafica = {
       ['Quando entro guardano tutti la porta. Non dovrebbe succedere.', 'Mi alleno al pozzo. Goccia, fermo. Goccia, fermo. Sono fradicio.', 'Un bambino mi ha chiesto che lavoro faccio. Ho detto "aspetto". Adesso vuole farlo anche lui.'],
       ['Lampioni ovunque. Tutta la notte. Sai quanto è difficile trovare un angolo buio qui?', 'Ho pagato da bere e ho lasciato il resto. Nel mio mestiere si chiama crescere.']] },
     prefica: { frasi: [
-      ['Qui non muore nessuno da settimane. Piango in anticipo, per tenermi in esercizio.', 'Il becchino mi pagava a fossa. Mi deve ancora l\'ultima.', '{chierica} mi dà il buongiorno dall\'altra parte della piazza. Ieri era più lontana.', 'La campanella la suono una volta a testa. Per voi due ho perso il conto.', 'Non costo molto. Chi si lamenta del prezzo, di solito, è ancora vivo.']] },
+      ['Qui non muore nessuno da settimane. Piango in anticipo, per tenermi in esercizio.', 'Il becchino mi pagava a fossa. Mi deve ancora l\'ultima.', '{chierica} mi dà il buongiorno dall\'altra parte della piazza. Ieri era più lontana.', 'La campanella la suono una volta a testa. Per voi due ho perso il conto.', 'Non costo molto. Chi si lamenta del prezzo, di solito, è ancora vivo.']], dopo: { becchino: ['Per Egidio ho pianto davvero. Non gli ho chiesto niente.', 'La campanella l\'ho suonata una volta sola. Non ha bussato nessuno. È così che deve andare.'] } },
   },
   introduzioni: {
     cripta: ['Buio, freddo e odore di cantina. Sembra casa.', 'A casa non ci sono lapidi. Guarda questa.', '"QUI GIACE IL RE. QUI GIACE IL RE. QUI GIACE IL RE. CHI LO VUOLE, PASSI PRIMA DAI SUOI."', 'Tre re?', 'Un re solo. Tre date. E sotto c\'è ancora posto.', '{lei}. Laggiù si è appena alzato qualcuno.', 'Allora tra poco le date saranno quattro.'],
@@ -1178,6 +1235,11 @@ TESTI.it.grafica = {
     promossi: ['Bene. Il gatto ha contato giusto, per una volta.', 'Contato che cosa?', 'Lasciate stare. Venite, svegliamo qualcuno.'],
     risorti: ['Il becchino non è al suo albero.', 'Sarà a pranzo.', 'C\'è del sangue sul tronco, {lui}. Arriva fino a terra.', '...Hai visto la fontana?', 'Speravo che tu non l\'avessi vista.', 'Hanno preso solo le teste. Solo le nostre.', 'Ascolta. Sotto al cimitero. Anche a te sembra qualcuno che scava?', 'Sì. Ma dalla parte sbagliata.', 'Nel cimitero si è aperta una fossa, subito dopo l\'albero spento.'],
     quiete: ['Non si sente più niente.', 'Non è tornato a prendersi la pala.', 'No.', '...Dovremmo riempire quella buca.', 'Fallo tu. Io là vicino non ci vado.'],
+    pista: ['La sua vanga è ancora là fuori. Non l\'ha mai lasciata fuori una notte.', 'Magari ha cambiato lavoro.', 'E ha lasciato qui il cappello?', '...No. Il cappello no.', 'Ha scavato una tomba per tutti, {lui}. Qualcuno deve pur chiedersi dov\'è la sua.', 'Nel cimitero quattro cose sono fuori posto. Trovatele, e saprete che fine ha fatto il becchino.'],
+    sepolti: ['Due teste di pietra, avvolte in una giacca da lavoro. Una sta molto dritta anche così.', 'Ci ha sepolti.', 'Così chi veniva a cercarci ci trovava già qui. Morti e sistemati.', 'Le impronte si fermano. Ci hanno creduto.', 'Fa freddo, di colpo. Qualcuno si alza dalla terra, con il cappello in testa.'],
+    ombra: ['Posate quella vanga. Questo posto è occupato.', 'È lui! ...Potevi scrivere.', '{lui}. Gli vedo le lapidi attraverso.', 'Ho chiuso l\'albero, e poi sono tornato al lavoro. Bado a questi due.', 'Questi due siamo noi.', 'Questi due sono là sotto. {lui} e {lei}, in fondo al viale. È la mia scrittura.', 'L\'hai scritto per ingannare i boss. L\'ultimo a cascarci sei stato tu.', 'I morti non fanno rumore. Io scrivo un nome, e ascolto. Se non risponde nessuno, scavo.', 'E se qualcuno risponde?', 'Allora ho sbagliato. In trent\'anni non è mai successo.', 'Quando scrive il tuo nome, {lui}, niente buone maniere. La cosa più rumorosa che hai.'],
+    riposo: ['Basta. ...Basta. Fate troppo rumore per essere morti.', 'Ce lo dicono spesso.', 'Allora ha funzionato. Sono arrivati fin qui, hanno letto il cartello, e se ne sono andati.', 'Ha funzionato. In paese non si è svegliato nessuno.', 'Bene. E l\'albero? L\'ho chiuso?', 'L\'hai chiuso.', 'Allora posso smettere.', 'E queste due fosse? Sono vecchie. Per chi erano?', 'Un ordine disdetto. ...Fate tante scale, voi due. Andate piano.', 'I fiori però sono freschi.', 'L\'ho visto. Credevo che foste voi. Io non li ho mai portati.', 'Come ti chiami? Non te l\'abbiamo mai chiesto.', 'Non lo chiede nessuno. Le lettere le ho sempre fatte per gli altri. Egidio.', '"Una, della mia misura." Accanto, con la scrittura di {lei}: "Egidio".', 'La E è storta. ...Lasciatela così.', 'Buonanotte, Egidio.'],
+    pietra: ['Una pietra nuova, accanto alla fossa. L\'ha incisa {lui}. {lei} ha corretto {lui}.', 'Gli ho ridato la vanga. Me l\'avrebbe chiesta.', 'Te l\'avrebbe chiesta due volte.', 'Il becchino riposa in pace. In piazza la fontana ha di nuovo le sue teste.'],
     cimitero: ['Ah, eccovi. I due che mi fanno fare gli straordinari.', 'Noi?', 'Nel villaggio non muore mai nessuno. Un lavoro tranquillo. Poi dalla torre sono cominciati ad arrivare guardiani. Re. Un colosso! Avete mai scavato una buca per un colosso?', 'Ma dove li ha messi tutti?', 'Al cimitero, oltre l\'albero spento. Una tomba per uno, tutto in ordine. Solo che di notte le loro ombre si alzano, e chiedono di voi due.', 'Per salutarci?', 'Per picchiarvi. Guardate, l\'albero si è svegliato. Toccate il tronco e vi fa passare.'],
     cresciuto: ['Il villaggio è cresciuto! Il negozio si è allargato e il gear nuovo è il più forte di sempre.'],
     ricco: ['Il villaggio adesso è una piccola città! Strade lastricate, musica dal vivo e una fontana con due facce che conoscete.'],

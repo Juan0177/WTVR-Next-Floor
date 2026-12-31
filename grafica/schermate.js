@@ -1000,7 +1000,7 @@ class Schermate extends Phaser.Scene {
   }
   // Davanti a una tomba aperta: chi c'è dentro, che cosa dà e con chi lo si affronta. In basso, come alla torre, restano il pulsante e quante volte affrontarla
   tomba(f, p) {
-    const id = this.tombaScelta, { progressi } = p, C = ASPETTO.colori, F = p.stanza.formato, c = this.cornice, prova = id === R.PROVA, massime = R.volteMassime(id), volte = this.volteTomba(), tt = (k, x) => (prova ? p.tProva(k, x, progressi.prove + 1) : p.tOmbra(id, k, x));
+    const id = this.tombaScelta, { progressi } = p, C = ASPETTO.colori, F = p.stanza.formato, c = this.cornice, prova = id === R.PROVA, suo = id === R.BECCHINO, massime = R.volteMassime(id), volte = this.volteTomba(), tt = (k, x) => (prova ? p.tProva(k, x, progressi.prove + 1) : p.tOmbra(id, k, x));
     const avviso = volte > 1 ? c.aCapo(p.t('grafica.volte.avviso', { volte }), F.largo - 24) : [], piede = ASPETTO.torre.piede + (avviso.length && avviso.length * 14 + 8);   // 8: sopra ai pulsanti sporge il tasto da premere
     this.pagina(tt('nome'), () => {
       const { regione } = R.postoCapo(id), capi = prova ? D.strega.prova.capi : [id], { x, y } = f, X = x + capi.length * 56 + 6;
@@ -1011,11 +1011,11 @@ class Schermate extends Phaser.Scene {
         f.ritratto(da + 4, y + 4, u).setScale(2).setPosition(da + 26, y + 26).setTint(ASPETTO.ambienteOmbre.nemici);
       });
       if (prova) [...capi.map(tipo => [p.nomeCapo(tipo), C.oro]), [tt('livello'), C.lacrima]].forEach(([testo, colore], i) => f.testo(X, y + 3 + i * 17, testo, colore));
-      else [[tt('ombra', { capo: p.nomeCapo(id) }), C.oro], [p.nomeRegione(regione), C.tenue], [this.serve(id), C.lacrima]].filter(([testo]) => testo).forEach(([testo, colore], i, { length }) => f.testo(X, y + (length > 2 ? 3 : 12) + i * 17, testo, colore));
+      else [[tt('ombra', { capo: p.nomeCapo(id) }), C.oro], suo ? [tt('sfida'), C.tenue] : [p.nomeRegione(regione), C.tenue], [!suo && this.serve(id), C.lacrima]].filter(([testo]) => testo).forEach(([testo, colore], i, { length }) => f.testo(X, y + (length > 2 ? 3 : 12) + i * 17, testo, colore));
       f.y += 60;
       f.colonne([
-        () => prova ? f.carta({ titolo: tt('inPalio'), icona: 'stella', righe: [{ testo: tt('testo'), colore: C.lacrima }, tt('senzaBuff')] }) : this.cartaPremio(f, p, id, volte),
-        () => f.carta({ titolo: p.t('cimitero.forza'), icona: 'mischia', righe: [tt('regola')] })], 240);
+        () => prova ? f.carta({ titolo: tt('inPalio'), icona: 'stella', righe: [{ testo: tt('testo'), colore: C.lacrima }, tt('senzaBuff')] }) : suo ? f.carta({ titolo: p.t('villaggio.essenzaOmbre'), icona: 'essenza', righe: [{ testo: tt('premio', { essenza: D.cimitero.lascito }), colore: C.essenza }, tt('senzaBuff')] }) : this.cartaPremio(f, p, id, volte),
+        () => f.carta({ titolo: suo ? tt('chiede') : p.t('cimitero.forza'), icona: 'mischia', righe: suo ? [tt('comeFare'), tt('regola')] : [tt('regola')] })], 240);
       f.y += 4;
       if (this.puoSeconda(id)) this.scegliTeam(f, p, id, 'squadraTomba'); else this.cartaSquadra(f, p, R.squadra(progressi), 'squadraTomba');
     }, 'villaggio', { x: 0, y: 37, l: F.largo, a: F.alto - 37 - piede });
