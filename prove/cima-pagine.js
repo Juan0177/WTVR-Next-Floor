@@ -81,7 +81,7 @@ test('chi paga: turno, fuori turno e premio sono quelli delle regole', () => {
     const S = pagina('paga', 'it', 640, 360, s), { stato } = S.partita, T = CIMA('it'), k = R.regolaPaga(stato), scritte = S.corpo.scritte.map(q => q.t);
     const attesi = stato.quote.possono.map(id => R.avanzoCon(stato, stato.quote.quanti > 1 ? [id, S.compagnoDi(stato, id)] : [id]));
     assert.equal(scritte.filter(t => t === T.turno).length, attesi.filter(n => !n).length);
-    for (const n of new Set(attesi.filter(Boolean))) assert.equal(scritte.filter(t => t === T.fuori.replace('{percento}', Math.round(k.costa(n) * 100))).length, attesi.filter(x => x === n).length);
+    for (const n of new Set(attesi.filter(Boolean))) assert.equal(scritte.filter(t => t === T.fuori.replace('{percento}', S.partita.cifra(Math.round(k.costa(n) * 1000) / 10))).length, attesi.filter(x => x === n).length);
   }
 });
 test('chi paga: in quattro le carte stanno due per riga; anche in sei tutto resta nella pagina', () => {
@@ -248,5 +248,6 @@ test('il Portinaio lo riconosce una volta sola, solo in cima e solo se ci sono t
   for (const cambia of [{ regione: 'casa' }, { tomba: 'portinaio' }, { nemici: [{ id: 'n1', tipo: 'cappotto' }] }, { eroi: [{ id: 'lui' }] }]) { p.stato = { ...stato, ...cambia }; assert.equal(p.daRaccontare('portinaio'), false, JSON.stringify(cambia)); }
   Object.assign(p, { stato, scene: ['portinaio'] });
   assert.equal(p.daRaccontare('portinaio'), false);
+  assert.ok(ASPETTO.borgo.segnate.includes('portinaio'), 'resta segnata anche nel salvataggio');
   assert.equal(fatte.length, 1);
 }));

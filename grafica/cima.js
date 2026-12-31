@@ -19,7 +19,7 @@ Object.assign(Schermate.prototype, {
   compagnoDi({ quote: { possono, conti } }, id) { return (this.primoPaga !== id && this.primoPaga) || possono.filter(x => x !== id).sort((a, b) => conti[a] - conti[b])[0]; },
   // Si apre a ogni round, sopra allo scontro fermo. Aperta in un altro momento si può solo leggere
   paga(f, p) {
-    const { stato: s } = p, { quote: q } = s, k = R.regolaPaga(s), C = ASPETTO.colori, t = (c, v) => this.inCima(c, v), sceglie = s.fase === 'paga', due = q.quanti > 1, percento = n => Math.round(k.costa(n) * 100);
+    const { stato: s } = p, { quote: q } = s, k = R.regolaPaga(s), C = ASPETTO.colori, t = (c, v) => this.inCima(c, v), sceglie = s.fase === 'paga', due = q.quanti > 1, percento = n => Math.round(k.costa(n) * 1000) / 10;
     const boss = [...p.vista.values()].find(u => u.pv > 0 && u.regola?.id === 'quote');
     if (!sceglie || !q.possono.includes(this.primoPaga)) this.primoPaga = null;
     this.finestra(() => {
@@ -117,7 +117,7 @@ Object.assign(Partita.prototype, {
   },
   ev_paga(ev) {
     this.quote = { ...this.vistaQuote(), paga: [...ev.ids], conti: { ...ev.conti }, avanzo: ev.avanzo, scegli: false };
-    const percento = Math.round(R.regolaPaga(this.stato).costa(ev.avanzo) * 100);
+    const percento = Math.round(R.regolaPaga(this.stato).costa(ev.avanzo) * 1000) / 10;
     this.dico(() => this.t('grafica.cima.' + (ev.imposto ? 'imposto' : ev.avanzo ? 'presoFuori' : 'preso'), { chi: this.insiemeDi(ev.ids), percento }));
     for (const id of ev.ids) { const e = this.attore(id); this.stanza.luci.lampo(e.x, e.petto.y, ASPETTO.luci.colpo, ev.avanzo ? 'rossa' : 'calda', 420); }
     this.pannello.disegna();
