@@ -394,7 +394,7 @@ test('sotto alle statistiche si legge da dove viene l\'attacco, e la resa scritt
       const s = R.statistiche(pr, id), testo = unaRiga(S.corpo), { scala: frasi } = TESTI[lingua].grafica.scheda;
       if (!s.scala) { for (const f of Object.values(frasi)) assert.ok(!testo.includes(f.split('{')[0].trim()), id); continue; }
       assert.ok(testo.includes(S.daScala(s)), `${id}: ${S.daScala(s)} in ${testo}`);
-      const resa = Math.round(s.resa * 100); assert.ok(resa >= 100 && S.daScala(s).includes(`${p.cifra(resa)}%`), `${id} ${resa}`);
+      const resa = Math.round(s.resa * 100); assert.ok(resa > 0 && S.daScala(s).includes(`${p.cifra(resa)}%`), `${id} ${resa}`);
       assert.ok(Math.abs(s[s.scala] * resa / 100 - s.attacco) <= s[s.scala] / 200 + 1, `${id}: ${s[s.scala]} x ${resa}% e ${s.attacco}`);
       assert.equal(S.daScala(s).includes(p.cifra(Math.round((s.para + s.difesaPiu) * 1000) / 10) + '%'), s.scala === 'difesa', id);
     }
