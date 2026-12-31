@@ -4772,6 +4772,7 @@ const INGAGGI = {
   cottimoSbagliato: 'r...........r/rrr.dd.dd.rrr/.rrr.d.d.rrr./..rrr...rrr../.d.rrr.rrr.d./.dd.rrrrr.dd./.dd..rrr..dd./.dd.rrrrr.dd./.d.rrr.rrr.d./..rrr...rrr../.rrr.d.d.rrr./rrr.dd.dd.rrr/r...........r',
 };
 ICONE.push(...Object.values(INGAGGI).map(punti));
+ICONE.push(punti('./xxxx.....xxxx/xxxxoooooxrxr/xxxxoooooxxrx/xxbxoooooxrxr/xbbxogoooxxxx/xbxxoggooxxrx/xxxxoogooxrxx/xxrxooggorxxx/xxxrrororxxxx/xxxxoooooxxxx/xxxxoooooxxxx/....ooooo'));   // la mappa del villaggio
 striscia('icone', 13, 13, ICONE.map(r => t => t.scritta(0, 0, r, COLORI)));
 
 // La cima. Macigni: pezzi della Torre che piovono addosso, con la polvere quando arrivano a terra

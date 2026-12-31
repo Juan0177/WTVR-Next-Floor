@@ -186,7 +186,7 @@ class Schermate extends Phaser.Scene {
     this.torreVista.ignore([this.cornice.fondo, this.cornice.pezzi, this.corpo.fondo, this.corpo.pezzi, this.spiegazione.fondo, this.spiegazione.pezzi]);
     for (const c of [this.cameras.main, this.taglio, this.sopra]) c.ignore([this.quadro.fondo, this.quadro.pezzi]);
     this.creaTocchi();
-    Suono.cambiato = () => { if (['titolo', 'menu', 'pausa'].includes(this.luogo)) this.rifai(); };   // accesa o spenta con il tasto M
+    Suono.cambiato = () => { if (['titolo', 'menu', 'pausa'].includes(this.luogo)) this.rifai(); };   // accesa o spenta con il tasto 0
     this.partita.avvia(this);
   }
 
@@ -237,7 +237,7 @@ class Schermate extends Phaser.Scene {
       this.zooma(Math.exp(-Math.max(-150, Math.min(150, quanto)) * 0.0015), p);
     });
     this.input.keyboard?.on('keydown-ESC', e => { if (!this.indietro && !this.spiegazione.aperta || this.tasto === e) return; this.tasto = e; this.spiegazione.aperta ? this.spiegazione.chiudi() : this.indietro(); });
-    this.input.keyboard?.on('keydown', e => { this.tastoTitolo(e); this.tastoTorre(e); this.tastoTomba(e); this.tastoTab(e); this.tastoZoom(e); this.tastoNegozio(e); this.tastoSubstat(e); this.tastoPezzo(e); this.tastoParti(e); this.tastoUlti(e); this.tastoElenco(e); this.tastoSalvate(e); this.tastoIngaggi(e); });
+    this.input.keyboard?.on('keydown', e => { this.tastoTitolo(e); this.tastoTorre(e); this.tastoTomba(e); this.tastoTab(e); this.tastoZoom(e); this.tastoNegozio(e); this.tastoSubstat(e); this.tastoPezzo(e); this.tastoParti(e); this.tastoUlti(e); this.tastoElenco(e); this.tastoSalvate(e); this.tastoIngaggi(e); this.tastoMappa(e); });
   }
   // Lo skill tree e il negozio hanno ognuno una pagina loro, e una sezione nella sala d'armi (bottega.js): i tasti valgono in tutte e due
   nellAlbero() { return this.luogo === 'albero' || (this.luogo === 'bottega' && this.parte === 'albero'); }
@@ -342,6 +342,7 @@ class Schermate extends Phaser.Scene {
     this.buffLetto = null;                    // alla fine della run: di quale buff si legge che cosa fa
     this.parte = this.ultiVista = null;       // sempre lì: quale parte è aperta, e di quale ulti si legge
     if (!DALLA_PAUSA.includes(luogo)) this.dallaPausa = false;
+    this.luogoVisto = null;                   // sulla mappa: di quale luogo si legge
     if (luogo !== 'elencoQuest') this.questVista = this.questNuove = null;   // nell'elenco delle quest: quale si legge, e quali erano nuove quando lo si è aperto
     this.bestiaVista = this.zonaBestie = this.valoriLegenda = null;   // nel bestiario: chi si legge, e in quale zona
     this.chiVisto = this.comboVista = this.salvataVista = this.daScambiare = null;   // nella pagina della squadra: di chi, di quale combinazione e di quale salvata si legge, e chi sta per prendere il posto di un altro

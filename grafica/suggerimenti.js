@@ -5,7 +5,7 @@ const ALTO_TASTO = 13;
 
 const Suggerimenti = {
   // Azione del controller e tasto della tastiera di ogni "tasto" scritto su un pulsante. Chi manca non si vede: le frecce della torre, il più e il meno (dello skill tree e di una tomba) sono già disegnati sul pulsante
-  PULSANTI: { annulla: ['annulla', 'Esc'], prima: ['prima', 'Q'], dopo: ['dopo', 'E'], meno: ['veloce'], piu: ['auto'], sotto: ['veloce'], sopra: ['auto'], entra: [null, 'conferma'], sblocca: [null, 'parla'], indossa: ['ulti', 'R'], massimo: ['legenda', 'X'], ripeti: ['ulti', 'R'], rinomina: [null, 'N'], sovrascrivi: [null, 'R'], elimina: [null, 'X'], menu: ['menu', 'annulla'], quest: ['legenda', 'Q'] },
+  PULSANTI: { annulla: ['annulla', 'Esc'], prima: ['prima', 'Q'], dopo: ['dopo', 'E'], meno: ['veloce'], piu: ['auto'], sotto: ['veloce'], sopra: ['auto'], entra: [null, 'conferma'], sblocca: [null, 'parla'], indossa: ['ulti', 'R'], massimo: ['legenda', 'X'], ripeti: ['ulti', 'R'], rinomina: [null, 'N'], sovrascrivi: [null, 'R'], elimina: [null, 'X'], menu: ['menu', 'annulla'], quest: ['legenda', 'Q'], mappa: ['spiega', 'M'] },
 
   // { segno } se è un disegno, { nome } se è una scritta. pad: un'azione; tasto: una lettera, o una voce di "tastiera" nei testi
   quale(pad, tasto) {

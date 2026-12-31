@@ -21,8 +21,9 @@ Object.assign(Borgo.prototype, {
 
   // --- Dove si va --------------------------------------------------------------
   // La meta nella mappa aperta: { caselle, persona }. Se è altrove, il passaggio per arrivarci: { caselle, passaggio }. null se ci si è già, o se non ci si arriva
-  versoLa(meta) {
-    const coda = [{ nome: this.nome, mappa: this.mappa }], visti = new Set([this.nome]);
+  // da: un'altra mappa da cui guardare, per la pagina della mappa (luoghi.js)
+  versoLa(meta, da = this.nome) {
+    const coda = [{ nome: da, mappa: da === this.nome ? this.mappa : this.mappaOra(da) }], visti = new Set([da]);
     for (const { nome, mappa, primo } of coda) {
       const qui = this.metaIn(meta, nome, mappa);
       if (qui) return primo || (qui.caselle.length ? qui : null);
@@ -35,7 +36,8 @@ Object.assign(Borgo.prototype, {
     return null;
   },
   // Dove sta la meta in una mappa, null se non è lì. Chi non ha un punto preciso vuole solo quella mappa: nessuna casella
-  metaIn({ torre, chi, apri, tomba, indizio, luogo }, nome, mappa) {
+  // verso: un passaggio già aperto per una di quelle mappe. Tra una cosa da usare e una porta conta la prima
+  metaIn({ torre, chi, apri, tomba, indizio, luogo, verso }, nome, mappa) {
     const caselle = v => (v.length ? { caselle: v.map(({ x, y }) => [x, y]) } : null), azioni = come => caselle(mappa.azioni.filter(come));
     if (torre) return caselle(mappa.porte.filter(p => p.torre));
     if (chi) {
@@ -45,6 +47,7 @@ Object.assign(Borgo.prototype, {
     if (apri) return azioni(a => a.apri === apri);
     if (tomba) return azioni(a => a.tomba === tomba);
     if (indizio) return azioni(a => a.indizio === indizio);
+    if (verso) { const porta = v => verso.includes(v.verso) && (!v.se || this.partita.scene.includes(v.se)); return azioni(porta) || caselle(mappa.porte.filter(porta)); }
     return nome === luogo ? { caselle: [] } : null;
   },
   // Da dove si esce da una mappa: porte e cose da usare, quelle che portano nello stesso posto insieme. Tra due modi per lo stesso posto conta il più vicino a chi gioca
@@ -61,8 +64,13 @@ Object.assign(Borgo.prototype, {
   // Il punto del mondo su cui poggia il segno: sopra alla testa di una persona, sopra a una cosa
   puntaDi({ caselle, persona }) {
     if (persona) return { x: persona.px, y: persona.py - 25 };
-    const xs = caselle.map(([x]) => x), y = Math.min(...caselle.map(([, y]) => y)), sopra = this.mappa.oggetti.some(o => SPORGE[o.tipo]?.[1] && caselle.some(([x, y]) => x >= o.x && x < o.x + o.l && y <= o.y && y > o.y - o.a) && !this.portaA(...caselle[0]));
-    return { x: (Math.min(...xs) + Math.max(...xs) + 1) * CASELLA / 2, y: (y - (sopra ? 1 : 0)) * CASELLA - 3 };
+    const { x, y } = this.postoSu(this.mappa, caselle);
+    return { x, y: y - 3 };
+  },
+  // In una mappa qualsiasi: il centro di quelle caselle e il bordo di sopra della più alta, contando ciò che sporge. Una porta no, è già in vista
+  postoSu(mappa, caselle) {
+    const xs = caselle.map(([x]) => x), y = Math.min(...caselle.map(([, y]) => y)), [[px, py]] = caselle, sopra = mappa.oggetti.some(o => SPORGE[o.tipo]?.[1] && caselle.some(([x, y]) => x >= o.x && x < o.x + o.l && y <= o.y && y > o.y - o.a) && !mappa.porte.some(p => p.x === px && p.y === py));
+    return { x: (Math.min(...xs) + Math.max(...xs) + 1) * CASELLA / 2, y: (y - (sopra ? 1 : 0)) * CASELLA };
   },
 
   // --- Ciò che si vede ------------------------------------------------------------
