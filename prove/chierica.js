@@ -122,11 +122,11 @@ test('Cura: molto, di più sotto il 30%, solo su chi è in piedi, anche su di s�
   assert.equal(R.blocco(s, 'cura'), 'punti');
 });
 
-test('Benedizione: +50% alla mossa dopo, poi finisce; le risposte automatiche non la consumano', () => {
+test('Benedizione: più danni alla mossa dopo, poi finisce; le risposte automatiche non la consumano', () => {
   const { s, lui, lei, n } = scontro();
   assert.deepEqual(R.bersagliValidi(s, 'benedizione').map(e => e.id), ['lui', 'lei']);
   R.esegui(s, 'benedizione', 'lui');
-  tocca(s, 'chierica');
+  tocca(s, 'chierica'); s.punti = 4;
   assert.equal(R.esegui(s, 'benedizione', 'lui'), null, 'non si accumula');
   R.esegui(s, 'benedizione', 'lei');
   tocca(s, 'chierica');
@@ -142,11 +142,11 @@ test('Benedizione: +50% alla mossa dopo, poi finisce; le risposte automatiche no
   }
 });
 
-test('Benedizione sulla ulti: +50% per ogni benedetto, e la descrizione lo mostra', () => {
+test('Benedizione sulla ulti: si somma per ogni benedetto, e la descrizione lo mostra', () => {
   const danno = benedetti => {
     const { s, n, lui, lei } = scontro();
     s.energia = DATI.ulti.fuocoIncrociato.energia; n.marchiato = 1;
-    for (const id of benedetti) { tocca(s, 'chierica'); R.esegui(s, 'benedizione', id); }
+    for (const id of benedetti) { tocca(s, 'chierica'); s.punti = 3; R.esegui(s, 'benedizione', id); }
     const mostrato = R.valoriUlti(s, 'fuocoIncrociato').danno;
     assert.ok(R.lanciaUlti(s, 'fuocoIncrociato', n.id));
     assert.equal(5000 - n.pv, mostrato);
@@ -155,8 +155,8 @@ test('Benedizione sulla ulti: +50% per ogni benedetto, e la descrizione lo mostr
   };
   const base = danno([]);
   assert.equal(base, Math.round((20 + 16) * DATI.ulti.fuocoIncrociato.molt), 'solo gli attacchi di John e Jane');
-  assert.equal(danno(['lui']), Math.round((20 + 16) * DATI.ulti.fuocoIncrociato.molt * 1.5));
-  assert.equal(danno(['lui', 'lei']), Math.round((20 + 16) * DATI.ulti.fuocoIncrociato.molt * 2));
+  assert.equal(danno(['lui']), Math.round((20 + 16) * DATI.ulti.fuocoIncrociato.molt * (1 + benedizione.benedice)));
+  assert.equal(danno(['lui', 'lei']), Math.round((20 + 16) * DATI.ulti.fuocoIncrociato.molt * (1 + 2 * benedizione.benedice)));
 });
 
 test('ulti: serve John e Jane in piedi, non la Sacerdotessa', () => {
@@ -242,10 +242,10 @@ test('nodi della Sacerdotessa: Pronto soccorso, Luce diffusa, Fede salda', () =>
     assert.deepEqual([lui.pv, lei.pv, chierica.pv], attesi);
   }
   for (const [nodi, mosse] of [[[], 1], [['curaPunto', 'luceDoppia', 'benedizioneDoppia'], 2]]) {
-    const { s, n } = scontro({ nodi });
+    const { s, n, lui } = scontro({ nodi });
     R.esegui(s, 'benedizione', 'lui');
     let forti = 0;
-    for (let i = 0; i < 3; i++) { tocca(s, 'lui'); const prima = n.pv; R.esegui(s, 'fendente', n.id); if (prima - n.pv === 30) forti++; }
+    for (let i = 0; i < 3; i++) { tocca(s, 'lui'); const prima = n.pv; R.esegui(s, 'fendente', n.id); if (prima - n.pv === Math.round(lui.attacco * (1 + benedizione.benedice))) forti++; }
     assert.equal(forti, mosse);
   }
 });

@@ -132,8 +132,8 @@ test('Provocazione di Rocco porta i colpi, e lei risponde anche a quelli destina
 test('Agguato: critico sicuro, rompe il vetro e smorza il colpo, come previsto', () => {
   const { s, n, gladiatrice: g, lui } = scontro();
   R.esegui(s, 'agguato', 'gladiatrice');
-  assert.deepEqual([g.agguato, s.punti], [agguato.apposta, 2]);
-  tocca(s, 'gladiatrice');
+  assert.deepEqual([g.agguato, s.punti], [agguato.apposta, 3 - agguato.costo]);
+  tocca(s, 'gladiatrice'); s.punti = 3;
   assert.equal(R.blocco(s, 'agguato'), 'attivo');
   n.lastre = 2;
   const vita = R.unita(s, 'pietra').pv, { prevista, eventi } = colpisci(s, n, 'pietra', 40);
