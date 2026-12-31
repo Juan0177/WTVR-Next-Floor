@@ -689,7 +689,7 @@ test('una run lasciata contro l\'Orologiaio, anche di quando non aveva lo scudo,
   }
 });
 // Gioca da solo, con la squadra sempre in piedi, e a ogni passo guarda che i conti tornino
-const CON_ERRORI = ['corte', 'calore', 'vetro', 'luce', 'posa'];
+const CON_ERRORI = ['corte', 'calore', 'vetro', 'luce', 'posa', 'registro'];
 function controlla(s, passi, visti, dove) {
   for (let i = 0; i < passi && ['avanza', 'azione', 'parata'].includes(s.fase); i++) {
     intero(s);
@@ -746,4 +746,88 @@ test('una run della versione 51 contro gli ultimi guardiani passa ai conti nuovi
   // Un'ombra non ha né moneta né strade, e si riapre lo stesso
   const q = progressi('fucina', true), o = R.iniziaOmbra(q, 1, 'colosso');
   assert.equal(riapre(q, o).nemici[0].attacco, o.nemici[0].attacco);
+});
+
+// --- Il becchino: il registro ---
+const conBecchino = (seme = 1) => { const p = progressi('casa', true); p.stampede.vinte = 1; const s = R.iniziaOmbra(p, seme, R.BECCHINO); return { p, s, n: s.nemici[0] }; };
+test('becchino: si affronta vinta la prima Stampede, una volta per volta e senza gilda', () => {
+  const p = progressi('casa', true);
+  assert.equal(R.iniziaOmbra(p, 1, R.BECCHINO), null);
+  p.stampede.vinte = 1;
+  assert.equal(R.iniziaOmbra(p, 1, R.BECCHINO, SEI), null);
+  assert.equal(R.iniziaOmbra(p, 1, R.BECCHINO, null, 2), null);
+  const s = R.iniziaOmbra(p, 1, R.BECCHINO);
+  assert.deepEqual(s.nemici.map(n => n.tipo), ['becchino']);
+  assert.ok(!R.tombe.includes(R.BECCHINO));
+  assert.equal(R.premioOmbra(p, R.BECCHINO), DATI.cimitero.lascito);
+});
+test('becchino: scrive un nome nella prima barra e due nella seconda, prima chi ha usato l\'attacco base', () => {
+  for (let seme = 1; seme <= 30; seme++) {
+    const { s, n } = conBecchino(seme);
+    for (const e of s.eroi) e.ultima = DATI.personaggi[e.id].skill[1];
+    s.eroi[2].ultima = DATI.personaggi[s.eroi[2].id].skill[0];
+    const { previsto, ev } = colpo(s, n, 'scrive');
+    assert.deepEqual([previsto.tipo, previsto.quanti], ['scrive', 1]);
+    assert.deepEqual(n.scritti, [s.eroi[2].id]);
+    assert.deepEqual(ev.find(e => e.tipo === 'scritto').chi, n.scritti);
+    colpo(s, n, 'scriveDue');
+    assert.equal(new Set(n.scritti).size, 3);
+  }
+  assert.ok(DATI.nemici.becchino.atti[0].includes('scrive') && DATI.nemici.becchino.atti[1].includes('scriveDue'));
+});
+test('becchino: una mossa che costa punti, o la ulti, cancella il nome e lui paga; l\'attacco base è un errore che resta', () => {
+  const { premio, pena } = regola('becchino');
+  let { s, n } = conBecchino();
+  n.scritti = ['lui', 'lei'];
+  let ev = usa(s, 'lui', 'spazzata', n);
+  assert.deepEqual([n.scritti, premi(ev, n), tolto(ev, n), n.errori || 0], [['lei'], 1, Math.round(n.pvMax * premio.parte), 0]);
+  ev = usa(s, 'lei', DATI.personaggi.lei.skill[0], n);
+  assert.deepEqual([n.scritti, premi(ev, n), n.errori], [[], 0, 1]);
+  assert.equal(ev.find(e => e.tipo === 'cancellato').giusto, false);
+  n.scritti = ['chierica'];
+  s.eroi[0].pv = 1; tocca(s, 'chierica'); ev = R.esegui(s, 'cura', 'lui');          // vale anche se non colpisce nessuno
+  assert.deepEqual([n.scritti, premi(ev, n), n.errori], [[], 1, 1]);
+  n.scritti = ['lui', 'lei']; s.energia = 1000; s.fase = 'azione'; s.attore = 'pietra';
+  n.marchiato = 1; ev = R.lanciaUlti(s, s.ulti, n.id);
+  assert.deepEqual([n.scritti, premi(ev, n)], [[], 2]);
+  for (let i = 0; i < 5; i++) { n.scritti = ['lei']; usa(s, 'lei', DATI.personaggi.lei.skill[0], n); }
+  assert.equal(n.errori, pena.massimo);
+  // chi non è scritto fa quello che vuole
+  ({ s, n } = conBecchino()); n.scritti = ['lei'];
+  ev = usa(s, 'lui', DATI.personaggi.lui.skill[0], n);
+  assert.deepEqual([n.scritti, n.errori || 0], [['lei'], 0]);
+});
+test('becchino: ogni errore pesa sui suoi colpi, e il primo da solo non fa cadere nessuno', () => {
+  const { pena } = regola('becchino'), quanto = errori => { const { s, n } = conBecchino(); n.errori = errori; n.attacco = 1; intero(s); return { s, ...colpo(s, n, 'palata') }; };
+  const [a, b, c] = [0, 1, 2].map(quanto);
+  for (const e of b.s.eroi) { const danno = x => x.previsto.colpi.filter(q => q.id === e.id).reduce((t, q) => t + q.danno + q.assorbito, 0); assert.ok(danno(b) > danno(a) && danno(c) > danno(b), e.id); }
+  for (const azione of ['palata', 'badilata']) { const { s, n } = conBecchino(); n.errori = 1; n.attacco = 1; for (const e of s.eroi) { e.pv = Math.round(e.pvMax * 0.2); e.granito = 0; } colpo(s, n, azione); assert.ok(s.eroi.every(e => e.pv > 0), azione); }
+  assert.ok(pena.tutti * pena.massimo >= 1);
+});
+test('becchino: finita una barra il registro è vuoto, le fosse no; e uno scontro a metà si salva e si riprende', () => {
+  const { p, s, n } = conBecchino();
+  Object.assign(n, { scritti: ['lei', 'pietra'], errori: 2, pv: 1 });
+  usa(s, 'lui', DATI.personaggi.lui.skill[0], n);
+  assert.deepEqual([n.barra, n.scritti, n.errori], [2, [], 2]);
+  colpo(s, n, 'scriveDue');
+  const letto = R.leggiSalvataggio(R.scriviSalvataggio(p, {}, s));
+  assert.deepEqual(letto.run.nemici, copia(s.nemici));
+  n.scritti = ['nessuno'];
+  assert.equal(R.leggiSalvataggio(R.scriviSalvataggio(p, {}, s)).run, null);
+});
+test('becchino: l\'Auto fa sentire chi è scritto e finisce lo scontro; il premio si prende con la vittoria', () => {
+  let giusti = 0, sbagliati = 0, vinte = 0;
+  for (let seme = 1; seme <= 12; seme++) {
+    const { p, s } = conBecchino(seme), prima = p.essenza;
+    for (let i = 0; i < 4000 && R.inCorso(s); i++) {
+      const u = s.fase === 'azione' && R.ultiAutomatica(s), m = s.fase === 'azione' && !u && R.sceltaAutomatica(s);
+      const ev = s.fase === 'avanza' ? R.avanza(s) : s.fase === 'parata' ? R.risolviParata(s, 'blocco') : u ? R.lanciaUlti(s, u.ulti, u.bersaglio) : R.esegui(s, m.skill, m.bersaglio);
+      finiti([s.nemici, s.eroi, ...s.nemici.map(n => R.regolaAttiva(s, n) || {})], 'becchino');
+      for (const e of ev) if (e.tipo === 'cancellato') e.giusto ? giusti++ : sbagliati++;
+    }
+    R.incassa(p, s);
+    assert.equal(p.essenza - prima, s.fase === 'uscita' ? DATI.cimitero.lascito : 0);
+    vinte += s.fase === 'uscita';
+  }
+  assert.ok(vinte > 0 && giusti > sbagliati * 3, `${vinte} vinte, ${giusti} giusti, ${sbagliati} sbagliati`);
 });

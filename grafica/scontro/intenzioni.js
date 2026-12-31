@@ -35,6 +35,7 @@ Object.assign(Pannello.prototype, {
     else if (i.tipo === 'sfida') righe.push([a(i.bersaglio), C.male]);
     else if (i.tipo === 'prende') righe.push([p.t('grafica.presi.chi', { chi: i.presi.map(id => p.nome(id)).join(', ') }), C.male]);
     else if (i.tipo === 'riscrive' && !stretti) righe.push([p.t('ui.riscrive'), C.oro]);
+    else if (i.tipo === 'scrive' && !stretti) righe.push([p.t('grafica.registro.mossa', { quanti: D.azioniNemici[i.azione].quanti || 1 }), C.male]);
     else if (i.tipo === 'posa' && !stretti) righe.push([p.t(R.regolaAttiva(p.stato, n)?.id === 'posa' ? 'grafica.regole.posa.dura' : 'ui.simettePosa'), C.oro]);
     if (i.trucca && !stretti) righe.push([p.t('ui.trucca', { strati: i.trucca }), C.trucco]);
     // Che cosa succede oltre al colpo: le radici di chi è preso, il conto dei debiti, la posa finita senza che nessuno l'abbia colpito forte
@@ -65,7 +66,7 @@ Object.assign(Pannello.prototype, {
   iconaIntento(i, n) {
     const dei = { provoca: 'provocaNemico', scuda: 'dono', rianima: 'rialzato', mescola: 'carteCoperte' }[i.tipo];   // chi ha un ruolo tra i nemici
     if (dei || i.scoppia) return dei || 'scoppia';
-    return i.tipo === 'prende' ? 'preso' : i.perfora ? 'perfora' : i.tipo === 'scalda' || i.sfoga ? 'calore' : i.tipo === 'colpo' ? aspettoDi(inScena(n)).icona || aspettoDi(inScena(n)).modo : i.tipo === 'cura' ? 'cura' : i.tipo === 'carica' ? 'carica' : i.tipo === 'acclama' ? 'pubblico' : i.tipo === 'sfida' ? 'sfida' : i.tipo === 'posa' ? 'posa' : i.tipo === 'riscrive' ? 'legge' : i.tipo === 'ozia' ? (i.regala ? 'punto' : 'cura') : i.tipo === 'salda' ? (i.cupola ? 'cupola' : 'vetro') : 'altro';
+    return i.tipo === 'prende' ? 'preso' : i.perfora ? 'perfora' : i.tipo === 'scalda' || i.sfoga ? 'calore' : i.tipo === 'colpo' ? aspettoDi(inScena(n)).icona || aspettoDi(inScena(n)).modo : i.tipo === 'cura' ? 'cura' : i.tipo === 'carica' ? 'carica' : i.tipo === 'acclama' ? 'pubblico' : i.tipo === 'sfida' ? 'sfida' : i.tipo === 'posa' ? 'posa' : i.tipo === 'riscrive' ? 'legge' : i.tipo === 'scrive' ? 'fossa' : i.tipo === 'ozia' ? (i.regala ? 'punto' : 'cura') : i.tipo === 'salda' ? (i.cupola ? 'cupola' : 'vetro') : 'altro';
   },
   // Le stesse righe in breve: al posto di "a John" c'è il suo volto (la quarta voce, un elenco), e il nome della mossa si salta se è un attacco e basta
   righeBrevi(i, n, stretti) {
@@ -86,7 +87,7 @@ Object.assign(Pannello.prototype, {
       const dopo = altre.slice(this.righeColpi(i, stretti).length);
       return [[p.nomeAzione(i.azione, i.chi), nome[1]], [`−${p.cifra(primo)}${ultimo === primo ? '' : '/' + p.cifra(ultimo)}`, ASPETTO.colori.male, null, colpi.map(c => c.id)], ...dopo];
     }
-    if (['posa', 'riscrive'].includes(i.tipo)) return [nome];   // lo dice già il nome
+    if (['posa', 'riscrive', 'scrive'].includes(i.tipo)) return [nome];   // lo dice già il nome
     return COMUNI.includes(i.azione) && altre.length ? altre : [nome, ...altre];
   },
   // Un riquadro per ogni cosa che può fare: { righe, icona, segno, spento, cade, l, h }
