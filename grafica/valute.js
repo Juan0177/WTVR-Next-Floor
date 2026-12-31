@@ -17,16 +17,20 @@ const Valute = {
   },
   // Le lacrime di un'ombra sola: quelle di un'altra lì non servono
   diUna: (p, ombra) => (R.stregaAperta(p) && ombra in p.lacrime ? { lacrime: p.lacrime[ombra] } : {}),
+  // Nella sala d'armi dipende dalla sezione: una nuova è una voce qui, { sezione: (progressi, S) => valute }
+  BOTTEGA: {},
   pagina: (S, p) => (Valute.PAGINE[S.luogo] || Valute.tutte)(p, S),
   posto: (nome, p) => (Valute.LUOGHI[nome] || Valute.tutte)(p),
 };
 const NESSUNA = () => ({});
+Object.assign(Valute.BOTTEGA, { ulti: Valute.solo('oro'), albero: Valute.solo('essenza'), gear: Valute.solo('oro') });
 Valute.PAGINE = {
   negozio: Valute.solo('oro'), fabbro: Valute.solo('oro'), gilda: Valute.solo('oro'), albero: Valute.solo('essenza'), eroi: Valute.solo('medaglie', 'pergamene'),
   strega: (p, S) => Valute.diUna(p, R.fonte(S.ramo)),
   torre: (p, S) => Valute.zona(p, S.regioneScelta),
   tomba: (p, S) => (S.tombaScelta === R.PROVA ? {} : { essenza: p.essenza, ...(R.lacrimePer(p, S.tombaScelta).length && Valute.diUna(p, S.tombaScelta)) }),
   stampede: Valute.solo('essenza'),
+  bottega: (p, S) => (Valute.BOTTEGA[S.parte] || Valute.tutte)(p, S),
   // Qui non si spende e non si guadagna niente
   ...Object.fromEntries(['nuova', 'menu', 'bestiario', 'controlli', 'clausole', 'squadraTorre', 'squadraGilda', 'squadraTomba', 'squadraStampede', 'corredo', 'daUno', 'abbandona', 'azzera', 'sostituisci', 'scegliDrive'].map(luogo => [luogo, NESSUNA])),
 };

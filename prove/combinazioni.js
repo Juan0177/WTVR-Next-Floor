@@ -7,10 +7,10 @@ DATI.generali.critProbabilita = 0;            // niente critici: i danni sono es
 const R = creaRegole(DATI), D = R.dati, STORIA = Object.keys(DATI.personaggi), GILDA = Object.keys(DATI.gilda.personaggi), TUTTI = [...STORIA, ...GILDA], MOSSE = Object.keys(DATI.combinazioni), REAZIONI = DATI.elementi.reazioni;
 const copia = x => JSON.parse(JSON.stringify(x)), vicino = (a, b, detto = '') => assert.ok(Math.abs(a - b) <= 1, `${detto} ${a} contro ${b}`);
 
-function progressi({ finite = Object.keys(DATI.regioni), nodi = [] } = {}) {
+function progressi({ finite = Object.keys(DATI.regioni), nodi = [], comprate = R.ultiInVendita } = {}) {
   const p = R.nuoviProgressi();
   for (const id of finite) p.completate[id] = 1;
-  return Object.assign(p, { reclute: STORIA.filter(id => D.personaggi[id].ruolo !== 'protagonista'), gilda: [...GILDA], nodi });
+  return Object.assign(p, { reclute: STORIA.filter(id => D.personaggi[id].ruolo !== 'protagonista'), gilda: [...GILDA], nodi, ultiComprate: [...comprate] });
 }
 const di = (squadra, conosciuti = TUTTI, p = progressi()) => R.combinazioni(p, squadra, conosciuti);
 const trova = (lista, id) => lista.find(x => x.id === id), attive = lista => lista.filter(x => x.attiva).map(x => x.id);
@@ -38,7 +38,7 @@ test('John e Jane da soli: le loro due sono attive, delle altre si dice chi manc
   const l = di(['lui', 'lei'], STORIA);
   assert.deepEqual(l.map(x => x.id), ['marchioAffondo', 'spallaASpalla', 'soffiareSulFuoco']);
   assert.deepEqual(attive(l), ['marchioAffondo', 'spallaASpalla']);
-  assert.deepEqual(trova(l, 'marchioAffondo'), { id: 'marchioAffondo', tipo: 'mosse', tra: ['lui', 'lei'], attiva: true, manca: [], chiusa: null });
+  assert.deepEqual(trova(l, 'marchioAffondo'), { id: 'marchioAffondo', tipo: 'mosse', tra: ['lui', 'lei'], attiva: true, manca: [], chiusa: null, daComprare: false });
   assert.deepEqual(trova(l, 'soffiareSulFuoco').manca, ['fuochista']);
   assert.deepEqual(di(['lui', 'lei'], ['lui', 'lei', 'chierica']).map(x => x.id), ['marchioAffondo', 'spallaASpalla'], 'di chi non si conosce non si dice niente');
   assert.deepEqual(di([], TUTTI), []);
@@ -52,20 +52,21 @@ test('con Rocco: mosse, sinergie e ulti in due, in quest\'ordine e con chi è in
   assert.deepEqual(trova(di(['gladiatrice'], STORIA), 'rocciaLame').tra, ['gladiatrice', 'pietra']);
   assert.ok(trova(di(['lui', 'lei', 'pietra', 'fuochista'], STORIA), 'pietraRovente').attiva);
 });
-test('una ulti in due resta chiusa finché non si finisce la sua regione, anche con tutti e due in squadra', () => {
+test('una ulti in due resta chiusa finché non si finisce la sua regione e non la si compra, anche con tutti e due in squadra', () => {
   const conDopo = R.ultiInDue.filter(id => D.ulti[id].dopo);
   assert.ok(conDopo.some(id => R.dellaGilda(D.ulti[id].di)) && conDopo.some(id => !R.dellaGilda(D.ulti[id].di)));
   for (const id of R.ultiInDue) {
-    const k = D.ulti[id], due = [k.di, k.con], prima = trova(di(due, TUTTI, progressi({ finite: [] })), id), poi = trova(di(due), id);
-    assert.deepEqual([prima.attiva, prima.chiusa, prima.manca], [!k.dopo, k.dopo ?? null, []], id);
-    assert.deepEqual([poi.attiva, poi.chiusa], [true, null], id);
+    const k = D.ulti[id], due = [k.di, k.con], stato = come => { const { attiva, chiusa, daComprare, manca } = trova(di(due, TUTTI, progressi(come)), id); return [attiva, chiusa, daComprare, manca]; };
+    assert.deepEqual(stato({ finite: [], comprate: [] }), [false, k.dopo ?? null, true, []], id);
+    assert.deepEqual(stato({ comprate: R.ultiInVendita.filter(x => x !== id) }), [false, null, true, []], id);
+    assert.deepEqual(stato(), [true, null, false, []], id);
     assert.deepEqual(trova(di([k.con]), id).manca, [k.di], id);
   }
 });
 test('le reazioni: basta uno per elemento, e se ne manca uno si dice chi lo porta', () => {
   const l = di(['vera', 'marina'], GILDA), elemento = x => GILDA.filter(id => D.personaggi[id].elemento === x);
   assert.deepEqual(attive(l.filter(x => x.tipo === 'reazione')), ['vapore']);
-  assert.deepEqual(trova(l, 'vapore'), { id: 'vapore', tipo: 'reazione', tra: ['vera', 'marina'], elementi: ['fuoco', 'acqua'], attiva: true, manca: [], chiusa: null });
+  assert.deepEqual(trova(l, 'vapore'), { id: 'vapore', tipo: 'reazione', tra: ['vera', 'marina'], elementi: ['fuoco', 'acqua'], attiva: true, manca: [], chiusa: null, daComprare: false });
   assert.deepEqual(trova(l, 'rogo').manca, elemento('natura'));
   assert.deepEqual(trova(di(['nerina', 'vera'], GILDA), 'rogo').tra, ['vera', 'nerina', 'selva']);
   assert.ok(!trova(l, 'corrosione'), 'non riguarda nessuno dei due');
@@ -74,7 +75,7 @@ test('le reazioni: basta uno per elemento, e se ne manca uno si dice chi lo port
 });
 test('squadra mista: John e Jane separati non hanno niente di attivo che vuole tutti e due', () => {
   const l = di(['lui', 'pietra', 'fuochista', 'vera', 'tullio', 'selva']);
-  for (const x of l) assert.equal(x.attiva, !x.manca.length && !x.chiusa, x.id);
+  for (const x of l) assert.equal(x.attiva, !x.manca.length && !x.chiusa && !x.daComprare, x.id);
   for (const id of MOSSE.filter(x => DATI.combinazioni[x].tra.includes('lei'))) assert.deepEqual([trova(l, id).attiva, trova(l, id).manca], [false, ['lei']], id);
   assert.deepEqual(attive(l), ['micciaTuono', 'pietraRovente', 'detonazione', 'rogo', 'corrosione']);
   assert.deepEqual(trova(l, 'acquaRadici').manca, ['marina']);

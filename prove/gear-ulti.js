@@ -1,15 +1,15 @@
 // Il gear per le ulti: quattro pezzi a testa. node --test prove/gear-ulti.js
 const test = require('node:test'), assert = require('node:assert/strict');
-const { TESTI, DATI, R, Partita, schermata } = require('./schermata'), { gildaCresciuta } = require('./carica'), D = R.dati;
+const { TESTI, DATI, R, Partita, schermata } = require('./schermata'), { gildaCresciuta, tutteLeUlti } = require('./carica'), D = R.dati;
 const PEZZI = Object.keys(D.gear).filter(id => D.gear[id].come), TUTTI = Object.keys(D.personaggi), SEI = Object.keys(DATI.gilda.personaggi), di = id => PEZZI.filter(g => D.gear[g].per === id);
 function finita() {
   const p = R.nuoviProgressi();
   for (const m of [p.completate, p.vinti]) for (const id in m) m[id] = 1;
   p.reclute = TUTTI.filter(id => DATI.personaggi[id]?.arrivo);
-  Object.assign(p, { oro: 1e7, quest: 3, nodi: Object.keys(DATI.nodi) });
+  Object.assign(p, { oro: 1e7, quest: 3, nodi: Object.keys(DATI.nodi).filter(id => !DATI.nodi[id].su) });   // senza i nodi che cambiano le ulti: qui contano i pezzi
   for (const id in p.gear) if (D.gear[id].iniziale) p.gear[id] = D.gear[id].livelli.length;
   R.costruisciGilda(p); for (const id of SEI) assert.ok(R.arruola(p, id)); gildaCresciuta(R, p);
-  return p;
+  return tutteLeUlti(R, p);
 }
 const mette = (p, ...pezzi) => { for (const id of pezzi) { while (R.compra(p, id)); assert.ok(R.equipaggia(p, id), id); } return p; };
 // Una run con dentro chi serve per quella ulti, e la ulti già scelta
@@ -44,15 +44,20 @@ test('attacco, vita e prezzo sono quelli del pezzo di partenza, dalla sua zona i
 });
 test('arrivano finendo la loro zona, e mai prima della ulti a cui servono', () => {
   const p = R.nuoviProgressi(), ordine = Object.keys(D.regioni);
-  assert.ok(!PEZZI.some(g => R.inNegozio(p, D.gear[g].per).includes(g)));
+  const negozi = () => TUTTI.flatMap(id => R.inNegozio(p, id));
+  assert.ok(!PEZZI.some(g => R.inBottega(p, D.gear[g].per).includes(g)));
   for (const g of PEZZI) {
-    const { ulti, da } = D.gear[g], apre = ulti && (D.ulti[ulti].dopo || Object.values(DATI.nodi).find(n => n.ulti === (D.ulti[ulti].torna || ulti))?.regione);
+    const { ulti, da } = D.gear[g], apre = ulti && D.ulti[D.ulti[ulti].torna || ulti].dopo;
     if (apre) assert.ok(ordine.indexOf(da) >= ordine.indexOf(apre), `${g}: ${da} prima di ${apre}`);
   }
   p.completate.cripta = p.completate.fucina = p.completate.arena = 1;
-  assert.ok(!R.inNegozio(p, 'lui').includes('lamaCrocevia'));
+  assert.ok(!R.inBottega(p, 'lui').includes('lamaCrocevia'));
   p.completate.castello = 1;
-  assert.ok(R.inNegozio(p, 'lui').includes('lamaCrocevia') && !R.inNegozio(p, 'lui').includes('lamaAzzardo'));
+  assert.ok(R.inBottega(p, 'lui').includes('lamaCrocevia') && !R.inBottega(p, 'lui').includes('lamaAzzardo'));
+  for (const id in p.completate) p.completate[id] = 1;
+  p.gilda = [...SEI];
+  assert.deepEqual(TUTTI.flatMap(id => R.inBottega(p, id)).sort(), [...PEZZI].sort(), 'sono tutti nella sala d\'armi');
+  assert.ok(!PEZZI.some(g => negozi().includes(g)), 'e nel negozio non ce n\'è nessuno');
 });
 test('ogni pezzo cambia la sua ulti, e nessun\'altra', () => {
   for (const g of PEZZI) {

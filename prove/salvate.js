@@ -5,7 +5,7 @@ const D = R.dati, { massimo, lettere } = DATI.squadreSalvate, SEI = Object.keys(
 const copia = x => JSON.parse(JSON.stringify(x)), ruolo = id => D.personaggi[id].ruolo, motivi = (p, q, i = 0) => R.mancaSalvata(p, q, p.salvate[q][i]).map(m => m.tipo);
 function tutto(p = R.nuoviProgressi()) {      // tutte le zone finite, tutti i compagni e la gilda al completo
   for (const m of [p.completate, p.vinti]) for (const id in m) m[id] = 1;
-  Object.assign(p, { oro: 1e7, quest: 3, nodi: Object.keys(DATI.nodi) }); p.stampede.vinte = 1;
+  Object.assign(p, { oro: 1e7, quest: 3, nodi: Object.keys(DATI.nodi), ultiComprate: [...R.ultiInVendita] }); p.stampede.vinte = 1;
   for (const r in DATI.regioni) for (const g of R.uniciDi(r)) p.gear[g] = 1;
   for (let id; (id = R.reclutaInArrivo(p));) R.accogli(p, id);
   R.costruisciGilda(p); SEI.forEach(id => R.arruola(p, id));
@@ -47,7 +47,7 @@ test('se non può andare in campo intera si dice perché, e non cambia niente', 
     assenti: p => { p.reclute = p.reclute.filter(id => id !== R.squadra(p)[2]); p[ruolo(p.salvate.storia[0].gruppi[0][2])] = null; },
     posti: p => { p.completate.castello = p.completate.tribunale = 0; for (const id of R.squadra(p).slice(3)) R.lasciaRecluta(p, id); p.salvate.storia[0].gruppi = [R.squadra(tutto())]; },
     ruoli: p => { const [a, b] = D.generali.rivali.tra; p.salvate.storia[0].gruppi = [['lui', 'lei', a, b]]; },
-    ulti: p => { R.scegliUlti(p, R.ultiAperte(p).at(-1)); R.salvaSquadra(p, 'storia', undefined, 0); p.nodi = []; p.ulti = R.ultiAperte(p)[0]; },
+    ulti: p => { R.scegliUlti(p, R.ultiAperte(p).at(-1)); R.salvaSquadra(p, 'storia', undefined, 0); p.ultiComprate = []; p.ulti = R.ultiAperte(p)[0]; },
   };
   for (const [tipo, rovina] of Object.entries(casi)) {
     const p = tutto(); R.salvaSquadra(p, 'storia'); rovina(p);

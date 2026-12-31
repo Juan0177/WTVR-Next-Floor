@@ -12,7 +12,7 @@ const separati = (p, q) => p[0] + p[2] <= q[0] || q[0] + q[2] <= p[0] || p[1] + 
 
 // Una partita vera a metà di uno scontro, senza stanza. L'animazione non c'è: si segna che cosa partirebbe
 function scontro({ regione = 'castello', piano = 3, lingua = 'it', l = 640, a = 360, attore = 'lei', gilda = false, squadra = null } = {}) {
-  const pr = R.nuoviProgressi();
+  const pr = require('./carica').tutteLeUlti(R, R.nuoviProgressi());
   for (const m of [pr.completate, pr.vinti]) for (const id in m) m[id] = 1;
   pr.reclute = Object.keys(D.personaggi).filter(id => D.personaggi[id].ruolo !== 'protagonista' && !R.dellaGilda(id));
   const stato = D.regioni[regione].stagioni && !squadra ? (s => (R.entraMeta(s), s))(R.iniziaRun(R.tuttaLaGilda(pr), 7, false, regione)) : squadra ? R.nuovaRun(7, pr, false, regione, 0, null, squadra) : gilda ? R.iniziaGilda(pr, 7, regione, Object.keys(R.dati.gilda.personaggi)) : R.nuovaRun(7, pr, false, regione);

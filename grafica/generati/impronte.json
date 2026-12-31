@@ -1,6 +1,6 @@
 {
- "tutto": "f25a3ddb8ef26104",
- "file": "4083c27a948a4dc5",
+ "tutto": "edf385fb82746b5f",
+ "file": "fd9dd3525cadd83c",
  "voci": {
   "lib/carattere.png": "6af0c8ae5eb388ce",
   "segnaposto/agguato.png": "7ddb13fdf39686a6",
@@ -528,6 +528,7 @@
   "segnaposto/passo-marina.png": "929948cd6c019747",
   "segnaposto/passo-mercante.png": "02f5d20d92c6ffb0",
   "segnaposto/passo-nerina.png": "4210d03f7104c694",
+  "segnaposto/passo-ottavia.png": "28e60cd9ebc76014",
   "segnaposto/passo-passante.png": "78a716aace5c32f8",
   "segnaposto/passo-pietra.png": "9905c0712f322ae8",
   "segnaposto/passo-prefica.png": "5f9458a4cccc3659",
@@ -565,6 +566,7 @@
   "segnaposto/scudoRotto.png": "9e3c069354acadb3",
   "segnaposto/scudoSu.png": "47e2f504adfaaa83",
   "segnaposto/secchio.png": "7d7d7fccc24edf72",
+  "segnaposto/sede-armi.png": "4111e4572982f7ab",
   "segnaposto/sede-gilda.png": "1e64692a92b0f4b9",
   "segnaposto/selva.png": "cbcd5a0275cf5b09",
   "segnaposto/sfondo-lontano-arena.png": "5d447da6a979b5f9",

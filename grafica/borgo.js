@@ -5,6 +5,8 @@ const VERSI = { giu: [0, 1], su: [0, -1], sinistra: [-1, 0], destra: [1, 0] };
 const TAPPE = 5;                              // quante ne conta "progresso"
 const versoDa = (dx, dy) => (Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'sinistra' : 'destra') : dy < 0 ? 'su' : 'giu');
 
+const segnoSala = id => 'sala' + id[0].toUpperCase() + id.slice(1);   // la sezione della sala d'armi già annunciata, tra le scene viste
+
 class Passante {
   constructor(borgo, foglio, x, y, verso = 'giu') {
     Object.assign(this, { x, y, verso, daX: x, daY: y, avanzo: 1, piede: 0 });
@@ -67,6 +69,9 @@ class Borgo extends Phaser.Scene {
   // La gilda: 0 non se ne parla ancora, 1 c'è il cantiere, 2 è costruita
   get sede() { const { progressi } = this.partita; return progressi.gilda ? 2 : R.gildaAperta(progressi) ? 1 : 0; }
 
+  // La sala d'armi: il cortile di Ottavia, da quando si è finita la prima zona che vende qualcosa
+  get salaAperta() { return R.bottegaAperta(this.partita.progressi); }
+
   // I boss sono usciti dalle tombe: il becchino non c'è più, e nel cimitero si è aperta una fossa
   get risorti() { return R.stampedeArrivata(this.partita.progressi); }
 
@@ -104,7 +109,7 @@ class Borgo extends Phaser.Scene {
   carica(nome, [x, y, verso]) {
     for (const o of this.mondo) o.destroy();
     this.mondo = []; this.gente = []; this.gruppo = []; this.strada = null;
-    const m = this.mappa = mappaDi(nome, this.livello, this.sede, this.partita.progressi.tornati, this.risorti), [sotto, sopra] = ASPETTO.borgo.mappe[disegnoDi(nome, m.livello)];
+    const m = this.mappa = mappaDi(nome, this.livello, this.sede, this.partita.progressi.tornati, this.risorti, this.salaAperta), [sotto, sopra] = ASPETTO.borgo.mappe[disegnoDi(nome, m.livello)];
     this.nome = nome;
     this.chiuse = caselleChiuse(m);
     this.nelMondo(this.add.image(0, 0, sotto).setOrigin(0).setDepth(-1));
@@ -143,12 +148,12 @@ class Borgo extends Phaser.Scene {
     this.cose.clear();
     for (const o of this.mappa.oggetti) if (o.cambia) {
       const id = o.capo || o.tipo, foglio = ASPETTO.borgo.cose[id][+this.cambiata(o)];
-      this.cose.set(id, this.nelMondo(this.add.image(o.x * CASELLA + o.l * CASELLA / 2, (o.y + 1) * CASELLA, foglio).setOrigin(0.5, 1).setDepth((o.y + 1) * CASELLA - 1)));
+      this.cose.set(id, this.nelMondo(this.add.image(o.x * CASELLA + o.l * CASELLA / 2, (o.y + 1) * CASELLA, foglio).setOrigin(0.5, 1).setDepth((o.y + 1 - (o.cortile ? o.a - 1 : 0)) * CASELLA - 1)));
     }
     if (this.nome === 'cimitero') for (const { capo, x, y, l } of TOMBE) if (R.tombaAperta(this.partita.progressi, capo)) this.luci.accendi({ x: x * CASELLA + l * CASELLA / 2, y: y * CASELLA + 6 }, [l * 14 + 8, l * 10 + 4, 0], 'ombre');
   }
   // Quale dei suoi disegni ha adesso: 0 com'era, 1 com'è diventato, e per l'albero 2 dopo che il becchino è sparito
-  cambiata(o) { return o.tipo === 'fossaComune' ? 0 : o.tipo === 'fontana' ? this.risorti : o.tipo === 'alberoSecco' && this.risorti && this.nome === 'borgo' ? 2 : o.tipo === 'sedeGilda' ? this.sede > 1 : o.capo ? R.tombaAperta(this.partita.progressi, o.capo) : this.nome === 'cimitero' || this.partita.scene.includes('cimitero'); }
+  cambiata(o) { return ['fossaComune', 'salaArmi'].includes(o.tipo) ? 0 : o.tipo === 'fontana' ? this.risorti : o.tipo === 'alberoSecco' && this.risorti && this.nome === 'borgo' ? 2 : o.tipo === 'sedeGilda' ? this.sede > 1 : o.capo ? R.tombaAperta(this.partita.progressi, o.capo) : this.nome === 'cimitero' || this.partita.scene.includes('cimitero'); }
   // Davanti il protagonista scelto, dietro gli altri. Chi segue parte dalla stessa casella ed esce al primo passo
   formaGruppo(dove) {
     const { progressi, squadra } = this.partita, capo = squadra.protagonista;
@@ -371,6 +376,7 @@ class Borgo extends Phaser.Scene {
   }
   async battute(nome) {
     if (nome === 'sede') return this.annuncioGilda();
+    if (nome === 'sala') return this.annuncioSala();
     const voci = ASPETTO.borgo.scene[nome];
     for (let i = 0; i < voci.length; i++) await this.dice(this.chiunque(voci[i]), () => this.t(`scene.${nome}.${i}`));
   }
@@ -400,6 +406,7 @@ class Borgo extends Phaser.Scene {
       p.scene.push('autografo');
       p.salva();
     } else if (g.id === 'becchino' && !p.scene.includes('cimitero')) await this.fiorisce();
+    else if (g.id === 'ottavia' && !p.scene.includes('ottavia')) { await this.battute('ottavia'); this.segnaScena('ottavia'); }
     else if (g.id === 'strega' && !p.scene.includes('incontro')) {   // la prima volta si presenta
       await this.battute('incontro');
       const numero = R.donoStrega(p.progressi);
@@ -420,7 +427,7 @@ class Borgo extends Phaser.Scene {
       return p.schermate.vai('tomba');
     }
     if (g.id === 'mercante') return this.partita.schermate.vai('negozio');
-    if (['fabbro', 'strega', 'capogilda'].includes(g.id)) { g.metti(g.x, g.y, prima); return this.partita.schermate.vai(g.id === 'capogilda' ? 'gilda' : g.id); }
+    if (['fabbro', 'strega', 'capogilda', 'ottavia'].includes(g.id)) { g.metti(g.x, g.y, prima); return this.partita.schermate.vai({ capogilda: 'gilda', ottavia: 'bottega' }[g.id] || g.id); }
     if (!g.casa.vaga) { g.verso = prima; g.disegna(); }
   }
   // La prima volta il becchino racconta del cimitero, e l'albero secco cambia colore davanti a tutti
@@ -500,15 +507,29 @@ class Borgo extends Phaser.Scene {
   // Il villaggio è cresciuto, ha riaperto il fabbro, c'è posto per un compagno in più, c'è la gilda o si è accesa la luce della strega: lo si dice una volta, perché ci sono cose nuove da fare
   daDire() {
     const { partita: p } = this;
-    return [['cresciuto', this.livello > 1], ['forgia', R.forgiaAperta(p.progressi)], ['ricco', this.livello > 3], ['squadra', p.progressi.completate[D.generali.squadraGrande.dopo] > 0], ['sesto', p.progressi.completate[D.generali.squadraPiena.dopo] > 0], ['cantiere', this.sede > 0], ['sede', this.sede > 1], ['strega', R.stregaAperta(p.progressi)]].filter(([s, vale]) => vale && !p.scene.includes(s)).map(([s]) => s);
+    return [['cresciuto', this.livello > 1], ['forgia', R.forgiaAperta(p.progressi)], ['ricco', this.livello > 3], ['squadra', p.progressi.completate[D.generali.squadraGrande.dopo] > 0], ['sesto', p.progressi.completate[D.generali.squadraPiena.dopo] > 0], ['cantiere', this.sede > 0], ['sede', this.sede > 1], ['strega', R.stregaAperta(p.progressi)], ['sala', this.nuoveSezioni().length > 0]].filter(([s, vale]) => vale && !p.scene.includes(s)).map(([s]) => s);
   }
   async cresciuto() {
     const { partita: p } = this;
     for (const nuova of this.daDire()) {
+      const lette = nuova === 'sala' ? this.nuoveSezioni().map(segnoSala) : [nuova];
       await this.battute(nuova);
-      p.scene.push(nuova);
+      p.scene.push(...lette);
       p.salva();
     }
+  }
+  // Le sezioni della sala d'armi aperte e non ancora annunciate. Quella delle substat si nomina solo se ha la sua pagina
+  nuoveSezioni() {
+    const { partita: p } = this;
+    return R.sezioniBottega(p.progressi).filter(({ id, aperta }) => aperta && !p.scene.includes(segnoSala(id)) && (id !== 'substat' || p.schermate?.substat)).map(({ id }) => id);
+  }
+  // Un avviso solo, quante che siano: chi arriva da un salvataggio più avanti le legge tutte insieme
+  annuncioSala() {
+    const nuove = this.nuoveSezioni(), apre = nuove.includes('ulti');
+    return this.dice(this.cosa('avviso'), () => {
+      const voci = nuove.map(id => this.t('sala.sezioni.' + id)), ultima = voci.pop();
+      return this.t(apre ? 'sala.apre' : 'sala.nuovo', { elenco: voci.length ? `${voci.join(', ')} ${this.t('sala.e')} ${ultima}` : ultima });
+    });
   }
   // John e Jane si parlano, uno di fronte all'altra
   async duetto(nome) {

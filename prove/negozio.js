@@ -1,4 +1,4 @@
-// Il negozio: armi e armature in caselle uguali, i dettagli solo del pezzo scelto, tutto dentro al suo riquadro: node --test prove/negozio.js
+// Il negozio, e il gear per le ulti nella sala d'armi, che ha la stessa pagina: armi e armature in caselle uguali, i dettagli solo del pezzo scelto, tutto dentro al suo riquadro: node --test prove/negozio.js
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const { ASPETTO, DATI, TESTI, R, schermata, dentro } = require('./schermata'), D = R.dati, TUTTI = Object.keys(D.personaggi), REGIONI = Object.keys(DATI.regioni);
 // quante: regioni finite; livello(massimo): a che livello è ogni pezzo che si può avere; trovati: se i boss battuti hanno già lasciato i loro
@@ -11,10 +11,11 @@ function progressi(quante, livello, oro, trovati = true) {
   p.oro = oro;
   return p;
 }
-function apri(lingua, largo, alto, pr, ramo, pezzo) {
-  const S = schermata(lingua, largo, alto, S => S.negozio(S.corpo, S.partita));
+// luogo: 'negozio', o 'bottega' per la sezione del gear della sala d'armi
+function apri(lingua, largo, alto, pr, ramo, pezzo, luogo = 'negozio') {
+  const S = schermata(lingua, largo, alto, S => S[S.luogo === 'bottega' ? 'bottega' : 'negozio'](S.corpo, S.partita));
   Object.assign(S.partita.progressi, pr);
-  Object.assign(S, { luogo: 'negozio', ramo, pezzo });
+  Object.assign(S, { luogo, parte: luogo === 'bottega' ? 'gear' : null, ramo, pezzo });
   S.rifai();
   return S;
 }
@@ -24,10 +25,12 @@ const nome = (S, id) => S.partita.t('gear.' + id), CASI = [['inizio', 1, () => 0
 
 for (const [largo, alto] of [[640, 360], [851, 424], [1276, 636], [360, 640], [412, 747], [541, 981]]) for (const lingua of Object.keys(TESTI)) for (const [caso, ...come] of CASI) test(`${largo}x${alto} ${lingua}, ${caso}`, () => {
   const pr = progressi(...come), { alta } = ASPETTO.negozio.casella;
-  for (const ramo of TUTTI.filter(id => R.disponibile(pr, id))) for (const pezzo of [...R.inNegozio(pr, ramo), ...ignoti(pr, ramo)]) {
-    const S = apri(lingua, largo, alto, structuredClone(pr), ramo, pezzo), { corpo: f, cornice: c, taglio } = S, chi = `${ramo} ${pezzo}`;
+  const elenchi = { negozio: ramo => [...R.inNegozio(pr, ramo), ...ignoti(pr, ramo)], bottega: ramo => R.inBottega(pr, ramo) };
+  for (const luogo of ['negozio', 'bottega']) for (const ramo of TUTTI.filter(id => R.disponibile(pr, id))) for (const pezzo of elenchi[luogo](ramo)) {
+    const S = apri(lingua, largo, alto, structuredClone(pr), ramo, pezzo, luogo), { corpo: f, cornice: c, taglio } = S, chi = `${luogo} ${ramo} ${pezzo}`;
+    assert.deepEqual([S.ramo, S.pezzo], [ramo, pezzo]);
     const caselle = f.tocchi.filter(t => t.a === alta);
-    assert.equal(caselle.length, R.inNegozio(pr, ramo).length + ignoti(pr, ramo).length, chi);
+    assert.equal(caselle.length, elenchi[luogo](ramo).length, chi);
     assert.equal(new Set(caselle.map(t => t.l)).size, 1, 'larghe uguali');
     const spazio = largo > alto ? largo - ASPETTO.negozio.lato(largo) : largo;
     for (const q of f.scritte) {
@@ -36,7 +39,7 @@ for (const [largo, alto] of [[640, 360], [851, 424], [1276, 636], [360, 640], [4
       if (sua) { assert.ok(dentro(q, sua), `${chi}: "${q.t}" esce dalla casella`); assert.ok(!f.scritte.some(o => o !== q && o.x < q.x + q.l && q.x < o.x + o.l && o.y < q.y + q.a && q.y < o.y + o.a), `${chi}: "${q.t}" è coperta`); }
     }
     // Il riquadro del pezzo scelto: niente esce e niente si copre
-    const q = largo > alto ? { x: spazio, y: 41 + S.altoTab(), l: largo - spazio, a: alto - 41 - S.altoTab() } : { x: 0, y: alto - ASPETTO.negozio.sotto, l: largo, a: ASPETTO.negozio.sotto };
+    const cima = luogo === 'bottega' ? 37 + ASPETTO.sala.stacco + ASPETTO.sala.alta : 41 + S.altoTab(), q = largo > alto ? { x: spazio, y: cima, l: largo - spazio, a: alto - cima } : { x: 0, y: alto - ASPETTO.negozio.sotto, l: largo, a: ASPETTO.negozio.sotto };
     const scritte = c.scritte.filter(t => t.x >= q.x && t.y >= q.y), tasti = c.pulsanti.filter(b => b.y >= q.y && b.x >= q.x);
     for (const t of scritte) {
       assert.ok(dentro(t, q), `${chi}: "${t.t}" esce dal riquadro`);
@@ -116,7 +119,7 @@ test('meglio è solo ciò che alza qualcosa e non toglie niente', () => {
   assert.equal(esito('cannone'), 'peggiore', 'al primo livello non ha niente di buono');
   assert.equal(esito('cannone', q => { q.gear.cannone = 8; }), 'incerto', 'il doppio dell\'attacco, meno vita');
   assert.equal(esito('lamaMeridiana', q => { q.gear.lamaMeridiana = 5; }), 'incerto', 'colpi forti al posto del danno critico');
-  const base = q => { q.nodi = Object.keys(DATI.nodi); q.equip.lui.arma = 'spada'; q.gear.spada = 10; q.gear.lamaCrocevia = R.livelloMassimo(q, 'lamaCrocevia') - 1; };
+  const base = q => { q.ultiComprate = [...R.ultiInVendita]; q.equip.lui.arma = 'spada'; q.gear.spada = 10; q.gear.lamaCrocevia = R.livelloMassimo(q, 'lamaCrocevia') - 1; };
   assert.equal(esito('lamaCrocevia', q => { base(q); assert.ok(R.scegliUlti(q, 'schiena')); }), 'incerto', 'stessi numeri, e la sua ulti non è quella che si porta');
   assert.equal(esito('lamaCrocevia', q => { base(q); assert.ok(R.scegliUlti(q, 'fuocoIncrociato')); }), 'meglio', 'stessi numeri, e la ulti è più forte');
   assert.equal(esito('spada', q => { base(q); q.gear.lamaCrocevia++; q.gear.spada = 9; R.equipaggia(q, 'lamaCrocevia'); }), 'peggiore', 'gli stessi numeri, e si perde la ulti');
@@ -251,15 +254,15 @@ const portabili = (pr, id) => R.ultiDi(id) ? R.ultiAperteDi(pr, id) : ['schiena'
 const PER_ULTI = Object.keys(D.gear).filter(g => R.effettiUlti(g)), unaRiga = f => f.scritte.map(q => q.t).join(' ').replace(/\s+/g, ' ');
 for (const [largo, alto] of [[640, 360], [1276, 636], [360, 640], [390, 844]]) for (const lingua of Object.keys(TESTI)) test(`gear per le ulti ${largo}x${alto} ${lingua}: si legge a quale serve, se adesso è spento e che cosa si perde, e ci sta sempre`, () => {
   const pr = progressi(REGIONI.length, m => m - 1, 1e6), nomi = Object.fromEntries(TUTTI.map((id, i) => [id, i % 2 ? '@@@@@@@@@@' : '']));   // nomi larghi e nomi veri
-  pr.nodi = Object.keys(DATI.nodi);
+  pr.nodi = Object.keys(DATI.nodi); pr.ultiComprate = [...R.ultiInVendita];
   for (const g of PER_ULTI) pr.gear[g] = Math.max(1, R.livelloMassimo(pr, g) - 1);
   for (const ramo of TUTTI) for (const suo of PER_ULTI.filter(g => D.gear[g].per === ramo)) for (const portata of portabili(pr, ramo)) {
     const { slot } = D.gear[suo], q = structuredClone(pr);
     assert.ok(R.equipaggia(q, suo) && (R.ultiDi(ramo) ? R.scegliPropria(q, ramo, portata) : R.scegliUlti(q, portata)));
-    for (const pezzo of R.inNegozio(q, ramo).filter(g => D.gear[g].slot === slot && (D.gear[g].iniziale || PER_ULTI.includes(g)))) {
-      const S = apri(lingua, largo, alto, q, ramo, pezzo), { cornice: c, partita: p } = S, caso = `${ramo}: ${suo} addosso, ${pezzo} scelto, ${portata}`;
+    for (const [luogo, pezzo] of [...R.inNegozio(q, ramo).map(g => ['negozio', g]), ...R.inBottega(q, ramo).map(g => ['bottega', g])].filter(([, g]) => D.gear[g].slot === slot && (D.gear[g].iniziale || PER_ULTI.includes(g)))) {
+      const S = apri(lingua, largo, alto, q, ramo, pezzo, luogo), da = luogo === 'bottega' ? 37 + ASPETTO.sala.stacco + ASPETTO.sala.alta : 41 + S.altoTab(), { cornice: c, partita: p } = S, caso = `${ramo}: ${suo} addosso, ${pezzo} scelto, ${portata}`;
       Object.assign(p.squadra.nomi, nomi); S.rifai();
-      const r = largo > alto ? { x: largo - ASPETTO.negozio.lato(largo), y: 41 + S.altoTab(), l: ASPETTO.negozio.lato(largo), a: alto - 41 - S.altoTab() } : { x: 0, y: alto - ASPETTO.negozio.sotto, l: largo, a: ASPETTO.negozio.sotto };
+      const r = largo > alto ? { x: largo - ASPETTO.negozio.lato(largo), y: da, l: ASPETTO.negozio.lato(largo), a: alto - da } : { x: 0, y: alto - ASPETTO.negozio.sotto, l: largo, a: ASPETTO.negozio.sotto };
       const scritte = c.scritte.filter(t => t.x >= r.x && t.y >= r.y), tasti = c.pulsanti.filter(b => b.y >= r.y && b.x >= r.x), testo = unaRiga(c);
       for (const t of scritte) {
         assert.ok(dentro(t, r), `${caso}: "${t.t}" esce dal riquadro`);
@@ -290,7 +293,7 @@ test('gear per le ulti: ogni effetto si legge in tutte e due le lingue, e un pez
 test('gear per le ulti: nella casella c\'è l\'icona della sua, spenta se chi lo porta ne ha un\'altra', () => {
   const pr = progressi(REGIONI.length, m => m, 0), icone = quale => {
     R.scegliPropria(pr, 'pietra', quale);
-    const S = apri('it', 1276, 636, pr, 'pietra', 'pugni'), viste = [], vera = S.corpo.icona;
+    const S = apri('it', 1276, 636, pr, 'pietra', null, 'bottega'), viste = [], vera = S.corpo.icona;
     S.corpo.icona = function (x, y, nome, scala) { const o = vera.call(this, x, y, nome, scala); if (!scala) viste.push(nome); return o; };
     S.rifai();
     return viste;

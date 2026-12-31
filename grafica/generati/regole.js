@@ -3307,6 +3307,7 @@ const TESTI = {
       nessuno: 'none',
       livello: 'Level {livello}/{massimo}', ora: 'Now: {effetti}', prossimo: 'Next: {effetti}', risultato: '{chi}: {prima} → {dopo}',
       compra: 'Buy for {prezzo} gold', scontato: 'Older level: {percento}% off', manca: '{prezzo} gold, {manca} to go', preso: 'Complete', posseduto: 'Owned', daMettere: 'Replaces the {base}. Put it on under Equipment.',
+      bottega: 'Training Hall', bottegaTesto: 'Shared ultimates. The Skill tree page has their nodes, and the ultimate gear is with everything else up here.', ultiInsieme: '{ulti} ({chi})', dopoZona: '{prezzo} gold, after you finish {regione}', ultiPrima: 'Buy {ulti} first',
       unici: '{capo} drops {numero} unique pieces that are not for sale. Found: {trovati}/{numero}.',
       breve: 'health {vita}, attack {attacco}', attributi: 'Health {vita}, attack {attacco}, speed {velocita}', indossato: 'Equipped', lvBreve: 'lv. {livello}',
       sblocca: 'Unlock for {costo} essence', mancaEssenza: '{costo} essence, you need {manca} more', sbloccato: 'Unlocked', richiede: 'Requires {nodo}', richiedeRegione: 'Opens when you finish {regione}',
@@ -3885,7 +3886,7 @@ const TESTI = {
       incensoCaldo:     { nome: 'Incenso caldo', testo: 'Fuoco sacro cura tutti del {dopo}% della vita invece del {prima}%.' },
       rogoSacro:        { nome: 'Rogo sacro', testo: 'Con Fuoco sacro ognuno dei due fa il {dopo}% del suo attacco invece del {prima}%.' },
       gusciPesanti:     { nome: 'Gusci pesanti', testo: 'Con Testuggine ognuno dei due fa il {dopo}% del suo attacco invece del {prima}%.' },
-      ombraDelGuscio:   { nome: 'All\'ombra del guscio', testo: 'Testuggine cura anche tutti del {dopo}% della vita.' },
+      ombraDelGuscio:   { nome: 'All\'ombra del guscio', testo: 'Testuggine cura anche tutta la squadra: {dopo}% della vita di ognuno.' },
       fumoDenso:        { nome: 'Fumo denso', testo: 'Fumo e cenere toglie ai nemici il {dopo}% di un turno invece del {prima}%.' },
       cenereUtile:      { nome: 'Cenere utile', testo: 'Fumo e cenere dà {dopo} punti abilità invece di {prima}.' },
       passoDoppio:      { nome: 'Passo doppio', testo: 'Danza di lame colpisce {dopo} volte invece di {prima}.' },
@@ -4223,6 +4224,7 @@ const TESTI = {
       nessuno: 'nessuno',
       livello: 'Livello {livello}/{massimo}', ora: 'Ora: {effetti}', prossimo: 'Prossimo: {effetti}', risultato: '{chi}: {prima} → {dopo}',
       compra: 'Compra per {prezzo} oro', scontato: 'Livello superato: -{percento}%', manca: '{prezzo} oro, te ne mancano {manca}', preso: 'Completo', posseduto: 'Posseduto', daMettere: 'Prende il posto di: {base}. Si mette in Equipaggiamento.',
+      bottega: 'Sala d\'armi', bottegaTesto: 'Le ulti condivise. I loro nodi sono nella pagina dello Skill tree, e il gear per le ulti è qui sopra con tutto il resto.', ultiInsieme: '{ulti} ({chi})', dopoZona: '{prezzo} oro, dopo aver finito {regione}', ultiPrima: 'Prima compra {ulti}',
       unici: '{capo} lascia {numero} pezzi unici che non sono in vendita. Trovati: {trovati}/{numero}.',
       breve: 'vita {vita}, attacco {attacco}', attributi: 'Vita {vita}, attacco {attacco}, velocità {velocita}', indossato: 'Indossato', lvBreve: 'liv. {livello}',
       sblocca: 'Sblocca per {costo} essenza', mancaEssenza: '{costo} essenza, te ne mancano {manca}', sbloccato: 'Sbloccato', richiede: 'Richiede {nodo}', richiedeRegione: 'Si apre finendo {regione}',
@@ -4606,7 +4608,7 @@ function creaRegole(DATI) {
   // Una ulti che cura una parte della vita massima, o quella con cui rialza chi è caduto
   const chiCura = (s, k) => [k.di, k.con].map(id => id && unita(s, id)).find(e => e && D.personaggi[e.id].ruolo === 'healer') || healer(s);
   const curaDi = (s, k, u) => piuCure(s, u.pvMax * (u.pv > 0 ? k.curaParte : k.rialza || 0), chiCura(s, k));
-  const scudoDi = (s, k, u) => piuCure(s, u.pvMax * k.scudoParte, chiCura(s, k));
+  const scudoDi = (s, k, u) => (k.di ? piuCure(s, u.pvMax * k.scudoParte, chiCura(s, k)) : Math.round(u.pvMax * k.scudoParte));   // quello delle ulti di John e Jane non cresce con le cure della healer, che può non esserci
   function esitoCura(s, u, quanto, da) {
     quanto = accolta(u, quanto);
     const curato = Math.min(quanto, u.pvMax - u.pv);
@@ -4657,7 +4659,7 @@ function creaRegole(DATI) {
   }
   // Quelle di due compagni insieme: tutte quelle di un personaggio, e quelle che la squadra in campo può fare
   const ultiInDue = Object.keys(D.ulti).filter(id => D.ulti[id].con), inDuePer = idEroe => ultiInDue.filter(id => [D.ulti[id].di, D.ulti[id].con].includes(idEroe));
-  const inDueAperta = (p, id) => p.ultiComprate.includes(id);
+  const inDueAperta = (p, id) => p.ultiComprate.includes(id), zonaUlti = (p, id) => !D.ulti[id].dopo || p.completate[D.ulti[id].dopo] > 0;   // zonaUlti: finita la zona da cui è in vendita
   // Per chi forma la squadra: che cosa fanno insieme questi personaggi, e chi manca. qui: chi è in squadra. conosciuti: tutti quelli che ci possono stare, della storia e della gilda.
   // Solo ciò che riguarda qualcuno in squadra e che i conosciuti possono fare: { id, tipo, tra, attiva, manca, chiusa }. chiusa: la regione da finire prima, o null. daComprare: una ulti in due che non si ha ancora
   // Per una reazione basta uno per elemento: tra sono tutti quelli che la possono fare, manca quelli tra cui scegliere
@@ -4669,7 +4671,7 @@ function creaRegole(DATI) {
       return chi.every(l => l.length) && chi.flat().some(dentro) ? [{ id, tipo: 'reazione', tra: prima(chi.flat()), elementi: [...elementi], attiva: !manca.length, manca, chiusa: null, daComprare: false }] : [];
     };
     return [...Object.keys(D.combinazioni).flatMap(id => insieme(id, 'mosse', D.combinazioni[id].tra)), ...Object.keys(D.sinergie).flatMap(id => insieme(id, 'sinergia', D.sinergie[id].tra)),
-            ...ultiInDue.flatMap(id => insieme(id, 'insieme', [D.ulti[id].di, D.ulti[id].con], D.ulti[id].dopo && !p.completate[D.ulti[id].dopo] ? D.ulti[id].dopo : null, !inDueAperta(p, id))), ...Object.keys(REAZIONI).flatMap(reazione)];
+            ...ultiInDue.flatMap(id => insieme(id, 'insieme', [D.ulti[id].di, D.ulti[id].con], inDueAperta(p, id) || zonaUlti(p, id) ? null : D.ulti[id].dopo, !inDueAperta(p, id))), ...Object.keys(REAZIONI).flatMap(reazione)];
   }
   // I numeri di quelle in "combinazioni", con i nodi e i livelli delle skill che si hanno
   const valoriCombinazione = (p, id) => ({
@@ -7522,9 +7524,9 @@ function creaRegole(DATI) {
     return ev;
   }
 
-  // Uno scudo in parti della vita di ognuno. Quello che viene dal gear di John e Jane non cresce con le cure della healer, che può non esserci
+  // Uno scudo in parti della vita di ognuno
   function scudaParte(s, ev, k, bersagli) {
-    for (const b of bersagli) { const scudo = k.di ? scudoDi(s, k, b) : Math.round(b.pvMax * k.scudoParte); if (scudo > b.scudo) cambia(ev, b, { scudo }, 'scudo', { valore: scudo - b.scudo }); }
+    for (const b of bersagli) { const scudo = scudoDi(s, k, b); if (scudo > b.scudo) cambia(ev, b, { scudo }, 'scudo', { valore: scudo - b.scudo }); }
   }
 
   // Schiena contro schiena: ognuno tiene il conto degli attacchi nemici che restano, uguale per tutti
@@ -8491,7 +8493,7 @@ function creaRegole(DATI) {
     if (k.raffica) return { colpi: k.raffica, danno: Math.round(dannoFuoriTurno(s, unita(s, k.di), k.moltRaffica)) };
     const autori = k.di ? autoriDi(s, id) : [], [eroe] = autori, percento = x => Math.round(x * 100), spalla = k.con ? autori.find(e => D.personaggi[e.id].ruolo === 'spalla') : eroe;
     const altri = { percentoCerto, ...(k.maledice && valoriMaledizione(s, k)), ...(k.nonMorto && { percentoTolta: percento(k.nonMorto) }), ...(k.pieno && { pieno: Math.round(dannoSkill(s, null, id) * k.pieno) }), ...(k.colpi && { colpi: k.colpi }), ...(k.perPunto && { ognuno: Math.round(dannoSkill({ ...s, punti: 1 }, null, id) - dannoSkill({ ...s, punti: 0 }, null, id)) }), ...(k.perBrace && { ognuna: Math.round(eroe.attacco * k.perBrace * conArma(eroe, 'piuBraci') * grinta(eroe) * tifo(s)) }),
-                    ...(k.scudoParte && { percentoScudo: Math.round(piuCure(s, k.scudoParte * 1000) / 10) }), ...(k.benediceTutti && { percentoBenedice: percento(benedice(s)), usi: usiBenedizione(s) }), ...(k.punti && { punti: k.punti }), ...(k.granitoTutti && { colpi: k.granitoTutti, percentoPara: percento(paraGranito(s)) }),
+                    ...(k.scudoParte && { percentoScudo: k.di ? Math.round(piuCure(s, k.scudoParte * 1000) / 10) : percento(k.scudoParte) }), ...(k.benediceTutti && { percentoBenedice: percento(benedice(s)), usi: usiBenedizione(s) }), ...(k.punti && { punti: k.punti }), ...(k.granitoTutti && { colpi: k.granitoTutti, percentoPara: percento(paraGranito(s)) }),
                     ...(k.stordisce && { percentoStordisce: percento(k.stordisce) }), ...(k.esegue && { percentoSotto: percento(k.esegue.sotto), volte: k.esegue.molt }), ...(k.vigila && { colpi: k.vigila, percentoSmorza: percento(smorza(s)), [k.con ? 'risposta' : 'danno']: Math.round(dannoFuoriTurno(s, spalla, D.passive.fuoriTurno.molt)) }), ...(k.cova && { ...valoriBraci(s), turni: k.cova }), ...(k.sangue && { turni: k.sangue.turni, dura: k.sangue.dura, percentoSangue: percento(k.sangue.parte) }),
                     ...(k.filoPieno && { filo: filoMassimo(s) }), ...(k.rogo && { brucia: dannoRogo(s, eroe, k, null), turni: k.rogo.turni }), ...(k.corrode && { [k.con ? 'turniCorrode' : 'turni']: k.corrode, percentoCorrode: percento(REAZIONI.corrosione.difesa) }), ...(k.rigenera && { turni: k.rigenera, percentoTurno: Math.round(D.skill.germogli.parte * conArma(eroe, 'piuCure') * piuSkill(s, 'germogli') * 100) }),
                     ...(k.tuoni && { colpi: k.tuoni, percentoTuono: percento(D.skill.sovraccarico.piu * piuSkill(s, 'sovraccarico')) }), ...(k.raccoglie && { ognuna: Math.round(dannoSkill(s, eroe, id) * k.raccoglie / k.molt) }), ...(k.risana && { percentoRisana: percento(k.risana) }), ...(k.mira && { mira: k.mira, energia: k.energia }), ...(k.impeto && { percentoImpeto: percento(k.impeto * D.ulti.carica.spinta), percentoSpinta: percento(D.ulti.carica.spinta) }) };
@@ -9005,13 +9007,13 @@ function creaRegole(DATI) {
   const ultiInVendita = [...ultiCondivise.slice(1), ...ultiInDue], gruppoUlti = id => (!D.ulti[id].con ? 'coppia' : dellaGilda(D.ulti[id].di) ? 'gilda' : 'storia');
   const autoriUlti = id => (D.ulti[id].con ? [D.ulti[id].di, D.ulti[id].con] : [...idProtagonisti]);
   // Se ne può già parlare: la zona che la mette in vendita si può giocare, e nessuno dei due è ancora un segreto
-  const ultiNota = (p, id) => (!D.ulti[id].dopo || regioneAperta(p, D.ulti[id].dopo)) && (gruppoUlti(id) !== 'gilda' || !!p.gilda) && autoriUlti(id).every(x => !dellaGilda(x) || nellaGilda(p, x));
+  const ultiNota = (p, id) => (!D.ulti[id].dopo || regioneAperta(p, D.ulti[id].dopo)) && (gruppoUlti(id) !== 'gilda' || !!p.gilda) && autoriUlti(id).every(x => (dellaGilda(x) ? nellaGilda(p, x) : disponibile(p, x)));
   const prezzoUlti = id => { const { prezzi } = D.bottega; return D.ulti[id].prezzo ?? prezzi[D.ulti[id].dopo ?? 'senza'] ?? Object.values(prezzi).at(-1); };
   // Perché non si può comprare: 'presa', 'chiusa' (la sezione), 'zona' (da finire prima), 'persone' (manca uno dei due), 'oro', o null se si può
   function bloccoAcquisto(p, id) {
     if (p.ultiComprate.includes(id)) return 'presa';
     if (!ultiInVendita.includes(id) || !sezioneAperta(p, 'ulti')) return 'chiusa';
-    if (D.ulti[id].dopo && !p.completate[D.ulti[id].dopo]) return 'zona';
+    if (!zonaUlti(p, id)) return 'zona';
     if (!autoriUlti(id).every(x => disponibile(p, x))) return 'persone';
     return p.oro < prezzoUlti(id) ? 'oro' : null;
   }
@@ -9066,7 +9068,7 @@ function creaRegole(DATI) {
   // Uno scontro solo, per conoscere un personaggio prima di comprarlo, con due che fanno reazione con lui. Sono tutti com'è chi arriva, anche se si hanno già. Non dà niente
   function iniziaSaggio(p, seme, id) {
     if (!p.gilda || !nellaGilda(p, id)) return null;
-    const s = Object.assign(iniziaGilda(tuttaLaGilda({ ...daZero(p), gilda: [] }), seme, DATI.gilda.saggio, [id, ...DATI.gilda.prova[id]]), { saggio: id, adatta: null });
+    const s = Object.assign(iniziaGilda(tuttaLaGilda({ ...daZero(p), gilda: [], ultiComprate: daProvare(p) }), seme, DATI.gilda.saggio, [id, ...DATI.gilda.prova[id]]), { saggio: id, adatta: null });
     iniziaPiano(s, 1);                        // da capo: qui i nemici hanno i numeri della zona
     return s;
   }
@@ -9078,6 +9080,8 @@ function creaRegole(DATI) {
     iniziaPiano(s, 1);
     return s;
   }
+  // Dove si prova qualcosa non si compra: di quelle in due ci sono quelle delle zone già finite
+  const daProvare = p => ultiInDue.filter(id => zonaUlti(p, id));
   // --- Le lezioni al piano terra ---
   const lezioni = Object.keys(D.scuola.lezioni);
   const lezioneDi = s => D.scuola.lezioni[s.scuola.id];
@@ -9086,8 +9090,9 @@ function creaRegole(DATI) {
   // Sono tutti com'è chi comincia: conta la meccanica, non quanto si è forti. I progressi di chi gioca non si toccano
   function iniziaLezione(p, id, seme = D.scuola.seme) {
     if (!lezioni.includes(id) || !lezioneAperta(p, id)) return null;
-    const { regione, squadra: chi, ulti, proprie = {}, completate = [] } = D.scuola.lezioni[id], nuovi = { ...nuoviProgressi(), guida: p.guida, proprie, ultiComprate: [...ultiInVendita] };
+    const { regione, squadra: chi, ulti, proprie = {}, completate = [] } = D.scuola.lezioni[id], nuovi = { ...nuoviProgressi(), guida: p.guida, proprie };
     for (const x of completate) nuovi.completate[x] = 1;
+    nuovi.ultiComprate = daProvare(nuovi);
     const s = nuovaRun(seme, chi.some(dellaGilda) ? { ...tuttaLaGilda({ ...nuovi, gilda: [] }), proprie } : nuovi, false, regione, 0, null, chi);
     Object.assign(s, { scuola: { id, passo: 0, fatte: 0 }, adatta: null, contatore: 0, energia: 0, ...(ulti && { ulti }) });
     iniziaPiano(s, 1);
@@ -9308,9 +9313,16 @@ function creaRegole(DATI) {
   const SOGLIE = [2, 5, 9, 14, 16, 19, 23, 28, 34, 38, 43, 49, 56, 64, 74, 84, 95, 106, 118], livelloDi = esperienza => 1 + SOGLIE.filter(n => esperienza >= n).length;
   // Fino alla versione 52 le ulti di John e Jane si aprivano con un nodo dello skill tree
   const APRIVANO = { tempesta: { nodo: 'apreTempesta', costo: 24 }, schiena: { nodo: 'apreSchiena', costo: 30 }, adesso: { nodo: 'apreAdesso', costo: 36 }, bottaERisposta: { nodo: 'apreBotta', costo: 42 }, tuttoONiente: { nodo: 'apreTutto', costo: 48 }, promessa: { nodo: 'aprePromessa', costo: 150 } };
-  // I quattro nodi andati nella sala d'armi hanno lasciato il posto a uno piccolo: chi li aveva ha anche quello, senza il quale non avrebbe quelli dopo
+  // I quattro nodi andati nella sala d'armi hanno lasciato il posto a uno piccolo: chi li aveva ha anche quello, senza il quale non avrebbe quelli dopo.
+  // Adesso sono in fila, e prima no: chi ne aveva uno ha anche quelli che gli stanno prima
   const AL_POSTO = { ultiIntesa: 'coppia_0_1', ultiFuoco: 'coppia_3_1', ultiCritica: 'coppia_5_3', ultiForte: 'coppia_6_1' };
-  const conosciuti = nodi => nodi.filter(id => Object.hasOwn(D.nodi, id)), senzaApre = nodi => [...new Set(nodi.filter(id => !Object.values(APRIVANO).some(x => x.nodo === id)).flatMap(id => [id, ...(AL_POSTO[id] ? [AL_POSTO[id]] : [])]))];
+  const conosciuti = nodi => nodi.filter(id => Object.hasOwn(D.nodi, id)), finoA = id => (id ? [...finoA(nodoPrecedente(id)), id] : []);
+  const senzaApre = nodi => [...new Set(nodi.filter(id => !Object.values(APRIVANO).some(x => x.nodo === id)).flatMap(id => (AL_POSTO[id] ? [...finoA(id), AL_POSTO[id]] : [id])))];
+  // Anche i passaggi vecchi di una run guardano i nodi: quelli che non ci sono più si tolgono prima di cominciare
+  const runSenzaApre = s => {
+    const altra = x => x && { ...x, altra: { ...x.altra, nodi: senzaApre(x.altra.nodi) } };
+    return { ...s, nodi: senzaApre(s.nodi), ...(s.schiera && { schiera: altra(s.schiera) }), ...(s.stampede && { stampede: altra(s.stampede) }) };
+  };
   // Da ogni versione alla successiva
   const conversioni = {
     1: v => ({ ...v, reclute: [], healer: null, equip: { ...v.equip, chierica: nuoviProgressi().equip.chierica } }),   // la 2 aggiunge le reclute
@@ -9388,7 +9400,7 @@ function creaRegole(DATI) {
     50: v => v,                               // la 51 cambia solo la run: la regola dei boss
     51: v => v,                               // la 52 cambia solo la run: la regola dei guardiani
     // la 53 apre la sala d'armi: chi aveva già una ulti condivisa se la tiene, e i nodi che aprivano quelle di John e Jane non ci sono più
-    52: v => ({ ...v, nodi: senzaApre(v.nodi), ultiComprate: [...ultiCondivise.slice(1).filter(id => v.nodi.includes(APRIVANO[id]?.nodo)), ...ultiInDue.filter(id => (D.ulti[id].dopo ? v.completate[D.ulti[id].dopo] > 0 : v.gilda !== null))] }),
+    52: v => ({ ...v, nodi: senzaApre(v.nodi), ultiComprate: [...ultiCondivise.slice(1).filter(id => v.nodi.includes(APRIVANO[id]?.nodo)), ...ultiInDue.filter(id => zonaUlti(v, id) && (D.ulti[id].dopo || v.gilda !== null))] }),
   };
   // Con i costi della 41: chi aveva più energia di quella che serve adesso tiene quella che serve
   const caricheNuove = (nodi, { ulti, energia, energie, proprie }) => ({ energia: Math.min(energia, D.ulti[ulti]?.energia ?? 0),
@@ -9531,10 +9543,7 @@ function creaRegole(DATI) {
     49: (s, p) => { const x = { ...s, bestiario: copia(p.bestiario) }; for (const n of [...s.nemici, ...(s.trono ? [s.trono] : [])]) incontra(x, n.tipo); return x; },   // chi è in campo lo si è già incontrato
     50: s => ({ ...s, nemici: s.nemici.map(n => conRegola(s, n)) }),
     51: conGuardiani,
-    52: (s, p) => {
-      const altra = x => x && { ...x, altra: { ...x.altra, nodi: senzaApre(x.altra.nodi) } };
-      return { ...s, nodi: senzaApre(s.nodi), ultiComprate: [...p.ultiComprate], ...(s.schiera && { schiera: altra(s.schiera) }), stampede: altra(s.stampede) };
-    },
+    52: (s, p) => ({ ...s, ultiComprate: [...p.ultiComprate] }),   // i nodi li ha già sistemati runSenzaApre
   };
   // Restituisce { progressi, altro, run }, oppure null se il testo è rovinato o di una versione sconosciuta.
   // run è la run in corso, o null se non c'è o non si può riprendere: i progressi restano validi.
@@ -9543,6 +9552,7 @@ function creaRegole(DATI) {
     try {
       let { versione, progressi: v, run, ...altro } = JSON.parse(testo);
       const convertito = versione < D.versioneSalvataggio;
+      if (run && versione <= 52) try { run = runSenzaApre(run); } catch { run = null; }
       for (; versione < D.versioneSalvataggio; versione++) {
         v = conversioni[versione](v);
         try { run = run && conversioniRun[versione](run, v); } catch { run = null; }
