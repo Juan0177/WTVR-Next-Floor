@@ -126,6 +126,21 @@ test('la maledizione dura tre turni del nemico, e con Malocchio lui fa meno dann
   }
   assert.deepEqual(visti, [3, 2, 1, 0]);
 });
+test('la maledizione che finisce mentre un nemico carica non conta sul colpo che arriverà, e così dice l\'intenzione', () => {
+  const carica = turni => {
+    const s = scontro('lui', ['chierica'], ['pattoSangue', 'malocchio']), [n] = s.nemici;
+    Object.assign(n, { tipo: 'bruto', mira: 'lui', turni: 0, attesa: 1, maledetto: turni });
+    for (const e of s.eroi) Object.assign(e, { attesa: 5000, guardia: 0, pv: 1e6, pvMax: 1e6 });
+    Object.assign(s, { fase: 'avanza', attore: null });
+    const i = R.previsioni(s).n1;
+    assert.equal(i.tipo, 'carica');
+    R.avanza(s);
+    assert.equal(n.maledetto, turni - 1);
+    assert.equal(R.avanza(s).find(e => e.tipo === 'danno').valore, i.dannoDopo);
+    return i.dannoDopo;
+  };
+  assert.ok(Math.abs(carica(2) - carica(1) * (1 - T.malocchio.danno)) <= 1);
+});
 test('Malocchio: Luce, Cura e Benedizione arrivano a tutta la squadra una volta su quattro, pagando una volta sola', () => {
   const TRE = ['chierica', 'pietra', 'gladiatrice'], due = ['pattoSangue', 'malocchio'];
   const prova = (skill, su, tratti) => Array.from({ length: 2000 }, (_, i) => {

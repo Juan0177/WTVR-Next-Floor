@@ -254,8 +254,8 @@ test('quando la Furia fa crollare tutto non si sceglie chi paga per un round che
   const s = allaTorre(); let ultima = 0;
   for (let i = 0; i < 60000 && R.inCorso(s); i++) {
     sana(s); s.nemici[0].pv = s.nemici[0].pvMax = 1e13;
-    if (s.fase === 'paga') ultima = R.regolaPaga(s).round;
-    const crollo = passo(s).find(e => e.tipo === 'crollo');
+    const ev = passo(s), crollo = ev.find(e => e.tipo === 'crollo');
+    for (const e of ev) if (e.tipo === 'quote') ultima = e.round;   // anche quando resta uno solo in piedi, e non c'è da scegliere
     if (crollo) assert.equal(ultima, crollo.fine);
   }
   assert.equal(s.fase, 'sconfitta'); assert.ok(ultima > 5);

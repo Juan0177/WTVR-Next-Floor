@@ -2280,7 +2280,7 @@ const DATI = {
       combo: { regione: 'cripta', squadra: ['lui', 'lei'], nemici: ['bruto', 'bruto'], vita: 2.6, danno: 0.5, passi: [
         { fai: ['marchio'], su: 0, mostra: 'mossa:marchio', dai: { punti: 3, tocca: 'lei' } },
         { fai: ['affondo'], su: 0, mostra: 'mossa:affondo', dai: { tocca: 'lui' } },
-        { leggi: true, mostra: 'intesa', dai: { tocca: 'lui' } },
+        { leggi: true, mostra: 'intesa', dai: { punti: 3, tocca: 'lui' } },
         { fai: ['spazzata'], mostra: 'mossa:spazzata' },
         { leggi: true, mostra: ['stati:0', 'stati:1'], dai: { tocca: 'lui' } },
         { fai: ['fendente'], su: 0, mostra: 'mossa:fendente' },
@@ -2303,7 +2303,7 @@ const DATI = {
         { fai: ['cura'], su: 'lei', mostra: ['mossa:cura', 'scheda:lei'], dai: { tocca: 'chierica' } },
         { leggi: true, mostra: 'scheda:lei', dai: { tocca: 'chierica' } },
         { fai: ['benedizione'], su: 'lui', mostra: 'mossa:benedizione' },
-        { fai: ['affondo'], su: 0, mostra: 'mossa:affondo', dai: { tocca: 'lui' } },
+        { fai: ['affondo'], su: 0, mostra: 'mossa:affondo', dai: { punti: 2, tocca: 'lui' } },
         { fai: ['luce'], su: 0, mostra: ['mossa:luce', 'ulti:alba'], dai: { eroi: { chierica: { energia: 135 } }, tocca: 'chierica' } },
         { fai: ['alba'], mostra: 'ulti:alba', dai: { tocca: 'lui' } },
         { libero: true },
@@ -2327,7 +2327,7 @@ const DATI = {
         { libero: true },
       ] },
       pietra: { dopo: 'fucina', regione: 'cripta', squadra: ['lui', 'lei', 'pietra'], nemici: ['scheletro', 'arciere'], vita: 3, danno: 1.6, passi: [
-        { fai: ['granito'], mostra: 'mossa:granito', dai: { tocca: 'pietra' } },
+        { fai: ['granito'], mostra: 'mossa:granito', dai: { punti: 4, tocca: 'pietra' } },
         { leggi: true, mostra: ['intenzione:0', 'intenzione:1'], dai: { tocca: 'pietra' } },
         { fai: ['provocazione'], mostra: 'mossa:provocazione' },
         { leggi: true, mostra: ['intenzione:0', 'intenzione:1'] },
@@ -5751,7 +5751,7 @@ function creaRegole(DATI) {
         da = [...new Set(nelTempo.flatMap(k => c.messi[ev.id]?.[k] || []))];
         if (!c.attacco) apre('tempo', []);
         c.attacco.da = [...new Set([...c.attacco.da, ...da])];
-      } else if (!c.attacco && ev.premio) apre('premio', vivi(s.eroi).map(e => e.id));
+      } else if (!c.attacco && ev.premio) apre('premio', (vivi(s.eroi).length ? vivi(s.eroi) : s.eroi).map(e => e.id));
       else if (!c.attacco || (ev.riflesso && c.attacco.tipo !== 'riflesso')) apre('riflesso', c.roccia.length ? [...new Set(c.roccia)] : c.colpito ? [c.colpito] : []);
       const a = c.attacco;
       ev.da = da || a.da;
@@ -8539,10 +8539,11 @@ function creaRegole(DATI) {
         const dopo = azioneDi(finto, n, n.turni + 1), quando = s.tempo + n.attesa + intervallo(n);
         const provoca = provocatore(finto), ancora = provoca && (provoca.provoca ? n.attesa + intervallo(n) < provoca.attesa - EPS : provoca.unione?.turni !== 1);
         ceppiTra(n.attesa + intervallo(n));
+        const allora = { ...n, ...(n.maledetto && { maledetto: n.maledetto - 1 }), ...(n.debole && { debole: n.debole - 1 }), ...(n.afa && { afa: n.afa - 1 }), calore: calore[n.id], braci: braciRestano(s, { braci: resta }), spore: Math.max(0, (n.spore || 0) - 2) };
         const daPagare = !dopo.tutti && oltreQuote(s, n.attesa + intervallo(n));
         if (daPagare) {
           const { possono, conti } = s.quote, chi = [...possono].sort((x, y) => conti[x] - conti[y]).map(id => unita(finto, id)).find(e => e.pv > 0) || tutti[0];
-          const danno = Math.round(dannoNemico({ ...finto, quote: null }, { ...n, ...(n.debole && { debole: n.debole - 1 }), ...(n.afa && { afa: n.afa - 1 }), calore: calore[n.id], braci: braciRestano(s, { braci: resta }), spore: Math.max(0, (n.spore || 0) - 2) }, dopo, chi, false, quando) * barraParti(s));
+          const danno = Math.round(dannoNemico({ ...finto, quote: null }, allora, dopo, chi, false, quando) * barraParti(s));
           esiti[n.id] = { ...riassumi([{ id: chi.id, danno: 0, assorbito: 0, cade: false }], { tipo: 'carica', azione: a.id, tutti: false, pubblico: false }), quota: true, dannoDopo: danno };
           continue;
         }
@@ -8550,7 +8551,7 @@ function creaRegole(DATI) {
         const poi = s.quote && { ...finto, eroi: finto.eroi.map(e => { const { passiva } = D.personaggi[e.id]; return !iniziati.has(e.id) && n.attesa + intervallo(n) >= e.attesa - EPS && usiPassiva(s, passiva) ? { ...e, [passiva]: usiPassiva(s, passiva) } : e; }) };
         const { protegge, colpiti, quota } = dopo.tutti ? { colpiti: tutti } : poi ? colpitiDa(poi, dopo, unita(poi, mirato.id)) : { colpiti: [mirato] };
         const arrivano = colpiti.map(b => {
-          const intero = Math.round(dannoNemico(finto, { ...n, ...(n.debole && { debole: n.debole - 1 }), ...(n.afa && { afa: n.afa - 1 }), calore: calore[n.id], braci: braciRestano(s, { braci: resta }), spore: Math.max(0, (n.spore || 0) - 2) }, dopo, b, !!protegge && alPosto(s, protegge, b), quando) * difesaTra(s, n, n.attesa + intervallo(n)) * (quota ? quota(b) : 1));
+          const intero = Math.round(dannoNemico(finto, allora, dopo, b, !!protegge && alPosto(s, protegge, b), quando) * difesaTra(s, n, n.attesa + intervallo(n)) * (quota ? quota(b) : 1));
           const { danno } = coperto(finto, b) ? { danno: Math.round(intero * (b === parante(finto) ? PA.fallita.solo : PA.fallita.protetto) * tratto(finto, 'parolaData', 'resta', 1)) } : impatto(s, ancora ? b : { ...b, provoca: 0 }, intero);
           return { b, danno, parato: coperto(finto, b) };
         }), suo = incatena(finto, arrivano.filter(x => !x.parato)), colpi = conQuello(arrivano, suo).map(({ b, danno }) => ({ id: b.id, danno, assorbito: 0, cade: !salvo() && !s.quote?.grazia && danno >= b.pv + b.scudo }));
