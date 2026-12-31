@@ -392,15 +392,18 @@ test('perso il Mezzanino non torna nessuno', () => {
   assert.equal(p.rapito, 'lei');
   assert.ok(!s.liberato);
 });
-test('un salvataggio con troppi compagni si legge lo stesso, e i primi restano', () => {
-  const p = partita({ finite: prima(ZONA) }), presi = R.squadra(p).slice(2), tutti = p.reclute.filter((id, i, l) => l.findIndex(x => ruolo(x) === ruolo(id)) === i);
+test('un rapimento che non vale più lascia un compagno di troppo: si legge lo stesso, e i primi restano', () => {
+  const p = rapita({ finite: prima(ZONA) }), tutti = p.reclute.filter((id, i, l) => l.findIndex(x => ruolo(x) === ruolo(id)) === i);
   for (const id of tutti) p[ruolo(id)] = id;
-  assert.ok(R.squadra(p).slice(2).length > R.postiCompagni(p));
+  p.completate[ZONA] = 1;                   // il Mezzanino risulta finito, quindi non manca più nessuno
   p.ripartenza = { regione: 'tribunale', piano: 6, ulti: p.ulti, compagni: [...p.reclute], buff: [], energia: 0, energie: {}, proprie: {}, roundPrecedenti: 0 };
   const { progressi } = rilegge(p);
-  assert.equal(R.squadra(progressi).length, presi.length + 2);
+  assert.equal(progressi.rapito, null); assert.ok(tutti.length > R.postiCompagni(progressi));
+  assert.deepEqual(R.squadra(progressi).slice(2).length, R.postiCompagni(progressi));
   assert.equal(progressi.ripartenza.compagni.length, R.postiCompagni(progressi));
   assert.equal(new Set(progressi.ripartenza.compagni.map(ruolo)).size, progressi.ripartenza.compagni.length);
+  p.rapito = null;
+  assert.equal(R.leggiSalvataggio(R.scriviSalvataggio(p, {}, null)), null, 'senza un rapimento è solo rovinato');
 });
 
 // --- Le zone, da soli ---

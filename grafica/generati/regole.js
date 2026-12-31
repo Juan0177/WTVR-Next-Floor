@@ -9895,10 +9895,11 @@ function creaRegole(DATI) {
       if (v.stampede.buff) p.stampede.buff = Object.fromEntries(['storia', 'gilda'].map(k => [k, noti(v.stampede.buff[k], D.buff)]));
       if (squadreValide(alCompleto(p), v.stampede.squadre)) p.stampede.squadre = copia(v.stampede.squadre);
       p.salvate = leggiSalvate(v.salvate);
-      const inSquadra = stanno(p, compagni(p));   // se i posti sono meno di chi c'è, i primi restano e la partita si legge lo stesso
+      // Troppi compagni sono un salvataggio rovinato. Ma se diceva di un rapimento che adesso non vale, ce n'è uno di troppo senza colpa: i primi restano
+      const ciStanno = lista => { const l = stanno(p, lista); if (l.length < lista.length && !v.rapito) throw new Error('squadra troppo grande'); return l; }, inSquadra = ciStanno(compagni(p));
       for (const ruolo of RUOLI) if (!inSquadra.includes(p[ruolo])) p[ruolo] = null;
       if (v.ripartenza && idRegioni.includes(v.ripartenza.regione)) {   // di una regione che non c'è più si perde solo la ripartenza
-        const suoi = stanno(p, noti(v.ripartenza.compagni, Object.fromEntries(p.reclute.map(id => [id, true]))));
+        const suoi = ciStanno(noti(v.ripartenza.compagni, Object.fromEntries(p.reclute.map(id => [id, true]))));
         const { regione, piano, ulti, proprie, buff, buffGilda, energia, energie, roundPrecedenti, offerta, restano, dimenticati } = v.ripartenza, sua = id => ([...ultiPer(id), ...ultiSole(id)].includes(proprie[id]) ? proprie[id] : ultiDi(id) ?? ''), conSue = [...idProtagonisti.filter(id => proprie[id]), ...p.reclute], due = conMete(regione);
         if (![p, alCompleto(p)].some(x => regioneAperta(x, regione)) || !(pianiDi(regione)[piano - 2]?.raro || (regione === D.stampede.dopo && piano === pianoMiniboss)) || mancaGilda(p, regione)) throw new Error('piano non valido');
         if (!ultiCondivise.includes(ulti)) throw new Error('ulti sconosciuta');

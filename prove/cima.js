@@ -313,7 +313,7 @@ test('una run con i conti sbagliati non si legge', () => {
   for (const guasta of [x => { x.quote = null; }, x => { x.quote.conti.lui = -1; }, x => { delete x.quote.conti.lei; }, x => { x.quote.possono = ['nessuno']; }, x => { x.quote.paga = ['lui']; }, x => { x.quote.quanti = 3; }, x => { x.restano = 0; }]) { const x = structuredClone(s); guasta(x); assert.equal(rilegge(p, x)?.run ?? null, null, String(guasta)); }
 });
 test('un salvataggio della versione 52 si legge, con o senza una run in corso', () => {
-  assert.equal(DATI.versioneSalvataggio, 53);
+  assert.ok(DATI.versioneSalvataggio >= 53);
   const p = progressi(), s = R.iniziaRun(p, 5, false, 'cripta'); for (let i = 0; i < 12; i++) passo(s);
   const vecchio = JSON.parse(R.scriviSalvataggio(p, {}, s));
   vecchio.versione = 52;

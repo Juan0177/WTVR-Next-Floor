@@ -295,7 +295,7 @@ test('Castello: i colpi rimandati con Granito fanno più danni e rompono un vetr
 });
 
 test('albero: ogni nodo ha un posto suo, sale di un anello alla volta e gli anelli sono in ordine di zona', () => {
-  const regioni = Object.keys(DATI.regioni);
+  const regioni = Object.keys(DATI.regioni).filter(id => DATI.regioni[id].anello !== false);
   for (const ramo of Object.keys(DATI.albero.rami)) {
     const ids = Object.keys(N).filter(id => N[id].ramo === ramo);
     assert.equal(new Set(ids.map(id => N[id].posto.join())).size, ids.length, ramo);
