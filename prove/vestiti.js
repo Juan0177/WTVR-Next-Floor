@@ -16,17 +16,17 @@ const SOLO_ICONE = ['carceriere', 'cerusico', 'macellaio', 'cartomante'];
 
 for (const [id, g] of Object.entries(DATI.gear)) test(id, () => {
   if (SOLO_ICONE.includes(g.per)) { assert.ok(ASPETTO.icone.nomi.includes(id), 'senza icona'); assert.ok(!ASPETTO.gear[g.per]); return; }
-  const suo = ASPETTO.gear[g.per], quanti = g.iniziale ? g.livelli.length + 1 : 1;
+  const suo = ASPETTO.gear[g.per], quanti = g.iniziale ? g.tappe.length + 1 : 1;   // uno per tappa, e uno per chi non lo ha ancora comprato
   for (const quali of g.slot === 'armatura' ? ['armatura', 'passi'] : ['arma']) {
     const fogli = suo[quali][id];
-    assert.equal(fogli?.length, quanti, `${quali}: un disegno per livello`);
+    assert.equal(fogli?.length, quanti, `${quali}: un disegno per tappa`);
     const { l, a } = leggi(quali === 'passi' ? ASPETTO.borgo.passi[g.per] : ASPETTO.unita[g.per].foglio), viste = new Set();
     for (const f of fogli) {
       const q = leggi(f);
       assert.deepEqual([q.l, q.a], [quali === 'passi' ? l : l * 3, a], f);
       viste.add(fs.readFileSync(path.join(grafica, f), 'latin1'));
     }
-    if (quali !== 'passi') assert.equal(viste.size, quanti, 'due livelli sono uguali');
+    if (quali !== 'passi') assert.equal(viste.size, quanti, 'due tappe sono uguali');
   }
 });
 

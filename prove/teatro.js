@@ -1,6 +1,7 @@
 // Prove del Teatro: node --test prove/teatro.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, creaRegole } = require('./carica')();
+const { tappa } = require('./gear-vecchio');
 const R = creaRegole(DATI), G = DATI.generali, C = G.contrattacco, EC = DATI.effettiCritici;
 G.critProbabilita = 0;                        // niente caso
 const COMPAGNI = ['chierica', 'pietra', 'gladiatrice', 'fuochista', 'assassino'];
@@ -42,7 +43,7 @@ test('il Teatro si apre finendo l\'Osservatorio, dà pezzi unici suoi, i livelli
   assert.deepEqual(R.uniciDi('teatro').map(id => DATI.gear[id].per).sort(), [...COMPAGNI, 'lei', 'lui'].sort());
   assert.equal(R.portaGear('osservatorio'), true);
   assert.equal(DATI.regioni.teatro.livelloMassimo, 20);
-  for (const [id, g] of Object.entries(DATI.gear)) if (g.iniziale) assert.equal(g.livelli[5].dopo, 'osservatorio', id);
+  for (const [id, g] of Object.entries(DATI.gear)) if (g.iniziale) assert.equal(g.livelli[tappa(DATI, id, 6) - 1].dopo, 'osservatorio', id);
 });
 
 test('cerone: toglie vita a inizio turno, poi uno strato se ne va; non passa il massimo', () => {
@@ -553,7 +554,7 @@ test('carte coperte: Auto le gira e finisce sempre, anche con semi strani', () =
 test('partite intere: nessun conto fuori posto, e il contrattacco scatta spesso', () => {
   let contro = 0;
   for (let i = 0; i < 90; i++) {             // nei gruppi con i ruoli gli Schermidori sono meno: servono più partite per vedere altrettanti contrattacchi
-    const p = progressi({ compagni: COMPAGNI.filter((_, k) => k !== i % 5 && k !== (i + 2) % 5), effetti: { lui: 'eco', lei: 'struccante' }, gear: Object.fromEntries(Object.keys(DATI.gear).filter(id => DATI.gear[id].iniziale).map(id => [id, 6])) });
+    const p = progressi({ compagni: COMPAGNI.filter((_, k) => k !== i % 5 && k !== (i + 2) % 5), effetti: { lui: 'eco', lei: 'struccante' }, gear: Object.fromEntries(Object.keys(DATI.gear).filter(id => DATI.gear[id].iniziale).map(id => [id, tappa(DATI, id, 6)])) });
     for (const id of Object.keys(p.livelli)) p.livelli[id] = 20;
     const s = R.iniziaRun(p, i + 1, false, 'teatro');
     for (let k = 0; k < 6000 && !['sconfitta', 'vittoria'].includes(s.fase); k++) {
