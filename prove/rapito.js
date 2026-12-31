@@ -41,7 +41,7 @@ function passo(s) {
 // Auto fino in fondo. sana: la squadra non cade, per arrivare di sicuro alla fine
 function finoInFondo(s, { sana = false, guarda = () => {} } = {}) {
   for (let i = 0; i < 60000 && R.inCorso(s); i++) {
-    if (sana) for (const l of [s.eroi, s.schiera?.altra.eroi || []]) for (const e of l) if (e.pv > 0) e.pv = e.pvMax;
+    if (sana) for (const l of [s.eroi, s.schiera?.altra.eroi || []]) for (const e of l) if (e.pv > 0) Object.assign(e, { pv: e.pvMax, scudo: e.pvMax * 9 });   // lo scudo: in pochi anche un colpo solo può bastare
     if (sana) for (const n of s.nemici) if (n.pv > 0) n.pv = Math.min(n.pv, Math.ceil(n.pvMax * 0.1));
     passo(s); guarda(s);
   }
