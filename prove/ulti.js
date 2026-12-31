@@ -1,7 +1,6 @@
 // Prove delle ulti di un solo personaggio, quelle della Sacerdotessa e del Guardiano di pietra: node --test prove/ulti.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, creaRegole } = require('./carica')({ difese: false });
-const { primaDeiLivelli, stessiProgressi } = require('./gear-vecchio');
 DATI.generali.critProbabilita = 0;            // niente critici: i danni sono esatti
 const R = creaRegole(DATI);
 const { alba, frana, fuocoIncrociato } = DATI.ulti, G = DATI.generali, PROPRIA = G.energiaPropria;
@@ -117,7 +116,7 @@ test('Auto lancia Alba appena qualcuno è a terra', () => {
 test('salvataggio della versione 25: chi è a metà run può ancora caricare Alba', () => {
   const p = progressi({ quattro: false });
   const s = R.iniziaRun(p, 5, false, 'cripta'), vecchio = JSON.parse(R.scriviSalvataggio(p, {}, s));
-  primaDeiLivelli(DATI, vecchio).versione = 25;
+  vecchio.versione = 25;
   const suo = q => q.eroi.find(e => e.id === 'chierica');
   Object.assign(suo(vecchio.run), { energia: 70, energiaMassima: 100 });
   for (const e of vecchio.run.eroi) delete e.rialzato;
@@ -188,12 +187,11 @@ test('salvataggio della versione 6: energie a zero, non si perde nulla', () => {
   const p = progressi();
   for (const id of Object.keys(p.completate)) if (p.completate[id]) { p.scalati[id] = 10; for (let k = 1; k <= 10; k++) p.materiali.pergamene += R.materialiPiano(id, k).pergamene; }   // la 22 li dà a chi li ha già superati
   const s = R.iniziaRun(p, 3), vecchio = JSON.parse(R.scriviSalvataggio(p, {}, s));
-  primaDeiLivelli(DATI, vecchio).versione = 6;
+  vecchio.versione = 6;
   for (const e of vecchio.run.eroi) delete e.energia;
   const letto = R.leggiSalvataggio(JSON.stringify(vecchio));
   assert.ok(letto.convertito);
-  stessiProgressi(DATI, letto.progressi, { ...p, bestiario: letto.progressi.bestiario });
-  assert.deepEqual(letto.run, { ...s, bestiario: letto.run.bestiario });   // il bestiario lo controlla bestiario.js
+  assert.deepEqual([letto.progressi, letto.run], [{ ...p, bestiario: letto.progressi.bestiario }, { ...s, bestiario: letto.run.bestiario }]);   // il bestiario lo controlla bestiario.js
 });
 
 test('Auto: Rocco salva chi rischia, Clara cura il party ferito, nessuno spreca', () => {

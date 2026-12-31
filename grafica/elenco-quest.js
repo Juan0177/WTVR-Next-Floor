@@ -19,8 +19,8 @@ const Quest = {
   daAssumere: p => (p.progressi.gilda ? R.inVendita(p.progressi) : R.primiGilda).filter(id => id !== DATI.gilda.quest.chi),
   attesi: p => R.inAttesa(p.progressi).length > 0,
   assunto: ({ progressi: q }, id) => !!(R.comprabile(id) ? q.reclute : q.gilda)?.includes(id),
-  // Ha già messo o ritirato una substat, anche se poi l'ha tolta
-  haTirato: q => q.runeUsate > 0,
+  // Ha già usato delle rune dai nani
+  haUsatoRune: q => q.runeUsate > 0,
   gilda: p => (p.progressi.gilda ? { chi: 'capogilda', luogo: 'gilda' } : { apri: 'gilda', luogo: 'cantiere' }),
 
   // Ogni zona della torre è una quest della storia
@@ -103,7 +103,7 @@ const Quest = {
     vena: {
       gruppo: 'secondarie', c: p => R.substatAperte(p.progressi), meta: () => ({ apri: 'vena', luogo: 'vena' }),
       passi(p) {
-        const { progressi: q } = p, usate = Quest.haTirato(q);
+        const { progressi: q } = p, usate = Quest.haUsatoRune(q);
         return [{ id: 'conosci', fatto: p.scene.includes('minatrice'), meta: { chi: 'minatrice', luogo: 'minatrice' } }, { id: 'vinci', fatto: usate || q.rune > 0, valori: { scontri: D.vena.piani.length } },
           { id: 'usa', fatto: usate, meta: { chi: 'minatrice', luogo: 'minatrice' } }];
       },

@@ -1,9 +1,8 @@
 // Bilanciamento delle substat del gear e della Vena: node prove/simula-substat.js [tabella] [run per caso] [solo queste righe] [solo queste colonne] [numeri da provare]
-// Tabelle: tiri (quante rune servono per riempire gli slot di un pezzo, a ogni livello in cui se ne apre uno), zone (la prima volta), finite (le zone già battute, che seguono la squadra), cimitero, stampede, vena (vittorie e durata).
-// Colonne: vuoti sono gli slot com'è il gear appena comprato; base sono le cinque substat che ogni pezzo aveva da subito fino alla versione 64, e che chi c'era già ha ancora; buone è dopo due discese nella Vena a testa, metà rune sull'arma e metà sull'armatura; alte e top hanno in ogni slot aperto una substat voluta, col terzo valore o col quarto.
-// A una colonna si aggiunge con un più: su (gli upgrade dei livelli 5, 10, 15, 20 e 25), refine (quelli che può permettersi chi ha comprato tutto fin lì), otto (tutti e otto): "base+su+refine".
+// Tabelle: zone (la prima volta), finite (le zone già battute, che seguono la squadra), cimitero, stampede, vena (vittorie e durata).
+// Colonne: senza substat; una, dopo una discesa nella Vena a testa (tre substat, due sull'arma e una sull'armatura); piene, con cinque substat volute su ogni pezzo.
 // Righe: solo quelle il cui nome corrisponde a questa espressione, per esempio "arena|castello.*tutto" o "tribunale.*gilda"; "-" le prende tutte. Nella Vena il nome comincia dall'ultima zona finita, e DOVE=1 dice anche com'è andata in ogni zona. Tra parentesi quadre in ogni riga ci sono gli scontri contati per la prima colonna.
-// numeri: JSON da mettere al posto di quelli di DATI, per provare senza toccare il gioco: '{"substat":{"voci":{"attacco":[1,2,3]}},"vena":{"vita":0.8}}'. Con GIOCATORE=attento, per zone e finite, si cambia giocatore; con PROCESSI=2 si usano meno processori.
+// numeri: JSON da mettere al posto di quelli di DATI, per provare senza toccare il gioco: '{"substat":{"voci":{"attacco":3}},"vena":{"vita":0.8}}'. Con GIOCATORE=attento, per zone e finite, si cambia giocatore; con PROCESSI=2 si usano meno processori.
 // Ogni run di una riga ha lo stesso seme in tutte le colonne, e lo stesso a ogni lancio: due lanci con numeri diversi si possono confrontare. Il rumore scritto in fondo a ogni riga è due volte l'errore standard della differenza tra la prima colonna e l'ultima.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
 
@@ -13,63 +12,21 @@ Math.random = () => { stato = (stato + 0x6d2b79f5) | 0; let t = Math.imul(stato 
 const semina = (...cosa) => { stato = 2166136261; for (const c of cosa.join('|')) stato = Math.imul(stato ^ c.charCodeAt(0), 16777619); for (let i = 0; i < 5; i++) Math.random(); };
 const seme = () => Math.floor(Math.random() * 2 ** 31), scegli = l => l[Math.floor(Math.random() * l.length)];
 
-const [tabella = 'tiri', quante, righeSole, colonneSole, numeri] = isMainThread ? process.argv.slice(2) : (workerData?.argomenti || []);
+const [tabella = 'zone', quante, righeSole, colonneSole, numeri] = isMainThread ? process.argv.slice(2) : (workerData?.argomenti || []);
 const { DATI, SEGUE, creaRegole, gioca, para, conCompagni, CASI, SQUADRE } = require('./simula');
 const metti = (dove, cosa) => { for (const [k, v] of Object.entries(cosa)) if (v && typeof v === 'object' && !Array.isArray(v)) metti(dove[k], v); else { if (!(k in dove)) throw new Error('numero che non esiste: ' + k); dove[k] = v; } };
 if (numeri) metti(DATI, JSON.parse(numeri));
 const R = creaRegole(DATI), D = R.dati, ZONE = Object.keys(DATI.regioni);
 
 // --- Le substat di chi gioca -------------------------------------------
-const { vuole: voglie, refineAllaPari: refineDi } = require('./maxati'), vuole = id => voglie(D.personaggi[id]), SB = D.substat;
-// Il modo sensato di spendere: prima riempie gli slot aperti con le stat che vuole, poi ritira il valore più basso. Restituisce quante rune ha speso, 0 se non c'è più niente da fare
-function tira(p, pezzo) {
-  const righe = R.substatDi(p, pezzo), stat = vuole(D.gear[pezzo].per).find(k => !righe.some(([x]) => x === k)), vuoto = righe.findIndex((r, i) => !r[0] && R.slotAperto(p, pezzo, i)), prima = p.rune;
-  if (vuoto >= 0) R.scegliSubstat(p, pezzo, vuoto, stat, seme());
-  else { const posto = righe.reduce((a, r, i) => (r[0] && r[1] < SB.gradi.length - 1 && (a < 0 || r[1] < righe[a][1]) ? i : a), -1); if (posto < 0) return 0; R.ritiraSubstat(p, pezzo, posto, seme()); }
-  return prima - p.rune;
-}
+const { vuole: voglie } = require('./maxati'), vuole = id => voglie(D.personaggi[id]), SB = D.substat;
 const pezziDi = (p, id) => ['arma', 'armatura'].map(slot => p.equip[id]?.[slot]).filter(g => p.gear[g] > 0);
-const refineAllaPari = (g, livello) => refineDi(D, g, livello);
-function vesti(p, ids, intera) {
-  const [colonna, ...piu] = intera.split('+');
-  righe(p, ids, colonna);
-  if (!p.substat) return p;
-  for (const id of ids) for (const g of pezziDi(p, id)) {
-    if (piu.includes('su')) for (let i = 0; i < R.upgradeA(p.gear[g]); i++) R.potenziaSubstat(p, g, seme());
-    if (piu.includes('refine')) p.refine[g] = refineAllaPari(g, p.gear[g]);
-    if (piu.includes('otto')) p.refine[g] = D.crescitaGear.refine.prezzi.length;
-  }
-  return p;
-}
-function righe(p, ids, colonna) {
+const COLONNE = { senza: () => 0, una: posto => [2, 1][posto], piene: () => SB.posti };
+function vesti(p, ids, colonna) {
+  if (!COLONNE[colonna]) throw new Error('colonna che non esiste: ' + colonna);
   p.substat = {};
-  const prima = p.completate[SB.dopo], grado = { alte: 2, top: 3 }[colonna];
-  p.completate[SB.dopo] ||= 1;
-  for (const id of ids) for (const g of pezziDi(p, id)) {
-    if (colonna === 'base') p.substat[g] = { righe: JSON.parse(JSON.stringify(R.substatBase[g])), rune: 0 };
-    if (grado) p.substat[g] = { righe: vuole(id).map((k, i) => (p.gear[g] >= SB.slot[i] ? [k, grado] : [null, 0])), rune: 0 };
-    if (colonna === 'buone') for (p.rune = DATI.vena.rune; p.rune > 0 && tira(p, g););
-  }
-  p.completate[SB.dopo] = prima;
+  for (const id of ids) pezziDi(p, id).forEach((g, i) => { const sue = vuole(id).slice(0, COLONNE[colonna](i)); if (sue.length) p.substat[g] = sue; });
   return p;
-}
-
-// --- Tiri ---------------------------------------------------------------
-// Quante rune finché ogni slot aperto ha una stat voluta, poi finché sono tutte almeno medie, alte, o al massimo
-function tiri({ livello, n }) {
-  const costo = SB.gradi.map(() => []);
-  semina('tiri', livello);
-  for (let i = 0; i < n; i++) {
-    const p = R.nuoviProgressi(), quanto = SB.gradi.map(() => null);
-    p.completate[SB.dopo] = 1; p.gear.spada = livello; p.rune = 1e6;
-    for (let speso = 0; ;) {
-      const righe = R.substatPiene(R.substatDi(p, 'spada'));
-      if (righe.length === SB.slot.filter(x => x <= livello).length) quanto.forEach((q, g) => { if (q === null && righe.every(x => x[1] >= g)) quanto[g] = speso; });
-      const costa = tira(p, 'spada'); if (!costa) break; speso += costa;
-    }
-    quanto.forEach((q, g) => costo[g].push(q));
-  }
-  return { costo };
 }
 
 // --- Zone ----------------------------------------------------------------
@@ -99,12 +56,12 @@ function zona({ regione, caso, squadra, colonna, giocatore, finita, da, n }) {
 let giardino;
 function dueSquadre({ regione, caso, colonna, giocatore, da, n }) {
   const fs = require('node:fs'), sorgente = () => {
-    const t = fs.readFileSync(require('node:path').join(__dirname, 'simula-giardino.js'), 'utf8'), [mio] = t.split('\nif (isMainThread) {'), legge = 'conSquadre(progressi(regione, caso), ';
+    const t = fs.readFileSync(require('node:path').join(__dirname, 'simula-giardino.js'), 'utf8'), [mio] = t.split('\nif (isMainThread) {'), legge = 'const p = progressi(regione, caso), s =';
     if (mio === t || !mio.includes(legge)) throw new Error('simula-giardino.js è cambiato: qui non lo si riconosce più');
-    return mio.replace(legge, 'conSquadre(cambia(progressi(regione, caso)), ');
+    return mio.replace(legge, 'const p = cambia(progressi(regione, caso)), s =');
   };
   giardino ??= new Function('require', 'cambia', sorgente() + '\nreturn { gioca, nuovo };');
-  const esiti = [], G = giardino(x => (x === './carica' ? Object.assign(() => ({ DATI, creaRegole }), require('./carica')) : require(x)), p => vesti(p, [...Object.keys(DATI.personaggi), ...p.gilda], colonna));
+  const esiti = [], G = giardino(x => (x === './carica' ? () => ({ DATI, creaRegole }) : require(x)), p => vesti(p, [...Object.keys(DATI.personaggi), ...p.gilda], colonna));
   for (let i = da; i < da + n; i++) { const t = G.nuovo(); semina('due', regione, caso, i); G.gioca({ regione, caso, giocatore, scelta: 'giusta' }, t); esiti.push({ guardiano: t.guardiano, boss: t.boss }); }
   return esiti;
 }
@@ -183,18 +140,17 @@ function vena({ momento, chi, cura, colonna, giocatore, da, n }) {
   }
   return esiti;
 }
-module.exports = { ATTESE, durataEventi, SCHERMO, tira, vesti, dueSquadre };
+module.exports = { ATTESE, durataEventi, SCHERMO, vesti };
 
-const FA = { tiri: l => [tiri(l)], zone: zona, finite: zona, due: dueSquadre, cimitero: ombra, stampede, vena };
+const FA = { zone: zona, finite: zona, due: dueSquadre, cimitero: ombra, stampede, vena };
 if (!isMainThread && workerData.argomenti) parentPort.on('message', l => parentPort.postMessage(FA[l.fa || tabella](l)));
 else if (require.main === module) {
   if (!FA[tabella]) throw new Error('tabella che non esiste: ' + tabella);
-  const n = Number(quante) || { tiri: 20000, zone: 300, finite: 200, cimitero: 300, stampede: 80, vena: 300 }[tabella], giocatore = process.env.GIOCATORE || (['zone', 'vena'].includes(tabella) ? 'medio' : 'attento');
-  const colonne = colonneSole && colonneSole !== '-' ? colonneSole.split(',') : { zone: ['base', 'vuoti', 'buone', 'top'], vena: ['buone'] }[tabella] || ['base', 'buone'], righe = [];
+  const n = Number(quante) || { zone: 300, finite: 200, cimitero: 300, stampede: 80, vena: 300 }[tabella], giocatore = process.env.GIOCATORE || (['zone', 'vena'].includes(tabella) ? 'medio' : 'attento');
+  const colonne = colonneSole && colonneSole !== '-' ? colonneSole.split(',') : { zone: ['senza', 'una', 'piene'], vena: ['una'] }[tabella] || ['senza', 'piene'], righe = [];
   const solo = nome => !righeSole || righeSole === '-' || new RegExp(righeSole).test(nome), riga = (nome, dati, quali = colonne, passo = 25) => solo(nome) && righe.push({ nome, celle: quali.map(colonna => ({ ...dati, colonna, passo })) });
-  if (tabella === 'tiri') for (const livello of SB.slot) riga(`livello ${livello}`, { livello }, [''], n);
   if (tabella === 'zone') {
-    for (const regione of Object.keys(IN)) for (const caso of ['metà', 'tutto']) for (const squadra of IN[regione]) riga(`${regione.padEnd(13)}${caso.padEnd(6)}${squadra}`, { regione, caso, squadra, giocatore }, colonne.filter(c => !['cripta', 'fucina'].includes(regione) || ['base', 'vuoti'].includes(c.split('+')[0])));
+    for (const regione of Object.keys(IN)) for (const caso of ['metà', 'tutto']) for (const squadra of IN[regione]) riga(`${regione.padEnd(13)}${caso.padEnd(6)}${squadra}`, { regione, caso, squadra, giocatore }, colonne.filter(c => !['cripta', 'fucina'].includes(regione) || c === 'senza'));
     for (const regione of ['giardino', 'pozzo']) for (const caso of ['metà', 'tutto']) riga(`${regione.padEnd(13)}${caso.padEnd(6)}due squadre`, { fa: 'due', regione, caso, giocatore });
   }
   if (tabella === 'finite') for (const regione of Object.keys(IN)) for (const squadra of IN[regione]) riga(`${regione.padEnd(13)}tutto ${squadra}`, { regione, caso: 'tutto', squadra, giocatore, finita: true });
@@ -208,12 +164,11 @@ else if (require.main === module) {
   // L'errore della differenza tra due colonne, run per run: con gli stessi semi una parte del caso se ne va
   const rumore = (a, b, k) => { const pa = parte(a, k), pb = parte(b, k), na = a.reduce((t, e) => t + e[k][1], 0) / a.length, nb = b.reduce((t, e) => t + e[k][1], 0) / b.length; return 2 * Math.sqrt(media(a.map((e, i) => ((e[k][0] - pa * e[k][1]) / na - (b[i][k][0] - pb * b[i][k][1]) / nb) ** 2)) / a.length); };
   const testo = {
-    tiri: ([[e]]) => ['piene', 'medie', 'alte', 'top'].map((nome, g) => `${nome} ${media(e.costo[g]).toFixed(1).padStart(5)} (p95 ${p(e.costo[g], 0.95)})`).join('   ') + `   una discesa ne dà ${DATI.vena.rune}`,
     vena: celle => celle.map(l => `vinte ${pc(media(l.map(e => +e.vinta)))}  round ${media(l.map(e => e.round)).toFixed(1).padStart(4)}/${String(p(l.map(e => e.round), 0.95)).padEnd(3)} turni eroi ${media(l.map(e => e.eroi)).toFixed(0).padStart(3)}/${String(p(l.map(e => e.eroi), 0.95)).padEnd(3)} nemici ${media(l.map(e => e.nemici)).toFixed(0).padStart(3)}/${String(p(l.map(e => e.nemici), 0.95)).padEnd(3)} minuti ${media(l.map(e => e.minuti)).toFixed(1)}/${p(l.map(e => e.minuti), 0.95).toFixed(1)} (oltre 5: ${pc(media(l.map(e => +(e.minuti > 5)))).trim()})  ${process.env.DOVE ? [...new Set(l.map(e => e.regione))].map(z => { const q = l.filter(e => e.regione === z); return `${z} ${pc(media(q.map(e => +e.vinta))).trim()} ${media(q.map(e => e.minuti)).toFixed(1)}`; }).join(', ') : ''}`).join('   | '),
   };
   const comune = celle => celle.map(l => (l[0].guardiano ? pc(parte(l, 'guardiano')) + ' /' : '') + pc(parte(l, 'boss'))).map(x => x.padEnd(14)).join('') + `  rumore ±${['guardiano', 'boss'].filter(k => celle[0][0][k]).map(k => (rumore(celle[0], celle.at(-1), k) * 100).toFixed(1)).join(' / ±')}  [${celle[0].reduce((t, e) => t + e.boss[1], 0)}]`;
   const largo = Math.max(...righe.map(r => r.nome.length)) + 3;
-  console.log({ tiri: `${n} prove`, vena: `media/p95, ${n} per riga, substat: ${colonne.join(' | ')}` }[tabella] || ''.padEnd(largo) + colonne.map(x => x.padEnd(14)).join('') + `(${tabella === 'stampede' ? 'scontri / stampede vinti' : 'guardiano / boss battuti'}, ${giocatore}, ${n} run)`);
+  console.log({ vena: `media/p95, ${n} per riga, substat: ${colonne.join(' | ')}` }[tabella] || ''.padEnd(largo) + colonne.map(x => x.padEnd(14)).join('') + `(${tabella === 'stampede' ? 'scontri / stampede vinti' : 'guardiano / boss battuti'}, ${giocatore}, ${n} run)`);
   let prossimo = 0, stampate = 0;
   for (let i = 0; i < Math.min(Number(process.env.PROCESSI) || 3, lavori.length); i++) {
     const w = new Worker(__filename, { workerData: { argomenti: [tabella, quante, righeSole, colonneSole, numeri] } });

@@ -87,23 +87,22 @@ test('comprando gli upgrade i passi si riempiono', () => {
   assert.deepEqual(sala.passi.slice(0, 3).map(x => x.fatto), [true, true, true]);
   assert.match(sala.passi.at(-1).chiuso, /Castello/);
 });
-test('negozio: comprare un pezzo, poi alzare ciò che si indossa fin dove si può; i refine non contano', () => {
+test('negozio: comprare un pezzo, poi alzare ciò che si indossa fin dove si può', () => {
   const p = partita(q => { q.oro = 1e6; }), { progressi: q } = p, passi = () => una(p, 'negozio').passi.map(x => x.fatto);
   assert.deepEqual(passi().slice(0, 2), [false, false]);
-  R.compra(q, 'spada'); R.compraRefine(q, 'spada'); assert.deepEqual([passi()[0], una(p, 'negozio').passi[1].conta[0]], [true, 0]);
+  R.compra(q, 'spada'); assert.equal(passi()[0], true);
   R.compraMax(q, 'spada'); assert.equal(una(p, 'negozio').passi[1].conta[0], 1);
 });
-test('usare una runa: gli upgrade di un pezzo che sale non contano; una substat scelta sì, anche se poi la si toglie', () => {
-  const p = partita(q => { finite('fucina')(q); q.oro = 1e6; q.rune = 9; }), { progressi: q } = p, testo = TESTI.it.grafica.elencoQuest.voci.vena.passi.usa, fatto = () => una(p, 'vena').passi.find(x => x.testo === testo).fatto;
+test('usare una runa: comprare gear non conta; una substat aggiunta sì, anche se poi la si sostituisce', () => {
+  const p = partita(q => { finite('fucina')(q); q.oro = 1e6; q.rune = DATI.substat.costo * 2; }), { progressi: q } = p, testo = TESTI.it.grafica.elencoQuest.voci.vena.passi.usa, fatto = () => una(p, 'vena').passi.find(x => x.testo === testo).fatto;
   assert.equal(fatto(), false);
-  R.compraMax(q, 'spada'); assert.ok(R.upgradePresi(R.substatDi(q, 'spada')) > 0 && q.substat.spada);
-  assert.equal(fatto(), false, 'sono saliti da soli');
-  assert.ok(R.scegliSubstat(q, 'spada', 0, 'critico', 1)); assert.equal(fatto(), true);
-  assert.ok(R.azzeraSubstat(q, 'spada')); assert.equal(fatto(), true, 'tolta, è stata usata lo stesso');
+  R.compraMax(q, 'spada'); assert.equal(fatto(), false);
+  assert.ok(R.mettiSubstat(q, 'spada', 'critico')); assert.equal(fatto(), true);
+  assert.ok(R.mettiSubstat(q, 'spada', 'vita', 0)); assert.deepEqual(R.substatDi(q, 'spada'), ['vita']); assert.equal(fatto(), true);
 });
 test('la Vena: si conosce Betta, si vince, si usa una runa; chi ci era già andato la trova al punto giusto', () => {
   const fino = finite(DATI.substat.dopo), nuova = (prepara = () => {}, scene = []) => una(partita(q => { fino(q); prepara(q); }, { scene }), 'vena');
-  const usata = q => { q.oro = 1e6; q.rune = DATI.substat.scegli; R.compraMax(q, 'spada'); assert.ok(R.scegliSubstat(q, 'spada', 0, 'critico', 1)); assert.equal(q.rune, 0); };
+  const usata = q => { q.oro = 1e6; q.rune = DATI.substat.costo; R.compraMax(q, 'spada'); assert.ok(R.mettiSubstat(q, 'spada', 'critico')); assert.equal(q.rune, 0); };
   const passi = q => q.passi.map(x => x.fatto), B = ['minatrice'];
   assert.deepEqual([passi(nuova()), nuova().meta], [[false, false, false], { chi: 'minatrice', luogo: 'minatrice' }]);
   assert.deepEqual([passi(nuova(undefined, B)), nuova(undefined, B).meta], [[true, false, false], { apri: 'vena', luogo: 'vena' }]);

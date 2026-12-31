@@ -1,7 +1,6 @@
 // Le zone già finite seguono la squadra che entra: node --test prove/adatta.js. Le percentuali si misurano con prove/simula-adatta.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, creaRegole } = require('./carica')(), R = creaRegole(DATI), ZONE = Object.keys(DATI.regioni), SEI = require('./carica').seiGilda(DATI), copia = x => JSON.parse(JSON.stringify(x));
-const { primaDeiLivelli } = require('./gear-vecchio');
 // Chi ha finito le prime "finite" zone, con tutto il gear normale a "gear" livelli dal massimo
 function progressi(finite, { meno = 0, livello = 1, compagni = ['chierica'] } = {}) {
   const p = R.nuoviProgressi();
@@ -59,7 +58,7 @@ test('il boss e il guardiano hanno un numero loro: vale solo al loro piano, e la
     for (const m of R.mete(s)) pv[m.squadra] = m.nemici[0].pv;
     const sue = { storia: s, gilda: s.schiera.altra };
     assert.ok(!s.gilda);
-    assert.ok(Math.abs(pv.gilda / pv.storia / (sue.gilda.adatta.vita / sue.storia.adatta.vita) - Math.E) < 1e-3);
+    assert.ok(Math.abs(pv.gilda / pv.storia / (sue.gilda.adatta.vita / sue.storia.adatta.vita) - Math.E) < 2 / pv.gilda);   // la vita è un numero intero: con così poca, l'arrotondamento pesa
   } finally { giardino.gilda = prima; }
 });
 
@@ -123,7 +122,7 @@ test('si salva e si riprende; una misura rovinata no; una run della versione 43 
     const testo = R.scriviSalvataggio(p, {}, s), rifatto = f => { const v = JSON.parse(testo); f(v); return R.leggiSalvataggio(JSON.stringify(v)); };
     assert.deepEqual(R.leggiSalvataggio(testo).run, copia(s), zona);
     assert.equal(rifatto(v => { v.run.adatta.vita = -1; }).run, null);
-    const vecchio = rifatto(v => { primaDeiLivelli(DATI, v).versione = 43; for (const x of [v.run, ...(v.run.schiera ? [v.run.schiera.altra] : [])]) delete x.adatta; });
+    const vecchio = rifatto(v => { v.versione = 43; for (const x of [v.run, ...(v.run.schiera ? [v.run.schiera.altra] : [])]) delete x.adatta; });
     assert.ok(vecchio.run, zona);
     assert.equal(vecchio.run.adatta, null);
     assert.equal(vecchio.run.nemici[0].pvMax, s.nemici[0].pvMax);

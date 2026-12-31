@@ -1,7 +1,6 @@
 // Il cimitero: node --test prove/cimitero.js
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const { DATI, TESTI, creaRegole } = require('./carica')(), R = creaRegole(DATI), C = DATI.cimitero, regioni = Object.keys(DATI.regioni);
-const { primaDeiLivelli } = require('./gear-vecchio');
 const { MAPPE, TOMBE, mappaDi, caselleChiuse } = require('../grafica/mappe.js'), ASPETTO = require('../grafica/aspetto.js');
 new Function('TESTI', fs.readFileSync(path.join(__dirname, '../grafica/testi.js'), 'utf8'))(TESTI);
 const copia = x => JSON.parse(JSON.stringify(x));
@@ -194,7 +193,8 @@ test('lo scontro si salva e si riprende; una tomba chiusa o una misura rovinata 
 
 test('un salvataggio della versione 15 si legge ancora, run compresa', () => {
   const p = progressi(3), v = JSON.parse(R.scriviSalvataggio(p, {}, R.iniziaRun(p, 4, false, 'cripta')));
-  primaDeiLivelli(DATI, v).versione = 15;
+  const chiave = Object.keys(v).find(k => v[k] === DATI.versioneSalvataggio);
+  v[chiave] = 15;
   for (const dove of Object.values(v)) if (dove && typeof dove === 'object') delete dove.ombre;
   delete v.ombre; delete v.run.tomba; delete v.run.misura; delete v.run.guadagni.essenzaOmbre;
   const letto = R.leggiSalvataggio(JSON.stringify(v));

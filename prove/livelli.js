@@ -1,7 +1,6 @@
 // Prove dei livelli del party e del gear di zona in zona: node --test prove/livelli.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, creaRegole } = require('./carica')();
-const { primaDeiLivelli, tappa } = require('./gear-vecchio');
 DATI.generali.critProbabilita = 0;            // niente critici: i danni sono esatti
 const R = creaRegole(DATI), G = DATI.generali, L = G.livelli, REGIONI = Object.keys(DATI.regioni), MASSIMO = Math.max(...REGIONI.map(id => DATI.regioni[id].livelloMassimo || 1));
 const V5 = '{"versione":5,"progressi":{"oro":95,"essenza":20,"nodi":["marchioDoppio"],"ripartenza":null,"reclute":["chierica","pietra"],"healer":"chierica","tank":"pietra","vinti":{"guardiano":0,"re":1,"capomastro":0,"colosso":1,"beniamino":0,"campionessa":0},"completate":{"cripta":2,"fucina":1,"arena":0},"gear":{"spada":3,"corazza":2,"arco":3,"mantello":1,"bastone":2,"veste":2,"pugni":1,"lastra":0,"cannone":0,"zannaRe":1,"veloRe":0,"arcoOttone":0,"piastra":1,"vesteBrace":0,"lamaCampionessa":0,"mantoApplausi":0,"scettroTrionfo":0,"cuoreMarmo":0},"equip":{"lui":{"arma":"spada","armatura":"piastra"},"lei":{"arma":"arco","armatura":"mantello"},"chierica":{"arma":"bastone","armatura":"veste"},"pietra":{"arma":"pugni","armatura":"lastra"}}},"run":{"seme":-2087330590,"regione":"arena","piano":2,"gruppo":0,"buff":["giaPronto"],"potenziati":[],"offerta":[],"ripartenza":null,"roundPrecedenti":3,"contatore":5,"nemici":[{"id":"n3","tipo":"gladiatore","lato":"nemici","evocato":false,"lettera":null,"pv":55,"pvMax":160,"attacco":24,"velocita":90,"marchiato":1,"sbilanciato":0,"fuoco":0,"calore":0,"inCarica":false,"faseDue":false,"turni":1,"mira":"lei","sfida":0,"attesa":55.55555555555557},{"id":"n4","tipo":"reziario","lato":"nemici","evocato":false,"lettera":null,"pv":119,"pvMax":132,"attacco":19.200000000000003,"velocita":105,"marchiato":0,"sbilanciato":0,"fuoco":0,"calore":0,"inCarica":false,"faseDue":false,"turni":1,"mira":"chierica","sfida":0,"attesa":23.809523809523824},{"id":"n5","tipo":"araldo","lato":"nemici","evocato":false,"lettera":null,"pv":68,"pvMax":84,"attacco":14.4,"velocita":100,"marchiato":0,"sbilanciato":0,"fuoco":0,"calore":0,"inCarica":false,"faseDue":false,"turni":1,"mira":"lei","sfida":0,"attesa":33.33333333333334}],"punti":2,"energia":100,"intesa":2,"basePotenziata":false,"tempo":166.66666666666666,"attore":"lei","fase":"azione","favore":0,"reazione":0,"noia":0,"bis":false,"nodi":["marchioDoppio"],"vinti":{"guardiano":0,"re":1,"capomastro":0,"colosso":1,"beniamino":0,"campionessa":0},"completate":{"cripta":2,"fucina":1,"arena":0},"uniciPresi":["zannaRe","piastra"],"guadagni":{"oroNemici":10,"oroPiani":12,"oroUnici":0,"essenzaCapi":0,"essenzaBuff":0,"pezzo":null},"incassato":{"oro":0,"essenza":0},"eroi":[{"id":"lui","tipo":"lui","lato":"eroi","pv":104,"pvMax":150,"guardia":1,"copertura":0,"scudo":0,"benedetto":0,"provoca":0,"granito":0,"ultima":"affondo","attacco":26,"velocita":100,"energiaBase":0,"intesaIniziale":1,"curaLuce":0,"scudoMassimo":0,"riflesso":0,"attesa":68.33333333333334,"pvPrima":75},{"id":"lei","tipo":"lei","lato":"eroi","pv":62,"pvMax":88,"guardia":0,"copertura":1,"scudo":0,"benedetto":0,"provoca":0,"granito":0,"ultima":"marchio","attacco":21,"velocita":120,"energiaBase":0,"intesaIniziale":0,"curaLuce":0,"scudoMassimo":0,"riflesso":0,"attesa":0,"pvPrima":88},{"id":"chierica","tipo":"chierica","lato":"eroi","pv":95,"pvMax":95,"guardia":0,"copertura":0,"scudo":0,"benedetto":0,"provoca":0,"granito":0,"ultima":"luce","attacco":13,"velocita":105,"energiaBase":0,"intesaIniziale":0,"curaLuce":3,"scudoMassimo":8,"riflesso":0,"attesa":23.809523809523824,"pvPrima":95},{"id":"pietra","tipo":"pietra","lato":"eroi","pv":130,"pvMax":130,"guardia":0,"copertura":0,"scudo":0,"benedetto":0,"provoca":0,"granito":2,"ultima":"pugno","attacco":10,"velocita":85,"energiaBase":0,"intesaIniziale":0,"curaLuce":0,"scudoMassimo":0,"riflesso":5,"attesa":68.62745098039215,"pvPrima":130}],"secondaVitaUsata":false}}';
@@ -125,7 +124,7 @@ test('salvataggio: livelli e materiali restano, quelli impossibili si rifiutano'
 
 test('salvataggio della versione 22: nessuno perde livelli, e le pergamene dei piani già superati arrivano', () => {
   const p = progressi(2, q => { q.vinti.beniamino = 1; q.reclute = ['chierica']; q.healer = 'chierica'; }), v = JSON.parse(R.scriviSalvataggio(p, {}, R.iniziaRun(p, 1, false, 'arena')));
-  primaDeiLivelli(DATI, v).versione = 22;
+  v.versione = 22;
   for (const x of [v.progressi, v.run]) { x.esperienza = 23; for (const k of ['livelli', 'livelliSkill', 'materiali', 'scalati', 'trovati']) delete x[k]; }
   Object.assign(v.run, { livello: 8, saliti: 0 });
   for (const e of v.run.eroi) delete e.livello;
@@ -153,10 +152,10 @@ test('livelli: crescono cure, scudi, fuoco e buff', () => {
 
 test('negozio: il gear di ogni zona arriva finendo quella prima e si compra un livello alla volta', () => {
   for (const id of Object.keys(DATI.gear).filter(id => DATI.gear[id].iniziale && DATI.personaggi[DATI.gear[id].per].ruolo === 'protagonista')) {
-    for (const [finite, massimo, scontati] of [[0, 3, 0], [1, 5, 3], [2, 10, 5]]) {   // scontati: i livelli delle tappe prima dell'ultima aperta
+    for (const [finite, massimo] of [[0, 2], [1, 3], [2, 4]]) {
       const p = progressi(finite);
       for (let n = 1; n <= massimo; n++) {
-        const prima = p.oro, superato = n <= scontati, prezzo = Math.round(DATI.gear[id].livelli[n - 1].prezzo * (superato ? 1 - G.scontoSuperati : 1));
+        const prima = p.oro, superato = finite > 0 && n < massimo, prezzo = DATI.gear[id].livelli[n - 1].prezzo * (superato ? 1 - G.scontoSuperati : 1);
         assert.equal(R.livelloInVendita(p, id), n, 'non si salta nessun livello');
         assert.deepEqual([R.prossimoLivello(p, id).prezzo, R.prossimoLivello(p, id).sconto > 0], [prezzo, superato]);
         assert.ok(R.compra(p, id));
@@ -175,7 +174,7 @@ test('negozio: i pezzi unici si rinforzano solo dopo averli trovati, un livello 
   p.gear.zannaRe = 1;
   assert.ok(R.equipaggia(p, 'zannaRe'));
   p.substat = null;                           // conta solo il pezzo: le substat sono in prove/substat.js
-  for (let n = 2; n <= 10; n++) {
+  for (const n of [2, 3]) {
     assert.ok(R.compra(p, 'zannaRe'));
     assert.equal(p.gear.zannaRe, n);
     assert.equal(R.statistiche(p, 'lui').attacco, DATI.personaggi.lui.attacco + DATI.gear.zannaRe.livelli[n - 1].attacco);
@@ -184,7 +183,7 @@ test('negozio: i pezzi unici si rinforzano solo dopo averli trovati, un livello 
 });
 
 test('crescita: con le armi nuove e i livelli il danno triplica a ogni zona', () => {
-  const p = progressi(2), attacco = (gear, livello) => { p.gear.spada = tappa(DATI, 'spada', gear); p.livelli.lui = livello; return R.statistiche(p, 'lui').attacco; };
+  const p = progressi(2), attacco = (gear, livello) => { p.gear.spada = gear; p.livelli.lui = livello; return R.statistiche(p, 'lui').attacco; };
   const zone = [attacco(2, 1), attacco(3, 5), attacco(4, 10)];
   for (let i = 1; i < 3; i++) assert.ok(zone[i] / zone[i - 1] > 2.7 && zone[i] / zone[i - 1] < 3.3, zone.join());
 });
@@ -197,12 +196,12 @@ test('testi dei livelli e dei nuovi effetti in tutte e due le lingue', () => {
   }
 });
 
-test('salvataggio della versione 5: il vecchio livello 3 diventa il 4, cioè il 10 di adesso, chi ha finito la Fucina è al livello 5, la run riprende', () => {
+test('salvataggio della versione 5: il vecchio livello 3 diventa il 4, chi ha finito la Fucina è al livello 5, la run riprende', () => {
   const vecchio = JSON.parse(V5), letto = R.leggiSalvataggio(V5), { progressi: p, run } = letto;
   assert.equal(vecchio.versione, 5);
   assert.ok(letto.convertito && run);
   assert.deepEqual([p.oro, p.nodi, p.equip.lui], [vecchio.progressi.oro, [], vecchio.progressi.equip.lui]);
-  assert.deepEqual([p.gear.spada, p.gear.corazza, p.gear.arco, p.gear.mantello, p.gear.zannaRe], [['spada', 4], ['corazza', 2], ['arco', 4], ['mantello', 1], ['zannaRe', 1]].map(([id, n]) => tappa(DATI, id, n)));
+  assert.deepEqual([p.gear.spada, p.gear.corazza, p.gear.arco, p.gear.mantello, p.gear.zannaRe], [4, 2, 4, 1, 1]);
   assert.deepEqual([p.livelli.lui, run.eroi[0].livello], [5, 5]);
   for (const [i, e] of vecchio.run.eroi.entries()) {
     const { vita, attacco } = R.statistiche({ ...p, substat: null }, e.id);   // le substat arrivano dalla prossima run
@@ -266,7 +265,7 @@ test('esperienza: chi perde tiene quella dei nemici già sconfitti, e chi intant
 
 test('salvataggio della versione 24: la run in corso resta, senza esperienza', () => {
   const p = progressi(2), v = JSON.parse(R.scriviSalvataggio(p, {}, R.iniziaRun(p, 1, false, 'arena')));
-  primaDeiLivelli(DATI, v).versione = 24;
+  v.versione = 24;
   delete v.progressi.esperienza; delete v.run.saliti; delete v.run.guadagni.esperienza; delete v.run.incassato.esperienza;
   for (const e of v.run.eroi) delete e.esperienza;
   const { progressi: q, run } = R.leggiSalvataggio(JSON.stringify(v));

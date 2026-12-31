@@ -1,7 +1,6 @@
 // Juan, il centauro capitano della gilda, e la quest che lo fa comparire: node --test prove/juan.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI: VERI, TESTI, creaRegole } = require('./carica')();
-const { primaDeiLivelli, tappa } = require('./gear-vecchio');
 const DATI = JSON.parse(JSON.stringify(VERI)), R = creaRegole(DATI), D = R.dati, G = DATI.gilda, Q = G.quest, TUTTI = require('./carica').seiGilda(DATI), GEN = DATI.generali;
 const vicino = (a, b, detto) => assert.ok(Math.abs(a - b) <= 1, `${detto ?? ''} ${a} contro ${b}`), copia = x => JSON.parse(JSON.stringify(x));
 const { zoccolata, raduno, sfondamento } = G.skill, { carica } = G.ulti;
@@ -43,13 +42,10 @@ test('le cure previste sono quelle che riceve davvero', () => {
   vicino(juan.pv - 100, prevista);
 });
 
-test('il suo gear aumenta il critico a ogni tappa, e in mezzo non lo toglie', () => {
+test('il suo gear aumenta il critico a ogni livello', () => {
   const pezzi = Object.values(G.gear).filter(g => g.per === 'juan' && g.iniziale);
   assert.equal(pezzi.length, 2);
-  for (const g of pezzi) {
-    g.prime.forEach((n, i) => assert.ok(g.livelli[n - 1].critico > (i ? g.livelli[g.prime[i - 1] - 1].critico : 0)));
-    g.livelli.forEach((l, i) => assert.ok(l.critico >= (g.livelli[i - 1]?.critico ?? 0)));
-  }
+  for (const g of pezzi) g.livelli.forEach((l, i) => assert.ok(l.critico > (g.livelli[i - 1]?.critico ?? 0)));
 });
 test('passiva: ogni punto di critico sopra il 100% diventa 2 di danno critico', () => {
   const { s, n, juan, vera } = scontro(1), colpo = (e, critico) => { Object.assign(e, { critico: critico - GEN.critProbabilita, critDanno: 0 }); n.traccia = ''; return danni(usa(s, e.id, D.personaggi[e.id].skill[0], n), 'p0'); };
@@ -281,7 +277,7 @@ test('la sfida: tre piani, solo John e Jane, e non dà altro', () => {
 test('i nemici della sfida si adeguano a John e Jane: gear più forte, nemici più forti in proporzione', () => {
   const prova = livello => {
     const p = pronti(); p.quest = 2;
-    for (const id of ['spada', 'arco', 'corazza', 'mantello']) p.gear[id] = tappa(DATI, id, livello);
+    for (const id of ['spada', 'arco', 'corazza', 'mantello']) p.gear[id] = livello;
     const s = R.iniziaSfida(p, 4), attacco = s.eroi.reduce((t, e) => t + e.attacco, 0), vita = s.eroi.reduce((t, e) => t + e.pvMax, 0);
     for (const n of s.nemici) assert.equal(n.pvMax, Math.round(D.nemici[n.tipo].vita * s.misura[n.tipo].vita), 'in campo valgono quei numeri');
     return Object.entries(s.misura).map(([tipo, m]) => ({ tipo, ...m, suAttacco: m.vita / attacco, suVita: m.danno / vita }));
@@ -315,7 +311,7 @@ test('vinta la sfida e la moneta Juan costa 12.690', () => {
 test('la quest si salva, e i salvataggi di prima cominciano da capo', () => {
   const p = pronti(); p.quest = 2;
   assert.equal(R.leggiSalvataggio(R.scriviSalvataggio(p, {})).progressi.quest, 2);
-  const vecchio = JSON.parse(R.scriviSalvataggio(p, {})); primaDeiLivelli(DATI, vecchio).versione = 30; delete vecchio.progressi.quest; delete vecchio.progressi.gilda;
+  const vecchio = JSON.parse(R.scriviSalvataggio(p, {})); vecchio.versione = 30; delete vecchio.progressi.quest; delete vecchio.progressi.gilda;
   assert.equal(R.leggiSalvataggio(JSON.stringify(vecchio)).progressi.quest, 0);
   p.quest = 9;
   assert.equal(R.leggiSalvataggio(R.scriviSalvataggio(p, {})), null);

@@ -1,7 +1,6 @@
 // Prove delle ulti di due compagni insieme, dei costi diversi e del +100% di critico. node --test prove/insieme.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI: VERI, TESTI, creaRegole } = require('./carica')({ difese: false }), { tutteLeUlti } = require('./carica');
-const { primaDeiLivelli } = require('./gear-vecchio');
 const DATI = JSON.parse(JSON.stringify(VERI));
 DATI.generali.critProbabilita = 0;            // niente critici: i danni sono esatti
 const R = creaRegole(DATI), D = R.dati, G = DATI.gilda, TUTTI = Object.keys(G.personaggi), SEI = require('./carica').seiGilda(DATI), STORIA = Object.keys(DATI.personaggi).filter(id => R.ultiDi(id));
@@ -171,7 +170,7 @@ test('un salvataggio della versione 40 tiene l\'energia, ma non più di quella c
   const p = progressi(); p.proprie = { fuochista: 'catasta' };
   for (const id of ['chierica', 'fuochista']) R.scegliRecluta(p, id);
   const s = R.iniziaRun(p, 3), v = JSON.parse(R.scriviSalvataggio(p, {}, s));
-  primaDeiLivelli(DATI, v).versione = 40; v.run.energia = 100;
+  v.versione = 40; v.run.energia = 100;
   for (const e of v.run.eroi) if (e.ulti) Object.assign(e, { energia: 100, energiaMassima: 100 });
   const { run } = R.leggiSalvataggio(JSON.stringify(v));
   assert.equal(run.energia, D.ulti.fuocoIncrociato.energia);

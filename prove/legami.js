@@ -2,7 +2,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const carica = require('./carica');
-const { primaDeiLivelli } = require('./gear-vecchio');
 const { DATI, TESTI, creaRegole } = carica(), R = creaRegole(DATI), G = DATI.generali;
 const ZONE = ['giardino', 'pozzo'];
 const GUARDIANI = ['spaventapasseri', 'orso', 'verricello', 'riflesso'], BOSS = ['giardiniera', 'custode'];
@@ -304,7 +303,7 @@ test('con uno preso si salva e si riprende uguale; da prima della versione 40 la
   const vecchia = dentro('giardino', piano('giardino', 'raro'), 0);
   vecchia.eroi[0].preso = 2;
   const v = JSON.parse(R.scriviSalvataggio(p, {}, vecchia));
-  primaDeiLivelli(DATI, v).versione = 36;
+  v.versione = 36;
   const dopo = R.leggiSalvataggio(JSON.stringify(v));
   assert.ok(dopo.convertito && dopo.run === null, 'la gilda riparte da zero');
 });

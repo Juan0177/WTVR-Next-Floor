@@ -1,6 +1,6 @@
 // Il gear per le ulti: quattro pezzi a testa, sette per John e Jane, che ne hanno tre per quando sono rimasti senza l'altro. node --test prove/gear-ulti.js
 const test = require('node:test'), assert = require('node:assert/strict');
-const { TESTI, DATI, R, Partita, schermata } = require('./schermata'), { gildaCresciuta, tutteLeUlti } = require('./carica'), { primaDeiLivelli } = require('./gear-vecchio'), D = R.dati;
+const { TESTI, DATI, R, Partita, schermata } = require('./schermata'), { gildaCresciuta, tutteLeUlti } = require('./carica'), D = R.dati;
 const PEZZI = Object.keys(D.gear).filter(id => D.gear[id].come), TUTTI = Object.keys(D.personaggi), SEI = Object.keys(DATI.gilda.personaggi), di = id => PEZZI.filter(g => D.gear[g].per === id), SOLI = PEZZI.filter(g => D.ulti[D.gear[g].ulti]?.sola);
 function finita() {
   const p = R.nuoviProgressi();
@@ -37,15 +37,11 @@ test('quattro a testa, due armi e due armature, e sette per John e Jane: uno per
   assert.deepEqual(inDue, TUTTI.filter(id => !['lui', 'lei'].includes(id)).sort());
   for (const g of PEZZI) { const { ulti, per } = D.gear[g]; if (ulti && D.ulti[ulti].di) assert.equal(D.ulti[ulti].di, per, g); }
 });
-test('attacco, vita e prezzo sono quelli del pezzo di partenza, livello per livello: di suo hanno la zona in cui arrivano e quanto costa comprarli', () => {
+test('attacco, vita e prezzo sono quelli del pezzo di partenza, dalla sua zona in poi', () => {
   for (const g of PEZZI) {
-    const { come, da, livelli, prime, effetti = {} } = D.gear[g], suo = D.gear[come], prima = suo.tappe.find(x => x.dopo === da).fino;
-    assert.equal(livelli.length, suo.livelli.length, g);
-    assert.deepEqual(prime, suo.prime.filter(n => n >= prima), g);
-    const acquisto = Math.round(suo.livelli.filter(l => l.dopo === da).reduce((t, l) => t + l.prezzo, 0) * DATI.crescitaGear.acquisto);
-    // prima della loro zona crescono come il pezzo di partenza solo le voci che salgono a ogni livello: critico, riflesso e il resto sono da subito quelli con cui arrivano
-    const fissi = Object.fromEntries(Object.entries(suo.livelli[prima - 1]).filter(([k]) => !['attacco', 'resaVita', 'resaDifesa', 'vita', 'difesa', 'curaLuce', 'curaPiu', 'scudoMassimo', 'prezzo', 'dopo', 'tappa', 'ascesa'].includes(k)));
-    livelli.forEach((l, i) => assert.deepEqual(l, { ...suo.livelli[i], ...(i < prima && fissi), ...effetti, dopo: i < prima ? da : suo.livelli[i].dopo, prezzo: i ? suo.livelli[i].prezzo : acquisto }, `${g}, livello ${i + 1}`));
+    const { come, da, livelli, effetti = {} } = D.gear[g], suoi = D.gear[come].livelli;
+    assert.ok(livelli.length && livelli[0].dopo === da, g);
+    livelli.forEach((l, i) => assert.deepEqual(l, { ...suoi[suoi.length - livelli.length + i], ...effetti }, g));
   }
 });
 test('arrivano finendo la loro zona, e mai prima della ulti a cui servono', () => {
@@ -138,7 +134,7 @@ test('serveAdesso dice se la ulti di quel pezzo è quella che si porta', () => {
 });
 test('i salvataggi di prima si aprono, anche con una run in corso, e quella nuova si riprende uguale', () => {
   const p = finita(), testo = JSON.parse(R.scriviSalvataggio(p, {}, R.iniziaRun(p, 3, false, 'tribunale')));
-  primaDeiLivelli(DATI, testo).versione = 43;
+  testo.versione = 43;
   for (const g of PEZZI) delete testo.progressi.gear[g];
   for (const e of testo.run.eroi) delete e.perUlti;
   const letto = R.leggiSalvataggio(JSON.stringify(testo));
@@ -149,7 +145,7 @@ test('i salvataggi di prima si aprono, anche con una run in corso, e quella nuov
   con.quest = 3;
   const m = R.iniziaStampede(con, 5, R.squadreProposte(con)), via = JSON.parse(R.scriviSalvataggio(con, {}, m));
   assert.ok(R.leggiSalvataggio(JSON.stringify(via)).run, 'anche dalla Stampede');
-  primaDeiLivelli(DATI, via).versione = 43;
+  via.versione = 43;
   for (const e of [...via.run.eroi, ...via.run.stampede.altra.eroi]) delete e.perUlti;
   assert.deepEqual(R.leggiSalvataggio(JSON.stringify(via)).run.stampede.altra.eroi.map(e => e.perUlti), m.stampede.altra.eroi.map(() => []));
   s.eroi[0].perUlti = ['spada'];

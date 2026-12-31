@@ -5,7 +5,6 @@
 // round: durata media degli scontri contro guardiano e boss, durata massima di uno scontro, quanti superano i 20.
 // persa: parte della vita del party persa in media in ogni piano normale vinto.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
-const { tappa } = require('./gear-vecchio');
 const { DATI, creaRegole } = require('./carica')({ animali: true }), { compraSala } = require('./simula-sala');
 const premio = require('./premio');
 const r = Math.random, scegli = l => l[Math.floor(r() * l.length)];
@@ -234,7 +233,7 @@ const diMetà = id => !DATI.nodi[id].piccolo || !(DATI.nodi[id].posto[1] % 2);  
 const META = [...Object.keys(DATI.nodi).filter(id => DATI.nodi[id].piccolo && !DATI.nodi[id].regione && diMetà(id)), 'affondoLetale', 'guardiaDoppia', 'marchioDoppio', 'intesaEnergia', 'curaPunto', 'pugnoPesante', 'unoDueSbilancia', 'palataMarchio', 'manoFerma'];
 function progressi(R, livello, nodi, altro = () => {}) {
   const p = R.nuoviProgressi();
-  for (const id of NORMALE) p.gear[id] = tappa(DATI, id, livello);
+  for (const id of NORMALE) p.gear[id] = livello;
   p.nodi = [...nodi];
   altro(p);
   return p;
@@ -254,12 +253,11 @@ function conCompagni(p, squadra) {
   for (const id of q.reclute) q[DATI.personaggi[id].ruolo] = id;
   return q;
 }
-// Qui i livelli del gear sono le righe delle sue tabelle in DATI, cioè le tappe: 1, 2, 3... e ogni pezzo sta alla fine della sua
-const indossa = (R, id, livello = 1) => p => { p.gear[id] = tappa(DATI, id, livello); R.equipaggia(p, id); };
+const indossa = (R, id, livello = 1) => p => { p.gear[id] = livello; R.equipaggia(p, id); };
 const tutti = (...cambi) => p => { for (const f of cambi) f(p); };
 // Le due armi, il livello di tutti i personaggi e quello di tutte le skill
 const conArmi = (arma, livello = 1, skill = 1) => p => {
-  p.gear.spada = p.gear.arco = tappa(DATI, 'spada', arma);
+  p.gear.spada = p.gear.arco = arma;
   for (const e of Object.keys(p.livelli)) p.livelli[e] = livello;
   for (const id of Object.keys(DATI.skill)) p.livelliSkill[id] = skill;
 };
@@ -326,7 +324,7 @@ const casiDi = (R, regione) => ({
   // arrivo: chi ha appena battuto la Regina, con il gear di prima. metà: tutte le armi nuove, metà nodi e il livello 14. tutto: tutto il gear nuovo, i nodi aperti e il livello 15
   osservatorio: () => {
     const vecchio = [indossa(R, 'piastra', 2), indossa(R, 'veloRe', 3), indossa(R, 'vesteBrace', 2), temprati(3)], nodi = metàNodi('osservatorio', 'granitoTriplo');
-    const armi = p => { for (const id of NORMALE) if (DATI.gear[id].slot === 'arma') p.gear[id] = tappa(DATI, id, 5); };
+    const armi = p => { for (const id of NORMALE) if (DATI.gear[id].slot === 'arma') p.gear[id] = 5; };
     return {
       'arrivo': progressi(R, 4, nodi, tutti(conArmi(4, 10, 5), ...vecchio)),
       'senza Sotterranei': progressi(R, 5, aperti('osservatorio'), tutti(conArmi(5, 10, 5), temprati(3), conTratti(R, 1))),
@@ -342,7 +340,7 @@ const casiDi = (R, regione) => ({
   },
   // In cinque. arrivo: chi ha appena battuto l'Astronoma, con tutto il gear di prima. metà: tutte le armi nuove, metà nodi e il livello 19. tutto: tutto il gear nuovo, i nodi aperti e il livello 20
   teatro: () => {
-    const nodi = metàNodi('teatro', 'granitoTriplo'), armi = p => { for (const id of NORMALE) if (DATI.gear[id].slot === 'arma') p.gear[id] = tappa(DATI, id, 6); };
+    const nodi = metàNodi('teatro', 'granitoTriplo'), armi = p => { for (const id of NORMALE) if (DATI.gear[id].slot === 'arma') p.gear[id] = 6; };
     return {
       'arrivo': progressi(R, 5, nodi, tutti(conArmi(5, 15, 7), temprati(3))),
       'senza Sotterranei': progressi(R, 6, aperti('teatro'), tutti(conArmi(6, 15, 7), temprati(3), conTratti(R, 1))),
@@ -358,7 +356,7 @@ const casiDi = (R, regione) => ({
   // In cinque, con un tratto a testa. arrivo: chi ha appena battuto l'Impresario, con tutto il gear di prima. metà: le armi nuove, metà nodi e il livello 23.
   // senza Sotterranei: tutto quello che c'è da comprare, al livello con cui si esce dal Teatro. tutto: anche il livello 25. È il giocatore di riferimento, come nel Teatro: guardiano 80%, boss 60%
   tribunale: () => {
-    const nodi = metàNodi('tribunale', 'granitoTriplo'), armi = p => { for (const id of NORMALE) if (DATI.gear[id].slot === 'arma') p.gear[id] = tappa(DATI, id, 7); }, comuni = [temprati(3), sovra, conTratti(R, 1)];
+    const nodi = metàNodi('tribunale', 'granitoTriplo'), armi = p => { for (const id of NORMALE) if (DATI.gear[id].slot === 'arma') p.gear[id] = 7; }, comuni = [temprati(3), sovra, conTratti(R, 1)];
     return {
       'arrivo': progressi(R, 6, nodi, tutti(conArmi(6, 20, 10), temprati(3), conTratti(R, 1))),
       'metà': progressi(R, 6, nodi, tutti(conArmi(7, 23, 11), armi, temprati(3), conTratti(R, 1))),
@@ -371,7 +369,7 @@ const casiDi = (R, regione) => ({
   },
   // Nel cimitero, dopo il Giardino d'inverno. La torre di quella regione vuole due squadre: vedi simula-giardino.js
   giardino: () => {
-    const nodi = metàNodi('giardino', 'granitoTriplo'), armi = p => { for (const id of NORMALE) if (DATI.gear[id].slot === 'arma') p.gear[id] = tappa(DATI, id, 8); }, skill = livello => R.massimoSkill(livello);
+    const nodi = metàNodi('giardino', 'granitoTriplo'), armi = p => { for (const id of NORMALE) if (DATI.gear[id].slot === 'arma') p.gear[id] = 8; }, skill = livello => R.massimoSkill(livello);
     return {
       'metà': progressi(R, 7, nodi, tutti(conArmi(8, 28, skill(28)), armi, temprati(3), conTratti(R, 1))),
       'tutto': progressi(R, 8, aperti('giardino'), tutti(conArmi(8, 30, skill(30)), temprati(3), sovra, conTratti(R, 1))),
@@ -381,7 +379,7 @@ const casiDi = (R, regione) => ({
   },
   // Lo stesso, dopo il Pozzo
   pozzo: () => {
-    const nodi = metàNodi('pozzo', 'granitoTriplo'), armi = p => { for (const id of NORMALE) if (DATI.gear[id].slot === 'arma') p.gear[id] = tappa(DATI, id, 9); }, skill = livello => R.massimoSkill(livello);
+    const nodi = metàNodi('pozzo', 'granitoTriplo'), armi = p => { for (const id of NORMALE) if (DATI.gear[id].slot === 'arma') p.gear[id] = 9; }, skill = livello => R.massimoSkill(livello);
     return {
       'metà': progressi(R, 8, nodi, tutti(conArmi(9, 33, skill(33)), armi, temprati(3), conTratti(R, 1))),
       'tutto': progressi(R, 9, aperti('pozzo'), tutti(conArmi(9, 35, skill(35)), temprati(3), sovra, conTratti(R, 1))),

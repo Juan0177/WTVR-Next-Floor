@@ -1,7 +1,6 @@
 // Prove del Fuochista e delle braci, i danni nel tempo: node --test prove/fuochista.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, traduci, creaRegole } = require('./carica')(), { tolto } = require('./carica');
-const { primaDeiLivelli, stessiProgressi } = require('./gear-vecchio');
 const G = DATI.generali;
 G.critProbabilita = 0;                        // niente critici: i danni sono esatti
 const R = creaRegole(DATI);
@@ -263,15 +262,14 @@ test('salvataggio della versione 11: squadra e run restano quelle, lui arriva su
   p.reclute = ['chierica', 'pietra', 'gladiatrice'];
   for (const id of Object.keys(p.completate)) if (p.completate[id]) { p.scalati[id] = 10; for (let k = 1; k <= 10; k++) p.materiali.pergamene += R.materialiPiano(id, k).pergamene; }   // la 22 li dà a chi li ha già superati
   const s = R.iniziaRun(p, 3, false, 'castello'), v = JSON.parse(R.scriviSalvataggio(p, { lingua: 'it' }, s));
-  primaDeiLivelli(DATI, v).versione = 11;
+  v.versione = 11;
   delete v.progressi.dot; delete v.progressi.equip.fuochista; delete v.progressi.tempra.fuochista;
   for (const id of ['pala', 'grembiule', 'palaCristallo']) delete v.progressi.gear[id];
   for (const n of v.run.nemici) delete n.braci;
   require('./carica').primaDelleDifese(v.run, DATI);
   const letto = R.leggiSalvataggio(JSON.stringify(v)), ultiComprate = require('./carica').ultiDiPrima(R, p);
   assert.ok(letto.convertito);
-  stessiProgressi(DATI, letto.progressi, { ...p, bestiario: letto.progressi.bestiario, ultiComprate });
-  assert.deepEqual(letto.run, { ...s, bestiario: letto.run.bestiario, ultiComprate });   // il bestiario lo controlla bestiario.js
+  assert.deepEqual([letto.progressi, letto.run], [{ ...p, bestiario: letto.progressi.bestiario, ultiComprate }, { ...s, bestiario: letto.run.bestiario, ultiComprate }]);   // il bestiario lo controlla bestiario.js
   assert.equal(R.reclutaInArrivo(letto.progressi), 'fuochista');
   assert.ok(R.accogli(letto.progressi, 'fuochista'));
   assert.deepEqual(R.squadra(letto.progressi), ['lui', 'lei', 'chierica', 'gladiatrice']);

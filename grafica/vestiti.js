@@ -13,8 +13,7 @@ const Vestiti = {
     return t;
   },
   // Il disegno di un pezzo al suo livello, o niente se non ce l'ha
-  // Un disegno per ogni tappa della sua crescita, che si mette dal primo livello di quella tappa; il primo è di chi non l'ha ancora comprato
-  pezzo(pezzi, id, livello) { const fogli = pezzi[id], tappa = livello ? D.gear[id].prime.findIndex(n => n >= livello) + 1 : 0; return fogli && fogli[Math.min(tappa, fogli.length - 1)]; },
+  pezzo(pezzi, id, livello) { const fogli = pezzi[id]; return fogli && fogli[Math.min(livello, fogli.length - 1)]; },
 
   // Dopo ogni cambio di progressi. Ridisegna solo chi è cambiato
   aggiorna(textures, { gear, equip }) {

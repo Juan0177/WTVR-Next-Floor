@@ -1,6 +1,6 @@
 // Gli ingaggi: gli otto da andare a riprendere, e il cottimo del Caporale. node --test prove/ingaggi.js
 const test = require('node:test'), assert = require('node:assert/strict');
-const { DATI, TESTI, creaRegole } = require('./carica')(), { gildaCresciuta, seiGilda } = require('./carica'), { primaDeiLivelli } = require('./gear-vecchio');
+const { DATI, TESTI, creaRegole } = require('./carica')(), { gildaCresciuta, seiGilda } = require('./carica');
 const R = creaRegole(DATI), I = DATI.ingaggi, OTTO = Object.values(I.capitoli).flatMap(c => c.chi || []), PRIMI = R.capitoli.slice(0, 4), copia = x => JSON.parse(JSON.stringify(x));
 const COMPAGNI = ['chierica', 'pietra', 'gladiatrice', 'fuochista', 'assassino', 'prefica'], regola = n => DATI.nemici[n.tipo ?? n].regola;
 
@@ -351,7 +351,7 @@ test('il salvataggio della 59: chi aveva tutti e due di un capitolo lo trova fin
   for (const id of ['carceriere', 'cerusico', 'macellaio', 'nilo', 'zeno']) assert.ok(R.arruola(p, id), id);
   const s = R.iniziaRun(p, 5, false, 'cripta');
   for (let i = 0; i < 12; i++) passo(s);
-  const vecchio = primaDeiLivelli(DATI, JSON.parse(R.scriviSalvataggio(p, { lingua: 'it' }, s)));
+  const vecchio = JSON.parse(R.scriviSalvataggio(p, { lingua: 'it' }, s));
   vecchio.versione = 59; delete vecchio.progressi.ingaggi; delete vecchio.run.ingaggio; delete vecchio.run.cottimo; delete vecchio.run.guadagni.oroIngaggio;
   const letto = R.leggiSalvataggio(JSON.stringify(vecchio));
   assert.ok(letto?.convertito && letto.run);

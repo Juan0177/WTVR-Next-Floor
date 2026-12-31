@@ -1,7 +1,6 @@
 // I Sotterranei: node --test prove/ondate.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, traduci, creaRegole } = require('./carica')(), R = creaRegole(DATI), O = DATI.ondate, ids = Object.keys(DATI.regioni).filter(id => !R.soloStoria(id));
-const { primaDeiLivelli } = require('./gear-vecchio');
 const guardiani = ids.map(id => DATI.regioni[id].piani.find(p => p.raro)).flatMap(p => (p.gruppi || p.mete.flat()).map(g => g.nemici[0])), tuttiBattuti = p => { for (const g of guardiani) p.vinti[g] = 1; };
 
 const progressi = (regione = 'fucina', cambia = () => {}) => {
@@ -125,7 +124,7 @@ test('la run si salva e si riprende, anche al bivio; una ritoccata no', () => {
 test('una run della versione 14 si riprende nella torre', () => {
   const p = progressi('fucina'), s = JSON.parse(JSON.stringify(R.nuovaRun(4, p, false, 'fucina')));
   delete s.ondata; delete s.guadagni.oroOndate;
-  const { run, convertito } = R.leggiSalvataggio(JSON.stringify({ ...primaDeiLivelli(DATI, { progressi: JSON.parse(JSON.stringify(p)), run: s }), versione: 14 }));
+  const { run, convertito } = R.leggiSalvataggio(JSON.stringify({ versione: 14, progressi: p, run: s }));
   assert.ok(convertito);
   assert.deepEqual([run.ondata, run.guadagni.oroOndate], [0, 0]);
 });

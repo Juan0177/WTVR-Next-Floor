@@ -1,7 +1,6 @@
 // La Stampede dei boss: due squadre da quattro miste contro tutti i boss e i guardiani delle prime otto zone. node --test prove/stampede.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, creaRegole } = require('./carica')({ animali: true }), R = creaRegole(DATI), { progressi, squadre, scontro } = require('./simula-stampede');
-const { primaDeiLivelli } = require('./gear-vecchio');
 const T = DATI.stampede, copia = x => JSON.parse(JSON.stringify(x)), gilda = id => !!DATI.gilda.personaggi[id], MISTE = squadre(R, null, 'miste');
 const pronti = (tappa = 'giardino') => progressi(R, tappa);
 const via = (p, l = MISTE, seme = 7) => R.iniziaStampede(p, seme, l);
@@ -142,7 +141,7 @@ test('andarsene a metà è come perdere, e senza buff ricordati se ne ricevono q
 });
 test('chi aveva già il Pozzo aperto lo tiene, e la Stampede lo aspetta', () => {
   const p = pronti('casa'), v = JSON.parse(R.scriviSalvataggio(p));
-  assert.ok(v.progressi.stampede); delete v.progressi.stampede; primaDeiLivelli(DATI, v).versione = 41;
+  assert.ok(v.progressi.stampede); delete v.progressi.stampede; v.versione = 41;
   const q = R.leggiSalvataggio(JSON.stringify(v)).progressi;
   assert.ok(R.regioneAperta(q, 'pozzo')); assert.ok(R.regioneAperta(q, 'casa')); assert.ok(R.stampedeAperta(q));
   const s = via(q); perdi(s); R.incassa(q, s);

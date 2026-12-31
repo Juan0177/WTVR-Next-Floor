@@ -1,7 +1,6 @@
 // Zona 9, il Pozzo: la moneta, i debiti che paga l'altra squadra, e un boss con quattro metà. node --test prove/pozzo.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, creaRegole } = require('./carica')(), R = creaRegole(DATI), G = DATI.gilda, SEI = require('./carica').seiGilda(DATI), Z = DATI.regioni.pozzo, M = Z.moneta;
-const { primaDeiLivelli, tappa } = require('./gear-vecchio');
 const CAPI = ['verricello', 'riflesso', 'custode'];
 function progressi() {
   const p = R.nuoviProgressi();
@@ -10,7 +9,7 @@ function progressi() {
   R.costruisciGilda(p);
   for (const id of SEI) assert.ok(R.arruola(p, id), id);
   for (const id of ['chierica', 'pietra', 'gladiatrice', 'fuochista', 'assassino']) { p.reclute.push(id); R.scegliRecluta(p, id); }
-  for (const id of Object.keys(p.gear)) p.gear[id] = { ...DATI.gear, ...G.gear }[id].iniziale ? tappa(DATI, id, 8) : 0;
+  for (const id of Object.keys(p.gear)) p.gear[id] = { ...DATI.gear, ...G.gear }[id].iniziale ? 8 : 0;
   for (const id in p.livelli) p.livelli[id] = 30;
   return p;
 }
@@ -41,7 +40,7 @@ test('si apre finito il Giardino d\'inverno, con livello 35 e gear di livello 9'
   assert.equal(Z.livelloMassimo, 35);
   assert.equal(DATI.generali.livelli.costi.length + 1, Z.livelloMassimo); assert.equal(DATI.generali.livelli.soglie.length + 1, Z.livelloMassimo);
   assert.equal(DATI.generali.livelliSkill.costi.length + 1, R.massimoSkill(Z.livelloMassimo));
-  for (const [id, g] of Object.entries({ ...DATI.gear, ...G.gear })) if (g.iniziale) assert.equal(g.livelli[tappa(DATI, id, 9) - 1].dopo, 'giardino', id);
+  for (const [id, g] of Object.entries({ ...DATI.gear, ...G.gear })) if (g.iniziale) assert.equal(g.livelli[8].dopo, 'giardino', id);
   assert.deepEqual(R.uniciDi('pozzo').map(id => DATI.gear[id].per).sort(), ['assassino', 'chierica', 'fuochista', 'gladiatrice', 'lei', 'lui', 'pietra', 'prefica']);
 });
 const BARRE = { secchio: 2, rospo: 2, anguilla: 2, annegato: 3 };
@@ -71,7 +70,7 @@ test('salvataggio: chi era già in campo nel Pozzo prima delle barre finisce lo 
   const { s, p } = nuova(3);
   s.schiera.gruppi[0] = 3; R.entraMeta(s); alTurno(s);
   const testo = JSON.parse(R.scriviSalvataggio(p, {}, s));
-  primaDeiLivelli(DATI, testo).versione = 48;
+  testo.versione = 48;
   const { run } = R.leggiSalvataggio(JSON.stringify(testo));
   assert.deepEqual(run.nemici.map(n => [n.tipo, n.barra, n.pvMax]), s.nemici.map(n => [n.tipo, BARRE[n.tipo] ?? 1, n.pvMax]));
 });

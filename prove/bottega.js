@@ -237,7 +237,7 @@ test('ogni pezzo sta in un posto solo: quelli per una ulti qui, gli altri nel ne
   assert.ok(qui.length && qui.every(g => R.effettiUlti(g)) && !qui.some(g => negozio.includes(g)));
   assert.deepEqual([...negozio, ...qui].sort(), Object.keys(D.gear).filter(g => R.livelloMassimo(pr, g) && !D.gear[g].unico || negozio.includes(g)).sort());
 });
-test('si compra, si indossa e si prendono i refine come nel negozio; con su e giù si passa da un pezzo all\'altro', () => {
+test('si compra, si indossa e si maxa come nel negozio; con su e giù si passa da un pezzo all\'altro', () => {
   const S = sala(undefined, { parte: 'gear' }), { partita: p } = S, pr = p.progressi, tasto = t => S.cornice.tocchi.find(q => q.tasto === t);
   for (const ramo of S.presenti().filter(e => R.inBottega(pr, e).length)) {
     Object.assign(S, { ramo, pezzo: null }); S.rifai();
@@ -249,9 +249,7 @@ test('si compra, si indossa e si prendono i refine come nel negozio; con su e gi
     const id = suoi[0], { prezzo } = R.prossimoLivello(pr, id), oro = pr.oro;
     S.pezzo = id; S.rifai(); tasto('sblocca').azione(); if (pr.oro === oro) tasto('sblocca').azione();   // se non è un guadagno sicuro lo chiede prima
     assert.deepEqual([pr.gear[id], pr.oro], [1, oro - prezzo], id);
-    tasto('sblocca').azione(); assert.equal(R.refineDi(pr, id), 0, 'un doppio tocco non prende il refine'); S.quietaTiro = 0;
     tasto('indossa').azione(); assert.equal(pr.equip[ramo][D.gear[id].slot], id);
-    tasto('sblocca').azione(); assert.deepEqual([R.refineDi(pr, id), pr.gear[id]], [1, 1]);
   }
 });
 test('solo chi ha dei pezzi ha una tab, e tornando dallo skill tree si ritrova lo stesso personaggio', () => {
