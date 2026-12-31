@@ -27,12 +27,14 @@
 <script data-file="">
 /* CARICAMENTO: la barra che si vede finché non c'è il titolo. Sta qui, prima di ogni altro script, così compare subito.
    Ogni script vale quanto pesa compresso, e conta appena è arrivato: lo dice il browser, anche se arrivano in un altro ordine. Dove non lo dice (aperto con un
-   doppio clic, o con tutto in un file solo) conta quando la pagina passa allo script dopo. I disegni, che sono più di metà, contano un pezzo alla volta.
+   doppio clic, o con tutto in un file solo) conta quando la pagina passa allo script dopo. I disegni, che pesano più di tutto, contano un pezzo alla volta.
+   Quelli che servono solo negli scontri dal sito arrivano dopo il titolo (disegni.js), e qui non contano.
    Poi avvio.js segna i disegni aperti e chiama fine() quando il titolo è sullo schermo. */
 const Caricamento = (() => {
-  // KB compressi di ogni script; lungo: quanto è lungo quello dei disegni prima di essere compresso. Li controlla prove/avvio.js
-  const PESI = { 'generati/immagini.js': 1627, 'lib/phaser.min.js': 403, 'generati/regole.js': 267, 'testi.js': 92 }, ALTRO = 6, SCRIPT = 2832, lungo = 2255;
-  const APERTI = 100, TUTTO = SCRIPT + APERTI, ATTESA = 60000;          // APERTI: quanto vale aprire i disegni. ATTESA: millisecondi senza che arrivi niente
+  // KB compressi di ogni script; SCRIPT: di tutti quelli che servono al titolo; lungo: quanto è lungo quello dei disegni prima di essere compresso. Li controlla prove/avvio.js
+  const DOPO = 'generati/immagini-torre.js', PESI = { [DOPO]: 1086, 'generati/immagini.js': 683, 'lib/phaser.min.js': 403, 'generati/regole.js': 267, 'testi.js': 92 }, ALTRO = 6, SCRIPT = 1978, lungo = 970;
+  const dalSito = /^http/.test(location.protocol);      // senza server non si può scaricare un pezzo alla volta, né dopo: si carica tutto subito
+  const APERTI = 100, TUTTO = SCRIPT + APERTI + (dalSito ? 0 : PESI[DOPO]), ATTESA = 60000;          // APERTI: quanto vale aprire i disegni. ATTESA: millisecondi senza che arrivi niente
   const posto = document.getElementById('carica'), piena = posto.querySelector('i');
   let fatti = 0, ultimo = null, rotto = false, orologio;
   const segna = guasto => { posto.classList.toggle('guasto', guasto); if (guasto) posto.setAttribute('aria-label', 'Reload / Ricarica'); else posto.removeAttribute('aria-label'); };
@@ -46,7 +48,7 @@ const Caricamento = (() => {
     orologio = setTimeout(segna, ATTESA, true);       // la rete si è fermata: si può riprovare, ma se riparte la barra continua
   }
   const guasto = () => { rotto = true; segna(true); };
-  const pesa = nome => PESI[nome] ?? ALTRO, contati = new Set(), arrivato = nome => {
+  const pesa = nome => (dalSito && nome === DOPO ? 0 : PESI[nome] ?? ALTRO), contati = new Set(), arrivato = nome => {
     if (!nome || contati.has(nome)) return;
     contati.add(nome);
     avanti(pesa(nome));
@@ -57,20 +59,21 @@ const Caricamento = (() => {
     }),
     new PerformanceObserver(elenco => { for (const { name, initiatorType } of elenco.getEntries()) if (initiatorType === 'script') arrivato(name.replace(new URL('.', location).href, '')); }),
   ];
-  // Lo script dei disegni, scaricato un pezzo alla volta per vedere quanto manca. Senza server non si può: lo carica la pagina, come gli altri
-  let disegni = null;
-  async function scarica(file) {
-    const r = await fetch(file), pezzi = [], pagina = r.body.getReader();
+  // Uno script scaricato un pezzo alla volta per vedere quanto manca, ed eseguito quando c'è tutto. arriva riceve i byte di ogni pezzo
+  async function scarica(file, arriva, signal) {
+    const r = await fetch(file, { signal }), pezzi = [], pagina = r.body.getReader();
     if (!r.ok) throw new Error(`${file}: ${r.status}`);
-    contati.add(file);
-    let resta = pesa(file);
-    for (let p; !(p = await pagina.read()).done;) {
-      const peso = Math.min(resta, pesa(file) * p.value.length / 1024 / lungo);
-      pezzi.push(p.value); resta -= peso; avanti(peso);
-    }
-    avanti(resta);
+    for (let p; !(p = await pagina.read()).done;) { pezzi.push(p.value); arriva(p.value.length); }
     document.head.append(Object.assign(document.createElement('script'), { textContent: await new Blob(pezzi).text() }));
   }
+  let disegni = null;
+  async function primi(file) {
+    let resta = pesa(file);
+    contati.add(file);
+    await scarica(file, byte => { const peso = Math.min(resta, pesa(file) * byte / 1024 / lungo); resta -= peso; avanti(peso); });
+    avanti(resta);
+  }
+  const subito = file => document.write(`<script src="${file}"><\/script>`);
   const errore = e => { if (e.target.tagName === 'SCRIPT' || e.error) guasto(); };      // un file che non arriva, o uno script che si ferma
   const riprova = () => { if (!posto.classList.contains('guasto')) return; stop(); location.reload(); };      // stop: le richieste rimaste appese terrebbero occupata la rete
   arrivi[0].observe(document.body, { childList: true });
@@ -80,11 +83,9 @@ const Caricamento = (() => {
   addEventListener('keydown', riprova);
   avanti(0);
   return {
-    guasto,
-    disegni(file) {
-      if (/^http/.test(location.protocol)) (disegni = scarica(file)).catch(guasto);
-      else document.write(`<script src="${file}"><\/script>`);
-    },
+    guasto, scarica,
+    disegni(file) { if (dalSito) (disegni = primi(file)).catch(guasto); else subito(file); },
+    dopo(file) { if (!dalSito) subito(file); },       // dal sito lo chiede disegni.js, quando il titolo c'è
     arrivati: () => disegni,                          // da aspettare prima di usare IMMAGINI, CARATTERE e PASSI
     aperto: quanti => avanti(APERTI / quanti),        // aperto uno dei disegni
     fine() {
@@ -99,6 +100,7 @@ const Caricamento = (() => {
 })();
 </script>
 <script>Caricamento.disegni('generati/immagini.js')</script>
+<script>Caricamento.dopo('generati/immagini-torre.js')</script>
 <script src="lib/phaser.min.js"></script>
 <script src="generati/regole.js"></script>
 <script src="testi.js"></script>
@@ -117,6 +119,7 @@ const Caricamento = (() => {
 <script src="coreografie-sole.js"></script>
 <script src="coreografie-storia-nuovi.js"></script>
 <script src="coreografie-gilda-nuovi.js"></script>
+<script src="disegni.js"></script>
 <script src="stanza.js"></script>
 <script src="mattoni.js"></script>
 <script src="valute.js"></script>

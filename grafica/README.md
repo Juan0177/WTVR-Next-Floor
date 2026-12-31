@@ -12,12 +12,14 @@ Nelle Impostazioni e nel Menu si può fissare una scala più piccola (`scala.js`
 
 Finché non c'è il titolo si vede una barra. È scritta in `index.html` (stile, `#carica` e lo script `Caricamento`), prima di ogni altro script, così compare subito; i colori sono quelli di `colori` in `aspetto.js`, copiati perché a quel punto non è ancora arrivato.
 
-- Avanza davvero: ogni script conta quanto pesa compresso, appena arriva. I disegni (`generati/immagini.js`), che sono più di metà, contano un pezzo alla volta: dal sito li scarica `Caricamento.disegni`, e `avvio.js` li aspetta con `Caricamento.arrivati()`. Per questo `IMMAGINI`, `CARATTERE` e `PASSI` esistono solo da lì in poi, non mentre si caricano gli altri script. Con un doppio clic, o con tutto in un file solo, quello script si carica come gli altri.
-- I pesi sono in `PESI`, `ALTRO`, `SCRIPT` e `lungo`, in KB. Bastano vicini al vero: se si allontanano lo dice `prove/avvio.js`.
+- Avanza davvero: ogni script conta quanto pesa compresso, appena arriva. I disegni (`generati/immagini.js`), che pesano più di tutto il resto, contano un pezzo alla volta: dal sito li scarica `Caricamento.disegni`, e `avvio.js` li aspetta con `Caricamento.arrivati()`. Per questo `IMMAGINI`, `CARATTERE` e `PASSI` esistono solo da lì in poi, non mentre si caricano gli altri script. Con un doppio clic, o con tutto in un file solo, quello script si carica come gli altri.
+- I disegni che si vedono solo negli scontri (`generati/immagini-torre.js`) dal sito si scaricano quando il titolo c'è già, mentre si gioca. Quali sono lo calcola `genera.js` da `aspetto.js`: gli sfondi, i quadri dei finali e i fogli di chi non si gioca, se non sono nominati anche altrove. Un nemico o uno sfondo nuovo non vuole altro. Con un doppio clic, o con tutto in un file solo, si caricano subito anche questi.
+- Se ne occupa `disegni.js`, che li apre pochi per fotogramma. Chi entra nella stanza degli scontri aspetta `Disegni.attesi()`; `Disegni.quanto` va da 0 a 1, e dopo un guasto (`Disegni.guasto`: non arrivano, o sono fermi da un minuto) `Disegni.riprova()` ricomincia. Finché mancano, le pagine con i nemici (bestiario, tombe, strega) mostrano uno spazio vuoto e poi si ridisegnano da sole. Titolo e borgo non li usano mai.
+- I pesi sono in `PESI`, `ALTRO`, `SCRIPT` e `lungo`, in KB, e in `LUNGO` dentro `disegni.js`. Bastano vicini al vero: se si allontanano lo dice `prove/avvio.js`.
 - Se un file non arriva, o uno script si ferma, la barra diventa rossa e compare il segno per ricaricare: basta un tocco o un tasto. Lo stesso segno compare dopo un minuto senza che arrivi niente, ma se la rete riparte la barra continua.
 - Niente parole, perché i testi non sono ancora arrivati.
 
-`node --test prove/avvio.js` controlla la barra in una pagina vera (vuole Playwright, altrimenti quelle prove si saltano), che tutto resti sotto i 3100 KB compressi e che i disegni in `generati/` siano identici ai PNG di partenza.
+`node --test prove/avvio.js` controlla la barra in una pagina vera (vuole Playwright, altrimenti quelle prove si saltano), che si scarichino meno di 2200 KB compressi prima del titolo e di 3100 in tutto, che i disegni in `generati/` siano identici ai PNG di partenza e che il gioco vada avanti anche quando quelli degli scontri tardano o non arrivano.
 
 ## La schermata del titolo
 

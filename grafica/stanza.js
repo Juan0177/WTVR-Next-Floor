@@ -221,7 +221,8 @@ class Stanza extends Phaser.Scene {
     this.sguardo = { x: 0 };
     this.creaTrame();
 
-    this.strati = ASPETTO.sfondo.map(s => this.add.image(0, s.y, Object.values(s.fogli)[0]).setOrigin(0).setScrollFactor(s.segue, 1).setDepth(s.sopra ? PIANI.vicino : 0));
+    [this.sfondo] = Object.keys(ASPETTO.sfondo[0].fogli);
+    this.strati = ASPETTO.sfondo.map(s => this.add.image(0, s.y, s.fogli[this.sfondo]).setOrigin(0).setScrollFactor(s.segue, 1).setDepth(s.sopra ? PIANI.vicino : 0));
     // Le sagome in primo piano sono due metà: ognuna resta attaccata al suo lato dello schermo
     this.vicino = this.strati.at(-1);
     this.altroLato = this.add.image(0, this.vicino.y, this.vicino.texture.key).setOrigin(0).setScrollFactor(this.vicino.scrollFactorX, 1).setDepth(PIANI.vicino);
@@ -267,21 +268,24 @@ class Stanza extends Phaser.Scene {
     for (const v of [vicino, altroLato]) v.setVisible(largo > alto);   // in verticale starebbero in mezzo alla stanza
   }
 
+  // I fogli che non sono ancora arrivati si saltano: quando arrivano disegni.js ripassa di qui
   creaTrame() {
-    for (const [tipo, a] of Object.entries(ASPETTO.unita))
-      for (const [nome, an] of Object.entries(a.animazioni)) {
-        const foglio = an.foglio || a.foglio;
-        this.anims.create({
-          key: chiaveAnim(tipo, nome), frameRate: an.fps, repeat: an.ripeti ? -1 : 0,
-          frames: this.anims.generateFrameNumbers(foglio, { start: an.da, end: an.da + an.quanti - 1 }),
-        });
-      }
-    for (const [nome, e] of Object.entries(ASPETTO.effetti))
-      this.anims.create({ key: nome, frameRate: e.fps, repeat: e.ripeti ? -1 : 0, frames: this.anims.generateFrameNumbers(e.foglio) });
-    for (const a of Object.values(ASPETTO.unita)) {
-      const t = this.textures.get(a.foglio);
-      if (!t.has('testa')) t.add('testa', 0, ...a.testa);
+    const { textures, anims } = this, nuova = (key, foglio, fps, ripeti, quali) => {
+      if (textures.exists(foglio) && !anims.exists(key)) anims.create({ key, frameRate: fps, repeat: ripeti ? -1 : 0, frames: anims.generateFrameNumbers(foglio, quali) });
+    };
+    for (const [tipo, a] of Object.entries(ASPETTO.unita)) {
+      for (const [nome, an] of Object.entries(a.animazioni)) nuova(chiaveAnim(tipo, nome), an.foglio || a.foglio, an.fps, an.ripeti, { start: an.da, end: an.da + an.quanti - 1 });
+      const t = textures.exists(a.foglio) && textures.get(a.foglio);
+      if (t && !t.has('testa')) t.add('testa', 0, ...a.testa);
     }
+    for (const [nome, e] of Object.entries(ASPETTO.effetti)) nuova(nome, e.foglio, e.fps, e.ripeti);
+  }
+  // Ci sono tutti i disegni: gli strati, finora vuoti, prendono il loro e la loro misura
+  arrivati() { this.creaTrame(); this.mettiSfondo(this.sfondo); this.inquadra(); }
+  mettiSfondo(quale) {
+    this.sfondo = quale;
+    ASPETTO.sfondo.forEach((s, i) => this.strati[i].setTexture(s.fogli[quale]));
+    this.altroLato.setTexture(this.vicino.texture.key);
   }
 
   creaTorcia() {
@@ -421,8 +425,7 @@ class Stanza extends Phaser.Scene {
     for (const o of [this.fiamma, ...this.braci.map(b => b.o)]) o.setVisible(!this.giorno && !a.senzaFiamma);
     const grani = a.grani || ASPETTO.polvere.colori;
     this.grani.forEach((g, i) => g.o.setFillStyle(grani[i % grani.length]));
-    ASPETTO.sfondo.forEach((s, i) => this.strati[i].setTexture(s.fogli[a.stanza || regione]));
-    this.altroLato.setTexture(this.vicino.texture.key);
+    this.mettiSfondo(a.stanza || regione);
     this.fisse?.forEach(l => this.luci.spegni(l));
     this.fisse = (a.luci || []).map(([x, y, raggi]) => this.luci.accendi({ x, y }, raggi, a.torcia));
   }
