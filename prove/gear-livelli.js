@@ -2,7 +2,9 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, creaRegole } = require('./carica')(), { gildaCresciuta, tutteLeUlti, seiGilda } = require('./carica'), { tappa, upgrade, spesa, speso, primaDeiLivelli, stessiProgressi } = require('./gear-vecchio');
 const R = creaRegole(DATI), D = R.dati, CG = DATI.crescitaGear, RF = CG.refine, SB = DATI.substat, ZONE = Object.keys(DATI.regioni), PEZZI = Object.keys(D.gear), STORIA = Object.keys(DATI.gear), copia = x => JSON.parse(JSON.stringify(x));
-const PER_LIVELLO = ['attacco', 'vita', 'curaLuce', 'curaPiu', 'scudoMassimo'], FINE = [1, 3, 5, 10, 15, 20, 25, 26, 27, 28], APRE = [undefined, undefined, 'cripta', 'fucina', 'castello', 'osservatorio', 'teatro', 'tribunale', 'giardino', 'casa'];
+// Chi scala su vita o difesa ha sulle armi la resa, in percento con un decimale, al posto dell'attacco; e chi scala sulla difesa ne ha sulle armature
+const scalaDi = id => D.personaggi[D.gear[id].per]?.scala, RESE = { vita: 'resaVita', difesa: 'resaDifesa' }, mainAttesa = id => (D.gear[id].slot !== 'arma' ? 'vita' : RESE[scalaDi(id)] || 'attacco');
+const DA_SCALA = ['resaVita', 'resaDifesa', 'difesa'], PER_LIVELLO = ['attacco', 'vita', 'curaLuce', 'curaPiu', 'scudoMassimo'], FINE = [1, 3, 5, 10, 15, 20, 25, 26, 27, 28], APRE = [undefined, undefined, 'cripta', 'fucina', 'castello', 'osservatorio', 'teatro', 'tribunale', 'giardino', 'casa'];
 const PREZZI = { arma: [60, 130, 160, 240, 340, 460, 1500, 3000, 6000, 12000], armatura: [50, 110, 130, 200, 280, 380, 1200, 2400, 4800, 9600] };   // quanto costa ogni tappa di un pezzo di partenza
 const somma = l => l.reduce((a, b) => a + b, 0), perTappa = g => g.tappe.map((_, t) => somma(g.livelli.filter(l => l.tappa === t).map(l => l.prezzo || 0)));
 
@@ -39,7 +41,8 @@ test('ogni pezzo, della storia e della gilda, ha 28 livelli in dieci tappe, e og
 test('la stat principale non scende mai, cresce a ogni tappa, e nemmeno il resto scende', () => {
   for (const id of PEZZI) {
     const g = D.gear[id], k = R.principale(id);
-    assert.equal(k, g.slot === 'arma' ? 'attacco' : 'vita');
+    assert.equal(k, mainAttesa(id)); if (scalaDi(id)) assert.ok(!g.livelli.some(l => 'attacco' in l), `${id}: niente attacco`);
+    assert.equal(g.livelli.every(l => l.difesa > 0), g.slot === 'armatura' && scalaDi(id) === 'difesa', `${id}: la difesa ce l'ha solo l'armatura di chi ci fa i danni`);
     g.livelli.forEach((l, i) => {
       const prima = g.livelli[i - 1]; if (!prima) return;
       for (const x of PER_LIVELLO) assert.ok((l[x] || 0) >= (prima[x] || 0), `${id} ${x}, livello ${i + 1}: ${prima[x]} -> ${l[x]}`);
@@ -54,7 +57,10 @@ test('in mezzo a una tappa si cresce a passi uguali, e critico, riflesso e il re
     for (let n = da + 1; n < a; n++) {
       const l = livelli[n - 1];
       for (const k of PER_LIVELLO) if (su[k]) assert.equal(l[k], Math.round((giu[k] || 0) + (su[k] - (giu[k] || 0)) * (n - da) / (a - da)), `${id} ${k} ${n}`);
-      assert.deepEqual(Object.keys(R.effettiGear(id, n)).filter(k => !PER_LIVELLO.includes(k)).map(k => l[k]), Object.keys(R.effettiGear(id, da)).filter(k => !PER_LIVELLO.includes(k)).map(k => giu[k]), `${id} ${n}`);
+      const fermi = m => Object.keys(R.effettiGear(id, m)).filter(k => !PER_LIVELLO.includes(k) && !DA_SCALA.includes(k));
+      assert.deepEqual(fermi(n).map(k => l[k]), fermi(da).map(k => giu[k]), `${id} ${n}`);
+      for (const k of ['resaVita', 'resaDifesa']) if (k in l) assert.ok(l[k] > livelli[n - 2][k], `${id} ${k} ${n}: ogni livello dà qualcosa`);
+      if (l.difesa) { const { difesa, vita } = D.personaggi[D.gear[id].per]; assert.equal(l.difesa, Math.round(l.vita * difesa / vita), `${id} difesa ${n}`); }
     }
   }
 });
@@ -228,7 +234,8 @@ test('refine: la stat principale cresce dell\'1% l\'uno, quello che il pezzo fa 
       const con = R.effettiGear(id, n, r), piu = 1 + 0.05 * r; assert.deepEqual(Object.keys(con), Object.keys(nudo));
       for (const [k, v] of Object.entries(nudo)) {
         const dove = `${id} ${n} +${r} ${k}`;
-        if (k === R.principale(id)) assert.equal(con[k], Math.round(v * (1 + 0.01 * r)), dove);
+        if (k.startsWith('resa')) assert.equal(con[k], Math.round(v * (1 + 0.01 * r) * 10) / 10, dove);
+        else if (k === R.principale(id) || k === 'difesa') assert.equal(con[k], Math.round(v * (1 + 0.01 * r)), dove);
         else if (v < 0 || (k.startsWith('molt') && v < 1)) { assert.equal(con[k], v, dove); difetti++; }
         else if (k.startsWith('molt')) { vicino(con[k], 1 + (v - 1) * piu, dove, 0.001); passive++; }
         else { vicino(con[k], v * piu, dove, PER_LIVELLO.includes(k) ? 0.5 : k === 'intesaIniziale' ? 2 : 0.05); assert.ok(con[k] >= v, dove); passive++; }
@@ -320,7 +327,8 @@ test('dalla versione 60: le substat già tirate restano, e un tiro in sospeso re
   for (const id of ['spada', 'arco', 'corazza', 'mantello', 'bastone', 'veste']) for (let posto = 0; posto < 5; posto++) {
     const p = progressi('cripta'), righe = R.vociSubstat().slice(2, 7).map((k, i) => [k, i % 3]), tiro = { id, posto, stat: R.vociSubstat()[9], grado: 1 }; p.substat[id] = { righe, mancati: 1 }; p.tiro = tiro;
     const { progressi: q } = R.leggiSalvataggio(JSON.stringify(primaDeiLivelli(DATI, JSON.parse(R.scriviSalvataggio(p, {}))))), sue = R.substatDi(q, id);
-    assert.deepEqual([righeNude(sue), q.substat[id].mancati, R.upgradePresi(sue)], [righe, 1, 1]);
+    const attese = scalaDi(id) === 'vita' ? righe.map(([k, g]) => [{ attacco: 'vita', attaccoFisso: 'vitaFissa' }[k] || k, g]) : righe;   // alla Sacerdotessa le righe d'attacco diventano di vita
+    assert.deepEqual([righeNude(sue), q.substat[id].mancati, R.upgradePresi(sue)], [attese, 1, 1]);
     if (sue[posto].length > 2) { assert.equal(q.tiro, null); via++; } else { assert.deepEqual(q.tiro, tiro); resta++; }
   }
   assert.ok(resta && via);

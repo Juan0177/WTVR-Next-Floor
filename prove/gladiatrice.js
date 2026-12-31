@@ -34,6 +34,7 @@ function colpisci(s, n, chi, attacco = 20, tipo = 'scheletro', turni = 0) {
   const prevista = R.intenzione(s, n);
   return { prevista, eventi: R.avanza(s) };
 }
+const daPietra = danno => Math.round(danno * (1 - DATI.scale.para));   // la difesa di Rocco toglie una parte dei colpi che prende
 const risposte = (ev, quale) => ev.filter(e => e.tipo === 'risposta' && e.risposta === quale);
 
 test('arrivo: solo dopo aver vinto contro la Campionessa; con due compagni nel party resta al villaggio', () => {
@@ -136,7 +137,7 @@ test('Agguato: critico sicuro, rompe il vetro e smorza il colpo, come previsto',
   assert.equal(R.blocco(s, 'agguato'), 'attivo');
   n.lastre = 2;
   const vita = R.unita(s, 'pietra').pv, { prevista, eventi } = colpisci(s, n, 'pietra', 40);
-  assert.equal(prevista.danno, Math.round(40 * (1 - agguato.smorza)));
+  assert.equal(prevista.danno, daPietra(Math.round(40 * (1 - agguato.smorza))));
   assert.equal(vita - R.unita(s, 'pietra').pv, prevista.danno, 'il danno previsto è esatto');
   const colpo = eventi.findLast(e => e.tipo === 'danno' && e.id === n.id);
   assert.ok(colpo.critico);
@@ -155,7 +156,7 @@ test('Agguato: le previsioni di più nemici tengono conto di quante risposte res
   for (const e of s.eroi) e.attesa = 90;
   s.fase = 'avanza'; s.attore = null;
   const p = R.previsioni(s), danni = s.nemici.slice(0, 2).map(n => p[n.id].danno), vita = pietra.pv;
-  assert.deepEqual(danni, [Math.round(40 * (1 - agguato.smorza)), 40]);
+  assert.deepEqual(danni, [daPietra(Math.round(40 * (1 - agguato.smorza))), daPietra(40)]);
   R.avanza(s); assert.equal(vita - pietra.pv, danni[0]);
   R.avanza(s); assert.equal(vita - pietra.pv, danni[0] + danni[1]);
 });
@@ -227,7 +228,7 @@ test('nodi: sbilancia, terza risposta, muro e lame, improvvisata, alla ribalta',
   assert.equal(g.fuoriTurno, 3);
   g.energia = 0;
   const vita = pietra.pv, { prevista } = colpisci(s, n, 'pietra', 40);
-  assert.equal(prevista.danno, Math.round(40 * (1 - DATI.nodi.spallaDura.smorza)));
+  assert.equal(prevista.danno, daPietra(Math.round(40 * (1 - DATI.nodi.spallaDura.smorza))));
   assert.equal(vita - pietra.pv, prevista.danno);
   assert.equal(g.energia, DATI.nodi.ribalta.energia);
   const c = scontro({ compagni: ['chierica', 'gladiatrice'], nodi });

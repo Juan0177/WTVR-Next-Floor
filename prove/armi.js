@@ -38,9 +38,11 @@ test('ognuna è forte in una cosa e debole in un\'altra', () => {
   const prima = finita(), dopo = finita();
   for (const id of TUTTI) conArma(dopo, id);
   const run = R.runDiProva;
+  // Quanta vita torna davvero a Linda con Risciacquo: il numero scritto è una percentuale intera, e la differenza può starci dentro
+  const lavati = (s, e) => { e.pv = 1; Object.assign(s, { fase: 'azione', attore: 'linda', punti: 3 }); assert.ok(R.esegui(s, 'risciacquo', 'linda')); return (e.pv - 1) / e.pvMax; };
   const valori = (p, id) => {
     const s = run(p, id), d = D.personaggi[id], e = R.unita(s, id), [a, b, c] = d.skill.map(k => R.valoriSkill(s, id, k)), passiva = R.valoriPassiva(s, id, d.passiva), u = R.ultiDi(id) && R.valoriUlti(s, R.ultiDi(id));
-    return { e, a, b, c, passiva, u, critico: R.criticoDi(p, id), brace: id === 'fuochista' && R.dannoBraci(s, 1) };
+    return { e, a, b, c, passiva, u, critico: R.criticoDi(p, id), brace: id === 'fuochista' && R.dannoBraci(s, 1), lavati: id === 'linda' && lavati(s, e) };
   };
   const cresce = (id, f) => { const [x, y] = [prima, dopo].map(p => f(valori(p, id))); assert.ok(y > x, `${id}: ${x} -> ${y}`); }, cala = (id, f) => { const [x, y] = [prima, dopo].map(p => f(valori(p, id))); assert.ok(y < x, `${id}: ${x} -> ${y}`); };
   cresce('lui', v => v.b.danno); cala('lui', v => v.e.velocita);
@@ -57,7 +59,7 @@ test('ognuna è forte in una cosa e debole in un\'altra', () => {
   cresce('nerina', v => v.u.danno); cala('nerina', v => v.passiva.danno);
   cresce('juan', v => v.critico.molt); 
   cresce('cesira', v => v.c.danno); cala('cesira', v => v.passiva.scudo);
-  cresce('linda', v => v.e.velocita); cala('linda', v => v.b.percento);
+  cresce('linda', v => v.e.velocita); cala('linda', v => v.lavati);
   cresce('nilo', v => v.b.corda); cala('nilo', v => v.a.danno);
   cresce('zeno', v => v.e.velocita); cala('zeno', v => v.a.danno);
   const critico = id => D.gear[id].livelli.at(-1).critico;

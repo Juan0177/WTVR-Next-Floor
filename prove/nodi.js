@@ -23,8 +23,10 @@ const danno = (s, chi, skill, n) => { const { pv } = n; fai(s, chi, skill, n.id)
 
 test('statistiche: attacco, vita, cure e critico salgono di quanto dicono', () => {
   for (const [id, { ramo, stat }] of Object.entries(N)) if (stat) {
-    const [[quale, parte]] = Object.entries(stat), chi = ramo === 'coppia' ? 'lei' : ramo, a = R.statistiche(progressi(), chi), b = R.statistiche(progressi([id]), chi);
-    for (const k of ['attacco', 'vita']) assert.equal(b[k], Math.round(a[k] * (k === quale ? 1 + parte : 1)), id + ' ' + k);
+    const [[quale, parte]] = Object.entries(stat), chi = ramo === 'coppia' ? 'lei' : ramo, a = R.statistiche(progressi(), chi), b = R.statistiche(progressi([id]), chi), { scala } = DATI.personaggi[chi];
+    for (const k of ['vita', 'difesa', ...(scala ? [] : ['attacco'])]) assert.equal(b[k], Math.round(a[k] * (k === quale ? 1 + parte : 1)), id + ' ' + k);
+    // chi scala su vita o difesa non ha nodi d'attacco: i suoi colpi crescono con la sua statistica, e con le altre no
+    if (scala) { assert.notEqual(quale, 'attacco', id); assert.equal(b.attacco, Math.round(b[scala] * b.resa), id); assert.equal(b.resa, a.resa, id); if (quale !== scala) assert.equal(b.attacco, a.attacco, id); }
     for (const l of ['en', 'it']) assert.ok(traduci(l, `nodi.${id}.testo`, R.valoriNodo(id)).startsWith(`+${Math.round(parte * 100)}%`), id);
   }
   const { s } = scontro(), { s: t } = scontro(['cureChierica']), cura = x => R.valoriSkill(x, 'chierica', 'cura').cura;

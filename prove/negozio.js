@@ -236,6 +236,23 @@ test('il confronto dice i numeri veri, e ciò che si perde', () => {
   assert.equal(persi.length, 1);
   assert.ok(persi[0].startsWith('−') && persi[0].includes('energia'), persi[0]);
 });
+test('chi scala su vita o difesa: il confronto dice la resa in percento e la difesa, e il refine alza quelle', () => {
+  const SCALE = TUTTI.filter(id => D.personaggi[id].scala); assert.equal(SCALE.length, 9);
+  for (const lingua of Object.keys(TESTI)) for (const ramo of SCALE) {
+    const { scala } = D.personaggi[ramo], sigla = scala === 'vita' ? 'HP→ATK' : 'DEF→ATK', [arma, armatura] = ['arma', 'armatura'].map(slot => semplici(ramo, slot)[0]), pr = progressi(REGIONI.length, m => m, 1e6), S = apri(lingua, 1276, 636, pr, ramo, arma), q = S.partita.progressi;
+    // La stessa arma di un livello più bassa, e l'armatura
+    R.equipaggia(q, arma); R.equipaggia(q, armatura);
+    const righe = (id, livello) => Object.fromEntries(S.confrontoPezzo(id, livello).numeri.map(n => [n.nome, n])), con = (id, livello) => R.statistiche({ ...q, gear: { ...q.gear, [id]: livello } }, ramo), n = q.gear[arma];
+    const { resa, attacco } = righe(arma, 1); assert.equal(resa.scritto, sigla); assert.deepEqual([resa.prima, resa.dopo], [n, 1].map(k => S.scriveResa(con(arma, k).resa * 100))); assert.ok(resa.prima.endsWith('%') && !resa.sale && !attacco.sale);
+    const { difesa, vita, resa: ferma } = righe(armatura, 1); assert.ok(vita && !ferma, 'l\'armatura non cambia la resa'); assert.equal(!!difesa, scala === 'difesa');
+    if (difesa) assert.deepEqual([difesa.prima, difesa.dopo], [n, 1].map(k => S.partita.cifra(con(armatura, k).difesa)));
+    for (const [id, sigle] of [[arma, [sigla]], [armatura, scala === 'difesa' ? ['HP', 'DEF'] : ['HP']]]) {
+      S.pezzo = id; S.rifai(); const scritte = S.cornice.scritte.map(t => t.t), [ora, poi] = [0, 1].map(k => R.effettiGear(id, q.gear[id], k));
+      S.mainDi(id).forEach((k, i) => { assert.ok(scritte.includes(sigle[i]), `${id}: manca ${sigle[i]}`); assert.ok(scritte.includes(`${S.scriveMain(k, ora[k])} → `) && scritte.includes(S.scriveMain(k, poi[k])), `${id} ${k}`); });
+      assert.equal(sigle.length, S.mainDi(id).length);
+    }
+  }
+});
 test('il prossimo refine: quanto cresce la stat principale, che cosa diventa la passiva, e quanti ne ha', () => {
   for (const lingua of Object.keys(TESTI)) for (const [pezzo, livello] of [['spada', 1], ['spada', 25], ['zannaRe', 25], ['cannone', 26]]) for (const refine of [0, 3, REFINE - 1]) {
     const pr = progressi(REGIONI.length, m => m, 1e6), S = apri(lingua, 640, 360, pr, 'lui', pezzo), q = S.partita.progressi;

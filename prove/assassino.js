@@ -383,7 +383,7 @@ test('Dietro la roccia: con Rocco in piedi una parata riuscita vale per tutti co
     let via = prova('perfetta');
     assert.deepEqual(['lui', 'lei', 'pietra', 'assassino'].map(via), [0, 0, 0, 0]);
     via = prova('blocco');
-    assert.deepEqual(['lui', 'lei', 'pietra', 'assassino'].map(via), [pieno * blocco, pieno * blocco, pieno * blocco, Math.round(pieno * PA.blocco)]);
+    assert.deepEqual(['lui', 'lei', 'pietra', 'assassino'].map(via), [pieno * blocco, pieno * blocco, Math.round(pieno * blocco * (1 - DATI.scale.para)), Math.round(pieno * PA.blocco)]);
     via = prova('fallita');
     assert.deepEqual([via('lui'), via('lei')], [pieno, pieno], 'sbagliando non ripara nessuno');
     for (const altro of [{ cade: 'pietra' }, { compagni: ['chierica', 'assassino'] }]) assert.equal(prova('perfetta', altro)('lui'), pieno);

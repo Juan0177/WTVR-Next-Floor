@@ -375,7 +375,7 @@ test('Avvocato: con l\'Arringa ogni reato fa più male, fino a tre, e il primo d
   assert.ok(a.parteReato < sentenza.parteReato);
   const misura = (reati, vita = 10) => { for (const e of s.eroi) { e.pv = vita * e.pvMax; e.reati = reati; } const { ev, previsto } = colpo(s, n, 'arringa'); return Object.fromEntries(danni(ev).filter(d => previsto.colpi.some(c => c.id === d.id)).map(d => { assert.equal(previsto.colpi.find(c => c.id === d.id).danno, d.valore, d.id); return [d.id, d.valore]; })); };
   const presi = [0, 1, 2, 3].map(q => misura(q));
-  for (const e of s.eroi) presi.forEach((x, i) => assert.ok(Math.abs(x[e.id] - presi[0][e.id] - Math.round(e.pvMax * a.parteReato) * i) <= i, `${e.id}, ${i} reati`));
+  for (const e of s.eroi) presi.forEach((x, i) => assert.ok(Math.abs(x[e.id] - presi[0][e.id] - Math.round(e.pvMax * a.parteReato) * (1 - e.para - e.difesaPiu) * i) <= i, `${e.id}, ${i} reati`));   // chi ha difesa ne ferma la sua parte, anche dei reati
   for (const e of s.eroi) assert.ok(presi[1][e.id] + k.condanna * e.pvMax < e.pvMax, `${e.id}: condanna e Arringa insieme, da vita piena, non fanno cadere`);
   misura(3); assert.ok(s.eroi.every(e => e.reati === 0), 'chi l\'ha presa ha pagato');
 });

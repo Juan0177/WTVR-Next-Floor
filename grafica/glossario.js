@@ -89,7 +89,7 @@ const Glossario = {
   dellaGilda(p) {
     const percento = x => Math.round(x * 100), { risonanza } = R.dati.elementi, { livelli, livelliSkill } = D.generali, passiva = (chi, id) => R.valoriPassiva(R.runDiProva(p.progressi, chi), chi, id), spore = passiva('nerina', 'sporeVive');
     return { tullio: p.nomeEroe('tullio'), nilo: p.nomeEroe('nilo'), cesira: p.nomeEroe('cesira'), linda: p.nomeEroe('linda'), colpiCorda: R.dati.skill.allAmo.arpiona, turniCrosta: R.dati.skill.crosta.turni, massimoRisonanza: risonanza.massimo, moltRisonanza: risonanza.molt, colpiTuono: passiva('tullio', 'tuono').colpi, massimoSpore: spore.massimo, contaSpore: spore.conta, fiaccaSpore: spore.fiacca, fiaccaSporeTutti: spore.fiaccaTutti, fiaccaSporeForti: spore.fiaccaForti,
-             percentoLivello: percento(livelli.crescita), percentoSkill: percento(livelliSkill.crescita), ogniSkill: livelliSkill.ogni };
+             percentoPara: percento(D.scale.para), percentoCureScala: percento(D.scale.cure), percentoLivello: percento(livelli.crescita), percentoSkill: percento(livelliSkill.crescita), ogniSkill: livelliSkill.ogni };
   },
   // Il favore che cambia da solo e con i colpi forti, la luce che torna dagli scudi, gli animali
   delleZone() {

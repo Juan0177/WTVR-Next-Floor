@@ -52,7 +52,8 @@ for (const formato of FORMATI) for (const lingua of LINGUE) test(`${formato.join
     if (!livello) { assert.ok(letto(S, S.pz('daComprare', { chi: S.partita.nomeEroe(D.gear[id].per) }).split(' ').at(-1)) && !tasto(S, 'indossa')); continue; }
     assert.ok(letto(S, S.livelloPezzo(livello)) && letto(S, S.pz('refine', { refine, massimo: REFINE })) && letto(S, S.pz('presi', { quanti: R.upgradeA(livello), tutti: 5 })), caso);
     const main = R.effettiGear(id, livello, refine)[R.principale(id)];
-    if (main) assert.deepEqual(S.corpo.scritte.filter(q => q.scala === 2).map(q => q.t), [D.gear[id].slot === 'arma' ? 'ATK' : 'HP', S.partita.cifra(main)], caso);
+    const k = R.principale(id), resa = k.startsWith('resa'), scritta = [resa ? S.su('rese.' + k) : k === 'attacco' ? 'ATK' : 'HP', resa ? S.scriveResa(main) : S.partita.cifra(main)], grandi = S.corpo.scritte.filter(q => q.scala === 2).map(q => q.t);
+    if (main && (grandi.length || !resa)) assert.deepEqual(grandi, scritta, caso); else if (main) assert.ok(scritta.every(t => S.corpo.scritte.some(q => q.t === t)), `${caso}: dove il doppio non ci sta si legge in piccolo`);
     S.quietaTiro = 0; if (livello > 1) { S.azzeraPezzo(); controlla(S, `${caso} da azzerare`); S.azzerando = null; S.rifai(); }
     if (S.siAlza(id)) { S.quietaTiro = 0; S.alzaPezzo(true); controlla(S, `${caso} alzato`); S.quietaTiro = 0; S.azzeraPezzo(); S.quietaTiro = 0; S.azzeraPezzo(); controlla(S, `${caso} azzerato`); }
   }

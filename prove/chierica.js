@@ -214,7 +214,9 @@ test('punti massimi: 3 in due, 4 in tre; Riserva +1, potenziata +2', () => {
 test('gear della Sacerdotessa: ogni livello cambia i numeri e una mossa', () => {
   for (const [id, campo] of [['bastone', 'curaLuce'], ['veste', 'scudoMassimo']]) DATI.gear[id].livelli.forEach((l, i) => {
     const { s, lui, chierica, n } = scontro({ gear: { [id]: i + 1 }, soloGear: true }), base = DATI.personaggi.chierica;
-    assert.deepEqual([chierica.pvMax, chierica.attacco], [base.vita + (l.vita || 0), base.attacco + (l.attacco || 0)]);
+    const vita = base.vita + (l.vita || 0);
+    assert.deepEqual([chierica.pvMax, chierica.attacco], [vita, Math.round(vita * (base.attacco / base.vita + (l.resaVita || 0) / 100))]);
+    assert.ok(id === 'bastone' ? l.resaVita > 0 : l.vita > 0);
     assert.ok(l[campo] > 0);
     assert.equal(R.valoriSkill(s, 'chierica', 'luce').cura, luce.cura + (l.curaLuce || 0));
     assert.equal(R.valoriPassiva(s, 'chierica', 'grazia').massimo, GRAZIA + (l.scudoMassimo || 0));

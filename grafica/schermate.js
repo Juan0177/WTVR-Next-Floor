@@ -557,7 +557,7 @@ class Schermate extends Phaser.Scene {
   // Chi ha una tab
   presenti() { return Object.keys(D.personaggi).filter(id => R.disponibile(this.partita.progressi, id)); }
   // Un effetto del gear in parole. I testi cominciano con un più: sotto lo zero diventa un meno
-  effettoGear(k, valore) { return this.partita.t(`effettiGear.${k}`, { valore }).replace('+-', '−'); }
+  effettoGear(k, valore) { return this.partita.t(`effettiGear.${k}`, { valore: k.startsWith('resa') ? this.tondaResa(valore) : valore }).replace('+-', '−'); }
   // Il gear per le ulti: che cosa fa alla sua, in parole. Vuoto per gli altri pezzi, e per chi ha il suo effetto già tra quelli normali. perso: detto di ciò che ci si toglie. corto: con il nome breve della ulti, se ce l'ha. refine: quanti contarne, se non quelli che ha
   effettoUlti(id, { perso = false, corto = false, refine = R.refineDi(this.partita.progressi, id) } = {}) {
     const x = R.effettiUlti(id, refine), t = (k, v) => this.partita.t('gearUlti.' + k, v);

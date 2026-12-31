@@ -44,7 +44,7 @@ test('attacco, vita e prezzo sono quelli del pezzo di partenza, livello per live
     assert.deepEqual(prime, suo.prime.filter(n => n >= prima), g);
     const acquisto = Math.round(suo.livelli.filter(l => l.dopo === da).reduce((t, l) => t + l.prezzo, 0) * DATI.crescitaGear.acquisto);
     // prima della loro zona crescono come il pezzo di partenza solo le voci che salgono a ogni livello: critico, riflesso e il resto sono da subito quelli con cui arrivano
-    const fissi = Object.fromEntries(Object.entries(suo.livelli[prima - 1]).filter(([k]) => !['attacco', 'vita', 'curaLuce', 'curaPiu', 'scudoMassimo', 'prezzo', 'dopo', 'tappa', 'ascesa'].includes(k)));
+    const fissi = Object.fromEntries(Object.entries(suo.livelli[prima - 1]).filter(([k]) => !['attacco', 'resaVita', 'resaDifesa', 'vita', 'difesa', 'curaLuce', 'curaPiu', 'scudoMassimo', 'prezzo', 'dopo', 'tappa', 'ascesa'].includes(k)));
     livelli.forEach((l, i) => assert.deepEqual(l, { ...suo.livelli[i], ...(i < prima && fissi), ...effetti, dopo: i < prima ? da : suo.livelli[i].dopo, prezzo: i ? suo.livelli[i].prezzo : acquisto }, `${g}, livello ${i + 1}`));
   }
 });

@@ -2,6 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const { ASPETTO, DATI, TESTI, R, schermata, dentro } = require('./schermata'), D = R.dati, TUTTI = Object.keys(D.personaggi), REGIONI = Object.keys(DATI.regioni), SB = D.substat, FORMATI = [[640, 360], [851, 424], [1276, 636], [1440, 760], [360, 640], [412, 747], [412, 915], [541, 981]];
 const ULTIMO = SB.gradi.length - 1, RIGHE = SB.base.altri.arma.length;
+const principale = id => { const { slot, per } = D.gear[id]; return slot !== 'arma' ? 'vita' : { vita: 'resaVita', difesa: 'resaDifesa' }[D.personaggi[per].scala] || 'attacco'; };
 function progressi(quante = REGIONI.length, rune = 9) {
   const p = R.nuoviProgressi();
   p.reclute = TUTTI.filter(id => DATI.personaggi[id] && DATI.personaggi[id].ruolo !== 'protagonista');
@@ -50,6 +51,11 @@ function controlla(S, caso) {
 
 // Le caselle della scelta si toccano col dito, e di quella scelta si leggono nome intero, frase e i tre valori con quanto escono
 const letto = (S, frase) => tutto(S).replace(/\s+/g, ' ').includes(frase);
+// A chi scala su vita o difesa la frase dice che quella dà anche attacco, e che quelle d'attacco non servono
+function fraseAttesa(S, stat) {
+  const { scala, ruolo } = D.personaggi[D.gear[S.sub.id].per], sue = scala && TESTI[S.partita.lingua].grafica.substat.frasiScala[scala];
+  return ruolo === 'healer' && sue?.[stat + 'Cura'] || sue?.[stat] || S.su('frasi.' + stat);
+}
 function sceltaLetta(S, stat) {
   const caselle = S.cornice.tocchi.filter(t => t.stat), parti = S.gradiTiro(S.sub.id, S.sub.posto, stat);
   assert.deepEqual(caselle.map(t => t.stat), R.vociSubstat());
@@ -58,7 +64,7 @@ function sceltaLetta(S, stat) {
     const dentroLei = S.cornice.scritte.filter(q => dentro(q, t)); assert.deepEqual(dentroLei.map(q => q.t), [S.su('sigle.' + t.stat)]);
     assert.ok(dentroLei[0].x - t.x >= 4 && t.x + t.l - dentroLei[0].x - dentroLei[0].l >= 4, `${t.stat}: la sigla tocca il bordo`);
   }
-  for (const detto of [S.su('seEsce', { stat: S.nomeStat(stat) }), S.su('frasi.' + stat), S.possibilita()[0]]) assert.ok(letto(S, detto), `${stat}: manca "${detto}"`);
+  for (const detto of [S.su('seEsce', { stat: S.nomeStat(stat) }), fraseAttesa(S, stat), S.possibilita()[0]]) assert.ok(letto(S, detto), `${stat}: manca "${detto}"`);
   parti.forEach((n, g) => { for (const t of [S.valoreStat(stat, g), `${S.partita.cifra(Math.round(n * 100))}%`]) assert.ok(S.cornice.scritte.some(q => q.t === t), `${stat}: manca ${t}`); });
 }
 
@@ -211,7 +217,19 @@ test('ogni substat indossata si legge nelle statistiche della scheda, e nei conf
     for (const g of S.pezziSubstat('lui').filter(g => !R.effettiUlti(g))) for (const q of S.confrontoGear('lui', g)) assert.ok(!/undefined|NaN/.test(q.testo), q.testo);
   }
 });
-test('in testa al pezzo la stat principale: ATK per le armi, HP per le armature, al livello che ha', () => {
+test('chi scala su vita o difesa: la pagina dice che le substat d\'attacco non gli servono, e in rosso', () => {
+  for (const lingua of Object.keys(TESTI)) for (const ramo of TUTTI) {
+    const S = apri(progressi(), ramo, [640, 360], lingua), { scala } = D.personaggi[ramo], c = S.cornice, scrive = c.testo; let rosse = '';
+    c.testo = (x, y, t, colore, ...altro) => { if (colore === ASPETTO.colori.male) rosse += t + ' '; return scrive.call(c, x, y, t, colore, ...altro); };
+    for (const stat of ['attacco', 'attaccoFisso', 'vita', 'difesa']) {
+      S.partita.progressi.substat[S.sub.id] = { righe: [['critico', 0], ['critDanno', 0], ['ricarica', 0], ['velocita', 0], ['danniUlti', 0]], mancati: 0 };
+      rosse = ''; S.sub = { ...S.sub, posto: 0, stat }; S.rifai();
+      assert.ok(letto(S, fraseAttesa(S, stat)), `${ramo} ${stat}`);
+      assert.equal(rosse.includes(S.su(`frasiScala.${scala || 'vita'}.attacco`).split(' ').slice(0, 2).join(' ')), !!scala && stat.startsWith('attacco'), `${ramo} ${stat}: ${rosse}`);
+    }
+  }
+});
+test('in testa al pezzo la stat principale: ATK per le armi, HP per le armature, al livello che ha; per chi scala su vita o difesa la resa, in percento', () => {
   for (const formato of FORMATI) for (const lingua of Object.keys(TESTI)) {
     let senza = 0;
     for (const alto of [false, true]) {
@@ -220,13 +238,16 @@ test('in testa al pezzo la stat principale: ATK per le armi, HP per le armature,
         const S = apri(pr, ramo, formato, lingua);
         for (const id of S.pezziSubstat(ramo)) {
           S.sub = { id, posto: 0, stat: null }; S.rifai(); controlla(S, `${id} ${pr.gear[id]}`);
-          const arma = D.gear[id].slot === 'arma', { [arma ? 'attacco' : 'vita']: quanto } = D.gear[id].livelli[pr.gear[id] - 1], sigla = arma ? 'ATK' : 'HP', mostrato = quanto && Math.round(quanto * (1 + D.crescitaGear.refine.base * R.refineDi(pr, id))), grandi = S.cornice.scritte.filter(q => q.scala === 2).map(q => q.t);
-          if (quanto) assert.deepEqual(grandi, [sigla, S.partita.cifra(mostrato)], `${formato} ${id}`);
+          const k = principale(id), resa = k.startsWith('resa'), { [k]: quanto } = D.gear[id].livelli[pr.gear[id] - 1], sigla = { attacco: 'ATK', vita: 'HP', resaVita: 'HP→ATK', resaDifesa: 'DEF→ATK' }[k], cresce = quanto && quanto * (1 + D.crescitaGear.refine.base * R.refineDi(pr, id)), mostrato = resa ? Math.round(cresce * 10) / 10 : Math.round(cresce), grandi = S.cornice.scritte.filter(q => q.scala === 2).map(q => q.t);
+          if (resa) {                         // è lunga: dove il doppio non ci sta è in piccolo
+            const valore = `${S.partita.cifra(mostrato < 100 ? mostrato : Math.round(mostrato))}%`;
+            if (grandi.length) assert.deepEqual(grandi, [sigla, valore], `${formato} ${id}`); else for (const t of [sigla, valore]) assert.ok(S.cornice.scritte.some(q => q.t === t), `${formato} ${id}: manca ${t}`);
+          } else if (quanto) assert.deepEqual(grandi, [sigla, S.partita.cifra(mostrato)], `${formato} ${id}`);
           else { senza++; assert.equal(S.mainStat(id), null); assert.deepEqual(grandi, [], `${id}: niente riga vuota`); }
         }
       }
     }
-    const zero = Object.keys(D.gear).filter(id => TUTTI.includes(D.gear[id].per)).flatMap(id => [D.gear[id].livelli[0], D.gear[id].livelli.at(-1)].filter(l => !l[D.gear[id].slot === 'arma' ? 'attacco' : 'vita']));
+    const zero = Object.keys(D.gear).filter(id => TUTTI.includes(D.gear[id].per)).flatMap(id => [D.gear[id].livelli[0], D.gear[id].livelli.at(-1)].filter(l => !l[principale(id)]));
     assert.equal(senza, zero.length);
   }
 });

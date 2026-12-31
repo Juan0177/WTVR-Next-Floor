@@ -172,7 +172,8 @@ test('alla seconda barra della Torre pagano in due, e ogni colpo ne prende due',
   const { colpi } = R.previsioniPaga(s, ['chierica', 'pietra'])[n.id];
   assert.deepEqual(colpi.map(c => c.id).sort(), ['chierica', 'pietra']);
   const intero = 1e7 * TORRE.uguali * TORRE.barre[1].parti;
-  for (const c of colpi) vicini(c.danno / intero, 1, 0.001, c.id);
+  for (const c of colpi) vicini(c.danno / intero, 1 - R.unita(s, c.id).para - R.unita(s, c.id).difesaPiu, 0.001, c.id);   // la difesa di Rocco toglie la sua parte, e le sue substat la loro
+  assert.ok(R.unita(s, 'pietra').para > 0 && R.unita(s, 'chierica').para === 0);
 });
 test('all\'ultima barra possono pagare solo John e Jane, e se cadono tutti e due tocca agli altri', () => {
   const s = allaTorre(3);

@@ -3014,7 +3014,7 @@ for (const gear of [DATI.gear, DATI.gilda.gear]) for (const g of Object.values(g
 for (const { personaggi, gear, nodi } of [DATI, DATI.gilda]) for (const [id, { scala, peso = 1, attacco, vita, difesa }] of Object.entries(personaggi)) if (scala) {
   const suoi = Object.values(gear).filter(g => g.per === id), base = { vita, difesa }[scala], nuda = attacco / base, resa = { vita: 'resaVita', difesa: 'resaDifesa' }[scala], armatura = suoi.find(g => g.iniziale && g.slot === 'armatura').livelli.map(l => l.vita * base / vita);
   for (const g of suoi) g.livelli.forEach((l, i) => {
-    if (g.slot === 'arma') { l[resa] = Math.max(g.livelli[i - 1]?.[resa] || 0, Math.round(((attacco + l.attacco) / (base + armatura[i]) * peso - nuda) * 1000) / 10); delete l.attacco; }
+    if (g.slot === 'arma') { l[resa] = Math.max(i && Math.round(g.livelli[i - 1][resa] * 10 + 1) / 10, Math.round(((attacco + l.attacco) / (base + armatura[i]) * peso - nuda) * 1000) / 10); delete l.attacco; }   // ogni livello comprato dà almeno qualcosa
     else if (difesa) l.difesa = Math.round(l.vita * difesa / vita);
   });
   for (const n of Object.values(nodi)) if (n.ramo === id && n.stat?.attacco) { const { attacco: a, ...stat } = n.stat; n.stat = { ...stat, [scala]: Math.round(((stat[scala] || 0) + a) * 100) / 100 }; }
@@ -4851,7 +4851,7 @@ const TESTI = {
       varietaChierica: { nome: 'Repertorio', testo: 'Se {chierica} non ripete l\'ultima mossa, l\'alleato più ferito riceve anche la cura di Luce.' },
       vitaPietra:      { nome: 'Vita', testo: '+{percento}% vita per {pietra}.' },
       varietaPietra:   { nome: 'Riscaldamento', testo: 'Se {pietra} non ripete l\'ultima mossa, guadagna Granito per {colpi} colpo.' },
-      attaccoGladiatrice: { nome: 'DEF', testo: '+{percento}% difesa per {gladiatrice}.' },
+      attaccoGladiatrice: { nome: 'Difesa', testo: '+{percento}% difesa per {gladiatrice}.' },
       varietaGladiatrice: { nome: 'Improvvisata', testo: 'Se {gladiatrice} non ripete l\'ultima mossa, guadagna Agguato per {colpi} colpo.' },
       attaccoFuochista:   { nome: 'Attacco', testo: '+{percento}% attacco per {fuochista}.' },
       varietaFuochista:   { nome: 'Mai lo stesso fuoco', testo: 'Se {fuochista} non ripete l\'ultima mossa, il nemico con più braci ne prende un\'altra: +{piu}.' },
@@ -4864,7 +4864,7 @@ const TESTI = {
       criticoMarchia:   { nome: 'Crepa sottile', testo: 'Il primo critico di {lei} su ogni nemico lo marchia, se non lo è già.' },
       criticoChierica:  { nome: 'Critico', testo: '+{percento}% probabilità di critico per {chierica}.' },
       benedettoCritico: { nome: 'Occhio limpido', testo: 'Chi è benedetto ha +{percentoProbabilita}% di critico.' },
-      attaccoPietra:    { nome: 'DEF', testo: '+{percento}% difesa per {pietra}.' },
+      attaccoPietra:    { nome: 'Difesa', testo: '+{percento}% difesa per {pietra}.' },
       granitoRompe:     { nome: 'Torna al mittente', testo: 'I colpi che {pietra} rimanda con Granito fanno +{percento}% danni e rompono 1 vetro.' },
       vitaGladiatrice:  { nome: 'Vita', testo: '+{percento}% vita per {gladiatrice}.' },
       ribalta:          { nome: 'Alla ribalta', testo: 'Ogni critico fuori turno di {gladiatrice} le dà {energia} energia.' },
@@ -4881,7 +4881,7 @@ const TESTI = {
       benedizionePiena: { nome: 'Benedizione piena', testo: 'Le mosse benedette fanno un altro +{percento}% danni.' },
       stazzaPietra: { nome: 'HP', testo: '+{percento}% vita per {pietra}.' },
       granitoSubito: { nome: 'Scolpito', testo: '{pietra} comincia ogni scontro con Granito pronto per {colpi} colpo.' },
-      forzaGladiatrice: { nome: 'DEF', testo: '+{percento}% difesa per {gladiatrice}.' },
+      forzaGladiatrice: { nome: 'Difesa', testo: '+{percento}% difesa per {gladiatrice}.' },
       insiemeForte: { nome: 'All\'unisono', testo: 'Con Uno-due, chi colpisce insieme a {gladiatrice} fa +{percento}% danni.' },
       forzaFuochista: { nome: 'ATK', testo: '+{percento}% attacco per {fuochista}.' },
       fiammataForte: { nome: 'Tiraggio aperto', testo: 'Fiammata fa +{percento}% danni.' },
@@ -4896,7 +4896,7 @@ const TESTI = {
       curaPulita: { nome: 'Asciugamano pulito', testo: 'Cura toglie più cerone: +{strati}.' },
       moleVecchia: { nome: 'HP', testo: '+{percento}% vita per {pietra}.' },
       granitoScena: { nome: 'Immobile', testo: 'I contrattacchi non consumano il Granito di {pietra}.' },
-      slancioGladiatrice: { nome: 'DEF', testo: '+{percento}% difesa per {gladiatrice}.' },
+      slancioGladiatrice: { nome: 'Difesa', testo: '+{percento}% difesa per {gladiatrice}.' },
       cambioCostume: { nome: 'Cambio di costume', testo: 'Quando un nemico passa alla barra di vita dopo, {gladiatrice} ottiene Agguato per {colpi} colpo.' },
       manticeFuochista: { nome: 'ATK', testo: '+{percento}% attacco per {fuochista}.' },
       braceCova: { nome: 'Cova sotto la cenere', testo: 'Quando un nemico passa alla barra di vita dopo, tiene fino a {braci} braci.' },
@@ -4911,7 +4911,7 @@ const TESTI = {
       necessita: { nome: 'Stato di necessità', testo: 'Nessuna legge vieta Cura su chi è sotto il {percentoSoglia}% di vita.' },
       basePietra: { nome: 'HP', testo: '+{percento}% vita per {pietra}.' },
       spalleLarghe: { nome: 'Spalle larghe', testo: '{pietra} perde il {percento}% della vita che gli altri perderebbero infrangendo una legge.' },
-      guardiaGladiatrice: { nome: 'DEF', testo: '+{percento}% difesa per {gladiatrice}.' },
+      guardiaGladiatrice: { nome: 'Difesa', testo: '+{percento}% difesa per {gladiatrice}.' },
       difesaUfficio: { nome: 'Difesa d\'ufficio', testo: 'Ogni volta che {gladiatrice} colpisce fuori turno, chi ha più reati ne perde {reati}.' },
       tiraggioFuochista: { nome: 'ATK', testo: '+{percento}% attacco per {fuochista}.' },
       attiBruciati: { nome: 'Atti bruciati', testo: 'Austerità non vieta mai Spargi braci.' },
@@ -4926,7 +4926,7 @@ const TESTI = {
       tisana: { nome: 'Tisana', testo: 'Quando {chierica} entra nella seconda metà del piano, parte con {energia} energia in più.' },
       ceppoPietra: { nome: 'HP', testo: '+{percento}% vita per {pietra}.' },
       scorza: { nome: 'Scorza dura', testo: '{pietra} subisce il {percento}% di danni in meno nella prima metà dei piani a due squadre.' },
-      vignaGladiatrice: { nome: 'DEF', testo: '+{percento}% difesa per {gladiatrice}.' },
+      vignaGladiatrice: { nome: 'Difesa', testo: '+{percento}% difesa per {gladiatrice}.' },
       sangueEstivo: { nome: 'Sangue estivo', testo: '{gladiatrice} fa +{percento}% danni nella prima metà dei piani a due squadre.' },
       serraFuochista: { nome: 'ATK', testo: '+{percento}% attacco per {fuochista}.' },
       concime: { nome: 'Concime caldo', testo: '{fuochista} fa +{percento}% danni nella seconda metà dei piani a due squadre.' },
@@ -4937,7 +4937,7 @@ const TESTI = {
       fondoLei: { nome: 'ATK', testo: '+{percento}% attacco per {lei}.' },
       fondoChierica: { nome: 'Cure', testo: '+{percento}% alle cure di {chierica}.' },
       fondoPietra: { nome: 'HP', testo: '+{percento}% vita per {pietra}.' },
-      fondoGladiatrice: { nome: 'DEF', testo: '+{percento}% difesa per {gladiatrice}.' },
+      fondoGladiatrice: { nome: 'Difesa', testo: '+{percento}% difesa per {gladiatrice}.' },
       fondoFuochista: { nome: 'ATK', testo: '+{percento}% attacco per {fuochista}.' },
       fondoAssassino: { nome: 'Crit DMG', testo: '+{percento}% danno critico per {assassino}.' },
       testaDura: { nome: 'Testa dura', testo: '{lui} fa +{percento}% danni per ogni debito che la squadra sta pagando.' },
@@ -9626,7 +9626,7 @@ function creaRegole(DATI) {
         const daPagare = !dopo.tutti && oltreQuote(s, n.attesa + intervallo(n));   // cadrà in un altro round, su chi pagherà allora: si conta su chi deve, senza aumenti
         if (daPagare) {
           const { possono, conti } = s.quote, chi = [...possono].sort((x, y) => conti[x] - conti[y]).map(id => unita(finto, id)).find(e => e.pv > 0) || tutti[0];
-          const danno = Math.round(dannoNemico({ ...finto, quote: null }, { ...n, ...(n.debole && { debole: n.debole - 1 }), ...(n.afa && { afa: n.afa - 1 }), calore: calore[n.id], braci: braciRestano(s, { braci: resta }), spore: Math.max(0, (n.spore || 0) - 2) }, dopo, chi, false, quando) * barraParti(s));
+          const danno = Math.round(dannoNemico({ ...finto, quote: null }, { ...n, maledetto: Math.max(0, n.maledetto - 1), ...(n.debole && { debole: n.debole - 1 }), ...(n.afa && { afa: n.afa - 1 }), calore: calore[n.id], braci: braciRestano(s, { braci: resta }), spore: Math.max(0, (n.spore || 0) - 2) }, dopo, chi, false, quando) * barraParti(s));
           esiti[n.id] = { ...riassumi([{ id: chi.id, danno: 0, assorbito: 0, cade: false }], { tipo: 'carica', azione: a.id, tutti: false, pubblico: false }), quota: true, dannoDopo: danno };
           continue;
         }
@@ -9635,7 +9635,7 @@ function creaRegole(DATI) {
         const poi = s.quote && { ...finto, eroi: finto.eroi.map(e => { const { passiva } = D.personaggi[e.id]; return !iniziati.has(e.id) && n.attesa + intervallo(n) >= e.attesa - EPS && usiPassiva(s, passiva) ? { ...e, [passiva]: usiPassiva(s, passiva) } : e; }) };
         const { protegge, colpiti, quota } = dopo.tutti ? { colpiti: tutti } : poi ? colpitiDa(poi, dopo, unita(poi, mirato.id)) : { colpiti: [mirato] };
         const arrivano = colpiti.map(b => {
-          const intero = Math.round(dannoNemico(finto, { ...n, ...(n.debole && { debole: n.debole - 1 }), ...(n.afa && { afa: n.afa - 1 }), calore: calore[n.id], braci: braciRestano(s, { braci: resta }), spore: Math.max(0, (n.spore || 0) - 2) }, dopo, b, !!protegge && alPosto(s, protegge, b), quando) * difesaTra(s, n, n.attesa + intervallo(n)) * (quota ? quota(b) : 1));
+          const intero = Math.round(dannoNemico(finto, { ...n, maledetto: Math.max(0, n.maledetto - 1), ...(n.debole && { debole: n.debole - 1 }), ...(n.afa && { afa: n.afa - 1 }), calore: calore[n.id], braci: braciRestano(s, { braci: resta }), spore: Math.max(0, (n.spore || 0) - 2) }, dopo, b, !!protegge && alPosto(s, protegge, b), quando) * difesaTra(s, n, n.attesa + intervallo(n)) * (quota ? quota(b) : 1));
           const { danno } = coperto(finto, b) ? { danno: Math.round(intero * (b === parante(finto) ? PA.fallita.solo : PA.fallita.protetto) * tratto(finto, 'parolaData', 'resta', 1)) } : impatto(s, ancora ? b : { ...b, provoca: 0 }, intero);   // coperto: se la parata fallisce
           return { b, danno, parato: coperto(finto, b) };
         }), suo = incatena(finto, arrivano.filter(x => !x.parato)), colpi = conQuello(arrivano, suo).map(({ b, danno }) => ({ id: b.id, danno, assorbito: 0, cade: !salvo() && !s.quote?.grazia && danno >= b.pv + b.scudo }));
@@ -10745,7 +10745,7 @@ function creaRegole(DATI) {
   // La ulti a cui serve quel pezzo è quella che si porta? Per quelle in due basta avere il pezzo addosso
   const serveAdesso = (p, id) => { const { ulti, per } = D.gear[id]; return !ulti || (D.ulti[ulti].di ? portataDi(p, per, squadra(p)) : p.ulti) === (D.ulti[ulti].torna ?? ulti); };
   // La stat principale di un pezzo: attacco per le armi, o la resa per chi scala su altro; vita per le armature
-  const RESE = { vita: 'resaVita', difesa: 'resaDifesa' }, principale = id => (D.gear[id].slot !== 'arma' ? 'vita' : RESE[D.personaggi[D.gear[id].per].scala] || 'attacco');
+  const RESE = { vita: 'resaVita', difesa: 'resaDifesa' }, principale = id => (D.gear[id].slot !== 'arma' ? 'vita' : RESE[D.personaggi[D.gear[id].per]?.scala] || 'attacco');
   // Quello che dà un pezzo a quel livello, con i refine che ha. I difetti restano com'erano
   function effettiGear(id, livello, refine = 0) {
     const { prezzo, dopo, tappa, ascesa, ...effetti } = D.gear[id].livelli[livello - 1] || {};
@@ -10850,8 +10850,10 @@ function creaRegole(DATI) {
   const vociSubstat = () => Object.keys(SB.voci), substatFissa = stat => SB.fisse.includes(stat);
   // A chi scala su vita o difesa l'attacco non serve: le righe d'attacco diventano della sua statistica, con lo stesso grado e gli stessi upgrade. Se il pezzo ha già tutte e due quelle che potrebbero prenderne il posto, la riga resta com'è
   function perScala(id, righe) {
-    const { scala } = D.personaggi[D.gear[id].per], nuove = righe.map(r => [...r]);
-    if (scala) for (const [da, ...a] of [['attacco', scala, FISSE[scala]], ['attaccoFisso', FISSE[scala], scala]]) {
+    const scala = D.personaggi[D.gear[id].per]?.scala;
+    if (!scala || !righe.every(Array.isArray)) return righe;   // righe rovinate: le scarta chi legge
+    const nuove = righe.map(r => [...r]);
+    for (const [da, ...a] of [['attacco', scala, FISSE[scala]], ['attaccoFisso', FISSE[scala], scala]]) {
       const riga = nuove.find(([k]) => k === da), stat = riga && a.find(k => !nuove.some(([x]) => x === k));
       if (stat) riga[0] = stat;
     }
@@ -11393,7 +11395,7 @@ function creaRegole(DATI) {
     const [eroe] = modello.eroi, cose = via.map(x => x.cosa), inLotta = ['avanza', 'azione', 'parata', 'lato'].includes(s.fase);
     return !!conti && Object.values(conti).every(n => intero01(n, 100)) && (porta === null || Object.hasOwn(D.buff, porta)) && s.strade.every(x => Object.hasOwn(D.buff, x.buff)) &&
       (B === null ? !inLotta : lato(B.lato) && B.peso.length === 2 && [...B.peso, B.forza].every(n => intero01(n, massimoPeso())) && Number.isFinite(B.fino) && (s.fase === 'lato') === (inLotta && B.lato === null && s.fase !== 'avanza')) &&
-      new Set(cose).size === cose.length && cose.every(c => COSE.includes(c)) && via.every(x => (x.cosa !== 'compagno' || (D.personaggi[x.chi]?.ruolo && x.eroe?.id === x.chi && simile(x.eroe, eroe, []))) && (x.cosa !== 'buff' || noti(x.buff, D.buff))) &&
+      new Set(cose).size === cose.length && cose.every(c => COSE.includes(c)) && via.every(x => (x.cosa !== 'compagno' || (D.personaggi[x.chi]?.ruolo && x.eroe?.id === x.chi && simile(x.eroe, eroe, ['scala']))) && (x.cosa !== 'buff' || noti(x.buff, D.buff))) &&
       vivi(s.nemici).every(n => n.tipo === 'preso' || (n.lati.length === 2 && noti(n.lati, dove) && noti(n.scartate, dove) && lato(n.coperto) && intero01(n.giro, 99) && n.storia.every(x => intero01(x.giro, 99) && intero01(x.lato, 1))));
   }
   // E quello che c'è solo in cima. Gli scontri di prima delle quote non esistono: chi è in lotta le ha
@@ -11610,9 +11612,9 @@ function creaRegole(DATI) {
     57: v => ({ ...v, rapito: null, liberato: null }),        // la 58 aggiunge il rapimento e il Mezzanino. Chi ha già vinto la Stampede lo vede al villaggio, quando non ha una run in corso
     58: conComprabili,
     // la 60 porta le substat da tre a cinque per pezzo, e ne aggiunge di nuove: chi le aveva cambiate le tiene, e prende le prime di partenza che gli mancano
-    59: v => ({ ...v, substat: Object.fromEntries(Object.entries(v.substat || {}).map(([id, x]) => [id, x && Array.isArray(x.righe) && substatBase[id] ? { ...x, righe: [...x.righe, ...substatBase[id].filter(([k]) => !x.righe.some(r => r?.[0] === k))].slice(0, substatBase[id].length) } : x])) }),
+    59: v => ({ ...v, substat: Object.fromEntries(Object.entries(v.substat || {}).map(([id, x]) => [id, x && Array.isArray(x.righe) && substatBase[id] ? { ...x, righe: [...perScala(id, x.righe), ...substatBase[id].filter(([k]) => !perScala(id, x.righe).some(r => r?.[0] === k))].slice(0, substatBase[id].length) } : x])) }),
     60: gearA25,                              // la 61 porta il gear a 25 livelli, con upgrade e refine
-    // con la 62 alcuni personaggi scalano su vita o difesa: le substat d'attacco che avevano passano alla loro statistica,
+    // con la 62 alcuni personaggi scalano su vita o difesa: le substat d'attacco che avevano passano alla loro statistica, con lo stesso grado e gli stessi upgrade
     61: v => ({ ...v, substat: v.substat && Object.fromEntries(Object.entries(v.substat).map(([id, x]) => [id, x && Array.isArray(x.righe) && substatBase[id] ? { ...x, righe: perScala(id, x.righe) } : x])) }),
   };
   // Con i costi della 41: chi aveva più energia di quella che serve adesso tiene quella che serve
@@ -11791,7 +11793,7 @@ function creaRegole(DATI) {
     },
 
     61: s => {                                // chi è già dentro finisce con i numeri che aveva
-      const zero = { scala: null, resa: 0, difesa: 0, para: 0 }, eroi = l => l.map(e => ({ ...zero, ...e, basi: { ...zero, ...e.basi } })), altra = x => x && { ...x, altra: { ...x.altra, eroi: eroi(x.altra.eroi) } };
+      const eroi = l => l.map(e => { const zero = { scala: D.personaggi[e.id].scala || null, resa: 0, difesa: 0, para: 0 }; return { ...zero, ...e, basi: { ...zero, ...e.basi } }; }), altra = x => x && { ...x, altra: { ...x.altra, eroi: eroi(x.altra.eroi) } };
       return { ...s, eroi: eroi(s.eroi), ...(s.schiera && { schiera: altra(s.schiera) }), stampede: altra(s.stampede), dimenticati: s.dimenticati.map(x => (x.eroe ? { ...x, eroe: eroi([x.eroe])[0] } : x)) };
     },
     57: s => { const zero = nuoviProgressi(); return { ...s, ...Object.fromEntries(['vinti', 'completate', 'ombre', 'scalati'].map(k => [k, { ...zero[k], ...s[k] }])) }; },   // una zona in più
