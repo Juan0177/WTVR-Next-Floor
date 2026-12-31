@@ -71,9 +71,9 @@ function creaQuest({ DATI, R, E, Quest, ASPETTO }) {
     vena: {
       conosci: scena('minatrice'),
       vinci: (si, { progressi: q }) => { if (si) almeno(q, 'rune', D.vena.rune); else q.rune = 0; },
-      usa(si, { progressi: q }) {             // le rune spese dicono se si è mai scelta una substat
-        q.runeUsate = si ? Math.max(1, q.runeUsate) : 0;
-        if (!si) for (const [id, { righe, rune }] of Object.entries(q.substat)) if (rune) q.substat[id] = { righe: E.svuota(righe), rune: 0 };
+      usa(si, { progressi: q }) {             // le rune spese dicono se si è mai aggiunta una substat
+        q.runeUsate = si ? Math.max(D.substat.costo, q.runeUsate) : 0;
+        if (!si) q.substat = {};
       },
     },
     fabbro: {

@@ -1,7 +1,6 @@
 // La regola di ogni boss: chi la rispetta ha un premio, chi la ignora paga sempre di più fino a un tetto, e il primo errore da solo non fa cadere. node --test prove/regola-boss.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, creaRegole } = require('./carica')();
-const { primaDeiLivelli } = require('./gear-vecchio');
 DATI.generali.critProbabilita = 0;            // niente critici: i danni sono esatti
 const R = creaRegole(DATI), G = DATI.generali, ZONE = Object.keys(DATI.regioni);
 const BOSS = { re: 'cripta', colosso: 'fucina', campionessa: 'arena', regina: 'castello', astronoma: 'osservatorio', impresario: 'teatro', giudice: 'tribunale', giardiniera: 'giardino', custode: 'pozzo', padrona: 'casa' };
@@ -660,7 +659,7 @@ test('una run della versione 50 contro ognuno dei dieci boss si riapre, passa ai
       if (tipo === 'custode') x.attacco /= 1 - d.regola.calma;
       if (tipo === 'padrona') x.storia = [{ giro: 1, lato: 0 }];
     }
-    const testo = JSON.parse(R.scriviSalvataggio(p, {}, vecchio)); primaDeiLivelli(DATI, testo).versione = 50;
+    const testo = JSON.parse(R.scriviSalvataggio(p, {}, vecchio)); testo.versione = 50;
     const letto = R.leggiSalvataggio(JSON.stringify(testo)), run = letto?.run, m = run?.nemici.find(x => x.tipo === tipo);
     assert.ok(run, `${tipo}, zona ${finite ? 'già finita' : 'nuova'}`);
     assert.ok(letto.convertito);
@@ -671,7 +670,7 @@ test('una run della versione 50 contro ognuno dei dieci boss si riapre, passa ai
     for (let i = 0; i < 40 && ['avanza', 'azione'].includes(run.fase); i++) { intero(run); if (run.fase === 'avanza') R.avanza(run); else { const x = R.sceltaAutomatica(run); assert.ok(R.esegui(run, x.skill, x.bersaglio)); } finiti([run.nemici, run.eroi], tipo); }
   }
   // Le ombre l'attacco ce l'hanno già giusto: la loro misura segue la vita della squadra
-  const p = progressi('fucina', true), s = R.iniziaOmbra(p, 1, 'colosso'), testo = JSON.parse(R.scriviSalvataggio(p, {}, s)); primaDeiLivelli(DATI, testo).versione = 50;
+  const p = progressi('fucina', true), s = R.iniziaOmbra(p, 1, 'colosso'), testo = JSON.parse(R.scriviSalvataggio(p, {}, s)); testo.versione = 50;
   assert.equal(R.leggiSalvataggio(JSON.stringify(testo)).run.nemici[0].attacco, s.nemici[0].attacco);
 });
 test('una run lasciata contro l\'Orologiaio, anche di quando non aveva lo scudo, si riapre in ogni momento e va avanti', () => {
@@ -732,7 +731,7 @@ test('nel cimitero, anche affrontate tre volte insieme, le ombre dei boss tengon
   assert.ok(Object.keys(visti).length >= 5, JSON.stringify(visti));
 });
 test('una run della versione 51 contro gli ultimi guardiani passa ai conti nuovi: l\'attacco nel Pozzo, la vita dell\'Orologiaio', () => {
-  const riapre = (p, s) => { const testo = JSON.parse(R.scriviSalvataggio(p, {}, s)); primaDeiLivelli(DATI, testo).versione = 51; const letto = R.leggiSalvataggio(JSON.stringify(testo)); assert.ok(letto?.run && letto.convertito); return letto.run; };
+  const riapre = (p, s) => { const testo = JSON.parse(R.scriviSalvataggio(p, {}, s)); testo.versione = 51; const letto = R.leggiSalvataggio(JSON.stringify(testo)); assert.ok(letto?.run && letto.convertito); return letto.run; };
   for (const [piano, debiti, molt] of [[3, 2, 1], [5, 0, 1 - regola('verricello').calma], [5, 3, (1 + 3 * regola('verricello').danno) / (1 + 3 * MONETA.danno)]]) {
     const { p, s } = alPozzo(piano, [debiti, 0]); R.entraMeta(s);
     const { attacco, pv } = s.nemici[0];

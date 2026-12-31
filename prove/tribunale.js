@@ -1,7 +1,6 @@
 // Prove del Tribunale: node --test prove/tribunale.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, creaRegole } = require('./carica')();
-const { primaDeiLivelli, tappa } = require('./gear-vecchio');
 const R = creaRegole(DATI), L = DATI.generali.leggi;
 DATI.generali.critProbabilita = 0;            // niente caso
 const COMPAGNI = ['chierica', 'pietra', 'gladiatrice', 'fuochista', 'assassino'], copia = o => JSON.parse(JSON.stringify(o));
@@ -47,7 +46,7 @@ test('si apre finendo il Teatro: livelli fino al 25, gear di livello 7, un pezzo
   assert.equal(R.iniziaRun(p, 1, false, 'tribunale'), null);
   p.completate.teatro = 1;
   assert.equal(R.iniziaRun(p, 1, false, 'tribunale').eroi.length, 5);
-  for (const [id, g] of Object.entries(DATI.gear)) if (g.iniziale) assert.equal(g.livelli[tappa(DATI, id, 7) - 1].dopo, 'teatro', id);
+  for (const [id, g] of Object.entries(DATI.gear)) if (g.iniziale) assert.equal(g.livelli[6].dopo, 'teatro', id);
   assert.deepEqual(R.uniciDi('tribunale').map(id => DATI.gear[id].per).sort(), [...COMPAGNI, 'lei', 'lui'].sort());
 });
 
@@ -231,7 +230,7 @@ test('salvataggio: leggi, reati e clausole si rileggono uguali, anche caduto l\'
     assert.equal(R.leggiSalvataggio(JSON.stringify(v)).run, null, String(rovina));
   }
   const q = progressi(), v = JSON.parse(R.scriviSalvataggio(q, {}, R.iniziaRun(q, 1, false, 'teatro')));
-  primaDeiLivelli(DATI, v).versione = 29;
+  v.versione = 29;
   delete v.progressi.clausole; delete v.run.clausole; delete v.run.leggi;
   for (const x of [v.progressi, v.run]) { delete x.completate.tribunale; for (const k of ['avvocato', 'giudice']) { delete x.vinti[k]; delete x.ombre[k]; } }
   for (const e of v.run.eroi) { delete e.reati; delete e.assolto; }

@@ -1,7 +1,6 @@
 // La cima, l'ultima zona: chi paga ogni round, il Portinaio e la Torre, i buff di qui, il salvataggio e i finali. node --test prove/cima.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, creaRegole } = require('./carica')({ animali: true });
-const { primaDeiLivelli } = require('./gear-vecchio');
 // Quanto è dura la cima lo dice simula-cima.js, con le substat migliori: qui si guarda come si gioca, con quelle di partenza e i nemici più leggeri
 DATI.regioni.cima.torre = { vita: 0.6, danno: 0.5 };
 for (const n of [DATI.nemici.portinaio, DATI.nemici.torre]) (n.regola || n).uguali *= 0.5;
@@ -394,7 +393,7 @@ test('un salvataggio di prima della cima si legge, con o senza una run in corso'
   assert.ok(DATI.versioneSalvataggio >= 55);
   const p = progressi(), s = R.iniziaRun(p, 5, false, 'cripta'); for (let i = 0; i < 12; i++) passo(s);
   const vecchio = JSON.parse(R.scriviSalvataggio(p, {}, s));
-  primaDeiLivelli(DATI, vecchio).versione = 56;
+  vecchio.versione = 56;
   for (const k of ['finali', 'finale', 'finaleAperto']) delete vecchio.progressi[k];
   for (const x of [vecchio.progressi.completate, vecchio.run.completate]) delete x.cima;
   for (const x of [vecchio.progressi, vecchio.run]) { for (const t of ['portinaio', 'torre']) { delete x.vinti[t]; delete x.ombre?.[t]; } if (x.scalati) delete x.scalati.cima; }

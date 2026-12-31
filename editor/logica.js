@@ -44,20 +44,27 @@ function creaEditor({ DATI, R }) {
     }
     for (const x of n ? zone.slice(0, i).filter(x => !p.completate[x]) : zone.slice(i + 1).filter(x => p.completate[x]).reverse()) segnaZona(p, x, n ? 1 : 0);
   }
-  // Il livello di un pezzo. A 0 non c'è, e se ne vanno refine e substat; scendendo si richiudono gli slot che a quel livello non sono aperti, e se ne vanno gli upgrade di troppo
+  // Il livello di un pezzo. A 0 non c'è, e le sue substat se ne vanno con lui
   function pezzo(p, id, n) {
-    const prima = p.gear[id];
     p.gear[id] = n;
-    if (!n) { for (const k of ['refine', 'substat']) delete p[k][id]; return; }
-    if (p.substat[id] && n < prima) p.substat[id] = scese(p.substat[id], n);
+    if (!n) delete p.substat[id];
   }
-  const accorcia = (righe, quanti) => { while (R.upgradePresi(righe) > quanti) righe.reduce((a, b) => (b.length > a.length ? b : a)).pop(); return righe; };
-  // Le substat di un pezzo sceso a quel livello. Restano i primi upgrade, uno per slot aperto, e le rune spese al massimo quante ne servono per le substat rimaste: così scendere in due volte è come scendere in una
-  function scese({ righe, rune }, n) {
-    const { slot, scegli } = DATI.substat, su = righe.flatMap(r => r.slice(2)).slice(0, R.upgradeA(n)), nuove = righe.map((r, i) => [...(n >= slot[i] ? r.slice(0, 2) : [null, 0]), ...su.slice(i, i + 1)]);
-    return { righe: nuove, rune: Math.min(rune, R.substatPiene(nuove).length * scegli) };
+  // Mette una substat in quel posto di un pezzo, al posto di quella che c'è. Senza stat la toglie, e quelle dopo scalano
+  function substat(p, id, posto, stat) {
+    const sue = [...R.substatDi(p, id)];
+    if (stat) sue[Math.min(posto, sue.length)] = stat; else sue.splice(posto, 1);
+    if (sue.length) p.substat[id] = sue; else delete p.substat[id];
   }
-  const svuota = righe => righe.map(([, , ...su]) => [null, 0, ...su]);
+  // Le cinque che servono a chi porta quel pezzo. Chi colpisce in base a vita o difesa prende quella al posto dell'attacco
+  const SENSATE = { healer: ['ricarica', 'cure', 'vita', 'velocita', 'difesa'], tank: ['vita', 'ricarica', 'velocita', 'difesa', 'cureRicevute'], altri: ['critico', 'critDanno', 'attacco', 'velocita', 'danniSkill'] };
+  const sensate = id => { const { ruolo, scala } = D.personaggi[D.gear[id].per]; return (SENSATE[ruolo] || SENSATE.altri).map(k => (k === 'attacco' && scala) || k); };
+  // Quelle che un pezzo ha già, e le sensate che mancano finché c'è posto
+  const piene = (p, id) => [...new Set([...R.substatDi(p, id), ...sensate(id), ...R.vociSubstat()])].slice(0, D.substat.posti);
+  // Un pezzo al massimo: il livello più alto e, se i nani sono aperti, tutti i posti pieni
+  function massimo(p, id) {
+    pezzo(p, id, limiti.gear(id));
+    if (R.substatAperte(p)) p.substat[id] = piene(p, id);
+  }
   // Ciò che dipende da quello che non c'è più se ne va con lui, invece di rendere illeggibile il salvataggio
   function sistema(p) {
     for (let n = -1; n !== p.nodi.length;) { n = p.nodi.length; p.nodi = p.nodi.filter(id => !R.nodoPrecedente(id) || p.nodi.includes(R.nodoPrecedente(id))); }
@@ -65,7 +72,6 @@ function creaEditor({ DATI, R }) {
     if (p.gilda) p.gilda = p.gilda.filter(id => R.nellaGilda(p, id));
     if (!p.gilda || !p.completate[D.ingaggi.dopo]) p.ingaggi = [];
     p.sovratempra = p.sovratempra.filter(id => !R.dellaGilda(id) || p.gilda?.includes(id));
-    for (const [id, { righe }] of Object.entries(p.substat)) if (p.gear[id] > 0) accorcia(righe, R.upgradeA(p.gear[id]));
     for (const id of eroi) for (const k of D.personaggi[id].skill || []) if (p.livelliSkill[k]) p.livelliSkill[k] = Math.min(p.livelliSkill[k], R.massimoSkill(p.livelli[id] || 1));
     if (!R.ultiAperte(p).includes(p.ulti)) p.ulti = R.ultiAperte(p)[0];
     for (const ruolo of RUOLI) if (p[ruolo] && !p.reclute.includes(p[ruolo])) p[ruolo] = null;
@@ -155,8 +161,8 @@ function creaEditor({ DATI, R }) {
     if (daAssumere && R.costruisciGilda(p)) for (const id of eroi) if (massimo || v.gilda?.includes(id) || v.reclute.includes(id)) R.arruola(p, id);
     // Chi manca si decide dopo aver comprato: chi è rapito non può più niente, ma tiene quello che aveva
 
-    // Nessuna regola dice da quando si possono pagare i refine e Conto in rosso, solo quanto costano: tornando indietro resta ciò che una run di allora bastava a pagare
-    const guadagno = indietro ? tasche(p, fatte.at(-1)).oro : Infinity, refineAllora = D.crescitaGear.refine.prezzi.filter(x => x <= guadagno).length;
+    // Nessuna regola dice da quando si può pagare Conto in rosso, solo quanto costa: tornando indietro resta se una run di allora bastava a pagarlo
+    const guadagno = indietro ? tasche(p, fatte.at(-1)).oro : Infinity;
 
     // Tutto ciò che si compra, con i soldi che non finiscono e i limiti di quel momento
     const presenti = eroi.filter(id => R.disponibile(p, id));
@@ -172,12 +178,7 @@ function creaEditor({ DATI, R }) {
       for (const pezzo of vende) {
         ricco();
         fino(v.gear[pezzo] ?? 0, () => p.gear[pezzo] || 0, () => R.compra(p, pezzo));
-        while (R.refineDi(p, pezzo) < Math.min(v.refine[pezzo] ?? 0, refineAllora) && R.compraRefine(p, pezzo));
-        const sue = v.substat[pezzo], n = p.gear[pezzo];
-        if (sue && n && (!massimo || R.upgradePresi(sue.righe) >= R.upgradeA(n))) {      // le substat trovate restano, tranne dove lo slot si è richiuso o i nani non ci sono più
-          const { righe, rune } = n < v.gear[pezzo] ? scese(sue, n) : { righe: accorcia(copia(sue.righe), R.upgradeA(n)), rune: sue.rune };
-          p.substat[pezzo] = R.substatAperte(v) && !R.substatAperte(p) ? { righe: svuota(righe), rune: 0 } : { righe, rune };
-        }
+        for (const stat of massimo ? piene(v, pezzo) : R.substatDi(v, pezzo)) R.mettiSubstat(p, pezzo, stat);   // senza i nani o senza il pezzo la regola dice di no
       }
       for (const pezzo of Object.values(v.equip[id] || {})) if (D.gear[pezzo] && R.possiede(p, pezzo)) R.equipaggia(p, pezzo);
     }
@@ -211,7 +212,7 @@ function creaEditor({ DATI, R }) {
 
     // In tasca
     const cap = tasche(p, fatte.at(-1)), quanto = (n, k) => (indietro ? (massimo ? cap[k] : Math.min(n, cap[k])) : massimo || avanti ? Math.max(n, cap[k]) : n);
-    Object.assign(p, { oro: quanto(v.oro, 'oro'), essenza: quanto(v.essenza, 'essenza'), rune: quanto(v.rune, 'rune'), runeUsate: R.substatAperte(p) ? v.runeUsate : 0, rimborso: indietro ? 0 : v.rimborso, ripartenza: null,
+    Object.assign(p, { oro: quanto(v.oro, 'oro'), essenza: quanto(v.essenza, 'essenza'), rune: quanto(v.rune, 'rune'), runeUsate: !R.substatAperte(p) ? 0 : massimo ? Math.max(v.runeUsate, Object.values(p.substat).flat().length * D.substat.costo) : v.runeUsate, rimborso: indietro ? 0 : v.rimborso, ripartenza: null,
                        materiali: Object.fromEntries(R.MATERIALI.map(k => [k, quanto(v.materiali[k], k)])),
                        lacrime: Object.fromEntries(Object.keys(p.lacrime).map(id => [id, R.tombaAperta(p, id) ? quanto(v.lacrime[id], 'lacrime') : 0])) });
 
@@ -231,7 +232,7 @@ function creaEditor({ DATI, R }) {
       zone: { finite: finite(p).length, ombre: Object.values(p.ombre).reduce((t, n) => t + n, 0), stampede: p.stampede.vinte, prove: p.prove, ingaggi: p.ingaggi.length, finali: p.finali.length },
       valute: { oro: p.oro, essenza: p.essenza, medaglie: p.materiali.medaglie, pergamene: p.materiali.pergamene, rune: p.rune, lacrime: Object.values(p.lacrime).reduce((t, n) => t + n, 0) },
       personaggi: Object.fromEntries(eroi.map(id => [id, protagonisti.includes(id) || R.disponibile(p, id) ? { livello: p.livelli[id], skill: Math.max(...D.personaggi[id].skill.map(k => R.livelloSkill(p, id, k))), tempra: p.tempra[id] || 0 } : null])),
-      gear: { pezzi: Object.values(p.gear).filter(n => n > 0).length, livello: Math.max(0, ...Object.values(p.gear)), refine: Object.values(p.refine).reduce((t, n) => t + n, 0), upgrade: Object.values(p.substat).reduce((t, s) => t + R.upgradePresi(s.righe), 0) },
+      gear: { pezzi: Object.values(p.gear).filter(n => n > 0).length, livello: Math.max(0, ...Object.values(p.gear)), substat: Object.values(p.substat).flat().length },
       altro: { nodi: p.nodi.length, tratti: p.tratti.length, ulti: p.ultiComprate.length, sovratempra: p.sovratempra.length, votiva: +p.votiva, inRosso: +p.inRosso, bestiario: Object.keys(p.bestiario.volte).length, ripartenza: +!!p.ripartenza, run: +!!run },
     });
     const x = uno(a), y = uno(b);
@@ -239,7 +240,7 @@ function creaEditor({ DATI, R }) {
   }
 
   // Fin dove si può scrivere a mano: quello che il gioco sa leggere, anche se a quel punto non si potrebbe ancora avere
-  const limiti = { livello: DATI.generali.livelli.costi.length + 1, skill: R.massimoSkill, tempra: D.forgia.livelli.length, refine: D.crescitaGear.refine.prezzi.length, gear: id => D.gear[id].livelli.length, prove: D.strega.prova.livelli.length, gradi: D.substat.gradi.length };
-  return { zone, eroi, reclute, protagonisti, ruoli: RUOLI, limiti, apri, scrivi, partenza, cambia, chiudiRun, conAntenati, conArrivi, vista, finisci, pezzo, svuota, finite, puntoDi, riporta, differenze };
+  const limiti = { livello: DATI.generali.livelli.costi.length + 1, skill: R.massimoSkill, tempra: D.forgia.livelli.length, gear: id => D.gear[id].livelli.length, prove: D.strega.prova.livelli.length, substat: D.substat.posti };
+  return { zone, eroi, reclute, protagonisti, ruoli: RUOLI, limiti, apri, scrivi, partenza, cambia, chiudiRun, conAntenati, conArrivi, vista, finisci, pezzo, substat, sensate, massimo, finite, puntoDi, riporta, differenze };
 }
 if (typeof module !== 'undefined') module.exports = creaEditor;

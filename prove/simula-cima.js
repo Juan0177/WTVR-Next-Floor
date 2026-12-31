@@ -20,11 +20,11 @@ if (process.env.TORRE) DATI.regioni.cima.torre = JSON.parse(process.env.TORRE);
 const R = creaRegole(DATI), D = R.dati, r = Math.random, scegli = l => l[Math.floor(r() * l.length)], idRegioni = Object.keys(DATI.regioni), REGIONE = 'cima', piani = DATI.regioni[REGIONE].piani;
 const LETTERE = { C: 'chierica', F: 'prefica', R: 'pietra', L: 'gladiatrice', B: 'fuochista', E: 'assassino', G: 'carceriere', T: 'cerusico', M: 'macellaio', Z: 'cartomante' }, LOTTA = ['avanza', 'azione', 'parata', 'paga'], TENTATIVI = 5;
 
-// SUBSTAT=alte: pg maxati, con substat, upgrade e refine (maxati.js). Senza, gli slot vuoti
+// SUBSTAT=alte: pg maxati, con cinque substat su ogni pezzo (maxati.js). Senza, nessuna
 function progressi(caso, squadra) {
   const p = R.nuoviProgressi(), fatte = idRegioni.slice(0, idRegioni.indexOf(REGIONE)), metà = caso === 'metà', livello = DATI.regioni[REGIONE].livelloMassimo - (metà ? 2 : 0), aperto = x => !x || fatte.includes(x);
   for (const id of fatte) p.completate[id] = 1;
-  for (const id in DATI.gear) if (D.gear[id].iniziale) { const n = D.gear[id].livelli.filter(l => aperto(l.dopo)).length; p.gear[id] = metà && D.gear[id].slot === 'armatura' ? require('./gear-vecchio').tappaPrima(DATI, id, n) : n; }
+  for (const id in DATI.gear) if (D.gear[id].iniziale) p.gear[id] = D.gear[id].livelli.filter(l => aperto(l.dopo)).length - (metà && D.gear[id].slot === 'armatura' ? 1 : 0);
   for (const id in DATI.personaggi) { p.livelli[id] = livello; p.tempra[id] = D.forgia.livelli.length; for (const k of D.personaggi[id].skill) p.livelliSkill[k] = R.massimoSkill(livello); }
   p.sovratempra = metà ? [] : Object.keys(DATI.personaggi);
   p.nodi = Object.keys(DATI.nodi).filter(id => aperto(D.nodi[id].regione) && (!metà || !D.nodi[id].piccolo || D.nodi[id].posto[1] % 2 === 0));

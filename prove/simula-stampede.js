@@ -18,7 +18,7 @@ function progressi(R, tappa) {
   for (const id of Object.keys(DATI.personaggi)) { p.livelli[id] = livello; p.tempra[id] = 3; for (const k of DATI.personaggi[id].skill) p.livelliSkill[k] = R.massimoSkill(livello); }
   p.gilda = require('./carica').seiGilda(DATI);
   gildaCresciuta(R, p);
-  for (const id of Object.keys(D.gear)) if (D.gear[id].iniziale) { const n = D.gear[id].livelli.filter(l => !l.dopo || p.completate[l.dopo]).length; p.gear[id] = metà && D.gear[id].slot !== 'arma' ? D.gear[id].prime.filter(x => x < n).at(-1) : n; }
+  for (const id of Object.keys(D.gear)) if (D.gear[id].iniziale) p.gear[id] = D.gear[id].livelli.filter(l => !l.dopo || p.completate[l.dopo]).length - (metà && D.gear[id].slot !== 'arma' ? 1 : 0);
   p.sovratempra = metà ? [] : Object.keys(DATI.personaggi);
   p.nodi = Object.keys(D.nodi).filter(id => (!D.nodi[id].regione || fatte.includes(D.nodi[id].regione)) && (!metà || !D.nodi[id].piccolo || D.nodi[id].posto[1] % 2 === 0));
   compraSala(R, p, metà ? 'metà' : 'tutto');

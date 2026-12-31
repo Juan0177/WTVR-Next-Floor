@@ -1,7 +1,6 @@
 // Prove del Guardiano di pietra e del party a quattro: node --test prove/pietra.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, creaRegole } = require('./carica')({ difese: false });
-const { tappa } = require('./gear-vecchio');
 DATI.generali.critProbabilita = 0;            // niente critici: i danni sono esatti
 const R = creaRegole(DATI);
 const { granito } = DATI.skill, SPIGOLI = DATI.passive.spigoli.percento / 100, ATTACCO = DATI.personaggi.pietra.attacco;
@@ -289,7 +288,7 @@ test('salvataggio della versione 3: non si perde nulla, la run riprende in tre e
   for (const k of ['oro', 'reclute', 'healer']) assert.deepEqual(p[k], vecchio.progressi[k]);
   assert.deepEqual(p.ripartenza, { energie: {}, ulti: 'fuocoIncrociato', compagni: ['chierica'], proprie: {}, ...vecchio.progressi.ripartenza, energia: DATI.ulti.fuocoIncrociato.energia }, 'era carica e lo resta, con il costo nuovo');
   for (const k of ['vinti', 'completate']) assert.deepEqual(p[k], { ...R.nuoviProgressi()[k], ...vecchio.progressi[k] });
-  for (const [id, l] of Object.entries(vecchio.progressi.gear)) assert.equal(p.gear[id], tappa(DATI, id, l));
+  for (const [id, l] of Object.entries(vecchio.progressi.gear)) assert.equal(p.gear[id], l);
   for (const [e, equip] of Object.entries(vecchio.progressi.equip)) assert.deepEqual(p.equip[e], equip);
   assert.equal(p.tank, null);
   assert.deepEqual([run.piano, run.eroi.length, R.puntiMassimi(run)], [vecchio.run.piano, 3, 4 + run.buff.includes('piuPunti')]);

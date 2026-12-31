@@ -1,6 +1,6 @@
 // Bilanciamento della prima volta con i personaggi maxati: node prove/simula-maxati.js [run per zona, predefinito 200] [zone separate da virgole, o tutte] [giocatori] [casi: tutto, comprato, metà]
-// tutto: ha appena finito la zona prima e ha comprato e alzato tutto quello che c'è, con una substat voluta al terzo valore in ogni slot aperto se i nani ci sono già, i loro upgrade e i refine alla sua portata. metà: circa metà di tutto, con gli slot vuoti.
-// comprato: come tutto, ma con gli slot vuoti, senza essere passati dai nani.
+// tutto: ha appena finito la zona prima e ha comprato e alzato tutto quello che c'è, con cinque substat volute su ogni pezzo che indossa se i nani ci sono già. metà: circa metà di tutto, senza substat.
+// comprato: come tutto, ma senza substat.
 // Ogni run ha una squadra a caso tra chi si è già unito. Giocatori: bravo non sbaglia mosse e para bene, è quello su cui si tara; attento sbaglia una mossa su quattro, medio una su due; dritto, ignoraCalore, cieco, ignora, ignoraPubblico, ignoraPosa, ignoraLeggi
 // sono bravi che non badano alla regola del boss; "ignoranti" prende per ogni zona il suo.
 // Per ogni riga: chi supera i piani 1-4, il guardiano, i piani 6-9 e il boss tra chi ci arriva, le run finite, e da chi è fatta la squadra che va meglio e peggio.
@@ -32,7 +32,7 @@ function prepara({ D, R, ZONE, progressi, vesti }, zona, caso) {
   if (via.length) { for (const id of [...p.reclute]) R.lasciaRecluta(p, id); for (const id of p.reclute.filter(x => !via.includes(x)).sort(() => r() - 0.5)) R.scegliRecluta(p, id); }
   if (caso !== 'metà') for (const id of Object.keys(p.equip)) for (const g of Object.keys(D.gear)) if (D.gear[g].per === id && D.gear[g].iniziale) R.equipaggia(p, g);
   if (D.rapimento.chiude.includes(zona) || zona === D.rapimento.zona || zona === 'pozzo') { p.stampede.vinte = 1; R.rapisci(p); const c = p.reclute.filter(() => true).sort(() => r() - 0.5); for (const id of c) R.scegliRecluta(p, id); }   // uno dei due manca, e il suo posto va a un compagno
-  return vesti(p, Object.keys(D.personaggi).filter(id => p.equip[id]), { tutto: R.substatAperte(p) ? 'alte+su+refine' : 'vuoti+su+refine', comprato: 'vuoti+su+refine' }[caso] || 'vuoti');
+  return vesti(p, Object.keys(D.personaggi).filter(id => p.equip[id]), caso === 'tutto' && R.substatAperte(p) ? 'piene' : 'senza');
 }
 // La gilda dove i nemici hanno il guscio, se no la storia
 function schiera(R, s) { const m = R.mete(s), prima = m[0].guscio ? 'gilda' : 'storia'; if (s.schiera.meta === 0 && m[0].guscio !== m[1].guscio && s.schiera.prima !== prima) R.scambiaMete(s); }

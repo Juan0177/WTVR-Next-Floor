@@ -8,7 +8,7 @@ const ricco = p => Object.assign(p, { oro: 1e12, essenza: 1e12, rune: 1e6, mater
 const daVendere = (p, id) => [...R.inNegozio(p, id), ...R.inBottega(p, id)];
 
 // Chi ha giocato le prime n zone, comprando a ogni zona con le regole. quanto: che parte prende di quello che potrebbe
-function gioca(n, { quanto = 1, volte = 1, refine = 0, guida = 'lui' } = {}) {
+function gioca(n, { quanto = 1, volte = 1, guida = 'lui' } = {}) {
   const p = Object.assign(R.nuoviProgressi(), { guida }), parte = x => Math.floor(x * quanto), tutto = quanto === 1;
   for (const id of ZONE.slice(0, n)) {
     if (id === D.stampede.chiude) p.stampede.vinte = 1;
@@ -34,7 +34,7 @@ function gioca(n, { quanto = 1, volte = 1, refine = 0, guida = 'lui' } = {}) {
       while (p.tempra[chi] < parte(D.forgia.livelli.length) && R.tempra(p, chi));
       for (const g of daVendere(p, chi)) {
         while (p.gear[g] < parte(R.livelloMassimo(p, g)) && R.compra(p, g));
-        while (R.refineDi(p, g) < refine && R.compraRefine(p, g));
+        if (tutto) for (const stat of E.sensate(g)) R.mettiSubstat(p, g, stat);
         if (tutto) R.equipaggia(p, g);
       }
       if (tutto) R.sovratempra(p, chi);
@@ -49,6 +49,7 @@ function gioca(n, { quanto = 1, volte = 1, refine = 0, guida = 'lui' } = {}) {
     for (const chi of E.eroi) if (R.disponibile(p, chi) && R.ultiAperteDi(p, chi).length) R.scegliPropria(p, chi, R.ultiAperteDi(p, chi).at(-1));
     R.scegliUlti(p, R.ultiAperte(p).at(-1));
   }
+  if (tutto && R.substatAperte(p)) assert.ok(Object.values(p.substat).flat().length > 20);
   Object.assign(p, { oro: 123456, essenza: 23456, rune: 55, materiali: { medaglie: 7777, pergamene: 8888 }, dono: R.stregaAperta(p) });
   for (const id of Object.keys(p.lacrime)) p.lacrime[id] = 9;
   R.salvaSquadra(p, 'storia');
@@ -60,7 +61,7 @@ function letto(progressi, altro = {}, run = null) {
   assert.ok(stato, 'il gioco non lo legge');
   return stato;
 }
-const FINITO = gioca(ZONE.length, { volte: 3, refine: 2 }), OTTO = gioca(8), NOVE = gioca(9, { guida: 'lei' });
+const FINITO = gioca(ZONE.length, { volte: 3 }), OTTO = gioca(8), NOVE = gioca(9, { guida: 'lei' });
 // Fermo a metà del Teatro: guardiano battuto, run in corso
 const META = (() => {
   const { progressi: p, altro } = gioca(5), run = R.iniziaRun(p, 5, false, 'teatro'), guardiano = R.nemiciDi('teatro').find(t => R.rango(t) === 'guardiano');
@@ -81,7 +82,7 @@ test('riporta: si rilegge uguale, rifarlo non cambia niente, chi lo chiama ritro
     assert.equal(testo(E.apri(E.scrivi(nuovo))), testo(nuovo), dove);
     assert.equal(testo(E.riporta(nuovo, zona, { massimo })), testo(nuovo), dove);
     assert.equal(E.puntoDi(nuovo), zona, dove);
-    assert.ok(!nuovo.run && !p.ripartenza && !p.tiro, dove);
+    assert.ok(!nuovo.run && !p.ripartenza && !['refine', 'tiro', 'spesa'].some(k => k in p), dove);
     if (zona === null) return;
     assert.ok(R.regioneAperta(p, zona), dove);
     if (massimo || !R.mancaGilda(p, zona)) assert.ok(R.iniziaRun(copia(p), 3, false, zona), dove);
@@ -100,8 +101,9 @@ test('riporta: niente di più di quello che lì si può avere', () => {
     }
     for (const g of Object.keys(p.gear).filter(x => p.gear[x])) {
       assert.ok(ce(D.gear[g].per) && p.gear[g] <= R.livelloMassimo({ ...p, gear: { ...p.gear, [g]: 0 } }, g) && fatta(D.gear[g].unico), `${dove}: ${g}`);
-      assert.equal(R.upgradePresi(R.substatDi(p, g)), R.upgradeA(p.gear[g]), `${dove}: upgrade di ${g}`);
     }
+    for (const [g, sue] of Object.entries(p.substat)) assert.ok(R.substatAperte(p) && p.gear[g] > 0 && sue.length > 0 && sue.length <= D.substat.posti && new Set(sue).size === sue.length, `${dove}: substat di ${g}`);
+    assert.ok(R.substatAperte(p) || !p.runeUsate && !p.rune, `${dove}: rune`);
     for (const id of p.nodi) assert.ok(R.nodoAperto(p, id) && (!D.nodi[id].su || p.ultiComprate.includes(D.nodi[id].su)), `${dove}: ${id}`);
     for (const id of p.ultiComprate) assert.ok(fatta(D.ulti[id].dopo) && R.sezioneAperta(p, 'ulti'), `${dove}: ${id}`);
     for (const id of p.tratti) assert.ok(R.trattiDi(D.tratti[id].per).indexOf(id) < p.prove, `${dove}: ${id}`);
@@ -122,7 +124,8 @@ test('riporta: tornando indietro niente cresce, e le valute sono al massimo quel
     if (massimo || !indietro(stato, zona)) return;
     const nuovo = E.riporta(stato, zona), { progressi: v } = stato, { progressi: p } = nuovo;
     for (const { gruppo, id, prima, dopo } of E.differenze(stato, nuovo)) if (gruppo === 'personaggi') assert.ok(prima && (!dopo || Object.keys(dopo).every(k => dopo[k] <= prima[k])), `${dove}: ${id}`); else assert.ok(dopo <= prima, `${dove}: ${id}`);
-    for (const k of ['gear', 'refine', 'livelliSkill', 'lacrime', 'vinti', 'completate', 'ombre']) for (const [id, n] of Object.entries(p[k])) assert.ok(n <= (v[k][id] ?? (k === 'livelliSkill' ? 1 : 0)), `${dove}: ${k} ${id}`);
+    for (const k of ['gear', 'livelliSkill', 'lacrime', 'vinti', 'completate', 'ombre']) for (const [id, n] of Object.entries(p[k])) assert.ok(n <= (v[k][id] ?? (k === 'livelliSkill' ? 1 : 0)), `${dove}: ${k} ${id}`);
+    for (const [id, sue] of Object.entries(p.substat)) assert.deepEqual(sue, v.substat[id], `${dove}: substat di ${id}`);
     for (const k of ['nodi', 'tratti', 'ultiComprate', 'sovratempra', 'reclute', 'clausole']) assert.ok(p[k].every(id => v[k].includes(id)), `${dove}: ${k}`);
     for (const k of ['scene', 'lezioni', 'riserve']) assert.ok((nuovo.altro[k] || []).every(id => stato.altro[k].includes(id)), `${dove}: ${k}`);
   });
@@ -152,23 +155,21 @@ test('riporta: chi è a metà del Teatro torna a prima di entrarci', () => {
   assert.equal(p.livelli.lui, META.progressi.livelli.lui);
 });
 
-test('riporta: le substat restano quelle trovate, anche dove la loro sezione è ancora chiusa', () => {
-  const { progressi: v, altro } = gioca(1), { progressi: p } = E.riporta(letto(v, altro), 'fucina');   // la Cripta porta il gear al 5, che è il primo upgrade
-  assert.deepEqual(Object.keys(v.substat).filter(id => testo(p.substat[id]) !== testo(v.substat[id])), []);
+test('riporta: le substat restano dove i nani sono aperti, sui pezzi che si hanno ancora; prima se ne vanno, con le rune usate', () => {
+  const { progressi: v, altro } = copia(FINITO), sue = ['cure', 'rottura', 'vita']; v.substat.spada = sue; v.runeUsate = 100;
+  const stato = letto(v, altro);
+  for (const zona of DOVE) {
+    const p = E.riporta(stato, zona).progressi, aperti = posto(zona) > ZONE.indexOf(D.substat.dopo), dove = String(zona);
+    assert.equal(R.substatAperte(p), aperti, dove); assert.equal(p.runeUsate, aperti ? 100 : 0, dove);
+    if (aperti) assert.deepEqual(p.substat.spada, sue, dove);
+    assert.deepEqual(Object.keys(p.substat).sort(), aperti ? Object.keys(v.substat).filter(g => p.gear[g] > 0).sort() : [], dove);
+  }
+  const { progressi: p } = E.riporta(E.cambia(stato, q => { q.gear.spada = 1; }).stato, 'teatro'); assert.deepEqual([p.gear.spada, p.substat.spada], [1, sue], 'un pezzo basso le tiene');
 });
 
-test('riporta: le substat degli slot che si richiudono se ne vanno, e prima dei nani anche le altre e le rune spese', () => {
-  const { slot, scegli } = DATI.substat, { progressi: v, altro } = copia(FINITO), voci = R.vociSubstat(), righe = slot.map((_, i) => [voci[i], 1, 2]);
-  v.gear.spada = 25; v.substat.spada = { righe, rune: 100 }; v.runeUsate = 100;
-  const stato = letto(v, altro), sue = zona => E.riporta(stato, zona).progressi;
-  for (const zona of ['tribunale', 'osservatorio', 'arena']) {
-    const p = sue(zona), aperti = slot.filter(n => n <= p.gear.spada).length;
-    assert.ok(aperti > 0 && aperti < 6, zona);
-    assert.deepEqual(p.substat.spada, { righe: slot.map((_, i) => (i < aperti ? righe[i] : [null, 0])), rune: aperti === 5 ? 100 : aperti * scegli }, zona);
-    assert.equal(p.runeUsate, 100);
-  }
-  const p = sue('fucina');
-  assert.deepEqual([R.substatPiene(R.substatDi(p, 'spada')), p.substat.spada.rune, p.runeUsate, p.rune], [[], 0, 0, 0]);
+test('riporta: il gear scende al livello più alto che il gioco permette in quel momento', () => {
+  for (const zona of DOVE) { const { progressi: p } = E.riporta(FINITO, zona); for (const g of ['spada', 'corazza', 'arco', 'bastone']) if (p.gear[g]) assert.equal(p.gear[g], R.livelloMassimo({ ...p, gear: { ...p.gear, [g]: 1 } }, g), `${zona} ${g}`); }
+  assert.equal(E.riporta(FINITO, null).progressi.gear.spada, D.gear.spada.livelli.length); assert.equal(E.riporta(FINITO, ZONE[0]).progressi.gear.spada, 2, 'prima della Cripta');
 });
 
 test('riporta: al livello massimo non resta esperienza', () => {
@@ -213,7 +214,7 @@ test('massimo: non resta niente da comprare, e non si ha mai meno che senza', ()
     const { progressi } = E.riporta(stato, zona, { massimo: true }), dove = `${nome}, ${zona}`, no = (cosa, fai) => assert.ok(!fai(ricco(copia(progressi))), `${dove}: ${cosa}`);
     for (const id of E.eroi.filter(x => R.disponibile(progressi, x))) {
       no(id, p => R.alzaEroe(p, id) || D.personaggi[id].skill.some(k => R.alzaSkill(p, id, k)) || R.tempra(p, id) || R.sovratempra(p, id));
-      for (const g of daVendere(progressi, id)) no(g, p => R.compra(p, g));
+      for (const g of daVendere(progressi, id)) no(g, p => R.compra(p, g) || R.vociSubstat().some(stat => R.mettiSubstat(p, g, stat)));
     }
     no('nodi', p => Object.keys(D.nodi).some(id => R.sblocca(p, id)));
     no('tratti', p => Object.keys(D.tratti).some(id => R.svegliaTratto(p, id)));
@@ -251,12 +252,29 @@ test('cambia: si toglie qualcuno dalla gilda anche se ha la Sovratempra', () => 
   for (const fai of [p => { p.gilda = p.gilda.filter(id => id !== 'vera'); }, p => { p.gilda = null; }, p => { p.completate.giardino = 0; }]) assert.ok(E.cambia(FINITO, fai), String(fai));
 });
 
-test('cambia: abbassando un pezzo le sue substat restano, con gli upgrade del livello nuovo', () => {
-  const { progressi: v, altro } = copia(FINITO);
-  v.substat.spada.righe[0] = ['critico', 2, ...v.substat.spada.righe[0].slice(2)];
-  const { righe } = E.cambia(letto(v, altro), p => { p.gear.spada = 10; }).stato.progressi.substat.spada ?? { righe: [] };
-  assert.deepEqual(righe.map(([stat, grado]) => [stat, grado]), v.substat.spada.righe.map(([stat, grado]) => [stat, grado]));
-  assert.equal(R.upgradePresi(righe), R.upgradeA(10));
+test('cambia: il livello di un pezzo non tocca le sue substat, ma a 0 se ne vanno', () => {
+  const sue = FINITO.progressi.substat.spada, dopo = n => E.cambia(FINITO, p => E.pezzo(p, 'spada', n)).stato.progressi;
+  assert.equal(sue.length, 5); assert.equal(E.limiti.gear('spada'), D.gear.spada.livelli.length);
+  for (let n = 1; n <= E.limiti.gear('spada'); n++) assert.deepEqual([dopo(n).gear.spada, dopo(n).substat.spada], [n, sue]);
+  assert.deepEqual([dopo(0).gear.spada, 'spada' in dopo(0).substat], [0, false]); assert.deepEqual(dopo(0).substat.arco, FINITO.progressi.substat.arco);
+  assert.equal(E.cambia(FINITO, p => E.pezzo(p, 'spada', E.limiti.gear('spada') + 1)), null);
+});
+test('cambia: le substat si mettono, si cambiano e si tolgono, e non sono mai doppie', () => {
+  let stato = E.cambia(E.partenza(), p => E.pezzo(p, 'spada', 1)).stato; const nudo = stato.progressi, fai = (i, stat) => { stato = E.cambia(stato, p => E.substat(p, 'spada', i, stat)).stato; return stato.progressi.substat.spada; };
+  assert.deepEqual(fai(0, 'vita'), ['vita']); assert.deepEqual(fai(4, 'critico'), ['vita', 'critico'], 'si aggiunge in fondo, senza buchi'); assert.deepEqual(fai(2, 'cure'), ['vita', 'critico', 'cure']);
+  assert.deepEqual(fai(1, 'difesa'), ['vita', 'difesa', 'cure']); assert.deepEqual(fai(0, null), ['difesa', 'cure']); assert.deepEqual(fai(1, null), ['difesa']); assert.equal(fai(0, null), undefined); assert.equal(fai(0, null), undefined);
+  for (const [i, stat] of ['vita', 'critico', 'cure', 'difesa', 'velocita'].entries()) fai(i, stat);
+  assert.equal(stato.progressi.substat.spada.length, E.limiti.substat); assert.equal(R.statistiche(stato.progressi, 'lui').vita > R.statistiche(nudo, 'lui').vita, true);
+});
+test('massimo: un pezzo va al livello più alto e, se i nani sono aperti, ha cinque substat che servono a chi lo porta', () => {
+  for (const g of Object.keys(D.gear)) {
+    const { scala } = D.personaggi[D.gear[g].per], sue = E.sensate(g);
+    assert.ok(sue.length === D.substat.posti && new Set(sue).size === sue.length && sue.every(x => R.vociSubstat().includes(x)), g); if (scala) assert.ok(sue.includes(scala) && !sue.includes('attacco'), g);
+  }
+  const { stato: { progressi: p } } = E.cambia(FINITO, q => { for (const g of Object.keys(q.gear)) { delete q.substat[g]; E.massimo(q, g); } });
+  for (const g of Object.keys(p.gear)) assert.deepEqual([p.gear[g], p.substat[g]], [D.gear[g].livelli.length, E.sensate(g)], g);
+  const tiene = E.cambia(FINITO, q => { q.substat.spada = ['cure', 'critico']; E.massimo(q, 'spada'); }).stato.progressi.substat.spada; assert.deepEqual(tiene, ['cure', 'critico', 'critDanno', 'attacco', 'velocita'], 'quelle che ha restano');
+  const chiusi = E.cambia(E.partenza(), q => E.massimo(q, 'spada')).stato.progressi; assert.deepEqual([chiusi.gear.spada, chiusi.substat], [D.gear.spada.livelli.length, {}]);
 });
 
 test('cambia: la run resta se non la riguarda, altrimenti si chiude; una ripartenza che non vale più si perde', () => {
@@ -289,12 +307,10 @@ test('partenza: una partita nuova, che tiene ciò che ricorda la pagina', () => 
   for (const rovinato of ['', 'boh', '{}', 'null', '{"versione":9999}']) assert.equal(E.apri(rovinato), null, rovinato);
 });
 
-test('riporta: tornando indietro restano solo i refine che allora si potevano pagare, e non Conto in rosso', () => {
-  const pieno = E.cambia(FINITO, p => { p.refine.spada = E.limiti.refine; p.inRosso = true; }).stato, { progressi: p } = E.riporta(pieno, 'teatro'), prezzi = DATI.crescitaGear.refine.prezzi;
-  assert.ok(p.refine.spada > 0 && p.refine.spada < E.limiti.refine);
-  const oro = E.riporta(E.cambia(pieno, q => { q.oro = 1e9; }).stato, 'teatro').progressi.oro;
-  assert.ok(prezzi[p.refine.spada - 1] <= oro && prezzi[p.refine.spada] > oro, `${p.refine.spada} con ${oro}`);
-  assert.equal(p.inRosso, false);
+test('riporta: tornando indietro Conto in rosso resta solo se allora si poteva pagare', () => {
+  const pieno = E.cambia(FINITO, p => { p.inRosso = true; p.oro = 1e9; }).stato; let via = 0;
+  for (const zona of ZONE) { const { progressi: p } = E.riporta(pieno, zona); assert.equal(p.inRosso, D.forgia.inRosso.prezzo <= p.oro && R.forgiaAperta(p) && R.disponibile(p, D.forgia.inRosso.per), zona); via += !p.inRosso; }
+  assert.ok(via); assert.equal(E.riporta(pieno, 'teatro').progressi.inRosso, false); assert.equal(E.riporta(pieno, null).progressi.inRosso, true);
 });
 test('riporta: gli otto degli ingaggi e i loro capitoli vanno via prima del Giardino', () => {
   const { progressi: p } = E.riporta(FINITO, null, { massimo: true });
@@ -343,6 +359,12 @@ test('quest: ogni quest del gioco ha le sue mosse, e i passi senza mossa sono so
   assert.deepEqual(Object.keys(Q.MOSSE).sort(), ['zona', ...Object.keys(Quest.VOCI)].sort());
   const soli = new Set(QUEST.flatMap(([, stato]) => Q.elenco(stato).flatMap(q => q.passi.filter(x => !Q.MOSSE[q.id.split('.')[0]][x.chiave.replace(/\d/, '')]).map(x => q.id + ' ' + x.chiave))));
   assert.deepEqual([...soli].sort(), ['albero altri', 'cimitero altre', 'gilda altri', 'gilda attesi', 'lezioni altre', 'negozio altri', 'negozio emporio']);
+});
+test('quest: la runa segue quelle usate, e togliendo il passo se ne vanno tutte le substat', () => {
+  const via = E.cambia(FINITO, Q.fai('vena', 'usa', false)).stato, rifatto = E.cambia(via, Q.fai('vena', 'usa', true)).stato;
+  assert.ok(FINITO.progressi.runeUsate > 0 && passo(FINITO, 'vena', 'usa').fatto);
+  assert.deepEqual([via.progressi.runeUsate, via.progressi.substat, passo(via, 'vena', 'usa').fatto], [0, {}, false]); assert.deepEqual([via.progressi.gear, via.progressi.rune], [FINITO.progressi.gear, FINITO.progressi.rune]);
+  assert.deepEqual([rifatto.progressi.runeUsate, passo(rifatto, 'vena', 'usa').fatto], [D.substat.costo, true]);
 });
 test('quest: quella seguita si sceglie, si spegne o si lascia al gioco', () => {
   for (const id of ['negozio', false, null]) assert.equal(Q.scelta(E.cambia(FINITO, Q.segui(id)).stato.altro), id);

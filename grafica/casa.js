@@ -117,7 +117,7 @@ Object.assign(Schermate.prototype, {
         f.paragrafo(t(slot), C.oro);
         // I pezzi delle ulti in solitaria si vedono solo quando quelle ulti ci sono, come in negozio
         f.colonne(R.perCorredo(zona, eroe, slot).filter(id => R.soleAperte(p.progressi) || !R.dati.ulti[R.dati.gear[id].ulti]?.sola).map(id => () => f.carta({ titolo: p.t('gear.' + id), icona: slot === 'arma' ? aspettoDi(eroe).icona || aspettoDi(eroe).modo : 'scudo', scelta: addosso[slot] === id,
-          righe: [this.effetti(id, livelli[id], 0), this.ultiNonPortata(id)].filter(Boolean).map(testo => ({ testo, piana: true })), azione: () => { if (R.scegliCorredo(p.progressi, zona, id)) { p.salva(); this.rifai(); } } })), 150);
+          righe: [this.effetti(id, livelli[id]), this.ultiNonPortata(id)].filter(Boolean).map(testo => ({ testo, piana: true })), azione: () => { if (R.scegliCorredo(p.progressi, zona, id)) { p.salva(); this.rifai(); } } })), 150);
       }
     }, 'squadraTorre');
   },

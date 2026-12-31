@@ -5,7 +5,7 @@ Object.assign(Schermate.prototype, {
   eroi(f, p) {
     const prima = !p.squadra.scelta;
     if (prima) this.ramo = p.squadra.protagonista;
-    this.paginaParti(prima ? p.t('ui.chiSei') : this.v('personaggi'), { segno: ASPETTO.colori.oro, pronta: id => !prima && this.daAlzare(id), prontaParte: (id, parte) => !prima && parte === 'gear' && this.daAlzare(id) && ASPETTO.colori.oro, scegli: id => { this.ramo = id; this.slotAperto = null; if (prima && D.personaggi[id].ruolo === 'protagonista') { p.guida(id); p.salva(); } } }, () => ['gear', 'abilita', 'ulti'], (id, { parte, chi, posto }) => {
+    this.paginaParti(prima ? p.t('ui.chiSei') : this.v('personaggi'), { scegli: id => { this.ramo = id; this.slotAperto = null; if (prima && D.personaggi[id].ruolo === 'protagonista') { p.guida(id); p.salva(); } } }, () => ['gear', 'abilita', 'ulti'], (id, { parte, chi, posto }) => {
       if (chi === this.cornice || parte === 'gear' || prima) this.schedaChi(chi, id);
       if (parte === 'abilita') return this.schedaAbilita(f, id);
       if (parte === 'ulti') return this.schedaUlti(f, id, posto);
@@ -17,7 +17,7 @@ Object.assign(Schermate.prototype, {
 
   // --- Le parti ------------------------------------------------------------
   // Una pagina con le tab dei personaggi, e sotto una seconda fila con le parti in cui è divisa la scheda. parti(id): quali sono, nessuna se di lui non si sa niente.
-  // tab.prontaParte(id, parte): il colore del quadretto su una parte, se lì c'è qualcosa da prendere. La parte aperta resta la stessa passando da un personaggio all'altro. riempi riceve anche { parte, chi: il foglio su cui va chi è, posto: il riquadro fermo della ulti che si legge }
+  // La parte aperta resta la stessa passando da un personaggio all'altro. riempi riceve anche { parte, chi: il foglio su cui va chi è, posto: il riquadro fermo della ulti che si legge }
   paginaParti(titolo, tab, parti, riempi) {
     const F = this.partita.stanza.formato, c = this.cornice, verticale = F.alto > F.largo, { lato, parti: { stacco, alta }, dettaglio } = ASPETTO.scheda, eroi = tab.eroi || this.presenti();
     if (!eroi.includes(this.ramo)) this.ramo = eroi[0];
@@ -31,7 +31,7 @@ Object.assign(Schermate.prototype, {
       if (verticale) area.a -= a; else area.l -= l;
     }
     this.paginaTab(titolo, tab, id => {
-      if (parte) this.disegnaParti(quali, { x: x + 8, y: cima + stacco, l: F.largo - x - 16, a: alta }, { pronta: k => tab.prontaParte?.(id, k) });
+      if (parte) this.disegnaParti(quali, { x: x + 8, y: cima + stacco, l: F.largo - x - 16, a: alta });
       if (!verticale) { Object.assign(c, { x: 8, y: cima + 8, largo: lato - 12 }); this.corpo.largo = area.l - 16; }
       riempi(id, { parte, chi: verticale ? this.corpo : c, posto });
     }, area);
@@ -210,29 +210,22 @@ Object.assign(Schermate.prototype, {
   schedaGear(f, id) {
     const { partita: p } = this, pr = p.progressi, C = ASPETTO.colori, F = p.stanza.formato, addosso = pr.equip[id];
     const suoi = slot => Object.keys(D.gear).filter(g => D.gear[g].per === id && D.gear[g].slot === slot && R.possiede(pr, g));
-    const nome = g => `${p.t('gear.' + g)} ${this.livelloCorto(pr.gear[g])}`, quadro = (g, su) => ({ disegna: (x, y) => this.disegnoPezzo(f, g, x, y), bordo: su ? C.bene : C.bordo });
+    const nome = g => p.t('gear.' + g) + (D.gear[g].livelli.length > 1 ? ' ' + this.v('lvBreve', { livello: pr.gear[g] }) : ''), quadro = (g, su) => ({ disegna: (x, y) => this.disegnoPezzo(f, g, x, y), bordo: su ? C.bene : C.bordo });
     if (this.slotAperto === null && F.largo > F.alto && F.alto >= ASPETTO.scheda.apri) this.slotAperto = suoi('arma').length > 1 ? 'arma' : 'armatura';   // null: non si è ancora toccato niente; false: chiuso
     this.inizioGear = f.y - 6;
     this.sezione(f, this.s('gear'));
     f.carte(Object.entries(addosso).map(([slot, g]) => {
       const altri = suoi(slot).length - 1, aperto = altri > 0 && this.slotAperto === slot;
       return { titolo: nome(g), chi: id, quadro: quadro(g, true), righe: [{ testo: p.t('slot.' + slot), colore: C.oro }, ...this.righeGear(g)], scelta: aperto,
-        stato: aperto ? this.s('chiudi') : altri > 0 ? this.s('cambia', { altri }) : '', azione: altri > 0 && (() => this.apriSlot(aperto ? false : slot)), piede: this.piedeGear(g, slot === 'arma') };
+        stato: aperto ? this.s('chiudi') : altri > 0 ? this.s('cambia', { altri }) : '', azione: altri > 0 && (() => this.apriSlot(aperto ? false : slot)) };
     }), 200);
     const slot = this.slotAperto, altri = addosso[slot] ? suoi(slot).filter(g => g !== addosso[slot]) : [];
     if (altri.length) {
       f.y += 4;
       f.paragrafo(this.s('scegli', { slot: p.t('slot.' + slot) }), C.testo);
-      f.carte(altri.map(g => ({ titolo: nome(g), chi: id, quadro: quadro(g), righe: [...this.righeGear(g), ...this.confrontoGear(id, g)], azione: () => { if (R.equipaggia(pr, g)) { Effetti.fai('buff'); p.salva(); this.rifai(); } }, piede: this.piedeGear(g) })), 200);
+      f.carte(altri.map(g => ({ titolo: nome(g), chi: id, quadro: quadro(g), righe: [...this.righeGear(g), ...this.confrontoGear(id, g)], azione: () => { if (R.equipaggia(pr, g)) { Effetti.fai('buff'); p.salva(); this.rifai(); } } })), 200);
     }
     f.y += 4;
-  },
-  // Il pulsante in fondo a un pezzo: la sua pagina, dove si alza, o il negozio se non lo ha ancora comprato. Non mentre si sceglie chi essere. tasto: se ci si arriva con la L
-  piedeGear(g, tasto) {
-    const { partita: p } = this, ha = p.progressi.gear[g] > 0, azione = () => (ha ? this.apriPezzo(g) : this.alBancoDi(g));
-    if (!p.squadra.scelta || (!ha && !this.bancoDi(g))) return null;
-    if (tasto) this.tastiPezzo = { l: azione };
-    return { testo: this.pz(ha ? 'apri' : 'compra'), azione, vivo: this.siAlza(g), tasto: tasto && [null, 'L'] };
   },
   // Che cosa fa un pezzo, se adesso alla sua ulti non serve perché, e le sue substat
   righeGear(g) { return [this.effetti(g, this.partita.progressi.gear[g]), this.ultiNonPortata(g), this.rigaSubstat(g)].filter(Boolean); },

@@ -1,7 +1,6 @@
 // Prove della forgia: node --test prove/forgia.js
 const test = require('node:test'), assert = require('node:assert');
 const { DATI, TESTI, creaRegole } = require('./carica')();
-const { primaDeiLivelli } = require('./gear-vecchio');
 const R = creaRegole(DATI), { livelli, dopo } = DATI.forgia, G = DATI.generali;
 
 const aperta = (oro = 0) => { const p = R.nuoviProgressi(); for (const id of Object.keys(p.completate)) p.completate[id] = 1; return Object.assign(p, { oro, reclute: ['chierica', 'pietra'], healer: 'chierica', tank: 'pietra' }); };
@@ -119,7 +118,7 @@ test('salvataggio: la tempra resta, un livello impossibile si rifiuta', () => {
 
 test('salvataggio della versione 7: nessuna tempra, e la run in corso riprende', () => {
   const p = aperta(77), vecchio = JSON.parse(R.scriviSalvataggio(p, {}, R.iniziaRun(p, 9, false, 'arena')));
-  primaDeiLivelli(DATI, vecchio).versione = 7;
+  vecchio.versione = 7;
   delete vecchio.progressi.tempra;
   for (const e of vecchio.run.eroi) { delete e.critico; delete e.critDanno; delete e.basi.critico; delete e.basi.critDanno; }
   const letto = R.leggiSalvataggio(JSON.stringify(vecchio));
@@ -189,7 +188,7 @@ test('sovratempra: entra nella run, resta nel salvataggio, e i salvataggi della 
   assert.equal(letto.run.eroi[0].eccesso, run.eroi[0].eccesso);
   const rotto = JSON.parse(testo); rotto.progressi.sovratempra = ['nessuno'];
   assert.equal(R.leggiSalvataggio(JSON.stringify(rotto)), null);
-  const vecchio = JSON.parse(testo); primaDeiLivelli(DATI, vecchio).versione = 26; delete vecchio.progressi.sovratempra;
+  const vecchio = JSON.parse(testo); vecchio.versione = 26; delete vecchio.progressi.sovratempra;
   for (const e of vecchio.run.eroi) { delete e.eccesso; delete e.basi.eccesso; }
   const nuovo = R.leggiSalvataggio(JSON.stringify(vecchio));
   assert.ok(nuovo.convertito && nuovo.run);
@@ -233,7 +232,7 @@ test('tempra votiva: resta nel salvataggio e nella run, e i salvataggi della ver
   const p = conVoto(), run = R.iniziaRun(p, 9, false, 'arena'), testo = R.scriviSalvataggio(p, {}, run), letto = R.leggiSalvataggio(testo);
   assert.equal(letto.progressi.votiva, true);
   assert.deepEqual(letto.run.eroi.map(e => e.votiva), run.eroi.map(e => (e.id === votiva.per ? votiva.ricarica : 0)));
-  const vecchio = JSON.parse(testo); primaDeiLivelli(DATI, vecchio).versione = 31; delete vecchio.progressi.votiva;
+  const vecchio = JSON.parse(testo); vecchio.versione = 31; delete vecchio.progressi.votiva;
   for (const e of vecchio.run.eroi) { delete e.votiva; delete e.basi.votiva; }
   const nuovo = R.leggiSalvataggio(JSON.stringify(vecchio));
   assert.ok(nuovo.convertito && nuovo.run);
@@ -315,7 +314,7 @@ test('conto in rosso: resta nel salvataggio e nella run, e i salvataggi di prima
   const p = conElio(), run = R.iniziaRun(p, 9, false, 'castello'), testo = R.scriviSalvataggio(p, {}, run), letto = R.leggiSalvataggio(testo);
   assert.equal(letto.progressi.inRosso, true);
   assert.deepEqual(letto.run.eroi.map(e => e.inRosso), run.eroi.map(e => (e.id === inRosso.per ? inRosso.difesa : 0)));
-  const vecchio = JSON.parse(testo); primaDeiLivelli(DATI, vecchio).versione = 47; delete vecchio.progressi.inRosso;
+  const vecchio = JSON.parse(testo); vecchio.versione = 47; delete vecchio.progressi.inRosso;
   for (const e of vecchio.run.eroi) { delete e.inRosso; delete e.basi.inRosso; }
   const nuovo = R.leggiSalvataggio(JSON.stringify(vecchio));
   assert.ok(nuovo.convertito && nuovo.run);

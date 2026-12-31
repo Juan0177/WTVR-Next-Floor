@@ -1,7 +1,6 @@
 // Il morale che crolla quando qualcuno cade: node --test prove/morale.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, creaRegole } = require('./carica')({ difese: false });
-const { primaDeiLivelli } = require('./gear-vecchio');
 DATI.generali.critProbabilita = 0;            // niente critici: i danni sono esatti
 const R = creaRegole(DATI), G = DATI.generali, M = G.morale;
 
@@ -88,7 +87,7 @@ test('chi resta in piedi con Non oggi non fa calare il morale, e a fine piano pa
 });
 test('una run salvata prima del morale riprende', () => {
   const p = R.nuoviProgressi(), s = R.iniziaRun(p, 3, false), v = JSON.parse(R.scriviSalvataggio(p, {}, s));
-  primaDeiLivelli(DATI, v).versione = 28;
+  v.versione = 28;
   for (const e of v.run.eroi) delete e.sconforto;
   const letto = R.leggiSalvataggio(JSON.stringify(v));
   assert.ok(letto.convertito);

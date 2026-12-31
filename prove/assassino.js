@@ -1,7 +1,6 @@
 // Prove dell'Assassino, della parata e della sua ulti: node --test prove/assassino.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, traduci, creaRegole } = require('./carica')();
-const { primaDeiLivelli } = require('./gear-vecchio');
 const G = DATI.generali;
 G.critProbabilita = 0;                        // niente critici: i danni sono esatti
 const R = creaRegole(DATI);
@@ -319,7 +318,7 @@ test('si salva a metà di una parata, e un salvataggio della versione 12 si conv
   assert.ok(R.risolviParata(letto.run, 'perfetta'));
 
   const q = R.nuoviProgressi(), vecchio = JSON.parse(R.scriviSalvataggio(q, {}, R.nuovaRun(1, q)));
-  primaDeiLivelli(DATI, vecchio).versione = 12;
+  vecchio.versione = 12;
   delete vecchio.progressi.parata; delete vecchio.progressi.equip.assassino; delete vecchio.run.parata;
   for (const e of vecchio.run.eroi) for (const k of ['protetto', 'filo', 'energiaMassima']) delete e[k];
   const dopo = R.leggiSalvataggio(JSON.stringify(vecchio));

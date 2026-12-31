@@ -1,7 +1,6 @@
 // Il Mezzanino, la zona tra il Pozzo e Casa: finire la mossa aperta, la Guardarobiera, l'Entità e chi ha portato via, i buff di qui e il salvataggio. node --test prove/mezzanino.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, traduci, creaRegole } = require('./carica')({ animali: true });
-const { diPartenza } = require('./gear-vecchio');
 const R = creaRegole(DATI), D = R.dati, ids = Object.keys(DATI.regioni), lingue = Object.keys(TESTI), ZONA = 'mezzanino', Z = DATI.regioni[ZONA], ENTITA = DATI.nemici.entita, GUARDIANA = DATI.nemici.guardarobiera, GUIDE = ['lui', 'lei'], ROUND = DATI.generali.durataRound;
 const altra = id => GUIDE.find(x => x !== id), tipoDi = id => (id === 'lui' ? 'corrottoLui' : 'corrottoLei'), capoDi = piano => (piano === 3 ? 'guardarobiera' : 'entita'), copia = x => JSON.parse(JSON.stringify(x));
 const vicini = (a, b, quanto = 1, dove = '') => assert.ok(Math.abs(a - b) <= quanto, `${dove} ${a} e ${b}`);
@@ -15,8 +14,8 @@ function progressi(guida = 'lui', { libero = false, con = ['chierica', 'pietra',
   if (libero) p.completate[ZONA] = 1; else assert.equal(R.rapisci(p), altra(guida));
   for (const id of libero ? con.slice(0, 2) : con) assert.ok(R.scegliRecluta(p, id), id);
   for (const id of Object.keys(DATI.personaggi)) { p.livelli[id] = Z.livelloMassimo; for (const k of D.personaggi[id].skill) p.livelliSkill[k] = R.massimoSkill(p.livelli[id]); }
-  // A questo punto del gioco gli slot sono pieni: con le substat basse che ogni pezzo aveva da subito. Senza, contro i corrotti si perde prima di vederne tutte le mosse
-  for (const id in DATI.gear) if (D.gear[id].iniziale) { p.gear[id] = R.livelloMassimo(p, id); p.substat[id] = { righe: diPartenza(DATI, id), rune: 0 }; }
+  // Chi arriva qui ha riempito il gear dai nani. Senza, contro i corrotti si cade prima di vederne tutte le mosse
+  for (const id in DATI.gear) if (D.gear[id].iniziale) { p.gear[id] = R.livelloMassimo(p, id); p.substat[id] = ['vita', 'attacco', 'difesa', 'velocita', 'resistenza']; }
   return p;
 }
 const eroe = (s, id) => s.eroi.find(e => e.id === id), capo = s => s.nemici.find(n => DATI.nemici[n.tipo].regola), corrotto = s => s.nemici.find(n => DATI.nemici[n.tipo].corrotto), sana = s => { for (const e of s.eroi) if (e.pv > 0) e.pv = e.pvMax; };

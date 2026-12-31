@@ -23,7 +23,7 @@ const T = () => TESTI[S.lingua], nomeEroe = id => String(S.stato?.altro.squadra?
 const leggi = (chiave, valori) => traduci(S.lingua, chiave, { ...Object.fromEntries(E.eroi.map(id => [id, nomeEroe(id)])), ...valori });
 const t = (chiave, valori) => leggi('editor.' + chiave, valori), cifre = n => String(n).replace(/\B(?=(\d{3})+$)/g, T().migliaia);
 const nome = (gruppo, id) => (typeof T()[gruppo][id] === 'string' ? leggi(`${gruppo}.${id}`) : leggi(`${gruppo}.${id}.nome`));
-const nomeZona = id => nome('regioni', id), livelloGear = n => { const { livello, oltre } = R.livelloGear(n); return livello + (oltre ? ` +${oltre}` : ''); };
+const nomeZona = id => nome('regioni', id);
 const nomeRamo = id => (D.bottega.rami[id] ? t('albero.ulti', { nome: nome('rami', id) }) : nome('rami', id));
 const testiQuest = () => ({ t: leggi, nomeEroe, nomeRegione: nomeZona, nomeCapo: id => nome('nemici', id), cifra: n => traduci(S.lingua, 'numero', { n }) });
 const semplice = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -249,7 +249,7 @@ function elencoCambi(cambi) {
     : ['livello', 'skill', 'tempra'].filter(k => a[k] !== b[k]).map(k => el('span', null, t('differenze.' + k), ' ', passa(a[k], b[k]))));
   const gruppi = GRUPPI.map(g => {
     const righe = cambi.filter(c => c.gruppo === g && (g === 'personaggi' || P[g][c.id])).map(c => (g === 'personaggi' ? [nomeEroe(c.id), eroe(c)]
-      : [t(`differenze.${g}.${c.id}`), passa(c.prima, c.dopo, ['ripartenza', 'run', 'votiva', 'inRosso'].includes(c.id) ? siNo : g === 'gear' && c.id === 'livello' ? livelloGear : cifre)]));
+      : [t(`differenze.${g}.${c.id}`), passa(c.prima, c.dopo, ['ripartenza', 'run', 'votiva', 'inRosso'].includes(c.id) ? siNo : cifre)]));
     return righe.length > 0 && [el('h3', null, t('differenze.gruppi.' + g)), el('dl', null, righe.map(([dt, dd]) => el('div', null, el('dt', null, dt), el('dd', null, dd))))];
   });
   return el('div', { class: 'cambi' }, el('h3', null, t('riporta.cambia')), cambi.length ? gruppi : el('p', null, t('riporta.niente')));
@@ -333,7 +333,7 @@ const SEZIONI = {
     const vista = tutti.flatMap(id => (di && di !== id ? [] : Object.keys(p.gear).filter(g => D.gear[g].per === id))).filter(g => semplice(nome('gear', g)).includes(cerca));
     return [el('div', { class: 'campi' }, scelta('di', t('gear.chi'), di, [['', t('tutti')], ...tutti.map(id => [id, nomeEroe(id)])], v => { S.gearDi = v; disegna(); }), voce('cerca', t('gear.cerca'), el('input', { type: 'search', autocomplete: 'off', value: S.cerca, oninput: e => { S.cerca = e.target.value; disegna(); } }))),
       el('p', { class: 'tenue' }, vista.length ? t('gear.quanti', { numero: vista.length }) : t('gear.nessuno')),
-      el('div', { class: 'tasti' }, bottone(t('gear.tuttiMassimo'), () => cambia(q => { for (const g of vista) Pezzo.massimo(q, g); }), { disabled: !vista.length }), bottone(t('gear.tuttiVia'), () => cambia(q => { for (const g of vista) E.pezzo(q, g, 0); }), { disabled: !vista.some(g => p.gear[g]) })),
+      el('div', { class: 'tasti' }, bottone(t('gear.tuttiMassimo'), () => cambia(q => { for (const g of vista) E.massimo(q, g); }), { disabled: !vista.length }), bottone(t('gear.tuttiVia'), () => cambia(q => { for (const g of vista) E.pezzo(q, g, 0); }), { disabled: !vista.some(g => p.gear[g]) })),
       el('p', { class: 'tenue piccolo' }, t('gear.massimoCosa')), vista.map(g => Pezzo.riga(p, g, !di))];
   },
 
@@ -363,32 +363,18 @@ const SEZIONI = {
   },
 };
 
-// Un pezzo di gear: il livello, i refine e i cinque slot. Ognuno è [stat o null se è vuoto, grado, ...gradi degli upgrade]
+// Un pezzo di gear: il livello e le sue substat. Oltre a quelle che ha si vede un posto vuoto, finché ce n'è
 const Pezzo = {
-  righe: (p, id) => structuredClone(R.substatDi(p, id)), scrivi(q, id, righe) { q.substat[id] = { righe, rune: q.substat[id]?.rune || 0 }; },
-  piuCorta: righe => righe.reduce((a, b) => (b.length < a.length ? b : a)),
-  massimo(q, id) {
-    E.pezzo(q, id, E.limiti.gear(id));
-    q.refine[id] = E.limiti.refine;
-    const alto = E.limiti.gradi - 1, righe = this.righe(q, id).map(([stat, ...gradi]) => [stat, ...gradi.map(() => alto)]);
-    const aperte = righe.filter((_, i) => R.slotAperto(q, id, i)), mancano = R.substatBase[id].map(([k]) => k).filter(k => !righe.some(r => r[0] === k));
-    for (const r of aperte) r[0] ??= mancano.shift();
-    while (R.upgradePresi(righe) < R.upgradeA(q.gear[id])) this.piuCorta(aperte).push(alto);
-    this.scrivi(q, id, righe);
-  },
   riga(p, id, conChi) {
-    const n = p.gear[id], { iniziale, per, slot } = D.gear[id], aperto = S.pezzi.has(id), refine = R.refineDi(p, id), come = x => (x ? t('gear.livelloN', { livello: livelloGear(x) }) : t(iniziale ? 'gear.base' : 'gear.manca'));
-    return el('div', { class: 'pezzo', 'data-k': 'g-' + id }, bottone([el('span', null, nome('gear', id), el('small', null, [conChi && nomeEroe(per), T().slot[slot], come(n), refine > 0 && t('gear.refineN', { refine })].filter(Boolean).join(', ')))], apreChiude(S.pezzi, id), { 'aria-expanded': String(aperto) }),
-      aperto && el('div', null, el('div', { class: 'campi' }, scelta('livello', t('gear.livello'), n, fino(E.limiti.gear(id), come), v => cambia(q => E.pezzo(q, id, +v))), n > 0 && scelta('refine', t('gear.refine'), refine, fino(E.limiti.refine), v => cambia(q => { q.refine[id] = +v; }))),
+    const n = p.gear[id], { iniziale, per, slot } = D.gear[id], aperto = S.pezzi.has(id), quante = R.substatDi(p, id).length, come = x => (x ? t('gear.livelloN', { livello: x }) : t(iniziale ? 'gear.base' : 'gear.manca'));
+    return el('div', { class: 'pezzo', 'data-k': 'g-' + id }, bottone([el('span', null, nome('gear', id), el('small', null, [conChi && nomeEroe(per), T().slot[slot], come(n), quante > 0 && t('gear.substatN', { quante, posti: E.limiti.substat })].filter(Boolean).join(', ')))], apreChiude(S.pezzi, id), { 'aria-expanded': String(aperto) }),
+      aperto && el('div', null, el('div', { class: 'campi' }, scelta('livello', t('gear.livello'), n, fino(E.limiti.gear(id), come), v => cambia(q => E.pezzo(q, id, +v)))),
         n > 0 && this.substat(p, id)));
   },
   substat(p, id) {
-    const righe = this.righe(p, id), tutti = R.upgradeA(p.gear[id]), presi = R.upgradePresi(righe), nomi = T().grafica.substat, cambiaRighe = fai => cambia(q => { const r = this.righe(q, id); fai(r); this.scrivi(q, id, r); });
-    const vale = (stat, g) => !stat ? nomi.gradi[g] : `${nomi.gradi[g]} +${R.valoreSubstat(stat, g)}${R.substatFissa(stat) ? '' : '%'}`, gradi = stat => fino(E.limiti.gradi - 1, g => vale(stat, g));
-    return el('div', { 'data-k': 'substat' }, el('h3', null, t('gear.substat')), el('p', { class: 'tenue piccolo' }, t('gear.upgrade', { presi, tutti, ogni: D.crescitaGear.upgrade })), righe.map(([stat, base, ...su], i) => el('div', { class: 'stat' },
-      el('div', { class: 'campi' }, scelta('stat', t('gear.stat', { numero: i + 1 }), stat || '', [['', t('gear.vuoto')], ...R.vociSubstat().filter(x => x === stat || !righe.some(r => r[0] === x)).map(x => [x, nomi.voci[x]])], v => cambiaRighe(r => { r[i][0] = v || null; if (!v) r[i][1] = 0; })), stat && scelta('base', t('gear.valore'), base, gradi(stat), v => cambiaRighe(r => { r[i][1] = +v; }))),
-      su.length > 0 && el('div', { class: 'campi' }, su.map((g, k) => scelta('salita' + k, t('gear.salita', { numero: k + 1 }), g, [...gradi(stat), ['', t('togli')]], v => cambiaRighe(r => { if (v === '') r[i].splice(k + 2, 1); else r[i][k + 2] = +v; })))),
-      presi < tutti && bottone(t('gear.aggiungi'), () => cambiaRighe(r => { r[i].push(0); }), { 'aria-label': `${t('gear.aggiungi')}: ${stat ? nomi.voci[stat] : t('gear.stat', { numero: i + 1 })}` }))));
+    const sue = R.substatDi(p, id), nomi = T().grafica.substat, voce = stat => `${nomi.voci[stat].replace(/ ?%$/, '')} +${R.valoreSubstat(stat)}${R.substatFissa(stat) ? '' : '%'}`;
+    return el('div', { 'data-k': 'substat' }, el('h3', null, t('gear.substat')), el('div', { class: 'campi' }, [...sue, null].slice(0, E.limiti.substat).map((stat, i) =>
+      scelta('stat' + i, t('gear.stat', { numero: i + 1 }), stat || '', [['', t('gear.vuoto')], ...R.vociSubstat().filter(x => x === stat || !sue.includes(x)).map(x => [x, voce(x)])], v => cambia(q => E.substat(q, id, i, v || null))))));
   },
 };
 

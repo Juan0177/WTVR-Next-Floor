@@ -1,7 +1,6 @@
 // Prove della Gladiatrice, dei suoi attacchi fuori turno e della squadra da scegliere: node --test prove/gladiatrice.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, traduci, creaRegole } = require('./carica')(), { tolto } = require('./carica');
-const { primaDeiLivelli } = require('./gear-vecchio');
 DATI.generali.critProbabilita = 0;            // niente critici, tranne quelli sicuri: i danni sono esatti
 const R = creaRegole(DATI);
 const { unoDue, agguato, pugno, fendente } = DATI.skill, { fuoriTurno } = DATI.passive, { toccaAMe } = DATI.ulti, CRIT = DATI.generali.critMoltiplicatore;
@@ -243,7 +242,7 @@ test('salvataggio della versione 10: squadra e run restano quelle, lei arriva su
   const p = progressi(['chierica', 'pietra']);
   p.reclute = ['chierica', 'pietra', 'fuochista'];
   const s = R.iniziaRun(p, 3, false, 'castello'), v = JSON.parse(R.scriviSalvataggio(p, { lingua: 'it' }, s));
-  primaDeiLivelli(DATI, v).versione = 10;
+  v.versione = 10;
   v.progressi.ripartenza = { regione: 'castello', piano: 6, ulti: 'fuocoIncrociato', buff: ['incendio'], energia: 40, energie: { chierica: 10, pietra: 20 }, roundPrecedenti: 9 };
   delete v.progressi.spalla; delete v.progressi.equip.gladiatrice; delete v.progressi.gear.gemelle; delete v.progressi.gear.cuoio; delete v.progressi.gear.gemelleSchegge; delete v.progressi.tempra.gladiatrice;
   for (const e of v.run.eroi) for (const k of ['fuoriTurno', 'agguato', 'raffica']) delete e[k];

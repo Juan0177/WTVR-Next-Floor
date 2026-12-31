@@ -1,7 +1,6 @@
 // Prove di Promessa da bambini: la guida prende metà delle statistiche dell'altro, le sue mosse e i colpi, e lui per tre turni sta in panchina; dal suo turno dopo è pronta Promessa mantenuta. node --test prove/promessa.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI: VERI, TESTI, creaRegole } = require('./carica')({ difese: false }), diGruppo = require('./simula-stampede');
-const { primaDeiLivelli } = require('./gear-vecchio');
 const DATI = JSON.parse(JSON.stringify(VERI));
 DATI.generali.critProbabilita = 0;            // niente critici: i danni sono esatti
 const R = creaRegole(DATI), D = R.dati, K = DATI.ulti.promessa, copia = x => JSON.parse(JSON.stringify(x));
@@ -386,7 +385,7 @@ test('si salva e si riprende a metà della promessa; una rovinata no', () => {
   const { prima } = s.eroi[1].unione;
   for (const versione of [41, 45]) {
     const testo = JSON.parse(R.scriviSalvataggio(p, {}, s)), [altro, guida] = testo.run.eroi, pv = altro.pvPanca;
-    primaDeiLivelli(DATI, testo).versione = versione;
+    testo.versione = versione;
     delete testo.progressi.ultiComprate; delete testo.run.ultiComprate; testo.progressi.nodi.push('aprePromessa');
     if (versione === 41) {
       delete testo.run.guida; delete testo.progressi.guida;

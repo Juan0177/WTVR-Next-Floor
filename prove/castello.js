@@ -1,7 +1,6 @@
 // Prove del Castello di vetro: node --test prove/castello.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, creaRegole } = require('./carica')({ difese: false });
-const { primaDeiLivelli } = require('./gear-vecchio');
 const R = creaRegole(DATI), G = DATI.generali, C = G.corazza;
 const critici = sempre => { G.critProbabilita = sempre ? 1 : 0; };   // niente caso: o tutti critici o nessuno
 critici(false);
@@ -232,7 +231,7 @@ test('pezzi unici: il critico si somma a quello della forgia', () => {
 
 test('salvataggio della versione 9: la run in corso riprende e i nemici non hanno vetro', () => {
   const p = progressi(), vecchio = JSON.parse(R.scriviSalvataggio(p, {}, R.iniziaRun(p, 9, false, 'arena')));
-  primaDeiLivelli(DATI, vecchio).versione = 9;
+  vecchio.versione = 9;
   for (const x of [vecchio.progressi, vecchio.run]) { delete x.vinti.mastro; delete x.vinti.regina; delete x.completate.castello; }
   for (const id of R.uniciDi('castello')) delete vecchio.progressi.gear[id];
   for (const n of vecchio.run.nemici) { delete n.lastre; delete n.esposto; }
