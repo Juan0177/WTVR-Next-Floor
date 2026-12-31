@@ -206,6 +206,38 @@ test('le previsioni sono uguali a quello che poi succede', () => {
   }
   assert.ok(giusti > 100, giusti);
 });
+test('il conto di chi paga è quello che succede davvero in tutto il round, se gli eroi non fanno niente', () => {
+  let conti = 0, pieni = 0, guardie = 0, cadute = 0;
+  for (const seme of [1, 2, 3]) for (const dove of [alPiano(1, seme), alPiano(2, seme), alPiano(3, seme), allaTorre(1, seme), allaTorre(2, seme), allaTorre(3, seme)]) for (const vita of [1, 0.4]) {
+    const s = structuredClone(dove), { possono, quanti } = s.quote;
+    for (const e of s.eroi) if (e.pv > 0) e.pv = Math.round(e.pvMax * vita);
+    for (const ids of quanti === 1 ? possono.map(id => [id]) : possono.flatMap((a, i) => possono.slice(i + 1).map(b => [a, b]))) {
+      const prima = JSON.stringify(s), conto = R.contoPaga(s, ids); assert.equal(JSON.stringify(s), prima, 'chiedere non cambia niente');
+      const x = structuredClone(s), vero = {}, mosse = R.azioniRound(s); R.scegliPaga(x, ids); for (const e of x.eroi) e.attesa += 150;
+      for (let ev = []; !ev.some(e => e.tipo === 'quote') && ['avanza', 'parata'].includes(x.fase);) {
+        ev = x.fase === 'parata' ? R.risolviParata(x, 'fallita') : R.avanza(x);
+        for (const e of ev) if (e.tipo === 'danno' && s.eroi.some(b => b.id === e.id)) { const c = vero[e.id] ??= { danno: 0, assorbito: 0, colpi: 0, cade: false }; c.danno += e.valore; c.assorbito += e.assorbito; c.colpi++; }
+        assert.ok(!ev.some(e => e.tipo === 'turno' && s.eroi.some(b => b.id === e.id)));
+      }
+      for (const id in vero) vero[id].cade = eroe(x, id).pv <= 0;
+      assert.deepEqual(conto, vero, `piano ${s.piano} ${ids}`);
+      conti++; if (conto[ids[0]]?.colpi > 1) pieni++; if (ids.includes('lei') && !ids.includes('lui') && conto.lui) guardie++; if (Object.values(conto).some(c => c.cade)) cadute++;
+      if (s.piano === 5 && vita === 1 && Object.values(mosse).flat().some(a => a.tipo === 'colpo')) assert.ok(Object.keys(conto).length, 'se nel round c\'è un colpo, qualcuno lo prende');
+    }
+  }
+  assert.ok(conti > 100 && pieni > 20 && guardie > 5 && cadute > 5, [conti, pieni, guardie, cadute].join());
+  const s = allaTorre(); assert.deepEqual(R.contoPaga(s, ['nessuno']), {}); R.scegliPaga(s, ['lui']); assert.deepEqual(R.contoPaga(s, ['lui']), {});
+});
+test('quando la Furia fa crollare tutto non si sceglie chi paga per un round che non ci sarà', () => {
+  const s = allaTorre(); let ultima = 0;
+  for (let i = 0; i < 60000 && R.inCorso(s); i++) {
+    sana(s); s.nemici[0].pv = s.nemici[0].pvMax = 1e13;
+    if (s.fase === 'paga') ultima = R.regolaPaga(s).round;
+    const crollo = passo(s).find(e => e.tipo === 'crollo');
+    if (crollo) assert.equal(ultima, crollo.fine);
+  }
+  assert.equal(s.fase, 'sconfitta'); assert.ok(ultima > 5);
+});
 test('si sa che cosa farà ogni nemico in tutto il round, anche chi agisce più volte', () => {
   const s = allaTorre(), n = s.nemici[0], attese = R.azioniRound(s)[n.id].map(a => a.id);
   assert.ok(attese.length >= 2 && attese.length <= 4, attese.join());
