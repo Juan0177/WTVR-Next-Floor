@@ -1047,6 +1047,9 @@ const ASPETTO = {
   // La fine della run (fine.js). largo: del riquadro, al massimo; due: da quanto spazio in poi le colonne sono due, con lo stacco in mezzo; riquadro: quello dell'icona del colpo più forte; cella: il posto di ognuno, con il suo danno sotto
   // buff: quanto è alto il nome di uno; sopra: tra la riga e i pulsanti, da cui sporge il tasto da premere. icone: del colpo più forte, quando non è una mossa
   fine: { largo: 624, due: 480, stacco: 20, riquadro: 38, cella: [44, 42], buff: 20, sopra: 11, pulsante: 30, icone: { risposta: 'mischia', parata: 'parata', riflesso: 'granito', tempo: 'braci' } },
+  // La scena con cui finisce una run (epilogo.js). banda: quanto entrano le due bande nere; scala: la misura più grande delle figure nella foto di gruppo; quieta: per quanto non si può ancora saltare; resta: quanto si guarda il titolo
+  // buio: il colore della stanza mentre le luci si spengono, una ogni "spegne"; cerchio: quanto resta aperto il buio attorno all'ultimo caduto, e il suo orlo
+  epilogo: { nero: 0x0d0e16, orlo: 0x8a1a2a, banda: 22, scala: 5, quieta: 500, resta: { vittoria: 2300, sconfitta: 2100 }, buio: ['#3a3a5c', '#2a2a48', '#1e1e38', '#1a1a30'], spegne: 230, cerchio: 56 },
   // La legenda degli stati. tasto: lato del pulsante; riga: altezza di una riga; icona: spazio per l'icona; giro: larghezza della colonna che cambia pagina, attaccata a destra del foglio. Dove sta, e quanto può essere grande, è in "formati"
   legenda: { tasto: 22, riga: 13, bordo: 4, icona: 18, giro: 28, attesa: 350, voce: righe => righe * 13 + 3 },
 
@@ -1071,6 +1074,7 @@ const ASPETTO = {
 
   // L'icona del premio di ogni strada, quando si sceglie da dove passare per il prossimo piano
   // I piani a due metà: come si riconosce ogni stagione, e l'icona di ogni elemento
+  stanzeIngaggi: { botti: 'giardinoInverno' },   // dove si combatte un capitolo degli ingaggi, se non è la stanza della sua regione: il lago è gelato
   stagioni: { estate: { icona: 'sole', colore: 0xffb05c }, inverno: { icona: 'neve', colore: 0x9fd8ff, stanza: { giardino: 'giardinoInverno' } },
               orlo: { icona: 'orlo', colore: 0xb8d08c }, fondo: { icona: 'fondo', colore: 0x6cb8d8, stanza: { pozzo: 'pozzoFondo' } } },   // stanza: quale sfondo e quale ambiente prende una zona in quella stagione
   elementi: { fuoco: 'tracciaFuoco', acqua: 'tracciaAcqua', fulmine: 'tracciaFulmine', natura: 'tracciaNatura' },

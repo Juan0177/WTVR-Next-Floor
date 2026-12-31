@@ -222,6 +222,7 @@ class Partita {
     this.stanza.carte.chiudi();
     this.vistoMazzo = null;
     this.stanza.qte.togli();
+    this.stanza.epilogo?.togli();
     this.stanza.regia.togli();
     this.scelta = this.anteprima = this.lettura = this.diTurno = null;   // anche ciò che si leggeva sotto al mouse: chi arriva può essere un'altra squadra
     this.ultiChiesta = null; this.monetaChiesta = this.occupato = false;
@@ -233,7 +234,7 @@ class Partita {
     const { stato } = this;
     if (stato.stampede) return this.stanza.ambiente('cimitero', stato.piano);   // non sono ombre: sono proprio loro
     if (stato.tomba === R.BECCHINO) return this.stanza.ambiente('cimitero', 'becchino');   // lui sì, e non ha mai lasciato il suo posto
-    if (stato.ingaggio) return this.stanza.ambiente(DATI.ingaggi.capitoli[stato.ingaggio].ambiente || stato.regione, stato.piano);
+    if (stato.ingaggio) return this.stanza.ambiente(DATI.ingaggi.capitoli[stato.ingaggio].ambiente || ASPETTO.stanzeIngaggi[stato.ingaggio] || stato.regione, stato.piano);
     const altra = ASPETTO.stagioni[R.stagioneDi(stato)]?.stanza?.[stato.regione];
     // Se dimenticando si spengono le case, lo sfondo è quello con quante cose si sono già dimenticate
     const spente = stato.dimenticati?.length && stato.regione + stato.dimenticati.length;
@@ -715,6 +716,10 @@ class Partita {
     const dove = ['schieramento', 'buff', 'percorso', 'riposo', 'bivio', 'lato', 'dimentica'].includes(stato.fase) ? stato.fase : 'riepilogo';
     if (dove === 'lato') return this.schermate.vai(dove);
     if (stato.scuola) { this.segnaLezione(); return this.schermate.vai(dove); }
+    if (dove === 'riepilogo') {               // la zona è finita, o la squadra è caduta: prima si guarda, poi si legge
+      await stanza.epilogo?.racconta(this);
+      if (giro !== this.giro) return;
+    }
     this.schermate.dopoScontro(stato.conto, () => this.schermate.vai(dove));
   }
 
@@ -1322,7 +1327,7 @@ class Partita {
   }
   ev_morte(ev) {
     this.stanza.cade(this.attore(ev.id));
-    if (this.vista.get(ev.id).lato === 'eroi') this.dico(() => this.t('ui.cade', { chi: this.nome(ev.id) }));
+    if (this.vista.get(ev.id).lato === 'eroi') { this.ultimoCaduto = ev.id; this.dico(() => this.t('ui.cade', { chi: this.nome(ev.id) })); }
     if (ev.licenziato) this.dico(() => this.tCottimo('eventi.licenziato'));
     this.pannello.disegna();
     return this.stanza.pausa(D.tempi.morte * 1.6);
