@@ -4281,6 +4281,7 @@ const ICONE = [
   /* provocaNemico */ ['r.....r.....r', '.r....r....r.', '..r..rrr..r..', '....rrrrr....', '...rrwwwrr...', '..rrrwwwrrr..', 'rrrrrwwwrrrrr', '..rrrwwwrrr..', '...rrrrrrr...', '....rwwwr....', '..r..www..r..', '.r...rrr...r.', 'r.....r.....r'],
   /* scoppia */ ['.........yy..', '........m.oy.', '.......m...y.', '....DDDm.....', '...DDDDD.....', '..DDddDDD....', '.DDdwdDDDD...', '.DDddDDDDD...', '.DDDDDDDDD...', '.DDDDDDDDD...', '..DDDDDDD....', '...DDDDD.....', '.............'],
   /* dono */ ['..oo.....oo..', '.o..o...o..o.', '.oo..ooo..oo.', '...ooooooo...', '.wwwwooowwww.', '.ccccooobbbw.', '.ccccooobbbw.', '.ooooooooooo.', '.ccccooobbbw.', '..cccooobbw..', '...ccooobw...', '....coooc....', '......o......'],
+  /* runa: una pietra con un segno inciso che si accende */ ['.....ggg.....', '...ggwgggg...', '..gwggbggggd.', '..ggggbbgggd.', '.ggggbgbgggd.', '.gggbbbbbggd.', '.ggggbgbgggd.', '.gggbggbggdd.', '..gggggbgggd.', '..ggggggggdd.', '...gggggddd..', '....dddddd...', '.............'],
 ];
 // Scintille: due lame che si toccano, quando una parata è perfetta. Saldo: tre tagli rossi e la barra finale, quando arriva il conto
 striscia('scintille', 64, 64, [6, 14, 22, 27, 30].map((r, i) => t => {

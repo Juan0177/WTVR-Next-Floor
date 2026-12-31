@@ -5,7 +5,7 @@
 // si scoprono molto più avanti. John e Jane si nascondono il vero desiderio, che non è ancora deciso: qui sviano soltanto.
 TESTI.en.grafica = {
   // Le valute: con il nome davanti per l'elenco di un salvataggio, con il numero davanti dentro una frase
-  valute: { oro: 'Gold {numero}', essenza: 'Essence {numero}', medaglie: 'Medals {numero}', pergamene: 'Scrolls {numero}', lacrime: 'Tears {numero}' },
+  valute: { oro: 'Gold {numero}', essenza: 'Essence {numero}', medaglie: 'Medals {numero}', pergamene: 'Scrolls {numero}', lacrime: 'Tears {numero}', rune: 'Runes {numero}' },
   quante: { oro: '{numero} gold', essenza: '{numero} essence', medaglie: '{numero} medals', pergamene: '{numero} scrolls' }, finora: 'This run so far: {elenco}.',
   titolo: 'Next Floor',
   iniziale: {
@@ -22,6 +22,23 @@ TESTI.en.grafica = {
   // Il negozio
   bottega: { arma: 'Weapons', armatura: 'Armor', livello: 'Lv. {livello}/{massimo}', massimo: 'Max', sale: 'Level {livello} → {nuovo}', nuovo: 'New', sconto: 'Discount: {percento}%', conLivello: 'With level {livello}:', alPosto: 'Instead of: {pezzo}', indossa: 'Equip', peggiore: 'It\'s worse: spend {prezzo} gold?', incerto: 'Not a sure gain: {prezzo} gold?', peggioreMax: 'It\'s worse: Lv. {livello} for {prezzo} gold?', incertoMax: 'Not sure: Lv. {livello} for {prezzo} gold?',
              unici: 'Unique boss pieces', nonTrovato: 'Not found yet', uniciDa: 'Not for sale. It can drop from: {capo} ({regione}).', uniciTutti: 'You have found them all.' },
+  // Le substat del gear: la pagina, e i nomi delle stat e dei tre gradi di un tiro. corti: dove il nome intero non ci sta
+  substat: {
+    nome: 'Substats', riga: 'Substats: {elenco}.',
+    voci: { attacco: 'Attack', vita: 'Health', critico: 'Crit rate', critDanno: 'Crit damage', ricarica: 'Energy', velocita: 'Speed', cure: 'Healing' }, corti: { critDanno: 'Crit dmg' }, gradi: ['low', 'mid', 'high'],
+    addosso: '{slot}, equipped', punta: 'Aim for:', prima: 'Pick the line to change and the stat you want.', seEsce: 'If you get {stat}:', possibilita: '{percento}% to get {stat}.', entro: 'Guaranteed within {numero} rolls.', sicura: 'Guaranteed, at least {grado}.', sale: 'It goes up for sure: at least {grado}.', sceso: 'The line is already at its best.',
+    doppia: 'On gear', alta: 'At its best', tira: 'Roll: 1 rune', scegliStat: 'Pick a stat', senzaRune: 'Get runes in the Vein',
+    uscita: 'You got it!', cera: 'Before: {stat}', altra: 'Another stat came out', adesso: 'Now', nuova: 'New', volevi: 'You wanted {stat}. Pick which one stays.', decidi: 'Pick which one stays on the piece.', tieni: 'Keep the new one', lascia: 'Leave it as it was', sospeso: 'A roll is waiting', daDecidere: 'Roll waiting', vaiSospeso: 'Go to the waiting roll',
+    vuoto: '{chi} has no gear yet. Buy a piece at the shop, and its substats show up here.', negozio: 'Go to the shop', rune: 'Runes: {numero}',
+  },
+  // La Vena, da dove vengono le rune
+  vena: {
+    nome: 'The Vein', breve: 'Vein {scontro}/{scontri}', dove: 'The Vein, fight {scontro} of {scontri}', scontro: 'fight {scontro}', entra: 'Enter the Vein', torna: 'Back to substats', sospesa: 'Fight waiting',
+    comeTitolo: 'How it works', come: '{scontri} fights in a row, no buffs. The enemies are as strong as the team you bring.', zone: 'They can come from: {elenco}.', premioTitolo: 'Prize', premio: 'Win: {rune} runes, one roll each.', perdi: 'Fall, and you get nothing.',
+    inCorso: 'In the Vein, fight {scontro} of {scontri}.', riprendiTesto: 'You are in the Vein, fight {scontro} of {scontri}. What you buy now counts from the next run.', abbandonaTesto: 'You leave the Vein at fight {scontro} of {scontri}, without runes. Everything else stays.', inPalio: 'Fight {scontro} of {scontri}. Win them all and you get {rune} runes.',
+    prima: 'You already have a run in progress. Finish it, or give it up.',
+    vinta: 'The Vein is yours', persa: 'You fell in the Vein', vintaTesto: 'Each rune is one roll on a substat.', persaTesto: 'No runes this time. You lose nothing else.',
+  },
   // Più livelli insieme, nel negozio e nella scheda di un personaggio. Sotto c'è quanto costa
   livelli: { max: 'Max: Lv. {livello}', alza: 'Level up' },
   // La pagina della squadra. ruoli: una parola accanto al nome, e una riga nel riquadro
@@ -664,7 +681,7 @@ TESTI.en.grafica = {
   },
 };
 TESTI.it.grafica = {
-  valute: { oro: 'Oro {numero}', essenza: 'Essenza {numero}', medaglie: 'Medaglie {numero}', pergamene: 'Pergamene {numero}', lacrime: 'Lacrime {numero}' },
+  valute: { oro: 'Oro {numero}', essenza: 'Essenza {numero}', medaglie: 'Medaglie {numero}', pergamene: 'Pergamene {numero}', lacrime: 'Lacrime {numero}', rune: 'Rune {numero}' },
   quante: { oro: '{numero} oro', essenza: '{numero} essenza', medaglie: '{numero} medaglie', pergamene: '{numero} pergamene' }, finora: 'Finora in questa run: {elenco}.',
   titolo: 'Next Floor',
   iniziale: {
@@ -680,6 +697,21 @@ TESTI.it.grafica = {
             inDueSezione: 'Ulti in coppia', inDueServe: 'Energia: {uno} {serveUno}, {due} {serveDue}.', inDueTesto: 'Tutti e due in campo: ognuno paga la sua parte.', inDueCon: 'Con {chi}' },
   bottega: { arma: 'Armi', armatura: 'Armature', livello: 'Liv. {livello}/{massimo}', massimo: 'Max', sale: 'Livello {livello} → {nuovo}', nuovo: 'Nuovo', sconto: 'Sconto: {percento}%', conLivello: 'Con il livello {livello}:', alPosto: 'Al posto di: {pezzo}', indossa: 'Indossa', peggiore: 'Peggiore: spendi {prezzo} oro?', incerto: 'Vantaggio incerto: {prezzo} oro?', peggioreMax: 'Peggiore: liv. {livello} per {prezzo} oro?', incertoMax: 'Incerto: liv. {livello} per {prezzo} oro?',
              unici: 'Pezzi unici dei boss', nonTrovato: 'Non trovato', uniciDa: 'Non è in vendita. Può lasciarlo: {capo} ({regione}).', uniciTutti: 'Li hai trovati tutti.' },
+  substat: {
+    nome: 'Substat', riga: 'Substat: {elenco}.',
+    voci: { attacco: 'Attacco', vita: 'Vita', critico: 'Critico', critDanno: 'Danno critico', ricarica: 'Energia', velocita: 'Velocità', cure: 'Cure' }, corti: { critDanno: 'Danni crit.' }, gradi: ['basso', 'medio', 'alto'],
+    addosso: '{slot}, indossata', punta: 'Punta a:', prima: 'Scegli la riga da cambiare e la stat che vuoi.', seEsce: 'Se esce {stat}:', possibilita: '{percento}% che esca {stat}.', entro: 'Garantita entro {numero} tiri.', sicura: 'Esce di sicuro, almeno {grado}.', sale: 'Sale di sicuro: almeno {grado}.', sceso: 'Questa riga è già al massimo.',
+    doppia: 'C\'è già', alta: 'Al massimo', tira: 'Tira: 1 runa', scegliStat: 'Scegli una stat', senzaRune: 'Prendi rune nella Vena',
+    uscita: 'È uscita!', cera: 'Prima: {stat}', altra: 'È uscita un\'altra stat', adesso: 'Adesso', nuova: 'Nuova', volevi: 'Volevi {stat}. Scegli quale resta.', decidi: 'Scegli quale resta sul pezzo.', tieni: 'Tieni quella nuova', lascia: 'Lascia com\'era', sospeso: 'C\'è un tiro in sospeso', daDecidere: 'Da decidere', vaiSospeso: 'Vai al tiro in sospeso',
+    vuoto: '{chi} non ha ancora gear. Compra un pezzo al negozio e qui vedrai le sue substat.', negozio: 'Vai al negozio', rune: 'Rune: {numero}',
+  },
+  vena: {
+    nome: 'La Vena', breve: 'Vena {scontro}/{scontri}', dove: 'La Vena, scontro {scontro} di {scontri}', scontro: 'scontro {scontro}', entra: 'Entra nella Vena', torna: 'Torna alle substat', sospesa: 'Scontro in sospeso',
+    comeTitolo: 'Come funziona', come: '{scontri} scontri di fila, senza buff. I nemici sono forti quanto la squadra che entra.', zone: 'Possono venire da: {elenco}.', premioTitolo: 'Premio', premio: 'Se vincete: {rune} rune, un tiro l\'una.', perdi: 'Se cadete non prendete niente.',
+    inCorso: 'Nella Vena, scontro {scontro} di {scontri}.', riprendiTesto: 'Siete nella Vena, scontro {scontro} di {scontri}. Quello che compri adesso vale dalla prossima run.', abbandonaTesto: 'Lasciate la Vena allo scontro {scontro} di {scontri}, senza rune. Tutto il resto rimane.', inPalio: 'Scontro {scontro} di {scontri}. Se li vincete tutti: {rune} rune.',
+    prima: 'C\'è già una run in corso. Finiscila, o abbandonala.',
+    vinta: 'La Vena è vostra', persa: 'Siete caduti nella Vena', vintaTesto: 'Ogni runa è un tiro su una substat.', persaTesto: 'Niente rune, stavolta. Non perdete altro.',
+  },
   livelli: { max: 'Max: liv. {livello}', alza: 'Alza' },
   squadra: { titolo: 'Squadra', due: 'Due squadre', viene: 'In squadra', casa: 'A casa', sede: 'Nella sede', libero: 'Posto libero', porta: 'Porta {chi}', lascia: 'Lascia a casa {chi}', lasciaSede: 'Lascia nella sede {chi}', alPosto: 'Al posto di {chi}', stessoRuolo: 'Stesso ruolo: {chi} prende il posto di {altro}.', scambia: 'Scambia', gioca: 'Gioca con {chi}', entra: 'Entra come {chi}',
              sempre: 'Sempre in squadra.', tuttaGilda: 'Qui vengono tutti e sei.', piena: 'La squadra è piena. Chi resta a casa?', conChi: 'Con chi lo scambi?', divisiSole: '{lui} e {lei} sono divisi: niente ulti insieme e niente Intesa. Ognuno usa una ulti tutta sua.', conCombina: 'Si combina con', altre: '+{numero} altre', attive: 'Combinazioni attive: {numero}', senza: { healer: 'senza healer', tank: 'senza tank', healertank: 'senza healer e tank' },

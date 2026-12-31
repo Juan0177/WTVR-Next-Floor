@@ -173,6 +173,7 @@ test('negozio: i pezzi unici si rinforzano solo dopo averli trovati, un livello 
   assert.equal(R.compra(p, 'zannaRe'), false);
   p.gear.zannaRe = 1;
   assert.ok(R.equipaggia(p, 'zannaRe'));
+  p.substat = null;                           // conta solo il pezzo: le substat sono in prove/substat.js
   for (const n of [2, 3]) {
     assert.ok(R.compra(p, 'zannaRe'));
     assert.equal(p.gear.zannaRe, n);
@@ -203,8 +204,8 @@ test('salvataggio della versione 5: il vecchio livello 3 diventa il 4, chi ha fi
   assert.deepEqual([p.gear.spada, p.gear.corazza, p.gear.arco, p.gear.mantello, p.gear.zannaRe], [4, 2, 4, 1, 1]);
   assert.deepEqual([p.livelli.lui, run.eroi[0].livello], [5, 5]);
   for (const [i, e] of vecchio.run.eroi.entries()) {
-    assert.equal(run.eroi[i].pvMax, R.statistiche(p, e.id).vita);
-    assert.equal(run.eroi[i].attacco, R.statistiche(p, e.id).attacco);
+    const { vita, attacco } = R.statistiche({ ...p, substat: null }, e.id);   // le substat arrivano dalla prossima run
+    assert.deepEqual([run.eroi[i].pvMax, run.eroi[i].attacco], [vita, attacco]);
     assert.ok(Math.abs(run.eroi[i].pv / run.eroi[i].pvMax - e.pv / e.pvMax) < 0.01);
   }
   const { piani, forza } = DATI.regioni.arena, { gruppi, torre = { vita: 1, danno: 1 } } = piani[run.piano - 1], gruppo = gruppi[run.gruppo];
