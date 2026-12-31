@@ -437,3 +437,18 @@ test('Auto gioca partite intere dappertutto, con un turno solo per i due, e li u
   }
   for (const id of DUE) assert.ok(mosse[id] > (mosse.lui + mosse.lei) * 0.2, JSON.stringify(mosse));
 });
+
+test('chi dei due viene rialzato prima del guardiano rientra nello stesso turno, immune alla prima mossa', () => {
+  for (const guida of DUE) for (const giu of DUE) {
+    const p = partita({ guida }), s = R.nuovaRun(3, p, false, 'cripta'), chi = id => s.eroi.find(e => e.id === id);
+    Object.assign(s, { piano: 4, fase: 'buff', restano: 1 }); if (!s.offerta?.length) s.offerta = [Object.keys(D.buff)[0]];
+    chi(giu).pv = 0;
+    assert.ok(R.puoRialzare(s) && R.rialzaCaduti(s)); assert.equal(s.piano, 5);
+    assert.ok(chi(giu).pv > 0); assert.equal(chi(giu).intoccabile, G.rialzo.colpi);
+    assert.equal(R.inUno(s).length, 2, `${guida}, ${giu}`);
+    const fila = R.prossimeAzioni(s, 12); assert.ok(fila.includes(guida)); assert.ok(!fila.includes(altro(guida)), fila.join());
+    const { run } = rilegge(p, s); assert.deepEqual(run, copia(s));
+    alTurno(s); while (!DUE.includes(s.attore)) { R.esegui(s, base(s.attore), s.nemici.find(n => n.pv > 0).id); while (s.fase !== 'azione') s.fase === 'parata' ? R.risolviParata(s, 'perfetta') : R.avanza(s); }
+    const prima = s.attore; assert.ok(R.cambiaAttore(s)); assert.equal(s.attore, altro(prima));
+  }
+});

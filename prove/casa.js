@@ -191,7 +191,10 @@ test('la Padrona ripete nell\'ultima barra, nello stesso ordine, i lati scartati
   assert.ok(ripetuti > storia.length, ripetuti);
 });
 test('una run intera si salva e si riprende in ogni momento, e finisce', () => {
-  const p = progressi(), s = R.iniziaRun(p, 5, false, 'casa'), fasi = new Set();
+  const p = progressi();   // in Casa si arriva da liberati: in cinque, con il turno in due
+  R.lasciaRecluta(p, 'fuochista'); p.liberato = 'lei';
+  const s = R.iniziaRun(p, 5, false, 'casa'), fasi = new Set();
+  assert.equal(s.eroi.length, 5);
   for (let i = 0; i < 20000 && R.inCorso(s); i++) {
     sana(s);
     if (!fasi.has(s.fase + s.piano)) { fasi.add(s.fase + s.piano); R.incassa(p, s); const letto = R.leggiSalvataggio(R.scriviSalvataggio(p, {}, s)); assert.deepEqual(letto?.run, structuredClone(JSON.parse(JSON.stringify(s))), s.fase + ' ' + s.piano); }

@@ -1541,7 +1541,7 @@ const DATI = {
     // porte: due per piano, sempre le stesse, ognuna con i suoi nemici e il buff che dà. rari: dopo il guardiano se ne sceglie uno. dimentica: dopo quei piani si lascia lì qualcosa, che torna al boss.
     // riportabili: chi si può riportare nel borgo, uno per ogni vittoria. Niente gilda, Sotterranei, clausole e animali
     casa: {
-      dopo: 'mezzanino', recupero: 0.1, posti: 5, torre: { vita: 0.5, danno: 0.65 }, capo: 'padrona', bravura: true, livelloMassimo: 35, materiali: { medaglie: 460, pergamene: 560 }, fissi: 180, colore: '#6a5a86', oroPiani: [420, 440, 470, 520, 1050, 580, 630, 700, 0, 2100],
+      dopo: 'mezzanino', recupero: 0.1, posti: 5, torre: { vita: 0.65, danno: 0.9 }, capo: 'padrona', bravura: true, livelloMassimo: 35, materiali: { medaglie: 460, pergamene: 560 }, fissi: 180, colore: '#6a5a86', oroPiani: [420, 440, 470, 520, 1050, 580, 630, 700, 0, 2100],
       dimentica: [3, 5, 8], rari: ['secondaVita', 'intesaAlta', 'vetro'], riportabili: ['fratello', 'tamburo', 'stivali'],
       piani: [
         { porte: ['puntoMarchiato', 'sassolini'], gruppi: [{ nemici: ['vicino', 'lampionaio'], vita: 0.9, danno: 0.9 }, { nemici: ['oste', 'sarta'], vita: 0.9, danno: 0.9 }] },
@@ -1559,7 +1559,7 @@ const DATI = {
     // Dopo Casa non ci sono altre scale. quote: a ogni round si sceglie chi paga (vedi "quote" in "generali"). scelte: quanti buff si prendono dopo ogni piano, uno alla volta: i piani sono la metà.
     // finale: chi batte il boss sceglie un desiderio tra quelli di "finali". Niente gilda, Sotterranei, clausole e animali
     cima: {
-      dopo: 'casa', recupero: 0.1, capo: 'torre', quote: true, finale: true, posti: 5, scelte: 2, livelloMassimo: 35, materiali: { medaglie: 520, pergamene: 640 }, fissi: 240, colore: '#8a7a96', oroPiani: [900, 1000, 1900, 0, 4200],
+      dopo: 'casa', recupero: 0.1, capo: 'torre', quote: true, finale: true, posti: 5, torre: { vita: 1.15, danno: 1.2 }, scelte: 2, livelloMassimo: 35, materiali: { medaglie: 520, pergamene: 640 }, fissi: 240, colore: '#8a7a96', oroPiani: [900, 1000, 1900, 0, 4200],
       piani: [
         { gruppi: [{ nemici: ['stivaliVuoti', 'cappotto', 'stivaliVuoti'], vita: 1.05, danno: 1.15 }, { nemici: ['valigia', 'cappotto', 'stivaliVuoti'], vita: 1.05, danno: 1.15 }, { nemici: ['stivaliVuoti', 'cappotto', 'stivaliVuoti', 'stivaliVuoti'], vita: 0.95, danno: 1 }] },
         { gruppi: [{ nemici: ['stivaliVuoti', 'cappotto', 'valigia', 'stivaliVuoti'], vita: 0.95, danno: 0.9 }, { nemici: ['cappotto', 'valigia', 'cappotto'], vita: 1.05, danno: 1 }, { nemici: ['stivaliVuoti', 'cappotto', 'cappotto', 'stivaliVuoti'], vita: 0.95, danno: 0.9 }] },
@@ -2206,10 +2206,10 @@ const DATI = {
       fucina: { vita: 280, danno: 250, boss: 0.06, saleBoss: 0.024, gilda: { vita: 207, danno: 185, boss: -0.05 }, sale: -0.02, eroi: { chierica: -0.03, pietra: -0.02, gladiatrice: 0.04, assassino: -0.07 } },
       arena: { vita: 1880, danno: 995, boss: -0.47, saleBoss: 0.138, gilda: { vita: 1030, danno: 543, boss: -1.4 }, sale: -0.009, eroi: { chierica: 0.07, pietra: 0.26, gladiatrice: 0.13, fuochista: 0.07 } },
       castello: { vita: 10400, danno: 2760, boss: -0.07, gilda: { vita: 3400, danno: 899, boss: -0.13 }, sale: -0.003, eroi: { chierica: 0.13, pietra: 0.39, gladiatrice: 0.28, fuochista: 0.29, assassino: 0.14, carceriere: 0.35, macellaio: 0.2, cartomante: 0.22 } },
-      osservatorio: { vita: 12900, danno: 1730, boss: -0.08, gilda: { vita: 12400, danno: 1640, boss: -0.04 }, sale: -0.043, eroi: { chierica: 0.12, pietra: -0.08, gladiatrice: -0.13, fuochista: -0.16, assassino: -0.06 } },
+      osservatorio: { vita: 12500, danno: 1670, boss: -0.08, gilda: { vita: 12000, danno: 1590, boss: -0.04 }, sale: -0.043, eroi: { chierica: 0.12, pietra: -0.08, gladiatrice: -0.13, fuochista: -0.16, assassino: -0.06 } },
       teatro: { vita: 80900, danno: 5240, boss: 0.13, gilda: { vita: 63400, danno: 4090, boss: -0.36 }, sale: -0.045, eroi: { chierica: 0.06, pietra: -0.11, fuochista: 0.06, assassino: 0.05, carceriere: -0.07 } },
-      tribunale: { vita: 207000, danno: 6530, boss: 0.08, gilda: { vita: 164000, danno: 5190, guardiano: 0.08 }, sale: -0.013, eroi: { chierica: -0.08, pietra: 0.15, gladiatrice: 0.09, fuochista: -0.07, assassino: -0.1, carceriere: 0.08, cerusico: -0.06, macellaio: -0.03, cartomante: -0.05 } },
-      giardino: { vita: 1120000, danno: 19000, boss: -0.45, gilda: { vita: 2810000, danno: 17800, boss: -0.45 }, sale: -0.036, eroi: { chierica: 0.14, pietra: -0.03, gladiatrice: 0.03, fuochista: -0.12, assassino: -0.02, carceriere: -0.1, cartomante: 0.05 } },
+      tribunale: { vita: 198000, danno: 6230, boss: 0.08, gilda: { vita: 157000, danno: 4950, guardiano: 0.08 }, sale: -0.013, eroi: { chierica: -0.08, pietra: 0.15, gladiatrice: 0.09, fuochista: -0.07, assassino: -0.1, carceriere: 0.08, cerusico: -0.06, macellaio: -0.03, cartomante: -0.05 } },
+      giardino: { vita: 1060000, danno: 18000, boss: -0.45, gilda: { vita: 2650000, danno: 16800, boss: -0.45 }, sale: -0.036, eroi: { chierica: 0.14, pietra: -0.03, gladiatrice: 0.03, fuochista: -0.12, assassino: -0.02, carceriere: -0.1, cartomante: 0.05 } },
       pozzo: { vita: 866000, danno: 14500, boss: -0.05, gilda: { vita: 2140000, danno: 13500, boss: -0.05 }, sale: -0.021, eroi: { chierica: 0.1, pietra: -0.15, assassino: 0.02 } },
     },
     vetro: 0.35,   // quanto conta l'attacco in più delle armi che tolgono vita, come per le ombre del cimitero
@@ -9670,7 +9670,7 @@ function creaRegole(DATI) {
   // Chi prende un colpo nemico. Uno che perfora continua su chi sta dietro, e una parata riuscita lo ferma nel punto di chi è protetto.
   // quota: quanto del colpo arriva a ognuno. salvi: chi una parata riuscita risparmia oltre a chi è protetto. difeso: quello il cui colpo passa a chi para, prima che ci pensi la Guardia di John
   function colpitiDa(s, a, mira) {
-    const lui = unita(s, 'lui'), guarda = b => b.id === 'lei' && lui?.pv > 0 && lui.guardia > 0 && !coperto(s, b), protegge = !a.tutti && guarda(mira);
+    const lui = unita(s, 'lui'), guarda = b => b.id === 'lei' && lui?.pv > 0 && lui.guardia > 0 && !b.intoccabile && !coperto(s, b), protegge = !a.tutti && guarda(mira);
     if (s.quote?.paga.length > 1 && !a.tutti && s.quote.paga.includes(mira.id)) {   // si paga in due: ognuno la sua parte, e John può prendersi anche quella di Jane
       const due = s.quote.paga.map(id => unita(s, id)).filter(b => b.pv > 0), protegge = due.some(guarda), prendono = due.map(b => (guarda(b) ? lui : b)), colpiti = [...new Set(prendono)];
       return { protegge, colpiti, difeso: colpiti.find(b => coperto(s, b)), quota: b => barraParti(s) * prendono.filter(x => x === b).length, salvi: [] };

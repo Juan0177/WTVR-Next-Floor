@@ -149,3 +149,11 @@ test('una strada dell\'oro lasciata a metà della scelta si riprende', () => {
   assert.deepEqual([s.fase, s.offerta], ['buff', []]);
   assert.ok(R.leggiSalvataggio(R.scriviSalvataggio(p, {}, s))?.run);
 });
+
+test('John non si mette davanti a Jane finché è immune', () => {
+  const s = colGuardiano(), lui = uno(s, 'lui'), pv = lui.pv;
+  lui.guardia = 1; uno(s, 'lei').attira = 1;
+  const { prevista } = colpisce(s, 'mazzata');
+  assert.deepEqual([prevista.colpi.map(c => c.id), prevista.alPostoDi], [['lei'], null]);
+  assert.deepEqual([lui.pv, lui.guardia, uno(s, 'lei').intoccabile], [pv, 1, 0]);
+});
