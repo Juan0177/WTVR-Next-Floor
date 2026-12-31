@@ -3,7 +3,7 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI: VERI, TESTI, creaRegole } = require('./carica')({ difese: false }), { tutteLeUlti } = require('./carica');
 const DATI = JSON.parse(JSON.stringify(VERI));
 DATI.generali.critProbabilita = 0;            // niente critici: i danni sono esatti
-const R = creaRegole(DATI), D = R.dati, G = DATI.gilda, TUTTI = Object.keys(G.personaggi), STORIA = Object.keys(DATI.personaggi).filter(id => R.ultiDi(id));
+const R = creaRegole(DATI), D = R.dati, G = DATI.gilda, TUTTI = require('./carica').seiGilda(DATI), STORIA = Object.keys(DATI.personaggi).filter(id => R.ultiDi(id));
 const copia = x => JSON.parse(JSON.stringify(x)), vicino = (a, b, detto = '') => assert.ok(Math.abs(a - b) <= 1, `${detto} ${a} contro ${b}`);
 
 function progressi({ finite = Object.keys(DATI.regioni), nodi = [] } = {}) {
@@ -199,7 +199,7 @@ test('Auto sa usare ogni ulti senza bloccarsi', () => {
     // Quelle in due ruberebbero l'energia, tanto più se ne chiedono metà: qui non ne è stata comprata nessuna. Auto le prova in insieme.js
     const p = Object.assign(progressi(), { ultiComprate: [] }), usate = new Set(), voluti = (chi === 'gilda' ? TUTTI : STORIA).filter(id => R.ultiPer(id)[giro]);
     for (const id of voluti) assert.ok(R.scegliPropria(p, id, R.ultiPer(id)[giro]));
-    for (const squadra of chi === 'gilda' ? [TUTTI] : [['lui', 'lei', 'chierica', 'pietra', 'fuochista'], ['lui', 'lei', 'gladiatrice', 'assassino'], ['lui', 'lei', 'prefica', 'pietra']]) for (let seme = 1; seme <= 24; seme++) {
+    for (const squadra of chi === 'gilda' ? [TUTTI] : [['lui', 'lei', 'chierica', 'pietra', 'fuochista'], ['lui', 'lei', 'gladiatrice', 'assassino'], ['lui', 'lei', 'prefica', 'pietra'], ['lui', 'lei', 'carceriere', 'cerusico'], ['lui', 'lei', 'macellaio', 'cartomante']]) for (let seme = 1; seme <= 24; seme++) {
       if (seme > 3 && voluti.every(id => usate.has(R.ultiPer(id)[giro]))) break;   // qualcuna serve di rado: oltre alle prime tre run, si va avanti finché non sono uscite tutte
       const s = chi === 'gilda' ? R.iniziaGilda(p, seme, 'tribunale', squadra) : R.nuovaRun(seme, p, false, 'tribunale', 0, null, squadra);
       for (const e of s.eroi) Object.assign(e, { pv: 9000, pvMax: 9000, energia: Math.min(e.energiaMassima, 1000) });

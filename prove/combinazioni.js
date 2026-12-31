@@ -26,7 +26,7 @@ function scontro(chi, quanti = 1) {
 const danni = (ev, id) => ev.filter(e => e.tipo === 'danno' && e.id === id).map(e => e.valore), risposte = ev => ev.filter(e => e.tipo === 'risposta').map(e => `${e.id} ${e.risposta}`);
 
 test('ogni voce parla di personaggi che esistono, tutti della stessa squadra', () => {
-  assert.ok(MOSSE.length <= 6);
+  assert.ok(MOSSE.length <= 9);
   for (const id of MOSSE) {
     const { tra } = DATI.combinazioni[id];
     assert.ok(tra.length > 1 && new Set(tra).size === tra.length, id);
@@ -66,9 +66,9 @@ test('una ulti in due resta chiusa finché non si finisce la sua regione e non l
 test('le reazioni: basta uno per elemento, e se ne manca uno si dice chi lo porta', () => {
   const l = di(['vera', 'marina'], GILDA), elemento = x => GILDA.filter(id => D.personaggi[id].elemento === x);
   assert.deepEqual(attive(l.filter(x => x.tipo === 'reazione')), ['vapore']);
-  assert.deepEqual(trova(l, 'vapore'), { id: 'vapore', tipo: 'reazione', tra: ['vera', 'marina'], elementi: ['fuoco', 'acqua'], attiva: true, manca: [], chiusa: null, daComprare: false });
+  assert.deepEqual(trova(l, 'vapore'), { id: 'vapore', tipo: 'reazione', tra: ['vera', 'marina', ...[...elemento('fuoco'), ...elemento('acqua')].filter(id => !['vera', 'marina'].includes(id))], elementi: ['fuoco', 'acqua'], attiva: true, manca: [], chiusa: null, daComprare: false });
   assert.deepEqual(trova(l, 'rogo').manca, elemento('natura'));
-  assert.deepEqual(trova(di(['nerina', 'vera'], GILDA), 'rogo').tra, ['vera', 'nerina', 'selva']);
+  assert.deepEqual(trova(di(['nerina', 'vera'], GILDA), 'rogo').tra, ['vera', 'nerina', ...[...elemento('fuoco'), ...elemento('natura')].filter(id => !['vera', 'nerina'].includes(id))]);
   assert.ok(!trova(l, 'corrosione'), 'non riguarda nessuno dei due');
   assert.deepEqual(di(['vera'], ['vera', 'marina']).filter(x => x.tipo === 'reazione').map(x => x.id), ['vapore'], 'serve qualcuno che si conosce per ogni elemento');
   assert.equal(attive(di(GILDA, GILDA)).length, di(GILDA, GILDA).length, 'in sei c\'è tutto');

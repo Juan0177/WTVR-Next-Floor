@@ -71,7 +71,7 @@ class Attorno {
   bivacco(x, largo, giu = 0) {
     const terra = this.T.formato.titolo.terra + giu, { fuoco, attorno } = ASPETTO.titolo.dintorni.bivacco, stringi = Math.min(1, largo / 240);
     this.alterna(['falo-accesa-0', 'falo-accesa-1'], x, terra + fuoco, 12 + fuoco / 100, 2);
-    for (const id of this.T.progressi.gilda) this.T.eroe(id, x + Math.round(attorno[id][0] * stringi), terra + attorno[id][1], attorno[id][0] < 0);
+    for (const id of this.T.progressi.gilda) if (attorno[id]) this.T.eroe(id, x + Math.round(attorno[id][0] * stringi), terra + attorno[id][1], attorno[id][0] < 0);
   }
   radura() {
     const { torre, dintorni: [sinistra] } = this.T.formato.titolo, { bordo, bivacco: { minimo, giu } } = ASPETTO.titolo.dintorni, a = torre + sinistra;

@@ -1,7 +1,7 @@
 // Le substat del gear, i tiri con le rune e la Vena che le dà. I numeri si leggono dai DATI. node --test prove/substat.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, creaRegole } = require('./carica')(), { gildaCresciuta } = require('./carica'), R = creaRegole(DATI), D = R.dati, SB = DATI.substat, V = DATI.vena;
-const TUTTI = Object.keys(D.personaggi), PEZZI = Object.keys(D.gear), ZONE = Object.keys(DATI.regioni), SEI = Object.keys(DATI.gilda.personaggi), COMPAGNI = ['chierica', 'pietra', 'gladiatrice', 'fuochista', 'assassino'];
+const TUTTI = Object.keys(D.personaggi), PEZZI = Object.keys(D.gear), ZONE = Object.keys(DATI.regioni), SEI = R.primiGilda.concat(DATI.gilda.quest.chi), COMPAGNI = ['chierica', 'pietra', 'gladiatrice', 'fuochista', 'assassino'];
 const ALTO = SB.gradi.length - 1, copia = x => JSON.parse(JSON.stringify(x)), vicino = (a, b, dove, scarto = 1e-9) => assert.ok(Math.abs(a - b) <= scarto, `${dove}: ${a} ${b}`);
 
 // Chi ha finito le zone fino a quella compresa, con il gear di quel momento
@@ -12,7 +12,7 @@ function progressi(fino = 'tribunale', { gilda = false } = {}) {
   for (const id of COMPAGNI.slice(0, finite.length)) { p.reclute.push(id); R.scegliRecluta(p, id); }
   for (const id of Object.keys(p.livelli)) p.livelli[id] = DATI.regioni[fino].livelloMassimo || 1;
   for (const id of PEZZI) if (D.gear[id].iniziale && id in p.gear) p.gear[id] = R.livelloMassimo(p, id);
-  if (gilda) { p.oro = 1e7; p.quest = 3; R.costruisciGilda(p); for (const id of SEI) assert.ok(R.arruola(p, id), id); gildaCresciuta(R, p); p.oro = 0; }
+  if (gilda) { p.oro = 1e7; p.quest = 3; R.costruisciGilda(p); for (const id of R.inVetrina(p)) assert.ok(R.arruola(p, id), id); gildaCresciuta(R, p); p.oro = 0; }
   p.rune = 1000;
   return p;
 }
@@ -166,7 +166,7 @@ test('un tiro andato altrove si tiene o si lascia, una volta sola', () => {
   }
 });
 test('a caso per mille tiri, su ogni pezzo, non escono mai doppie né stat di altri', () => {
-  const p = progressi('tribunale', { gilda: true });
+  const p = progressi('giardino', { gilda: true });   // da qui ci sono anche i quattro che arrivano dopo
   for (const id of PEZZI) p.gear[id] ||= 1;
   p.rune = 1e6;
   PEZZI.forEach((id, k) => {

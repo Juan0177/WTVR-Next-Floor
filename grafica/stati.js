@@ -25,9 +25,10 @@ const Stati = {
       ['scorta', riduzioneConEvocati && [...vista.values()].some(v => v.evocato && v.pv > 0), 'x' + riduzioneConEvocati],
       ...['fuoco', 'acqua', 'fulmine', 'natura'].map(e => ['traccia' + e[0].toUpperCase() + e.slice(1), u.traccia === e, '']),   // solo con la squadra della gilda, come quelli qui sotto
       ...['acqua', 'fulmine', 'natura'].map(e => [e[0].toUpperCase() + e.slice(1), gilda ? R.resiste(u, e) : 0]).flatMap(([E, n]) => [['resiste' + E, n > 0, percento(n)], ['teme' + E, n < 0, percento(n)]]),
-      ['rogo', u.rogo, u.rogoTurni], ['spore', u.spore, u.spore], ['corroso', u.corroso, u.corroso],
+      ['rogo', u.rogo, u.rogoTurni], ['spore', u.spore, u.spore], ['corroso', u.corroso, u.corroso], ['arpionato', u.arpionato, u.arpionato], ['afa', u.afa, ''],
       ['spaccato', u.spaccato, u.spaccato], ['oscuro', indole === 'oscuro', ''], ['sacro', indole === 'sacro', ''],
       ['nascosto', mira === 'nascosta', ''], ['acaso', estrae, ''],   // gli animali
+      ['inciso', u.inciso, u.inciso], ['iella', u.iella, u.iella], ['debole', u.debole, u.debole], ['frolla', u.frolla, u.frolla],   // chi si compra
       ['scoppia', scoppia, ''], ...(ruolo ? [['ruolo' + ruolo[0].toUpperCase() + ruolo.slice(1), true, '']] : []),
     ].filter(([, c]) => c).map(([id, , numero]) => [id, String(numero)]);
   },
@@ -39,9 +40,9 @@ const Stati = {
   fontiScudo(s) {
     const insieme = R.coppia(s).length > 1 ? s.ulti : null;
     return s.eroi.map(e => {
-      const { passiva, skill } = D.personaggi[e.id], ulti = R.ultiScelta(e), grazia = passiva === 'grazia', scuda = id => { const k = D.skill[id] || D.ulti[id]; return k?.scuda || k?.scudoParte; };
+      const { passiva, skill } = D.personaggi[e.id], ulti = R.ultiScelta(e), grazia = passiva === 'grazia', scuda = id => { const k = D.skill[id] || D.ulti[id] || D.passive[id]; return k?.scuda || k?.scudoParte; };
       const daGear = [ulti, insieme].filter(u => u && !scuda(u) && e.perUlti.some(g => D.gear[g].ulti === u && D.gear[g].piu?.scudoParte));
-      return [e.id, [...(grazia && s.nodi.includes('scudoIniziale') ? ['scudoIniziale'] : []), ...(grazia ? ['grazia'] : []), ...[...skill, ulti].filter(scuda), ...daGear]];
+      return [e.id, [...(grazia && s.nodi.includes('scudoIniziale') ? ['scudoIniziale'] : []), ...(grazia ? ['grazia'] : []), ...[...skill, passiva, ulti].filter(scuda), ...daGear]];
     }).filter(([, come]) => come.length);
   },
   // [stato, quante volte]. Per primi quelli che contano di più: il cerone fa male, il morale basso toglie danni, e chi è già stato rialzato non si rialza più
@@ -50,6 +51,6 @@ const Stati = {
   // spinta: quanta energia in più danno a John e Jane le loro ferite, con Promessa da bambini
   eroe(u, sfidato, vista, spinta = 0) {
     const solo = D.personaggi[u.id]?.ruolo === 'protagonista' && vista.has(u.id) && ![...vista.values()].some(v => v.id !== u.id && D.personaggi[v.id]?.ruolo === 'protagonista');
-    return [...['conto', 'cerone', 'reati', 'sconforto', 'demoralizzato', 'nonMorto', 'pallore', 'maleficio', 'rialzato', 'guardia', 'copertura', 'assolto', 'benedetto', 'provoca', 'granito', 'protetto', 'filo', 'schiena', 'ancora', 'certo', 'resto', 'fuoriTurno', 'agguato', 'raffica', 'vigila', 'cova', 'attira', 'germogli', 'tuono', 'sovraccarico', 'impeto'].map(id => [id, id === 'sconforto' ? this.turni(u[id]) : u[id]]), ['unione', u.unione?.turni], ['spinta', D.personaggi[u.id]?.ruolo === 'protagonista' && u.pv > 0 ? spinta : 0], ['sfidato', sfidato ? 1 : 0], ['votiva', u.votiva ? Math.round(R.ricarica([...vista.values()].filter(v => v.lato === 'eroi'), u) * 100) : 0], ['lento', u.lento], ['scotta', u.scotta], ['trafitto', u.trafitto]].filter(([id, n]) => n && !(solo && ['guardia', 'copertura'].includes(id)));
+    return [...['conto', 'cerone', 'reati', 'sconforto', 'demoralizzato', 'nonMorto', 'pallore', 'maleficio', 'rialzato', 'guardia', 'copertura', 'assolto', 'benedetto', 'provoca', 'granito', 'protetto', 'filo', 'schiena', 'ancora', 'certo', 'resto', 'fuoriTurno', 'agguato', 'raffica', 'vigila', 'cova', 'attira', 'germogli', 'tuono', 'sovraccarico', 'impeto', 'crosta', 'crostaDura', 'ammollo', 'acceso', 'lievito', 'colori', 'ceppi', 'affilato', 'fortuna', 'tagli', 'ispirato'].map(id => [id, id === 'sconforto' ? this.turni(u[id]) : u[id]]), ['unione', u.unione?.turni], ['spinta', D.personaggi[u.id]?.ruolo === 'protagonista' && u.pv > 0 ? spinta : 0], ['sfidato', sfidato ? 1 : 0], ['votiva', u.votiva ? Math.round(R.ricarica([...vista.values()].filter(v => v.lato === 'eroi'), u) * 100) : 0], ['lento', u.lento], ['scotta', u.scotta], ['trafitto', u.trafitto]].filter(([id, n]) => n && !(solo && ['guardia', 'copertura'].includes(id)));
   },
 };

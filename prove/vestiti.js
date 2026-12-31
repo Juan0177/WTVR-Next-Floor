@@ -11,7 +11,11 @@ function leggi(file) {
   return { l, a, punto: (x, y) => righe.readUInt32BE(y * (l * 4 + 1) + 1 + x * 4) };
 }
 
+// Chi si compra nella gilda, della storia o no, non ha il gear disegnato addosso: ogni pezzo ha la sua icona, con il suo nome
+const SOLO_ICONE = ['carceriere', 'cerusico', 'macellaio', 'cartomante'];
+
 for (const [id, g] of Object.entries(DATI.gear)) test(id, () => {
+  if (SOLO_ICONE.includes(g.per)) { assert.ok(ASPETTO.icone.nomi.includes(id), 'senza icona'); assert.ok(!ASPETTO.gear[g.per]); return; }
   const suo = ASPETTO.gear[g.per], quanti = g.iniziale ? g.livelli.length + 1 : 1;
   for (const quali of g.slot === 'armatura' ? ['armatura', 'passi'] : ['arma']) {
     const fogli = suo[quali][id];
@@ -26,7 +30,7 @@ for (const [id, g] of Object.entries(DATI.gear)) test(id, () => {
   }
 });
 
-for (const [id, { equip }] of Object.entries(DATI.personaggi).map(([id]) => [id, R.nuoviProgressi()])) test(`${id} senza gear comprato`, () => {
+for (const [id, { equip }] of Object.entries(DATI.personaggi).filter(([id]) => !SOLO_ICONE.includes(id)).map(([id]) => [id, R.nuoviProgressi()])) test(`${id} senza gear comprato`, () => {
   const { arma, armatura } = equip[id], suo = ASPETTO.gear[id], base = leggi(ASPETTO.unita[id].foglio), strati = [suo.armatura[armatura][0], suo.arma[arma][0]].map(leggi);
   let diversi = 0;
   for (let y = 0; y < base.a; y++) for (let x = 0; x < base.l; x++) {

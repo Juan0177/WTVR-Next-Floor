@@ -58,7 +58,7 @@ function gioca(regione, ids, caso, nodi, proprie = {}, pezzi = []) {   // propri
 module.exports = { gioca };
 if (require.main !== module) return;
 const grandi = Object.keys(DATI.gilda.nodi).filter(id => !DATI.gilda.nodi[id].piccolo), parte = (a, b) => (b ? Math.round(a / b * 100) + '%' : '-').padStart(5);
-const ids = squadra ? squadra.split(',') : Object.keys(DATI.gilda.personaggi);
+const ids = squadra ? squadra.split(',') : require('./carica').seiGilda(DATI);
 for (const regione of regioni.split(',')) for (const [chi, eroi, nodi] of [['storia', [], []], ['gilda', ids, []], ['grandi', ids, grandi], ['alberi', ids, Object.keys(DATI.gilda.nodi)]]) for (const [giocatore, caso] of [['medio', 0.5], ['auto', 0]]) {
   const t = { guardiano: [0, 0], boss: [0, 0], scontri: 0, reazioni: 0, danno: 0, daReazioni: 0, round: 0, inPiedi: 0 };
   for (let i = 0; i < Number(quante); i++) for (const [k, v] of Object.entries(gioca(regione, eroi, caso, nodi))) if (Array.isArray(v)) v.forEach((x, j) => { t[k][j] += x; }); else t[k] += v;

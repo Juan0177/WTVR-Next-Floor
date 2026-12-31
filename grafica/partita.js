@@ -118,8 +118,9 @@ class Partita {
   }
 
   // --- Dentro e fuori dalla torre --------------------------------------
-  // Chi della gilda va in squadra: tutti quelli assunti, meno chi si è lasciato nella sede, finché ci stanno. Dove servono due squadre lo dicono le regole (R.squadraGilda)
-  get squadraGilda() { return (this.progressi.gilda || []).filter(id => !this.riserve.includes(id)).slice(0, DATI.gilda.massimo); }
+  // Chi della gilda va in squadra: tutti quelli assunti, meno chi si è lasciato nella sede. Se sono più dei posti le regole ne propongono sei, e gli altri aspettano lì
+  get squadraGilda() { return R.propostaGilda(this.progressi, (this.progressi.gilda || []).filter(id => !this.riserve.includes(id))); }
+  get nellaSede() { const ci = this.squadraGilda; return (this.progressi.gilda || []).filter(id => !ci.includes(id)); }
   // seconda: va la squadra della gilda, che non tocca la run salvata al guardiano
   entra(daGuardiano, regione, seconda = false) {
     const seme = parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31);
@@ -191,7 +192,7 @@ class Partita {
       this.schermate.ramo = this.stato.saggio;
       this.stato = null;
       this.borgo.arriva('gilda', 'porta');
-      return this.schermate.vai('gilda');
+      return this.schermate.vai('assumi');
     }
     if (this.stato?.scuola) {
       this.stato = null;
@@ -289,7 +290,7 @@ class Partita {
   // --- Testi -----------------------------------------------------------
   nomeEroe(id) { return this.squadra.nomi[id].trim() || TESTI[this.lingua].personaggi[id].nome; }
   t(chiave, valori) {
-    return traduci(this.lingua, chiave, { ...Object.fromEntries(Object.keys(D.personaggi).map(id => [id, this.nomeEroe(id)])), ...valori });
+    return traduci(this.lingua, chiave, () => ({ ...Object.fromEntries(Object.keys(D.personaggi).map(id => [id, this.nomeEroe(id)])), ...valori }));
   }
   // Da diecimila in su un numero si scrive corto: 22528 diventa 22.5 K. Per difetto, così non promette mai più di quello che c'è. Lo spazio è fisso: a capo ci va tutto intero
   cifra(n) { return traduci(this.lingua, 'numero', { n: Math.round(n * 100) / 100 }); }   // scritto per intero, con le migliaia separate: ogni numero che può passare diecimila va scritto così, o con t()
@@ -304,6 +305,8 @@ class Partita {
     const { oro, essenza, ...altre } = R.totaleGuadagni(this.stato), trovate = R.MATERIALI.filter(k => altre[k] > 0);
     return this.t('grafica.finora', { elenco: this.elencoValute({ oro, essenza, ...Object.fromEntries(trovate.map(k => [k, altre[k]])) }, 'quante').join(', ') });
   }
+  // Il nome con cui lo chiamano gli amici, per dove quello intero non ci sta (breve, in "personaggi"). Se chi gioca gliel'ha cambiato, il suo
+  nomeBreve(id) { const { nome, breve } = TESTI[this.lingua].personaggi[id] || {}, detto = this.nome(id); return breve && detto === nome ? breve : detto; }
   nome(id) {
     const u = this.vista.get(id);
     return u.lato === 'eroi' ? this.nomeEroe(u.tipo) : u.chi ? this.nomeEroe(u.chi) : this.t(`nemici.${u.tipo}.nome`) + (u.lettera ? ' ' + u.lettera : '');
@@ -316,7 +319,7 @@ class Partita {
   nomeSfidato({ tomba, volte }) { return this.nomeCapo(tomba) + this.perVolte(volte); }
   perVolte(volte) { return volte > 1 ? ' x' + volte : ''; }
   nomeRegione(id = this.stato.regione) { return this.t(`regioni.${id}.nome`); }
-  nomeMossa(id) { return this.t(`${D.ulti[id] ? 'ulti' : 'skill'}.${id}.nome`); }
+  nomeMossa(id) { return this.t(`${D.ulti[id] ? 'ulti' : D.passive[id] && !D.skill[id] ? 'passive' : 'skill'}.${id}.nome`); }
   nomeAzione(azione, chi, curato) {
     return this.t(`azioniNemici.${azione}`, { chi: curato ? this.nome(curato) : chi && this.t(`nemici.${chi}.nome`) });
   }
@@ -920,6 +923,7 @@ class Partita {
     if (ev.cerone) { this.colpo = { luce: 'rossa' }; this.stanza.effetto('cipria', b.x, b.y - 30); }
     if (ev.condanna) this.colpo = { luce: 'rossa', forte: true };
     if (ev.sangue) this.stanza.segni('maledizione', b);
+    if (ev.frolla) { this.stanza.regia.sfregio(b.petto.x, b.petto.y, 40, 74, 9, C.sangue, { dura: 320 }); this.stanza.regia.pulviscolo(b.x, b.y, { colori: [0xffffff, 0xdcecf0], quanti: 9, alto: 60, giu: true }); }   // la ferita della Frollatura: il taglio si riapre, e ci cade il sale
     if (ev.ferita || ev.eco || ev.sangue) this.colpo = { luce: ev.eco ? 'fredda' : 'rossa' };
     if (ev.scotta) this.dico(() => this.t('grafica.pozzo.bruciato', { chi: this.nome(ev.id) }));
     if (ev.premio) this.colpo = { luce: 'calda', forte: true };
@@ -1166,6 +1170,56 @@ class Partita {
   ev_succhia(ev) {
     this.dico(() => this.t('grafica.scontro.ruoli.succhia', { chi: this.nome(ev.id), altro: this.nome(ev.curato) }));
     return this.stanza.succhia(this.attore(ev.id), this.attore(ev.curato));
+  }
+  // I Ceppi: chi li ha messi si prende una parte dei colpi degli altri. Capita a ogni colpo: due anelli, il nome sotto al numero e nessuna attesa in più
+  ev_ceppi(ev) {
+    const a = this.attore(ev.id);
+    this.dico(() => this.t('grafica.scontro.nuovi.ceppi', { chi: this.nome(ev.id), altri: this.elenco(ev.da) }));
+    for (const id of [...ev.da, ev.id]) { const b = this.attore(id); this.stanza.regia.onda(b.x, b.y, 28, [0xc8d0e0, 0x3c4054], { dura: 360 }); }
+    this.pannello.numero(a, this.nomeMossa('ceppi'), ASPETTO.colori.scudo, false, 24);
+    return this.stanza.pausa(D.tempi.stato * this.fretta);
+  }
+  // Chi colpisce un nemico inciso si cura: le cure vere sono gli eventi che seguono
+  ev_incisione(ev) {
+    this.dico(() => this.t('grafica.scontro.nuovi.incisione', { chi: this.elenco(ev.chi) }));
+    for (const id of ev.chi) { const b = this.attore(id); this.stanza.regia.onda(b.x, b.y, 24, [0xe87078, 0x8e2c34], { dura: 360 }); }
+  }
+  // Linda porta via gli effetti negativi, e l'Ammollo ne ferma uno prima che arrivi
+  ev_lavato(ev) { return this.sciacqua(ev, 'lavato'); }
+  ev_respinto(ev) { return this.sciacqua(ev, 'respinto'); }
+  sciacqua(ev, come) {
+    const b = this.attore(ev.id);
+    this.dico(() => this.t(`grafica.scontro.nuovi.${come}`, { chi: this.nome(ev.id) }));
+    this.stanza.regia.onda(b.x, b.y, 34, C.acqua, { dura: 420 });
+    bolle(this.stanza.regia, b.x, b.y - 6, { quante: come === 'lavato' ? 9 : 5 });
+    this.pannello.numero(b, this.t(`grafica.scontro.nuovi.${come}Breve`), ASPETTO.colori.scudo, false, 24);
+    this.pannello.disegna();
+    return this.stanza.pausa(D.tempi.stato * this.fretta);
+  }
+  // Il Lievito di Cesira è cresciuto: gli scudi a tutti arrivano subito dopo, da soli
+  ev_lievito(ev) {
+    const b = this.attore(ev.id);
+    this.dico(() => this.t('grafica.scontro.nuovi.lievito', { chi: this.nome(ev.id) }));
+    this.stanza.regia.onda(b.x, b.y, 60, [0xfff0c8, 0xe0a04a], { dura: 480 });
+    lievita(this.stanza.regia, b);
+    this.pannello.disegna();
+    return this.stanza.pausa(D.tempi.stato * this.fretta);
+  }
+  ev_arpionato(ev) {
+    const b = this.attore(ev.id);
+    this.dico(() => this.t('grafica.scontro.nuovi.arpionato', { chi: this.nome(ev.id) }));
+    this.stanza.regia.onda(b.x, b.y, 34, [0xd8c088, 0x7a5a34], { dura: 420 });
+    this.pannello.numero(b, this.t('grafica.scontro.nuovi.arpionatoBreve'), ASPETTO.colori.scudo, false, 24);
+    this.pannello.disegna();
+    return this.stanza.pausa(D.tempi.stato * this.fretta);
+  }
+  // La Risonanza sale senza una reazione
+  ev_risonanza(ev) {
+    const a = this.attore(ev.id);
+    this.risonanza = ev.risonanza;
+    this.stanza.regia.onda(a.x, a.y, 34, [0xffffff, ASPETTO.colori.essenza], { dura: 360 });
+    this.pannello.disegna();
+    return this.stanza.pausa(D.tempi.stato * this.fretta);
   }
   ev_esplosione(ev) {
     const b = this.attore(ev.id);

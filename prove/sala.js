@@ -3,7 +3,7 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, traduci, creaRegole } = require('./carica')(), { tutteLeUlti, gildaCresciuta } = require('./carica');
 DATI.generali.critProbabilita = 0;            // niente critici: i danni sono esatti
 const R = creaRegole(DATI), D = R.dati, B = D.bottega;
-const copia = x => JSON.parse(JSON.stringify(x)), ZONE = Object.keys(DATI.regioni), SEI = Object.keys(DATI.gilda.personaggi), STORIA = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo);
+const copia = x => JSON.parse(JSON.stringify(x)), ZONE = Object.keys(DATI.regioni), SEI = Object.keys(DATI.gilda.personaggi), STORIA = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo || DATI.personaggi[id].comprabile);
 const COPPIA = R.ultiInVendita.filter(id => !D.ulti[id].con), INDUE = R.ultiInDue, NODI = Object.keys(D.nodi).filter(id => D.nodi[id].su), DEI_RAMI = Object.keys(D.nodi).filter(id => B.rami[D.nodi[id].ramo]);
 const catena = id => (id ? [...catena(R.nodoPrecedente(id)), id] : []);
 // Chi ha finito quelle zone, con tutti i compagni e, se si vuole, la gilda
@@ -160,14 +160,16 @@ const PIENA = 1000, MISURE = {
   molt: { vede: (s, ev) => somma(ev, 'danno'), cresce: true },
   perPunto: { vede: (s, ev) => somma(ev, 'danno'), cresce: true },
   raccoglie: { prepara: s => { for (const n of s.nemici) n.spore = 3; }, vede: (s, ev) => somma(ev, 'danno'), cresce: true },
+  mancante: { prepara: s => { for (const n of s.nemici) n.pv = n.pvMax / 2; }, vede: (s, ev) => somma(ev, 'danno'), cresce: true },
   colpi: { vede: (s, ev) => ev.filter(e => e.tipo === 'danno').length },
   marchia: { vede: s => s.nemici.every(n => n.marchiato > 0) },
   punti: { vede: (s, ev, prima) => s.punti - prima.punti },
   scudoParte: { vede: s => arrotonda(s.eroi[0].scudo / PIENA) },
   scuda: { vede: s => s.eroi[0].scudo, cresce: true },
   curaParte: { vede: s => arrotonda((s.eroi[0].pv - 300) / PIENA) },
-  risana: { vede: s => arrotonda((s.eroi[0].pv - 300) / PIENA) },
+  risana: { vede: s => arrotonda((s.eroi[0].pv - 300) / PIENA - (s.eroi.some(e => e.id === 'linda') ? D.passive.acquaCorrente.cura : 0)) },   // la passiva di Linda cura per conto suo
   rialza: { prepara: s => { s.eroi[0].pv = 0; }, vede: s => arrotonda(s.eroi[0].pv / PIENA) },
+  accende: { vede: s => Math.max(...s.eroi.map(e => e.acceso)) },
   rigenera: { vede: s => Math.max(...s.eroi.map(e => e.germogli)) },
   impeto: { vede: s => Math.max(...s.eroi.map(e => e.impeto)) },
   stordisce: { vede: s => s.nemici[0].attesa - 300, cresce: true },
@@ -222,7 +224,7 @@ for (const lingua of Object.keys(TESTI)) test(`ogni nodo delle ulti ha nome e te
     assert.equal(Object.keys(campi).length, 1, `${id}: il testo parla di un numero solo`);
     if (typeof valore !== 'number') continue;
     assert.ok(T.testo.includes('{dopo}'), `${id}: dice quanto`);
-    const intero = Number.isInteger(valore) && Number.isInteger(D.ulti[mossa][campo] ?? 0) && ['colpi', 'attira', 'punti', 'rigenera', 'impeto'].includes(campo), scala = x => (intero ? x : Math.round((x ?? 0) * 100));
+    const intero = Number.isInteger(valore) && Number.isInteger(D.ulti[mossa][campo] ?? 0) && ['colpi', 'attira', 'punti', 'rigenera', 'impeto', 'accende'].includes(campo), scala = x => (intero ? x : Math.round((x ?? 0) * 100));
     assert.equal(dopo, scala(valore), id); if (T.testo.includes('{prima}')) assert.equal(prima, scala(D.ulti[mossa][campo]), id);
     assert.equal(T.testo.includes('{dopo}%'), !intero, `${id}: ${T.testo}`);
   }
@@ -276,7 +278,7 @@ test('dalla 52: chi aveva sbloccato una ulti la tiene, e quelle in due delle zon
   assert.deepEqual(R.ultiAperte(q), ['fuocoIncrociato', 'tempesta', 'schiena', 'adesso']); assert.equal(q.ulti, 'schiena');
   assert.deepEqual(q.nodi, ['intesaEnergia']); assert.equal(q.oro, p.oro);
   for (const id of INDUE) assert.equal(R.inDueAperta(q, id), p.completate[D.ulti[id].dopo] > 0, id);
-  const g = legge(vecchio(progressi(), null, [])).progressi; assert.deepEqual([...g.ultiComprate].sort(), [...INDUE].sort(), 'con la gilda anche le sue');
+  const g = legge(vecchio(progressi(), null, [])).progressi; assert.deepEqual([...g.ultiComprate].sort(), INDUE.filter(id => !D.personaggi[D.ulti[id].di].dopo).sort(), 'con la gilda anche le sue, e non quelle di chi allora non si poteva comprare');
 });
 test('dalla 52: i quattro nodi passati nella sala d\'armi restano, con quello piccolo che ne ha preso il posto e quelli che ora vengono prima', () => {
   for (const [id, piccolo] of Object.entries(AL_POSTO)) {

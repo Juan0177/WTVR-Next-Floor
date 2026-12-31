@@ -4,7 +4,7 @@ const { ASPETTO, DATI, TESTI, R, schermata, dentro } = require('./schermata'), D
 const ULTIMO = SB.gradi.length - 1, RIGHE = SB.base.altri.arma.length;
 function progressi(quante = REGIONI.length, rune = 9) {
   const p = R.nuoviProgressi();
-  p.reclute = TUTTI.filter(id => DATI.personaggi[id]?.arrivo);
+  p.reclute = TUTTI.filter(id => DATI.personaggi[id] && DATI.personaggi[id].ruolo !== 'protagonista');
   REGIONI.slice(0, quante).forEach(r => { p.completate[r] = 1; });
   if (quante === REGIONI.length) { Object.assign(p, { quest: 3, oro: 1e9 }); R.costruisciGilda(p); for (const id of Object.keys(DATI.gilda.personaggi)) R.arruola(p, id); }
   for (const id of Object.keys(p.gear)) p.gear[id] = 1;

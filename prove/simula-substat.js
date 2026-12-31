@@ -163,7 +163,7 @@ function vena({ momento, chi, cura, colonna, giocatore, da, n }) {
   const { progressi } = require('./simula-adatta'), esiti = [];
   for (let i = da; i < da + n; i++) {
     semina('vena', momento, chi, cura, i);
-    const p = progressi(ZONE.indexOf(momento), cura === 'metà' ? 0.5 : 1, chi, cura === 'nuova' ? 0 : 1), ids = chi === 'gilda' ? [...p.gilda] : null;
+    const p = progressi(ZONE.indexOf(momento), cura === 'metà' ? 0.5 : 1, chi, cura === 'nuova' ? 0 : 1), ids = chi === 'gilda' ? [...p.gilda].map(id => [Math.random(), id]).sort((a, b) => a[0] - b[0]).slice(0, DATI.gilda.massimo).map(x => x[1]) : null;   // ne vanno in campo sei, ogni volta altri
     vesti(p, ids || ['lui', 'lei', ...p.reclute], colonna);
     semina('scontri', momento, chi, cura, i);
     esiti.push(unaVena(p, ids, giocatore));

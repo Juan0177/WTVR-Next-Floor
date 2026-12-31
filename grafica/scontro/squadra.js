@@ -38,7 +38,7 @@ Object.assign(Pannello.prototype, {
       const accanto = cheSta(come, spazio);
       const tinta = u.panca ? C.testo : C.male;   // in panchina sta bene: niente rosso
       if (accanto) this.testo(X, giu + 8, accanto, tinta);
-      this.testo(x + m + 1, giu + 38, accanto ? this.corto(p.nome(u.id), l - m * 2) : cheSta(come, l - m * 2 + 1) || come.at(-1), accanto ? C.tenue : tinta);
+      this.testo(x + m + 1, giu + 38, accanto ? this.nomeStretto(u.id, l - m * 2) : cheSta(come, l - m * 2 + 1) || come.at(-1), accanto ? C.tenue : tinta);
       return;
     }
     // La vita massima si legge solo se ci sta per tutti. Il numero può entrare un po' nel margine: quattro cifre larghe, come 2392, altrimenti non ci starebbero
@@ -70,8 +70,9 @@ Object.assign(Pannello.prototype, {
       this.testo(fine + (s.icona ? 14 : 0), giu + 38, s.testo || '', s.colore ?? C.testo);
       fine -= 3;
     }
-    this.testo(x + m + 1, giu + 38, this.corto(p.nome(u.id), fine - x - m), attivo ? C.oro : C.testo);
+    this.testo(x + m + 1, giu + 38, this.nomeStretto(u.id, fine - x - m), attivo ? C.oro : C.testo);
   },
+  nomeStretto(id, largo) { const p = this.partita, nome = p.nome(id); return this.corto(this.larga(nome) > largo ? p.nomeBreve(id) : nome, largo); },
   // Un nome che non ci sta finisce con un punto; senza posto nemmeno per l'iniziale non si scrive
   corto(nome, largo) { let n = nome; while (this.larga(n) > largo && n.length > 2) n = n.slice(0, -2) + '.'; return this.larga(n) > largo ? '' : n; },
 

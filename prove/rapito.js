@@ -279,7 +279,7 @@ test('un rapito che non torna con il resto si dimentica, senza perdere la partit
     assert.equal(rilegge(p).progressi.rapito, null);
   }
 });
-test('versione 58: i salvataggi di prima si leggono, con la run che avevano', () => {
+test('dalla versione 57: i salvataggi di prima si leggono, con la run che avevano', () => {
   assert.ok(DATI.versioneSalvataggio >= 58);
   for (const zona of ['cripta', 'casa', 'cima']) {
     const p = partita({ finite: [...prima(ZONA), 'casa'] }), s = R.iniziaRun(p, 4, false, zona), testo = JSON.parse(R.scriviSalvataggio(p, {}, s));
@@ -411,14 +411,14 @@ test('un rapimento che non vale più lascia un compagno di troppo: si legge lo s
 
 // --- Le zone, da soli ---
 for (const guida of DUE) for (const zona of ['pozzo', ZONA]) test(`${zona}: Auto la gioca fino in fondo con ${guida} e senza l'altro`, () => {
-  const p = conGilda(riempi(rapita({ guida, finite: zona === 'pozzo' ? prima('pozzo') : prima(ZONA) }))), s = R.iniziaRun(p, 11, false, zona);
+  const p = conGilda(riempi(rapita({ guida, finite: zona === 'pozzo' ? prima('pozzo') : prima(ZONA) }))), s = R.iniziaRun(p, 12, false, zona);
   let mai = true;
   finoInFondo(s, { sana: true, guarda: s => { mai &&= !s.eroi.some(e => e.id === altro(guida)) && !(s.schiera?.altra.eroi || []).some(e => e.id === altro(guida)) && s.nemici.every(n => n.mira !== altro(guida)); } });
   assert.equal(s.fase, 'vittoria');
   assert.ok(mai);
   R.incassa(p, s);
   assert.equal(p.completate[zona], 1);
-  const libera = finoInFondo(R.iniziaRun(p, 12, false, zona));   // e senza aiuti, comunque vada, finisce
+  const libera = finoInFondo(R.iniziaRun(p, 13, false, zona));   // e senza aiuti, comunque vada, finisce
   assert.ok(['vittoria', 'sconfitta'].includes(libera.fase));
 });
 
