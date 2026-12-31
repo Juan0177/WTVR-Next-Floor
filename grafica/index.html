@@ -12,6 +12,9 @@
   #carica { --t: 4px; position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #0d0e16; touch-action: manipulation; }
   #carica div { width: calc(60 * var(--t)); height: calc(4 * var(--t)); border: var(--t) solid #4b5273; background: #1d2032; }
   #carica i { display: block; width: 0; height: 100%; background: #ffe08a; }
+  /* Chi cammina sopra alla barra: un pixel del disegno è mezza tacca. Il disegno e la misura li mette lo script */
+  #carica div { position: relative; }
+  #carica b { position: absolute; bottom: calc(5 * var(--t)); image-rendering: pixelated; pointer-events: none; }
   #carica svg { visibility: hidden; width: calc(13 * var(--t)); height: calc(13 * var(--t)); margin-top: calc(6 * var(--t)); fill: #f4f1e6; }
   #carica.guasto { cursor: pointer; }
   #carica.guasto i { background: #ff8468; }
@@ -22,31 +25,44 @@
 </head>
 <body>
 <div id="gioco"></div>
-<div id="carica" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div><i></i></div>
+<div id="carica" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div><i></i><b></b></div>
   <svg viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 1h4v2h-4zM2 2h2v2h-2zM1 4h2v5h-2zM2 9h2v2h-2zM4 10h5v2h-5zM9 9h2v2h-2zM10 7h2v2h-2zM8 2h1v2h-1zM12 0v6h-6v-1h1v-1h1v-1h1v-1h1v-1h1v-1z"/></svg></div>
 <script data-file="">
 /* CARICAMENTO: la barra che si vede finché non c'è il titolo. Sta qui, prima di ogni altro script, così compare subito.
    Ogni script vale quanto pesa compresso, e conta appena è arrivato: lo dice il browser, anche se arrivano in un altro ordine. Dove non lo dice (aperto con un
-   doppio clic, o con tutto in un file solo) conta quando la pagina passa allo script dopo. I disegni, che sono più di metà, contano un pezzo alla volta.
+   doppio clic, o con tutto in un file solo) conta quando la pagina passa allo script dopo. I disegni, che pesano più di tutto, contano un pezzo alla volta.
+   Quelli che servono solo negli scontri dal sito arrivano dopo il titolo (disegni.js), e qui non contano.
    Poi avvio.js segna i disegni aperti e chiama fine() quando il titolo è sullo schermo. */
 const Caricamento = (() => {
-  // KB compressi di ogni script; lungo: quanto è lungo quello dei disegni prima di essere compresso. Li controlla prove/avvio.js
-  const PESI = { 'generati/immagini.js': 1805, 'lib/phaser.min.js': 403, 'generati/regole.js': 252, 'testi.js': 113 }, ALTRO = 7, SCRIPT = 3118, lungo = 2496;
-  const APERTI = 100, TUTTO = SCRIPT + APERTI, ATTESA = 60000;          // APERTI: quanto vale aprire i disegni. ATTESA: millisecondi senza che arrivi niente
+  // KB compressi di ogni script; SCRIPT: di tutti quelli che servono al titolo; lungo: quanto è lungo quello dei disegni prima di essere compresso. Li controlla prove/avvio.js
+  const DOPO = 'generati/immagini-torre.js', PESI = { [DOPO]: 1086, 'generati/immagini.js': 683, 'lib/phaser.min.js': 403, 'generati/regole.js': 267, 'testi.js': 92 }, ALTRO = 6, SCRIPT = 1978, lungo = 970;
+  const dalSito = /^http/.test(location.protocol);      // senza server non si può scaricare un pezzo alla volta, né dopo: si carica tutto subito
+  const APERTI = 100, TUTTO = SCRIPT + APERTI + (dalSito ? 0 : PESI[DOPO]), ATTESA = 60000;          // APERTI: quanto vale aprire i disegni. ATTESA: millisecondi senza che arrivi niente
   const posto = document.getElementById('carica'), piena = posto.querySelector('i');
   let fatti = 0, ultimo = null, rotto = false, orologio;
+  // La squadra che cammina: quella dell'ultima volta, che viaggio.js lascia disegnata nel browser, oppure John e Jane. Quattro momenti uno accanto all'altro
+  const FILA = { largo: 45, alto: 32, dati: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAAgCAYAAAC7OlJnAAAEr0lEQVR4AeyZz2oUQRDGWxEUVFD0IgYkCAZzzMW7HsQHUBAP/iVKHiBikCAiBvMAQT2IFy++gCe9e8kxEi9BSMhFUdCAB0H5LVS2rO3pzMx2z25mO/DR1dU1/VV/8012stnr8k9WoEUKZEO36GbmoziXDZ1d0CoFsqFbdTvzYbKhswdapUA2dKtuZ+gwo7GWDT0a93lkTpkNPTK3ejQOmg09Gvd5ZE5Z2dDHj479DaEtyoXOyFrqc8IRQmr+pvYPnZG1qn1UMjQEc5NHXAjU2CbIhWDrY89D3KxZPnIXT+93IVBjr4s1Z++QxqxRY/nIhWDrY89D3KxZPnIhjVmjxl4Xmpc2NBsjJJtNjR92FuTB6ttZRy0xIKaxEKihNgXYm75DoEa4iemV+eTYIWdBHiy/uPHfOcnFAPz0yl5WY+bkQdYZFXpR2tD60uW1n85Cr0vMzdmN5pD+V9Z/OQtZa2K0GjP38Wadu6rUMnT38vKRNQbz8lf3X4kZLPrfdfh2QFeLJru0GjNvkr9vQ19/NO00mmy+Sa6F2atOo0luuLTGxOTaCK0xcdUzljI0H2nyXldEMHFlsWipJ0+jGj0FiRMYQqMK3dTd11XKK9Vmnbty1dW5lKG7NHGjuk2X6SK2OcpwDmvNKOm8g6GH9RblvrICfgWiGZqvkfwU7crydd0gT5R1Dqtf29DyDhrePrw6rObQ7/cSh0+SbjXrXE3b2oYuSyOG0GPZa2PXxTBH7J5i7af1lTjW3lX3GaTO0Q3Ntx1fv6/vqSrCsNTTe5k/oqihdlB9Z539ytc2NIL6oG8yMTfeT93NUkNtN9NsxDk0PzE9hUBNE13Smw+an5hed+qHGmq9dQ0kOYfmJ6anEKip0lptQ0Mye+mPA8Tvn51g6AENhRpmjZqeCxMkENSHIv6Zkwc7XTACJm/OHWNoFGgMIM06o0IxShmaG/505YfTKN7Sv4IhgBiCGPir02YxhSAtU7XdY+oMM1oLmDcJ9IWPBxEQN4FShqYRxAbETTYIXx3Qq34AiXdL3/TOmXdLv2irMci+SxsagQXTj5c64e2bcw4wOXX+AcNQAWMAmqoj8q0nZ7nU3Zm/3AGTiXvjDI0g61xd5lqGfjk/03l3lvdRPl6+fFjwsvMvaBYwBxBDaJNIDXWxIXvz4AH25+ETMJcaYo1XDz85Xot4zwd8fK8+X9MlSeM6Omtd0VpAo0XnZK1fyN48hAB92RPNAbHUEGvE1LmyofmNt/hunwPS1IX7mw6wJjk70jTAEBgDgwBbl2puHz4eQFDEx1mWNrbc0sbWdsm1j98cYG07mSiAA42BUKAxYE1ydkRTgMZoLbB1qeY8hABt+UUnuhfxcZaYOlc2tDR25sQBZ1H0BFInTWMIoPeRONUIv+yNITT0mtTokXWLonPq62LFlpt5ET9rwovGGnpNamKPcPAAAtFYOFiT2DeyblF0Tt/1kqttaNmg7CjNSr2dSz7VaPnsPBVv0/vac9l56n4sn52n5q9laD4mPm/+dhbkbcPkdB1zYHP2ulhzH5cv5+OzddIzeV997Bw8wqlH8paLnK3x5ex1seY+Ll/Ox2fr5BzkffWh3D8AAAD//2X+7i8AAAAGSURBVAMA+morfUI9I7MAAAAASUVORK5CYII=' };
+  const chi = posto.querySelector('b'), fermi = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let fila = FILA, passo = 1;
+  try { const f = JSON.parse(localStorage.getItem('wtvr-next-floor-grafica-passi')); if (f && f.largo > 0 && f.largo < 999 && f.alto > 0 && f.alto < 99 && /^data:image\/png;base64,[\w+/=]+$/.test(f.dati)) fila = f; } catch { /* niente di salvato */ }
+  const mezza = n => `calc(${n / 2} * var(--t))`;
+  Object.assign(chi.style, { width: mezza(fila.largo), height: mezza(fila.alto), background: `url(${fila.dati}) 0 0 / ${mezza(fila.largo * 4)} 100% no-repeat` });
+  // Il primo sta sulla punta della barra. I piedi si muovono finché qualcosa arriva
+  const cammina = () => { chi.style.left = `calc(${Math.floor(fatti / TUTTO * 60)} * var(--t) - ${mezza(fila.largo - 16)})`; };
+  const passi = fermi ? 0 : setInterval(() => { if (!posto.classList.contains('guasto')) chi.style.backgroundPositionX = mezza(-fila.largo * (passo = (passo + 1) % 4)); }, 130);
   const segna = guasto => { posto.classList.toggle('guasto', guasto); if (guasto) posto.setAttribute('aria-label', 'Reload / Ricarica'); else posto.removeAttribute('aria-label'); };
   function avanti(peso) {
     if (rotto) return;                                // resta ferma dove si è rotta
     fatti = Math.min(TUTTO, fatti + peso);
     piena.style.width = `calc(${Math.floor(fatti / TUTTO * 60)} * var(--t))`;
+    cammina();
     posto.setAttribute('aria-valuenow', Math.floor(fatti / TUTTO * 100));
     segna(false);
     clearTimeout(orologio);
     orologio = setTimeout(segna, ATTESA, true);       // la rete si è fermata: si può riprovare, ma se riparte la barra continua
   }
   const guasto = () => { rotto = true; segna(true); };
-  const pesa = nome => PESI[nome] ?? ALTRO, contati = new Set(), arrivato = nome => {
+  const pesa = nome => (dalSito && nome === DOPO ? 0 : PESI[nome] ?? ALTRO), contati = new Set(), arrivato = nome => {
     if (!nome || contati.has(nome)) return;
     contati.add(nome);
     avanti(pesa(nome));
@@ -57,20 +73,21 @@ const Caricamento = (() => {
     }),
     new PerformanceObserver(elenco => { for (const { name, initiatorType } of elenco.getEntries()) if (initiatorType === 'script') arrivato(name.replace(new URL('.', location).href, '')); }),
   ];
-  // Lo script dei disegni, scaricato un pezzo alla volta per vedere quanto manca. Senza server non si può: lo carica la pagina, come gli altri
-  let disegni = null;
-  async function scarica(file) {
-    const r = await fetch(file), pezzi = [], pagina = r.body.getReader();
+  // Uno script scaricato un pezzo alla volta per vedere quanto manca, ed eseguito quando c'è tutto. arriva riceve i byte di ogni pezzo
+  async function scarica(file, arriva, signal) {
+    const r = await fetch(file, { signal }), pezzi = [], pagina = r.body.getReader();
     if (!r.ok) throw new Error(`${file}: ${r.status}`);
-    contati.add(file);
-    let resta = pesa(file);
-    for (let p; !(p = await pagina.read()).done;) {
-      const peso = Math.min(resta, pesa(file) * p.value.length / 1024 / lungo);
-      pezzi.push(p.value); resta -= peso; avanti(peso);
-    }
-    avanti(resta);
+    for (let p; !(p = await pagina.read()).done;) { pezzi.push(p.value); arriva(p.value.length); }
     document.head.append(Object.assign(document.createElement('script'), { textContent: await new Blob(pezzi).text() }));
   }
+  let disegni = null;
+  async function primi(file) {
+    let resta = pesa(file);
+    contati.add(file);
+    await scarica(file, byte => { const peso = Math.min(resta, pesa(file) * byte / 1024 / lungo); resta -= peso; avanti(peso); });
+    avanti(resta);
+  }
+  const subito = file => document.write(`<script src="${file}"><\/script>`);
   const errore = e => { if (e.target.tagName === 'SCRIPT' || e.error) guasto(); };      // un file che non arriva, o uno script che si ferma
   const riprova = () => { if (!posto.classList.contains('guasto')) return; stop(); location.reload(); };      // stop: le richieste rimaste appese terrebbero occupata la rete
   arrivi[0].observe(document.body, { childList: true });
@@ -80,16 +97,15 @@ const Caricamento = (() => {
   addEventListener('keydown', riprova);
   avanti(0);
   return {
-    guasto,
-    disegni(file) {
-      if (/^http/.test(location.protocol)) (disegni = scarica(file)).catch(guasto);
-      else document.write(`<script src="${file}"><\/script>`);
-    },
+    guasto, scarica,
+    disegni(file) { if (dalSito) (disegni = primi(file)).catch(guasto); else subito(file); },
+    dopo(file) { if (!dalSito) subito(file); },       // dal sito lo chiede disegni.js, quando il titolo c'è
     arrivati: () => disegni,                          // da aspettare prima di usare IMMAGINI, CARATTERE e PASSI
     aperto: quanti => avanti(APERTI / quanti),        // aperto uno dei disegni
     fine() {
       if (rotto) return;
       clearTimeout(orologio);
+      clearInterval(passi);
       for (const a of arrivi) a.disconnect();
       removeEventListener('error', errore, true);
       removeEventListener('keydown', riprova);
@@ -99,6 +115,7 @@ const Caricamento = (() => {
 })();
 </script>
 <script>Caricamento.disegni('generati/immagini.js')</script>
+<script>Caricamento.dopo('generati/immagini-torre.js')</script>
 <script src="lib/phaser.min.js"></script>
 <script src="generati/regole.js"></script>
 <script src="testi.js"></script>
@@ -117,6 +134,7 @@ const Caricamento = (() => {
 <script src="coreografie-sole.js"></script>
 <script src="coreografie-storia-nuovi.js"></script>
 <script src="coreografie-gilda-nuovi.js"></script>
+<script src="disegni.js"></script>
 <script src="stanza.js"></script>
 <script src="mattoni.js"></script>
 <script src="valute.js"></script>
@@ -181,6 +199,7 @@ const Caricamento = (() => {
 <script src="mezzanino.js"></script>
 <script src="stampede.js"></script>
 <script src="ingaggi.js"></script>
+<script src="viaggio.js"></script>
 <script src="musica.js"></script>
 <script src="prova.js"></script>
 <script src="controller.js"></script>

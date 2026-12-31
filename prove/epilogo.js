@@ -100,8 +100,8 @@ function stanza({ stato, lingua = 'it', formato: [largo, alto] = FORMATI[0], fer
       bitmapText: (x, y, _, testo, corpo) => { numeri(x, y, corpo); return nuova(new Cosa('BitmapText', x, y, { testo, scala: corpo / 16, originX: 0, originY: 0 })); } },
     time: { now: 0, delayedCall(ms, f) { numeri(ms); const a = { ms, f, remove: () => attese.delete(a) }; attese.add(a); return a; } },
     tweens: { add({ targets, duration, ease, onUpdate, onComplete, ...verso }) { numeri(duration); for (const v of Object.values(verso)) numeri(v); mosse.add({ chi: [targets].flat(), duration, onUpdate, onComplete, verso, t: 0 }); }, killTweensOf(o) { for (const m of [...mosse]) if (m.chi.includes(o)) mosse.delete(m); }, pauseAll() { S.ferme = true; }, resumeAll() { S.ferme = false; } },
-    anims: { create: ({ key, frameRate, repeat, frames }) => S.trame.set(key, { ms: frames / frameRate * 1000, ripeti: repeat === -1 }), generateFrameNumbers: (_, q) => q ? q.end - q.start + 1 : 6, pauseAll() {}, resumeAll() {} },
-    textures: { get: () => ({ has: () => true, add() {} }), createCanvas: () => ({ context: { fillRect() {} }, refresh() {}, setSize() {}, get: () => null }), getFrame: () => null },
+    anims: { exists: key => S.trame.has(key), create: ({ key, frameRate, repeat, frames }) => S.trame.set(key, { ms: frames / frameRate * 1000, ripeti: repeat === -1 }), generateFrameNumbers: (_, q) => q ? q.end - q.start + 1 : 6, pauseAll() {}, resumeAll() {} },
+    textures: { exists: () => true, get: () => ({ has: () => true, add() {} }), createCanvas: () => ({ context: { fillRect() {} }, refresh() {}, setSize() {}, get: () => null }), getFrame: () => null },
     input: { keyboard: { on: (_, f) => S.tasti.push(f) } }, cameras: { main: { scrollX: 0, scrollY: 0, setScroll(x, y) { numeri(x, y); Object.assign(this, { scrollX: x, scrollY: y }); } } },
   });
   S.init({ formato: ASPETTO.formati[alto > largo ? 'verticale' : 'orizzontale'].disponi(largo, alto) });

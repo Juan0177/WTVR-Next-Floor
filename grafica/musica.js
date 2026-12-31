@@ -135,6 +135,7 @@ const Musica = {
   // --- Dove si è adesso ----------------------------------------------------------
   // Il brano giusto per quello che si vede: { brano, variante, attutita }, o null per tenere quello che c'è
   dove(partita) {
+    if (partita.inViaggio) return partita.viaggio.torna || !partita.stato ? (partita.borgo.nome ? { brano: SCALETTA.luoghi[partita.borgo.nome] || 'borgo', variante: this.suonano(partita.progressi) } : null) : this.scontro(partita.stato);   // si sente già dove si va
     const { schermate, borgo, stato } = partita, { luogo } = schermate, { pagine, luoghi, zone, attutite, sopra } = SCALETTA;
     if (pagine[luogo]) return { brano: pagine[luogo] };
     if (partita.stanza.epilogo?.attivo) return { brano: partita.stanza.epilogo.attivo };

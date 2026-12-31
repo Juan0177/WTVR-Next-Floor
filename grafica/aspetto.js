@@ -650,6 +650,14 @@ const ASPETTO = {
            // sotto: i Sotterranei, scavati nella terra. targa: dove sta il loro nome
            sotto: { alto: 46, targa: 27, terra: 0x2b2130, sasso: 0x43364a, muro: 0x4b4a6b, buio: 0x171420, torcia: 0x7a5236, fiamma: [0xff9a3c, 0xffe08a], occhi: 0xff5a4a } },
 
+  /* La squadra in cammino sopra alla barra (viaggio.js). terra: a che altezza dello schermo; dura, ogni e tenda: millisecondi di tutta la strada, di un passo e delle bande nere; corre: quante volte
+     più in fretta dopo un tocco; passo e stacco: quanto sta dietro ognuno, e quanto di più la seconda squadra, in pixel del disegno; siVede: quanta torre sta nello schermo dalla porta in poi.
+     strisce: dal fondo, giu sposta in basso, corre è quanto scorrono. mete: posto è quanto resta dopo la fine della barra; disegni, dove sta il centro di ognuno, contato da lì */
+  viaggio: { terra: 0.68, scala: 2, margine: 16, alta: 12, dura: 1600, ogni: 110, tenda: 140, corre: 4, passo: 13, stacco: 8, stelle: 2600, siVede: 0.35,
+             strisce: [{ nome: 'monti', giu: 6, corre: 0.12 }, { nome: 'bosco-lontano', giu: 6, corre: 0.3 }, { nome: 'bosco-vicino', giu: 8, corre: 0.6 }],
+             mete: { borgo: { posto: 14, disegni: [['albero', -88], ['casa-verde-accesa', -56], ['casa-blu-accesa', 8]] }, cimitero: { posto: 34, disegni: [['colle', 0], ['cancello', 0]] },
+                     strega: { posto: 26, disegni: [['strega-accesa', 0]] }, gilda: { posto: 34, disegni: [['gilda-accesa', 0]] } } },
+
   /* Il borgo visto dall'alto. mappe: il terreno e ciò che copre chi passa dietro. passi: tre righe (giù, su, di lato) per
      tre passi, 16x24. passo, corsa, giro e lettera: millisecondi per una casella
      camminando o di corsa, per girarsi e per una lettera di dialogo. vita: colori di ciò che si muove da solo; ogni: millisecondi tra uno scatto e l'altro */

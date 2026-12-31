@@ -116,7 +116,7 @@ Object.assign(Partita.prototype, {
     const nuovo = R.iniziaIngaggio(this.progressi, parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31), id, scelti);
     if (!nuovo) return;
     Object.assign(this, { stato: nuovo, ospitiQui: scelti });
-    if (this.scene.includes(ASPETTO.ingaggi.ingressi[id].segna)) this.piano(); else this.entraIngaggio(id);
+    this.parti(() => { if (this.scene.includes(ASPETTO.ingaggi.ingressi[id].segna)) this.piano(); else this.entraIngaggio(id); });
   },
   async entraIngaggio(id) {
     this.ferma();
