@@ -1,6 +1,7 @@
 // Bilanciamento delle substat del gear e della Vena: node prove/simula-substat.js [tabella] [run per caso] [solo queste righe] [solo queste colonne] [numeri da provare]
 // Tabelle: tiri (che cosa danno 6 tiri a testa, e quanti ne servono per un pezzo intero), zone (la prima volta), finite (le zone già battute, che seguono la squadra), cimitero, stampede, vena (vittorie e durata).
-// Colonne: senza è il gioco com'era prima delle substat; base sono le tre righe che ogni pezzo ha da subito; buone è dopo 6 tiri a testa, tre sull'arma e tre sull'armatura; alte ha le tre righe volute su tutti e due i pezzi, al massimo.
+// Colonne: senza è il gioco com'era prima delle substat; base sono le cinque righe che ogni pezzo ha da subito; buone è dopo 6 tiri a testa, tre sull'arma e tre sull'armatura; alte ha le cinque righe volute su tutti e due i pezzi, al massimo.
+// A una colonna si aggiunge con un più: su (gli upgrade dei livelli 5, 10, 15, 20 e 25), refine (quelli che può permettersi chi ha comprato tutto fin lì), otto (tutti e otto): "base+su+refine".
 // Righe: solo quelle il cui nome corrisponde a questa espressione, per esempio "arena|castello.*tutto" o "tribunale.*gilda"; "-" le prende tutte. Nella Vena il nome comincia dall'ultima zona finita, e DOVE=1 dice anche com'è andata in ogni zona. Tra parentesi quadre in ogni riga ci sono gli scontri contati per la prima colonna.
 // numeri: JSON da mettere al posto di quelli di DATI, per provare senza toccare il gioco: '{"substat":{"voci":{"attacco":[1,2,3]}},"vena":{"vita":0.8}}'. Con GIOCATORE=attento, per zone e finite, si cambia giocatore; con PROCESSI=2 si usano meno processori.
 // Ogni run di una riga ha lo stesso seme in tutte le colonne, e lo stesso a ogni lancio: due lanci con numeri diversi si possono confrontare. Il rumore scritto in fondo a ogni riga è due volte l'errore standard della differenza tra la prima colonna e l'ultima.
@@ -33,7 +34,20 @@ function tira(p, pezzo) {
   return true;
 }
 const pezziDi = (p, id) => ['arma', 'armatura'].map(slot => p.equip[id]?.[slot]).filter(g => p.gear[g] > 0);
-function vesti(p, ids, colonna) {
+// Quanti refine ha chi compra tutto quello che si è aperto: quelli che costano al massimo quanto l'ultima tappa del pezzo
+const refineAllaPari = (g, livello) => { const { tappe, livelli } = D.gear[g], t = livelli[livello - 1].tappa, costo = livelli.filter(l => l.tappa === t).reduce((s, l) => s + (l.prezzo || 0), 0); return D.crescitaGear.refine.prezzi.filter(x => x <= costo).length; };
+function vesti(p, ids, intera) {
+  const [colonna, ...piu] = intera.split('+');
+  righe(p, ids, colonna);
+  if (!p.substat) return p;
+  for (const id of ids) for (const g of pezziDi(p, id)) {
+    if (piu.includes('su')) for (let i = 0; i < R.upgradeA(p.gear[g]); i++) R.potenziaSubstat(p, g, seme());
+    if (piu.includes('refine')) p.refine[g] = refineAllaPari(g, p.gear[g]);
+    if (piu.includes('otto')) p.refine[g] = D.crescitaGear.refine.prezzi.length;
+  }
+  return p;
+}
+function righe(p, ids, colonna) {
   p.substat = colonna === 'senza' ? null : {};
   if (colonna === 'senza' || colonna === 'base') return p;
   const prima = p.completate[DATI.bottega.sezioni.substat];

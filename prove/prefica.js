@@ -1,6 +1,7 @@
 // Prove della Prefica: node --test prove/prefica.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, creaRegole } = require('./carica')({ difese: false });
+const { primaDeiLivelli } = require('./gear-vecchio');
 DATI.generali.critProbabilita = 0;            // niente critici: i danni sono esatti
 const R = creaRegole(DATI);
 const G = DATI.generali, { fossa, rintocco, veglia } = DATI.skill, { cordoglio } = DATI.passive, { requiem, bloodCurse, ultimoSaluto } = DATI.ulti;
@@ -243,8 +244,8 @@ test('a fine scontro torna tutto normale: vita massima, non morto, pallore e dem
 });
 
 test('una run salvata prima di lei si legge ancora', () => {
-  const p = R.nuoviProgressi(), s = R.nuovaRun(1, p), testo = JSON.parse(R.scriviSalvataggio(p, {}, s));
-  const vecchia = JSON.stringify(testo).replaceAll(`"versione":${DATI.versioneSalvataggio}`, '"versione":43').replace(/"(nonMorto|pallore|vitaTolta|demoralizzato|maleficio)":0,/g, '').replaceAll('"sangue":[],', '');
+  const p = R.nuoviProgressi(), s = R.nuovaRun(1, p), testo = primaDeiLivelli(DATI, JSON.parse(R.scriviSalvataggio(p, {}, s)));
+  const vecchia = JSON.stringify({ ...testo, versione: 43 }).replace(/"(nonMorto|pallore|vitaTolta|demoralizzato|maleficio)":0,/g, '').replaceAll('"sangue":[],', '');
   const letta = R.leggiSalvataggio(vecchia);
   assert.ok(letta?.run, JSON.stringify(letta).slice(0, 200));
   assert.ok(letta.run.eroi.every(e => e.nonMorto === 0 && e.vitaTolta === 0 && e.maleficio === 0));
@@ -310,7 +311,7 @@ test('una Promessa a metà con la vita tolta dalla Prefica si salva e si riprend
   const testo = R.scriviSalvataggio(p, {}, s), { run } = R.leggiSalvataggio(testo);
   assert.deepEqual(run?.eroi, JSON.parse(testo).run.eroi);
   const vecchio = JSON.parse(testo);   // come lo scriveva la versione 46
-  vecchio.versione = 46;
+  primaDeiLivelli(DATI, vecchio).versione = 46;
   delete vecchio.progressi.ultiComprate; delete vecchio.run.ultiComprate; vecchio.progressi.nodi.push('aprePromessa');
   for (const e of vecchio.run.eroi) { if (e.unione) { e.pvMax += e.vitaTolta; delete e.unione.prima.vitaTolta; } for (const k of ['nonMorto', 'pallore', 'vitaTolta', 'demoralizzato', 'maleficio']) delete e[k]; }
   assert.equal(R.leggiSalvataggio(JSON.stringify(vecchio)).run?.eroi.find(e => e.unione).unione.prima.vitaTolta, 0);

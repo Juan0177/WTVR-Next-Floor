@@ -1,6 +1,7 @@
 // Il bestiario: chi si incontra e si batte viene contato una volta sola, anche riprendendo una run; la pagina non svela niente e resta nei suoi bordi: node --test prove/bestiario.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { ASPETTO, DATI, TESTI, R, schermata, dentro } = require('./schermata'), D = R.dati, ZONE = Object.keys(DATI.regioni), ANIMALI = D.animali.tipi, copia = x => JSON.parse(JSON.stringify(x));
+const { primaDeiLivelli } = require('./gear-vecchio');
 const TUTTI = [...ZONE.flatMap(R.nemiciDi), ...ANIMALI];
 function progressi(quante) {
   const p = R.nuoviProgressi();
@@ -124,7 +125,7 @@ test('lezioni, saggio e sfida non segnano niente', () => {
 // Un salvataggio com'era prima del bestiario
 function vecchio(p, run = null) {
   const v = JSON.parse(R.scriviSalvataggio(p, {}, run));
-  v.versione = 49;
+  primaDeiLivelli(DATI, v).versione = 49;
   delete v.progressi.bestiario;
   if (v.run) delete v.run.bestiario;
   return JSON.stringify(v);
