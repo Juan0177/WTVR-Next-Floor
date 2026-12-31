@@ -118,7 +118,7 @@ Object.assign(Partita.prototype, {
   // Battuta l'Entità, l'altro si sveglia. Si vede una volta, prima di rivedere il villaggio
   attendeRitorno() { return this.progressi.completate?.mezzanino > 0 && !this.progressi.rapito && !this.scene.includes('ritorno') && !R.inCorso(this.stato); },
   async ritorno() {
-    const torna = this.stato?.liberato || (this.progressi.guida === 'lei' ? 'lui' : 'lei'), resta = torna === 'lui' ? 'lei' : 'lui', { voci, sveglio } = ASPETTO.mezzanino.ritorno[torna], { stanza } = this;
+    const torna = this.progressi.liberato || this.stato?.liberato?.chi || (this.progressi.guida === 'lei' ? 'lui' : 'lei'), resta = torna === 'lui' ? 'lei' : 'lui', { voci, sveglio } = ASPETTO.mezzanino.ritorno[torna], { stanza } = this;
     const letta = this.scenaIn('mezzanino', D.regioni.mezzanino.piani.length, {
       voci, chiave: 'grafica.mezzanino.ritorno.' + torna, titolo: () => '', nomi: { preso: torna, resta },
       azioni: { [sveglio]: async scena => { stanza.attori.get(torna).rialza(); Effetti.fai('scudo'); await scena.attesa(500); } },

@@ -171,7 +171,7 @@ const ASPETTO = {
     tagliando: { ...SEGNAPOSTO, foglio: 'segnaposto/tagliando.png', modo: 'mischia', scia: 'rosso', largo: 64, alto: 80, piedi: [32, 70], testa: [21, 24, 20, 20], fianco: 18 },
     guardarobiera: { ...SEGNAPOSTO, foglio: 'segnaposto/guardarobiera.png', modo: 'mischia', scia: 'oro', largo: 136, alto: 136, piedi: [63, 115], testa: [53, 44, 24, 24], fianco: 32,
       animazioni: { ...SEGNAPOSTO.animazioni, chiama: { da: 24, quanti: 6, fps: 8, colpo: 2 } } },
-    entita:    { ...SEGNAPOSTO, foglio: 'segnaposto/entita.png', modo: 'mischia', scia: 'lutto', largo: 200, alto: 140, piedi: [62, 129], testa: [61, 27, 24, 24], fianco: 34, presa: [174, 84],
+    entita:    { ...SEGNAPOSTO, foglio: 'segnaposto/entita.png', modo: 'mischia', scia: 'lutto', largo: 200, alto: 140, piedi: [62, 129], testa: [60, 26, 24, 24], sfondo: 0x6c6694, fianco: 34, presa: [174, 84],
       animazioni: { ...SEGNAPOSTO.animazioni, prende: { da: 24, quanti: 6, fps: 8, colpo: 4 } } },
     ...Object.fromEntries([['corrottoLui', 'corrotto-lui', { modo: 'mischia', scia: 'lutto' }], ['corrottoLei', 'corrotto-lei', { modo: 'tiro', scia: 'lutto', bocca: [50, 21] }]].map(([id, foglio, come]) => [id, { ...SEGNAPOSTO, foglio: `segnaposto/${foglio}.png`, ...come, largo: 64, alto: 64, piedi: [30, 45], testa: [21, 2, 20, 20], fianco: 22,
       animazioni: { ...SEGNAPOSTO.animazioni, inginocchia: { da: 24, quanti: 3, fps: 8 }, inGinocchio: { da: 27, quanti: 3, fps: 3, ripeti: true }, siRialza: { da: 30, quanti: 4, fps: 7 }, spezza: { da: 36, quanti: 6, fps: 6, colpo: 2 }, apre: { da: 42, quanti: 6, fps: 9, colpo: 5 } } }])),
@@ -359,6 +359,32 @@ const ASPETTO = {
     coltelloTorta: { modo: 'spazzata', luce: 'rossa', forte: true, scossa: 9 },
     carezza:       { modo: 'infila', luce: 'fredda', filo: 'corsa', scia: 'acqua' },
     contro:        { luce: 'rossa', forte: true },             // chi era in posa risponde
+    // Il Mezzanino
+    serratura:     { modo: 'aiuto', luce: 'fredda' },
+    scattoSecco:   { luce: 'fredda', scia: 'acciaio' },
+    spolvera:      { modo: 'aiuto', luce: 'calda' },
+    contropelo:    { luce: 'calda', scia: 'polvere' },
+    apreOmbrello:  { modo: 'aiuto', luce: 'fredda' },
+    puntaOmbrello: { modo: 'infila', luce: 'fredda', filo: 'corsa', scia: 'lutto' },
+    mandata:       { luce: 'fredda', forte: true, scossa: 4 },
+    bracciataLegno: { luce: 'rossa', forte: true, scossa: 8 },
+    spallata:      { luce: 'calda' },
+    strappaNumero: { luce: 'rossa', scia: 'rosso' },
+    indietroFila:  { luce: 'fredda' },
+    tagliaCarta:   { modo: 'schegge', luce: 'rossa', segno: 'sigillo', suono: 'soffio' },
+    grucciata:     { luce: 'calda', scia: 'oro' },
+    numeroSbagliato: { modo: 'boato', luce: 'fredda', icona: 'campana' },
+    sportello:     { modo: 'schegge', luce: 'rossa', forte: true, segno: 'macigni', suono: 'posa' },
+    tieneDaParte:  { luce: 'fredda', scia: 'lutto' },
+    giroChiavi:    { modo: 'spazzata', luce: 'fredda', scossa: 4 },
+    segnaRegistro: { modo: 'schegge', luce: 'fredda', segno: 'dito', suono: 'soffio' },
+    ultimoGancio:  { luce: 'rossa', forte: true, scossa: 10 },
+    fendenteStorto: { luce: 'fredda', scia: 'lutto' },
+    spazzataVuota: { modo: 'spazzata', luce: 'fredda' },
+    affondoCieco:  { luce: 'rossa', forte: true, scossa: 7 },
+    frecciaStorta: { luce: 'fredda' },
+    marchioSuDiVoi: { luce: 'rossa' },
+    geloAddosso:   { luce: 'fredda', tinta: 0x9fd8ff },
     // La cima
     calcio:        { luce: 'calda' },
     pestone:       { luce: 'calda', forte: true, scossa: 4 },
@@ -398,7 +424,7 @@ const ASPETTO = {
           largo, alto, inquadra: [-Math.floor((largo - 640) / 2), -piu],
           posti: { eroi: { lui: [236, 226], lei: [156, 210], chierica: [84, 224], quinto: [32, 208], pietra: [304, 214] },
                    sei: [[304, 214], [249, 228], [194, 208], [140, 226], [86, 208], [32, 226]],   // in sei si stringono, e stanno come li mette in fila la regola: da davanti a dietro
-                   nemici: [[[470, 222]], [[420, 226], [552, 212]], [[384, 228], [488, 206], [586, 226]], [[366, 230], [442, 204], [518, 230], [594, 204]]],
+                   nemici: [[[470, 222]], [[420, 226], [552, 212]], [[384, 228], [488, 206], [586, 226]], [[366, 230], [442, 204], [518, 230], [594, 204]], [[366, 232], [423, 202], [480, 234], [537, 202], [594, 232]]],
                    capo: [486, 210], coppia: [[442, 208], [594, 204]], stampede: [[430, 208], [582, 204], [508, 196], [362, 204]], stampedeTre: [[410, 208], [586, 206], [498, 188], [350, 204]], risorti: [[366, 232], [470, 236], [560, 240], [620, 238], [420, 246], [520, 248]], trono: [592, 197], evocati: [[380, 228], [586, 228], [456, 242]], branco: [[422, 204], [532, 204], [350, 232], [604, 232], [438, 242]], traCapi: [[518, 230], [366, 230]] },
           cima: 0, scena: 249 + piu,          // la stanza si vede tra queste due altezze
           turni: [4, 4], favore: [30, 44], legenda: { tasto: [4, 44], foglio: [4, 67, 304 + Math.floor((largo - 640) / 2), 72 + piu] }, round: [221, 8], buff: [largo - 266, 4, 82, 28], pausa: [largo - 322, 4, 52, 28], tasti: 4,
@@ -424,7 +450,7 @@ const ASPETTO = {
           largo, alto, inquadra: [140 - Math.floor((largo - 360) / 2), giu - piu - 40],
           posti: { eroi: { lui: [312, 368], lei: [240, 358], chierica: [182, 372], quinto: [452, 374], pietra: [386, 376] },
                    sei: [[452, 362], [398, 376], [344, 360], [290, 376], [236, 360], [182, 376]],
-                   nemici: [[[370, 250]], [[284, 250], [426, 232]], [[238, 238], [340, 256], [446, 234]], [[190, 256], [278, 224], [366, 256], [454, 224]]],
+                   nemici: [[[370, 250]], [[284, 250], [426, 232]], [[238, 238], [340, 256], [446, 234]], [[190, 256], [278, 224], [366, 256], [454, 224]], [[184, 260], [252, 224], [320, 260], [388, 224], [456, 260]]],
                    capo: [372, 246], coppia: [[278, 240], [454, 236]], stampede: [[278, 246], [454, 242], [366, 226], [196, 238]], stampedeTre: [[240, 250], [458, 246], [350, 218], [206, 232]], risorti: [[214, 256], [330, 268], [420, 272], [460, 282], [270, 288], [180, 278]], trono: [452, 226], evocati: [[214, 250], [454, 264], [312, 280]], branco: [[232, 226], [460, 264], [170, 268], [296, 264], [378, 290]], traCapi: [[366, 258], [190, 258]] },
           cima: 76, scena: 424 + piu,
           turni: [4, 38], favore: [30, 81], legenda: { tasto: [4, 81], ...(piu - giu < 70 ? { foglio: [4, 427 + piu, Math.min(largo, 400) - 36, 108], inBasso: true } : { foglio: [4, 107, Math.min(largo, 400) - 36, 108] }) }, round: [4, 8], buff: [largo - 86, 42, 82, 28], pausa: [largo - 142, 42, 52, 28], tasti: 4,
@@ -917,6 +943,7 @@ const ASPETTO = {
       monetaLucida: 'moneta', buonCuore: 'pubblico', pozzoBasso: 'orlo', testaOCroce: 'oro',
       sassolini: 'destra', chiavePesante: 'porta', manoSicura: 'pubblico', primoColpo: 'stella',
       spiccioliContati: 'spiccioliContati', offroIo: 'offroIo', restoGiusto: 'restoGiusto', mancia: 'mancia',
+      aMemoria: 'matita', puntoFermo: 'mantenuta', tiReggoIo: 'rende', senzaRicevuta: 'busta',
       ultiTotale: 'ferita', vetro: 'essenza', intesaAlta: 'carico', intesaResta: 'legame', secondaVita: 'rialzato', cuoreArdente: 'torcia', granFinale: 'sovraccarico', cattedrale: 'fase', chiamata: 'provoca', amnistia: 'rende', equinozio: 'schiena', desiderioLibero: 'stella', allineamento: 'buff',
       catalizzatore: 'alambicco', ariaCarica: 'sovraccarico', accordo: 'dirige', crescendo: 'carico', linfa: 'tracciaNatura', conduttore: 'tracciaFulmine', cassaArmonica: 'musica',
       terraSmossa: 'fossa', campanaMorto: 'campana', ossaLeggere: 'osso',
@@ -937,7 +964,7 @@ const ASPETTO = {
 
   // Il bestiario. lato: quanto è largo in orizzontale il riquadro di chi è scelto; casella e capo: larghezza minima e altezza della casella di un nemico comune, e di un guardiano o di un boss; sottoFigura: quanto sopra al bordo della casella poggia i piedi;
   // ranghi e icone: il colore e il segno di guardiani e boss; alte: quanto è alto davvero il disegno, per chi ha qualcosa che sporge sopra la testa; palco: altezza minima e massima del disegno in grande; terra e piedi: altezza del pavimento, e quanto sopra al bordo poggia
-  bestiario: { lato: largo => Math.max(300, Math.min(520, Math.floor(largo * 0.48))), casella: { minima: 74, alta: 78 }, capo: { minima: 92, alta: 106 }, sottoFigura: 18, ranghi: { guardiano: 0x9fd8ff, boss: 0xf0b45c }, icone: { guardiano: 'stendardo', boss: 'stella' }, alte: { giardiniera: 105, custode: 104, entita: 108, guardarobiera: 98, lucchetto: 80, manichino: 93, ombrello: 91, torre: 127 }, palco: [108, 230], terra: 18, piedi: 10 },
+  bestiario: { lato: largo => Math.max(300, Math.min(520, Math.floor(largo * 0.48))), casella: { minima: 92, stretta: 74, tanti: 7, alta: 78 }, capo: { minima: 92, alta: 106 }, sottoFigura: 18, ranghi: { guardiano: 0x9fd8ff, boss: 0xf0b45c }, icone: { guardiano: 'stendardo', boss: 'stella' }, alte: { giardiniera: 105, custode: 104, entita: 108, guardarobiera: 98, lucchetto: 80, manichino: 93, ombrello: 91, torre: 127 }, palco: [108, 230], terra: 18, piedi: 10 },
 
   // Il negozio. lato e sotto: spazio per il pezzo scelto, in orizzontale (dipende da quanto è largo lo schermo) e in verticale; casella: larghezza minima e massima di un pezzo, e altezza; vetrina: il riquadro del suo disegno;
   // palco: altezza minima e massima del personaggio che lo prova; terra e piedi: altezza del pavimento, e quanto sopra al bordo poggia; tasti: altezza di compra e di indossa; grigio: la sagoma di un pezzo non ancora trovato; inDue: l'icona del gear per le ulti in due

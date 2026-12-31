@@ -205,7 +205,8 @@ test('quello che il villaggio ha da dire è quello che racconta davvero: finito 
   const p = Object.assign(Object.create(Partita.prototype), { lingua: 'it', progressi: progressi(), scene: ['passante'], salva() {} }), b = Object.assign(Object.create(Borgo.prototype), { partita: p, salutato: true, gente: [], async battute() {}, async duetto(nome) { if (!p.scene.includes(nome)) p.scene.push(nome); }, async moneta() { p.scene.push('moneta'); }, arriva() {} });
   p.squadra = p.squadraNuova();
   let giri = 0;
-  while (b.novita && giri < 6) { b.rientrati = true; await b.racconta(); giri++; }
+  while (b.novita && giri < 6) { if (p.attendeRitorno()) p.scene.push('ritorno'); b.rientrati = true;   // il ritorno del rapito si vede prima di arrivare al villaggio (finale.js)
+    await b.racconta(); giri++; }
   assert.ok(giri > 0 && giri < 6, `${giri}`); assert.ok(!b.novita);
 });
 test('premendo in fretta non si riparte; R e il pulsante delle ulti sì, i numeri no', () => {

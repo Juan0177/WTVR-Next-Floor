@@ -295,6 +295,22 @@ test('il danno totale: in cima non copre nome e vita di chi è più alto, negli 
   assert.deepEqual(fa({ quote: {} }, [targa]), [solito[0], 34 + 31 + 3, 91, 49]);
   assert.deepEqual(fa({ quote: {} }, [targa], [0, -30])[1], 64 + 31 + 3, 'dove la stanza è più in basso');
 });
+test('il danno totale: in verticale, con la Legenda aperta, sta sotto al suo foglio', () => {
+  const F = { largo: 390, cima: 60, inquadra: [0, 0] }, fa = (riquadro, nomiAdesso = [], inBasso = false) => Object.assign(Object.create(Totale.prototype), { scena: { formato: { ...F, legenda: { inBasso } } }, larga: t => t.length * 6, pannello: { nomiAdesso, inVista: () => [], legenda: { riquadro }, partita: { stato: {}, cifra: n => n.toLocaleString('it') } } }).posto(91, 49)[1];
+  assert.equal(fa([4, 48, 325, 103]), 154);
+  assert.equal(fa([4, 48, 325, 103], [[300, 160, 76, 31]]), 194, 'e sotto alla vita di chi arriva lì');
+  assert.equal(fa(null), 71, 'chiusa: dov\'era');
+  assert.equal(fa([4, 48, 120, 103]), 71, 'un foglio stretto non ci arriva');
+  assert.equal(fa([4, 427, 325, 103], [], true), 71, 'il foglio in basso non c\'entra');
+});
+test('le scritte dei colpi: in verticale non finiscono dietro alla Legenda, e due insieme vanno una sotto all\'altra', () => {
+  const messi = [], P = riquadro => Object.assign(Object.create(Pannello.prototype), { scena: { formato: { largo: 390, cima: 60, legenda: { inBasso: false }, inquadra: [0, -20] }, time: { now: 100 } }, legenda: { riquadro }, larga: t => t.length * 6, scriviNumero(x, y, t, c, scala) { messi.push([y, scala]); } });
+  const b = { x: 250, y: 250, a: { piedi: [20, 100] } }, aperta = P([4, 48, 325, 103]);
+  aperta.numero(b, 'Uno', 0, true, -44); aperta.numero(b, 'Due', 0, true);
+  assert.deepEqual(messi.map(([y]) => y), [168, 201], 'sotto al foglio, che nella stanza finisce a 131, e una dopo l\'altra');
+  messi.length = 0; P(null).numero(b, 'Uno', 0, true, -44);
+  assert.deepEqual(messi, [[58, 3]], 'chiusa: dov\'era');
+});
 test('in cima, anche in quattro, nessun nome copre la vita di un altro; negli altri scontri le targhe restano dove sono', () => {
   for (const lingua of LINGUE) for (const [l, a] of MISURE.filter(([l, a]) => l > a)) for (const tipi of [['stivaliVuoti', 'cappotto', 'stivaliVuoti', 'stivaliVuoti'], ['stivaliVuoti', 'cappotto', 'valigia', 'stivaliVuoti'], ['stivaliVuoti', 'cappotto', 'cappotto', 'stivaliVuoti'], ['valigia', 'cappotto', 'valigia']]) {
     const { P, F } = scontro({ lingua, l, a }), nomi = Object.fromEntries(tipi.map((t, i) => ['n' + i, TESTI[lingua].nemici[t].nome + (tipi.filter(x => x === t).length > 1 ? ' A' : '')]));
