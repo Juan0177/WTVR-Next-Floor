@@ -123,7 +123,7 @@ test('fermo: dice quale zona finire. In attesa di un tiro: porta lì. Da comprar
   }
   const pr = progressi(), stat = R.vociSubstat().find(k => !R.bloccoTiro(pr, 'spada', 0, k)); pr.tiro = { id: 'spada', posto: 0, stat, grado: 0 };
   const S = apri(pr, 'spada'); assert.ok(letto(S, S.pz('sospeso')) && !tasto(S, 'indossa')); S.alzaPezzo(); assert.equal(pr.gear.spada, 1);
-  tasto(S, 'sblocca').azione(); assert.deepEqual([S.luogo, S.parte, S.sub.id], ['bottega', 'substat', 'spada']);
+  tasto(S, 'sblocca').azione(); assert.deepEqual([S.luogo, S.sub.id], ['nani', 'spada']);
   for (const [id, luogo] of [['spada', 'negozio'], ['pugniValanga', 'bottega']]) { const q = progressi(); q.gear[id] = 0; const T = apri(q, id); tasto(T, 'sblocca').azione(); assert.deepEqual([T.luogo, T.pezzo, T.ramo], [luogo, id, D.gear[id].per]); }
 });
 test('si apre prima che ci sia la sala d\'armi, senza parlare di substat da cambiare', () => {
@@ -137,8 +137,8 @@ test('da dove si viene si torna, anche dopo aver guardato altri pezzi; dalla sch
   const pezzi = S.pezziDi('lui', 'spada'); assert.deepEqual(pezzi.slice(0, 2), Object.values(pr.equip.lui)); S.cambiaTab(-1); assert.equal(S.pezzoAperto.id, 'spada');
   for (const id of pezzi.slice(1)) { S.cambiaTab(1); assert.equal(S.pezzoAperto.id, id); } S.cambiaTab(1); assert.equal(S.pezzoAperto.id, pezzi.at(-1));
   S.indietro(); assert.deepEqual([S.luogo, S.parte, S.ramo], ['eroi', 'gear', 'lui']);
-  for (const [lettera, luogo, parte] of [['n', 'negozio', null], ['c', 'bottega', 'substat']]) {
-    S.apriPezzo('corazza'); S.tastoPezzo({ key: lettera }); assert.deepEqual([S.luogo, S.parte, S.ramo], [luogo, parte, 'lui']); assert.equal(luogo === 'negozio' ? S.pezzo : S.sub.id, 'corazza');
+  for (const [lettera, luogo] of [['n', 'negozio'], ['c', 'nani']]) {
+    S.apriPezzo('corazza'); S.tastoPezzo({ key: lettera }); assert.deepEqual([S.luogo, S.ramo], [luogo, 'lui']); assert.equal(luogo === 'negozio' ? S.pezzo : S.sub.id, 'corazza');
     S.apriPezzo('corazza'); S.cambiaTab(-1); S.indietro(); assert.equal(S.luogo, luogo); assert.equal(luogo === 'negozio' ? S.pezzo : S.sub.id, 'spada');
   }
 });

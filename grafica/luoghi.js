@@ -7,7 +7,7 @@
      ogni(p)     se sono tanti dello stesso tipo: gli id di quelli che ci sono adesso. Allora meta è una funzione dell'id, e il luogo si chiama "nome:id"
    Le parole sono in grafica.mappa di testi.js. Aggiunto a Borgo, va caricato dopo segui-quest.js */
 const Luoghi = {
-  AREE: ['borgo', 'cimitero'],
+  AREE: ['borgo', 'cimitero', 'miniera', 'vena'],
   VOCI: {
     borgo: {
       torre: { icona: 'stendardo', meta: [{ torre: true }] },
@@ -19,6 +19,7 @@ const Luoghi = {
       gilda: { icona: 'raduno', meta: [{ verso: ['gilda'] }, { apri: 'gilda' }] },   // la sede, o il cantiere
       carro: { icona: 'cartellino', meta: [{ apri: 'ingaggi' }] },
       cimitero: { icona: 'candela', meta: [{ verso: ['cimitero'] }] },
+      miniera: { icona: 'runa', meta: [{ verso: ['miniera'] }] },
     },
     cimitero: {
       borgo: { icona: 'casa', meta: [{ verso: ['borgo'] }] },
@@ -26,6 +27,15 @@ const Luoghi = {
       fossa: { icona: 'osso', meta: [{ apri: 'stampede' }] },
       becchino: { icona: 'candela', meta: [{ chi: 'becchino' }, { indizio: 'pietra' }] },   // la sua ombra davanti alle due pietre, poi la sua
       tomba: { icona: 'fossa', ogni: p => R.tombe.filter(id => R.tombaAperta(p.progressi, id)), meta: id => [{ tomba: id }] },
+    },
+    miniera: {
+      borgo: { icona: 'casa', meta: [{ verso: ['borgo'] }] },
+      vena: { icona: 'runa', meta: [{ verso: ['vena'] }] },
+    },
+    vena: {
+      miniera: { icona: 'casa', meta: [{ verso: ['miniera'] }] },
+      nani: { icona: 'oro', meta: [{ chi: 'minatrice' }] },
+      filone: { icona: 'runa', meta: [{ apri: 'vena' }] },
     },
   },
   TENTATIVI: 20, ATTESA: 300,                 // quante volte si riprende la strada, prima di lasciar perdere, e ogni quanti ms se qualcuno la chiude

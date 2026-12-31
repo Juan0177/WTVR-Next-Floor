@@ -60,7 +60,7 @@ test('un posto non ancora aperto non compare', () => {
   assert.deepEqual(ids(villaggio()), ['borgo/torre', 'borgo/negozio', 'borgo/casa', 'borgo/albero']);
   assert.ok(!ids(villaggio(3)).some(x => x.includes('cimitero')), 'prima di averne parlato con il becchino');
   const b = villaggio(3, ['cimitero']);
-  assert.deepEqual(b.areeNote(), ['borgo', 'cimitero']);
+  assert.deepEqual(b.areeNote(), ['borgo', 'cimitero', 'miniera', 'vena']);
   assert.ok(ids(b).includes('borgo/cimitero') && !ids(b).includes('cimitero/strega') && !ids(b).includes('cimitero/fossa'));
   const tombe = b.luoghiDi('cimitero').filter(l => l.tomba).map(l => l.tomba);
   assert.ok(tombe.length); for (const id of tombe) assert.ok(b.partita.progressi.vinti[id] > 0, id);
@@ -68,7 +68,7 @@ test('un posto non ancora aperto non compare', () => {
 });
 test('le aree si conoscono anche stando altrove, e in casa si è alla sua porta', () => {
   const p = [6, TUTTE, () => {}];
-  assert.deepEqual(villaggio(...p, 'casaStrega').areeNote(), ['borgo', 'cimitero']);
+  assert.deepEqual(villaggio(...p, 'casaStrega').areeNote(), ['borgo', 'cimitero', 'miniera', 'vena']);
   const s = villaggio(...p, 'casaStrega').doveSiete(), strega = villaggio(...p).luoghiDi('cimitero').find(l => l.id === 'strega');
   assert.equal(s.area, 'cimitero'); assert.equal(s.x, strega.x); assert.ok(s.y > strega.y);
   assert.deepEqual(villaggio(...p, 'casa').doveSiete(), { area: 'borgo', x: 21.5 * 16, y: 13 * 16 - 2 });

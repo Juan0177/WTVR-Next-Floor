@@ -1255,5 +1255,5 @@ class Schermate extends Phaser.Scene {
       this.vitaDopo(f, p);
     });
   }
-  tornando(stato) { return stato.scuola ? this.scuola('torna') : stato.sfida ? this.partita.t('grafica.quest.torna') : stato.ingaggio ? this.ing('torna') : stato.saggio ? this.partita.t('sede.torna') : stato.tomba ? this.partita.tOmbra(stato.tomba, 'ritorna') : stato.vena ? this.partita.tVena('torna') : this.v('indietro'); }
+  tornando(stato) { return stato.scuola ? this.scuola('torna') : stato.sfida ? this.partita.t('grafica.quest.torna') : stato.ingaggio ? this.ing('torna') : stato.saggio ? this.partita.t('sede.torna') : stato.tomba ? this.partita.tOmbra(stato.tomba, 'ritorna') : stato.vena ? this.partita.tVena(this.venaDa === 'nani' ? 'torna' : 'tornaMiniera') : this.v('indietro'); }
 }

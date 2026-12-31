@@ -12,9 +12,10 @@ const QuadroMappa = {
   SCALE: [2, 1, 1 / 2, 1 / 3, 1 / 4, 1 / 6, 1 / 8],
   misura(area) { const { terreno } = MAPPE[area]; return [terreno[0].length * CASELLA, terreno.length * CASELLA]; },
   // Dal bordo si può perdere qualcosa: tutto intorno c'è solo bosco
-  scala(area, l, a) {
-    const [L, A] = this.misura(area), { bordo } = ASPETTO.mappa;
-    return this.SCALE.find(s => (L - bordo) * s <= l && (A - bordo) * s <= a) || this.SCALE.at(-1);
+  // luoghi: quelli che non devono finire tagliati, come un passaggio proprio sul bordo
+  scala(area, l, a, luoghi = []) {
+    const [L, A] = this.misura(area), { bordo } = ASPETTO.mappa, ciSta = (v, tutto, spazio, s) => Math.abs(v - tutto / 2) + 4 <= Math.min(tutto, spazio / s) / 2;
+    return this.SCALE.find(s => (L - bordo) * s <= l && (A - bordo) * s <= a && luoghi.every(({ x, y }) => ciSta(x, L, l, s) && ciSta(y, A, a, s))) || this.SCALE.at(-1);
   },
   disegna(f, borgo, area, { x, y, l, a, scala = this.scala(area, l, a), centro }) {
     const [L, A] = this.misura(area), scena = f.scena, mappa = borgo.vistaDi(area), vl = Math.min(L, Math.floor(l / scala)), va = Math.min(A, Math.floor(a / scala)), c = centro || { x: L / 2, y: A / 2 };
