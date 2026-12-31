@@ -16,7 +16,7 @@ const DATI = {
     squadraGrande: { dopo: 'castello', massimo: 5 },
     squadraPiena: { dopo: 'tribunale', massimo: 6 },
     ritrovati: { storia: 5, gilda: 4 },
-    turnoUnico: { velocita: 1.5, auto: { abbatte: 1, regola: 3, marchio: 1, punto: 0.35, noia: 0.4, legge: 2 } },
+    turnoUnico: { velocita: 1.5, auto: { abbatte: 1, combo: 1, regola: 3, marchio: 3.5, punto: 0.35, noia: 0.4, legge: 2 } },
     primiRuoli: ['healer', 'tank', 'capitano', 'assalto'],
     energiaBase: 10,
     energiaSkill: 15,
@@ -9016,7 +9016,8 @@ function creaRegole(DATI) {
     const A = G.turnoUnico.auto, k = conNodi(s, skill), b = unita(s, bersaglio), due = inUno(s), medio = due.reduce((t, e) => t + e.attacco, 0) / due.length, nemici = vivi(s.nemici);
     const su = k.bersaglio === 'tutti' || colpisceTutti(s, skill) ? nemici : b?.lato === 'nemici' ? [b] : [], fa = n => (k.molt ? Math.min(dannoPrevisto(s, skill, n), n.pv + (n.scudo || 0)) : 0), cade = n => !!k.molt && abbatte(s, skill, n);
     const serve = finisceAutomatica(s)?.skill === skill ? A.regola : 0;
-    return su.reduce((t, n) => t + fa(n) / medio + (cade(n) ? A.abbatte : 0), 0) + serve + (k.marchia && b && !b.marchiato ? A.marchio : 0) + (k.guadagno ? A.punto : -A.punto * costoDi(s, skill)) - (annoia(s, skill) ? A.noia : 0) - (infrante(s, skill, su[0]).length ? A.legge : 0);
+    const combina = n => !!k.molt && ((n.marchiato && k.consumaMarchio) || (n.sbilanciato && conMani(unita(s, s.attore), 'lei', skill)));
+    return su.reduce((t, n) => t + fa(n) / medio + (cade(n) ? A.abbatte : 0) + (combina(n) ? A.combo : 0), 0) + serve + (k.marchia && b && !b.marchiato ? A.marchio : 0) + (k.guadagno ? A.punto : -A.punto * costoDi(s, skill)) - (annoia(s, skill) ? A.noia : 0) - (infrante(s, skill, su[0]).length ? A.legge : 0);
   }
   function sceltaSua(s) {
     if (s.carte?.mazzo) {

@@ -38,7 +38,7 @@ const DATI = {
     squadraPiena: { dopo: 'tribunale', massimo: 6 },   // e finita quest'altra in tanti così
     ritrovati: { storia: 5, gilda: 4 },
     // Da allora John e Jane hanno un turno in due: il protagonista scelto da chi gioca va più veloce di tanto, l'altro non ha un turno suo, e ogni volta si sceglie chi dei due agisce
-    turnoUnico: { velocita: 1.5, auto: { abbatte: 1, regola: 3, marchio: 1, punto: 0.35, noia: 0.4, legge: 2 } },   // auto: come Auto sceglie tra i due                // da quando chi era stato rapito è tornato, e per sempre: in quanti si va al massimo ovunque, anche nelle zone già finite, nei Sotterranei, nel cimitero e nella Stampede. storia: la squadra di John e Jane, e la prima della Stampede. gilda: l'altra
+    turnoUnico: { velocita: 1.5, auto: { abbatte: 1, combo: 1, regola: 3, marchio: 3.5, punto: 0.35, noia: 0.4, legge: 2 } },   // auto: come Auto sceglie tra i due                // da quando chi era stato rapito è tornato, e per sempre: in quanti si va al massimo ovunque, anche nelle zone già finite, nei Sotterranei, nel cimitero e nella Stampede. storia: la squadra di John e Jane, e la prima della Stampede. gilda: l'altra
     primiRuoli: ['healer', 'tank', 'capitano', 'assalto'],   // dove i posti sono meno di chi c'è, finché non si sceglie si propone uno per ognuno di questi ruoli, in quest'ordine, e poi gli altri
     energiaBase: 10,           // John e Jane hanno un'energia in due, che resta tra un piano e l'altro e arriva al costo della loro ulti. Guadagno per ogni attacco base di John e Jane
     energiaSkill: 15,          // guadagno per ogni skill di John e Jane
@@ -10081,7 +10081,8 @@ function creaRegole(DATI) {
     const A = G.turnoUnico.auto, k = conNodi(s, skill), b = unita(s, bersaglio), due = inUno(s), medio = due.reduce((t, e) => t + e.attacco, 0) / due.length, nemici = vivi(s.nemici);
     const su = k.bersaglio === 'tutti' || colpisceTutti(s, skill) ? nemici : b?.lato === 'nemici' ? [b] : [], fa = n => (k.molt ? Math.min(dannoPrevisto(s, skill, n), n.pv + (n.scudo || 0)) : 0), cade = n => !!k.molt && abbatte(s, skill, n);
     const serve = finisceAutomatica(s)?.skill === skill ? A.regola : 0;
-    return su.reduce((t, n) => t + fa(n) / medio + (cade(n) ? A.abbatte : 0), 0) + serve + (k.marchia && b && !b.marchiato ? A.marchio : 0) + (k.guadagno ? A.punto : -A.punto * costoDi(s, skill)) - (annoia(s, skill) ? A.noia : 0) - (infrante(s, skill, su[0]).length ? A.legge : 0);
+    const combina = n => !!k.molt && ((n.marchiato && k.consumaMarchio) || (n.sbilanciato && conMani(unita(s, s.attore), 'lei', skill)));
+    return su.reduce((t, n) => t + fa(n) / medio + (cade(n) ? A.abbatte : 0) + (combina(n) ? A.combo : 0), 0) + serve + (k.marchia && b && !b.marchiato ? A.marchio : 0) + (k.guadagno ? A.punto : -A.punto * costoDi(s, skill)) - (annoia(s, skill) ? A.noia : 0) - (infrante(s, skill, su[0]).length ? A.legge : 0);
   }
   function sceltaSua(s) {
     if (s.carte?.mazzo) {                     // la carta girata è quella: se è la mossa migliore si usa come sempre, se no sul bersaglio dove rende di più
