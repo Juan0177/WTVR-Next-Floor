@@ -2,6 +2,7 @@
    Che cosa entra nella somma lo decide R.conta: qui arriva il numero già fatto (ev.somma). Tempi in ASPETTO.totale. */
 const LATO_TOTALE = 11;                       // lo spazio tra le scritte e il bordo
 const STACCO_TOTALE = 11;                     // da ciò che ha sopra
+const SOPRA_AL_NOME = 48;                     // sotto al foglio della Legenda: quanto occupano, sopra a un nome, la mossa da finire e che cosa farà
 class Totale extends Mattoni {
   constructor(pannello) {
     super(pannello.scena, PIANI.pannello + 6);
@@ -17,15 +18,21 @@ class Totale extends Mattoni {
   togli() { this.fine?.remove(); this.fine = null; this.pulisci(); }
   // Dove sta: sotto ai pulsanti, con il bordo destro in fila con l'ultimo. In verticale lì arrivano le targhe della zona e il foglio della Legenda, e si mette sotto anche a quelli
   posto(l, a) {
-    const F = this.scena.formato, foglio = F.legenda?.inBasso && this.pannello.legenda?.riquadro, su = foglio ? foglio[1] + foglio[3] + 3 : F.cima ? F.cima + STACCO_TOTALE + this.pannello.inVista().length * PASSO_ETICHETTE : F.tasti + 28 + 7 + STACCO_TOTALE;   // 7: quanto sporgono sotto ai pulsanti le lettere dei tasti (suggerimenti.js)
+    const F = this.scena.formato, foglio = this.foglio(F, l), su = foglio ? foglio[1] + foglio[3] + 3 : F.cima ? F.cima + STACCO_TOTALE + this.pannello.inVista().length * PASSO_ETICHETTE : F.tasti + 28 + 7 + STACCO_TOTALE;   // 7: quanto sporgono sotto ai pulsanti le lettere dei tasti (suggerimenti.js)
     return [F.largo - 4 - l, this.sottoTarghe(F, su, l, a), l, a];
   }
+  // Il foglio della Legenda, se sta in cima e arriva fin qui
+  foglio(F, l) {
+    const r = F.cima && !F.legenda?.inBasso && this.pannello.legenda?.riquadro;
+    return r && r[0] + r[2] > this.sinistra(F, l) ? r : null;
+  }
+  sinistra(F, l) { return F.largo - 4 - Math.max(l, this.larga(this.pannello.partita.cifra(9999999)) * 2 - 2 + LATO_TOTALE * 2); }
   // In cima il Portinaio e la Torre, e nel Mezzanino l'Entità, sono più alti degli altri: il loro nome e la loro vita arrivano qui, e si mette sotto. Si guarda il posto di un numero lungo, così mentre la somma cresce non salta
   sottoTarghe(F, su, l, a) {
     const { stato } = this.pannello.partita;
-    if (!stato?.quote && !stato?.apertura && !(F.legenda?.inBasso && this.pannello.legenda?.riquadro)) return su;
-    const da = F.largo - 4 - Math.max(l, this.larga(this.pannello.partita.cifra(9999999)) * 2 - 2 + LATO_TOTALE * 2), [ix, iy] = F.inquadra;
-    return Math.max(su, ...(this.pannello.nomiAdesso || []).filter(([x, y, largo, alto]) => x - ix + largo > da && y - iy < su + a && y - iy + alto > su).map(([, y,, alto]) => y - iy + alto + 3));
+    if (!stato?.quote && !stato?.apertura && !this.foglio(F, l)) return su;
+    const da = this.sinistra(F, l), [ix, iy] = F.inquadra, sopra = this.foglio(F, l) ? SOPRA_AL_NOME : 0;
+    return Math.max(su, ...(this.pannello.nomiAdesso || []).filter(([x, y, largo, alto]) => x - ix + largo > da && y - iy < su + a + sopra && y - iy + alto > su).map(([, y,, alto]) => y - iy + alto + 3));
   }
   disegna(numero) {
     if (this.pannello.guida?.riquadro && this.scena.formato.legenda.inBasso) return;   // in verticale lì c'è il foglio della Guida

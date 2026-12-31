@@ -173,6 +173,18 @@ class Pannello extends Mattoni {
   // Numeri che saltano fuori a ogni colpo
   numero(a, testo, colore, grande, giu = 0) {
     const scala = grande ? 3 : 2, bordo = Math.ceil(this.larga(testo) * scala / 2) + 3, x = Math.round(Math.max(bordo, Math.min(this.scena.formato.largo - bordo, a.x))), y = Math.round(a.y - a.a.piedi[1] - (a.eroe ? 14 : 48)) + giu;
+    const libera = this.sottoAlFoglio(x, bordo, scala), ora = this.scena.time.now;
+    if (y >= libera) return this.scriviNumero(x, y, testo, colore, scala);
+    const sotto = ora < this.abbassata?.fino ? this.abbassata.y : libera;   // due scritte spinte giù insieme vanno una sotto all'altra
+    this.abbassata = { y: sotto + 11 * scala, fino: ora + 560 };
+    this.scriviNumero(x, sotto, testo, colore, scala);
+  }
+  // In verticale il foglio della Legenda sta sopra ai nemici alti: una scritta che ci finirebbe dietro parte più in basso. 16: quanto sale
+  sottoAlFoglio(x, mezzo, scala) {
+    const { cima, legenda, inquadra: [ix, iy] = [0, 0] } = this.scena.formato, r = cima && !legenda?.inBasso && this.legenda?.riquadro;
+    return r && x - mezzo - ix < r[0] + r[2] ? r[1] + r[3] + iy + 16 + 7 * scala : -Infinity;
+  }
+  scriviNumero(x, y, testo, colore, scala) {
     const c = this.scena.add.container(x, y).setDepth(PIANI.scritte + 5);
     for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1]]) c.add(this.scritta(dx * scala, dy * scala, testo, 0x14111c, scala).setOrigin(0.5));
     c.add(this.scritta(0, 0, testo, colore, scala).setOrigin(0.5));
