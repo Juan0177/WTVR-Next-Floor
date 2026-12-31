@@ -179,9 +179,16 @@ class Pannello extends Mattoni {
     const scala = grande ? 3 : 2, bordo = Math.ceil(this.larga(testo) * scala / 2) + 3, x = Math.round(Math.max(bordo, Math.min(this.scena.formato.largo - bordo, a.x))), y = Math.round(a.y - a.a.piedi[1] - (a.eroe ? 14 : 48)) + giu;
     const libera = a.eroe ? -Infinity : this.liberaDa(a, x, y, bordo, scala), ora = this.scena.time.now;
     if (y >= libera) return this.scriviNumero(x, y, testo, colore, scala);
-    const sotto = ora < this.abbassata?.fino ? this.abbassata.y : libera, da = (!this.scena.formato.cima && this.totale?.dove?.[0]) || Infinity;   // due scritte spinte giù insieme vanno una sotto all'altra
+    // In orizzontale sta a sinistra del danno totale, che compare nello stesso momento; se così si allontana troppo da chi è stato colpito resta su di lui, sotto a quella targa
+    const F = this.scena.formato, T = !F.cima && this.totale;
+    let sotto = ora < this.abbassata?.fino ? this.abbassata.y : libera, da = Infinity;                   // due scritte spinte giù insieme vanno una sotto all'altra
+    if (T) {
+      const su = T.posto(0, 49)[1] + F.inquadra[1];
+      if (sotto - 16 + 7 * scala > su) da = Math.min(T.sinistra(F, 0), T.dove?.[0] ?? Infinity) + F.inquadra[0] - bordo;   // con un altro nome in mezzo la targa sta più in basso, e sopra c'è posto
+      if (x - da > 44) { da = Infinity; sotto = Math.max(sotto, su + 49 + 3 + 16 + 7 * scala); }
+    }
     this.abbassata = { y: sotto + 11 * scala, fino: ora + 560 };
-    this.scriviNumero(Math.max(bordo, Math.min(x, da + this.scena.formato.inquadra[0] - bordo)), sotto, testo, colore, scala);
+    this.scriviNumero(Math.max(bordo, Math.min(x, da)), sotto, testo, colore, scala);
   }
   // Sopra ai nemici alti non c'è posto: in verticale c'è il foglio della Legenda, in orizzontale la testata. Una scritta che ci finirebbe dietro parte più in basso: sotto al foglio, o sotto alla vita. 16: quanto sale
   liberaDa({ x: suo }, x, y, mezzo, scala) {

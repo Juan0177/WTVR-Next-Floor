@@ -324,10 +324,14 @@ test('le scritte dei colpi: in verticale non finiscono dietro alla Legenda, e du
   messi.length = 0; P(null).numero(b, 'Uno', 0, true, -44);
   assert.deepEqual(messi, [[58, 3]], 'chiusa: dov\'era');
   // In orizzontale, sopra a chi arriva alla testata: sotto alla sua vita, e di lato al danno totale
-  const lato = Object.assign(P(null), { nomiAdesso: [[212, 34, 76, 31]], totale: { dove: [280, 70, 91, 49] } }); Object.assign(lato.scena.formato, { cima: 0, tasti: 4, inquadra: [0, 0] });
+  const lato = Object.assign(P(null), { nomiAdesso: [[212, 34, 76, 31]], totale: { dove: null, sinistra: () => 280, posto: () => [280, 70, 91, 49] } }); Object.assign(lato.scena.formato, { cima: 0, tasti: 4, inquadra: [0, 0] });
   let X; lato.scriviNumero = (x, y) => { X = [x, y]; };
   lato.numero({ ...b, y: 190 }, 'Uno', 0, true); assert.deepEqual(X, [250, 34 + 31 + 3 + 16 + 21]);
   lato.scena.time.now = 9000; lato.numero({ ...b, y: 190 }, 'Lungo', 0, true); assert.equal(X[0], 280 - 48);
+  lato.scena.time.now = 18000; lato.numero({ ...b, y: 190 }, '−3.930.000', 0, true); assert.deepEqual(X, [250, 70 + 49 + 3 + 16 + 21], 'non ci sta di fianco: resta su di lui, sotto al danno totale');
+  lato.totale.posto = () => [280, 117, 91, 49]; lato.scena.time.now = 22000; lato.numero({ ...b, y: 190 }, '−3.930.000', 0, true); assert.deepEqual(X, [250, 105], 'la targa è più in basso: ci sta sopra');
+  lato.totale.posto = () => [280, 70, 91, 49];
+  lato.scena.time.now = 27000;
   lato.numero({ ...b, y: 260 }, 'Uno', 0, true); assert.deepEqual(X, [250, 112], 'chi è più basso non si muove');
 });
 test('in cima, anche in quattro, nessun nome copre la vita di un altro; negli altri scontri le targhe restano dove sono', () => {
