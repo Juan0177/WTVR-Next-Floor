@@ -17,6 +17,8 @@
              1 all'inizio, 2 dopo la Fucina, 3 dopo l'Arena, quando riapre il fabbro, 4 dopo il Castello di vetro: una città ricca,
              5 dopo il Teatro: è uguale, ma manca qualcuno
    risorti:  true c'è solo dopo che i boss sono usciti dalle tombe (la Stampede), false solo prima
+   fase:     a che punto è la quest del becchino (becchino.js): 0 non è cominciata, 1 si cercano gli indizi, 2 la sua ombra è davanti alle due pietre, 3 riposa. Una cosa con "fase" c'è solo in quei momenti
+   finoA:    un indizio che, una volta preso, non c'è più. indizio: quale si trova premendo A
    prima:    la prima volta che si guarda si legge quel cartello, poi l'azione va come sempre. Va elencata in ASPETTO.borgo.segnate
    sede:     la gilda non dipende dalla tappa: 0 non c'è ancora, 1 il cantiere, 2 costruita. Una cosa con "sede" c'è solo in quei momenti, e non può essere disegnata nella mappa */
 const MAPPE = {
@@ -93,8 +95,8 @@ const MAPPE = {
     ],
     azioni: [
       { x: 4, y: 20, apri: 'albero' }, { x: 5, y: 20, apri: 'albero' },
-      { x: 25, y: 11, verso: 'cimitero', arrivo: 'porta', se: 'cimitero', dico: 'alberoSecco', risorti: false }, { x: 25, y: 11, verso: 'cimitero', arrivo: 'porta', prima: 'sangue', risorti: true },
-      ...[9, 10].flatMap(x => [{ x, y: 16, dico: 'pozzo', fino: 3 }, { x, y: 16, dico: 'fontana', da: 4, risorti: false }, { x, y: 16, dico: 'fontanaRotta', da: 4, risorti: true }]),
+      { x: 25, y: 11, verso: 'cimitero', arrivo: 'porta', se: 'cimitero', dico: 'alberoSecco', risorti: false }, { x: 25, y: 11, verso: 'cimitero', arrivo: 'porta', prima: 'sangue', risorti: true, fase: [0, 1, 2] }, { x: 25, y: 11, verso: 'cimitero', arrivo: 'porta', risorti: true, fase: [3] },
+      ...[9, 10].flatMap(x => [{ x, y: 16, dico: 'pozzo', fino: 3 }, { x, y: 16, dico: 'fontana', da: 4, risorti: false }, { x, y: 16, dico: 'fontanaRotta', da: 4, risorti: true, fase: [0, 1, 2] }, { x, y: 16, dico: 'fontanaRiparata', da: 4, risorti: true, fase: [3] }]),
       { x: 8, y: 9, dico: 'reclami', da: 4 }, { x: 24, y: 15, dico: 'suonatori', da: 4, fino: 4, senza: 'tamburo' }, { x: 24, y: 15, dico: 'suonatoreSolo', da: 5, senza: 'tamburo' },
       { x: 9, y: 9, dico: 'torre' }, { x: 11, y: 23, dico: 'borgo', fino: 1 }, { x: 11, y: 23, dico: 'borgoVisitato', da: 2 },
       { x: 19, y: 7, dico: 'rovina', fino: 1 }, { x: 19, y: 7, dico: 'locanda', da: 2 },
@@ -311,23 +313,30 @@ MAPPE.cimitero = {
     ...TOMBE,
     { tipo: 'alberoSecco', x: 5, y: 48, l: 1, a: 1, cambia: true },
     { tipo: 'fossaComune', x: 8, y: 48, l: 3, a: 1, cambia: true, risorti: true },
+    // Gli indizi sul becchino, e ciò che resta dopo averli capiti
+    { tipo: 'solchi', x: 6, y: 48, l: 2, a: 1, aperto: true, cambia: true, fase: [1] }, { tipo: 'vanga', x: 11, y: 48, l: 1, a: 1, cambia: true, fase: [1], finoA: 'vanga' }, { tipo: 'registro', x: 16, y: 41, l: 1, a: 1, cambia: true, fase: [1] },
+    { tipo: 'freccia', x: 15, y: 24, l: 1, a: 1, cambia: true, fase: [1] }, { tipo: 'impronte', x: 12, y: 5, l: 3, a: 2, aperto: true, cambia: true, fase: [1] },
+    { tipo: 'tombaBecchino', x: 11, y: 48, l: 1, a: 1, cambia: true, fase: [3] }, { tipo: 'fossePiccole', x: 13, y: 4, l: 1, a: 1, cambia: true, fase: [2, 3] },
     { tipo: 'cartello', x: 16, y: 48, l: 1, a: 1 },
     { tipo: 'lapidi', x: 13, y: 3, l: 1, a: 1 },
     { tipo: 'casaStrega', x: 21, y: 46, l: 4, a: 3, da: 4 },
     ...[[11, 46], [15, 41], [11, 36], [15, 31], [11, 26], [15, 21], [11, 16], [15, 11], [11, 6], [15, 48]].map(([x, y]) => ({ tipo: 'lanterna', x, y, l: 1, a: 1 })),
     ...[[4, 41], [23, 37], [4, 31], [23, 23], [4, 13], [22, 4]].map(([x, y]) => ({ tipo: 'sasso', x, y, l: 1, a: 1 })),
   ],
-  gente: [],
+  gente: [{ id: 'becchino', x: 13, y: 5, verso: 'giu', ombra: true, fase: [2] }],
   azioni: [
     ...TOMBE.flatMap(t => Array.from({ length: t.l * t.a }, (_, i) => ({ x: t.x + i % t.l, y: t.y - Math.floor(i / t.l), tomba: t.capo }))),
     ...[8, 9, 10].map(x => ({ x, y: 48, apri: 'stampede', risorti: true })),
-    { x: 5, y: 48, verso: 'borgo', arrivo: 'cimitero' }, { x: 16, y: 48, dico: 'cimitero' }, { x: 13, y: 3, dico: 'lapidi' },
+    { x: 5, y: 48, verso: 'borgo', arrivo: 'cimitero' }, { x: 16, y: 48, dico: 'cimitero' }, { x: 13, y: 3, dico: 'lapidi', fase: [0] },
+    { x: 7, y: 48, indizio: 'solchi', fase: [1] }, { x: 11, y: 48, indizio: 'vanga', fase: [1], finoA: 'vanga' }, { x: 16, y: 41, indizio: 'registro', fase: [1] }, { x: 15, y: 24, indizio: 'freccia', fase: [1] }, { x: 13, y: 3, indizio: 'lapidi', fase: [1] },
+    { x: 11, y: 48, indizio: 'pietra', fase: [3] }, ...[3, 4].map(y => ({ x: 13, y, dico: 'lapidiVuote', fase: [2, 3] })),
   ],
   porte: [...[12, 13, 14].map(x => ({ x, y: 51, verso: 'borgo', arrivo: 'cimitero' })), { x: 23, y: 46, verso: 'casaStrega', arrivo: 'porta', da: 4 }],
-  arrivi: { porta: [6, 48, 'destra'], strega: [23, 47, 'giu'], fossa: [9, 49, 'su'], ...Object.fromEntries(TOMBE.map(t => [t.capo, [t.x + (t.l > 2 ? 1 : 0), t.y + 1, 'su']])) },
+  arrivi: { porta: [6, 48, 'destra'], strega: [23, 47, 'giu'], fossa: [9, 49, 'su'], pietra: [11, 49, 'su'], becchino: [13, 6, 'su'], ...Object.fromEntries(TOMBE.map(t => [t.capo, [t.x + (t.l > 2 ? 1 : 0), t.y + 1, 'su']])) },
   luci: [
     ...[[11, 44.6], [15, 39.6], [11, 34.6], [15, 29.6], [11, 24.6], [15, 19.6], [11, 14.6], [15, 9.6], [11, 4.6], [15, 46.6]].map(([x, y]) => ({ x, y, raggi: [60, 40, 20], tinta: 'ombre' })),
     { x: 5, y: 45.5, raggi: [64, 44, 0], tinta: 'ombre' }, { x: 9, y: 47.4, raggi: [72, 48, 0], tinta: 'rossa', trema: true, risorti: true },
+    { x: 16, y: 40, raggi: [44, 28, 0], trema: true, fase: [1] }, { x: 11, y: 47.4, raggi: [44, 28, 0], tinta: 'ombre', fase: [3] }, { x: 13, y: 4.4, raggi: [52, 34, 0], tinta: 'ombre', trema: true, fase: [2] },
     { x: 22.5, y: 45.6, raggi: [84, 58, 30], tinta: 'strega', da: 4 },
   ],
   buio: '#525c94', lucciole: 26,
@@ -393,11 +402,12 @@ MAPPE.gilda = {
 const FRUTTI = [[-32, -46], [-14, -52], [5, -58], [22, -46], [-6, -74], [18, -70], [33, -56], [-24, -62], [2, -84]];
 const CASELLA = 16;
 // Di quante caselle il disegno esce dalla sua base, di lato e in alto: serve a capire che cosa si è toccato
-const SPORGE = { torre: [0, 0], casa: [0, 1], rovina: [0, 1], locanda: [0, 1], forgia: [0, 1], sedeGilda: [0, 1], bancarella: [0, 1], manichino: [0, 1], grandeAlbero: [1, 4], pozzo: [0, 1], fontana: [0, 2], fossaComune: [0, 1], scaffale: [0, 1], rastrelliera: [0, 1], camino: [0, 1], armadio: [0, 1], specchio: [0, 1], alberoSecco: [1, 3], tomba: [0, 1], lapidi: [0, 0], casaStrega: [0, 2], calderone: [0, 1], sfera: [0, 1], gatto: [0, 0] };
+const SPORGE = { torre: [0, 0], casa: [0, 1], rovina: [0, 1], locanda: [0, 1], forgia: [0, 1], sedeGilda: [0, 1], bancarella: [0, 1], manichino: [0, 1], grandeAlbero: [1, 4], pozzo: [0, 1], fontana: [0, 2], fossaComune: [0, 1], vanga: [0, 1], registro: [0, 1], freccia: [0, 1], tombaBecchino: [0, 1], scaffale: [0, 1], rastrelliera: [0, 1], camino: [0, 1], armadio: [0, 1], specchio: [0, 1], alberoSecco: [1, 3], tomba: [0, 1], lapidi: [0, 0], casaStrega: [0, 2], calderone: [0, 1], sfera: [0, 1], gatto: [0, 0] };
 // La mappa com'è quando il villaggio è a quel livello. livelli: cambia a ognuno, fino a quello. tappe: cambia solo a quelli elencati
+// indagine: a che punto è la quest del becchino, e quali indizi si sono già trovati
 // tornati: chi si è riportato a casa. torna: c'è solo con quella persona; senza: c'è finché non torna
-function mappaDi(nome, livello, sede = 0, tornati = [], risorti = false) {
-  const m = MAPPE[nome], n = m.tappe ? Math.max(...m.tappe.filter(t => t <= livello)) : Math.min(livello, m.livelli || 1), ora = v => v.filter(o => (o.da || 1) <= n && n <= (o.fino || Infinity) && (!o.sede || o.sede.includes(sede)) && (!o.torna || tornati.includes(o.torna)) && (o.risorti ?? risorti) === risorti && !tornati.includes(o.senza));
+function mappaDi(nome, livello, sede = 0, tornati = [], risorti = false, { fase, trovati } = { fase: 0, trovati: [] }) {
+  const m = MAPPE[nome], n = m.tappe ? Math.max(...m.tappe.filter(t => t <= livello)) : Math.min(livello, m.livelli || 1), ora = v => v.filter(o => (o.da || 1) <= n && n <= (o.fino || Infinity) && (!o.sede || o.sede.includes(sede)) && (!o.torna || tornati.includes(o.torna)) && (o.risorti ?? risorti) === risorti && !tornati.includes(o.senza) && (!o.fase || o.fase.includes(fase)) && !trovati.includes(o.finoA));
   return { ...m, livello: n, oggetti: ora(m.oggetti), gente: ora(m.gente), azioni: ora(m.azioni), porte: ora(m.porte), luci: ora(m.luci) };
 }
 // Il nome dei disegni: mappa-borgo, poi mappa-borgo-2...

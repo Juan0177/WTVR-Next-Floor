@@ -129,6 +129,25 @@ class Attore {
     this.seguiFaro();
   }
   seguiFaro() { this.faro.setPosition(Math.round(this.x), Math.round(this.y)).setDepth(PIANI.ombre - 1); }
+  // Chi ha il nome nel registro del becchino: una fossa sotto ai piedi e la sua pagina piantata accanto. errori: quante volte la fossa è già scesa. Tre misure, sempre più larghe e più nere
+  scritto(si, errori = 0) {
+    if (!si) { this.fossa?.setVisible(false); this.pagina?.setVisible(false); return; }
+    const quanto = Math.min(2, errori), { bordo, terra, fondo, pagina } = ASPETTO.registro;
+    if (this.quantaFossa !== quanto) {
+      this.quantaFossa = quanto;
+      const g = (this.fossa ??= this.stanza.add.graphics()).clear(), p = (this.pagina ??= this.stanza.add.graphics()).clear(), rx = this.a.fianco + 9 + quanto * 3, ry = Math.round(rx * 0.36);
+      const buca = (r, su, colore) => { g.fillStyle(colore); for (let y = r - ry; y <= ry - r; y++) { const l = Math.round((rx - r) * Math.sqrt(1 - (y / (ry - r + 0.5)) ** 2)); g.fillRect(-l, y + su, l * 2, 1); } };
+      buca(-1, 0, bordo); buca(0, 0, terra[1]); buca(3, 0, terra[0]); buca(4, 1, fondo[quanto]);
+      for (const [x, y, l] of [[-0.95, 0.5, 5], [-0.4, 0.95, 6], [0.35, 1, 5], [0.9, 0.55, 6]]) { const X = Math.round(x * rx), Y = Math.round(y * ry); g.fillStyle(bordo); g.fillRect(X - 1, Y - 3, l + 2, 5); g.fillStyle(terra[1]); g.fillRect(X, Y - 2, l, 3); g.fillStyle(terra[2]); g.fillRect(X, Y - 2, l - 2, 1); }   // le zolle sull'orlo
+      const [carta, piega, riga, nome] = pagina, r = (x, y, l, a, c) => { p.fillStyle(c); p.fillRect(x, y, l, a); };
+      r(-7, -18, 14, 18, bordo); r(-6, -17, 12, 16, carta); r(3, -17, 3, 3, piega); r(-4, -14, 6, 1, riga); r(-4, -11, 8, 3, nome); r(-4, -6, 8, 1, riga); r(-4, -4, 5, 1, riga);
+      for (let i = 0; i <= quanto; i++) if (i) r(-6 + i * 3, -2, 2, 2, nome);   // un segno rosso per ogni volta che non si è fatto sentire
+    }
+    this.fossa.setVisible(true); this.pagina.setVisible(true);
+    this.seguiFossa();
+  }
+  // La fossa resta al suo posto anche quando lui va a colpire, così si vede sempre di chi è
+  seguiFossa() { const { x, y } = this.casa; this.fossa.setPosition(x, y).setDepth(PIANI.ombre - 1); this.pagina.setPosition(x - this.verso * (this.a.fianco + 5), y + 6).setDepth(PIANI.unita + y + 6); }
   segui() {                                   // l'ombra e la profondità stanno dietro allo sprite
     const terra = this.y + this.quota;
     this.ombra.setPosition(Math.round(this.x), terra);
@@ -140,6 +159,7 @@ class Attore {
     }
     if (this.cupola?.visible) this.seguiCupola();
     if (this.faro?.visible) this.seguiFaro();
+    if (this.fossa?.visible) this.seguiFossa();
   }
   async rientra() {
     if (this.vivo && (this.x !== this.casa.x || this.y !== this.casa.y)) await this.vai(this.casa.x, this.casa.y, 170);
@@ -157,6 +177,7 @@ class Attore {
     this.ombra.setVisible(false);
     this.proteggi(false);
     this.inPosa(false);
+    this.scritto(false);
     this.stanza.luci.spegni(this.luce);
   }
   // Chi è preso o in panchina non sta più in fila: al suo posto non c'è nessuno, finché non torna
@@ -174,6 +195,8 @@ class Attore {
     this.ombra.destroy();
     this.cupola?.destroy();
     this.faro?.destroy();
+    this.fossa?.destroy();
+    this.pagina?.destroy();
     this.sprite.destroy();
   }
 }
@@ -381,7 +404,7 @@ class Stanza extends Phaser.Scene {
   // ombre: al cimitero la stanza è quella del boss, ma di notte, e i nemici hanno il colore delle ombre
   ambiente(regione, piano, ombre = false) {
     const { piani, ...r } = ASPETTO.ambienti[regione], a = { ...r, ...piani[piano], ...(ombre && ASPETTO.ambienteOmbre) };
-    this.tintaNemici = ombre ? a.nemici : null;
+    this.tintaNemici = a.nemici ?? null;
     this.luci.buio = this.buio = a.buio;
     this.torcia.tinta = a.torcia;
     this.tintaEvoca = a.evoca;
