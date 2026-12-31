@@ -3,8 +3,9 @@
 // Giocatori: auto segue sempre il gioco, attento sbaglia una mossa su quattro, medio una su due. I buff li prendono a caso.
 // Squadre: proposte sono quelle che il gioco mette all'inizio, divise tiene insieme storia e gilda, miste ne mette metà e metà, acaso le tira a sorte.
 // Per ogni riga: stampede vinte, dove si cade (ondata), scontri vinti e round per scontro. Con "scontri" in fondo si gioca invece uno scontro alla volta a piena vita, e si legge ogni boss.
+// Con LIBERATO=dopo davanti (e la tappa pozzo o casa) si gioca dopo la liberazione: cinque e quattro, con John e Jane insieme nella prima e un turno in due; con LIBERATO=prima gli stessi progressi, ma quattro e quattro. Vedi prove/carica.js
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
-const { gildaCresciuta } = require('./carica'), { compraSala } = require('./simula-sala'), { DATI, creaRegole } = require('./carica')({ animali: true });
+const { gildaCresciuta } = require('./carica'), { compraSala } = require('./simula-sala'), { liberati } = require('./carica'), { DATI, creaRegole } = require('./carica')({ animali: true });
 const REGIONI = Object.keys(DATI.regioni), r = Math.random, seme = () => Math.floor(r() * 2 ** 31), scegli = l => l[Math.floor(r() * l.length)], SBAGLIA = { auto: 0, attento: 0.25, medio: 0.5 };
 
 const { HEALER = 'chierica', ULTI } = process.env;   // chi cura nella squadra della storia, e con quale ulti: HEALER=prefica ULTI=bloodCurse
@@ -12,6 +13,7 @@ function progressi(R, tappa) {
   const D = R.dati, metà = tappa === 'metà', p = R.nuoviProgressi(), fatte = REGIONI.slice(0, REGIONI.indexOf(metà ? 'giardino' : tappa) + 1);
   for (const id of fatte) p.completate[id] = p.vinti[id] = 1;
   p.quest = 3;
+  liberati(p);
   const massimo = Math.max(...fatte.map(id => DATI.regioni[id].livelloMassimo || 1)), livello = metà ? Math.round((massimo + DATI.regioni[fatte.at(-2)].livelloMassimo) / 2) : massimo;
   for (const id of Object.keys(DATI.personaggi)) { p.livelli[id] = livello; p.tempra[id] = 3; for (const k of DATI.personaggi[id].skill) p.livelliSkill[k] = R.massimoSkill(livello); }
   p.gilda = require('./carica').seiGilda(DATI);
@@ -26,12 +28,12 @@ function progressi(R, tappa) {
   if (ULTI) p.proprie[HEALER] = ULTI;
   return p;
 }
-const MISTE = [['lui', 'chierica', 'pietra', 'vera'], ['lei', 'fuochista', 'selva', 'juan']];
+const MISTE = [['lui', 'chierica', 'pietra', 'vera'], ['lei', 'fuochista', 'selva', 'juan']], MISTE_DOPO = [['lui', 'lei', 'chierica', 'pietra', 'vera'], ['fuochista', 'selva', 'juan', 'marina']];
 function squadre(R, p, come) {
-  if (come === 'miste') return MISTE;
-  const tutti = R.perStampede(p), storia = tutti.filter(id => !DATI.gilda.personaggi[id]), gilda = tutti.filter(id => DATI.gilda.personaggi[id]);
-  if (come === 'divise') return [storia.slice(0, DATI.stampede.quanti), R.squadraGilda(p, DATI.stampede.chiude)];
-  if (come === 'acaso') { const l = tutti.map(id => [r(), id]).sort((a, b) => a[0] - b[0]).map(x => x[1]); return [l.slice(0, DATI.stampede.quanti), l.slice(DATI.stampede.quanti, DATI.stampede.quanti * 2)]; }
+  if (come === 'miste') return p?.liberato ? MISTE_DOPO : MISTE;
+  const [prima, seconda] = R.quantiStampede(p), tutti = R.perStampede(p), storia = tutti.filter(id => !DATI.gilda.personaggi[id]), gilda = tutti.filter(id => DATI.gilda.personaggi[id]);
+  if (come === 'divise') return [storia.slice(0, prima), R.squadraGilda(p, DATI.stampede.chiude)];
+  if (come === 'acaso') { const l = tutti.map(id => [p.liberato && ['lui', 'lei'].includes(id) ? -1 : r(), id]).sort((a, b) => a[0] - b[0]).map(x => x[1]); return [l.slice(0, prima), l.slice(prima, prima + seconda)]; }
   return R.squadreProposte(p);
 }
 function scontro(R, s, giocatore) {

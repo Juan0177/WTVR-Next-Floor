@@ -1,4 +1,4 @@
-/* COMANDI: il messaggio, i punti abilità con l'Intesa, le mosse di chi è di turno (tre, o sei con Promessa da bambini) e il pulsante che annulla. Dove stanno lo dice scontro/posti.js. */
+/* COMANDI: il messaggio, i punti abilità con l'Intesa, le mosse di chi è di turno (tre, o sei con Promessa da bambini), il pulsante che nel turno in due fa agire l'altro e quello che annulla. Dove stanno lo dice scontro/posti.js. */
 Object.assign(Pannello.prototype, {
   disegnaMessaggio() {
     const p = this.partita, C = ASPETTO.colori, M = this.scena.formato.messaggio;
@@ -86,6 +86,23 @@ Object.assign(Pannello.prototype, {
       this.testo(r.x + r.l - 6 - this.larga(danno), giu + 2, danno, tinta);
       this.icona(r.x + r.l - 21 - this.larga(danno), giu, iconaSkill(di, id));
     });
+  },
+  // Il turno in due: chi altro può agire adesso. Due frecce, il volto e il nome; spento quando non è il momento di scegliere
+  disegnaCambio() {
+    const { cambio } = this.comandi(), chi = this.altroInTurno();
+    if (!cambio || !chi) return;
+    const p = this.partita, C = ASPETTO.colori, [x, y, l, a] = cambio, vivo = p.mioTurno && !!R.cambioAttore(p.stato), u = p.vista.get(chi.id), nome = this.nomeStretto(chi.id, l - 4), su = y + Math.floor((a - 50) / 2), fx = Controller.modo ? x + 5 : x + Math.floor((l - 11) / 2);
+    this.scheda(x, y, l, a, vivo ? C.scheda : C.spento, vivo ? C.oro : C.bordo);
+    this.scambio(fx, su + 2, vivo ? C.oro : C.tenue);
+    this.fondo.fillStyle(vivo ? this.colore(u) : C.bordo); this.fondo.fillRect(x + Math.floor((l - 20) / 2), su + 15, 20, 20);
+    this.ritratto(x + Math.floor((l - 20) / 2), su + 15, u).setAlpha(vivo ? 1 : 0.45);
+    this.testo(x + Math.floor((l - this.larga(nome) + 1) / 2), su + 38, nome, vivo ? C.testo : C.tenue);
+  },
+  // Due frecce, una avanti e una indietro: 11 per 9
+  scambio(x, y, colore, g = this.fondo) {
+    g.fillStyle(colore);
+    g.fillRect(x, y + 2, 9, 1); g.fillRect(x + 7, y + 1, 1, 3); g.fillRect(x + 6, y, 1, 5); g.fillRect(x + 8, y + 2, 2, 1);
+    g.fillRect(x + 2, y + 7, 9, 1); g.fillRect(x + 3, y + 6, 1, 3); g.fillRect(x + 4, y + 5, 1, 5); g.fillRect(x + 1, y + 7, 2, 1);
   },
   // Compare solo quando c'è qualcosa da lasciar perdere. Sta in basso nella scena, dalla parte dove non ci sono le targhe dei nemici
   disegnaAnnulla() {

@@ -3,7 +3,7 @@
 // ignora: come bravo, ma non conosce la regola della Padrona: guarda la mossa scritta su un lato, non quanto è cresciuta né che cosa succede a riprenderlo o a lasciarlo troppo indietro.
 // Casi: tutto ha comprato tutto quello che c'è fino al Pozzo, metà è molto più indietro. In Casa devono venire uguali: conta solo come si gioca.
 // Scelte, cioè che cosa si dimentica dopo i piani 3, 5 e 8: acaso, oppure tre lettere tra C (un compagno), U (le ulti), B (i buff), R (il riposo).
-// Squadre: i due compagni che vengono, con un più in mezzo: clara+bruno. Gli altri sono livia, brando, elio e fosca; tutte le prova tutte.
+// Squadre: i compagni che vengono, con un più in mezzo: con tre, clara+bruno+livia, è il gioco di adesso, in cinque con John e Jane in un turno solo; con due in quattro, ognuno con il suo turno, come prima. GUIDA=lei: il protagonista è Jane. Gli altri sono livia, brando, elio e fosca; tutte le prova tutte.
 // Per ogni riga: guardiano e boss battuti (vinti / iniziati, dal piano 1), run finite, dove si cade, round contro guardiano e boss, vita persa in media in un piano normale.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
 const { DATI, creaRegole } = require('./carica')({ animali: true });
@@ -22,7 +22,10 @@ function progressi(caso, squadra) {
   const p = R.nuoviProgressi(), idRegioni = Object.keys(DATI.regioni);
   for (const id of idRegioni.slice(0, idRegioni.indexOf('casa'))) p.completate[id] = 1;
   p.reclute = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo || R.comprabile(id));
-  p.scelte.storia[Z.posti] = squadra.split('+').map(x => CHI[x]);
+  const chi = squadra.split('+').map(x => CHI[x]);
+  if (chi.length > 2) p.liberato = 'lei';     // tornato chi mancava si è in cinque, con John e Jane in un turno solo
+  p.guida = process.env.GUIDA || p.guida;
+  for (const id of chi) if (!R.scegliRecluta(p, id)) throw new Error('non entra ' + id);
   if (caso === 'metà') return p;
   const q = R.allaPari(p, 'casa');
   return Object.assign(q, { gilda: null, completate: p.completate });

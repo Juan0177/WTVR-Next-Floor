@@ -157,6 +157,9 @@ Quando una mossa ritarda o anticipa qualcuno, il suo ritratto scorre fino al pos
 
 Prima di usare la mossa, accanto al danno o all'aiuto previsto una freccia dice di quanti posti si sposterebbe ognuno (`spostamentiPrevisti`): rossa verso destra se indietreggia, verde verso sinistra se avanza, grigia con 0 se non scavalca nessuno. C'è anche nelle intenzioni dei nemici che ritardano.
 
+### Il turno in due
+Finito il Mezzanino, John e Jane hanno una voce sola nella barra, quella della guida, con mezzo volto a testa: chi divide il turno sposta quella (`R.inBarra`, `conChi` in `scontro/turni.js`). Un ponte con due frecce lega le loro schede. Quando tocca a loro, accanto alle mosse c'è il pulsante che fa agire l'altro (`disegnaCambio` in `scontro/comandi.js`, `cambia` in `partita.js`): vale anche scegliere l'altro in scena o nella sua scheda, C sulla tastiera, LB o RB sul controller. Mosse, danni previsti e frecce passano subito all'altro. L'evento `cambiaAttore` arriva anche da solo, con Auto e quando chi agiva cade: allora lo dice un messaggio. Lo spiegano una scena al villaggio (`inDue` in `borgo.scene`), un consiglio (`turnoInDue`), la voce `turni` del glossario, la legenda di uno solo, la scheda e la pagina della squadra.
+
 ## La parata
 
 Quando un nemico colpisce chi è protetto dall'Assassino, lo scontro si ferma e compare la barra: rossa ai lati, gialla verso il centro e con una striscia verde stretta in mezzo, con un segno che ci scorre sopra. Un tocco ovunque, Spazio o Invio lo ferma. Sul verde la parata è perfetta, sul giallo è un blocco, sul rosso è fallita, come se non si tocca mai. x2 non accelera la barra, tranne quando para Auto.
@@ -237,7 +240,7 @@ Si collega, si preme un tasto qualsiasi e si gioca tutto da lì. I tasti si camb
 | A, B | Conferma, parla e para; indietro o annulla |
 | X | Nello scontro va alla prossima ulti pronta |
 | Y | Spiega le parole sottolineate, una per volta |
-| LB, RB | Tab prima e dopo |
+| LB, RB | Tab prima e dopo; nello scontro, con il turno in due, cambia chi agisce |
 | LT, RT | x2 e Auto; alla torre, zona sotto e sopra |
 | Menu | Menu; nello scontro la pausa; salta la scena di una zona |
 | L3 (levetta sinistra premuta) | Nello scontro i buff presi, o il bottino nei Sotterranei |
@@ -312,7 +315,7 @@ Una pagina sola (`squadra.js`) per la squadra della storia, per quella della gil
 
 La quarta parte della pagina (`salvate.js`). Si tengono pronte fino a 6 squadre per elenco (`squadreSalvate` in `DATI`), con elenchi separati per la storia, la gilda e la Stampede. Una squadra salvata tiene chi c'è e con quali ulti; il gear no, perché è addosso alle persone. Ogni casella ha il suo pulsante, quindi una squadra va in campo con un tocco solo; toccando il resto si leggono le ulti di ognuno, e da lì si cambia nome, si sovrascrive e si elimina, con un secondo tocco di conferma. Quella uguale alla squadra di adesso è segnata "In campo".
 
-Le regole (`squadraAdesso`, `salvaSquadra`, `mancaSalvata`, `richiamaSquadra`) mettono in campo una squadra intera o non cambiano niente, e dicono perché: qualcuno che non c'è, posti che non bastano (anche per le squadre della Stampede salvate quando erano da sei), due con lo stesso ruolo, uno in tutte e due le squadre, una ulti bloccata. Stanno in `progressi.salvate`: una voce rovinata si butta senza perdere il resto. Prove: `prove/salvate.js`.
+Le regole (`squadraAdesso`, `salvaSquadra`, `mancaSalvata`, `richiamaSquadra`) mettono in campo una squadra intera o non cambiano niente, e dicono perché: qualcuno che non c'è, posti che non bastano (anche per le squadre della Stampede e della gilda salvate quando erano da sei), due con lo stesso ruolo, uno in tutte e due le squadre, una ulti bloccata. Stanno in `progressi.salvate`: una voce rovinata si butta senza perdere il resto. Prove: `prove/salvate.js`.
 
 ## La scelta del buff
 

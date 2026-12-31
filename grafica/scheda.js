@@ -191,9 +191,11 @@ Object.assign(Schermate.prototype, {
       if (piu) f.testo(fine - verde + 5, y + 6, piu, piu[0] === '+' ? C.bene : C.male);
       f.y += riga + 4;
     };
-    const righe = voci.map(({ nome, valore, piu }) => mette(icone[nome], this.s(nome), valore, piu, undefined, TESTI[p.lingua].grafica.scheda.corti[nome]));
+    const inDue = pr === p.progressi && this.turnoInDue(id), passo = nome => (inDue && nome === 'velocita' && id === pr.guida ? this.conSegno(Math.round((D.generali.turnoUnico.velocita - 1) * 100)) + '%' : '');   // il turno in due con John o Jane
+    const righe = voci.map(({ nome, valore, piu }) => mette(icone[nome], this.s(nome), valore, [piu, passo(nome)].filter(Boolean).join(' '), undefined, TESTI[p.lingua].grafica.scheda.corti[nome]));
     if (effetto) righe.push(mette(effetto, this.s('effetto'), p.t(`effettiCritici.${effetto}.nome`), '', C.oro));
     f.colonne(righe, 168);
+    if (inDue) { f.y += 2; f.paragrafo(`${inDue} ${this.sq('turnoInDue.scegli')}`, C.oro); }
     const tutte = R.statistiche(pr, id);
     if (tutte.scala) { f.y += 2; f.paragrafo(this.daScala(tutte), C.testo); f.y -= 6; }
     const testi = this.altriEffetti(tutte).filter(k => tutte[k] !== (k.startsWith('molt') ? 1 : 0)).map(k => this.effettoSubstat(k, tutte[k]) || this.effettoGear(k, tutte[k]));

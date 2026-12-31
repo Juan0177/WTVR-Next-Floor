@@ -3,9 +3,11 @@
 // Le percentuali sono run finite dal piano 1 al boss: con "attento", che sbaglia una mossa su quattro, devono restare vicine a 60.
 // Al posto del numero di casi si può scrivere tutto: ogni combinazione di compagni, con tutto comprato, per chi ha appena finito quella zona e per chi le ha finite tutte, e la gilda, cresciuta e appena assunta.
 // tara: node prove/simula-adatta.js tara [casi per zona] [zone] [file] cerca, per ogni caso, di quanto servirebbe moltiplicare i nemici per arrivare a 60, e lo scrive nel file; poi dice per quanto moltiplicare vita e danno di ogni zona. Quando cambiano personaggi o nemici basta tara tutto.
+// Con LIBERATO=dopo davanti si gioca dopo la liberazione, John e Jane con un turno in due, in cinque e la gilda in quattro; con LIBERATO=prima gli stessi casi ma in sei e con un turno a testa. Tutto comprato, metà casi della storia e metà della gilda, con HEALER=prefica cura lei: vedi prove/carica.js
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
-const { DATI, SEGUE, GIOCATORI, creaRegole, para, truccatore } = require('./simula'), { compraSala } = require('./simula-sala');
+const { DATI, SEGUE, GIOCATORI, creaRegole, para, truccatore } = require('./simula'), { compraSala } = require('./simula-sala'), { LIBERATO, liberati } = require('./carica');
 const R = creaRegole(DATI), D = R.dati, ZONE = Object.keys(DATI.regioni), r = Math.random, scegli = l => l[Math.floor(r() * l.length)], tra = (a, b) => a + r() * (b - a);
+const ALTRO_HEALER = process.env.HEALER === 'prefica' ? 'chierica' : 'prefica';   // solo con LIBERATO: chi non cura nella squadra della storia
 const ERRORI = { perfetto: 0, auto: 0, bravo: 0.1, attento: 0.25, medio: 0.5 };
 
 // Chi ha finito le zone fino a "fino". cura: da 0 a 1, quanto ha comprato di quello che c'è. cresciuta: lo stesso per la gilda, che arriva al livello 1 e senza niente
@@ -13,6 +15,7 @@ function progressi(fino, cura, chi, cresciuta = 1) {
   const p = R.nuoviProgressi(), fatte = ZONE.slice(0, fino + 1);
   for (const id of fatte) { p.completate[id] = 1; p.scalati[id] = 10; }
   for (const id of Object.keys(p.vinti)) p.vinti[id] = fatte.includes(R.postoCapo(id)?.regione) ? 1 : 0;
+  liberati(p);
   const massimo = R.massimoEroi(p), pari = Math.max(1, Math.round(massimo * (0.6 + 0.4 * cura))), gilda = p.completate.tribunale > 0;
   if (gilda) { p.quest = 3; Object.assign(p, R.tuttaLaGilda({ ...p, gilda: [] })); }
   const nuovo = id => Object.hasOwn(DATI.gilda.personaggi, id), quanta = id => (nuovo(id) ? cura * cresciuta : cura);
@@ -41,6 +44,12 @@ function progressi(fino, cura, chi, cresciuta = 1) {
 }
 // Un caso: da dove viene la squadra e chi c'è
 function casoCaso(zona) {
+  if (LIBERATO) {
+    const chi = !R.conMete(zona) && r() < 0.5 ? 'gilda' : 'storia', fino = scegli(['mezzanino', 'casa']), p = progressi(ZONE.indexOf(fino), 1, chi);
+    for (const id of p.reclute) R.lasciaRecluta(p, id);
+    for (const id of p.reclute.filter(id => id !== ALTRO_HEALER).sort(() => r() - 0.5)) R.scegliRecluta(p, id, false, zona);   // squadra sempre piena
+    return { zona, fino, cura: 1, chi, p, ids: chi === 'gilda' ? [...p.gilda].sort(() => r() - 0.5).slice(0, R.postiGilda(p, zona)) : null };
+  }
   const z = ZONE.indexOf(zona), fino = z + Math.floor(r() * (ZONE.length - z)), due = R.conMete(zona), cura = scegli([1, 1, tra(0.5, 1), tra(0.3, 1)]);
   const chi = !due && fino >= ZONE.indexOf('tribunale') && r() < 0.35 ? 'gilda' : !due && r() < 0.15 ? 'pochi' : 'storia', p = progressi(fino, cura, chi, scegli(due ? [1, 1, tra(0.7, 1)] : [1, 1, 0, tra(0, 1)]));
   const ids = chi === 'gilda' ? [...p.gilda].sort(() => r() - 0.5).slice(0, r() < 0.6 ? 6 : 3 + Math.floor(r() * 3)) : null;
@@ -153,9 +162,12 @@ else if (require.main === module) {
     }
     console.log('zona         finite fino a  comprato  ' + nomi.map(x => x.padStart(8)).join('') + '  squadra');
     for (const zona of zone) {
-      const suoi = esiti.filter(e => e.zona === zona).sort((a, b) => ZONE.indexOf(a.fino) - ZONE.indexOf(b.fino)), medie = nomi.map((_, i) => suoi.map(e => e.esiti[i]));
+      const suoi = esiti.filter(e => e.zona === zona).sort((a, b) => ZONE.indexOf(a.fino) - ZONE.indexOf(b.fino));
       for (const e of suoi) console.log(zona.padEnd(13) + e.fino.padEnd(15) + pc(e.cura) + '     ' + e.esiti.map(x => pc(x).padStart(8)).join('') + '  ' + (e.due ? 'due squadre: ' : e.tipo === 'gilda' ? 'gilda: ' : e.tipo === 'nuova' ? 'gilda appena assunta: ' : '') + e.chi.join(' '));
-      console.log(`${zona}: in media ${medie.map((l, i) => { const m = l.reduce((a, b) => a + b, 0) / l.length; return `${nomi[i]} ${pc(m).trim()} (da ${pc(Math.min(...l)).trim()} a ${pc(Math.max(...l)).trim()}, scarto ${pc(Math.sqrt(l.reduce((t, x) => t + (x - m) ** 2, 0) / l.length)).trim()})`; }).join(', ')}\n`);
+      const inMedia = (chi, suoi) => suoi.length && console.log(`${chi}: in media ${nomi.map((nome, i) => { const l = suoi.map(e => e.esiti[i]), m = l.reduce((a, b) => a + b, 0) / l.length; return `${nome} ${pc(m).trim()} (da ${pc(Math.min(...l)).trim()} a ${pc(Math.max(...l)).trim()}, scarto ${pc(Math.sqrt(l.reduce((t, x) => t + (x - m) ** 2, 0) / l.length)).trim()})`; }).join(', ')}`);
+      if (LIBERATO && !R.conMete(zona)) for (const tipo of ['storia', 'gilda']) inMedia(`${zona}, ${tipo}`, suoi.filter(e => e.tipo === tipo));
+      inMedia(zona, suoi);
+      console.log();
     }
   };
   for (let i = 0; i < Math.min(require('node:os').availableParallelism(), lavori.length); i++) {

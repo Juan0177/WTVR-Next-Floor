@@ -35,7 +35,7 @@ function conSquadre(p, regione, storia, gilda) {
 }
 function tutteLeSquadre(regione, quale) {
   const p = progressi(regione, 'tutto');
-  if (quale === 'gilda') return scelte4(p.gilda, R.postiGilda(regione)).map(gilda => ({ gilda }));
+  if (quale === 'gilda') return scelte4(p.gilda, R.postiGilda(p, regione)).map(gilda => ({ gilda }));
   return scelte4(p.reclute, R.postiCompagni(p, regione)).filter(l => new Set(l.map(id => DATI.personaggi[id].ruolo)).size === l.length).map(storia => ({ storia }));
 }
 function progressi(regione, casoArmi) {

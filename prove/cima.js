@@ -303,8 +303,8 @@ test('il Resto giusto vale per un attacco solo', () => {
 });
 
 // --- La zona ---
-test('si sale in quattro, e nei primi due piani ci sono sempre tre o quattro nemici e uno che cura', () => {
-  const Z = DATI.regioni.cima; assert.equal(Z.posti, 4);
+test('si sale in cinque, come ovunque da quando è tornato chi era stato rapito, e nei primi due piani ci sono sempre tre o quattro nemici e uno che cura', () => {
+  const Z = DATI.regioni.cima; assert.equal(Z.posti, DATI.generali.ritrovati.storia); assert.equal(Z.posti, 5);
   for (const x of Z.piani.slice(0, 2)) for (const { nemici } of x.gruppi) { assert.ok([3, 4].includes(nemici.length), nemici.join()); assert.ok(nemici.some(t => DATI.nemici[t].schema.some(a => DATI.azioniNemici[a].tipo === 'cura')), nemici.join()); }
   const s = alPiano(1), c = s.nemici.find(n => n.tipo === 'cappotto'), altro = s.nemici.find(n => n !== c);
   R.scegliPaga(s, ['lui']); c.turni = DATI.nemici.cappotto.schema.indexOf('rammenda'); for (const u of [...s.eroi, ...s.nemici]) u.attesa = 90; c.attesa = 1;

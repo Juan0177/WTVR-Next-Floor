@@ -178,10 +178,10 @@ test('borgo: le scene in due aspettano che torni chi manca', async () => {
 
 test('fine della run: chi è tornato, chi gli ha lasciato il posto e la zona che si riapre', () => ogni((formato, lingua, senza, caso) => {
   const S = pagina('torre', senza, formato, lingua, pr => { pr.completate.casa = pr.scalati.casa = pr.completate.cima = pr.scalati.cima = 0; for (const id of pr.reclute) R.scegliRecluta(pr, id, false); }), { partita: p } = S, pr = p.progressi;
-  const s = p.stato = R.iniziaRun(pr, 5, false, D.rapimento.zona), ultimo = R.squadra(pr).at(-1);
+  const s = p.stato = R.iniziaRun(pr, 5, false, D.rapimento.zona), erano = R.squadra(pr).slice(1);
   s.fase = 'vittoria'; s.piano = R.pianiDi(D.rapimento.zona).length; s.completate[D.rapimento.zona] = 1;
   R.incassa(pr, s);
-  assert.equal(pr.rapito, null); assert.equal(s.liberato.chi, senza); assert.equal(s.liberato.aCasa.length, 1, `era l'ultimo: ${ultimo}`);
+  assert.equal(pr.rapito, null); assert.equal(s.liberato.chi, senza); assert.equal(erano.length, 5); assert.equal(R.squadra(pr).length, 5); assert.deepEqual(s.liberato.aCasa, erano.filter(id => !R.squadra(pr).includes(id))); assert.equal(s.liberato.aCasa.length, 2);
   S.taglia = function (x, y, l, a, contenuto) { Object.assign(this, { vista: { x, y, l, a }, massimo: Math.max(0, contenuto - a) }); };
   Object.assign(p.borgo, { arriva() {}, novita: true }); p.schermate = S;
   S.luogo = 'riepilogo'; S.rifai();
