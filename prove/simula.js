@@ -25,9 +25,8 @@ const auto = { mossa: (R, s) => R.sceltaAutomatica(s), ulti: (R, s) => R.ultiAut
 // Sacerdotessa solo Luce, John solo Fendente, Jane solo Freccia gelida (Freccia se mancano i punti), sempre sul nemico con meno vita
 const gelo = {
   mossa(R, s) {
-    const bersaglio = R.vivi(s.nemici).reduce((a, b) => (b.pv < a.pv ? b : a)).id;
-    if (DATI.personaggi[s.attore].ruolo !== 'protagonista') return { skill: DATI.personaggi[s.attore].skill[0], bersaglio };
-    return { skill: s.attore === 'lui' ? 'fendente' : R.blocco(s, 'frecciaGelida') ? 'freccia' : 'frecciaGelida', bersaglio };
+    const base = DATI.personaggi[s.attore].skill[0], skill = s.attore === 'lei' && !R.blocco(s, 'frecciaGelida') ? 'frecciaGelida' : base;
+    return { skill, bersaglio: R.bersagliValidi(s, skill).reduce((a, b) => (b.pv < a.pv ? b : a)).id };
   },
   ulti: () => null,
 };

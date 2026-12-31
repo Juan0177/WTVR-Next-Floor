@@ -801,7 +801,7 @@ const DATI = {
           { nemici: ['incudine', 'automa', 'fornace', 'oliatrice'], vita: 2.7, danno: 2.12 },
         ] },
         { riposo: true },
-        { torre: { vita: 1.43, danno: 1.43 }, gruppi: [
+        { torre: { vita: 1.63, danno: 1.58 }, gruppi: [
           { nemici: ['colosso'],                           vita: 1.0, danno: 1.0 },
         ] },
       ],
@@ -909,7 +909,7 @@ const DATI = {
           { nemici: ['lanciere', 'vetraia', 'specchiera', 'coppiera'], vita: 2.37, danno: 2.29 },
         ] },
         { riposo: true },
-        { torre: { vita: 1.46, danno: 1.46 }, gruppi: [
+        { torre: { vita: 1.51, danno: 1.5 }, gruppi: [
           { nemici: ['regina'],                                    vita: 1, danno: 1 },
         ] },
       ],
@@ -1018,7 +1018,7 @@ const DATI = {
           { nemici: ['buttafuori', 'maschera', 'truccatrice', 'prestigiatore', 'rammendatrice'], vita: 0.895, danno: 0.841 },
         ] },
         { riposo: true },
-        { torre: { vita: 2.01, danno: 2.01 }, gruppi: [
+        { torre: { vita: 2.09, danno: 2.09 }, gruppi: [
           { nemici: ['impresario'], vita: 1, danno: 1 },
         ] },
       ],
