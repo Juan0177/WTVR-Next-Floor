@@ -86,6 +86,18 @@ test('torre: ripartendo da un guardiano si legge la ulti di chi è rimasto', () 
   S.vai('squadraTorre'); controlla(S, caso + ', squadra salvata'); assert.ok(scritto(S).includes(sua), caso);
 }));
 
+test('torre: la ulti che si legge è quella con cui si entra, da capo o dal guardiano', () => {
+  for (const senza of [...VITTIME, null]) for (const riparte of [false, true]) {
+    const io = altro(senza || 'lei'), sole = R.ultiSole(io), S = pagina('torre', senza, FORMATI[0], 'it', (pr, S) => {
+      pr.proprie[io] = sole[2];
+      pr.ripartenza = { regione: 'fucina', piano: 6, ulti: pr.ulti, compagni: R.squadra(pr).filter(id => !VITTIME.includes(id)), buff: [], energia: 0, energie: {}, proprie: senza ? { [io]: sole[1] } : {}, roundPrecedenti: 0, offerta: null };
+      Object.assign(S, { regioneScelta: 'fucina', dalGuardiano: riparte });
+    }), s = R.nuovaRun(1, S.partita.progressi, riparte, 'fucina');
+    assert.equal(S.riparte(), riparte);
+    assert.equal(S.ultiInCampo(), senza ? s.eroi.find(e => e.id === io).ulti : s.ulti, `senza ${senza}, riparte ${riparte}`);
+  }
+});
+
 test('squadra: chi manca non c\'è, il suo posto è di tutti e la guida dice perché resta', () => ogni((formato, lingua, senza, caso) => {
   const S = pagina('torre', senza, formato, lingua), { partita: p } = S, pr = p.progressi, M = S.diStoria();
   assert.equal(M.gruppi[0].posti, R.postiCompagni(pr) + 1);
@@ -143,7 +155,7 @@ test('glossario e numeri di coppia si leggono anche in uno solo', () => {
 });
 
 test('pannello: energia e Intesa di coppia solo se ci sono tutti e due', () => {
-  const codice = require('./pannello'), testo = codice.match(/ {2}coppia\(\) \{[\s\S]*?\n {4}return [^\n]*\}\n/)[0], coppia = new Function('R', `return { ${testo.trim()} };`)(R);
+  const codice = require('./pannello'), testo = codice.match(/ {2}coppia\(\) \{[\s\S]*?\n {2}\}\n/)[0], coppia = new Function('R', `return { ${testo.trim()} };`)(R);
   const quanti = stato => coppia.coppia.call({ partita: { stato } }).length, p = tutto(R.nuoviProgressi());
   assert.equal(quanti(R.nuovaRun(1, p, false, 'fucina')), 2);
   assert.equal(quanti(null), 2);
