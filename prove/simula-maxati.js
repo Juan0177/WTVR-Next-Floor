@@ -7,6 +7,7 @@
 // tara: node prove/simula-maxati.js tara [run per zona] [zone]: prova nemici più e meno forti e dice per quanto moltiplicare vita e danno di quei piani per arrivare agli obiettivi (OBIETTIVI, qui sotto).
 // FORZE='{"arena":{"sale":[1.1,1.1],"5":[1,1],"dopo":[1,1],"10":[1.2,1.1]}}' moltiplica vita e danno di quei piani senza toccare i dati. PROCESSI=2 usa meno processori. SENZA='elio,zaira' lascia fuori qualcuno.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
+const premio = require('./premio');
 const TRATTI = ['sale', '5', 'dopo', '10'], tratto = piano => (piano < 5 ? 'sale' : piano === 5 ? '5' : piano < 10 ? 'dopo' : '10');
 const OBIETTIVI = { sale: 0.97, 5: 0.9, dopo: 0.97, 10: 0.78 };
 const IGNARO = { cripta: 'dritto', fucina: 'ignoraCalore', arena: 'ignoraPubblico', castello: 'cieco', osservatorio: 'ignora', teatro: 'ignoraPosa', tribunale: 'ignoraLeggi', giardino: 'ignoraPresi', pozzo: 'bravo' };
@@ -45,7 +46,7 @@ function gioca({ S, R, D }, s, nome) {
   while (R.inCorso(s) && R.round(s) <= 60) {
     esiti.piano = s.piano; if ((s.piano === 5 || s.piano === 10) && ['avanza', 'azione', 'parata'].includes(s.fase)) esiti['r' + s.piano] = R.round(s);
     if (s.fase === 'schieramento') { schiera(R, s); R.entraMeta(s); continue; }
-    if (s.fase === 'buff') { S.truccatore(R, s); R.scegliBuff(s, scegli(s.offerta)); continue; }
+    if (s.fase === 'buff') { S.truccatore(R, s); premio(R, s, scegli(s.offerta)); continue; }
     if (s.fase === 'percorso') { const buone = s.strade.flatMap((x, i) => (x.premio === 'oro' ? [] : [i])); R.scegliStrada(s, buone.length ? scegli(buone) : 0); continue; }
     if (s.fase === 'riposo') {
       S.truccatore(R, s);

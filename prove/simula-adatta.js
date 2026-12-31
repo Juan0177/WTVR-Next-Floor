@@ -6,6 +6,7 @@
 // Con LIBERATO=dopo davanti si gioca dopo la liberazione, John e Jane con un turno in due, in cinque e la gilda in quattro; con LIBERATO=prima gli stessi casi ma in sei e con un turno a testa. Tutto comprato, metà casi della storia e metà della gilda, con HEALER=prefica cura lei: vedi prove/carica.js
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
 const { DATI, SEGUE, GIOCATORI, creaRegole, para, truccatore } = require('./simula'), { compraSala } = require('./simula-sala'), { LIBERATO, liberati } = require('./carica');
+const premio = require('./premio');
 const R = creaRegole(DATI), D = R.dati, ZONE = Object.keys(DATI.regioni), r = Math.random, scegli = l => l[Math.floor(r() * l.length)], tra = (a, b) => a + r() * (b - a);
 const ALTRO_HEALER = process.env.HEALER === 'prefica' ? 'chierica' : 'prefica';   // solo con LIBERATO: chi non cura nella squadra della storia
 const ERRORI = { perfetto: 0, auto: 0, bravo: 0.1, attento: 0.25, medio: 0.5 };
@@ -89,7 +90,7 @@ function gioca(s, nome) {
   const sbaglia = ERRORI[nome];
   while (R.inCorso(s) && R.round(s) <= 60) {              // oltre i 60 round uno scontro non finisce più: conta come perso
     if (s.fase === 'schieramento') { schiera(s); R.entraMeta(s); continue; }
-    if (s.fase === 'buff') { truccatore(R, s); R.scegliBuff(s, scegli(s.offerta)); continue; }
+    if (s.fase === 'buff') { truccatore(R, s); premio(R, s, scegli(s.offerta)); continue; }
     if (s.fase === 'percorso') { const buone = s.strade.flatMap((x, i) => (x.premio === 'oro' ? [] : [i])); R.scegliStrada(s, buone.length ? scegli(buone) : 0); continue; }
     if (s.fase === 'riposo') {
       truccatore(R, s);

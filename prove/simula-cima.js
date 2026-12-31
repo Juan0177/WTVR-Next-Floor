@@ -10,6 +10,7 @@
 // Per ogni riga: prove vinte ai piani 1, 2, dal Portinaio e dalla Torre; run finite senza perdere mai; dove si cade alla prima prova (piano, o piano/barra contro i capi); round; errori, cioè round pagati da chi non doveva; premi.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
 const { DATI, creaRegole } = require('./carica')({ animali: true });
+const premio = require('./premio');
 // Per tarare senza toccare i dati: MOLT='{"torre":[1.5,1.2,1]}' moltiplica vita, attacco e velocità di quei nemici, REGOLA='{"torre":{"cresce":0.5}}' cambia la loro regola, GENERALI='{"cresce":0.3}' i numeri dei nemici normali
 for (const [id, [vita, attacco, velocita = 1]] of Object.entries(JSON.parse(process.env.MOLT || '{}'))) { const n = DATI.nemici[id], k = n.regola || n; n.vita *= vita; n.attacco *= attacco; n.velocita *= velocita; k.uguali *= attacco; }
 for (const [id, regola] of Object.entries(JSON.parse(process.env.REGOLA || '{}'))) Object.assign(DATI.nemici[id].regola, regola);
@@ -61,7 +62,7 @@ function gioca({ giocatore: chi, caso, squadra }, t) {
     else if (s.fase === 'avanza') ev = R.avanza(s);
     else if (s.fase === 'azione') { const m = r() < acaso ? mossaACaso(s) : R.sceltaAutomatica(s); ev = R.esegui(s, m.skill, m.bersaglio); if (!ev) throw new Error('mossa rifiutata ' + m.skill); }
     else if (s.fase === 'parata') ev = R.risolviParata(s, difende());
-    else if (s.fase === 'buff') R.scegliBuff(s, scegli(s.offerta));
+    else if (s.fase === 'buff') premio(R, s, scegli(s.offerta));
     else if (s.fase === 'riposo') R.riposa(s, 'cura');
     t.premi += ev.filter(x => x.tipo === 'premioRegola').length;
     if (!lotta || LOTTA.includes(s.fase)) continue;
