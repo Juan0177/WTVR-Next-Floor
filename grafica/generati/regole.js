@@ -502,7 +502,7 @@ const DATI = {
     scriveDue:     { tipo: 'scrive', quanti: 2, riserva: 'badilata' },
     badilata:      { tipo: 'colpo', molt: 1.5 },
     timbro:        { tipo: 'colpo', molt: 1 },
-    strigliata:    { tipo: 'colpo', molt: 0.8, lento: 1 },
+    strigliata:    { tipo: 'colpo', molt: 0.8, ritarda: 20 },
     straordinari:  { tipo: 'colpo', molt: 0.45, tutti: true },
     trattenuta:    { tipo: 'colpo', molt: 0.8, rubaPunti: 1 },
     penale:        { tipo: 'colpo', molt: 1.5 },
