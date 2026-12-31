@@ -140,6 +140,13 @@ test('personaggi: chi manca non ha la tab e non si può diventare lui', () => og
   p.stato = R.nuovaRun(1, p.progressi, false, D.rapimento.zona); p.guida(senza);
   assert.equal(p.stato.guida, altro(senza));
 }));
+test('scheda e squadra: di chi è rimasto si apre la ulti in solitaria, e il suo ruolo non promette quella in due', () => ogni((formato, lingua, senza, caso) => {
+  const io = altro(senza), S = pagina('eroi', senza, formato, lingua, (pr, S) => { S.ramo = io; S.parte = 'ulti'; S.ultiVista = null; }), { partita: p } = S;
+  assert.equal(S.ultiVista, R.solaDi(p.progressi, io), caso); assert.equal(S.elencoUlti[0], R.ultiSole(io)[0]); controlla(S, caso);
+  Object.assign(S, { parte: 'membri', chiVisto: io }); S.vai('squadraTorre'); controlla(S, caso);
+  const parla = k => S.cornice.aCapo(S.sq('ruoli.protagonista.' + k), 999)[0].split(' ').slice(0, 3).join(' ');
+  assert.ok(scritto(S).includes(parla('solo')) && !scritto(S).includes(parla('testo')), `${caso}: ${scritto(S)}`);
+}));
 test('skill tree: il ramo di coppia si legge ma è spento, e i nodi restano dove sono', () => ogni((formato, lingua, senza, caso) => {
   const S = pagina('albero', senza, formato, lingua, (pr, S) => { S.ramo = 'coppia'; pr.nodi = pr.nodi.filter(id => DATI.nodi[id].ramo !== 'coppia' || !R.nodoPrecedente(id)); }), pr = S.partita.progressi, nodi = [...pr.nodi];
   assert.equal(S.ramo, 'coppia'); assert.ok(scritto(S).includes(frase(lingua, 'coppia', S)), `${caso}: ${scritto(S)}`);

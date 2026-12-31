@@ -188,7 +188,9 @@ Object.assign(Schermate.prototype, {
     c.testo(x + 34, y + 1, this.accorcia(c, p.nomeEroe(id), meta - 34), C.oro);
     c.testo(x + 34, y + 15, this.accorcia(c, [classe || this.sq(`ruoli.${ruolo}.nome`), elemento && p.t('gilda.elementi.' + elemento)].filter(Boolean).join(', '), meta - 34), C.tenue);
     let Y = y + 34;
-    for (const r of c.aCapo(this.sq(`ruoli.${ruolo}.testo`), meta)) { c.testo(x, Y, r, C.testo); Y += 14; }
+    // Senza l'altro, in squadra o al villaggio, non ha né Intesa né ulti in due: dalla prima Stampede ne ha una sua
+    const solo = R.soleAperte(p.progressi) && (p.progressi.rapito ? ruolo === 'protagonista' : M.gruppi.some(g => R.daSoloIn(g.ids, id)));
+    for (const r of c.aCapo(this.sq(`ruoli.${ruolo}.${solo ? 'solo' : 'testo'}`), meta)) { c.testo(x, Y, r, C.testo); Y += 14; }
     if (mossa.nota) { Y += 4; for (const r of c.aCapo(mossa.nota, meta)) { c.testo(x, Y, r, C.oro); Y += 14; } }
     // Con chi si combina, in due colonne se il riquadro è basso
     const X = basso ? x + meta + tra : x, righe = this.legamiDi(M, id).map(k => { const da = Math.min(k.chi.length, 3) * 22 + 4; return { ...k, da, testo: c.aCapo(k.nomi, meta - da) }; });
