@@ -962,7 +962,7 @@ const DATI = {
           { nemici: ['planetario', 'lustralenti', 'cometa', 'guardastelle', 'lunaria'], vita: 2.14, danno: 2.13 },
         ] },
         { riposo: true },
-        { torre: { vita: 2.3, danno: 2.3 }, gruppi: [
+        { torre: { vita: 2.53, danno: 2.53 }, gruppi: [
           { nemici: ['astronoma'], vita: 1, danno: 1 },
         ] },
       ],
@@ -1071,7 +1071,7 @@ const DATI = {
           { nemici: ['gendarme', 'boia', 'testimone', 'scrivano', 'garante'], vita: 1.02, danno: 0.932 },
         ] },
         { riposo: true },
-        { torre: { vita: 2.7, danno: 3 }, gruppi: [
+        { torre: { vita: 3.24, danno: 3.6 }, gruppi: [
           { nemici: ['giudice'], vita: 1, danno: 1 },
         ] },
       ],
@@ -1810,7 +1810,7 @@ const DATI = {
       riflesso:    { vita: 1.5, danno: 0.39, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.7 }, gilda: { vita: 1.73, danno: 0.9, senza: { vita: 1.7, danno: 0.74 } } },
       custode:     { vita: 1.55, danno: 0.315, nodi: { vita: 0.8, danno: 1.6 }, tratti: { vita: 1.1, danno: 1.2 }, gilda: { vita: 2.68, danno: 1.27, senza: { vita: 1.72, danno: 0.74 } } },
     },
-    becchino: { vita: 23, danno: 0.71, nodi: { vita: 0.8, danno: 2.9 }, tratti: { vita: 0.4, danno: 0.4 }, inUno: { vita: 0.65, danno: 0.5 } },
+    becchino: { vita: 20, danno: 0.6, nodi: { vita: 0.8, danno: 2.9 }, tratti: { vita: 0.4, danno: 0.4 }, inUno: { vita: 0.65, danno: 0.5 } },
   },
   oltre: { colpi: { velocita: 1, danniSkill: 0.6, danniUlti: 0.3, ricarica: 0.003 }, vita: { para: 1, difesaPiu: 1, velocita: 0.3, piuCure: 0.003, cureRicevute: 0.4, ricarica: 0.002 } },
   adatta: {
