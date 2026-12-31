@@ -287,10 +287,12 @@ class Borgo extends Phaser.Scene {
       if (ora - (this.girato || 0) < ASPETTO.borgo.giro) return;
       return this.tenta(verso, resto);
     }
-    if (!this.strada && this.destinazione) this.riprende();
+    if (!this.strada && this.destinazione) this.riprende(ora);
     if (!this.strada) return;
     const { passi, verso: infine, persona } = this.strada;
-    if (passi.length) { if (!this.tenta(passi.shift(), resto)) this.strada = null; return; }
+    const ultima = passi.length < 2 && this.destinazione?.area === this.nome;
+    if (passi.length) { if (!this.tenta(passi.shift(), resto)) this.strada = null; else if (ultima) this.destinazione = null; return; }
+    if (ultima) this.destinazione = null;
     this.strada = null;
     if (!infine) return;
     if (persona) this.capo.guarda(persona); else { this.capo.verso = infine; this.capo.disegna(); }

@@ -96,6 +96,18 @@ test('si cammina fino al luogo scelto e lo si usa, anche passando da un\'area al
     if (pagina) assert.equal(b.partita.aperte.at(-1), pagina);
   }
 });
+test('chi passeggia e si mette in mezzo non ferma la camminata', async () => {
+  // Uno arriva sulla prossima casella mentre si cammina: ci si gira intorno. L'altro sta per un po' davanti alla porta: si aspetta che si sposti
+  const p = [9, TUTTE, p => { p.gilda = [...GILDA]; }], b = villaggio(...p), libera = b.libera; let muro = null;
+  b.libera = function (x, y) { return !(muro && muro[0] === x && muro[1] === y) && libera.call(this, x, y); };
+  b.vaiAlLuogo('borgo', 'negozio');
+  await cammina(b, (b, i) => { if (!muro && i > 5 && b.strada?.passi.length > 2) { const [dx, dy] = { su: [0, -1], giu: [0, 1], sinistra: [-1, 0], destra: [1, 0] }[b.strada.passi[0] || b.capo.verso]; muro = [b.capo.x + dx, b.capo.y + dy]; } });
+  assert.ok(muro); assert.equal(b.nome, 'emporio');
+  b.arriva('borgo', 'inizio'); await cammina(b); muro = [5, 13];
+  b.vaiAlLuogo('borgo', 'negozio');
+  await cammina(b, (b, i) => { if (i === 90) muro = null; });
+  assert.equal(b.nome, 'emporio');
+});
 test('una scena che aspettava viene prima, poi si va', async () => {
   const b = villaggio(6, TUTTE);
   let finita = null;
