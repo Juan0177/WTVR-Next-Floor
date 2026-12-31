@@ -5,8 +5,8 @@ const ASPETTO = require('../grafica/aspetto.js'), avanza = JSON.parse(leggi('lib
 for (const f of ['testi.js', 'testi-scuola.js', 'testi-consigli.js']) new Function('TESTI', leggi(f))(TESTI);
 const Controller = { fuoco: null };          // finto: chi vuole quello vero ci collega il suo
 const Phaser = { Scene: class {}, Display: { Color: { HexStringToColor: () => ({ color: 0 }) } } };
-const { Schermate, Foglio, Partita, R, Valute } = new Function('ASPETTO', 'DATI', 'TESTI', 'traduci', 'creaRegole', 'Phaser', 'Effetti', 'Controller', 'location', 'Vestiti', 'aspettoDi',
-  ['mattoni.js', 'valute.js', 'stati.js', 'glossario.js', 'partita.js', 'schermate.js', 'scuola.js', 'consigli.js', 'scheda.js', 'squadra.js', 'salvate.js', 'resoconto.js', 'fine.js', 'negozio.js', 'bottega.js', 'substat.js', 'bestiario.js', 'buff.js', 'gilda.js', 'schieramento.js', 'stampede.js', 'casa.js', 'cima.js', 'finale.js', 'mezzanino.js'].map(leggi).join('\n') + '; return { Schermate, Foglio, Partita, R, Valute };')(ASPETTO, DATI, TESTI, traduci, creaRegole, Phaser, { tocco: f => f(), fai() {}, evento() {} }, Controller, { search: '' }, { pezzo: () => null, prova: () => null }, id => ASPETTO.unita[id]);
+const { Schermate, Foglio, Partita, R, Valute, Quest } = new Function('ASPETTO', 'DATI', 'TESTI', 'traduci', 'creaRegole', 'Phaser', 'Effetti', 'Controller', 'location', 'Vestiti', 'aspettoDi',
+  ['mattoni.js', 'valute.js', 'stati.js', 'glossario.js', 'elenco-quest.js', 'partita.js', 'schermate.js', 'scuola.js', 'consigli.js', 'scheda.js', 'squadra.js', 'salvate.js', 'resoconto.js', 'fine.js', 'negozio.js', 'bottega.js', 'substat.js', 'bestiario.js', 'pagina-quest.js', 'buff.js', 'gilda.js', 'schieramento.js', 'stampede.js', 'casa.js', 'cima.js', 'finale.js', 'mezzanino.js'].map(leggi).join('\n') + '; return { Schermate, Foglio, Partita, R, Valute, Quest };')(ASPETTO, DATI, TESTI, traduci, creaRegole, Phaser, { tocco: f => f(), fai() {}, evento() {} }, Controller, { search: '' }, { pezzo: () => null, prova: () => null }, id => ASPETTO.unita[id]);
 
 // Phaser che non disegna, e un foglio che segna dove finisce ogni pezzo
 const finto = type => new Proxy({ type }, { get: (o, k, io) => o[k] ?? (() => io) });
@@ -21,7 +21,7 @@ class Segnato extends Foglio {
 }
 // disegna(S): che cosa si rifà a ogni tocco. nomi: quelli scelti da chi gioca
 function schermata(lingua, largo, alto, disegna, nomi = {}, tocca = true) {
-  const p = Object.assign(Object.create(Partita.prototype), { lingua, progressi: R.nuoviProgressi(), riserve: [], scene: [], scoperte: [], lezioni: [], consigliVisti: [], salvati: 0, salva() { this.salvati++; }, borgo: { tocca },
+  const p = Object.assign(Object.create(Partita.prototype), { lingua, progressi: R.nuoviProgressi(), riserve: [], scene: [], scoperte: [], lezioni: [], consigliVisti: [], quest: Quest.nuovo(), salvati: 0, salva() { this.salvati++; }, borgo: { tocca },
     stanza: { formato: ASPETTO.formati[alto > largo ? 'verticale' : 'orizzontale'].disponi(largo, alto) } });
   p.squadra = p.squadraNuova();
   Object.assign(p.squadra.nomi, nomi);
@@ -33,4 +33,4 @@ function schermata(lingua, largo, alto, disegna, nomi = {}, tocca = true) {
 }
 const dentro = (q, r) => q.x >= r.x && q.x + q.l <= r.x + r.l && q.y >= r.y && q.y + q.a <= r.y + r.a;
 
-module.exports = { Controller, ASPETTO, DATI, TESTI, R, Partita, Valute, schermata, dentro };
+module.exports = { Controller, ASPETTO, DATI, TESTI, R, Partita, Valute, Quest, schermata, dentro };
