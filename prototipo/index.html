@@ -1347,7 +1347,7 @@ const DATI = {
         { porte: ['primoColpo', 'comboCura'], gruppi: [{ nemici: ['sarta', 'oste', 'sarta'], vita: 1, danno: 1.05 }, { nemici: ['lampionaio', 'fornaia', 'vicino'], vita: 1, danno: 1.05 }] },
         { porte: ['applausoPunto', 'doppioMarchio'], gruppi: [{ nemici: ['vicino', 'lampionaio', 'fornaia', 'sarta'], vita: 0.85, danno: 0.85 }, { nemici: ['oste', 'vicino', 'oste', 'lampionaio'], vita: 0.85, danno: 0.85 }] },
         { riposo: true },
-        { torre: { vita: 0.45, danno: 0.35 }, gruppi: [{ nemici: ['padrona'], vita: 1, danno: 1 }] },
+        { torre: { vita: 0.41, danno: 0.32 }, gruppi: [{ nemici: ['padrona'], vita: 1, danno: 1 }] },
       ],
     },
   },
@@ -1869,7 +1869,7 @@ const DATI = {
       teatro: { vita: 70300, danno: 4550, boss: 0.13, gilda: { vita: 63400, danno: 4090, boss: -0.36 }, sale: -0.045, eroi: { chierica: 0.06, pietra: -0.11, fuochista: 0.06, assassino: 0.05 } },
       tribunale: { vita: 190000, danno: 6000, boss: 0.08, gilda: { vita: 158000, danno: 4990, guardiano: 0.08 }, sale: -0.013, eroi: { chierica: -0.08, pietra: 0.15, gladiatrice: 0.09, fuochista: -0.07, assassino: -0.1 } },
       giardino: { vita: 922000, danno: 15600, boss: -0.45, gilda: { vita: 2300000, danno: 14600, boss: -0.45 }, sale: -0.036, eroi: { chierica: 0.14, pietra: -0.03, gladiatrice: 0.03, fuochista: -0.12, assassino: -0.02 } },
-      pozzo: { vita: 1810000, danno: 30400, boss: -0.05, gilda: { vita: 4470000, danno: 28200, boss: -0.05 }, sale: -0.021, eroi: { chierica: 0.1, pietra: -0.15, assassino: 0.02 } },
+      pozzo: { vita: 822000, danno: 13800, boss: -0.05, gilda: { vita: 2030000, danno: 12800, boss: -0.05 }, sale: -0.021, eroi: { chierica: 0.1, pietra: -0.15, assassino: 0.02 } },
     },
     vetro: 0.35,   // quanto conta l'attacco in più delle armi che tolgono vita, come per le ombre del cimitero
     // tanti: per quanti sono, rispetto a quattro. nodi: con lo skill tree tutto comprato. livello: per ogni livello medio. eroi e tratti: per ognuno che c'è e per ognuno sveglio
@@ -1888,7 +1888,7 @@ const DATI = {
   // I numeri di ogni nemico si leggono come nel cimitero, ma sono solo di qui. insieme: per quanto si moltiplicano quando sono in due o in tre. gilda: quanto cambiano contro una squadra tutta della gilda; con meno, in proporzione
   stampede: {
     dopo: 'giardino', chiude: 'pozzo', quanti: 4, buff: 3, restano: 4, recupero: 0.25, ritorno: 0.25, premio: { prima: 0.5, poi: 0.2 }, senza: ['solleone', 'lanaGrossa', 'cambioGuardia', 'innesto', 'equinozio'],
-    conTre: ['campionessa', 'regina', 'impresario', 'giudice'], senzaRegole: ['suggeritore'], insieme: { 2: { vita: 0.34, danno: 0.42 }, 3: { vita: 0.24, danno: 0.33 } },
+    conTre: ['campionessa', 'regina', 'impresario', 'giudice'], senzaRegole: ['suggeritore'], insieme: { 2: { vita: 0.33, danno: 0.4 }, 3: { vita: 0.23, danno: 0.315 } },
     quanta: 3000, nodi: { vita: 0.8, danno: 1.4 }, tratti: { vita: 0.3, danno: 0.5 }, quinto: 0.3, gilda: { vita: 1.6, danno: 0.95 },
     ombre: {
       guardiano: { vita: 5.8, danno: 0.63 }, re: { vita: 16.7, danno: 0.39 }, capomastro: { vita: 6.16, danno: 0.536 }, colosso: { vita: 21.5, danno: 0.69 }, beniamino: { vita: 3.7, danno: 0.52 }, campionessa: { vita: 8.4, danno: 0.33 },
