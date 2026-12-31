@@ -12,12 +12,25 @@ Nelle Impostazioni e nel Menu si può fissare una scala più piccola (`scala.js`
 
 Finché non c'è il titolo si vede una barra. È scritta in `index.html` (stile, `#carica` e lo script `Caricamento`), prima di ogni altro script, così compare subito; i colori sono quelli di `colori` in `aspetto.js`, copiati perché a quel punto non è ancora arrivato.
 
-- Avanza davvero: ogni script conta quanto pesa compresso, appena arriva. I disegni (`generati/immagini.js`), che sono più di metà, contano un pezzo alla volta: dal sito li scarica `Caricamento.disegni`, e `avvio.js` li aspetta con `Caricamento.arrivati()`. Per questo `IMMAGINI`, `CARATTERE` e `PASSI` esistono solo da lì in poi, non mentre si caricano gli altri script. Con un doppio clic, o con tutto in un file solo, quello script si carica come gli altri.
-- I pesi sono in `PESI`, `ALTRO`, `SCRIPT` e `lungo`, in KB. Bastano vicini al vero: se si allontanano lo dice `prove/avvio.js`.
+- Avanza davvero: ogni script conta quanto pesa compresso, appena arriva. I disegni (`generati/immagini.js`), che pesano più di tutto il resto, contano un pezzo alla volta: dal sito li scarica `Caricamento.disegni`, e `avvio.js` li aspetta con `Caricamento.arrivati()`. Per questo `IMMAGINI`, `CARATTERE` e `PASSI` esistono solo da lì in poi, non mentre si caricano gli altri script. Con un doppio clic, o con tutto in un file solo, quello script si carica come gli altri.
+- I disegni che si vedono solo negli scontri (`generati/immagini-torre.js`) dal sito si scaricano quando il titolo c'è già, mentre si gioca. Quali sono lo calcola `genera.js` da `aspetto.js`: gli sfondi, i quadri dei finali e i fogli di chi non si gioca, se non sono nominati anche altrove. Un nemico o uno sfondo nuovo non vuole altro. Con un doppio clic, o con tutto in un file solo, si caricano subito anche questi.
+- Se ne occupa `disegni.js`, che li apre pochi per fotogramma. Chi entra nella stanza degli scontri aspetta `Disegni.attesi()`; `Disegni.quanto` va da 0 a 1, e dopo un guasto (`Disegni.guasto`: non arrivano, o sono fermi da un minuto) `Disegni.riprova()` ricomincia. Finché mancano, le pagine con i nemici (bestiario, tombe, strega) mostrano uno spazio vuoto e poi si ridisegnano da sole. Titolo e borgo non li usano mai.
+- I pesi sono in `PESI`, `ALTRO`, `SCRIPT` e `lungo`, in KB, e in `LUNGO` dentro `disegni.js`. Bastano vicini al vero: se si allontanano lo dice `prove/avvio.js`.
 - Se un file non arriva, o uno script si ferma, la barra diventa rossa e compare il segno per ricaricare: basta un tocco o un tasto. Lo stesso segno compare dopo un minuto senza che arrivi niente, ma se la rete riparte la barra continua.
 - Niente parole, perché i testi non sono ancora arrivati.
+- Sopra alla barra cammina la squadra, con il primo sulla punta. I suoi disegni non sono ancora arrivati: `Fila.segna` (`viaggio.js`) la lascia già disegnata nel browser (`wtvr-next-floor-grafica-passi`) ogni volta che cambiano squadra o gear, e la volta dopo la barra usa quella. La prima volta ci sono John e Jane, scritti in `FILA` dentro `index.html`: se cambiano i loro passi `prove/viaggio.js` controlla solo la misura, il disegno va riscritto con `Fila.disegna([['lui', 'lei']], gioco.textures)`.
 
-`node --test prove/avvio.js` controlla la barra in una pagina vera (vuole Playwright, altrimenti quelle prove si saltano), che tutto resti sotto i 3200 KB compressi e che i disegni in `generati/` siano identici ai PNG di partenza.
+`node --test prove/avvio.js` controlla la barra in una pagina vera (vuole Playwright, altrimenti quelle prove si saltano), che si scarichino meno di 2200 KB compressi prima del titolo e di 3200 in tutto, che i disegni in `generati/` siano identici ai PNG di partenza e che il gioco vada avanti anche quando quelli degli scontri tardano o non arrivano.
+
+## I viaggi
+
+Quando si parte per una zona della torre, i Sotterranei, la Vena, una lezione, una tomba, la prova della strega, la Stampede o uno scontro alla gilda, e quando se ne torna, si vede la squadra che cammina sopra alla barra (`viaggio.js`). Se le squadre sono due camminano tutte e due. In fondo c'è dove si va: la torre con il piano di quella zona, il cancello del cimitero, la casa della strega, la gilda o il paese.
+
+- La barra aspetta davvero i disegni degli scontri (`Disegni`): se non sono arrivati si ferma, e la squadra con lei. Se lo scaricamento si rompe lo dice sotto alla barra, e un tocco riprova. Quando ci sono già dura un secondo e mezzo; un tocco, Invio, Spazio, Esc o il tasto di conferma la fanno correre.
+- `Partita.parti(dopo)` fa partire il viaggio e chiama `dopo` all'arrivo, con lo schermo coperto; senza `dopo` comincia il piano. Un posto nuovo da cui si entra in uno scontro chiama `parti()` invece di `piano()`. Dove si va lo dice `meta`, chi cammina `Fila.squadre`.
+- Tra un piano e l'altro, tra una lezione e l'altra e per le porte del borgo non c'è nessun viaggio. Nemmeno dopo una sconfitta, perché ci si risveglia a casa, e quando in cima c'è ancora una scena da vedere.
+- Una scena che ha bisogno degli sfondi e può partire senza un viaggio va aggiunta all'elenco in fondo a `viaggio.js`: se i disegni non ci sono ancora, li aspetta camminando.
+- Tempi, misure e disegni di ogni meta sono in `viaggio` dentro `aspetto.js`. Prove: `node --test prove/viaggio.js`.
 
 ## La schermata del titolo
 
@@ -449,7 +462,9 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `drive.js` | Autosave su Google Drive: quando salvare e quale salvataggio tenere |
 | `partita.js` | Passa i comandi alle regole e ne mostra gli eventi |
 | `index.html` | L'ordine degli script e la barra di caricamento |
-| `avvio.js` | Apre le immagini, avvia Phaser, adatta il gioco alla finestra |
+| `avvio.js` | Avvia Phaser e adatta il gioco alla finestra |
+| `disegni.js` | Apre i disegni e li dà a Phaser; quelli degli scontri li scarica dopo il titolo |
+| `viaggio.js` | La squadra che cammina sopra alla barra quando si va da un posto all'altro |
 | `generati/` | Copia automatica di regole e immagini: non si modifica a mano. Le regole sono senza commenti, che peserebbero e basta. `impronte.json` serve solo a `genera.js` |
 
 ## Dopo una modifica
@@ -462,9 +477,9 @@ node grafica/strumenti/genera.js --controlla         # dice solo se manca un agg
 node grafica/strumenti/genera.js --unico gioco.html  # tutto in un file, comodo da mandare al telefono
 ```
 
-In `generati/immagini.js` i PNG non sono quelli di `segnaposto/` e `asset/` così come sono: `genera.js` li riscrive in WebP senza perdite (`strumenti/webp.js`), con gli stessi identici pixel e molto meno peso. I browser lo leggono tutti dal 2020 (Safari 14). I livelli di un pezzo di gear e le tappe di una mappa si somigliano, quindi di molti c'è solo ciò che cambia, da disegnare sopra a un altro: la voce è `[quello sotto, ritocco]` invece di una stringa sola, e `Vestiti.immagini` tiene per ogni pezzo l'elenco di immagini da sovrapporre. Un PNG che non è RGBA a 8 bit, o con più di 256 colori, resta com'è.
+In `generati/immagini.js` e `generati/immagini-torre.js` i PNG non sono quelli di `segnaposto/` e `asset/` così come sono: `genera.js` li riscrive in WebP senza perdite (`strumenti/webp.js`), con gli stessi identici pixel e molto meno peso. I browser lo leggono tutti dal 2020 (Safari 14). I livelli di un pezzo di gear e le tappe di una mappa si somigliano, quindi di molti c'è solo ciò che cambia, da disegnare sopra a un altro: la voce è `[quello sotto, ritocco]` invece di una stringa sola, e `Vestiti.immagini` tiene per ogni pezzo l'elenco di immagini da sovrapporre. Un PNG che non è RGBA a 8 bit, o con più di 256 colori, resta com'è.
 
-Riscriverli tutti prende due o tre minuti, ma `genera.js` rifà solo quelli cambiati: li riconosce da `generati/impronte.json`. Se unendo due rami c'è un conflitto in `generati/`, si tiene una versione qualsiasi e si rilancia `genera.js`.
+Riscriverli tutti prende due o tre minuti, ma `genera.js` rifà solo quelli cambiati: li riconosce da `generati/impronte.json`. Se unendo due rami c'è un conflitto in `generati/`, si tengono i due file di immagini e `impronte.json` dello stesso ramo e si rilancia `genera.js`.
 
 Un compagno nuovo vuole lo sprite in `unita`, il suo gear in `gear`, quello del borgo in `passi`, il posto nel titolo in `eroi` e le sue frasi in `compagni` dentro `testi.js`. Nella stanza non serve un posto: prende quello di chi non è venuto. Al villaggio gli serve un posto in più in `riserve`, dentro `mappe.js`, per quando resta a casa.
 
