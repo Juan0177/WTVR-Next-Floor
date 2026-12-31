@@ -581,18 +581,17 @@ const DATI = {
                         ['scalino', 'crolloPietre', 'scalino', 'carica', 'ultimoPiano', 'scalino', 'finestraAccesa', 'scalino', 'scalino'],
                         ['scalino', 'scalino', 'crolloPietre', 'scalino', 'carica', 'desiderio']] },
     // Il Mezzanino: quello che la torre tiene da parte. uguali: come nella cima. corrotto: chi dei due è. ginocchio: a zero vita resta in ginocchio per tanti inizi di round, poi si rialza con "torna" della sua vita
-    // Lucchetto: finché non c'è un'azione "provoca" per i nemici è un tank solo perché è duro e si richiude (Serratura gli rialza lo scudo). Quando arriva, basta cambiare l'azione "serratura" in { tipo: 'provoca' }
-    lucchetto: { vita: 3400000, attacco: 1900, uguali: 0.26, velocita: 80, difesa: 0.5, mira: 'giro', colore: '#8f7a3c', cupola: 180000,
+    lucchetto: { vita: 3400000, attacco: 1900, uguali: 0.26, velocita: 80, difesa: 0.5, ruolo: 'tank', mira: 'giro', colore: '#8f7a3c',
                  schema: ['serratura', 'scattoSecco', 'scattoSecco'] },
-    spazzola:  { vita: 2300000, attacco: 1500, uguali: 0.18, velocita: 105, difesa: 0.1, mira: 'giro', colore: '#a8744a',
+    spazzola:  { vita: 2300000, attacco: 1500, uguali: 0.18, velocita: 105, difesa: 0.1, ruolo: 'healer', mira: 'giro', colore: '#a8744a',
                  schema: ['spolvera', 'contropelo', 'spolvera'] },
-    ombrello:  { vita: 2600000, attacco: 1700, uguali: 0.24, velocita: 100, difesa: 0.2, mira: 'giro', colore: '#3f5470',
+    ombrello:  { vita: 2600000, attacco: 1700, uguali: 0.24, velocita: 100, difesa: 0.2, ruolo: 'scudi', mira: 'giro', colore: '#3f5470',
                  schema: ['apreOmbrello', 'puntaOmbrello', 'puntaOmbrello'] },
-    chiaveSmarrita: { vita: 1900000, attacco: 1200, uguali: 0.13, velocita: 190, mira: 'giro', colore: '#b8963e',
+    chiaveSmarrita: { vita: 1900000, attacco: 1200, uguali: 0.13, velocita: 190, ruolo: 'spalla', mira: 'giro', colore: '#b8963e', segue: 'girata',
                  schema: ['girata', 'girata', 'mandata'] },
     manichino: { indole: 'oscuro', vita: 2300000, attacco: 2300, uguali: 0.34, velocita: 85, difesa: 0.3, mira: 'giro', colore: '#b09a86', barre: 2,
                  schema: ['carica', 'bracciataLegno', 'spallata'] },
-    tagliando: { vita: 1900000, attacco: 1300, uguali: 0.18, velocita: 125, mira: 'giro', colore: '#c8b89a',
+    tagliando: { vita: 1900000, attacco: 1300, uguali: 0.18, velocita: 125, ruolo: 'controllo', mira: 'giro', colore: '#c8b89a',
                  schema: ['strappaNumero', 'indietroFila', 'tagliaCarta'] },
     guardarobiera: { indole: 'sacro', vita: 11500000, attacco: 4200, velocita: 300, difesa: 0.3, mira: 'giro', colore: '#7a5668', barre: 2, capo: true,
                  regola: { id: 'aperture', uguali: 0.86, colpo: 0.25, premio: { parte: 0.18 }, massimo: 2, cresce: 0.12, tetto: 3, forze: [1, 1.1], barre: [{ come: 'leggera', gira: true, tutti: true }, { come: 'forte', gira: true, tutti: true }] },
@@ -788,12 +787,11 @@ const DATI = {
     ultimoPiano:   { tipo: 'colpo', molt: 1.3 },
     desiderio:     { tipo: 'colpo', molt: 1.4 },
     // Il Mezzanino. Bracciata, Sportello, Ultimo gancio e Affondo cieco arrivano dopo una carica. Il corrotto fa le mosse che faceva con voi, storte
-    // apreOmbrello: finché non c'è un'azione "scuda" per i nemici rialza lo scudo a chi l'ha perso, e ce l'hanno tutti quelli dei gruppi con "cupola". spolvera: cura il più ferito; quando "cura" saprà curarne di più, basta aggiungere tutti: true
-    serratura:     { tipo: 'salda', cupola: true, riserva: 'scattoSecco' },
+    serratura:     { tipo: 'provoca', riserva: 'scattoSecco' },
     scattoSecco:   { tipo: 'colpo', molt: 1.0 },
     spolvera:      { tipo: 'cura', parte: 0.14, riserva: 'contropelo' },
     contropelo:    { tipo: 'colpo', molt: 1.0 },
-    apreOmbrello:  { tipo: 'salda', cupola: true, tutti: true, riserva: 'puntaOmbrello' },
+    apreOmbrello:  { tipo: 'scuda', parte: 0.2, tutti: true, riserva: 'puntaOmbrello' },
     puntaOmbrello: { tipo: 'colpo', molt: 1.0, perfora: 0.5 },
     girata:        { tipo: 'colpo', molt: 1.0 },
     mandata:       { tipo: 'colpo', molt: 1.3 },
@@ -1416,12 +1414,20 @@ const DATI = {
       ],
     },
     // Il piano che manca dalla scala: un guardaroba. aperture: davanti a guardiana e boss qualcuno apre una mossa a ogni round (vedi "aperture" nelle regole dei boss). Cinque piani e due buff a piano come la cima.
-    // traLeScale: non ha un anello nello skill tree e non fa crescere il villaggio. L'ultimo piano ha un gruppo per ognuno dei due corrotti: quale tocca lo dice "corrotto" della run. cupola: lo scudo di chi sta sotto un ombrello aperto
+    // traLeScale: non ha un anello nello skill tree e non fa crescere il villaggio. L'ultimo piano ha un gruppo per ognuno dei due corrotti: quale tocca lo dice "corrotto" della run
     mezzanino: {
       dopo: 'pozzo', capo: 'entita', aperture: true, traLeScale: true, posti: 4, scelte: 2, livelloMassimo: 35, materiali: { medaglie: 440, pergamene: 540 }, fissi: 210, colore: '#5a4a5e', oroPiani: [600, 660, 1300, 0, 2600],
       piani: [
-        { gruppi: [{ nemici: ['lucchetto', 'spazzola', 'chiaveSmarrita'], vita: 0.8, danno: 1.2 }, { nemici: ['ombrello', 'tagliando', 'spazzola'], vita: 0.8, danno: 1.2, cupola: 180000 }, { nemici: ['lucchetto', 'manichino', 'spazzola'], vita: 0.75, danno: 1.2 }] },
-        { gruppi: [{ nemici: ['lucchetto', 'spazzola', 'tagliando', 'chiaveSmarrita'], vita: 0.85, danno: 1.2 }, { nemici: ['ombrello', 'manichino', 'spazzola', 'lucchetto'], vita: 0.75, danno: 1.15, cupola: 180000 }, { nemici: ['lucchetto', 'chiaveSmarrita', 'spazzola', 'chiaveSmarrita', 'tagliando'], vita: 0.75, danno: 1 }] },
+        { gruppi: [
+          { nemici: ['lucchetto', 'chiaveSmarrita', 'spazzola'], vita: 0.8, danno: 1.15 },
+          { nemici: ['ombrello', 'tagliando', 'chiaveSmarrita', 'spazzola'], vita: 0.7, danno: 1 },
+          { nemici: ['lucchetto', 'manichino', 'tagliando', 'spazzola'], vita: 0.65, danno: 1 },
+        ] },
+        { gruppi: [
+          { nemici: ['lucchetto', 'ombrello', 'chiaveSmarrita', 'spazzola'], vita: 0.75, danno: 1.05 },
+          { nemici: ['lucchetto', 'manichino', 'ombrello', 'tagliando', 'spazzola'], vita: 0.6, danno: 0.9 },
+          { nemici: ['lucchetto', 'chiaveSmarrita', 'chiaveSmarrita', 'tagliando', 'spazzola'], vita: 0.7, danno: 0.9 },
+        ] },
         { raro: true, gruppi: [{ nemici: ['guardarobiera'], vita: 1, danno: 1 }] },
         { riposo: true },
         { gruppi: [{ nemici: ['entita', 'corrottoLei'], vita: 1, danno: 1 }, { nemici: ['entita', 'corrottoLui'], vita: 1, danno: 1 }] },

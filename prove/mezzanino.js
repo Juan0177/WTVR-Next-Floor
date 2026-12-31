@@ -95,6 +95,66 @@ test('nei primi due piani niente regola, tre nemici o più, e quasi sempre chi c
   const gruppi = Z.piani.slice(0, 2).flatMap(p => p.gruppi.map(g => g.nemici));
   assert.ok(gruppi.every(g => g.length >= 3 && g.length <= 5));
   assert.ok(gruppi.filter(g => g.includes('spazzola')).length >= gruppi.length - 1);
+  assert.ok(gruppi.filter(g => g.length > 3).length >= gruppi.length - 1, 'quasi sempre più di tre');
+});
+test('i ruoli della squadra ci sono anche tra i nemici, e in un gruppo provoca uno solo', () => {
+  const gruppi = Z.piani.flatMap(p => (p.gruppi || []).map(g => g.nemici)), ruolo = id => DATI.nemici[id].ruolo, provoca = id => [DATI.nemici[id].schema, ...(DATI.nemici[id].atti || [])].flat().some(a => DATI.azioniNemici[a].tipo === 'provoca');
+  assert.deepEqual(new Set(gruppi.flat().map(ruolo).filter(Boolean)), new Set(['tank', 'healer', 'scudi', 'spalla', 'controllo']));
+  for (const g of gruppi) assert.ok(g.filter(provoca).length <= 1, g.join());
+  for (const id of new Set(gruppi.flat())) assert.equal(provoca(id), ruolo(id) === 'tank', id);
+  assert.equal(DATI.nemici.manichino.barre, 2);
+});
+// Quel nemico agisce adesso con quella mossa, in uno dei gruppi dove c'è lui e c'è anche l'altro
+function agisce(tipo, azione, con = null) {
+  const piano = [1, 2].find(x => Z.piani[x - 1].gruppi.some(g => g.nemici.includes(tipo) && (!con || g.nemici.includes(con)))); let s, n;
+  for (let seme = 1; seme < 40 && !(n && (!con || s.nemici.some(x => x.tipo === con))); seme++) { s = davanti('lui', piano, seme); n = s.nemici.find(x => x.tipo === tipo); }
+  assert.ok(n, `${tipo} con ${con}`);
+  sana(s); ferma(s);
+  for (const e of s.eroi) Object.assign(e, { scudo: 0, guardia: 0, provoca: 0, protetto: 0, granito: 0 });
+  for (const x of s.nemici) Object.assign(x, { pv: x.pvMax, scudo: 0, turni: 0, seguito: false });
+  Object.assign(n, { attesa: 1, turni: DATI.nemici[tipo].schema.indexOf(azione) });
+  s.fase = 'avanza';
+  const prevista = R.previsioni(s)[n.id], ev = R.avanza(s);
+  if (s.fase === 'parata') ev.push(...R.risolviParata(s, 'fallita'));
+  assert.equal(prevista.azione, azione); assert.equal(ev.find(e => e.tipo === 'azioneNemico' && e.id === n.id).azione, azione);
+  return { s, n, ev };
+}
+test('il lucchetto provoca: le mosse su uno solo vanno a lui finché non torna il suo turno', () => {
+  const { s, n } = agisce('lucchetto', 'serratura');
+  assert.equal(R.chiProvoca(s)?.id, n.id);
+  tocca(s, 'lui');
+  assert.deepEqual(R.bersagliValidi(s, 'fendente').map(b => b.id), [n.id]);
+  let mirate = 0;
+  for (const e of s.eroi) {
+    const x = Object.assign(copia(s), { fase: 'avanza', attore: null }); tocca(x, e.id);
+    const m = R.sceltaAutomatica(x);
+    if (DATI.skill[m.skill].bersaglio === 'nemico' && m.bersaglio) { mirate++; assert.equal(m.bersaglio, n.id, `Auto, ${e.id}: ${m.skill}`); }
+    assert.ok(R.esegui(x, m.skill, m.bersaglio), e.id);
+  }
+  assert.ok(mirate > 0);
+  assert.equal(R.esegui(copia(s), 'fendente', s.nemici.find(x => x !== n && x.pv > 0).id), null);
+  ferma(s); Object.assign(n, { attesa: 1 }); s.fase = 'avanza';
+  R.avanza(s); if (s.fase === 'parata') R.risolviParata(s, 'blocco');
+  assert.equal(R.chiProvoca(s) ?? null, null);
+});
+test('l\'ombrello dà uno scudo a tutti, e la spazzola cura il più ferito', () => {
+  const { s, ev } = agisce('ombrello', 'apreOmbrello');
+  for (const x of s.nemici) { assert.ok(x.dono, x.tipo); vicini(x.scudo, x.pvMax * DATI.azioniNemici.apreOmbrello.parte, 1, x.tipo); }
+  assert.ok(ev.length);
+  const { s: q, n } = agisce('spazzola', 'contropelo'), ferito = q.nemici.find(x => x !== n);
+  ferito.pv = Math.round(ferito.pvMax * 0.4); ferma(q); Object.assign(n, { attesa: 1, turni: 0 }); q.fase = 'avanza';
+  const prima = ferito.pv;
+  R.avanza(q);
+  vicini(ferito.pv - prima, ferito.pvMax * DATI.azioniNemici.spolvera.parte, 1);
+});
+test('la chiave smarrita colpisce subito dopo un compagno, la stessa persona, una volta sola tra due suoi turni', () => {
+  const { s, n, ev } = agisce('spazzola', 'contropelo', 'chiaveSmarrita'), chiave = s.nemici.find(x => x.tipo === 'chiaveSmarrita');
+  const colpi = ev.filter(e => e.tipo === 'azioneNemico');
+  assert.deepEqual(colpi.map(e => [e.id, e.azione]), [[n.id, 'contropelo'], [chiave.id, DATI.nemici.chiaveSmarrita.segue]]);
+  assert.ok(chiave.seguito);
+  ferma(s); Object.assign(n, { attesa: 1, turni: 1 }); sana(s); s.fase = 'avanza';
+  const poi = R.avanza(s); if (s.fase === 'parata') poi.push(...R.risolviParata(s, 'fallita'));
+  assert.ok(!poi.some(e => e.tipo === 'azioneNemico' && e.id === chiave.id));
 });
 test('ogni nemico della zona usa tutte le sue mosse, e nessuna si pianta', () => {
   const tutti = [...new Set(Z.piani.flatMap(p => (p.gruppi || []).flatMap(g => g.nemici)))];
