@@ -1,7 +1,7 @@
 /* PAGINA DELLA MAPPA: si apre con M nel villaggio. Un'area per volta, con i luoghi d'interesse evidenziati, dove si è e dove manda la quest seguita. Se ne sceglie uno sulla mappa o nell'elenco, e la squadra ci va a piedi.
    Che cosa c'è e dove sta lo dice luoghi.js, il disegno è di quadro-mappa.js. Dove sotto alla mappa resta posto ci sta il luogo scelto, se no sta sotto all'elenco. Misure in ASPETTO.mappa. */
 Object.assign(Schermate.prototype, {
-  m(chiave, valori) { return this.partita.t('grafica.mappa.' + chiave, valori); },
+  testoMappa(chiave, valori) { return this.partita.t('grafica.mappa.' + chiave, valori); },
   // Nome e che cosa ci si fa
   paroleLuogo({ id, area, tomba }) {
     const voci = TESTI[this.partita.lingua].grafica.mappa.voci[area];
@@ -26,7 +26,7 @@ Object.assign(Schermate.prototype, {
     const riquadro = sotto ? { x: mx, y: my + ma + mg, l: ml, a: F.alto - mg - my - ma - mg } : { x: lato.x, y: F.alto - mg - alto, l: lato.l, a: alto };
     const su = verticale ? my + ma + mg : cima + tab, elenco = { x: lato.x - mg, y: su, l: lato.l + mg * 2, a: (sotto ? F.alto : riquadro.y) - su - (sotto ? 0 : mg) };
 
-    this.pagina(this.m('titolo'), () => {
+    this.pagina(this.testoMappa('titolo'), () => {
       if (conTab) this.disegnaParti(aree, { x: lato.x, y: 37 + stacco, l: lato.l, a: alta }, { nome: k => p.t('grafica.luoghi.' + k), icone: M.aree });
       if (conTab) this.cambiaTab = passo => this.apriParte(aree.indexOf(area) + passo);   // Q ed E
       c.scheda(mx - 2, my - 2, ml + 4, ma + 4, C.fondo, C.bordo, c.fondo, 2);
@@ -52,13 +52,13 @@ Object.assign(Schermate.prototype, {
       q.g.fillStyle(nero); q.g.fillRect(dove.x, dove.y, l, a);
       c.testo(dove.x + 4, dove.y + 2, nome, colore);
     };
-    if (siete) scrivi(this.m('siete'), { x: siete.x - 8, y: siete.y - 22, l: 16, a: 24 }, C.bene);
+    if (siete) scrivi(this.testoMappa('siete'), { x: siete.x - 8, y: siete.y - 22, l: 16, a: 24 }, C.bene);
     for (const l of [...posti].sort((a, b) => (b.id === scelto) - (a.id === scelto))) if (!l.tomba || l.id === scelto) scrivi(this.paroleLuogo(l)[0], l.posto, l.id === scelto ? C.oro : C.testo);
   },
   // Le righe dell'elenco, su due colonne dove ci stanno. Le tombe aperte hanno la loro sezione
   elencoLuoghi(f, luoghi, quest) {
     const C = ASPETTO.colori, { riga: [alta, tra], colonna, tomba } = ASPETTO.mappa, { x, largo } = f, quante = largo >= colonna * 2 + tra ? 2 : 1, l = Math.floor((largo - (quante - 1) * tra) / quante);
-    for (const [titolo, voci] of [[null, luoghi.filter(v => !v.tomba)], [this.m('tombe'), luoghi.filter(v => v.tomba)]]) {
+    for (const [titolo, voci] of [[null, luoghi.filter(v => !v.tomba)], [this.testoMappa('tombe'), luoghi.filter(v => v.tomba)]]) {
       if (!voci.length) continue;
       if (titolo) { f.y += 4; Object.assign(f, { x, largo }); this.sezione(f, titolo); }
       const su = f.y;
@@ -77,7 +77,7 @@ Object.assign(Schermate.prototype, {
   // Il luogo scelto: che cosa ci si fa, se è lì che porta la quest, e il pulsante per andarci
   righeLuogo(c, luogo, quest, l) {
     const C = ASPETTO.colori, [, testo] = this.paroleLuogo(luogo);
-    return [...c.aCapo(testo, l).map(t => [t, C.testo]), ...(quest?.luogo === luogo.id ? c.aCapo(this.m('quest'), l).map(t => [t, C.oro]) : [])];
+    return [...c.aCapo(testo, l).map(t => [t, C.testo]), ...(quest?.luogo === luogo.id ? c.aCapo(this.testoMappa('quest'), l).map(t => [t, C.oro]) : [])];
   },
   riquadroLuogo(c, luogo, righe, { x, y, l, a }) {
     const C = ASPETTO.colori, { tasto } = ASPETTO.mappa, [nome] = this.paroleLuogo(luogo);
@@ -85,7 +85,7 @@ Object.assign(Schermate.prototype, {
     c.icona(x + 9, y + 6, luogo.icona); c.testo(x + 28, y + 8, this.tronca(c, nome, l - 38), C.oro);
     righe.forEach(([t, colore], i) => c.testo(x + 10, y + 24 + i * 14, t, colore));
     this.prendiUlti = () => this.andate(luogo.id);   // Spazio o Invio
-    c.bottone(x + 6, y + a - tasto - 6, l - 12, tasto, this.m('vai'), this.prendiUlti, { vivo: true, tasto: 'sblocca' });
+    c.bottone(x + 6, y + a - tasto - 6, l - 12, tasto, this.testoMappa('vai'), this.prendiUlti, { vivo: true, tasto: 'sblocca' });
   },
   // Lo stesso tasto apre e chiude
   tastoMappa(e) {
