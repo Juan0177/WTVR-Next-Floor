@@ -5435,7 +5435,7 @@ function creaRegole(DATI) {
     const n = s.apertura && chiComanda(s);
     if (!n) return null;
     const { bersaglio, come, serie, errori, fatta, da, lasciate } = s.apertura, k = regolaDel(n), cresce = cresceAperture(s);
-    return { bersaglio, come, da, chi: bersaglio ? chiFinisce(s) : [], serie, errori, tetto: k.tetto, percento: cento(cresce * errori), costa: cento(cresce), grazia: !lasciate, fatta, colpo: cento(colpoFinito(s) - 1), premio: cento(k.premio.parte * volteAperture(s, n, serie + 1)), massimo: cento(k.premio.parte * k.massimo) };
+    return { capo: n.id, bersaglio, come, da, chi: bersaglio ? chiFinisce(s) : [], serie, errori, tetto: k.tetto, percento: cento(cresce * errori), costa: cento(cresce), grazia: !lasciate, fatta, colpo: cento(colpoFinito(s) - 1), premio: cento(k.premio.parte * volteAperture(s, n, serie + 1)), massimo: cento(k.premio.parte * k.massimo) };
   }
   // Auto la finisce appena può, con la mossa di quel genere che fa più danni. Un compagno lo fa solo se la guida è a terra e nessuno rischia
   function finisceAutomatica(s) {
@@ -10619,6 +10619,7 @@ const Interfaccia = (() => {
   const mossa = id => DATI.skill[id] || DATI.ulti[id];
   let ultiChiesta = null;                     // id della ulti toccata durante un'animazione: parte, o si mira, appena finisce
   let inPericolo = new Set();                 // chi può cadere per un colpo previsto
+  let aperturaQui = null;                      // la regola del Mezzanino in questo round
   let scelta = null, anteprima = null, occupato = false, veloce = false, auto = false;
 
   const pausa = ms => new Promise(r => setTimeout(r, ms / (veloce ? T.moltiplicatoreVeloce : 1)));
@@ -10662,6 +10663,7 @@ const Interfaccia = (() => {
     messaggio = () => (chiave ? t('ui.' + chiave, valori()) : '');
     $('messaggio').textContent = messaggio();
   };
+  const ridice = (chiave, valori = () => ({})) => { messaggio = () => t('aperture.' + chiave, valori()); $('messaggio').textContent = messaggio(); };   // lo stesso, con i testi del Mezzanino
   const mioTurno = () => stato.fase === 'azione' && !occupato && !auto;
   const staMirando = () => !occupato && !auto && conMira(scelta);
 
@@ -10723,6 +10725,10 @@ const Interfaccia = (() => {
       if (u.ancora) stati.push(['', t('stati.ancora')]);
       if (u.copertura) stati.push(['', t('stati.copertura') + volte(u.copertura)]);
     } else {
+      if (aperturaQui?.bersaglio === id && !aperturaQui.fatta && u.pv > 0) stati.push(['sfidato', t('aperture.qui', { come: t(`aperture.${aperturaQui.come}Breve`) })]);
+      if (u.ginocchio) stati.push(['', t('aperture.ginocchio', { turni: u.ginocchio })]);
+      if (u.salta && u.pv > 0) stati.push(['', t('aperture.salta')]);
+      if (u.pv <= 0) e.querySelector('.intento')?.replaceChildren();
       if (u.marchiato) stati.push(['marchiato', t('stati.marchiato') + volte(u.marchiato)]);
       if (u.sbilanciato) stati.push(['sbilanciato', t('stati.sbilanciato') + volte(u.sbilanciato)]);
       if (u.fuoco) stati.push(['fuoco', t('stati.fuoco', { turni: u.fuoco })]);
@@ -10794,12 +10800,13 @@ const Interfaccia = (() => {
   // --- Disegno completo dallo stato ------------------------------------
   function disegna() {
     for (const u of [...stato.eroi, ...stato.nemici]) {
-      if (u.lato === 'nemici' && u.pv <= 0) { elemento(u.id)?.remove(); vista.set(u.id, { ...u }); continue; }
+      if (u.lato === 'nemici' && u.pv <= 0 && !u.ginocchio && !u.libero) { elemento(u.id)?.remove(); vista.set(u.id, { ...u }); continue; }   // il corrotto resta lì anche in ginocchio, o quando si è liberato
       if (!elemento(u.id)) aggiungi(u);
       vista.set(u.id, { ...u });
     }
     const inGioco = ['avanza', 'azione', 'parata', 'paga'].includes(stato.fase), previsioni = inGioco && stato.fase !== 'parata' ? Regole.previsioni(stato) : {};   // a metà di un colpo non c'è più niente da prevedere
     inPericolo = new Set(Regole.inPericolo(previsioni));
+    aperturaQui = Regole.regolaApertura(stato);
     for (const id of vista.keys()) disegnaUnita(id);
     if (inGioco) for (const n of Regole.vivi(stato.nemici)) if (previsioni[n.id]) disegnaIntento(n, previsioni[n.id]);
 
@@ -10809,6 +10816,7 @@ const Interfaccia = (() => {
     if (furia > 1) dovequando.append(' ', crea('b', 'furia', t('ui.furiaBreve', { molt: furia })));
     $('dove').replaceChildren(stato.tomba ? tOmbra(stato.tomba, 'breve') : stato.ondata ? t('ondate.ondata', stato) : t('ui.piano', { piano: stato.piano, totale: Regole.pianiDi(stato.regione).length }), dovequando);
     disegnaLeggi();
+    disegnaApertura();
     $('contaBuff').textContent = stato.tomba ? tOmbra(stato.tomba, 'inPalio', { essenza: Regole.premioOmbra(progressi, stato.tomba, undefined, stato.volte) }) : stato.ondata ? t('ondate.bottino') : t('ui.buff', { numero: stato.buff.length });
     $('elencoBuff').replaceChildren(...vociBuff());
     $('auto').setAttribute('aria-pressed', auto);
@@ -10832,6 +10840,15 @@ const Interfaccia = (() => {
     const { attive, serie } = stato.leggi, prossime = Regole.leggiProssime(stato), pezzo = (titolo, testo) => { const x = crea('span'); x.append(crea('b', '', titolo + ': '), testo); return x; };
     e.replaceChildren(pezzo(t('ui.leggeAdesso'), attive.map(id => `${t(`leggi.${id}.nome`)} (${t(`leggi.${id}.testo`)})`).join(' ') || t('ui.nessunaLegge')), ' ',
       pezzo(t('ui.leggeDopo'), elencoLeggi(prossime) || t('ui.nessunaLegge')), ' ', t('ui.puliti', { serie, massimo: Regole.serieAssolta(stato) }));
+  }
+  // La regola del Mezzanino, con i numeri veri, e la mossa aperta in questo round
+  function disegnaApertura() {
+    const A = aperturaQui, e = $('leggi');
+    if (!A) return;
+    const capo = nome(A.capo), chi = A.chi.length === 1 ? nome(A.chi[0]) : t('aperture.chiunque'), dati = { ...A, chi, capo, da: A.da && nome(A.da), bersaglio: A.bersaglio && nome(A.bersaglio), come: A.come && t(`aperture.${A.come}`) };
+    e.hidden = false;
+    e.replaceChildren(crea('b', '', t('aperture.nome') + ': '), t(!A.bersaglio ? 'aperture.niente' : A.fatta ? 'aperture.fatta' : 'aperture.adesso', dati), ' ',
+      ...(A.serie ? [t('aperture.serie', A), ' '] : []), ...(A.errori ? [crea('b', '', t('aperture.errori', A)), ' '] : []), crea('span', '', t('aperture.testo', dati)));
   }
   function disegnaTurni() {
     const n = DATI.generali.azioniInBarra;
@@ -11269,7 +11286,22 @@ const Interfaccia = (() => {
     rinasce(ev) { dico('rinasce', () => ({ chi: nome(ev.id) })); return pausa(T.azione * 2); },
     nuovaBarra(ev) { dico('nuovaBarra', () => ({ chi: nome(ev.id) })); return pausa(T.azione * 2); },
     siSiede(ev) { dico('siSiede', () => ({ chi: nome(ev.id) })); elemento(ev.id)?.remove(); return pausa(T.azione * 3); },
-    siRialza(ev) { dico('siRialza', () => ({ chi: nome(ev.id) })); aggiungi(vista.get(ev.id)); return pausa(T.azione * 3); },
+    siRialza(ev) {
+      if (elemento(ev.id)) { ridice('siRialza', () => ({ chi: nome(ev.id) })); return pausa(T.azione * 2); }   // il corrotto, che era rimasto in ginocchio
+      dico('siRialza', () => ({ chi: nome(ev.id) })); aggiungi(vista.get(ev.id)); return pausa(T.azione * 3);
+    },
+    apertura(ev) { ridice('apre', () => ({ da: nome(ev.da), bersaglio: nome(ev.bersaglio), come: t(`aperture.${ev.come}`) })); return pausa(T.azione * 2); },
+    chiusa(ev) { ridice('chiusa', () => ({ di: nome(ev.di), serie: ev.serie })); return pausa(T.azione); },
+    lasciata(ev) {
+      const { grazia } = stato.apertura;
+      messaggio = () => t('aperture.lasciata', ev) + (grazia ? ' ' + t('aperture.grazia') : '');
+      $('messaggio').textContent = messaggio();
+      return pausa(T.azione * 2);
+    },
+    sfuma() { ridice('sfuma'); return pausa(T.azione); },
+    inginocchia(ev) { ridice('inginocchia', () => ({ chi: nome(ev.id), turni: ev.turni })); return pausa(T.azione * 2); },
+    spezza(ev) { ridice('spezza', () => ({ chi: nome(ev.id) })); return pausa(T.azione * 3); },
+    aiuto(ev) { ridice('aiuto', () => ({ chi: nome(ev.da), bersaglio: nome(ev.id), valore: ev.valore })); scatto(ev.da); return pausa(T.azione); },
     stato() { return pausa(T.stato); },
     restituito(ev) { dico('restituito', () => ({ chi: nome(ev.id) })); return pausa(T.azione); },
     carte(ev) { dico('carte', () => ({ chi: nome(ev.id), nomi: ev.nascosti.map(nome).join(', '), turni: ev.turni })); for (const id of vista.keys()) disegnaUnita(id); return pausa(T.azione * 2); },
