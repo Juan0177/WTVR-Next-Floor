@@ -137,7 +137,7 @@ test('gear: ogni pezzo e ogni livello cambia i numeri, e le descrizioni li mostr
     if (DATI.personaggi[g.per].ruolo !== 'protagonista') continue;   // in prove/chierica.js e prove/pietra.js
     const base = DATI.personaggi[g.per];
     g.livelli.forEach((l, i) => {
-      const p = con([], p => { p.gear[id] = i + 1; assert.ok(R.equipaggia(p, id)); });
+      const p = con([], p => { p.gear[id] = i + 1; assert.ok(R.equipaggia(p, id)); p.substat = null; });   // solo il pezzo: le substat sono in prove/substat.js
       const s = R.nuovaRun(1, p), e = s.eroi.find(e => e.id === g.per);
       assert.equal(e.pvMax, Math.round((base.vita + (l.vita || 0)) * (l.moltVita || 1)));
       assert.equal(e.attacco, Math.round((base.attacco + (l.attacco || 0)) * (l.moltAttacco || 1)));

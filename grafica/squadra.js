@@ -54,6 +54,7 @@ Object.assign(Schermate.prototype, {
 
   // --- Le pagine ---------------------------------------------------------------
   squadraTomba() { this.paginaSquadra(this.seconda(this.tombaScelta) ? this.diGilda() : this.diStoria(), 'tomba'); },
+  squadraVena() { this.paginaSquadra(this.seconda('vena') ? this.diGilda() : this.diStoria(), 'vena'); },
   squadraStampede() { this.paginaSquadra(this.diStampede(), 'stampede'); },
   // La carta che la apre, dalle pagine in cui si parte
   cartaSquadra(f, p, ids, luogo, noti = this.presenti(), titolo = this.sq('titolo'), pr = p.progressi) {

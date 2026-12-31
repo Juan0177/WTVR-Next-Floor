@@ -75,6 +75,7 @@ const Suggerimenti = {
       else if (n >= 0) sopra(this.quale(null, String(n + 1)), v);
       else if (!pad && ((DURANTE_LA_RUN.includes(s.luogo) && t.bottone && t.vivo) || (t.voce !== undefined && t.voce === s.voce))) sopra(this.quale(null, 'conferma'), v);
       else if (t.tasto === 'annulla' && v.y < 12 && Controller.voci().some(w => w.t.tasto === 'prima' && Math.abs(w.x + w.l / 2 - v.x - v.l / 2) < 26)) metti(this.quale(...this.PULSANTI.annulla), v.x + v.l - 4, v.y + v.a - 7);   // nell'angolo: sotto al centro c'è il tasto della tab prima
+      else if (t.tasto && t.angolo) metti(this.quale(...(this.PULSANTI[t.tasto] || t.tasto)), v.x + v.l - 8, v.y - 7);   // nell'angolo, per non coprire la scritta
       else if (t.tasto) sopra(this.quale(...(this.PULSANTI[t.tasto] || t.tasto)), v);
     }
   },

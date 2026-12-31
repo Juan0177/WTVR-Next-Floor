@@ -37,7 +37,7 @@ function vinci(s) {
     assert.ok(i < 2000);
     for (const e of s.eroi) e.pv = e.pvMax;
     for (const n of s.nemici) if (n.pv > 0) Object.assign(n, { pv: 1, lastre: 0 });
-    if (s.fase === 'azione') R.esegui(s, DATI.personaggi[s.attore].skill[0], R.vivi(s.nemici)[0].id); else R.avanza(s);
+    if (s.fase === 'azione') R.esegui(s, DATI.personaggi[s.attore].skill[0], R.bersagliValidi(s, DATI.personaggi[s.attore].skill[0])[0].id); else R.avanza(s);
   }
 }
 function finisci(s) {
@@ -232,7 +232,7 @@ test('salvataggio della versione 9: la run in corso riprende e i nemici non hann
 
 test('nemici, azioni, buff, pezzi unici e regione hanno i testi in tutte e due le lingue', () => {
   const { castello } = DATI.regioni, tipi = new Set(castello.piani.flatMap(x => (x.gruppi || []).flatMap(g => g.nemici)));
-  assert.equal(tipi.size, 7);
+  assert.equal(tipi.size, 9);
   for (const lingua of ['en', 'it']) {
     const T = TESTI[lingua];
     for (const id of tipi) {

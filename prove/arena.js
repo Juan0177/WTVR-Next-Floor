@@ -36,7 +36,7 @@ function vinci(s) {
     assert.ok(i < 2000);
     for (const e of s.eroi) e.pv = e.pvMax;
     for (const n of s.nemici) if (n.pv > 0) n.pv = 1;
-    if (s.fase === 'azione') R.esegui(s, DATI.personaggi[s.attore].skill[0], R.vivi(s.nemici)[0].id); else R.avanza(s);
+    if (s.fase === 'azione') R.esegui(s, DATI.personaggi[s.attore].skill[0], R.bersagliValidi(s, DATI.personaggi[s.attore].skill[0])[0].id); else R.avanza(s);
   }
 }
 function finisci(s) {
@@ -231,8 +231,9 @@ test('offerte: i buff dell\'Arena escono solo lì', () => {
 
 test('Auto: non si ripete davanti al pubblico quando ha un\'alternativa', () => {
   let ripetute = 0, mosse = 0;
-  for (let seme = 0; seme < 60; seme++) {
-    const s = R.nuovaRun(seme, pronto(), false, 'arena');
+  const p = Object.assign(pronto(), { substat: null });   // la soglia è misurata senza substat
+  for (let seme = 0; seme < 600; seme++) {                // con poche run la quota balla di due punti in su e in giù
+    const s = R.nuovaRun(seme, p, false, 'arena');
     while (s.fase === 'avanza' || s.fase === 'azione') {
       if (s.fase !== 'azione') { R.avanza(s); continue; }
       const m = R.sceltaAutomatica(s);
@@ -256,7 +257,7 @@ test('intenzioni esatte in run intere nell\'Arena', () => {
       if (s.fase === 'riposo') { R.riposa(s, 'cura'); continue; }
       const u = R.ultiAutomatica(s);
       if (u) { R.lanciaUlti(s, u.ulti, u.bersaglio); continue; }
-      if (s.fase === 'azione') { const m = seme % 3 ? R.sceltaAutomatica(s) : { skill: DATI.personaggi[s.attore].skill[0], bersaglio: R.vivi(s.nemici)[0].id }; R.esegui(s, m.skill, m.bersaglio); continue; }
+      if (s.fase === 'azione') { const m = seme % 3 ? R.sceltaAutomatica(s) : { skill: DATI.personaggi[s.attore].skill[0], bersaglio: R.bersagliValidi(s, DATI.personaggi[s.attore].skill[0])[0].id }; R.esegui(s, m.skill, m.bersaglio); continue; }
       const previste = R.previsioni(s), prima = s.favore, barra = R.barraTurni(s), ev = R.avanza(s), k = ev.findIndex(e => e.tipo === 'azioneNemico');
       assert.ok(Math.abs(s.favore) <= F.massimo);
       if (k < 0) continue;

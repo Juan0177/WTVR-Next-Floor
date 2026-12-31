@@ -130,7 +130,7 @@ test('in panchina non lo prende di mira nessuno, e non lo toccano né i colpi a 
     const x = copia(giu), g = x.nemici[0], [uno, due] = x.eroi;
     due.pv = 400;
     lancia(x, 'lui');
-    x.nemici.length = 1;
+    if (!DATI.azioniNemici[DATI.nemici[tipo].schema[i]].muore) x.nemici.length = 1;   // chi esplode cade, e da solo chiuderebbe lo scontro: lì ne resta un altro
     Object.assign(g, { tipo, turni: i });
     uno.pvMax = uno.pv = 1e7;
     const ev = agisce(x, g), a = ev.find(y => y.tipo === 'azioneNemico');
@@ -512,7 +512,7 @@ test('Auto la usa e arriva in fondo a uno scontro senza mosse non valide', () =>
     Object.assign(p, { reclute: ['chierica', 'pietra'], ultiComprate: ['promessa'], ulti: 'promessa' });
     const s = vero.iniziaRun(p, seme);
     Object.assign(s, { energia: K.energia, punti: vero.puntiMassimi(s) });
-    for (const n of s.nemici) n.pv = n.pvMax *= 4;
+    for (const n of s.nemici) n.pv = n.pvMax *= 8;
     for (let i = 0; i < 400 && ['avanza', 'azione'].includes(s.fase); i++) {
       const u = vero.ultiAutomatica(s);
       if (u) { assert.ok(vero.lanciaUlti(s, u.ulti, u.bersaglio)); lanci += u.ulti === 'promessa'; nuke += u.ulti === 'mantenuta'; continue; }
