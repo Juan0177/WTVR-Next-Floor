@@ -11,7 +11,7 @@ const r = Math.random, scegli = l => l[Math.floor(r() * l.length)];
 // --- Giocatori: mossa e ulti, { ulti, bersaglio } (null = non lanciarne adesso) -------------
 const caso = {
   mossa(R, s) {
-    const skill = scegli(DATI.personaggi[s.attore].skill.filter(id => !R.blocco(s, id)));
+    const skill = scegli(R.mosseEroe(s.eroi.find(e => e.id === s.attore)).filter(id => !R.blocco(s, id)));   // con Promessa da bambini la guida ha anche le mosse dell'altro
     return { skill, bersaglio: scegli(R.bersagliValidi(s, skill)).id };
   },
   ulti(R, s) {
@@ -99,7 +99,7 @@ const conPremio = (...ordine) => (R, s) => { const p = ordine.find(x => s.strade
 const aCasoConBuff = (R, s) => { const buone = s.strade.flatMap((x, i) => (x.premio === 'oro' ? [] : [i])); return buone.length ? scegli(buone) : 0; };
 const medioOro = { ...medio, strada: conPremio('oro') }, medioStelle = { ...medio, strada: conPremio('stelle', 'forza') };
 // Chi ignora la regola di un boss e nel resto è bravo, anche a parare e a seguire le carte. cieco: il vetro, ignora: gli scudi di luce, ignoraLeggi: le leggi. Gli altri sono qui sotto. Con 10 in fondo la ignora solo al piano 10, e fin lì gioca come bravo
-const IGNARI = ['cieco', 'ignora', 'ignoraLeggi', 'dritto', 'ignoraCalore', 'ignoraPubblico', 'ignoraPosa'], CHI_IGNORA = IGNARI.flatMap(x => [x, x + '10']);
+const IGNARI = ['cieco', 'ignora', 'ignoraLeggi', 'dritto', 'ignoraCalore', 'ignoraPubblico', 'ignoraPosa', 'ignoraRegistro'], CHI_IGNORA = IGNARI.flatMap(x => [x, x + '10']);
 const finge = cambia => ({ mossa: (R, s) => R.sceltaAutomatica(cambia(s)), ulti: (R, s) => R.ultiAutomatica(cambia(s)) }), neiNemici = f => s => ({ ...s, nemici: s.nemici.map(f) });
 // Re: i colpi di John e Jane vanno sempre al capo, chiunque abbia accanto
 const soloCapo = s => { const capo = s.nemici.find(n => n.pv > 0 && DATI.nemici[n.tipo].capo && !n.evocato); return capo ? { ...s, nemici: [capo] } : s; };
@@ -110,6 +110,8 @@ ignoraCalore.mossa = (R, s) => R.sceltaAutomatica(s.attore === 'lei' ? freddi(s)
 // Campionessa: ripete le mosse quando conviene, senza badare al pubblico
 const ignoraPubblico = { ...auto, mossa: finge(s => ({ ...s, eroi: s.eroi.map(e => ({ ...e, ultima: '' })) })).mossa };
 // Impresario: colpisce chi è in posa come se non lo fosse
+// ignoraRegistro: gioca come se il becchino non avesse scritto nessun nome
+const ignoraRegistro = finge(neiNemici(n => (n.scritti ? { ...n, scritti: [] } : n)));
 const ignoraPosa = finge(neiNemici(n => (n.posa ? { ...n, posa: 0 } : n)));
 const soloAlBoss = g => ({ mossa: (R, s) => (s.piano === 10 ? g : auto).mossa(R, s), ulti: (R, s) => (s.piano === 10 ? g : auto).ulti(R, s) });
 // Parate: con che probabilità ognuno fa una parata perfetta o un blocco. Chi non è qui para come l'Auto
@@ -145,7 +147,7 @@ const lecito = {
 };
 const aMetà = (a, b) => ({ mossa: (R, s) => (r() < 0.5 ? a : b).mossa(R, s), ulti: (R, s) => (r() < 0.5 ? a : b).ulti(R, s) });
 const medioLecito = aMetà(lecito, auto), medioIgnoraLeggi = aMetà(caso, ignoraLeggi);
-const GIOCATORI = { dritto, ignoraCalore, ignoraPubblico, ignoraPosa, ignoraLeggi, medioLecito, medioIgnoraLeggi, ritardiAnticipi, ritardiAnticipiAttento: conErrori(ritardiAnticipi, 0.25), soloRitardi, soloAnticipi, ritardoGiusto, bravo: auto, perfetto: auto, noParate: auto, medioFallisce: medio, noAssassino: soloBase('parata'), caso, auto, gelo, medio, attento, muro, cieco, ignora, medioIgnora, medioOro, medioStelle, noHealer: soloBase('healer'), noTank: soloBase('tank'), noSpalla: soloBase('spalla'), noDot: soloBase('dot'), noUlti: { ...auto, ulti: ultiSenza(() => true) } };   // noUlti: solo Fuoco incrociato
+const GIOCATORI = { dritto, ignoraCalore, ignoraPubblico, ignoraPosa, ignoraRegistro, ignoraLeggi, medioLecito, medioIgnoraLeggi, ritardiAnticipi, ritardiAnticipiAttento: conErrori(ritardiAnticipi, 0.25), soloRitardi, soloAnticipi, ritardoGiusto, bravo: auto, perfetto: auto, noParate: auto, medioFallisce: medio, noAssassino: soloBase('parata'), caso, auto, gelo, medio, attento, muro, cieco, ignora, medioIgnora, medioOro, medioStelle, noHealer: soloBase('healer'), noTank: soloBase('tank'), noSpalla: soloBase('spalla'), noDot: soloBase('dot'), noUlti: { ...auto, ulti: ultiSenza(() => true) } };   // noUlti: solo Fuoco incrociato
 for (const x of IGNARI) GIOCATORI[x + '10'] = soloAlBoss(GIOCATORI[x]);
 
 // Gli effetti dei critici, dove ci sono: Eco e Ferita contro i gruppi, Struccante e Ferita contro il boss che trucca. Si cambiano nel camerino

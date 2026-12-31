@@ -1,6 +1,6 @@
 // Disegna in grafica/segnaposto/ le mappe di mappe.js e chi ci cammina. Uso: node grafica/strumenti/disegna-borgo.js
 // Ogni mappa diventa due immagini: il terreno e ciò che sta sopra a chi passa dietro (tetti, chiome).
-const fs = require('fs'), path = require('path'), Tela = require('./tela.js'), { incupisci } = require('./tinte.js'), { MAPPE, FILE_TOMBE, mappaDi, disegnoDi, tappeDi, FRUTTI, CASELLA: Q } = require('../mappe.js'), ASPETTO = require('../aspetto.js'), VESTITI = require('./vestiti.js');
+const fs = require('fs'), path = require('path'), Tela = require('./tela.js'), { incupisci, tintaDi } = require('./tinte.js'), { MAPPE, FILE_TOMBE, mappaDi, disegnoDi, tappeDi, FRUTTI, CASELLA: Q } = require('../mappe.js'), ASPETTO = require('../aspetto.js'), VESTITI = require('./vestiti.js');
 const salva = (nome, tela) => fs.writeFileSync(path.join(__dirname, '../segnaposto', nome + '.png'), incupisci(nome, tela).png());
 const NERO = '#14111c';
 let seme = 5;
@@ -373,13 +373,15 @@ function alberoSecco(fiorito, sangue) {
   return t;
 }
 // All'ingresso del cimitero, quando le tombe si aprono da sole: una buca troppo grande per una persona, e gli attrezzi del becchino lasciati lì
-function fossaAperta() {
+function fossaAperta(vanga = true) {
   const t = new Tela(64, 48), c = 32, y = 47, [T, TL, TS] = ['#6a4e40', '#8a6a54', '#46322c'];
   t.pezzo(NERO, q => { q.ellisse(c, y - 10, 29, 9, T); for (let k = 0; k < 18; k++) { const a = k * 0.349; q.ellisse(c + Math.cos(a) * 26, y - 10 + Math.sin(a) * 7, 4 + k % 3, 2 + k % 2, k % 3 ? T : TL); } });
   t.ellisse(c, y - 11, 21, 6, TS); t.ellisse(c, y - 10, 19, 4.5, '#0a0b16');
   for (const [dx, dy] of [[-12, -11], [-5, -9], [3, -12], [10, -10]]) { t.rett(c + dx, y + dy, 2, 1, '#dce8ff'); t.rett(c + dx + 3, y + dy, 2, 1, '#dce8ff'); }   // qualcuno guarda in su
-  t.pezzo(NERO, q => { q.linea(c + 20, y - 42, c + 23, y - 16, '#a4774a', 2); q.rett(c + 16, y - 44, 9, 3, '#c98f62'); q.poligono([[c + 19, y - 18], [c + 28, y - 19], [c + 28, y - 11], [c + 24, y - 7], [c + 20, y - 10]], '#b4bbcb'); });
-  t.rett(c + 22, y - 16, 4, 3, '#b01c28'); t.rett(c + 24, y - 13, 1, 3, '#b01c28');
+  if (vanga) {
+    t.pezzo(NERO, q => { q.linea(c + 20, y - 42, c + 23, y - 16, '#a4774a', 2); q.rett(c + 16, y - 44, 9, 3, '#c98f62'); q.poligono([[c + 19, y - 18], [c + 28, y - 19], [c + 28, y - 11], [c + 24, y - 7], [c + 20, y - 10]], '#b4bbcb'); });
+    t.rett(c + 22, y - 16, 4, 3, '#b01c28'); t.rett(c + 24, y - 13, 1, 3, '#b01c28');
+  }
   t.pezzo(NERO, q => { q.rett(c - 29, y - 9, 10, 4, '#4a4458'); q.rett(c - 27, y - 13, 7, 5, '#4a4458'); q.rett(c - 27, y - 10, 7, 1, '#7a6a86'); });   // il suo cappello
   return t;
 }
@@ -694,3 +696,104 @@ function salaArmi() {
   return t;
 }
 salva('sede-armi', salaArmi());
+
+/* --- Il becchino scomparso: gli indizi nel cimitero --------------------- */
+// Prendono la tinta spenta delle mappe, qualunque sia il loro nome
+const salvaIndizio = (nome, t) => salva(nome, tintaDi(nome) ? t : incupisci('mappa-', t));
+const SUOLO = '#6a4e40', SUOLO_CHIARO = '#8a6a54', SUOLO_SCURO = '#46322c', SANGUE = '#b01c28', SANGUE_SCURO = '#6e101c', MARMO = '#f4f4fa';
+const LAMA = '#b4bbcb', LAMA_CHIARA = '#e2e6f0', MANICO = '#a4774a', MANICO_CHIARO = '#c98f62', CAPPELLO = '#4a4458', NASTRO = '#7a6a86';
+salva('fossa-senza-vanga', fossaAperta(false));
+
+// Due tacchi trascinati da sinistra a destra. I bordi combaciano: più solchi in fila fanno una scia sola
+function solchi() {
+  const t = new Tela(32, 16), onda = [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0];
+  for (const [y, sposta] of [[4, 0], [11, 5]]) for (let x = 0; x < 32; x++) {
+    const b = y + onda[(x + sposta) % 32], k = (x + sposta) % 32;
+    t.rett(x, b - 1, 1, 4, SUOLO); t.rett(x, b, 1, 2, SUOLO_SCURO);
+    if ((k > 2 && k < 9) || (k > 17 && k < 22)) t.punto(x, b - 2, SUOLO_CHIARO);   // la terra spinta sul bordo
+    if ((k > 10 && k < 16) || (k > 25 && k < 30)) t.punto(x, b + 3, SUOLO);
+  }
+  for (const [x, y, l] of [[1, 8, 2], [19, 8, 2], [13, 1, 2], [27, 1, 2]]) { t.rett(x, y, l, 1, SUOLO); t.punto(x, y - 1, SUOLO_CHIARO); }   // zolle
+  for (const [x, y, l, a] of [[7, 7, 3, 2], [11, 8, 1, 1], [24, 7, 4, 2], [29, 8, 1, 1], [14, 12, 3, 1], [17, 4, 2, 1]]) t.rett(x, y, l, a, SANGUE);
+  t.rett(8, 8, 2, 1, SANGUE_SCURO); t.rett(25, 8, 3, 1, SANGUE_SCURO);
+  return t;
+}
+
+// Il registro delle sepolture, lasciato aperto con la candela ancora accesa
+function registro() {
+  const t = new Tela(24, 32);
+  t.pezzo(NERO, q => { q.rett(1, 16, 22, 15, '#7a5638'); q.rett(1, 16, 22, 7, '#b48c5e'); q.rett(1, 16, 22, 1, '#d8b484'); });
+  t.rett(1, 23, 22, 1, NERO); t.rett(1, 27, 22, 1, '#5a3f2e'); for (const x of [1, 20]) { t.rett(x, 24, 3, 7, '#b48c5e'); t.rett(x + 1, 25, 1, 1, '#5a3f2e'); t.rett(x + 1, 29, 1, 1, '#5a3f2e'); }
+  t.pezzo(NERO, q => { q.rett(2, 10, 15, 11, SANGUE_SCURO); q.rett(3, 9, 6, 11, '#f0e6cc'); q.rett(10, 9, 6, 11, '#f0e6cc'); q.rett(9, 10, 1, 11, '#a8987c'); });
+  for (const [x, larghe] of [[4, [4, 3, 4, 4]], [11, [4, 4, 2, 0]]]) larghe.forEach((l, k) => t.rett(x, 11 + k * 2, l, 1, '#5a4a48'));
+  t.pezzo(NERO, q => { q.rett(18, 19, 5, 1, '#8a8fa8'); q.rett(19, 13, 3, 6, '#f0e6cc'); });
+  t.rett(21, 14, 1, 5, '#c8b894'); t.rett(19, 13, 1, 3, '#ffffff');
+  t.pezzo(NERO, q => { q.rett(19, 9, 3, 3, '#ff9a3c'); q.rett(20, 7, 1, 2, '#ff9a3c'); }); t.rett(20, 10, 1, 2, '#fff6c8');
+  return t;
+}
+
+// La vanga del becchino, piantata: sangue sulla lama e polvere di marmo attorno
+function vangaPiantata() {
+  const t = new Tela(24, 48);
+  for (const [x, y, l] of [[2, 41, 6], [1, 42, 4], [0, 43, 7], [2, 44, 10], [5, 45, 13], [4, 46, 4], [11, 46, 5], [17, 42, 5], [17, 43, 7], [15, 44, 7], [1, 39, 2], [21, 40, 2], [20, 46, 2], [1, 46, 1], [19, 38, 1]]) t.rett(x, y, l, 1, MARMO);
+  t.pezzo(NERO, q => { q.rett(7, 1, 10, 3, MANICO_CHIARO); q.rett(10, 4, 3, 24, MANICO); q.rett(10, 4, 1, 24, MANICO_CHIARO); });
+  t.pezzo(NERO, q => { q.rett(5, 27, 13, 14, LAMA); q.rett(5, 27, 2, 14, LAMA_CHIARA); q.rett(16, 27, 2, 14, '#7f869c'); q.rett(10, 23, 3, 5, '#7f869c'); });
+  for (const [x, y, a] of [[5, 31, 5], [6, 30, 8], [7, 30, 5], [8, 29, 5], [9, 29, 9], [10, 29, 11], [11, 30, 5], [12, 30, 4], [13, 31, 7], [14, 31, 3], [16, 30, 2], [15, 37, 2], [7, 38, 1]]) t.rett(x, y, 1, a, SANGUE);   // uno schizzo che cola
+  t.rett(8, 31, 4, 2, SANGUE_SCURO); t.rett(10, 33, 1, 6, SANGUE_SCURO);
+  t.pezzo(NERO, q => { q.ellisse(11.5, 42, 8, 2, SUOLO); });
+  t.rett(5, 41, 4, 1, SUOLO_CHIARO); t.rett(13, 41, 3, 1, SUOLO_CHIARO); t.rett(8, 43, 7, 1, SUOLO_SCURO);
+  for (const [x, y, l] of [[6, 42, 2], [11, 42, 2], [16, 42, 2]]) t.rett(x, y, l, 1, MARMO);
+  return t;
+}
+
+// Assi storte e due chiodi: la freccia manda su per il viale
+function cartelloFreccia() {
+  const t = new Tela(24, 32);
+  t.pezzo(NERO, q => { q.rett(10, 2, 4, 29, '#7a5638'); q.rett(10, 2, 1, 29, '#9a7048'); });
+  t.pezzo(NERO, q => { q.poligono([[1, 7], [21, 4], [22, 21], [3, 23]], '#b48c5e'); q.linea(1, 7, 21, 4, '#d8b484'); });
+  for (const [x, y] of [[4, 11], [4, 14], [5, 17]]) { t.rett(x, y, 3, 1, '#5a3f2e'); t.rett(x + 3, y - 1, x === 5 ? 1 : 3, 1, '#5a3f2e'); }
+  const F = '#3a1c1c'; t.rett(15, 8, 1, 1, F); t.rett(14, 9, 3, 1, F); t.rett(13, 10, 5, 1, F); t.rett(12, 11, 7, 1, F); t.rett(14, 12, 3, 7, F);
+  for (const [x, y] of [[10, 8], [12, 19]]) { t.rett(x, y, 2, 2, LAMA); t.punto(x + 1, y + 1, NERO); }
+  t.pezzo(NERO, q => { q.rett(8, 29, 8, 2, SUOLO); }); t.rett(9, 29, 3, 1, SUOLO_CHIARO);
+  return t;
+}
+
+// Un piede, un blocco di pietra, una scarpa. Vanno tutti in su, e in cima si fermano
+function impronte() {
+  const t = new Tela(48, 32), tav = { x: SUOLO_SCURO, o: SUOLO, l: SUOLO_CHIARO };
+  const piede = ['.xx.x.x.', '.xx.x.xx', '......xx', '.xxxxx..', 'oxxxxxx.', 'oxxxxxx.', '.oxxxxx.', '.oxxxx..', '..oxxx..', '..xxxx..', '.oxxxx..', '.oxxxx..', '..llll..'];
+  const blocco = ['xxxxxxxx', 'xxxxxxxx', 'xxooxxxx', 'xxxxxxxx', 'xxxxxoxx', 'xxxxxxxx', 'llllllll'];
+  const scarpa = ['..xxx.', '.xxxxx', 'xxxxxx', 'xoooox', 'xxxxxx', 'xoooox', '.xxxxx', '......', '.xxxx.', '.xxxx.', '.xxxx.', '.llll.'];
+  const specchia = r => r.map(q => [...q].reverse().join(''));
+  t.scritta(0, 18, specchia(piede), tav); t.scritta(8, 2, piede, tav);
+  t.scritta(17, 24, blocco, tav); t.scritta(24, 13, blocco, tav); t.scritta(17, 2, blocco, tav);
+  t.scritta(34, 18, scarpa, tav); t.scritta(34, 2, scarpa, tav); t.scritta(41, 2, scarpa, tav);
+  for (const [x, y, a, b] of [[2, 11, 5, 6], [4, 13, 7, 8], [11, 29, 14, 24], [13, 30, 15, 26], [27, 8, 31, 3], [29, 9, 32, 5], [28, 29, 31, 24], [42, 28, 45, 20], [44, 29, 47, 21]]) t.linea(x, y, a, b, SUOLO);   // terra graffiata
+  return t;
+}
+
+// Davanti alle due lapidi piccole, larghe quanto loro
+function fossePiccole() {
+  const t = new Tela(16, 16);
+  for (const x of [0, 9]) {
+    t.rett(x + 1, 0, 5, 11, SUOLO); t.rett(x, 1, 7, 9, SUOLO); t.rett(x + 1, 0, 5, 1, SUOLO_CHIARO); t.rett(x, 1, 1, 7, SUOLO_CHIARO);
+    t.rett(x + 1, 1, 5, 9, '#0a0b16'); t.rett(x + 1, 1, 5, 2, SUOLO_SCURO);
+  }
+  t.pezzo(NERO, q => { q.rett(4, 13, 8, 2, SUOLO); q.rett(6, 11, 4, 2, SUOLO); q.rett(5, 12, 6, 1, SUOLO); }); t.rett(6, 11, 2, 1, SUOLO_CHIARO); t.rett(5, 12, 2, 1, SUOLO_CHIARO); t.rett(8, 14, 3, 1, SUOLO_SCURO);
+  return t;
+}
+
+// Per chi ha scavato tutte le altre: una pietra sola, il nome graffiato a mano, la sua vanga e il suo cappello
+function tombaBecchino() {
+  const t = new Tela(24, 40), S = '#3d4058';
+  t.pezzo(NERO, q => { q.rett(2, 13, 14, 25, '#8a8fa8'); q.rett(3, 11, 12, 2, '#8a8fa8'); q.rett(2, 13, 2, 25, '#b9bed2'); q.rett(14, 13, 2, 25, '#646988'); });
+  t.scritta(4, 17, ['x....x...x', 'xx.x.x.x.x', 'x.xx..xx..', 'x..x.x..x.', '.x..x...x.'], { x: S });   // il nome non si legge
+  t.linea(4, 25, 12, 24, S); t.linea(5, 28, 9, 28, S); t.linea(11, 27, 12, 29, S);
+  t.pezzo(NERO, q => { q.rett(1, 9, 16, 3, CAPPELLO); q.rett(4, 3, 10, 7, CAPPELLO); q.rett(4, 7, 10, 2, NASTRO); }); t.rett(5, 3, 7, 1, '#625a74');
+  t.pezzo(NERO, q => { q.linea(18, 14, 20, 29, MANICO, 2); q.rett(15, 12, 6, 2, MANICO_CHIARO); });
+  t.pezzo(NERO, q => { q.rett(17, 28, 6, 8, LAMA); q.rett(18, 36, 4, 2, LAMA); q.rett(17, 28, 1, 8, LAMA_CHIARA); q.rett(22, 28, 1, 8, '#7f869c'); });
+  t.rett(19, 31, 2, 5, SANGUE_SCURO);
+  t.pezzo(NERO, q => { q.rett(1, 36, 16, 3, SUOLO); }); t.rett(2, 36, 5, 1, SUOLO_CHIARO); t.rett(10, 36, 3, 1, SUOLO_CHIARO); t.rett(4, 38, 9, 1, SUOLO_SCURO);
+  return t;
+}
+for (const [nome, t] of [['solchi', solchi()], ['registro', registro()], ['vanga', vangaPiantata()], ['cartello-freccia', cartelloFreccia()], ['impronte', impronte()], ['fosse-piccole', fossePiccole()], ['tomba-becchino', tombaBecchino()]]) salvaIndizio(nome, t);

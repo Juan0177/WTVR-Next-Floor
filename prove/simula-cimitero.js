@@ -1,5 +1,6 @@
 // Bilanciamento del cimitero: node prove/simula-cimitero.js [sfide per caso, predefinito 300] [solo queste ombre, separate da virgole] [solo questi giocatori] [volte, predefinito 1]
 // "strega" è la sua prova, i due boss insieme: la incontra solo chi è nell'Osservatorio, e la prima difficoltà deve cadere circa 6 volte su 10 con il giocatore medio.
+// "becchino" è la sua ombra, che si affronta vinta la prima Stampede: bravo rispetta la sua regola, ignoraRegistro no.
 // Per ogni ombra: quante sfide si vincono e quanti round durano, con squadre e potenziamenti diversi, dall'arrivo nell'Arena a tutto comprato.
 // Le ombre si adeguano alla squadra: le percentuali di una riga devono restare vicine. Ultime colonne: essenza ogni 100 round, contando le sconfitte,
 // dalla seconda vittoria in poi; sotto, quella di una run nella torre.
@@ -22,6 +23,7 @@ const TAPPE = [['arena', 'arrivo', 'C+R'], ['arena', 'metà', 'C+B'], ['arena', 
 function party(R, [regione, caso, squadra], finita = false) {
   const p = conCompagni(CASI(R, regione)[caso], squadra), fino = REGIONI.indexOf(regione) + finita;
   REGIONI.forEach((id, i) => { p.completate[id] = i < fino ? 1 : 0; });
+  p.stampede.vinte = +(fino >= REGIONI.indexOf('pozzo'));
   return compraSala(R, p, haTutto(caso) ? 'tutto' : 'metà');
 }
 function sfida(R, p, tipo, nome, volte = 1) {
@@ -42,7 +44,7 @@ function sfida(R, p, tipo, nome, volte = 1) {
   throw new Error('sfida infinita: ' + dove());
 }
 // Una squadra incontra solo le ombre delle regioni finite; quelle dall'Osservatorio in poi, mentre ci si è, le vede solo chi ha tutto
-const incontra = (R, tipo, [regione, caso]) => (tipo === R.PROVA ? regione === 'osservatorio' : REGIONI.indexOf(R.postoCapo(tipo).regione) < REGIONI.indexOf(regione) + (['osservatorio', 'teatro', 'tribunale', 'giardino', 'pozzo'].includes(regione) && caso.startsWith('tutto')));
+const incontra = (R, tipo, [regione, caso]) => (tipo === R.PROVA ? regione === 'osservatorio' : tipo === R.BECCHINO ? regione === 'pozzo' || (regione === 'giardino' && caso.startsWith('tutto')) : REGIONI.indexOf(R.postoCapo(tipo).regione) < REGIONI.indexOf(regione) + (['osservatorio', 'teatro', 'tribunale', 'giardino', 'pozzo'].includes(regione) && caso.startsWith('tutto')));
 function misura({ tipo, nome, tappa, n, volte }) {
   const R = creaRegole(DATI), p = party(R, tappa, tappa[1].startsWith('tutto')), esiti = Array.from({ length: n }, () => sfida(R, p, tipo, nome, volte));
   const vinte = esiti.filter(e => e.vinta).length / n, round = esiti.reduce((t, e) => t + e.round, 0) / n, turni = esiti.reduce((t, e) => t + e.turni, 0) / n;
@@ -59,13 +61,13 @@ function torre({ nome, tappa, n }) {
 module.exports = { TAPPE, party, sfida, incontra };
 if (!isMainThread && workerData?.cimitero) parentPort.on('message', l => parentPort.postMessage(l.tipo ? misura(l) : torre(l)));
 else if (require.main === module) {
-  const n = Number(process.argv[2]) || 300, R = creaRegole(DATI), ombre = process.argv[3] && process.argv[3] !== 'tutte' ? process.argv[3].split(',') : [...R.tombe, R.PROVA], giocatori = process.argv[4]?.split(',') || ['medio', 'attento', 'auto'], lavori = [];
+  const n = Number(process.argv[2]) || 300, R = creaRegole(DATI), ombre = process.argv[3] && process.argv[3] !== 'tutte' ? process.argv[3].split(',') : [...R.tombe, R.PROVA, R.BECCHINO], giocatori = process.argv[4]?.split(',') || ['medio', 'attento', 'auto'], lavori = [];
   const volte = process.argv[5]?.split(',').map(Number), quante = tipo => (volte || [1]).filter(v => v <= R.volteMassime(tipo));
   if (volte?.some(v => !(Number.isInteger(v) && v >= 1 && v <= DATI.cimitero.volte))) throw new Error('volte: numeri interi da 1 a ' + DATI.cimitero.volte);
   for (const nome of giocatori) {
     for (const tipo of ombre) for (const v of quante(tipo)) TAPPE.forEach((tappa, i) => { if (incontra(R, tipo, tappa)) lavori.push({ tipo, nome, tappa, i, n, volte: v }); });
     // La torre di una regione a due squadre si misura con simula-giardino.js
-    TAPPE.forEach((tappa, i) => !DATI.regioni[tappa[0]].stagioni && lavori.push({ nome, tappa, i, n: Math.ceil(n / 5) }));
+    if (ombre.some(x => x !== R.BECCHINO)) TAPPE.forEach((tappa, i) => !DATI.regioni[tappa[0]].stagioni && lavori.push({ nome, tappa, i, n: Math.ceil(n / 5) }));
   }
   const pc = e => (e ? Math.round(e.vinte * 100) + '%' : '-').padStart(6);
   let prossimo = 0, finiti = 0;
@@ -79,7 +81,7 @@ else if (require.main === module) {
     if (!volte) return;
     // Ogni ombra pesa uguale, quante che siano le tappe dove la si incontra
     const guardiano = tipo => { const { regione, piano } = R.postoCapo(tipo); return !!DATI.regioni[regione].piani[piano - 1].raro; }, medie = l => l.reduce((a, b) => a + b, 0) / l.length;
-    for (const nome of giocatori) for (const [gruppo, tipi] of [['guardiani', ombre.filter(x => x !== R.PROVA && guardiano(x))], ['boss', ombre.filter(x => x !== R.PROVA && !guardiano(x))]]) for (const v of tipi.length ? volte : []) {
+    for (const nome of giocatori) for (const [gruppo, tipi] of [['guardiani', ombre.filter(x => ![R.PROVA, R.BECCHINO].includes(x) && guardiano(x))], ['boss', ombre.filter(x => ![R.PROVA, R.BECCHINO].includes(x) && !guardiano(x))]]) for (const v of tipi.length ? volte : []) {
       const [vinte, round, essenza] = ['vinte', 'round', 'essenza'].map(k => medie(tipi.map(tipo => medie(lavori.filter(l => l.nome === nome && l.tipo === tipo && l.volte === v).map(l => l.esito[k])))));
       console.log(`${gruppo} x${v}`.padEnd(21) + nome.padEnd(9) + `vinte ${Math.round(vinte * 100)}%  round ${round.toFixed(1)}  essenza ogni 100 round ${essenza.toFixed(0)}`);
     }

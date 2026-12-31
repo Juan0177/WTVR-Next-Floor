@@ -28,7 +28,7 @@ async function va(b, x, y) {
 
 // Tutte le mappe del borgo che si possono incontrare: tappa, gilda, chi è tornato, i boss usciti dalle tombe
 const TORNATI = [[], ['fratello'], ['tamburo'], ['fratello', 'tamburo', 'stivali']];
-const mappe = bottega => [1, 2, 3, 4, 5].flatMap(livello => [0, 1, 2].flatMap(sede => TORNATI.flatMap(tornati => [false, true].map(risorti => ({ caso: `tappa ${livello}, gilda ${sede}, ${tornati}, ${risorti}`, m: mappaDi('borgo', livello, sede, tornati, risorti, bottega) })))));
+const mappe = bottega => [1, 2, 3, 4, 5].flatMap(livello => [0, 1, 2].flatMap(sede => TORNATI.flatMap(tornati => [false, true].map(risorti => ({ caso: `tappa ${livello}, gilda ${sede}, ${tornati}, ${risorti}`, m: mappaDi('borgo', livello, sede, tornati, risorti, undefined, bottega) })))));
 // Le caselle a cui si arriva a piedi partendo da davanti alla torre, con la gente ferma al suo posto. in più: i compagni che aspettano
 function visita(m, altri = []) {
   const chiuse = caselleChiuse(m), gente = new Set([...m.gente, ...altri].map(g => `${g.x},${g.y}`)), porte = new Set(m.porte.map(p => `${p.x},${p.y}`)), [x0, y0] = MAPPE.borgo.arrivi.torre, viste = new Set([`${x0},${y0}`]), coda = [[x0, y0]];
