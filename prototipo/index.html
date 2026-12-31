@@ -9043,6 +9043,7 @@ function creaRegole(DATI) {
     return {
       oro: 0, essenza: 0, rimborso: 0, materiali: { medaglie: 0, pergamene: 0 }, nodi: [], tratti: [], lacrime: Object.fromEntries(fonti.map(id => [id, 0])), dono: false, prove: 0, clausole: [], ripartenza: null, reclute: [], healer: null, tank: null, spalla: null, dot: null, parata: null, ulti: ultiCondivise[0], guida: idProtagonisti[0],
       rapito: null,  // chi dei due protagonisti manca, vedi "Il rapimento"
+      liberato: null,   // chi era stato rapito, da quando è tornato e per sempre: lo ricorda chi racconta
       proprie: {},   // la ulti scelta da ogni compagno: chi manca porta la sua prima
       vinti: Object.fromEntries(Object.keys(D.guadagni.essenzaCapi).map(id => [id, 0])),
       ombre: Object.fromEntries(tombe.map(id => [id, 0])),             // quante volte si è battuta ogni ombra del cimitero
@@ -9096,7 +9097,7 @@ function creaRegole(DATI) {
   // Torna con tutto ciò che era suo. Se i posti non bastano resta a casa chi in squadra viene per ultimo. Restituisce { chi, aCasa }
   function ritorna(p) {
     const chi = p.rapito, prima = compagni(p);
-    p.rapito = null;
+    Object.assign(p, { rapito: null, liberato: chi });
     const restano = stanno(p, prima), aCasa = prima.filter(id => !restano.includes(id));
     for (const id of aCasa) lasciaRecluta(p, id);
     if (p.ripartenza) p.ripartenza.compagni = stanno(p, p.ripartenza.compagni);
@@ -9945,7 +9946,7 @@ function creaRegole(DATI) {
     51: v => v,                               // la 52 cambia solo la run: la regola dei guardiani
     52: v => ({ ...v, finali: [], finale: null, finaleAperto: false }),   // la 53 aggiunge la cima e i finali
     53: v => v,                               // la 54 è di un altro lavoro: qui non cambia niente
-    54: v => ({ ...v, rapito: null }),        // la 55 aggiunge il rapimento e il Mezzanino. Chi ha già vinto la Stampede lo vede al villaggio, quando non ha una run in corso
+    54: v => ({ ...v, rapito: null, liberato: null }),        // la 55 aggiunge il rapimento e il Mezzanino. Chi ha già vinto la Stampede lo vede al villaggio, quando non ha una run in corso
   };
   // Con i costi della 41: chi aveva più energia di quella che serve adesso tiene quella che serve
   const caricheNuove = (nodi, { ulti, energia, energie, proprie }) => ({ energia: Math.min(energia, D.ulti[ulti]?.energia ?? 0),
@@ -10170,6 +10171,7 @@ function creaRegole(DATI) {
       }
       p.stampede.vinte = intero(v.stampede.vinte);
       if (idProtagonisti.includes(v.rapito) && v.rapito !== p.guida && daRapire(p)) p.rapito = v.rapito;   // uno che non torna con il resto si dimentica: semmai il rapimento si rivede
+      if (idProtagonisti.includes(v.liberato) && p.completate[D.rapimento.zona] > 0) p.liberato = v.liberato;
       for (const [e, id] of Object.entries(v.proprie)) if (Object.hasOwn(D.personaggi, e)) scegliPropria(p, e, id);   // dopo la Stampede, che apre quelle in solitaria
       p.stampede.blocca = v.stampede.blocca === true && stampedeArrivata(p) && !p.stampede.vinte;
       p.stampede.persa = v.stampede.persa === true && stampedeArrivata(p);
