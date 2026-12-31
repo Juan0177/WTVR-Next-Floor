@@ -2191,10 +2191,10 @@ const DATI = {
       fucina: { vita: 280, danno: 250, boss: 0.06, saleBoss: 0.024, gilda: { vita: 207, danno: 185, boss: -0.05 }, sale: -0.02, eroi: { chierica: -0.03, pietra: -0.02, gladiatrice: 0.04, assassino: -0.07 } },
       arena: { vita: 1790, danno: 948, boss: -0.47, saleBoss: 0.138, gilda: { vita: 982, danno: 517, boss: -1.4 }, sale: -0.009, eroi: { chierica: 0.07, pietra: 0.26, gladiatrice: 0.13, fuochista: 0.07 } },
       castello: { vita: 10000, danno: 2650, boss: -0.07, gilda: { vita: 3270, danno: 864, boss: -0.13 }, sale: -0.003, eroi: { chierica: 0.13, pietra: 0.39, gladiatrice: 0.28, fuochista: 0.29, assassino: 0.14, carceriere: 0.35, macellaio: 0.2, cartomante: 0.22 } },
-      osservatorio: { vita: 12900, danno: 1730, boss: -0.08, gilda: { vita: 12400, danno: 1640, boss: -0.04 }, sale: -0.043, eroi: { chierica: 0.12, pietra: -0.08, gladiatrice: -0.13, fuochista: -0.16, assassino: -0.06 } },
+      osservatorio: { vita: 12500, danno: 1670, boss: -0.08, gilda: { vita: 12000, danno: 1590, boss: -0.04 }, sale: -0.043, eroi: { chierica: 0.12, pietra: -0.08, gladiatrice: -0.13, fuochista: -0.16, assassino: -0.06 } },
       teatro: { vita: 80900, danno: 5240, boss: 0.13, gilda: { vita: 63400, danno: 4090, boss: -0.36 }, sale: -0.045, eroi: { chierica: 0.06, pietra: -0.11, fuochista: 0.06, assassino: 0.05, carceriere: -0.07 } },
-      tribunale: { vita: 199000, danno: 6280, boss: 0.08, gilda: { vita: 158000, danno: 4990, guardiano: 0.08 }, sale: -0.013, eroi: { chierica: -0.08, pietra: 0.15, gladiatrice: 0.09, fuochista: -0.07, assassino: -0.1, carceriere: 0.08, cerusico: -0.06, macellaio: -0.03, cartomante: -0.05 } },
-      giardino: { vita: 1120000, danno: 19000, boss: -0.45, gilda: { vita: 2810000, danno: 17800, boss: -0.45 }, sale: -0.036, eroi: { chierica: 0.14, pietra: -0.03, gladiatrice: 0.03, fuochista: -0.12, assassino: -0.02, carceriere: -0.1, cartomante: 0.05 } },
+      tribunale: { vita: 190000, danno: 5980, boss: 0.08, gilda: { vita: 151000, danno: 4760, guardiano: 0.08 }, sale: -0.013, eroi: { chierica: -0.08, pietra: 0.15, gladiatrice: 0.09, fuochista: -0.07, assassino: -0.1, carceriere: 0.08, cerusico: -0.06, macellaio: -0.03, cartomante: -0.05 } },
+      giardino: { vita: 1060000, danno: 18000, boss: -0.45, gilda: { vita: 2650000, danno: 16800, boss: -0.45 }, sale: -0.036, eroi: { chierica: 0.14, pietra: -0.03, gladiatrice: 0.03, fuochista: -0.12, assassino: -0.02, carceriere: -0.1, cartomante: 0.05 } },
       pozzo: { vita: 866000, danno: 14500, boss: -0.05, gilda: { vita: 2140000, danno: 13500, boss: -0.05 }, sale: -0.021, eroi: { chierica: 0.1, pietra: -0.15, assassino: 0.02 } },
     },
     vetro: 0.35,   // quanto conta l'attacco in più delle armi che tolgono vita, come per le ombre del cimitero
@@ -9512,7 +9512,7 @@ function creaRegole(DATI) {
   // Chi prende un colpo nemico. Uno che perfora continua su chi sta dietro, e una parata riuscita lo ferma nel punto di chi è protetto.
   // quota: quanto del colpo arriva a ognuno. salvi: chi una parata riuscita risparmia oltre a chi è protetto. difeso: quello il cui colpo passa a chi para, prima che ci pensi la Guardia di John
   function colpitiDa(s, a, mira) {
-    const lui = unita(s, 'lui'), guarda = b => b.id === 'lei' && lui?.pv > 0 && lui.guardia > 0 && !coperto(s, b), protegge = !a.tutti && guarda(mira);
+    const lui = unita(s, 'lui'), guarda = b => b.id === 'lei' && lui?.pv > 0 && lui.guardia > 0 && !b.intoccabile && !coperto(s, b), protegge = !a.tutti && guarda(mira);
     if (s.quote?.paga.length > 1 && !a.tutti && s.quote.paga.includes(mira.id)) {   // si paga in due: ognuno la sua parte, e John può prendersi anche quella di Jane
       const due = s.quote.paga.map(id => unita(s, id)).filter(b => b.pv > 0), protegge = due.some(guarda), prendono = due.map(b => (guarda(b) ? lui : b)), colpiti = [...new Set(prendono)];
       return { protegge, colpiti, difeso: colpiti.find(b => coperto(s, b)), quota: b => barraParti(s) * prendono.filter(x => x === b).length, salvi: [] };

@@ -1373,7 +1373,7 @@ class Partita {
   // Chi si è rialzato prima del guardiano: la prima mossa che lo colpisce non gli fa niente
   ev_intoccato(ev) {
     const a = this.attore(ev.id);
-    this.stanza.regia.onda(a.x, a.y, 34, ASPETTO.colori.scudo, { dura: 420 });
+    this.stanza.regia.onda(a.x, a.y, 34, [ASPETTO.colori.scudo, 0x3a6ea5], { dura: 420 });
     return this.ev_immune(ev);
   }
   ev_link(ev) {

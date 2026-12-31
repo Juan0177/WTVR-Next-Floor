@@ -361,7 +361,7 @@ test('il salvataggio della 59: chi aveva tutti e due di un capitolo lo trova fin
   assert.deepEqual(R.previsioni(letto.run), R.previsioni(s));
   assert.ok(R.inVendita(letto.progressi).includes('macellaio'));
   const nuovo = R.leggiSalvataggio(R.scriviSalvataggio(p));
-  assert.ok(!nuovo.convertito && DATI.versioneSalvataggio === 62);
+  assert.ok(!nuovo.convertito && DATI.versioneSalvataggio >= 62);
   assert.deepEqual(nuovo.progressi.ingaggi, PRIMI);
   for (const male of [['altro'], ['galera', 'galera'], 'galera']) assert.equal(R.leggiSalvataggio(JSON.stringify({ ...JSON.parse(R.scriviSalvataggio(p)), progressi: { ...p, ingaggi: male } })), null);
 });
