@@ -152,6 +152,19 @@ test('chi non si è ancora trovato è una sagoma, e di chi è già a casa si ved
   assert.ok(I.capitoli.galera.chi.every(id => nomi.includes(S.partita.nomeEroe(id))));
   assert.ok(I.capitoli.banco.chi.every(id => S.cercato(id) && !S.corpo.scritte.some(q => q.t.includes(S.partita.nomeEroe(id)))));
 });
+for (const formato of FORMATI) for (const lingua of LINGUE) test(`nella sede ${formato.join('x')} ${lingua}: chi non è mai arrivato si trova dal carro, dopo si assume come gli altri`, () => {
+  const S = pagina('gilda', lingua, formato, progressi({ ingaggi: ['galera'] })), p = S.partita, manca = OTTO.slice(2), scritto = letto(S);
+  assert.deepEqual(OTTO.filter(id => S.cercato(id)), manca);
+  assert.deepEqual(manca.filter(id => R.inVendita(p.progressi).includes(id)), []);
+  assert.ok(scritto.includes(S.ing('dalCarro').split(' ')[0])); assert.doesNotMatch(scritto, NIENTE);
+  for (const id of manca) assert.ok(!S.corpo.scritte.some(q => q.t === p.nomeEroe(id)), id);
+  for (const id of I.capitoli.galera.chi) assert.ok(S.corpo.scritte.some(q => q.t.startsWith(p.nomeEroe(id).slice(0, 5))), id);
+  Object.assign(S, { porta(...dove) { p.fatto.push(dove.join()); } });
+  const posti = S.corpo.tocchi.filter(t => t.a === ASPETTO.scheda.bacheca.alto), prima = p.scene.length;
+  p.scene.push('carro'); let aperto = 0;
+  for (const t of posti) { S.luogo = 'gilda'; S.ingaggioVisto = null; t.azione(); if (S.luogo === 'ingaggi') { aperto++; assert.ok(S.ingaggioVisto && S.ingaggioVisto !== 'galera'); } }
+  assert.equal(aperto, manca.length); assert.equal(p.scene.length, prima + 1);
+});
 test('dal Caporale si sceglie chi viene, con il tocco o con i numeri: due degli otto, tre se si è rimasti in uno', () => {
   for (const rapito of [null, 'lui']) {
     const S = pagina('ingaggi', 'it', FORMATI[0], progressi({ ingaggi: PRIMI, rapito })), quanti = rapito ? 3 : 2;

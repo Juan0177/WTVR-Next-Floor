@@ -31,7 +31,7 @@ const conta = lista => lista.reduce((t, n) => ({ ...t, [n.tipo]: (t[n.tipo] || 0
 
 test('ogni nemico sta in una zona sola, con un solo boss, e i suoi numeri sono quelli che si trovano al piano', () => {
   assert.equal(new Set(TUTTI).size, TUTTI.length);
-  assert.deepEqual([...TUTTI].sort(), Object.keys(D.nemici).filter(t => ![R.BECCHINO, 'preso'].includes(t)).sort());
+  assert.deepEqual([...TUTTI].sort(), Object.keys(D.nemici).filter(t => ![R.BECCHINO, 'preso', 'caporale', 'caposquadra', 'avventizio'].includes(t)).sort());
   for (const z of ZONE) assert.deepEqual(R.nemiciDi(z).filter(t => R.rango(t) === 'boss'), [DATI.regioni[z].capo]);
   const p = progressi(0), s = R.iniziaRun(p, 1);
   for (const n of s.nemici) { const { pv, attacco } = R.misureDi(n.tipo); assert.ok(n.pvMax >= pv[0] && n.pvMax <= pv[1] && Math.round(n.attacco) >= attacco[0] && Math.round(n.attacco) <= attacco[1], n.tipo); }
